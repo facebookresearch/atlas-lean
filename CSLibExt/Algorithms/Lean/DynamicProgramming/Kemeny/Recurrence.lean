@@ -36,8 +36,9 @@ Source: invariant of the last-candidate dynamic program here. -/
 @[expose] def Best (p : ℕ → ℕ → ℕ) (S : Finset ℕ) (r : ℕ × List ℕ) :=
   Lists S r.2 ∧ total p r.2 = r.1 ∧ ∀ l, Lists S l → r.1 ≤ total p l
 
-/-- **Append one candidate to a predecessor row.** The score increases by the sum of
-penalties from all earlier candidates to the last one.
+/-- **Append one candidate to a predecessor row.**
+`extend p T x r = (r.1 + ∑ i ∈ T, p i x, r.2 ++ [x])`: the score grows by the penalties
+`p i x` over the members `i` of `T`, and `x` is appended to the ranking.
 
 Source: `List.PairPenalty.snoc_set` for permutation prefixes. -/
 @[expose] def extend (p : ℕ → ℕ → ℕ) (T : Finset ℕ) (x : ℕ) (r : ℕ × List ℕ) :=
@@ -59,7 +60,10 @@ private theorem prefix_of_snoc {S : Finset ℕ} {xs : List ℕ} {x : ℕ} (ok : 
   refine ⟨ins ▸ mem_insert_self ..,h.1,?_⟩
   rw [← ins,erase_insert (by simpa using fresh)]
 
-/-- **A last-candidate extension realizes the increment and is a valid ranking.**
+/-- **A last-candidate extension realizes the increment and is a valid ranking.** If
+`x ∈ S` and `r` is a `Best` row for `S.erase x`, then the ranking of
+`extend p (S.erase x) x r` lists each member of `S` once (`Lists S`), and its `total p`
+equals the score `(extend p (S.erase x) x r).1`.
 
 Source: the exact marginal cost identity for the predecessor permutation. -/
 theorem extend_ok {p : ℕ → ℕ → ℕ} {S x r} (m : x ∈ S) (b : Best p (S.erase x) r) :

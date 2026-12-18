@@ -57,15 +57,20 @@ theorem score_margin {m votes s l} (h : solve m votes = some (s, l)) :
   rw [← eq] at sc; dsimp only; rw [← sc,← floor_perm (penalty votes) perm]
   exact ⟨split_cost ..,floor_eq_iff ..⟩
 
-/-- **Collect every candidate that can head a minimum-score ranking.** The empty
-candidate set has no winner, even though its unique empty ranking is optimal.
+/-- **Collect every candidate that can head a minimum-score ranking.** `winners m votes`
+is `none` unless every ballot is a permutation of `List.range m`, as for `rankings`.
+Otherwise it is `some W`, where `W` is the finite set of first entries of
+the lists that `rankings m votes` returns (an empty list contributes nothing).
 
 Source: projection of the exact tied family proved here. -/
 @[expose] def winners (m : ℕ) (votes : List (List ℕ)) :=
   (rankings m votes).map (fun out => (out.filterMap List.head?).toFinset)
 
 /-- **A possible winner heads some genuine global minimizer**, and every such first
-candidate is present. This is not a tie breaker on a single selected consensus.
+candidate is present. If every ballot is a permutation of `List.range m`
+(`WellFormed (m, votes, 0)`), then `winners m votes = some W`, and `x ∈ W` exactly when some
+list `x :: l` is a permutation of `List.range m` whose sum over the ballots `v` of
+`inv v (x :: l)` is at most the sum of `inv v q` for every permutation `q` of `List.range m`.
 
 Source: `rankings_spec`, projected onto the first candidate of nonempty orders. -/
 theorem winners_spec {m votes} (wf : KemenyScore.WellFormed (m, votes, 0)) :

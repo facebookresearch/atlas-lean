@@ -23,14 +23,14 @@ public section
 namespace Cslib.Algorithms.Lean.Kemeny
 open Finset List.PairPenalty
 
-/-- **Keys for one cardinality layer**, formed from the ordered list of all candidate
-IDs in the universe rather than from all permutations.
+/-- **Keys for one cardinality layer.** `keys U k` lists each `k`-element subset of `U`
+once, as the sets of the length-`k` sublists of the sorted list of `U`.
 
 Source: `List.sublistsLen` applied to the sorted set. -/
 @[expose] def keys (U : Finset ℕ) (k : ℕ) := (U.sort.sublistsLen k).map List.toFinset
 
-/-- **A layer contains a binomial number of records.** This counts rows, not the cost
-of a list lookup, matrix access, or copying an attaining ranking.
+/-- **A layer has `U.card.choose k` records.** The list `keys U k` has length
+`U.card.choose k`.
 
 Source: Mathlib `List.length_sublistsLen`. -/
 theorem keys_length (U : Finset ℕ) (k) : (keys U k).length = U.card.choose k := by
@@ -58,8 +58,9 @@ Source: cardinality-indexed lookup for the table constructed here. -/
 @[expose] def readRow (tab : Table) (S : Finset ℕ) : ℕ × List ℕ :=
   ((tab[S.card]?.getD []).lookup S).getD (0,[])
 
-/-- **Build the tables through the requested cardinality.** All branches of the
-last-candidate update read already materialized predecessor witnesses.
+/-- **Build the tables through the requested cardinality.** `table p U k` is the list of
+layers `0, …, k`. Layer `0` is `[(∅, (0, []))]`. Layer `j + 1` pairs each `S` in
+`keys U (j + 1)` with `choose p (readRow (table p U j)) S`.
 
 Source: increasing-cardinality implementation of the exact subset recurrence. -/
 def table (p : ℕ → ℕ → ℕ) (U : Finset ℕ) : ℕ → Table

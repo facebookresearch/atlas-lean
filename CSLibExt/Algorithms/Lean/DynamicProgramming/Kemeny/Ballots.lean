@@ -24,9 +24,9 @@ public section
 namespace Cslib.Algorithms.Lean.Kemeny
 open Finset List.PairPenalty Online.ListUpdate
 
-/-- **Penalty from one complete strict ballot for putting `x` ahead of `y`.** On a raw list
-this compares the first occurrence positions: an absent candidate gets index `v.length`.
-It is a voter preference tally on in-range candidates of a valid ballot, not a ballot validator.
+/-- **Penalty from one ballot for putting `x` ahead of `y`.** `against v x y` is `1` if `y`
+first occurs in `v` before `x` does, and `0` otherwise. An absent candidate counts as position
+`v.length`.
 
 Source: `Online.ListUpdate.invSet`, with coordinates oriented in ballot order. -/
 @[expose] def against (v : List ℕ) (x y : ℕ) : ℕ := if v.idxOf y < v.idxOf x then 1 else 0
@@ -94,9 +94,9 @@ theorem total_against {v l : List ℕ} (nd : l.Nodup) (perm : l.Perm v) :
   · intro m; obtain ⟨ma,mb,lt,rev⟩ := mem_of_mem_invSet m
     exact ⟨perm.mem_iff.mpr ma,perm.mem_iff.mpr mb,lt,rev⟩
 
-/-- **The profile objective equals the exact score used by `KemenyScoreFeasible`.**
-This is a total Kendall distance, not the number of majority contests lost, and not a
-score formed from mean candidate positions.
+/-- **The profile objective equals the exact score used by `KemenyScoreFeasible`.** If
+`l` has no repetitions and is a permutation of every ballot in `votes`, then
+`total (penalty votes) l` equals the sum over the ballots `v` of `inv v l`.
 
 Source: repository `KemenyScoreDefs.KemenyScoreFeasible` and the preceding ballot identity. -/
 theorem penalty_eq_score (votes : List (List ℕ)) (l : List ℕ) (nd : l.Nodup)

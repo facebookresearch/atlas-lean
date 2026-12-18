@@ -24,8 +24,9 @@ repetitions this charge depends on the set of preceding entries, not their order
 namespace List.PairPenalty
 variable {α : Type*}
 
-/-- **Total directed pair penalty in list order.** Both the asymmetric orientation
-and the positions matter; no diagonal or symmetry assumption on the costs is needed.
+/-- **Total directed pair penalty in list order.** `total p [a₀, …, aₙ₋₁]` is the sum of
+`p aᵢ aⱼ` over positions `i < j`, with the earlier entry first and repeated entries counted
+by position: `total p [] = 0` and `total p (x :: xs) = (xs.map (p x)).sum + total p xs`.
 
 Source: oriented-pair objective defined here. -/
 def total (p : α → α → ℕ) : List α → ℕ

@@ -63,8 +63,9 @@ theorem split_cost (p : α → α → ℕ) (l : List α) : total p l = floorCost
        _ = _ := by rw [total_sum]; simp [f,floorCost,regret]
 
 /-- **The pairwise baseline is attained iff all earlier/later pairs use cheapest
-directions.** With strict inequalities around a directed cycle, no order respecting all
-those directions exists. With tied directions either order of a pair is allowed.
+directions.** `total p l = floorCost p l` holds exactly when every entry `x` of `l` and
+every later entry `y` satisfy `p x y ≤ p y x`. With tied directions either order of a pair
+is allowed.
 
 Source: equality criterion for the lower envelope, proved here. -/
 theorem floor_eq_iff (p : α → α → ℕ) (l : List α) : total p l = floorCost p l ↔

@@ -31,8 +31,9 @@ variable {m : ℕ}
 private theorem contains {l : List ℕ} (h : l.Perm (List.range m)) (i : Fin m) : i.val ∈ l :=
   h.mem_iff.mpr (List.mem_range.mpr i.isLt)
 
-/-- **Strict social order of a candidate permutation.** Comparison reads original
-positions in the returned list on the bounded domain `Fin m`.
+/-- **Strict social order of a candidate permutation.** For a permutation `l` of
+`List.range m` (witnessed by `h`), `strictOrder l h` is the strict total order on `Fin m` that
+ranks `a` above `b` exactly when `a` comes before `b` in `l`.
 
 Source: `StableMechanism.rankOrder`, instantiated by the injective list position map. -/
 @[expose] def strictOrder (l : List ℕ) (h : l.Perm (List.range m)) : StrictTotalOrder (Fin m) :=

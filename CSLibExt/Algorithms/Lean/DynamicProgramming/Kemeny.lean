@@ -44,9 +44,11 @@ theorem cached_eq (m : ℕ) (votes : List (List ℕ)) : cached m votes = penalty
   · obtain ⟨hx,hy⟩ := h; simp [cached,hx,hy,Array.getD,getElem!_pos]
   · simp [cached,h]
 
-/-- **The checked exact solver.** Return the minimum score together with a complete
-ranking of the original candidate IDs. If there are no voters, every ranking costs
-zero. If there are no candidates, the empty permutation is the unique complete order.
+/-- **The checked exact solver.** `solve m votes` is `none` unless every ballot in `votes`
+is a permutation of `List.range m` (the candidates `0, …, m − 1`). In that case it is
+`some (readRow (table (cached m votes) (Finset.range m) m) (Finset.range m))`: the stored row
+of the subset table for the full candidate set `Finset.range m`, a pair of a score and a
+ranking.
 
 Source: Wikipedia, *Kemeny method*, “Description” (Kendall tau objective),
 https://en.wikipedia.org/wiki/Kemeny%E2%80%93Young_method; subset recurrence proved here. -/
@@ -55,7 +57,7 @@ https://en.wikipedia.org/wiki/Kemeny%E2%80%93Young_method; subset recurrence pro
     let U := range m; some (readRow (table (cached m votes) U m) U)
   else none
 
-/-- **A ranking of the full candidate set is a permutation of the specified range.**
+/-- **`Lists (Finset.range m) l` holds if and only if `l` is a permutation of `List.range m`.**
 
 Source: nodup lists and `List.perm_ext_iff_of_nodup`. -/
 theorem lists_iff {m : ℕ} {l : List ℕ} : Lists (range m) l ↔ l.Perm (List.range m) := by
@@ -67,8 +69,10 @@ theorem lists_iff {m : ℕ} {l : List ℕ} : Lists (range m) l ↔ l.Perm (List.
     simpa only [List.mem_toFinset,mem_range,List.mem_range] using (h.mem_iff (a := i))
 
 /-- **Acceptance, attainment and optimality on the existing inversion-count objective.**
-The result is compared with every possible consensus permutation, rather than only
-with the ballots in the input or only with rankings respecting strict-majority edges.
+`solve m votes` is `some` exactly when every ballot is a permutation of `0, …, m − 1`
+(`WellFormed (m, votes, 0)`). If `solve m votes = some (s, l)`, then `l` is a permutation of
+`List.range m`, the sum over the ballots `v` of `inv v l` is `s`, and no permutation `q` of
+`List.range m` has a smaller sum of `inv v q`.
 
 Source: `KemenyScore.WellFormed`, `ListUpdate.inv`, and exactness of the last-candidate DP. -/
 theorem solve_spec (m : ℕ) (votes : List (List ℕ)) :

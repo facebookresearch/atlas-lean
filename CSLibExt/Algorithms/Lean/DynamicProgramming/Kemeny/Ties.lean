@@ -91,7 +91,9 @@ theorem mem_traceback (p : ℕ → ℕ → ℕ) (U : Finset ℕ) (S : Finset ℕ
       exact List.mem_map.mpr ⟨q,(ih T st q card).mpr ⟨⟨nd,same⟩,by omega⟩,rfl⟩
 
 /-- **Return all minimum-score consensus rankings**, or reject malformed ballots.
-This extra output pass is independent of the choice of tie winner in `solve`.
+`rankings m votes` is `none` unless every ballot in `votes` is a permutation of
+`List.range m`. In that case, with `p = cached m votes` and `U = Finset.range m`, it is
+`some (traceback p (table p U m) m U)`.
 
 Source: exact tie traceback over the subset table proved here. -/
 def rankings (m : ℕ) (votes : List (List ℕ)) : Option (List (List ℕ)) :=
@@ -100,8 +102,10 @@ def rankings (m : ℕ) (votes : List (List ℕ)) : Option (List (List ℕ)) :=
   else none
 
 /-- **Every returned family on valid input contains precisely all actual Kemeny
-minimizers.** Scores refer to the original ballots and `ListUpdate.inv`; this includes
-minima tied by score even when their top candidates differ.
+minimizers.** If every ballot is a permutation of `List.range m` (`WellFormed (m, votes, 0)`),
+then `rankings m votes = some out` for a list `out` without duplicates whose members are
+exactly the permutations `l` of `List.range m` such that the sum over the ballots `v` of
+`inv v l` is at most the sum of `inv v q` for every permutation `q` of `List.range m`.
 
 Source: agreement with the repository's inversion objective and tight subset traceback. -/
 theorem rankings_spec {m : ℕ} {votes : List (List ℕ)} (wf : WellFormed (m, votes, 0)) :
