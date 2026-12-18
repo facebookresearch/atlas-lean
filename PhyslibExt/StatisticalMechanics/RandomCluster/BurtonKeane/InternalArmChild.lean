@@ -63,7 +63,7 @@ variable {G : SimpleGraph V}
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
-set_option linter.unusedFintypeInType false in
+omit [Fintype V] [DecidableEq V] in
 lemma bc114_internal_two_neighbours (F : SimpleGraph V) {s t : V} (p : F.Walk s t)
     (hp : p.IsPath) {i : ℕ} (hi0 : 0 < i) (hilt : i < p.length) :
     F.Adj (p.getVert i) (p.getVert (i - 1)) ∧ F.Adj (p.getVert i) (p.getVert (i + 1)) ∧
@@ -140,7 +140,7 @@ lemma bc114_leaf_on_boundary_of_armCovered (F : SimpleGraph V) [DecidableRel F.A
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
-set_option linter.unusedFintypeInType false in
+omit [Fintype V] [DecidableEq V] in
 lemma bc114_isInternal_of_mem_support (F : SimpleGraph V) {s t : V} (p : F.Walk s t)
     (hp : p.IsPath) {v : V} (hv : v ∈ p.support) (hvs : v ≠ s) (hvt : v ≠ t) :
     bc114_IsInternal F v := by
@@ -156,9 +156,7 @@ lemma bc114_isInternal_of_mem_support (F : SimpleGraph V) {s t : V} (p : F.Walk 
       have : i = p.length := by omega
       rw [← hvi, this, p.getVert_length]
 
--- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
-set_option linter.unusedFintypeInType false in
+omit [Fintype V] [DecidableEq V] in
 lemma bc114_internal_of_reachable_boundary (F : SimpleGraph V) {a z : V} (hr : F.Reachable a z)
     {v : V} (hva : v ≠ a) (hvz : v ≠ z)
     (hmem : ∃ p : F.Walk a z, p.IsPath ∧ v ∈ p.support) :

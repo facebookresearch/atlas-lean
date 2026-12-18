@@ -219,6 +219,48 @@ example : ∃ q ∈ Set.Ioo (0 : ℝ) 1, betaAdjustedPValue (2, 3) q < 1 / 10000
   norm_num at hs
   exact hs
 
+/-! ### Strict permutation adjustments -/
+
+private noncomputable def tieThenSmaller (j : ℕ) : ℝ :=
+  if j = 0 then 1 / 2 else 1 / 4
+
+private theorem strict_count_first : strictExtremeCount tieThenSmaller (1 / 2) 1 = 0 := by
+  norm_num [strictExtremeCount, tieThenSmaller, Finset.card_filter, Fin.sum_univ_one]
+
+private theorem strict_count_second : strictExtremeCount tieThenSmaller (1 / 2) 2 = 1 := by
+  simp only [strictExtremeCount, Finset.card_filter]
+  rw [Fin.sum_univ_castSucc, Fin.sum_univ_castSucc]
+  norm_num [tieThenSmaller]
+
+example : strictDirectPValue tieThenSmaller (1 / 2) 2 = 2 / 3 := by
+  norm_num [strictDirectPValue, strict_count_second]
+
+example : strictAdaptiveStop tieThenSmaller (1 / 2) 1 3 = 2 ∧
+    strictAdaptivePValue tieThenSmaller (1 / 2) 1 3 = 2 / 3 := by
+  have ht : strictAdaptiveStop tieThenSmaller (1 / 2) 1 3 = 2 := by
+    unfold strictAdaptiveStop
+    refine (Nat.find_eq_iff _).mpr ⟨Or.inl (by rw [strict_count_second]), ?_⟩
+    intro j hj
+    interval_cases j
+    · simp [strictExtremeCount]
+    · rw [strict_count_first]
+      norm_num
+  refine ⟨ht, ?_⟩
+  norm_num [strictAdaptivePValue, ht, strict_count_second]
+
+example : strictAdaptiveStop (fun _ => (1 / 2 : ℝ)) (1 / 2) 1 3 = 3 ∧
+    strictAdaptivePValue (fun _ => (1 / 2 : ℝ)) (1 / 2) 1 3 = 1 / 4 := by
+  have hz (t : ℕ) : strictExtremeCount (fun _ => (1 / 2 : ℝ)) (1 / 2) t = 0 := by
+    simp [strictExtremeCount]
+  have hs := (strictPermutationPValue_spec (fun _ => 1 / 2) (1 / 2) 3 1 3).2.2.2.1
+  have ht : strictAdaptiveStop (fun _ => (1 / 2 : ℝ)) (1 / 2) 1 3 = 3 := by
+    rcases hs with h | h
+    · exact h
+    · rw [hz] at h
+      omega
+  refine ⟨ht, ?_⟩
+  norm_num [strictAdaptivePValue, ht, hz]
+
 end DomainsTest.Biology.CisQTLBetaApproximation
 
 end
