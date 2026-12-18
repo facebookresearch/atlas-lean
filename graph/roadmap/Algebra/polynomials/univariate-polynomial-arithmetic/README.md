@@ -28,6 +28,7 @@ For repeated roots, see [Coprimality test for polynomial separability](../../../
 - [No pair of polynomial-ring identifications swaps a variable and its power](false-of-apply-eq-x-pow-of-apply-eq-x.md)
 - [Polynomials in one variable over a semiring](polynomial-ring.md)
 - [Maximum gap in the support of a polynomial](maximum-gap-in-the-support-of-a-polynomial.md)
+- [Formal differentiation of a polynomial](formal-differentiation.md)
 - [Lifting polynomials through coefficient maps](lifting-polynomials-through-coefficient-maps/README.md)
 - [Polynomial Wronskians](polynomial-wronskians/README.md)
 - [Hasse derivatives and Taylor expansion](hasse-derivatives-and-taylor-expansion/README.md)
