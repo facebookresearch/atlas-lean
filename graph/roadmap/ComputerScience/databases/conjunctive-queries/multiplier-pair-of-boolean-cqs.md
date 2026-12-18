@@ -20,6 +20,10 @@ For a positive rational number $q \in \mathbb{Q}_{>0}$, an ordered pair $(\varrh
 - [Conjunctive queries with inequalities](conjunctive-queries-with-inequalities.md)
 - [Bag semantics of CQs: bag containment and bag equivalence](bag-semantics-of-cqs-bag-containment-and-bag-equivalence.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Jerzy Marcinkowski and Mateusz Orda, "Bag Semantics Conjunctive Query Containment. Four Small Steps Towards Undecidability", *Proceedings of the ACM on Management of Data* 2(2) (PODS 2024), Article 103, pp. 1–24, 2024, <https://doi.org/10.1145/3651604> (not read; unverified); read as arXiv:2503.18003v1, <https://arxiv.org/abs/2503.18003v1>, whose numbering and pagination are used: Section 1.2 (non-trivial database, p. 3), Section 2.1 (structures, Boolean conjunctive queries with inequalities, and homomorphism counts, pp. 5–6), Section 2.2 (disjoint conjunction, p. 6), and Section 3, Definition 3 (multiplying by a positive rational, p. 7).

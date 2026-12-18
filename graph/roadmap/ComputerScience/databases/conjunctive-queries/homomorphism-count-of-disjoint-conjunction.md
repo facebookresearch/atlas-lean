@@ -10,6 +10,10 @@ $$
 
 - [Multiplier pair of Boolean conjunctive queries](multiplier-pair-of-boolean-cqs.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - Jerzy Marcinkowski and Mateusz Orda, "Bag Semantics Conjunctive Query Containment. Four Small Steps Towards Undecidability", *Proceedings of the ACM on Management of Data* 2(2) (PODS 2024), Article 103, pp. 1–24, 2024, <https://doi.org/10.1145/3651604> (not read; unverified); read as arXiv:2503.18003v1, <https://arxiv.org/abs/2503.18003v1>, whose numbering and pagination are used: Section 2.2, Lemma 1 (p. 6).
