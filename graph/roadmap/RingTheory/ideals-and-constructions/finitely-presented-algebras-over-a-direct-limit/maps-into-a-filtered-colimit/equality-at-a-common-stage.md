@@ -8,10 +8,6 @@ $$F(u)\circ a=F(v)\circ b:S\longrightarrow F_k.$$
 
 The same pair of arrows works on all elements of $S$; the stages need not be subrings of $C$.
 
-## Related results
-
-- [The ring of stage representatives in a filtered colimit](https://github.com/facebookresearch/atlas-lean/blob/df367f3bcfa625d8eb72448e1959f9d3403c83e8/graph/roadmap/Algebra/categories-of-algebraic-structures/rings-and-algebras/filtered-direct-limits-of-rings/ring-of-stage-representatives.md), for equality of individual representatives rather than of two homomorphisms.
-
 ## Sources
 
 - A. Altman and S. Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), 1 September 2013, Proposition (7.12)(1), p. 44, for a source algebra of finite type. The extension to essentially finite type is the pinned result.
