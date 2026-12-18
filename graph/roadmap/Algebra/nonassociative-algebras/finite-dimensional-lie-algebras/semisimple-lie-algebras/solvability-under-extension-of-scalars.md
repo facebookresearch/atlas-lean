@@ -21,3 +21,4 @@ None.
 ## Sources
 
 - J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (May 5, 2013), <https://www.jmilne.org/math/CourseNotes/LAG.pdf>: Chapter I, §3, Proposition 3.3 and its proof, p. 34.
+- Version read: J. S. Milne, *Lie Algebras, Algebraic Groups, and Lie Groups*, version 2.00 (5 May 2013), PDF SHA-256 05c64b4c07d419fb67094d446167be4ec98f1e1bdccd9f066c7903d991d2815a.
