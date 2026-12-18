@@ -56,4 +56,22 @@ example :
   simp only [steadyAmount, div_zero, sub_zero, neg_zero, Real.exp_zero, mul_one, zero_add]
   norm_num
 
+/-- General nonzero-rate test at `q = -6`, `k = -2`, `a = -2`, `r = 5` (`Ninf = 3`,
+`a + r = Ninf`): verifies `decayRecovery_constantSupply_of_ne_zero` without sign assumptions. -/
+example :
+    let Ninf := steadyAmount (-2) (-6)
+    let Ns := amount (-2) 0 (-2)
+    let Nr := amount (-2) (-6) 5
+    Ninf = 3 ∧
+      (Nr (halfLife (-2)) - Nr 0) / (Ninf - 5) = (1 / 2 : ℝ) ∧
+      (Ns 0 - Ns (halfLife (-2))) / (-2) = (1 / 2 : ℝ) ∧
+      Ns 1 + Nr 1 = 3 := by
+  intro Ninf Ns Nr
+  have h := decayRecovery_constantSupply_of_ne_zero (q := -6) (k := -2) (a := -2) (r := 5)
+    (by norm_num)
+  have hNinf : steadyAmount (-2) (-6) = 3 := by dsimp only [steadyAmount]; norm_num
+  have hnorm := h.2.2.2.2.2.1 (by norm_num) (by rw [hNinf]; norm_num)
+  have hcons := h.2.2.2.2.2.2 (by rw [hNinf]; norm_num) 1
+  exact ⟨hNinf, hnorm.2.1, hnorm.2.2, by rw [hcons.1, hNinf]⟩
+
 end DomainsTest.Physics.DecayRecoveryConstantSupply

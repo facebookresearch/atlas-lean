@@ -18,9 +18,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Radioactive decay and recovery under constant supply
 
-This module proves `decayRecovery_constantSupply` (Rutherford and Soddy, 1902–1903): for a
-radioactive product supplied at constant rate $q \ge 0$ and decaying at rate $k > 0$ with
-equilibrium amount $N_\infty = q / k$, the removed amount $N_s(t) = a e^{-kt}$ and retained
+This module models the decay and recovery curves of Rutherford and Soddy (1902–1903). It first
+proves the general ODE result `decayRecovery_constantSupply_of_ne_zero` for arbitrary real
+parameters $q, a, r$ and nonzero rate $k \ne 0$, and then deduces the physical-domain statement
+`decayRecovery_constantSupply` for $q, a, r \ge 0$ and $k > 0$.
+
+For equilibrium amount $N_\infty = q / k$, the removed amount $N_s(t) = a e^{-kt}$ and retained
 amount $N_r(t) = N_\infty + (r - N_\infty) e^{-kt}$ are the unique differentiable solutions on
 $\mathbb{R}$, satisfy the complementary proportionality
 $a (N_r(t_2) - N_r(t_1)) = (N_\infty - r) (N_s(t_1) - N_s(t_2))$ with half-life
@@ -64,9 +67,82 @@ private lemma eq_amount_of_hasDerivAt_all {k R A₀ : ℝ} {f : ℝ → ℝ}
     (Real.exp_pos (k * t)).ne', or_false] at ht
   linarith
 
--- Fixed wanted statement includes physical-domain hypotheses `hq`, `ha`, `hr` not needed in the
--- ODE proof.
-set_option linter.unusedVariables false in
+/-- **General decay and recovery under constant supply.** For real numbers $q$, $k$, $a$, and $r$
+with $k \ne 0$, let $N_\infty = q / k$, $N_s(t) = \mathrm{amount}(k, 0, a, t)$, and
+$N_r(t) = \mathrm{amount}(k, q, r, t)$. Then $N_s$ and $N_r$ are the unique differentiable
+solutions on $\mathbb{R}$ to $N_s(0) = a$, $N_s' = -k N_s$ and $N_r(0) = r$,
+$N_r' = q - k N_r$, given explicitly by $N_s(t) = a e^{-kt}$ and
+$N_r(t) = N_\infty + (r - N_\infty) e^{-kt}$.
+
+For all real times $t_1, t_2$, we have
+$a (N_r(t_2) - N_r(t_1)) = (N_\infty - r) (N_s(t_1) - N_s(t_2))$. Whenever $a \ne 0$ and
+$r \ne N_\infty$, both $(N_r(t_2) - N_r(t_1)) / (N_\infty - r)$ and $(N_s(t_1) - N_s(t_2)) / a$
+equal $e^{-k t_1} - e^{-k t_2}$, and both equal $1/2$ between $t_1 = 0$ and
+$t_2 = (\ln 2) / k$. Whenever $a + r = N_\infty$, we have $N_s(t) + N_r(t) = N_\infty$ and
+$k N_s(t) + k N_r(t) = q$ for every $t \in \mathbb{R}$.
+
+Source: derived here. -/
+public theorem decayRecovery_constantSupply_of_ne_zero {q k a r : ℝ} (hk : k ≠ 0) :
+    let Ninf := steadyAmount k q
+    let Ns := amount k 0 a
+    let Nr := amount k q r
+    (Ns 0 = a ∧ Nr 0 = r ∧
+      ∀ t : ℝ, HasDerivAt Ns (-k * Ns t) t ∧ HasDerivAt Nr (q - k * Nr t) t) ∧
+    (∀ S : ℝ → ℝ, S 0 = a → (∀ t : ℝ, HasDerivAt S (-k * S t) t) → S = Ns) ∧
+    (∀ R : ℝ → ℝ, R 0 = r → (∀ t : ℝ, HasDerivAt R (q - k * R t) t) → R = Nr) ∧
+    (∀ t : ℝ, Ns t = a * Real.exp (-k * t) ∧
+      Nr t = Ninf + (r - Ninf) * Real.exp (-k * t)) ∧
+    (∀ t₁ t₂ : ℝ,
+      a * (Nr t₂ - Nr t₁) = (Ninf - r) * (Ns t₁ - Ns t₂)) ∧
+    (a ≠ 0 → r ≠ Ninf →
+      (∀ t₁ t₂ : ℝ,
+        (Nr t₂ - Nr t₁) / (Ninf - r) = Real.exp (-k * t₁) - Real.exp (-k * t₂) ∧
+        (Ns t₁ - Ns t₂) / a = Real.exp (-k * t₁) - Real.exp (-k * t₂)) ∧
+      (Nr (halfLife k) - Nr 0) / (Ninf - r) = (1 / 2 : ℝ) ∧
+      (Ns 0 - Ns (halfLife k)) / a = (1 / 2 : ℝ)) ∧
+    (a + r = Ninf → ∀ t : ℝ,
+      Ns t + Nr t = Ninf ∧ k * Ns t + k * Nr t = q) := by
+  intro Ninf Ns Nr
+  have hNs : ∀ t : ℝ, Ns t = a * Real.exp (-k * t) := fun t => amount_bolus k a t
+  have hNr : ∀ t : ℝ, Nr t = Ninf + (r - Ninf) * Real.exp (-k * t) :=
+    fun t => amount_eq_of_ne_zero hk q r t
+  refine ⟨⟨amount_zero k 0 a, amount_zero k q r, fun t =>
+      ⟨by simpa using hasDerivAt_amount k 0 a t, hasDerivAt_amount k q r t⟩⟩,
+    ?_, ?_, fun t => ⟨hNs t, hNr t⟩, ?_, ?_, ?_⟩
+  · intro S hS0 hSderiv
+    exact eq_amount_of_hasDerivAt_all hS0 fun t => by simpa using hSderiv t
+  · intro R hR0 hRderiv
+    exact eq_amount_of_hasDerivAt_all hR0 hRderiv
+  · intro t₁ t₂
+    rw [hNr t₂, hNr t₁, hNs t₁, hNs t₂]
+    ring
+  · intro ha_ne hr_ne
+    have hdiff_ne : Ninf - r ≠ 0 := sub_ne_zero.mpr hr_ne.symm
+    have hnorm : ∀ t₁ t₂ : ℝ,
+        (Nr t₂ - Nr t₁) / (Ninf - r) = Real.exp (-k * t₁) - Real.exp (-k * t₂) ∧
+        (Ns t₁ - Ns t₂) / a = Real.exp (-k * t₁) - Real.exp (-k * t₂) := by
+      intro t₁ t₂
+      rw [hNr t₂, hNr t₁, hNs t₁, hNs t₂]
+      constructor
+      · field_simp [hdiff_ne]
+        ring
+      · field_simp [ha_ne]
+    have hexp_half : Real.exp (-k * 0) - Real.exp (-k * halfLife k) = (1 / 2 : ℝ) := by
+      rw [mul_zero, Real.exp_zero, halfLife,
+        show -k * (Real.log 2 / k) = -Real.log 2 by field_simp [hk],
+        Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
+      norm_num
+    obtain ⟨h1, h2⟩ := hnorm 0 (halfLife k)
+    exact ⟨hnorm, h1.trans hexp_half, h2.trans hexp_half⟩
+  · intro hsum t
+    have htot : Ns t + Nr t = Ninf := by
+      rw [hNs t, hNr t]
+      linear_combination hsum * Real.exp (-k * t)
+    refine ⟨htot, ?_⟩
+    rw [← mul_add, htot]
+    dsimp only [Ninf, steadyAmount]
+    exact mul_div_cancel₀ q hk
+
 /-- **Decay and recovery under constant supply.** A product supplied at a constant rate `q ≥ 0` and
 decaying at rate `k > 0` has equilibrium amount `Ninf = q / k`. After removing `a ≥ 0` and retaining
 `r ≥ 0`, the existing constant-input relaxation functions with inputs zero and `q` are the unique
@@ -90,7 +166,7 @@ https://doi.org/10.1080/14786440309462960.
 Source: E. Rutherford, "A radio-active substance emitted from thorium compounds" (1900), pp. 1–14,
 https://doi.org/10.1080/14786440009463821. -/
 public theorem decayRecovery_constantSupply {q k a r : ℝ}
-    (hq : 0 ≤ q) (hk : 0 < k) (ha : 0 ≤ a) (hr : 0 ≤ r) :
+    (_hq : 0 ≤ q) (hk : 0 < k) (_ha : 0 ≤ a) (_hr : 0 ≤ r) :
     let Ninf := steadyAmount k q
     let Ns := amount k 0 a
     let Nr := amount k q r
@@ -110,47 +186,10 @@ public theorem decayRecovery_constantSupply {q k a r : ℝ}
       (Ns 0 - Ns (halfLife k)) / a = (1 / 2 : ℝ)) ∧
     (a + r = Ninf → ∀ t : ℝ,
       Ns t + Nr t = Ninf ∧ k * Ns t + k * Nr t = q) := by
-  intro Ninf Ns Nr
-  have hNs : ∀ t : ℝ, Ns t = a * Real.exp (-k * t) := fun t => amount_bolus k a t
-  have hNr : ∀ t : ℝ, Nr t = Ninf + (r - Ninf) * Real.exp (-k * t) :=
-    fun t => amount_eq_of_ne_zero hk.ne' q r t
-  refine ⟨⟨amount_zero k 0 a, amount_zero k q r, fun t =>
-      ⟨by simpa using hasDerivAt_amount k 0 a t, hasDerivAt_amount k q r t⟩⟩,
-    ?_, ?_, fun t => ⟨hNs t, hNr t⟩, ?_, ?_, ?_⟩
-  · intro S hS0 hSderiv
-    exact eq_amount_of_hasDerivAt_all hS0 fun t => by simpa using hSderiv t
-  · intro R hR0 hRderiv
-    exact eq_amount_of_hasDerivAt_all hR0 hRderiv
-  · intro t₁ t₂ _
-    rw [hNr t₂, hNr t₁, hNs t₁, hNs t₂]
-    ring
-  · intro ha_pos hr_lt
-    have hdiff_ne : Ninf - r ≠ 0 := (sub_pos.mpr hr_lt).ne'
-    have hnorm : ∀ t₁ t₂ : ℝ, t₁ ≤ t₂ →
-        (Nr t₂ - Nr t₁) / (Ninf - r) = Real.exp (-k * t₁) - Real.exp (-k * t₂) ∧
-        (Ns t₁ - Ns t₂) / a = Real.exp (-k * t₁) - Real.exp (-k * t₂) := by
-      intro t₁ t₂ _
-      rw [hNr t₂, hNr t₁, hNs t₁, hNs t₂]
-      constructor
-      · field_simp [hdiff_ne]
-        ring
-      · field_simp [ha_pos.ne']
-    have hhalf_nonneg : (0 : ℝ) ≤ halfLife k :=
-      div_nonneg (Real.log_nonneg (by norm_num : (1 : ℝ) ≤ 2)) hk.le
-    have hexp_half : Real.exp (-k * 0) - Real.exp (-k * halfLife k) = (1 / 2 : ℝ) := by
-      rw [mul_zero, Real.exp_zero, halfLife,
-        show -k * (Real.log 2 / k) = -Real.log 2 by field_simp [hk.ne'],
-        Real.exp_neg, Real.exp_log (by norm_num : (0 : ℝ) < 2)]
-      norm_num
-    obtain ⟨h1, h2⟩ := hnorm 0 (halfLife k) hhalf_nonneg
-    exact ⟨hnorm, h1.trans hexp_half, h2.trans hexp_half⟩
-  · intro hsum t
-    have htot : Ns t + Nr t = Ninf := by
-      rw [hNs t, hNr t]
-      linear_combination hsum * Real.exp (-k * t)
-    refine ⟨htot, ?_⟩
-    rw [← mul_add, htot]
-    dsimp only [Ninf, steadyAmount]
-    exact mul_div_cancel₀ q hk.ne'
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ :=
+    decayRecovery_constantSupply_of_ne_zero (q := q) (a := a) (r := r) hk.ne'
+  refine ⟨h1, h2, h3, h4, fun t₁ t₂ _ => h5 t₁ t₂, fun ha_pos hr_lt => ?_, h7⟩
+  obtain ⟨hnorm, hhalf1, hhalf2⟩ := h6 ha_pos.ne' hr_lt.ne
+  exact ⟨fun t₁ t₂ _ => hnorm t₁ t₂, hhalf1, hhalf2⟩
 
 end WantedExt.Physics
