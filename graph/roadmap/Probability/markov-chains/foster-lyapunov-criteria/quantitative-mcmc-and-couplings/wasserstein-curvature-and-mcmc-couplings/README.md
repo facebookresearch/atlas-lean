@@ -22,3 +22,5 @@ Wasserstein contraction of Markov kernels, Ollivier–Ricci coarse curvature and
 - [Squared-distance contraction under synchronous exact HMC](hmc-synchronous-squared-distance-contraction.md) — contracts well-separated starts for every common initial velocity.
 - [Branchwise distance bounds for shifted momentum coupling](hmc-shifted-momentum-branch-bounds.md) — controls the exact-flow displacement on the shift and reflection branches.
 - [Concave distance transform for HMC contraction](hmc-concave-distance-transform.md) — defines the metric with a decreasing slope at short distances and a constant positive slope thereafter.
+- [Global mean distance drift of reflection-coupled Euler steps](euler-global-mean-distance-drift.md)
+- [Mean distance drift at large separation for reflection-coupled Euler steps](euler-large-separation-distance-drift.md)
