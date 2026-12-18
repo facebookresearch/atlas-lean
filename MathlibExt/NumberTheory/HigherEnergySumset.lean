@@ -30,7 +30,7 @@ Let $T=A^k$ be its ordered tuples, let $f:T\to G$ sum the coordinates, and write
 For $z\in S$ put $r(z)=|f^{-1}(z)|$. If $E$ counts ordered pairs of tuples with equal sum,
 then $E=\sum_{z\in S}r(z)^2$ and $|A|^{2k}\le |S|E$. For $k=0$ the empty sum is zero.
 
-Source: B. Green, [*Additive Combinatorics*](https://people.maths.ox.ac.uk/greenbj/papers/C3.10-Oxford-2025.pdf), Oxford C3.10 (2025), §9.1, Lemma 9.4, p. 44. The additive-monoid form, including empty tuples, is derived here from the same counting argument. -/
+Source: B. Green, [*Additive Combinatorics*](https://people.maths.ox.ac.uk/greenbj/papers/C3.10-Oxford-2025.pdf), Oxford C3.10 (2025), §9.1, Lemma 9.4, p. 44, for a finite subset of an abelian group and $k\ge 2$. The cases $k=0$ and $k=1$, and the setting of commutative additive monoids, are derived here by the same counting argument. -/
 public theorem sumset_card_mul_higher_energy {G : Type*} [AddCommMonoid G] [DecidableEq G]
     (A : Finset G) (k : ℕ) :
     let T := (univ : Finset (Fin k → A))
