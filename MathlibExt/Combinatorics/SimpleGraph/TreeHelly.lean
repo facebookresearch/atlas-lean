@@ -98,4 +98,43 @@ public theorem IsTree.exists_forall_mem_of_pairwise_inter_nonempty
       obtain ⟨p, hp, hmp⟩ := exists_isPath_mem_support_of_dist_min hT hS hm htS hMin
       exact mem_of_path_of_connected_induce hT.isAcyclic (hConnF R hR) (hr R hR) htR hp hmp
 
+private theorem path_length_in_tree {V : Type u} {T : SimpleGraph V} (hT : T.IsTree)
+    {a b : V} (p : T.Walk a b) (hp : p.IsPath) : p.length = T.dist a b := by
+  obtain ⟨q, hq⟩ := hT.connected.exists_walk_length_eq_dist a b
+  have eq : p = q := congrArg Subtype.val
+    ((hT.isAcyclic.subsingleton_path a b).elim ⟨p, hp⟩ ⟨q, q.isPath_of_length_eq_dist hq⟩)
+  exact eq ▸ hq
+
+/-- **The deeper of two intersecting subtrees' top vertices lies in the other subtree.**
+For each connected vertex set take a vertex of minimum distance to a common root.
+If the sets intersect, their two tops lie on the same root-to-intersection path. The
+one farther from the root (either one in a tie) belongs to both vertex sets.
+
+Source: Rao, Eom and Kim, [§1, p. 1](https://arxiv.org/pdf/2610.16703v1#page=1), for the subtree
+packing and piercing problem. The rooted comparison used in the greedy proof is proved here. -/
+public theorem IsTree.deeper_top_mem_of_inter {V : Type u} {T : SimpleGraph V} (hT : T.IsTree)
+    {S R : Set V} (hS : (T.induce S).Connected) (hR : (T.induce R).Connected) {r x y : V}
+    (hx : x ∈ S) (hy : y ∈ R) (mx : ∀ v ∈ S, T.dist r x ≤ T.dist r v)
+    (my : ∀ v ∈ R, T.dist r y ≤ T.dist r v) (hz : (S ∩ R).Nonempty)
+    (depth : T.dist r y ≤ T.dist r x) : x ∈ R := by
+  classical
+  obtain ⟨z, zs, zr⟩ := hz
+  obtain ⟨p, hp, xp⟩ := exists_isPath_mem_support_of_dist_min hT hS hx zs mx
+  obtain ⟨q, hq, yq⟩ := exists_isPath_mem_support_of_dist_min hT hR hy zr my
+  have pathEq : q = p := congrArg Subtype.val
+    ((hT.isAcyclic.subsingleton_path r z).elim ⟨q, hq⟩ ⟨p, hp⟩)
+  subst q
+  apply mem_of_path_of_connected_induce hT.isAcyclic hR hy zr (hp.dropUntil yq)
+  have lx := path_length_in_tree hT (p.takeUntil x xp) (hp.takeUntil xp)
+  have ly := path_length_in_tree hT (p.takeUntil y yq) (hp.takeUntil yq)
+  let i := (p.takeUntil x xp).length
+  let j := (p.takeUntil y yq).length
+  have le : j ≤ i := ly.trans_le (depth.trans_eq lx.symm)
+  have hit := (p.dropUntil y yq).getVert_mem_support (i - j)
+  have eq : (p.dropUntil y yq).getVert (i - j) = x := by
+    rw [p.dropUntil_eq_drop, Walk.getVert_copy, p.drop_getVert, ← p.length_takeUntil yq]
+    change p.getVert (j + (i - j)) = x
+    rw [show j + (i - j) = i by omega]; exact p.getVert_length_takeUntil xp
+  exact eq ▸ hit
+
 end SimpleGraph
