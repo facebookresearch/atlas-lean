@@ -36,8 +36,8 @@ example {α : Type*} [MeasurableSpace α] (μ : Measure α) [IsProbabilityMeasur
     condPartitionEntropy μ ξ (partitionByEvent ∅) = partitionEntropy μ ξ := by
   simp [condPartitionEntropy, partitionEntropy, partitionByEvent]
 
--- Under a Dirac measure every event has measure `0` or `1`, so the partition by an event has
--- entropy `0`, and so does its conditional entropy given the trivial partition.
+-- Under a Dirac measure each event is null or conull, so the partition by an event has entropy
+-- `0`, and so does its conditional entropy given the trivial partition.
 example : condPartitionEntropy (Measure.dirac true) (partitionByEvent {true})
     (fun _ : Unit => Set.univ) = 0 := by
   rw [condPartitionEntropy_univ]

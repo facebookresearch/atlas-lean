@@ -13,7 +13,7 @@ public import MathlibExt.Dynamics.Ergodic.KolmogorovSinaiEntropy
 /-!
 # Conditional entropy of partitions and the partition by an event
 
-Two notions used for the Pinsker factor of a measure-preserving system. The partition of a space
+Two notions behind the Pinsker factor of a measure-preserving map. The partition of a space
 by an event `B` has the two atoms `B` and its complement. The conditional entropy of a finite
 partition `ξ` given another, `η`, averages over the atoms of `η` the entropy of the conditional
 measures that `ξ` induces on them.
@@ -57,8 +57,8 @@ open MeasureTheory
 
 variable {α : Type*} [MeasurableSpace α]
 
-/-- **Partition of a space by an event and its complement.** For a set $B$ of a measurable space
-$X$, the partition of $X$ by $B$ is the family indexed by $\{\mathrm{true}, \mathrm{false}\}$
+/-- **Partition of a space by an event and its complement.** For a subset $B$ of the measurable
+space $X$, the partition of $X$ by $B$ is the family indexed by $\{\mathrm{true}, \mathrm{false}\}$
 whose atoms are $B$ and its complement $X \setminus B$. When $B = \emptyset$ or $B = X$, one atom
 is empty and the other is $X$, so the only nonempty atom is $X$: up to an empty atom, which
 the partitions of `IsMeasurablePartition` allow, this is the trivial partition $\{X\}$.
