@@ -85,7 +85,10 @@ namespace MathlibExt.Biology.PopulationGenetics.DistributionOfFitnessEffects
 
 /-! ### A bound on the expected spectrum -/
 
-private theorem sampling_bound (θ σ : ℝ) {n i : ℕ} (hi : 0 < i) (hin : i < n)
+/-- **The integrand of the expected spectrum is bounded.** For `1 ≤ i < n` and `x ∈ [0, 1]`,
+the sampling-weighted Poisson random field density satisfies
+`‖C(n, i) x ^ i (1 - x) ^ (n - i) prfDensity θ σ x‖ ≤ |θ| C(n, i)`. -/
+theorem norm_choose_mul_pow_mul_prfDensity_le (θ σ : ℝ) {n i : ℕ} (hi : 0 < i) (hin : i < n)
     {x : ℝ} (hx : x ∈ Icc (0 : ℝ) 1) :
     ‖(n.choose i : ℝ) * x ^ i * (1 - x) ^ (n - i) * prfDensity θ σ x‖ ≤
       |θ| * n.choose i := by
@@ -95,7 +98,6 @@ private theorem sampling_bound (θ σ : ℝ) {n i : ℕ} (hi : 0 < i) (hin : i <
   · simp [hx0, prfDensity, hbound]
   by_cases hx1 : x = 1
   · simp [hx1, prfDensity, hbound]
-  have hxpos : 0 < x := lt_of_le_of_ne hx.1 (Ne.symm hx0)
   have hxlt : x < 1 := lt_of_le_of_ne hx.2 hx1
   have hsub : 0 < 1 - x := sub_pos.mpr hxlt
   have hpowi : x ^ i = x ^ (i - 1) * x := by
@@ -108,7 +110,7 @@ private theorem sampling_bound (θ σ : ℝ) {n i : ℕ} (hi : 0 < i) (hin : i <
     rw [prfDensity, hpowi, hpown]
     field_simp
   have hk0 := kimuraFixation_nonneg σ (le_of_lt hsub)
-  have hk1 := kimuraFixation_le_one σ (show 1 - x ≤ 1 by linarith)
+  have hk1 := kimuraFixation_le_one σ (show 1 - x ≤ 1 by linarith [hx.1])
   rw [heq, Real.norm_eq_abs, abs_mul, abs_mul, abs_mul, abs_mul,
     abs_of_nonneg hc, abs_of_nonneg (pow_nonneg hx.1 _),
     abs_of_nonneg (pow_nonneg (le_of_lt hsub) _), abs_of_nonneg hk0]
@@ -117,7 +119,7 @@ private theorem sampling_bound (θ σ : ℝ) {n i : ℕ} (hi : 0 < i) (hin : i <
         kimuraFixation σ (1 - x) ≤ (n.choose i : ℝ) * |θ| * 1 * 1 * 1 := by
       gcongr
       · exact pow_le_one₀ hx.1 hx.2
-      · exact pow_le_one₀ (le_of_lt hsub) (by linarith)
+      · exact pow_le_one₀ (le_of_lt hsub) (by linarith [hx.1])
     _ = |θ| * n.choose i := by ring
 
 /-- The expected number of sites with `i` derived copies in a sample of `n`, `1 ≤ i < n`, is
@@ -127,7 +129,7 @@ theorem abs_expectedSFS_le (θ σ : ℝ) {n i : ℕ} (hi : 0 < i) (hin : i < n) 
   simpa [expectedSFS, Real.norm_eq_abs] using
     intervalIntegral.norm_integral_le_of_norm_le_const
       (a := 0) (b := 1) (C := |θ| * (n.choose i : ℝ))
-      (fun x hx => sampling_bound θ σ hi hin
+      (fun x hx => norm_choose_mul_pow_mul_prfDensity_le θ σ hi hin
         (Ioc_subset_Icc_self (by simpa using hx)))
 
 /-! ### Spectra under a distribution of fitness effects -/
@@ -167,7 +169,7 @@ private theorem sampling_integrable (μ : Measure ℝ) [IsFiniteMeasure μ] (θ 
     apply (Measure.ae_prod_iff_ae_ae (measurable_snd measurableSet_Ioc)).mpr
     exact Eventually.of_forall (fun _ => ae_restrict_mem measurableSet_Ioc)
   filter_upwards [hx] with p hp
-  exact sampling_bound θ p.1 hi hin (Ioc_subset_Icc_self hp)
+  exact norm_choose_mul_pow_mul_prfDensity_le θ p.1 hi hin (Ioc_subset_Icc_self hp)
 
 /-- For `1 ≤ i < n`, the expected spectrum `E ξ_i(σ)` is integrable in `σ` against every
 finite measure. -/

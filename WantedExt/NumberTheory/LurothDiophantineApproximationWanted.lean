@@ -14,7 +14,12 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.Topology.MetricSpace.HausdorffDimension
 public import MathlibExt.NumberTheory.LurothDiophantineApproximation
 public import MathlibExt.NumberTheory.LurothDiophantineApproximationRpowLimsup
+public import MathlibExt.NumberTheory.MetricDiophantineApproximation
 public import WantedExt.NumberTheory.LurothConsecutiveDigitsWanted
+
+/-!
+# Classical and Lüroth Diophantine approximation targets
+-/
 
 namespace MetaMathlibExt
 
@@ -24,39 +29,6 @@ open scoped ENNReal
 @[expose] public section
 
 /-! ### Classical well approximable numbers -/
-
-/-- **Well approximable numbers.** For a function $\psi : \mathbb{N} \to \mathbb{R}$, the set
-$W(\psi)$ of $\psi$-well approximable numbers consists of the real numbers $x \in [0, 1)$ such
-that for infinitely many natural numbers $q$ there is an integer $p$ with
-$|x - p/q| < \psi(q)/q$.
-
-The fractions $p/q$ need not be in lowest terms, unlike Mathlib's well approximable sets,
-which use points of exact additive order $q$. The value $\psi(0)$ is irrelevant.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, equation (1). -/
-public def wellApproximableSet (ψ : ℕ → ℝ) : Set ℝ :=
-  {x | x ∈ Set.Ico 0 1 ∧ ∃ᶠ q : ℕ in atTop, ∃ p : ℤ, |x - p / q| < ψ q / q}
-
-/-- **Well approximable numbers lie in $[0, 1)$.** For every function
-$\psi : \mathbb{N} \to \mathbb{R}$, every point of the set $W(\psi)$ of $\psi$-well approximable
-numbers lies in the interval $[0, 1)$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, equation (1). -/
-public theorem wellApproximableSet_subset_Ico (ψ : ℕ → ℝ) :
-    wellApproximableSet ψ ⊆ Set.Ico 0 1 :=
-  fun _ hx => hx.1
-
-/-- **Upper order at infinity.** For a function $\psi$ from the natural numbers to the reals, the
-upper order at infinity of $\psi$ is the element
-$$\bar\tau_\psi = \limsup_{q \to \infty} \max\left(0, \frac{-\log \psi(q)}{\log q}\right)$$
-of $[0, \infty]$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, equation (11). -/
-public noncomputable def upperOrderAtInfinity (ψ : ℕ → ℝ) : ℝ≥0∞ :=
-  limsup (fun q : ℕ => ENNReal.ofReal (-Real.log (ψ q) / Real.log q)) atTop
 
 /-- **Upper order at infinity of $q^{-\tau}$.** For every real $\tau$, the upper order at infinity
 of $q \mapsto (q^{\tau})^{-1}$ is $\max(0, \tau)$; in particular it is $\tau$ when $\tau \ge 0$.
@@ -81,35 +53,6 @@ public theorem_wanted volume_wellApproximableSet_khintchine (ψ : ℕ → ℝ)
     (hψ0 : ∀ q, 0 ≤ ψ q) (hψ1 : ∀ q, ψ q ≤ 1 / 2) (hψ : Antitone ψ) :
     (Summable ψ → volume (wellApproximableSet ψ) = 0) ∧
       (¬ Summable ψ → volume (wellApproximableSet ψ) = 1)
-
-/-- **Jarník–Besicovitch theorem.** For a real number $\tau \ge 1$, let $W(\tau)$ be the set of
-$x \in [0, 1)$ such that for infinitely many natural numbers $q$ there is an integer $p$ with
-$|x - p/q| < q^{-(1+\tau)}$; this is the set of $\psi$-well approximable numbers for
-$\psi(q) = q^{-\tau}$. Then the Hausdorff dimension of $W(\tau)$ is $2/(1 + \tau)$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Theorem 2 (Jarník;
-Besicovitch). -/
-public theorem_wanted dimH_wellApproximableSet_rpow (τ : ℝ) (hτ : 1 ≤ τ) :
-    dimH (wellApproximableSet (fun q => ((q : ℝ) ^ τ)⁻¹)) = ENNReal.ofReal (2 / (1 + τ))
-
-/-- **Dodson's theorem.** Let $\psi$ be a non-increasing function from the natural numbers to
-$(0, 1/2]$, let $W(\psi)$ be the set of $x \in [0, 1)$ such that for infinitely many $q$ there
-is an integer $p$ with $|x - p/q| < \psi(q)/q$, and let
-$\tau_\psi = \liminf_{q \to \infty} (-\log \psi(q) / \log q)$, taken in $[0, \infty]$, be the
-lower order at infinity of $1/\psi$. If $\tau_\psi \ge 1$, then the Hausdorff dimension of
-$W(\psi)$ is $2/(1 + \tau_\psi)$, read as $0$ when $\tau_\psi = \infty$.
-
-The paper allows $\psi(q) = 0$; here $\psi$ is assumed positive, so that $\log \psi(q)$ is
-defined. Without the hypothesis $\tau_\psi \ge 1$ the formula fails: the constant
-$\psi = 1/4$ has $\tau_\psi = 0$ and $\dim_H W(\psi) = 1$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Theorem 3 (Dodson). -/
-public theorem_wanted dimH_wellApproximableSet_dodson (ψ : ℕ → ℝ)
-    (hψ0 : ∀ q, 0 < ψ q) (hψ1 : ∀ q, ψ q ≤ 1 / 2) (hψ : Antitone ψ)
-    (hτ : 1 ≤ lowerOrderAtInfinity ψ) :
-    dimH (wellApproximableSet ψ) = 2 * (1 + lowerOrderAtInfinity ψ)⁻¹
 
 /-! ### Lüroth expansions -/
 
@@ -169,30 +112,6 @@ Properties and Conjectures*, INTEGERS 26 (2026), Article A45, equation (16). -/
 public theorem half_two_two_mem_lurothTripleSet : ((1 / 2 : ℚ), 2, 2) ∈ lurothTripleSet := by
   refine ⟨1, ⟨one_pos, le_rfl⟩, 0, ?_⟩
   simp [lurothConvergent, lurothDenominator, lurothDigitSeq_one]
-
-/-- **Mass transference principle for intervals.** Let $(c_n)$ and $(r_n)$ be real sequences with
-$r_n \ge 0$ for every $n$ and $r_n \to 0$, and let $I_n = [c_n - r_n, c_n + r_n]$. Assume that
-$I_n \subseteq [0, 1]$ for every $n$, let $0 < s < 1$, and let $I_n^s = [c_n - r_n^s, c_n + r_n^s]$.
-If $[0, 1] \cap \limsup_{n \to \infty} I_n^s$ has Lebesgue measure $1$, then the $s$-dimensional
-Hausdorff measure of $\limsup_{n \to \infty} I_n$ is infinite and the Hausdorff dimension of
-$\limsup_{n \to \infty} I_n$ is at least $s$.
-
-The endpoints $s = 0$ and $s = 1$ admitted by the printed statement are excluded. For $s = 0$, the
-intervals $I_n = [1/2 - 1/(n+2), 1/2 + 1/(n+2)]$ satisfy the hypothesis, but $\limsup I_n$ is the
-single point $1/2$, whose $0$-dimensional Hausdorff measure is $1$. For $s = 1$, the
-$1$-dimensional Hausdorff measure of a subset of $[0, 1]$ is at most $1$. The paper's proof treats
-$0 < s < 1$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Proposition 3. -/
-public theorem_wanted hausdorffMeasure_limsup_closedBall_of_volume (c r : ℕ → ℝ) (s : ℝ)
-    (hs0 : 0 < s) (hs1 : s < 1) (hr0 : ∀ n, 0 ≤ r n)
-    (hI : ∀ n, Metric.closedBall (c n) (r n) ⊆ Set.Icc 0 1)
-    (hr : Tendsto r atTop (nhds 0))
-    (hfull : volume (Set.Icc 0 1 ∩
-      limsup (fun n => Metric.closedBall (c n) (r n ^ s)) atTop) = 1) :
-    μH[s] (limsup (fun n => Metric.closedBall (c n) (r n)) atTop) = ∞ ∧
-      ENNReal.ofReal s ≤ dimH (limsup (fun n => Metric.closedBall (c n) (r n)) atTop)
 
 /-- **Tan–Zhou theorem (Lüroth analogue of Khintchine's theorem).** Let $\psi$ be a non-increasing
 function from the natural numbers (including $0$) to $(0, 1]$ that is not identically $1$, that

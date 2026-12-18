@@ -13,9 +13,11 @@ extensions relate, and a bound on the degree of a splitting field. The tower law
 ## Degree and algebraic elements
 
 - [Degree of a field extension](degree-of-a-field-extension.md)
+- [Stabilizing subfields of small product spaces](stabilizing-subfields-of-small-product-spaces/README.md)
 - [Algebraic element](algebraic-element-and-algebraic-extension.md)
 - [Algebraic extension of fields](algebraic-extension.md)
 - [Minimal polynomial of an algebraic element](minimal-polynomial.md)
+- [Minimal dimensions of product spans](minimal-dimensions-of-product-spans/README.md)
 
 ## Simple algebraic extensions
 
