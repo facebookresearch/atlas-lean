@@ -7,11 +7,38 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.LinearAlgebra.AffineSpace.AffineMap
 
-/-! # Geometry and boundary data of a human superficial nephron -/
+/-!
+# Geometry and boundary data of a human superficial nephron
+
+This file defines the transported species, the segments and the interstitial table of a calibrated
+model of a human superficial nephron, the calibration data of such a model and the constraints that
+calibrate it, and constructs calibration data that meet the constraints.
+
+## Main definitions
+
+* `CalibrationData`: the geometry, coalescence profiles, inflow conditions and boundary data of the
+  model.
+* `IsCalibrated`: the calibration constraints on such data.
+* `calibratedHumanSuperficialNephron`: calibration data that meet the constraints, for any type of
+  cortical locations with a marked location.
+
+## Implementation notes
+
+The declarations keep the namespace `WantedExt.Biology.HumanSuperficialNephronWanted` in which they
+were stated, so their full names match the pages.
+
+The constraints leave some data free, and the construction fixes it as follows. Each grouped buffer
+total is carried by one species (HPO₄²⁻, NH₄⁺ and HCO₂⁻); the other species of each group and H⁺
+have concentration 0. Every cortical location has the interstitial composition of medullary depth 0.
+The interstitial profiles continue linearly below depth 0 and beyond depth 17 mm, and the two
+coalescence profiles are given by their formulas at every distance. The connecting-tubule exit flow
+is 1 nl/min, and the luminal concentrations at the connecting-tubule exit and the
+cortical-collecting-duct entrance are the cortical interstitial ones. The construction is not
+exposed: other modules see only its type, the calibration constraints.
+-/
 
 @[expose] public section
 
@@ -182,6 +209,116 @@ structure IsCalibrated (Cortex : Type) (c₀ : Cortex) (d : CalibrationData Cort
       (d.cortical c).proteinMM = (d.cortical c₀).proteinMM ∧
       (d.cortical c).pH = (d.cortical c₀).pH
 
+end WantedExt.Biology.HumanSuperficialNephronWanted
+
+end
+
+public section
+
+namespace WantedExt.Biology.HumanSuperficialNephronWanted
+
+-- The cortex, boundary and papillary-tip concentrations of each species, in mM: each grouped buffer
+-- total is carried by HPO₄²⁻, NH₄⁺ or HCO₂⁻, and the other species of each group and H⁺ are absent.
+private def soluteLevels : Solute → ℝ × ℝ × ℝ
+  | .sodium => boundaryValues .sodium
+  | .potassium => boundaryValues .potassium
+  | .chloride => boundaryValues .chloride
+  | .bicarbonate => boundaryValues .bicarbonate
+  | .carbonicAcid => boundaryValues .carbonicAcid
+  | .carbonDioxide => boundaryValues .carbonDioxide
+  | .hydrogenPhosphate => boundaryValues .phosphateTotal
+  | .dihydrogenPhosphate => (0, 0, 0)
+  | .urea => boundaryValues .urea
+  | .ammonia => (0, 0, 0)
+  | .ammonium => boundaryValues .ammoniaTotal
+  | .hydrogen => (0, 0, 0)
+  | .formate => boundaryValues .formateTotal
+  | .formicAcid => (0, 0, 0)
+  | .glucose => boundaryValues .glucose
+
+-- The value at medullary depth `x` (in mm) of a quantity with cortex, boundary and papillary-tip
+-- values `v`: linear in `x` for `x ≤ 5` and for `x ≥ 5`.
+private noncomputable def depthProfile (v : ℝ × ℝ × ℝ) (x : ℝ) : ℝ :=
+  if x ≤ 5 then AffineMap.lineMap v.1 v.2.1 (x / 5)
+  else AffineMap.lineMap v.2.1 v.2.2 ((x - 5) / 12)
+
+-- The interstitial composition at medullary depth `x` (in mm).
+private noncomputable def medullaryComposition (x : ℝ) : Composition where
+  soluteMM k := depthProfile (soluteLevels k) x
+  proteinMM := depthProfile (boundaryValues .protein) x
+  pH := depthProfile (boundaryValues .pH) x
+
+-- The calibration data of the construction.
+private noncomputable def calibrationWitness (Cortex : Type) : CalibrationData Cortex where
+  geometry := segmentGeometry
+  outerMedullaMm := 5
+  innerMedullaMm := 12
+  medullaMm := 17
+  cntFraction x := (2 : ℝ) ^ (-3.32 * x / 0.4)
+  imcdDuctsPerNephron x := 0.1 * (1 - 0.95 * (x / 1.2) ^ 2) * Real.exp (-2.75 * x / 1.2)
+  cntExitFlowNlMin := 1
+  ccdEntranceFlowNlMin := 10
+  cntExitConcentrationMM := (medullaryComposition 0).soluteMM
+  ccdEntranceConcentrationMM := (medullaryComposition 0).soluteMM
+  filtrationNlMin := 100
+  proximalPressureMmHg := 21
+  proximalInflow := { medullaryComposition 0 with proteinMM := 0 }
+  cortical _ := medullaryComposition 0
+  medullary := medullaryComposition
+
+-- A quantity that is absent at all three levels is absent at every depth.
+private theorem depthProfile_zero (x : ℝ) : depthProfile (0, 0, 0) x = 0 := by
+  simp [depthProfile]
+
+-- Each table observable of the interstitial composition at depth `x` follows its depth profile.
+private theorem observe_medullaryComposition (x : ℝ) (q : Quantity) :
+    (medullaryComposition x).observe q = depthProfile (boundaryValues q) x := by
+  cases q <;> simp [Composition.observe, medullaryComposition, soluteLevels, depthProfile_zero]
+
+-- From depth 5 mm on, a depth profile is the inner-medullary interpolation; at depth 5 mm both
+-- interpolations give the boundary value.
+private theorem depthProfile_of_five_le (v : ℝ × ℝ × ℝ) {x : ℝ} (hx : 5 ≤ x) :
+    depthProfile v x = AffineMap.lineMap v.2.1 v.2.2 ((x - 5) / 12) := by
+  unfold depthProfile
+  split_ifs with h
+  · obtain rfl : x = 5 := le_antisymm h hx
+    norm_num
+  · rfl
+
+-- The calibration data of the construction meet the calibration constraints.
+private theorem isCalibrated_calibrationWitness (Cortex : Type) (c₀ : Cortex) :
+    IsCalibrated Cortex c₀ (calibrationWitness Cortex) where
+  solute_count := ⟨{
+    toFun := fun
+      | .sodium => 0 | .potassium => 1 | .chloride => 2 | .bicarbonate => 3
+      | .carbonicAcid => 4 | .carbonDioxide => 5 | .hydrogenPhosphate => 6
+      | .dihydrogenPhosphate => 7 | .urea => 8 | .ammonia => 9 | .ammonium => 10
+      | .hydrogen => 11 | .formate => 12 | .formicAcid => 13 | .glucose => 14
+    invFun := ![.sodium, .potassium, .chloride, .bicarbonate, .carbonicAcid, .carbonDioxide,
+      .hydrogenPhosphate, .dihydrogenPhosphate, .urea, .ammonia, .ammonium, .hydrogen, .formate,
+      .formicAcid, .glucose]
+    left_inv k := by cases k <;> rfl
+    right_inv i := by fin_cases i <;> rfl }⟩
+  geometry _ := rfl
+  medulla := ⟨rfl, rfl, rfl, by norm_num [calibrationWitness]⟩
+  cnt_length_pos := by norm_num [calibrationWitness, segmentGeometry]
+  cnt_coalescence _ _ _ := rfl
+  imcd_length_pos := by norm_num [calibrationWitness, segmentGeometry]
+  imcd_coalescence _ _ _ := rfl
+  fluid_inflow := by norm_num [calibrationWitness]
+  solute_inflow _ _ := by norm_num [calibrationWitness]
+  filtration := rfl
+  proximal_pressure := rfl
+  proximal_composition := ⟨rfl, rfl, rfl⟩
+  boundary_levels q := by
+    refine ⟨(observe_medullaryComposition 0 q).trans ?_,
+      (observe_medullaryComposition 0 q).trans ?_, (observe_medullaryComposition 5 q).trans ?_,
+      (observe_medullaryComposition 17 q).trans ?_⟩ <;> norm_num [depthProfile]
+  outer_interpolation q x _ hx := (observe_medullaryComposition x q).trans (ite_eq_left hx)
+  inner_interpolation q x hx _ :=
+    (observe_medullaryComposition x q).trans (depthProfile_of_five_le _ hx)
+  cortical_homogeneity _ := ⟨fun _ _ _ => rfl, rfl, rfl⟩
+
 /-- Geometry, collecting-duct coalescence, and boundary data for the calibrated human
 superficial nephron with fifteen transported solutes. Segment lengths are in cm and diameters
 in μm; medullary depths are in mm (10 mm = 1 cm, 10000 μm = 1 cm). Flow rates are in nl/min,
@@ -198,7 +335,10 @@ Source: A. T. Layton and H. E. Layton, "A computational model of epithelial solu
 transport along a human nephron", PLoS Computational Biology 15(2), e1006108 (2019),
 https://doi.org/10.1371/journal.pcbi.1006108. Edition: the published article deposited in PubMed
 Central, PMC6405173, Model equations (19)–(22), Model parameters, and Tables 1–2. -/
-public def_wanted calibratedHumanSuperficialNephron (Cortex : Type) (c₀ : Cortex) :
-    {d : CalibrationData Cortex // IsCalibrated Cortex c₀ d}
+public noncomputable def calibratedHumanSuperficialNephron (Cortex : Type) (c₀ : Cortex) :
+    {d : CalibrationData Cortex // IsCalibrated Cortex c₀ d} :=
+  ⟨calibrationWitness Cortex, isCalibrated_calibrationWitness Cortex c₀⟩
 
 end WantedExt.Biology.HumanSuperficialNephronWanted
+
+end
