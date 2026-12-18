@@ -15,8 +15,9 @@ import CSLibExt.Complexity.NPComplete.MaximumInducedMatchingMemNP
 
 The tests decide two disjoint edges with bound two, a path of three edges with bound two (its two
 outer edges are joined by the middle one), two edges with a common endpoint with bound two, the
-empty graph with bound zero, four malformed instances and an undecodable bit string, and they
-extract the verifier that NP membership provides.
+empty graph with bound zero and three malformed instances, and they extract the verifier that NP
+membership provides. The path, an edge given with its reverse and an undecodable bit string are
+also among the tests of `CSLibExt.Complexity.NPComplete.MaximumInducedMatchingDefs`.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MaximumInducedMatchingMemNP
@@ -67,15 +68,9 @@ example : maximumInducedMatchingDec
   simp only [maximumInducedMatchingDec, bitDecode_bitEncode, decide_eq_true_eq]
   exact ⟨by unfold WellFormed; decide, [], List.Sublist.slnil, le_rfl, by decide, by decide⟩
 
--- A repeated edge, an edge with its reverse, a loop and an endpoint outside the vertex set make an
--- instance malformed.
+-- A repeated edge, a loop and an endpoint outside the vertex set make an instance malformed.
 example : maximumInducedMatchingDec
     (bitEncode ((3, [(0, 1), (0, 1)], 1) : MaximumInducedMatchingInstance)) = false := by
-  classical
-  simp [maximumInducedMatchingDec, WellFormed]
-
-example : maximumInducedMatchingDec
-    (bitEncode ((3, [(0, 1), (1, 0)], 1) : MaximumInducedMatchingInstance)) = false := by
   classical
   simp [maximumInducedMatchingDec, WellFormed]
 
@@ -88,10 +83,6 @@ example : maximumInducedMatchingDec
     (bitEncode ((2, [(0, 2)], 0) : MaximumInducedMatchingInstance)) = false := by
   classical
   simp [maximumInducedMatchingDec, WellFormed]
-
-example : maximumInducedMatchingDec [true] = false := by
-  have hd : bitDecode (α := MaximumInducedMatchingInstance) [true] = none := rfl
-  simp [maximumInducedMatchingDec, hd]
 
 example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧
