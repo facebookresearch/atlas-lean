@@ -13,10 +13,7 @@ Let $A$ be a finite-dimensional unital associative algebra over an algebraically
 
 - [The characters of non-isomorphic simple modules are linearly independent](../../simple-and-semisimple-modules/linear-independent-trace-of-is-simple-mo.md)
 - [The radical quotient acts as all endomorphisms of the simple modules](../radicals-filtrations-and-indecomposables/radical-quotient-and-simple-modules.md)
-
-## Expansion
-
-Proof prerequisite to attach: the linear span of matrix commutators equals the trace-zero subspace of a full matrix algebra (§3.6, proof of Theorem 3.6.2(ii), p. 52).
+- [The span of commutators in a full matrix algebra is the trace-zero subspace](commutator-span-of-a-full-matrix-algebra.md)
 
 ## Sources
 
