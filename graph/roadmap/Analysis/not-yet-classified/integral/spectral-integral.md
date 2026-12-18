@@ -1,7 +1,8 @@
 # Bounded operator integral of a measurable function
 
-Let `X` be a measurable space and
-`H` a complete complex Hilbert space. Let `E : ProjectionValuedMeasure X H` be a strongly
-countably additive PVM. Write `μ_(g,h)(s)=⟨h,E(s)g⟩` for its scalar coefficient measures.
-for bounded measurable `f : X → ℂ`, `spectralIntegral E f : H →L[ℂ] H` is the unique
-operator `I_E(f)` satisfying `⟨h,I_E(f)g⟩=∫ f dμ_(g,h)` for all `g,h ∈ H`.
+Let `E` be a strongly
+countably additive projection-valued measure on a measurable space `X` acting on a complete
+complex Hilbert space `H`. For bounded measurable `f : X → ℂ`, the bounded complex-linear
+operator `T = spectralIntegral E f` satisfies `⟨h, T g⟩ = ∫ f dμ_(g,h)` for all `g, h : H`,
+where `μ_(g,h) = scalarMeasure E g h`. This is `inner_spectralIntegral_apply` with the inner
+product linear in the second argument. These coefficients determine `T` uniquely.
