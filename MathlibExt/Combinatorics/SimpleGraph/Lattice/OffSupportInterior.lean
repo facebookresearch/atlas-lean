@@ -130,7 +130,7 @@ theorem jil_hsegment_mem_floodFill (B : Set (Site 2)) {lo hi y x : ℤ}
   have hxk : x = lo + (k : ℤ) := by rw [hk]; omega
   rw [hxk]
   refine jil_floodFill_run_right B k ?_ ?_
-  · exact ffc_seed_mem_floodFill B (![lo, y] : Site 2)
+  · exact SimpleGraph.Reachable.refl _
   · intro t ht
     refine hoff (lo + (t : ℤ)) (by omega) ?_
     have : (t : ℤ) ≤ (k : ℤ) := by exact_mod_cast ht
