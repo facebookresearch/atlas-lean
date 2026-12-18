@@ -12,6 +12,7 @@ import Batteries.Util.ProofWanted
 public import Mathlib.Data.List.Destutter
 public import Mathlib.Data.Nat.Fib.Zeckendorf
 public import MathlibExt.Combinatorics.InfiniteWord.FibonacciWord
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureGeneralizedBeattyDiffEqFibInf
 public import MathlibExt.NumberTheory.Digits.BasePhiLucasFib
 public import MathlibExt.NumberTheory.Digits.BasePhiRepresentationsComplete
 public import MathlibExt.NumberTheory.Digits.BasePhiRepresentations
@@ -101,24 +102,6 @@ public theorem_wanted generalizedBeatty_comp_wythoff (p q r : ℤ) (n : ℕ) (hn
     generalizedBeatty p q r ⌊(n : ℝ) * φ⌋₊ = generalizedBeatty (p + q) p (r - p) n ∧
       generalizedBeatty p q r (⌊(n : ℝ) * φ⌋₊ + n) =
         generalizedBeatty (2 * p + q) (p + q) r n
-
-/-- **First differences of a generalized Beatty sequence.** Let $\varphi$ be the golden ratio, for
-integers $p, q, r$ let $V(p, q, r)$ be the sequence $n \mapsto p\lfloor n\varphi \rfloor + qn + r$
-on the natural numbers, and let $x_0 x_1 x_2 \cdots$ be the infinite Fibonacci word. For all
-integers $p, q, r$ and every $n \ge 1$, the difference $V(p, q, r)(n+1) - V(p, q, r)(n)$ equals
-$p + q$ if $x_{n-1} = 1$ and $2p + q$ if $x_{n-1} = 0$. Conversely, for all integers $a, b$ and
-every sequence $v$ of integers indexed by the natural numbers such that, for every $n \ge 1$,
-$v(n+1) - v(n)$ equals $b$ if $x_{n-1} = 1$ and $a$ if $x_{n-1} = 0$, there is an integer $r'$
-with $v(n) = V(a - b, 2b - a, r')(n)$ for every $n \ge 1$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Lemma 5 (`integers-2024-A24-lem-5`). -/
-public theorem_wanted generalizedBeatty_diff_eq_fibInf (p q r : ℤ) :
-    (∀ n : ℕ, 1 ≤ n → generalizedBeatty p q r (n + 1) - generalizedBeatty p q r n =
-      if fibInf (n - 1) then p + q else 2 * p + q) ∧
-    ∀ (a b : ℤ) (v : ℕ → ℤ),
-      (∀ n : ℕ, 1 ≤ n → v (n + 1) - v n = if fibInf (n - 1) then b else a) →
-        ∃ r' : ℤ, ∀ n : ℕ, 1 ≤ n → v n = generalizedBeatty (a - b) (2 * b - a) r' n
 
 
 /-- **The digit blocks $10 \cdot 1$ and $00 \cdot 1$ around the radix point.** Let $\varphi$ be the
