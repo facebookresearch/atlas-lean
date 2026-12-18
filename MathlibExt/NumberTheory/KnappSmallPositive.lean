@@ -9,8 +9,9 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.NumberTheory.FibonacciGeneratingFunctions
-import all MathlibExt.NumberTheory.FibonacciGeneratingFunctionsClassification
-import all MathlibExt.NumberTheory.FibonacciGeneratingFunctionsKnappMRelations
+import MathlibExt.NumberTheory.FibonacciGeneratingFunctionsClassification
+import MathlibExt.NumberTheory.FibonacciGeneratingFunctionsKnappMRelations
+import Mathlib.Data.Int.Lemmas
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith
