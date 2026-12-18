@@ -36,8 +36,7 @@ open scoped BigOperators
 
 /-- **Adaptive oracle program with a fixed number of probes.**
 A leaf returns an output without a probe. A query chooses an index and proceeds to a continuation
-selected by its answer. The natural index is the number of reads on each path; early stopping can
-be represented by padding with ignored reads when a query is available.
+selected by its answer. The natural index is the exact number of reads on every path.
 
 Source: Arora and Barak, 8 January 2007 draft, §17.6.3, pp. 339–340,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. These trees represent fixed-coin runs of
@@ -148,14 +147,14 @@ private theorem one_seed {I R : Type*} [Fintype I] [DecidableEq I] [Fintype R] [
   simpa only [Fintype.expect_const] using h
 
 /-- **Product corruption budget and additive failure loss for two local decoders.**
-Compare received bits to the inner encoding of each correct outer symbol. If fewer than
-$e(b + 1)$ bits are wrong, at most $b$ blocks have at least $e$ errors. Suppose the outer decoder
-recovers the requested bit with error at most $\alpha$ on every word differing in at most $b$
-symbols, and each less-corrupted block returns its whole correct symbol with error at most
-$\eta$. The compiled $ts$-probe decoder has error at most $\alpha+t\eta$ with independent uniform
-outer coins and one independent uniform seed per block, reused on repeated queries. Bad blocks
-need no correctness guarantee. Here $\eta$ is nonnegative. The hypotheses concern one transmitted
-word and one requested bit.
+Compare received bits to the inner encoding of each correct outer symbol, and suppose fewer
+than $e(b + 1)$ bits are wrong in total. Suppose the outer decoder recovers the requested bit
+with error at most $\alpha$ on every word differing in at most $b$ symbols, and each block with
+fewer than $e$ wrong bits returns its whole correct symbol with error at most $\eta$. The
+compiled $ts$-probe decoder has error at most $\alpha+t\eta$ with independent uniform outer coins
+and one independent uniform seed per block, reused on repeated queries. Blocks with at least
+$e$ wrong bits need no correctness guarantee. Here $\eta$ is nonnegative. The hypotheses concern
+one transmitted word and one requested bit.
 
 Source: Arora and Barak, 8 January 2007 draft, §17.6.3, pp. 339–340,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This proves the displayed local composition
