@@ -41,8 +41,8 @@ part of `R`. The check `check i T` asks that
 * the number of voters with `bⱼ` true, plus `s`, is `R`.
 
 For `k` groups that hold `n` voters in all, sizes between `q` and `q + 1`, one of them `q`, are
-exactly sizes between `⌊n/k⌋` and `⌈n/k⌉` (`monroe_bounds`, `monroe_sizes`), so the check divides
-nothing.
+exactly sizes between `⌊n/k⌋` and `⌈n/k⌉` (`monroe_bounds`, `monroe_sizes`), so the check needs no
+division.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance with a
   committee and an assignment that meet the Monroe criterion within the bound, and such a
@@ -515,13 +515,6 @@ private theorem decode_of_frames {α : Type} [BitstringEncoding α] {bs : List (
   rw [undelimitBlocks_flatten_delimit, Option.bind_some]
   exact List.mapM_eq_some_iff_forall₂.mpr h
 
-private theorem map_eq_of_forall₂ {X Y Z : Type} {R : X → Y → Prop} {f : X → Z} {g : Y → Z}
-    {xs : List X} {ys : List Y} (h : List.Forall₂ R xs ys) (hfg : ∀ x y, R x y → f x = g y) :
-    xs.map f = ys.map g := by
-  induction h with
-  | nil => rfl
-  | cons hr _ ih => simp [hfg _ _ hr, ih]
-
 private theorem countCheck_frames (dir : Bool) (L : List (List Bool)) (u : List Bool) :
     countCheck dir (L.map delimit).flatten u =
       L.all fun s => decide (u.length ≤ L.count s) == dir := by
@@ -591,12 +584,17 @@ private theorem candFrames_eq {P : List Bool} {ps : List (ℕ × Bool)}
       ((bs.map firstFrame).map delimit).flatten := by
     rw [frameMap_frames]
     simp only [List.map_map, Function.comp_def, scan_firstStep]
+  have h₂ : List.Forall₂ (· = ·)
+      (bs.map fun b => delimit (scan natStep natFinish none (firstFrame b)))
+      (ps.map fun p => delimit (encodeNat p.1)) :=
+    List.rel_map (fun b pv (hb : bitDecode b = some pv) => by
+      obtain ⟨a, mb⟩ := pv
+      simp [scan_nat, normalizeNat_eq_encode_decode,
+        decodeNat_of_decode (decode_pair_fields hb).1]) hf
+  rw [List.forall₂_eq_eq_eq] at h₂
   rw [candFrames, h₁, frameMap_frames]
   simp only [List.map_map]
-  congr 1
-  exact map_eq_of_forall₂ hf fun b pv hb => by
-    obtain ⟨a, mb⟩ := pv
-    simp [scan_nat, normalizeNat_eq_encode_decode, decodeNat_of_decode (decode_pair_fields hb).1]
+  exact congrArg List.flatten h₂
 
 private theorem missBits_eq {P : List Bool} {ps : List (ℕ × Bool)}
     (hP : bitDecode P = some ps) : missBits P = ps.map Prod.snd := by
