@@ -22,7 +22,7 @@ import MathlibExt.AlgebraicTopology.SingularSet.Simplex
 ## References
 
 * A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.3,
+  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), §3.3,
   p. 236 following Theorem 3.26 and p. 244, proof of Proposition 3.33.
   Page numbers here are those of that edition.
 -/
