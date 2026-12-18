@@ -24,7 +24,7 @@ The cluster algebra $A$ is the subalgebra generated over $K[x_{n+1}^{\pm1},\ldot
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Embedding in the field of fractions](../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/embedding-in-the-fraction-field.md)
-- [Algebraic independence over a field](../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/algebraically-independent-family.md)
+- [Algebraic independence, commutative-ring version in the Remarks](../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/algebraically-independent-family.md): evaluation at $x_1,\ldots,x_{n+m}$ is injective on the polynomial ring over $K$ in the corresponding number of variables.
 - [Skew-symmetrizable integer matrix](../seed-mutation-and-the-laurent-phenomenon/is-skew-symmetrizable.md)
 
 ## Sources

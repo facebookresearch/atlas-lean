@@ -18,7 +18,7 @@ where $X(R)$ is the set of all height-one primes of $R$.
 
 - [Divisor class group of a Krull domain](divisor-class-group.md)
 - [Height of a prime ideal](../../local-rings/krull-dimension/height-of-prime-ideal.md)
-- [Algebraic independence over a field](../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/algebraically-independent-family.md), for the independence of $u_1,\ldots,u_r$ over $D$
+- [Algebraic independence, commutative-ring version in the Remarks](../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/algebraically-independent-family.md): evaluation at $u_1,\ldots,u_r$ is injective on the polynomial ring over $D$ in the corresponding number of variables.
 - [Unique factorization in terms of prime factors](../../factorization-domains/criteria-for-unique-factorization/prime-factor-test.md)
 
 ## Proof depends on
@@ -27,7 +27,8 @@ where $X(R)$ is the set of all height-one primes of $R$.
 - [Divisorial factorization under localization](localization-of-divisors.md)
 - [Unique factorization for Laurent polynomials](../../../Algebra/polynomials/univariate-polynomial-arithmetic/unique-factorization-monoid.md)
 - [Eisenstein's criterion](../../factorization-domains/factorization-in-polynomial-rings/eisenstein-criterion.md)
-- The approximation property for the height-one valuations of a Krull domain, recalled immediately before Theorem 3.2 (p. 15).
+- [Prescribing finitely many height-one valuations](height-one-approximation.md)
+- [Finite divisorial generation of height-one primes](finite-divisorial-generation.md)
 
 ## Expansion
 

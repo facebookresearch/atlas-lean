@@ -21,7 +21,7 @@ where $X(A)$ consists of **all** height-one prime ideals of $A$, whether or not 
 
 - [Laurent localization at a cluster](cluster-localization.md)
 - [Primes per divisor class after a Laurent localization](laurent-prime-count.md)
-- The one-variable Laurent ring over a field in the last paragraph of the proof of Theorem A (p. 17).
+- [The single frozen variable over a characteristic-zero field](one-frozen-variable.md)
 
 ## Sources
 

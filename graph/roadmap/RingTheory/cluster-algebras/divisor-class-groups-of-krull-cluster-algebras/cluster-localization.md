@@ -14,7 +14,7 @@ An empty list of inverses leaves the ring unchanged.
 
 ## Proof depends on
 
-- The Laurent phenomenon with frozen variables, as recalled in §1.1, p. 5.
+- [Laurent phenomenon with invertible frozen coefficients](geometric-laurent-phenomenon.md): in geometric type the coefficient group is generated freely by the frozen variables. Over $\mathbb Z$ use its integral group ring; over a characteristic-zero field use the image of those Laurent coefficients under $\mathbb Z\hookrightarrow K$.
 
 ## Sources
 

@@ -9,7 +9,8 @@ Let $K$ be $\mathbb Z$ or a field of characteristic zero. Take a geometric-type 
 ## Proof depends on
 
 - [Unique factorization for polynomial rings](../../factorization-domains/factorization-in-polynomial-rings/polynomial-ring-over-a-ufd-is-a-ufd.md)
-- The disjoint-support binomial factorization result, Lemma 2.1(2), pp. 10–11.
+- [Squarefreeness of a nonconstant sum of two disjoint monomials](disjoint-support-binomial.md)
+- For an isolated index over $\mathbb Z$ the constant $2$ is prime.
 
 ## Sources
 
