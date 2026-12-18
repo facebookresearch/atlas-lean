@@ -36,7 +36,9 @@ at every position in it. Take a nonempty finite family of masks such that for ev
 coordinate set the mean sign of its intersection parity has magnitude at most $\eta\ge0$.
 If $s\eta<1/2$, the following threshold computes their disjunction exactly. For every term
 and mask, take the input parity on their intersection, signed by the required pattern there.
-Sum the within-term mean scores and compare with $1/2$. Thus the circuit uses at most one
+Sum the within-term mean scores and compare with $1/2$. For every input $x$, the sum of the
+scores differs from the number of terms that $x$ satisfies by at most $s\eta$; in particular,
+the sum exceeds $1/2$ exactly when some term is satisfied. Thus the circuit uses at most one
 parity occurrence per term and mask. Empty terms match every input; an empty DNF is false.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
