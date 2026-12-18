@@ -14,3 +14,6 @@ Unification of simply typed λ-terms up to β-conversion, graded by the order of
 - [Second-order unification with one function variable occurring at most twice is undecidable](second-order-unification-with-one-function.md)
 - [Associative second-order unification with one function variable and no first-order variables is undecidable](associative-second-order-ground-unification-is.md)
 - [The labelled ground-rule family used in rigid reachability](labelled-ground-rule-family-for-rigid-reachability.md)
+- [Second-order interpolation equations](second-order-interpolation-equation.md)
+- [Packing an interpolation system into one function variable](one-variable-interpolation-packing.md)
+- [One-variable interpolation packing preserves solvability](interpolation-packing-preserves-solvability.md)
