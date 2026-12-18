@@ -20,19 +20,20 @@ Let $R=k[[S]]$ be the subring of $k[[t]]$ consisting of power series supported o
 
 ## Proof depends on
 
+
 For $a\in S$, let $\operatorname{ord}_S(a)$ be the largest number of positive semigroup elements summing to $a$, with order zero at $a=0$; use the same convention in $S_1$ (v1, p. 4).
 
 - The [Numerical Semigroup Multiplicity](../../../../NumberTheory/not-yet-classified/basic/numerical-semigroup-multiplicity.md) is $p$ and $(t^p)$ is a [Reduction of an ideal](../../../../RingTheory/integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md) for $\mathfrak m$ with reduction number at most $p-1$, so by Corollary 2.3 it suffices to check $\operatorname{ord}_S(a+p)=\operatorname{ord}_S(a)+1$ for $\operatorname{ord}_S(a)\le p-1$ (v1, pp. 5–6, 19).
 - Lemma 3.3(2) provides an expression $a=qu+pv$, with $u\in S_1$ and $v\in\mathbb N_0$, realizing $\operatorname{ord}_S(a)=\operatorname{ord}_{S_1}(u)+v$ (v1, pp. 9–10).
 - In equation (7), coprimality forces the two coefficients of $p$ for $a+p$ to agree modulo $q$, and the small-order bound and $p<q$ force equality, giving the required order increase; the regular degree-one initial form of $t^p$ then gives injections between successive graded pieces (v1, pp. 2, 5–6, 19).
+- [Order-realizing decompositions in a numerical semigroup gluing](maximal-order-gluing-expression.md)
+- [Adding the adjoined exponent raises small orders by one](small-order-shift-in-extensions.md)
+- [A bounded order criterion for a Cohen–Macaulay tangent cone](bounded-order-tangent-cone-criterion.md)
+- [Hilbert-function monotonicity for Cohen–Macaulay semigroup tangent cones](cohen-macaulay-hilbert-monotonicity.md)
 
 ## Related results
 
 - [Cohen–Macaulay tangent cones of three-generated semigroup rings](https://github.com/facebookresearch/atlas-lean/blob/ef7a49978edd7a45f7e3124adf135b7f2212ad6f/graph/roadmap/Algebra/graded-structures/associated-graded-pieces-of-an-ideal/cohen-macaulay-tangent-cones-of-three-generated-semigroup-rings.md) gives Shen’s criterion comparing two indices for an arbitrary three-generated semigroup, rather than this sufficient condition for an extension.
-
-## Expansion
-
-Formalize the extension criterion and its consequence for the graded dimensions in Theorem 4.6.
 
 ## Sources
 
