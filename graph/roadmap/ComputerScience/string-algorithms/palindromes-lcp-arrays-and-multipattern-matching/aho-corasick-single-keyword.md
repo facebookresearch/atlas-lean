@@ -4,7 +4,7 @@ For a single nonempty keyword $p$, the Aho-Corasick failure state of the prefix 
 
 ## Depends on
 
-- [Aho–Corasick automaton construction and scanning time](../string-matching-specifications/the-ahocorasick-algorithm.md)
+- [Construction and scanning time of the Aho–Corasick pattern matching machine](../string-matching-specifications/construction-and-scanning-time-of-the-aho-corasick-pattern-matching-machine.md)
 - [Knuth–Morris–Pratt search](../knuth-morris-pratt-algorithm/kmp-search.md)
 
 ## Proof depends on

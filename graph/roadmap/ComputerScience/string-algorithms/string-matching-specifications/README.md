@@ -1,3 +1,3 @@
 # String matching specifications
 
-- [Aho–Corasick automaton construction and scanning time](the-ahocorasick-algorithm.md)
+- [Construction and scanning time of the Aho–Corasick pattern matching machine](construction-and-scanning-time-of-the-aho-corasick-pattern-matching-machine.md)
