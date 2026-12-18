@@ -10,6 +10,8 @@ In the [cumulative offer process](cumulative-offer-process-with-slot-specific-pr
 
 - [Adding contracts of a new agent improves every slot](adding-contracts-of-a-new-agent-improves-every-slot.md)
 
+## Proof sketch
+
 The available set of $b$ changes only when an agent $i$ proposes a contract $x$ to $b$. Then $A^{\ell+1}_b = A^\ell_b \cup \{x\}$, and branch $b$ holds $C_b(A^\ell_b)$ before the step.
 
 - As $i$ proposes only when no branch holds a contract of $i$, no contract of $i$ in $A^\ell_b$ is in $C_b(A^\ell_b)$.
