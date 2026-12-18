@@ -4,6 +4,7 @@
 - [Real-rooted polynomials](is-real-rooted.md)
 - [Second quotients and real-rooted polynomials](second-quotients-and-real-rooted-polynomials/README.md)
 - [Conjugation-invariant polynomials with roots in the closed lower half-plane are real-rooted](is-real-rooted-of-map-star-eq-self-of-ro.md)
+- [Real roots under the Bell and Hermite polynomial transforms](real-roots-under-bell-and-hermite-polynomial-transforms.md)
 - [Largest real part of a root](max-real-root.md)
 - [Schur–Szegő composition](schur-szego-composition/README.md)
 - [Real parts of roots are bounded by the largest one](root-re-le-max-real-root.md)
