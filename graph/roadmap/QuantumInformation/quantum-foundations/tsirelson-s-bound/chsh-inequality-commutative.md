@@ -1,6 +1,6 @@
 # CHSH inequality in a commutative algebra
 
-Let $R$ be a commutative ring with a partial order and an involution $x\mapsto x^\*$ such that $x\le y$ holds exactly when $y-x$ is a finite sum of elements of the form $s^\*s$. Suppose also that $R$ is an algebra over $\mathbb R$ in which multiplying by a nonnegative real number preserves the order and multiplying a nonnegative element by real numbers is monotone in the scalar.
+Let $R$ be a commutative ring with a partial order and an involution $x\mapsto x^\*$ that preserves addition and reverses products, $(x+y)^\*=x^\*+y^\*$ and $(xy)^\*=y^\*x^\*$, such that $x\le y$ holds exactly when $y-x$ is a finite sum of elements of the form $s^\*s$. Suppose also that $R$ is an algebra over $\mathbb R$ in which multiplying by a nonnegative real number preserves the order and multiplying a nonnegative element by real numbers is monotone in the scalar.
 
 Let $A_0, A_1, B_0, B_1\in R$ form a CHSH tuple: each of them satisfies $x^\*=x$ and $x^2=1$, and each $A_i$ commutes with each $B_j$. Then
 
