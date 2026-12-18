@@ -11,6 +11,7 @@ Thus it is division by the earlier coordinate that preserves the later coordinat
 
 ## Depends on
 
+- [Field](../../../../Algebra/rings-and-fields/field.md), for division by nonzero elements.
 - [The Galois field with pⁿ elements](../../../../FieldTheory/finite-fields/finite-field-existence.md), for the finite coefficient field.
 - [Projective space](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/proj-space.md), for the equivalence of nonzero coordinate vectors up to a common nonzero scalar.
 - [Cartesian product of two sets in Zermelo–Fraenkel set theory](../../../../SetTheory/axiomatic-set-theory/cartesian-product.md), iterated to form tuples with one entry from each coordinate set.
