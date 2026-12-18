@@ -25,9 +25,10 @@ as $n$ grows, with entropy in nats and zero-mass terms omitted. Stationarity, in
 and convergence to uniformity in total variation are not required.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part I, Exercise I.34(a), p. 181. The exercise asks for a sublinear entropy
-deficit under contiguity to uniform words. The finite-alphabet limit in nats with varying, not
-necessarily stationary word laws is proved here.
+of August 16, 2024, Part I, Exercise I.34(a), p. 181, which states
+$H(P_n) = n\log|\mathcal X| + o(n)$ for laws $P_n$ contiguous to the uniform laws $Q_n$ on
+$\mathcal X^n$; dividing by $n$ gives the limit above. The book poses this as an exercise without
+a proof; the proof is derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem uniform_contiguity_entropy {X : Type*} [Fintype X] [Nonempty X]
     (p : (n : ℕ) → (Fin n → X) → ℝ) (hp : ∀ n x, 0 ≤ p n x) (pn : ∀ n, ∑ x, p n x = 1)
