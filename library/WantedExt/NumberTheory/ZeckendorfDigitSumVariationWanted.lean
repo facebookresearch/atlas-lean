@@ -130,7 +130,6 @@ public theorem_wanted zeckendorf_variation_density_exists_moments (r : ℕ) :
       (∀ k : ℕ, Summable fun d : ℤ => |(d : ℝ)| ^ k * μ d) ∧
       ∑' d : ℤ, (d : ℝ) * μ d = 0
 
-
 /-! ### The Zeckendorf-adic odometer -/
 
 /-- **Zeckendorf digit sequence of zero.** The Zeckendorf digit sequence of $0$ is the zero
@@ -309,26 +308,6 @@ public theorem_wanted zeckAdicVariation_ergodic_average_of_growth (μ : Measure 
         Filter.atTop (nhds (∫ x, f (zeckAdicVariation r x) ∂μ)) ∧
       Filter.Tendsto (fun k => ∫ x, f (zeckAdicTruncVariation r k x) ∂μ) Filter.atTop
         (nhds (∫ x, f (zeckAdicVariation r x) ∂μ))
-
-/-- **Ergodic theorem for the Zeckendorf digit-sum variation.** Let $\mu$ be a probability
-measure on the digit sequences $x : \mathbb{N} \to \{0, 1\}$ that gives the complement of the
-Zeckendorf-adic integers $\mathbb{X}$ measure zero and is preserved by the odometer $T$. Let
-$r \ge 1$ and let $f : \mathbb{Z} \to \mathbb{C}$ be such that $f \circ \Delta^{(r)}$ is
-$\mu$-integrable, where $\Delta^{(r)}$ is the variation on $\mathbb{X}$. Write $s(n)$ for the
-number of terms in the Zeckendorf representation of $n$. Then
-$$\frac{1}{N} \sum_{n=0}^{N-1} f\bigl(s(n + r) - s(n)\bigr) \to \int f(\Delta^{(r)}(x))\, d\mu(x)$$
-as $N \to \infty$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Proposition 28 (`jis-2024-24.3.2-prop-28`). -/
-public theorem_wanted zeckAdicVariation_ergodic_average (μ : Measure (ℕ → Bool))
-    [IsProbabilityMeasure μ] (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ)
-    {r : ℕ} (hr : 1 ≤ r) (f : ℤ → ℂ) (hf : Integrable (fun x => f (zeckAdicVariation r x)) μ) :
-    Filter.Tendsto (fun N : ℕ => (N : ℂ)⁻¹ * ∑ n ∈ Finset.range N,
-        f (((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length))
-      Filter.atTop (nhds (∫ x, f (zeckAdicVariation r x) ∂μ))
-
 
 /-! ### Rokhlin towers and new-information zones -/
 
