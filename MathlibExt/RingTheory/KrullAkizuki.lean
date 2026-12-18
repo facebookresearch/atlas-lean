@@ -227,6 +227,20 @@ private theorem length_quot_pow {M : Type*} [AddCommGroup M] [Module A M] (a : A
       rw [Module.length_eq_add_of_exact f g hf_inj hg_surj hexact, ih, Nat.cast_succ,
         add_mul, one_mul, add_comm]
 
+/-- Over a commutative ring `A`, the image of a submodule `E` of `M` in `M ⧸ b • M` has length
+at most the length of `E ⧸ b • E`. -/
+private theorem length_map_mkQ_smulRange_le {M : Type*} [AddCommGroup M] [Module A M]
+    (E : Submodule A M) (b : A) :
+    Module.length A (E.map (smulRange b M).mkQ) ≤ Module.length A (E ⧸ smulRange b E) := by
+  have hle : smulRange b E ≤ (smulRange b M).comap E.subtype := by
+    rintro x hx
+    obtain ⟨y, rfl⟩ := (mem_smulRange_iff x).mp hx
+    exact smul_mem_smulRange b (y : M)
+  set f : (E ⧸ smulRange b E) →ₗ[A] (M ⧸ smulRange b M) :=
+    (smulRange b E).mapQ (smulRange b M) E.subtype hle
+  have h := Module.length_le_of_surjective f.rangeRestrict (LinearMap.surjective_rangeRestrict f)
+  rwa [Submodule.range_mapQ, Submodule.range_subtype] at h
+
 private theorem length_quot_le {M : Type*} [AddCommGroup M] [Module A M] (E : Submodule A M)
     (b : A) :
     Module.length A (M ⧸ smulRange b M) ≤
@@ -238,21 +252,7 @@ private theorem length_quot_le {M : Type*} [AddCommGroup M] [Module A M] (E : Su
       (Submodule.mkQ_surjective N') (LinearMap.exact_subtype_mkQ N')
   rw [hsplit]
   refine add_le_add ?_ ?_
-  · have hcod : ∀ e : E, (q.mkQ ∘ₗ E.subtype) e ∈ N' := fun e => ⟨e, e.2, rfl⟩
-    set g₀ : E →ₗ[A] N' := LinearMap.codRestrict N' (q.mkQ ∘ₗ E.subtype) hcod
-    have hwd : smulRange b E ≤ LinearMap.ker g₀ := by
-      rintro x hx
-      obtain ⟨y, rfl⟩ := (mem_smulRange_iff x).mp hx
-      rw [LinearMap.mem_ker]
-      apply Subtype.ext
-      change (q.mkQ ∘ₗ E.subtype) (b • y) = 0
-      rw [LinearMap.comp_apply, map_smul, Submodule.subtype_apply, Submodule.mkQ_apply,
-        Submodule.Quotient.mk_eq_zero]
-      exact smul_mem_smulRange b (y : M)
-    refine Module.length_le_of_surjective ((smulRange b E).liftQ g₀ hwd) ?_
-    rintro ⟨x, hx⟩
-    obtain ⟨e, he, rfl⟩ := hx
-    exact ⟨Submodule.Quotient.mk ⟨e, he⟩, rfl⟩
+  · exact length_map_mkQ_smulRange_le E b
   · have hwd : E ≤ LinearMap.ker (N'.mkQ ∘ₗ q.mkQ) := by
       intro e he
       rw [LinearMap.mem_ker, LinearMap.comp_apply, Submodule.mkQ_apply, Submodule.mkQ_apply,
@@ -282,6 +282,13 @@ end Filtration
 section Core
 
 variable {A : Type*} [CommRing A] [IsDomain A] [IsNoetherianRing A] [Ring.KrullDimLE 1 A]
+
+/-- Over a Noetherian domain `A` of Krull dimension at most one, for a finite `A`-module `M` and
+a nonzero `a : A`, the quotient `M ⧸ a • M` has finite length. -/
+private theorem length_quot_smulRange_ne_top {M : Type*} [AddCommGroup M] [Module A M]
+    [Module.Finite A M] {a : A} (ha : a ≠ 0) : Module.length A (M ⧸ smulRange a M) ≠ ⊤ :=
+  length_ne_top_of_isTorsionBy ha
+    ((Module.isTorsionBy_quotient_iff (smulRange a M) a).mpr (smul_mem_smulRange a))
 
 private theorem length_quot_le_of_fg {P : Type*} [AddCommGroup P] [Module A P]
     (htf : ∀ a : A, a ≠ 0 → ∀ p : P, a • p = 0 → p = 0)
@@ -319,13 +326,7 @@ private theorem length_quot_le_of_fg {P : Type*} [AddCommGroup P] [Module A P]
       rw [map_smul]
       exact hdmem _ m.2
   haveI : Module.Finite A E := Module.Finite.of_injective eE.symm.toLinearMap eE.symm.injective
-  have hy : Module.length A (E ⧸ smulRange a E) ≠ ⊤ := by
-    apply length_ne_top_of_isTorsionBy ha
-    intro x
-    induction x using Submodule.Quotient.induction_on with
-    | H e =>
-      rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
-      exact smul_mem_smulRange a e
+  have hy := length_quot_smulRange_ne_top (M := E) ha
   have hinjM : ∀ m : M₁, a • m = 0 → m = 0 := by
     intro m hm
     apply Subtype.ext
@@ -363,28 +364,11 @@ private theorem length_le_of_fg_quot {P : Type*} [AddCommGroup P] [Module A P]
     intro x hx
     refine ⟨lift x, ?_, hlift x⟩
     exact Submodule.mem_sup_right (Submodule.subset_span ⟨x, hx, rfl⟩)
-  have hcod : ∀ m : M₁, ((smulRange a P).mkQ ∘ₗ M₁.subtype) m ∈ M₁.map (smulRange a P).mkQ :=
-    fun m => ⟨m, m.2, rfl⟩
-  set g₀ : M₁ →ₗ[A] (M₁.map (smulRange a P).mkQ) :=
-    LinearMap.codRestrict (M₁.map (smulRange a P).mkQ) ((smulRange a P).mkQ ∘ₗ M₁.subtype) hcod
-  have hwd : smulRange a M₁ ≤ LinearMap.ker g₀ := by
-    rintro x hx
-    obtain ⟨y, rfl⟩ := (mem_smulRange_iff x).mp hx
-    rw [LinearMap.mem_ker]
-    apply Subtype.ext
-    change ((smulRange a P).mkQ ∘ₗ M₁.subtype) (a • y) = 0
-    rw [LinearMap.comp_apply, map_smul, Submodule.subtype_apply, Submodule.mkQ_apply,
-      Submodule.Quotient.mk_eq_zero]
-    exact smul_mem_smulRange a (y : P)
-  have hsurj : Function.Surjective ((smulRange a M₁).liftQ g₀ hwd) := by
-    rintro ⟨x, hx⟩
-    obtain ⟨m, hm, rfl⟩ := hx
-    exact ⟨Submodule.Quotient.mk ⟨m, hm⟩, rfl⟩
   calc Module.length A N'
         ≤ Module.length A (M₁.map (smulRange a P).mkQ) :=
           Module.length_le_of_injective (Submodule.inclusion hN'le)
             (Submodule.inclusion_injective hN'le)
-    _ ≤ Module.length A (M₁ ⧸ smulRange a M₁) := Module.length_le_of_surjective _ hsurj
+    _ ≤ Module.length A (M₁ ⧸ smulRange a M₁) := length_map_mkQ_smulRange_le M₁ a
     _ ≤ Module.length A (E ⧸ smulRange a E) := length_quot_le_of_fg htf E hEd ha M₁ hM₁fg hEM₁
 
 omit [IsDomain A] [IsNoetherianRing A] [Ring.KrullDimLE 1 A] in
@@ -444,13 +428,7 @@ private theorem core {P : Type*} [AddCommGroup P] [Module A P]
     {a : A} (ha : a ≠ 0) :
     Module.length A (P ⧸ smulRange a P) ≠ ⊤ := by
   haveI : Module.Finite A E := Module.Finite.iff_fg.mpr hE
-  have hy : Module.length A (E ⧸ smulRange a E) ≠ ⊤ := by
-    apply length_ne_top_of_isTorsionBy ha
-    intro x
-    induction x using Submodule.Quotient.induction_on with
-    | H e =>
-      rw [← Submodule.Quotient.mk_smul, Submodule.Quotient.mk_eq_zero]
-      exact smul_mem_smulRange a e
+  have hy := length_quot_smulRange_ne_top (M := E) ha
   exact length_ne_top_of_forall_fg_le hy fun N hN => length_le_of_fg_quot htf E hE hEd ha N hN
 
 end Core

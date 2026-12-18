@@ -11,3 +11,4 @@
 - [PWM primitive bound](pwm-primitive-bound/README.md)
 - [Averaging of pulse-width modulated systems](averaging-of-pulse-width-modulated-systems/README.md)
 - [Responses of an undamped oscillator from rest](undamped-oscillator-response/README.md)
+- [Harmonic forcing of coupled spring systems](harmonic-forcing-of-coupled-spring-systems/README.md)

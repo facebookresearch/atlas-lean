@@ -325,40 +325,35 @@ theorem objectiveW_updateW_le {φ : ℝ} {V : F → N → ℝ} {H : K → N → 
 noncomputable def relevance (W : F → K → ℝ) (H : K → N → ℝ) (b c : ℝ) (k : K) : ℝ :=
   (∑ f, W f k + ∑ n, H k n + b) / c
 
+/-- The gap between the objective `λ ↦ A / λ + c log λ` at `λ = l` and at `λ = A / c` equals
+`c (u - 1 - log u)` with `u = (A / c) / l`, for `A, c, l > 0`. -/
+private lemma relevance_gap {A c l : ℝ} (hA : 0 < A) (hc : 0 < c) (hl : 0 < l) :
+    (A / l + c * Real.log l) - (A / (A / c) + c * Real.log (A / c)) =
+      c * (A / c / l - 1 - Real.log (A / c / l)) := by
+  rw [Real.log_div (div_pos hA hc).ne' hl.ne']
+  field_simp
+  ring
+
 /-- **The relevance update is the exact minimizer** (Tan–Févotte, §IV-C): for `A > 0` and
 `c > 0`, `λ ↦ A / λ + c log λ` attains its minimum over `λ > 0` at `λ = A / c`. -/
 theorem relevance_isMinOn {A c : ℝ} (hA : 0 < A) (hc : 0 < c) :
     IsMinOn (fun l => A / l + c * Real.log l) (Set.Ioi 0) (A / c) := by
   intro l hl
   have hl : 0 < l := hl
-  have hu : 0 < A / (c * l) := by positivity
-  have hlog := Real.log_le_sub_one_of_pos hu
-  have hsplit : Real.log (A / c) = Real.log (A / (c * l)) + Real.log l := by
-    rw [← Real.log_mul hu.ne' hl.ne']; congr 1; field_simp
+  have hlog := Real.log_le_sub_one_of_pos (div_pos (div_pos hA hc) hl)
   change A / (A / c) + c * Real.log (A / c) ≤ A / l + c * Real.log l
-  have e1 : A / (A / c) = c := by field_simp
-  rw [hsplit, e1]
-  have : c * (A / (c * l)) = A / l := by field_simp
-  nlinarith [mul_le_mul_of_nonneg_left hlog hc.le]
+  linarith [relevance_gap hA hc hl, mul_nonneg hc.le (sub_nonneg.2 hlog)]
 
 /-- **The minimizer is unique**: if `λ > 0` does as well as `A / c`, then `λ = A / c`. -/
 theorem relevance_unique {A c l : ℝ} (hA : 0 < A) (hc : 0 < c) (hl : 0 < l)
     (h : A / l + c * Real.log l ≤ A / (A / c) + c * Real.log (A / c)) : l = A / c := by
   by_contra hne
-  have hu : 0 < A / (c * l) := by positivity
-  have hu1 : A / (c * l) ≠ 1 := by
+  have hu : 0 < A / c / l := div_pos (div_pos hA hc) hl
+  have hu1 : A / c / l ≠ 1 := by
     intro h1
-    apply hne
-    rw [div_eq_one_iff_eq (by positivity)] at h1
-    field_simp
-    linarith
+    exact hne ((div_eq_one_iff_eq hl.ne').1 h1).symm
   have hlog := Real.log_lt_sub_one_of_pos hu hu1
-  have hsplit : Real.log (A / c) = Real.log (A / (c * l)) + Real.log l := by
-    rw [← Real.log_mul hu.ne' hl.ne']; congr 1; field_simp
-  rw [hsplit] at h
-  have e1 : A / (A / c) = c := by field_simp
-  have : c * (A / (c * l)) = A / l := by field_simp
-  nlinarith [mul_lt_mul_of_pos_left hlog hc]
+  linarith [relevance_gap hA hc hl, mul_pos hc (sub_pos.2 hlog)]
 
 omit [Fintype K] in
 /-- The relevance never falls below its floor `b / c` (`W, H ≥ 0`, `c > 0`). -/

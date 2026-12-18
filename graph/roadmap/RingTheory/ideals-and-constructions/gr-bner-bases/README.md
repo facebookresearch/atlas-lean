@@ -9,6 +9,7 @@ variables.
 
 - [Monomial ideals](monomial-ideals/README.md)
 - [Gröbner basis](is-groebner-basis.md)
+- [Strong robustness in codimension two](strong-robustness-in-codimension-two/README.md)
 - [Ideal membership by remainder zero](mem-iff-remainder-eq-zero.md)
 - [A Gröbner basis generates its ideal](span-eq.md)
 - [S-polynomials of a Gröbner basis reduce to zero](s-polynomial-remainder-eq-zero.md)
