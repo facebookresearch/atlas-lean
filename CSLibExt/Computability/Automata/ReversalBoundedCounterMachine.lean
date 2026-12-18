@@ -80,6 +80,9 @@ $(i, t)$ are finally renamed along `finProdFinEquiv`.
 
 * [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
   Languages* (§2)][eremondi2019density]
+* [O. H. Ibarra, *Reversal-bounded multicounter machines and their decision
+  problems*][ibarra1978reversal] (not read; unverified), which the paper above cites (§2, p. 4) for
+  the simulation of a counter making $l$ reversals by counters making one reversal each
 -/
 
 @[expose] public section
@@ -1206,8 +1209,9 @@ finite set of states.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density], which states that $\lceil (l+1)/2 \rceil$ counters
-with one reversal each can simulate one counter with $l \ge 1$ reversals; the proof is derived
-here. -/
+with one reversal each can simulate one counter with $l \ge 1$ reversals and cites for it
+[O. H. Ibarra, *Reversal-bounded multicounter machines and their decision
+problems*][ibarra1978reversal] (not read; unverified); the proof is derived here. -/
 theorem NCM_subset_NCM_mul (α : Type*) (k l : ℕ) : NCM α k l ⊆ NCM α (k * (l / 2 + 1)) 1 := by
   rintro L ⟨Q, hQ, M, hM, rfl⟩
   refine ⟨Q × (Fin k → Fin (l / 2 + 1) × Bool), inferInstance,
@@ -1228,9 +1232,12 @@ $k (\lfloor l/2 \rfloor + 1)$ counters and a finite set of states.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density], which states
-$\mathrm{DCM}(1, l) \subseteq \mathrm{DCM}(\lceil (l+1)/2 \rceil, 1)$ for $l \ge 1$, and that
-undecidability transfers from $k$ counters with $l$ reversals each to $k \lceil (l+1)/2 \rceil$
-counters with one reversal each; the proof is derived here. -/
+$\mathrm{DCM}(1, l) \subseteq \mathrm{DCM}(\lceil (l+1)/2 \rceil, 1)$ for $l \ge 1$, through the
+simulation of one counter by one-reversal counters for which it cites
+[O. H. Ibarra, *Reversal-bounded multicounter machines and their decision
+problems*][ibarra1978reversal] (not read; unverified), and that undecidability transfers from $k$
+counters with $l$ reversals each to $k \lceil (l+1)/2 \rceil$ counters with one reversal each; the
+proof is derived here. -/
 theorem DCM_subset_DCM_mul (α : Type*) (k l : ℕ) : DCM α k l ⊆ DCM α (k * (l / 2 + 1)) 1 := by
   rintro L ⟨Q, hQ, M, hdet, hM, rfl⟩
   refine ⟨Q × (Fin k → Fin (l / 2 + 1) × Bool), inferInstance,
@@ -1248,7 +1255,10 @@ accepted by a deterministic $1$-reversal-bounded one-way $2$-counter machine wit
 states.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
-Languages* (§2, p. 4)][eremondi2019density]. -/
+Languages* (§2, p. 4)][eremondi2019density], which obtains it from the simulation of one counter
+by one-reversal counters, for which it cites [O. H. Ibarra, *Reversal-bounded multicounter machines
+and their decision problems*][ibarra1978reversal] (not read; unverified); the proof is derived
+here. -/
 theorem DCM_one_three_subset_DCM_two_one (α : Type*) : DCM α 1 3 ⊆ DCM α 2 1 :=
   DCM_subset_DCM_mul α 1 3
 
