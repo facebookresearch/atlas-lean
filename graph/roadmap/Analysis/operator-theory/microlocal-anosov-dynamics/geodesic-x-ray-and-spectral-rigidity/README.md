@@ -18,3 +18,7 @@ Simple Riemannian manifolds, solenoidal-potential decomposition of symmetric ten
 - [Guillemin–Kazhdan and Croke–Sharafutdinov deformational spectral rigidity](guillemin-kazhdan-spectral-rigidity-surfaces.md)
 - [Guillarmou–Lefeuvre local marked-length-spectrum rigidity for Anosov manifolds](guillarmou-lefeuvre-local-mls-rigidity.md)
 - [Otal–Croke global marked-length-spectrum rigidity for negatively curved surfaces](otal-croke-global-mls-rigidity-surfaces.md)
+- [Raising and lowering parts of the geodesic derivative](geodesic-harmonic-mode-splitting.md)
+- [The geodesic derivative maps a harmonic mode to adjacent degrees](geodesic-derivative-adjacent-degrees.md)
+- [Pestov identity in one fiberwise harmonic degree](pestov-identity-in-harmonic-degree.md)
+- [Vanishing of the raising kernel in nonpositive curvature](raising-kernel-nonpositive-curvature.md)
