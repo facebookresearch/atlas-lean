@@ -103,7 +103,7 @@ private theorem polySign_of_irreducible {F : Type*} [Field F] {f : F[X]} (hf : I
   rw [normalizedFactors_irreducible hf, hm.normalize_eq_self]
   simp
 
-private theorem quad_monic {R : Type*} [CommRing R] [Nontrivial R] (b c : R) :
+private theorem quad_monic {R : Type*} [CommRing R] (b c : R) :
     (X ^ 2 + C b * X + C c : R[X]).Monic := by
   monicity!
 
