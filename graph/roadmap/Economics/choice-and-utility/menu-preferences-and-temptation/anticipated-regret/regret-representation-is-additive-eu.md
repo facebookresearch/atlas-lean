@@ -31,5 +31,5 @@ None beyond the statement prerequisites. The source's argument:
 
 ## Sources
 
-- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Section 3.1, Lemma 1 and its proof (equation (4) is the rearranged regret representation).
+- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Section 3.1, Lemma 1 and its proof (equation (4) is the rearranged regret representation). (not read; unverified)
     - When $(1+K)\int u\,\mu(du) = 0$, the page takes $\bar u \in \mathcal U$ arbitrary with $\alpha = 0$; the page assumes $|Z| \ge 2$.

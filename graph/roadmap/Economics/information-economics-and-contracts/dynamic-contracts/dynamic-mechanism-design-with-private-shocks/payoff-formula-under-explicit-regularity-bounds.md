@@ -53,7 +53,7 @@ $$
 
 ## Proof depends on
 
-- [The equilibrium payoff is the integral of the marginal payoff along the diagonal](equilibrium-payoff-is-the-integral-of-the-marginal-payoff.md)
+- [The payoff increment from type zero is the integral of the diagonal marginal payoff](equilibrium-payoff-is-the-integral-of-the-marginal-payoff.md)
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [The agent's equilibrium payoff is Lipschitz under explicit bounds](equilibrium-payoff-is-lipschitz-under-explicit-bounds.md)
 
