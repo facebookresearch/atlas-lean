@@ -17,7 +17,7 @@ namespace DomainsTest.Biology.Phylogenetics.B2Index
 
 -- The cherry is a rooted phylogenetic network with root `none`, so the hypotheses of the
 -- definition's probabilistic reading are satisfiable.
-example : IsRootedNetwork cherry none := cherry_isRootedTree.isRootedNetwork
+example : IsRootedNetwork cherry none := .of_isRootedTree cherry_isRootedTree
 
 -- The tree formula evaluates on the cherry to `log₂ 2 = 1`, the value of its `B₂` index.
 example : b2Index cherry none = 1 := by
@@ -36,7 +36,7 @@ example : b2Index cherry none = 1 := by
 -- The same value from the definition.
 example : b2Index cherry none = 1 := b2Index_cherry
 
--- The `B₂` index of the cherry is the Shannon entropy of its exit distribution.
+-- The `B₂` index of the cherry equals the Shannon entropy of its exit distribution.
 example : b2Index cherry none = InformationTheory.shannonEntropy
     (exitDistribution cherry cherry_isRootedTree.1 none) :=
   b2Index_eq_shannonEntropy _ _ _

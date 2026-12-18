@@ -27,9 +27,9 @@ the formula for rooted trees, and the identity for a root whose two children car
 
 ## Main definitions
 
-* `visitProb G r v`: the visit probability $p_v$ of `v` for the directed random walk on `G` from
-  `r`, the sum over $k < |V|$ of the $(r, v)$ entries of the $k$-th power of the walk's
-  transition matrix.
+* `visitProb G r v`: the visit probability $p_v$ of `v` for the walk on `G` started at `r`, the
+  sum over $k < |V|$ of the $(r, v)$ entries of the $k$-th power of the walk's transition
+  matrix.
 * `b2Index G r`: $-\sum_\ell p_\ell \log_2 p_\ell$, the sum over the leaves `G.leaves`.
 * `IsRootedNetwork G r`: `G` is acyclic, no arc ends at `r` and every vertex is reachable from
   `r`.
@@ -56,7 +56,7 @@ the formula for rooted trees, and the identity for a root whose two children car
 
 Graphs are Mathlib `Digraph`s on a `Fintype`, so no two arcs join the same ordered pair of
 vertices, and the walk moves to each child of its current vertex with the same probability. The
-source's walk picks one of the outgoing edges uniformly, which is the same walk on such graphs.
+source's walk chooses an outgoing edge uniformly, which is the same walk on such graphs.
 Acyclicity, leaves and rooted trees are `Digraph.IsAcyclic`, `Digraph.leaves` and
 `Digraph.IsRootedTree`. The visit probabilities are defined for every digraph by the matrix sum
 above. On an acyclic digraph the $(r, v)$ entry of the $k$-th power is the total weight of the
@@ -64,7 +64,7 @@ directed paths from `r` to `v` with $k$ arcs, every path has fewer than $|V|$ ar
 is the probability that the walk visits `v`; `visitProb_nonneg` and
 `sum_visitProb_leaves_eq_one` give the nonnegativity and the total mass one of the exit
 distribution. The graft has vertex type `V₁ ⊕ {w // w ≠ r₂}`; the root join is built from the
-cherry by two grafts, so its identity follows from the grafting property, as in the source.
+cherry by two grafts, so its identity is a consequence of the grafting property, as in the source.
 
 ## References
 
@@ -77,6 +77,35 @@ cherry by two grafts, so its identity follows from the grafting property, as in 
 namespace Domains.Biology.Phylogenetics.B2Index
 
 open Finset Real
+
+section Acyclic
+
+variable {V : Type*} {G : Digraph V}
+
+-- A natural-valued rank that increases along every arc rules out directed cycles.
+private lemma isAcyclic_of_rank (ρ : V → ℕ) (hρ : ∀ u w, G.Adj u w → ρ u < ρ w) :
+    G.IsAcyclic := fun v h => by
+  have := Relation.TransGen.lift ρ (p := (· < ·)) hρ v v h
+  rw [Relation.transGen_eq_self] at this
+  exact lt_irrefl _ this
+
+open Classical in
+-- On an acyclic digraph, the number of strict ancestors increases along every arc.
+private lemma card_ancestors_lt [Fintype V] (hG : G.IsAcyclic) {u w : V} (h : G.Adj u w) :
+    #{x | Relation.TransGen G.Adj x u} < #{x | Relation.TransGen G.Adj x w} := by
+  have hsub : insert u (univ.filter fun y => Relation.TransGen G.Adj y u) ⊆
+      univ.filter fun y => Relation.TransGen G.Adj y w := by
+    intro y hy
+    simp only [mem_insert, mem_filter, mem_univ, true_and] at hy ⊢
+    rcases hy with rfl | hy
+    · exact Relation.TransGen.single h
+    · exact hy.tail h
+  have hnot : u ∉ univ.filter fun y => Relation.TransGen G.Adj y u := by simpa using hG u
+  have := card_le_card hsub
+  rw [card_insert_of_notMem hnot] at this
+  omega
+
+end Acyclic
 
 section Walk
 
@@ -91,10 +120,9 @@ of $v \in V$ is
 $$p_v = \sum_{k=0}^{n-1} (Q^k)_{rv},$$
 
 where $Q^0$ is the identity matrix. When $G$ has no directed cycle, $p_v$ is read as the
-probability that the directed random walk on $G$ from $r$ passes through $v$: the walk moves at
-each step from its current vertex to one of its children, each with probability $1/d^+$, and it
-stops at a vertex without children. For a graph with a directed cycle the formula is read as
-written.
+probability that the walk on $G$ started at $r$ passes through $v$: from its current
+vertex $u$ the walk moves to each child of $u$ with probability $1/d^+(u)$, and it stops at a
+vertex without children. For a graph with a directed cycle the formula is read as written.
 
 Source: introduced here, for the visit probabilities of [F. Bienvenu, J.-J. Duchamps, M. Fuchs
 and T.-C. Yu, *The $B_2$ index of galled trees* (§1.2, p. 4)][bienvenu2026galled], which are
@@ -114,10 +142,10 @@ from $r$ is
 $$B_2(G) = -\sum_{\ell} p_\ell \log_2 p_\ell,$$
 
 the sum over the leaves $\ell$ of $G$, where a term with $p_\ell = 0$ is $0$. When $G$ has no
-directed cycle, $p_\ell$ is read as the probability that the directed random walk on $G$ from
-$r$, which moves at each step to a child of its current vertex chosen uniformly at random, stops
-at the leaf $\ell$. These numbers are then nonnegative with sum $1$, and $B_2(G)$ is the Shannon
-entropy in bits of this exit distribution. For a graph with a directed cycle the formula is read
+directed cycle, $p_\ell$ is read as the probability that the walk on $G$ started at $r$, which
+moves at each step to a child of its current vertex chosen uniformly at random, stops at the leaf
+$\ell$. These numbers are then nonnegative with sum $1$, and $B_2(G)$ equals the Shannon entropy,
+in bits, of this exit distribution. For a graph with a directed cycle the formula is read
 as written.
 
 Source: introduced here, for the $B_2$ index of [F. Bienvenu, J.-J. Duchamps, M. Fuchs and
@@ -179,16 +207,7 @@ private lemma le_card_of_trans_pow_ne_zero (hG : G.IsAcyclic) :
     obtain ⟨x, -, hx⟩ := Finset.exists_ne_zero_of_sum_ne_zero h
     have hxw : G.Adj x w := adj_of_trans_ne_zero G (right_ne_zero_of_mul hx)
     have h1 := ih u x (left_ne_zero_of_mul hx)
-    have hsub : insert x (univ.filter fun y => Relation.TransGen G.Adj y x) ⊆
-        univ.filter fun y => Relation.TransGen G.Adj y w := by
-      intro y hy
-      simp only [mem_insert, mem_filter, mem_univ, true_and] at hy ⊢
-      rcases hy with rfl | hy
-      · exact Relation.TransGen.single hxw
-      · exact hy.tail hxw
-    have hnot : x ∉ univ.filter fun y => Relation.TransGen G.Adj y x := by simpa using hG x
-    have := card_le_card hsub
-    rw [card_insert_of_notMem hnot] at this
+    have h2 := card_ancestors_lt hG hxw
     omega
 
 -- On an acyclic digraph with `n` vertices, every walk weight of length at least `n` vanishes.
@@ -321,9 +340,9 @@ cycles on a finite vertex set $V$ with $n$ elements, and let $r \in V$. For $u \
 be the number of children of $u$, let $Q_{uw} = 1/d^+(u)$ if $u \to w$ is an arc and
 $Q_{uw} = 0$ otherwise, and let $p_v = \sum_{k=0}^{n-1} (Q^k)_{rv}$, where $Q^0$ is the identity
 matrix. The exit distribution is the probability mass function on the leaves of $G$ (its vertices
-without children) that gives each leaf $\ell$ the mass $p_\ell$, the probability that the
-directed random walk on $G$ from $r$, which moves at each step to a child of its current vertex
-chosen uniformly at random, stops at $\ell$.
+without children) that gives each leaf $\ell$ the mass $p_\ell$, the probability that the walk
+on $G$ started at $r$, which moves at each step to a child of its current vertex chosen uniformly
+at random, stops at $\ell$.
 
 Source: introduced here, for the distribution $(p_\ell)$ on the leaves of
 [F. Bienvenu, J.-J. Duchamps, M. Fuchs and T.-C. Yu, *The $B_2$ index of galled trees*
@@ -347,8 +366,8 @@ $H(\pi) = -\sum_\ell \pi(\ell) \log_2 \pi(\ell)$ of the probability mass functio
 leaves with $\pi(\ell) = p_\ell$, where a term with mass $0$ is $0$.
 
 Source: [F. Bienvenu, J.-J. Duchamps, M. Fuchs and T.-C. Yu, *The $B_2$ index of galled trees*
-(Definition 1.2, p. 4)][bienvenu2026galled], which defines the $B_2$ index of a finite
-phylogenetic network as this entropy. -/
+(Definition 1.2, p. 4)][bienvenu2026galled], which defines $B_2(G)$, for a finite phylogenetic
+network $G$, as this entropy. -/
 theorem b2Index_eq_shannonEntropy (hG : G.IsAcyclic) (r : V) :
     b2Index G r = InformationTheory.shannonEntropy (exitDistribution G hG r) := by
   rw [b2Index_eq_sum_negMulLog, InformationTheory.shannonEntropy]
@@ -359,34 +378,6 @@ theorem b2Index_eq_shannonEntropy (hG : G.IsAcyclic) (r : V) :
 
 end Exit
 
-section Acyclic
-
-variable {V : Type*} {G : Digraph V}
-
--- A natural-valued rank that increases along every arc rules out directed cycles.
-private lemma isAcyclic_of_rank (ρ : V → ℕ) (hρ : ∀ u w, G.Adj u w → ρ u < ρ w) :
-    G.IsAcyclic := fun v h => by
-  have := Relation.TransGen.lift ρ (p := (· < ·)) hρ v v h
-  rw [Relation.transGen_eq_self] at this
-  exact lt_irrefl _ this
-
-open Classical in
--- On an acyclic digraph, the number of strict ancestors increases along every arc.
-private lemma card_ancestors_lt [Fintype V] (hG : G.IsAcyclic) {u w : V} (h : G.Adj u w) :
-    #{x | Relation.TransGen G.Adj x u} < #{x | Relation.TransGen G.Adj x w} := by
-  have hsub : insert u (univ.filter fun y => Relation.TransGen G.Adj y u) ⊆
-      univ.filter fun y => Relation.TransGen G.Adj y w := by
-    intro y hy
-    simp only [mem_insert, mem_filter, mem_univ, true_and] at hy ⊢
-    rcases hy with rfl | hy
-    · exact Relation.TransGen.single h
-    · exact hy.tail h
-  have hnot : u ∉ univ.filter fun y => Relation.TransGen G.Adj y u := by simpa using hG u
-  have := card_le_card hsub
-  rw [card_insert_of_notMem hnot] at this
-  omega
-
-end Acyclic
 
 section Tree
 
@@ -405,11 +396,11 @@ structure IsRootedNetwork {V : Type*} (G : Digraph V) (r : V) : Prop where
   isAcyclic : G.IsAcyclic
   /-- No arc ends at the root. -/
   root_no_parent : ∀ u, ¬ G.Adj u r
-  /-- Every vertex is reachable from the root. -/
+  /-- Every vertex can be reached from the root by a directed path. -/
   reachable : ∀ v, Relation.ReflTransGen G.Adj r v
 
 -- A rooted tree is a rooted phylogenetic network.
-lemma _root_.Digraph.IsRootedTree.isRootedNetwork {V : Type*} {G : Digraph V} {r : V}
+lemma IsRootedNetwork.of_isRootedTree {V : Type*} {G : Digraph V} {r : V}
     (h : G.IsRootedTree r) : IsRootedNetwork G r :=
   ⟨h.1, h.2.1, h.2.2.2⟩
 
@@ -421,13 +412,12 @@ $n$ elements that is a rooted tree with root $r \in V$: $G$ has no directed cycl
 $r$, every other vertex has exactly one parent, and every vertex is reachable from $r$ by a
 directed path. For $u \in V$ let $d^+(u)$ be the number of children of $u$, let
 $Q_{uw} = 1/d^+(u)$ if $u \to w$ is an arc and $Q_{uw} = 0$ otherwise, and let
-$p_v = \sum_{k=0}^{n-1} (Q^k)_{rv}$, where $Q^0$ is the identity matrix (the probability that the
-directed random walk from $r$, moving at each step to a child chosen uniformly at random, visits
-$v$). Then $p_v = \prod_u d^+(u)^{-1}$ for every vertex $v$, the product over the strict ancestors
-$u$ of $v$ (the vertices from which a directed path of positive length leads to $v$), and
+$p_v = \sum_{k=0}^{n-1} (Q^k)_{rv}$, where $Q^0$ is the identity matrix (the chance that the walk
+started at $r$, moving at each step to a child chosen uniformly at random, visits $v$). Then
+$p_v = \prod_u d^+(u)^{-1}$ for every vertex $v$, the product over the strict ancestors $u$ of $v$
+(the vertices from which a directed path of positive length leads to $v$), and
 
-$$B_2(G) = -\sum_{\ell} p_\ell \log_2 p_\ell = \sum_{v} \Big(\prod_{u} d^+(u)^{-1}\Big)
-\log_2 d^+(v),$$
+$$B_2(G) = -\sum_\ell p_\ell \log_2 p_\ell = \sum_v \Big(\prod_u d^+(u)^{-1}\Big) \log_2 d^+(v),$$
 
 where the first sum is over the leaves $\ell$ (the vertices without children), the second over
 the internal vertices $v$ (those with $d^+(v) \ge 1$), and the product over the strict ancestors
@@ -481,10 +471,8 @@ theorem b2Index_eq_sum_of_isRootedTree (hG : G.IsRootedTree r) :
             · exact Relation.TransGen.single hu
             · exact h.tail hu
         have hnot : u ∉ univ.filter fun x => Relation.TransGen G.Adj x u := by simpa using hac u
-        have hlt : #{x | Relation.TransGen G.Adj x u} < n := by
-          rw [← hn, hA, card_insert_of_notMem hnot]
-          omega
-        rw [hrec v u hv hu huniq, ih _ hlt u rfl, hA, prod_insert hnot, mul_comm]
+        rw [hrec v u hv hu huniq, ih _ (hn ▸ card_ancestors_lt hac hu) u rfl, hA,
+          prod_insert hnot, mul_comm]
   refine ⟨hprod, ?_⟩
   -- For each vertex `v`, the entropy terms of its children add up to the term of `v` plus
   -- `p_v log d⁺(v)`; summing over `v` telescopes, each vertex other than the root being a child
@@ -703,7 +691,7 @@ $r_2$ replaced by $\ell$. Then
 $$B_2(G) = B_2(G_1) + p_\ell \, B_2(G_2),$$
 
 where $B_2(G)$ and $B_2(G_1)$ are taken from $r_1$, $B_2(G_2)$ from $r_2$, and $p_\ell$ is the
-probability that the directed random walk on $G_1$ from $r_1$ stops at $\ell$. Here, for a
+probability that the walk on $G_1$ started at $r_1$ stops at $\ell$. Here, for a
 directed graph $H$ on a finite set with $n$ vertices and a start vertex $s$,
 $B_2(H) = -\sum_\ell p_\ell \log_2 p_\ell$ over the leaves $\ell$ of $H$ (a term with
 $p_\ell = 0$ being $0$), where $p_v = \sum_{k=0}^{n-1} (Q^k)_{sv}$, $Q^0$ is the identity matrix,
@@ -801,7 +789,7 @@ lemma cherry_isRootedTree : cherry.IsRootedTree none := by
 
 private lemma card_cherry_none : #{y | cherry.Adj none y} = 2 := by decide
 
--- The directed random walk on the cherry from its root stops at each leaf with probability `1 / 2`.
+-- The walk on the cherry started at its root stops at each leaf with probability `1 / 2`.
 lemma visitProb_cherry (b : Bool) : visitProb cherry none (some b) = 1 / 2 := by
   let x : Option Bool → ℝ := fun y => match y with | none => 1 | some _ => 1 / 2
   have hx : ∀ y, x y = visitProb cherry none y := by
