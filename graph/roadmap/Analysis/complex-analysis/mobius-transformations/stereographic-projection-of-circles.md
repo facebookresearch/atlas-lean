@@ -15,6 +15,11 @@ Call a **circle in $S^2$** a circle of positive radius that is the intersection 
 
 - [Formula for the stereographic projection and its inverse](stereographic-projection-formula.md)
 
+## Expansion
+
+Lebl, §1.3, p. 19 and §1.4, p. 22 give the projection and generalized-circle conventions; attach a readable source for the bijection of spherical plane-section circles with extended-plane circles and for the line-image criterion at the north pole.
+
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.2, p. 43, for a line together with infinity as a circle, and §3.3, Theorem 3.3.4, pp. 45–46, for the circle bijection and the north-pole criterion. The remaining surjectivity check is posed as an exercise in §3.6, Exercise 3.6.27, p. 55.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §3.2, p. 43; §3.3, Theorem 3.3.4, pp. 45–46; §3.6, Exercise 3.6.27, p. 55.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=19), v1.10, §1.3, p. 19, Fig. 1.5 and the preceding definition, for the projection and its value at the north pole; §1.4, p. 22, paragraph before Exercise 1.4.3, for the convention that a straight line is a circle through infinity.
