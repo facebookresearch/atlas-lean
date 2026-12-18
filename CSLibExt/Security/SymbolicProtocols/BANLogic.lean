@@ -17,8 +17,10 @@ public import Mathlib.Order.SetNotation
 `Postulates privateKeyOf d` says that a set `d` of BAN formulas
 (`Cslib.Security.SymbolicProtocols.BAN.Formula`) is closed under replacement by an equivalent
 formula (`Formula.SynEquiv`) and under the BAN postulates listed in its docstring. Besides the
-rules of `Cslib.Security.SymbolicProtocols.BAN.Derives`, they pass freshness of a formula to every
-secret combination that has it as payload or as secret.
+rules of `Cslib.Security.SymbolicProtocols.BAN.Derives`, they include the right projections of
+the conjunction rules for beliefs, which `Derives` obtains by replacement with the commuted
+conjunction, and they pass freshness of a formula to every secret combination that has it as
+payload or as secret.
 
 A `Logic privateKeyOf` bundles a derivability operator, which sends each set of hypotheses to the
 least postulate-closed set containing it, with protocol analysis: analysis succeeds when every
