@@ -10,6 +10,7 @@ The phases preserve the coefficient magnitudes in both time directions. If $a_n\
 
 - [Bounded diagonal operator on a Hilbert basis](../../../../../Analysis/operator-theory/integral-and-multiplication/diagonal-operators/diagonal-operator.md): the expansion specifies an operator on the Hilbert basis of spatial modes at each fixed time.
 - [Time derivative at fixed position](time-partial.md): the evolution differentiates in time with the spatial point held fixed, first on individual classical separated modes.
+- [Spectral theorem for regular Sturm–Liouville problems](../../../../../Analysis/ordinary-differential-equations/sturm-liouville-dirichlet-problem/regular-sturm-liouville-spectral-theory/eigenfunction-basis.md): the case $p=r=1$, $q=0$ on $[0,L]$ gives the eigenpairs $(\lambda_n,X_n)$ and the orthonormal basis of spatial eigenfunctions.
 
 ## Proof depends on
 
