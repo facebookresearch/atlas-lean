@@ -17,15 +17,13 @@ Let $S/F$ be a splitting field of a monic separable quartic $f$. Number its root
 
 ## Proof depends on
 
+
 - [The Galois group acts faithfully on the roots](../../galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md)
 - [The order-reversing Galois correspondence](../../galois-correspondence-and-fixed-fields/finite-galois-correspondence.md)
 - [Normal subgroups and Galois fixed fields](../../galois-correspondence-and-fixed-fields/normal-subgroups-and-galois-fixed-fields.md)
 - [The cubic resolvent from the three pairings of four roots](pairing-resolvent.md)
 - [A group action is a homomorphism to the symmetric group](../../../../GroupTheory/permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md)
-
-## Expansion
-
-The remaining permutation-group prerequisite is that the kernel of the action on the three pairings of four letters is the subgroup of double transpositions together with the identity (Milne, p. 50, discussion before Lemma 4.8).
+- [The kernel of the action on the three pairings of four letters](four-letter-pairing-action-kernel.md)
 
 ## Sources
 
