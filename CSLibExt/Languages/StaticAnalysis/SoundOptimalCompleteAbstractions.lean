@@ -8,9 +8,34 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Order.GaloisConnection.Defs
 public import Mathlib.Order.FixedPoints
+
+/-!
+# Sound, optimal and complete abstractions
+
+For Galois connections `α ⊣ γ` between complete lattices `L₁` and `L₂` and `α' ⊣ γ'` between
+`L₁'` and `L₂'`, this module defines the five predicates of abstract interpretation that compare a
+monotone semantic function `c` with a monotone function `a` of an analysis: `a` is a sound, the
+optimal, or a complete abstraction of `c`, and, for endomorphisms, the analysis is sound or
+complete for a program whose semantics is the least fixed point of `c`.
+
+## Main definitions
+
+* `AbstractionPredicates`: a record of the five predicates.
+* `soundOptimalCompleteAbstractions`: the five predicates, each defined by the condition it names,
+  together with the characterization of a Galois connection by its unit and counit inequalities.
+
+## Implementation notes
+
+* Each predicate is defined as the condition its law states, so the five laws hold by `Iff.rfl`.
+  The two Galois-connection equivalences are `GaloisConnection.le_u_l`,
+  `GaloisConnection.l_u_le` and `GaloisConnection.monotone_intro`, with the monotonicity bundled
+  in `OrderHom`.
+* The definition keeps the name, statement, binder names and docstring of the placeholder it
+  realizes, so that its page keeps its link. `AbstractionPredicates` moves here unchanged, so
+  its page keeps its link too; its five fields carry no docstrings, as before.
+-/
 
 @[expose] public section
 
@@ -29,6 +54,10 @@ structure AbstractionPredicates (L₁ L₂ L₁' L₂' : Type*)
   programSound : (L₁ →o L₁) → (L₂ →o L₂) → Prop
   programComplete : (L₁ →o L₁) → (L₂ →o L₂) → Prop
 
+attribute [nolint docBlame] AbstractionPredicates.sound AbstractionPredicates.optimal
+  AbstractionPredicates.complete AbstractionPredicates.programSound
+  AbstractionPredicates.programComplete
+
 /-- **Sound, optimal and complete abstractions.** Construct the five abstraction predicates
 for arbitrary complete lattices and monotone abstraction and concretization maps. A Galois
 connection is equivalent to the unit and counit inequalities; `GaloisConnection` expresses
@@ -42,7 +71,7 @@ inequality. Monotonicity is bundled in `OrderHom`; least fixed points use `Order
 
 Source: A. Møller and M. I. Schwartzbach, *Static Program Analysis*, Aarhus University,
 October 15, 2026, §§12.2–12.5 and Exercise 12.17, https://cs.au.dk/~amoeller/spa/. -/
-def_wanted soundOptimalCompleteAbstractions (L₁ L₂ L₁' L₂' : Type*)
+def soundOptimalCompleteAbstractions (L₁ L₂ L₁' L₂' : Type*)
     [CompleteLattice L₁] [CompleteLattice L₂] [CompleteLattice L₁'] [CompleteLattice L₂']
     (α : L₁ →o L₂) (γ : L₂ →o L₁) (α' : L₁' →o L₂') (γ' : L₂' →o L₁') :
     { p : AbstractionPredicates L₁ L₂ L₁' L₂' //
@@ -57,6 +86,17 @@ def_wanted soundOptimalCompleteAbstractions (L₁ L₂ L₁' L₂' : Type*)
           (p.complete c a ↔ ∀ x : L₁, a (α x) ≤ α' (c x))) ∧
       (GaloisConnection α γ → ∀ (c : L₁ →o L₁) (a : L₂ →o L₂),
         (p.programSound c a ↔ α (OrderHom.lfp c) ≤ OrderHom.lfp a) ∧
-        (p.programComplete c a ↔ OrderHom.lfp a ≤ α (OrderHom.lfp c))) }
+        (p.programComplete c a ↔ OrderHom.lfp a ≤ α (OrderHom.lfp c))) } :=
+  ⟨{ sound := fun c a => ∀ x : L₁, α' (c x) ≤ a (α x)
+     optimal := fun c a => a = α'.comp (c.comp γ)
+     complete := fun c a => ∀ x : L₁, a (α x) ≤ α' (c x)
+     programSound := fun c a => α (OrderHom.lfp c) ≤ OrderHom.lfp a
+     programComplete := fun c a => OrderHom.lfp a ≤ α (OrderHom.lfp c) },
+    ⟨⟨fun h => ⟨h.le_u_l, h.l_u_le⟩,
+        fun h => GaloisConnection.monotone_intro γ.monotone α.monotone h.1 h.2⟩,
+      ⟨fun h => ⟨h.le_u_l, h.l_u_le⟩,
+        fun h => GaloisConnection.monotone_intro γ'.monotone α'.monotone h.1 h.2⟩,
+      fun _ _ _ _ => ⟨Iff.rfl, Iff.rfl, Iff.rfl⟩,
+      fun _ _ _ => ⟨Iff.rfl, Iff.rfl⟩⟩⟩
 
 end Cslib.AbstractInterpretation

@@ -8,9 +8,31 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Databases.ConjunctiveQueriesConstants
 public import CSLibExt.Databases.SafeConjunctiveQueries
+
+/-!
+# Tuple- and equality-generating dependencies and the chase
+
+Tuple-generating and equality-generating dependencies over databases whose rows are lists of
+constants and labelled nulls, and the restricted chase for them: triggers, active triggers,
+chase steps, satisfaction, finite and infinite chase sequences, successful finite sequences and
+fair infinite sequences.
+
+## Main definitions
+
+* `Cslib.Databases.TgdEgdChase.ChaseBundle`: a record of the twelve predicates of the chase.
+* `Cslib.Databases.TgdEgdChase.chase`: the chase for given sets of tuple-generating and
+  equality-generating dependencies, each predicate defined by the condition it names.
+
+## Implementation notes
+
+* Each predicate of `chase` is defined as the condition that its characterization gives, so the
+  twelve characterizations hold by `Iff.rfl`; later predicates are defined through earlier ones,
+  as their characterizations state them.
+* Most declarations of this module have no docstrings; the documentation linter is off for
+  them.
+-/
 
 @[expose] public section
 
@@ -87,6 +109,14 @@ structure ChaseBundle (tgds : Set TGD) (egds : Set EGD) where
   infSeq : ChaseDB → InfChaseData → Prop
   fair : ChaseDB → InfChaseData → Prop
 
+-- These declarations have no docstrings; the documentation linter is off for them.
+attribute [nolint docBlame] Atom atomVars TGD TGD.body TGD.head TGD.univVars TGD.exVars EGD
+  EGD.body EGD.lhs EGD.rhs ChaseDB Match occurs AgreesOn addFacts replaceVal StepApp FinChaseData
+  FinChaseData.length FinChaseData.sets FinChaseData.outcome InfChaseData InfChaseData.sets
+  InfChaseData.apps ChaseBundle ChaseBundle.tgdTrigger ChaseBundle.tgdActive ChaseBundle.tgdStep
+  ChaseBundle.egdTrigger ChaseBundle.egdActive ChaseBundle.egdStep ChaseBundle.satTGD
+  ChaseBundle.satEGD ChaseBundle.finSeq ChaseBundle.successful ChaseBundle.infSeq ChaseBundle.fair
+
 /-- **Tuple- and equality-generating dependencies and the chase.** For dependency sets `tgds`
 and `egds`, the restricted chase: its triggers, active triggers, steps, satisfaction, finite and
 infinite sequences, successful terminating sequences, and fairness.
@@ -121,7 +151,7 @@ Dresden, slide 2 (Definition 18.7),
 https://iccl.inf.tu-dresden.de/w/images/5/54/Lecture-19-chase-4.pdf; A. Deutsch, A. Nash and J.
 Remmel, _The chase revisited_, PODS 2008, Appendix A, Definition 8(4); comparison for
 tuple-generating dependencies alone, https://dbucsd.github.io/paperpdfs/2008_14.pdf. -/
-public def_wanted chase (tgds : Set TGD) (egds : Set EGD) :
+def chase (tgds : Set TGD) (egds : Set EGD) :
   { C : ChaseBundle tgds egds //
     (∀ (T : TGD) (σ : Match) (I : ChaseDB), C.tgdTrigger T σ I ↔
       T ∈ tgds ∧ ∀ a ∈ T.body, a.2.map (Term.subst σ) ∈ I a.1) ∧
@@ -180,6 +210,71 @@ public def_wanted chase (tgds : Set TGD) (egds : Set EGD) :
         (∀ (i : ℕ) (T : TGD) (σ : Match), C.tgdActive T σ (s.sets i) →
           ∃ j : ℕ, i ≤ j ∧ ¬ C.tgdActive T σ (s.sets j)) ∧
         ∀ (i : ℕ) (E : EGD) (σ : Match), C.egdActive E σ (s.sets i) →
-          ∃ j : ℕ, i ≤ j ∧ ¬ C.egdActive E σ (s.sets j)) }
+          ∃ j : ℕ, i ≤ j ∧ ¬ C.egdActive E σ (s.sets j)) } :=
+  let tgdTrigger : TGD → Match → ChaseDB → Prop := fun T σ I =>
+    T ∈ tgds ∧ ∀ a ∈ T.body, a.2.map (Term.subst σ) ∈ I a.1
+  let tgdActive : TGD → Match → ChaseDB → Prop := fun T σ I =>
+    tgdTrigger T σ I ∧
+      ¬∃ τ : Match, AgreesOn σ τ T.univVars ∧ ∀ b ∈ T.head, b.2.map (Term.subst τ) ∈ I b.1
+  let tgdStep : TGD → Match → ChaseDB → ChaseDB → Prop := fun T σ I J =>
+    T ∈ tgds ∧ FiniteDB I ∧ FiniteDB J ∧ tgdTrigger T σ I ∧ tgdActive T σ I ∧
+      ∃ τ : Match, AgreesOn σ τ T.univVars ∧
+        (∀ y ∈ T.exVars, ∃ n : ℕ, τ y = Term.var n ∧ ¬occurs (Term.var n) I) ∧
+        (∀ y₁ ∈ T.exVars, ∀ y₂ ∈ T.exVars, y₁ ≠ y₂ → τ y₁ ≠ τ y₂) ∧
+        J = addFacts I (T.head.map fun b => (b.1, b.2.map (Term.subst τ)))
+  let egdTrigger : EGD → Match → ChaseDB → Prop := fun E σ I =>
+    E ∈ egds ∧ ∀ a ∈ E.body, a.2.map (Term.subst σ) ∈ I a.1
+  let egdActive : EGD → Match → ChaseDB → Prop := fun E σ I =>
+    egdTrigger E σ I ∧ σ E.lhs ≠ σ E.rhs
+  let egdStep : EGD → Match → ChaseDB → Option ChaseDB → Prop := fun E σ I out =>
+    E ∈ egds ∧ FiniteDB I ∧ (∀ J, out = some J → FiniteDB J) ∧
+      egdTrigger E σ I ∧ egdActive E σ I ∧
+      ((∃ (n : ℕ) (t : Term),
+        ((σ E.lhs = Term.var n ∧ t = σ E.rhs) ∨ (σ E.rhs = Term.var n ∧ t = σ E.lhs)) ∧
+        out = some (replaceVal (Term.var n) t I)) ∨
+      (out = none ∧ ∃ (a b : ℕ), σ E.lhs = Term.const a ∧ σ E.rhs = Term.const b ∧ a ≠ b))
+  let satTGD : TGD → ChaseDB → Prop := fun T I =>
+    ∀ σ : Match, (∀ a ∈ T.body, a.2.map (Term.subst σ) ∈ I a.1) →
+      ∃ τ : Match, AgreesOn σ τ T.univVars ∧ ∀ b ∈ T.head, b.2.map (Term.subst τ) ∈ I b.1
+  let satEGD : EGD → ChaseDB → Prop := fun E I =>
+    ∀ σ : Match, (∀ a ∈ E.body, a.2.map (Term.subst σ) ∈ I a.1) → σ E.lhs = σ E.rhs
+  let finSeq : ChaseDB → FinChaseData → Prop := fun I s =>
+    s.sets 0 = I ∧ FiniteDB I ∧ (∀ i ≤ s.length, FiniteDB (s.sets i)) ∧
+      (∀ i < s.length,
+        (∃ (T : TGD) (σ : Match), tgdStep T σ (s.sets i) (s.sets (i + 1))) ∨
+        (∃ (E : EGD) (σ : Match) (J : ChaseDB),
+          egdStep E σ (s.sets i) (some J) ∧ s.sets (i + 1) = J)) ∧
+      ((∃ J : ChaseDB, s.outcome = some J ∧ J = s.sets s.length) ∨
+        (s.outcome = none ∧ ∃ (E : EGD) (σ : Match), egdStep E σ (s.sets s.length) none))
+  let successful : ChaseDB → FinChaseData → Prop := fun I s =>
+    finSeq I s ∧ ∃ J : ChaseDB, s.outcome = some J ∧
+      (∀ T ∈ tgds, satTGD T J) ∧ ∀ E ∈ egds, satEGD E J
+  let infSeq : ChaseDB → InfChaseData → Prop := fun I s =>
+    s.sets 0 = I ∧ FiniteDB I ∧ (∀ i, FiniteDB (s.sets i)) ∧
+      ∀ i, (∃ (T : TGD) (σ : Match), s.apps i = StepApp.tgd T σ ∧
+          tgdStep T σ (s.sets i) (s.sets (i + 1))) ∨
+        (∃ (E : EGD) (σ : Match) (J : ChaseDB), s.apps i = StepApp.egd E σ ∧
+          egdStep E σ (s.sets i) (some J) ∧ s.sets (i + 1) = J)
+  let fair : ChaseDB → InfChaseData → Prop := fun I s =>
+    infSeq I s ∧
+      (∀ (i : ℕ) (T : TGD) (σ : Match), tgdActive T σ (s.sets i) →
+        ∃ j : ℕ, i ≤ j ∧ ¬ tgdActive T σ (s.sets j)) ∧
+      ∀ (i : ℕ) (E : EGD) (σ : Match), egdActive E σ (s.sets i) →
+        ∃ j : ℕ, i ≤ j ∧ ¬ egdActive E σ (s.sets j)
+  ⟨{ tgdTrigger := tgdTrigger
+     tgdActive := tgdActive
+     tgdStep := tgdStep
+     egdTrigger := egdTrigger
+     egdActive := egdActive
+     egdStep := egdStep
+     satTGD := satTGD
+     satEGD := satEGD
+     finSeq := finSeq
+     successful := successful
+     infSeq := infSeq
+     fair := fair },
+    fun _ _ _ => Iff.rfl, fun _ _ _ => Iff.rfl, fun _ _ _ _ => Iff.rfl, fun _ _ _ => Iff.rfl,
+    fun _ _ _ => Iff.rfl, fun _ _ _ _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl,
+    fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl, fun _ _ => Iff.rfl⟩
 
 end Cslib.Databases.TgdEgdChase
