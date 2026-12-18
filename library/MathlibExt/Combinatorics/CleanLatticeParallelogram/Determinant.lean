@@ -47,8 +47,7 @@ private theorem step (x : ℚ) {m : ℕ} (hm : IsLeast {k | (of x).TerminatedAt 
 
 end convergentVec_det_three
 
-set_option linter.unusedVariables false in
-/-- **A determinant of three convergent vectors.** Let $1 \le a < n$ be integers, let
+/-- **A determinant of three convergent vectors.** Let $a \ge 1$ and $n$ be natural numbers, let
 $n / a = [q_0; q_1, \dots, q_m]$ be the regular continued fraction of $n / a$, where $m$ is the
 least index at which it terminates, and let $v_j = (B_j, A_j)$ be its convergent vectors. Then
 for every natural number $i$ with $i + 2 \le m$, the determinant of the $3 \times 3$ matrix with
@@ -57,8 +56,10 @@ $(-1)^{i+1} q_i q_{i+1} q_{i+2}$.
 
 Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
 between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
-Lemma 10 (`integers-2026-A10-lem-10`). -/
-public theorem convergentVec_det_three {a n m : ℕ} (ha : 1 ≤ a) (han : a < n)
+Lemma 10 (`integers-2026-A10-lem-10`).
+The source assumes $a < n$; the general case for any $a \ge 1$ and $n \in \mathbb{N}$ is derived
+here (`_ha` is retained to guard the rational denominator `a`). -/
+public theorem convergentVec_det_three {a n m : ℕ} (_ha : 1 ≤ a)
     (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m) {i : ℕ}
     (him : i + 2 ≤ m) :
     let v := convergentVec ((n : ℚ) / a)
