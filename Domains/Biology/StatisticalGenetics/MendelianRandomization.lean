@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.Causality.PotentialOutcomes
+public import Mathlib.LinearAlgebra.Lagrange
 public import Mathlib.Probability.ConditionalProbability
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import Mathlib.Probability.HasLaw
@@ -92,6 +93,10 @@ predicates. The observational identities alone do not encode an intervention or 
 * J. Bowden, G. Davey Smith, S. Burgess, "Mendelian randomization with invalid instruments:
   effect estimation and bias detection through Egger regression", *Int. J. Epidemiol.* 44
   (2015), 512–525.
+* J. Bowden, F. Del Greco M, C. Minelli, G. Davey Smith, N. A. Sheehan, J. R. Thompson,
+  "Assessing the suitability of summary data for two-sample Mendelian randomization analyses
+  using MR-Egger regression: the role of the I² statistic", *Int. J. Epidemiol.* 45 (2016),
+  1961–1974.
 * S. Burgess, S. G. Thompson, "Bias in causal estimates from Mendelian randomization studies
   with weak instruments", *Stat. Med.* 30 (2011), 1312–1323.
 -/
@@ -513,6 +518,71 @@ theorem ivw_of_pleiotropy {γ se : ι → ℝ} (hse : ∀ j, 0 < se j) (hγ : �
   rw [h, Finset.sum_div]
   congr 1
   exact Finset.sum_congr rfl fun j _ => by ring
+
+
+/-! ### SIMEX adjustment of the MR-Egger slope -/
+
+/-- One SIMEX replicate's exposure estimates: the observed SNP–exposure estimates `β̂_X`
+perturbed so that the added error has variance `λ σ_{Xj}²` for variant `j`, written as
+`β̂_{Xj} + √λ σ_{Xj} z_j` for standard draws `z`. Together with the error already in `β̂_X`,
+the simulated estimates carry total error variance `(1 + λ) σ_{Xj}²` about `γ_j`, which is the
+violation of NOME that SIMEX simulates. Intended for `λ ≥ 0`; `Real.sqrt` sends a negative `λ`
+to `0`, leaving the estimates unperturbed.
+
+Source: the Supplementary Appendix, "Simulation Extrapolation", equation (9) on p. 4:
+`γ̂_j^λ ~ N(γ̂_j, λ σ²_{Xj})`, so that `var(γ̂_j^λ) = (1 + λ) σ²_{Xj}`, and "choosing λ = 0
+simply returns the original estimate". The source draws the `z_j` as independent standard
+normals; here they are an input, specified here. -/
+noncomputable def simexPerturbedExposure (bX seX : ι → ℝ) (lam : ℝ) (z : ι → ℝ) : ι → ℝ :=
+  fun j => bX j + Real.sqrt lam * seX j * z j
+
+/-- The SIMEX average slope at one grid point: the mean over `B` simulated data sets of the
+MR-Egger slope refitted on the perturbed exposure estimates and the observed `β̂_Y`.
+`z b` is the `b`-th replicate's standard draws, supplied by the caller. Intended for `B ≥ 1`;
+the empty mean is `0`.
+
+Source: Bowden et al. (2016), Methods, "Bias adjustment via simulation extrapolation": "This is
+repeated many times for the same value of λ to get an average value for β̂_1E". The replicate
+count is a parameter here; the source's own analysis takes `B = 1000` (Supplementary Appendix,
+"Simulation Extrapolation", p. 5, the R code's `simex(Fit2, B=1000, …)`). -/
+noncomputable def simexMeanSlope (v bX seX bY : ι → ℝ) (lam : ℝ) {B : ℕ}
+    (z : Fin B → ι → ℝ) : ℝ :=
+  (∑ b : Fin B, eggerSlope v (simexPerturbedExposure bX seX lam (z b)) bY) / B
+
+/-- The SIMEX curve: the average refitted slope at each point of the `λ` grid, intended to be
+nonnegative.
+
+Source: Bowden et al. (2016), Methods, "Bias adjustment via simulation extrapolation": "the
+whole process is repeated for a range of λs". The grid is a parameter here; the source names no
+grid in the text, and its R code (Supplementary Appendix, p. 5) leaves `simex`'s default. -/
+noncomputable def simexCurve (v bX seX bY : ι → ℝ) {m B : ℕ} (grid : Fin m → ℝ)
+    (z : Fin m → Fin B → ι → ℝ) : Fin m → ℝ :=
+  fun i => simexMeanSlope v bX seX bY (grid i) (z i)
+
+/-- The SIMEX estimate of the MR-Egger slope: fit an extrapolant to the points
+`(λ, average slope)` and evaluate it at `λ = -1`, which is the value the slope would have taken
+with no measurement error in the exposure estimates.
+
+Source: Bowden et al. (2016), Methods, "Bias adjustment via simulation extrapolation": "A
+statistical model is then fitted to the set of average values obtained across the λs, by
+treating them as data points… This can be viewed conceptually as setting λ to -1 to perfectly
+remove the measurement error"; and the Supplementary Appendix, "Simulation Extrapolation", p. 4.
+The extrapolant family is a parameter here; the source's own application uses a quadratic, for
+which see `simexQuadraticExtrapolant`. -/
+noncomputable def simexEstimate (v bX seX bY : ι → ℝ) {m B : ℕ} (grid : Fin m → ℝ)
+    (z : Fin m → Fin B → ι → ℝ)
+    (extrapolant : (Fin m → ℝ) → (Fin m → ℝ) → ℝ → ℝ) : ℝ :=
+  extrapolant grid (simexCurve v bX seX bY grid z) (-1)
+
+/-- The quadratic through three grid points, evaluated by Lagrange interpolation.
+
+Source: Bowden et al. (2016), Results, "choosing the quadratic model for the extrapolation",
+and the Supplementary Appendix, "Simulation Extrapolation", p. 5, whose R code passes
+`fitting.method="quad"` to `simex`. That fits a quadratic by least squares over the package's
+grid; interpolation through three grid points, where the least-squares quadratic is the
+interpolating one, is specified here. -/
+noncomputable def simexQuadraticExtrapolant (grid : Fin 3 → ℝ) (y : Fin 3 → ℝ) (x : ℝ) : ℝ :=
+  (Lagrange.interpolate Finset.univ grid y).eval x
 
 end SummaryData
 

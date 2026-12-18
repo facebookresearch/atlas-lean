@@ -178,4 +178,46 @@ example : ¬ Integrable (fun ω : ℝ × ℝ => ω.1 / ω.2) μN :=
   not_integrable_div_gaussian one_ne_zero hasLaw_fst hasLaw_snd indep_fst_snd
     (Or.inr one_ne_zero)
 
+
+/-! ### SIMEX adjustment of the MR-Egger slope -/
+
+/-- With no perturbation (`λ = 0`), the SIMEX exposure estimates are the observed ones. -/
+example (bX seX : Fin 2 → ℝ) (z : Fin 2 → ℝ) (j : Fin 2) :
+    simexPerturbedExposure bX seX 0 z j = bX j := by
+  simp [simexPerturbedExposure]
+
+/-- Zero draws leave the exposure estimates alone at every `λ`. -/
+example (bX seX : Fin 2 → ℝ) (lam : ℝ) (j : Fin 2) :
+    simexPerturbedExposure bX seX lam (fun _ => 0) j = bX j := by
+  simp [simexPerturbedExposure]
+
+/-- At `λ = 0` every replicate refits the observed data, so the average slope is the
+observed MR-Egger slope. -/
+example (v bX seX bY : Fin 2 → ℝ) (z : Fin 3 → Fin 2 → ℝ) :
+    simexMeanSlope v bX seX bY 0 z = eggerSlope v bX bY := by
+  have h : ∀ b : Fin 3, eggerSlope v (simexPerturbedExposure bX seX 0 (z b)) bY
+      = eggerSlope v bX bY := by
+    intro b
+    congr 1
+    funext j
+    simp [simexPerturbedExposure]
+  simp [simexMeanSlope, h]
+
+/-- The quadratic extrapolant does not in general recover the causal effect. On the exact
+attenuation curve with `Var(γ) = σ_X² = 1` and `β = 1`, whose values at `λ = 0, 1, 2` are
+`1/2, 1/3, 1/4`, the quadratic through those three points takes the value `3/4` at `λ = -1`,
+not `1`. -/
+example : simexQuadraticExtrapolant ![0, 1, 2] ![1 / 2, 1 / 3, 1 / 4] (-1) = 3 / 4 := by
+  have e0 : (Finset.univ.erase (0 : Fin 3)) = {1, 2} := by decide
+  have e1 : (Finset.univ.erase (1 : Fin 3)) = {0, 2} := by decide
+  have e2 : (Finset.univ.erase (2 : Fin 3)) = {0, 1} := by decide
+  simp [simexQuadraticExtrapolant, Lagrange.interpolate_apply, Lagrange.basis,
+    Lagrange.basisDivisor, Fin.sum_univ_three, e0, e1, e2, Finset.prod_insert]
+  norm_num
+
+/-- The SIMEX estimate is the extrapolant read at `λ = -1`. -/
+example (v bX seX bY : Fin 2 → ℝ) (grid : Fin 3 → ℝ) (z : Fin 3 → Fin 4 → Fin 2 → ℝ)
+    (f : (Fin 3 → ℝ) → (Fin 3 → ℝ) → ℝ → ℝ) :
+    simexEstimate v bX seX bY grid z f = f grid (simexCurve v bX seX bY grid z) (-1) := rfl
+
 end MathlibExtTest.Biology.StatisticalGenetics.MendelianRandomization
