@@ -27,11 +27,13 @@ model-preservation hypotheses. The module case and other abelian categories rema
 
 ## Expansion
 
-Separate model existence, invariance under quasi-isomorphisms, and localization-based
-uniqueness. Include natural transformations and comparison with degreewise derived
-functors. For composition comparisons, state the acyclicity or model-preservation
-conditions needed to compute a composite by successive derivation. Begin with module
-categories, then distinguish which arguments extend to other abelian categories.
+- Define a complex $P$ in an abelian category $\mathcal A$ to be K-projective when the complex of abelian groups $\operatorname{Hom}^\bullet(P,X)$, with $\operatorname{Hom}^n(P,X)=\prod_p\operatorname{Hom}(P^p,X^{p+n})$, is acyclic for every acyclic complex $X$ (Spaltenstein, 1988, Introduction, Definition before Theorem C).
+- Define a complex $I$ in an abelian category $\mathcal A$ to be K-injective when the complex of abelian groups $\operatorname{Hom}^\bullet(X,I)$, with $\operatorname{Hom}^n(X,I)=\prod_p\operatorname{Hom}(X^p,I^{p+n})$, is acyclic for every acyclic complex $X$ (Spaltenstein, 1988, Introduction, Definition before Theorem C).
+- Define a K-projective resolution of a complex $X$ as a quasi-isomorphism $P\to X$ with $P$ K-projective (Spaltenstein, 1988, Introduction, Definition before Theorem C).
+- Define a K-injective resolution of a complex $X$ as a quasi-isomorphism $X\to I$ with $I$ K-injective (Spaltenstein, 1988, Introduction, Definition before Theorem C).
+- Define a complex $X$ in an abelian category to be acyclic when $H^n(X)=0$ for every $n$ (used without proof in Spaltenstein, 1988, Introduction).
+- Define a morphism of complexes $f:X\to Y$ in an abelian category to be a quasi-isomorphism when the induced maps $H^n(X)\to H^n(Y)$ are isomorphisms for every $n$ (Spaltenstein, 1988, Introduction).
+- Define the homotopy category $K(\mathcal A)$ of an abelian category $\mathcal A$ as the category whose objects are the complexes in $\mathcal A$ and whose morphisms are the homotopy classes of morphisms of complexes (Spaltenstein, 1988, Introduction).
 
 ## Depends on
 
@@ -42,6 +44,11 @@ categories, then distinguish which arguments extend to other abelian categories.
 
 - [Homotopy equivalence](chain-homotopy-equivalence.md)
 - [The full Hom cochain complex](../complexes-and-homology/hom-cochains-from-a-chain-complex/hom-cochain-complex.md)
+- [Characterizations of K-projective complexes](k-projective-characterizations.md)
+- [Characterizations of K-injective complexes](k-injective-characterizations.md)
+- [K-projective resolutions in abelian categories with exact direct limits and enough projectives](k-projective-resolutions-with-exact-direct-limits.md)
+- [K-injective resolutions of module complexes](k-injective-resolutions-of-module-complexes.md)
+- [K-injective resolutions of sheaf complexes](k-injective-resolutions-of-sheaf-complexes.md)
 
 ## Sources
 
