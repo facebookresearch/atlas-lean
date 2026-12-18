@@ -30,6 +30,7 @@ Recall that $\pi$ is **dihedral** (monomial) if there exists a nontrivial quadra
 - [Principle of Langlands functoriality](langlands-functoriality-principle.md), for the general notion of functorial transfer along $\mathrm{Sym}^2 \colon {}^L\mathrm{GL}_2 \to {}^L\mathrm{GL}_3$
 - [Cogdell–Piatetski-Shapiro converse theorem for GLₙ](cogdell-piatetski-shapiro-converse-theorem-gln.md), for the $\mathrm{GL}_3$ converse theorem ($n - 2 = 1$ twists by characters)
 - [Rankin–Selberg L-functions for GLₙ × GLₘ](../automorphic-representations-of-gl-n/rankin-selberg-l-functions-for-gl-n.md), for factoring $L(s, \pi \times \pi \otimes \chi)$ into $L(s, \pi, \mathrm{Sym}^2 \otimes \chi)$ and $L(s, \omega_\pi \chi)$
+- [Automorphic forms, cusp forms and automorphic representations](../automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md)
 
 ## Proof depends on
 

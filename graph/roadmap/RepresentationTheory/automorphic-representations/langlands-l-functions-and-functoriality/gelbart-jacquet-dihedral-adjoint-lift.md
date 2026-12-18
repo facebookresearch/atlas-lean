@@ -25,12 +25,9 @@ whose local components $A_v$ are [local adjoint lifts](gelbart-jacquet-local-adj
 
 ## Expansion
 
-- Prove that $\eta^2=1$ (stated without proof in Gelbart and Jacquet, 1978, §3.7)
 - Define $E/K$ as the quadratic extension associated with $\eta$ (Gelbart and Jacquet, 1978, §3.7)
 - Define $\theta$ as an idele class quasicharacter of $E$ such that $\sigma\cong\mathrm{AI}_{E/K}(\theta)$, where $\mathrm{AI}_{E/K}$ is [dihedral automorphic induction](hecke-dihedral-automorphic-induction-gl2.md) (Gelbart and Jacquet, 1978, §3.7)
 - Define $\theta'$ as the conjugate of $\theta$ under the nontrivial element of $\operatorname{Gal}(E/K)$ (Gelbart and Jacquet, 1978, §3.7)
-- Prove that the displayed induced representation $A$ is automorphic (used without proof in Gelbart and Jacquet, 1978, §3.7, citing Langlands, 1979, On the notion of an automorphic representation, Proposition 2)
-- Prove that $A_v$ is a local adjoint lift of $\sigma_v$ at every place $v$ (Gelbart and Jacquet, 1978, §3.7)
 - Define $L(s,A\otimes\chi)$ as the twisted [standard L-function](automorphic-langlands-l-function.md) of $A$, where $\chi$ is an idele class character of $K$ (Gelbart and Jacquet, 1978, Remark 9.9)
 - Prove that $L(s,A\otimes\chi)=L(s,\theta(\theta')^{-1}(\chi\circ N_{E/K}))L(s,\eta\chi)$ for every idele class character $\chi$ of $K$, where $N_{E/K}:\mathbb A_E^\times\to\mathbb A_K^\times$ is the idele norm and the right-hand factors are Hecke L-functions over $E$ and $K$, respectively (stated without proof in Gelbart and Jacquet, 1978, Remark 9.9)
 - Prove that $L(s,A\otimes\eta)$ has a pole (stated without proof in Gelbart and Jacquet, 1978, Remark 9.9)
