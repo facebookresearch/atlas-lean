@@ -23,7 +23,8 @@ Moreover $\sup_{x\in\mathbb T}|T_nf(x)-f(x)|\to0$. Thus every continuous functio
 
 ## Proof depends on
 
-- [Concentration of the cosine-power kernels](concentration-of-the-cosine-power-kernels.md)
+- [Vanishing tails of the cosine-power kernels](vanishing-tails-of-the-cosine-power-kernels.md)
+- [Nonnegativity and unit mass of the cosine-power kernels](unit-mass-of-the-cosine-power-kernels.md)
 - [Uniform approximation by positive circle kernels](uniform-approximation-by-positive-circle-kernels.md)
 - [Binomial modes of the cosine-power kernel](binomial-modes-of-the-cosine-power-kernel.md)
 - [Convolution of a function with a Fourier character](../fej-r-kernel-and-fej-r-s-theorem/fourier-integral-convolution.md): the single-character identity uses Haar probability; multiplying both sides by $2\pi$ converts it to length measure.
