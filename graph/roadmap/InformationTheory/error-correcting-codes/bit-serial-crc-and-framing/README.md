@@ -8,3 +8,5 @@
 - [Output](output.md)
 - [State](state.md)
 - [Parser](parser.md)
+- [CRCRegister](crcregister/README.md)
+- [CRCRegister Correctness](crcregister-correctness/README.md)

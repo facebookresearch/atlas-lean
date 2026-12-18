@@ -13,6 +13,5 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Invariant Cover Recurrence](ae-frequently-mem-nhds-of-invariant-cove.md)
 - [Minimal Period](minimal-period-eq-iff.md)
 - [Preperiodic Finite](finite-set-is-preperiodic-pt-of-descent.md)
-- [Rational Rotation Periodic Orbits](translation-number-rat-iff-and-periodic.md)
 - [Solvable Affine Semiconjugacy](exists-affine-semiconjugacy.md)
 - [Transitive Of Dense Orbit](is-topologically-transitive-of-dense-orb.md)

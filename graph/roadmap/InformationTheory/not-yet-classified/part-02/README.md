@@ -21,8 +21,6 @@
 - [Concatenated List Recovery](concatenated-list-recovery/README.md)
 - [Conditional GVGenerator](conditional-gvgenerator/README.md)
 - [Countable Renyi Divergence](countable-renyi-divergence/README.md)
-- [CRCRegister](crcregister/README.md)
-- [CRCRegister Correctness](crcregister-correctness/README.md)
 - [Cross Bank Hamming Probe Aliases](cross-bank-hamming-probe-aliases/README.md)
 - [Disjunct Elimination Decoder](disjunct-elimination-decoder/README.md)
 - [Endpoint Polarization](endpoint-polarization/README.md)
