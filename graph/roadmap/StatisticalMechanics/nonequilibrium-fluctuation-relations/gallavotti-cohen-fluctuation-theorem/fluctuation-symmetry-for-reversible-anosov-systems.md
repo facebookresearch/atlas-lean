@@ -24,6 +24,8 @@ equal $\langle \sigma \rangle_+\, p + O(\delta)$.
 
 This theorem quantifies the exponentially rare negative entropy-production fluctuations in deterministic chaotic nonequilibrium steady states.
 
+The proof codes the system by a [time-reversible Markov pavement](time-reversible-markov-pavement-and-symbolic-code.md), reads the steady state as [a one-dimensional Gibbs state with a short-range interaction](srb-measure-as-a-short-range-gibbs-state.md), which gives [the large deviation principle of part 1](large-deviations-of-the-coded-entropy-production.md); it obtains the symmetry of part 2 from [the pairing of the coarse-grained weights under time reversal](pairing-the-coarse-grained-weights.md), whose ratio is the phase-space contraction because [time reversal exchanges the stable and unstable Jacobians](time-reversal-exchanges-the-jacobians.md), and carries that symmetry from the approximants to the steady state itself by [the comparison of the two](comparing-the-steady-state-with-its-approximants.md).
+
 ## Depends on
 
 - [Time-reversible Anosov dynamical system and entropy production rate](time-reversible-anosov-nonequilibrium-steady-state.md): time-reversible Anosov diffeomorphism, SRB measure $\mu_+$, and $p_\tau$
@@ -31,15 +33,17 @@ This theorem quantifies the exponentially rare negative entropy-production fluct
 
 ## Proof depends on
 
-- [Time-reversible Anosov dynamical system and entropy production rate](time-reversible-anosov-nonequilibrium-steady-state.md): time-reversal relation $\sigma(i \Phi x) = -\sigma(x)$ and Jacobian exchange of stable/unstable bundles
+- [Time reversal exchanges the stable and unstable Jacobians](time-reversal-exchanges-the-jacobians.md)
+- [A time-reversible Markov pavement and its symbolic code](time-reversible-markov-pavement-and-symbolic-code.md)
+- [The steady state as a short-range Gibbs state on the code](srb-measure-as-a-short-range-gibbs-state.md)
+- [Large deviations of the entropy production of the coded chain](large-deviations-of-the-coded-entropy-production.md)
+- [Pairing the coarse-grained weights under time reversal](pairing-the-coarse-grained-weights.md)
+- [Comparing the steady state with its coarse-grained approximants](comparing-the-steady-state-with-its-approximants.md)
 - [Gärtner–Ellis theorem (differentiable case)](../../../Probability/large-deviations/satisfies-ldp-of-tendsto-scaled-cgf.md): Gärtner–Ellis large deviation principle from the thermodynamic-formalism pressure
-
-## Expansion
-
-Expand into: (1) Bowen–Ruelle Markov partition coding $(M, \Phi)$ as a subshift of finite type with time-reversal involution $i$ exchanging expanding and contracting Jacobian weights; (2) Gibbs-measure representation of $\mu_+$ with potential $-\log J^u(x)$; (3) identity between the ratio of $\mu_+$-weights of a $\tau$-cylinder and its time-reversed cylinder and $\exp(\tau \langle\sigma\rangle_+ p_\tau)$ up to $O(1)$ boundary factors; (4) Ruelle–Perron–Frobenius analyticity of the pressure yielding the LDP and exact symmetry $\zeta(-p) - \zeta(p) = \langle\sigma\rangle_+ p$.
 
 ## Sources
 
 - G. Gallavotti and E. G. D. Cohen, "Dynamical ensembles in nonequilibrium statistical mechanics", *Physical Review Letters* 74 (1995), 2694–2697, [doi:10.1103/PhysRevLett.74.2694](https://doi.org/10.1103/PhysRevLett.74.2694).
-- G. Gallavotti and E. G. D. Cohen, "Dynamical ensembles in stationary states", *Journal of Statistical Physics* 80 (1995), 931–970, Theorem, [doi:10.1007/BF02179860](https://doi.org/10.1007/BF02179860).
+- G. Gallavotti and E. G. D. Cohen, "Dynamical ensembles in stationary states", *Journal of Statistical Physics* 80 (1995), 931–970, Theorem, [doi:10.1007/BF02179860](https://doi.org/10.1007/BF02179860); numbering of arXiv:chao-dyn/9501015v1: the fluctuation theorem of §7 and equation (7.3), whose error in the argument of the exponential the paper states to be independent of $p$ and of $\tau$.
+- G. Gallavotti, "Reversible Anosov diffeomorphisms and large deviations", *Mathematical Physics Electronic Journal* 1 (1995), no. 1, 12 pp., accepted 3 May 1995; numbering of arXiv:chao-dyn/9501011v1: the fluctuation theorem of §2, equation (2.4), with the large deviation statement (2.6) that follows it and the $O(\tau^{-1})$ corollary of §4, the formal proof of the result first stated in the two papers above.
 - G. Gentile, "Large deviation rule for Anosov flows" (the analogue for Anosov flows), *Forum Mathematicum* 10 (1998), 89–118, [doi:10.1515/form.10.1.89](https://doi.org/10.1515/form.10.1.89).
