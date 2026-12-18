@@ -539,4 +539,142 @@ theorem count_null_recursion_integral_bounds (n : ℕ) (hn : 1 ≤ n) :
     fun k _ h => count_eq_pow_of_le n k h, count_succ n, fun k ρ => count_succ_eq_add n k hn ρ,
     fun k _ hρ => ⟨lowerBound_le_count n hn k hρ, count_le_upperBound n hn k hρ⟩⟩
 
+/-! ### Power bands of the upper bound -/
+
+/-- Fix a positive integer `n` and a natural number `k`. Write $U_{n,k}(\rho)$ for the
+upper integral recursion (2). For every real $\rho\ge n^k$, including $\rho=n^k$,
+$$U_{n,k}(\rho)=n^k.$$
+
+Source: Heskes, Eisinga and Breitling (2014), Eq. (5), with $\Delta=1$. -/
+theorem upperBound_eq_pow_of_pow_le (n : ℕ) (hn : 1 ≤ n) (k : ℕ) {ρ : ℝ}
+    (hρ : (n : ℝ) ^ k ≤ ρ) : upperBound n k ρ = (n : ℝ) ^ k := by
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  induction k generalizing ρ with
+  | zero =>
+    have hρ' : 1 ≤ ρ := by simpa using hρ
+    simp [upperBound_zero, hρ']
+  | succ k ih =>
+    have hp : 1 ≤ (n : ℝ) ^ k := one_le_pow₀ hn'
+    have hρ' : (n : ℝ) ^ k * n ≤ ρ := by simpa only [pow_succ] using hρ
+    have hkρ : (n : ℝ) ^ k ≤ ρ :=
+      (le_mul_of_one_le_right (by positivity) hn').trans hρ'
+    have hnρ : (n : ℝ) ≤ ρ :=
+      (le_mul_of_one_le_left (by positivity) hp).trans hρ'
+    have hconst : (∫ r in (1 : ℝ)..(n : ℝ), upperBound n k (ρ / r)) =
+        ∫ _ in (1 : ℝ)..(n : ℝ), (n : ℝ) ^ k := by
+      apply intervalIntegral.integral_congr
+      intro r hr
+      rw [Set.uIcc_of_le hn'] at hr
+      apply ih
+      exact (le_div_iff₀ (zero_lt_one.trans_le hr.1)).2
+        ((mul_le_mul_of_nonneg_left hr.2 (by positivity)).trans hρ')
+    rw [upperBound_succ, min_eq_right hnρ, ih hkρ, hconst, intervalIntegral.integral_const,
+      smul_eq_mul, pow_succ]
+    ring
+
+/-- For natural numbers `n`, `k` and `p` and a real threshold $\rho$, write $U_{n,k}$ for
+the upper integral recursion (2). The band function is
+$$U_{n,k,p}(\rho)=U_{n,k}(\max\{n^p,\min\{\rho,n^{p+1}\}\}).$$
+The max–min expression, defined here, gives a total function on real thresholds for use
+in integrals.
+
+Source: Heskes, Eisinga and Breitling (2014), Eq. (5), with $\Delta=1$. -/
+noncomputable def upperBoundOnBand (n k p : ℕ) (ρ : ℝ) : ℝ :=
+  upperBound n k (max ((n : ℝ) ^ p) (min ρ ((n : ℝ) ^ (p + 1))))
+
+/-- Fix natural numbers `n`, `k` and `p`. For every real $\rho$ in the closed band
+$[n^p,n^{p+1}]$, the clamped upper recursion
+$U_{n,k,p}(\rho)=U_{n,k}(\max\{n^p,\min\{\rho,n^{p+1}\}\})$ has value $U_{n,k}(\rho)$.
+
+Source: derived here. -/
+theorem upperBoundOnBand_eq {n k p : ℕ} {ρ : ℝ} (hlo : (n : ℝ) ^ p ≤ ρ)
+    (hhi : ρ ≤ (n : ℝ) ^ (p + 1)) : upperBoundOnBand n k p ρ = upperBound n k ρ := by
+  rw [upperBoundOnBand, min_eq_left hhi, max_eq_right hlo]
+
+/-- Fix natural numbers `n`, `k` and `p` with $n\ge1$, and a real threshold
+$n^{p+1}\le\rho\le n^{p+2}$. Write $U_{n,k}$ for the upper integral recursion (2),
+$U_{n,k,q}(x)=U_{n,k}(\max\{n^q,\min\{x,n^{q+1}\}\})$ for natural $q$, and $s=\rho/n^{p+1}$.
+Then
+$$U_{n,k+1}(\rho)=U_{n,k,p+1}(\rho)
+  +\int_1^s U_{n,k,p+1}(\rho/r)\,dr+\int_s^n U_{n,k,p}(\rho/r)\,dr.$$
+
+Source: Heskes, Eisinga and Breitling (2014), Eq. (6), with $\Delta=1$: for $p<k$ the identity is
+their recursion for the piece $\tilde G_{k+1,k-p}$ on the half-open band $[n^{p+1},n^{p+2})$; the
+closed band and the bands with $p\ge k$ are derived here. -/
+theorem upperBound_succ_eq_add_band_integrals (n k p : ℕ) (hn : 1 ≤ n) {ρ : ℝ}
+    (hlo : (n : ℝ) ^ (p + 1) ≤ ρ) (hhi : ρ ≤ (n : ℝ) ^ (p + 2)) :
+    upperBound n (k + 1) ρ = upperBoundOnBand n k (p + 1) ρ +
+      ((∫ r in (1 : ℝ)..ρ / (n : ℝ) ^ (p + 1), upperBoundOnBand n k (p + 1) (ρ / r)) +
+        ∫ r in ρ / (n : ℝ) ^ (p + 1)..(n : ℝ), upperBoundOnBand n k p (ρ / r)) := by
+  let a : ℝ := (n : ℝ) ^ (p + 1)
+  let s : ℝ := ρ / a
+  have hn' : (1 : ℝ) ≤ n := by exact_mod_cast hn
+  have hnpos : (0 : ℝ) < n := zero_lt_one.trans_le hn'
+  have ha : 0 < a := pow_pos hnpos _
+  have han : (n : ℝ) ≤ a := by
+    rw [show a = (n : ℝ) ^ p * n from pow_succ _ _]
+    exact le_mul_of_one_le_left hnpos.le (one_le_pow₀ hn')
+  have hρn : (n : ℝ) ≤ ρ := han.trans hlo
+  have hρ0 : 0 ≤ ρ := hnpos.le.trans hρn
+  have hρa : ρ ≤ a * n := hhi.trans_eq (pow_succ (n : ℝ) (p + 1))
+  have hs1 : 1 ≤ s := (one_le_div ha).2 hlo
+  have hsn : s ≤ n := (div_le_iff₀ ha).2 (by simpa only [mul_comm] using hρa)
+  have hs_mul : a * s = ρ := by rw [mul_comm, show s = ρ / a from rfl, div_mul_cancel₀ _ ha.ne']
+  have h1 : (∫ r in (1 : ℝ)..s, upperBound n k (ρ / r)) =
+      ∫ r in (1 : ℝ)..s, upperBoundOnBand n k (p + 1) (ρ / r) := by
+    apply intervalIntegral.integral_congr
+    intro r hr
+    rw [Set.uIcc_of_le hs1] at hr
+    refine (upperBoundOnBand_eq ?_ ((div_le_self hρ0 hr.1).trans hhi)).symm
+    exact (le_div_iff₀ (zero_lt_one.trans_le hr.1)).2
+      ((mul_le_mul_of_nonneg_left hr.2 ha.le).trans_eq hs_mul)
+  have h2 : (∫ r in s..(n : ℝ), upperBound n k (ρ / r)) =
+      ∫ r in s..(n : ℝ), upperBoundOnBand n k p (ρ / r) := by
+    apply intervalIntegral.integral_congr
+    intro r hr
+    rw [Set.uIcc_of_le hsn] at hr
+    have hr0 : 0 < r := zero_lt_one.trans_le (hs1.trans hr.1)
+    symm
+    apply upperBoundOnBand_eq
+    · exact (le_div_iff₀ hr0).2
+        (((mul_le_mul_of_nonneg_left hr.2 (by positivity)).trans_eq (pow_succ _ _).symm).trans
+          hlo)
+    · apply (div_le_iff₀ hr0).2
+      change ρ ≤ a * r
+      calc
+        ρ = a * s := hs_mul.symm
+        _ ≤ a * r := mul_le_mul_of_nonneg_left hr.1 ha.le
+  have hsplit := intervalIntegral.integral_add_adjacent_intervals
+    (intervalIntegrable_comp_div (upperBound_monotoneOn n hn k) hρ0 zero_lt_one
+      (zero_lt_one.trans_le hs1))
+    (intervalIntegrable_comp_div (upperBound_monotoneOn n hn k) hρ0
+      (zero_lt_one.trans_le hs1) hnpos)
+  change _ = _ + ((∫ r in (1 : ℝ)..s, _) + ∫ r in s..(n : ℝ), _)
+  rw [upperBound_succ, min_eq_right hρn, ← hsplit, h1, h2,
+    upperBoundOnBand_eq hlo hhi]
+
+/-- Fix natural numbers `n` and `k`. Write $U_{n,k}$ for the upper integral recursion (2)
+and $U_{n,k,0}(x)=U_{n,k}(\max\{1,\min\{x,n\}\})$ for its clamped bottom band.
+For every real $1\le\rho\le n$,
+$$U_{n,k+1}(\rho)=U_{n,k,0}(\rho)+\int_1^\rho U_{n,k,0}(\rho/r)\,dr.$$
+
+Source: Heskes, Eisinga and Breitling (2014), Eq. (7), with $\Delta=1$: their recursion for the
+piece $\tilde G_{k+1,k+1}$ on $[1,n)$; the endpoint $\rho=n$ is derived here. -/
+theorem upperBound_succ_eq_add_bottom_band (n k : ℕ) {ρ : ℝ}
+    (hρ : 1 ≤ ρ) (hρn : ρ ≤ n) :
+    upperBound n (k + 1) ρ = upperBoundOnBand n k 0 ρ +
+      ∫ r in (1 : ℝ)..ρ, upperBoundOnBand n k 0 (ρ / r) := by
+  have h : (∫ r in (1 : ℝ)..ρ, upperBound n k (ρ / r)) =
+      ∫ r in (1 : ℝ)..ρ, upperBoundOnBand n k 0 (ρ / r) := by
+    apply intervalIntegral.integral_congr
+    intro r hr
+    rw [Set.uIcc_of_le hρ] at hr
+    have hr0 : 0 < r := zero_lt_one.trans_le hr.1
+    symm
+    apply upperBoundOnBand_eq
+    · simpa using (one_le_div hr0).2 hr.2
+    · simpa using (div_le_self (zero_le_one.trans hρ) hr.1).trans hρn
+  rw [upperBound_succ, min_eq_left hρn, h,
+    upperBoundOnBand_eq (n := n) (k := k) (p := 0) (by simpa using hρ) (by simpa using hρn)]
+
 end MathlibExt.Probability.Statistics.RankProduct

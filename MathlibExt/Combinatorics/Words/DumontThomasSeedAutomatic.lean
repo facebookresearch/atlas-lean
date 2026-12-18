@@ -118,6 +118,11 @@ of the seed $s = u_{-1}|u_0$. Then every $n \in \mathbb{Z}$ has a Dumont–Thoma
 representation $\mathrm{rep}_u(n)$ with respect to $\eta$, $u$ and $p$, and every word $w$ that
 is such a representation of $n$ is accepted by $\mathcal{A}_{\eta,s}$ with output $u_n$.
 
+Source claims: In the source an alphabet is a finite set (Section 2, p. 5) and the states of
+$\mathcal{A}_{\eta,s}$ are the letters of $A$ and one start state (Section 6, p. 17), so
+Theorem 6.1 there shows that such a two-sided periodic point is an automatic sequence for the
+Dumont–Thomas complement numeration system (Section 1, p. 4).
+
 Source: Sébastien Labbé and Jana Lepšová, *Dumont-Thomas Complement Numeration Systems for
 ℤ*, INTEGERS 24 (2024), Article A112, Theorem 6.1. -/
 public theorem seedAutomaton_dumontThomasRep {A : Type*} (η : A → List A) (u : ℤ → A)
