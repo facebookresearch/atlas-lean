@@ -9,3 +9,4 @@ Neutron-star models distinguish finite-radius equilibrium from the separate ques
 - [Tolman–Oppenheimer–Volkoff stars with stiff low-density matter have finite radius](tov-stars-with-stiff-low-density-matter-have-finite-radius.md)
 - [Local Buchdahl bound for Tolman–Oppenheimer–Volkoff stars](local-buchdahl-bound-for-tov-stars.md)
 - [Free Surface Model](free-surface-model.md)
+- [Matched core equations of state with a sound-speed bound](matched-core-equation-of-state.md)
