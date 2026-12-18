@@ -15,24 +15,32 @@ open Turing Turing.MultiTapeTM
 
 -- Use the executable version of the native action semantics, not a list-level checker.
 private def after (w : List Bool) (t : ℕ) :=
-  (Cslib.Turing.MultiTapeTM.stepWith (fun _q _s => palindromeAction _q))^[t] (palindromeStart w)
+  (Cslib.Turing.MultiTapeTM.stepWith palindromeAction)^[t] (Cfg.init (k := 1) (0 : Fin 4) w)
 
-example (w : List Bool) (t : ℕ) : twoTapePalindrome.runFrom (palindromeStart w) t = after w t :=
+example (w : List Bool) (t : ℕ) :
+    twoTapePalindrome.runFrom (twoTapePalindrome.initCfg w) t = after w t :=
   Cslib.Turing.MultiTapeTM.runFrom_ofTr _ _ _ _
 
 private def words : ℕ → List (List Bool)
   | 0 => [[]]
   | n + 1 => (words n).flatMap fun w => [true :: w, false :: w]
 
--- Check both the decision label and the first halted configuration, including the scratch-cell
--- verdict and the empty output port. Covers every word of length at most eight.
+-- Check that the machine is still running one step before the clock and has halted at it with the
+-- one-bit verdict on the output tape. Covers every word of length at most eight.
 #guard (List.range 9).all fun n => (words n).all fun w =>
   let v := w == w.reverse
-  let decision := after w (3 * n + 3)
-  let terminal := after w (3 * n + 4)
-  decision.state == some (if v then 4 else 5) && terminal.state.isNone &&
-    terminal.workTapes 1 n == some v && terminal.output.isEmpty
+  let before := after w (3 * n + 2)
+  let terminal := after w (3 * n + 3)
+  before.state.isSome && before.output.isEmpty && terminal.state.isNone &&
+    terminal.output == [v]
 
--- Rewinding is independent: the first head stays put while the second moves left.
+-- Rewinding moves only the input head: the work head stays on the last copied cell.
 #guard let c := after [true, false, false, true, true] 8
-       c.state == some 1 && c.workTapePos 0 == 4 && c.workTapePos 1 == 2
+       c.state == some 1 && c.inputPos.val == 3 && c.workTapePos 0 == 4
+
+-- The decision statement and the linear time bound in the model's own form.
+example : Cslib.Turing.MultiTapeTM.Decides twoTapePalindrome {w | w.Palindrome} :=
+  twoTapePalindrome_decides
+
+example : {w : List Bool | w.Palindrome} ∈ Cslib.Turing.MultiTapeTM.DTIME (fun n => n) :=
+  palindromes_mem_DTIME
