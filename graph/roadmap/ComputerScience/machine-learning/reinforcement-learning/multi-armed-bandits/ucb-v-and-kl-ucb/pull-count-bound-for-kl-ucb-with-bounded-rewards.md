@@ -63,7 +63,25 @@ $T$ pulls of the initialization. At $T=K$ there is no index round. If all arms t
 
 ## Proof depends on
 
+For the non-strict optimal-index event and its sum over rounds:
+
+- [Strict lower deviation under predictable sampling](strict-lower-deviation-for-predictable-sampling.md)
+- [Continuity from above of a finite measure, real-valued form](../../../../../Probability/correlation-inequalities/harris-fkg-bk/harris-inequality/ih-tendsto-measure-real-i-inter.md)
+
+For the upper tail at each fixed pull count and its sum beyond the cutoff:
+
+- [Reward-stack model of a stochastic bandit](../reward-stack-model-of-a-stochastic-bandit.md)
+- [Equality in law of the reward-stack and canonical bandit models](../equality-in-law-of-the-reward-stack-and-canonical-bandit-models.md)
+- [Independence of the first entries of a stack](../i-indep-fun-stack-fin.md)
+- [Convexity of the binary relative entropy](../../../../../InformationTheory/entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/convexity-of-the-binary-relative-entropy.md)
 - [Moment generating function of a law on [0, 1] below that of the Bernoulli law](../../../../../Probability/concentration-inequalities/hoeffding-s-inequality/moment-generating-function-below-the-bernoulli-one.md)
+- [Fixed-direction Chernoff bound](../../../../../Probability/large-deviations/cram-r-s-theorem/cramer-upper-bound.md)
+- [Binary Pinsker inequality on the closed interval](../../../../../InformationTheory/information-inequalities/binary-pinsker-of-mem-icc.md)
+- [Gaussian integral](../../../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/integrable-and-integral-gaussian.md)
+
+For comparing each sum with an integral:
+
+- [Riemann sums of an antitone function on a uniform mesh](../../../../../Analysis/sequences-and-series/convergence/sum-integral-comparisons/sum-mul-le-integral-le-sum-mul-of-antito.md)
 
 ## Informally uses
 
@@ -76,24 +94,39 @@ $T$ pulls of the initialization. At $T=K$ there is no index round. If all arms t
 
 ## Expansion
 
-The generic two-sum argument needs a bounded-reward version: compare Bernoulli laws of the given means,
-not the reward laws themselves. Use the cutoff $\lceil f(T)/D\rceil$ and the comparison level $\mu^\star$.
-The appendix references here use the separate pagination of arXiv:1210.1136v3.
+Adapt the counting argument of (10) to bounded rewards, comparing Bernoulli laws of the given means, not the
+reward laws themselves. For $T\ge K$ use the comparison level $\mu^\star$ and cutoff $n_0=\lceil f(T)/D\rceil$.
+The two proof obligations below remain separate. The appendix locators use the pagination of arXiv:1210.1136v3.
 
-- Bound the sum over rounds where an optimal index is **at most** $\mu^\star$ (Appendix A.1, pp. 1–3,
-  including Lemma 2 and its reference to Lemma 11). The event in
-  [Strict lower deviation under predictable sampling](strict-lower-deviation-for-predictable-sampling.md)
-  bounds the strict event; the non-strict event of that sum follows by letting the level increase to $f(t)$
-  (continuity of the measure from above).
-- Bound the sum over pull numbers beyond the cutoff where the empirical law still admits a better mean
-  (Appendix A.2, pp. 3–7, including the divergence lower bound in Lemma 3). The
-  [Fixed-direction Chernoff bound](../../../../../Probability/large-deviations/cram-r-s-theorem/cramer-upper-bound.md)
-  concerns a fixed sample size; the sum needs control across sample sizes.
-- Combine the estimates (Appendix A.3, p. 8), using the variance bound $1/4$ and the exploration function in
-  §6.1 of the published paper.
+**Sum over rounds** (Appendix A.1, pp. 1–3, Lemma 2; see also (13) in the reprint). For an optimal arm
+$a^\star$, handle $U_{a^\star}(t)\le\mu^\star$, including equality. Pass from strict deviations at levels
+increasing to $f(t)$ to the event with $\widehat\mu_{a^\star}(t)<\mu^\star$ and
+$N_{a^\star}(t)d(\widehat\mu_{a^\star}(t),\mu^\star)\ge f(t)$. Sum the resulting bounds, treating $t=2$
+separately when present. The target is
+
+$$
+\sum_{t=K}^{T-1}\mathbb P\{U_{a^\star}(t)\le\mu^\star\}\le 4e\log\log T+4.
+$$
+
+**Sum over pull counts** (Appendix A.2, pp. 3–7, including Lemma 3). Write $\bar X_{a,n}$ for the mean of the
+first $n$ entries of arm $a$'s stack. For $x\ge n_0$ take the threshold $r_x\in[\mu_a,\mu^\star)$ solving
+$d(r_x,\mu^\star)=f(T)/x$. For each integer $n>n_0$, reduce the event that a mean above $\mu^\star$ is
+feasible to the upper tail at $r_n$. Establish the Chernoff estimate and then the sum-to-integral bound:
+
+$$
+\begin{aligned}
+\sum_{n>n_0}\mathbb P\{\bar X_{a,n}\ge r_n\}
+ &\le \sum_{n>n_0} e^{-n d(r_n,\mu_a)}
+ \le \int_{n_0}^{\infty}e^{-x d(r_x,\mu_a)}\,dx\\
+ &\le \frac{\sqrt{2\pi}\,L}{D^{3/2}}\sqrt{f(T)}+\frac{2L^2}{D^2}.
+\end{aligned}
+$$
+
+Combine the two estimates with the counting term $f(T)/D+2$ (Appendix A.3, p. 8), using the exploration
+function and variance bound $1/4$ in §6.1 of the published paper.
 
 ## Sources
 
-- O. Cappé, A. Garivier, O.-A. Maillard, R. Munos and G. Stoltz, *Kullback–Leibler upper confidence bounds for optimal sequential allocation*, *The Annals of Statistics* 41(3) (2013), 1516–1541, [arXiv:1210.1136v4](https://arxiv.org/pdf/1210.1136v4) (reprint pagination), §§2–2.1, pp. 5–6 (model, expectation and regret), §4, Example 1 and boundary conventions, p. 12, §4.1, (12) and Algorithm 2, p. 13 (index), and §6.1, Lemma 1 and Corollary 1, pp. 16–17 (bounded rewards and constants). The counting argument is §3.1, (5)–(10), pp. 9–10; §4.2, Theorem 1 and (13), p. 14, concern exponential families.
-- A. Garivier and O. Cappé, [*The KL-UCB Algorithm for Bounded Stochastic Bandits and Beyond*](https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf), COLT 2011, PMLR 19, 359–376, §2, pp. 362–363, for the divergence conventions and the notation $c$ for the coefficient of $\log\log t$. Here $c=3$, with the time argument of the 2013 paper, not the round about to be played as in the 2011 Algorithm 1.
+- O. Cappé, A. Garivier, O.-A. Maillard, R. Munos and G. Stoltz, *Kullback–Leibler upper confidence bounds for optimal sequential allocation*, *The Annals of Statistics* 41(3) (2013), 1516–1541, [arXiv:1210.1136v4](https://arxiv.org/pdf/1210.1136v4) (reprint pagination), §§2–2.1, pp. 5–6 (model, expectation and regret), §4, Example 1 and boundary conventions, p. 12, §4.1, (12) and Algorithm 2, p. 13 (index), and §6.1, Lemma 1 and Corollary 1, pp. 16–17 (bounded rewards and constants). The counting argument is §3.1, (5)–(10), pp. 9–10; §4.2, Theorem 1 and (13), p. 14, concern exponential families. The two displays in the expansion are proof targets for the bounded case, not further statements of Corollary 1.
+- A. Garivier and O. Cappé, [*The KL-UCB Algorithm for Bounded Stochastic Bandits and Beyond*](https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf), COLT 2011, PMLR 19, 359–376, §2, pp. 362–363, for the divergence conventions and the notation $c$ for the coefficient of $\log\log t$. Here $c=3$, with the time argument of the 2013 paper, not the round about to be played as in the 2011 Algorithm 1. For the proof inputs see §6, pp. 371–372 (Lemma 8, the threshold and exponential estimate for a fixed pull count, with a different cutoff), and Appendix A, Lemma 9 and Theorem 10, pp. 374–376 (Bernoulli comparison and strict lower deviation).
 - O. Cappé, A. Garivier, O.-A. Maillard, R. Munos and G. Stoltz, *Kullback–Leibler upper confidence bounds for optimal sequential allocation*, [arXiv:1210.1136v3](https://arxiv.org/pdf/1210.1136v3), Appendix A, §§A.1–A.3, separately numbered pp. 1–8. This earlier manuscript is cited only to locate the steps in the expansion; the bound is from the published reprint.
