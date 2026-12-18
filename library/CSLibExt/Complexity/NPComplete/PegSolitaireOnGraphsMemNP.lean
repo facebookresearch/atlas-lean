@@ -620,13 +620,6 @@ private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
 
-private theorem blocks_of_decode' {α : Type} [BitstringEncoding α] {x : List Bool}
-    {as : List α} (h : bitDecode (α := List α) x = some as) :
-    ∃ bs, undelimitBlocks x = some bs ∧ bs.mapM (bitDecode (α := α)) = some as := by
-  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨bs, hb, hm⟩
-
 private theorem decode_flatten {α : Type} [BitstringEncoding α] {bs : List (List Bool)}
     {as : List α} (h : bs.mapM (bitDecode (α := α)) = some as) :
     bitDecode (α := List α) (bs.map delimit).flatten = some as := by
@@ -637,7 +630,8 @@ private theorem decode_append_frame {α : Type} [BitstringEncoding α] {L B : Li
     {l : List α} {b : α} (hL : bitDecode (α := List α) L = some l)
     (hB : bitDecode (α := α) B = some b) :
     bitDecode (α := List α) (L ++ delimit B) = some (l ++ [b]) := by
-  obtain ⟨bs, hbs, hm⟩ := blocks_of_decode' hL
+  obtain ⟨bs, hbs, hm⟩ := Option.mem_bind_iff.mp hL
+  rw [Option.mem_def] at hbs hm
   have hLe : L = (bs.map delimit).flatten :=
     Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hbs
   have h : L ++ delimit B = ((bs ++ [B]).map delimit).flatten := by simp [hLe]
@@ -648,7 +642,8 @@ private theorem decode_rot {α : Type} [BitstringEncoding α] {L : List Bool} {a
     (hL : bitDecode (α := List α) L = some (a :: l)) :
     bitDecode (α := List α) (rot L) = some (l ++ [a]) ∧
       bitDecode (α := α) (firstFrame L) = some a := by
-  obtain ⟨bs, hbs, hm⟩ := blocks_of_decode' hL
+  obtain ⟨bs, hbs, hm⟩ := Option.mem_bind_iff.mp hL
+  rw [Option.mem_def] at hbs hm
   have hLe : L = (bs.map delimit).flatten :=
     Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hbs
   cases bs with
@@ -669,7 +664,8 @@ private theorem decode_rot {α : Type} [BitstringEncoding α] {L : List Bool} {a
 
 private theorem isEmpty_of_decode {α : Type} [BitstringEncoding α] {L : List Bool} {l : List α}
     (hL : bitDecode (α := List α) L = some l) : L.isEmpty = l.isEmpty := by
-  obtain ⟨bs, hbs, hm⟩ := blocks_of_decode' hL
+  obtain ⟨bs, hbs, hm⟩ := Option.mem_bind_iff.mp hL
+  rw [Option.mem_def] at hbs hm
   have hLe : L = (bs.map delimit).flatten :=
     Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hbs
   have hlen := Cslib.Complexity.PolynomialEncoding.length_eq_of_mapM_eq_some _ hm
