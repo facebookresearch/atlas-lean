@@ -46,8 +46,8 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodS
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasPeriodSetEqLucasPeriodOrbitLcm
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqNegOne
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfOdd
-public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodOrbitLcmTwoThree
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodSetOfQEqPmOne
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodOrbitLcmTwoThree
 
 /-!
 # Period lengths modulo `n` and averages of second-order recurrences
@@ -89,10 +89,10 @@ where the definitions `LucasPeriodOrbitCloses`, `lucasPeriodOrbitIndex` and
 `lucasPeriodOrbitLcm` are defined.
 The theorem `lucasUPeriod_of_q_eq_neg_one` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqNegOne`.
-The theorem `isLeast_lucasAverageSet_of_odd` is proved in
-`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfOdd`.
 The theorems `lucasPeriodSet_of_q_eq_neg_one` and `lucasPeriodSet_of_q_eq_one` are proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodSetOfQEqPmOne`.
+The theorem `isLeast_lucasAverageSet_of_odd` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasAverageSetOfOdd`.
 The definition `lucasAllAveragesIntegral` and the proofs of `secondOrder_sum_formula` and
 `lcm_mem_lucasAverageSet` are in `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverage`.
 
