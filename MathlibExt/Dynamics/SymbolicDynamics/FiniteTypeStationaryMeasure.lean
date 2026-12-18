@@ -9,7 +9,10 @@ LICENSE file in the root directory of this source tree.
 /-
 Portions of this file are adapted from:
 
-`PhyslibAlpha/CondensedMatter/Crystal/Folner.lean` (Physlib):
+`PhyslibAlpha/CondensedMatter/Crystal/Folner.lean` in leanprover-community/physlib,
+revision `7d983883c51c3b2519026b9fff4a1d9d6bc44ad2` (the definition `box` and the lemmas
+`card_box`, `image_add_box`, `card_image_add_box`, `card_inter_box`, `card_Ico_inter`,
+`card_sdiff_add_card_sdiff` and `tendsto_box_sdiff`).
 Copyright (c) 2026 Tom Ole Diem. All rights reserved.
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 Authors: Tom Ole Diem
@@ -283,7 +286,8 @@ is measurable and preserves $\mu$.
 
 Source: [M. Pivato, *Building a stationary stochastic process from a finite-dimensional marginal*
 (§2.1, proof of Theorem 1, p. 8)][pivato2001stationary], which deduces this for $D > 0$ from the
-Krylov–Bogolyubov theorem, in the form that the support of $\mu$ lies in $\langle W \rangle$. -/
+Krylov–Bogolyubov theorem, in the form that the support of $\mu$ lies in $\langle W \rangle$;
+derived here for every $D \in \mathbb{N}$. -/
 theorem exists_measurePreserving_shift_probabilityMeasure (U : Finset (Fin D → ℤ))
     (W : Set (U → A)) (h : (finiteTypeSubshift U W).Nonempty) :
     ∃ μ : Measure ((Fin D → ℤ) → A), IsProbabilityMeasure μ ∧
