@@ -150,8 +150,7 @@ example : (quadraticResidues key21.n).card = 3 ∧ (pseudosquares key21.n).card 
     decide
   omega
 
-/-- The square roots of `4` modulo `21` are `2`, `5`, `16` and `19`: four of them, of which only
-`16 = 4 ^ 2` is a square. -/
+/-- The square roots of `4` modulo `21` are `2`, `5`, `16` and `19`. -/
 example : (Finset.univ.filter fun r : ZMod key21.n => r ^ 2 = 4) = {2, 5, 16, 19} := by
   decide
 
