@@ -6,8 +6,12 @@ In Voevodsky's framework for the semantics of [intuitionistic type theory](intui
 
 ## Depends on
 
+
 - [Intuitionistic type theory](intuitionistic-type-theory.md)
 - [Judgments and universes for intensional type theory](intensional-judgments-and-universes.md)
+- [Raw sequents of dependent type theory](raw-sequents-of-dependent-type-theory.md)
+- [Context identification by type equality](context-identification-by-type-equality.md)
+- [Restricted two-sorted binding signature](restricted-two-sorted-binding-signature.md)
 
 ## Proof depends on
 
@@ -15,7 +19,15 @@ None.
 
 ## Expansion
 
-This node records an open metatheoretic problem. A good expansion adds separate settled pages for: C-systems (Cartmell's contextual categories) and categories with families (CwFs); the construction of the term C-system from raw syntax and closed rule sets; Streicher's initiality theorem for a decorated Calculus of Constructions; Menno de Boer's (and Brunerie–de Boer–Lumsdaine–Mörtberg's) initiality theorem for a concrete Martin-Löf type theory with $\Pi$, $\Sigma$, identity types, $W$-types, and a universe; and general algebraic frameworks for dependent type theories and higher inductive types. This page stays a question until a settling source establishes initiality for a general class of systems of inference rules.
+A [restricted two-sorted binding signature](restricted-two-sorted-binding-signature.md) specifies the sorts and binding arities of raw constructors. The [raw-sequent encoding](raw-sequents-of-dependent-type-theory.md) gives the five sequent sets, and [context identification by type equality](context-identification-by-type-equality.md) specifies the relation used to form the object quotient when the relation is an equivalence. These ingredients do not construct a term C-system. The remaining components are:
+
+- Separate definitions of C-systems (Cartmell’s contextual categories) and categories with families.
+- The construction of the term C-system from raw syntax and the least rule-closed set of sequents, including the structural conditions that justify the subquotient, its substitution morphisms, and the operations interpreting the rules.
+- Streicher’s initiality theorem for the Calculus of Constructions with decorated application.
+- The concrete Martin-Löf initiality results of Menno de Boer and of Brunerie, de Boer, Lumsdaine, and Mörtberg, covering $\Pi$-types, $\Sigma$-types, identity types, $W$-types, and a universe.
+- General algebraic frameworks for dependent type theories and higher inductive types.
+
+The general question asks for a precise admissible class covering universes and substitutional equalities, together with either a uniform initiality proof for the term model built from well-typed raw syntax or an obstruction to a theorem of that scope. Constructing an initial algebraic model does not by itself identify it with the model obtained from raw syntax.
 
 ## What would settle it
 

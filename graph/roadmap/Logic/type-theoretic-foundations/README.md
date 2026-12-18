@@ -14,3 +14,6 @@
 - [Higher-order unification](higher-order-unification/README.md)
 - [Kan filling in cubical type theories](kan-filling-in-cubical-type-theories/README.md)
 - [Voevodsky's general initiality conjecture for dependent type theories](initiality-conjecture-for-dependent-type-theories.md)
+- [Restricted two-sorted binding signature](restricted-two-sorted-binding-signature.md)
+- [Raw sequents of dependent type theory](raw-sequents-of-dependent-type-theory.md)
+- [Context identification by type equality](context-identification-by-type-equality.md)
