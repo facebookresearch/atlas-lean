@@ -1,6 +1,6 @@
 # Interval Fourier coefficients of a complex exponential
 
-Fix $L>0$ and $z\in\mathbb C$. Expand $e^{zx}$ on $(-L,L)$ in the modes $e^{i\pi n x/L}$, $n\in\mathbb Z$, using the $2L$-periodic extension. If $z\notin (i\pi/L)\mathbb Z$, its Fourier coefficients are
+Fix $L>0$ and $z\in\mathbb C$. Expand $e^{zx}$ on $(-L,L)$ in the modes $e^{i\pi n x/L}$, $n\in\mathbb Z$, using the $2L$-periodic extension, with Fourier coefficients $c_n=(2L)^{-1}\int_{-L}^{L}e^{zx}e^{-i\pi nx/L}\,dx$ and symmetric partial sums $S_N(x)=\sum_{|n|\le N}c_ne^{i\pi nx/L}$. If $z\notin (i\pi/L)\mathbb Z$, the coefficients are
 
 $$c_n=\frac{(-1)^n\sinh(Lz)}{Lz-i\pi n}.$$
 
@@ -8,13 +8,13 @@ If $z=i\pi m/L$ with $m\in\mathbb Z$, the expansion instead consists of the sing
 
 ## Depends on
 
-- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../convolutions-and-translates-on-the-circle/t.md): after rescaling $x$ to $\pi x/L$, the period becomes $2\pi$ and the endpoints of the interval represent the same point.
+- [The circle $\mathbb{R}/2\pi\mathbb{Z}$](../convolutions-and-translates-on-the-circle/t.md)
 
 ## Proof depends on
 
-- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): the normalized coefficient is $(2L)^{-1}\int_{-L}^L e^{(z-i\pi n/L)x}\,dx$. Unless the exponent coefficient is zero, divide the endpoint difference by $2L(z-i\pi n/L)$; both endpoint phase factors equal $(-1)^n$. If $z=i\pi m/L$, the integrand at $n=m$ is one and all other integrals vanish. The zeros of $\sinh(Lz)$ occur precisely at these lattice parameters.
-- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../convergence-of-fourier-series/dirichlet-pointwise-convergence.md): the rescaled periodic profile is smooth on the open period with finite one-sided limits and bounded variation on a period (its derivative is bounded on the closed interval before periodizing, and there is at most one jump). Dirichlet–Jordan therefore gives the stated interior limit and the endpoint value $(e^{Lz}+e^{-Lz})/2$.
+- [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../convergence-of-fourier-series/dirichlet-pointwise-convergence.md)
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=173), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Sections 4.3–4.5, Problem 1(a), printed p. 163. Computing the full series and finding the exceptional parameters is posed as an exercise in part (a). The complex coefficient convention and the symmetric endpoint sum follow (4.5.18)–(4.5.19), p. 162, and (4.5.23), p. 163.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=173), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Sections 4.3–4.5, Problem 1(a), printed p. 163, for the setting: the full Fourier series of $e^{zx}$, $z\in\mathbb C$, on a symmetric interval; the complex modes and coefficients follow (4.5.18)–(4.5.19), p. 162, and the symmetric partial sums (4.5.23), p. 163. The main result, the coefficients in both cases and the limits of the partial sums, is derived here.
