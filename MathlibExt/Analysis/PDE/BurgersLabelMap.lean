@@ -62,9 +62,9 @@ def burgersLabelMap (g : ℝ → ℝ) (t a : ℝ) : ℝ :=
 
 /-- **Line labelled by an initial position.** For the inviscid Burgers equation with initial
 velocity $g$, the line labelled by the initial position $a$ is the curve
-$t \mapsto (t, \Psi_t(a))$ in time-space coordinates, where $\Psi_t$ is the initial-label map
-`burgersLabelMap`. Time comes first, as in `spacetimePoint`, and the line is parametrized by
-every real $t$.
+$t \mapsto (t, \Psi_t(a))$ in time-space coordinates, where $\Psi_t(a) = a + t\,g(a)$ is the
+initial-label map; the curve lies in the plane $\mathbb R^2$ with the time coordinate first, and
+it is parametrized by every real $t$.
 
 Source: [V. Ivrii, *Partial Differential Equations* (§2.1.6, Example 2.1.7,
 p. 31)][ivrii2021pde]. -/
