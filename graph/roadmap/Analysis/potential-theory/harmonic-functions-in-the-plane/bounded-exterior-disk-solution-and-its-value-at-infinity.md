@@ -8,6 +8,7 @@ As $r\to\infty$ this tends, uniformly in $\theta$, to $(2\pi)^{-1}\int_0^{2\pi}g
 
 ## Depends on
 
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): the solution is twice continuously differentiable on $|z|>a$ with zero Laplacian.
 - [Poisson Integral](../poisson-integral-formula-on-a-disc/poisson-integral.md): the integral is normalized with respect to angle, so constant boundary data are reproduced.
 
 ## Proof depends on
