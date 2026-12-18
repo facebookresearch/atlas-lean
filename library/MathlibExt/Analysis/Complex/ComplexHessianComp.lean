@@ -138,7 +138,9 @@ where $D^*$ is the conjugate transpose of $D$. In particular, this holds for a b
 $f : V \to V'$ between domains and a smooth $r$ with nonvanishing differential.
 
 Source: [J. Lebl, *Tasty Bits of Several Complex Variables* (§2.3, pp. 70–72)
-(not read; unverified)][lebl2026scv]. -/
+(not read; unverified)][lebl2026scv]. The source states this for a biholomorphism between domains
+and a smooth $r$ with nonvanishing differential; the general holomorphic, $C^2$ case is derived
+here. -/
 theorem complexHessian_comp {V V' : Set (EuclideanSpace ℂ (Fin n))} (hV : IsOpen V)
     (hV' : IsOpen V') {f : EuclideanSpace ℂ (Fin n) → EuclideanSpace ℂ (Fin n)}
     (hf : DifferentiableOn ℂ f V) (hfV : MapsTo f V V') {r : EuclideanSpace ℂ (Fin n) → ℝ}
