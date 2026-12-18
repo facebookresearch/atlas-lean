@@ -47,15 +47,6 @@ private lemma fibStepGF_sub_three_five :
   have h := fibStepGF_sub_scaled 3 2
   linear_combination h
 
-/-- The coefficient of a product of two Fibonacci step generating functions. -/
-private lemma coeff_fibStepGF_mul (m q t : ℕ) :
-    coeff t (fibStepGF m * fibStepGF q) =
-      ∑ j ∈ Finset.range (t + 1), (fibStep m j : ℚ) * (fibStep q (t - j) : ℚ) := by
-  simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, fibStepGF, coeff_mk]
-
-private lemma coeff_fibStepGF (m n : ℕ) : coeff n (fibStepGF m) = (fibStep m n : ℚ) :=
-  coeff_mk ..
-
 /-- The Fibonacci `m`-step numbers satisfy their defining recurrence. -/
 private lemma fibStep_add_two (m n : ℕ) :
     fibStep m (n + 2) = ∑ j ∈ Finset.Icc 1 m, fibStep m (n + 2 - j) := by

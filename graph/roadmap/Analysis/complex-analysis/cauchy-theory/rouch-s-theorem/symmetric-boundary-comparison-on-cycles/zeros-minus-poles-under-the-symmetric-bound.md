@@ -10,6 +10,7 @@ If $N_f,P_f$ are the numbers of zeros and poles of $f$ in $V$, counted with thei
 
 ## Depends on
 
+
 - [Meromorphic function on a region](../../isolated-singularities/meromorphic-function-on-a-region.md): take meromorphicity on each connected component of the open set.
 - [Complex integral along a piecewise smooth path](../../contour-integrals-and-antiderivatives/integral-on-a-piecewise-smooth-plane-path.md)
 - [Path in a topological space](../../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md)
@@ -17,16 +18,15 @@ If $N_f,P_f$ are the numbers of zeros and poles of $f$ in $V$, counted with thei
 - [Multiplicity of a root of $f = w$](../../../entire-functions/tur-n-s-three-value-problem/root-mult.md)
 - [Multiplicity of a pole](../../../entire-functions/tur-n-s-three-value-problem/pole-mult.md): the positive order counted at each pole in the index-one region.
 - [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md)
+- [Winding number and null homology for a planar cycle](../../argument-principle/weights-and-signed-winding/null-homologous-plane-cycle.md)
 
 ## Proof depends on
+
 
 - [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md): put $h=f/g$ near the trace. The strict inequality gives $|h-1|<|h|+1$, which excludes the nonpositive real axis. Thus the principal logarithm is defined on the image of a neighborhood of the trace, even though $h$ can have zeros and poles inside the cycle.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): on that neighborhood $(\operatorname{Log}\circ h)^{\prime}=h^{\prime}/h=f^{\prime}/f-g^{\prime}/g$.
 - [Fundamental theorem of contour integration](../../contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md): the integral of the derivative of the local primitive is an endpoint difference on each smooth piece. Cauchy’s theorem for derivatives gives zero on the cycle (Corollary 3.2.6, p. 61); applying the argument principle to both logarithmic derivatives gives the signed comparison.
-
-## Expansion
-
-Attach the argument principle for an entire null-homologous cycle (Theorem 5.4.1, pp. 136–137), rather than applying a Jordan-contour formula separately to paths that may not satisfy its hypotheses.
+- [The argument principle for a cycle with indices zero or one](argument-principle-on-index-one-region.md)
 
 ## Related topics
 

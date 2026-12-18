@@ -11,6 +11,8 @@ public import MathlibExt.LinearAlgebra.HermitianFlags
 public import MathlibExt.AlgebraicGeometry.BettiFunctoriality
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Algebra.Homology.DerivedCategory.RightDerivedFunctorPlus
+import Mathlib.LinearAlgebra.Matrix.PosDef
+import MathlibExt.LinearAlgebra.Matrix.IdempotentDet
 /-!
 # Actual regular type A1 Grothendieck--Steinberg geometry
 
@@ -38,6 +40,13 @@ V. Ginzburg, https://arxiv.org/abs/math/9802004v3, §9, Proposition 9.3,
 printed pp.34--35, supplies the regular Grothendieck/Weyl-cover statement.
 Mathlib characteristic polynomials, algebraic closedness and quadratic-root
 primitives are reused and not requested as new statements.
+
+`eigenlineSpectralRealization` builds the comparison: the forward map forgets the flag, and the
+inverse sends a point of the spectral cover to the flag whose rank-one projector is
+`orthogonalProjector`. That projector is Hermitian, idempotent, of trace one and an eigenline
+projector; any other such projector for the same eigenvalue equals it, because the spectral
+idempotent fixes it and its difference with `orthogonalProjector` is a Hermitian idempotent of
+trace zero.
 -/
 
 @[expose] public noncomputable section
@@ -264,4 +273,265 @@ theorem eigenDeck_projector (H : EigenlineSpectralComparison) (p : EigenIncidenc
   change (H.homeomorphism.symm (deck (H.homeomorphism p))).val.2.val 1 = _
   rw [H.forward, H.inverse_projector]
 
+open scoped ComplexOrder Matrix
+
+private theorem two_root_ne (s : SpectralCover) : 2 * s.val.2 - s.val.1.val.trace ≠ 0 := by
+  intro h
+  apply s.val.1.property
+  rw [discriminant_square s]
+  have : s.val.1.val.trace - 2 * s.val.2 = 0 := by linear_combination -h
+  rw [this]
+  ring
+
+private theorem det_eq_root_mul (s : SpectralCover) :
+    s.val.1.val.det = s.val.2 * (s.val.1.val.trace - s.val.2) := by
+  have hq := s.property
+  unfold quadratic at hq
+  linear_combination hq
+
+private theorem mul_spectralIdempotent (s : SpectralCover) :
+    s.val.1.val * spectralIdempotent s = s.val.2 • spectralIdempotent s := by
+  unfold spectralIdempotent
+  rw [Matrix.mul_smul, smul_comm s.val.2 (2 * s.val.2 - s.val.1.val.trace)⁻¹]
+  congr 1
+  rw [Matrix.mul_sub, Matrix.mul_self_eq_trace_smul_sub_det_smul_one, Matrix.mul_smul,
+    Matrix.mul_one, det_eq_root_mul,
+    smul_sub, smul_smul, sub_right_comm, ← sub_smul,
+    show s.val.1.val.trace - (s.val.1.val.trace - s.val.2) = s.val.2 by ring]
+
+private theorem trace_spectralIdempotent (s : SpectralCover) :
+    (spectralIdempotent s).trace = 1 := by
+  have h := two_root_ne s
+  unfold spectralIdempotent
+  rw [Matrix.trace_smul, Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_one]
+  simp only [Fintype.card_fin, smul_eq_mul]
+  field_simp
+  push_cast
+  ring
+
+private theorem spectralIdempotent_mul_self (s : SpectralCover) :
+    spectralIdempotent s * spectralIdempotent s = spectralIdempotent s := by
+  have h := two_root_ne s
+  have hAQ := mul_spectralIdempotent s
+  conv_lhs => arg 1; unfold spectralIdempotent
+  rw [Matrix.smul_mul, Matrix.sub_mul, hAQ, Matrix.smul_mul, Matrix.one_mul, ← sub_smul, smul_smul]
+  convert one_smul ℂ (spectralIdempotent s) using 2
+  field_simp
+  ring
+
+private theorem spectralIdempotent_ne_zero (s : SpectralCover) : spectralIdempotent s ≠ 0 := by
+  intro h
+  have := trace_spectralIdempotent s
+  rw [h, Matrix.trace_zero] at this
+  exact zero_ne_one this
+
+private theorem gram_trace_ne (s : SpectralCover) :
+    (spectralIdempotent s * (spectralIdempotent s)ᴴ).trace ≠ 0 := fun h =>
+  spectralIdempotent_ne_zero s (Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp h)
+
+private theorem gram_trace_star (Q : Mat 2) : star (Q * Qᴴ).trace = (Q * Qᴴ).trace := by
+  rw [← Matrix.trace_conjTranspose, (Matrix.isHermitian_mul_conjTranspose_self Q).eq]
+
+private theorem gram_mul_self (s : SpectralCover) :
+    (spectralIdempotent s * (spectralIdempotent s)ᴴ) *
+        (spectralIdempotent s * (spectralIdempotent s)ᴴ) =
+      (spectralIdempotent s * (spectralIdempotent s)ᴴ).trace •
+        (spectralIdempotent s * (spectralIdempotent s)ᴴ) := by
+  rw [Matrix.mul_self_eq_trace_smul_sub_det_smul_one, Matrix.det_mul, Matrix.det_conjTranspose,
+    Matrix.det_eq_zero_of_isIdempotentElem_of_trace_eq_one (spectralIdempotent_mul_self s)
+      (trace_spectralIdempotent s)]
+  simp
+
+private theorem gram_mul_spectralIdempotent (s : SpectralCover) :
+    (spectralIdempotent s * (spectralIdempotent s)ᴴ) * spectralIdempotent s =
+      (spectralIdempotent s * (spectralIdempotent s)ᴴ).trace • spectralIdempotent s := by
+  set Q := spectralIdempotent s
+  set t := (Q * Qᴴ).trace
+  have hM : Q * Qᴴ * (Q * Qᴴ) = t • (Q * Qᴴ) := gram_mul_self s
+  set N := Q * Qᴴ * Q - t • Q with hN
+  have ht : star t = t := gram_trace_star Q
+  have hNN : N * Nᴴ = 0 := by
+    have hNh : Nᴴ = Qᴴ * Q * Qᴴ - t • Qᴴ := by
+      rw [hN, Matrix.conjTranspose_sub, Matrix.conjTranspose_smul, ht, Matrix.conjTranspose_mul,
+        Matrix.conjTranspose_mul, Matrix.conjTranspose_conjTranspose, Matrix.mul_assoc]
+    rw [hNh, hN]
+    have h3 : Q * Qᴴ * Q * (Qᴴ * Q * Qᴴ) = t • (t • (Q * Qᴴ)) := by
+      calc Q * Qᴴ * Q * (Qᴴ * Q * Qᴴ) = (Q * Qᴴ) * (Q * Qᴴ) * (Q * Qᴴ) := by
+              simp only [Matrix.mul_assoc]
+        _ = t • (t • (Q * Qᴴ)) := by
+              rw [hM, Matrix.smul_mul, hM]
+    have h2 : Q * Qᴴ * Q * Qᴴ = t • (Q * Qᴴ) := by
+      rw [← hM]; simp only [Matrix.mul_assoc]
+    have h2' : Q * (Qᴴ * Q * Qᴴ) = t • (Q * Qᴴ) := by
+      rw [← hM]; simp only [Matrix.mul_assoc]
+    simp only [Matrix.sub_mul, Matrix.mul_sub, Matrix.smul_mul, Matrix.mul_smul, h3, h2, h2',
+      smul_sub, smul_smul]
+    abel
+  have hN0 : N = 0 :=
+    Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp (by rw [hNN, Matrix.trace_zero])
+  exact sub_eq_zero.mp hN0
+
+-- The projector Q Q* / tr(Q Q*) and its properties.
+private theorem orthogonalProjector_conjTranspose (s : SpectralCover) :
+    (orthogonalProjector s)ᴴ = orthogonalProjector s := by
+  unfold orthogonalProjector
+  rw [Matrix.conjTranspose_smul, (Matrix.isHermitian_mul_conjTranspose_self _).eq, star_inv₀,
+    gram_trace_star]
+
+private theorem orthogonalProjector_mul_self (s : SpectralCover) :
+    orthogonalProjector s * orthogonalProjector s = orthogonalProjector s := by
+  have ht := gram_trace_ne s
+  have hM := gram_mul_self s
+  have key : ∀ (M : Mat 2) (t : ℂ), t ≠ 0 → M * M = t • M → (t⁻¹ • M) * (t⁻¹ • M) = t⁻¹ • M := by
+    intro M t ht hM
+    rw [Matrix.smul_mul, Matrix.mul_smul, hM, smul_smul, smul_smul]
+    congr 1
+    field_simp
+  exact key _ _ ht hM
+
+private theorem trace_orthogonalProjector (s : SpectralCover) :
+    (orthogonalProjector s).trace = 1 := by
+  have ht := gram_trace_ne s
+  unfold orthogonalProjector
+  rw [Matrix.trace_smul, smul_eq_mul, inv_mul_cancel₀ ht]
+
+private theorem mul_orthogonalProjector (s : SpectralCover) :
+    s.val.1.val * orthogonalProjector s = s.val.2 • orthogonalProjector s := by
+  unfold orthogonalProjector
+  rw [Matrix.mul_smul, ← Matrix.mul_assoc, mul_spectralIdempotent, Matrix.smul_mul,
+    smul_comm]
+
+private theorem orthogonalProjector_mul_spectralIdempotent (s : SpectralCover) :
+    orthogonalProjector s * spectralIdempotent s = spectralIdempotent s := by
+  have ht := gram_trace_ne s
+  unfold orthogonalProjector
+  rw [Matrix.smul_mul, gram_mul_spectralIdempotent, smul_smul, inv_mul_cancel₀ ht, one_smul]
+
+private theorem isFlagProjectors_of {P : Mat 2} (hh : Pᴴ = P) (hi : P * P = P)
+    (ht : P.trace = 1) : IsFlagProjectors ![0, P, 1] where
+  zero := rfl
+  top := rfl
+  hermitian := by
+    intro i
+    fin_cases i <;> simp [hh]
+  idempotent := by
+    intro i
+    fin_cases i <;> simp [hi]
+  trace := by
+    intro i
+    fin_cases i <;> simp [ht, Matrix.trace_one]
+  nested := by
+    intro i j
+    fin_cases i <;> fin_cases j <;> simp [hi]
+
+private theorem isFlagProjectors_orthogonalProjector (s : SpectralCover) :
+    IsFlagProjectors ![0, orthogonalProjector s, 1] :=
+  isFlagProjectors_of (orthogonalProjector_conjTranspose s) (orthogonalProjector_mul_self s)
+    (trace_orthogonalProjector s)
+
+private theorem eq_orthogonalProjector (s : SpectralCover) {P : Mat 2} (hh : Pᴴ = P)
+    (hi : P * P = P) (ht : P.trace = 1) (he : s.val.1.val * P = s.val.2 • P) :
+    P = orthogonalProjector s := by
+  have hQP : spectralIdempotent s * P = P := by
+    have h := two_root_ne s
+    unfold spectralIdempotent
+    rw [Matrix.smul_mul, Matrix.sub_mul, he, Matrix.smul_mul, Matrix.one_mul, ← sub_smul,
+      smul_smul]
+    convert one_smul ℂ P using 2
+    field_simp
+    ring
+  have hRP : orthogonalProjector s * P = P := by
+    rw [← hQP, ← Matrix.mul_assoc, orthogonalProjector_mul_spectralIdempotent]
+  have hPR : P * orthogonalProjector s = P := by
+    have := congrArg Matrix.conjTranspose hRP
+    rwa [Matrix.conjTranspose_mul, hh, orthogonalProjector_conjTranspose] at this
+  have hDh : (orthogonalProjector s - P)ᴴ = orthogonalProjector s - P := by
+    rw [Matrix.conjTranspose_sub, hh, orthogonalProjector_conjTranspose]
+  have hDD : (orthogonalProjector s - P) * (orthogonalProjector s - P) =
+      orthogonalProjector s - P := by
+    rw [Matrix.sub_mul, Matrix.mul_sub, Matrix.mul_sub, orthogonalProjector_mul_self, hRP, hPR, hi]
+    abel
+  have hDt : (orthogonalProjector s - P).trace = 0 := by
+    rw [Matrix.trace_sub, trace_orthogonalProjector, ht, sub_self]
+  have hD : orthogonalProjector s - P = 0 :=
+    Matrix.trace_mul_conjTranspose_self_eq_zero_iff.mp (by rw [hDh, hDD, hDt])
+  exact (sub_eq_zero.mp hD).symm
+
+private theorem flag_eq_two (F : Flag 2) : F.val = ![0, F.val 1, 1] := by
+  funext i
+  fin_cases i
+  · exact F.property.zero
+  · rfl
+  · exact F.property.top
+
+private theorem continuous_spectralIdempotent : Continuous spectralIdempotent := by
+  have hA : Continuous fun s : SpectralCover => s.val.1.val :=
+    continuous_subtype_val.comp (continuous_fst.comp continuous_subtype_val)
+  have hl : Continuous fun s : SpectralCover => s.val.2 :=
+    continuous_snd.comp continuous_subtype_val
+  have htr : Continuous fun s : SpectralCover => s.val.1.val.trace := trace_continuous.comp hA
+  change Continuous fun s : SpectralCover => (2 * s.val.2 - s.val.1.val.trace)⁻¹ •
+    (s.val.1.val - (s.val.1.val.trace - s.val.2) • (1 : Mat 2))
+  exact (((continuous_const.mul hl).sub htr).inv₀ fun s => two_root_ne s).smul
+    (hA.sub ((htr.sub hl).smul continuous_const))
+
+private theorem continuous_orthogonalProjector : Continuous orthogonalProjector := by
+  have hQ := continuous_spectralIdempotent
+  have hM : Continuous fun s => spectralIdempotent s * (spectralIdempotent s)ᴴ :=
+    hQ.matrix_mul hQ.matrix_conjTranspose
+  change Continuous fun s => ((spectralIdempotent s * (spectralIdempotent s)ᴴ).trace)⁻¹ •
+    (spectralIdempotent s * (spectralIdempotent s)ᴴ)
+  exact ((trace_continuous.comp hM).inv₀ fun s => gram_trace_ne s).smul hM
+
+private theorem continuous_eigenlineOf : Continuous fun s : SpectralCover =>
+    (⟨(s, ⟨![0, orthogonalProjector s, 1], isFlagProjectors_orthogonalProjector s⟩),
+      mul_orthogonalProjector s⟩ : EigenIncidence) := by
+  apply Continuous.subtype_mk
+  refine continuous_id.prodMk ?_
+  apply Continuous.subtype_mk
+  refine continuous_pi fun i => ?_
+  fin_cases i
+  · exact continuous_const
+  · exact continuous_orthogonalProjector
+  · exact continuous_const
+
+private theorem eigenlineOf_left (p : EigenIncidence) :
+    (⟨(p.val.1, ⟨![0, orthogonalProjector p.val.1, 1],
+      isFlagProjectors_orthogonalProjector p.val.1⟩), mul_orthogonalProjector p.val.1⟩ :
+        EigenIncidence) = p := by
+  obtain ⟨⟨s, F⟩, hF⟩ := p
+  apply Subtype.ext
+  refine Prod.ext rfl ?_
+  apply Subtype.ext
+  change ![0, orthogonalProjector s, 1] = F.val
+  rw [flag_eq_two F, ← eq_orthogonalProjector s (F.property.hermitian 1) (F.property.idempotent 1)
+    (by simpa using F.property.trace 1) hF]
+
 end MathlibExt.AlgebraicGeometry.RegularGrothendieckSteinberg
+
+namespace WantedExt.AlgebraicGeometry.RegularGrothendieckSteinbergWanted
+
+open MathlibExt.AlgebraicGeometry.RegularGrothendieckSteinberg
+
+/-- **Eigenline incidence of regular 2×2 matrices and the spectral cover.** Let $\mathcal{S}$ be
+the spectral cover, the pairs $(A, \lambda)$ of a complex $2 \times 2$ matrix $A$ with
+$(\operatorname{tr} A)^2 - 4 \det A \ne 0$ and a root $\lambda$ of its characteristic polynomial,
+and $\mathcal{E}$ the eigenline incidence, the triples $(A, \lambda, F)$ with
+$(A, \lambda) \in \mathcal{S}$ and $F$ a complete flag of $\mathbb{C}^2$, given by Hermitian
+projectors, whose rank-one projector $P$ satisfies $A P = \lambda P$. Then there is a homeomorphism
+$\mathcal{E} \cong \mathcal{S}$ that sends $(A, \lambda, F)$ to $(A, \lambda)$, and whose inverse
+sends $(A, \lambda)$ to the flag with rank-one projector $Q Q^* / \operatorname{tr}(Q Q^*)$, where
+$Q = (2 \lambda - \operatorname{tr} A)^{-1} (A - (\operatorname{tr} A - \lambda) I)$. -/
+def eigenlineSpectralRealization : EigenlineSpectralComparison where
+  homeomorphism :=
+    { toFun := fun p => p.val.1
+      invFun := fun s => ⟨(s, ⟨![0, orthogonalProjector s, 1],
+        by exact isFlagProjectors_orthogonalProjector s⟩), by exact mul_orthogonalProjector s⟩
+      left_inv := by exact eigenlineOf_left
+      right_inv := fun _ => rfl
+      continuous_toFun := continuous_fst.comp continuous_subtype_val
+      continuous_invFun := by exact continuous_eigenlineOf }
+  forward := fun _ => rfl
+  inverse_projector := fun _ => rfl
+
+end WantedExt.AlgebraicGeometry.RegularGrothendieckSteinbergWanted

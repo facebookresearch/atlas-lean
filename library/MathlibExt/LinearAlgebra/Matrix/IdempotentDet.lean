@@ -38,9 +38,12 @@ import Mathlib.Tactic.Ring
 
 namespace Matrix
 
-/-- The Cayley--Hamilton identity for a `2 × 2` matrix, in explicit form:
-`M * M = M.trace • M - M.det • 1`. -/
-private theorem mul_self_eq_trace_smul_sub_det_smul_one {A : Type*} [CommRing A]
+/-- **Cayley–Hamilton identity for $2 \times 2$ matrices.** Every $2 \times 2$ matrix $M$ over a
+commutative ring satisfies $M^2 = \operatorname{tr}(M)\, M - \det(M)\, I$, where $I$ is the identity
+matrix.
+
+Source: derived here, as the $2 \times 2$ case of the Cayley–Hamilton theorem. -/
+public theorem mul_self_eq_trace_smul_sub_det_smul_one {A : Type*} [CommRing A]
     (M : Matrix (Fin 2) (Fin 2) A) :
     M * M = M.trace • M - M.det • (1 : Matrix (Fin 2) (Fin 2) A) := by
   rw [← Matrix.ext_iff]

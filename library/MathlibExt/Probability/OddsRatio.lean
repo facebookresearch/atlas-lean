@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Probability.ProbabilityMassFunction.Basic
 
 import Mathlib.Algebra.BigOperators.Field
@@ -17,6 +18,9 @@ import Mathlib.Algebra.BigOperators.Field
 
 The odds ratio is the ratio of diagonal to off-diagonal products. The interaction-scale
 comparisons give conditions under which cellwise reweighting increases or decreases this ratio.
+`logLinear_odds_ratio` writes the log odds ratio of a positive table through the interaction terms
+of a log-linear decomposition, following K. P. Mainali and E. Slud (PLOS ONE 20(1) (2025),
+e0316650, section "The parameter").
 
 The scale comparisons and selection inequalities adapt the upstream formalization of
 Zhichao Jiang and Peng Ding's paper *The Directions of Selection Bias* (arXiv:1609.07834v2,
@@ -173,6 +177,65 @@ theorem le_normalized_selected_oddsRatio (w s : Fin 2 → Fin 2 → ℝ)
   rw [oddsRatio_normalizedCells w hw,
     oddsRatio_normalizedCells _ (fun i j => mul_pos (hw i j) (hs i j))]
   exact le_selected_oddsRatio w s hw (mul_pos (hs 1 0) (hs 0 1)) h
+
+/-! ### The log-linear parameters of a 2 × 2 table -/
+
+open Real in
+/-- **The log odds ratio and the interaction term of a log-linear model.** Let $0 < p_1, p_2 < 1$,
+$\alpha = \log\frac{p_1(1-p_2)}{p_2(1-p_1)}$ and $s_1, s_2 > 0$. Then:
+
+- the $2 \times 2$ table with rows $(s_1 p_1, s_1(1 - p_1))$ and $(s_2 p_2, s_2(1 - p_2))$ has log
+  odds ratio $\alpha$;
+- for every $2 \times 2$ table $(\mu_{ij})_{i,j \in \{1,2\}}$ of positive reals and all reals
+  $\lambda$, $\lambda^A_i$, $\lambda^B_j$, $\lambda^{AB}_{ij}$ with
+  $\log\mu_{ij} = \lambda + \lambda^A_i + \lambda^B_j + \lambda^{AB}_{ij}$ for all $i, j$, the log
+  odds ratio $\log\frac{\mu_{11}\mu_{22}}{\mu_{12}\mu_{21}}$ is
+  $\lambda^{AB}_{11} + \lambda^{AB}_{22} - \lambda^{AB}_{12} - \lambda^{AB}_{21}$;
+- under the sum-to-zero constraints, $\sum_j \lambda^{AB}_{ij} = 0$ for each $i$ and
+  $\sum_i \lambda^{AB}_{ij} = 0$ for each $j$, $\lambda^{AB}_{11}$ is a quarter of the log odds
+  ratio;
+- under the indicator coding, $\lambda^{AB}_{ij} = 0$ unless $i = j = 1$, $\lambda^{AB}_{11}$ is the
+  log odds ratio.
+
+Source: K. P. Mainali and E. Slud, "CooccurrenceAffinity: An R package for computing a novel metric
+of affinity in co-occurrence data that corrects for pervasive errors in traditional indices", PLOS
+ONE 20(1) (2025), e0316650, section "The parameter", which relates the log odds ratio (1) to the
+row-column interaction parameter of log-linear models on a $2 \times 2$ table; the identities and
+their proofs are derived here.
+
+Source: A. Agresti, *Categorical Data Analysis*, 2nd ed., Wiley (2002), Section 8.1
+(not read; unverified). -/
+theorem logLinear_odds_ratio {p₁ p₂ s₁ s₂ : ℝ} (h₁ : 0 < p₁) (h₁' : p₁ < 1) (h₂ : 0 < p₂)
+    (h₂' : p₂ < 1) (hs₁ : 0 < s₁) (hs₂ : 0 < s₂) :
+    log (oddsRatio ![![s₁ * p₁, s₁ * (1 - p₁)], ![s₂ * p₂, s₂ * (1 - p₂)]]) =
+      log (p₁ * (1 - p₂) / (p₂ * (1 - p₁))) ∧
+    ∀ (μ : Fin 2 → Fin 2 → ℝ), (∀ i j, 0 < μ i j) → ∀ (lam : ℝ) (a b : Fin 2 → ℝ)
+      (c : Fin 2 → Fin 2 → ℝ), (∀ i j, log (μ i j) = lam + a i + b j + c i j) →
+      log (oddsRatio μ) = c 0 0 + c 1 1 - c 0 1 - c 1 0 ∧
+      ((∀ i, ∑ j, c i j = 0) → (∀ j, ∑ i, c i j = 0) → c 0 0 = log (oddsRatio μ) / 4) ∧
+      ((∀ i j, (i ≠ 0 ∨ j ≠ 0) → c i j = 0) → c 0 0 = log (oddsRatio μ)) := by
+  have hq₁ : 0 < 1 - p₁ := by linarith
+  have hq₂ : 0 < 1 - p₂ := by linarith
+  refine ⟨?_, fun μ hμ lam a b c h => ?_⟩
+  · congr 1
+    simp only [oddsRatio, Matrix.cons_val_zero, Matrix.cons_val_one]
+    field_simp
+  have hor : oddsRatio μ = μ 0 0 * μ 1 1 / (μ 0 1 * μ 1 0) := by
+    unfold oddsRatio; ring
+  have hlog : log (oddsRatio μ) = c 0 0 + c 1 1 - c 0 1 - c 1 0 := by
+    rw [hor, log_div (mul_pos (hμ 0 0) (hμ 1 1)).ne' (mul_pos (hμ 0 1) (hμ 1 0)).ne',
+      log_mul (hμ 0 0).ne' (hμ 1 1).ne', log_mul (hμ 0 1).ne' (hμ 1 0).ne', h, h, h, h]
+    ring
+  refine ⟨hlog, fun hr hc => ?_, fun hi => ?_⟩
+  · have r0 := hr 0
+    have r1 := hr 1
+    have c0 := hc 0
+    simp only [Fin.sum_univ_two] at r0 r1 c0
+    rw [hlog]
+    linarith
+  · rw [hlog, hi 1 1 (Or.inl (by decide)), hi 0 1 (Or.inr (by decide)),
+      hi 1 0 (Or.inl (by decide))]
+    ring
 
 end ProbabilityTheory
 

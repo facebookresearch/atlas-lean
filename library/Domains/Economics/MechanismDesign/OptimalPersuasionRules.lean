@@ -50,7 +50,7 @@ to these constraints are the mistakes of optimal mechanisms.
 A mechanism with messages in a type `M` is a map `f : M → Lottery X₁ X₂`. The mistake of a type
 uses the supremum over messages of the acceptance probability; the source uses the maximum, which
 it is whenever some message attains it, as one does when there are finitely many messages and at
-least one (`exists_acceptProb_eq_iSup`). `IsOptimal` compares a mechanism with the mechanisms whose
+least one. `IsOptimal` compares a mechanism with the mechanisms whose
 messages form a type of one universe, a parameter of the definition; the source compares it with
 the mechanisms whose messages form any set.
 
@@ -66,9 +66,8 @@ here form a lottery for every feasible point, so the proof needs only the source
 every type's mistake is at most its value of `κ`, and the solution's minimality makes them equal.
 
 Public helpers: `Lottery.acceptProb_nonneg`, `Lottery.acceptProb_le_one`, `mistake_of_mem`,
-`mistake_of_notMem`, `mistake_nonneg`, `exists_acceptProb_eq_iSup`,
-`one_le_mistake_add_mistake_add_mistake`, `isFeasible_mistake`, `exists_isOptimal_mistake_eq` and
-`exists_isSolution`.
+`mistake_of_notMem`, `mistake_nonneg`, `one_le_mistake_add_mistake_add_mistake`,
+`isFeasible_mistake`, `exists_isOptimal_mistake_eq` and `exists_isSolution`.
 
 ## References
 
@@ -257,12 +256,6 @@ theorem mistake_nonneg (f : M → Lottery X₁ X₂) (x : X₁ × X₂) : 0 ≤ 
     linarith [iSup_acceptProb_le_one f x]
   · rw [mistake_of_notMem f hx]
     exact iSup_acceptProb_nonneg f x
-
--- With finitely many messages, at least one, some message attains the highest acceptance
--- probability.
-theorem exists_acceptProb_eq_iSup [Finite M] [Nonempty M] (f : M → Lottery X₁ X₂)
-    (x : X₁ × X₂) : ∃ m, (f m).acceptProb x = ⨆ m, (f m).acceptProb x :=
-  exists_eq_ciSup_of_finite
 
 -- **L-principle.** Whenever `(i, j)` is to be accepted and `(i, s)` and `(t, j)` are to be
 -- rejected, the three mistakes add up to at least `1`.

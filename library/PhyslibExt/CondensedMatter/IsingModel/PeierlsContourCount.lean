@@ -266,11 +266,11 @@ lemma pcc_minusClusterFinset_isConnected {n : ℕ} (τ : {x // x ∈ box d n} �
     (ho : glue (plusField d) τ (origin d) = false) :
     IsConnectedCluster (minusClusterFinset τ ho) := by
   refine ⟨?_, ?_⟩
-  · rw [minusClusterFinset, Set.Finite.mem_toFinset]; exact origin_mem_minusCluster (origin d)
+  · rw [minusClusterFinset, Set.Finite.mem_toFinset]; exact SimpleGraph.Reachable.refl (origin d)
   · intro x hx
     rw [minusClusterFinset, Set.Finite.mem_toFinset] at hx
     rw [minusClusterFinset_coe τ ho]
-    exact pcc_walk_transfer (Classical.choice hx) (origin_mem_minusCluster (origin d))
+    exact pcc_walk_transfer (Classical.choice hx) (SimpleGraph.Reachable.refl (origin d))
 
 lemma pcc_minusClusterFinset_mem_connFamily {n : ℕ} (τ : {x // x ∈ box d n} → Bool)
     (ho : glue (plusField d) τ (origin d) = false) :
