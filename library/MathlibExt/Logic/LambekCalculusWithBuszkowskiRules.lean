@@ -7,8 +7,16 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Data.Finset.Basic
+
+/-!
+# Lambek calculi extended by Buszkowski rules
+
+Derivability in the Lambek calculus with a finite set of Buszkowski rules, and in its
+right-division fragment, are given by the cut-free derivation relation: the full calculus uses
+all its rules, and the fragment restricts to right-division sequents derived without the two
+left-division rules.
+-/
 
 @[expose] public section
 
@@ -76,10 +84,13 @@ Source: M. Kanovich, S. Kuznetsov and A. Scedrov, "Undecidability of the Lambek 
 with a relevant modality", Formal Grammar 2015/2016, LNCS 9804 (2016), pp. 240–256,
 doi:10.1007/978-3-662-53042-9_14; arXiv:1601.06303v4, §1, pp. 1–2 and §3, pp. 5 and 10,
 https://arxiv.org/abs/1601.06303v4. -/
-public def_wanted lambekCalculusWithBuszkowskiRules (Rs : Finset BuszkowskiRule) :
+public def lambekCalculusWithBuszkowskiRules (Rs : Finset BuszkowskiRule) :
     { P : (List Formula → Formula → Prop) × (List Formula → Formula → Prop) //
       (∀ Γ A, P.1 Γ A ↔ Derivation Rs true Γ A) ∧
       (∀ Γ A, P.2 Γ A ↔
-        (OverOnly A ∧ (∀ B ∈ Γ, OverOnly B) ∧ Derivation Rs false Γ A)) }
+        (OverOnly A ∧ (∀ B ∈ Γ, OverOnly B) ∧ Derivation Rs false Γ A)) } :=
+  ⟨(Derivation Rs true,
+      fun Γ A => OverOnly A ∧ (∀ B ∈ Γ, OverOnly B) ∧ Derivation Rs false Γ A),
+    fun _ _ => Iff.rfl, fun _ _ => Iff.rfl⟩
 
 end MathlibExt.Logic.LambekCalculusWithBuszkowskiRulesWanted
