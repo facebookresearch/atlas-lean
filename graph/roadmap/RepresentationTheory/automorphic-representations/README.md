@@ -14,3 +14,5 @@ Automorphic forms and automorphic representations of reductive groups over numbe
 - [Trace formula, Shimura varieties, and local–global Langlands correspondences](trace-formula-shimura-and-global-langlands/README.md)
 - [Geometric Langlands bridge and Fargues–Scholze geometrization](geometric-langlands/README.md)
 - [Abelian Langlands (GL₁) and Tate's thesis](abelian-langlands-and-tate-thesis/README.md)
+- [Formal global parameters for general linear groups](formal-global-parameters-for-gl.md)
+- [Square-integrable global parameter labels for quasi-split unitary groups](square-integrable-unitary-global-labels.md)
