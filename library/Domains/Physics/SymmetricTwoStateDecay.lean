@@ -30,12 +30,9 @@ eigenvalues `M + Δ` and `M - Δ` of `H`. A scalar solution of `u' = a u` with `
 * `symmetricTwoState_amplitudes`: both amplitudes of the solution with `c 0 = ![1, 0]`, for any
   complex `κ`, `M` and `Δ`.
 * `symmetricTwoState_decay_amplitudes`: with `κ = -(i / ħ)` and the eigenvalues written
-  `E - (i / 2) ħ Γ`, the squared amplitudes are two decaying exponentials and an interference term
-  oscillating at the energy difference.
-
-## References
-
-* ATLAS roadmap, *Oscillation probability in a symmetric two-state decay model*.
+  `E₊ - (i / 2) ħ Γ₊` and `E₋ - (i / 2) ħ Γ₋`, the squared amplitudes are made of the two
+  exponentials `exp (-Γ₊ t)` and `exp (-Γ₋ t)`, which decay when `Γ₊, Γ₋ ≥ 0`, and an interference
+  term of angular frequency `(E₊ - E₋) / ħ`.
 -/
 
 @[expose] public section
@@ -69,11 +66,8 @@ components are
 $c_1(t) = \tfrac12 \big(e^{\kappa (M + \Delta) t} + e^{\kappa (M - \Delta) t}\big)$ and
 $c_2(t) = \tfrac12 \big(e^{\kappa (M + \Delta) t} - e^{\kappa (M - \Delta) t}\big)$.
 
-In particular there is only one such $c$. With $\kappa = -i/\hbar$ for a nonzero real $\hbar$,
-the equation is $i \hbar c' = H c$.
-
-Source: derived here, as the expansion of the ATLAS roadmap page *Oscillation probability in a
-symmetric two-state decay model* computes it for $\kappa = -i/\hbar$. -/
+Source: derived here, as the Expansion section of the ATLAS roadmap page *Oscillation probability
+in a symmetric two-state decay model* computes it for $\kappa = -i/\hbar$. -/
 theorem symmetricTwoState_amplitudes {κ M Δ : ℂ} (c : ℝ → Fin 2 → ℂ)
     (hc : ∀ t : ℝ, HasDerivAt c (κ • (!![M, Δ; Δ, M] *ᵥ c t)) t) (h0 : c 0 = ![1, 0]) (t : ℝ) :
     c t 0 = (cexp (κ * (M + Δ) * t) + cexp (κ * (M - Δ) * t)) / 2 ∧
