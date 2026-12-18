@@ -18,4 +18,4 @@ Proof prerequisite to attach: simultaneous surjectivity of the action on a finit
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.5, Theorem 3.5.4 and its proof, p. 50.
+Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.5, Theorem 3.5.4 and its proof, p. 50. (not read; unverified)
