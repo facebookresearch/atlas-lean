@@ -5,3 +5,4 @@
 - [Averages over regularly shrinking sets](averages-over-regularly-shrinking-sets/README.md)
 - [Densities of Euclidean sets](densities-of-euclidean-sets/README.md)
 - [Lebesgue points of Sobolev functions](lebesgue-points-of-sobolev-functions/README.md)
+- [Small-ball derivatives of Radon measures](small-ball-derivatives-of-radon-measures/README.md)
