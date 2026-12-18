@@ -43,10 +43,13 @@ private lemma coords (w : ι → K) (a : K) (x y : ι → K) :
     apply Finset.sum_congr rfl; intro i _; simp [sq,im_mul]; ring
 
 /-- **A quadratic extension detects binary subforms of a prescribed discriminant.**
-Let $q$ be a regular anisotropic diagonal form over a field $K$ of characteristic different
-from two, and let $a$ be a nonsquare. Then $q$ has a nontrivial zero over $K(\sqrt a)$ iff
-it contains a binary subform of determinant square class $-a$: in an orthogonal basis
-of that subform, the product of its two diagonal coefficients is $-a$ times a nonzero square.
+Let $q$ be an anisotropic diagonal form with nonzero coefficients over a field $K$ of
+characteristic different from two, and let $a$ be a nonsquare. Then $q$ has a nontrivial
+zero over $K(\sqrt a)$ iff it contains a binary subform of determinant square class $-a$: in
+an orthogonal basis of that subform, the product of its two diagonal coefficients is $-a$
+times a nonzero square.
+The nonvanishing of the coefficients is the source's standing nondegeneracy convention; it
+follows from anisotropy and the proof does not use it.
 
 Source: P. L. Clark, [*Quadratic Forms over Global Fields*](https://web.archive.org/web/20210107203231id_/http://math.uga.edu/~pete/qforms-global.pdf),
 Theorem 21, p. 12. -/
