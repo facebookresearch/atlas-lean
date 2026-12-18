@@ -16,10 +16,14 @@ import Mathlib.Tactic
 /-!
 # Perfect sampling by composing independent maps from the past
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, pp. 35–37 and Lemma 2.51, p. 37. Vadhan describes fixed-time row evolution and an L²
-mixing bound on regular graphs. The backward stopping construction, its exact stationary output
-and its cost are derived here.
+Sources: James G. Propp and David B. Wilson, *Exact sampling with coupled Markov chains and
+applications to statistical mechanics*, Random Structures & Algorithms 9 (1996), 223–252
+(not read; unverified), for the method
+of composing random maps from the past until the composite is constant (coupling from the past).
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.4.2, pp. 35–37 and Lemma 2.51, p. 37, for fixed-time row evolution and an L² mixing bound on
+regular graphs. The cylinder identities, the exact stopped law and the explicit block-cost bound
+are derived here.
 -/
 
 public section
@@ -30,10 +34,13 @@ open Matrix Finset Filter
 
 variable {D X : Type*} [Fintype D] (p : D → ℝ) (f : D → X → X)
 
-/-- **Backward word expectation.** For a finite seed alphabet with probabilities $p$, and a
-map $f_a$ of the state space for each seed, average a test of the composite at horizon $n$.
-At $n=0$ the map is the identity. The first exposed (newest) map acts last on the state;
-older seeds are appended on the right of the composite. `words` expands the actual cylinders.
+/-- **Backward word expectation.** Take a finite seed alphabet with arbitrary real weights
+$p$, a map $f_a$ of the state space for each seed, and a real test $F$ of maps. At horizon $0$
+the value is $F(\mathrm{id})$; at horizon $n+1$ it is $\sum_a p_a$ times the horizon-$n$ value
+of the test $g\mapsto F(f_a\circ g)$. So the first exposed (newest) map acts last on the state,
+and older seeds are appended on the right of the composite; `words` expands the cylinders. When
+the weights are nonnegative with total one, this is the expectation of $F$ of the composite of
+$n$ independent seeds.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 p. 36 gives finite row evolution. This independent random-map representation and its order
@@ -83,9 +90,11 @@ private abbrev bad (g : X → X) : ℝ := if IsConst g then 0 else 1
 private abbrev atom (y : X) (g : X → X) : ℝ := if ∀ x, g x = y then 1 else 0
 private noncomputable abbrev C (n : ℕ) (y : X) := avg p f n (atom y)
 
-/-- **Unresolved mass.** On finite states with decidable equality and finite independent map
-seeds, this is the probability that the first $n$ exposed maps still have nonconstant
-composite. For a one-state space even the identity is already constant.
+/-- **Unresolved mass.** On finite states with decidable equality and finitely many map seeds
+with real weights, this is the horizon-$n$ backward word expectation of the test that is $1$
+on nonconstant maps and $0$ on constant ones. When the weights are nonnegative with total one,
+it is the probability that the composite of the first $n$ exposed maps is still nonconstant.
+For a one-state space even the identity is already constant.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 pp. 35–37 supplies finite-walk context. Coalescence of all possible starting states under
@@ -93,11 +102,12 @@ a common backward word is the event used here. -/
 @[expose] noncomputable def unresolved (n : ℕ) :=
   avg p f n (fun g ↦ if ∃ y, ∀ x, g x = y then 0 else 1)
 
-/-- **First-coalescence output cylinders.** With finite seeds and finite nonempty states
-with decidable equality, at horizon zero count an already constant identity. At horizon
-$n+1$ keep exactly words whose newer length-$n$ composite was nonconstant but becomes
-constant with value $y$ after adjoining the next older seed. Earlier successful words do
-not reappear in this mass. Probabilistic claims assume normalized nonnegative weights.
+/-- **First-coalescence output cylinders.** With finitely many seeds with real weights and
+finite states with decidable equality, the value at horizon zero is $1$ if every state equals
+$y$ and $0$ otherwise. At horizon $n+1$ it is the weighted sum over the words whose newer
+length-$n$ composite is nonconstant but becomes constant with value $y$ after adjoining the
+next older seed. Earlier successful words do not reappear in this mass. These are raw weighted
+sums; they are probabilities when the weights are nonnegative with total one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 pp. 35–36 gives the walk setting. The stopping cylinders for this backward sampler are
@@ -106,10 +116,12 @@ defined here, not prescribed by the source. -/
   | 0 => if ∀ x : X, x = y then 1 else 0
   | n + 1 => avg p f n (fun g ↦ ∑ a, if ¬(∃ z, ∀ x, g x = z) ∧ (∀ x, g (f a x) = y) then p a else 0)
 
-/-- **Output law at the stopping time.** For finite map seeds and finite nonempty states
-with decidable equality, sum the masses of first-coalescence cylinders of each length whose
-common output is $y$. We prove summability and total mass one under the successful block
-condition. This is not the law conditioned on success by a prescribed deadline.
+/-- **Output mass at the stopping time.** For finitely many map seeds with real weights and
+finite states with decidable equality, the value at $y$ is the sum, as a `tsum` (zero when the
+series is not summable), of the first-coalescence cylinder masses with common output $y$ over
+all lengths. When the weights are nonnegative with total one and some positive-length block
+has unresolved mass below one, `perfect` shows that the series is summable and that these
+values form a probability row.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 pp. 35–37 gives finite-walk context. The exact stopped-output distribution and its
@@ -228,9 +240,11 @@ private lemma cumulative (hp : ∀ a, 0 ≤ p a) (h1 : ∑ a, p a = 1) (y : X) :
   exact (sm.hasSum.tendsto_sum_nat.comp (tendsto_add_atTop_nat 1)).congr
     (fun n ↦ cylinder p f h1 y n)
 
-/-- **Transition kernel induced by the seed law.** On finite states with decidable equality,
-from $x$ draw seed $a$ with the specified probability and jump to $f_a(x)$. Several seeds
-may lead to the same state, and self transitions are allowed.
+/-- **Transition kernel induced by the seed weights.** On finite states with decidable
+equality, the entry at $(x,y)$ is the sum of the weights $p_a$ over the seeds $a$ with
+$f_a(x)=y$; the weights are arbitrary reals. When they are nonnegative with total one, each
+row is a probability vector: from $x$ draw seed $a$ with probability $p_a$ and jump to
+$f_a(x)$. Several seeds may lead to the same state, and self transitions are allowed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2 p. 36 specifies row transitions; this seed representation is constructed here for the
@@ -285,9 +299,14 @@ law. Suppose some positive-length block has strictly positive coalescence probab
 unconditional distribution summed over first-success cylinders is a stationary probability
 row. From every start the actual kernel powers converge to this same output law.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Lemma 2.51 p. 37 bounds fixed-time distance from uniform for regular digraphs. The exact,
-generally nonuniform, stopped law is proved here. -/
+Sources: James G. Propp and David B. Wilson, *Exact sampling with coupled Markov chains and
+applications to statistical mechanics*, Random Structures & Algorithms 9 (1996), 223–252
+(not read; unverified), for the method
+of stopping a backward composition of random maps once it is constant (coupling from the past).
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.4.2, Lemma 2.51 p. 37, for the fixed-time distance from uniform on regular digraphs. The
+cylinder identities and the exact stopped law are proved here; the explicit block-cost bound is
+`cost`. -/
 theorem perfect (hp : ∀ a, 0 ≤ p a) (h1 : ∑ a, p a = 1) {m : ℕ} (hm : 0 < m)
     (hr : unresolved p f m < 1) :
     (∀ y, Summable (first p f y) ∧ 0 ≤ output p f y) ∧ (∑ y, output p f y) = 1 ∧
