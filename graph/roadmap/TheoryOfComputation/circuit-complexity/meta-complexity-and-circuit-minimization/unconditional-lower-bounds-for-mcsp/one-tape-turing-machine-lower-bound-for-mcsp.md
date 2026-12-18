@@ -13,14 +13,16 @@ By contrast, a hardness magnification theorem implicit in McKay, Murray and Will
 
 ## Expansion
 
-A pseudorandom generator whose outputs are truth tables of circuit size at most $s(n)$ and which fools a class $\mathcal{C}$ shows that $\mathrm{MCSP}[s]\notin\mathcal{C}$, since MCSP would accept every output and reject most uniform strings. Local generators of Viola, and generators for combinatorial rectangles and read-once branching programs of Forbes and Kelley, fool time-bounded one-tape machines (Lemma 20 and Theorem 21; Lemma 22 folds short oracle queries and fixed coins into the states of a deterministic machine) and have each output bit computable from a short part of the seed, which bounds the circuit size of their outputs.
+The local-generator reduction explains why a bounded-error MCSP decider distinguishes generator outputs from uniform truth tables: it accepts each generated truth table with probability at least $2/3$, while the counting estimate makes the mean acceptance probability on uniform strings less than $1/2$ for large $n$. The finite-control simulation handles fixed coin strings and bounded query buffers.
 
+Remaining proof prerequisites and steps:
 
-Known unstated proof prerequisites needed before this node is ready for formalization:
+- Establish Viola’s decomposition of a time-bounded deterministic one-work-tape machine into a sum of read-once branching programs, with the number and width bounds in Lemma 20.
+- Establish the Forbes–Kelley fooling guarantee for read-once oblivious branching programs and the output-bit circuit-size bound after fixing the seed. In particular, justify Theorem 21’s local generator and seed-length bound for deterministic one-work-tape machines. The STACS version defers the locality proof.
+- Match Proposition 8’s exact uniform counting estimate, $\Pr[\mathrm{CC}(X)\leq s(n)]=o(1)$ for $s(n)=o(2^n/n)$ and $X$ uniform on $\{0,1\}^{2^n}$, to the existing Shannon dependency in the required circuit basis.
+- Match the bounded query-buffer simulation to the oracle-tape convention of the lower bound. Use averaging over the fixed coin string to obtain Corollary 23’s oracle fooling guarantee, and check that the resulting seed-length and circuit-size bounds give both claimed running-time thresholds under the stated query-length restriction.
 
-- Viola's simulation of time-bounded one-tape Turing machines by read-once branching programs (Cheraghchi et al. Lemma 20)
-- Forbes–Kelley pseudorandom generator for read-once branching programs (Cheraghchi et al. Theorem 21)
-- Counting bound $\Pr[\mathrm{CC}(x) \le s(n)] = o(1)$ for $s(n) = o(2^n/n)$ (Cheraghchi et al., Proposition 8)
+The combinatorial-rectangle generators mentioned alongside this argument are used for the separate hitting-set result for read-once nondeterministic branching programs, not as a substitute for Theorem 21. Their construction and the conversion to a hitting set are separate from the one-tape proof.
 
 ## Depends on
 
@@ -29,7 +31,10 @@ Known unstated proof prerequisites needed before this node is ready for formaliz
 
 ## Proof depends on
 
+
 - [Shannon: most Boolean functions need exponential circuits](../../shannon-s-circuit-size-lower-bound/shannon-hard-function.md)
+- [Local generators yield a one-tape MCSP lower bound](local-prg-implies-mcsp-lower-bound.md)
+- [Finite-control simulation with fixed coins and short oracle queries](fixing-coins-and-short-oracle-queries.md)
 
 ## Sources
 
