@@ -40,6 +40,7 @@ module
 
 public import Mathlib.Algebra.Group.Pointwise.Set.Basic
 public import Mathlib.GroupTheory.Index
+import Mathlib.Tactic.Abel
 
 /-!
 # Periodic sets in an abelian group
@@ -70,6 +71,42 @@ subgroup $H$ of $G$ of finite index and a finite set $S \subseteq G$ such that $
 is, $A$ is the union of finitely many cosets of $H$. -/
 def IsPeriodicTilingSet (A : Set G) : Prop :=
   ∃ H : AddSubgroup G, H.FiniteIndex ∧ ∃ s : Finset G, A = s + H
+
+-- A set is periodic exactly when a subgroup of finite index leaves it invariant under
+-- translation: a union of finitely many cosets of `H` is `H`-invariant, and an `H`-invariant set
+-- is the union of the cosets of `H` it meets, of which there are finitely many.
+theorem isPeriodicTilingSet_iff_exists_forall_vadd_eq {A : Set G} :
+    IsPeriodicTilingSet A ↔ ∃ H : AddSubgroup G, H.FiniteIndex ∧ ∀ h ∈ H, h +ᵥ A = A := by
+  constructor
+  · rintro ⟨H, hH, s, rfl⟩
+    refine ⟨H, hH, fun h hh => ?_⟩
+    ext x
+    simp only [Set.mem_vadd_set, Set.mem_add, vadd_eq_add, SetLike.mem_coe]
+    constructor
+    · rintro ⟨y, ⟨a, ha, b, hb, rfl⟩, rfl⟩
+      exact ⟨a, ha, h + b, H.add_mem hh hb, by abel⟩
+    · rintro ⟨a, ha, b, hb, rfl⟩
+      exact ⟨a + (-h + b), ⟨a, ha, -h + b, H.add_mem (H.neg_mem hh) hb, rfl⟩, by abel⟩
+  · rintro ⟨H, hH, hA⟩
+    classical
+    have hfin : ((QuotientAddGroup.mk : G → G ⧸ H) '' A).Finite := Set.toFinite _
+    refine ⟨H, hH, hfin.toFinset.image (Function.invFunOn QuotientAddGroup.mk A), ?_⟩
+    ext x
+    simp only [Set.mem_add, Finset.coe_image, Set.Finite.coe_toFinset, Set.mem_image,
+      SetLike.mem_coe]
+    constructor
+    · intro hx
+      have hc : ∃ a ∈ A, (a : G ⧸ H) = x := ⟨x, hx, rfl⟩
+      refine ⟨Function.invFunOn QuotientAddGroup.mk A (x : G ⧸ H), ⟨x, ⟨x, hx, rfl⟩, rfl⟩,
+        -Function.invFunOn QuotientAddGroup.mk A (x : G ⧸ H) + x, ?_, by abel⟩
+      exact QuotientAddGroup.eq.mp (Function.invFunOn_eq hc)
+    · rintro ⟨a, ⟨c, ⟨y, hy, rfl⟩, rfl⟩, b, hb, rfl⟩
+      have hmem : Function.invFunOn QuotientAddGroup.mk A (y : G ⧸ H) ∈ A :=
+        Function.invFunOn_mem ⟨y, hy, rfl⟩
+      have hb' : b +ᵥ Function.invFunOn QuotientAddGroup.mk A (y : G ⧸ H) ∈ b +ᵥ A :=
+        Set.vadd_mem_vadd_set hmem
+      rw [hA b hb, vadd_eq_add, add_comm] at hb'
+      exact hb'
 
 end PeriodicTilingConjecture
 
