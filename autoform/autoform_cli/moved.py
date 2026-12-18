@@ -1,4 +1,4 @@
-"""Old addresses and where they lead now: the wiki's move ledger, resolved for render as the book's site hook does.
+"""Old addresses and where they lead now: the wiki's move ledger, resolved for render.
 
 The wiki's move ledger, scripts/card-moves.jsonl and the fragments of scripts/card-moves.d/ read as one logical ledger
 (docs/graph/cards.md#move-ledger), records every page and folder that moved and every card and statement retired.
@@ -8,11 +8,9 @@ every old address of a statement page or a folder leads to the published page or
 into the whole-project map's search.json as "moved" (map_table, map_moved), where the map follows them for an old
 #part= or #result=.
 
-website/hooks/card_pages.py keeps the same addresses in the book (notices, old anchors and the explorer's rewrite
-table), and keeps its own definitions: the site build loads the hook without the engine. Everything here but map_table,
-map_moved, the Pages base class and head_commit is a copy of the hook's, word for word, and autoform/tests/test_moved.py
-holds the two equal until the hook retires, so that the book and the map never disagree. head_commit runs the system's
-git with no configuration from the environment, where the hook's runs the git on its PATH.
+Everything here but map_table, map_moved, the Pages base class and head_commit began as a copy of the old site's hook,
+which is gone; scripts/graph/test_cards.py tests the replay. head_commit runs the system's git with no configuration
+from the environment.
 """
 
 from __future__ import annotations
@@ -580,8 +578,8 @@ def map_table(found: Mapping[tuple[str, str], str], pages: Pages) -> dict[str, d
 def map_moved(root: Path, index: object, served_page: Callable[[str], bool]) -> dict[str, dict[str, str]] | None:
     """The map's "moved" (map_table) for the checkout ``root``: its move ledger, checked against its receipt
     (read_receipt), replayed over render's search index ``index`` (the payload of dependencies/index.json), with the
-    folders whose folder page the site source has (``served_page``, a folder's address to whether it does), as the
-    book's hook replays it (routes). None when the checkout has no move ledger, so that nothing moved; a CardDataError,
+    folders whose folder page the site source has (``served_page``, a folder's address to whether it does), by
+    routes(). None when the checkout has no move ledger, so that nothing moved; a CardDataError,
     or another error, when the ledger, its receipt or its history cannot be read, which the caller reports."""
     if not os.path.lexists(root / LEDGER):
         return None
