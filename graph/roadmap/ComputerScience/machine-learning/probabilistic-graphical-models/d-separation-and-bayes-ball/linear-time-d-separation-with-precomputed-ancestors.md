@@ -27,26 +27,26 @@ nodes and endpoints outside $Z$ uses ordinary d-separation.
 - [Running time of Bayes-ball with marks](bayes-ball-running-time.md)
 
 For the version that records visits by direction, see
-[Bayes-ball decides d-separation from a node](../../not-yet-classified/bayes-ball/mem-bayes-ball-relevant-iff.md)
-and [Linear step bound](../../not-yet-classified/bayes-ball/bayes-ball-m-time-le.md).
+[Bayes-ball decides d-separation from a node](../../../not-yet-classified/bayes-ball/mem-bayes-ball-relevant-iff.md)
+and [Linear step bound](../../../not-yet-classified/bayes-ball/bayes-ball-m-time-le.md).
 
 ## Depends on
 
-- [Acyclic directed graph](../../graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md)
-- [Parents of a vertex in a finite digraph](../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/parents-of.md)
-- [Bayesian network](bayesian-networks/bayes-net.md)
-- [Edge of a Bayesian network](causal-bayesian-networks/edge.md)
-- [Adjacency in the skeleton of a Bayesian network](causal-bayesian-networks/adj.md)
-- [Path in the skeleton of a Bayesian network](causal-bayesian-networks/is-path.md)
-- [Descendant relation in a Bayesian network](causal-bayesian-networks/is-descendant.md)
-- [Blocking at a node of a path](causal-bayesian-networks/blocked-at.md)
-- [Blocked path](causal-bayesian-networks/path-blocked.md)
-- [d-separation](causal-bayesian-networks/dseparated.md)
-- [Ancestors of a set of nodes](../markov-properties-and-structure-learning/the-moralization-criterion-for-d-separation/ancestors-of.md)
-- [Directed adjacency graph](../../graph-algorithms/traversal-and-connectivity/adjacency-list/directed-adjacency.md)
-- [Ball Dir](../../not-yet-classified/bayes-ball/ball-dir.md)
+- [Acyclic directed graph](../../../graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md)
+- [Parents of a vertex in a finite digraph](../../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/parents-of.md)
+- [Bayesian network](../bayesian-networks/bayes-net.md)
+- [Edge of a Bayesian network](../causal-bayesian-networks/edge.md)
+- [Adjacency in the skeleton of a Bayesian network](../causal-bayesian-networks/adj.md)
+- [Path in the skeleton of a Bayesian network](../causal-bayesian-networks/is-path.md)
+- [Descendant relation in a Bayesian network](../causal-bayesian-networks/is-descendant.md)
+- [Blocking at a node of a path](../causal-bayesian-networks/blocked-at.md)
+- [Blocked path](../causal-bayesian-networks/path-blocked.md)
+- [d-separation](../causal-bayesian-networks/dseparated.md)
+- [Ancestors of a set of nodes](../../markov-properties-and-structure-learning/the-moralization-criterion-for-d-separation/ancestors-of.md)
+- [Directed adjacency graph](../../../graph-algorithms/traversal-and-connectivity/adjacency-list/directed-adjacency.md)
+- [Ball Dir](../../../not-yet-classified/bayes-ball/ball-dir.md)
 - [Incoming and outgoing lists for graph searches](incoming-and-outgoing-lists.md)
-- [The word-RAM model](../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
+- [The word-RAM model](../../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Sources
 

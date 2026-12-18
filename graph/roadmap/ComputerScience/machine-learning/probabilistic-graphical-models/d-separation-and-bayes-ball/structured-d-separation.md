@@ -15,12 +15,12 @@ A single node of $X \cap Y$ counts as a trail and is active precisely when it li
 $D_Z$. The set $Z$ **D-separates** $X$ from $Y$ if there is no active trail between them.
 
 When $F = \varnothing$ and $X$, $Y$, $Z$ are pairwise disjoint, $D_Z = Z$ and D-separation is
-[d-separation](causal-bayesian-networks/dseparated.md).
+[d-separation](../causal-bayesian-networks/dseparated.md).
 
 ## Depends on
 
-- [Acyclic directed graph](../../graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md)
-- [Directed paths](../../../GraphTheory/directed-graphs/connectivity-of-directed-graphs/is-directed-path.md)
+- [Acyclic directed graph](../../../graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md)
+- [Directed paths](../../../../GraphTheory/directed-graphs/connectivity-of-directed-graphs/is-directed-path.md)
 - [Functional determination in a belief network](functional-determination.md)
 
 ## Sources

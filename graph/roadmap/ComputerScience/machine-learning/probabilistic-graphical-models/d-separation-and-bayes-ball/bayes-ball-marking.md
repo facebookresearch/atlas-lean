@@ -19,9 +19,9 @@ mark. The other two outputs are the nodes with a top mark and the visited nodes 
 
 ## Depends on
 
-- [Acyclic directed graph](../../graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md)
-- [Parents of a vertex in a finite digraph](../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/parents-of.md)
-- [Ball Dir](../../not-yet-classified/bayes-ball/ball-dir.md)
+- [Acyclic directed graph](../../../graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md)
+- [Parents of a vertex in a finite digraph](../../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/parents-of.md)
+- [Ball Dir](../../../not-yet-classified/bayes-ball/ball-dir.md)
 - [Functional determination in a belief network](functional-determination.md)
 
 ## Sources

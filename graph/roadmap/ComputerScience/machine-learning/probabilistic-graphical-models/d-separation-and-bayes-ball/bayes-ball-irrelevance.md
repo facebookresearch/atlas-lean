@@ -13,7 +13,7 @@ $Z$ joins $X$ to $\{y\}$. Activity here tests the endpoints too.
 
 ## Depends on
 
-- [Acyclic directed graph](../../graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md)
+- [Acyclic directed graph](../../../graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md)
 - [Functional determination in a belief network](functional-determination.md)
 - [D-separation in a structured belief network](structured-d-separation.md)
 - [Bayes-ball with top and bottom marks](bayes-ball-marking.md)

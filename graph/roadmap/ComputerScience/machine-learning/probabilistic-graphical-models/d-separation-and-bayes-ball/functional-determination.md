@@ -10,8 +10,8 @@ belongs to $D_Z$. This includes deterministic nodes without parents, even for $Z
 
 ## Depends on
 
-- [Acyclic directed graph](../../graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md)
-- [Parents of a vertex in a finite digraph](../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/parents-of.md)
+- [Acyclic directed graph](../../../graph-algorithms/traversal-and-connectivity/topological-sorting/is-acyclic.md)
+- [Parents of a vertex in a finite digraph](../../../../GraphTheory/directed-graphs/directed-acyclic-graphs-and-topological-orders/parents-of.md)
 
 ## Sources
 
