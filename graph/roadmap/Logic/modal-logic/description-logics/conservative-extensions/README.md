@@ -11,6 +11,10 @@ Without nominals, the deductive problem for ALCQI is 2EXPTIME-complete. The mode
 - [Witness concepts characterize non-conservativity](witness-concepts-characterize-nonconservativity.md)
 - [Finite-rectangle domino tiling reduces to ALCQIO non-conservativity](domino-tiling-reduces-to-nonconservativity.md)
 - [Conservative extensions in ALCQIO are undecidable](alcqio-conservative-extensions-are-undecidable.md)
+- [Geometric axioms for the domino encoding](tiling-grid-geometry-axioms.md)
+- [The tile axioms enforce unique labels and local matching](tiling-tbox-local-matching.md)
+- [Infinite forward paths or unequal square endpoints admit an expansion](tiling-defects-admit-expansion.md)
+- [The square-closing concept in the domino reduction](tiling-square-closure-concept.md)
 
 ## Sources
 
