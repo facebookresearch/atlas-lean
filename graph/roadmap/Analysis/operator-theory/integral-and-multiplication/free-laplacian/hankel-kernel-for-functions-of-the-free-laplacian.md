@@ -42,7 +42,7 @@ The transform is understood by truncating the $s$-integral and taking its limit 
 
 Attach the weighted version of Stone’s formula (§4.1, Problem 4.3, p. 135) and the boundary-value identity for the Bessel kernel used in the proof of Theorem 7.22 (p. 204).
 
-- Prove that for $g(\xi) = f(|\xi|^2) \in L^2(\mathbb R^n)$, its inverse Fourier transform $\check g$ depends only on $|x|$ (Teschl, 2014, Section 7.3, Lemma 7.18, p. 198, as used in the proof of Theorem 7.22, Section 7.5, p. 203).
+- Prove that for $g(\xi) = f(|\xi|^2) \in L^2(\mathbb R^n)$, its inverse Fourier transform $\check g$ depends only on $|x|$ (stated without proof in Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 203, from Section 7.3, Lemma 7.18, p. 198).
 - Prove that $G_n(\lambda - i\varepsilon, r) = \overline{G_n(\lambda + i\varepsilon, r)}$ for every $\lambda \in \mathbb R$, $\varepsilon > 0$, and $r > 0$ (stated without proof in Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 203).
 - Prove that $C_c(0, \infty)$ is dense in the weighted $L^2$ space of [measurable functions](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $f$ satisfying $\int_0^\infty |f(s^2)|^2 s^{n-1}\, ds < \infty$ (stated without proof in Teschl, 2014, Section 7.5, proof of Theorem 7.22, p. 203).
 
