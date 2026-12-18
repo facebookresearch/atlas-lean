@@ -19,7 +19,10 @@ Hausdorff measures and dimension, dimension functions and codimension, fractal s
 - [Dimension of self-similar attractors without exact overlaps](no-exact-overlap-attractor-dimension.md)
 - [Sharp integral fillings](sharp-integral-fillings/README.md)
 - [Decision problems for self-affine sets](decision-problems-for-self-affine-sets/README.md)
-- [Exterior collars transfer the Sobolev constant to surface area](exterior-collars-transfer-the-sobolev-constant.md)
+- [Weak gradient of the exterior distance cutoff](weak-gradient-of-the-exterior-distance-cutoff.md)
+- [Outward normal coordinates on a thin exterior collar](outward-normal-coordinates-on-a-thin-collar.md)
+- [One-sided collar volume and surface area](one-sided-collar-volume-and-surface-area.md)
+- [Exterior collars transfer the Sobolev constant to surface area](surface-area-bound-with-the-endpoint-sobolev-constant.md)
 
 ## Related topics
 
