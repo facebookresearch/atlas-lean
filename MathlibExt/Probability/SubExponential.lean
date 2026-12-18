@@ -276,14 +276,7 @@ theorem mgf_le_of_abs_le (hX : AEMeasurable X μ) {b σ t : ℝ}
   have hrhs : Integrable (fun ω ↦ 1 + t * X ω + t ^ 2 / (2 * (1 - b * |t|)) * X ω ^ 2) μ :=
     ((integrable_const 1).add (hXint.const_mul t)).add (hX2int.const_mul _)
   have hexpint : Integrable (fun ω ↦ exp (t * X ω)) μ :=
-    Integrable.of_bound (by fun_prop) (exp (b * |t|)) (by
-      filter_upwards [hb] with ω hω
-      rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]
-      refine exp_le_exp.mpr ?_
-      calc t * X ω ≤ |t * X ω| := le_abs_self _
-        _ = |t| * |X ω| := abs_mul _ _
-        _ ≤ |t| * b := mul_le_mul_of_nonneg_left hω (abs_nonneg t)
-        _ = b * |t| := mul_comm _ _)
+    integrable_exp_mul_of_mem_Icc hX (hb.mono fun _ hω ↦ abs_le.mp hω)
   calc mgf X μ t = ∫ ω, exp (t * X ω) ∂μ := rfl
     _ ≤ ∫ ω, (1 + t * X ω + t ^ 2 / (2 * (1 - b * |t|)) * X ω ^ 2) ∂μ :=
         integral_mono_ae hexpint hrhs hpt
@@ -325,14 +318,7 @@ theorem measureReal_ge_le_bernstein (hX : AEMeasurable X μ) {b σ t : ℝ} (hb0
     have hden : 1 - b * |s| = v / (v + b * t) := by
       rw [abs_of_nonneg hs0, hs_def]; field_simp; ring
     have hXint : Integrable (fun ω ↦ exp (s * X ω)) μ :=
-      Integrable.of_bound (by fun_prop) (exp (b * |s|)) (by
-        filter_upwards [hb] with ω hω
-        rw [Real.norm_eq_abs, abs_of_pos (exp_pos _)]
-        refine exp_le_exp.mpr ?_
-        calc s * X ω ≤ |s * X ω| := le_abs_self _
-          _ = |s| * |X ω| := abs_mul _ _
-          _ ≤ |s| * b := mul_le_mul_of_nonneg_left hω (abs_nonneg s)
-          _ = b * |s| := mul_comm _ _)
+      integrable_exp_mul_of_mem_Icc hX (hb.mono fun _ hω ↦ abs_le.mp hω)
     have hv' : ∫ ω, X ω ^ 2 ∂μ ≤ (Real.sqrt v) ^ 2 := by rwa [Real.sq_sqrt hv.le]
     have hm := mgf_le_of_abs_le hX hb hmean hv' hbs
     rw [Real.sq_sqrt hv.le, hden] at hm

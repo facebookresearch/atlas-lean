@@ -24,6 +24,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.Color
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.FixedKColorabilityDefs
+public import CSLibExt.Complexity.NPComplete.FixedKColorability
 
 @[expose] public section
 
@@ -62,15 +63,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from 3-COLOR (`Cslib.Complexity.Karp.col3Dec`).
+The module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from
+3-COLOR (`Cslib.Complexity.Karp.col3Dec`), one of the two halves of NP-completeness described in
+`WantedExt/README.md`. The theorem `fixedKColorability_mem_NP`, membership in
+`Cslib.Complexity.NP`, is proved in the module `FixedKColorability` of
+`CSLibExt.Complexity.NPComplete`.
 -/
-
-/-- **GRAPH K-COLORABILITY belongs to NP for every fixed `K ≥ 4`.** A yes-instance has a
-polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted fixedKColorability_mem_NP (k : ℕ) (_hk : 4 ≤ k) :
-    fixedKColorabilityDec k ∈ Cslib.Complexity.NP
 
 /-- **3-COLOR reduces to GRAPH K-COLORABILITY for every fixed `K ≥ 4`.** The reduction is
 polynomial-time and preserves the decision on every bit string.

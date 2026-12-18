@@ -247,7 +247,7 @@ private theorem six_columns_ne_of_digit_formulas (n b c : ℕ) (r : ℕ → ℕ 
       (n : ℤ) * r c 2 = (c : ℤ) * (n - b) - n + 1 ∧ r c 3 = c - 1 ∧
       r c 4 = c - 1 - r c 1 ∧ r c 5 = c - 1 - r c 2)
     (hr1lt : r b 1 < b - 1) (hs1lt : r c 1 < c - 1)
-    (hlastb : 0 < r b 5) (hlastc : 0 < r c 5) (hnonneg : ∀ a k, 0 ≤ r a k)
+    (hlastc : 0 < r c 5) (hnonneg : ∀ a k, 0 ≤ r a k)
     (hraw : ∀ i j, C i = C j → (r c i - r b i = r c j - r b j ∨
       r c i - r b i = -(r c j - r b j)) ∧ r b i + r c i = r b j + r c j) :
     ∀ i < 6, ∀ j < 6, i ≠ j → C i ≠ C j := by
@@ -281,7 +281,7 @@ private theorem six_columns_ne_of_digit_formulas (n b c : ℕ) (r : ℕ → ℕ 
       omega
     · intro h
       have he := (hmatch 0 5 h).2
-      have := add_pos hlastb hlastc
+      have := hnonneg b 5
       omega
     · exact h12
     · intro h
@@ -449,11 +449,6 @@ private theorem columns_ne_of_card_two_six (n : ℕ) :
       linear_combination h2' + h5'
   obtain ⟨hr0, hr1, hr2, hr3, hr4, hr5⟩ := hformula b c hbn hcn hbC hres
   obtain ⟨hs0, hs1, hs2, hs3, hs4, hs5⟩ := hformula c b hcn hbn hcC hcres
-  have hlastb : 0 < r b 5 := by
-    have h := repetend_last_digit_ne_zero n b hn hb2 hbC
-    simp only [hbO] at h
-    change 0 < ((b ^ (5 + 1) / n % b : ℕ) : ℤ)
-    exact Int.natCast_pos.mpr (Nat.pos_of_ne_zero h)
   have hlastc : 0 < r c 5 := by
     have h := repetend_last_digit_ne_zero n c hn hc2 hcC
     simp only [hcO] at h
@@ -493,7 +488,7 @@ private theorem columns_ne_of_card_two_six (n : ℕ) :
     exact hsum
   exact six_columns_ne_of_digit_formulas n b c r C hn hb2 hc2 hbn hcn hbc
     ⟨hr0, hr1, hr2, hr3, hr4, hr5⟩ ⟨hs0, hs1, hs2, hs3, hs4, hs5⟩
-    hr1lt hs1lt hlastb hlastc hnonneg hmatch
+    hr1lt hs1lt hlastc hnonneg hmatch
 
 /-- **Repetend tables with at most three rows have no matched columns.** For natural numbers $n$
 and $L$, let the rows be the integers $b$ with $1 \le b < n$, $\gcd(b, n) = 1$ and multiplicative

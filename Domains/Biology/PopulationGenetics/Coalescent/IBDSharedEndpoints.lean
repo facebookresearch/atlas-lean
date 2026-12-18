@@ -222,6 +222,21 @@ private lemma inv_add_inv_sub_pos {x y z : ℝ} (hx : 0 < x) (hxy : x < y) (hyz 
   have : 2 / z = 1 / z + 1 / z := by ring
   linarith
 
+/-- For natural numbers `1 ≤ j < k ≤ n`, the ratio `(1/j - 1/k) / (1/j + 1/k - 2/n)`, evaluated
+in `ℝ`, equals `(1 - j/k) / (1 + j/k - 2 (j/n))` and `(k - j) n / (n k + n j - 2 k j)`. -/
+private lemma merge_ratio_eq {j k n : ℕ} (hj : 1 ≤ j) (hjk : j < k) (hkn : k ≤ n) :
+    (1 / (j : ℝ) - 1 / k) / (1 / j + 1 / k - 2 / n) = (1 - j / k) / (1 + j / k - 2 * (j / n)) ∧
+      (1 / (j : ℝ) - 1 / k) / (1 / j + 1 / k - 2 / n) =
+        (k - j) * n / (n * k + n * j - 2 * k * j) := by
+  have hj0 : (j : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  have hk0 : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.2 (by omega)
+  constructor
+  · rw [← mul_div_mul_left (1 / (j : ℝ) - 1 / k) _ hj0]
+    congr 1 <;> field_simp
+  · rw [← mul_div_mul_left (1 / (j : ℝ) - 1 / k) _ (mul_ne_zero (mul_ne_zero hj0 hk0) hn0)]
+    congr 1 <;> field_simp
+
 -- Proposition 1, second part: the probability at twice the expected coalescent times.
 private lemma merge_ratio {n : ℕ} (K : KingmanTimes μ n) {j k : ℕ} (hj : 1 ≤ j) (hjk : j < k)
     (hkn : k ≤ n) {u v : ℝ} (hu : u / 2 = ∫ ω, ∑ l ∈ Icc (k + 1) n, K.T l ω ∂μ)
@@ -235,41 +250,21 @@ private lemma merge_ratio {n : ℕ} (K : KingmanTimes μ n) {j k : ℕ} (hj : 1 
     integral_sum_Icc K (by omega), sum_Icc_inv_choose_two (by omega) (by omega)] at hv
   push_cast at hu hv
   simp only [add_sub_cancel_right] at hu hv
-  have hx : (1 : ℝ) ≤ j := by exact_mod_cast hj
-  have hxy : (j : ℝ) < k := by exact_mod_cast hjk
-  have hyz : (k : ℝ) ≤ n := by exact_mod_cast hkn
-  have hx0 : (0 : ℝ) < j := by linarith
-  have hy0 : (0 : ℝ) < k := by linarith
-  have hz0 : (0 : ℝ) < n := by linarith
-  have hpos := inv_add_inv_sub_pos hx0 hxy hyz
   have hu' : u = 4 * (1 / k - 1 / n) := by linarith
   have hv' : v = 4 * (1 / j - 1 / k) := by linarith
   have hD1 : 2 * u + v = 4 * (1 / j + 1 / k - 2 / n) := by rw [hu', hv']; ring
-  have hD2 : (1 : ℝ) + j / k - 2 * j / n = j * (1 / j + 1 / k - 2 / n) := by
-    field_simp
-  have hD3 : (n : ℝ) * k + n * j - 2 * k * j = j * k * n * (1 / j + 1 / k - 2 / n) := by
-    field_simp
-  have hne1 : (1 : ℝ) / j + 1 / k - 2 / n ≠ 0 := hpos.ne'
-  have hne2 : (1 : ℝ) + j / k - 2 * j / n ≠ 0 := by rw [hD2]; positivity
-  have hne3 : (n : ℝ) * k + n * j - 2 * k * j ≠ 0 := by rw [hD3]; positivity
   have e1 : v / (2 * u + v) = (1 / j - 1 / k) / (1 / j + 1 / k - 2 / n) := by
     rw [hD1, hv', mul_div_mul_left _ _ (by norm_num : (4 : ℝ) ≠ 0)]
-  refine ⟨?_, ?_, fun h => ?_, fun h1 h2 => ?_⟩
-  · rw [e1, div_eq_div_iff hne1 hne2]
-    field_simp
-  · rw [e1, div_eq_div_iff hne1 hne3]
-    field_simp
+  obtain ⟨e2, e3⟩ := merge_ratio_eq hj hjk hkn
+  refine ⟨?_, e1.trans e3, fun h => ?_, fun h1 h2 => ?_⟩
+  · rw [e1, e2, mul_div_assoc]
   · rw [hu', h]
     ring
   · subst h1 h2
     rw [e1]
-    have hn1 : (1 : ℝ) < k := by exact_mod_cast hjk
-    have hne : (1 : ℝ) / 1 - 1 / k ≠ 0 := by
-      have : (1 : ℝ) / k < 1 := (div_lt_one hy0).2 hn1
-      norm_num at this ⊢
-      linarith
+    have hpos := inv_add_inv_sub_pos one_pos (by exact_mod_cast hjk : (1 : ℝ) < k) le_rfl
     push_cast
-    rw [show (1 : ℝ) / 1 + 1 / k - 2 / k = 1 / 1 - 1 / k by ring, div_self hne]
+    rw [show (1 : ℝ) / 1 - 1 / k = 1 / 1 + 1 / k - 2 / k by ring, div_self hpos.ne']
 
 -- Proposition 1, the limit: the probability tends to `1` when `j / k → 0`.
 private lemma tendsto_merge_ratio {ι : Type*} {l : Filter ι} {j k n : ι → ℕ}
@@ -291,22 +286,8 @@ private lemma tendsto_merge_ratio {ι : Type*} {l : Filter ι} {j k n : ι → �
     exact this
   refine hlim.congr fun i => ?_
   obtain ⟨h1, h2, h3⟩ := h i
-  have hx : (1 : ℝ) ≤ j i := by exact_mod_cast h1
-  have hxy : (j i : ℝ) < k i := by exact_mod_cast h2
-  have hyz : (k i : ℝ) ≤ n i := by exact_mod_cast h3
-  have hx0 : (0 : ℝ) < j i := by linarith
-  have hy0 : (0 : ℝ) < k i := by linarith
-  have hz0 : (0 : ℝ) < n i := by linarith
-  have hpos := inv_add_inv_sub_pos hx0 hxy hyz
-  have hD : (1 : ℝ) + j i / k i - 2 * (j i / n i) = j i * (1 / j i + 1 / k i - 2 / n i) := by
-    field_simp
-  have hD' : (n i : ℝ) * k i + n i * j i - 2 * k i * j i =
-      j i * k i * n i * (1 / j i + 1 / k i - 2 / n i) := by
-    field_simp
-  have hne1 : (1 : ℝ) + j i / k i - 2 * (j i / n i) ≠ 0 := by rw [hD]; positivity
-  have hne2 : (n i : ℝ) * k i + n i * j i - 2 * k i * j i ≠ 0 := by rw [hD']; positivity
-  rw [div_eq_div_iff hne1 hne2]
-  field_simp
+  obtain ⟨e2, e3⟩ := merge_ratio_eq h1 h2 h3
+  exact e2.symm.trans e3
 
 /-! ### Cost of deep coalescences -/
 

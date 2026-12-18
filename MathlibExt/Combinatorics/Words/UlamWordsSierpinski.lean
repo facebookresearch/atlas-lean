@@ -10,6 +10,7 @@ module
 
 public import MathlibExt.Combinatorics.Words.UlamWords
 import all MathlibExt.Combinatorics.Words.UlamWords
+import MathlibExt.NumberTheory.GlaisherOddBinomialCount
 
 /-!
 # Ulam words and the discrete Sierpiński triangle
@@ -31,7 +32,7 @@ stage.
   `isUlamWord_three_ones_zeros_iff.length_eq_one_of_replicate`,
   `isUlamWord_zeros_four_ones_zeros_iff.ulam_reverse` and
   `isUlamWord_map_not_and_ulamResidueCount_eq`. For Lucas's theorem in base two we use
-  `card_ulam_zeros_one_zeros.odd_choose_digit` from the same module.
+  the base-two step `Nat.odd_digit_step` from `MathlibExt.NumberTheory.GlaisherOddBinomialCount`.
 -/
 
 namespace MetaMathlibExt
@@ -39,7 +40,6 @@ namespace MetaMathlibExt
 namespace isUlamWord_ones_zeros_iff_mem_discreteSierpinski
 
 open isUlamWord_three_ones_zeros_iff isUlamWord_zeros_four_ones_zeros_iff
-  card_ulam_zeros_one_zeros
 
 private theorem block_iff_odd_choose (a b : ℕ) :
     IsUlamWord (block (a + 1) (b + 1)) ↔ Odd ((a + b).choose a) := by
@@ -66,7 +66,7 @@ private theorem odd_choose_add_pow_mul (n i j r s : ℕ) (hr : r < 2 ^ n) (hs : 
     simp [hr₀, hs₀]
   | succ n ih =>
     rw [pow_succ'] at hr hs ⊢
-    rw [odd_choose_digit, odd_choose_digit r s]
+    rw [Nat.odd_digit_step, Nat.odd_digit_step r s]
     simp only [mul_assoc, Nat.add_mul_mod_self_left, Nat.add_mul_div_left _ _ (by decide : 0 < 2)]
     rw [ih (r / 2) (s / 2) (by omega) (by omega), and_assoc]
 

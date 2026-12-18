@@ -8,5 +8,4 @@ in $r$ otherwise.
 
 So the focus is the subtree rooted at the last node visited by the binary-search descent for $x$:
 the node holding $x$ if the descent finds it, and otherwise the node at which the descent would
-leave the tree through an empty child. This is the node that the [splay operation](splay.md)
-brings to the root, and $|\mathrm{focus}(x, t)|$ is the size $s(x)$ in the access lemma.
+leave the tree through an empty child.
