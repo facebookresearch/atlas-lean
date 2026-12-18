@@ -1,6 +1,8 @@
 # Fundamental solutions of the Laplacian
 
-- [Euclidean Laplacian in terms of the radial profile](laplacian-in-terms-of-the-radial-profile.md)
+- [First coordinate derivative of a radial function](first-coordinate-derivative-of-a-radial-function.md)
+- [Second coordinate derivative of a radial function](second-coordinate-derivative-of-a-radial-function.md)
+- [Euclidean Laplacian in terms of the radial profile](euclidean-laplacian-of-a-radial-function.md)
 - [Radial profiles of harmonic functions away from the origin](harmonic-radial-profiles-away-from-the-origin.md)
 - [The Newtonian kernel is harmonic away from the origin](harmonic-on-nhd-one-div-norm-pow-sub-two.md)
 - [The function 1/|x| is harmonic on ℝ³ away from the origin](laplacian-inv-norm-eq-zero.md)

@@ -17,17 +17,12 @@ $$
 
 ## Proof depends on
 
-- [Derivative of the norm in a real space applied to a vector](../../hilbert-spaces/derivatives-of-the-norm/fderiv-norm-apply-real.md)
-- [The chain rule for gradients](../../real-functions/multivariable-calculus/gradient/gradient-comp.md)
+- [Second coordinate derivative of a radial function](second-coordinate-derivative-of-a-radial-function.md)
 - [Laplacian on a vector space as a sum of second directional derivatives](../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/spectral-geometry/laplace-beltrami-operator/laplacian-vector-space.md)
-
-## Expansion
-
-Attach the product and quotient rules used to differentiate the first coordinate derivative in Kinnunen’s §4.4 calculation on p. 107.
 
 ## Sources
 
-- Juha Kinnunen, [*Partial Differential Equations*](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=110), Aalto University, 2025, §4.4, printed p. 107 (coordinate calculation for $x\ne 0$); [§6.3, Remark 6.15](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=178), printed p. 175 (the radial Laplacian formula).
+- Juha Kinnunen, *Partial Differential Equations*, Aalto University, 2025 (PDF of 5 October 2025), [§4.4, printed p. 107](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=110) (sum over coordinate directions) and [§6.3, Remark 6.15, printed p. 175](https://math.aalto.fi/~jkkinnun/files/pde.pdf#page=178) (the formula for a general radial function).
 
 ## Related topics
 
