@@ -1,3 +1,4 @@
-# `Σᵢ hᵢ ≤ dim_{ℚ_p} V`
+# $\sum_i h_i \le \dim_{\mathbb{Q}_p} V$
 
-**`Σᵢ hᵢ ≤ dim_{ℚ_p} V`**, for `K` finite over `ℚ_p` and a finite-dimensional `V`.
+**$\sum_i h_i \le \dim_{\mathbb{Q}_p} V$**, for $K$ finite over $\mathbb{Q}_p$ and a
+finite-dimensional $V$.
