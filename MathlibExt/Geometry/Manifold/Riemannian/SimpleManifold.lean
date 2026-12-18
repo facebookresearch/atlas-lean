@@ -70,7 +70,10 @@ continuous on $S$ as maps into $TM$, $D_tJ = J'$ on $S$ and $D_tJ' = -R(J, u)u$ 
 $\mathbb{R}$, geodesic velocity curves and Jacobi fields are meant in the same sense with
 $S = \mathbb{R}$, without the continuity requirements.
 
-Source: derived here. -/
+Source: Paternain–Salo–Uhlmann, *Geometric Inverse Problems*, Definitions 3.1.3, 3.1.7, 3.7.4
+and 3.8.1 (not read; unverified), https://doi.org/10.1017/9781009039901; the source states these
+conditions for compact connected manifolds with boundary, and here they are stated without those
+hypotheses (not read; unverified). -/
 def IsSimpleRiemannianManifold (m : ℕ) (M : Type*) [TopologicalSpace M]
     [ChartedSpace (EuclideanHalfSpace (Nat.succ m)) M]
     [hM : IsManifold (𝓡∂ (Nat.succ m)) ∞ M]
