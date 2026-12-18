@@ -13,9 +13,7 @@
 
 $$\lim_{n \to \infty} h_i^{(n)} = c_i .$$
 
-So degree, H-index and coreness are the initial, first intermediate and steady states of one local iteration, and each intermediate $h^{(n)}$ is itself a centrality.
-
-**Epidemiological use.** For discrete-time SIR spreading with per-contact infection probability $\beta$ slightly above the epidemic threshold and recovery after one step, the spreading influence $R_i$ of node $i$ is the expected final number of removed nodes when $i$ is the sole initial infective. On empirical contact, collaboration and communication networks, the Kendall rank correlation between $R_i$ and $h_i^{(1)}$ is often higher than for degree or coreness, and low orders $h^{(n)}$ interpolate between degree and coreness.
+So degree, H-index and coreness are the initial, first intermediate and steady states of one local iteration.
 
 ## Expansion
 
@@ -24,6 +22,10 @@ So degree, H-index and coreness are the initial, first intermediate and steady s
 *Lower bound.* On any subgraph $G' \subseteq G$, indices computed in $G'$ are no larger than in $G$, and in a graph with minimum degree $k_{\min}$ every $h^{(n)} \ge k_{\min}$ by induction. Applied to the $c_i$-core (minimum degree $\ge c_i$, containing $i$), this gives $h_i^{(\infty)} \ge c_i$.
 
 *Upper bound.* At the fixed point, $h_i^{(\infty)} = \mathcal H(h_j^{(\infty)} : j \in N(i))$, so node $i$ has at least $h_i^{(\infty)}$ neighbors $j$ with $h_j^{(\infty)} \ge h_i^{(\infty)}$, and each such $j$ again has enough such neighbors. The induced subgraph on $\{j : h_j^{(\infty)} \ge h_i^{(\infty)}\}$ therefore has minimum degree $\ge h_i^{(\infty)}$ and contains $i$, so it lies in the $h_i^{(\infty)}$-core and $c_i \ge h_i^{(\infty)}$.
+
+## Remarks
+
+The source's claims beyond the statement above. Lü, Zhou, Zhang and Stanley also use the intermediate H-indices as centrality measures (Results, “Mathematical relationship”). In their discrete-time SIR simulations, each infected node can infect each susceptible neighbour with probability $\beta$ and is removed after one step. For a seed node $i$, they estimate its spreading influence $R_i$ by averaging the final number of removed nodes over 1,000 runs with $i$ as the only initial infection. They use $\beta = 1.5\beta_c$, $2\beta_c$ and $2.5\beta_c$, with the threshold $\beta_c$ estimated by simulation (Methods, “Spreading models”; Fig. 2). At $\beta = 1.5\beta_c$, $h^{(1)}$ has a higher Kendall rank correlation with $R_i$ than degree and coreness on five of the eight networks. Coreness ranks highest among the three on Sex and Facebook, and degree ranks highest on Router (Table 2).
 
 ## Sources
 

@@ -14,7 +14,7 @@ $$
 
 ## Remarks
 
-The source's claims beyond the statement above. “Imposing the canonical commutation relation for quantum operators will lead to a boundary condition on the mode functions.” — D. Baumann, *TASI Lectures on Inflation*, §12.1, step 4; §12.2.2, Eqs. (188)–(189).
+The source's claims beyond the statement above. D. Baumann, *TASI Lectures on Inflation*, §12.1, step 4; §12.2.2, Eqs. (188)–(189): requiring the quantum operators to obey the canonical commutation relation fixes a boundary condition for the mode functions.
 
 ## Sources
 
