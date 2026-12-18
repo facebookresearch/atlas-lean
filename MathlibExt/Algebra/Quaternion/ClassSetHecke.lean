@@ -74,8 +74,8 @@ theorem star_mul_eq_coe_nrd (x : ℍ[R, a, b]) : star x * x = ((nrd x : R) : ℍ
   ext <;> simp only [star_mk, mk_mul_mk, nrd_mk, re_coe, imI_coe, imJ_coe, imK_coe] <;> ring
 
 /-- **The reduced norm is multiplicative.** In the quaternion algebra `ℍ[R, a, b]` over a
-commutative ring `R`, where `i² = a`, `j² = b` and `k = i j = -j i`, the reduced norm of a
-product is the product of the reduced norms: `nrd (x * y) = nrd x * nrd y` for all `x` and `y`.
+commutative ring `R`, where `i² = a`, `j² = b` and `k = i j = -j i`, the reduced norm takes
+products to products: `nrd (x * y) = nrd x * nrd y` for all `x` and `y`.
 Here `nrd x` is the scalar `x x̄` of `mul_star_eq_coe_nrd`, so in terms of conjugates the identity
 reads `(x y) (x y)‾ = (x x̄) (y ȳ)`. Neither factor needs to be invertible.
 

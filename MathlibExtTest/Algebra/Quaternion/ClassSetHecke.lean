@@ -578,7 +578,7 @@ section ReducedNormMultiplicative
 
 variable {R : Type*} [CommRing R] {c₁ c₂ : R}
 
-/-- In terms of conjugates, the norm of a product is the product of the norms. -/
+/-- `nrd_mul` written with conjugates. -/
 example (x y : ℍ[R, c₁, c₂]) :
     x * y * star (x * y) = ((nrd x * nrd y : R) : ℍ[R, c₁, c₂]) := by
   rw [mul_star_eq_coe_nrd, nrd_mul]
