@@ -1,0 +1,18 @@
+# Finiteness of the real critical points of the logarithmic derivative
+
+Let $F(z)=e^{bz}p(z)$ with $b\in\mathbb R$ and $p$ a nonconstant real polynomial. The meromorphic function $Q[F]=(F'/F)'$ has only finitely many real zeros. For all real $x$ of sufficiently large absolute value it is strictly negative.
+
+## Depends on
+
+- [Zero counts for derivatives of logarithmic derivatives](zero-counts-for-logarithmic-derivatives.md)
+
+## Proof depends on
+
+- [A polynomial over an integral domain has at most as many roots as its degree](../card-roots-le-degree.md)
+- [Derivative of polynomial evaluation](../../polynomials/univariate-polynomial-arithmetic/derivative-of-polynomial-evaluation.md)
+- [Logarithmic derivative of a product](../../../Analysis/complex-analysis/cauchy-theory/argument-principle/logarithmic-derivative-of-a-product.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+
+## Sources
+
+- Mikhail Tyaglov, [*On the number of real critical points of logarithmic derivatives and the Hawaii conjecture*](https://doi.org/10.1007/s11854-011-0011-1), *Journal d'Analyse Mathématique* **114** (2011), 1–62 (not read; unverified). Author's version [arXiv:0902.0413v3](https://arxiv.org/pdf/0902.0413v3), Theorem 1.14 and its proof, p. 8, and (1.12), p. 11, in the case of a polynomial times a real exponential.
