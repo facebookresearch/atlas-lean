@@ -18,6 +18,8 @@ Fix a prime power $q$ in a regular $F$-finite ring of characteristic $p$, with $
 
 ## Computing and changing the ring
 
+- [A Frobenius membership test for the prime exponent](prime-frobenius-membership.md)
+- [Coefficient powers in a containing Frobenius power](coefficient-powers.md)
 - [Computing a Frobenius root from coefficients in a basis](basis-coefficients.md)
 - [Frobenius roots commute with localization](localization.md)
 - [Frobenius roots commute with completion of a local ring](completion.md)
