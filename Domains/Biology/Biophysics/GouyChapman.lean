@@ -80,40 +80,6 @@ public theorem reducedCharge_mul_chargeRatio (e ε kB T C₀ σ : ℝ) (he : 0 <
   field_simp
   ring
 
-/-- **The printed branch for positive charge** (Tokmakoff, Section 6.7): for `e, ε, k_B, T, C₀ > 0`
-and `σ > 0`, with `h = 4π ℓ_B σ λ_D / e` and `a = x₀ / λ_D > 0`,
-`h / (2 + √(4 + h²)) = -a + √(1 + a²)`, and this value lies in `(0, 1)`.
-
-Source: Tokmakoff, Section 6.7. -/
-public theorem g_eq_printed_of_pos (e ε kB T C₀ σ : ℝ) (he : 0 < e) (hε : 0 < ε)
-    (hkB : 0 < kB) (hT : 0 < T) (hC : 0 < C₀) (hσ : 0 < σ) :
-    reducedCharge e ε kB T C₀ σ / (2 + Real.sqrt (4 + reducedCharge e ε kB T C₀ σ ^ 2)) =
-        -chargeRatio e ε kB T C₀ σ + Real.sqrt (1 + chargeRatio e ε kB T C₀ σ ^ 2) ∧
-      -chargeRatio e ε kB T C₀ σ + Real.sqrt (1 + chargeRatio e ε kB T C₀ σ ^ 2) ∈ Ioo 0 1 := by
-  set h := reducedCharge e ε kB T C₀ σ
-  set a := chargeRatio e ε kB T C₀ σ
-  have hha : h * a = 2 := reducedCharge_mul_chargeRatio e ε kB T C₀ σ he hε hkB hT hC hσ.ne'
-  have hh : 0 < h := by
-    rw [show h = σ / Real.sqrt (2 * (ε * kB * T) * C₀) from
-      reducedCharge_eq_div_sqrt e ε kB T C₀ σ he hε hkB hT hC]
-    exact div_pos hσ (by positivity)
-  have ha : 0 < a := pos_of_mul_pos_right (hha.symm ▸ (by norm_num : (0 : ℝ) < 2)) hh.le
-  have h_eq : h = 2 / a := (eq_div_iff ha.ne').2 hha
-  set s := Real.sqrt (1 + a ^ 2)
-  have hs_sq : s ^ 2 = 1 + a ^ 2 := Real.sq_sqrt (by positivity)
-  have ha_lt : a < s := Real.lt_sqrt_of_sq_lt (by linarith)
-  have hs_lt : s < 1 + a := (Real.sqrt_lt' (by linarith)).2 (by nlinarith)
-  have hs_eq : Real.sqrt (4 + h ^ 2) = 2 * s / a := by
-    apply (Real.sqrt_eq_iff_eq_sq (by positivity) (by positivity)).2
-    rw [h_eq, div_pow, div_pow, mul_pow, hs_sq]
-    field_simp [ha.ne']
-    ring
-  refine ⟨?_, ⟨by linarith, by linarith⟩⟩
-  apply (div_eq_iff (by positivity)).2
-  rw [hs_eq, h_eq]
-  field_simp [ha.ne']
-  nlinarith [hs_sq]
-
 /-- **The corrected branch for negative charge** (Tokmakoff, Section 6.7, corrected): for
 `e, ε, k_B, T, C₀ > 0` and `σ < 0`, with `h` and `a = x₀ / λ_D < 0` as above, the printed value
 `-a + √(1 + a²)` exceeds `1`, while `h / (2 + √(4 + h²)) = -a - √(1 + a²)`, which lies in
@@ -152,5 +118,27 @@ public theorem g_eq_corrected_of_neg (e ε kB T C₀ σ : ℝ) (he : 0 < e) (hε
   rw [hs_eq, h_eq]
   field_simp [ha.ne]
   nlinarith [hs_sq]
+
+/-- **The printed branch for positive charge** (Tokmakoff, Section 6.7): for `e, ε, k_B, T, C₀ > 0`
+and `σ > 0`, with `h = 4π ℓ_B σ λ_D / e` and `a = x₀ / λ_D > 0`,
+`h / (2 + √(4 + h²)) = -a + √(1 + a²)`, and this value lies in `(0, 1)`.
+
+Source: Tokmakoff, Section 6.7. -/
+public theorem g_eq_printed_of_pos (e ε kB T C₀ σ : ℝ) (he : 0 < e) (hε : 0 < ε)
+    (hkB : 0 < kB) (hT : 0 < T) (hC : 0 < C₀) (hσ : 0 < σ) :
+    reducedCharge e ε kB T C₀ σ / (2 + Real.sqrt (4 + reducedCharge e ε kB T C₀ σ ^ 2)) =
+        -chargeRatio e ε kB T C₀ σ + Real.sqrt (1 + chargeRatio e ε kB T C₀ σ ^ 2) ∧
+      -chargeRatio e ε kB T C₀ σ + Real.sqrt (1 + chargeRatio e ε kB T C₀ σ ^ 2) ∈ Ioo 0 1 := by
+  -- Corollary of `g_eq_corrected_of_neg` at `-σ`: the reduced charge and the charge ratio
+  -- change sign there while their squares do not.
+  have hh : reducedCharge e ε kB T C₀ (-σ) = -reducedCharge e ε kB T C₀ σ := by
+    simp only [reducedCharge, mul_neg, neg_mul, neg_div]
+  have ha : chargeRatio e ε kB T C₀ (-σ) = -chargeRatio e ε kB T C₀ σ := by
+    simp only [chargeRatio, mul_neg, div_neg, neg_div]
+  obtain ⟨hg, hlo, hhi⟩ :=
+    (g_eq_corrected_of_neg e ε kB T C₀ (-σ) he hε hkB hT hC (neg_lt_zero.mpr hσ)).2
+  rw [hh, ha, neg_sq, neg_sq, neg_neg, neg_div] at hg
+  rw [ha, neg_sq, neg_neg] at hlo hhi
+  exact ⟨by linarith, by linarith, by linarith⟩
 
 end WantedExt.Biology.Biophysics.GouyChapmanWanted
