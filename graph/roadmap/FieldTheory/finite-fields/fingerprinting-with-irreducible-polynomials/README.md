@@ -13,6 +13,7 @@ $(2^k - 2)/k$ irreducible polynomials of prime degree $k$ to choose from.
 
 ## Related topics
 
+- [Regular language of irreducible compositions](regular-language-of-irreducible-compositions/README.md): recognizing which words in monic quadratics represent irreducible polynomials.
 - [Rabin–Karp algorithm](../../../ComputerScience/string-algorithms/rabin-karp-algorithm/README.md): string matching with fingerprints modulo an integer, here in
   the deterministic form that checks every fingerprint match, so it needs no error bound.
 - [Searching for irreducible polynomials over GF(2)](../searching-for-irreducible-polynomials-over-gf-2/README.md):
