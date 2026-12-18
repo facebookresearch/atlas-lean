@@ -171,6 +171,7 @@ inductive EvaluationStep {L C : Type*} [Lattice L] [OrderBot L] (R : Evaluation 
 
 /-- A least big-step relation satisfying the rules and the program-counter label bound. -/
 structure Semantics (L C : Type*) [Lattice L] [OrderBot L] where
+  /-- The big-step evaluation relation. -/
   eval : Evaluation L C
   rules : ∀ σ θ e pc o, eval σ θ e pc o ↔ EvaluationStep eval σ θ e pc o
   least : ∀ R : Evaluation L C,
