@@ -190,12 +190,6 @@ private theorem entryOk_iff (E : List (ℕ × ℕ)) (I : List ℕ) (K : ℕ) (P 
 private theorem edgeAt_mem {E : List (ℕ × ℕ)} {j : ℕ} (h : j < E.length) : edgeAt E j ∈ E := by
   simp [edgeAt, h]
 
--- On a list without repetitions, the position of an edge determines the edge and back.
-private theorem edgeAt_inj {E : List (ℕ × ℕ)} (hnd : E.Nodup) {j j' : ℕ} (hj : j < E.length)
-    (hj' : j' < E.length) (h : edgeAt E j = edgeAt E j') : j = j' := by
-  simp only [edgeAt, List.getD_eq_getElem _ _ hj, List.getD_eq_getElem _ _ hj'] at h
-  exact (List.Nodup.getElem_inj_iff hnd).mp h
-
 private theorem graph_adj_iff {n : ℕ} {T : List (ℕ × ℕ)} (a b : Fin n) :
     (Cslib.Complexity.Karp.edgeGraph n T).Adj a b ↔
       a ≠ b ∧ (((a : ℕ), (b : ℕ)) ∈ T ∨ ((b : ℕ), (a : ℕ)) ∈ T) := by
@@ -238,7 +232,7 @@ private theorem check_sound {i : DegreeConstrainedSpanningTreeInstance} {c : Cer
     exact ⟨fun h => h.2, fun h => ⟨hSE e h, h⟩⟩
   have hSnd : S.Nodup := by
     refine List.Nodup.map_on (fun j hj j' hj' hjj => ?_) hInd
-    exact edgeAt_inj hEnd (hIlt j hj) (hIlt j' hj') hjj
+    exact (List.Nodup.getD_inj (hIlt j hj) (hIlt j' hj') hEnd).mp hjj
   have hTnd : T.Nodup := hEnd.filter _
   have hTlen : T.length = n - 1 := by
     rw [← List.toFinset_card_of_nodup hTnd, ← hIlen, ← List.length_map (edgeAt E) (as := I),
