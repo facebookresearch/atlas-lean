@@ -3,6 +3,7 @@
 Partial linear maps retain their actual domains. The adjoint uses the inner product; closedness refers to the graph in the product topology. The unitary evolution and operator product formulas topic treats generators, their domains and cores, the abstract Schrödinger initial value problem, and both unitary and lower-semibounded Trotter formulas.
 
 - [The adjoint of a partial linear map](adjoint-of-a-partial-linear-map.md)
+- [Quadratic forms and the Friedrichs extension](quadratic-forms-and-friedrichs-extension/README.md)
 - [Closedness of a partial linear map](closed-partial-linear-map.md)
 - [Reciprocal spectral values for the inverse on a dense range](nonzero-spectrum-and-eigenvectors-of-a-partial-inverse.md)
 - [Unitary evolution and operator product formulas](unitary-evolution-and-product-formulas/README.md)
