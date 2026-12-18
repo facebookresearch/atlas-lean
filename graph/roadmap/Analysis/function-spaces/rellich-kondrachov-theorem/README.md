@@ -13,3 +13,4 @@
 - [Rellich–Kondrachov, closedness form](is-closed-rellich-ball.md)
 - [Rellich–Kondrachov, compactness form](is-compact-rellich-ball.md)
 - [Rellich–Kondrachov, sequential form](exists-subseq-tendsto-of-mem-rellich-bal.md)
+- [Dirichlet compactness on a domain of finite volume](dirichlet-compactness-on-a-domain-of-finite-volume.md)
