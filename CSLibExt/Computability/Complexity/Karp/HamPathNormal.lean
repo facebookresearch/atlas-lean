@@ -183,60 +183,16 @@ theorem arc_hpRo {φ : CNF} {i l u : ℕ} {b : Bool} (hl : l ≤ 3 * φ.length)
 
 /-! ### Lists
 
-Proof-internal facts about duplicate-free lists and the two-element infix relation
-`[u, v] <:+: l` (`v` comes right after `u` in `l`). -/
+Proof-internal facts about the two-element infix relation `[u, v] <:+: l` (`v` comes right
+after `u` in `l`). -/
 
 section Lists
 
 variable {α : Type*}
 
-private theorem pair_infix_iff {l : List α} {u v : α} :
-    [u, v] <:+: l ↔ ∃ (i : ℕ) (h : i + 1 < l.length), l[i] = u ∧ l[i + 1] = v := by
-  constructor
-  · rintro ⟨s, t, rfl⟩
-    exact ⟨s.length, by simp, by simp, by simp [List.getElem_append_right]⟩
-  · rintro ⟨i, hi, rfl, rfl⟩
-    rw [List.infix_iff_getElem?]
-    refine ⟨i, by simp; omega, fun t ht => ?_⟩
-    obtain _ | _ | t := t
-    · simp
-    · simp [Nat.add_comm 1 i, List.getElem?_eq_getElem hi]
-    · exact absurd ht (by simp)
-
-private theorem pair_infix_right_unique {l : List α} {u v w : α} (hl : l.Nodup)
-    (h₁ : [u, v] <:+: l) (h₂ : [u, w] <:+: l) : v = w := by
-  obtain ⟨i, hi, rfl, rfl⟩ := pair_infix_iff.1 h₁
-  obtain ⟨i', hi', h, rfl⟩ := pair_infix_iff.1 h₂
-  obtain rfl : i' = i := hl.getElem_inj_iff.1 h
-  rfl
-
-private theorem pair_infix_left_unique {l : List α} {u v w : α} (hl : l.Nodup)
-    (h₁ : [u, v] <:+: l) (h₂ : [w, v] <:+: l) : u = w := by
-  obtain ⟨i, hi, rfl, rfl⟩ := pair_infix_iff.1 h₁
-  obtain ⟨i', hi', rfl, h⟩ := pair_infix_iff.1 h₂
-  obtain rfl : i' = i := by have := hl.getElem_inj_iff.1 h; omega
-  rfl
-
-private theorem not_pair_infix_swap {l : List α} {u v : α} (hl : l.Nodup) (h₁ : [u, v] <:+: l)
-    (h₂ : [v, u] <:+: l) : False := by
-  obtain ⟨i, hi, rfl, rfl⟩ := pair_infix_iff.1 h₁
-  obtain ⟨i', hi', h, h'⟩ := pair_infix_iff.1 h₂
-  have := hl.getElem_inj_iff.1 h
-  have := hl.getElem_inj_iff.1 h'
-  omega
-
 private theorem pair_infix_of_triple {l : List α} {a b c : α} (h : [a, b, c] <:+: l) :
     [a, b] <:+: l ∧ [b, c] <:+: l :=
   ⟨List.IsInfix.trans ⟨[], [c], rfl⟩ h, List.IsInfix.trans ⟨[a], [], rfl⟩ h⟩
-
-/-- An element other than the last one has a successor. -/
-private theorem exists_pair_infix_right {l : List α} {v : α} (hv : v ∈ l)
-    (hl : l.getLast? ≠ some v) : ∃ w, [v, w] <:+: l := by
-  obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hv
-  by_cases h : i + 1 < l.length
-  · exact ⟨l[i + 1], pair_infix_iff.2 ⟨i, h, rfl, rfl⟩⟩
-  · obtain rfl : i = l.length - 1 := by omega
-    simp [List.getLast?_eq_getElem?, List.getElem?_eq_getElem hi] at hl
 
 /-- If the head fails `Q` and some element satisfies it, some step goes from outside `Q` into
 `Q`. -/
