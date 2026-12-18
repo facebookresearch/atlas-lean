@@ -65,24 +65,6 @@ theorem workerCutoff_demand (a b : ℝ) (h : List ℝ) : (workerCutoff a b).dema
 -- The payoff of the firm.
 def surplusJ (w : ℝ) : ℝ := 1 - w
 
--- `c x ≤ y` for `c ∈ [0, 1]`, `x ≤ y` and `0 ≤ y`.
-theorem mul_le_of_le {c x y : ℝ} (hc0 : 0 ≤ c) (hc1 : c ≤ 1) (hxy : x ≤ y) (hy : 0 ≤ y) :
-    c * x ≤ y := by
-  rcases le_total x 0 with hx | hx
-  · nlinarith
-  · nlinarith
-
--- A history of odd length after one of even length, and conversely.
-theorem even_length_append (h : List ℝ) (w : ℝ) :
-    Even (h ++ [w]).length ↔ ¬ Even h.length := by
-  simp [Nat.even_add_one]
-
--- An odd number of steps is a successor.
-theorem exists_succ_of_not_even {n : ℕ} (hn : ¬ Even n) : ∃ m, n = m + 1 := by
-  rcases n with _ | m
-  · exact absurd ⟨0, rfl⟩ hn
-  · exact ⟨m, rfl⟩
-
 section Cutoffs
 
 variable {δ a b : ℝ}
@@ -97,18 +79,14 @@ structure Cutoffs (δ a b : ℝ) : Prop where
   a_le_b : a ≤ b
   b_le_one : b ≤ 1
 
-theorem Cutoffs.pow_nonneg (hc : Cutoffs δ a b) (n : ℕ) : 0 ≤ (1 - δ) ^ n :=
-  _root_.pow_nonneg (by linarith [hc.δ_le_one]) n
-
-theorem Cutoffs.pow_le_one (hc : Cutoffs δ a b) (n : ℕ) : (1 - δ) ^ n ≤ 1 :=
-  pow_le_one₀ (by linarith [hc.δ_le_one]) (by linarith [hc.δ_nonneg])
-
 -- `(1 - δ)^(m + 1) x ≤ (1 - δ) y` for `x ≤ y` and `0 ≤ y`.
 theorem Cutoffs.pow_succ_mul_le (hc : Cutoffs δ a b) (m : ℕ) {x y : ℝ} (hxy : x ≤ y)
     (hy : 0 ≤ y) : (1 - δ) ^ (m + 1) * x ≤ (1 - δ) * y := by
   calc (1 - δ) ^ (m + 1) * x = (1 - δ) * ((1 - δ) ^ m * x) := by ring
     _ ≤ (1 - δ) * y := mul_le_mul_of_nonneg_left
-        (mul_le_of_le (hc.pow_nonneg m) (hc.pow_le_one m) hxy hy) (by linarith [hc.δ_le_one])
+        ((mul_le_mul_of_nonneg_left hxy (pow_nonneg (sub_nonneg.2 hc.δ_le_one) m)).trans
+          (mul_le_of_le_one_left hy (pow_le_one₀ (sub_nonneg.2 hc.δ_le_one)
+            (sub_le_self 1 hc.δ_nonneg)))) (sub_nonneg.2 hc.δ_le_one)
 
 -- The proposal at the `n`-th step after `h` against the worker's cutoffs, and its acceptance.
 theorem proposal_play_workerCutoff (f : FirmStrategy) (h : List ℝ) (n : ℕ) :
@@ -190,6 +168,9 @@ theorem firm_payoff_le (hc : Cutoffs δ a b) (f : FirmStrategy) (h : List ℝ) :
   have hb1 := hc.b_le_one
   have hab := hc.a_le_b
   refine payoffs_snd_le (by unfold firmValue; split_ifs <;> linarith) fun n hn => ?_
+  have hp0 : 0 ≤ (1 - δ) ^ n := pow_nonneg (sub_nonneg.2 hc.δ_le_one) n
+  have hp1 : (1 - δ) ^ n ≤ 1 :=
+    pow_le_one₀ (sub_nonneg.2 hc.δ_le_one) (sub_le_self 1 hc.δ_nonneg)
   by_cases hL : Even (h.length + n)
   · have ha := acceptedAt_workerCutoff hn hL
     revert ha
@@ -200,17 +181,21 @@ theorem firm_payoff_le (hc : Cutoffs δ a b) (f : FirmStrategy) (h : List ℝ) :
     unfold firmValue surplusJ
     by_cases he : Even h.length
     · simp only [he, ↓reduceIte]
-      exact mul_le_of_le (hc.pow_nonneg n) (hc.pow_le_one n) (by linarith) (by linarith)
+      exact (mul_le_mul_of_nonneg_left (by linarith) hp0).trans
+        (mul_le_of_le_one_left (by linarith) hp1)
     · simp only [he, ↓reduceIte]
-      obtain ⟨m, rfl⟩ := exists_succ_of_not_even fun hn' => he ((Nat.even_add.1 hL).2 hn')
+      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (n := n) (by
+        rintro rfl
+        exact he (by simpa using hL))
       rw [hc.b_eq]
       exact hc.pow_succ_mul_le m (by linarith) (by linarith)
   · rw [proposal_play_workerCutoff]
     simp only [hL, ↓reduceIte]
     unfold firmValue surplusJ
     split_ifs
-    · exact mul_le_of_le (hc.pow_nonneg n) (hc.pow_le_one n) (by linarith) (by linarith)
-    · exact mul_le_of_le (hc.pow_nonneg n) (hc.pow_le_one n) le_rfl (by linarith)
+    · exact (mul_le_mul_of_nonneg_left (by linarith) hp0).trans
+        (mul_le_of_le_one_left (by linarith) hp1)
+    · exact (mul_le_mul_of_nonneg_left le_rfl hp0).trans (mul_le_of_le_one_left (by linarith) hp1)
 
 -- No strategy of the worker does better than her cutoffs, after any history.
 theorem worker_payoff_le (hc : Cutoffs δ a b) (g : WorkerStrategy) (h : List ℝ) :
@@ -218,13 +203,16 @@ theorem worker_payoff_le (hc : Cutoffs δ a b) (g : WorkerStrategy) (h : List �
   have hab := hc.a_le_b
   have ha0 := hc.a_nonneg
   refine payoffs_fst_le (by unfold workerValue; split_ifs <;> linarith) fun n hn => ?_
+  have hp0 : 0 ≤ (1 - δ) ^ n := pow_nonneg (sub_nonneg.2 hc.δ_le_one) n
+  have hp1 : (1 - δ) ^ n ≤ 1 :=
+    pow_le_one₀ (sub_nonneg.2 hc.δ_le_one) (sub_le_self 1 hc.δ_nonneg)
   by_cases hL : Even (h.length + n)
   · rw [proposal_play_firmCutoff]
     simp only [hL, ↓reduceIte, id]
     unfold workerValue
     split_ifs
-    · exact mul_le_of_le (hc.pow_nonneg n) (hc.pow_le_one n) le_rfl ha0
-    · exact mul_le_of_le (hc.pow_nonneg n) (hc.pow_le_one n) hab (by linarith)
+    · exact (mul_le_mul_of_nonneg_left le_rfl hp0).trans (mul_le_of_le_one_left ha0 hp1)
+    · exact (mul_le_mul_of_nonneg_left hab hp0).trans (mul_le_of_le_one_left (by linarith) hp1)
   · have hb := acceptedAt_firmCutoff hn hL
     revert hb
     rw [proposal_play_firmCutoff]
@@ -234,12 +222,13 @@ theorem worker_payoff_le (hc : Cutoffs δ a b) (g : WorkerStrategy) (h : List �
     unfold workerValue
     by_cases he : Even h.length
     · simp only [he, ↓reduceIte]
-      obtain ⟨m, rfl⟩ := exists_succ_of_not_even fun hn' =>
-        hL (Nat.even_add.2 ⟨fun _ => hn', fun _ => he⟩)
+      obtain ⟨m, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero (n := n) (by
+        rintro rfl
+        exact hL (by simpa using he))
       rw [hc.a_eq]
       exact hc.pow_succ_mul_le m hb (by linarith)
     · simp only [he, ↓reduceIte]
-      exact mul_le_of_le (hc.pow_nonneg n) (hc.pow_le_one n) hb (by linarith)
+      exact (mul_le_mul_of_nonneg_left hb hp0).trans (mul_le_of_le_one_left (by linarith) hp1)
 
 -- The cutoff strategies form a subgame perfect equilibrium.
 theorem isSubgamePerfect_cutoff (hc : Cutoffs δ a b) :
@@ -255,13 +244,17 @@ theorem isSubgamePerfect_cutoff (hc : Cutoffs δ a b) :
     unfold responsePayoffs
     rw [payoffs_cutoff]
     by_cases he : Even h.length
-    · have hlen : ¬ Even (h ++ [w]).length := by rw [even_length_append]; exact not_not.2 he
+    · have hlen : ¬ Even (h ++ [w]).length := by
+        rw [List.length_append, List.length_singleton, Nat.even_add_one, not_not]
+        exact he
       simp only [firmValue, hlen, ↓reduceIte] at hnext ⊢
       simp only [accepts, he, ↓reduceIte, workerCutoff_accept]
       split_ifs
       · exact le_rfl
       · exact mul_le_mul_of_nonneg_left hnext (by linarith)
-    · have hlen : Even (h ++ [w]).length := (even_length_append h w).2 he
+    · have hlen : Even (h ++ [w]).length := by
+        rw [List.length_append, List.length_singleton, Nat.even_add_one]
+        exact he
       simp only [firmValue, hlen, ↓reduceIte] at hnext ⊢
       simp only [accepts, he, ↓reduceIte, firmCutoff_accept, surplusJ]
       have hb := hc.b_eq
@@ -279,7 +272,9 @@ theorem isSubgamePerfect_cutoff (hc : Cutoffs δ a b) :
     unfold responsePayoffs
     rw [payoffs_cutoff]
     by_cases he : Even h.length
-    · have hlen : ¬ Even (h ++ [w]).length := by rw [even_length_append]; exact not_not.2 he
+    · have hlen : ¬ Even (h ++ [w]).length := by
+        rw [List.length_append, List.length_singleton, Nat.even_add_one, not_not]
+        exact he
       simp only [workerValue, hlen, ↓reduceIte] at hnext ⊢
       simp only [accepts, he, ↓reduceIte, workerCutoff_accept, mul_zero, zero_add, id]
       have ha := hc.a_eq
@@ -293,7 +288,9 @@ theorem isSubgamePerfect_cutoff (hc : Cutoffs δ a b) :
         split_ifs
         · nlinarith
         · nlinarith [mul_le_mul_of_nonneg_left hnext (show 0 ≤ 1 - δ by linarith)]
-    · have hlen : Even (h ++ [w]).length := (even_length_append h w).2 he
+    · have hlen : Even (h ++ [w]).length := by
+        rw [List.length_append, List.length_singleton, Nat.even_add_one]
+        exact he
       simp only [workerValue, hlen, ↓reduceIte] at hnext ⊢
       simp only [accepts, he, ↓reduceIte, firmCutoff_accept, mul_zero, zero_add]
       split_ifs
@@ -545,7 +542,10 @@ theorem one_sub_mul_firmHigh_le (hsp : IsSubgamePerfect id 0 surplusJ δ f g) (h
     by_contra hrej
     have key := le_of_firm_rejects hsp ho (by simpa using hrej)
     have hle : (payoffs id 0 surplusJ δ f g (h ++ [d])).2 ≤ M :=
-      le_csSup (bddAbove_firm hsp hδ0 hδ1) ⟨h ++ [d], (even_length_append h d).2 ho, rfl⟩
+      le_csSup (bddAbove_firm hsp hδ0 hδ1) ⟨h ++ [d], by
+        show Even (h ++ [d]).length
+        rw [List.length_append, List.length_singleton, Nat.even_add_one]
+        exact ho, rfl⟩
     nlinarith [mul_le_mul_of_nonneg_left hle (show (0 : ℝ) ≤ 1 - δ by linarith)]
   have hprop : proposal f (demandAt g h d) h = d := by
     simp only [proposal, ho, ↓reduceIte, demandAt]
@@ -562,8 +562,8 @@ theorem firm_le_one_sub_mul_workerLow (hsp : IsSubgamePerfect id 0 surplusJ δ f
     (hδ1 : δ < 1) (h : List ℝ) (he : Even h.length) :
     (payoffs id 0 surplusJ δ f g h).2 ≤ 1 - (1 - δ) * workerLow δ f g := by
   have hodd : ¬ Even (h ++ [proposal f g h]).length := by
-    rw [even_length_append]
-    exact not_not.2 he
+    rw [List.length_append, List.length_singleton, Nat.even_add_one, not_not]
+    exact he
   have hm : workerLow δ f g ≤ (payoffs id 0 surplusJ δ f g (h ++ [proposal f g h])).1 :=
     csInf_le (bddBelow_worker hsp hδ1) ⟨_, hodd, rfl⟩
   have hm' := mul_le_mul_of_nonneg_left hm (show (0 : ℝ) ≤ 1 - δ by linarith)
@@ -615,8 +615,8 @@ theorem div_le_of_agreesOn (hsp : IsSubgamePerfect id 0 surplusJ δ f g) (hδ0 :
       simpa [AcceptedAt, accepts, he] using hn
     have key := le_of_worker_accepts hsp he hacc
     have hodd : ¬ Even (play f g [] n ++ [proposal f g (play f g [] n)]).length := by
-      rw [even_length_append]
-      exact not_not.2 he
+      rw [List.length_append, List.length_singleton, Nat.even_add_one, not_not]
+      exact he
     have hm : workerLow δ f g ≤
         (payoffs id 0 surplusJ δ f g (play f g [] n ++ [proposal f g (play f g [] n)])).1 :=
       csInf_le (bddBelow_worker hsp hδ1) ⟨_, hodd, rfl⟩
@@ -677,14 +677,12 @@ theorem nonneg_of_agreesOn {E : ℝ → ℝ} {U : ℝ} {J : ℝ → ℝ} {δ : �
   rw [payoffs_of_first hn hmin, hdev] at key
   exact (mul_nonneg_iff_of_pos_left (pow_pos (by linarith) n)).1 key
 
--- The law of a constant wage is a point mass.
-theorem wageLaw_const {v : ℝ} (hv : 0 < v) (c : ℝ) : wageLaw v (fun _ => c) = Measure.dirac c := by
-  have : IsProbabilityMeasure (ProbabilityTheory.cond volume (Icc 0 v)) :=
-    ProbabilityTheory.cond_isProbabilityMeasure_of_finite (by simp [hv]) (by simp)
-  rw [wageLaw, Measure.map_const, measure_univ, one_smul]
-
+-- Every firm paying `2` puts no mass outside `[1, 3]`.
 theorem support_two : wageLaw 1 (fun _ => 2) (Icc 1 3)ᶜ = 0 := by
-  rw [wageLaw_const one_pos, Measure.dirac_apply' _ measurableSet_Icc.compl]
+  have : IsProbabilityMeasure (ProbabilityTheory.cond volume (Icc (0 : ℝ) 1)) :=
+    ProbabilityTheory.cond_isProbabilityMeasure_of_finite (by simp) (by simp)
+  rw [wageLaw, Measure.map_const, measure_univ, one_smul,
+    Measure.dirac_apply' _ measurableSet_Icc.compl]
   have h2 : (2 : ℝ) ∈ Icc 1 3 := ⟨by norm_num, by norm_num⟩
   simp [Set.indicator, h2]
 
