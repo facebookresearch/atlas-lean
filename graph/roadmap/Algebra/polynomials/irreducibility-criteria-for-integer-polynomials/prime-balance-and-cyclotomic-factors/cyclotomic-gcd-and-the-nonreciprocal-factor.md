@@ -6,7 +6,7 @@ $$
 f(X)=a_0+\sum_{i=1}^r a_iX^{n_i},\qquad 0<n_1<\cdots<n_r,
 $$
 
-where all the displayed coefficients are nonzero integers. Suppose $|a_0|=\sum_{i=1}^r |a_i|$ is prime and $f$ is primitive (its coefficients have gcd $1$). Under the prime balance this last condition is equivalent to $r\ge2$: a common prime divisor would have to be $|a_0|$, leaving room for only one nonconstant term, and in that case both coefficients have absolute value $|a_0|$.
+where all the displayed coefficients are nonzero integers. Suppose $|a_0|=\sum_{i=1}^r |a_i|$ is prime and $f$ is primitive (its coefficients have gcd $1$).
 
 **Koley–Reddy, Theorem 3 (primitive case).** If $f$ is reducible in $\mathbb Z[X]$, form the monic polynomial
 
