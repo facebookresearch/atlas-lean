@@ -20,22 +20,12 @@ This remains undecidable when the only semiring is $(\mathbb N,+,\cdot,0,1)$ wit
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [Some multi-stack machine has an undecidable halting set](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
 
-## Remarks
-
-The source's claims beyond the statement above. Eiter and Kiesel also give a decidable fragment for both SAT and SE (Definition 24 and Theorem 25). They require safety and computable semiring operations and comparisons, exclude value invention by constraints $X=_{\mathcal R}\alpha$, and require domain restriction of all head constraints. The latter have the form
-
-$$
-k\sim_{\mathcal R}\neg\neg\alpha\otimes(\alpha\to_{\mathcal R}\beta)\otimes\gamma,
-$$
-
-where $k$ is a semiring value, $\alpha,\beta$ are syntactically domain independent in the indicated local variables and no atom in $\gamma$ contains a local variable.
-
 ## See also
 
 - [Answer-set existence is undecidable for safe ASP(AC) programs](asp-ac-sat-undecidable.md)
 
 ## Sources
 
-- T. Eiter and R. Kiesel, [*ASP(AC): Answer Set Programming with Algebraic Constraints*](https://doi.org/10.1017/S1471068420000393), Theory and Practice of Logic Programming 20(6), 2020, pp. 906–908, Definition 19 and Theorem 20 (equivalence), Theorem 23(ii) and its proof (SE by matrix mortality), the following paragraph (natural numbers), Definition 24 and Theorem 25 (decidable fragment). See also [arXiv:2008.04008v1](https://arxiv.org/abs/2008.04008v1), pp. 13–14, Theorem 23(ii) and the following paragraph.
+- T. Eiter and R. Kiesel, [*ASP(AC): Answer Set Programming with Algebraic Constraints*](https://doi.org/10.1017/S1471068420000393), Theory and Practice of Logic Programming 20(6), 2020, pp. 906–908, Definition 19 and Theorem 20 (equivalence), Theorem 23(ii) and its proof (SE by matrix mortality) and the following paragraph (natural numbers). See also [arXiv:2008.04008v1](https://arxiv.org/abs/2008.04008v1), pp. 13–14, Theorem 23(ii) and the following paragraph.
 - Eiter and Kiesel, [supplement to the same article](https://www.cambridge.org/core/journals/theory-and-practice-of-logic-programming/article/asp-mathcal-a-mathcal-c-answer-set-programming-with-algebraic-constraints/BE331F83DA7FC84774F16D7C4D90610D#supplementary-materials-tab), pp. 28–30, Theorem 23(iii) and the paragraph after the proof of Corollary III (the two SE reductions; the natural-number one reduces from Diophantine equations over the natural numbers, by Matiyasevich's theorem).
 - C. Choffrut and J. Karhumäki, [*Some decision problems on integer matrices*](https://www.numdam.org/item/10.1051/ita:2005007.pdf), RAIRO – Theoretical Informatics and Applications 39, 2005, §1, p. 125 (mortality in dimension three).

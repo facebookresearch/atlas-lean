@@ -21,7 +21,13 @@ Undecidability holds even with just the fixed semiring $(\mathbb N,+,\cdot,0,1)$
 
 ## Remarks
 
-The source's claims beyond the statement above. For variable-free inputs over efficiently encoded semirings, SAT is $\Sigma_2^p$-complete, while checking a given interpretation and testing propositional strong equivalence are coNP-complete (Eiter and Kiesel, Theorem 22). For safe inputs with variables allowed, checking a given finite interpretation is in EXPTIME (Theorem 23(i)).
+The source's claims beyond the statement above. For variable-free inputs over efficiently encoded semirings, SAT is $\Sigma_2^p$-complete, while checking a given interpretation and testing propositional strong equivalence are coNP-complete (Eiter and Kiesel, Theorem 22). For safe inputs with variables allowed, checking a given finite interpretation is in EXPTIME (Theorem 23(i)). Eiter and Kiesel give a decidable fragment for SAT (Definition 24 and the SAT part of Theorem 25). They require safety and computable semiring operations and comparisons, exclude value invention by constraints $X=_{\mathcal R}\alpha$, and require domain restriction of all head constraints. The latter have the form
+
+$$
+k\sim_{\mathcal R}\neg\neg\alpha\otimes(\alpha\to_{\mathcal R}\beta)\otimes\gamma,
+$$
+
+where $k$ is a semiring value, $\alpha,\beta$ are syntactically domain independent in the local variables and no atom in $\gamma$ contains a local variable.
 
 ## See also
 
@@ -29,7 +35,7 @@ The source's claims beyond the statement above. For variable-free inputs over ef
 
 ## Sources
 
-- T. Eiter and R. Kiesel, [*ASP(AC): Answer Set Programming with Algebraic Constraints*](https://doi.org/10.1017/S1471068420000393), Theory and Practice of Logic Programming 20(6), 2020, pp. 906–908, §7, Theorems 22 and 23(i) (complexity in the remarks), Theorem 23(ii) and its matrix mortality reduction (SAT), and the paragraph after its proof (natural numbers). See also [arXiv:2008.04008v1](https://arxiv.org/abs/2008.04008v1), pp. 13–14, Theorem 23(ii) and the following paragraph.
+- T. Eiter and R. Kiesel, [*ASP(AC): Answer Set Programming with Algebraic Constraints*](https://doi.org/10.1017/S1471068420000393), Theory and Practice of Logic Programming 20(6), 2020, pp. 906–908, §7, Theorems 22 and 23(i) (complexity in the remarks), Theorem 23(ii) and its matrix mortality reduction (SAT), the paragraph after its proof (natural numbers), Definition 24 and the SAT part of Theorem 25 (decidable fragment). See also [arXiv:2008.04008v1](https://arxiv.org/abs/2008.04008v1), pp. 13–14, Theorem 23(ii) and the following paragraph.
 - Eiter and Kiesel, [supplement to the same article](https://www.cambridge.org/core/journals/theory-and-practice-of-logic-programming/article/asp-mathcal-a-mathcal-c-answer-set-programming-with-algebraic-constraints/BE331F83DA7FC84774F16D7C4D90610D#supplementary-materials-tab), pp. 28–30, Theorem 23(ii) and the paragraph after the proof of Corollary III (the two SAT reductions; the natural-number one reduces from Diophantine equations over the natural numbers, by Matiyasevich's theorem).
 - C. Choffrut and J. Karhumäki, [*Some decision problems on integer matrices*](https://www.numdam.org/item/10.1051/ita:2005007.pdf), RAIRO – Theoretical Informatics and Applications 39, 2005, §1, p. 125 (mortality in dimension three), crediting M. S. Paterson, [*Unsolvability in 3 × 3 Matrices*](https://doi.org/10.1002/sapm1970491105), Studies in Applied Mathematics 49, 1970, pp. 105–107 (not read; unverified).
 - Eiter and Kiesel, pp. 907 and 910, cite J. Cassaigne, V. Halava, T. Harju and F. Nicolas for matrix mortality, identifying the work as arXiv:1404.0644. Bibliographic reference: [*Tighter Undecidability Bounds for Matrix Mortality, Zero-in-the-Corner Problems, and More*](https://arxiv.org/abs/1404.0644v3), arXiv:1404.0644v3, 2014 (not read; unverified).
