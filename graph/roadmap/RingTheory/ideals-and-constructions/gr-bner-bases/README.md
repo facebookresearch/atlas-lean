@@ -13,6 +13,7 @@ variables.
 - [Ideal membership by remainder zero](mem-iff-remainder-eq-zero.md)
 - [Monomials modulo a binomial ideal](monomials-modulo-a-binomial-ideal/README.md)
 - [A Gröbner basis generates its ideal](span-eq.md)
+- [Mixed walks and reduced Gröbner bases of graph toric ideals](mixed-walks-in-graph-toric-ideals.md)
 - [S-polynomials of a Gröbner basis reduce to zero](s-polynomial-remainder-eq-zero.md)
 - [Buchberger's criterion](is-groebner-basis-of-s-polynomial.md)
 - [When the minors of a two-row monomial matrix form a robust basis](universal-groebner-bases-of-two-row-monomial-matrices.md)
