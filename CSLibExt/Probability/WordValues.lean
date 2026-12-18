@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Computability.Automata.WeightedRuns
 public import CSLibExt.Probability.WordCylinders
+public import Cslib.Probability.PMF
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.MeasureTheory.Integral.Lebesgue.Countable
 public import Mathlib.Data.EReal.Operations
@@ -112,14 +113,12 @@ noncomputable def StoppingSource.expectedLength [MeasurableSpace (List α)]
 noncomputable def MarkovSource.uniform (α : Type*) [Fintype α] [Nonempty α] :
     MarkovSource α Unit where
   initial := ()
-  row _ := PMF.ofFintype (fun _ => (Fintype.card (α × Unit) : ℝ≥0∞)⁻¹) (by
-    simp [nsmul_eq_mul, ENNReal.mul_inv_cancel, Fintype.card_ne_zero])
+  row _ := Cslib.Probability.PMF.uniformOfFintype (α × Unit)
 
 /-- Independent uniform letters: a countable product of the same normalized counting law. -/
 noncomputable def uniformLetters (α : Type*) [Fintype α] [Nonempty α] [MeasurableSpace α] :
     Measure (ℕ → α) :=
-  Measure.infinitePi fun _ => (PMF.ofFintype (fun _ : α => (Fintype.card α : ℝ≥0∞)⁻¹)
-    (by simp [nsmul_eq_mul, ENNReal.mul_inv_cancel, Fintype.card_ne_zero])).toMeasure
+  Measure.infinitePi fun _ => (Cslib.Probability.PMF.uniformOfFintype α).toMeasure
 
 instance (α : Type*) [Fintype α] [Nonempty α] [MeasurableSpace α] :
     IsProbabilityMeasure (uniformLetters α) := by unfold uniformLetters; infer_instance
@@ -128,8 +127,7 @@ instance (α : Type*) [Fintype α] [Nonempty α] [MeasurableSpace α] :
 theorem uniform_wordLaw (α : Type*) [Fintype α] [Nonempty α] [MeasurableSpace α]
     [MeasurableSingletonClass α] : (MarkovSource.uniform α).wordLaw = uniformLetters α := by
   classical
-  let m := (PMF.ofFintype (fun _ : α => (Fintype.card α : ℝ≥0∞)⁻¹)
-    (by simp [nsmul_eq_mul, ENNReal.mul_inv_cancel, Fintype.card_ne_zero])).toMeasure
+  let m := (Cslib.Probability.PMF.uniformOfFintype α).toMeasure
   change _ = Measure.infinitePi (fun _ : ℕ => m)
   apply IsProjectiveLimit.unique _ (Measure.isProjectiveLimit_infinitePi _)
   rw [isProjectiveLimit_nat_iff (isProjectiveMeasureFamily_pi (fun _ : ℕ => m))]
@@ -162,6 +160,6 @@ theorem uniform_wordLaw (α : Type*) [Fintype α] [Nonempty α] [MeasurableSpace
     | cons a w ih =>
       simpa [pathMass, MarkovSource.uniform, pow_succ, mul_comm] using
         congrArg (fun z : ℝ≥0∞ => (Fintype.card α : ℝ≥0∞)⁻¹ * z) ih
-  simp [mass, m, PMF.ofFintype_apply]
+  simp [mass, m]
 
 end Cslib.Automata.WordProbability

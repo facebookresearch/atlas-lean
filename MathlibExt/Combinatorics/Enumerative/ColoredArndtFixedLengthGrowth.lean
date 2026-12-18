@@ -92,10 +92,6 @@ private theorem arndt_mass_quad {d : ℕ} {A : PowerSeries ℤ} {a : ℝ}
 private noncomputable def arndtK (d : ℕ) : PowerSeries ℤ :=
   PowerSeries.mk fun n => (((n/2+d).choose d : ℕ) : ℤ)
 
-private theorem arndt_coeff_zero_X (A : PowerSeries ℤ) :
-    PowerSeries.coeff 0 (A*PowerSeries.X) = 0 := by
-  simp
-
 private theorem arndtK_succ (d : ℕ) :
     arndtK (d+1) * (1-PowerSeries.X^2) = arndtK d := by
   ext n
@@ -121,7 +117,7 @@ private theorem arndtK_base : arndtK 0 * (1-PowerSeries.X) = 1 := by
   ext n
   rw [mul_sub, mul_one, map_sub]
   cases n with
-  | zero => simp [arndt_coeff_zero_X, arndtK]
+  | zero => simp [PowerSeries.coeff_zero_mul_X, arndtK]
   | succ n => simp [arndtK]
 
 private theorem arndtK_mul (d : ℕ) :

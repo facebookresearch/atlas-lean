@@ -66,7 +66,7 @@ private lemma neg_log_div_le (t : ℝ) (h0 : 0 < t) (h1 : t < 1) :
   nlinarith [hlog, hkey, h0, h1, mul_nonneg (le_of_lt h0) (neg_nonneg.mpr hlog)]
 
 -- Pointwise bound: t^3 * |log t| ≤ t^2 on (0, 1).
-private lemma rpow_three_mul_neg_log_le (t : ℝ) (h0 : 0 < t) (_h1 : t < 1) :
+private lemma rpow_three_mul_neg_log_le (t : ℝ) (h0 : 0 < t) :
     t ^ (3 : ℝ) * (-Real.log t) ≤ t ^ (2 : ℝ) := by
   have h2 : (0 : ℝ) ≤ t ^ (2 : ℝ) := Real.rpow_nonneg (le_of_lt h0) 2
   have h3 : t * (-Real.log t) ≤ 1 := by
@@ -101,7 +101,7 @@ private lemma deriv_integrand_norm_le (t : ℝ) (h0 : 0 < t) (h1 : t < 1) (y : �
     _ ≤ t ^ (3 : ℝ) * (-Real.log t / (1 - t)) := mul_le_mul_of_nonneg_right hle1 hpos
     _ ≤ t ^ (3 : ℝ) * (-Real.log t + 1) := mul_le_mul_of_nonneg_left hle2 h3nn
     _ = t ^ (3 : ℝ) * -Real.log t + t ^ (3 : ℝ) := by ring
-    _ ≤ t ^ (2 : ℝ) + t ^ (3 : ℝ) := by linarith [rpow_three_mul_neg_log_le t h0 h1]
+    _ ≤ t ^ (2 : ℝ) + t ^ (3 : ℝ) := by linarith [rpow_three_mul_neg_log_le t h0]
 
 -- Measurability of the integrand in t.
 private lemma measurable_harmonic_integrand (y : ℝ) (hy : 0 < y) :

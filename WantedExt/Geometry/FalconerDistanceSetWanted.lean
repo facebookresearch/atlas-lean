@@ -6,17 +6,19 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import MathlibExt.Geometry.Falconer1985
+public import MathlibExt.Geometry.FalconerDistanceSetLowerBound
+public import MathlibExt.Geometry.FalconerLatticeExamples
+public import Batteries.Util.ProofWanted
+
+/-!
 # Source requests for the Falconer distance threshold
 
 The Euclidean model and the proved planar lower bound are in MathlibExt.
 The remaining source-labelled propositions adapt the C34a catalogue.
 -/
-module
-
-public import MathlibExt.Geometry.FalconerDistanceSetLowerBound
-public import MathlibExt.Geometry.FalconerLatticeExamples
-public import Batteries.Util.ProofWanted
 
 @[expose] public section
 
@@ -24,16 +26,6 @@ open MeasureTheory
 open scoped ENNReal
 
 namespace FalconerDistanceSetWanted
-
-/-- **Statement of Falconer's distance set theorem.** This is the proposition that for every
-integer $d \ge 2$ and every compact set $E \subseteq \mathbb{R}^d$ whose Hausdorff dimension is
-strictly greater than $(d+1)/2$, the distance set $\{\|x - y\| : x, y \in E\}$ has positive
-one-dimensional Lebesgue measure.
-
-Source: GIOW, arXiv:1808.09346v1, introduction line 76, reporting Falconer (1985). -/
-def falconer1985GeneralSufficiency : Prop :=
-  ∀ d : ℕ, 2 ≤ d → ∀ E : Set (EuclideanSpace ℝ (Fin d)), IsCompact E →
-    ((d : ℝ≥0∞) + 1) / 2 < dimH E → 0 < volume (FalconerDistanceSet.distanceSet E)
 
 /-- **Wolff's planar distance set condition, as a proposition.** The proposition that every
 compact set $E \subseteq \mathbb{R}^2$ with Hausdorff dimension greater than $4/3$ has a distance
@@ -80,13 +72,6 @@ Lebesgue measure.
 Source: optimization catalogue C34a, GIOW (2018) upper row. -/
 def upperBound_GIOW2018 : Prop :=
   FalconerDistanceSet.planarDistanceThreshold ≤ (5 : ℝ≥0∞) / 4
-
-/-- **Falconer's distance set theorem.** For every integer $d \ge 2$ and every compact set
-$E \subseteq \mathbb{R}^d$ whose Hausdorff dimension is strictly greater than $(d+1)/2$, the
-distance set $\{\|x - y\| : x, y \in E\}$ has positive one-dimensional Lebesgue measure.
-
-Source: GIOW, arXiv:1808.09346v1, line 76, reporting Falconer (1985). -/
-theorem_wanted falconer1985GeneralSufficiency_holds : falconer1985GeneralSufficiency
 
 /-- **Wolff's planar distance set theorem.** Every compact set $E \subseteq \mathbb{R}^2$ with
 Hausdorff dimension greater than $4/3$ has a distance set $\{|x - y| : x, y \in E\}$ of positive

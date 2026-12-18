@@ -307,12 +307,8 @@ theorem stronglyKConsistent_two_iff {X D : Type*} [DecidableEq X] {P : BinaryCSP
         have hsupp : ∀ x, (Function.update (fun _ => none) e.1 (some a) x).isSome ↔
             x ∈ ({e.1} : Finset X) := by
           intro x
-          by_cases hx : x = e.1
-          · subst hx
-            rw [Function.update_self]
-            exact iff_of_true rfl (Finset.mem_singleton_self e.1)
-          · rw [Function.update_of_ne hx]
-            exact iff_of_false (by simp) (by simp only [Finset.mem_singleton]; exact hx)
+          rw [Function.pred_update (fun ⦃_⦄ (o : Option D) => o.isSome = true)]
+          simp
         have hsing : IsPartialSolution P dom
             (Function.update (fun _ => none) e.1 (some a)) :=
           sc_a_singleton_partial hnode ha
@@ -531,22 +527,11 @@ private theorem sc_b_extend_support {X D : Type*} [DecidableEq X] [Fintype X]
       have hsup_upd :
           ∀ x, ((Function.update τ y (some b)) x).isSome ↔ (d x : ℕ) < m + 1 := by
         intro x
-        by_cases hxy : x = y
-        · subst hxy
-          rw [Function.update_self, hdy]
-          exact iff_of_true (by simp) (Nat.lt_add_one_of_le (Nat.le_refl m))
-        · rw [Function.update_of_ne hxy, hsupp x]
-          constructor
-          · intro hh
-            exact Nat.lt_add_one_of_lt hh
-          · intro hh
-            by_cases hle : (d x : ℕ) < m
-            · exact hle
-            · exfalso
-              have heq : (d x : ℕ) = m :=
-                Nat.le_antisymm (Nat.le_of_lt_add_one hh) (Nat.le_of_not_lt hle)
-              have hfin : d x = d y := Fin.ext (by rw [heq, hdy])
-              exact hxy (d.injective hfin)
+        have hpos : x = y ↔ (d x : ℕ) = m := by
+          rw [← d.injective.eq_iff, Fin.ext_iff, hdy]
+        rw [Function.pred_update (fun ⦃_⦄ (o : Option D) => o.isSome = true)]
+        simp [ne_eq, hpos, hsupp x]
+        omega
       obtain ⟨τ', hτ', hsupp'', hsub⟩ := ih (m := m + 1) hsup_upd hbτ
       have heq : m + 1 + t = m + (t + 1) := by rw [Nat.add_assoc, Nat.add_comm 1 t]
       refine ⟨τ', hτ', ?_, fun x a hax => hsub x _ ?_⟩

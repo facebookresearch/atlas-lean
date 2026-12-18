@@ -125,7 +125,7 @@ lemma ons_weightedSpinEdgeCoefficient_eq_decorated
 
 lemma ons_decoratedOriginalWeight_biUnion
     {L : ℕ} [Fact (2 < L)]
-    {iota : Type} [Fintype iota] [DecidableEq iota]
+    {iota : Type} [Fintype iota]
     (weight : Sym2 (ZMod L × ZMod L) → ℂ)
     (D : ons_DecoratedEvenSubgraph L)
     (piece : iota → Finset (Sym2 (ons_Dart L)))

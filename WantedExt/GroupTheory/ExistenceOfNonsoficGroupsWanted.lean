@@ -72,7 +72,7 @@ a preprint, Chapter 3 (not read; unverified), Theorem 1.1.
 https://cdn.openai.com/pdf/ten-proofs-oai.pdf
 
 Source: OpenAI's formal development `openai/ten-proofs` (revision 94bc0feb), an unrefereed
-development.
+development (not read; unverified).
 -/
 public theorem_wanted NonsoficGroupExistence_holds : NonsoficGroupExistence
 

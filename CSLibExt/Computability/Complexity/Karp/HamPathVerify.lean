@@ -666,6 +666,20 @@ theorem cmpN_run {src sv c : K} {cb rs nx : Bool → Lab}
 
 /-! ### Validation -/
 
+/-- **Cases of reading a unary length.** For every bit list $l$, either no unary length can be
+read from $l$, or there are $u \in \mathbb{N}$ and a bit list $r$ such that the unary length read
+from $l$ is $u$ with rest $r$, $l$ consists of $u$ copies of `true`, then `false`, then $r$, and
+$|l| = u + 1 + |r|$. -/
+private theorem readUnaryLength_cases (l : List Bool) :
+    readUnaryLength l = none ∨ ∃ u r, readUnaryLength l = some (u, r) ∧
+      l = List.replicate u true ++ false :: r ∧ l.length = u + 1 + r.length := by
+  cases h : readUnaryLength l with
+  | none => exact .inl rfl
+  | some p =>
+      obtain ⟨u, r⟩ := p
+      have hx := (readUnaryLength_eq_some_iff _ _ _).1 h
+      exact .inr ⟨u, r, rfl, hx, by rw [hx]; simp; omega⟩
+
 /-- **The edge-list check of the Hamiltonian-path verifier.** Let $r$ and $acc$ be bit lists, and
 let the stacks $St$ hold $r$ on the input stack $X$ and the reverse of $acc$ on the save stack
 $E$. Started at the label $\mathsf{vE}$ with any flag value, the verifier reaches within at most
@@ -693,44 +707,34 @@ theorem valE_run : ∀ (r acc : List Bool) (v : Bool) (St : ∀ _ : K, List Sym)
     funext k; cases k <;> simp_all
   have hpos : 1 ≤ r.length := List.length_pos_of_ne_nil hr
   rw [ite_eq_right (by rw [hX]; simpa using hr)] at h₀
-  cases h₁ : readUnaryLength r with
-  | none =>
-      obtain ⟨v₁, S₁, r₁⟩ := skipU_none (src := .X) (dst := .E) (self := .vEU) (next := .vEV) rfl
-        (by decide) r v₀ St h₁ hX
-      rw [Karp.decodeEs_of_none hr h₁]
-      exact ⟨v₁, S₁, ((h₀.le le_rfl).trans r₁).mono (by omega), by simp⟩
-  | some p =>
-      obtain ⟨u, r₁⟩ := p
-      have hx₁ := (readUnaryLength_eq_some_iff _ _ _).1 h₁
-      have hl₁ : r.length = u + 1 + r₁.length := by rw [hx₁]; simp; omega
-      obtain ⟨v₁, run₁⟩ := skipU_run (src := .X) (dst := .E) (self := .vEU) (next := .vEV) rfl
-        (by decide) u r₁ v₀ St (by rw [hX, hx₁])
-      set St₁ := update (update St .X (r₁.map Sym.bit)) .E
-        ((List.replicate u true ++ [false]).reverse.map Sym.bit ++ St .E) with hSt₁
-      cases h₂ : readUnaryLength r₁ with
-      | none =>
-          obtain ⟨v₂, S₂, run₂⟩ := skipU_none (src := .X) (dst := .E) (self := .vEV) (next := .vE)
-            rfl (by decide) r₁ v₁ St₁ h₂ (by simp [hSt₁])
-          rw [Karp.decodeEs_of_some_none h₁ h₂]
-          exact ⟨v₂, S₂, (((h₀.le le_rfl).trans (run₁.le le_rfl)).trans run₂).mono (by omega),
-            by simp⟩
-      | some q =>
-          obtain ⟨u', r₂⟩ := q
-          have hx₂ := (readUnaryLength_eq_some_iff _ _ _).1 h₂
-          have hl₂ : r₁.length = u' + 1 + r₂.length := by rw [hx₂]; simp; omega
-          obtain ⟨v₂, run₂⟩ := skipU_run (src := .X) (dst := .E) (self := .vEV) (next := .vE) rfl
-            (by decide) u' r₂ v₁ St₁ (by simp [hSt₁, hx₂])
-          set St₂ := update (update St₁ .X (r₂.map Sym.bit)) .E
-            ((List.replicate u' true ++ [false]).reverse.map Sym.bit ++ St₁ .E) with hSt₂
-          obtain ⟨v₃, S₃, run₃, hF₃⟩ := ih r₂.length (by omega) r₂ rfl
-            (acc ++ (List.replicate u true ++ [false]) ++ (List.replicate u' true ++ [false]))
-            v₂ St₂ (by simp [hSt₂]) (by simp [hSt₂, hSt₁, hE])
-          rw [Karp.decodeEs_of_some_some h₁ h₂, Option.isSome_map]
-          refine ⟨v₃, S₃, ((((h₀.le le_rfl).trans (run₁.le le_rfl)).trans
-            (run₂.le le_rfl)).trans run₃).mono (by omega), fun h => ?_⟩
-          rw [hF₃ h, hSt₂, hSt₁, update_update_update_update (by decide),
-            update_update_update_update (by decide), hx₁, hx₂]
-          simp
+  obtain h₁ | ⟨u, r₁, h₁, hx₁, hl₁⟩ := readUnaryLength_cases r
+  · obtain ⟨v₁, S₁, r₁⟩ := skipU_none (src := .X) (dst := .E) (self := .vEU) (next := .vEV) rfl
+      (by decide) r v₀ St h₁ hX
+    rw [Karp.decodeEs_of_none hr h₁]
+    exact ⟨v₁, S₁, ((h₀.le le_rfl).trans r₁).mono (by omega), by simp⟩
+  obtain ⟨v₁, run₁⟩ := skipU_run (src := .X) (dst := .E) (self := .vEU) (next := .vEV) rfl
+    (by decide) u r₁ v₀ St (by rw [hX, hx₁])
+  set St₁ := update (update St .X (r₁.map Sym.bit)) .E
+    ((List.replicate u true ++ [false]).reverse.map Sym.bit ++ St .E) with hSt₁
+  obtain h₂ | ⟨u', r₂, h₂, hx₂, hl₂⟩ := readUnaryLength_cases r₁
+  · obtain ⟨v₂, S₂, run₂⟩ := skipU_none (src := .X) (dst := .E) (self := .vEV) (next := .vE)
+      rfl (by decide) r₁ v₁ St₁ h₂ (by simp [hSt₁])
+    rw [Karp.decodeEs_of_some_none h₁ h₂]
+    exact ⟨v₂, S₂, (((h₀.le le_rfl).trans (run₁.le le_rfl)).trans run₂).mono (by omega),
+      by simp⟩
+  obtain ⟨v₂, run₂⟩ := skipU_run (src := .X) (dst := .E) (self := .vEV) (next := .vE) rfl
+    (by decide) u' r₂ v₁ St₁ (by simp [hSt₁, hx₂])
+  set St₂ := update (update St₁ .X (r₂.map Sym.bit)) .E
+    ((List.replicate u' true ++ [false]).reverse.map Sym.bit ++ St₁ .E) with hSt₂
+  obtain ⟨v₃, S₃, run₃, hF₃⟩ := ih r₂.length (by omega) r₂ rfl
+    (acc ++ (List.replicate u true ++ [false]) ++ (List.replicate u' true ++ [false]))
+    v₂ St₂ (by simp [hSt₂]) (by simp [hSt₂, hSt₁, hE])
+  rw [Karp.decodeEs_of_some_some h₁ h₂, Option.isSome_map]
+  refine ⟨v₃, S₃, ((((h₀.le le_rfl).trans (run₁.le le_rfl)).trans
+    (run₂.le le_rfl)).trans run₃).mono (by omega), fun h => ?_⟩
+  rw [hF₃ h, hSt₂, hSt₁, update_update_update_update (by decide),
+    update_update_update_update (by decide), hx₁, hx₂]
+  simp
 
 /-- **The witness check of the Hamiltonian-path verifier.** Let $w$ and $acc$ be bit lists, and
 let the stacks $St$ hold $w$ on the witness stack $W$ and the reverse of $acc$ on the save stack
@@ -758,27 +762,22 @@ theorem valW_run : ∀ (w acc : List Bool) (v : Bool) (St : ∀ _ : K, List Sym)
     funext k; cases k <;> simp_all
   have hpos : 1 ≤ w.length := List.length_pos_of_ne_nil hw
   rw [ite_eq_right (by rw [hW]; simpa using hw)] at h₀
-  cases h₁ : readUnaryLength w with
-  | none =>
-      obtain ⟨v₁, S₁, r₁⟩ := skipU_none (src := .W) (dst := .Z) (self := .vWU) (next := .vW) rfl
-        (by decide) w v₀ St h₁ hW
-      rw [decodeW_of_none hw h₁]
-      exact ⟨v₁, S₁, ((h₀.le le_rfl).trans r₁).mono (by omega), by simp⟩
-  | some p =>
-      obtain ⟨u, r₁⟩ := p
-      have hx₁ := (readUnaryLength_eq_some_iff _ _ _).1 h₁
-      have hl₁ : w.length = u + 1 + r₁.length := by rw [hx₁]; simp; omega
-      obtain ⟨v₁, run₁⟩ := skipU_run (src := .W) (dst := .Z) (self := .vWU) (next := .vW) rfl
-        (by decide) u r₁ v₀ St (by rw [hW, hx₁])
-      set St₁ := update (update St .W (r₁.map Sym.bit)) .Z
-        ((List.replicate u true ++ [false]).reverse.map Sym.bit ++ St .Z) with hSt₁
-      obtain ⟨v₂, S₂, run₂, hF₂⟩ := ih r₁.length (by omega) r₁ rfl
-        (acc ++ (List.replicate u true ++ [false])) v₁ St₁ (by simp [hSt₁]) (by simp [hSt₁, hZ])
-      rw [decodeW_of_some h₁, Option.isSome_map]
-      refine ⟨v₂, S₂, (((h₀.le le_rfl).trans (run₁.le le_rfl)).trans run₂).mono (by omega),
-        fun h => ?_⟩
-      rw [hF₂ h, hSt₁, update_update_update_update (by decide), hx₁]
-      simp
+  obtain h₁ | ⟨u, r₁, h₁, hx₁, hl₁⟩ := readUnaryLength_cases w
+  · obtain ⟨v₁, S₁, r₁⟩ := skipU_none (src := .W) (dst := .Z) (self := .vWU) (next := .vW) rfl
+      (by decide) w v₀ St h₁ hW
+    rw [decodeW_of_none hw h₁]
+    exact ⟨v₁, S₁, ((h₀.le le_rfl).trans r₁).mono (by omega), by simp⟩
+  obtain ⟨v₁, run₁⟩ := skipU_run (src := .W) (dst := .Z) (self := .vWU) (next := .vW) rfl
+    (by decide) u r₁ v₀ St (by rw [hW, hx₁])
+  set St₁ := update (update St .W (r₁.map Sym.bit)) .Z
+    ((List.replicate u true ++ [false]).reverse.map Sym.bit ++ St .Z) with hSt₁
+  obtain ⟨v₂, S₂, run₂, hF₂⟩ := ih r₁.length (by omega) r₁ rfl
+    (acc ++ (List.replicate u true ++ [false])) v₁ St₁ (by simp [hSt₁]) (by simp [hSt₁, hZ])
+  rw [decodeW_of_some h₁, Option.isSome_map]
+  refine ⟨v₂, S₂, (((h₀.le le_rfl).trans (run₁.le le_rfl)).trans run₂).mono (by omega),
+    fun h => ?_⟩
+  rw [hF₂ h, hSt₁, update_update_update_update (by decide), hx₁]
+  simp
 
 /-! ### The scans -/
 
@@ -1167,45 +1166,30 @@ theorem run (x w : List Bool) (v : Bool) (St : ∀ _ : K, List Sym)
   have hZ : St .Z = [] := h0 .Z (by decide) (by decide)
   have hR : St .R = [] := h0 .R (by decide) (by decide)
   have hQ : St .Q = [] := h0 .Q (by decide) (by decide)
-  cases h₁ : readUnaryLength x with
-  | none =>
-      obtain ⟨v', S', r⟩ := readU_none (src := .X) (c := .S) (self := .rdS) (next := .rdT) rfl
-        (by decide) x v St h₁ hX
-      rw [hamCheck_of_decodeP (by simp [Path.decodeP, h₁])]
-      exact ⟨v', S', r.mono (by nlinarith)⟩
-  | some p =>
-  obtain ⟨s, r₁⟩ := p
-  have hx₁ := (readUnaryLength_eq_some_iff _ _ _).1 h₁
+  obtain h₁ | ⟨s, r₁, h₁, hx₁, hl₁⟩ := readUnaryLength_cases x
+  · obtain ⟨v', S', r⟩ := readU_none (src := .X) (c := .S) (self := .rdS) (next := .rdT) rfl
+      (by decide) x v St h₁ hX
+    rw [hamCheck_of_decodeP (by simp [Path.decodeP, h₁])]
+    exact ⟨v', S', r.mono (by nlinarith)⟩
   obtain ⟨v₁, run₁⟩ := readU_run (src := .X) (c := .S) (self := .rdS) (next := .rdT) rfl
     (by decide) s 0 r₁ v St (by rw [hX, hx₁]) (by simp [hS])
   set St₁ := update (update St .X (r₁.map Sym.bit)) .S (cnt (Sym.bit true) (s + 0)) with hSt₁
-  have hl₁ : x.length = s + 1 + r₁.length := by rw [hx₁]; simp; omega
-  cases h₂ : readUnaryLength r₁ with
-  | none =>
-      obtain ⟨v', S', r⟩ := readU_none (src := .X) (c := .T) (self := .rdT) (next := .rdN) rfl
-        (by decide) r₁ v₁ St₁ h₂ (by simp [hSt₁])
-      rw [hamCheck_of_decodeP (by simp [Path.decodeP, h₁, h₂])]
-      exact ⟨v', S', ((run₁.le le_rfl).trans r).mono (by nlinarith)⟩
-  | some p =>
-  obtain ⟨t, r₂⟩ := p
-  have hx₂ := (readUnaryLength_eq_some_iff _ _ _).1 h₂
+  obtain h₂ | ⟨t, r₂, h₂, hx₂, hl₂⟩ := readUnaryLength_cases r₁
+  · obtain ⟨v', S', r⟩ := readU_none (src := .X) (c := .T) (self := .rdT) (next := .rdN) rfl
+      (by decide) r₁ v₁ St₁ h₂ (by simp [hSt₁])
+    rw [hamCheck_of_decodeP (by simp [Path.decodeP, h₁, h₂])]
+    exact ⟨v', S', ((run₁.le le_rfl).trans r).mono (by nlinarith)⟩
   obtain ⟨v₂, run₂⟩ := readU_run (src := .X) (c := .T) (self := .rdT) (next := .rdN) rfl
     (by decide) t 0 r₂ v₁ St₁ (by simp [hSt₁, hx₂]) (by simp [hSt₁, hT])
   set St₂ := update (update St₁ .X (r₂.map Sym.bit)) .T (cnt (Sym.bit true) (t + 0)) with hSt₂
-  have hl₂ : r₁.length = t + 1 + r₂.length := by rw [hx₂]; simp; omega
-  cases h₃ : readUnaryLength r₂ with
-  | none =>
-      obtain ⟨v', S', r⟩ := readU_none (src := .X) (c := .N) (self := .rdN) (next := .vE) rfl
-        (by decide) r₂ v₂ St₂ h₃ (by simp [hSt₂])
-      rw [hamCheck_of_decodeP (by simp [Path.decodeP, Karp.decodeE, h₁, h₂, h₃])]
-      exact ⟨v', S', (((run₁.le le_rfl).trans (run₂.le le_rfl)).trans r).mono (by nlinarith)⟩
-  | some p =>
-  obtain ⟨n, r₃⟩ := p
-  have hx₃ := (readUnaryLength_eq_some_iff _ _ _).1 h₃
+  obtain h₃ | ⟨n, r₃, h₃, hx₃, hl₃⟩ := readUnaryLength_cases r₂
+  · obtain ⟨v', S', r⟩ := readU_none (src := .X) (c := .N) (self := .rdN) (next := .vE) rfl
+      (by decide) r₂ v₂ St₂ h₃ (by simp [hSt₂])
+    rw [hamCheck_of_decodeP (by simp [Path.decodeP, Karp.decodeE, h₁, h₂, h₃])]
+    exact ⟨v', S', (((run₁.le le_rfl).trans (run₂.le le_rfl)).trans r).mono (by nlinarith)⟩
   obtain ⟨v₃, run₃⟩ := readU_run (src := .X) (c := .N) (self := .rdN) (next := .vE) rfl
     (by decide) n 0 r₃ v₂ St₂ (by simp [hSt₂, hx₃]) (by simp [hSt₂, hSt₁, hN])
   set St₃ := update (update St₂ .X (r₃.map Sym.bit)) .N (cnt (Sym.bit true) (n + 0)) with hSt₃
-  have hl₃ : r₂.length = n + 1 + r₃.length := by rw [hx₃]; simp; omega
   obtain ⟨v₄, S₄, run₄, hF₄⟩ := valE_run r₃ [] v₃ St₃ (by simp [hSt₃])
     (by simp [hSt₃, hSt₂, hSt₁, hE])
   have run₀₃ := ((run₁.le le_rfl).trans (run₂.le le_rfl)).trans (run₃.le le_rfl)

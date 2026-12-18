@@ -153,23 +153,35 @@ private theorem prefCount_succ {n : ℕ} (α : Fin n → ℕ) (s : ℕ) :
   change (Finset.univ.filter (fun i => α i ≤ s + 1)).card = a.card + b.card
   rw [he, Finset.card_union_of_disjoint hd]
 
+private theorem rank_lt_prefCount_iff {n : ℕ} {α : Fin n → ℕ} (hm : Monotone α)
+    (i : Fin n) (s : ℕ) : i.val < prefCount α s ↔ α i ≤ s := by
+  constructor
+  · intro h
+    by_contra! hi
+    have hsub : (Finset.univ.filter fun j => α j ≤ s) ⊆ Finset.Iio i := by
+      intro j hj
+      rw [Finset.mem_Iio]
+      exact lt_of_not_ge fun hij => hi.not_ge ((hm hij).trans (Finset.mem_filter.mp hj).2)
+    have hc : prefCount α s ≤ i.val := by
+      simpa [prefCount] using Finset.card_le_card hsub
+    exact (not_le_of_gt h) hc
+  · intro hi
+    have hsub : Finset.Iic i ⊆ Finset.univ.filter (fun j => α j ≤ s) := by
+      intro j hj
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hm (Finset.mem_Iic.mp hj)).trans hi⟩
+    have hc : i.val + 1 ≤ prefCount α s := by
+      simpa [prefCount] using Finset.card_le_card hsub
+    omega
+
 private theorem prefCount_before_le {n : ℕ} {α : Fin n → ℕ} (hm : Monotone α)
     (i : Fin n) (hi : 1 ≤ α i) : prefCount α (α i - 1) ≤ i.val := by
-  have hs : (Finset.univ.filter fun j => α j ≤ α i - 1) ⊆ Finset.Iio i := by
-    intro j hj
-    have hj' := (Finset.mem_filter.mp hj).2
-    rw [Finset.mem_Iio]
-    by_contra! hij
-    have ht := hm hij
-    omega
-  simpa [prefCount] using Finset.card_le_card hs
+  by_contra! h
+  have := (rank_lt_prefCount_iff hm i (α i - 1)).mp h
+  omega
 
 private theorem rank_le_prefCount {n : ℕ} {α : Fin n → ℕ} (hm : Monotone α) (i : Fin n) :
-    i.val + 1 ≤ prefCount α (α i) := by
-  have hs : Finset.Iic i ⊆ Finset.univ.filter (fun j => α j ≤ α i) := by
-    intro j hj
-    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hm (Finset.mem_Iic.mp hj)⟩
-  simpa [prefCount] using Finset.card_le_card hs
+    i.val + 1 ≤ prefCount α (α i) :=
+  (rank_lt_prefCount_iff hm i (α i)).mpr le_rfl
 
 private def pathChunk {n : ℕ} (α : Fin n → ℕ) (s : ℕ) : List Bool :=
   List.replicate (equalCount α s) true ++ [false]
@@ -245,26 +257,6 @@ private theorem preferencePath_upIndex {n : ℕ} {α : Fin n → ℕ}
   rw [hl, List.getD_append_right _ _ _ _ hle]
   rw [pathChunk, List.append_assoc, List.getD_append _ _ _ _ (by simpa using hlt)]
   exact List.getD_replicate true hlt
-
-private theorem rank_lt_prefCount_iff {n : ℕ} {α : Fin n → ℕ} (hm : Monotone α)
-    (i : Fin n) (s : ℕ) : i.val < prefCount α s ↔ α i ≤ s := by
-  constructor
-  · intro h
-    by_contra! hi
-    have hsub : (Finset.univ.filter fun j => α j ≤ s) ⊆ Finset.Iio i := by
-      intro j hj
-      rw [Finset.mem_Iio]
-      exact lt_of_not_ge fun hij => hi.not_ge ((hm hij).trans (Finset.mem_filter.mp hj).2)
-    have hc : prefCount α s ≤ i.val := by
-      simpa [prefCount] using Finset.card_le_card hsub
-    exact (not_le_of_gt h) hc
-  · intro hi
-    have hsub : Finset.Iic i ⊆ Finset.univ.filter (fun j => α j ≤ s) := by
-      intro j hj
-      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hm (Finset.mem_Iic.mp hj)).trans hi⟩
-    have hc : i.val + 1 ≤ prefCount α s := by
-      simpa [prefCount] using Finset.card_le_card hsub
-    omega
 
 private theorem prefCount_le_size {n : ℕ} (α : Fin n → ℕ) (s : ℕ) : prefCount α s ≤ n := by
   simpa [prefCount] using Finset.card_le_card
@@ -541,21 +533,28 @@ private theorem parkedPrefix_done {n k : ℕ} {α : Fin n → ℕ}
   unfold parkedPrefix
   simp [hr]
 
-private theorem park_good_block {n k i j : ℕ} {α : Fin n → ℕ}
-    (ha : ∀ a, 1 ≤ α a ∧ α a ≤ n) (hm : Monotone α) (hj : GoodIndex α j)
-    (hshort : j ≤ i + k + 1) {occ : List ℕ}
-    (hocc : parkedPrefix α k i = some occ) (hinside : OccupiedIn i occ)
-    (hlen : occ.length = i) (hij : i ≤ j) :
-    ∃ out, parkedPrefix α k j = some out ∧ OccupiedIn j out ∧ out.length = j := by
-  have hjn := goodIndex_le hj
-  have hinj : OccupiedIn j occ := ⟨hinside.1, fun s hs => by
+/-- **Parking the cars after a filled prefix.** Let every preference of `α` lie in `1..n`, let
+`i ≤ m ≤ n`, and suppose the first `i` cars park in the list of spots `occ`, which has length `i`
+and no repeated spots, all in `1..i`, and satisfies `P`. Suppose that for every `t` with
+`i ≤ t < m`, whenever the first `t` cars park in a list `prev` of length `t` with no repeated
+spots, all in `1..m`, that contains every spot in `1..i` and satisfies `P`, car `t` (counting
+from `0`) obtains a spot `s ≤ m` with `P (s :: prev)`. Then the first `m` cars park in a list of
+length `m` with no repeated spots, all in `1..m`, that satisfies `P`. -/
+private theorem parkedPrefix_extend {n k i m : ℕ} {α : Fin n → ℕ}
+    (ha : ∀ a, 1 ≤ α a ∧ α a ≤ n) (P : List ℕ → Prop) (him : i ≤ m) (hmn : m ≤ n)
+    {occ : List ℕ} (hocc : parkedPrefix α k i = some occ) (hinside : OccupiedIn i occ)
+    (hlen : occ.length = i) (hP : P occ)
+    (hstep : ∀ t (ht : t < n), i ≤ t → t < m → ∀ prev, parkedPrefix α k t = some prev →
+      OccupiedIn m prev → prev.length = t → (∀ s, 1 ≤ s → s ≤ i → s ∈ prev) → P prev →
+      ∃ s, naplesSpot n k prev (α ⟨t, ht⟩) = some s ∧ s ≤ m ∧ P (s :: prev)) :
+    ∃ out, parkedPrefix α k m = some out ∧ OccupiedIn m out ∧ out.length = m ∧ P out := by
+  have hstart : ∃ out, parkedPrefix α k i = some out ∧ OccupiedIn m out ∧
+      out.length = i ∧ P out ∧ ∀ s, 1 ≤ s → s ≤ i → s ∈ out := by
+    refine ⟨occ, hocc, ⟨hinside.1, fun s hs => ?_⟩, hlen, hP, fills_of_length hinside hlen⟩
     obtain ⟨hp, hi⟩ := Finset.mem_Icc.mp (hinside.2 s hs)
-    exact Finset.mem_Icc.mpr ⟨hp, hi.trans hij⟩⟩
-  have keep : ∀ t, i ≤ t → t ≤ j → ∃ out, parkedPrefix α k t = some out ∧
-      OccupiedIn j out ∧ out.length = t ∧ ∀ s, 1 ≤ s → s ≤ i → s ∈ out := by
-    have hstart : ∃ out, parkedPrefix α k i = some out ∧ OccupiedIn j out ∧
-        out.length = i ∧ ∀ s, 1 ≤ s → s ≤ i → s ∈ out :=
-      ⟨occ, hocc, hinj, hlen, fills_of_length hinside hlen⟩
+    exact Finset.mem_Icc.mpr ⟨hp, hi.trans him⟩
+  have keep : ∀ t, i ≤ t → t ≤ m → ∃ out, parkedPrefix α k t = some out ∧
+      OccupiedIn m out ∧ out.length = t ∧ P out ∧ ∀ s, 1 ≤ s → s ≤ i → s ∈ out := by
     intro t
     induction t with
     | zero =>
@@ -564,38 +563,55 @@ private theorem park_good_block {n k i j : ℕ} {α : Fin n → ℕ}
       rw [he]
       exact hstart
     | succ t ih =>
-      intro hit htj
+      intro hit htm
       by_cases he : t + 1 = i
       · rw [he]
         exact hstart
-      · obtain ⟨prev, hprev, hin, hlen', hfilled⟩ := ih (by omega) (by omega)
-        let a : Fin n := ⟨t, by omega⟩
-        have hαj : α a ≤ j := goodIndex_prefix hm hj a (by change t < j; omega)
-        obtain ⟨s, his, hsp, hsj, hsfree⟩ := exists_free_between hin (by omega) hfilled
-        have hreach : α a - k ≤ s := by omega
-        have hpick := naplesSpot_spec k prev (ha a)
-        cases hsel : naplesSpot n k prev (α a) with
-        | none =>
-          rw [hsel] at hpick
-          exact (not_lt_of_ge hreach (hpick s hsp (hsj.trans hjn) hsfree)).elim
-        | some q =>
-          rw [hsel] at hpick
-          obtain ⟨⟨hqp, _, hqfree⟩, _, hback, hfwd⟩ := hpick
-          have hqj : q ≤ j := by
-            by_cases hle : s ≤ α a
-            · exact (hback s hsp (hsj.trans hjn) hsfree hreach hle).2.trans hαj
-            · exact (hfwd s hsp (hsj.trans hjn) hsfree (Nat.lt_of_not_ge hle)).trans hsj
-          refine ⟨q :: prev, ?_, ⟨hin.1.cons hqfree, ?_⟩, ?_, ?_⟩
-          · change parkedPrefix α k (a.val + 1) = _
-            rw [parkedPrefix_succ, show a.val = t from rfl, hprev]
-            simp [hsel]
-          · intro s hs
-            rcases List.mem_cons.mp hs with rfl | hs
-            · exact Finset.mem_Icc.mpr ⟨hqp, hqj⟩
-            · exact hin.2 _ hs
-          · simp [hlen']
-          · exact fun s hs hsi => List.mem_cons_of_mem _ (hfilled s hs hsi)
-  obtain ⟨out, hr, ho, hl, _⟩ := keep j hij le_rfl
+      obtain ⟨prev, hprev, hin, hlen', hPprev, hfilled⟩ := ih (by omega) (by omega)
+      let a : Fin n := ⟨t, by omega⟩
+      obtain ⟨s, hsel, hsm, hPs⟩ := hstep t a.isLt (by omega) (by omega) prev hprev hin hlen'
+        hfilled hPprev
+      have hspec := naplesSpot_spec k prev (ha a)
+      rw [hsel] at hspec
+      obtain ⟨⟨hs₁, _, hsfree⟩, _⟩ := hspec
+      refine ⟨s :: prev, ?_, ⟨hin.1.cons hsfree, ?_⟩, by simp [hlen'], hPs, ?_⟩
+      · change parkedPrefix α k (a.val + 1) = _
+        rw [parkedPrefix_succ, show a.val = t from rfl, hprev]
+        simp [a, hsel]
+      · intro x hx
+        rcases List.mem_cons.mp hx with rfl | hx
+        · exact Finset.mem_Icc.mpr ⟨hs₁, hsm⟩
+        · exact hin.2 _ hx
+      · exact fun x hx hxi => List.mem_cons_of_mem _ (hfilled x hx hxi)
+  obtain ⟨out, hr, ho, hl, hPo, _⟩ := keep m him le_rfl
+  exact ⟨out, hr, ho, hl, hPo⟩
+
+private theorem park_good_block {n k i j : ℕ} {α : Fin n → ℕ}
+    (ha : ∀ a, 1 ≤ α a ∧ α a ≤ n) (hm : Monotone α) (hj : GoodIndex α j)
+    (hshort : j ≤ i + k + 1) {occ : List ℕ}
+    (hocc : parkedPrefix α k i = some occ) (hinside : OccupiedIn i occ)
+    (hlen : occ.length = i) (hij : i ≤ j) :
+    ∃ out, parkedPrefix α k j = some out ∧ OccupiedIn j out ∧ out.length = j := by
+  have hjn := goodIndex_le hj
+  obtain ⟨out, hr, ho, hl, _⟩ := parkedPrefix_extend ha (fun _ => True) hij hjn hocc hinside
+    hlen trivial (fun t ht _ htj prev _ hin hlen' hfilled _ => by
+      let a : Fin n := ⟨t, ht⟩
+      have hαj : α a ≤ j := goodIndex_prefix hm hj a htj
+      obtain ⟨s, his, hsp, hsj, hsfree⟩ := exists_free_between hin (by omega) hfilled
+      have hreach : α a - k ≤ s := by omega
+      have hpick := naplesSpot_spec k prev (ha a)
+      cases hsel : naplesSpot n k prev (α a) with
+      | none =>
+        rw [hsel] at hpick
+        exact (not_lt_of_ge hreach (hpick s hsp (hsj.trans hjn) hsfree)).elim
+      | some q =>
+        rw [hsel] at hpick
+        obtain ⟨_, _, hback, hfwd⟩ := hpick
+        have hqj : q ≤ j := by
+          by_cases hle : s ≤ α a
+          · exact (hback s hsp (hsj.trans hjn) hsfree hreach hle).2.trans hαj
+          · exact (hfwd s hsp (hsj.trans hjn) hsfree (Nat.lt_of_not_ge hle)).trans hsj
+        exact ⟨q, rfl, hqj, trivial⟩)
   exact ⟨out, hr, ho, hl⟩
 
 private theorem long_gap_prevents_parking {n k i j : ℕ} {α : Fin n → ℕ}
@@ -605,33 +621,14 @@ private theorem long_gap_prevents_parking {n k i j : ℕ} {α : Fin n → ℕ}
     (hin : OccupiedIn i occ) (hlen : occ.length = i) : False := by
   have hjn := goodIndex_le hj
   have hα := hpark.1
-  have hfill := fills_of_length hin hlen
-  have hstart : ∃ out, parkedPrefix α k i = some out ∧ OccupiedIn n out ∧
-      out.length = i ∧ i + 1 ∉ out ∧ ∀ s, 1 ≤ s → s ≤ i → s ∈ out := by
-    refine ⟨occ, hocc, ⟨hin.1, ?_⟩, hlen, ?_, hfill⟩
-    · intro x hx
-      obtain ⟨hp, hi⟩ := Finset.mem_Icc.mp (hin.2 x hx)
-      exact Finset.mem_Icc.mpr ⟨hp, by omega⟩
-    · intro h
-      have := (Finset.mem_Icc.mp (hin.2 _ h)).2
-      omega
-  have keep : ∀ t, i ≤ t → t ≤ n → ∃ out, parkedPrefix α k t = some out ∧
-      OccupiedIn n out ∧ out.length = t ∧ i + 1 ∉ out ∧
-      ∀ s, 1 ≤ s → s ≤ i → s ∈ out := by
-    intro t
-    induction t with
-    | zero =>
-      intro hit _
-      have e : 0 = i := by omega
-      rw [e]
-      exact hstart
-    | succ t ih =>
-      intro hit htn
-      by_cases hstep : t + 1 = i
-      · rw [hstep]
-        exact hstart
-      obtain ⟨prev, hp, hprev, hcard, hfree, hfilled⟩ := ih (by omega) (by omega)
-      let a : Fin n := ⟨t, by omega⟩
+  have hfree₀ : i + 1 ∉ occ := by
+    intro h
+    have := (Finset.mem_Icc.mp (hin.2 _ h)).2
+    omega
+  obtain ⟨out, _, hfin, hlen', hmiss⟩ := parkedPrefix_extend hα (fun out => i + 1 ∉ out)
+    (show i ≤ n by omega) le_rfl hocc hin hlen hfree₀
+    (fun t ht hit _ prev hp hprev hcard hfilled hfree => by
+      let a : Fin n := ⟨t, ht⟩
       have hd := parkedPrefix_done hpark (t + 1)
       change (parkedPrefix α k (a.val + 1)).isSome at hd
       rw [parkedPrefix_succ, show a.val = t from rfl, hp] at hd
@@ -640,7 +637,7 @@ private theorem long_gap_prevents_parking {n k i j : ℕ} {α : Fin n → ℕ}
       | none => simp [hsel] at hd
       | some s =>
         rw [hsel] at hspec
-        obtain ⟨⟨hs₁, hs₂, hsfree⟩, hr, hback, _⟩ := hspec
+        obtain ⟨⟨_, hs₂, _⟩, hr, hback, _⟩ := hspec
         have hne : s ≠ i + 1 := by
           intro he
           by_cases hearly : t + 1 ≤ i + k + 1
@@ -674,17 +671,7 @@ private theorem long_gap_prevents_parking {n k i j : ℕ} {α : Fin n → ℕ}
             have := hm hba
             change i + k + 1 < α b at hb
             omega
-        refine ⟨s :: prev, ?_, ⟨hprev.1.cons hsfree, ?_⟩, by simp [hcard], ?_, ?_⟩
-        · change parkedPrefix α k (a.val + 1) = _
-          rw [parkedPrefix_succ, show a.val = t from rfl, hp]
-          simp [hsel]
-        · intro x hx
-          rcases List.mem_cons.mp hx with rfl | hx
-          · exact Finset.mem_Icc.mpr ⟨hs₁, hs₂⟩
-          · exact hprev.2 _ hx
-        · exact List.not_mem_cons_of_ne_of_not_mem (Ne.symm hne) hfree
-        · exact fun x hx hxi => List.mem_cons_of_mem _ (hfilled x hx hxi)
-  obtain ⟨out, _, hfin, hlen', hmiss, _⟩ := keep n (by omega) le_rfl
+        exact ⟨s, rfl, hs₂, List.not_mem_cons_of_ne_of_not_mem (Ne.symm hne) hfree⟩)
   exact hmiss (fills_of_length hfin hlen' _ (by omega) (by omega))
 
 private theorem good_prefixes_park {n k : ℕ} {α : Fin n → ℕ}

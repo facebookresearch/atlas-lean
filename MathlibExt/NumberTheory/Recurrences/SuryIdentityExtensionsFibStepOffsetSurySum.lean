@@ -80,6 +80,19 @@ private theorem lucasAtInt_natCast (j : ℕ) :
     lucasAtInt (j : ℤ) = (MetaMathlibExt.lucasNumber j : ℚ) := by
   simp [lucasAtInt]
 
+/-- Reflection formula for a difference of integer indices, over `ℚ`: for all integers
+`x` and `y`, `F_{x-y} = (-1)^{y-x+1} F_{y-x}`. -/
+private theorem fib_sub_swap_q (x y : ℤ) :
+    fibAtInt (x - y) = (-1 : ℚ) ^ (y - x + 1) * fibAtInt (y - x) := by
+  rw [← fib_neg_q, neg_sub]
+
+/-- Adding an even integer to the exponent does not change a power of `-1` over `ℚ`: for
+all integers `m` and `t`, `(-1)^{m+2t} = (-1)^m`. -/
+private theorem neg_one_zpow_add_two_mul (m t : ℤ) :
+    (-1 : ℚ) ^ (m + 2 * t) = (-1 : ℚ) ^ m := by
+  rw [zpow_add₀ (by norm_num : (-1 : ℚ) ≠ 0),
+    Even.neg_one_zpow (even_two_mul t), mul_one]
+
 /-- Catalan-type identity for Fibonacci numbers at integer indices: for all integers `a`,
 `b` and `c`, `F_{a+c} F_{b-c} - F_a F_b = (-1)^{b+c+1} F_{a+c-b} F_c`. Both sides
 satisfy the Fibonacci recurrence in `a`, so it suffices to check `a = 0` and `a = 1`,
@@ -92,14 +105,11 @@ private theorem fib_catalan (a b c : ℤ) :
       (-1 : ℚ) ^ (b + c + 1) * fibAtInt (x + c - b) * fibAtInt c with hP
   have h0 : P 0 := by
     simp only [hP]
-    have hneg : fibAtInt (c - b) = (-1 : ℚ) ^ (b - c + 1) * fibAtInt (b - c) := by
-      have h := fib_neg_q (b - c)
-      rwa [show -((b : ℤ) - c) = c - b by ring] at h
     have hpow : (-1 : ℚ) ^ (b + c + 1) * (-1 : ℚ) ^ (b - c + 1) = 1 := by
-      rw [← zpow_add₀ (by norm_num : (-1 : ℚ) ≠ 0)]
-      rw [show (b + c + 1) + (b - c + 1) = 2 * (b + 1) by ring]
-      exact Even.neg_one_zpow ⟨b + 1, by ring⟩
-    rw [show (0 : ℤ) + c = c by ring, fib_zero_q, hneg]
+      rw [← zpow_add₀ (by norm_num : (-1 : ℚ) ≠ 0),
+        show (b + c + 1) + (b - c + 1) = 0 + 2 * (b + 1) by ring,
+        neg_one_zpow_add_two_mul, zpow_zero]
+    rw [show (0 : ℤ) + c = c by ring, fib_zero_q, fib_sub_swap_q c b]
     linear_combination (-(fibAtInt c * fibAtInt (b - c))) * hpow
   have h1 : P 1 := by
     simp only [hP]
@@ -108,21 +118,16 @@ private theorem fib_catalan (a b c : ℤ) :
       have h := fib_add_q (b - c) c
       rwa [show (b : ℤ) - c + c = b by ring] at h
     have hneg : fibAtInt (1 + c - b) = (-1 : ℚ) ^ (b - c) * fibAtInt (b - c - 1) := by
-      have h := fib_neg_q (b - c - 1)
-      rw [show -((b : ℤ) - c - 1) = 1 + c - b by ring,
-        show (b : ℤ) - c - 1 + 1 = b - c by ring] at h
-      exact h
+      have h := fib_sub_swap_q (1 + c) b
+      rwa [show b - (1 + c) + 1 = b - c by ring, show b - (1 + c) = b - c - 1 by ring] at h
     have hpow : (-1 : ℚ) ^ (b + c + 1) * (-1 : ℚ) ^ (b - c) = -1 := by
-      rw [← zpow_add₀ (by norm_num : (-1 : ℚ) ≠ 0)]
-      rw [show (b + c + 1) + (b - c) = 2 * b + 1 by ring]
-      rw [zpow_add₀ (by norm_num : (-1 : ℚ) ≠ 0),
-        Even.neg_one_zpow (⟨b, by ring⟩ : Even (2 * b))]
-      simp
+      rw [← zpow_add₀ (by norm_num : (-1 : ℚ) ≠ 0),
+        show (b + c + 1) + (b - c) = 1 + 2 * b by ring, neg_one_zpow_add_two_mul, zpow_one]
     rw [hneg, show (1 : ℤ) + c = c + 1 by ring, fib_one_q]
     linear_combination -hadd - (fibAtInt (b - c - 1) * fibAtInt c) * hpow
-  have fwd : ∀ x : ℤ, P x → P (x + 1) → P (x + 2) := by
-    intro x hx hx1
-    simp only [hP] at hx hx1 ⊢
+  have step : ∀ x : ℤ, P (x + 1) → (P x ↔ P (x + 2)) := by
+    intro x hx1
+    simp only [hP] at hx1 ⊢
     have r1 := fib_add_two_q (x + c)
     have r2 := fib_add_two_q x
     have r3 := fib_add_two_q (x + c - b)
@@ -130,72 +135,32 @@ private theorem fib_catalan (a b c : ℤ) :
       show x + 1 + c = (x + c) + 1 by ring] at hx1
     rw [show x + 2 + c - b = (x + c - b) + 2 by ring,
       show x + 2 + c = (x + c) + 2 by ring]
-    linear_combination hx + hx1 + fibAtInt (b - c) * r1 - fibAtInt b * r2 -
-      ((-1 : ℚ) ^ (b + c + 1) * fibAtInt c) * r3
-  have bwd : ∀ x : ℤ, P (x + 1) → P (x + 2) → P x := by
-    intro x hx1 hx2
-    simp only [hP] at hx1 hx2 ⊢
-    have r1 := fib_add_two_q (x + c)
-    have r2 := fib_add_two_q x
-    have r3 := fib_add_two_q (x + c - b)
-    rw [show x + 1 + c - b = (x + c - b) + 1 by ring,
-      show x + 1 + c = (x + c) + 1 by ring] at hx1
-    rw [show x + 2 + c - b = (x + c - b) + 2 by ring,
-      show x + 2 + c = (x + c) + 2 by ring] at hx2
-    linear_combination hx2 - hx1 - fibAtInt (b - c) * r1 + fibAtInt b * r2 +
-      ((-1 : ℚ) ^ (b + c + 1) * fibAtInt c) * r3
-  have hnonneg : ∀ n : ℕ, P (n : ℤ) ∧ P ((n : ℤ) + 1) := by
-    intro n
-    induction n with
+    constructor
+    · intro hx
+      linear_combination hx + hx1 + fibAtInt (b - c) * r1 - fibAtInt b * r2 -
+        ((-1 : ℚ) ^ (b + c + 1) * fibAtInt c) * r3
+    · intro hx2
+      linear_combination hx2 - hx1 - fibAtInt (b - c) * r1 + fibAtInt b * r2 +
+        ((-1 : ℚ) ^ (b + c + 1) * fibAtInt c) * r3
+  have hpair : ∀ x : ℤ, P x ∧ P (x + 1) := by
+    intro x
+    induction x using Int.induction_on with
     | zero =>
-      have e0 : ((0 : ℕ) : ℤ) = 0 := by simp
-      rw [e0]
       refine ⟨h0, ?_⟩
-      have e1 : (0 : ℤ) + 1 = 1 := by ring
-      rw [e1]
+      rw [zero_add]
       exact h1
-    | succ n ih =>
-      have e1 : ((n + 1 : ℕ) : ℤ) = (n : ℤ) + 1 := by simp
-      rw [e1]
+    | succ i ih =>
       refine ⟨ih.2, ?_⟩
-      have e2 : (n : ℤ) + 1 + 1 = (n : ℤ) + 2 := by ring
-      rw [e2]
-      exact fwd _ ih.1 ih.2
-  have hneg : ∀ n : ℕ, P (-(n : ℤ)) ∧ P (-(n : ℤ) + 1) := by
-    intro n
-    induction n with
-    | zero =>
-      have e0 : (-((0 : ℕ) : ℤ)) = 0 := by simp
-      rw [e0]
-      refine ⟨h0, ?_⟩
-      have e1 : (0 : ℤ) + 1 = 1 := by ring
-      rw [e1]
-      exact h1
-    | succ n ih =>
-      have e1 : (-((n + 1 : ℕ) : ℤ)) = -(n : ℤ) - 1 := by push_cast; ring
-      rw [e1]
-      have e2 : -(n : ℤ) - 1 + 1 = -(n : ℤ) := by ring
-      rw [e2]
-      refine ⟨?_, ih.1⟩
-      have g1 : P (-(n : ℤ) - 1 + 1) := by
-        rw [e2]
+      rw [add_assoc, one_add_one_eq_two]
+      exact (step (i : ℤ) ih.2).mp ih.1
+    | pred i ih =>
+      rw [sub_add_cancel]
+      refine ⟨(step (-(i : ℤ) - 1) ?_).mpr ?_, ih.1⟩
+      · rw [sub_add_cancel]
         exact ih.1
-      have g2 : P (-(n : ℤ) - 1 + 2) := by
-        have e4 : -(n : ℤ) - 1 + 2 = -(n : ℤ) + 1 := by ring
-        rw [e4]
+      · rw [show -(i : ℤ) - 1 + 2 = -(i : ℤ) + 1 by ring]
         exact ih.2
-      exact bwd _ g1 g2
-  change P a
-  rcases lt_or_ge a 0 with ha | ha
-  · have hneg' : 0 ≤ -a := by omega
-    have ea : a = -(((-a).toNat : ℕ) : ℤ) := by
-      rw [Int.toNat_of_nonneg hneg']
-      simp
-    rw [ea]
-    exact (hneg ((-a).toNat)).1
-  · have ea : a = ((a.toNat : ℕ) : ℤ) := (Int.toNat_of_nonneg ha).symm
-    rw [ea]
-    exact (hnonneg a.toNat).1
+  exact (hpair a).1
 
 /-- The `j`-step Fibonacci recurrence: for every natural number `j` and integer `u`,
 `F_{u+j} = L_j F_u + (-1)^{j+1} F_{u-j}`. Both sides satisfy the Fibonacci recurrence
@@ -259,19 +224,14 @@ private theorem step_ratio (j : ℕ) (k : ℤ) :
     lucasAtInt (j : ℤ) * fibAtInt k - fibAtInt ((j : ℤ) + k) =
       (-1 : ℚ) ^ (k + 1) * fibAtInt ((j : ℤ) - k) := by
   have hG := fib_step_recurrence j k
-  have hneg : fibAtInt (k - (j : ℤ)) =
-      (-1 : ℚ) ^ ((j : ℤ) - k + 1) * fibAtInt ((j : ℤ) - k) := by
-    have h := fib_neg_q ((j : ℤ) - k)
-    rwa [show -((j : ℤ) - k) = k - (j : ℤ) by ring] at h
   have hsign : -(-1 : ℚ) ^ (j + 1) = (-1 : ℚ) ^ j := by
     rw [pow_succ']
     ring
   have hpow : (-1 : ℚ) ^ j * (-1 : ℚ) ^ ((j : ℤ) - k + 1) = (-1 : ℚ) ^ (k + 1) := by
-    rw [← zpow_natCast, ← zpow_add₀ (by norm_num : (-1 : ℚ) ≠ 0)]
-    rw [show (j : ℤ) + ((j : ℤ) - k + 1) = (k + 1) + 2 * ((j : ℤ) - k) by ring,
-      zpow_add₀ (by norm_num : (-1 : ℚ) ≠ 0)]
-    rw [Even.neg_one_zpow (⟨(j : ℤ) - k, by ring⟩ : Even (2 * ((j : ℤ) - k))), mul_one]
-  rw [show (j : ℤ) + k = k + (j : ℤ) by ring, hG, hneg]
+    rw [← zpow_natCast, ← zpow_add₀ (by norm_num : (-1 : ℚ) ≠ 0),
+      show (j : ℤ) + ((j : ℤ) - k + 1) = (k + 1) + 2 * ((j : ℤ) - k) by ring,
+      neg_one_zpow_add_two_mul]
+  rw [show (j : ℤ) + k = k + (j : ℤ) by ring, hG, fib_sub_swap_q k (j : ℤ)]
   linear_combination fibAtInt ((j : ℤ) - k) * hpow +
     fibAtInt ((j : ℤ) - k) * (-1 : ℚ) ^ ((j : ℤ) - k + 1) * hsign
 
@@ -286,8 +246,7 @@ private theorem fib_step_casorati (j : ℕ) (k : ℤ) (n : ℕ) :
   have hC := fib_catalan ((j : ℤ) * ((n : ℤ) + 1) + k) ((j : ℤ) + k) (j : ℤ)
   have hpow : (-1 : ℚ) ^ (((j : ℤ) + k) + (j : ℤ) + 1) = (-1 : ℚ) ^ (k + 1) := by
     rw [show ((j : ℤ) + k) + (j : ℤ) + 1 = (k + 1) + 2 * (j : ℤ) by ring,
-      zpow_add₀ (by norm_num : (-1 : ℚ) ≠ 0)]
-    rw [Even.neg_one_zpow (⟨(j : ℤ), by ring⟩ : Even (2 * (j : ℤ))), mul_one]
+      neg_one_zpow_add_two_mul]
   rw [show ((j : ℤ) * ((n : ℤ) + 1) + k) + (j : ℤ) - ((j : ℤ) + k) =
       (j : ℤ) * ((n : ℤ) + 1) by ring,
     show ((j : ℤ) * ((n : ℤ) + 1) + k) + (j : ℤ) =

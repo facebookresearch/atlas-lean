@@ -105,7 +105,7 @@ variable {L}
 
 omit [IsGalois ℚ L] in
 theorem ne_bot_of_liesOver_ratPrimeIdeal {ℓ : ℕ} (hℓ : ℓ.Prime) {Q : Ideal (𝓞 L)}
-    [Q.IsPrime] [Q.LiesOver (ratPrimeIdeal ℓ)] : Q ≠ ⊥ :=
+    [Q.LiesOver (ratPrimeIdeal ℓ)] : Q ≠ ⊥ :=
   Ideal.ne_bot_of_liesOver_of_ne_bot (ratPrimeIdeal_ne_bot hℓ) Q
 
 end FrobeniusDensity
@@ -814,7 +814,7 @@ lemma le_neg_log_one_sub {x : ℝ} (hx1 : x < 1) : x ≤ -Real.log (1 - x) := by
   have h := Real.log_le_sub_one_of_pos (x := 1 - x) (by linarith)
   linarith
 
-lemma neg_log_one_sub_le {x : ℝ} (_hx0 : 0 ≤ x) (hx1 : x ≤ 1 / 2) :
+lemma neg_log_one_sub_le {x : ℝ} (hx1 : x ≤ 1 / 2) :
     -Real.log (1 - x) ≤ x + 2 * x ^ 2 := by
   have h1 : (1 - x)⁻¹ ≤ 1 + x + 2 * x ^ 2 := by
     rw [inv_le_iff_one_le_mul₀ (by linarith)]
@@ -926,7 +926,7 @@ theorem log_idealSum_le_primeSum_toReal (hs : 1 ≤ s) (hfin : idealSum K s ≠ 
     calc Real.log ((factoredSum K T s).toReal)
         = ∑ v ∈ T, -Real.log (1 - (normRpow K s v.asIdeal).toReal) := log_factoredSum_toReal T hs
       _ ≤ ∑ v ∈ T, ((normRpow K s v.asIdeal).toReal + 2 * (normRpow K s v.asIdeal).toReal ^ 2) :=
-          Finset.sum_le_sum fun v _ => neg_log_one_sub_le (normRpow_toReal_nonneg v)
+          Finset.sum_le_sum fun v _ => neg_log_one_sub_le
             (normRpow_toReal_le_half v hs)
       _ = (∑ v ∈ T, (normRpow K s v.asIdeal).toReal) +
             2 * ∑ v ∈ T, (normRpow K s v.asIdeal).toReal ^ 2 := by
