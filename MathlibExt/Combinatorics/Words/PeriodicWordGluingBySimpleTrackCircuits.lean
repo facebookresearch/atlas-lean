@@ -31,10 +31,11 @@ def legal {I : Type*} (edge : I → I → Prop) (i : I) : List I → Prop
   | [] => True
   | j::w => edge i j ∧ legal edge j w
 
-/-- **Successor readings carry an occurrence index along a track walk.**
-At an allowed step use the pair's given lift to obtain the required later occurrence on the
-next track. Compose these readings in word order from the supplied integer occurrence; an
-empty walk leaves the index unchanged. Lifts outside the chosen graph are immaterial.
+/-- **Carrying an integer along a list of tracks by the given maps.**
+Given maps $f_{a b} : ℤ → ℤ$ for all ordered pairs of tracks $a, b$, a track $i$, an integer $x$
+and a list $(j_1, …, j_m)$ of tracks, put $j_0 = i$. The value is
+$(f_{j_{m-1} j_m} ∘ ⋯ ∘ f_{j_0 j_1})(x)$: the map of every consecutive pair is applied in order,
+whether or not the pair is an edge of any graph. For the empty list the value is $x$.
 
 Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
 §1.5, strings and languages, pp. 6–7,
