@@ -71,6 +71,14 @@ private theorem move (x z u w : ℕ) : wythoffTerminalMove 0 (x, z) (u, w) ↔
     · exact Or.inr (Or.inl h)
     · exact Or.inr (Or.inr ⟨x - u, by omega, by omega, by omega⟩)
 
+/-- If `m * φ ^ 2 + c ≤ n * φ ^ 2` for a natural number `c`, then `b m + 2 * c ≤ b n`. -/
+private theorem b_add_le (m n c : ℕ) (h : (m : ℝ) * φ ^ 2 + c ≤ (n : ℝ) * φ ^ 2) :
+    b m + 2 * c ≤ b n := by
+  have hf := Nat.floor_le_floor h
+  rw [Nat.floor_add_natCast (mul_nonneg m.cast_nonneg (sq_nonneg φ))] at hf
+  unfold b
+  omega
+
 private theorem b_spacing (m n : ℕ) (h : m + 2 ≤ n) : b m + 10 ≤ b n := by
   have hφ : (5 : ℝ) ≤ 2 * φ ^ 2 := by
     have hs : (2 : ℝ) < Real.sqrt 5 := (Real.lt_sqrt (by norm_num)).2 (by norm_num)
@@ -80,13 +88,7 @@ private theorem b_spacing (m n : ℕ) (h : m + 2 ≤ n) : b m + 10 ≤ b n := by
   have hr : (m : ℝ) * φ ^ 2 + 5 ≤ (n : ℝ) * φ ^ 2 := by
     have hc : (m : ℝ) + 2 ≤ n := by exact_mod_cast h
     nlinarith [sq_nonneg φ]
-  have hf := Nat.floor_le_floor hr
-  have he : ⌊(m : ℝ) * φ ^ 2 + 5⌋₊ = ⌊(m : ℝ) * φ ^ 2⌋₊ + 5 := by
-    simpa only [Nat.cast_ofNat] using
-      Nat.floor_add_natCast (mul_nonneg m.cast_nonneg (sq_nonneg φ)) 5
-  rw [he] at hf
-  unfold b
-  omega
+  exact b_add_le m n 5 (by exact_mod_cast hr)
 
 private theorem b_gap (m n : ℕ) (h : m < n) : b m + 4 ≤ b n := by
   have hφ : (2 : ℝ) ≤ φ ^ 2 := by
@@ -95,13 +97,7 @@ private theorem b_gap (m n : ℕ) (h : m < n) : b m + 4 ≤ b n := by
   have hr : (m : ℝ) * φ ^ 2 + 2 ≤ (n : ℝ) * φ ^ 2 := by
     have hc : (m : ℝ) + 1 ≤ n := by exact_mod_cast h
     nlinarith [sq_nonneg φ]
-  have hf := Nat.floor_le_floor hr
-  have he : ⌊(m : ℝ) * φ ^ 2 + 2⌋₊ = ⌊(m : ℝ) * φ ^ 2⌋₊ + 2 := by
-    simpa only [Nat.cast_ofNat] using
-      Nat.floor_add_natCast (mul_nonneg m.cast_nonneg (sq_nonneg φ)) 2
-  rw [he] at hf
-  unfold b
-  omega
+  exact b_add_le m n 2 (by exact_mod_cast hr)
 
 private theorem b_strictMono : StrictMono b := by
   intro m n h

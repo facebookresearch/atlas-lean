@@ -27,50 +27,6 @@ INTEGERS 25 (2025), Article A26.
 
 namespace MetaMathlibExt
 
-private theorem sub_sq_eq_one_of_orderOf_six_aux {p d : ℕ} (hp : p.Prime) (hpgt : 3 < p)
-    (hd : 0 < d) {a : ZMod (p ^ d)} (ha : orderOf a = 6) : a - a ^ 2 = 1 := by
-  let : NeZero (p ^ d) := ⟨pow_ne_zero _ hp.ne_zero⟩
-  let ρ := ZMod.castHom (dvd_pow_self p hd.ne') (ZMod p)
-  have unit_of_reduction (x : ZMod (p ^ d)) (hx : ρ x ≠ 0) : IsUnit x := by
-    rw [← ZMod.natCast_zmod_val x, ZMod.isUnit_natCast_iff_not_dvd_pow hp hd]
-    intro hdiv
-    apply hx
-    rw [← ZMod.natCast_zmod_val x, map_natCast]
-    exact (ZMod.natCast_eq_zero_iff _ _).2 hdiv
-  have small_ne_zero {m : ℕ} (hm₀ : 0 < m) (hm : m < p) : (m : ZMod p) ≠ 0 :=
-    fun h => (not_le_of_gt hm) (Nat.le_of_dvd hm₀ ((ZMod.natCast_eq_zero_iff _ _).1 h))
-  have h₆ : a ^ 6 = 1 := ha ▸ pow_orderOf_eq_one a
-  have h₃ : a ^ 3 ≠ 1 := pow_ne_one_of_lt_orderOf (by decide) (by rw [ha]; decide)
-  have h₂ : a ^ 2 ≠ 1 := pow_ne_one_of_lt_orderOf (by decide) (by rw [ha]; decide)
-  have hfactor : (a ^ 3 - 1) * (a ^ 3 + 1) = 0 := by linear_combination h₆
-  have hplus : a ^ 3 + 1 = 0 := by
-    by_cases h : ρ (a ^ 3 + 1) = 0
-    · have hminus : ρ (a ^ 3 - 1) ≠ 0 := by
-        intro hm
-        simp only [map_add, map_sub, map_one] at h hm
-        have ht : (2 : ZMod p) = 0 := by linear_combination h - hm
-        exact small_ne_zero (m := 2) (by decide) (by omega) ht
-      exact (unit_of_reduction _ hminus).mul_left_cancel (by simpa only [mul_zero] using hfactor)
-    · exact False.elim ((sub_ne_zero.mpr h₃)
-        ((unit_of_reduction _ h).mul_right_cancel (by simpa only [zero_mul] using hfactor)))
-  have hfactor' : (a + 1) * (a ^ 2 - a + 1) = 0 := by linear_combination hplus
-  have hunit : IsUnit (a + 1) := by
-    apply unit_of_reduction
-    intro h
-    have hneg : ρ a = -1 := eq_neg_of_add_eq_zero_left (by simpa only [map_add, map_one] using h)
-    have hpoly : ρ (a ^ 2 - a + 1) ≠ 0 := by
-      have hv : ρ (a ^ 2 - a + 1) = (3 : ZMod p) := by
-        simp only [map_add, map_sub, map_pow, map_one, hneg]
-        ring
-      rw [hv]
-      exact small_ne_zero (m := 3) (by decide) hpgt
-    have ha' : a + 1 = 0 :=
-      (unit_of_reduction _ hpoly).mul_right_cancel (by simpa only [zero_mul] using hfactor')
-    exact h₂ (by rw [eq_neg_of_add_eq_zero_left ha']; ring)
-  have hz : a ^ 2 - a + 1 = 0 :=
-    hunit.mul_left_cancel (by simpa only [mul_zero] using hfactor')
-  linear_combination -hz
-
 private theorem nat_eq_of_zmod_eq {n r s : ℕ} (hr : r < n) (hs : s < n)
     (h : (r : ZMod n) = (s : ZMod n)) : r = s := by
   rw [ZMod.natCast_eq_natCast_iff] at h
@@ -236,7 +192,7 @@ private theorem digit_diffs_aux (p k t b₁ : ℕ) {H : ℤ} (hp : p.Prime)
     exact key _ hρpos hle hρn2 hρn3 hρdvd
   have hpg : 3 < p := by omega
   have key6 : (b₁ : ZMod (p ^ k)) - (b₁ : ZMod (p ^ k)) ^ 2 = 1 :=
-    sub_sq_eq_one_of_orderOf_six_aux hp hpg hk hρord
+    sub_sq_eq_one_of_orderOf_eq_six hp hpg hk hρord
   have key : (b₁ : ZMod (t * p ^ k)) ^ 2 - (b₁ : ZMod (t * p ^ k)) + 1 =
       (((t - 1) * p ^ k : ℕ) : ZMod (t * p ^ k)) := by
     have e1 : ((b₁ ^ 2 + 1 : ℕ) : ZMod (p ^ k)) = ((b₁ : ℕ) : ZMod (p ^ k)) := by

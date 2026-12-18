@@ -184,6 +184,49 @@ private lemma sum_rootedIndicator_length (Lambda : Matrix E E ℂ)
 
 /-! ## B. Bucket series -/
 
+/-- For a finite type `E` with decidable equality, `e ≠ r`, and first-return weights whose
+norms are summable with sum `< 1`, the length buckets
+`∑_{v : Fin (n + 1) → E, v 0 = e, v avoids r} weight(v) / visits(v)` have sum equal to the
+rooted list series over valid rooted lists. -/
+private lemma hasSum_rootedLengthSum (Lambda : Matrix E E ℂ)
+    (e r : E) (her : e ≠ r)
+    (hsum : Summable fun s => ‖ons_firstReturnWeight Lambda e r s‖)
+    (hsmall : ∑' s, ‖ons_firstReturnWeight Lambda e r s‖ < 1) :
+    HasSum (fun n : ℕ =>
+        ∑ v ∈ Finset.univ.filter
+            (fun v : Fin (n + 1) → E => v 0 = e ∧ ∀ j, v j ≠ r),
+          ons_loopWeight Lambda v / (ons_visitCount e v : ℂ))
+      (∑' w : {w : List E // ons_validRootedList e r w},
+        ons_rootedListTerm Lambda e w.1) := by
+  classical
+  let F : List E → ℂ := rootedIndicator Lambda e r
+  let equiv : (Sigma fun m : ℕ => Fin m → E) ≃ List E :=
+    (List.equivSigmaTuple : List E ≃ Sigma fun m : ℕ => Fin m → E).symm
+  have hroot := ons_summable_rootedListTerm Lambda e r her hsum hsmall
+  have hF : HasSum F (∑' w : {w : List E // ons_validRootedList e r w},
+      ons_rootedListTerm Lambda e w.1) :=
+    hasSum_subtype_iff_indicator.mp hroot.hasSum
+  let G : ℕ → ℂ := fun m => ∑ f : Fin m → E, F (List.ofFn f)
+  have houter : HasSum G (∑' w : {w : List E // ons_validRootedList e r w},
+      ons_rootedListTerm Lambda e w.1) :=
+    (equiv.hasSum_iff.mpr hF).sigma fun m =>
+      hasSum_fintype fun f : Fin m → E => F (List.ofFn f)
+  have hG0 : G 0 = 0 := by
+    apply Finset.sum_eq_zero
+    intro f _
+    have hf : f = Fin.elim0 := Subsingleton.elim _ _
+    subst f
+    simpa using rootedIndicator_nil Lambda e r
+  have hG1 : G 1 = 0 := by
+    apply Finset.sum_eq_zero
+    intro f _
+    rw [show List.ofFn f = [f 0] by simp [List.ofFn_succ]]
+    exact rootedIndicator_singleton Lambda e r (f 0)
+  have hprefix : ∑ i ∈ Finset.range 2, G i = 0 := by
+    norm_num [Finset.sum_range_succ, hG0, hG1]
+  rw [← hasSum_nat_add_iff' 2, hprefix, sub_zero] at houter
+  simpa only [G, F, sum_rootedIndicator_length Lambda e r her] using houter
+
 lemma ons_rootedListSeries_eq_lengthSum (Lambda : Matrix E E ℂ)
     (e r : E) (her : e ≠ r)
     (hsum : Summable fun s => ‖ons_firstReturnWeight Lambda e r s‖)
@@ -192,63 +235,8 @@ lemma ons_rootedListSeries_eq_lengthSum (Lambda : Matrix E E ℂ)
         ons_rootedListTerm Lambda e w.1) =
       ∑' n : ℕ, ∑ v ∈ Finset.univ.filter
           (fun v : Fin (n + 1) → E => v 0 = e ∧ ∀ j, v j ≠ r),
-        ons_loopWeight Lambda v / (ons_visitCount e v : ℂ) := by
-  classical
-  let F : List E → ℂ := rootedIndicator Lambda e r
-  let equiv : (Sigma fun m : ℕ => Fin m → E) ≃ List E :=
-    (List.equivSigmaTuple : List E ≃ Sigma fun m : ℕ => Fin m → E).symm
-  have hroot := ons_summable_rootedListTerm Lambda e r her hsum hsmall
-  have hF : Summable F := by
-    have hind : Summable (Set.indicator
-        {w : List E | ons_validRootedList e r w}
-        (ons_rootedListTerm Lambda e)) :=
-      summable_subtype_iff_indicator.mp hroot
-    exact hind
-  have hsigma : Summable (F ∘ equiv) := equiv.summable_iff.mpr hF
-  let G : ℕ → ℂ := fun m => ∑' f : Fin m → E, F (List.ofFn f)
-  have houter : Summable G := by
-    have hs := hsigma.sigma
-    simpa only [G, equiv, List.equivSigmaTuple_symm_apply,
-      Function.comp_apply] using hs
-  have hG0 : G 0 = 0 := by
-    change (∑' f : Fin 0 → E, F (List.ofFn f)) = 0
-    rw [tsum_fintype]
-    apply Finset.sum_eq_zero
-    intro f _
-    have hf : f = Fin.elim0 := Subsingleton.elim _ _
-    subst f
-    simpa using rootedIndicator_nil Lambda e r
-  have hG1 : G 1 = 0 := by
-    change (∑' f : Fin 1 → E, F (List.ofFn f)) = 0
-    rw [tsum_fintype]
-    apply Finset.sum_eq_zero
-    intro f _
-    rw [show List.ofFn f = [f 0] by simp [List.ofFn_succ]]
-    exact rootedIndicator_singleton Lambda e r (f 0)
-  calc
-    (∑' w : {w : List E // ons_validRootedList e r w},
-        ons_rootedListTerm Lambda e w.1) = ∑' w : List E, F w := by
-          exact
-            tsum_subtype {w : List E | ons_validRootedList e r w}
-              (ons_rootedListTerm Lambda e)
-    _ = ∑' p : Sigma fun m : ℕ => Fin m → E, F (equiv p) := by
-          exact (equiv.tsum_eq F).symm
-    _ = ∑' m : ℕ, G m := by
-          simpa only [Function.comp_apply, G, equiv,
-            List.equivSigmaTuple_symm_apply] using hsigma.tsum_sigma
-    _ = ∑' n : ℕ, G (n + 1 + 1) := by
-          have hprefix : ∑ i ∈ Finset.range 2, G i = 0 := by
-            norm_num [Finset.sum_range_succ, hG0, hG1]
-          have htail := houter.sum_add_tsum_nat_add 2
-          rw [hprefix, zero_add] at htail
-          simpa [Nat.add_assoc] using htail.symm
-    _ = _ := by
-      apply tsum_congr
-      intro n
-      change (∑' f : Fin (n + 2) → E,
-        F (List.ofFn f)) = _
-      rw [tsum_fintype]
-      exact sum_rootedIndicator_length Lambda e r her n
+        ons_loopWeight Lambda v / (ons_visitCount e v : ℂ) :=
+  (hasSum_rootedLengthSum Lambda e r her hsum hsmall).tsum_eq.symm
 
 lemma ons_summable_rootedLengthSum (Lambda : Matrix E E ℂ)
     (e r : E) (her : e ≠ r)
@@ -257,31 +245,8 @@ lemma ons_summable_rootedLengthSum (Lambda : Matrix E E ℂ)
     Summable fun n : ℕ =>
       ∑ v ∈ Finset.univ.filter
           (fun v : Fin (n + 1) → E => v 0 = e ∧ ∀ j, v j ≠ r),
-        ons_loopWeight Lambda v / (ons_visitCount e v : ℂ) := by
-  classical
-  let F : List E → ℂ := rootedIndicator Lambda e r
-  let equiv : (Sigma fun m : ℕ => Fin m → E) ≃ List E :=
-    (List.equivSigmaTuple : List E ≃ Sigma fun m : ℕ => Fin m → E).symm
-  have hroot := ons_summable_rootedListTerm Lambda e r her hsum hsmall
-  have hF : Summable F := by
-    have hind : Summable (Set.indicator
-        {w : List E | ons_validRootedList e r w}
-        (ons_rootedListTerm Lambda e)) :=
-      summable_subtype_iff_indicator.mp hroot
-    exact hind
-  have hsigma : Summable (F ∘ equiv) := equiv.summable_iff.mpr hF
-  let G : ℕ → ℂ := fun m => ∑' f : Fin m → E, F (List.ofFn f)
-  have houter : Summable G := by
-    have hs := hsigma.sigma
-    simpa only [G, equiv, List.equivSigmaTuple_symm_apply,
-      Function.comp_apply] using hs
-  have htail : Summable fun n => G (n + 2) :=
-    (summable_nat_add_iff 2).2 houter
-  apply htail.congr
-  intro n
-  change (∑' f : Fin (n + 2) → E, F (List.ofFn f)) = _
-  rw [tsum_fintype]
-  exact sum_rootedIndicator_length Lambda e r her n
+        ons_loopWeight Lambda v / (ons_visitCount e v : ℂ) :=
+  (hasSum_rootedLengthSum Lambda e r her hsum hsmall).summable
 
 lemma ons_loopBucketSeries_eq_geometric (Lambda : Matrix E E ℂ)
     (e r : E) (her : e ≠ r)

@@ -185,10 +185,6 @@ theorem firstMinimum_pow_mul_lastMinimum_le (L : Submodule ℤ E) [DiscreteTopol
   set φ : E → (u → ℝ) := fun x ↦ (b.repr x).ofLp
   have hφ_apply : ∀ x i, φ x i = inner ℝ (i : E) x := fun x i ↦ by
     simp only [φ, OrthonormalBasis.repr_apply_apply, hb]
-  have hnorm_sq : ∀ x, ‖x‖ ^ 2 = ∑ i, φ x i ^ 2 := fun x ↦ by
-    rw [← b.repr.norm_map, EuclideanSpace.norm_eq,
-      Real.sq_sqrt (Finset.sum_nonneg fun i _ ↦ by positivity)]
-    simp [φ, Real.norm_eq_abs, sq_abs]
   -- A vector of `V` has zero coordinates outside `v`.
   have hcoordV : ∀ x ∈ V, ∀ i : u, ¬ p i → φ x i = 0 := by
     intro x hxV i hi
@@ -305,42 +301,33 @@ theorem firstMinimum_pow_mul_lastMinimum_le (L : Submodule ℤ E) [DiscreteTopol
       have h2 := hxs.2 i
       simp only at h1 h2
       nlinarith [hr0 i]
+    -- For `μ ≥ 0`, coordinates bounded by `t μ / √n` give `‖x‖ ≤ t μ`.
+    have hnorm_le : ∀ μ : ℝ, 0 ≤ μ → (∀ i, φ x i ^ 2 ≤ (t * μ / √(n : ℝ)) ^ 2) →
+        ‖(x : E)‖ ≤ t * μ := by
+      intro μ hμ hxμ
+      have : Nonempty u := Fintype.card_pos_iff.mp (hcardu ▸ hn)
+      have hsup : ⨆ i, ‖inner ℝ (b i) (x : E)‖ ≤ t * μ / √(n : ℝ) := by
+        refine ciSup_le fun i ↦ ?_
+        rw [hb, ← hφ_apply, Real.norm_eq_abs]
+        exact abs_le_of_sq_le_sq (hxμ i) (by positivity)
+      calc ‖(x : E)‖ ≤ √(Fintype.card u : ℝ) * ⨆ i, ‖inner ℝ (b i) (x : E)‖ :=
+            b.norm_le_card_mul_iSup_norm_inner (x : E)
+        _ ≤ √(n : ℝ) * (t * μ / √(n : ℝ)) := by rw [hcardu]; gcongr
+        _ = t * μ := mul_div_cancel₀ (t * μ) hsq.ne'
     by_cases hxV : (x : E) ∈ V
     · -- Then `‖x‖ ≤ √n a = t λ`, against `λ ≤ ‖x‖`.
-      have hsum : ‖(x : E)‖ ^ 2 ≤ n * a ^ 2 := by
-        rw [hnorm_sq]
-        calc ∑ i, φ x i ^ 2 ≤ ∑ _i : u, a ^ 2 := by
-              refine Finset.sum_le_sum fun i _ ↦ ?_
-              by_cases hi : p i
-              · have := hcoord i
-                rwa [show r i = a by simp [r, hi]] at this
-              · rw [hcoordV x hxV i hi, zero_pow two_ne_zero]; positivity
-          _ = n * a ^ 2 := by
-              rw [Finset.sum_const, Finset.card_univ, hcardu, nsmul_eq_mul]
-      have hna : n * a ^ 2 = (t * lam) ^ 2 := by
-        simp only [a, div_pow, Real.sq_sqrt hnR.le]
-        field_simp
-      have hxle : ‖(x : E)‖ ≤ t * lam :=
-        (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp
-          (hsum.trans hna.le)
+      have hxle : ‖(x : E)‖ ≤ t * lam := hnorm_le lam hlam0 fun i ↦ by
+        by_cases hi : p i
+        · have := hcoord i
+          rwa [show r i = a by simp [r, hi]] at this
+        · rw [hcoordV x hxV i hi, zero_pow two_ne_zero]; positivity
       have hlamx := firstMinimum_le_norm hxL hx0'
       have hlam_zero : lam = 0 := by nlinarith
       have : ‖(x : E)‖ ≤ 0 := by rw [hlam_zero, mul_zero] at hxle; exact hxle
       exact hx0' (norm_le_zero_iff.mp this)
     · -- Then `‖x‖ ≤ √n bb = t Λ < Λ`, against `Λ ≤ ‖x‖`.
-      have hsum : ‖(x : E)‖ ^ 2 ≤ n * bb ^ 2 := by
-        rw [hnorm_sq]
-        calc ∑ i, φ x i ^ 2 ≤ ∑ _i : u, bb ^ 2 := by
-              refine Finset.sum_le_sum fun i _ ↦ (hcoord i).trans ?_
-              exact pow_le_pow_left₀ (hr0 i) (hr_le i) 2
-          _ = n * bb ^ 2 := by
-              rw [Finset.sum_const, Finset.card_univ, hcardu, nsmul_eq_mul]
-      have hnb : n * bb ^ 2 = (t * Lam) ^ 2 := by
-        simp only [bb, div_pow, Real.sq_sqrt hnR.le]
-        field_simp
-      have hxle : ‖(x : E)‖ ≤ t * Lam :=
-        (pow_le_pow_iff_left₀ (norm_nonneg _) (by positivity) two_ne_zero).mp
-          (hsum.trans hnb.le)
+      have hxle : ‖(x : E)‖ ≤ t * Lam := hnorm_le Lam hLam0 fun i ↦
+        (hcoord i).trans (pow_le_pow_left₀ (hr0 i) (hr_le i) 2)
       have hLamx := hVout _ hxL hxV
       nlinarith
   -- Conclusion, from `λ ≤ Λ` and `k ≤ n - 1`.
