@@ -13,6 +13,7 @@ has finite even order: the least positive integer $m$ with $R^m=\mathrm{id}$ und
 
 ## Depends on
 
+- [Polynomial automorphisms of ℂ²](../../../../Dynamics/complex-dynamics/wandering-domains-in-higher-dimensional-complex/is-polynomial-automorphism.md), for the group $G$ of polynomial maps of $\mathbb C^2$ with polynomial inverses, to which $g$ and $R$ belong.
 - [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md), for the two polynomial coordinates of a plane map.
 - [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md), for composition and a two-sided polynomial inverse.
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), here over $\mathbb C$, for the triangular coordinate $p(y)$.
