@@ -34,7 +34,6 @@ Stochastic gradient descent on convex, $\beta$-smooth, $L$-Lipschitz losses with
 
 - [Algorithmic stability](one-sub-le-measure-real-risk-le-div.md)
 ## Mixed moment growth implies mixed sub-exponential tails
-- [Mixed moment growth implies mixed sub-exponential tails](mixed-moment-growth-tail-le.md)
 
 ## Feldman–Vondrák high-probability stability bound
 

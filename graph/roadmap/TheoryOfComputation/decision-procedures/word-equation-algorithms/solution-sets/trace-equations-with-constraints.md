@@ -10,13 +10,13 @@ $$
 
 so distinct letters commute exactly when they share no resource; its elements are traces, and $\pi : \Gamma^* \to M(\Gamma, \rho)$ is the projection. With a single resource shared by all letters, $M(\Gamma, \rho) = \Gamma^*$. An involution on $M(\Gamma, \rho)$ is a bijection $x \mapsto \bar{x}$ with $\bar{\bar{x}} = x$ and $\overline{xy} = \bar{y}\,\bar{x}$, induced by an involution on $\Gamma$ with $\rho(\bar{a}) = \rho(a)$; morphisms of monoids with involution respect the involution.
 
-An equation is a pair $(U, V)$ of words over $\Gamma = A \cup \mathcal{X}$, partitioned into constants $A$ and variables $\mathcal{X}$, both closed under the involution. A constraint is a morphism $\mu : M(\Gamma,\rho)\to N$ to a finite monoid $N$ with involution. A solution of $(U, V, \mu)$ over $M(A, \rho)$ is a morphism $\sigma : M(A \cup \mathcal{X}, \rho) \to M(A, \rho)$ of monoids with involution that fixes every constant, with
+An equation is a pair $(U, V)$ of words over $\Gamma = A \cup \mathcal{X}$, partitioned into constants $A$ and variables $\mathcal{X}$, both closed under the involution. A constraint is a morphism $\mu : M(\Gamma, \rho) \to N$ of monoids with involution to a finite monoid $N$ with involution. A solution of $(U, V, \mu)$ over $M(A, \rho)$ is a morphism $\sigma : M(A \cup \mathcal{X}, \rho) \to M(A, \rho)$ of monoids with involution that fixes every constant, with
 
 $$
 \sigma(U) = \sigma(V) \quad \text{and} \quad \mu(\sigma(X)) = \mu(X) \text{ for all } X \in \mathcal{X} ;
 $$
 
-values $\sigma(X)$ may be empty. The input size is $n = |UV| + |\Gamma|$.
+values $\sigma(X)$ may be empty. The conference analysis uses the size parameter $n = |UV| + |\Gamma|$.
 
 ## Depends on
 
@@ -32,7 +32,7 @@ These are the conventions of the conference version; the journal version uses th
 
 ## Remarks
 
-The source's claims beyond the statement above. For its complexity results the source restricts to constraints whose elements of $N$ are represented by $O(\log|\Gamma|)$ bits, whose operations (multiplication, involution, equality) run in space $O(\log|\Gamma|)$, and whose specification takes $O(|\Gamma|\log|\Gamma|)$ space.
+The source's claims beyond the statement above. For its algorithm, the source notes that it suffices to treat constraints whose monoid $N$ has elements encoded in $O(\log |\Gamma|)$ bits, operations such as multiplication and the involution computable in space $O(\log |\Gamma|)$, and a description of these operations of size $O(|\Gamma| \log |\Gamma|)$ (Section 2, after the definition of a constraint).
 
 ## Sources
 
