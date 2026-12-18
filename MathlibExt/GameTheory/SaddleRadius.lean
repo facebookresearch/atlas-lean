@@ -137,8 +137,8 @@ theorem five_by_five (i j : Fin 5) :
     · rintro ⟨h₁, h₂⟩ b _ a _; exact (h₁ a).trans (h₂ b)
   rw [point]; fin_cases i <;> fin_cases j <;> norm_num [A, Fin.forall_fin_succ]
 
-/-- **A distinct-entry game with no pure equilibrium is one unit from having one.** For
-row payoff matrix $((0,4),(3,1))$, all four entries are different and there is no pure saddle.
+/-- **The game $((0,4),(3,1))$ has distinct entries, no pure saddle, and repair radius one.**
+For row payoff matrix $((0,4),(3,1))$, all four entries are different and there is no pure saddle.
 Changing entries independently by at most one can create a saddle, but no smaller entrywise
 budget suffices. Row maximizes and column minimizes.
 
