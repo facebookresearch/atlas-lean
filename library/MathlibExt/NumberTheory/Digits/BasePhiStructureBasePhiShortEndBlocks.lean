@@ -38,15 +38,17 @@ positions `≥ 0`) and its negative part `v = N - u`. Then `u = a + bφ` for nat
 with conjugate `a + bψ`, `ψ = 1 - φ`. With `c = N - a - b`, the numbers `t = aφ - b` (the
 conjugate of `u`, times `φ`) and `s = cφ - b` (`v` times `φ`) carry the digits:
 
-* sums of `ψ ^ i` over positions `≥ k` with no two adjacent digits `1` (`psi_sum_bounds`) put `t`
-  in `(-φ, φ + 1)`, and in `(1, φ + 1)`, `(-φ, 1 - φ)`, `(1 - φ, 2 - φ)` or `(2 - φ, 1)` when the
-  digits at positions `2, 1, 0` end in `1`, `10`, `000` or `100`;
-* sums of `φ ^ i` over the negative positions (`phi_sum_bounds`) put `s` in `[0, φ)`, with
-  `s ≥ 1` exactly when position `-1` carries a digit `1`.
+* sums of `ψ ^ i` over positions `≥ k` with no two adjacent digits `1` (`psi_sum_bounds`, with
+  `BasePhiConjugate.conj_factor_gt` for the lower bound when `k` is a position) put `t`
+  in `(-φ, φ + 1)`: in `(1, φ + 1)` when the digit at position `0` is `1`, in `(-φ, 1 - φ)` when
+  the digits at positions `1, 0` are `10`, and in `(1 - φ, 2 - φ)` or `(2 - φ, 1)` when those at
+  positions `2, 1, 0` are `000` or `100`;
+* the bound `BasePhiRepresentations.bergman_value_lt` on the negative positions puts `s` in
+  `[0, φ)`, with `s ≥ 1` exactly when position `-1` carries a digit `1`.
 
-The points `(t, s)` allowed by these bounds, with `t > 1` forcing `s < 1`, form a fundamental
-domain of the lattice they live in, so two triples with the same `N` in it are equal
-(`window_unique`). An occurrence set is thus a set of lattice points in a strip, which a change of
+Two triples with the same `N` whose points `(t, s)` satisfy these bounds, with `t > 1` forcing
+`s < 1`, are equal (`window_unique`): this window is a fundamental domain of the lattice of such
+points. An occurrence set is thus a set of lattice points in a strip, which a change of
 variables built from `⌊nφ⌋ ≤ nφ < ⌊nφ⌋ + 1` matches with a generalized Beatty set. A term of a
 Beatty set gives a triple in the window, and since every `N` has an expansion (Bergman's theorem,
 proved here by normalizing finite sets of positions), `window_unique` makes it the triple of that
@@ -74,12 +76,6 @@ Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
 noncomputable def beattySet₀ (p q r : ℤ) : Set ℤ :=
   Set.range (generalizedBeatty p q r)
 
-/- Golden ratio identities used throughout: `ψ = 1 - φ`, `φ² = φ + 1`, `φ⁻¹ = φ - 1`. -/
-private theorem goldenConj_eq_one_sub : ψ = 1 - φ := by
-  linarith [Real.goldenRatio_add_goldenConj]
-
-private theorem goldenRatio_sq' : φ ^ 2 = φ + 1 := Real.goldenRatio_sq
-
 private theorem goldenRatio_bounds : 1.6 < φ ∧ φ < 1.62 := by
   have h2 := Real.goldenRatio_sq
   have hp := Real.goldenRatio_pos
@@ -99,7 +95,7 @@ private theorem psi_sum_bounds (d : ℕ) : ∀ (k : ℤ) (T : Finset ℤ), IsBer
   induction d using Nat.strong_induction_on with
   | _ d ih =>
   intro k T hT hb
-  have hψ := goldenConj_eq_one_sub
+  have hψ := Real.one_sub_goldenConj.symm
   have hφ := goldenRatio_bounds
   have hψ0 : ψ ≠ 0 := Real.goldenConj_ne_zero
   rcases Nat.eq_zero_or_pos d with rfl | hd
@@ -138,12 +134,14 @@ private theorem psi_sum_bounds (d : ℕ) : ∀ (k : ℤ) (T : Finset ℤ), IsBer
       have h1 := hb i hiT
       have h2 : i ≠ k + 1 := fun h => hT k hk (h ▸ hiT)
       omega
-    obtain ⟨hl, hu⟩ := hrange (k + 2) T' (d - 2) (by omega)
+    obtain ⟨-, hu⟩ := hrange (k + 2) T' (d - 2) (by omega)
       (bergman_mono (Finset.erase_subset k T) hT) hbT'
+    have hl := BasePhiConjugate.conj_factor_gt hT hk fun i hi => (hb i hi).1
+    refine ⟨by linarith, ?_⟩
     rw [hsplit]
-    have hψ2 : ψ ^ 2 = 2 - φ := by rw [hψ]; nlinarith [goldenRatio_sq']
+    have hψ2 : ψ ^ 2 = 2 - φ := by rw [hψ]; nlinarith [Real.goldenRatio_sq]
     rw [hψ2]
-    constructor <;> nlinarith
+    nlinarith
   · intro hk
     have hsplit : ∑ i ∈ T, ψ ^ (i - k) = ψ * ∑ i ∈ T, ψ ^ (i - (k + 1)) := by
       rw [Finset.mul_sum]
@@ -162,81 +160,7 @@ private theorem psi_sum_bounds (d : ℕ) : ∀ (k : ℤ) (T : Finset ℤ), IsBer
     rw [hψ]
     have h1 : (φ - 1) * y < (φ - 1) * φ := mul_lt_mul_of_pos_left hu (by linarith)
     have h2 : (φ - 1) * (-1) < (φ - 1) * y := mul_lt_mul_of_pos_left hl (by linarith)
-    have h3 := goldenRatio_sq'
-    constructor <;> nlinarith
-
-/- Sums of `φ ^ (i - k)` over a Bergman set of positions `≤ k`: they lie in `[1, φ)` when `k` is
-a position, and in `[0, 1)` otherwise. -/
-private theorem phi_sum_bounds (d : ℕ) : ∀ (k : ℤ) (T : Finset ℤ), IsBergmanExpansion T →
-    (∀ i ∈ T, k - d < i ∧ i ≤ k) →
-      (k ∈ T → 1 ≤ ∑ i ∈ T, φ ^ (i - k) ∧ ∑ i ∈ T, φ ^ (i - k) < φ) ∧
-      (k ∉ T → 0 ≤ ∑ i ∈ T, φ ^ (i - k) ∧ ∑ i ∈ T, φ ^ (i - k) < 1) := by
-  induction d using Nat.strong_induction_on with
-  | _ d ih =>
-  intro k T hT hb
-  have hφ := goldenRatio_bounds
-  have h3 := goldenRatio_sq'
-  have hφ0 : φ ≠ 0 := Real.goldenRatio_ne_zero
-  have hnn : ∀ (k' : ℤ) (T' : Finset ℤ), 0 ≤ ∑ i ∈ T', φ ^ (i - k') := fun k' T' =>
-    Finset.sum_nonneg fun i _ => (zpow_pos Real.goldenRatio_pos _).le
-  rcases Nat.eq_zero_or_pos d with rfl | hd
-  · have hT0 : T = ∅ := Finset.eq_empty_of_forall_notMem fun i hi => by
-      have := hb i hi
-      omega
-    subst hT0
-    simp
-  have hrange : ∀ (k' : ℤ) (T' : Finset ℤ) (d' : ℕ), d' < d → IsBergmanExpansion T' →
-      (∀ i ∈ T', k' - d' < i ∧ i ≤ k') → ∑ i ∈ T', φ ^ (i - k') < φ := by
-    intro k' T' d' hd' hT' hb'
-    obtain ⟨h1, h2⟩ := ih d' hd' k' T' hT' hb'
-    by_cases hk : k' ∈ T'
-    · exact (h1 hk).2
-    · linarith [(h2 hk).2]
-  constructor
-  · intro hk
-    set T' := T.erase k
-    have hsplit : ∑ i ∈ T, φ ^ (i - k) = 1 + (2 - φ) * ∑ i ∈ T', φ ^ (i - (k - 2)) := by
-      rw [← Finset.add_sum_erase T _ hk, sub_self, zpow_zero, Finset.mul_sum]
-      congr 1
-      refine Finset.sum_congr rfl fun i _ => ?_
-      have h2 : (2 - φ) = φ ^ (-2 : ℤ) := by
-        rw [zpow_neg, zpow_ofNat]
-        refine eq_inv_of_mul_eq_one_left ?_
-        have key : ∀ x : ℝ, x ^ 2 = x + 1 → (2 - x) * x ^ 2 = 1 := fun x hx => by
-          linear_combination (1 - x) * hx
-        exact key φ h3
-      rw [h2, ← zpow_add₀ hφ0]
-      congr 1
-      ring
-    have hbT' : ∀ i ∈ T', k - 2 - ((d - 2 : ℕ) : ℤ) < i ∧ i ≤ k - 2 := by
-      intro i hi
-      obtain ⟨hik, hiT⟩ := Finset.mem_erase.mp hi
-      have h1 := hb i hiT
-      have h2 : i ≠ k - 1 := fun h => hT i hiT (by rw [h]; simpa using hk)
-      omega
-    have hu := hrange (k - 2) T' (d - 2) (by omega) (bergman_mono (Finset.erase_subset k T) hT)
-      hbT'
-    have hl := hnn (k - 2) T'
-    rw [hsplit]
-    constructor <;> nlinarith
-  · intro hk
-    have hsplit : ∑ i ∈ T, φ ^ (i - k) = (φ - 1) * ∑ i ∈ T, φ ^ (i - (k - 1)) := by
-      rw [Finset.mul_sum]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      have h2 : (φ - 1) = φ ^ (-1 : ℤ) := by
-        rw [zpow_neg, zpow_one, Real.inv_goldenRatio]
-        linarith [Real.goldenRatio_add_goldenConj]
-      rw [h2, ← zpow_add₀ hφ0]
-      congr 1
-      ring
-    have hbT : ∀ i ∈ T, k - 1 - ((d - 1 : ℕ) : ℤ) < i ∧ i ≤ k - 1 := by
-      intro i hi
-      have h1 := hb i hi
-      have h2 : i ≠ k := fun h => hk (h ▸ hi)
-      omega
-    have hu := hrange (k - 1) T (d - 1) (by omega) hT hbT
-    have hl := hnn (k - 1) T
-    rw [hsplit]
+    have h3 := Real.goldenRatio_sq
     constructor <;> nlinarith
 
 /- Normalization: every finite set of positions has a Bergman set with the same value, obtained
@@ -289,7 +213,7 @@ private theorem exists_bergman_same_value (n : ℕ) : ∀ S : Finset ℤ, S.card
       rw [← zpow_natCast, ← zpow_add₀ hφ0]; congr 1; push_cast; ring
     have e2 : φ ^ i = φ ^ (i - 1) * φ ^ (1 : ℕ) := by
       rw [← zpow_natCast, ← zpow_add₀ hφ0]; congr 1; push_cast; ring
-    rw [e1, e2, goldenRatio_sq', pow_one]
+    rw [e1, e2, Real.goldenRatio_sq, pow_one]
     ring
   rw [this]
   ring
@@ -310,7 +234,7 @@ private theorem exists_add_pow (n : ℕ) : ∀ (T : Finset ℤ) (k : ℤ),
     have e2 : φ ^ k = φ ^ (k - 2) * φ ^ 2 := by
       rw [← zpow_natCast, ← zpow_add₀ hφ0]; congr 1; push_cast; ring
     rw [e1, e2]
-    have h3 := goldenRatio_sq'
+    have h3 := Real.goldenRatio_sq
     have : φ ^ 3 = 2 * φ + 1 := by nlinarith
     rw [this, h3]
     ring
@@ -409,8 +333,8 @@ private theorem window {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S) 
   classical
   obtain ⟨hB, hval⟩ := hS
   have hφ := goldenRatio_bounds
-  have h3 := goldenRatio_sq'
-  have hψ := goldenConj_eq_one_sub
+  have h3 := Real.goldenRatio_sq
+  have hψ := Real.one_sub_goldenConj.symm
   have hφ0 : φ ≠ 0 := Real.goldenRatio_ne_zero
   have hψ0 : ψ ≠ 0 := Real.goldenConj_ne_zero
   set Tp := S.filter (fun i => 0 ≤ i) with hTp
@@ -454,21 +378,35 @@ private theorem window {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S) 
     rw [← zpow_add₀ hψ0]
     congr 1
     ring
-  -- the negative part, seen from position `-1`
-  have hbn : ∀ i ∈ Tn, -1 - (d : ℤ) < i ∧ i ≤ -1 := by
-    intro i hi
-    obtain ⟨hiS, hi0⟩ := Finset.mem_filter.mp hi
-    have := hd i hiS
-    constructor <;> omega
-  have hN1 := phi_sum_bounds d (-1) Tn hBn hbn
-  have hmemn : ((-1 : ℤ) ∈ Tn ↔ (-1 : ℤ) ∈ S) := by simp [Tn]
-  have hv : ∑ i ∈ Tn, φ ^ (i - (-1)) = φ * ∑ i ∈ Tn, φ ^ i := by
-    rw [Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← zpow_one_add₀ hφ0]
-    congr 1
+  -- the negative part: `bergman_value_lt` below positions `0` and `-1`
+  have hφinv : φ ^ (-1 : ℤ) = φ - 1 := by
+    rw [zpow_neg_one, Real.inv_goldenRatio, ← Real.one_sub_goldenConj]
     ring
-  rw [hv] at hN1
+  have hN1 : ((-1 : ℤ) ∈ S → 1 ≤ φ * ∑ i ∈ Tn, φ ^ i ∧ φ * ∑ i ∈ Tn, φ ^ i < φ) ∧
+      ((-1 : ℤ) ∉ S → 0 ≤ φ * ∑ i ∈ Tn, φ ^ i ∧ φ * ∑ i ∈ Tn, φ ^ i < 1) := by
+    have hnn : 0 ≤ ∑ i ∈ Tn, φ ^ i :=
+      Finset.sum_nonneg fun i _ => (zpow_pos Real.goldenRatio_pos _).le
+    have hlt0 : ∑ i ∈ Tn, φ ^ i < φ ^ (0 : ℤ) :=
+      BasePhiRepresentations.bergman_value_lt hBn fun i hi => by
+      have := (Finset.mem_filter.mp hi).2
+      omega
+    rw [zpow_zero] at hlt0
+    constructor
+    · intro hm
+      have hmT : (-1 : ℤ) ∈ Tn := Finset.mem_filter.mpr ⟨hm, by norm_num⟩
+      have hge : φ ^ (-1 : ℤ) ≤ ∑ i ∈ Tn, φ ^ i :=
+        Finset.single_le_sum (f := fun i => φ ^ i)
+          (fun i _ => (zpow_pos Real.goldenRatio_pos _).le) hmT
+      rw [hφinv] at hge
+      constructor <;> nlinarith
+    · intro hm
+      have hlt1 : ∑ i ∈ Tn, φ ^ i < φ ^ (-1 : ℤ) :=
+      BasePhiRepresentations.bergman_value_lt hBn fun i hi => by
+        obtain ⟨hiS, hi0⟩ := Finset.mem_filter.mp hi
+        have : i ≠ -1 := fun h => hm (h ▸ hiS)
+        omega
+      rw [hφinv] at hlt1
+      constructor <;> nlinarith
   -- coordinates
   refine ⟨A, B, N - A - B, ?_, ?_, by ring, ?_⟩
   · -- `A (2φ - 1) = φ x + (φ - 1) u > -φ`
@@ -524,7 +462,6 @@ private theorem window {N : ℕ} {S : Finset ℤ} (hS : IsBasePhiExpansion N S) 
     congr 1
     rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, hψ]
     nlinarith [h3]
-  rw [hmemn] at hN1
   generalize ∑ i ∈ Tp, ψ ^ i = x at hP0 hx_lo hx_hi hx1 hx2 ⊢
   generalize ∑ i ∈ Tp, ψ ^ (i - 1) = y₁ at hP1 hx1
   generalize ∑ i ∈ Tp, ψ ^ (i - 2) = y₂ at hP2 hx2
@@ -572,7 +509,7 @@ private theorem window_unique {a b c a' b' c' : ℤ} (h : a + b + c = a' + b' + 
     by_contra hc
     have : (p : ℝ) ≤ -2 := by exact_mod_cast not_lt.mp hc
     nlinarith
-  have hsq := goldenRatio_sq'
+  have hsq := Real.goldenRatio_sq
   have hX1 : -φ < (q : ℝ) * φ - p := by linarith
   have hX2 : (q : ℝ) * φ - p < φ := by linarith
   have hY1 : -(2 * φ + 1) < ((p : ℝ) + q) * φ + p := by linarith
@@ -719,7 +656,7 @@ private theorem conv_zzo_fwd {a b c : ℤ} (ha : 0 ≤ a) (ht1 : 1 - φ < a * φ
     (ht2 : a * φ - b < 1) (hs1 : 1 ≤ c * φ - b) (hs2 : c * φ - b < φ) :
     a + b + c ∈ beattySet 3 1 1 := by
   have hφ := goldenRatio_bounds
-  have h3 := goldenRatio_sq'
+  have h3 := Real.goldenRatio_sq
   have ha' : (0 : ℝ) ≤ a := by exact_mod_cast ha
   have hca : c - a = 1 := int_eq_one_of_bounds (by push_cast; nlinarith) (by push_cast; nlinarith)
   have hc : (c : ℝ) = a + 1 := by
@@ -752,7 +689,7 @@ private theorem conv_zzo_bwd {n : ℕ} (hn : 1 ≤ n) :
   obtain ⟨h1, h2⟩ := floor_mul_spec n
   have h0 := floor_mul_lt hn
   have hφ := goldenRatio_bounds
-  have h3 := goldenRatio_sq'
+  have h3 := Real.goldenRatio_sq
   refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp only [a, b, c] <;> push_cast <;> nlinarith
 
@@ -872,7 +809,7 @@ private theorem conv_zero_fwd {a b c : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hN : 
     (ht1 : -φ < a * φ - b) (ht2 : a * φ - b < 1) (hs1 : 0 ≤ c * φ - b) (hs2 : c * φ - b < φ) :
     a + b + c ∈ beattySet (-1) 3 0 := by
   have hφ := goldenRatio_bounds
-  have h3 := goldenRatio_sq'
+  have h3 := Real.goldenRatio_sq
   -- `c - a ∈ {0, 1}`
   have hca1 : -1 < c - a := by
     have : (-1 : ℝ) < ((c - a : ℤ) : ℝ) := by push_cast; nlinarith
@@ -914,7 +851,7 @@ private theorem conv_zero_bwd {n : ℕ} (hn : 1 ≤ n) :
   obtain ⟨h1, h2⟩ := floor_mul_spec n
   have h0 := floor_mul_lt hn
   have hφ := goldenRatio_bounds
-  have h3 := goldenRatio_sq'
+  have h3 := Real.goldenRatio_sq
   set m := ⌊(n : ℝ) * φ⌋
   have hne : (n : ℝ) * φ - m ≠ 2 - φ := by
     intro h
@@ -932,7 +869,7 @@ private theorem conv_zzzz_fwd {a b c : ℤ} (ha : 0 ≤ a) (ht1 : 1 - φ < a * �
     (ht2 : a * φ - b < 2 - φ) (hs1 : 0 ≤ c * φ - b) (hs2 : c * φ - b < 1) :
     a + b + c ∈ beattySet₀ 4 3 0 := by
   have hφ := goldenRatio_bounds
-  have h3 := goldenRatio_sq'
+  have h3 := Real.goldenRatio_sq
   have ha' : (0 : ℝ) ≤ a := by exact_mod_cast ha
   have hca : c - a = 0 := int_eq_zero_of_bounds (by push_cast; nlinarith) (by push_cast; nlinarith)
   have hc : (c : ℝ) = a := by exact_mod_cast (show c = a by omega)
@@ -959,7 +896,7 @@ private theorem conv_zzzz_bwd (n : ℕ) :
   intro a b c
   obtain ⟨h1, h2⟩ := floor_mul_spec n
   have hφ := goldenRatio_bounds
-  have h3 := goldenRatio_sq'
+  have h3 := Real.goldenRatio_sq
   refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_⟩ <;>
     simp only [a, b, c] <;> push_cast <;> nlinarith
 
@@ -968,7 +905,7 @@ private theorem conv_ozz_fwd {a b c : ℤ} (ha : 0 ≤ a) (ht1 : 2 - φ < a * φ
     (ht2 : a * φ - b < 1) (hs1 : 0 ≤ c * φ - b) (hs2 : c * φ - b < φ) :
     a + b + c ∈ beattySet 3 1 (-1) := by
   have hφ := goldenRatio_bounds
-  have h3 := goldenRatio_sq'
+  have h3 := Real.goldenRatio_sq
   have ha' : (0 : ℝ) ≤ a := by exact_mod_cast ha
   have hca : c - a = 0 := int_eq_zero_of_bounds (by push_cast; nlinarith) (by push_cast; nlinarith)
   have hk1 : (a : ℝ) < ((b - a + 1 : ℤ) : ℝ) * φ := by push_cast; nlinarith
@@ -995,14 +932,14 @@ private theorem conv_ozz_bwd {n : ℕ} (hn : 1 ≤ n) :
   obtain ⟨h1, h2⟩ := floor_mul_spec n
   have h0 := floor_mul_lt hn
   have hφ := goldenRatio_bounds
-  have h3 := goldenRatio_sq'
+  have h3 := Real.goldenRatio_sq
   refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_⟩ <;>
     simp only [a, b, c] <;> push_cast <;> nlinarith
 
 /- Two base phi expansions of the same number are equal. -/
 private theorem expansion_unique {N : ℕ} {S S' : Finset ℤ} (hS : IsBasePhiExpansion N S)
     (hS' : IsBasePhiExpansion N S') : S = S' :=
-  (IsBasePhiExpansion.iff_eq_of_bergman_value hS'.1 hS'.2).mp hS
+  BasePhiRepresentations.bergman_eq_of_value_eq hS.1 hS'.1 (hS.2.trans hS'.2.symm)
 
 /- A term of `V₀(1, 2, 0)` or of `V₀(4, 3, 0)` has an expansion with digit `0` at position `-1`,
 and a term of `V(3, 1, 1)` one with digit `1` there; so no number is a term of both. -/
