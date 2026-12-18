@@ -4,6 +4,8 @@ Finite-dimensional semisimple Lie algebras, mostly over fields of characteristic
 
 - [Trace form of a representation of a Lie algebra](trace-form.md)
 - [Lie algebra with trivial radical](semisimple-lie-algebra.md)
+- [Solvability under extension of scalars](solvability-under-extension-of-scalars.md)
+- [Polynomial interpolation of conjugate eigenvalues](polynomial-interpolation-of-conjugate-eigenvalues.md)
 - [Cartan's trace criterion for a Lie algebra of endomorphisms](trace-criterion-for-linear-lie-algebras.md)
 - [Cartan's criterion for solvability](cartan-criterion-for-solvability.md)
 - [The trace form of a faithful representation of a semisimple Lie algebra is nondegenerate](faithful-trace-form-nondegenerate.md)
