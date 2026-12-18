@@ -17,6 +17,7 @@ Holliday and Litak use the fusion method of Thomason and Kracht–Wolter to stud
 - [Modal validity in a Boolean algebra with operators](bao-validity.md)
 - [Completely additive Boolean algebra with operators](completely-additive-bao.md)
 - [Completeness with respect to a class of modal algebras](bao-completeness.md)
+- [Every normal polymodal logic is complete with respect to Boolean algebras with operators](normal-polymodal-logics-are-algebraically-complete.md)
 - [Modal reduct of a Boolean algebra with operators](modal-reduct.md)
 - [Complete additivity is preserved by modal reducts](v-bao-modal-reduct.md)
 - [Van Benthem’s logic](van-benthem-logic.md)
