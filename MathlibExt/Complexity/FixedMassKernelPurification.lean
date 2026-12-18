@@ -40,8 +40,8 @@ its indicator has quadratic form at least $f^TKf$. It may be chosen among the $k
 coordinates of $Kf$, including ties. This is a finite equal-cell rounding statement;
 there is no limiting assertion about measurable Gaussian sets.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 11.25, pp. 374–375, which asks to pass a Gaussian fixed-volume
+Source: [R. O'Donnell, *Analysis of Boolean Functions*
+(Exercise 11.25, pp. 374–375)][odonnell2021boolean], which asks to pass a Gaussian fixed-volume
 stability bound from indicators to fractional scores. Here an exact rounding theorem on equally
 weighted finite cells with integral total mass is proved, for every symmetric positive
 semidefinite kernel. The atomless approximation and Borell theorem are not claimed. -/
