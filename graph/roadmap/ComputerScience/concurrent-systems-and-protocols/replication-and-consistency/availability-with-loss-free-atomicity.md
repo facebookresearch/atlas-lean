@@ -5,7 +5,9 @@ In Gilbert and Lynch's partially synchronous network, a single read/write regist
 - Every execution satisfies availability, regardless of which messages are lost.
 - Every loss-free execution satisfies atomic consistency.
 
-The same implementation provides both guarantees. It uses one designated node to store the register and a timeout of $2t_{\mathrm{msg}} + t_{\mathrm{local}}$ for a reply from that node, where $t_{\mathrm{msg}}$ bounds delivery and $t_{\mathrm{local}}$ bounds the delay before processing a received message.
+The implementation stores the register at a designated node. When a node forwards a request to it, the deadline for a reply is $2t_{\mathrm{msg}} + t_{\mathrm{local}}$ after sending, where $t_{\mathrm{msg}}$ bounds delivery and $t_{\mathrm{local}}$ bounds the delay before processing a received message.
+
+The timeout convention here is that receipt of a matching reply at or before the deadline cancels the fallback, even if the requester processes the reply later. Only if no such reply arrives by the deadline does the requester answer locally, using its best known value for a read or acknowledging a write.
 
 ## Depends on
 

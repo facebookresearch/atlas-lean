@@ -1,6 +1,6 @@
 # CAP impossibility with local timers
 
-Consider Gilbert and Lynch's partially synchronous network with at least two nodes. Clients can request reads and writes of a single register at any node, and some write can change the initial value.
+Consider [Gilbert and Lynch's partially synchronous network](gilbert-lynch-partial-synchrony.md) with at least two nodes. Assume the receptiveness, feasibility and locality conditions stated there. Clients can request reads and writes of a single register at any node, and some write can change the initial value.
 
 No implementation can guarantee both availability and atomic consistency in every execution, including executions with arbitrary message loss.
 
