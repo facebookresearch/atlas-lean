@@ -24,9 +24,15 @@ where $\mathrm{Hb} \ge 0$ is hemoglobin concentration ($\mathrm{g/dL}$), $S \in 
 oxygen saturation, $P \ge 0$ is oxygen partial pressure ($\mathrm{mmHg}$), $K > 0$ is
 Hüfner's oxygen-binding capacity, and $\alpha > 0$ is the plasma solubility coefficient.
 
-This module establishes the affine dependence in $\mathrm{Hb}$, injectivity in $\mathrm{Hb}$
-whenever $S > 0$, and the standard arterial evaluation at $K = 1.39$, $\mathrm{Hb} = 15$,
-$S = 1$, $\alpha = 0.00314$, $P = 100$ giving $20.85 + 0.314\ \mathrm{mL/dL}$.
+This module establishes two general algebraic properties for all real parameters:
+- `bloodOxygenContent_eq_affine`: affine dependence in $\mathrm{Hb}$ with slope $K \cdot S$ and
+  intercept $\alpha \cdot P$;
+- `bloodOxygenContent_injective`: injectivity in $\mathrm{Hb}$ whenever $K \cdot S \ne 0$.
+
+It then deduces the physical-domain statement `blood_oxygen_content` (for $K > 0$, $\alpha > 0$,
+$\mathrm{Hb} \ge 0$, $S \in [0, 1]$, $P \ge 0$), including injectivity on $\mathrm{Hb} \ge 0$ when
+$S > 0$ and the standard arterial evaluation at $K = 1.39$, $\mathrm{Hb} = 15$, $S = 1$,
+$\alpha = 0.00314$, $P = 100$ giving $20.85 + 0.314\ \mathrm{mL/dL}$.
 -/
 
 @[expose] public section
@@ -35,9 +41,29 @@ namespace WantedExt.Biology.BloodOxygenContentWanted
 
 open Set
 
--- Fixed wanted statement includes physical-domain hypotheses `hα`, `hHb`, `hS`, `hP` not needed
--- in the algebraic proof.
-set_option linter.unusedVariables false in
+/-- **Affine form of blood oxygen content.** For all real numbers $K$, $\mathrm{Hb}$, $S$,
+$\alpha$, and $P$, the blood oxygen content is affine in $\mathrm{Hb}$ with slope $K \cdot S$ and
+intercept $\alpha \cdot P$:
+$$\mathrm{bloodOxygenContent}(K, \mathrm{Hb}, S, \alpha, P) = (K \cdot S) \cdot \mathrm{Hb}
+  + \alpha \cdot P.$$
+
+Source: derived here. -/
+public theorem bloodOxygenContent_eq_affine (K Hb S α P : ℝ) :
+    bloodOxygenContent K Hb S α P = (K * S) * Hb + α * P := by
+  simp only [bloodOxygenContent]
+  ring
+
+/-- **Injectivity of blood oxygen content in hemoglobin concentration.** For real numbers $K$,
+$S$, $\alpha$, and $P$ with $K \cdot S \ne 0$, the map
+$h \mapsto \mathrm{bloodOxygenContent}(K, h, S, \alpha, P)$ is injective on $\mathbb{R}$.
+
+Source: derived here. -/
+public theorem bloodOxygenContent_injective {K S α P : ℝ} (hKS : K * S ≠ 0) :
+    Function.Injective fun h => bloodOxygenContent K h S α P := by
+  intro h₁ h₂ heq
+  simp only [bloodOxygenContent] at heq
+  exact mul_left_cancel₀ hKS (by linarith)
+
 /-- The oxygen content of blood is the sum of the oxygen bound to hemoglobin and the oxygen
 dissolved in plasma: for hemoglobin concentration `Hb ≥ 0` (g/dL), oxygen saturation
 `S ∈ [0, 1]` and oxygen partial pressure `P ≥ 0` (mmHg), with oxygen-binding capacity `K > 0`
@@ -64,21 +90,18 @@ with Henry's law for oxygen in blood in "Oxygen Dissolves in Blood" and partial 
 et al., Anatomy and Physiology 2e, OpenStax, 2022, Section 22.4, Gas Exchange,
 https://openstax.org/books/anatomy-and-physiology-2e/pages/22-4-gas-exchange. -/
 public theorem blood_oxygen_content
-    {K Hb S α P : ℝ} (hK : 0 < K) (hα : 0 < α)
-    (hHb : 0 ≤ Hb) (hS : S ∈ Icc (0 : ℝ) 1) (hP : 0 ≤ P) :
+    {K Hb S α P : ℝ} (hK : 0 < K) (_hα : 0 < α)
+    (_hHb : 0 ≤ Hb) (_hS : S ∈ Icc (0 : ℝ) 1) (_hP : 0 ≤ P) :
     bloodOxygenContent K Hb S α P = K * Hb * S + α * P ∧
     (∀ h : ℝ, 0 ≤ h → bloodOxygenContent K h S α P = (K * S) * h + α * P) ∧
     (0 < S → ∀ h₁ h₂ : ℝ, 0 ≤ h₁ → 0 ≤ h₂ →
       bloodOxygenContent K h₁ S α P = bloodOxygenContent K h₂ S α P → h₁ = h₂) ∧
     bloodOxygenContent 1.39 15 1 0.00314 100 = 20.85 + 0.314 ∧
     ((1.39 : ℝ) * 15 * 1 = 20.85 ∧ (0.00314 : ℝ) * 100 = 0.314) := by
-  refine ⟨rfl, fun h _ => ?_, fun hSpos h₁ h₂ _ _ heq => ?_, ?_, ⟨by norm_num, by norm_num⟩⟩
-  · simp only [bloodOxygenContent]
-    ring
-  · simp only [bloodOxygenContent] at heq
-    have hKS : K * S ≠ 0 := (mul_pos hK hSpos).ne'
-    exact mul_left_cancel₀ hKS (by linarith)
-  · simp only [bloodOxygenContent]
-    norm_num
+  refine ⟨rfl, fun h _ => bloodOxygenContent_eq_affine K h S α P,
+    fun hSpos h₁ h₂ _ _ heq => bloodOxygenContent_injective (mul_pos hK hSpos).ne' heq,
+    ?_, ⟨by norm_num, by norm_num⟩⟩
+  simp only [bloodOxygenContent]
+  norm_num
 
 end WantedExt.Biology.BloodOxygenContentWanted
