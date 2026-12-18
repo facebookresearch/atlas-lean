@@ -17,7 +17,7 @@ import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Matrix.PosDef
 import Mathlib.Analysis.Matrix.Spectrum
 import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
-import Mathlib.Probability.Moments.Variance
+import MathlibExt.Probability.Statistics.LinearModel.ResidualVarianceUnbiased
 
 /-!
 # Second-moment matrix of activity profiles and linear decodability
@@ -42,9 +42,9 @@ feature weights predicts.
 * `isGreatest_readout_quotient`: for a feature `f`, the quotient `vᵀ Uᵀ f fᵀ U v / vᵀ v` of
   read-out weights `v ≠ 0` has greatest value `P fᵀ G f`.
 * `isGreatest_readout_noise_ratio`: for zero-mean noise whose entries are uncorrelated with a
-  common variance `s` (isotropic noise), the ratio of `vᵀ Uᵀ f fᵀ U v` to the expected noise
-  term `𝔼[vᵀ Eᵀ f fᵀ E v]` is the quotient above divided by `s fᵀ f`, so it has greatest value
-  `P fᵀ G f / (s fᵀ f)`.
+  common variance `σ²` (isotropic noise), the ratio of `vᵀ Uᵀ f fᵀ U v` to the expected noise
+  term `𝔼[vᵀ Eᵀ f fᵀ E v]` is the quotient above divided by `σ² fᵀ f`, so it has greatest value
+  `P fᵀ G f / (σ² fᵀ f)`.
 * `spectrum_readout`: the `P × P` matrix `Uᵀ f fᵀ U` and the `1 × 1` matrix `fᵀ U Uᵀ f` have
   the same nonzero eigenvalues, and the only eigenvalue of the latter is `P fᵀ G f`.
 * `integral_secondMomentMatrix_mul`: for `U = M W` with random weights `W` whose columns have
@@ -64,7 +64,10 @@ measure, taken entry by entry for matrices, and covariances are
 `ProbabilityTheory.covariance`. For isotropic noise the source takes the matrix `Eᵀ f fᵀ E` to
 be a constant multiple `b I` of the identity; this rank-one matrix is a nonzero multiple of the
 identity only when `P = 1`, so `isGreatest_readout_noise_ratio` uses its expectation, which is
-`s (fᵀ f) I` for zero-mean, uncorrelated noise entries of common variance `s`.
+`σ² (fᵀ f) I` for zero-mean, uncorrelated noise entries of common variance `σ²`. The expected
+noise term is computed with `MathlibExt.Probability.Statistics.LinearModel.integral_dotProduct`
+and `MathlibExt.Probability.Statistics.LinearModel.second_moment_of_cov`, applied to the entries
+of the noise matrix as one random vector.
 
 ## References
 
@@ -174,69 +177,61 @@ theorem isGreatest_readout_quotient [Nonempty n] (U : Matrix m n ℝ) (f : m →
 
 /-! ### Isotropic noise -/
 
--- With zero-mean noise entries that are uncorrelated with a common variance `s`, the expected
--- squared read-out of the noise along `f` with weights `v` is `s (fᵀ f) (vᵀ v)`.
+-- With zero-mean noise entries that are uncorrelated with a common variance `σ²`, the expected
+-- squared read-out of the noise along `f` with weights `v` is `σ² (fᵀ f) (vᵀ v)`: the noise
+-- read-out is the dot product of the entries with `c (i, j) = f i v j`, and the expected
+-- quadratic form of zero-mean, uncorrelated entries is the trace of its matrix times `σ²`.
 private theorem integral_noise_readout {α : Type*} [MeasurableSpace α] {μ : Measure α}
-    [IsProbabilityMeasure μ] {E : α → Matrix m n ℝ} {s : ℝ}
+    [IsProbabilityMeasure μ] {E : α → Matrix m n ℝ} {σ : ℝ}
     (hE : ∀ i j, MemLp (fun ω => E ω i j) 2 μ) (hmean : ∀ i j, ∫ ω, E ω i j ∂μ = 0)
-    (hvar : ∀ i j, cov[fun ω => E ω i j, fun ω => E ω i j; μ] = s)
+    (hvar : ∀ i j, cov[fun ω => E ω i j, fun ω => E ω i j; μ] = σ ^ 2)
     (hunc : ∀ i j k l, (i, j) ≠ (k, l) → cov[fun ω => E ω i j, fun ω => E ω k l; μ] = 0)
     (f : m → ℝ) (v : n → ℝ) :
-    ∫ ω, v ⬝ᵥ ((E ω)ᵀ * vecMulVec f f * E ω) *ᵥ v ∂μ = s * (f ⬝ᵥ f) * (v ⬝ᵥ v) := by
+    ∫ ω, v ⬝ᵥ ((E ω)ᵀ * vecMulVec f f * E ω) *ᵥ v ∂μ = σ ^ 2 * (f ⬝ᵥ f) * (v ⬝ᵥ v) := by
   classical
-  -- the second moments of the entries
-  have hsecond (p r : m × n) :
-      ∫ ω, E ω p.1 p.2 * E ω r.1 r.2 ∂μ = if p = r then s else 0 := by
-    have h := covariance_eq_sub (hE p.1 p.2) (hE r.1 r.2)
-    rw [hmean, hmean, mul_zero, sub_zero] at h
-    simp only [Pi.mul_apply] at h
-    rw [← h]
+  let c : m × n → ℝ := fun p => f p.1 * v p.2
+  have hcov (p r : m × n) : cov[fun ω => E ω p.1 p.2, fun ω => E ω r.1 r.2; μ] =
+      if p = r then σ ^ 2 else 0 := by
     split_ifs with hpr
     · subst hpr
       exact hvar _ _
     · exact hunc _ _ _ _ hpr
-  -- the read-out of the noise as a sum over the entries
-  have hlin (ω : α) : (E ω)ᵀ *ᵥ f ⬝ᵥ v = ∑ p : m × n, f p.1 * v p.2 * E ω p.1 p.2 := by
-    rw [Fintype.sum_prod_type, Finset.sum_comm]
-    simp only [dotProduct, mulVec, transpose_apply, Finset.sum_mul]
-    exact Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => by ring
-  have hexp (ω : α) : v ⬝ᵥ ((E ω)ᵀ * vecMulVec f f * E ω) *ᵥ v =
-      ∑ p : m × n, ∑ r : m × n,
-        (f p.1 * v p.2 * (f r.1 * v r.2)) * (E ω p.1 p.2 * E ω r.1 r.2) := by
-    rw [transpose_mul_vecMulVec_mul, dotProduct_vecMulVec_mulVec, hlin, sq, Finset.sum_mul_sum]
-    exact Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun r _ => by ring
-  have hint (p r : m × n) : Integrable
-      (fun ω => (f p.1 * v p.2 * (f r.1 * v r.2)) * (E ω p.1 p.2 * E ω r.1 r.2)) μ :=
-    ((hE p.1 p.2).integrable_mul (hE r.1 r.2)).const_mul _
-  simp_rw [hexp]
-  rw [integral_finsetSum _ fun p _ => integrable_finsetSum _ fun r _ => hint p r]
-  have hinner (p : m × n) :
-      ∫ ω, ∑ r : m × n, (f p.1 * v p.2 * (f r.1 * v r.2)) * (E ω p.1 p.2 * E ω r.1 r.2) ∂μ =
-        f p.1 * v p.2 * (f p.1 * v p.2) * s := by
-    rw [integral_finsetSum _ fun r _ => hint p r]
-    simp_rw [integral_const_mul, hsecond, mul_ite, mul_zero, Finset.sum_ite_eq,
-      Finset.mem_univ, ite_true]
-  simp_rw [hinner]
-  rw [Fintype.sum_prod_type, dotProduct, dotProduct, mul_assoc, Finset.sum_mul_sum,
-    Finset.mul_sum]
-  refine Finset.sum_congr rfl fun i _ => ?_
-  rw [Finset.mul_sum]
-  exact Finset.sum_congr rfl fun j _ => by ring
+  have hsecond := MathlibExt.Probability.Statistics.LinearModel.second_moment_of_cov
+    (ε := fun ω (p : m × n) => E ω p.1 p.2) σ (fun p => hE p.1 p.2) hcov
+    (fun p => hmean p.1 p.2)
+  have hint (p r : m × n) : Integrable (fun ω => E ω p.1 p.2 * E ω r.1 r.2) μ :=
+    (hE p.1 p.2).integrable_mul (hE r.1 r.2)
+  have hquad := MathlibExt.Probability.Statistics.LinearModel.integral_dotProduct
+    (ε := fun ω (p : m × n) => E ω p.1 p.2) σ hint hsecond (vecMulVec c c)
+  -- the read-out of the noise as a dot product with the entries
+  have hlin (ω : α) : (E ω)ᵀ *ᵥ f ⬝ᵥ v = c ⬝ᵥ fun p : m × n => E ω p.1 p.2 := by
+    simp only [c, dotProduct, mulVec, transpose_apply, Fintype.sum_prod_type, Finset.sum_mul]
+    rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+  have hpt (ω : α) : v ⬝ᵥ ((E ω)ᵀ * vecMulVec f f * E ω) *ᵥ v =
+      (fun p : m × n => E ω p.1 p.2) ⬝ᵥ vecMulVec c c *ᵥ fun p : m × n => E ω p.1 p.2 := by
+    rw [transpose_mul_vecMulVec_mul, dotProduct_vecMulVec_mulVec, dotProduct_vecMulVec_mulVec,
+      hlin]
+  simp_rw [hpt]
+  rw [hquad, trace_vecMulVec, dotProduct, Fintype.sum_prod_type, mul_assoc, dotProduct,
+    dotProduct, Finset.sum_mul_sum]
+  congr 1
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
 
 /-- **Best linear read-out under isotropic noise.** Let $U \in \mathbb{R}^{K \times P}$ be an
 activity matrix with $P \ge 1$ channels, $G = U U^{\mathsf T}/P$ its second-moment matrix and
 $f \in \mathbb{R}^K$ a feature. Let $E$ be a random $K \times P$ noise matrix on a probability
 space whose entries $E_{ij}$ are square integrable with mean $0$, pairwise uncorrelated, and of
-a common variance $s$ (isotropic noise). For nonzero read-out weights $v \in \mathbb{R}^P$, the
-ratio of the signal term $v^{\mathsf T} U^{\mathsf T} f f^{\mathsf T} U v$ to the expected noise
-term $\mathbb{E}[v^{\mathsf T} E^{\mathsf T} f f^{\mathsf T} E v]$ equals
+a common variance $\sigma^2$ (isotropic noise). For nonzero read-out weights
+$v \in \mathbb{R}^P$, the ratio of the signal term $v^{\mathsf T} U^{\mathsf T} f f^{\mathsf T} U v$
+to the expected noise term $\mathbb{E}[v^{\mathsf T} E^{\mathsf T} f f^{\mathsf T} E v]$ equals
 
-$$\frac{1}{s\, f^{\mathsf T} f} \cdot
+$$\frac{1}{\sigma^2 f^{\mathsf T} f} \cdot
 \frac{v^{\mathsf T} U^{\mathsf T} f f^{\mathsf T} U v}{v^{\mathsf T} v},$$
 
 and over all nonzero $v$ this ratio has a greatest value, equal to
-$P\, f^{\mathsf T} G f / (s\, f^{\mathsf T} f)$. A quotient whose denominator is $0$ is read as
-$0$.
+$P\, f^{\mathsf T} G f / (\sigma^2 f^{\mathsf T} f)$. A quotient whose denominator is $0$ is
+read as $0$.
 
 Source: [J. Diedrichsen and N. Kriegeskorte, *Representational models: A common framework for
 understanding encoding, pattern-component, and representational-similarity analysis*
@@ -244,33 +239,26 @@ understanding encoding, pattern-component, and representational-similarity analy
 noise term is a constant multiple of $v^{\mathsf T} v$; its expected form is derived here. -/
 theorem isGreatest_readout_noise_ratio [Nonempty n] {α : Type*} [MeasurableSpace α]
     {μ : Measure α} [IsProbabilityMeasure μ] (U : Matrix m n ℝ) (f : m → ℝ)
-    {E : α → Matrix m n ℝ} {s : ℝ}
+    {E : α → Matrix m n ℝ} {σ : ℝ}
     (hE : ∀ i j, MemLp (fun ω => E ω i j) 2 μ) (hmean : ∀ i j, ∫ ω, E ω i j ∂μ = 0)
-    (hvar : ∀ i j, cov[fun ω => E ω i j, fun ω => E ω i j; μ] = s)
+    (hvar : ∀ i j, cov[fun ω => E ω i j, fun ω => E ω i j; μ] = σ ^ 2)
     (hunc : ∀ i j k l, (i, j) ≠ (k, l) → cov[fun ω => E ω i j, fun ω => E ω k l; μ] = 0) :
     (∀ v : n → ℝ, v ≠ 0 →
       (v ⬝ᵥ (Uᵀ * vecMulVec f f * U) *ᵥ v) /
           ∫ ω, v ⬝ᵥ ((E ω)ᵀ * vecMulVec f f * E ω) *ᵥ v ∂μ =
-        (s * (f ⬝ᵥ f))⁻¹ * ((v ⬝ᵥ (Uᵀ * vecMulVec f f * U) *ᵥ v) / (v ⬝ᵥ v))) ∧
+        (σ ^ 2 * (f ⬝ᵥ f))⁻¹ * ((v ⬝ᵥ (Uᵀ * vecMulVec f f * U) *ᵥ v) / (v ⬝ᵥ v))) ∧
     IsGreatest {x | ∃ v : n → ℝ, v ≠ 0 ∧ x = (v ⬝ᵥ (Uᵀ * vecMulVec f f * U) *ᵥ v) /
           ∫ ω, v ⬝ᵥ ((E ω)ᵀ * vecMulVec f f * E ω) *ᵥ v ∂μ}
-      ((Fintype.card n : ℝ) * (f ⬝ᵥ secondMomentMatrix U *ᵥ f) / (s * (f ⬝ᵥ f))) := by
+      ((Fintype.card n : ℝ) * (f ⬝ᵥ secondMomentMatrix U *ᵥ f) / (σ ^ 2 * (f ⬝ᵥ f))) := by
   have hratio (v : n → ℝ) :
       (v ⬝ᵥ (Uᵀ * vecMulVec f f * U) *ᵥ v) /
           ∫ ω, v ⬝ᵥ ((E ω)ᵀ * vecMulVec f f * E ω) *ᵥ v ∂μ =
-        (s * (f ⬝ᵥ f))⁻¹ * ((v ⬝ᵥ (Uᵀ * vecMulVec f f * U) *ᵥ v) / (v ⬝ᵥ v)) := by
+        (σ ^ 2 * (f ⬝ᵥ f))⁻¹ * ((v ⬝ᵥ (Uᵀ * vecMulVec f f * U) *ᵥ v) / (v ⬝ᵥ v)) := by
     rw [integral_noise_readout hE hmean hvar hunc]
     ring
   refine ⟨fun v _ => hratio v, ?_⟩
-  have hc : 0 ≤ s * (f ⬝ᵥ f) := by
-    by_cases hf : f = 0
-    · simp [hf]
-    · obtain ⟨i, -⟩ := Function.ne_iff.mp hf
-      obtain ⟨j⟩ := ‹Nonempty n›
-      have hs : 0 ≤ s := by
-        rw [← hvar i j, covariance_self (hE i j).aestronglyMeasurable.aemeasurable]
-        exact variance_nonneg _ _
-      exact mul_nonneg hs (Finset.sum_nonneg fun k _ => mul_self_nonneg (f k))
+  have hc : 0 ≤ σ ^ 2 * (f ⬝ᵥ f) :=
+    mul_nonneg (sq_nonneg σ) (Finset.sum_nonneg fun k _ => mul_self_nonneg (f k))
   obtain ⟨⟨v₀, hv₀, h₀⟩, hub⟩ := isGreatest_readout_quotient U f
   refine ⟨⟨v₀, hv₀, ?_⟩, ?_⟩
   · rw [hratio v₀, ← h₀, inv_mul_eq_div]
