@@ -28,16 +28,16 @@ increasingly around it (`Equiv.Perm.decomposeFin'Symm`) gives exactly the avoide
 that start with that value, since an occurrence of `321` or `3412` needs two smaller entries
 after its first entry. Inverting a permutation keeps both patterns, and turns the avoiders that
 start with `1` into those with `0` in the second position. An avoider with `0` in neither of the
-first two positions starts with `1`: otherwise the entries `1` and `0` and the first one or two
-entries form a `321` or a `3412`. These avoiders correspond to the avoiders of length `n - 1`
-that do not start with `0`, so the counts `g_n` satisfy `g_n = 3 g_{n-1} - g_{n-2}` for
-`n ≥ 3`. The base cases and the induction on this recurrence follow the proof of
-`card_avoid_321_4123` in `MathlibExt.Combinatorics.Enumerative.Avoid3214123`.
+first two positions starts with `1`: otherwise the first one or two entries, with the entry `0`
+and possibly the entry `1`, form a `321` or a `3412`. These avoiders correspond to the avoiders
+of length `n - 1` that do not start with `0`, so the counts `g_n` satisfy
+`g_n = 3 g_{n-1} - g_{n-2}` for `n ≥ 3`. The base cases and the induction on this recurrence
+follow the proof of `card_avoid_321_4123` in `MathlibExt.Combinatorics.Enumerative.Avoid3214123`.
 
 ## References
 
 * [J. B. Gil, F. H. Xu and W. Y. Zhu, *Odd-Indexed Fibonacci Numbers via Pattern-Avoiding
-  Permutations* (Proposition 7 and the first claim of Proposition 8,
+  Permutations* (Proposition 7 and the first clause of Proposition 8,
   pp. 10–11)][gil2025oddfibonacci].
 -/
 
