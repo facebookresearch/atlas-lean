@@ -56,8 +56,9 @@ whose singularities are the roots of $Q_n(z) = 1 - z - z^2 - \dots - z^n$. Then:
 
 Source: [E. Heinrich Mora and N. A. Rosenberg, *An $n$th-cousin mating model and the $n$-anacci
 numbers* (Propositions 1, 3 and 4, Corollary 2, eqs. 6 and 7, and §5)][heinrichmora2025anacci],
-which takes the singularity of $F_n$ of smallest modulus to be one positive number without proving
-that no other singularity has the same modulus. -/
+which states the generating function only for $g = n + 1$ with $n \ge 1$, so not for $g = 1$, and
+does not define $F_0$, and takes the singularity of $F_n$ of smallest modulus to be one positive
+number without proving that no other singularity has the same modulus. -/
 theorem_wanted nth_cousin_ancestor_counts (A : ℕ → ℕ → ℤ)
     (hinit : ∀ g t : ℕ, 1 ≤ g → t ≤ g → A g t = 2 ^ t)
     (hrec : ∀ g t : ℕ, 1 ≤ g → g + 1 ≤ t → A g t = 2 * A g (t - 1) - A g (t - g)) :
