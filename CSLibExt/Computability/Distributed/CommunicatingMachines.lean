@@ -19,9 +19,10 @@ ordered pair of distinct peers (the peer-to-peer semantics). A system of such ma
 *synchronizable* when the sequences of messages it sends, together with the configurations they
 lead to when every channel is empty, are the same under this asynchronous semantics as under
 rendezvous communication, where each message is received at the moment it is sent. It is
-*language synchronizable* when the sequences of sent messages alone are the same. These are the
-definitions of Section 2 of [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite
-State Machines is not Decidable*][finkel2023synchronizability].
+*language synchronizable* when the sequences of sent messages alone are the same. These
+definitions follow Section 2 of [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite
+State Machines is not Decidable*][finkel2023synchronizability], as far as synchronizability needs
+them.
 
 ## Main definitions
 
@@ -65,8 +66,9 @@ open Cslib
 universe u v
 
 /-- **Message set of communicating machines.** A message set over a type $\Sigma$ of messages and
-$n$ peers, numbered $0, \dots, n - 1$, gives each message $a \in \Sigma$ a sender
+$n \ge 0$ peers, numbered $0, \dots, n - 1$, gives each message $a \in \Sigma$ a sender
 $\mathrm{src}(a)$ and a receiver $\mathrm{dst}(a)$, with $\mathrm{src}(a) \ne \mathrm{dst}(a)$.
+For $n = 0$ there are no messages.
 
 Source: introduced here, for the message sets of [A. Finkel and E. Lozes, *Synchronizability of
 Communicating Finite State Machines is not Decidable* (§2.1)][finkel2023synchronizability], which
@@ -104,7 +106,7 @@ def sends {Msg : Type u} (τ : List (Action Msg)) : List Msg :=
 /-- **Synchronous sequence of actions of communicating machines.** A finite sequence of actions
 over a type $\Sigma$ of messages is synchronous when it is
 $!a_1\, ?a_1\, !a_2\, ?a_2 \cdots !a_\ell\, ?a_\ell$ for some $\ell \ge 0$ and messages
-$a_1, \dots, a_\ell \in \Sigma$: each send is directly followed by the receive of its message.
+$a_1, \dots, a_\ell \in \Sigma$.
 
 Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite State Machines is not
 Decidable* (§2.2)][finkel2023synchronizability]. -/
@@ -356,9 +358,11 @@ def IsTrace (τ : List (Action Msg)) : Prop :=
   τ ∈ S.lts.traces S.initConfig
 
 /-- **Bounded traces of communicating machines.** For a system $S$ of communicating machines and
-$k \in \mathbb{N}$, the set $\mathit{Tr}_k(S)$: for $k = 0$ the traces of $S$ that are
-synchronous (of the form $!a_1\, ?a_1 \cdots !a_\ell\, ?a_\ell$), and for $k \ge 1$ the traces of
-$S$ that are $k$-bounded FIFO (at most $k$ messages pending in each channel after each prefix).
+$k \in \mathbb{N}$, the set $\mathit{Tr}_k(S)$ of traces of $S$ (sequences of actions executable
+from the initial configuration, in which every peer is in its initial state and every channel is
+empty): for $k = 0$ the traces of $S$ that are synchronous (of the form
+$!a_1\, ?a_1 \cdots !a_\ell\, ?a_\ell$), and for $k \ge 1$ the traces of $S$ that are $k$-bounded
+FIFO (at most $k$ messages pending in each channel after each prefix).
 
 Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite State Machines is not
 Decidable* (§2.3)][finkel2023synchronizability]. -/
@@ -368,7 +372,9 @@ def boundedTraces : ℕ → Set (List (Action Msg))
 
 /-- **Traces of communicating machines as a union.** For a system $S$ of communicating machines,
 the set $\mathit{Tr}(S) = \bigcup_{k \ge 0} \mathit{Tr}_k(S)$, where $\mathit{Tr}_0(S)$ is the
-set of traces of $S$ that are synchronous (of the form $!a_1\, ?a_1 \cdots !a_\ell\, ?a_\ell$)
+set of traces of $S$ (sequences of actions executable from the initial configuration, in which
+every peer is in its initial state and every channel is empty) that are synchronous (of the form
+$!a_1\, ?a_1 \cdots !a_\ell\, ?a_\ell$)
 and, for $k \ge 1$, $\mathit{Tr}_k(S)$ is the set of traces of $S$ that are $k$-bounded FIFO (at
 most $k$ messages pending in each channel after each prefix).
 
@@ -384,24 +390,27 @@ $(\tau{\upharpoonright}!, \gamma)$, for each $\tau \in T$ and each stable config
 configuration. The sequences and the pairs are kept apart as the left and the right elements of
 a sum type.
 
-Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite State Machines is not
-Decidable* (§2.4)][finkel2023synchronizability]. -/
+Source: introduced here, for the sets $\mathcal{I}_k(S)$ of [A. Finkel and E. Lozes,
+*Synchronizability of Communicating Finite State Machines is not Decidable*
+(§2.4)][finkel2023synchronizability], which are defined there for the set of synchronous traces of
+$S$ ($k = 0$) and for the set of its $k$-bounded traces ($k \ge 1$). -/
 def observations (T : Set (List (Action Msg))) : Set (List Msg ⊕ List Msg × S.Config) :=
   Sum.inl '' (sends '' T) ∪
     {o | ∃ τ ∈ T, ∃ γ : S.Config, S.lts.MTr S.initConfig τ γ ∧ γ.IsStable ∧
       o = Sum.inr (sends τ, γ)}
 
-/-- **Synchronizable system of communicating machines.** A system $S$ of communicating machines
-is synchronizable when $\mathit{sTr}_0(S) = \mathit{sTr}(S)$. For a set $T$ of traces of $S$,
-the observations of $T$ are the sequence $\tau{\upharpoonright}!$ of messages sent in each
-$\tau \in T$ and the pair $(\tau{\upharpoonright}!, \gamma)$ for each $\tau \in T$ and each
-stable configuration $\gamma$ (every channel empty) that a sequence of steps of $S$ labelled by
-$\tau$ leads to from the initial configuration. $\mathit{sTr}_0(S)$ is the set of observations of
-the traces of $S$ that are synchronous (of the form $!a_1\, ?a_1 \cdots !a_\ell\, ?a_\ell$), and
-$\mathit{sTr}(S)$ is the set of observations of
-$\mathit{Tr}(S) = \bigcup_{k \ge 0} \mathit{Tr}_k(S)$, where $\mathit{Tr}_0(S)$ is the set of
-synchronous traces of $S$ and, for $k \ge 1$, $\mathit{Tr}_k(S)$ is the set of traces of $S$ that
-are $k$-bounded FIFO (at most $k$ messages pending in each channel after each prefix).
+/-- **Synchronizable system of communicating machines.** A system $S$ of communicating machines is
+synchronizable when $\mathit{sTr}_0(S) = \mathit{sTr}(S)$. The traces of $S$ are the sequences of
+actions executable from the initial configuration, in which every peer is in its initial state and
+every channel is empty. For a set $T$ of traces of $S$, the observations of $T$ are the sequence
+$\tau{\upharpoonright}!$ of messages sent in each $\tau \in T$ and the pair
+$(\tau{\upharpoonright}!, \gamma)$ for each $\tau \in T$ and each stable configuration $\gamma$
+(every channel empty) that a sequence of steps of $S$ labelled by $\tau$ leads to from the initial
+configuration. $\mathit{sTr}_0(S)$ is the set of observations of the traces of $S$ that are
+synchronous (of the form $!a_1\, ?a_1 \cdots !a_\ell\, ?a_\ell$), and $\mathit{sTr}(S)$ is the set
+of observations of $\mathit{Tr}(S) = \bigcup_{k \ge 0} \mathit{Tr}_k(S)$, where $\mathit{Tr}_0(S)$
+is the set of synchronous traces of $S$ and, for $k \ge 1$, $\mathit{Tr}_k(S)$ is the set of traces
+of $S$ that are $k$-bounded FIFO (at most $k$ messages pending in each channel after each prefix).
 
 Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite State Machines is not
 Decidable* (Definition 2.3)][finkel2023synchronizability]. -/
@@ -409,14 +418,15 @@ def Synchronizable : Prop :=
   S.observations (S.boundedTraces 0) = S.observations S.traces
 
 /-- **Language-synchronizable system of communicating machines.** A system $S$ of communicating
-machines is language synchronizable when $\mathit{sTr}^{w}_0(S) = \mathit{sTr}^{w}(S)$.
-$\mathit{sTr}^{w}_0(S)$ is the set of the sequences $\tau{\upharpoonright}!$ of messages sent in
-$\tau$, for $\tau$ a trace of $S$ that is synchronous (of the form
-$!a_1\, ?a_1 \cdots !a_\ell\, ?a_\ell$), and $\mathit{sTr}^{w}(S)$ is the set of the sequences
-$\tau{\upharpoonright}!$ for $\tau \in \mathit{Tr}(S) = \bigcup_{k \ge 0} \mathit{Tr}_k(S)$,
-where $\mathit{Tr}_0(S)$ is the set of synchronous traces of $S$ and, for $k \ge 1$,
-$\mathit{Tr}_k(S)$ is the set of traces of $S$ that are $k$-bounded FIFO (at most $k$ messages
-pending in each channel after each prefix).
+machines is language synchronizable when $\mathit{sTr}^{w}_0(S) = \mathit{sTr}^{w}(S)$. The traces
+of $S$ are the sequences of actions executable from the initial configuration, in which every peer
+is in its initial state and every channel is empty. $\mathit{sTr}^{w}_0(S)$ is the set of the
+sequences $\tau{\upharpoonright}!$ of messages sent in $\tau$, for $\tau$ a trace of $S$ that is
+synchronous (of the form $!a_1\, ?a_1 \cdots !a_\ell\, ?a_\ell$), and $\mathit{sTr}^{w}(S)$ is the
+set of the sequences $\tau{\upharpoonright}!$ for
+$\tau \in \mathit{Tr}(S) = \bigcup_{k \ge 0} \mathit{Tr}_k(S)$, where $\mathit{Tr}_0(S)$ is the
+set of synchronous traces of $S$ and, for $k \ge 1$, $\mathit{Tr}_k(S)$ is the set of traces of $S$
+that are $k$-bounded FIFO (at most $k$ messages pending in each channel after each prefix).
 
 Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite State Machines is not
 Decidable* (Definition 2.3)][finkel2023synchronizability]. -/
@@ -575,12 +585,15 @@ private theorem mTr_endConfig_of_isFIFO {τ : List (Action Msg)} (hτ : M.IsFIFO
 /-- **Traces of communicating machines are the FIFO sequences with accepted projections.** For a
 system $S$ of communicating machines over a message set $M$, a finite sequence $\tau$ of actions
 over $M$ is a trace of $S$ (executable from the initial configuration, in which every peer is in
-its initial state and every channel is empty) if and only if $\tau$ is FIFO and, for each peer
-$i$, the subsequence of $\tau$ made of the actions of peer $i$ labels a path of the machine of
-peer $i$ that starts at its initial state.
+its initial state and every channel is empty) if and only if $\tau$ is FIFO (for every prefix
+$\tau'$ of $\tau$ and all peers $i \ne j$, the sequence of the messages from $i$ that $j$ receives
+in $\tau'$ is a prefix of the sequence of the messages that $i$ sends to $j$ in $\tau'$) and, for
+each peer $i$, the subsequence of $\tau$ made of the actions of peer $i$ labels a path of the
+machine of peer $i$ that starts at its initial state.
 
 Source: [A. Finkel and E. Lozes, *Synchronizability of Communicating Finite State Machines is not
-Decidable* (§2.3)][finkel2023synchronizability], stated there for systems of finite automata. -/
+Decidable* (§2.3)][finkel2023synchronizability], stated there for finitely many messages, at least
+one peer and a finite automaton for each peer. -/
 theorem isTrace_iff (τ : List (Action Msg)) :
     S.IsTrace τ ↔ M.IsFIFO τ ∧ ∀ i, M.onPeer i τ ∈ (S.machine i).traces (S.init i) := by
   constructor

@@ -14,6 +14,9 @@ import Mathlib.Tactic.FinCases
 /-!
 # Tests for synchronizability of communicating machines
 
+Below, `p` is the one message of the ping system, and `a` and `c` are the messages `true` (from
+peer `0` to peer `1`) and `false` (from peer `1` to peer `0`) of the crossing and swap systems.
+
 * A ping system of two peers: peer `0` sends one message to peer `1`, which receives it. Its
   traces are the empty sequence, `!p` and `!p ?p`, and it is synchronizable, hence language
   synchronizable.
@@ -244,7 +247,8 @@ theorem swap_languageSynchronizable : swapSys.LanguageSynchronizable := by
   · exact ⟨_, ⟨⟨_, htf⟩, [true, false], rfl⟩, rfl⟩
   · exact ⟨_, ⟨⟨_, hft⟩, [false, true], rfl⟩, rfl⟩
 
-/-- Peer `1` ends in state `4` after `!a ?a !c ?c`, and in state `2` after `!a !c ?a ?c`. -/
+/-- Peer `1` ends in state `4` after `!a ?a !c ?c`, and in state `2` after `!a !c ?a ?c`, where
+`a` is the message `true` and `c` the message `false`. -/
 theorem swap_peer_one_state {τ : List (Action Bool)} {γ : swapSys.Config}
     (h : swapSys.lts.MTr swapSys.initConfig τ γ) :
     (τ = [.send true, .recv true, .send false, .recv false] → @Eq ℕ (γ.state 1) 4) ∧
