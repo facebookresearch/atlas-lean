@@ -182,7 +182,6 @@ structure Semantics (P A : Type*) [Fintype P] where
         Algorithms.Lean.StronglyConnectedComponents.StronglyConnected
           (G.activeCommunicationGraph (Set.range path)) p q
 
-
 section Paste
 
 variable {P A : Type*} (M N : ChartData P A)
