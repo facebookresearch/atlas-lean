@@ -11,3 +11,7 @@ Reductive groups over archimedean and non-archimedean local fields and their rep
 - [Weil groups of local fields and the archimedean local Langlands correspondence for GLₙ](weil-groups-and-the-archimedean-local-langlands-correspondence.md)
 - [Local classification and the local intertwining relation for inner forms of unitary groups](local-classification-and-intertwining-relation-for-unitary-groups.md)
 - [Reductive group structure, Bernstein decomposition, and explicit Satake theory](reductive-structure-and-satake-theory/README.md)
+- [The Weil group of the complex field](complex-weil-group.md)
+- [The Weil group of the real field](real-weil-group.md)
+- [Archimedean Langlands parameters for GLₙ](archimedean-gl-n-parameters.md)
+- [The archimedean L-factor of an absolute-value power](archimedean-absolute-power-l-factor.md)
