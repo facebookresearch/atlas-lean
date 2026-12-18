@@ -198,7 +198,7 @@ private theorem first_alg_tkq (m nu x : ℝ) (k : ℕ) :
   rw [show m * nu * x ^ k = (m * x ^ k) * nu from by ring, mul_pow]
 
 -- Expanded norm bound for the double-series summand.
-private theorem G_norm_bound (m nu x : ℝ) (_hx : |x| ≤ 1) (i j : ℕ) :
+private theorem G_norm_bound (m nu x : ℝ) (i j : ℕ) :
     ‖m ^ i * nu ^ (i + j + 1) * x ^ (i * (i + j + 1))‖
       ≤ (|m * nu| ^ i * |x| ^ (i * (i + 1))) * (|nu| ^ (j + 1) * |x| ^ (i * j)) := by
   have e2 : i * (i + j + 1) = i * (i + 1) + i * j := by ring
@@ -218,7 +218,7 @@ private theorem G_norm_bound_le (m nu x : ℝ) (hx : |x| ≤ 1) (i j : ℕ) :
   have hnn2 : 0 ≤ |nu| ^ (j + 1) := pow_nonneg (abs_nonneg _) _
   calc ‖m ^ i * nu ^ (i + j + 1) * x ^ (i * (i + j + 1))‖
         ≤ (|m * nu| ^ i * |x| ^ (i * (i + 1))) * (|nu| ^ (j + 1) * |x| ^ (i * j)) :=
-          G_norm_bound m nu x hx i j
+          G_norm_bound m nu x i j
       _ ≤ (|m * nu| ^ i * |x| ^ (i * (i + 1))) * (|nu| ^ (j + 1) * 1) := by
           apply mul_le_mul_of_nonneg_left _ hnn
           exact mul_le_mul_of_nonneg_left hXij hnn2
