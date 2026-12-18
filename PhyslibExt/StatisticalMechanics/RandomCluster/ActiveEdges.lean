@@ -168,7 +168,7 @@ lemma activeWeight_pos {pf : Sym2 V → ℝ}
     (hpf : ∀ e, 0 < pf e) (hpf1 : ∀ e, pf e < 1)
     {q : ℝ} (hq : 0 < q) (ω : ConfigSpace G.edgeSet) :
     0 < activeWeight G pf q ω :=
-  fkWeightW_pos G hpf hpf1 hq (extendActive G ω)
+  mul_pos (edgeProductW_pos G hpf hpf1 (extendActive G ω)) (pow_pos hq _)
 
 lemma activeZ_pos {pf : Sym2 V → ℝ}
     (hpf : ∀ e, 0 < pf e) (hpf1 : ∀ e, pf e < 1)

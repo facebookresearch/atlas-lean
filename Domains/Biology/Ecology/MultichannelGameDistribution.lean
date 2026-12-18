@@ -313,10 +313,6 @@ theorem bern_nonneg {q : ℝ} (hq : q ∈ Set.Icc (0 : ℝ) 1) (x : Bool) : 0 �
 `q k`, independently across the games. -/
 def productProb (q : Fin m → ℝ) (a : Fin m → Bool) : ℝ := ∏ k, bern (q k) (a k)
 
-theorem productProb_nonneg {q : Fin m → ℝ} (hq : ∀ k, q k ∈ Set.Icc (0 : ℝ) 1)
-    (a : Fin m → Bool) : 0 ≤ productProb q a :=
-  Finset.prod_nonneg fun k _ => bern_nonneg (hq k) (a k)
-
 theorem sum_productProb (q : Fin m → ℝ) : ∑ a, productProb q a = 1 := by
   unfold productProb
   rw [sum_prod_bool (fun k x => bern (q k) x)]
@@ -428,7 +424,8 @@ where the first move is left unspecified. -/
 def reactive (p : Fin m → (Fin m → Bool) → ℝ) (p₀ : Fin m → ℝ)
     (hp : ∀ k a, p k a ∈ Set.Icc (0 : ℝ) 1) (hp₀ : ∀ k, p₀ k ∈ Set.Icc (0 : ℝ) 1) : Strategy m where
   play t h a := productProb (reactiveCoop p p₀ t h) a
-  play_nonneg t h a := productProb_nonneg (reactiveCoop_mem hp hp₀ t h) a
+  play_nonneg t h a :=
+    Finset.prod_nonneg fun k _ => bern_nonneg (reactiveCoop_mem hp hp₀ t h k) (a k)
   sum_play _ _ := sum_productProb _
 
 section Reactive

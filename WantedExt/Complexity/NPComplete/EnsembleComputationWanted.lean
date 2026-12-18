@@ -21,6 +21,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.Clique
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.EnsembleComputationDefs
+public import CSLibExt.Complexity.NPComplete.EnsembleComputation.Membership
 
 @[expose] public section
 
@@ -44,15 +45,11 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from VERTEX COVER (`Cslib.Complexity.Karp.vertexCoverDec`).
+Of the two halves of NP-completeness described in `WantedExt/README.md`, the module states the
+polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from VERTEX COVER
+(`Cslib.Complexity.Karp.vertexCoverDec`). `ensembleComputation_mem_NP` is proved in
+`CSLibExt.Complexity.NPComplete.EnsembleComputation.Membership`, which this module re-exports.
 -/
-
-/-- **ENSEMBLE COMPUTATION belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted ensembleComputation_mem_NP :
-    ensembleComputationDec ∈ Cslib.Complexity.NP
 
 /-- **VERTEX COVER reduces to ENSEMBLE COMPUTATION.** The reduction is polynomial-time and
 preserves the decision on every bit string.

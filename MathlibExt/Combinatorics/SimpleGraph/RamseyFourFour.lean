@@ -53,18 +53,21 @@ private lemma degree_lt_of_no_indepSet [DecidableRel G.Adj]
   simpa only [← G.coe_neighborFinset v] using Finset.coe_subset.mpr hs
 
 omit [Fintype V] in
+/-- The complement of an induced subgraph is the induced subgraph of the complement. -/
+private lemma induce_compl_eq (H : SimpleGraph V) (U : Set V) : (H.induce U)ᶜ = Hᶜ.induce U := by
+  ext a b
+  simp [compl_adj, Subtype.ext_iff]
+
+omit [Fintype V] in
 /-- On the non-neighbors of `v`, an independent `k`-set would extend to one of size `k+1`. -/
 private lemma nonneighbors {v : V} (hG : G.CliqueFree 3) (hI : Gᶜ.CliqueFree (k + 1)) :
     let H := G.induce (Gᶜ.neighborSet v)
     H.CliqueFree 3 ∧ Hᶜ.CliqueFree k := by
   classical
   let S := Gᶜ.neighborSet v
-  have he : (G.induce S)ᶜ = Gᶜ.induce S := by
-    ext a b
-    simp [compl_adj, Subtype.ext_iff]
   refine ⟨(G.cliqueFree_induce_iff S 3).2 hG.cliqueFreeOn, ?_⟩
   change (G.induce S)ᶜ.CliqueFree k
-  rw [he, cliqueFree_induce_iff]
+  rw [induce_compl_eq, cliqueFree_induce_iff]
   exact fun _ hs hc => hI _ (hc.insert fun b hb => hs hb)
 
 private lemma card_lt_six (hG : G.CliqueFree 3) (hI : Gᶜ.CliqueFree 3) :
@@ -93,6 +96,17 @@ private lemma card_lt_nine (hG : G.CliqueFree 3) (hI : Gᶜ.CliqueFree 4) :
     smul_eq_mul] at hsum
   omega
 
+omit [Fintype V] in
+/-- If neither `G` nor `Gᶜ` contains a `K_4`, then the neighbors of `v` carry no `K_3` in `G`
+and no `K_4` in `Gᶜ`. -/
+private lemma induce_neighborSet_cliqueFree (v : V) (hG : G.CliqueFree 4) (hI : Gᶜ.CliqueFree 4) :
+    (G.induce (G.neighborSet v)).CliqueFree 3 ∧ (G.induce (G.neighborSet v))ᶜ.CliqueFree 4 := by
+  refine ⟨?_, ?_⟩
+  · rw [cliqueFree_induce_iff]
+    simpa using CliqueFreeOn.of_succ G hG.cliqueFreeOn (Set.mem_univ v)
+  · rw [induce_compl_eq, cliqueFree_induce_iff]
+    exact hI.cliqueFreeOn
+
 end UpperBound
 
 /-- The Ramsey property for `(4, 4)` holds at `18`: a vertex of a graph on
@@ -105,34 +119,13 @@ private lemma ramsey_at_eighteen : classicalRamsey 4 4 18 := by
   rw [← not_cliqueFree_iff_top_isContained, ← not_cliqueFree_iff_top_isContained]
   by_contra! h
   obtain ⟨hG, hI⟩ := h
-  set S := G.neighborSet (0 : Fin 18) with hS
-  set T := Gᶜ.neighborSet (0 : Fin 18) with hT
-  have hcompl_induce : ∀ (H : SimpleGraph (Fin 18)) (U : Set (Fin 18)),
-      (H.induce U)ᶜ = Hᶜ.induce U := by
-    intro H U
-    ext a b
-    simp [compl_adj, Subtype.ext_iff]
-  have hS3 : (G.induce S).CliqueFree 3 := by
-    rw [cliqueFree_induce_iff]
-    have h4 : G.CliqueFreeOn Set.univ 4 := hG.cliqueFreeOn
-    have h3 := CliqueFreeOn.of_succ G h4 (Set.mem_univ (0 : Fin 18))
-    simpa [hS] using h3
-  have hS4 : (G.induce S)ᶜ.CliqueFree 4 := by
-    rw [hcompl_induce, cliqueFree_induce_iff]
-    exact hI.cliqueFreeOn
-  have hcardS : Fintype.card S < 9 := card_lt_nine hS3 hS4
-  have hT3 : ((G.induce T)ᶜ).CliqueFree 3 := by
-    rw [hcompl_induce, cliqueFree_induce_iff]
-    have h4 : Gᶜ.CliqueFreeOn Set.univ 4 := hI.cliqueFreeOn
-    have h3 := CliqueFreeOn.of_succ Gᶜ h4 (Set.mem_univ (0 : Fin 18))
-    simpa [hT] using h3
-  have hT4 : ((G.induce T)ᶜ)ᶜ.CliqueFree 4 := by
-    rw [compl_compl, cliqueFree_induce_iff]
-    exact hG.cliqueFreeOn
-  have hcardT : Fintype.card T < 9 := card_lt_nine hT3 hT4
+  obtain ⟨hS3, hS4⟩ := induce_neighborSet_cliqueFree (0 : Fin 18) hG hI
+  have hcardS := card_lt_nine hS3 hS4
+  obtain ⟨hT3, hT4⟩ := induce_neighborSet_cliqueFree (0 : Fin 18) hI
+    (by simpa only [compl_compl] using hG)
+  have hcardT := card_lt_nine hT3 hT4
   rw [card_neighborSet_eq_degree] at hcardS
-  have hcardT' : Fintype.card ↥(Gᶜ.neighborSet (0 : Fin 18)) < 9 := hcardT
-  rw [card_neighborSet_eq_degree, degree_compl, Fintype.card_fin] at hcardT'
+  rw [card_neighborSet_eq_degree, degree_compl, Fintype.card_fin] at hcardT
   omega
 
 /-- The length-`k` sublists of the vertex list contain an ordering of every `k`-set. -/
