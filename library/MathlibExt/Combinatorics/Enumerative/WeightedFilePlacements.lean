@@ -106,11 +106,6 @@ Article A58, Section 2.2 (definition of the `m`-falling factorial). -/
 def mFallingFactorial (x : ℤ) (k m : ℕ) : ℤ :=
   ∏ i ∈ Finset.range k, (x - m * i)
 
-/-- The $m$-falling factorial with $k+1$ factors is the one with $k$ factors times $x-mk$. -/
-theorem mFallingFactorial_succ (x : ℤ) (k m : ℕ) :
-    mFallingFactorial x (k + 1) m = mFallingFactorial x k m * (x - m * k) :=
-  Finset.prod_range_succ _ _
-
 /-- **The value $1\downarrow_{3,2} = 3$.** The $2$-falling factorial of $1$ with three factors is
 $1\downarrow_{3,2} = 1 \cdot (1 - 2) \cdot (1 - 4) = 3$.
 
@@ -347,7 +342,7 @@ private theorem weight_insert (m : ℕ) {F : Finset (ℕ × ℕ)} {h i r : ℕ}
   by_cases he : r = j
   · subst j
     have hf' : (i, r) ∉ F.filter (fun c => c.2 = r) := fun hc => hf (mem_filter.mp hc).1
-    simp [filter_insert, hf', mFallingFactorial_succ]
+    simp [filter_insert, hf', mFallingFactorial, Finset.prod_range_succ]
   · simp [filter_insert, he, Ne.symm he]
 
 private theorem sum_insert_weights (m : ℕ) {F : Finset (ℕ × ℕ)} {h i : ℕ}
@@ -379,8 +374,8 @@ private theorem sum_extensions (m : ℕ) (x : ℤ) {b : List ℕ} {h : ℕ}
   have hk := filePlacement_card_le_length hF
   simp only [card_insert_of_notMem (hnew _), Nat.add_sub_add_right]
   rw [← sum_mul, sum_insert_weights m hrows hnew,
-    show b.length + 1 - F.card = b.length - F.card + 1 by omega, mFallingFactorial_succ,
-    Nat.cast_sub hk]
+    show b.length + 1 - F.card = b.length - F.card + 1 by omega,
+    mFallingFactorial, Finset.prod_range_succ, ← mFallingFactorial, Nat.cast_sub hk]
   ring
 
 end weightedFileNumber_factorization
