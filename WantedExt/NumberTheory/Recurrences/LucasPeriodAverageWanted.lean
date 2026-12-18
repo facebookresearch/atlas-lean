@@ -42,6 +42,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasAllAver
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodSetIsLeastOfEvenP
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodLcm
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMulMemLucasPeriodSetOfPrimeFactors
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAveragePrimeMulMemLucasPeriodSet
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodSetEqLucasIndexDivisibleSet
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasPeriodSetEqLucasPeriodOrbitLcm
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodOfQEqNegOne
@@ -79,6 +80,8 @@ The theorem `lucasUPeriod_lcm` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodLcm`.
 The theorem `mul_mem_lucasPeriodSet_of_primeFactors` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMulMemLucasPeriodSetOfPrimeFactors`.
+The theorem `prime_mul_mem_lucasPeriodSet` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAveragePrimeMulMemLucasPeriodSet`.
 The theorem `lucasPeriodSet_eq_lucasIndexDivisibleSet` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodSetEqLucasIndexDivisibleSet`.
 The theorem `isLeast_lucasPeriodSet_eq_lucasPeriodOrbitLcm` is proved in
@@ -203,25 +206,6 @@ Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Section 2. -/
 theorem lucasAllAveragesIntegral_one (params : LucasSequenceParams) :
     lucasAllAveragesIntegral params 1 :=
   fun _ _ => by simp
-
-/-- **Multiplying a member of $S(U)$ by one of its prime factors.** Let $P, Q$ be integers with
-$Q \ne 0$, let $U = U(P, Q)$ be their Lucas sequence, write $a = P$ and $b = -Q$, and let $S(U)$ be
-the set of positive integers $n$ coprime to $Q$ whose period $\pi_U(n)$ modulo $n$ divides $n$. If
-$n \in S(U)$ and $\ell$ is a prime dividing $n$, then $\ell n \in S(U)$. If moreover
-$a + b - 1 \ne 0$ and $\gcd(a + b - 1, n) = 1$, or $a + b - 1 = 0$ and $\gcd(-b - 1, n) = 1$, then
-$\ell n$ lies in $S'(U)$, the set of $t \in S(U)$ with $t \mid U_1 + \dots + U_t$, and $\ell n$
-divides $w_1 + \dots + w_{\ell n}$ for every integer sequence $w$ with
-$w_{k+2} = a w_{k+1} + b w_k$ for all $k \ge 0$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.3
-(`integers-2024-A36-thm-2-3`). -/
-public theorem_wanted prime_mul_mem_lucasPeriodSet (params : LucasSequenceParams) (n ℓ : ℕ)
-    (hn : n ∈ lucasPeriodSet params) (hℓ : ℓ.Prime) (hℓn : ℓ ∣ n) :
-    ℓ * n ∈ lucasPeriodSet params ∧
-    ((params.p - params.q - 1 ≠ 0 ∧ IsCoprime (params.p - params.q - 1) (n : ℤ)) ∨
-        (params.p - params.q - 1 = 0 ∧ IsCoprime (params.q - 1) (n : ℤ)) →
-      ℓ * n ∈ lucasAverageSet params ∧ lucasAllAveragesIntegral params (ℓ * n))
 
 /-- **Closure of the period set under lcm and products.** Let $U$ be the Lucas sequence with
 parameters $P$ and $Q \ne 0$, given by $U_0 = 0$, $U_1 = 1$ and $U_{k+2} = P U_{k+1} - Q U_k$. Let
