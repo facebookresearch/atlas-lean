@@ -11,10 +11,11 @@ Let $n\ge1$. On complex $L^2(\mathbb R^n)$, give the negative Laplacian $H_0=-\s
 
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
 - [Self-adjointness of a real maximal multiplication operator](self-adjointness-of-a-real-maximal-multiplication-operator.md)
+- [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 
 ## Expansion
 
-- Prove that an operator unitarily equivalent to a self-adjoint operator is self-adjoint (stated without proof in Teschl, 2014, §3.1, after (3.34), p. 105).
+- Prove that an operator unitarily equivalent to a [self-adjoint](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md) operator is self-adjoint (stated without proof in Teschl, 2014, §3.1, after (3.34), p. 105).
 
 ## Sources
 
