@@ -19,7 +19,8 @@ indifferent. We compare both requirements to the actual expected payoffs of arbi
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Exercise 4.9, p. 96. It gives the symmetric table and asks
 to compare optimal safety play and a mixed Nash equilibrium without ordering its entries. The
-classification, explicit hypotheses for the comparison, and boundary conventions are proved here.
+hypotheses of the comparison are added here, and its conclusions are derived under them; the
+classification and the boundary conventions are also proved here.
 -/
 
 @[expose] public section
@@ -309,8 +310,10 @@ symmetric profiles give each player the same payoff even when their probabilitie
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, Exercise 4.9, p. 96, asks to show non-equilibrium safety play and equality of
-payoffs. The two strict crossings, the distinction when $b\ne c$, the formulas and the
-all-opponent comparisons are proved here, not hypotheses or answers supplied by the exercise. -/
+payoffs. The exercise states no conditions on the entries. The two strict crossing conditions
+are hypotheses added here. Under them, the formulas for $s$, $n$ and $v$, the uniqueness of the
+safety lottery, the equivalence of the safety profile being Nash with $b=c$, and the
+all-opponent payoff identities are derived here. -/
 theorem crossing_comparison (a b c d : ℝ)
     (hs : (a - b) * (c - d) < 0) (hn : (a - c) * (b - d) < 0) :
     let D := a - b - c + d
