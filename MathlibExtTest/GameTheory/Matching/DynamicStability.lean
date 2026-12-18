@@ -23,9 +23,9 @@ import MathlibExt.GameTheory.Matching.DynamicStability
 * Two periods, one agent on each side arriving in period `1`. In period `1`, each agent's
   conjecture is the matching `late` that pairs them in period `2`, as the dynamically stable
   matching of the one-period continuation economy, formed with the family at length `1`, does.
-  With discount factors `1 / 2`, pairing them at once is dynamically stable and `late` is not, as
-  the pair blocks it in period `1`. With discount factors `2`, outside `[0, 1]`, waiting is worth
-  more than matching at once, and `late` is dynamically stable.
+  With utilities `1` and discount factors `1 / 2`, pairing them at once is dynamically stable and
+  `late` is not, as the pair blocks it in period `1`. With utilities `1` and discount factors `2`,
+  outside `[0, 1]`, waiting is worth more than matching at once, and `late` is dynamically stable.
 -/
 
 open MathlibExt.GameTheory.DynamicStabilityWanted
@@ -149,7 +149,7 @@ theorem availB_emptyTwo (m : DynMatching emptyTwo) (t : ℕ) (ht1 : 1 ≤ t) (ht
   split_ifs <;> simp [emptyTwo, DynEcon.cumB]
 
 /-- With no arrivals, the matching that leaves everyone single is dynamically stable, by the
-characterization for lengths at least `2`, whatever the discount factors. -/
+characterization for lengths at least `2`, for every common discount factor `δ`. -/
 theorem single_mem_emptyTwo (δ : ℝ) : single emptyTwo ∈ (general δ).1 2 emptyTwo := by
   rw [(general δ).2.2 2 le_rfl]
   intro t ht1 htT
