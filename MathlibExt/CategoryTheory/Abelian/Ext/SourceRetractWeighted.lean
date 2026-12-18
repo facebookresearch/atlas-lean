@@ -57,7 +57,7 @@ theorem sourceWeighted_apply (m : ℤ) (α : Ext.{w} Y Z n) :
         m • (sourceKernelPart r n Z α).val := by
   let p : Y ⟶ Y := (retractEndProjector r).asHom
   have hz (f : Y ⟶ Y) : mk₀ (m • f) = m • mk₀ f :=
-    map_zsmul (addEquiv₀ (X := Y) (Y := Y)).symm f m
+    map_zsmul (addEquiv₀ (X := Y) (Y := Y)).symm m f
   change (mk₀ (p + m • (𝟙 Y - p))).comp α (zero_add n) = _
   rw [mk₀_add, add_comp, hz]
   change (mk₀ p).comp α (zero_add n) +
