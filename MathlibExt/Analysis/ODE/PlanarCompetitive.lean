@@ -47,6 +47,9 @@ proof follows.
 Let `U ⊆ ℝ²` be open and `F : ℝ² → ℝ²` be `C¹` on `U` with `∂F₀/∂z₁ ≤ 0` and `∂F₁/∂z₀ ≤ 0` on `U`,
 and let `γ` be an integral curve of `F` on `[0, ∞)`.
 
+* `eventually_monotone_of_competitive`: if `γ` stays in `U` and its derivative at `0` is
+  two-sided too, then after some time each coordinate of `γ` is monotone or antitone (Hirsch's
+  Theorem 2.7).
 * `exists_tendsto_of_competitive`: if `γ` stays in a compact set `K ⊆ U`, then it converges to a
   zero of `F` in `K`.
 * `eq_of_periodic_of_competitive`: if `γ` stays in `U` and `γ (t + T) = γ t` for all `t ≥ 0`, for
@@ -177,9 +180,16 @@ private theorem velocity_sign (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
     · simpa [hp] using h0.2) t (right_mem_Icc.2 ht.le)
   exact ⟨by simpa [hp] using hnn 0, by simpa [hp] using hnn 1⟩
 
-/-- **Eventual monotonicity.** Along a solution of a competitive system in `U`, after some time
-both coordinates are monotone or antitone. -/
-private theorem eventually_monotone (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
+/-- **Planar competitive systems: eventual monotonicity.** Let `U ⊆ ℝ²` be open and
+`F : ℝ² → ℝ²` be `C¹` on `U` with `∂F₀/∂z₁ ≤ 0` and `∂F₁/∂z₀ ≤ 0` at every point of `U`. If `γ` has
+derivative `F (γ t)` at every `t ≥ 0` (two-sided also at `0`) and stays in `U`, then there is
+`t₀ ≥ 0` after which each coordinate of `γ` is monotone or antitone.
+
+Source: M. W. Hirsch, *Systems of differential equations that are competitive or cooperative II:
+convergence almost everywhere*, SIAM J. Math. Anal. 16 (1985), 423–439, Theorem 2.7, for `F` `C¹`
+on an open subset of the plane and cooperative or competitive. The proof follows Hirsch's quadrant
+argument. -/
+theorem eventually_monotone_of_competitive (hU : IsOpen U) (hF : ContDiffOn ℝ 1 F U)
     (hcomp : ∀ z ∈ U, fderiv ℝ F z (Pi.single 1 1) 0 ≤ 0 ∧ fderiv ℝ F z (Pi.single 0 1) 1 ≤ 0)
     (hγ : ∀ t, 0 ≤ t → HasDerivAt γ (F (γ t)) t) (hγU : ∀ t, 0 ≤ t → γ t ∈ U) :
     ∃ t₀, 0 ≤ t₀ ∧ ∀ i : Fin 2,
@@ -270,7 +280,7 @@ private theorem exists_tendsto_of_hasDerivAt (hU : IsOpen U) (hF : ContDiffOn �
     (hK : IsCompact K) (hKU : K ⊆ U) (hγ : ∀ t, 0 ≤ t → HasDerivAt γ (F (γ t)) t)
     (hγK : ∀ t, 0 ≤ t → γ t ∈ K) : ∃ p ∈ K, F p = 0 ∧ Tendsto γ atTop (𝓝 p) := by
   have hγU : ∀ t, 0 ≤ t → γ t ∈ U := fun t ht => hKU (hγK t ht)
-  obtain ⟨t₀, ht₀, hmon⟩ := eventually_monotone hU hF hcomp hγ hγU
+  obtain ⟨t₀, ht₀, hmon⟩ := eventually_monotone_of_competitive hU hF hcomp hγ hγU
   obtain ⟨B, hB⟩ := hK.isBounded.exists_norm_le
   have hlim : ∀ i : Fin 2, ∃ L, Tendsto (fun t => γ t i) atTop (𝓝 L) := fun i =>
     exists_tendsto_of_monotoneOn_or_antitoneOn (hmon i) (B := B) fun t ht =>
