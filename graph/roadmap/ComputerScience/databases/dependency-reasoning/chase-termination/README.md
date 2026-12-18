@@ -4,6 +4,11 @@ Termination of the oblivious, semi-oblivious and restricted chase for existentia
 
 - [Restricted chase sequences and their termination](restricted-chase-sequences.md)
 - [Universal restricted chase termination of knowledge bases is Π¹₁-complete](restricted-chase-kb-termination-is-pi11-complete.md)
+- [Non-recurrence of a nondeterministic Turing machine through a state](non-recurrence-through-a-machine-state.md)
+- [Universal non-recurrence through a state is Π¹₁-complete](universal-non-recurrence-is-pi11-complete.md)
+- [Robust non-recurrence through a state is Π¹₁-complete](robust-non-recurrence-is-pi11-complete.md)
+- [Universal restricted chase termination of rule sets lies in Π¹₁](rule-set-termination-is-in-pi11.md)
+- [Universal restricted chase termination of rule sets is Π¹₁-hard](rule-set-termination-is-pi11-hard.md)
 - [Universal restricted chase termination of rule sets is Π¹₁-complete](restricted-chase-rule-set-termination-pi11.md)
 - [Oblivious and semi-oblivious chase termination](oblivious-and-semi-oblivious-chase.md)
 - [All-instances termination of the oblivious chase is undecidable](all-instances-oblivious-chase-termination.md)
