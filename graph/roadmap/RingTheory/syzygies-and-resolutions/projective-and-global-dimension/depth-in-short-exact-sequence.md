@@ -15,11 +15,11 @@ Suppose $0 \to N' \to N \to N'' \to 0$ is exact, where $N'$, $N$ and $N''$ are n
 
 ## Proof depends on
 
-None.
+- [Residue field of a local ring](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md)
 
 ## Expansion
 
-- Prove that $\operatorname{depth}(N)$ is the smallest $i$ with $\operatorname{Ext}^i_R(\kappa, N) \neq 0$, $\kappa$ the residue field (The Stacks project authors, 2026, Tag 00LW, Lemma 10.72.5).
+- Prove that $\operatorname{depth}(N)$ is the smallest $i$ with $\operatorname{Ext}^i_R(\kappa, N) \neq 0$, $\kappa$ the [residue field](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) (The Stacks project authors, 2026, Tag 00LW, Lemma 10.72.5).
 
 ## Sources
 
