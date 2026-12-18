@@ -31,6 +31,7 @@ This node is still to be broken down. A good expansion derives it from the sourc
 - [Ring class field](../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field.md), for $H_c$
 - [Galois group of a ring class field](../../algebraic-number-theory/adeles-class-field-theory/ring-class-fields/ring-class-field-galois-group.md), for $\mathrm{Pic}(\mathcal{O}_c) \cong \mathrm{Gal}(H_c/K)$
 - [The Néron–Tate height of an abelian variety over a number field](../../../AlgebraicGeometry/not-yet-classified/abelian-arithmetic-heights/neron-tate-height.md), for $\hat h_K$
+- [Gross–Zagier formula for the Heegner point](../gross-zagier-formula.md)
 
 ## Proof depends on
 
