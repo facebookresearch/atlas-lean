@@ -10,7 +10,7 @@ The **ABC score** of the pair is
 
 $$\mathrm{ABC}_{E,G} = \frac{A_E\, C_{E,G}}{\displaystyle\sum_{e \in \mathcal{E}(G)} A_e\, C_{e,G}},$$
 
-where $\mathcal{E}(G)$ is the set of all candidate elements within 5 Mb of the promoter of $G$, including the promoter of $G$ itself. The score is defined only for genes whose denominator is positive, that is, some element of $\mathcal{E}(G)$ has positive activity; when every activity in $\mathcal{E}(G)$ vanishes the gene gets no score. An element is predicted to regulate $G$ when $\mathrm{ABC}_{E,G}$ exceeds a threshold. For fixed $G$ with positive denominator the scores are nonnegative and sum to $1$ over $\mathcal{E}(G)$.
+where $\mathcal{E}(G)$ is the set of all candidate elements within 5 Mb of the promoter of $G$, including the promoter of $G$ itself. The score is defined only for elements $E \in \mathcal{E}(G)$ and for genes whose denominator is positive, that is, some element of $\mathcal{E}(G)$ has positive activity; an element outside $\mathcal{E}(G)$ is not scored for $G$, and when every activity in $\mathcal{E}(G)$ vanishes the gene gets no score. An element is predicted to regulate $G$ when $\mathrm{ABC}_{E,G}$ exceeds a threshold. For fixed $G$ with positive denominator the scores are nonnegative and sum to $1$ over $\mathcal{E}(G)$.
 
 ## Expansion
 
