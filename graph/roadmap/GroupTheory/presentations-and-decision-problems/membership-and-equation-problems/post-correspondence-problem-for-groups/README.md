@@ -21,3 +21,7 @@ Post's correspondence problem for a group asks, for two homomorphisms from a fre
 - [Generalized Post correspondence problem for a group](generalized-post-correspondence-problem-for-a-group.md)
 - [The generalized Post correspondence problem is undecidable in every group containing a non-abelian free subgroup](gpcp-undecidable-groups-with-free-subgroups.md)
 - [The Post correspondence problem with a rational constraint is undecidable for free groups](pcp-with-rational-constraint-undecidable-free.md)
+- [Two noninjective homomorphisms from a free group have a nontrivial common kernel](free-group-common-kernel-nontrivial.md)
+- [Marker homomorphisms for a generalized Post correspondence instance](extreme-letter-encoding-maps.md)
+- [The marker construction preserves and reflects injectivity](extreme-letter-encoding-injectivity.md)
+- [Agreement on a word with end markers encodes the equation with constants](extreme-letter-encoding-equation.md)
