@@ -11,3 +11,7 @@
 - [Average-reward Bellman optimality equation](is-acoe.md)
 - [Stationary selector attaining the undiscounted one-step maximum](is-greedy-selector.md)
 - [Average-reward optimality from a Bellman solution](average-reward-verification.md)
+- [L1 distance between transition laws from subset masses](transition-l1-distance-by-subsets.md)
+- [One-sided Chernoff bound for an empirical transition subset](transition-subset-chernoff-bound.md)
+- [Binary-divergence tail bound for an empirical transition law](transition-tail-by-binary-divergence.md)
+- [Exponent factor for finite-state transition concentration](transition-concentration-factor.md)
