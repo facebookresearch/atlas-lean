@@ -1,0 +1,201 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import MathlibExt.Combinatorics.Enumerative.UniqueParkingSteps
+import Mathlib.Tactic.FinCases
+public import Mathlib.Algebra.Polynomial.Basic
+public import Mathlib.Combinatorics.Enumerative.Catalan.Basic
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.Young.SemistandardTableau
+public import Mathlib.Data.Fin.VecNotation
+public import Mathlib.Data.Multiset.Powerset
+public import Mathlib.Order.Interval.Finset.Nat
+public import MathlibExt.Combinatorics.Enumerative.AscentToDescentRearrangement
+public import MathlibExt.Combinatorics.Enumerative.NondecreasingParkingFunctionDyckWord
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionEnds
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionLastEntry
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionPeaklessTieless
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatistics
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionValleyPlateau
+public import MathlibExt.Combinatorics.FineNumber
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionDescentGeneratingFunction
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatisticsCardPeaklessParkingFunctionTiesEqSubTwo
+public import MathlibExt.Combinatorics.Enumerative.DyckWordYoungTableau
+public import MathlibExt.Combinatorics.Enumerative.ParkingFunctionStatisticsCardValleylessTielessParkingFunction
+
+/-!
+# Discrete statistics of parking functions: wishlist
+
+Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
+Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
+Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6 (arXiv:2312.16786).
+
+Parking functions are `MetaMathlibExt.IsParkingFunction n f` with `f : Fin n → Fin n`;
+the value `f i` stands for the paper's preference `a_{i+1} = f i + 1`. Positions in
+descent and ascent sets are the paper's 1-based indices `i ∈ [n-1]`. A descent at `i`
+means `a_i > a_{i+1}`, an ascent `a_i < a_{i+1}`, a tie `a_i = a_{i+1}`, a peak
+`a_{i-1} < a_i > a_{i+1}`, a valley `a_{i-1} > a_i < a_{i+1}`. A word over the multiset
+`M(β)` of entries of `β` is an `f` with the same multiset of values. The statistic
+encoding uses `Ordering`: `A = .lt`, `D = .gt`, `T = .eq`. These are written inline via
+local notation. The bijection `peaklessTielessOfNondecreasing` is the paper's `φ`, and
+the imported rearrangement `ascentToDescentRearrangement` is its `ν`.
+-/
+
+namespace MetaMathlibExt
+
+@[expose] public section
+
+set_option quotPrecheck false in
+/-- The parking functions of length `n`. -/
+local notation "pfSet" n:max =>
+  Finset.filter (fun f : Fin n → Fin n => IsParkingFunction n f) Finset.univ
+
+set_option quotPrecheck false in
+/-- The nondecreasing parking functions of length `n`. -/
+local notation "ndpfSet" n:max =>
+  Finset.filter (fun f : Fin n → Fin n => IsParkingFunction n f ∧ Monotone f) Finset.univ
+
+set_option quotPrecheck false in
+/-- Descent set (1-based positions) of a word `w : Fin m → Fin n`. -/
+local notation "desSet" w:max =>
+  Finset.image (fun i => i.val + 1)
+    (Finset.filter (fun i => ∃ j, j.val = i.val + 1 ∧ w j < w i) Finset.univ)
+
+set_option quotPrecheck false in
+/-- Ascent set (1-based positions) of a word `w : Fin m → Fin n`. -/
+local notation "ascSet" w:max =>
+  Finset.image (fun i => i.val + 1)
+    (Finset.filter (fun i => ∃ j, j.val = i.val + 1 ∧ w i < w j) Finset.univ)
+
+set_option quotPrecheck false in
+/-- `w` has no ties. -/
+local notation "NoTies" w:max => ∀ i j, j.val = i.val + 1 → w i ≠ w j
+
+set_option quotPrecheck false in
+/-- `w` has no peaks. -/
+local notation "NoPeaks" w:max =>
+  ∀ i j k, j.val = i.val + 1 → k.val = j.val + 1 → ¬ (w i < w j ∧ w k < w j)
+
+set_option quotPrecheck false in
+/-- `w` has no valleys. -/
+local notation "NoValleys" w:max =>
+  ∀ i j k, j.val = i.val + 1 → k.val = j.val + 1 → ¬ (w j < w i ∧ w j < w k)
+
+set_option quotPrecheck false in
+/-- The peakless-tieless parking functions `PTPF_n`. -/
+local notation "ptpfSet" n:max =>
+  Finset.filter (fun f : Fin n → Fin n => IsParkingFunction n f ∧ (NoTies f) ∧ NoPeaks f)
+    Finset.univ
+
+set_option quotPrecheck false in
+/-- The valleyless-tieless parking functions `VTPF_n`. -/
+local notation "vtpfSet" n:max =>
+  Finset.filter (fun f : Fin n → Fin n => IsParkingFunction n f ∧ (NoTies f) ∧ NoValleys f)
+    Finset.univ
+
+set_option quotPrecheck false in
+/-- Statistic encoding of `f : Fin n → Fin n`: `compare a_i a_{i+1}` for `i ∈ [n-1]`. -/
+local notation "statEnc" n:max f:max => fun i : Fin (n - 1) =>
+  compare (f ⟨i.val, Nat.lt_of_lt_of_le i.isLt (Nat.sub_le n 1)⟩)
+    (f ⟨i.val + 1, Nat.lt_sub_iff_add_lt.mp i.isLt⟩)
+
+set_option quotPrecheck false in
+/-- `w` has the form `A*T*`. -/
+local notation "IsAstarTstar" w:max =>
+  ∃ k : ℕ, ∀ i, (i.val < k → w i = Ordering.lt) ∧ (k ≤ i.val → w i = Ordering.eq)
+
+set_option quotPrecheck false in
+/-- `w` has the form `T*D*`. -/
+local notation "IsTstarDstar" w:max =>
+  ∃ k : ℕ, ∀ i, (i.val < k → w i = Ordering.eq) ∧ (k ≤ i.val → w i = Ordering.gt)
+
+/-- **Parking functions with descent set $\{1, \dots, k\}$.** Let $n \ge 1$ and
+$0 \le k \le n - 1$. The number of parking functions $(a_1, \dots, a_n)$ of length $n$ whose descent
+set $\{i : 1 \le i \le n - 1,\ a_i > a_{i+1}\}$ is exactly $\{1, \dots, k\}$ (empty when $k = 0$)
+equals $\frac{1}{n}\binom{n}{k}\binom{2n-k}{n-k-1}$.
+
+Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
+Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
+Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Proposition 24
+(`jis-2024-24.8.6-prop-24`). -/
+public theorem_wanted parkingFunction_descentSet_initial_card (n k : ℕ) (hn : 1 ≤ n)
+    (hk : k ≤ n - 1) :
+    ((((pfSet n).filter (fun f => desSet f = Finset.Icc 1 k)).card : ℕ) : ℚ) =
+      1 / n * (n.choose k : ℚ) * ((2 * n - k).choose (n - k - 1) : ℚ)
+
+set_option quotPrecheck false in
+/-- Number of `α ∈ PTPF_m` whose first and last entries satisfy `r`. -/
+local notation "ptpfEnds" m:max r:max =>
+  ((ptpfSet m).filter (fun f => ∃ i j : Fin m, i.val = 0 ∧ j.val + 1 = m ∧ r (f i) (f j))).card
+
+/-- **Peakless-tieless parking functions with first entry below the last.** For every
+$n \in \mathbb{N}$, the number of parking functions $(a_1, \dots, a_{n+1})$ of length $n + 1$
+with no ties (no $i$ with $a_i = a_{i+1}$), no peaks (no $i$ with $a_{i-1} < a_i$ and
+$a_i > a_{i+1}$) and $a_1 < a_{n+1}$ is the Fine number $F(n + 1)$, indexed from $0$ so that
+$F(0) = 1$.
+
+In the indexing of OEIS A000957, $F(n + 1)$ is the term of index $n + 2$.
+
+Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
+Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
+Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 41
+(`jis-2024-24.8.6-thm-41`). -/
+public theorem_wanted card_peakless_tieless_first_lt_last (n : ℕ) :
+    ((ptpfEnds (n + 1) (fun a b : Fin (n + 1) => a < b) : ℕ) : ℚ) = fineNumber (n + 1)
+
+/-- **Statistic encodings with a unique parking function.** The statistic encoding of a parking
+function $(a_1, \dots, a_n)$ is the word $w_1 \cdots w_{n-1}$ over $\{A, D, T\}$ with $w_i = A$ if
+$a_i < a_{i+1}$, $w_i = D$ if $a_i > a_{i+1}$ and $w_i = T$ if $a_i = a_{i+1}$. For every
+$n \in \mathbb{N}$, a word over $\{A, D, T\}$ with one letter for each $1 \le i \le n - 1$ is the
+statistic encoding of exactly one parking function of length $n$ if and only if it consists of
+$A$'s followed by $T$'s or of $T$'s followed by $D$'s (either block may be empty).
+
+Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
+Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
+Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6, Theorem 52
+(`jis-2024-24.8.6-thm-52`). -/
+public theorem_wanted unique_parkingFunction_statEnc_iff (n : ℕ)
+    (w : Fin (n - 1) → Ordering) :
+    (∃! f : Fin n → Fin n, IsParkingFunction n f ∧ statEnc n f = w) ↔
+      (IsAstarTstar w) ∨ IsTstarDstar w
+
+
+set_option quotPrecheck false in
+/-- Ascent set (1-based positions) of a word `x : List ℕ`. -/
+local notation "ascList" x:max =>
+  Finset.image (· + 1)
+    ((Finset.range (List.length x - 1)).filter fun i => List.getD x i 0 < List.getD x (i + 1) 0)
+
+set_option quotPrecheck false in
+/-- Descent set (1-based positions) of a word `x : List ℕ`. -/
+local notation "desList" x:max =>
+  Finset.image (· + 1)
+    ((Finset.range (List.length x - 1)).filter fun i => List.getD x (i + 1) 0 < List.getD x i 0)
+
+/-- **The ascent-to-descent rearrangement matches ascent and descent sets.** Let $y$ be a finite
+word over $\mathbb{N}$ and $I$ a finite set of natural numbers. For a word $x = x_1 \cdots x_m$,
+let the ascent set $\mathrm{Asc}(x)$ be the set of $i \in \{1, \dots, m - 1\}$ with
+$x_i < x_{i+1}$, and the descent set $\mathrm{Des}(x)$ the set of those $i$ with $x_i > x_{i+1}$.
+Then the ascent-to-descent rearrangement $\nu$ maps the set of rearrangements $x$ of $y$ with
+$\mathrm{Asc}(x) = I$ bijectively onto the set of rearrangements $x$ of $y$ with
+$\mathrm{Des}(x) = I$.
+
+Source: Ari Cruz, Pamela E. Harris, Kimberly J. Harry, Jan Kretschmann, Matt McClinton,
+Alex Moon, John O. Museus and Eric Redmon, *On Some Discrete Statistics of Parking
+Functions*, Journal of Integer Sequences 27 (2024), Article 24.8.6,
+Proposition 10 (`jis-2024-24.8.6-prop-10`). -/
+public theorem_wanted ascentToDescentRearrangement_bijOn (y : List ℕ) (I : Finset ℕ) :
+    Set.BijOn ascentToDescentRearrangement {x | x.Perm y ∧ ascList x = I}
+      {x | x.Perm y ∧ desList x = I}
+
+end
+
+end MetaMathlibExt

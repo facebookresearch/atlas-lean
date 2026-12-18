@@ -9,7 +9,9 @@ Properness is exactly the statement that reporting the true probability minimize
 ## Depends on
 
 - [Omnipredictors](omnipredictor.md)
-- [Scoring rules and properness for finite outcomes](../../../GameTheory/mechanism-design/remaining-clauses-of-scoring-rules-and-properness.md)
+- [EReal Scoring Rule](../../../GameTheory/mechanism-design/proper-scoring-rules/ereal-scoring-rule.md)
+- [Is Regular](../../../GameTheory/mechanism-design/proper-scoring-rules/is-regular.md)
+- [Is Proper](../../../GameTheory/mechanism-design/proper-scoring-rules/is-proper.md)
 
 ## Sources
 
