@@ -66,18 +66,20 @@ them. A branch on which the two change in opposite directions contributes `-1`, 
 states the score is `|N₊ - N₋|` (`simultaneousScore_of_binary`), and it is the number of branches
 on which both change only when `N₊ = 0` or `N₋ = 0` (`simultaneousScore_eq_card_iff_of_binary`).
 
-The source refers to its S3 Appendix for the integral form of the subsequent score;
-`subsequent_summand_eq_integral` proves an integral form of each summand, for linear interpolation
-of the states along the branch. The source's qualitative assessments, such as the robustness of the
-terminal score to errors in the tree and the patterns of association each score rewards, are not
-formalized.
+The integral form of the subsequent score is the source's own (S3 Appendix, Eqs. (1)–(7)): there
+the summand of the terminal score is taken at the states interpolated linearly along a branch of
+length `l` and integrated over the branch, and the final score drops the factor `l` (S3 Appendix,
+after Eq. (7)). `subsequent_summand_eq_integral` and `subsequentScore_eq_abs_sum_integral` state
+that integral with unit branch length. The source's qualitative assessments, such as the
+robustness of the terminal score to errors in the tree and the patterns of association each score
+rewards, are not formalized.
 
 ## References
 
 * [C. Collins and X. Didelot, *A phylogenetic method to perform genome-wide association studies in
   microbes that accounts for population structure and recombination* (Materials and methods,
-  Tests of association: the notation, Eqs. (1)–(3) and the paragraphs around
-  them)][collins2018phylogenetic].
+  Tests of association: the notation, Eqs. (1)–(3) and the paragraphs around them; S3 Appendix,
+  Derivation of Score 3: Eqs. (1)–(7) and the paragraph after them)][collins2018phylogenetic].
 -/
 
 @[expose] public section
@@ -192,7 +194,9 @@ Source: derived here; [C. Collins and X. Didelot, *A phylogenetic method to perf
 association studies in microbes that accounts for population structure and recombination*
 (Materials and methods, before Eq. (1))][collins2018phylogenetic] describe the terminal score of
 a binary phenotype as a tally of the leaves in each of the four combinations of phenotype and
-genotype states. -/
+genotype states, a description they credit to S. K. Sheppard, X. Didelot et al., *Genome-wide
+association study identifies vitamin B5 biosynthesis as a host specificity factor in
+Campylobacter*, Proc. Natl. Acad. Sci. USA 110 (2013) 11923–11927 (not read; unverified). -/
 theorem terminalScore_of_binary {p g : ι → ℝ} (hp : ∀ i, p i = 0 ∨ p i = 1)
     (hg : ∀ i, g i = 0 ∨ g i = 1) :
     terminalScore p g =
@@ -223,7 +227,9 @@ Source: derived here; [C. Collins and X. Didelot, *A phylogenetic method to perf
 association studies in microbes that accounts for population structure and recombination*
 (Materials and methods, before Eq. (2))][collins2018phylogenetic] describe the simultaneous score
 of a binary phenotype on a parsimonious reconstruction as the number of branches on which genotype
-and phenotype change together. -/
+and phenotype change together, a description they credit to M. R. Farhat, B. J. Shapiro et al.,
+*Genomic analysis identifies targets of convergent positive selection in drug-resistant
+Mycobacterium tuberculosis*, Nat. Genet. 45 (2013) 1183–1189 (not read; unverified). -/
 theorem simultaneous_summand_of_binary {pAnc pDes gAnc gDes : ℝ}
     (hpAnc : pAnc = 0 ∨ pAnc = 1) (hpDes : pDes = 0 ∨ pDes = 1)
     (hgAnc : gAnc = 0 ∨ gAnc = 1) (hgDes : gDes = 0 ∨ gDes = 1) :
@@ -280,7 +286,9 @@ Source: derived here; [C. Collins and X. Didelot, *A phylogenetic method to perf
 association studies in microbes that accounts for population structure and recombination*
 (Materials and methods, before Eq. (2))][collins2018phylogenetic] describe the simultaneous score
 of a binary phenotype on a parsimonious reconstruction as the number of branches on which genotype
-and phenotype change together. -/
+and phenotype change together, a description they credit to M. R. Farhat, B. J. Shapiro et al.,
+*Genomic analysis identifies targets of convergent positive selection in drug-resistant
+Mycobacterium tuberculosis*, Nat. Genet. 45 (2013) 1183–1189 (not read; unverified). -/
 theorem simultaneousScore_eq_card_iff_of_binary {pAnc pDes gAnc gDes : β → ℝ}
     (hpAnc : ∀ i, pAnc i = 0 ∨ pAnc i = 1) (hpDes : ∀ i, pDes i = 0 ∨ pDes i = 1)
     (hgAnc : ∀ i, gAnc i = 0 ∨ gAnc i = 1) (hgDes : ∀ i, gDes i = 0 ∨ gDes i = 1) :
@@ -320,10 +328,12 @@ $$\int_0^1 \big(2P(s) - 1\big)\big(2G(s) - 1\big)\,ds = \tfrac43 p^{\mathrm{anc}
 \tfrac43 p^{\mathrm{des}} g^{\mathrm{des}} - p^{\mathrm{anc}} - p^{\mathrm{des}} -
 g^{\mathrm{anc}} - g^{\mathrm{des}} + 1.$$
 
-Source: derived here; [C. Collins and X. Didelot, *A phylogenetic method to perform genome-wide
-association studies in microbes that accounts for population structure and recombination*
-(Materials and methods, before Eq. (3))][collins2018phylogenetic] describe the subsequent score as
-the result of integrating a measure of association over the whole tree. -/
+Source: [C. Collins and X. Didelot, *A phylogenetic method to perform genome-wide association
+studies in microbes that accounts for population structure and recombination* (S3 Appendix,
+Eqs. (1)–(5) and (7))][collins2018phylogenetic], with the branch length set to $1$, as in the
+source's final subsequent score (S3 Appendix, after Eq. (7); Materials and methods, Eq. (3)); the
+source writes the integrand as $P(s)G(s) + (1 - P(s))(1 - G(s)) - P(s)(1 - G(s)) - (1 - P(s))G(s)$,
+the summand of its terminal score at the interpolated states (S3 Appendix, Eq. (3)). -/
 theorem subsequent_summand_eq_integral (pAnc pDes gAnc gDes : ℝ) :
     ∫ s in (0 : ℝ)..1,
         (2 * (pAnc + s * (pDes - pAnc)) - 1) * (2 * (gAnc + s * (gDes - gAnc)) - 1) =
@@ -363,9 +373,13 @@ equals
 
 $$\left|\sum_{i \in B} \int_0^1 \big(2P_i(s) - 1\big)\big(2G_i(s) - 1\big)\,ds\right|.$$
 
-Source: derived here, for the subsequent score of [C. Collins and X. Didelot, *A phylogenetic
-method to perform genome-wide association studies in microbes that accounts for population
-structure and recombination* (Materials and methods, Eq. (3))][collins2018phylogenetic]. -/
+Source: [C. Collins and X. Didelot, *A phylogenetic method to perform genome-wide association
+studies in microbes that accounts for population structure and recombination* (S3 Appendix,
+Eqs. (1)–(5) and (7))][collins2018phylogenetic], with the length of every branch set to $1$, as in
+the source's final subsequent score (S3 Appendix, after Eq. (7); Materials and methods, Eq. (3));
+the source writes the integrand as
+$P_i(s)G_i(s) + (1 - P_i(s))(1 - G_i(s)) - P_i(s)(1 - G_i(s)) - (1 - P_i(s))G_i(s)$, the summand of
+its terminal score at the interpolated states (S3 Appendix, Eq. (3)). -/
 theorem subsequentScore_eq_abs_sum_integral (pAnc pDes gAnc gDes : β → ℝ) :
     subsequentScore pAnc pDes gAnc gDes =
       |∑ i, ∫ s in (0 : ℝ)..1, (2 * (pAnc i + s * (pDes i - pAnc i)) - 1) *
