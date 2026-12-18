@@ -34,7 +34,13 @@ Linear ill-posed operator equations in Hilbert and Banach spaces: Hadamard ill-p
 
 ## Instability of backward heat flow
 
-- [Instability of sine modes for the backward heat equation](unstable-sine-modes-for-the-backward-heat-equation.md)
+- [Iterated derivatives under dilation](derivatives-under-dilation.md)
+- [Uniform bound for all derivatives of the real sine](sine-derivative-bound.md)
+- [Exponential decay dominates each fixed natural power](power-times-decaying-exponential.md)
+- [Uniform decay of the initial sine data in every derivative order](uniform-decay-of-sine-data.md)
+- [Sine solutions of the backward heat equation](backward-heat-sine-solutions.md)
+- [Growth of backward heat modes at fixed positive time](positive-time-growth-of-sine-modes.md)
+- [Loss of continuous dependence for backward heat flow at zero](backward-heat-discontinuity-at-zero.md)
 - [Instability of backward heat evolution for Schwartz data](backward-heat-instability-for-schwartz-data.md)
 
 ## Related topics

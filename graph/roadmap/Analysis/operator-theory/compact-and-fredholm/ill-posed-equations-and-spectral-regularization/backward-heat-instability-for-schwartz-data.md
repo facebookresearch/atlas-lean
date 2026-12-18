@@ -13,7 +13,7 @@ converge to zero in the Schwartz space $\mathcal S(\mathbb R)$ and give an examp
 - [Schwartz-class functions on the line](../../../../Physics/quantum-mechanics/particle-in-a-box-and-one-dimensional-models/schwartz-carrier.md)
 - [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
 - [The Gaussian is a Schwartz function](../../../distributions/schwartz-space/gaussian-mem-schwartz.md): the factor $x\mapsto e^{-x^2}$ on the line.
-- [Instability of sine modes for the backward heat equation](unstable-sine-modes-for-the-backward-heat-equation.md): the unweighted initial data $e^{-m}\sin(mx)$.
+- [Uniform decay of the initial sine data in every derivative order](uniform-decay-of-sine-data.md): the unweighted initial data $e^{-m}\sin(mx)$.
 
 ## Proof depends on
 
