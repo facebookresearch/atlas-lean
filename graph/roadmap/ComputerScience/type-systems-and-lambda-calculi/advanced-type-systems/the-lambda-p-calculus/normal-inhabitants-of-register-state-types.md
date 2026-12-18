@@ -27,8 +27,9 @@ Each $d_q$ is one of the instruction variables in $\Gamma_P$, and $\bar{\vec b_q
 
 ## Proof depends on
 
-None.
+- [Beta reduction on pure type system pseudo-terms is confluent](../../calculus-of-constructions/beta-reduction-on-pure-type-system-pseudo-terms.md), for confluence and injectivity of $\Pi$ under $\beta$-conversion when inverting application typings.
 
 ## Sources
 
 - M. Bezem and J. Springintveld, [*A simple proof of the undecidability of inhabitation in λP*](https://doi.org/10.1017/S0956796800001969), *Journal of Functional Programming* 6(5), 1996, p. 760, Claim following Theorem 4 and the matching of successive premises and conclusions in its proof; pp. 758–759, Definition 2 (instruction variables and halt).
+- R. Saillard, [*Rewriting Modulo β in the λΠ-Calculus Modulo*](https://arxiv.org/pdf/1507.08055v1), *EPTCS* 185, 2015, Definition 2.11 and Theorem 2.3, pp. 91–92 (product compatibility from confluence), and the application case in the proof of Lemma 6.3, p. 99 (inversion using product compatibility). Here only $\beta$-conversion is used, with no additional rewrite rules.

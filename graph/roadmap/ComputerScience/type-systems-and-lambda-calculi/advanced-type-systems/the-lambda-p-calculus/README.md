@@ -18,7 +18,7 @@ First-order dependent types: the system λP of the λ-cube, strong normalization
 
 ## Two approaches to inhabitation
 
-The register program proof uses λP as a pure type system. It represents each instruction by one or two declarations in the context and asks for an inhabitant of the type representing the initial state.
+The register program proof uses full Church-style λP. It represents each instruction by one or two declarations in the context and asks for an inhabitant of the type representing the initial state. Neither the context nor the target requires constructor abstractions, but the implication from inhabitation to halting starts with an arbitrary inhabitant in the full system.
 
 The logical approach instead translates formulas to types and proofs to terms. The key question is conservativity: is a translated type inhabited exactly when the formula is provable? For the underlying decision problem, see [Provability in intuitionistic predicate logic is undecidable](../../../../Logic/first-order-logic/intuitionistic-first-order-logic/undecidable-fragments/intuitionistic-predicate-logic-is-undecidable.md), specifically its clause for the function-free fragment with just $\forall$ and $\to$.
 
