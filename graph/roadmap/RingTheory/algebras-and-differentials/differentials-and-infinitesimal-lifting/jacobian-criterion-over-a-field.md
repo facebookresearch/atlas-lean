@@ -14,7 +14,13 @@ $U$ of $x$.
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: the prime spectrum and the local dimension of a scheme at a point. It also links, under Proof depends on, the results its proof uses that have no page of their own: that a standard smooth algebra has a free module of differentials of rank $n - c$ (Stacks Lemma 10.137.6); the dimension of a relative global complete intersection over a field (used in the proof of Stacks Lemma 10.140.3).
+- Prove that a relative global complete intersection $k[x_1, \ldots, x_n]/(f_1, \ldots, f_c)$ over a field $k$ has dimension $n - c$ at every point of its spectrum (used without proof in The Stacks project authors, 2026, proof of Lemma 10.140.3).
+- Prove that for a finite type algebra $S$ over a field $k$, a field extension $K/k$ and a prime of $S_K = K \otimes_k S$ lying over the prime $\mathfrak q$ of $S$, the dimension of $\operatorname{Spec}(S_K)$ at that prime equals the dimension of $\operatorname{Spec}(S)$ at $\mathfrak q$ (The Stacks project authors, 2026, Tag 00P4).
+- Prove that for a finite type algebra $S$ over a field and a maximal ideal $\mathfrak m$ of $S$, the dimension of $\operatorname{Spec}(S)$ at $\mathfrak m$ equals $\dim(S_{\mathfrak m})$ (The Stacks project authors, 2026, Tag 00OU).
+- Prove that for ring maps $R \to R'$ and $R \to S$, the canonical map $\Omega_{S/R} \otimes_R R' \to \Omega_{S \otimes_R R'/R'}$ is an isomorphism (The Stacks project authors, 2026, Tag 00RV).
+- Prove that for a finite type algebra $S$ over an algebraically closed field $k$ and a maximal ideal $\mathfrak m$ of $S$, the following are equivalent: $S_{\mathfrak m}$ is a regular local ring; $\dim_{\kappa(\mathfrak m)} \Omega_{S/k} \otimes_S \kappa(\mathfrak m) \leq \dim(S_{\mathfrak m})$; equality holds; $S$ is smooth over $k$ at $\mathfrak m$ (The Stacks project authors, 2026, Tag 00TS).
+- Prove that for a ring map $R \to S$ of finite presentation and a flat ring map $R \to R'$, the set of primes of $R' \otimes_R S$ at which $R' \to R' \otimes_R S$ is smooth is the inverse image of the set of primes of $S$ at which $R \to S$ is smooth (The Stacks project authors, 2026, Tag 00TG).
+- Prove that if $R \to S$ is a flat local homomorphism of Noetherian [local rings](../../local-rings/local-rings-and-residue-fields/local-ring.md) and $S$ is regular, then $R$ is regular (The Stacks project authors, 2026, Tag 00OF).
 
 ## Depends on
 
@@ -22,10 +28,16 @@ A good expansion of this node links, under Depends on, each notion its statement
 - [Regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md)
 - [Module of Kähler differentials](module-of-kahler-differentials.md)
 - [Finitely generated algebra](../finitely-generated-algebra.md)
+- [Spectrum of a ring](spectrum-of-a-ring.md)
+- [Krull dimension at a point](krull-dimension-at-a-point.md)
 
 ## Proof depends on
 
 - [Local structure of smooth and étale algebras](local-structure-of-smooth-and-etale-algebras.md)
+- [Differentials of a standard smooth algebra](differentials-of-a-standard-smooth-algebra.md)
+- [Relative global complete intersection](relative-global-complete-intersection.md)
+- [Nakayama's lemma for finitely generated submodules](../../local-rings/nakayama-lemma.md)
+- [Local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md)
 
 ## Remarks
 
