@@ -1,5 +1,6 @@
 # Frobenius and Verschiebung on Witt vectors
 
+- [Frobenius after Verschiebung on Witt vectors](frobenius-and-verschiebung-identities/README.md)
 - [The Witt vector Frobenius is natural](map-frobenius.md)
 - [Frobenius sub pow mem span](frobenius-sub-pow-mem-span.md)
 - [Teichmuller coeff zero is Poly](teichmuller-coeff-zero-is-poly.md)
