@@ -574,6 +574,64 @@ noncomputable def iterComputable (c : ℕ) (hc : ∀ b, (eβ (f b)).length ≤ (
     obtain ⟨s, hs, he⟩ := iter_run h c hc b
     exact ⟨⟨⟨s, he⟩, hs⟩⟩
 
+-- The time bound of the iterated machine when every value in the iteration from an input of length
+-- `n` has length at most `Q n`.
+noncomputable def iterTimePoly (Q : Polynomial ℕ) : Polynomial ℕ :=
+  Polynomial.C 4 * Polynomial.X + Polynomial.C 2 + (Polynomial.X + 1) *
+    (h.time.comp Q + Polynomial.C 4 * Q + Polynomial.C 3)
+
+theorem iter_run_poly (Q : Polynomial ℕ)
+    (hQ : ∀ b, ∀ i ≤ (eβ b).length + 1, (eβ (f^[i] b)).length ≤ Q.eval (eβ b).length) (b : β) :
+    ∃ s ≤ (iterTimePoly h Q).eval (eβ b).length,
+      (flip bind (iterTM h.tm (glue h h)).step)^[s]
+          (some (initList (iterTM h.tm (glue h h)) (inp h b))) =
+        some (haltList (iterTM h.tm (glue h h)) (out h (f^[(eβ b).length + 1] b))) := by
+  set N := (eβ b).length with hNdef
+  let φ := glue h h
+  have hN : (inp h b).length = N := by simp [inp, N]
+  have P₁ := cnt_loop φ (inp h b) h.tm.initialState none (initList h.tm (inp h b)).stk [] []
+    (initList_stk_self _)
+  rw [update_initList_stk] at P₁
+  have P₂ := rst_loop φ ((inp h b).reverse ++ []) h.tm.initialState none (fun _ => [])
+    ((inp h b).reverse ++ [])
+  have ht : ((inp h b).reverse ++ []).reverse ++ (fun _ => ([] : List (X h.tm))) h.tm.k₀ =
+      inp h b := by simp
+  rw [ht, update_nil_eq_initList] at P₂
+  obtain ⟨s', hs', P₃⟩ := run_loop h (Q.eval N) N b ((inp h b).reverse ++ [])
+    (by simp [hN]) (fun i hi => hQ b i hi)
+  refine ⟨s' + (2 * ((inp h b).reverse ++ []).length + 1) + (2 * (inp h b).length + 1), ?_, ?_⟩
+  · simp only [List.length_append, List.length_reverse, List.length_nil, Nat.add_zero, hN]
+    simp only [iterTimePoly, Polynomial.eval_add, Polynomial.eval_mul, Polynomial.eval_C,
+      Polynomial.eval_X, Polynomial.eval_one, Polynomial.eval_comp]
+    omega
+  · rw [initList_iterTM, haltList_iterTM]
+    change (flip bind (TM2.step (prog h.tm φ)))^[_] _ = _
+    erw [iterate_add_apply (flip bind (TM2.step (prog h.tm φ))),
+      iterate_add_apply (flip bind (TM2.step (prog h.tm φ)))]
+    erw [P₁, P₂]
+    exact P₃
+
+/-- **Iteration of a polynomial-time TM2 computation with polynomially bounded values.** Let $h$ be
+a polynomial-time TM2 computation of $f : \beta \to \beta$ with respect to an encoding $e$ of
+$\beta$, used for both its input and its output, and let $Q$ be a polynomial with natural-number
+coefficients such that for every $b \in \beta$ with $|e(b)| = n$ and every $i \le n + 1$,
+$|e(f^i(b))| \le Q(n)$. This is the polynomial-time TM2 computation, with respect to $e$ for both
+input and output, of the map sending $b$ to $f^{n+1}(b)$. Its machine is the iterated machine of
+`iterComputable`, and its time bound is the polynomial $4X + 2 + (X + 1)(T \circ Q + 4Q + 3)$,
+where $T$ is the time bound of $h$.
+
+Source: derived here. -/
+noncomputable def iterComputablePoly (Q : Polynomial ℕ)
+    (hQ : ∀ b, ∀ i ≤ (eβ b).length + 1, (eβ (f^[i] b)).length ≤ Q.eval (eβ b).length) :
+    TM2ComputableInPolyTime eβ eβ (fun b => f^[(eβ b).length + 1] b) where
+  tm := iterTM h.tm (glue h h)
+  inputAlphabet := h.inputAlphabet
+  outputAlphabet := h.outputAlphabet
+  time := iterTimePoly h Q
+  outputsFun b := Classical.choice <| by
+    obtain ⟨s, hs, he⟩ := iter_run_poly h Q hQ b
+    exact ⟨⟨⟨s, he⟩, hs⟩⟩
+
 end main
 
 end MetaMathlibExt.TM2Iteration
@@ -594,5 +652,20 @@ theorem IsPolyTime.iterate {β : Type} [BitstringEncoding β] {f : β → β} (h
     IsPolyTime (fun b => f^[(bitEncode b).length + 1] b) := by
   obtain ⟨h⟩ := hf
   exact ⟨TM2Iteration.iterComputable h c hc⟩
+
+/-- **Iteration of a polynomial-time function with polynomially bounded values is
+polynomial-time.** Let $\beta$ be a type with a canonical bitstring encoding $e$, let
+$f : \beta \to \beta$ be polynomial-time computable, and let $Q$ be a polynomial with
+natural-number coefficients such that for every $b \in \beta$ with $|e(b)| = n$ and every
+$i \le n + 1$, $|e(f^i(b))| \le Q(n)$. Then the map sending $b \in \beta$ to $f^{n+1}(b)$, where
+$n$ is the length of $e(b)$, is polynomial-time computable.
+
+Source: derived here. -/
+theorem IsPolyTime.iterate_poly {β : Type} [BitstringEncoding β] {f : β → β} (hf : IsPolyTime f)
+    (Q : Polynomial ℕ) (hQ : ∀ b, ∀ i ≤ (bitEncode b).length + 1,
+      (bitEncode (f^[i] b)).length ≤ Q.eval (bitEncode b).length) :
+    IsPolyTime (fun b => f^[(bitEncode b).length + 1] b) := by
+  obtain ⟨h⟩ := hf
+  exact ⟨TM2Iteration.iterComputablePoly h Q hQ⟩
 
 end MetaMathlibExt.ComplexityTheory

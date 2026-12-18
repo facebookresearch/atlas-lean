@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.EulerianTurningCostDecision
+public import CSLibExt.Complexity.NPComplete.PlaneATrail.InP
 
 /-!
 # Complexity of Eulerian circuits with turning costs
@@ -33,9 +34,9 @@ on bitstrings decoded with the canonical `MetaMathlibExt.BitstringEncoding`:
 
 Recorded statements: membership of `eulerianTurningCostDec` in NP; polynomial-time many-one
 reductions from SAT (`Cslib.CookLevin.satDec`) to the first three problems, which give their
-NP-hardness through `Cslib.Complexity.NPHard.of_polyManyOneRed`; and membership of
-`planeATrailTurningCostDec` in P. The source reduces from 3-SAT; a reduction from SAT follows by
-composing with the reduction from SAT to 3SAT.
+NP-hardness through `Cslib.Complexity.NPHard.of_polyManyOneRed`. The source reduces from 3-SAT;
+a reduction from SAT follows by composing with the reduction from SAT to 3SAT. Membership of
+`planeATrailTurningCostDec` in P is proved in `CSLibExt.Complexity.NPComplete.PlaneATrail.InP`.
 
 Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
 complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Proposition 1,
@@ -86,16 +87,5 @@ complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Obs
 public theorem_wanted satDec_polyManyOneRed_zeroOneEulerianTurningCostMaxDegreeEightDec :
     Cslib.Complexity.PolyManyOneRed Cslib.CookLevin.satDec
       zeroOneEulerianTurningCostMaxDegreeEightDec
-
-/-- **Minimum-cost A-trails of four-regular plane graphs in polynomial time.** The decision
-problem `planeATrailTurningCostDec`, asking whether a four-regular plane multigraph with turning
-costs has an Eulerian circuit without crossing transitions of turning cost at most a given bound,
-belongs to P.
-
-Source: J. A. Ellis-Monaghan, A. McDowell, I. Moffatt and G. Pangborn, *DNA origami and the
-complexity of Eulerian circuits with turning costs*, arXiv:1309.4662 (2013), Theorem 3
-(Section 5). -/
-public theorem_wanted planeATrailTurningCostDec_mem_P :
-    planeATrailTurningCostDec ∈ Cslib.Complexity.P
 
 end MetaMathlibExt.Complexity.NPComplete.EulerianTurningCost
