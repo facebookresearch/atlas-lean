@@ -10,13 +10,15 @@ $$
 
 Empty index sets are allowed: an empty sum is zero and an empty row set imposes no conditions.
 
-Use the finite orbit lists of [Orbit-finite systems of linear inequalities](orbit-finite-systems-of-linear-inequalities.md). For a common finite support $T$, each row or column orbit is a separate copy of the tuples of a given length of distinct atoms outside $T$, modulo its listed group of position permutations. A product orbit is given by a pair of representatives with their row and column orbit indices. The tables give one target per row orbit and one coefficient per product orbit.
+Use the finite orbit lists of [Orbit-finite systems of linear inequalities](orbit-finite-systems-of-linear-inequalities.md). This encoding requires the supplied finite set $T$ to support all four objects $B,C,A,t$, even when $B$ or $C$ is empty. Orbits are taken under permutations fixing $T$ pointwise. Each row or column orbit is a separate copy of the tuples of a given length of distinct atoms outside $T$, modulo its listed group of position permutations. The tables give one target per row orbit and one coefficient per product orbit.
 
 For definiteness this page uses the following encoding. Number atoms and list positions from zero. Write lists in brackets with commas, and integers in binary with a minus sign for negatives and no leading zeros except for $0$ itself.
 
 - The outer list contains $T$, the row and column orbit lists, the product representatives, then the target and coefficient tables. List $T$ without repetitions.
 - Each row or column orbit is a pair $[a,G]$ of a representative tuple and the list of all elements of its group, each permutation given by its images in order.
-- Each product representative is a pair $[[j,a],[k,b]]$ of orbit indices with their respective tuples. Require one pair per product orbit. The tables follow row orbit order and product orbit order, respectively. Malformed strings count as negative instances.
+- Each product representative $[[j,a],[k,b]]$ gives a row orbit index $j$, a column orbit index $k$ and tuples of the corresponding lengths. Within each tuple the atoms must be distinct and outside $T$. The tables follow row orbit order and product representative order, respectively.
+
+For each pair of indices $j,k$, check coverage as follows. Record the cross-tuple equalities as the set of pairs of positions $(r,s)$ with $a_r=b_s$. Enumerate all partial matchings between the two sets of positions, meaning sets of pairs in which no position on either side occurs twice. Include the empty matching. Identify two matchings exactly when applying a listed row permutation to the first positions and a listed column permutation to the second positions carries one matching to the other. Require exactly one product representative for each resulting class. Malformed strings count as negative instances.
 
 ## Depends on
 
@@ -36,5 +38,5 @@ Complete the reduction in §9. The system must enforce nonnegativity by inequali
 
 ## Sources
 
-- A. Ghosh, P. Hofman and S. Lasota, [*Orbit-finite linear programming*](https://arxiv.org/abs/2302.00802v4), §2, Lemma 9 (orbit representation); §3, Definition 11 and pp. 8–9 (vectors and systems); §4, Theorem 19 and p. 12, input items (1)–(3) (statement and data); §9, pp. 28–31, (41)–(49) and Lemma 68 (intended reduction).
+- A. Ghosh, P. Hofman and S. Lasota, [*Orbit-finite linear programming*](https://arxiv.org/abs/2302.00802v4), §2, pp. 6–7, Lemmas 9 and 10 (support, orbit representation and equality patterns for pairs of tuples before quotienting); §3, Definition 11 and pp. 8–9 (vectors and systems); §4, Theorem 19 and p. 12, input items (1)–(3) (statement and data); §9, pp. 28–31, (41)–(49) and Lemma 68 (intended reduction).
 - A. Ghosh, P. Hofman and S. Lasota, [*Orbit-finite Linear Programming*](https://doi.org/10.1145/3703909), *Journal of the ACM* 72(1), 2025, 39 pages (not read; unverified).
