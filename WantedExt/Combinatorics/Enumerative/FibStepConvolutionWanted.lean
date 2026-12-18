@@ -30,6 +30,8 @@ are `compProdSum`, and ordinary generating functions are
 `MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibTribCompProdSumPellFibTrib`.
 `compProdSum_pell_fibStep` is proved in
 `MathlibExt.Combinatorics.Enumerative.FibStepConvolutionCompProdSumPellFibStep`.
+`sum_trib_mul_tetra_eq` is proved in
+`MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumTribMulTetraEq`.
 Two printed statements are
 corrected, each found numerically and checked against the
 paper's own derivations: Theorem 8's inner coefficients
