@@ -368,6 +368,19 @@ private theorem mem_of_uReach {E R' : List (V × V)} {W : List V} {s : V}
         · simp only at hpos; omega
         · simp only at hpos; omega
 
+/-- If a walk from `s` removes its steps from `E`, leaving a sublist `R'` of `E` with no edge at
+the walk's vertices, and the first endpoint of every edge of `E` is reachable from `s`, then
+`R'` is empty. -/
+private theorem leftover_eq_nil {E R' : List (V × V)} {W : List V} {s : V}
+    (hh : W.head? = some s)
+    (hp : (E.map usym).Perm ((walkEdges W).map usym ++ R'.map usym))
+    (hstuck : ∀ x ∈ W, udeg R' x = 0) (hsub : R'.Sublist E)
+    (hreach : ∀ e ∈ E, UReach E s e.1) : R' = [] := by
+  rw [List.eq_nil_iff_forall_not_mem]
+  intro e he
+  have hw : e.1 ∈ W := mem_of_uReach hh hp hstuck e.1 (hreach e (hsub.subset he))
+  exact (ne_of_gt (udeg_pos_of_mem he).1) (hstuck e.1 hw)
+
 /-- **Undirected Hierholzer's algorithm finds Euler paths.** Let $E$ be a list of undirected edges
 (ordered pairs of vertices) and $s$, $t$ vertices such that exactly $s$ and $t$ have odd degree in
 $E$ (no vertex has odd degree when $s = t$), and suppose the first endpoint of every edge of $E$ is
@@ -376,15 +389,7 @@ Hierholzer algorithm on $E$ from $s$ is an Euler path of $E$ from $s$ to $t$. -/
 theorem uhierholzer_isUEulerPath (E : List (V × V)) (s t : V) (hpar : EvenExcept E s t)
     (hreach : ∀ e ∈ E, UReach E s e.1) : IsUEulerPath E s t (uhierholzer E s).ret := by
   obtain ⟨R', hh, hl, hp, hstuck, hsub, -⟩ := uhierholzer_facts E s t hpar
-  have hR' : R' = [] := by
-    rcases R' with _ | ⟨e', R''⟩
-    · rfl
-    · exfalso
-      have he' : e' ∈ E := hsub.subset List.mem_cons_self
-      have h0 := hstuck e'.1 (mem_of_uReach hh hp hstuck e'.1 (hreach e' he'))
-      have := (udeg_pos_of_mem (List.mem_cons_self (a := e') (l := R''))).1
-      omega
-  subst hR'
+  obtain rfl := leftover_eq_nil hh hp hstuck hsub hreach
   refine ⟨hh, hl, ?_⟩
   simpa using hp.symm
 
@@ -405,15 +410,7 @@ number of edges of $E$, in the cost model that charges one unit per removed edge
 theorem uhierholzer_time (E : List (V × V)) (s t : V) (hpar : EvenExcept E s t)
     (hreach : ∀ e ∈ E, UReach E s e.1) : (uhierholzer E s).time = E.length := by
   obtain ⟨R', hh, hl, hp, hstuck, hsub, htime⟩ := uhierholzer_facts E s t hpar
-  have hR' : R' = [] := by
-    rcases R' with _ | ⟨e', R''⟩
-    · rfl
-    · exfalso
-      have he' : e' ∈ E := hsub.subset List.mem_cons_self
-      have h0 := hstuck e'.1 (mem_of_uReach hh hp hstuck e'.1 (hreach e' he'))
-      have := (udeg_pos_of_mem (List.mem_cons_self (a := e') (l := R''))).1
-      omega
-  subst hR'
+  obtain rfl := leftover_eq_nil hh hp hstuck hsub hreach
   simpa using htime
 
 /-! ## The converse: degrees of an Euler path -/

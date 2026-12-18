@@ -33,41 +33,36 @@ private theorem fftSample_eq {n : Nat} (xs : Vector ℂ n) (j : Nat) (hj : j < n
     xs.toArray.getD j 0 = xs[j] := by
   exact (Array.getElem_eq_getD (h := by simpa using hj) 0).symm
 
-private theorem fftSplit_dft_even (d : Nat) (root : ℂ)
-    (xs : Vector ℂ (2 ^ (d + 1))) (k : Nat) :
-    dftSum (2 ^ d) root (fun j => (fftSplit xs).ret.1.toArray.getD j 0) k =
-      dftSum (2 ^ d) root (fun j => xs.toArray.getD (2 * j) 0) k := by
+/-- Let `ys : Vector ℂ m`, `xs : Vector ℂ n` and `idx : ℕ → ℕ` with `idx j < n` and
+`ys[j] = xs[idx j]` for every `j < m`. Then, for every root and frequency, the length-`m` DFT sum
+of `j ↦ ys.toArray.getD j 0` equals the length-`m` DFT sum of `j ↦ xs.toArray.getD (idx j) 0`. -/
+private theorem dftSum_getD_reindex {m n : Nat} (root : ℂ) (ys : Vector ℂ m) (xs : Vector ℂ n)
+    (idx : Nat → Nat) (hidx : ∀ j, j < m → idx j < n)
+    (hys : ∀ j (hj : j < m), ys[j] = xs[idx j]'(hidx j hj)) (k : Nat) :
+    dftSum m root (fun j => ys.toArray.getD j 0) k =
+      dftSum m root (fun j => xs.toArray.getD (idx j) 0) k := by
   unfold dftSum
   apply Finset.sum_congr rfl
   intro j hj
-  have h : j < 2 ^ d := Finset.mem_range.mp hj
-  have hxs : 2 * j < 2 ^ (d + 1) := by
-    simp only [pow_succ]
-    omega
+  have h : j < m := Finset.mem_range.mp hj
   dsimp only
-  apply congrArg (fun z : ℂ => root ^ (j * k) * z)
-  calc
-    _ = (fftSplit xs).ret.1[j] := fftSample_eq _ j h
-    _ = xs[2 * j] := fftSplit_ret_even xs ⟨j, h⟩
-    _ = _ := (fftSample_eq xs (2 * j) hxs).symm
+  rw [fftSample_eq ys j h, fftSample_eq xs (idx j) (hidx j h), hys j h]
+
+private theorem fftSplit_dft_even (d : Nat) (root : ℂ)
+    (xs : Vector ℂ (2 ^ (d + 1))) (k : Nat) :
+    dftSum (2 ^ d) root (fun j => (fftSplit xs).ret.1.toArray.getD j 0) k =
+      dftSum (2 ^ d) root (fun j => xs.toArray.getD (2 * j) 0) k :=
+  dftSum_getD_reindex root (fftSplit xs).ret.1 xs (fun j => 2 * j)
+    (fun j (h : j < 2 ^ d) => by simp only [pow_succ]; omega)
+    (fun j h => fftSplit_ret_even xs ⟨j, h⟩) k
 
 private theorem fftSplit_dft_odd (d : Nat) (root : ℂ)
     (xs : Vector ℂ (2 ^ (d + 1))) (k : Nat) :
     dftSum (2 ^ d) root (fun j => (fftSplit xs).ret.2.toArray.getD j 0) k =
-      dftSum (2 ^ d) root (fun j => xs.toArray.getD (2 * j + 1) 0) k := by
-  unfold dftSum
-  apply Finset.sum_congr rfl
-  intro j hj
-  have h : j < 2 ^ d := Finset.mem_range.mp hj
-  have hxs : 2 * j + 1 < 2 ^ (d + 1) := by
-    simp only [pow_succ]
-    omega
-  dsimp only
-  apply congrArg (fun z : ℂ => root ^ (j * k) * z)
-  calc
-    _ = (fftSplit xs).ret.2[j] := fftSample_eq _ j h
-    _ = xs[2 * j + 1] := fftSplit_ret_odd xs ⟨j, h⟩
-    _ = _ := (fftSample_eq xs (2 * j + 1) hxs).symm
+      dftSum (2 ^ d) root (fun j => xs.toArray.getD (2 * j + 1) 0) k :=
+  dftSum_getD_reindex root (fftSplit xs).ret.2 xs (fun j => 2 * j + 1)
+    (fun j (h : j < 2 ^ d) => by simp only [pow_succ]; omega)
+    (fun j h => fftSplit_ret_odd xs ⟨j, h⟩) k
 
 /-- **Correctness of the radix-two FFT.** For every natural number $d$, every primitive $2^d$-th
 root of unity $\omega \in \mathbb{C}$, every vector $x = (x_0, \dots, x_{2^d - 1})$ in
