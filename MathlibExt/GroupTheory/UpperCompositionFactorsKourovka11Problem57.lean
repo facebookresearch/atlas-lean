@@ -609,6 +609,21 @@ private lemma BA_normal : (BA S).Normal := by
 private lemma single_mem_BA (n : ℕ) (i : ZMod (k S n)) (t : S n) : single S n i t ∈ BA S :=
   ⟨n + 1, fun n' hn' => by funext i'; exact single_apply_ne_left S (by omega) i i' t⟩
 
+/-- A subgroup `P` of the base group containing every single `single S n i t` contains every
+element of the restricted product `BA S`. -/
+private lemma mem_of_single_mem (P : Subgroup (A S)) {f : A S} (hf : f ∈ BA S)
+    (h : ∀ n i t, single S n i t ∈ P) : f ∈ P := by
+  obtain ⟨N, hN⟩ := hf
+  apply Submonoid.pi_mem_of_mulSingle_mem_aux (Finset.range N) f
+  · intro n hn
+    exact hN n (by simpa using hn)
+  · intro n _
+    have : f n ∈ P.comap (MonoidHom.mulSingle (fun n => ZMod (k S n) → S n) n) := by
+      apply Subgroup.pi_mem_of_mulSingle_mem (f n)
+      intro i
+      exact h n i (f n i)
+    exact this
+
 /-- The shift on one cycle. -/
 private def shiftN (n : ℕ) (j : ZMod (k S n)) : MulAut (ZMod (k S n) → S n) where
   toFun g i := g (i - j)
@@ -652,19 +667,9 @@ private lemma closure_ιBA : Subgroup.closure (⋃ a, Set.range (ιBA S a)) = �
   rw [eq_top_iff]
   rintro ⟨f, hf⟩ -
   set C := Subgroup.closure (⋃ a, Set.range (ιBA S a))
-  have hmem : f ∈ C.map (BA S).subtype := by
-    obtain ⟨N, hN⟩ := hf
-    apply Submonoid.pi_mem_of_mulSingle_mem_aux (Finset.range N) f
-    · intro n hn
-      exact hN n (by simpa using hn)
-    · intro n _
-      have : f n ∈ (C.map (BA S).subtype).comap
-          (MonoidHom.mulSingle (fun n => ZMod (k S n) → S n) n) := by
-        apply Subgroup.pi_mem_of_mulSingle_mem (f n)
-        intro i
-        exact ⟨ιBA S ⟨n, i⟩ (f n i),
-          Subgroup.subset_closure (Set.mem_iUnion.2 ⟨⟨n, i⟩, ⟨f n i, rfl⟩⟩), rfl⟩
-      exact this
+  have hmem : f ∈ C.map (BA S).subtype :=
+    mem_of_single_mem S (C.map (BA S).subtype) hf fun n i t =>
+      ⟨ιBA S ⟨n, i⟩ t, Subgroup.subset_closure (Set.mem_iUnion.2 ⟨⟨n, i⟩, ⟨t, rfl⟩⟩), rfl⟩
   obtain ⟨c, hc, hcf⟩ := hmem
   have : c = ⟨f, hf⟩ := Subtype.ext hcf
   rw [← this]
@@ -841,20 +846,8 @@ private lemma single_mem [∀ n, IsSimpleGroup (S n)] (hna : ∀ n, ∃ a b : S 
 /-- **The restricted product lies in `G`.** -/
 private lemma inl_mem_of_mem_BA [∀ n, IsSimpleGroup (S n)]
     (hna : ∀ n, ∃ a b : S n, a * b ≠ b * a) {f : A S} (hf : f ∈ BA S) :
-    SemidirectProduct.inl f ∈ G S := by
-  obtain ⟨N, hN⟩ := hf
-  have key : f ∈ (G S).comap SemidirectProduct.inl := by
-    apply Submonoid.pi_mem_of_mulSingle_mem_aux (Finset.range N) f
-    · intro n hn
-      exact hN n (by simpa using hn)
-    · intro n _
-      have : f n ∈ ((G S).comap SemidirectProduct.inl).comap
-          (MonoidHom.mulSingle (fun n => ZMod (k S n) → S n) n) := by
-        apply Subgroup.pi_mem_of_mulSingle_mem (f n)
-        intro i
-        exact single_mem S hna n i (f n i)
-      exact this
-  exact key
+    SemidirectProduct.inl f ∈ G S :=
+  mem_of_single_mem S ((G S).comap SemidirectProduct.inl) hf fun n i t => single_mem S hna n i t
 
 private lemma comm_yf_mem_BA (j : ℤ) : ⁅yf S, shift S j (yf S)⁆ ∈ BA S :=
   ⟨j.natAbs, fun n hn => by

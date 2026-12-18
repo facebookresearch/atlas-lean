@@ -97,7 +97,7 @@ Source: J. M. Cohen, E. Rosenfeld, and J. Z. Kolter, *Certified adversarial robu
 randomized smoothing*, ICML 2019, PMLR 97, 1310–1320, Proposition 2 and Section 3.2,
 https://proceedings.mlr.press/v97/cohen19c.html. -/
 public theorem certify_failure_probability_le {d n₀ n : ℕ} {Y : Type*}
-    [Fintype Y] [Nonempty Y] [DecidableEq Y] [MeasurableSpace Y]
+    [Fintype Y] [DecidableEq Y] [MeasurableSpace Y]
     [MeasurableSingletonClass Y] (f : EuclideanSpace ℝ (Fin d) → Y) (hf : Measurable f)
     (σ : ℝ) (hσ : 0 < σ) (x : EuclideanSpace ℝ (Fin d)) (α : ℝ)
     (hα0 : 0 < α) (hα1 : α < 1) (hn₀ : 1 ≤ n₀) (hn : 1 ≤ n)

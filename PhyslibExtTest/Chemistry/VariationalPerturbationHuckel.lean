@@ -27,7 +27,7 @@ theorem test_rayleigh_bound (hH : (!![2, 0; 0, -1] : Matrix (Fin 2) (Fin 2) ℝ)
     intro h
     have h0 := congrArg (fun v : Fin 2 → ℝ => v 0) h
     simp at h0
-  exact rayleighQuotient_ge_eigenvalues_min (by norm_num) hH hx
+  exact rayleighQuotient_ge_eigenvalues_min hH hx
 
 theorem test_generalized_value (hH : (!![2, 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℝ).IsHermitian) (hS : (1 : Matrix (Fin 2) (Fin 2) ℝ).IsHermitian) (hSpos : ∀ x : Fin 2 → ℝ, x ≠ 0 → 0 < x ⬝ᵥ (1 : Matrix (Fin 2) (Fin 2) ℝ) *ᵥ x) : (2 : ℝ) = generalizedRayleighQuotient (!![2, 0; 0, 1] : Matrix (Fin 2) (Fin 2) ℝ) (1 : Matrix (Fin 2) (Fin 2) ℝ) ![1, 0] := by
   have hc : (![1, 0] : Fin 2 → ℝ) ≠ 0 := by

@@ -20,7 +20,7 @@ $\prod_{v} \mathfrak{p}_v^{\mathrm{ord}_v(a_v)}$, which is coprime to $\mathfrak
 
 Under the identification of $\mathrm{Gal}(L_w/K_v)$ with the decomposition group of a place $w \mid v$,
 the Frobenius element of the unramified extension $L_w/K_v$ is $(\mathfrak{p}_v, L/K)$; so part 1 is the
-normalization of the [local Artin map](../../../p-adic-numbers/local-class-field-theory.md), and part 2
+normalization of the [local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), and part 2
 is its triviality on units over unramified extensions. The consequence follows by multiplicativity, the
 Artin map sending each prime $\mathfrak{p}_v$ to its Frobenius element.
 
@@ -32,7 +32,7 @@ Artin map sending each prime $\mathfrak{p}_v$ to its Frobenius element.
 
 ## Proof depends on
 
-- [Local class field theory: the local Artin map](../../../p-adic-numbers/local-class-field-theory.md), for the action of a uniformizer and of the units on an unramified extension
+- [Local class field theory: the local Artin map](../../../p-adic-numbers/class-field-theory-of-local-fields/local-class-field-theory.md), for the action of a uniformizer and of the units on an unramified extension
 - [The Artin map at a prime](../artin-map/artin-map-prime-coprime-unit.md), for the consequence
 
 ## Sources

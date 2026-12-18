@@ -171,6 +171,7 @@ private def mappedExtendedHomologyIso (K : CochainComplex C ℕ) (n : ℕ) :
     ((F.mapHomologicalComplex (ComplexShape.up ℕ)).obj K).extendHomologyIso
       ComplexShape.embeddingUpNat (j := n) (j' := (n : ℤ)) rfl
 
+omit [HasInjectiveResolutions C] [HasDerivedCategory C] [HasDerivedCategory D] in
 private lemma mappedExtendedHomologyIso_naturality
     {K L : CochainComplex C ℕ} (f : K ⟶ L) (n : ℕ) :
     homologyMap ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map
@@ -268,11 +269,13 @@ private def singleCyclesHom (X : C) :
     (F.map (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 X).inv)
     1 (by simp) (by simp)
 
+omit [HasInjectiveResolutions C] [HasDerivedCategory C] [HasDerivedCategory D] in
 private lemma singleCyclesHom_iCycles (X : C) :
     singleCyclesHom F X ≫ HomologicalComplex.iCycles _ 0 =
       F.map (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 X).inv :=
   HomologicalComplex.liftCycles_i _ _ _ _ _
 
+omit [HasInjectiveResolutions C] [HasDerivedCategory C] [HasDerivedCategory D] in
 private lemma resolution_zero_component {X : C} (I : InjectiveResolution X) :
     F.map (HomologicalComplex.singleObjXSelf (ComplexShape.up ℤ) 0 X).inv ≫
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map I.ι').f 0 ≫
@@ -313,6 +316,7 @@ private lemma resolution_zero_component {X : C} (I : InjectiveResolution X) :
     _ = F.map (I.ι.f 0) := by
       rw [← F.map_comp, x.inv_hom_id, F.map_id, Category.comp_id]
 
+omit [HasInjectiveResolutions C] [HasDerivedCategory C] [HasDerivedCategory D] in
 private lemma resolution_zero_cycles {X : C} (I : InjectiveResolution X) :
     singleCyclesHom F X ≫ cyclesMap
       ((F.mapHomologicalComplex (ComplexShape.up ℤ)).map I.ι' ≫

@@ -2,37 +2,29 @@
 
 In the Monod–Wyman–Changeux (MWC) model, an oligomer with $n$ identical ligand sites undergoes a concerted two-state transition between relaxed ($R$) and tense ($T$) conformations whose internal sites bind independently with dissociation constants $K_R$ and $K_T$, yielding the unnormalized partition function $Z(\alpha) = (1 + \alpha)^n + L(1 + c\alpha)^n$.
 
-**Definition.** Fix an integer site count $n \ge 1$, a positive allosteric equilibrium constant $L > 0$, and positive intrinsic dissociation constants $K_R, K_T > 0$. The **concerted $n$-site MWC model** posits two oligomer conformations $R$ (relaxed) and $T$ (tense) subject to:
-
-1. *Concerted symmetry:* all $n$ subunits occupy the same conformation ($R$ or $T$); no mixed $R/T$ microstates occur.
-2. *Within-state independence:* conditioned on conformation $R$ (respectively $T$), the $n$ sites are identical and bind ligand independently with intrinsic dissociation constant $K_R$ (respectively $K_T$).
-3. *Unliganded conformational equilibrium:* at zero ligand, $[T_0] / [R_0] = L = e^{-\beta(\varepsilon_T - \varepsilon_R)}$, where $\varepsilon_R, \varepsilon_T$ are the unliganded conformational free energies and $\beta > 0$ is the inverse thermal energy $(k_B T_{\mathrm{abs}})^{-1}$.
-
-For free ligand concentration $x \ge 0$, define the dimensionless concentration and affinity ratio
+**Definition.** Fix a site count $n \ge 1$, an allosteric equilibrium constant $L > 0$, intrinsic dissociation constants $K_R, K_T > 0$, an inverse thermal energy $\beta > 0$ (that is, $(k_B T_{\mathrm{abs}})^{-1}$), and unliganded conformational free energies $\varepsilon_R, \varepsilon_T$ with
 
 $$
-\alpha = \frac{x}{K_R} \ge 0, \qquad c = \frac{K_R}{K_T} > 0,
+L = e^{-\beta(\varepsilon_T - \varepsilon_R)}.
 $$
 
-so $c\alpha = x / K_T$ (classically $0 < c \le 1$ when $R$ has higher affinity). Relative to $[R_0]$, each microstate with $i$ ligands bound carries weight $\alpha^i$ in $R$ and $L(c\alpha)^i$ in $T$ (so the $i$-liganded species carry aggregate weights $\binom{n}{i}\alpha^i$ in $R$ and $L\binom{n}{i}(c\alpha)^i$ in $T$). The **MWC partition function** (weight sum), **relaxed-state fraction** $p_R(\alpha)$, and **fractional saturation** $Y(\alpha)$ are
+A microstate of the oligomer is one conformation for the whole oligomer, relaxed ($R$) or tense ($T$), together with the subset $I$ of its $n$ sites that are occupied; there are no mixed $R/T$ microstates. For free ligand concentration $x \ge 0$, put
 
 $$
-Z(\alpha) = (1 + \alpha)^n + L(1 + c\alpha)^n, \qquad p_R(\alpha) = \frac{(1 + \alpha)^n}{(1 + \alpha)^n + L(1 + c\alpha)^n},
+\alpha = \frac{x}{K_R}, \qquad c = \frac{K_R}{K_T},
 $$
 
+so $c\alpha = x / K_T$. The **concerted $n$-site MWC model** assigns, at every $x \ge 0$:
+
+1. *Microstate weights,* relative to the unliganded $R$ weight $1$, in which the sites bind independently within each conformation: weight $\alpha^{|I|}$ to the $R$ microstate with occupied set $I$, and $L(c\alpha)^{|I|}$ to the $T$ microstate with occupied set $I$. In particular the unliganded $T$ microstate has weight $L$.
+2. *Species weights:* for $0 \le i \le n$, the $i$-liganded species carry weights $\binom{n}{i}\alpha^i$ in $R$ and $L\binom{n}{i}(c\alpha)^i$ in $T$.
+3. *The MWC partition function* (weight sum), the *relaxed-state fraction* $p_R$ and the *fractional saturation* $Y$:
+
 $$
-Y(\alpha) = \frac{\alpha(1 + \alpha)^{n-1} + L c \alpha(1 + c\alpha)^{n-1}}{(1 + \alpha)^n + L(1 + c\alpha)^n}.
+Z = (1 + \alpha)^n + L(1 + c\alpha)^n, \qquad p_R = \frac{(1 + \alpha)^n}{Z}, \qquad Y = \frac{\alpha(1 + \alpha)^{n-1} + L c \alpha(1 + c\alpha)^{n-1}}{Z}.
 $$
 
-In general, $Y(\alpha)$ (binding saturation) and $p_R(\alpha)$ (conformational state function) are distinct observables; $p_R(\alpha)$ represents fractional activity only under the additional readout assumption that $R$ is active and $T$ is inactive.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+Fractional saturation $Y$ is an observable separate from the relaxed-state fraction $p_R$. The definition imposes no activity readout: identifying $p_R$ with fractional activity requires taking $R$ to be active and $T$ inactive.
 
 ## Related topics
 
