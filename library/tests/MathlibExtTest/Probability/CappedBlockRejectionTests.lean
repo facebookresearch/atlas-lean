@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.CappedBlockRejection
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 open MeasureTheory
@@ -17,7 +18,7 @@ open MathlibExt.Probability MathlibExt.Probability.TotalVariationDistance
 namespace MathlibExtTest.Probability.CappedBlockRejection
 
 -- Sampling from `Fin 3` reads two bits per block.
-example : Nat.clog 2 3 = 2 := by decide
+private lemma clog_two_three : Nat.clog 2 3 = 2 := by decide
 
 -- The case `m = 1` reads zero-bit blocks.
 example : Nat.clog 2 1 = 0 := by decide
@@ -69,5 +70,44 @@ example (d : Bool) :
       norm_num [Finset.card_univ]) d 1
   norm_num [Finset.card_univ] at h
   simpa using h
+
+-- The fallback bias for `m = 3`, one attempt and fallback `0`. Each of the four two-bit blocks
+-- has mass `1/4`. The block of value `3` is rejected, so `0` gets mass `1/2` and `1` and `2`
+-- get `1/4` each, against `1/3` under the uniform law.
+private lemma card_blocks_three : Fintype.card (Fin (Nat.clog 2 3) → Bool) = 4 := by
+  simp [clog_two_three]
+
+private lemma measurableSet_singleton_sum (x : Unit ⊕ Fin 3) : MeasurableSet {x} := by
+  rcases x with u | j
+  · simpa using (MeasurableSet.singleton u).inl_image (β := Fin 3)
+  · simpa using (MeasurableSet.singleton j).inr_image (α := Unit)
+
+-- One attempt gives each of its four outcomes (rejection, `0`, `1`, `2`) mass `1/4`.
+private lemma count_three (x : Unit ⊕ Fin 3) :
+    uniformBlockAttempt 3 {x} = 1 / 4 := by
+  unfold uniformBlockAttempt
+  rw [Measure.map_apply (measurable_of_countable _) (measurableSet_singleton_sum x),
+    ProbabilityTheory.uniformOn_univ, card_blocks_three]
+  simp only [Set.preimage, Set.mem_singleton_iff]
+  rw [← Finset.coe_filter_univ, Measure.count_apply_finset]
+  congr 1
+  norm_cast
+  rcases x with ⟨⟨⟩⟩ | j
+  · decide
+  · fin_cases j <;> decide
+
+-- The fallback `0` gets the rejected mass on top of its own block.
+example : firstSuccessLaw (uniformBlockAttempt 3) 0 1 {0} = 1 / 2 := by
+  rw [firstSuccessLaw_succ_apply _ _ 0 (measurableSet_singleton 0), Set.image_singleton,
+    count_three, count_three, firstSuccessLaw_zero, Measure.dirac_apply_of_mem rfl, mul_one,
+    ENNReal.div_add_div_same, one_add_one_eq_two,
+    ENNReal.div_eq_div_iff (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
+  norm_num
+
+-- The other two values keep the mass `1/4` of their own block.
+example (j : Fin 3) (hj : j ≠ 0) : firstSuccessLaw (uniformBlockAttempt 3) 0 1 {j} = 1 / 4 := by
+  rw [firstSuccessLaw_succ_apply _ _ 0 (measurableSet_singleton j), Set.image_singleton,
+    count_three, firstSuccessLaw_zero, Measure.dirac_apply' _ (measurableSet_singleton j)]
+  simp [Ne.symm hj]
 
 end MathlibExtTest.Probability.CappedBlockRejection

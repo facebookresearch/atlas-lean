@@ -140,11 +140,10 @@ private lemma totalVariationDist_blockRejection_le {S : Type*} [Countable S] [Me
   exact (totalVariationDist_firstSuccessLaw_le _ μ _ hp d
     (comap_blockRejectionAttempt μ k A f hfib)).1 T
 
--- The statement names the hypotheses `hf`, `hfib` and `hm`, and the unused-variables linter
--- reports every named binder that the statement itself does not mention. The proof uses `hfib`
--- and `hm`; it does not use the surjectivity hypothesis `hf`, which the statement keeps, since
--- `totalVariationDist_blockRejection_le` holds without it. The linter is off for this reason.
-set_option linter.unusedVariables false in
+-- The proof does not use the surjectivity hypothesis `_hf`, which the statement keeps:
+-- `totalVariationDist_blockRejection_le` holds without it. The proof uses `_hfib` and `_hm`.
+-- Their names also start with `_` because the unused-variables linter reports every named
+-- binder that the statement itself does not mention.
 /-- **Capped block rejection sampling from fair bits.** On a finite discrete output space `S`,
 let `μ` be a probability measure and let `f : A → S` be onto, where `A` is a subset of the
 `k`-bit blocks. Assume each fiber has cardinality `|A| * μ {s}`. Drawing at most `T` fresh
@@ -168,12 +167,12 @@ Source: D. Boneh and V. Shoup, *A Graduate Course in Applied Cryptography*, vers
 theorem totalVariationDist_cappedBlockRejection_le :
     (∀ (S : Type*) [Fintype S] [MeasurableSpace S] [MeasurableSingletonClass S]
       (μ : Measure S) [IsProbabilityMeasure μ] (k : ℕ) (A : Finset (Fin k → Bool))
-      (f : A → S) (hf : Function.Surjective f)
-      (hfib : ∀ s : S, (Nat.card {b : A // f b = s} : ℝ) =
+      (f : A → S) (_hf : Function.Surjective f)
+      (_hfib : ∀ s : S, (Nat.card {b : A // f b = s} : ℝ) =
         (A.card : ℝ) * (μ {s}).toReal) (d : S) (T : ℕ),
       totalVariationDist (firstSuccessLaw (blockRejectionAttempt k A f) d T) μ ≤
         (1 - (A.card : ℝ) / (2 : ℝ) ^ k) ^ T) ∧
-    (∀ (m : ℕ) (hm : 0 < m) (d : Fin m) (T : ℕ),
+    (∀ (m : ℕ) (_hm : 0 < m) (d : Fin m) (T : ℕ),
       totalVariationDist (firstSuccessLaw (uniformBlockAttempt m) d T)
         (ProbabilityTheory.uniformOn (Set.univ : Set (Fin m))) ≤ (1 / 2 : ℝ) ^ T) := by
   classical
