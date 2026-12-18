@@ -248,14 +248,16 @@ $$
 $$
 
 where the sum runs over the triples $(r_+, r_-, r_0)$ of natural numbers with
-$r_+ + r_- + r_0 = r$ and $r_+ - r_- = n - m$, and where $n - r_+$, $l - n$, $\alpha - 1$ and
-$\alpha - 2$ are differences of natural numbers, truncated at $0$.
+$r_+ + r_- + r_0 = r$ and $r_+ - r_- = n - m$ (an equation between integers), and where
+$n - r_+$, $l - n$, $\alpha - 1$ and $\alpha - 2$ are differences of natural numbers, truncated
+at $0$.
 
 Source: [R. V. Belavkin, A. Channon, E. Aston, J. Aston, R. Krašovec and C. G. Knight,
 *Monotonicity of fitness landscapes and mutation rate control* (Appendix 1, Proposition 1,
 Eq. (9))][belavkin2016monotonicity], which states it for words in $\{1, \dots, \alpha\}^l$ with
-$\alpha \ge 2$, with these constraints when $r \le m$ and with $r$ and $m$ exchanged in them when
-$r > m$; the form above for $r > m$ is derived here. -/
+$\alpha \ge 2$: as the same sum when $r \le m$ (with index bounds that these constraints imply),
+and with $r$ and $m$ exchanged in the constraints when $r > m$; the form above for $r > m$ is
+derived here. -/
 theorem card_sphere_inter_sphere (a c : ι → A) {n : ℕ} (hn : hammingDist a c = n) (r m : ℕ) :
     (sphere a r ∩ sphere c m).card =
       ∑ t ∈ (range (r + 1) ×ˢ range (r + 1) ×ˢ range (r + 1)).filter
