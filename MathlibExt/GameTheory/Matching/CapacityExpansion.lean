@@ -12,7 +12,9 @@ public import MathlibExt.GameTheory.Matching.ResponsiveRuralHospitals
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Basic.Real.Basic
 import Mathlib.Data.Finset.Max
-public import Mathlib.SetTheory.Cardinal.Finite
+import Mathlib.Data.Fintype.EquivFin
+import Mathlib.Data.Fintype.Option
+import Mathlib.Data.Fintype.Pi
 
 /-!
 # Capacity expansion in school choice
@@ -104,17 +106,24 @@ theorem mem_feasiblePairs {s : S} {x : Option C} :
     (s, x) ∈ Γ.feasiblePairs ↔ x = none ∨ (Γ.pref s).lt x none :=
   Iff.rfl
 
-/-- **Position of a school on a student's list.** In a school-choice instance with schools $C$ and a
-strict preference $\succ_s$ of each student $s$ over $C \cup \{\varnothing\}$, the rank $r_{s,c}$ of
-a school $c$ for a student $s$ is one more than the number of schools $d$ with $d \succ_s c$. For a
-school $c$ on $s$'s list, a school that $s$ prefers to being unassigned, it is the position of $c$
-on the list: $r_{s,c} = 1$ when $c$ is $s$'s first choice.
+/-- **Position of a school on a student's list.** In a school-choice instance with a finite set $C$
+of schools and a strict preference $\succ_s$ of each student $s$ over $C \cup \{\varnothing\}$,
+where $\varnothing$ is being unassigned, the rank $r_{s,c}$ of a school $c$ for a student $s$ is one
+more than the number of schools $d$ with $d \succ_s c$. For a school $c$ on $s$'s list, a school
+that $s$ prefers to being unassigned, it is the position of $c$ on the list: $r_{s,c} = 1$ when $c$
+is $s$'s first choice.
 
 Source: introduced here, for the positions $r_{s,c}$ of [F. Bobbio, M. Carvalho, A. Lodi, I. Rios
 and A. Torrico, *Capacity planning in stable matching* (§3.1, p. 8, and footnote
 5)][bobbio2024capacity], which are defined there for the schools on the student's list only. -/
-noncomputable def rank (s : S) (c : C) : ℕ :=
-  Nat.card {d : C // (Γ.pref s).lt (some d) (some c)} + 1
+noncomputable def rank [Fintype C] (s : S) (c : C) : ℕ :=
+  open Classical in (Finset.univ.filter fun d => (Γ.pref s).lt (some d) (some c)).card + 1
+
+-- A school has rank one for a student exactly when the student prefers no school to it.
+theorem rank_eq_one_iff [Fintype C] {s : S} {c : C} :
+    Γ.rank s c = 1 ↔ ∀ d, ¬ (Γ.pref s).lt (some d) (some c) := by
+  classical
+  simp [rank, Finset.filter_eq_empty_iff]
 
 /-- **Matching of a school-choice instance.** In a school-choice instance with a finite set $S$ of
 students, schools $C$, a strict preference $\succ_s$ of each student $s$ over
@@ -131,11 +140,13 @@ def IsMatching [Fintype S] (μ : Assignment S C Γ.capacity) : Prop :=
 /-- **Stable matching of a school-choice instance.** In a school-choice instance with a finite set
 $S$ of students, schools $C$, a strict preference $\succ_s$ of each student $s$ over
 $C \cup \{\varnothing\}$, where $\varnothing$ is being unassigned, a strict order $\succ_c$ of each
-school $c$ over the students and capacities $q_c$, let $\mu$ be a matching, an assignment of each
-student $s$ to an element $\mu(s)$ of $s$'s list with at most $q_c$ students at each school $c$, and
+school $c$ over the students and capacities $q_c$, let $\mu$ be an assignment of each student $s$ to
+an element $\mu(s)$ of $C \cup \{\varnothing\}$ with at most $q_c$ students at each school $c$, and
 let $\mu(c)$ be the set of students assigned to $c$. A student $s$ and a school $c$ block $\mu$ if
-$c \succ_s \mu(s)$ and either $|\mu(c)| < q_c$ or $s \succ_c s'$ for some $s' \in \mu(c)$; then $c$
-is on $s$'s list. The matching $\mu$ is stable if no student and school block it.
+$c \succ_s \mu(s)$ and either $|\mu(c)| < q_c$ or $s \succ_c s'$ for some $s' \in \mu(c)$. The
+assignment $\mu$ is a stable matching if it is a matching, assigning each student $s$ an element of
+$s$'s list, and no student and school block it; a school that blocks a matching with a student is
+then on the student's list.
 
 Source: introduced here, for the stable matchings of [F. Bobbio, M. Carvalho, A. Lodi, I. Rios and
 A. Torrico, *Capacity planning in stable matching* (§3.1, pp. 8–9)][bobbio2024capacity]. -/
@@ -178,20 +189,20 @@ theorem expand_capacity (t : C → ℕ) (c : C) : (Γ.expand t).capacity c = Γ.
   rfl
 
 @[simp]
-theorem rank_expand (t : C → ℕ) : (Γ.expand t).rank = Γ.rank :=
+theorem rank_expand [Fintype C] (t : C → ℕ) : (Γ.expand t).rank = Γ.rank :=
   rfl
 
-/-- **Total rank of an assignment.** In a school-choice instance with a finite set $S$ of students,
-schools $C$ and a strict preference $\succ_s$ of each student $s$ over $C \cup \{\varnothing\}$,
-where $\varnothing$ is being unassigned, let $r_{s,c}$ be the rank of a school $c$ for $s$, one more
-than the number of schools that $s$ prefers to $c$, which is the position of $c$ on $s$'s list when
-$c$ is on it, and let $r_{s,\varnothing}$ be a real penalty for leaving $s$ unassigned. The total
-rank of an assignment $\mu$ of each student $s$ to an element $\mu(s)$ of $C \cup \{\varnothing\}$
-is $\sum_{s \in S} r_{s,\mu(s)}$.
+/-- **Total rank of an assignment.** In a school-choice instance with finite sets $S$ of students
+and $C$ of schools and a strict preference $\succ_s$ of each student $s$ over
+$C \cup \{\varnothing\}$, where $\varnothing$ is being unassigned, let $r_{s,c}$ be the rank of a
+school $c$ for $s$, one more than the number of schools that $s$ prefers to $c$, which is the
+position of $c$ on $s$'s list when $c$ is on it, and let $r_{s,\varnothing}$ be a real penalty for
+leaving $s$ unassigned. The total rank of an assignment $\mu$ of each student $s$ to an element
+$\mu(s)$ of $C \cup \{\varnothing\}$ is $\sum_{s \in S} r_{s,\mu(s)}$.
 
 Source: introduced here, for the objective of Problem 1 of [F. Bobbio, M. Carvalho, A. Lodi, I. Rios
 and A. Torrico, *Capacity planning in stable matching* (§3.2, p. 9)][bobbio2024capacity]. -/
-noncomputable def cost [Fintype S] (penalty : S → ℝ) (μ : S → Option C) : ℝ :=
+noncomputable def cost [Fintype S] [Fintype C] (penalty : S → ℝ) (μ : S → Option C) : ℝ :=
   ∑ s, (μ s).elim (penalty s) fun c => (Γ.rank s c : ℝ)
 
 /-- **Feasible solution of the capacity expansion problem.** For a school-choice instance
@@ -213,12 +224,12 @@ def IsFeasibleExpansion [Fintype S] [Fintype C] (B : ℕ) (t : C → ℕ)
 /-- **Capacity expansion problem.** For a school-choice instance
 $\Gamma = \langle S, C, \succ, q\rangle$ with finite sets $S$ of students and $C$ of schools, a
 budget $B$, a natural number of additional seats, and a real penalty $r_{s,\varnothing}$ for leaving
-each student $s$ unassigned, the capacity expansion problem is $$\min_{t, \mu} \Big\{ \sum_{s \in S}
-r_{s,\mu(s)} \;:\; \sum_{c \in C} t_c \le B,\ \mu \text{ is stable in } \Gamma_t \Big\}$$ over the
-expansions $t$, natural numbers $t_c$ of additional seats at the schools $c$, and the matchings
-$\mu$ of $\Gamma_t = \langle S, C, \succ, q + t\rangle$, where $r_{s,c}$ is the position of a school
-$c$ on $s$'s list. A pair $(t, \mu)$ is an optimal solution if it is feasible and its total rank is
-at most that of every feasible pair.
+each student $s$ unassigned, the capacity expansion problem asks to minimize the total rank
+$\sum_{s \in S} r_{s,\mu(s)}$, where $r_{s,c}$ is the position of a school $c$ on $s$'s list, over
+the pairs of an expansion $t$, natural numbers $t_c$ of additional seats at the schools $c$ with
+$\sum_{c \in C} t_c \le B$, and a stable matching $\mu$ of the expanded instance
+$\Gamma_t = \langle S, C, \succ, q + t\rangle$. A pair $(t, \mu)$ is an optimal solution if it is
+such a feasible pair and its total rank is at most that of every feasible pair.
 
 Source: introduced here, for Problem 1 of [F. Bobbio, M. Carvalho, A. Lodi, I. Rios and A. Torrico,
 *Capacity planning in stable matching* (§3.2, p. 9)][bobbio2024capacity]. -/
@@ -228,15 +239,16 @@ def IsOptimalExpansion [Fintype S] [Fintype C] (B : ℕ) (penalty : S → ℝ) (
     Γ.IsFeasibleExpansion B t' μ' → Γ.cost penalty μ.assign ≤ Γ.cost penalty μ'.assign
 
 /-- **Existence of an optimal capacity expansion.** For every school-choice instance with finite
-sets of students and schools, every budget $B$ of additional seats and every real penalties for
+sets of students and schools, every budget $B$ of additional seats and all real penalties for
 leaving students unassigned, the capacity expansion problem has an optimal solution: an expansion
-$t$, natural numbers $t_c$ of additional seats with $\sum_c t_c \le B$, and a stable matching of
-the expanded instance $\Gamma_t$ whose total rank is at most that of every such pair.
+$t$, natural numbers $t_c$ of additional seats with $\sum_c t_c \le B$, and a stable matching of the
+expanded instance $\Gamma_t$ whose total rank is at most that of every such pair.
 
 Source: [F. Bobbio, M. Carvalho, A. Lodi, I. Rios and A. Torrico, *Capacity planning in stable
 matching* (§3.2, p. 9)][bobbio2024capacity], which notes that an optimal solution always exists, the
 original capacities with the matching of the student-proposing deferred acceptance algorithm being
-feasible. -/
+feasible; that the minimum is attained, over the finitely many assignments of the feasible pairs, is
+derived here. -/
 theorem exists_isOptimalExpansion [Fintype S] [Fintype C] (B : ℕ) (penalty : S → ℝ) :
     ∃ (t : C → ℕ) (μ : Assignment S C (Γ.expand t).capacity),
       Γ.IsOptimalExpansion B penalty t μ := by

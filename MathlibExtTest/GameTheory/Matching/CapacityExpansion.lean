@@ -76,10 +76,8 @@ private abbrev oneIn : Assignment (Fin 2) Unit Γ.capacity :=
 private abbrev bothIn : Assignment (Fin 2) Unit (Γ.expand fun _ => 1).capacity :=
   ⟨fun _ => some (), fun c => (card_le_univ _).trans (by simp)⟩
 
-private theorem rank_eq_one (s : Fin 2) (c : Unit) : Γ.rank s c = 1 := by
-  have : IsEmpty {d : Unit // (Γ.pref s).lt (some d) (some c)} :=
-    ⟨fun ⟨d, hd⟩ => by cases d; cases c; exact (Γ.pref s).irrefl _ hd⟩
-  rw [SchoolChoice.rank, Nat.card_of_isEmpty]
+private theorem rank_eq_one (s : Fin 2) (c : Unit) : Γ.rank s c = 1 :=
+  Γ.rank_eq_one_iff.mpr fun d => by cases d; cases c; exact (Γ.pref s).irrefl _
 
 private theorem cost_zeroIn : Γ.cost penalty zeroIn.assign = 6 := by
   simp only [cost, Fin.sum_univ_two, rank_eq_one, penalty]
