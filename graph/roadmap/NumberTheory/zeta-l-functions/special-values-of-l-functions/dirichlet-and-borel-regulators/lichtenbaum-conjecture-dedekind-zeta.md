@@ -42,6 +42,6 @@ A complete expansion requires:
 
 ## Sources
 
-- Stephen Lichtenbaum, *Values of zeta-functions, étale cohomology, and algebraic $K$-theory*, in *Algebraic $K$-Theory II*, Lecture Notes in Mathematics 342, Springer, 1973, 489–501, <https://doi.org/10.1007/BFb0073737>.
+- Stephen Lichtenbaum, *Values of zeta-functions, étale cohomology, and algebraic $K$-theory*, in *Algebraic $K$-Theory II*, Lecture Notes in Mathematics 342, Springer, 1973, 487–501, <https://doi.org/10.1007/BFb0073737>.
 - Andrew Wiles, *The Iwasawa conjecture for totally real fields*, Annals of Mathematics (2) 131 (1990), no. 3, 493–540, <https://doi.org/10.2307/1971468>.
 - José Ignacio Burgos Gil, *The Regulators of Beilinson and Borel*, CRM Monograph Series 15, American Mathematical Society, 2002, Chapter 9, <https://doi.org/10.1090/crmm/015>.

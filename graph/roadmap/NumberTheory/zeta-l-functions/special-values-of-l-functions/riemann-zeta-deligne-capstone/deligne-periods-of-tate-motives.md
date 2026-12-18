@@ -6,13 +6,15 @@ For every integer $m \in \mathbb{Z}$, the Tate motive $\mathbb{Q}(m)$ is critica
 
 1. (**Criticality classification**) The motive $\mathbb{Q}(m)$ is critical at $0$ (equivalently $m$ is a critical integer for $\mathbb{Q}(0)$) if and only if
 
-$$
-m \in \{2, 4, 6, \dots\} \cup \{-1, -3, -5, \dots\}.
-$$
+    $$
+    m \in \{2, 4, 6, \dots\} \cup \{-1, -3, -5, \dots\}.
+    $$
 
 2. (**Explicit Deligne periods**) For every critical twist:
-   - if $m = 2k$ ($k \ge 1$), then $H_B^+(\mathbb{Q}(2k)) = (2\pi i)^{2k}\mathbb{Q}$, $F^- H_{\mathrm{dR}}(\mathbb{Q}(2k)) = 0$, $H_B^- = 0$, so $c^+(\mathbb{Q}(2k)) \equiv (2\pi i)^{2k} \pmod{\mathbb{Q}^\times}$ and $c^-(\mathbb{Q}(2k)) \equiv 1 \pmod{\mathbb{Q}^\times}$;
-   - if $m = 1 - 2k$ ($k \ge 1$), then $H_B^+(\mathbb{Q}(1 - 2k)) = 0$, $F^- H_{\mathrm{dR}}(\mathbb{Q}(1 - 2k)) = H_{\mathrm{dR}}$, $H_B^- = (2\pi i)^{1 - 2k}\mathbb{Q}$, so $c^+(\mathbb{Q}(1 - 2k)) \equiv 1 \pmod{\mathbb{Q}^\times}$ and $c^-(\mathbb{Q}(1 - 2k)) \equiv (2\pi i)^{1 - 2k} \pmod{\mathbb{Q}^\times}$.
+
+    - if $m = 2k$ ($k \ge 1$), then $H_B^+(\mathbb{Q}(2k)) = (2\pi i)^{2k}\mathbb{Q}$, $F^- H_{\mathrm{dR}}(\mathbb{Q}(2k)) = 0$, $H_B^- = 0$, so $c^+(\mathbb{Q}(2k)) \equiv (2\pi i)^{2k} \pmod{\mathbb{Q}^\times}$ and $c^-(\mathbb{Q}(2k)) \equiv 1 \pmod{\mathbb{Q}^\times}$;
+    - if $m = 1 - 2k$ ($k \ge 1$), then $H_B^+(\mathbb{Q}(1 - 2k)) = 0$, $F^- H_{\mathrm{dR}}(\mathbb{Q}(1 - 2k)) = H_{\mathrm{dR}}$, $H_B^- = (2\pi i)^{1 - 2k}\mathbb{Q}$, so $c^+(\mathbb{Q}(1 - 2k)) \equiv 1 \pmod{\mathbb{Q}^\times}$ and $c^-(\mathbb{Q}(1 - 2k)) \equiv (2\pi i)^{1 - 2k} \pmod{\mathbb{Q}^\times}$.
+
 3. (**Verification of Deligne's conjecture**) For every critical integer $m$, $L(\mathbb{Q}(m), 0)/c^+(\mathbb{Q}(m)) = \zeta(m)/c^+(\mathbb{Q}(m)) \in \mathbb{Q}^\times$.
 
 ## Depends on

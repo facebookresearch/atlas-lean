@@ -23,8 +23,6 @@ Sub-results for a partial or full expansion include:
 - Tate motives $\mathbb{Q}(m)$ and Dirichlet $L$-functions (Deligne 1979, §6);
 - compatibility of Deligne's conjecture with the functional equation via $\varepsilon$-factors and $\delta(M) = \det(I_\infty)$ (Deligne 1979, §5).
 
-Status (as of 2026-12): proved for critical values of Hecke $L$-series of algebraic Hecke characters of CM fields (Blasius 1986).
-
 ## Depends on
 
 - [Critical integers of a pure motive](critical-integers-of-a-motive.md)
@@ -38,5 +36,4 @@ Status (as of 2026-12): proved for critical values of Hecke $L$-series of algebr
 
 ## Sources
 
-- Pierre Deligne, *Valeurs de fonctions $L$ et périodes d'intégrales*, in *Automorphic Forms, Representations and $L$-Functions*, Proceedings of Symposia in Pure Mathematics 33, Part 2, American Mathematical Society, 1979, Conjecture 2.8, pp. 322–324, <https://doi.org/10.1090/pspum/033.2/546622>.
-- Don Blasius, *On the critical values of Hecke $L$-series*, Annals of Mathematics (2) 124 (1986), no. 1, 23–63, <https://doi.org/10.2307/1971386>.
+- Pierre Deligne, *Valeurs de fonctions $L$ et périodes d'intégrales*, in *Automorphic Forms, Representations and $L$-Functions*, Proceedings of Symposia in Pure Mathematics 33, Part 2, American Mathematical Society, 1979, Conjecture 2.8, §5–§6, pp. 322–324 and 336–344, <https://doi.org/10.1090/pspum/033.2/546622>.

@@ -6,21 +6,21 @@ At the center of symmetry $s = p$ for the odd-weight motive $h^{2p-1}(X)$ of a s
 
 1. (**Rank equality**) $\operatorname{CH}^p(X)^0_{\mathbb{Q}}$ is finite-dimensional over $\mathbb{Q}$ and
 
-$$
-\operatorname{ord}_{s = p} L\bigl(h^{2p-1}(X), s\bigr) = \dim_{\mathbb{Q}} \operatorname{CH}^p(X)^0_{\mathbb{Q}}.
-$$
+    $$
+    \operatorname{ord}_{s = p} L\bigl(h^{2p-1}(X), s\bigr) = \dim_{\mathbb{Q}} \operatorname{CH}^p(X)^0_{\mathbb{Q}}.
+    $$
 
 2. (**Height pairing and leading coefficient**) The Beilinson–Bloch height pairing
 
-$$
-\langle \cdot, \cdot \rangle_{\mathrm{BB}} \colon \operatorname{CH}^p(X)^0_{\mathbb{Q}} \times \operatorname{CH}^{d + 1 - p}(X)^0_{\mathbb{Q}} \longrightarrow \mathbb{R}
-$$
+    $$
+    \langle \cdot, \cdot \rangle_{\mathrm{BB}} \colon \operatorname{CH}^p(X)^0_{\mathbb{Q}} \times \operatorname{CH}^{d + 1 - p}(X)^0_{\mathbb{Q}} \longrightarrow \mathbb{R}
+    $$
 
-is nondegenerate, and if $R_{\mathrm{BB}} = \det(\langle z_a, w_b \rangle_{\mathrm{BB}}) \in \mathbb{R}^\times / \mathbb{Q}^\times$ is its regulator with respect to $\mathbb{Q}$-bases of $\operatorname{CH}^p(X)^0_{\mathbb{Q}}$ and $\operatorname{CH}^{d+1-p}(X)^0_{\mathbb{Q}}$, then
+    is nondegenerate, and if $R_{\mathrm{BB}} = \det(\langle z_a, w_b \rangle_{\mathrm{BB}}) \in \mathbb{R}^\times / \mathbb{Q}^\times$ is its regulator with respect to $\mathbb{Q}$-bases of $\operatorname{CH}^p(X)^0_{\mathbb{Q}}$ and $\operatorname{CH}^{d+1-p}(X)^0_{\mathbb{Q}}$, then
 
-$$
-\frac{L^*\bigl(h^{2p-1}(X), p\bigr)}{c^+\bigl(h^{2p-1}(X)(p)\bigr)\,R_{\mathrm{BB}}} \in \mathbb{Q}^\times.
-$$
+    $$
+    \frac{L^*\bigl(h^{2p-1}(X), p\bigr)}{c^+\bigl(h^{2p-1}(X)(p)\bigr)\,R_{\mathrm{BB}}} \in \mathbb{Q}^\times.
+    $$
 
 ## Expansion
 

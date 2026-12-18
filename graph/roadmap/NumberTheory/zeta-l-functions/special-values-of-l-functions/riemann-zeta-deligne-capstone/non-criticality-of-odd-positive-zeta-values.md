@@ -6,18 +6,19 @@ For every integer $k \ge 1$, the positive odd integer $s = 2k + 1$ fails Deligne
 
 1. (**Failure of Deligne criticality**) At $s = 2k + 1$, the primal factor $\Gamma_{\mathbb{R}}(2k + 1)$ is finite and nonzero, whereas the dual factor
 
-$$
-L_\infty(M^\vee, 1 - s) = \Gamma_{\mathbb{R}}(1 - s)
-$$
+    $$
+    L_\infty(M^\vee, 1 - s) = \Gamma_{\mathbb{R}}(1 - s)
+    $$
 
-has a simple pole at $s = 2k + 1$ (since $(1 - (2k+1))/2 = -k \in \mathbb{Z}_{\le 0}$). Symmetrically, at $s = -2k$, the primal factor $\Gamma_{\mathbb{R}}(s)$ has a simple pole while $\Gamma_{\mathbb{R}}(1 - s) = \Gamma_{\mathbb{R}}(2k + 1)$ is finite and nonzero. Thus neither $s = 2k + 1$ nor $s = -2k$ is a critical integer in Deligne's sense (for $\mathbb{Q}(2k + 1)$, $H_B^+(\mathbb{Q}(2k + 1)) = 0$ while $H_{\mathrm{dR}}(\mathbb{Q}(2k + 1)) / F^0 H_{\mathrm{dR}}(\mathbb{Q}(2k + 1))$ has dimension $1$, so Deligne's period map $I^+$ is not an isomorphism).
+    has a simple pole at $s = 2k + 1$ (since $(1 - (2k+1))/2 = -k \in \mathbb{Z}_{\le 0}$). Symmetrically, at $s = -2k$, the primal factor $\Gamma_{\mathbb{R}}(s)$ has a simple pole while $\Gamma_{\mathbb{R}}(1 - s) = \Gamma_{\mathbb{R}}(2k + 1)$ is finite and nonzero. Thus neither $s = 2k + 1$ nor $s = -2k$ is a critical integer in Deligne's sense (for $\mathbb{Q}(2k + 1)$, $H_B^+(\mathbb{Q}(2k + 1)) = 0$ while $H_{\mathrm{dR}}(\mathbb{Q}(2k + 1)) / F^0 H_{\mathrm{dR}}(\mathbb{Q}(2k + 1))$ has dimension $1$, so the Betti–de Rham comparison projected modulo $F^0$ is not an isomorphism, and $I^+$ is undefined outside the critical range).
+
 2. (**Functional equation and Borel regulator**) At $s = -2k$, $\zeta(s)$ has a simple zero whose derivative satisfies
 
-$$
-\zeta'(-2k) = (-1)^k\,\frac{(2k)!}{2\,(2\pi)^{2k}}\,\zeta(2k + 1) \ne 0.
-$$
+    $$
+    \zeta'(-2k) = (-1)^k\,\frac{(2k)!}{2\,(2\pi)^{2k}}\,\zeta(2k + 1) \ne 0.
+    $$
 
-Accordingly, $\zeta(2k + 1)$ and $\zeta'(-2k)$ lie outside Deligne's critical range and are governed instead by Borel's theorem via the one-dimensional regulator map $r_{2k+1}^{\mathrm{Bo}} \colon K_{4k+1}(\mathbb{Z}) \to \mathbb{R}(2k)_+ \cong \mathbb{R}$.
+    Accordingly, $\zeta(2k + 1)$ and $\zeta'(-2k)$ lie outside Deligne's critical range and are governed instead by Borel's theorem via the one-dimensional regulator map $r_{2k+1}^{\mathrm{Bo}} \colon K_{4k+1}(\mathbb{Z}) \to \mathbb{R}(2k)_+ \cong \mathbb{R}$.
 
 ## Depends on
 

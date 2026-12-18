@@ -5,18 +5,18 @@ For every number field $K$ and every integer $n \ge 2$, the Borel regulator maps
 **Theorem (Borel, 1974/1977).** Let $K$ be a number field of degree $d = r_1 + 2r_2$ and discriminant $D_K$, let $n \ge 2$ be an integer, and let $d_n = r_2$ if $n$ is even and $d_n = r_1 + r_2$ if $n$ is odd. Then:
 
 1. (**Rank and full lattice**) $K_{2n-1}(\mathcal{O}_K)$ is finitely generated of rank $d_n$ while $K_{2n-2}(\mathcal{O}_K)$ is finite (Quillen finite generation and Borel's rank theorem), and the Borel regulator map $r_n^{\mathrm{Bo}} \colon K_{2n-1}(\mathcal{O}_K) \to \mathbb{R}(n - 1)^\Sigma_+$ has kernel $K_{2n-1}(\mathcal{O}_K)_{\mathrm{tors}}$ and full-lattice image of covolume $R_n(K) > 0$;
-2. (**Order of vanishing**) the Dedekind zeta function $\zeta_K(s)$ vanishes at $s = 1 - n$ to exact order $d_n$;
+2. (**Order of vanishing**) the Dedekind zeta function $\zeta_K(s)$ has exact order of vanishing $d_n$ at $s = 1 - n$ (in particular, when $d_n = 0$, i.e. $K$ is totally real and $n$ is even, $\zeta_K(1 - n) \ne 0$ is nonvanishing);
 3. (**Rationality of the leading term**) the leading Taylor coefficient $\zeta_K^*(1 - n) = \lim_{s \to 1 - n} (s - (1 - n))^{-d_n}\,\zeta_K(s)$ satisfies
 
-$$
-\frac{\zeta_K^*(1 - n)}{R_n(K)} \in \mathbb{Q}^\times;
-$$
+    $$
+    \frac{\zeta_K^*(1 - n)}{R_n(K)} \in \mathbb{Q}^\times;
+    $$
 
-equivalently, via the functional equation of $\zeta_K(s)$ (where the archimedean Gamma factors contribute $\pi^{n d - d_n} |D_K|^{1/2}$ modulo $\mathbb{Q}^\times$),
+    equivalently, via the functional equation of $\zeta_K(s)$ (where the archimedean Gamma factors contribute $\pi^{n d - d_n} |D_K|^{1/2}$ modulo $\mathbb{Q}^\times$),
 
-$$
-\frac{\zeta_K(n)}{\pi^{n d - d_n}\,|D_K|^{1/2}\,R_n(K)} \in \mathbb{Q}^\times.
-$$
+    $$
+    \frac{\zeta_K(n)}{\pi^{n d - d_n}\,|D_K|^{1/2}\,R_n(K)} \in \mathbb{Q}^\times.
+    $$
 
 ## Expansion
 

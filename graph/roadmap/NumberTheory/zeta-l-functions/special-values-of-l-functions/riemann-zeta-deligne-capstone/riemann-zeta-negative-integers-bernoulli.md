@@ -11,4 +11,4 @@ $$
 ## Sources
 
 - Jürgen Neukirch, *Algebraic Number Theory*, Grundlehren der mathematischen Wissenschaften 322, Springer, 1999, Chapter VII, §1, Corollary 1.8, <https://doi.org/10.1007/978-3-662-03983-0>.
-- F. W. J. Olver et al. (eds.), *NIST Digital Library of Mathematical Functions*, <https://dlmf.nist.gov/25.6>, equation 25.6.3.
+- F. W. J. Olver et al. (eds.), *NIST Digital Library of Mathematical Functions*, <https://dlmf.nist.gov/25.6>, equations 25.6.1 and 25.6.3.

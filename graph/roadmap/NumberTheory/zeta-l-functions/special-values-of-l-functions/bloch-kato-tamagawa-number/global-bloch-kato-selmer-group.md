@@ -20,8 +20,6 @@ $$
 \text{Ш}(T) := \frac{H^1_f(\mathbb{Q}, A)}{\operatorname{im}\bigl(H^1_f(\mathbb{Q}, V) \to H^1_f(\mathbb{Q}, A)\bigr)}.
 $$
 
-(For an elliptic curve $E/\mathbb{Q}$ with $V = V_p(E)$ and $T = T_p(E)$, Bloch–Kato §5.3 identifies $H^1_f(\mathbb{Q}, V_p(E)) = \bigl(\varprojlim_n \operatorname{Sel}_{p^n}(E/\mathbb{Q})\bigr) \otimes_{\mathbb{Z}_p} \mathbb{Q}_p$ and $\text{Ш}(T_p(E)) = \text{Ш}(E/\mathbb{Q})[p^\infty] / \text{Ш}(E/\mathbb{Q})[p^\infty]_{\mathrm{div}}$.)
-
 ## Depends on
 
 - [Bloch–Kato subgroups of local Galois cohomology](../../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/bloch-kato-subgroups.md)
@@ -34,5 +32,5 @@ $$
 
 ## Sources
 
-- Spencer Bloch and Kazuya Kato, *$L$-functions and Tamagawa numbers of motives*, in *The Grothendieck Festschrift*, Vol. I, Progress in Mathematics 86, Birkhäuser, 1990, §5.1–§5.3, pp. 371–375, <https://doi.org/10.1007/978-0-8176-4574-8_9>.
+- Spencer Bloch and Kazuya Kato, *$L$-functions and Tamagawa numbers of motives*, in *The Grothendieck Festschrift*, Vol. I, Progress in Mathematics 86, Birkhäuser, 1990, §5.1, Definition 5.1, p. 369, <https://doi.org/10.1007/978-0-8176-4574-8_9>.
 - Jean-Marc Fontaine and Bernadette Perrin-Riou, *Autour des conjectures de Bloch et Kato: cohomologie galoisienne et valeurs de fonctions $L$*, in *Motives*, Proceedings of Symposia in Pure Mathematics 55, Part 1, American Mathematical Society, 1994, §II.5, pp. 599–706, <https://doi.org/10.1090/pspum/055.1/1265546>.

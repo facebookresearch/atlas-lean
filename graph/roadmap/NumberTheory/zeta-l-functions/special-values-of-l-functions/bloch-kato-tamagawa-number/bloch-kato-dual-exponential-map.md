@@ -6,15 +6,15 @@ For a finite extension $K/\mathbb{Q}_p$ and a de Rham representation $V$ of $G_K
 
 1. local Tate duality
 
-$$
-\langle \cdot, \cdot \rangle_{\mathrm{Tate}} \colon H^1(G_K, V) \times H^1\bigl(G_K, V^*(1)\bigr) \xrightarrow{\;\cup\;} H^2\bigl(G_K, \mathbb{Q}_p(1)\bigr) \cong \mathbb{Q}_p;
-$$
+    $$
+    \langle \cdot, \cdot \rangle_{\mathrm{Tate}} \colon H^1(G_K, V) \times H^1\bigl(G_K, V^*(1)\bigr) \xrightarrow{\;\cup\;} H^2\bigl(G_K, \mathbb{Q}_p(1)\bigr) \cong \mathbb{Q}_p;
+    $$
 
 2. the de Rham trace pairing
 
-$$
-\langle \cdot, \cdot \rangle_{\mathrm{dR}} \colon \bigl(D_{\mathrm{dR}}(V)/\operatorname{Fil}^0 D_{\mathrm{dR}}(V)\bigr) \times \operatorname{Fil}^0 D_{\mathrm{dR}}\bigl(V^*(1)\bigr) \longrightarrow K \xrightarrow{\;\operatorname{Tr}_{K/\mathbb{Q}_p}\;} \mathbb{Q}_p.
-$$
+    $$
+    \langle \cdot, \cdot \rangle_{\mathrm{dR}} \colon \bigl(D_{\mathrm{dR}}(V)/\operatorname{Fil}^0 D_{\mathrm{dR}}(V)\bigr) \times \operatorname{Fil}^0 D_{\mathrm{dR}}\bigl(V^*(1)\bigr) \longrightarrow K \xrightarrow{\;\operatorname{Tr}_{K/\mathbb{Q}_p}\;} \mathbb{Q}_p.
+    $$
 
 The **Bloch–Kato dual exponential map**
 
