@@ -29,4 +29,4 @@ where $|w|$ is the cohomological degree of a homogeneous class $w$.
 
 ## Sources
 
-Allen Hatcher, Algebraic Topology, Cambridge University Press, 2002, [published book](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf): Section 3.2, Theorem 3.18 and its proof.
+Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 3.2, Theorem 3.18 and its proof, p. 218; read in the author's PDF as captured on 19 November 2026, <https://web.archive.org/web/20261119151915/https://pi.math.cornell.edu/~hatcher/AT/AT.pdf> (SHA-256 bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618).
