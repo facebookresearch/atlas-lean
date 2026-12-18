@@ -34,7 +34,12 @@ with nonzero determinant. On $\mathbb Q^n/\mathbb Z^n$ its kernel is additively 
 to $\mathbb Z^n/A\mathbb Z^n$ and has $|\det A|$ elements. The membership and evaluation
 identities below specify the lattice and the induced endomorphism on every quotient class.
 
-Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), 2021, Chapter III, Lemma 3.20, pp. 100–101, gives the kernel and cokernel cardinalities. The direct equivalence below is derived here. -/
+Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf),
+2021, Chapter III, Lemma 3.20 and its proof, pp. 100–101: for an endomorphism $\alpha$ with
+nonzero determinant of a free lattice $\Lambda$ of finite rank, the cokernel of $\alpha$ has order
+$|\det\alpha|$, the snake lemma gives an isomorphism from the kernel of $\alpha_{\mathbb Q}$ on
+$(\Lambda\otimes\mathbb Q)/\Lambda$ onto that cokernel, and so the kernel has order
+$|\det\alpha|$. -/
 public theorem rationalized_lattice_kernel_cokernel {n : ℕ} (A : Matrix (Fin n) (Fin n) ℤ)
     (hA : A.det ≠ 0) :
     ∃ (Λ : Submodule ℤ (Fin n → ℚ)) (D : Module.End ℤ ((Fin n → ℚ) ⧸ Λ)),
