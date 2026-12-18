@@ -25,6 +25,10 @@ line cuts from $U$, or contains at least two points of $P$.
 ## References
 
 * [D. M. Mount, *CMSC 754: Computational Geometry* (Lecture 15, pp. 94–95)][mount2020cmsc754]
+* [D. P. Dobkin, D. Eppstein and D. P. Mitchell, *Computing the Discrepancy with Applications to
+  Supersampling Patterns* (Lemma 2, p. 364; Theorem 8, p. 370)][dobkin1996discrepancy]
+* [D. P. Dobkin and D. Eppstein, *Computing the discrepancy* (9th ACM Symposium on Computational
+  Geometry, 1993, pp. 47–52) (not read; unverified)][dobkin1993discrepancy]
 -/
 
 set_option autoImplicit false
@@ -45,12 +49,25 @@ exactly one point $p$ of $P$ and there are points $u$, $v$ of $\mathbb R^2$ such
 $\ell \cap U$ is the closed segment from $u$ to $v$ and $p = (u + v)/2$, or $\ell$ contains at
 least two points of $P$.
 
-Source: [D. M. Mount, *CMSC 754: Computational Geometry* (Lecture 15: the definitions of $\mu$,
-$\mu_P$, the discrepancy and $\Delta(P)$, and the Lemma on a halfplane of maximum discrepancy,
-p. 94; its proof, p. 95)][mount2020cmsc754]. Mount takes the points of $P$ in $U$ and, for points
-of $P$ on the bounding line, uses the larger of the two discrepancies obtained by counting them all
-in or all out (Remark, p. 95). This statement assumes that the points of $P$ lie in the interior
-of $U$, and takes $h$ closed, so that the points of $P$ on $\ell$ count as points of $h$. -/
+Sources:
+- [D. M. Mount, *CMSC 754: Computational Geometry* (Lecture 15: the definitions of $\mu$,
+  $\mu_P$, the discrepancy and $\Delta(P)$, and the Lemma on a halfplane of maximum discrepancy,
+  p. 94; its proof, p. 95)][mount2020cmsc754], for the statement. Mount takes the points of $P$ in
+  $U$ and, for points of $P$ on the bounding line, uses the larger of the two discrepancies obtained
+  by counting them all in or all out (Remark, p. 95). This statement assumes that the points of $P$
+  lie in the interior of $U$, and takes $h$ closed, so that the points of $P$ on $\ell$ count as
+  points of $h$.
+- [D. P. Dobkin, D. Eppstein and D. P. Mitchell, *Computing the Discrepancy with Applications to
+  Supersampling Patterns* (Lemma 2, p. 364; Theorem 8, p. 370)][dobkin1996discrepancy], for the
+  principle that the Lemma rests on: for a finite point set in a unit cube of any dimension, the
+  volume that a halfspace of maximum discrepancy cuts from the cube is locally maximal or minimal
+  among all halfspaces whose boundaries contain the points of the set on its own boundary
+  (Lemma 2); and for a finite set of candidate lines in the plane (Theorem 8). They give the
+  candidate lines through a single point of the set by their slopes, and state no midpoint
+  condition.
+- [D. P. Dobkin and D. Eppstein, *Computing the discrepancy* (9th ACM Symposium on Computational
+  Geometry, 1993, pp. 47–52) (not read; unverified)][dobkin1993discrepancy], the paper that the
+  journal paper above names (p. 375) as the first report of its discrepancy algorithms. -/
 public theorem_wanted halfplaneDiscrepancy_maximizing_line_types (P : Finset (ℝ × ℝ))
     (hP : P.Nonempty) (hPU : (P : Set (ℝ × ℝ)) ⊆ interior unitSquare) (h : AffineHalfplane)
     (hmax : rangeDiscrepancy P h.closedSide = halfplaneDiscrepancy P) :
