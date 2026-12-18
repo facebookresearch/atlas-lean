@@ -79,7 +79,7 @@ is a fixed point by continuity, and the fixed points pin the limit down.
 
 open Filter Set Topology
 open MathlibExt.Biology.PopulationGenetics.MutationSelectionBalance (diploidStep selected
-  meanFitness)
+  meanFitness meanFitness_pos)
 
 namespace Domains.Biology.PopulationGenetics.MutationSelectionEquilibria
 
@@ -481,9 +481,11 @@ private theorem recessive_meanFitness_pos_iff (hs₀ : 0 < s) (hs₁ : s ≤ 1) 
     · have h1 : (1 - p) ^ 2 ≤ 1 := by
         nlinarith [mul_nonneg hp.1 (by linarith [hp.2] : (0 : ℝ) ≤ 2 - p)]
       nlinarith [mul_le_mul_of_nonneg_left h1 hs₀.le]
-    · have h1 : (1 - p) ^ 2 < 1 := by
-        nlinarith [mul_pos h (by linarith [hp.2] : (0 : ℝ) < 2 - p)]
-      nlinarith [mul_lt_mul_of_pos_left h1 hs₀]
+    · have hm : meanFitness 0 s (1 - p) = 1 - s * (1 - p) ^ 2 := by
+        unfold meanFitness
+        ring
+      rw [← hm]
+      exact meanFitness_pos zero_le_one hs₁ (by linarith [hp.2]) (by linarith)
 
 -- Where the mean fitness is nonzero, `1 - g(p)` is the diploid map at heterozygote cost `0`.
 private theorem one_sub_recessiveStep {p : ℝ} (hw : 1 - s * (1 - p) ^ 2 ≠ 0) :
