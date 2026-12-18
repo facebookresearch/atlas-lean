@@ -123,13 +123,14 @@ private theorem sparse_bound {A I : Type*} [Fintype A]
 The latent states form a finite catalogue; the queried sets of names are finite.
 A state marks a subset of names.
 A good audit reports the probability that none of the queried names is marked. At most $d$
-names can be queried at once. One unknown member of a prescribed family of fault sets is bad:
-readings involving a bad name may be arbitrary. The set of bad names may differ between two
+names can be queried at once, and a table lists one reading for every set of at most $d$
+names. One unknown member of a prescribed family of finite fault sets is bad: readings
+involving a bad name may be arbitrary. The set of bad names may differ between two
 explanations of the same table. Restrict attention to probability laws supported on at most
 $s$ states, with $1\le s < 2^d$. Every common table has at most one such law exactly when, for
 every two permitted fault sets and every two different states, some name outside their union
-distinguishes the states. The failure witness uses two different point masses and one common
-table. There is no independence assumption on the marks and no stochastic model for the errors.
+distinguishes the states. There is no independence assumption on the marks and no stochastic
+model for the errors.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, p. 13, for binary questions about a finite source. Proved here: the catalogue
