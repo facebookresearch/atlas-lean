@@ -4,19 +4,28 @@ Let $X$ be a finite set with $n$ elements. A split $\{A, B\}$ is compatible with
 
 ## Depends on
 
+
 - [Split Metric](split-decomposition/split-metric.md)
+- [Compatibility of a split with an ordering](split-decomposition/split-compatible-with-ordering.md)
+- [Compatibility of a distance with an ordering](split-decomposition/distance-compatible-with-ordering.md)
+- [Is Circular](../tree-spaces-and-split-systems/circular-network-reconstruction-from-distorted-metrics/is-circular.md)
+- [Edge splits of a tree](edge-splits.md)
 
 ## Proof depends on
 
+
 - [Neighbor-joining Q-criterion](../../distance-methods/neighbor-joining/q-criterion.md)
+- [The Q-criterion inequality for an ordering-compatible split](split-decomposition/split-q-criterion-inequality.md)
+- [Reinsertion of a short-arc Q-minimizing pair](split-decomposition/short-arc-q-minimizer-reinsertion.md)
+- [Circular split weights by non-negative least squares](../circular-split-networks/circular-split-weights-by-non-negative-least-squares.md)
 
 ## Expansion
 
-1. Definitions: splits, compatibility with an ordering, circular split systems, split metrics, circular distances, and the uniqueness of their representation.
-2. The Neighbor-Net algorithm: agglomeration of clusters with the selection and reduction steps of the ordering procedure, followed by least squares estimation of the weights of the splits compatible with the ordering.
-3. Theorem 4.8 and Lemma 4.7: the selection criterion picks a pair adjacent in a compatible ordering.
-4. Theorem 4.2 by induction on the number of elements and of clusters, and Theorem 4.1 from the least squares step.
-5. The corollary for additive tree distances, with recovery of the tree when every internal edge has positive length.
+1. Relate the fixed-order definitions to circular split systems and circular distances by existential quantification over orderings. Prove uniqueness of the nonnegative circular split representation even when the two representations use different compatible orderings.
+2. Specify the Neighbor-Net ordering recursion: ordered clusters, selection of a cluster pair and its joining endpoints, merging, three-to-two reduction, and undoing the reduction. Connect the resulting ordering to the linked nonnegative least-squares weight fit over compatible splits.
+3. Complete Theorem 4.8 for all distinct minimizing pairs. Lemma 4.7 and the reinsertion step cover the stated short-arc range; the proof must also handle a minimizing pair opposite on an even-sized compatible circle, for which the shorter-arc indexing gives $r=n/2+1$.
+4. Establish the ordering invariant in Theorem 4.2 by induction first on the number of elements and then on the number of clusters, including compatibility in both the selection and reduction branches and after undoing a reduction. Deduce Theorem 4.1 by exhibiting a zero-residual feasible fit and applying uniqueness to recover the weights.
+5. Derive the additive-tree corollary: recover the positive-length edge splits and their weights, account for contraction of zero-length edges, and show that the tree topology is recovered when every internal edge has positive length.
 
 ## Sources
 
