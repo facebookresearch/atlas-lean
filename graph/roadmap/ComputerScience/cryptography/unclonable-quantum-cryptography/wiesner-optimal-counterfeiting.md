@@ -9,6 +9,7 @@ Write the success probability as $\langle Q,\Phi\rangle$ for the Choi operator $
 ## Depends on
 
 - [Wiesner's private-key quantum money](wiesner-quantum-money.md)
+- [Wiesner two-register acceptance probability](double-accept-prob.md)
 
 ## Proof depends on
 
