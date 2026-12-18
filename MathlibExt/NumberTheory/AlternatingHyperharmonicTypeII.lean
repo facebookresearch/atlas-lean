@@ -170,6 +170,13 @@ private theorem liCoeffA_succ_pos (r m l : ℕ) (hl : 1 ≤ l) :
     · rw [liCoeffA_zero_of_le_add (by omega), zero_mul]
     · simp [powerCoeff, liCoeffC, hd]
 
+/-- The product $a(r+1, y, j)\, d(j, d)$ vanishes when $j + 1 < d$ or $r + 1 \le y + j$. -/
+private theorem liCoeffA_mul_liCoeffD_eq_zero {r y j d : ℕ} (h : j + 1 < d ∨ r + 1 ≤ y + j) :
+    liCoeffA (r + 1) y j * liCoeffD j d = 0 := by
+  rcases h with h | h
+  · rw [liCoeffD_zero_of_lt h, mul_zero]
+  · rw [liCoeffA_zero_of_le_add h, zero_mul]
+
 private theorem liCoeffA_succ_zero (r m : ℕ) (hm : m < r + 2) :
     liCoeffA (r + 2) m 0 = -∑ y ∈ range (m + 1), ∑ j ∈ range (r + 2),
       liCoeffA (r + 1) y j * liCoeffD j (m - y) := by
@@ -186,12 +193,9 @@ private theorem liCoeffA_succ_zero (r m : ℕ) (hm : m < r + 2) :
       · rw [ite_eq_left hy', sum_eq_single_of_mem (r - y) (mem_range.mpr (by omega))]
         · rw [show r + 1 - y = (r - y) + 1 by omega, liCoeffD_top]
           ring
-        · intro j _ hj
-          by_cases h : j < r - y
-          · rw [liCoeffD_zero_of_lt (by omega), mul_zero]
-          · rw [liCoeffA_zero_of_le_add (by omega), zero_mul]
+        · exact fun j _ hj => liCoeffA_mul_liCoeffD_eq_zero (by omega)
       · rw [ite_eq_right hy']
-        exact sum_eq_zero fun j _ => by rw [liCoeffA_zero_of_le_add (by omega), zero_mul]
+        exact sum_eq_zero fun j _ => liCoeffA_mul_liCoeffD_eq_zero (Or.inr (by omega))
     rw [sum_congr rfl hlast]
     conv_rhs => rw [sum_range_succ]
     simp only [lt_irrefl, ite_false, add_zero]
@@ -212,9 +216,7 @@ private theorem liCoeffA_succ_zero (r m : ℕ) (hm : m < r + 2) :
         refine sum_subset (fun j hj => mem_range.mpr (by have := (mem_Icc.mp hj).2; omega)) ?_
         intro j _ hj
         rw [mem_Icc] at hj
-        by_cases hd : j + 1 < m - y
-        · rw [liCoeffD_zero_of_lt hd, mul_zero]
-        · rw [liCoeffA_zero_of_le_add (by omega), zero_mul]
+        exact liCoeffA_mul_liCoeffD_eq_zero (by omega)
 
 private def powerSum (j : ℕ) (x : ℚ) : ℚ :=
   ∑ i ∈ range (j + 1), powerCoeff j (i + 1) * x ^ (i + 1)
@@ -296,45 +298,38 @@ private theorem coeffPoly_pad {r R : ℕ} (h : r ≤ R) (x y : ℚ) :
       have hz (j : ℕ) : liCoeffA r m j = 0 := liCoeffA_zero_of_le_add (by omega)
       simp [hz]
 
+/-- If $A_j = 0$ for $R \le j + 1$ and $F_j = \sum_{l \in S} c(j, l)\, x^l$ for $j + 1 < R$, then
+$\sum_{j < R} A_j F_j = \sum_{l \in S} \left(\sum_{j < R} A_j\, c(j, l)\right) x^l$. -/
+private theorem sum_mul_expand {R : ℕ} {S : Finset ℕ} {A F : ℕ → ℚ} {c : ℕ → ℕ → ℚ} {x : ℚ}
+    (hA : ∀ j, R ≤ j + 1 → A j = 0) (hF : ∀ j, j + 1 < R → F j = ∑ l ∈ S, c j l * x ^ l) :
+    ∑ j ∈ range R, A j * F j = ∑ l ∈ S, (∑ j ∈ range R, A j * c j l) * x ^ l := by
+  simp_rw [sum_mul, mul_assoc]
+  rw [sum_comm]
+  refine sum_congr rfl fun j _ => ?_
+  rw [← mul_sum]
+  by_cases h : j + 1 < R
+  · rw [hF j h]
+  · rw [hA j (by omega), zero_mul, zero_mul]
+
 private theorem upper_eval (r m : ℕ) (x : ℚ) :
     ∑ j ∈ range (r + 2), liCoeffA (r + 1) m j * powerSum j x =
       ∑ l ∈ Ico 1 (r + 2), liCoeffA (r + 2) m l * x ^ l := by
-  calc
-    _ = ∑ j ∈ range (r + 2), ∑ l ∈ Ico 1 (r + 2),
-        (liCoeffA (r + 1) m j * powerCoeff j l) * x ^ l := by
-      refine sum_congr rfl fun j _ => ?_
-      by_cases h : j + 1 < r + 2
-      · rw [powerSum_expand j (r + 2) h, mul_sum]
-        exact sum_congr rfl fun l _ => (mul_assoc ..).symm
-      · simp [liCoeffA_zero_of_le_add (by omega : r + 1 ≤ m + j)]
-    _ = _ := by
-      rw [sum_comm]
-      refine sum_congr rfl fun l hl => ?_
-      rw [liCoeffA_succ_pos r m l (mem_Ico.mp hl).1, sum_mul]
+  rw [sum_mul_expand (A := liCoeffA (r + 1) m) (fun j _ => liCoeffA_zero_of_le_add (by omega))
+    (fun j h => powerSum_expand j (r + 2) h x)]
+  exact sum_congr rfl fun l hl => by rw [liCoeffA_succ_pos r m l (mem_Ico.mp hl).1]
 
 -- Group the lower-endpoint terms by their total degree in the harmonic index.
 private theorem lower_eval (r : ℕ) (x : ℚ) :
     ∑ y ∈ range (r + 2), (∑ j ∈ range (r + 2), liCoeffA (r + 1) y j * powerSum j (x - 1)) * x ^ y =
       -(∑ m ∈ range (r + 2), liCoeffA (r + 2) m 0 * x ^ m) := by
   let u (y d : ℕ) := ∑ j ∈ range (r + 2), liCoeffA (r + 1) y j * liCoeffD j d
-  have hu (y d : ℕ) (h : r + 2 ≤ y + d) : u y d = 0 := by
-    apply sum_eq_zero
-    intro j _
-    by_cases hj : j + 1 < d
-    · rw [liCoeffD_zero_of_lt hj, mul_zero]
-    · rw [liCoeffA_zero_of_le_add (by omega), zero_mul]
+  have hu (y d : ℕ) (h : r + 2 ≤ y + d) : u y d = 0 :=
+    sum_eq_zero fun j _ => liCoeffA_mul_liCoeffD_eq_zero (by omega)
   have hshift (y : ℕ) :
       ∑ j ∈ range (r + 2), liCoeffA (r + 1) y j * powerSum j (x - 1) =
-        ∑ d ∈ range (r + 2), u y d * x ^ d := by
-    calc
-      _ = ∑ j ∈ range (r + 2), ∑ d ∈ range (r + 2),
-          liCoeffA (r + 1) y j * liCoeffD j d * x ^ d := by
-        refine sum_congr rfl fun j _ => ?_
-        by_cases h : j + 1 < r + 2
-        · rw [powerSum_shift j (r + 2) h, mul_sum]
-          exact sum_congr rfl fun d _ => (mul_assoc ..).symm
-        · simp [liCoeffA_zero_of_le_add (by omega : r + 1 ≤ y + j)]
-      _ = _ := by rw [sum_comm]; simp only [u, sum_mul]
+        ∑ d ∈ range (r + 2), u y d * x ^ d :=
+    sum_mul_expand (fun j _ => liCoeffA_zero_of_le_add (by omega))
+      (fun j h => powerSum_shift j (r + 2) h x)
   simp_rw [hshift, ← sum_neg_distrib]
   calc
     _ = ∑ y ∈ Ico 0 (r + 2), ∑ m ∈ Ico y (r + 2), u y (m - y) * x ^ m := by
