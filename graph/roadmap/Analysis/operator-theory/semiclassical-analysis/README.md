@@ -28,3 +28,7 @@ Semiclassical symbol classes and Weyl quantization, Moyal commutator calculus, s
 - [Schrödinger refinement preserves a quantum partition of unity](schrodinger-quantum-partition-refinement.md)
 - [Weighted entropic uncertainty for operator matrices](weighted-entropic-uncertainty.md)
 - [Ball mass of an adjacency eigenfunction on a Hecke tree](hecke-tree-eigenfunction-ball-mass.md)
+- [Strict orthant counts for the Laplacian on a box](strict-box-orthant-count.md)
+- [One-term Weyl counting error on a cube](cube-weyl-counting-error.md)
+- [Inner-cube Dirichlet lower bracket](inner-cube-dirichlet-bracket.md)
+- [Covering-cube Neumann upper bracket](covering-cube-neumann-bracket.md)
