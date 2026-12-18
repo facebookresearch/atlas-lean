@@ -24,12 +24,14 @@ import Mathlib.Tactic
 namespace Padic
 
 /-- **Sixteen is not a norm from the unramified dyadic extension of degree eight.**
-Let $L/\mathbb Q_2$ have degree eight. Its ring of integers is the integral closure $O$ of
-$\mathbb Z_2$ in $L$, a discrete valuation ring with fraction field $L$. Unramifiedness
-means that $2$ is still a uniformizer of $O$. An element $u2^t$ with $u$ an integral unit
-has norm of valuation $8t$. Consequently $16$, of dyadic valuation four, is not a norm.
+Let $L/\mathbb Q_2$ have degree eight, with $\mathbb Z_2$ acting on $L$ through $\mathbb Q_2$,
+and let $O$ be the integral closure of $\mathbb Z_2$ in $L$. Assume that $O$ is a discrete
+valuation ring with fraction field $L$ and that $2$ is irreducible in $O$, that is, $L$ is
+unramified. Then every nonzero $x \in L$ can be written $x = u\,2^t$ with $u$ a unit of $O$ and
+$t \in \mathbb Z$, and the norm of $x$ from $L$ to $\mathbb Q_2$ has $2$-adic valuation $8t$.
+Consequently $16$ is not the norm of any nonzero element of $L$.
 
-Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03, Chapter VIII, Example 2.2, pp. 231–232, specifically (iii) on p. 232. -/
+Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03, Chapter VIII, Example 2.2, pp. 231–232, part (iii), stated on p. 231 and proved on p. 232. -/
 public theorem unramified_dyadic_octic_excludes_norm_sixteen (L : Type*) [Field L]
     [Algebra ℚ_[2] L] [Algebra ℤ_[2] L] [IsScalarTower ℤ_[2] ℚ_[2] L]
     (hd : Module.finrank ℚ_[2] L = 8) :
