@@ -5,6 +5,10 @@ This page covers a research target from Andersson and Djehiche (1998). In the st
 - if $R_0 > 1$, then, started from a quasi-endemic level, $T_N / \mathbb{E}[T_N]$ converges in distribution to the exponential law with mean $1$, and $\mathbb{E}[T_N]$ grows exponentially in $N$;
 - if $R_0 < 1$, extinction occurs in a time of order $\log N$.
 
+## Proof depends on
+
+- [Threshold theorem for the SIS model](deriv-infected-pos-iff.md)
+
 ## Expansion
 
 Fix from the source the initial condition, the exact growth rate of $\mathbb{E}[T_N]$ and the sense of the $\log N$ bound, state the two parts as theorems, and prove them.
