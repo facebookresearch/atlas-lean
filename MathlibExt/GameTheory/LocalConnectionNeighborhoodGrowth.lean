@@ -168,7 +168,7 @@ Each player pays for its own purchases plus its sum of distances to all players 
 unreachable pairs). If no unilateral change can lower cost, the network is connected and its
 diameter $d$ satisfies $d\le 4\alpha/\sqrt n+9$, including singleton networks and zero price.
 
-Source: Éva Tardos and Tom Wexler, [*Network Formation Games and the Potential Function Method*](http://www.cs.cornell.edu/people/eva/agtchap19.pdf), in Nisan et al., *Algorithmic Game Theory*, 2007, §19.2.3, proof of Theorem 19.6, pp. 491–492 (displayed diameter estimate; the numbered theorem concerns price of anarchy). The explicit finite nonnegative-price formulation, connectedness together with the rounded-radius treatment and the small-diameter cases are proved here. -/
+Source: Éva Tardos and Tom Wexler, [*Network Formation Games and the Potential Function Method*](http://www.cs.cornell.edu/people/eva/agtchap19.pdf), in Nisan et al., *Algorithmic Game Theory*, 2007, §19.2.1, p. 488 (equilibria are connected) and §19.2.3, proof of Theorem 19.6, pp. 491–492 (displayed diameter estimate; the numbered theorem concerns price of anarchy). The finite nonnegative-price formulation, the rounded radius and the small-diameter cases are derived here. -/
 theorem equilibrium_neighborhood_diameter [Nonempty V] (α : ℝ≥0) (s : Profile V)
     (he : ∀ (x : V) (t : Strategy V x), playerCost α s x ≤ playerCost α (Function.update s x t) x) :
     (network s).Connected ∧ ((network s).diam : ℝ) ≤ 4 * α / Real.sqrt (Fintype.card V) + 9 := by
