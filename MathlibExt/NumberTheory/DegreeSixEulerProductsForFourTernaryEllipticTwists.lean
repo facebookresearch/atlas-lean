@@ -2856,14 +2856,15 @@ private lemma polynomial {R : Type*} [CommRing R] (z : R) (h : z ^ 7 = 0) (j : T
 /-- **Four local Euler products through degree six.** Over $\mathbf F_3[t]$ take $E_d:d
 y^2=x^3+t^2x^2+t^3$ for $d=1,1+t,1-t,1-t^2$. Omit $t=0,1,-1$ and infinity. For each
 remaining monic irreducible $P$ of degree $e\le6$, let $a_P(d)=3^e+1-\#E_d(\mathbf
-F_3[t]/P)$, including the point at infinity. In $\mathbf Z[Z]/(Z^7)$ form the product of
-$(1-a_P(d) Z^e+3^e Z^{2e})^{-1}$ over these $P$.
+F_3[t]/P)$, including the point at infinity. There are $3, 8, 18, 48$ and $116$ such $P$ of
+degrees $2, 3, 4, 5$ and $6$. In every commutative ring in which $Z^7=0$ (for instance
+$\mathbf Z[Z]/(Z^7)$) form the product of $(1-a_P(d) Z^e+3^e Z^{2e})^{-1}$ over these $P$.
 
 For $d=1$ the result is $(1-Z)(1-Z+3Z^2)(1+2Z+3Z^2)$. For $d=1+t$ it is
 $(1-3Z)(1-2Z+3Z^2)(1+5Z+9Z^2)$. For $d=1-t$ it is $(1-3Z)(1+Z+3Z^2)(1+2Z+9Z^2)$. For
-$d=1-t^2$ it is $(1+Z)(1-3Z)(1+3Z)(1-Z+9Z^2)$. All four coefficients at degree six vanish,
-although there are 116 degree-six primes in the product. These are finite incomplete Euler
-products; no continuation to a full $L$-function or rank prediction is asserted.
+$d=1-t^2$ it is $(1+Z)(1-3Z)(1+3Z)(1-Z+9Z^2)$. All four coefficients at degree six vanish.
+These are finite incomplete Euler products; no continuation to a full $L$-function or rank
+prediction is asserted.
 
 Source: Douglas Ulmer, [Explicit calculations with elliptic curves over function fields](https://swc-math.github.io/aws/2000/00UlmerPD.pdf#page=3), §2.2, p. 3. The curve and two twisting fields are from the source. Including the complementary twist by $1-t$ gives a four-member family; the incomplete Euler products are derived here.
 -/
