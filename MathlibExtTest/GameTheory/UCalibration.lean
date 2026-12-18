@@ -22,8 +22,9 @@ Over two rounds with outcomes true, then false, the base rate is $1/2$. The fore
 always forecasts the base rate has U-calibration error $0$. The forecaster that forecasts $0$ and
 then $1$, always wrong, has U-calibration error at least $3/2$ under the quadratic loss, the
 negative of the quadratic scoring rule, and at least $9/5$ through the agent of the source's
-Theorem 4, who bets on true exactly when the forecast is at least $1/10$. The U-calibration error
-is nonnegative and at most twice the horizon, and a deterministic forecaster, given by a Dirac
+Theorem 4, who bets on true exactly when the forecast is at least $1/10$; some bounded
+best-responding agent attains the U-calibration error. The U-calibration error is nonnegative
+and at most twice the horizon, and a deterministic forecaster, given by a Dirac
 measure, has expected U-calibration error equal to its U-calibration error.
 -/
 
@@ -114,7 +115,7 @@ private theorem isBestResponse_bet : IsBestResponse bettor bet := by
 
 -- The bettor loses `9/5` against its best fixed action, so the U-calibration error is at least
 -- `9/5`.
-example : 9 / 5 ≤ uCalibrationError wrong y₂ := by
+private theorem nine_fifths_le : 9 / 5 ≤ uCalibrationError wrong y₂ := by
   have h := externalRegret_le_uCalibrationError bettor bet
     (fun b x => by fin_cases b <;> cases x <;> norm_num [bettor, abs_le]) isBestResponse_bet
     wrong y₂
@@ -129,6 +130,14 @@ example : 9 / 5 ≤ uCalibrationError wrong y₂ := by
   rw [externalRegret_single, hinf, Fin.sum_univ_two, hbet0, hbet1] at h
   norm_num [bettor, y₂] at h
   exact h
+
+-- Some bounded best-responding agent attains the U-calibration error, so it loses at least
+-- `9/5` against its best fixed action.
+example : ∃ (n : ℕ) (u : Fin (n + 1) → Bool → ℝ) (a : I → Fin (n + 1)),
+    (∀ b x, |u b x| ≤ 1) ∧ IsBestResponse u a ∧
+      9 / 5 ≤ externalRegret (fun t => Pi.single (a (wrong t)) 1) (fun t b => -u b (y₂ t)) := by
+  obtain ⟨⟨n, u, a, hu, ha, h⟩, -⟩ := isGreatest_agentRegret_uCalibrationError wrong y₂
+  exact ⟨n, u, a, hu, ha, h ▸ nine_fifths_le⟩
 
 /-! ## Bounds and the expectation -/
 

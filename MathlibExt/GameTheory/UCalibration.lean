@@ -42,8 +42,8 @@ best responds to every forecast.
   the base rate.
 * `uCalibrationError_eq_iSup_sub_baseRate`: the U-calibration error is the supremum of the
   regrets against the base-rate forecaster.
-* `uCalibrationError_eq_sSup_agentRegret`: it is the largest regret of a bounded
-  best-responding agent.
+* `isGreatest_agentRegret_uCalibrationError`: it is the largest regret of a bounded
+  best-responding agent, and some such agent attains it.
 
 ## Implementation notes
 
@@ -55,7 +55,9 @@ values of a rule at these reports enter. Scores are read as losses, so propernes
 `Regret.externalRegret` of its deterministic play `Pi.single (a (p t)) 1` against the losses
 `-u`: the gap between the best fixed action's total utility and the agent's. The agent
 characterization lets the agent choose among its best responses, and its actions are
-`Fin (n + 1)`, any nonempty finite set.
+`Fin (n + 1)`, any nonempty finite set. The supremum defining the U-calibration error is
+attained (`exists_lossRegret_eq_uCalibrationError`): the regret of a loss depends only on its
+values at the forecasts and the base rate, which range over a compact polytope.
 
 ## References
 
@@ -437,43 +439,120 @@ theorem externalRegret_le_uCalibrationError {T n : ℕ} (u : Fin (n + 1) → Boo
   rw [← hS']
   exact le_ciSup (bddAbove_range_lossRegret p y) ⟨S, hS⟩
 
+-- The supremum defining the U-calibration error is attained. The regret of a loss depends only on
+-- its values at the forecasts and the base rate; these values range over a compact polytope, on
+-- which the regret, a linear function of them, has a maximum, and a maximizer is the vector of
+-- values of a bounded proper loss.
+theorem exists_lossRegret_eq_uCalibrationError {T : ℕ} (p : Fin T → I) (y : Fin T → Bool) :
+    ∃ S, IsBoundedProperLoss S ∧ lossRegret S p y = uCalibrationError p y := by
+  classical
+  set Fs : Finset I := insert (baseRate y) (Finset.univ.image p) with hFs
+  have hp : ∀ t, p t ∈ Fs := fun t => by simp [hFs]
+  have hβ : baseRate y ∈ Fs := by simp [hFs]
+  -- The regret of a vector of losses at the forecasts and the base rate.
+  let R : (Fs → Bool → ℝ) → ℝ := fun v =>
+    ∑ t, v ⟨p t, hp t⟩ (y t) - ∑ t, v ⟨baseRate y, hβ⟩ (y t)
+  -- The vectors of losses in `[-1, 1]` for which every forecast of `Fs` minimizes its own
+  -- expected loss.
+  let K : Set (Fs → Bool → ℝ) := {v | ∀ f b, v f b ∈ Set.Icc (-1 : ℝ) 1} ∩
+    {v | ∀ f g : Fs, (1 - ((f : I) : ℝ)) * v f false + ((f : I) : ℝ) * v f true ≤
+      (1 - ((f : I) : ℝ)) * v g false + ((f : I) : ℝ) * v g true}
+  have hKc : IsCompact K := by
+    have hbox : IsCompact (Set.univ.pi fun _ : Fs => Set.univ.pi fun _ : Bool =>
+        Set.Icc (-1 : ℝ) 1) :=
+      isCompact_univ_pi fun _ => isCompact_univ_pi fun _ => isCompact_Icc
+    refine hbox.of_isClosed_subset ?_ ?_
+    · refine IsClosed.inter ?_ ?_
+      · simp only [Set.ofPred_forall]
+        exact isClosed_iInter fun f => isClosed_iInter fun b =>
+          isClosed_Icc.preimage (continuous_apply_apply f b)
+      · simp only [Set.ofPred_forall]
+        refine isClosed_iInter fun f => isClosed_iInter fun g => isClosed_le ?_ ?_
+        · exact (continuous_const.mul (continuous_apply_apply f false)).add
+            (continuous_const.mul (continuous_apply_apply f true))
+        · exact (continuous_const.mul (continuous_apply_apply g false)).add
+            (continuous_const.mul (continuous_apply_apply g true))
+    · rintro v ⟨hv, -⟩ f - b -
+      exact hv f b
+  have hK0 : (0 : Fs → Bool → ℝ) ∈ K :=
+    ⟨fun _ _ => ⟨by norm_num, by norm_num⟩, fun _ _ => by simp⟩
+  have hRc : Continuous R :=
+    (continuous_finsetSum _ fun t _ =>
+      continuous_apply_apply (ρ := fun (_ : Fs) (_ : Bool) => ℝ) ⟨p t, hp t⟩ (y t)).sub
+      (continuous_finsetSum _ fun t _ =>
+        continuous_apply_apply (ρ := fun (_ : Fs) (_ : Bool) => ℝ) ⟨baseRate y, hβ⟩ (y t))
+  obtain ⟨v, hvK, hvmax⟩ := hKc.exists_isMaxOn ⟨0, hK0⟩ hRc.continuousOn
+  -- Every bounded proper loss has regret at most `R v`.
+  have hle : ∀ S : {S : ScoringRule Bool // IsBoundedProperLoss S}, lossRegret S.1 p y ≤ R v := by
+    intro S
+    have hw : (fun (f : Fs) (b : Bool) => S.1 (forecastReport f) b) ∈ K :=
+      ⟨fun f b => S.2.2 f b, fun f g => self_le_of_isProper_neg S.2.1 f g⟩
+    rw [lossRegret_eq_sub_baseRate S.2.1]
+    exact isMaxOn_iff.1 hvmax _ hw
+  -- The loss of a report is the loss of a best element of `Fs` for its forecast, the forecast
+  -- itself when it lies in `Fs`.
+  have hex : ∀ r : I, ∃ f : Fs, (∀ g : Fs, (1 - (r : ℝ)) * v f false + r * v f true ≤
+      (1 - (r : ℝ)) * v g false + r * v g true) ∧ ∀ hr : r ∈ Fs, f = ⟨r, hr⟩ := by
+    intro r
+    by_cases hr : r ∈ Fs
+    · exact ⟨⟨r, hr⟩, fun g => hvK.2 ⟨r, hr⟩ g, fun _ => rfl⟩
+    · obtain ⟨f, -, hf⟩ := Finset.exists_min_image Finset.univ
+        (fun f : Fs => (1 - (r : ℝ)) * v f false + r * v f true)
+        ⟨⟨baseRate y, hβ⟩, Finset.mem_univ _⟩
+      exact ⟨f, fun g => hf g (Finset.mem_univ g), fun h => absurd h hr⟩
+  choose a ha hfix using hex
+  let S : ScoringRule Bool := fun q b => v (a (Set.projIcc 0 1 zero_le_one (q true))) b
+  have hSf : ∀ (r : I) (b : Bool), S (forecastReport r) b = v (a r) b := by
+    intro r b
+    simp [S, forecastReport, Set.projIcc_val]
+  have hSprop : IsProper Bool fun q b => -S q b := by
+    intro w q hw hq
+    obtain ⟨r, rfl⟩ := exists_forecastReport_eq hw
+    obtain ⟨s, rfl⟩ := exists_forecastReport_eq hq
+    rw [expectedScore_forecastReport, expectedScore_forecastReport]
+    simp only [hSf]
+    have := ha r (a s)
+    linarith
+  have hS : IsBoundedProperLoss S := ⟨hSprop, fun r b => by rw [hSf]; exact hvK.1 _ _⟩
+  have hRS : lossRegret S p y = R v := by
+    rw [lossRegret_eq_sub_baseRate hSprop]
+    have e1 : ∀ t, a (p t) = ⟨p t, hp t⟩ := fun t => hfix (p t) (hp t)
+    have e2 : a (baseRate y) = ⟨baseRate y, hβ⟩ := hfix (baseRate y) hβ
+    simp only [hSf, e1, e2, R]
+  have hne : Nonempty {S : ScoringRule Bool // IsBoundedProperLoss S} :=
+    ⟨⟨_, isBoundedProperLoss_zero⟩⟩
+  refine ⟨S, hS, le_antisymm (le_ciSup (bddAbove_range_lossRegret p y) ⟨S, hS⟩) ?_⟩
+  rw [hRS]
+  exact ciSup_le hle
+
 /-- **U-calibration error as the largest regret of a best-responding agent.** For forecasts
 $p_1, \dots, p_T \in [0,1]$ of outcomes $y_1, \dots, y_T \in \{\mathrm{false}, \mathrm{true}\}$,
-the U-calibration error (the supremum, over the scoring rules $S$ on the outcomes such that
-$\sum_b w(b)\, S(w, b) \le \sum_b w(b)\, S(q, b)$ for all probability distributions $w$ and $q$
-on the outcomes and $-1 \le S(q_r, b) \le 1$ for all $r \in [0,1]$ and outcomes $b$, of
-$\sum_t S(q_{p_t}, y_t) - \inf_{r \in [0,1]} \sum_t S(q_r, y_t)$, where $q_r$ gives the outcome
-true probability $r$ and false probability $1 - r$) equals the supremum of the regrets
-
-$$\max_{a \in A} \sum_{t=1}^T u(a, y_t) - \sum_{t=1}^T u(a^*(p_t), y_t),$$
-
-against the best fixed action in hindsight, over all agents with a nonempty finite set $A$ of
-actions, utilities $u(a, b) \in [-1, 1]$, and a selection $a^* : [0,1] \to A$ of a best response
-to every forecast: $(1 - r)\, u(a, \mathrm{false}) + r\, u(a, \mathrm{true}) \le
+consider the agents with a nonempty finite set $A$ of actions, utilities $u(a, b) \in [-1, 1]$
+for action $a$ and outcome $b$, and a selection $a^* : [0,1] \to A$ of a best response to every
+forecast: $(1 - r)\, u(a, \mathrm{false}) + r\, u(a, \mathrm{true}) \le
 (1 - r)\, u(a^*(r), \mathrm{false}) + r\, u(a^*(r), \mathrm{true})$ for all $r \in [0,1]$ and
-$a \in A$.
+$a \in A$. The U-calibration error (the supremum, over the scoring rules $S$ on the outcomes
+such that $\sum_b w(b)\, S(w, b) \le \sum_b w(b)\, S(q, b)$ for all probability distributions
+$w$ and $q$ on the outcomes and $-1 \le S(q_r, b) \le 1$ for all $r \in [0,1]$ and outcomes $b$,
+of $\sum_t S(q_{p_t}, y_t) - \inf_{r \in [0,1]} \sum_t S(q_r, y_t)$, where $q_r$ gives the
+outcome true probability $r$ and false probability $1 - r$) is the largest regret
+
+$$\max_{a \in A} \sum_{t=1}^T u(a, y_t) - \sum_{t=1}^T u(a^*(p_t), y_t)$$
+
+of such an agent against the best fixed action in hindsight: every such agent's regret is at
+most the U-calibration error, and some such agent's regret equals it.
 
 Source: [R. Kleinberg, R. Paes Leme, J. Schneider and Y. Teng, *U-Calibration: Forecasting for
 an Unknown Agent* (§2.3, Lemma 3, p. 7, and §4.1, p. 10)][kleinberg2023ucalibration]. -/
-theorem uCalibrationError_eq_sSup_agentRegret {T : ℕ} (p : Fin T → I) (y : Fin T → Bool) :
-    uCalibrationError p y = sSup {r | ∃ (n : ℕ) (u : Fin (n + 1) → Bool → ℝ)
-      (a : I → Fin (n + 1)), (∀ b x, |u b x| ≤ 1) ∧ IsBestResponse u a ∧
-        r = externalRegret (fun t => Pi.single (a (p t)) 1) (fun t b => -u b (y t))} := by
-  have hne : Nonempty {S : ScoringRule Bool // IsBoundedProperLoss S} :=
-    ⟨⟨_, isBoundedProperLoss_zero⟩⟩
-  have hbdd : BddAbove {r | ∃ (n : ℕ) (u : Fin (n + 1) → Bool → ℝ)
-      (a : I → Fin (n + 1)), (∀ b x, |u b x| ≤ 1) ∧ IsBestResponse u a ∧
-        r = externalRegret (fun t => Pi.single (a (p t)) 1) (fun t b => -u b (y t))} := by
-    refine ⟨2 * T, ?_⟩
-    rintro _ ⟨n, u, a, hu, ha, rfl⟩
-    obtain ⟨S, hS, hS'⟩ := exists_lossRegret_eq_agentRegret u a hu ha p y
-    rw [← hS']
-    exact lossRegret_le hS p y
-  refine le_antisymm (ciSup_le fun S => ?_) (csSup_le ?_ ?_)
-  · obtain ⟨u, a, hu, ha, h⟩ := exists_agentRegret_eq_lossRegret S.2 p y
-    exact le_csSup hbdd ⟨T, u, a, hu, ha, h.symm⟩
-  · exact ⟨_, 0, fun _ _ => 0, fun _ => 0, fun _ _ => by simp, fun _ _ => by simp, rfl⟩
-  · rintro _ ⟨n, u, a, hu, ha, rfl⟩
-    exact externalRegret_le_uCalibrationError u a hu ha p y
+theorem isGreatest_agentRegret_uCalibrationError {T : ℕ} (p : Fin T → I) (y : Fin T → Bool) :
+    IsGreatest {r | ∃ (n : ℕ) (u : Fin (n + 1) → Bool → ℝ) (a : I → Fin (n + 1)),
+      (∀ b x, |u b x| ≤ 1) ∧ IsBestResponse u a ∧
+        r = externalRegret (fun t => Pi.single (a (p t)) 1) (fun t b => -u b (y t))}
+      (uCalibrationError p y) := by
+  obtain ⟨S, hS, hSeq⟩ := exists_lossRegret_eq_uCalibrationError p y
+  obtain ⟨u, a, hu, ha, h⟩ := exists_agentRegret_eq_lossRegret hS p y
+  refine ⟨⟨T, u, a, hu, ha, by rw [h, hSeq]⟩, ?_⟩
+  rintro _ ⟨n, u, a, hu, ha, rfl⟩
+  exact externalRegret_le_uCalibrationError u a hu ha p y
 
 end MathlibExt.GameTheory.UCalibration
