@@ -12,7 +12,7 @@ Structural study of formal proofs and provability: sequent calculi, linear logic
 - [Iterates that lower a depth by one](iterate-depth-sub-eq-of-iterate-eq.md)
 
 - [Cut elimination for the intuitionistic sequent calculus LJ](cut-elimination-for-the-intuitionistic-sequent-calculus.md)
-- [Gödel–Gentzen negative translation](goedel-gentzen-negative-translation.md)
+- [Gödel–Gentzen negative translation](goedel-gentzen-negative-translation/README.md)
 
 - [Substructural sequent calculi beyond classical linear logic](substructural-calculi-beyond-classical-linear-logic.md)
 
