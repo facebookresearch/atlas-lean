@@ -4,6 +4,9 @@ The support lists the places where a composition factor survives. Local length r
 
 - [Local lengths count composition factors with a given annihilator](factor-multiplicities.md)
 - [A finite-length module is the product of its localizations on its support](canonical-product.md)
+- [The annihilator of a maximal-ideal quotient is the maximal ideal](annihilator-of-maximal-ideal-quotient.md)
+- [Localizing a module quotient gives the quotient of the localizations](localization-of-a-quotient.md)
+- [Deleting repetitions from a localized composition series](localized-composition-series.md)
 
 ## Related results
 
