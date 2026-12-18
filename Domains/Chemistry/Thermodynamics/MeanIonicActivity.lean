@@ -204,9 +204,10 @@ $\gamma_\pm = (\gamma_+^{\nu_+}\gamma_-^{\nu_-})^{1/\nu}$ and
 $m_\pm = (m_+^{\nu_+}m_-^{\nu_-})^{1/\nu}$, the exponent $1/\nu$ being read as $0$ when $\nu = 0$.
 
 Source: [H. DeVoe, *Thermodynamics and Chemistry* (§10.1, Eqs. 10.1.15–10.1.16; §10.3,
-Eqs. 10.3.3–10.3.5 and 10.3.16)][devoe2022thermochem], where $\nu_+\mu_+ + \nu_-\mu_-$ is the
-chemical potential of the solute and $\nu_+\mu_+^\circ + \nu_-\mu_-^\circ$ its standard chemical
-potential, and the ions' potentials are written with pressure factors. -/
+Eqs. 10.3.3–10.3.5, 10.3.11 and 10.3.16)][devoe2022thermochem], where $\nu_+\mu_+ + \nu_-\mu_-$ is
+the chemical potential of the solute and $\nu_+\mu_+^\circ + \nu_-\mu_-^\circ$ its standard chemical
+potential, and the ions' potentials are written with pressure factors; the form with $a_\pm$ is
+derived here. -/
 theorem chemicalPotential_eq_add_log_meanIonicActivity (μc₀ μa₀ R T F φ : ℝ) {νc νa : ℕ}
     {zc za : ℤ} {γc γa mc ma m₀ : ℝ} (hz : (νc : ℤ) * zc + νa * za = 0) (hγc : 0 < γc)
     (hγa : 0 < γa) (hmc : 0 < mc) (hma : 0 < ma) (hm₀ : 0 < m₀) :
@@ -261,7 +262,7 @@ $m_\pm = (m_+^{\nu_+}m_-^{\nu_-})^{1/\nu}$, the exponent $1/\nu$ being read as $
 Source: [H. DeVoe, *Thermodynamics and Chemistry* (§10.2, Eq. 10.2.9;
 §10.3, Eq. 10.3.16)][devoe2022thermochem], which defines the solute activity $a_B$ by
 $\mu_B = \mu_B^\circ + RT\ln a_B$ and writes it with the pressure factor of the solute, which is
-one at the standard pressure. -/
+one at the standard pressure; the form with $a_\pm$ is derived here. -/
 theorem relativeActivity_eq_meanIonicActivity_pow (μc₀ μa₀ F φ : ℝ) {R T : ℝ} {νc νa : ℕ}
     {zc za : ℤ} {γc γa mc ma m₀ : ℝ} (hR : R ≠ 0) (hT : T ≠ 0)
     (hz : (νc : ℤ) * zc + νa * za = 0) (hγc : 0 < γc) (hγa : 0 < γa) (hmc : 0 < mc)
