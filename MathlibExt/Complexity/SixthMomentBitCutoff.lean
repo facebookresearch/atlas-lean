@@ -28,8 +28,8 @@ Let $X$ take $+1$ and $-1$ with equal probabilities, and let $r\ge0$ be the nois
 multiplier. The sixth moment of $a+rbX$ is at most the cube of the second moment of
 $a+bX$, for every pair of real coefficients $a,b$, if and only if $r\le1/\sqrt 5$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 9.16, equations (9.8)–(9.9), p. 257. -/
+Source: [R. O'Donnell, *Analysis of Boolean Functions* (Proposition 9.16, (9.8)–(9.9),
+p. 257)][odonnell2021boolean]. -/
 theorem sixth_moment_bit_cutoff (r : ℝ) (hr : 0 ≤ r) :
     (∀ a b : ℝ, ((a+r*b)^6+(a-r*b)^6)/2 ≤ (((a+b)^2+(a-b)^2)/2)^3) ↔
       r ≤ 1/sqrt 5 := by
