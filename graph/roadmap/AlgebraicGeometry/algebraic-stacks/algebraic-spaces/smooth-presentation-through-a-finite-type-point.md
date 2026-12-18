@@ -1,4 +1,4 @@
-# Smooth presentation through a finite-type point
+# Smooth chart through a finite-type point
 
 Let $S$ be a locally Noetherian scheme, and let $F : (\mathrm{Sch}/S)_{\mathrm{fppf}}^{\mathrm{opp}} \to \mathrm{Set}$ be a [functor](../../../CategoryTheory/categories-and-functors/functor.md) on the big [fppf](../../grothendieck-topologies/fppf-topology-on-schemes.md) site whose diagonal is representable by [algebraic spaces](algebraic-space-fppf-sheaf-definition.md). Let $k$ be a finite-type field over $S$, let $x_0 \in F(\operatorname{Spec}(k))$, and let $s \in S$ be the image of $\operatorname{Spec}(k) \to S$. Assume that $\mathcal{O}_{S,s}$ is a G-ring and that $F$ satisfies the following five conditions:
 

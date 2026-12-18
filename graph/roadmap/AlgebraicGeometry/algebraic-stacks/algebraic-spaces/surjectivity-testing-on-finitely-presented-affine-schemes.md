@@ -1,4 +1,4 @@
-# Surjectivity testing on finitely presented affine schemes
+# Surjectivity testing on affine schemes locally of finite presentation
 
 Let $S$ be a scheme, let $F : (\mathrm{Sch}/S)_{\mathrm{fppf}}^{\mathrm{opp}} \to \mathrm{Set}$ be a limit-preserving [functor](../../../CategoryTheory/categories-and-functors/functor.md) on the big [fppf](../../grothendieck-topologies/fppf-topology-on-schemes.md) site, and let $U$ be an $S$-scheme. Limit preservation means that for every directed inverse system of affine $S$-schemes with limit $T = \varprojlim_i T_i$, the canonical map $\varinjlim_i F(T_i) \to F(T)$ is [bijective](../../../SetTheory/sets-functions-relations/functions-composition-and-inverses/bijective-function.md). Let $f : U \to F$ be a smooth morphism representable by [algebraic spaces](algebraic-space-fppf-sheaf-definition.md).
 
