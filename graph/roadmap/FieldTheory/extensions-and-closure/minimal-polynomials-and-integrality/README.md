@@ -13,6 +13,7 @@
 Related field-extension pages: [Minimal polynomial of an algebraic element](../algebraic-extensions-and-degree/minimal-polynomial.md), [The quotient by a monic irreducible polynomial is a field of degree equal to its degree](../algebraic-extensions-and-degree/quotient-by-irreducible-polynomial-degree.md), [A simple algebraic extension is the polynomial ring modulo the minimal polynomial](../algebraic-extensions-and-degree/simple-algebraic-extension-as-quotient.md), and [The degree of a simple algebraic extension is the degree of the minimal polynomial](../algebraic-extensions-and-degree/degree-of-simple-algebraic-extension.md).
 
 ## Minimal polynomials
+- [Minimal polynomial degree and module generators](minimal-polynomial-degree-and-module-generators/README.md)
 
 - [Conjugate elements and their minimal polynomials](conjugate-elements-and-their-minimal-polynomials/README.md)
 - [Integrality via a lift of the minimal polynomial](is-integral-iff-mem-lifts.md)
