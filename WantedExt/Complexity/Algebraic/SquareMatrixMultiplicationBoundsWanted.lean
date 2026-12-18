@@ -13,6 +13,7 @@ public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBounds
 public import CSLibExt.Complexity.Algebraic.StrassenCircuit
 public import Mathlib.Algebra.CharP.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsBiniCapovaniRomaniLotti1979Upper
 
 /-!
 # Square matrix-multiplication exponent: source-bound requests
@@ -69,16 +70,6 @@ theorem_wanted pan1978Upper :
     ∀ (F : Type u) [Field F],
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal (Real.log 143640 / Real.log 70)
-
-/-- **Bini–Capovani–Romani–Lotti bound on the square exponent.** For every field $F$, the square
-matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 3 \log_{12} 10$.
-
-Source: C15a [BCRL1979, B1980], the `3 log₁₂ 10` approximate-algorithm bound. -/
-theorem_wanted biniCapovaniRomaniLotti1979Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal (3 * (Real.log 10 / Real.log 12))
 
 /-- **Pan's 1979 bound on the matrix multiplication exponent.** For every field $F$, the square
 matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
