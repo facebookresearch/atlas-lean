@@ -41,8 +41,9 @@ optimal revenue for every product law of `n` independent item values.
 * `Menu.revenue_eq_of_offers_eq`, `iSup_lintegral_price_tieRule_eq_menuRevenue`: the revenue of
   a menu depends only on its offers, and bounded-menu revenue does not depend on how ties are
   broken.
-* `menuRevenue_pi_eq_top`, `exists_monopolyRevenue_eq_top`, `Menu.revenue_lt_top`: these suprema
-  can be infinite for a product law, and then no finite menu attains them.
+* `menuRevenue_pi_eq_top`, `optimalRevenue_pi_eq_top`, `exists_monopolyRevenue_eq_top`,
+  `Menu.revenue_lt_top`: these suprema can be infinite for a product law of independent item
+  values, and then no finite menu attains `menuRevenue μ m` for `m ≥ 1`.
 * `IsEnoughMenuSize.mono`, `revenueApproximationComplexity_le_iff`,
   `revenueApproximationComplexity_eq_top_iff`, `isLeast_revenueApproximationComplexity`: when
   some menu size is enough, `C(n, ε)` is the least real menu size that is enough, a natural
@@ -100,10 +101,10 @@ private theorem price_select_eq_of_offers_eq {M N : Menu ι} (h : M.offers = N.o
 
 /-- **The revenue of a menu depends only on its offers.** Let $\mu$ be a measure on
 $\mathbb{R}_{\ge 0}^\iota$ and $M$ a finite set of outcomes $(x; p) \in [0,1]^\iota \times
-\mathbb{R}_{\ge 0}$. Any two measurable choices in which every type $v$ takes an option of greatest
-utility $\sum_i x_i v_i - p$ among $M$ and opting out (utility $0$, price $0$), with ties broken
-toward the higher price, charge every type the same price, so the integrals of the price paid
-against $\mu$ agree, however ties between options of equal utility and equal price are broken.
+\mathbb{R}_{\ge 0}$. For any two measurable choices in which every type $v$ takes an option of
+greatest utility $\sum_i x_i v_i - p$ among $M$ and opting out (utility $0$, price $0$), with ties
+broken toward the higher price, the integrals of the price paid against $\mu$ agree, however ties
+between options of equal utility and equal price are broken.
 
 Source: derived here. -/
 theorem Menu.revenue_eq_of_offers_eq {M N : Menu ι} (h : M.offers = N.offers)
@@ -201,8 +202,7 @@ private theorem utility_map_scaleOffer (a : ℝ≥0) (v : Valuation ι) (c : Opt
 /-- Scaling every price by `a < 1` makes every utility-maximizing choice cost at least `a` times
 the price-maximizing choice of the original menu. -/
 private theorem mul_price_select_le_of_scale [DecidableEq (Offer ι)] (M : Menu ι) {a : ℝ≥0}
-    (ha : a < 1)
-    (v : Valuation ι) {c : Option (Offer ι)}
+    (ha : a < 1) (v : Valuation ι) {c : Option (Offer ι)}
     (hc : Available (M.offers.image (scaleOffer a)) c)
     (hmax : ∀ d, Available (M.offers.image (scaleOffer a)) d → utility v d ≤ utility v c) :
     a * price (M.select v) ≤ price c := by
@@ -230,26 +230,30 @@ private theorem mul_price_select_le_of_scale [DecidableEq (Offer ι)] (M : Menu 
   rw [price_map_scaleOffer]
   exact mul_le_mul_of_nonneg_left (by exact_mod_cast hp) zero_le
 
+open scoped Classical in
 /-- **Bounded-menu revenue does not depend on how ties are broken.** Let $\mu$ be a measure on
 $\mathbb{R}_{\ge 0}^\iota$ and $m \in \mathbb{N}$. Let a rule assign to every finite set $S$ of
 outcomes $(x; p) \in [0,1]^\iota \times \mathbb{R}_{\ge 0}$ and every type $v$ an option of
 greatest utility $\sum_i x_i v_i - p$ among $S$ and opting out (utility $0$, price $0$), with ties
-broken in any way, measurable or not. The supremum over $|S| \le m$ of the integral against $\mu$
-of the price this rule charges equals $\mathrm{Rev}_m(\mu)$, the same supremum with ties broken
-toward the higher price, taken over measurable choices.
+broken in any way, measurable or not. The supremum, over the sets $S$ with at most $m$ outcomes
+other than the null entry $(\vec 0; 0)$, of the integral against $\mu$ of the price this rule
+charges equals $\mathrm{Rev}_m(\mu)$: the supremum, over finite sets $M$ of at most $m$ outcomes
+and measurable choices in which every type takes an option of greatest utility among $M$ and
+opting out, with ties broken toward the higher price, of the integral of the price paid.
 
 Source: [M. Babaioff, Y. A. Gonczarowski and N. Nisan, *The Menu-Size Complexity of Revenue
-Approximation* (Appendix B.2)][babaioff2021menusize], which states it for menu sizes $C \ge 1$,
-for $\mathrm{Rev}_C$ and for the unrestricted revenue over menus of outcomes. -/
+Approximation* (Appendix B.2)][babaioff2021menusize], which states it for $\mathrm{Rev}_C$ with
+$C \ge 1$ and for $\mathrm{Rev}$, both taken over menus of outcomes. -/
 theorem iSup_lintegral_price_tieRule_eq_menuRevenue
     (rule : Finset (Offer ι) → Valuation ι → Option (Offer ι))
     (hrule : ∀ S v, Available S (rule S v) ∧
       ∀ d, Available S d → utility v d ≤ utility v (rule S v))
     (μ : Measure (Valuation ι)) (m : ℕ) :
-    ⨆ (S : Finset (Offer ι)) (_ : S.card ≤ m), ∫⁻ v, (price (rule S v) : ℝ≥0∞) ∂μ =
-      menuRevenue μ m := by
+    ⨆ (S : Finset (Offer ι)) (_ : (S.erase outsideOffer).card ≤ m),
+        ∫⁻ v, (price (rule S v) : ℝ≥0∞) ∂μ = menuRevenue μ m := by
   apply le_antisymm
-  · refine iSup₂_le fun S hS => ?_
+  · rw [menuRevenue_eq_iSup_card_erase_outsideOffer]
+    refine iSup₂_le fun S hS => ?_
     obtain ⟨N, hN⟩ := exists_menu_with_offers S
     refine le_trans (lintegral_mono fun v => ?_) (le_iSup₂_of_le N (hN ▸ hS) le_rfl)
     have hc := N.isChoice v
@@ -260,9 +264,8 @@ theorem iSup_lintegral_price_tieRule_eq_menuRevenue
   · refine iSup₂_le fun M hM => ENNReal.le_of_forall_lt_one_mul_le fun a ha => ?_
     lift a to ℝ≥0 using ha.ne_top
     have ha' : a < 1 := by exact_mod_cast ha
-    classical
     let S := M.offers.image (scaleOffer a)
-    refine le_iSup₂_of_le S (Finset.card_image_le.trans hM) ?_
+    refine le_iSup₂_of_le S (Finset.card_erase_le.trans (Finset.card_image_le.trans hM)) ?_
     rw [Menu.revenue, ← lintegral_const_mul' _ _ ENNReal.coe_ne_top]
     refine lintegral_mono fun v => ?_
     rw [← ENNReal.coe_mul]
@@ -284,45 +287,52 @@ theorem Menu.revenue_lt_top (M : Menu ι) (μ : Measure (Valuation ι)) [IsFinit
   exact ENNReal.sum_lt_top.mpr fun e _ =>
     ENNReal.mul_lt_top ENNReal.coe_lt_top (measure_lt_top μ _)
 
-/-- **Infinite bounded-menu and optimal revenue for a product law.** Let $\iota$ be a nonempty
-finite set of items and $\nu$ a probability distribution on $\mathbb{R}_{\ge 0}$ whose monopoly
-revenue $\sup_{t \ge 0} t \cdot \nu([t, \infty))$ is infinite, and let $\nu^\iota$ be the law of
-independent item values with distribution $\nu$ each. Then $\mathrm{Rev}_m(\nu^\iota) = \infty$
-for every $m \ge 1$, where $\mathrm{Rev}_m$ is the supremum, over finite sets $M$ of at most $m$
-outcomes $(x; p) \in [0,1]^\iota \times \mathbb{R}_{\ge 0}$ and measurable choices in which every
-type $v$ takes an option of greatest utility $\sum_i x_i v_i - p$ among $M$ and opting out
-(utility $0$, price $0$), with ties broken toward the higher price, of the integral of the price
-paid. Also $\mathrm{Rev}(\nu^\iota) = \infty$, the supremum of $\int \max(p, 0)\, d\nu^\iota$
-over pairs of Borel measurable maps $x : \mathbb{R}_{\ge 0}^\iota \to [0,1]^\iota$ and
-$p : \mathbb{R}_{\ge 0}^\iota \to \mathbb{R}$ such that every type $v$ weakly prefers
-$(x(v); p(v))$ to every $(x(w); p(w))$ and to opting out. Every finite menu earns a finite
-integral of the price paid, so no finite menu attains $\mathrm{Rev}_m(\nu^\iota)$ for $m \ge 1$.
+/-- **Infinite bounded-menu revenue for a product law.** Let $\iota$ be a nonempty finite set of
+items and $\nu$ a probability distribution on $\mathbb{R}_{\ge 0}$ whose monopoly revenue
+$\sup_{t \ge 0} t \cdot \nu([t, \infty))$ is infinite, and let $\nu^\iota$ be the law of
+independent item values with distribution $\nu$ each. For every $m \ge 1$,
+$\mathrm{Rev}_m(\nu^\iota) = \infty$: the supremum, over finite sets $M$ of at most $m$ outcomes
+$(x; p) \in [0,1]^\iota \times \mathbb{R}_{\ge 0}$ and measurable choices in which every type $v$
+takes an option of greatest utility $\sum_i x_i v_i - p$ among $M$ and opting out (utility $0$,
+price $0$), with ties broken toward the higher price, of the integral of the price paid against
+$\nu^\iota$, is infinite.
 
 Source: derived here. -/
 theorem menuRevenue_pi_eq_top [Nonempty ι] (ν : Measure ℝ≥0) [IsProbabilityMeasure ν]
-    (hν : monopolyRevenue ν = ∞) :
-    (∀ m, 1 ≤ m → menuRevenue (Measure.pi fun _ : ι => ν) m = ∞) ∧
-      MeasurableSellingMechanism.optimalRevenue (additiveValue (ι := ι))
-        (Measure.pi fun _ : ι => ν) = ∞ ∧
-      ∀ M : Menu ι, M.revenue (Measure.pi fun _ : ι => ν) < ∞ := by
+    (hν : monopolyRevenue ν = ∞) {m : ℕ} (hm : 1 ≤ m) :
+    menuRevenue (Measure.pi fun _ : ι => ν) m = ∞ := by
   obtain ⟨i⟩ := ‹Nonempty ι›
-  have hone : menuRevenue (Measure.pi fun _ : ι => ν) 1 = ∞ := by
-    rw [menuRevenue_one, ← top_le_iff, ← hν]
-    unfold monopolyRevenue bundleRevenue
-    refine iSup_le fun t => le_iSup_of_le t ?_
-    -- Posting `t` for the bundle sells whenever item `i` alone is worth `t`.
-    have hsub : Function.eval i ⁻¹' Ici t ⊆ {v : Valuation ι | t ≤ bundleValue v} := by
-      intro v hv
-      have h := Finset.single_le_sum (f := fun j => v j) (fun j _ => zero_le) (Finset.mem_univ i)
-      exact le_trans hv h
-    have hmeas := (measurePreserving_eval (fun _ : ι => ν) i).measure_preimage (s := Ici t)
-      measurableSet_Ici.nullMeasurableSet
-    change (t : ℝ≥0∞) * ν (Ici t) ≤
-      (t : ℝ≥0∞) * (Measure.pi fun _ : ι => ν) {v | t ≤ bundleValue v}
-    rw [← hmeas]
-    exact mul_le_mul_right (measure_mono hsub) _
-  refine ⟨fun m hm => top_unique (hone ▸ menuRevenue_mono _ hm), ?_, fun M => M.revenue_lt_top _⟩
-  exact top_unique (hone ▸ menuRevenue_le_optimalRevenue _ 1)
+  refine top_unique (le_trans ?_ (menuRevenue_mono _ hm))
+  rw [menuRevenue_one, ← hν]
+  unfold monopolyRevenue bundleRevenue
+  refine iSup_le fun t => le_iSup_of_le t ?_
+  -- Posting `t` for the bundle sells whenever item `i` alone is worth `t`.
+  have hsub : Function.eval i ⁻¹' Ici t ⊆ {v : Valuation ι | t ≤ bundleValue v} := by
+    intro v hv
+    have h := Finset.single_le_sum (f := fun j => v j) (fun j _ => zero_le) (Finset.mem_univ i)
+    exact le_trans hv h
+  have hmeas := (measurePreserving_eval (fun _ : ι => ν) i).measure_preimage (s := Ici t)
+    measurableSet_Ici.nullMeasurableSet
+  change (t : ℝ≥0∞) * ν (Ici t) ≤
+    (t : ℝ≥0∞) * (Measure.pi fun _ : ι => ν) {v | t ≤ bundleValue v}
+  rw [← hmeas]
+  exact mul_le_mul_right (measure_mono hsub) _
+
+/-- **Infinite optimal revenue for a product law.** Let $\iota$ be a nonempty finite set of items
+and $\nu$ a probability distribution on $\mathbb{R}_{\ge 0}$ whose monopoly revenue
+$\sup_{t \ge 0} t \cdot \nu([t, \infty))$ is infinite, and let $\nu^\iota$ be the law of
+independent item values with distribution $\nu$ each. Then $\mathrm{Rev}(\nu^\iota) = \infty$:
+the supremum of $\int \max(p, 0)\, d\nu^\iota$ over pairs of Borel measurable maps
+$x : \mathbb{R}_{\ge 0}^\iota \to [0,1]^\iota$ and $p : \mathbb{R}_{\ge 0}^\iota \to \mathbb{R}$
+such that every type $v$ weakly prefers $(x(v); p(v))$ to every $(x(w); p(w))$ and to opting
+out, $\sum_i x_i(v) v_i - p(v) \ge 0$, is infinite.
+
+Source: derived here. -/
+theorem optimalRevenue_pi_eq_top [Nonempty ι] (ν : Measure ℝ≥0) [IsProbabilityMeasure ν]
+    (hν : monopolyRevenue ν = ∞) :
+    MeasurableSellingMechanism.optimalRevenue (additiveValue (ι := ι))
+      (Measure.pi fun _ : ι => ν) = ∞ :=
+  top_unique ((menuRevenue_pi_eq_top ν hν le_rfl).ge.trans (menuRevenue_le_optimalRevenue _ 1))
 
 /-- **A distribution with infinite monopoly revenue.** There is a probability distribution $\nu$
 on $\mathbb{R}_{\ge 0}$ with $\sup_{t \ge 0} t \cdot \nu([t, \infty)) = \infty$.
@@ -422,9 +432,11 @@ variable {n : ℕ} {ε : ℝ}
 $\varepsilon$, so is $D$. Here $C$ is enough when
 $\max(1 - \varepsilon, 0) \cdot \mathrm{Rev}(F) \le \mathrm{Rev}_{\lfloor C \rfloor}(F)$ in
 $[0, \infty]$ for every product $F$ of $n$ probability distributions on $\mathbb{R}_{\ge 0}$, with
-$\mathrm{Rev}_m$ the supremal revenue of finite menus with at most $m$ entries besides opting out
-(ties broken toward the higher price) and $\mathrm{Rev}$ the supremal revenue of measurable
-incentive-compatible and individually rational mechanisms.
+$\mathrm{Rev}_m(F)$ the supremum of the expected price paid over finite menus of at most $m$
+outcomes $(x; p) \in [0,1]^n \times \mathbb{R}_{\ge 0}$ besides opting out, every type $v$ taking
+an option of greatest utility $\sum_i x_i v_i - p$ with ties broken toward the higher price, and
+$\mathrm{Rev}(F)$ the supremum of $\int \max(p, 0)\, dF$ over measurable incentive-compatible and
+individually rational mechanisms with allocations $x(v) \in [0,1]^n$ and real payments $p(v)$.
 
 Source: derived here. -/
 theorem IsEnoughMenuSize.mono {C D : ℝ≥0} (hCD : C ≤ D) (hC : IsEnoughMenuSize n ε C) :
@@ -452,9 +464,12 @@ enough for $n$ items and loss $\varepsilon$, that is,
 $\max(1 - \varepsilon, 0) \cdot \mathrm{Rev}(F) \le \mathrm{Rev}_{\lfloor C \rfloor}(F)$ in
 $[0, \infty]$ for every product $F$ of $n$ probability distributions on $\mathbb{R}_{\ge 0}$.
 Here $C(n, \varepsilon)$ is the least natural number that is enough, or $\infty$ if there is none,
-$\mathrm{Rev}_m$ is the supremal revenue of finite menus with at most $m$ entries besides opting
-out (ties broken toward the higher price) and $\mathrm{Rev}$ the supremal revenue of measurable
-incentive-compatible and individually rational mechanisms.
+$\mathrm{Rev}_m(F)$ is the supremum of the expected price paid over finite menus of at most $m$
+outcomes $(x; p) \in [0,1]^n \times \mathbb{R}_{\ge 0}$ besides opting out, every type $v$ taking
+an option of greatest utility $\sum_i x_i v_i - p$ with ties broken toward the higher price, and
+$\mathrm{Rev}(F)$ is the supremum of $\int \max(p, 0)\, dF$ over measurable incentive-compatible
+and individually rational mechanisms with allocations $x(v) \in [0,1]^n$ and real payments
+$p(v)$.
 
 Source: derived here. -/
 theorem revenueApproximationComplexity_le_iff {C : ℝ≥0} :
@@ -465,11 +480,14 @@ theorem revenueApproximationComplexity_le_iff {C : ℝ≥0} :
 loss $\varepsilon \in \mathbb{R}$, $C(n, \varepsilon) = \infty$ if and only if no real menu size
 $C \ge 0$ is enough for $n$ items and loss $\varepsilon$. Here $C$ is enough when
 $\max(1 - \varepsilon, 0) \cdot \mathrm{Rev}(F) \le \mathrm{Rev}_{\lfloor C \rfloor}(F)$ in
-$[0, \infty]$ for every product $F$ of $n$ probability distributions on $\mathbb{R}_{\ge 0}$,
-$\mathrm{Rev}_m$ is the supremal revenue of finite menus with at most $m$ entries besides opting
-out (ties broken toward the higher price), $\mathrm{Rev}$ the supremal revenue of measurable
-incentive-compatible and individually rational mechanisms, and $C(n, \varepsilon)$ the least
-natural number that is enough, or $\infty$ if there is none.
+$[0, \infty]$ for every product $F$ of $n$ probability distributions on $\mathbb{R}_{\ge 0}$; here
+$\mathrm{Rev}_m(F)$ is the supremum of the expected price paid over finite menus of at most $m$
+outcomes $(x; p) \in [0,1]^n \times \mathbb{R}_{\ge 0}$ besides opting out, every type $v$ taking
+an option of greatest utility $\sum_i x_i v_i - p$ with ties broken toward the higher price,
+$\mathrm{Rev}(F)$ is the supremum of $\int \max(p, 0)\, dF$ over measurable incentive-compatible
+and individually rational mechanisms with allocations $x(v) \in [0,1]^n$ and real payments
+$p(v)$, and $C(n, \varepsilon)$ is the least natural number that is enough, or $\infty$ if there is
+none.
 
 Source: derived here. -/
 theorem revenueApproximationComplexity_eq_top_iff :
@@ -485,10 +503,12 @@ natural number $C(n, \varepsilon)$ is the least real $C \ge 0$ that is enough fo
 loss $\varepsilon$: $\max(1 - \varepsilon, 0) \cdot \mathrm{Rev}(F) \le
 \mathrm{Rev}_{\lfloor C \rfloor}(F)$ in $[0, \infty]$ for every product $F$ of $n$ probability
 distributions on $\mathbb{R}_{\ge 0}$. Here $C(n, \varepsilon)$ is the least natural number that
-is enough, or $\infty$ if there is none, $\mathrm{Rev}_m$ is the supremal revenue of finite menus
-with at most $m$ entries besides opting out (ties broken toward the higher price) and
-$\mathrm{Rev}$ the supremal revenue of measurable incentive-compatible and individually rational
-mechanisms.
+is enough, or $\infty$ if there is none, $\mathrm{Rev}_m(F)$ is the supremum of the expected price
+paid over finite menus of at most $m$ outcomes $(x; p) \in [0,1]^n \times \mathbb{R}_{\ge 0}$
+besides opting out, every type $v$ taking an option of greatest utility $\sum_i x_i v_i - p$ with
+ties broken toward the higher price, and $\mathrm{Rev}(F)$ is the supremum of
+$\int \max(p, 0)\, dF$ over measurable incentive-compatible and individually rational mechanisms
+with allocations $x(v) \in [0,1]^n$ and real payments $p(v)$.
 
 Source: derived here. -/
 theorem isLeast_revenueApproximationComplexity (h : revenueApproximationComplexity n ε ≠ ⊤) :
