@@ -16,9 +16,9 @@ public import Mathlib.Data.Fintype.Basic
 /-!
 # MULTI-MODE RCPSP FEASIBILITY (NONRENEWABLE RESOURCES): definitions
 
-These are the definitions that the `theorem_wanted` statements of
-`WantedExt.Complexity.NPComplete.MultiModeRcpspFeasibilityWanted` use, moved here from that module
-so that their proofs can import them from `CSLibExt`.
+These are the definitions that the statements of
+`CSLibExt.Complexity.NPComplete.MultiModeRcpspFeasibilityMemNP` and
+`CSLibExt.Complexity.NPComplete.MultiModeRcpspFeasibilityHardness` use.
 
 INSTANCE: `K ≥ 2` nonrenewable resources with availabilities `R_1, …, R_K`, and activities
 `1, …, J`, each with a nonempty finite set of execution modes; mode `m` of activity `j`
