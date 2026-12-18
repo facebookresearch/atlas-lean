@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.Biology.HaplotypeAssemblyCoverageWanted
+public import Domains.Biology.ComputationalBiology.HaplotypeAssemblyFixedCoverage
 public import Mathlib.Algebra.Polynomial.Basic
 public import Mathlib.Data.ZMod.Basic
 public import Mathlib.Data.Finset.Lattice.Fold
