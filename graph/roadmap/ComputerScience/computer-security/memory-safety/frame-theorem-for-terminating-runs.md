@@ -9,6 +9,7 @@ The extra state $s_2$ is untouched, and the result differs from $s'_1$ only by r
 ## Depends on
 
 - [Syntax and semantics of the memory-safe language](syntax-and-semantics-of-the-memory-safe-language.md)
+- [State operations for the memory-safety frame theorems](state-operations-for-frame-theorems.md)
 
 ## Proof depends on
 

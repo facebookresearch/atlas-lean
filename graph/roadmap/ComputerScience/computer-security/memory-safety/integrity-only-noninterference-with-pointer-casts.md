@@ -10,6 +10,7 @@ terminating run, although its contents may now influence the rest of the result.
 ## Depends on
 
 - [Syntax and semantics of the memory-safe language](syntax-and-semantics-of-the-memory-safe-language.md)
+- [State operations for the memory-safety frame theorems](state-operations-for-frame-theorems.md)
 
 ## Sources
 
