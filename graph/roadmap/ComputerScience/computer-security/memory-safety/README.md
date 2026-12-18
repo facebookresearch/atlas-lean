@@ -9,7 +9,7 @@ absent even from pointers stored in the current state.
 - [Expressions and commands of the memory-safe language](expressions-and-commands.md)
 - [Expression evaluation in the memory-safe language](expression-evaluation.md)
 - [State operations for the memory-safety frame theorems](state-operations-for-frame-theorems.md)
-- [Syntax and semantics of the memory-safe language](syntax-and-semantics-of-the-memory-safe-language.md)
+- [Command evaluation in the memory-safe language](command-evaluation.md)
 
 ## Extending the initial state
 
