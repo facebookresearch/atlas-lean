@@ -20,7 +20,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 import MathlibExt.Probability.Statistics.LinearModel.ResidualVarianceUnbiased
 
 /-!
-# Second-moment matrix of activity profiles and linear decodability
+# Second-moment matrix and linear decodability
 
 An activity matrix `U` with `K` rows and `P` columns holds the activity of `P` measurement
 channels (neurons or voxels) in `K` experimental conditions: row `i` is the activity pattern of
