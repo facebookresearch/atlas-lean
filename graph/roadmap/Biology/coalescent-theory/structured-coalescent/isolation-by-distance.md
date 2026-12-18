@@ -4,6 +4,10 @@ This page covers isolation by distance: the decay of genetic similarity with geo
 
 This target is distinct from the exact stationary identity by descent of the circular stepping-stone model.
 
+## Proof depends on
+
+- [Structured coalescent for n lineages with a general migration matrix](structured-coalescent-for-n-lineages-with-a-gene.md)
+
 ## Expansion
 
 Fix from a source the model of lineage motion, the mutation and the dimension, then state and prove the identity-by-descent formula through the Green kernel and its dependence on the dimension, each as a page of its own.
