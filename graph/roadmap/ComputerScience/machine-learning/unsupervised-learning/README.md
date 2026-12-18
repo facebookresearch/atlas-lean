@@ -12,9 +12,12 @@ Structure in unlabelled data: k-means, single-linkage hierarchical clustering, a
 - [Shared Gaussian scores for matched views](shared-gaussian-scores-for-matched-views/README.md)
 - [Single-linkage hierarchical clustering](single-linkage-hierarchical-clustering/README.md)
 - [Successive projection algorithm](successive-projection-algorithm/README.md)
-- [Lloyd assignment stabilization under an explicit tie rule](lloyd-assignment-stabilization-under-an-explicit-tie-rule.md)
+- [Lloyd iteration with least-index tie-breaking](lloyd-least-index-ties.md)
+- [Lloyd assignments stabilize under strict descent](lloyd-strict-descent.md)
+- [Lloyd assignments stabilize with least-index tie-breaking](lloyd-least-index-stabilization.md)
 - [Lloyd cost is eventually constant](lloyd-cost-is-eventually-constant.md)
 
 ## Related topics
 
+- [Run of Lloyd's algorithm](k-means-clustering/is-run.md) allows arbitrary ties and resets the centres of empty clusters to zero. The corresponding cost result is [The cost along every run is eventually constant](k-means-clustering/exists-cost-const.md).
 - [Graph Laplacians and Cheeger's inequality](../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/README.md): spectral clustering and Laplacian eigenmaps embed the data with the bottom nontrivial eigenvectors of a graph Laplacian, which minimise the total squared edge length (Hall's spectral drawing theorem), and Cheeger's inequality explains why a sweep cut of the second eigenvector is a good partition.
