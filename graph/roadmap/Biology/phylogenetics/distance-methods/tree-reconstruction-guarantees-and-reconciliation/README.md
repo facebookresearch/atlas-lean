@@ -10,3 +10,7 @@ Consistency and sequence-length guarantees for reconstructing trees from sequenc
 - [The depth of uniform random trees and of Yule–Harding trees](depth-of-uniform-and-yule-harding-trees.md)
 - [Almost all binary trees are reconstructed from polylogarithmically many sites](almost-all-binary-trees-from-polylogarithmically-many-sites.md)
 - [Steel's conjecture: logarithmic sequence length below the Kesten–Stigum threshold](steels-conjecture-o-log-n-sequence-length-suffices-below-the-kesten-st.md)
+- [The CFN probability law on a tree](cfn-tree-law.md)
+- [The discretized CFN branch model](cfn-delta-branch-model.md)
+- [Recursive majority recovers the CFN root with a depth-uniform advantage](cfn-recursive-majority-root-recovery.md)
+- [Accuracy of the CFN estimator for short leaf distances](cfn-short-leaf-distance-accuracy.md)
