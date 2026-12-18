@@ -4,7 +4,7 @@ For a natural number $p$, start with the first-order field axioms in the ring la
 
 ## Idea
 
-For positive prime characteristic one equation suffices. Characteristic zero is expressed by ruling out all the prime characteristics, one sentence at a time.
+The field with two elements satisfies the sentence saying $1+1=0$. It therefore fails the characteristic-zero theory at the prime two, without needing to test any of the other prime sentences.
 
 ## Statements
 
