@@ -14,11 +14,16 @@ It is likewise undecidable whether a finite $F^*$-inverse monoid is strongly $F^
 
 ## Proof depends on
 
+
 - [Developability of finite permutoids and rigid pseudogroups is undecidable](../../permutation-groups/permutoids-and-developability/permutoid-developability-undecidable.md)
+- [Finite developments of rigid pseudogroups characterize strong E*-unitarity](../algorithmic-problems-for-finite-semigroups/rigid-pseudogroup-finite-development.md)
+- [Faithful finite developments characterize strong F*-inverseness for rigid pseudogroups](../algorithmic-problems-for-finite-semigroups/rigid-pseudogroup-faithful-development.md)
+- [A common domain point makes every finite development faithful](../algorithmic-problems-for-finite-semigroups/common-point-faithful-development.md)
+- [Strong F*-inverseness over finite groups characterizes finite F-inverse Rees quotients](../algorithmic-problems-for-finite-semigroups/strong-f-inverse-finite-rees-quotient.md)
 
 ## Expansion
 
-A finite rigid pseudogroup is an inverse monoid of partial bijections of a finite set; it is developable exactly when it is strongly $E^*$-unitary over finite groups, and it has a faithful development exactly when it is strongly $F^*$-inverse over finite groups. The rigid pseudogroups produced in the proof of undecidability of finite developments have all maximal elements with the same domain, so developability and faithful developability agree for them, giving clauses 1 and 2; a proposition on ideals gives clause 3.
+The first clause uses the existing undecidability of finite developability for rigid pseudogroups and Proposition A.3: the partial bijections form a finite inverse monoid with zero, and rigidity is exactly the $F^*$-inverse condition in the restriction order. For the second clause, Proposition A.3 identifies faithful finite developability with strong $F^*$-inverseness over finite groups. The remaining step is to justify that the rigid pseudogroups used in the undecidability reduction have a point in the domain of every nonempty maximal map, so that finite developability implies faithful finite developability on those inputs. The discussion before Theorem A.7 asserts equality of maximal domains, but read literally for all maximal maps this would make every maximal map total, since the identity is maximal and has domain $X$. The common-point criterion needs only a point shared by the nonidentity maximal maps, not equality with the identity's domain. Once the second clause follows, Proposition A.2 gives the third by characterizing strong $F^*$-inverseness over finite groups as representability by a Rees quotient of a finite $F$-inverse monoid.
 
 ## Sources
 
