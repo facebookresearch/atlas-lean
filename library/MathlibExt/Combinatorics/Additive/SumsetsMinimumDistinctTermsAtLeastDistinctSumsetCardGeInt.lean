@@ -18,8 +18,8 @@ import MathlibExt.Combinatorics.Additive.NathansonRestrictedSumset
 /-!
 # Lower bound and inverse theorem for sums with at least `r` distinct terms in `ℤ`
 
-For a nonempty finite set `A` of integers with `|A| = k` and natural numbers `r, h` with
-`1 ≤ r ≤ k`, `r ≤ h` and `2 ≤ h`, the set `h^{(≥ r)} A` of sums of `h` elements of `A` with at
+For a finite set `A` of integers with `|A| = k` and natural numbers `r, h` with
+`1 ≤ r ≤ k`, `r ≤ h` and `2 ≤ h` (so `A` is nonempty), the set `h^{(≥ r)} A` of sums of `h` elements of `A` with at
 least `r` distinct terms has at least `h * (k - 1) - r * (r - 1) + 1` elements. If equality
 holds and either `2 ≤ k` and `r + 2 ≤ h`, or `5 ≤ k`, `2 ≤ r ≤ k - 2` and `h ∈ {r, r + 1}`,
 then `A` is an arithmetic progression of length `k`.
