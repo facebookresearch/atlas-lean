@@ -19,13 +19,24 @@ Within the class of all finite presentations, both problems are unsolvable, as a
 
 ## Proof depends on
 
+
 - [Halting is undecidable](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 - [Finiteness, abelianness, solvability, freeness and solvability of the word problem are undecidable for finite presentations](../markov-properties-of-finite-presentations/standard-properties-of-finite-presentations-undecidable.md)
 - [Triviality of finitely presented groups is undecidable](../markov-properties-of-finite-presentations/triviality-of-finite-presentations-undecidable.md)
+- [Groups with no nontrivial finite quotients](nfq-group.md)
+- [The mapping torus of a group automorphism](automorphism-mapping-torus.md)
+- [An isomorphism criterion for mapping tori over the same group](mapping-torus-isomorphism-criterion.md)
+- [Finite-index subgroups of mapping tori with NFQ base](finite-index-subgroups-of-nfq-tori.md)
 
 ## Expansion
 
-The constructions use NFQ groups (groups whose only finite quotient is trivial) with trivial center. For the first, the source constructs such a group $A_1$ with solvable word problem and a recursively enumerable set of words whose torsion problem in $A_1$ is unsolvable (Proposition 3.2); for the second, a group $A_2$ and a recursively enumerable set of elements of order at most two whose word problem in $A_2$ is unsolvable (Proposition 3.3). Encoding the words $z_i$ into a recursive family of finite presentations built from $A_1$, respectively $A_2$, makes commensurability, respectively isomorphism, of members of the family equivalent to the undecidable question while keeping the other problem decidable. Both propositions start from a computable function with non-recursive range, applied to a central quotient of a group of P. Hall, and then embed: Proposition 3.2 by Clapham's theorem, which keeps the word problem solvable, and Proposition 3.3 by Higman's embedding theorem; both then use the embedding of finitely presented groups into NFQ groups of Proposition 3.1. A good expansion links pages for these three embedding theorems. Lemma 6.1 follows because a group is bi-Lipschitz equivalent to the trivial group exactly when it is trivial, and virtually isomorphic, commensurable or quasi-isometric to it exactly when it is finite.
+The mapping-torus pages give the isomorphism criterion and describe finite-index subgroups over an NFQ base. The encoding also needs the comparison with the untwisted torus (Corollary 2.4) and the free-product specialization (Lemma 2.5 and Corollary 2.6): when $A$ is centerless and both $A$ and $B$ are NFQ with $B\ne 1$, twisting by conjugation by an element of $A$ on the first factor of $A*B$ and fixing the second gives an isomorphism test for whether that element is the identity and a commensurability test for whether it has finite order.
+
+The inputs to these tests are the two central quotient constructions of P. Hall's group using a computable function with nonrecursive range. Proposition 3.2 requires a finitely presented centerless NFQ group $A_1$ with solvable word problem and a recursively enumerable set of words with undecidable torsion problem. Its embedding steps are Clapham's word-problem-preserving embedding and the NFQ embedding of Proposition 3.1. Proposition 3.3 requires a finitely presented centerless NFQ group $A_2$ and a recursively enumerable set of words representing elements of order at most two, with undecidable identity testing on those words. Its embedding steps are Higman's embedding theorem and the same NFQ embedding. The Hall quotient analyses and these three embedding inputs are separate proof obligations.
+
+The reductions in Section 4 require effective finite presentations for the mapping tori determined by the words $z_r$, with $z_0$ the empty word. In the first family, adjoining the cyclic direct factor of order $r+1$ distinguishes the isomorphism types through their abelianizations without changing commensurability; the proof must also establish uniform solvability of the word problem and reduce torsion testing to commensurability with the untwisted member. In the second family, all twists have finite order and hence all members are commensurable; comparison with the untwisted member for isomorphism detects whether $z_r$ represents the identity.
+
+For Lemma 6.1, the four comparisons with the trivial group give the reductions: bi-Lipschitz equivalence to the trivial group detects triviality, whereas virtual isomorphism, commensurability, and quasi-isometry to the trivial group each detect finiteness.
 
 ## Sources
 
