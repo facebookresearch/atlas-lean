@@ -43,15 +43,17 @@ the largest subtyping relation.
 `BinarySessionType L` is `RecType Empty Bool L`: there are no action heads, the choice head
 `true` marks an output selection and `false` an input branching, recursion variables are de
 Bruijn indices, and `RecType.substAt` is the capture-avoiding substitution used by unfolding.
-The labelled continuations of a choice form an ordered list.
+The labelled continuations of a choice form an ordered list. `BinarySessionType.unfoldOne` is
+the source's one-step unfolding, which also unfolds under selections and branchings, whereas
+`RecType.unfold` unfolds only a top-level $\mu$.
 
-Terms are raw syntax: the labels of a choice may repeat, and terms may have free variables and
-unguarded recursion, as the source's grammar allows. The source requires the labels of each
-choice to be pairwise distinct. Where a clause of a subtyping relation uses the continuation of
-a label, `AsyncSubtypingClauses` asks for some continuation carrying that label; when the
-labels of each choice are pairwise distinct, that continuation is unique, and it is the one the
-source uses. With this reading every binary session type, repeated labels included, is an
-asynchronous subtype of itself (`AsyncSubtype.refl`).
+Terms are raw syntax: the labels of a choice may repeat, which the source excludes, and terms
+may have free variables and unguarded recursion, which the source's grammar allows. Where a
+clause of a subtyping relation uses the continuation of a label, `AsyncSubtypingClauses` asks
+for some continuation carrying that label; when the labels of each choice are pairwise distinct,
+that continuation is unique, and it is the one the source uses. With this reading every binary
+session type, repeated labels included, is an asynchronous subtype of itself
+(`AsyncSubtype.refl`).
 
 Input contexts number their holes by natural numbers; a well-formed context numbers its holes
 $1, \dots, m$, each exactly once, so a hole numbered $0$ makes a context ill-formed.
@@ -80,8 +82,7 @@ $\mathbf{t}$, and termination $\mathbf{end}$. The labelled continuations $(l_i, 
 a selection or branching form a finite ordered list, possibly empty, whose labels need not be
 pairwise distinct. Recursion variables are de Bruijn indices ($\mu$ binds the index $0$ of its
 body), and a term may have free variables and unguarded recursion such as
-$\mu \mathbf{t}.\mathbf{t}$. The choice head is $\mathrm{true}$ for $\oplus$ and $\mathrm{false}$
-for $\&$, and there are no other actions.
+$\mu \mathbf{t}.\mathbf{t}$.
 
 Source: introduced here, for the session types of [M. Bravetti, M. Carbone and G. Zavattaro,
 *Undecidability of Asynchronous Session Subtyping* (Definition 2.1)][bravetti2017undecidability],
@@ -115,8 +116,10 @@ $\oplus\{l_i : \mathrm{unfold}^1(T_i)\}_{i \in I}$ and $\&\{l_i : T_i\}_{i \in I
 $\&\{l_i : \mathrm{unfold}^1(T_i)\}_{i \in I}$, keeping the labels and their order, and it leaves
 recursion variables and $\mathbf{end}$ unchanged.
 
-Source: [M. Bravetti, M. Carbone and G. Zavattaro, *Undecidability of Asynchronous Session
-Subtyping* (Definition 2.2)][bravetti2017undecidability]. -/
+Source: introduced here, for the one-step unfolding $\mathrm{unfold}^1$ of [M. Bravetti,
+M. Carbone and G. Zavattaro, *Undecidability of Asynchronous Session Subtyping*
+(Definition 2.2)][bravetti2017undecidability], which is defined there for session types, whose
+selections and branchings have pairwise distinct labels. -/
 def unfoldOne : BinarySessionType L → BinarySessionType L
   | .end => .end
   | .act head _ => head.elim
@@ -131,8 +134,10 @@ $\mu \mathbf{t}.T$ to $T\{\mu \mathbf{t}.T / \mathbf{t}\}$, acts componentwise o
 continuations of selections and branchings, and leaves recursion variables and $\mathbf{end}$
 unchanged.
 
-Source: [M. Bravetti, M. Carbone and G. Zavattaro, *Undecidability of Asynchronous Session
-Subtyping* (Definition 2.2)][bravetti2017undecidability]. -/
+Source: introduced here, for the one-step unfolding $\mathrm{unfold}^1$ of the continuations of
+selections and branchings in [M. Bravetti, M. Carbone and G. Zavattaro, *Undecidability of
+Asynchronous Session Subtyping* (Definition 2.2)][bravetti2017undecidability], which is defined
+there for session types, whose selections and branchings have pairwise distinct labels. -/
 def Branches.unfoldOne : Branches L → Branches L
   | .nil => .nil
   | .cons label head tail => .cons label (unfoldOne head) (Branches.unfoldOne tail)
@@ -146,8 +151,10 @@ unfolding $\mathrm{unfold}^1$ maps $\mu \mathbf{t}.T'$ to $T'\{\mu \mathbf{t}.T'
 acts componentwise on the continuations of selections and branchings, and leaves recursion
 variables and $\mathbf{end}$ unchanged.
 
-Source: [M. Bravetti, M. Carbone and G. Zavattaro, *Undecidability of Asynchronous Session
-Subtyping* (Definition 2.2)][bravetti2017undecidability]. -/
+Source: introduced here, for the $n$-unfolding of [M. Bravetti, M. Carbone and G. Zavattaro,
+*Undecidability of Asynchronous Session Subtyping* (Definition 2.2)][bravetti2017undecidability],
+which is defined there for session types, whose selections and branchings have pairwise distinct
+labels. -/
 def unfoldN : ℕ → BinarySessionType L → BinarySessionType L
   | 0, T => T
   | n + 1, T => unfoldOne (unfoldN n T)
@@ -172,7 +179,8 @@ ordered list, possibly empty, whose labels need not be pairwise distinct.
 
 Source: introduced here, for the input contexts of [M. Bravetti, M. Carbone and G. Zavattaro,
 *Undecidability of Asynchronous Session Subtyping* (Definition 2.3)][bravetti2017undecidability],
-which number holes by positive integers. -/
+which are session types with holes there, so that their labels are pairwise distinct, and whose
+holes are numbered there by positive integers. -/
 inductive InputContext (L : Type) where
   | hole (index : ℕ) : InputContext L
   | branch (branches : InputContext.Branches L) : InputContext L
@@ -183,8 +191,10 @@ labels, where an input context is a hole $[\,]^n$ numbered by a natural number $
 branching of input contexts: a finite ordered list of pairs of a label $l_i \in L$ and an input
 context $\mathcal{A}_i$, possibly empty, whose labels need not be pairwise distinct.
 
-Source: introduced here, for the input contexts of [M. Bravetti, M. Carbone and G. Zavattaro,
-*Undecidability of Asynchronous Session Subtyping* (Definition 2.3)][bravetti2017undecidability]. -/
+Source: introduced here, for the input branchings of the input contexts of [M. Bravetti,
+M. Carbone and G. Zavattaro, *Undecidability of Asynchronous Session Subtyping*
+(Definition 2.3)][bravetti2017undecidability], which are session types with holes there, so that
+their labels are pairwise distinct. -/
 inductive InputContext.Branches (L : Type) where
   | nil : InputContext.Branches L
   | cons (label : L) (head : InputContext L) (tail : InputContext.Branches L) :
@@ -203,7 +213,7 @@ with repetitions.
 
 Source: introduced here, for the holes of the input contexts of [M. Bravetti, M. Carbone and
 G. Zavattaro, *Undecidability of Asynchronous Session Subtyping*
-(Definition 2.3)][bravetti2017undecidability]. -/
+(Definition 2.3)][bravetti2017undecidability], which are numbered there by positive integers. -/
 def holes : InputContext L → List ℕ
   | .hole index => [index]
   | .branch branches => Branches.holes branches
@@ -215,7 +225,7 @@ repetitions.
 
 Source: introduced here, for the holes of the input contexts of [M. Bravetti, M. Carbone and
 G. Zavattaro, *Undecidability of Asynchronous Session Subtyping*
-(Definition 2.3)][bravetti2017undecidability]. -/
+(Definition 2.3)][bravetti2017undecidability], which are numbered there by positive integers. -/
 def Branches.holes : Branches L → List ℕ
   | .nil => []
   | .cons _ head tail => holes head ++ Branches.holes tail
@@ -227,8 +237,10 @@ formed when, for some $m \ge 1$, the numbers of its holes, read from left to rig
 permutation of $1, \dots, m$: $\mathcal{A}$ has exactly one hole $[\,]^k$ for each $k$ with
 $1 \le k \le m$, and no other hole.
 
-Source: [M. Bravetti, M. Carbone and G. Zavattaro, *Undecidability of Asynchronous Session
-Subtyping* (Definition 2.3)][bravetti2017undecidability]. -/
+Source: introduced here, for the well-formed input contexts of [M. Bravetti, M. Carbone and
+G. Zavattaro, *Undecidability of Asynchronous Session Subtyping*
+(Definition 2.3)][bravetti2017undecidability], whose holes are numbered there by positive
+integers. -/
 def WellFormed (A : InputContext L) : Prop :=
   ∃ m, 1 ≤ m ∧ A.holes.Perm (List.range' 1 m)
 
@@ -240,8 +252,10 @@ $\mathcal{A}[T_k]^k$ obtained from $\mathcal{A}$ by replacing each hole $[\,]^k$
 input branching of $\mathcal{A}$ becomes an input branching $\&$ with the same labels in the same
 order.
 
-Source: [M. Bravetti, M. Carbone and G. Zavattaro, *Undecidability of Asynchronous Session
-Subtyping* (Definition 2.3)][bravetti2017undecidability]. -/
+Source: introduced here, for the filling of input contexts of [M. Bravetti, M. Carbone and
+G. Zavattaro, *Undecidability of Asynchronous Session Subtyping*
+(Definition 2.3)][bravetti2017undecidability], which is defined there only for well-formed input
+contexts, whose holes $1, \dots, m$ it fills with types $T_1, \dots, T_m$. -/
 def fill (f : ℕ → BinarySessionType L) : InputContext L → BinarySessionType L
   | .hole index => f index
   | .branch branches => .choice false (Branches.fill f branches)
@@ -252,8 +266,10 @@ session types $T_k$ over $L$ for $k \in \mathbb{N}$, the list
 $(l_i, \mathcal{A}_i[T_k]^k)_{i \in I}$ of labelled binary session types, where
 $\mathcal{A}_i[T_k]^k$ replaces each hole $[\,]^k$ of $\mathcal{A}_i$ by $T_k$.
 
-Source: [M. Bravetti, M. Carbone and G. Zavattaro, *Undecidability of Asynchronous Session
-Subtyping* (Definition 2.3)][bravetti2017undecidability]. -/
+Source: introduced here, for the filling of input contexts of [M. Bravetti, M. Carbone and
+G. Zavattaro, *Undecidability of Asynchronous Session Subtyping*
+(Definition 2.3)][bravetti2017undecidability], which is defined there only for well-formed input
+contexts, whose holes $1, \dots, m$ it fills with types $T_1, \dots, T_m$. -/
 def Branches.fill (f : ℕ → BinarySessionType L) : Branches L → BinarySessionType.Branches L
   | .nil => .nil
   | .cons label head tail => .cons label (fill f head) (Branches.fill f tail)
@@ -367,9 +383,10 @@ some $i \in I$ with $l_i = l_j$ has $(T'_i, S_j) \in \mathcal{R}$;
 (4) if $T' = \mu \mathbf{t}.T''$, then $(T''\{T' / \mathbf{t}\}, S') \in \mathcal{R}$.
 No condition applies when $T'$ is a recursion variable.
 
-Source: [M. Bravetti, M. Carbone and G. Zavattaro, *Undecidability of Asynchronous Session
-Subtyping* (Definition 2.4)][bravetti2017undecidability], which defines it for session types
-whose selections and branchings have pairwise distinct labels. -/
+Source: introduced here, for the asynchronous subtyping of [M. Bravetti, M. Carbone and
+G. Zavattaro, *Undecidability of Asynchronous Session Subtyping*
+(Definition 2.4)][bravetti2017undecidability], which is defined there for session types whose
+selections and branchings have pairwise distinct labels. -/
 def AsyncSubtype (T S : BinarySessionType L) : Prop :=
   ∃ R, IsAsyncSubtypingRelation R ∧ R T S
 
