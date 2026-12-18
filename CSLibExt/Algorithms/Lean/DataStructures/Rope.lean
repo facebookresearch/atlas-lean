@@ -42,7 +42,9 @@ The type does not require the cached values to be correct, nor the chunks to be 
 bounded length; `Rope.WellFormed` states these conditions.
 
 Source: [H.-J. Boehm, R. Atkinson and M. Plass, *Ropes: an Alternative to Strings*
-(section "An alternative", pp. 1316-1317, Figure 1)][boehm1995ropes] (not read; unverified). -/
+(section "An alternative", pp. 1316-1317, Figure 1)][boehm1995ropes] (not read; unverified),
+for the tree shape (leaves and concatenation nodes) and the length stored at a node. The cached
+height is this type's choice, not the source's (not read; unverified). -/
 inductive Rope (α : Type u) where
   | leaf (chunk : List α) : Rope α
   | node (length height : Nat) (left right : Rope α) : Rope α
@@ -106,7 +108,11 @@ So every leaf chunk holds between $1$ and $B$ elements, and every node caches th
 sequence it represents and its own height. For $B = 0$ no rope tree is well formed.
 
 Source: [H.-J. Boehm, R. Atkinson and M. Plass, *Ropes: an Alternative to Strings*
-(pp. 1317-1318)][boehm1995ropes] (not read; unverified). -/
+(pp. 1317-1318)][boehm1995ropes] (not read; unverified), for the tree of leaves and
+concatenation nodes, the represented sequence, the length cached at a node and the nonempty
+leaves. The chunk bound $B$, the cached height and the height-balance condition are this
+definition's choices, not the source's; the source's balance condition compares a rope's length
+with Fibonacci numbers (section "Rebalancing", p. 1319) (not read; unverified). -/
 def WellFormed (B : Nat) : Rope α → Prop
   | leaf chunk => chunk ≠ [] ∧ chunk.length ≤ B
   | node length height left right =>
@@ -123,7 +129,10 @@ and reads only the values at the two roots, whatever the lengths of $\ell$ and $
 rebalance.
 
 Source: [H.-J. Boehm, R. Atkinson and M. Plass, *Ropes: an Alternative to Strings*
-(section "Concatenation", p. 1318)][boehm1995ropes] (not read; unverified). -/
+(section "Concatenation", p. 1318)][boehm1995ropes] (not read; unverified). This definition is
+the source's general case of concatenation and leaves out its special cases for short leaves;
+the cached height it computes is this definition's choice, not the source's
+(not read; unverified). -/
 def concat (left right : Rope α) : Rope α :=
   node (cachedLength left + cachedLength right) (max (cachedHeight left) (cachedHeight right) + 1)
     left right
