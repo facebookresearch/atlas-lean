@@ -68,7 +68,7 @@ private theorem stop_and_cylinder :
     (StoppingSource.uniform Bool).wordLaw {[false]} = (3 : ℝ≥0∞)⁻¹ ^ 2 ∧
     (MarkovSource.uniform Bool).wordLaw (wordCylinder [false]) = (2 : ℝ≥0∞)⁻¹ := by
   simp [StoppingSource.uniform_wordMass, MarkovSource.wordLaw_cylinder,
-    MarkovSource.prefixMass, pathMass, MarkovSource.uniform, PMF.ofFintype_apply]
+    MarkovSource.prefixMass, pathMass, MarkovSource.uniform]
   norm_num
 
 private noncomputable def stopNow : StoppingSource Bool Unit where
