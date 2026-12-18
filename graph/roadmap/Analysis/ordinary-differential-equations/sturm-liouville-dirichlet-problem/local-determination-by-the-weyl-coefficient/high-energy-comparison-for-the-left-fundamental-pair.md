@@ -13,12 +13,14 @@ The exponential bounds are additive errors; they are not relative error statemen
 
 ## Proof depends on
 
+
 - [Carathéodory solutions of linear systems with locally integrable inputs](../../linear-systems-and-fundamental-matrices/caratheodory-solutions-of-linear-systems-with-locally-integrable-inputs.md): at fixed $z$ use the constant free first-order system for $(u,u')$, treating $qu$ as integrable forcing on $[a,d]$; take real and imaginary parts to use the real matrix formula.
 - [Gronwall inequality in integral form](../../gronwall-inequality/gronwall-inequality-integral-form.md): the linked scalar Gronwall bound has a constant coefficient; to apply it with an integrable potential one first reparametrizes the weighted Volterra inequality by the cumulative integral of $1+|q|$. This reparametrization is one way to use the linked bound; Problem 9.12 hints at the exponential weighting.
+- [Weighted Volterra identity for left-endpoint solutions](weighted-left-volterra-identity.md)
 
 ## Expansion
 
-Attach the weighted Volterra bounds giving the two different remainder orders uniformly up to the fixed cut, using the kernel in the hint to Problem 9.12 for Lemma 9.18 ((9.77), pp. 239, 241; Lemma 9.2, pp. 219–220).
+Estimate the weighted Volterra kernel uniformly for $a\le t\le x\le d$, then use the linked integral Gronwall inequality to bound the weighted solutions at orders $1$ for initial data $(1,0)$ and $|\kappa|^{-1}$ for initial data $(0,1)$. Insert these bounds back into the Volterra integral and remove the weight to obtain the additive errors of orders $|\kappa|^{-1}e^{(x-a)\operatorname{Re}\kappa}$ and $|\kappa|^{-2}e^{(x-a)\operatorname{Re}\kappa}$, respectively, uniformly up to the fixed cut $d$ (Lemma 9.18, (9.77)).
 
 ## Sources
 
