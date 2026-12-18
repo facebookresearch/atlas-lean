@@ -12,6 +12,18 @@ $$
 \operatorname{bight}(I)-1\ \le\ \deg P\ \le\ \ell(I)-1.
 $$
 
+## Expansion
+
+A good expansion of this node links each result it uses:
+
+- the index of reducibility, with Noether's theorem that it is well defined;
+- big height;
+- analytic spread, through the special fiber (fiber cone);
+- eventual stability of the associated primes of $R/I^n$ (Brodmann);
+- the formula of the index as a sum of local socle dimensions (Lemma 2.3);
+- the eventual polynomiality of socle dimensions and its degree bound (Lemma 4.2(i)), with the inequality $\ell(IR_{\mathfrak p})\le\ell(I)$;
+- the $\mathfrak m$-primary case (Lemma 4.2(ii)).
+
 ## Depends on
 
 - Use [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md), [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) and [Local ring](../../../local-rings/local-rings-and-residue-fields/local-ring.md) for the three ring hypotheses.
@@ -21,10 +33,10 @@ $$
 
 ## Proof depends on
 
-- Brodmann's stability result, as used in §4, gives a single finite set of associated primes of $R/I^n$ for all sufficiently large $n$.
+- Brodmann's stability result, as used in §4, gives a single finite set of associated primes of $R/I^n$ for all sufficiently large $n$; for each $n$ that set is finite by [A finitely generated module over a Noetherian ring has only finitely many associated primes](../../../noetherian-and-artinian-rings/associated-primes-of-modules/associated-primes-finite.md).
 - Lemma 2.3 expresses the index as a sum over those primes $\mathfrak p$, with each term the residue-field dimension of the socle of $(R/I^n)_{\mathfrak p}$, the subspace killed by $\mathfrak p R_{\mathfrak p}$.
 - Lemma 4.2(i), using the [Hilbert polynomial of a finitely generated graded module](../../../local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md), gives eventual polynomials for these local terms with degrees at most the corresponding local analytic spreads minus one, hence at most $\ell(I)-1$.
-- At each prime minimal over $I$, the localized ideal is primary for the maximal ideal of $R_{\mathfrak p}$, so Lemma 4.2(ii) gives a contribution of degree $\operatorname{ht}(\mathfrak p)-1$, which yields the lower bound since all contributions are eventually nonnegative.
+- Each prime minimal over $I$ is associated to $R/I^n$ by [Minimal primes over the annihilator of a finitely generated module over a Noetherian ring are associated primes](../../../noetherian-and-artinian-rings/associated-primes-of-modules/minimal-primes-associated.md), so it appears in the sum. At each such prime, the localized ideal is primary for the maximal ideal of $R_{\mathfrak p}$, so Lemma 4.2(ii) gives a contribution of degree $\operatorname{ht}(\mathfrak p)-1$, which yields the lower bound since all contributions are eventually nonnegative.
 
 ## Related results
 
