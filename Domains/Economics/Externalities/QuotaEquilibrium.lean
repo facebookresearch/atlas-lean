@@ -98,8 +98,8 @@ def priceSet (ℓ : ℕ) : Set (Fin ℓ → ℝ) :=
 variable {ℓ : ℕ}
 
 /-- **Own-consumption preferences.** For a set $X \subseteq \mathbb{R}^\ell$ and a binary relation
-$\succ$ on $\mathbb{R}^\ell$, where $a \succ b$ reads "$a$ is strictly preferred to $b$", the pair
-$(X, \succ)$ is an own-consumption preference when
+$\succ$ on $\mathbb{R}^\ell$, where $a \succ b$ means that $a$ is strictly preferred to $b$, the
+pair $(X, \succ)$ is an own-consumption preference when
 
 - the consumption set $X$ lies in $\mathbb{R}^\ell_{\ge 0}$ and is closed and convex;
 - $\succ$ is a relation on $X$: $a \succ b$ implies $a \in X$ and $b \in X$;
@@ -250,8 +250,8 @@ structure QuotaProductionEconomy (ℓ k : ℕ) (Ω J : Type*) [Fintype Ω] [Deci
   productionSet_gov : productionSet gov = {0}
   /-- Every private firm has a nonempty production set. -/
   productionSet_nonempty : ∀ j, j ≠ gov → (productionSet j).Nonempty
-  /-- The global preference of each agent: `globalPref ω s t` reads "agent `ω` strictly prefers
-  `s` to `t`". -/
+  /-- The global preference of each agent: `globalPref ω s t` means that agent `ω` strictly
+  prefers `s` to `t`. -/
   globalPref : Ω → (Ω → Fin ℓ → ℝ) × (J → Fin ℓ → ℝ) × (Fin ℓ → ℝ) →
     (Ω → Fin ℓ → ℝ) × (J → Fin ℓ → ℝ) × (Fin ℓ → ℝ) → Prop
   /-- Global preferences compare only allocations, production profiles and prices of
