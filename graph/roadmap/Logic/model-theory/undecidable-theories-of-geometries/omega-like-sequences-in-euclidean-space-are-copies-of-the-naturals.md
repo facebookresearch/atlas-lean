@@ -12,7 +12,7 @@ None.
 
 ## Expansion
 
-- Prove that no discretely infinite sequence has two distinct zero-points (stated without proof in Kuusisto, Meyers and Virtema, 2013, after Definition 4.3).
+- Prove that no discretely infinite sequence has two distinct zero-points (stated without proof in Kuusisto, Meyers and Virtema, 2013, arXiv:1310.8200v3, after Definition 4.3).
 
 ## Sources
 
