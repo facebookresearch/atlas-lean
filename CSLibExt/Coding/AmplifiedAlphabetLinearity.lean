@@ -35,8 +35,8 @@ repeat; no assumption of linearity over $E$ is made.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §11.5, Definition 11.5.1 and Lemma 11.5.2, p. 219, and §11.7,
-Exercise 11.17, p. 232 (ordered binary neighborhoods; general base field here). -/
+version of August 26, 2025, §11.5, Definition 11.5.1 and the remark after it, p. 219, and
+§11.7, Exercise 11.17, p. 232 (ordered binary neighborhoods; general base field here). -/
 def group (φ : (D → K) ≃ₗ[K] E) (slot : J → D → I) : (I → K) →ₗ[K] (J → E) where
   toFun x j := φ (fun d ↦ x (slot j d))
   map_add' a b := funext fun j ↦ φ.map_add (fun d ↦ a (slot j d)) (fun d ↦ b (slot j d))
