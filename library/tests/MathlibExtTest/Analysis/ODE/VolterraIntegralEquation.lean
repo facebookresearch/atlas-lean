@@ -14,8 +14,8 @@ import MathlibExt.Analysis.ODE.VolterraIntegralEquation
 /-!
 # Tests for the nonlinear Volterra equation
 
-* With the zero kernel, the free term is the solution wherever it is continuous with values in
-  `V`.
+* With the zero kernel, the free term solves the equation on every interval that contains `0` and
+  on which it is continuous with values in `V`.
 * With the parameter as the free term and the kernel `K(s, y, c) = y`, the equation is
   `x(t) = c + ∫₀ᵗ x(s) ds`, and `t ↦ c exp(t)` solves it on `ℝ`, with values in `[0, ∞)` when
   `c ≥ 0`.
