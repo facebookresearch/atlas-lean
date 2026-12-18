@@ -74,10 +74,11 @@ open WantedExt.Biology.OneStepControllabilityWanted
 variable {n : ℕ}
 
 /-- **Size of a minimum dominating set.** Let $E$ be a directed network on the nodes
-$0, \dots, n - 1$, where $E(j, i)$ means an edge from $j$ to $i$ (an undirected graph is read as
-the network with an edge each way along every edge). A set $U$ of nodes is a dominating set of $E$
-when every node $i$ outside $U$ has an in-neighbour in $U$, that is a node $j \in U$ with
-$E(j, i)$. The number $N_D(E)$ is the least number of nodes of a dominating set of $E$.
+$0, \dots, n - 1$ (none when $n = 0$), where $E(j, i)$ means an edge from $j$ to $i$ (an undirected
+graph is read as the network with an edge each way along every edge). A set $U$ of nodes is a
+dominating set of $E$ when every node $i$ outside $U$ has an in-neighbour in $U$, that is a node
+$j \in U$ with $E(j, i)$. The number $N_D(E)$ is the least number of nodes of a dominating set of
+$E$.
 
 Source: [V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco, V. Sunitha,
 G. Bagler, J.-M. Schwartz and D. L. Robertson, *Network controllability analysis of intracellular
@@ -89,8 +90,8 @@ noncomputable def dominationNumber (E : Fin n → Fin n → Prop) : ℕ :=
 /-- **Deleting a node.** Let $E$ be a directed network on the nodes $0, \dots, n$, where $E(j, i)$
 means an edge from $j$ to $i$, and let $v$ be one of its nodes. The network $E - v$ is obtained by
 deleting $v$ together with its incident edges: its nodes are the $n$ nodes other than $v$,
-renumbered $0, \dots, n - 1$ in increasing order, and it has an edge from one of them to another
-exactly when $E$ has.
+renumbered $0, \dots, n - 1$ in increasing order (no nodes when $n = 0$), and its edges are the
+edges of $E$ between them.
 
 Source: [V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco, V. Sunitha,
 G. Bagler, J.-M. Schwartz and D. L. Robertson, *Network controllability analysis of intracellular
@@ -101,11 +102,11 @@ def deleteNode (E : Fin (n + 1) → Fin (n + 1) → Prop) (v : Fin (n + 1)) :
     Fin n → Fin n → Prop :=
   fun i j => E (v.succAbove i) (v.succAbove j)
 
-/-- **Critical node.** Let $E$ be a directed network on the nodes $0, \dots, n - 1$, where
-$E(j, i)$ means an edge from $j$ to $i$. A set $U$ of nodes is a dominating set of $E$ when every
-node outside $U$ has an in-neighbour in $U$, and a minimum dominating set when, moreover, no
-dominating set has fewer nodes. A node $v$ is critical when it belongs to every minimum dominating
-set of $E$.
+/-- **Critical node.** Let $E$ be a directed network on the nodes $0, \dots, n - 1$ (none when
+$n = 0$), where $E(j, i)$ means an edge from $j$ to $i$. A set $U$ of nodes is a dominating set of
+$E$ when every node outside $U$ has an in-neighbour in $U$, and a minimum dominating set when,
+moreover, no dominating set has fewer nodes. A node $v$ is critical when it belongs to every
+minimum dominating set of $E$.
 
 Source: [V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco, V. Sunitha,
 G. Bagler, J.-M. Schwartz and D. L. Robertson, *Network controllability analysis of intracellular
@@ -114,11 +115,11 @@ dominating set method)][ravindran2019network]. -/
 def IsCriticalNode (E : Fin n → Fin n → Prop) (v : Fin n) : Prop :=
   ∀ U : Finset (Fin n), IsMinimumDominatingSet E U → v ∈ U
 
-/-- **Redundant node.** Let $E$ be a directed network on the nodes $0, \dots, n - 1$, where
-$E(j, i)$ means an edge from $j$ to $i$. A set $U$ of nodes is a dominating set of $E$ when every
-node outside $U$ has an in-neighbour in $U$, and a minimum dominating set when, moreover, no
-dominating set has fewer nodes. A node $v$ is redundant when it belongs to no minimum dominating
-set of $E$.
+/-- **Redundant node.** Let $E$ be a directed network on the nodes $0, \dots, n - 1$ (none when
+$n = 0$), where $E(j, i)$ means an edge from $j$ to $i$. A set $U$ of nodes is a dominating set of
+$E$ when every node outside $U$ has an in-neighbour in $U$, and a minimum dominating set when,
+moreover, no dominating set has fewer nodes. A node $v$ is redundant when it belongs to no minimum
+dominating set of $E$.
 
 Source: [V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco, V. Sunitha,
 G. Bagler, J.-M. Schwartz and D. L. Robertson, *Network controllability analysis of intracellular
@@ -127,12 +128,12 @@ dominating set method)][ravindran2019network]. -/
 def IsRedundantNode (E : Fin n → Fin n → Prop) (v : Fin n) : Prop :=
   ∀ U : Finset (Fin n), IsMinimumDominatingSet E U → v ∉ U
 
-/-- **Intermittent node.** Let $E$ be a directed network on the nodes $0, \dots, n - 1$, where
-$E(j, i)$ means an edge from $j$ to $i$. A set $U$ of nodes is a dominating set of $E$ when every
-node outside $U$ has an in-neighbour in $U$, and a minimum dominating set when, moreover, no
-dominating set has fewer nodes. A node $v$ is intermittent when it is neither in every minimum
-dominating set of $E$ nor in none of them: some minimum dominating set of $E$ contains $v$ and
-some does not.
+/-- **Intermittent node.** Let $E$ be a directed network on the nodes $0, \dots, n - 1$ (none when
+$n = 0$), where $E(j, i)$ means an edge from $j$ to $i$. A set $U$ of nodes is a dominating set of
+$E$ when every node outside $U$ has an in-neighbour in $U$, and a minimum dominating set when,
+moreover, no dominating set has fewer nodes. A node $v$ is intermittent when it is neither in every
+minimum dominating set of $E$ nor in none of them: some minimum dominating set of $E$ contains $v$
+and some does not.
 
 Source: [V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco, V. Sunitha,
 G. Bagler, J.-M. Schwartz and D. L. Robertson, *Network controllability analysis of intracellular
@@ -145,9 +146,9 @@ def IsIntermittentNode (E : Fin n → Fin n → Prop) (v : Fin n) : Prop :=
 $E(j, i)$ means an edge from $j$ to $i$, and let $v$ be one of its nodes. Write $N_D(E)$ for the
 least number of nodes of a dominating set of $E$, a set $U$ of nodes such that every node outside
 $U$ has an in-neighbour in $U$, and $E - v$ for the network obtained by deleting $v$ with its
-incident edges, on the other $n$ nodes renumbered $0, \dots, n - 1$ in increasing order. The node
-$v$ is indispensable when deleting it increases the size of a minimum dominating set:
-$N_D(E - v) > N_D(E)$.
+incident edges, on the other $n$ nodes renumbered $0, \dots, n - 1$ in increasing order (none when
+$n = 0$). The node $v$ is indispensable when deleting it increases the size of a minimum dominating
+set: $N_D(E - v) > N_D(E)$.
 
 Source: [V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco, V. Sunitha,
 G. Bagler, J.-M. Schwartz and D. L. Robertson, *Network controllability analysis of intracellular
@@ -161,9 +162,9 @@ def IsIndispensableNode (E : Fin (n + 1) → Fin (n + 1) → Prop) (v : Fin (n +
 $E(j, i)$ means an edge from $j$ to $i$, and let $v$ be one of its nodes. Write $N_D(E)$ for the
 least number of nodes of a dominating set of $E$, a set $U$ of nodes such that every node outside
 $U$ has an in-neighbour in $U$, and $E - v$ for the network obtained by deleting $v$ with its
-incident edges, on the other $n$ nodes renumbered $0, \dots, n - 1$ in increasing order. The node
-$v$ is dispensable when deleting it decreases the size of a minimum dominating set:
-$N_D(E - v) < N_D(E)$.
+incident edges, on the other $n$ nodes renumbered $0, \dots, n - 1$ in increasing order (none when
+$n = 0$). The node $v$ is dispensable when deleting it decreases the size of a minimum dominating
+set: $N_D(E - v) < N_D(E)$.
 
 Source: [V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco, V. Sunitha,
 G. Bagler, J.-M. Schwartz and D. L. Robertson, *Network controllability analysis of intracellular
@@ -177,8 +178,9 @@ def IsDispensableNode (E : Fin (n + 1) → Fin (n + 1) → Prop) (v : Fin (n + 1
 means an edge from $j$ to $i$, and let $v$ be one of its nodes. Write $N_D(E)$ for the least number
 of nodes of a dominating set of $E$, a set $U$ of nodes such that every node outside $U$ has an
 in-neighbour in $U$, and $E - v$ for the network obtained by deleting $v$ with its incident edges,
-on the other $n$ nodes renumbered $0, \dots, n - 1$ in increasing order. The node $v$ is neutral
-when deleting it leaves the size of a minimum dominating set unchanged: $N_D(E - v) = N_D(E)$.
+on the other $n$ nodes renumbered $0, \dots, n - 1$ in increasing order (none when $n = 0$). The
+node $v$ is neutral when deleting it leaves the size of a minimum dominating set unchanged:
+$N_D(E - v) = N_D(E)$.
 
 Source: [V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco, V. Sunitha,
 G. Bagler, J.-M. Schwartz and D. L. Robertson, *Network controllability analysis of intracellular
@@ -251,19 +253,21 @@ theorem isDominatingSet_insert_map_of_deleteNode {T : Finset (Fin n)}
   obtain ⟨j, hjT, hji⟩ := hT i' fun h => hi.2 (Finset.mem_map_of_mem v.succAboveEmb h)
   exact ⟨v.succAbove j, Finset.mem_insert_of_mem (Finset.mem_map_of_mem v.succAboveEmb hjT), hji⟩
 
-theorem card_insert_map_succAboveEmb (T : Finset (Fin n)) :
+private theorem card_insert_map_succAboveEmb (T : Finset (Fin n)) :
     (insert v (T.map v.succAboveEmb)).card = T.card + 1 := by
   rw [Finset.card_insert_of_notMem, Finset.card_map]
   simp [Fin.succAbove_ne]
 
-theorem exists_map_succAboveEmb_eq {U : Finset (Fin (n + 1))} (hv : v ∉ U) :
+private theorem exists_map_succAboveEmb_eq {U : Finset (Fin (n + 1))} (hv : v ∉ U) :
     ∃ T : Finset (Fin n), T.map v.succAboveEmb = U := by
-  refine ⟨Finset.univ.filter fun i => v.succAbove i ∈ U, ?_⟩
-  ext x
-  simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and, Fin.coe_succAboveEmb]
-  refine ⟨fun ⟨i, hi, hix⟩ => hix ▸ hi, fun hx => ?_⟩
-  obtain ⟨i, rfl⟩ := Fin.exists_succAbove_eq fun h : x = v => hv (h ▸ hx)
-  exact ⟨i, hx, rfl⟩
+  have hsub : U ⊆ Finset.univ.map v.succAboveEmb := by
+    intro x hx
+    rw [Finset.map_eq_image, Fin.coe_succAboveEmb, Fin.image_succAbove_univ, Finset.mem_compl,
+      Finset.mem_singleton]
+    rintro rfl
+    exact hv hx
+  obtain ⟨T, -, hT⟩ := Finset.subset_map_iff.1 hsub
+  exact ⟨T, hT.symm⟩
 
 theorem dominationNumber_deleteNode_le_of_not_isCriticalNode (h : ¬ IsCriticalNode E v) :
     dominationNumber (deleteNode E v) ≤ dominationNumber E := by
@@ -287,9 +291,9 @@ $0, \dots, n$, where $E(j, i)$ means an edge from $j$ to $i$ (an undirected grap
 network with an edge each way along every edge), and let $v$ be one of its nodes. Write $N_D(E)$
 for the least number of nodes of a dominating set of $E$, a set $U$ of nodes such that every node
 outside $U$ has an in-neighbour in $U$, and $E - v$ for the network obtained by deleting $v$ with
-its incident edges, on the other $n$ nodes renumbered $0, \dots, n - 1$ in increasing order. If
-$N_D(E - v) > N_D(E)$, then $v$ belongs to every minimum dominating set of $E$, that is to every
-dominating set of $E$ with the least number of nodes.
+its incident edges, on the other $n$ nodes renumbered $0, \dots, n - 1$ in increasing order (none
+when $n = 0$). If $N_D(E - v) > N_D(E)$, then $v$ belongs to every minimum dominating set of $E$,
+that is to every dominating set of $E$ with the least number of nodes.
 
 Source: [V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco, V. Sunitha,
 G. Bagler, J.-M. Schwartz and D. L. Robertson, *Network controllability analysis of intracellular
@@ -306,9 +310,9 @@ where $E(j, i)$ means an edge from $j$ to $i$ (an undirected graph is read as th
 edge each way along every edge), and let $v$ be one of its nodes. Write $N_D(E)$ for the least
 number of nodes of a dominating set of $E$, a set $U$ of nodes such that every node outside $U$
 has an in-neighbour in $U$, and $E - v$ for the network obtained by deleting $v$ with its incident
-edges, on the other $n$ nodes renumbered $0, \dots, n - 1$ in increasing order. If $v$ belongs to
-no minimum dominating set of $E$, that is to no dominating set of $E$ with the least number of
-nodes, then $N_D(E - v) = N_D(E)$.
+edges, on the other $n$ nodes renumbered $0, \dots, n - 1$ in increasing order (none when $n = 0$).
+If $v$ belongs to no minimum dominating set of $E$, that is to no dominating set of $E$ with the
+least number of nodes, then $N_D(E - v) = N_D(E)$.
 
 Source: [V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco, V. Sunitha,
 G. Bagler, J.-M. Schwartz and D. L. Robertson, *Network controllability analysis of intracellular
@@ -329,7 +333,7 @@ end Delete
 
 section Example
 
-/-- The edges of the example graph: the 4-cycle `0 - 4 - 1 - 5 - 0` and the path `0 - 2 - 3`. -/
+-- The edges of the example graph: the 4-cycle `0 - 4 - 1 - 5 - 0` and the path `0 - 2 - 3`.
 private def exampleEdges : List (ℕ × ℕ) := [(0, 2), (0, 4), (0, 5), (1, 4), (1, 5), (2, 3)]
 
 private def exampleGraph : SimpleGraph (Fin 6) where
@@ -337,7 +341,7 @@ private def exampleGraph : SimpleGraph (Fin 6) where
   symm := ⟨fun _ _ h => h.symm⟩
   loopless := ⟨by decide⟩
 
-private instance : DecidableRel exampleGraph.Adj := fun i j =>
+private instance instDecidableRelExampleGraphAdj : DecidableRel exampleGraph.Adj := fun i j =>
   inferInstanceAs (Decidable ((i.val, j.val) ∈ exampleEdges ∨ (j.val, i.val) ∈ exampleEdges))
 
 private theorem two_le_dominationNumber {m : ℕ} {E : Fin m → Fin m → Prop}
@@ -401,9 +405,9 @@ network with an edge each way along every edge), a set $U$ of nodes is a dominat
 node outside $U$ has an in-neighbour in $U$, and a minimum dominating set when, moreover, no
 dominating set has fewer nodes; $N_D(E)$ is the least number of nodes of a dominating set. For a
 node $v$, the network $E - v$ is obtained by deleting $v$ with its incident edges, on the other
-$n$ nodes renumbered $0, \dots, n - 1$ in increasing order. A node is critical when it belongs to
-every minimum dominating set, redundant when it belongs to none, indispensable when
-$N_D(E - v) > N_D(E)$ and neutral when $N_D(E - v) = N_D(E)$. Then:
+$n$ nodes renumbered $0, \dots, n - 1$ in increasing order (none when $n = 0$). A node is critical
+when it belongs to every minimum dominating set, redundant when it belongs to none, indispensable
+when $N_D(E - v) > N_D(E)$ and neutral when $N_D(E - v) = N_D(E)$. Then:
 
 1. in every such network, every indispensable node is critical;
 2. in every such network, every redundant node is neutral;
@@ -431,10 +435,11 @@ theorem isDominatingSet_adj_iff (G : SimpleGraph (Fin n)) (U : Finset (Fin n)) :
   exact forall_congr' fun i => by tauto
 
 /-- **Minimum dominating sets of a simple graph.** Let $G$ be a simple graph on the nodes
-$0, \dots, n - 1$, read as the directed network with an edge each way along every edge of $G$. The
-least number of nodes of a dominating set of this network, a set $U$ of nodes such that every node
-outside $U$ is adjacent to a node of $U$, equals the domination number of $G$, the least number of
-vertices of a set $S$ such that every vertex lies in $S$ or is adjacent to a vertex of $S$.
+$0, \dots, n - 1$ (none when $n = 0$), read as the directed network with an edge each way along
+every edge of $G$. The least number of nodes of a dominating set of this network, a set $U$ of
+nodes such that every node outside $U$ is adjacent to a node of $U$, equals the domination number
+of $G$, the least number of vertices of a set $S$ such that every vertex lies in $S$ or is adjacent
+to a vertex of $S$.
 
 Source: derived here. -/
 theorem dominationNumber_adj (G : SimpleGraph (Fin n)) :
