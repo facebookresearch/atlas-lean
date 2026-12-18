@@ -6,7 +6,7 @@ Quantified intuitionistic logic over a relational language, the Mints hierarchy 
 - [Mints hierarchy of implicational-universal formulas](mints-hierarchy-of-implicational-universal.md)
 - [Intuitionistic provability of Δ₂ formulas in the Mints hierarchy is undecidable](intuitionistic-provability-of-delta-2-formulas.md)
 - [Provability in intuitionistic predicate logic is undecidable](intuitionistic-predicate-logic-is-undecidable.md)
-- [Two-variable intuitionistic logics valid in all infinite fans are undecidable](two-variable-intuitionistic-predicate-logic-is.md)
+- [The two-variable fragment of intuitionistic predicate logic](two-variable-qint/README.md)
 - [Positive two-variable intuitionistic logic with one monadic letter is undecidable](positive-two-variable-intuitionistic-logic-with.md)
 - [Two-variable fragments of the predicate logic of linear frames](two-variable-qlc/README.md)
 - [The superintuitionistic predicate logic of ω is not recursively enumerable](predicate-logic-of-omega-is-not-recursively.md)
