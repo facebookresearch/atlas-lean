@@ -13,11 +13,12 @@ import Mathlib.GroupTheory.Order.Min
 import Mathlib.Tactic.LinearCombination
 
 /-!
-# Signed and positive cusp widths for the group Gamma one
+# Membership of conjugated translations and their negatives in Gamma one
 
 At a cusp represented by the first column of an integral determinant-one matrix, conjugate
-an integer translation back to the cusp. The positive lift gives three congruences. Their
-signed counterparts can give a genuinely smaller period only at level four.
+an integer translation back to the cusp. Membership of the conjugate in $\Gamma_1(N)$ reduces to
+three congruences. Its negative can lie in $\Gamma_1(N)$ without the conjugate itself lying
+there only at level four.
 
 ## References
 
@@ -54,13 +55,12 @@ private lemma signed (N : ℕ) (g : SL(2, ℤ)) (n : ℕ) :
   · rintro ⟨h,i,j⟩; exact ⟨by linear_combination h,by linear_combination -i,by linear_combination j⟩
   · rintro ⟨h,i,j⟩; exact ⟨by linear_combination h,by linear_combination -i,by linear_combination j⟩
 
-/-- **Translation widths and the exceptional irregular cusps of Gamma one.**
+/-- **Membership of conjugated translations and their negatives in Gamma one.**
 At positive level $N$ take $g$ in the integral special linear group of degree two, with
 first column $(a,c)$. It sends infinity to the cusp $a/c$. Let $P_n=gT^n g^{-1}$ for the
-translation $T:z\mapsto z+1$ and nonnegative integer $n$. The positive lift belongs to
-$\Gamma_1(N)$ exactly at multiples of $N/\gcd(N,|c|)$. A negative lift that is not already
-a positive lift occurs exactly when $N=4$, $c=2$ modulo four and $n$ is odd: precisely
-these cusps have projective width one instead of positive width two.
+translation $T:z\mapsto z+1$ and nonnegative integer $n$. Then $P_n$ belongs to
+$\Gamma_1(N)$ exactly when $N/\gcd(N,|c|)$ divides $n$. The negative $-P_n$ belongs to
+$\Gamma_1(N)$ while $P_n$ does not exactly when $N=4$, $c\equiv 2 \pmod 4$ and $n$ is odd.
 
 Source: A. V. Sutherland, MIT 18.786, Spring 2024, Lecture 4, Definition 4.7 and §4.3,
 pp. 2–3, <https://math.mit.edu/classes/18.786/2024/LectureNotes4.pdf>.
