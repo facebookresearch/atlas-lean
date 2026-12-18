@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 
@@ -538,17 +539,8 @@ private theorem decode_gcInstanceOf {x : List Bool} {n K : ℕ} {E : List (ℕ �
     bitDecode (α := GraphColoring.GraphColoringInstance) (gcInstanceOf x) = some (n, E, n) := by
   obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
   obtain ⟨hE, -⟩ := decode_pair_fields hx₁
-  have hpair {α β : Type} [BitstringEncoding α] [BitstringEncoding β] {p r : List Bool} {a : α}
-      {b : β} (hp : bitDecode p = some a) (hr : bitDecode r = some b) :
-      bitDecode (α := α × β) (delimit p ++ r) = some (a, b) := by
-    change (match undelimit (delimit p ++ r) with
-      | none => none
-      | some (p, r) => match bitDecode (α := α) p, bitDecode (α := β) r with
-        | some a, some b => some (a, b)
-        | _, _ => none) = _
-    rw [undelimit_delimit]
-    simp only [hp, hr]
-  exact hpair hN (hpair hE hN)
+  simp [gcInstanceOf, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
+    undelimit_delimit, hN, hE]
 
 -- GRAPH COLORING accepts a bit string decoding to `(n, E, n)` exactly when the edge list is well
 -- formed, since every graph on `n` vertices is `n`-colorable. Other membership proofs that go
