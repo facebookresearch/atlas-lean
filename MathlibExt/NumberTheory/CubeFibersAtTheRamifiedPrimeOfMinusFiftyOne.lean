@@ -2177,10 +2177,12 @@ open StanfordCubes
 set_option maxRecDepth 40000 in
 -- The last level classifies the fibers at each of its 6561 targets.
 /-- **Cube fibers at the ramified prime three of discriminant minus 51.**
-In the algebra with $u^2=-51$ modulo $3,9,27,81$, the cube map has respectively
-$3,9,57,507$ images and $3,9,81,243$ preimages of zero. Of the $507$ cubes modulo
-$81$, the $486$ unit cubes have nine preimages each; eighteen have $81$ and three have $243$.
-A unit cube $a+bu$ requires $3\mid b$ and, from modulus nine onward, $a\equiv\pm1\pmod9$.
+In the algebra $(\mathbb Z/3^j\mathbb Z)[u]$ with $u^2=-51$, for $j=1,2,3,4$ (moduli
+$3,9,27,81$), the cube map has respectively $3,9,57,507$ values, of which $2,6,54,486$ are
+units, and zero has respectively $3,9,81,243$ cube roots. Every cube $a+bu$ has $3\mid b$, and
+$a+bu$ is a unit cube if and only if $3\nmid a$, $3\mid b$ and, for the moduli $9,27,81$,
+$a\equiv\pm1\pmod 9$. Modulo $81$, every unit cube has nine cube roots; of the $507$ cubes,
+$486$ have nine cube roots, eighteen have $81$ and three have $243$.
 
 Source: Brian Conrad, Stanford Math 154, *Diophantine applications of class groups*,
 [§3, pp. 3–4](https://math.stanford.edu/~conrad/154Page/handouts/unitPicex.pdf#page=4).
