@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SquareGridInverseQuarterTurn.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "b8aa8311639bbd023965341a9a25cd7f66b2a5d792703570ad92be13438c2626", "rationale": "Move only squareGrid_r3_even from the wanted module, preserving its statement and docstring, and prove the even square-grid fixed-tiling formula from Kagey and Keehn, Theorem 24, Equation (11). Main already moved cellR3 to SquareGridQuarterTurnOdd and re-exports it through the existing public import. No legacy abbreviation remains in the wanted module. Also: Transport the zero-shift quarter-turn count by swapping the cell coordinates. Also: Use public count invariance and coordinate-swap conjugacy without unfolding imported definitions."}
-  ]
-}

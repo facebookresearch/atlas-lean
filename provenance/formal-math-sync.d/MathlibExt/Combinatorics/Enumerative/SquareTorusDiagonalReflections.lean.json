@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SquareTorusDiagonalReflections.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f117e1904cb33cd279a6c13254cefb82b5acf0e21c67cff84cbb208541d80290", "rationale": "Move the statements and docstrings of squareTorus_rf and squareTorus_r3f from WantedExt/Combinatorics/Enumerative/GridCylinderTorusTilingsWanted.lean and prove Kagey and Keehn's Theorem 40, Equations (48a), (48b), and (49), by quotienting the two-step diagonal translation and conjugating the antidiagonal reflection. Also: Reuse the involution count already proved in SquareGridDiagonalReflections.lean instead of repeating its proof."}
-  ]
-}
