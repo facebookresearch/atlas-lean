@@ -18,3 +18,6 @@
 - [Integrating over genealogies versus plug-in inference](genealogy-uncertainty-versus-plug-in-inference.md)
 - [Multiple sequentially Markov coalescent: first-coalescence hidden state](msmc-and-cross-coalescence-rates.md)
 - [SMC++: a distinguished pair with the conditioned site-frequency spectrum](smc-plus-plus-conditioned-site-frequency-spectrum.md)
+- [Likelihood-ratio estimation from sampled local trees](sampled-tree-likelihood-ratio.md)
+- [Selection coefficient estimate from sampled local trees](selection-from-sampled-trees.md)
+- [Fold excess of coalescences in sampled trees](coalescence-fold-excess.md)

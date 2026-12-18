@@ -4,16 +4,22 @@ Inference that fixes one estimated genealogy and treats it as observed discards 
 
 ## Depends on
 
+
 - [Jensen's inequality](../../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md)
 - [Tower property of conditional expectation](../../../../../Probability/foundations/conditional-expectation/tower-property/tower-property.md)
 - [Total variance splits into true-score and error variance](../../../../../Probability/statistical-estimation/item-response-models/reliability-and-generalizability/variance-eq-variance-cond-exp-add-varian.md)
+- [Selection coefficient estimate from sampled local trees](selection-from-sampled-trees.md)
 
 ## Expansion
 
-1. The decomposition for a square-integrable statistic of data and genealogy, from the general laws of total expectation and total variance.
-2. Plug-in estimates $f(\hat g)$ and their bias for nonlinear $f$.
-3. An explicit example: the plug-in estimate of $\theta$ from the total length of an estimated tree against the estimate that integrates over genealogies.
-4. The increase in variance and the bias from the genealogy sampler in genealogy-based selection inference, as reported by Stern, Wilton and Nielsen.
+1. Specialize total expectation and total variance to a square-integrable statistic of the data and genealogy, distinguishing the average conditional variance from the variance at a fixed estimated tree.
+2. Derive the conditional bias of a nonlinear plug-in estimate $f(\hat g)$, stating the domain and integrability conditions for conditional Jensen and the conditions for strict inequality. Nonlinearity alone does not determine the sign of the bias.
+3. Give a worked comparison of a plug-in estimate of $\theta$ based on the total length of an estimated tree with an estimate that integrates over genealogies under the same mutation model.
+4. Document the increase in sampling variability of the selection coefficient estimates relative to the true-tree benchmark (Fig. 5 versus Supplementary Fig. S1). Use the fold-excess diagnostic to describe the observed excess of recent coalescences, and distinguish that observation from the reported sensitivity of estimates of selection strength, onset time, and the allele-frequency trajectory to sampler bias (Results, Inferring extremely recent selection; Supplementary Fig. S5). These are simulation findings, not general variance or bias inequalities.
+
+## Proof depends on
+
+- [Fold excess of coalescences in sampled trees](coalescence-fold-excess.md)
 
 ## Sources
 
