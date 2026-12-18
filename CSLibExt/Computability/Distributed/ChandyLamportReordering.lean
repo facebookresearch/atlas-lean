@@ -105,11 +105,12 @@ theorem run_concat (S : GlobalState P C Q M) (l : List (Event P C Q M)) (e : Eve
 theorem mtr_cons_iff {S T : GlobalState P C Q M} {e : Event P C Q M}
     {l : List (Event P C Q M)} :
     sys.lts.MTr S (e :: l) T ↔ e ∈ sys.events ∧ S.CanOccur e ∧ sys.lts.MTr (S.next e) l T := by
+  rw [LTS.MTr.cons_iff]
   constructor
-  · rintro (_ | ⟨⟨he, hocc, rfl⟩, h⟩)
+  · rintro ⟨_, ⟨he, hocc, rfl⟩, h⟩
     exact ⟨he, hocc, h⟩
   · rintro ⟨he, hocc, h⟩
-    exact .stepL ⟨he, hocc, rfl⟩ h
+    exact ⟨_, ⟨he, hocc, rfl⟩, h⟩
 
 theorem eq_run_of_mtr {S T : GlobalState P C Q M} {l : List (Event P C Q M)}
     (h : sys.lts.MTr S l T) : T = run S l := by

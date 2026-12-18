@@ -624,19 +624,19 @@ private theorem inv_run {σ : List (SnapshotStep P C Q M)} {A₀ A : SnapshotSta
 
 end SnapshotRuns
 
-/-- **Correctness of the Chandy–Lamport snapshot algorithm.** Consider a FIFO system, with any
-processes and any channels, each leading from one process to another, and a run of the system
-with the Chandy–Lamport algorithm superimposed on it, from its initial state through finitely many
-steps to a state $A$ in which the algorithm has terminated: every process has recorded its state
-and the marker along every channel has been received. Let
+/-- **Correctness of the Chandy–Lamport snapshot algorithm.** Consider a FIFO system, whose
+processes and channels need not be finite and whose channels need not form a strongly connected
+network, and a run of the system with the Chandy–Lamport algorithm superimposed on it, from its
+initial state through finitely many steps to a state $A$ in which the algorithm has terminated:
+every process has recorded its state and the marker along every channel has been received. Let
 $\mathit{seq} = (e_0, \dots, e_{n-1})$ be the events of the system among these steps, in order,
 and let $\iota \le \varphi \le n$ be such that each step of the algorithm itself (a recording, or
 the sending or receipt of a marker) comes after at least $\iota$ and at most $\varphi$ of these
-events; for instance, $\iota$ and $\varphi$ can be the numbers of events before the algorithm is
-initiated and before it terminates. Then $\mathit{seq}$ is a computation of the system, with
-global states $S_0, \dots, S_n$, and there is a computation
-$\mathit{seq}' = (e'_0, \dots, e'_{n-1})$, with global states $S'_0, \dots, S'_n$ and
-$S'_n = S_n$, such that
+events: for instance, $\iota$ can be the number of events before the first step of the algorithm,
+when it is initiated, and $\varphi$ the number of events before its last step, when it terminates.
+Then $\mathit{seq}$ is a computation of the system, with global states $S_0, \dots, S_n$, and there
+is a computation $\mathit{seq}' = (e'_0, \dots, e'_{n-1})$, with global states
+$S'_0, \dots, S'_n$ and $S'_n = S_n$, such that
 
 * $e'_i = e_i$ for $i < \iota$ and for $i \ge \varphi$, and $e'_\iota, \dots, e'_{\varphi - 1}$ is a
   permutation of $e_\iota, \dots, e_{\varphi - 1}$;
@@ -647,8 +647,9 @@ $S'_n = S_n$, such that
   the marker along $c$.
 
 Moreover, $S^*$ is reachable from $S_\iota$, and $S_\varphi$ from $S^*$, by events of the system;
-and every predicate on global states that is preserved by each event of the system, if it holds in
-$S^*$, holds in $S_\varphi$, and if it holds in $S_\iota$, holds in $S^*$.
+and every predicate on global states that is preserved by every transition of the system (by every
+event of the system that can occur), if it holds in $S^*$, holds in $S_\varphi$, and if it holds in
+$S_\iota$, holds in $S^*$.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
 distributed systems* (§3.2, §4 Theorem 1, §5)][chandy1985snapshots], which is stated there for
