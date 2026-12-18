@@ -254,12 +254,11 @@ private theorem card_le_pow [Fintype F] (d : ℕ) (s : Finset F[X])
 end abs_sum_moebius_kappaPow_le
 
 open abs_sum_moebius_kappaPow_le in
-set_option linter.unusedVariables false in
 /-- **Bound on the Möbius sum over κ-th powers.** Let $F$ be a finite field with $q$ elements and
 let $\kappa$ assign a natural number to each polynomial in $F[T]$, with $\kappa(P) \ge 2$ for
 every monic irreducible $P$. Let $\kappa_{\min}$ be the minimum of $\kappa(P)$ over the monic
 irreducible $P$, and for monic $r = \prod_P P^{\nu_P}$ write
-$r^\kappa = \prod_P P^{\nu_P \kappa(P)}$. Then for every natural number $N \ge 1$,
+$r^\kappa = \prod_P P^{\nu_P \kappa(P)}$. Then for every natural number $N$,
 $$
 \Bigl|\sum_{r} \mu(r) \sum_{f \mid r^\kappa} \sum_{\ell \mid f} \mu(\ell)\Bigr| \le
 q^{N/\kappa_{\min}},
@@ -271,7 +270,7 @@ Source: Habib Jaber and Matilde Lalín, *Dirichlet Convolutions and Divisor Prob
 Polynomials over Function Fields*, INTEGERS 26 (2026), Article A80, Lemma 8, eq. (6)
 (`integers-2026-A80-lem-8`). -/
 public theorem abs_sum_moebius_kappaPow_le {F : Type*} [Field F] [Fintype F]
-    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {N : ℕ} (hN : 1 ≤ N) :
+    (κ : F[X] → ℕ) (hκ : ∀ P : F[X], P.Monic → Irreducible P → 2 ≤ κ P) {N : ℕ} :
     |∑ᶠ r ∈ {r : F[X] | r.Monic ∧ (kappaPow κ r).natDegree ≤ N},
         (moebius r : ℝ) * ∑ᶠ f ∈ {f : F[X] | f.Monic ∧ f ∣ kappaPow κ r},
           ∑ᶠ ℓ ∈ {ℓ : F[X] | ℓ.Monic ∧ ℓ ∣ f}, (moebius ℓ : ℝ)| ≤
