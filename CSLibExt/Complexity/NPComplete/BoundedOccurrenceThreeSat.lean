@@ -58,18 +58,7 @@ private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {a
       List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
   change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
   obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
-  refine ⟨ps, blocks_decode_sound hps, ?_⟩
-  clear h hps
-  induction ps generalizing as with
-  | nil =>
-    cases hm
-    exact List.Forall₂.nil
-  | cons p ps ih =>
-    rw [List.mapM_cons] at hm
-    obtain ⟨a, ha, hm'⟩ := Option.bind_eq_some_iff.mp hm
-    obtain ⟨bs, hbs, hb⟩ := Option.bind_eq_some_iff.mp hm'
-    cases hb
-    exact List.Forall₂.cons ha (ih hbs)
+  exact ⟨ps, blocks_decode_sound hps, List.mapM_eq_some_iff_forall₂.mp hm⟩
 
 -- Removing one level of frames from a sequence of frames concatenates their payloads.
 private theorem unframeBits_frames (ps : List (List Bool)) :
