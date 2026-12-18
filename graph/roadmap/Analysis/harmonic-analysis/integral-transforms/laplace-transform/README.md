@@ -1,6 +1,8 @@
 # Laplace transform
 
 - [One-period formulas for the Laplace transform](one-period-inputs/README.md)
+- [Time delays in the one-sided Laplace transform](time-delays/README.md)
+
 - [Convergence of the Laplace transform](laplace-convergent.md)
 - [The one-sided Laplace transform](laplace.md)
 - [Laplace transform with a given value](has-laplace.md)
