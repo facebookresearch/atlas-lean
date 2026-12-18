@@ -1,16 +1,16 @@
 # A nontrivial normal subgroup of the alternating group of degree at least five contains a 3-cycle
 
-Let $n \ge 5$ and let $N$ be a [normal subgroup](../../group-basics/normal-subgroup.md) of the [alternating group](alternating-group.md) $A_n$ of $\{1, \dots, n\}$ with $N \ne \{1\}$. Then $N$ contains a [3-cycle](cycles-and-transpositions/three-cycle.md).
+Let $n \ge 5$ and let $N$ be a [normal subgroup](../../../group-basics/normal-subgroup.md) of the [alternating group](../alternating-group.md) $A_n$ of $\{1, \dots, n\}$ with $N \ne \{1\}$. Then $N$ contains a [3-cycle](../cycles-and-transpositions/three-cycle.md).
 
 ## Depends on
 
-- [Alternating group on a finite set](alternating-group.md)
-- [Normal subgroup](../../group-basics/normal-subgroup.md)
-- [3-cycle](cycles-and-transpositions/three-cycle.md)
+- [Alternating group on a finite set](../alternating-group.md)
+- [Normal subgroup](../../../group-basics/normal-subgroup.md)
+- [3-cycle](../cycles-and-transpositions/three-cycle.md)
 
 ## Proof depends on
 
-- [Every permutation of a finite set is a product of disjoint cycles in exactly one way](cycles-and-transpositions/disjoint-cycle-decomposition.md)
+- [Every permutation of a finite set is a product of disjoint cycles in exactly one way](../cycles-and-transpositions/disjoint-cycle-decomposition.md)
 
 ## Remarks
 
