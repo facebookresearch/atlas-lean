@@ -12,6 +12,7 @@ For the modal language of a fixed finite signature, write $\Sigma\models_{\mathc
 ## Proof depends on
 
 - [Consequence over completely additive BAOs as first-order semantic consequence](v-consequence-recursively-axiomatizable-proof/v-consequence-as-first-order-consequence.md)
+- [Soundness of first-order natural deduction](../../../first-order-logic/first-order-natural-deduction/sound.md)
 - [Soundness and completeness of first-order natural deduction](../../../first-order-logic/g-del-s-completeness-theorem/provable-iff-models.md)
 - [Provability from a set of formulas](../../../first-order-logic/first-order-natural-deduction/provable.md)
 - [Weakening](../../../first-order-logic/first-order-natural-deduction/mono.md)

@@ -1,6 +1,6 @@
 # Consequence over completely additive algebras: the steps
 
-The steps of Holliday and Litak's argument (§6.3) that [consequence over completely additive algebras is recursively axiomatizable](../v-consequence-recursively-axiomatizable.md): translate modal formulas to universally closed equations in the first-order correspondence language of Boolean algebras with operators, reduce $\mathcal V$-consequence to first-order semantic consequence over the finite theory of $\mathcal V$-BAOs, and apply first-order strong completeness together with decidable proof checking for first-order natural deduction.
+Steps realizing Holliday and Litak's argument (§6.3) that [consequence over completely additive algebras is recursively axiomatizable](../v-consequence-recursively-axiomatizable.md): translate modal formulas to universally closed equations in the first-order correspondence language of Boolean algebras with operators, reduce $\mathcal V$-consequence to first-order semantic consequence over the finite theory of $\mathcal V$-BAOs, and apply first-order strong completeness; here that effective calculus is realized by first-order natural deduction with decidable proof checking.
 
 - [First-order correspondence language for Boolean algebras with operators](bao-first-order-language.md)
 - [First-order axiom system for completely additive BAOs](v-bao-first-order-theory.md)
