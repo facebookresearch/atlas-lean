@@ -16,3 +16,8 @@
 - [Subspace Map comp of](subspace-map-comp-of.md)
 - [Subspace Map comp](subspace-map-comp.md)
 - [Subspace Map comp subspace Incl](subspace-map-comp-subspace-incl.md)
+
+## A CW subset as a CW space
+
+- [Subspace Map](subspace-map-2.md)
+- [A CW subset is a CW space](subspace.md)
