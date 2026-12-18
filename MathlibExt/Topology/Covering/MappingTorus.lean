@@ -252,7 +252,7 @@ private def phaseFun : MappingTorus h → AddCircle (1 : ℝ) := by
     obtain ⟨k, rfl⟩ := he
     exact period_eq.mpr ⟨k, rfl⟩)
 
-/-- **Time projection of a mapping torus onto the circle.**
+/-- **Time projection of a mapping torus to the circle.**
 The point represented by $(t,x)$ maps continuously to the class of $t$ in
 $\mathbb R/\mathbb Z$.
 
