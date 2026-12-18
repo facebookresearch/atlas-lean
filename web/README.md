@@ -67,6 +67,10 @@ The public build reads these paths, all under the site's base URL:
 | `search/manifest.json`, `search/vocab.json.gz`, `search/{w,g,l}/*.json.gz` | `build_search_index.py` | by every search box |
 | `search/goals.json.gz`, `search-preview/{table.bin, vocab.json}` | `build_search_index.py`; the search prototype | only with Research (left out of the build otherwise) |
 
+The public build emits a lightweight HTML entry point for each topic and page in the wiki snapshot, so opening a
+shared wiki link directly does not rely on the host's 404 page. Each entry point loads the same wiki app and reads
+its content on demand.
+
 The internal build keeps its own copy of the map's data (`static/graph-map/<commit>/`, pinned by
 `src/components/GraphMap/snapshot.json`); without `--public`, the scripts read and write that layout. After building
 one build, run `npm run clear` before building the other in the same checkout: the build cache keeps the first

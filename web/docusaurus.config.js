@@ -106,7 +106,7 @@ const config = {
 
   plugins: [
     [require.resolve('./plugins/publications'), { path: '../publications', enabled: sections.research }],
-    require.resolve('./plugins/wiki'),
+    [require.resolve('./plugins/wiki'), { emitDeepLinks: PUBLIC }],
     require.resolve('./plugins/fonts'),
     require.resolve('./plugins/notices'),
     [require.resolve('./plugins/map-pin'), { pin: require('path').resolve(__dirname, MAP_PIN) }],

@@ -28,9 +28,8 @@ export default function WikiApp({ route, location }) {
   const id = nodeId(route, location);
   const isBrowser = useIsBrowser();
   if (!id) return <WikiLanding />;
-  // Node pages render in the browser only: their data loads on demand, and the static host
-  // answers these paths with 404.html. Hydrating that page's markup would keep its
-  // attributes (the navbar's active link, for one), so the layout mounts afresh once in the browser.
+  // Node pages render in the browser because their data loads on demand. Remount the layout
+  // so it does not keep attributes from the static HTML shell.
   return (
     <Layout key={isBrowser ? 'browser' : 'prerendered'}>
       <BrowserOnly fallback={<div className={PAGE} />}>{() => <WikiNode id={id} />}</BrowserOnly>
