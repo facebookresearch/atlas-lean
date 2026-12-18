@@ -35,6 +35,7 @@
 - [Radial limits of the Poisson integral](tendsto-poisson-integral-radial.md)
 - [Dirichlet problem on a disc](dirichlet-problem-poisson-extension.md)
 - [Poisson integral formula for a harmonic function on a disc](poisson-formula-for-harmonic-functions.md)
+- [Steady temperature in a disc with hot and cold semicircles](steady-temperature-with-two-semicircle-data.md)
 
 ## Poisson Concentration
 
