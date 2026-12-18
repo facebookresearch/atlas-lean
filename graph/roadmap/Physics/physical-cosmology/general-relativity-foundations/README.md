@@ -4,6 +4,7 @@ Follow two threads. Curvature and matter are related by the field equation; its 
 
 - [Einstein field equation with matter and cosmological constant](einstein-equation-with-matter.md)
 - [Covariant derivative of a covariant tensor field](covariant-derivative-on-lower-indices.md)
+- [Lowering the output index commutes with the Levi-Civita derivative](lowering-the-output-index.md)
 - [Covariant differentiation commutes with metric contraction](differentiating-a-metric-contraction.md)
 - [Covariant divergence of a two-tensor](covariant-divergence-of-a-two-tensor.md)
 - [Pair symmetry of Lorentzian curvature](lorentzian-curvature-pair-exchange.md)
