@@ -21,17 +21,18 @@ A finite, nonempty visible alphabet and a finite, nonempty hidden alphabet index
 model with unnormalized weights $w_t(x,h)=\exp(B(x,h)+tS(x,h))$, for real baseline and
 statistic tables $B,S$. Given finitely many visible observations, the derivative of their
 total marginal log likelihood at any $t$ is the sum of their conditional expectations of
-$S$ minus the sample size times its unconditional expectation. In a pairwise Boltzmann
-machine, choosing the product of two spins as $S$ gives the learning rule for that coupling.
+$S$ minus the sample size times its unconditional expectation.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003). Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to
-Learning*, author edition of August 16, 2024, §15.6, (15.36), p. 310, identifies the mean
+University Press (2003), online version 7.2, fourth printing (March 28, 2005), §43.2,
+(43.14)–(43.18), p. 525: the likelihood of an observation in a Boltzmann machine with hidden
+units, and its gradient in an interaction weight, where the statistic is the product of two
+spins. Replacing that product by an arbitrary table $S$ with a baseline $B$ is derived here.
+Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024, §15.6, (15.36), p. 310,
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>, identifies the mean
 sufficient statistic with the gradient of the log partition function for an exponential
-family. The conditional-minus-unconditional score for a finite hidden-variable likelihood and
-its spin-product specialization are proved here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> The statement and proof here
-are this formalization’s own. -/
+family. -/
 public theorem hidden_energy_score {X H I : Type*} [Fintype X] [Nonempty X] [Fintype H]
     [Nonempty H] [Fintype I] (B S : X → H → ℝ) (data : I → X) (t : ℝ) :
     let w := fun u x h => exp (B x h + u * S x h)
