@@ -1,6 +1,6 @@
 # Cylindrical Algebraic Decomposition, MCSAT, NLSAT, and Cylindrical Algebraic Coverings
 
-Cylindrical Algebraic Decomposition (CAD), Thom encodings, Collins's projection and quantifier elimination, Davenport–Heintz doubly-exponential lower bounds, Lazard projection validity, Model-Constructing Satisfiability Calculus (MCSAT), Jovanović–de Moura NLSAT for $\mathrm{QF\_NRA}$, and $\mathrm{SC}^2$ Cylindrical Algebraic Coverings.
+Cylindrical Algebraic Decomposition (CAD), Thom encodings, Collins's projection and quantifier elimination, Davenport–Heintz doubly-exponential lower bounds, Lazard projection validity, Model-Constructing Satisfiability Calculus (MCSAT), Jovanović–de Moura NLSAT for $\mathrm{QF\_NRA}$, and Cylindrical Algebraic Coverings.
 
 - [Cylindrical Algebraic Decomposition (CAD) and sign-invariance](cylindrical-algebraic-decomposition-definition.md)
 - [Thom's lemma and real algebraic root encoding](thom-lemma-and-real-algebraic-isolation.md)
