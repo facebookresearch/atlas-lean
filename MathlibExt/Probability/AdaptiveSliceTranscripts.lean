@@ -282,12 +282,13 @@ theorem mixed {m t : ℕ} {S : Type*} [Fintype S] (P : S → Plan m t) (K L : �
     exact mul_le_mul_of_nonneg_left ((optimal (P s) K L A B).1 (D s) (hD s)) (hp s)
   · apply Eq.trans _ eq; apply sum_congr rfl; intro s _; rw [(optimal (P s) K L A B).2]
 
-/-- **Lower bound for approximate means on separated slices.** On a nonempty population
-of $N=m + t$ sites, fix $0\le K\le L\le N$ such that $K/N+2ε<L/N$ and $ε\ge0$. For any
+/-- **Lower bound for approximate means on separated slices.** On a population of
+$N=m + t$ sites, take mark counts $K,L$, a real tolerance $ε$ with $K/N+2ε<L/N$ (where
+$K/N$ and $L/N$ are read as $0$ when $N=0$), and nonnegative per-table costs $A,B$. For any
 adaptive plan reading $t$ distinct sites and any real-valued estimate from its transcript,
-the weighted number of errors *strictly* exceeding $ε$ is at least the optimal two-slice
-classification risk. Equality in the separation premise is not enough for this reduction:
-an estimate at the common endpoint can then be accurate on both slices.
+charge $A$ for each table of weight $K$ and $B$ for each table of weight $L$ whose estimate
+misses the true mean by *strictly* more than $ε$. This total is at least the optimal
+two-slice classification risk with costs $A,B$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3.1, Algorithm 2.24 and Proposition 2.25, pp. 24–25, address bounded oracle means. This finite
