@@ -25,4 +25,4 @@ both inequalities are strict unless $y^\delta = 0$ or $A A^* y^\delta = y^\delta
 
 ## Sources
 
-- Bangti Jin, *Computational Inverse Problems*, Chinese University of Hong Kong, autumn 2024, Lecture 6, slides 25–27 (<https://www.math.cuhk.edu.hk/course_builder/2425/math6221/lect6.pdf>).
+- Bangti Jin, *Computational Inverse Problems*, lecture slides, Chinese University of Hong Kong, autumn 2024, Lecture 6, <https://www.math.cuhk.edu.hk/course_builder/2425/math6221/lect6.pdf> (PDF of 3 October 2024, SHA-256 c910343a2482f0a7b7b37b58ee9daa0ff45df2fdb781c4035e128f2e300b4ec8): slides 25–27.
