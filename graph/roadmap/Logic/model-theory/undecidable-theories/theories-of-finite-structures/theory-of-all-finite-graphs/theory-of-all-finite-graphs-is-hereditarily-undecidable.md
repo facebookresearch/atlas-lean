@@ -10,7 +10,7 @@ in the [interpretability ordering](../interpretability-and-hereditary-undecidabi
 
 ## Remarks
 
-The source's claims beyond the statement above. Willard states this result in Section 1 (p. 2 of the author's copy), citing Lavrov (1963) (not read; unverified). Willard also remarks (Section 1, p. 2) that in all results known to him at the time, hereditary undecidability of a pseudovariety $\mathcal{V}$ of finite algebras is established by showing $\mathrm{Th}(\mathcal{G}_{\mathrm{fin}}) \leq \mathrm{Th}(\mathcal{V})$. The source leaves the Gödel numbering implicit; the page adds it and reads decidability through multi-stack machines.
+The source's claims beyond the statement above. Willard states this result in Section 1 (p. 2 of the author's copy), citing Lavrov (1963) (not read; unverified). Willard also remarks (Section 1, p. 2) that in all results known to him at the time, hereditary undecidability of a pseudovariety $\mathcal{V}$ of finite algebras is established by showing $\mathrm{Th}(\mathcal{G}_{\mathrm{fin}}) \leq \mathrm{Th}(\mathcal{V})$. Willard (Section 1, p. 1) takes uniform interpretation with parameters and definable factor relations from S. Burris and R. McKenzie, *Decidability and Boolean representations*, Mem. Amer. Math. Soc. 246, 1981 (not read; unverified), and R. McKenzie and M. Valeriote, *The Structure of Decidable Locally Finite Varieties*, Birkhäuser, 1989 (not read; unverified); the linked semantic-embedding prerequisites support the Tyrrell and Burris–Sankappanavar quotient-embedding variant without claiming equivalence with those unread texts. The source leaves the Gödel numbering implicit; the page adds it and reads decidability through multi-stack machines.
 
 ## Depends on
 

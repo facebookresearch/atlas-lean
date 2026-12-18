@@ -20,7 +20,7 @@ The source's claims beyond the statement above. Nies fixes such a 3-register mac
 ## Proof depends on
 
 - [Existence of recursively inseparable recursively enumerable sets](recursively-inseparable-re-sets-exist.md)
-- [Every partial recursive function is URM-computable](../../../../../TheoryOfComputation/equivalence-of-models/partrec-to-urm.md)
+- [Single-tape and multi-stack machines recognize the same predicates](../../../../../TheoryOfComputation/equivalence-of-models/single-tape-machines-decide-the-recursive-predic/single-tape-recognizable-iff-tm2-recogni.md)
 - [Simulation of single-tape Turing machines by three-counter and four-counter machines](../../../../../TheoryOfComputation/turing-machines/universal-machines/tag-and-counter-universality/minsky-four-counter-tm-simulation.md)
 
 ## Sources
