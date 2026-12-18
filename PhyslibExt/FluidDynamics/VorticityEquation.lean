@@ -641,7 +641,8 @@ namespace WantedExt.Physics
 open FluidDynamics.Vorticity
 
 /-- On open spatial and time domains `U` and `J`, a jointly `C²` inviscid incompressible fluid
-with constant density `ρ > 0`, pressure `p`, and conservative body-force potential `φ`, satisfying
+with constant density `ρ > 0`, pressure `p`, and conservative body-force potential `φ` (the
+velocity `v`, `p` and `φ` each jointly `C²` on `U × J`), satisfying
 Euler's momentum equation, has vorticity `Ω = curl v` satisfying
 `∂ₜΩ + curl (Ω × v) = 0`, equivalently `∂ₜΩ + (v · ∇)Ω = (Ω · ∇)v`, and `div Ω = 0`.
 If `Ω` vanishes throughout `U × J` and `U` is simply connected, each time slice has a `C²`
