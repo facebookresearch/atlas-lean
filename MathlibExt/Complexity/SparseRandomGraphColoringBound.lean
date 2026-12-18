@@ -19,17 +19,20 @@ namespace MathlibExt.Complexity
 open Finset Set MeasureTheory ProbabilityTheory Real Filter
 open scoped Topology
 
-/-- **A first-moment estimate rules out three colors in a sparse independent-edge graph.**
-On $n$ labeled vertices each unordered pair is independently present with probability
-$p$. The probability of a proper three-coloring is at most
-$\exp(n\log 3-p(n^2/6-n/2))$. In particular it tends to zero for $p=C/n$ whenever
-$C>6\log 3$. This is a sufficient density condition, not a sharp transition value.
+/-- **A first-moment estimate bounds three-colorability of a sparse independent-edge graph.**
+Fix $n$ labeled vertices, a measure $\mu$, and for every set $e$ of vertices an event "$e$ is
+absent", these events being mutually independent under $\mu$. Let $0\le p\le 1$ and suppose
+every two-element set is absent with probability $1-p$, so each unordered pair is an edge
+independently with probability $p$. Then the probability that some map from the vertices to
+three colors leaves every pair of same-colored vertices absent (a proper three-coloring) is at
+most $\exp(n\log 3-p(n^2/6-n/2))$. Moreover, for every real $C>6\log 3$, this bound taken at
+$p=C/m$ on $m$ vertices, $\exp(m\log 3-(C/m)(m^2/6-m/2))$, tends to zero as $m\to\infty$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 10.42(a), p. 323, which asks for non-three-colorability with
-high probability at some constant over the vertex count. The explicit constant, finite
-exponential estimate and rate in the independent-edge model are proved here, without claiming a
-sharp threshold. -/
+high probability at some constant over the vertex count. The explicit constant and the finite
+exponential estimate are proved here; the exercise's statement that the probability of
+three-colorability tends to zero is not stated as a declaration. -/
 theorem sparse_random_graph_coloring_bound (n : ℕ) {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure Ω) (absent : Finset (Fin n) → Set Ω)
     (ind : iIndepSet absent μ) (p : ℝ) (hp : p ∈ Icc (0 : ℝ) 1)
