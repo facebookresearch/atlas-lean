@@ -12,10 +12,10 @@ If $W$ has square-integrable, mean-zero coordinates with covariance $S$, then $E
 
 The source's claims beyond the statement above.
 
-- Methods, for a standardized trait $y$ and a genotype "standardized so that $w^T w = N$, and assuming $\sigma_r^2 \approx 1$", Eq. (6): "$\operatorname{var}(\hat\beta_{LR}) = \frac{\sigma_r^2}{w^T w} \approx \frac{1}{N}$".
-- Methods, Eq. (17): "Plugging the variances defined in Equations 3 and 6 into the ratio and approximating $\operatorname{var}(\hat\beta_{LR})$ with $1/N$, we define the ESS multiplier as: $\gamma_\beta = \frac{NCP_{\beta,\mathrm{LMM}}}{NCP_{\beta,LR}} = \frac{\beta^2/\operatorname{var}(\hat\beta_{\mathrm{LMM}})}{\beta^2/\operatorname{var}(\hat\beta_{LR})} \approx \frac{w^T \Sigma_y^{-1} w}{N}$", and "the effective sample is defined as $\mathrm{ESS} = N\gamma_\beta \approx w^T \Sigma_y^{-1} w$."
-- Methods, Eqs. (22) and (24), as printed: "$E(X^T A X) = tr(A\Sigma) + \mu^T \Sigma \mu$", and "Because the variables $w$ and $v$ are standardized, we obtain the following approximations: $w^T \Sigma_y^{-1} w \approx E(w^T \Sigma_y^{-1} w) = tr(\Sigma_y^{-1} \Sigma_w)$".
-- Results, Eqs. (27), (28) and (30): "$\gamma_\beta \approx tr(\Sigma_y^{-1} \Sigma_w)/N$", "$\gamma_\beta(\text{Families}) \approx tr((\sigma_a^2 K + \sigma_r^2 I)^{-1} K)/N = \sum_{i=1}^N (\sigma_a^2 + \sigma_r^2 (\lambda_i^K)^{-1})^{-1}/N$" and "$\gamma_\beta(\text{Unrelated + GRM}) \approx tr((\sigma_g^2 G + \sigma_r^2 I)^{-1})/N = \sum_{i=1}^N (\sigma_g^2 \lambda_i^G + \sigma_r^2)^{-1}/N$".
+- Methods, for a standardized trait $y$ and a genotype standardized to satisfy $w^T w = N$, with $\sigma_r^2 \approx 1$ assumed, Eq. (6): $\operatorname{var}(\hat\beta_{LR}) = \frac{\sigma_r^2}{w^T w} \approx \frac{1}{N}$.
+- Methods, Eq. (17): putting the variances from Equations 3 and 6 in the ratio, with $\operatorname{var}(\hat\beta_{LR})$ approximated by $1/N$, the source's ESS multiplier is $\gamma_\beta = \frac{NCP_{\beta,\mathrm{LMM}}}{NCP_{\beta,LR}} = \frac{\beta^2/\operatorname{var}(\hat\beta_{\mathrm{LMM}})}{\beta^2/\operatorname{var}(\hat\beta_{LR})} \approx \frac{w^T \Sigma_y^{-1} w}{N}$, and its effective sample is $\mathrm{ESS} = N\gamma_\beta \approx w^T \Sigma_y^{-1} w$.
+- Methods, Eqs. (22) and (24), as printed: $E(X^T A X) = tr(A\Sigma) + \mu^T \Sigma \mu$, and, $w$ and $v$ being standardized variables, the approximations $w^T \Sigma_y^{-1} w \approx E(w^T \Sigma_y^{-1} w) = tr(\Sigma_y^{-1} \Sigma_w)$.
+- Results, Eqs. (27), (28) and (30): $\gamma_\beta \approx tr(\Sigma_y^{-1} \Sigma_w)/N$, $\gamma_\beta(\text{Families}) \approx tr((\sigma_a^2 K + \sigma_r^2 I)^{-1} K)/N = \sum_{i=1}^N (\sigma_a^2 + \sigma_r^2 (\lambda_i^K)^{-1})^{-1}/N$ and $\gamma_\beta(\text{Unrelated + GRM}) \approx tr((\sigma_g^2 G + \sigma_r^2 I)^{-1})/N = \sum_{i=1}^N (\sigma_g^2 \lambda_i^G + \sigma_r^2)^{-1}/N$.
 
 ## Sources
 

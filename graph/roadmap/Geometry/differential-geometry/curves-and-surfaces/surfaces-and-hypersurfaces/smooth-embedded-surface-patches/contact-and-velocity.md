@@ -15,7 +15,7 @@ For a smooth embedded chart $X$ with $X(q)=p$, the affine plane $p+\operatorname
 ## Depends on
 
 - [Recognising a sheet in a subset of space](recognising-a-sheet.md)
-- [Differential of a smooth map at a point, acting on derivations](../../../differentiable-manifolds/derivatives/differential-smooth-map.md)
+- [Differential of a smooth map at a point, acting on derivations](../../../differentiable-manifolds/tangent-spaces-and-point-derivations/differential-smooth-map.md)
 - [Kernel vectors are velocities of curves in a regular level set](../../../../../Analysis/real-functions/multivariable-calculus/tangent-spaces-of-level-sets/level-set-curve-of-tangent-vel.md)
 - [Velocities of curves in a level set lie in the kernel of the derivative](../../../../../Analysis/real-functions/multivariable-calculus/tangent-spaces-of-level-sets/level-set-tangent-vel-of-curve.md)
 
