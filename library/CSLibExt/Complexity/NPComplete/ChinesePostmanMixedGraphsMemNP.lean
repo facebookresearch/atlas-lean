@@ -15,6 +15,7 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
+import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -57,6 +58,12 @@ bound `B`.
   `checkRaw_eq` relates the raw check to `check`, and `polyVerify` says that it is
   polynomial-time.
 * `chinesePostmanMixedGraphs_mem_NP`: CHINESE POSTMAN FOR MIXED GRAPHS belongs to NP.
+
+`natStep`, `natFinish`, `scan_nat_aux` and `scan_nat` are adapted from the private helpers of the
+same names in `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`, and `verify`,
+`decodeNat_eq_of_decode`, `verify_of_decode`, `verify_of_decode_none_left`,
+`verify_of_decode_none_right` and `size_decodeNat_le` are copied, for this module's types, from
+those in `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.ChinesePostmanMixedGraphs
@@ -673,7 +680,7 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decodeNat_of_decode {p : List Bool} {n : ℕ} (h : bitDecode (α := ℕ) p = some n) :
+private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ} (h : bitDecode (α := ℕ) p = some n) :
     decodeNat p = n :=
   Option.some.inj h
 
@@ -716,7 +723,7 @@ private theorem triple_fields {e : List Bool} {a : ℕ × ℕ × ℕ} (h : bitDe
   obtain ⟨u, v, l⟩ := a
   obtain ⟨hu, hvl⟩ := decode_pair_fields h
   obtain ⟨hv, hl⟩ := decode_pair_fields hvl
-  exact ⟨decodeNat_of_decode hu, decodeNat_of_decode hv, decodeNat_of_decode hl⟩
+  exact ⟨decodeNat_eq_of_decode hu, decodeNat_eq_of_decode hv, decodeNat_eq_of_decode hl⟩
 
 -- The fields of the edge at a binary index, `(0, 0, 0)` past the end of the list.
 private theorem edge_fields {E : List Bool} {es : List (ℕ × ℕ × ℕ)} (hE : bitDecode E = some es)
@@ -736,7 +743,7 @@ private theorem step_fields {s : List Bool} {st : Step} (h : bitDecode s = some 
   obtain ⟨hb, hjd⟩ := decode_pair_fields h
   obtain ⟨hj, hd⟩ := decode_pair_fields hjd
   simp only [kindRaw, idxRaw, dirRaw, bool_eq_of_decode hb, bool_eq_of_decode hd, List.headD_cons,
-    decodeNat_of_decode hj, and_self]
+    decodeNat_eq_of_decode hj, and_self]
 
 -- The fields of the edge a step names.
 private theorem edgeOf_fields {i : ChinesePostmanMixedGraphsInstance} {A E s : List Bool}
@@ -840,7 +847,7 @@ private theorem pair_code {p : List Bool} {a : ℕ × ℕ × ℕ} (h : bitDecode
   obtain ⟨pv, pl, rfl, hv, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr
   rw [scan_pair_first, scan_pair_second]
   change _ = delimit (encodeNat u) ++ encodeNat v
-  rw [← decodeNat_of_decode hu, ← decodeNat_of_decode hv,
+  rw [← decodeNat_eq_of_decode hu, ← decodeNat_eq_of_decode hv,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, normalizeNat_eq', normalizeNat_eq',
     delimit_append]
@@ -883,10 +890,10 @@ private theorem wfRaw_eq {x : List Bool} {i : ChinesePostmanMixedGraphsInstance}
   obtain ⟨hA, hx₂⟩ := decode_pair_fields hx₁
   obtain ⟨hE, hB⟩ := decode_pair_fields hx₂
   have hv : ∀ e a, bitDecode e = some a → vertOkRaw (firstFrame x) e = vertOk n a :=
-    fun e a he => by rw [vertOkRaw_eq _ e he, decodeNat_of_decode hN]
+    fun e a he => by rw [vertOkRaw_eq _ e he, decodeNat_eq_of_decode hN]
   rw [wfRaw, wf, allF_decode hA hv, nodupRaw_eq hA, allF_decode hE hv,
     allF_decode hE (fun e a he => revFreeRaw_eq hE he), nodupRaw_eq hE, isEmpty_eq,
-    decodeNat_of_decode hB, Bool.not_not]
+    decodeNat_eq_of_decode hB, Bool.not_not]
 
 private theorem inRangeRaw_eq {i : ChinesePostmanMixedGraphsInstance} {A E s : List Bool}
     (hA : bitDecode A = some i.2.1) (hE : bitDecode E = some i.2.2.1) {st : Step}
@@ -950,7 +957,7 @@ private theorem lensRaw_eq {i : ChinesePostmanMixedGraphsInstance} {A E s l : Li
     (hA : bitDecode A = some i.2.1) (hE : bitDecode E = some i.2.2.1) {st : Step} {n : ℕ}
     (hs : bitDecode s = some st) (hl : bitDecode (α := ℕ) l = some n) :
     lensRaw (delimit A ++ E) s l = decide (n = stepLength i st) := by
-  rw [lensRaw, len_raw hA hE hs, decodeNat_of_decode hl]
+  rw [lensRaw, len_raw hA hE hs, decodeNat_eq_of_decode hl]
 
 private theorem scan_nat_aux : ∀ (q : Option Bool) (p : List Bool),
     scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q)
@@ -983,7 +990,7 @@ private theorem sumOkRaw_eq {K lens slack : List Bool} {ls : List ℕ}
     | nil => rfl
     | cons hp _ ih =>
       simp only [scan_nat, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode] at ih ⊢
-      simp only [List.map_cons, List.flatten_cons, List.flatMap_cons, ih, decodeNat_of_decode hp]
+      simp only [List.map_cons, List.flatten_cons, List.flatMap_cons, ih, decodeNat_eq_of_decode hp]
   have hraw : sumRaw K (ps.map delimit).flatten slack =
       Cslib.Complexity.Karp.encodeSS (ls ++ [decodeNat slack]) (decodeNat K) := by
     simp only [sumRaw, hmap, Cslib.Complexity.Karp.encodeSS, List.flatMap_append,
@@ -1018,7 +1025,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : ChinesePostmanMixedGraphsInst
     allF_decode hA (fun e a he => coveredByRaw_eq true hW hA he),
     allF_decode hE (fun e a he => coveredByRaw_eq false hW hE he),
     all2_decode hW hL (fun s l st m hs hl => lensRaw_eq (i := (n, A, E, B)) hA hE hs hl),
-    sumOkRaw_eq hL, decodeNat_of_decode hd, decodeNat_of_decode hB]
+    sumOkRaw_eq hL, decodeNat_eq_of_decode hd, decodeNat_eq_of_decode hB]
   rfl
 
 private theorem verify_of_decode {x w : List Bool} {i : ChinesePostmanMixedGraphsInstance}
@@ -1192,7 +1199,7 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : Li
   | cons a l ih =>
     have ha := h a List.mem_cons_self
     have hl := ih fun b hb => h b (List.mem_cons_of_mem _ hb)
-    change (delimit (bitEncode a) ++ bitEncode l).length ≤ _
+    rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_cons]
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
     omega
 
@@ -1215,7 +1222,7 @@ private theorem raw_bounds {x : List Bool} {i : ChinesePostmanMixedGraphsInstanc
   have hAl := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hAp
   have hEl := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hEp
   have hBs := size_decodeNat_le Bp
-  rw [decodeNat_of_decode hBp] at hBs
+  rw [decodeNat_eq_of_decode hBp] at hBs
   simp only [List.length_append, length_delimit]
   omega
 
