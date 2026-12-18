@@ -26,6 +26,13 @@ Attributes are `0, 1, 2 : Fin 3` (think `A`, `B`, `C`) and values are natural nu
 * The rewrites `Expr.select_comm`, `Expr.select_union`, `Expr.select_diff`,
   `Expr.project_union`, `Expr.select_project`, `Expr.select_join_right` on a three-relation
   schema.
+* Projection pushdown: `π_C(R ⋈ S) = π_C(π_B(R) ⋈ S)`, by evaluation and by
+  `project_join_left`; projecting `R` onto `A` instead drops the join attribute `B` and changes the
+  result, so the side condition on the common attributes is needed. The rewrites
+  `project_join_right`, `Expr.project_join_left` and `Expr.project_join_right` apply on `R ⋈ S`.
+* Difference-free queries: `π_C(R ⋈ S)` is difference-free and monotone in the database, `R − S`
+  is not difference-free, and the difference of two relations over `{A, B}` is not equivalent to
+  any difference-free query.
 -/
 
 @[expose] public section
@@ -172,5 +179,56 @@ example : Expr.Equiv sch3 (.select (.eqConst 3 7) (.join (.rel 1) (.rel 2)))
     (.join (.rel 1) (.select (.eqConst 3 7) (.rel 2)) : Expr (Fin 3) (Fin 4) ℕ) := by
   -- Expr.select_join_right
   exact Expr.select_join_right (S := {1, 2}) (S' := {2, 3}) (by decide) (by decide) _ (by decide)
+
+/-- Projection pushdown on `π_C(R ⋈ S)`, by evaluation: `R` may first be projected onto the join
+attribute `B`. -/
+example : project {2} (join R S) = {tup none none (some 5), tup none none (some 6)} ∧
+    project {2} (join (project {1} R) S) = {tup none none (some 5), tup none none (some 6)} := by
+  decide
+
+/-- ... and by the theorem. -/
+example : project {2} (join R S) = project {2} (join (project {1} R) S) :=
+  project_join_left R_isOver S_isOver _ (by decide) (by decide)
+
+/-- Projecting `R` onto `A`, which drops the join attribute `B`, changes the result: the side
+condition on the common attributes matters. -/
+example : project {2} (join R S) ≠ project {2} (join (project {0} R) S) := by
+  decide
+
+/-- Projection pushdown into the right operand: `π_A(R ⋈ S) = π_A(R ⋈ π_B(S))`. -/
+example : project {0} (join R S) = project {0} (join R (project {1} S)) :=
+  project_join_right R_isOver S_isOver _ (by decide) (by decide)
+
+/-- The projection pushdown rewrites apply to the queries on `R ⋈ S`. -/
+example : Expr.Equiv sch (.project {2} (.join (.rel 0) (.rel 1)))
+    (.project {2} (.join (.project {1} (.rel 0)) (.rel 1)) : Expr (Fin 2) (Fin 3) ℕ) :=
+  Expr.project_join_left (S := {0, 1}) (S' := {1, 2}) rfl rfl (by decide) (by decide) (by decide)
+    (by decide)
+
+example : Expr.Equiv sch (.project {0} (.join (.rel 0) (.rel 1)))
+    (.project {0} (.join (.rel 0) (.project {1} (.rel 1))) : Expr (Fin 2) (Fin 3) ℕ) :=
+  Expr.project_join_right (S := {0, 1}) (S' := {1, 2}) rfl rfl (by decide) (by decide) (by decide)
+    (by decide)
+
+/-- A query built from base relations by projection and join is difference-free; a difference
+is not. -/
+example : (Expr.project {2} (.join (.rel 0) (.rel 1)) : Expr (Fin 2) (Fin 3) ℕ).DiffFree := by
+  simp [Expr.DiffFree]
+
+example : ¬ (Expr.diff (.rel 0) (.rel 1) : Expr (Fin 2) (Fin 3) ℕ).DiffFree := by
+  simp [Expr.DiffFree]
+
+/-- Monotonicity: adding tuples to the database cannot remove tuples from the value of
+`π_C(R ⋈ S)`. -/
+example (db db' : Fin 2 → Finset (Tuple (Fin 3) ℕ)) (h : ∀ n, db n ⊆ db' n) :
+    (Expr.project {2} (.join (.rel 0) (.rel 1))).eval db ⊆
+      (Expr.project {2} (.join (.rel 0) (.rel 1))).eval db' :=
+  Expr.eval_mono h _ (by simp [Expr.DiffFree])
+
+/-- The difference `R − S` of two relations over the same schema `{A, B}` is not equivalent
+to any difference-free query. -/
+example : ¬ ∃ e' : Expr (Fin 2) (Fin 3) ℕ, e'.DiffFree ∧
+    Expr.Equiv (fun _ => {0, 1}) (.diff (.rel 0) (.rel 1)) e' :=
+  Expr.diff_not_expressible (by decide) rfl
 
 end Cslib.Databases.RelationalAlgebraTests

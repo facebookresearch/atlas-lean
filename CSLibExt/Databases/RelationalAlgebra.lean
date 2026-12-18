@@ -46,6 +46,12 @@ The standard algebraic equivalences used by query optimizers:
 * `Expr.select_comm`, `Expr.select_union`, `Expr.select_diff`, `Expr.project_union`,
   `Expr.select_project`, `Expr.select_join_right`: commutation and distribution laws as query
   rewrites.
+* `project_join_left`, `project_join_right`, `Expr.project_join_left`,
+  `Expr.project_join_right` (**projection pushdown**): before a projection of a join, an operand
+  can be projected onto any set of attributes that keeps its projected and its join attributes.
+* `Expr.DiffFree`, `Expr.eval_mono`, `Expr.diff_not_expressible`: queries without difference are
+  monotone in the database, so the difference of two base relations is not expressible without
+  difference.
 
 `Expr` is the syntax of relational algebra queries over named base relations, with its
 evaluation `Expr.eval` on a database and its schema inference `Expr.schema`; `Expr.eval_isOver`
@@ -521,6 +527,59 @@ onto $T$ of $r$ and of $s$: $\pi_T(r \cup s) = \pi_T(r) \cup \pi_T(s)$. -/
 theorem project_union (T : Finset A) (r s : Finset (Tuple A D)) :
     project T (r ∪ s) = project T r ∪ project T s := Finset.image_union _ _
 
+/-- **Projection pushdown into the left operand of a join.** Assume the set of attributes is finite.
+Let $r$ be a relation over a schema $S$ and $s$ a relation over a schema $S'$, that is, finite sets
+of tuples each defined exactly on the attributes of $S$, respectively of $S'$. Let $T$ and $K$ be
+finite sets of attributes such that $K$ contains every attribute of $T$ that lies in $S$ and every
+attribute common to $S$ and $S'$. Then $\pi_T(r \bowtie s) = \pi_T(\pi_K(r) \bowtie s)$, where
+$\pi_T$ is projection onto $T$ and $\bowtie$ is the natural join. Compare Abiteboul, Hull and Vianu,
+*Foundations of Databases*, Section 6.1, Figure 6.2, stated there for the SPC algebra; the
+statement for this algebra is derived here. -/
+theorem project_join_left {S S' K : Finset A} {r s : Finset (Tuple A D)} (hr : IsOver S r)
+    (hs : IsOver S' s) (T : Finset A) (hTK : T ∩ S ⊆ K) (hK : S ∩ S' ⊆ K) :
+    project T (join r s) = project T (join (project K r) s) := by
+  have hmerge : ∀ u ∈ r, ∀ v : Tuple A D,
+      (merge (u.restrict K) v).restrict T = (merge u v).restrict T := by
+    intro u hu v
+    funext a
+    by_cases ha : a ∈ T
+    · by_cases haK : a ∈ K
+      · simp [merge, ha, haK]
+      · have haS : a ∉ S := fun h => haK (hTK (Finset.mem_inter.mpr ⟨ha, h⟩))
+        simp [merge, ha, haK, (hr u hu).eq_none haS]
+    · simp [ha]
+  ext t
+  simp only [project, Finset.mem_image, mem_join]
+  constructor
+  · rintro ⟨_, ⟨u, hu, v, hv, huv, rfl⟩, rfl⟩
+    refine ⟨merge (u.restrict K) v, ⟨u.restrict K, ⟨u, hu, rfl⟩, v, hv, fun a => ?_, rfl⟩,
+      hmerge u hu v⟩
+    by_cases haK : a ∈ K
+    · simpa [haK] using huv a
+    · simp [haK]
+  · rintro ⟨_, ⟨_, ⟨u, hu, rfl⟩, v, hv, huv, rfl⟩, rfl⟩
+    refine ⟨merge u v, ⟨u, hu, v, hv, fun a => ?_, rfl⟩, (hmerge u hu v).symm⟩
+    by_cases haK : a ∈ K
+    · simpa [haK] using huv a
+    · by_cases haS : a ∈ S
+      · have haS' : a ∉ S' := fun h => haK (hK (Finset.mem_inter.mpr ⟨haS, h⟩))
+        exact Or.inr (Or.inl ((hs v hv).eq_none haS'))
+      · exact Or.inl ((hr u hu).eq_none haS)
+
+/-- **Projection pushdown into the right operand of a join.** Assume the set of attributes is
+finite. Let $r$ be a relation over a schema $S$ and $s$ a relation over a schema $S'$, that is,
+finite sets of tuples each defined exactly on the attributes of $S$, respectively of $S'$. Let $T$
+and $K$ be finite sets of attributes such that $K$ contains every attribute of $T$ that lies in $S'$
+and every attribute common to $S$ and $S'$. Then $\pi_T(r \bowtie s) = \pi_T(r \bowtie \pi_K(s))$,
+where $\pi_T$ is projection onto $T$ and $\bowtie$ is the natural join. Compare Abiteboul, Hull and
+Vianu, *Foundations of Databases*, Section 6.1, Figure 6.2, stated there for the SPC algebra; the
+statement for this algebra is derived here. -/
+theorem project_join_right {S S' K : Finset A} {r s : Finset (Tuple A D)} (hr : IsOver S r)
+    (hs : IsOver S' s) (T : Finset A) (hTK : T ∩ S' ⊆ K) (hK : S ∩ S' ⊆ K) :
+    project T (join r s) = project T (join r (project K s)) := by
+  rw [join_comm r s, project_join_left hs hr T hTK (by rw [Finset.inter_comm]; exact hK),
+    join_comm]
+
 /-! ### Queries -/
 
 /-- **Relational algebra queries.** The relational algebra queries over base relations named
@@ -786,6 +845,124 @@ theorem select_join_right {sch : N → Finset A} {e e' : Expr N A D} {S S' : Fin
     by simp [schema, he, he', hc], ?_⟩
   intro db hdb
   exact Databases.select_join_right _ _ (eval_isOver hdb e' he') hc
+
+/-- **Projection pushdown into the left operand of a join, as a query rewrite.** Fix a database
+schema $\mathrm{sch}$ assigning a finite set of attributes to each base relation name. The attribute
+type is finite. Let $e$ and $e'$ be well-formed queries with schemas $S$ and $S'$, let
+$T \subseteq S \cup S'$, and let $K \subseteq S$ contain every attribute of $T$ that lies in $S$ and
+every attribute common to $S$ and $S'$. Then the query $\pi_T(e \bowtie e')$ is equivalent to the
+query $\pi_T(\pi_K(e) \bowtie e')$: both are well-formed with the same schema, and they have equal
+values on every database conforming to $\mathrm{sch}$. Compare Abiteboul, Hull and Vianu,
+*Foundations of Databases*, Section 6.1, Figure 6.2, stated there for the SPC algebra; the
+statement for this algebra is derived here. -/
+theorem project_join_left {sch : N → Finset A} {e e' : Expr N A D} {S S' T K : Finset A}
+    (he : e.schema sch = some S) (he' : e'.schema sch = some S') (hT : T ⊆ S ∪ S')
+    (hKS : K ⊆ S) (hTK : T ∩ S ⊆ K) (hK : S ∩ S' ⊆ K) :
+    Equiv sch (project T (join e e')) (project T (join (project K e) e')) := by
+  have hT' : T ⊆ K ∪ S' := by
+    intro a ha
+    by_cases haS : a ∈ S
+    · exact Finset.mem_union_left _ (hTK (Finset.mem_inter.mpr ⟨ha, haS⟩))
+    · exact Finset.mem_union_right _ ((Finset.mem_union.mp (hT ha)).resolve_left haS)
+  refine ⟨T, by simp [schema, he, he', hT], by simp [schema, he, he', hKS, hT'], ?_⟩
+  intro db hdb
+  exact Databases.project_join_left (eval_isOver hdb e he) (eval_isOver hdb e' he') T hTK hK
+
+/-- **Projection pushdown into the right operand of a join, as a query rewrite.** Fix a database
+schema $\mathrm{sch}$ assigning a finite set of attributes to each base relation name. The attribute
+type is finite. Let $e$ and $e'$ be well-formed queries with schemas $S$ and $S'$, let
+$T \subseteq S \cup S'$, and let $K \subseteq S'$ contain every attribute of $T$ that lies in $S'$
+and every attribute common to $S$ and $S'$. Then the query $\pi_T(e \bowtie e')$ is equivalent to
+the query $\pi_T(e \bowtie \pi_K(e'))$: both are well-formed with the same schema, and they have
+equal values on every database conforming to $\mathrm{sch}$. Compare Abiteboul, Hull and Vianu,
+*Foundations of Databases*, Section 6.1, Figure 6.2, stated there for the SPC algebra; the
+statement for this algebra is derived here. -/
+theorem project_join_right {sch : N → Finset A} {e e' : Expr N A D} {S S' T K : Finset A}
+    (he : e.schema sch = some S) (he' : e'.schema sch = some S') (hT : T ⊆ S ∪ S')
+    (hKS' : K ⊆ S') (hTK : T ∩ S' ⊆ K) (hK : S ∩ S' ⊆ K) :
+    Equiv sch (project T (join e e')) (project T (join e (project K e'))) := by
+  have hT' : T ⊆ S ∪ K := by
+    intro a ha
+    by_cases haS' : a ∈ S'
+    · exact Finset.mem_union_right _ (hTK (Finset.mem_inter.mpr ⟨ha, haS'⟩))
+    · exact Finset.mem_union_left _ ((Finset.mem_union.mp (hT ha)).resolve_right haS')
+  refine ⟨T, by simp [schema, he, he', hT], by simp [schema, he, he', hKS', hT'], ?_⟩
+  intro db hdb
+  exact Databases.project_join_right (eval_isOver hdb e he) (eval_isOver hdb e' he') T hTK hK
+
+/-- **Difference-free queries.** A relational algebra query is difference-free when no
+difference operator occurs in it. -/
+def DiffFree : Expr N A D → Prop
+  | rel _ => True
+  | select _ e => e.DiffFree
+  | project _ e => e.DiffFree
+  | join e e' => e.DiffFree ∧ e'.DiffFree
+  | union e e' => e.DiffFree ∧ e'.DiffFree
+  | diff _ _ => False
+  | rename _ e => e.DiffFree
+
+/-- **Difference-free queries are monotone.** Let $\mathrm{db}$ and $\mathrm{db}'$ be databases
+with $\mathrm{db}(n) \subseteq \mathrm{db}'(n)$ for every relation name $n$. Then the value on
+$\mathrm{db}$ of every difference-free query is contained in its value on $\mathrm{db}'$.
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Proposition 4.2.2 (p. 42) and
+Exercises 4.21 (p. 67) and 4.27(a) (p. 68); the statement for this algebra is derived here. -/
+theorem eval_mono {db db' : N → Finset (Tuple A D)} (h : ∀ n, db n ⊆ db' n) :
+    ∀ e : Expr N A D, e.DiffFree → e.eval db ⊆ e.eval db'
+  | rel n, _ => h n
+  | select _ e, he => Finset.filter_subset_filter _ (eval_mono h e he)
+  | project _ e, he => Finset.image_subset_image (eval_mono h e he)
+  | join e e', he => Finset.image_subset_image (Finset.filter_subset_filter _
+      (Finset.product_subset_product (eval_mono h e (And.left he))
+        (eval_mono h e' (And.right he))))
+  | union e e', he => Finset.union_subset_union (eval_mono h e (And.left he))
+      (eval_mono h e' (And.right he))
+  | diff _ _, he => False.elim he
+  | rename _ e, he => Finset.image_subset_image (eval_mono h e he)
+
+/-- **Difference is not expressible without difference.** Let $\mathrm{sch}$ be a database
+schema, let $n_0 \neq n_1$ be relation names with $\mathrm{sch}(n_0) = \mathrm{sch}(n_1)$, and
+let the set of values be nonempty. Then no difference-free query is equivalent, with respect to
+$\mathrm{sch}$, to the difference of the base relations $n_0$ and $n_1$. Compare Abiteboul, Hull
+and Vianu, *Foundations of Databases*, Exercise 4.27(a), p. 68; the statement for this algebra is
+derived here. -/
+theorem diff_not_expressible [Nonempty D] {sch : N → Finset A} {n₀ n₁ : N} (hn : n₀ ≠ n₁)
+    (hs : sch n₀ = sch n₁) :
+    ¬ ∃ e' : Expr N A D, e'.DiffFree ∧ Equiv sch (diff (rel n₀) (rel n₁)) e' := by
+  classical
+  rintro ⟨e', he', _, _, _, heq⟩
+  obtain ⟨d⟩ := ‹Nonempty D›
+  let t : Tuple A D := fun a => if a ∈ sch n₀ then some d else none
+  have hover : ∀ n, n = n₀ ∨ n = n₁ → ∀ u ∈ ({t} : Finset (Tuple A D)), u.IsOver (sch n) := by
+    intro n hn' u hu a
+    have hsn : sch n = sch n₀ := by
+      rcases hn' with rfl | rfl
+      · rfl
+      · exact hs.symm
+    rw [Finset.mem_singleton.mp hu, hsn]
+    by_cases ha : a ∈ sch n₀ <;> simp [t, ha]
+  let db₁ : N → Finset (Tuple A D) := fun n => if n = n₀ then {t} else ∅
+  let db₂ : N → Finset (Tuple A D) := fun n => if n = n₀ ∨ n = n₁ then {t} else ∅
+  have hc₁ : Conforms sch db₁ := by
+    intro n u hu
+    simp only [db₁] at hu
+    split_ifs at hu with h
+    · exact hover n (Or.inl h) u hu
+    · simp at hu
+  have hc₂ : Conforms sch db₂ := by
+    intro n u hu
+    simp only [db₂] at hu
+    split_ifs at hu with h
+    · exact hover n h u hu
+    · simp at hu
+  have hle : ∀ n, db₁ n ⊆ db₂ n := by
+    intro n
+    by_cases h : n = n₀
+    · simp [db₁, db₂, h]
+    · simp [db₁, h]
+  have hmono := eval_mono hle e' he'
+  rw [← heq db₁ hc₁, ← heq db₂ hc₂] at hmono
+  have ht : t ∈ (diff (rel n₀) (rel n₁)).eval db₁ := by simp [eval, db₁, hn.symm]
+  simpa [eval, db₂] using hmono ht
 
 end Expr
 
