@@ -10,3 +10,7 @@
 - [Is Canonical Decomp](is-canonical-decomp.md)
 - [Bandelt–Dress canonical split decomposition](exists-unique-canonical-decomp.md)
 - [Tree-like metrics are totally split-decomposable](canonical-decomp-residue-eq-zero-of-tree.md)
+- [Compatibility of a split with an ordering](split-compatible-with-ordering.md)
+- [Compatibility of a distance with an ordering](distance-compatible-with-ordering.md)
+- [The Q-criterion inequality for an ordering-compatible split](split-q-criterion-inequality.md)
+- [Reinsertion of a short-arc Q-minimizing pair](short-arc-q-minimizer-reinsertion.md)
