@@ -2,7 +2,7 @@
 
 Glutathione peroxidase reduces hydrogen peroxide to water, oxidizing two molecules of glutathione to glutathione disulfide.
 
-**Setting.** The reaction is written as the IUBMB enzyme list prints it under EC 1.11.1.9, with the hydrogen ions and charges printed there.
+**Setting.** The reaction is written exactly as the IUBMB enzyme list prints it under EC 1.11.1.9.
 
 **Statement.** The reaction of glutathione peroxidase (EC 1.11.1.9) is 2 glutathione $+$ $\mathrm{H_2O_2}$ $=$ glutathione disulfide $+$ 2 $\mathrm{H_2O}$.
 
@@ -13,7 +13,7 @@ The page does not cover regulation, the selenocysteine in the enzyme, other hydr
 
 ## Context
 
-The IUBMB entry for EC 1.11.1.9 states, in its comments, that the enzyme is a protein containing a selenocysteine residue and that steroid and lipid hydroperoxides can act as acceptor, but more slowly than hydrogen peroxide.
+According to the comments of the IUBMB entry for EC 1.11.1.9, this enzyme is a selenoprotein that can also reduce steroid and lipid hydroperoxides, though at a lower rate than hydrogen peroxide.
 
 ## Sources
 
