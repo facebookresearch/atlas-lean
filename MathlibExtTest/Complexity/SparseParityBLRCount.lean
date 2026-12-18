@@ -15,4 +15,4 @@ open MathlibExt.Complexity Finset
 open scoped BigOperators
 
 example (L : (Fin 3 → ZMod 2) →+ ZMod 2) (z : Fin 3 → ZMod 2) (nz : z ≠ 0) :=
-  (sparse_parity_blr_count 3 L {z}).2.1 z rfl |>.trans (ite_eq_right nz)
+  (sparse_parity_blr_count 3 L {z}).2 z rfl |>.trans (ite_eq_right nz)

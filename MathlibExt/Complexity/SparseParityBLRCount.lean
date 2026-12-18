@@ -16,15 +16,14 @@ import Mathlib.Tactic
 @[expose] public section
 
 namespace MathlibExt.Complexity
-open Finset Filter
-open scoped Topology BigOperators
+open Finset
+open scoped BigOperators
 
 /-- **Additive triangles in the error set give the exact linearity-test rejection count.**
 On a binary vector space of size $N=2^n$, let a Boolean table differ from a linear form
 on an error set of density $d$. Write $t$ for the probability that independent uniform
 $x,y$ and their sum all lie in the set. The rejection probability is $3d-6d^2+4t$.
 A single error away from zero gives $t=0$. An error at zero instead gives $t=1/N^2$.
-For a single nonzero error the ratio of rejection to its density tends to three.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.28(c), p. 38, which asks why the leading coefficient three in
@@ -38,8 +37,7 @@ theorem sparse_parity_blr_count (n : ℕ) (L : (Fin n → ZMod 2) →+ ZMod 2)
     let d := (E.card:ℝ)/2^n
     let t := 𝔼 x,𝔼 y,e x*e y*e (x+y)
     let r := 𝔼 x,𝔼 y,if f x+f y≠f (x+y) then (1:ℝ) else 0
-    r=3*d-6*d^2+4*t ∧ (∀ z,E={z} → t=(if z=0 then d^2 else 0)) ∧
-      Tendsto (fun m : ℕ => 3-6/(2:ℝ)^m) atTop (𝓝 3) := by
+    r=3*d-6*d^2+4*t ∧ (∀ z,E={z} → t=(if z=0 then d^2 else 0)) := by
   classical
   intro e f d t r
   have avg : (𝔼 x,e x)=d := by dsimp [e,d]; rw [Fintype.expect_eq_sum_div_card]; simp
@@ -59,7 +57,6 @@ theorem sparse_parity_blr_count (n : ℕ) (L : (Fin n → ZMod 2) →+ ZMod 2)
   · dsimp only [r,t]; simp_rw [bits,expect_add_distrib,expect_sub_distrib,← mul_expect]
     simp only [expect_add_distrib,Fintype.expect_const,avg,add,xy,xz,yz]
     ring
-  constructor
   · intro z hz; have single x : e x=(if x=z then 1 else 0) := by simp [e,hz]
     by_cases zero : z=0
     · subst z; rw [ite_eq_left rfl,← xy]; dsimp only [t]; apply expect_congr rfl; intro x _
@@ -67,8 +64,5 @@ theorem sparse_parity_blr_count (n : ℕ) (L : (Fin n → ZMod 2) →+ ZMod 2)
     · rw [ite_eq_right zero]; dsimp only [t]; have vanish x y : e x*e y*e (x+y)=0 := by
         simp_rw [single]; split_ifs <;> simp_all
       simp_rw [vanish]; simp
-  · have decay := tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0:ℝ)≤1/2) (by norm_num)
-    have h := decay.const_mul 6
-    simpa [div_pow,div_eq_mul_inv] using h.const_sub (3:ℝ)
 
 end MathlibExt.Complexity
