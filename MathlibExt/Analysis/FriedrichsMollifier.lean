@@ -36,7 +36,7 @@ defines its rescalings `η_ε`, the shrunk domains `U_ε` and the mollification 
 proves that `η` and every `η_ε` are test functions, that each `η_ε` is nonnegative, supported in
 the closed ball of radius `ε` and of integral `1`, that the mollifications of a continuous function
 converge to it pointwise as `ε → 0⁺`, and that on `U_ε` the mollification is the integral of
-`η_ε y * u (x - y)` over the ball of radius `ε`.
+`η_ε y * u (x - y)` over the open ball of radius `ε` about `0`.
 
 ## Main declarations
 
@@ -207,7 +207,8 @@ $U_\varepsilon = \mathbb{R}^n$ when $U = \mathbb{R}^n$,
 $$\int_U \eta_\varepsilon(x - y)\, u(y)\,dy =
 \int_{B(0, \varepsilon)} \eta_\varepsilon(y)\, u(x - y)\,dy,$$
 
-where the integral of a function that is not integrable is read as $0$.
+where $B(0, \varepsilon)$ is the open ball of radius $\varepsilon$ about $0$ and the integral of
+a function that is not integrable is read as $0$.
 
 Source: derived here. -/
 def friedrichsMollifierAnyDim (n : ℕ) :
