@@ -8,7 +8,7 @@ Consider round-robin scheduling of a fixed set of $n \ge 1$ jobs kept in a cycli
 
 ## Expansion
 
-- Check the waiting bound against a published textbook a reviewer can open.
+- Check the waiting bound against a published textbook a reviewer can open, including the assumptions on switching time and on jobs that finish before or exactly at the end of a slice.
 
 ## Sources
 
