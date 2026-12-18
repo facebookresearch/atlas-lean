@@ -16,6 +16,7 @@ import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.TuringMachine.Composition
 import MathlibExt.Computability.TuringMachine.Iteration
@@ -404,5 +405,571 @@ private theorem check_sound {i : BoundedDiameterSpanningTreeInstance} {c : Certi
   rw [← Nat.card_coe_set_eq, hverts]
   simp only [List.length_cons] at hkR ⊢
   omega
+
+/-! ### Completeness -/
+
+private theorem scanl_le_sum (ws : List ℕ) (i : ℕ) (h : i < (List.scanl (· + ·) 0 ws).length) :
+    (List.scanl (· + ·) 0 ws)[i] ≤ ws.sum := by
+  rw [List.getElem_scanl, ← List.sum_eq_foldl_nat]
+  exact (List.take_sublist i ws).sum_le_sum fun _ _ => Nat.zero_le _
+
+private theorem mem_zip_tags {E : List Edge} {p : Edge × ℕ}
+    (hp : p ∈ E.zip ((List.range E.length).map (· + 1))) :
+    ∃ (a : ℕ) (ha : a < E.length), p = (E[a], a + 1) := by
+  obtain ⟨a, ha, rfl⟩ := List.mem_iff_getElem.mp hp
+  have ha' : a < E.length := by simp at ha; omega
+  exact ⟨a, ha', by simp [List.getElem_zip]⟩
+
+/-- **Completeness.** A well-formed instance with a subtree of at least `k` vertices and weight at
+most `K` passes the certificate that tags the entries `1, 2, …` and lists the vertices of the
+subtree in increasing order, rooted at the least one, with their distances to the root as depths.
+Its tags are at most the length `m` of the edge list, it has at most `m + 1` records, and each
+record has its vertex below `n`, its depth and index at most `m` and its running weight at most
+`K`. -/
+private theorem check_complete {n k K : ℕ} {E : List Edge} (hwf : WellFormed (n, E, k, K))
+    (hf : KSpanningTreeFeasible (n, E, k, K)) :
+    ∃ c : Certificate, check (n, E, k, K) c = true ∧ c.1.length = E.length ∧
+      (∀ t ∈ c.1, t ≤ E.length) ∧ c.2.length ≤ E.length + 1 ∧
+      ∀ r ∈ c.2, r.1 < n ∧ r.2.1 ≤ E.length ∧ r.2.2.1 ≤ E.length ∧ r.2.2.2 ≤ K := by
+  classical
+  obtain ⟨T, htree, hkT, hwt⟩ := hf
+  obtain ⟨⟨hnd, hends⟩, hk, hkn, hK⟩ := hwf
+  -- The vertices of `T`, in increasing order.
+  set S : Finset (Fin n) := Finset.univ.filter (· ∈ T.verts) with hS
+  have hTS : T.verts = ↑S := by
+    ext x
+    simp [hS]
+  have hsorted : (S.sort (· ≤ ·)).Pairwise (· < ·) := (Finset.sortedLT_sort S).pairwise
+  have hVSnd : (S.sort (· ≤ ·)).Nodup := (Finset.sortedLT_sort S).nodup
+  have hmemVS : ∀ x, x ∈ S.sort (· ≤ ·) ↔ x ∈ T.verts := fun x => by
+    rw [Finset.mem_sort, hTS, Finset.mem_coe]
+  have hlenVS : (S.sort (· ≤ ·)).length = T.verts.ncard := by
+    rw [Finset.length_sort, hTS, Set.ncard_coe_finset]
+  have hne : S.sort (· ≤ ·) ≠ [] := by
+    obtain ⟨x⟩ := htree.connected.nonempty
+    intro h
+    have := (hmemVS x.1).mpr x.2
+    rw [h] at this
+    exact List.not_mem_nil this
+  obtain ⟨r, rest, hVSeq⟩ := List.exists_cons_of_ne_nil hne
+  rw [hVSeq] at hsorted hVSnd hmemVS hlenVS
+  have hr : r ∈ T.verts := (hmemVS r).mp List.mem_cons_self
+  have hrest : ∀ x ∈ rest, x ∈ T.verts ∧ x ≠ r := fun x hx =>
+    ⟨(hmemVS x).mp (List.mem_cons_of_mem r hx),
+      fun h => (List.nodup_cons.mp hVSnd).1 (h ▸ hx)⟩
+  have hrestnd : rest.Nodup := (List.nodup_cons.mp hVSnd).2
+  let root : T.verts := ⟨r, hr⟩
+  -- Depths: distances to the root in `T`.
+  let d : Fin n → ℕ := fun x => if hx : x ∈ T.verts then T.coe.dist ⟨x, hx⟩ root else 0
+  have hd : ∀ y : T.verts, d y.1 = T.coe.dist y root := fun y => by simp [d, y.2]
+  have hdlt : ∀ x ∈ T.verts, d x < T.verts.ncard := by
+    intro x hx
+    obtain ⟨p, hp, hlen⟩ := (htree.connected.preconnected ⟨x, hx⟩ root).exists_path_of_dist
+    have h := hp.length_lt
+    rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq] at h
+    rw [hd ⟨x, hx⟩, ← hlen]
+    exact h
+  -- Parents: the next vertex on a shortest walk to the root, with an entry for the edge.
+  have hpar : ∀ x ∈ T.verts, x ≠ r → ∃ (y : Fin n) (j : ℕ), y ∈ T.verts ∧ j < E.length ∧
+      d y < d x ∧ s((edgeAt E j).1, (edgeAt E j).2.1) = s(y.val, x.val) ∧ T.Adj x y := by
+    intro x hx hxr
+    obtain ⟨p, hp⟩ := (htree.connected.preconnected ⟨x, hx⟩ root).exists_walk_length_eq_dist
+    have hnil : ¬ p.Nil :=
+      SimpleGraph.Walk.not_nil_of_ne fun h => hxr (congrArg Subtype.val h)
+    have hadj : T.Adj x p.snd.1 := SimpleGraph.Walk.adj_snd hnil
+    have h₁ : d x = T.coe.dist ⟨x, hx⟩ root := hd ⟨x, hx⟩
+    have h₂ : d p.snd.1 = T.coe.dist p.snd root := hd p.snd
+    have h₃ := SimpleGraph.dist_le p.tail
+    have h₄ := SimpleGraph.Walk.length_tail_add_one hnil
+    have hG := T.adj_sub hadj
+    change (SimpleGraph.fromRel _).Adj x p.snd.1 at hG
+    rw [SimpleGraph.fromRel_adj] at hG
+    have hj : ∃ j, j < E.length ∧
+        s((edgeAt E j).1, (edgeAt E j).2.1) = s(p.snd.1.val, x.val) := by
+      rcases hG.2 with hm | hm
+      · obtain ⟨e, he, heq⟩ := List.mem_map.mp hm
+        obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp he
+        refine ⟨j, hj, ?_⟩
+        rw [edgeAt, List.getD_eq_getElem _ _ hj]
+        simp only [Prod.mk.injEq] at heq
+        rw [heq.1, heq.2, Sym2.eq_swap]
+      · obtain ⟨e, he, heq⟩ := List.mem_map.mp hm
+        obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp he
+        refine ⟨j, hj, ?_⟩
+        rw [edgeAt, List.getD_eq_getElem _ _ hj]
+        simp only [Prod.mk.injEq] at heq
+        rw [heq.1, heq.2]
+    obtain ⟨j, hj, hjeq⟩ := hj
+    exact ⟨p.snd.1, j, p.snd.2, hj, by omega, hjeq, hadj⟩
+  have : Nonempty (Fin n) := ⟨r⟩
+  choose! par jx hparspec using hpar
+  -- Parent edges of distinct non-root vertices are distinct.
+  have hinj : ∀ x ∈ rest, ∀ x' ∈ rest,
+      s((par x).val, x.val) = s((par x').val, x'.val) → x = x' := by
+    intro x hx x' hx' heq
+    obtain ⟨-, -, hdx, -, -⟩ := hparspec x (hrest x hx).1 (hrest x hx).2
+    obtain ⟨-, -, hdx', -, -⟩ := hparspec x' (hrest x' hx').1 (hrest x' hx').2
+    rcases Sym2.eq_iff.mp heq with ⟨-, h₂⟩ | ⟨h₁, h₂⟩
+    · exact Fin.ext h₂
+    · have e₁ : par x = x' := Fin.ext h₁
+      have e₂ : x = par x' := Fin.ext h₂
+      rw [e₁] at hdx
+      rw [← e₂] at hdx'
+      omega
+  have hjinj : ∀ x ∈ rest, ∀ x' ∈ rest, jx x = jx x' → x = x' := by
+    intro x hx x' hx' heq
+    obtain ⟨-, -, -, hex, -⟩ := hparspec x (hrest x hx).1 (hrest x hx).2
+    obtain ⟨-, -, -, hex', -⟩ := hparspec x' (hrest x' hx').1 (hrest x' hx').2
+    rw [heq] at hex
+    exact hinj x hx x' hx' (hex.symm.trans hex')
+  have hrestlen : rest.length ≤ E.length := by
+    have hnd' : (rest.map jx).Nodup := List.Nodup.map_on hjinj hrestnd
+    rw [← List.length_map (f := jx), ← List.toFinset_card_of_nodup hnd']
+    calc (rest.map jx).toFinset.card ≤ (Finset.range E.length).card := by
+          refine Finset.card_le_card fun j hj => ?_
+          obtain ⟨x, hx, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hj)
+          exact Finset.mem_range.mpr (hparspec x (hrest x hx).1 (hrest x hx).2).2.1
+      _ = E.length := Finset.card_range _
+  -- The weight of the parent edges is at most the weight of `T`.
+  let w : Fin n → ℕ := fun x => (edgeAt E (jx x)).2.2
+  have hwsum : (rest.map w).sum ≤ K := by
+    have hw : ∀ x ∈ rest, w x = weight (n, E, k, K) s(par x, x) := by
+      intro x hx
+      obtain ⟨-, hj, -, hex, -⟩ := hparspec x (hrest x hx).1 (hrest x hx).2
+      have hmem : edgeAt E (jx x) ∈ E := by
+        rw [edgeAt, List.getD_eq_getElem _ _ hj]
+        exact List.getElem_mem hj
+      change (edgeAt E (jx x)).2.2 = pairWeight E (Sym2.map Fin.val s(par x, x))
+      rw [Sym2.map_mk, ← hex, pairWeight_eq ⟨⟨hnd, hends⟩, hk, hkn, hK⟩ hmem]
+    have hpe : ∀ x ∈ rest, ∀ x' ∈ rest, s(par x, x) = s(par x', x') → x = x' := by
+      intro x hx x' hx' heq
+      refine hinj x hx x' hx' ?_
+      have := congrArg (Sym2.map Fin.val) heq
+      simpa only [Sym2.map_mk] using this
+    have hnd' : (rest.map fun x => s(par x, x)).Nodup := List.Nodup.map_on hpe hrestnd
+    have hfin : T.edgeSet.Finite := Set.toFinite _
+    have hmap : (rest.map fun x => weight (n, E, k, K) s(par x, x)) =
+        (rest.map fun x => s(par x, x)).map (weight (n, E, k, K)) := by
+      rw [List.map_map]
+      rfl
+    rw [List.map_congr_left hw, hmap, ← List.sum_toFinset _ hnd']
+    calc ∑ e ∈ (rest.map fun x => s(par x, x)).toFinset, weight (n, E, k, K) e
+        ≤ ∑ e ∈ hfin.toFinset, weight (n, E, k, K) e := by
+          refine Finset.sum_le_sum_of_subset fun e he => ?_
+          obtain ⟨x, hx, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp he)
+          rw [Set.Finite.mem_toFinset, Sym2.eq_swap, SimpleGraph.Subgraph.mem_edgeSet]
+          exact (hparspec x (hrest x hx).1 (hrest x hx).2).2.2.2.2
+      _ = ∑ᶠ e ∈ T.edgeSet, weight (n, E, k, K) e :=
+          (finsum_mem_eq_finite_toFinset_sum _ hfin).symm
+      _ ≤ K := hwt
+  -- The certificate.
+  let jx' : Fin n → ℕ := fun x => if x = r then 0 else jx x
+  let ws : List ℕ := rest.map w
+  let R : List Rec := List.zipWith (fun x s => (x.val, d x, jx' x, s)) (r :: rest)
+    (List.scanl (· + ·) 0 ws)
+  let tags : List ℕ := (List.range E.length).map (· + 1)
+  have hRlen : R.length = rest.length + 1 := by simp [R, ws]
+  have hRget : ∀ (t : ℕ) (ht : t < R.length),
+      R[t] = (((r :: rest)[t]'(by simp [R, ws] at ht ⊢; omega)).val,
+      d ((r :: rest)[t]'(by simp [R, ws] at ht ⊢; omega)),
+      jx' ((r :: rest)[t]'(by simp [R, ws] at ht ⊢; omega)),
+      (List.scanl (· + ·) 0 ws)[t]'(by simp [R, ws] at ht ⊢; omega)) := by
+    intro t ht
+    simp [R, List.getElem_zipWith]
+  have hRmem : ∀ q ∈ R, ∃ x ∈ r :: rest, ∃ (t : ℕ) (ht : t < (List.scanl (· + ·) 0 ws).length),
+      q = (x.val, d x, jx' x, (List.scanl (· + ·) 0 ws)[t]) := by
+    intro q hq
+    obtain ⟨t, ht, rfl⟩ := List.mem_iff_getElem.mp hq
+    rw [hRget t ht]
+    exact ⟨_, List.getElem_mem _, t, _, rfl⟩
+  refine ⟨(tags, R), ?_, by simp [tags], ?_, by rw [hRlen]; omega, ?_⟩
+  · simp only [check, tagsOk, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true]
+    refine ⟨⟨⟨⟨⟨hk, hkn⟩, hK⟩, ?_⟩, ⟨?_, ?_⟩, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩
+    · intro e he
+      have h := hends (e.1, e.2.1) (List.mem_map.mpr ⟨e, he, rfl⟩)
+      simp only [edgeOk, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
+        decide_eq_true_eq]
+      exact ⟨⟨h.1, h.2.1⟩, h.2.2.1⟩
+    · simp [tags]
+    · intro p hp
+      refine ⟨by simp [tags], fun q hq => ?_⟩
+      obtain ⟨a, ha, rfl⟩ := mem_zip_tags hp
+      obtain ⟨b, hb, rfl⟩ := mem_zip_tags hq
+      rw [tagPairOk_iff]
+      constructor
+      · rintro ⟨h₁, h₂⟩
+        dsimp only at h₁ h₂
+        have heq : (endpoints (n, E, k, K))[b]'(by simp [endpoints]; omega) =
+            (endpoints (n, E, k, K))[a]'(by simp [endpoints]; omega) := by
+          simp [endpoints, h₁, h₂]
+        have := (List.Nodup.getElem_inj_iff hnd).mp heq
+        omega
+      · rintro ⟨h₁, h₂⟩
+        dsimp only at h₁ h₂
+        have hm := hends (E[a].1, E[a].2.1) (List.mem_map.mpr ⟨E[a], List.getElem_mem ha, rfl⟩)
+        exact hm.2.2.2 (List.mem_map.mpr ⟨E[b], List.getElem_mem hb, by simp [h₁, h₂]⟩)
+    · intro t ht
+      obtain ⟨a, -, rfl⟩ := List.mem_map.mp ht
+      omega
+    · rw [List.isChain_iff_getElem]
+      intro t ht
+      simp [tags]
+    · rw [hRlen]
+      simp only [List.length_cons] at hlenVS
+      change k ≤ T.verts.ncard at hkT
+      omega
+    · intro q hq
+      obtain ⟨x, -, t, ht, rfl⟩ := hRmem q hq
+      simp only [recOk, Bool.and_eq_true, decide_eq_true_eq]
+      exact ⟨x.isLt, (scanl_le_sum ws t ht).trans hwsum⟩
+    · rw [List.isChain_iff_getElem]
+      intro t ht
+      have ht' : t + 1 < (r :: rest).length := by rw [hRlen] at ht; simpa using ht
+      rw [hRget t (by omega), hRget (t + 1) ht]
+      have hx : (r :: rest)[t + 1] = rest[t]'(by simpa using ht') := List.getElem_cons_succ ..
+      have hxm : rest[t]'(by simpa using ht') ∈ rest := List.getElem_mem _
+      obtain ⟨hxT, hxr⟩ := hrest _ hxm
+      obtain ⟨hpT, hj, hdp, hpe, -⟩ := hparspec _ hxT hxr
+      have hjx : jx' (rest[t]'(by simpa using ht')) = jx (rest[t]'(by simpa using ht')) := by
+        simp [jx', hxr]
+      simp only [hx, hjx, stepOk, Bool.and_eq_true, decide_eq_true_eq, List.any_eq_true]
+      refine ⟨⟨⟨?_, hj⟩, ?_⟩, ?_⟩
+      · have := List.pairwise_iff_getElem.mp hsorted t (t + 1) (by omega) ht' (by omega)
+        rw [hx] at this
+        exact this
+      · rw [List.getElem_succ_scanl]
+        simp [ws, w]
+      · obtain ⟨u, hu, hut⟩ := List.mem_iff_getElem.mp ((hmemVS _).mpr hpT)
+        refine ⟨R[u]'(by rw [hRlen]; simpa using hu), List.getElem_mem _, ?_⟩
+        rw [hRget u]
+        simp only [hut]
+        exact ⟨hdp, joins_iff.mpr hpe⟩
+  · intro t ht
+    obtain ⟨a, ha, rfl⟩ := List.mem_map.mp ht
+    simp only [List.mem_range] at ha
+    omega
+  · intro q hq
+    obtain ⟨x, hx, t, ht, rfl⟩ := hRmem q hq
+    have hxT : x ∈ T.verts := (hmemVS x).mp hx
+    refine ⟨x.isLt, ?_, ?_, (scanl_le_sum ws t ht).trans hwsum⟩
+    · change d x ≤ E.length
+      have := hdlt x hxT
+      rw [← hlenVS] at this
+      simp only [List.length_cons] at this
+      omega
+    · change jx' x ≤ E.length
+      simp only [jx']
+      split_ifs with hxr
+      · exact Nat.zero_le _
+      · have hxr' : x ∈ rest := (List.mem_cons.mp hx).resolve_left hxr
+        exact (hparspec x hxT hxr).2.1.le
+
+/-! ### The check on raw bit strings -/
+
+/-- `edgeOk`, read on `delimit N ++ e`. -/
+private def edgeOkRaw (N e : List Bool) : Bool :=
+  decide (decodeNat (firstFrame e) < decodeNat N) &&
+    decide (decodeNat (firstFrame (afterFrame e)) < decodeNat N) &&
+    !decide (decodeNat (firstFrame e) = decodeNat (firstFrame (afterFrame e)))
+
+/-- `tagPairOk`, read on the context `c = delimit e ++ t` and the tagged entry `(e', t')`. -/
+private def tagPairRaw (c e' t' : List Bool) : Bool :=
+  (!(decide (decodeNat (firstFrame e') = decodeNat (firstFrame (firstFrame c))) &&
+        decide (decodeNat (firstFrame (afterFrame e')) =
+          decodeNat (firstFrame (afterFrame (firstFrame c))))) ||
+      decide (decodeNat t' = decodeNat (afterFrame c))) &&
+    !(decide (decodeNat (firstFrame e') = decodeNat (firstFrame (afterFrame (firstFrame c)))) &&
+      decide (decodeNat (firstFrame (afterFrame e')) = decodeNat (firstFrame (firstFrame c))))
+
+/-- The tagged entry `(e, t)` against every tagged entry, read on the context `c = delimit E ++ T`. -/
+private def tagRowRaw (c e t : List Bool) : Bool :=
+  all2 tagPairRaw (delimit e ++ t) (firstFrame c) (afterFrame c)
+
+/-- A positive binary natural, read on `delimit c ++ p`. -/
+private def posRaw (_c p : List Bool) : Bool :=
+  !p.isEmpty
+
+/-- The tag `a` is below the tag `b`, or `b` is the end marker `[]`. -/
+private def tagLtRaw (_c a b : List Bool) : Bool :=
+  b.isEmpty || decide (decodeNat a < decodeNat b)
+
+/-- `tagsOk`, read on the raw edge list `E` and the raw tags `T`. -/
+private def tagsOkRaw (E T : List Bool) : Bool :=
+  all2 tagRowRaw (delimit E ++ T) E T &&
+    (allF posRaw [] T && (T.isEmpty || all2 tagLtRaw [] T (afterFrame T ++ delimit [])))
+
+/-- `joins`, read on a raw entry `e` and raw numbers `a` and `b`. -/
+private def joinsRaw (e a b : List Bool) : Bool :=
+  decide (decodeNat (firstFrame e) = decodeNat a) &&
+      decide (decodeNat (firstFrame (afterFrame e)) = decodeNat b) ||
+    decide (decodeNat (firstFrame e) = decodeNat b) &&
+      decide (decodeNat (firstFrame (afterFrame e)) = decodeNat a)
+
+/-- A parent record `u` of the record `q` with parent entry `e`, read on the context
+`c = delimit q ++ e`: a smaller depth, and `e` joins the vertices of `u` and `q`. -/
+private def parentRaw (c u : List Bool) : Bool :=
+  decide (decodeNat (firstFrame (afterFrame u)) <
+      decodeNat (firstFrame (afterFrame (firstFrame c)))) &&
+    joinsRaw (afterFrame c) (firstFrame u) (firstFrame (firstFrame c))
+
+/-- `stepOk`, read on the context `c = delimit E ++ R`, a record `p` and the next record `q`, or
+the end marker `[]`. -/
+private def stepRaw (c p q : List Bool) : Bool :=
+  q.isEmpty ||
+    decide (decodeNat (firstFrame p) < decodeNat (firstFrame q)) &&
+      frameLt (firstFrame (afterFrame (afterFrame q))) (firstFrame c) &&
+      decide (decodeNat (afterFrame (afterFrame (afterFrame p))) +
+          decodeNat (afterFrame (afterFrame
+            (frameAt (firstFrame (afterFrame (afterFrame q))) (firstFrame c)))) ≤
+        decodeNat (afterFrame (afterFrame (afterFrame q)))) &&
+      anyF parentRaw
+        (delimit q ++ frameAt (firstFrame (afterFrame (afterFrame q))) (firstFrame c))
+        (afterFrame c)
+
+/-- `recOk`, read on the context `c = delimit N ++ K` and a record `r`. -/
+private def recOkRaw (c r : List Bool) : Bool :=
+  decide (decodeNat (firstFrame r) < decodeNat (firstFrame c)) &&
+    !decide (decodeNat (afterFrame c) < decodeNat (afterFrame (afterFrame (afterFrame r))))
+
+/-- The check on a raw instance `x` and a raw certificate `w`. -/
+private def checkRaw (x w : List Bool) : Bool :=
+  (!(firstFrame (afterFrame (afterFrame x))).isEmpty &&
+      !decide (decodeNat (firstFrame x) < decodeNat (firstFrame (afterFrame (afterFrame x)))) &&
+      !(afterFrame (afterFrame (afterFrame x))).isEmpty &&
+      allF edgeOkRaw (firstFrame x) (firstFrame (afterFrame x))) &&
+    tagsOkRaw (firstFrame (afterFrame x)) (firstFrame w) &&
+    (frameLt (firstFrame (afterFrame (afterFrame x))) (delimit [] ++ afterFrame w) &&
+      allF recOkRaw (delimit (firstFrame x) ++ afterFrame (afterFrame (afterFrame x)))
+        (afterFrame w) &&
+      ((afterFrame w).isEmpty ||
+        all2 stepRaw (delimit (firstFrame (afterFrame x)) ++ afterFrame w) (afterFrame w)
+          (afterFrame (afterFrame w) ++ delimit [])))
+
+/-- **The verifier.** The instance and the certificate decode, and the check passes. -/
+private def verify (q : List Bool × List Bool) : Bool :=
+  (bitDecode (α := BoundedDiameterSpanningTreeInstance) q.1).isSome &&
+    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
+
+/-! ### The raw check reads the decoded instance -/
+
+private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
+    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
+  Option.some.inj h
+
+private theorem not_isEmpty_eq (p : List Bool) : (!p.isEmpty) = decide (0 < decodeNat p) := by
+  cases p with
+  | nil => rfl
+  | cons b p =>
+    have h := (decodeNat_eq_zero_iff (b :: p)).not.mpr (List.cons_ne_nil b p)
+    simp [Nat.pos_iff_ne_zero, h]
+
+private theorem not_decide_lt (a b : ℕ) : (!decide (a < b)) = decide (b ≤ a) := by
+  by_cases h : a < b
+  · simp [h, Nat.not_le.mpr h]
+  · simp [h, Nat.not_lt.mp h]
+
+-- The fields of a decoded entry.
+private theorem edge_fields {e : List Bool} {edge : Edge} (h : bitDecode e = some edge) :
+    decodeNat (firstFrame e) = edge.1 ∧ decodeNat (firstFrame (afterFrame e)) = edge.2.1 ∧
+      decodeNat (afterFrame (afterFrame e)) = edge.2.2 := by
+  obtain ⟨u, v, wt⟩ := edge
+  obtain ⟨hu, hvw⟩ := decode_pair_fields h
+  obtain ⟨hv, hw⟩ := decode_pair_fields hvw
+  exact ⟨decodeNat_eq_of_decode hu, decodeNat_eq_of_decode hv, decodeNat_eq_of_decode hw⟩
+
+-- The fields of a decoded record.
+private theorem rec_fields {q : List Bool} {r : Rec} (h : bitDecode q = some r) :
+    decodeNat (firstFrame q) = r.1 ∧ decodeNat (firstFrame (afterFrame q)) = r.2.1 ∧
+      decodeNat (firstFrame (afterFrame (afterFrame q))) = r.2.2.1 ∧
+      decodeNat (afterFrame (afterFrame (afterFrame q))) = r.2.2.2 := by
+  obtain ⟨v, dd, j, sq⟩ := r
+  obtain ⟨hv, h₁⟩ := decode_pair_fields h
+  obtain ⟨hd, h₂⟩ := decode_pair_fields h₁
+  obtain ⟨hj, hs⟩ := decode_pair_fields h₂
+  exact ⟨decodeNat_eq_of_decode hv, decodeNat_eq_of_decode hd, decodeNat_eq_of_decode hj,
+    decodeNat_eq_of_decode hs⟩
+
+-- A decoded record is not empty.
+private theorem rec_ne_nil {q : List Bool} {r : Rec} (h : bitDecode q = some r) : q ≠ [] := by
+  obtain ⟨v, rest⟩ := r
+  obtain ⟨p, t, rfl, -, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts h
+  intro he
+  have := congrArg List.length he
+  simp [length_delimit] at this
+
+private theorem edgeOkRaw_eq (N e : List Bool) {edge : Edge} (h : bitDecode e = some edge) :
+    edgeOkRaw N e = edgeOk (decodeNat N) edge := by
+  obtain ⟨h₁, h₂, -⟩ := edge_fields h
+  simp only [edgeOkRaw, edgeOk, h₁, h₂]
+
+private theorem tagPairRaw_eq {e t e' t' : List Bool} {edge edge' : Edge} {tag tag' : ℕ}
+    (he : bitDecode e = some edge) (ht : bitDecode (α := ℕ) t = some tag)
+    (he' : bitDecode e' = some edge') (ht' : bitDecode (α := ℕ) t' = some tag') :
+    tagPairRaw (delimit e ++ t) e' t' = tagPairOk edge tag edge' tag' := by
+  obtain ⟨h₁, h₂, -⟩ := edge_fields he
+  obtain ⟨h₁', h₂', -⟩ := edge_fields he'
+  simp only [tagPairRaw, tagPairOk, firstFrame_delimit, afterFrame_delimit, h₁, h₂, h₁', h₂',
+    decodeNat_eq_of_decode ht, decodeNat_eq_of_decode ht']
+
+private theorem tagRowRaw_eq {E T e t : List Bool} {es : List Edge} {ts : List ℕ} {edge : Edge}
+    {tag : ℕ} (hE : bitDecode E = some es) (hT : bitDecode T = some ts)
+    (he : bitDecode e = some edge) (ht : bitDecode (α := ℕ) t = some tag) :
+    tagRowRaw (delimit E ++ T) e t =
+      (decide (es.length = ts.length) && (es.zip ts).all fun q => tagPairOk edge tag q.1 q.2) := by
+  simp only [tagRowRaw, firstFrame_delimit, afterFrame_delimit]
+  exact all2_decode hE hT fun e' t' edge' tag' he' ht' => tagPairRaw_eq he ht he' ht'
+
+/-- A check of consecutive frames, the last one paired with the end marker `[]`, read on a decoded
+list none of whose frames is empty: the chain condition on the list. -/
+private theorem chainRaw_eq {α : Type} [BitstringEncoding α]
+    {P : List Bool → List Bool → List Bool → Bool} {Q : α → α → Prop} [DecidableRel Q]
+    {c w : List Bool} {as : List α} (hw : bitDecode (α := List α) w = some as)
+    (hne : ∀ y b, bitDecode (α := α) y = some b → b ∈ as → y ≠ [])
+    (hPQ : ∀ x y a b, bitDecode (α := α) x = some a → bitDecode (α := α) y = some b → y ≠ [] →
+      P c x y = decide (Q a b))
+    (hend : ∀ x, P c x [] = true) :
+    (w.isEmpty || all2 P c w (afterFrame w ++ delimit [])) = decide (as.IsChain Q) := by
+  change (undelimitBlocks w).bind (List.mapM bitDecode) = some as at hw
+  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hw
+  have hf := List.mapM_eq_some_iff_forall₂.mp hm
+  rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb]
+  cases hf with
+  | nil => rfl
+  | @cons b a bs' as' hba hrest =>
+    have hnil : ((b :: bs').map delimit).flatten.isEmpty = false := by
+      cases h : delimit b with
+      | nil => have := congrArg List.length h; simp [length_delimit] at this
+      | cons _ _ => simp [h]
+    have hafter : afterFrame ((b :: bs').map delimit).flatten = (bs'.map delimit).flatten := by
+      simp [afterFrame_delimit]
+    have hys : (bs'.map delimit).flatten ++ delimit [] =
+        ((bs' ++ [[]]).map delimit).flatten := by
+      simp
+    rw [hnil, Bool.false_or, hafter, hys, all2_frames]
+    simp only [List.length_cons, List.length_append, List.length_nil, Nat.zero_add, decide_true,
+      Bool.true_and]
+    -- The frames paired with their successors.
+    have key : ∀ (b : List Bool) (a : α) (bs' : List (List Bool)) (as' : List α),
+        bitDecode b = some a → List.Forall₂ (fun y b => bitDecode (α := α) y = some b) bs' as' →
+        (∀ y b, bitDecode (α := α) y = some b → b ∈ a :: as' → y ≠ []) →
+        ((b :: bs').zip (bs' ++ [[]])).all (fun p => P c p.1 p.2) =
+          decide ((a :: as').IsChain Q) := by
+      intro b a bs' as' hba hrest hne'
+      induction hrest generalizing b a with
+      | nil => simp [hend]
+      | @cons b' a' bs'' as'' hba' hrest' ih =>
+        have hz : (b :: b' :: bs'').zip ((b' :: bs'') ++ [[]]) =
+            (b, b') :: (b' :: bs'').zip (bs'' ++ [[]]) := by simp
+        rw [hz, List.all_cons, ih b' a' hba' fun y z hy hz => hne' y z hy
+          (List.mem_cons_of_mem a hz)]
+        rw [hPQ b b' a a' hba hba' (hne' b' a' hba' (by simp)), Bool.eq_iff_iff]
+        simp [List.isChain_cons_cons]
+    exact key b a bs' as' hba hrest hne
+
+private theorem tagsOkRaw_eq {E T : List Bool} {es : List Edge} {ts : List ℕ}
+    (hE : bitDecode E = some es) (hT : bitDecode T = some ts) :
+    tagsOkRaw E T = tagsOk es ts := by
+  unfold tagsOkRaw tagsOk
+  rw [all2_decode hE hT fun e t edge tag he ht => tagRowRaw_eq hE hT he ht,
+    allF_decode hT fun p a hp => by rw [posRaw, not_isEmpty_eq, decodeNat_eq_of_decode hp]]
+  congr 1
+  cases hpos : ts.all fun t => decide (0 < t)
+  · rfl
+  · rw [Bool.true_and, Bool.true_and]
+    simp only [List.all_eq_true, decide_eq_true_eq] at hpos
+    refine chainRaw_eq hT (fun y b hy hb h => ?_) (fun x y a b hx hy hy0 => ?_) (fun x => ?_)
+    · subst h
+      have := hpos b hb
+      rw [← decodeNat_eq_of_decode hy, (decodeNat_eq_zero_iff []).mpr rfl] at this
+      exact absurd this (lt_irrefl 0)
+    · have hy' : y.isEmpty = false := by cases y <;> simp_all
+      simp only [tagLtRaw, hy', Bool.false_or, decodeNat_eq_of_decode hx,
+        decodeNat_eq_of_decode hy]
+    · rfl
+
+private theorem joinsRaw_eq {e a b : List Bool} {edge : Edge} (he : bitDecode e = some edge) :
+    joinsRaw e a b = joins edge (decodeNat a) (decodeNat b) := by
+  obtain ⟨h₁, h₂, -⟩ := edge_fields he
+  simp only [joinsRaw, joins, h₁, h₂]
+
+private theorem parentRaw_eq {q e u : List Bool} {rq ru : Rec} {edge : Edge}
+    (hq : bitDecode q = some rq) (he : bitDecode e = some edge) (hu : bitDecode u = some ru) :
+    parentRaw (delimit q ++ e) u = (decide (ru.2.1 < rq.2.1) && joins edge ru.1 rq.1) := by
+  obtain ⟨hq₁, hq₂, -, -⟩ := rec_fields hq
+  obtain ⟨hu₁, hu₂, -, -⟩ := rec_fields hu
+  simp only [parentRaw, firstFrame_delimit, afterFrame_delimit, joinsRaw_eq he, hq₁, hq₂, hu₁,
+    hu₂]
+
+private theorem stepRaw_eq {E R p q : List Bool} {es : List Edge} {rs : List Rec} {rp rq : Rec}
+    (hE : bitDecode E = some es) (hR : bitDecode R = some rs) (hp : bitDecode p = some rp)
+    (hq : bitDecode q = some rq) :
+    stepRaw (delimit E ++ R) p q = stepOk es rs rp rq := by
+  obtain ⟨hp₁, -, -, hp₄⟩ := rec_fields hp
+  obtain ⟨hq₁, -, hq₃, hq₄⟩ := rec_fields hq
+  have hq0 : q.isEmpty = false := by
+    cases h : q with
+    | nil => exact absurd h (rec_ne_nil hq)
+    | cons _ _ => rfl
+  simp only [stepRaw, stepOk, hq0, Bool.false_or, firstFrame_delimit, afterFrame_delimit,
+    frameLt_decode hE, hp₁, hp₄, hq₁, hq₃, hq₄]
+  set J := firstFrame (afterFrame (afterFrame q)) with hJ
+  by_cases hj : rq.2.2.1 < es.length
+  · have hj' : decodeNat J < es.length := by rw [hq₃]; exact hj
+    have hej := frameAt_decode hE hj'
+    have hget : es[decodeNat J]'hj' = edgeAt es rq.2.2.1 := by
+      simp only [edgeAt, List.getD_eq_getElem _ _ hj, hq₃]
+    rw [hget] at hej
+    obtain ⟨-, -, hw⟩ := edge_fields hej
+    rw [hw, anyF_decode hR fun u ru hu => parentRaw_eq hq hej hu]
+  · simp [hj]
+
+private theorem recOkRaw_eq (N K r : List Bool) {rr : Rec} (hr : bitDecode r = some rr) :
+    recOkRaw (delimit N ++ K) r = recOk (decodeNat N) (decodeNat K) rr := by
+  obtain ⟨h₁, -, -, h₄⟩ := rec_fields hr
+  simp only [recOkRaw, recOk, firstFrame_delimit, afterFrame_delimit, h₁, h₄, not_decide_lt]
+
+/-- On a decoded instance and certificate, the raw check is the check. -/
+private theorem checkRaw_eq {x w : List Bool} {i : BoundedDiameterSpanningTreeInstance}
+    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
+    checkRaw x w = check i c := by
+  obtain ⟨n, E, k, K⟩ := i
+  obtain ⟨T, R⟩ := c
+  obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
+  obtain ⟨hE, hx₂⟩ := decode_pair_fields hx₁
+  obtain ⟨hk, hK⟩ := decode_pair_fields hx₂
+  obtain ⟨hT, hR⟩ := decode_pair_fields hw
+  have hkR : frameLt (firstFrame (afterFrame (afterFrame x))) (delimit [] ++ afterFrame w) =
+      decide (k < R.length + 1) := by
+    change (undelimitBlocks (afterFrame w)).bind (List.mapM bitDecode) = some R at hR
+    obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hR
+    have hl := (List.mapM_eq_some_iff_forall₂.mp hm).length_eq
+    rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb]
+    have he : delimit [] ++ (bs.map delimit).flatten = (([] :: bs).map delimit).flatten := rfl
+    rw [he]
+    simp only [frameLt, undelimitBlocks_flatten_delimit, List.length_cons,
+      decodeNat_eq_of_decode hk, hl]
+  simp only [checkRaw, check]
+  rw [not_isEmpty_eq, not_decide_lt, not_isEmpty_eq, allF_decode hE fun e edge he =>
+      edgeOkRaw_eq _ e he, tagsOkRaw_eq hE hT, hkR,
+    allF_decode hR fun r rr hr => recOkRaw_eq _ _ r hr,
+    chainRaw_eq (Q := fun p q => stepOk E R p q = true) hR
+      (fun y b hy _ => rec_ne_nil hy)
+      (fun p q rp rq hp hq _ => by rw [stepRaw_eq hE hR hp hq, Bool.decide_eq_true])
+      (fun p => rfl),
+    decodeNat_eq_of_decode hN, decodeNat_eq_of_decode hk, decodeNat_eq_of_decode hK]
+
+private theorem verify_of_decode {x w : List Bool} {i : BoundedDiameterSpanningTreeInstance}
+    {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
+    verify (x, w) = check i c := by
+  simp [verify, hx, hw, checkRaw_eq hx hw]
+
+private theorem verify_of_decode_none_left {x : List Bool}
+    (hx : bitDecode (α := BoundedDiameterSpanningTreeInstance) x = none) (w : List Bool) :
+    verify (x, w) = false := by
+  simp [verify, hx]
+
+private theorem verify_of_decode_none_right {w : List Bool}
+    (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
+  simp [verify, hw]
 
 end MetaMathlibExt.Complexity.NPComplete.KSpanningTree
