@@ -25,9 +25,10 @@ namespace MetaMathlibExt.ComplexityTheory
 
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding.StreamScan
 
-/-- **NP is closed under intersection with P.** Let $L_1$ be a decision problem in NP and $L_2$ a
-decision problem in P. Then the decision problem $L_1 \sqcap L_2$, which accepts a bit string
-exactly when both $L_1$ and $L_2$ accept it, belongs to NP.
+/-- **NP is closed under intersection with P.** Let $L_1$ and $L_2$ be decision problems, that is,
+maps from bit strings to Booleans, with $L_1$ in NP and $L_2$ in P. Then the decision problem
+$L_1 \sqcap L_2$, which accepts a bit string exactly when both $L_1$ and $L_2$ accept it, belongs
+to NP.
 
 Source: derived here. -/
 theorem inf_mem_NP_of_mem_P {L₁ L₂ : DecisionProblem} (h₁ : L₁ ∈ NP) (h₂ : L₂ ∈ P) :
