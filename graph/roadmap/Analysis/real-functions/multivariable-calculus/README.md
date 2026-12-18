@@ -20,9 +20,8 @@ Functions on R^n: partial derivatives, gradients, Jacobians, Hessians, implicit 
 - [Equal partial derivatives give a factor `x + y`, for a differentiable function](exists-continuous-mul-add-of-differentia.md)
 - [Equal partial derivatives give a factor $x+y$](exists-continuous-mul-add-of-fderiv-eq.md)
 - [Green's theorem](greens-theorem.md)
+- [Poincaré lemma for differential forms](poincar-lemma-for-differential-forms/README.md)
 
 ## Sources
 
 For change of oriented charts in top-form integration, see [the differential-geometry roadmap, §5.2](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L1695-L1734).
-
-- [Poincaré lemma for differential forms](poincar-lemma-for-differential-forms/README.md)
