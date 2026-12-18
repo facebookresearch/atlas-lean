@@ -22,3 +22,7 @@ The inspiral, merger and ringdown of two black holes: the chirp mass and the lea
 - [Chirp Mass recover](chirp-mass-recover.md)
 - [Exists components of chirp Mass](exists-components-of-chirp-mass.md)
 - [Chirp Mass not identifying](chirp-mass-not-identifying.md)
+- [Maximal conformally flat vacuum constraint system](maximal-vacuum-conformal-constraints.md)
+- [Bowen–York conformal extrinsic curvature](bowen-york-conformal-curvature.md)
+- [Brandt–Brügmann puncture Hamiltonian problem](puncture-hamiltonian-problem.md)
+- [Newman–Penrose scalar Ψ₄ in a sphere-adapted tetrad](newman-penrose-psi-four.md)
