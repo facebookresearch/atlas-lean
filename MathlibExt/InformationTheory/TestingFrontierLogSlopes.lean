@@ -16,19 +16,19 @@ namespace InformationTheory
 open Real Finset MeasureTheory Set Filter
 open scoped Topology
 
-/-- **Relative entropy is the integral of the negative log slope of the testing frontier.**
+/-- **Relative entropy as the integral of the negative log slope of a finite testing frontier.**
 Let $p_i,q_i$ be positive probabilities on $n$ ordered atoms, indexed from zero, listed with
 $q_i/p_i$ nondecreasing. At required acceptance $u$ under $p$, take atoms in that order,
-randomizing on the last one if necessary. The resulting acceptance $B(u)$ under $q$ is
-minimal among randomized tests with $p$-acceptance at least $u$. Between the successive
-cumulative $p$-masses bounding atom $i$, the derivative of $B$ is $q_i/p_i$. Consequently
-$-\int_0^1\log B'(u)\,du=D(p\Vert q)$ in nats. Tied slopes are allowed.
+randomizing on the last one if necessary, and let $B(u)$ be the resulting acceptance under $q$.
+Then $B(1)=1$; for every $u$ between the cumulative $p$-masses before and after some atom,
+$B(u)$ is minimal among randomized tests with $p$-acceptance at least $u$; and
+$-\int_0^1\log B'(u)\,du=\sum_i p_i\log(p_i/q_i)=D(p\Vert q)$ in nats. Tied slopes are allowed.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part III, Exercise III.8, (III.1), p. 331. The exercise asks for KL as an
-integral of the negative logarithm of the derivative of the binary testing frontier. The optimal
-finite sorted-atom polygon, its segment derivatives and the integral formula in nats are proved
-here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Sources: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Part III, Exercise III.8, (III.1), p. 331, for the integral formula, and
+Theorem 14.11, p. 284 (not read; unverified), for the optimality of the threshold test. The
+specialization to finitely many atoms of positive mass and the explicit sorted-atom polygon are
+derived here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem testing_frontier_log_slopes (n : ℕ) (p q : ℕ → ℝ) (pp : ∀ i < n, 0 < p i)
     (qp : ∀ i < n, 0 < q i) (pn : ∑ i ∈ range n, p i = 1) (qn : ∑ i ∈ range n, q i = 1)
     (sorted : ∀ i j, i ≤ j → j < n → q i / p i ≤ q j / p j) :
