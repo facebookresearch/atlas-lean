@@ -28,7 +28,7 @@ Condition on the past at time $kL$ on the event $\{R_y>kL\}$. By the Markov prop
 
 ## Remarks
 
-The source's claims beyond the statement above. Levin and Peres, proof of Lemma 1.13: "The definition of irreducibility implies that there exist an integer $r > 0$ and a real $\varepsilon > 0$ with the following property: for any states $z, w \in \mathcal X$, there exists a $j \le r$ with $P^j(z, w) > \varepsilon$." and, in (1.18), "Repeated application of (1.17) yields $\mathbf P_x\{\tau_y^+ > kr\} \le (1 - \varepsilon)^k$."
+The source's claims beyond the statement above. Levin and Peres, proof of Lemma 1.13: by irreducibility there are an integer $r > 0$ and a real $\varepsilon > 0$ such that every pair of states $z, w \in \mathcal X$ has some $j \le r$ with $P^j(z, w) > \varepsilon$; and, in (1.18), applying (1.17) repeatedly gives $\mathbf P_x\{\tau_y^+ > kr\} \le (1 - \varepsilon)^k$.
 
 ## Sources
 
