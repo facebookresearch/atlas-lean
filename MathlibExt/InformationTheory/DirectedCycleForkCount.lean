@@ -15,15 +15,16 @@ namespace InformationTheory
 
 open Finset Real
 
-/-- **A finite digraph has at least as many outgoing forks as directed triangles.**
-For a directed edge relation on a finite vertex set, count ordered triples $(x,y,z)$ that
-follow the edges $x\to y\to z\to x$. Their number is bounded by the number of triples with
-edges $x\to y$ and $x\to z$, namely the sum of squared outdegrees. These are ordered walks:
-neither distinct vertices nor a loop-free relation is assumed.
+/-- **The directed triangle count of a finite digraph is at most its sum of squared outdegrees.**
+For a decidable edge relation on a finite vertex set, count ordered triples $(x,y,z)$ with
+edges $x\to y$, $y\to z$ and $z\to x$. Their number is at most $\sum_x d(x)^2$, where $d(x)$ is
+the number of vertices $y$ with an edge $x\to y$. The triples are ordered and the vertices need
+not be distinct; the relation may have loops.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part I, Exercise I.60, p. 189, asks for the directed triangle versus fork
-count and hints at an entropy bound. The finite ordered-count inequality is proved here.
+of August 16, 2024, Part I, Exercise I.60, p. 189, asks to compare the directed triangle count
+with the number of ordered triples $(x,y,z)$ with edges $x\to y$ and $x\to z$, and hints at an
+entropy bound. The theorem here uses the sum of squared outdegrees as the right-hand side.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem directed_cycle_fork_count {V : Type*} [Fintype V] (E : V → V → Prop)
     [DecidableRel E] :
