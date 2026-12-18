@@ -1,4 +1,9 @@
 # Irreducibility criteria for integer polynomials
+## Prime-power constant terms
+
+- [Factorization of integer trinomials with prime-power constant term](factorization-of-integer-trinomials-with-prime-p/README.md)
+
+## Other irreducibility criteria
 
 - [Cohn's irreducibility criterion](cohn-criterion.md)
 - [An irreducibility test from two integer values and an Apollonius circle](two-value-apollonius-criterion.md)
