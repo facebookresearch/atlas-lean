@@ -17,7 +17,11 @@
 - [Document matching a proximity query](proximity-query-match.md)
 - [Positional intersection answers phrase queries](positional-intersection-answers-phrase-queries.md)
 - [Positional merge answers proximity queries](positional-merge-answers-proximity-queries.md)
-- [Top-k retrieval with additive scores; WAND safety](wand-safety-for-top-k-retrieval-with-additive-scores.md)
+- [Top-k queue for document scores](document-top-k-queue.md)
+- [Document-at-a-time merge of scored postings](document-at-a-time-merge.md)
+- [Correctness of the disjunctive postings merge](disjunctive-postings-merge-correctness.md)
+- [WAND traversal of scored postings](wand-traversal.md)
+- [Safety of WAND for additive document scores](wand-safety.md)
 - [Intersect Postings Tests](intersect-postings-tests.md)
 - [Inverted index and sorted postings intersection](inverted-index-and-sorted-postings-intersection.md)
 
