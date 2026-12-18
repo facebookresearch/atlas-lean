@@ -669,8 +669,6 @@ private def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
   -- 17..18: frame `left` (`inner`) via `s1` onto `s0` (`true :: p`)
   | .inr 17 => emitFrame (.inl .left) (.inr 1) some id (.inr 17) (.inr 18)
   | .inr 18 => moveB (.inr 1) (.inr 0) some id (.inr 18) (.inr 21)
-  -- 19: unused
-  | .inr 19 => .halt
   -- 20: emit `badBits` onto `s0` and halt at 21
   | .inr 20 => emitR (.inr 0) badBits (.inr 21)
   -- 21: halt
@@ -855,15 +853,6 @@ private lemma run_filter_aux : ∀ (n : ℕ) (r : List Bool), r.length = n →
               List.append_assoc] using h1
           · intro k hki hk1; rw [hrest k hki hk1]; simp [T1, T2, hki, hk1]
 
-private lemma length_incB_true (p : List Bool) :
-    (SSVerify.incB true p).length ≤ p.length + 1 := by
-  induction p with
-  | nil => simp [SSVerify.incB]
-  | cons b p ih =>
-    cases b with
-    | false => simp [SSVerify.incB, incB_false]
-    | true => simp [SSVerify.incB]; omega
-
 private lemma length_filterNonemptyBlocks (r : List Bool) :
     (filterNonemptyBlocks r).length ≤ r.length ∧
     (filterNonemptyBlocks.filterNonemptyCont r).length ≤ r.length := by
@@ -1039,7 +1028,7 @@ private theorem run_valid (S : K → List Bool) (p r : List Bool) (v : Bool)
   have hall := ((((((((((((r1.trans r2).trans r3).trans r4).trans r5).trans r7).trans r8).trans
     r12).trans r13).trans r14).trans r15).trans r16).trans r17).trans r18
   refine ⟨v18, S18, hall.le ?_, ?_⟩
-  · have hinc : (SSVerify.incB true p).length ≤ p.length + 1 := length_incB_true p
+  · have hinc : (SSVerify.incB true p).length ≤ p.length + 1 := SSVerify.length_incB true p
     have hfilt : (filterNonemptyBlocks r).length ≤ r.length := (length_filterNonemptyBlocks r).1
     simp only [inner, List.length_reverse, List.length_append, length_delimit]
     omega
