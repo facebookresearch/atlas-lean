@@ -114,8 +114,8 @@ private theorem sum_next (hn : 3 ≤ n) (f : Fin n → ℝ) : ∑ i, f (cyclicNe
   exact Equiv.sum_comp (finRotate n) f
 
 /-- **Disjoint cut correction.** At point `i` let `a i` bound every incident length from
-below and let `a i + b i` bound the sum of any two distinct incident lengths from below,
-with `a i ≤ b i`. For example, take the two nearest-neighbor distances, counting indices
+below and `a i + b i` bound the sum of the lengths of two incident edges to distinct
+other indices, with `a i ≤ b i`. For example, take the two nearest distances, counting indices
 rather than distinct locations. For disjoint nonempty proper clusters `S k`, suppose every
 edge from `i ∈ S k` to the outside has length at least `b i + δ k`, with `δ k ≥ 0`.
 Then the shortest tour costs at least half the sum of the local bounds plus the **sum**
