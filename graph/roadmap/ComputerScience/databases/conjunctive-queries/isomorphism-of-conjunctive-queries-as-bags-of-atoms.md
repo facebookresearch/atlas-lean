@@ -1,6 +1,7 @@
 # Isomorphism of conjunctive queries as bags of atoms
 
-Let $Q$ and $Q'$ be conjunctive queries over variables with the same head tuple $\bar X$, whose
+Let $Q$ and $Q'$ be conjunctive queries over variables and over the same schema, with the same head
+tuple $\bar X$, whose
 variables are the distinguished variables, and read each body as a bag of atoms.
 
 - A **containment mapping** from $Q'$ to $Q$ is a map $\sigma$ from the variables of $Q'$ to the

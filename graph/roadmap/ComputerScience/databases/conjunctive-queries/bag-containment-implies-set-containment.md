@@ -29,6 +29,7 @@ atoms of $Q$ have the same relation name (Theorem 4.6); and that the converse fa
 ## Proof depends on
 
 - [Bag semantics of conjunctive queries](bag-semantics-of-conjunctive-queries.md)
+- [Chandra-Merlin containment criterion](conjunctive-queries-and-the-chandra-merlin-theor/contained-iff-hom.md), for the containment under set semantics of the witness of the second clause: the identity is a homomorphism from $Q'(X) \leftarrow p(X)$ to $Q(X) \leftarrow p(X), q(X)$.
 
 ## Sources
 
