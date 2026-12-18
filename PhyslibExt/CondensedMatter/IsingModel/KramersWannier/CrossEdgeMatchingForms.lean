@@ -122,8 +122,7 @@ lemma dow_bridge_iff_bdEdge_shared_mem {a : Site 2} (Vc : (hypercubicLattice 2).
 
 /-- `rpc_CrossEdgeOddIffOnWalk Vc` iff `jbw_hard_gap Vc` and every boundary edge of the inside is an
 edge of `Vc`. -/
-lemma dow_bridge_iff_hardGap_and_reverse {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
-    (_hnd : Vc.edges.Nodup) :
+lemma dow_bridge_iff_hardGap_and_reverse {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a) :
     rpc_CrossEdgeOddIffOnWalk Vc ↔
       (jbw_hard_gap Vc ∧
         ∀ {u v : Site 2}, (hypercubicLattice 2).Adj u v →
@@ -142,11 +141,11 @@ lemma dow_bridge_iff_hardGap_and_reverse {a : Site 2} (Vc : (hypercubicLattice 2
 
 /-- The two inclusions give `rpc_CrossEdgeOddIffOnWalk Vc`. -/
 lemma dow_bridge_of_hardGap_and_reverse {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
-    (hnd : Vc.edges.Nodup) (hhard : jbw_hard_gap Vc)
+    (hhard : jbw_hard_gap Vc)
     (hrev : ∀ {u v : Site 2}, (hypercubicLattice 2).Adj u v →
       bdEdge (jec_leftRegion Vc) s(u, v) → s(u, v) ∈ Vc.edges) :
     rpc_CrossEdgeOddIffOnWalk Vc :=
-  (dow_bridge_iff_hardGap_and_reverse Vc hnd).mpr ⟨hhard, hrev⟩
+  (dow_bridge_iff_hardGap_and_reverse Vc).mpr ⟨hhard, hrev⟩
 
 /-- For the unit-square loop and the edge `(0, 1)`–`(1, 1)`, odd crossing-edge count and
 boundary-edge membership agree. -/

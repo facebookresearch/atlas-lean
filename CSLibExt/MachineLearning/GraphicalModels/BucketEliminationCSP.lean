@@ -480,6 +480,11 @@ def GenericPrefixSat {W : Type*} {E : W → Type*}
   ∀ w : W, (order w).val < j →
     ∀ f ∈ bucket order F w, f.fn x = 1
 
+/-- Every element of the OR/AND semiring is `0` or `1`. -/
+private theorem BoolSemiring.eq_zero_or_eq_one (b : BoolSemiring) : b = 0 ∨ b = 1 := by
+  rcases b with ⟨bv⟩
+  exact (Bool.dichotomy bv).imp (congrArg BoolSemiring.mk) (congrArg BoolSemiring.mk)
+
 /-- **Generic one-step extension.** Given well-scoped OR/AND factors with
 full marginal one, an order, a variable `v`, and a total assignment
 satisfying all stored buckets of rank strictly below the rank of `v`,
@@ -558,15 +563,9 @@ theorem exists_update_generic_prefix {W : Type*} {E : W → Type*}
       unfold bucketElim at heq
       rw [hsucc] at heq
       exact heq
-    have h01 : ∀ (b : BoolSemiring), b = 0 ∨ b = 1 := by
-      intro b
-      rcases b with ⟨bv⟩
-      cases bv
-      · exact Or.inl rfl
-      · exact Or.inr rfl
     have hmem : ∀ (L : List BoolSemiring), L.prod = 1 → ∀ b ∈ L, b = 1 := by
       intro L hL b hb
-      rcases h01 b with hb0 | hb1
+      rcases BoolSemiring.eq_zero_or_eq_one b with hb0 | hb1
       · have h0mem : (0 : BoolSemiring) ∈ L := hb0 ▸ hb
         have hzero : L.prod = 0 := List.prod_eq_zero h0mem
         have hne : (0 : BoolSemiring) ≠ 1 := by decide
@@ -673,12 +672,6 @@ theorem exists_update_generic_prefix {W : Type*} {E : W → Type*}
     intro B u y h1
     by_contra hcon
     have hne01 : (0 : BoolSemiring) ≠ 1 := by decide
-    have h01 : ∀ (b : BoolSemiring), b = 0 ∨ b = 1 := by
-      intro b
-      rcases b with ⟨bv⟩
-      cases bv
-      · exact Or.inl rfl
-      · exact Or.inr rfl
     have hneg : ∀ a : E u, ¬ ∀ f ∈ B, f.fn (Function.update y u a) = 1 := by
       intro a ha
       exact hcon ⟨a, ha⟩
@@ -688,7 +681,7 @@ theorem exists_update_generic_prefix {W : Type*} {E : W → Type*}
       simp only [not_forall, not_imp] at hbad
       obtain ⟨f, hf, hfn⟩ := hbad
       have hf0 : f.fn (Function.update y u a) = 0 := by
-        rcases h01 (f.fn (Function.update y u a)) with h0 | h1
+        rcases BoolSemiring.eq_zero_or_eq_one (f.fn (Function.update y u a)) with h0 | h1
         · exact h0
         · exact absurd h1 hfn
       have hmem : f.fn (Function.update y u a) ∈ (B.map fun g => g.fn (Function.update y u a)) := List.mem_map.mpr ⟨f, hf, rfl⟩
@@ -749,6 +742,41 @@ theorem extend_prefix (P : BinaryCSP X D) (dom : X → Finset D) (n : ℕ)
   obtain ⟨y, hy⟩ := hgen
   exact ⟨y, hy⟩
 
+/-- Let `x` be a domain-respecting assignment such that every factor in every
+stored bucket of `P`'s compiled OR/AND factors evaluates to `1` at `x`. If `e`
+is listed in `P.arcs` and `v` is an endpoint of `e` whose rank under `order` is
+at least the ranks of both endpoints of `e`, then `x` satisfies the constraint
+of `e`. -/
+private theorem allowed_of_prefixSat_of_maxRank_endpoint (P : BinaryCSP X D)
+    (dom : X → Finset D) (n : ℕ) (order : X ≃ Fin n) (x : ∀ v, Dom dom v)
+    (h : PrefixSat P dom n order x n) {e : X × X} (he : e ∈ P.arcs) (v : X)
+    (hv : v = e.1 ∨ v = e.2)
+    (hrank : (order e.1).val ≤ (order v).val ∧ (order e.2).val ≤ (order v).val) :
+    P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) = true := by
+  have hmem : arcFactor (R := BoolSemiring) P dom e ∈ cspFactors (R := BoolSemiring) P dom := List.mem_map.mpr ⟨e, he, rfl⟩
+  have hscope : v ∈ (arcFactor (R := BoolSemiring) P dom e).scope := by
+    rw [arcFactor_scope]
+    rcases hv with rfl | rfl <;> simp
+  have hmax : ∀ w ∈ (arcFactor (R := BoolSemiring) P dom e).scope, (order w).val ≤ (order v).val := by
+    intro w hw
+    rw [arcFactor_scope] at hw
+    simp only [Finset.mem_insert, Finset.mem_singleton] at hw
+    rcases hw with rfl | rfl
+    · exact hrank.1
+    · exact hrank.2
+  have hB := mem_bucket_of_original_mem n order _ _ v hmem hscope hmax
+  have hlt : (order v).val < n := (order v).2
+  have hfn : (arcFactor (R := BoolSemiring) P dom e).fn x = 1 := h v hlt _ hB
+  have heq : (arcFactor (R := BoolSemiring) P dom e).fn x = (if P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) then (1 : BoolSemiring) else 0) := rfl
+  rw [heq] at hfn
+  cases hc : P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) with
+  | false =>
+    simp [hc] at hfn
+    have h01 : (0 : BoolSemiring) ≠ 1 := by decide
+    exact absurd hfn h01
+  | true =>
+    rfl
+
 /-- **Full prefix gives a solution.** A total assignment satisfying all
 stored bucket conditions through the full prefix projects to a solution of
 the original binary CSP within `dom`. Source: Dechter (1999), Theorem 1
@@ -761,55 +789,11 @@ theorem prefixSat_full_isSolution (P : BinaryCSP X D) (dom : X → Finset D)
   · intro v
     exact (x v).property
   · intro e he
-    by_cases hcmp : (order e.2).val ≤ (order e.1).val
-    · have hmem : arcFactor (R := BoolSemiring) P dom e ∈ cspFactors (R := BoolSemiring) P dom := List.mem_map.mpr ⟨e, he, rfl⟩
-      have hscope : e.1 ∈ (arcFactor (R := BoolSemiring) P dom e).scope := by
-        rw [arcFactor_scope]
-        simp
-      have hmax : ∀ w ∈ (arcFactor (R := BoolSemiring) P dom e).scope, (order w).val ≤ (order e.1).val := by
-        intro w hw
-        rw [arcFactor_scope] at hw
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hw
-        rcases hw with rfl | rfl
-        · exact le_rfl
-        · exact hcmp
-      have hB := mem_bucket_of_original_mem n order _ _ e.1 hmem hscope hmax
-      have hlt : (order e.1).val < n := (order e.1).2
-      have hfn : (arcFactor (R := BoolSemiring) P dom e).fn x = 1 := h e.1 hlt _ hB
-      have heq : (arcFactor (R := BoolSemiring) P dom e).fn x = (if P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) then (1 : BoolSemiring) else 0) := rfl
-      rw [heq] at hfn
-      cases hc : P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) with
-      | false =>
-        simp [hc] at hfn
-        have h01 : (0 : BoolSemiring) ≠ 1 := by decide
-        exact absurd hfn h01
-      | true =>
-        rfl
-    · push_neg at hcmp
-      have hle : (order e.1).val ≤ (order e.2).val := Nat.le_of_lt hcmp
-      have hmem : arcFactor (R := BoolSemiring) P dom e ∈ cspFactors (R := BoolSemiring) P dom := List.mem_map.mpr ⟨e, he, rfl⟩
-      have hscope : e.2 ∈ (arcFactor (R := BoolSemiring) P dom e).scope := by
-        rw [arcFactor_scope]
-        simp
-      have hmax : ∀ w ∈ (arcFactor (R := BoolSemiring) P dom e).scope, (order w).val ≤ (order e.2).val := by
-        intro w hw
-        rw [arcFactor_scope] at hw
-        simp only [Finset.mem_insert, Finset.mem_singleton] at hw
-        rcases hw with rfl | rfl
-        · exact hle
-        · exact le_rfl
-      have hB := mem_bucket_of_original_mem n order _ _ e.2 hmem hscope hmax
-      have hlt : (order e.2).val < n := (order e.2).2
-      have hfn : (arcFactor (R := BoolSemiring) P dom e).fn x = 1 := h e.2 hlt _ hB
-      have heq : (arcFactor (R := BoolSemiring) P dom e).fn x = (if P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) then (1 : BoolSemiring) else 0) := rfl
-      rw [heq] at hfn
-      cases hc : P.allowed e.1 e.2 ((x e.1).val) ((x e.2).val) with
-      | false =>
-        simp [hc] at hfn
-        have h01 : (0 : BoolSemiring) ≠ 1 := by decide
-        exact absurd hfn h01
-      | true =>
-        rfl
+    rcases le_total (order e.2).val (order e.1).val with hcmp | hle
+    · exact allowed_of_prefixSat_of_maxRank_endpoint P dom n order x h he e.1 (Or.inl rfl)
+        ⟨le_rfl, hcmp⟩
+    · exact allowed_of_prefixSat_of_maxRank_endpoint P dom n order x h he e.2 (Or.inr rfl)
+        ⟨hle, le_rfl⟩
 
 /-- **Charged-time bound.** For every elimination order `order`, every total
 assignment `x`, and every natural `k` bounding each domain size,

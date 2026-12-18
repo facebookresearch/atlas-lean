@@ -6,3 +6,4 @@
 - [Schwarz lemma: a holomorphic map f of the unit disc into itself with f(0) = 0 satisfies |f(z)| ≤ |z| for every z in the disc](schwarz-lemma.md)
 - [Schwarz derivative bound at the origin](schwarz-derivative-bound-at-zero.md)
 - [Rigidity in the Schwarz lemma](equality-in-schwarz-lemma.md)
+- [A Schwarz bound from several prescribed zeros](a-schwarz-bound-from-several-prescribed-zeros.md)

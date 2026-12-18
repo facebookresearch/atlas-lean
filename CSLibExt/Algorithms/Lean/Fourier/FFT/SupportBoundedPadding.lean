@@ -174,6 +174,21 @@ theorem cyclicConvolution_eq_invDFT_mul (M K N : ℕ) [NeZero N]
   simp only [cyclicConvolution]
   exact (ZMod.invDFT_mul_dft _ _ t).symm
 
+/-- Let `N ≠ 0`, `1 ≤ M`, `1 ≤ K` and `t < M + K - 1 ≤ N`. If `F n = 0`
+whenever `M ≤ n` or `K ≤ ((t : ZMod N) - n).val`, then the sum of `F` over
+`range N` equals its sum over `range (t + 1)`, since every index `n` with
+`t < n < N` meets one of these conditions. -/
+private theorem sum_range_eq_sum_range_succ_of_support (M K N t : ℕ) [NeZero N]
+    (hM : 1 ≤ M) (hK : 1 ≤ K) (hN : M + K - 1 ≤ N) (ht : t < M + K - 1) (F : ℕ → ℂ)
+    (hF : ∀ n, M ≤ n ∨ K ≤ ((t : ZMod N) - (n : ZMod N)).val → F n = 0) :
+    ∑ n ∈ Finset.range N, F n = ∑ n ∈ Finset.range (t + 1), F n := by
+  refine (Finset.sum_subset (Finset.range_subset_range.mpr (by omega)) fun n hnN hnt => ?_).symm
+  rw [Finset.mem_range] at hnN hnt
+  apply hF
+  by_cases hMn : M ≤ n
+  · exact Or.inl hMn
+  · exact Or.inr (le_of_sub_val_of_lt M K N t n hM hK hN ht hnN (by omega) (by omega))
+
 /-- Headline one-dimensional result: padding to at least the support
 sum minus one makes every cropped cyclic coefficient below the linear
 length equal the full linear coefficient. -/
@@ -183,7 +198,6 @@ theorem padded_cyclic_eq_linear (M K N : ℕ) [NeZero N] (hM : 1 ≤ M) (hK : 1 
     cyclicConvolution N (zeroExtend M N x) (zeroExtend K N y) (t : ZMod N) =
       linearConvolution M K x y t := by
   have htN : t < N := lt_of_lt_of_le ht hN
-  have ht1N : t + 1 ≤ N := by omega
   simp only [cyclicConvolution, linearConvolution]
   rw [sum_zmod_eq_sum_range N
     (fun j => zeroExtend M N x j * zeroExtend K N y ((t : ZMod N) - j))]
@@ -199,25 +213,6 @@ theorem padded_cyclic_eq_linear (M K N : ℕ) [NeZero N] (hM : 1 ≤ M) (hK : 1 
         extendNat M x n * extendNat K y (((t : ZMod N) - (n : ZMod N)).val)) :=
     Finset.sum_congr rfl hrewrite
   rw [hsum_eq]
-  have hsplit := Finset.sum_range_add_sum_Ico
-    (fun n => extendNat M x n * extendNat K y (((t : ZMod N) - (n : ZMod N)).val))
-    ht1N
-  have hIco_zero : (∑ n ∈ Finset.Ico (t + 1) N,
-      extendNat M x n * extendNat K y (((t : ZMod N) - (n : ZMod N)).val)) = 0 := by
-    apply Finset.sum_eq_zero
-    intro n hn
-    rw [Finset.mem_Ico] at hn
-    obtain ⟨hle, hltN⟩ := hn
-    have hlt : t < n := by omega
-    by_cases hMn : M ≤ n
-    · have h0 : extendNat M x n = 0 := extendNat_eq_zero_of_le M x n hMn
-      simp [h0]
-    · have hnM : n < M := by omega
-      have hKle : K ≤ ((t : ZMod N) - (n : ZMod N)).val :=
-        le_of_sub_val_of_lt M K N t n hM hK hN ht hltN hnM hlt
-      have h0 : extendNat K y (((t : ZMod N) - (n : ZMod N)).val) = 0 :=
-        extendNat_eq_zero_of_le K y _ hKle
-      simp [h0]
   have hrange_eq : (∑ n ∈ Finset.range (t + 1),
         extendNat M x n * extendNat K y (((t : ZMod N) - (n : ZMod N)).val))
       = (∑ n ∈ Finset.range (t + 1), extendNat M x n * extendNat K y (t - n)) := by
@@ -229,21 +224,12 @@ theorem padded_cyclic_eq_linear (M K N : ℕ) [NeZero N] (hM : 1 ≤ M) (hK : 1 
     have hval : (((t : ZMod N) - (n : ZMod N)).val) = t - n :=
       sub_val_eq_of_le N t n htN hnN hle
     rw [hval]
-  calc (∑ n ∈ Finset.range N,
-        extendNat M x n * extendNat K y (((t : ZMod N) - (n : ZMod N)).val))
-      = (∑ n ∈ Finset.range (t + 1),
-          extendNat M x n * extendNat K y (((t : ZMod N) - (n : ZMod N)).val))
-          + (∑ n ∈ Finset.Ico (t + 1) N,
-          extendNat M x n * extendNat K y (((t : ZMod N) - (n : ZMod N)).val)) := by
-        rw [hsplit]
-    _ = (∑ n ∈ Finset.range (t + 1),
-          extendNat M x n * extendNat K y (((t : ZMod N) - (n : ZMod N)).val)) + 0 := by
-        rw [hIco_zero]
-    _ = (∑ n ∈ Finset.range (t + 1),
-          extendNat M x n * extendNat K y (((t : ZMod N) - (n : ZMod N)).val)) := by
-        rw [add_zero]
-    _ = (∑ n ∈ Finset.range (t + 1), extendNat M x n * extendNat K y (t - n)) :=
-        hrange_eq
+  rw [sum_range_eq_sum_range_succ_of_support M K N t hM hK hN ht]
+  · exact hrange_eq
+  · intro n hn
+    rcases hn with h | h
+    · simp [extendNat_eq_zero_of_le M x n h]
+    · simp [extendNat_eq_zero_of_le K y _ h]
 
 /-- Dyadic special case of the headline result, matching the stored
 dyadic padding length: equal dyadic supports padded to twice the
@@ -447,8 +433,6 @@ theorem padded_cyclic_eq_linear_two_dim (M K P Q N1 N2 : ℕ) [NeZero N1] [NeZer
       linearConvolution2 M K P Q x y (t1, t2) := by
   have ht1N1 : t1 < N1 := lt_of_lt_of_le ht1 hN1
   have ht2N2 : t2 < N2 := lt_of_lt_of_le ht2 hN2
-  have ht1N : t1 + 1 ≤ N1 := by omega
-  have ht2N : t2 + 1 ≤ N2 := by omega
   simp only [circularConvolution2, linearConvolution2]
   rw [sum_zmod2_eq_sum_range N1 N2 (fun i j =>
     zeroExtend2 M K N1 N2 x (i, j) *
@@ -479,117 +463,22 @@ theorem padded_cyclic_eq_linear_two_dim (M K P Q N1 N2 : ℕ) [NeZero N1] [NeZer
     intro n2 hn2
     exact hrewrite n1 hn1 n2 hn2
   rw [hsum_eq]
-  have hsplit1 := Finset.sum_range_add_sum_Ico
-    (fun n1 => ∑ n2 ∈ Finset.range N2,
-      extendNat2 M K x (n1, n2) *
-      extendNat2 P Q y
-        ((((t1 : ZMod N1) - (n1 : ZMod N1)).val),
-         (((t2 : ZMod N2) - (n2 : ZMod N2)).val)))
-    ht1N
-  have hIco1_zero : (∑ n1 ∈ Finset.Ico (t1 + 1) N1, ∑ n2 ∈ Finset.range N2,
-      extendNat2 M K x (n1, n2) *
-      extendNat2 P Q y
-        ((((t1 : ZMod N1) - (n1 : ZMod N1)).val),
-         (((t2 : ZMod N2) - (n2 : ZMod N2)).val))) = 0 := by
+  rw [sum_range_eq_sum_range_succ_of_support M P N1 t1 hM hP hN1 ht1]
+  swap
+  · intro n1 hn1
     apply Finset.sum_eq_zero
-    intro n1 hn1
-    rw [Finset.mem_Ico] at hn1
-    obtain ⟨hle1, hltN1⟩ := hn1
-    have hlt1 : t1 < n1 := by omega
-    apply Finset.sum_eq_zero
-    intro n2 hn2
-    rw [Finset.mem_range] at hn2
-    by_cases hMn1 : M ≤ n1
-    · have h0 := extendNat2_eq_zero_of_le_left M K x n1 n2 hMn1
-      simp [h0]
-    · have hn1M : n1 < M := by omega
-      by_cases hKn2 : K ≤ n2
-      · have h0 := extendNat2_eq_zero_of_le_right M K x n1 n2 hKn2
-        simp [h0]
-      · have hn2K : n2 < K := by omega
-        have hPle : P ≤ ((t1 : ZMod N1) - (n1 : ZMod N1)).val :=
-          le_of_sub_val_of_lt M P N1 t1 n1 hM hP hN1 ht1 hltN1 hn1M hlt1
-        have h0 := extendNat2_eq_zero_of_le_left P Q y
-          (((t1 : ZMod N1) - (n1 : ZMod N1)).val)
-          (((t2 : ZMod N2) - (n2 : ZMod N2)).val) hPle
-        simp [h0]
-  have hinner_split : ∀ n1 ∈ Finset.range (t1 + 1),
-      (∑ n2 ∈ Finset.range N2,
-        extendNat2 M K x (n1, n2) *
-        extendNat2 P Q y
-          ((((t1 : ZMod N1) - (n1 : ZMod N1)).val),
-           (((t2 : ZMod N2) - (n2 : ZMod N2)).val)))
-      = (∑ n2 ∈ Finset.range (t2 + 1),
-        extendNat2 M K x (n1, n2) *
-        extendNat2 P Q y
-          ((((t1 : ZMod N1) - (n1 : ZMod N1)).val),
-           (((t2 : ZMod N2) - (n2 : ZMod N2)).val))) := by
-    intro n1 hn1
-    rw [Finset.mem_range] at hn1
-    have hle1 : n1 ≤ t1 := by omega
-    have hn1N1 : n1 < N1 := lt_of_le_of_lt hle1 ht1N1
-    have hsplit2 := Finset.sum_range_add_sum_Ico
-      (fun n2 => extendNat2 M K x (n1, n2) *
-        extendNat2 P Q y
-          ((((t1 : ZMod N1) - (n1 : ZMod N1)).val),
-           (((t2 : ZMod N2) - (n2 : ZMod N2)).val)))
-      ht2N
-    have hIco2_zero : (∑ n2 ∈ Finset.Ico (t2 + 1) N2,
-        extendNat2 M K x (n1, n2) *
-        extendNat2 P Q y
-          ((((t1 : ZMod N1) - (n1 : ZMod N1)).val),
-           (((t2 : ZMod N2) - (n2 : ZMod N2)).val))) = 0 := by
-      apply Finset.sum_eq_zero
-      intro n2 hn2
-      rw [Finset.mem_Ico] at hn2
-      obtain ⟨hle2, hltN2⟩ := hn2
-      have hlt2 : t2 < n2 := by omega
-      by_cases hMn1 : M ≤ n1
-      · have h0 := extendNat2_eq_zero_of_le_left M K x n1 n2 hMn1
-        simp [h0]
-      · have hn1M : n1 < M := by omega
-        by_cases hKn2 : K ≤ n2
-        · have h0 := extendNat2_eq_zero_of_le_right M K x n1 n2 hKn2
-          simp [h0]
-        · have hn2K : n2 < K := by omega
-          have hQle : Q ≤ ((t2 : ZMod N2) - (n2 : ZMod N2)).val :=
-            le_of_sub_val_of_lt K Q N2 t2 n2 hK hQ hN2 ht2 hltN2 hn2K hlt2
-          have h0 := extendNat2_eq_zero_of_le_right P Q y
-            (((t1 : ZMod N1) - (n1 : ZMod N1)).val)
-            (((t2 : ZMod N2) - (n2 : ZMod N2)).val) hQle
-          simp [h0]
-    have hsplit2' := hsplit2.symm
-    rw [hIco2_zero, add_zero] at hsplit2'
-    exact hsplit2'
-  have houter : (∑ n1 ∈ Finset.range N1, ∑ n2 ∈ Finset.range N2,
-        extendNat2 M K x (n1, n2) *
-        extendNat2 P Q y
-          ((((t1 : ZMod N1) - (n1 : ZMod N1)).val),
-           (((t2 : ZMod N2) - (n2 : ZMod N2)).val)))
-      = (∑ n1 ∈ Finset.range (t1 + 1), ∑ n2 ∈ Finset.range (t2 + 1),
-        extendNat2 M K x (n1, n2) *
-        extendNat2 P Q y
-          ((((t1 : ZMod N1) - (n1 : ZMod N1)).val),
-           (((t2 : ZMod N2) - (n2 : ZMod N2)).val))) := by
-    have hsplit1' := hsplit1.symm
-    rw [hIco1_zero, add_zero] at hsplit1'
-    have h2 : (∑ n1 ∈ Finset.range (t1 + 1), ∑ n2 ∈ Finset.range N2,
-          extendNat2 M K x (n1, n2) *
-          extendNat2 P Q y
-            ((((t1 : ZMod N1) - (n1 : ZMod N1)).val),
-             (((t2 : ZMod N2) - (n2 : ZMod N2)).val)))
-        = (∑ n1 ∈ Finset.range (t1 + 1), ∑ n2 ∈ Finset.range (t2 + 1),
-          extendNat2 M K x (n1, n2) *
-          extendNat2 P Q y
-            ((((t1 : ZMod N1) - (n1 : ZMod N1)).val),
-             (((t2 : ZMod N2) - (n2 : ZMod N2)).val))) := by
-      apply Finset.sum_congr rfl
-      intro n1 hn1
-      exact hinner_split n1 hn1
-    exact hsplit1'.trans h2
-  rw [houter]
+    intro n2 _
+    rcases hn1 with h | h
+    · simp [extendNat2_eq_zero_of_le_left M K x n1 n2 h]
+    · simp [extendNat2_eq_zero_of_le_left P Q y _ _ h]
   apply Finset.sum_congr rfl
   intro n1 hn1
+  rw [sum_range_eq_sum_range_succ_of_support K Q N2 t2 hK hQ hN2 ht2]
+  swap
+  · intro n2 hn2
+    rcases hn2 with h | h
+    · simp [extendNat2_eq_zero_of_le_right M K x n1 n2 h]
+    · simp [extendNat2_eq_zero_of_le_right P Q y _ _ h]
   rw [Finset.mem_range] at hn1
   have hle1 : n1 ≤ t1 := by omega
   have hn1N1 : n1 < N1 := lt_of_le_of_lt hle1 ht1N1

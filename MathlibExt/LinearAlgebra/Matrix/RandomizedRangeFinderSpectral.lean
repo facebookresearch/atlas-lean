@@ -1921,6 +1921,24 @@ private lemma integral_norm_scaled_gaussian_le {a b m n : ℕ} (S : V a →L[ℝ
       (mul_le_mul_of_nonneg_left (integral_norm_apply_stdGaussian_le (T†)) (norm_nonneg _))
     _ = _ := by rw [frob_adjoint, add_comm, mul_comm (‖T‖)]
 
+/-- **Expected operator norm of a standard Gaussian matrix.** For an `n × d` real matrix `G`
+with independent standard normal entries, the expected Euclidean operator norm of `G` is at most
+`√n + √d`. This is the identity-map case of Gaussian comparison for a scaled Gaussian matrix
+(Halko, Martinsson and Tropp, *Finding structure with randomness*, Proposition 10.1). -/
+public theorem _root_.ProbabilityTheory.integral_norm_standardGaussianMatrix_le (n d : ℕ) :
+    (∫ g, ‖(Matrix.toEuclideanLin (Matrix.of fun i j => g (i, j))).toContinuousLinearMap‖
+      ∂(Measure.pi fun _ : Fin n × Fin d => gaussianReal 0 1)) ≤ Real.sqrt n + Real.sqrt d := by
+  have hf (k : ℕ) : frob (ContinuousLinearMap.id ℝ (V k)) = Real.sqrt k := by simp [frob]
+  have h := integral_norm_scaled_gaussian_le (ContinuousLinearMap.id ℝ (V n))
+    (ContinuousLinearMap.id ℝ (V d))
+  rw [hf, hf] at h
+  refine h.trans ?_
+  calc
+    _ ≤ 1 * Real.sqrt d + Real.sqrt n * 1 := add_le_add
+      (mul_le_mul_of_nonneg_right ContinuousLinearMap.norm_id_le (Real.sqrt_nonneg _))
+      (mul_le_mul_of_nonneg_left ContinuousLinearMap.norm_id_le (Real.sqrt_nonneg _))
+    _ = _ := by ring
+
 private lemma integrable_norm_bilinearGaussian {a b : ℕ} :
     Integrable (fun z : Fin a × Fin b → ℝ => ‖bilinearGaussian z‖)
       (stdEntries (Fin a × Fin b)) := by

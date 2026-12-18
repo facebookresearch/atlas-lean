@@ -16,8 +16,11 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §22.3, Definition 22.3.3, p. 418, and §22.4, Lemma 22.4.1 and
-the Kautz–Singleton construction, pp. 420–421.
+version of August 26, 2025, §22.3.1, Definition 22.3.3, p. 418, gives the finite-matrix
+disjunctness condition. Lemma 22.4.1, pp. 420–421, gives the quotient bound for positive
+overlap bound, and §22.4.1, p. 421, uses a one-hot inner code with a Reed–Solomon outer code.
+Here the product condition also treats zero overlap, and the distance criterion is proved for
+arbitrary indexed codebooks.
 -/
 
 public section

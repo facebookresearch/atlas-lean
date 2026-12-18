@@ -13,3 +13,7 @@
 
 - [Fourier transform of mixed partial derivatives of a Schwartz function](fourier-transform-of-schwartz-mixed-partials.md)
 - [Monomial bounds for the Fourier transform of a Schwartz function](monomial-bounds-for-fourier-transforms-of-schwartz-functions.md)
+
+## Time averages for measures on the line
+
+- [Wiener’s continuous-time mean-square formula on the real line](continuous-time-mean-square-of-a-fourier-transform-detects-the-atoms.md)

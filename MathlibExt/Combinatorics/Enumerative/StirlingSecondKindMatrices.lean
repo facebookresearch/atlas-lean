@@ -694,19 +694,11 @@ Proves `Wanted` entry `stirlingMatrix2_mul_sub_one`. -/
 theorem stirlingMatrix2_mul_sub_one (n : ℕ) :
     stirlingMatrix2 n * (stirlingVMatrix n - 1) =
       shiftedVandermondeMatrix n * stirlingQMatrix 1 n := by
+  rw [mul_sub, mul_one, ← stirlingSecondShiftMatrix_zero n,
+    ← stirlingSecondShiftMatrix_succ_eq_mul 0 n]
   ext a c
-  rw [mul_stirlingVMatrix_sub_one_apply, Matrix.mul_apply]
-  trans (Nat.stirlingSecond (a.val + 1 + 1) (c.val + 1) : ℚ) -
-    Nat.stirlingSecond (a.val + 1) (c.val + 1)
-  · simp only [stirlingMatrix2, of_apply]
-    rw [Nat.stirlingSecond_succ_succ (a.val + 1) c.val]
-    push_cast
-    split_ifs with h
-    · rw [h, Nat.stirlingSecond_succ_zero]
-      push_cast
-      ring
-    · rw [Nat.sub_add_cancel (by omega)]
-      ring
+  rw [Matrix.sub_apply, Matrix.mul_apply]
+  simp only [stirlingSecondShiftMatrix, of_apply, zero_add, add_zero]
   rw [stirlingSecond_succ_sub_eq_sum (by omega) (by omega),
     sum_Ico_eq_sum_range, Nat.add_sub_cancel,
     sum_range_eq_sum_fin_ite c.is_lt.le]

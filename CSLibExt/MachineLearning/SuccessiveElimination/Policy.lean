@@ -773,6 +773,13 @@ theorem measurable_seSamples (r : ℕ → ℝ) (t : ℕ) :
       rw [hpos, filter_congr fun u hu ↦ by rw [hlt u hu],
         sum_congr rfl fun u hu ↦ by rw [hlt u (mem_filter.1 hu).1]]
 
+/-- If some set `A c` of a sequence of sets of arms has at most one element, then there is a first
+such index: some `S ≤ c` with `(A S).card ≤ 1` and `1 < (A u).card` for every `u < S`. -/
+private theorem exists_first_card_le_one (A : ℕ → Finset (Fin k)) {c : ℕ}
+    (hc : (A c).card ≤ 1) : ∃ S ≤ c, (A S).card ≤ 1 ∧ ∀ u < S, 1 < (A u).card := by
+  obtain ⟨S, hSc, hmin⟩ := exists_minimal_le_of_wellFoundedLT (fun s ↦ (A s).card ≤ 1) c hc
+  exact ⟨S, hSc, hmin.prop, fun u hu ↦ lt_of_not_ge (hmin.not_prop_of_lt hu)⟩
+
 /-- **Stopping of successive elimination on reward stacks.** Let $k \ge 1$, let
 $(r_s)_{s \ge 1}$ be real radii, let $x = (x_{m,i})$ be real reward stacks, $x_{m,i}$ being the
 reward of the $(m + 1)$-th sample of arm $i \in \{0, \dots, k - 1\}$, and let $S_s$ be the sets of
@@ -801,14 +808,7 @@ theorem isStopped_seRun [NeZero k] (r : ℕ → ℝ) (x : ℕ → Fin k → ℝ)
       seSamples r (seRun r x n) = samplesThrough (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r c ∧
       ∀ a ∈ active (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r c, seArm r (seRun r x n) = a := by
   set A := active (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r with hA
-  classical
-  have hex : ∃ s, (A s).card ≤ 1 := ⟨c, hc⟩
-  set S := Nat.find hex with hSdef
-  have hS : (A S).card ≤ 1 := Nat.find_spec hex
-  have hSc : S ≤ c := Nat.find_min' hex hc
-  have hlt : ∀ u < S, 1 < (A u).card := fun u hu ↦ by
-    have := Nat.find_min hex hu
-    omega
+  obtain ⟨S, hSc, hS, hlt⟩ := exists_first_card_le_one A hc
   have hsame : samplesThrough (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r c =
       samplesThrough (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r S :=
     samplesThrough_eq_of_card_le_one hS hSc
@@ -894,14 +894,7 @@ theorem pullCount_seRun_samplesThrough_of_card_le_one [NeZero k] (r : ℕ → �
     pullCount i (seRun r x (samplesThrough (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r c)) =
       armSamplesThrough (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r c i := by
   set A := active (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r with hA
-  classical
-  have hex : ∃ s, (A s).card ≤ 1 := ⟨c, hc⟩
-  set S := Nat.find hex with hSdef
-  have hS : (A S).card ≤ 1 := Nat.find_spec hex
-  have hSc : S ≤ c := Nat.find_min' hex hc
-  have hlt : ∀ u < S, 1 < (A u).card := fun u hu ↦ by
-    have := Nat.find_min hex hu
-    omega
+  obtain ⟨S, hSc, hS, hlt⟩ := exists_first_card_le_one A hc
   have harm : armSamplesThrough (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r c i =
       armSamplesThrough (fun s i ↦ UCB.empMean (fun m ↦ x m i) s) r S i := by
     unfold armSamplesThrough
