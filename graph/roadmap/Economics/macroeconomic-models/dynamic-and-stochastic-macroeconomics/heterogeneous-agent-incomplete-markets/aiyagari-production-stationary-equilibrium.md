@@ -25,19 +25,22 @@ where $K_{\mathrm{CM}}$ is the complete-markets modified golden-rule capital sto
 
 ## Proof depends on
 
+
 - [Bewley–Huggett–Aiyagari income-fluctuation problem](bewley-huggett-aiyagari-household-problem.md)
 - [Stationary cross-sectional wealth distribution and aggregate asset supply](stationary-cross-sectional-wealth-distribution.md)
 - [Precautionary saving and unbounded asset accumulation when β(1 + r) ≥ 1](precautionary-saving-and-asset-divergence-at-beta-r-one.md)
 - [Ramsey–Cass–Koopmans neoclassical optimal growth model](../ramsey-cass-koopmans-growth/ramsey-cass-koopmans-economy.md)
 - [Ramsey Euler equation and the modified golden rule](../ramsey-cass-koopmans-growth/ramsey-euler-equation-and-modified-golden-rule.md)
+- [The pointwise Coleman update is well defined](coleman-update-well-defined.md)
+- [Assets decline at high wealth uniformly on compact price sets](uniform-asset-drift-on-price-compacts.md)
+- [Uniform access to the borrowing constraint on a bounded asset interval](borrowing-constraint-uniform-access.md)
+- [Asset supply bound at a negative interest rate](negative-rate-asset-supply-bound.md)
 
 ## Expansion
 
-Decomposing Açıkgöz's existence proof into self-contained steps requires:
-
-- **Coleman policy-operator existence:** constructing the unique optimal consumption policy for unbounded CRRA utility via Euler-equation policy iteration without assuming bounded period utility.
-- **Unique invariant wealth measure and weak continuity:** proving that every agent hits the borrowing constraint in finite time with positive probability under $\Pi(s_{\min}, s_{\min}) > 0$, giving a unique invariant measure $\mu_{r, w(r)}$ varying weakly continuously along the factor-price frontier $w(r) = f(K(r)) - K(r) f'(K(r))$.
-- **Boundary limits of asset supply vs. capital demand:** proving $EA(r, w(r)) \to +\infty$ as $r \uparrow 1/\beta - 1$ while $K(r) \to K_{\mathrm{CM}} < \infty$, and $K(r) \to +\infty$ as $r \downarrow -\delta$ while $EA(r, w(r))$ remains bounded, yielding a market-clearing root on $(-\delta, 1/\beta - 1)$.
+- **Coleman policy iteration.** Beyond pointwise well-definedness, prove that the update preserves the marginal-utility class and is a contraction in the complete uniform metric. Show that its fixed point gives the unique optimal consumption policy by verifying transversality and Euler sufficiency without assuming bounded period utility.
+- **Invariant wealth law and weak continuity.** Prove that optimal saving strictly reduces positive assets in the lowest productivity state and sets next-period assets to zero for sufficiently small current holdings in that state. Use monotonicity and the large-asset drift bound to obtain invariant intervals containing any prescribed bounded set of initial assets. Apply the uniform access estimate to prove positive-probability finite-time access from every finite starting asset level, and establish existence and uniqueness of the invariant law. Prove price continuity of the policy and weak continuity of $\mu_{r,w(r)}$ along the factor-price frontier. Use a common compact support on compact price intervals to obtain continuity of $EA(r,w(r))$.
+- **Boundary comparisons and market clearing.** At the upper endpoint, prove that stationary mass on every bounded asset interval tends to zero as $r\uparrow 1/\beta-1$, deduce $EA(r,w(r))\to+\infty$, and show $K(r)\to K_{\mathrm{CM}}<\infty$. At the lower endpoint, show $K(r)\to+\infty$ as $r\downarrow-\delta$ under the stated Inada conditions. The negative-rate asset-supply bound is pointwise in the wage and does not establish bounded asset supply at this endpoint. Instead, prove $w(r)/K(r)\to0$ and use the bound to show that asset supply is negligible relative to capital demand. Combine the two signs with continuity on a compact subinterval to obtain a market-clearing root in $(-\delta,1/\beta-1)$. The one-sided divergence below the upper endpoint does not itself rule out equilibria at or above that endpoint; the claim about every equilibrium needs that exclusion for the stated Markov model.
 
 ## Sources
 

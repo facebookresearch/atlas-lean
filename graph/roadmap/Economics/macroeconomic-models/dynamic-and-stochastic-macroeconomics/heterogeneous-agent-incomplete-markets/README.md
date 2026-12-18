@@ -8,3 +8,7 @@ Bewley–Huggett–Aiyagari models with uninsurable idiosyncratic labor-income r
 - [Stationary cross-sectional wealth distribution and aggregate asset supply](stationary-cross-sectional-wealth-distribution.md)
 - [Huggett pure-exchange incomplete-markets stationary equilibrium](huggett-pure-exchange-stationary-equilibrium.md)
 - [Aiyagari heterogeneous-agent production stationary equilibrium](aiyagari-production-stationary-equilibrium.md)
+- [The pointwise Coleman update is well defined](coleman-update-well-defined.md)
+- [Assets decline at high wealth uniformly on compact price sets](uniform-asset-drift-on-price-compacts.md)
+- [Uniform access to the borrowing constraint on a bounded asset interval](borrowing-constraint-uniform-access.md)
+- [Asset supply bound at a negative interest rate](negative-rate-asset-supply-bound.md)
