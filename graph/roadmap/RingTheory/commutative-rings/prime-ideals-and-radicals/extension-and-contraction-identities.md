@@ -19,7 +19,6 @@ Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identi
 - [Extension and contraction of ideals along a ring homomorphism](extension-and-contraction-of-ideals.md)
 - [Ideal of a ring](../ideal.md)
 
-
 ## Remarks
 
 - Mathlib proves items 1 and 2 for homomorphisms of semirings: [Ideal.le_comap_map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maps.lean#L199 "Ideal.le_comap_map"), [Ideal.map_comap_le](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maps.lean#L202 "Ideal.map_comap_le"), [Ideal.map_comap_map](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maps.lean#L228 "Ideal.map_comap_map") and [Ideal.comap_map_comap](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Maps.lean#L232 "Ideal.comap_map_comap").
