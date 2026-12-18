@@ -20,8 +20,9 @@ Let $V_4=C_2\times C_2$, where $C_2$ denotes the cyclic group of order two. Then
 
 ## Expansion
 
-- Prove that the action of $\mathrm{AGL}(2,2)$ on $\mathbb F_2^2$, in which $\mathbb F_2^2$ acts by translations and $\mathrm{GL}_2(\mathbb F_2)$ by its [linear maps](../../../../Algebra/modules/linear-map.md), is [faithful](../../../permutation-groups/group-actions/faithful-action.md): only the identity fixes all four vectors (used without proof in Cameron, solution to Exercise 3.7(b), p. 99).
+- Prove that the action of $\mathrm{AGL}(2,2)$ on $\mathbb F_2^2$, in which $\mathbb F_2^2$ acts by translations and $\mathrm{GL}_2(\mathbb F_2)$ by its [linear maps](../../../../Algebra/modules/linear-map.md), is [faithful](../../../permutation-groups/group-actions/faithful-action.md): only the identity fixes all four vectors (stated without proof in Cameron, 2013, solution to Exercise 3.7(b), p. 99).
 
 ## Sources
 
 - Peter J. Cameron, [*Notes on finite group theory*](https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf), October 2013, §3.1.2, first example, p. 70. The affine-group form is posed in Exercise 3.7(b), p. 78, and proved in its solution, p. 99.
+- Peter J. Cameron, *Notes on finite group theory*, October 2013, read in the author's PDF of 1 November 2013 (103 pages, SHA-256 de9806bfa10173085f2247140088a27a3a434a6622c6f0726cbaff9192eda402) at the address above: solution to Exercise 3.7(b), p. 99, for the faithfulness step.
