@@ -71,9 +71,9 @@ private theorem heatKernel_le (n : ℕ) {t : ℝ} (ht : 0 < t) (z : E n) :
       ≤ (4 * Real.pi * t) ^ (-(n : ℝ) / 2) * 1 := mul_le_mul_of_nonneg_left he hc
     _ = (4 * Real.pi * t) ^ (-(n : ℝ) / 2) := mul_one _
 
-/-- **Instantaneous spread of nonnegative temperature.** Let $n \ge 0$ and let
-$g : \mathbb R^n \to \mathbb R$ be bounded and continuous, with $g \ge 0$ and $g(y_0) > 0$ for some
-point $y_0$. Then for every time $t > 0$ and every $x \in \mathbb R^n$ the heat evolution
+/-- **Instantaneous spread of nonnegative temperature.** In any dimension $n$, $n = 0$ included,
+let $g : \mathbb R^n \to \mathbb R$ be bounded and continuous, with $g \ge 0$ and $g(y_0) > 0$ for
+some point $y_0$. Then for every time $t > 0$ and every $x \in \mathbb R^n$ the heat evolution
 $$u(x, t) = \int_{\mathbb R^n} (4\pi t)^{-n/2} e^{-|x - y|^2/(4t)}\, g(y)\, dy$$
 is positive: a nonnegative initial temperature that is positive somewhere is positive everywhere
 at every positive time.
@@ -106,12 +106,13 @@ theorem abs_heatConvolution_le {n : ℕ} {g : E n → ℝ} (hg : Integrable g) {
   rw [norm_mul, Real.norm_eq_abs, Real.norm_of_nonneg (heatKernel_pos ht _).le, mul_comm]
   exact mul_le_mul_of_nonneg_right (heatKernel_le n ht _) (abs_nonneg _)
 
-/-- **Uniform decay of the heat evolution.** Let $g : \mathbb R^n \to \mathbb R$ be integrable and
-let $u(x, t) = (4\pi t)^{-n/2} \int_{\mathbb R^n} e^{-|x - y|^2/(4t)}\, g(y)\, dy$ be its heat
+/-- **Uniform decay of the heat evolution.** Let $n \ge 1$, let $g : \mathbb R^n \to \mathbb R$ be
+integrable, and let
+$u(x, t) = (4\pi t)^{-n/2} \int_{\mathbb R^n} e^{-|x - y|^2/(4t)}\, g(y)\, dy$ be its heat
 evolution. For every time $t > 0$,
 $$\sup_{x \in \mathbb R^n} |u(x, t)| \le (4\pi t)^{-n/2} \int_{\mathbb R^n} |g(y)|\, dy,$$
-the supremum taken in $[0, \infty]$. When $n \ge 1$, $u(\cdot, t)$ therefore tends to zero
-uniformly on $\mathbb R^n$ as $t \to \infty$.
+the supremum taken in $[0, \infty]$, and $u(\cdot, t)$ tends to zero uniformly on $\mathbb R^n$ as
+$t \to \infty$.
 
 Source: [J. Kinnunen, *Partial Differential Equations* (§5.2, Remarks 5.3(4),
 p. 151)][kinnunen2025pde], stated there for $n \ge 1$ and smooth compactly supported $g$. -/
