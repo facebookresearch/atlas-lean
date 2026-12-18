@@ -14,10 +14,10 @@ import Mathlib.Data.Nat.Factorization.Basic
 import Mathlib.Tactic.Ring
 
 /-!
-# Dirichlet's positive Euler coefficients for a real character
+# Dirichlet's nonnegative Euler coefficients for a real character
 
 On multiplying by the series supported on squares coprime to the modulus, the coefficient
-identity becomes an equality of Dirichlet convolutions. At a split prime each strictly
+identity becomes an equality of Dirichlet convolutions. At a prime with χ(p) = 1 each strictly
 positive exponent contributes exactly two; at every other prime it contributes zero.
 
 ## References
@@ -82,18 +82,21 @@ private lemma localId (u c : ℂ)
     simp [recB]
 
 open scoped Classical in
-/-- **The positive coefficients in Dirichlet's real-character Euler product.**
-Let $\chi$ be a nonprincipal real Dirichlet character modulo $q$, and $c$ the principal
-character. The coefficient $b(n)$ of the product over $\chi(p)=1$ is $2^{\omega(n)}$ if every
-prime divisor of $n$ has $\chi(p)=1$, and zero otherwise. Here $n>0$ and $\omega(n)$ counts
-distinct prime divisors. Its Dirichlet convolution with the indicator of squares coprime to
-$q$ equals the convolution of $\chi$ and $c$.
+/-- **The Euler coefficients in Dirichlet's real-character argument.**
+Let $\chi$ be a Dirichlet character modulo $q$ with $\chi^2=1$ (a real character, possibly
+principal), and $c$ the principal character modulo $q$. There is an arithmetic function $b$
+such that, for every $n>0$, $b(n)=2^{\omega(n)}$ if every prime divisor $p$ of $n$ has
+$\chi(p)=1$, and $b(n)=0$ otherwise, where $\omega(n)$ counts distinct prime divisors; and
+the Dirichlet convolution of $b$ with the indicator of squares coprime to $q$ (the function
+equal to $c(n)$ at squares $n$ and to zero elsewhere) equals the Dirichlet convolution of
+$c$ and $\chi$.
 
 Source: K. S. Kedlaya, *Dirichlet characters and Dirichlet L-series*, proof of Theorem 7,
-p. 4, MIT 18.785, Spring 2007, <https://kskedlaya.org/18.785/lfunc.pdf>. The notes display
-the Euler product and state its coefficients are nonnegative; the exact coefficients and
-convolution certificate are derived here, not a new proof of nonvanishing. -/
-public theorem real_character_positive_coefficients {q : ℕ} [NeZero q]
+p. 4, MIT 18.785, Spring 2007, <https://kskedlaya.org/18.785/lfunc.pdf>. The notes define
+$\psi(s)=L(s,\chi)L(s,\chi_0)/L(2s,\chi_0)$, where $\chi_0$ is the principal character,
+state its formal Euler product over the primes with $\chi(p)=1$, and state that its
+coefficients are nonnegative; the closed form of the coefficients is derived here. -/
+public theorem real_character_euler_coefficients {q : ℕ} [NeZero q]
     (χ : DirichletCharacter ℂ q) (hχ : χ ^ 2 = 1) :
     let c := (1 : DirichletCharacter ℂ q)
     ∃ b : ArithmeticFunction ℂ,

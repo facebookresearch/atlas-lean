@@ -10,4 +10,4 @@ module
 
 import MathlibExt.NumberTheory.RealCharacterPositiveCoefficients
 
-#print axioms MathlibExt.NumberTheory.real_character_positive_coefficients
+#print axioms MathlibExt.NumberTheory.real_character_euler_coefficients
