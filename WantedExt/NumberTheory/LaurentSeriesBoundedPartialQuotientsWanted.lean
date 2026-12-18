@@ -19,6 +19,13 @@ public import MathlibExt.NumberTheory.LaurentSeriesBoundedPartialQuotientsLasjau
 public import MathlibExt.NumberTheory.LaurentSeriesBoundedPartialQuotientsLasjauniasUnboundedPartialQuotientsOfSmall
 public import MathlibExt.NumberTheory.LaurentSeriesBoundedPartialQuotientsBaumSweetXCubicPartialQuotientDegreeLeTwo
 public import MathlibExt.NumberTheory.LaurentSeriesBoundedPartialQuotientsAyadiCubicBoundedPartialQuotients
+public import MathlibExt.NumberTheory.LaurentSeriesBaumSweetCubicBoundedPartialQuotients
+
+/-!
+# Remaining questions on partial quotients of Laurent series
+
+These statements concern explicit continued fractions and criteria for unbounded partial quotients.
+-/
 
 namespace MetaMathlibExt
 
@@ -27,18 +34,6 @@ namespace MetaMathlibExt
 section LaurentContinuedFraction
 
 variable {K : Type*} [Field K]
-
-/-- **Baum–Sweet: cubics with bounded partial quotients.** Let $p \in \mathbb{F}_2[x]$ have degree
-at least $1$. If $f \in \mathbb{F}_2((x^{-1}))$ satisfies $f^3 + p^{-1} f + 1 = 0$, then $f$ has
-bounded partial quotients.
-
-Source: Tuangrat Chaichana, Natthaphong Chitmung, and Vichian Laohakosol, *Certain Algebraic
-Formal Laurent Series with Bounded Partial Quotients*, INTEGERS 26 (2026), Article A57,
-Theorem 1 (quoting Baum and Sweet, Corollary 3) (`integers-2026-A57-thm-1`). -/
-public theorem_wanted baumSweet_cubic_boundedPartialQuotients (p : Polynomial (ZMod 2))
-    (hp : 1 ≤ p.natDegree) (f : LaurentSeries (ZMod 2))
-    (hf : f ^ 3 + (polyToLaurentInv p)⁻¹ * f + 1 = 0) :
-    LaurentHasBoundedPartialQuotients f
 
 /-- **Baum–Sweet: unbounded partial quotients for higher degrees.** Let $n > 1$ and let
 $g \in \mathbb{F}_2[x]$ have degree at least $1$. If $f \in \mathbb{F}_2((x^{-1}))$ satisfies
