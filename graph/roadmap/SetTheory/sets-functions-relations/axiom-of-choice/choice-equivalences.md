@@ -1,27 +1,37 @@
 # Over ZF, the axiom of choice is equivalent to the well-ordering theorem, cardinal comparability and Zorn's lemma
 
-Use the first-order language of set theory with equality and membership, and Zermelo–Fraenkel set theory without the axiom of choice (ZF), including every instance of the separation and replacement schemata. Consider the following four sentences:
-
-1. (AC) Every set has a choice function: for every set $A$ there is a function $f$, defined on the nonempty members of $A$, with $f(x) \in x$ for each of them.
-2. (WO) Every set admits a well-ordering.
-3. (CC) For any two sets $A$ and $B$, some function from $A$ to $B$ or some function from $B$ to $A$ is injective.
-4. (ZL) Every partially ordered set in which every chain, the empty chain included, has an upper bound has a maximal element.
+Use the first-order language of set theory with equality and membership, and Zermelo–Fraenkel set theory without the axiom of choice (ZF), including every instance of the separation and replacement schemata. Consider the [axiom of choice](../../axiomatic-set-theory/zermelo-fraenkel-axioms/choice.md) (AC), for sets of nonempty pairwise disjoint sets; its choice-function form, that every set has a choice function: for every set $A$ there is a function $f$, defined on the nonempty members of $A$, with $f(x) \in x$ for each of them; the [well-ordering principle](well-ordering-principle.md) (WO); [cardinal comparability](cardinal-comparability-principle.md) (CC); and [Zorn's lemma](zorns-lemma-principle.md) (ZL), for partially ordered sets in which every chain, the empty chain included, has an upper bound.
 
 ZF proves each of the biconditionals between them. The statement is about derivability in ZF; it does not say that ZF proves any one of the four, and by Gödel and Cohen it proves neither AC nor its negation if ZF is consistent, a separate result. WO and CC express the principles of the pages [Well-ordering theorem: every set admits a well-ordering](../../cardinal-arithmetic/well-ordering-theorem.md) and [Any two sets are comparable in cardinality (using the axiom of choice)](../../cardinal-arithmetic/cantor-schr-der-bernstein-theorem/cardinal-comparability.md), and ZL is the partial-order case of the preorder form on the page [Zorn's lemma](../../../Order/ordered-sets/zorns-lemma.md); those pages state them as theorems of classical foundations with choice, which are not steps of a ZF derivation.
 
 ## Depends on
 
 - [Zermelo–Fraenkel set theory ZF as a first-order theory](../../axiomatic-set-theory/zermelo-fraenkel-axioms/zf-axioms.md)
-- The four sentences AC, WO, CC and ZL of the language of set theory, with functions, well-orderings, partial orders, chains and maximal elements defined inside ZF.
+- [Choice](../../axiomatic-set-theory/zermelo-fraenkel-axioms/choice.md)
+- [Well-ordering principle as a sentence of set theory](well-ordering-principle.md)
+- [Cardinal comparability as a sentence of set theory](cardinal-comparability-principle.md)
+- [Zorn's lemma as a sentence of set theory](zorns-lemma-principle.md)
 
 ## Proof depends on
 
-- [Hartogs' lemma in ZF: for every set, some ordinal does not inject into it](hartogs-lemma.md)
-- The transfinite recursion schema of ZF, and in ZF the facts that every well-ordered set is order-isomorphic to a unique von Neumann ordinal and that any two von Neumann ordinals are comparable.
+- [In ZF, the axiom of choice is equivalent to the existence of choice functions](choice-equivalences-proof/choice-iff-choice-functions.md)
+- [In ZF, the well-ordering principle implies cardinal comparability](choice-equivalences-proof/well-ordering-implies-comparability.md)
+- [In ZF, cardinal comparability implies the well-ordering principle](choice-equivalences-proof/comparability-implies-well-ordering.md)
+- [In ZF, the axiom of choice implies the well-ordering principle](choice-equivalences-proof/choice-implies-well-ordering.md)
+- [In ZF, the well-ordering principle implies the axiom of choice](choice-equivalences-proof/well-ordering-implies-choice.md)
+- [In ZF, the axiom of choice implies Zorn's lemma](choice-equivalences-proof/choice-implies-zorns-lemma.md)
+- [In ZF, Zorn's lemma implies the axiom of choice](choice-equivalences-proof/zorns-lemma-implies-choice.md)
 
-## Expansion
+## Remarks
 
-In classical foundations with choice, such as Mathlib's, all four principles are provable, so the equivalences cannot be stated there as implications between properties of ambient sets. A faithful statement needs the object theory: the first-order language of set theory, the axioms of ZF as a set of sentences with separation and replacement as schemata with parameters, the four principles as sentences, and derivability in first-order logic (or, semantically, satisfaction in every model of ZF). A sound expansion then has separate pages for: AC implies WO (Zermelo's theorem: transfinite recursion along a choice function on the nonempty subsets, which must stop below the Hartogs number); WO implies AC (choose least elements); WO implies CC (compare the ordinals isomorphic to the two well-orderings); CC implies WO (inject the set into its Hartogs number); and AC is equivalent to ZL. Each page is a ZF derivation and names the ZF axioms it uses; replacement enters through transfinite recursion and Hartogs' lemma. The independence of AC from ZF and weak choice principles such as countable choice are separate statements of axiomatic set theory.
+The four sentences as this page first stated them, which the pages linked above now state; there AC is the choice-function form, equivalent over ZF to the [axiom of choice](../../axiomatic-set-theory/zermelo-fraenkel-axioms/choice.md) by [In ZF, the axiom of choice is equivalent to the existence of choice functions](choice-equivalences-proof/choice-iff-choice-functions.md), and WO, CC and ZL are the [well-ordering principle](well-ordering-principle.md), [cardinal comparability](cardinal-comparability-principle.md) and [Zorn's lemma](zorns-lemma-principle.md):
+
+1. (AC) Every set has a choice function: for every set $A$ there is a function $f$, defined on the nonempty members of $A$, with $f(x) \in x$ for each of them.
+2. (WO) Every set admits a well-ordering.
+3. (CC) For any two sets $A$ and $B$, some function from $A$ to $B$ or some function from $B$ to $A$ is injective.
+4. (ZL) Every partially ordered set in which every chain, the empty chain included, has an upper bound has a maximal element.
+
+In classical foundations with choice, such as Mathlib's, all four principles are provable, so the equivalences cannot be stated there as implications between properties of ambient sets. A faithful statement needs the object theory: the first-order language of set theory, the axioms of ZF as a set of sentences with separation and replacement as schemata with parameters, the four principles as sentences, and derivability in first-order logic (or, semantically, satisfaction in every model of ZF). The independence of AC from ZF and weak choice principles such as countable choice are separate statements of axiomatic set theory.
 
 ## Sources
 
