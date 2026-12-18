@@ -30,3 +30,8 @@ Start with the undergraduate [reading path from empirical distributions to ranks
 - [Reliability and monitoring](reliability-and-monitoring/README.md)
 - [Sensitivity analysis for unmeasured confounding](sensitivity-analysis-for-unmeasured-confounding/README.md)
 - [Survival regression, identifiability and large-sample theory](survival-regression-and-large-sample-theory/README.md)
+- [A four-interval identity orders optimal cuts in coarsened ranking area](coarsened-auc-monge.md)
+- [Log containment probabilities recover all independent union-shock rates](independent-union-shock-rates.md)
+- [Residual lifetime variance staircases](residual-variance-staircase/README.md)
+- [Unique least-squares split of a lifetime below a finite deadline](truncated-lifetime-centroid-split.md)
+- [Which positive entry and failure margins can arise after independent left truncation?](truncated-margin-range.md)

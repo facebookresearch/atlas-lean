@@ -8,7 +8,7 @@ Here $G-v$ is the subgraph induced by all vertices except $v$. A graph is connec
 
 - [Finite simple graph](../planar-graphs-and-minors/graph-minors/fin-graph.md)
 - [Vertices reachable from a vertex](../paths-cycles-connectivity/reachability-and-connectedness/reachable-finset.md)
-- [Wiener index of an induced subgraph](../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/wiener-connectors/minimum-wiener-connector-wiener-index.md)
+- [Wiener index of an induced subgraph](../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/spanning-trees-steiner-trees-and-network-design/wiener-connectors/minimum-wiener-connector-wiener-index.md)
 - [Cycles in a graph](../paths-cycles-connectivity/cycle-covers/cycle.md)
 
 ## What would settle it

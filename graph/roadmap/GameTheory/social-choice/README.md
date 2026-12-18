@@ -44,3 +44,6 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [Maximum size of Condorcet domains](maximum-size-of-condorcet-domains.md)
 
 - [Existence of complete EFX allocations](existence-of-complete-efx-allocations.md)
+- [Three majority voters have a Condorcet winner with probability 17/18 under uniform rankings](three-voter-cycle-law.md)
+- [Complementary ballots detect neutrality of three unanimous comparison rules](unanimous-triangle-tests.md)
+- [Voting agreement and the extremal property of majority](vote-agreement-maximizers.md)
