@@ -146,6 +146,7 @@ private def walkOk (F : List (ℕ × ℕ)) (e : ℕ × ℕ) (W : List ℕ) : Boo
   decide (W.headD 0 = e.1) && (decide (W.length = (W.tail ++ [e.2]).length) &&
     (W.zip (W.tail ++ [e.2])).all fun p => stepOk F p.1 p.2)
 
+/-- A walk whose steps pass joins its first vertex to the vertex `b` that follows it. -/
 private theorem reflTransGen_of_steps {F : List (ℕ × ℕ)} :
     ∀ (W : List ℕ) (b : ℕ), W ≠ [] →
       ((W.zip (W.tail ++ [b])).all fun p => stepOk F p.1 p.2) = true →
@@ -179,6 +180,7 @@ private theorem walkOk_reflTransGen {F : List (ℕ × ℕ)} {e : ℕ × ℕ} {W 
   rw [← hhead]
   exact reflTransGen_of_steps W e.2 hne hall
 
+/-- The steps of a chain along the arcs of `F` to `b`, followed by `b`, pass. -/
 private theorem steps_of_chain {F : List (ℕ × ℕ)} {b : ℕ} :
     ∀ {c : List ℕ} {a : ℕ}, c.IsChainFromTo (Arc F) a b →
       ((c.zip (c.tail ++ [b])).all fun p => stepOk F p.1 p.2) = true
@@ -338,8 +340,8 @@ private def walkOkRaw (F a W : List Bool) : Bool :=
 
 -- Sibling membership proofs carry the same kind of private glue around `FrameCount.countCheck`.
 
-/-- The bits that close the first frame of a canonical arc code, after the payload bits of the
-first frame: one more payload bit `true` when the last payload bit was `false`. -/
+/-- The bits that end the first frame of a canonical arc code: a further payload bit `true` when
+the last payload bit was `false`, then the closing bit `false`. -/
 private def closeBits : Option Bool → List Bool
   | some false => [true, true, false]
   | _ => [false]
@@ -358,6 +360,7 @@ private def arcStep :
   | (false, false, l), true => ((false, true, l), [])
   | (false, false, l), false => ((true, false, none), closeBits l)
 
+/-- The bits that the scan of an arc code writes at the end of its input. -/
 private def arcFinish : Bool × Bool × Option Bool → List Bool
   | (true, _, l) => endBits l
   | _ => []
