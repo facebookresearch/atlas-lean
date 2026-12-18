@@ -1,32 +1,42 @@
 # Probit-linear error rate of species-tree estimation
 
-**Setting.** Many species-tree estimators for three species pick the tree whose per-locus score has the largest sample mean. Let $z_i = (z_{i1}, z_{i2}, z_{i3})^{\mathsf T}$, $i = 1, \dots, m$, be i.i.d. per-locus scores for the true tree and the two alternatives, with mean $\mu = (\mu_1, \mu_2, \mu_2)^{\mathsf T}$, $\Delta\mu = \mu_1 - \mu_2 > 0$, and covariance $\Sigma = (\sigma_{jk})$ with $\sigma_{11} = \sigma_1^2$, $\sigma_{12} = \sigma_{13} = \rho_{12}\sigma_1\sigma_2$, $\sigma_{22} = \sigma_{33} = \sigma_2^2$, $\sigma_{23} = \rho_{23}\sigma_2^2$. Let $\bar z = m^{-1}\sum_i z_i$, so $\bar z \approx \mathcal N_3(\mu, \Sigma/m)$ for large $m$.
+When the vector of mean per-locus scores of the true tree and two alternatives is exactly Gaussian, the probability of choosing a wrong tree lies between two explicit multiples of a normal tail. Its probit therefore decreases asymptotically linearly in $\sqrt m$, where $m$ is the number of loci.
 
-**Theorem.** Let $\zeta = \Pr\{\bar z_1 < \max(\bar z_2, \bar z_3)\}$ be the error probability.
+**Setting.** Many species-tree estimators for three species pick the tree whose per-locus score has the largest sample mean. Index the true tree by $1$ and the two alternatives by $2, 3$. Let $\mu_1 > \mu_2$ and $\Delta\mu = \mu_1 - \mu_2$, and let $\Sigma = (\sigma_{jk})$ be a positive semidefinite $3 \times 3$ matrix with equal alternative variances, $\sigma_{22} = \sigma_{33}$, and equal covariances with the true tree, $\sigma_{12} = \sigma_{13}$. For each number of loci $m \ge 1$, take the vector $\bar z = (\bar z_1, \bar z_2, \bar z_3)^{\mathsf T}$ of mean scores to be exactly Gaussian, $\bar z \sim \mathcal N_3(\mu, \Sigma/m)$ with $\mu = (\mu_1, \mu_2, \mu_2)^{\mathsf T}$, and let
 
-1. (Normal approximation.) For large $m$,
+$$\zeta(m) = \Pr\{\bar z_1 < \max(\bar z_2, \bar z_3)\}$$
 
-$$\zeta \approx \Phi\!\left(\frac{-\Delta\mu\sqrt m + \sqrt{\tfrac{1}{\pi}(\sigma_2^2 - \sigma_{23})}}{\sqrt{\sigma_1^2 - 2\sigma_{12} + \sigma_2^2 - \tfrac1\pi(\sigma_2^2 - \sigma_{23})}}\right),$$
+be the error probability. Write $\Phi$ for the standard normal distribution function and $\Phi^{-1}$ for its inverse. Let
 
-where $\Phi$ is the standard normal distribution function. This is an approximation, not a bound; the source uses it for finite-$m$ calculations.
+$$v = \sigma_{11} - 2\sigma_{12} + \sigma_{22}, \qquad s_2^2 = \tfrac12(\sigma_{22} - \sigma_{23}), \qquad s_1^2 = v - s_2^2,$$
 
-2. (Bounds.) Treat $\bar z \sim \mathcal N_3(\mu, \Sigma/m)$ as exact. Let $s_1^2 = \sigma_1^2 - 2\sigma_{12} + \sigma_2^2 - \tfrac12(\sigma_2^2 - \sigma_{23})$ and $s_2^2 = \tfrac12(\sigma_2^2 - \sigma_{23})$ with $s_1 > 0$, and put $a = s_2/s_1$, $b = \Delta\mu\sqrt m/s_1$ and $h = b/\sqrt{1 + a^2}$. Then
+assume $s_1^2 > 0$, take $s_1, s_2 \ge 0$, and put $a = s_2/s_1$ and $h = h(m) = \Delta\mu\sqrt m/\sqrt v$.
 
-$$\Phi(-h)\Big(1 + \tfrac{2}{\pi}\tan^{-1} a\Big) \le \zeta < 2\Phi(-h) = \Phi\Big(-h + \tfrac{\log 2}{h} + o\big(\tfrac1h\big)\Big).$$
+**Theorem.**
 
-Consequently $-h \le \Phi^{-1}(\zeta) < -h + \log 2/h + o(1/h)$. Since $s_1^2 + s_2^2 = \sigma_1^2 - 2\sigma_{12} + \sigma_2^2$, we have $h = \Delta\mu\sqrt m/\sqrt{\sigma_1^2 - 2\sigma_{12} + \sigma_2^2}$, so as $m \to \infty$ the probit $\Phi^{-1}(\zeta)$ of the species-tree error rate decreases linearly in $\sqrt m$ with asymptotic slope $-\Delta\mu/\sqrt{\sigma_1^2 - 2\sigma_{12} + \sigma_2^2}$, which comes from these bounds and not from the approximation in item 1. Applied to multinomial site-pattern counts, the approximation in item 1 gives the error rates of concatenation and isml.
+1. (Bounds.) For every $m \ge 1$, $h = (\Delta\mu\sqrt m/s_1)/\sqrt{1 + a^2}$ and
 
-## Depends on
+    $$\Phi(-h)\Big(1 + \tfrac{2}{\pi}\tan^{-1} a\Big) \le \zeta(m) < 2\Phi(-h);$$
 
-- [Independent-sites likelihood selects the majority site pattern](independent-sites-likelihood-selects-the-majority-site-pattern.md)
+    in particular $-h \le \Phi^{-1}(\zeta(m))$.
+2. (Upper bound on the probit.) There is a function $r(t) = o(1/t)$ as $t \to \infty$ with $2\Phi(-t) = \Phi\big(-t + \tfrac{\log 2}{t} + r(t)\big)$ for all large $t$, and $\Phi^{-1}(\zeta(m)) < -h + \tfrac{\log 2}{h} + r(h)$ for all large $m$.
+3. (Probit-linear decline.) As $m \to \infty$,
 
-## Proof depends on
+    $$\frac{\Phi^{-1}(\zeta(m))}{\sqrt m} \to -\frac{\Delta\mu}{\sqrt{\sigma_{11} - 2\sigma_{12} + \sigma_{22}}}.$$
 
-Its proof is that of the source below, as the Expansion describes.
+These conclusions are about the exact Gaussian law of $\bar z$, not about finite samples of i.i.d. scores, for which $\bar z$ is only approximately Gaussian for large $m$.
+
+## Remarks
+
+The source's claims beyond the statement above. For i.i.d. per-locus scores with these means and variances, Zhu and Yang's Theorem 1(a) gives the approximation "(6)
+
+$$\zeta \approx \Phi\!\left(\frac{-\Delta\mu\sqrt m + \sqrt{\tfrac{1}{\pi}(\sigma_2^2 - \sigma_{23})}}{\sqrt{\sigma_1^2 - 2\sigma_{12} + \sigma_2^2 - \tfrac1\pi(\sigma_2^2 - \sigma_{23})}}\right) \equiv \zeta_N(m, \Delta\mu, \sigma_1^2, \sigma_2^2, \sigma_{12}, \sigma_{23}),$$
+
+where $\Phi$ is the cumulative distribution function (CDF) for the normal distribution $N(0, 1)$", with $\sigma_1^2 = \sigma_{11}$ and $\sigma_2^2 = \sigma_{22}$, and they add: "For practical calculations for finite $m$ in this paper, equation (6) is more accurate (see Appendix A) and will be used later." The statement above does not use this approximation. For the bounds of item 1, the source states (Appendix A, after (A15)): "Note that the bounds apply to all $a > 0$ and $b > 0$." Item 1 also covers $a = 0$, which goes beyond the source. For item 3, the source states after Theorem 1 that "the bounds $\Phi(-h) \le \zeta < 2\Phi(-h)$ suggest that when $m \to \infty$, the probit transform of the species-tree error probability, $\Phi^{-1}(\zeta)$, where $\Phi^{-1}$ is the inverse CDF of $\mathbb N(0, 1)$, decreases linearly with $\sqrt m$." The limit in item 3 goes beyond what the source proves.
 
 ## Expansion
 
-Approximate $\max(\bar z_2, \bar z_3)$ by a normal variable with Clark's moments for the maximum of two exchangeable correlated normals: its mean exceeds $\mu_2$ by $\sqrt{(\sigma_2^2 - \sigma_{23})/(\pi m)}$ and its variance and covariance with $\bar z_1$ follow from the same formulas. Then $\bar z_1 - \max(\bar z_2, \bar z_3)$ is approximately normal and $\zeta$ is its probability of being negative; this heuristic gives item 1 only. Item 2 is proved separately in the source's Appendix A, where tighter bounds are also derived; the lower bound gives $\Phi^{-1}(\zeta) \ge -h$, and the upper bound $2\Phi(-h)$, rewritten with the normal tail asymptotics, gives $\Phi^{-1}(\zeta) < -h + O(1/h)$.
+Approximate $\max(\bar z_2, \bar z_3)$ by a normal variable with Clark's moments for the maximum of two exchangeable correlated normals: its mean exceeds $\mu_2$ by $\sqrt{(\sigma_2^2 - \sigma_{23})/(\pi m)}$ and its variance and covariance with $\bar z_1$ follow from the same formulas. Then $\bar z_1 - \max(\bar z_2, \bar z_3)$ is approximately normal and $\zeta$ is its probability of being negative; this heuristic gives the approximation (6) in the Remarks only. The bounds of item 1 are proved separately in the source's Appendix A, where tighter bounds are also derived; the lower bound gives $\Phi^{-1}(\zeta) \ge -h$, and the upper bound $2\Phi(-h)$, rewritten with the normal tail asymptotics, gives $\Phi^{-1}(\zeta) < -h + O(1/h)$.
 
 ## Sources
 
