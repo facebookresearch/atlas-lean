@@ -26,16 +26,21 @@ The Wronskian on the left uses $\lambda$; only the tableau shape in the coeffici
 - [Conjugate partition](../../../../../Combinatorics/integer-partitions/young-diagrams-statistics/compositions-conjugate-partitions-and-dominance/partition-conjugate.md) gives the shape $\lambda'$ by transposing rows and columns.
 - [Semistandard Young tableau of skew shape](../../../../../Combinatorics/symmetric-functions-q-analogues/symmetric-functions-and-skew-young-tableaux/skew-semistandard-young-tableau.md), with empty inner shape, gives the row and column conditions for the tableaux counted at the specified weight.
 - In the normalization $H(\lambda)$, the [Character of a representation](../../../../../RepresentationTheory/finite-group-representations/characters-of-representations/representation-character.md) at the identity is its dimension; for $n>0$, [Dimension of $V_\lambda$ from the Frobenius character formula](../../../../../RepresentationTheory/finite-group-representations/representations-of-symmetric-groups/dimension-formula.md) gives the factorial and Vandermonde expression after reversing the shifted parts.
+- [The probabilists’ Hermite polynomials](../../../../orthogonal-polynomials/hermite-polynomials-and-gaussian-derivatives/probabilists-hermite.md)
 
 ## Proof depends on
 
 - Theorem 1.2, recalled from Bonneux, Dunning and Stevens, expresses the monomial coefficients of the normalized Wronskian using the irreducible character indexed by $\lambda$ on permutations made up of transpositions and fixed points.
 - Lemma 3.1 changes from powers of $x$ to the probabilists’ Hermite basis, giving a triangular sum for each new coefficient.
 - Lemma 3.2 evaluates the resulting alternating binomial sum of character values as $2^kK_{\lambda',\mu^{(k)}}$, canceling the $2^k$ in the denominator from the change of basis.
+- [Monomial coefficients of a Hermite Wronskian](monomial-coefficients.md)
+- [Triangular change of basis for a Hermite Wronskian](triangular-hermite-basis-change.md)
+- [Alternating character sums for Kostka numbers](alternating-character-sum.md)
 
 ## Expansion
 
-Define the normalized determinant and identify its coefficient at each basis polynomial $\mathrm{He}_{n-2k}$ with the stated weighted tableau count.
+
+Use the monomial coefficient formula and the triangular change of basis to express each Hermite coefficient as a multiple of an alternating character sum. The character-sum lemma evaluates that sum as $2^k$ times the Kostka number for the conjugate shape. The remaining proof dependencies to connect are the Frobenius character formula and the Schur expansion of products of elementary symmetric polynomials.
 
 ## Related results
 
