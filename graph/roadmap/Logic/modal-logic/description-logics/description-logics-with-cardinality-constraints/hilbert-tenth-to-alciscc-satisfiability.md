@@ -35,7 +35,7 @@ The proceedings state the reduction from Hilbert's tenth problem just after
 Example 8, without specifying the solution domain or giving the full
 construction. The proof in their reference [5] starts from integer
 solvability. Example 8 illustrates [multiplication using inverse roles](alciscc-cardinality-product-constraints.md),
-whose [product identity](alciscc-product-constraints-force-cardinality.md)
+whose [product identity](alciscc-product-constraints-cardinality.md)
 is a separate result. Addition of concept cardinalities is allowed by the
 Presburger syntax in Definition 1.
 

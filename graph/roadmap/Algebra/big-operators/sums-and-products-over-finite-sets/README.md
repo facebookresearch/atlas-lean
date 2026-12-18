@@ -4,3 +4,4 @@
 - [Sum over the empty range](sum-range-zero.md)
 - [Last term of a sum over a range](sum-range-succ.md)
 - [Sum over a union of pairwise disjoint finite sets](sum-bi-union.md)
+- [Counting a finite set by its fibers](card-eq-sum-card-fiberwise.md)

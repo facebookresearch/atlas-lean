@@ -11,3 +11,4 @@ Finite subsets and finite types: cardinality, lattice operations, products, powe
 - [Number of elements of a type, with ∞ for infinite types](group-order.md)
 - [Overwriting a function on a finite set of indices](update-finset.md)
 - [Number of fixed-cardinality subsets](card-powerset-card.md)
+- [Cardinality of the Cartesian product of two finite sets](card-product.md)
