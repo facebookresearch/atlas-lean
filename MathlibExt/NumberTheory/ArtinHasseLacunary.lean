@@ -17,6 +17,9 @@ import Mathlib.Tactic
 /-!
 # A nonrational lacunary series over the prime field
 
+In the source, this series is the reduction modulo $p$ of the logarithmic derivative
+$X\,\mathrm{AH}'/\mathrm{AH}$ of the Artin–Hasse series; that link is not formalised here.
+
 ## References
 
 * Keith Conrad, *Artin–Hasse-type series and roots of unity*, proof of Theorem 2.10.
@@ -61,13 +64,14 @@ private lemma coe_relation {F : Type*} [Field F] (p : ℕ) (r : RatFunc F)
   exact_mod_cast congrArg (HahnSeries.ofPowerSeries ℤ F) e
 
 open Classical in
-/-- **The lacunary series in the Artin–Hasse logarithmic derivative is not rational.**
-Over the prime field the series with coefficient one at each power of $p$ and zero
-elsewhere satisfies $f^p-f=-X$. In the Laurent series field it lies outside the image
-of the rational function field.
+/-- **The series $\sum_i X^{p^i}$ over $\mathbb{F}_p$ is a root of $T^p-T+X$ and is not rational.**
+Let $p$ be a prime and let $f=\sum_{i\ge0}X^{p^i}$ be the power series over $\mathbb{F}_p$ with
+coefficient one at each power of $p$ and zero elsewhere. Then $f^p-f=-X$, and the image of $f$
+in the Laurent series field $\mathbb{F}_p((X))$ is not the image of any element of the rational
+function field $\mathbb{F}_p(X)$.
 
-Source: Keith Conrad, [*Artin–Hasse-type series and roots of unity*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/AHrootofunity.pdf), proof of Theorem 2.10, pp. 6–7. This is the series appearing in the reduced logarithmic derivative $X\,\mathrm{AH}'/\mathrm{AH}$. The no-rational-root argument, left to the reader there, is derived here using degree at infinity. -/
-public theorem artin_hasse_lacunary_log_derivative_nonrational (p : ℕ) [Fact p.Prime] :
+Source: Keith Conrad, [*Artin–Hasse-type series and roots of unity*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/AHrootofunity.pdf), proof of Theorem 2.10, p. 6. The no-rational-root argument, left to the reader there, is derived here using degree at infinity. -/
+public theorem sum_X_pow_prime_pow_not_rational (p : ℕ) [Fact p.Prime] :
     let f : PowerSeries (ZMod p) := mk fun n => if ∃ i : ℕ, n=p^i then 1 else 0
     f^p-f = -X ∧ (f : LaurentSeries (ZMod p)) ∉
       Set.range (fun r : RatFunc (ZMod p) => (r : LaurentSeries (ZMod p))) := by
