@@ -23,17 +23,29 @@ Positivity in part 1 holds because, for nonzero $c \in \mathbb R^q$, $c^{\mathsf
 
 ## Depends on
 
+
 - [Linear predictive (all-pole source–filter) model of speech](linear-predictive-model-of-speech.md)
+- [Deterministic Yule–Walker equations](deterministic-yule-walker-system.md)
 
 ## Proof depends on
+
 
 - [Linear predictive (all-pole source–filter) model of speech](linear-predictive-model-of-speech.md)
 - [Rouché's theorem on a disc](../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md)
 - [Bounded-input bounded-output stability of discrete-time convolution with a summable kernel](../signals-and-linear-time-invariant-systems/bounded-input-bounded-output-stability-of-discrete-time-convolution.md)
+- [The Yule–Walker system characterizes minimum prediction error](yule-walker-minimum-error.md)
+- [Padding and reversal in the Yule–Walker system](yule-walker-padding-and-reversal.md)
+- [One Levinson–Durbin step solves the next Yule–Walker system](levinson-durbin-order-step.md)
 
 ## Expansion
 
-Missing substeps: (1) Correctness of the recursion: show by induction that α^(i) solves the order-i normal equations, using the Toeplitz exchange symmetry (reversing a solution vector solves the reversed system), and that E^(i) = φ[0] − Σ_j α_j^(i) φ[j] is the minimal order-i error. Comparing coefficients of z^(−j) shows that the update (D.4) is the filter recursion (6.23). (2) E^(i) > 0 for every i, by part 1, and then |k_i| < 1 by (D.5). (3) Zeros inside the unit circle, by induction on i. Put P(z) = z^(i−1) A^(i−1)(z), a monic real polynomial of degree i − 1 whose zeros lie in |z| < 1 by the induction hypothesis, and P*(z) = A^(i−1)(z^(−1)) = z^(i−1) P(1/z). Multiplying (6.23) by z^i gives z^i A^(i)(z) = z P(z) − k_i P*(z). On |z| = 1 the real coefficients give |P*(z)| = |P(z̄)| = |P(z)| > 0, so |k_i P*(z)| < |z P(z)|. Rouché's theorem on the closed unit disc shows that z^i A^(i)(z) has as many zeros in |z| < 1 as z P(z), namely i (counting the zero of z P(z) at 0). As z^i A^(i)(z) has degree i, all its zeros are there. Rabiner–Schafer state this step with references ("it can be shown"). (4) Stability: the poles of 1/A^(p)(z) are among these zeros, so by partial fractions the causal impulse response of G/A^(p) decays geometrically. It is then absolutely summable, and BIBO stability follows.
+1. Start the induction at order zero with the empty predictor and $E^{(0)}=\varphi[0]$. Apply the one-order update, derived from the padded and reversed columns, to obtain the order-$i$ normal equations and the row-zero error identity. The minimum-error characterization identifies that scalar with the minimum energy. Separately, compare the coefficients of $z^{-j}$ in the coefficient update and in (6.23), including the coefficient at $j=i$, to establish the filter recursion.
+
+2. At each stage use the nonzero first sample of the finitely supported signal, as in part 1, to show that the minimum error is strictly positive. In the induction this ensures $E^{(i-1)}\ne 0$ before the update is applied. Then use $E^{(i)}=(1-k_i^2)E^{(i-1)}$ and the positivity of both errors to conclude $|k_i|<1$.
+
+3. Prove the root claim by induction, starting with $A^{(0)}=1$. With $P(z)=z^{i-1}A^{(i-1)}(z)$, let $P^*(z)=z^{i-1}P(1/z)$, interpreted as the polynomial with reversed coefficients, including at zero. The filter update gives $z^iA^{(i)}(z)=zP(z)-k_iP^*(z)$. On $|z|=1$, the real coefficients and the induction hypothesis give $|P^*(z)|=|P(\overline z)|=|P(z)|>0$, so $|k_iP^*(z)|<|zP(z)|$. Apply Rouché’s theorem to count the $i$ roots in the open unit disc with multiplicity, including the zero at the origin in the comparison polynomial $zP(z)$. The degree is $i$, and if $\alpha_i^{(i)}=0$ the updated polynomial itself has a root at the origin.
+
+4. Show that the poles of $Gz^p/(z^pA^{(p)}(z))$ are among the counted roots after cancellation, including cancellation of any factors introduced at the origin. Expand the rational function at infinity to obtain the causal impulse response. Use partial fractions to bound it geometrically: repeated poles contribute polynomial factors in the sample index, which are absorbed by choosing a decay rate strictly between the largest pole modulus and one. Deduce absolute summability and then bounded-input bounded-output stability from the convolution result.
 
 ## Sources
 
