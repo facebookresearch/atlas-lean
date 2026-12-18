@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.SimpleRegret.Basic
-import all CSLibExtTest.MachineLearning.Bandit.CanonicalModelTests
+import CSLibExtTest.MachineLearning.Bandit.CanonicalModelTests
 
 /-!
 # Simple regret tests
@@ -30,8 +30,31 @@ open MeasureTheory ProbabilityTheory Finset Cslib.MachineLearning.Bandit
 /-- The two-armed bandit whose arm `0` always pays `0` and arm `1` always pays `1`. -/
 noncomputable abbrev ν01 : StochasticBandit 2 := diracBandit ![0, 1]
 
-theorem ν01_mean (i : Fin 2) : ν01.mean i = ![0, 1] i :=
-  diracBandit_mean _ i
+theorem ν01_mean (i : Fin 2) : ν01.mean i = ![0, 1] i := by
+  simp [StochasticBandit.mean, diracBandit]
+
+theorem ν01_hasFiniteMeans : ν01.HasFiniteMeans := fun _ ↦ integrable_dirac (by simp)
+
+/-- Under the policy that always pulls arm `i`, the expected mean of the arm of every round is the
+mean of arm `i`. -/
+theorem integral_mean_constPolicy_ν01 (i : Fin 2) {n : ℕ} (t : Fin n) :
+    ∫ h, ν01.mean (h t).1 ∂canonicalLaw ν01 (constPolicy i) n = ν01.mean i := by
+  have hm : StronglyMeasurable (fun q : History 2 t × Fin 2 ↦ ν01.mean q.2) :=
+    ((measurable_of_countable ν01.mean).comp measurable_snd).stronglyMeasurable
+  have hint : Integrable (fun q : History 2 t × Fin 2 ↦ ν01.mean q.2)
+      (canonicalLaw ν01 (constPolicy i) t ⊗ₘ (constPolicy i).kernel t) :=
+    (integrable_const (∑ j, |ν01.mean j|)).mono' hm.aestronglyMeasurable
+      (ae_of_all _ fun q ↦ single_le_sum (f := fun j ↦ |ν01.mean j|) (fun _ _ ↦ abs_nonneg _)
+        (mem_univ q.2))
+  rw [← integral_map (History.measurable_take_action t).aemeasurable hm.aestronglyMeasurable,
+    map_take_action_canonicalLaw, Measure.integral_compProd hint]
+  simp [constPolicy]
+
+/-- The regret of the policy that always pulls arm `i` is `n (μ* - μ_i)`. -/
+theorem regret_constPolicy_ν01 (i : Fin 2) (n : ℕ) :
+    regret ν01 (constPolicy i) n = n * (ν01.maxMean - ν01.mean i) := by
+  rw [regret, integral_finsetSum _ fun t _ ↦ integrable_reward ν01 _ ν01_hasFiniteMeans t]
+  simp [integral_reward ν01 _ ν01_hasFiniteMeans, integral_mean_constPolicy_ν01, mul_sub]
 
 theorem ν01_maxMean : ν01.maxMean = 1 := by
   refine le_antisymm (sup'_le _ _ fun i _ ↦ ?_) ?_
@@ -67,8 +90,8 @@ example (n : ℕ) : ∫ x, simpleRegret ν01 x ∂forecastLaw ν01 badRecommende
 
 /-- Its allocation never pulls a suboptimal arm, so its regret is `0` at every horizon. -/
 example (n : ℕ) : ∫ h, cumulativeRegret ν01 h ∂canonicalLaw ν01 (constPolicy 1) n = 0 := by
-  rw [integral_cumulativeRegret (diracBandit_hasFiniteMeans _),
-    regret_constPolicy _ (diracBandit_hasFiniteMeans _), ν01_maxMean, ν01_mean]
+  rw [integral_cumulativeRegret ν01_hasFiniteMeans,
+    regret_constPolicy_ν01, ν01_maxMean, ν01_mean]
   simp
 
 /-- A history of two rounds that pulls the worse arm `0` twice. -/
@@ -109,7 +132,7 @@ example (h : History 2 0) : pullFrequencies 0 h = Measure.dirac 0 := by
 example {n : ℕ} (hn : n ≠ 0) :
     ∫ x, simpleRegret ν01 x ∂forecastLaw ν01 (pullFrequencyForecaster (constPolicy 1)) n = 0 := by
   rw [integral_simpleRegret_pullFrequencyForecaster_eq_regret_div
-    (diracBandit_hasFiniteMeans _) _ hn, regret_constPolicy _ (diracBandit_hasFiniteMeans _),
+    ν01_hasFiniteMeans _ hn, regret_constPolicy_ν01,
     ν01_maxMean, ν01_mean]
   simp
 
@@ -118,7 +141,7 @@ example {n : ℕ} (hn : n ≠ 0) :
 example {n : ℕ} (hn : n ≠ 0) :
     ∫ x, simpleRegret ν01 x ∂forecastLaw ν01 (pullFrequencyForecaster (constPolicy 0)) n = 1 := by
   rw [integral_simpleRegret_pullFrequencyForecaster_eq_regret_div
-    (diracBandit_hasFiniteMeans _) _ hn, regret_constPolicy _ (diracBandit_hasFiniteMeans _),
+    ν01_hasFiniteMeans _ hn, regret_constPolicy_ν01,
     ν01_maxMean, ν01_mean]
   simp [hn]
 
