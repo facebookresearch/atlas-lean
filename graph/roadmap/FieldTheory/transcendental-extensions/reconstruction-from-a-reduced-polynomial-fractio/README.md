@@ -1,4 +1,4 @@
-# Reduced fractions of polynomials
+# Reconstruction from a reduced polynomial fraction
 
 Let $K$ be a field. For every $f\in K(X)$, the quotient of its normalized numerator by its normalized denominator, viewed in $K(X)$, equals $f$.
 

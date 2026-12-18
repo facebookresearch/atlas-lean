@@ -10551,7 +10551,7 @@
   "Mathlib/FieldTheory/PurelyInseparable/PerfectClosure": {"to": "FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions", "title": "Perfect closures"},
   "Mathlib/FieldTheory/PurelyInseparable/Tower": {"to": "FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions", "title": "Separable and inseparable degrees"},
   "Mathlib/FieldTheory/RatFunc/AsPolynomial": {"to": "FieldTheory/transcendental-extensions", "title": "Evaluating rational functions at a point"},
-  "Mathlib/FieldTheory/RatFunc/Basic": {"to": "FieldTheory/transcendental-extensions", "title": "Reduced fractions of polynomials"},
+  "Mathlib/FieldTheory/RatFunc/Basic": {"to": "FieldTheory/transcendental-extensions", "title": "Reconstruction from a reduced polynomial fraction"},
   "Mathlib/FieldTheory/RatFunc/Defs": {"to": "FieldTheory/transcendental-extensions", "title": "Rational functions over a commutative ring"},
   "Mathlib/FieldTheory/RatFunc/Degree": {"to": "FieldTheory/transcendental-extensions", "title": "Degree of a rational function"},
   "Mathlib/FieldTheory/RatFunc/IntermediateField": {"to": "FieldTheory/transcendental-extensions", "title": "Lüroth's theorem"},
