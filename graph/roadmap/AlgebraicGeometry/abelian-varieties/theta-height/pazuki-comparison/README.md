@@ -27,3 +27,4 @@ Theorem 1.1 with the period term, the matrix lemma bound for that term, and Coro
 - [Comparison of the theta height and the Faltings height with an error in the theta height](logarithmic-comparison-in-the-theta-height.md)
 - [The cube bundle of a line bundle](cube-bundle-of-a-line-bundle.md)
 - [The cube-bundle identity for consecutive multiplication maps](cube-bundle-multiplication-recurrence.md)
+- [Orthogonality of theta functions with level-r characteristics](theta-characteristic-orthogonality.md)
