@@ -113,21 +113,6 @@ Proposition 19 (`integers-2025-A47-prop-19`). -/
 public theorem_wanted isClosed_nLagrangeSpectrum (n : ℕ) (hn : 1 ≤ n) :
     IsClosed (nLagrangeSpectrum n)
 
-/-- **The $n$-Lagrange spectrum is the closure of its quadratic-irrational values.** Let $n \ge 1$,
-let $\lambda_n$ be the $n$-Lagrange approximability, and let $P_n$ be the set of real numbers
-$\alpha$ such that $\alpha = \lambda_n(\xi)$ for some quadratic irrational $\xi$, that is, an
-irrational real number with $a\xi^2 + b\xi + c = 0$ for some integers $a \ne 0$, $b$, $c$. Then
-the $n$-Lagrange spectrum $L_n$ is the closure of $P_n$ in $\mathbb{R}$.
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Proposition 20 (`integers-2025-A47-prop-20`). -/
-public theorem_wanted nLagrangeSpectrum_eq_closure_quadratic (n : ℕ) (hn : 1 ≤ n) :
-    nLagrangeSpectrum n = closure {α : ℝ | ∃ ξ : ℝ, Irrational ξ ∧
-      (∃ a b c : ℤ, a ≠ 0 ∧ (a : ℝ) * ξ ^ 2 + b * ξ + c = 0) ∧
-      nLagrangeApproximability n ξ = α}
-
-
 /-- **Isolated minimum of the $p$-Lagrange spectrum for primes below 2000.** For every prime
 $p < 2000$, the $p$-Lagrange spectrum $L_p$ has a least element $\alpha$ with the following
 properties: $\alpha$ is an isolated point of $L_p$, that is, there is $\varepsilon > 0$ such that
