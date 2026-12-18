@@ -24,7 +24,7 @@
 
 - [Abel’s identity for solutions of a scalar linear equation](abel-identity-for-scalar-solutions.md)
 - [The companion system of a scalar linear equation](companion-system-of-a-scalar-linear-equation.md)
-- [Scalar solutions and companion-system solutions](scalar-solutions-and-companion-system-solutions.md)
+- [Scalar solutions give companion-system solutions](scalar-solutions-and-companion-system-solutions.md)
 - [Scalar solutions with prescribed initial data](scalar-solutions-with-prescribed-initial-data.md)
 - [Left null vectors and the determinant over an integral domain](left-null-vectors-and-the-determinant.md)
 - [Testing independence of solutions at one point](independence-of-solutions-from-one-wronskian.md)

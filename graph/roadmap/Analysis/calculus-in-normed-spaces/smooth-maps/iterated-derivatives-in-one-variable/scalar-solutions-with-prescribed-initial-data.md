@@ -15,11 +15,13 @@ $$
 
 ## Proof depends on
 
-- [Scalar solutions and companion-system solutions](scalar-solutions-and-companion-system-solutions.md)
+- [Scalar solutions give companion-system solutions](scalar-solutions-and-companion-system-solutions.md)
+- [The companion system of a scalar linear equation](companion-system-of-a-scalar-linear-equation.md)
 
 ## Expansion
 
 - Prove that for every continuous $B:I\to\mathbb R^{n\times n}$, every $s\in I$ and every $a\in\mathbb R^n$, the system $X'(t)=B(t)X(t)$ has exactly one continuously differentiable solution $X:I\to\mathbb R^n$ with $X(s)=a$ (Teschl, 2012, §3.4, p. 81, Theorem 3.9).
+- Find a source for the backward direction: that the first coordinate $X_0$ of every solution $X$ of the [companion system](companion-system-of-a-scalar-linear-equation.md) on $I$ is a $C^n$ solution of the equation; Teschl (2012) states it only for constant coefficients (§3.3, p. 75, proof of Theorem 3.7).
 
 ## Sources
 
