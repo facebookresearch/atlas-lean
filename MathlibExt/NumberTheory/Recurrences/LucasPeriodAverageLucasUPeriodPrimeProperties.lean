@@ -61,6 +61,8 @@ lifting laws for $\rho(p^i)$ and $\pi(p^i)$.
 
 namespace MetaMathlibExt
 
+open scoped QuadraticAlgebra
+
 @[expose] public section
 
 /- The coprimality condition in the restricted period is automatic modulo `m` coprime to `Q`:
@@ -179,10 +181,8 @@ private theorem lucasU_ne_zero_of_nondegenerate (params : LucasSequenceParams)
 private abbrev LucasRing (params : LucasSequenceParams) :=
   QuadraticAlgebra ℤ (-params.q) params.p
 
-private def lucasRoot (params : LucasSequenceParams) : LucasRing params := ⟨0, 1⟩
-
-private theorem lucasRoot_pow (params : LucasSequenceParams) (n : ℕ) :
-    lucasRoot params ^ n =
+private theorem omega_pow (params : LucasSequenceParams) (n : ℕ) :
+    (ω : LucasRing params) ^ n =
       (⟨lucasU params (n + 1) - params.p * lucasU params n, lucasU params n⟩ :
         LucasRing params) := by
   induction n with
@@ -194,27 +194,22 @@ private theorem lucasRoot_pow (params : LucasSequenceParams) (n : ℕ) :
   | succ n ih =>
     rw [pow_succ, ih]
     ext
-    · simp only [lucasRoot, QuadraticAlgebra.re_mul]
+    · simp only [QuadraticAlgebra.omega, QuadraticAlgebra.re_mul]
       rw [show n + 1 + 1 = n + 2 from rfl, lucasU_add_two]
       ring
-    · simp only [lucasRoot, QuadraticAlgebra.im_mul]
+    · simp only [QuadraticAlgebra.omega, QuadraticAlgebra.im_mul]
       ring
 
-/- Divisibility by an integer in `ℤ[ω]` is divisibility of both coordinates. -/
+/- Divisibility by an integer in `ℤ[ω]`, from `QuadraticAlgebra.algebraMap_dvd_iff`. -/
 private theorem intCast_dvd_iff (params : LucasSequenceParams) (d : ℤ) (z : LucasRing params) :
     (d : LucasRing params) ∣ z ↔ d ∣ z.re ∧ d ∣ z.im := by
-  constructor
-  · rintro ⟨w, rfl⟩
-    refine ⟨⟨w.re, ?_⟩, ⟨w.im, ?_⟩⟩ <;>
-      simp [QuadraticAlgebra.re_intCast, QuadraticAlgebra.im_intCast]
-  · rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩
-    refine ⟨⟨x, y⟩, ?_⟩
-    ext <;> simp [hx, hy]
+  rw [← eq_intCast (algebraMap ℤ (LucasRing params)) d]
+  exact QuadraticAlgebra.algebraMap_dvd_iff
 
 private theorem dvd_root_pow_sub_one_iff (params : LucasSequenceParams) (d : ℤ) (n : ℕ) :
-    (d : LucasRing params) ∣ lucasRoot params ^ n - 1 ↔
+    (d : LucasRing params) ∣ (ω : LucasRing params) ^ n - 1 ↔
       d ∣ lucasU params n ∧ d ∣ lucasU params (n + 1) - 1 := by
-  rw [intCast_dvd_iff, lucasRoot_pow]
+  rw [intCast_dvd_iff, omega_pow]
   simp only [QuadraticAlgebra.re_sub, QuadraticAlgebra.im_sub, QuadraticAlgebra.re_one,
     QuadraticAlgebra.im_one, sub_zero]
   constructor
@@ -278,12 +273,12 @@ private theorem one_add_pow_prime {R : Type*} [CommRing R] {p j : ℕ} (hp : p.P
 
 /- Lifting a return of `ω` modulo `p^j` to a return modulo `p^(j+1)`. -/
 private theorem root_pow_lift (params : LucasSequenceParams) {p j n : ℕ} (hp : p.Prime)
-    (hj : 1 ≤ j) (h : (((p ^ j : ℕ) : ℤ) : LucasRing params) ∣ lucasRoot params ^ n - 1) :
-    (((p ^ (j + 1) : ℕ) : ℤ) : LucasRing params) ∣ lucasRoot params ^ (n * p) - 1 := by
+    (hj : 1 ≤ j) (h : (((p ^ j : ℕ) : ℤ) : LucasRing params) ∣ (ω : LucasRing params) ^ n - 1) :
+    (((p ^ (j + 1) : ℕ) : ℤ) : LucasRing params) ∣ (ω : LucasRing params) ^ (n * p) - 1 := by
   simp only [Nat.cast_pow] at h ⊢
   obtain ⟨X, hX⟩ := h
   obtain ⟨W, hW, hW1, -⟩ := one_add_pow_prime (R := LucasRing params) hp hj X
-  have hz : lucasRoot params ^ n = 1 + (((p : ℤ) ^ j : ℤ) : LucasRing params) * X := by
+  have hz : (ω : LucasRing params) ^ n = 1 + (((p : ℤ) ^ j : ℤ) : LucasRing params) * X := by
     rw [← hX]; ring
   rw [pow_mul, hz, hW, add_assoc, add_sub_cancel_left]
   exact dvd_add (dvd_mul_right _ _) hW1
@@ -292,16 +287,16 @@ private theorem root_pow_lift (params : LucasSequenceParams) {p j n : ℕ} (hp :
 when `p` is odd or `j ≥ 2`. -/
 private theorem root_pow_lift_exact (params : LucasSequenceParams) {p j n : ℕ} (hp : p.Prime)
     (hj : 1 ≤ j) (hcond : p ≠ 2 ∨ 2 ≤ j)
-    (h : (((p ^ j : ℕ) : ℤ) : LucasRing params) ∣ lucasRoot params ^ n - 1)
-    (hn : ¬ (((p ^ (j + 1) : ℕ) : ℤ) : LucasRing params) ∣ lucasRoot params ^ n - 1) :
-    ¬ (((p ^ (j + 2) : ℕ) : ℤ) : LucasRing params) ∣ lucasRoot params ^ (n * p) - 1 := by
+    (h : (((p ^ j : ℕ) : ℤ) : LucasRing params) ∣ (ω : LucasRing params) ^ n - 1)
+    (hn : ¬ (((p ^ (j + 1) : ℕ) : ℤ) : LucasRing params) ∣ (ω : LucasRing params) ^ n - 1) :
+    ¬ (((p ^ (j + 2) : ℕ) : ℤ) : LucasRing params) ∣ (ω : LucasRing params) ^ (n * p) - 1 := by
   simp only [Nat.cast_pow] at h hn ⊢
   obtain ⟨X, hX⟩ := h
   obtain ⟨W, hW, -, hW2⟩ := one_add_pow_prime (R := LucasRing params) hp hj X
   have hW2 := hW2 hcond
   intro hdiv
   apply hn
-  have hz : lucasRoot params ^ n = 1 + (((p : ℤ) ^ j : ℤ) : LucasRing params) * X := by
+  have hz : (ω : LucasRing params) ^ n = 1 + (((p : ℤ) ^ j : ℤ) : LucasRing params) * X := by
     rw [← hX]; ring
   rw [pow_mul, hz, hW, add_assoc, add_sub_cancel_left] at hdiv
   have h3 : (((p : ℤ) ^ (j + 2) : ℤ) : LucasRing params) ∣
@@ -321,7 +316,8 @@ private theorem root_pow_lift_exact (params : LucasSequenceParams) {p j n : ℕ}
 
 /- In terms of the sequence: the period condition modulo `p^j`. -/
 private theorem period_dvd_iff_root (params : LucasSequenceParams) (m n : ℕ) :
-    lucasUPeriod params m ∣ n ↔ (((m : ℕ) : ℤ) : LucasRing params) ∣ lucasRoot params ^ n - 1 := by
+    lucasUPeriod params m ∣ n ↔
+      (((m : ℕ) : ℤ) : LucasRing params) ∣ (ω : LucasRing params) ^ n - 1 := by
   rw [lucasUPeriod_dvd_iff, dvd_root_pow_sub_one_iff]
 
 open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted in
@@ -414,13 +410,6 @@ private theorem lift_law {p : ℕ} (hp : p.Prime) {f : ℕ → ℕ} {S : ℕ →
   · rw [Nat.sub_eq_zero_of_le (by omega), pow_zero, one_mul]
     exact Nat.dvd_antisymm (hcs ▸ hdvd i c (by omega)) (hdvd s i hi)
 
-/- A greatest level with an unchanged value exists once the levels with that value are bounded. -/
-private theorem exists_isGreatest_level (f : ℕ → ℕ) (s B : ℕ)
-    (hB : ∀ c, f c = f s → c ≤ B) : ∃ c, IsGreatest {c | s ≤ c ∧ f c = f s} c := by
-  have hne : ({c | s ≤ c ∧ f c = f s} : Set ℕ).Nonempty := ⟨s, le_rfl, rfl⟩
-  have hbdd : BddAbove {c | s ≤ c ∧ f c = f s} := ⟨B, fun c hc => hB c hc.2⟩
-  exact ⟨sSup _, Nat.sSup_mem hne hbdd, fun c hc => le_csSup hbdd hc⟩
-
 /- A nonzero integer is divisible only by boundedly many powers of `p > 1`. -/
 private theorem le_natAbs_of_pow_dvd {p c : ℕ} (hp : 1 < p) {z : ℤ} (hz : z ≠ 0)
     (h : (p : ℤ) ^ c ∣ z) : c ≤ z.natAbs := by
@@ -450,7 +439,8 @@ private theorem prime_pow_law (params : LucasSequenceParams)
       (lucasU_ne_zero_of_nondegenerate params hnd (hpos s)) (hU c _ hSc)
   have hS' : ∀ j n, S j n ↔ f j ∣ n := hS
   obtain ⟨B, hB⟩ := hbound 1
-  obtain ⟨c, hc⟩ := exists_isGreatest_level f 1 B hB
+  obtain ⟨c, hc⟩ := BddAbove.exists_isGreatest_of_nonempty (S := {c | 1 ≤ c ∧ f c = f 1})
+    ⟨B, fun c hc => hB c hc.2⟩ ⟨1, le_rfl, rfl⟩
   have hf1 : f 1 = F p := by simp [hf]
   have hcset : IsGreatest {c | 1 ≤ c ∧ F (p ^ c) = F p} c := by
     simpa only [hf, pow_one] using hc
@@ -477,7 +467,8 @@ private theorem prime_pow_law (params : LucasSequenceParams)
       have h1 : 2 ^ c = 2 ^ 1 := by rw [hc2, pow_one]
       exact Nat.pow_right_injective le_rfl h1
     obtain ⟨B2, hB2⟩ := hbound 2
-    obtain ⟨d, hd⟩ := exists_isGreatest_level f 2 B2 hB2
+    obtain ⟨d, hd⟩ := BddAbove.exists_isGreatest_of_nonempty (S := {c | 2 ≤ c ∧ f c = f 2})
+      ⟨B2, fun c hc => hB2 c hc.2⟩ ⟨2, le_rfl, rfl⟩
     have h4 : f 2 = F 4 := by simp [hf]
     refine ⟨d, by simpa only [hf, show (2 : ℕ) ^ 2 = 4 by norm_num] using hd, ?_⟩
     have hlaw := lift_law Nat.prime_two hS' hpos hmono (fun j n hj => hup j n (by omega))
@@ -600,7 +591,7 @@ private theorem period_law (params : LucasSequenceParams)
         ∀ i, 2 ≤ i → lucasUPeriod params (2 ^ i) =
           2 ^ max (i + 1 - g) 1 * lucasUPeriod params 2) :=
   prime_pow_law params hnd (F := lucasUPeriod params) hp
-    (S := fun j n => (((p ^ j : ℕ) : ℤ) : LucasRing params) ∣ lucasRoot params ^ n - 1)
+    (S := fun j n => (((p ^ j : ℕ) : ℤ) : LucasRing params) ∣ (ω : LucasRing params) ^ n - 1)
     (fun j n => (period_dvd_iff_root params _ n).symm)
     (fun j => (lucasUPeriod_isPeriod_of_secondOrder params _ (pow_pos hp.pos j)
       (isCoprime_prime_pow hp hpq j) _ (lucasU_add_two params)).1)
@@ -651,7 +642,8 @@ private theorem restricted_law (params : LucasSequenceParams)
           (by simp only [hf] at hc ⊢; rw [hc])
       rw [Nat.cast_pow] at h1
       exact le_natAbs_of_pow_dvd hp.one_lt (lucasU_ne_zero_of_nondegenerate params hnd hpos1) h1
-    obtain ⟨c, hc⟩ := exists_isGreatest_level f 1 _ hB
+    obtain ⟨c, hc⟩ := BddAbove.exists_isGreatest_of_nonempty (S := {c | 1 ≤ c ∧ f c = f 1})
+      ⟨_, fun c hc => hB c hc.2⟩ ⟨1, le_rfl, rfl⟩
     have hcset : IsGreatest {c | 1 ≤ c ∧
         lucasURestrictedPeriod params (p ^ c) = lucasURestrictedPeriod params p} c := by
       simpa only [hf, pow_one] using hc
