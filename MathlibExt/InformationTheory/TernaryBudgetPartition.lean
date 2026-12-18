@@ -24,15 +24,17 @@ open Finset Real
 
 /-- **A half-cost ternary alphabet has an optimal finite-word counting tilt.**
 For length $n$, count words of digits zero, one or two whose digit sum is at most $n/2$.
-For every $0<r\le1$, the count is bounded by $[(1+r+r^2)/\sqrt r]^n$. Among these bases
-the unique minimum occurs at $r=(\sqrt{13}-1)/6$. Moreover that tilt gives digit probabilities
-proportional to $1,r,r^2$ with mean exactly one half. They maximize Shannon entropy in nats
-under the same mean bound, with maximum equal to the natural logarithm of the optimal base.
+For every $0<r\le1$, the count is bounded by $[(1+r+r^2)/\sqrt r]^n$. Over all $r>0$ this
+base has a unique minimum, at $u=(\sqrt{13}-1)/6$, which lies in $(0,1]$. The digit
+probabilities proportional to $1,u,u^2$ sum to one and have mean exactly one half. Among
+probability laws on the digits zero, one and two with mean at most one half, the largest
+Shannon entropy in nats equals the natural logarithm of the optimal base.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part II, Exercise II.11, (II.2), p. 267, imposes the half-length digit-sum
 constraint and asks for the limiting compression error. The finite tilted bound, its optimal
-parameter and the matching maximum-entropy law are proved here; no error-limit claim is made.
+parameter, the tilted law and the maximum entropy under the mean bound are derived here; no
+error-limit claim is made.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem ternary_budget_partition (n : ℕ) :
     let cost := fun (w : Fin n → Fin 3) => ∑ i,(w i).val
