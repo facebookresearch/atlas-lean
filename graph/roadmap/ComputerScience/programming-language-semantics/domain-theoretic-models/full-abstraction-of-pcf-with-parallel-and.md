@@ -15,7 +15,7 @@ semantics agree and in which every computable element is definable.
 
 ## Proof depends on
 
-- [Full abstraction of PCF with the parallel conditional](full-abstraction-of-pcf-with-the-parallel.md)
+- [Full abstraction of PCF with the parallel conditional](parallel-pcf-full-abstraction.md)
 
 ## Sources
 

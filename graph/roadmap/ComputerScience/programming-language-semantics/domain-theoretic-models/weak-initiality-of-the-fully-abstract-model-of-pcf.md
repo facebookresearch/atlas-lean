@@ -5,7 +5,7 @@ $\mathrm{Ap}_{\sigma\tau} : D_{\sigma \to \tau} \times D_\sigma \to D_\tau$ and 
 application denotes $[\![M\, N]\!](\rho) = \mathrm{Ap}([\![M]\!](\rho), [\![N]\!](\rho))$, and a closed term denotes independently of $\rho$; denotations of open terms are ordered
 pointwise in $\rho$. It is *fully abstract* if $M \sqsubseteq N$ operationally (in every program context) exactly when $[\![M]\!] \sqsubseteq [\![N]\!]$. A *morphism* of general interpretations
 is a family of continuous maps $\Phi_\sigma$ commuting with application, sending the denotation of a closed term below its denotation in the target, and preserving the
-denotations of programs. For the standard model, which is [fully abstract](full-abstraction-of-pcf-with-the-parallel.md):
+denotations of programs. For the standard model (see [Full abstraction of PCF with the parallel conditional](parallel-pcf-full-abstraction.md)):
 
 1. for every fully abstract general interpretation $\mathcal{B}$ there is a monomorphism from the standard model into $\mathcal{B}$, defined by sending $x$ to the join of the
    denotations in $\mathcal{B}$ of the closed terms whose denotations are finite and below $x$;
@@ -15,13 +15,13 @@ So the standard model is a weakly initial fully abstract model; products of full
 
 ## Depends on
 
-- [Full abstraction of PCF with the parallel conditional](full-abstraction-of-pcf-with-the-parallel.md)
+- [Full abstraction of PCF with the parallel conditional](parallel-pcf-full-abstraction.md)
 - [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md)
 
 ## Proof depends on
 
 - [Finite elements are definable in PCF with the parallel conditional](finite-elements-are-definable-with-parallel.md)
-- [Full abstraction of PCF with the parallel conditional](full-abstraction-of-pcf-with-the-parallel.md)
+- [Full abstraction of PCF with the parallel conditional](parallel-pcf-full-abstraction.md)
 
 ## Sources
 
