@@ -20,4 +20,4 @@ None.
 
 ## Sources
 
-- L. Kühne and G. Yashfe, “Representability of matroids by $c$-arrangements is undecidable”, *Israel Journal of Mathematics* 252 (2022), 95–147, [doi:10.1007/s11856-022-2345-z](https://doi.org/10.1007/s11856-022-2345-z). In [arXiv:1912.06123v2](https://arxiv.org/abs/1912.06123v2): Definitions 3.1(a)–(c), 3.3(b) and 3.5(a)–(b); §2, the paragraph before the introduction of inflation.
+- L. Kühne and G. Yashfe, “Representability of matroids by $c$-arrangements is undecidable”, *Israel Journal of Mathematics* 252 (2022), 95–147, [doi:10.1007/s11856-022-2345-z](https://doi.org/10.1007/s11856-022-2345-z). In [arXiv:1912.06123v2](https://arxiv.org/abs/1912.06123v2): Definitions 3.1(a)–(c), 3.3(b) and 3.5(a)–(b); §2, the paragraph before the introduction of inflation. (not read; unverified)

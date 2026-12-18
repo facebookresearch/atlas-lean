@@ -21,10 +21,10 @@ The suprema are taken in $\{-\infty, 0, 1, 2, \dots\} \cup \{\infty\}$, where th
 
 ## Remarks
 
-- Gathmann states the equality with the maximal ideals in Remark 11.5 (c), in the form $\dim R = \sup \{\dim R_{\mathfrak m} : \mathfrak m \text{ maximal}\}$.
+- For nonzero $R$, Gathmann, Remark 11.5 (c), gives the supremum over maximal ideals both as $\sup_{\mathfrak m} \dim R_{\mathfrak m}$ and as $\sup_{\mathfrak m} \operatorname{codim} \mathfrak m$. The convention for the empty spectrum is not given there.
 - Mathlib states both equalities for nontrivial commutative rings, the zero ring excluded: [Ideal.sup_isPrime_height_eq_ringKrullDim](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Height.lean#L449 "Ideal.sup_isPrime_height_eq_ringKrullDim") and [Ideal.sup_isMaximal_height_eq_ringKrullDim](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Ideal/Height.lean#L464 "Ideal.sup_isMaximal_height_eq_ringKrullDim").
 
 ## Sources
 
-- The Stacks Project, version 58aa526 (9 December 2026), Section 10.60 (Dimension), Lemma 10.60.4, <https://stacks.math.columbia.edu/tag/00KG>, with Definition 10.60.2, <https://stacks.math.columbia.edu/tag/00KE>, and Topology, Definition 5.10.1, <https://stacks.math.columbia.edu/tag/0055>, for the values of the dimension and the value $-\infty$ for an empty spectrum.
+- The Stacks Project, version 58aa526, Section 10.60 (Dimension), Lemma 10.60.4, <https://stacks.math.columbia.edu/tag/00KG>, with Definition 10.60.2, <https://stacks.math.columbia.edu/tag/00KE>, and Topology, Definition 5.10.1, <https://stacks.math.columbia.edu/tag/0055>, for the values of the dimension and the value $-\infty$ for an empty spectrum.
 - Andreas Gathmann, *Commutative Algebra*, class notes, TU Kaiserslautern, 2013/14, https://agag-gathmann.math.rptu.de/class/commalg-2013/commalg-2013.pdf, Chapter 11 (Dimension), Remark 11.5 (c).

@@ -2,7 +2,7 @@
 
 Grant–Boyd Disciplined Convex Programming (DCP) curvature and monotonicity composition rules, epigraph and conic graph-implementation canonicalization soundness, SOCP/SDP self-duality, and verifiable primal-dual optimality and infeasibility certificates.
 
-- [Disciplined Convex Programming curvature, sign, and monotonicity lattices](dcp-curvature-sign-and-monotonicity-algebra.md)
+- [Disciplined Convex Programming curvature, sign, and monotonicity attributes](dcp-curvature-sign-and-monotonicity-algebra.md)
 - [DCP expression trees, atom specifications, and compliant problems](dcp-expression-tree-and-atom-library.md)
 - [Multivariate extended-value convex composition rule](multivariate-convex-composition-rule.md)
 - [Soundness of DCP syntactic curvature verification](soundness-of-dcp-curvature-verification.md)
