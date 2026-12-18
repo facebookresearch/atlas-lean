@@ -25,4 +25,4 @@ complementary subrepresentation.
 
 - P. Webb, [*A Course in Finite Group Representation Theory*](https://www-users.cse.umn.edu/~webb/RepBook/RepBookLatex.pdf), version of 23 February 2016, §1.2, pp. 7–8 (simple modules and the direct-sum definition of semisimplicity).
 - E. Kowalski, [*Representation theory*](https://people.math.ethz.ch/~kowalski/representation-theory.pdf), version of 17 February 2017, §3.1, pp. 98–99, including Proposition 3.1.3 (algebra representations and the group algebra for an arbitrary group and field).
-- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, Definitions 1.9, 1.12 and 1.14, pp. 7–8; Example 1.19(3), p. 10; Definition 2.1, p. 23; Proposition 2.16(4), p. 27; opening of §3, p. 33. (not read; unverified)
+- P. Etingof, O. Golberg, S. Hensel, T. Liu, A. Schwendner, D. Vaintrob and E. Yudovina, *Introduction to representation theory*, arXiv:0901.0827v5, Definitions 1.9, 1.12 and 1.14, pp. 7–8 (not read; unverified); Example 1.19(3), p. 10; Definition 2.1, p. 23; Proposition 2.16(4), p. 27; opening of §3, p. 33. (not read; unverified)
