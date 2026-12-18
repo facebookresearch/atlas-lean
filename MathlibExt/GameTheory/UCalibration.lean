@@ -111,7 +111,9 @@ noncomputable def baseRate {T : ℕ} (y : Fin T → Bool) : I :=
 /-- **Regret of binary forecasts under a loss.** For forecasts $p_1, \dots, p_T \in [0,1]$ of
 outcomes $y_1, \dots, y_T \in \{\mathrm{false}, \mathrm{true}\}$ and a scoring rule $S$ on the
 outcomes read as a loss, the regret is
+
 $$\sum_{t=1}^T S(q_{p_t}, y_t) - \inf_{p \in [0,1]} \sum_{t=1}^T S(q_p, y_t),$$
+
 the total loss of the forecasts minus the least total loss of a fixed forecast, where $q_p$ is the
 distribution that gives the outcome true probability $p$ and false probability $1 - p$. The
 infimum is a real infimum, which is $0$ when the totals are not bounded below.
@@ -126,8 +128,10 @@ noncomputable def lossRegret {T : ℕ} (S : ScoringRule Bool) (p : Fin T → I) 
 
 /-- **U-calibration error.** For forecasts $p_1, \dots, p_T \in [0,1]$ of outcomes
 $y_1, \dots, y_T \in \{\mathrm{false}, \mathrm{true}\}$, the U-calibration error is
+
 $$\mathrm{UCal}_T = \sup_S \Big( \sum_{t=1}^T S(q_{p_t}, y_t) - \inf_{p \in [0,1]} \sum_{t=1}^T
 S(q_p, y_t) \Big),$$
+
 the supremum, over all bounded proper losses $S$, of the regret of the forecasts against the best
 fixed forecast. Here a bounded proper loss is a scoring rule $S$ on the outcomes, scoring a
 reported distribution $q$ and an outcome $b$ by $S(q, b)$, such that
@@ -225,7 +229,7 @@ theorem expectedScore_forecastReport (S : ScoringRule Bool) (w : I) (q : Bool �
   simp [expectedScore, forecastReport, add_comm]
 
 -- Properness of a loss, at the reports of forecasts.
-theorem IsBoundedProperLoss.le {S : ScoringRule Bool} (hS : IsProper Bool fun q b => -S q b)
+theorem self_le_of_isProper_neg {S : ScoringRule Bool} (hS : IsProper Bool fun q b => -S q b)
     (w r : I) :
     (1 - (w : ℝ)) * S (forecastReport w) false + w * S (forecastReport w) true ≤
       (1 - (w : ℝ)) * S (forecastReport r) false + w * S (forecastReport r) true := by
@@ -254,7 +258,7 @@ theorem isLeast_sum_baseRate {T : ℕ} {S : ScoringRule Bool}
   rintro _ ⟨r, rfl⟩
   simp only
   rw [sum_comp_eq y (S (forecastReport (baseRate y))), sum_comp_eq y (S (forecastReport r))]
-  exact mul_le_mul_of_nonneg_left (IsBoundedProperLoss.le hS (baseRate y) r) (Nat.cast_nonneg T)
+  exact mul_le_mul_of_nonneg_left (self_le_of_isProper_neg hS (baseRate y) r) (Nat.cast_nonneg T)
 
 -- The infimum in the regret is the total loss of the base rate.
 theorem iInf_sum_eq_baseRate {T : ℕ} {S : ScoringRule Bool}
@@ -296,8 +300,10 @@ theorem bddAbove_range_lossRegret {T : ℕ} (p : Fin T → I) (y : Fin T → Boo
 $p_1, \dots, p_T \in [0,1]$ of outcomes $y_1, \dots, y_T \in \{\mathrm{false}, \mathrm{true}\}$
 with base rate $\beta = \frac1T\, \#\{t : y_t = \mathrm{true}\}$ ($\beta = 0$ for $T = 0$), the
 U-calibration error is
+
 $$\mathrm{UCal}_T = \sup_S \Big( \sum_{t=1}^T S(q_{p_t}, y_t) - \sum_{t=1}^T S(q_\beta, y_t)
 \Big),$$
+
 the supremum, over the scoring rules $S$ on the outcomes such that
 $\sum_b w(b)\, S(w, b) \le \sum_b w(b)\, S(q, b)$ for all probability distributions $w$ and $q$
 on the outcomes and $-1 \le S(q_r, b) \le 1$ for all $r \in [0,1]$ and outcomes $b$, of the
@@ -377,7 +383,7 @@ theorem exists_agentRegret_eq_lossRegret {T : ℕ} {S : ScoringRule Bool}
     by_cases h : ∃ j, pt j = q
     · obtain ⟨i, hi⟩ := h
       refine ⟨i, fun j => ?_, fun _ => hi⟩
-      have := IsBoundedProperLoss.le hS.1 q (pt j)
+      have := self_le_of_isProper_neg hS.1 q (pt j)
       simp only [eu, u, hi]
       linarith
     · obtain ⟨i, -, hi⟩ := Finset.exists_max_image Finset.univ (eu q) Finset.univ_nonempty
@@ -435,7 +441,9 @@ $\sum_b w(b)\, S(w, b) \le \sum_b w(b)\, S(q, b)$ for all probability distributi
 on the outcomes and $-1 \le S(q_r, b) \le 1$ for all $r \in [0,1]$ and outcomes $b$, of
 $\sum_t S(q_{p_t}, y_t) - \inf_{r \in [0,1]} \sum_t S(q_r, y_t)$, where $q_r$ gives the outcome
 true probability $r$ and false probability $1 - r$) equals the supremum of the regrets
-$$\max_{a \in A} \sum_{t=1}^T u(a, y_t) - \sum_{t=1}^T u(a^*(p_t), y_t)$$
+
+$$\max_{a \in A} \sum_{t=1}^T u(a, y_t) - \sum_{t=1}^T u(a^*(p_t), y_t),$$
+
 against the best fixed action in hindsight, over all agents with a nonempty finite set $A$ of
 actions, utilities $u(a, b) \in [-1, 1]$, and a selection $a^* : [0,1] \to A$ of a best response
 to every forecast: $(1 - r)\, u(a, \mathrm{false}) + r\, u(a, \mathrm{true}) \le
