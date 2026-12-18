@@ -276,11 +276,13 @@ Mathlib's `mgf`) and `X` is not almost surely `0`, then `∑ j, g j e^{θ j} = 1
 Proof: optional stopping of the martingale `e^{θ S_n}` at `τ₊ ∧ n` (`stopped_identity`, by
 fixed-time independence), with the remainder `𝔼[e^{θ S_n}; τ₊ > n] ≤ (𝔼 e^{θ X / 2})^n → 0`.
 This discharges the hypothesis `hcramer` of `tendsto_exp_mul_maxTail_scoreWalk`. -/
-theorem hasSum_ladderLaw_mul_exp {P : Measure Ω} [IsProbabilityMeasure P] {X : ℕ → Ω → ℤ}
+theorem hasSum_ladderLaw_mul_exp {P : Measure Ω} {X : ℕ → Ω → ℤ}
     (hmeas : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
     (hid : ∀ i, IdentDistrib (X i) (X 0) P P) {θ : ℝ} (hθ : 0 < θ)
     (hmgf : mgf (fun ω => (X 0 ω : ℝ)) P θ = 1) (hX : ¬ ∀ᵐ ω ∂P, X 0 ω = 0) :
     HasSum (fun k : ℕ => ladderLaw P X k * Real.exp (θ * k)) 1 := by
+  -- Mutual independence forces `P` to be a probability measure.
+  have : IsProbabilityMeasure P := hind.isProbabilityMeasure
   have hY : Measurable fun ω => (X 0 ω : ℝ) :=
     (measurable_from_top (f := fun z : ℤ => (z : ℝ))).comp (hmeas 0)
   have hint : Integrable (fun ω => Real.exp (θ * X 0 ω)) P := by
@@ -335,11 +337,13 @@ theorem hasSum_ladderLaw_mul_exp {P : Measure Ω} [IsProbabilityMeasure P] {X : 
 
 /-- **Ladder Cramér identity under negative drift.** If `θ > 0` solves `𝔼 e^{θ X} = 1` and
 `𝔼 X < 0`, then `∑ j, g j e^{θ j} = 1`; negative drift rules out `X = 0` almost surely. -/
-theorem hasSum_ladderLaw_mul_exp_of_integral_neg {P : Measure Ω} [IsProbabilityMeasure P]
+theorem hasSum_ladderLaw_mul_exp_of_integral_neg {P : Measure Ω}
     {X : ℕ → Ω → ℤ} (hmeas : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
     (hid : ∀ i, IdentDistrib (X i) (X 0) P P) {θ : ℝ} (hθ : 0 < θ)
     (hmgf : mgf (fun ω => (X 0 ω : ℝ)) P θ = 1) (hdrift : ∫ ω, (X 0 ω : ℝ) ∂P < 0) :
     HasSum (fun k : ℕ => ladderLaw P X k * Real.exp (θ * k)) 1 := by
+  -- Mutual independence forces `P` to be a probability measure.
+  have : IsProbabilityMeasure P := hind.isProbabilityMeasure
   refine hasSum_ladderLaw_mul_exp hmeas hind hid hθ hmgf fun h => hdrift.ne ?_
   rw [integral_congr_ae (g := fun _ => (0 : ℝ)) (h.mono fun ω hω => by simp [hω])]
   simp
@@ -350,15 +354,17 @@ ladder support is aperiodic and the tilted ladder mean `μ = ∑ j g j e^{θ j}`
 `e^{θ k} P(M > k) → (1 - P(M > 0)) / ((e^θ - 1) μ)`. This is
 `tendsto_exp_mul_maxTail_scoreWalk` with its Cramér hypothesis discharged by
 `hasSum_ladderLaw_mul_exp`. -/
-theorem tendsto_exp_mul_maxTail_scoreWalk_of_mgf {P : Measure Ω} [IsProbabilityMeasure P]
+theorem tendsto_exp_mul_maxTail_scoreWalk_of_mgf {P : Measure Ω}
     {X : ℕ → Ω → ℤ} (hmeas : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
     (hid : ∀ i, IdentDistrib (X i) (X 0) P P) {θ μ : ℝ} (hθ : 0 < θ)
     (hmgf : mgf (fun ω => (X 0 ω : ℝ)) P θ = 1) (hX : ¬ ∀ᵐ ω ∂P, X 0 ω = 0)
     (haper : Nat.setGcd {k | 0 < ladderLaw P X k} = 1)
     (hmean : HasSum (fun k : ℕ => (k : ℝ) * (ladderLaw P X k * Real.exp (θ * k))) μ) :
     Tendsto (fun k : ℕ => Real.exp (θ * k) * maxTail P X k) atTop
-      (𝓝 ((1 - maxTail P X 0) / ((Real.exp θ - 1) * μ))) :=
-  tendsto_exp_mul_maxTail_scoreWalk hmeas hind hid hθ
+      (𝓝 ((1 - maxTail P X 0) / ((Real.exp θ - 1) * μ))) := by
+  -- Mutual independence forces `P` to be a probability measure.
+  have : IsProbabilityMeasure P := hind.isProbabilityMeasure
+  exact tendsto_exp_mul_maxTail_scoreWalk hmeas hind hid hθ
     (hasSum_ladderLaw_mul_exp hmeas hind hid hθ hmgf hX) haper hmean
 
 end MathlibExt.Probability.Renewal
