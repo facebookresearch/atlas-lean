@@ -1,6 +1,10 @@
 # Size-change termination is PSPACE-hard
 
-Every decision problem in PSPACE has a polynomial-time many-one reduction to the size-change decision problem for graph sets. That is, for each such problem there is a polynomial-time computable map taking each input to the list of Booleans that encodes an instance of the size-change decision problem for graph sets. The input is a yes-instance if and only if every infinite multipath of the resulting instance has a thread with infinitely many strict arcs.
+Every decision problem in PSPACE has a polynomial-time many-one reduction to the size-change decision problem for graph sets. For each such problem a polynomial-time computable map takes each input to an explicit finite description of a set of size-change graphs. The input is a yes-instance if and only if every infinite multipath of the resulting instance has a thread with infinitely many strict arcs.
+
+## Expansion
+
+- Check the reduction proving PSPACE-hardness credited by Ben-Amram to C. S. Lee, N. D. Jones and A. M. Ben-Amram, POPL 2001 (not read; unverified), and link its proof prerequisites.
 
 ## Depends on
 

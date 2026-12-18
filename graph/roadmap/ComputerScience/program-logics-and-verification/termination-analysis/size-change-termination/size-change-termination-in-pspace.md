@@ -1,6 +1,6 @@
 # Size-change termination is in PSPACE
 
-The size-change decision problem for graph sets belongs to PSPACE. There is a deterministic Turing machine that halts on every input and decides whether every infinite multipath has a thread with infinitely many strict arcs. Its space use is polynomial in the length of the input, the list of Booleans that encodes the instance.
+The size-change decision problem for graph sets belongs to PSPACE. There is a deterministic Turing machine that halts on every input and decides whether every infinite multipath has a thread with infinitely many strict arcs. Its space use is polynomial in the length of the explicit finite description of the control points, variables, transitions and labelled graphs.
 
 ## Depends on
 
