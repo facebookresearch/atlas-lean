@@ -19,6 +19,7 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Enumerative.Partition.WeightEnumerator
 import MathlibExt.Combinatorics.Enumerative.Partition.RookThreeFormula
 
 /-!
@@ -110,77 +111,13 @@ public theorem maxRookPartitionCount_three_recurrence (n : ℕ) (hn : 14 < n) :
 namespace RookGenFunEngine
 
 open Finset Finset.HasAntidiagonal YoungDiagram PowerSeries
+open WeightEnumerator (enumerator FiniteFibers enumerator_congr sumFiberEquiv enumerator_prod
+  enumerator_split enumerator_shift enumerator_zero)
 
 /-! ### Weight enumerators on types with finite fibers -/
 
-private noncomputable def enumerator {α : Type*} (w : α → ℕ) : ℤ⟦X⟧ :=
-  mk fun n ↦ (Nat.card {a // w a = n} : ℤ)
-
-private def finiteFibers {α : Type*} (w : α → ℕ) : Prop :=
-  ∀ n, Finite {a // w a = n}
-
-private theorem finiteFibers_subtype {α : Type*} {w : α → ℕ} (hw : finiteFibers w)
-    (p : α → Prop) : finiteFibers (fun a : Subtype p ↦ w a.1) := by
-  intro n
-  let _ := hw n
-  exact Finite.of_injective (fun a ↦ (⟨a.1.1, a.2⟩ : {x // w x = n}))
-    (fun _ _ h ↦ Subtype.ext (Subtype.ext (congrArg (fun x : {x // w x = n} ↦ x.1) h)))
-
-private theorem enumerator_congr {α β : Type*} (u : α → ℕ) (v : β → ℕ)
-    (e : α ≃ β) (h : ∀ a, u a = v (e a)) : enumerator u = enumerator v := by
-  ext n
-  simp only [enumerator, coeff_mk]
-  exact_mod_cast Nat.card_congr (e.subtypeEquiv fun a ↦ by rw [h a])
-
-private def sumFiberEquiv {α β : Type*} (u : α → ℕ) (v : β → ℕ) (n : ℕ) :
-    {z : α × β // u z.1 + v z.2 = n} ≃
-      (Σ m : antidiagonal n, {a // u a = m.1.1} × {b // v b = m.1.2}) where
-  toFun z := ⟨⟨(u z.1.1, v z.1.2), mem_antidiagonal.mpr z.2⟩, ⟨z.1.1, rfl⟩, ⟨z.1.2, rfl⟩⟩
-  invFun z := ⟨(z.2.1.1, z.2.2.1), by
-    rw [z.2.1.2, z.2.2.2]
-    exact mem_antidiagonal.mp z.1.2⟩
-  left_inv _ := rfl
-  right_inv := by
-    rintro ⟨⟨⟨i, j⟩, hij⟩, ⟨a, ha⟩, ⟨b, hb⟩⟩
-    cases ha
-    cases hb
-    rfl
-
-private theorem enumerator_prod {α β : Type*} {u : α → ℕ} {v : β → ℕ}
-    (hu : finiteFibers u) (hv : finiteFibers v) :
-    enumerator (fun z : α × β ↦ u z.1 + v z.2) = enumerator u * enumerator v := by
-  ext n
-  let _ (m : antidiagonal n) : Finite ({a // u a = m.1.1} × {b // v b = m.1.2}) :=
-    have := hu m.1.1
-    have := hv m.1.2
-    inferInstance
-  rw [coeff_mul]
-  simp only [enumerator, coeff_mk]
-  rw [Nat.card_congr (sumFiberEquiv u v n), Nat.card_sigma, Nat.cast_sum]
-  simp only [Nat.card_prod, Nat.cast_mul]
-  exact sum_attach (antidiagonal n) (fun m ↦
-    (Nat.card {a // u a = m.1} : ℤ) * (Nat.card {b // v b = m.2} : ℤ))
-
-private theorem enumerator_sum {α β : Type*} {u : α → ℕ} {v : β → ℕ}
-    (hu : finiteFibers u) (hv : finiteFibers v) :
-    enumerator (Sum.elim u v) = enumerator u + enumerator v := by
-  ext n
-  let _ := hu n
-  let _ := hv n
-  let e : {z : α ⊕ β // Sum.elim u v z = n} ≃
-      {a // u a = n} ⊕ {b // v b = n} :=
-    { toFun := fun ⟨z, hz⟩ ↦ match z with
-        | .inl a => .inl ⟨a, hz⟩
-        | .inr b => .inr ⟨b, hz⟩
-      invFun := fun z ↦ match z with
-        | .inl a => ⟨.inl a.1, a.2⟩
-        | .inr b => ⟨.inr b.1, b.2⟩
-      left_inv := by rintro ⟨_ | _, _⟩ <;> rfl
-      right_inv := by rintro (_ | _) <;> rfl }
-  simp [enumerator, Nat.card_congr e]
-
 private theorem enumerator_sigma {ι : Type*} [Fintype ι] {α : ι → Type*}
-    {w : ∀ i, α i → ℕ} (hw : ∀ i, finiteFibers (w i)) :
+    {w : ∀ i, α i → ℕ} (hw : ∀ i, FiniteFibers (w i)) :
     enumerator (fun z : Σ i, α i ↦ w z.1 z.2) = ∑ i : ι, enumerator (w i) := by
   ext n
   let _ (i : ι) : Finite {a : α i // w i a = n} := hw i n
@@ -193,35 +130,6 @@ private theorem enumerator_sigma {ι : Type*} [Fintype ι] {α : ι → Type*}
   simp only [enumerator, coeff_mk]
   rw [Nat.card_congr e, Nat.card_sigma, Nat.cast_sum]
 
-private theorem enumerator_split {α : Type*} {w : α → ℕ} (hw : finiteFibers w)
-    (p : α → Prop) :
-    enumerator w = enumerator (fun a : Subtype p ↦ w a.1) +
-      enumerator (fun a : {a // ¬p a} ↦ w a.1) := by
-  classical
-  rw [← enumerator_sum (finiteFibers_subtype hw p) (finiteFibers_subtype hw _)]
-  exact (enumerator_congr _ _ (Equiv.sumCompl p) (by intro a; cases a <;> rfl)).symm
-
-private theorem enumerator_shift {α : Type*} (w : α → ℕ) (k : ℕ) :
-    enumerator (fun a ↦ k + w a) = X ^ k * enumerator w := by
-  ext n
-  rw [coeff_X_pow_mul']
-  simp only [enumerator, coeff_mk]
-  split_ifs with h
-  · have e : {a // k + w a = n} ≃ {a // w a = n - k} :=
-      Equiv.subtypeEquivRight fun a ↦ by omega
-    rw [Nat.card_congr e]
-  · have : IsEmpty {a // k + w a = n} := ⟨fun a ↦ h (by
-      have ha : k + w a.1 = n := a.2
-      omega)⟩
-    simp
-
-private theorem enumerator_zero {α : Type*} [Nonempty α] [Subsingleton α] :
-    enumerator (fun _ : α ↦ 0) = 1 := by
-  ext n
-  cases n with
-  | zero => simp [enumerator, Nat.card_unique]
-  | succ n => simp [enumerator, coeff_one]
-
 /-! ### Staircase-excess arm sequences and bounded Catalan sequences -/
 
 private def ArmSeq (s : ℕ) :=
@@ -229,7 +137,7 @@ private def ArmSeq (s : ℕ) :=
 
 private def armWeight {s : ℕ} (e : ArmSeq s) : ℕ := ∑ r : Fin s, e.1 r
 
-private theorem finiteFibers_armWeight (s : ℕ) : finiteFibers (armWeight (s := s)) := by
+private theorem finiteFibers_armWeight (s : ℕ) : FiniteFibers (armWeight (s := s)) := by
   intro n
   refine Finite.of_injective
     (fun x : {e : ArmSeq s // armWeight e = n} ↦
@@ -262,7 +170,7 @@ private def BoundAt (m top : ℕ) :=
 private def boundWeight {m top : ℕ} (f : BoundAt m top) : ℕ := ∑ r : Fin m, f.1 r
 
 private theorem finiteFibers_boundWeight (m top : ℕ) :
-    finiteFibers (boundWeight (m := m) (top := top)) := by
+    FiniteFibers (boundWeight (m := m) (top := top)) := by
   intro n
   refine Finite.of_injective
     (fun x : {f : BoundAt m top // boundWeight f = n} ↦
@@ -589,7 +497,7 @@ private theorem armGen_recurrence (s : ℕ) :
           intro n
           have hf1 := finiteFibers_armWeight i.1
           have hf2 := finiteFibers_boundWeight (s - 1 - i.1) 1
-          have hprod : finiteFibers (fun p : ArmSeq i.1 × BoundAt (s - 1 - i.1) 1 ↦
+          have hprod : FiniteFibers (fun p : ArmSeq i.1 × BoundAt (s - 1 - i.1) 1 ↦
               armWeight p.1 + boundWeight p.2) := by
             intro m
             let _ (a : antidiagonal m) :
@@ -1077,7 +985,7 @@ private theorem maxRookPartitionCount_genFun_eq (k : ℕ) :
         intro n
         have hf1 := finiteFibers_armWeight i.1
         have hf2 := finiteFibers_armWeight (k - i.1)
-        have hprod : finiteFibers (fun p : ArmSeq i.1 × ArmSeq (k - i.1) ↦
+        have hprod : FiniteFibers (fun p : ArmSeq i.1 × ArmSeq (k - i.1) ↦
             armWeight p.1 + armWeight p.2) := by
           intro m
           let _ (a : antidiagonal m) :
