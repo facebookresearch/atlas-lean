@@ -56,7 +56,7 @@ Source: [N. P. Breuckmann and J. N. Eberhardt, *Balanced Product Quantum Codes*
 (§IV.A.1, §IV.B.1–2, Fig. 8, §IV.C and §IV.D.1, pp. 13–15)][breuckmann2021balancedv3].
 The source does not prove the cell count or the full graph assertion without its additional
 restriction on edges joining vertices in the same orbit. -/
-public theorem_wanted balancedProductOfChainComplexes
+public def_wanted balancedProductOfChainComplexes
     (G : Type*) [Group G] [Finite G]
     {A B : Type*} [AddCommGroup A] [AddCommGroup B] [Module 𝔽₂ A] [Module 𝔽₂ B]
     [Module 𝔽₂[G]ᵐᵒᵖ A] [Module 𝔽₂[G] B]
@@ -75,10 +75,11 @@ public theorem_wanted balancedProductOfChainComplexes
     let cell := fun x y ↦ Quot.mk rel (x, y)
     let T := TensorProduct.Balanced 𝔽₂ 𝔽₂[G] A B
     let pair := TensorProduct.Balanced.mk 𝔽₂ 𝔽₂[G] A B
-    TensorProduct.balanceRelations 𝔽₂ 𝔽₂[G] A B =
-      Submodule.span 𝔽₂ {z | ∃ (g : G) (u : A) (v : B),
-        z = (op (ι g) • u) ⊗ₜ[𝔽₂] v - u ⊗ₜ[𝔽₂] (ι g • v)} ∧
-    ∃ (e : Module.Basis C 𝔽₂ T) (deg : C → ℤ) (d : Module.End 𝔽₂ T),
+    { data : Module.Basis C 𝔽₂ T × (C → ℤ) × Module.End 𝔽₂ T //
+      let (e, deg, d) := data
+      TensorProduct.balanceRelations 𝔽₂ 𝔽₂[G] A B =
+        Submodule.span 𝔽₂ {z | ∃ (g : G) (u : A) (v : B),
+          z = (op (ι g) • u) ⊗ₜ[𝔽₂] v - u ⊗ₜ[𝔽₂] (ι g • v)} ∧
       (∀ x y, e (cell x y) = pair (a x) (b y) ∧ deg (cell x y) = p x + q y) ∧
       d.comp d = 0 ∧
       (∀ i j, e.repr (d (e i)) j ≠ 0 → deg j = deg i - 1) ∧
@@ -102,6 +103,6 @@ public theorem_wanted balancedProductOfChainComplexes
             n 0 + n 1 + n 2 = Nat.card X * Nat.card Y / Nat.card G ∧
             ∃ (idx : ∀ k, Fin (n k) ≃ I k) (K : BinaryShortComplex (n 2) (n 1) (n 0)),
               (∀ i j, K.d₂ i j = e.repr (d (e (idx 2 j).val)) (idx 1 i).val) ∧
-              (∀ i j, K.d₁ i j = e.repr (d (e (idx 1 j).val)) (idx 0 i).val))
+              (∀ i j, K.d₁ i j = e.repr (d (e (idx 1 j).val)) (idx 0 i).val)) }
 
 end Cslib.CodingTheory
