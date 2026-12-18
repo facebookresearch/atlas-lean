@@ -282,34 +282,6 @@ theorem eulerPoly_half_appell :
 
 /-! ### Theorem 4.4: explicit formula for order-`α` Euler polynomials -/
 
-private theorem eulerNumGenAux_stable (α : ℂ) (n f : ℕ) (h : n ≤ f) :
-    eulerNumGenAux α f n = eulerNumGen α n := by
-  induction n using Nat.strong_induction_on generalizing f with
-  | ind n ih =>
-    cases n with
-    | zero => cases f <;> rfl
-    | succ n =>
-      cases f with
-      | zero => omega
-      | succ f =>
-        simp only [eulerNumGen, eulerNumGenAux]
-        rw [ih n (by omega) f (by omega), ih n (by omega) n (by omega)]
-        congr 2
-        apply Finset.sum_congr rfl
-        intro k hk
-        have hk' : k ≤ n := Finset.mem_range_succ_iff.mp hk
-        rw [ih k (by omega) f (by omega), ih k (by omega) n hk']
-
-private theorem eulerNumGen_succ (α : ℂ) (n : ℕ) :
-    eulerNumGen α (n + 1) = -α * eulerNumGen α n + (α / 2) *
-      ∑ k ∈ Finset.range (n + 1), (n.choose k : ℂ) * eulerNumGen α k *
-        (((eulerPoly (n - k)).eval (0 : ℚ) : ℚ) : ℂ) := by
-  rw [eulerNumGen, eulerNumGenAux]
-  congr 2
-  apply Finset.sum_congr rfl
-  intro k hk
-  rw [eulerNumGenAux_stable α k n (Finset.mem_range_succ_iff.mp hk)]
-
 private theorem eulerPoly_eval_zero_egf_rat :
     (1 + PowerSeries.exp ℚ) *
       PowerSeries.mk (fun k => (eulerPoly k).eval (0 : ℚ) / (k.factorial : ℚ)) = 2 := by
