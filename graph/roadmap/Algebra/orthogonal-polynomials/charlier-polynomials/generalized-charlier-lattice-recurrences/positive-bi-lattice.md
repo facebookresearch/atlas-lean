@@ -35,20 +35,26 @@ $$
 
 ## Depends on
 
+
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) and [Formally orthogonal polynomial family](../../favard-s-theorem/is-formally-orthogonal.md), for orthogonality under the sum of the two positive discrete measures in (2.25).
 - [Favard's theorem, forward direction](../../favard-s-theorem/favard-forward.md), for the monic recurrence in (2.24), with $r_n$ its backward coefficient.
 - [Gamma function at $a + k$ via the rising factorial](../../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/gamma-add-nat-eq.md) and Smet–Van Assche, (2.1) and §2.2 (v1, pp. 4, 9–10), for the Gamma weight on the original and shifted lattices.
 - Smet–Van Assche, Theorem 2.3 (v1, p. 11), for the real-order modified Bessel functions appearing in the initial ratio.
+- [Positive generalized Charlier bi-lattice measure](positive-bi-lattice-measure.md)
 
 ## Proof depends on
+
 
 - [Recurrence coefficients for the generalized Charlier weight on the nonnegative integers](single-lattice.md), for the coefficient-compatibility argument of Theorem 2.1 that the proof of Theorem 2.3 applies to the combined orthogonality sum (v1, p. 12).
 - [Abel summation by parts](../../../../Combinatorics/riordan-arrays-transforms/sequence-transforms/hypersequences/sum-mul-eq-hypersequence-one-mul-add-sum.md), for summation by parts on the two separately indexed sums. The same Pearson identity (2.2) applies on both lattices; the two boundary terms vanish because $w(-1)=w(-\beta)=0$ (v1, p. 12).
 - Smet–Van Assche, §§2.1–2.3 (v1, pp. 8, 10–12): the zeroth and first moments on each lattice give the corresponding moments of the combined measure by linearity; their ratio gives its $b_0$.
+- [Pearson identity on both Charlier lattices](bi-lattice-pearson-identity.md)
+- [Total mass of the positive Charlier bi-lattice measure](bi-lattice-total-mass.md)
+- [First moment of the positive Charlier bi-lattice measure](bi-lattice-first-moment.md)
 
 ## Expansion
 
-Formalize the positive bi-lattice measure in (2.25) and the recurrence and initial coefficients in Theorem 2.3.
+Instantiate the monic three-term recurrence (2.24) for the measure in (2.25). Derive the forward-difference structure relation by summation by parts on the two lattices, then compare coefficients and telescope the resulting identities to obtain both nonlinear equations of Theorem 2.3. Use the second-moment identity to fix the constant in the product equation. For the initial coefficients, take $r_0=0$ by convention and use degree-one orthogonality to identify $b_0$ as the first moment divided by the positive total mass. Substitute the two moment evaluations and simplify using $t=c_2/c_1$.
 
 ## Sources
 
