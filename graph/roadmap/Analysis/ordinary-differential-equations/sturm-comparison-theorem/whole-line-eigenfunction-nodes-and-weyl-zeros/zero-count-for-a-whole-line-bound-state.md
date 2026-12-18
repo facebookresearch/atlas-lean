@@ -11,13 +11,16 @@ Let $q$ be real and locally integrable on $\mathbb R$ with $\sup_{j\in\mathbb Z}
 
 ## Proof depends on
 
+
 - [Cutting an eigenfunction at its nodes](cutting-an-eigenfunction-at-its-nodes.md): the disjoint pieces span a space of dimension one more than the number of nodes, with constant Rayleigh quotient.
 - [Representation of a densely defined closed nonnegative form](../../../operator-theory/spectral-theory/closed-nonnegative-form-representation.md): shift $H$ by $b$ so that $H+bI\ge0$. For a form vector $v$, $h[v]+b\|v\|^2=\|(H+bI)^{1/2}v\|^2$; spectral integration of the square root therefore gives $h[v]=\int t\,d\mu_v(t)$ without requiring $v\in D(H)$.
 - [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md): if the projection onto energies at most the eigenvalue killed a nonzero trial vector, its spectral integral would be strictly greater than that eigenvalue times its squared norm.
+- [Eigenvalue simplicity from square integrability at one endpoint](simplicity-from-one-endpoint.md)
+- [Wronskian increment for solutions at two energies](wronskian-increment-at-two-energies.md)
 
 ## Expansion
 
-Attach the ordered-energy comparison of Theorem 9.39 with vanishing endpoint Wronskians at infinity (pp. 253–254), and the simplicity step after Theorem 9.10 (p. 228) which identifies the rank of the closed projection through $\lambda_n$ with $n+1$.
+Attach the ordered-energy zero comparison of Theorem 9.39 (pp. 253–254) and establish that the Wronskian of the whole-line eigenfunctions tends to zero at both infinities. The finite-interval Wronskian identity alone gives neither the endpoint values nor the zero comparison. To apply the simplicity criterion after Theorem 9.10 (p. 228), show that at each listed eigenvalue there is a solution that fails to be square integrable near at least one infinite endpoint. Then identify the range of the spectral projection onto $(-\infty,\lambda_n]$ with the orthogonal sum of the eigenspaces at $\lambda_0,\ldots,\lambda_n$, including the eigenspace at the cutoff, and deduce that its rank is $n+1$.
 
 ## Sources
 
