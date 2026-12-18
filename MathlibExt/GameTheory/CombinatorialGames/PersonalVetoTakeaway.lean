@@ -33,13 +33,12 @@ def wins : ℕ → ℕ → ℕ → Prop
     (¬wins (n + 1) b a ∧ (b=0 ∨ ¬wins n (b - 1) a)) ∨
     (¬wins n b a ∧ (b=0 ∨ ¬wins (n + 1) (b - 1) a))
 
-/-- **One extra veto eventually decides the winner for every heap size.** Write the
-heap as $3t+s$. At residue zero the mover wins exactly when its stock $a$ exceeds
-$b$ and $t>b$. At residue one it wins when $a≥b$ or $t≤a$. At residue two it
-needs both $a≥b$ and $t≥b$. Thus tied stocks recover the ordinary period-three
-winner after a transient. Unequal stocks give the entire tail to the richer player;
-for $a>b$ the last losing heap for the mover is $3b$, whereas for $a<b$ its last
-winning heap is $3a+1$.
+/-- **With unequal stocks the richer player wins every large heap.** In the game of `wins`,
+where `wins n a b` says that the player to move on a heap of $n$ counters, holding $a$ vetoes
+against an opponent holding $b$, can force a win, write the heap as $3t+s$ with $0\le s\le 2$.
+The player to move wins exactly when $s=0$, $a>b$ and $t>b$; or $s=1$ and ($a\ge b$ or
+$t\le a$); or $s=2$, $a\ge b$ and $t\ge b$. If $a>b$, heap $3b$ is losing and every larger
+heap is winning. If $a<b$, heap $3a+1$ is winning and every larger heap is losing.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Example 1.1.1, p. 13, gives a normal-play
