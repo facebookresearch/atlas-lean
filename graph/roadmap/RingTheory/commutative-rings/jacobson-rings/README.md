@@ -1,4 +1,7 @@
 # Jacobson rings
+The polynomial-ring results below concern the Jacobson radical and do not assume the base ring is Jacobson.
+
+- [The Jacobson radical of a polynomial ring](the-jacobson-radical-of-a-polynomial-ring/README.md)
 
 - [Goldman domains and the pseudo-radical](goldman-domains-and-the-pseudo-radical/README.md)
 - [Generalized Nullstellensatz](is-algebraic-quotient-and-is-jacobson-ri.md)
