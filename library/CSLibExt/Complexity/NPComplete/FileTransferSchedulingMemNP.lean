@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# FILE TRANSFER SCHEDULING belongs to NP
-
-Source:
-E. G. Coffman, Jr., M. R. Garey, D. S. Johnson and A. S. LaPaugh, "Scheduling file transfers",
-SIAM Journal on Computing 14(3) (1985), 744-780, doi:10.1137/0214054.
--/
 module
 
 public import CSLibExt.Complexity.NPComplete.FileTransferSchedulingDefs
@@ -235,9 +228,8 @@ private def recOk (F : List File) (P : List ℕ) (K : ℕ) (T : Certificate) (f 
     (decide (F.length = T.length) && covers f.1 r.2.1 r.2.2.1 F T) &&
     (decide (F.length = T.length) && covers f.2.1 r.2.1 r.2.2.2 F T)
 
-private def tagsInc : Certificate → Bool
-  | a :: b :: T => decide (a.1 < b.1) && tagsInc (b :: T)
-  | _ => true
+/-- The tags of the records strictly increase from one record to the next. -/
+private def tagsInc (T : Certificate) : Bool := decide (T.IsChain fun a b => a.1 < b.1)
 
 private def wf (i : FileTransferSchedulingInstance) : Bool :=
   i.2.1.all (fileOk i.1) && decide (i.2.2.1.length = i.1) &&
@@ -290,28 +282,6 @@ private theorem covers_of_spec {v τ : ℕ} {R : List ℕ} {F : List File} {T : 
   · rfl
   · simpa using h k hk₁ hk₂ hr
 
-private theorem tagsInc_pairwise : ∀ {T : Certificate}, tagsInc T = true →
-    T.Pairwise fun a b => a.1 < b.1
-  | [], _ => List.Pairwise.nil
-  | [_], _ => List.pairwise_singleton _ _
-  | a :: b :: T, h => by
-    simp only [tagsInc, Bool.and_eq_true, decide_eq_true_eq] at h
-    have ih := tagsInc_pairwise h.2
-    refine List.Pairwise.cons (fun c hc => ?_) ih
-    rcases List.mem_cons.mp hc with rfl | hc
-    · exact h.1
-    · exact h.1.trans (List.rel_of_pairwise_cons ih hc)
-
-private theorem tagsInc_of_getElem : ∀ {T : Certificate},
-    (∀ j (hj : j + 1 < T.length), T[j].1 < T[j + 1].1) → tagsInc T = true
-  | [], _ => rfl
-  | [_], _ => rfl
-  | a :: b :: T, h => by
-    simp only [tagsInc, Bool.and_eq_true, decide_eq_true_eq]
-    refine ⟨h 0 (by simp), tagsInc_of_getElem fun j hj => ?_⟩
-    have := h (j + 1) (by simp at hj ⊢; omega)
-    simpa only [List.getElem_cons_succ] using this
-
 private theorem tags_inj {T : Certificate} (hpair : T.Pairwise fun a b => a.1 < b.1) (i j : ℕ)
     (hi : i < T.length) (hj : j < T.length) (h : T[i].1 = T[j].1) : i = j := by
   rcases lt_trichotomy i j with hij | hij | hij
@@ -347,7 +317,7 @@ private theorem check_sound {i : FileTransferSchedulingInstance} {T : Certificat
   simp only [check, Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨⟨hwf, hlen, hall⟩, htags⟩ := h
   refine ⟨wf_iff.mp hwf, ?_⟩
-  have hpair := tagsInc_pairwise htags
+  have hpair := List.IsChain.pairwise (of_decide_eq_true htags)
   have hrec : ∀ k (hk : k < F.length), recOk F P K T F[k] (T[k]'(hlen ▸ hk)) = true :=
     fun k hk => all_zip_getElem (g := fun p => recOk F P K T p.1 p.2) hall hlen k hk
   refine ⟨fun e => (T[e.1]'(hlen ▸ e.2)).2.1, fun e => (recOk_spec (hrec e.1 e.2)).1, ?_⟩
@@ -429,8 +399,7 @@ private theorem check_complete {i : FileTransferSchedulingInstance} (hw : WellFo
     refine ⟨⟨⟨⟨hK ⟨k, hk⟩, ?_⟩, ?_⟩, hlen, hcov _⟩, hlen, hcov _⟩
     · rw [length_active]; exact hport _ hu _
     · rw [length_active]; exact hport _ hw' _
-  · apply tagsInc_of_getElem
-    intro j hj
+  · refine decide_eq_true (List.isChain_iff_getElem.mpr fun j hj => ?_)
     have hj' : j + 1 < F.length := by rw [hlen]; exact hj
     rw [getElem_certificateOf j (by omega), getElem_certificateOf (j + 1) hj']
     omega
@@ -613,7 +582,7 @@ private theorem tagLt_zip {bs : List (List Bool)} {T : Certificate}
           (b, b') :: (b' :: bs').zip ((b' :: bs').tail ++ [[]]) := by simp
       rw [hz, List.all_cons, ih]
       simp only [tagsInc, tagLtRaw, isEmpty_of_decode hbr', Bool.false_or, tag_of_decode hbr,
-        tag_of_decode hbr']
+        tag_of_decode hbr', List.isChain_cons_cons, Bool.decide_and]
 
 private theorem tagsRaw_eq {w : List Bool} {T : Certificate} (hw : bitDecode w = some T) :
     (w.isEmpty || all2 tagLtRaw [] w (afterFrame w ++ delimit [])) = tagsInc T := by
