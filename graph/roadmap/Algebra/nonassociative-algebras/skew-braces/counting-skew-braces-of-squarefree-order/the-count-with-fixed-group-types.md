@@ -32,6 +32,8 @@ Thus the prime-factor count uses $g$ from the additive group, whereas the divisi
 - [Skew brace](../is-skew-brace.md) gives the compatibility between the two group laws. In counting $b(M,A)$, an [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md) for the additive groups must also preserve multiplication to be a brace isomorphism.
 - [A group of squarefree order is a semidirect product of two cyclic groups](../../../../GroupTheory/extensions-and-cohomology/semidirect-products-and-split-extensions/a-group-of-squarefree-order-is-a-semidirect-product-of-two-cyclic-groups.md) gives the underlying group structure; in the presentation used here, conjugation by $\tau$ raises $\sigma$ to the $k$th power, and [Multiplicative order modulo $n$](../../../../NumberTheory/congruences/congruences-modular-arithmetic/primitive-roots-modulo-prime-powers/mul-ord-mod.md) is applied with modulus $e$ to specify $d$.
 - [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md) counts the invertible residue classes modulo $\gcd(\delta,d)$; the distinct primes counted by $\omega(g)$ divide $e/\gcd(k-1,e)$, not necessarily all of $n$.
+- [Group given by generators and relations](../../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/presented-group.md) gives the meaning of the presentation $G(d,e,k)$ through which $A$ and $M$ are specified.
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md) underlies the squarefree condition on $n$ and the count $\omega(g)$ of distinct prime divisors of $g$.
 
 ## Proof depends on
 
