@@ -1,4 +1,4 @@
-# Vitali Interval Sharpness
+# Vitali families and covering theorems
 
 - [Enlargement factors for two overlapping intervals](two-interval-vitali-dilation-iff.md)
 - [No positive factor below three works in the finite Vitali interval lemma](exists-finite-intervals-no-vitali-dilati.md)

@@ -11,3 +11,5 @@ Signed, complex and vector-valued measures: construction, Hahn and Jordan decomp
 - [Regular total variation of vector, signed and complex measures](regular-total-variation-of-vector-signed-and-com/README.md)
 - [Vectors of signed measures](vectors-of-signed-measures/README.md)
 - [Total variation and the space of scalar measures](total-variation-of-scalar-measures/README.md)
+- [Total variation of vector measures](total-variation-of-vector-measures/README.md)
+- [Vector measures with a density](vector-measures-with-a-density/README.md)

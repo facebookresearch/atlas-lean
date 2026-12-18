@@ -1,4 +1,4 @@
-# Singular Densities
+# Vector measures with a density
 
 - [Vanishing of a measure with density on all measurable subsets](with-density-null-subsets-iff-ae-zero.md)
 - [Mutual singularity of two Banach-valued densities](with-density-mutually-singular-iff-ae-ze.md)

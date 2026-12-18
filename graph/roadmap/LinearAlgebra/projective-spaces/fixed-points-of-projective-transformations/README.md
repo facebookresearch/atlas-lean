@@ -1,4 +1,4 @@
-# Projective Fixed Lines
+# Fixed points of projective transformations
 
 - [Fixed projective points are invariant lines](map-mk-is-fixed-pt-iff.md)
 - [Complex projective linear transformations have fixed points](exists-fixed-map-of-is-alg-closed.md)

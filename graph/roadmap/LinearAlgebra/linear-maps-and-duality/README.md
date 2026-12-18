@@ -19,4 +19,6 @@ Vector spaces and modules, linear maps and their invariants such as trace, dual 
 - [A linear form vanishing on the common kernel of finitely many linear forms lies in their span](form-vanishing-on-common-kernel-lies-in-span.md)
 - [Exactness of 0 → ℤ → ℤ → ℤ/ℓ → 0](integral-coefficient-sequence-exact.md)
 - [T-invariant subspace of a linear operator T on a vector space V, and the restriction T_W](invariant-subspace.md)
+- [Kernels, ranges and equivalence of linear maps](kernels-ranges-and-equivalence-of-linear-maps/README.md)
+- [The centralizer of a cyclic endomorphism is its polynomial algebra](centralizer-eq-adjoin-of-span-pow-apply.md)
 - [Trace of a linear map](trace-of-a-linear-map/README.md)

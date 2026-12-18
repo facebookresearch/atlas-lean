@@ -518,7 +518,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [One Skeleton Components](one-skeleton-components/README.md)
 - [Open Set Selections](open-set-selections/README.md)
 - [Orbit Conjugacy](orbit-conjugacy/README.md)
-- [Projective Fixed Lines](projective-fixed-lines/README.md)
 - [Proper Interval Endpoints](proper-interval-endpoints/README.md)
 - [Puncture Cutoff](puncture-cutoff/README.md)
 - [Relative To Subcomplex](relative-to-subcomplex/README.md)
