@@ -22,16 +22,16 @@ import styles from './styles.module.css';
 
 export const TITLE = 'The Graph of all Maths';
 const encode = (id) => id.split('/').map(encodeURIComponent).join('/');
-const DEFAULTS = { edges: false, bands: false, syllabus: false };
+const DEFAULTS = { edges: false, bands: false, syllabus: false, sources: false };
 // Each Display option's name in the address.
-const PARAMS = { edges: 'edges', bands: 'progress', syllabus: 'syllabus' };
+const PARAMS = { edges: 'edges', bands: 'progress', syllabus: 'syllabus', sources: 'sources' };
 
 // The Display options in the address, after the place: edges=on, progress=on (the defaults, off, are left out).
 function readDisplay(hash) {
   const query = hash.includes('?') ? hash.slice(hash.indexOf('?') + 1) : hash.replace(/^#/, '');
   const params = new URLSearchParams(query);
   const on = (key) => (params.get(PARAMS[key]) ? params.get(PARAMS[key]) !== 'off' : DEFAULTS[key]);
-  return { edges: on('edges'), bands: on('bands'), syllabus: on('syllabus') };
+  return { edges: on('edges'), bands: on('bands'), syllabus: on('syllabus'), sources: on('sources') };
 }
 const displayParams = (display) =>
   Object.entries(display).filter(([key, on]) => on !== DEFAULTS[key]).map(([key, on]) => `${PARAMS[key]}=${on ? 'on' : 'off'}`).join('&');

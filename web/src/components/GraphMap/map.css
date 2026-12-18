@@ -70,6 +70,11 @@
 .pm-band-strip.pm-band-planned { fill: var(--pm-planned); }
 .pm-title { fill: var(--pm-fg); font: 600 15px var(--pm-font); pointer-events: none; }
 .pm-title.pm-compact { font-size: 13px; }
+/* Display › Sources: a strip along a box's top, each other project's share of its results in its colour,
+   --pm-source-<id>, on a track; and their total share after the box's title (engine.js). */
+.pm-sources-track { fill: color-mix(in srgb, var(--pm-region-stroke) 55%, transparent); pointer-events: none; }
+.pm-source { pointer-events: none; }
+.pm-sources-share { fill: var(--pm-fg); font: 700 12px var(--pm-font); font-variant-numeric: tabular-nums; pointer-events: none; }
 /* Over a closed tile's faint parts, text keeps a halo in the tile's own colour. */
 .pm-halo { paint-order: stroke; stroke: var(--pm-region); stroke-width: 4px; stroke-linejoin: round; }
 /* A title with a formula is HTML over the canvas (mathTitle in engine.js); its classes give it the SVG titles' font. */
