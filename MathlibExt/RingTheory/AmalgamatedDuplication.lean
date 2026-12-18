@@ -36,7 +36,7 @@ itself, so the pullback description holds by definition. Its underlying subring 
 
 * [M. D'Anna and M. Fontana, *An amalgamated duplication of a ring along an ideal: the basic
   properties* (Lemma 2.4, p. 4; Proposition 2.6, p. 5; Proposition 3.1 and Remark 3.2,
-  p. 9)][danna2007amalgamated]
+  p. 9; Proposition 3.9, p. 15)][danna2007amalgamated]
 -/
 
 @[expose] public section
@@ -53,9 +53,11 @@ $R \times R$, whose $R$-algebra structure is given by the diagonal map $r \mapst
 
 Source: [M. D'Anna and M. Fontana, *An amalgamated duplication of a ring along an ideal: the
 basic properties* (Lemma 2.4, p. 4; Proposition 2.6, p. 5; Proposition 3.1 and Remark 3.2,
-p. 9)][danna2007amalgamated], which defines the construction along an $R$-submodule $E$ of the
-total ring of fractions of $R$ with $E \cdot E \subseteq E$, and takes $E$ to be an ideal of $R$
-in Proposition 3.1 and Remark 3.2. -/
+p. 9; Proposition 3.9, p. 15)][danna2007amalgamated], which defines the construction along an
+$R$-submodule $E$ of the total ring of fractions of $R$ with $E \cdot E \subseteq E$, and takes
+$E$ to be an ideal of $R$, assumed proper and nonzero there, in Proposition 3.1, Remark 3.2 and
+Proposition 3.9; Proposition 3.9 gives the ring as the pullback of the diagonal map
+$R/I \to R/I \times R/I$ along the quotient map $R \times R \to R/I \times R/I$. -/
 def amalgamatedDuplication (I : Ideal R) : Subalgebra R (R × R) :=
   (Quotient.mkₐ R I).pullback (Quotient.mkₐ R I)
 
