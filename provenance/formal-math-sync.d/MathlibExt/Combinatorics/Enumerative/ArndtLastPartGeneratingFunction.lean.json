@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/ArndtLastPartGeneratingFunction.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5b82509f604047b8ade952910549c504cf75ccf2fb05f5487ca6585e39d955f7", "rationale": "Move the last-part generating function statement from WantedExt/Combinatorics/Enumerative/ArndtCompositionsGeneratingFunctionsWanted.lean to MathlibExt when proving Checa and Ramírez, Theorem 8, preserving its name, statement and docstring."}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/AlmostSimpleGeneratorNumberKourovka11Problem27Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4047bdb180c9380f724726db143dd9f867e6cdfbe19a6a7504c214c75fe0f7b2", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0850b243266e6322278b8828bcf9ebb224a4188c000d51fc6198a8603ea36ead"}
-  ]
-}

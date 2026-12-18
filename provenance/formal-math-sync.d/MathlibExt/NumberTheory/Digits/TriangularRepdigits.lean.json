@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Digits/TriangularRepdigits.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bc073eaf5a2524144e14253ef5715672f4ffd51d83fa12d2d0ea014a18ac0393", "rationale": "Moved from WantedExt/NumberTheory/Digits/TriangularRepdigitsWanted.lean when its wanted statement was proved, preserving the declaration name, statement and docstring. Also: The moved docstring keeps ATLAS-side text from WantedExt/NumberTheory/Digits/TriangularRepdigitsWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

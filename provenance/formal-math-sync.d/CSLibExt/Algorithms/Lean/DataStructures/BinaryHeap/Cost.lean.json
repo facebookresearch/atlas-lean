@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "CSLibExt/Algorithms/Lean/DataStructures/BinaryHeap/Cost.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2cedab0217c87e3271068729aac12b805be6cabe3ed1ed3376435e6433df6fbf", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #961). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "4c23a6829317d094a97735029ac736a02a09f1a4d711618c7a2eac129d12619a"}
-  ]
-}

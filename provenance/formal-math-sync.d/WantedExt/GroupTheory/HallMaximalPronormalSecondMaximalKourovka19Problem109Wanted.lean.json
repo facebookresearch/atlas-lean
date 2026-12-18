@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/HallMaximalPronormalSecondMaximalKourovka19Problem109Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aea2ba11ee50d90672269dcebeda1ea4640c25c4ae810a3de1b71c18d5af0d73", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "75f1e1f4c055ac03888b1b076021cf1d99ee28d257c67d43c7975b7e66480a2a"}
-  ]
-}

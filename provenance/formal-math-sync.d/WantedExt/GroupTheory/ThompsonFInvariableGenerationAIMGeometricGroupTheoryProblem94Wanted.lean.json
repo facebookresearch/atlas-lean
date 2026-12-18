@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/ThompsonFInvariableGenerationAIMGeometricGroupTheoryProblem94Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "25efa6888e93f2207400e0b746a6dcb175ef88783307f7cd2740ab5a94edd5b6", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "06f2e2a48c7afcfd6f06e034b4e6448194c4d9a0ee6aae61bcf28414938562ec"}
-  ]
-}

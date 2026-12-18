@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/GoldenRatioThompsonEmbedWanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "f96f879eeb8fde3b557e29de16e7955e2f9936d4ce0feaf0351d121420f4c96a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "315822a80dc1173892747cbf3523becff8890e50e36152302b09213bf570d58b"}
-  ]
-}

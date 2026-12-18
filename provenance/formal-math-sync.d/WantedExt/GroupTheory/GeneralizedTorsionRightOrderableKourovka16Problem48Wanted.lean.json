@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/GeneralizedTorsionRightOrderableKourovka16Problem48Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "bc990a89f2a0081dae660869475d21e340b232b8b20944c0e93d2cc8859374c8", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "31cc86b490f60eebfc970d5e873225c93dca4306d0342788c4e1c89c04a17333"}
-  ]
-}
