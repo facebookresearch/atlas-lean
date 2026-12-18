@@ -275,8 +275,6 @@ established: mutations on either descendant branch can make the haplotypes diffe
 with no recombination. -/
 noncomputable def pairNoRecomb (ρ d t : ℝ) : ℝ := exp (-(ρ * d) * t)
 
-theorem pairNoRecomb_pos (ρ d t : ℝ) : 0 < pairNoRecomb ρ d t := exp_pos _
-
 theorem pairNoRecomb_le_one {ρ d t : ℝ} (hρ : 0 ≤ ρ) (hd : 0 ≤ d) (ht : 0 ≤ t) :
     pairNoRecomb ρ d t ≤ 1 := by
   rw [pairNoRecomb, exp_le_one_iff]
