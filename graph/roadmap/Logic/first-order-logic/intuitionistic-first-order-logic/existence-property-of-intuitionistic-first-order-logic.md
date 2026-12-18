@@ -14,7 +14,7 @@ The page reads $\vdash$ as derivability in natural deduction: Sørensen and Urzy
 
 - [Intuitionistic first-order sequent calculus with set antecedents](intuitionistic-sequent-calculus-with-set-antecedents.md)
 - [Cut-free proofs in the intuitionistic first-order sequent calculus](cut-free-proofs-in-the-intuitionistic-sequent-calculus.md)
-- [Natural deduction and the intuitionistic sequent calculus derive the same sequents](natural-deduction-and-the-sequent-calculus-derive-the-same-sequents.md)
+- [Natural deduction and the cut-free intuitionistic sequent calculus derive the same sequents](natural-deduction-and-cut-free-sequent-calculus-equivalence.md)
 - [Cut-free proofs of an existential formula without assumptions end with the existential right rule](cut-free-proofs-of-existential-formulas-end-with-exists-right.md)
 
 ## Sources
