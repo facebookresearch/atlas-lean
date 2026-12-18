@@ -16,9 +16,9 @@ import Mathlib.Tactic.Positivity
 /-!
 # Heilbronn's triangle function on the unit square
 
-For $n$ points in the closed unit square $[0,1]^2$, Heilbronn's triangle function $\Delta(n)$ is the
-least $t$ such that any $n$ of these points contain three distinct points spanning a triangle of
-unsigned area at most $t$.
+For $n \ge 3$, Heilbronn's triangle function $\Delta(n)$ on the closed unit square $[0,1]^2$ is the
+least $t$ such that any $n$ points of the square contain three distinct points spanning a triangle
+of unsigned area at most $t$.
 
 ## Main definitions
 
