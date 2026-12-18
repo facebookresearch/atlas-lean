@@ -23,6 +23,9 @@
 - [Melnikov integrals for periodic orbits](melnikov-integrals-for-periodic-orbits/README.md)
 - [Half-returns in an odd damping system](half-returns-in-an-odd-damping-system/README.md)
 - [An explicit solution tracing the unit circle](explicit-unit-circle-solution.md)
+- [A computable real parameter for diagonal halting](computable-diagonal-halting-parameter.md)
+- [Periodic orbits of the radial cubic family](periodic-orbits-of-halting-cubics.md)
+- [Orbit-count recurrence for the radial product family](orbit-count-for-halting-products.md)
 
 ## Divergence and closed trajectories in planar regions
 
