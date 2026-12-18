@@ -29,4 +29,4 @@ None.
 
 ## Sources
 
-- Lukas Gerlach, David Carral and Markus Hecher, "Finite Groundings for ASP with Functions: A Journey through Consistency", in *Proceedings of the Thirty-Third International Joint Conference on Artificial Intelligence (IJCAI-24)*, 2024, pp. 3386–3394, <https://doi.org/10.24963/ijcai.2024/375>: Section 3.2, Definition 3, rules (3)–(9), p. 3388 (identical numbering in arXiv:2405.15794v1, <https://arxiv.org/abs/2405.15794v1>, p. 3).
+- Lukas Gerlach, David Carral and Markus Hecher, "Finite Groundings for ASP with Functions: A Journey through Consistency", in *Proceedings of the Thirty-Third International Joint Conference on Artificial Intelligence (IJCAI-24)*, 2024, pp. 3386–3394, <https://doi.org/10.24963/ijcai.2024/375>: Section 3.2, Definition 3, rules (3)–(9), p. 3388 (identical numbering in arXiv:2405.15794v1, <https://arxiv.org/abs/2405.15794v1>).

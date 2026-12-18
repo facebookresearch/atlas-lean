@@ -15,4 +15,4 @@ For every finite [tiling system](recurring-tiling-system.md) $\mathfrak{T} = \la
 
 ## Sources
 
-- Lukas Gerlach, David Carral and Markus Hecher, "Finite Groundings for ASP with Functions: A Journey through Consistency", in *Proceedings of the Thirty-Third International Joint Conference on Artificial Intelligence (IJCAI-24)*, 2024, pp. 3386–3394, <https://doi.org/10.24963/ijcai.2024/375>: Section 3.2, p. 3389, and Section 4.1, proof sketch of Theorem 3, p. 3389; expanded proof in arXiv:2405.15794v1, <https://arxiv.org/abs/2405.15794v1>, Appendix B.2, Lemmas 8 and 9, pp. 10–11, and Appendix C.2, proof of Lemma 11, p. 12.
+- Lukas Gerlach, David Carral and Markus Hecher, "Finite Groundings for ASP with Functions: A Journey through Consistency", in *Proceedings of the Thirty-Third International Joint Conference on Artificial Intelligence (IJCAI-24)*, 2024, pp. 3386–3394, <https://doi.org/10.24963/ijcai.2024/375>: Section 3.2, p. 3389, and Section 4.1, proof sketch of Theorem 3, p. 3389; expanded proof in arXiv:2405.15794v1, <https://arxiv.org/abs/2405.15794v1>, Appendix B.2, Lemmas 8 and 9, and Appendix C.2, proof of Lemma 11.
