@@ -11,3 +11,6 @@
 
 - [Kadison–Singer problem](../../../Analysis/operator-algebras/kadison-singer-problem/README.md): the Marcus–Spielman–Srivastava application to mixed characteristic polynomials.
 - [Expander graphs](../../../GraphTheory/graph-families-and-operations/expander-graphs/README.md): the application to bipartite Ramanujan graphs through signed adjacency matrices.
+- [Compatibility by closed-ray root counts](compatibility-by-closed-ray-root-counts.md)
+- [Directed interlacing by closed-ray root counts](directed-interlacing-by-closed-ray-root-counts.md)
+- [Closed-ray root counts after multiplication by x](closed-ray-root-counts-after-multiplication-by-x.md)
