@@ -5,6 +5,8 @@ Let $T = (\tau_{ij})$ be an $m \times m$ transition matrix with $0 \le \tau_{ij}
 ## Depends on
 
 - [Perron–Frobenius theorem for primitive nonnegative matrices](../../../../LinearAlgebra/special-matrices/nonnegative-matrices-and-perron-frobenius-theory/perron-frobenius-theorem/perron-frobenius-for-primitive-nonnegative-matri.md), for primitive matrices
+- [Projection matrix from transition and fertility](markov-chain-life-cycle-models/population-projection-matrix.md)
+- [Next-generation matrix for a class-structured population](markov-chain-life-cycle-models/lifetime-next-generation-matrix.md)
 
 ## Proof depends on
 
@@ -22,4 +24,5 @@ Let $T = (\tau_{ij})$ be an $m \times m$ transition matrix with $0 \le \tau_{ij}
 
 - [Net reproductive number of a matrix model with one newborn class](net-reproductive-number-with-one-newborn-class.md)
 - [Life expectancy from the fundamental matrix](life-expectancy-from-the-fundamental-matrix-n-i-u-1.md): the matrix $(I - T)^{-1}$
+- [Left eigenvector identity for fertility rescaling](markov-chain-life-cycle-models/fertility-rescaling-left-eigenvector.md): a step of the proof of Li and Schneider
 - [Next-generation matrix](../../../epidemiology/reproduction-numbers/next-generation-matrix-and-the-basic-reproductio/next-generation-matrix.md)

@@ -15,3 +15,6 @@ Stage-classified life cycles treated as absorbing Markov chains, giving the mean
 - [Variance of longevity](long-var-longevity-variance.md)
 - [Variance partition into individual stochasticity and unobserved heterogeneity](variance-partition-into-individual-stochasticity-and-unobserved-heterogeneity.md)
 - [One-interval survivor balance in a multistate life table](one-interval-survivor-balance.md)
+- [Projection matrix from transition and fertility](population-projection-matrix.md)
+- [Next-generation matrix for a class-structured population](lifetime-next-generation-matrix.md)
+- [Left eigenvector identity for fertility rescaling](fertility-rescaling-left-eigenvector.md)
