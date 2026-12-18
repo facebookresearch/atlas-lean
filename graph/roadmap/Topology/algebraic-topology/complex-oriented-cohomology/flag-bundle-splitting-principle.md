@@ -22,6 +22,17 @@ is injective. For $r=1$ the flag projection is the identity under the canonical 
 
 - [Splitting off the tautological line](splitting-off-the-tautological-line.md)
 - [Projective bundle formula in complex oriented cohomology](projective-freeness-in-complex-oriented-cohomology.md)
+- [Bundle pairs over successive skeleta](bundle-pairs-over-successive-skeleta.md)
+- [Finite CW complexes are compact](../../not-yet-classified/is-compact-of-finite.md)
+- [Homeomorphisms from a compact space to a Hausdorff space](../../compactness/maps-from-compact-to-hausdorff/homeomorphism-criterion.md)
+- [A CW subcomplex is a cofibration](../homotopy-theory/cw-pair-cofibration.md)
+- [Homotopy extension for the adjunction pair](../../not-yet-classified/attaching-space-extension/has-homotopy-extension-property-range-of.md)
+- [Cellular approximation](../homotopy-theory/cellular-approximation-theorem.md)
+- [The mapping cylinder retracts onto its target](../homotopy-theory/mapping-cylinder-deformation-retracts-onto-target.md)
+
+## Expansion
+
+Track a finite CW replacement for the next base at each projective stage. For a projective bundle over a finite CW complex, compare the disk attachments over each skeleton with pushouts along cellular approximations into the preceding finite CW replacement. Compare the mapping cylinders of the old and new attaching maps relative to the common boundary, then attach the disk products along that boundary. Pull the remaining vector bundle back to that finite CW base before applying the formula again. Retain the map to the actual flag bundle and check injectivity of its composite with the flag projection.
 
 ## Sources
 
@@ -29,3 +40,5 @@ is injective. For $r=1$ the flag projection is the identity under the canonical 
 - J. P. May, [*A Concise Course in Algebraic Topology*](https://math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf#page=217), Chapter 24, §3, p. 209, proof of the splitting principle by iterating the quotient bundle and the injective pullbacks, for ordinary cohomology and K-theory.
 - R. M. Switzer, [*Algebraic Topology: Homotopy and Homology*](https://doi.org/10.1007/978-3-642-61923-6_17), Chapter 16, [p. 376](https://page-one.springer.com/pdf/preview/10.1007/978-3-642-61923-6_17), proof of Theorem 16.2, the line splitting and the free module at each projective stage.
 - R. K. Haas and H. Uehara, [*A Note on Thom Classes in General Cohomology*](https://doi.org/10.1017/S0027763000018936), Nagoya Math. J. 79 (1980), §3, pp. 72 and 74, the free module before Definition 3.1 and the splitting principle used for Proposition 3.4.
+- J. P. May, [*A Concise Course in Algebraic Topology*](https://math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf#page=82), Chapter 10, §§1–2, pp. 74–75, for the cells of complex projective space, products and cellular pushouts; §4, pp. 76–77, for cellular approximation; §7, p. 80, for comparison with the double mapping cylinder.
+- J. P. May, [*A Concise Course in Algebraic Topology*](https://math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf#page=53), Chapter 6, §3, p. 45, for mapping cylinder factorizations, and §5, pp. 46–47, proposition on homotopy equivalence under a common subspace.

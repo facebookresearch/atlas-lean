@@ -13,7 +13,7 @@ is a relative homeomorphism: it restricts to a homeomorphism of the complements 
 ## Depends on
 
 - [CW complexes](../homotopy-theory/cw-complex.md)
-- [Topological fibre bundle](topological-fibre-bundle.md)
+- [Topological fibre bundle](../homotopy-theory/fibre-bundles-and-local-trivializations/topological-fibre-bundle.md)
 
 ## Proof depends on
 

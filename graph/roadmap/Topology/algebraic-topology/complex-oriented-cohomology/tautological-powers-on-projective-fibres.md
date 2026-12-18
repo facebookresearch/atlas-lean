@@ -23,6 +23,8 @@ is a graded basis over $E^*(\mathrm{pt})$ of $E^*(\mathbb{CP}^{r-1})$. For $r=1$
 
 - [Splitting off the tautological line](splitting-off-the-tautological-line.md)
 - [Finite projective space in a complex oriented theory](complex-oriented-projective-space.md)
+- [Finite CW complexes are compact](../../not-yet-classified/is-compact-of-finite.md)
+- [Bundle pairs over successive skeleta](bundle-pairs-over-successive-skeleta.md)
 
 ## Sources
 
@@ -30,3 +32,4 @@ is a graded basis over $E^*(\mathrm{pt})$ of $E^*(\mathbb{CP}^{r-1})$. For $r=1$
 - Jacob Lurie, [*Complex-Oriented Cohomology Theories*](https://www.math.ias.edu/~lurie/252xnotes/Lecture4.pdf#page=3), Lecture 4, 1 February 2010, p. 1 after Definition 2 and p. 3, Example 8, for the orientation and the compatible power bases.
 - W. Pitsch and J. Scherer, [*Conjugation Spaces and Equivariant Chern Classes*](https://www.epfl.ch/labs/hessbellwald-lab/wp-content/uploads/2018/10/PitschSchererEquivariantChern.pdf#page=7), first paragraph of §3, for the anti-linear involution of the tautological bundle over the conjugation map.
 - D. S. Freed, [*Bordism: Old and New*, Lecture 7](https://abel.math.harvard.edu/~dafr/M392C-2012/Notes/lecture7.pdf#page=7), 25 September 2012, Exercise 7.48, for the Hermitian identification of a conjugate bundle with the dual.
+- J. P. May, [*A Concise Course in Algebraic Topology*](https://math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf#page=195), Chapter 23, §1, pp. 187–189, and §7, p. 197, for classification by a numerable atlas, including the complex case.

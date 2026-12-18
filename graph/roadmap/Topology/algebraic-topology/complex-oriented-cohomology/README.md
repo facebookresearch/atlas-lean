@@ -7,7 +7,7 @@ A complex orientation gives a multiplicative cohomology theory a first Chern cla
 - [Classifying complex vector bundles](complex-vector-bundle-classification.md)
 - [Complex orientation](complex-orientation.md)
 - [Finite projective space in a complex oriented theory](complex-oriented-projective-space.md)
-- [Topological fibre bundle](topological-fibre-bundle.md)
+- [Topological fibre bundle](../homotopy-theory/fibre-bundles-and-local-trivializations/topological-fibre-bundle.md)
 - [The projective bundle of lines and its tautological line](lines-in-a-complex-vector-bundle.md)
 - [Splitting off the tautological line](splitting-off-the-tautological-line.md)
 - [Tautological powers on projective fibres](tautological-powers-on-projective-fibres.md)
