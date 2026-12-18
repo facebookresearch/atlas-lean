@@ -210,18 +210,11 @@ theorem isChain_of_mem_increasingPaths {n : ℕ} {R : Type*} [MonoidWithZero R]
     subst heq
     rwa [← hsort']
   have hlast : p.getLast? = some i := by
-    have hne : (S.sort (fun a b => a ≤ b)).getLast? ≠ none :=
-      fun hnone => hsortne (List.getLast?_eq_none_iff.mp hnone)
-    obtain ⟨t', ht'⟩ := Option.ne_none_iff_exists'.mp hne
-    have t'S : t' ∈ S := (Finset.mem_sort _).mp (List.mem_of_getLast? ht')
-    have imem : i ∈ S.sort (fun a b => a ≤ b) := (Finset.mem_sort _).mpr hiS
-    have ht'i : t' ≤ i := (hbS t' t'S).2
-    have hit' : i ≤ t' :=
-      pairwise_getLast_mem (fun {a b c} (h1 : a ≤ b) (h2 : b ≤ c) => le_trans h1 h2)
-        (fun {a} => le_rfl) hpwS ht' imem
-    have heq : t' = i := le_antisymm ht'i hit'
-    subst heq
-    rwa [← hsort']
+    have hS : S.Nonempty := ⟨i, hiS⟩
+    have hmax : S.max' hS = i :=
+      le_antisymm (Finset.max'_le S hS i fun y hy => (hbS y hy).2) (Finset.le_max' S i hiS)
+    rw [← hsort', ← hmax]
+    rw [Finset.max'_eq_sorted_last, List.getLast?_eq_getElem?, List.getElem?_eq_getElem]
   exact ⟨hchain, hhead, hlast⟩
 
 private theorem pathWeight_cons_cons {n : ℕ} {R : Type*} [CommRing R]
@@ -338,27 +331,18 @@ private theorem pathWeight_append_of_getLast {n : ℕ} {R : Type*} [CommRing R]
 
 private theorem sort_getLast_eq_max {n : ℕ} (S : Finset (Fin n)) (hS : S.Nonempty) :
     (S.sort (fun a b => a ≤ b)).getLast? = some (S.max' hS) := by
-  have ⟨x0, hx0⟩ := hS
-  have hsortne : S.sort (fun a b => a ≤ b) ≠ [] := by
-    intro hnil
-    have h := Finset.sort_toFinset S (fun a b => a ≤ b)
-    rw [hnil] at h
-    simp at h
-    subst h
-    exact Finset.notMem_empty x0 hx0
-  have hne : (S.sort (fun a b => a ≤ b)).getLast? ≠ none :=
-    fun hnone => hsortne (List.getLast?_eq_none_iff.mp hnone)
-  obtain ⟨t', ht'⟩ := Option.ne_none_iff_exists'.mp hne
-  have hpwS : (S.sort (fun a b => a ≤ b)).Pairwise (· ≤ ·) :=
-    Finset.pairwise_sort S (fun a b => a ≤ b)
-  have t'S : t' ∈ S := (Finset.mem_sort _).mp (List.mem_of_getLast? ht')
-  have ht'max : t' ≤ S.max' hS := Finset.le_max' _ _ t'S
-  have hmaxt' : S.max' hS ≤ t' :=
-    pairwise_getLast_mem (fun {a b c} (h1 : a ≤ b) (h2 : b ≤ c) => le_trans h1 h2)
-      (fun {a} => le_rfl) hpwS ht' ((Finset.mem_sort _).mpr (Finset.max'_mem _ _))
-  have heq : t' = S.max' hS := le_antisymm ht'max hmaxt'
-  subst heq
-  exact ht'
+  rw [Finset.max'_eq_sorted_last, List.getLast?_eq_getElem?, List.getElem?_eq_getElem]
+
+/-- For strictly lower triangular `B` over a semiring, the term
+`B i k * ∑ p ∈ increasingPaths j k, pathWeight B p` vanishes unless `j ≤ k` and `k < i`. -/
+private theorem mul_sum_increasingPaths_eq_zero {n : ℕ} {R : Type*} [Semiring R]
+    {B : Matrix (Fin n) (Fin n) R} (hB : ∀ i j, i ≤ j → B i j = 0) {i j k : Fin n}
+    (h : ¬ (j ≤ k ∧ k < i)) :
+    B i k * (∑ p ∈ increasingPaths j k, pathWeight B p) = 0 := by
+  by_cases hjk : j ≤ k
+  · have hki : i ≤ k := le_of_not_gt (fun hki => h ⟨hjk, hki⟩)
+    rw [hB i k hki, zero_mul]
+  · rw [increasingPaths_empty_of_not_le hjk, Finset.sum_empty, mul_zero]
 
 private theorem pathsum_recurrence {n : ℕ} {R : Type*} [CommRing R]
     {B : Matrix (Fin n) (Fin n) R} (hB : ∀ i j, i ≤ j → B i j = 0) (i j : Fin n) :
@@ -374,11 +358,7 @@ private theorem pathsum_recurrence {n : ℕ} {R : Type*} [CommRing R]
         B i k * (∑ p ∈ increasingPaths j k, pathWeight B p) = 0 := by
       intro k _ hkIco
       rw [Finset.mem_Ico] at hkIco
-      by_cases hjk : j ≤ k
-      · have hki : i ≤ k := le_of_not_gt (fun h => hkIco ⟨hjk, h⟩)
-        rw [hB i k hki, zero_mul]
-      · have hempty : increasingPaths j k = ∅ := increasingPaths_empty_of_not_le hjk
-        rw [hempty, Finset.sum_empty, mul_zero]
+      exact mul_sum_increasingPaths_eq_zero hB hkIco
     rw [← Finset.sum_subset (Finset.subset_univ _) hvan]
     have hexpand : ∀ k ∈ Finset.Ico j i, B i k * (∑ p ∈ increasingPaths j k, pathWeight B p)
         = ∑ T' ∈ ((Finset.univ : Finset (Finset (Fin n))).filter
@@ -500,10 +480,7 @@ private theorem pathsum_recurrence {n : ℕ} {R : Type*} [CommRing R]
     have hsum0 : (∑ k, B j k * (∑ p ∈ increasingPaths j k, pathWeight B p)) = 0 := by
       apply Finset.sum_eq_zero
       intro k _
-      by_cases hjk : j ≤ k
-      · rw [hB j k hjk, zero_mul]
-      · have hempty : increasingPaths j k = ∅ := increasingPaths_empty_of_not_le hjk
-        rw [hempty, Finset.sum_empty, mul_zero]
+      exact mul_sum_increasingPaths_eq_zero hB fun ⟨hjk, hkj⟩ => not_le_of_gt hkj hjk
     rw [hLHS, h1ii, hsum0, add_zero]
   · -- Case i < j
     have hLHS : (∑ p ∈ increasingPaths j i, pathWeight B p) = 0 := by
@@ -513,11 +490,8 @@ private theorem pathsum_recurrence {n : ℕ} {R : Type*} [CommRing R]
     have hsum0 : (∑ k, B i k * (∑ p ∈ increasingPaths j k, pathWeight B p)) = 0 := by
       apply Finset.sum_eq_zero
       intro k _
-      by_cases hik : i ≤ k
-      · rw [hB i k hik, zero_mul]
-      · have hjk : ¬ j ≤ k := fun h => hik (le_trans (le_of_lt hij) h)
-        have hempty : increasingPaths j k = ∅ := increasingPaths_empty_of_not_le hjk
-        rw [hempty, Finset.sum_empty, mul_zero]
+      exact mul_sum_increasingPaths_eq_zero hB fun ⟨hjk, hki⟩ =>
+        lt_asymm hki (lt_of_lt_of_le hij hjk)
     rw [hLHS, h1ij, hsum0, add_zero]
 
 /-- **Path tracing** (Wright's rule for recursive linear systems): for a strictly lower

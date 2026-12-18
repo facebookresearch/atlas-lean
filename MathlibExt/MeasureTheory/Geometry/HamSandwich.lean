@@ -222,6 +222,19 @@ private theorem hs_continuousAt_measure_halfspace {n : ℕ}
   exact MeasureTheory.tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure
     (nhds u) (hs_measurableSet_inner_le _ _) hmeas hae
 
+/-- For a point `u` of the unit sphere in `EuclideanSpace ℝ (Fin (n + 1))` and a measure
+`μ` on `EuclideanSpace ℝ (Fin n)`, equipped with a Borel measurable-space structure, such
+that `μ ≪ volume`, the bisecting level set `{x | ⟪hsTail u, x⟫ = u 0}` has `μ`-measure
+zero. -/
+private theorem hs_measure_bisecting_level_set_eq_zero {n : ℕ}
+    [MeasurableSpace (EuclideanSpace ℝ (Fin n))]
+    [BorelSpace (EuclideanSpace ℝ (Fin n))]
+    (μ : Measure (EuclideanSpace ℝ (Fin n))) (hμ : μ ≪ volume)
+    (u : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1) :
+    μ {x | ⟪hsTail u.1, x⟫_ℝ = u.1 0} = 0 :=
+  hμ (hs_addHaar_setOf_inner_eq_null volume (hsTail u.1) (u.1 0)
+    (hs_tail_ne_zero_or_head_ne_zero u.1 (mem_sphere_zero_iff_norm.mp u.2)))
+
 /-- The bisection map from the sphere to `EuclideanSpace ℝ (Fin n)` is
 continuous. -/
 private theorem hs_continuous_bisectionMap {n : ℕ}
@@ -242,19 +255,7 @@ private theorem hs_continuous_bisectionMap {n : ℕ}
     intro i
     rw [continuous_iff_continuousAt]
     intro u
-    have hu1 : ‖(u : EuclideanSpace ℝ (Fin (n + 1)))‖ = 1 :=
-      mem_sphere_zero_iff_norm.mp u.2
-    have hZ : μ i {x | ⟪hsTail (u : EuclideanSpace ℝ (Fin (n + 1))), x⟫_ℝ =
-        (u : EuclideanSpace ℝ (Fin (n + 1))) 0} = 0 := by
-      rcases hs_tail_ne_zero_or_head_ne_zero _ hu1 with htail | hhead
-      · have hvol : volume {x | ⟪hsTail (u : EuclideanSpace ℝ (Fin (n + 1))), x⟫_ℝ =
-            (u : EuclideanSpace ℝ (Fin (n + 1))) 0} = 0 :=
-          hs_addHaar_setOf_inner_eq_null volume _ _ (Or.inl htail)
-        exact (hac i) hvol
-      · have hvol : volume {x | ⟪hsTail (u : EuclideanSpace ℝ (Fin (n + 1))), x⟫_ℝ =
-            (u : EuclideanSpace ℝ (Fin (n + 1))) 0} = 0 :=
-          hs_addHaar_setOf_inner_eq_null volume _ _ (Or.inr hhead)
-        exact (hac i) hvol
+    have hZ := hs_measure_bisecting_level_set_eq_zero (μ i) (hac i) u
     have hval : ContinuousAt
         (Subtype.val : sphere (0 : EuclideanSpace ℝ (Fin (n + 1))) 1 →
           EuclideanSpace ℝ (Fin (n + 1))) u :=
@@ -445,18 +446,13 @@ public theorem ham_sandwich
       ‖hsTail (u : EuclideanSpace ℝ (Fin (n + 1)))‖⁻¹ *
         (u : EuclideanSpace ℝ (Fin (n + 1))) 0, ?_, fun i => ?_⟩
     · exact hs_norm_inv_smul _ hw
-    · have hnull : ∀ i, μ i {x | ⟪hsTail (u : EuclideanSpace ℝ (Fin (n + 1))), x⟫_ℝ =
-          (u : EuclideanSpace ℝ (Fin (n + 1))) 0} = 0 := fun i => by
-        have hvol : volume {x | ⟪hsTail (u : EuclideanSpace ℝ (Fin (n + 1))), x⟫_ℝ =
-            (u : EuclideanSpace ℝ (Fin (n + 1))) 0} = 0 :=
-          hs_addHaar_setOf_inner_eq_null volume _ _ (Or.inl hw)
-        exact (hac i) hvol
+    · have hnull := hs_measure_bisecting_level_set_eq_zero (μ i) (hac i) u
       have heq := hu i
       rw [hs_normalize_le _ hw _, hs_normalize_ge _ hw _]
       have hadd := hs_measure_le_add_measure_ge (μ i)
         (hsTail (u : EuclideanSpace ℝ (Fin (n + 1))))
         ((u : EuclideanSpace ℝ (Fin (n + 1))) 0)
-      rw [hnull i, add_zero] at hadd
+      rw [hnull, add_zero] at hadd
       obtain ⟨h1, h2⟩ := hs_eq_half_of_add_eq heq hadd
       exact ⟨h1, h2⟩
 
