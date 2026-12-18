@@ -68,9 +68,11 @@ private theorem add_one_le_factor {ε : ℝ} (hε : 0 < ε) {p : ℕ} (hp : p.Pr
     calc (a : ℝ) + 1 ≤ 2 ^ a := by exact_mod_cast Nat.lt_two_pow_self
       _ ≤ ((p : ℝ) ^ ε) ^ a := pow_le_pow_left₀ (by norm_num) h a
 
-/-- **The divisor bound.** For every `ε > 0` there is `C > 0` such that every `n ≥ 1` has at most
-`C * n ^ ε` positive divisors (Hardy and Wright, *An Introduction to the Theory of Numbers*,
-Theorem 315). -/
+/-- **The divisor bound.** For every real `ε > 0` there is `C > 0` such that every `n ≥ 1` has at
+most `C * n ^ ε` positive divisors.
+
+Source: G. H. Hardy and E. M. Wright, *An Introduction to the Theory of Numbers*, Theorem 315
+(`d(n) = O(n ^ δ)` for every `δ > 0`). -/
 theorem card_divisors_le_mul_rpow {ε : ℝ} (hε : 0 < ε) :
     ∃ C > 0, ∀ n : ℕ, 1 ≤ n → (n.divisors.card : ℝ) ≤ C * (n : ℝ) ^ ε := by
   set K := max 1 (1 / (ε * Real.log 2)) with hKdef

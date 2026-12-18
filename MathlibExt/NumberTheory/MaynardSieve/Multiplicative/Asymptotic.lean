@@ -35,8 +35,10 @@ for `p ∤ M`, and `1 - 1 / p` for `p ∣ M`.
 ## References
 
 * J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), arXiv:1311.4600, Section 6
-  (Lemma 6.1 with `κ = 1`, and the sums evaluated in the proofs of Lemmas 5.1 and 6.2).
-* H. Halberstam and H.-E. Richert, *Sieve Methods*, Academic Press (1974), Lemma 5.4.
+  (Lemma 6.1 and its applications in the proofs of Lemmas 6.2 and 6.3).
+* D. A. Goldston, S. W. Graham, J. Pintz and C. Y. Yıldırım, *Small gaps between products of two
+  primes*, Proc. Lond. Math. Soc. (3) 98 (2009), 741–774, Lemma 4 (Maynard's Lemma 6.1 is its
+  case `κ = 1`).
 -/
 
 @[expose] public section
@@ -171,7 +173,10 @@ private theorem truncated_totient_product {M : ℕ} (hM0 : M ≠ 0) {x : ℝ} (h
   set B := M.primeFactors.filter (fun p ↦ ¬ p ≤ N)
   set c := ∏ p ∈ B, (1 - 1 / (p : ℝ))
   have he : (M.totient : ℝ) / M = a * c := by
-    rw [totient_div_self_eq_prod hM0, ← prod_filter_mul_prod_filter_not M.primeFactors (· ≤ N)]
+    have h : (M.totient : ℝ) = M * ∏ p ∈ M.primeFactors, (1 - 1 / (p : ℝ)) := by
+      simpa [one_div] using congrArg (fun q : ℚ ↦ (q : ℝ)) (Nat.totient_eq_mul_prod_factors M)
+    rw [h, mul_div_cancel_left₀ _ (by exact_mod_cast hM0),
+      ← prod_filter_mul_prod_filter_not M.primeFactors (· ≤ N)]
   have ha0 : 0 ≤ a := prod_nonneg fun p hp ↦ by linarith [(hfac p (mem_filter.mp hp).1).2]
   have ha1 : a ≤ 1 := prod_le_one₀ (fun p hp ↦ by linarith [(hfac p (mem_filter.mp hp).1).2])
     fun p hp ↦ by linarith [(hfac p (mem_filter.mp hp).1).1]
@@ -206,9 +211,15 @@ private theorem truncated_totient_product {M : ℕ} (hM0 : M ≠ 0) {x : ℝ} (h
 /-- **The sum of `μ² / φ` over integers coprime to `M`**, with an explicit constant: for
 `M ≥ 1` and real `x ≥ 1`,
 `|∑_{u ≤ x, (u, M) = 1} μ(u)² / φ(u) - (φ M / M) log x|
-  ≤ (17 e² + 1) (M / φ M) (1 + ∑_{p ∣ M} log p / p)`.
-This is Maynard, *Small gaps between primes*, Lemma 6.1 with `κ = 1`, for the function
-`u ↦ μ(u)² 1_{(u, M) = 1} / φ(u)` (compare Halberstam–Richert, *Sieve Methods*, Lemma 5.4). -/
+  ≤ (17 e² + 1) (M / φ M) (1 + ∑_{p ∣ M} log p / p)`,
+where `u` runs over the integers `1 ≤ u ≤ x` coprime to `M`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
+(arXiv:1311.4600v3), Lemma 6.1 with `G = 1` and `γ(p) = 1` for `p ∤ M`, `γ(p) = 0` for `p ∣ M`
+(the choice (6.7), with `M` in place of `W`), whose main term is `(φ M / M) log x`; Maynard
+takes Lemma 6.1 from D. A. Goldston, S. W. Graham, J. Pintz and C. Y. Yıldırım, *Small gaps
+between products of two primes*, Proc. Lond. Math. Soc. (3) 98 (2009), Lemma 4, with `κ = 1`.
+The explicit constant and the form of the error term are derived here. -/
 theorem abs_sum_moebius_sq_div_totient_sub_le' {M : ℕ} (hM : 1 ≤ M) {x : ℝ} (hx : 1 ≤ x) :
     |∑ u ∈ Icc 1 ⌊x⌋₊ with u.Coprime M, ((moebius u : ℤ) : ℝ) ^ 2 / u.totient -
         ((M.totient : ℝ) / M) * Real.log x| ≤
@@ -256,7 +267,9 @@ theorem abs_sum_moebius_sq_div_totient_sub_le' {M : ℕ} (hM : 1 ≤ M) {x : ℝ
   rw [hE] at hmain
   obtain ⟨hlo, -, hdiff⟩ := truncated_totient_product hM0 hx
   have hlx : 0 ≤ Real.log x := Real.log_nonneg hx
-  have hR1 : 1 ≤ (M : ℝ) / M.totient := one_le_self_div_totient hM0
+  have hR1 : 1 ≤ (M : ℝ) / M.totient :=
+    (one_le_div₀ (by exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero hM0))).mpr
+      (by exact_mod_cast Nat.totient_le M)
   set σ := ∑ p ∈ M.primeFactors, Real.log p / p
   have hσ0 : 0 ≤ σ := sum_nonneg fun p _ ↦ div_nonneg (Real.log_natCast_nonneg p)
     (Nat.cast_nonneg p)
@@ -267,10 +280,14 @@ theorem abs_sum_moebius_sq_div_totient_sub_le' {M : ℕ} (hM : 1 ≤ M) {x : ℝ
   rw [abs_le]
   constructor <;> nlinarith
 
-/-- **The sum of `μ² / φ` over integers coprime to `M`** (Maynard, *Small gaps between primes*,
-Lemma 6.1 with `κ = 1`): there is an absolute constant `C` such that for all `M ≥ 1` and real
-`x ≥ 1`,
-`|∑_{u ≤ x, (u, M) = 1} μ(u)² / φ(u) - (φ M / M) log x| ≤ C (M / φ M) (1 + ∑_{p ∣ M} log p / p)`. -/
+/-- **The sum of `μ² / φ` over integers coprime to `M`**: there is an absolute constant `C` such
+that for all `M ≥ 1` and real `x ≥ 1`,
+`|∑_{u ≤ x, (u, M) = 1} μ(u)² / φ(u) - (φ M / M) log x| ≤ C (M / φ M) (1 + ∑_{p ∣ M} log p / p)`,
+where `u` runs over the integers `1 ≤ u ≤ x` coprime to `M`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
+(arXiv:1311.4600v3), Lemma 6.1 with `G = 1` and `γ` as in (6.7), with `M` in place of `W`. The
+form of the error term is derived here (see `abs_sum_moebius_sq_div_totient_sub_le'`). -/
 theorem abs_sum_moebius_sq_div_totient_sub_le : ∃ C : ℝ, ∀ M : ℕ, 1 ≤ M → ∀ x : ℝ, 1 ≤ x →
     |∑ u ∈ Icc 1 ⌊x⌋₊ with u.Coprime M, ((moebius u : ℤ) : ℝ) ^ 2 / u.totient -
         ((M.totient : ℝ) / M) * Real.log x| ≤
@@ -283,8 +300,8 @@ and let `x ≥ 1`. Then
 `|∑_{u ≤ x, (u, M) = 1} μ(u)² g(u) / φ(u)² - (φ M / M) log x|
   ≤ 2 (φ M / M) log x / D + (17 e² + 1) (M / φ M) (1 + ∑_{p ∣ M} log p / p)`.
 The local factor of the main term at `p ∤ M` is `(1 + (p - 2) / (p - 1) ^ 2) (1 - 1 / p) =
-1 - 1 / (p (p - 1))`, and all such `p` exceed `D`. This is the sum evaluated in Maynard,
-*Small gaps between primes*, Section 6 (Lemma 6.1 with `κ = 1`). -/
+1 - 1 / (p (p - 1))`, and all such `p` exceed `D`. Derived here from
+`abs_sum_div_sub_eulerProduct_mul_log_le`. -/
 private theorem abs_sum_moebius_sq_mul_prod_div_totient_sq_sub_le' {M : ℕ} (hM : 1 ≤ M) {D : ℝ}
     (hD : 2 ≤ D) (hMD : ∀ p : ℕ, p.Prime → (p : ℝ) ≤ D → p ∣ M) {x : ℝ} (hx : 1 ≤ x) :
     |∑ u ∈ Icc 1 ⌊x⌋₊ with u.Coprime M, ((moebius u : ℤ) : ℝ) ^ 2 *
@@ -344,7 +361,7 @@ private theorem abs_sum_moebius_sq_mul_prod_div_totient_sq_sub_le' {M : ℕ} (hM
   set a := ∏ p ∈ P.filter (· ∣ M), (1 - 1 / (p : ℝ))
   set c := ∏ p ∈ P.filter (fun p ↦ ¬ p ∣ M), (1 - 1 / ((p : ℝ) * (p - 1)))
   set a' := (M.totient : ℝ) / M
-  have ha'0 : 0 ≤ a' := (totient_div_self_pos hM0).le
+  have ha'0 : 0 ≤ a' := by positivity
   have hterm : ∀ p ∈ P.filter (fun p ↦ ¬ p ∣ M),
       0 ≤ 1 / ((p : ℝ) * (p - 1)) ∧ 1 / ((p : ℝ) * (p - 1)) ≤ 1 := by
     intro p hp
@@ -381,7 +398,9 @@ private theorem abs_sum_moebius_sq_mul_prod_div_totient_sq_sub_le' {M : ℕ} (hM
       linarith
     linarith
   have hlx : 0 ≤ Real.log x := Real.log_nonneg hx
-  have hR1 : 1 ≤ (M : ℝ) / M.totient := one_le_self_div_totient hM0
+  have hR1 : 1 ≤ (M : ℝ) / M.totient :=
+    (one_le_div₀ (by exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero hM0))).mpr
+      (by exact_mod_cast Nat.totient_le M)
   set σ := ∑ p ∈ M.primeFactors, Real.log p / p
   have hσ0 : 0 ≤ σ := sum_nonneg fun p _ ↦ div_nonneg (Real.log_natCast_nonneg p)
     (Nat.cast_nonneg p)
@@ -406,11 +425,17 @@ private theorem abs_sum_moebius_sq_mul_prod_div_totient_sq_sub_le' {M : ℕ} (hM
   rw [abs_le]
   constructor <;> nlinarith
 
-/-- **The sum of `μ² g / φ²` over integers coprime to `M`** (Maynard, *Small gaps between
-primes*, Section 6): there is an absolute constant `C` such that, with `g u = ∏_{p ∣ u} (p - 2)`,
-for all `M ≥ 1`, all `D ≥ 2` such that every prime `p ≤ D` divides `M`, and all real `x ≥ 1`,
+/-- **The sum of `μ² g / φ²` over integers coprime to `M`**: there is an absolute constant `C`
+such that, with `g u = ∏_{p ∣ u} (p - 2)`, for all `M ≥ 1`, all real `D ≥ 2` such that every
+prime `p ≤ D` divides `M`, and all real `x ≥ 1`,
 `|∑_{u ≤ x, (u, M) = 1} μ(u)² g(u) / φ(u)² - (φ M / M) log x|
-  ≤ C (φ M / M) log x / D + C (M / φ M) (1 + ∑_{p ∣ M} log p / p)`. -/
+  ≤ C (φ M / M) log x / D + C (M / φ M) (1 + ∑_{p ∣ M} log p / p)`,
+where `u` runs over the integers `1 ≤ u ≤ x` coprime to `M`.
+
+Source: derived here from `abs_sum_div_sub_eulerProduct_mul_log_le`, an explicit form of
+J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3),
+Lemma 6.1 with `G = 1`; on squarefree `u`, `g` is Maynard's function with `g(p) = p - 2`
+(Lemma 5.2). Maynard does not state this estimate. -/
 theorem abs_sum_moebius_sq_mul_prod_div_totient_sq_sub_le : ∃ C : ℝ, ∀ M : ℕ, 1 ≤ M →
     ∀ D : ℝ, 2 ≤ D → (∀ p : ℕ, p.Prime → (p : ℝ) ≤ D → p ∣ M) → ∀ x : ℝ, 1 ≤ x →
     |∑ u ∈ Icc 1 ⌊x⌋₊ with u.Coprime M, ((moebius u : ℤ) : ℝ) ^ 2 *
@@ -421,8 +446,8 @@ theorem abs_sum_moebius_sq_mul_prod_div_totient_sq_sub_le : ∃ C : ℝ, ∀ M :
   refine ⟨17 * Real.exp 2 + 2, fun M hM D hD hMD x hx ↦ ?_⟩
   refine (abs_sum_moebius_sq_mul_prod_div_totient_sq_sub_le' hM hD hMD hx).trans ?_
   have hM0 : M ≠ 0 := by omega
-  have ha : 0 ≤ (M.totient : ℝ) / M := (totient_div_self_pos hM0).le
-  have hR : 0 ≤ (M : ℝ) / M.totient := by linarith [one_le_self_div_totient hM0]
+  have ha : 0 ≤ (M.totient : ℝ) / M := by positivity
+  have hR : 0 ≤ (M : ℝ) / M.totient := by positivity
   have hσ : 0 ≤ 1 + ∑ p ∈ M.primeFactors, Real.log p / p := by
     have := sum_nonneg fun p (_ : p ∈ M.primeFactors) ↦
       div_nonneg (Real.log_natCast_nonneg p) (Nat.cast_nonneg (α := ℝ) p)

@@ -29,7 +29,7 @@ J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), arXiv:1311.46
 * Telescoping bounds for `∑ 1 / (n (n - 1))` and `∑ log n / (n (n - 1))`.
 * `prod_one_add_le_exp_sum_of_nonneg_on` and `one_sub_sum_le_prod_one_sub`, the standard
   comparisons between products and sums.
-* The product formulas for `φ M / M` and the bound `∏ p ∣ M, (1 + 1 / p) ≤ M / φ M`.
+* The bound `∏ p ∣ M, (1 + 1 / p) ≤ M / φ M`.
 -/
 
 @[expose] public section
@@ -40,7 +40,9 @@ namespace MathlibExt.NumberTheory.MaynardSieve
 
 /-- **Finite Euler product over divisors.** For a multiplicative arithmetic function `f`, a finite
 set `P` of primes and `k : ℕ`, the sum of `f` over the divisors of `∏ p ∈ P, p ^ k` equals
-`∏ p ∈ P, ∑ i ∈ range (k + 1), f (p ^ i)`. -/
+`∏ p ∈ P, ∑ i ∈ range (k + 1), f (p ^ i)`.
+
+Source: derived here, from the multiplicativity of `f * ζ`. -/
 theorem sum_divisors_prod_pow {R : Type*} [CommSemiring R] {f : ArithmeticFunction R}
     (hf : f.IsMultiplicative) (P : Finset ℕ) (hP : ∀ p ∈ P, p.Prime) (k : ℕ) :
     ∑ d ∈ (∏ p ∈ P, p ^ k).divisors, f d = ∏ p ∈ P, ∑ i ∈ range (k + 1), f (p ^ i) := by
@@ -51,8 +53,10 @@ theorem sum_divisors_prod_pow {R : Type*} [CommSemiring R] {f : ArithmeticFuncti
   · intro p hp q hq hpq
     exact Nat.coprime_pow_primes _ _ (hP p hp) (hP q hq) hpq
 
-/-- A natural number `d ≠ 0` whose prime factors lie in a set `P` of primes and whose prime
-exponents are at most `k` divides `∏ p ∈ P, p ^ k`. -/
+/-- A natural number `d ≠ 0` whose prime factors lie in a finite set `P` and whose prime
+exponents are at most `k` divides `∏ p ∈ P, p ^ k`.
+
+Source: derived here. -/
 theorem dvd_prod_pow_of_factorization_le {d k : ℕ} {P : Finset ℕ} (hd : d ≠ 0)
     (hsub : d.primeFactors ⊆ P) (hk : ∀ p, d.factorization p ≤ k) :
     d ∣ ∏ p ∈ P, p ^ k := by
@@ -61,14 +65,19 @@ theorem dvd_prod_pow_of_factorization_le {d k : ℕ} {P : Finset ℕ} (hd : d �
   exact (prod_dvd_prod_of_dvd _ _ fun p _ ↦ pow_dvd_pow p (hk p)).trans
     (prod_dvd_prod_of_subset _ _ _ hsub)
 
-/-- A squarefree natural number whose prime factors lie in `P` divides `∏ p ∈ P, p`. -/
+/-- A squarefree natural number whose prime factors lie in a finite set `P` divides
+`∏ p ∈ P, p`.
+
+Source: derived here. -/
 theorem dvd_prod_of_squarefree {d : ℕ} {P : Finset ℕ} (hd : Squarefree d)
     (hsub : d.primeFactors ⊆ P) : d ∣ ∏ p ∈ P, p := by
   conv_lhs => rw [← Nat.prod_primeFactors_of_squarefree hd]
   exact prod_dvd_prod_of_subset _ _ _ hsub
 
-/-- The divisors of `∏ q ∈ P, q ^ k` that are not divisible by a prime `p ∈ P` are exactly the
-divisors of `∏ q ∈ P.erase p, q ^ k`. -/
+/-- For a finite set `P` of primes, `p ∈ P` and `k : ℕ`, the divisors of `∏ q ∈ P, q ^ k` that
+are not divisible by `p` are exactly the divisors of `∏ q ∈ P.erase p, q ^ k`.
+
+Source: derived here. -/
 theorem filter_not_dvd_divisors_prod_pow {P : Finset ℕ} (hP : ∀ p ∈ P, p.Prime) {p k : ℕ}
     (hp : p ∈ P) :
     (∏ q ∈ P, q ^ k).divisors.filter (fun d ↦ ¬ p ∣ d) = (∏ q ∈ P.erase p, q ^ k).divisors := by
@@ -109,7 +118,9 @@ private theorem sum_Ioc_one_div_mul_pred_eq {m K : ℕ} (hm : 1 ≤ m) (hmK : m 
     field_simp
     ring
 
-/-- `∑_{m < n ≤ K} 1 / (n (n - 1)) ≤ 1 / m` for `1 ≤ m`. -/
+/-- `∑_{m < n ≤ K} 1 / (n (n - 1)) ≤ 1 / m` for natural numbers `1 ≤ m` and `K`.
+
+Source: derived here, by telescoping. -/
 theorem sum_Ioc_one_div_mul_pred_le {m : ℕ} (hm : 1 ≤ m) (K : ℕ) :
     ∑ n ∈ Ioc m K, (1 : ℝ) / (n * (n - 1)) ≤ 1 / m := by
   rcases le_total m K with hmK | hKm
@@ -151,7 +162,9 @@ private theorem sum_Icc_log_div_mul_pred_le_aux {K : ℕ} (hK : 1 ≤ K) :
         (K * ((K : ℝ) + 1)) := div_nonneg (by linarith) (by positivity)
     linarith
 
-/-- `∑_{2 ≤ n ≤ K} log n / (n (n - 1)) ≤ 2`. -/
+/-- `∑_{2 ≤ n ≤ K} log n / (n (n - 1)) ≤ 2` for every natural number `K`.
+
+Source: derived here, by telescoping. -/
 theorem sum_Icc_log_div_mul_pred_le (K : ℕ) :
     ∑ n ∈ Icc 2 K, Real.log n / (n * (n - 1)) ≤ 2 := by
   rcases Nat.eq_zero_or_pos K with rfl | hK
@@ -174,7 +187,10 @@ theorem prod_one_add_le_exp_sum_of_nonneg_on {ι : Type*} (s : Finset ι) {a : �
   refine prod_le_prod₀ (fun i hi ↦ by linarith [ha i hi]) fun i _ ↦ ?_
   linarith [Real.add_one_le_exp (a i)]
 
-/-- **Weierstrass product inequality.** `1 - ∑ a i ≤ ∏ (1 - a i)` for `0 ≤ a i ≤ 1`. -/
+/-- **Weierstrass product inequality.** For a finite set `s` and real numbers `a i` with
+`0 ≤ a i ≤ 1` for `i ∈ s`, `1 - ∑_{i ∈ s} a i ≤ ∏_{i ∈ s} (1 - a i)`.
+
+Source: derived here, by induction on `s`. -/
 theorem one_sub_sum_le_prod_one_sub {ι : Type*} (s : Finset ι) {a : ι → ℝ}
     (ha : ∀ i ∈ s, 0 ≤ a i ∧ a i ≤ 1) : 1 - ∑ i ∈ s, a i ≤ ∏ i ∈ s, (1 - a i) := by
   classical
@@ -191,39 +207,20 @@ theorem one_sub_sum_le_prod_one_sub {ι : Type*} (s : Finset ι) {a : ι → ℝ
         fun i hi ↦ by linarith [(ha i (mem_insert_of_mem hi)).1]
     nlinarith
 
-/-- `φ M / M = ∏ p ∣ M, (1 - 1 / p)` for `M ≠ 0`. -/
-theorem totient_div_self_eq_prod {M : ℕ} (hM : M ≠ 0) :
-    (M.totient : ℝ) / M = ∏ p ∈ M.primeFactors, (1 - 1 / (p : ℝ)) := by
-  have h := Nat.totient_eq_mul_prod_factors M
-  have h' : (M.totient : ℝ) = M * ∏ p ∈ M.primeFactors, (1 - 1 / (p : ℝ)) := by
-    have := congrArg (fun q : ℚ ↦ (q : ℝ)) h
-    simpa [one_div] using this
-  rw [h', mul_div_cancel_left₀ _ (by exact_mod_cast hM)]
+/-- `∏ p ∣ M, (1 + 1 / p) ≤ M / φ M` for `M ≠ 0`.
 
-/-- `0 < φ M / M` for `M ≠ 0`. -/
-theorem totient_div_self_pos {M : ℕ} (hM : M ≠ 0) : 0 < (M.totient : ℝ) / M := by
-  have := Nat.totient_pos.mpr (Nat.pos_of_ne_zero hM)
-  positivity
-
-/-- `φ M / M ≤ 1`. -/
-private theorem totient_div_self_le_one (M : ℕ) : (M.totient : ℝ) / M ≤ 1 := by
-  rcases Nat.eq_zero_or_pos M with rfl | hM
-  · simp
-  rw [div_le_one (by exact_mod_cast hM)]
-  exact_mod_cast Nat.totient_le M
-
-/-- `1 ≤ M / φ M` for `M ≠ 0`. -/
-theorem one_le_self_div_totient {M : ℕ} (hM : M ≠ 0) : 1 ≤ (M : ℝ) / M.totient := by
-  have hpos := Nat.totient_pos.mpr (Nat.pos_of_ne_zero hM)
-  rw [le_div_iff₀ (by exact_mod_cast hpos), one_mul]
-  exact_mod_cast Nat.totient_le M
-
-/-- `∏ p ∣ M, (1 + 1 / p) ≤ M / φ M` for `M ≠ 0`. -/
+Source: derived here, from Euler's product formula `φ M / M = ∏ p ∣ M, (1 - 1 / p)`. -/
 theorem prod_one_add_inv_le_self_div_totient {M : ℕ} (hM : M ≠ 0) :
     ∏ p ∈ M.primeFactors, (1 + 1 / (p : ℝ)) ≤ (M : ℝ) / M.totient := by
-  have hpos := totient_div_self_pos hM
+  have hpos : 0 < (M.totient : ℝ) / M := by
+    have := Nat.totient_pos.mpr (Nat.pos_of_ne_zero hM)
+    positivity
+  have heuler : (M.totient : ℝ) / M = ∏ p ∈ M.primeFactors, (1 - 1 / (p : ℝ)) := by
+    have h : (M.totient : ℝ) = M * ∏ p ∈ M.primeFactors, (1 - 1 / (p : ℝ)) := by
+      simpa [one_div] using congrArg (fun q : ℚ ↦ (q : ℝ)) (Nat.totient_eq_mul_prod_factors M)
+    rw [h, mul_div_cancel_left₀ _ (by exact_mod_cast hM)]
   rw [show (M : ℝ) / M.totient = 1 / ((M.totient : ℝ) / M) by field_simp,
-    le_div_iff₀ hpos, totient_div_self_eq_prod hM, ← prod_mul_distrib]
+    le_div_iff₀ hpos, heuler, ← prod_mul_distrib]
   refine prod_le_one₀ (fun p hp ↦ ?_) fun p hp ↦ ?_
   · have h2 : (2 : ℝ) ≤ p := by exact_mod_cast (Nat.prime_of_mem_primeFactors hp).two_le
     have : 1 / (p : ℝ) ≤ 1 := by rw [div_le_one (by linarith)]; linarith
@@ -244,7 +241,9 @@ private theorem log_natCast_eq_sum_factorization {d : ℕ} (hd : d ≠ 0) :
   · intro p hp
     exact_mod_cast pow_ne_zero _ (Nat.prime_of_mem_primeFactors hp).ne_zero
 
-/-- If every prime exponent of `d ≠ 0` is at most `k`, then `log d ≤ k ∑_{p ∣ d} log p`. -/
+/-- If every prime exponent of `d ≠ 0` is at most `k`, then `log d ≤ k ∑_{p ∣ d} log p`.
+
+Source: derived here. -/
 theorem log_natCast_le_mul_sum_log {d k : ℕ} (hd : d ≠ 0) (hk : ∀ p, d.factorization p ≤ k) :
     Real.log d ≤ k * ∑ p ∈ d.primeFactors, Real.log p := by
   rw [log_natCast_eq_sum_factorization hd, mul_sum]

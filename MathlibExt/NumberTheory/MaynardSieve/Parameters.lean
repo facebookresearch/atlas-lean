@@ -27,7 +27,9 @@ range `R = e^L`, with the elementary growth facts the error terms use: `W ≪ (l
 of `log log N` are `o(log N)`.
 
 Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Section 4 (the choice of `W`, `D₀` and `R`).
+(numbering of arXiv:1311.4600v3), Section 4 (the `W`-trick and Proposition 4.1, with
+`R = N^{θ/2 - δ}`). Maynard takes `D₀ = log log log N` in (4.1); the choice of `D₀` and the
+shift `N + 3` are made here.
 -/
 
 @[expose] public section
@@ -38,32 +40,50 @@ open Filter Topology
 
 
 /-- `sieveD h₀ N = D₀(N) = max(h₀, 2, ⌊log log N⌋)`, the bound on the primes dividing the
-`W`-trick modulus `W = ∏_{p ≤ D₀(N)} p`. The sieve level `R` is `sieveLevel`. -/
+`W`-trick modulus `W = ∏_{p ≤ D₀(N)} p`. The sieve level `R` is `sieveLevel`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
+(arXiv:1311.4600v3), Section 4, which takes `D₀ = log log log N` in (4.1); this choice of `D₀`
+is made here. -/
 noncomputable def sieveD (h₀ N : ℕ) : ℕ := max (max h₀ 2) ⌊Real.log (Real.log N)⌋₊
 
-/-- `sieveL θ δ N = L(N) = (θ/2 - δ) log (N + 3)`, the logarithm of the sieve range `R = e^L`. -/
+/-- `sieveL θ δ N = L(N) = (θ/2 - δ) log (N + 3)`, the logarithm of the sieve range `R = e^L`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
+(arXiv:1311.4600v3), Proposition 4.1, where `R = N^{θ/2 - δ}`; the shift `N + 3`, which keeps
+`log (N + 3) ≥ 1`, is made here. -/
 noncomputable def sieveL (θ δ : ℝ) (N : ℕ) : ℝ := (θ / 2 - δ) * Real.log (N + 3)
 
-/-- **`D₀(N) ≥ 2`.** -/
+/-- **`D₀(N) ≥ 2`.**
+
+Source: derived here. -/
 theorem two_le_sieveD (h₀ N : ℕ) : 2 ≤ sieveD h₀ N := by unfold sieveD; omega
 
-/-- **`D₀(N) ≥ h₀`.** -/
+/-- **`D₀(N) ≥ h₀`.**
+
+Source: derived here. -/
 theorem le_sieveD (h₀ N : ℕ) : h₀ ≤ sieveD h₀ N := by unfold sieveD; omega
 
-/-- **`D₀(N) → ∞`.** -/
+/-- **`D₀(N) → ∞`** as `N → ∞`.
+
+Source: derived here. -/
 theorem tendsto_sieveD (h₀ : ℕ) : Tendsto (sieveD h₀) atTop atTop := by
   have h1 : Tendsto (fun N : ℕ => Real.log (Real.log N)) atTop atTop :=
     Real.tendsto_log_atTop.comp (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
   exact tendsto_atTop_mono (fun N => le_max_right _ _) (tendsto_nat_floor_atTop.comp h1)
 
-/-- **`log (N + 3) ≥ 1`** for every natural number `N`. -/
+/-- **`log (N + 3) ≥ 1`** for every natural number `N`.
+
+Source: derived here, from `e < 3`. -/
 theorem one_le_log_add_three (N : ℕ) : 1 ≤ Real.log ((N : ℝ) + 3) := by
   rw [Real.le_log_iff_exp_le (by positivity)]
   have : Real.exp 1 < 3 := Real.exp_one_lt_d9.trans (by norm_num)
   have h0 : (0 : ℝ) ≤ N := Nat.cast_nonneg N
   linarith
 
-/-- **`L(N) > 0`** when `θ/2 - δ > 0`. -/
+/-- **`L(N) > 0`** for every natural number `N` when `θ/2 - δ > 0`.
+
+Source: derived here. -/
 theorem sieveL_pos {θ δ : ℝ} (h : 0 < θ / 2 - δ) (N : ℕ) : 0 < sieveL θ δ N :=
   mul_pos h (by linarith [one_le_log_add_three N])
 
@@ -111,7 +131,11 @@ private theorem tendsto_one_add_log_pow_div (a : ℕ) :
       exact pow_le_pow_left₀ (by linarith) (by linarith) a
   exact h.comp tendsto_log_add_three
 
-/-- **`W = ∏_{p ≤ D₀(N)} p ≤ 4^{max(h₀, 2)} (log (N + 3))²`.** -/
+/-- **`W = ∏_{p ≤ D₀(N)} p ≤ 4^{max(h₀, 2)} (log (N + 3))²`** for all natural numbers `h₀`
+and `N`.
+
+Source: derived here, from the bound `primorial n ≤ 4 ^ n`. Maynard (Section 4) notes
+`W ≪ (log log N)²` for his choice `D₀ = log log log N`. -/
 theorem primorial_sieveD_le (h₀ N : ℕ) :
     (primorial (sieveD h₀ N) : ℝ) ≤ 4 ^ max h₀ 2 * Real.log ((N : ℝ) + 3) ^ 2 := by
   have hℓ := one_le_log_add_three N
@@ -165,7 +189,10 @@ private theorem one_add_log_one_add_log_primorial_le (h₀ N : ℕ) :
     linarith)
   nlinarith
 
-/-- **Power savings beat logarithms:** `(log (N + 3))^a (N + 3)^β / N → 0` for `β < 1`. -/
+/-- **Power savings beat logarithms:** `(log (N + 3))^a (N + 3)^β / N → 0` as `N → ∞`, for
+every `a : ℕ` and real `β < 1`.
+
+Source: derived here. -/
 theorem tendsto_log_pow_mul_rpow_div (a : ℕ) {β : ℝ} (hβ : β < 1) :
     Tendsto (fun N : ℕ => Real.log ((N : ℝ) + 3) ^ a * ((N : ℝ) + 3) ^ β / N) atTop (𝓝 0) := by
   have h1 : Tendsto (fun x : ℝ => Real.log x ^ (a : ℝ) / x ^ (1 - β)) atTop (𝓝 0) :=
@@ -203,8 +230,8 @@ For `W = ∏_{p ≤ D₀(N)} p` and `L = (θ/2 - δ) log (N + 3)`, the quantity
 main term `(φ(W)/W) log R`.
 
 Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Section 6 (the error terms of Lemma 6.1, with
-`D₀ ≍ log log N`).
+(numbering of arXiv:1311.4600v3), Section 6 (the error terms of the applications of Lemma 6.1).
+The ratio estimate, for the choice `D₀ = max(h₀, 2, ⌊log log N⌋)` made here, is derived here.
 -/
 
 @[expose] public section
@@ -260,8 +287,11 @@ private theorem key_bound {r S G K K' lam ℓ c₀ : ℝ} (a : ℕ) (hr0 : 0 ≤
 
 /-- **The error-to-main ratio of Maynard's one-dimensional sums tends to zero.** For
 `W = ∏_{p ≤ D₀(N)} p`, `L = (θ/2 - δ) log (N + 3)` with `θ/2 - δ > 0`, and every `a : ℕ`,
-`(W/φ(W)) (1 + ∑_{p ∣ W} log p / p) (1 + log (1 + L))^a / ((φ(W)/W) L) → 0` (Maynard,
-*Small gaps between primes*, arXiv:1311.4600v3, Section 6). -/
+`(W/φ(W)) (1 + ∑_{p ∣ W} log p / p) (1 + log (1 + L))^a / ((φ(W)/W) L) → 0` as `N → ∞`.
+
+Source: derived here. It shows that error terms of this size, as in the applications of Lemma 6.1
+in J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3),
+Section 6, are negligible against the main term `(φ(W)/W) log R`. -/
 theorem tendsto_sieve_error_ratio (h₀ : ℕ) {θ δ : ℝ} (hθδ : 0 < θ / 2 - δ) (a : ℕ) :
     Tendsto (fun N : ℕ =>
       ((primorial (sieveD h₀ N) : ℝ) / (primorial (sieveD h₀ N)).totient) *

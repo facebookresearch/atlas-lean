@@ -38,9 +38,10 @@ that `∑_{u ≤ x} h u / u = ∑_{d ≤ x} (b d / d) H(x / d)`, where `H` is th
 
 ## References
 
-* J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), arXiv:1311.4600, Lemma 6.1
-  (here with `κ = 1`).
-* H. Halberstam and H.-E. Richert, *Sieve Methods*, Academic Press (1974), Lemma 5.4.
+* J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), arXiv:1311.4600, Lemma 6.1.
+* D. A. Goldston, S. W. Graham, J. Pintz and C. Y. Yıldırım, *Small gaps between products of two
+  primes*, Proc. Lond. Math. Soc. (3) 98 (2009), 741–774, Lemma 4 (Maynard's Lemma 6.1 is its
+  case `κ = 1`).
 -/
 
 @[expose] public section
@@ -49,8 +50,11 @@ open Finset ArithmeticFunction
 
 namespace MathlibExt.NumberTheory.MaynardSieve
 
-/-- Exchanging the order of a divisor sum: `∑_{u ≤ N} ∑_{d ∣ u} G d (u / d)` equals
-`∑_{d ≤ N} ∑_{m ≤ N / d} G d m`. -/
+/-- Exchanging the order of a divisor sum: for `N : ℕ` and `G : ℕ → ℕ → A`,
+`∑_{1 ≤ u ≤ N} ∑_{d ∣ u} G d (u / d) = ∑_{1 ≤ d ≤ N} ∑_{1 ≤ m ≤ N / d} G d m`, where `N / d` is
+natural-number division.
+
+Source: derived here. -/
 theorem sum_Icc_sum_divisors_eq {A : Type*} [AddCommMonoid A] (N : ℕ) (G : ℕ → ℕ → A) :
     ∑ u ∈ Icc 1 N, ∑ d ∈ u.divisors, G d (u / d) =
       ∑ d ∈ Icc 1 N, ∑ m ∈ Icc 1 (N / d), G d m := by
@@ -249,10 +253,15 @@ private theorem sum_div_eq_sum_mul_harmonic (h : ArithmeticFunction ℝ) (N : �
 Let `M ≠ 0` and let `h` be multiplicative with `h (p ^ k) = 0` for primes `p` and `k ≥ 2`,
 `h p = 0` for primes `p ∣ M`, and `0 ≤ h p ≤ p / (p - 1)`, `|h p - 1| ≤ 1 / (p - 1)` for the other
 primes. Then for every real `x ≥ 1`,
-`|∑_{u ≤ x} h u / u - (∏_{p ≤ x} (1 - 1 / p) (1 + h p / p)) log x|
+`|∑_{1 ≤ u ≤ x} h u / u - (∏_{p ≤ x} (1 - 1 / p) (1 + h p / p)) log x|
   ≤ 17 e² (M / φ M) (1 + ∑_{p ∣ M} log p / p)`.
-This is the case `κ = 1` of Maynard, *Small gaps between primes*, Lemma 6.1 (compare
-Halberstam–Richert, *Sieve Methods*, Lemma 5.4), with a uniform explicit constant. -/
+
+Source: a variant of J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
+(arXiv:1311.4600v3), Lemma 6.1 with `G = 1` (with `h(u) / u` in the role of his `μ(u)² g(u)`),
+which Maynard takes from D. A. Goldston, S. W. Graham, J. Pintz and C. Y. Yıldırım, *Small gaps
+between products of two primes*, Proc. Lond. Math. Soc. (3) 98 (2009), Lemma 4, with `κ = 1`.
+The hypotheses, the main term with the Euler product truncated at `x`, the explicit constant and
+the proof are derived here. -/
 theorem abs_sum_div_sub_eulerProduct_mul_log_le {M : ℕ} (hM0 : M ≠ 0)
     {h : ArithmeticFunction ℝ} (hh : h.IsMultiplicative)
     (hsq : ∀ p k : ℕ, p.Prime → 2 ≤ k → h (p ^ k) = 0)
@@ -276,7 +285,9 @@ theorem abs_sum_div_sub_eulerProduct_mul_log_le {M : ℕ} (hM0 : M ≠ 0)
   have haw : aw.IsMultiplicative := isMultiplicative_absDivSelf hb
   set R := (M : ℝ) / M.totient with hRdef
   set σ := ∑ p ∈ M.primeFactors, Real.log p / p with hσdef
-  have hR1 : 1 ≤ R := one_le_self_div_totient hM0
+  have hR1 : 1 ≤ R :=
+    (one_le_div₀ (by exact_mod_cast Nat.totient_pos.mpr (Nat.pos_of_ne_zero hM0))).mpr
+      (by exact_mod_cast Nat.totient_le M)
   have hσ0 : 0 ≤ σ := sum_nonneg fun p _ ↦ div_nonneg (Real.log_natCast_nonneg p)
     (Nat.cast_nonneg p)
   have hlx : 0 ≤ Real.log x := Real.log_nonneg hx

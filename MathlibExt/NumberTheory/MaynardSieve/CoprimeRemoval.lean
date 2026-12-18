@@ -31,11 +31,19 @@ namespace MathlibExt.NumberTheory.MaynardSieve
 open Finset
 
 
-/-- `sfWeight W f x = f x` if `x` is squarefree and coprime to `W`, and `0` otherwise. -/
+/-- `sfWeight W f x = f x` if `x` is squarefree and coprime to `W`, and `0` otherwise.
+
+Source: derived here; it encodes the support condition of J. Maynard, *Small gaps between
+primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3), Section 5, where the variables
+are restricted to squarefree integers coprime to `W`. -/
 noncomputable def sfWeight (W : ℕ) (f : ℕ → ℝ) (x : ℕ) : ℝ :=
   if Squarefree x ∧ Nat.Coprime x W then f x else 0
 
-/-- **A product is squarefree iff the factors are squarefree and pairwise coprime.** -/
+/-- **A product is squarefree iff the factors are squarefree and pairwise coprime**: for
+`u : Fin k → ℕ`, `∏ i, u i` is squarefree iff every `u i` is squarefree and `u i`, `u j` are
+coprime for all `i ≠ j`.
+
+Source: derived here. -/
 theorem squarefree_prod_iff {k : ℕ} {u : Fin k → ℕ} :
     Squarefree (∏ i, u i) ↔ (∀ i, Squarefree (u i)) ∧
       ∀ i j, i ≠ j → Nat.Coprime (u i) (u j) := by
@@ -86,7 +94,9 @@ private theorem sum_sfWeight_dvd_le {W M p : ℕ} (hp : p.Prime) (f : ℕ → �
         obtain ⟨⟨hx1, hxM⟩, hpx⟩ := hx
         refine ⟨Nat.div_pos (Nat.le_of_dvd (by omega) hpx) hp.pos, (Nat.div_le_self x p).trans hxM⟩
 
-/-- **The squarefree weight of a nonnegative function is nonnegative.** -/
+/-- **The squarefree weight of a nonnegative function is nonnegative.**
+
+Source: derived here. -/
 theorem sfWeight_nonneg {W : ℕ} {f : ℕ → ℝ} (hf0 : ∀ n, 0 ≤ f n) (x : ℕ) :
     0 ≤ sfWeight W f x := by
   unfold sfWeight; split_ifs <;> simp [hf0]
@@ -147,7 +157,16 @@ private theorem sum_prod_dvd_le {k M W p : ℕ} (hp : p.Prime) (f : ℕ → ℝ)
         rw [Finset.prod_mul_distrib, hpow, Finset.prod_const, Finset.card_univ,
           Fintype.card_fin]
 
-/-- Dropping pairwise coprimality costs at most a tail over primes `p > D`. -/
+/-- **Dropping pairwise coprimality costs at most a tail over primes `p > D`.** Suppose every
+prime `p ≤ D` divides `W`, `f ≥ 0` satisfies `f (a b) = f a f b` for coprime `a`, `b`, and
+`|G u| ≤ GMax` for every `u`. Then, over the box `sieveBox k M` of tuples `u` with
+`1 ≤ u i ≤ M`, the sum of `(∏ i, sfWeight W f (u i)) G u` and the sum of `(∏ i, f (u i)) G u`
+over the tuples with `∏ i, u i` squarefree and coprime to `W` differ by at most
+`GMax k² (∑_{D < p ≤ M} f(p)²) (∑_{1 ≤ v ≤ M} sfWeight W f v) ^ k`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
+(arXiv:1311.4600v3), proof of Lemma 6.2, (6.5): two integers coprime to `W` with a common
+factor share a prime `p > D₀`. This general form and its constant are derived here. -/
 theorem abs_sum_prod_sfWeight_sub_le {k M W D : ℕ} (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W)
     (f : ℕ → ℝ) (hf0 : ∀ n, 0 ≤ f n) (hfmul : ∀ a b, Nat.Coprime a b → f (a * b) = f a * f b)
     (G : (Fin k → ℕ) → ℝ) (GMax : ℝ) (hG : ∀ u, |G u| ≤ GMax) :

@@ -84,7 +84,7 @@ private theorem sum_primesLE_two_pow_two_pow_inv_le (k : ℕ) :
 /-- **Mertens-type upper bound.** For every real `y ≥ 3`,
 `∑_{p ≤ y} 1 / p ≤ 49 log log y + 49` (Mertens 1874; Hardy and Wright, Theorem 427, give the
 asymptotic `log log y + O(1)`). -/
-theorem sum_primesLE_inv_le_log_log {y : ℝ} (hy : 3 ≤ y) :
+private theorem sum_primesLE_inv_le_log_log {y : ℝ} (hy : 3 ≤ y) :
     ∑ p ∈ Nat.primesLE ⌊y⌋₊, (1 : ℝ) / p ≤ 49 * Real.log (Real.log y) + 49 := by
   have hlog2 : 0.6931471803 < Real.log 2 := Real.log_two_gt_d9
   have hlog2' : Real.log 2 < 1 := by
@@ -173,7 +173,11 @@ private theorem prime_factor_setup {n : ℕ} (hn : 1 ≤ n) :
     linarith
 
 /-- **Sum of `log p / p` over the prime factors of `n`.** For every `n ≥ 1`,
-`∑_{p ∣ n} log p / p ≤ 20 (1 + log (1 + log (n + 1)))`. -/
+`∑_{p ∣ n} log p / p ≤ 20 (1 + log (1 + log (n + 1)))`.
+
+Source: derived here, from the Chebyshev-type bound `Nat.sum_primesLE_log_div_le`. Bounds of this
+kind (`∑_{p ∣ W} log p / p ≪ log D₀`) are used in J. Maynard, *Small gaps between primes*,
+Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3), Section 6, (6.8). -/
 theorem sum_primeFactors_log_div_le {n : ℕ} (hn : 1 ≤ n) :
     ∑ p ∈ n.primeFactors, Real.log p / p ≤
       20 * (1 + Real.log (1 + Real.log ((n : ℝ) + 1))) := by
@@ -209,8 +213,12 @@ theorem sum_primeFactors_log_div_le {n : ℕ} (hn : 1 ≤ n) :
   linarith
 
 /-- **Upper bound for `n / φ n`.** For every `n ≥ 1`,
-`n / φ n ≤ e ^ 200 (1 + log (1 + log (n + 1))) ^ 98` (compare Hardy and Wright,
-Theorem 328, which gives the sharp `n / φ n ≤ (e ^ γ + o(1)) log log n`). -/
+`n / φ n ≤ e ^ 200 (1 + log (1 + log (n + 1))) ^ 98`.
+
+Source: derived here, by an explicit-constant form of Mertens' bound `∑_{p ≤ y} 1 / p ≪ log log y`
+(F. Mertens, J. Reine Angew. Math. 78 (1874); G. H. Hardy and E. M. Wright, *An Introduction to
+the Theory of Numbers*, Theorem 427). Hardy and Wright, Theorem 328, give the sharp order
+`n / φ n ≤ (e ^ γ + o(1)) log log n`. -/
 theorem self_div_totient_le {n : ℕ} (hn : 1 ≤ n) :
     (n : ℝ) / n.totient ≤
       Real.exp 200 * (1 + Real.log (1 + Real.log ((n : ℝ) + 1))) ^ 98 := by
@@ -227,7 +235,10 @@ theorem self_div_totient_le {n : ℕ} (hn : 1 ≤ n) :
     linarith
   -- `n / φ n = ∏ (1 + 1 / (p - 1)) ≤ exp (2 ∑ 1 / p)`
   have hprod : (n : ℝ) / n.totient = ∏ p ∈ n.primeFactors, (1 + 1 / ((p : ℝ) - 1)) := by
-    have h := totient_div_self_eq_prod hn0
+    have h : (n.totient : ℝ) / n = ∏ p ∈ n.primeFactors, (1 - 1 / (p : ℝ)) := by
+      have h' : (n.totient : ℝ) = n * ∏ p ∈ n.primeFactors, (1 - 1 / (p : ℝ)) := by
+        simpa [one_div] using congrArg (fun q : ℚ ↦ (q : ℝ)) (Nat.totient_eq_mul_prod_factors n)
+      rw [h', mul_div_cancel_left₀ _ (by exact_mod_cast hn0)]
     rw [show (n : ℝ) / n.totient = ((n.totient : ℝ) / n)⁻¹ by rw [inv_div], h,
       ← prod_inv_distrib]
     refine prod_congr rfl fun p hp ↦ ?_
@@ -285,21 +296,11 @@ theorem self_div_totient_le {n : ℕ} (hn : 1 ≤ n) :
           ← Real.log_pow, Real.exp_log (by positivity)]
 
 /-- **Upper bound for `n / φ n`**, existential form: there are `C` and `c : ℕ` such that
-`n / φ n ≤ C (1 + log (1 + log (n + 1))) ^ c` for all `n ≥ 1`. -/
+`n / φ n ≤ C (1 + log (1 + log (n + 1))) ^ c` for all `n ≥ 1`.
+
+Source: derived here, from `self_div_totient_le`. -/
 theorem exists_self_div_totient_le : ∃ (C : ℝ) (c : ℕ), ∀ n : ℕ, 1 ≤ n →
     (n : ℝ) / n.totient ≤ C * (1 + Real.log (1 + Real.log ((n : ℝ) + 1))) ^ c :=
   ⟨Real.exp 200, 98, fun _ hn ↦ self_div_totient_le hn⟩
-
-/-- **Sum of `log p / p` over the prime factors of `n`**, existential form: there is `C` with
-`∑_{p ∣ n} log p / p ≤ C (1 + log (1 + log (n + 1)))` for all `n ≥ 1`. -/
-private theorem exists_sum_primeFactors_log_div_le : ∃ C : ℝ, ∀ n : ℕ, 1 ≤ n →
-    ∑ p ∈ n.primeFactors, Real.log p / p ≤ C * (1 + Real.log (1 + Real.log ((n : ℝ) + 1))) :=
-  ⟨20, fun _ hn ↦ sum_primeFactors_log_div_le hn⟩
-
-/-- **Mertens-type upper bound**, existential form: there is `C` with
-`∑_{p ≤ y} 1 / p ≤ C log log y + C` for all real `y ≥ 3`. -/
-private theorem exists_sum_primesLE_inv_le_log_log : ∃ C : ℝ, ∀ y : ℝ, 3 ≤ y →
-    ∑ p ∈ Nat.primesLE ⌊y⌋₊, (1 : ℝ) / p ≤ C * Real.log (Real.log y) + C :=
-  ⟨49, fun _ hy ↦ sum_primesLE_inv_le_log_log hy⟩
 
 end MathlibExt.NumberTheory.MaynardSieve
