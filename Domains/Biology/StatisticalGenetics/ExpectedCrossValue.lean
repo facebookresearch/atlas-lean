@@ -53,6 +53,9 @@ parents' genotype matrices.
   probability that $g^3$ carries only desirable alleles is the predicted cross value.
 * `expectedCrossValue_eq` (Remark 1) and `expectedCrossValue_half` (Theorem 1): the closed forms
   of the expected cross value.
+* `inheritanceDist_ne_zero_coord`: $\varphi_i(r)$ is the probability that $J_i \ne J_0$, that is,
+  of an odd number of switches before locus $i$; `integral_crossGamete_apply`: the mean of one
+  allele of $g^3$, from which `expectedCrossValue_eq` follows by summing over the loci.
 
 ## Implementation notes
 

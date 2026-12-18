@@ -71,8 +71,8 @@ example (r : Fin 2 → I) (hr : ∀ k, (r k : ℝ) = 0) (i : Fin 3) :
 
 /-! ### The hypotheses of `crossValues_of_iIndepFun` are satisfiable
 
-On the product of three copies of `𝓘(r, α₀)`, the three coordinates are independent random
-vectors with law `𝓘(r, α₀)`. -/
+On the product of three copies of the inheritance distribution, the three coordinates are
+independent random vectors with that law. -/
 
 section Witness
 
