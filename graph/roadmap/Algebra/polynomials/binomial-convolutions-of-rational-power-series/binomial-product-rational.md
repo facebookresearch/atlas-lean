@@ -1,6 +1,6 @@
 # Binomial products of proper rational series
 
-Let $K$ be a field of characteristic $0$, let
+Let $K$ be a field, let
 $\alpha_1, \dots, \alpha_m, \beta_1, \dots, \beta_n \in K$, not necessarily distinct or nonzero,
 and let $R$, $S$ be polynomials over $K$ with $\deg R < m$ and $\deg S < n$. If $A$, $B$ are power
 series over $K$ with $A(x) \prod_{i=1}^m (1 - \alpha_i x) = R(x)$ and
