@@ -23,7 +23,8 @@ A proof requires establishing the following algebraic-topology prerequisites bef
 
 1. **Stiefel–Whitney classes of real vector bundles:** Construction and axioms of $w_k(E) \in H^k(M; \mathbb{Z}/2\mathbb{Z})$, including characterization of orientability by $w_1(E) = 0$.
 2. **Čech cohomology of principal bundles and comparison with singular cohomology:** The nonabelian Čech exact sequence $H^1(M; \mathbb{Z}/2\mathbb{Z}) \to H^1(M; \mathrm{Spin}(n)) \to H^1(M; \mathrm{SO}(n)) \xrightarrow{\delta} H^2(M; \mathbb{Z}/2\mathbb{Z})$ attached to $1 \to \mathbb{Z}/2\mathbb{Z} \to \mathrm{Spin}(n) \to \mathrm{SO}(n) \to 1$, together with the Čech-to-singular isomorphism on paracompact manifolds.
-3. **Identification of $\delta$ with $w_2$:** Verification on the universal bundle over $B\mathrm{SO}(n)$ (using $\pi_1(\mathrm{SO}(n)) = \mathbb{Z}/2\mathbb{Z}$ for $n \ge 3$, while for $n = 2$ the cover $\mathrm{Spin}(2) \to \mathrm{SO}(2)$ is $z \mapsto z^2$ and $\delta = c_1 \bmod 2 = w_2$) that $\delta([P_{\mathrm{SO}(n)}(M)]) = w_2(TM)$.
+3. **Rank one:** For $n=1$, use $\mathrm{SO}(1)=\{1\}$ and $\mathrm{Spin}(1)=\{1,-1\}$. Check that the obstruction vanishes and classify the lifts by sign-valued Čech $1$-cocycles modulo coboundaries, giving the $H^1(M;\mathbb Z/2\mathbb Z)$-torsor for the fixed orientation.
+4. **Identification of $\delta$ with $w_2$:** For $n\ge 2$, verification on the universal bundle over $B\mathrm{SO}(n)$ (using $\pi_1(\mathrm{SO}(n)) = \mathbb{Z}/2\mathbb{Z}$ for $n \ge 3$, while for $n = 2$ the cover $\mathrm{Spin}(2) \to \mathrm{SO}(2)$ is $z \mapsto z^2$ and $\delta = c_1 \bmod 2 = w_2$) that $\delta([P_{\mathrm{SO}(n)}(M)]) = w_2(TM)$.
 
 ## Depends on
 
@@ -32,6 +33,7 @@ A proof requires establishing the following algebraic-topology prerequisites bef
 ## Proof depends on
 
 - [Spin structure on an oriented Riemannian manifold](spin-structure-on-oriented-riemannian-manifold.md)
+- [Spin in dimension one](../pin-spin-and-spin-c-groups/spin-in-dimension-one.md)
 - [The fundamental group of the rotation group](../pin-spin-and-spin-c-groups/fundamental-group-of-rotations.md)
 - [The spin circle and the squaring map](../pin-spin-and-spin-c-groups/spin-circle-and-squaring.md)
 
@@ -40,3 +42,4 @@ A proof requires establishing the following algebraic-topology prerequisites bef
 - H. B. Lawson and M.-L. Michelsohn, [*Spin Geometry*](https://doi.org/10.1515/9781400883912), Princeton University Press, 1989, Ch. II (pp. 77–165).
 - T. Friedrich, [*Dirac Operators in Riemannian Geometry*](https://doi.org/10.1090/gsm/025), Graduate Studies in Mathematics 25, AMS, 2000, Ch. 2.
 - A. Haefliger, *Sur l'extension du groupe structural d'un espace fibré*, Comptes Rendus Acad. Sci. Paris 243 (1956), 558–560.
+- K. Wernli, [*Lecture notes on spin geometry*](https://arxiv.org/pdf/1911.09766v1), arXiv:1911.09766v1 (2019), §2.3, Definition 2.3.14, Theorems 2.3.15–2.3.16 and (2.86), pp. 66–67, for the obstruction cocycle and the action by sign cocycles.

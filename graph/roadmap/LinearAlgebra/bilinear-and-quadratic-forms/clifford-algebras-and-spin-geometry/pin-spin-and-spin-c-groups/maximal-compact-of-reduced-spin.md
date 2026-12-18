@@ -22,6 +22,8 @@ in each pair are scalar Clifford units. This includes $p=q=1$.
 
 ## Proof depends on
 
+- [Block rotations in the identity component of an orthogonal group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/maximal-compact-block-rotations.md)
+- [Maximal compact preimage under a finite Lie group cover](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/maximal-compact-preimage-under-a-finite-lie-cover.md)
 - [Double covers by Spin and reduced Spin](pin-and-spin-double-cover-exact-sequences.md)
 - [Spin in dimension one](spin-in-dimension-one.md)
 - [Compactness of the Euclidean spin group](compactness-of-euclidean-spin.md)
@@ -30,7 +32,7 @@ in each pair are scalar Clifford units. This includes $p=q=1$.
 
 ## Expansion
 
-Separate the maximal compact subgroup of the identity component of the orthogonal group, its inverse image under a finite cover, and the kernel of the product of the two compact spin factors. Treat the split plane separately.
+For $p+q\ge3$ verify the connected semisimple finite-cover hypotheses, then identify the inverse image of the maximal compact block subgroup and the kernel of the product of compact spin factors. For $p=q=1$ use the separate cover $\mathbb R^\times\to\mathbb R_{>0}$, $u\mapsto u^2$, with compact kernel $\{1,-1\}$.
 
 ## Sources
 

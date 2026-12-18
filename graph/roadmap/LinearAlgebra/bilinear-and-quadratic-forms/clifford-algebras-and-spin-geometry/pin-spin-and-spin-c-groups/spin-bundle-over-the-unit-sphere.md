@@ -18,13 +18,14 @@ $\mathrm{Spin}(n-1)$ acting on the orthogonal complement of $e_1$.
 
 ## Proof depends on
 
+- [Local triviality over a closed subgroup quotient](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/bundle-of-a-linear-lie-group-over-a-closed-subgroup-quotient.md)
 - [Double covers by Spin and reduced Spin](pin-and-spin-double-cover-exact-sequences.md)
 - [Reflections from Clifford vectors](../clifford-structure-and-classification/twisted-adjoint-representation-and-reflections.md)
 - [Generation by reflections](../clifford-structure-and-classification/cartan-dieudonne-reflection-generation.md)
 
 ## Expansion
 
-Separate transitivity, the stabilizer in the even Clifford algebra, and the local sections of the quotient by a closed Lie subgroup.
+Identify the stabilizer of $e_1$ as the closed subgroup $\mathrm{Spin}(n-1)$ and use transitivity to identify the quotient with the sphere. Apply the local triviality theorem to this quotient of a linear Lie group.
 
 ## Sources
 

@@ -19,13 +19,14 @@ for all $g\in G$, $k\in K$ and $t\in[0,1]$.
 
 ## Proof depends on
 
+- [Global Cartan product for linear reductive Lie groups](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/global-cartan-product-for-linear-reductive-lie-groups.md)
 - [A maximal compact subgroup of the reduced spin group](maximal-compact-of-reduced-spin.md)
 - [Lie algebra of the spin group](spin-lie-algebra-bivector-identification.md)
 - [Double covers by Spin and reduced Spin](pin-and-spin-double-cover-exact-sequences.md)
 
 ## Expansion
 
-Isolate the global Cartan decomposition for linear reductive groups, including the condition on the split centre. Check it for the finite spin cover in dimension at least three and for the real multiplicative group in the split plane.
+For $p+q\ge3$ verify linearity, semisimplicity and finiteness of the centre, so there is no nontrivial split central factor. Contract the vector coordinate of the global Cartan product. For $p=q=1$ work separately in $\mathbb R^\times$ with its sign and logarithmic modulus coordinates.
 
 ## Sources
 
