@@ -1155,9 +1155,7 @@ theorem evalF_wellDefined {α : Type*} {p : ℕ} {qmin qmax : ℤ}
     (h : evalF p qmin qmax valI e = some K) : e.WellDefined valI = true := by
   revert K h
   induction e with
-  | var a =>
-      intro K h
-      rfl
+  | var a
   | const q =>
       intro K h
       rfl
@@ -1170,40 +1168,8 @@ theorem evalF_wellDefined {α : Type*} {p : ℕ} {qmin qmax : ℤ}
           obtain rfl := (by simpa [evalF, hI] using h)
           have hw := ih hI
           simpa [RatInterval.Expr.WellDefined] using hw
-  | add e₁ e₂ ih₁ ih₂ =>
-      intro K h
-      cases hA : evalF p qmin qmax valI e₁ with
-      | none =>
-          simp [evalF, hA] at h
-      | some A =>
-          rw [evalF, hA] at h
-          change Option.bind _ _ = _ at h
-          rw [Option.bind_some] at h
-          cases hB : evalF p qmin qmax valI e₂ with
-          | none =>
-              simp [hB] at h
-          | some B =>
-              simp [hB] at h
-              have hw1 := ih₁ hA
-              have hw2 := ih₂ hB
-              simp [RatInterval.Expr.WellDefined, hw1, hw2]
-  | sub e₁ e₂ ih₁ ih₂ =>
-      intro K h
-      cases hA : evalF p qmin qmax valI e₁ with
-      | none =>
-          simp [evalF, hA] at h
-      | some A =>
-          rw [evalF, hA] at h
-          change Option.bind _ _ = _ at h
-          rw [Option.bind_some] at h
-          cases hB : evalF p qmin qmax valI e₂ with
-          | none =>
-              simp [hB] at h
-          | some B =>
-              simp [hB] at h
-              have hw1 := ih₁ hA
-              have hw2 := ih₂ hB
-              simp [RatInterval.Expr.WellDefined, hw1, hw2]
+  | add e₁ e₂ ih₁ ih₂
+  | sub e₁ e₂ ih₁ ih₂
   | mul e₁ e₂ ih₁ ih₂ =>
       intro K h
       cases hA : evalF p qmin qmax valI e₁ with

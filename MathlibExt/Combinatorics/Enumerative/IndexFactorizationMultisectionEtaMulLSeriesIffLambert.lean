@@ -110,34 +110,29 @@ private theorem dirichlet_side_iff (a b : ℕ → ℂ) (C K : ℝ)
   have habs_conv : LSeries.abscissaOfAbsConv
       (LSeries.convolution (fun n : ℕ => (-1 : ℂ) ^ (n + 1)) a) < ⊤ :=
     lt_of_le_of_lt (LSeries.abscissaOfAbsConv_convolution_le _ _) (max_lt_iff.mpr ⟨habs_c, habs_a⟩)
+  have hconv_eq : ∀ s : ℝ, max (K + 2) 1 < s →
+      LSeries (LSeries.convolution (fun n : ℕ => (-1 : ℂ) ^ (n + 1)) a) (s : ℂ) =
+        LSeries (fun n : ℕ => (-1 : ℂ) ^ (n + 1)) s * LSeries a s := by
+    intro s hs
+    have hs1 : (1 : ℝ) < s := lt_of_le_of_lt (le_max_right _ _) hs
+    have hsK : K + 1 < s := by
+      have hle : K + 2 ≤ max (K + 2) 1 := le_max_left _ _
+      linarith
+    have hsum_c : LSeriesSummable (fun n : ℕ => (-1 : ℂ) ^ (n + 1)) (s : ℂ) :=
+      lseriesSummable_eta (by rw [Complex.ofReal_re]; exact hs1)
+    have hsum_a : LSeriesSummable a (s : ℂ) :=
+      lseriesSummable_of_growth a C K (by rw [Complex.ofReal_re]; exact hsK) ha
+    exact LSeries_convolution' hsum_c hsum_a
   constructor
   · intro h n hn
     refine LSeries.eq_of_LSeries_eventually_eq habs_conv habs_b ?_ hn
     refine Filter.Eventually.mono (Filter.eventually_gt_atTop (max (K + 2) 1)) (fun s hs => ?_)
-    have hs1 : (1 : ℝ) < s := lt_of_le_of_lt (le_max_right _ _) hs
-    have hsK : K + 1 < s := by
-      have hle : K + 2 ≤ max (K + 2) 1 := le_max_left _ _
-      linarith
-    have hsum_c : LSeriesSummable (fun n : ℕ => (-1 : ℂ) ^ (n + 1)) (s : ℂ) :=
-      lseriesSummable_eta (by rw [Complex.ofReal_re]; exact hs1)
-    have hsum_a : LSeriesSummable a (s : ℂ) :=
-      lseriesSummable_of_growth a C K (by rw [Complex.ofReal_re]; exact hsK) ha
-    have hconv := LSeries_convolution' hsum_c hsum_a
     change LSeries (LSeries.convolution (fun n : ℕ => (-1 : ℂ) ^ (n + 1)) a) (s : ℂ) =
       LSeries b (s : ℂ)
-    rw [hconv]
+    rw [hconv_eq s hs]
     exact h s hs
   · intro hdiv s hs
-    have hs1 : (1 : ℝ) < s := lt_of_le_of_lt (le_max_right _ _) hs
-    have hsK : K + 1 < s := by
-      have hle : K + 2 ≤ max (K + 2) 1 := le_max_left _ _
-      linarith
-    have hsum_c : LSeriesSummable (fun n : ℕ => (-1 : ℂ) ^ (n + 1)) (s : ℂ) :=
-      lseriesSummable_eta (by rw [Complex.ofReal_re]; exact hs1)
-    have hsum_a : LSeriesSummable a (s : ℂ) :=
-      lseriesSummable_of_growth a C K (by rw [Complex.ofReal_re]; exact hsK) ha
-    have hconv := LSeries_convolution' hsum_c hsum_a
-    rw [← hconv]
+    rw [← hconv_eq s hs]
     exact LSeries_congr (fun {n} hn => hdiv n hn) _
 
 open scoped Classical Topology in
@@ -536,6 +531,21 @@ private lemma lambertFiber_tsum (a : ℕ → ℂ) (x : ℝ) (m : ℕ) :
       simp only [LSeries.convolution_def]
     rw [hsum, hfactor, hconv]
 
+/-- For `0 < x < 1` and `a` with `‖a n‖ ≤ C * n ^ K` for all `n ≥ 1`, the
+convolution power series `∑ (η ⋆ a)(m) x^m` (over all `m : ℕ`, with
+`η n = (-1)^(n+1)`) has sum equal to the Lambert double sum
+`∑' p, lambertDouble a x p`, obtained by regrouping the double sum along the fibres
+of `lambertFiberMap`. -/
+private lemma lambertConv_hasSum (a : ℕ → ℂ) (C K : ℝ) (x : ℝ)
+    (ha : ∀ n : ℕ, 1 ≤ n → ‖a n‖ ≤ C * (n : ℝ) ^ K)
+    (hx0 : 0 < x) (hx1 : x < 1) :
+    HasSum
+      (fun m : ℕ => (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a m)
+        * (x:ℂ)^m)
+      (∑' p : ℕ × ℕ, lambertDouble a x p) :=
+  ((lambertDouble_summable a C K x ha hx0 hx1).hasSum.tsum_fiberwise lambertFiberMap).congr_fun
+    (fun m => (lambertFiber_tsum a x m).symm)
+
 /-- The Lambert side regroups into Dirichlet convolution coefficients. -/
 private lemma lambert_eq_conv_tsum (a : ℕ → ℂ) (C K : ℝ) (x : ℝ)
     (ha : ∀ n : ℕ, 1 ≤ n → ‖a n‖ ≤ C * (n : ℝ) ^ K)
@@ -547,12 +557,7 @@ private lemma lambert_eq_conv_tsum (a : ℕ → ℂ) (C K : ℝ) (x : ℝ)
   have hF : Summable (lambertDouble a x) :=
     lambertDouble_summable a C K x ha hx0 hx1
   have hprod := lambertDouble_tsum_prod a x hx0 hx1 hF
-  have hfib := hF.hasSum.tsum_fiberwise lambertFiberMap
-  have hG : HasSum
-      (fun m : ℕ => (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a m)
-        * (x:ℂ)^m)
-      (∑' p : ℕ × ℕ, lambertDouble a x p) :=
-    hfib.congr_fun (fun m => (lambertFiber_tsum a x m).symm)
+  have hG := lambertConv_hasSum a C K x ha hx0 hx1
   have htsum : (∑' m : ℕ, (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a m)
       * (x:ℂ)^m)
       = (∑' p : ℕ × ℕ, lambertDouble a x p) :=
@@ -579,15 +584,8 @@ private lemma lambertConvShift_summable (a : ℕ → ℂ) (C K : ℝ) (x : ℝ)
     (ha : ∀ n : ℕ, 1 ≤ n → ‖a n‖ ≤ C * (n : ℝ) ^ K)
     (hx0 : 0 < x) (hx1 : x < 1) :
     Summable (fun n : ℕ => (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1))
-      a (n+1)) * (x:ℂ)^(n+1)) := by
-  have hF : Summable (lambertDouble a x) :=
-    lambertDouble_summable a C K x ha hx0 hx1
-  have hfib := hF.hasSum.tsum_fiberwise lambertFiberMap
-  have hG : Summable
-      (fun m : ℕ => (LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a m)
-        * (x:ℂ)^m) :=
-    (hfib.congr_fun (fun m => (lambertFiber_tsum a x m).symm)).summable
-  exact (summable_nat_add_iff 1).mpr hG
+      a (n+1)) * (x:ℂ)^(n+1)) :=
+  (summable_nat_add_iff 1).mpr (lambertConv_hasSum a C K x ha hx0 hx1).summable
 
 /-- The `b` power series is summable on `(0, 1)`. -/
 private lemma lambertBShift_summable (b : ℕ → ℂ) (C K : ℝ) (x : ℝ)
@@ -609,79 +607,27 @@ private lemma lambertDiff_summable_half (a b : ℕ → ℂ) (C K : ℝ)
     (hb : ∀ n : ℕ, 1 ≤ n → ‖b n‖ ≤ C * (n : ℝ) ^ K) :
     Summable (fun n : ℕ => ‖(LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1))
       a (n+1)) - b (n+1)‖ * ((1/2:ℝ)^n)) := by
-  have hC : 0 ≤ C := growth_const_nonneg a C K ha
-  have hF0 : Summable (lambertDouble a (1/2)) :=
-    lambertDouble_summable a C K (1/2) ha (by norm_num) (by norm_num)
-  have hfibN : HasSum
-      (fun m : ℕ => ∑' (p : ↥(lambertFiberMap ⁻¹' {m})),
-        ‖lambertDouble a (1/2) ↑p‖)
-      (∑' p : ℕ × ℕ, ‖lambertDouble a (1/2) p‖) :=
-    hF0.norm.hasSum.tsum_fiberwise lambertFiberMap
-  have hle : ∀ m : ℕ, ‖LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a m‖
-      * ((1/2:ℝ)^m)
-      ≤ ∑' (p : ↥(lambertFiberMap ⁻¹' {m})),
-        ‖lambertDouble a (1/2) ↑p‖ := by
-    intro m
-    have hsubm : Summable
-        (fun p : ↥(lambertFiberMap ⁻¹' {m}) => ‖lambertDouble a (1/2) ↑p‖) :=
-      (hF0.subtype _).norm
-    calc ‖LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a m‖ * ((1/2:ℝ)^m)
-        = ‖(LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a m)
-          * (((1/2:ℝ):ℂ)^m)‖ := by
-          rw [norm_mul, norm_pow, Complex.norm_of_nonneg (by norm_num)]
-      _ = ‖∑' (p : ↥(lambertFiberMap ⁻¹' {m})), lambertDouble a (1/2) ↑p‖ := by
-          rw [lambertFiber_tsum a (1/2) m]
-      _ ≤ ∑' (p : ↥(lambertFiberMap ⁻¹' {m})),
-          ‖lambertDouble a (1/2) ↑p‖ :=
-          norm_tsum_le_tsum_norm hsubm
-  have hEfull : Summable (fun m : ℕ => ‖LSeries.convolution
-      (fun n : ℕ => (-1:ℂ)^(n+1)) a m‖ * ((1/2:ℝ)^m)) :=
-    hfibN.summable.of_nonneg_of_le
-      (fun m => mul_nonneg (norm_nonneg _) (pow_nonneg (by norm_num) _))
-      (fun m => hle m)
   have hEshift0 : Summable (fun n : ℕ => ‖LSeries.convolution
       (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)‖ * ((1/2:ℝ)^(n+1))) :=
-    (summable_nat_add_iff 1).mpr hEfull
-  have hEshift : Summable (fun n : ℕ => ‖LSeries.convolution
-      (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)‖ * ((1/2:ℝ)^n)) := by
-    have h2C := hEshift0.mul_left 2
-    refine h2C.of_nonneg_of_le
-      (fun n => mul_nonneg (norm_nonneg _) (pow_nonneg (by norm_num) _))
-      (fun n => ?_)
-    have h2n : ((1/2:ℝ)^n) = 2 * ((1/2:ℝ)^(n+1)) := by rw [pow_succ]; ring
-    have heq : ‖LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)‖
-        * ((1/2:ℝ)^n)
-        = 2 * (‖LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)‖
-          * ((1/2:ℝ)^(n+1))) := by
-      rw [h2n]; ring
-    exact le_of_eq heq
-  have hbT : Summable (fun n : ℕ => ‖b (n+1)‖ * ((1/2:ℝ)^n)) := by
-    have hbound := summable_rpow_mul_geometric C K (1/2) hC (by norm_num)
-      (by norm_num)
-    have h2C : Summable
-        (fun n : ℕ => 2 * (C * ((((n+1:ℕ):ℝ)^K)) * (1/2)^(n+1))) :=
-      hbound.mul_left 2
-    refine h2C.of_nonneg_of_le
-      (fun n => mul_nonneg (norm_nonneg _) (pow_nonneg (by norm_num) _))
-      (fun n => ?_)
-    have h2n : ((1/2:ℝ)^n) = 2 * ((1/2:ℝ)^(n+1)) := by rw [pow_succ]; ring
-    have hble : ‖b (n+1)‖ * (1/2)^n ≤ (C * (((n+1:ℕ):ℝ)^K)) * (1/2)^n :=
-      mul_le_mul_of_nonneg_right (hb _ (Nat.le_add_left 1 n))
-        (pow_nonneg (by norm_num) _)
-    calc ‖b (n+1)‖ * (1/2)^n ≤ (C * (((n+1:ℕ):ℝ)^K)) * (1/2)^n := hble
-      _ = 2 * (C * (((n+1:ℕ):ℝ)^K) * (1/2)^(n+1)) := by rw [h2n]; ring
-  have hadd := hEshift.add hbT
-  refine hadd.of_nonneg_of_le
+    (lambertConvShift_summable a C K (1/2) ha (by norm_num) (by norm_num)).norm.congr
+      (fun n => by rw [norm_mul, norm_pow, Complex.norm_of_nonneg (by norm_num)])
+  have hbT : Summable (fun n : ℕ => ‖b (n+1)‖ * ((1/2:ℝ)^(n+1))) :=
+    (lambertBShift_summable b C K (1/2) hb (by norm_num) (by norm_num)).norm.congr
+      (fun n => by rw [norm_mul, norm_pow, Complex.norm_of_nonneg (by norm_num)])
+  -- Multiply by `1/2` so the weights become `(1/2)^(n+1)`, matching `hEshift0` and `hbT`.
+  rw [← summable_mul_right_iff (by norm_num : (1/2:ℝ) ≠ 0)]
+  simp_rw [mul_assoc, ← pow_succ]
+  refine (hEshift0.add hbT).of_nonneg_of_le
     (fun n => mul_nonneg (norm_nonneg _) (pow_nonneg (by norm_num) _))
     (fun n => ?_)
   calc ‖(LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)) - b (n+1)‖
-      * (1/2)^n
+      * (1/2)^(n+1)
       ≤ (‖LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)‖
-        + ‖b (n+1)‖) * (1/2)^n :=
+        + ‖b (n+1)‖) * (1/2)^(n+1) :=
         mul_le_mul_of_nonneg_right (norm_sub_le _ _)
           (pow_nonneg (by norm_num) _)
     _ = ‖LSeries.convolution (fun n : ℕ => (-1:ℂ)^(n+1)) a (n+1)‖
-        * (1/2)^n + ‖b (n+1)‖ * (1/2)^n := by ring
+        * (1/2)^(n+1) + ‖b (n+1)‖ * (1/2)^(n+1) := by ring
 
 /-- The Lambert side holds exactly when the Dirichlet convolution coefficients match. -/
 private theorem lambert_side_iff (a b : ℕ → ℂ) (C K : ℝ)

@@ -262,44 +262,24 @@ private theorem false_of_no_progression (k : ℕ) (c : ℕ → Fin 3)
       refine ⟨i, hi, fun t => ?_⟩
       simpa only [Nat.add_zero] using hwalk t 0 hm
     · exact ⟨0, by simpa only [Nat.zero_mul, Nat.add_zero] using hG⟩
-  have hmove (i : ℕ) (hi : 0 < i) (hG : RunG i)
-      (z : ℕ) (hz : 0 < z) (hcz : c z = B) :
-      ∃ q : ℕ, RunG (i + z ^ k + q * a) :=
-    hrestore (i + z ^ k) (by omega) (hshiftG i hi hG z hz hcz)
-  obtain ⟨q₀, hq₀⟩ := hrestore x₀ hx₀ hblock₀
-  let x := x₀ + q₀ * a
-  have hx : 0 < x := by dsimp [x]; omega
-  have hxG : RunG x := hq₀
-  have hwalk (u v : ℕ) : ∃ q : ℕ, RunG (x + u * i₁ ^ k + v * i₂ ^ k + q * a) := by
-    induction v with
-    | zero =>
-      simp only [Nat.zero_mul, Nat.add_zero]
-      induction u with
-      | zero => exact ⟨0, by simpa only [Nat.zero_mul, Nat.add_zero] using hxG⟩
-      | succ u ih =>
-        obtain ⟨q, hq⟩ := ih
-        obtain ⟨r, hr⟩ := hmove (x + u * i₁ ^ k + q * a) (by omega) hq i₁ hi₁ hc₁
-        exact ⟨q + r, by simpa only [Nat.succ_mul, Nat.add_mul, Nat.add_assoc,
-          Nat.add_comm, Nat.add_left_comm] using hr⟩
-    | succ v ih =>
-      obtain ⟨q, hq⟩ := ih
-      obtain ⟨r, hr⟩ := hmove (x + u * i₁ ^ k + v * i₂ ^ k + q * a)
-        (by omega) hq i₂ hi₂ hc₂
-      exact ⟨q + r, by simpa only [Nat.succ_mul, Nat.add_mul, Nat.add_assoc,
-        Nat.add_comm, Nat.add_left_comm] using hr⟩
-  obtain ⟨N, hN⟩ := exists_forall_gcd_dvd_eq_add_mul (i₁ ^ k) (i₂ ^ k)
-    (Nat.pow_pos hi₁) (Nat.pow_pos hi₂)
-  have hNa : N + 1 ≤ (N + 1) * a := by
-    simpa using Nat.mul_le_mul_left (N + 1) (show 1 ≤ a by omega)
-  obtain ⟨u, v, huv⟩ := hN (1 + (N + 1) * a) (by omega)
-    (by simp [(hcop.pow k k).gcd_eq_one])
-  obtain ⟨q, hq⟩ := hwalk u v
-  have heq : x + u * i₁ ^ k + v * i₂ ^ k + q * a = x + (N + 1 + q) * a + 1 := by
-    rw [Nat.add_assoc x (u * i₁ ^ k) (v * i₂ ^ k), ← huv]
-    simp only [Nat.add_mul, Nat.one_mul]
-    omega
+  have hmove (z : ℕ) (hz : 0 < z) (hcz : c z = B) (i : ℕ) (hi : 0 < i)
+      (h : ∃ q : ℕ, RunG (i + q * a)) : ∃ q : ℕ, RunG (i + z ^ k + q * a) := by
+    obtain ⟨q, hq⟩ := h
+    obtain ⟨r, hr⟩ := hrestore (i + q * a + z ^ k) (by omega)
+      (hshiftG (i + q * a) (by omega) hq z hz hcz)
+    have heq : i + q * a + z ^ k + r * a = i + z ^ k + (q + r) * a := by
+      rw [Nat.add_mul]
+      omega
+    exact ⟨q + r, heq ▸ hr⟩
+  obtain ⟨s, hs, htail⟩ := tail_of_coprime_shifts (fun i => ∃ q : ℕ, RunG (i + q * a))
+    (i₁ ^ k) (i₂ ^ k) (Nat.pow_pos hi₁) (Nat.pow_pos hi₂) (hcop.pow k k)
+    ⟨x₀, hx₀, hrestore x₀ hx₀ hblock₀⟩ (hmove i₁ hi₁ hc₁) (hmove i₂ hi₂ hc₂)
+  obtain ⟨q₀, hq₀⟩ := htail 0
+  obtain ⟨q₁, hq₁⟩ := htail (q₀ * a + 1)
+  have heq : s + (q₀ * a + 1) + q₁ * a = s + q₀ * a + q₁ * a + 1 := by omega
   have hgap : ∃ n i : ℕ, 0 < i ∧ Block i ∧ Block (i + n * a + 1) :=
-    ⟨N + 1 + q, x, hx, Or.inr hxG, Or.inr (heq ▸ hq)⟩
+    ⟨q₁, s + q₀ * a, by omega, Or.inr (by simpa only [Nat.add_zero] using hq₀),
+      Or.inr (heq ▸ hq₁)⟩
   generalize hn : Nat.find hgap = n at *
   have hpair := Nat.find_spec hgap
   rw [hn] at hpair
