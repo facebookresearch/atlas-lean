@@ -4,7 +4,7 @@ Fix a first-order graph sentence of quantifier rank $q$ and a width bound $w$. W
 
 ## Idea
 
-The source's idea (Dreier and Toruńczyk): Think of a partially built graph as a record of the vertex pairs whose adjacency has been decided. A path through these pairs can use a known non-edge just as it can use a known edge. The width bound limits how many parts a vertex sees along short paths of this kind. Keep the vertex’s logical type using just the names of those parts. A resolve operation may bring new names within reach; the locality theorem explains how to recover the information needed for the update without increasing the quantifier rank. The cubic bound comes from at most quadratically much work per operation and linearly many effective operations for fixed width.
+The source's idea (Dreier and Toruńczyk) (not read; unverified): Think of a partially built graph as a record of the vertex pairs whose adjacency has been decided. A path through these pairs can use a known non-edge just as it can use a known edge. The width bound limits how many parts a vertex sees along short paths of this kind. Keep the vertex’s logical type using just the names of those parts. A resolve operation may bring new names within reach; the locality theorem explains how to recover the information needed for the update without increasing the quantifier rank. The cubic bound comes from at most quadratically much work per operation and linearly many effective operations for fixed width.
 
 ## Statements
 

@@ -79,6 +79,20 @@ theorem mem_inertia_of_forall_smul_sub_pow_mem
   rw [hgoal]
   exact Q.sub_mem h1 h2
 
+/-- If `g x - x ^ q ∈ I` for every `x`, then for every `n` and `x` the
+`n`-th iterate satisfies `g^[n] x - x ^ q ^ n ∈ I`. -/
+private theorem iterate_sub_pow_pow_mem (I : Ideal S) {g : S → S} {q : ℕ}
+    (hg : ∀ x : S, g x - x ^ q ∈ I) :
+    ∀ (n : ℕ) (x : S), g^[n] x - x ^ q ^ n ∈ I := by
+  have hmk : Function.Semiconj (Ideal.Quotient.mk I) g (fun y : S ⧸ I => y ^ q) := by
+    intro x
+    show Ideal.Quotient.mk I (g x) = Ideal.Quotient.mk I x ^ q
+    rw [← map_pow, Ideal.Quotient.eq]
+    exact hg x
+  intro n x
+  apply Ideal.Quotient.eq.mp
+  simpa only [pow_iterate, map_pow] using (hmk.iterate_right n) x
+
 end Ideal
 
 namespace AlgHom.IsArithFrobAt
@@ -91,28 +105,9 @@ if `φ x - x ^ q ∈ Q` for all `x`, then `(φ ^ f) x - x ^ q ^ f ∈ Q`. -/
 theorem pow_apply_sub_pow_mem (h : φ.IsArithFrobAt Q) :
     ∀ (f : ℕ) (x : S),
       (φ ^ f) x - x ^ (Nat.card (R ⧸ Q.under R)) ^ f ∈ Q := by
-  intro f
-  induction f with
-  | zero =>
-    intro x
-    simp
-  | succ n ih =>
-    intro x
-    have e1 : (φ ^ (n + 1)) x = (φ ^ n) (φ x) := by
-      rw [pow_succ, AlgHom.mul_apply]
-    have e2 : x ^ (Nat.card (R ⧸ Q.under R)) ^ (n + 1)
-        = (x ^ Nat.card (R ⧸ Q.under R)) ^ (Nat.card (R ⧸ Q.under R)) ^ n := by
-      rw [pow_succ, mul_comm, pow_mul]
-    rw [e1, e2]
-    have h1 := ih (φ x)
-    have h2 := Ideal.pow_sub_pow_mem Q (h x) ((Nat.card (R ⧸ Q.under R)) ^ n)
-    have hsum : (φ ^ n) (φ x) - (φ x) ^ (Nat.card (R ⧸ Q.under R)) ^ n +
-        ((φ x) ^ (Nat.card (R ⧸ Q.under R)) ^ n -
-          (x ^ Nat.card (R ⧸ Q.under R)) ^
-            (Nat.card (R ⧸ Q.under R)) ^ n) ∈ Q :=
-      Q.add_mem h1 h2
-    convert hsum using 1
-    abel
+  intro f x
+  rw [AlgHom.coe_pow]
+  exact Ideal.iterate_sub_pow_pow_mem Q h f x
 
 end AlgHom.IsArithFrobAt
 
@@ -132,30 +127,9 @@ congruence: if `σ • x - x ^ q ∈ Q` for all `x`, with
 theorem pow_smul_sub_pow_mem (h : IsArithFrobAt R σ Q) :
     ∀ (f : ℕ) (x : B),
       (σ ^ f) • x - x ^ (Nat.card (R ⧸ Q.under R)) ^ f ∈ Q := by
-  have h' : ∀ x : B,
-      σ • x - x ^ Nat.card (R ⧸ Q.under R) ∈ Q := h
-  intro f
-  induction f with
-  | zero =>
-    intro x
-    simp
-  | succ n ih =>
-    intro x
-    have e1 : (σ ^ (n + 1)) • x = (σ ^ n) • (σ • x) := by
-      rw [pow_succ, mul_smul]
-    have e2 : x ^ (Nat.card (R ⧸ Q.under R)) ^ (n + 1)
-        = (x ^ Nat.card (R ⧸ Q.under R)) ^ (Nat.card (R ⧸ Q.under R)) ^ n := by
-      rw [pow_succ, mul_comm, pow_mul]
-    rw [e1, e2]
-    have h1 := ih (σ • x)
-    have h2 := Ideal.pow_sub_pow_mem Q (h' x) ((Nat.card (R ⧸ Q.under R)) ^ n)
-    have hsum : (σ ^ n) • (σ • x) - (σ • x) ^ (Nat.card (R ⧸ Q.under R)) ^ n +
-        ((σ • x) ^ (Nat.card (R ⧸ Q.under R)) ^ n -
-          (x ^ Nat.card (R ⧸ Q.under R)) ^
-            (Nat.card (R ⧸ Q.under R)) ^ n) ∈ Q :=
-      Q.add_mem h1 h2
-    convert hsum using 1
-    abel
+  intro f x
+  rw [← smul_iterate_apply]
+  exact Ideal.iterate_sub_pow_pow_mem Q h f x
 
 /-- A Frobenius congruence restricts along a compatible pair: if
 `ι : C →ₐ[R] B` and `ρ : G →* H` satisfy `ι (ρ g • c) = g • ι c`, and `σ`

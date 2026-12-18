@@ -56,16 +56,15 @@ example {State Symbol : Type*} {A : TwoWayDFA State Symbol} {q : State} {x : Sym
   A.tr_functional h₁ h₂
 
 example : (Acceptor.language (TwoWayDFA.ofDFA evenDFA).toTwoWayNA).IsRegular :=
-  TwoWayNA.language_isRegular _
+  Cslib.Language.IsRegular.iff_twoWayNA.mpr ⟨_, inferInstance, _, rfl⟩
 
 example {Symbol : Type*} {L : Language Symbol} (h : L.IsRegular) :
     ∃ (S : Type) (_ : Finite S) (a : TwoWayNA S Symbol), Acceptor.language a = L :=
-  exists_twoWayNA_of_isRegular h
+  Cslib.Language.IsRegular.iff_twoWayNA.mp h
 
 #print axioms Cslib.Automata.TwoWayDFA.language_isRegular
 #print axioms Cslib.Automata.TwoWayDFA.language_ofDFA
 #print axioms Cslib.Automata.TwoWayDFA.exists_ofDFA_of_isRegular
-#print axioms Cslib.Automata.TwoWayNA.language_isRegular
-#print axioms Cslib.Automata.exists_twoWayNA_of_isRegular
+#print axioms Cslib.Language.IsRegular.iff_twoWayNA
 
 end Cslib.Automata.TwoWayDFA.Tests

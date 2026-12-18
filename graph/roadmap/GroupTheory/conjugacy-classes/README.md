@@ -15,3 +15,5 @@ Conjugacy classes of groups as a structural invariant: class sizes and breadth, 
 - [Torsion-free groups with three conjugacy classes](torsion-free-groups-with-three-conjugacy-classes/README.md)
 - [The set of commuting probabilities is closed](comm-prob-closed.md)
 - [Conjugation, centralizers and normalizers](conjugation-and-the-class-equation/README.md)
+- [Class size times centralizer order, for every group](mk-set-of-is-conj-mul-mk-centralizer.md)
+- [Kourovka 21.88: odd-order groups with class ratio 1/17](odd-order-nonabelian-class-ratio/README.md)

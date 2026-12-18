@@ -35,7 +35,7 @@ Attach the dimension-one case of Hunter’s divergence theorem (Theorem 1.46, p.
 ## Related topics
 
 - [Divergence theorem for the six faces of a box](../../../Physics/fields-electromagnetism/electromagnetic-fields-and-waves/charge-conservation-through-the-faces-of-a-box/sum-box-outward-flux-eq-integral-diverge.md) — flux through the faces of a box.
-- [Stokes’ theorem for a smooth manifold with boundary](../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md) — the differential-form version on smooth manifolds.
+- [Stokes’ theorem for a smooth manifold with boundary](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md) — the differential-form version on smooth manifolds.
 
 ## Sources
 

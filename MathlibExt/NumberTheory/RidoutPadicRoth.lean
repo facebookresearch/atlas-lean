@@ -89,26 +89,6 @@ private theorem ridout_abs_num_le (q : ℚ) (C : ℝ) (h : |(q : ℝ)| ≤ C) :
   rw [Rat.cast_def, abs_div, abs_of_pos hden] at h
   exact (div_le_iff₀ hden).mp h
 
-private theorem ridout_finite_rat_of_abs_le_of_den_le (B : ℝ) (N : ℕ) :
-    Set.Finite {q : ℚ | |(q : ℝ)| ≤ B ∧ q.den ≤ N} := by
-  let K : ℤ := ⌈B * N⌉
-  let f : ℚ → ℤ × ℕ := fun q ↦ (q.num, q.den)
-  apply Set.Finite.of_finite_image (f := f)
-  · refine ((Set.finite_Icc (-K) K).prod (Set.finite_Icc 0 N)).subset ?_
-    rintro _ ⟨q, hq, rfl⟩
-    have hB : 0 ≤ B := (abs_nonneg (q : ℝ)).trans hq.1
-    have hnum : |(q.num : ℝ)| ≤ B * N :=
-      (ridout_abs_num_le q B hq.1).trans
-        (mul_le_mul_of_nonneg_left (by exact_mod_cast hq.2) hB)
-    have hnumKReal : |(q.num : ℝ)| ≤ (K : ℝ) :=
-      hnum.trans (Int.le_ceil (B * N))
-    have hnumK : |q.num| ≤ K := by exact_mod_cast hnumKReal
-    change (-K ≤ q.num ∧ q.num ≤ K) ∧ 0 ≤ q.den ∧ q.den ≤ N
-    exact ⟨abs_le.mp hnumK, Nat.zero_le _, hq.2⟩
-  · intro a _ b _ hab
-    change (a.num, a.den) = (b.num, b.den) at hab
-    exact Rat.ext (congrArg Prod.fst hab) (congrArg Prod.snd hab)
-
 private noncomputable def ridoutNumPart (S : Finset Nat.Primes) (r : ℚ) : ℕ :=
   ∏ l ∈ S, l.1 ^ padicValInt l.1 r.num
 
@@ -221,15 +201,6 @@ private theorem ridout_abs_rat_le (ξ ε : ℝ) (hε : 0 < ε)
       rw [abs_sub_comm]
       exact add_le_add hdist.le le_rfl
     _ = |ξ| + 1 := by ring
-
-private theorem ridout_exists_rpow_threshold_of (C : ℝ) {lam : ℝ}
-    (hlam : 0 < lam) :
-    ∃ Q : ℕ, ∀ q : ℕ, Q ≤ q → C ≤ Real.rpow q lam := by
-  have hevent : ∀ᶠ x : ℝ in Filter.atTop, C ≤ x ^ lam :=
-    Filter.tendsto_atTop.1 (tendsto_rpow_atTop hlam) C
-  obtain ⟨A, hA⟩ := Filter.eventually_atTop.1 hevent
-  obtain ⟨Q, hQ⟩ := exists_nat_ge A
-  exact ⟨Q, fun q hq ↦ hA q (hQ.trans (by exact_mod_cast hq))⟩
 
 private theorem ridout_exists_rpow_bucket (d x τ : ℝ) (K : ℕ)
     (hd : 1 < d) (hx : 1 ≤ x) (hxupper : x ≤ Real.rpow d 2)
@@ -607,7 +578,8 @@ private theorem ridout_padic_roth_small (ξ : ℝ) (hξ : IsAlgebraic ℚ ξ)
       _ ≤ (ε / 2) * 1 := mul_le_mul_of_nonneg_left hc (by positivity)
       _ = ε / 2 := mul_one _
   obtain ⟨QC, hQC⟩ :=
-    ridout_exists_rpow_threshold_of (|ξ| + 2) (by positivity : 0 < ε / 2)
+    MathlibExt.NumberTheory.RothAuxiliary.exists_forall_le_natCast_rpow (|ξ| + 2)
+      (by positivity : 0 < ε / 2)
   let B₀ := max 2 (max ⌈|ξ| + 1⌉₊ QC)
   have hBtwo : 2 ≤ B₀ := le_max_left _ _
   have hBceil : ⌈|ξ| + 1⌉₊ ≤ B₀ :=
@@ -650,7 +622,8 @@ private theorem ridout_padic_roth_small (ξ : ℝ) (hξ : IsAlgebraic ℚ ξ)
     Set.finite_iUnion fun k ↦ Set.finite_iUnion fun l ↦ hCoreFinite k l
   have hSmall :
       {r : ℚ | r ∈ ridoutApproximants ξ ε S ∧ r.den ≤ B₀}.Finite := by
-    refine (ridout_finite_rat_of_abs_le_of_den_le (|ξ| + 1) B₀).subset ?_
+    refine (MathlibExt.NumberTheory.RothAuxiliary.finite_setOf_abs_le_and_den_le (|ξ| + 1)
+      B₀).subset ?_
     intro r hr
     refine ⟨?_, hr.2⟩
     by_cases hr0 : r = 0

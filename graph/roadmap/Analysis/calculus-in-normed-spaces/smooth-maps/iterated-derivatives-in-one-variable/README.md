@@ -26,3 +26,4 @@
 - [Testing independence of solutions at one point](independence-of-solutions-from-one-wronskian.md)
 - [Recovering a differential expression from an augmented Wronskian](augmented-wronskian-recovers-the-differential-expression.md)
 - [Second-order coefficients from two independent solutions](second-order-coefficients-from-two-solutions.md)
+- [A second solution from one nonvanishing solution](a-second-solution-from-one-nonvanishing-solution.md)

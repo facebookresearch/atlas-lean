@@ -656,8 +656,8 @@ section ScaledUpdate
 variable [Fintype O]
 
 omit [DecidableEq S] [DecidableEq O] in
-private theorem sum_backward_ne_zero_of_valid (h : ValidHMM S O) (x : ℕ → O) (T k t : ℕ)
-    (_ : k + t = T) : ∑ i, backward h.1 x k t i ≠ 0 := by
+private theorem sum_backward_ne_zero_of_valid (h : ValidHMM S O) (x : ℕ → O) (k t : ℕ) :
+    ∑ i, backward h.1 x k t i ≠ 0 := by
   have := nonempty_of_valid h
   exact (Finset.sum_pos (fun i _ => backward_pos_of_valid h x k t i) Finset.univ_nonempty).ne'
 
@@ -667,7 +667,8 @@ theorem emStep_trans_eq_scaled (T : ℕ) (x : ℕ → O) (hx : Rich T fun _ : Fi
       (∑ m, scaledTransBack h.1 x i j T 0 m * h.1.init m * h.1.emit m (x 0)) /
         ∑ j' ∈ Finset.univ.filter (h.1.trans i · ≠ 0),
           ∑ m, scaledTransBack h.1 x i j' T 0 m * h.1.init m * h.1.emit m (x 0) := by
-  have hβ := sum_backward_ne_zero_of_valid h x T
+  have hβ : ∀ k t, k + t = T → ∑ i, backward h.1 x k t i ≠ 0 :=
+    fun k t _ => sum_backward_ne_zero_of_valid h x k t
   simp only [sum_scaledTransBack hβ]
   rw [← Finset.mul_sum, mul_div_mul_left _ _ (inv_ne_zero (hβ T 0 rfl)), emStep_trans_eq]
 
@@ -676,7 +677,8 @@ theorem emStep_emit_eq_scaled (T : ℕ) (x : ℕ → O) (hx : Rich T fun _ : Fin
     (emStep T (fun _ => x) hx h).1.emit i γ =
       (∑ m, scaledEmitBack h.1 x i γ T 0 m * h.1.init m * h.1.emit m (x 0)) /
         ∑ γ', ∑ m, scaledEmitBack h.1 x i γ' T 0 m * h.1.init m * h.1.emit m (x 0) := by
-  have hβ := sum_backward_ne_zero_of_valid h x T
+  have hβ : ∀ k t, k + t = T → ∑ i, backward h.1 x k t i ≠ 0 :=
+    fun k t _ => sum_backward_ne_zero_of_valid h x k t
   simp only [sum_scaledEmitBack hβ]
   rw [← Finset.mul_sum, mul_div_mul_left _ _ (inv_ne_zero (hβ T 0 rfl)), emStep_emit_eq]
 
@@ -685,7 +687,8 @@ theorem emStep_init_eq_scaled (T : ℕ) (x : ℕ → O) (hx : Rich T fun _ : Fin
     (emStep T (fun _ => x) hx h).1.init i =
       forward h.1 x 0 i * scaledBackward h.1 x T 0 i /
         ∑ i', forward h.1 x 0 i' * scaledBackward h.1 x T 0 i' := by
-  have hβ := sum_backward_ne_zero_of_valid h x T
+  have hβ : ∀ k t, k + t = T → ∑ i, backward h.1 x k t i ≠ 0 :=
+    fun k t _ => sum_backward_ne_zero_of_valid h x k t
   have e : ∀ i', forward h.1 x 0 i' * scaledBackward h.1 x T 0 i' =
       (∑ i'', backward h.1 x T 0 i'')⁻¹ * (forward h.1 x 0 i' * backward h.1 x T 0 i') := by
     intro i'

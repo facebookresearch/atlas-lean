@@ -82,7 +82,7 @@ noncomputable def cComponents [Fintype V] [DecidableEq V] : Finset (Finset V) :=
 
 open scoped Classical in
 /-- C-component vertex sets of bidirectionally reachable vertices coincide. -/
-theorem filter_cComponent_eq_of_reachable [Fintype V] [DecidableEq V]
+theorem filter_cComponent_eq_of_reachable [Fintype V]
     {v w : V} (h : G.bidir.Reachable v w) :
     Finset.univ.filter (· ∈ G.cComponent v) = Finset.univ.filter (· ∈ G.cComponent w) := by
   ext x
@@ -91,7 +91,7 @@ theorem filter_cComponent_eq_of_reachable [Fintype V] [DecidableEq V]
 
 open scoped Classical in
 /-- C-component vertex sets sharing a vertex coincide. -/
-theorem filter_cComponent_eq_of_shared [Fintype V] [DecidableEq V]
+theorem filter_cComponent_eq_of_shared [Fintype V]
     {v w x : V}
     (hxv : x ∈ Finset.univ.filter (· ∈ G.cComponent v))
     (hxw : x ∈ Finset.univ.filter (· ∈ G.cComponent w)) :

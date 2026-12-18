@@ -12,7 +12,7 @@ Let $X_0, X_1, \dots$ be independent indicators on a probability space, where $X
 
 ## Remarks
 
-The source's claims beyond the statement above. The Neutral Indel Model: "Note that this conclusion holds irrespective of the distribution of indel lengths themselves, and of the relative incidence of insertions and deletions." Accounting for Indel Rate Variation: "Neutral indel rate variation would cause the IGS-length distributions under neutrality to be a mixture of geometrics." and "Note that σ is not an estimate of the proportion of nucleotides under selection, although it does provide a rough upper bound."
+The source's claims beyond the statement above. The Neutral Indel Model: the conclusion does not depend on how indel lengths are distributed, nor on how often insertions occur relative to deletions. Accounting for Indel Rate Variation: if the rate of neutral indels varied, the neutral IGS-length distributions would be mixtures of geometric distributions; and σ does not estimate how many nucleotides, as a proportion, are under selection, though it bounds that proportion roughly from above.
 
 ## Sources
 

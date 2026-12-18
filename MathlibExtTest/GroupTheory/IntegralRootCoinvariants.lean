@@ -43,6 +43,10 @@ example : quotientMap coroots action (2 : ℤ) = 0 :=
 example : quotientMap coroots action (1 : ℤ) ≠ 0 := by
   intro h
   have h' := congrArg (descend coroots action reduction reduction_coroots reduction_inertia) h
+  have hdesc :
+      descend coroots action reduction reduction_coroots reduction_inertia
+        (quotientMap coroots action 1) = reduction 1 :=
+    Submodule.liftQ_apply _ _ _
   have h'' : (1 : ZMod 2) = 0 := by
-    simpa only [descend_quotientMap, map_zero, reduction_one] using h'
+    simpa only [hdesc, map_zero, reduction_one] using h'
   exact one_ne_zero h''

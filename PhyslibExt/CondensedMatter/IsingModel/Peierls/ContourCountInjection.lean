@@ -152,10 +152,6 @@ lemma connBoxCluster_crossEdges_injOn {n : ℕ} :
     boundaryEdgeSet_eq_of_crossEdges_eq hbox1 hbox2 h
   exact connCluster_eq_of_boundaryEdgeSet_eq hK₁.2 hK₂.2 hbe
 
-lemma crossEdges_subset_bondFinsetTouch (K : Set (Site d)) (n : ℕ) :
-    crossEdges K (bondFinsetTouch d n) ⊆ bondFinsetTouch d n :=
-  Finset.filter_subset _ _
-
 lemma connClusterFamily_card_le_powerset (n : ℕ) :
     (connClusterFamily (d := d) n).card ≤ (bondFinsetTouch d n).powerset.card := by
   classical
@@ -163,7 +159,7 @@ lemma connClusterFamily_card_le_powerset (n : ℕ) :
     (fun K : Finset (Site d) => crossEdges (↑K : Set (Site d)) (bondFinsetTouch d n)) ?_ ?_
   · intro K _hK
     rw [Finset.mem_coe, Finset.mem_powerset]
-    exact crossEdges_subset_bondFinsetTouch (↑K : Set (Site d)) n
+    exact Finset.filter_subset _ _
   · exact connBoxCluster_crossEdges_injOn
 
 lemma connFamily_fixedLen_card_le_subsets (n ℓ : ℕ) :
@@ -176,7 +172,7 @@ lemma connFamily_fixedLen_card_le_subsets (n ℓ : ℕ) :
   · intro K hK
     rw [Finset.mem_coe, Finset.mem_filter] at hK
     rw [Finset.mem_coe, Finset.mem_filter, Finset.mem_powerset]
-    refine ⟨crossEdges_subset_bondFinsetTouch (↑K : Set (Site d)) n, ?_⟩
+    refine ⟨Finset.filter_subset _ _, ?_⟩
     have := hK.2
     rwa [StatMech.Ising.contourLen] at this
   · refine (connBoxCluster_crossEdges_injOn (n := n)).mono ?_

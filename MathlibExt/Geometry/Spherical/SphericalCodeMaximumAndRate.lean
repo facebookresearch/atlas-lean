@@ -62,7 +62,7 @@ cutoff $s$ if every point has norm one and distinct points of $C$ have inner pro
 The empty set is allowed, and neither the dimension nor the cutoff is restricted.
 
 Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*,
-an unrefereed preprint.
+an unrefereed preprint (not read; unverified).
 https://cdn.openai.com/pdf/ten-proofs-oai.pdf -/
 def IsSphericalCode (s : ℝ) (C : Finset (EuclideanSpace ℝ (Fin n))) : Prop :=
   (C : Set (EuclideanSpace ℝ (Fin n))) ⊆ Metric.sphere 0 1 ∧
@@ -111,7 +111,7 @@ zero if all admissible sets are empty, and infinity if their sizes are unbounded
 configuration in dimension $n$.
 
 Source: OpenAI, *Ten Advances in Mathematics and Theoretical Computer Science*,
-an unrefereed preprint.
+an unrefereed preprint (not read; unverified).
 https://cdn.openai.com/pdf/ten-proofs-oai.pdf -/
 noncomputable def sphericalCodeMaximum (n : ℕ) (s : ℝ) : ℕ∞ :=
   ⨆ C : {C : Finset (EuclideanSpace ℝ (Fin n)) // IsSphericalCode s C}, (C.val.card : ℕ∞)

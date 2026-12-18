@@ -135,6 +135,60 @@ private theorem remainder_degree {p v : ℕ} (hp : p.Prime) (P : ℤ[X]) :
   simpa only [natDegree_X_pow_sub_C] using
     natDegree_modByMonic_lt P (monic_X_pow_sub_C _ hp.ne_zero) hne
 
+/-- For an odd prime `p`, if `(X + u) ^ p = (X ^ p - v) + p * B` over `ℤ` and
+`u ^ p + v = c * p`, then `B(-u) = c`. -/
+private theorem power_factor_eval {p u v : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {B : ℤ[X]}
+    (hB : (X + C (u : ℤ)) ^ p = (X ^ p - C (v : ℤ)) + C (p : ℤ) * B) {c : ℤ}
+    (hc : (u : ℤ) ^ p + v = c * p) : B.eval (-(u : ℤ)) = c := by
+  apply mul_left_cancel₀ (by exact_mod_cast hp.ne_zero : (p : ℤ) ≠ 0)
+  have he := congrArg (fun P : ℤ[X] ↦ P.eval (-(u : ℤ))) hB
+  simp only [eval_pow, eval_add, eval_sub, eval_mul, eval_X, eval_C, neg_add_cancel,
+    zero_pow hp.ne_zero, (hp.odd_of_ne_two hp2).neg_pow] at he
+  linear_combination -he + hc
+
+/-- Let `p` be a prime and `i < p`, and suppose that modulo `p` we have
+`X ^ p - v = (X + u) ^ p`, and `P ≡ G ^ n * (X + u) ^ i` modulo `(X + u) ^ (i + 1)`,
+where `p ∤ G(-u)`. Then `p` does not divide all coefficients of the remainder of `P`
+modulo `X ^ p - v`. -/
+private theorem not_dvd_gcd_remainder_coeffs {p u v : ℕ} (hp : p.Prime) (P G : ℤ[X])
+    (n i : ℕ) (hip : i < p)
+    (hF : Polynomial.map (Int.castRingHom (ZMod p)) (X ^ p - C (v : ℤ)) =
+      (X + C (u : ZMod p)) ^ p)
+    (hG : ((G.eval (-(u : ℤ)) : ℤ) : ZMod p) ≠ 0)
+    (hP : (X + C (u : ZMod p)) ^ (i + 1) ∣ Polynomial.map (Int.castRingHom (ZMod p)) P -
+      Polynomial.map (Int.castRingHom (ZMod p)) G ^ n * (X + C (u : ZMod p)) ^ i) :
+    ¬(p : ℤ) ∣ Finset.univ.gcd (fun j : Fin p ↦ (P %ₘ (X ^ p - C (v : ℤ))).coeff j) := by
+  let : Fact p.Prime := ⟨hp⟩
+  intro hqd
+  have hdeg : (P %ₘ (X ^ p - C (v : ℤ))).natDegree < p := remainder_degree hp P
+  have hQ0 : Polynomial.map (Int.castRingHom (ZMod p)) (P %ₘ (X ^ p - C (v : ℤ))) = 0 := by
+    ext j
+    simp only [coeff_map, coeff_zero, Int.coe_castRingHom]
+    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr
+    by_cases hj : j < p
+    · exact Finset.dvd_gcd_iff.mp hqd ⟨j, hj⟩ (Finset.mem_univ _)
+    · rw [coeff_eq_zero_of_natDegree_lt (hdeg.trans_le (Nat.le_of_not_gt hj))]
+      exact dvd_zero _
+  have hdiv : (X + C (u : ZMod p)) ^ p ∣ Polynomial.map (Int.castRingHom (ZMod p)) P := by
+    rw [map_modByMonic _ (monic_X_pow_sub_C _ hp.ne_zero), hF] at hQ0
+    exact (modByMonic_eq_zero_iff_dvd ((monic_X_add_C _).pow p)).mp hQ0
+  have hterm : (X + C (u : ZMod p)) ^ (i + 1) ∣
+      Polynomial.map (Int.castRingHom (ZMod p)) G ^ n * (X + C (u : ZMod p)) ^ i := by
+    simpa only [sub_sub_cancel] using dvd_sub ((pow_dvd_pow _ hip).trans hdiv) hP
+  have hcop : IsCoprime (X + C (u : ZMod p)) (Polynomial.map (Int.castRingHom (ZMod p)) G) := by
+    obtain hc | hc := (irreducible_X_sub_C (-(u : ZMod p))).isCoprime_or_dvd
+      (Polynomial.map (Int.castRingHom (ZMod p)) G)
+    · simpa only [map_neg, sub_neg_eq_add] using hc
+    · have he := eval_intCast_map (Int.castRingHom (ZMod p)) G (-(u : ℤ))
+      rw [← (dvd_iff_isRoot.mp hc).eq_zero] at hG
+      exact (hG (by simpa using he.symm)).elim
+  have hpow : (X + C (u : ZMod p)) ^ (i + 1) ∣ (X + C (u : ZMod p)) ^ i :=
+    (hcop.pow_left.pow_right).dvd_of_dvd_mul_left hterm
+  have hprime : Prime (X + C (u : ZMod p)) := by
+    simpa only [map_neg, sub_neg_eq_add] using (irreducible_X_sub_C (-(u : ZMod p))).prime
+  have hii := (pow_dvd_pow_iff hprime.ne_zero hprime.not_isUnit).mp hpow
+  omega
+
 private theorem gcd_once_ramified {p u v m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (huv : u.Coprime v) (hirr : Irrational ((v : ℝ) ^ (1 / (p : ℝ))))
     (a : ℕ → Fin p → ℤ)
@@ -163,51 +217,11 @@ private theorem gcd_once_ramified {p u v m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       simpa only [Int.cast_pow, Int.cast_natCast] using hexp)
   apply scaled_gcd hp huv (root_irreducible hp hp2 hirr) a ha hk
     (fun j ↦ Q.coeff j) hb
-  intro hqd
-  have hQ0 : Polynomial.map (Int.castRingHom (ZMod p)) Q = 0 := by
-    ext j
-    simp only [coeff_map, coeff_zero, Int.coe_castRingHom]
-    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr
-    by_cases hj : j < p
-    · exact Finset.dvd_gcd_iff.mp hqd ⟨j, hj⟩ (Finset.mem_univ _)
-    · rw [coeff_eq_zero_of_natDegree_lt (hdeg.trans_le (Nat.le_of_not_gt hj))]
-      exact dvd_zero _
   have hF : Polynomial.map (Int.castRingHom (ZMod p)) F = (X + C (u : ZMod p)) ^ p := by
     simpa [F] using (congrArg (Polynomial.map (Int.castRingHom (ZMod p))) hB).symm
-  have hdiv : (X + C (u : ZMod p)) ^ p ∣
-      Polynomial.map (Int.castRingHom (ZMod p)) B ^ n * (X + C (u : ZMod p)) ^ i := by
-    change Polynomial.map (Int.castRingHom (ZMod p))
-      ((B ^ n * (X + C (u : ℤ)) ^ i) %ₘ F) = 0 at hQ0
-    rw [map_modByMonic _ (monic_X_pow_sub_C _ hp.ne_zero), hF] at hQ0
-    apply (modByMonic_eq_zero_iff_dvd ((monic_X_add_C _).pow p)).mp
-    simpa only [Polynomial.map_mul, Polynomial.map_pow, Polynomial.map_add, map_X, map_C,
-      Int.coe_castRingHom, Int.cast_natCast] using hQ0
-  have hBm : B.eval (-(u : ℤ)) = m := by
-    apply mul_left_cancel₀ (by exact_mod_cast hp.ne_zero : (p : ℤ) ≠ 0)
-    have he := congrArg (fun P : ℤ[X] ↦ P.eval (-(u : ℤ))) hB
-    simp only [eval_pow, eval_add, eval_sub, eval_mul, eval_X, eval_C, neg_add_cancel,
-      zero_pow hp.ne_zero, (hp.odd_of_ne_two hp2).neg_pow] at he
-    have hmz : (u : ℤ) ^ p + v = m * p := by exact_mod_cast hm
-    linear_combination -he + hmz
-  have hcop : IsCoprime (X + C (u : ZMod p)) (Polynomial.map (Int.castRingHom (ZMod p)) B) := by
-    obtain h | h := (irreducible_X_sub_C (-(u : ZMod p))).isCoprime_or_dvd
-      (Polynomial.map (Int.castRingHom (ZMod p)) B)
-    · simpa only [map_neg, sub_neg_eq_add] using h
-    · have he := dvd_iff_isRoot.mp h
-      have he' : (m : ZMod p) = 0 := by
-        have heval := eval₂_at_apply (p := B) (Int.castRingHom (ZMod p)) (-(u : ℤ))
-        simp only [Int.coe_castRingHom, Int.cast_neg, Int.cast_natCast] at heval
-        rw [hBm] at heval
-        simp only [Int.cast_natCast] at heval
-        rw [IsRoot.def, eval_map] at he
-        exact heval.symm.trans he
-      exact (hpm ((ZMod.natCast_eq_zero_iff m p).mp he')).elim
-  have hpow : (X + C (u : ZMod p)) ^ p ∣ (X + C (u : ZMod p)) ^ i :=
-    (hcop.pow_left.pow_right).dvd_of_dvd_mul_left hdiv
-  have hprime : Prime (X + C (u : ZMod p)) := by
-    simpa only [map_neg, sub_neg_eq_add] using (irreducible_X_sub_C (-(u : ZMod p))).prime
-  have hpi := (pow_dvd_pow_iff hprime.ne_zero hprime.not_isUnit).mp hpow
-  omega
+  have hBm : B.eval (-(u : ℤ)) = m := power_factor_eval hp hp2 hB (by exact_mod_cast hm)
+  exact not_dvd_gcd_remainder_coeffs hp (B ^ n * (X + C (u : ℤ)) ^ i) B n i (by omega) hF
+    (by simpa [hBm, ZMod.natCast_eq_zero_iff] using hpm) (by simp)
 
 private noncomputable def ramifiedPoly (p u : ℕ) (m : ℤ) (H : ℤ[X]) : ℕ → ℕ → ℤ[X]
   | 0, i => (X + C (u : ℤ)) ^ i
@@ -335,13 +349,9 @@ private theorem twice_factor {p u v : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   obtain ⟨m, hm⟩ := h
   obtain ⟨B, hB⟩ := power_factor hp hpdiv
   have hp0 : (p : ℤ) ≠ 0 := by exact_mod_cast hp.ne_zero
-  have hBm : B.eval (-(u : ℤ)) = (p : ℤ) * m := by
-    apply mul_left_cancel₀ hp0
-    have he := congrArg (fun P : ℤ[X] ↦ P.eval (-(u : ℤ))) hB
-    simp only [eval_pow, eval_add, eval_sub, eval_mul, eval_X, eval_C, neg_add_cancel,
-      zero_pow hp.ne_zero, (hp.odd_of_ne_two hp2).neg_pow] at he
-    have hmz : (u : ℤ) ^ p + v = (p : ℤ) ^ 2 * m := by exact_mod_cast hm
-    linear_combination -he + hmz
+  have hmz : (u : ℤ) ^ p + v = (p : ℤ) ^ 2 * m := by exact_mod_cast hm
+  have hBm : B.eval (-(u : ℤ)) = (p : ℤ) * m :=
+    power_factor_eval hp hp2 hB (by linear_combination hmz)
   have hdiv : X + C (u : ℤ) ∣ B - C ((p : ℤ) * m) := by
     rw [← sub_neg_eq_add, ← map_neg]
     apply dvd_iff_isRoot.mpr
@@ -396,21 +406,8 @@ private theorem gcd_twice_ramified {p u v : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       simpa only [Int.cast_pow, Int.cast_natCast] using hexp)
   apply scaled_gcd hp huv (root_irreducible hp hp2 hirr) a ha hk
     (fun j ↦ Q.coeff j) hb
-  intro hqd
-  have hQ0 : Polynomial.map (Int.castRingHom (ZMod p)) Q = 0 := by
-    ext j
-    simp only [coeff_map, coeff_zero, Int.coe_castRingHom]
-    apply (ZMod.intCast_zmod_eq_zero_iff_dvd _ _).mpr
-    by_cases hj : j < p
-    · exact Finset.dvd_gcd_iff.mp hqd ⟨j, hj⟩ (Finset.mem_univ _)
-    · rw [coeff_eq_zero_of_natDegree_lt (hdeg.trans_le (Nat.le_of_not_gt hj))]
-      exact dvd_zero _
   have hF : Polynomial.map (Int.castRingHom (ZMod p)) F = (X + C (u : ZMod p)) ^ p := by
     simpa [F] using (congrArg (Polynomial.map (Int.castRingHom (ZMod p))) hH).symm
-  have hdiv : (X + C (u : ZMod p)) ^ p ∣ Polynomial.map (Int.castRingHom (ZMod p)) P := by
-    change Polynomial.map (Int.castRingHom (ZMod p)) (P %ₘ F) = 0 at hQ0
-    rw [map_modByMonic _ (monic_X_pow_sub_C _ hp.ne_zero), hF] at hQ0
-    exact (modByMonic_eq_zero_iff_dvd ((monic_X_add_C _).pow p)).mp hQ0
   have hpu : (u : ZMod p) ≠ 0 := by
     intro hu0
     have hpu := (ZMod.natCast_eq_zero_iff u p).mp hu0
@@ -420,31 +417,11 @@ private theorem gcd_twice_ramified {p u v : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     have hv0 : (v : ZMod p) = 0 := by simpa [hu0, hp.ne_zero] using hn0
     have hpv := (ZMod.natCast_eq_zero_iff v p).mp hv0
     exact hp.not_dvd_one (huv.gcd_eq_one ▸ Nat.dvd_gcd hpu hpv)
-  have hcop : IsCoprime (X + C (u : ZMod p)) (Polynomial.map (Int.castRingHom (ZMod p)) H) := by
-    obtain hc | hc := (irreducible_X_sub_C (-(u : ZMod p))).isCoprime_or_dvd
-      (Polynomial.map (Int.castRingHom (ZMod p)) H)
-    · simpa only [map_neg, sub_neg_eq_add] using hc
-    · have he := dvd_iff_isRoot.mp hc
-      have heval := eval₂_at_apply (p := H) (Int.castRingHom (ZMod p)) (-(u : ℤ))
-      simp only [Int.coe_castRingHom, Int.cast_neg, Int.cast_natCast] at heval
-      rw [hHe] at heval
-      simp only [Int.cast_neg, Int.cast_pow, Int.cast_natCast] at heval
-      rw [IsRoot.def, eval_map] at he
-      have hz : -(u : ZMod p) ^ (p - 1) = 0 := heval.symm.trans he
-      exact (neg_ne_zero.mpr (pow_ne_zero _ hpu) hz).elim
-  have hcong := ramifiedPoly_mod (u := u) hp hp3 m H n i hi1 hi
-  have hsmall : (X + C (u : ZMod p)) ^ (i + 1) ∣
-      Polynomial.map (Int.castRingHom (ZMod p)) P :=
-    (pow_dvd_pow _ (by omega : i + 1 ≤ p)).trans hdiv
-  have hterm : (X + C (u : ZMod p)) ^ (i + 1) ∣
-      Polynomial.map (Int.castRingHom (ZMod p)) H ^ n * (X + C (u : ZMod p)) ^ i := by
-    simpa only [P, sub_sub_cancel] using dvd_sub hsmall hcong
-  have hpow : (X + C (u : ZMod p)) ^ (i + 1) ∣ (X + C (u : ZMod p)) ^ i :=
-    (hcop.pow_left.pow_right).dvd_of_dvd_mul_left hterm
-  have hprime : Prime (X + C (u : ZMod p)) := by
-    simpa only [map_neg, sub_neg_eq_add] using (irreducible_X_sub_C (-(u : ZMod p))).prime
-  have hii := (pow_dvd_pow_iff hprime.ne_zero hprime.not_isUnit).mp hpow
-  omega
+  have hHu : ((H.eval (-(u : ℤ)) : ℤ) : ZMod p) ≠ 0 := by
+    push_cast [hHe]
+    exact neg_ne_zero.mpr (pow_ne_zero _ hpu)
+  exact not_dvd_gcd_remainder_coeffs hp P H n i (by omega) hF hHu
+    (ramifiedPoly_mod hp hp3 m H n i hi1 hi)
 
 @[expose] public section
 

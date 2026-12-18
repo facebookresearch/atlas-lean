@@ -1,4 +1,11 @@
 # Duhamel's formula
 
 - [Forward uniqueness of the Duhamel solution](forward-duhamel-eq-on.md)
+- [Exponential inputs to planar systems](exponential-inputs-to-planar-systems/README.md)
 - [The range of the interval Laplacian with three endpoint conditions](range-of-the-overdetermined-interval-laplacian.md)
+- [Variation of parameters for tangent forcing](variation-of-parameters-for-tangent-forcing.md)
+
+## Variation of parameters for scalar equations
+
+- [Scalar linear ordinary differential equation](scalar-linear-ordinary-differential-equation.md)
+- [Variation of parameters for a second-order linear equation](second-order-variation-of-parameters.md)

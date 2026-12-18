@@ -141,7 +141,7 @@ private theorem kap_exists_countable_closed {R : Type*} {M : Type*} [CommRing R]
 
 -- N2. content-ideal facts for an element of a projective module
 private theorem kap_content_ideal_facts {R : Type*} {M : Type*} [CommRing R]
-    [AddCommGroup M] [Module R M] [Module.Projective R M]
+    [AddCommGroup M] [Module R M]
     (s : M →ₗ[R] (M →₀ R)) (hs : Finsupp.linearCombination R id ∘ₗ s = LinearMap.id)
     (x : M) :
     (LinearMap.range (Module.Dual.eval R M x)).FG ∧

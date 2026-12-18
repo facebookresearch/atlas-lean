@@ -23,6 +23,9 @@ build rooted spanning trees, run `approxTSPTour`, and compare the tour, its cost
 weight, and the walk cost with expected values, including a tree where shortcutting saves cost and
 a single vertex. Closed examples check the spanning and tour predicates (a repeated vertex is not a
 tour), instantiate the double-tree bound on a concrete tree, and the 2-approximation abstractly.
+The Manhattan distance plus one is nonnegative but equals `1` from each point to itself, so it is
+no `IsMetricCost`; the spanning-tree lower bound for nonnegative costs is instantiated on it,
+abstractly and on a single vertex.
 -/
 
 set_option autoImplicit false
@@ -109,10 +112,45 @@ example {V : List (ℤ × ℤ)} {r : ℤ × ℤ} {F : Forest (ℤ × ℤ)}
 example (r : ℤ × ℤ) (F : Forest (ℤ × ℤ)) :
     (approxTSPTour r F).time = (r :: F.preorder).length := approxTSPTour_time r F
 
+/-- The Manhattan distance plus one: nonnegative, and `1` from each point to itself. -/
+private def shifted (p q : ℤ × ℤ) : ℤ := manhattan p q + 1
+
+private theorem shifted_nonneg (p q : ℤ × ℤ) : 0 ≤ shifted p q :=
+  add_nonneg (manhattan_isMetric.nonneg p q) zero_le_one
+
+/-- `shifted` is not zero on the diagonal, so the metric version of the bound does not apply. -/
+example : ¬ IsMetricCost shifted := fun h => by
+  have h0 := h.self (0, 0)
+  simp [shifted, manhattan] at h0
+
+/-- The spanning-tree lower bound for `shifted`, for any minimum spanning tree and any tour. -/
+example {V : List (ℤ × ℤ)} {r : ℤ × ℤ} {F : Forest (ℤ × ℤ)} (hT : IsMinSpanning shifted V r F)
+    {H : List (ℤ × ℤ)} (hH : IsTour V H) : F.weight shifted r ≤ tourCost shifted H :=
+  weight_le_tourCost_of_nonneg shifted_nonneg hT hH
+
+/-- On a single vertex, the tree with no edges is a minimum spanning tree for `shifted`. -/
+private theorem point_isMinSpanning : IsMinSpanning shifted [(5, 5)] (5, 5) .nil := by
+  refine ⟨by unfold IsSpanning; decide, fun r' F' hT' => ?_⟩
+  cases F' with
+  | nil => exact le_rfl
+  | cons v ch sib =>
+      have h := hT'.2.length_eq
+      simp only [Forest.preorder, List.length_cons, List.length_append, List.length_nil] at h
+      omega
+
+/-- On a single vertex the tree weighs `0`, the only tour costs `shifted (5, 5) (5, 5) = 1`, and
+the bound compares the two. -/
+example : (Forest.nil : Forest (ℤ × ℤ)).weight shifted (5, 5) = 0 ∧
+    tourCost shifted [(5, 5)] = 1 ∧
+    (Forest.nil : Forest (ℤ × ℤ)).weight shifted (5, 5) ≤ tourCost shifted [(5, 5)] :=
+  ⟨rfl, by decide, weight_le_tourCost_of_nonneg shifted_nonneg point_isMinSpanning
+    (by unfold IsTour; decide)⟩
+
 #print axioms approxTSPTour
 #print axioms approxTSPTour_two_approx
 #print axioms tourCost_preorder_le
 #print axioms weight_le_tourCost
+#print axioms weight_le_tourCost_of_nonneg
 #print axioms approxTSPTour_isTour
 #print axioms approxTSPTour_time
 

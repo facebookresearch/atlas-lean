@@ -10,6 +10,7 @@ Complex characters and representations used to study finite groups: class functi
 - [Character Degrees; Irreducible Character](character-degrees-irreducible-character/README.md)
 - [Character values of simple groups](character-values-of-simple-groups/README.md)
 - [Convolution on finite groups](convolution-on-finite-groups/README.md)
+- [Dihedral groups: conjugacy classes and representations](dihedral-group-representations/README.md)
 - [Fields of values of characters](fields-of-values-of-characters/README.md)
 - [Frobenius group determinant](frobenius-group-determinant/README.md)
 - [Induced characters and Frobenius–Schur indicators](induced-characters-and-frobenius-schur-indicator/README.md)
@@ -23,3 +24,4 @@ Complex characters and representations used to study finite groups: class functi
 - [Green's parametrization of the cuspidal characters of $\mathrm{GL}_n(\mathbb{F}_q)$](green-cuspidal-characters-of-gl-n.md)
 - [Induction from cyclic subgroups in Grothendieck groups of modular representations](induction-from-cyclic-subgroups.md)
 - [Double coset fibre](nat-card-fibre-quotient-eq-nat-card-quot.md)
+- [Kourovka 21.92: Brauer characters and p-regular classes](brauer-character-class-bound/README.md)

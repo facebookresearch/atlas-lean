@@ -36,19 +36,26 @@ private theorem catalan_le_four_pow (n : ℕ) : catalan n ≤ 4 ^ n := by
       have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num
       rw [h4, ← pow_mul]
 
-private theorem catalan_summable_norm (t : ℝ) (ht : |t| < 1 / 4) :
-    Summable (fun n : ℕ => ‖(catalan n : ℝ) * t ^ n‖) := by
-  have hr : 4 * |t| < 1 := by linarith
-  have hr0 : (0 : ℝ) ≤ 4 * |t| := by positivity
-  refine Summable.of_norm_bounded (summable_geometric_of_lt_one hr0 hr) (fun n => ?_)
+/-- For every real `t` and `n : ℕ`, `‖catalan n * t ^ n‖ ≤ (4 * |t|) ^ n`. -/
+private theorem catalan_norm_mul_pow_le (t : ℝ) (n : ℕ) :
+    ‖(catalan n : ℝ) * t ^ n‖ ≤ (4 * |t|) ^ n := by
   have hc : (0 : ℝ) ≤ (catalan n : ℝ) := by positivity
   have hcat : (catalan n : ℝ) ≤ (4 : ℝ) ^ n := by exact_mod_cast catalan_le_four_pow n
-  calc ‖‖(catalan n : ℝ) * t ^ n‖‖ = (catalan n : ℝ) * |t| ^ n := by
-        rw [norm_norm, norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_pow,
-          abs_of_nonneg hc]
+  calc ‖(catalan n : ℝ) * t ^ n‖ = (catalan n : ℝ) * |t| ^ n := by
+        rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_pow, abs_of_nonneg hc]
     _ ≤ 4 ^ n * |t| ^ n :=
         mul_le_mul_of_nonneg_right hcat (pow_nonneg (abs_nonneg _) _)
     _ = (4 * |t|) ^ n := (mul_pow _ _ _).symm
+
+/-- For a real `x` with `|x| < 1/4`, the geometric series `∑ (4 * |x|) ^ n` is summable. -/
+private theorem summable_four_mul_abs_pow (x : ℝ) (hx : |x| < 1 / 4) :
+    Summable (fun n : ℕ => (4 * |x|) ^ n) :=
+  summable_geometric_of_lt_one (by positivity) (by linarith)
+
+private theorem catalan_summable_norm (t : ℝ) (ht : |t| < 1 / 4) :
+    Summable (fun n : ℕ => ‖(catalan n : ℝ) * t ^ n‖) :=
+  Summable.of_norm_bounded (summable_four_mul_abs_pow t ht)
+    (fun n => (norm_norm _).trans_le (catalan_norm_mul_pow_le t n))
 
 private theorem catalan_summable (t : ℝ) (ht : |t| < 1 / 4) :
     Summable (fun n : ℕ => (catalan n : ℝ) * t ^ n) :=
@@ -119,21 +126,11 @@ private theorem catalan_abs_le_of_mem_uIcc {x t : ℝ} (ht : t ∈ Set.uIcc 0 x)
 
 private theorem catalan_continuousOn (x : ℝ) (hx : |x| < 1 / 4) :
     ContinuousOn (fun t : ℝ => ∑' n : ℕ, (catalan n : ℝ) * t ^ n) (Set.uIcc 0 x) := by
-  have hr : 4 * |x| < 1 := by linarith
-  have hr0 : (0 : ℝ) ≤ 4 * |x| := by positivity
   refine continuousOn_tsum (fun n => (continuous_const.mul (continuous_id.pow n)).continuousOn)
-    (summable_geometric_of_lt_one hr0 hr) (fun n t ht => ?_)
+    (summable_four_mul_abs_pow x hx) (fun n t ht => ?_)
   have habs : |t| ≤ |x| := catalan_abs_le_of_mem_uIcc ht
-  have hc : (0 : ℝ) ≤ (catalan n : ℝ) := by positivity
-  have hcat : (catalan n : ℝ) ≤ (4 : ℝ) ^ n := by exact_mod_cast catalan_le_four_pow n
-  have hpow : |t| ^ n ≤ |x| ^ n := pow_le_pow_left₀ (abs_nonneg _) habs n
-  calc ‖(catalan n : ℝ) * t ^ n‖ = (catalan n : ℝ) * |t| ^ n := by
-        rw [norm_mul, Real.norm_eq_abs, Real.norm_eq_abs, abs_pow, abs_of_nonneg hc]
-    _ ≤ (catalan n : ℝ) * |x| ^ n :=
-        mul_le_mul_of_nonneg_left hpow hc
-    _ ≤ 4 ^ n * |x| ^ n :=
-        mul_le_mul_of_nonneg_right hcat (pow_nonneg (abs_nonneg _) _)
-    _ = (4 * |x|) ^ n := (mul_pow _ _ _).symm
+  calc ‖(catalan n : ℝ) * t ^ n‖ ≤ (4 * |t|) ^ n := catalan_norm_mul_pow_le t n
+    _ ≤ (4 * |x|) ^ n := by gcongr
 
 /-- **Closed form of the Catalan generating function.** Let $C_n$ be the $n$th Catalan number.
 For every real number $x$ with $|x| < 1/4$ and $x \neq 0$,

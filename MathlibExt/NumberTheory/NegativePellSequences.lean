@@ -30,10 +30,10 @@ $x^2 - d y^2 = -1$ over the integers; they also hold at $d = 1$.
   https://math.colgate.edu/~integers/y111/y111.pdf
 - Thomas Koshy, *Pell and Pell–Lucas Numbers with Applications*, Springer, 2014, §2.4,
   cited by Hirotsu for Proposition 5.
-- The proof of growth via the recurrence follows `negPellG_strictMono` in
-  `MathlibExt.NumberTheory.NegativePellDivisibility`. Here the positivity of the fundamental
-  coordinates, also used in that module's `negPellFund_pos_spec`, follows from the public
-  norm identity at index one.
+- The growth of the second coordinate is `negPellG_strictMono` from
+  `MathlibExt.NumberTheory.GeneralPellBisectors`. Here the positivity of the fundamental
+  coordinates that it needs, also proved in that module's `negPellFund_pos_spec`, follows
+  from the public norm identity at index one.
 -/
 
 namespace MetaMathlibExt
@@ -90,14 +90,7 @@ public theorem negPell_sequences_basic (d : ℕ) (hd : 1 < d)
       have hx : (0 : ℤ) < negPellFundX d := by omega
       rw [(negPell_succ d n).1, (negPell_succ d n).2]
       constructor <;> positivity
-  have hGmono : StrictMono (negPellG d) := by
-    apply strictMono_nat_of_lt_succ
-    intro n
-    rw [(negPell_succ d n).2]
-    calc
-      negPellG d n = negPellG d n * 1 := (mul_one _).symm
-      _ ≤ negPellG d n * negPellFundX d := mul_le_mul_of_nonneg_left hX (hpos n).2
-      _ < _ := lt_add_of_pos_left _ (mul_pos (hpos n).1 hY)
+  have hGmono : StrictMono (negPellG d) := negPellG_strictMono (by omega) (by omega)
   have hFstep (n : ℕ) (hn : 0 < n) : negPellF d n < negPellF d (n + 1) := by
     have hnG : 0 < negPellG d n := by simpa using hGmono hn
     have hdpos : (0 : ℤ) < d := by omega

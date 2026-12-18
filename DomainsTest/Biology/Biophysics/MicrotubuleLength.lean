@@ -16,7 +16,10 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 The examples use positive rates, a nonzero coupling strength, two nontrivial growing fractions,
 and a catastrophe floor active below length `1 / 2`. They exercise global existence and
 uniqueness, invariance from a boundary state over a positive time interval, and an interior
-stationary state distinct from the boundary state.
+stationary state distinct from the boundary state. A dimensional model with the source's practical
+shape function shows that the conditions of the unscaled model can be met, and evaluations of its
+vector field pin each term: tubulin-limited growth at each end, shrinkage through the critical
+length `v_s⁺ ln 2 / λ⁺_{s→g}`, each end's rescue rate, the catastrophe rate at `L₀` and the floor.
 -/
 
 namespace DomainsTest.Biology.Biophysics.MicrotubuleLength
@@ -131,5 +134,87 @@ example : (field parameters shape activation (1 / 4, ![1 / 2, 1 / 2])).2 1 = -1 
 
 example : (field parameters shape activation (1, ![1, 1])).1 = 2 := by
   norm_num [field, parameters]
+
+-- A dimensional model with the source's practical shape `φ(u) = u - 1`, an exponential active
+-- proportion, and a minus-end catastrophe rate that drops to the floor at short lengths.
+private noncomputable def dimensionalModel : DimensionalModel where
+  count := 20
+  tubulin := 1000
+  halfSaturation := 10
+  growth := ![9, 9 / 8]
+  shrink := ![6, 7 / 2]
+  rescue := ![2, 1]
+  catastrophe := ![1 / 2, 1 / 4]
+  minimumCatastrophe := 1 / 10
+  strength := 1 / 200
+  characteristicLength := 35
+  shape := shape
+  activeProportion := activation
+  characteristicLength_pos := by norm_num
+  minimumCatastrophe_pos := by norm_num
+  minimumCatastrophe_lt := by norm_num [Fin.forall_fin_two]
+  strength_nonneg := by norm_num
+  shape_continuousOn := (continuous_id.sub continuous_const).continuousOn
+  shape_monotoneOn := by
+    intro a _ b _ hab
+    exact sub_le_sub_right hab 1
+  shape_zero := by norm_num [shape]
+  shape_one := by norm_num [shape]
+  shape_hasDerivAt := by
+    change HasDerivAt (fun u : ℝ => u - 1) 1 1
+    simpa only [id_eq] using (hasDerivAt_id (1 : ℝ)).sub_const 1
+  activeProportion_contDiffOn :=
+    (contDiff_const.sub (Real.contDiff_exp.comp contDiff_id.neg) :
+      ContDiff ℝ 1 activation).contDiffOn
+  activeProportion_strictMonoOn := by
+    intro a _ b _ hab
+    have he := Real.exp_lt_exp.mpr (neg_lt_neg hab)
+    dsimp [activation]
+    linarith
+  activeProportion_mem := by
+    intro u hu
+    have he : Real.exp (-u) ≤ 1 := Real.exp_le_one_iff.mpr (neg_nonpos.mpr hu)
+    have hp := Real.exp_pos (-u)
+    exact ⟨sub_nonneg.mpr he, by dsimp [activation]; linarith⟩
+  activeProportion_zero := by simp [activation]
+  activeProportion_tendsto := by
+    have he : Tendsto (fun u : ℝ => Real.exp (-u)) atTop (𝓝 0) :=
+      Real.tendsto_exp_atBot.comp tendsto_neg_atTop_atBot
+    change Tendsto (fun u : ℝ => 1 - Real.exp (-u)) atTop (𝓝 1)
+    simpa only [sub_zero] using tendsto_const_nhds.sub he
+
+-- At zero length nothing shrinks, since `ψ(0) = 0`.
+example : (dimensionalModel.vectorField (0, ![0, 0])).1 = 0 := by
+  norm_num [DimensionalModel.vectorField, dimensionalModel, activation]
+
+-- At the characteristic length the plus-end catastrophe rate is `λ⁺_{g→s} = 1/2`.
+example : (dimensionalModel.vectorField (35, ![1, 1])).2 0 = -1 / 2 := by
+  norm_num [DimensionalModel.vectorField, dimensionalModel, shape, max_def]
+
+-- At zero length the minus-end rate `1/4 - 7/40` is below the floor `1/10`, which applies.
+example : (dimensionalModel.vectorField (0, ![1, 1])).2 1 = -1 / 10 := by
+  norm_num [DimensionalModel.vectorField, dimensionalModel, shape, max_def]
+
+-- With both ends growing nothing shrinks, and growth is limited by the free tubulin
+-- `T_tot - N L = 1000 - 20 * 45 = 100` against `F_{1/2} = 10`: `(9 + 9 / 8) * 100 / 110`.
+example : (dimensionalModel.vectorField (45, ![1, 1])).1 = 405 / 44 := by
+  norm_num [DimensionalModel.vectorField, dimensionalModel]
+
+-- At zero length with only the plus end growing, growth is `v_g⁺ T_tot / (F_{1/2} + T_tot)`.
+example : (dimensionalModel.vectorField (0, ![1, 0])).1 = 900 / 101 := by
+  norm_num [DimensionalModel.vectorField, dimensionalModel, activation]
+
+-- With both ends shrinking, the length shrinks at `(v_s⁺ + v_s⁻) ψ(L / L_crit)`, where
+-- `L_crit = v_s⁺ ln 2 / λ⁺_{s→g} = 6 ln 2 / 2`.
+example : (dimensionalModel.vectorField (12, ![0, 0])).1 =
+    -(19 / 2) * activation (12 / (6 * Real.log 2 / 2)) := by
+  norm_num [DimensionalModel.vectorField, dimensionalModel, max_def]
+
+-- With both ends shrinking, each end rescues at its own rate: `λ⁺_{s→g} = 2`, `λ⁻_{s→g} = 1`.
+example : (dimensionalModel.vectorField (0, ![0, 0])).2 0 = 2 := by
+  norm_num [DimensionalModel.vectorField, dimensionalModel]
+
+example : (dimensionalModel.vectorField (0, ![0, 0])).2 1 = 1 := by
+  norm_num [DimensionalModel.vectorField, dimensionalModel]
 
 end DomainsTest.Biology.Biophysics.MicrotubuleLength

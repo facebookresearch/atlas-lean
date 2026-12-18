@@ -195,7 +195,7 @@ lemma exponential_decay_of_geom (φ : ℝ) (hφ0 : 0 < φ) (hφ1 : φ < 1) (L : 
         congr 1; field_simp; ring
 
 lemma exponential_decay_of_simon (φ : ℝ) (hφ0 : 0 < φ) (hφ1 : φ < 1) (L : ℕ) (hL : 1 ≤ L)
-    (f : ℕ → ℝ) (_hfnn : ∀ n, 0 ≤ f n) (hf0 : f 0 ≤ 1)
+    (f : ℕ → ℝ) (hf0 : f 0 ≤ 1)
     (hstep : ∀ k, f ((k + 1) * L) ≤ φ * f (k * L))
     (hmono : ∀ m n, m ≤ n → f n ≤ f m) :
     ∃ c > 0, ∃ C > 0, ∀ n : ℕ, f n ≤ C * Real.exp (-c * n) := by

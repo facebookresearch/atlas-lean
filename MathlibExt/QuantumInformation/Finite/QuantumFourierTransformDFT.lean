@@ -52,7 +52,7 @@ private theorem stdAddChar_finEquiv_mul (q : ℕ) [NeZero q] (j k : Fin q) :
   rw [finEquiv_natCast q j, finEquiv_natCast q k, ← Nat.cast_mul,
     ZMod.stdAddChar_apply, ZMod.toCircle_natCast]
 
-private theorem sqrt_mul_inv_sqrt (q : ℕ) [NeZero q] (k : Fin q) :
+private theorem sqrt_mul_inv_sqrt (q : ℕ) (k : Fin q) :
     ((Real.sqrt q : ℝ) : ℂ) * ((q : ℂ))⁻¹ = ((Real.sqrt q : ℝ) : ℂ)⁻¹ := by
   have hqpos : (0 : ℝ) < q := by exact_mod_cast Fin.pos k
   have hsq_ne : ((Real.sqrt q : ℝ) : ℂ) ≠ 0 := by
