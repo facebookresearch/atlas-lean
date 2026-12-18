@@ -17,6 +17,8 @@ Let $V_4=C_2\times C_2$, where $C_2$ denotes the cyclic group of order two. Then
 - [Order of the general linear group over a finite field](../../../linear-groups/card-general-linear-group-finite-field.md), for the size of the linear factor
 - [A group action is a homomorphism to the symmetric group](../../../permutation-groups/group-actions/action-as-homomorphism-to-symmetric-group.md), for the permutation representation on the four vectors
 - [A faithful action sends different group elements to different permutations](../../../permutation-groups/group-actions/faithful-action-gives-injective-map-to-symmetric-group.md)
+- [Faithful action](../../../permutation-groups/group-actions/faithful-action.md)
+- [Linear map](../../../../Algebra/modules/linear-map.md)
 
 ## Expansion
 
