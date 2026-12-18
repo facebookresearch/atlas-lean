@@ -165,111 +165,11 @@ private lemma weightedTerm_derivative_sum (z : ℂ) (hz : 1 / 2 < z.re) :
     simpa only [Function.comp_apply, Pi.sub_apply, id_eq, mul_one] using hd.deriv
   simpa only [(weightedTerm_hasDerivAt _ _ (by linarith : 0 < z.re)).deriv, hderiv] using h
 
-private lemma digamma_deriv_add_one (z : ℂ) (hz : 0 < z.re) :
-    deriv Complex.digamma (z + 1) = deriv Complex.digamma z - 1 / z ^ 2 := by
-  have heq : (fun w : ℂ ↦ Complex.digamma (w + 1)) =ᶠ[𝓝 z]
-      (fun w ↦ Complex.digamma w + w⁻¹) := by
-    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds hz] with w hw
-    apply Complex.digamma_apply_add_one
-    intro m hm
-    have hh := congrArg Complex.re hm
-    simp only [Complex.neg_re, Complex.natCast_re] at hh
-    linarith [Nat.cast_nonneg (α := ℝ) m]
-  have hz0 : z ≠ 0 := by intro h; simp [h] at hz
-  have hl : HasDerivAt (fun w : ℂ ↦ Complex.digamma (w + 1))
-      (deriv Complex.digamma (z + 1)) z := by
-    convert!
-      (digamma_differentiable_pos (z + 1) (by simp; linarith)).hasDerivAt.comp z
-        ((hasDerivAt_id z).add_const 1) using 1; simp
-  have hr : HasDerivAt (fun w : ℂ ↦ Complex.digamma w + w⁻¹)
-      (deriv Complex.digamma z - 1 / z ^ 2) z := by
-    convert (digamma_differentiable_pos z hz).hasDerivAt.fun_add
-      (hasDerivAt_inv hz0) using 1; ring
-  rw [← hl.deriv, ← hr.deriv]
-  exact heq.deriv_eq
-
-private lemma digamma_deriv_half :
-    deriv Complex.digamma (1 / 2) = (Real.pi : ℂ) ^ 2 / 2 := by
-  let U : Set ℂ := {w | 0 < w.re ∧ w.re < 1}
-  have hU : IsOpen U := (isOpen_lt continuous_const Complex.continuous_re).inter
-    (isOpen_lt Complex.continuous_re continuous_const)
-  have hzU : (1 / 2 : ℂ) ∈ U := by norm_num [U]
-  have heq : (fun w : ℂ ↦ Complex.digamma (1 - w)) =ᶠ[𝓝 (1 / 2 : ℂ)]
-      (fun w ↦ Complex.digamma w + (Real.pi : ℂ) * Complex.cot (Real.pi * w)) := by
-    filter_upwards [hU.mem_nhds hzU] with w hw
-    apply Complex.digamma_one_sub
-    intro m hm
-    have h0 : (0 : ℝ) < m := by simpa [hm] using hw.1
-    have h1 : (m : ℝ) < 1 := by simpa [hm] using hw.2
-    have h0' : (0 : ℤ) < m := by exact_mod_cast h0
-    have h1' : m < (1 : ℤ) := by exact_mod_cast h1
-    omega
-  have hc : HasDerivAt Complex.cot (-1) ((Real.pi : ℂ) / 2) := by
-    convert (Complex.hasDerivAt_cos ((Real.pi : ℂ) / 2)).div
-      (Complex.hasDerivAt_sin ((Real.pi : ℂ) / 2)) (by simp) using 1
-    · rfl
-    · simp
-  have hd := digamma_differentiable_pos (1 / 2) (by norm_num)
-  have hl : HasDerivAt (fun w : ℂ ↦ Complex.digamma (1 - w))
-      (-deriv Complex.digamma (1 / 2)) (1 / 2) := by
-    convert! HasDerivAt.comp_of_eq (1 / 2) hd.hasDerivAt ((hasDerivAt_id (1 / 2 : ℂ)).const_sub 1)
-      (by norm_num) using 1; simp
-  have hr : HasDerivAt (fun w : ℂ ↦ Complex.digamma w +
-      (Real.pi : ℂ) * Complex.cot (Real.pi * w))
-      (deriv Complex.digamma (1 / 2) - (Real.pi : ℂ) ^ 2) (1 / 2) := by
-    have hc' : HasDerivAt (fun w : ℂ ↦ Complex.cot (Real.pi * w))
-        (-(Real.pi : ℂ)) (1 / 2) := by
-      convert! HasDerivAt.comp_of_eq (1 / 2) hc
-        ((hasDerivAt_id (1 / 2 : ℂ)).const_mul (Real.pi : ℂ))
-          (by simp [id_eq]; ring) using 1; simp
-    convert hd.hasDerivAt.fun_add (hc'.const_mul (Real.pi : ℂ)) using 1; ring
-  have h : -deriv Complex.digamma (1 / 2) =
-      deriv Complex.digamma (1 / 2) - (Real.pi : ℂ) ^ 2 := by
-    rw [← hl.deriv, ← hr.deriv]
-    exact heq.deriv_eq
-  linear_combination -(1 / 2 : ℂ) * h
-
-private lemma digamma_deriv_one :
-    deriv Complex.digamma 1 = (Real.pi : ℂ) ^ 2 / 6 := by
-  have heq : (fun w : ℂ ↦ Complex.digamma (2 * w)) =ᶠ[𝓝 (1 / 2 : ℂ)]
-      (fun w ↦ (1 / 2) * (Complex.digamma w + Complex.digamma (w + 1 / 2)) +
-        Complex.log 2) := by
-    filter_upwards [(isOpen_lt continuous_const Complex.continuous_re).mem_nhds
-      (by norm_num : (0 : ℝ) < (1 / 2 : ℂ).re)] with w hw
-    apply Complex.digamma_two_mul
-    intro m hm
-    have hh := congrArg Complex.re hm
-    norm_num [Complex.mul_re] at hh
-    linarith [Nat.cast_nonneg (α := ℝ) m]
-  have hdh := (digamma_differentiable_pos (1 / 2) (by norm_num)).hasDerivAt
-  have hd1 := (digamma_differentiable_pos 1 (by norm_num)).hasDerivAt
-  have hl : HasDerivAt (fun w : ℂ ↦ Complex.digamma (2 * w))
-      (2 * deriv Complex.digamma 1) (1 / 2) := by
-    convert HasDerivAt.comp_of_eq (1 / 2) hd1 ((hasDerivAt_id (1 / 2 : ℂ)).const_mul 2)
-      (by norm_num) using 1
-    · rfl
-    · ring
-  have hr : HasDerivAt (fun w : ℂ ↦ (1 / 2) *
-      (Complex.digamma w + Complex.digamma (w + 1 / 2)) + Complex.log 2)
-      ((1 / 2) * (deriv Complex.digamma (1 / 2) + deriv Complex.digamma 1))
-      (1 / 2) := by
-    have hd1' : HasDerivAt (fun w : ℂ ↦ Complex.digamma (w + 1 / 2))
-        (deriv Complex.digamma 1) (1 / 2) := by
-      convert! HasDerivAt.comp_of_eq (1 / 2) hd1 ((hasDerivAt_id (1 / 2 : ℂ)).add_const (1 / 2))
-        (by norm_num) using 1; simp
-    exact ((hdh.fun_add hd1').const_mul (1 / 2)).add_const (Complex.log 2)
-  have h : 2 * deriv Complex.digamma 1 =
-      (1 / 2) * (deriv Complex.digamma (1 / 2) + deriv Complex.digamma 1) := by
-    rw [← hl.deriv, ← hr.deriv]
-    exact heq.deriv_eq
-  rw [digamma_deriv_half] at h
-  linear_combination (2 / 3 : ℂ) * h
-
 private lemma digamma_deriv_three_halves :
     deriv Complex.digamma (3 / 2) = (Real.pi : ℂ) ^ 2 / 2 - 4 := by
-  have h := digamma_deriv_add_one (1 / 2) (by norm_num)
+  have h := Complex.deriv_digamma_add_one (1 / 2) (by norm_num)
   norm_num only [show (1 / 2 + 1 : ℂ) = 3 / 2 by norm_num] at h
-  rw [digamma_deriv_half] at h
+  rw [Complex.deriv_digamma_one_half] at h
   simpa using h
 
 private lemma positive_product_ratio (a : ℝ) (ha : 0 < a) (n : ℕ) :
@@ -426,7 +326,7 @@ private lemma first_harmonic_hasSum :
   have h := (weightedTerm_derivative_sum 1 (by norm_num)).neg
   simp only [neg_mul, neg_neg, (weightedTerm_one_two _).1, (reciprocal_harmonic _).1] at h
   have heq : (1 - 1 / 2 : ℂ) = 1 / 2 := by norm_num
-  rw [heq, digamma_deriv_one, digamma_deriv_half] at h
+  rw [heq, Complex.deriv_digamma_one, Complex.deriv_digamma_one_half] at h
   convert h using 1
   · ext n
     ring
@@ -437,9 +337,9 @@ private lemma second_harmonic_hasSum :
       (((n : ℂ) + 2) * ((n : ℂ) + 1)) * catalan n * (harmonic (n + 2) : ℂ) / 4 ^ n)
       (2 * (Real.pi : ℂ) ^ 2 / 3 + 4 * Complex.log 2 - 8) := by
   have hd2 : deriv Complex.digamma 2 = (Real.pi : ℂ) ^ 2 / 6 - 1 := by
-    have h := digamma_deriv_add_one 1 (by norm_num)
+    have h := Complex.deriv_digamma_add_one 1 (by norm_num)
     norm_num only [one_add_one_eq_two, one_pow, div_one] at h
-    rw [digamma_deriv_one] at h
+    rw [Complex.deriv_digamma_one] at h
     exact h
   have hD := (weightedTerm_derivative_sum 2 (by norm_num)).neg
   have hU := weightedTerm_hasSum 2 (by norm_num)
@@ -472,7 +372,8 @@ private lemma odd_harmonic_hasSum :
   have hψ : Complex.digamma (3 / 2) - Complex.digamma 1 = 2 - 2 * Complex.log 2 := by
     rw [Complex.digamma_one]
     linear_combination hh
-  rw [show (3 / 2 - 1 / 2 : ℂ) = 1 by norm_num, digamma_deriv_three_halves, digamma_deriv_one] at hD
+  rw [show (3 / 2 - 1 / 2 : ℂ) = 1 by norm_num, digamma_deriv_three_halves,
+    Complex.deriv_digamma_one] at hD
   rw [show (3 / 2 - 1 / 2 : ℂ) = 1 by norm_num, hψ] at hU
   have h := (hD.add (hU.mul_left 2)).div_const 4
   simp only [neg_mul, neg_neg, weightedTerm_three_halves, (reciprocal_harmonic _).2.2] at h
