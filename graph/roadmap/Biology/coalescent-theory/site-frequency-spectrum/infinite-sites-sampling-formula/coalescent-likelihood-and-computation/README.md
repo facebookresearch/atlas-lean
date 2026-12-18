@@ -18,3 +18,7 @@
 - [Integrating over genealogies versus plug-in inference](genealogy-uncertainty-versus-plug-in-inference.md)
 - [Multiple sequentially Markov coalescent: first-coalescence hidden state](msmc-and-cross-coalescence-rates.md)
 - [SMC++: a distinguished pair with the conditioned site-frequency spectrum](smc-plus-plus-conditioned-site-frequency-spectrum.md)
+- [Demographic graph with splits and admixture pulses](momi-demographic-graph.md)
+- [The event tree of a demographic graph](momi-event-tree.md)
+- [Conditional likelihood at an event-tree cut](momi-event-conditional-likelihood.md)
+- [Lifting a conditional likelihood along a Moran branch](momi-moran-branch-lifting.md)
