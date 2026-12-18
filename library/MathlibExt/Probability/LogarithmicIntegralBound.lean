@@ -17,7 +17,7 @@ Portions of this file are adapted from openai/math at
 
 Changes: the three definitions are written out in the statement, with Mathlib's `Real.posLog` for
 `logPositive` and an explicit maximum with zero in `logNegative`; the conclusions form one flat
-conjunction; and the result is a `theorem_wanted`, without the source's proof.
+conjunction; and the proof is not taken from the source.
 
 Licensed under the Apache License, Version 2.0 (see `lean/LICENSE` in openai/math).
 Authors: OpenAI (project attribution in the pinned `lean/formalization.yaml`).
@@ -26,17 +26,22 @@ No specific copyright holder is named in the cited files or applicable license n
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.SpecialFunctions.Log.PosLog
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+import Mathlib.MeasureTheory.Function.SpecialFunctions.Basic
 
 /-!
 # Consequences of a logarithmic integral bound
 
-A lemma of the Lean formalization accompanying the preprint *Replacing Gaussian observations in
-memory-constrained inference* in the openai/math repository, stated as a wanted theorem:
-consequences of a bound on a logarithmic integral of a measurable function with values in
-$[0,\infty]$.
+Consequences of a bound on a logarithmic integral of a measurable function with values in
+$[0,\infty]$ (`WantedExt.Probability.log_integral_bound_consequences`).
+
+## Implementation notes
+
+The proof uses $\log^+x\le\log(1+x)$ for real $x\ge0$ (`Real.posLog_le_log_one_add`): the
+function $\log^+f$ is then dominated by the integrable function $\log(1+\bar f)$, and the
+extended log expectation is at most $\int\log^+f\,d\mu\le\int\log(1+\bar f)\,d\mu\le R$, since
+the integral of $\log^-f$ is nonnegative.
 
 ## References
 
@@ -77,7 +82,7 @@ Sources:
   27 September 2026, file at revision 3344da59 of openai/math, proof of Proposition 3.2,
   p. 13, which draws these conclusions for one particular density
   function)][openai2026replacinggaussian] -/
-public theorem_wanted log_integral_bound_consequences {A : Type*} [MeasurableSpace A]
+public theorem log_integral_bound_consequences {A : Type*} [MeasurableSpace A]
     (μ : Measure A) (f : A → ℝ≥0∞) (hf : Measurable f) (R : ℝ) (hR0 : 0 ≤ R)
     (hR : ∫⁻ a, ENNReal.ofReal (Real.log (1 + (f a).toReal)) ∂μ ≤ ENNReal.ofReal R) :
     Integrable (fun a ↦ Real.log (1 + (f a).toReal)) μ ∧
@@ -85,6 +90,30 @@ public theorem_wanted log_integral_bound_consequences {A : Type*} [MeasurableSpa
       Integrable (fun a ↦ Real.posLog (f a).toReal) μ ∧
       ((∫⁻ a, ENNReal.ofReal (Real.posLog (f a).toReal) ∂μ : ℝ≥0∞) : EReal) -
           ((∫⁻ a, (if f a = 0 then ∞ else ENNReal.ofReal (max (-Real.log (f a).toReal) 0)) ∂μ :
-            ℝ≥0∞) : EReal) ≤ (R : EReal)
+            ℝ≥0∞) : EReal) ≤ (R : EReal) := by
+  -- For every `x : ℝ≥0∞`, `0 ≤ log (1 + x̄)` and `log⁺ x̄ ≤ log (1 + x̄)`.
+  have hg0 (a : A) : 0 ≤ Real.log (1 + (f a).toReal) :=
+    Real.log_nonneg (le_add_of_nonneg_right ENNReal.toReal_nonneg)
+  have hpos (a : A) : Real.posLog (f a).toReal ≤ Real.log (1 + (f a).toReal) :=
+    Real.posLog_le_log_one_add ENNReal.toReal_nonneg
+  have hgm : Measurable fun a ↦ Real.log (1 + (f a).toReal) :=
+    (measurable_const.add hf.ennreal_toReal).log
+  have hint : Integrable (fun a ↦ Real.log (1 + (f a).toReal)) μ :=
+    ⟨hgm.aestronglyMeasurable,
+      (hasFiniteIntegral_iff_ofReal (ae_of_all _ hg0)).2 (hR.trans_lt ENNReal.ofReal_lt_top)⟩
+  have hposR : ∫⁻ a, ENNReal.ofReal (Real.posLog (f a).toReal) ∂μ ≤ ENNReal.ofReal R :=
+    (lintegral_mono fun a ↦ ENNReal.ofReal_le_ofReal (hpos a)).trans hR
+  refine ⟨hint, ?_, ?_, ?_⟩
+  · rw [integral_eq_lintegral_of_nonneg_ae (ae_of_all _ hg0) hgm.aestronglyMeasurable]
+    exact ENNReal.toReal_le_of_le_ofReal hR0 hR
+  · refine hint.mono'
+      (Real.continuous_posLog.measurable.comp hf.ennreal_toReal).aestronglyMeasurable
+      (ae_of_all _ fun a ↦ ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg Real.posLog_nonneg]
+    exact hpos a
+  · calc _ ≤ ((ENNReal.ofReal R : ℝ≥0∞) : EReal) - 0 :=
+          EReal.sub_le_sub (EReal.coe_ennreal_le_coe_ennreal_iff.2 hposR)
+            (EReal.coe_ennreal_nonneg _)
+      _ = (R : EReal) := by rw [sub_zero, EReal.coe_ennreal_ofReal, max_eq_left hR0]
 
 end WantedExt.Probability
