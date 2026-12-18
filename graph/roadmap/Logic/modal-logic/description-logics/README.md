@@ -22,5 +22,5 @@ Reasoning in the description logic ALC and its extensions: the tableau algorithm
 - [Description logics with cardinality constraints](description-logics-with-cardinality-constraints/README.md)
 - [Extended description logics](extended-description-logics/README.md)
 - [Finite conjunctive query entailment over ALC with role cover axioms is undecidable](finite-conjunctive-query-entailment-over-alc.md)
-- [Finite entailment of unions of conjunctive queries from SHOIF knowledge bases is undecidable](finite-ucq-entailment-from-shoif-is-undecidable.md)
+- [Finite query entailment in SHOIF, SROIF⁻ and ALCOIF](finite-ucq-entailment-from-shoif-is-undecidable/README.md)
 - [Fuzzy description logics](fuzzy-description-logics/README.md)
