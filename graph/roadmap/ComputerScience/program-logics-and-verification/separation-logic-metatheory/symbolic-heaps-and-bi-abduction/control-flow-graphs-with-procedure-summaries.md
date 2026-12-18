@@ -17,6 +17,10 @@ Thus the postconditions within one specification are alternatives. Here and belo
 - [Abstraction of symbolic heaps for procedure analysis](abstraction-for-procedure-analysis.md)
 - [Local actions](../abstract-separation-logic/local-actions.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - C. Calcagno, D. Distefano, P. W. O'Hearn and H. Yang, [*Compositional Shape Analysis by Means of Bi-Abduction*](https://www.cs.ox.ac.uk/files/4078/jacm11-biabduction-submitted.pdf), accepted manuscript for the *Journal of the ACM*, May 2011, §4.1, pp. 38–39, including Definition 4.1 (graph, variable convention and summaries), and §4.2.1, p. 39 (interpretation of triples).

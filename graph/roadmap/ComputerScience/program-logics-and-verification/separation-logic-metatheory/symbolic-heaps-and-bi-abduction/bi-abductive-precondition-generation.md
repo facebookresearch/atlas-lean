@@ -16,7 +16,7 @@ $$c'=a\bigl(\exists\vec X Z.\,(Q\ast F)[Z/x][x/\mathrm{ret},\vec e'/\vec Y]\bigr
 
 Here $[t/u]$ replaces $u$ by $t$; $\mathrm{ret}$ denotes the result of the call. The first substitution saves the old $x$ before the second installs the result.
 
-Repeat until the worklist is empty. Return the $p$ for which some $(\mathrm{finish},p,c)$ was reached. An empty seed gives no candidates. These are proposals, not certificates of safety.
+Repeat until the worklist is empty. Return the $p$ for which some $(\mathrm{finish},p,c)$ was reached. An empty seed gives no candidates.
 
 ## Depends on
 
@@ -24,6 +24,10 @@ Repeat until the worklist is empty. Return the $p$ for which some $(\mathrm{fini
 - [Abstraction of symbolic heaps for procedure analysis](abstraction-for-procedure-analysis.md)
 - [Bi-abduction](bi-abduction.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
-- C. Calcagno, D. Distefano, P. W. O'Hearn and H. Yang, [*Compositional Shape Analysis by Means of Bi-Abduction*](https://www.cs.ox.ac.uk/files/4078/jacm11-biabduction-submitted.pdf), accepted manuscript for the *Journal of the ACM*, May 2011, §4.2.1, pp. 39–40 and Algorithm 4, p. 41 (worklist and updates), §4.2.2, p. 42 (all specifications), §4.2.3, pp. 46–48, Figure 4 (adaptation), and §4.3, pp. 50–52, Example 4.12 (unsafe candidates).
+- C. Calcagno, D. Distefano, P. W. O'Hearn and H. Yang, [*Compositional Shape Analysis by Means of Bi-Abduction*](https://www.cs.ox.ac.uk/files/4078/jacm11-biabduction-submitted.pdf), accepted manuscript for the *Journal of the ACM*, May 2011, §4.2.1, pp. 39–40 and Algorithm 4, p. 41 (worklist and updates), §4.2.2, p. 42 (all specifications), and §4.2.3, pp. 46–48, Figure 4 (adaptation).

@@ -17,6 +17,10 @@ The notation builds on [Symbolic heaps with list segments](symbolic-heaps-with-l
 
 - [Symbolic heaps with list segments](symbolic-heaps-with-list-segments.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - C. Calcagno, D. Distefano, P. W. O'Hearn and H. Yang, [*Compositional Shape Analysis by Means of Bi-Abduction*](https://www.cs.ox.ac.uk/files/4078/jacm11-biabduction-submitted.pdf), accepted manuscript for the *Journal of the ACM*, May 2011, §§3.1.1–3.1.2, pp. 12–15 (syntax, semantics and list convention), §3.1.3, pp. 15–16 (abstraction), and §4.2.1, pp. 39–41 (abstract states).

@@ -20,6 +20,10 @@ Repeat until failure or exhaustion of the worklist. In the latter case return al
 - [Bi-abductive generation of candidate preconditions](bi-abductive-precondition-generation.md)
 - [Abstract separation logic](../abstract-separation-logic/abstract-separation-logic-rules.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Separate the forward worklist from the filtering step. Specify the call adaptation required at line 12 of Algorithm 6, including the substitutions for logical variables. Section 4.3 describes the rules it must apply but omits a formal definition of $\mathrm{FrameAndAdapt}$.

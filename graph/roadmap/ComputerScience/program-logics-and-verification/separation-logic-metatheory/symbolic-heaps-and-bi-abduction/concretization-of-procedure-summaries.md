@@ -29,6 +29,10 @@ An empty meet is $\top$: this applies to a valuation with no matching split, and
 - [Control-flow graphs with procedure summaries](control-flow-graphs-with-procedure-summaries.md)
 - [Local actions](../abstract-separation-logic/local-actions.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - C. Calcagno, D. Distefano, P. W. O'Hearn and H. Yang, [*Compositional Shape Analysis by Means of Bi-Abduction*](https://www.cs.ox.ac.uk/files/4078/jacm11-biabduction-submitted.pdf), accepted manuscript for the *Journal of the ACM*, May 2011, §3.1.2, pp. 14–15 (assertion semantics), and §4.4, pp. 54–55 (procedure domains, $\mu$, $\gamma$, the empty summary and the assumption before Theorem 4.14).

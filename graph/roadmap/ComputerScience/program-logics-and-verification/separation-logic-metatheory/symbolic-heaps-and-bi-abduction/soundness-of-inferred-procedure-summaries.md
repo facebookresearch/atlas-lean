@@ -18,7 +18,7 @@ The empty conjunction here denotes true. Suppose $\mathrm{InferSpecs}(S)$ termin
 
     $$\{P\}\ G\ \left\{\bigvee_{i=1}^k Q_i\right\}.$$
 
-    With logical variables universally quantified outside the triple, execution from $P$ must avoid memory faults, and every terminating outcome must satisfy the disjunction. Termination of the program is not required. On this page the empty disjunction denotes false.
+    For each assignment to the logical variables, execution from a state satisfying $P$ must avoid memory faults, and every terminating outcome must satisfy the disjunction under that same assignment. Termination of the program is not required. On this page the empty disjunction denotes false.
 
 For $D=\varnothing$ the bound is $\top$ everywhere and the second assertion ranges over no pairs.
 
@@ -39,8 +39,10 @@ For $D=\varnothing$ the bound is $\top$ everywhere and the second assertion rang
 
 The authors give an informal statement and proof sketch. Spell out how the sequential graph interpretation handles edge summaries and return assignments. Relate successful call adaptation to a valid triple for the call, and the reached sets of the forward pass to the disjunction and loop rules. The abstract rules alone do not specify the graph interpretation or the call adaptation.
 
+Keep the termination hypothesis explicit when treating cycles. In Algorithms 4 and 6 (pp. 41 and 53), the test on line 4 guards insertion into the reached set, not the loop over outgoing edges.
+
 ## Sources
 
-- C. Calcagno, D. Distefano, P. W. O'Hearn and H. Yang, [*Compositional Shape Analysis by Means of Bi-Abduction*](https://www.cs.ox.ac.uk/files/4078/jacm11-biabduction-submitted.pdf), accepted manuscript for the *Journal of the ACM*, May 2011, Definition 4.1, p. 39 (program), §4.2.1, p. 40 (seed), §4.4, pp. 54–56, including footnote 11, Theorem 4.14(1)–(2) and the following paragraph (assumed semantics, both conclusions and proof sketch).
+- C. Calcagno, D. Distefano, P. W. O'Hearn and H. Yang, [*Compositional Shape Analysis by Means of Bi-Abduction*](https://www.cs.ox.ac.uk/files/4078/jacm11-biabduction-submitted.pdf), accepted manuscript for the *Journal of the ACM*, May 2011, Definition 4.1, p. 39 (program), §4.2.1, p. 40 (seed), Algorithms 4 and 6, pp. 41 and 53 (worklist tests), §4.4, pp. 54–56, including footnote 11, Theorem 4.14(1)–(2) and the following paragraph (assumed semantics, both conclusions and proof sketch).
 - C. Calcagno, P. W. O'Hearn and H. Yang, [*Local Action and Abstract Separation Logic*](https://www.cs.ox.ac.uk/people/hongseok.yang/paper/asl-short.pdf), authors' copy of the LICS 2007 paper, §3, Definitions 5, 6, 8 and 10 and Lemmas 9 and 11, p. 4 (fault, triples and greatest local actions), §5, Figure 2 and Theorem 16, p. 6 (soundness of the abstract rules only).
 - Published edition of the first paper: [*Journal of the ACM* 58(6), 2011](https://doi.org/10.1145/2049697.2049700) (not read; unverified).
