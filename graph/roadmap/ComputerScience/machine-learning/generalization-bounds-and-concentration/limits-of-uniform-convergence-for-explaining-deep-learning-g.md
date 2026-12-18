@@ -5,25 +5,21 @@ explain generalization.
 
 ## Expansion
 
-A sound expansion has separate pages for:
-
-1. **Setting.** Uniform-convergence bounds restricted to the hypotheses an algorithm actually outputs, for a
-   high-dimensional linear task (item 2) and a ReLU-network task (Section 3.2 of the source, a separate page).
-2. **Result** (Theorem 3.1 of the source). Inputs are $(x_1, x_2) \in \mathbb{R}^K \times \mathbb{R}^D$; for a fixed $u \in \mathbb{R}^K$ with
-   $\lVert u \rVert = 1/\sqrt m$, the label $y$ is uniform on $\{\pm 1\}$, $x_1 = 2yu$ and $x_2 \sim N(0, \tfrac{32}{D} I)$ independently. The
-   learner starts at $w = 0$ and takes one gradient step of rate $1$ on $\sum_{(x,y) \in S} y\langle w, x\rangle$, so
-   $w = (2mu, \sum_i y^{(i)} x_2^{(i)})$. With the ramp loss $L^{(\gamma)}$, let $\epsilon_{\mathrm{gen}}(m, \delta)$ be the least $\epsilon$
-   with $\Pr_S[\lvert L_D(h_S) - \hat L_S(h_S)\rvert \le \epsilon] \ge 1 - \delta$, and $\epsilon_{\mathrm{unif\text{-}alg}}(m, \delta)$ the least $\epsilon$ for which
-   some set $\mathcal{S}_\delta$ of samples of probability at least $1 - \delta$ has
-   $\sup_{S \in \mathcal{S}_\delta} \sup_{h \in \{h_{S'} : S' \in \mathcal{S}_\delta\}} \lvert L_D(h) - \hat L_S(h)\rvert \le \epsilon$. Then for all $\epsilon > 0$ and $0 < \delta \le 1/4$,
-   when $D = \Omega(\max\{m\ln(m/\delta), m\ln(1/\epsilon)\})$ and $\gamma \in [0, 1]$, $\epsilon_{\mathrm{gen}}(m, \delta) \le \epsilon$ while
-   $\epsilon_{\mathrm{unif\text{-}alg}}(m, \delta) \ge 1 - \epsilon$; and for every $\gamma \ge 0$, $\epsilon_{\mathrm{unif\text{-}alg}} \ge 1 - \epsilon_{\mathrm{gen}}$.
-3. **Scope.** The conclusion concerns these constructions; it is not a claim about all deep-learning
-   settings.
+1. **Setting.** The [algorithm-dependent deviation](algorithm-dependent-uniform-deviation.md) uses one high-probability sample family for both the evaluation samples and the samples that produce learner outputs. The [Gaussian linear learning problem](one-step-gaussian-linear-learner.md) specifies the data and learner. For the separate ReLU task, the [sphere-swap identity](relu-task-sphere-swap-invariance.md) establishes the data law and the paired-sample symmetry. The two-layer ReLU training protocol and the observed test and paired-sample errors in Section 3.2 belong to the empirical account; the symmetry alone does not establish either error claim.
+2. **Linear result.** The [Gaussian linear generalization bound](gaussian-linear-generalization-upper-bound.md) gives $\epsilon_{\mathrm{gen}}(m,\delta)\le\epsilon$ for $0\le\gamma\le1$ in the dimension regime of Theorem 3.1. The lower bound $\epsilon_{\mathrm{unif\text{-}alg}}(m,\delta)\ge1-\epsilon$ in that same regime still requires the noise-reflection argument: establish complete misclassification of the reflected sample with high probability, then show that every admissible sample family retains a witness pair with low population loss. The source also states $\epsilon_{\mathrm{unif\text{-}alg}}(m,\delta)\ge1-\epsilon_{\mathrm{gen}}(m,\delta)$ for every $\gamma\ge0$. That unrestricted-margin clause needs reconciliation with the same-loss definitions: at fixed dimension and sample size, a bounded sample family of mass at least $1-\delta$ gives uniform deviation tending to zero as $\gamma\to\infty$, and the diagonal generalization gap is bounded by that deviation.
+3. **Scope.** The obstruction concerns two-sided bounds in the stated constructions. The ReLU observations are specific to the reported experiment; neither construction establishes a claim about all deep-learning settings.
 
 ## Depends on
 
+
 - [Uniform convergence property and eps-representative samples](../pac-learning/agnostic-pac-learning-and-uniform-convergence/uniform-convergence-property-and-eps-representative-samples.md)
+- [Algorithm-dependent two-sided uniform deviation](algorithm-dependent-uniform-deviation.md)
+- [One-step Gaussian linear learning problem](one-step-gaussian-linear-learner.md)
+
+## Proof depends on
+
+- [Generalization upper bound for the Gaussian linear learner](gaussian-linear-generalization-upper-bound.md)
+- [Sphere-swap invariance in the ReLU task](relu-task-sphere-swap-invariance.md)
 
 ## Sources
 
