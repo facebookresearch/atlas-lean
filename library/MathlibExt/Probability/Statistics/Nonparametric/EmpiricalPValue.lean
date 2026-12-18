@@ -111,22 +111,28 @@ private theorem measurable_rankCount {n : ℕ} (i : Fin n) :
     measurable_const
 
 /-- **Uniform strict rank count of an i.i.d. continuous sample.** Let `X 0, …, X (n - 1)` be
-independent real random variables under a probability measure `μ`, each with law `ν`, where `ν`
-is a probability measure with no atoms (`ν {x} = 0` for every `x`). Then for every coordinate `i`
+independent real random variables under a measure `μ`, each with law `ν`, where `ν` has no atoms
+(`ν {x} = 0` for every `x`). Then for every coordinate `i`
 and every natural number `k ≤ n`, the strict rank count `rankCount (X · ω) i`, the number of
 coordinates `j` with `X j ω < X i ω`, is less than `k` with probability `k / n`. So the strict
 rank count is uniform on `{0, …, n - 1}`.
+
+Independence makes `μ` a probability measure, and then the law of each variable makes `ν` one; the
+source assumes both, and this is derived here.
 
 Source: B. Phipson and G. K. Smyth, *Permutation p-values should never be zero: calculating exact
 p-values when permutations are randomly drawn*, Stat. Appl. Genet. Mol. Biol. 9 (2010), Article
 39; arXiv:1603.05766, Section 2 (for a continuous statistic, the number of `m` null statistics
 at least the observed one is uniform on `{0, …, m}`) and Section 4. -/
 theorem measure_rankCount_lt_eq {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
-    [IsProbabilityMeasure μ] {n : ℕ} {X : Fin n → Ω → ℝ} (hIndep : iIndepFun X μ)
-    (ν : Measure ℝ) [IsProbabilityMeasure ν] (hlaw : ∀ i, HasLaw (X i) ν μ)
+    {n : ℕ} {X : Fin n → Ω → ℝ} (hIndep : iIndepFun X μ)
+    (ν : Measure ℝ) (hlaw : ∀ i, HasLaw (X i) ν μ)
     (hAtom : ∀ x, ν {x} = 0) (i : Fin n) {k : ℕ} (hk : k ≤ n) :
     μ {ω | rankCount (fun j => X j ω) i < k} = k / n := by
   classical
+  -- Independence makes `μ` a probability measure, and then `X i` makes `ν` one.
+  have : IsProbabilityMeasure μ := hIndep.isProbabilityMeasure
+  have : IsProbabilityMeasure ν := (hlaw i).isProbabilityMeasure_iff.mp inferInstance
   cases n with
   | zero => exact i.elim0
   | succ m =>
@@ -203,10 +209,13 @@ private theorem card_add_rankCount_update {n : ℕ} (t : ℝ) (d : Fin n → ℝ
 /-- **Empirical p-value with one dependent null score.** Let `T` be a real random variable,
 `D 0, …, D (n - 1)` real random variables and `g` an index, so `n ≥ 1`. Suppose that the family
 `Function.update D g T`, obtained from `D` by replacing `D g` with `T`, is independent under a
-probability measure `μ`, each member with law `ν`, where `ν` is a probability measure with no
-atoms (`ν {x} = 0` for every `x`). No assumption is made on `D g`. Then for every `u ∈ [0, 1]`
+measure `μ`, each member with law `ν`, where `ν` has no atoms (`ν {x} = 0` for every `x`). No
+assumption is made on `D g`. Then for every `u ∈ [0, 1]`
 the empirical p-value `p = empiricalPValue T D = (1 + #{h | T ≤ D h}) / (n + 1)` satisfies
 `|μ(p ≤ u) - u| ≤ 2 / n`.
+
+Independence makes `μ` a probability measure, and then the law of each member makes `ν` one; the
+source assumes both, and this is derived here.
 
 Source: C. McKennan, Z. Sang and Y. Shi, *A novel framework to quantify uncertainty in
 peptide-tandem mass spectrum matches with application to nanobody peptide identification*, Ann.
@@ -215,11 +224,15 @@ in Section S8.1 of the Supplement, which splits off the term of the null score f
 spectrum and uses that the remaining scores are i.i.d. with a continuous distribution
 function. -/
 theorem abs_measureReal_empiricalPValue_le_sub_le {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {n : ℕ} {T : Ω → ℝ} {D : Fin n → Ω → ℝ}
+    {μ : Measure Ω} {n : ℕ} {T : Ω → ℝ} {D : Fin n → Ω → ℝ}
     (g : Fin n) (hIndep : iIndepFun (Function.update D g T) μ) (ν : Measure ℝ)
-    [IsProbabilityMeasure ν] (hlaw : ∀ i, HasLaw (Function.update D g T i) ν μ)
+    (hlaw : ∀ i, HasLaw (Function.update D g T i) ν μ)
     (hAtom : ∀ x, ν {x} = 0) {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
     |μ.real {ω | empiricalPValue (T ω) (fun h => D h ω) ≤ u} - u| ≤ 2 / n := by
+  -- Independence makes `μ` a probability measure, and then the law of the `g`-th member
+  -- makes `ν` one.
+  have : IsProbabilityMeasure μ := hIndep.isProbabilityMeasure
+  have : IsProbabilityMeasure ν := (hlaw g).isProbabilityMeasure_iff.mp inferInstance
   classical
   have hn : (0 : ℝ) < n := by exact_mod_cast g.pos
   set Y := Function.update D g T with hY
@@ -320,9 +333,12 @@ theorem abs_measureReal_empiricalPValue_le_sub_le {Ω : Type*} [MeasurableSpace 
 /-- **Lower-tail empirical p-value with one dependent null score.** Under the hypotheses of
 `abs_measureReal_empiricalPValue_le_sub_le`: `T` and `D 0, …, D (n - 1)` are real random
 variables, `g` is an index, the family `Function.update D g T` is independent under a
-probability measure `μ`, each member with law `ν`, where `ν` is a probability measure with no
-atoms, and no assumption is made on `D g`. Then for every `u ∈ [0, 1]` the lower-tail p-value
+measure `μ`, each member with law `ν`, where `ν` has no atoms, and no assumption is made on
+`D g`. Then for every `u ∈ [0, 1]` the lower-tail p-value
 `empiricalPValue (-T) (-D) = (1 + #{h | D h ≤ T}) / (n + 1)` satisfies `|μ(p ≤ u) - u| ≤ 2 / n`.
+
+Independence makes `μ` a probability measure, and then the law of each member makes `ν` one; the
+source assumes both, and this is derived here.
 
 Source: C. McKennan, Z. Sang and Y. Shi, *A novel framework to quantify uncertainty in
 peptide-tandem mass spectrum matches with application to nanobody peptide identification*, Ann.
@@ -330,11 +346,15 @@ Appl. Stat. 19 (2025), 614–636; numbering as in arXiv:2110.07818v1: Propositio
 p-value is `[1 + ∑_h I{z_g^(T) ≥ z_h^(D)}] / (q + 1)`, and its proof in Section S8.1 of the
 Supplement. -/
 theorem abs_measureReal_empiricalPValue_neg_le_sub_le {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {n : ℕ} {T : Ω → ℝ} {D : Fin n → Ω → ℝ}
+    {μ : Measure Ω} {n : ℕ} {T : Ω → ℝ} {D : Fin n → Ω → ℝ}
     (g : Fin n) (hIndep : iIndepFun (Function.update D g T) μ) (ν : Measure ℝ)
-    [IsProbabilityMeasure ν] (hlaw : ∀ i, HasLaw (Function.update D g T i) ν μ)
+    (hlaw : ∀ i, HasLaw (Function.update D g T i) ν μ)
     (hAtom : ∀ x, ν {x} = 0) {u : ℝ} (hu0 : 0 ≤ u) (hu1 : u ≤ 1) :
     |μ.real {ω | empiricalPValue (-T ω) (fun h => -D h ω) ≤ u} - u| ≤ 2 / n := by
+  -- Independence makes `μ` a probability measure, and then the law of the `g`-th member
+  -- makes `ν` one.
+  have : IsProbabilityMeasure μ := hIndep.isProbabilityMeasure
+  have : IsProbabilityMeasure ν := (hlaw g).isProbabilityMeasure_iff.mp inferInstance
   have hupd : Function.update (fun h ω => -D h ω) g (fun ω => -T ω) =
       fun h ω => -(Function.update D g T h ω) := by
     funext h ω

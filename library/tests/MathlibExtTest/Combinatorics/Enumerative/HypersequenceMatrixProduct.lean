@@ -61,3 +61,15 @@ example :
     ∑ k ∈ Finset.range 4, alternatingBinomialPowerSum 3 k 1 3 / k.factorial *
       (hyperseqB 2 k 2 : ℂ) = 0 := by
   simpa [show (2 : ℂ) + 1 = 3 by norm_num] using (hyperseqB_inv_eq_hyperseqC_div_factorial 2 3 2).2
+
+-- The inverse of C(n): row 3 of B(2) divided by 3!, against column 3 of C(2), gives the diagonal 1.
+example :
+    ∑ k ∈ Finset.range 4, (hyperseqB 2 3 k : ℂ) / (3 : ℕ).factorial *
+      alternatingBinomialPowerSum k 3 1 3 = 1 := by
+  simpa [show (2 : ℂ) + 1 = 3 by norm_num] using (hyperseqC_inv_eq_hyperseqB_div_factorial 2 3 3).1
+
+-- The other product: below the diagonal, with row k of B(2) divided by k!, the terms cancel.
+example :
+    ∑ k ∈ Finset.range 4, alternatingBinomialPowerSum 3 k 1 3 *
+      ((hyperseqB 2 k 1 : ℂ) / k.factorial) = 0 := by
+  simpa [show (2 : ℂ) + 1 = 3 by norm_num] using (hyperseqC_inv_eq_hyperseqB_div_factorial 2 3 1).2
