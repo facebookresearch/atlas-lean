@@ -19,3 +19,7 @@ Models of Zermelo–Fraenkel set theory, sets and classes, transitive sets, von 
 - [Pre-sets and the quotient model of ZFC](pre-sets-and-the-quotient-model-of-zfc/README.md)
 - [Classes and the universal class](classes-and-the-universal-class/README.md)
 - [Cardinalities in the model of ZFC](cardinalities-in-the-model-of-zfc/README.md)
+- [The type of well-founded set trees](type-indexed-set-trees.md)
+- [Extensional equality of set trees](set-tree-extensional-equality.md)
+- [Membership in a set tree](set-tree-membership.md)
+- [The type-theoretic description axiom](type-theoretic-description-axiom.md)
