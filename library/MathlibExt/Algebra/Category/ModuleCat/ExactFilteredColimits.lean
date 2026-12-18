@@ -44,19 +44,6 @@ namespace ModuleCat
 
 variable (R : Type uScalar) [Ring R]
 
-/-- For a ring R and a category J, assume additive groups
-in carrier universe v have colimits of shape J and that this
-colimit functor preserves finite limits.
-Then ModuleCat^v(R) has exact colimits of shape J.
-The scalar universe of R is independent of v. -/
-theorem hasExactColimitsOfShape_of_addCommGrp
-    (J : Type uShape) [Category.{vShape} J]
-    [HasColimitsOfShape J AddCommGrpCat.{vCarrier}]
-    [HasExactColimitsOfShape J AddCommGrpCat.{vCarrier}] :
-    HasExactColimitsOfShape J (ModuleCat.{vCarrier} R) :=
-  HasExactColimitsOfShape.domain_of_functor J
-    (forget₂ (ModuleCat.{vCarrier} R) AddCommGrpCat.{vCarrier})
-
 /-- For a ring R and a filtered category J that is small and
 locally small relative to the module carrier universe v,
 ModuleCat^v(R) has exact colimits of shape J.
@@ -73,7 +60,8 @@ theorem hasExactFilteredColimitsOfShape
   let : AB5OfSize.{vCarrier, vCarrier} AddCommGrpCat.{vCarrier} :=
     AB5OfSize_of_univLE.{vCarrier, vCarrier, vCarrier, vCarrier} AddCommGrpCat.{vCarrier}
   have : HasExactColimitsOfShape (SmallModel.{vCarrier} J) (ModuleCat.{vCarrier} R) :=
-    hasExactColimitsOfShape_of_addCommGrp R (SmallModel.{vCarrier} J)
+    HasExactColimitsOfShape.domain_of_functor (SmallModel.{vCarrier} J)
+      (forget₂ (ModuleCat.{vCarrier} R) AddCommGrpCat.{vCarrier})
   exact HasExactColimitsOfShape.of_domain_equivalence (ModuleCat.{vCarrier} R) e.symm
 
 end ModuleCat
