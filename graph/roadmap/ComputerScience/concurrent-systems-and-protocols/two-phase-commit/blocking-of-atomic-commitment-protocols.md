@@ -1,6 +1,6 @@
 # Blocking of atomic commitment protocols
 
-A process running an atomic commitment protocol (see [Atomic commitment and blocking of two-phase commit](atomic-commitment-and-blocking-of-two-phase.md) for the specification AC-1 to AC-5) is *blocked* when its progress depends on the repair of failures. A process that fails and, during recovery, reaches a decision without communicating with other processes *recovers independently*. A *total failure* is a failure of all processes.
+Consider protocols satisfying the [atomic commitment specification](atomic-commitment-specification.md) (AC-1 to AC-5).
 
 **Proposition 1.** If communication failures or total failures are possible, then every atomic commitment protocol may cause processes to become blocked.
 
@@ -8,12 +8,21 @@ A process running an atomic commitment protocol (see [Atomic commitment and bloc
 
 ## Depends on
 
-- [Atomic commitment and blocking of two-phase commit](atomic-commitment-and-blocking-of-two-phase.md)
+- [Sites and failures in atomic commitment](commitment-sites-and-failures.md)
+- [Atomic commitment specification](atomic-commitment-specification.md)
+- [A blocked process in atomic commitment](blocked-process.md)
+- [Independent recovery in atomic commitment](independent-recovery.md)
 
 ## Expansion
 
-The source states both propositions without a model or a proof. A good expansion adds a model of atomic commitment protocols in which processes exchange messages, crash, recover from stable storage and lose messages, defines blocking and independent recovery in it, adds a page defining the specification AC-1 to AC-5 for such protocols, and states each proposition on a page of its own.
+- Specify the permitted executions of a general protocol, including when a failure can interrupt a local step or message delivery and what information survives a restart.
+- State Proposition 1 on its own page with the allowed patterns of communication failure and total failure made precise.
+- State Proposition 2 on its own page with the quantifiers over executions, failed processes and recovery steps made precise.
+
+## Background
+
+- [Atomic commitment and blocking of two-phase commit](atomic-commitment-and-blocking-of-two-phase.md)
 
 ## Sources
 
-- L. Alvisi, *Atomic Commit*, lecture notes, CS 371D Distributed Computing, University of Texas at Austin, Fall 2008, <https://www.cs.utexas.edu/~lorenzo/corsi/cs371d/08F/notes/week3.pdf>: the definitions of blocking, independent recovery and total failure, Proposition 1 and Proposition 2 ("A few character-building facts"), and the remark that no atomic commitment protocol is non-blocking in the presence of communication or total failures.
+- L. Alvisi, [*Atomic Commit*](https://www.cs.utexas.edu/~lorenzo/corsi/cs371d/08F/notes/week3.pdf), CS 371D, University of Texas at Austin, Fall 2008, PDF p. 3, Propositions 1 and 2, and p. 7, upper left.
