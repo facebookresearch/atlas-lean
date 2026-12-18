@@ -15,14 +15,14 @@ for every $i\ge0$ and $j$, with the last term interpreted as zero for $i=0$. The
 
 ## Depends on
 
-- [A Betti splitting is detected by Tor and by the mapping cone](vanishing-on-tor-and-the-minimal-cone.md), for the definition of a Betti splitting for a generator partition.
+- [Betti splitting of a monomial ideal](betti-splitting.md), for the definition of a Betti splitting for a generator partition.
 - [Ideal of a ring](../../../commutative-rings/ideal.md), for the monomial ideals.
 - [Augmentation of the polynomial ring](../multigraded-betti-numbers-after-residue-field-ba/zero-eval.md), for the residue field.
 - [Multigraded Betti number](../multigraded-betti-numbers-after-residue-field-ba/multigraded-betti-number.md), for the homological and internal indices.
 
 ## Proof depends on
 
-- [A Betti splitting is detected by Tor and by the mapping cone](vanishing-on-tor-and-the-minimal-cone.md), for the vanishing criterion on the maps induced by the signed inclusion.
+- [Tor vanishing and minimality of the cone for a Betti splitting](tor-and-cone-criteria.md), for the vanishing criterion on the maps induced by the signed inclusion.
 - [Degree pieces of the base-changed resolution](../multigraded-betti-numbers-after-residue-field-ba/base-changed-degree-piece.md), for restricting the calculation to one internal degree.
 - Francisco–Hà–Van Tuyl, proof of Theorem 2.3, p. 4: for each degree piece the source or target of the Tor map vanishes, as detected by its dimension over $k$.
 
