@@ -1,6 +1,6 @@
 # Braun-Pokutta and Rothvoss: approximate matching relaxations need 2^Omega(min(n, 1/eps)) size
 
-There is an absolute constant $c > 0$ such that for every even $n$, with $\mathrm{xc}$ the extension complexity over $\mathbb{R}$:
+There is an absolute constant $c > 0$ such that for every even $n$, with $\mathrm{xc}$ the [extension complexity](../extension-complexity.md) over $\mathbb{R}$:
 
 (i) every polytope $K$ with $P_{\mathrm{M}}(n) \subseteq K \subseteq (1+\tfrac{1}{2n})P_{\mathrm{M}}(n)$ has $\mathrm{xc}(K) \ge 2^{cn}$ (Braun-Pokutta);
 
@@ -17,7 +17,7 @@ For (ii), Rothvoss uses a coordinate restriction instead of a new slack-matrix a
 ## Depends on
 
 - [Multiplicatively approximate relaxations of the matching polytope](approximate-polytope-relaxation.md)
-- [Extended formulations and extension complexity](../extended-formulation.md)
+- [Extension complexity](../extension-complexity.md)
 - [Matching polytope](../../../../GraphTheory/matchings-and-flows/matching-polytope/matching-polytope.md)
 
 ## Proof depends on

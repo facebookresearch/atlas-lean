@@ -18,7 +18,7 @@ Iterated rounds are defined inductively by $N^0(P) = N_+^0(P) = P$, $N^{t+1}(P) 
 
 ## Depends on
 
-- [Extended formulations and extension complexity](../../../ComputerScience/approximation-algorithms/extended-formulations-and-extension-complexity/extended-formulation.md)
+- [Extended formulations](../../../ComputerScience/approximation-algorithms/extended-formulations-and-extension-complexity/extended-formulation.md)
 - [Lovász-Schrijver proof systems LS and LS+](../../../Logic/proof-theory/algebraic-and-semialgebraic-proof-systems/semialgebraic-proof-systems/lovasz-schrijver-proof-systems.md)
 
 ## Proof depends on
