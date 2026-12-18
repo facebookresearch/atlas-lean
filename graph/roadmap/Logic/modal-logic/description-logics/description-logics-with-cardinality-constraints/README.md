@@ -31,5 +31,6 @@ Without inverse roles, concept satisfiability in $\mathcal{ALCSCC}^{++}$ is NEXP
 - [The inverse-role constraints force a product of cardinalities](alciscc-product-constraints-force-cardinality.md)
 - [Hilbert's tenth problem reduces to ALCISCC++ concept satisfiability](hilbert-tenth-to-alciscc-satisfiability.md)
 - [Concept satisfiability in ALCISCC++ is undecidable](alciscc-concept-satisfiability-undecidable.md)
-- [Consistency in ALCSCC++ with an infinite concrete domain that defines equality is undecidable](consistency-in-alcscc-with-global-cardinality.md)
+- [Two sat-equivalences force a role to be the product of two concept extensions](role-forced-to-product-of-concept-extensions.md)
+- [Consistency of ALCSCC++(D) TBoxes is undecidable for infinite JD concrete domains](alcscc-plus-plus-d-tbox-consistency-undecidable.md)
 - [Consistency in SSCC is undecidable](consistency-in-sscc-is-undecidable.md)
