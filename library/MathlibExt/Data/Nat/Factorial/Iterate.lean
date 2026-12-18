@@ -22,7 +22,7 @@ iterated factorials of different depths.
 
 ## Main results
 
-* `MetaMathlibExt.iterate_factorial_lt_iterate_factorial`: if `n, n' ≥ 3`, `k' < k` and
+* `MetaMathlibExt.iterate_factorial_lt_iterate_factorial`: if `n' ≥ 3`, `k' < k` and
   `n' < Nat.factorial^[k - k'] n`, then `Nat.factorial^[k'] n' < Nat.factorial^[k] n`.
 -/
 
@@ -35,15 +35,14 @@ private theorem iterate_factorial_lt_of_lt (j : ℕ) {a b : ℕ} (ha : 0 < a) (h
   | zero => exact hab
   | succ j ih => exact ih (Nat.factorial_pos a) ((Nat.factorial_lt ha).2 hab)
 
--- The hypothesis `3 ≤ n` is kept to match the stated theorem; the proof does not use it.
-set_option linter.unusedVariables false in
 /-- **Comparison of iterated factorials.** For natural numbers $j$ and $m$ let $F_j(m)$ be the
-$j$-fold iterated factorial $m!\cdots!$ (with $j$ factorials). Let $n, n' \ge 3$ and $k > k'$ be
-natural numbers. If $n' < F_{k-k'}(n)$, then $F_{k'}(n') < F_k(n)$.
+$j$-fold iterated factorial $m!\cdots!$ (with $j$ factorials). Let $n$, $n' \ge 3$, and $k > k'$
+be natural numbers. If $n' < F_{k-k'}(n)$, then $F_{k'}(n') < F_k(n)$.
 
 Source: Karol Gryszka, *Exponential versus Factorial Revisited*, Journal of Integer
-Sequences 28 (2025), Article 25.2.8, Theorem 4 (`jis-2025-25.2.8-thm-4`). -/
-public theorem iterate_factorial_lt_iterate_factorial {n n' k k' : ℕ} (hn : 3 ≤ n)
+Sequences 28 (2025), Article 25.2.8, Theorem 4 (`jis-2025-25.2.8-thm-4`).
+The source assumes $n \ge 3$; the cases $n < 3$ are derived here. -/
+public theorem iterate_factorial_lt_iterate_factorial {n n' k k' : ℕ}
     (hn' : 3 ≤ n') (hk : k' < k) (h : n' < Nat.factorial^[k - k'] n) :
     Nat.factorial^[k'] n' < Nat.factorial^[k] n := by
   rw [← Nat.add_sub_cancel' (Nat.le_of_lt hk), Function.iterate_add_apply]

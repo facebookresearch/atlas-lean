@@ -667,13 +667,12 @@ private theorem not_large_two {a b : ℕ} (hcop : a.Coprime b) {s : ℕ}
 
 /-- A large Zsigmondy prime divides `Φₙ(a, b)`; hence it is ruled out by checking the
 divisors of a known value of `Φₙ(a, b)`. -/
-private theorem not_large_of_hc_eq {a b n V : ℕ} (hb : 0 < b) (hba : b < a)
-    (hcop : a.Coprime b) (hn : 2 ≤ n) (hV : homogenizedCyclotomic n a b = V) (hV0 : V ≠ 0)
+private theorem not_large_of_hc_eq {a b n V : ℕ} (hn : 2 ≤ n)
+    (hV : homogenizedCyclotomic n a b = V) (hV0 : V ≠ 0)
     (hcheck : ∀ p ∈ V.divisors, p.Prime → ¬ IsLargeZsigmondyPrime a b n p) :
     ∀ p, ¬ IsLargeZsigmondyPrime a b n p := by
   intro p hp
-  have hdvd := dvd_homogenizedCyclotomic_of_isPrimitivePrimeDivisor (by omega) hb hba.ne' hcop
-    hn hp.1
+  have hdvd := dvd_homogenizedCyclotomic_of_isPrimitivePrimeDivisor hn hp.1
   rw [hV] at hdvd
   exact hcheck p (Nat.mem_divisors.mpr ⟨by exact_mod_cast hdvd, hV0⟩) hp.1.prime hp
 
@@ -811,7 +810,7 @@ private theorem exc_of_not_large_of_three_le {a b n : ℕ} (hb : 0 < b) (hba : b
           (by norm_num)).elim
 
 /-- In each exceptional case there is no large Zsigmondy prime. -/
-private theorem not_large_of_exc {a b n : ℕ} (hb : 0 < b) (hba : b < a) (hcop : a.Coprime b)
+private theorem not_large_of_exc {a b n : ℕ} (hcop : a.Coprime b)
     (hexc : (n = 2 ∧ ∃ s : ℕ, a + b = 2 ^ s ∨ a + b = 3 * 2 ^ s) ∨
         (n = 4 ∧ (a, b) ∈ ({(2, 1), (3, 1)} : Finset (ℕ × ℕ))) ∨
         (n = 6 ∧ (a, b) ∈ ({(2, 1), (3, 1), (3, 2), (5, 1), (5, 4)} : Finset (ℕ × ℕ))) ∨
@@ -822,7 +821,7 @@ private theorem not_large_of_exc {a b n : ℕ} (hb : 0 < b) (hba : b < a) (hcop 
   · exact not_large_two hcop hs
   · simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at hab
     rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · refine not_large_of_hc_eq (V := 5) hb hba hcop (by norm_num)
+    · refine not_large_of_hc_eq (V := 5) (by norm_num)
         (by push_cast; rw [hc_four]; norm_num) (by norm_num) ?_
       intro p hp hpr hL
       rw [show Nat.divisors 5 = {1, 5} by decide] at hp
@@ -830,7 +829,7 @@ private theorem not_large_of_exc {a b n : ℕ} (hb : 0 < b) (hba : b < a) (hcop 
       rcases hp with rfl | rfl
       · norm_num at hpr
       · rcases hL.2 with h | h <;> norm_num at h
-    · refine not_large_of_hc_eq (V := 10) hb hba hcop (by norm_num)
+    · refine not_large_of_hc_eq (V := 10) (by norm_num)
         (by push_cast; rw [hc_four]; norm_num) (by norm_num) ?_
       intro p hp hpr hL
       rw [show Nat.divisors 10 = {1, 2, 5, 10} by decide] at hp
@@ -842,7 +841,7 @@ private theorem not_large_of_exc {a b n : ℕ} (hb : 0 < b) (hba : b < a) (hcop 
       · norm_num at hpr
   · simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at hab
     rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · refine not_large_of_hc_eq (V := 3) hb hba hcop (by norm_num)
+    · refine not_large_of_hc_eq (V := 3) (by norm_num)
         (by push_cast; rw [hc_six (by norm_num) (by norm_num)]; norm_num) (by norm_num) ?_
       intro p hp hpr hL
       rw [show Nat.divisors 3 = {1, 3} by decide] at hp
@@ -850,7 +849,7 @@ private theorem not_large_of_exc {a b n : ℕ} (hb : 0 < b) (hba : b < a) (hcop 
       rcases hp with rfl | rfl
       · norm_num at hpr
       · exact hL.1.not_dvd_of_lt (s := 2) (by norm_num) (by norm_num) (by norm_num)
-    · refine not_large_of_hc_eq (V := 7) hb hba hcop (by norm_num)
+    · refine not_large_of_hc_eq (V := 7) (by norm_num)
         (by push_cast; rw [hc_six (by norm_num) (by norm_num)]; norm_num) (by norm_num) ?_
       intro p hp hpr hL
       rw [show Nat.divisors 7 = {1, 7} by decide] at hp
@@ -858,7 +857,7 @@ private theorem not_large_of_exc {a b n : ℕ} (hb : 0 < b) (hba : b < a) (hcop 
       rcases hp with rfl | rfl
       · norm_num at hpr
       · rcases hL.2 with h | h <;> norm_num at h
-    · refine not_large_of_hc_eq (V := 7) hb hba hcop (by norm_num)
+    · refine not_large_of_hc_eq (V := 7) (by norm_num)
         (by push_cast; rw [hc_six (by norm_num) (by norm_num)]; norm_num) (by norm_num) ?_
       intro p hp hpr hL
       rw [show Nat.divisors 7 = {1, 7} by decide] at hp
@@ -866,7 +865,7 @@ private theorem not_large_of_exc {a b n : ℕ} (hb : 0 < b) (hba : b < a) (hcop 
       rcases hp with rfl | rfl
       · norm_num at hpr
       · rcases hL.2 with h | h <;> norm_num at h
-    · refine not_large_of_hc_eq (V := 21) hb hba hcop (by norm_num)
+    · refine not_large_of_hc_eq (V := 21) (by norm_num)
         (by push_cast; rw [hc_six (by norm_num) (by norm_num)]; norm_num) (by norm_num) ?_
       intro p hp hpr hL
       rw [show Nat.divisors 21 = {1, 3, 7, 21} by decide] at hp
@@ -876,7 +875,7 @@ private theorem not_large_of_exc {a b n : ℕ} (hb : 0 < b) (hba : b < a) (hcop 
       · exact hL.1.not_dvd_of_lt (s := 2) (by norm_num) (by norm_num) (by norm_num)
       · rcases hL.2 with h | h <;> norm_num at h
       · norm_num at hpr
-    · refine not_large_of_hc_eq (V := 21) hb hba hcop (by norm_num)
+    · refine not_large_of_hc_eq (V := 21) (by norm_num)
         (by push_cast; rw [hc_six (by norm_num) (by norm_num)]; norm_num) (by norm_num) ?_
       intro p hp hpr hL
       rw [show Nat.divisors 21 = {1, 3, 7, 21} by decide] at hp
@@ -888,7 +887,7 @@ private theorem not_large_of_exc {a b n : ℕ} (hb : 0 < b) (hba : b < a) (hcop 
       · norm_num at hpr
   · simp only [Finset.mem_insert, Finset.mem_singleton, Prod.mk.injEq] at hab
     rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · refine not_large_of_hc_eq (V := 11) hb hba hcop (by norm_num)
+    · refine not_large_of_hc_eq (V := 11) (by norm_num)
         (by exact_mod_cast hc_ten_two_one) (by norm_num) ?_
       intro p hp hpr hL
       rw [show Nat.divisors 11 = {1, 11} by decide] at hp
@@ -896,7 +895,7 @@ private theorem not_large_of_exc {a b n : ℕ} (hb : 0 < b) (hba : b < a) (hcop 
       rcases hp with rfl | rfl
       · norm_num at hpr
       · rcases hL.2 with h | h <;> norm_num at h
-    · refine not_large_of_hc_eq (V := 55) hb hba hcop (by norm_num)
+    · refine not_large_of_hc_eq (V := 55) (by norm_num)
         (by exact_mod_cast hc_ten_three_two) (by norm_num) ?_
       intro p hp hpr hL
       rw [show Nat.divisors 55 = {1, 5, 11, 55} by decide] at hp
@@ -907,7 +906,7 @@ private theorem not_large_of_exc {a b n : ℕ} (hb : 0 < b) (hba : b < a) (hcop 
       · rcases hL.2 with h | h <;> norm_num at h
       · norm_num at hpr
   · obtain ⟨rfl, rfl⟩ := Prod.mk.injEq _ _ _ _ ▸ hab
-    refine not_large_of_hc_eq (V := 13) hb hba hcop (by norm_num)
+    refine not_large_of_hc_eq (V := 13) (by norm_num)
       (by push_cast; rw [hc_twelve (by norm_num) (by norm_num)]; norm_num) (by norm_num) ?_
     intro p hp hpr hL
     rw [show Nat.divisors 13 = {1, 13} by decide] at hp
@@ -916,7 +915,7 @@ private theorem not_large_of_exc {a b n : ℕ} (hb : 0 < b) (hba : b < a) (hcop 
     · norm_num at hpr
     · rcases hL.2 with h | h <;> norm_num at h
   · obtain ⟨rfl, rfl⟩ := Prod.mk.injEq _ _ _ _ ▸ hab
-    refine not_large_of_hc_eq (V := 57) hb hba hcop (by norm_num)
+    refine not_large_of_hc_eq (V := 57) (by norm_num)
       (by push_cast; rw [hc_eighteen (by norm_num) (by norm_num)]; norm_num) (by norm_num) ?_
     intro p hp hpr hL
     rw [show Nat.divisors 57 = {1, 3, 19, 57} by decide] at hp
@@ -948,7 +947,7 @@ public theorem exists_isLargeZsigmondyPrime_iff {a b n : ℕ} (hb : 0 < b) (hba 
         (n = 12 ∧ (a, b) = (2, 1)) ∨ (n = 18 ∧ (a, b) = (2, 1))) := by
   constructor
   · rintro ⟨p, hp⟩ hexc
-    exact not_large_of_exc hb hba hcop hexc p hp
+    exact not_large_of_exc hcop hexc p hp
   · intro hexc
     by_contra hno
     apply hexc
