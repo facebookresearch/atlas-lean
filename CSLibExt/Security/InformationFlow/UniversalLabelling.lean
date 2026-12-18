@@ -8,8 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import CSLibExt.Security.InformationFlow.LowEquivalence
+public import Mathlib.Order.FixedPoints
 
 /-!
 # Dynamic information-flow monitoring with no sensitive upgrades
@@ -22,8 +21,18 @@ Variables and addresses are natural numbers; constants are parametrized by `C`.
 Partial maps retain domains, and closures retain their captured environments.
 The error outcome records a failed no-sensitive-upgrade check; ill-formed operations
 without an applicable rule are stuck. No termination or noninterference claim is made.
-The fixed-policy relation `Cslib.Security.InformationFlow.LowEquiv` is imported as
-background; the recursive value relation below is the page's distinct H-equivalence.
+The recursive value relation below is the page's H-equivalence, distinct from the
+fixed-policy relation `Cslib.Security.InformationFlow.LowEquiv`.
+
+## Implementation notes
+
+The evaluation relation of `universalLabellingSemantics` is the least fixed point
+(`OrderHom.lfp`, Knaster–Tarski) of the operator `R ↦ EvaluationStep R` on the complete lattice
+of relations `Evaluation L C`. The operator is monotone because `R` occurs only in the premises
+of the rules (`EvaluationStep.monotone`). The least fixed point satisfies the rules as an
+equivalence and lies below every relation closed under the rules (`OrderHom.lfp_le`). Its
+successful results are labelled above their program counters because the relation of
+judgements with that property is closed under the rules (`EvaluationStep.le_label`).
 -/
 
 @[expose] public section
@@ -169,6 +178,63 @@ structure Semantics (L C : Type*) [Lattice L] [OrderBot L] where
     ∀ σ θ e pc o, eval σ θ e pc o → R σ θ e pc o
   resultLabel : ∀ σ θ e pc σ' v, eval σ θ e pc (.success σ' v) → pc ≤ v.label
 
+/-! ### The least evaluation relation -/
+
+@[simp]
+theorem Value.label_joinLabel {L C : Type*} [SemilatticeSup L] (v : Value L C) (k : L) :
+    (v.joinLabel k).label = v.label ⊔ k := by
+  cases v <;> rfl
+
+theorem EvaluationStep.monotone {L C : Type*} [Lattice L] [OrderBot L] :
+    Monotone (EvaluationStep : Evaluation L C → Evaluation L C) := by
+  intro R R' hR σ θ e pc o h
+  cases h with
+  | var θ pc x v hx => exact .var σ θ pc x v hx
+  | const θ pc c => exact .const σ θ pc c
+  | lam θ pc x e => exact .lam σ θ pc x e
+  | app σ₁ σ₂ θ θ' pc k e₁ e₂ body x v o h₁ h₂ hbody =>
+    exact .app σ σ₁ σ₂ θ θ' pc k e₁ e₂ body x v o (hR _ _ _ _ _ h₁) (hR _ _ _ _ _ h₂)
+      (hR _ _ _ _ _ hbody)
+  | ref σ' θ pc e v a he hfresh => exact .ref σ σ' θ pc e v a (hR _ _ _ _ _ he) hfresh
+  | deref σ' θ pc k e a v he hcell => exact .deref σ σ' θ pc k e a v (hR _ _ _ _ _ he) hcell
+  | assign σ₁ σ₂ θ pc k e₁ e₂ a v old h₁ hpc h₂ hcell hnsu =>
+    exact .assign σ σ₁ σ₂ θ pc k e₁ e₂ a v old (hR _ _ _ _ _ h₁) hpc (hR _ _ _ _ _ h₂) hcell hnsu
+  | label σ' θ pc k e v he => exact .label σ σ' θ pc k e v (hR _ _ _ _ _ he)
+  | sensitiveUpgrade σ₁ σ₂ θ pc k e₁ e₂ a v old h₁ hpc h₂ hcell hnsu =>
+    exact .sensitiveUpgrade σ σ₁ σ₂ θ pc k e₁ e₂ a v old (hR _ _ _ _ _ h₁) hpc
+      (hR _ _ _ _ _ h₂) hcell hnsu
+  | appFnError θ pc e₁ e₂ he => exact .appFnError σ θ pc e₁ e₂ (hR _ _ _ _ _ he)
+  | appArgError σ₁ θ θ' pc k e₁ e₂ body x h₁ h₂ =>
+    exact .appArgError σ σ₁ θ θ' pc k e₁ e₂ body x (hR _ _ _ _ _ h₁) (hR _ _ _ _ _ h₂)
+  | refError θ pc e he => exact .refError σ θ pc e (hR _ _ _ _ _ he)
+  | derefError θ pc e he => exact .derefError σ θ pc e (hR _ _ _ _ _ he)
+  | assignLhsError θ pc e₁ e₂ he => exact .assignLhsError σ θ pc e₁ e₂ (hR _ _ _ _ _ he)
+  | assignRhsError σ₁ θ pc k e₁ e₂ a h₁ h₂ =>
+    exact .assignRhsError σ σ₁ θ pc k e₁ e₂ a (hR _ _ _ _ _ h₁) (hR _ _ _ _ _ h₂)
+  | labelError θ pc k e he => exact .labelError σ θ pc k e (hR _ _ _ _ _ he)
+
+/- If every successful judgement of `R` is labelled above its program counter, then so is every
+successful result of one rule whose premises are judgements of `R`. -/
+theorem EvaluationStep.le_label {L C : Type*} [Lattice L] [OrderBot L] {R : Evaluation L C}
+    (hR : ∀ σ θ e pc σ' v, R σ θ e pc (.success σ' v) → pc ≤ v.label)
+    {σ σ' : Store L C} {θ : Env L C} {e : Expr L C} {pc : L} {v : Value L C}
+    (h : EvaluationStep R σ θ e pc (.success σ' v)) : pc ≤ v.label := by
+  cases h with
+  | var =>
+    rw [Value.label_joinLabel]
+    exact le_sup_right
+  | const => exact le_rfl
+  | lam => exact le_rfl
+  | app _ _ _ _ _ k _ _ _ _ _ _ _ _ hbody => exact le_sup_left.trans (hR _ _ _ _ _ _ hbody)
+  | ref => exact le_rfl
+  | deref _ _ _ k _ _ _ he _ =>
+    rw [Value.label_joinLabel]
+    exact le_sup_of_le_right (hR _ _ _ _ _ _ he)
+  | assign _ _ _ _ _ _ _ _ _ _ _ _ h₂ _ _ => exact hR _ _ _ _ _ _ h₂
+  | label _ _ _ _ _ _ he =>
+    rw [Value.label_joinLabel]
+    exact le_sup_of_le_left (hR _ _ _ _ _ _ he)
+
 /-- **Universal labelling with no sensitive upgrades.** Construct the least evaluation
 relation for `Expr L C`, with every successful result labelled above its program counter.
 The rules include closure application under `pc ⊔ k`, allocation fresh after the initializer
@@ -180,6 +246,19 @@ and common-address store compatibility is `StoreCompatible`.
 
 Source: T. H. Austin and C. Flanagan, *Efficient purely-dynamic information flow analysis*,
 PLAS 2009, pp. 113–124, Sections 2–3.1, Figures 1–2. -/
-def_wanted universalLabellingSemantics (L C : Type*) [Lattice L] [OrderBot L] : Semantics L C
+def universalLabellingSemantics (L C : Type*) [Lattice L] [OrderBot L] : Semantics L C where
+  eval := OrderHom.lfp ⟨EvaluationStep, EvaluationStep.monotone⟩
+  rules σ θ e pc o :=
+    ⟨fun h => OrderHom.lfp_le_map (f := ⟨EvaluationStep, EvaluationStep.monotone⟩) le_rfl
+        σ θ e pc o h,
+      fun h => OrderHom.map_le_lfp (f := ⟨EvaluationStep, EvaluationStep.monotone⟩) le_rfl
+        σ θ e pc o h⟩
+  least R hR := OrderHom.lfp_le (f := ⟨EvaluationStep, EvaluationStep.monotone⟩) (a := R) hR
+  resultLabel σ θ e pc σ' v h :=
+    OrderHom.lfp_le (f := ⟨EvaluationStep, EvaluationStep.monotone⟩)
+      (a := fun _ _ _ pc o => ∀ σ' v, o = .success σ' v → pc ≤ v.label)
+      (fun _ _ _ _ _ hstep _ _ ho => EvaluationStep.le_label (fun _ _ _ _ _ _ h => h _ _ rfl)
+        (ho ▸ hstep))
+      σ θ e pc _ h σ' v rfl
 
 end Cslib.Security.InformationFlow.UniversalLabelling
