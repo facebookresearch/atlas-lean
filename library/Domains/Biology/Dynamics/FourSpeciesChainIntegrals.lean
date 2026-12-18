@@ -27,7 +27,7 @@ observables is a first integral when its differential annihilates their velocity
 
 * [H. Christodoulidi, T. E. Kouloukas, L. B. Drossos and T. Bountis,
   *Integrable and Chaotic 4-Dimensional Lotka–Volterra Models and Population Sustainability*
-  (§4, Lemma 1 and §4.1)][christodoulidi2026lotka] (not read; unverified)
+  (§4.1, Lemma 1, (12), and Table 2)][christodoulidi2026lotka] (not read; unverified)
 -/
 
 @[expose] public noncomputable section
@@ -48,7 +48,8 @@ def rates (y x : State) : Fin 3 → ℝ :=
 variable {x : ℝ → State} {t : ℝ} {r : State}
 
 /-- Along a solution in the open positive orthant the observables' velocities are their
-values multiplied componentwise by `rates (k r)`. -/
+values multiplied componentwise by `rates (k r)`. This formula is derived here by differentiating
+the three quotients and substituting the vector field. -/
 theorem hasDerivAt_integrals (hx : HasDerivAt x (field r (x t)) t) (hp : ∀ i, 0 < x t i) :
     HasDerivAt (fun u => integrals (x u)) (rates (k r) (x t) * integrals (x t)) t := by
   have h := hasDerivAt_pi.mp hx
@@ -76,13 +77,23 @@ theorem hasDerivAt_integrals (hx : HasDerivAt x (field r (x t)) t) (hp : ∀ i, 
     ring
 
 /-- With zero intrinsic growth all three rational observables have zero derivative along a
-solution at every time when all four populations are positive. -/
+solution at every time when all four populations are positive.
+
+Source: [H. Christodoulidi, T. E. Kouloukas, L. B. Drossos and T. Bountis,
+*Integrable and Chaotic 4-Dimensional Lotka–Volterra Models and Population Sustainability*
+(§4.1, p. 7)][christodoulidi2026lotka] (not read; unverified) -/
 theorem zero_growth_integrals (hx : HasDerivAt x (field 0 (x t)) t) (hp : ∀ i, 0 < x t i) :
     HasDerivAt (fun u => integrals (x u)) 0 t := by
   have hr : rates (k 0) (x t) = 0 := by funext i; fin_cases i <;> simp [rates, k]
   simpa only [hr, zero_mul] using hasDerivAt_integrals hx hp
 
-/-- At positive states the zero-growth Hamiltonian is `I₁ I₂ I₃ - I₂ - I₃`. -/
+/-- At positive states the zero-growth Hamiltonian is `I₁ I₂ I₃ - I₂ - I₃`. This identity is
+derived here by clearing the denominators. It corrects the formula `(I₁ - 1) I₂ I₃` printed
+in §4.1; the citation identifies the formula being corrected, not the corrected identity.
+
+Source: [H. Christodoulidi, T. E. Kouloukas, L. B. Drossos and T. Bountis,
+*Integrable and Chaotic 4-Dimensional Lotka–Volterra Models and Population Sustainability*
+(§4.1, p. 7)][christodoulidi2026lotka] (not read; unverified) -/
 theorem energy_zero {p : State} (hp : ∀ i, 0 < p i) :
     energy 0 p = integrals p 0 * integrals p 1 * integrals p 2 - integrals p 1 - integrals p 2 := by
   have h0 := hp 0
@@ -119,7 +130,12 @@ private theorem variation {p : State} (hp : ∀ i, 0 < p i) (s : State) (j : Fin
   exact (hd'.comp_hasDerivAt 0 hl).unique h
 
 /-- The differentials of the three observables are linearly independent at every positive
-state. We test a putative dependence on changes of the intrinsic growth rates. -/
+state. We derive the pointwise assertion here by testing a putative dependence against the
+vector fields for different intrinsic growth rates.
+
+Source: [H. Christodoulidi, T. E. Kouloukas, L. B. Drossos and T. Bountis,
+*Integrable and Chaotic 4-Dimensional Lotka–Volterra Models and Population Sustainability*
+(§4.1, functional independence)][christodoulidi2026lotka] (not read; unverified) -/
 theorem independent {p : State} (hp : ∀ i, 0 < p i) :
     LinearIndependent ℝ (fun j => fderiv ℝ (fun y => integrals y j) p) := by
   rw [Fintype.linearIndependent_iff]
@@ -151,7 +167,7 @@ derivatives weighted by the logarithmic rates and observable values sum to zero.
 
 Source: [H. Christodoulidi, T. E. Kouloukas, L. B. Drossos and T. Bountis,
 *Integrable and Chaotic 4-Dimensional Lotka–Volterra Models and Population Sustainability*
-(§4, Lemma 1)][christodoulidi2026lotka] (not read; unverified) -/
+(§4.1, Lemma 1, (12))][christodoulidi2026lotka] (not read; unverified) -/
 theorem first_integral {Φ : (Fin 3 → ℝ) → ℝ} (hx : HasDerivAt x (field r (x t)) t)
     (hp : ∀ i, 0 < x t i) (hd : DifferentiableAt ℝ Φ (integrals (x t)))
     (he : ∑ j, rates (k r) (x t) j * integrals (x t) j * partialDeriv Φ j (integrals (x t)) = 0) :
@@ -168,7 +184,8 @@ theorem first_integral {Φ : (Fin 3 → ℝ) → ℝ} (hx : HasDerivAt x (field 
 
 /-- On a solution segment where all four populations stay positive, `Φ` of the three
 observables is constant if `Φ` is differentiable at their values and the weighted partials
-sum to zero throughout the segment. -/
+sum to zero throughout the segment. Constancy on the segment is derived here from the
+pointwise derivative criterion `first_integral`. -/
 theorem first_integral_eq {Φ : (Fin 3 → ℝ) → ℝ} {s : ℝ} (hst : s ≤ t)
     (hx : ∀ u ∈ Set.Icc s t, HasDerivAt x (field r (x u)) u)
     (hp : ∀ u ∈ Set.Icc s t, ∀ i, 0 < x u i)
@@ -184,7 +201,11 @@ theorem first_integral_eq {Φ : (Fin 3 → ℝ) → ℝ} {s : ℝ} (hst : s ≤ 
 
 /-- The four two-parameter cases: zero middle, last or first pair of log coefficients makes
 `I₁`, `I₂` or `I₃` respectively a first integral. Opposite coefficients within both pairs give
-`I₂ ^ k₁ * I₃ ^ (-k₃)` as a first integral, with real powers on the open positive orthant. -/
+`I₂ ^ k₁ * I₃ ^ (-k₃)` as a first integral, with real powers on the open positive orthant.
+
+Source: [H. Christodoulidi, T. E. Kouloukas, L. B. Drossos and T. Bountis,
+*Integrable and Chaotic 4-Dimensional Lotka–Volterra Models and Population Sustainability*
+(§4.1, Table 2, cases A, B1, B2 and D)][christodoulidi2026lotka] (not read; unverified) -/
 theorem families (hx : HasDerivAt x (field r (x t)) t) (hp : ∀ i, 0 < x t i) :
     (k r 1 = 0 → k r 2 = 0 → HasDerivAt (fun u => integrals (x u) 0) 0 t) ∧
     (k r 2 = 0 → k r 3 = 0 → HasDerivAt (fun u => integrals (x u) 1) 0 t) ∧
