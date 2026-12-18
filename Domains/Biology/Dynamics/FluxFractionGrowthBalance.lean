@@ -107,18 +107,19 @@ noncomputable def growthFunction {I J X : Type*} [Fintype J]
 
 /-- **Flux-fraction formulation of growth balance analysis for arbitrary data.** Let $I$ and
 $J$ be finite types (internal reactants and reactions) and $X$ a type (environments). Let $M$ be
-a real $I\times J$ matrix, $\tau(c,x)\in\mathbb R^J$ turnover times depending on concentrations
-$c\in\mathbb R^I$ and an environment $x\in X$, $D(c,x)$ a condition on $c$ and $x$ (where the
+a real $I\times J$ matrix, $\tau(c,y)\in\mathbb R^J$ turnover times depending on concentrations
+$c\in\mathbb R^I$ and an environment $y\in X$, $D(c,y)$ a condition on $c$ and $y$ (where the
 turnover times are defined), $a\in I$ (the protein row), $r\in J$ (the ribosome), $\rho$ a real
-number (the density) and $x\in X$; no condition is imposed on these data. Write $Mf$ for the
-matrix-vector product, $u\cdot w=\sum_ju_jw_j$ for the dot product, $u\odot w$ for the entrywise
-product, $\gamma_j=\sum_iM_{ij}$ for the column sums of $M$, and $\tau(f)=\tau(\rho\,Mf,x)$ for
-flux fractions $f\in\mathbb R^J$; vector inequalities are entrywise, and division is real
-division with $t/0=0$. The construction consists of:
+number (the density) and $x\in X$ a fixed environment; no condition is imposed on these data.
+Write $Mf$ for the matrix-vector product, $u\cdot w=\sum_ju_jw_j$ for the dot product, $u\odot w$
+for the entrywise product, $\gamma_j=\sum_iM_{ij}$ for the column sums of $M$, and
+$\tau(f)=\tau(\rho\,Mf,x)$ for flux fractions $f\in\mathbb R^J$; vector inequalities are
+entrywise, and division is real division with $t/0=0$. The construction consists of:
 
-- the predicate on growth rates $\mu$, concentrations $c$, protein concentrations $p$ and fluxes
-  $v$ given by $D(c,x)$, $0<\mu$, $Mv=\mu c$, $p=v\odot\tau(c,x)$, $c_a=\sum_jp_j$,
-  $\rho=\sum_ic_i$, $c\ge0$ and $p\ge0$ (balanced growth states);
+- the predicate on growth rates $\mu\in\mathbb R$, concentrations $c\in\mathbb R^I$, protein
+  concentrations $p\in\mathbb R^J$ and fluxes $v\in\mathbb R^J$ given by $D(c,x)$, $0<\mu$,
+  $Mv=\mu c$, $p=v\odot\tau(c,x)$, $c_a=\sum_jp_j$, $\rho=\sum_ic_i$, $c\ge0$ and $p\ge0$
+  (balanced growth states);
 - the biomass fractions $c\mapsto c/\rho$ and the flux fractions $(\mu,v)\mapsto v/(\mu\rho)$;
 - the turnover times $f\mapsto\tau(f)$;
 - the growth domain $\{f : D(\rho\,Mf,x)\text{ and }f\cdot\tau(f)\ne0\}$;
