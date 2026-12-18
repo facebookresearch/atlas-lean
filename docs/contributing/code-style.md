@@ -15,11 +15,15 @@ docstring, module documentation uses Physlib's numbered headings, and
 
 ## Citing papers and books
 
-Add one BibTeX entry per cited edition to [`docs/references.bib`](../references.bib).
-Give it a stable key starting with an ASCII letter and containing only ASCII
-letters, digits, hyphens or underscores, and a public `url` on its own line.
-Use a versioned URL when numbering or pagination depends on the version. Reuse
-the key for different locations in the same edition.
+Add one BibTeX entry per cited edition, each in its own file named after its
+key, `docs/references/<key>.bib`, so that pull requests adding different
+sources never edit the same lines. The entries already in
+[`docs/references.bib`](../references.bib) stay there, and a key appears only
+once across both, ignoring letter case. Give each entry a stable key starting
+with an ASCII letter and containing only ASCII letters, digits, hyphens or
+underscores, and a public `url` on its own line. Use a versioned URL when
+numbering or pagination depends on the version. Reuse the key for different
+locations in the same edition.
 
 In a declaration docstring, keep the exact section, theorem, equation or page
 in the label, in parentheses. Start a separate `Source:` paragraph so that the
