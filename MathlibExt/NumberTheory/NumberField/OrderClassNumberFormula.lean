@@ -92,7 +92,7 @@ private theorem coprimeClass_of_ne [IsFractionRing O K] (hO : NumberField.IsOrde
   rw [coprimeClass, dite_eq_left_of_eq_true (eq_true ⟨hα, h⟩)]
 
 /-- Membership in `α𝒪_K ∩ O`, inside `K`. -/
-private theorem mem_coe_comap_span_iff [IsFractionRing O K] (hO : NumberField.IsOrder K O)
+private theorem mem_coe_comap_span_iff (hO : NumberField.IsOrder K O)
     (α : integralClosure ℤ K) (y : K) :
     y ∈ (((Ideal.span {α}).comap (Subalgebra.inclusion hO.le_integralClosure) : Ideal O) :
       FractionalIdeal O⁰ K) ↔ y ∈ O ∧ ∃ t : integralClosure ℤ K, y = α * t := by

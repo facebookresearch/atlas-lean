@@ -43,16 +43,16 @@ open bernoulliProductMeasure
 variable {E : Type*}
 
 set_option linter.unusedFintypeInType false in
-set_option linter.unusedDecidableInType false in
 /-- The **Harris inequality** (Harris 1960): under the product Bernoulli(`p`) measure on a finite
 configuration space, increasing events are positively correlated,
 `P_p(A) * P_p(B) ≤ P_p(A ∩ B)`. No measurability hypothesis is needed since `E` is finite.
 See also `IsUpperSet.le_card_inter_finset` (Harris–Kleitman, counting form). -/
-theorem harris_inequality [Fintype E] [DecidableEq E] {p : ℝ≥0} (hp : p ≤ 1)
+theorem harris_inequality [Fintype E] {p : ℝ≥0} (hp : p ≤ 1)
     {A B : Set (ConfigSpace E)} (hA : IsIncreasing A) (hB : IsIncreasing B) :
     (bernoulliProductMeasure (E := E) p hp).real A
         * (bernoulliProductMeasure (E := E) p hp).real B
       ≤ (bernoulliProductMeasure (E := E) p hp).real (A ∩ B) := by
+  classical
   set μ := bernoulliProductMeasure (E := E) p hp with hμ
   have hw0 : (0 : ConfigSpace E → ℝ) ≤ fun ω => μ.real {ω} :=
     fun ω => real_singleton_nonneg ω

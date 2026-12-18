@@ -110,11 +110,8 @@ theorem dualParam_self_iff {q : ℝ} (hq : 0 < q) {p : ℝ} (hp0 : 0 < p) (hp1 :
       nlinarith [hmul, hsq, hp0, hpos, mul_pos hp0 hp0]
     field_simp
     nlinarith [hpe]
-  · intro h; subst h
-    have h1pe : 1 - s / (1 + s) = 1 / (1 + s) := by field_simp; ring
-    rw [div_mul_div_comm, h1pe, div_mul_div_comm, div_div_div_cancel_right₀]
-    · rw [mul_one]; nlinarith [hsq]
-    · positivity
+  · rintro rfl
+    exact dualParam_selfDualPoint hq
 
 /-- Boundary conditions under planar duality: free and wired are exchanged, periodic is fixed. -/
 def dualBC : BoundaryCondition → BoundaryCondition

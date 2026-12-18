@@ -61,25 +61,25 @@ example : lowerGL ∉ upperUnitriangular 2 2 := by
   exact one_ne_zero h10
 
 example : Nat.card (upperUnitriangular 2 2) = 2 :=
-  (upperUnitriangular_sylow 2 2 (by decide)).2.2.1
+  (upperUnitriangular_sylow 2 2).2.2.1
 
 example : ∃ P : Sylow 2 (GL (Fin 2) (ZMod 2)),
     (P : Subgroup (GL (Fin 2) (ZMod 2))) = upperUnitriangular 2 2 ∧ upperGL ∈ P := by
-  obtain ⟨P, hP⟩ := (upperUnitriangular_sylow 2 2 (by decide)).2.2.2
+  obtain ⟨P, hP⟩ := (upperUnitriangular_sylow 2 2).2.2.2
   refine ⟨P, hP, ?_⟩
   change upperGL ∈ (P : Subgroup (GL (Fin 2) (ZMod 2)))
   rw [hP]
   exact upperGL_mem
 
 example : Nat.card (upperUnitriangular 2 1) = 1 :=
-  (upperUnitriangular_sylow 2 1 (by decide)).2.2.1
+  (upperUnitriangular_sylow 2 1).2.2.1
 
 example : Nat.card (GL (Fin 2) (ZMod 2)) = 6 := by
-  rw [(upperUnitriangular_sylow 2 2 (by decide)).1, Fin.prod_univ_two]
+  rw [(upperUnitriangular_sylow 2 2).1, Fin.prod_univ_two]
   decide
 
 example : (Nat.card (GL (Fin 3) (ZMod 2))).factorization 2 = 3 :=
-  (upperUnitriangular_sylow 2 3 (by decide)).2.1
+  (upperUnitriangular_sylow 2 3).2.1
 
 -- A module importing only the public API can reduce membership definitionally.
 example {p n : ℕ} [Fact p.Prime] (A : GL (Fin n) (ZMod p)) :

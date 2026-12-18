@@ -350,13 +350,13 @@ theorem primrec_dfaSymFits :
     Primrec fun x : (EncodedDFA T × List ℕ) × (List ℕ × (ℕ ⊕ T)) × ℕ =>
       dfaSymFits x.1.1 x.1.2 x.2.1.1 x.2.1.2 x.2.2 := by
   refine (Primrec.sumCasesOn (Primrec.snd.comp (Primrec.fst.comp Primrec.snd))
-    (primrec_list_any
+    (Primrec.list_any
+      (Primrec.fst.comp (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)))
       (Decidability.primrec_memB.comp₂
         (Primrec.snd.comp₂ (Primrec.fst.comp₂ (Primrec.fst.comp₂ Primrec₂.left)))
         (Primrec₂.natPair.comp₂ (Primrec.snd.comp₂ Primrec₂.left)
           (Primrec₂.natPair.comp₂ (Primrec.snd.comp₂ (Primrec.snd.comp₂ (Primrec.fst.comp₂
-            Primrec₂.left))) Primrec₂.right)))
-      (Primrec.fst.comp (Primrec.fst.comp (Primrec.snd.comp Primrec.fst)))).to₂
+            Primrec₂.left))) Primrec₂.right)))).to₂
     (Decidability.primrec_memB.comp₂
       (Primrec.fst.comp₂ (Primrec.fst.comp₂ (Primrec.snd.comp₂ Primrec₂.left)))
       (EncodedDFA.primrec_step.comp₂ (Primrec₂.pair.comp₂
@@ -415,7 +415,7 @@ theorem primrec_dfaFound : Primrec₂ (dfaFound (T := T)) :=
     primrec_dfaStep.to₂
 
 theorem primrec_interEmptyB : Primrec₂ (interEmptyB (T := T)) :=
-  Primrec.not.comp (primrec_list_any
+  Primrec.not.comp (Primrec.list_any (EncodedDFA.primrec_accept.comp Primrec.snd)
     (Primrec.and.comp₂
       (Decidability.primrec_memB.comp₂
         (EncodedDFA.primrec_states.comp₂ (Primrec.snd.comp₂ Primrec₂.left)) Primrec₂.right)
@@ -424,8 +424,7 @@ theorem primrec_interEmptyB : Primrec₂ (interEmptyB (T := T)) :=
         (Primrec₂.natPair.comp₂ (primrec_start.comp₂ (Primrec.fst.comp₂ Primrec₂.left))
           (Primrec₂.natPair.comp₂
             (EncodedDFA.primrec_start.comp₂ (Primrec.snd.comp₂ Primrec₂.left))
-            Primrec₂.right))))
-    (EncodedDFA.primrec_accept.comp Primrec.snd))
+            Primrec₂.right)))))
 
 theorem primrec_subsetB : Primrec₂ (subsetB (T := T)) :=
   primrec_interEmptyB.comp₂ Primrec₂.left (EncodedDFA.primrec_compl.comp₂ Primrec₂.right)

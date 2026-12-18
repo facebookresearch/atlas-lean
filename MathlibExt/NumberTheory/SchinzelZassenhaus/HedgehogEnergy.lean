@@ -838,7 +838,8 @@ private theorem ray_energy_ge {m : ℕ} (hm : 0 < m) (θ : Fin m → ℝ)
     (integral_prod_finset_sum ν (f := radialKernel c) fun k l =>
       (integrable_const (1 : ℝ)).mono' (measurable_radialKernel c).aestronglyMeasurable
         (Filter.Eventually.of_forall fun p => by
-          rw [Real.norm_eq_abs, abs_of_nonneg (radialKernel_nonneg _ _)]
+          have hnn : 0 ≤ radialKernel c p := Real.exp_nonneg _
+          rw [Real.norm_eq_abs, abs_of_nonneg hnn]
           exact radialKernel_le_one hc p)).2
   have hmass : (∑ k, (ν k).map (ray (θ k))) Set.univ = νs Set.univ := by
     simp only [νs, FunLike.coe_sum, Finset.sum_apply]
