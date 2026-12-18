@@ -88,7 +88,7 @@ example : (objectiveAndConstraintOperators p).1.objective x = 3 / 8 := by
   simp [costDensity, x, p]
   norm_num
 
-/-- The cost density of every trajectory is interval-integrable on `[t₀, tf]`. -/
+/-- The constant trajectory's cost density is interval-integrable on `[0, 1]`. -/
 example : IntervalIntegrable (costDensity x) volume p.t₀ p.tf :=
   (objectiveAndConstraintOperators p).2.2.1 x
 
