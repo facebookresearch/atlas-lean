@@ -288,10 +288,6 @@ private theorem chainOk_of_pairwise : ∀ {recs : Certificate},
     refine ⟨h.1.1, chainOk_of_pairwise ?_⟩
     simpa only [List.map_cons, List.pairwise_cons] using h.2
 
-private theorem lt_of_len {ts : List (ℕ × ℕ)} {recs : Certificate}
-    (hlen : ts.length = recs.length) {j : ℕ} (hj : j < ts.length) : j < recs.length :=
-  hlen ▸ hj
-
 private theorem zip_mem {ts : List (ℕ × ℕ)} {recs : Certificate} (hlen : ts.length = recs.length)
     (j : ℕ) (hj : j < ts.length) : (ts[j], recs[j]'(hlen ▸ hj)) ∈ ts.zip recs := by
   have hz : j < (ts.zip recs).length := by simp only [List.length_zip]; omega
@@ -370,7 +366,7 @@ private theorem check_sound {ts : List (ℕ × ℕ)} {K : ℕ} {recs : Certifica
     · have := hpw k' k (by simpa using hk') (by simpa using hk) hl
       simp only [List.getElem_map] at this
       omega
-  refine ⟨fun t ht => ?_, fun j => (recs[(j : ℕ)]'(lt_of_len hlen j.2)).2.1, fun j => ?_, ?_⟩
+  refine ⟨fun t ht => ?_, fun j => (recs[(j : ℕ)]'(lt_of_lt_of_eq j.2 hlen)).2.1, fun j => ?_, ?_⟩
   · obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem ht
     obtain ⟨⟨⟨h₁, h₂⟩, h₃⟩, -⟩ := hT j hj
     exact ⟨h₁, h₂, h₃⟩
@@ -379,15 +375,15 @@ private theorem check_sound {ts : List (ℕ × ℕ)} {K : ℕ} {recs : Certifica
     omega
   · apply cap_of_starts
     intro j
-    have hr := hrow _ (List.getElem_mem (lt_of_len hlen j.2))
+    have hr := hrow _ (List.getElem_mem (lt_of_lt_of_eq j.2 hlen))
     simp only [rowOk, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
       decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true] at hr
     obtain ⟨hW, -, hcov⟩ := hr
-    set r := recs[(j : ℕ)]'(lt_of_len hlen j.2)
-    set R := running ts (fun j => (recs[(j : ℕ)]'(lt_of_len hlen j.2)).2.1) r.2.1
+    set r := recs[(j : ℕ)]'(lt_of_lt_of_eq j.2 hlen)
+    set R := running ts (fun j => (recs[(j : ℕ)]'(lt_of_lt_of_eq j.2 hlen)).2.1) r.2.1
     -- The units `(ι_k, c)` of the running tasks `k` are distinct entries of `W`.
     let S : Finset (ℕ × ℕ) := R.biUnion fun k =>
-      (Finset.range (ts.get k).2).image fun c => ((recs[(k : ℕ)]'(lt_of_len hlen k.2)).1, c)
+      (Finset.range (ts.get k).2).image fun c => ((recs[(k : ℕ)]'(lt_of_lt_of_eq k.2 hlen)).1, c)
     have hsub : S ⊆ r.2.2.toFinset := by
       intro q hq
       simp only [S, Finset.mem_biUnion, Finset.mem_image, Finset.mem_range] at hq
@@ -395,7 +391,7 @@ private theorem check_sound {ts : List (ℕ × ℕ)} {K : ℕ} {recs : Certifica
       simp only [R, running, Finset.mem_filter, Finset.mem_univ, true_and] at hk
       have hc' := hcov _ (zip_mem hlen k k.2)
       dsimp only at hc'
-      have hrun : runsAt r.2.1 ts[(k : ℕ)] (recs[(k : ℕ)]'(lt_of_len hlen k.2)) = true := by
+      have hrun : runsAt r.2.1 ts[(k : ℕ)] (recs[(k : ℕ)]'(lt_of_lt_of_eq k.2 hlen)) = true := by
         simp only [List.get_eq_getElem] at hk
         simp only [runsAt, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
           decide_eq_true_eq]
