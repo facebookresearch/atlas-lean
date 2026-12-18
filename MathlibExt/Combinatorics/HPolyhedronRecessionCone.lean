@@ -24,12 +24,19 @@ contains directions preserving a set along every nonnegative ray, and
 `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.linealitySpace` is its
 intersection with its negative.
 `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.IsRationalPolyhedron` says
-that the data `(A, b)` of an H-polyhedron have rational entries.
+that the data `(A, b)` of an H-polyhedron have rational entries, and
+`MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.IsPolytope` that the
+H-polyhedron is bounded. `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.fgCone`
+is the cone of nonnegative combinations of a finite set, and
+`MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.IsPointed` says that a set has
+lineality space `{0}`.
 
 ## Main results
 
 * `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.hPolyhedron_empty`:
   an H-polyhedron with no constraints is the whole space.
+* `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.fgCone_empty`:
+  the empty set spans the cone `{0}`.
 * `MathlibExt.Combinatorics.HPolyhedronRecessionConeWanted.recession_cone_hPolyhedron`:
   for a nonempty H-polyhedron, the recession cone is the homogeneous polyhedral
   cone and the lineality space is the kernel of the constraint matrix.
@@ -80,6 +87,14 @@ def IsRationalPolyhedron {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ)
   ∃ (Aq : Matrix (Fin m) (Fin n) ℚ) (bq : Fin m → ℚ),
     A = Aq.map Rat.cast ∧ b = fun i => (bq i : ℝ)
 
+/-- **Polytope.** An H-polyhedron is a polytope when it is bounded.
+
+Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
+§7.1; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
+def IsPolytope {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ) :
+    Prop :=
+  Bornology.IsBounded (hPolyhedron A b)
+
 /-- **Polyhedral cone.** The polyhedral cone cut out by a real `m × n` matrix
 `A` is the H-polyhedron `P(A, 0) = {x : A x ≤ 0}`.
 
@@ -88,6 +103,34 @@ Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
 def polyhedralCone {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) :
     Set (Fin n → ℝ) :=
   hPolyhedron A 0
+
+/-- **Finitely generated cone.** The cone spanned by a finite set `R ⊆ ℝⁿ` is
+the set of sums `∑ r ∈ R, λ_r r` with coefficients `λ_r ≥ 0` (the weights are
+functions on all of `ℝⁿ`, supported on `R`). The empty set spans `{0}`
+(`fgCone_empty`).
+
+Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
+§7.2; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
+def fgCone {n : ℕ} (R : Finset (Fin n → ℝ)) : Set (Fin n → ℝ) :=
+  {y | ∃ w : (Fin n → ℝ) → ℝ, (∀ r ∈ R, 0 ≤ w r) ∧ (∀ r ∉ R, w r = 0) ∧
+    ∑ r ∈ R, w r • r = y}
+
+/-- **Cone spanned by the empty set.** With no generators the only nonnegative
+combination is the empty sum `0`.
+
+Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
+§7.2. -/
+theorem fgCone_empty {n : ℕ} : fgCone (∅ : Finset (Fin n → ℝ)) = {0} := by
+  ext y
+  simp only [fgCone, Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨w, _, _, hsum⟩
+    rw [Finset.sum_empty] at hsum
+    exact hsum.symm
+  · intro hy
+    refine ⟨0, fun r _ => le_rfl, fun r _ => rfl, ?_⟩
+    rw [Finset.sum_empty]
+    exact hy.symm
 
 /-- **Recession cone.** The recession (characteristic) cone of `P ⊆ ℝⁿ` is the
 set of directions `d` such that `x + t d ∈ P` for every `x ∈ P` and every
@@ -107,6 +150,14 @@ Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
 §8.2; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
 def linealitySpace {n : ℕ} (P : Set (Fin n → ℝ)) : Set (Fin n → ℝ) :=
   recessionCone P ∩ -recessionCone P
+
+/-- **Pointed polyhedron.** A set `P ⊆ ℝⁿ`, such as a polyhedron, is pointed when
+its lineality space is `{0}`.
+
+Source: A. Schrijver, _Theory of Linear and Integer Programming_, Wiley, 1986,
+§8.2; G. M. Ziegler, _Lectures on Polytopes_, Springer, 1995, Lecture 1. -/
+def IsPointed {n : ℕ} (P : Set (Fin n → ℝ)) : Prop :=
+  linealitySpace P = {0}
 
 /-- **Recession cone and lineality space of an H-polyhedron.** Let
 `P = P(A, b)` be nonempty. Then its recession cone is `{d : A d ≤ 0}`, the
