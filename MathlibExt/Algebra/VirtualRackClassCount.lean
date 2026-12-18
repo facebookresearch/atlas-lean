@@ -47,11 +47,9 @@ for $n > 0$.
 
 ## Implementation notes
 
-A map $f$ of $\mathbb{Z}/n\mathbb{Z}$ with $f(2x - y) = 2f(x) - f(y)$ is affine,
-$f(x) = f(0) + (f(1) - f(0)) x$: by induction along $k + 1 = 2k - (k - 1)$ at the images of the
-natural numbers, and through $f(-k) = 2f(0) - f(k)$ at their negatives. Every element of
-$\mathbb{Z}/n\mathbb{Z}$ is the image of an integer, so this holds for every $n$, $n = 0$
-included, and the isomorphism needs no hypothesis on $n$.
+The automorphisms of $R_n$ are affine by `MetaMathlibExt.eq_add_mul_of_map_two_mul_sub` and
+`MetaMathlibExt.isUnit_of_surjective_affine`, which hold for every $n$, $n = 0$ included, so the
+isomorphism needs no hypothesis on $n$.
 
 ## References
 
@@ -61,34 +59,6 @@ included, and the isomorphism needs no hypothesis on $n$.
 namespace MetaMathlibExt
 
 open Equiv Quandles
-
-/-- For every `n`, a map `f` of `ZMod n` with `f (2x - y) = 2 f(x) - f(y)` is affine:
-`f x = f 0 + (f 1 - f 0) x`. -/
-private theorem eq_add_mul_of_forall_map_two_mul_sub {n : ℕ} (f : ZMod n → ZMod n)
-    (hf : ∀ x y, f (2 * x - y) = 2 * f x - f y) (x : ZMod n) :
-    f x = f 0 + (f 1 - f 0) * x := by
-  have key : ∀ k : ℕ, f k = f 0 + (f 1 - f 0) * k ∧ f (k + 1) = f 0 + (f 1 - f 0) * (k + 1) := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      refine ⟨by exact_mod_cast ih.2, ?_⟩
-      have h := hf ((k : ZMod n) + 1) k
-      have e : 2 * ((k : ZMod n) + 1) - k = ((k + 1 : ℕ) : ZMod n) + 1 := by
-        push_cast
-        ring
-      rw [e, ih.2, ih.1] at h
-      rw [h]
-      push_cast
-      ring
-  obtain ⟨z, rfl⟩ := ZMod.intCast_surjective x
-  obtain ⟨k, rfl | rfl⟩ := Int.eq_nat_or_neg z
-  · exact_mod_cast (key k).1
-  · have h := hf 0 (k : ZMod n)
-    rw [mul_zero, zero_sub, (key k).1] at h
-    push_cast
-    rw [h]
-    ring
 
 @[expose] public section
 
@@ -131,7 +101,7 @@ theorem dihedralAffinePerm_mem_rackAut (n : ℕ) (a : ZMod n) (u : (ZMod n)ˣ) :
   change a + (u : ZMod n) * (2 * x - y) = 2 * (a + (u : ZMod n) * x) - (a + (u : ZMod n) * y)
   ring
 
-/-- **Virtual rack classes are conjugacy classes.** For every rack $R$, let
+/-- **Number of virtual racks on a rack as a class number.** For every rack $R$, let
 $\operatorname{Aut} R$ be its group of rack automorphisms; the virtual rack $(R, f)$ is $R$
 together with an element $f \in \operatorname{Aut} R$. Let $v(R)$ be the number of classes of
 elements of $\operatorname{Aut} R$, where $f$ and $g$ are identified when the virtual racks
@@ -144,10 +114,10 @@ theorem virtualRackClassCount_eq_card_conjClasses (R : Type*) [Rack R] :
     virtualRackClassCount R = Nat.card (ConjClasses (rackAut R)) :=
   Nat.card_congr (Quot.congrRight fun f g => virtualRackIso_iff_isConj f g)
 
-/-- **Automorphisms of the dihedral quandle are affine.** For every natural number $n$, let $R_n$
-be the dihedral quandle, the set $\mathbb{Z}/n\mathbb{Z}$ (the integers when $n = 0$) with
-$x \triangleleft y = 2x - y$. A permutation $f$ of $R_n$ is a rack automorphism of $R_n$, that is,
-$f(2x - y) = 2f(x) - f(y)$ for all $x, y$, if and only if $f$ is the affine map
+/-- **Automorphisms of the dihedral quandle are exactly the affine maps.** For every natural
+number $n$, let $R_n$ be the dihedral quandle, the set $\mathbb{Z}/n\mathbb{Z}$ (the integers when
+$n = 0$) with $x \triangleleft y = 2x - y$. A permutation $f$ of $R_n$ is a rack automorphism of
+$R_n$, that is, $f(2x - y) = 2f(x) - f(y)$ for all $x, y$, if and only if $f$ is the affine map
 $T_{a,u} \colon x \mapsto a + u x$ for some $a \in \mathbb{Z}/n\mathbb{Z}$ and some unit
 $u \in (\mathbb{Z}/n\mathbb{Z})^\times$.
 
@@ -160,13 +130,9 @@ theorem mem_rackAut_dihedral_iff (n : ℕ) (f : Perm (Quandle.Dihedral n)) :
   · intro hf
     let F : ZMod n → ZMod n := fun x => f x
     have hF : ∀ x y : ZMod n, F (2 * x - y) = 2 * F x - F y := hf
-    have haff : ∀ x, F x = F 0 + (F 1 - F 0) * x :=
-      eq_add_mul_of_forall_map_two_mul_sub F hF
-    -- A surjective affine map has a unit slope.
-    have hw : IsUnit (F 1 - F 0) := by
-      obtain ⟨x, hx⟩ : ∃ x : ZMod n, F x = F 0 + 1 := f.surjective (F 0 + 1)
-      rw [haff x] at hx
-      exact IsUnit.of_mul_eq_one x (by linear_combination hx)
+    have haff : ∀ x, F x = F 0 + (F 1 - F 0) * x := eq_add_mul_of_map_two_mul_sub F hF
+    have hw : IsUnit (F 1 - F 0) :=
+      isUnit_of_surjective_affine F (F 0) (F 1 - F 0) haff f.surjective
     exact ⟨F 0, hw.unit, Equiv.ext fun x => haff x⟩
   · rintro ⟨a, u, rfl⟩
     exact dihedralAffinePerm_mem_rackAut n a u

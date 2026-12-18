@@ -27,15 +27,23 @@ are virtual structures.
 
 ## Main statements
 
+* `MetaMathlibExt.eq_add_mul_of_map_two_mul_sub`: for every $n$, a map $f$ of
+  $\mathbb{Z}/n\mathbb{Z}$ with $f(2x - y) = 2f(x) - f(y)$ is the affine map
+  $x \mapsto f(0) + (f(1) - f(0)) x$.
+* `MetaMathlibExt.isUnit_of_surjective_affine`: a surjective affine map $x \mapsto c + w x$ of a
+  commutative ring has a unit slope $w$.
 * `MetaMathlibExt.dihedral_virtualRackIso_iff`: for $n > 0$, the virtual racks $(R_n, T_{a,u})$
   and $(R_n, T_{b,v})$ are isomorphic if and only if $u = v$ and $b = y a + (1 - u) x$ for some
   $x$ and some unit $y$.
 
 ## Implementation notes
 
-For $n > 0$ a map $\psi$ of $\mathbb{Z}/n\mathbb{Z}$ with $\psi(2x - y) = 2\psi(x) - \psi(y)$ is
-affine, $\psi(x) = \psi(0) + (\psi(1) - \psi(0)) x$, by induction along $k = 2(k - 1) - (k - 2)$;
-for a bijection the slope $\psi(1) - \psi(0)$ is a unit.
+For every $n$, a map $\psi$ of $\mathbb{Z}/n\mathbb{Z}$ with $\psi(2x - y) = 2\psi(x) - \psi(y)$
+is affine, $\psi(x) = \psi(0) + (\psi(1) - \psi(0)) x$: by induction along
+$k = 2(k - 1) - (k - 2)$ at the images of the natural numbers, and through
+$\psi(-k) = 2\psi(0) - \psi(k)$ at their negatives, since every element of
+$\mathbb{Z}/n\mathbb{Z}$ is the image of an integer. For a bijection the slope
+$\psi(1) - \psi(0)$ is a unit.
 
 ## References
 
@@ -90,9 +98,13 @@ private theorem dihedralAffinePerm_act (n : ℕ) (a : ZMod n) (u : (ZMod n)ˣ) :
   change a + (u : ZMod n) * (2 * x - y) = 2 * (a + (u : ZMod n) * x) - (a + (u : ZMod n) * y)
   ring
 
-/-- For `n > 0`, a map `f` of `ZMod n` with `f (2x - y) = 2 f(x) - f(y)` is affine:
-`f x = f 0 + (f 1 - f 0) x`. -/
-private theorem eq_add_mul_of_map_two_mul_sub {n : ℕ} [NeZero n] (f : ZMod n → ZMod n)
+/-- **Maps of $\mathbb{Z}/n\mathbb{Z}$ that preserve $2x - y$ are affine.** For every natural
+number $n$ and every map $f$ from $\mathbb{Z}/n\mathbb{Z}$ (the integers when $n = 0$) to itself
+with $f(2x - y) = 2f(x) - f(y)$ for all $x, y \in \mathbb{Z}/n\mathbb{Z}$, every
+$x \in \mathbb{Z}/n\mathbb{Z}$ satisfies $f(x) = f(0) + (f(1) - f(0)) x$.
+
+Source: derived here. -/
+theorem eq_add_mul_of_map_two_mul_sub {n : ℕ} (f : ZMod n → ZMod n)
     (hf : ∀ x y, f (2 * x - y) = 2 * f x - f y) (x : ZMod n) :
     f x = f 0 + (f 1 - f 0) * x := by
   have key : ∀ k : ℕ, f k = f 0 + (f 1 - f 0) * k ∧ f (k + 1) = f 0 + (f 1 - f 0) * (k + 1) := by
@@ -109,11 +121,21 @@ private theorem eq_add_mul_of_map_two_mul_sub {n : ℕ} [NeZero n] (f : ZMod n �
       rw [h]
       push_cast
       ring
-  have h := (key x.val).1
-  rwa [ZMod.natCast_zmod_val] at h
+  obtain ⟨z, rfl⟩ := ZMod.intCast_surjective x
+  obtain ⟨k, rfl | rfl⟩ := Int.eq_nat_or_neg z
+  · exact_mod_cast (key k).1
+  · have h := hf 0 (k : ZMod n)
+    rw [mul_zero, zero_sub, (key k).1] at h
+    push_cast
+    rw [h]
+    ring
 
-/-- A surjective affine map `x ↦ c + w x` of `ZMod n` has a unit slope `w`. -/
-private theorem isUnit_of_surjective_affine {n : ℕ} (f : ZMod n → ZMod n) (c w : ZMod n)
+/-- **A surjective affine map has a unit slope.** For every commutative ring $R$ and all
+$c, w \in R$, if a map $f$ from $R$ to itself satisfies $f(x) = c + w x$ for every $x \in R$ and
+is surjective, then $w$ is a unit of $R$.
+
+Source: derived here. -/
+theorem isUnit_of_surjective_affine {R : Type*} [CommRing R] (f : R → R) (c w : R)
     (hf : ∀ x, f x = c + w * x) (hs : Function.Surjective f) : IsUnit w := by
   obtain ⟨x, hx⟩ := hs (c + 1)
   rw [hf] at hx

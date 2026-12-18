@@ -38,7 +38,16 @@ example : ∃ (a : ZMod 0) (u : (ZMod 0)ˣ),
   ring
 
 -- On `R_2` every product is `x ◃ y = 2x - y = y`, so the swap of the two points is an
--- automorphism; it is the translation `T_{1,1}`.
+-- automorphism of `R_2`, hence affine.
+example : ∃ (a : ZMod 2) (u : (ZMod 2)ˣ),
+    (show Perm (Quandle.Dihedral 2) from (Equiv.swap 0 1 : Perm (ZMod 2))) =
+      dihedralAffinePerm 2 a u := by
+  refine (mem_rackAut_dihedral_iff 2 _).1 ?_
+  change ∀ x y : ZMod 2, Equiv.swap (0 : ZMod 2) 1 (2 * x - y) =
+    2 * Equiv.swap (0 : ZMod 2) 1 x - Equiv.swap (0 : ZMod 2) 1 y
+  decide
+
+-- That affine map is the translation `T_{1,1}`.
 example : (show Perm (Quandle.Dihedral 2) from (Equiv.swap 0 1 : Perm (ZMod 2))) =
     dihedralAffinePerm 2 1 1 := by
   apply Equiv.ext
