@@ -163,10 +163,13 @@ private lemma twoFactors {K : Type*} [Field K] [NumberField K] (t : 𝓞 K) (p :
   · rw [← pA]; exact inertiaDeg_primesOverSpanEquivMonicFactorsMod_symm_apply' ex A.prop
   · rw [← pB]; exact inertiaDeg_primesOverSpanEquivMonicFactorsMod_symm_apply' ex B.prop
 
-/-- **The ideal factorizations at two and 4027 in the cubic of discriminant minus 4027.**
-For the full integer ring of the field of a root of $X^3+10X+1$, the two primes over 2 have
-residue degrees 1 and 2. Over 4027 both have residue degree 1; the prime with linear factor
-$X+2215$ has ramification index two, and the one with factor $X+3624$ has index one.
+/-- **The ideal factorizations at two and 4027 in the cubic field defined by $X^3+10X+1$.**
+Let $K$ be a number field with a power basis over $\mathbb Q$ whose generator is an integer $t$
+of $K$ with minimal polynomial $X^3+10X+1$. In the ring of integers $\mathcal O_K$, the ideals
+$P=(2,t+1)$ and $Q=(2,t^2+t+1)$ are distinct primes with $2\mathcal O_K=PQ$; both have
+ramification index one, and their residue degrees are 1 and 2. The ideals $U=(4027,t+2215)$ and
+$V=(4027,t+3624)$ are distinct primes with $4027\mathcal O_K=U^2V$; their ramification indices
+are 2 and 1, and both have residue degree 1.
 
 Source: Brian Conrad, Math 248A, *Some vertical factorizations*, §2, p. 2,
 <https://math.stanford.edu/~conrad/248APage/handouts/factorize.pdf>. -/
