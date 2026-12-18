@@ -27,6 +27,24 @@ The result concerns local trees, not reconstruction of the whole ancestral recom
 
 - [States of the two-locus ancestral process](two-locus-state.md)
 
+## Depends on
+
+- [Sparse parent vector of a local tree](ancestral-recombination-graph/sparse-parent-vector-for-local-tree.md)
+- [Grouped coalescence record on a genomic interval](ancestral-recombination-graph/grouped-interval-coalescence-record.md)
+
+## Proof depends on
+
+- [Covering records recover the parent vector at a position](ancestral-recombination-graph/decode-parent-vector-at-position.md)
+- [Removing outgoing records before inserting incoming records gives the next parent vector](ancestral-recombination-graph/remove-before-insert-parent-update.md)
+
+## Expansion
+
+Prove that the maximal-run construction supplies exactly one covering row for each full parent-child assignment, and derive the active vertex set from the decoded vector and the known samples. Include the record-free single-sample tree, where the sample is the root, and the empty-genome case, where there are no queries. Iterate the one-boundary update over the prescribed partition, including boundaries with no change and boundaries with a child in both batches.
+
+Establish the grouped row count by counting maximal runs of full child sets. Explain why identical adjacent trees share every record, why a change below a child does not split an otherwise unchanged record, and why a signature that returns after a gap needs a separate row. For nonbinary trees, distinguish the row count from storage for the child entries. For the individual-edge variant, establish its separate round trip, sweep, and maximal-run row count rather than counting globally distinct parent-child pairs.
+
+Show that the shared time map, or the parent times in the records together with sample times, recovers every active node time and branch length. Without times, the claim is only topological. Distinguish recovery of the local trees from recovery of the unreduced ancestral recombination graph, whose events can leave no trace in those trees. Supplying the local trees from a particular ancestral-material process is a separate application.
+
 ## Sources
 
 - J. Kelleher, A. M. Etheridge and G. McVean, "Efficient coalescent simulation and genealogical analysis for large sample sizes", PLoS Computational Biology 12(5) (2016), e1004842, <https://doi.org/10.1371/journal.pcbi.1004842>, sections "Hudson's algorithm with sparse trees", "Tree sequences" and "Generating trees", especially the shared assignments in Figure 4 and Algorithm T. The parent-map round trip and the precise maximal-run counts above are derived directly from the encoding.
