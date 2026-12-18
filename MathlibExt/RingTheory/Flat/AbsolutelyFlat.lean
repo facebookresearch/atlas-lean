@@ -38,7 +38,7 @@ over itself, while `ℤ` is not absolutely flat; see the tests.
 
 ## References
 
-* [The Stacks project (Tag 092B)][stacks2026]
+* [The Stacks project authors, *The Stacks Project* (Tag 092B)][stacks-project]
 * [A. Altman and S. Kleiman, *A Term of Commutative Algebra* (Exercise (10.9))][altman2013term]
 -/
 
@@ -51,9 +51,9 @@ every $R$-module $M$ be flat: tensoring over $R$ with $M$ preserves injective li
 modules quantified over are those in the universe of $R$; by `IsAbsolutelyFlat.flat`, modules in
 every universe are then flat.
 
-Source: [The Stacks project (Tag 092B, Definition 15.106.1, for a ring)][stacks2026];
-[A. Altman and S. Kleiman, *A Term of Commutative Algebra* (Exercise (10.9)(1),
-p. 61)][altman2013term]. -/
+Source: [The Stacks project authors, *The Stacks Project* (Tag 092B, Definition 15.106.1, for a
+ring)][stacks-project]; [A. Altman and S. Kleiman, *A Term of Commutative Algebra* (Exercise
+(10.9)(1), p. 61)][altman2013term]. -/
 @[mk_iff]
 class IsAbsolutelyFlat (R : Type u) [CommRing R] : Prop where
   /-- Every module over `R` in the universe of `R` is flat. -/
