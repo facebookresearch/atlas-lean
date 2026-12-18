@@ -14,6 +14,7 @@ public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.Probability.Moments.Variance
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepMeanExplosionTimeEq
 public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepFixation
+public import Domains.Biology.PopulationGenetics.Diffusion.DominanceSweepLineageBeneficialProbIncomplete
 
 /-!
 # Sweep duration and hitchhiking genealogy under dominance: the limit theorems
@@ -208,27 +209,6 @@ theorem_wanted lineageBeneficialProb_recessive (κ : ℝ) (hκ : 0 < κ) (ρ : �
     (fun α => ∫ ω, lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
         (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω) ∂μ α) ~[atTop]
       fun α => ∫ ω, exp (-(κ * (√α * fixationTime (X α) ω))) ∂μ α
-
-/-- **A single lineage in an incompletely dominant sweep.** Let `0 < h < 1`, `κ > 0` and let
-the recombination rates `ρ_α` satisfy `ρ_α log α / α → κ` as `α → ∞`. For every sample space
-`Ω` and every family of filtrations `ℱ_α`, probability measures `μ_α` and processes `X_α` such
-that, for every `α > 0`, `X_α` solves the martingale problem for `conditionedSweepDrift α h`
-with `X_α 0 = 0` almost surely, write `T*_α = fixationTime X_α`. The probability that a lineage
-sampled in the beneficial background at the end of the sweep is there at its start, the mean
-over `μ_α` of `lineageBeneficialProb ρ_α T*_α X_α T*_α`, tends to `exp (-κ / h)`.
-
-Source: G. Ewing, J. Hermisson, P. Pfaffelhuber and J. Rudolf, *Selective sweeps for recessive
-alleles and for other modes of dominance*, J. Math. Biol. 63 (2011) 399–431, arXiv:1005.5536,
-Theorem 4, equation (4.5). -/
-theorem_wanted lineageBeneficialProb_incomplete (h : ℝ) (hh : h ∈ Ioo (0 : ℝ) 1) (κ : ℝ)
-    (hκ : 0 < κ) (ρ : ℝ → ℝ) (hρ : Tendsto (fun α => ρ α * log α / α) atTop (𝓝 κ))
-    (Ω : Type) [mΩ : MeasurableSpace Ω] (ℱ : ℝ → Filtration ℝ≥0 mΩ) (μ : ℝ → Measure Ω)
-    (hμ : ∀ α, IsProbabilityMeasure (μ α)) (X : ℝ → ℝ≥0 → Ω → ℝ)
-    (hX : ∀ α, 0 < α → IsWrightFisherDriftSolution (conditionedSweepDrift α h) (ℱ α) (μ α) (X α))
-    (hX0 : ∀ α, 0 < α → ∀ᵐ ω ∂μ α, X α 0 ω = 0) :
-    Tendsto (fun α => ∫ ω, lineageBeneficialProb (ρ α) (fixationTime (X α) ω)
-        (fun t => X α (Real.toNNReal t) ω) (fixationTime (X α) ω) ∂μ α) atTop
-      (𝓝 (exp (-(κ / h))))
 
 /-- **Mean explosion time of the diffusion conditioned to explode.** For every sample space
 `Ω`, filtration `ℱ`, probability measure `μ` and process `Y` solving the martingale problem
