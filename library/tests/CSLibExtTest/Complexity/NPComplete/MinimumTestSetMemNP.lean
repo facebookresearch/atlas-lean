@@ -23,11 +23,6 @@ namespace CSLibExtTest.Complexity.NPComplete.MinimumTestSetMemNP
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.MinimumTestSet
 
-private theorem feasible_iff_sublists (i : MinimumTestSetInstance) :
-    MinimumTestSetFeasible i ↔ ∃ T ∈ i.2.1.sublists, T.length ≤ i.2.2 ∧
-      ∀ a < i.1, ∀ b < i.1, a ≠ b → ∃ s ∈ T, (a ∈ s ∧ b ∉ s) ∨ (a ∉ s ∧ b ∈ s) := by
-  simp only [MinimumTestSetFeasible, List.mem_sublists]
-
 -- The tests `{0}` and `{1}` separate every pair of elements of `{0, 1, 2}`.
 private def separated : MinimumTestSetInstance := (3, [[0], [1]], 2)
 
@@ -45,7 +40,7 @@ private theorem tooFew_rejected : minimumTestSetDec (bitEncode tooFew) = false :
   intro h
   simp only [minimumTestSetDec, bitDecode_bitEncode, decide_eq_true_eq] at h
   have hf := h.2
-  rw [feasible_iff_sublists] at hf
+  simp only [MinimumTestSetFeasible, ← List.mem_sublists] at hf
   revert hf
   decide
 

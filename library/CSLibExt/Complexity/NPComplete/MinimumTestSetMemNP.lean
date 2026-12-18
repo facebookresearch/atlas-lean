@@ -30,15 +30,16 @@ the chosen tests. The check `check i (U, J)` asks that the instance is well form
 `n` entries, all below `n` and pairwise distinct (so that `U` lists every element below `n`),
 that `J` has at most `K` entries, and that any two distinct entries `a` and `b` of `U` are
 separated: some `j` in `J` is a position of `C` whose test contains exactly one of `a` and `b`.
-Listing the elements in the certificate keeps the check polynomial in the size of the certificate
-when `n` is large. A yes-instance has `n ≤ m + 1`, where `m` is the total number of test entries,
-since at most one element lies in no test; so the certificate stays short.
+The check never enumerates the numbers below `n`, which may be exponentially many in the length
+of the input: it only compares entries of `U`. A yes-instance has `n ≤ m + 1`, where `m` is the
+total number of test entries, since at most one element lies in no test; so `U` stays short.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed, feasible instance
   (the chosen tests are those at the positions of `J` below `|C|`, each taken once), and a
   well-formed instance whose tests at positions `J`, at most `K` of them, separate every pair
-  passes the certificate `(0, …, n - 1; J)`, which has at most `7 (|x| + 1)²` bits on an encoding
-  `x` (`length_certificate_le`).
+  passes the certificate `(0, …, n - 1; J)`. On an encoding `x` of a feasible instance, that
+  certificate has at most `7 (|x| + 1)²` bits when `J` lists at most `|C|` positions of `C`
+  (`length_certificate_le`), as the positions of a sublist of `C` do (`exists_positions`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
   it to `check`. Repeated entries are found by the frame-multiplicity check
@@ -81,15 +82,6 @@ private def check (i : MinimumTestSetInstance) (c : Certificate) : Bool :=
     decide (c.2.length ≤ i.2.2) &&
     c.1.all fun a => c.1.all fun b => decide (a = b) || c.2.any (separates i.2.1 a b)
 
-/-- A duplicate-free list of `n` numbers below `n` lists every number below `n`. -/
-private theorem mem_of_nodup {U : List ℕ} {n : ℕ} (hU : U.Nodup) (hlt : ∀ u ∈ U, u < n)
-    (hlen : U.length = n) {a : ℕ} (ha : a < n) : a ∈ U := by
-  have hsub : U.toFinset ⊆ Finset.range n := fun u hu =>
-    Finset.mem_range.mpr (hlt u (List.mem_toFinset.mp hu))
-  have heq := Finset.eq_of_subset_of_card_le hsub (by
-    rw [Finset.card_range, List.toFinset_card_of_nodup hU, hlen])
-  exact List.mem_toFinset.mp (heq ▸ Finset.mem_range.mpr ha)
-
 /-- Positions `J` in `C` pick out a sublist of `C` with at most `|J|` entries that contains the
 test at each position of `J` below `|C|`. -/
 private theorem exists_sublist (C : List (List ℕ)) (J : List ℕ) :
@@ -121,9 +113,13 @@ private theorem check_sound {i : MinimumTestSetInstance} {c : Certificate}
     at h
   obtain ⟨⟨⟨⟨⟨hwf, hU⟩, hlt⟩, hlen⟩, hK⟩, hsep⟩ := h
   refine ⟨fun s hs => ⟨(hwf s hs).1, (hwf s hs).2⟩, ?_⟩
+  -- `U` has `n` distinct entries below `n`, so it lists every number below `n`.
+  have hperm : U.Perm (List.range n) :=
+    (hU.subperm fun u hu => List.mem_range.mpr (hlt u hu)).perm_of_length_le (by simp [hlen])
+  have hmemU : ∀ a < n, a ∈ U := fun a ha => hperm.mem_iff.mpr (List.mem_range.mpr ha)
   obtain ⟨T, hT, hTlen, hmem⟩ := exists_sublist C J
   refine ⟨T, hT, hTlen.trans hK, fun a ha b hb hab => ?_⟩
-  rcases hsep a (mem_of_nodup hU hlt hlen ha) b (mem_of_nodup hU hlt hlen hb) with h | h
+  rcases hsep a (hmemU a ha) b (hmemU b hb) with h | h
   · exact absurd h hab
   · obtain ⟨j, hj, hs⟩ := List.any_eq_true.mp h
     simp only [separates, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq] at hs
@@ -132,8 +128,7 @@ private theorem check_sound {i : MinimumTestSetInstance} {c : Certificate}
     rw [List.getD_eq_getElem _ _ hjC] at hne
     by_cases ha' : a ∈ C[j] <;> by_cases hb' : b ∈ C[j] <;> simp_all
 
-/-- A sublist `T` of `C` is the list of the tests at some positions `J` in `C`, with one position
-for each entry of `T`. -/
+/-- Each entry of a sublist `T` of `C` is the test at one of `|T|` positions `J` in `C`. -/
 private theorem exists_positions {T C : List (List ℕ)} (h : T.Sublist C) :
     ∃ J : List ℕ, J.length = T.length ∧ (∀ j ∈ J, j < C.length) ∧
       ∀ s ∈ T, ∃ j ∈ J, C.getD j [] = s := by
@@ -237,12 +232,12 @@ private theorem nodupRaw_eq {t : List Bool} {s : List ℕ} (h : bitDecode t = so
   rw [Bool.eq_iff_iff, List.all_eq_true, decide_eq_true_iff, List.nodup_iff_count_le_one]
   constructor
   · intro hc e
-    by_cases he : e ∈ s
-    · have := hc e he
+    by_cases hes : e ∈ s
+    · have := hc e hes
       simp only [List.length_cons, List.length_nil, beq_iff_eq, decide_eq_false_iff_not,
         not_le] at this
       omega
-    · simp [List.count_eq_zero_of_not_mem he]
+    · simp [List.count_eq_zero_of_not_mem hes]
   · intro hc e _
     have := hc e
     simp only [List.length_cons, List.length_nil, beq_iff_eq, decide_eq_false_iff_not, not_le]
