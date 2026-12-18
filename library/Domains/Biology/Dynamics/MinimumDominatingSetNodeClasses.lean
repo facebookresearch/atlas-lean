@@ -63,6 +63,10 @@ still dominate with two nodes, while no single node does.
 * [V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco, V. Sunitha, G. Bagler,
   J.-M. Schwartz and D. L. Robertson, *Network controllability analysis of intracellular
   signalling reveals viruses are actively controlling molecular systems*][ravindran2019network]
+* [A. Vinayagam, T. E. Gibson, H.-J. Lee, B. Yilmazel, C. Roesel, Y. Hu, Y. Kwon, A. Sharma,
+  Y.-Y. Liu, N. Perrimon and A.-L. Barabási, *Controllability analysis of the directed human
+  protein interaction network identifies disease genes and drug targets*
+  (not read; unverified)][vinayagam2016controllability]
 -/
 
 @[expose] public section
@@ -159,7 +163,10 @@ classification paragraph writes the inequality the other way round, $N_D > N_D'$
 indispensable node, where $N_D'$ is the size after the deletion. The classification of nodes as
 indispensable, dispensable or neutral originates in [A. Vinayagam et al., *Controllability
 analysis of the directed human protein interaction network identifies disease genes and drug
-targets* (pp. 4976–4981) (not read; unverified)][vinayagam2016controllability]. -/
+targets* (Results, "Characterizing the Controllability of the Directed PPI Network", and
+Fig. 1A) (not read; unverified)][vinayagam2016controllability], for the minimum number of driver
+nodes of structural controllability; the source applies it with $N_D$ the size of a minimum
+dominating set. -/
 def IsIndispensableNode (E : Fin (n + 1) → Fin (n + 1) → Prop) (v : Fin (n + 1)) : Prop :=
   dominationNumber E < dominationNumber (deleteNode E v)
 
@@ -180,7 +187,10 @@ classification paragraph writes the inequality the other way round, $N_D < N_D'$
 dispensable node, where $N_D'$ is the size after the deletion. The classification of nodes as
 indispensable, dispensable or neutral originates in [A. Vinayagam et al., *Controllability
 analysis of the directed human protein interaction network identifies disease genes and drug
-targets* (pp. 4976–4981) (not read; unverified)][vinayagam2016controllability]. -/
+targets* (Results, "Characterizing the Controllability of the Directed PPI Network", and
+Fig. 1A) (not read; unverified)][vinayagam2016controllability], for the minimum number of driver
+nodes of structural controllability; the source applies it with $N_D$ the size of a minimum
+dominating set. -/
 def IsDispensableNode (E : Fin (n + 1) → Fin (n + 1) → Prop) (v : Fin (n + 1)) : Prop :=
   dominationNumber (deleteNode E v) < dominationNumber E
 
@@ -198,8 +208,11 @@ signalling reveals viruses are actively controlling molecular systems* (Methods,
 of nodes by their impact on the size of a minimum dominating set, and Propositions 1 and
 2)][ravindran2019network]. The classification of nodes as indispensable, dispensable or neutral
 originates in [A. Vinayagam et al., *Controllability analysis of the directed human protein
-interaction network identifies disease genes and drug targets*
-(pp. 4976–4981) (not read; unverified)][vinayagam2016controllability]. -/
+interaction network identifies disease genes and drug targets* (Results,
+"Characterizing the Controllability of the Directed PPI Network", and
+Fig. 1A) (not read; unverified)][vinayagam2016controllability], for the minimum number of driver
+nodes of structural controllability; the source applies it with $N_D$ the size of a minimum
+dominating set. -/
 def IsNeutralNode (E : Fin (n + 1) → Fin (n + 1) → Prop) (v : Fin (n + 1)) : Prop :=
   dominationNumber (deleteNode E v) = dominationNumber E
 
