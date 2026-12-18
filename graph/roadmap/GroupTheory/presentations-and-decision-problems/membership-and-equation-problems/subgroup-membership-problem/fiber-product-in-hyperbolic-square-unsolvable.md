@@ -22,13 +22,12 @@ Conventions: membership refers to the fixed subgroup $P$ of the fixed group $\Ga
 - [The 1-2-3 Theorem](one-two-three-theorem.md)
 - [A centralizer criterion for an unsolvable conjugacy problem](centralizer-criterion-unsolvable-conjugacy.md)
 - [Centralizers of infinite-order elements in word-hyperbolic groups are virtually cyclic](../../../../Geometry/geometric-group-theory/hyperbolic-groups/centralizers-in-hyperbolic-groups.md)
-- [The membership problem for finitely generated subgroups of F₂ × F₂ is unsolvable](membership-problem-in-f2-times-f2-unsolvable.md): Mikhailova's construction, the model for the membership reduction.
 
 ## Expansion
 
 Start from a finitely presented group $Q$ with a finite $2$-dimensional classifying space and unsolvable word problem, which exists by a theorem of Collins and Miller. An enhanced Rips construction gives a short exact sequence $1 \to N \to \Gamma \to Q \to 1$ with $\Gamma$ torsion-free hyperbolic and $N$ finitely generated. The fiber product $P = \{(\gamma, \gamma') : \gamma N = \gamma' N\} \subseteq \Gamma \times \Gamma$ is finitely presented by the 1-2-3 Theorem of the same paper. As in Mikhailova's construction for $F_2 \times F_2$ (see the [page on membership in F₂ × F₂](membership-problem-in-f2-times-f2-unsolvable.md)), a word $w$ in the generators of the first factor defines an element of $P$ exactly when it represents $1$ in $Q$, so membership in $P$ is undecidable, and an analysis of centralizers in $P$, using that centralizers of nontrivial elements of $\Gamma$ are cyclic, shows that its conjugacy problem is unsolvable. The Collins–Miller groups, the enhanced Rips construction and the 1-2-3 Theorem are the results a good expansion links.
 
-- Prove that a word $w$ in the generators $(x_i,1)$ of $\Gamma\times\Gamma$ lies in $P$ exactly when the corresponding word in the $x_i$ is trivial in $Q$ (Baumslag, Bridson, Miller and Short, 2000, proof of Theorem A′, p. 467).
+- Prove that, for elements $x_1,\ldots,x_n$ of $\Gamma$ whose images generate $Q$, a word $w$ in the elements $(x_i,1)$ of $\Gamma\times\Gamma$ lies in $P$ exactly when the corresponding word in the $x_i$ maps to $1$ in $Q$ (Baumslag, Bridson, Miller and Short, 2000, proof of Theorem A′, p. 467).
 
 ## Sources
 
