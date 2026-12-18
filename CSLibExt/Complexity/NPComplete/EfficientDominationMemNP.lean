@@ -173,7 +173,6 @@ private theorem domCheck_sound {n : ℕ} {E : List (ℕ × ℕ)} {D : Certificat
       · exact absurd ⟨_, hyv, Or.inr rfl⟩ hv
       · exact absurd ⟨_, hyv, Or.inl rfl⟩ hv
 
-
 /-- The list of a dominator map `dom`: the pairs `(v, dom v)` for both endpoints `v` of each edge,
 edge by edge. -/
 private def certificateOf (E : List (ℕ × ℕ)) (dom : ℕ → ℕ) : Certificate :=
@@ -188,7 +187,6 @@ the pairs `(v, u)` for both endpoints `v` of each edge, with `u` the dominator o
 private theorem domCheck_complete {n : ℕ} {E : List (ℕ × ℕ)} (hw : WellFormed (n, E))
     (hf : EfficientDominationFeasible (n, E)) :
     ∃ dom : ℕ → ℕ, (∀ v < n, dom v < n) ∧ domCheck E (certificateOf E dom) = true := by
-  classical
   obtain ⟨S, hS⟩ := hf
   -- The dominator of a vertex `v < n`, and `0` for any other number.
   let dom : ℕ → ℕ := fun v => if h : v < n then ((hS ⟨v, h⟩).exists.choose : Fin n).val else 0
@@ -415,8 +413,9 @@ private theorem decode_toColoring {x : List Bool} {i : EfficientDominationInstan
     bitDecode (α := GraphColoring.GraphColoringInstance) (toColoring x) = some (i.1, i.2, i.1) := by
   obtain ⟨n, E⟩ := i
   obtain ⟨hn, hE⟩ := decode_pair_fields hx
-  have hin : (bitDecode (α := List (ℕ × ℕ) × ℕ) (delimit (afterFrame x) ++ firstFrame x)).isSome :=
-    by simp [decode_pair_isSome, undelimit_delimit, firstFrame_delimit, afterFrame_delimit, hn, hE]
+  have hin : (bitDecode (α := List (ℕ × ℕ) × ℕ)
+      (delimit (afterFrame x) ++ firstFrame x)).isSome := by
+    simp [decode_pair_isSome, undelimit_delimit, firstFrame_delimit, afterFrame_delimit, hn, hE]
   have hout : (bitDecode (α := GraphColoring.GraphColoringInstance) (toColoring x)).isSome := by
     simp only [toColoring, decode_pair_isSome, undelimit_delimit, firstFrame_delimit,
       afterFrame_delimit, hn, hin, Option.isSome_some, Bool.and_self]
@@ -430,7 +429,6 @@ private theorem decode_toColoring {x : List Bool} {i : EfficientDominationInstan
 private theorem graphColoringDec_toColoring {x : List Bool} {i : EfficientDominationInstance}
     (hx : bitDecode x = some i) :
     GraphColoring.graphColoringDec (toColoring x) = true ↔ WellFormed i := by
-  classical
   obtain ⟨n, E⟩ := i
   simp only [GraphColoring.graphColoringDec, decode_toColoring hx, decide_eq_true_eq]
   refine ⟨fun h => h.1, fun h => ⟨h, ?_⟩⟩
