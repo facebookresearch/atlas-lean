@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.Distributions.Poisson.Basic
 public import Mathlib.Probability.Independence.Basic
@@ -17,6 +16,33 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Combinatorics.Quiver.Basic
+
+/-!
+# Random techniques and supply chains
+
+The environment of Oberfield's model of input–output architecture: entrepreneurs indexed by
+`[0,1]` with Lebesgue measure, each making her own good and no one else making it; a household
+with CES preferences over the goods that supplies a fixed amount of labor; and techniques that
+arrive at random, each letting a buyer produce from labor and one supplier's good with a
+match-specific productivity. A supply chain of an entrepreneur lists techniques without end,
+starting with one of hers, the supplier of each being the buyer of the next.
+
+## Main definitions
+
+* `MathlibExt.Economics.RandomTechniquesAndSupplyChainsWanted.randomTechniquesAndSupplyChains`:
+  the environments of the model on a probability space, as a predicate on their data.
+
+## Implementation notes
+
+The declarations keep the full names under which `WantedExt` stated them. The helper
+declarations (the environment data, techniques, supply chains, the technique graph and weights,
+and the indexed family of draws) have no docstrings, as there.
+
+## References
+
+* [E. Oberfield, *A theory of input–output architecture* (§1, pp. 563–565, equation (1) and
+  Assumption 1)][oberfield2018architecture]
+-/
 
 @[expose] public section
 
@@ -28,6 +54,9 @@ open scoped NNReal
 
 set_option autoImplicit false
 
+-- The data of an environment: its parameters, the draws of each realization, and the household's
+-- and the techniques' functions.
+@[nolint docBlame]
 structure EnvironmentData (Ω : Type*) where
   L : ℝ
   ε : ℝ
@@ -41,26 +70,44 @@ structure EnvironmentData (Ω : Type*) where
   production : Ω → I → ℕ → ℝ → ℝ → ℝ
   canProduce : Ω → I → Prop
 
+attribute [nolint docBlame] EnvironmentData.L EnvironmentData.ε EnvironmentData.α
+  EnvironmentData.M EnvironmentData.H EnvironmentData.count EnvironmentData.supplier
+  EnvironmentData.productivity EnvironmentData.consumption EnvironmentData.production
+  EnvironmentData.canProduce
+
+-- The techniques of a realization: a buyer and one of its slots.
+@[nolint docBlame]
 abbrev Technique {Ω : Type*} (E : EnvironmentData Ω) (ω : Ω) :=
   Σ j : I, Fin (E.count ω j)
 
+-- A supply chain: techniques indexed by the natural numbers, starting at a buyer, the supplier of
+-- each being the buyer of the next.
+@[nolint docBlame]
 def IsSupplyChain {Ω : Type*} (E : EnvironmentData Ω) (ω : Ω) (j : I)
     (chain : ℕ → Technique E ω) : Prop :=
   (chain 0).1 = j ∧
     ∀ k : ℕ, E.supplier ω (chain k).1 (chain k).2 = (chain (k + 1)).1
 
+-- The directed multigraph with one edge from a buyer to a supplier for each slot.
+@[nolint docBlame]
 abbrev techniqueGraph {Ω : Type*} (E : EnvironmentData Ω) (ω : Ω) : Quiver I where
   Hom b s := {n : Fin (E.count ω b) // E.supplier ω b n = s}
 
+-- The productivity of a technique.
+@[nolint docBlame]
 def techniqueWeight {Ω : Type*} (E : EnvironmentData Ω) (ω : Ω)
     (φ : Technique E ω) : ℝ :=
   E.productivity ω φ.1 φ.2
 
+-- The indices of the draws: counts, suppliers and productivities.
+@[nolint docBlame]
 inductive DrawIndex where
   | count (j : I)
   | supplier (j : I) (n : ℕ)
   | productivity (j : I) (n : ℕ)
 
+-- The type of each draw.
+@[nolint docBlame]
 def DrawValue : DrawIndex → Type
   | .count _ => ℕ
   | .supplier _ _ => ℝ
@@ -72,12 +119,16 @@ instance (i : DrawIndex) : MeasurableSpace (DrawValue i) :=
   | .supplier _ _ => inferInstanceAs (MeasurableSpace ℝ)
   | .productivity _ _ => inferInstanceAs (MeasurableSpace ℝ)
 
+-- The draws of an environment, indexed by `DrawIndex`.
+@[nolint docBlame]
 def techniqueDraw {Ω : Type*} (E : EnvironmentData Ω) :
     (i : DrawIndex) → Ω → DrawValue i
   | .count j => fun ω ↦ E.count ω j
   | .supplier j n => fun ω ↦ (E.supplier ω j n : ℝ)
   | .productivity j n => fun ω ↦ E.productivity ω j n
 
+-- The characterization does not use the instance `IsProbabilityMeasure P`, which records that
+-- `(Ω, P)` is a probability space; the binder is kept as the wanted declaration has it.
 /-- **Random techniques and supply chains.** The class is a predicate on freely supplied
 `EnvironmentData Ω` on a probability space `(Ω,P)`, with membership equivalent to the
 conditions below; the predicate does not choose an environment or its parameters.
@@ -111,7 +162,8 @@ parallel techniques, and `techniqueWeight E ω` gives their productivity weights
 
 Source: E. Oberfield, "A theory of input–output architecture", Econometrica
 86(2):559–589 (2018), Section 1, https://doi.org/10.3982/ECTA10731. -/
-def_wanted randomTechniquesAndSupplyChains (Ω : Type*) [MeasurableSpace Ω]
+@[nolint unusedArguments]
+def randomTechniquesAndSupplyChains (Ω : Type*) [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] :
     {isEnvironment : EnvironmentData Ω → Prop // ∀ E : EnvironmentData Ω,
       isEnvironment E ↔
@@ -138,6 +190,7 @@ def_wanted randomTechniquesAndSupplyChains (Ω : Type*) [MeasurableSpace Ω]
             E.productivity ω φ.1 φ.2 * Real.rpow x E.α * Real.rpow l (1 - E.α) /
               (Real.rpow E.α E.α * Real.rpow (1 - E.α) (1 - E.α))) ∧
         ∀ (ω : Ω) (j : I), E.canProduce ω j →
-          ∃ chain : ℕ → Technique E ω, IsSupplyChain E ω j chain}
+          ∃ chain : ℕ → Technique E ω, IsSupplyChain E ω j chain} :=
+  ⟨_, fun _ => Iff.rfl⟩
 
 end MathlibExt.Economics.RandomTechniquesAndSupplyChainsWanted
