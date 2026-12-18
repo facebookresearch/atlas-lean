@@ -15,21 +15,21 @@ public import Mathlib.Data.Set.Defs
 /-!
 # The Bellantoni–Cook safe-recursion function algebra
 
-Bellantoni and Cook's class of two-sorted functions on the natural numbers, read in binary. A
-function `f(x̃; ỹ)` takes normal arguments `x̃`, written before the semicolon, and safe arguments
-`ỹ`, written after it. The class is the smallest one that contains the constant `0`, the
-projections at every arity, the two successors `Sᵢ(; y) = 2y + i`, the predecessor
-`P(; y) = ⌊y/2⌋` and the conditional `cond(; a, b, c)`, which is `b` for even `a` and `c`
-otherwise, and that is closed under safe composition and safe recursion on notation (the source's
-predicative recursion on notation).
+Bellantoni and Cook's class of functions on the natural numbers, read in binary, whose arguments
+are split into normal and safe ones. A function `f(x̃; ỹ)` takes normal arguments `x̃`, written
+before the semicolon, and safe arguments `ỹ`, written after it. The class is the smallest one
+that contains the constant `0`, the projections at every arity, the two successors
+`Sᵢ(; y) = 2y + i`, the predecessor `P(; y) = ⌊y/2⌋` and the conditional `cond(; a, b, c)`, which
+is `b` for even `a` and `c` otherwise, and that is closed under safe composition and safe
+recursion on notation (the source's predicative recursion on notation).
 
 ## Main definitions
 
 * `BCFun m n`: the functions with `m` normal and `n` safe arguments.
 * `bcZero`, `bcProj`, `bcSucc`, `bcPred`, `bcCond`: the initial functions.
 * `BellantoniCookClauses C`: the defining clauses, for a class `C` given at every arity.
-* `BellantoniCookAlgebra`: a class that satisfies the clauses and lies in every class that
-  satisfies them.
+* `BellantoniCookAlgebra`: the structure bundling a class with proofs that it satisfies the clauses
+  and lies in every class that satisfies them.
 * `bellantoniCook`: the algebra.
 
 ## Implementation notes
