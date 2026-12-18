@@ -139,27 +139,6 @@ public theorem subcollectionCount_of_nonpos (E : Set (ℕ →₀ ℕ)) (H : ℕ 
   unfold subcollectionCount
   rw [h, Set.ncard_empty]
 
-/-- **Power-law bounds for the subcollection count.** Let $L$ and $\tilde L$ be lists of natural
-numbers of length at least $2$ with nonzero first entries, and let $E$ and $\tilde E$ be the
-periodic Zeckendorf collections they determine, with $E$ a proper subset of $\tilde E$. Let
-$\tilde H$ be a strictly increasing sequence of positive integers such that
-$\mu \mapsto \sum_k \mu_k \tilde H_k$ is a bijection from $\tilde E$ onto $\mathbb N$, and let
-$z(x)$ be the number of natural numbers $n < x$ of the form $\sum_k \mu_k \tilde H_k$ with
-$\mu \in E$. Then there are reals $\gamma$, $a$ and $b$ with $0 < \gamma < 1$, $a > 0$ and $b > 0$
-such that $a < z(x) / x^\gamma < b$ for all sufficiently large real $x$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 1 (`integers-2025-A25-thm-1`; arXiv:2308.12872v1, Section 1, with the standing
-assumption of Section 3 that `E` is a proper subcollection). -/
-public theorem_wanted exists_rpow_bounds_subcollectionCount (L L' : List ℕ) (hL : 2 ≤ L.length)
-    (he : L.getD 0 0 ≠ 0) (hL' : 2 ≤ L'.length) (he' : L'.getD 0 0 ≠ 0)
-    (hsub : periodicZeckendorfCollection L ⊂ periodicZeckendorfCollection L') {H' : ℕ → ℕ}
-    (hmono : StrictMono H') (hpos : ∀ k, 0 < H' k)
-    (hbij : Set.BijOn (zeckendorfEval H') (periodicZeckendorfCollection L') Set.univ) :
-    ∃ γ a b : ℝ, 0 < γ ∧ γ < 1 ∧ 0 < a ∧ 0 < b ∧ ∀ᶠ x in Filter.atTop,
-      a < (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ ∧
-        (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ < b
-
 /-- **Liminf of the count of binary expansions without adjacent ones.** For real $x$ let $z(x)$
 be the number of natural numbers $n < x$ (including $0$) whose binary expansion has no two
 adjacent $1$s, let $\varphi$ be the golden ratio and let $\gamma = \log_2 \varphi$. Then
@@ -271,9 +250,6 @@ public theorem_wanted existsUnique_lStar_fundamentalSequence (L : List ℕ) (hL 
         -1 + ∑ k ∈ Finset.Ico 1 L.length, (L.getD (k - 1) 0 : ℝ) * ω ^ k +
           (1 + (L.getD (L.length - 1) 0 : ℝ)) * ω ^ L.length = 0 →
         ∀ m, Q m = ω ^ (m + 1)
-
-
-
 
 /-! ### Sections 3.3-4: the function `δ*` on `(0, 1)`
 
