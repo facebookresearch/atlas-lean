@@ -17,26 +17,23 @@ public import Mathlib.Analysis.CStarAlgebra.Matrix
 The first two steps of the GCATE algorithm of Du, Wasserman and Roeder fit the natural parameters
 `Θ = X Fᵀ + W Γᵀ` by joint maximum likelihood under `P_X W = 0`, then estimate the column space of
 the confounder loadings from a condensed singular value decomposition of the fitted latent
-component. Under Assumptions 1–3, Theorem 2 bounds the Frobenius and column errors of the fitted
-natural parameters with high probability, and Theorem 3 bounds the error of the estimated
-projection `P_Γ̂` in operator norm and entrywise, in probability, as `n, p → ∞`. Both are stated
-here over the sampling model `Domains.Biology.Omics.ConfoundedGLM.IsConfoundedSample` and the
-estimation steps `Domains.Biology.Omics.ConfoundedGLM.IsJointMLEFeasible` and
+component. Under Assumptions 1–3, Theorem 3 bounds the error of the estimated projection `P_Γ̂` in
+operator norm and entrywise, in probability, as `n, p → ∞`. It is stated here over the sampling
+model `Domains.Biology.Omics.ConfoundedGLM.IsConfoundedSample` and the estimation steps
+`Domains.Biology.Omics.ConfoundedGLM.IsJointMLEFeasible` and
 `Domains.Biology.Omics.ConfoundedGLM.latentCoefEstimate`, with `P_Γ̂` the hat matrix of the linear
-model library.
+model library. Theorem 2, the bound on the fitted natural parameters, is proved in
+`Domains.Biology.Omics.ConfoundedGLMErrorBounds`.
 
 ## Main statements
 
-* `jointMLE_estimation_error`: Theorem 2,
-  `‖Θ̂₀ - Θ*‖_F = O(√((d + r) max(n, p, δ³)))` with probability at least
-  `1 - (n + p)^(-δ) - (n p)^(-δ) - (1 - ι)`.
 * `latentCoef_projection_error`: Theorem 3, `‖P_Γ̂ - P_Γ*‖_op = O_P((n ∧ p)^(-1/2))` and
   `max_(i,j) |(P_Γ̂ - P_Γ*)_ij| = O_P(√(1 / (p² (n ∧ p))))`.
 
 ## References
 
 * J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear models
-  with unmeasured confounders", arXiv:2309.07261v5, Sections 3.1 and 3.2, Appendices B and C.
+  with unmeasured confounders", arXiv:2309.07261v5, Section 3.2 and Appendix C.
 -/
 
 @[expose] public section
@@ -47,50 +44,6 @@ open Matrix MeasureTheory ProbabilityTheory Filter Topology
 open MathlibExt.Probability Domains.Biology.Omics.ConfoundedGLM
 open MathlibExt.Probability.Statistics.LinearModel
 open scoped Matrix.Norms.L2Operator
-
-/-- **Estimation error of the joint maximum likelihood estimate.** Fix a regular exponential family
-`F` and constants `C > 1`, `ν > 0` and `δ > 1`. There is a constant `K`, which may depend on these
-but not on the numbers `d` of covariates and `r` of confounders, nor on `n`, `p`, `s`, the model or
-the estimator, with the following property. Let a sample of size `n` with `p` genes satisfy the
-sampling model (`IsConfoundedSample`) and Assumptions 1–3 with the constants `C` and `ν`, the
-sparsity `s` and the probability `ι` of Assumption 1, and let `n p ≥ 3`. Let `Θ̂₀` be any estimator
-that is feasible for the joint maximum likelihood problem (3.4) at every outcome
-(`IsJointMLEFeasible`) and whose likelihood is at least that of the truth,
-`L(Θ̂₀) ≤ L(Θ*)` (`negLogLik`), whenever `Θ* ∈ R_C^(n×p)`. Then, outside an event of probability
-at most `(n + p)^(-δ) + (n p)^(-δ) + (1 - ι)`,
-`‖Θ̂₀ - Θ*‖_F ≤ K √((d + r) max(n, p, δ³))` and
-`‖(Θ̂₀)_j - Θ*_j‖₂ ≤ K √((d + r) max(n, δ³))` for every column `j`.
-Here `1 - ι` bounds the probability that `Θ*` leaves `R_C^(n×p)` (Assumption 1), and the
-probability of the exceptional event is its outer measure, so no measurability of `Θ̂₀` is
-assumed.
-
-Source: J.-H. Du, L. Wasserman and K. Roeder, "Simultaneous inference for generalized linear
-models with unmeasured confounders", arXiv:2309.07261v5,
-Section 3.1, Theorem 2, and Appendix B.1. -/
-theorem_wanted jointMLE_estimation_error (F : RegularExpFamily) {C ν δ : ℝ}
-    (hC : 1 < C) (hν : 0 < ν) (hδ : 1 < δ) :
-    ∃ K : ℝ, ∀ (d r n p s : ℕ) (Ω : Type) [MeasurableSpace Ω] (μ : Measure Ω)
-      [IsProbabilityMeasure μ] (X : Ω → Matrix (Fin n) (Fin d) ℝ)
-      (W : Ω → Matrix (Fin n) (Fin r) ℝ) (Y : Ω → Fin n → Fin p → ℝ)
-      (B : Matrix (Fin p) (Fin d) ℝ) (Γ : Matrix (Fin p) (Fin r) ℝ)
-      (D : Matrix (Fin r) (Fin d) ℝ) (ι : ℝ) (Sx : Matrix (Fin d) (Fin d) ℝ)
-      (Sw : Matrix (Fin r) (Fin r) ℝ) (Θh : Ω → Matrix (Fin n) (Fin p) ℝ),
-      3 ≤ n * p →
-      IsConfoundedSample F μ X W Y B Γ D →
-      Assumption1 F C s μ X W B Γ D ι →
-      Assumption2 μ X C ν Sx →
-      Assumption3 μ W Γ C ν Sw →
-      (∀ ω, ∃ (Fh : Matrix (Fin p) (Fin d) ℝ) (Wh : Matrix (Fin n) (Fin r) ℝ)
-        (Gh : Matrix (Fin p) (Fin r) ℝ), Θh ω = naturalParamMatrix (X ω) Fh Wh Gh ∧
-          IsJointMLEFeasible F C (X ω) Fh Wh Gh) →
-      (∀ ω, (∀ i j, trueNaturalParam X W B Γ D ω i j ∈ boundedDomain F C) →
-        negLogLik F (Matrix.of (Y ω)) (Θh ω) ≤
-          negLogLik F (Matrix.of (Y ω)) (trueNaturalParam X W B Γ D ω)) →
-      μ.real {ω | ¬ (√(∑ i, ∑ j, (Θh ω i j - trueNaturalParam X W B Γ D ω i j) ^ 2) ≤
-            K * √((d + r : ℝ) * max (max (n : ℝ) p) (δ ^ 3)) ∧
-          ∀ j, √(∑ i, (Θh ω i j - trueNaturalParam X W B Γ D ω i j) ^ 2) ≤
-            K * √((d + r : ℝ) * max (n : ℝ) (δ ^ 3)))} ≤
-        ((n : ℝ) + p) ^ (-δ) + ((n : ℝ) * p) ^ (-δ) + (1 - ι)
 
 /-- **Estimation error of the projection onto the latent coefficients.** Fix a regular exponential
 family `F`, the numbers `d` of covariates and `r` of confounders, constants `C > 1` and `ν > 0`, and
