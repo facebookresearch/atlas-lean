@@ -61,7 +61,8 @@ public theorem exists_state_adjoint {n m : ℕ} {T : ℝ} (hT : 0 < T) (A : Matr
   convert (hy t).hasDerivWithinAt (s := Icc 0 T) using 1
   simp [N, hct, sub_eq_add_neg]
 
-/-- A scalar instance of the sufficiency part: for `ẋ = u` (`A = 0`, `B = 1`) with the cost
+/-- A scalar instance of the sufficiency part, for a horizon `T > 0`: for `ẋ = u` (`A = 0`,
+`B = 1`) with the cost
 `J(u) = ½ ∫₀ᵀ u²` (`Q = Q_T = 0`, `R = 1`), the adjoint `0` satisfies the adjoint equation, the
 zero control satisfies `R u + Bᵀ λ_u = 0`, and the theorem gives `J(0) < J(w)`, that is
 `0 < ∫₀ᵀ w²`, for every control `w` that is not zero on `[0, T]`. -/
@@ -80,11 +81,12 @@ example {T : ℝ} (hT : 0 < T) (w : ℝ → Fin 1 → ℝ) (hw : ContinuousOn w 
     PosSemidef.zero PosSemidef.zero PosDef.one (fun t _ ↦ by simp)
   simpa using h.1 w hw hne
 
-/-- A scalar instance with a terminal cost: for `ẋ = u` (`A = 0`, `B = 1`) with
-`J(u) = ½ ∫₀ᵀ u² + ½ x_u(T)²` (`Q = 0`, `Q_T = 1`, `R = 1`), the state is
+/-- A scalar instance with a terminal cost, for a horizon `T > 0`: for `ẋ = u` (`A = 0`, `B = 1`)
+with `J(u) = ½ ∫₀ᵀ u² + ½ x_u(T)²` (`Q = 0`, `Q_T = 1`, `R = 1`), the state is
 `x_u(t) = x₀ + ∫₀ᵗ u`, the adjoint is the constant `x_u(T)`, and the constant control
-`-x₀ / (1 + T)` satisfies `R u + Bᵀ λ_u = 0`, so the theorem makes it the unique minimizer of `J`
-over continuous controls. -/
+`-x₀ / (1 + T)` satisfies `R u + Bᵀ λ_u = 0`, so the theorem makes it the minimizer of `J` over
+continuous controls, unique up to agreement on `[0, T]`: every continuous control that differs
+from it somewhere on `[0, T]` costs strictly more. -/
 example {T : ℝ} (hT : 0 < T) (x₀ : Fin 1 → ℝ) :
     let x : (ℝ → Fin 1 → ℝ) → ℝ → Fin 1 → ℝ := fun u t ↦ x₀ + ∫ s in (0 : ℝ)..t, u s
     let J : (ℝ → Fin 1 → ℝ) → ℝ := fun u ↦

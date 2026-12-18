@@ -23,14 +23,18 @@ import MathlibExt.Analysis.ODE.CompactIntervalDuhamel
 /-!
 # First variation and sufficiency for the finite-horizon linear-quadratic problem
 
-For the linear control system `ẋ = A x + B u` on `[0, T]` with real matrices and controls that
-are continuous on `[0, T]`, and the cost
+For a horizon `T > 0`, the linear control system `ẋ = A x + B u` on `[0, T]` with real matrices,
+controls that are continuous on `[0, T]` and one fixed initial state `x_u(0) = x₀` shared by every
+control, and the cost
 `J(u) = ½ ∫₀ᵀ (x_uᵀ Q x_u + uᵀ R u) dt + ½ x_u(T)ᵀ Q_T x_u(T)` with symmetric `Q`, `Q_T` and `R`,
 `linear_quadratic_first_variation_and_sufficiency` proves the exact increment of `J` in terms of
 the adjoint `λ_u` (`λ̇ = -Aᵀ λ - Q x_u`, `λ_u(T) = Q_T x_u(T)`), the first variation of `J`, the
-condition `R u + Bᵀ λ_u = 0` satisfied by a minimizer over continuous controls, and, when `Q` and
-`Q_T` are positive semidefinite and `R` is positive definite, that this condition makes `u` the
-unique minimizer. The state and the adjoint are any maps that solve their equations on `[0, T]`.
+condition `R u + Bᵀ λ_u = 0` on `[0, T]` satisfied by a minimizer over continuous controls, and,
+when `Q` and `Q_T` are positive semidefinite and `R` is positive definite, that this condition makes
+`u` a minimizer that is unique up to agreement on `[0, T]`: every control that differs from `u`
+somewhere on `[0, T]` costs strictly more, while changing `u` only outside `[0, T]` leaves the
+cost unchanged. The state and the adjoint are any maps that solve their equations on `[0, T]`, every
+state starting from the same `x₀`.
 The formula for the state increment comes from variation of constants on a compact interval,
 `MathlibExt.Analysis.ODE.variation_of_constants_on_Icc`, through `Matrix.exp_to_clm`, which
 identifies the operator exponential of a matrix with its matrix exponential.
@@ -59,7 +63,9 @@ private theorem hasDerivWithinAt_dotProduct {k : ℕ} {f g : ℝ → Fin k → �
     simp [dotProduct]
   · simp [dotProduct, Finset.sum_add_distrib]
 
-/-- Integration by parts for the dot product of two curves differentiable within `[0, T]`. -/
+/-- Integration by parts for the dot product of two curves differentiable within `[0, T]`, where
+`0 ≤ T`, when the derivative of their dot product is interval integrable over `[0, T]`;
+differentiability alone does not give that integrability. -/
 private theorem integral_deriv_dotProduct {k : ℕ} {T : ℝ} (hT : 0 ≤ T)
     {f g f' g' : ℝ → Fin k → ℝ}
     (hf : ∀ t ∈ Icc 0 T, HasDerivWithinAt f (f' t) (Icc 0 T) t)
@@ -105,8 +111,9 @@ private theorem dotProduct_mulVec_smul_smul {k : ℕ} (M : Matrix (Fin k) (Fin k
   rw [Matrix.mulVec_smul, smul_dotProduct, dotProduct_smul, smul_eq_mul, smul_eq_mul]
   ring
 
-/-- A curve that solves `ḋ = A d + B v` within `[0, T]` with `d(0) = 0` is
-`d(t) = ∫₀ᵗ e^{(t - s)A} B v(s) ds` on `[0, T]`. -/
+/-- For `0 ≤ T` and a forcing `v` that is continuous on `[0, T]`, a curve that solves
+`ḋ = A d + B v` within `[0, T]` with `d(0) = 0` is `d(t) = ∫₀ᵗ e^{(t - s)A} B v(s) ds` on
+`[0, T]`. -/
 private theorem eq_integral_exp_of_hasDerivWithinAt {k j : ℕ} {T : ℝ} (hT : 0 ≤ T)
     (A : Matrix (Fin k) (Fin k) ℝ) (B : Matrix (Fin k) (Fin j) ℝ) {v : ℝ → Fin j → ℝ}
     (hv : ContinuousOn v (Icc 0 T)) {d : ℝ → Fin k → ℝ} (h0 : d 0 = 0)
