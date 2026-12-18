@@ -282,10 +282,20 @@ $D_A(\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}) = 2m - 1$.
 
 Source: Md Ibrahim Molla, *New Families of Weight Sets Yielding Prescribed Weighted Zero-Sum
 Constants*, INTEGERS 26 (2026), Article A89, Corollary 2 (`integers-2026-A89-cor-2`). -/
-public theorem weightedDavenport_zmod_prod_self_of_dvd (m n : ℕ) (hm : 2 ≤ m)
-    (hn : 2 ≤ n) (hdvd : m ∣ n) (A : Finset ℕ) (hmem : n / m ∈ A)
+public theorem weightedDavenport_zmod_prod_self_of_dvd (m n : ℕ)
+    (hdvd : m ∣ n) (A : Finset ℕ) (hmem : n / m ∈ A)
     (hsub : A ⊆ Finset.Icc 1 (n ⌈/⌉ (m - 1) - 1)) :
     weightedDavenport A (ZMod n × ZMod n) = ((2 * m - 1 : ℕ) : ℕ∞) := by
+  have hw := Finset.mem_Icc.mp (hsub hmem)
+  -- `n / m ≥ 1` rules out `m = 0`, and for `m = 1` the weight interval is empty.
+  have hm : 2 ≤ m := by
+    rcases Nat.lt_or_ge m 2 with h | h
+    · obtain rfl | rfl : m = 0 ∨ m = 1 := by omega
+      · simp at hw
+      · simp at hw
+        omega
+    · exact h
+  have hn : 2 ≤ n := hm.trans (Nat.div_pos_iff.mp (Nat.lt_of_lt_of_le Nat.zero_lt_one hw.1)).2
   apply le_antisymm
   · -- Lift to integer vectors, find a sum in `m • ℤ²` and scale it by the weight `n / m`.
     apply weightedDavenport_le
