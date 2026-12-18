@@ -53,6 +53,15 @@ saying so.
   turn the others faint). Changed here: the fewest columns that hold the widest layer win among those
   that read as well (a chain takes the width); titles keep two lines (BAND2); Edges off does not hide
   the routes; the routes carry no flowing dots; the legend names them only with Syllabus on.
+- 2026-12-18: with Syllabus on, the regions get their links too, and layers need boxes that read:
+  `packLevels` takes `layers` as `packPart` does and routes the links `partDag` keeps between the
+  regions (`region_edges`), which `engine.js` draws as an open part's (`packRoot` hands them to the
+  root, and they also show at the whole graph's opening fit). The regions go in layers only where
+  each box reads LAYERS_READ (fully, where the strips already fit) and keeps LAYERS_READ of the
+  middle strip's area; the world grows only while neither layout is readable. In parts too, layers
+  now need their boxes to read LAYERS_READ of MIN_W by MIN_H at the fit outright, rather than
+  LAYERS_READ of the strips in the same box, which let tiles too small to label through on small
+  screens.
 
 ## License
 
