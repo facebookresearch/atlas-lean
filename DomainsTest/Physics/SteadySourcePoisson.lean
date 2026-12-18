@@ -20,7 +20,7 @@ open MeasureTheory ProbabilityTheory Set WantedExt.Physics
 
 namespace DomainsTest.Physics.SteadySourcePoisson
 
-/-- The closed form also holds at a negative rate and time: `W₁(2)` at rate `-1` is `-2 e²`. -/
+/-- The closed form also holds at a negative rate: `W₁(2)` at rate `-1` is `-2 e²`. -/
 example : steadySourceCounts (-1) 1 2 = -2 * Real.exp 2 := by
   rw [steadySourceCounts_eq]
   norm_num
