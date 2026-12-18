@@ -53,10 +53,6 @@ noncomputable def tailGe (μ : Measure ℝ) (s : ℝ) : ℝ := (μ {y : ℝ | s 
 /-- The lower tail `(μ {y | s < |y|}).toReal`. -/
 noncomputable def tailGt (μ : Measure ℝ) (s : ℝ) : ℝ := (μ {y : ℝ | s < |y|}).toReal
 
-theorem tailGe_nonneg (μ : Measure ℝ) (s : ℝ) : 0 ≤ tailGe μ s := ENNReal.toReal_nonneg
-
-theorem tailGt_nonneg (μ : Measure ℝ) (s : ℝ) : 0 ≤ tailGt μ s := ENNReal.toReal_nonneg
-
 theorem tailGe_le_one (μ : Measure ℝ) [IsProbabilityMeasure μ] (s : ℝ) :
     tailGe μ s ≤ 1 := by
   unfold tailGe
@@ -428,7 +424,8 @@ private theorem intervalIntegrable_tailGe_sqrt {μ : Measure ℝ} [IsProbability
   · exact ((antitone_tailGe μ).comp_monotone Real.sqrt_monotone).measurable.aestronglyMeasurable
   · apply Eventually.of_forall
     intro t
-    rw [Real.norm_eq_abs, abs_of_nonneg (tailGe_nonneg μ _)]
+    have hnn : 0 ≤ tailGe μ √t := ENNReal.toReal_nonneg
+    rw [Real.norm_eq_abs, abs_of_nonneg hnn]
     exact tailGe_le_one μ _
 
 /-- Layer-cake formula for the truncated second moment, in terms of the upper
@@ -546,7 +543,7 @@ theorem truncatedMoment_tendsto {μ : Measure ℝ} [IsProbabilityMeasure μ] {α
       (fun x => (∫ t in (0:ℝ)..x, t * tailGe μ t) / (x ^ 2 * tailGe μ x))
       atTop (𝓝 (1 / (2 - α))) := by
     have h := karamata_integral (W := tailGe μ) (β := 1) (ρ := -α)
-      (antitone_tailGe μ) (fun t => tailGe_nonneg μ t) ⟨1, fun t => tailGe_le_one μ t⟩
+      (antitone_tailGe μ) (fun _ => ENNReal.toReal_nonneg) ⟨1, fun t => tailGe_le_one μ t⟩
       (eventually_pos_tailGe hα hRV) (tailGe_ratio_limit hα hRV)
       (by linarith : (-α) < 0) (by norm_num : (0:ℝ) ≤ 1)
       (by linarith : (0:ℝ) < 1 + 1 + -α)

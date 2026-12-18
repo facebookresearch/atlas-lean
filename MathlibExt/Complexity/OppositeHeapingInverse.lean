@@ -27,7 +27,7 @@ at empty odd bins. Probability tables and finite histograms may be padded with z
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, fixes a positive finite reference law. The exact
-compatibility and recovery conditions for opposite rounding of odd bins is proved here. -/
+compatibility and recovery conditions for opposite rounding of odd bins are proved here. -/
 theorem opposite_heaping_inverse (le lo re ro : ℕ → ℝ) (pl : ∀ j, 0 ≤ lo j)
     (pr : ∀ j, 0 ≤ ro j) :
     let P := fun j => ∑ k∈range j,(le k+lo k-re k-ro k)

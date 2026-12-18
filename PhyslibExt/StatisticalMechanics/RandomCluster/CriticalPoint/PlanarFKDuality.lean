@@ -352,7 +352,7 @@ lemma pfd_weight_duality (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
 set_option linter.unusedDecidableInType false in
-lemma pfd_openSub_edge_ncard {V : Type*} [Fintype V] [DecidableEq V]
+lemma pfd_openSub_edge_ncard {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (omega : ConfigSpace (Sym2 V)) :
     (FK.openSub G omega).edgeSet.ncard = FK.openCount G omega := by

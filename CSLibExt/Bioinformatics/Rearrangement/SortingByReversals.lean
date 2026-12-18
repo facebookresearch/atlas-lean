@@ -182,9 +182,11 @@ theorem frameR_eq (n : Nat) (pi : List Int) (i j : Nat) :
   conv => lhs; rw [h0]
   simp only [List.append_assoc]
 
-theorem ubreaks_revBlock_le (n : Nat) (pi : List Int) (i j : Nat)
-    (hij : i <= j) (hj : j < pi.length) :
-    ubreaks n (revBlock pi i j) <= ubreaks n pi + 2 := by
+/-- For `i ≤ j < pi.length`, reversing the block `i..j` changes the unsigned breakpoint count
+by at most two in absolute value: only the two junction gaps of the block change. -/
+private theorem ubreaks_revBlock_natAbs_sub_le (n : Nat) (pi : List Int) (i j : Nat)
+    (hij : i ≤ j) (hj : j < pi.length) :
+    ((ubreaks n (revBlock pi i j) : Int) - ubreaks n pi).natAbs ≤ 2 := by
   have hSne : (pi.drop i).take (j + 1 - i) ≠ [] := mid_nonempty pi i j hij hj
   have hSrne : ((pi.drop i).take (j + 1 - i)).reverse ≠ [] := by
     intro hcon
@@ -217,39 +219,16 @@ theorem ubreaks_revBlock_le (n : Nat) (pi : List Int) (i j : Nat)
   rw [hfR, hfS, eR, eS]
   omega
 
+theorem ubreaks_revBlock_le (n : Nat) (pi : List Int) (i j : Nat)
+    (hij : i <= j) (hj : j < pi.length) :
+    ubreaks n (revBlock pi i j) <= ubreaks n pi + 2 := by
+  have h := ubreaks_revBlock_natAbs_sub_le n pi i j hij hj
+  omega
+
 theorem ubreaks_le_revBlock (n : Nat) (pi : List Int) (i j : Nat)
     (hij : i <= j) (hj : j < pi.length) :
     ubreaks n pi <= ubreaks n (revBlock pi i j) + 2 := by
-  have hSne : (pi.drop i).take (j + 1 - i) ≠ [] := mid_nonempty pi i j hij hj
-  have hSrne : ((pi.drop i).take (j + 1 - i)).reverse ≠ [] := by
-    intro hcon
-    exact hSne (List.reverse_eq_nil_iff.mp hcon)
-  have hLne : ([0] : List Int) ++ pi.take i ≠ [] :=
-    List.append_ne_nil_of_left_ne_nil (by simp) _
-  have hRne : pi.drop (j + 1) ++ [Int.ofNat (n + 1)] ≠ [] :=
-    List.append_ne_nil_of_right_ne_nil _ (by simp)
-  have eS := gapCount_concat_eq ([0] ++ pi.take i) ((pi.drop i).take (j + 1 - i))
-    (pi.drop (j + 1) ++ [Int.ofNat (n + 1)]) hLne hSne hRne
-  have eR := gapCount_concat_eq ([0] ++ pi.take i) (((pi.drop i).take (j + 1 - i)).reverse)
-    (pi.drop (j + 1) ++ [Int.ofNat (n + 1)]) hLne hSrne hRne
-  have hr1 : (((pi.drop i).take (j + 1 - i)).reverse).head hSrne
-      = ((pi.drop i).take (j + 1 - i)).getLast hSne := List.head_reverse hSrne
-  have hr2 : (((pi.drop i).take (j + 1 - i)).reverse).getLast hSrne
-      = ((pi.drop i).take (j + 1 - i)).head hSne := List.getLast_reverse hSrne
-  have hrev := gapCount_reverse ((pi.drop i).take (j + 1 - i))
-  rw [hr1, hr2, hrev] at eR
-  have hfS := frame_eq n pi i j hij hj
-  have hfR := frameR_eq n pi i j
-  have q1 := isGap_le_one (([0] ++ pi.take i).getLast hLne)
-    (((pi.drop i).take (j + 1 - i)).head hSne)
-  have q2 := isGap_le_one (((pi.drop i).take (j + 1 - i)).getLast hSne)
-    ((pi.drop (j + 1) ++ [Int.ofNat (n + 1)]).head hRne)
-  have q3 := isGap_le_one (([0] ++ pi.take i).getLast hLne)
-    (((pi.drop i).take (j + 1 - i)).getLast hSne)
-  have q4 := isGap_le_one (((pi.drop i).take (j + 1 - i)).head hSne)
-    ((pi.drop (j + 1) ++ [Int.ofNat (n + 1)]).head hRne)
-  simp only [ubreaks]
-  rw [hfS, hfR, eS, eR]
+  have h := ubreaks_revBlock_natAbs_sub_le n pi i j hij hj
   omega
 
 open scoped List
@@ -950,74 +929,34 @@ theorem between_gap (p q : Int) (hp : 1 ≤ p.natAbs) (hq : 1 ≤ q.natAbs)
   · rw [dblLast_of_nonneg p hp0, dblFirst_of_nonneg q hq0]
     have hp_eq : ((p.natAbs : Nat) : Int) = p := natAbs_cast_of_nonneg p hp0
     have hq_eq : ((q.natAbs : Nat) : Int) = q := natAbs_cast_of_nonneg q hq0
-    have ha := isGap_le_one (2 * ((p.natAbs : Nat) : Int)) (2 * ((q.natAbs : Nat) : Int) - 1)
-    have hb := isDirGap_le_one p q
-    have hiff : isGap (2 * ((p.natAbs : Nat) : Int)) (2 * ((q.natAbs : Nat) : Int) - 1) = 0
-        ↔ isDirGap p q = 0 := by
-      rw [isGap_eq_zero_iff, isDirGap_eq_zero_iff, natAbs_eq_one_iff]
-      constructor
-      · intro hdisj
-        cases hdisj with
-        | inl h1 => omega
-        | inr h2 => omega
-      · intro hq1
-        left
-        omega
+    unfold isGap isDirGap
+    refine if_congr ?_ rfl rfl
+    rw [natAbs_eq_one_iff]
     omega
   · have hqlt : q < 0 := by omega
     rw [dblLast_of_nonneg p hp0, dblFirst_of_neg q hqlt]
     have hp_eq : ((p.natAbs : Nat) : Int) = p := natAbs_cast_of_nonneg p hp0
     have hq_eq : ((q.natAbs : Nat) : Int) = -q := natAbs_cast_of_neg q hqlt
-    have ha := isGap_le_one (2 * ((p.natAbs : Nat) : Int)) (2 * ((q.natAbs : Nat) : Int))
-    have hb := isDirGap_le_one p q
-    have hiff : isGap (2 * ((p.natAbs : Nat) : Int)) (2 * ((q.natAbs : Nat) : Int)) = 0
-        ↔ isDirGap p q = 0 := by
-      rw [isGap_eq_zero_iff, isDirGap_eq_zero_iff, natAbs_eq_one_iff]
-      constructor
-      · intro hdisj
-        cases hdisj with
-        | inl h1 => omega
-        | inr h2 => omega
-      · intro hq1
-        left
-        omega
+    unfold isGap isDirGap
+    refine if_congr ?_ rfl rfl
+    rw [natAbs_eq_one_iff]
     omega
   · have hplt : p < 0 := by omega
     rw [dblLast_of_neg p hplt, dblFirst_of_nonneg q hq0]
     have hp_eq : ((p.natAbs : Nat) : Int) = -p := natAbs_cast_of_neg p hplt
     have hq_eq : ((q.natAbs : Nat) : Int) = q := natAbs_cast_of_nonneg q hq0
-    have ha := isGap_le_one (2 * ((p.natAbs : Nat) : Int) - 1) (2 * ((q.natAbs : Nat) : Int) - 1)
-    have hb := isDirGap_le_one p q
-    have hiff : isGap (2 * ((p.natAbs : Nat) : Int) - 1) (2 * ((q.natAbs : Nat) : Int) - 1) = 0
-        ↔ isDirGap p q = 0 := by
-      rw [isGap_eq_zero_iff, isDirGap_eq_zero_iff, natAbs_eq_one_iff]
-      constructor
-      · intro hdisj
-        cases hdisj with
-        | inl h1 => omega
-        | inr h2 => omega
-      · intro hq1
-        left
-        omega
+    unfold isGap isDirGap
+    refine if_congr ?_ rfl rfl
+    rw [natAbs_eq_one_iff]
     omega
   · have hplt : p < 0 := by omega
     have hqlt : q < 0 := by omega
     rw [dblLast_of_neg p hplt, dblFirst_of_neg q hqlt]
     have hp_eq : ((p.natAbs : Nat) : Int) = -p := natAbs_cast_of_neg p hplt
     have hq_eq : ((q.natAbs : Nat) : Int) = -q := natAbs_cast_of_neg q hqlt
-    have ha := isGap_le_one (2 * ((p.natAbs : Nat) : Int) - 1) (2 * ((q.natAbs : Nat) : Int))
-    have hb := isDirGap_le_one p q
-    have hiff : isGap (2 * ((p.natAbs : Nat) : Int) - 1) (2 * ((q.natAbs : Nat) : Int)) = 0
-        ↔ isDirGap p q = 0 := by
-      rw [isGap_eq_zero_iff, isDirGap_eq_zero_iff, natAbs_eq_one_iff]
-      constructor
-      · intro hdisj
-        cases hdisj with
-        | inl h1 => omega
-        | inr h2 => omega
-      · intro hq1
-        right
-        omega
+    unfold isGap isDirGap
+    refine if_congr ?_ rfl rfl
+    rw [natAbs_eq_one_iff]
     omega
 
 /-- At the left sentinel the absolute gap matches the directed gap, for a nonzero entry `x`.
@@ -1027,34 +966,16 @@ theorem left_gap (x : Int) (hx : 1 ≤ x.natAbs) :
   by_cases h0 : 0 ≤ x
   · rw [dblFirst_of_nonneg x h0]
     have hp_eq : ((x.natAbs : Nat) : Int) = x := natAbs_cast_of_nonneg x h0
-    have ha := isGap_le_one 0 (2 * ((x.natAbs : Nat) : Int) - 1)
-    have hb := isDirGap_le_one 0 x
-    have hiff : isGap 0 (2 * ((x.natAbs : Nat) : Int) - 1) = 0 ↔ isDirGap 0 x = 0 := by
-      rw [isGap_eq_zero_iff, isDirGap_eq_zero_iff, natAbs_eq_one_iff]
-      constructor
-      · intro hdisj
-        cases hdisj with
-        | inl h1 => omega
-        | inr h2 => omega
-      · intro hq1
-        left
-        omega
+    unfold isGap isDirGap
+    refine if_congr ?_ rfl rfl
+    rw [natAbs_eq_one_iff]
     omega
   · have hlt : x < 0 := by omega
     rw [dblFirst_of_neg x hlt]
     have hp_eq : ((x.natAbs : Nat) : Int) = -x := natAbs_cast_of_neg x hlt
-    have ha := isGap_le_one 0 (2 * ((x.natAbs : Nat) : Int))
-    have hb := isDirGap_le_one 0 x
-    have hiff : isGap 0 (2 * ((x.natAbs : Nat) : Int)) = 0 ↔ isDirGap 0 x = 0 := by
-      rw [isGap_eq_zero_iff, isDirGap_eq_zero_iff, natAbs_eq_one_iff]
-      constructor
-      · intro hdisj
-        cases hdisj with
-        | inl h1 => omega
-        | inr h2 => omega
-      · intro hq1
-        left
-        omega
+    unfold isGap isDirGap
+    refine if_congr ?_ rfl rfl
+    rw [natAbs_eq_one_iff]
     omega
 
 /-- At the right sentinel the absolute gap matches the directed gap, for an entry with
@@ -1067,36 +988,16 @@ theorem right_gap (x : Int) (n : Nat) (hxle : x.natAbs ≤ n) :
   by_cases h0 : 0 ≤ x
   · rw [dblLast_of_nonneg x h0, e1, e2]
     have hp_eq : ((x.natAbs : Nat) : Int) = x := natAbs_cast_of_nonneg x h0
-    have ha := isGap_le_one (2 * ((x.natAbs : Nat) : Int)) (2 * (((n : Nat)) : Int) + 1)
-    have hb := isDirGap_le_one x ((((n : Nat)) : Int) + 1)
-    have hiff : isGap (2 * ((x.natAbs : Nat) : Int)) (2 * (((n : Nat)) : Int) + 1) = 0
-        ↔ isDirGap x ((((n : Nat)) : Int) + 1) = 0 := by
-      rw [isGap_eq_zero_iff, isDirGap_eq_zero_iff, natAbs_eq_one_iff]
-      constructor
-      · intro hdisj
-        cases hdisj with
-        | inl h1 => omega
-        | inr h2 => omega
-      · intro hq1
-        left
-        omega
+    unfold isGap isDirGap
+    refine if_congr ?_ rfl rfl
+    rw [natAbs_eq_one_iff]
     omega
   · have hlt : x < 0 := by omega
     rw [dblLast_of_neg x hlt, e1, e2]
     have hp_eq : ((x.natAbs : Nat) : Int) = -x := natAbs_cast_of_neg x hlt
-    have ha := isGap_le_one (2 * ((x.natAbs : Nat) : Int) - 1) (2 * (((n : Nat)) : Int) + 1)
-    have hb := isDirGap_le_one x ((((n : Nat)) : Int) + 1)
-    have hiff : isGap (2 * ((x.natAbs : Nat) : Int) - 1) (2 * (((n : Nat)) : Int) + 1) = 0
-        ↔ isDirGap x ((((n : Nat)) : Int) + 1) = 0 := by
-      rw [isGap_eq_zero_iff, isDirGap_eq_zero_iff, natAbs_eq_one_iff]
-      constructor
-      · intro hdisj
-        cases hdisj with
-        | inl h1 => omega
-        | inr h2 => omega
-      · intro hq1
-        left
-        omega
+    unfold isGap isDirGap
+    refine if_congr ?_ rfl rfl
+    rw [natAbs_eq_one_iff]
     omega
 
 /-- Empty signed and doubled framings agree. -/
@@ -1105,19 +1006,10 @@ theorem empty_gap (n : Nat) :
   have e1 : Int.ofNat (n + 1) = (((n : Nat)) : Int) + 1 := by simp
   have e2 : Int.ofNat (2 * n + 1) = 2 * (((n : Nat)) : Int) + 1 := by simp
   rw [e1, e2]
-  have ha := isDirGap_le_one 0 ((((n : Nat)) : Int) + 1)
-  have hb := isGap_le_one 0 (2 * (((n : Nat)) : Int) + 1)
-  have hiff : isDirGap 0 ((((n : Nat)) : Int) + 1) = 0
-      ↔ isGap 0 (2 * (((n : Nat)) : Int) + 1) = 0 := by
-    rw [isDirGap_eq_zero_iff, isGap_eq_zero_iff, natAbs_eq_one_iff]
-    constructor
-    · intro hq1
-      left
-      omega
-    · intro hdisj
-      cases hdisj with
-      | inl h1 => omega
-      | inr h2 => omega
+  symm
+  unfold isGap isDirGap
+  refine if_congr ?_ rfl rfl
+  rw [natAbs_eq_one_iff]
   omega
 
 /-- Membership in the identity interval is bounded. -/

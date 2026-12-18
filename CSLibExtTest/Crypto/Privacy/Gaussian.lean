@@ -39,7 +39,7 @@ example (m : Fin 2 → ℝ) : DifferentiallyPrivate (fun _ _ : Bool ↦ True)
 -- above the threshold `ε / r - r / 2 = 15 / 8` is at most `δ = 1 / 2`.
 example : gaussianReal 0 1 (Set.Ioi (15 / 8 : ℝ)) ≤ ENNReal.ofReal (1 / 2 : ℝ) := by
   have h := gaussian_calibration_tail_le (ε := 1 / 2) (δ := 1 / 2) (c := 2) (r := 1 / 4)
-    (by norm_num) (by norm_num) (by norm_num) (by norm_num) calibration (by norm_num)
+    (by norm_num) (by norm_num) (by norm_num) calibration (by norm_num)
     (by norm_num)
   rwa [show ((1 / 2 : ℝ) / (1 / 4) - (1 / 4) / 2) = 15 / 8 by norm_num] at h
 
@@ -57,7 +57,7 @@ example : gaussianReal 0 1 (Set.Ioi (3 / 4 : ℝ)) ≤ ENNReal.ofReal (99 / 100 
     linarith
   have h :=
     gaussian_calibration_tail_le (ε := (1 / 2 : ℝ)) (δ := (99 / 100 : ℝ))
-      (c := (1 : ℝ)) (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num) (by norm_num)
+      (c := (1 : ℝ)) (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num)
       (by norm_num) hc (by norm_num) (by norm_num)
   have hth : ((1 / 2 : ℝ) / (1 / 2) - (1 / 2) / 2) = 3 / 4 := by norm_num
   rwa [hth] at h
@@ -80,7 +80,7 @@ example : gaussianReal 0 1 (Set.Ioi (-1 / 140 : ℝ)) ≤ ENNReal.ofReal (99 / 1
     linarith
   have h :=
     gaussian_calibration_tail_le (ε := (99 / 100 : ℝ)) (δ := (99 / 100 : ℝ))
-      (c := (7 / 10 : ℝ)) (r := (99 / 70 : ℝ)) (by norm_num) (by norm_num)
+      (c := (7 / 10 : ℝ)) (r := (99 / 70 : ℝ)) (by norm_num)
       (by norm_num) (by norm_num) hc (by norm_num) (by norm_num)
   have hth : ((99 / 100 : ℝ) / (99 / 70) - (99 / 70) / 2) = -1 / 140 := by norm_num
   rwa [hth] at h
@@ -95,7 +95,7 @@ example : gaussianReal 0 1 (Set.Ioi (3 / 4 : ℝ)) ≤ ENNReal.ofReal (2 : ℝ) 
     linarith
   have h :=
     gaussian_calibration_tail_le (ε := (1 / 2 : ℝ)) (δ := (2 : ℝ)) (c := (1 : ℝ))
-      (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      (r := (1 / 2 : ℝ)) (by norm_num) (by norm_num) (by norm_num)
       hc (by norm_num) (by norm_num)
   have hth : ((1 / 2 : ℝ) / (1 / 2) - (1 / 2) / 2) = 3 / 4 := by norm_num
   rwa [hth] at h

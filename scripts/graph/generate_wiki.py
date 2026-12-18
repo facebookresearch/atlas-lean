@@ -190,13 +190,11 @@ class Target:
     depends: list[Target] = field(default_factory=list)
     proof_depends: list[Target] = field(default_factory=list)
     # The statement as the page shows it, when that leaves out a label the docstring opens with (see load_library);
-    # None when it is the description. The description stays the whole statement: the docstring digest reads it.
+    # None when it is the description. The description stays the whole statement, so that an edit of the label alone
+    # is a docstring edit too (sync_wiki.docstring_digest).
     shown: str | None = None
     # The docstring's `Source claims:` paragraphs, each as the page's Remarks section shows it (see docstring_parts).
     remarks: list[str] = field(default_factory=list)
-    # The sources as earlier runs joined each `Sources:` paragraph into one, when that differs from *citations*: the
-    # docstring digest reads them, so that splitting a bulleted list changes no baseline. None when they are the same.
-    digest_citations: list[str] | None = None
 
 
 @dataclass
@@ -1122,8 +1120,6 @@ class DocstringParts(NamedTuple):
     statement: str
     citations: list[str]
     remarks: list[str]
-    # The citations as one per `Sources:` paragraph, joined as earlier runs had them (Target.digest_citations).
-    joined_citations: list[str]
 
 
 def source_items(text: str) -> list[str]:
@@ -1144,7 +1140,7 @@ def source_items(text: str) -> list[str]:
 def docstring_parts(doc: str) -> DocstringParts:
     """Separate the mathematical statement from its citations, from the paragraphs that say what its source claims
     beyond it (`Source claims:`) and from Lean-side notes."""
-    statement, citations, joined, remarks = [], [], [], []
+    statement, citations, remarks = [], [], []
     for paragraph in re.split(r"\n\s*\n", doc):
         if re.match(r"(?i)proves `?wanted`? entr", paragraph.strip()):
             continue
@@ -1155,14 +1151,11 @@ def docstring_parts(doc: str) -> DocstringParts:
         cite = re.search(r"(?m)^Sources?:\s*", paragraph)
         if cite:
             statement.append(paragraph[: cite.start()].strip())
-            citation = " ".join(paragraph[cite.end() :].split())
-            if names_a_work(citation):
-                joined.append(citation)
             citations += [item for item in source_items(paragraph[cite.end() :]) if names_a_work(item)]
         else:
             statement.append(paragraph.strip())
     text = "\n\n".join(part for part in statement if part)
-    return DocstringParts(text, citations, remarks, joined) if text else DocstringParts(doc, [], [], [])
+    return DocstringParts(text, citations, remarks) if text else DocstringParts(doc, [], [])
 
 
 def remark_text(claim: str) -> str:
@@ -1467,7 +1460,7 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
             if bold and " ".join(bold.group("title").split()).rstrip(".") == humanize(short) != name_title(short, lean):
                 # A bold title that only spells out a verdict name ("**Conjecture holds.**") is no title of its own.
                 # The page leaves it out when it is a label of its own, and keeps a sentence that goes on from it
-                # whole; the description keeps the whole statement either way, so its digest does not change.
+                # whole; the description keeps the whole statement either way (Target.shown).
                 rest = label_rest(statement_text, bold)
                 shown_text, bold = statement_text if rest is None else rest, None
             if bold:
@@ -1503,7 +1496,6 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                     names=[lean],
                     citations=citations,
                     remarks=[remark_text(claim) for claim in parts.remarks],
-                    digest_citations=None if parts.joined_citations == citations else parts.joined_citations,
                     module=module,
                     module_title=module_title,
                     sections=labels[number],
@@ -1789,8 +1781,10 @@ def link_v2(targets: list[Target], dependencies: dict) -> None:
 def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None = None) -> None:
     """Paths for a page's children. Siblings that share a slug are numbered, but a
     declaration that stays in its folder keeps its file name (``kept``, by Lean
-    name), so reordering siblings never hands its URL to another, and a folder a
-    placement names keeps its name (Container.named)."""
+    name), so reordering siblings never hands its URL to another, a folder a
+    placement names keeps its name (Container.named), and a folder whose
+    declarations all have their pages in one folder of *directory* keeps that
+    folder's name when its title, and so its slug, changes."""
     node.path = directory / "README.md"
     taken: set[str] = set(RESERVED_SLUGS)
     staying: set[int] = set()
@@ -1804,6 +1798,29 @@ def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None 
     for child in node.children:
         if isinstance(child, Container) and child.named and child.slug not in taken:
             taken.add(child.slug)
+            staying.add(id(child))
+    # A folder keeps the name it has, as a declaration keeps its file name, when its heading or title gives it
+    # another slug: when every declaration below it that has a page now has it under one folder right in
+    # *directory*. Not when a sibling's own slug is that name (that sibling keeps it), when another sibling's pages
+    # are all there too (neither can tell it was that folder), nor for a pagination part, whose number follows the
+    # layout.
+    slugs = Counter(child.slug for child in node.children)
+    homes: dict[int, str] = {}
+    for child in node.children:
+        if not isinstance(child, Container) or id(child) in staying or re.fullmatch(r"part-\d+", child.slug):
+            continue
+        found = {under(before, directory).parts[0] for target in walk(child) if isinstance(target, Target)
+                 and (before := (kept or {}).get(page_key(target))) is not None and is_under(before, directory)
+                 and len(under(before, directory).parts) > 1}
+        if len(found) == 1:
+            homes[id(child)] = next(iter(found))
+    claimed = Counter(homes.values())
+    for child in node.children:
+        home = homes.get(id(child))
+        if (home is not None and home != child.slug and claimed[home] == 1 and home not in taken and not slugs[home]
+                and not re.fullmatch(r"part-\d+", home)):
+            child.slug = home
+            taken.add(home)
             staying.add(id(child))
     for child in node.children:
         if id(child) not in staying:
@@ -2003,7 +2020,7 @@ def render_coverage(rows: list[tuple[str, str, str]], library_navigation: str = 
 
 
 def render_roadmap_root(taxonomy: dict, subjects: list[str], previous: str | None) -> str:
-    lines = ["# The Graph of all Maths"]
+    lines = ["# The Graph of Mathematics"]
     for region, members in regions(taxonomy, subjects).items():
         lines += ["", f"## {region}", ""]
         lines += [f"- [{taxonomy['subjects'][subject]['title']}]({subject}/README.md)" for subject in members]

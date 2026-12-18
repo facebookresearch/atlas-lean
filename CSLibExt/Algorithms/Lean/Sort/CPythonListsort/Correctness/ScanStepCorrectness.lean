@@ -127,6 +127,14 @@ private structure ListSortRunFormationPost
           listSortScan? fuel nextState nextLo nextRemaining reverse inputSize)
         lo remaining reverse inputSize (formed, consumed, false)
 
+/-- If `lo + k ≤ s.entries.size` holds in `Nat`, then the range of `k` entries
+starting at `Int.ofNat lo` is in bounds for `s`. -/
+private theorem SortSlice.RangeInBounds.of_add_le {s : SortSlice α ν}
+    {lo k : Nat} (h : lo + k ≤ s.entries.size) :
+    s.RangeInBounds (Int.ofNat lo) k :=
+  ⟨Int.natCast_nonneg lo, by
+    simpa only [Int.ofNat_eq_natCast, Nat.cast_add] using Int.ofNat_le.mpr h⟩
+
 /-- `count_run` followed by the source-selected optional `binarysort` produces
 one positive, sorted, canonically stable run and preserves every global scan
 invariant not owned by `found_new_run`. -/
@@ -145,17 +153,14 @@ private theorem listSort_form_run_correct
   have hremainingInput : remaining ≤ inputSize := by
     have hpartition := inv.safety.partition
     omega
-  have hrange : SortSlice.RangeInBounds state.data (Int.ofNat lo) remaining := by
-    constructor
-    · exact Int.natCast_nonneg lo
-    · rw [inv.safety.dataExtent]
-      have hpartition := inv.safety.partition
-      have hstop : lo + remaining ≤ inputSize := by
-        have hcursor := inv.safety.cursor
-        rw [inv.safety.basekeys] at hcursor
-        omega
-      simpa only [Int.ofNat_eq_natCast, Nat.cast_add] using
-        (Int.ofNat_le.mpr hstop)
+  have hstopLeSize {k : Nat} (hk : k ≤ remaining) :
+      lo + k ≤ state.data.entries.size := by
+    rw [inv.safety.dataExtent, inv.safety.cursor, inv.safety.basekeys,
+      Nat.zero_add]
+    rw [← inv.safety.partition]
+    exact Nat.add_le_add_left hk scanned
+  have hrange : SortSlice.RangeInBounds state.data (Int.ofNat lo) remaining :=
+    .of_add_le (hstopLeSize le_rfl)
   have hremainingSsize : remaining ≤ PY_SSIZE_T_MAX := by
     have hMaxLe : PY_LIST_MAX ≤ PY_SSIZE_T_MAX := by
       norm_num [PY_LIST_MAX, PY_SSIZE_T_MAX, PY_OBJECT_PTR_BYTES]
@@ -203,12 +208,8 @@ private theorem listSort_form_run_correct
       (source.entries.map SortSliceEntry.key) countedState scanned := by
     exact inv.pendingRunsCorrect.preserve_unscanned_update rfl rfl rfl
       hcountFrame
-  have hcountStop : lo + counted.length ≤ state.data.entries.size := by
-    rw [inv.safety.dataExtent]
-    have hpartition := inv.safety.partition
-    have hcursor := inv.safety.cursor
-    rw [inv.safety.basekeys] at hcursor
-    omega
+  have hcountStop : lo + counted.length ≤ state.data.entries.size :=
+    hstopLeSize hcounted.lengthBounds.2
   have hcountSnapshot : EntrySnapshotPermutation source countedState.data := by
     simpa [countedState] using
       inv.entrySnapshot.preserve_countRun hcounted hcountStop
@@ -289,18 +290,12 @@ private theorem listSort_form_run_correct
   have hInstalledBase : lo = installed.basekeys + scanned := by
     rw [hInstalledBasekeys]
     exact inv.safety.cursor
+  have hInstalledStop : lo + force ≤ installed.data.entries.size := by
+    rw [hInstalledDataSize]
+    exact hstopLeSize hForceRemaining
   have hInstalledRange : SortSlice.RangeInBounds installed.data
-      (Int.ofNat lo) force := by
-    constructor
-    · exact Int.natCast_nonneg lo
-    · have hstop : lo + force ≤ installed.data.entries.size := by
-        rw [hInstalledDataSize, inv.safety.dataExtent]
-        have hpartition := inv.safety.partition
-        have hcursor := inv.safety.cursor
-        rw [inv.safety.basekeys] at hcursor
-        omega
-      simpa only [Int.ofNat_eq_natCast, Nat.cast_add] using
-        (Int.ofNat_le.mpr hstop)
+      (Int.ofNat lo) force :=
+    .of_add_le hInstalledStop
   have hForceRemainder : force ≤ state.listlen.toNat - scanned := by
     rw [hremainingEq]
     exact hForceRemaining
@@ -355,13 +350,9 @@ private theorem listSort_form_run_correct
     have hExtendedCorrect : PendingRunsCorrect lt
         (source.entries.map SortSliceEntry.key) extended scanned := by
       exact hInstalledCorrect.preserve_unscanned_update rfl rfl rfl hbinaryFrame
-    have hBinaryStop : lo + force ≤ installed.data.entries.size := by
-      rcases hInstalledRange with ⟨_, hend⟩
-      exact Int.ofNat_le.mp (by simpa only [Int.ofNat_eq_natCast,
-        Nat.cast_add] using hend)
     have hExtendedSnapshot : EntrySnapshotPermutation source extended.data := by
       simpa [extended] using
-        hInstalledSnapshot.preserve_binarysort hsorted hBinaryStop
+        hInstalledSnapshot.preserve_binarysort hsorted hInstalledStop
     have hCountFrameForced : SortSlice.EqualOutsideRange state.data
         installed.data (state.basekeys + scanned) force := by
       have hwiden := hcountFrame.widen

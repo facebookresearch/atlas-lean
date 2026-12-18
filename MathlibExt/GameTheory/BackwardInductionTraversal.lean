@@ -92,8 +92,8 @@ $2N-1$ operations on a tree with $N$ positions; ties do not require exploring a 
 
 Source: Y. Shoham and K. Leyton-Brown, [*Multiagent
 Systems*](https://www.masfoundations.org/download.html), Revision 1.1 (2010), §5.1.4, pp.
-124–125, for the linear traversal computing one equilibrium value; the explicit bound $2N-1$ is
-proved here. -/
+124–125, describes a linear traversal for an equilibrium payoff vector. Here the bound $2N-1$
+counts the full evaluator’s node visits and payoff comparisons. -/
 theorem evaluate_spec (t : PerfectInfoGame ι) :
     (∃ σ : Profile t, Profile.IsSubgamePerfect σ ∧ σ.outcome = (evaluate t).1) ∧
     (evaluate t).2 + 1 ≤ 2 * nodes t := by

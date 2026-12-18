@@ -3,8 +3,8 @@
 Let $(X, \mathcal{S})$ be a measurable
 space, let $\mu$ be a (positive) measure on $(X, \mathcal{S})$, not necessarily σ-finite, and let
 $\nu$ be a complex measure on $(X, \mathcal{S})$, that is, a countably additive function
-$\mathcal{S} \to \mathbb{C}$. Then there is exactly one pair $(\nu_a, \nu_s)$ of complex measures on
-$(X, \mathcal{S})$ such that
+$\mathcal{S} \to \mathbb{C}$ vanishing at $\varnothing$. Then there is exactly one pair
+$(\nu_a, \nu_s)$ of complex measures on $(X, \mathcal{S})$ such that
 
 * $\nu = \nu_a + \nu_s$;
 * $\nu_a$ is absolutely continuous with respect to $\mu$: $\nu_a(E) = 0$ for every

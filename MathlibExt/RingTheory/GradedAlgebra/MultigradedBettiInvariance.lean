@@ -45,6 +45,34 @@ namespace MetaMathlibExt
 
 universe u
 
+/-- Let `K` be a field, `n` a natural number, and `M` an additive commutative group with
+both a `K`-module and a `MvPolynomial (Fin n) K`-module structure. Fix a target grading
+`targetGraded` on `M`, a projective resolution `resolution` of `M`, a basis index family `ι`,
+and a multigraded free resolution `res` built from them. Let `data` be multigraded base
+change data for `res`; it supplies, for each multidegree `α` and homological index `j`, an
+injective inclusion `(data.incl α).f j` whose range is
+`baseChangedDegreePiece targetGraded resolution ι res j α`. Then for the given `α` and `j`
+there is a `K`-linear equivalence from the `j`th term of the degree-`α` component complex
+onto that degree piece whose value, after taking the subtype value, agrees with the
+inclusion `(data.incl α).f j`. -/
+private lemma exists_linearEquiv_baseChangedDegreePiece
+    {K : Type u} [Field K] {n : ℕ}
+    {M : Type u} [AddCommGroup M]
+    [Module (MvPolynomial (Fin n) K) M] [Module K M]
+    {targetGraded : MultigradedPolynomialModule K n M}
+    {resolution : CategoryTheory.ProjectiveResolution
+      (ModuleCat.of (MvPolynomial (Fin n) K) M)}
+    {ι : ℕ → Type u}
+    {res : MultigradedFreeResolution K n M targetGraded resolution ι}
+    (data : MultigradedBaseChange targetGraded resolution ι res)
+    (α : Fin n →₀ Int) (j : ℕ) :
+    ∃ e : ↥((data.comp α).X j) ≃ₗ[K]
+        ↥(baseChangedDegreePiece targetGraded resolution ι res j α),
+      ∀ x, (e x).val = ModuleCat.Hom.hom ((data.incl α).f j) x :=
+  ⟨(LinearEquiv.ofInjective (ModuleCat.Hom.hom ((data.incl α).f j))
+      (data.incl_injective α j)).trans (LinearEquiv.ofEq _ _ (data.range_eq α j)),
+    fun _ => rfl⟩
+
 /-- **Betti numbers do not depend on the choice of base change data.** Let $K$ be a field,
 let $R = K[x_1, \dots, x_n]$, and let $M$ be a $\mathbb{Z}^n$-graded $R$-module with a fixed
 multigraded free resolution $P_\bullet \to M$. Any two choices of multigraded base change
@@ -73,88 +101,10 @@ public theorem multigradedBettiNumber_eq_of_baseChange
       ∀ x, ModuleCat.Hom.hom ((data₂.incl α).f j) (e x) =
         ModuleCat.Hom.hom ((data₁.incl α).f j) x := by
     intro j
-    have hmem1 : ∀ x, ModuleCat.Hom.hom ((data₁.incl α).f j) x ∈
-        baseChangedDegreePiece targetGraded resolution ι res j α := by
-      intro x
-      rw [← data₁.range_eq α j]
-      exact ⟨x, rfl⟩
-    have hmem2 : ∀ x, ModuleCat.Hom.hom ((data₂.incl α).f j) x ∈
-        baseChangedDegreePiece targetGraded resolution ι res j α := by
-      intro x
-      rw [← data₂.range_eq α j]
-      exact ⟨x, rfl⟩
-    let ψ1 : ↥((data₁.comp α).X j) →ₗ[K]
-        ↥(baseChangedDegreePiece targetGraded resolution ι res j α) :=
-      LinearMap.codRestrict
-        (baseChangedDegreePiece targetGraded resolution ι res j α)
-        (ModuleCat.Hom.hom ((data₁.incl α).f j)) hmem1
-    let ψ2 : ↥((data₂.comp α).X j) →ₗ[K]
-        ↥(baseChangedDegreePiece targetGraded resolution ι res j α) :=
-      LinearMap.codRestrict
-        (baseChangedDegreePiece targetGraded resolution ι res j α)
-        (ModuleCat.Hom.hom ((data₂.incl α).f j)) hmem2
-    have hψ1 : ∀ x, (ψ1 x).val =
-        ModuleCat.Hom.hom ((data₁.incl α).f j) x := fun x => rfl
-    have hψ2 : ∀ x, (ψ2 x).val =
-        ModuleCat.Hom.hom ((data₂.incl α).f j) x := fun x => rfl
-    have hinj1 : Function.Injective ψ1 := by
-      intro a b hab
-      have h : ModuleCat.Hom.hom ((data₁.incl α).f j) a =
-          ModuleCat.Hom.hom ((data₁.incl α).f j) b := by
-        have hval := congrArg Subtype.val hab
-        simpa [hψ1] using hval
-      exact data₁.incl_injective α j h
-    have hinj2 : Function.Injective ψ2 := by
-      intro a b hab
-      have h : ModuleCat.Hom.hom ((data₂.incl α).f j) a =
-          ModuleCat.Hom.hom ((data₂.incl α).f j) b := by
-        have hval := congrArg Subtype.val hab
-        simpa [hψ2] using hval
-      exact data₂.incl_injective α j h
-    have hsurj1 : Function.Surjective ψ1 := by
-      intro s
-      have hs : s.val ∈
-          LinearMap.range (ModuleCat.Hom.hom ((data₁.incl α).f j)) := by
-        rw [data₁.range_eq α j]
-        exact s.property
-      obtain ⟨x, hx⟩ := hs
-      refine Exists.intro x ?_
-      apply Subtype.ext
-      rw [hψ1]
-      exact hx
-    have hsurj2 : Function.Surjective ψ2 := by
-      intro s
-      have hs : s.val ∈
-          LinearMap.range (ModuleCat.Hom.hom ((data₂.incl α).f j)) := by
-        rw [data₂.range_eq α j]
-        exact s.property
-      obtain ⟨x, hx⟩ := hs
-      refine Exists.intro x ?_
-      apply Subtype.ext
-      rw [hψ2]
-      exact hx
-    let e1 : ↥((data₁.comp α).X j) ≃ₗ[K]
-        ↥(baseChangedDegreePiece targetGraded resolution ι res j α) :=
-      LinearEquiv.ofBijective ψ1 ⟨hinj1, hsurj1⟩
-    let e2 : ↥((data₂.comp α).X j) ≃ₗ[K]
-        ↥(baseChangedDegreePiece targetGraded resolution ι res j α) :=
-      LinearEquiv.ofBijective ψ2 ⟨hinj2, hsurj2⟩
-    have h_e1_apply : ∀ y, e1 y = ψ1 y := fun y => rfl
-    have h_e2_apply : ∀ y, e2 y = ψ2 y := fun y => rfl
-    refine Exists.intro (e1.trans e2.symm) ?_
-    intro x
-    have hstep : ψ2 (e2.symm (e1 x)) = e1 x := by
-      rw [← h_e2_apply (e2.symm (e1 x))]
-      exact e2.apply_symm_apply (e1 x)
-    have hEq1 : ModuleCat.Hom.hom ((data₂.incl α).f j) ((e1.trans e2.symm) x) =
-        (ψ2 (e2.symm (e1 x))).val := by
-      rw [hψ2 _]
-      rfl
-    have hEq2 : (ψ2 (e2.symm (e1 x))).val = (e1 x).val := by rw [hstep]
-    have hEq3 : (e1 x).val =
-        ModuleCat.Hom.hom ((data₁.incl α).f j) x := by
-      rw [h_e1_apply x, hψ1 x]
-    exact hEq1.trans (hEq2.trans hEq3)
+    obtain ⟨e1, h1⟩ := exists_linearEquiv_baseChangedDegreePiece data₁ α j
+    obtain ⟨e2, h2⟩ := exists_linearEquiv_baseChangedDegreePiece data₂ α j
+    refine ⟨e1.trans e2.symm, fun x => ?_⟩
+    rw [LinearEquiv.trans_apply, ← h2, e2.apply_symm_apply, h1]
   choose equiv key using full
   let iso : ∀ j, (data₁.comp α).X j ≅ (data₂.comp α).X j :=
     fun j =>

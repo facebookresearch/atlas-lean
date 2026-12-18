@@ -688,21 +688,20 @@ private theorem exists_poly_j_orbitCoeff
   rw [hshape]
   exact hb
 
-private theorem orbit_integral_over_j
-    (hperm : ∀ γ : SL(2, ℤ), ∃ σ : Equiv.Perm I, ∀ i τ, h i (γ • τ) = h (σ i) τ)
-    (hhol : ∀ i, MDiff (h i))
-    (hbd : ∀ i, IsBoundedAtImInfty (h i * ⇑CuspForm.discriminant ^ m)) :
-    ∃ P : ℕ → Polynomial ℂ, (∀ k, (P k).natDegree ≤ (Fintype.card I - k) * m) ∧
-      ∀ (i : I) (τ : ℍ), h i τ ^ Fintype.card I +
-        ∑ k ∈ Finset.range (Fintype.card I),
-          Polynomial.eval (j τ) (P k) * h i τ ^ k = 0 := by
-  choose P hPdeg hP using fun k => exists_poly_j_orbitCoeff h m hperm hhol hbd k
-  refine ⟨P, hPdeg, fun i τ => ?_⟩
+/-- Let `I` be finite, `h : I → ℍ → ℂ`, and `P : ℕ → Polynomial ℂ`. Suppose that for every `k`
+and `τ`, the coefficient of `X ^ k` in `∏ i', (X - C (h i' τ))` equals `(P k).eval (j τ)`.
+Then each `h i τ` is a root of the monic polynomial of degree `Fintype.card I` whose coefficient
+of `X ^ k`, for `k < Fintype.card I`, is `(P k).eval (j τ)`. -/
+private theorem orbit_relation_of_coeffs (P : ℕ → Polynomial ℂ)
+    (hP : ∀ k, orbitCoeff h k = fun τ => Polynomial.eval (j τ) (P k)) (i : I) (τ : ℍ) :
+    h i τ ^ Fintype.card I + ∑ k ∈ Finset.range (Fintype.card I),
+      Polynomial.eval (j τ) (P k) * h i τ ^ k = 0 := by
   set Q : Polynomial ℂ := ∏ i', (X - C (h i' τ)) with hQ
   have hQmonic : Q.Monic := monic_prod_of_monic _ _ fun i' _ => monic_X_sub_C (h i' τ)
   have hQdeg : Q.natDegree = Fintype.card I := by
-    rw [hQ, natDegree_prod_of_monic _ _ (fun i' _ => monic_X_sub_C (h i' τ))]
-    simp
+    simpa only [hQ, Finset.card_univ] using
+      (Polynomial.natDegree_finsetProd_X_sub_C_eq_card (Finset.univ : Finset I)
+        (fun i' => h i' τ))
   have hroot : Polynomial.eval (h i τ) Q = 0 := by
     rw [hQ, Polynomial.eval_prod]
     exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
@@ -719,6 +718,17 @@ private theorem orbit_integral_over_j
   rw [hroot.symm, hexp, hlead, one_mul, add_comm]
   congr 1
   exact Finset.sum_congr rfl fun k _ => by rw [hcoeffs k]
+
+private theorem orbit_integral_over_j
+    (hperm : ∀ γ : SL(2, ℤ), ∃ σ : Equiv.Perm I, ∀ i τ, h i (γ • τ) = h (σ i) τ)
+    (hhol : ∀ i, MDiff (h i))
+    (hbd : ∀ i, IsBoundedAtImInfty (h i * ⇑CuspForm.discriminant ^ m)) :
+    ∃ P : ℕ → Polynomial ℂ, (∀ k, (P k).natDegree ≤ (Fintype.card I - k) * m) ∧
+      ∀ (i : I) (τ : ℍ), h i τ ^ Fintype.card I +
+        ∑ k ∈ Finset.range (Fintype.card I),
+          Polynomial.eval (j τ) (P k) * h i τ ^ k = 0 := by
+  choose P hPdeg hP using fun k => exists_poly_j_orbitCoeff h m hperm hhol hbd k
+  exact ⟨P, hPdeg, orbit_relation_of_coeffs h P hP⟩
 
 end B6Engine
 
@@ -990,28 +1000,7 @@ private theorem frickeF_integral_over_j_mem_kN (N : ℕ) [NeZero N] :
       (orbitCoeff_slash_invariant (fun i : FrickeIdx N => frickeF N i.1)
         (fun γ => frickeF_hperm γ) k)
   choose P hPmem hP using hdesc
-  refine ⟨P, hPmem, fun i τ => ?_⟩
-  set Q : Polynomial ℂ := ∏ i' : FrickeIdx N, (X - C (frickeF N i'.1 τ)) with hQ
-  have hQmonic : Q.Monic := monic_prod_of_monic _ _ fun i' _ => monic_X_sub_C _
-  have hQdeg : Q.natDegree = Fintype.card (FrickeIdx N) := by
-    rw [hQ, natDegree_prod_of_monic _ _ (fun i' _ => monic_X_sub_C _)]
-    simp
-  have hroot : Polynomial.eval (frickeF N i.1 τ) Q = 0 := by
-    rw [hQ, Polynomial.eval_prod]
-    exact Finset.prod_eq_zero (Finset.mem_univ i) (by simp)
-  have hexp := Polynomial.eval_eq_sum_range' (n := Fintype.card (FrickeIdx N) + 1)
-    (by rw [hQdeg]; exact Nat.lt_succ_self _) (frickeF N i.1 τ) (p := Q)
-  rw [Finset.sum_range_succ] at hexp
-  have hlead : Q.coeff (Fintype.card (FrickeIdx N)) = 1 := by
-    have h1 := hQmonic.coeff_natDegree
-    rwa [hQdeg] at h1
-  have hcoeffs : ∀ k, Q.coeff k = Polynomial.eval (j τ) (P k) := by
-    intro k
-    have h1 := congrFun (hP k) τ
-    simpa [orbitCoeff, hQ] using h1
-  rw [hroot.symm, hexp, hlead, one_mul, add_comm]
-  congr 1
-  exact Finset.sum_congr rfl fun k _ => by rw [hcoeffs k]
+  exact ⟨P, hPmem, orbit_relation_of_coeffs (fun i : FrickeIdx N => frickeF N i.1) P hP⟩
 
 end B6InstanceK
 

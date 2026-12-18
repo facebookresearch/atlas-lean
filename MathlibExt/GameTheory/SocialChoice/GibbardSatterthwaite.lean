@@ -29,9 +29,9 @@ Reuses the shared strict-order bundle.
 It also proves that a social choice function is strategy-proof if and only if it is single-voter
 monotone, and, with finitely many voters, if and only if it is Maskin monotone
 (`isStrategyProof_iff_monotone`). Strategy-proofness gives Maskin monotonicity by changing the
-voters' rankings one at a time (`mono_many`). Conversely, if a voter gains by a misreport, moving
-the new outcome to the top of its true ranking, just above the old outcome, keeps both outcomes
-under Maskin monotonicity, which is impossible.
+voters' rankings one at a time (`IsStrategyProof.isMaskinMonotone`). Conversely
+(`IsMaskinMonotone.isStrategyProof`), if a voter gains by a misreport, moving the new outcome to
+the top of its true ranking keeps both outcomes under Maskin monotonicity, which is impossible.
 -/
 
 /-- **Strict preference orders for the Gibbard–Satterthwaite theorem.** A strict total order on a
@@ -175,11 +175,9 @@ private theorem diffAtMostAt_update_right {Alt Voter : Type*} [DecidableEq Voter
     DiffAtMostAt R (Function.update R i v) i :=
   fun _j hj => (Function.update_of_ne hj v R).symm
 
-/-- One-voter monotonicity: improving the winner's position for one voter
-does not change the outcome. Proved by applying strategy-proofness in both
-directions. -/
-private theorem mono_one {Alt Voter : Type*} [DecidableEq Voter]
-    (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F)
+-- Improving the winner's position in a single ballot preserves the outcome.
+theorem IsStrategyProof.eq_update_of_preserves {Alt Voter : Type*} [DecidableEq Voter]
+    {F : SocialChoiceFunction Alt Voter} (hSP : IsStrategyProof F)
     (R : Profile Alt Voter) (i : Voter) (v : StrictTotalOrder Alt)
     (hpres : ∀ b, (R i).lt (F R) b → v.lt (F R) b) :
     F (Function.update R i v) = F R := by
@@ -194,11 +192,9 @@ private theorem mono_one {Alt Voter : Type*} [DecidableEq Voter]
   · exact hSP1 h1
   · exact hSP2 (hpres _ h1)
 
-/-- Multi-voter monotonicity: if every voter's new order preserves every
-comparison won by the old winner, the outcome is unchanged. Proved by
-changing voters one at a time (`Finset.induction`). -/
-private theorem mono_many {Alt Voter : Type*} [Finite Voter]
-    (F : SocialChoiceFunction Alt Voter) (hSP : IsStrategyProof F) : IsMaskinMonotone F := by
+-- Iterate one-ballot improvements over the finite electorate.
+theorem IsStrategyProof.isMaskinMonotone {Alt Voter : Type*} [Finite Voter]
+    {F : SocialChoiceFunction Alt Voter} (hSP : IsStrategyProof F) : IsMaskinMonotone F := by
   intro R S hpres
   classical
   have := Fintype.ofFinite Voter
@@ -237,7 +233,7 @@ private theorem mono_many {Alt Voter : Type*} [Finite Voter]
         rw [hMT] at hb ⊢
         rw [hMk] at hb
         exact hpres k b hb
-      have hmono := mono_one F hSP (M T) k (S k) hpres'
+      have hmono := hSP.eq_update_of_preserves (M T) k (S k) hpres'
       rw [hUpd, hmono, hMT]
   have := key Finset.univ (Finset.subset_univ _)
   rw [hM_univ] at this
@@ -330,6 +326,29 @@ private theorem raise_single_top {Alt : Type*} [DecidableEq Alt]
   · rw [Finset.mem_singleton]
     exact hb
 
+-- A profitable misreport would make two different alternatives win at one intermediate profile:
+-- raise only the misreported winner to the top of the voter's true ballot.
+theorem IsMaskinMonotone.isStrategyProof {Alt Voter : Type*} {F : SocialChoiceFunction Alt Voter}
+    (hm : IsMaskinMonotone F) : IsStrategyProof F := by
+  classical
+  intro p i q hd hgain
+  have hne := sto_ne_of_lt (p i) hgain
+  let t := Function.update p i (raiseOrder (p i) {F q})
+  have hp : F t = F p := hm p t fun j c hc => by
+    by_cases hj : j = i
+    · subst j
+      have hcn : c ≠ F q := fun e => sto_asymm (p i) hgain (e ▸ hc)
+      simpa only [t, Function.update_self] using
+        (raise_preserve_outside (p i) {F q} (by simpa using hne.symm) (by simpa using hcn)).2 hc
+    · simpa [t, hj] using hc
+  have hq : F t = F q := hm q t fun j c hc => by
+    by_cases hj : j = i
+    · subst j
+      simpa only [t, Function.update_self] using
+        raise_single_top (p i) (F q) c (sto_ne_of_lt (q i) hc).symm
+    · simpa [t, hj, hd j hj] using hc
+  exact hne (hq.symm.trans hp)
+
 /-- Unanimity from ontoness plus monotonicity: a unanimous top is chosen. -/
 private theorem unanimity {Alt Voter : Type*}
     [Finite Voter]
@@ -346,7 +365,7 @@ private theorem unanimity {Alt Voter : Type*}
     · rw [hba] at hb
       exact absurd hb ((Q i).irrefl a)
     · exact h i b hba
-  have hmono := mono_many F hSP Q R hpres
+  have hmono := hSP.isMaskinMonotone Q R hpres
   rw [hQ] at hmono
   exact hmono
 
@@ -375,7 +394,7 @@ private theorem winner_not_dominated {Alt Voter : Type*}
         rw [Finset.mem_singleton]
         exact hca
       exact (raise_preserve_outside (R i) {a} hxc hcc).mpr hc
-  have hmono := mono_many F hSP R S hpres
+  have hmono := hSP.isMaskinMonotone R S hpres
   exact hne (hmono.symm.trans hUna)
 
 /-- If everyone ranks all of `P` above everything outside, the winner is in `P`. -/
@@ -531,7 +550,7 @@ theorem raisePair_choice_trans {Alt Voter : Type*} [DecidableEq Alt]
         rw [hwa] at hd ⊢
         exact triple_pair_preserve (R i) a b c a c a d hab2 hac2 hbc2 hac2
           (Or.inl rfl) (Or.inr (Or.inr rfl)) (Or.inl rfl) hd
-      have hmono := mono_many F hSP T (raisePair R a c) hpres
+      have hmono := hSP.isMaskinMonotone T (raisePair R a c) hpres
       rw [hwa] at hmono
       exact ⟨hac2, hmono⟩
     · have hpres : ∀ (i : Voter) (d : Alt), (T i).lt (F T) d →
@@ -540,7 +559,7 @@ theorem raisePair_choice_trans {Alt Voter : Type*} [DecidableEq Alt]
         rw [hwb] at hd ⊢
         exact triple_pair_preserve (R i) a b c a b b d hab2 hac2 hbc2 hab2
           (Or.inl rfl) (Or.inr (Or.inl rfl)) (Or.inr rfl) hd
-      have hmono := mono_many F hSP T (raisePair R a b) hpres
+      have hmono := hSP.isMaskinMonotone T (raisePair R a b) hpres
       rw [hwb, hFab] at hmono
       exact absurd hmono hab2
     · have hpres : ∀ (i : Voter) (d : Alt), (T i).lt (F T) d →
@@ -549,7 +568,7 @@ theorem raisePair_choice_trans {Alt Voter : Type*} [DecidableEq Alt]
         rw [hwc] at hd ⊢
         exact triple_pair_preserve (R i) a b c b c c d hab2 hac2 hbc2 hbc2
           (Or.inr (Or.inl rfl)) (Or.inr (Or.inr rfl)) (Or.inr rfl) hd
-      have hmono := mono_many F hSP T (raisePair R b c) hpres
+      have hmono := hSP.isMaskinMonotone T (raisePair R b c) hpres
       rw [hwc, hFbc] at hmono
       exact absurd hmono hbc2
 
@@ -670,7 +689,7 @@ private theorem socIIA {Alt Voter : Type*} [Finite Voter]
             · exact hda rfl
             · exact hdb rfl
           exact raise_mem_top (S i) {a, b} (by simp) hdP
-  have hmono := mono_many F hSP (raisePair R a b) (raisePair S a b) hpres
+  have hmono := hSP.isMaskinMonotone (raisePair R a b) (raisePair S a b) hpres
   rw [hmono]
 
 -- Arrow's dictatorship via the existing Arrow development (used for the Reny reduction).
@@ -744,7 +763,7 @@ theorem gibbard_satterthwaite_general
             · exact hcb h1
             · exact hcF h1
           exact raise_mem_top (R i) {b, F R} (by simp) hcP
-    have hmono := mono_many F hSP R (raisePair R b (F R)) hpres
+    have hmono := hSP.isMaskinMonotone R (raisePair R b (F R)) hpres
     have heq : b = F R := hFb.symm.trans hmono
     exact absurd heq hb
 
@@ -790,49 +809,6 @@ private theorem isStrategyProof_of_isSingleVoterMonotone {Alt Voter : Type*}
   have hne : F p₁ ≠ F p₂ := fun heq => (p₁ i).irrefl _ (heq ▸ hlt)
   exact sto_asymm (p₁ i) hlt (h p₁ p₂ i hd hne).1
 
--- Strategy-proofness from Maskin monotonicity. If voter `i` gains by reporting `p₂ i`, moving
--- `F p₂` to the top of its true ranking, just above `F p₁`, keeps both outcomes by Maskin
--- monotonicity, so they agree.
-private theorem isStrategyProof_of_isMaskinMonotone {Alt Voter : Type*}
-    {F : SocialChoiceFunction Alt Voter} (h : IsMaskinMonotone F) : IsStrategyProof F := by
-  classical
-  intro p₁ i p₂ hd hlt
-  set a := F p₁
-  set b := F p₂
-  have hab : b ≠ a := sto_ne_of_lt (p₁ i) hlt
-  have ha : a ∈ ({a, b} : Finset Alt) := Finset.mem_insert_self a {b}
-  have hb : b ∈ ({a, b} : Finset Alt) := Finset.mem_insert_of_mem (Finset.mem_singleton_self b)
-  let q : Profile Alt Voter := Function.update p₁ i (raiseOrder (p₁ i) {a, b})
-  have hqi : q i = raiseOrder (p₁ i) {a, b} := Function.update_self ..
-  have hqj : ∀ j, j ≠ i → q j = p₁ j := fun j hj => Function.update_of_ne hj ..
-  -- From `p₂`: the new ranking of `i` puts `b` above every other alternative.
-  have h2 : F q = b := by
-    refine h p₂ q fun j c hc => ?_
-    by_cases hj : j = i
-    · subst hj
-      rw [hqi]
-      have hcb : c ≠ b := (sto_ne_of_lt (p₂ j) hc).symm
-      by_cases hca : c = a
-      · rw [hca]
-        exact (raise_preserve_inside (p₁ j) {a, b} hb ha).mpr hlt
-      · exact raise_mem_top (p₁ j) {a, b} hb (by simp [hca, hcb])
-    · rw [hqj j hj, hd j hj]
-      exact hc
-  -- From `p₁`: the new ranking of `i` keeps `a` above every alternative other than `a` and `b`.
-  have h1 : F q = a := by
-    refine h p₁ q fun j c hc => ?_
-    by_cases hj : j = i
-    · subst hj
-      rw [hqi]
-      have hca : c ≠ a := (sto_ne_of_lt (p₁ j) hc).symm
-      have hcb : c ≠ b := by
-        rintro rfl
-        exact sto_asymm (p₁ j) hlt hc
-      exact raise_mem_top (p₁ j) {a, b} ha (by simp [hca, hcb])
-    · rw [hqj j hj]
-      exact hc
-  exact hab (h2.symm.trans h1)
-
 /--
 **Strategy-proofness is equivalent to single-voter and Maskin monotonicity.** Let $F$ be a
 resolute social choice function on profiles of strict preference orders over a type of
@@ -857,7 +833,7 @@ theorem isStrategyProof_iff_monotone {Alt Voter : Type*} (F : SocialChoiceFuncti
     (IsStrategyProof F ↔ IsSingleVoterMonotone F) ∧
       (Finite Voter → (IsStrategyProof F ↔ IsMaskinMonotone F)) :=
   ⟨⟨isSingleVoterMonotone_of_isStrategyProof, isStrategyProof_of_isSingleVoterMonotone⟩,
-    fun _ => ⟨mono_many F, isStrategyProof_of_isMaskinMonotone⟩⟩
+    fun _ => ⟨IsStrategyProof.isMaskinMonotone, IsMaskinMonotone.isStrategyProof⟩⟩
 
 end MathlibExt.GameTheory.SocialChoice.GibbardSatterthwaiteWanted
 end

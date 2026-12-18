@@ -1577,7 +1577,7 @@ private lemma ntG7_of_eqvGen {σ τ : Equiv.Perm (Fin 7)}
       have hK : ∀ x ∈ ntK 7 j hj, ∀ y,
           (ntMove 7 x y ∨ ntMove 7 y x) → y ∈ ntK 7 j hj := by
         intro x hx y hxy
-        exact ntK_closed (by omega) hj1 hj hx hxy
+        exact ntK_closed hj hx hxy
       have hτK : τ ∈ ntK 7 j hj :=
         (ntClosed_mem hK hστ).1 hσK
       exact hτ.2.2 j hj hτK
@@ -2471,20 +2471,17 @@ private lemma ntE_formula (m : ℕ) :
   have hevenK : ∀ t : Fin (m + 6),
       ntEven (m + 7) ∉ ntK (m + 7) (t.val + 1) (hjpf t) := by
     intro t
-    exact ntInc5_notK (k := m + 5) (by omega)
-      (by have ht := t.is_lt; omega) (hjpf t) (ntEven_mem m).2.2
+    exact ntInc5_notK (k := m + 5) (hjpf t) (ntEven_mem m).2.2
   have hoddK : ∀ t : Fin (m + 6),
       ntOdd (m + 5) ∉ ntK (m + 7) (t.val + 1) (hjpf t) := by
     intro t
-    exact ntInc5_notK (k := m + 5) (by omega)
-      (by have ht := t.is_lt; omega) (hjpf t) (ntOdd_mem m).2.2
+    exact ntInc5_notK (k := m + 5) (hjpf t) (ntOdd_mem m).2.2
   have hclosed : ∀ t : Fin (m + 6),
       ∀ x ∈ ntK (m + 7) (t.val + 1) (hjpf t), ∀ y : Equiv.Perm (Fin (m + 7)),
         (ntMove (m + 7) x y ∨ ntMove (m + 7) y x) →
           y ∈ ntK (m + 7) (t.val + 1) (hjpf t) := by
     intro t x hx y h
-    have ht := t.is_lt
-    exact ntK_closed (by omega) (by omega) (hjpf t) hx h
+    exact ntK_closed (hjpf t) hx h
   refine ntNcl_eq_of_reps (x := fun k : Fin (m + 8) =>
     if h : k.val < m + 6 then hub ⟨k.val, h⟩
     else if _ : k.val = m + 6 then ntEven (m + 7) else ntOdd (m + 5)) ?_ ?_ ?_ ?_
