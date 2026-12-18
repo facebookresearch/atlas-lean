@@ -22,14 +22,16 @@ The source notes that the bounded version of these questions, with $n$ fixed, is
 ## Depends on
 
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Polynomial family from cyclic products of local polynomials](cyclic-polynomial-family.md)
 
 ## Proof depends on
 
-None.
+- [Entrywise nonnegativity of cyclic tensors for all sizes is undecidable](cyclic-tensor-positivity-for-all-sizes-undecidable.md)
+- [Tensor entrywise nonnegativity corresponds to polynomial positivity](tensor-polynomial-positivity-correspondence.md)
 
 ## Expansion
 
-The proof reduces from the undecidability, due to De las Cuevas, Cubitt, Cirac, Wolf and Pérez-García, of deciding, for vectors $T_{\alpha,\beta} \in \mathbb{Z}^m$ with $m, D \ge 7$, whether all tensors $T_n = \sum T_{\alpha_0,\alpha_1} \otimes \cdots \otimes T_{\alpha_n,\alpha_0}$ have nonnegative entries; the reduction keeps $m$ and $D$ fixed. Setting $p_{\alpha,\beta} = \sum_j (T_{\alpha,\beta})_j x_j^2$, the polynomial $p_n$ is the sum of the entries of $T_n$ times the corresponding monomials in squares of variables, and the source's correspondence lemma shows that $p_n$ is a sum of squares exactly when it is nonnegative, exactly when every entry of $T_n$ is nonnegative. A complete expansion links a page for that tensor-positivity theorem (positivity of translation-invariant matrix product operators for all system sizes).
+- Prove that with $p_{\alpha,\beta} = \sum_j (T_{\alpha,\beta})_j x_j^2$, the cyclic polynomial $p_n$ is the polynomial associated with the cyclic tensor $T_n$ (De las Cuevas, Klingler, and Netzer 2024, Section 6, Theorem 52).
 
 ## Sources
 
