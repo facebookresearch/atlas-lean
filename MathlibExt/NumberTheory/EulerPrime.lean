@@ -11,8 +11,9 @@ module
 public import Mathlib.Data.Nat.ModEq
 public import Mathlib.NumberTheory.Divisors
 import Mathlib.Algebra.BigOperators.Associated
-import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import Mathlib.Data.Nat.Prime.Basic
+import Mathlib.Tactic.NormNum
 
 namespace MetaMathlibExt
 
@@ -41,10 +42,11 @@ The statement is conditional and does not assert that an odd perfect number exis
 
 /-! Auxiliary parity facts for the Euler-form proof below. These are local helpers
 only; the public API of this module consists of `EulerianForm`, `IsEulerPrime`,
-their projections, and `euler_odd_perfect_form`. Elementary parity steps reuse
-Mathlib (`Odd.mul`, `Odd.pow`, `Even.add_odd`, `Odd.add_odd`, `Even.add_one`,
-`Odd.add_one`, `Nat.not_even_iff_odd`, `odd_one`); only the facts below need
-local proofs. -/
+their projections, `euler_odd_perfect_form`, and the divisor fact
+`two_minFac_le_succ_of_euler` at the end of the file.
+Elementary parity steps reuse Mathlib (`Odd.mul`, `Odd.pow`, `Even.add_odd`,
+`Odd.add_odd`, `Even.add_one`, `Odd.add_one`, `Nat.not_even_iff_odd`, `odd_one`); only
+the facts below need local proofs. -/
 
 private theorem prod_odd_of_all_odd {f : ℕ → ℕ} : ∀ (s : Finset ℕ),
     (∀ p ∈ s, Odd (f p)) → Odd (Finset.prod s f) := by
@@ -470,6 +472,75 @@ public theorem euler_odd_perfect_form (n : ℕ) (hodd : Odd n) (hperf : n.Perfec
     (Nat.Prime.coprime_iff_not_dvd hq_prime).mpr hnotdvd
   exact ⟨q, n.factorization q, Finset.prod (n.primeFactors.erase q)
     (fun p => p ^ (n.factorization p / 2)), hq_prime, hn_eq, hqMod, hsMod, hcop⟩
+
+private theorem sum_range_two_mul (f : ℕ → ℕ) (T : ℕ) :
+    ∑ i ∈ Finset.range (2 * T), f i =
+      ∑ i ∈ Finset.range T, (f (2 * i) + f (2 * i + 1)) := by
+  induction T with
+  | zero => simp
+  | succ T ih =>
+    have h2 : 2 * (T + 1) = (2 * T + 1) + 1 := by ring
+    rw [h2, Finset.sum_range_succ, Finset.sum_range_succ, ih,
+      Finset.sum_range_succ]
+    ring
+
+/-- For a prime `q` and an odd exponent `a`, `q + 1` divides `σ(q ^ a) = 1 + q + ⋯ + q ^ a`: the
+terms pair up as `q ^ (2 * i) + q ^ (2 * i + 1) = (q + 1) * q ^ (2 * i)`. -/
+private theorem succ_dvd_sigma_prime_pow (q a : ℕ) (hq : q.Prime) (ha : Odd a) :
+    q + 1 ∣ (ArithmeticFunction.sigma 1) (q ^ a) := by
+  obtain ⟨t, ht⟩ := ha
+  rw [ArithmeticFunction.sigma_one_apply_prime_pow hq]
+  have ha2 : a + 1 = 2 * (t + 1) := by omega
+  rw [ha2, sum_range_two_mul]
+  refine Finset.dvd_sum fun i _ => ?_
+  have hfac : q ^ (2 * i) + q ^ (2 * i + 1) = (q + 1) * q ^ (2 * i) := by
+    rw [pow_succ]
+    ring
+  exact ⟨q ^ (2 * i), hfac⟩
+
+/-- Let `n` be an odd perfect number with `n = q ^ a * r ^ 2`, where `q` is a prime factor of `n`
+coprime to `r` and `a` is odd. Then twice the least prime factor of `n` is at most `q + 1`:
+`q + 1` divides `σ(n) = 2 * n`, so `(q + 1) / 2` is a divisor of `n` that is at least `2`. -/
+public theorem two_minFac_le_succ_of_euler (n q a r : ℕ) (hodd : Odd n)
+    (hperf : n.Perfect) (hq : q.Prime) (hqmem : q ∈ n.primeFactors)
+    (hn : n = q ^ a * r ^ 2) (ha : Odd a) (hcop : q.Coprime r) :
+    2 * n.minFac ≤ q + 1 := by
+  have hpos : 0 < n := hperf.2
+  have hqodd : Odd q := by
+    have hdvd : q ∣ n := Nat.dvd_of_mem_primeFactors hqmem
+    rcases hq.eq_two_or_odd with rfl | hmod
+    · exact absurd hdvd hodd.not_two_dvd_nat
+    · exact Nat.odd_iff.mpr hmod
+  have hsig2n : (ArithmeticFunction.sigma 1) n = 2 * n := by
+    rw [ArithmeticFunction.sigma_one_apply]
+    exact (Nat.perfect_iff_sum_divisors_eq_two_mul hpos).mp hperf
+  have hcop' : (q ^ a).Coprime (r ^ 2) := hcop.pow a 2
+  have hmult : (ArithmeticFunction.sigma 1) (q ^ a * r ^ 2) =
+      (ArithmeticFunction.sigma 1) (q ^ a) * (ArithmeticFunction.sigma 1) (r ^ 2) :=
+    ArithmeticFunction.IsMultiplicative.map_mul_of_coprime
+      ArithmeticFunction.isMultiplicative_sigma hcop'.gcd_eq_one
+  rw [← hn] at hmult
+  have hdvd1 : (ArithmeticFunction.sigma 1) (q ^ a) ∣ 2 * n := by
+    rw [← hsig2n, hmult]
+    exact ⟨_, rfl⟩
+  have hdvd2 : q + 1 ∣ 2 * n :=
+    (succ_dvd_sigma_prime_pow q a hq ha).trans hdvd1
+  obtain ⟨t, ht⟩ := hqodd
+  have h2 : 2 * (t + 1) ∣ 2 * n := by
+    have hq1 : q + 1 = 2 * (t + 1) := by omega
+    rw [← hq1]
+    exact hdvd2
+  have hdvd3 : t + 1 ∣ n := (Nat.mul_dvd_mul_iff_left (by norm_num : 0 < 2)).mp h2
+  have ht2 : 2 ≤ t + 1 := by
+    have h2le := hq.two_le
+    have hne : q ≠ 2 := by
+      intro h
+      omega
+    have hq3 : 3 ≤ q := by omega
+    omega
+  have hle : n.minFac ≤ t + 1 := Nat.minFac_le_of_dvd ht2 hdvd3
+  have hq1 : q + 1 = 2 * (t + 1) := by omega
+  omega
 
 end
 

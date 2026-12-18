@@ -235,10 +235,6 @@ namespace IsGammaChiasmaModel
 
 variable {v : ℝ} {T : ℕ → Ω → ℝ} {C : ℕ → Ω → Fin 2 → Fin 2} {G : Ω → Fin 2 × Fin 2}
 
--- The shape is positive.
-theorem shape_pos (h : IsGammaChiasmaModel v T C G P) : 0 < v :=
-  lt_of_lt_of_le one_pos h.one_le_shape
-
 -- The model lives on a probability space.
 theorem isProbabilityMeasure (h : IsGammaChiasmaModel v T C G P) : IsProbabilityMeasure P :=
   h.hasLaw_product.isProbabilityMeasure
@@ -264,7 +260,7 @@ theorem morgan_calibration (h : IsGammaChiasmaModel v T C G P) (ℓ : ℝ≥0) (
       (∀ i, P {ω | involves C c i ω = true} = 2⁻¹) ∧ iIndepFun (involves C c) P ∧
       IndepFun (fun ω t ↦ PoissonProcess.count T t ω) (fun ω i ↦ involves C c i ω) P ∧
       ∫⁻ ω, (crossoverCount T C c ℓ ω : ℝ≥0∞) ∂P = ℓ := by
-  have hv := h.shape_pos
+  have hv : 0 < v := lt_of_lt_of_le one_pos h.one_le_shape
   have := h.isProbabilityMeasure
   have hm := lintegral_ofReal_gammaMeasure_two_mul hv
   -- Two chiasmata per Morgan.
@@ -310,7 +306,7 @@ theorem interference_parameter (h : IsGammaChiasmaModel v T C G P) (n : ℕ) :
       √(Var[T (n + 1); P]) / P[T (n + 1)] = v ^ (-(1 / 2) : ℝ) ∧
       (v = 1 → HasLaw (T (n + 1)) (expMeasure 2) P) ∧
       (1 < v → √(Var[T (n + 1); P]) / P[T (n + 1)] < 1) := by
-  have hv := h.shape_pos
+  have hv : 0 < v := lt_of_lt_of_le one_pos h.one_le_shape
   have hlaw := h.hasLaw_interChiasma n
   have hmean : P[T (n + 1)] = 1 / 2 := by
     rw [hlaw.integral_eq, integral_id_gammaMeasure_two_mul hv]
