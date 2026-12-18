@@ -10,7 +10,9 @@ module
 
 public import Domains.Biology.StatisticalGenetics.GenomicPrediction
 public import Domains.Biology.StatisticalGenetics.LDScoreLiability
+public import MathlibExt.Probability.Quantile
 public import Mathlib.MeasureTheory.Integral.Prod
+public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
 # Variance explained by a cross-trait polygenic score
@@ -44,8 +46,9 @@ independent target sample, where the score predicts a second trait
   `R² = m σ₁₂² / ((σ₁² + 1 / n₁) Var(Y₂))`; for the same standardized trait (`σ₁₂ = σ₁²`,
   `Var(Y₂) = 1`) `R² = h⁴ / (h² + m / n₁) = h² · n₁ h² / (n₁ h² + m)`, which is `h²` times the
   squared accuracy `PRSModel.accuracySq` of the first trait's model
-  (`PRSModel.accuracySq_eq_of_s2`); `R²` is unchanged when every estimate is multiplied by one
-  nonzero factor `A`; and the mean squared error `M(A) = ∫ (A β̂ k - β k)²` satisfies
+  (`PRSModel.accuracySq_eq_of_s2`); `R²`, and with it the power of the association test
+  (`associationPower`), is unchanged when every estimate is multiplied by one nonzero factor `A`;
+  and the mean squared error `M(A) = ∫ (A β̂ k - β k)²` satisfies
   `M(A) - M(1) = (A - 1) ((A + 1) (σ₁² + 1 / n₁) - 2 σ₁²)`, decreases exactly for
   `(σ₁² - 1 / n₁) / (σ₁² + 1 / n₁) < A < 1`, is smallest at `A = σ₁² / (σ₁² + 1 / n₁)` with
   value `σ₁² (1 / n₁) / (σ₁² + 1 / n₁)`, and `M(2) - M(1) = σ₁² + 3 / n₁`.
@@ -56,9 +59,12 @@ independent target sample, where the score predicts a second trait
 square-integrable mean-zero weights: by Fubini's theorem and
 `GenomicPrediction.integral_score_mul_score`, the inner integral over the target sample is the
 dot product of the weights, so `Var(Ŝ)` is `𝔼[β̂ᵀ β̂]`, given by `PRSModel.integral_betaHat_sq`.
-The cross term of the error vanishes because `𝔼[β̂ k] = 0`. The power of the association test of
-the score and the reading of the factor `σ₁² / (σ₁² + 1 / n₁)` as a posterior mean under a normal
-prior are not treated here.
+The cross term of the error vanishes because `𝔼[β̂ k] = 0`. Under the product law the moment
+formulas hold exactly; the cited paper states them as approximations for finitely many markers
+that become equalities as the number of markers grows. The power of the association test
+(`associationPower`) depends on the score only through `R²`. The factor `σ₁² / (σ₁² + 1 / n₁)`
+minimizes the mean squared error; that it is the posterior-mean factor under a normal prior, as
+in the cited paper, is not treated here.
 
 ## References
 
@@ -91,8 +97,10 @@ effects and errors have mean zero, these integrals are variances and covariances
 
 Source: introduced here, for the quantitative model of
 [F. Dudbridge, *Power and Predictive Accuracy of Polygenic Risk Scores* (Methods, Quantitative
-model)][dudbridge2013power], in which the effects are random over markers and the effects on the
-first trait are estimated in a training sample. -/
+model and Linear regression)][dudbridge2013power], in which the effects of each marker on the two
+traits are random over markers with mean zero, variances $\sigma_1^2$, $\sigma_2^2$ and covariance
+$\sigma_{12}$, and their estimates on the first trait have sampling errors of variance
+approximately $1/n_1$ that are uncorrelated with the effects. -/
 structure CrossTraitPRSModel (μ : Measure Ω) (m : ℕ) extends PRSModel μ m where
   /-- The cross moment `σ₁₂` of the effects of one marker on the two traits. -/
   sigma12 : ℝ
@@ -111,11 +119,28 @@ $\Omega$ (the weights) and $x_1, \dots, x_m$ on a set $\Xi$ (the genotypes of a 
 individual), the function $(\omega, \xi) \mapsto \sum_{k=1}^m w_k(\omega)\, x_k(\xi)$ on
 $\Omega \times \Xi$.
 
-Source: introduced here, for the polygenic score of
+Source: introduced here, for the polygenic score $\sum_i \hat\beta_{i1} G_i$ of
 [F. Dudbridge, *Power and Predictive Accuracy of Polygenic Risk Scores* (Methods, Quantitative
 model)][dudbridge2013power], whose weights are the effects estimated in the training sample. -/
 def polygenicScore (w : Fin m → Ω → ℝ) (x : Fin m → Ξ → ℝ) (z : Ω × Ξ) : ℝ :=
   ∑ k, w k z.1 * x k z.2
+
+/-- **Asymptotic power of the association test of a score.** For a natural number $n_2$ (the size
+of the target sample) and real numbers $\alpha$ (the significance level) and $R^2$ (the
+coefficient of determination of the score on the trait), the value
+$1 - \Phi(\Phi^{-1}(1 - \alpha/2) - \sqrt{\lambda}) + \Phi(\Phi^{-1}(\alpha/2) - \sqrt{\lambda})$
+with $\lambda = n_2 R^2/(1 - R^2)$, where $\Phi$ is the standard normal distribution function and
+$\Phi^{-1}(u)$ is its quantile $\inf \lbrace x : u \le \Phi(x) \rbrace$ for $0 < u < 1$ and $0$
+otherwise; $x/0$ is read as $0$ and the square root of a negative number as $0$.
+
+Source: [F. Dudbridge, *Power and Predictive Accuracy of Polygenic Risk Scores* (Results,
+Analytic power and accuracy, (4) and (5))][dudbridge2013power], where $\lambda$ is the
+noncentrality of the one-degree-of-freedom chi-squared test of association of the score with the
+trait in a target sample of size $n_2$ and the value is the power of its two-tailed test at level
+$\alpha$. -/
+noncomputable def associationPower (n₂ : ℕ) (α R2 : ℝ) : ℝ :=
+  1 - cdf (gaussianReal 0 1) (cdfQuantile (gaussianReal 0 1) (1 - α / 2) - √(n₂ * R2 / (1 - R2))) +
+    cdf (gaussianReal 0 1) (cdfQuantile (gaussianReal 0 1) (α / 2) - √(n₂ * R2 / (1 - R2)))
 
 /-! ### Moments of a score under the product law -/
 
@@ -144,8 +169,8 @@ theorem integral_polygenicScore [IsFiniteMeasure μ] [IsFiniteMeasure ν] {w : F
     ((hw k).integrable one_le_two).mul_prod ((hx k).integrable one_le_two)]
   exact Finset.sum_congr rfl fun k _ => integral_prod_mul (w k) (x k)
 
-/-- For square-integrable mean-zero weights and target genotypes with `∫ x j x k = [j = k]`, the
-variance of the score under the product law is `∫ ∑ k, w k ²`. -/
+-- For square-integrable mean-zero weights and target genotypes with `∫ x j x k = [j = k]`, the
+-- variance of the score under the product law is `∫ ∑ k, w k ²`.
 theorem variance_polygenicScore [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {w : Fin m → Ω → ℝ} {x : Fin m → Ξ → ℝ} (hw : ∀ k, MemLp (w k) 2 μ)
     (hw0 : ∀ k, ∫ ω, w k ω ∂μ = 0) (hx : ∀ k, MemLp (x k) 2 ν)
@@ -159,9 +184,9 @@ theorem variance_polygenicScore [IsProbabilityMeasure μ] [IsProbabilityMeasure 
   simp only [polygenicScore, sq]
   exact integral_score_mul_score x hx hxx (fun k => w k ω) (fun k => w k ω)
 
-/-- For square-integrable weights `w` with mean zero and `w'`, target genotypes with
-`∫ x j x k = [j = k]` and a square-integrable target error `e`, the covariance under the
-product law of the score of `w` and the trait `∑ k, w' k x k + e` is `∫ ∑ k, w k w' k`. -/
+-- For square-integrable weights `w` with mean zero and `w'`, target genotypes with
+-- `∫ x j x k = [j = k]` and a square-integrable target error `e`, the covariance under the
+-- product law of the score of `w` and the trait `∑ k, w' k x k + e` is `∫ ∑ k, w k w' k`.
 theorem covariance_polygenicScore [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     {w w' : Fin m → Ω → ℝ} {x : Fin m → Ξ → ℝ} {e : Ξ → ℝ} (hw : ∀ k, MemLp (w k) 2 μ)
     (hw0 : ∀ k, ∫ ω, w k ω ∂μ = 0) (hw' : ∀ k, MemLp (w' k) 2 μ) (hx : ∀ k, MemLp (x k) 2 ν)
@@ -217,8 +242,8 @@ private theorem corrSq_const_mul_left {α : Type*} {mα : MeasurableSpace α} (�
   rw [corrSq, corrSq, covariance_const_mul_left, variance_const_mul, mul_pow, mul_assoc,
     mul_div_mul_left _ _ (pow_ne_zero 2 hA)]
 
-/-- For an effect-estimate model, a real factor `A` and a marker `k`,
-`∫ (A β̂ k - β k)² = (A - 1)² (h² / m) + A² s²`. -/
+-- For an effect-estimate model, a real factor `A` and a marker `k`,
+-- `∫ (A β̂ k - β k)² = (A - 1)² (h² / m) + A² s²`.
 theorem integral_mul_betaHat_sub_beta_sq {μ : Measure Ω} (P : PRSModel μ m) (A : ℝ)
     (k : Fin m) :
     ∫ ω, (A * P.betaHat k ω - P.beta k ω) ^ 2 ∂μ = (A - 1) ^ 2 * (P.h2 / m) + A ^ 2 * P.s2 := by
@@ -323,17 +348,25 @@ $0$ when the denominator is $0$. Then:
    $r_g^2$ is the squared accuracy of the effect-estimate model of the first trait (the effects
    $\beta_k$ and errors $e_k$);
 3. for every real $A \ne 0$, the score $\sum_k A\hat\beta_k(\omega) x_k(\xi)$ has the same $R^2$
-   with $Y_2$ as $\hat S$;
+   with $Y_2$ as $\hat S$, and the same asymptotic power
+   $1 - \Phi(c_+ - \sqrt{\lambda}) + \Phi(c_- - \sqrt{\lambda})$ of the association test for every
+   target sample size $n_2$ and level $\alpha$, where $c_+ = \Phi^{-1}(1 - \alpha/2)$,
+   $c_- = \Phi^{-1}(\alpha/2)$ and $\lambda = n_2 R^2/(1 - R^2)$ ($\Phi$ the standard normal
+   distribution function, $\Phi^{-1}(u)$ its quantile for $0 < u < 1$ and $0$ otherwise, $x/0$ and
+   the square root of a negative number read as $0$);
 4. for every $k$, writing $M(A) = \int (A\hat\beta_k - \beta_k)^2 \, d\mu$ for real $A$ and
    $A^* = \sigma_1^2/(\sigma_1^2 + 1/n_1)$: $M(A) - M(1) = (A - 1)((A + 1)(\sigma_1^2 + 1/n_1) -
    2\sigma_1^2)$ for every $A$; $M(A) < M(1)$ if and only if
    $(\sigma_1^2 - 1/n_1)/(\sigma_1^2 + 1/n_1) < A < 1$; $M(A^*) \le M(A)$ for every $A$;
    $M(A^*) = \sigma_1^2 (1/n_1)/(\sigma_1^2 + 1/n_1)$; and $M(2) - M(1) = \sigma_1^2 + 3/n_1$.
 
-Source: [F. Dudbridge, *Power and Predictive Accuracy of Polygenic Risk Scores* (Methods,
-Quantitative model and Shrinkage estimation)][dudbridge2013power], stated there for independent
-standardised markers, effects that are random over markers and an independent target sample;
-the comparison of mean squared errors for a general factor $A$ in claim 4 is derived here. -/
+Source: [F. Dudbridge, *Power and Predictive Accuracy of Polygenic Risk Scores* (Results, (2),
+(4) and (5); Methods, Quantitative model, (7), Linear regression and Shrinkage
+estimation)][dudbridge2013power], where the markers are independent and standardised, the effects
+are random over markers with mean zero, the estimation errors have variance approximately
+$1/n_1$, and the moment formulas of (7) are stated as approximations for finitely many markers
+that become equalities as the number of markers grows; the per-marker mean squared errors of
+claim 4 are derived here. -/
 theorem corrSq_polygenicScore_of_s2 [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hm : m ≠ 0) {n₁ : ℕ} (hn₁ : n₁ ≠ 0) (hs : D.s2 = 1 / n₁)
     (hmean : ∀ k, ∫ ω, D.betaHat k ω ∂μ = 0) {x : Fin m → Ξ → ℝ} (hx : ∀ k, MemLp (x k) 2 ν)
@@ -356,7 +389,12 @@ theorem corrSq_polygenicScore_of_s2 [IsProbabilityMeasure μ] [IsProbabilityMeas
       corrSq (μ.prod ν) (polygenicScore (fun k ω => A * D.betaHat k ω) x)
           (fun z => polygenicScore D.beta2 x z + e z.2) =
         corrSq (μ.prod ν) (polygenicScore D.betaHat x)
-          (fun z => polygenicScore D.beta2 x z + e z.2)) ∧
+          (fun z => polygenicScore D.beta2 x z + e z.2) ∧
+      ∀ (n₂ : ℕ) (α : ℝ), associationPower n₂ α (corrSq (μ.prod ν)
+          (polygenicScore (fun k ω => A * D.betaHat k ω) x)
+          (fun z => polygenicScore D.beta2 x z + e z.2)) =
+        associationPower n₂ α (corrSq (μ.prod ν) (polygenicScore D.betaHat x)
+          (fun z => polygenicScore D.beta2 x z + e z.2))) ∧
     ∀ k : Fin m,
       (∀ A : ℝ, ∫ ω, (A * D.betaHat k ω - D.beta k ω) ^ 2 ∂μ -
           ∫ ω, (D.betaHat k ω - D.beta k ω) ^ 2 ∂μ =
@@ -410,7 +448,10 @@ theorem corrSq_polygenicScore_of_s2 [IsProbabilityMeasure μ] [IsProbabilityMeas
     · rw [hR, h1, hacc]
       field_simp
   · intro A hA
-    rw [polygenicScore_const_mul, corrSq_const_mul_left _ hA]
+    have h := corrSq_const_mul_left (μ.prod ν) hA (polygenicScore D.betaHat x)
+      (fun z => polygenicScore D.beta2 x z + e z.2)
+    rw [← polygenicScore_const_mul] at h
+    exact ⟨h, fun n₂ α => by rw [h]⟩
   · intro k
     refine ⟨fun A => ?_, fun A => ?_, fun A => ?_, ?_, ?_⟩
     · rw [hM, hM1]
