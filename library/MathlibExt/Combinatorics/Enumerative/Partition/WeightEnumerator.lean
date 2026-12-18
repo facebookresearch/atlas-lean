@@ -16,10 +16,11 @@ public import Mathlib.SetTheory.Cardinal.Finite
 # Weight enumerators
 
 The weight enumerator of a weight map `w : α → ℕ` is the integer power series whose coefficient
-of `X ^ n` counts the elements of weight `n`. When every fiber of `w` is finite, the weight
-enumerator of a sum of weights on a product is the product of the weight enumerators, the weight
-enumerator of a disjoint union is their sum, and adding a constant `k` to the weight multiplies
-the weight enumerator by `X ^ k`.
+of `X ^ n` is the number of elements of weight `n` when there are finitely many of them, and `0`
+otherwise. When both weight maps have finite fibers, the weight enumerator of a sum of weights on
+a product is the product of their weight enumerators, and the weight enumerator of a disjoint
+union is their sum. Adding a constant `k` to the weight multiplies the weight enumerator by
+`X ^ k`, with no finiteness condition.
 -/
 
 namespace MetaMathlibExt.WeightEnumerator
