@@ -233,7 +233,9 @@ private lemma fareySeq_length_eq {N : ℕ} (hN : 1 ≤ N) :
 
 private lemma fareySeq_strictMono (N : ℕ) : StrictMono (Farey.fareySeq N).get := by
   intro i j hij
-  exact (List.pairwise_iff_get.mp (Farey.fareySeq_sorted N).pairwise) i j hij
+  have hle := (List.pairwise_iff_get.mp ((Farey.fareyFinset N).pairwise_sort (· ≤ ·))) i j hij
+  have hne := (List.pairwise_iff_get.mp ((Farey.fareyFinset N).sort_nodup (· ≤ ·))) i j hij
+  exact lt_of_le_of_ne hle hne
 
 private lemma fareySeq_get_zero {N : ℕ} (hN : 1 ≤ N) :
     (Farey.fareySeq N).get ⟨0, by rw [fareySeq_length_eq hN]; omega⟩ = 0 := by
