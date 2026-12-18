@@ -9,6 +9,8 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.MachineLearning.Classification.LogisticGradientFlow
+public import CSLibExt.MachineLearning.Discriminative.LogisticRegression
+public import MathlibExt.Analysis.SpecialFunctions.Softplus
 
 /-!
 # Tests for the gradient flow of the empirical logistic loss
@@ -83,5 +85,28 @@ example (X : Matrix (Fin 2) (Fin 3) ℝ) (y : Fin 2 → ℝ) (w₀ : EuclideanSp
 example (X : Matrix (Fin 2) (Fin 3) ℝ) (y : Fin 2 → ℝ) (w₀ : EuclideanSpace ℝ (Fin 3)) :
     ContDiff ℝ 1 (logisticGradientFlow X y w₀) :=
   contDiff_logisticGradientFlow X y w₀
+
+/-- The logistic loss `ℓ(z) = log (1 + exp (-z))` is `main`'s softplus at `-z` and `main`'s log-loss
+of the label `true` at `z`. -/
+example (z : ℝ) : Real.log (1 + Real.exp (-z)) = Real.softplus (-z) ∧
+    Real.log (1 + Real.exp (-z)) = Cslib.MachineLearning.LogisticRegression.logLoss true z := by
+  refine ⟨rfl, ?_⟩
+  have h : 1 + Real.exp z = Real.exp z * (1 + Real.exp (-z)) := by
+    rw [mul_add, mul_one, ← Real.exp_add, add_neg_cancel, Real.exp_zero, add_comm]
+  simp only [Cslib.MachineLearning.LogisticRegression.logLoss,
+    Cslib.MachineLearning.LogisticRegression.ind, ite_true, one_mul, Real.softplus]
+  rw [h, Real.log_mul (Real.exp_pos z).ne' (by positivity), Real.log_exp]
+  ring
+
+/-- With Boolean labels `Y`, `main`'s empirical logistic risk is the loss with the labels
+`ind (Y k)`, which are `(1 + yₖ) / 2` for `yₖ = 1` when `Y k` holds and `yₖ = -1` otherwise. -/
+example (X : Matrix (Fin 2) (Fin 3) ℝ) (Y : Fin 2 → Bool) (w : Fin 3 → ℝ) :
+    Cslib.MachineLearning.LogisticRegression.risk X Y w =
+      logisticNLL X (fun k => Cslib.MachineLearning.LogisticRegression.ind (Y k)) w := by
+  unfold Cslib.MachineLearning.LogisticRegression.risk
+    Cslib.MachineLearning.LogisticRegression.logLoss logisticNLL
+  refine Finset.sum_congr rfl fun k _ => ?_
+  rw [dotProduct_comm]
+  rfl
 
 end CSLibExtTest.MachineLearning.LogisticGradientFlow

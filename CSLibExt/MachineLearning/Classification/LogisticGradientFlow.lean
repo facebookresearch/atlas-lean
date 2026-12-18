@@ -13,6 +13,7 @@ public import MathlibExt.Analysis.ODE.MaximalSolution
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.PiL2
+import MathlibExt.Probability.Statistics.GLM.Canonical
 import MathlibExt.Probability.Statistics.LogisticRegression
 import Mathlib.Analysis.CStarAlgebra.Matrix
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
@@ -56,9 +57,31 @@ flow is the solution of `ẇ = -∇L(w)` with `w(0) = w₀`.
 The labels are any real numbers, mapped to `(1 + yᵢ) / 2`. For labels in `{-1, 1}` this is the
 empirical logistic loss of the source; for other labels it is still a smooth convex function with
 the same Hessian, so the flow and the Hessian and Lipschitz bounds hold as stated. The flow is
-defined at all real times; only `t ≥ 0` is the gradient flow of the source. The gradient formula
-and the Lipschitz bound reuse `MathlibExt.Probability.Statistics.LogisticRegression`, whose
-`logisticNLL` is the same function as `Cslib.MachineLearning.LogisticSVM.logisticNLL`.
+defined at all real times; only `t ≥ 0` is the gradient flow of the source.
+
+## Relation to `main`
+
+* The loss is `Cslib.MachineLearning.LogisticSVM.logisticNLL`. `main` has the same function as
+  `MathlibExt.Probability.Statistics.LogisticRegression.logisticNLL` (equal by a private lemma
+  here), whose `gradient_logisticNLL`, `lipschitzWith_gradient_logisticNLL` and
+  `logisticNLL_eq_sum_margin_loss` give the gradient formula, the Lipschitz bound and the margin
+  form here; as `Cslib.MachineLearning.LogisticRegression.risk X Y` for Boolean labels `Y`, the
+  loss with the labels `LogisticRegression.ind (Y k)`; and, up to sign, as
+  `MathlibExt.Probability.Statistics.GLM.logisticLogLik` (`logisticNLL_eq_neg_logisticLogLik`).
+* The logistic loss `ℓ(z) = log (1 + exp (-z))` is `Real.softplus (-z)` and
+  `Cslib.MachineLearning.LogisticRegression.logLoss true z`; the tests prove both identities and
+  the one with `risk`. The statements keep the source's formula.
+* The derivative of softplus is `Cslib.MachineLearning.LogisticSVM.hasDerivAt_log_one_add_exp`,
+  also stated as `Real.hasDerivAt_softplus` and
+  `MathlibExt.Probability.Statistics.GLM.hasDerivAt_log_one_add_exp`. The Hessian bounds use
+  `MathlibExt.Probability.Statistics.GLM.sigmoid_mul_one_sub_pos`; the bound
+  `σ(t) (1 - σ(t)) ≤ 1/4` is private in `MathlibExt.Probability.Statistics.LogisticRegression`, so
+  it is proved again here.
+* `main` defines no gradient flow of a function on `ℝ^d`;
+  `Cslib.MachineLearning.NeuralTangentKernel` takes a trajectory that solves a gradient-flow
+  equation as a hypothesis. Solutions exist by
+  `MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz` and are
+  unique on `[0, ∞)` by Mathlib's `ODE_solution_unique_of_mem_Icc_right`.
 
 ## References
 
@@ -270,7 +293,7 @@ theorem inner_fderiv_gradient_logisticNLL_bounds (X : Matrix (Fin n) (Fin d) ℝ
   have hb : ∀ t : ℝ, 0 ≤ Real.sigmoid t * (1 - Real.sigmoid t) ∧
       Real.sigmoid t * (1 - Real.sigmoid t) ≤ 1 / 4 := by
     intro t
-    refine ⟨mul_nonneg (Real.sigmoid_nonneg t) (by linarith [Real.sigmoid_le_one t]), ?_⟩
+    refine ⟨(MathlibExt.Probability.Statistics.GLM.sigmoid_mul_one_sub_pos t).le, ?_⟩
     nlinarith [sq_nonneg (Real.sigmoid t - 1 / 2)]
   refine ⟨Finset.sum_nonneg fun i _ => mul_nonneg (hb _).1 (sq_nonneg _), ?_⟩
   rw [Finset.sum_div]
