@@ -31,8 +31,11 @@ $p_i=0$ wherever $d_i<0$. A column strategy $q$ is optimal exactly when $q_i=0$ 
 $d_i>0$. Neither player faces a support restriction at a zero diagonal entry.
 
 Source: Haolin Liu, open preprint [arXiv:2012.01269v1](https://arxiv.org/pdf/2012.01269v1),
-2 December 2020,
-§4, Lemmas 2–3 and Theorem 1, pp. 2–3 (diagonal-game setting and zero-value case). -/
+2 December 2020, §4, pp. 2–3: Lemmas 2–3 and Theorem 1, value clause (1), for the value zero;
+Lemma 2 for the row player's necessary condition ($p_i=0$ wherever $d_i<0$). The converses, the
+column-player characterization and the remark on zero entries are derived here. Theorem 1,
+strategy clause (1), puts the column player's zero entries at the negative diagonal entries as
+well; the correct condition, proved here, is at the positive entries. -/
 theorem zero_value_and_supports (d : Fin n → ℝ) (hpos : ∃ i, 0 ≤ d i) (hneg : ∃ j, d j ≤ 0) :
     matrixGameValue (diagonal d) = 0 ∧
     (∀ p : StdSimplex ℝ (Fin n), IsMaximinStrategy (diagonal d) p ↔
