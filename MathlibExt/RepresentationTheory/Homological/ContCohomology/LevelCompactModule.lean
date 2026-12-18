@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.GroupTheory.Index
 public import Mathlib.RepresentationTheory.Continuous.TopRep
 public import Mathlib.Topology.Algebra.OpenSubgroup
 import Mathlib.Tactic
@@ -26,6 +27,10 @@ subgroups `U`, `V` and all `σ ∈ G` with `V ⊆ σ U σ⁻¹` the map `A^U →
 
 In particular, for `V ⊆ U` the group `A^U` carries the subspace topology of `A^V`: the inclusion is
 a closed embedding (`TopRep.LevelCompactStructure.isClosedEmbedding_inclusion`).
+
+When `V` has finite index in `U` and `G` is a topological group, the norm map
+`N_{U/V} : A^V → A^U` (`TopRep.LevelInvariants.norm`) is continuous
+(`TopRep.LevelCompactStructure.continuous_norm`).
 
 ## Implementation notes
 
@@ -83,6 +88,45 @@ lemma subgroupInvariantsConj_apply {U V : Subgroup G} (σ : G)
     (hUV : V ≤ U.map (MulAut.conj σ).toMonoidHom) (a : subgroupInvariants A U) :
     (subgroupInvariantsConj A σ hUV a : A) = A.ρ σ a := rfl
 
+-- `A.ρ g ∘ A.ρ h = A.ρ (g * h)`, applied to an element.
+private lemma rho_mul_apply (g h : G) (x : A) : A.ρ g (A.ρ h x) = A.ρ (g * h) x := by
+  simp [map_mul]
+
+-- For `a ∈ A^V`, the element `σ a` depends only on the left coset of `σ ∈ U` modulo `V ∩ U`.
+private lemma rho_out_smul_apply {U V : Subgroup G} {a : A} (ha : a ∈ subgroupInvariants A V)
+    (x : U) (q : U ⧸ V.subgroupOf U) :
+    A.ρ ((Quotient.out (x • q) : U) : G) a = A.ρ ((x : G) * (Quotient.out q : U)) a := by
+  obtain ⟨h, hh⟩ := QuotientGroup.mk_out_eq_mul (V.subgroupOf U) (x * Quotient.out q)
+  have hq : x • q = (QuotientGroup.mk (x * Quotient.out q) : U ⧸ V.subgroupOf U) := by
+    nth_rewrite 1 [← QuotientGroup.out_eq' q]
+    rfl
+  rw [hq, hh, Subgroup.coe_mul, ← rho_mul_apply,
+    (mem_subgroupInvariants A a).1 ha _ (Subgroup.mem_subgroupOf.1 h.2), Subgroup.coe_mul]
+
+/-- The norm map `N_{U/V} : A^V → A^U`, `a ↦ ∑ σ a`, the sum over representatives `σ ∈ U` of the
+left cosets of `V ∩ U` in `U` (Mathlib's `V.subgroupOf U`), for subgroups `U` and `V` of `G` such
+that `V ∩ U` has finite index in `U`. For `V ⊆ U` it is the usual norm map from `A^V` to `A^U`. -/
+noncomputable def subgroupInvariantsNorm (U V : Subgroup G) [(V.subgroupOf U).FiniteIndex] :
+    subgroupInvariants A V →+ subgroupInvariants A U :=
+  letI : Fintype (U ⧸ V.subgroupOf U) := Fintype.ofFinite _
+  { toFun a := ⟨∑ q : U ⧸ V.subgroupOf U, A.ρ ((Quotient.out q : U) : G) a,
+      (mem_subgroupInvariants A _).2 fun x hx ↦ by
+        rw [map_sum]
+        simp_rw [rho_mul_apply]
+        conv_rhs => rw [← Equiv.sum_comp (MulAction.toPerm (⟨x, hx⟩ : U))]
+        refine Finset.sum_congr rfl fun q _ ↦ ?_
+        rw [MulAction.toPerm_apply, rho_out_smul_apply A a.2]⟩
+    map_zero' := Subtype.ext (by simp)
+    map_add' a b := Subtype.ext (by simp [Finset.sum_add_distrib]) }
+
+/-- The norm map is the sum of the translates of `a` by representatives of the left cosets. -/
+lemma coe_subgroupInvariantsNorm (U V : Subgroup G) [(V.subgroupOf U).FiniteIndex]
+    (a : subgroupInvariants A V) :
+    letI : Fintype (U ⧸ V.subgroupOf U) := Fintype.ofFinite _
+    (subgroupInvariantsNorm A U V a : A) =
+      ∑ q : U ⧸ V.subgroupOf U, A.ρ ((Quotient.out q : U) : G) a :=
+  rfl
+
 variable [TopologicalSpace G]
 
 /-- The invariants `A^U` of an open subgroup `U`, as a type without a topology of its own. It
@@ -103,6 +147,14 @@ def LevelInvariants.conj {U V : OpenSubgroup G} (σ : G)
 def LevelInvariants.inclusion {U V : OpenSubgroup G} (hVU : (V : Subgroup G) ≤ U) :
     LevelInvariants A U →+ LevelInvariants A V :=
   AddSubgroup.inclusion (subgroupInvariants_anti A hVU)
+
+/-- The norm map `N_{U/V} : A^V → A^U`, `a ↦ ∑ σ a` over representatives `σ` of the left cosets of
+`V ∩ U` in `U`, for open subgroups `U` and `V` with `V ∩ U` of finite index in `U`
+(`TopRep.subgroupInvariantsNorm`). -/
+noncomputable def LevelInvariants.norm (U V : OpenSubgroup G)
+    [((V : Subgroup G).subgroupOf U).FiniteIndex] :
+    LevelInvariants A V →+ LevelInvariants A U :=
+  subgroupInvariantsNorm A U V
 
 /-- A level-compact structure on a discrete `G`-module `A`, as on the blueprint page
 "Level-compact modules": for each open subgroup `U` of `G`, a compact group topology on the
@@ -143,5 +195,70 @@ theorem LevelCompactStructure.isClosedEmbedding_inclusion (S : LevelCompactStruc
     change x = A.ρ 1 x
     simp
   exact hcont.isClosedEmbedding (AddSubgroup.inclusion_injective _)
+
+/-- **The norm map of a level-compact module is continuous.** Let `G` be a topological group, `A`
+a discrete `G`-module with a level-compact structure `S`, and `V ⊆ U` open subgroups of `G` with
+`V` of finite index in `U`. Then the norm map `N_{U/V} : A^V → A^U`, `a ↦ ∑ σ a` over
+representatives `σ` of the left cosets of `V` in `U`, is continuous for the topologies of `S`.
+
+Source: J. Neukirch, A. Schmidt and K. Wingberg, *Cohomology of Number Fields*, 2nd ed., electronic
+edition, version 2.3 (May 2020), <https://www.mathi.uni-heidelberg.de/~schmidt/NSW2e/>, Chapter I,
+§9, the remark after Definition (1.9.10), p. 91, which states that for open subgroups `V ⊆ U` of a
+profinite group the norm map from `A^V` to `A^U` of a level-compact module is continuous.
+
+The finite-index hypothesis in place of profiniteness, and the proof (the norm, followed by the
+closed embedding `A^U → A^W` for the open subgroup `W` of elements lying in every conjugate
+`σ V σ⁻¹`, is a finite sum of the continuous maps `σ : A^V → A^W`), are derived here. -/
+theorem LevelCompactStructure.continuous_norm [IsTopologicalGroup G]
+    (S : LevelCompactStructure A) {U V : OpenSubgroup G} (hVU : (V : Subgroup G) ≤ U)
+    [((V : Subgroup G).subgroupOf U).FiniteIndex] :
+    letI := S.topology V
+    letI := S.topology U
+    Continuous (LevelInvariants.norm A U V) := by
+  let Q := (U : Subgroup G) ⧸ (V : Subgroup G).subgroupOf U
+  let : Fintype Q := Fintype.ofFinite Q
+  let g : Q → G := fun q ↦ ((Quotient.out q : U) : G)
+  have hcont (q : Q) : Continuous (MulAut.conj (g q)⁻¹).toMonoidHom := by
+    have : ⇑(MulAut.conj (g q)⁻¹).toMonoidHom = fun y ↦ (g q)⁻¹ * y * g q := by
+      funext y
+      simp
+    rw [this]
+    fun_prop
+  -- the open subgroup `W` of the elements lying in every conjugate `(g q) V (g q)⁻¹`
+  let W : OpenSubgroup G :=
+    { toSubgroup := ⨅ q, (V : Subgroup G).comap (MulAut.conj (g q)⁻¹).toMonoidHom
+      isOpen' := by
+        change IsOpen ((⨅ q, (V : Subgroup G).comap (MulAut.conj (g q)⁻¹).toMonoidHom :
+          Subgroup G) : Set G)
+        rw [Subgroup.coe_iInf]
+        exact isOpen_iInter_of_finite fun q ↦ (V.comap _ (hcont q)).isOpen }
+  have hW (q : Q) : (W : Subgroup G) ≤ (V : Subgroup G).map (MulAut.conj (g q)).toMonoidHom := by
+    intro y hy
+    have hy' := Subgroup.mem_comap.1 (Subgroup.mem_iInf.1 hy q)
+    refine Subgroup.mem_map.2 ⟨_, hy', ?_⟩
+    simp [mul_assoc]
+  have hWU : (W : Subgroup G) ≤ U := by
+    intro y hy
+    let q₀ : Q := QuotientGroup.mk 1
+    have hy' := Subgroup.mem_comap.1 (Subgroup.mem_iInf.1 hy q₀)
+    have hh : g q₀ ∈ (U : Subgroup G) := (Quotient.out q₀ : U).2
+    have hy'' : y = g q₀ * (MulAut.conj (g q₀)⁻¹).toMonoidHom y * (g q₀)⁻¹ := by
+      simp [mul_assoc]
+    rw [hy'']
+    exact U.mul_mem (U.mul_mem hh (hVU hy')) (U.inv_mem hh)
+  let := S.topology U
+  let := S.topology V
+  let := S.topology W
+  have := S.isTopologicalAddGroup W
+  rw [(S.isClosedEmbedding_inclusion hWU).isEmbedding.continuous_iff]
+  have key : ⇑(LevelInvariants.inclusion A hWU) ∘ ⇑(LevelInvariants.norm A U V) =
+      fun a ↦ ∑ q, LevelInvariants.conj A (g q) (hW q) a := by
+    funext a
+    apply Subtype.ext
+    refine (coe_subgroupInvariantsNorm A U V a).trans ?_
+    exact (AddSubgroup.val_finsetSum (subgroupInvariants A W)
+      (fun q ↦ LevelInvariants.conj A (g q) (hW q) a) Finset.univ).symm
+  rw [key]
+  exact continuous_finsetSum _ fun q _ ↦ S.continuous_conj V W (g q) (hW q)
 
 end TopRep
