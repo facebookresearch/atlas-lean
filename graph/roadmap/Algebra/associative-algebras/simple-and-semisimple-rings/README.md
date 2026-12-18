@@ -41,7 +41,7 @@ $k[G]$ when $|G|$ is nonzero in $k$. Averaging a projection onto a subrepresenta
 produces a projection that respects the group action.
 
 - [Maschke averaging preserves a retraction](../../../RepresentationTheory/finite-group-representations/maschke-averaging.md)
-- [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md)
+- [Maschke's theorem](../../../RepresentationTheory/finite-group-representations/maschke-s-theorem/maschke-decomposition.md)
 - [Wedderburn decomposition of the group algebra](../../../RepresentationTheory/finite-group-representations/wedderburn-decomposition-of-the-group-algebra/README.md)
 
 ## Sources

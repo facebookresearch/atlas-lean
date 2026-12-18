@@ -8,7 +8,7 @@ $$\rho(g) = P \begin{pmatrix} \chi_1(g) & 0 \\ 0 & \chi_2(g) \end{pmatrix} P^{-1
 
 in particular $\operatorname{Tr} \rho(g) = \chi_1(g) + \chi_2(g)$ and $\det \rho(g) = \chi_1(g)\chi_2(g)$.
 
-Proof. By [Maschke's theorem](../../../../../../RepresentationTheory/finite-group-representations/maschke-decomposition.md),
+Proof. By [Maschke's theorem](../../../../../../RepresentationTheory/finite-group-representations/maschke-s-theorem/maschke-decomposition.md),
 applied to the finite group $\rho(G)$, the stable line $L_1$ has a stable complement $L_2$. A generator $v_i$ of $L_i$
 satisfies $\rho(g) v_i = \chi_i(g) v_i$ for a scalar $\chi_i(g)$, nonzero since $\rho(g)$ is invertible, and
 $g \mapsto \chi_i(g)$ is a character. The matrix $P$ with columns $v_1$, $v_2$ is invertible, as $L_1 \cap L_2 = 0$.

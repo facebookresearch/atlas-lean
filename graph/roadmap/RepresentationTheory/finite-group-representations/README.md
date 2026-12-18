@@ -19,7 +19,6 @@ Ordinary representation theory of finite groups over algebraically closed fields
 - [Maschke's theorem](maschke-s-theorem/README.md)
 - [Tannaka duality for finite groups](tannaka-duality-for-finite-groups/README.md)
 - [Dimension of an irreducible representation divides the group order](irred-dim-dvd-card.md)
-- [Maschke's theorem](maschke-decomposition.md)
 - [Maschke averaging preserves a retraction](maschke-averaging.md)
 - [Brauer's induction theorem](brauer-induction-theorem.md)
 - [The Saxl tensor-square positivity statement](staircase-specht-tensor-square.md)

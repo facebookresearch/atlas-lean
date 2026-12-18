@@ -1,14 +1,15 @@
 # Maschke's theorem
 
-Mathlib's theorem `MonoidAlgebra.Submodule.exists_isCompl`: let $k$ be a field and $G$ a group whose order is nonzero in $k$, so $G$ is finite and the characteristic of $k$ does not divide $|G|$. Then every submodule of a module over the group algebra $k[G]$ has a complementary submodule. In other words, every representation of $G$ over $k$ is semisimple.
+Every finite-dimensional complex representation of a finite group is equivalent to the direct sum of a finite family of irreducible subrepresentations; this is the main statement, `MathlibExt.GroupTheory.MaschkeDecomposition.maschke_decomposition`. Mathlib proves the underlying fact over any field in which the order of the group is nonzero, as `MonoidAlgebra.Submodule.exists_isCompl`: every submodule of a module over the group algebra $k[G]$ has a complementary submodule.
 
 ## Idea
 
-Given a subrepresentation, take any linear projection onto it and average it over the group, dividing by $|G|$. The average still restricts to the identity on the subrepresentation, and it commutes with the action of $G$; its kernel is the complement. The same averaging gives a left inverse of any injective map, which is the form proved first.
+Given a subrepresentation, take any linear projection onto it and average it over the group, dividing by $|G|$. The average still restricts to the identity on the subrepresentation, and it commutes with the action of $G$; its kernel is a complementary subrepresentation. Splitting off complements repeatedly, in finite dimension, ends with a direct sum of irreducible pieces.
 
 ## Statements
 
-- [Every subrepresentation has a complement](complements-of-subrepresentations.md): the main statement, `MonoidAlgebra.Submodule.exists_isCompl`.
+- [Maschke's theorem](maschke-decomposition.md): the main statement, `MathlibExt.GroupTheory.MaschkeDecomposition.maschke_decomposition`.
+- [Every subrepresentation has a complement](complements-of-subrepresentations.md): Mathlib's form over any field where the group order is nonzero, `MonoidAlgebra.Submodule.exists_isCompl`.
 - [Injective maps of group-algebra modules split](injective-maps-of-k-g-modules-split.md): the splitting from which the complement is built.
 
 ## In Mathlib
