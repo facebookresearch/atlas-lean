@@ -5,7 +5,9 @@ For each open set $U\subseteq\mathbb C$ there is a meromorphic function on $U$ s
 ## Depends on
 
 - [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): since $U$ is open, a boundary point lies outside $U$ but every neighborhood of it meets $U$.
-- [Meromorphic functions in the unit disc](../../geometric-function-theory/collingwood-s-problem-on-asymptotic-values/is-meromorphic-in-disc.md): meromorphy is local, so the disc description applies in a neighborhood of each point of $U$. The function takes the sphere value $\infty$ at a pole.
+- [Isolated singularity, removable singularity, pole and essential singularity](../../cauchy-theory/isolated-singularities/isolated-singularity-and-its-types.md): poles.
+- [Meromorphic function on a region](../../cauchy-theory/isolated-singularities/meromorphic-function-on-a-region.md): $U$ need not be connected, so meromorphy on $U$ means meromorphy on each connected component of $U$, each of which is a region. The function takes the sphere value $\infty$ at a pole.
+- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the discs centered at boundary points.
 
 ## Proof depends on
 
