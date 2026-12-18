@@ -5,19 +5,28 @@ outlet. The translated runoff enters a linear reservoir there. The routing step 
 between the discharge carried into the next step and the mean discharge for this step.
 For the continuous model, see [linear reservoir with variable inflow](linear-reservoir-with-variable-inflow.md).
 
-**Definition.** Take a step of duration $\Delta t>0$ hours and a constant storage coefficient
-$R$ in the HEC-HMS calibration range $0\le R\le 150$ hours. Let $I$ be the mean inflow
-from the translation step and $O_0$ the discharge at the start, both real rates in the same
-units. The **Clark attenuation step** returns the ending discharge $O_1$ and the interval
-mean $\bar O$ given by
+**Definition.** Let $\Delta t>0$ be the duration of a step. The fixed coefficient $R\ge 0$
+has the same time unit and relates storage $S$ to outflow $O$ by $S=RO$; $R=0$ denotes
+zero storage. Let $I$ be the mean translated inflow during the step and $O_0$ the
+starting outflow iterate. Both are real rates in a common unit. The **Clark attenuation
+step** is the finite-difference update with coefficients $C_A,C_B$ below. It returns a
+signed numerical endpoint $O_1$ and an interval mean $\bar O$:
 
 $$
 C_A=\frac{\Delta t}{R+\Delta t/2},\qquad C_B=1-C_A,
 \qquad O_1=C_A I+C_B O_0,\qquad \bar O=\frac{O_0+O_1}{2}.
 $$
 
-For inflows obtained by translating one unit depth of excess rainfall, it is $\bar O$ that
-supplies the unit-hydrograph ordinate before truncation and volume adjustment.
+For the unit-response calculation, take as input an instantaneous pulse of excess rainfall
+of unit depth across the catchment. With zero initial response ($O_0=0$ on the first step),
+route the translated inflows successively, using each $O_1$ as the next $O_0$. In this
+calculation $\bar O$ is the raw unit-hydrograph ordinate, before truncation and volume
+adjustment.
+
+## Remarks
+
+The source's claims beyond the statement above. HEC-HMS limits its calibration search
+for $R$ to the interval from $0$ to $150$ hours (Table 29, “Constraints on the Search”).
 
 ## Depends on
 
