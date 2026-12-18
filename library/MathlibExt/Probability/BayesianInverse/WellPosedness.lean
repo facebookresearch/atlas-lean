@@ -72,9 +72,9 @@ noncomputable def posterior (μ₀ : Measure U) (Φ : U → ℝ) : Measure U :=
   μ₀.withDensity fun u ↦ ENNReal.ofReal (Real.exp (-Φ u) / normalizer μ₀ Φ)
 
 /-- **The posterior is a probability measure.** If the normalising constant is positive, then
-`posterior μ₀ Φ` has total mass one. Positivity of `Z = ∫ exp(-Φ) dμ₀` forces `exp(-Φ)` to be
-`μ₀`-integrable, since the integral of a non-integrable function is `0`; the source assumes
-integrability, and it is derived here. -/
+`posterior μ₀ Φ` has total mass one. The normalising constant `Z = ∫ exp(-Φ) dμ₀` is read as `0`
+when `exp(-Φ)` is not `μ₀`-integrable (`normalizer`), so `Z > 0` forces integrability; the source
+uses `0 < Z < ∞`, and integrability is derived here. -/
 theorem isProbabilityMeasure_posterior {μ₀ : Measure U} {Φ : U → ℝ}
     (hZ : 0 < normalizer μ₀ Φ) :
     IsProbabilityMeasure (posterior μ₀ Φ) := by
