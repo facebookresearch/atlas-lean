@@ -11,6 +11,8 @@ Tsitsiklis's asynchronous stochastic-approximation iteration with the boundednes
 - [Discounted TD(0) with sampled rewards and transitions converges](sampled-discounted-td0-converges.md)
 - [Linear TD(λ) with one weight update per sequence](linear-td-lambda-per-sequence-updates.md)
 - [Convergence of linear TD(λ) on absorbing Markov chains](linear-td-lambda-on-absorbing-chains.md)
+- [Synchronous speedy Q-learning](synchronous-speedy-q-learning.md)
+- [Sup-norm error bound for speedy Q-learning](speedy-q-learning-error-bound.md)
 - [Single-cue error-correction learning and zero-discount TD(0)](td0-with-zero-discount-is-error-correction-learning.md)
 - [Return-based off-policy learning](return-based-off-policy-learning/README.md)
 - [V-trace](v-trace/README.md)

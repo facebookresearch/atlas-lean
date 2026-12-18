@@ -72,11 +72,10 @@ These are defined in `MathlibExt.Dynamics.PolynomialNetworks.LinkageClass`:
 ## Not covered
 
 Terminal strong linkage classes (hypothesis 3) are not defined here, and neither conclusion of
-the deficiency-one theorem is proved: not uniqueness of positive equilibria in a
-stoichiometric compatibility class, and not existence in the weakly reversible case.
-Uniqueness needs the general kernel theory of the Laplacian of the weighted reaction digraph:
-its kernel is spanned by nonnegative vectors supported on the terminal strong linkage classes,
-one per class. The weakly reversible case has a positive kernel vector, as shown in
+the deficiency-one theorem is proved here. Uniqueness of positive equilibria in a
+stoichiometric compatibility class is proved in `Domains.Biology.Biophysics.DeficiencyOneTheorem`,
+which also defines terminal complexes. Existence in the weakly reversible case is not proved; the
+weakly reversible case has a positive kernel vector, as shown in
 `Domains.Biology.Dynamics.DeficiencyZero.Existence`.
 
 ## References

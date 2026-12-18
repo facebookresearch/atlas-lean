@@ -340,11 +340,16 @@ def fullAfterPrefix (j : OriginalCellWellOrderEnumeration.Index (P := P)) :
     Prefix O M chi (after j) :=
   ((fullHistorySections O M chi hSource hTarget).val (op j)).state j le_rfl
 
-theorem fullAfterPrefix_preserves (i j : OriginalCellWellOrderEnumeration.Index (P := P))
-    (hij : i ≤ j) :
+omit [Nonempty P] [HasPushouts C] [IsCardinalLocallyPresentable C chi] in
+/-- For a cell tree `O` on a well-founded partial order `P` in a category `C`, chosen
+lower-set colimit data `M` for `O` and a regular cardinal `chi`: in a compatible section `x` of
+original histories, for indices `i ≤ j` the AFTER state that `x` stores at `j` preserves the
+AFTER state that `x` stores at `i`. -/
+private theorem sections_state_preserves
+    (x : (historyFunctor O M chi (after (P := P)) after_monotone).sections)
+    (i j : OriginalCellWellOrderEnumeration.Index (P := P)) (hij : i ≤ j) :
     Preserves O M chi (after_monotone hij)
-      (fullAfterPrefix O M chi hSource hTarget i) (fullAfterPrefix O M chi hSource hTarget j) := by
-  let x := fullHistorySections O M chi hSource hTarget
+      ((x.val (op i)).state i le_rfl) ((x.val (op j)).state j le_rfl) := by
   have hx : (x.val (op j)).restrict O M chi (after (P := P)) after_monotone hij = x.val (op i) :=
     x.property (homOfLE hij : i ⟶ j).op
   have hs : (x.val (op j)).state i hij = (x.val (op i)).state i le_rfl :=
@@ -352,6 +357,12 @@ theorem fullAfterPrefix_preserves (i j : OriginalCellWellOrderEnumeration.Index 
   have h := (x.val (op j)).preserves i j hij le_rfl
   rw [hs] at h
   exact h
+
+theorem fullAfterPrefix_preserves (i j : OriginalCellWellOrderEnumeration.Index (P := P))
+    (hij : i ≤ j) :
+    Preserves O M chi (after_monotone hij)
+      (fullAfterPrefix O M chi hSource hTarget i) (fullAfterPrefix O M chi hSource hTarget j) :=
+  sections_state_preserves O M chi (fullHistorySections O M chi hSource hTarget) i j hij
 
 omit [Nonempty P] in
 theorem fullAfter_cover (p : P) :
@@ -461,12 +472,17 @@ theorem historyAfter_new_cell (j : OriginalCellWellOrderEnumeration.Index (P := 
   let _ : Preorder (before j) := r.ord.toPreorder
   exact successorPrefix_new_cell_full O M chi j r r.tree.lowerData
 
-theorem fullAfterPrefix_new_cell (j : OriginalCellWellOrderEnumeration.Index (P := P)) :
-    let d := fullAfterPrefix O M chi hSource hTarget j
-    letI := d.ord
-    letI : Preorder (after j) := d.ord.toPreorder
-    let a : after j := ⟨labels.symm j, by change labels (labels.symm j) ≤ j; simp⟩
-    d.tree.cell a ≫ (d.comparison.app a).right ≍ O.cell (labels.symm j) := by
+/-- Let `O` be a cell tree on a nonempty well-founded partial order `P` in a category `C` with
+pushouts that is `chi`-locally presentable for a regular cardinal `chi`, let `M` be chosen
+lower-set colimit data for `O`, and assume the source and target of every original cell are
+`chi`-presentable. Then each full AFTER prefix `fullAfterPrefix j` is the successor AFTER prefix
+`historyAfter j x` built from some compatible section `x` of histories over the indices strictly
+below `j`. -/
+private theorem fullAfterPrefix_eq_historyAfter
+    (j : OriginalCellWellOrderEnumeration.Index (P := P)) :
+    ∃ x : ((OrderHom.Subtype.val (· ∈ Set.Iio j)).monotone.functor.op ⋙
+        historyFunctor O M chi (after (P := P)) after_monotone).sections,
+      fullAfterPrefix O M chi hSource hTarget j = historyAfter O M chi hSource hTarget j x := by
   let _ := indexNonempty (P := P)
   let _ := indexWellFounded (P := P)
   let _ := indexOrderBot (P := P)
@@ -481,25 +497,22 @@ theorem fullAfterPrefix_new_cell (j : OriginalCellWellOrderEnumeration.Index (P 
       unfold fullAfterPrefix fullHistorySections
       rw [hSeed]
       exact extendedState_self O M chi hSource hTarget ⊥ _
-    rw [hs]
-    exact historyAfter_new_cell O M chi hSource hTarget ⊥ (emptyPredecessorSections O M chi)
+    exact ⟨emptyPredecessorSections O M chi, hs⟩
   | succ j hj =>
     let e := fullExtension O M chi hSource hTarget (Order.succ j)
     have hm := e.map_succ j (Order.lt_succ_of_not_isMax hj)
     simp only [homOfLE_refl, op_id] at hm
     change e.val = _ at hm
+    let prior := predecessorSections O M chi j hj
+      ((historyFunctor O M chi after after_monotone).map (homOfLE (Order.le_succ j)).op e.val)
     have hs : fullAfterPrefix O M chi hSource hTarget (Order.succ j) =
-        historyAfter O M chi hSource hTarget (Order.succ j)
-          (predecessorSections O M chi j hj
-            ((historyFunctor O M chi after after_monotone).map
-                (homOfLE (Order.le_succ j)).op e.val)) := by
+        historyAfter O M chi hSource hTarget (Order.succ j) prior := by
       unfold fullAfterPrefix
       exact (congrArg (fun H : History O M chi after after_monotone (Order.succ j) =>
           H.state (Order.succ j) le_rfl)
         ((fullHistory_value O M chi hSource hTarget (Order.succ j)).trans hm)).trans
-        (extendedState_self O M chi hSource hTarget (Order.succ j) _)
-    rw [hs]
-    exact historyAfter_new_cell O M chi hSource hTarget (Order.succ j) _
+        (extendedState_self O M chi hSource hTarget (Order.succ j) prior)
+    exact ⟨prior, hs⟩
   | isSuccLimit j hj =>
     let e := fullExtension O M chi hSource hTarget j
     have hm := e.map_limit j hj le_rfl
@@ -518,8 +531,17 @@ theorem fullAfterPrefix_new_cell (j : OriginalCellWellOrderEnumeration.Index (P 
     have hs : fullAfterPrefix O M chi hSource hTarget j =
         historyAfter O M chi hSource hTarget j prior :=
       hState.trans (extendedState_self O M chi hSource hTarget j prior)
-    rw [hs]
-    exact historyAfter_new_cell O M chi hSource hTarget j prior
+    exact ⟨prior, hs⟩
+
+theorem fullAfterPrefix_new_cell (j : OriginalCellWellOrderEnumeration.Index (P := P)) :
+    let d := fullAfterPrefix O M chi hSource hTarget j
+    letI := d.ord
+    letI : Preorder (after j) := d.ord.toPreorder
+    let a : after j := ⟨labels.symm j, by change labels (labels.symm j) ≤ j; simp⟩
+    d.tree.cell a ≫ (d.comparison.app a).right ≍ O.cell (labels.symm j) := by
+  obtain ⟨x, hx⟩ := fullAfterPrefix_eq_historyAfter O M chi hSource hTarget j
+  rw [hx]
+  exact historyAfter_new_cell O M chi hSource hTarget j x
 
 end
 
@@ -545,18 +567,9 @@ theorem fullAfterPrefix_cell_squares (j : OriginalCellWellOrderEnumeration.Index
   have hLabel : labels a.1 ≤ j := a.2
   have hPres := fullAfterPrefix_preserves O M chi hSource hTarget (labels a.1) j hLabel
   have hNew := fullAfterPrefix_new_cell O M chi hSource hTarget (labels a.1)
-  have ha : labels.symm (labels a.1) = a.1 := labels.symm_apply_apply a.1
   exact cellSquare_of_preserves O M chi hPres
     (⟨a.1, by change labels a.1 ≤ labels a.1; exact le_rfl⟩ : after (labels a.1))
-    (by
-      have ha' : (⟨labels.symm (labels a.1), by
-        change labels (labels.symm (labels a.1)) ≤ labels a.1; simp⟩ :
-          after (labels a.1)) = ⟨a.1, by change labels a.1 ≤ labels a.1; exact le_rfl⟩ :=
-        Subtype.ext ha
-      have hNew' := hNew
-      dsimp only at hNew'
-      rw [ha'] at hNew'
-      exact ha ▸ hNew')
+    hNew
 
 theorem fullOriginalPrefix_cell_squares :
     PrefixCellSquares O M chi (fullOriginalPrefix O M chi hSource hTarget) := by
@@ -655,59 +668,9 @@ theorem fullAfterPrefix_new_attaching (j : OriginalCellWellOrderEnumeration.Inde
     (letI := d.ord
      d.tree.attaching a ≫ (prefixPredecessorComparison O M chi d a).right) ≍
          O.attaching (labels.symm j) := by
-  let _ := indexNonempty (P := P)
-  let _ := indexWellFounded (P := P)
-  let _ := indexOrderBot (P := P)
-  let _ := indexSuccOrder (P := P)
-  induction j using Order.isSuccLimitRecOn with
-  | isMin j hj =>
-    obtain rfl := isMin_iff_eq_bot.1 hj
-    have hSeed := (historyInductionData O M chi hSource hTarget).sectionsMk_val_op_bot
-      (historySeed O M chi hSource hTarget)
-    have hs : fullAfterPrefix O M chi hSource hTarget ⊥ =
-        historyAfter O M chi hSource hTarget ⊥ (emptyPredecessorSections O M chi) := by
-      unfold fullAfterPrefix fullHistorySections
-      rw [hSeed]
-      exact extendedState_self O M chi hSource hTarget ⊥ _
-    rw [hs]
-    exact historyAfter_new_attaching O M chi hSource hTarget ⊥ (emptyPredecessorSections O M chi)
-  | succ j hj =>
-    let e := fullExtension O M chi hSource hTarget (Order.succ j)
-    have hm := e.map_succ j (Order.lt_succ_of_not_isMax hj)
-    simp only [homOfLE_refl, op_id] at hm
-    change e.val = _ at hm
-    have hs : fullAfterPrefix O M chi hSource hTarget (Order.succ j) =
-        historyAfter O M chi hSource hTarget (Order.succ j)
-          (predecessorSections O M chi j hj
-            ((historyFunctor O M chi after after_monotone).map
-                (homOfLE (Order.le_succ j)).op e.val)) := by
-      unfold fullAfterPrefix
-      exact (congrArg (fun H : History O M chi after after_monotone (Order.succ j) =>
-          H.state (Order.succ j) le_rfl)
-        ((fullHistory_value O M chi hSource hTarget (Order.succ j)).trans hm)).trans
-        (extendedState_self O M chi hSource hTarget (Order.succ j) _)
-    rw [hs]
-    exact historyAfter_new_attaching O M chi hSource hTarget (Order.succ j) _
-  | isSuccLimit j hj =>
-    let e := fullExtension O M chi hSource hTarget j
-    have hm := e.map_limit j hj le_rfl
-    simp only [homOfLE_refl, op_id] at hm
-    change e.val = _ at hm
-    have hState := congrArg (fun H : History O M chi after after_monotone j => H.state j le_rfl)
-      ((fullHistory_value O M chi hSource hTarget j).trans hm)
-    let prior : ((OrderHom.Subtype.val (· ∈ Set.Iio j)).monotone.functor.op ⋙
-          historyFunctor O M chi after after_monotone).sections :=
-        { val i := (historyFunctor O M chi after after_monotone).map
-            (homOfLE i.unop.2.le).op e.val
-          property := by
-            intro i k f
-            exact History.restrict_comp O M chi after after_monotone
-              (leOfHom f.unop) i.unop.2.le e.val }
-    have hs : fullAfterPrefix O M chi hSource hTarget j =
-        historyAfter O M chi hSource hTarget j prior :=
-      hState.trans (extendedState_self O M chi hSource hTarget j prior)
-    rw [hs]
-    exact historyAfter_new_attaching O M chi hSource hTarget j prior
+  obtain ⟨x, hx⟩ := fullAfterPrefix_eq_historyAfter O M chi hSource hTarget j
+  rw [hx]
+  exact historyAfter_new_attaching O M chi hSource hTarget j x
 
 
 end
@@ -734,27 +697,9 @@ theorem fullAfterPrefix_attaching_squares (j : OriginalCellWellOrderEnumeration.
   have hLabel : labels a.1 ≤ j := a.2
   have hPres := fullAfterPrefix_preserves O M chi hSource hTarget (labels a.1) j hLabel
   have hNew := fullAfterPrefix_new_attaching O M chi hSource hTarget (labels a.1)
-  have ha : labels.symm (labels a.1) = a.1 := labels.symm_apply_apply a.1
   exact attachingSquare_of_preserves O M chi _ _ hPres
     (⟨a.1, by change labels a.1 ≤ labels a.1; exact le_rfl⟩ : after (labels a.1))
-    (by
-      have ha' : (⟨labels.symm (labels a.1), by
-        change labels (labels.symm (labels a.1)) ≤ labels a.1; simp⟩ :
-          after (labels a.1)) = ⟨a.1, by change labels a.1 ≤ labels a.1; exact le_rfl⟩ :=
-        Subtype.ext ha
-      have hNew' := hNew
-      dsimp only at hNew'
-      let r := fullAfterPrefix O M chi hSource hTarget (labels a.1)
-      have step (b c : after (labels a.1)) (hbc : b = c)
-          (hb : (letI := r.ord
-            r.tree.attaching b ≫ (prefixPredecessorComparison O M chi r b).right) ≍
-                O.attaching b.1) :
-          (letI := r.ord
-           r.tree.attaching c ≫ (prefixPredecessorComparison O M chi r c).right) ≍
-               O.attaching c.1 := by
-        cases hbc
-        exact hb
-      exact step _ _ ha' hNew')
+    hNew
 
 theorem fullOriginalPrefix_attaching_squares :
     PrefixAttachingSquares O M chi (fullOriginalPrefix O M chi hSource hTarget) := by
@@ -834,14 +779,8 @@ def CompleteRefiningHistory.prefix (H : CompleteRefiningHistory O M chi)
 /-- Section compatibility retains every old field between the actual original AFTER prefixes. -/
 theorem CompleteRefiningHistory.preserves (H : CompleteRefiningHistory O M chi)
     (i j : OriginalCellWellOrderEnumeration.Index (P := P)) (hij : i ≤ j) :
-    Preserves O M chi (after_monotone hij) (H.prefix O M chi i) (H.prefix O M chi j) := by
-  have hx : (H.sections.val (op j)).restrict O M chi after after_monotone hij =
-      H.sections.val (op i) := H.sections.property (homOfLE hij : i ⟶ j).op
-  have hs : (H.sections.val (op j)).state i hij = (H.sections.val (op i)).state i le_rfl :=
-    congrArg (fun K : History O M chi after after_monotone i => K.state i le_rfl) hx
-  have h := (H.sections.val (op j)).preserves i j hij le_rfl
-  rw [hs] at h
-  exact h
+    Preserves O M chi (after_monotone hij) (H.prefix O M chi i) (H.prefix O M chi j) :=
+  sections_state_preserves O M chi H.sections i j hij
 
 variable [HasPushouts C] [IsCardinalLocallyPresentable C chi]
   (hSource : ∀ p : P, IsCardinalPresentable (s (O.label p)).left chi)

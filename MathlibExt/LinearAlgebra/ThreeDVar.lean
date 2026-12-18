@@ -72,30 +72,16 @@ theorem woodbury {n m : ℕ} (B : Matrix (Fin n) (Fin n) ℝ)
     (R : Matrix (Fin m) (Fin m) ℝ) (H : Matrix (Fin m) (Fin n) ℝ)
     (hB : B.PosDef) (hR : R.PosDef) :
     (B⁻¹ + Hᵀ * R⁻¹ * H)⁻¹ = B - B * Hᵀ * (H * B * Hᵀ + R)⁻¹ * H * B := by
-  set S : Matrix (Fin m) (Fin m) ℝ := H * B * Hᵀ + R with hSdef
-  have hSpos : S.PosDef := S_posDef B R H hB hR
-  have hBdet : IsUnit B.det := (Matrix.isUnit_iff_isUnit_det B).mp hB.isUnit
-  have hRdet : IsUnit R.det := (Matrix.isUnit_iff_isUnit_det R).mp hR.isUnit
-  have hSdet : IsUnit S.det := (Matrix.isUnit_iff_isUnit_det S).mp hSpos.isUnit
-  have hB1 : B⁻¹ * B = 1 := Matrix.nonsing_inv_mul B hBdet
-  have hR1 : R⁻¹ * R = 1 := Matrix.nonsing_inv_mul R hRdet
-  have hSS : S * S⁻¹ = 1 := Matrix.mul_nonsing_inv S hSdet
-  have hHBH : H * B * Hᵀ = S - R := by
-    rw [hSdef]
-    abel
-  have key : R⁻¹ * (H * B * Hᵀ) * S⁻¹ = R⁻¹ - S⁻¹ := by
-    rw [hHBH, mul_sub, hR1, sub_mul, mul_assoc, hSS, mul_one, one_mul]
-  have e1 : B⁻¹ * (B * Hᵀ * S⁻¹ * H * B) = Hᵀ * S⁻¹ * H * B := by
-    simp only [← Matrix.mul_assoc, hB1, Matrix.one_mul]
-  have e3 : (Hᵀ * R⁻¹ * H) * (B * Hᵀ * S⁻¹ * H * B)
-      = Hᵀ * R⁻¹ * H * B - Hᵀ * S⁻¹ * H * B := by
-    have rassoc : (Hᵀ * R⁻¹ * H) * (B * Hᵀ * S⁻¹ * H * B)
-        = Hᵀ * (R⁻¹ * (H * B * Hᵀ) * S⁻¹) * H * B := by
-      simp only [Matrix.mul_assoc]
-    rw [rassoc, key, Matrix.mul_sub, Matrix.sub_mul, Matrix.sub_mul]
-  apply Matrix.inv_eq_right_inv
-  rw [Matrix.add_mul, Matrix.mul_sub, Matrix.mul_sub, hB1, e1, e3]
-  abel
+  have hBinv : B⁻¹⁻¹ = B :=
+    Matrix.nonsing_inv_nonsing_inv B ((Matrix.isUnit_iff_isUnit_det B).mp hB.isUnit)
+  have hRinv : R⁻¹⁻¹ = R :=
+    Matrix.nonsing_inv_nonsing_inv R ((Matrix.isUnit_iff_isUnit_det R).mp hR.isUnit)
+  have hS : R⁻¹⁻¹ + H * B⁻¹⁻¹ * Hᵀ = H * B * Hᵀ + R := by
+    rw [hBinv, hRinv, add_comm]
+  have hW := Matrix.add_mul_mul_inv_eq_sub B⁻¹ Hᵀ R⁻¹ H
+    (Matrix.isUnit_nonsing_inv_iff.mpr hB.isUnit) (Matrix.isUnit_nonsing_inv_iff.mpr hR.isUnit)
+    (hS ▸ (S_posDef B R H hB hR).isUnit)
+  rw [hW, hS, hBinv]
 
 /-- For positive definite `B` and `R`, the Kalman-form point `xa = Minimizer B R H xb y`
 satisfies the normal equations `(B⁻¹ + Hᵀ R⁻¹ H) (xa - xb) = Hᵀ R⁻¹ (y - H xb)`. -/
@@ -104,51 +90,18 @@ theorem normal_equation {n m : ℕ} (B : Matrix (Fin n) (Fin n) ℝ)
     (xb : Fin n → ℝ) (y : Fin m → ℝ) (hB : B.PosDef) (hR : R.PosDef) :
     (B⁻¹ + Hᵀ * R⁻¹ * H) *ᵥ (Minimizer B R H xb y - xb) =
       Hᵀ *ᵥ (R⁻¹ *ᵥ (y - H *ᵥ xb)) := by
-  have hBdet : IsUnit B.det := (Matrix.isUnit_iff_isUnit_det B).mp hB.isUnit
-  have hRdet : IsUnit R.det := (Matrix.isUnit_iff_isUnit_det R).mp hR.isUnit
-  have hSpos : (H * B * Hᵀ + R).PosDef := S_posDef B R H hB hR
-  have hSdet : IsUnit (H * B * Hᵀ + R).det :=
-    (Matrix.isUnit_iff_isUnit_det _).mp hSpos.isUnit
-  have hB1 : B⁻¹ * B = 1 := Matrix.nonsing_inv_mul B hBdet
-  have hR1 : R⁻¹ * R = 1 := Matrix.nonsing_inv_mul R hRdet
-  have hSS : (H * B * Hᵀ + R) * (H * B * Hᵀ + R)⁻¹ = 1 :=
-    Matrix.mul_nonsing_inv _ hSdet
   unfold Minimizer
   set S : Matrix (Fin m) (Fin m) ℝ := H * B * Hᵀ + R with hSdef
-  set w : Fin m → ℝ := y - H *ᵥ xb with hwdef
-  have hmin : (xb + B *ᵥ (Hᵀ *ᵥ (S⁻¹ *ᵥ w))) - xb
-      = B *ᵥ (Hᵀ *ᵥ (S⁻¹ *ᵥ w)) := by abel
-  rw [hmin]
-  have eB : ∀ v : Fin n → ℝ, B⁻¹ *ᵥ (B *ᵥ v) = v := by
-    intro v
-    rw [Matrix.mulVec_mulVec, hB1, Matrix.one_mulVec]
-  have eS : ∀ u : Fin m → ℝ, S *ᵥ (S⁻¹ *ᵥ u) = u := by
-    intro u
-    rw [Matrix.mulVec_mulVec, hSS, Matrix.one_mulVec]
-  have eR : ∀ u : Fin m → ℝ, R⁻¹ *ᵥ (R *ᵥ u) = u := by
-    intro u
-    rw [Matrix.mulVec_mulVec, hR1, Matrix.one_mulVec]
-  have key : ∀ v : Fin n → ℝ, (B⁻¹ + Hᵀ * R⁻¹ * H) *ᵥ (B *ᵥ v)
-      = v + Hᵀ *ᵥ (R⁻¹ *ᵥ (H *ᵥ (B *ᵥ v))) := by
-    intro v
-    have rassoc : (Hᵀ * R⁻¹ * H) *ᵥ (B *ᵥ v)
-        = Hᵀ *ᵥ (R⁻¹ *ᵥ (H *ᵥ (B *ᵥ v))) := by
-      simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
-    rw [Matrix.add_mulVec, eB v, rassoc]
-  have hHBH : H * B * Hᵀ = S - R := by
-    rw [hSdef]
-    abel
-  have eH : H *ᵥ (B *ᵥ (Hᵀ *ᵥ (S⁻¹ *ᵥ w))) = w - R *ᵥ (S⁻¹ *ᵥ w) := by
-    have rassoc : H *ᵥ (B *ᵥ (Hᵀ *ᵥ (S⁻¹ *ᵥ w)))
-        = (H * B * Hᵀ) *ᵥ (S⁻¹ *ᵥ w) := by
-      simp only [Matrix.mulVec_mulVec, Matrix.mul_assoc]
-    rw [rassoc, hHBH, Matrix.sub_mulVec, eS]
-  have eRw : R⁻¹ *ᵥ (w - R *ᵥ (S⁻¹ *ᵥ w)) = R⁻¹ *ᵥ w - S⁻¹ *ᵥ w := by
-    rw [Matrix.mulVec_sub, eR]
-  have hkey := key (Hᵀ *ᵥ (S⁻¹ *ᵥ w))
-  have hdist := Matrix.mulVec_sub Hᵀ (R⁻¹ *ᵥ w) (S⁻¹ *ᵥ w)
-  rw [hkey, eH, eRw, hdist]
-  abel
+  have hSdet : IsUnit S.det := (Matrix.isUnit_iff_isUnit_det S).mp (S_posDef B R H hB hR).isUnit
+  have hfac : (B⁻¹ + Hᵀ * R⁻¹ * H) * (B * Hᵀ) = (Hᵀ * R⁻¹) * S := by
+    rw [hSdef, Matrix.add_mul, Matrix.mul_add, ← Matrix.mul_assoc B⁻¹,
+      Matrix.nonsing_inv_mul B ((Matrix.isUnit_iff_isUnit_det B).mp hB.isUnit),
+      Matrix.one_mul, Matrix.nonsing_inv_mul_cancel_right R Hᵀ
+        ((Matrix.isUnit_iff_isUnit_det R).mp hR.isUnit), add_comm]
+    simp only [Matrix.mul_assoc]
+  rw [add_sub_cancel_left, Matrix.mulVec_mulVec _ B Hᵀ, Matrix.mulVec_mulVec _ _ (B * Hᵀ),
+    hfac, Matrix.mulVec_mulVec,
+    Matrix.mul_nonsing_inv_cancel_right S _ hSdet, Matrix.mulVec_mulVec]
 
 /-- For positive definite `B` and `R`, the Kalman-form point `xa = Minimizer B R H xb y` is the
 unique global minimizer of the cost `J = Cost B R H xb y`: `J(xa) ≤ J(x)` for every `x`, with
