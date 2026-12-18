@@ -86,9 +86,6 @@ noncomputable def levelSalary (f : F) (w : W) (k : ℕ) : ℝ :=
 theorem productBound_nonneg (f : F) : 0 ≤ M.productBound f :=
   sum_nonneg fun _ _ => abs_nonneg _
 
-theorem abs_product_le (f : F) (A : Finset W) : |M.product f A| ≤ M.productBound f :=
-  single_le_sum (f := fun A => |M.product f A|) (fun _ _ => abs_nonneg _) (mem_univ A)
-
 theorem le_topSalary {f : F} {w : W} {x : ℝ} (hx : x ∈ M.salaries f w) : x < M.topSalary f := by
   have h1 : |x| ≤ ∑ x ∈ M.salaries f w, |x| :=
     single_le_sum (f := fun x => |x|) (fun x _ => abs_nonneg x) hx
@@ -140,8 +137,10 @@ theorem notMem_choice {f : F} {s : W → ℝ} {w : W} (hs : M.topSalary f ≤ s 
   intro hw
   have hmax := M.choice_mem_demand f s ((M.choice f s).erase w)
   rw [← sum_erase_add _ _ hw] at hmax
-  have h1 := M.abs_product_le f (M.choice f s)
-  have h2 := M.abs_product_le f ((M.choice f s).erase w)
+  have h1 : |M.product f (M.choice f s)| ≤ M.productBound f :=
+    single_le_sum (f := fun A => |M.product f A|) (fun _ _ => abs_nonneg _) (mem_univ _)
+  have h2 : |M.product f ((M.choice f s).erase w)| ≤ M.productBound f :=
+    single_le_sum (f := fun A => |M.product f A|) (fun _ _ => abs_nonneg _) (mem_univ _)
   have h3 := le_abs_self (M.product f (M.choice f s))
   have h4 := neg_abs_le (M.product f ((M.choice f s).erase w))
   have h5 : M.topSalary f = 2 * M.productBound f + ∑ w, ∑ x ∈ M.salaries f w, |x| + 1 := rfl
