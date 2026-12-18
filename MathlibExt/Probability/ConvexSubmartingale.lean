@@ -51,6 +51,30 @@ namespace MeasureTheory
 
 variable {Ω : Type*} {m0 : MeasurableSpace Ω} {μ : Measure Ω}
 
+/-- Let $(\mathcal{F}_n)_{n \in \mathbb{N}}$ be a filtration such that $\mu$ is σ-finite on every
+σ-algebra $\mathcal{F}_n$, and let $(X_n)_{n \in \mathbb{N}}$ be a real-valued process that is
+strongly adapted to $(\mathcal{F}_n)$ with every $X_n$ integrable. Let
+$\varphi : \mathbb{R} \to \mathbb{R}$ be convex with every $\varphi(X_n)$ integrable, and suppose
+$\varphi(X_i) \le \varphi(\mu[X_j \mid \mathcal{F}_i])$ almost everywhere for all $i \le j$. Then
+$(\varphi(X_n))_{n \in \mathbb{N}}$ is a submartingale, by conditional Jensen's inequality. -/
+private theorem submartingale_comp_convex_of_le_comp_condExp
+    {ℱ : Filtration ℕ m0} {X : ℕ → Ω → ℝ} [SigmaFiniteFiltration μ ℱ]
+    (hX_adp : StronglyAdapted ℱ X) (hX_int : ∀ n, Integrable (X n) μ)
+    {φ : ℝ → ℝ} (hφ_convex : ConvexOn ℝ Set.univ φ)
+    (hφ_int : ∀ n, Integrable (fun ω => φ (X n ω)) μ)
+    (hstep : ∀ i j, i ≤ j → (fun ω => φ (X i ω)) ≤ᵐ[μ] (φ ∘ μ[X j | ℱ i])) :
+    Submartingale (fun n ω => φ (X n ω)) ℱ μ := by
+  have hφ_cont : Continuous φ :=
+    continuousOn_univ.1 (hφ_convex.continuousOn isOpen_univ)
+  refine ⟨?_, ?_, ?_⟩
+  · intro n
+    exact hφ_cont.comp_stronglyMeasurable (hX_adp n)
+  · intro i j hij
+    have hJensen : (φ ∘ μ[X j | ℱ i]) ≤ᵐ[μ] μ[φ ∘ X j | ℱ i] :=
+      hφ_convex.map_condExp_le_of_finiteDimensional (ℱ.le i) (hX_int j) (hφ_int j)
+    exact (hstep i j hij).trans hJensen
+  · exact hφ_int
+
 /-- **Convex functions of martingales are submartingales.** Let $\mu$ be a probability measure,
 let $(\mathcal{F}_n)_{n \in \mathbb{N}}$ be a filtration, and let $(X_n)_{n \in \mathbb{N}}$ be a
 real-valued martingale with respect to $(\mathcal{F}_n)$ and $\mu$. Let
@@ -66,21 +90,11 @@ theorem Martingale.submartingale_comp_convex
     {φ : ℝ → ℝ} (hφ_convex : ConvexOn ℝ Set.univ φ)
     (hφ_int : ∀ n, Integrable (fun ω => φ (X n ω)) μ) :
     Submartingale (fun n ω => φ (X n ω)) ℱ μ := by
-  have hφ_cont : Continuous φ :=
-    continuousOn_univ.1 (hφ_convex.continuousOn isOpen_univ)
-  refine ⟨?_, ?_, ?_⟩
-  · intro n
-    exact hφ_cont.comp_stronglyMeasurable (hmart.stronglyMeasurable n)
-  · intro i j hij
-    have hJensen : (φ ∘ μ[X j | ℱ i]) ≤ᵐ[μ] μ[φ ∘ X j | ℱ i] :=
-      hφ_convex.map_condExp_le_of_finiteDimensional (ℱ.le i)
-        (hmart.integrable j) (hφ_int j)
-    have hcondexp : μ[X j | ℱ i] =ᵐ[μ] X i := hmart.condExp_ae_eq hij
-    have hcomp : (fun ω => φ (X i ω)) =ᵐ[μ] (φ ∘ μ[X j | ℱ i]) := by
-      filter_upwards [hcondexp] with ω hω
-      simp [Function.comp, hω]
-    exact hcomp.le.trans hJensen
-  · exact hφ_int
+  refine submartingale_comp_convex_of_le_comp_condExp hmart.stronglyAdapted hmart.integrable
+    hφ_convex hφ_int fun i j hij => ?_
+  have hcondexp : μ[X j | ℱ i] =ᵐ[μ] X i := hmart.condExp_ae_eq hij
+  filter_upwards [hcondexp] with ω hω
+  simp [Function.comp, hω]
 
 /-- **Convex nondecreasing functions preserve submartingales.** Let $\mu$ be a probability measure,
 let $(\mathcal{F}_n)_{n \in \mathbb{N}}$ be a filtration, and let $(X_n)_{n \in \mathbb{N}}$ be a
@@ -100,21 +114,11 @@ theorem Submartingale.comp_convex_of_monotoneOn
     (hφ_mono : MonotoneOn φ Set.univ)
     (hφ_int : ∀ n, Integrable (fun ω => φ (X n ω)) μ) :
     Submartingale (fun n ω => φ (X n ω)) ℱ μ := by
-  have hφ_cont : Continuous φ :=
-    continuousOn_univ.1 (hφ_convex.continuousOn isOpen_univ)
-  refine ⟨?_, ?_, ?_⟩
-  · intro n
-    exact hφ_cont.comp_stronglyMeasurable (hsub.stronglyMeasurable n)
-  · intro i j hij
-    have hJensen : (φ ∘ μ[X j | ℱ i]) ≤ᵐ[μ] μ[φ ∘ X j | ℱ i] :=
-      hφ_convex.map_condExp_le_of_finiteDimensional (ℱ.le i)
-        (hsub.integrable j) (hφ_int j)
-    have hsub_cond : X i ≤ᵐ[μ] μ[X j | ℱ i] := hsub.2.1 i j hij
-    have hcomp : (fun ω => φ (X i ω)) ≤ᵐ[μ] (φ ∘ μ[X j | ℱ i]) := by
-      filter_upwards [hsub_cond] with ω hω
-      exact hφ_mono (Set.mem_univ _) (Set.mem_univ _) hω
-    exact hcomp.trans hJensen
-  · exact hφ_int
+  refine submartingale_comp_convex_of_le_comp_condExp hsub.stronglyAdapted hsub.integrable
+    hφ_convex hφ_int fun i j hij => ?_
+  have hsub_cond : X i ≤ᵐ[μ] μ[X j | ℱ i] := hsub.2.1 i j hij
+  filter_upwards [hsub_cond] with ω hω
+  exact hφ_mono (Set.mem_univ _) (Set.mem_univ _) hω
 
 /-- **Concave functions of martingales are supermartingales.** Let $\mu$ be a probability measure,
 let $(\mathcal{F}_n)_{n \in \mathbb{N}}$ be a filtration, and let $(X_n)_{n \in \mathbb{N}}$ be a
@@ -129,20 +133,8 @@ theorem Martingale.supermartingale_comp_concave
     {φ : ℝ → ℝ} (hφ_concave : ConcaveOn ℝ Set.univ φ)
     (hφ_int : ∀ n, Integrable (fun ω => φ (X n ω)) μ) :
     Supermartingale (fun n ω => φ (X n ω)) ℱ μ := by
-  have hφ_cont : Continuous φ :=
-    continuousOn_univ.1 (hφ_concave.continuousOn isOpen_univ)
-  refine ⟨?_, ?_, ?_⟩
-  · intro n
-    exact hφ_cont.comp_stronglyMeasurable (hmart.stronglyMeasurable n)
-  · intro i j hij
-    have hJensen : μ[φ ∘ X j | ℱ i] ≤ᵐ[μ] (φ ∘ μ[X j | ℱ i]) :=
-      hφ_concave.condExp_map_le_of_finiteDimensional (ℱ.le i)
-        (hmart.integrable j) (hφ_int j)
-    have hcondexp : μ[X j | ℱ i] =ᵐ[μ] X i := hmart.condExp_ae_eq hij
-    have hcomp : (φ ∘ μ[X j | ℱ i]) =ᵐ[μ] (fun ω => φ (X i ω)) := by
-      filter_upwards [hcondexp] with ω hω
-      simp [Function.comp, hω]
-    exact hJensen.trans hcomp.le
-  · exact hφ_int
+  have hsub : Submartingale (fun n ω => -φ (X n ω)) ℱ μ :=
+    hmart.submartingale_comp_convex hφ_concave.neg fun n => (hφ_int n).neg
+  simpa [Pi.neg_def] using hsub.neg
 
 end MeasureTheory

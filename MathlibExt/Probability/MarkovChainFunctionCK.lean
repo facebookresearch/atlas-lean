@@ -105,6 +105,15 @@ private theorem integral_bind_of_bounded {α β : Type*} [MeasurableSpace α]
     Integrable.of_bound hf.aestronglyMeasurable C (ae_of_all _ hC)
   exact Kernel.integral_comp (κ := Kernel.const Unit ν) (η := η) (a := ()) h_int
 
+/-- For a finite measure `ν`, a measurable `Y`, a Markov kernel `η` and a bounded strongly
+measurable `f`, `∫ f ∂((ν.map Y).bind η)` is the `ν`-integral of `ω ↦ ∫ y, f y ∂η (Y ω)`. -/
+private theorem integral_bind_map_of_bounded {ν : Measure Ω} [IsFiniteMeasure ν] {Y : Ω → S}
+    (hY : Measurable Y) {η : Kernel S S} [IsMarkovKernel η] {f : S → ℝ}
+    (hf : StronglyMeasurable f) {C : ℝ} (hC : ∀ y, ‖f y‖ ≤ C) :
+    ∫ y, f y ∂((ν.map Y).bind η) = ∫ ω, ∫ y, f y ∂(η (Y ω)) ∂ν := by
+  rw [integral_bind_of_bounded hf hC]
+  exact integral_map hY.aemeasurable hf.integral_kernel.aestronglyMeasurable
+
 /-- The canonical indicator formula identifies each restricted future law. -/
 private lemma map_restrict_eq_bind_pow (hMC : IsMarkovChain X ℱ κ μ)
     (m n : ℕ) {C : Set Ω} (hC : MeasurableSet[ℱ m] C) :
@@ -120,8 +129,7 @@ private lemma map_restrict_eq_bind_pow (hMC : IsMarkovChain X ℱ κ μ)
   have hI : StronglyMeasurable I := stronglyMeasurable_const.indicator hB
   have hIb : ∀ y, ‖I y‖ ≤ 1 := by
     intro y
-    classical
-    by_cases hy : y ∈ B <;> simp [I, hy]
+    simpa [I] using norm_indicator_le_norm_self (s := B) (fun _ : S => (1 : ℝ)) y
   have h_int : Integrable (I ∘ X (m + n)) μ :=
     Integrable.of_bound (hI.measurable.comp (measurable hMC (m + n))).aestronglyMeasurable
       1 (ae_of_all _ fun ω => hIb (X (m + n) ω))
@@ -134,11 +142,8 @@ private lemma map_restrict_eq_bind_pow (hMC : IsMarkovChain X ℱ κ μ)
         integral_congr_ae (ae_restrict_of_ae (hMC.condExp_indicator_eq m n hB))
     _ = ∫ ω in C, (∫ y, I y ∂(κ ^ n) (X m ω)) ∂μ := by
         simp only [I, integral_indicator_const (1 : ℝ) hB, smul_eq_mul, mul_one, Measure.real]
-    _ = ∫ x, (∫ y, I y ∂(κ ^ n) x) ∂((μ.restrict C).map (X m)) :=
-        (integral_map (measurable hMC m).aemeasurable
-          hI.integral_kernel.aestronglyMeasurable).symm
     _ = ∫ y, I y ∂(((μ.restrict C).map (X m)).bind (κ ^ n)) :=
-        (integral_bind_of_bounded hI hIb).symm
+        (integral_bind_map_of_bounded (measurable hMC m) hI hIb).symm
 
 /-- **Chapman–Kolmogorov equations for bounded measurable functions.**
 For a Markov chain `X` with transition kernel `κ`, the conditional
@@ -160,12 +165,7 @@ theorem condExp_comp_eq_integral_pow (hMC : IsMarkovChain X ℱ κ μ)
   have hg_sm : StronglyMeasurable (fun x => ∫ y, f y ∂ ((κ ^ n) x)) := hf.integral_kernel
   have hg_bdd : ∀ x, ‖∫ y, f y ∂ ((κ ^ n) x)‖ ≤ C := by
     intro x
-    calc ‖∫ y, f y ∂ ((κ ^ n) x)‖ ≤ ∫ y, ‖f y‖ ∂ ((κ ^ n) x) := norm_integral_le_integral_norm _
-      _ ≤ ∫ _, C ∂ ((κ ^ n) x) := by
-          apply integral_mono_of_nonneg (ae_of_all _ fun y => norm_nonneg _)
-          · exact integrable_const C
-          · exact ae_of_all _ hC
-      _ = C := by simp [integral_const]
+    simpa [Measure.real] using norm_integral_le_of_norm_le_const (μ := (κ ^ n) x) (ae_of_all _ hC)
   have hg_int : Integrable (fun ω => ∫ y, f y ∂ ((κ ^ n) (X m ω))) μ :=
     Integrable.of_bound (hg_sm.measurable.comp hXk).aestronglyMeasurable C
       (ae_of_all _ fun ω => hg_bdd (X m ω))
@@ -177,11 +177,8 @@ theorem condExp_comp_eq_integral_pow (hMC : IsMarkovChain X ℱ κ μ)
     exact hg_int.integrableOn
   · intro s hCs _
     calc ∫ x in s, (∫ y, f y ∂ ((κ ^ n) (X m x))) ∂μ
-        = ∫ y, (∫ z, f z ∂ ((κ ^ n) y)) ∂ ((μ.restrict s).map (X m)) := by
-          symm
-          exact integral_map (hXk.aemeasurable) hg_sm.aestronglyMeasurable
-      _ = ∫ z, f z ∂ (((μ.restrict s).map (X m)).bind (κ ^ n)) :=
-          (integral_bind_of_bounded hf hC).symm
+        = ∫ z, f z ∂ (((μ.restrict s).map (X m)).bind (κ ^ n)) :=
+          (integral_bind_map_of_bounded hXk hf hC).symm
       _ = ∫ z, f z ∂ ((μ.restrict s).map (X (m + n))) := by
           rw [map_restrict_eq_bind_pow hMC m n hCs]
       _ = ∫ x in s, (f ∘ X (m + n)) x ∂μ :=
@@ -209,10 +206,8 @@ theorem integral_comp_eq (hMC : IsMarkovChain X ℱ κ μ)
         (integral_map (measurable hMC (m + n)).aemeasurable hf.aestronglyMeasurable).symm
     _ = ∫ y, f y ∂((μ.map (X m)).bind (κ ^ n)) := by
         rw [hMC.map_eq_bind_pow m n]
-    _ = ∫ x, (∫ y, f y ∂(κ ^ n) x) ∂μ.map (X m) :=
-        integral_bind_of_bounded hf hC
     _ = ∫ ω, (∫ y, f y ∂(κ ^ n) (X m ω)) ∂μ :=
-        integral_map (measurable hMC m).aemeasurable hf.integral_kernel.aestronglyMeasurable
+        integral_bind_map_of_bounded (measurable hMC m) hf hC
 
 end IsMarkovChain
 
