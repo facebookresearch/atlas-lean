@@ -4,16 +4,14 @@ A controller maps the current state to a control vector. A plant uses both to co
 
 - [Neural-network control systems](neural-network-control-systems.md)
 - [NNCS reachability with a projection plant](projection-plant-reachability.md)
-- [NNCS reachability is undecidable even for a projection plant](projection-plant-reachability-undecidable.md)
-- [Undecidable NNCS reachability in three dimensions with six hidden layers](six-hidden-layer-reachability.md)
-- [Undecidable NNCS reachability with one hidden layer](one-hidden-layer-reachability.md)
+- [NNCS reachability in three dimensions with six hidden layers](six-hidden-layer-reachability.md)
+- [NNCS reachability with one hidden layer](one-hidden-layer-reachability.md)
+- [Undecidability questions for projection-plant reachability](projection-plant-reachability-undecidable.md)
 - [Safe-by-design models and runtime assurance](safe-models-and-runtime-assurance/README.md)
 
-## The reduction
+## Two different restrictions
 
-Schilling and Zimmermann encode a program line and two natural-number counters as a state in $\mathbb R^3$, starting at $(0,0,0)$. The instructions increment a counter, decrement it without going below zero, or jump if it is zero. Each nonhalting line has a separate part of the network. On machine configurations only the part selected by the line number performs an instruction; the output layer subtracts the extra copies of the input. The hidden neurons use ReLU, the outputs use the identity, and the weights and biases are integers. With the plant returning the control vector, reaching the last line is the halting test (§3, proof of Theorem 1 and Corollary 1).
-
-The one-hidden-layer construction trades depth for more coordinates and more time. It places the stages side by side and passes intermediate values between them across successive iterations. A clock singles out every seventh step (§3, discussion before Corollary 2 and Figure 5).
+Schilling and Zimmermann consider a network with ReLU hidden neurons and identity activations at the output. Their proposed simulation stores a program line and two counters in three coordinates. Its instructions allow jumps only when a counter is zero (§3, pp. 458–460). The six-hidden-layer problem fixes this dimension. The one-hidden-layer problem instead allows more coordinates; the construction uses them for intermediate values and a clock (§3, pp. 460–462).
 
 ## Semi-decidability
 

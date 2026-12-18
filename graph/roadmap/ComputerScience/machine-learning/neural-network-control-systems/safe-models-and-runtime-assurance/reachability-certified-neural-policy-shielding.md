@@ -26,7 +26,7 @@ $$
 
 ## Background
 
-- [NNCS reachability is undecidable even for a projection plant](../projection-plant-reachability-undecidable.md): exact reachability undecidability motivating over-approximative certification
+- [Undecidability questions for projection-plant reachability](../projection-plant-reachability-undecidable.md): exact reachability and the restrictions on the controller
 - [Safety of a sampled simplex architecture with latency](../../../../Analysis/control-theory/discrete-time-systems-and-safety/runtime-assurance/safety-of-a-sampled-simplex-architecture-with-latency.md): latency-aware simplex architecture
 
 ## Sources
