@@ -29,7 +29,7 @@ These are implications from a collision or preimage of $h$, a fixed-length map w
 - [Cyclic prime-power isogenies correspond to chains without backtracking](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/cyclic-isogenies-correspond-to-non-backtracking-chains.md)
 - [A chain without backtracking composes to a cyclic isogeny](../../../../../AlgebraicGeometry/elliptic-curves/isogeny-chains-and-supersingular-graphs/non-backtracking-chain-composes-to-cyclic-isogeny.md)
 - [Degrees of isogenies multiply under composition](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/degree-is-multiplicative.md)
-- [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](../../../../../AlgebraicGeometry/elliptic-curves/supersingular-elliptic-curves/supersingular-automorphisms-when-p-is-one-mod-twelve.md)
+- [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](../../../../../AlgebraicGeometry/elliptic-curves/supersingular-elliptic-curves/automorphisms-of-supersingular-curves-mod-twelve.md)
 - [Tate's isogeny theorem for elliptic curves over finite fields](../../../../../AlgebraicGeometry/elliptic-curves/isogenies-of-elliptic-curves/tate-isogeny-theorem.md)
 - [Waterhouse's theorem on Frobenius traces](../../../../../AlgebraicGeometry/elliptic-curves/point-counts-and-frobenius-traces/exists-is-elliptic-frobenius-trace-eq-if.md)
 
