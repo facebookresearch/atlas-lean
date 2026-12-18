@@ -16,6 +16,7 @@ Only the divergence half of the drift enters this datum. In particular, prescrib
 
 ## Depends on
 
+- [Interior weak form of a split drift](interior-weak-form-of-a-split-drift.md): $L$ is that page's split operator and the volume integrand on the right of the identity is its weak-form integrand, here tested against $\varphi\in C^1(\overline\Omega)$.
 - [Continuous derivatives up to the boundary](../../potential-theory/green-s-identities-and-green-s-functions/differentiability-up-to-the-boundary.md): the boundary values of the indicated derivatives and fluxes are taken from inside the domain.
 - [Normal derivative along a defining function](../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/normal-deriv.md): the outward normal in the usual flux convention is the negative of the inward normal used here.
 
