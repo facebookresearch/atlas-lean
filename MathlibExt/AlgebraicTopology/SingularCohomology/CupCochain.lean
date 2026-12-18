@@ -22,9 +22,8 @@ value additively to integral singular chains. Its coboundary satisfies the signe
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.2,
-  definition preceding Lemma 3.6 and Lemma 3.6, p. 206. Page numbers here are those of that edition.
+* A. Hatcher, *Algebraic Topology*, the author's online edition, §3.2, definition preceding
+  Lemma 3.6 and Lemma 3.6, pp. 206–207. Page numbers here are those of that edition.
 -/
 
 @[expose] public noncomputable section
@@ -49,8 +48,8 @@ and $q$, their cup product has degree $p+q$. On a singular $(p+q)$-simplex, eval
 the face spanned by the first $p+1$ vertices and $b$ on the face spanned by the last $q+1$,
 then multiply those values in that order. The two faces share vertex $p$.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, definition before Lemma 3.6, p. 206. -/
+Source: A. Hatcher, *Algebraic Topology*, online edition, §3.2, definition before Lemma 3.6,
+p. 206. -/
 def singularCochainCup (a : (singularIntegralChainFunctor.obj X).X p ⟶ AddCommGrpCat.of R)
     (b : (singularIntegralChainFunctor.obj X).X q ⟶ AddCommGrpCat.of R) :
     (singularIntegralChainFunctor.obj X).X (p + q) ⟶ AddCommGrpCat.of R :=
@@ -130,8 +129,7 @@ space $X$, of respective degrees $p$ and $q$, with coefficients in an associativ
 (not necessarily unital). Then
 $\delta(a\smile b)=(\delta a)\smile b+(-1)^p a\smile(\delta b)$ in degree $p+q+1$.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, Lemma 3.6, p. 206. -/
+Source: A. Hatcher, *Algebraic Topology*, online edition, §3.2, Lemma 3.6, p. 206. -/
 theorem singularCochainCup_coboundary
     (a : (singularIntegralChainFunctor.obj X).X p ⟶ AddCommGrpCat.of R)
     (b : (singularIntegralChainFunctor.obj X).X q ⟶ AddCommGrpCat.of R) :
