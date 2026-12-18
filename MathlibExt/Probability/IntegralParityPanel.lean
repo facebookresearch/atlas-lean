@@ -133,9 +133,12 @@ private theorem build (N : ℕ) (cs : List ℕ) (stock : ∀ c ∈ cs, c ≤ N) 
       exact ⟨kp,by dsimp [k]; omega,by dsimp [k]; omega⟩
 
 /-- **Mismatch bill of an all-ticket reference pattern.**
-On $N$ equiprobable seeds, a column marked on $c$ tickets differs from a constant-false
-reference at $c$ tickets, and from constant-true at $N-c$. Add the bills over the paired
-entries. The parity test uses references of the full column-list length.
+For $N \in \mathbb{N}$, natural numbers $c_1, \dots, c_m$ and a Boolean word
+$w = (w_1, \dots, w_n)$, the sum over the positions $i \le \min(m, n)$ of $c_i$ when $w_i$ is
+false, and of $N - c_i$ truncated at $0$ (so $0$ when $c_i > N$) when $w_i$ is true. Entries
+beyond the shorter list are ignored. When $c_i \le N$, the $i$-th term is the number of the
+$N$ tickets at which a column with $c_i$ true tickets differs from the constant reference
+value $w_i$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Definition 3.29, p. 71. Vadhan uses finite seed spaces for sampling. The
@@ -196,8 +199,9 @@ private theorem scale (N k : ℕ) (cs : List ℕ) :
 An integer bank prescribes how many of its $N$ tickets are marked in each binary column.
 After multiplying the bank and all stocks by any positive integer $k$, name *any* set
 of $kt$ tickets that must have odd row parity; all remaining tickets must be even.
-The arrangement exists exactly under two tests. First, every even reference pattern's
-mismatch bill must cover $t$, and every odd one's must cover $N-t$, computed before
+The arrangement exists exactly under two tests. First, for every Boolean reference word
+with one bit per column, the mismatch bill `bill N cs w` must be at least $t$ when the word
+has an even number of true bits, and at least $N-t$ when it has an odd number, computed before
 replication. Second, either $k$ is even or the unscaled odd quota has the parity of the
 sum of the stocks. Thus an insufficient mismatch budget cannot be fixed by replication,
 whereas a pure congruence obstruction is removed by doubling. All witnesses use whole
