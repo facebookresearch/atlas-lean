@@ -20,11 +20,18 @@ For example, for $p=2$ the only class has $j=0$ and $24$ automorphisms; for $p=3
 
 ## Proof depends on
 
+
 - [The Deuring correspondence between supersingular curves and maximal orders](../../../ComputerScience/cryptography/public-key/isogeny-and-lattice-foundations/supersingular-isogenies-and-quaternion-orders/deuring-correspondence.md)
+- [The mass weight of a quaternionic right ideal](quaternion-ideal-mass-weight.md)
+- [Automorphisms of an ideal quotient are right-order units](ideal-quotient-automorphism-group.md)
 
 ## Expansion
 
-The Eichler mass formula for a maximal order $\mathcal{O}$ in the definite quaternion algebra $B$ over $\mathbb{Q}$ of discriminant $p$ states $\sum_{[J]}1/w_J=\varphi(p)/12=(p-1)/12$, over the right ideal classes, with $w_J=\#\bigl(\mathcal{O}_L(J)^\times/\{\pm1\}\bigr)=\#\mathcal{O}_L(J)^\times/2$. The Deuring correspondence matches the isomorphism classes of supersingular curves with these ideal classes and $\operatorname{Aut}(E)$ with $\mathcal{O}_L(J)^\times$, so $\#\operatorname{Aut}(E)=2w_J$ and the sum is $(p-1)/24$. A good expansion adds pages for the Eichler mass formula over $\mathbb{Q}$, for the Deuring correspondence with its identification of automorphism groups, and for the zeta-function computation behind the mass formula. The NumberTheory folder of supersingular $j$-invariants defines the Eichler mass and an automorphism weight whose reciprocal sum this formula evaluates.
+On the quaternionic side, the required theorem is the Eichler mass formula over $\mathbb Q$ for maximal orders in definite quaternion algebras. For discriminant $p$ it gives $\sum_{[J]}1/w_J=(p-1)/12$ over right ideal classes. The ideal-mass weight is defined separately; the theorem and the quaternion-order zeta-function computation that evaluates this sum remain to be supplied.
+
+On the elliptic-curve side, the ideal-quotient lemmas identify the automorphisms of $E/E[I]$ with the units of the right order of a left ideal $I$. The class-set argument still needs the precise ideal-class form of the Deuring correspondence and the passage from left ideal classes with right orders to right ideal classes with left orders. The underlying prerequisites include maximality and discriminant $p$ for the endomorphism order of a supersingular curve, and independence of the quotient curve’s isomorphism class from the integral representative of the left ideal class. In the right-ideal convention, the resulting identity $\#\operatorname{Aut}(E)=\#\mathcal O_L(J)^\times=2w_J$ converts the quaternionic mass to $(p-1)/24$.
+
+The existing Eichler mass page supplies the level-one mass expression. To express it as a sum over supersingular $j$-invariants, identify their normalized automorphism weights with $\#\operatorname{Aut}(E)/2$ for the corresponding geometric isomorphism classes.
 
 ## Sources
 
