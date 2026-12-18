@@ -19,7 +19,7 @@ $$
 C_A^G(h)=\{k\in H_G:(k,h)\in (\textstyle\bigcup_{i\in A}\sim_i)^+\}.
 $$
 
-Here $+$ means transitive closure by chains of positive length. For the empty coalition this gives the empty neighbourhood, not a singleton.
+Here $+$ denotes positive transitive closure: $k\in C_A^G(h)$ exactly when there are an integer $m\ge 1$ and histories $k=h_0,h_1,\ldots,h_m=h$ such that for every $0\le j<m$ some $i\in A$ satisfies $h_j\sim_i h_{j+1}$. The player may vary from step to step. For the empty coalition the neighbourhood is empty.
 
 ## Depends on
 

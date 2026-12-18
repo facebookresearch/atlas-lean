@@ -15,9 +15,9 @@ Verification of what coalitions of agents can enforce in concurrent game structu
 
 The model here uses a transition relation and records each player's own actions in histories. Compare [Concurrent Game](../../../../Logic/temporal-logic/strategy-logic/concurrent-game.md) and [ATL with strategy contexts](../../../../Logic/temporal-logic/strategy-logic/atl-with-strategy-contexts.md). For the ordinary back-and-forth condition on Kripke models see [Bisimulation](../../../../Logic/modal-logic/bisimulation/bisimulation.md).
 
-For a nonempty coalition $A$, consider $\mathrm{ATL}^*$ with perfect recall, including the previous-time operator, with $A$ the only coalition allowed in strategic modalities. Belardinelli, Dima, Malvone and Tiplea state that $A$-bisimilar games agree on these formulas under the objective, subjective and common knowledge interpretations (Theorem 1). They give the converse for common knowledge (Theorem 3).
+The decision problem uses the relation on histories in Definition 6. It neither assumes that this relation preserves $\mathrm{ATL}^*$ formulas with the previous-time operator nor uses agreement on formulas under common knowledge as a test for bisimilarity.
 
 ## Sources
 
-- F. Belardinelli, C. Dima, V. Malvone and F. Tiplea, *A Hennessy-Milner Theorem for ATL with Imperfect Information*, [arXiv:2006.15000v1](https://arxiv.org/pdf/2006.15000v1) (2020), §2, Definitions 1–4 (language, model and interpretations), §3, Definitions 5–6 and Theorem 1 (preservation), and §5, Theorem 3 (common knowledge), PDF pp. 3–6, 8, 10 and 15.
+- F. Belardinelli, C. Dima, V. Malvone and F. Tiplea, *A Hennessy-Milner Theorem for ATL with Imperfect Information*, [arXiv:2006.15000v1](https://arxiv.org/pdf/2006.15000v1) (2020), §2, Definitions 1–2 and 4 (language, model and interpretations), §3, Definition 6 (bisimulation) and §6, Theorem 5 (decision problem), PDF pp. 3–6, 8 and 19.
 - Proceedings edition of the same paper: [LICS 2020](https://doi.org/10.1145/3373718.3394784), pp. 181–194 (not read; unverified).
