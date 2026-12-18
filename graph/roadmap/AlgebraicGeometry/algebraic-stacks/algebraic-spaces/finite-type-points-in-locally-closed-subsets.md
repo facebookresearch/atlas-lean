@@ -13,7 +13,6 @@ For every [closed](../../../Topology/topological-spaces/open-and-closed-sets/clo
 ## Expansion
 
 - Define a point $s$ of a scheme $S$ to be a finite type point when the canonical morphism $\operatorname{Spec}(\kappa(s))\to S$ is of finite type (The Stacks Project, Morphisms, Definition 02J1).
-- Define a subset $E$ of a [topological space](../../../Topology/topological-spaces/topological-space.md) $X$ to be locally closed when $E$ is the intersection of an open subset and a closed subset of $X$ (The Stacks Project, Topology, Section 5.3).
 - Define a scheme $X$ to be reduced when every local ring $\mathcal O_{X,x}$ is reduced (The Stacks Project, Schemes, Definition 01J0).
 - Define a morphism of schemes $f:X\to Y$ to be an immersion when it factors as $j\circ i$ with $i$ a closed immersion and $j$ an [open immersion](../../../Geometry/ringed-spaces/open-immersions/open-immersions-of-presheafed-spaces/open-immersion.md) (The Stacks Project, Schemes, Definition 01IO).
 - Define a morphism of schemes $f:X\to S$ to be locally of finite type when every $x\in X$ has an affine open neighbourhood $\operatorname{Spec}(A)\subset X$ mapping into an affine open $\operatorname{Spec}(R)\subset S$ such that the induced ring map $R\to A$ is of finite type (The Stacks Project, Morphisms, Definition 01T1).
@@ -28,7 +27,6 @@ For every [closed](../../../Topology/topological-spaces/open-and-closed-sets/clo
 
 ## Proof depends on
 
-- [Topological space](../../../Topology/topological-spaces/topological-space.md)
 - [An open immersion of presheafed spaces](../../../Geometry/ringed-spaces/open-immersions/open-immersions-of-presheafed-spaces/open-immersion.md)
 
 ## Sources

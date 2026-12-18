@@ -18,7 +18,7 @@ Then $F$ is an algebraic space (`Tag 07Y1`), and since $F$ is limit-preserving i
 
 ## Expansion
 
-- Prove that limit preservation implies local finite presentation for the resulting algebraic space (The Stacks project authors, 2026, Tag 07XN).
+Decompose into: (1) formal predeformation functors $\mathcal{F}_{F, k, x_0}$ on Artinian local $S$-algebras and the Rim–Schlessinger condition (RS); (2) Schlessinger's criterion for existence of a versal formal object $\hat{\xi} \in \widehat{F}(R)$ over a complete Noetherian local ring $R$; (3) Artin's approximation theorem over G-rings (Néron–Popescu desingularization) algebraizing $\hat{\xi}$ to an element over an étale neighborhood $U \to S$ of finite type; (4) deduction of smoothness of $U \to F$ via openness of versality; and (5) slicing a smooth presentation of a sheaf with representable diagonal to produce a surjective étale presentation and applying the étale-local bootstrap.
 
 ## Depends on
 
