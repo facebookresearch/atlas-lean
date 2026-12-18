@@ -8,12 +8,12 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Coding.LinearizedEndomorphism
+public import MathlibExt.FieldTheory.Finite.LinearizedEndomorphism
 import Mathlib.Tactic
 
-open Module Polynomial Cslib.CodingTheory.LinearizedEndomorphism
+open Module Polynomial FiniteField.Linearized
 
-namespace CSLibExtTest.Coding.LinearizedEndomorphism
+namespace MathlibExtTest.FieldTheory.Finite.LinearizedEndomorphism
 
 private abbrev F := ZMod 2
 private abbrev K := GaloisField 2 2
@@ -88,4 +88,4 @@ example : ((X ^ 2 : K[X]).comp (X ^ 2)) %ₘ (X ^ 4 - X) = X := by
   rw [ZMod.card, hc, hid, ha, GaloisField.card 2 2 (by decide)] at h
   exact h.symm
 
-end CSLibExtTest.Coding.LinearizedEndomorphism
+end MathlibExtTest.FieldTheory.Finite.LinearizedEndomorphism

@@ -23,9 +23,9 @@ vector space and asks about linearized bijections. Here normalized extension-val
 instead represent all base-linear endomorphisms of the extension.
 -/
 
-namespace Cslib.CodingTheory.LinearizedEndomorphism
-
 open Finset Module Polynomial
+
+namespace FiniteField.Linearized
 
 variable {K : Type*} [Field K] {m : ℕ}
 
@@ -241,4 +241,4 @@ public theorem form_comp (a b : Fin (finrank F K) → K) :
         exact (degree_modByMonic_lt _ hm).trans_eq hD
     exact (natDegree_sub_le P Q).trans_lt (max_lt (form_degree_lt F K _) hQ)
 
-end Cslib.CodingTheory.LinearizedEndomorphism
+end FiniteField.Linearized
