@@ -1,6 +1,10 @@
 # Restriction and power-series addition for big Witt vectors
 
 Restriction discards coordinates, while Verschiebung places them at multiples of a chosen index. The power-series model describes the additive group of a big Witt ring: adding Witt vectors corresponds to multiplying series.
+- [Coefficientwise product of inverse Witt factors](coefficientwise-witt-product.md)
+- [Unique factorization into inverse Witt factors](unique-witt-factorization.md)
+- [Scaled formal logarithmic derivative of a unit series](scaled-formal-logarithmic-derivative.md)
+- [The formal logarithmic derivative sends products to sums](formal-log-derivative-product-rule.md)
 
 ## Changing the index set
 

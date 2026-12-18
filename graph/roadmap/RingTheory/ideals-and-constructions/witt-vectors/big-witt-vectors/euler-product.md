@@ -12,20 +12,23 @@ The operation on the series side of the isomorphism is ordinary multiplication; 
 
 ## Depends on
 
+
 - [Units of the power series ring](../../../formal-power-series/units-order-and-completion/unit-criterion.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 - [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
 - [Natural transformation](../../../../CategoryTheory/categories-and-functors/natural-transformation.md)
+- [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md)
+- [Coefficientwise product of inverse Witt factors](coefficientwise-witt-product.md)
+- [Scaled formal logarithmic derivative of a unit series](scaled-formal-logarithmic-derivative.md)
 
 ## Proof depends on
 
+
 - [Torsion-free abelian group](../../../../GroupTheory/abelian-groups/direct-sum-cancellation-for-torsion-free-abelian/is-torsion-free-add-group.md)
-
-## Expansion
-
-The required local inputs include big Witt ghost coordinates, coefficientwise formal products, and formal differentiation of a unit series.
+- [Unique factorization into inverse Witt factors](unique-witt-factorization.md)
+- [The formal logarithmic derivative sends products to sums](formal-log-derivative-product-rule.md)
 
 ## Sources
 
