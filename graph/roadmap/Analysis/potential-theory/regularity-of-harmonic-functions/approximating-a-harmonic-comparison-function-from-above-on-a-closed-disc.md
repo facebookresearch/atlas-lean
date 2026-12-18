@@ -8,8 +8,10 @@ Consequently, in the disc comparison test for subharmonicity one can use only ma
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): harmonicity means the sum of the two real pure second derivatives is zero in the open disc.
+- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): harmonicity means $C^2$ in the open disc, with the sum of the two real pure second derivatives zero there.
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md): the boundary values of $g$ are part of its continuous extension to the closed disc.
+- [Closure of a subset](../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md): $\overline D$ is the closure of the open disc.
+- [Topological space](../../../Topology/topological-spaces/topological-space.md): open sets, for the open neighborhood of $\overline D$.
 - [Open ball in a pseudometric space](../../../Topology/metric-spaces/metric-open-ball.md): a larger concentric open disc gives the required neighborhood.
 - [Is Continuous Subharmonic On](../subharmonic-functions/is-continuous-subharmonic-on.md): the comparison condition here is that a harmonic boundary majorant also majorizes on the interior; the same test reduction applies when the function being tested is upper semicontinuous and may take the value $-\infty$.
 
