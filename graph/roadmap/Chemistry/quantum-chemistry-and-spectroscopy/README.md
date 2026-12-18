@@ -18,3 +18,7 @@ Quantum models of atoms and molecules and their spectra: angular momentum, the r
 - [Photophysics of molecular emitters](photophysics-of-molecular-emitters/README.md)
 - [Quantum algorithms for electronic structure](quantum-algorithms-for-electronic-structure/README.md)
 - [Slater determinants and second quantization](slater-determinants-and-second-quantization/README.md)
+- [Admissible particle law](admissible-n-particle-law.md)
+- [One-particle charge measure](one-particle-charge-measure.md)
+- [Coulomb Energy](../../MeasureTheory/optimal-transport/monge-minimizers-for-multimarginal-coulomb-trans/coulomb-energy.md)
+- [Indirect Coulomb energy at fixed density](indirect-coulomb-energy-of-density.md)
