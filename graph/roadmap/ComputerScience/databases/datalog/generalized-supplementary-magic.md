@@ -1,6 +1,8 @@
 # Generalized supplementary magic for Datalog
 
 Let $(P,q)$ be a Datalog query with adorned goal rule $Q(\bar u)\leftarrow G^\alpha(\bar v)$.
+Use a common fixed-arity signature for $P$ and $q$ and a finite input instance over the
+extensional schema of $P$.
 Use the primitive form of **generalized supplementary magic**, retaining every supplementary
 relation of the QSQ templates. For each adorned intensional predicate $R^\gamma$, use a fresh
 predicate $D_{R,\gamma}$ for its bound arguments and a fresh predicate $F_{R,\gamma}$ for its
@@ -44,4 +46,4 @@ $$
 
 ## Sources
 
-- S. Abiteboul, R. Hull and V. Vianu, [*Foundations of Databases*](http://webdam.inria.fr/Alice/pdfs/all.pdf), Addison-Wesley, 1995, §4.2 (p. 42), §13.2 (pp. 318–322, steps (A) through (D)) and §13.3 (pp. 325–327, in particular the primitive rules on p. 326 and the correspondence with the QSQ steps). Exercise 13.16(a), p. 339, asks for the general specification.
+- S. Abiteboul, R. Hull and V. Vianu, [*Foundations of Databases*](http://webdam.inria.fr/Alice/pdfs/all.pdf), Addison-Wesley, 1995, §§3.1–3.3 (pp. 31–34), §4.2 (p. 42), §12.1 (pp. 276–277), §13.2 (pp. 318–322, steps (A) through (D)) and §13.3 (pp. 325–327, in particular the primitive rules on p. 326 and the correspondence with the QSQ steps). Exercise 13.16(a), p. 339, asks for the general specification.

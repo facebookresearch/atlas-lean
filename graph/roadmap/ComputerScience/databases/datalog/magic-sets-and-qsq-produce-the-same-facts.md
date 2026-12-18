@@ -2,7 +2,8 @@
 
 Let $P$ be a Datalog program and $q$ a safe rule $Q(\bar u)\leftarrow G(\bar v)$ with fresh
 $Q$ and $G$ intensional in $P$. Any positions of $\bar v$ may be constants, including none.
-Fix body orders for the adorned rules. On any finite extensional input $I$, compare
+Assume $P$ and $q$ use the same fixed-arity signature. Fix body orders for the adorned rules.
+For every finite instance $I$ over the extensional schema of $P$, compare
 
 - improved semi-naive evaluation of the generalized supplementary magic rewriting
   $(P^m,q^m)$, retaining the full templates, with no external requests; and
@@ -22,7 +23,7 @@ or multiplicity of derivations.
 - [Generalized supplementary magic for Datalog](generalized-supplementary-magic.md)
 - [Query-subquery evaluation of Datalog](query-subquery-evaluation.md)
 - [Improved semi-naive evaluation of Datalog](improved-semi-naive-evaluation.md)
-- [Datalog fact](fact.md)
+- [Fact](fact.md)
 
 ## Proof depends on
 
@@ -31,4 +32,4 @@ or multiplicity of derivations.
 
 ## Sources
 
-- S. Abiteboul, R. Hull and V. Vianu, [*Foundations of Databases*](http://webdam.inria.fr/Alice/pdfs/all.pdf), Addison-Wesley, 1995, Algorithm 13.1.2 (p. 316), §13.2 (pp. 320–324) and §13.3 (the rule correspondence on p. 326 and Theorem 13.3.1(b) on p. 327).
+- S. Abiteboul, R. Hull and V. Vianu, [*Foundations of Databases*](http://webdam.inria.fr/Alice/pdfs/all.pdf), Addison-Wesley, 1995, §§3.1–3.3 (pp. 31–34), §12.1 (pp. 276–277), Algorithm 13.1.2 (p. 316), §13.2 (pp. 320–324) and §13.3 (the rule correspondence on p. 326 and Theorem 13.3.1(b) on p. 327).

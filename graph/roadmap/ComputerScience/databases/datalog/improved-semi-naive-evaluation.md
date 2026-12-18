@@ -1,6 +1,7 @@
 # Improved semi-naive evaluation of Datalog
 
-For a Datalog program $P$ and finite extensional input $I$, form the directed graph on the
+For a Datalog program $P$ over a signature with one arity per relation name and a finite
+instance $I$ over the extensional schema of $P$, form the directed graph on the
 intensional predicates of $P$. Draw $T\to R$ if a rule for $R$ has a body atom with predicate
 $T$. Group predicates by mutual reachability, allowing paths of length zero. Process the
 resulting strongly connected components in any topological order: each edge between
@@ -26,10 +27,11 @@ The result comprises the input and the facts retained for all components.
 ## Depends on
 
 - [Datalog programs and the immediate consequence operator](datalog-programs-and-the-immediate-consequence-operator.md)
-- [Ground instance of a Datalog rule](ground-3.md)
+- [Schema](../conjunctive-queries/schema.md)
+- [Ground](ground-3.md)
 - [Strong connectivity as an equivalence relation](../../graph-algorithms/traversal-and-connectivity/strongly-connected-components/strongly-connected-setoid.md)
 - [Topological order](../../graph-algorithms/traversal-and-connectivity/topological-sorting/is-topological-order.md)
 
 ## Sources
 
-- S. Abiteboul, R. Hull and V. Vianu, [*Foundations of Databases*](http://webdam.inria.fr/Alice/pdfs/all.pdf), Addison-Wesley, 1995, Definitions 12.1.1 and 12.1.2 (pp. 276–277) and §13.1, the rule variants and Algorithms 13.1.1 and 13.1.2 (pp. 314–316).
+- S. Abiteboul, R. Hull and V. Vianu, [*Foundations of Databases*](http://webdam.inria.fr/Alice/pdfs/all.pdf), Addison-Wesley, 1995, §§3.1–3.3 (pp. 31–34), §12.1 (Definitions 12.1.1 and 12.1.2 and the extensional schema, pp. 276–277) and §13.1, the rule variants and Algorithms 13.1.1 and 13.1.2 (pp. 314–316).

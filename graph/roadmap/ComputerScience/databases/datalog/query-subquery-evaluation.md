@@ -1,7 +1,8 @@
 # Query-subquery evaluation of Datalog
 
-Fix an adorned Datalog query with goal rule $Q(\bar u)\leftarrow G^\alpha(\bar v)$ and a finite
-extensional input $I$. Query-subquery (QSQ) evaluation maintains sets of tuples:
+Fix a Datalog program $P$ and a query rule over the same fixed-arity signature, with
+adorned goal rule $Q(\bar u)\leftarrow G^\alpha(\bar v)$. Let $I$ be a finite instance over
+the extensional schema of $P$. Query-subquery (QSQ) evaluation maintains sets of tuples:
 
 - for each adorned intensional predicate $R^\gamma$, a request relation $D_{R,\gamma}$ on the
   bound positions and an answer relation $F_{R,\gamma}$ on all positions;
@@ -36,8 +37,8 @@ values of $\bar u$ under matches of $\bar v$ with the final tuples of $F_{G,\alp
 
 - [Adorned Datalog queries](adorned-datalog-queries.md)
 - [Supplementary relations of a QSQ template](qsq-templates.md)
-- [Answers of a conjunctive query with constants](../conjunctive-queries/answers-2.md)
+- [Answers](../conjunctive-queries/answers-2.md)
 
 ## Sources
 
-- S. Abiteboul, R. Hull and V. Vianu, [*Foundations of Databases*](http://webdam.inria.fr/Alice/pdfs/all.pdf), Addison-Wesley, 1995, §4.2 (p. 42), Definition 12.1.2 (p. 277) and §13.2 (pp. 320–324, steps (A) through (D), Example 13.2.1 and the fixpoint strategy on p. 323).
+- S. Abiteboul, R. Hull and V. Vianu, [*Foundations of Databases*](http://webdam.inria.fr/Alice/pdfs/all.pdf), Addison-Wesley, 1995, §§3.1–3.3 (pp. 31–34), §4.2 (p. 42), §12.1 (pp. 276–277, including Definition 12.1.2) and §13.2 (pp. 320–324, steps (A) through (D), Example 13.2.1 and the fixpoint strategy on p. 323).
