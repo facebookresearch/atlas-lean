@@ -13,7 +13,7 @@ Let $f \colon \mathcal{X} \to \mathcal{S}$ and $g \colon \mathcal{Y} \to \mathca
 
 - [Characterization of categories fibered in groupoids](category-fibered-in-groupoids-characterization.md)
 - [Stack In Groupoids](../fppf-stacks/stack-in-groupoids.md)
-- [Grothendieck topologies](../../../CategoryTheory/sites-and-sheaves/grothendieck-topology.md)
+- [Grothendieck topologies](../../../CategoryTheory/sites-and-sheaves/grothendieck-topologies-and-coverages/grothendieck-topology.md)
 
 ## Proof depends on
 
