@@ -14,16 +14,23 @@ None.
 
 ## Proof depends on
 
+
 - [Larsen–Pink dimensional non-concentration inequality for symmetric subsets](larsen-pink-dimensional-inequality.md)
 - [Escape from proper algebraic subvarieties in algebraic groups](escape-from-subvarieties-lemma.md)
 - [Tao's non-commutative tripling-to-approximate-subgroup theorem](tao-noncommutative-tripling-approximate-subgroup.md)
 - [Nikolov–Pyber triple-product covering theorem for quasirandom groups](nikolov-pyber-triple-product-covering.md)
 - [Landazuri–Seitz lower bound on minimal representation degrees of Lie-type simple groups](landazuri-seitz-representation-degree-bound.md)
 - [Product theorem for special linear groups](../product-theorem-special-linear.md)
+- [Centralizer coset counting in finite groups](centralizer-coset-counting.md)
+- [A generating approximate subgroup from small tripling](small-tripling-generating-hull.md)
+- [Density transfer under full-group control](full-group-control-density-transfer.md)
 
 ## Expansion
 
-Decompose the Pyber–Szabó / Breuillard–Green–Tao proof into: (1) reduction via Tao's tripling theorem from $|A^3| < c |A|^{1 + \varepsilon}$ to a generating $K$-approximate subgroup $A'$ with $K = O(|A|^{O(\varepsilon)})$, (2) escape from proper subvarieties to locate a regular semisimple element $g \in (A')^{O(1)}$ whose centralizer is a maximal torus $T$, (3) contrasting the lower bound on $|A' \cap T|$ (via conjugacy-class counting and the Chevalley characteristic-polynomial map) with the Larsen–Pink upper bound $|A' \cap T| \ll K^{O(1)} |A'|^{r / \dim \mathbf{G}}$ to force $|A'| \ge |G|^{1 - \delta}$ for small $\delta$, and (4) finishing via Landazuri–Seitz quasirandomness and Nikolov–Pyber triple-product covering to obtain $A^3 = G$.
+1. Use the generating approximate subgroup lemma with $A'=(A\cup A^{-1}\cup\{1\})^3$ and $K=\max\{2,|A|^\varepsilon\}$. Taking $c\le 1$ makes $|A^3|<c|A|^{1+\varepsilon}$ sufficient for the lemma. It gives $|A|\le |A'|\le K^C|A|$ and a $K^C$-approximate subgroup for an absolute constant $C$.
+2. Apply escape from proper subvarieties to obtain a regular semisimple element $g$ in a bounded power of $A'$. Identify the maximal torus $T$ in the ambient algebraic group and justify how its points give the centralizer needed for counting in the finite group. Account for twisted families and passage through central quotients.
+3. Use the centralizer-coset count for the counting part of the torus lower bound. Supply the general Chevalley characteristic-polynomial map and the conjugacy-class or fiber estimates that turn this count into a quantitative lower bound on the torus intersection, with the bounded powers of $A'$ made explicit. Compare that lower bound with the Larsen–Pink estimate $|A'\cap T|\ll K^{O(1)}|A'|^{r/\dim\mathbf G}$. Justify the propagation and counting of torus intersections needed to force $|A'|\ge |G|^{1-\delta}$ for suitably small $\delta$, or establish the full-group control estimate $|G|\le K^{O_r(1)}|A'|$ that yields density by the control argument.
+4. Transfer the resulting density to $A$: use the hull size comparison for a density bound on $A'$, or the density-transfer lemma for full-group control. Choose the growth exponent and constants so that this density, together with the Landazuri–Seitz representation-degree bound, meets the Nikolov–Pyber triple-product covering threshold, accounting for any bounded-order exceptions. Apply covering to the original set to obtain $A^3=G$, not merely $(A')^3=G$.
 
 ## Sources
 
