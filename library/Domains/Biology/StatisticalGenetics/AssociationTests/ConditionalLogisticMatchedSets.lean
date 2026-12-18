@@ -29,6 +29,11 @@ control gives the matched-pair formula. The equality is algebraic; under the log
 with independent outcomes within sets and independence across sets, it is an equality of
 formulas for the joint conditional likelihood.
 
+For independent 1:1 pairs with binary exposure, if `n₁₀` pairs have the case exposed and the
+control unexposed and `n₀₁` pairs have the reverse, with both counts positive, the conditional
+log-likelihood of these discordant pairs is maximized exactly at slope `log (n₁₀ / n₀₁)`: its value
+there exceeds its value at every other slope.
+
 For independent 1:1 pairs with binary exposure and independent outcomes within each pair,
 if both discordant counts `n₁₀` and `n₀₁` are positive, the unconditional log-likelihood of
 these discordant pairs is maximized at slope `2 log (n₁₀ / n₀₁)` with each pair's own
@@ -136,6 +141,82 @@ public theorem prod_conditionalLikelihood_eq {n K : ℕ} (M : Fin n → ℕ) (β
     _ = _ := by
       rw [Fin.sum_univ_succ, add_div, div_self hcase, Finset.sum_div]
       simp only [dotProduct_sub, Real.exp_sub]
+
+/-- **Conditional log-likelihood of independent 1:1 pairs.** For `n₁₀` pairs with the case
+exposed and the control unexposed and `n₀₁` pairs with the reverse, the binary-exposure conditional
+log-likelihood `n₁₀ log (e^β / (1 + e^β)) + n₀₁ log (1 / (1 + e^β))`. Each pair contributes the log
+of its conditional probability given one case in the pair, and the sum is the joint conditional
+log-likelihood when the pairs are independent of one another. The denominators `1 + e^β` are
+always positive, so no division by zero occurs. -/
+noncomputable def pairedConditionalLogLik (n₁₀ n₀₁ : ℕ) (β : ℝ) : ℝ :=
+  n₁₀ * Real.log (Real.exp β / (1 + Real.exp β)) + n₀₁ * Real.log (1 / (1 + Real.exp β))
+
+/-- **Conditional MLE for 1:1 matching** (Breslow and Day 1980, p. 250). For `n₁₀ > 0` discordant
+pairs with the case exposed and `n₀₁ > 0` with the control exposed, the conditional
+log-likelihood is maximized exactly at `β = log (n₁₀ / n₀₁)`, that is `ψ = e^β = n₁₀ / n₀₁`: its
+value there is at least its value at every `β`, with equality only at that point.
+
+Source: Breslow and Day (1980), p. 250. -/
+public theorem pairedConditionalLogLik_max {n₁₀ n₀₁ : ℕ} (h₁₀ : 0 < n₁₀) (h₀₁ : 0 < n₀₁)
+    (β : ℝ) :
+    pairedConditionalLogLik n₁₀ n₀₁ β ≤
+        pairedConditionalLogLik n₁₀ n₀₁ (Real.log (n₁₀ / n₀₁)) ∧
+      (pairedConditionalLogLik n₁₀ n₀₁ β =
+          pairedConditionalLogLik n₁₀ n₀₁ (Real.log (n₁₀ / n₀₁)) ↔
+        β = Real.log (n₁₀ / n₀₁)) := by
+  set a : ℝ := (n₁₀ : ℝ)
+  set b : ℝ := (n₀₁ : ℝ)
+  set s := Real.log (a / b) with hs
+  have ha : 0 < a := Nat.cast_pos.mpr h₁₀
+  have hb : 0 < b := Nat.cast_pos.mpr h₀₁
+  have hab : 0 < a + b := add_pos ha hb
+  -- Both pair probabilities are values of the logistic function.
+  have hσ (t : ℝ) : Real.exp t / (1 + Real.exp t) = Real.sigmoid t := by
+    rw [Real.sigmoid_def, Real.exp_neg]
+    field_simp
+    ring
+  have hσ' (t : ℝ) : 1 / (1 + Real.exp t) = 1 - Real.sigmoid t := by
+    rw [← hσ]
+    field_simp
+    ring
+  have hf (t : ℝ) : pairedConditionalLogLik n₁₀ n₀₁ t =
+      a * Real.log (Real.sigmoid t) + b * Real.log (1 - Real.sigmoid t) := by
+    rw [pairedConditionalLogLik, hσ, hσ']
+  -- At `s`, the two probabilities are the fitted frequencies `a / (a + b)` and `b / (a + b)`.
+  have hσs : Real.sigmoid s = a / (a + b) := by
+    rw [← hσ, hs, Real.exp_log (div_pos ha hb)]
+    field_simp
+    ring
+  have hσs' : 1 - Real.sigmoid s = b / (a + b) := by
+    rw [hσs]
+    field_simp
+    ring
+  -- Each term lies strictly below its tangent line at the fitted frequency.
+  have hterm (w z : ℝ) (hw : 0 < w) (hz : 0 < z) (hne : z ≠ w / (a + b)) :
+      w * Real.log z < w * Real.log (w / (a + b)) + ((a + b) * z - w) := by
+    have hc := div_pos hw hab
+    have h := mul_lt_mul_of_pos_left (Real.log_lt_sub_one_of_pos (div_pos hz hc)
+      fun h => hne ((div_eq_one_iff_eq hc.ne').mp h)) hw
+    rw [Real.log_div hz.ne' hc.ne'] at h
+    have halg : w * (z / (w / (a + b)) - 1) = (a + b) * z - w := by
+      field_simp
+    rw [halg] at h
+    linarith only [h]
+  have hlt (t : ℝ) (ht : t ≠ s) :
+      pairedConditionalLogLik n₁₀ n₀₁ t < pairedConditionalLogLik n₁₀ n₀₁ s := by
+    have hne : Real.sigmoid t ≠ Real.sigmoid s := Real.sigmoid_injective.ne ht
+    have hne₁ : Real.sigmoid t ≠ a / (a + b) := by rwa [← hσs]
+    have hne₂ : 1 - Real.sigmoid t ≠ b / (a + b) := by
+      rw [← hσs']
+      exact fun h => hne (by linarith only [h])
+    have h₁ := hterm a _ ha (Real.sigmoid_pos t) hne₁
+    have h₂ := hterm b _ hb (sub_pos.mpr (Real.sigmoid_lt_one t)) hne₂
+    rw [hf, hf, hσs', hσs]
+    linarith only [h₁, h₂]
+  refine ⟨?_, fun heq => by_contra fun h => (hlt β h).ne heq, fun h => h ▸ rfl⟩
+  rcases eq_or_ne β s with h | h
+  · rw [h]
+  · exact (hlt β h).le
 
 /-- **Incidental-parameter log-likelihood of independent pairs.** The log-likelihood of the
 discordant pairs, with a separate nuisance intercept for every pair (not a valid estimating
