@@ -207,18 +207,22 @@ private theorem difference_classification (n dy dz : ℤ) (hn : 6 ≤ n)
       nlinarith [ht])
     omega
 
-/-- **Index type of the canonical pairs.** For a natural number $n$, a disjoint union of four
-rectangles. For $n \ge 6$, `canonicalPair n` sends it onto the pairs $(y, z)$ with $y < 2n+1$,
-$z < 3n+1$, and $y < 2n - 10$ or $z < 2n + 1$ (`canonicalPair_bounds`, `exists_canonical`), and
-it has $S_n$ elements (`canonical_card`). -/
+/-- **Index type of the canonical pairs.** For a natural number $n$, the disjoint union of the four
+rectangles $F_{2n+1} \times F_{n+1}$, $F_{2n-10} \times F_n$, $F_{11} \times F_n$ and
+$F_{2n-10} \times F_n$, in this order, where $F_m = \{0, 1, \dots, m - 1\}$ is the set of natural
+numbers below $m$ and $2n - 10$ is truncated at $0$, so that the second and fourth rectangles are
+empty for $n \le 5$.
+
+For $n \ge 6$, every canonical pair $(y, z)$ (`canonicalPair`) satisfies $y < 2n + 1$, $z < 3n + 1$,
+and $y < 2n - 10$ or $z < 2n + 1$ (`canonicalPair_bounds`); every pair with these bounds is a
+canonical pair (`exists_canonical`); and the type has $S_n$ elements (`canonical_card`). -/
 abbrev Canonical (n : ℕ) :=
   (Fin (2 * n + 1) × Fin (n + 1)) ⊕
     (Fin (2 * n - 10) × Fin n) ⊕ (Fin 11 × Fin n) ⊕ (Fin (2 * n - 10) × Fin n)
 
-/-- **Canonical pairs.** The pair $(y, z)$ of natural numbers attached to an element of
-`Canonical n`: the four summands give the pairs with $y \le 2n$ and $n \le z \le 2n$; with
-$y < 2n - 10$ and $2n + 1 \le z \le 3n$; with $y < 11$ and $z < n$; and with $11 \le y \le 2n$ and
-$z < n$. -/
+/-- **Canonical pairs.** The pair of natural numbers attached to an element $(i, j)$ of one of the
+four rectangles of `Canonical n`: $(i, n + j)$ on the first, $(i, 2n + 1 + j)$ on the second,
+$(i, j)$ on the third and $(11 + i, j)$ on the fourth. -/
 def canonicalPair (n : ℕ) : Canonical n → ℕ × ℕ
   | Sum.inl p => (p.1.val, n + p.2.val)
   | Sum.inr (Sum.inl p) => (p.1.val, 2 * n + 1 + p.2.val)
@@ -408,15 +412,18 @@ theorem exists_canonical (n y z : ℕ) (hn : 6 ≤ n) (hy : y < 2 * n + 1)
     simp only [canonicalPair, Prod.mk.injEq]
     refine ⟨by omega, trivial⟩
 
-/-- The pair $(y + 2n + 1, z - n)$ obtained from $(y, z)$. -/
+/-- The pair $(y + 2n + 1, z - n)$ obtained from $(y, z)$, with $z - n$ truncated to $0$ when
+$z < n$. -/
 def leftPair (n : ℕ) (q : ℕ × ℕ) : ℕ × ℕ :=
   (q.1 + (2 * n + 1), q.2 - n)
 
-/-- The pair $(y - 11, z + 3n + 1)$ obtained from $(y, z)$. -/
+/-- The pair $(y - 11, z + 3n + 1)$ obtained from $(y, z)$, with $y - 11$ truncated to $0$ when
+$y < 11$. -/
 def rightPair (n : ℕ) (q : ℕ × ℕ) : ℕ × ℕ :=
   (q.1 - 11, q.2 + (3 * n + 1))
 
-/-- The pair $(y + 2n - 10, z + 2n + 1)$ obtained from $(y, z)$. -/
+/-- The pair $(y + (2n - 10), z + 2n + 1)$ obtained from $(y, z)$, with $2n - 10$ truncated to $0$
+for $n \le 5$. -/
 def middlePair (n : ℕ) (q : ℕ × ℕ) : ℕ × ℕ :=
   (q.1 + (2 * n - 10), q.2 + (2 * n + 1))
 
@@ -468,8 +475,9 @@ theorem secondGap_pos (n y z : ℕ) : 0 < secondGap n y z := by
 def secondPair (n : ℕ) (p : Canonical n) : ℕ × ℕ :=
   secondPairOf n (canonicalPair n p)
 
-/-- The weight of the canonical pair of an element of `Canonical n` plus `secondGap` copies
-of $S_n$, which is the weight of its second pair (`secondPair_weight`). -/
+/-- For an element of `Canonical n` with canonical pair $(y, z)$, the weight of $(y, z)$ plus
+`secondGap n y z` copies of $S_n$. For $n \ge 6$, this is the weight of its second pair
+(`secondPair_weight`). -/
 def secondWeight (n : ℕ) (p : Canonical n) : ℕ :=
   pairWeight n (canonicalPair n p) +
     secondGap n (canonicalPair n p).1 (canonicalPair n p).2 * star n
