@@ -16,6 +16,7 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.BinaryCspVerify
+import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -53,7 +54,7 @@ Source: derived here.
 namespace MetaMathlibExt.Complexity.NPComplete.IndependentDominatingSet
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
-open Cslib.Complexity Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyScan polyAppend polyDelimit)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
@@ -74,28 +75,13 @@ private def reduce (x : List Bool) : List Bool :=
 private theorem polyReduce : IsPolyTime reduce :=
   polyPack polyFirstFrame (polyPack (polyAfterFrame.comp polyFirstFrame) polyFirstFrame)
 
--- Decoding a pair whose first field is framed.
-private theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    (p r : List Bool) :
-    bitDecode (α := α × β) (delimit p ++ r) =
-      (bitDecode (α := α) p).bind fun a => (bitDecode (α := β) r).map fun b => (a, b) := by
-  change (match undelimit (delimit p ++ r) with
-    | none => none
-    | some (p, r) => match bitDecode (α := α) p, bitDecode (α := β) r with
-      | some a, some b => some (a, b)
-      | _, _ => none) = _
-  rw [undelimit_delimit]
-  dsimp only
-  cases bitDecode (α := α) p <;> cases bitDecode (α := β) r <;> rfl
-
 private theorem reduce_decode {x : List Bool} {n K : ℕ} {E : List (ℕ × ℕ)}
     (hx : bitDecode (α := IndependentDominatingSetInstance) x = some (n, E, K)) :
     bitDecode (α := GraphColoring.GraphColoringInstance) (reduce x) = some (n, E, n) := by
   obtain ⟨p, r, rfl, hp, hr⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
   obtain ⟨q, t, rfl, hq, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr
-  simp only [reduce, firstFrame_delimit, afterFrame_delimit]
-  rw [decode_delimit_append, hp, decode_delimit_append, hq, hp]
-  rfl
+  simp only [reduce, firstFrame_delimit, afterFrame_delimit, undelimit_delimit, Option.bind_some,
+    Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, hp, hq, Option.map_some]
 
 private theorem length_reduce_le (x : List Bool) : (reduce x).length ≤ 2 * x.length + 2 := by
   have h₁ := length_frames x
@@ -166,7 +152,7 @@ private theorem joins_iff {E : List (ℕ × ℕ)} {u v : ℕ} :
 
 private theorem adj_iff {n K : ℕ} {E : List (ℕ × ℕ)} {u v : Fin n} :
     (Graph (n, E, K)).Adj u v ↔ u ≠ v ∧ ((u.val, v.val) ∈ E ∨ (v.val, u.val) ∈ E) :=
-  Iff.rfl
+  SimpleGraph.fromRel_adj _ _ _
 
 -- Consecutive entries of a list increase exactly when the list is a chain for `<`.
 private theorem zip_tail_iff : ∀ l : List ℕ,
@@ -572,16 +558,9 @@ private def checkRaw (x w : List Bool) : Bool :=
 private theorem nats_of_decode {y : List Bool} {D : List ℕ}
     (h : bitDecode (α := List ℕ) y = some D) :
     ∃ bs : List (List Bool), y = (bs.map delimit).flatten ∧ D = bs.map decodeNat := by
-  change (undelimitBlocks y).bind (List.mapM bitDecode) = some D at h
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
-  refine ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb, ?_⟩
-  have hf := List.mapM_eq_some_iff_forall₂.mp hm
-  clear h hb hm
-  induction hf with
-  | nil => rfl
-  | cons hba _ ih =>
-    rw [List.map_cons, ih]
-    exact congrArg (· :: _) (Option.some.inj hba).symm
+  rw [Cslib.Complexity.PolynomialEncoding.decode_list_nat] at h
+  obtain ⟨bs, hb, rfl⟩ := Option.map_eq_some_iff.mp h
+  exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb, rfl⟩
 
 private theorem natPair_of_decode {q : List Bool} {a b : ℕ} (h : bitDecode q = some (a, b)) :
     decodeNat (firstFrame q) = a ∧ decodeNat (afterFrame q) = b :=
