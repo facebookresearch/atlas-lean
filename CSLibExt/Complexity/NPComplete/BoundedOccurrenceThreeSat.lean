@@ -12,6 +12,7 @@ public import CSLibExt.Complexity.NPComplete.BoundedOccurrenceThreeSatDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.Karp.MinOnesThreeSat
 import CSLibExt.Computability.Complexity.PairProjection
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
@@ -47,6 +48,7 @@ open MetaMathlibExt MetaMathlibExt.ComplexityTheory BitstringEncoding Computabil
 open Cslib.Complexity Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameMap
 open Cslib.Logic.LegacyPL
+open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
 
 /-! ### Decoded lists in their raw frames -/
 
@@ -244,8 +246,8 @@ private theorem dec_eq (x : List Bool) :
   cases hu : undelimit x with
   | none =>
     have hd : bitDecode (α := BoundedOccurrenceThreeSatInstance) x = none := by
-      conv_lhs => unfold bitDecode; simp only [BitstringEncoding.toEncoding]
-      rw [hu]
+      rw [bitDecode_prod_eq, hu]
+      rfl
     simp [hd, occCheck, hu]
   | some pr =>
     obtain ⟨p, r⟩ := pr
@@ -253,11 +255,8 @@ private theorem dec_eq (x : List Bool) :
     have hp : bitDecode (α := ℕ) p = some (decodeNat p) := rfl
     have hdx : bitDecode (α := BoundedOccurrenceThreeSatInstance) (delimit p ++ r) =
         (bitDecode (α := CNF) r).map fun φ => (decodeNat p, φ) := by
-      conv_lhs => unfold bitDecode; simp only [BitstringEncoding.toEncoding]
-      rw [undelimit_delimit]
-      dsimp only
-      rw [hp]
-      cases bitDecode (α := CNF) r <;> rfl
+      rw [bitDecode_prod_eq, undelimit_delimit]
+      simp [hp]
     have hdm : bitDecode (α := MinOnesThreeSat.MinOnesThreeSatInstance)
         (toMinOnes (delimit p ++ r)) =
           (bitDecode (α := CNF) r).map fun φ => (decodeNat p, φ, decodeNat p) := by
@@ -265,17 +264,10 @@ private theorem dec_eq (x : List Bool) :
         simp [toMinOnes, field_delimit]
       have hr2 : bitDecode (α := CNF × ℕ) (delimit r ++ p) =
           (bitDecode (α := CNF) r).map fun φ => (φ, decodeNat p) := by
-        conv_lhs => unfold bitDecode; simp only [BitstringEncoding.toEncoding]
-        rw [undelimit_delimit]
-        dsimp only
-        rw [hp]
-        cases bitDecode (α := CNF) r <;> rfl
-      rw [ht]
-      conv_lhs => unfold bitDecode; simp only [BitstringEncoding.toEncoding]
-      rw [undelimit_delimit]
-      dsimp only
-      rw [hp, hr2]
-      cases bitDecode (α := CNF) r <;> rfl
+        rw [bitDecode_prod_eq, undelimit_delimit]
+        cases h : bitDecode (α := CNF) r <;> simp [hp, h]
+      rw [ht, bitDecode_prod_eq, undelimit_delimit]
+      cases h : bitDecode (α := CNF) r <;> simp [hp, hr2, h]
     rw [hdx, hdm]
     cases hr : bitDecode (α := CNF) r with
     | none => simp
