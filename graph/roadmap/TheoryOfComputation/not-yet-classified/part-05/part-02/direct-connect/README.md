@@ -1,0 +1,15 @@
+# Direct Connect
+
+- [Direct-connect gate directory](directory.md)
+- [Depth-limited truth of an addressed gate](holds.md)
+- [Padded gate names for the quantified-predicate construction](address.md)
+- [Local type and edge lookup for a quantified row predicate](compile.md)
+- [Output gate of the quantified directory](root.md)
+- [Truth of a polynomial-hierarchy-style bounded row matrix](row-truth.md)
+- [Quantified row predicates compile to shallow exponential-size circuits](compile-correct.md)
+- [Check one path proposed by quantified gate addresses](check-path.md)
+- [Quantifier prefix for proposed gate addresses](address-game.md)
+- [Two quantified address blocks suffice per circuit level](path-correct.md)
+- [Decode a polynomial-length bit name into a gate address](gate-name.md)
+- [Every gate is selectable by a short Boolean address](gate-name-surjective.md)
+- [Direct connections strictly descend within the claimed depth](depth-bound.md)
