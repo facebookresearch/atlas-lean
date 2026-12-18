@@ -12,8 +12,8 @@ where $\|\cdot\|$ is the Euclidean norm. The real orientation is $dx_1\wedge dy_
 
 ## Depends on
 
-- [Form](../../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/form.md): use complex coefficients, or take real and imaginary parts of the alternating form.
-- [Coordinate Wedge](../../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/coordinate-wedge.md)
+- [Form](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/differential-forms-up-to-a-smooth-boundary/form.md): use complex coefficients, or take real and imaginary parts of the alternating form.
+- [Coordinate Wedge](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/differential-forms-up-to-a-smooth-boundary/coordinate-wedge.md)
 
 ## Sources
 

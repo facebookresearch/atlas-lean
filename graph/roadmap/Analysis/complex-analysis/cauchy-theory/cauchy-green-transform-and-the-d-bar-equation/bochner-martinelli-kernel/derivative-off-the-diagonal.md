@@ -9,13 +9,13 @@ Here $\bar\partial f=\sum_j(\partial f/\partial\bar\zeta_j)\,d\bar\zeta_j$, and 
 ## Depends on
 
 - [The Bochner–Martinelli differential form](bochner-martinelli-form.md)
-- [Exterior Derivative](../../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/exterior-derivative.md)
+- [Exterior Derivative](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/differential-forms-up-to-a-smooth-boundary/exterior-derivative.md)
 - [Bar Deriv Along](../../../several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Proof depends on
 
-- [Coordinate Wedge](../../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/coordinate-wedge.md): all the unbarred differentials already occur. In differentiating a coefficient only the barred coordinate omitted from that summand contributes.
+- [Coordinate Wedge](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/differential-forms-up-to-a-smooth-boundary/coordinate-wedge.md): all the unbarred differentials already occur. In differentiating a coefficient only the barred coordinate omitted from that summand contributes.
 - [Leibniz rule for Wirtinger derivatives](../../../several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-fun-mul.md): apply the product rule to $f$ times each kernel coefficient; the sum of the differentiated kernel coefficients is $n/\|\zeta-z\|^{2n}-n\sum_k|\zeta_k-z_k|^2/\|\zeta-z\|^{2n+2}=0$.
 
 ## Sources

@@ -8,20 +8,20 @@ In the volume term write $\bar\partial f\wedge\omega=g\,dV$, where $dV$ is the s
 
 ## Depends on
 
-- [Trace](../../../../../Geometry/differential-geometry/differentiable-manifolds/orientations-of-manifolds/trace.md)
-- [Integral of a compactly supported top form](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
+- [Trace](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/differential-forms-up-to-a-smooth-boundary/trace.md)
+- [Integral of a compactly supported top form](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/integral-of-a-compactly-supported-top-form.md)
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [The Bochner–Martinelli differential form](bochner-martinelli-form.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Bar Deriv Along](../../../several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Is Local Defining Function](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/is-local-defining-function.md): smooth boundary is locally given by a smooth defining function with nonzero differential.
-- [Outward-first orientation of the boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/outward-first-boundary-orientation.md): this is the positive orientation on $\partial U$.
+- [Outward-first orientation of the boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/outward-first-boundary-orientation.md): this is the positive orientation on $\partial U$.
 
 ## Proof depends on
 
 - [Exterior derivative of the weighted kernel away from its singularity](derivative-off-the-diagonal.md): differentiate the weighted kernel on the region outside a small ball about the evaluation point.
-- [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): the inner sphere occurs with the opposite of its own boundary orientation on that punctured region.
+- [Stokes’ theorem for a smooth manifold with boundary](../../../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): the inner sphere occurs with the opposite of its own boundary orientation on that punctured region.
 - [The Bochner–Martinelli kernel integrates to one on a centered sphere](unit-integral-on-centered-spheres.md): the constant term in the inner-sphere integral gives $f(z)$. The variation of $f$ contributes a term tending to zero; the volume correction uses the locally integrable size $O(\|\zeta-z\|^{1-2n})$.
 - [Bar Deriv Along eq zero of differentiable At](../../../several-complex-variables/wirtinger-derivatives-and-the-cauchy-green-trans/bar-deriv-along-eq-zero-of-differentiabl.md): all barred derivatives vanish for holomorphic data.
 
