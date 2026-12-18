@@ -2,7 +2,7 @@
 
 Deciding whether a nondeterministic Turing machine, on every input word, has no run that visits a given state infinitely often is complete for the class $\Pi^1_1$ of the analytical hierarchy.
 
-**Theorem.** The set of pairs $\langle M, q_r \rangle$ of a machine $M$ and a state $q_r$ of $M$ such that $M$ is [universally non-recurring through $q_r$](non-recurrence-through-a-machine-state.md), that is, for every word $w \in \{0, 1\}^*$ every run of $M$ on $w$ visits $q_r$ only finitely many times, is $\Pi^1_1$-complete: it lies in $\Pi^1_1$, and every set in $\Pi^1_1$ reduces to it. Instances are coded by natural numbers, and the reductions of the source are computable maps between instances, that is, many-one reductions; the page on the analytical hierarchy defines completeness with injective reductions.
+**Theorem.** The set of pairs $\langle M, q_r \rangle$ of a machine $M$ and a state $q_r$ of $M$ such that $M$ is [universally non-recurring through $q_r$](non-recurrence-through-a-machine-state.md), that is, for every word $w \in \{0, 1\}^*$ every run of $M$ on $w$ visits $q_r$ only finitely many times, is $\Pi^1_1$-complete under computable many-one reductions: with instances coded by natural numbers, it lies in $\Pi^1_1$, and for every set $A \subseteq \mathbb N$ in $\Pi^1_1$ there is a total computable function $f$ such that $x \in A$ exactly when $f(x)$ codes an instance in the set. The reductions need not be injective, unlike those in the completeness notion of the page on the analytical hierarchy.
 
 ## Depends on
 
