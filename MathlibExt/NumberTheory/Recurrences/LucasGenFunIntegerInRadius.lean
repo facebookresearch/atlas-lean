@@ -229,12 +229,13 @@ Source: Yuji Tsuno, *Polynomial Values with Integer Coefficients for the Generat
 Fibonacci Polynomials*, The Fibonacci Quarterly 62 (2024), Article tsuno05142024, Corollary 1.7
 (`fq-2024-tsuno05142024-cor-1.7`). -/
 public theorem lucasGenFun_eval_isInt_iff_of_abs_lt_radius {a b : ℕ} (ha : 0 < a)
-    (ha1 : a ≠ 1) (hb : 0 < b) (hba : b ∣ a) {q : ℚ}
+    (ha1 : a ≠ 1) (hba : b ∣ a) {q : ℚ}
     (hq : |(q : ℝ)| < 2 / (a + Real.sqrt (a ^ 2 + 4 * b))) :
     (∃ n : ℤ, (2 - a * q) / (1 - a * q - b * q ^ 2) = n) ↔
       ∃ i : ℕ, q = (((𝔽[a, b] (2 * i)).eval 1 : ℤ) : ℚ) / (((𝔽[a, b] (2 * i + 1)).eval 1 : ℤ) : ℚ) ∨
         q = (((𝕃[a, b] (2 * i + 1)).eval 1 : ℤ) : ℚ) / (((𝕃[a, b] (2 * i + 2)).eval 1 : ℤ) : ℚ)
     := by
+  have hb : 0 < b := Nat.pos_of_dvd_of_pos hba ha
   have hab : 2 * b ≤ a ^ 2 := by
     calc
       _ ≤ 2 * a := Nat.mul_le_mul_left 2 (Nat.le_of_dvd ha hba)
