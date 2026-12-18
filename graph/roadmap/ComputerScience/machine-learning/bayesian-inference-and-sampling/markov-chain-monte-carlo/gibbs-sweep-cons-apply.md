@@ -1,4 +1,4 @@
-# Evaluation of a composition of Markov kernels at a point
+# Evaluation of a composition of kernels at a point
 
 Let $\alpha, \beta, \gamma$ be measurable spaces, $\kappa$ a kernel from $\alpha$ to $\beta$,
 $\eta$ a kernel from $\beta$ to $\gamma$, and $a \in \alpha$. Evaluating the composite kernel
