@@ -91,7 +91,7 @@ merged. Each removal restarts every build behind it. The checks, in order:
 7. The code behind the required checks: every file that is not data (see is_check_code). A pull
    request that changes one, or this script, needs a maintainer's hand check: the checks may run or
    read it, and its runs used its own copy. The content listed in DATA (the taxonomy,
-   the wiki and mathgraph maps, the card-move ledger, the blueprint's pages and links),
+   the mathgraph map, the card-move ledger, the blueprint's pages and links),
    documentation and Lean modules are data: the merge group checks them with the rest, so a
    change to them, by the pull request, on main or in the queue, counts for neither. Nothing is
    traced, and anything unlisted counts as code: it fails closed.
@@ -110,6 +110,12 @@ covers its checks, never says to queue, and --enqueue refuses it.
 Evidence that cannot be read never passes. That covers main's rules, a queue of more than 500 entries,
 more than ten pages of reviews or checks, and main's declaration-name index. Each makes its check fail or
 the run stop.
+
+The heads it merges, this pull request's and each queued one's, come from refs/pull/N/head, which it lists first
+(`git ls-remote`, so that it never reads git's error text, whatever its language). GitHub can lack that ref: the head
+that GitHub reports is then fetched by its commit, which must be the second parent of refs/pull/N/merge when that ref
+exists (GitHub drops it while a pull request conflicts). A head it cannot fetch, or one that ref contradicts, makes
+the verdict NOT READY with the reason, and nothing that needs the heads is checked.
 
 Warnings do not block. They advise queueing when the queue is short, so that few entries rebuild behind a
 failure. They cover:
@@ -231,36 +237,37 @@ MAX_ALTERNATIVES = 31  # distinct queues without the blockers of left-out entrie
 MAX_ADMISSION_MERGES = 40000
 MAX_BLOB_BYTES = 8 << 20  # the largest Lean file in the libraries is about 0.4 MB
 # What a simulated merge downloads for git alone to merge, which preflight never reads: graph data files
-# that both sides change, such as a 9.3 MB scripts/wiki-sync.json or a links file, are larger than what it
-# parses. A bound on downloads: a blob the clone already has is merged whatever its size.
+# that both sides change, such as a links file, may be larger than what it parses. A bound on downloads:
+# a blob the clone already has is merged whatever its size.
 MAX_MERGE_BLOB_BYTES = 64 << 20
 MAX_FILES_READ = 20000  # library files whose declarations one change set may need
 MAX_BLOBS_BYTES = 512 << 20
 # The libraries that CI's declaration-collision check imports together (scripts/checks/list_v2_modules.sh).
 # Test modules are built one by one, so two of them may declare the same name.
 LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
-LEAN_PATHSPEC = tuple(f":(glob){library}/**/*.lean" for library in LIBRARIES)  # every module, however nested
+# Their sources are under library/ (lakefile.toml's srcDir).
+LEAN_PATHSPEC = tuple(f":(glob)library/{library}/**/*.lean" for library in LIBRARIES)  # every module, however nested
 ZERO_OID = "0" * 40
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 # Modules that about 1,900 other modules import: a change to one's interface rebuilds them in every
 # merge group behind it (measured 23 November 2026).
 HUB_MODULES = (
-    "MathlibExt/Computability/Complexity.lean",
-    "MathlibExt/Computability/BinaryNatEncoding.lean",
-    "CSLibExt/Computability/CookLevin.lean",
-    "CSLibExt/Computability/Complexity/Defs.lean",
-    "CSLibExt/Logics/Propositional/CNF/Basic.lean",
+    "library/MathlibExt/Computability/Complexity.lean",
+    "library/MathlibExt/Computability/BinaryNatEncoding.lean",
+    "library/CSLibExt/Computability/CookLevin.lean",
+    "library/CSLibExt/Computability/Complexity/Defs.lean",
+    "library/CSLibExt/Logics/Propositional/CNF/Basic.lean",
 )
 # Path prefixes of modules that take five minutes or more to build on a CI runner, or that ci.yml
 # builds one at a time for memory ("Build memory-heavy modules one at a time").
 HEAVY_MODULES = (
-    "MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes",
-    "MathlibExt/Combinatorics/Words/TernaryAbelianCubeFreeLowerBound",
-    "MathlibExtTest/Combinatorics/InfiniteWord/CrochemoreSquarefreeCriterion",
-    "MathlibExtTest/Combinatorics/TensorNetwork/Grid",
-    "MathlibExt/NumberTheory/PrimeInterval/Breusch/Grid",
-    "PhyslibExt/CondensedMatter/IsingModel/Sharpness/ClusterLowerBound",
-    "MathlibExt/NumberTheory/Digits/HappySixMin",
+    "library/MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes",
+    "library/MathlibExt/Combinatorics/Words/TernaryAbelianCubeFreeLowerBound",
+    "library/tests/MathlibExtTest/Combinatorics/InfiniteWord/CrochemoreSquarefreeCriterion",
+    "library/tests/MathlibExtTest/Combinatorics/TensorNetwork/Grid",
+    "library/MathlibExt/NumberTheory/PrimeInterval/Breusch/Grid",
+    "library/PhyslibExt/CondensedMatter/IsingModel/Sharpness/ClusterLowerBound",
+    "library/MathlibExt/NumberTheory/Digits/HappySixMin",
 )
 
 
@@ -915,10 +922,10 @@ def workflow_jobs(git: "Git", commit: str) -> tuple[dict[str, set[str]], set[str
     return jobs, unreadable
 
 
-DATA = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
+DATA = ("scripts/taxonomy.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
         "scripts/card-moves.d/*.jsonl", "blueprint/links/*.jsonl", "graph/links/*.jsonl", "NOTICE", "LICENSE")
 """The content that the checks read, by path (`*` within a directory, `**` across any): the topic
-taxonomy, the wiki map, the mathgraph map, the card-move ledger and its fragments, the wiki's
+taxonomy, the mathgraph map, the card-move ledger and its fragments, the wiki's
 links (in blueprint/ or, since the move, graph/), and the attribution notice and licence. Proofs and graph changes
 edit them, and main changes
 some of them with almost every merge. The blueprint's area map (atlas.json) and task priorities are settings that scripts
@@ -1265,6 +1272,17 @@ class Git:
 
     def fetch(self, refspecs: list[str]) -> None:
         self.run("fetch", "--quiet", "--no-tags", "--force", "--filter=blob:none", "origin", *refspecs)
+
+    def pull_refs(self, numbers: list[int]) -> dict[str, str]:
+        """The commit that each of these pull requests' refs/pull/N/head and refs/pull/N/merge names on the remote, by
+        ref; a ref the remote lacks is absent."""
+        wanted = {f"refs/pull/{n}/{kind}" for n in numbers for kind in ("head", "merge")}
+        refs = {}
+        for line in self.out("ls-remote", "origin", *sorted(wanted)).splitlines() if wanted else []:
+            sha, _, ref = line.partition("\t")
+            if ref in wanted:  # a pattern also matches the tail of a longer name
+                refs[ref] = sha
+        return refs
 
     def rev_parse(self, ref: str) -> str | None:
         process = self.run("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", check=False)
@@ -2801,7 +2819,8 @@ def placed_declarations(changes: list[tuple[str, str, str]], texts: dict[str, st
 
 
 def is_library_lean(path: str) -> bool:
-    return path.endswith(".lean") and path.split("/", 1)[0] in LIBRARIES
+    parts = path.split("/")
+    return path.endswith(".lean") and parts[:1] == ["library"] and len(parts) > 2 and parts[1] in LIBRARIES
 
 
 def head_changes(git: Git, main: str, heads: list[str], lean: bool = True) -> dict[str, list[tuple[str, str, str]]]:
@@ -3070,7 +3089,8 @@ def main_names(git: Git, main: str, since: str) -> tuple[dict[str, list[tuple[st
     when a file cannot be read, or when a library path is a symbolic link or a submodule, whose declarations the
     index would miss: the duplicate check then fails, closed."""
     files = {}
-    for record in git.out("ls-tree", "-r", "-z", main, "--", *LIBRARIES).split("\0"):
+    roots = [f"library/{library}" for library in LIBRARIES]
+    for record in git.out("ls-tree", "-r", "-z", main, "--", *roots).split("\0"):
         meta, _, path = record.partition("\t")
         if not path:
             continue
@@ -3510,6 +3530,54 @@ def copy_differs(git: Git, main: str) -> bool | None:
     return differs
 
 
+def fetch_heads(git: Git, heads: dict[int, str]) -> list[str]:
+    """Fetch the head commit of each pull request in `heads` (number: the commit GitHub reports), and say why for each
+    one that cannot be read. By refs/pull/N/head, which ls-remote lists first, so that no fetch asks for a ref GitHub
+    lacks; else by the commit itself, which must then be the second parent of refs/pull/N/merge when that ref exists.
+    A ref that vanishes between the listing and the fetch is listed again, and a head that moved after GitHub was read
+    is fetched by its commit too."""
+    def by_ref() -> tuple[dict[str, str], list[int]]:
+        refs = git.pull_refs(list(heads))
+        return refs, [n for n in heads if f"refs/pull/{n}/head" in refs]
+
+    refs, listed = by_ref()
+    for attempt in (1, 2):
+        try:
+            if listed:
+                git.fetch([f"+refs/pull/{n}/head:refs/preflight/pr/{n}" for n in listed])
+            break
+        except Failure:  # a ref it listed can vanish before the fetch: list again (after two failures, only to check)
+            refs, listed = by_ref()
+            if attempt == 2:
+                listed = []
+
+    def fetched(oid: str) -> str | None:
+        """None once `oid` is in the clone, else why it is not."""
+        if not git.present(oid):
+            try:
+                git.fetch([oid])
+            except Failure as error:
+                return " ".join(str(error).split())[:300]
+        return None
+
+    unread = []
+    for n, sha in heads.items():
+        if f"refs/pull/{n}/head" not in refs:
+            print(f"preflight: GitHub has no refs/pull/{n}/head; fetching that head by its commit", file=sys.stderr)
+        merge = None if n in listed else refs.get(f"refs/pull/{n}/merge")
+        if why := fetched(sha):
+            unread.append(f"#{n}: its head {short(sha)} could not be fetched by its commit ({why})")
+        elif git.rev_parse(sha) != sha:  # in the clone now: no lazy fetch
+            unread.append(f"#{n}: its head {short(sha)} is not a commit")
+        elif merge and (why := fetched(merge)):
+            unread.append(f"#{n}: refs/pull/{n}/merge ({short(merge)}), which its head fetched by its commit must "
+                          f"match, could not be fetched ({why})")
+        elif merge and (second := git.rev_parse(f"{merge}^2")) != sha:
+            unread.append(f"#{n}: its head {short(sha)}, fetched by its commit, is not the second parent of "
+                          f"refs/pull/{n}/merge ({short(second)})")
+    return unread
+
+
 def compute(git: Git, facts: dict, number: int, head: str, main: str, only: frozenset | None = None) -> None:
     """Add the facts computed in the clone against `main`, as fetched once: what the head changes and, as `only` (see
     gather) asks, its imports, then the queue simulation, what landing it changes, the code behind the checks and
@@ -3518,23 +3586,11 @@ def compute(git: Git, facts: dict, number: int, head: str, main: str, only: froz
         return only is None or any(name in only for name in names)
     imports_only = only == frozenset({"imports"})  # the head's own changes are all that check reads: no queue, no merge
     entries = [] if imports_only else [e for e in facts["queue"]["entries"] if e["number"] != number and e["head"]]
-    refspecs = ([f"+refs/pull/{number}/head:refs/preflight/pr/{number}"]
-                + [f"+refs/pull/{e['number']}/head:refs/preflight/pr/{e['number']}" for e in entries])
-    while refspecs:  # GitHub can lack a pull request's refs/pull/N/head: fetch that head by its commit below
-        try:
-            git.fetch(refspecs)
-            break
-        except Failure as error:
-            gone = re.search(r"couldn't find remote ref (refs/pull/\d+/head)", str(error))
-            kept = [spec for spec in refspecs if not gone or not spec.startswith(f"+{gone.group(1)}:")]
-            if len(kept) == len(refspecs):
-                raise
-            print(f"preflight: GitHub has no {gone.group(1)}; fetching that head by its commit", file=sys.stderr)
-            refspecs = kept
-    missing = [sha for sha in [head] + [e["head"] for e in entries] if not git.rev_parse(sha)]
-    if missing:  # a head moved after the API read, or has no pull ref: fetch the exact commits
-        git.fetch(missing)
     facts["main"] = main
+    unread = fetch_heads(git, {number: head, **{e["number"]: e["head"] for e in entries}})
+    if unread:  # nothing below can read a head that the clone lacks: evaluate fails the run on them
+        facts["unread_heads"] = unread
+        return
     facts["copy_differs"] = copy_differs(git, main)
     facts["contains_queued"] = [e["number"] for e in entries if git.is_ancestor(e["head"], head)]
     changes = head_changes(git, main, [head] + [e["head"] for e in entries], lean=wanted("duplicates"))
@@ -3949,6 +4005,14 @@ def evaluate(facts: dict, now: dt.datetime, max_files: int = DEFAULT_MAX_FILES) 
         check("required checks", True, "; ".join(said) + "; the merge group runs every required check")
     for name in (facts.get("checks") or {}).get("advisory_failed") or [] if wanted("checks") else []:
         warnings.append(f"the advisory check `{name}` failed on this head")
+
+    # The heads the clone reads (fetch_heads): one it could not fetch, or that refs/pull/N/merge contradicts, leaves
+    # every check below unread, so the run fails on it, closed.
+    if facts.get("unread_heads"):
+        check("heads", False, "preflight could not read the head commit of a pull request that the checks below merge",
+              "run preflight again in a few minutes, as GitHub may still be writing the pull refs; if it persists, "
+              "ask a maintainer to look at the pull requests listed", facts["unread_heads"][:10])
+        return verdict()
 
     # 5. Conflicts
     merged = [e for e in simulation.get("entries") or [] if e["clean"]]
