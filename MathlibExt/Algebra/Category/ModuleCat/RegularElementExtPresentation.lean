@@ -171,10 +171,11 @@ theorem quotientExtOnePullback_connecting (a b r s : R) (h : b * r = s * a)
       (extFunctorObj.{max u v} (C := ModuleCat.{max u v} Rᵐᵒᵖ)
         (sequence.{u, v} R a).X₃ 1).map (𝟙 M) = 𝟙 _ :=
     CategoryTheory.Functor.map_id _ M
-  simpa only [m, φ, ShortComplex.ShortExact.extPresentationMap, h₀, h₁,
-    Category.comp_id, principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₃,
-    sequence, quotient, ShortComplex.cokernelSequence]
-    using! m.comm₂₃.symm
+  have hc := m.comm₂₃.symm
+  simp only [m, φ, ShortComplex.ShortExact.extPresentationMap,
+    principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₃,
+    sequence, quotient, ShortComplex.cokernelSequence] at hc
+  simpa only [CategoryTheory.Functor.map_id, Category.comp_id] using hc
 
 /-- The existing cokernel reader computes the actual contravariant Ext map. -/
 @[reassoc]

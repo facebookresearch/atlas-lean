@@ -72,16 +72,22 @@ private theorem originalMiddleClass_add
 def mixedMiddleClass :
     CohomologyClass Q.cochainComplex J.cochainComplex (m : ℤ) →+
       CohomologyClass I.cochainComplex J.cochainComplex (m : ℤ) := by
-  exact
-    { toFun := originalMiddleClass Q I J m
-      map_zero' := originalMiddleClass_zero Q I J m
-      map_add' := originalMiddleClass_add Q I J m }
+  refine
+    { toFun := fun z => Classical.choose
+        ((CohomologyClass.precompMap_bijective_of_isKInjective
+          (G := J.cochainComplex) (m : ℤ) (Q.π' ≫ I.ι')).surjective z)
+      map_zero' := ?_
+      map_add' := ?_ }
+  · exact originalMiddleClass_zero Q I J m
+  · intro z z'
+    exact originalMiddleClass_add Q I J m z z'
 
 /-- The original middle augmentation reads back the given outgoing mixed class. -/
 theorem mixedMiddleClass_augmentation
     (z : CohomologyClass Q.cochainComplex J.cochainComplex (m : ℤ)) :
-    CohomologyClass.precompMap (Q.π' ≫ I.ι') (mixedMiddleClass Q I J m z) = z :=
-  originalMiddleClass_augmentation Q I J m z
+    CohomologyClass.precompMap (Q.π' ≫ I.ι') (mixedMiddleClass Q I J m z) = z := by
+  change CohomologyClass.precompMap (Q.π' ≫ I.ι') (originalMiddleClass Q I J m z) = z
+  exact originalMiddleClass_augmentation Q I J m z
 
 /-- An actual middle cohomology lift is uniquely the one supplied by the mixed augmentation. -/
 theorem mixedMiddleClass_unique

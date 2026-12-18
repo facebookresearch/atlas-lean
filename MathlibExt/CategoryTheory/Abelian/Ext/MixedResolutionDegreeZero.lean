@@ -44,8 +44,8 @@ private theorem equivHomShift_ofHom_zero
       f.f i := by
     exact Cochain.ofHom_v f i
   refine (congrArg (fun q : F.X i ⟶ G.X i =>
-    q ≫ (G.shiftFunctorObjXIso 0 i i (add_zero i)).inv) hv).trans ?_
-  simp [ShiftedHom.mk₀, shiftFunctorZero', CochainComplex.shiftFunctorZero_inv_app_f,
+    q ≫ (G.shiftFunctorObjXIso 0 i i (add_zero i).symm).inv) hv).trans ?_
+  simp [ShiftedHom.mk₀, CategoryTheory.shiftFunctorZero'_eq_shiftFunctorZero, CochainComplex.shiftFunctorZero_inv_app_f,
     CochainComplex.shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq]
 
 namespace CochainComplex.HomComplex.CohomologyClass
@@ -102,5 +102,6 @@ theorem mixedMapClass_ext_read (f : X ⟶ Y) :
   congr 1
   simp only [Functor.map_comp, Category.assoc, IsIso.inv_hom_id_assoc,
     IsIso.hom_inv_id, Category.comp_id]
+  exact DerivedCategory.Q_map_single_map (C := C) (n := 0) (f := f)
 
 end CategoryTheory.ProjectiveResolution
