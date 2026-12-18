@@ -14,4 +14,5 @@
 - [Monic polynomials have L1 norm at least one](one-le-l1-norm-of-monic.md)
 - [Bounding the coefficients of a polynomial factor by reversal](factor-coefficient-bounds-by-polynomial-reversal.md)
 - [Monic polynomials close in L1 norm have the same degree](nat-degree-eq-of-monic-of-l1-norm-sub-lt.md)
+- [Cauchy radii and polynomial multipliers](cauchy-radii-and-polynomial-multipliers/README.md)
 - [Root bound by the L1 norm](aeval-lt-l1-norm-of-monic-of-aeval-eq-ze.md)
