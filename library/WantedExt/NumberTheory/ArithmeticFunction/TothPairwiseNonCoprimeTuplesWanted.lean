@@ -90,34 +90,6 @@ public theorem_wanted at_least_coprime_pairs_inclusion_exclusion {k : ℕ} (hk :
         ∑ E ∈ (univ.filter fun e : Fin k × Fin k => e.1 < e.2).powersetCard j,
           (coprimalityIndicator E n : ℤ)
 
-/-- **Dirichlet series of the coprimality indicator.** Let $k \ge 2$, let $E$ be a set of pairs
-$(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set $E$, and
-let $J$ be a vertex cover of $G$, that is, every edge of $E$ has an endpoint in $J$. Let
-$\delta_G(n_1, \dots, n_k)$ be $1$ if $\gcd(n_a, n_b) = 1$ for every $(a, b) \in E$, and $0$
-otherwise. For $L \subseteq J$ let $N(L)$ be the set of vertices adjacent to some vertex of $L$.
-Then for all complex numbers $s_1, \dots, s_k$ with $\operatorname{Re} s_i > 1$ for every $i$,
-$$\sum_{n_1, \dots, n_k \ge 1} \frac{\delta_G(n_1, \dots, n_k)}{n_1^{s_1} \cdots n_k^{s_k}} =
-\zeta(s_1) \cdots \zeta(s_k) \prod_p \sum_{L} \prod_{\ell \in L} p^{-s_\ell}
-\prod_{i \in (J \setminus L) \cup (N(L) \setminus J)} \left(1 - p^{-s_i}\right),$$
-where $\zeta$ is the Riemann zeta function, the product runs over all primes $p$, and the sum over
-all independent sets $L \subseteq J$ of $G$, that is, subsets of $J$ such that no edge of $E$ has
-both endpoints in $L$.
-
-Source: László Tóth, *On the Asymptotic Density of k-tuples of Positive
-Integers with Pairwise Non-Coprime Components*, Journal of Integer Sequences 27
-(2024), Article 24.8.5, Theorem 7 (`jis-2024-24.8.5-thm-7`). -/
-public theorem_wanted coprimality_dirichlet_series_eq {k : ℕ} (hk : 2 ≤ k)
-    (E : Finset (Fin k × Fin k)) (hE : ∀ e ∈ E, e.1 < e.2)
-    (J : Finset (Fin k)) (hJ : ∀ e ∈ E, e.1 ∈ J ∨ e.2 ∈ J)
-    (s : Fin k → ℂ) (hs : ∀ i, 1 < (s i).re) :
-    ∑' n : Fin k → ℕ, (coprimalityIndicator E (fun i => n i + 1) : ℂ) /
-        ∏ i, ((n i + 1 : ℕ) : ℂ) ^ s i =
-      (∏ i, riemannZeta (s i)) *
-        ∏' p : Nat.Primes, ∑ L ∈ J.powerset.filter (fun L => ∀ e ∈ E, ¬ (e.1 ∈ L ∧ e.2 ∈ L)),
-          (∏ l ∈ L, ((p : ℕ) : ℂ) ^ (-s l)) *
-            ∏ i ∈ (J \ L) ∪ ((univ.filter fun i => ∃ l ∈ L, (l, i) ∈ E ∨ (i, l) ∈ E) \ J),
-              (1 - ((p : ℕ) : ℂ) ^ (-s i))
-
 /-- **Prime-power Euler product for the coprimality density.** Let $k \ge 2$, let $E$ be a set of
 pairs $(a, b)$ with $1 \le a < b \le k$, let $G$ be the graph on $\{1, \dots, k\}$ with edge set
 $E$, and let $A_G$ be its coprimality density. For natural numbers $n_1, \dots, n_k$ let
