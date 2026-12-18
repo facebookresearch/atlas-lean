@@ -12,6 +12,7 @@ public import CSLibExt.Complexity.NPComplete.RomanDominationDefs
 public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
+import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
@@ -20,7 +21,6 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.TuringMachine.Iteration
-import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 
 /-!
 # ROMAN DOMINATION belongs to NP
@@ -63,6 +63,7 @@ open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open Cslib.Complexity.PolynomialEncoding.StreamScan (scan polyScan polyAppend polyDelimit)
 open Cslib.Complexity.Karp.ManipulationInstance (bitDecode_prod_eq)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
+open Cslib.Complexity.ClosestBinarySucc (incBits incBits_encodeNat)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### Labels of a certificate -/
@@ -350,36 +351,16 @@ private theorem check_complete {i : RomanDominationInstance} (hw : WellFormed i)
 
 /-! ### Counting frames onto a binary numeral -/
 
--- Glue: a binary counter that goes up by one at each counted frame of a raw list, so that a
--- number of entries can be added to a number given in binary. Sibling membership proofs that
--- compare counts of entries with numbers given in binary need the same glue; it is kept private
--- here so that maintainers can fold the copies into one shared lemma later.
+-- Glue: a binary counter that goes up by one, with the least-significant-bit-first increment
+-- `incBits`, at each counted frame of a raw list, so that a number of entries can be added to a
+-- number given in binary. Sibling membership proofs that compare counts of entries with numbers
+-- given in binary need the same glue; it is kept private here so that maintainers can fold the
+-- copies into one shared lemma later.
 
-/-- Least-significant-bit-first increment of a binary numeral. -/
-private def incrBits : List Bool → List Bool
-  | [] => [true]
-  | true :: r => false :: incrBits r
-  | false :: r => true :: r
-
-private theorem incrBits_encodeNat (m : ℕ) : incrBits (encodeNat m) = encodeNat (m + 1) := by
-  induction m using Nat.strong_induction_on with
-  | _ m ih =>
-    rcases Nat.eq_zero_or_pos m with rfl | hm
-    · rfl
-    · rw [TM2Recursive.encodeNat_eq_cons hm.ne',
-        TM2Recursive.encodeNat_eq_cons (by omega : m + 1 ≠ 0)]
-      rcases Nat.mod_two_eq_zero_or_one m with h | h
-      · have h₁ : decide (m % 2 = 1) = false := by simp [h]
-        have h₂ : decide ((m + 1) % 2 = 1) = true := by simp; omega
-        rw [h₁, h₂, incrBits, show (m + 1) / 2 = m / 2 by omega]
-      · have h₁ : decide (m % 2 = 1) = true := by simp [h]
-        have h₂ : decide ((m + 1) % 2 = 1) = false := by simp; omega
-        rw [h₁, h₂, incrBits, ih (m / 2) (by omega), show m / 2 + 1 = (m + 1) / 2 by omega]
-
-private theorem length_incrBits : ∀ l : List Bool, (incrBits l).length ≤ l.length + 1
+private theorem length_incBits : ∀ l : List Bool, (incBits l).length ≤ l.length + 1
   | [] => le_rfl
-  | true :: r => by simpa [incrBits] using length_incrBits r
-  | false :: r => by simp [incrBits]
+  | true :: r => by simpa [incBits] using length_incBits r
+  | false :: r => by simp [incBits]
 
 private theorem scan_incr_false (l : List Bool) :
     scan (fun (c b : Bool) => (c && b, [c != b])) (fun c => if c then [true] else []) false l =
@@ -388,13 +369,13 @@ private theorem scan_incr_false (l : List Bool) :
   | nil => rfl
   | cons b l ih => simp [scan, ih]
 
-private theorem polyIncrBits : IsPolyTime incrBits := by
-  have he : incrBits =
+private theorem polyIncBits : IsPolyTime incBits := by
+  have he : incBits =
       scan (fun (c b : Bool) => (c && b, [c != b])) (fun c => if c then [true] else []) true := by
     funext l
     induction l with
     | nil => rfl
-    | cons b l ih => cases b <;> simp [incrBits, scan, ih, scan_incr_false]
+    | cons b l ih => cases b <;> simp [incBits, scan, ih, scan_incr_false]
   rw [he]
   exact polyScan _ _ _
 
@@ -404,7 +385,7 @@ as it is. -/
 private def countStep (keep : List Bool → Bool) (s : List Bool) : List Bool :=
   if (firstFrame s).isEmpty then delimit (firstFrame s) ++ afterFrame s
   else delimit (afterFrame (firstFrame s)) ++
-    (if keep (firstFrame (firstFrame s)) then incrBits (afterFrame s) else afterFrame s)
+    (if keep (firstFrame (firstFrame s)) then incBits (afterFrame s) else afterFrame s)
 
 private theorem countStep_iterate (keep : List Bool → Bool) :
     ∀ (k : ℕ) (bs : List (List Bool)) (m : ℕ), bs.length ≤ k →
@@ -433,7 +414,7 @@ private theorem countStep_iterate (keep : List Bool → Bool) :
             encodeNat (m + if keep b then 1 else 0) := by
         simp only [countStep, List.map_cons, List.flatten_cons, firstFrame_delimit,
           afterFrame_delimit, hne, Bool.false_eq_true, ite_false]
-        split <;> simp [incrBits_encodeNat]
+        split <;> simp [incBits_encodeNat]
       rw [hs, ih bs _ (by simp at h; omega), List.countP_cons]
       congr 2
       omega
@@ -442,7 +423,7 @@ private theorem length_countStep (keep : List Bool → Bool) (s : List Bool) :
     (countStep keep s).length ≤ s.length + 2 := by
   have h₁ := length_frames s
   have h₂ := length_afterFrame_le (firstFrame s)
-  have h₃ := length_incrBits (afterFrame s)
+  have h₃ := length_incBits (afterFrame s)
   unfold countStep
   split
   · simp only [List.length_append, length_delimit]
@@ -454,7 +435,7 @@ private theorem polyCountStep {keep : List Bool → Bool} (hkeep : IsPolyTime ke
   have hF := polyFirstFrame
   have hA := polyAfterFrame
   exact polyIte (hF.comp polyIsEmpty) (polyPack hF hA)
-    (polyPack (hF.comp hA) (polyIte ((hF.comp hF).comp hkeep) (hA.comp polyIncrBits) hA))
+    (polyPack (hF.comp hA) (polyIte ((hF.comp hF).comp hkeep) (hA.comp polyIncBits) hA))
 
 /-- The binary counter: on a sequence `L` of frames and a raw numeral `c`, the canonical numeral
 of the value of `c` plus the number of frames of `L` that pass the test `keep`. -/
