@@ -17,11 +17,19 @@ Conventions: the subgroups are given by explicit finite presentations and explic
 
 ## Proof depends on
 
-None.
+
+- [Groups of type F₃](group-of-type-f3.md)
+- [Fibre product of a group quotient with itself](fibre-product-of-group-quotient.md)
+- [Generators of the fibre product of a group quotient with itself](generators-of-quotient-fibre-product.md)
+- [A change of stable letter removes an inner twist from an HNN relation](remove-inner-twist-from-hnn-relation.md)
 
 ## Expansion
 
-Start from a group $Q$ of type $F_3$ with unsolvable word problem and apply the enhanced Rips construction to obtain $1 \to N \to \Gamma \to Q \to 1$ with $\Gamma$ torsion-free hyperbolic. For each word $w$ in the generators of $Q$ the authors build, inside $\hat{\Gamma}_1 \times \Gamma$, a finitely presented subgroup $\hat{P}_w$ extending the fiber product of the sequence, with explicit presentations obtained from the 1-2-3 Theorem; then $\hat{P}_w \cong \hat{P}_1$ exactly when $w = 1$ in $Q$. The case $w \ne 1$ is detected through the structure of centralizers of elements in HNN extensions. A good expansion links pages for the groups of type $F_3$ with unsolvable word problem, the enhanced Rips construction and the 1-2-3 Theorem.
+Establish the existence of a group $Q$ with a finite two-dimensional classifying space and unsolvable word problem, the input attributed to Collins and Miller in Section 3. Apply the enhanced Rips construction (Theorem 3.1) to obtain $1\to N\to\Gamma\to Q\to1$, with $N$ finitely generated and $\Gamma$ torsion-free word-hyperbolic, including the properties of the kernel generators used in the HNN construction. Account for the cubical and biautomatic ambient group using Corollary 3.2 and Theorem 4.3(i).
+
+Use the fibre-product generating set as the starting point for the relations-in-the-kernel argument (Theorem 1.2) and the explicit finite presentation in the 1-2-3 Theorem (Theorem 2.2). For each word $w$ in the quotient generators, construct the enlargement $\hat P_w$ of the fibre product, establish its relative HNN presentation by Lemma 4.2, and combine that presentation with the change of stable letter to obtain the explicit embedding into $\hat\Gamma_1\times\Gamma$ in Theorem 4.3(ii).
+
+Justify both directions of $\hat P_w\cong\hat P_1$ if and only if $w=1$ in $Q$. For the forward construction when $w=1$, show that the change of stable letter carries the enlarged subgroup onto $\hat P_1$. For nontrivial $w$, distinguish the groups using the HNN and subgroup centralizer calculations in Lemmas 4.4–4.5 and the failure of finite generation in Lemma 4.6. Use the torsion-free quotient furnished by the finite-dimensional classifying space in the step that requires nonzero powers of a nontrivial quotient element to remain nontrivial.
 
 ## Sources
 
