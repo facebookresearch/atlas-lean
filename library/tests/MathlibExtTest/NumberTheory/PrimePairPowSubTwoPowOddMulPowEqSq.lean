@@ -17,14 +17,13 @@ open MetaMathlibExt
 
 example (k : ℕ) :
     ((3 : ℕ) : ℤ) ^ 0 - ((2 : ℤ) ^ (2 * k + 1) * (2 * ((3 : ℕ) : ℤ) - 1)) ^ 0 = ((0 : ℕ) : ℤ) ^ 2 :=
-  (prime_pair_pow_sub_two_pow_odd_mul_pow_eq_sq_iff (by decide) (by decide) (by decide)
-    k 0 0 0).2 rfl
+  (prime_pair_pow_sub_two_pow_odd_mul_pow_eq_sq_iff (by decide) (by decide) k 0 0 0).2 rfl
 
 /-! For the prime pair `(3, 5)` and `k = 0`, `3 ^ x - 10 ^ y` is a square only for `x = y = 0`. -/
 
 example (x y z : ℕ) (h : (3 : ℤ) ^ x - 10 ^ y = (z : ℤ) ^ 2) : x = 0 ∧ y = 0 ∧ z = 0 := by
   have sol := (prime_pair_pow_sub_two_pow_odd_mul_pow_eq_sq_iff (p := 3) (by decide) (by decide)
-    (by decide) 0 x y z).1 (by norm_num [h])
+    0 x y z).1 (by norm_num [h])
   simpa only [Prod.mk.injEq] using sol
 
 /-! For the prime pair `(19, 37)` and `k = 1`, no positive power of `19` exceeds a power of
@@ -33,7 +32,7 @@ example (x y z : ℕ) (h : (3 : ℤ) ^ x - 10 ^ y = (z : ℤ) ^ 2) : x = 0 ∧ y
 example (x y z : ℕ) (hx : 0 < x) : (19 : ℤ) ^ x - 296 ^ y ≠ (z : ℤ) ^ 2 := by
   intro h
   have sol := (prime_pair_pow_sub_two_pow_odd_mul_pow_eq_sq_iff (p := 19) (by decide) (by decide)
-    (by decide) 1 x y z).1 (by norm_num [h])
+    1 x y z).1 (by norm_num [h])
   simp only [Prod.mk.injEq] at sol
   omega
 
@@ -43,7 +42,7 @@ example (x y z : ℕ) (hx : 0 < x) : (19 : ℤ) ^ x - 296 ^ y ≠ (z : ℤ) ^ 2 
 example (x z : ℕ) (hx : 0 < x) : (139 : ℤ) ^ x - 1 ≠ (z : ℤ) ^ 2 := by
   intro h
   have sol := (prime_pair_pow_sub_two_pow_odd_mul_pow_eq_sq_iff (p := 139) (by norm_num)
-    (by norm_num) (by decide) 0 x 0 z).1 (by norm_num [h])
+    (by decide) 0 x 0 z).1 (by norm_num [h])
   simp only [Prod.mk.injEq] at sol
   omega
 
