@@ -16,11 +16,11 @@ $$
 
 ## Proof depends on
 
-None.
+- [Kőnig's lemma for inverse systems](../../../ComputerScience/process-calculi/csp-semantic-models/konig-s-lemma-for-inverse-systems.md)
 
 ## Expansion
 
-Add planned prerequisite pages for computable binary trees $T \subseteq \{0, 1\}^*$, $\Pi^0_1$ classes $[T] \subseteq 2^{\mathbb{N}}$, König's lemma, and the $\Sigma^0_1$ decidability (relative to $\emptyset'$) of emptiness of a $\Pi^0_1$ class via compactness of $2^{\mathbb{N}}$. Construct a $\emptyset'$-computable descending chain of nonempty $\Pi^0_1$ classes $T = T_0 \supseteq T_1 \supseteq T_2 \supseteq \cdots$ forcing the Turing jump at stage $e$: query $\emptyset'$ whether the $\Pi^0_1$ subclass $U_e = \{X \in [T_e] : \Phi_e^X(e)\uparrow\}$ is nonempty; set $T_{e+1}$ to the tree for $U_e$ if nonempty and $T_{e+1} = T_e$ otherwise. Show that the leftmost path $P \in \bigcap_e [T_e]$ decides $e \in P'$ directly from the $\emptyset'$-computable stage-$e$ choice, yielding $P' \le_T \emptyset'$. (Applications to low completions of Peano arithmetic and low separating sets for disjoint c.e. sets belong on companion pages.)
+Add planned prerequisite pages for computable binary trees $T \subseteq \{0, 1\}^*$, $\Pi^0_1$ classes $[T] \subseteq 2^{\mathbb{N}}$, and the $\Sigma^0_1$ decidability (using [Kőnig's lemma for inverse systems](../../../ComputerScience/process-calculi/csp-semantic-models/konig-s-lemma-for-inverse-systems.md) on finite binary tree levels with prefix projections) (relative to $\emptyset'$) of emptiness of a $\Pi^0_1$ class via compactness of $2^{\mathbb{N}}$. Construct a $\emptyset'$-computable descending chain of nonempty $\Pi^0_1$ classes $T = T_0 \supseteq T_1 \supseteq T_2 \supseteq \cdots$ forcing the Turing jump at stage $e$: query $\emptyset'$ whether the $\Pi^0_1$ subclass $U_e = \{X \in [T_e] : \Phi_e^X(e)\uparrow\}$ is nonempty; set $T_{e+1}$ to the tree for $U_e$ if nonempty and $T_{e+1} = T_e$ otherwise. Show that the leftmost path $P \in \bigcap_e [T_e]$ decides $e \in P'$ directly from the $\emptyset'$-computable stage-$e$ choice, yielding $P' \le_T \emptyset'$. (Applications to low completions of Peano arithmetic and low separating sets for disjoint c.e. sets belong on companion pages.)
 
 ## Sources
 

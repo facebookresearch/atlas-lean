@@ -8,11 +8,11 @@ $$
 K(x) = \min\{|p| : U(p) = x\},
 $$
 
-well-defined up to an additive constant independent of $x$. Unlike plain Kolmogorov complexity $C(x)$, prefix-free complexity satisfies Kraft's inequality $\sum_{x \in \{0,1\}^*} 2^{-K(x)} \le 1$ and the upper bound $K(x) \le |x| + 2\log_2 |x| + O(1)$ (not $|x| + O(1)$).
+well-defined up to an additive constant independent of $x$. Unlike plain Kolmogorov complexity $C(x)$, prefix-free complexity satisfies Kraft's inequality $\sum_{x \in \{0,1\}^*} 2^{-K(x)} \le 1$ and the upper bound $K(x) \le |x| + 2\log_2(|x| + 1) + O(1)$ for all $x \in \{0, 1\}^*$ (not $|x| + O(1)$).
 
 ## Depends on
 
-Partial computable functions over finite binary strings are a statement prerequisite still to be supplied, as listed below.
+None: prefix-free partial computable machines over $\{0, 1\}^*$ are introduced inline.
 
 ## Proof depends on
 

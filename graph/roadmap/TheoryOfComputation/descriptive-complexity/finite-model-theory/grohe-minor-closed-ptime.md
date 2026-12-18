@@ -22,4 +22,4 @@ Add planned prerequisite pages for inflationary fixed-point logic with counting 
 ## Sources
 
 - M. Grohe, "Fixed-point definability and polynomial time on graphs with excluded minors", *Journal of the ACM* 59(5) (2012), Article 27 (conference version: *LICS 2010*, 179–188).
-- M. Grohe, *Descriptive Complexity, Canonisation, and Definable Graph Structure Theory*, Lecture Notes in Logic 47, Cambridge University Press, 2017, Chapter 17.
+- M. Grohe, *Descriptive Complexity, Canonisation, and Definable Graph Structure Theory*, Lecture Notes in Logic 47, Cambridge University Press, 2017, Chapter 17 (Theorem 17.2.1).

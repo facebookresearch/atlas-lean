@@ -8,7 +8,7 @@ $$
 \mathsf{AM}[k] = \mathsf{AM}[2] = \mathsf{AM}.
 $$
 
-Equivalently, any constant number of alternating public-coin and prover rounds can be compressed into one Arthur message followed by one Merlin message. The assumption that $k$ is constant is essential: each round-swap step blows up message length polynomially, so iterating it a superconstant number of times does not stay polynomial (and with polynomially many public-coin rounds the class equals $\mathsf{IP}$ by Goldwasser–Sipser, which equals $\mathsf{PSPACE}$ by Shamir, 1992).
+Equivalently, any constant number of alternating public-coin and prover rounds can be compressed into one Arthur message followed by one Merlin message. This proof requires $k$ to be constant: each round-swap step blows up message length polynomially, so iterating it a superconstant number of times does not stay polynomial (whereas with polynomially many public-coin rounds the class equals $\mathsf{IP}$ by Goldwasser–Sipser, which equals $\mathsf{PSPACE}$ by [Shamir's theorem](../ip-eq-pspace.md)).
 
 ## Depends on
 
@@ -23,6 +23,7 @@ Equivalently, any constant number of alternating public-coin and prover rounds c
 
 - [MA is contained in AM](ma-subset-am.md)
 - [Goldwasser-Sipser: private coins add no power to interactive proofs](../goldwasser-sipser-theorem/goldwasser-sipser.md)
+- [IP = PSPACE (Shamir)](../ip-eq-pspace.md)
 
 ## Expansion
 
@@ -31,4 +32,4 @@ Add planned prerequisite pages for $k$-message Arthur–Merlin protocols $\maths
 ## Sources
 
 - L. Babai, "Trading group theory for randomness", *Proceedings of the 17th Annual ACM Symposium on Theory of Computing (STOC 1985)*, 421–429.
-- L. Babai and S. Moran, "Arthur–Merlin games: a randomized proof system, and a hierarchy of complexity classes", *Journal of Computer and System Sciences* 36(2) (1988), 254–276.
+- L. Babai and S. Moran, "Arthur–Merlin games: a randomized proof system, and a hierarchy of complexity classes", *Journal of Computer and System Sciences* 36(2) (1988), 254–276, Section 4 (Theorems 4.1–4.3).

@@ -9,6 +9,8 @@ Since $\mathsf{SAT}$ is paddable (Berman and Hartmanis, 1977) and $\mathsf{NP}$-
 ## Depends on
 
 - [Polynomial-time computable functions](../the-classes-p-np-and-conp/is-poly-time.md)
+- [Polynomial-time many-one reduction](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/poly-many-one-red.md)
+- [SAT as a decision problem](../../np-completeness/cook-levin/binary-encoding-of-cnf-formulas/sat-dec.md)
 - [NP-complete decision problems](npcomplete.md)
 
 ## Proof depends on
@@ -21,4 +23,4 @@ Add planned prerequisite pages for polynomial-time computable bijections (p-isom
 
 ## Sources
 
-- L. Berman and J. Hartmanis, "On isomorphisms and density of NP and other complete sets", *SIAM Journal on Computing* 6(2) (1977), 305–322.
+- L. Berman and J. Hartmanis, "On isomorphisms and density of NP and other complete sets", *SIAM Journal on Computing* 6(2) (1977), 305–322, Section 3 (Theorems 1–4).

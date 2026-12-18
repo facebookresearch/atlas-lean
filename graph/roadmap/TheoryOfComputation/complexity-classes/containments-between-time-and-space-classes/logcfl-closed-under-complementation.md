@@ -23,6 +23,6 @@ Add planned proof-prerequisite pages for the characterizations of $\mathsf{LogCF
 
 ## Sources
 
-- A. Borodin, S. A. Cook, P. W. Dymond, W. L. Ruzzo, and M. Tompa, "Two applications of inductive counting for complementation problems", *SIAM Journal on Computing* 18(3) (1989), 559–578.
+- A. Borodin, S. A. Cook, P. W. Dymond, W. L. Ruzzo, and M. Tompa, "Two applications of inductive counting for complementation problems", *SIAM Journal on Computing* 18(3) (1989), 559–578, Corollary 15 (pp. 571–572).
 - I. H. Sudborough, "On the tape complexity of deterministic context-free languages", *Journal of the ACM* 25(3) (1978), 405–414.
 - H. Venkateswaran, "Properties that characterize LOGCFL", *Journal of Computer and System Sciences* 43(2) (1991), 380–404.
