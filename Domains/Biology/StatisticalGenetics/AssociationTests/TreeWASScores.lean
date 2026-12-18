@@ -55,12 +55,16 @@ numbers.
 
 ## Implementation notes
 
+The four state families of the branches are arbitrary: nothing requires two branches that meet at a
+node to give it the same state, a consistency that states reconstructed on a tree have and that
+none of the results needs.
+
 For a binary phenotype on a parsimonious reconstruction, the source describes the simultaneous
 score as the number of branches on which genotype and phenotype change together. The case analysis
 of `simultaneous_summand_of_binary` needs only states in `{0, 1}`, whatever reconstruction gave
-them. A branch on which the two change in opposite directions contributes `-1`, so the score is
-`|N₊ - N₋|`, the number of such branches only when all of them change the same way or all change
-opposite ways.
+them. A branch on which the two change in opposite directions contributes `-1`, so for binary
+states the score is `|N₊ - N₋|` (`simultaneousScore_of_binary`), and it is the number of branches
+on which both change only when `N₊ = 0` or `N₋ = 0` (`simultaneousScore_eq_card_iff_of_binary`).
 
 The source refers to its S3 Appendix for the integral form of the subsequent score;
 `subsequent_summand_eq_integral` proves that form for linear interpolation of the states along
@@ -299,8 +303,8 @@ genotype states at the ancestral and descendant nodes of a branch, and interpola
 along it: $P(s) = p^{\mathrm{anc}} + s(p^{\mathrm{des}} - p^{\mathrm{anc}})$ and
 $G(s) = g^{\mathrm{anc}} + s(g^{\mathrm{des}} - g^{\mathrm{anc}})$ for $s \in [0, 1]$. Then
 
-$$\int_0^1 \big(2P(s) - 1\big)\big(2G(s) - 1\big)\,ds = \tfrac43 p^{\mathrm{anc}} g^{\mathrm{anc}}
-+ \tfrac23 p^{\mathrm{anc}} g^{\mathrm{des}} + \tfrac23 p^{\mathrm{des}} g^{\mathrm{anc}} +
+$$\int_0^1 \big(2P(s) - 1\big)\big(2G(s) - 1\big)\,ds = \tfrac43 p^{\mathrm{anc}} g^{\mathrm{anc}} +
+\tfrac23 p^{\mathrm{anc}} g^{\mathrm{des}} + \tfrac23 p^{\mathrm{des}} g^{\mathrm{anc}} +
 \tfrac43 p^{\mathrm{des}} g^{\mathrm{des}} - p^{\mathrm{anc}} - p^{\mathrm{des}} -
 g^{\mathrm{anc}} - g^{\mathrm{des}} + 1.$$
 
