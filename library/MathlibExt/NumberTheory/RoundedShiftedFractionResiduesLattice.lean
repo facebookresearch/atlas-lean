@@ -95,7 +95,7 @@ public theorem shiftedFloorResidueCount_eq_sum_floor_sub (n m : ℕ)
   let q (d : ℕ) := ⌊((n : ℝ) - ν) / d + α⌋
   let f (k : ℕ) := ⌊((n : ℝ) - ν) / (k - α)⌋
   let tail (k : ℕ) : ℤ := (s.filter (fun d => (k : ℤ) ≤ q d)).card
-  have h := shifted_floor_sequence_card_ge n α ν hα₀ hα₁ hν₀ hν₁ hnαν
+  have h := shifted_floor_sequence_card_ge n α ν hα₁ hν₀ hnαν
   have hq : ∀ d ∈ s, 1 ≤ q d := (card_filter_eq_iff (p := fun d => 1 ≤ q d)).mp
     (by simpa [s, q] using h.1)
   have htail (k : ℕ) (hk : 2 ≤ k) : tail k = f k := h.2 k hk

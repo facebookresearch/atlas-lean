@@ -49,7 +49,7 @@ example {a b : ℝ} (ha : 0 < a) (hab : a < b) (hb : b < 1)
 
   have hC := MathlibExt.Probability.Statistics.Sufficiency.isCompleteStatistic_binomial_count
 
-    1 le_rfl ha hab hb
+    1 ha hab hb
 
   have hFeq : P = fun p : Set.Ioo a b =>
 
