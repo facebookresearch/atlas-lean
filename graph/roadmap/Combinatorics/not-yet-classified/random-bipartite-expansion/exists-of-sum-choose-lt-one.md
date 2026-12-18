@@ -8,4 +8,4 @@ $j$ throughout that range.
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.2, Theorem 11.2.3, p. 205, and §11.6, pp. 226–228 (probabilistic existence; here the row samples are taken without replacement).
+- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.2, Theorem 11.2.3, p. 205, and §11.6, pp. 226–227 (probabilistic existence; here the row samples are taken without replacement).
