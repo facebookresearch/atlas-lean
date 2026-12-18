@@ -16,3 +16,7 @@ The pages treat the presentation, abelianization and subgroups of Thompson’s g
 - [The Diophantine problem in Thompson's groups F and T is undecidable](diophantine-problem-thompson-f-undecidable.md)
 - [Thompson's group F has a subgroup with undecidable conjugacy problem and decidable membership](thompson-f-subgroup-undecidable-conjugacy.md)
 - [Some extensions of Thompson's group F by free groups have unsolvable conjugacy problem](thompson-f-free-extensions-unsolvable-conjugacy.md)
+- [Diagram group of a string rewriting system](diagram-group.md)
+- [Tree rewriting diagram groups embed in $DG(\langle x\mid xx\to x\rangle,x)$](tree-rewriting-diagram-embedding.md)
+- [Edge-label criterion for membership in a tree rewriting diagram subgroup](tree-diagram-membership-labeling.md)
+- [A finite tree rewriting presentation of a group with undecidable word problem](tree-rewriting-undecidable-word-problem.md)
