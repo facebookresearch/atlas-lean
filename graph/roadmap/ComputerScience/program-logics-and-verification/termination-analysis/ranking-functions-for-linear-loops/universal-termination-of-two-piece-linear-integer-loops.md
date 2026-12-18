@@ -11,7 +11,8 @@ See also: [Termination of two-piece linear integer loops from a polyhedral set i
 
 ## Expansion
 
-- Link the undecidability of universal termination of two-counter programs (survey, Theorem 2.4) and the reduction to two linear updates. The reduction must account for every integer starting vector, not just the encodings of intended program inputs. The survey names the reduction but does not give its construction.
+- Link the undecidability of universal termination of two-counter programs (survey, Theorem 2.4). This prerequisite concerns all valid starting labels and counter values, not halting from one designated start.
+- Supply the reduction to two linear updates. It must account for every integer starting vector, including those that do not encode valid counter configurations. The survey names the reduction but does not give its construction.
 
 ## Remarks
 

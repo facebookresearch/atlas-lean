@@ -25,7 +25,7 @@ where the inequalities are componentwise. Only the initial state is restricted b
 
 ## Expansion
 
-- Supply the reduction from two-counter halting, including the choice of initial inequalities and the equivalence between halting and termination from the specified set. The survey identifies the reduction from two-counter programs but does not spell it out.
+- Use the halting conclusion of the linked theorem: the deterministic two-counter machine starts at its designated initial state with both counters zero. Supply the reduction, including the choice of initial inequalities and the equivalence between halting and termination from the specified set. The survey identifies the reduction from two-counter programs but does not spell it out.
 
 ## Sources
 
