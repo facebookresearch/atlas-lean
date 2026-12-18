@@ -17,7 +17,7 @@ Zero summands are allowed. The hypothesis includes quartics that are strictly po
 
 - Proposition 2.4 (p. 7) supplies the representation when the quartic vanishes at a nonzero real point.
 - Lemma 3.1 (p. 10) puts a strictly positive definite quartic into coordinates in which it has the shape $z^4+f_2z^2+f_3z+f_4$ with $f_j\in\mathbb R[x,y]$ homogeneous of degree $j$ and $f-z^4$ nonnegative.
-- The continuation in §9.2 (p. 25), using the [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md) as outlined on pp. 3–4, carries a solution of the auxiliary equation from the real-zero end of the path to a representation of the generic normalized quartic.
+- The continuation in §9.2 (p. 25), using the [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md) as outlined on pp. 3–4, carries a solution of the auxiliary equation from the real-zero end of the path to a representation of the generic normalized quartic.
 - Lemma 3.6 (p. 11) preserves representability by three squares under coefficientwise limits of forms in the normalized family, removing the genericity restriction in §9.2.
 
 ## Expansion

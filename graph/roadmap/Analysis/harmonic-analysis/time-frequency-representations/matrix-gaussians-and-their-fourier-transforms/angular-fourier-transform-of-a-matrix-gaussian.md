@@ -20,7 +20,7 @@ Here $A^{-1}$ is the inverse matrix and the square root of the determinant is po
 
 - [Gaussian integral under an imaginary shift](gaussian-integral-under-an-imaginary-shift.md): completing the square and scaling yield the one-dimensional formula (11.24).
 - [Eigenvector basis equation with real eigenvalues](../../../inequalities/kantorovich-bhatia-davis-and-popoviciu-inequalit/apply-eigenvector-basis-real.md): in an orthonormal eigenbasis the quadratic form has positive diagonal entries.
-- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): rotate space and frequency together; the absolute Jacobian of an orthogonal matrix is one.
+- [Change of variables on an injective differentiable image](../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): rotate space and frequency together; the absolute Jacobian of an orthogonal matrix is one.
 - [Product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): the diagonal-coordinate integral factors into one-dimensional Gaussian transforms.
 
 ## Sources
