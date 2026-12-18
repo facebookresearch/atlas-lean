@@ -260,12 +260,12 @@ private theorem budget_cubic : ∀ n, budget n ≤ n ^ 3
     rw [budget]
     exact (Nat.add_le_add_left (budget_cubic (j + 2)) _).trans (by nlinarith)
 
-/-- **Field-symbol budgets for a branch of the minor-curve protocol.**
-Given a field $F$, a dimension $n$, a prover strategy, and a tape of $n$ field elements,
-follow the branch determined by the successive challenges, without stopping at a failed check.
-Return the total number of prover coefficients and the number of verifier challenges along
-that branch. At size $j\ge3$ the message has $j(j-1)+1$ coefficients; the verifier uses one
-challenge. Rejection may save the rest of this communication.
+/-- **Symbol budgets for a branch of the minor-curve protocol.**
+For any type $F$ of symbols, a dimension $n$, a prover strategy, and a tape of $n$ elements of
+$F$, follow the branch determined by the successive challenges, without stopping at a failed
+check. Return the total number of prover coefficients and the number of verifier challenges
+along that branch. At size $j\ge3$ the message has $j(j-1)+1$ coefficients; the verifier uses
+one challenge. At sizes at most two both counts are zero.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Claim 8.32 and §8.A.1, pp. 169–170,
@@ -284,15 +284,15 @@ private theorem branch_exact {F : Type*} : ∀ (n : ℕ) (P : Prover F n) (r : F
     rw [branchSize, branch_exact (j + 2), budget, Fintype.card_fin]; congr 1; omega
 
 /-- **Cubic communication budget and linear challenge count.**
-For any $n$-square claim, on every full branch of the protocol over a finite field the prover
-sends at most $n^3+n$ field coefficients and the verifier uses exactly $\max\{n-2,0\}$ field
-challenges; stopping early can only shorten a branch. The count does not charge the prover
-for computing the messages and is not a Turing-machine running time.
+For any type $F$ of symbols and any $n$-square claim, on every full branch of the protocol the
+prover sends at most $n^3+n$ coefficients in $F$ and the verifier uses exactly
+$\max\{n-2,0\}$ challenges in $F$. The count does not charge the prover for computing the
+messages and is not a Turing-machine running time.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Claim 8.32 and §8.A.1, pp. 169–170,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft describes polynomial communication
-and direct checking at size two; these explicit branch bounds are derived here. -/
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft describes the polynomial messages
+and the direct check at size two; these explicit branch counts are derived here. -/
 theorem communication_bound {F : Type*} {n : ℕ} (P : Prover F n) (r : Fin n → F) :
     (branchSize n P r).1 ≤ n ^ 3 + n ∧ (branchSize n P r).2 = n - 2 := by
   rw [branch_exact]; exact ⟨Nat.add_le_add (budget_cubic n) (Nat.sub_le ..), rfl⟩
