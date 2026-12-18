@@ -113,11 +113,11 @@ private theorem exists_modulus_of_logb_ge_three (n : ℕ) (hn : 2 ≤ n)
       have hd : mulOrdMod r n ≤ K := Nat.le_floor (h r hr (Nat.pow_log_le_self p hB_pos.ne') hcop)
       have : NeZero r := ⟨hr.ne'⟩
       have hd_pos : 0 < mulOrdMod r n := by
-        rw [mulOrdMod_eq_orderOf_natCast hcop, ← ZMod.coe_unitOfCoprime n hcop, orderOf_units]
+        rw [mulOrdMod_eq_orderOf_natCast, ← ZMod.coe_unitOfCoprime n hcop, orderOf_units]
         exact orderOf_pos (ZMod.unitOfCoprime n hcop)
       have hcong : (1 : ℕ) ≡ n ^ mulOrdMod r n [MOD r] := by
         apply (ZMod.natCast_eq_natCast_iff _ _ _).mp
-        rw [Nat.cast_one, Nat.cast_pow, mulOrdMod_eq_orderOf_natCast hcop, pow_orderOf_eq_one]
+        rw [Nat.cast_one, Nat.cast_pow, mulOrdMod_eq_orderOf_natCast, pow_orderOf_eq_one]
       have hdvd := (Nat.modEq_iff_dvd' (one_le_pow₀ (by omega : 1 ≤ n))).mp hcong
       apply dvd_mul_of_dvd_right _ (n ^ T)
       have hi : mulOrdMod r n - 1 ∈ range K := mem_range.mpr (by omega)
@@ -154,10 +154,10 @@ private theorem exists_modulus_of_logb_ge_three (n : ℕ) (hn : 2 ≤ n)
   exact hlt.not_ge ((Chebyshev.two_pow_le_lcmUpto hB_ge).trans
     ((Nat.le_of_dvd hP hlcm).trans hP_le))
 
-private theorem mulOrdMod_eq_of_small_powers {n r k : ℕ} (hc : n.Coprime r) (hk : 0 < k)
+private theorem mulOrdMod_eq_of_small_powers {n r k : ℕ} (hk : 0 < k)
     (hpow : (n : ZMod r) ^ k = 1)
     (hsmall : ∀ m : Fin k, 0 < m.val → (n : ZMod r) ^ m.val ≠ 1) : mulOrdMod r n = k := by
-  rw [mulOrdMod_eq_orderOf_natCast hc, orderOf_eq_iff hk]
+  rw [mulOrdMod_eq_orderOf_natCast, orderOf_eq_iff hk]
   exact ⟨hpow, fun m hm hm₀ => hsmall ⟨m, hm⟩ hm₀⟩
 
 private theorem modulus_le_ceil_of_le_pow {n r k : ℕ} (hk : 2 ^ k ≤ n) (hr : r ≤ k ^ 5) :
@@ -186,11 +186,11 @@ theorem exists_small_modulus_large_order (n : ℕ) (hn : 2 ≤ n) :
     logb_two_le_of_le_pow (by omega) (show n ≤ 2 ^ 3 by omega)
   have hsq : logb 2 (n : ℝ) ^ 2 ≤ (3 : ℝ) ^ 2 := by gcongr
   interval_cases n
-  · have ho : mulOrdMod 3 2 = 2 := mulOrdMod_eq_of_small_powers (by decide) (by decide)
+  · have ho : mulOrdMod 3 2 = 2 := mulOrdMod_eq_of_small_powers (by decide)
       (by decide) (by decide)
     refine ⟨3, by decide, le_max_left .., by decide, ?_⟩
     norm_num [ho, logb_self_eq_one (by norm_num : (1 : ℝ) < 2)]
-  · have ho : mulOrdMod 5 3 = 4 := mulOrdMod_eq_of_small_powers (by decide) (by decide)
+  · have ho : mulOrdMod 5 3 = 4 := mulOrdMod_eq_of_small_powers (by decide)
       (by decide) (by decide)
     have hl : (3 : ℝ) / 2 ≤ logb 2 3 := by
       have h' : logb 2 ((2 : ℝ) ^ (3 : ℕ)) ≤ logb 2 ((3 : ℝ) ^ (2 : ℕ)) :=
@@ -210,7 +210,7 @@ theorem exists_small_modulus_large_order (n : ℕ) (hn : 2 ≤ n) :
       exact_mod_cast hb
     · rw [ho]
       exact (pow_lt_pow_left₀ hu hlog_nonneg (by decide : (2 : ℕ) ≠ 0)).trans_le (by norm_num)
-  · have ho : mulOrdMod 11 4 = 5 := mulOrdMod_eq_of_small_powers (by decide) (by decide)
+  · have ho : mulOrdMod 11 4 = 5 := mulOrdMod_eq_of_small_powers (by decide)
       (by decide) (by decide)
     refine ⟨11, by decide, modulus_le_ceil_of_le_pow (k := 2) (by decide) (by decide),
       by decide, ?_⟩
@@ -218,19 +218,19 @@ theorem exists_small_modulus_large_order (n : ℕ) (hn : 2 ≤ n) :
       logb_two_le_of_le_pow (n := 4) (k := 2) (by decide) (by decide)
     rw [ho]
     exact (pow_le_pow_left₀ hlog_nonneg hu 2).trans_lt (by norm_num)
-  · have ho : mulOrdMod 17 5 = 16 := mulOrdMod_eq_of_small_powers (by decide) (by decide)
+  · have ho : mulOrdMod 17 5 = 16 := mulOrdMod_eq_of_small_powers (by decide)
       (by decide) (by decide)
     refine ⟨17, by decide, modulus_le_ceil_of_le_pow (k := 2) (by decide) (by decide),
       by decide, ?_⟩
     rw [ho]
     exact hsq.trans_lt (by norm_num)
-  · have ho : mulOrdMod 11 6 = 10 := mulOrdMod_eq_of_small_powers (by decide) (by decide)
+  · have ho : mulOrdMod 11 6 = 10 := mulOrdMod_eq_of_small_powers (by decide)
       (by decide) (by decide)
     refine ⟨11, by decide, modulus_le_ceil_of_le_pow (k := 2) (by decide) (by decide),
       by decide, ?_⟩
     rw [ho]
     exact hsq.trans_lt (by norm_num)
-  · have ho : mulOrdMod 11 7 = 10 := mulOrdMod_eq_of_small_powers (by decide) (by decide)
+  · have ho : mulOrdMod 11 7 = 10 := mulOrdMod_eq_of_small_powers (by decide)
       (by decide) (by decide)
     refine ⟨11, by decide, modulus_le_ceil_of_le_pow (k := 2) (by decide) (by decide),
       by decide, ?_⟩
