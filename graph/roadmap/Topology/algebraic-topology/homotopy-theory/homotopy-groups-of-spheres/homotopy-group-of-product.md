@@ -23,4 +23,4 @@ of [homotopy groups](../higher-homotopy-groups/homotopy-group.md), where the [di
 
 ## Sources
 
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 4.1, Proposition 4.2, p. 343; author's online edition, <https://pi.math.cornell.edu/~hatcher/AT/ATch4.pdf>.
+- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 4.1, Proposition 4.2, p. 343; author's online edition, <https://pi.math.cornell.edu/~hatcher/AT/AT.pdf>, archived at <https://web.archive.org/web/20261121202812/https://pi.math.cornell.edu/~hatcher/AT/AT.pdf>. Version read: the author's online PDF `AT.pdf` of 26 October 2022, SHA-256 bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618, whose page numbers match the cited print pages.
