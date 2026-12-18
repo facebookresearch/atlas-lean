@@ -18,7 +18,8 @@ import Mathlib.Data.ZMod.Defs
 The tests use the units `ℤˣ = {1, -1}` acting on `ℤ` by multiplication.
 
 * The embedding sends `m` to the map `u ↦ u • m`, so `3` goes to the map with `-1 ↦ -3`.
-* The splitting makes the embedding injective, and the isomorphism sends `φ` to `(φ 1, φ)`.
+* The splitting makes the embedding injective, and the isomorphism sends `φ` to `φ 1` and the
+  class of `φ`.
 * The embedding is a homomorphism for the action `(h • φ) x = φ (x * h)` on maps.
 * After tensoring with `ZMod 2` the sequence is still exact.
 -/
@@ -43,9 +44,9 @@ example :
 /-- The isomorphism of abelian groups sends a map `φ` to its value at `1` and its class. -/
 example : ∃ e : (ℤˣ → ℤ) ≃+
       ℤ × ((ℤˣ → ℤ) ⧸ (AddMonoidHom.pi (DistribSMul.toAddMonoidHom ℤ) : ℤ →+ (ℤˣ → ℤ)).range),
-    ∀ φ, (e φ).1 = φ 1 := by
+    ∀ φ, e φ = (φ 1, QuotientAddGroup.mk φ) := by
   obtain ⟨-, ⟨e, he, -⟩, -⟩ := coinduced_embedding_splits.{0} ℤˣ ℤ
-  exact ⟨e, fun φ => by rw [he]⟩
+  exact ⟨e, he⟩
 
 /-- The embedding is a homomorphism for the action `(h • φ) x = φ (x * h)`: the image of
 `(-1) • 3 = -3` takes at `1` the value of the image of `3` at `-1`. -/
