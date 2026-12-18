@@ -40,7 +40,7 @@ $$
 
 ## Depends on
 
-- [Ginzburg–Landau free energy and phase-field gradient flows](../../../../partial-differential-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/ginzburg-landau-free-energy-and-phase-field-flows.md)
+- [Ginzburg–Landau free energy and phase-field gradient flows](../../../../partial-differential-equations/parabolic-equations/weak-solutions-of-parabolic-equations/diffusive-energy/phase-field-gradient-flows/ginzburg-landau-free-energy-and-phase-field-flows.md)
 - [Five-point Laplacian](../../numerical-boundary-value-problems/five-point-laplacian.md)
 
 ## Proof depends on
