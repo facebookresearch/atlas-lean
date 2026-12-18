@@ -12,7 +12,7 @@ For Ivrii’s example $a=1$, $b=2$, $g(\theta)=\pi-\theta$, the energy of the fi
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): harmonicity is required in the open half-annulus. The data on open edges do not prescribe a common continuous value at a corner.
+- [Is Harmonic On](../decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md): harmonicity is required in the open half-annulus. The data on open edges do not prescribe a common continuous value at a corner.
 - [Dirichlet form of a gradient operator](../../partial-differential-equations/weak-solutions-of-elliptic-equations/gradient-form.md): the energy here is the squared $L^2$ norm of the gradient with respect to ordinary planar area, also defined as a nonnegative integral when infinite.
 
 ## Proof depends on

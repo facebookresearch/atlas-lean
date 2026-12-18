@@ -12,7 +12,7 @@ Work in the [model without the warming delay](peak-warming-when-warming-responds
 
 2. In share form, $p(t)/Q(t) = (\phi - \varphi E(0))\, e^{at}$.
 
-**Proof.** *Part 1.* With $\gamma = 0$, the computation of part 2 on the model page gives $-\varphi\dot E = a(\phi - \varphi E)$ on $(0, \bar t)$. So $m = \phi - \varphi E$ satisfies $\dot m = am$, and $m(t)e^{-at}$ has zero derivative on $(0, \bar t)$. By the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md) on each $[s, t] \subset [0, \bar t]$, it is constant, which gives part 1.
+**Proof.** *Part 1.* With $\gamma = 0$, the computation of part 2 on the model page gives $-\varphi\dot E = a(\phi - \varphi E)$ on $(0, \bar t)$. So $m = \phi - \varphi E$ satisfies $\dot m = am$, and $m(t)e^{-at}$ has zero derivative on $(0, \bar t)$. By the [mean value theorem](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md) on each $[s, t] \subset [0, \bar t]$, it is constant, which gives part 1.
 
 *Part 2.* Follows directly from $p(t)/Q(t) = \phi - \varphi E(t)$ and part 1.
 
@@ -26,7 +26,7 @@ So the cost-effective price share grows at the rate $a$. This is the simple Hote
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

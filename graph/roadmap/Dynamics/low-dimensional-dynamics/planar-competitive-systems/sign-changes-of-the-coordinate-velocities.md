@@ -14,7 +14,7 @@ For a $C^1$ autonomous system on an open subset of the plane, suppose that it is
 - [Positive velocities persist in a strictly cooperative planar system](positive-velocity-quadrant-for-a-cooperative-system.md)
 - [Time reversal interchanges strict cooperation and strict competition](time-reversal-interchanges-the-strict-sign-conditions.md)
 - [Chain rule for Jacobian matrices](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Expansion
 

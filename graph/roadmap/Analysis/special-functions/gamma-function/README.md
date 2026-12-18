@@ -16,3 +16,5 @@ The gamma, digamma and trigamma functions: series and integral representations, 
 - [Recurrence of the gamma function](gamma-function-recurrence.md)
 - [The beta integral in terms of the gamma function](gamma-beta-relation.md)
 - [The complex gamma function has no zeros away from its poles](gamma-function-no-zeros.md)
+- [Log Convex Shift](gamma-mul-gamma-le-gamma-mul-gamma-of-no.md)
+- [Archimedean gamma factors](archimedean-gamma-factors/README.md)

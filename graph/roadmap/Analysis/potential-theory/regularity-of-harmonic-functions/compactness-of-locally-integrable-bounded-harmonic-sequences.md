@@ -11,7 +11,7 @@ $\partial^\alpha v_j \to \partial^\alpha u$ uniformly on every compact subset of
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md)
 - [Harmonic functions are smooth](harmonic-functions-are-smooth.md): the partial derivatives of every order exist.
 - [Partial derivative](../../function-spaces/sobolev-embedding-theorem/partial-deriv.md): the coordinate derivatives iterated in $\partial^\alpha$.
 - [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md)

@@ -33,7 +33,7 @@ $$
 \dot U^\ast = \dot H^{\dagger\ast} = \rho(H^{\dagger\ast} - U^\ast) = 0.
 $$
 
-By the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md), $U^\ast$ is constant there.
+By the [mean value theorem](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md), $U^\ast$ is constant there.
 
 Parts 2 and 3 are the source's Proposition 4, (20) and (21), and part 4 is its augmented Hartwick rule (22). Part 3 assumes $R(t) > 0$, as the green-NNP test of Proposition 1 does; this hypothesis is not among the extra assumptions the source states for Proposition 4, whose proof is that of Proposition 1. With $\mathcal S$ independent of time, $\Psi_t = 0$, and part 4 reduces to the Hartwick result of the [Hartwick rule](hartwick-rule/hartwick-result-and-its-converse.md) page in its setting of competitive paths.
 
@@ -44,7 +44,7 @@ Parts 2 and 3 are the source's Proposition 4, (20) and (21), and part 4 is its a
 ## Proof depends on
 
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

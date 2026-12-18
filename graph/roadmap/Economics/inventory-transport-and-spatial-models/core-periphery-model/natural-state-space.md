@@ -27,7 +27,7 @@ $$Y = \frac{\eta + x}{1 + \eta x}, \qquad \eta\Delta^\theta = q\,\frac{\Delta - 
 
 - [Existence, uniqueness and continuity of the instantaneous equilibrium](instantaneous-equilibrium-exists-uniquely.md)
 - [Intermediate value theorem](../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
-- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

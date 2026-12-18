@@ -23,7 +23,7 @@ be the average quality bought by consumers with income $y$.
 
 ## Proof depends on
 
-- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

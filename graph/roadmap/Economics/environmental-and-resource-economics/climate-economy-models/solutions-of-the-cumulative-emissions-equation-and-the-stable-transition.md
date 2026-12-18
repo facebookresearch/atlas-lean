@@ -43,7 +43,7 @@ $$
 \dot u = \ddot y - r_2\dot y = (a - r_2)\dot y + by = r_1\dot y - r_1 r_2 y = r_1 u.
 $$
 
-So $h(t) = u(t)e^{-r_1 t}$ has $\dot h = (\dot u - r_1 u)e^{-r_1 t} = 0$ on $(0, \infty)$. For $0 \le s < t$, the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md) on $[s, t]$ gives $h(t) - h(s) = \dot h(\xi)(t - s) = 0$ for some $\xi \in (s, t) \subset (0, \infty)$; so $h = h(0)$ on $[0, \infty)$, and $u(t) = Ce^{r_1 t}$ for $t \ge 0$, where $C = u(0)$. Next, put
+So $h(t) = u(t)e^{-r_1 t}$ has $\dot h = (\dot u - r_1 u)e^{-r_1 t} = 0$ on $(0, \infty)$. For $0 \le s < t$, the [mean value theorem](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md) on $[s, t]$ gives $h(t) - h(s) = \dot h(\xi)(t - s) = 0$ for some $\xi \in (s, t) \subset (0, \infty)$; so $h = h(0)$ on $[0, \infty)$, and $u(t) = Ce^{r_1 t}$ for $t \ge 0$, where $C = u(0)$. Next, put
 
 $$
 F(t) = y(t)e^{-r_2 t} - \frac{C}{r_1 - r_2}e^{(r_1 - r_2)t},
@@ -64,7 +64,7 @@ For uniqueness, suppose that $d_1 e^{r_1 t} + d_2 e^{r_2 t} = 0$ for all $t \ge 
 ## Proof depends on
 
 - [The complex exponential is holomorphic and equal to its own derivative](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

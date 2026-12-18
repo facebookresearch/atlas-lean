@@ -39,7 +39,7 @@ to adapt its losses to the past plays; the statement takes a reward table fixed 
 - [Linear lower bound for the exponential](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/add-one-le-exp.md)
 - [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
 - [Sum mul log div nonneg eq zero iff](../../../../../Analysis/special-functions/elementary-transcendental-functions/log-sum-exp-softmax-and-softplus/sum-mul-log-div-nonneg-eq-zero-iff.md)
-- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 - [Partial sums of inverse square roots](../../../online-learning-and-boosting/anytime-online-gradient-descent/ogd-inv-sqrt-sum-le.md)
 - [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 - [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)

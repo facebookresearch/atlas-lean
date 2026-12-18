@@ -8,6 +8,7 @@
 - [Map LCompletion rank One](map-lcompletion-rank-one.md)
 - [Norm map LCompletion rank One](norm-map-lcompletion-rank-one.md)
 - [Is Compact Operator map LCompletion rank One](is-compact-operator-map-lcompletion-rank.md)
+- [Finite Range](is-compact-operator.md)
 - [Relative bounds and compact resolvent products](relative-bounds-and-compact-resolvent-products/README.md)
 - [Spatial tail tests for potential multipliers](spatial-tail-tests-for-potential-multipliers/README.md)
 - [Dynamical localization tests for spectral types](dynamical-localization-tests-for-spectral-types/README.md)

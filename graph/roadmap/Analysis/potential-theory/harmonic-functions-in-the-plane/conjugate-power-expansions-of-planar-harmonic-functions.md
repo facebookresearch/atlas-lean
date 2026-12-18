@@ -8,8 +8,8 @@ on every closed disc centered at $p$ and contained in $U$, with uniform absolute
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): in the plane this means that $u$ is twice continuously real differentiable and its two pure second partial derivatives sum to zero.
-- [Closed Disc](../../not-yet-classified/amr22-problem7040/closed-disc.md): each radius is tested only when the entire closed disc lies in the open set.
+- [Is Harmonic On](../decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md): in the plane this means that $u$ is twice continuously real differentiable and its two pure second partial derivatives sum to zero.
+- [Closed Disc](../perron-method-and-harmonic-measure/amr22-problem7040/closed-disc.md): each radius is tested only when the entire closed disc lies in the open set.
 - [Extended supremum norm on a set](../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md): uniform absolute convergence means that the partial sums of the absolute values of the displayed summands are uniformly Cauchy on the closed disc. Equivalently, the supremum over that disc of each such tail tends to zero as its lower index tends to infinity, uniformly in the upper index.
 
 ## Proof depends on

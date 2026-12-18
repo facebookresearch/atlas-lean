@@ -1,4 +1,4 @@
-# Erdos Problem990
+# Erdős–Turán equidistribution of polynomial roots
 
 - [Normalized Arg](normalized-arg.md)
 - [Sum Abs Coeffs](sum-abs-coeffs.md)

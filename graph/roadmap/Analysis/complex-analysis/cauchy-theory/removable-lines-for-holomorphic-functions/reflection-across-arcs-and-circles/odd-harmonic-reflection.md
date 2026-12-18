@@ -5,7 +5,7 @@ Let $U$ be a plane domain invariant under conjugation. Suppose a real function $
 ## Depends on
 
 - [Is Plane Domain](../../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md)
-- [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../../../potential-theory/decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md)
 - [Real axis](../real-axis.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 

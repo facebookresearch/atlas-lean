@@ -25,9 +25,9 @@ The assignment is linear in $K$. It is norm-decreasing for the operator norm and
 
 - [Density of simple functions](../../../../MeasureTheory/lp-spaces/density-of-simple-functions-in-lp/lp-simple-functions-dense.md): for $p=2$ it suffices to approximate indicators of sets of finite product measure.
 - [Continuity of measures from below and above](../../../../MeasureTheory/measures/measures-and-countable-additivity/continuity-of-measures/measure-continuity.md): nested indicators converge in $L^2$ on each finite block, and the block restrictions exhaust a set of finite measure.
-- [Finite coordinate projections as sums of rank-one projections](../../../not-yet-classified/basis-approximation/proj-eq-sum-rank-one.md): the squared norm of a finite projection is the corresponding finite sum of squared coefficients.
-- [Contractivity of finite coordinate projections](../../../not-yet-classified/basis-approximation/proj-bounds.md): bound those sums by the squared norm of the projected vector before integrating.
-- [Compactness of a norm limit of sums of rank-one maps](../../../not-yet-classified/finite-rank-closure/topological-closure-finite-rank-submodul.md): each separated kernel gives a map of rank at most one, and the target $L^2$ space is complete.
+- [Finite coordinate projections as sums of rank-one projections](../../compact-and-fredholm/finite-rank-approximation-of-compact-operators/basis-approximation/proj-eq-sum-rank-one.md): the squared norm of a finite projection is the corresponding finite sum of squared coefficients.
+- [Contractivity of finite coordinate projections](../../compact-and-fredholm/finite-rank-approximation-of-compact-operators/basis-approximation/proj-bounds.md): bound those sums by the squared norm of the projected vector before integrating.
+- [Compactness of a norm limit of sums of rank-one maps](../../compact-and-fredholm/finite-rank-approximation-of-compact-operators/finite-rank-closure/topological-closure-finite-rank-submodul.md): each separated kernel gives a map of rank at most one, and the target $L^2$ space is complete.
 - [Hölder's inequality for nonnegative functions](../../../../MeasureTheory/lp-spaces/h-lder-and-minkowski-inequalities-for-integrals/h-lder-s-inequality/lintegral-mul-le-lp-mul-lq.md): the case $p=q=2$ bounds the row integral.
 - [A product integral as an iterated integral](../../../../MeasureTheory/integration/iterated-integrals/product-integral-as-an-iterated-integral.md): apply it to $|K|^2$ to recover the kernel norm from row norms.
 

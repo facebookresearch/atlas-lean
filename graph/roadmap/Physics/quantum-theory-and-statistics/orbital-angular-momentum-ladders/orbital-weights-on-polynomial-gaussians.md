@@ -6,7 +6,7 @@ For $\ell\ge0$ and $m\in\mathbb Z$, the joint weight space $\mathcal H_{\ell,m}$
 
 ## Depends on
 
-- [Schwartz3](../../../Analysis/not-yet-classified/bochner-riesz-critical-exponent3-d/schwartz3.md)
+- [Schwartz3](../../../Analysis/harmonic-analysis/fourier-transform/restriction-and-smoothing/bochner-riesz-critical-exponent3-d/schwartz3.md)
 - [Contracted Gaussian basis function](../../../Chemistry/quantum-chemistry-and-spectroscopy/gaussian-basis-sets/contracted-gaussian-basis-function.md): the Cartesian primitives at the origin with exponent $1/2$ are the monomials times the Gaussian; take their finite complex span here.
 - [Partial derivative along a coordinate axis](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md): apply the real coordinate derivative to the real and imaginary parts of a wave function.
 - [Eigenspace of a linear map](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/eigenspace.md)

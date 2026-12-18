@@ -17,4 +17,5 @@ Classical and combinatorial families of polynomials, their recurrences and gener
 - [Rising factorial polynomials and their roots](rising-and-falling-factorial-polynomials/README.md)
 - [Classical orthogonal polynomial family](classical-orthogonal-polynomial-family.md)
 - [Meixner-type characterization of Riordan orthogonal polynomial arrays](riordan-coeff-orth-equiv.md)
+- [Block Tridiagonal Christoffel Darboux](sub-mul-sum-dot-product-eq-of-block-trid.md)
 - [Shifted Legendre polynomials](shifted-legendre-polynomials/README.md)

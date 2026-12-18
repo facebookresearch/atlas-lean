@@ -31,3 +31,7 @@ On the standard basis of $\ell^2(\mathbb Z)$, the unweighted forward shift sends
 - [What the two tails of a weighted shift determine](tail-limits-of-weighted-shifts.md)
 
 For the unweighted circle and the two-limit comparison, see E. D’Aniello and M. Maiuriello, [“On the spectrum of weighted shifts”](https://doi.org/10.1007/s13398-022-01328-z), *RACSAM* **117** (2023), article 4, Propositions 2.13 and 3.5–3.6. The compact example is worked out in F. Paulin, [*Compléments de théorie spectrale et d’analyse harmonique*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_magistere2.pdf), 2018–2019, E.35, pp. 140, 167–168.
+
+## Bilateral Shift
+
+- [Bilateral Shift](bilateral-shift/README.md)

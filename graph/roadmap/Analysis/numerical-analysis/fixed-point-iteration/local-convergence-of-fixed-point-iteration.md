@@ -13,7 +13,7 @@ Proof sketch: by continuity of $g'$ at $p$ choose $\delta$ with $|g'(x)| \le L$ 
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 - [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
 
 ## Related topics

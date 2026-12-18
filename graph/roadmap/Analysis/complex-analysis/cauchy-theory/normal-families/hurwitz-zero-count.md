@@ -7,7 +7,7 @@ Let $U\subseteq\mathbb C$ be open. Suppose that the holomorphic functions $f_n:U
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md): open subsets of the complex plane.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): a function on an open subset of the plane is holomorphic if it has a complex derivative at each point.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): the compact sets on which convergence is required.
-- [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md): the closed disc required to lie in $U$.
+- [Closed Disc](../../../potential-theory/perron-method-and-harmonic-measure/amr22-problem7040/closed-disc.md): the closed disc required to lie in $U$.
 - [Circle in the plane](../../../../Geometry/euclidean-geometry/circles-and-conics/descartes-and-apollonian-packings/apollonian-circle-packings/plane-circle.md): the circle on which $f$ must not vanish.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): the disc in which zeros are counted.
 - [Multiplicity of a root of $f = w$](../../entire-functions/tur-n-s-three-value-problem/root-mult.md): multiplicity at target value zero.

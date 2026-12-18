@@ -22,3 +22,4 @@
 - [The derivatives of `Γ` at `1`](iterated-deriv-gamma-one.md)
 - [The second, third and fourth derivatives of `Γ` at `1`](iterated-deriv-gamma-one-two-three-four.md)
 - [The logarithmic moments of the exponential distribution, up to order four](integral-log-pow-mul-exp-neg-two-three-f.md)
+- [Digamma Series Closed Forms](has-sum-digamma-sub-div-odd-sq.md)

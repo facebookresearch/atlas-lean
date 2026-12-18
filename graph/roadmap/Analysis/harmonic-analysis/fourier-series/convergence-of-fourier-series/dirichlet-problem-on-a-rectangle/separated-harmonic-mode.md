@@ -11,7 +11,7 @@ is harmonic on $(0,a)\times(0,b)$, vanishes on the two vertical sides and the to
 ## Depends on
 
 - [Dirichlet data on the open edges of a rectangle](one-edge-dirichlet-problem.md)
-- [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../../../potential-theory/decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md)
 - [Power series of the exponential function](../../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 
 ## Expansion

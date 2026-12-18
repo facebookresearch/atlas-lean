@@ -13,7 +13,7 @@ If $K$ is bounded on the whole Hilbert space, the conclusion holds for every $\p
 - [Densely defined Hilbert operators and their adjoints](../../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
 - [Projection-valued measures on a Hilbert space](../../../spectral-theory/projection-valued-measures.md)
 - [Absolute continuity of a vector measure with respect to another](../../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/absolute-continuity-of-measures/absolutely-continuous.md)
-- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../../../not-yet-classified/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
+- [Is Compact Operator iff mem topological Closure finite Rank Submodule](../../finite-rank-approximation-of-compact-operators/finite-rank-closure/is-compact-operator-iff-mem-topological.md)
 
 ## Proof depends on
 

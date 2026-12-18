@@ -1,6 +1,6 @@
 # Singular sequences and the essential spectrum of a self-adjoint operator
 
-Let $T$ be a bounded self-adjoint operator on a complex Hilbert space $H$. Its [essential spectrum](../../../not-yet-classified/essential-spectrum/essential-spectrum.md) is the spectrum of its class modulo compact operators. For $\lambda\in\mathbb C$, the following conditions are equivalent:
+Let $T$ be a bounded self-adjoint operator on a complex Hilbert space $H$. Its [essential spectrum](../../compact-and-fredholm/calkin-algebra-and-essential-spectrum/essential-spectrum/essential-spectrum.md) is the spectrum of its class modulo compact operators. For $\lambda\in\mathbb C$, the following conditions are equivalent:
 
 1. $\lambda$ belongs to the essential spectrum of $T$.
 2. There are unit vectors $x_n$ such that $\|(T-\lambda I)x_n\|\to0$ and $x_n\rightharpoonup0$ (weak convergence to zero: their scalar products with each fixed vector tend to zero).
@@ -15,7 +15,7 @@ Put $A=T-\lambda I$. A weakly null unit sequence cannot have a norm-convergent s
 
 ## The inverse modulo compact operators
 
-If $\lambda$ is outside the essential spectrum, [invertibility in the quotient](../../../not-yet-classified/essential-spectrum/not-mem-essential-spectrum-iff-is-unit.md) gives a bounded $B$ with $BA=I+K$ for some compact $K$. Compact operators send weakly null bounded sequences to norm-null sequences: any subsequence staying away from zero would have a norm-convergent image subsequence, whose weak limit must be zero. Thus (2) would give $x_n=BAx_n-Kx_n\to0$, impossible for unit vectors.
+If $\lambda$ is outside the essential spectrum, [invertibility in the quotient](../../compact-and-fredholm/calkin-algebra-and-essential-spectrum/essential-spectrum/not-mem-essential-spectrum-iff-is-unit.md) gives a bounded $B$ with $BA=I+K$ for some compact $K$. Compact operators send weakly null bounded sequences to norm-null sequences: any subsequence staying away from zero would have a norm-convergent image subsequence, whose weak limit must be zero. Thus (2) would give $x_n=BAx_n-Kx_n\to0$, impossible for unit vectors.
 
 Conversely, suppose there is no sequence as in (2). A nonreal $\lambda$ is already in the resolvent by self-adjointness, so assume $\lambda$ is real. The kernel $N=\ker A$ is finite dimensional, or an orthonormal sequence in it would satisfy (2) by Bessel's inequality. On $N^\perp$ there must be a constant $c>0$ with $\|Ay\|\ge c\|y\|$. Otherwise choose unit vectors there with $Ay_n\to0$; a weak subsequential limit (by the preceding argument) must lie in both $N^\perp$ and $N$, giving (2). The bound makes $A(N^\perp)$ closed by the Cauchy criterion. Its closure is all of $N^\perp$, since $(\operatorname{ran} A)^\perp=\ker A^*=N$ and $A(H)=A(N^\perp)$. Invert the restriction on $N^\perp$ and set the inverse to zero on $N$. This gives $BA=AB=I-P_N$, with $P_N$ [finite rank and therefore compact](../spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md). The class of $B$ is the two-sided inverse in the quotient. This proves (1) iff (2).
 
@@ -25,16 +25,16 @@ Under the same no-sequence assumption, if $N=0$ the preceding inverse is an actu
 
 In the other direction an ordinary resolvent point has a fortiori an inverse modulo compacts. At an isolated spectral point, take on the compact spectrum the **continuous** function equal to $(t-\lambda)^{-1}$ for $t\ne\lambda$ and zero at $\lambda$. Its [continuous functional calculus](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/CStarAlgebra/ContinuousFunctionalCalculus/Unital.lean) gives an operator $B$ with $AB=BA=I-P$, where $P=\mathbf1_{\{\lambda\}}(T)$. The indicator too is continuous on this spectrum. We have $AP=0$ and $I-P=BA$, so $P$ projects exactly onto $N$. If $N$ is finite dimensional this again gives an inverse modulo compact operators. This proves (4). In finite dimension the conclusion gives empty essential spectrum, as it should.
 
-The two-sided inverse is important. For instance the isometry $S:e_n\mapsto e_{2n}$ on $\ell^2(\{1,2,\ldots\})$ has no approximate zero eigenvectors, yet its class has no right inverse. Indeed projecting $SB-I$ onto the odd coordinates gives minus the projection onto that infinite-dimensional space, which is not compact. Thus this identification with the Calkin spectrum cannot be asserted for an arbitrary bounded operator. For self-adjoint compact perturbations the [invariance already proved in the quotient](../../../not-yet-classified/essential-spectrum/essential-spectrum-add-compact.md) is also visible from (2): the same weakly null sequence still works.
+The two-sided inverse is important. For instance the isometry $S:e_n\mapsto e_{2n}$ on $\ell^2(\{1,2,\ldots\})$ has no approximate zero eigenvectors, yet its class has no right inverse. Indeed projecting $SB-I$ onto the odd coordinates gives minus the projection onto that infinite-dimensional space, which is not compact. Thus this identification with the Calkin spectrum cannot be asserted for an arbitrary bounded operator. For self-adjoint compact perturbations the [invariance already proved in the quotient](../../compact-and-fredholm/calkin-algebra-and-essential-spectrum/essential-spectrum/essential-spectrum-add-compact.md) is also visible from (2): the same weakly null sequence still works.
 
 ## Depends on
 
-- [Spectrum in the Calkin quotient](../../../not-yet-classified/essential-spectrum/essential-spectrum.md)
+- [Spectrum in the Calkin quotient](../../compact-and-fredholm/calkin-algebra-and-essential-spectrum/essential-spectrum/essential-spectrum.md)
 - [Approximate eigenvalue](../approximate-point-spectrum/is-approximate-eigenvalue.md)
 
 ## Proof depends on
 
-- [Invertibility of the shifted Calkin class](../../../not-yet-classified/essential-spectrum/not-mem-essential-spectrum-iff-is-unit.md)
+- [Invertibility of the shifted Calkin class](../../compact-and-fredholm/calkin-algebra-and-essential-spectrum/essential-spectrum/not-mem-essential-spectrum-iff-is-unit.md)
 - [Compact operators send weakly null sequences to norm-null sequences](../../compact-and-fredholm/complete-continuity-of-compact-operators/tendsto-apply-of-is-compact-operator-of-2.md)
 - [Finite-rank operators are compact](../spectrum-of-finite-rank-operators/is-compact-operator-of-finite-dimensiona.md)
 

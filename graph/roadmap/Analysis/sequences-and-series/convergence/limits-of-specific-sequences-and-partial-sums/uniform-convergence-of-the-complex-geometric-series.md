@@ -10,7 +10,7 @@ $$
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): the partial sum has coefficients in $\mathbb C$ and includes the term of degree $n$.
-- [Closed Disc](../../../not-yet-classified/amr22-problem7040/closed-disc.md)
+- [Closed Disc](../../../potential-theory/perron-method-and-harmonic-measure/amr22-problem7040/closed-disc.md)
 - [Extended supremum norm on a set](../normal-convergence-of-series-of-functions/sup-norm-on.md): the same error bound applies throughout the disc.
 
 ## Proof depends on

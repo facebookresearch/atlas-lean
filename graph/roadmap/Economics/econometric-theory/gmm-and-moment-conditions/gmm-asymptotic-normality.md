@@ -38,7 +38,7 @@ yielding $\mathcal{N}(0, V(W))$ by Slutsky's theorem.
 - [Consistency of the generalized method of moments estimator](gmm-consistency.md)
 - [Sandwich covariance](../../../Probability/linear-models-multivariate/panel-data-models/generalized-estimating-equations/sandwich-covariance.md)
 - [Slutsky's theorem (product form)](../../../Probability/statistical-estimation/asymptotic-normality-of-maximum-likelihood/mul-of-tendsto-in-measure-const.md)
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

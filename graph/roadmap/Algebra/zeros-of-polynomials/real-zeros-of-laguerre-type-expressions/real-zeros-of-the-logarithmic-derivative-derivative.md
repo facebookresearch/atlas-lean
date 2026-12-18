@@ -22,7 +22,7 @@ There is no simplicity assumption on the roots of $p$. The upper bound is the or
 
 ## Proof depends on
 
-- [Rolle's theorem](../../../Analysis/real-functions/differential-calculus/rolle-theorem.md) gives the intervening derivative zeros used in Tyaglov's interval counts (§1.1, v3, p. 5).
+- [Rolle's theorem](../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/rolle-theorem.md) gives the intervening derivative zeros used in Tyaglov's interval counts (§1.1, v3, p. 5).
 - Tyaglov's Theorem 3.16, (3.78) (v3, p. 44), compares the zero counts for a function and its derivative under property A (Definitions 1.23–1.24, p. 11); the proof of Theorem 4.1 explains why the lower bound does not require property A (p. 45).
 - Theorem 1.25 and (1.12) (v3, p. 11) give an exponential factor that preserves $Q$ and permits a strict decrease in the nonreal root count after differentiation when $Q$ has real zeros, as used in the proof on pp. 46–47.
 

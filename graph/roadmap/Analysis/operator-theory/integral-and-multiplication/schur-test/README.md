@@ -34,3 +34,5 @@
 - [Column summability for the conjugate-transpose matrix in Schur's test](summable-schur-inf-transpose-star-col.md)
 - [Column bounds for the conjugate-transpose matrix in Schur's test](schur-inf-transpose-star-col-le.md)
 - [Schur's test, adjoint form](adjoint-schur-inf-operator.md)
+- [Schur Test Operator Matrix](tsum-norm-tsum-apply-sq-le-of-schur-test.md)
+- [Schur test](lintegral-lintegral-mul-sq-le-of-kernel.md)

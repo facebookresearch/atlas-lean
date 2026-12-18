@@ -28,7 +28,7 @@ provide Hilbert-module constructions used in operator K-theory.
 ## Background
 
 - [C-star foundations](../cstar-foundations/README.md).
-- [Calkin quotient](../../not-yet-classified/calkin/calkin-algebra.md).
+- [Calkin quotient](../../operator-theory/compact-and-fredholm/calkin-algebra-and-essential-spectrum/calkin/calkin-algebra.md).
 - [Exact C-star extensions](../../not-yet-classified/basic/cstar-extension.md).
 - [Completed interior tensor product](../../not-yet-classified/completion/completed-tensor.md).
 - [Completed tensor grading](../../not-yet-classified/grading/completed-grading.md).

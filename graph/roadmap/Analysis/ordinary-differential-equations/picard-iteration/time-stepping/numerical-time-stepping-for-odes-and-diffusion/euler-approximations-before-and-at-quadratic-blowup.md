@@ -10,7 +10,7 @@ For the real initial value problem $y'=y^2/3$, $y(0)=1$, take explicit Euler ste
 ## Proof depends on
 
 - [The Euler tableau gives the explicit Euler step](../../../../numerical-analysis/runge-kutta-methods/euler-step.md): substitute the quadratic field in the explicit update.
-- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md): on the forward solution interval $y'\ge0$, so $y\ge1$. Then $(1/y)'=-1/3$, hence $1/y=1-x/3$. The resulting profile solves the IVP on $0\le x<3$ and diverges at the right endpoint.
+- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md): on the forward solution interval $y'\ge0$, so $y\ge1$. Then $(1/y)'=-1/3$, hence $1/y=1-x/3$. The resulting profile solves the IVP on $0\le x<3$ and diverges at the right endpoint.
 
 ## Sources
 

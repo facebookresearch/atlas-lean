@@ -59,7 +59,7 @@ $x < \bar p$, $V' < 0$ on $(p_w^*, \bar p)$, and $V(p_w^*) > V(\bar p)$.
 
 - [The quantity-restriction path with constant curvature of inverse demand](quantity-restriction-path-with-constant-inverse-demand-curvature.md)
 - [The uniform price lies between the discriminatory prices](uniform-price-between-discriminatory-prices.md)
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 
 ## Sources
 

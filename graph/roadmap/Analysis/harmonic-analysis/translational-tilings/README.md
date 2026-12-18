@@ -1,4 +1,4 @@
-# Weighted Lattice Tiling
+# Translational tilings
 
 ## Measure Theory
 

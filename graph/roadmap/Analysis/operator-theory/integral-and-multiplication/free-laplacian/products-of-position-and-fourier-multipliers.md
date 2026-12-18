@@ -9,7 +9,7 @@ If $f$ and $g$ are bounded Borel functions tending to zero at infinity, then $M_
 - [Fourier multiplier on its maximal $L^2$ domain](fourier-multiplier-on-its-maximal-domain.md)
 - [Multiplication operator on $L^2$](../multiplication-operators-on-l/lp-mul-clm.md)
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
-- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
+- [Compact operators as a closed star ideal](../../compact-and-fredholm/calkin-algebra-and-essential-spectrum/calkin/compact-endomorphism-closed-star-ideal.md)
 - [Operators determined by square-integrable kernels](../square-integrable-kernels/operators-and-kernel-norms.md)
 
 ## Proof depends on
@@ -17,7 +17,7 @@ If $f$ and $g$ are bounded Borel functions tending to zero at infinity, then $M_
 - [Convolution kernel of a square-integrable Fourier symbol](kernel-of-a-square-integrable-fourier-multiplier.md)
 - [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
 - [Operators determined by square-integrable kernels](../square-integrable-kernels/operators-and-kernel-norms.md)
-- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
+- [Compact operators as a closed star ideal](../../compact-and-fredholm/calkin-algebra-and-essential-spectrum/calkin/compact-endomorphism-closed-star-ideal.md)
 - [Norm of a multiplication operator on L²](../multiplication-operators-on-l/norm-lp-mul-clm.md)
 
 ## Sources

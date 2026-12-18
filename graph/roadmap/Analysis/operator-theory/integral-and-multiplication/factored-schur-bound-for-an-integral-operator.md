@@ -21,7 +21,7 @@ For $f\in L^p(Y,\nu)$ the formula $(Tf)(x)=\int_Y K(x,y)f(y)\,d\nu(y)$ converges
 
 ## Related topics
 
-- [Schur test](../../../MeasureTheory/not-yet-classified/lintegral-lintegral-mul-sq-le-of-kernel.md): the square-integrable case with $K_1=K_2=\sqrt{K}$ for a nonnegative kernel and equal row and column bounds.
+- [Schur test](schur-test/lintegral-lintegral-mul-sq-le-of-kernel.md): the square-integrable case with $K_1=K_2=\sqrt{K}$ for a nonnegative kernel and equal row and column bounds.
 
 ## Sources
 

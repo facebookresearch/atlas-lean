@@ -4,7 +4,7 @@ Let $U\subseteq\mathbb C$ be open. A function $u:U\to[-\infty,\infty)$ is subhar
 
 ## Depends on
 
-- [Is Harmonic On](../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md)
 - [Open unit disc](../../complex-analysis/geometric-function-theory/riemann-mapping-theorem/unit-disk.md)
 - [Continuous map between topological spaces](../../../Topology/topological-spaces/continuous-map.md)
 

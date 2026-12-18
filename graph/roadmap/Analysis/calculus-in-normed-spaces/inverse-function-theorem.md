@@ -36,7 +36,7 @@ Now $T_y$ maps $C$ into itself. The ball contains $x_0$ and is complete: a Cauch
 
 - [Rank–nullity in finite dimension](../../LinearAlgebra/linear-maps-and-duality/rank-of-a-linear-map/rank-nullity-theorem/rank-nullity.md)
 - [Completeness of finite-dimensional subspaces](../../Topology/topological-modules/complete-of-finite-dimensional.md)
-- [Scalar mean value theorem](../real-functions/differential-calculus/mean-value-theorem.md)
+- [Scalar mean value theorem](../real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md)
 - [Cauchy–Schwarz inequality](../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Existence of a fixed point from Lipschitz bounds on iterates](../fixed-point-theory/exists-fixed-point-of-iterate-lipschitz.md)
 - [Regularity of operator inversion at an isomorphism](smooth-maps/regularity-of-operator-inversion.md)

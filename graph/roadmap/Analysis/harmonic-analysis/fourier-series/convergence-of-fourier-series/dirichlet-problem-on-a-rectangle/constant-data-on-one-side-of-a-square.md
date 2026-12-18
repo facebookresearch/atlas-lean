@@ -10,7 +10,7 @@ $$
 ## Depends on
 
 - [Dirichlet data on the open edges of a rectangle](one-edge-dirichlet-problem.md)
-- [Is Harmonic On](../../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
+- [Is Harmonic On](../../../../potential-theory/decay-of-harmonic-functions-in-unbounded-domains/is-harmonic-on.md)
 - [A separated harmonic mode on a rectangle](separated-harmonic-mode.md)
 - [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
 

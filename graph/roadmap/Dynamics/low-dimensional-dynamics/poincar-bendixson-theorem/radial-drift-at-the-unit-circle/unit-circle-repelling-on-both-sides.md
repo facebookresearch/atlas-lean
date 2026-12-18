@@ -14,7 +14,7 @@ The unit circle is a repelling limit cycle. Every solution with initial radius s
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md): for $r>0$ the corresponding radius satisfies $\dot r=r(r^2-1)$ with the same clockwise angular velocity. The radius strictly decreases between zero and one and increases above one. Any possible positive interior limit or finite exterior limit would leave $|\dot r|$ bounded away from zero.
+- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/rolle-s-theorem-and-the-mean-value-theorem/mean-value-theorem.md): for $r>0$ the corresponding radius satisfies $\dot r=r(r^2-1)$ with the same clockwise angular velocity. The radius strictly decreases between zero and one and increases above one. Any possible positive interior limit or finite exterior limit would leave $|\dot r|$ bounded away from zero.
 - [Gronwall inequality in integral form](../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md): the polynomial radial right-hand side is locally Lipschitz. Solutions meeting at a time agree locally in both time directions (apply the estimate with initial difference zero, also to the reversed equation), so a nonconstant radial solution cannot reach either equilibrium radius in finite time.
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): A bounded interior trajectory continues for all forward times; an exterior trajectory cannot have finite radius limit at a finite maximal endpoint.
 
