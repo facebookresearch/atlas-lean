@@ -12,4 +12,7 @@
 - [Zeros are not isolated in dimension `≥ 2`](frequently-eq-zero-nhds-ne.md)
 - [Fibres of entire functions are unbounded in dimension `≥ 2`](exists-eq-and-lt-norm.md)
 - [Not is Bounded preimage singleton](not-is-bounded-preimage-singleton.md)
+
+## Cousin problems
+
 - [The additive Cousin problem](additive-cousin-problem/README.md)

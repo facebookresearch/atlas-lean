@@ -9,7 +9,7 @@ Let $(h_{ij})$ be smooth additive Cousin data on an open cover of $U\subseteq\ma
 
 ## Proof depends on
 
-- [Existence of smooth partitions of unity](../../../../../Geometry/differential-geometry/differentiable-manifolds/partition-of-unity-existence.md): take a smooth locally finite partition $(\rho_j)$ subordinate to the cover of $U$. On $U_i$ sum $a_i=\sum_j\rho_j h_{ij}$, with each term zero off the support of $\rho_j$. Subordination by closed supports makes this extension smooth. On $U_i\cap U_k$, $h_{ij}-h_{kj}=h_{ik}$ wherever $\rho_j$ contributes; summing gives the required difference.
+- [Existence of smooth partitions of unity](../../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md): take a smooth locally finite partition $(\rho_j)$ subordinate to the cover of $U$. On $U_i$ sum $a_i=\sum_j\rho_j h_{ij}$, with each term zero off the support of $\rho_j$. Subordination by closed supports makes this extension smooth. On $U_i\cap U_k$, $h_{ij}-h_{kj}=h_{ik}$ wherever $\rho_j$ contributes; summing gives the required difference.
 
 ## Sources
 
