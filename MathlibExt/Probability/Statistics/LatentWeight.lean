@@ -195,14 +195,16 @@ theorem iInf_div_nonneg (P Q : StdSimplex ℝ Ω) :
   have := nonempty_pos_weights Q
   exact le_ciInf fun ω => div_nonneg (P.weights_nonneg _) ω.2.le
 
+/-- For a distribution `Q` on a finite type, `t * Q ω ≤ f ω` for all `ω` gives `t ≤ ∑ ω, f ω`. -/
+private theorem le_sum_of_mul_weights_le [Fintype Ω] {Q : StdSimplex ℝ Ω} {f : Ω → ℝ} {t : ℝ}
+    (h : ∀ ω, t * Q.weights ω ≤ f ω) : t ≤ ∑ ω, f ω := by
+  simpa [← Finset.mul_sum] using (Finset.sum_le_sum (s := univ) fun ω _ => h ω)
+
 theorem iInf_div_le_one [Finite Ω] (P Q : StdSimplex ℝ Ω) :
     ⨅ ω : {ω // 0 < Q.weights ω}, P.weights ω / Q.weights ω ≤ 1 := by
   have := Fintype.ofFinite Ω
-  set r := ⨅ ω : {ω // 0 < Q.weights ω}, P.weights ω / Q.weights ω
-  have h := (forall_mul_le_iff P Q r).2 le_rfl
-  calc r = ∑ ω, r * Q.weights ω := by rw [← Finset.mul_sum, Q.total_of_fintype, mul_one]
-    _ ≤ ∑ ω, P.weights ω := Finset.sum_le_sum fun ω _ => h ω
-    _ = 1 := P.total_of_fintype
+  refine (le_sum_of_mul_weights_le (Q := Q) (f := P.weights) ?hdom).trans_eq P.total_of_fintype
+  exact (forall_mul_le_iff P Q _).2 le_rfl
 
 -- With the convention `P ω / Q ω = ⊤` where `Q ω = 0`, the minimum over all of `Ω` is the
 -- minimum over the support of `Q`.
@@ -510,20 +512,16 @@ theorem latentWeight_exchangeableDistributions [Fintype ι] [DecidableEq ι] [Fi
         rw [← hμ0, zero_mul]
         exact P.weights_nonneg x
     · rintro t ⟨-, Q, hQ, h⟩
-      calc t = ∑ x, t * Q.weights x := by rw [← Finset.mul_sum, Q.total_of_fintype, mul_one]
-        _ ≤ μ := Finset.sum_le_sum fun x _ => hle_m Q hQ t h x
+      exact le_sum_of_mul_weights_le (hle_m Q hQ t h)
   have hlam : latentWeight (exchangeableDistributions ι 𝒳) P = μ := hgreat.csSup_eq
   refine ⟨hlam, hlam.trans (sum_comp_coordOrbit fun z : Finset (ι → 𝒳) => ⨅ y : z, P.weights y),
     fun hpos => ?_⟩
   rw [hlam] at hpos ⊢
   obtain ⟨Q, hQ, hQw⟩ := hcomp hpos
   refine ⟨Q, hQ, hQw, fun Q' hQ' => ⟨fun h => ?_, ?_⟩⟩
-  · have hle := hle_m Q' hQ' μ h
-    have heq := (Finset.sum_eq_sum_iff_of_le fun x (_ : x ∈ univ) => hle x).1
-      (by rw [← Finset.mul_sum, Q'.total_of_fintype, mul_one])
-    ext x
-    rw [hQw x, ← heq x (mem_univ x)]
-    field_simp
+  · refine eq_of_forall_le fun x => ?_
+    rw [hQw x]
+    exact (le_div_iff₀' hpos).2 (hle_m Q' hQ' μ h x)
   · rintro rfl x
     rw [hQw x, mul_div_cancel₀ _ hpos.ne']
     exact hm_le x

@@ -416,6 +416,16 @@ private lemma sampleProb_inclusionExclusion {b : ℕ} (hb : b ≤ N) {S : Finset
     Fintype.card_fin, altMergeSum]
   simp_rw [nsmul_eq_mul]
 
+/-- For a Cannings model `M`, if `E` and `E'` are decidable predicates on `Fin m → Fin N` and
+`E g` implies `E' g` for every `g`, then `M.sampleProb E ≤ M.sampleProb E'`. -/
+private lemma sampleProb_mono {m : ℕ} {E E' : (Fin m → Fin N) → Prop} [DecidablePred E]
+    [DecidablePred E'] (h : ∀ g, E g → E' g) : M.sampleProb E ≤ M.sampleProb E' := by
+  unfold sampleProb
+  split_ifs
+  · gcongr with f
+    split_ifs with hE hE' <;> first | exact le_rfl | exact zero_le_one | exact absurd (h _ hE) hE'
+  · exact le_rfl
+
 /-- **One-generation estimate.** For `a < b ≤ N`, with `k = b + 1 - a`, the probability that `b`
 lineages have `a` parents is `(b choose k) * altMergeSum b k` up to an error of at most
 `((b choose k) + 1) b ^ 4 doubleMergeProb` (simultaneous mergers). The comparison term is the
@@ -427,7 +437,7 @@ theorem abs_lineageProb_sub_le {b a : ℕ} (hb : b ≤ N) (ha : a < b) :
       ((b.choose (b + 1 - a) : ℝ) + 1) * ((b : ℝ) ^ 4 * M.doubleMergeProb) := by
   set k := b + 1 - a with hk
   have hk2 : 2 ≤ k := by omega
-  set D := M.sampleProb (fun g : Fin b → Fin N => HasDoubleMerger g) with hD
+  set D := M.sampleProb (fun g : Fin b → Fin N => HasDoubleMerger g)
   have hDle : D ≤ (b : ℝ) ^ 4 * M.doubleMergeProb := M.sampleProb_hasDoubleMerger_le hb
   have hD0 : 0 ≤ D := M.sampleProb_nonneg _
   set 𝒮 := powersetCard k (univ : Finset (Fin b)) with h𝒮
@@ -476,14 +486,8 @@ theorem abs_lineageProb_sub_le {b a : ℕ} (hb : b ≤ N) (ha : a < b) :
     obtain ⟨s₀, hs₀⟩ := card_pos.1 (by omega : 0 < #S)
     refine ⟨M.sampleProb (fun g : Fin b → Fin N =>
       (ConstOn g S ∧ ∀ t ∈ Sᶜ, g t ≠ g s₀) ∧ ¬ IsSingleMerger g S), M.sampleProb_nonneg _, ?_, ?_⟩
-    · rw [M.sampleProb_eq_expect_sampleLaw hb, hD, M.sampleProb_eq_expect_sampleLaw hb]
-      refine PMF.expect_le_expect fun g => ?_
-      split_ifs with h h'
-      · exact le_rfl
-      · exact absurd (by_contra fun hd => h.2 (isSingleMerger_of_constOn (by omega) hs₀ h.1.1
-          h.1.2 hd)) h'
-      · exact zero_le_one
-      · exact le_rfl
+    · exact M.sampleProb_mono fun g h => by_contra fun hd => h.2 (isSingleMerger_of_constOn
+        (by omega) hs₀ h.1.1 h.1.2 hd)
     · rw [← hSk, ← M.sampleProb_inclusionExclusion hb hs₀, eq_sub_iff_add_eq,
         M.sampleProb_eq_expect_sampleLaw hb, M.sampleProb_eq_expect_sampleLaw hb,
         M.sampleProb_eq_expect_sampleLaw hb, ← PMF.expect_add]
@@ -500,10 +504,7 @@ theorem abs_lineageProb_sub_le {b a : ℕ} (hb : b ≤ N) (ha : a < b) :
         exact if_congr ⟨fun h' => h'.1, fun h' => ⟨h', h⟩⟩ rfl rfl
   choose! e he0 heD hse using h2
   have h3 : M.sampleProb (fun g : Fin b → Fin N => #(univ.image g) = a ∧ HasDoubleMerger g) ≤
-      D := by
-    rw [M.sampleProb_eq_expect_sampleLaw hb, hD, M.sampleProb_eq_expect_sampleLaw hb]
-    exact PMF.expect_le_expect fun g => by
-      split_ifs with h h' <;> first | exact le_rfl | exact zero_le_one | exact absurd h.2 h'
+      D := M.sampleProb_mono fun g h => h.2
   have h30 := M.sampleProb_nonneg (fun g : Fin b → Fin N => #(univ.image g) = a ∧
     HasDoubleMerger g)
   have hcard : (#𝒮 : ℝ) = b.choose k := by
@@ -579,18 +580,14 @@ theorem lineageProb_eq_zero_of_lt {b a : ℕ} (h : b < a) : M.lineageProb b a = 
   rw [lineageProb, M.sampleProb_congr (E' := fun _ => False) fun g => ⟨fun hg => by
     have := card_image_le (s := (univ : Finset (Fin b))) (f := g)
     rw [card_univ, Fintype.card_fin] at this
-    omega, False.elim⟩]
-  unfold sampleProb
-  split_ifs <;> simp
+    omega, False.elim⟩, sampleProb_false]
 
 /-- A nonempty sample has at least one parent. -/
 theorem lineageProb_zero {b : ℕ} (hb : 1 ≤ b) : M.lineageProb b 0 = 0 := by
   rw [lineageProb, M.sampleProb_congr (E' := fun _ => False) fun g => ⟨fun hg => by
     have : (univ.image g).Nonempty := (univ_nonempty_iff.2 ⟨⟨0, hb⟩⟩).image g
     rw [← card_pos, hg] at this
-    exact lt_irrefl _ this, False.elim⟩]
-  unfold sampleProb
-  split_ifs <;> simp
+    exact lt_irrefl _ this, False.elim⟩, sampleProb_false]
 
 /-- The rows `b ≤ n` of the lineage-count transition matrix sum to `1` when `b ≤ N`. -/
 theorem sum_lineageProb {n b : ℕ} (hbn : b ≤ n) (hbN : b ≤ N) :

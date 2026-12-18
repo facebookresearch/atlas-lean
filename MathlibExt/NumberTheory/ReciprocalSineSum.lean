@@ -234,6 +234,14 @@ private lemma sum_Icc_natCast (n : ℕ) : ∑ j ∈ Icc 1 n, (j : ℝ) = n * (n 
     push_cast
     ring
 
+/-- Summing the correction term `2p j / (π (p² - B²))` of the cosecant bound over
+`j = 1, …, B` gives `p B (B + 1) / (π (p² - B²))`. -/
+private lemma sum_correction (p B : ℕ) :
+    ∑ j ∈ Icc 1 B, (2 * p / (Real.pi * ((p : ℝ) ^ 2 - B ^ 2))) * (j : ℝ) =
+      p * B * (B + 1) / (Real.pi * ((p : ℝ) ^ 2 - (B : ℝ) ^ 2)) := by
+  rw [← mul_sum, sum_Icc_natCast]
+  ring
+
 end sum_one_div_abs_sin_lt
 
 /-- **Bound for a sum of reciprocal sines.** Let $p$ be a prime, let $a$ be an integer not
@@ -264,9 +272,8 @@ public theorem sum_one_div_abs_sin_lt (p : ℕ) (hp : p.Prime) (a : ℤ)
         sum_one_div_abs_sin_lt.one_div_sin_lt p B j hp hB' (mem_Icc.mp hj).1 (mem_Icc.mp hj).2
     _ = (p / Real.pi) * (harmonic B : ℝ) +
         p * B * (B + 1) / (Real.pi * ((p : ℝ) ^ 2 - (B : ℝ) ^ 2)) := by
-      simp only [sum_add_distrib, ← mul_sum, sum_one_div_abs_sin_lt.sum_Icc_natCast,
-        harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast]
-      ring
+      rw [sum_add_distrib, sum_one_div_abs_sin_lt.sum_correction p B, ← mul_sum]
+      simp only [harmonic_eq_sum_Icc, Rat.cast_sum, Rat.cast_inv, Rat.cast_natCast]
     _ ≤ _ := add_le_add
       (mul_le_mul_of_nonneg_left (sum_one_div_abs_sin_lt.harmonic_le_log_add_gamma B hB₁) hpπ.le)
       le_rfl
@@ -289,19 +296,18 @@ private lemma min_add_le (B X Y e : ℝ) (he : 0 ≤ e) (h : X ≤ Y + e) :
       linarith
 
 
+/-- For `m ≤ B`, a sum over `1, …, B` splits into the sums over `1, …, m` and
+`m + 1, …, B`. -/
+private lemma sum_Icc_one_split {M : Type*} [AddCommMonoid M] (f : ℕ → M) (m B : ℕ)
+    (hmB : m ≤ B) :
+    ∑ j ∈ Icc 1 B, f j = ∑ j ∈ Icc 1 m, f j + ∑ j ∈ Icc (m + 1) B, f j := by
+  simpa only [← Icc_add_one_left_eq_Ioc, zero_add] using
+    (sum_Ioc_consecutive f (Nat.zero_le m) hmB).symm
+
 /-- The reciprocals of `m + 1, …, B` sum to the difference of harmonic numbers. -/
 private lemma sum_Icc_succ_inv (m B : ℕ) (hmB : m ≤ B) :
     ∑ j ∈ Icc (m + 1) B, (j : ℝ)⁻¹ = (harmonic B : ℝ) - harmonic m := by
-  have hsplit : (Icc 1 B : Finset ℕ) = Icc 1 m ∪ Icc (m + 1) B := by
-    ext j
-    simp only [mem_Icc, mem_union]
-    omega
-  have hdisj : Disjoint (Icc 1 m) (Icc (m + 1) B) := by
-    rw [disjoint_left]
-    intro j hj1 hj2
-    simp only [mem_Icc] at hj1 hj2
-    omega
-  rw [harmonic_eq_sum_Icc, harmonic_eq_sum_Icc, hsplit, sum_union hdisj]
+  rw [harmonic_eq_sum_Icc, harmonic_eq_sum_Icc, sum_Icc_one_split _ m B hmB]
   push_cast
   ring
 
@@ -321,15 +327,6 @@ private lemma main_sum_split (p B m : ℕ) (hp : p.Prime) (hB0 : 0 < B) (hmB : m
     have hB0'' : (B : ℝ) ≠ 0 := ne_of_gt hB0'
     have hpi0 : Real.pi ≠ 0 := ne_of_gt hpi
     field_simp
-  have hsplit : (Icc 1 B : Finset ℕ) = Icc 1 m ∪ Icc (m + 1) B := by
-    ext j
-    simp only [mem_Icc, mem_union]
-    omega
-  have hdisj : Disjoint (Icc 1 m) (Icc (m + 1) B) := by
-    rw [disjoint_left]
-    intro j hj1 hj2
-    simp only [mem_Icc] at hj1 hj2
-    omega
   have hcap : ∀ j ∈ Icc 1 m, min (B : ℝ) ((p / Real.pi) * (j : ℝ)⁻¹) = B := by
     intro j hj
     obtain ⟨hj1, hjm⟩ := mem_Icc.mp hj
@@ -363,7 +360,7 @@ private lemma main_sum_split (p B m : ℕ) (hp : p.Prime) (hB0 : 0 < B) (hmB : m
           _ = B := by rw [hTT, mul_one]
     exact hlt.le
   have hcard : m + 1 - 1 = m := by omega
-  rw [hsplit, sum_union hdisj, sum_congr rfl hcap, sum_congr rfl htail, sum_const,
+  rw [sum_Icc_one_split _ m B hmB.le, sum_congr rfl hcap, sum_congr rfl htail, sum_const,
     Nat.card_Icc, nsmul_eq_mul, hcard, ← mul_sum]
   ring
 
@@ -561,10 +558,6 @@ public theorem sum_min_one_div_abs_sin_lt (p : ℕ) (hp : p.Prime) (a : ℤ)
     have h3 := sum_one_div_abs_sin_lt.one_div_sin_lt p B j hp hB' hj₁ hjB
     have he0 : (0 : ℝ) ≤ (2 * p / (Real.pi * ((p : ℝ) ^ 2 - B ^ 2))) * j := by positivity
     exact sum_min_one_div_abs_sin_lt.min_add_le _ _ _ _ he0 h3.le
-  have hcorr : (∑ j ∈ Icc 1 B, (2 * p / (Real.pi * ((p : ℝ) ^ 2 - B ^ 2))) * (j : ℝ)) =
-      p * B * (B + 1) / (Real.pi * ((p : ℝ) ^ 2 - (B : ℝ) ^ 2)) := by
-    rw [← mul_sum, sum_one_div_abs_sin_lt.sum_Icc_natCast]
-    ring
   calc ∑ h ∈ Icc 1 B, min (B : ℝ) (1 / |Real.sin (Real.pi * a * h / p)|)
       ≤ ∑ j ∈ Icc 1 B, min (B : ℝ) (1 / Real.sin (Real.pi * j / p)) :=
         sum_one_div_abs_sin_lt.sum_le_unmultiplied p hp a ha B hB₂' (min (B : ℝ))
@@ -573,7 +566,7 @@ public theorem sum_min_one_div_abs_sin_lt (p : ℕ) (hp : p.Prime) (a : ℤ)
           (2 * p / (Real.pi * ((p : ℝ) ^ 2 - B ^ 2))) * j) := sum_le_sum hpoint
     _ = (∑ j ∈ Icc 1 B, min (B : ℝ) ((p / Real.pi) * (j : ℝ)⁻¹)) +
           p * B * (B + 1) / (Real.pi * ((p : ℝ) ^ 2 - (B : ℝ) ^ 2)) := by
-        rw [sum_add_distrib, hcorr]
+        rw [sum_add_distrib, sum_one_div_abs_sin_lt.sum_correction p B]
     _ < (p / Real.pi) * (Real.log (Real.pi * B ^ 2 / p) + 1 + Real.pi * B / p) +
           p * B * (B + 1) / (Real.pi * ((p : ℝ) ^ 2 - (B : ℝ) ^ 2)) :=
         add_lt_add_left (sum_min_one_div_abs_sin_lt.main_sum_lt p B hp hB₁) _

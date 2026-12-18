@@ -127,12 +127,8 @@ private lemma gram_design (n₁ n₂ p : ℕ)
     (X₁ : Matrix (Fin n₁) (Fin p) ℝ) (X₂ : Matrix (Fin n₂) (Fin p) ℝ) :
     (genotypeDesign X₁ X₂)ᵀ * genotypeDesign X₁ X₂ =
       populationBlocks (X₁ᵀ * X₁) (X₂ᵀ * X₂) := by
-  ext ⟨a, i⟩ ⟨b, j⟩
-  simp only [Matrix.mul_apply]
-  fin_cases a <;> fin_cases b <;>
-    simp [genotypeDesign, Matrix.transpose, Matrix.of_apply,
-      populationBlocks, Fintype.sum_sum_type]
-  all_goals simp [Matrix.mul_apply, Matrix.of_apply]
+  -- With unit residual standard deviations the weight `R⁻¹` is the identity.
+  simpa [residualCovariance] using weighted_design n₁ n₂ p 1 1 one_pos one_pos X₁ X₂
 
 private lemma first_row (p : ℕ) (A B : Matrix (Fin p) (Fin p) ℝ)
     (C : Matrix (Fin 2) (Fin 2) ℝ) (u : Fin 2 × Fin p → ℝ) (j : Fin p) :

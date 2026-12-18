@@ -133,27 +133,24 @@ theorem upperMean_mem_Icc (c : ℕ → ℚ) (lo hi : ℝ) (h : ∀ i, (c i : ℝ
   exact ⟨le_limsup_of_frequently_le hlo.frequently ⟨hi, hhi⟩,
     limsup_le_of_le (isCoboundedUnder_le_of_eventually_le atTop hlo) hhi⟩
 
+/-- If all enabled transition weights lie in `[lo, hi]`, so does each infinite run's `runMean`. -/
+private theorem runMean_mem_Icc (lo hi : ℚ)
+    (bounds : ∀ s a t (h : t ∈ A.step s a), A.weight s a t h ∈ Set.Icc lo hi)
+    {w : ℕ → α} (r : A.InfiniteRun w) : A.runMean r ∈ Set.Icc (lo : ℝ) (hi : ℝ) := by
+  apply upperMean_mem_Icc
+  simpa using (fun i : ℕ => bounds (r.state i) (w i) (r.state (i + 1)) (r.follows i))
+
 /-- Taking an infimum retains a uniform lower bound, even on words with no run. -/
 theorem le_limAvgValue (lo hi : ℚ)
     (bounds : ∀ s a t (h : t ∈ A.step s a), A.weight s a t h ∈ Set.Icc lo hi) (w : ℕ → α) :
     ((lo : ℝ) : EReal) ≤ A.limAvgValue w := by
-  apply le_iInf
-  intro r
-  apply EReal.coe_le_coe_iff.mpr
-  apply (upperMean_mem_Icc _ _ (hi : ℝ) _).1
-  intro i
-  obtain ⟨hl, hu⟩ := bounds _ _ _ (r.follows i)
-  exact ⟨by exact_mod_cast hl, by exact_mod_cast hu⟩
+  exact le_iInf fun r => EReal.coe_le_coe_iff.mpr (A.runMean_mem_Icc lo hi bounds r).1
 
 /-- One run suffices for the common upper edge bound to apply to the word. -/
 theorem limAvgValue_le (lo hi : ℚ)
     (bounds : ∀ s a t (h : t ∈ A.step s a), A.weight s a t h ∈ Set.Icc lo hi)
     (w : ℕ → α) (r : A.InfiniteRun w) : A.limAvgValue w ≤ ((hi : ℝ) : EReal) := by
-  refine (iInf_le _ r).trans (EReal.coe_le_coe_iff.mpr ?_)
-  apply (upperMean_mem_Icc _ (lo : ℝ) _ _).2
-  intro i
-  obtain ⟨hl, hu⟩ := bounds _ _ _ (r.follows i)
-  exact ⟨by exact_mod_cast hl, by exact_mod_cast hu⟩
+  exact (iInf_le _ r).trans (EReal.coe_le_coe_iff.mpr (A.runMean_mem_Icc lo hi bounds r).2)
 
 /-- The finite transition set has common rational weight bounds, even if it is empty. -/
 theorem exists_weight_bounds : ∃ lo hi : ℚ,
