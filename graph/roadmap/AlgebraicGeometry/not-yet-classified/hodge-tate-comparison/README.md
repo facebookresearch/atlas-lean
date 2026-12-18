@@ -3,7 +3,7 @@
 - [Closure norm apply](closure-norm-apply.md)
 - [Completion Galois](completion-galois.md)
 - [Completion Galois coe](completion-galois-coe.md)
-- [Extension of a map to uniform completions is continuous](continuous-completion-galois.md)
+- [Continuity of the map between Hausdorff completions](continuous-completion-galois.md)
 - [Completion Galois one apply](completion-galois-one-apply.md)
 - [Completion Galois mul apply](completion-galois-mul-apply.md)
 - [Completion Galois Hom](completion-galois-hom.md)
