@@ -15,11 +15,12 @@ public import CSLibExt.Crypto.Framework.Monadic
 # Planted-query guessing
 
 A stateful oracle handler can latch a bad event at the first bad query of a designated *target*
-kind. For a program that asks at most `Q` target queries, the probability of that event is at
-most `Q` times the success probability of a reduction that guesses the index of the first bad
-target query: it draws `j` uniformly from `{0, …, Q - 1}`, runs the program up to its target
-query number `j` (counted from `0`) against a handler that simulates the real one faithfully
-until the bad event, and outputs that query.
+kind. For `Q ≥ 1` and a program that asks at most `Q` target queries, the probability of that
+event is at most `Q` times the success probability of a reduction that guesses the index of the
+first bad target query: it draws `j` uniformly from `{0, …, Q - 1}`, runs the program up to its
+target query number `j` (counted from `0`) against a handler that simulates the real one
+faithfully until the bad event, and outputs that query, or no query if the program ends after at
+most `j` target queries.
 
 * `LazySampling.latchTargetBad isTarget isBad H`: the handler `H` with a Boolean flag beside its
   state, which a target query `q` (`isTarget q = true`) asked in a state `s` with
@@ -299,9 +300,9 @@ $\mathrm{isBad}(q, s)$ true:
 $$\Pr[\text{the flag ends true}] \le
 Q \cdot \Pr[\text{the reduction outputs } q \text{ with } \mathrm{isBad}(q, s) \text{ true}].$$
 
-Both sides are probabilities of sets of outcomes, read without any measurability condition and
-compared as extended nonnegative reals. The state, query, answer, output and coin sets need not
-be finite.
+The two event probabilities are taken under the outer measures of the distributions involved
+(`PMF.toOuterMeasure`), without any measurability condition, and the inequality compares extended
+nonnegative reals. The state, query, answer, output and coin sets need not be finite.
 
 Source: derived here, generalizing the guessing argument in the proof of [Boneh and Shoup, *A
 Graduate Course in Applied Cryptography* (§6.2, proof of Theorem 6.1,

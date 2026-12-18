@@ -21,8 +21,9 @@ so it asks exactly two target queries. Its latched run sets the flag exactly whe
 answer is `true`, with probability `1 / 2`. The guessing reduction with `Q = 2` stops either at
 the first query, which is never bad, or at the second, which is bad with probability `1 / 2`, so
 it succeeds with probability `1 / 4`, and the guessing bound `1 / 2 ≤ 2 · (1 / 4)` holds with
-equality. A simulation that answers the bad query `true` with a fixed answer is faithful, and the
-bound applies to it; one that answers the good query `false` with a fixed answer is not.
+equality. A simulation that answers the bad query `true` with a fixed answer and still answers the
+good query `false` with a fair coin, as the handler does, is faithful, and the bound applies to
+it; one that answers `false` with a fixed answer is not.
 -/
 
 namespace Cslib.Crypto.FrameworkTests.PlantedQueryGuessing
