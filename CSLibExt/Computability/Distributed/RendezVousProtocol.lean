@@ -40,8 +40,8 @@ process can receive, and then move on alone.
 * The source assumes finitely many states, messages and transitions. No definition here needs this,
   so the types `Q` of states and `α` of messages and the set of transitions are arbitrary.
 * A step `C → C'` is stated with the multiset `D` of the processes that do not move, as
-  `C = q ::ₘ D` and `C' = q' ::ₘ D`. `Protocol.step_iff_tsub` gives the source's form, with
-  multiset differences such as `C - {q}`.
+  `C = q ::ₘ D` and `C' = q' ::ₘ D`. `Protocol.step_iff_tsub` gives the page's form: the source's
+  rules with multiset differences such as `C - {q}`, and `{q₁, q₂} ≤ C` for a rendez-vous.
 * The step relation is defined on all finite multisets of states. The empty multiset has no step
   (`Protocol.Step.ne_zero`), and a step keeps the number of processes (`Protocol.Step.card_eq`),
   as the source asks of the two configurations of a step.
@@ -61,9 +61,9 @@ process can receive, and then move on alone.
 
 namespace Cslib.Distributed.RendezVous
 
-/-- **Actions of rendez-vous protocols.** For an alphabet $\Sigma$ of messages, the actions are the
-internal action $\tau$, the request $!m$ (sending the message $m$) and the answer $?m$ (receiving
-the message $m$), for each $m \in \Sigma$.
+/-- **Actions of rendez-vous protocols.** For a type $\Sigma$ of messages, possibly infinite, the
+actions are the internal action $\tau$, the request $!m$ (sending the message $m$) and the answer
+$?m$ (receiving the message $m$), for each $m \in \Sigma$.
 
 Source: introduced here, for the primitives $\{\tau\} \cup \{!m, ?m : m \in \Sigma\}$ of
 [L. Guillou, A. Sangnier and N. Sznajder, *Safety Analysis of Parameterised Networks with
@@ -102,16 +102,20 @@ namespace Protocol
 variable {Q α : Type*} (P : Protocol Q α)
 
 /-- **Non-blocking steps of a rendez-vous protocol.** Let $\mathcal P = (Q, \Sigma, q_{in}, q_f,
-T)$ be a rendez-vous protocol, and describe the processes by a finite multiset $C$ of states, where
-$C(q)$ is the number of processes in state $q$. The non-blocking step relation $C \to C'$ between
-finite multisets of states holds exactly when, for some finite multiset $D$ of states (the
-processes that do not move) and some $m \in \Sigma$, one of the following holds:
+T)$ be a rendez-vous protocol, whose transitions carry the internal action $\tau$, a request $!m$
+(sending the message $m \in \Sigma$) or an answer $?m$ (receiving $m$). Describe the processes by
+a finite multiset $C$ of states, where $C(q)$ is the number of processes in state $q$. The
+non-blocking step relation $C \to C'$ between finite multisets of states holds exactly when, for
+some finite multiset $D$ of states (the processes that do not move), one of the following holds:
 
-- (internal) $(q, \tau, q') \in T$, $C = D + \{q\}$ and $C' = D + \{q'\}$;
-- (rendez-vous) $(q_1, !m, q_1') \in T$, $(q_2, ?m, q_2') \in T$, $C = D + \{q_1, q_2\}$ and
+- (internal) for some states $q, q'$ with $(q, \tau, q') \in T$: $C = D + \{q\}$ and
+  $C' = D + \{q'\}$;
+- (rendez-vous) for some $m \in \Sigma$ and some states $q_1, q_1', q_2, q_2'$ with
+  $(q_1, !m, q_1') \in T$ and $(q_2, ?m, q_2') \in T$: $C = D + \{q_1, q_2\}$ and
   $C' = D + \{q_1', q_2'\}$;
-- (non-blocking request) $(q_1, !m, q_1') \in T$, there is no transition $(q_2, ?m, q_2') \in T$
-  with $q_2$ in $D$, $C = D + \{q_1\}$ and $C' = D + \{q_1'\}$.
+- (non-blocking request) for some $m \in \Sigma$ and some states $q_1, q_1'$ with
+  $(q_1, !m, q_1') \in T$, where no state $q_2$ in $D$ has a transition $(q_2, ?m, q_2') \in T$
+  for any state $q_2'$: $C = D + \{q_1\}$ and $C' = D + \{q_1'\}$.
 
 Here $\{q\}$ is the multiset with the single element $q$, $\{q_1, q_2\}$ is the multiset with the
 elements $q_1$ and $q_2$ (twice $q_1$ if $q_1 = q_2$), and $+$ adds multiplicities.
@@ -140,23 +144,27 @@ inductive Step : Multiset Q → Multiset Q → Prop
 /-- **Initial configurations of a rendez-vous protocol.** For a rendez-vous protocol
 $\mathcal P$ with states $Q$ and initial state $q_{in}$, a finite multiset $C$ of states is an
 initial configuration if $C$ is nonempty and every element of $C$ is $q_{in}$, that is,
-$C(q) = 0$ for every state $q \ne q_{in}$.
+$C(q) = 0$ for every state $q \ne q_{in}$, where $C(q)$ is the number of times $q$ occurs in $C$.
 
-Source: [L. Guillou, A. Sangnier and N. Sznajder, *Safety Analysis of Parameterised Networks with
-Non-Blocking Rendez-Vous* (§2.1)][guillou2023nonblocking], which states it for protocols with
-finitely many states, configurations being nonempty multisets there. -/
+Source: introduced here, for the initial configurations of [L. Guillou, A. Sangnier and
+N. Sznajder, *Safety Analysis of Parameterised Networks with Non-Blocking Rendez-Vous*
+(§2.1)][guillou2023nonblocking], which are defined there for protocols with finitely many states,
+configurations being nonempty multisets there. -/
 def IsInitial (C : Multiset Q) : Prop :=
   C ≠ 0 ∧ ∀ q ∈ C, q = P.init
 
 /-- **Wait-only rendez-vous protocols.** A rendez-vous protocol
-$\mathcal P = (Q, \Sigma, q_{in}, q_f, T)$ is wait-only if $Q$ is the disjoint union of a set
-$Q_A$ of active states with $q_{in} \in Q_A$ and a set $Q_W$ of waiting states, which may be
-empty, such that, for every $m \in \Sigma$ and all states $q, q'$: if $(q, ?m, q') \in T$ then
-$q \notin Q_A$, and if $(q, !m, q') \in T$ or $(q, \tau, q') \in T$ then $q \notin Q_W$.
+$\mathcal P = (Q, \Sigma, q_{in}, q_f, T)$, whose transitions carry the internal action $\tau$, a
+request $!m$ (sending the message $m \in \Sigma$) or an answer $?m$ (receiving $m$), is wait-only
+if $Q$ is the disjoint union of a set $Q_A$ of active states with $q_{in} \in Q_A$ and a set $Q_W$
+of waiting states, which may be empty, such that, for all states $q, q'$: if $(q, ?m, q') \in T$
+for some $m \in \Sigma$, then $q \notin Q_A$; and if $(q, \tau, q') \in T$, or
+$(q, !m, q') \in T$ for some $m \in \Sigma$, then $q \notin Q_W$.
 
-Source: [L. Guillou, A. Sangnier and N. Sznajder, *Safety Analysis of Parameterised Networks with
-Non-Blocking Rendez-Vous* (§5.1)][guillou2023nonblocking], which states it for protocols with
-finite $Q$, $\Sigma$ and $T$, for a partition of $Q$ into $Q_A$ and $Q_W$. -/
+Source: introduced here, for the wait-only protocols of [L. Guillou, A. Sangnier and
+N. Sznajder, *Safety Analysis of Parameterised Networks with Non-Blocking Rendez-Vous*
+(§5.1)][guillou2023nonblocking], which are defined there for protocols with finite $Q$, $\Sigma$
+and $T$, with $Q$ partitioned into $Q_A$ and $Q_W$. -/
 def IsWaitOnly : Prop :=
   ∃ QA QW : Set Q, IsCompl QA QW ∧ P.init ∈ QA ∧
     (∀ (q : Q) (m : α) (q' : Q), (q, Action.answer m, q') ∈ P.trans → q ∉ QA) ∧
@@ -167,14 +175,16 @@ def IsWaitOnly : Prop :=
 $\mathcal P = (Q, \Sigma, q_{in}, q_f, T)$ is a positive instance of the state coverability problem
 if there are an initial configuration $C_0$, that is, a nonempty finite multiset all of whose
 elements are $q_{in}$, and a finite multiset $C$ of states with $C_0 \to^* C$ and $q_f \in C$, that
-is, $C(q_f) > 0$. Here $\to^*$ is the reflexive transitive closure of the non-blocking step
-relation $\to$ of $\mathcal P$, whose steps are an internal action of one process, a rendez-vous
-of two processes on a message, and a request of one process that no other process can answer. The
-number of processes is not fixed: it is the size of $C_0$.
+is, $C(q_f) > 0$, where $C(q_f)$ is the number of times $q_f$ occurs in $C$. Here $\to^*$ is the
+reflexive transitive closure of the non-blocking step relation $\to$ of $\mathcal P$, whose steps
+are an internal action of one process, a rendez-vous of two processes on a message, and a request
+of one process that no other process can answer. The number of processes is not fixed: it is
+chosen by the initial configuration $C_0$.
 
-Source: [L. Guillou, A. Sangnier and N. Sznajder, *Safety Analysis of Parameterised Networks with
-Non-Blocking Rendez-Vous* (§2.2, the problem SCover)][guillou2023nonblocking], which states it
-for protocols with finite $Q$, $\Sigma$ and $T$. -/
+Source: introduced here, for the state coverability problem SCover of [L. Guillou, A. Sangnier
+and N. Sznajder, *Safety Analysis of Parameterised Networks with Non-Blocking Rendez-Vous*
+(§2.2)][guillou2023nonblocking], which is defined there for protocols with finite $Q$, $\Sigma$
+and $T$. -/
 def StateCoverable : Prop :=
   ∃ C₀ C, P.IsInitial C₀ ∧ Relation.ReflTransGen P.Step C₀ C ∧ P.final ∈ C
 
@@ -185,11 +195,12 @@ elements are $q_{in}$, and a finite multiset $C$ of states with $C_0 \to^* C$ an
 $C$ equal to $q_f$. Here $\to^*$ is the reflexive transitive closure of the non-blocking step
 relation $\to$ of $\mathcal P$, whose steps are an internal action of one process, a rendez-vous
 of two processes on a message, and a request of one process that no other process can answer. The
-number of processes is not fixed: it is the size of $C_0$.
+number of processes is not fixed: it is chosen by the initial configuration $C_0$.
 
-Source: [L. Guillou, A. Sangnier and N. Sznajder, *Safety Analysis of Parameterised Networks with
-Non-Blocking Rendez-Vous* (§2.2, the problem Synchro)][guillou2023nonblocking], which states it
-for protocols with finite $Q$, $\Sigma$ and $T$. -/
+Source: introduced here, for the synchronization problem Synchro of [L. Guillou, A. Sangnier and
+N. Sznajder, *Safety Analysis of Parameterised Networks with Non-Blocking Rendez-Vous*
+(§2.2)][guillou2023nonblocking], which is defined there for protocols with finite $Q$, $\Sigma$
+and $T$. -/
 def Synchronizable : Prop :=
   ∃ C₀ C, P.IsInitial C₀ ∧ Relation.ReflTransGen P.Step C₀ C ∧ ∀ q ∈ C, q = P.final
 
@@ -221,7 +232,7 @@ theorem isInitial_iff {C : Multiset Q} :
     rw [← Multiset.card_pos, Multiset.card_replicate]
     exact hn
 
--- The step relation in the source's form, with multiset differences: `C(q) > 0` and
+-- The step relation in the page's form, with multiset differences: `C(q) > 0` and
 -- `C' = C - {q} + {q'}`; `{q₁, q₂} ≤ C` and `C' = C - {q₁, q₂} + {q₁', q₂'}`; `C(q₁) > 0`,
 -- `(C - {q₁})(q₂) = 0` for every transition `(q₂, ?m, q₂')`, and `C' = C - {q₁} + {q₁'}`.
 theorem step_iff_tsub [DecidableEq Q] {C C' : Multiset Q} : P.Step C C' ↔
