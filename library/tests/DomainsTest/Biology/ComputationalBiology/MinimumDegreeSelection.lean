@@ -218,7 +218,7 @@ private theorem component_bounds (both : Bool) :
       matchingNum H ≤ 2 + matchingNum (afterPair H a b)) ∧
     matchingNum (graph both) ≤ 2 * (pathRound both).merges := by
   obtain ⟨V, f, ⟨h⟩⟩ := History.exists_history (network both) 1
-  exact (minimumDegreeSelection_optimalityBound (network both) 1 (by decide) f h).1
+  exact (minimumDegreeSelection_optimalityBound (network both) 1 f h).1
     ⟨0, by decide⟩ (Fin 4) id .start (component both) (pathRound both)
 
 private theorem directed_steps :
@@ -363,7 +363,7 @@ private theorem path_history_counts (both : Bool) :
 private theorem path_history_bounds (both : Bool) :
     2 ≤ (if both then 2 else 0) + 2 ∧
       2 ≤ min (2 * 2) ((if both then 2 else 0) + 2) := by
-  have bounds := (minimumDegreeSelection_optimalityBound (network both) 1 (by decide)
+  have bounds := (minimumDegreeSelection_optimalityBound (network both) 1
     _ (pathHistory both)).2
   simpa only [(path_history_counts both).1, (path_history_counts both).2.1,
     (path_history_counts both).2.2] using bounds

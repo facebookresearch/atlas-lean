@@ -269,8 +269,8 @@ private theorem thr :
       IsAdmissible Ω A F V ∧ R0 (F.map e) (V.map e) ≤ 1) → RJ ≤ 1) :=
   factorization_threshold (ι := Fin 1) (κ := Fin 1) (k := 1) (n := 2) (Ω := Ω) (a := a)
     (hΩ := hΩ) (ha := ha) (J := J) (A := A) (C := Cmat) (D := Dmat) (hblock := hblock)
-    (hD := hD) (f := f) (xstar := xstar) (hf := hf) (hzero := hzero) (hfC1 := hfC1)
-    (hfJ := hfJ) (p := p) (hfactor := hfactor) (hirreducible := hirr) (hnormalized := hnorm)
+    (hD := hD) (f := f) (xstar := xstar) (hf := hf) (hfC1 := hfC1)
+    (hfJ := hfJ) (p := p) (hfactor := hfactor) (hnormalized := hnorm)
     (S := S) (hS := hS) (hselected := hsel) (hparts := hparts)
 
 /-- The factorization maximum exceeds one on this instance. -/
@@ -419,8 +419,8 @@ private theorem thr₂ :
       IsAdmissible Ω A F V ∧ R0 (F.map e) (V.map e) ≤ 1) → RJ ≤ 1) :=
   factorization_threshold (ι := Fin 1) (κ := Fin 1) (k := 1) (n := 2) (Ω := Ω) (a := a₂)
     (hΩ := hΩ) (ha := ha₂) (J := J) (A := A) (C := Cmat) (D := Dmat) (hblock := hblock₂)
-    (hD := hD) (f := f₂) (xstar := xstar) (hf := hf₂) (hzero := hzero) (hfC1 := hfC1₂)
-    (hfJ := hfJ₂) (p := p) (hfactor := hfactor) (hirreducible := hirr) (hnormalized := hnorm)
+    (hD := hD) (f := f₂) (xstar := xstar) (hf := hf₂) (hfC1 := hfC1₂)
+    (hfJ := hfJ₂) (p := p) (hfactor := hfactor) (hnormalized := hnorm)
     (S := S) (hS := hS) (hselected := hsel) (hparts := hparts₂)
 
 /-- The factorization maximum is at most one at the sub-threshold point. -/

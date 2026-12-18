@@ -1,7 +1,8 @@
 # Jacobian factorization threshold and admissible reproduction numbers
 
-For a rational polynomial presentation of the parameter dependence, factor the symbolic
-DFE characteristic polynomial, normalize to positive leading coefficients, discard linear
+Let $x^*$ be an equilibrium of $f$ ($f(x^*) = 0$, for example a disease-free equilibrium), and
+let $J$ have rational polynomial entries in the parameters and evaluate at $a$ to the stated
+block Jacobian of $f$ at $x^*$. Factor the symbolic characteristic polynomial of $J$, normalize to positive leading coefficients, discard linear
 factors with negative roots throughout the parameter domain, and select exactly the
 Descartes factors whose constant coefficient is negative at some point of the domain.
 For each selected factor the ratio of its expanded negative and positive constant terms
@@ -12,7 +13,7 @@ one admissible decomposition with `R0 ≤ 1` forces the factorization maximum to
 
 This states the result at an arbitrary point of a domain of nonnegative parameters.
 The block form and Hurwitz condition are the linearization consequences of assumptions
-(A1)–(A5). The disease coordinates vanish at the equilibrium. The finite selected family
+(A1)–(A5). The finite selected family
 is assumed nonempty, and the expanded positive constant part is strictly positive at the
 evaluation point so that the ratio is defined with positive denominator. The expanded
 negative part may be zero there. `C¹` regularity is supplied for nonlinear instability, expressed

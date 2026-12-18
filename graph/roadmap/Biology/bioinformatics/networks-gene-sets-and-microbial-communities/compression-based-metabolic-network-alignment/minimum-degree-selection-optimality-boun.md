@@ -1,6 +1,6 @@
 # Minimum Degree Selection optimality Bound
 
-Minimum-degree selection on a finite directed reaction network, for `c ≥ 1` compression
+Minimum-degree selection on a finite directed reaction network, for `c` compression
 levels. `History` starts with singleton reactions, merges disjoint adjacent pairs at each
 level until its matching is maximal, and carries unmatched nodes forward. `Round` chooses
 a vertex of minimum positive residual arc degree and any available neighbor; arc degree
