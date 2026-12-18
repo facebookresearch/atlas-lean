@@ -16,6 +16,7 @@ Conventions: the groups $\Gamma_n$ are of the form $H_n \times H_n$ with $H_n$ a
 
 ## Depends on
 
+
 - [Profinite completion](../profinite-rigidity/profinite-completion.md)
 - [Residually finite groups](../../../Geometry/geometric-group-theory/branch-and-thompson-groups/just-infinite-groups/is-residually-finite.md)
 - [Group](../../group-basics/group.md)
@@ -23,14 +24,20 @@ Conventions: the groups $\Gamma_n$ are of the form $H_n \times H_n$ with $H_n$ a
 - [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [Word-hyperbolic groups](../../../Geometry/geometric-group-theory/hyperbolic-groups/is-hyperbolic.md)
 - [Eilenberg–MacLane space](../../../Topology/algebraic-topology/homotopy-theory/is-eilenberg-maclane-space.md)
+- [Fiber product of a group surjection with itself](fiber-product-of-a-surjection.md)
 
 ## Proof depends on
 
+
 - [Having a proper finite-index subgroup is undecidable for finitely presented groups](proper-finite-index-subgroup-undecidable.md)
+- [The quotient completion detects surjectivity for fiber products](profinite-surjectivity-fiber-product.md)
+- [When a finitely generated fiber product and its ambient product have equal epimorphism counts](fiber-product-simple-quotient-count.md)
 
 ## Expansion
 
-The proof uses a strengthening, proved in the same paper, of the undecidability of profinite triviality: a recursive sequence of aspherical finite combinatorial complexes $K_n$ with $H_1(K_n; \mathbb{Z}) = H_2(K_n; \mathbb{Z}) = 0$ such that the set of $n$ for which $\widehat{\pi_1 K_n}$ is nontrivial is recursively enumerable but not recursive. Wise's residually finite Rips construction applied to $Q_n = \pi_1 K_n$ gives $1 \to N_n \to H_n \to Q_n \to 1$ with $H_n$ residually finite hyperbolic, and the effective 1-2-3 Theorem of Bridson, Howie, Miller and Short produces finite presentations of the fiber products $P_n \subseteq H_n \times H_n$. The induced map of profinite completions is an isomorphism exactly when $\hat{Q}_n$ is trivial. A good expansion links pages for the Rips construction and the effective 1-2-3 Theorem.
+The construction starts with Theorem B: a recursive sequence of finite aspherical combinatorial CW complexes $K_n$ with $H_1(K_n;\mathbb Z)=H_2(K_n;\mathbb Z)=0$ for every $n$, such that $\{n\in\mathbb N:\widehat{\pi_1(K_n)}\ne 1\}$ is recursively enumerable but not recursive. For $Q_n=\pi_1(K_n)$, Wise’s effective residually finite Rips construction (Theorem 2.1) supplies $1\to N_n\to H_n\to Q_n\to 1$ with $H_n$ residually finite and hyperbolic and with explicit finite generators for $N_n$. The effective 1–2–3 theorem (Theorem 2.2) uses these data and the finite 3-skeleton of the classifying space for $Q_n$ to present $P_n$ and express its generators as words in the ambient product. These three inputs still need separate proof coverage.
+
+Lemma 2.3 gives surjectivity of the induced inclusion map exactly when $\widehat{Q_n}=1$, so an isomorphism requires triviality of $\widehat{Q_n}$. The converse still requires the Platonov–Tavgen criterion (Proposition 2.4), applied to the exact sequence of finitely generated groups with $H_2(Q_n;\mathbb Z)=0$ and $\widehat{Q_n}=1$. When $\widehat{Q_n}\ne 1$, the vanishing of $H_1(Q_n;\mathbb Z)$ makes $Q_n$ perfect, so a nontrivial finite quotient has a nonabelian finite simple quotient. The counting comparison from Proposition 2.6 then distinguishes the completions by their counts of maps onto that simple group, since each finite presentation of $P_n$ supplies a finite generating set. The general form of Proposition 2.6 uses the 0–1–2 lemma to deduce finite generation without a given finite presentation of the fiber product; that lemma remains a separate proof input for the general form.
 
 ## Sources
 
