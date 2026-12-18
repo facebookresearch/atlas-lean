@@ -149,17 +149,12 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
 private theorem inCertRaw_eq {w e : List Bool} {L : Certificate} {v : ℕ}
     (hw : bitDecode w = some L) (he : bitDecode (α := ℕ) e = some v) :
     inCertRaw w e = L.contains v := by
   rw [← List.any_beq, inCertRaw, anyF_decode hw]
   intro b a hb
-  simp only [natEqRaw, Bool.beq_eq_decide_eq, decodeNat_eq_of_decode he,
-    decodeNat_eq_of_decode hb]
+  simp only [natEqRaw, Bool.beq_eq_decide_eq, Option.some.inj he, Option.some.inj hb]
 
 /-- On a set of at most three entries, the raw test of distinct entries tests for no repeated
 entry. -/
@@ -168,7 +163,7 @@ private theorem distinct3Raw_eq {s : List Bool} {sl : List ℕ} (hs : bitDecode 
   have hat : ∀ k (hk : k < sl.length), decodeNat (frameAt (encodeNat k) s) = sl[k] := by
     intro k hk
     have h := frameAt_decode hs (j := encodeNat k) (by rwa [decode_encodeNat])
-    simpa only [decode_encodeNat] using decodeNat_eq_of_decode h
+    simpa only [decode_encodeNat] using Option.some.inj h
   simp only [distinct3Raw, natEqRaw, frameLt_decode hs, decode_encodeNat]
   rcases sl with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, t⟩⟩⟩⟩
   · simp
@@ -189,7 +184,7 @@ private theorem setOkRaw_eq (N w s : List Bool) {L : Certificate} {sl : List ℕ
   · simp only [hl, decide_true, Bool.not_true, Bool.false_and]
   rw [distinct3Raw_eq hs (by omega),
     allF_decode (Q := fun e => decide (e < decodeNat N)) hs
-      (fun b a hb => by simp only [ltRaw, decodeNat_eq_of_decode hb]),
+      (fun b a hb => by simp only [ltRaw, Option.some.inj hb]),
     anyF_decode (Q := L.contains) hs (fun b a hb => inCertRaw_eq hw hb),
     anyF_decode (Q := fun e => !L.contains e) hs
       (fun b a hb => by simp only [notInCertRaw, inCertRaw_eq hw hb])]
@@ -199,12 +194,12 @@ private theorem checkRaw_eq {x w : List Bool} {i : SetSplittingInstance} {L : Ce
     (hx : bitDecode x = some i) (hw : bitDecode w = some L) : checkRaw x w = check i L := by
   obtain ⟨n, C⟩ := i
   obtain ⟨hN, hC⟩ := decode_pair_fields hx
-  have en := decodeNat_eq_of_decode hN
+  have en : decodeNat (firstFrame x) = n := Option.some.inj hN
   simp only [checkRaw, check]
   rw [allF_decode (Q := setOk (decodeNat (firstFrame x)) L) hC
       (fun s sl hs => setOkRaw_eq _ w s hw hs),
     allF_decode (Q := fun e => decide (e < decodeNat (firstFrame x))) hw
-      (fun b a hb => by simp only [ltRaw, decodeNat_eq_of_decode hb]), en]
+      (fun b a hb => by simp only [ltRaw, Option.some.inj hb]), en]
 
 private theorem verify_of_decode {x w : List Bool} {i : SetSplittingInstance} {L : Certificate}
     (hx : bitDecode x = some i) (hw : bitDecode w = some L) : verify (x, w) = check i L := by
