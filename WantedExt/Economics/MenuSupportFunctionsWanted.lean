@@ -12,26 +12,11 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Basic.Real.Basic
+public import MathlibExt.Analysis.Convex.LotteryMenu
 
 @[expose] public section
 
 namespace MathlibExt.Economics.MenuSupportFunctionsWanted
-
-def lotterySimplex (Z : Type*) [Fintype Z] : Set (Z → ℝ) :=
-  {p | (∀ z, 0 ≤ p z) ∧ ∑ z, p z = 1}
-
-noncomputable def uniformLottery (Z : Type*) [Fintype Z] : Z → ℝ :=
-  fun _ => 1 / (Fintype.card Z : ℝ)
-
-def tangentSphere (Z : Type*) [Fintype Z] : Set (Z → ℝ) :=
-  {u | ∑ z, u z = 0 ∧ ∑ z, u z ^ 2 = 1}
-
-noncomputable def supportFunction (Z : Type*) [Fintype Z] (A : Set (Z → ℝ)) :
-    (Z → ℝ) → ℝ :=
-  fun u => sSup ((fun p => ∑ z, u z * p z) '' A)
-
-def menuMixture (Z : Type*) (A B : Set (Z → ℝ)) (lam : ℝ) : Set (Z → ℝ) :=
-  {p | ∃ a ∈ A, ∃ b ∈ B, p = fun z => lam * a z + (1 - lam) * b z}
 
 /-- **Support functions of menus.** Let `Z` be a finite set with `|Z| ≥ 2`,
 `lotterySimplex Z` the probability simplex `Δ(Z)`, `tangentSphere Z` the set
