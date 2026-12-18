@@ -11,11 +11,12 @@ import Domains.Biology.Biophysics.GouyChapman
 import Mathlib.Tactic.NormNum.RealSqrt
 
 /-!
-# Checks for the negative-charge Gouy–Chapman branch
+# Checks for the Gouy–Chapman branches
 
-With `e = ε = k_B = T = 1`, `C₀ = 1/2`, and `σ = -3/2`, the reduced charge is `-3/2` and the
-charge ratio is `-4/3`. The two radicals in the branch formulas are rational in this example,
-so the printed and corrected formulas can be compared by exact arithmetic.
+With `e = ε = k_B = T = 1` and `C₀ = 1/2`, the charge `σ = -3/2` gives reduced charge `-3/2` and
+charge ratio `-4/3`, and the charge `σ = 3/2` gives reduced charge `3/2` and charge ratio `4/3`.
+The two radicals in the branch formulas are rational in these examples, so the printed and
+corrected formulas can be compared by exact arithmetic.
 -/
 
 open Set WantedExt.Biology.Biophysics.GouyChapmanWanted
@@ -46,3 +47,29 @@ example : 1 < -a₀ + Real.sqrt (1 + a₀ ^ 2) ∧
 example : -a₀ - Real.sqrt (1 + a₀ ^ 2) ∈ Ioo (-1) 0 :=
   (g_eq_corrected_of_neg 1 1 1 1 (1 / 2) (-3 / 2)
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2.2
+
+local notation "h₁" => reducedCharge 1 1 1 1 (1 / 2) (3 / 2)
+local notation "a₁" => chargeRatio 1 1 1 1 (1 / 2) (3 / 2)
+
+/-- **Independent check at a positive charge.** The printed expression agrees with the
+reduced-charge formula and equals `1/3`, which belongs to `(0, 1)`. -/
+example : h₁ / (2 + Real.sqrt (4 + h₁ ^ 2)) = -a₁ + Real.sqrt (1 + a₁ ^ 2) ∧
+    -a₁ + Real.sqrt (1 + a₁ ^ 2) = 1 / 3 ∧ -a₁ + Real.sqrt (1 + a₁ ^ 2) ∈ Ioo 0 1 := by
+  have hh : h₁ = 3 / 2 := by
+    rw [reducedCharge_eq_div_sqrt 1 1 1 1 (1 / 2) (3 / 2)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)]
+    norm_num
+  have ha : a₁ = 4 / 3 := by
+    have hha := reducedCharge_mul_chargeRatio 1 1 1 1 (1 / 2) (3 / 2)
+      (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+    rw [hh] at hha
+    calc
+      a₁ = 2 / (3 / 2) := (eq_div_iff_mul_eq (by norm_num)).2 ((mul_comm _ _).trans hha)
+      _ = 4 / 3 := by norm_num
+  rw [hh, ha]
+  norm_num [mem_Ioo]
+
+/-- **Client check.** Apply the public theorem to locate the printed branch at this charge. -/
+example : -a₁ + Real.sqrt (1 + a₁ ^ 2) ∈ Ioo 0 1 :=
+  (g_eq_printed_of_pos 1 1 1 1 (1 / 2) (3 / 2)
+    (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)).2
