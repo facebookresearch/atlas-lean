@@ -13,5 +13,5 @@ This is a definition.
 
 ## Sources
 
-- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), PDF of 5 April 2026, §5, paragraph preceding Theorem 5.13, p. 14, and paragraph after Example 5.16, p. 15.
-- The Stacks Project, *Fields*, [§9.25, opening paragraph (Tag 09I7)](https://stacks.math.columbia.edu/tag/09I7), revision 58aa52616ac4dd2abbe09658e4f090f126371076.
+- K. Conrad, [*Linear Independence of Characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), §5, paragraph preceding Theorem 5.13, p. 14, and paragraph after Example 5.16, p. 15.
+- The Stacks Project, *Fields*, [§9.25, opening paragraph (Tag 09I7)](https://stacks.math.columbia.edu/tag/09I7), revision 58aa52616ac4dd2abbe09658e4f090f126371076, for the equation $x^p-x=a$.
