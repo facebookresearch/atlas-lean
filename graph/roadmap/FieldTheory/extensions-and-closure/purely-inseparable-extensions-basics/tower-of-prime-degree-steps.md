@@ -24,5 +24,5 @@ The induction in Stacks 9.14.5 uses irreducibility of $X^p-t$ when $t$ has no $p
 
 ## Sources
 
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 09HI](https://stacks.math.columbia.edu/tag/09HI), Lemma 9.14.5 and proof, including the degree-one case.
-- The Stacks Project, revision `58aa52616ac4dd2abbe09658e4f090f126371076`, [Tag 09HF](https://stacks.math.columbia.edu/tag/09HF), Lemma 9.14.2, the irreducibility step.
+- The Stacks Project, [pinned Fields source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/fields.tex#L1668-L1701), [Tag 09HI](https://stacks.math.columbia.edu/tag/09HI), Lemma 9.14.5 and proof, including the degree-one case.
+- The Stacks Project, [pinned Fields source](https://github.com/stacks/stacks-project/blob/58aa52616ac4dd2abbe09658e4f090f126371076/fields.tex#L1616-L1633), [Tag 09HF](https://stacks.math.columbia.edu/tag/09HF), Lemma 9.14.2, the irreducibility step.
