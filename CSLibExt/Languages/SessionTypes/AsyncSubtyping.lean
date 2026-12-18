@@ -318,8 +318,11 @@ def AsyncSubtypingClauses (R : BinarySessionType L → BinarySessionType L → P
 /-- **Subtyping relations on binary session types.** A relation $\mathcal{R}$ on binary session
 types over a type $L$ of labels is a subtyping relation when every pair $(T, S) \in \mathcal{R}$
 satisfies the four clauses of asynchronous subtyping with respect to $\mathcal{R}$. With
-$\mathrm{unfold}^n$ the $n$-unfolding and $\mathcal{A}[S'_k]^k$ the filling of the holes
-$[\,]^k$ of an input context $\mathcal{A}$ by the types $S'_k$, these are:
+$\mathrm{unfold}^n$ the $n$-unfolding (each $\mu \mathbf{t}.T_0$ unfolded to
+$T_0\{\mu \mathbf{t}.T_0 / \mathbf{t}\}$, componentwise under selections and branchings, $n$
+times), input contexts $\mathcal{A}$ (holes $[\,]^k$ numbered by natural numbers $k$, and input
+branchings of input contexts) and $\mathcal{A}[S'_k]^k$ the filling of the holes $[\,]^k$ of
+$\mathcal{A}$ by the types $S'_k$, these are:
 (1) if $T = \mathbf{end}$, then $\mathrm{unfold}^n(S) = \mathbf{end}$ for some $n$;
 (2) if $T = \oplus\{l_i : T_i\}_{i \in I}$, then
 $\mathrm{unfold}^n(S) = \mathcal{A}[\oplus\{l_j : S_{kj}\}_{j \in J_k}]^k$ for some $n$, some
@@ -345,8 +348,11 @@ def IsAsyncSubtypingRelation (R : BinarySessionType L → BinarySessionType L �
 of labels is an asynchronous subtype of a binary session type $S$ over $L$, written $T \le S$,
 when $(T, S) \in \mathcal{R}$ for some subtyping relation $\mathcal{R}$, that is, some relation on
 binary session types over $L$ such that every pair $(T', S') \in \mathcal{R}$ satisfies the
-following, with $\mathrm{unfold}^n$ the $n$-unfolding and $\mathcal{A}[S''_k]^k$ the filling of
-the holes $[\,]^k$ of an input context $\mathcal{A}$ by the types $S''_k$:
+following, with $\mathrm{unfold}^n$ the $n$-unfolding (each $\mu \mathbf{t}.T_0$ unfolded to
+$T_0\{\mu \mathbf{t}.T_0 / \mathbf{t}\}$, componentwise under selections and branchings, $n$
+times), input contexts $\mathcal{A}$ (holes $[\,]^k$ numbered by natural numbers $k$, and input
+branchings of input contexts) and $\mathcal{A}[S''_k]^k$ the filling of the holes $[\,]^k$ of
+$\mathcal{A}$ by the types $S''_k$:
 (1) if $T' = \mathbf{end}$, then $\mathrm{unfold}^n(S') = \mathbf{end}$ for some $n$;
 (2) if $T' = \oplus\{l_i : T'_i\}_{i \in I}$, then
 $\mathrm{unfold}^n(S') = \mathcal{A}[\oplus\{l_j : S_{kj}\}_{j \in J_k}]^k$ for some $n$, some
