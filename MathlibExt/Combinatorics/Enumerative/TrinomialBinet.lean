@@ -77,10 +77,26 @@ private theorem coeff_step_pow (z w : ℂ) (m n : ℕ) (hm : m ≤ n) :
   rfl
 
 private theorem trinomial_eq_zero_of_lt (m k : ℕ) (hk : 2 * m < k) :
-    trinomialCoefficient m k = 0 := by
-  unfold trinomialCoefficient
-  apply coeff_eq_zero_of_natDegree_lt
-  exact (natDegree_pow_le_of_le m (by compute_degree!)).trans_lt (by simpa [mul_comm] using hk)
+    trinomialCoefficient m k = 0 :=
+  trinomialCoefficient_zero_of_bound m k hk
+
+/-- For `k ≤ n`, the coefficient of `X ^ n` in `step z w ^ (n - k)` is
+`trinomialCoefficient (n - k) k * w ^ (2 * n - 3 * k) * z ^ k`. -/
+private theorem coeff_step_pow_sub (z w : ℂ) {n k : ℕ} (hk : k ≤ n) :
+    (step z w ^ (n - k)).coeff n =
+      (trinomialCoefficient (n - k) k : ℂ) * w ^ (2 * n - 3 * k) * z ^ k := by
+  rw [coeff_step_pow z w _ _ (Nat.sub_le n k), Nat.sub_sub_self hk,
+    show (n - k) * 2 - k = 2 * n - 3 * k by omega]
+
+/-- If `2 * n / 3 < N` and `f k = 0` whenever `trinomialCoefficient (n - k) k = 0`, then the
+sum of `f k` over `k < N` equals the sum over `k ≤ 2 * n / 3`. -/
+private theorem sum_range_eq_sum_range_two_mul_div_three {n N : ℕ} (hN : 2 * n / 3 < N)
+    (f : ℕ → ℂ) (hf : ∀ k, trinomialCoefficient (n - k) k = 0 → f k = 0) :
+    ∑ k ∈ range N, f k = ∑ k ∈ range (2 * n / 3 + 1), f k := by
+  symm
+  refine sum_subset (range_mono hN) fun k _ hk ↦ hf k (trinomial_eq_zero_of_lt _ _ ?_)
+  rw [mem_range] at hk
+  omega
 
 private noncomputable def geometric (z w : ℂ) (m : ℕ) : Polynomial ℂ :=
   ∑ j ∈ range (m + 1), step z w ^ j
@@ -96,19 +112,10 @@ private theorem diagonal_eq_sum (z w : ℂ) (n : ℕ) :
       rw [diagonal, geometric, finsetSum_coeff]
       simpa only [Nat.add_sub_cancel] using
         (sum_range_reflect (fun j ↦ (step z w ^ j).coeff n) (n + 1)).symm
-    _ = ∑ k ∈ range (n + 1), f k := by
-      apply sum_congr rfl
-      intro k hk
-      have hk' : k ≤ n := by simpa only [mem_range, Nat.lt_succ_iff] using hk
-      rw [coeff_step_pow z w _ _ (Nat.sub_le ..), show n - (n - k) = k by omega,
-        show (n - k) * 2 - k = 2 * n - 3 * k by omega]
-    _ = ∑ k ∈ range (2 * n / 3 + 1), f k := by
-      symm
-      apply sum_subset (range_mono (by omega))
-      intro k hk hnot
-      have hk' : k ≤ n := by simpa only [mem_range, Nat.lt_succ_iff] using hk
-      have hk'' : 2 * n / 3 < k := by simpa only [mem_range, Nat.lt_succ_iff, not_le] using hnot
-      simp [f, trinomial_eq_zero_of_lt _ _ (by omega : 2 * (n - k) < k)]
+    _ = ∑ k ∈ range (n + 1), f k := sum_congr rfl fun k hk ↦
+      coeff_step_pow_sub z w (Nat.lt_succ_iff.mp (mem_range.mp hk))
+    _ = ∑ k ∈ range (2 * n / 3 + 1), f k :=
+      sum_range_eq_sum_range_two_mul_div_three (by omega) f (fun k hk ↦ by simp [f, hk])
 
 private theorem coeff_geometric_eq_diagonal (z w : ℂ) {m n : ℕ} (h : n ≤ m) :
     (geometric z w m).coeff n = diagonal z w n := by
@@ -409,20 +416,9 @@ private theorem coeff_weightedDiagonal (z w : ℂ) (n : ℕ) (hn : 0 < n) :
       have hsub : n - 1 - k + 1 = n - k := by omega
       have hcast : (↑(n - 1 - k) : ℂ) + 1 = ↑(n - k) := by exact_mod_cast hsub
       dsimp only [f, g]
-      rw [coeff_C_mul, hsub, coeff_step_pow z w _ _ (Nat.sub_le _ _),
-        show n - (n - k) = k by omega, show (n - k) * 2 - k = 2 * n - 3 * k by omega,
-        hcast, div_eq_mul_inv]
+      rw [coeff_C_mul, hsub, coeff_step_pow_sub z w hkn.le, hcast, div_eq_mul_inv]
       ring
-    _ = _ := by
-      symm
-      refine sum_subset (range_mono (by omega)) ?_
-      intro k h hk
-      have hlt := mem_range.mp h
-      have hhigh : 2 * n / 3 < k := by
-        rw [mem_range] at hk
-        omega
-      rw [trinomial_eq_zero_of_lt _ _ (by omega : 2 * (n - k) < k)]
-      simp
+    _ = _ := sum_range_eq_sum_range_two_mul_div_three (by omega) g (fun k hk ↦ by simp [g, hk])
 
 private theorem coeff_rootGeom (a : ℂ) (n : ℕ) (hn : 0 < n) :
     (C a * finiteGeom (C a * X) n).coeff (n - 1) = a ^ n := by

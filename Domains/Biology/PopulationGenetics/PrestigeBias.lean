@@ -357,15 +357,8 @@ private theorem tendsto_choiceLaw_const (hβ : ∀ x, 0 < β x) (j : Fin (m + 1)
     simp only [hF, zero_div, zero_mul, zero_add]
     rw [div_self h.ne', mul_one]
   have hcont : ContinuousAt F 0 := by
-    have hd : ContinuousAt (fun α : ℝ ↦ α / (1 - α)) 0 :=
-      continuousAt_id.div (by fun_prop) (by norm_num)
-    refine continuousAt_const.mul (ContinuousAt.div ?_ ?_ ?_)
-    · exact (Polynomial.continuous _).continuousAt.comp ((hd.mul continuousAt_const).add
-        continuousAt_const)
-    · exact (Polynomial.continuous _).continuousAt.comp ((hd.mul continuousAt_const).add
-        continuousAt_const)
-    · simp only [zero_div, zero_mul, zero_add]
-      exact (ascPochhammer_pos m (1 : ℝ) one_pos).ne'
+    rw [hF]
+    fun_prop (disch := simp [Nat.factorial_ne_zero])
   rw [← hF0]
   refine (hcont.tendsto.mono_left nhdsWithin_le_nhds).congr' ?_
   filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with α hα
@@ -421,12 +414,9 @@ private theorem tendsto_factor :
     Tendsto (fun α ↦ (((m + 1 : ℕ) : ℝ) + ∑ k, urnWeight α β A e k) /
       (1 + ∑ k, urnWeight α β A e k)) (𝓝[>] 0) (𝓝 ((m + 1 : ℕ) : ℝ)) := by
   simp only [sum_urnWeight]
-  have hd : ContinuousAt (fun α : ℝ ↦ α / (1 - α)) 0 :=
-    continuousAt_id.div (by fun_prop) (by norm_num)
   have hc : ContinuousAt (fun α : ℝ ↦ (((m + 1 : ℕ) : ℝ) + α / (1 - α) * ∑ k, β (A k + e)) /
-      (1 + α / (1 - α) * ∑ k, β (A k + e))) 0 :=
-    (continuousAt_const.add (hd.mul continuousAt_const)).div
-      (continuousAt_const.add (hd.mul continuousAt_const)) (by simp)
+      (1 + α / (1 - α) * ∑ k, β (A k + e))) 0 := by
+    fun_prop (disch := simp)
   have h0 : (((m + 1 : ℕ) : ℝ) + 0 / (1 - 0) * ∑ k, β (A k + e)) /
       (1 + 0 / (1 - 0) * ∑ k, β (A k + e)) = ((m + 1 : ℕ) : ℝ) := by simp
   have h := hc.tendsto.mono_left (nhdsWithin_le_nhds (s := Set.Ioi 0))

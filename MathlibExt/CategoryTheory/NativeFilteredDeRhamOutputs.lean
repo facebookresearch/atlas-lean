@@ -170,6 +170,7 @@ def filteredCohomologyTransition (i j : ℤ) :
     ((derivedPushforward G S R φ).map (DerivedCategory.Plus.Q.map
       (FilteredComplex.transition R F j)))
 
+omit [(pushforward G S R φ).IsRightAdjoint] [EnoughInjectives (Modules S)] in
 theorem filteredCohomologyTransition_source (i j : ℤ) :
     filteredCohomologyTransition G S R φ F i j ≫ filtrationMap G S R φ F i j =
       filtrationMap G S R φ F i (j + 1) ≫ 𝟙 (higherDeRham G S R φ F i) := by

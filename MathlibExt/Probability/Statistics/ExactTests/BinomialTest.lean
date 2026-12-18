@@ -63,6 +63,20 @@ theorem upperTail_binomial (n x : ℕ) (p : unitInterval) :
   rw [upperTail, measureReal_congr hset, ← sum_measureReal_singleton]
   exact Finset.sum_congr rfl fun j _ => binomial_real_singleton n j p
 
+/-- If `p ≤ p₀`, then `Bin(n, p) A ≤ Bin(n, p₀) A` for every upper set `A ⊆ ℕ`: an upper set is
+empty or a tail `{j | k ≤ j}`, and the binomial upper tail is nondecreasing in the success
+probability (`monotoneOn_binomTail`). -/
+private theorem binomial_le_binomial_of_isUpperSet {n : ℕ} {p p₀ : unitInterval}
+    (hp : (p : ℝ) ≤ p₀) {A : Set ℕ} (hA : IsUpperSet A) :
+    binomial n p A ≤ binomial n p₀ A := by
+  obtain rfl | ⟨k, rfl⟩ := hA.eq_empty_or_Ici
+  · simp
+  have hmono : upperTail (binomial n p) k ≤ upperTail (binomial n p₀) k := by
+    rw [upperTail_binomial, upperTail_binomial]
+    exact monotoneOn_binomTail n k p.2 p₀.2 hp
+  rw [← ofReal_measureReal, ← ofReal_measureReal]
+  exact ENNReal.ofReal_le_ofReal hmono
+
 /-- **Exact binomial test of the composite one-sided null `p ≤ p₀`.** If `X ~ Bin(n, p)` with
 `p ≤ p₀`, the exact upper-tail p-value computed under the boundary null `Bin(n, p₀)` is valid:
 `μ {upperTail Bin(n, p₀) X ≤ s} ≤ s` for every `s ∈ [0, 1]`.
@@ -75,24 +89,13 @@ theorem isValidPValue_upperTailPValue_binomial_of_le {Ω : Type*} [MeasurableSpa
     {μ : Measure Ω} {n : ℕ} {p p₀ : unitInterval} (hp : (p : ℝ) ≤ p₀) {X : Ω → ℕ}
     (hX : HasLaw X (binomial n p) μ) :
     IsValidPValue μ (upperTailPValue (binomial n p₀) X) := by
-  intro s _
-  by_cases hS : ∃ k, upperTail (binomial n p₀) k ≤ s
-  · classical
-    have hset : {ω | upperTailPValue (binomial n p₀) X ω ≤ s} = {ω | Nat.find hS ≤ X ω} := by
-      ext ω
-      simp only [upperTailPValue, Set.mem_ofPred_eq]
-      exact ⟨fun h => Nat.find_min' hS h,
-        fun h => (upperTail_antitone _ h).trans (Nat.find_spec hS)⟩
-    rw [hset, hX.measure_eq (p := (Nat.find hS ≤ ·)) (measurableSet_Ici (a := Nat.find hS)),
-      ← ofReal_measureReal]
-    have hmono : upperTail (binomial n p) (Nat.find hS) ≤
-        upperTail (binomial n p₀) (Nat.find hS) := by
-      rw [upperTail_binomial, upperTail_binomial]
-      exact monotoneOn_binomTail n _ p.2 p₀.2 hp
-    exact ENNReal.ofReal_le_ofReal (hmono.trans (Nat.find_spec hS))
-  · have hset : {ω | upperTailPValue (binomial n p₀) X ω ≤ s} = ∅ :=
-      Set.eq_empty_of_forall_notMem fun ω h => hS ⟨X ω, h⟩
-    simp [hset]
+  intro s hs
+  have hA : IsUpperSet {k | upperTail (binomial n p₀) k ≤ s} :=
+    fun _ _ hab h => (upperTail_antitone _ hab).trans h
+  unfold upperTailPValue
+  rw [hX.measure_eq (p := (upperTail (binomial n p₀) · ≤ s)) MeasurableSet.of_discrete]
+  exact (binomial_le_binomial_of_isUpperSet hp hA).trans
+    (isValidPValue_upperTailPValue HasLaw.id s hs)
 
 /-- The lower tail `P(X ≤ x)` of Mathlib's `Bin(n, p)` is `1 - binomTail n (x + 1) p`. -/
 theorem binomial_real_Iic (n x : ℕ) (p : unitInterval) :
@@ -112,93 +115,16 @@ theorem isValidPValue_lowerTailPValue_binomial_of_ge {Ω : Type*} [MeasurableSpa
     (hX : HasLaw X (binomial n p) μ) :
     IsValidPValue μ (lowerTailPValue (binomial n p₀) X) := by
   intro s hs
-  obtain ⟨hs0, hs1⟩ := Set.mem_Icc.mp hs
-  by_cases hs_lt : s < 1
-  · by_cases hS : ∃ k, lowerTail (binomial n p₀) k ≤ s
-    · classical
-      have htail_ge : ∀ k : ℕ, n ≤ k → lowerTail (binomial n p₀) k = 1 := by
-        intro k hk
-        unfold lowerTail
-        have hI : {j : ℕ | j ≤ k} = Set.Iic k := rfl
-        rw [hI, binomial_real_Iic]
-        have hempty : Finset.Icc (k + 1) n = ∅ :=
-          Finset.Icc_eq_empty_of_lt (by omega)
-        unfold binomTail
-        rw [hempty, Finset.sum_empty, sub_zero]
-      have hbound : ∀ k : ℕ, lowerTail (binomial n p₀) k ≤ s → k ≤ n := by
-        intro k hk
-        by_contra hcon
-        have hlt' : n < k := lt_of_not_ge hcon
-        have hle : n ≤ k := le_of_lt hlt'
-        have heq : lowerTail (binomial n p₀) k = 1 := htail_ge k hle
-        rw [heq] at hk
-        exact absurd hk (not_le_of_gt hs_lt)
-      obtain ⟨k, hk⟩ := hS
-      have hk_le : k ≤ n := hbound k hk
-      have hk₀_spec :
-          lowerTail (binomial n p₀)
-            (Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n) ≤ s :=
-        Nat.findGreatest_spec (P := fun k => lowerTail (binomial n p₀) k ≤ s) hk_le hk
-      have hset : {ω | lowerTailPValue (binomial n p₀) X ω ≤ s} =
-          {ω | X ω ≤ Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n} := by
-        ext ω
-        simp only [lowerTailPValue, Set.mem_ofPred_eq]
-        constructor
-        · intro h
-          have hleN : X ω ≤ n := hbound _ h
-          exact Nat.le_findGreatest (P := fun k => lowerTail (binomial n p₀) k ≤ s) hleN h
-        · intro h
-          exact le_trans (lowerTail_mono (binomial n p₀) h) hk₀_spec
-      have hmeas_eq : μ {ω | X ω ≤ Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n} =
-          (binomial n p) {j | j ≤ Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n} :=
-        hX.measure_eq
-          (measurableSet_Iic
-            (a := Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n))
-      rw [hset, hmeas_eq, ← ofReal_measureReal]
-      have hmono_tail : (binomial n p).real
-            {j | j ≤ Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n} ≤
-          (binomial n p₀).real
-            {j | j ≤ Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n} := by
-        have hI : {j : ℕ | j ≤ Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n} =
-            Set.Iic (Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n) := rfl
-        rw [hI]
-        have hp₀mem : (p₀ : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
-          ⟨unitInterval.nonneg _, unitInterval.le_one _⟩
-        have hpmem : (p : ℝ) ∈ Set.Icc (0 : ℝ) 1 :=
-          ⟨unitInterval.nonneg _, unitInterval.le_one _⟩
-        have hbt : binomTail n
-              (Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n + 1) (p₀ : ℝ) ≤
-            binomTail n
-              (Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n + 1) (p : ℝ) :=
-          monotoneOn_binomTail n
-            (Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n + 1) hp₀mem hpmem hp
-        have h1 := binomial_real_Iic n
-          (Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n) p
-        have h2 := binomial_real_Iic n
-          (Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n) p₀
-        rw [h1, h2]
-        exact sub_le_sub_left hbt 1
-      have hk₀_real : (binomial n p₀).real
-          {j | j ≤ Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n} ≤ s :=
-        hk₀_spec
-      have hle_real : (binomial n p).real
-          {j | j ≤ Nat.findGreatest (fun k => lowerTail (binomial n p₀) k ≤ s) n} ≤ s :=
-        le_trans hmono_tail hk₀_real
-      exact ENNReal.ofReal_le_ofReal hle_real
-    · have hset : {ω | lowerTailPValue (binomial n p₀) X ω ≤ s} = ∅ :=
-        Set.eq_empty_of_forall_notMem fun ω h => hS ⟨X ω, h⟩
-      simp [hset]
-  · have hs_eq : s = 1 := le_antisymm hs1 (le_of_not_gt hs_lt)
-    subst hs_eq
-    have hmeas : MeasurableSet {x : ℕ | lowerTail (binomial n p₀) x ≤ 1} :=
-      MeasurableSet.of_discrete
-    have heq : μ {ω | lowerTailPValue (binomial n p₀) X ω ≤ 1} =
-        (binomial n p) {x | lowerTail (binomial n p₀) x ≤ 1} :=
-      hX.measure_eq hmeas
-    rw [heq]
-    calc (binomial n p) {x | lowerTail (binomial n p₀) x ≤ 1} ≤ (binomial n p) Set.univ :=
-          measure_mono (Set.subset_univ _)
-      _ = 1 := measure_univ
-      _ = ENNReal.ofReal (1 : ℝ) := ENNReal.ofReal_one.symm
+  have hA : IsLowerSet {k | lowerTail (binomial n p₀) k ≤ s} :=
+    fun _ _ hab h => (lowerTail_mono _ hab).trans h
+  have hle : binomial n p {k | lowerTail (binomial n p₀) k ≤ s} ≤
+      binomial n p₀ {k | lowerTail (binomial n p₀) k ≤ s} := by
+    rw [← compl_compl {k | lowerTail (binomial n p₀) k ≤ s},
+      prob_compl_eq_one_sub (μ := binomial n p) MeasurableSet.of_discrete,
+      prob_compl_eq_one_sub (μ := binomial n p₀) MeasurableSet.of_discrete]
+    exact tsub_le_tsub_left (binomial_le_binomial_of_isUpperSet hp hA.compl) 1
+  unfold lowerTailPValue
+  rw [hX.measure_eq (p := (lowerTail (binomial n p₀) · ≤ s)) MeasurableSet.of_discrete]
+  exact hle.trans (isValidPValue_lowerTailPValue HasLaw.id s hs)
 
 end MathlibExt.Probability.Statistics.ExactTests
