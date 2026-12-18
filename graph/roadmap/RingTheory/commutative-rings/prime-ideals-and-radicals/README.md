@@ -17,3 +17,5 @@ Prime and maximal ideals of a commutative ring with identity, the existence of m
 - [The nilradical of a commutative ring is the intersection of its prime ideals](nilradical-intersection-of-primes.md)
 - [Extension and contraction of ideals along a ring homomorphism](extension-and-contraction-of-ideals.md)
 - [Basic identities for the extension and contraction of ideals](extension-and-contraction-identities.md)
+- [Multiplicative subset of a ring](multiplicative-subset.md)
+- [The preimage of a multiplicative subset under a ring homomorphism is multiplicative](preimage-of-multiplicative-subset.md)
