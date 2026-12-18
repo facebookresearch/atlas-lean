@@ -98,3 +98,4 @@
 - [Change of the pinch indicator at the top-right corner of a new cell](pinch-diff-tr.md)
 - [Change of the pinch count in terms of eight neighbours](pinch-jump-sum.md)
 - [Cell Gauss–Bonnet formula](corner-diff-eq.md)
+- [Gauss Bonnet](gauss-bonnet/README.md)

@@ -8,7 +8,7 @@ For each node and each independent subset $S$ of its bag, store the best weight 
 
 ## Depends on
 
-- [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
+- [Tree-decomposition](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/tree-decomposition.md)
 - [The word-RAM model](../../../TheoryOfComputation/fine-grained-complexity/fine-grained-hypotheses/the-word-ram-model.md)
 
 ## Sources

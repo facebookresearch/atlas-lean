@@ -4,7 +4,7 @@ In a simple planar graph with $n \ge 3$ vertices the vertex degrees sum to at mo
 
 ## Depends on
 
-- [Straight-line planar graph](straight-line-planar-drawings/is-planar.md)
+- [Straight-line planar graph](graph-drawing-and-crossing-numbers/straight-line-planar-drawings/is-planar.md)
 
 ## Proof depends on
 

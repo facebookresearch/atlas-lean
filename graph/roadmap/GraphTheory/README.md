@@ -4,13 +4,13 @@ Graph theory studies vertices and edges through connectivity, coloring, minors, 
 
 [Planar graphs and minors](planar-graphs-and-minors/README.md) is the largest field, with over two fifths of the
 subject's articles, most of them on curves and regions in the square lattice $\mathbb{Z}^2$. The
-[discrete Jordan curve theorem](planar-graphs-and-minors/discrete-jordan-curve-theorem-for-the-square-lat/README.md)
+[discrete Jordan curve theorem](planar-graphs-and-minors/discrete-topology-of-the-square-lattice/discrete-jordan-curve-theorem-for-the-square-lat/README.md)
 gives a connected lattice subgraph with as many edges as vertices exactly one bounded region,
-[Hopf's Umlaufsatz](planar-graphs-and-minors/hopf-s-umlaufsatz-for-lattice-polygons/README.md) says that a simple
+[Hopf's Umlaufsatz](planar-graphs-and-minors/discrete-topology-of-the-square-lattice/hopf-s-umlaufsatz-for-lattice-polygons/README.md) says that a simple
 closed lattice walk with at least three steps and no U-turns turns through $\pm 4$ quarter turns, and a
-[discrete Gauss–Bonnet formula](planar-graphs-and-minors/discrete-gauss-bonnet-formula-for-polyominoes/README.md)
+[discrete Gauss–Bonnet formula](planar-graphs-and-minors/discrete-topology-of-the-square-lattice/discrete-gauss-bonnet-formula-for-polyominoes/README.md)
 relates the corners of a polyomino to its Euler characteristic. Beyond the lattice, the field has the
-[Robertson–Seymour theorem](planar-graphs-and-minors/graph-minors/README.md): every minor-closed family of finite
+[Robertson–Seymour theorem](planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/README.md): every minor-closed family of finite
 graphs is defined by finitely many forbidden minors.
 
 [Graph coloring](graph-coloring/README.md) has the theorems of Brooks and Vizing, the

@@ -16,7 +16,7 @@ Equality with $L$ is different. For example, one edge and one isolated vertex gi
 
 ## Depends on
 
-- [Finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Finite simple graph](../../../planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md)
 - [Homomorphism density](../../../random-graphs/graph-limits/hom-density.md)
 
 ## Proof depends on

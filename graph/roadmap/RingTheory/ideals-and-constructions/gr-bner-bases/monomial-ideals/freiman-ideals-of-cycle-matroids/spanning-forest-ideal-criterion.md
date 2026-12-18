@@ -24,7 +24,7 @@ A monomial ideal is *quasi-equigenerated* if there are positive integer weights 
 
 ## Depends on
 
-- [Finite simple graph](../../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md) specifies the graph convention; connectedness is not required.
+- [Finite simple graph](../../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md) specifies the graph convention; connectedness is not required.
 - [The unique irredundant monomial generating set](../minimal-generators.md) gives the set counted by $\mu$, both for $I_M$ and for its square.
 - [Krull dimension of a commutative semiring](../../../../local-rings/krull-dimension/krull-dimension.md) gives the ring dimension used for $\ell(I)$, not the dimension of a single graded component over $K$.
 

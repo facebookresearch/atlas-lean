@@ -9,7 +9,7 @@ Instead of building a decomposition top-down from separators, Korhonen improves 
 ## Depends on
 
 - [FPT-approximation algorithms for treewidth](fpt-approximation-algorithms-for-treewidth.md)
-- [Tree-decomposition](../../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
+- [Tree-decomposition](../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/tree-decomposition.md)
 
 ## Proof depends on
 

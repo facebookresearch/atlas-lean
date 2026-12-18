@@ -20,7 +20,7 @@ Synchronicity here is a condition on the rule and on correlations only, as in th
 
 ## Depends on
 
-- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md)
 - [Synchronous two-prover games](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-provers-and-the-halting-problem/synchronous-two-prover-games.md)
 - [Quantum correlation sets C_q, C_qs, C_qa and C_qc](../../tsirelson-problem-and-connes-embedding/quantum-correlation-sets-q-qs-qa-qc.md)
 

@@ -4,7 +4,7 @@
 
 ## Depends on
 
-- [Universal point set for planar graphs](../../../../GraphTheory/planar-graphs-and-minors/universal-point-sets-for-planar-graphs/is-universal-point-set.md)
+- [Universal point set for planar graphs](../../../../GraphTheory/planar-graphs-and-minors/graph-drawing-and-crossing-numbers/universal-point-sets-for-planar-graphs/is-universal-point-set.md)
 
 ## Proof depends on
 

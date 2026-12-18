@@ -11,7 +11,7 @@ In particular, $\operatorname{ann}_R(x)$ is an associated prime of $R$ as a modu
 ## Depends on
 
 - [The graph of zero divisors with equal annihilators identified](graph-of-annihilator-classes.md), for the vertex classes and their adjacency.
-- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md) and [Degree of a vertex](../../../../GraphTheory/random-graphs/random-walks-on-infinite-graphs/vertex-degree.md), for counting neighbors in the finite graph.
+- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md) and [Degree of a vertex](../../../../GraphTheory/random-graphs/random-walks-on-infinite-graphs/vertex-degree.md), for counting neighbors in the finite graph.
 - [Over a Noetherian ring, the annihilator of a nonzero element lies in an associated prime](../associated-primes-nonempty.md), for the family of element annihilators and the associated primes of the regular module.
 
 ## Proof depends on

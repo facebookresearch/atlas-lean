@@ -9,7 +9,7 @@ the class of conjunctive queries of treewidth at most $k$.
 ## Depends on
 
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
-- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
+- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/has-treewidth-at-most.md)
 
 ## Sources
 

@@ -6,7 +6,7 @@ $$v - e + f = 2.$$
 
 ## Depends on
 
-- [Straight-line planar graph](straight-line-planar-drawings/is-planar.md)
+- [Straight-line planar graph](graph-drawing-and-crossing-numbers/straight-line-planar-drawings/is-planar.md)
 
 ## Proof depends on
 

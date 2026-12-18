@@ -16,7 +16,7 @@ Weights with $\mathbb{E}(F_\ell \mid \pi) = E_\ell^\star$, when they exist (targ
 
 ## Depends on
 
-- [Tree-decomposition](../../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
+- [Tree-decomposition](../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/tree-decomposition.md)
 
 ## Expansion
 

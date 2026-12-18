@@ -18,13 +18,13 @@ Decompose the polynomial Excluded Grid Theorem into three components:
 
 ## Depends on
 
-- [Grid theorem (Robertson–Seymour)](../../../GraphTheory/planar-graphs-and-minors/tree-width/exists-grid-minor-of-not-has-treewidth-a.md)
-- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
+- [Grid theorem (Robertson–Seymour)](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/exists-grid-minor-of-not-has-treewidth-a.md)
+- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/has-treewidth-at-most.md)
 
 ## Proof depends on
 
-- [Grid theorem (Robertson–Seymour)](../../../GraphTheory/planar-graphs-and-minors/tree-width/exists-grid-minor-of-not-has-treewidth-a.md)
-- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
+- [Grid theorem (Robertson–Seymour)](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/exists-grid-minor-of-not-has-treewidth-a.md)
+- [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/has-treewidth-at-most.md)
 - [Balanced separators of size k+1 in graphs of treewidth at most k](../../complexity-classes/catalytic-space-and-tree-evaluation/treewidth-approximation-and-dynamic-treewidth/balanced-separators-treewidth-k.md)
 
 ## Sources

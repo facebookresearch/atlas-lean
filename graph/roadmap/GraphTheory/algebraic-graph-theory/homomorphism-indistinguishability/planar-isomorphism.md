@@ -12,9 +12,9 @@ Mančinska and Roberson allow loops, but not parallel edges, in their graphs. Fo
 
 ## Depends on
 
-- [Finite simple graph](../../planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Finite simple graph](../../planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md)
 - [Graph homomorphism count](graph-homomorphism-count.md)
-- [Straight-line planar graph](../../planar-graphs-and-minors/straight-line-planar-drawings/is-planar.md)
+- [Straight-line planar graph](../../planar-graphs-and-minors/graph-drawing-and-crossing-numbers/straight-line-planar-drawings/is-planar.md)
 
 ## Proof depends on
 

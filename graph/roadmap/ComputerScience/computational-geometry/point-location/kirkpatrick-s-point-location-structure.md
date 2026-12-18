@@ -4,7 +4,7 @@ Let $T_0$ be a triangulation of the plane by a planar straight-line graph with $
 
 ## Depends on
 
-- [Straight-line planar graph](../../../GraphTheory/planar-graphs-and-minors/straight-line-planar-drawings/is-planar.md)
+- [Straight-line planar graph](../../../GraphTheory/planar-graphs-and-minors/graph-drawing-and-crossing-numbers/straight-line-planar-drawings/is-planar.md)
 
 ## Proof depends on
 

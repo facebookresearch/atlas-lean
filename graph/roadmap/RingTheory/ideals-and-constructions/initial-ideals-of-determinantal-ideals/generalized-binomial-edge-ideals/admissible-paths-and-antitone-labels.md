@@ -17,7 +17,7 @@ It is **strictly $\pi$-antitone** when it is $\pi$-antitone and $\kappa(0)>\kapp
 
 ## Depends on
 
-- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md), for adjacency between consecutive vertices.
+- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md), for adjacency between consecutive vertices.
 - Rauh, §2 (v1, p. 2), for the fixed total order on the vertices and the ordered row labels.
 
 ## Expansion

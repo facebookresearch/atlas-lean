@@ -22,7 +22,7 @@ If $p$ is nonnegative on the grid, Lemma 5.4 makes $q$ nonnegative throughout th
 
 ## Depends on
 
-- [Finite simple graph](../../../planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Finite simple graph](../../../planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md)
 - [Homomorphism density](../../../random-graphs/graph-limits/hom-density.md)
 
 ## Proof depends on

@@ -9,7 +9,7 @@ The algorithm combines a recursive balanced-separator construction (find a small
 ## Depends on
 
 - [FPT-approximation algorithms for treewidth](fpt-approximation-algorithms-for-treewidth.md)
-- [Tree-decomposition](../../../../GraphTheory/planar-graphs-and-minors/tree-width/tree-decomposition.md)
+- [Tree-decomposition](../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/tree-width/tree-decomposition.md)
 
 ## Proof depends on
 

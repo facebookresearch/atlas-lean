@@ -19,7 +19,7 @@ The algebraic characterization follows from the description of perfect commuting
 
 ## Depends on
 
-- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md)
 - [Isomorphic graphs](../../../../TheoryOfComputation/descriptive-complexity/fagin-s-theorem/fagin-iso.md)
 - [Commuting-operator strategies and value](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/commuting-operator-strategies-and-value.md)
 - [C\*-algebra, not necessarily with an identity element](../../../../Analysis/operator-algebras/cstar-foundations/cstar-algebra.md)

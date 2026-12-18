@@ -6,7 +6,7 @@ Here $G-v$ is the subgraph induced by all vertices except $v$. A graph is connec
 
 ## Depends on
 
-- [Finite simple graph](../planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Finite simple graph](../planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md)
 - [Vertices reachable from a vertex](../paths-cycles-connectivity/reachability-and-connectedness/reachable-finset.md)
 - [Wiener index of an induced subgraph](../../TheoryOfComputation/np-completeness/paths-cycles-and-subgraphs/wiener-connectors/minimum-wiener-connector-wiener-index.md)
 - [Cycles in a graph](../paths-cycles-connectivity/cycle-covers/cycle.md)

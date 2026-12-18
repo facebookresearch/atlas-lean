@@ -16,7 +16,7 @@ The identities between the Max-3-Cut quantities and the synchronous values (Sect
 
 ## Depends on
 
-- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md)
 - [Synchronous values of the 3-coloring game](synchronous-values-of-the-3-coloring-game.md)
 
 ## Proof depends on

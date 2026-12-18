@@ -13,7 +13,7 @@ A single vertex is trivially absorbing and is excluded.
 
 ## Depends on
 
-- [Finite simple graph](../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Finite simple graph](../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md)
 
 ## Proof depends on
 

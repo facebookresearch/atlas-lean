@@ -18,7 +18,7 @@ Each vertex counts at most once, regardless of the exponents in $w$. The fine de
 
 ## Depends on
 
-- [Field](../../../../Algebra/rings-and-fields/field.md) and [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md), for the coefficient field and the edge set defining the generators.
+- [Field](../../../../Algebra/rings-and-fields/field.md) and [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md), for the coefficient field and the edge set defining the generators.
 - [Initial ideal for a monomial order](../initial-ideal.md), for the ideal determined by leading monomials in the specified lexicographic order.
 - [Multigraded Betti number](../../../syzygies-and-resolutions/multigraded-betti-numbers-and-poincar-series/multigraded-betti-numbers-after-residue-field-ba/multigraded-betti-number.md), applied to the quotient module in the fine grading.
 

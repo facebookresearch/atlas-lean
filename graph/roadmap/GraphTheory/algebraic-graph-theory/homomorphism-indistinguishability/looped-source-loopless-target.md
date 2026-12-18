@@ -5,7 +5,7 @@ Let $K$ be a finite undirected graph without parallel edges. If $K$ has a loop a
 ## Depends on
 
 - [Graph homomorphism count](graph-homomorphism-count.md)
-- [Finite simple graph](../../planar-graphs-and-minors/graph-minors/fin-graph.md)
+- [Finite simple graph](../../planar-graphs-and-minors/graph-minors-and-width-parameters/graph-minors/fin-graph.md)
 
 ## Sources
 
