@@ -139,11 +139,12 @@ numbers. A deep neural network with $L$ layers and dimensions $d_0, \dots, d_L$ 
 $(\ell_1, \dots, \ell_L)$ of layers in which $\ell_i$ has input dimension $d_{i-1}$ and output
 dimension $d_i$; a layer is a finite sequence of neurons with a common input dimension, each
 given by rational weights, a rational bias and an activation, the identity or
-$y \mapsto \max\{y, 0\}$. The layers $\ell_1, \dots, \ell_{L-1}$ are the hidden layers and
-$\ell_L$ is the output layer; $L = 0$ is allowed.
+$y \mapsto \max\{y, 0\}$. When $L \ge 1$, the layers $\ell_1, \dots, \ell_{L-1}$ are the hidden
+layers and $\ell_L$ is the output layer; $L = 0$ is allowed.
 
-Source: [C. Schilling and M. Zimmermann, *The Reachability Problem for Neural-Network Control
-Systems* (Definition 1)][schilling2024reachability]. -/
+Source: introduced here, with $L = 0$ allowed, for the deep neural networks of [C. Schilling and M.
+Zimmermann, *The Reachability Problem for Neural-Network Control Systems* (Definition
+1)][schilling2024reachability], which have at least one layer there. -/
 structure DNN (d : ℕ → ℕ) (L : ℕ) where
   /-- The layer $\ell_{i+1}$, with input dimension $d_i$ and output dimension $d_{i+1}$. -/
   layer : (i : Fin L) → Layer (d i) (d (i + 1))
@@ -160,8 +161,9 @@ $$N(x) = \ell_L\bigl(\ell_{L-1}(\cdots \ell_1(x) \cdots)\bigr),$$
 
 the identity when $L = 0$.
 
-Source: [C. Schilling and M. Zimmermann, *The Reachability Problem for Neural-Network Control
-Systems* (Definition 1)][schilling2024reachability]. -/
+Source: introduced here, with $L = 0$ allowed, for the map of a deep neural network in [C. Schilling
+and M. Zimmermann, *The Reachability Problem for Neural-Network Control Systems* (Definition
+1)][schilling2024reachability], whose networks have at least one layer there. -/
 noncomputable def DNN.apply (N : DNN d L) :
     EuclideanSpace ℝ (Fin (d 0)) → EuclideanSpace ℝ (Fin (d L)) :=
   (⟨fun i => if h : i < L then (N.layer ⟨i, h⟩).apply else fun _ => 0⟩ : Net d).forward L
@@ -202,8 +204,10 @@ $b$ and $\sigma$ the identity or $y \mapsto \max\{y, 0\}$, computing
 $N : \mathbb{R}^{d_0} \to \mathbb{R}^{d_L}$. The states lie in $\mathbb{R}^{d_0}$ and the
 control inputs in $\mathbb{R}^{d_L}$.
 
-Source: [C. Schilling and M. Zimmermann, *The Reachability Problem for Neural-Network Control
-Systems* (Definition 2)][schilling2024reachability]. -/
+Source: introduced here, for controllers with any number $L$ of layers, $L = 0$ included, as the
+neural-network control systems of [C. Schilling and M. Zimmermann, *The Reachability Problem for
+Neural-Network Control Systems* (Definition 2)][schilling2024reachability], whose controllers have
+at least one layer there. -/
 structure NNCS (d : ℕ → ℕ) (L : ℕ) where
   /-- The plant $f$, which reads a state and then a control input. -/
   plant : EuclideanSpace ℝ (Fin (d 0 + d L)) → EuclideanSpace ℝ (Fin (d 0))
@@ -220,8 +224,10 @@ $$\Phi(x) = f\bigl(x, N(x)\bigr),$$
 
 where $(x, u) \in \mathbb{R}^{d_0 + d_L}$ lists the coordinates of $x$ and then those of $u$.
 
-Source: [C. Schilling and M. Zimmermann, *The Reachability Problem for Neural-Network Control
-Systems* (Definition 2)][schilling2024reachability]. -/
+Source: introduced here, for controllers with any number $L$ of layers, $L = 0$ included, as the
+one-step map of [C. Schilling and M. Zimmermann, *The Reachability Problem for Neural-Network
+Control Systems* (Definition 2 and the text after it)][schilling2024reachability], whose controllers
+have at least one layer there. -/
 noncomputable def NNCS.step (S : NNCS d L) (x : EuclideanSpace ℝ (Fin (d 0))) :
     EuclideanSpace ℝ (Fin (d 0)) :=
   S.plant (EuclideanSpace.finAddEquivProd.symm (x, S.controller.apply x))
@@ -238,8 +244,10 @@ $$u_t = N(x_{t-1}), \qquad x_t = f(x_{t-1}, u_t),$$
 where $u_t$ is the control input and $(x, u) \in \mathbb{R}^{d_0 + d_L}$ lists the coordinates
 of $x$ and then those of $u$.
 
-Source: [C. Schilling and M. Zimmermann, *The Reachability Problem for Neural-Network Control
-Systems* (Definition 2)][schilling2024reachability]. -/
+Source: introduced here, for controllers with any number $L$ of layers, $L = 0$ included, as the
+sequence of states of [C. Schilling and M. Zimmermann, *The Reachability Problem for Neural-Network
+Control Systems* (Definition 2 and the text after it)][schilling2024reachability], whose controllers
+have at least one layer there. -/
 noncomputable def NNCS.state (S : NNCS d L) (x₀ : EuclideanSpace ℝ (Fin (d 0))) :
     ℕ → EuclideanSpace ℝ (Fin (d 0))
   | 0 => x₀
@@ -289,8 +297,10 @@ instance $(N, f, C_0, C_T)$ is a yes-instance if there are $x_0 \in X_0$ and $t 
 with $\Phi^t(x_0) \in T$, where $\Phi^0$ is the identity. The reachability problem asks whether
 a given instance is a yes-instance.
 
-Source: [C. Schilling and M. Zimmermann, *The Reachability Problem for Neural-Network Control
-Systems* (Problem 1)][schilling2024reachability]. -/
+Source: introduced here, for controllers with any number $L$ of layers, $L = 0$ included, as the
+reachability problem of [C. Schilling and M. Zimmermann, *The Reachability Problem for
+Neural-Network Control Systems* (Problem 1)][schilling2024reachability], which is posed there for
+controllers with at least one layer. -/
 def NNCS.Reachable (S : NNCS d L) (C₀ Cₜ : Finset ((Fin (d 0) → ℚ) × ℚ)) : Prop :=
   ∃ x₀ ∈ polyhedron C₀, ∃ t : ℕ, S.step^[t] x₀ ∈ polyhedron Cₜ
 
@@ -304,8 +314,8 @@ rational pairs $(a, b)$. Then there are $x_0 \in X_0$ and $t \in \mathbb{N}$ wit
 $\Phi^t(x_0) \in T$, where $\Phi(x) = f(x, N(x))$, if and only if there are $x_0 \in X_0$ and
 $t \in \mathbb{N}$ whose state $x_t \in T$, where $x_t = f(x_{t-1}, N(x_{t-1}))$ for $t \ge 1$.
 
-Source: derived here, for Problem 1 of [C. Schilling and M. Zimmermann, *The Reachability
-Problem for Neural-Network Control Systems*][schilling2024reachability]. -/
+Source: derived here, for the reachability problem of [C. Schilling and M. Zimmermann, *The
+Reachability Problem for Neural-Network Control Systems* (Problem 1)][schilling2024reachability]. -/
 theorem NNCS.reachable_iff_exists_state (S : NNCS d L) (C₀ Cₜ : Finset ((Fin (d 0) → ℚ) × ℚ)) :
     S.Reachable C₀ Cₜ ↔ ∃ x₀ ∈ polyhedron C₀, ∃ t : ℕ, S.state x₀ t ∈ polyhedron Cₜ := by
   simp only [NNCS.Reachable, NNCS.state_eq_iterate]
@@ -317,10 +327,10 @@ compute $x \mapsto \sigma(\sum_i c_i x_i + b)$ with rational $c_i$, $b$ and $\si
 identity or $y \mapsto \max\{y, 0\}$, and let $X_0$ and $T$ be the polyhedra
 $\{x : \sum_i a_i x_i \le b \text{ for all } (a, b) \in C\}$ of finite sets $C_0$ and $C_T$ of
 rational pairs $(a, b)$. If $X_0 \cap T$ is nonempty, there are $x_0 \in X_0$ and
-$t \in \mathbb{N}$ with $\Phi^t(x_0) \in T$, where $\Phi(x) = f(x, N(x))$: take $t = 0$.
+$t \in \mathbb{N}$ with $\Phi^t(x_0) \in T$, where $\Phi(x) = f(x, N(x))$.
 
-Source: derived here, for Problem 1 of [C. Schilling and M. Zimmermann, *The Reachability
-Problem for Neural-Network Control Systems*][schilling2024reachability]. -/
+Source: derived here, for the reachability problem of [C. Schilling and M. Zimmermann, *The
+Reachability Problem for Neural-Network Control Systems* (Problem 1)][schilling2024reachability]. -/
 theorem NNCS.reachable_of_nonempty_inter (S : NNCS d L) {C₀ Cₜ : Finset ((Fin (d 0) → ℚ) × ℚ)}
     (h : (polyhedron C₀ ∩ polyhedron Cₜ).Nonempty) : S.Reachable C₀ Cₜ := by
   obtain ⟨x, hx₀, hx⟩ := h
