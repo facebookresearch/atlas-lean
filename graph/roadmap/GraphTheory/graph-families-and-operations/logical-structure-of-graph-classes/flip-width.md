@@ -4,7 +4,7 @@ The *radius-$r$ flip-width* $\mathrm{fw}_r(G)$ of a finite simple graph $G$ is t
 
 The runner chooses a starting vertex $v_0$, and $G_0=G$. In round $i\ge 1$:
 
-1. The flipper announces a [$k$-flip](flip-width-partition-flips.md) $G_i$ of the **original** graph $G$.
+1. The flipper announces a [$k$-flip](flip-breakability-dependence/k-flips.md) $G_i$ of the **original** graph $G$.
 2. Knowing $G_i$, the runner moves from $v_{i-1}$ to $v_i$ along a path of length at most $r$ in the **previous** graph $G_{i-1}$. The runner may stay put; for $r=\infty$ there is no length bound.
 3. The flipper wins if $v_i$ is isolated in $G_i$. Otherwise play continues.
 
@@ -12,7 +12,7 @@ A class $\mathcal C$ has *bounded flip-width* if, for every finite radius $r$, t
 
 ## Depends on
 
-- [Partition flips of a graph](flip-width-partition-flips.md)
+- [Flips on a bounded vertex partition](flip-breakability-dependence/k-flips.md)
 
 ## Proof depends on
 

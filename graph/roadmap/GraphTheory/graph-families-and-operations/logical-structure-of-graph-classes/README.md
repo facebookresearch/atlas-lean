@@ -5,7 +5,6 @@
 - [Nowhere density, stability and dependence](monotone-nowhere-dense-tameness/README.md)
 - [The Flipper game and monadic stability](flipper-game-stability/README.md)
 - [Flip-breakability and monadic dependence](flip-breakability-dependence/README.md)
-- [Partition flips of a graph](flip-width-partition-flips.md)
 - [Flip-width](flip-width.md)
 - [Isolating vertices by a flip](flip-width-isolating-vertices.md)
 - [Bounding flip-width by cop-width](flip-width-cop-bound.md)

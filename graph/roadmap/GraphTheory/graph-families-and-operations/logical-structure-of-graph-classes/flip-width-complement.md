@@ -18,7 +18,7 @@ Only the initial graph for the runner's first move differs. In the game on $\ove
 
 ## Proof depends on
 
-- [Partition flips of a graph](flip-width-partition-flips.md)
+- [Flips on a bounded vertex partition](flip-breakability-dependence/k-flips.md)
 
 ## Sources
 
