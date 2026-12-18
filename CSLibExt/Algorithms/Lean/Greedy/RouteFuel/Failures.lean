@@ -37,9 +37,10 @@ Source: fixed-route input row checks. -/
   | leg (index : ℕ)
   deriving DecidableEq, Repr
 
-/-- **Validity of a station price and its outgoing leg.**
+/-- **Validity of a station price and its outgoing leg.** `rowOK C (p, d)` holds when
+`0 ≤ p`, `0 ≤ d` and `d ≤ C`, the row inequalities of `Valid`.
 
-Source: the same row inequalities as in `Valid`. -/
+Source: defined here. -/
 @[expose] def rowOK (C : K) (s : K × K) := 0 ≤ s.1 ∧ 0 ≤ s.2 ∧ s.2 ≤ C
 
 private instance (C : K) (s : K × K) : Decidable (rowOK C s) := by unfold rowOK; infer_instance
@@ -51,17 +52,19 @@ def fault (C f : K) (r : List (K × K)) : Option Fault :=
   if 0 ≤ f ∧ f ≤ C then (r.findIdx? (fun s => decide (¬rowOK C s))).map Fault.leg else some .tank
 
 omit [IsStrictOrderedRing K] in
-/-- **Exact classification of all failure cases.** When a row is returned, all preceding
-rows satisfy the three inequalities. A valid empty route has no offending row.
+/-- **Exact classification of all failure cases.** `fault C f r = none` if and only if
+`Valid C f r`; `fault C f r = some .tank` if and only if `0 ≤ f ≤ C` fails; and for every
+`i`, `fault C f r = some (.leg i)` if and only if `0 ≤ f ≤ C`, the row `r[i]` exists and
+fails `rowOK C`, and every row `r[j]` with `j < i` satisfies `rowOK C`.
 
-Source: first-index search correctness and `Valid`, proved here. -/
+Source: proved here. -/
 theorem fault_spec (C f : K) (r : List (K × K)) :
     (fault C f r = none ↔ Valid C f r) ∧
     (fault C f r = some .tank ↔ ¬(0 ≤ f ∧ f ≤ C)) ∧
     ∀ i, fault C f r = some (.leg i) ↔ (0 ≤ f ∧ f ≤ C) ∧
       ∃ h : i < r.length, ¬rowOK C r[i] ∧ ∀ j (lt : j < i), rowOK C (r[j]'(lt.trans h)) := by
   by_cases init : 0 ≤ f ∧ f ≤ C
-  · simp only [fault,ite_eq_left init]; let bad := fun s : K × K => decide (¬rowOK C s)
+  · simp only [fault,ite_eq_left init]
     constructor
     · simp [List.findIdx?_eq_none_iff,Valid,rowOK,init.1,init.2]
     · constructor

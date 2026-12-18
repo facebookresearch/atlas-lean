@@ -32,10 +32,14 @@ def Valid (C f : K) (r : List (K × K)) :=
   0 ≤ f ∧ f ≤ C ∧ ∀ s ∈ r, 0 ≤ s.1 ∧ 0 ≤ s.2 ∧ s.2 ≤ C
 
 /-- **Feasibility of an entire list of fuel purchases with the given terminal fuel.**
-Replay checks the tank immediately after buying and immediately after travelling. The
-purchase list has exactly one entry per input station, including zeros.
+`Trip C f r qs t` holds when `qs` has exactly one entry per row of `r` (zeros included)
+and, going through the rows in order with the stock starting at `f`, at each row `(p, d)`
+with purchase `q` and arrival stock `g`: `0 ≤ g ≤ C`, `0 ≤ p`, `0 ≤ d`, `0 ≤ q`,
+`g + q ≤ C` and `d ≤ g + q`, the next arrival stock being `g + q - d`; and the stock left
+after the last row lies in `[0, C]` and equals `t`. In particular every price, every
+consumption and every purchase is nonnegative and the initial stock lies in `[0, C]`.
 
-Source: tank conservation and capacity constraints of the model here. -/
+Source: defined here. -/
 def Trip (C f : K) : List (K × K) → List K → K → Prop
   | [],[],t => 0 ≤ f ∧ f ≤ C ∧ t = f
   | (p,d)::l,q::qs,t => 0 ≤ f ∧ f ≤ C ∧ 0 ≤ p ∧ 0 ≤ d ∧ 0 ≤ q ∧ f+q ≤ C ∧
@@ -75,10 +79,15 @@ theorem trip_spec {C f t : K} {r qs} (h : Trip C f r qs t) :
       · exact ok.2.2 _ m
 
 /-- **Check a proposed purchase list and return its terminal fuel and total bill.**
-A short, long, negative or physically infeasible purchase list is rejected. No
-optimization is run by this verifier.
+`replay C f r qs` goes through the rows of `r` and the entries of `qs` in order with the
+stock starting at `f`. At each row `(p, d)` with purchase `q` and arrival stock `g` it
+checks `0 ≤ g ≤ C`, `0 ≤ p`, `0 ≤ d`, `0 ≤ q`, `g + q ≤ C` and `d ≤ g + q`, and moves on
+with stock `g + q - d`; after the last row it checks that the stock `t` lies in `[0, C]`.
+It returns `some (t, v)`, where `v` is the sum of `p * q` over the rows, when every check
+passes and the two lists have the same length, and `none` otherwise. No optimization is
+run by this verifier.
 
-Source: independent executable tank replay here. -/
+Source: defined here. -/
 def replay (C f : K) : List (K × K) → List K → Option (K × K)
   | [],[] => if 0 ≤ f ∧ f ≤ C then some (f,0) else none
   | (p,d)::l,q::qs =>

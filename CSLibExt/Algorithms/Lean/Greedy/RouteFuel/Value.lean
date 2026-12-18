@@ -36,27 +36,31 @@ of the immediate leg, so an equal-price next station is not mistaken for a price
 Source: greedy target for the fixed-route model defined here. -/
 def target (C p d : K) (tail : List (K × K)) := d + min (C-d) (horizon p tail)
 
-/-- **Suffix value starting empty**, using a price ceiling at least as high as every
-station price. This is a proof-side evaluator, separate from emitting the purchases.
+/-- **Base term of the value formula.** It is defined by the recursion `base H C [] = 0`
+and `base H C ((p, d) :: l) = base H C l + p * d - spread H p l (C - d)`, where
+`spread H p l x = area H l x - area p l x`.
 
-Source: running-minimum prefix-area identity developed here. -/
+Source: defined here. -/
 def base (H C : K) : List (K × K) → K
   | [] => 0
   | (p,d)::l => base H C l + p*d - spread H p l (C-d)
 
-/-- **Suffix value for a valid arrival and a ceiling bounding every station price.** Under
-these conditions it equals the minimum bill. The initial fuel is already paid for, so its
-credit is the area under the running minimum. A lower ceiling need not price the fuel correctly.
+/-- **Value formula for a route and an arrival stock.** It is defined by
+`value H C l f = base H C l - area H l f`: the base term minus the prefix area of width
+`f` under the running minimum of the station prices, starting from the ceiling `H`.
 
-Source: suffix value formula proved optimal here. -/
+Source: defined here. -/
 def value (H C : K) (l : List (K × K)) (f : K) := base H C l - area H l f
 
-/-- **Exact one-step Bellman gap for an arbitrary departure level.** The first term
-compares deficits over two lengths of the tail; the second compares the extra area
-available with a higher price ceiling. These describe quantities continuously, not just
-purchase counts on an integer grid.
+/-- **Exact one-step Bellman gap for an arbitrary departure level.** If `p ≤ H`, then for
+all `C`, `d`, `f`, `y` and every list `l`,
+`p * (y - f) + value H C l (y - d) - value H C ((p, d) :: l) f`
+`= (deficit p l (y - d) - deficit p l (max (f - d) 0))`
+`+ (spread H p l (C - d) - spread H p l (y - d))`.
+The first term compares deficits over two lengths of the tail; the second compares the
+extra area available with a higher price ceiling.
 
-Source: telescoping certificate derived here from finite prefix areas. -/
+Source: proved here. -/
 theorem gap_identity (H C p d f y : K) (l) (ph : p ≤ H) :
     p*(y-f) + value H C l (y-d) - value H C ((p,d)::l) f =
       (deficit p l (y-d) - deficit p l (max (f-d) 0)) +
@@ -68,11 +72,12 @@ theorem gap_identity (H C p d f y : K) (l) (ph : p ≤ H) :
   simp only [value,base,area,min_eq_right ph,deficit,spread]
   linear_combination p * split
 
-/-- **Every feasible purchase pays at least the decrease of the suffix value.** The
-departure `y` cannot dispose of arrival fuel for a credit, overfill the tank, or leave
-insufficient fuel for the immediate leg.
+/-- **Every feasible purchase pays at least the decrease of the suffix value.** If
+`p ≤ H`, `0 ≤ p`, every row of `l` has nonnegative price and consumption, and the
+departure level `y` satisfies `f ≤ y`, `d ≤ y` and `y ≤ C`, then
+`value H C ((p, d) :: l) f ≤ p * (y - f) + value H C l (y - d)`.
 
-Source: monotonicity of deficit and spread in the prefix-area certificate here. -/
+Source: proved here. -/
 theorem step_lower (H C p d f y : K) (l) (ph : p ≤ H) (pp : 0 ≤ p) (ok : Regular l)
     (fy : f ≤ y) (dy : d ≤ y) (yc : y ≤ C) :
     value H C ((p,d)::l) f ≤ p*(y-f) + value H C l (y-d) := by
@@ -80,11 +85,12 @@ theorem step_lower (H C p d f y : K) (l) (ph : p ≤ H) (pp : 0 ≤ p) (ok : Reg
   have b := spread_mono ph l (sub_le_sub_right yc d)
   have id := gap_identity H C p d f y l ph; linarith
 
-/-- **The greedy departure meets the one-step bounds and attains equality.** It is at least
-the arrival stock and leg demand and at most capacity. Feasibility for a trip also requires
-valid initial stock, nonnegative prices and nonnegative demands; this identity does not check them.
+/-- **The greedy departure meets the one-step bounds and attains equality.** If `p ≤ H`,
+every row of `l` has nonnegative price and consumption, `d ≤ C` and `f ≤ C`, then the
+departure level `y = max f (target C p d l)` satisfies `f ≤ y`, `d ≤ y`, `y ≤ C` and
+`value H C ((p, d) :: l) f = p * (y - f) + value H C l (y - d)`.
 
-Source: saturation beyond the first lower price and zero deficit before it, proved here. -/
+Source: proved here. -/
 theorem step_tight (H C p d f : K) (l) (ph : p ≤ H) (reg : Regular l) (dc : d ≤ C) (fc : f ≤ C) :
     let y := max f (target C p d l)
     f ≤ y ∧ d ≤ y ∧ y ≤ C ∧ value H C ((p,d)::l) f = p*(y-f) + value H C l (y-d) := by

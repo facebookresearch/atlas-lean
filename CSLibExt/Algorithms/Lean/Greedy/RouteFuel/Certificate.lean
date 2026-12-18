@@ -53,8 +53,9 @@ theorem conservation {C f t : K} {r qs} (h : Trip C f r qs t) :
       simp only [List.sum_cons,List.map_cons]; linarith
 
 /-- **Check a competing plan's feasibility and optimality, without invoking `solve`.**
-Replay establishes the terminal inventory and price; the independent suffix-value
-formula checks that no competitive cost gap remains. Tied optimal schedules also pass.
+`optimalPlan C f r qs` is true when `replay C f r qs = some (t, v)` for some `t` and `v`
+with `v = value (ceiling r) C r f`, and false otherwise. Replay establishes the terminal
+inventory and bill; the value formula checks that no cost gap remains.
 
 Source: verifier for the Bellman lower bound and attaining schedule proved here. -/
 def optimalPlan (C f : K) (r : List (K × K)) (qs : List K) :=
@@ -80,12 +81,12 @@ theorem optimalPlan_iff (C f : K) (r : List (K × K)) (qs : List K) : optimalPla
     · rintro ⟨_,least⟩; obtain ⟨z,other,e⟩ := purchases_attain (trip_spec ok).1 (bounds r)
       exact le_antisymm (cost ▸ (least _ z other).trans_eq e) (cost ▸ value_le_bill ok (bounds r))
 
-/-- **Savings from starting with more fuel are given by the change in prefix area.**
-Both initial inventories must be valid at the same capacity; the rest of the route and
-all prices stay fixed. This accounts for future cheaper stations rather than pricing
-all prepaid fuel at the first station's rate.
+/-- **Savings from starting with more fuel are given by the change in prefix area.** If
+`solve C f r = some (v, a)` and `solve C g r = some (w, b)` on the same route and capacity,
+then `v - w = area (ceiling r) r g - area (ceiling r) r f`, a difference of prefix areas
+under the running minimum of the station prices, starting from the ceiling `ceiling r`.
 
-Source: exact initial-stock sensitivity of the suffix value developed here. -/
+Source: proved here. -/
 theorem initial_credit {C f g v w : K} {r a b} (left : solve C f r = some (v, a))
     (right : solve C g r = some (w, b)) :
     v-w = area (ceiling r) r g - area (ceiling r) r f := by

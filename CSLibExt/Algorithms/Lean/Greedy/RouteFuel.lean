@@ -26,22 +26,24 @@ namespace Cslib.Algorithms.Lean.RouteFuel
 open RunningMinimum
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- **Station-by-station greedy purchases, in original route order.** A row with no
-purchase contributes a zero entry. The next arrival is the actual departure amount
-minus the leg consumption, not the target minus consumption when arrival already
-exceeds that target.
+/-- **Station-by-station greedy purchases, in original route order.** On the empty route
+the list is empty. At a station `(p, d)` followed by `l`, arriving with stock `f`, the
+departure level is `y = max f (target C p d l)`, where
+`target C p d l = d + min (C - d) (horizon p l)`; the entry for this station is `y - f`
+(zero when `f` is already at least the target), and the next arrival is `y - d`.
 
-Source: first-strictly-cheaper rule derived here from the tight one-step bound. -/
+Source: defined here. -/
 @[expose] def purchases (C f : K) : List (K × K) → List K
   | [] => []
   | (p,d)::l =>
     let y := max f (target C p d l)
     (y-f) :: purchases C (y-d) l
 
-/-- **Upper bound on every station price for the proof-side value formula.** This does
-not affect the purchasing decisions.
+/-- **Upper bound on every station price for the proof-side value formula.** It is the
+maximum of `0` and all station prices: `ceiling [] = 0` and
+`ceiling ((p, d) :: l) = max p (ceiling l)`. It does not affect the purchasing decisions.
 
-Source: finite maximum with zero as a default. -/
+Source: defined here. -/
 @[expose] def ceiling : List (K × K) → K
   | [] => 0
   | (p,_)::l => max p (ceiling l)
@@ -83,11 +85,11 @@ theorem value_le_bill {C f t H : K} {r qs} (ok : Trip C f r qs t)
       rw [show f+q-f = q by linarith] at step
       exact step.trans (add_le_add_right low _)
 
-/-- **Greedy attains the value formula with a feasible tank trajectory.** The result
-includes an actual terminal state; it need not be empty if the initial fuel exceeds
-all remaining demand.
+/-- **Greedy attains the value formula with a feasible tank trajectory.** If `Valid C f r`
+and `H` is at least every station price of `r`, then there is a terminal stock `t` with
+`Trip C f r (purchases C f r) t` and `bill r (purchases C f r) = value H C r f`.
 
-Source: tight one-step decisions and induction over the fixed route, proved here. -/
+Source: proved here. -/
 theorem purchases_attain {C f H : K} {r} (ok : Valid C f r) (bound : ∀ s ∈ r, s.1 ≤ H) :
     ∃ t, Trip C f r (purchases C f r) t ∧ bill r (purchases C f r) = value H C r f := by
   induction r generalizing f with
@@ -108,11 +110,12 @@ theorem purchases_attain {C f H : K} {r} (ok : Valid C f r) (bound : ∀ s ∈ r
 private instance (C f : K) (l : List (K × K)) : Decidable (Valid C f l) := by
   unfold Valid; infer_instance
 
-/-- **Exact minimum monetary bill plus purchases at every original station.** Rejects
-malformed input and impossible legs; on valid input the quantities conserve fuel with
-no disposal or resale. The empty route is feasible exactly with a valid initial tank.
+/-- **Exact minimum monetary bill plus purchases at every original station.** When
+`Valid C f r` holds (the initial stock lies in `[0, C]`, and every row `(p, d)` has
+`0 ≤ p`, `0 ≤ d` and `d ≤ C`), `solve C f r` returns `some (bill r qs, qs)` with
+`qs = purchases C f r`; otherwise it returns `none`.
 
-Source: fixed-route optimization and reconstruction proved here. -/
+Source: defined here. -/
 def solve (C f : K) (r : List (K × K)) : Option (K × List K) :=
   if Valid C f r then let qs := purchases C f r; some (bill r qs,qs) else none
 
@@ -123,11 +126,13 @@ Source: explicit successful branch of the solver here. -/
 theorem solve_of_valid {C f : K} {r} (ok : Valid C f r) :
     solve C f r = some (bill r (purchases C f r),purchases C f r) := by rw [solve,ite_eq_left ok]
 
-/-- **Acceptance, original-station replay and global optimality.** `IsLeast` compares
-against every feasible purchase plan with any admissible terminal amount. Over the real
-field this includes competitors with irrational fuel quantities.
+/-- **Acceptance, original-station replay and global optimality.** `solve C f r` returns a
+result exactly when `Valid C f r`. For any returned `(v, qs)`, there is a terminal stock
+`t` with `replay C f r qs = some (t, v)`, `bill r qs = v` holds, and `v` is the least
+value of `bill r as` over all purchase lists `as` satisfying `Trip C f r as z` for some
+terminal stock `z`.
 
-Source: feasible attainment and the arbitrary-plan Bellman bound proved here. -/
+Source: proved here. -/
 theorem solve_spec (C f : K) (r : List (K × K)) :
     ((solve C f r).isSome ↔ Valid C f r) ∧ ∀ v qs, solve C f r = some (v,qs) →
       (∃ t, replay C f r qs = some (t,v)) ∧ bill r qs = v ∧

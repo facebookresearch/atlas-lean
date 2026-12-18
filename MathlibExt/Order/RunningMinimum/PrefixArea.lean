@@ -26,11 +26,13 @@ remainders describe exactly where raising the initial ceiling can make a differe
 namespace RunningMinimum
 variable {K : Type*} [Field K] [LinearOrder K] [IsStrictOrderedRing K]
 
-/-- **Prefix area at a given initial height ceiling.** Segment widths and the queried
-prefix are nonnegative in the area interpretation; excess width beyond the list adds
-nothing. This is a finite sum over segments, not a unit-grid discretization.
+/-- **Prefix area at a given initial height ceiling.** The recursion is `area p [] x = 0`
+and `area p ((q, d) :: l) x = min p q * min x d + area (min p q) l (max (x - d) 0)`.
+When every width is nonnegative and `0 ≤ x`, this is the integral over `[0, x]` of the
+step function equal to `min p q₁ … qᵢ` on the `i`-th segment and to `0` past the last
+segment. For a negative width or a negative `x` the recursion is applied as written.
 
-Source: finite step-profile definition developed here. -/
+Source: defined here. -/
 def area (p : K) : List (K × K) → K → K
   | [],_ => 0
   | (q,d)::l,x => min p q * min x d + area (min p q) l (max (x-d) 0)
@@ -74,9 +76,10 @@ theorem horizon_nonneg (p : K) (l) (hl : Regular l) : 0 ≤ horizon p l := by
     · exact le_rfl
     · exact add_nonneg (hl s (.head _)).2 (ih (tail_reg hl))
 
-/-- **Zero width has zero area even with zero-width segments.**
+/-- **Zero width has zero area.** If every segment of `l` has nonnegative height and
+width (zero widths allowed), then `area p l 0 = 0`.
 
-Source: evaluation of the prefix sum here. -/
+Source: proved here. -/
 theorem area_zero (p : K) (l) (hl : Regular l) : area p l 0 = 0 := by
   induction l generalizing p with
   | nil => rfl
@@ -107,10 +110,10 @@ theorem deficit_mono (p : K) (l) (hp : 0 ≤ p) (hl : Regular l) : Monotone (def
       (ih _ (le_min hp (hl _ (.head _)).1) (tail_reg hl)
         (max_le_max_right 0 (sub_le_sub_right le d)))
 
-/-- **Before a strictly lower segment the prefix has no deficit.** If the horizon is
-the end of the list, the assertion stops at that end rather than extending past it.
+/-- **Before a strictly lower segment the prefix has no deficit.** If every segment of `l`
+has nonnegative height and width and `0 ≤ x ≤ horizon p l`, then `deficit p l x = 0`.
 
-Source: decomposition at the first lower height, proved here. -/
+Source: proved here. -/
 theorem deficit_until (p : K) (l) (hl : Regular l) {x : K} (nn : 0 ≤ x) (le : x ≤ horizon p l) :
     deficit p l x = 0 := by
   induction l generalizing x with
@@ -140,9 +143,10 @@ theorem spread_mono {p h : K} (le : p ≤ h) (l) : Monotone (spread h p l) := by
     exact add_le_add (mul_le_mul_of_nonneg_left (min_le_min_right d xy) (sub_nonneg.mpr cmp))
       (ih cmp (max_le_max_right 0 (sub_le_sub_right xy d)))
 
-/-- **After the first strictly lower height, extra area has saturated.** If no lower
-height occurs, saturation begins at the destination. Together with `deficit_until`
-this gives a maximizing clipped prefix without enumerating fractional prefix widths.
+/-- **After the first strictly lower height, extra area has saturated.** If `p ≤ h`,
+every segment of `l` has nonnegative height and width, and both `x` and `y` are at least
+`horizon p l`, then `spread h p l x = spread h p l y`. If no lower height occurs,
+saturation begins at the destination.
 
 Source: equal running minima beyond the stopping point, proved here. -/
 theorem spread_after {p h : K} (le : p ≤ h) (l) (hl : Regular l) {x y}
