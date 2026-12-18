@@ -50,19 +50,21 @@ private theorem rowFlat {I J U V : Type*} [Finite J] [Finite U] [Finite V]
   exact mul_right_cancel₀ (prod_pos (fun j _ ↦ pb j)).ne' ((all i).trans (all j).symm)
 
 /-- **Independence on both sides of a reversible two-symbol shuffle forces flat active alphabets.**
-Draw two input symbols independently and apply a bijection from input pairs to output
-pairs. In each fixed input row and in each fixed input column, each output coordinate
-separately distinguishes its free input. If the two outputs are independent too, all
-four positive supports have the same size and each mass is constant on its own support.
-For normalized laws this means uniformity; the two output factors may otherwise have
-reciprocally rescaled totals. Zeros need not be removed from the supplied tables, and the ambient
-alphabets need not be identified. Moreover each occupied row maps the occupied columns
-bijectively onto *both* occupied output alphabets; unoccupied rows are not constrained
-by the probability law. No group operation or ordering of the symbols is assumed.
+Let $I$, $J$, $U$, $V$ be finite alphabets and $E : I \times J \to U \times V$ a bijection
+such that, in each fixed input row and in each fixed input column, each output coordinate of
+$E$ is injective in the free input. Let $a$ and $b$ be probability mass functions on $I$ and
+$J$, and let $c$ and $d$ be nonnegative functions on $U$ and $V$ (no normalization is
+assumed) with $a(i)\,b(j) = c(E(i,j)_1)\,d(E(i,j)_2)$ for all $i$ and $j$. Then the positive
+supports of $a$, $b$, $c$ and $d$ all have the same size, and each of the four functions is
+constant on its positive support. Moreover, for each $i$ with $a(i) > 0$, every $u$ with
+$c(u) > 0$ is the first coordinate of $E(i,j)$ for exactly one $j$ with $b(j) > 0$, and every
+$v$ with $d(v) > 0$ is the second coordinate of $E(i,j)$ for exactly one $j$ with $b(j) > 0$.
+Zeros are allowed in all four tables, and no group operation or ordering of the symbols is
+assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.2, Theorem 6.18, p. 179. Vadhan discusses independence of a seed and extracted output. The
-support and probability rigidity of a reversible pair of Latin readings is local. -/
+support and probability rigidity of a reversible pair of Latin readings is derived here. -/
 theorem rigid {I J U V : Type*} [Fintype I] [Fintype J] [Finite U] [Finite V]
     (E : I × J ≃ U × V)
     (row : ∀ i, Injective (fun j ↦ (E (i, j)).1) ∧ Injective (fun j ↦ (E (i, j)).2))
