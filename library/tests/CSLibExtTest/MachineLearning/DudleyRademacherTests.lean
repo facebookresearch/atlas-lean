@@ -17,8 +17,9 @@ Boundary checks (degenerate singleton, truncation `N = 1`, cutoff `a = 1 / 2`
 and above-endpoint convention), a nonzero-entropy `N = 2` check on the
 one-coordinate set `{-1, 0, 1}` with covering number three at scale `1 / 2`,
 a four-point contrast pinning the normalized value `3 / 8` against the
-unnormalized `3 / 2`, and linear-class clients in both cutoff regimes with
-pinned weights and samples.
+unnormalized `3 / 2`, linear-class clients in both cutoff regimes with
+pinned weights and samples, and the chaining bound with explicit nets on the zero
+vector and on an empty family.
 -/
 
 namespace Cslib.MachineLearning.Rademacher
@@ -472,5 +473,26 @@ example : Real.log ((empiricalCoveringNumber (1 / 2 : ℝ).toNNReal
   have h := linearCoveringNumber_log_le (d := 1) (S := sampleLin1)
     sampleLin1_norm (b := (1 / 2 : ℝ)) (by norm_num)
   simpa using h
+
+/-! Chaining with explicit nets -/
+
+/-- The zero vector, with radius zero and the nets `{0}`: the chaining bound is zero at
+`K = 0` and at `K = 1`. -/
+example {n : ℕ} (K : ℕ) (hK : K ≤ 1) :
+    ((2 : ℝ) ^ n)⁻¹ * ∑ ε : Fin n → Bool, ⨆ _j : Unit, signCorr ε (0 : Fin n → ℝ) ≤ 0 := by
+  have h := chaining_bound_of_nets (fun _ : Unit => (0 : Fin n → ℝ)) le_rfl (by simp)
+    (fun _ => {0}) (fun _ _ => ⟨0, by simp, by simp⟩) K
+  interval_cases K <;> simpa using h
+
+/-- An empty family: the supremum is `0` by convention, and every right-hand side with
+`r ≥ 0` is nonnegative. -/
+example {n : ℕ} (T : ℕ → Finset (Fin n → ℝ)) :
+    ((2 : ℝ) ^ n)⁻¹ * ∑ ε : Fin n → Bool, ⨆ j : Empty, signCorr ε (Empty.elim j) ≤
+      2 * 1 * √(2 * Real.log ((T 0).card : ℝ)) +
+        ∑ k ∈ Finset.range 2,
+          2 * 1 / 2 ^ k * √(2 * Real.log (((T (k + 1)).card : ℝ) * (T k).card)) +
+        1 / 2 ^ 2 * √(n : ℝ) :=
+  chaining_bound_of_nets (fun j : Empty => j.elim) zero_le_one (fun j => j.elim) T
+    (fun _ j => j.elim) 2
 
 end Cslib.MachineLearning.Rademacher
