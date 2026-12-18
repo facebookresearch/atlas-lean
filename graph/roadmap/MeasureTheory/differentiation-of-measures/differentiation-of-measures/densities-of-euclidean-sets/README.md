@@ -8,4 +8,6 @@ Density points, examples of limiting and oscillating volume fractions, and crite
 - [Density at the vertex of a sector](density-at-the-vertex-of-a-sector.md)
 - [Positive measure and existence of a density point](positive-measure-and-existence-of-a-density-point.md)
 - [Null boundary from a uniform volume fraction](null-boundary-from-a-uniform-volume-fraction.md)
-- [Measurability from outer density on the complement](measurability-from-outer-density-on-the-complement.md)
+- [Open-ball densities of a measurable set](open-ball-densities-of-a-measurable-set.md)
+- [A measurable envelope preserving intersection measures](measurable-envelope-preserving-intersection-measures.md)
+- [Zero outer density off a set implies measurability](zero-outer-density-off-a-set-implies-measurability.md)
