@@ -29,9 +29,10 @@ $\Lambda = \Lambda_{\le W} + \mu_{\le W} * \log - \mu_{\le W} * \Lambda_{\le W} 
 + (\mu_{> W} * 1) * \Lambda_{> W}$, which holds for every $n \ge 1$ and takes a few lines in the
 ring of arithmetic functions.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 24;
-R. C. Vaughan, *Sommes trigonométriques sur les nombres premiers*, C. R. Acad. Sci. Paris Sér. A
-285 (1977), 981–983.
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 24)][davenport1980multiplicative]
+* [R. C. Vaughan, *Sommes trigonométriques sur les nombres premiers*][vaughan1977sommes]
 -/
 
 @[expose] public section
@@ -42,18 +43,24 @@ open ArithmeticFunction
 open scoped ArithmeticFunction.Moebius
 
 /-- **Type I coefficient of Vaughan's identity.** For natural numbers $W$ and $t$,
-$a_W(t) = \sum_{bc = t,\ b \le W,\ c \le W} \mu(b) \Lambda(c)$.
+$a_W(t) = \sum_{bc = t,\ b \le W,\ c \le W} \mu(b) \Lambda(c)$, the sum running over the
+divisors $b$ of $t$. Mathlib's divisor set of $0$ is empty, so $a_W(0) = 0$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 24,
-Vaughan's identity with $U = V = W$. -/
+Sources: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 24)][davenport1980multiplicative];
+[R. C. Vaughan, *Sommes trigonométriques sur les nombres premiers*][vaughan1977sommes]. This is the
+coefficient of Vaughan's identity with both cut-offs equal to $W$. -/
 noncomputable def vaughanTypeICoeff (W t : ℕ) : ℝ :=
   ∑ b ∈ t.divisors, if b ≤ W ∧ t / b ≤ W then (μ b : ℝ) * Λ (t / b) else 0
 
 /-- **Type II coefficient of Vaughan's identity.** For natural numbers $W$ and $m$,
-$c_W(m) = \sum_{b \mid m,\ b > W} \mu(b)$.
+$c_W(m) = \sum_{b \mid m,\ b > W} \mu(b)$, the sum running over the divisors $b$ of $m$.
+Mathlib's divisor set of $0$ is empty, so $c_W(0) = 0$ (rather than a sum over all $b > W$).
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 24,
-Vaughan's identity with $U = V = W$. -/
+Sources: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 24)][davenport1980multiplicative];
+[R. C. Vaughan, *Sommes trigonométriques sur les nombres premiers*][vaughan1977sommes]. This is the
+coefficient of Vaughan's identity with both cut-offs equal to $W$. -/
 noncomputable def vaughanTypeIICoeff (W m : ℕ) : ℝ :=
   ∑ b ∈ m.divisors, if W < b then (μ b : ℝ) else 0
 
@@ -194,7 +201,10 @@ $$\sum_{n \le y} f(n) \Lambda(n) = \sum_{n \le \min(W, y)} f(n) \Lambda(n)
 + \sum_{\substack{m > W,\ n > W \\ mn \le y}} c_W(m) \Lambda(n) f(m) f(n),$$
 with $a_W$ and $c_W$ the coefficients `vaughanTypeICoeff` and `vaughanTypeIICoeff`.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 24, display (4). -/
+Sources: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 24)][davenport1980multiplicative];
+[R. C. Vaughan, *Sommes trigonométriques sur les nombres premiers*][vaughan1977sommes]. Both
+cut-offs equal $W$ here. -/
 theorem sum_mul_vonMangoldt_eq_vaughan (f : ℕ → ℂ) (hf : ∀ m n, f (m * n) = f m * f n) {W : ℕ}
     (hW : 1 ≤ W)
     (y : ℕ) :
@@ -342,8 +352,8 @@ private lemma dsqMap_spec {m a b : ℕ} (ha : a ∣ m) (hb : b ∣ m) :
 /-- **Second moment of the divisor function.** For every natural number $M$,
 $\sum_{m \le M} d(m)^2 \le M (1 + \log M)^3$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28 (the bound
-$\sum_{m \le M} d(m)^2 \ll M (\log M)^3$). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]; the explicit constant is derived here. -/
 theorem sum_card_divisors_sq_le (M : ℕ) :
     ∑ m ∈ Finset.Ioc 0 M, ((m.divisors.card : ℝ)) ^ 2 ≤ M * (1 + Real.log M) ^ 3 := by
   set S := Finset.Icc 1 M

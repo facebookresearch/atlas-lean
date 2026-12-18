@@ -24,7 +24,9 @@ Vaughan's identity produces in $\sum_{n \le y} \chi(n) \Lambda(n)$: the initial 
 sum against $\mu(b) \log c$ (by partial summation and the Pólya–Vinogradov inequality) and the
 range $t \le W$ of the Type I sum, together with Chebyshev-type bounds for $\Lambda$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 28.
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 28)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -34,9 +36,11 @@ namespace MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov
 open ArithmeticFunction Finset
 open scoped ArithmeticFunction.Moebius
 
-/-- The logarithm is monotone on natural numbers, including at $0$ (where `Real.log 0 = 0`):
-if $n \le x$ then $\log n \le \log x$. -/
-private theorem log_natCast_le_log_natCast {n x : ℕ} (h : n ≤ x) : Real.log n ≤ Real.log x := by
+/-- **Monotonicity of the logarithm on natural numbers.** For natural numbers $n \le x$,
+$\log n \le \log x$, where $\log 0 = 0$ by Mathlib's convention.
+
+Source: derived here. -/
+theorem log_natCast_le_log_natCast {n x : ℕ} (h : n ≤ x) : Real.log n ≤ Real.log x := by
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · simpa using Real.log_natCast_nonneg x
   · exact Real.log_le_log (by exact_mod_cast hn) (by exact_mod_cast h)
@@ -60,8 +64,9 @@ private theorem sum_Ioc_ite_mul_le_eq {M : Type*} [AddCommMonoid M] (g : ℕ →
 then for every natural number $z$,
 $$\Bigl|\sum_{n \le z} \chi(n) \log n\Bigr| \le \log z \cdot \sqrt{q}\,(1 + \log q).$$
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28 (the treatment of
-the sum $S_2$, by partial summation and the Pólya–Vinogradov inequality). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]; the explicit bound is derived here by partial
+summation and the Pólya–Vinogradov inequality. -/
 theorem norm_sum_Ioc_mul_log_le {q : ℕ} (hq : 2 ≤ q) (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) (z : ℕ) :
     ‖∑ c ∈ Ioc 0 z, χ c * (Real.log c : ℂ)‖ ≤
@@ -95,7 +100,8 @@ theorem norm_sum_Ioc_mul_log_le {q : ℕ} (hq : 2 ≤ q) (χ : DirichletCharacte
 /-- **The first sum in Vaughan's identity.** For any Dirichlet character $\chi$ and natural numbers
 $W \le x$ and $y$, $\bigl|\sum_{n \le \min(W, y)} \chi(n) \Lambda(n)\bigr| \le W \log x$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28 (the sum $S_1$). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]; the explicit bound is derived here. -/
 theorem norm_vaughan_first_le (q : ℕ) (χ : DirichletCharacter ℂ q) {W x : ℕ} (hW : W ≤ x)
     (y : ℕ) : ‖∑ n ∈ Ioc 0 (min W y), χ n * (Λ n : ℂ)‖ ≤ W * Real.log x := by
   refine (norm_sum_le _ _).trans ?_
@@ -117,7 +123,8 @@ and $y \le x$, then
 $$\Bigl|\sum_{b \le W} \sum_{c,\ bc \le y} \mu(b) \chi(b) \chi(c) \log c\Bigr| \le
 W \log x \cdot \sqrt{q}\,(1 + \log q).$$
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28 (the sum $S_2$). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]; the explicit bound is derived here. -/
 theorem norm_vaughan_second_le {q : ℕ} (hq : 2 ≤ q) (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) {x y : ℕ} (hy : y ≤ x) (W : ℕ) :
     ‖∑ b ∈ Finset.Ioc 0 W, ∑ c ∈ Finset.Ioc 0 y,
@@ -150,8 +157,8 @@ $$\Bigl|\sum_{t \le W} \sum_{r,\ tr \le y} a_W(t) \chi(t) \chi(r)\Bigr| \le
 W \log x \cdot \sqrt{q}\,(1 + \log q),$$
 where $a_W$ is `vaughanTypeICoeff`.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28 (the sum $S_3$,
-range $t \le W$). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]; the explicit bound is derived here. -/
 theorem norm_vaughan_third_small_le {q : ℕ} (hq : 2 ≤ q) (χ : DirichletCharacter ℂ q)
     (hχ : χ.IsPrimitive) {x W : ℕ} (hW : W ≤ x) (y : ℕ) :
     ‖∑ t ∈ Finset.Ioc 0 W, ∑ r ∈ Finset.Ioc 0 y,
@@ -180,8 +187,9 @@ theorem norm_vaughan_third_small_le {q : ℕ} (hq : 2 ≤ q) (χ : DirichletChar
 /-- **Chebyshev's bound.** For every natural number $P$,
 $\psi(P) = \sum_{n \le P} \Lambda(n) \le 6P$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 7. -/
-private theorem sum_vonMangoldt_le (P : ℕ) : ∑ n ∈ Ioc 0 P, Λ n ≤ 6 * P := by
+Source: [T. M. Apostol, *Introduction to Analytic Number Theory*
+(Chapter 4)][apostol1976introduction]; the constant $6$ is derived here. -/
+theorem sum_vonMangoldt_le (P : ℕ) : ∑ n ∈ Ioc 0 P, Λ n ≤ 6 * P := by
   have h := Chebyshev.psi_le_const_mul_self (x := (P : ℝ)) (Nat.cast_nonneg P)
   simp only [Chebyshev.psi, Nat.floor_natCast] at h
   have h4 : Real.log 4 = 2 * Real.log 2 := by
@@ -192,8 +200,8 @@ private theorem sum_vonMangoldt_le (P : ℕ) : ∑ n ∈ Ioc 0 P, Λ n ≤ 6 * P
 
 /-- For natural numbers $P \le x$, $\sum_{n \le P} \Lambda(n)^2 \le 6 P \log x$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28 (the bound
-$\sum_{n \le N} \Lambda(n)^2 \ll N \log N$). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]; the explicit constant is derived here. -/
 theorem sum_vonMangoldt_sq_le {P x : ℕ} (hP : P ≤ x) :
     ∑ n ∈ Ioc 0 P, Λ n ^ 2 ≤ 6 * Real.log x * P := by
   calc ∑ n ∈ Ioc 0 P, Λ n ^ 2 ≤ ∑ n ∈ Ioc 0 P, Real.log x * Λ n := by

@@ -19,7 +19,9 @@ import Mathlib.Tactic
 The additive large sieve at the Farey fractions `b / q` with `q ≤ Q`, deduced from the weighted
 large sieve, both for sums over `n < N` and over an interval `M < n ≤ M + N`.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 27.
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 27)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -109,9 +111,10 @@ numbers `a n`,
 $$\sum_{q \le Q} \sum_{\substack{0 \le b < q \\ (b, q) = 1}}
 \Bigl|\sum_{n < N} a_n e(nb/q)\Bigr|^2 \le \Bigl(N + \frac{3Q^2}{2}\Bigr) \sum_{n < N} |a_n|^2,$$
 where `e(x) = exp(2πix)`. The Farey fractions `b / q` with `q ≤ Q` are `1 / (qQ)`-separated, so
-this follows from the weighted large sieve.
+the proof applies the weighted large sieve.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 27. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 27)][davenport1980multiplicative]; the constant $N + 3Q^2/2$ is derived here. -/
 theorem fareyLargeSieve (Q N : ℕ) (a : ℕ → ℂ) :
     ∑ q ∈ Finset.Icc 1 Q, ∑ b ∈ (Finset.range q).filter (fun b => Nat.Coprime b q),
       ‖∑ n ∈ Finset.range N, a n *
@@ -202,7 +205,8 @@ $$\sum_{q \le Q} \sum_{\substack{0 \le b < q \\ (b, q) = 1}}
 \Bigl|\sum_{M < n \le M + N} a_n e(nb/q)\Bigr|^2 \le \Bigl(N + \frac{3Q^2}{2}\Bigr)
 \sum_{M < n \le M + N} |a_n|^2.$$
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 27. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 27)][davenport1980multiplicative]; the constant $N + 3Q^2/2$ is derived here. -/
 theorem fareyLargeSieve_Ioc (Q M N : ℕ) (a : ℕ → ℂ) :
     ∑ q ∈ Finset.Icc 1 Q, ∑ b ∈ (Finset.range q).filter (fun b => Nat.Coprime b q),
       ‖∑ n ∈ Finset.Ioc M (M + N), a n *

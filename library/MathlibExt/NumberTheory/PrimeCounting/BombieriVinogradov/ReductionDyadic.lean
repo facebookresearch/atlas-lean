@@ -19,7 +19,9 @@ import Mathlib.Tactic
 /-!
 # Bombieri–Vinogradov: dyadic summation over moduli
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 28.
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 28)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -31,10 +33,11 @@ open Finset
 /-- **Dyadic summation over moduli.** Let $Q \ge 1$, $D \ge 1$, let $h \ge 0$ and
 $a, b, c \ge 0$, and suppose that
 $\sum_{d \le R} \frac{d}{\varphi(d)} h(d) \le a + bR + cR^2$ for every $1 \le R \le Q$. Then
-$$\sum_{D < d \le Q} \frac{h(d)}{\varphi(d)} \le \frac{4a}{D} + 2b (\log_2 Q + 1) + 8cQ.$$
+$$\sum_{D < d \le Q} \frac{h(d)}{\varphi(d)} \le \frac{4a}{D}
++ 2b \bigl(\lfloor \log_2 Q \rfloor + 1\bigr) + 8cQ.$$
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28 (the dyadic summation
-in the proof of the Bombieri–Vinogradov theorem). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]; the explicit constants are derived here. -/
 theorem sum_inv_totient_mul_le_dyadic {Q : ℕ} (hQ : 1 ≤ Q) {D : ℝ} (hD : 1 ≤ D) (h : ℕ → ℝ)
     (hh : ∀ d, 0 ≤ h d) {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c)
     (hK : ∀ R : ℕ, 1 ≤ R → R ≤ Q →

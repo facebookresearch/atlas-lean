@@ -27,8 +27,9 @@ over subsets of the prime factors of $k$ and using $\sqrt p \le p - 1$ for odd p
 $k/\varphi(k) \le \sum_{d \mid k} \sqrt 2/\sqrt d$. Exchanging the order of summation,
 $\sum_{k \le K} 1/\varphi(k) \le \sqrt 2\,(1 + \log K) \sum_{d \ge 1} d^{-3/2}$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 28 (the
-bound $\sum_{k \le K} 1/\varphi(k) \ll \log K$).
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 28)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -37,7 +38,8 @@ open Finset
 
 namespace MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov
 
-/-- For a prime $p$, $\sqrt p/(p-1) \le 1$ unless $p = 2$, where it equals $\sqrt 2$. -/
+/-- For a prime $p$, $\sqrt p/(p-1) \le 1$ if $p \ne 2$, and $\sqrt p/(p-1) \le \sqrt 2$ if
+$p = 2$. -/
 private theorem sqrt_div_pred_le {p : ℕ} (hp : p.Prime) :
     Real.sqrt p / ((p : ℝ) - 1) ≤ if p = 2 then Real.sqrt 2 else 1 := by
   by_cases h2 : p = 2
@@ -166,7 +168,9 @@ private theorem sum_filter_dvd_inv_le (K : ℕ) {d : ℕ} (hd : 1 ≤ d) :
 number $K$, $\sum_{1 \le k \le K} 1/\varphi(k) \le C (1 + \log K)$, where $\varphi$ is Euler's
 totient function.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]; the argument through $\sqrt p \le p - 1$ is
+derived here. -/
 theorem sum_inv_totient_le : ∃ C : ℝ, 0 < C ∧ ∀ K : ℕ,
     ∑ k ∈ Finset.Icc 1 K, (1 : ℝ) / k.totient ≤ C * (1 + Real.log K) := by
   set f : ℕ → ℝ := fun n => ((n : ℝ) ^ (3 / 2 : ℝ))⁻¹ with hf

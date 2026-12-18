@@ -25,14 +25,15 @@ import Mathlib.Data.Nat.Log
 /-!
 # The maximal large-sieve estimate for primes twisted by primitive characters
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 28,
-display (2).
-
 The proof applies Vaughan's identity to each primitive character $\chi$ modulo $q \ge 2$ with a
 parameter $W$ independent of $q$ and $\chi$, bounds the single sums by the Pólya–Vinogradov
 inequality (`TypeOne`), and averages the bilinear sums, cut into dyadic blocks whose ranges do not
 depend on the character, with the maximal bilinear large sieve; the modulus $q = 1$ is bounded
 by Chebyshev's estimate.
+
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 28)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -41,26 +42,6 @@ namespace MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov
 
 open ArithmeticFunction Finset
 open scoped ArithmeticFunction.Moebius
-
-/-- The logarithm is monotone on natural numbers, including at $0$ (where `Real.log 0 = 0`):
-if $n \le x$ then $\log n \le \log x$. -/
-private theorem log_natCast_le_log_natCast {n x : ℕ} (h : n ≤ x) : Real.log n ≤ Real.log x := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simpa using Real.log_natCast_nonneg x
-  · exact Real.log_le_log (by exact_mod_cast hn) (by exact_mod_cast h)
-
-/-- **Chebyshev's bound.** For every natural number $P$,
-$\psi(P) = \sum_{n \le P} \Lambda(n) \le 6P$.
-
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 7. -/
-private theorem sum_vonMangoldt_le (P : ℕ) : ∑ n ∈ Ioc 0 P, Λ n ≤ 6 * P := by
-  have h := Chebyshev.psi_le_const_mul_self (x := (P : ℝ)) (Nat.cast_nonneg P)
-  simp only [Chebyshev.psi, Nat.floor_natCast] at h
-  have h4 : Real.log 4 = 2 * Real.log 2 := by
-    rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.log_pow]; norm_num
-  have := Real.log_two_lt_d9
-  have hP : (0 : ℝ) ≤ P := Nat.cast_nonneg P
-  nlinarith
 
 
 /-! ### The choice of Vaughan's parameter -/
@@ -80,8 +61,8 @@ $$Q^{5/2} W \le 2R, \qquad Q x^{1/2} W \le 2R, \qquad Q^2 x^2 \le 2 R^2 W.$$
 One takes $W = \lfloor x^{1/3} \rfloor$ if $Q \le x^{1/3}$ and $W = \lfloor (x/Q)^{1/2} \rfloor$
 otherwise.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28 (the choice of
-$U = V$ in Vaughan's identity). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]; the explicit choice is derived here. -/
 private theorem exists_vaughan_parameter {Q x : ℕ} (hQ : 1 ≤ Q) (hQx : Q ≤ x) (hx : 2 ≤ x) :
     ∃ W : ℕ, 1 ≤ W ∧ W * W ≤ x ∧
       (Q : ℝ) ^ 2 * Real.sqrt Q * W ≤
@@ -282,7 +263,8 @@ private noncomputable def typeTwoBlock {q : ℕ} (χ : DirichletCharacter ℂ q)
 $W^2 \le 2^K W$, the part $W < t \le W^2$ of the third sum in Vaughan's identity is the sum of
 the Type I dyadic blocks `typeOneBlock χ W x y k` over $k < K$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28 (the sum $S_3$). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]. -/
 private theorem vaughan_third_large_eq {q : ℕ} (χ : DirichletCharacter ℂ q) {x y W K : ℕ}
     (hy : y ≤ x) (hW : 1 ≤ W) (hK : W * W ≤ 2 ^ K * W) :
     ∑ t ∈ Ioc W (W * W), ∑ r ∈ Ioc 0 y,
@@ -313,7 +295,8 @@ private theorem vaughan_third_large_eq {q : ℕ} (χ : DirichletCharacter ℂ q)
 $x/W \le 2^K W$, the fourth sum in Vaughan's identity is the sum of the Type II dyadic blocks
 `typeTwoBlock χ W x y k` over $k < K$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28 (the sum $S_4$). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]. -/
 private theorem vaughan_fourth_eq {q : ℕ} (χ : DirichletCharacter ℂ q) {x y W K : ℕ} (hy : y ≤ x)
     (hW : 1 ≤ W) (hWx : W * W ≤ x) (hK : x / W ≤ 2 ^ K * W) :
     ∑ m ∈ Ioc W y, ∑ n ∈ Ioc W y,
@@ -382,7 +365,8 @@ $$\sum_{q \le Q} \frac{q}{\varphi(q)} \sideset{}{^*}\sum_{\chi \bmod q}
 + x \log x$$
 for the $k$-th Type I block $B^I_k$ (`typeOneBlock`).
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28 (the sum $S_3$). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]. -/
 private theorem sum_norm_typeOne_block_le {C : ℝ} (hC : 0 < C) (hbil : BilinearMaximalBound C)
     {Q x W : ℕ} (hQ : 1 ≤ Q) (hQx : Q ≤ x) (hx : 2 ≤ x) (hW : 1 ≤ W) (hWx : W * W ≤ x)
     (Y : (q : ℕ) → DirichletCharacter ℂ q → ℕ) (hY : ∀ q χ, Y q χ ≤ x) (k : ℕ) :
@@ -453,7 +437,8 @@ $$\sum_{q \le Q} \frac{q}{\varphi(q)} \sideset{}{^*}\sum_{\chi \bmod q}
 x \bigl(x + 2Q^2 (W^2 + 2x/W) + 4Q^4\bigr)} + 6x (1 + \log x)^3$$
 for the $k$-th Type II block $B^{II}_k$ (`typeTwoBlock`).
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28 (the sum $S_4$). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]. -/
 private theorem sum_norm_typeTwo_block_le {C : ℝ} (hC : 0 < C) (hbil : BilinearMaximalBound C)
     {Q x W : ℕ} (hQ : 1 ≤ Q) (hQx : Q ≤ x) (hx : 2 ≤ x) (hW : 1 ≤ W) (hWx : W * W ≤ x)
     (Y : (q : ℕ) → DirichletCharacter ℂ q → ℕ) (hY : ∀ q χ, Y q χ ≤ x) (k : ℕ) :
@@ -701,8 +686,9 @@ C \bigl(x + x^{5/6} Q + x^{1/2} Q^2\bigr) (\log x)^4,$$
 where $\sum^*$ runs over the primitive characters modulo $q$ and $\Lambda$ is the von Mangoldt
 function.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 28, display (2), which
-takes the maximum over $y \le x$ inside the sum and has $(\log Qx)^4$. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 28)][davenport1980multiplicative]; this form, with a cut-off $Y(q, \chi)$ for each
+character, is derived here. -/
 theorem primitive_psi_maximal : ∃ C : ℝ, 0 < C ∧
     ∀ (Q x : ℕ), 1 ≤ Q → Q ≤ x → 2 ≤ x →
     ∀ (Y : (q : ℕ) → DirichletCharacter ℂ q → ℕ), (∀ q χ, Y q χ ≤ x) →

@@ -24,8 +24,9 @@ import Mathlib.Tactic
 The large sieve inequality for primitive Dirichlet characters, deduced from the additive large
 sieve over Farey fractions through Gauss sums.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 27,
-Theorem 4.
+## References
+
+* [H. Davenport, *Multiplicative Number Theory* (Chapter 27)][davenport1980multiplicative]
 -/
 
 @[expose] public section
@@ -37,10 +38,10 @@ namespace MathlibExt.NumberTheory.PrimeCounting.BombieriVinogradov
 /-- For a primitive Dirichlet character `χ` modulo `q` and every `n` modulo `q`,
 $$\chi(n)\,\tau(\bar\chi) = \sum_{b \bmod q} \bar\chi(b)\, e(nb/q),$$
 where `τ(χ⁻¹)` is the Gauss sum of `χ⁻¹` against the standard additive character
-`e(x / q) = exp(2πix/q)`. For `n` coprime to `q` this holds for every character; for the other
-`n` both sides vanish because `χ` is primitive.
+`e(x / q) = exp(2πix/q)`.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 9. -/
+Source: [H. L. Montgomery and R. C. Vaughan, *Multiplicative Number Theory I. Classical Theory*
+(Chapter 9)][montgomery2007multiplicative]. -/
 private theorem primitive_char_mul_gaussSum_inv {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (hχ : χ.IsPrimitive) (n : ZMod q) :
     χ n * gaussSum χ⁻¹ ZMod.stdAddChar = ∑ b, χ⁻¹ b * ZMod.stdAddChar (n * b) := by
@@ -54,7 +55,8 @@ complex numbers `a n`,
 $$\tau(\bar\chi) \sum_{n \in S} a_n \chi(n) = \sum_{b \bmod q} \bar\chi(b)\, S(b/q),
 \qquad S(b/q) = \sum_{n \in S} a_n e(nb/q).$$
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 27. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 27)][davenport1980multiplicative]. -/
 theorem primitive_charSum_mul_gaussSum_inv {q : ℕ} [NeZero q] {χ : DirichletCharacter ℂ q}
     (hχ : χ.IsPrimitive) (S : Finset ℕ) (a : ℕ → ℂ) :
     (∑ n ∈ S, a n * χ n) * gaussSum χ⁻¹ ZMod.stdAddChar =
@@ -71,7 +73,8 @@ open Classical in
 $$\sum_{\chi \bmod q} \Bigl|\sum_{b \bmod q} \bar\chi(b) F(b)\Bigr|^2
 = \varphi(q) \sum_{b \in (\mathbb{Z}/q\mathbb{Z})^\times} |F(b)|^2.$$
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 27. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 27)][davenport1980multiplicative]. -/
 theorem sum_norm_sq_twisted_eq (q : ℕ) [NeZero q] (F : ZMod q → ℂ) :
     ∑ χ : DirichletCharacter ℂ q, ‖∑ b, χ⁻¹ b * F b‖ ^ 2 =
       (q.totient : ℝ) * ∑ b with IsUnit b, ‖F b‖ ^ 2 := by
@@ -136,7 +139,8 @@ $$q \sideset{}{^*}\sum_{\chi \bmod q} \Bigl|\sum_{n \in S} a_n \chi(n)\Bigr|^2
 \Bigl|\sum_{n \in S} a_n e(nb/q)\Bigr|^2,$$
 where `∑*` runs over the primitive Dirichlet characters modulo `q` and `e(x) = exp(2πix)`.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Springer, 2000, Chapter 27. -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 27)][davenport1980multiplicative]. -/
 theorem primitive_charSum_sq_le (q : ℕ) [NeZero q] (S : Finset ℕ) (a : ℕ → ℂ) :
     (q : ℝ) * ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive, ‖∑ n ∈ S, a n * χ n‖ ^ 2 ≤
       (q.totient : ℝ) * ∑ b ∈ (Finset.range q).filter (fun b => Nat.Coprime b q),
@@ -187,8 +191,8 @@ $$\sum_{q \le Q} \frac{q}{\varphi(q)} \sideset{}{^*}\sum_{\chi \bmod q}
 \Bigl|\sum_{M < n \le M + N} a_n \chi(n)\Bigr|^2 \le (N + 2Q^2) \sum_{M < n \le M + N} |a_n|^2,$$
 where $\sum^*$ runs over the primitive Dirichlet characters modulo $q$.
 
-Source: H. Davenport, *Multiplicative Number Theory*, 3rd ed., Chapter 27, Theorem 4 (with the
-constant $N + Q^2$). -/
+Source: [H. Davenport, *Multiplicative Number Theory*
+(Chapter 27)][davenport1980multiplicative]; the constant $N + 2Q^2$ is derived here. -/
 theorem primitive_largeSieve (Q M N : ℕ) (a : ℕ → ℂ) :
     ∑ q ∈ Finset.Icc 1 Q, ((q : ℝ) / (q.totient : ℝ)) *
       ∑ χ : DirichletCharacter ℂ q with χ.IsPrimitive,
