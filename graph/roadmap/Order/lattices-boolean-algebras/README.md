@@ -11,6 +11,7 @@ Lattices and Boolean algebras, their representation theorems, and Boolean functi
 - [Modular lattice](modular-lattice.md)
 - [Complements in a bounded distributive lattice are unique](distributive-lattice-complement-unique.md)
 - [Meets distribute over existing joins in a Boolean algebra](meets-distribute-over-existing-joins.md)
+- [Prime ideal theorem for distributive lattices](prime-ideal-theorem-for-distributive-lattices.md)
 - [A lattice is distributive exactly when it has no sublattice $M_3$ or $N_5$](a-lattice-is-distributive-exactly-when-it-has-no-sublattice-m3-or-n5.md)
 - [A colored-graph criterion for finite congruence lattices](finite-congruence-lattice-colored-graph-criterion.md)
 - [Decision problems for modular lattices](decision-problems-for-modular-lattices/README.md)

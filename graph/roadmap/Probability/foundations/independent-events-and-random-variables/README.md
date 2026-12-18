@@ -14,3 +14,4 @@
 - [Expectation of a simple function on a box partition](expectation-of-a-finite-box-partition.md)
 - [Finite Independence Cross Ratio](forall-mul-eq-mul-iff-eq-marginal-mul-ma.md)
 - [Coordinates of a product of probability spaces are independent](i-indep-fun-infinite-pi.md)
+- [Independence of a doubly indexed family from independence within and across its rows](i-indep-fun-uncurry.md)

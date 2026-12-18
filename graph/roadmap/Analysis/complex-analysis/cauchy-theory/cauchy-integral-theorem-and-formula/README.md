@@ -12,3 +12,4 @@
 - [Cauchy's estimate for derivatives](cauchy-estimate-for-derivatives.md)
 - [Nonnegative Taylor coefficients place a modulus maximum at one](maximum-at-one-for-nonnegative-taylor-data.md)
 - [When the Poisson and Cauchy integrals of circle data agree](when-poisson-and-cauchy-integrals-reproduce-the-same-circle-data.md)
+- [Holomorphic parameter integrals with a local integrable majorant](holomorphic-integrals-with-local-measure-majorants.md)

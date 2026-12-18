@@ -67,12 +67,6 @@ private theorem exp_neg_mul_pow_le (k : ℕ) {y : ℝ} (hy : 0 ≤ y) :
 private theorem le_log_of_exp_le {x d : ℝ} (hd : exp x ≤ d) : x ≤ log d :=
   (log_exp x).symm.le.trans (log_le_log (exp_pos _) hd)
 
--- `√(exp x) = exp (x / 2)`.
-private theorem sqrt_exp_eq (x : ℝ) : √(exp x) = exp (x / 2) := by
-  rw [Real.sqrt_eq_iff_mul_self_eq (exp_pos _).le (exp_pos _).le, ← exp_add]
-  congr 1
-  ring
-
 -- The bound behind `h/U`: if `t ≥ 1`, `λ ≥ 1`, `z ≥ 0`, `λ t ≤ 16 z` and
 -- `z ≤ w`, then `t² e^{-w} λ ≤ 24576`.
 private theorem sq_mul_exp_neg_mul_le {t lam z w : ℝ} (ht : 1 ≤ t) (hlam : 1 ≤ lam) (hz : 0 ≤ z)
@@ -178,7 +172,8 @@ private theorem closing_items_ac {d m lam : ℝ} {h : ℕ} (hh : 1 ≤ h) (hm : 
   obtain ⟨t, a, z, ht1, htt, hd0, hLlam, hU, -, -, hz0, hz_a, hz_lam, -⟩ :=
     closing_setup hh hm hmh hlam hd
   have hL0 : 0 ≤ log d := le_trans (by positivity) hLlam
-  rw [hU, ← exp_log hd0, sqrt_exp_eq, ← htt, div_eq_mul_inv, div_eq_mul_inv, ← exp_neg, ← exp_neg]
+  rw [hU, ← exp_log hd0, ← Real.exp_half, ← htt, div_eq_mul_inv, div_eq_mul_inv,
+    ← exp_neg, ← exp_neg]
   exact ⟨⟨by positivity, sq_mul_exp_neg_mul_le ht1 (by linarith) hz0 hz_lam (by linarith)⟩,
     by positivity, sq_mul_exp_neg_half_le (by rw [htt]; exact hLlam) hL0⟩
 
@@ -193,7 +188,7 @@ private theorem closing_item_b (M : ℝ) {d m lam : ℝ} {h : ℕ} (hh : 1 ≤ h
     closing_setup hh hm hmh hlam hd
   have hh1 : (1 : ℝ) ≤ h := by exact_mod_cast hh
   have hL1 : lam ≤ log d := le_trans (le_mul_of_one_le_right (by linarith) hh1) hLlam
-  rw [hU, sqrt_exp_eq]
+  rw [hU, ← Real.exp_half]
   have hlogdM : |log (d * M / exp a)| + 3 ≤ 48 * t * z := by
     rw [show 48 * t * z = 3 * log d by rw [hLz]; ring]
     rcases eq_or_ne M 0 with hM | hM

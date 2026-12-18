@@ -48,7 +48,6 @@
 - [Diagonal Gaussian Spacing](diagonal-gaussian-spacing/README.md)
 - [Dimension Independent KLSBound](dimension-independent-klsbound/README.md)
 - [Ehrenfest Urn](ehrenfest-urn/README.md)
-- [Empirical Bernoulli KL](empirical-bernoulli-kl/README.md)
 - [Eulerian Hitting Time](eulerian-hitting-time/README.md)
 - [Even Batch Span Folded Inventory](even-batch-span-folded-inventory/README.md)
 - [Event Budget Schedule](event-budget-schedule/README.md)

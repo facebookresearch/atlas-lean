@@ -10,3 +10,4 @@
 - [Frobenius powers and roots of ideals](frobenius-powers-and-roots-of-ideals/README.md)
 - [Divided powers on ideals](divided-powers-on-ideals/README.md)
 - [Saturated powers of sums in tensor products](saturated-powers-of-sums-in-tensor-products/README.md)
+- [Two-absorbing ideals](two-absorbing-ideals/README.md)

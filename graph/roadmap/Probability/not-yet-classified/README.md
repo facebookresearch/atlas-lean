@@ -98,7 +98,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Diagonal Gaussian Spacing](part-17/diagonal-gaussian-spacing/README.md)
 - [Dimension Independent KLSBound](part-17/dimension-independent-klsbound/README.md)
 - [Ehrenfest Urn](part-17/ehrenfest-urn/README.md)
-- [Empirical Bernoulli KL](part-17/empirical-bernoulli-kl/README.md)
 - [Eulerian Hitting Time](part-17/eulerian-hitting-time/README.md)
 - [Even Batch Span Folded Inventory](part-17/even-batch-span-folded-inventory/README.md)
 - [Event Budget Schedule](part-17/event-budget-schedule/README.md)
