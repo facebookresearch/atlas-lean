@@ -18,8 +18,9 @@ public import CSLibExt.Logic.AssociativeNormalModalLogicIsAssociativeNormalIff
 /-!
 # Associative normal modal logic
 
-Algebraic semantics and effective translations between formulas and equations for the existing
-binary-diamond language and Boolean semigroups. Syntactic normality is defined in
+Equations, decidability on codes and effective translations between formulas and equations for
+the existing binary-diamond language and Boolean semigroups. Syntactic normality, the algebraic
+semantics in Boolean semigroups and the algebraic completeness theorem `mem_iff_varietyValid` are in
 `CSLibExt.Logic.AssociativeNormalModalLogicAk2IsLeast`.
 -/
 
@@ -28,36 +29,6 @@ binary-diamond language and Boolean semigroups. Syntactic normality is defined i
 namespace AssociativeModalLogic.Wanted
 
 open Cslib.Logic.Modal (Proposition)
-
-/-- **Term evaluation in a Boolean semigroup.** Interpret a formula as a term in an associative
-Boolean algebra with a normal operator. -/
-def algebraEval {A : Type} [BooleanAlgebra A] (B : BooleanSemigroup A) (v : ℕ → A) :
-    Formula ℕ → A
-  | .atom n => v n
-  | .false => ⊥
-  | .not φ => (algebraEval B v φ)ᶜ
-  | .or φ ψ => algebraEval B v φ ⊔ algebraEval B v ψ
-  | .triangle _ args => B.product (algebraEval B v (args false))
-      (algebraEval B v (args true))
-
-/-- **Validity in a Boolean semigroup.** An algebra validates a formula when its term interpretation
-is top under every valuation. -/
-def AlgebraValid {A : Type} [BooleanAlgebra A] (B : BooleanSemigroup A)
-    (φ : Formula ℕ) : Prop :=
-  ∀ v : ℕ → A, algebraEval B v φ = ⊤
-
-/-- **The variety of a logic.** The variety `V_L`: associative Boolean algebras with operators
-validating every formula of `L`. Its carriers, like the carriers in `K2` and `AK2`, range over
-universe zero. -/
-def InVariety (L : Set (Formula ℕ)) {A : Type} [BooleanAlgebra A]
-    (B : BooleanSemigroup A) : Prop :=
-  ∀ φ ∈ L, AlgebraValid B φ
-
-/-- **Validity in the variety of a logic.** Validity of a formula throughout the variety of
-associative BAOs validating `L`. -/
-def VarietyValid (L : Set (Formula ℕ)) (φ : Formula ℕ) : Prop :=
-  ∀ (A : Type) [BooleanAlgebra A] (B : BooleanSemigroup A),
-    InVariety L B → AlgebraValid B φ
 
 /-- **Equations.** An equation is a pair of terms in the Boolean-algebra-with-operator language.
 Truth and meet are derived from falsehood, complement, and join. -/
@@ -115,20 +86,6 @@ def powersetUnionFrame : Frame (Set ℕ) := Frame.ofRelation (fun x y z => x = y
 frame. -/
 def powersetUnionLogic : Set (Formula ℕ) :=
   {φ | φ.valid (Cslib.Logic.Modal.modelsOfFrame powersetUnionFrame)}
-
-/-- **Algebraic completeness of associative normal modal logics.** Every associative normal
-modal logic `L` is sound and complete for the variety `V_L` of associative Boolean algebras with
-operators validating it: `φ ∈ L` exactly when every such algebra (with carrier in universe zero)
-interprets `φ` as top under every valuation. No nontriviality condition is imposed on the
-algebras, so inconsistent logics are included.
-
-Source: S. B. Knudstorp, *Diamonds and dominoes: impossibility results for associative modal
-logics*, The Journal of Symbolic Logic (2026), pp. 1–26,
-https://doi.org/10.1017/jsl.2026.10256; the paragraph before Proposition 2.3 and the first item of
-Proposition 2.3, numbered as in
-https://arxiv.org/abs/2506.16366v2. -/
-theorem_wanted mem_iff_varietyValid (L : Set (Formula ℕ)) (hL : IsAssociativeNormal L)
-    (φ : Formula ℕ) : φ ∈ L ↔ VarietyValid L φ
 
 /-- **Effective translation between a logic and its equational theory.** For an associative
 normal modal logic `L`, the translations `φ ↦ (φ ≈ ⊤)` and `(s ≈ t) ↦ (s ↔ t)` are computable

@@ -74,7 +74,7 @@ public theorem contract_premises_satisfiable (k₁ kb k₂ s₀ e₀ T : ℝ)
       ∀ δ ∈ Set.Ioc 0 T,
         (Set.Icc (0 : ℝ) T).Nonempty ∧ (Set.Icc δ T).Nonempty) := by
   have hK : 0 < michaelisConstant k₁ kb k₂ := michaelisConstant_pos hk₁ hkb hk₂
-  have hκ : 0 < qssaKappa k₁ kb k₂ s₀ := qssaKappa_pos hk₁ hkb hk₂ hs₀
+  have hκ : 0 < qssaKappa k₁ kb k₂ s₀ := div_pos hK hs₀
   obtain ⟨S, hS, hS0, hSpos⟩ :=
     exists_reduced_solution (k₂ := 1 + qssaKappa k₁ kb k₂ s₀)
       (K := qssaKappa k₁ kb k₂ s₀) (s₀ := (1 : ℝ)) hκ one_pos

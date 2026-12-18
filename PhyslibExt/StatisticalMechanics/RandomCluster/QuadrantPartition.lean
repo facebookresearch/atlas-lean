@@ -1118,9 +1118,22 @@ lemma qp_summable_ratio (d : ℕ) (hd : 1 ≤ d) (I : ℕ → ℝ)
         apply mul_le_mul_of_nonneg_left _ hCtot0
         rw [inv_le_inv₀ hKj1pos h2jpos]; exact hKge
 
-/-- The additive doubling bound for `u = -log Z` of the free `q = 2` FK model along the doubling
-boxes `K_j = 2^{j+1} - 1`, in every dimension `d ≥ 1`. -/
-lemma qp_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (t : ℝ) : agl_AdditiveDoublingBound d t := by
+/-- **The additive doubling bound from box doubling.** Let `d ≥ 1` and let `u : ℕ → ℝ` satisfy
+the box doubling inequality `u (2K + 1) ≤ 2^d u K + I_K · (-log (1 - p))` of
+`qp_box_neglog_doubling` for every `K`, where `p = fsc_logistic t` and
+`I_K = (2^d + 2) · 2d |J_K|`. Then `u` satisfies the additive doubling bound along the doubling
+boxes `K_j = 2^{j+1} - 1`: the conclusion of `agl_AdditiveDoublingBound` with `u` in place of
+`-log Z`. -/
+lemma qp_additiveDoublingBound_of_box_doubling (d : ℕ) (hd : 1 ≤ d) (t : ℝ) (u : ℕ → ℝ)
+    (hu : ∀ K, u (2 * K + 1) ≤ (2 : ℝ) ^ d * u K
+      + ((2 * d * (qp_Jset d K).card + (2 ^ d + 1) * (2 * d * (qp_Jset d K).card) : ℕ) : ℝ)
+          * (-Real.log (1 - fsc_logistic t))) :
+    ∃ (I : ℕ → ℝ),
+      (∀ j, 0 ≤ I j)
+      ∧ Summable (fun j => I j / agl_E d (agl_K (j + 1)))
+      ∧ (∀ j, u (agl_K (j + 1))
+          ≤ (2 : ℝ) ^ d * u (agl_K j) + I j * (-Real.log (1 - fsc_logistic t)))
+      ∧ (∀ j, |(2 : ℝ) ^ d * agl_E d (agl_K j) - agl_E d (agl_K (j + 1))| ≤ I j) := by
   set c := -Real.log (1 - fsc_logistic t) with hc
   have hp0 : (0 : ℝ) < fsc_logistic t := fsc_logistic_pos t
   have hp1 : fsc_logistic t < 1 := fsc_logistic_lt_one t
@@ -1167,14 +1180,13 @@ lemma qp_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (t : ℝ) : agl_Additive
       rw [agl_E, agl_E]; linarith [h]
     rw [hI]; linarith [hNb, hGb]
   · intro j
-    have hdbl := qp_box_neglog_doubling d (agl_K j) t
-    rw [show agl_ambientNegLogZ d t (agl_K (j + 1)) = agl_ambientNegLogZ d t (2 * agl_K j + 1) from
-      by rw [agl_K_succ]]
+    have hdbl := hu (agl_K j)
+    rw [show u (agl_K (j + 1)) = u (2 * agl_K j + 1) from by rw [agl_K_succ]]
     have hge : N j * c ≤ I j * c := by
       rw [hI]; apply mul_le_mul_of_nonneg_right _ hc0; linarith [hGnn j]
-    calc agl_ambientNegLogZ d t (2 * agl_K j + 1)
-        ≤ (2 : ℝ) ^ d * agl_ambientNegLogZ d t (agl_K j) + N j * c := hdbl
-      _ ≤ (2 : ℝ) ^ d * agl_ambientNegLogZ d t (agl_K j) + I j * c := by linarith
+    calc u (2 * agl_K j + 1)
+        ≤ (2 : ℝ) ^ d * u (agl_K j) + N j * c := hdbl
+      _ ≤ (2 : ℝ) ^ d * u (agl_K j) + I j * c := by linarith
   · intro j
     have hGval : G j = agl_E d (agl_K (j + 1)) - (2 : ℝ) ^ d * agl_E d (agl_K j) := rfl
     rw [abs_of_nonpos (by have := hGnn j; rw [hGval] at this; linarith)]
@@ -1182,6 +1194,12 @@ lemma qp_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (t : ℝ) : agl_Additive
     have hGeq : -((2 : ℝ) ^ d * agl_E d (agl_K j) - agl_E d (agl_K (j + 1))) = G j := by
       rw [hGval]; ring
     rw [hGeq]; linarith
+
+/-- The additive doubling bound for `u = -log Z` of the free `q = 2` FK model along the doubling
+boxes `K_j = 2^{j+1} - 1`, in every dimension `d ≥ 1`. -/
+lemma qp_additiveDoublingBound (d : ℕ) (hd : 1 ≤ d) (t : ℝ) : agl_AdditiveDoublingBound d t :=
+  qp_additiveDoublingBound_of_box_doubling d hd t (agl_ambientNegLogZ d t) fun K =>
+    qp_box_neglog_doubling d K t
 
 /-- The box Fekete data for the free `q = 2` FK model from a uniform bound on `u / |E|` along
 doubling boxes and an oscillation bound between general and doubling boxes. -/
