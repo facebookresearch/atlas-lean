@@ -1,5 +1,6 @@
 # Adic completion
 
+- [Artin–Rees and Krull intersection](artin-rees-and-krull-intersection/README.md)
 - [Fontaine's lemma on log(1 - β)](fontaine-s-lemma-on-log-1/README.md)
 - [Functoriality of adic completions](functoriality-of-adic-completions/README.md)
 - [Kernels of evaluation maps out of adic completions](kernels-of-evaluation-maps-out-of-adic-completio/README.md)
@@ -10,10 +11,12 @@
 - [Adic completion preserves Krull dimension at least two](two-le-ring-krull-dim-adic-completion-of.md)
 - [Finite modules over a complete Noetherian ring are complete](of-module-finite.md)
 - [Finite local extensions of adically complete rings are complete](is-adic-complete-of-module-finite.md)
+- [Maximal ideals and residue fields in completions](maximal-ideals-and-residue-fields-in-completions/README.md)
 - [Adic completeness at a nilpotent ideal](of-is-nilpotent.md)
 - [Adic completion of a Noetherian ring is Noetherian](is-noetherian-ring-of-is-noetherian-ring.md)
 - [Adic completeness of multivariate power series](is-adic-complete-maximal-ideal.md)
 - [Adically complete modules](adically-complete-module.md)
+- [Cauchy representatives for adic completion](cauchy-representatives-for-adic-completion/README.md)
 - [The adic completion of a Noetherian ring is flat over the ring](completion-flat.md)
 - [Cohen ring](cohen-ring.md)
 - [Cohen structure theorem](cohen-structure-theorem.md)
