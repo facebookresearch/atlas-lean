@@ -21,7 +21,8 @@ with $m(0) = 0$, central pressure $P(0) = p_c > 0$, energy density $\varepsilon$
 
 ## Depends on
 
-None.
+
+- [Matched core equations of state with a sound-speed bound](matched-core-equation-of-state.md)
 
 ## Proof depends on
 
@@ -29,16 +30,13 @@ None.
 
 ## Expansion
 
-Part 1 is the main result of the cited review: local existence and uniqueness at a regular centre is its Theorem 2; Theorem 3 excludes an infinite radius when $\gamma_1 > 4/3$; and Theorem 4 gives $2m/r < 8/9$, which excludes the denominator vanishing before the surface. The low-density condition is $\gamma_1 > 4/3$, that is, polytropic index below $3$ near the surface. The Newtonian finite-radius criterion for polytropes, index below $5$, is not what that source proves in general relativity, and this page does not claim it.
+- **Finite-radius equilibrium (part 1).** The proof separates local existence and uniqueness at a regular center (Chavez Nambo and Sarbach, Theorem 2), exclusion of infinite radius under the low-density hypothesis (Theorem 3), and the interior compactness bound $2Gm/(rc^2)<8/9$, which keeps the TOV denominator from vanishing before the surface (Theorem 4). The low-density threshold $\gamma_1>4/3$ corresponds to a polytropic index below $3$; the Newtonian threshold of index below $5$ is not the relativistic result.
+- **Mass bound (part 2).** The linked definition specifies the envelope relation, matching density, and core derivative constraints. A uniform bound still requires a theorem specifying the admissible equations of state and central pressures, and explaining how the bound depends on the matching data. Finite radius at each central pressure does not by itself bound the masses uniformly. The $3.2$ solar-mass value reported by Rhoades and Ruffini pertains to their matching assumptions, not to all of $\mathcal E$.
+- **Attainment (part 3).** For a fixed equation of state, a finite supremum need not be achieved. A continuity argument for $M(p_c)$ also needs control at the endpoints of the admissible pressure range before it can establish an interior maximizer.
+- **Radial stability (part 4).** The radial pulsation operator and its center and surface boundary conditions must be specified. A turning-point theorem for the chosen family is needed to relate changes in the number of unstable modes to extrema of the mass curve.
+- **TOV equations.** Derive the equilibrium equations from the static, spherically symmetric Einstein equations with a perfect-fluid source.
 
-Finite radius for each central pressure does not give a mass bound uniform over central pressures or equations of state. The other three questions require different results:
-
-- **Mass bound (part 2).** A bound over a class of equations of state must specify the low-density relation, matching density and constraints above it. Rhoades and Ruffini report $3.2$ solar masses for their matching assumptions, using general relativity, causality and Le Chatelier's principle. That value is not a universal constant for the class $\mathcal E$.
-- **Attainment (part 3).** A finite supremum need not be attained. One approach studies continuity of $M(p_c)$ and its behavior at the endpoints of the admissible pressure range, to decide whether the largest mass occurs in the interior.
-- **Radial stability (part 4).** The radial pulsation problem needs a differential operator and boundary conditions at the centre and surface. Relating its unstable modes to turning points requires a theorem for that family of equilibria; a mass curve alone does not determine stability.
-- **TOV equations.** A derivation of the equilibrium model starts from the static, spherically symmetric Einstein equations with a perfect fluid.
-
-The Chandrasekhar mass of an ideal white dwarf is the Newtonian, electron-supported analogue of the question, recorded here as context rather than as a dependency. The numerical maximum mass of real neutron stars depends on the equation of state of dense matter, which is not settled; the cited lecture notes give a probable range of 2 to 3 solar masses.
+The Chandrasekhar mass of an ideal white dwarf is a Newtonian, electron-supported analogue, not a dependency. The maximum mass of real neutron stars depends on the dense-matter equation of state; the cited lecture notes give a probable range of 2 to 3 solar masses.
 
 ## Sources
 

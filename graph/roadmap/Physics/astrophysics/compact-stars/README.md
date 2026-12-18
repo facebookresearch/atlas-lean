@@ -6,3 +6,4 @@ Neutron-star models distinguish finite-radius equilibrium from the separate ques
 - [Chandrasekhar mass of an ideal white dwarf](chandrasekhar-mass.md)
 - [Finite-radius neutron-star models and the maximum-mass problem](neutron-star-maximum-mass.md)
 - [Free Surface Model](free-surface-model.md)
+- [Matched core equations of state with a sound-speed bound](matched-core-equation-of-state.md)
