@@ -1,6 +1,6 @@
 # Testing commutation of spectral measures on the same Borel set
 
-Let $A,B$ be self-adjoint operators on a separable complex Hilbert space, with spectral measures $P,Q$. They need not be bounded. Then the following conditions are equivalent:
+Let $A,B$ be self-adjoint operators on a separable complex Hilbert space, with spectral measures $P,Q$: the projection-valued measures with $A=\int\lambda\,dP_\lambda$ and $B=\int\lambda\,dQ_\lambda$. They need not be bounded. Then the following conditions are equivalent:
 
 1. $P(E)Q(E)=Q(E)P(E)$ for every Borel set $E\subseteq\mathbb R$.
 2. $P(E)Q(F)=Q(F)P(E)$ for **every pair** of Borel sets $E,F$.
@@ -12,6 +12,9 @@ In this case each $Q(F)$ and its complement preserve $D(A)$ and commute with $A$
 
 - [Projection-valued measures on a Hilbert space](../projection-valued-measures.md): the values are orthogonal projections, additive on disjoint sets and multiplicative under intersection.
 - [Spectral integration against a projection-valued measure](../spectral-integration-against-a-pvm.md): the spectral integral agrees with the projection on an indicator. For unbounded real functions its maximal domain is given by square integrability against the vector spectral measure.
+- [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md), for possibly unbounded self-adjoint operators and their domains.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../unbounded-self-adjoint-and-trace-class-operators.md), for the spectral measures of $A,B$ and the bounded Borel calculus $f(A)$, $g(B)$.
+- [Reducing subspace of a partially defined operator](../spectrum-of-self-adjoint-operators/reducing-subspace-of-a-partially-defined-operator.md), for the reducing conclusion.
 
 ## Proof depends on
 
