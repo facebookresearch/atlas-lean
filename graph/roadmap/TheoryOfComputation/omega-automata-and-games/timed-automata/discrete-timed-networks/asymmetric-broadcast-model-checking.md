@@ -19,7 +19,7 @@ None.
 
 ## Expansion
 
-The source cites both facts from Esparza, Finkel and Mayr, *On the verification of broadcast protocols*, Proceedings of the 14th Symposium on Logic in Computer Science (LICS 1999), pp. 352–359, its reference [EFM99] (not read; unverified), and gives no proof. A good expansion reads that paper and links pages for the two results the source takes from it, in that paper's own model, and for their translation to the sets of executions of RBA-systems used here. The graph already states, for broadcast protocols, that [repeated coverability is undecidable](../../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/broadcast-networks/repeated-coverability-in-broadcast-networks.md), also credited to Esparza, Finkel and Mayr.
+The source cites both facts from Esparza, Finkel and Mayr, *On the verification of broadcast protocols*, Proceedings of the 14th Symposium on Logic in Computer Science (LICS 1999), pp. 352–359, its reference [EFM99] (not read; unverified), and gives no proof. A good expansion reads that paper and links pages for the two results the source takes from it, in that paper's own model, and for their translation to the sets of executions of RBA-systems used here. The graph already states, for broadcast protocols, that [repeated coverability is undecidable](../../../../ComputerScience/concurrent-systems-and-protocols/distributed-execution-models/broadcast-networks/repeated-coverability-for-unrestricted-protocols.md), also credited to Esparza, Finkel and Mayr.
 
 ## Sources
 
