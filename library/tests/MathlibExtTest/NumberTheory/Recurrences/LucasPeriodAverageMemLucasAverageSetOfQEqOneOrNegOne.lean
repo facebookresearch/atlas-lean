@@ -19,7 +19,8 @@ import Mathlib.Tactic.NormNum.Prime
 For `Q = 1`, the pairs with `P = 5`, `7`, `9`, `12` and `4` exercise every clause of
 `mem_lucasAverageSet_of_q_eq_one`, both signs of `P ≡ ±1 (mod 6)` included. For `Q = -1`, the
 pairs with `P = 1`, `3`, `10` and `6` exercise every clause of
-`mem_lucasAverageSet_of_q_eq_neg_one`.
+`mem_lucasAverageSet_of_q_eq_neg_one`, and `mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr` is
+applied at `t = 1`, which the wanted statement excludes.
 -/
 
 namespace MathlibExtTest.NumberTheory.Recurrences
@@ -149,6 +150,19 @@ example : 20 ∈ lucasAverageSet m6 ∧ lucasAllAveragesIntegral m6 20 :=
     (fun ℓ hℓ h => by obtain rfl := eq_of_dvd_prime (by norm_num) hℓ h; decide)
     (fun ℓ hℓ h => by
       obtain rfl := eq_of_dvd_prime (by norm_num) hℓ h; decide) 0 0).2.2.2 (by decide)
+
+-- The general form at `t = 1`: `2 ^ 3 · 3` for the Fibonacci sequence and `2 ^ 2` for `P = 6`.
+example : 24 ∈ lucasAverageSet m1 ∧ lucasAllAveragesIntegral m1 24 :=
+  (mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr m1 rfl 1
+    (fun ℓ hℓ h => absurd (Nat.le_of_dvd one_pos h) (by have := hℓ.two_le; omega))
+    (fun ℓ hℓ h => absurd (Nat.le_of_dvd one_pos h) (by have := hℓ.two_le; omega)) 0 0).1
+    (Or.inl (by decide))
+
+example : 4 ∈ lucasAverageSet m6 ∧ lucasAllAveragesIntegral m6 4 :=
+  (mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr m6 rfl 1
+    (fun ℓ hℓ h => absurd (Nat.le_of_dvd one_pos h) (by have := hℓ.two_le; omega))
+    (fun ℓ hℓ h => absurd (Nat.le_of_dvd one_pos h) (by have := hℓ.two_le; omega)) 0 0).2.2.2
+    (by decide)
 
 end LucasPeriodAverageMemLucasAverageSetOfQEqOneOrNegOne
 end MathlibExtTest.NumberTheory.Recurrences

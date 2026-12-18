@@ -31,7 +31,8 @@ import Mathlib.Tactic.Ring
 For the Lucas sequence `U` with parameters `(P, Q)` and `Q = 1` or `Q = -1`, this module proves
 that explicit moduli lie in the average set `S'(U)` and have integral averages:
 `mem_lucasAverageSet_of_q_eq_one` for `Q = 1` and `mem_lucasAverageSet_of_q_eq_neg_one` for
-`Q = -1`.
+`Q = -1`. The latter keeps the hypothesis `t ≠ 1` of its wanted statement; it is derived from
+`mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr`, which also covers `t = 1`.
 
 ## Implementation notes
 
@@ -87,8 +88,7 @@ private theorem sum_Icc_add (f : ℕ → ℤ) (a b : ℕ) :
   | zero => simp
   | succ b ih =>
     rw [← Nat.add_assoc, Finset.sum_Icc_succ_top (by omega), ih,
-      Finset.sum_Icc_succ_top (by omega)]
-    ring
+      Finset.sum_Icc_succ_top (by omega), add_assoc, Nat.add_assoc]
 
 -- The sum of the first `g N` terms, as `g` blocks of `N` terms.
 private theorem sum_Icc_mul_eq (w : ℕ → ℤ)
@@ -866,27 +866,28 @@ private theorem exists_three_pow_dvd_not_dvd (P : ℤ) (hP : P ≡ 3 [ZMOD 6]) :
         ((3 ^ (P.natAbs.factorization 3 + 1) : ℕ) : ℤ) by push_cast; rfl, Int.natCast_dvd]
     exact Nat.pow_succ_factorization_not_dvd hP0 Nat.prime_three
 
-/-- **Integral averages for $U(P, -1)$.** Let $U = U(P, Q)$ be a Lucas sequence with $Q = -1$,
-so that its discriminant is $D = P^2 + 4$, and let $\pi_U(n)$ be the least period of $U$ modulo
-$n$. Call a natural number $n$ good if $n$ lies in the set $S'(U)$ of positive integers $n$
-coprime to $Q$ with $\pi_U(n) \mid n$ and $n \mid U_1 + \dots + U_n$, and every integer sequence
-$w$ with $w_{k+2} = P w_{k+1} + w_k$ for all $k$ satisfies $n \mid w_1 + \dots + w_n$. Let
-$t \ne 1$ be a natural number all of whose prime factors are at least $5$ and divide $D$, and let
-$i, j \ge 0$.
+/-- **Integral averages for $U(P, -1)$, with $t = 1$ allowed.** Let $U = U(P, Q)$ be a Lucas
+sequence with $Q = -1$, so that its discriminant is $D = P^2 + 4$, and let $\pi_U(n)$ be the least
+period of $U$ modulo $n$. Call a natural number $n$ good if $n$ lies in the set $S'(U)$ of positive
+integers $n$ coprime to $Q$ with $\pi_U(n) \mid n$ and $n \mid U_1 + \dots + U_n$, and every
+integer sequence $w$ with $w_{k+2} = P w_{k+1} + w_k$ for all $k$ satisfies
+$n \mid w_1 + \dots + w_n$. Let $t$ be a natural number all of whose prime factors are at least
+$5$ and divide $D$, and let $i, j \ge 0$.
 (i) If $P \equiv \pm 1 \pmod 6$, then $2^{i+3} 3^{j+1} t$ is good.
 (ii) If $P \equiv 3 \pmod 6$, then $2^{i+1} 3^{j+1}$ and $2^{i+2} 3^{j+1} t$ are good.
 (iii) If $P \equiv \pm 2 \pmod{12}$, then $2^{i+2} t$ and $2^{i+3} 3^{j+1} t$ are good.
 (iv) If $P \equiv 6 \pmod{12}$, then $2^{i+2} 3^j t$ is good.
 
 In the paper's notation $W(n + 2) = a W(n + 1) + b W(n)$ one has $a = P$ and $b = -Q = 1$, and
-the paper's $q$ is $t$. The paper's conditions $n > 1$ and $\operatorname{rad}(n) \mid 6 D$
-follow from the displayed forms.
+the paper's $q$ is $t$. The paper's condition $Q(q) \ge 5$ on the least prime factor $Q(q)$ of
+$q$ holds for $q = 1$ by its convention $Q(1) = \infty$, so $t = 1$ is included. The paper's
+conditions $n > 1$ and $\operatorname{rad}(n) \mid 6 D$ follow from the displayed forms.
 
 Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
 Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Corollary 2.5
 (`integers-2024-A36-cor-2-5`). -/
-public theorem mem_lucasAverageSet_of_q_eq_neg_one (params : LucasSequenceParams)
-    (hq : params.q = -1) (t : ℕ) (ht1 : t ≠ 1) (ht5 : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → 5 ≤ ℓ)
+public theorem mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr (params : LucasSequenceParams)
+    (hq : params.q = -1) (t : ℕ) (ht5 : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → 5 ≤ ℓ)
     (htD : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p ^ 2 + 4) (i j : ℕ) :
     ((params.p ≡ 1 [ZMOD 6] ∨ params.p ≡ -1 [ZMOD 6]) →
       2 ^ (i + 3) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
@@ -1044,6 +1045,50 @@ public theorem mem_lucasAverageSet_of_q_eq_neg_one (params : LucasSequenceParams
       exact (Int.natCast_dvd_natCast.mpr hpk').trans
         (dvd_sum_of_mem_lucasAverageSet params _ _ hm
           (by rw [Nat.mul_assoc]; exact dvd_mul_right _ _) w hw)
+
+-- The hypothesis `ht1 : t ≠ 1` keeps the statement of the wanted declaration; the proof does
+-- not use it, and `mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr` also covers `t = 1`.
+set_option linter.unusedVariables false in
+/-- **Integral averages for $U(P, -1)$.** Let $U = U(P, Q)$ be a Lucas sequence with $Q = -1$,
+so that its discriminant is $D = P^2 + 4$, and let $\pi_U(n)$ be the least period of $U$ modulo
+$n$. Call a natural number $n$ good if $n$ lies in the set $S'(U)$ of positive integers $n$
+coprime to $Q$ with $\pi_U(n) \mid n$ and $n \mid U_1 + \dots + U_n$, and every integer sequence
+$w$ with $w_{k+2} = P w_{k+1} + w_k$ for all $k$ satisfies $n \mid w_1 + \dots + w_n$. Let
+$t \ne 1$ be a natural number all of whose prime factors are at least $5$ and divide $D$, and let
+$i, j \ge 0$.
+(i) If $P \equiv \pm 1 \pmod 6$, then $2^{i+3} 3^{j+1} t$ is good.
+(ii) If $P \equiv 3 \pmod 6$, then $2^{i+1} 3^{j+1}$ and $2^{i+2} 3^{j+1} t$ are good.
+(iii) If $P \equiv \pm 2 \pmod{12}$, then $2^{i+2} t$ and $2^{i+3} 3^{j+1} t$ are good.
+(iv) If $P \equiv 6 \pmod{12}$, then $2^{i+2} 3^j t$ is good.
+
+In the paper's notation $W(n + 2) = a W(n + 1) + b W(n)$ one has $a = P$ and $b = -Q = 1$, and
+the paper's $q$ is $t$. The paper's conditions $n > 1$ and $\operatorname{rad}(n) \mid 6 D$
+follow from the displayed forms.
+
+Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
+Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Corollary 2.5
+(`integers-2024-A36-cor-2-5`). -/
+@[nolint unusedArguments]
+public theorem mem_lucasAverageSet_of_q_eq_neg_one (params : LucasSequenceParams)
+    (hq : params.q = -1) (t : ℕ) (ht1 : t ≠ 1) (ht5 : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → 5 ≤ ℓ)
+    (htD : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ t → (ℓ : ℤ) ∣ params.p ^ 2 + 4) (i j : ℕ) :
+    ((params.p ≡ 1 [ZMOD 6] ∨ params.p ≡ -1 [ZMOD 6]) →
+      2 ^ (i + 3) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
+      lucasAllAveragesIntegral params (2 ^ (i + 3) * 3 ^ (j + 1) * t)) ∧
+    (params.p ≡ 3 [ZMOD 6] →
+      2 ^ (i + 1) * 3 ^ (j + 1) ∈ lucasAverageSet params ∧
+      lucasAllAveragesIntegral params (2 ^ (i + 1) * 3 ^ (j + 1)) ∧
+      2 ^ (i + 2) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
+      lucasAllAveragesIntegral params (2 ^ (i + 2) * 3 ^ (j + 1) * t)) ∧
+    ((params.p ≡ 2 [ZMOD 12] ∨ params.p ≡ -2 [ZMOD 12]) →
+      2 ^ (i + 2) * t ∈ lucasAverageSet params ∧
+      lucasAllAveragesIntegral params (2 ^ (i + 2) * t) ∧
+      2 ^ (i + 3) * 3 ^ (j + 1) * t ∈ lucasAverageSet params ∧
+      lucasAllAveragesIntegral params (2 ^ (i + 3) * 3 ^ (j + 1) * t)) ∧
+    (params.p ≡ 6 [ZMOD 12] →
+      2 ^ (i + 2) * 3 ^ j * t ∈ lucasAverageSet params ∧
+      lucasAllAveragesIntegral params (2 ^ (i + 2) * 3 ^ j * t)) :=
+  mem_lucasAverageSet_of_q_eq_neg_one_of_dvd_discr params hq t ht5 htD i j
 
 end QEqNegOne
 
