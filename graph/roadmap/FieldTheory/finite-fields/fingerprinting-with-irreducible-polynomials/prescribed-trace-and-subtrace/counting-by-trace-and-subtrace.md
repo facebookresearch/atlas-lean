@@ -31,6 +31,7 @@ The divisor sums are over positive integers. The shift $s+t^2$ is computed in $\
 - [The Galois field with pⁿ elements](../../finite-field-existence.md) supplies the fields used here; for $\mathbb F_{q^r}/\mathbb F_q$, the first $r$ powers of $z\mapsto z^q$, starting at the identity, give the Galois automorphisms (`FiniteField.bijective_frobeniusAlgEquivOfAlgebraic_pow`).
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) supplies the coefficients of a polynomial, here with coefficient field $\mathbb F_q$.
 - The [Möbius function](../../../../NumberTheory/arithmetic-functions/multiplicative-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md) gives the signed weights $\mu(d)$.
+- [Monic irreducible polynomials](../../../../NumberTheory/function-fields/prime-factors-of-given-multiplicity-in-h-free-po/monic-irreducible.md) gives the class of polynomials counted here, restricted by degree and by their coefficients at $X^{n-1}$ and $X^{n-2}$.
 
 ## Proof depends on
 
