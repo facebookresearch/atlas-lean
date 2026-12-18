@@ -1,8 +1,9 @@
 # KT add-half prediction rule
 
-After $n$ binary symbols, the probability assigned to
-an additional symbol $b$ is the probability of the history times $(t_b+1/2)/(n+1)$, where
-$t_b$ counts the earlier copies of $b$.
+For a binary word $x$ of length $n$, let $t_b$ count the
+occurrences of the bit $b$ in $x$. Under the KT assignment, the conditional probability of $b$
+after $x$ is $(t_b+1/2)/(n+1)$. The probability of the extended word $xb$ is the probability of
+$x$ times this factor.
 
 ## Sources
 
