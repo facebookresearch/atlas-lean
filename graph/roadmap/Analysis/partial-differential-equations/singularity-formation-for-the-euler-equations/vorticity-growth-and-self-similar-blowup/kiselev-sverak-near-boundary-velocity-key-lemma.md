@@ -45,9 +45,9 @@ on their stated domains.
 
 ## Expansion
 
-- Prove that for $x \in D_1^\gamma$ (respectively $D_2^\gamma$), the contribution of the half-disk Biot–Savart kernel over $D^+ \setminus Q(x_1, x_2)$ to the velocity $u(x, t)$ has magnitude at most $C(\gamma) |x| \|\omega\|_{L^\infty}$ (Kiselev and Šverák, 2014, arXiv:1310.4799v5, Section 3, proof of Lemma 3.1, pp. 7–8).
+- Prove that for $x \in D_1^\gamma$ (respectively $D_2^\gamma$), the contribution of the half-disk Biot–Savart kernel over $D^+ \setminus Q(x_1, x_2)$ to the velocity $u(x, t)$ has magnitude at most $C(\gamma) |x| \|\omega\|_{L^\infty}$ (Kiselev and Šverák, 2014, Section 3, proof of Lemma 3.1, pp. 1212–1213).
 
 ## Sources
 
 - A. Kiselev and V. Šverák, *Small scale creation for solutions of the incompressible two-dimensional Euler equation*, Ann. of Math. (2) 180(3) (2014), 1205–1220, Section 3, Lemma 3.1, the two component velocity estimates, [DOI:10.4007/annals.2014.180.3.9](https://doi.org/10.4007/annals.2014.180.3.9).
-- arXiv:1310.4799v5 (2014), read; published as A. Kiselev and V. Šverák, "Small scale creation for solutions of the incompressible two-dimensional Euler equation", *Annals of Mathematics* (2) 180(3) (2014), 1205–1220, doi:10.4007/annals.2014.180.3.9.
+- Read in the published version (*Annals of Mathematics* 180 (2014), 1205–1220, the journal's PDF); step locators are its printed pages.
