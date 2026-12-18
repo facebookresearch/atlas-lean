@@ -30,7 +30,7 @@ Simpson's rule approximates $\int_a^b f(x)\,dx$ by
 $\frac{b - a}{6}\bigl(f(a) + 4 f(c) + f(b)\bigr)$, where $c = (a + b)/2$ is the midpoint of
 $[a, b]$. For $a < b$ and $f$ with four continuous derivatives on $[a, b]$, its error is
 $-\frac{1}{90}\bigl(\frac{b - a}{2}\bigr)^5 f^{(4)}(\xi)$ for some $\xi$ strictly between $a$ and
-$b$, and the rule is exact for polynomials of degree at most $3$.
+$b$, and the rule integrates every polynomial of degree at most $3$ exactly.
 
 ## Main definitions
 
@@ -273,9 +273,8 @@ theorem simpson_eval (hab : a ≤ b) (f : ℝ → ℝ) :
     Matrix.cons_val_two, Matrix.head_cons, Matrix.tail_cons]
   ring
 
-/-- **Simpson's rule is exact for polynomials of degree at most three.** For $a < b$ and every real
-polynomial $p$ of degree at most $3$, Simpson's rule on $[a, b]$ gives $\int_a^b p(x)\,dx$
-exactly.
+/-- **Exactness of Simpson's rule up to degree three.** For $a < b$ and every real polynomial $p$
+of degree at most $3$, Simpson's rule on $[a, b]$ gives $\int_a^b p(x)\,dx$ exactly.
 
 Source: [D. Levy, *Introduction to Numerical Analysis* (§6.5.1, p. 113)][levy2021numerical]. -/
 theorem simpson_exactUpTo_three (hab : a < b) :
