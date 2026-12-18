@@ -1,9 +1,10 @@
 # Wedge sum of a family of pointed spaces
 
-Let $(X_\alpha,x_\alpha)_{\alpha\in A}$ be a family of topological spaces, each with a chosen point $x_\alpha\in X_\alpha$. Their *wedge sum* $\bigvee_\alpha X_\alpha$ is the quotient of the disjoint union $\coprod_\alpha X_\alpha$ by the equivalence relation that identifies all the chosen points $x_\alpha$ with one another and identifies no other points, with the quotient topology. For two pointed spaces $(X,x_0)$ and $(Y,y_0)$ this is the space $X\vee Y$ obtained from $X\sqcup Y$ by gluing $x_0$ to $y_0$.
+Let $(X_\alpha,x_\alpha)_{\alpha\in A}$ be a family of [topological spaces](../../../topological-spaces/topological-space.md), each with a chosen point $x_\alpha\in X_\alpha$. Their *wedge sum* $\bigvee_\alpha X_\alpha$ is the quotient of the disjoint union $\coprod_\alpha X_\alpha$ by the equivalence relation that identifies all the chosen points $x_\alpha$ with one another and identifies no other points, with the [quotient topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md). For two pointed spaces $(X,x_0)$ and $(Y,y_0)$ this is the space $X\vee Y$ obtained from $X\sqcup Y$ by gluing $x_0$ to $y_0$.
 
 ## Depends on
 
+- [Topological space](../../../topological-spaces/topological-space.md)
 - [Coinduced topology and the quotient topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
 
 ## Sources
