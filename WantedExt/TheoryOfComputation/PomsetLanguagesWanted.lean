@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Automata.Pomset.Automaton
 public import CSLibExt.Computability.Automata.Pomset.Grammar
+public import CSLibExt.TheoryOfComputation.PomsetLanguagesExistsWellNestedOfExpression
 
 /-!
 # Correspondences for pomset languages
@@ -26,19 +27,11 @@ public section
 
 namespace Cslib.Pomset
 
-universe u
-
 /-- Theorem 4.9: every state of a well-nested, finitely supported PA has a denoting
 series-parallel rational expression. The whole state set can be infinite. -/
 public theorem_wanted exists_expression_of_wellNested {α Q : Type*} [Finite α]
     (A : PA Q α) (t : A.Terminals) (hn : A.WellNested t) (hf : A.FinitelySupported t.sink)
     (q : Q) : ∃ e : Expr α, e.denote = A.language q
-
-/-- Theorem 5.23: every spr-expression is recognized at a state of a well-nested, finitely
-supported PA. -/
-public theorem_wanted exists_wellNested_of_expression {α : Type u} [Finite α] (e : Expr α) :
-    ∃ (Q : Type u) (A : PA Q α) (t : A.Terminals) (q : Q),
-      A.WellNested t ∧ A.FinitelySupported t.sink ∧ A.language q = e.denote
 
 /-- Theorem 6.1, automaton to grammar: for each state of an unrestricted finite PA there
 is a finite context-free pomset grammar for the same language. -/
