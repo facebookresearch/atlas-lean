@@ -14,6 +14,7 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Domains.Biology.Phylogenetics.FewReticulationNetworkCountsCardOfIsNetwork
 
 /-!
 # Exact counts of tree-child and normal networks with few reticulations
@@ -58,17 +59,6 @@ namespace WantedExt.Biology.Phylogenetics.FewReticulationNetworkCountsWanted
 open Domains.Biology.Phylogenetics.FewReticulationNetworkCounts
 
 /-! ### The exponential generating functions -/
-
-/-- **The number of vertices of a binary phylogenetic network** (Fuchs, Gittenberger and
-Mansouri, Section 1). A finite network with $\ell$ leaves and $k$ reticulation vertices has
-$2\ell + 2k - 1$ vertices.
-
-Source: Michael Fuchs, Bernhard Gittenberger and Marefatollah Mansouri, "Counting phylogenetic
-networks with few reticulation vertices: exact enumeration and corrections", arXiv:2006.15784,
-Section 1 (the degrees of the four kinds of vertex, which give this count). -/
-theorem_wanted card_of_isNetwork {V : Type*} [Fintype V] {G : Digraph V} {r : V}
-    (h : IsNetwork G r) :
-    Fintype.card V + 1 = 2 * leafCount G + 2 * reticulationCount G
 
 /-- **Generating functions of tree-child networks with one, two or three reticulations**
 (Fuchs, Gittenberger and Mansouri, Eq. (3) with Theorem 1). For $k = 1, 2, 3$ and every real
