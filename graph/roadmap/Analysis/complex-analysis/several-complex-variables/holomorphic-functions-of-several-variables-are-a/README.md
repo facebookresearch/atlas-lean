@@ -31,3 +31,7 @@
 ## Complexification from real coordinates
 
 - [Holomorphic extension of real-analytic data from a real coordinate domain](holomorphic-extension-of-real-analytic-data-from-a-real-coordinate-domain.md)
+
+## Convergence sets of power series
+
+- [Two geometric series with different convergence sets in two complex variables](absolute-convergence-sets-of-two-bivariate-geometric-series.md)
