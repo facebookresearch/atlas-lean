@@ -38,11 +38,12 @@ limit of weak equilibria of perturbations that approximate the economy.
 
 ## Implementation notes
 
-The declarations keep the namespace `WantedExt.Economics.PerfectCompetitionWithAdverseSelection`
-in which they were stated, so their full names match the page. `equilibrium` is built from
-`equilibriumSet`, which uses none of the assumptions of `equilibrium` on the spaces, the measure,
-the utility and the cost; those binders are kept verbatim from the wanted statement, and the
-linters for unused arguments are silenced on that declaration only.
+The moved declarations keep the namespace
+`WantedExt.Economics.PerfectCompetitionWithAdverseSelection` in which they were stated, so the full
+name of `equilibrium` matches the page; `equilibriumSet` joins them in the same namespace.
+`equilibrium` is built from `equilibriumSet`, which uses none of the assumptions of `equilibrium`
+on the spaces, the measure, the utility and the cost; those binders are kept verbatim from the
+wanted statement, and the linters for unused arguments are silenced on that declaration only.
 
 Behavioral types are the right summand of `Θ ⊕ X`, perturbed prices are measurable functions on
 all of `X`, and perturbed allocations are finite measures on `(Θ ⊕ X) × X`, so that the

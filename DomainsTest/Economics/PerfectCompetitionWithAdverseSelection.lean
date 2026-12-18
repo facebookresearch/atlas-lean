@@ -10,6 +10,7 @@ module
 
 import Domains.Economics.PerfectCompetitionWithAdverseSelection
 import Mathlib.Analysis.SpecificLimits.Basic
+import Mathlib.MeasureTheory.Measure.DiracProba
 import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 
 /-!
@@ -42,26 +43,23 @@ private theorem behavioralMass_pos (n : ℕ) : 0 < behavioralMass n := by
   unfold behavioralMass
   positivity
 
-private theorem tendsto_behavioralMass : Tendsto behavioralMass atTop (𝓝 0) := by
-  rw [← NNReal.tendsto_coe]
-  simpa [behavioralMass] using tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)
+private theorem tendsto_behavioralMass : Tendsto behavioralMass atTop (𝓝 0) :=
+  tendsto_one_div_add_atTop_nhds_zero_nat
 
--- The unit point mass, as a finite measure.
-private noncomputable def unitMass (Ω : Type*) [MeasurableSpace Ω] (a : Ω) : FiniteMeasure Ω :=
-  ⟨Measure.dirac a, inferInstance⟩
-
-private theorem toMeasure_unitMass (Ω : Type*) [MeasurableSpace Ω] (a : Ω) :
-    ((unitMass Ω a : FiniteMeasure Ω) : Measure Ω) = Measure.dirac a :=
+-- The unit point mass at `a`, Mathlib's Dirac probability measure as a finite measure, is the Dirac
+-- measure at `a`.
+private theorem toMeasure_diracProba (Ω : Type*) [MeasurableSpace Ω] (a : Ω) :
+    (((diracProba a).toFiniteMeasure : FiniteMeasure Ω) : Measure Ω) = Measure.dirac a :=
   rfl
 
 -- The behavioral type of the one contract, with mass `behavioralMass n`.
 private noncomputable def behavioral (n : ℕ) : FiniteMeasure Unit :=
-  behavioralMass n • unitMass Unit ()
+  behavioralMass n • (diracProba ()).toFiniteMeasure
 
 private theorem toMeasure_behavioral (n : ℕ) :
     ((behavioral n : FiniteMeasure Unit) : Measure Unit) =
       (behavioralMass n : ℝ≥0∞) • Measure.dirac () := by
-  rw [behavioral, FiniteMeasure.toMeasure_smul, toMeasure_unitMass, ENNReal.smul_def]
+  rw [behavioral, FiniteMeasure.toMeasure_smul, toMeasure_diracProba, ENNReal.smul_def]
 
 -- In the `n`-th perturbation the one contract is available and its behavioral type has mass
 -- `behavioralMass n`.
@@ -90,12 +88,12 @@ private theorem utility_eq_iSup (V : Unit → ℝ → Unit ⊕ Unit → EReal) (
 
 -- The allocation of the behavioral type in the `n`-th perturbation.
 private noncomputable def behavioralAllocation (n : ℕ) : FiniteMeasure ((Unit ⊕ Unit) × Unit) :=
-  behavioralMass n • unitMass _ (Sum.inr (), ())
+  behavioralMass n • (diracProba ((Sum.inr (), ()) : (Unit ⊕ Unit) × Unit)).toFiniteMeasure
 
 private theorem toMeasure_behavioralAllocation (n : ℕ) :
     ((behavioralAllocation n : FiniteMeasure _) : Measure ((Unit ⊕ Unit) × Unit)) =
       (behavioralMass n : ℝ≥0∞) • Measure.dirac (Sum.inr (), ()) := by
-  rw [behavioralAllocation, FiniteMeasure.toMeasure_smul, toMeasure_unitMass, ENNReal.smul_def]
+  rw [behavioralAllocation, FiniteMeasure.toMeasure_smul, toMeasure_diracProba, ENNReal.smul_def]
 
 private theorem map_fst_behavioralAllocation (n : ℕ) :
     ((behavioralAllocation n : FiniteMeasure _) : Measure ((Unit ⊕ Unit) × Unit)).map Prod.fst =
@@ -107,7 +105,8 @@ private theorem map_fst_behavioralAllocation (n : ℕ) :
 -- The behavioral allocations tend to zero.
 private theorem tendsto_behavioralAllocation :
     Tendsto behavioralAllocation atTop (𝓝 0) := by
-  have h := tendsto_behavioralMass.smul_const (unitMass ((Unit ⊕ Unit) × Unit) (Sum.inr (), ()))
+  have h := tendsto_behavioralMass.smul_const
+    (diracProba ((Sum.inr (), ()) : (Unit ⊕ Unit) × Unit)).toFiniteMeasure
   rwa [zero_smul] at h
 
 /-- With no consumers, the zero price vector and the zero allocation are an equilibrium, for any
@@ -139,16 +138,11 @@ theorem zero_mem_equilibriumSet (U : Unit → ℝ → Unit → ℝ) (c : Unit �
     rw [h0]
     exact tendsto_behavioralAllocation
 
--- The economy with a unit mass of consumers, utility `-p` and cost zero satisfies the assumptions
--- of the wanted specification.
-private theorem unitMass_ne_zero : ((unitMass Unit () : FiniteMeasure Unit) : Measure Unit) ≠ 0 :=
-  Measure.dirac_ne_zero
-
 /-- With a unit mass of consumers, utility `-p` and cost zero, the zero price vector and the
 allocation in which every consumer buys the contract are an equilibrium. -/
 theorem zero_mem_equilibrium :
-    ((0 : Unit → ℝ), unitMass (Unit × Unit) ((), ())) ∈
-      (equilibrium Unit Unit (unitMass Unit ()) unitMass_ne_zero
+    ((0 : Unit → ℝ), (diracProba ((), ())).toFiniteMeasure) ∈
+      (equilibrium Unit Unit (diracProba ()).toFiniteMeasure Measure.dirac_ne_zero
         (fun _ p _ => -p) (fun _ _ => 0)
         (fun _ _ _ _ h => neg_lt_neg h) (fun _ _ => le_rfl)
         (continuous_neg.comp (continuous_snd.comp continuous_fst)) continuous_const 0
@@ -157,14 +151,15 @@ theorem zero_mem_equilibrium :
           simp)).1 := by
   refine ((equilibrium _ _ _ _ _ _ _ _ _ _ _ _).2 _ _).2 ⟨measurable_const, ?_,
     fun _ => Finset.univ, behavioral, fun _ => 0,
-    fun n => unitMass _ (Sum.inl (), ()) + behavioralAllocation n,
+    fun n => (diracProba ((Sum.inl (), ()) : (Unit ⊕ Unit) × Unit)).toFiniteMeasure +
+      behavioralAllocation n,
     isPerturbation_behavioral, fun n => ⟨measurable_const, ?_, ae_of_all _ fun z => by simp, ?_,
       ae_of_all _ (utility_eq_iSup _ _)⟩, perturbationsConverge_behavioral, ?_,
     fun _ _ _ _ => tendsto_const_nhds⟩
-  · rw [toMeasure_unitMass, Measure.map_dirac' measurable_fst, toMeasure_unitMass]
+  · rw [toMeasure_diracProba, Measure.map_dirac' measurable_fst, toMeasure_diracProba]
   · rw [FiniteMeasure.toMeasure_add, Measure.map_add _ _ measurable_fst,
       map_fst_behavioralAllocation]
-    simp only [FiniteMeasure.toMeasure_add, FiniteMeasure.toMeasure_map, toMeasure_unitMass,
+    simp only [FiniteMeasure.toMeasure_add, FiniteMeasure.toMeasure_map, toMeasure_diracProba,
       Measure.map_dirac' measurable_fst, Measure.map_dirac' measurable_inl]
   · have hcost : (fun w : (Unit ⊕ Unit) × Unit => extendedCost Unit Unit (fun _ _ => 0) w.2 w.1)
         = 0 := by
@@ -174,11 +169,11 @@ theorem zero_mem_equilibrium :
     rw [hcost, condExp_zero]
     rfl
   · have h := tendsto_behavioralAllocation.const_add
-      (unitMass ((Unit ⊕ Unit) × Unit) (Sum.inl (), ()))
+      ((diracProba ((Sum.inl (), ()) : (Unit ⊕ Unit) × Unit)).toFiniteMeasure)
     rw [add_zero] at h
     convert h using 2
     apply FiniteMeasure.toMeasure_injective
-    rw [FiniteMeasure.toMeasure_map, toMeasure_unitMass, toMeasure_unitMass,
+    rw [FiniteMeasure.toMeasure_map, toMeasure_diracProba, toMeasure_diracProba,
       Measure.map_dirac' (f := fun z : Unit × Unit => (Sum.inl z.1, z.2))
         ((measurable_inl.comp measurable_fst).prodMk measurable_snd)]
 
