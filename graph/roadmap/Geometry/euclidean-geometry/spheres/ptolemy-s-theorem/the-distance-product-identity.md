@@ -1,8 +1,8 @@
 # The distance product identity
 
-In an affine space over a real inner product space, let $a,b,c,d$ lie on one sphere. Suppose a point $p$ satisfies $\angle apc=\angle bpd=\pi$. Writing $d(x,y)$ for distance, one has
+In an affine space over a real inner product space, let $a,b,c,d$ lie on one sphere. Suppose a point $p$ satisfies $\angle apc=\angle bpd=\pi$. Write $|xy|$ for the distance between $x$ and $y$. Then
 
-$$d(a,b)d(c,d)+d(b,c)d(d,a)=d(a,c)d(b,d).$$
+$$|ab|\cdot|cd| + |bc|\cdot|da| = |ac|\cdot|bd|.$$
 
 ## Sources
 

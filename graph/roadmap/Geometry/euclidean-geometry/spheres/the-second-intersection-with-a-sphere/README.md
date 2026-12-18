@@ -8,7 +8,7 @@ The quotient is zero when $v=0$. If $p$ lies on $S$ and $v\ne0$, the formula giv
 
 ## Idea
 
-The displacement along the line cancels twice the component of $p-c$ parallel to $v$. A perpendicular direction has no such component, so the point stays put.
+Split $p-c$ into components along the line and perpendicular to it. The construction changes the sign of the first component and leaves the second alone. This reflection preserves the distance to the centre; in the tangent case the component along the line is already zero.
 
 ## Statements
 
