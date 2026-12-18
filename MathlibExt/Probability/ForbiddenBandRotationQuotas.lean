@@ -45,13 +45,13 @@ private noncomputable def rotate {n k : ℕ} (hk : k ≤ n) : Equiv.Perm (Fin n)
     dsimp only [f] at z; split_ifs at z <;> simp only at z <;> omega,rfl⟩)
 
 /-- **Two-sided rank quotas for pairing two sorted empirical tickets outside forbidden bands.**
-Partner ranks below $l_i$ are low and ranks from $u_i$ onwards are high. Between them
-lies a forbidden band. On $n$ tickets per roster, both cutoffs are nondecreasing along
-the source order, and $l_i≤u_i≤n$. Each target rank must be used precisely once. There
-is a permissible pairing with exactly $k$ high assignments if and only if every row
-before $k$ accepts high rank $n-k+i$ and every row from $k$ accepts low rank $i-k$.
-Thus one cyclic shift tests the entire permutation class at the given quota. In
-particular all intermediate integer quotas between two feasible ones are feasible.
+Rows and ranks are both numbered $0,\dots,n-1$. For row $i$, partner ranks below $l_i$ are
+low and ranks from $u_i$ onwards are high. Between them lies a forbidden band. On $n$
+tickets per roster, both cutoffs are nondecreasing along the source order, and
+$l_i≤u_i≤n$. Each target rank must be used precisely once. There is a permissible pairing
+with exactly $k$ high assignments if and only if $k≤n$, every row $i<k$ accepts high rank
+$n-k+i$ and every row $i≥k$ accepts low rank $i-k$. Moreover, every integer quota between
+two feasible ones is feasible.
 Empty allowed tails, repeated cutoffs and unequal widths are permitted.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
