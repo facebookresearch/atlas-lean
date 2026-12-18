@@ -14,7 +14,7 @@ $$
 
 - [The Galois field with pⁿ elements](../../../FieldTheory/finite-fields/finite-field-existence.md), for the coefficient field of prime-power size $q$.
 - [Regular functions](regular-function.md) and [Evaluation of a regular function at a point](aeval.md), for the distinction between the polynomial vector and the map whose image is counted.
-- [Pow mul card sub one add one](../../../FieldTheory/not-yet-classified/pow-card-sub-one/pow-mul-card-sub-one-add-one.md), with multiplier $1$, for $a^q=a$ at every field element, including zero. This is the relation used in the coordinate reduction.
+- [Pow mul card sub one add one](../../../FieldTheory/finite-fields/pow-card-sub-one/pow-mul-card-sub-one-add-one.md), with multiplier $1$, for $a^q=a$ at every field element, including zero. This is the relation used in the coordinate reduction.
 
 ## Proof depends on
 
