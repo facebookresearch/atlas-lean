@@ -1,6 +1,6 @@
 # Bellman residuals stay nonnegative under increasingly greedy targets
 
-Iterating return-based operators with Markovian admissible traces and increasingly greedy target policies preserves a nonnegative Bellman residual: if $T^{\pi_0}Q_0 \ge Q_0$, then $T^{\pi_k}Q_k \ge Q_k$ for every $k$.
+Iterating return-based operators with [Markovian](../is-markovian.md) [admissible](../is-admissible.md) traces and increasingly greedy target policies preserves a nonnegative Bellman residual: if $T^{\pi_0}Q_0 \ge Q_0$, then $T^{\pi_k}Q_k \ge Q_k$ for every $k$.
 
 Let $M$ be a Markov decision process with a finite nonempty set of states $X$, a finite nonempty set of actions $A$, real rewards $r(x,a)$ and transition probabilities $P(x' \mid x,a)$ that are nonnegative and sum to $1$ over $x'$, and let $0 \le \gamma < 1$. For $k \ge 0$ let $\mu_k$ (behaviour) and $\pi_k$ (target) be stochastic policies, let $c_k : A \times X \to [0,\infty)$ be a Markovian trace with $\mu_k(b \mid y)\, c_k(b,y) \le \pi_k(b \mid y)$ for all $y, b$, and let $\mathcal{R}_k$ be the return-based operator of $(\pi_k, \mu_k, c_k)$. The policies and traces may be chosen as functions of $Q_0, \dots, Q_k$. Let $Q_{k+1} = \mathcal{R}_k Q_k$, and assume that $(\pi_k)$ is increasingly greedy with respect to $(Q_k)$. Write $\xi_k = T^{\pi_k}Q_k - Q_k$ and
 
@@ -15,6 +15,9 @@ Then $B_k$ has nonnegative entries and $\xi_{k+1} \ge B_k \xi_k$ for every $k$. 
 - [Q-function Bellman operator of a stochastic policy](../q-function-bellman-operator.md)
 - [Return-based off-policy operator](../return-based-off-policy-operator.md)
 - [Causal trace](../causal-trace.md)
+- [Stochastic policy](../../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Admissible causal trace](../is-admissible.md)
+- [Markovian causal trace](../is-markovian.md)
 
 ## Proof depends on
 

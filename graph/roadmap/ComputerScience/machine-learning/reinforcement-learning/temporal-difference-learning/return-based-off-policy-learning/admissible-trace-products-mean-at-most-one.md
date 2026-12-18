@@ -2,7 +2,7 @@
 
 For a causal trace admissible for $(\pi, \mu)$, its mean over the current action is at most $1$, and its expected discounted trace mass lies in $[1, 1/(1-\gamma)]$. In particular, the return-based operator is defined.
 
-Let $M$ be a Markov decision process with a finite nonempty set of states $X$, a finite nonempty set of actions $A$ and transition probabilities $P(x' \mid x,a)$ that are nonnegative and sum to $1$ over $x'$, and let $0 \le \gamma < 1$. Let $\pi, \mu$ be stochastic policies and $c$ a causal trace admissible for $(\pi, \mu)$. Then for every pair $(x,a)$, every $t \ge 1$ and every history $h_t$ of length $t$,
+Let $M$ be a Markov decision process with a finite nonempty set of states $X$, a finite nonempty set of actions $A$ and transition probabilities $P(x' \mid x,a)$ that are nonnegative and sum to $1$ over $x'$, and let $0 \le \gamma < 1$. Let $\pi, \mu$ be stochastic policies and $c$ a causal trace [admissible](is-admissible.md) for $(\pi, \mu)$. Then for every pair $(x,a)$, every $t \ge 1$ and every history $h_t$ of length $t$,
 
 $$\sum_{b \in A} \mu(b \mid x_t)\, c_t(b, h_t) \le 1, \qquad 1 \le C(x,a) \le \frac{1}{1-\gamma}.$$
 
@@ -12,12 +12,15 @@ Here $C(x,a)$ is the expected discounted trace mass of the [return-based off-pol
 
 - [Causal trace](causal-trace.md)
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
+- [Stochastic policy](../../stochastic-policies-and-discounted-occupancy/stochastic-policy.md)
+- [Admissible causal trace](is-admissible.md)
 
 ## Proof depends on
 
 - [History-dependent randomized policies and trajectory laws](../../../../heuristic-search-and-planning/markov-decision-processes/history-dependent-policies/history-dependent-randomized-policies-and-trajectory-laws.md)
 - [Causal trace](causal-trace.md)
 - [Return-based off-policy operator](return-based-off-policy-operator.md)
+- [Product of a causal trace along a trajectory](trace-prod.md)
 
 ## Expansion
 
