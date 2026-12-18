@@ -19,4 +19,5 @@ In both cases $f$ is a bijection of $\hat{\mathbb{C}}$ onto itself. This extensi
 
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), open textbook, <https://matthbeck.github.io/papers/complex.pdf>: Corollary 3.2.5 and the sentence after it (the case $c = 0$), §3.2, p. 42.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §3.2, Corollary 3.2.5 and the following sentence, p. 42.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=21), v1.10, §1.4, p. 21, extension at the pole and at infinity in both cases; pp. 23–24, the invertible matrix on projective coordinates and the bijectivity statement before Exercise 1.4.6. A direct proof of bijectivity is posed as an exercise in Exercise 1.4.1, p. 21.
