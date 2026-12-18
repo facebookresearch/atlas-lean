@@ -13,9 +13,10 @@ The recurrence seeds are $f_m(t)=0$ for $1\le t\le m-2$ and $f_m(m-1)=f_m(m)=1$.
 ## Depends on
 
 - [Field](../../../../Algebra/rings-and-fields/field.md) gives the coefficient field for the polynomial ring, with one variable per matrix position as in `Matrix.mvPolynomialX`.
+- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md) gives the polynomial ring $K[x_{ij}]$.
 - [Submatrix](../../../../LinearAlgebra/not-yet-classified/reindex/submatrix.md) selects the consecutive columns, and the [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md) gives their square minor.
 - [Ideal of a ring](../../../commutative-rings/ideal.md) describes generation by the selected determinants, unlike the [Minor Ideal](../../../../LinearAlgebra/multilinear-algebra/coefficient-ideals-and-determinantal-ideals/minor-ideal.md) that allows every column choice.
-- The counted set is `Ideal.minimalPrimes` of the adjacent-minor ideal, using minimality by inclusion as in the quotient-ring case of [Minimal primes over the annihilator of a finitely generated module over a Noetherian ring are associated primes](../../../noetherian-and-artinian-rings/associated-primes-of-modules/minimal-primes-associated.md).
+- The counted set is `Ideal.minimalPrimes` of the adjacent-minor ideal: the [prime ideals](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md) containing it that are minimal under inclusion.
 
 ## Proof depends on
 
