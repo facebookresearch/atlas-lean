@@ -12,10 +12,14 @@ The direction $c$ of the displaced discs need not be the direction $b$ of the di
 
 ## Depends on
 
+- [Topological space](../../../../Topology/topological-spaces/topological-space.md) and [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): a domain is a connected open subset of $\mathbb C^n$, and a neighborhood of $\overline\Delta$ is an open set containing it.
+- [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md), [Interior of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md) and [Boundary of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): respectively for $\overline\Delta$ and compact closure in $U$, for the interior of the parameter disc, and for $\partial\Delta$.
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): a closed analytic disc is continuous on the closed parameter disc.
+- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): $c$ is a unit vector for the norm of $\mathbb C^n$.
 - [Closed unit disc in the complex plane](../../../../Topology/manifolds-geometric-topology/classification-of-surfaces/closed-unit-disc.md): a translation and positive scaling give the closed parameter disc and its circle.
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): compact closure in $U$ means that the ambient closure is compact and contained in $U$.
 - [Least upper bound of a subset](../../../../Order/ordered-sets/supremum.md): the allowed radii at a center are downward closed; if their supremum is infinite all finite radii are allowed.
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): harmonicity is the vanishing of the ordinary planar Laplacian.
+- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md): harmonicity means being $C^2$ with vanishing ordinary planar Laplacian.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): holomorphy of a parametrized disc is complex differentiability on its interior.
 
 ## Proof depends on
