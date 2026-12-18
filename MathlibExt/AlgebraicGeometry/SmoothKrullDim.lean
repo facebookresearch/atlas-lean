@@ -212,6 +212,35 @@ private theorem topologicalKrullDim_le_of_forall_exists_isOpenEmbedding
         (Order.krullDim_eq_of_orderIso (irreducibleSetEquivPoints (α := U))).symm
     _ ≤ n := hU
 
+/-- Let `K` be a field and `f : X ⟶ Spec K` be smooth of relative dimension `n`. Then every
+`x : X` has an affine open neighbourhood `V` for which the induced map `Γ(Spec K, ⊤) → Γ(X, V)`
+is standard smooth of relative dimension `n`, and `Γ(Spec K, ⊤)` is a field. -/
+private theorem exists_standardSmooth_affine_chart {K : Type u} [Field K] {X : Scheme.{u}}
+    (f : X ⟶ Spec (CommRingCat.of K)) (n : ℕ) [SmoothOfRelativeDimension n f] (x : X) :
+    IsField Γ(Spec (CommRingCat.of K), ⊤) ∧
+      ∃ (V : X.Opens) (_ : IsAffineOpen V) (_ : x ∈ V) (e : V ≤ f ⁻¹ᵁ ⊤),
+        (f.appLE ⊤ V e).hom.IsStandardSmoothOfRelativeDimension n := by
+  obtain ⟨U, hU, V, hV, hxV, e, hf⟩ :=
+    SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension (n := n) (f := f) x
+  have hU' : U = ⊤ := by
+    have : Subsingleton (Spec (CommRingCat.of K)) :=
+      inferInstanceAs (Subsingleton (PrimeSpectrum K))
+    apply TopologicalSpace.Opens.coe_inj.mp
+    rw [TopologicalSpace.Opens.coe_top]
+    exact (show ((U : Set _).Nonempty) from ⟨f.base x, e hxV⟩).eq_univ
+  subst hU'
+  have hK : IsField Γ(Spec (CommRingCat.of K), ⊤) :=
+    MulEquiv.isField (Field.toIsField K)
+      (Scheme.ΓSpecIso (CommRingCat.of K)).commRingCatIsoToRingEquiv.toMulEquiv
+  exact ⟨hK, V, hV, hxV, e, hf⟩
+
+/-- An affine open `V` of a scheme `X` has topological Krull dimension equal to the Krull
+dimension of its ring of sections `Γ(X, V)`. -/
+private theorem topologicalKrullDim_eq_ringKrullDim_of_isAffineOpen {X : Scheme.{u}}
+    {V : X.Opens} (hV : IsAffineOpen V) : topologicalKrullDim ↥V = ringKrullDim Γ(X, V) :=
+  (IsHomeomorph.topologicalKrullDim_eq _ hV.isoSpec.hom.homeomorph.isHomeomorph).trans
+    (PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim Γ(X, V))
+
 end SmoothKrullDimAux
 
 /-- A scheme smooth of relative dimension `n` over a field has topological
@@ -221,27 +250,10 @@ theorem AlgebraicGeometry.SmoothOfRelativeDimension.topologicalKrullDim_le
     [SmoothOfRelativeDimension n f] : topologicalKrullDim X ≤ n := by
   refine SmoothKrullDimAux.topologicalKrullDim_le_of_forall_exists_isOpenEmbedding
     (X := X) n fun x => ?_
-  obtain ⟨U, hU, V, hV, hxV, e, hf⟩ :=
-    SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension (n := n) (f := f) x
+  obtain ⟨hK, V, hV, hxV, e, hf⟩ := SmoothKrullDimAux.exists_standardSmooth_affine_chart f n x
   refine ⟨↥V, inferInstance, Subtype.val, V.2.isOpenEmbedding_subtypeVal, ⟨⟨x, hxV⟩, rfl⟩, ?_⟩
-  have hU' : U = ⊤ := by
-    have : Subsingleton (Spec (CommRingCat.of K)) :=
-      inferInstanceAs (Subsingleton (PrimeSpectrum K))
-    ext y
-    simp only [TopologicalSpace.Opens.coe_top, Set.mem_univ, iff_true]
-    have hx : f.base x ∈ U := e hxV
-    rwa [Subsingleton.elim y (f.base x)]
-  subst hU'
-  have hK : IsField Γ(Spec (CommRingCat.of K), ⊤) :=
-    MulEquiv.isField (Field.toIsField K)
-      (Scheme.ΓSpecIso (CommRingCat.of K)).commRingCatIsoToRingEquiv.toMulEquiv
-  have hring : ringKrullDim Γ(X, V) ≤ n :=
-    SmoothKrullDimAux.ringKrullDim_le_of_ringHom hK _ n hf
-  have hSpec : topologicalKrullDim (Spec Γ(X, V)) ≤ n := by
-    change topologicalKrullDim (PrimeSpectrum Γ(X, V)) ≤ n
-    rwa [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
-  rw [← IsHomeomorph.topologicalKrullDim_eq _ hV.isoSpec.hom.homeomorph.isHomeomorph] at hSpec
-  exact hSpec
+  rw [SmoothKrullDimAux.topologicalKrullDim_eq_ringKrullDim_of_isAffineOpen hV]
+  exact SmoothKrullDimAux.ringKrullDim_le_of_ringHom hK _ n hf
 
 namespace SmoothKrullDimLowerAux
 
@@ -328,27 +340,11 @@ theorem AlgebraicGeometry.SmoothOfRelativeDimension.le_topologicalKrullDim
     [SmoothOfRelativeDimension n f] [Nonempty X] :
     (n : WithBot ℕ∞) ≤ topologicalKrullDim X := by
   obtain ⟨x⟩ := (inferInstance : Nonempty X)
-  obtain ⟨U, hU, V, hV, hxV, e, hf⟩ :=
-    SmoothOfRelativeDimension.exists_isStandardSmoothOfRelativeDimension (n := n) (f := f) x
-  have hU' : U = ⊤ := by
-    haveI : Subsingleton (Spec (CommRingCat.of K)) :=
-      inferInstanceAs (Subsingleton (PrimeSpectrum K))
-    ext y
-    simp only [TopologicalSpace.Opens.coe_top, Set.mem_univ, iff_true]
-    have hx : f.base x ∈ U := e hxV
-    rwa [Subsingleton.elim y (f.base x)]
-  subst hU'
-  have hK : IsField Γ(Spec (CommRingCat.of K), ⊤) :=
-    MulEquiv.isField (Field.toIsField K)
-      (Scheme.ΓSpecIso (CommRingCat.of K)).commRingCatIsoToRingEquiv.toMulEquiv
+  obtain ⟨hK, V, hV, hxV, e, hf⟩ := SmoothKrullDimAux.exists_standardSmooth_affine_chart f n x
   have hne : Nonempty (PrimeSpectrum Γ(X, V)) :=
     ⟨(hV.isoSpec.hom.base ⟨x, hxV⟩ : PrimeSpectrum Γ(X, V))⟩
   haveI : Nontrivial Γ(X, V) := PrimeSpectrum.nonempty_iff_nontrivial.mp hne
   have hring : (n : WithBot ℕ∞) ≤ ringKrullDim Γ(X, V) :=
     SmoothKrullDimLowerAux.le_ringKrullDim_of_isStandardSmoothOfRelativeDimension hK _ n hf
-  have hSpec : (n : WithBot ℕ∞) ≤ topologicalKrullDim (Spec Γ(X, V)) := by
-    change (n : WithBot ℕ∞) ≤ topologicalKrullDim (PrimeSpectrum Γ(X, V))
-    rwa [PrimeSpectrum.topologicalKrullDim_eq_ringKrullDim]
-  rw [← IsHomeomorph.topologicalKrullDim_eq _ hV.isoSpec.hom.homeomorph.isHomeomorph]
-    at hSpec
-  exact hSpec.trans (topologicalKrullDim_subspace_le X (V : Set X))
+  rw [← SmoothKrullDimAux.topologicalKrullDim_eq_ringKrullDim_of_isAffineOpen hV] at hring
+  exact hring.trans (topologicalKrullDim_subspace_le X (V : Set X))

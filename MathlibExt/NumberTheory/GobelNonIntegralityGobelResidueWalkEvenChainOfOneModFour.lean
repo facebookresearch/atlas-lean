@@ -67,7 +67,6 @@ private theorem gobelResidueWalk_interior_of_next_interior (p s n : ℕ) (hn : 1
 
 -- Two walks that agree at an index agree at the next index.
 private theorem gobelResidueWalk_next_eq_of_eq (p l n : ℕ) (hn : 1 ≤ n) (hlp : l < p)
-    (hlp2 : l + 2 < p)
     (heq : gobelResidueWalk p l n = gobelResidueWalk p (l + 2) n) :
     gobelResidueWalk p l (n + 1) = gobelResidueWalk p (l + 2) (n + 1) := by
   by_cases h : 0 < gobelResidueWalk p l n ∧ gobelResidueWalk p l n < p
@@ -82,7 +81,6 @@ private theorem gobelResidueWalk_next_eq_of_eq (p l n : ℕ) (hn : 1 ≤ n) (hlp
     · have hpos : 0 < gobelResidueWalk p l n := Nat.pos_of_ne_zero h0
       have hnp : ¬ gobelResidueWalk p l n < p := fun hlt => h ⟨hpos, hlt⟩
       have hleA := gobelResidueWalk_le p l hlp n
-      have hleB := gobelResidueWalk_le p (l + 2) hlp2 n
       have hpA : gobelResidueWalk p l n = p := by omega
       have hpB : gobelResidueWalk p (l + 2) n = p := by omega
       rw [gobelResidueWalk_succ_of_eq_prime p l n hn hpA,
@@ -137,7 +135,7 @@ private theorem gobelResidueWalk_le_of_succ_even_start (p l : ℕ) (hp : p.Prime
     obtain ⟨g, hg⟩ := Nat.exists_eq_add_of_le ih
     by_cases hg0 : g = 0
     · have heq : gobelResidueWalk p l n = gobelResidueWalk p (l + 2) n := by omega
-      have hnext := gobelResidueWalk_next_eq_of_eq p l n hn1 hlp hlp2 heq
+      have hnext := gobelResidueWalk_next_eq_of_eq p l n hn1 hlp heq
       omega
     · by_cases hg1 : g = 1
       · by_cases hA0 : gobelResidueWalk p l n = 0
@@ -163,7 +161,6 @@ private theorem gobelResidueWalk_le_of_succ_even_start (p l : ℕ) (hp : p.Prime
 
 -- Once the two walks agree, they agree at every later index.
 private theorem gobelResidueWalk_eq_of_eq (p l t : ℕ) (ht1 : 1 ≤ t) (hlp : l < p)
-    (hlp2 : l + 2 < p)
     (hteq : gobelResidueWalk p l t = gobelResidueWalk p (l + 2) t) :
     ∀ j, t ≤ j → gobelResidueWalk p l j = gobelResidueWalk p (l + 2) j := by
   intro j htj
@@ -171,7 +168,7 @@ private theorem gobelResidueWalk_eq_of_eq (p l t : ℕ) (ht1 : 1 ≤ t) (hlp : l
   | base => exact hteq
   | succ j htj ih =>
     have hj1 : 1 ≤ j := ht1.trans htj
-    exact gobelResidueWalk_next_eq_of_eq p l j hj1 hlp hlp2 ih
+    exact gobelResidueWalk_next_eq_of_eq p l j hj1 hlp ih
 
 -- The congruence and parity hypotheses are part of the source statement.
 set_option linter.unusedVariables false in
@@ -195,7 +192,6 @@ public theorem gobelResidueWalk_even_chain_of_one_mod_four
   intro l hleven hlt
   have hp2 := hp.two_le
   have hlp : l < p := by omega
-  have hlp2 : l + 2 < p := by omega
   have hmono : ∀ n, 1 ≤ n → gobelResidueWalk p l n ≤ gobelResidueWalk p (l + 2) n :=
     fun n hn => gobelResidueWalk_le_of_succ_even_start p l hp hlt n hn
   by_cases hex : ∃ n, 1 ≤ n ∧ n ≤ p ∧
@@ -204,7 +200,7 @@ public theorem gobelResidueWalk_even_chain_of_one_mod_four
     have htp : Nat.find hex ≤ p := (Nat.find_spec hex).2.1
     have hteq : gobelResidueWalk p l (Nat.find hex) =
         gobelResidueWalk p (l + 2) (Nat.find hex) := (Nat.find_spec hex).2.2
-    have htail := gobelResidueWalk_eq_of_eq p l (Nat.find hex) ht1 hlp hlp2 hteq
+    have htail := gobelResidueWalk_eq_of_eq p l (Nat.find hex) ht1 hlp hteq
     refine ⟨Nat.find hex - 1, by omega, ⟨?_, ?_⟩⟩
     · intro n hn1 hnm
       have hnt : n < Nat.find hex := by omega
