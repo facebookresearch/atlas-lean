@@ -25,7 +25,11 @@ is a bijection with inverse $X\mapsto X_0$. This includes $I=\varnothing$.
 
 None.
 
+## Expansion
+
+- Find a source for the correspondence: that $u\mapsto(u,u',\ldots,u^{(n-1)})^{\mathsf T}$ maps $\mathcal S$ into $\mathcal V$, that $X\mapsto X_0$ maps $\mathcal V$ into $\mathcal S$, and that the two maps are inverse to each other. Teschl (2012, §3.5, p. 87) gives the system (3.104) by analogy with the constant-coefficient case, and for constant coefficients (§3.3, p. 75, proof of Theorem 3.7) notes only that the first component of a solution of the system solves the equation.
+
 ## Sources
 
-- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=98), AMS Graduate Studies in Mathematics 140, §3.5, p. 87, (3.102)–(3.104); §3.3, pp. 74–75, (3.49)–(3.51) and the proof of Theorem 3.7.
+- Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf#page=98), AMS Graduate Studies in Mathematics 140, §3.5, p. 87, (3.102)–(3.104), for the equation and its system; §3.3, pp. 74–75, (3.49)–(3.51) and the proof of Theorem 3.7, for the constant-coefficient case.
 - Author's preliminary version of Teschl (2012), `ode.pdf`, SHA-256 362433156525216abf596c17ce843204510e96d57afa4284a37c7aa5a9ffc36e, read; the step locators follow its printed pages.
