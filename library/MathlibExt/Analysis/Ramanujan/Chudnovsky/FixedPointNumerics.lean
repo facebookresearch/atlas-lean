@@ -249,7 +249,8 @@ private lemma norm_ofReal_add_mul_I_le (x y : ℝ) : ‖(x : ℂ) + y * I‖ ≤
 
 /-! ### The enclosures -/
 
-/-- **Enclosure of $\mathfrak f(\tau^*)^2$.** -/
+/-- **Enclosure of $\mathfrak f(\tau^*)^2$.**
+$|\mathfrak f(\tau^*)^2 - 0.07070184204499039| < 10^{-14}$. -/
 theorem norm_weberF_tauStar_sq_sub_lt :
     ‖weberF tauStar ^ 2 - (7070184204499039 / 10 ^ 17 : ℂ)‖ < 1 / 10 ^ 14 := by
   rw [weberF_tauStar_sq, weberF2_sq_eq_tprod tauP_im_pos, cexp_tauP_div_twelve, cexp_tauP]
@@ -350,7 +351,8 @@ private lemma re_im_bounds {E a b t : ℝ}
   rw [hR]
   constructor <;> rw [abs_sub_lt_iff] <;> constructor <;> norm_num at * <;> linarith
 
-/-- **Enclosure of $\mathfrak f(41\tau^*)^2$.** -/
+/-- **Enclosure of $\mathfrak f(41\tau^*)^2$.**
+$|\mathfrak f(41\tau^*)^2 - (-2.035350921022495 + 4.91377174347175\,i)| < 10^{-13}$. -/
 theorem norm_weberF_forty_one_tauStar_sq_sub_lt :
     ‖weberF (41 * tauStar) ^ 2 - (-2035350921022495 + 4913771743471750 * I) / 10 ^ 15‖ <
       1 / 10 ^ 13 := by
