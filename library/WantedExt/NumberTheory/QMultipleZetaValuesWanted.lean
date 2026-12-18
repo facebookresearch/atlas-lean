@@ -228,7 +228,6 @@ public theorem_wanted sum_bzQMZV_add_eq_sum_bzQMZV_dual_add (ab : List (ℕ × �
           (bzBlockIndex (ab.reverse.map Prod.swap)).length c,
         bzQMZV (List.zipWith (· + ·) (bzBlockIndex (ab.reverse.map Prod.swap)) (List.ofFn cs))
 
-
 /-- **Coefficients of qMZVs as polynomial functions on partitions.** Let $r \ge 1$ and let
 $(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of a natural number $k_j$ and a polynomial
 $Q_j \in \mathbb{Q}[X]$ with $\deg Q_j \le k_j$ for every $j$ and $Q_1(0) = 0$. For $s, N \ge 0$
@@ -321,34 +320,6 @@ public theorem szQMZVWord_szWord_singleton (k : ℕ) :
     List.flatten_nil, List.append_nil]
   rw [szIndexOfWordAux_replicate_append]
   simp [szIndexOfWordAux]
-
-/-- **Analytic properties of general qMZVs.** Let $(k_1, Q_1), \dots, (k_r, Q_r)$ be pairs of an
-integer $k_j \ge 1$ and a polynomial $Q_j \in \mathbb{Q}[X]$ with $\deg Q_j \le k_j$ for every
-$j$ and $Q_1(0) = 0$, and write the general qMZV as
-$\zeta_q(k_1, \dots, k_r; Q_1, \dots, Q_r) = \sum_{n \ge 0} c_n q^n$. Then (i) for every complex
-$q$ with $|q| < 1$ the series $\sum_{n \ge 0} c_n q^n$ converges absolutely; (ii) the function
-$\tau \mapsto \sum_{n \ge 0} c_n e^{2 \pi i n \tau}$ is holomorphic on the upper half-plane
-$\{\tau \in \mathbb{C} : \operatorname{Im} \tau > 0\}$; (iii) if $r \ge 1$ and $k_1 \ge 2$, then
-$(1 - q)^{k_1 + \cdots + k_r} \sum_{n \ge 0} c_n q^n$ tends to
-$\zeta(k_1, \dots, k_r) \prod_{j=1}^{r} Q_j(1)$ as the real number $q$ tends to $1$ from below,
-where $\zeta(k_1, \dots, k_r) = \sum_{n_1 > \cdots > n_r > 0} n_1^{-k_1} \cdots n_r^{-k_r}$ is the
-multiple zeta value.
-
-Source: Benjamin Brindle, *A Unified Approach to qMZVs*, INTEGERS 24 (2024), Article A6,
-Proposition 1 (`integers-2024-A6-prop-1`). -/
-public theorem_wanted qMZV_summable_differentiableOn_tendsto (kQ : List (ℕ × Polynomial ℚ))
-    (hk : ∀ p ∈ kQ, 1 ≤ p.1) (hQ : ∀ p ∈ kQ, p.2.natDegree ≤ p.1)
-    (hQ₁ : ∀ p ∈ kQ.head?, p.2.eval 0 = 0) :
-    (∀ q : ℂ, ‖q‖ < 1 → Summable fun n : ℕ => ((coeff n (qMZV kQ) : ℚ) : ℂ) * q ^ n) ∧
-    DifferentiableOn ℂ
-      (fun τ : ℂ => ∑' n : ℕ, ((coeff n (qMZV kQ) : ℚ) : ℂ) *
-        Complex.exp (2 * Real.pi * Complex.I * τ) ^ n) {τ : ℂ | 0 < τ.im} ∧
-    (∀ p ∈ kQ.head?, 2 ≤ p.1 →
-      Filter.Tendsto (fun q : ℝ => (1 - q) ^ (kQ.map Prod.fst).sum *
-          ∑' n : ℕ, ((coeff n (qMZV kQ) : ℚ) : ℝ) * q ^ n)
-        (nhdsWithin 1 (Set.Iio 1))
-        (nhds (multipleZetaValue (kQ.map Prod.fst) *
-          ((kQ.map fun p => ((p.2.eval 1 : ℚ) : ℝ)).prod))))
 
 /-- **Coefficients of the Eulerian q-series.** For natural numbers $k$, $m$ and $n$ with $m > 0$
 and $n > 0$, the coefficient of $q^{mn}$ in the Eulerian $q$-series
