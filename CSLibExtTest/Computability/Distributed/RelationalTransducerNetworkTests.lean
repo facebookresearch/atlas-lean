@@ -13,8 +13,8 @@ public import CSLibExt.Computability.Distributed.RelationalTransducerNetwork
 /-!
 # Tests for relational transducer networks
 
-The input is a unary relation `S`, and there are no message or memory relations, so no fact is
-ever sent and every configuration of a run is the initial one.
+In most tests the input is a unary relation `S`, and there are no message or memory relations,
+so no fact is ever sent and every configuration of a run is the initial one.
 
 * A network with the two nodes `0` and `1`, and a horizontal partition of the input
   `{S(5), S(7)}` that gives `S(5)` to node `0` and `S(7)` to node `1`.
@@ -25,6 +25,10 @@ ever sent and every configuration of a run is the initial one.
   `L`-transducer for the language of the queries that ignore the system relations.
 * The transducer that outputs its node's identifier is not oblivious and not network-topology
   independent: on the one-node networks `{0}` and `{1}` its fair runs output `{(0)}` and `{(1)}`.
+* With a unary message relation `M`, the transducer that sends each input fact `S(a)` as `M(a)`
+  to its neighbours and outputs `(a)` for each `M(a)` it receives: on the two-node network with
+  `S(5)` at node `0`, a heartbeat of node `0` puts `M(5)` in the channel to node `1`, the delivery
+  of `M(5)` to node `1` follows as a transition, and its output is `{(5)}`.
 -/
 
 @[expose] public section
@@ -331,5 +335,124 @@ example : ¬ whoAmI.IsNetworkTopologyIndependent := by
   rw [(whoAmI_single 1).2, ← h0] at h1
   have := congrFun (Set.singleton_eq_singleton_iff.mp h1) ⟨0, by simp [copySchema]⟩
   simp at this
+
+/-! ### Forwarding a fact -/
+
+/-- One unary input relation `S`, one unary message relation `M`, no memory relation, output
+arity one. -/
+def fwdSchema : TransducerSchema.{0} :=
+  ⟨Unit, Unit, Empty, fun _ => 1, fun _ => 1, Empty.elim, 1⟩
+
+instance : DecidableEq fwdSchema.In := inferInstanceAs (DecidableEq Unit)
+instance : DecidableEq fwdSchema.Msg := inferInstanceAs (DecidableEq Unit)
+instance : DecidableEq fwdSchema.Mem := inferInstanceAs (DecidableEq Empty)
+instance : Fintype fwdSchema.Msg := inferInstanceAs (Fintype Unit)
+instance : Fintype fwdSchema.Mem := inferInstanceAs (Fintype Empty)
+instance : IsEmpty fwdSchema.Mem := inferInstanceAs (IsEmpty Empty)
+
+/-- The input relation `S`. -/
+def fwdS : fwdSchema.In := ()
+
+/-- The message relation `M`. -/
+def fwdM : fwdSchema.Msg := ()
+
+/-- The fact `S(a)`. -/
+def sFact (a : ℕ) : FactOver fwdSchema.inArity ℕ := ⟨fwdS, fun _ => a⟩
+
+/-- The fact `M(a)`. -/
+def mFact (a : ℕ) : FactOver fwdSchema.msgArity ℕ := ⟨fwdM, fun _ => a⟩
+
+theorem sFact_injective : Function.Injective sFact := fun _ _ h =>
+  congrFun (eq_of_heq (Sigma.mk.inj_iff.mp h).2) (⟨0, Nat.one_pos⟩ : Fin (fwdSchema.inArity fwdS))
+
+theorem mFact_injective : Function.Injective mFact := fun _ _ h =>
+  congrFun (eq_of_heq (Sigma.mk.inj_iff.mp h).2) (⟨0, Nat.one_pos⟩ : Fin (fwdSchema.msgArity fwdM))
+
+/-- The transducer that sends its input facts `S(a)` as messages `M(a)` to its neighbours and
+outputs the tuples `(a)` of the messages `M(a)` it receives. -/
+noncomputable def fwd : Transducer fwdSchema ℕ where
+  snd _ J := (J.preimage (fun a => Sum.inl (sFact a)) <|
+    Set.injOn_of_injective fun _ _ h => sFact_injective (Sum.inl_injective h)).image fun a _ => a
+  ins R := isEmptyElim R
+  del R := isEmptyElim R
+  out J := (J.preimage (fun a => Sum.inr (Sum.inr (Sum.inl (mFact a)))) <|
+    Set.injOn_of_injective fun _ _ h =>
+      mFact_injective (Sum.inl_injective (Sum.inr_injective (Sum.inr_injective h)))).image
+      fun a _ => a
+
+theorem mem_fwd_snd {R : fwdSchema.Msg} {J : Finset (CombinedFact fwdSchema ℕ)}
+    {t : Fin (fwdSchema.msgArity R) → ℕ} :
+    t ∈ fwd.snd R J ↔
+      ∃ a, (Sum.inl (sFact a) : CombinedFact fwdSchema ℕ) ∈ J ∧ (fun _ => a) = t := by
+  simp [fwd]
+
+theorem mem_fwd_out {J : Finset (CombinedFact fwdSchema ℕ)} {t : Fin fwdSchema.outArity → ℕ} :
+    t ∈ fwd.out J ↔
+      ∃ a, (Sum.inr (Sum.inr (Sum.inl (mFact a))) : CombinedFact fwdSchema ℕ) ∈ J ∧
+        (fun _ => a) = t := by
+  simp [fwd]
+
+/-- The input `S(5)` at node `0` and nothing at node `1`. -/
+def five (v : twoNodes.nodes) : Finset (FactOver fwdSchema.inArity ℕ) :=
+  if (v : ℕ) = 0 then {sFact 5} else ∅
+
+/-- The initial configuration on `five`. -/
+def fwdC₀ : Config twoNodes.nodes (LocalState fwdSchema ℕ) (FactOver fwdSchema.msgArity ℕ) :=
+  ⟨fun v => ⟨five v, ∅⟩, fun _ _ => 0⟩
+
+/-- The heartbeat transition of node `0`. -/
+def fwdE₁ : Event twoNodes.nodes (FactOver fwdSchema.msgArity ℕ) := ⟨node0, 0⟩
+
+/-- The delivery to node `1` of the fact `M(5)` sent by node `0`. -/
+def fwdE₂ : Event twoNodes.nodes (FactOver fwdSchema.msgArity ℕ) := ⟨node1, {(node0, mFact 5)}⟩
+
+/-- The configuration after the heartbeat. -/
+noncomputable def fwdC₁ := (fwd.protocol twoNodes five).applyEvent fwdC₀ fwdE₁
+
+/-- The configuration after the delivery. -/
+noncomputable def fwdC₂ := (fwd.protocol twoNodes five).applyEvent fwdC₁ fwdE₂
+
+/-- The heartbeat of node `0` puts `M(5)` in the channel to node `1`. -/
+theorem mem_fwdC₁_chan : mFact 5 ∈ fwdC₁.chan node0 node1 := by
+  classical
+  have hJ : (Sum.inl (sFact 5) : CombinedFact fwdSchema ℕ) ∈
+      localInstance twoNodes.nodes node0 (fwdC₀.state node0) ∅ := by
+    rw [mem_localInstance_input]
+    simp [fwdC₀, five, node0]
+  have hsnd : mFact 5 ∈ Finset.univ.sigma fun R => fwd.snd R
+      (localInstance twoNodes.nodes node0 (fwdC₀.state node0) ∅) :=
+    Finset.mem_sigma.mpr ⟨Finset.mem_univ _, mem_fwd_snd.mpr ⟨5, hJ, rfl⟩⟩
+  have hadj : twoNodes.graph.Adj node0 node1 := fun h =>
+    absurd (congrArg Subtype.val h) (by simp [node0, node1])
+  simp only [fwdC₁, Protocol.applyEvent, fwdE₁, fwdC₀, Transducer.protocol, localStep,
+    Multiset.map_zero, Multiset.toFinset_zero, ↓reduceIte]
+  refine Multiset.mem_add.mpr (Or.inr ?_)
+  exact Multiset.mem_map.mpr ⟨(node1, mFact 5), Multiset.mem_filter.mpr
+    ⟨Finset.mem_val.mpr (Finset.mem_product.mpr
+      ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hadj⟩, hsnd⟩), rfl⟩, rfl⟩
+
+/-- The heartbeat and the delivery of `M(5)` form an execution. -/
+theorem fwd_isExecution :
+    (fwd.protocol twoNodes five).IsExecution fwdC₀ [fwdE₁, fwdE₂] fwdC₂ [fwdC₀, fwdC₁, fwdC₂] := by
+  refine ⟨⟨fun _ => rfl, fun _ _ => rfl⟩,
+    .stepL (show (fwd.protocol twoNodes five).lts.Tr fwdC₀ fwdE₁ fwdC₁ from
+      Protocol.lts_tr_computation _ _ _) <|
+    .stepL ⟨fun i => ?_, rfl⟩ <| .refl _⟩
+  by_cases hi : i = node0
+  · subst hi
+    simpa [fwdE₂, Multiset.filter_singleton] using mem_fwdC₁_chan
+  · simp [fwdE₂, Multiset.filter_singleton, Ne.symm hi, Multiset.zero_le]
+
+/-- The delivery transition outputs `(5)` at node `1`. -/
+example : fwd.out (localInstance twoNodes.nodes node1 (fwdC₁.state node1) {mFact 5}) =
+    {fun _ => 5} := by
+  ext t
+  rw [mem_fwd_out, Finset.mem_singleton]
+  simp only [mem_localInstance_msg, Finset.mem_singleton]
+  constructor
+  · rintro ⟨a, ha, rfl⟩
+    rw [mFact_injective ha]
+  · rintro rfl
+    exact ⟨5, rfl, rfl⟩
 
 end Cslib.Distributed.RelationalTransducer.Tests
