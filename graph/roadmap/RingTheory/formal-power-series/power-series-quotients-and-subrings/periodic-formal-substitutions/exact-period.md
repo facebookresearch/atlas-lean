@@ -17,6 +17,8 @@ On the right one first discards the terms of degree greater than $mk$, then comp
 - [Field](../../../../Algebra/rings-and-fields/field.md), so the nonzero scalar $m\cdot1_K$ is invertible.
 - [Primitive root of unity data](../../../../LinearAlgebra/special-matrices/principal-minors-of-the-fourier-matrix/root-data.md), for the scalar $\omega$ of order $m$.
 - [Formal linear form in multivariate power series](../../partial-derivatives-of-multivariate-power-series/linear-form.md), for the degree-one part in each coordinate.
+- [The coefficient of a multivariate formal substitution](../../lagrange-inversion-theorem/coefficientwise-substitution-of-power-series/coefficient-formula.md), for composing tuples of power series with zero constant term.
+- [Admissible families of formal power series](../../lagrange-inversion-theorem/coefficientwise-substitution-of-power-series/admissible-families.md), since a zero constant term makes each tuple substitutable.
 - [Composition of regular functions](../../../../Algebra/polynomials/polynomial-maps-between-affine-spaces/comp.md), for iterating the polynomial tuple obtained after truncation.
 - [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md), applied to invertible tuples under composition.
 
