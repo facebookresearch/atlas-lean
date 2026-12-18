@@ -178,7 +178,6 @@ lemma bas_rootedTreeArmSelection_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n :
     (hx0box : x₀ ∈ box d n) (htri0 : IsTrifurcation d ω x₀)
     (hydata : ∀ i, y i ∈ box d n ∧ IsTrifurcation d ω (y i) ∧ x₀ ≠ y i ∧
       Connected d ω x₀ (y i))
-    (_hyinj : Function.Injective y)
     (hlxf : ∀ u v, Connected d ω x₀ u → x₀ ≠ u → Connected d ω x₀ v → x₀ ≠ v →
       (lx u = lx v ↔ fsp_sameArm ω x₀ u v))
     (hlyf : ∀ i u v, Connected d ω (y i) u → y i ≠ u → Connected d ω (y i) v → y i ≠ v →

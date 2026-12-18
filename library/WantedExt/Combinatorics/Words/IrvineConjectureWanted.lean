@@ -15,6 +15,7 @@ public import MathlibExt.Combinatorics.InfiniteWord.GutkovskiyFloor
 public import MathlibExt.Combinatorics.InfiniteWord.GutkovskiyModTwo
 public import MathlibExt.Combinatorics.InfiniteWord.IrvineConjecture
 public import MathlibExt.Combinatorics.InfiniteWord.WordFactorComplexity
+public import MathlibExt.Combinatorics.Words.KimberlingRightSpecialFactors
 public import WantedExt.Combinatorics.Words.MetaAutomaticSequencesWanted
 
 /-! # Irvine's conjecture on Gutkovskiy's sequence (Shallit)
@@ -64,24 +65,6 @@ Source: Jeffrey Shallit, *Proof of Irvine's Conjecture via Mechanized Guessing*,
 (2024), Article A51, Section 2. -/
 public theorem kimberlingWord_hundred : kimberlingWord 100 = false := by
   decide
-
-/-- **Lengths with two right-special factors in Kimberling's word.** Let $k$ be Kimberling's word
-and write $K_m$ for the length of the $m$-th Kimberling block. A word $u$ is a right-special factor
-of $k$ if both $u0$ and $u1$ are factors of $k$. For every $n \ge 0$, $k$ has exactly two
-right-special factors of length $n$ if and only if there is an $i \ge 0$ such that
-$x_i \le n < x_i + K_{2i}$, where $x_i = K_1 + K_3 + \cdots + K_{2i+1}$, or
-$y_i \le n < y_i + K_{2i+1}$, where $y_i = K_0 + K_2 + \cdots + K_{2i+2}$.
-
-Source: Jeffrey Shallit, *Proof of Irvine's Conjecture via Mechanized Guessing*, INTEGERS 24
-(2024), Article A51, Theorem 6 (`integers-2024-A51-thm-6`). -/
-public theorem_wanted rightSpecialFactors_kimberlingWord_ncard_eq_two_iff (n : ℕ) :
-    (rightSpecialFactors kimberlingWord n).ncard = 2 ↔ ∃ i : ℕ,
-      (∑ j ∈ Finset.range (i + 1), (kimberlingBlock (2 * j + 1)).length ≤ n ∧
-        n < ∑ j ∈ Finset.range (i + 1), (kimberlingBlock (2 * j + 1)).length +
-          (kimberlingBlock (2 * i)).length) ∨
-      (∑ j ∈ Finset.range (i + 2), (kimberlingBlock (2 * j)).length ≤ n ∧
-        n < ∑ j ∈ Finset.range (i + 2), (kimberlingBlock (2 * j)).length +
-          (kimberlingBlock (2 * i + 1)).length)
 
 /-- **Factor complexity of Kimberling's word.** Let $\rho(n)$ be the factor complexity of
 Kimberling's word $k$, the number of distinct factors of $k$ of length $n$. Then, as $n \to \infty$
