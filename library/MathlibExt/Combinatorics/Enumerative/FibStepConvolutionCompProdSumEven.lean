@@ -21,7 +21,6 @@ import Mathlib.RingTheory.PowerSeries.Basic
 import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.LinearCombination
-import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
 
 set_option autoImplicit false
 
