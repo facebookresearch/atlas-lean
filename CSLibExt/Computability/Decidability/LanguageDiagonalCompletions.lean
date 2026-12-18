@@ -93,9 +93,11 @@ arbitrary and the empty word is among the fixed observations.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
-29 August 2024, §§5.6.2–5.6.3, Lemma 5.6.2 and Theorem 5.6.3, pp. 181–184. The book proves
-uncountability of all binary languages and existence of a nonenumerable one. The prescribed
-answers, simultaneous exclusion of both recognizers, and exact cardinality are proved here. -/
+29 August 2024, §§5.6.2–5.6.3, Lemma 5.6.2 and Theorem 5.6.3, pp. 181–184, and §5.8,
+Theorem 5.8.1, p. 186 (not read; unverified). The book proves uncountability of all binary
+languages and existence of a nonenumerable one, and Theorem 5.8.1 gives one language such that
+neither it nor its complement is enumerable. The prescribed answers and the exact cardinality
+are proved here. -/
 theorem continuum_completions (b : ℕ) (P : Set (List Bool)) :
     Cardinal.mk {L : Set (List Bool) // (∀ w : List Bool, w.length ≤ b → (w ∈ L ↔ w ∈ P)) ∧
       ¬ REPred (· ∈ L) ∧ ¬ REPred (· ∉ L)} = Cardinal.continuum := by
@@ -125,8 +127,10 @@ either, despite each word having a finite binary representation.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
-29 August 2024, Theorem 5.6.3, p. 184, asserts existence of a nonenumerable language.
-Here recognizability is expressed by partial recursiveness and both sides are excluded at once. -/
+29 August 2024, Theorem 5.6.3, p. 184, asserts existence of a nonenumerable language, and §5.8,
+Theorem 5.8.1, p. 186 (not read; unverified), gives a language such that neither it nor its
+complement is enumerable. Here recognizability is expressed by partial recursiveness, and the
+proof is a diagonal argument over program codes. -/
 theorem exists_neither_recognizable : ∃ L : Set (List Bool), ¬ REPred (· ∈ L) ∧ ¬ REPred (· ∉ L) :=
   ⟨_, both_escape 0 ∅ ∅⟩
 
