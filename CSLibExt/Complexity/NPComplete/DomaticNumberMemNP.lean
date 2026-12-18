@@ -13,11 +13,8 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
-import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # DOMATIC NUMBER belongs to NP
@@ -351,8 +348,8 @@ private def entryRaw (c j u : List Bool) : Bool :=
 private def vertexRaw (c v Dv : List Bool) : Bool :=
   all2 entryRaw (delimit v ++ c) (afterFrame (afterFrame (afterFrame c))) Dv
 
-/-- The labels `R`, read against the vertex count `N`: each label is below the next one, and the
-last one below `N`. -/
+/-- The labels `R`, read against the vertex count `N`: there are `N` of them, each below the next
+one and the last one below `N`. -/
 private def labelsRaw (N R : List Bool) : Bool :=
   frameCountEq N R &&
     all2 (fun _ a b => decide (decodeNat a < decodeNat b)) [] R (afterFrame R ++ delimit N)
