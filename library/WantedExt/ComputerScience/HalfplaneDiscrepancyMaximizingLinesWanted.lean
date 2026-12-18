@@ -1,0 +1,62 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Algorithms.Lean.Geometry.HalfplaneDiscrepancy
+public import Mathlib.Analysis.Convex.Segment
+
+/-!
+# Lines that maximize halfplane discrepancy
+
+Let $P$ be a finite nonempty set of points in the interior of the unit square $U$. The
+discrepancy of a closed halfplane is the absolute difference between the area it cuts from $U$
+and the fraction of the points of $P$ that it contains. This module states, as a wanted theorem,
+that the bounding line of a closed halfplane whose discrepancy equals the supremum over all
+closed halfplanes either contains exactly one point of $P$, the midpoint of the segment that the
+line cuts from $U$, or contains at least two points of $P$.
+
+## References
+
+* [D. M. Mount, *CMSC 754: Computational Geometry* (Lecture 15, pp. 94–95)][mount2020cmsc754]
+-/
+
+set_option autoImplicit false
+
+namespace Cslib.Algorithms.Lean.Geometry
+
+/-- **Lines that maximize halfplane discrepancy.** Let $U = [0,1]^2$ be the closed unit square in
+the real plane $\mathbb R^2$, and let $P$ be a finite nonempty set of points of $\mathbb R^2$, each
+in the interior of $U$. A closed halfplane is a set $\{(x, y) \in \mathbb R^2 : a x + b y \le t\}$
+given by real numbers $a$, $b$, $t$ with $(a, b) \ne (0, 0)$, and its bounding line is the set
+$\{(x, y) \in \mathbb R^2 : a x + b y = t\}$. For a finite set $S$, write $|S|$ for its number of
+points. For a closed halfplane $g$, let $\mu(g)$ be the area of $g \cap U$, let
+$\mu_P(g) = |P \cap g| / |P|$ be the fraction of the points of $P$ that lie in $g$, those on its
+bounding line included, and call $|\mu(g) - \mu_P(g)|$ the discrepancy of $g$. Let $\Delta(P)$
+be the supremum of the discrepancies of all closed halfplanes. Let $h$ be a closed halfplane whose
+discrepancy equals $\Delta(P)$, and let $\ell$ be its bounding line. Then either $\ell$ contains
+exactly one point $p$ of $P$ and there are points $u$, $v$ of $\mathbb R^2$ such that
+$\ell \cap U$ is the closed segment from $u$ to $v$ and $p = (u + v)/2$, or $\ell$ contains at
+least two points of $P$.
+
+Source: [D. M. Mount, *CMSC 754: Computational Geometry* (Lecture 15: the definitions of $\mu$,
+$\mu_P$, the discrepancy and $\Delta(P)$, and the Lemma on a halfplane of maximum discrepancy,
+p. 94; its proof, p. 95)][mount2020cmsc754]. Mount takes the points of $P$ in $U$ and, for points
+of $P$ on the bounding line, uses the larger of the two discrepancies obtained by counting them all
+in or all out (Remark, p. 95). This statement assumes that the points of $P$ lie in the interior
+of $U$, and takes $h$ closed, so that the points of $P$ on $\ell$ count as points of $h$. -/
+public theorem_wanted halfplaneDiscrepancy_maximizing_line_types (P : Finset (ℝ × ℝ))
+    (hP : P.Nonempty) (hPU : (P : Set (ℝ × ℝ)) ⊆ interior unitSquare) (h : AffineHalfplane)
+    (hmax : rangeDiscrepancy P h.closedSide = halfplaneDiscrepancy P) :
+    let ℓ : Set (ℝ × ℝ) := {q | h.normal.1 * q.1 + h.normal.2 * q.2 = h.offset}
+    (∃ p ∈ P, ℓ ∩ (P : Set (ℝ × ℝ)) = {p} ∧
+        ∃ u v : ℝ × ℝ, ℓ ∩ unitSquare = segment ℝ u v ∧ p = midpoint ℝ u v) ∨
+      2 ≤ (ℓ ∩ (P : Set (ℝ × ℝ))).ncard
+
+end Cslib.Algorithms.Lean.Geometry
