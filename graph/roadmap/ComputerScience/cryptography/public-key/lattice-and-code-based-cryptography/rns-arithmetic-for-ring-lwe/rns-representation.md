@@ -18,7 +18,8 @@ Applied to each coefficient, it gives a ring isomorphism $R_q\cong R_{q_1}\times
 
 ## Depends on
 
-- [The negacyclic ring $\mathbb{Z}_q[X]/(X^n+1)$](../lattice-problems/negacyclic-ring.md)
+- [The negacyclic ring](../negacyclic-ring.md)
+- [Coefficient vectors in the negacyclic ring](../mk-sum-monomial-eq-iff.md)
 
 ## Proof depends on
 

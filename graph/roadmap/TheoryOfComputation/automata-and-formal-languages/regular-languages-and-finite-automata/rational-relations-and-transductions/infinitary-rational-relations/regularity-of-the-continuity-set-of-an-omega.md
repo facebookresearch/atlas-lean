@@ -27,8 +27,8 @@ $\forall x\, [x \in C(F_{\mathcal{T}_z}) \leftrightarrow x \in L(\mathcal{A}_{z'
 continuity points and of membership in a regular ω-language this is a $\Pi^1_1$ condition after an existential number
 quantifier, hence $\Pi^1_1$. *Hardness* reduces the infinite PCP in a regular ω-language to non-regularity of the continuity set, adapting a construction
 of Carton, Finkel and Simonnet. The function prefixes the construction for continuity points with a block over three new
-letters that drives the fixed instance $((c^2, d, d), (c, c, d^2))$ of the Post correspondence problem, whose solutions
-$\{1^i 2^i 3^i\} \cup \{3^i 2^i 1^i\}$ ($i \ge 1$) form a language that is not context-free; the continuity set fails to be
+letters that drives the fixed instance $((c^2, d, d), (c, c, d^2))$ of the Post correspondence problem, whose solutions,
+which include $1^i2^i3^i$ and $3^i2^i1^i$ ($i\ge1$) and their concatenations such as $123123$, form a language that is not context-free (its intersection with $1^+2^+3^+$ is $\{1^i2^i3^i\}$); the continuity set fails to be
 regular exactly when the given instance has a solution.
 
 ## Sources
