@@ -206,34 +206,6 @@ public theorem_wanted dimH_lurothWellApproximableSet_bounds_denominators (ψ : �
       (1 + upperLam)⁻¹ ≤ dimH (lurothWellApproximableSet ψ) ∧
       dimH (lurothWellApproximableSet ψ) ≤ (1 + lowerLam)⁻¹
 
-/-- **Dimension of Lüroth well approximable sets under a divergence condition.** Let $\psi$ be a
-function from the natural numbers to $(0, 1]$. Let $L(\psi)$ be the set of $x \in (0, 1]$ such
-that $|x - P_n(x)/Q_n(x)| < \psi(Q_n(x))/Q_n(x)$ for infinitely many $n$, where $P_n(x)/Q_n(x)$
-is the $n$-th Lüroth convergent of $x$ and $Q_n(x)$ its Lüroth denominator. Let
-$\tau_\psi = \liminf_{q \to \infty} (-\log \psi(q) / \log q)$, taken in $[0, \infty]$, be the
-lower order at infinity of $1/\psi$, and suppose $\tau_\psi > 1$. Put $t = 1/(1 + \tau_\psi)$,
-with $t = 0$ if $\tau_\psi = \infty$, and $\theta_t(q) = \min\{1, 2^{-t} q^{1-t} \psi(q)^t\}$.
-Suppose that $\theta_t$ is non-increasing on $\{q : q \ge 1\}$ and that the partial sums
-$\sum_{q=1}^{N} -(\psi(q)/q)^t ((1 - t) \log q + t \log(\psi(q)/2))$ tend to $+\infty$ as
-$N \to \infty$. Then the Hausdorff dimension of $L(\psi)$ is $1/(1 + \tau_\psi)$, read as $0$
-when $\tau_\psi = \infty$.
-
-The paper's monotonicity of $\theta_t$ on $\mathbb{N}$ is taken on $q \ge 1$ (at $q = 0$ the
-formula gives $0$). The terms of the series need not be nonnegative, so its divergence to
-$\infty$ is read as the partial sums tending to $+\infty$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Theorem 10
-(`integers-2026-A45-thm-10`). -/
-public theorem_wanted dimH_lurothWellApproximableSet_of_tendsto_sum (ψ : ℕ → ℝ)
-    (hψ0 : ∀ q, 0 < ψ q) (hψ1 : ∀ q, ψ q ≤ 1) (hτ : 1 < lowerOrderAtInfinity ψ) (t : ℝ)
-    (ht : t = ((1 + lowerOrderAtInfinity ψ)⁻¹).toReal)
-    (hθ : AntitoneOn (fun q : ℕ => min 1 ((2 : ℝ) ^ (-t) * (q : ℝ) ^ (1 - t) * ψ q ^ t))
-      (Set.Ici 1))
-    (hdiv : Tendsto (fun N : ℕ => ∑ q ∈ Finset.Icc 1 N,
-        -((ψ q / q) ^ t * ((1 - t) * Real.log q + t * Real.log (ψ q / 2)))) atTop atTop) :
-    dimH (lurothWellApproximableSet ψ) = (1 + lowerOrderAtInfinity ψ)⁻¹
-
 end
 
 end MetaMathlibExt
