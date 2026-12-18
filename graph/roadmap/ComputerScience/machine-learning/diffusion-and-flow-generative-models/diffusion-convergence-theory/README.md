@@ -7,6 +7,10 @@ Non-asymptotic sampling guarantees for score-based generative models without log
 - [Linear-in-dimension KL convergence of discretized DDPM](linear-in-dimension-ddpm-kl-convergence.md)
 - [Convergence of probability-flow ODE samplers with Langevin correctors](deterministic-probability-flow-ode-predictor-corrector-convergence.md)
 - [Wasserstein convergence of diffusion models under the manifold hypothesis](score-based-diffusion-manifold-adaptation.md)
+- [Score increments along the Ornstein–Uhlenbeck probability flow](ou-score-perturbation-along-flow.md)
+- [One-step Wasserstein error of the exponential ODE predictor](exponential-ode-predictor-one-step-error.md)
+- [Short-time KL regularization by overdamped Langevin diffusion](overdamped-langevin-kl-regularization.md)
+- [Short-time KL regularization by underdamped Langevin diffusion](underdamped-langevin-kl-regularization.md)
 
 ## Related topics
 
