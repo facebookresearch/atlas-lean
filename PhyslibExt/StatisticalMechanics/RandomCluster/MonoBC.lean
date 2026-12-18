@@ -95,11 +95,8 @@ lemma mixed_supermodular_bc (C C' : SimpleGraph V) [DecidableRel C.Adj]
     numClustersBC G C a + numClustersBC G C' b
       ≤ numClustersBC G C (a ⊓ b) + numClustersBC G C' (a ⊔ b) := by
   classical
-  have hinf : openSub G (a ⊓ b) = openSub G a ⊓ openSub G b := by
-    ext i j; rw [SimpleGraph.inf_adj]; exact openSub_inf_adj G a b i j
-  have hsup : openSub G (a ⊔ b) = openSub G a ⊔ openSub G b := by
-    ext i j; rw [SimpleGraph.sup_adj]; exact openSub_sup_adj G a b i j
-  rw [numClustersBC, numClustersBC, numClustersBC, numClustersBC, hinf, hsup]
+  rw [numClustersBC, numClustersBC, numClustersBC, numClustersBC, openSub_inf G a b,
+    openSub_sup G a b]
   set A := openSub G a with hA
   set B := openSub G b with hB
   have hPQ : (A ⊓ B) ⊔ C ≤ A ⊔ C := sup_le_sup_right inf_le_left C

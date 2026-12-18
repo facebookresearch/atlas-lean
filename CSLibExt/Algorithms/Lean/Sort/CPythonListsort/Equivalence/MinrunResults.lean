@@ -77,7 +77,6 @@ theorem minrunExponentSpecLoop_characterization (fuel listSize exponent : Nat)
 
 /-- `merge_init` stops and chooses the least exponent whose quotient is below 64. -/
 theorem minrunExponentCharacterization (listSize : PySSize)
-    (_hlistSize : listSize.Nonnegative)
     (hmax : listSize.toNat ≤ PY_LIST_MAX) :
     let out := minrunExponentSpecLoop 64 listSize.toNat 0
     out.2 = true ∧
@@ -97,10 +96,9 @@ theorem minrunExponentCharacterization (listSize : PySSize)
 
 /-- Named corollary: the chosen exponent is below the `PySSize` word width. -/
 theorem minrunExponent_lt_64 (listSize : PySSize)
-    (hlistSize : listSize.Nonnegative)
     (hmax : listSize.toNat ≤ PY_LIST_MAX) :
     (minrunExponentSpecLoop 64 listSize.toNat 0).1 < 64 :=
-  (minrunExponentCharacterization listSize hlistSize hmax).2.1
+  (minrunExponentCharacterization listSize hmax).2.1
 
 /-- Named corollary: initialization stops and its stored exponent is below 64. -/
 theorem minrunInit_stops_and_exponent_lt_64 (listSize : PySSize)
@@ -109,16 +107,15 @@ theorem minrunInit_stops_and_exponent_lt_64 (listSize : PySSize)
     (minrunInitTraced listSize).stopped = true ∧
       (minrunInit listSize).mr_e.toNat < 64 := by
   have hinit := minrunInit_exponent_eq_spec listSize hlistSize
-  have hcharacterization := minrunExponentCharacterization listSize hlistSize hmax
+  have hcharacterization := minrunExponentCharacterization listSize hmax
   dsimp only at hinit hcharacterization ⊢
   exact ⟨hinit.2.2.trans hcharacterization.1, hinit.1.trans_lt hcharacterization.2.1⟩
 
 /-- The selected exponent is at most 60 on a 64-bit build with 8-byte object pointers. -/
 theorem minrunExponent_le_60 (listSize : PySSize)
-    (hlistSize : listSize.Nonnegative)
     (hmax : listSize.toNat ≤ PY_LIST_MAX) :
     (minrunExponentSpecLoop 64 listSize.toNat 0).1 ≤ 60 := by
-  have hcharacterization := minrunExponentCharacterization listSize hlistSize hmax
+  have hcharacterization := minrunExponentCharacterization listSize hmax
   dsimp only at hcharacterization
   by_contra hnot
   have hleast := hcharacterization.2.2.2 60 (by omega)
@@ -140,7 +137,7 @@ theorem minrunInit_modulus_le_listSize
   let out := minrunExponentSpecLoop 64 listSize.toNat 0
   have hinit := minrunInit_exponent_eq_spec listSize hNonnegative
   have hcharacterization :=
-    minrunExponentCharacterization listSize hNonnegative hMax
+    minrunExponentCharacterization listSize hMax
   change 2 ^ (minrunInit listSize).mr_e.toNat ≤ listSize.toNat
   rw [hinit.1]
   by_cases hzero : out.1 = 0
@@ -168,7 +165,7 @@ theorem minrunInit_mask_lt_modulus
       2 ^ (minrunInit listSize).mr_e.toNat := by
   simp only [minrunInit, minrunInitTraced]
   rw [minrunExponentLoop_eq_spec 64 listSize 0 hNonnegative]
-  have hbound := minrunExponent_lt_64 listSize hNonnegative hMax
+  have hbound := minrunExponent_lt_64 listSize hMax
   have hlt : (minrunExponentSpecLoop 64 listSize.toNat 0).1 < 2 ^ 64 := by
     norm_num at hbound ⊢
     omega
@@ -261,11 +258,11 @@ private theorem minrunInit_rangeInv
     MinrunRangeInv (minrunInit listSize) := by
   have hinit := minrunInit_exponent_eq_spec listSize hNonnegative
   have hcharacterization :=
-    minrunExponentCharacterization listSize hNonnegative hMax
+    minrunExponentCharacterization listSize hMax
   constructor
   · simpa [minrunInit, minrunInitTraced] using hMax
   · rw [hinit.1]
-    exact minrunExponent_le_60 listSize hNonnegative hMax
+    exact minrunExponent_le_60 listSize hMax
   · rw [hinit.2.1]
     simp
   · exact minrunInit_mask_lt_modulus listSize hNonnegative hMax
@@ -483,8 +480,7 @@ theorem minrunPrefixSum (listSize : PySSize)
     (hlistSize : listSize.Nonnegative)
     (hmax : listSize.toNat ≤ PY_LIST_MAX)
     (hexponent32 : (minrunInit listSize).mr_e.toNat < 32)
-    (calls : Nat)
-    (_hcalls : calls ≤ 2 ^ (minrunInit listSize).mr_e.toNat) :
+    (calls : Nat) :
     let state := minrunInit listSize
     let run := minrunNextN calls state
     let modulus := 2 ^ state.mr_e.toNat
@@ -507,7 +503,7 @@ theorem minrunPrefixSum (listSize : PySSize)
     exact hexponent32
   have hexponent60 : state.mr_e.toNat ≤ 60 := by
     rw [hinit.1]
-    exact minrunExponent_le_60 listSize hlistSize hmax
+    exact minrunExponent_le_60 listSize hmax
   have hmask : state.mr_mask = ((1 : PySSize) <<< state.mr_e.toNat) - 1 := by
     rw [hinit.1]
     exact hinit.2.1
@@ -669,7 +665,7 @@ theorem minrunSequence (listSize : PySSize)
   let state := minrunInit listSize
   let modulus := 2 ^ state.mr_e.toNat
   let run := minrunNextN modulus state
-  have hpref := minrunPrefixSum listSize hlistSize hmax hexponent32 modulus (by rfl)
+  have hpref := minrunPrefixSum listSize hlistSize hmax hexponent32 modulus
   change
     run.outputs.sum = (modulus * listSize.toNat) / modulus ∧
       run.state.mr_current.toNat = (modulus * listSize.toNat) % modulus ∧
@@ -689,7 +685,7 @@ theorem minrunSequence (listSize : PySSize)
     exact hexponent32
   have hexponent60 : state.mr_e.toNat ≤ 60 := by
     rw [hinit.1]
-    exact minrunExponent_le_60 listSize hlistSize hmax
+    exact minrunExponent_le_60 listSize hmax
   have hmask : state.mr_mask = ((1 : PySSize) <<< state.mr_e.toNat) - 1 := by
     rw [hinit.1]
     exact hinit.2.1
