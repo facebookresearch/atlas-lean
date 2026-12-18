@@ -183,7 +183,8 @@ private theorem length_bitEncode_witnesses_le {x : List Bool} {i : ExactHittingS
 
 -- The finite-state scan that sends a raw binary payload `p` to `normalizeNat p`, the canonical
 -- binary code of the number that `p` decodes to: it copies `p` and appends `true` when `p` ends
--- with `false`. The state is the last bit read.
+-- with `false`. The state is the last bit read. It is the scan of the private `natStep` and
+-- `natFinish` of `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`.
 private def normStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
 
 private def normFinish (l : Option Bool) : List Bool := if l = some false then [true] else []
@@ -220,11 +221,7 @@ private theorem normFrames_eq {x : List Bool} {s : List ℕ} (h : bitDecode x = 
 -- version for lists of numbers may be contributed separately.
 private theorem countCheck_bitEncode (s : List ℕ) :
     FrameCount.countCheck false (bitEncode s) [true, true] = decide s.Nodup := by
-  have hinj : Function.Injective (bitEncode (α := ℕ)) :=
-    Function.LeftInverse.injective (g := fun p => (bitDecode p).getD 0) fun n => by
-      change (bitDecode (bitEncode n)).getD 0 = n
-      rw [bitDecode_bitEncode]
-      rfl
+  have hinj : Function.Injective (bitEncode (α := ℕ)) := Computability.Encoding.encode_injective _
   change FrameCount.countCheck false ((s.map bitEncode).map delimit).flatten [true, true] = _
   rw [FrameCount.countCheck, undelimitBlocks_flatten_delimit]
   simp only [List.all_map, Function.comp_def, List.count_map_of_injective _ _ hinj]
