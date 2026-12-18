@@ -306,9 +306,7 @@ private theorem check_complete {i : GraphGrundyNumberingInstance} (hw : WellForm
   · intro r hr s hs
     obtain ⟨e, -, rfl⟩ := List.mem_map.mp hr
     obtain ⟨e', -, rfl⟩ := List.mem_map.mp hs
-    rw [consistent_iff]
-    exact ⟨fun h => by simp only at h ⊢; rw [h], fun h => by simp only at h ⊢; rw [h],
-      fun h => by simp only at h ⊢; rw [h]⟩
+    exact (consistent_iff _ _).mpr ⟨congrArg g, congrArg g, congrArg g⟩
   · intro r hr
     obtain ⟨e, he, rfl⟩ := List.mem_map.mp hr
     obtain ⟨h1, h2, -⟩ := harc e he
@@ -339,7 +337,6 @@ private theorem check_complete {i : GraphGrundyNumberingInstance} (hw : WellForm
 private theorem le_length {n : ℕ} {A : List (ℕ × ℕ)} {f : Fin n → ℕ}
     (hf : ∀ v, IsLeast (f '' {u | (Graph (n, A)).Adj v u})ᶜ (f v)) (v : Fin n) :
     f v ≤ A.length := by
-  classical
   let g : ℕ → ℕ := Function.extend Fin.val f 0
   have hsub : Finset.range (f v) ⊆ (A.map fun e => g e.2).toFinset := by
     intro k hk
