@@ -20,18 +20,31 @@ import Mathlib.Tactic.Ring
 /-!
 # The reduced Coulomb Hamiltonian
 
-## i. Radial coordinates
+Define the reduced radial Coulomb operator on the positive half-line and identify its graph.
+
+## i. Overview
 
 The radial factor in three dimensions uses the measure `r² dr`. Multiplying it by `r`
 gives the reduced wave function, for which the measure is `dr` on the positive half-line.
-
-## ii. Operator domain
 
 We specify the graph using representatives. The two derivative relations hold almost
 everywhere, whereas the limit at the origin uses the locally absolutely continuous
 representatives themselves. The graph identity below verifies single-valuedness on L².
 
-## References
+## ii. Key results
+
+* `reducedRadialProfile` multiplies a radial factor by the radius.
+* `radialCoulombGraph` specifies the action and the domain, including the condition at the
+  origin for orbital index zero.
+* `reducedRadialCoulombOperator` is a partial complex linear map on L².
+* `reducedRadialCoulombOperator_graph` proves that its graph is exactly `radialCoulombGraph`.
+
+## iii. Table of contents
+
+* A. Radial profile and graph
+* B. Partial linear operator
+
+## iv. References
 
 * [G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger
   Operators* (2nd ed., §10.4, pp. 265–267, (10.45), (10.48)–(10.51), (10.58))][teschl2014quantum]
@@ -47,6 +60,10 @@ open MeasureTheory Set Filter Topology
 
 local notation "μ₊" => volume.restrict (Ioi (0 : ℝ))
 local notation "ℋ" => Lp ℂ 2 μ₊
+
+/-!
+## A. Radial profile and graph
+-/
 
 /-- Convert a three-dimensional radial factor `R` to the reduced profile `u(r) = r R(r)`.
 Only values at positive radii are used in the half-line problem.
@@ -107,6 +124,10 @@ def radialCoulombGraph (γ : {x : ℝ // 0 < x}) (ℓ : ℕ) : Submodule ℂ (�
     · intro h
       simpa only [Pi.smul_apply, smul_eq_mul, mul_sub, mul_left_comm (z : ℂ), mul_zero] using
         (hlim h).const_mul z
+
+/-!
+## B. Partial linear operator
+-/
 
 /-- The reduced radial Coulomb operator with coupling `γ > 0` and orbital index `ℓ : ℕ`
 on complex L² of the positive half-line with measure `dr`. For `u = r R`, its action is
