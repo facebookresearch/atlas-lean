@@ -443,6 +443,90 @@ private lemma card_sumset_gt_indices_of_gaps_ne {a : Fin 3 → ℤ} (ha : Strict
   change _ < S.card
   omega
 
+section
+open Finset
+
+private lemma equal_rank {n h : ℕ} (a : Fin n → ℤ) (ha : StrictMono a) (r : Fin n → ℕ)
+    (hr : ∀ i, 0 < r i) (hh : 0 < h) (ht : h < ∑ i, r i)
+    (eqn : (generalizedHFoldSumset a r h).card = (generalizedHFoldSumset idx r h).card)
+    {s t} (hs : Feasible r h s) (hv : Feasible r h t) (rank : weight idx s = weight idx t) :
+    weight a s = weight a t := by
+  obtain ⟨lo, flo, _, bot⟩ := exists_packed (Equiv.refl _) r h ht.le idx 0 (by simp)
+  obtain ⟨hi, fhi, _, top⟩ := exists_packed Fin.revPerm r h ht.le (-idx) (1 - n) (by
+    intro i; simp only [Pi.neg_apply, idx, Fin.revPerm_apply, Fin.val_rev]; omega)
+  simp only [weight_neg, neg_le_neg_iff] at top
+  let S := generalizedHFoldSumset a r h
+  have rangeSub : generalizedHFoldSumset idx r h ⊆ Icc (weight idx lo) (weight idx hi) := by
+    intro x hx; obtain ⟨v, fv, rfl⟩ := mem_sumset.mp hx
+    exact mem_Icc.mpr ⟨bot v fv, top v fv⟩
+  have lim := card_le_card rangeSub; rw [Int.card_Icc] at lim
+  have stop {u v} (fu : Feasible r h u) (fv : Feasible r h v) (rk : weight idx u = weight idx v)
+      (lt : weight a u < weight a v) : False := by
+    let L := S.filter fun x => x ≤ weight a u
+    let U := S.filter fun x => weight a v ≤ x
+    have dis : Disjoint L U := disjoint_left.mpr fun x hx hy =>
+      lt.not_ge ((mem_filter.mp hy).2.trans (mem_filter.mp hx).2)
+    have both := card_le_card (union_subset (filter_subset (fun x => x ≤ weight a u) S)
+      (filter_subset (fun x => weight a v ≤ x) S))
+    rw [card_union_of_disjoint dis] at both
+    have bu := bot u fu; have tv := top v fv
+    have low := count_steps_below hr ht ha fu flo (weight idx u - weight idx lo).toNat (by omega)
+    have high := count_steps hr hh ha fhi (weight idx hi - weight idx v).toNat v fv (by omega)
+    change L.card + U.card ≤ (generalizedHFoldSumset a r h).card at both
+    change _ ≤ L.card at low; change _ ≤ U.card at high; omega
+  exact le_antisymm (le_of_not_gt (stop hv hs rank.symm)) (le_of_not_gt (stop hs hv rank))
+
+-- Reserve one slot at each of the four endpoints. The outer and inner pairs
+-- have equal index sums and fit on top of the same packing of the other h − 2 slots.
+/-- **Disjoint adjacent gaps at the minimum generalized sumset size.** Suppose a strictly
+increasing integer tuple with positive multiplicities has the same number of bounded $h$-term
+sums as its index tuple. If at least two terms are chosen and two slots remain unfilled, any
+two nonoverlapping consecutive pairs have equal differences.
+
+Source: R. K. Mistri, [*Subset and Subsequence Sums with Bounded Numbers of Terms*, Theorem 9, pp. 15–17](https://math.colgate.edu/~integers/y116/y116.pdf#page=15),
+for the inverse problem; the equal-gap condition follows by comparing feasible coefficients. -/
+public theorem disjoint_gaps_of_min_card {n h : ℕ} (a : Fin n → ℤ) (ha : StrictMono a)
+    (r : Fin n → ℕ)
+    (hr : ∀ i, 0 < r i) (hh : 2 ≤ h) (ht : h + 2 ≤ ∑ i, r i)
+    (eqn : (generalizedHFoldSumset a r h).card =
+      (generalizedHFoldSumset (fun i => (i.val : ℤ)) r h).card)
+    (i j k l : Fin n) (ij : j.val = i.val + 1) (jk : j < k) (kl : l.val = k.val + 1) :
+    a j - a i = a l - a k := by
+  let C : Finset (Fin n) := {i, j, k, l}
+  have hij : i < j := Fin.mk_lt_mk.mpr (by omega)
+  have hkl : k < l := Fin.mk_lt_mk.mpr (by omega)
+  have h₁ := (hij.trans jk).ne
+  have h₂ := (hij.trans (jk.trans hkl)).ne
+  have h₃ := (jk.trans hkl).ne
+  have size : C.card = 4 := by simp [C, hij.ne, jk.ne, hkl.ne, h₁, h₂, h₃]
+  let rem (x : Fin n) := r x - (if x ∈ C then 1 else 0)
+  have smaller (x) : (if x ∈ C then 1 else 0) ≤ r x := by split <;> have := hr x <;> omega
+  have room : h - 2 ≤ ∑ x, rem x := by
+    have sum : ∑ x : Fin n, (if x ∈ C then 1 else 0 : ℕ) = C.card := by simp
+    simp only [rem, sum_tsub_distrib _ (fun x _ => smaller x), sum, size]; omega
+  obtain ⟨t, ft, _, _⟩ := exists_packed (Equiv.refl _) rem (h - 2) room idx 0 (by simp)
+  let put (p q x : Fin n) := t x + (if x = p then 1 else 0) + (if x = q then 1 else 0)
+  have ok (p q) (hp : p ∈ C) (hq : q ∈ C) (ne : p ≠ q) : Feasible r h (put p q) := by
+    constructor
+    · intro x; have lim := ft.1 x
+      by_cases xp : x = p
+      · subst x; simp only [put, ite_true, ite_eq_right ne, add_zero]
+        simp only [rem, ite_eq_left hp] at lim; have := hr p; omega
+      · by_cases xq : x = q
+        · subst x; simp only [put, ite_eq_right xp, ite_true, add_zero]
+          simp only [rem, ite_eq_left hq] at lim; have := hr q; omega
+        · simp only [put, ite_eq_right xp, ite_eq_right xq, add_zero]
+          exact lim.trans (Nat.sub_le ..)
+    · simp only [put, sum_add_distrib]; simp [ft.2]; omega
+  have w (b : Fin n → ℤ) (p q) : weight b (put p q) = weight b t + b p + b q := by
+    simp [weight, put, Nat.cast_add, mul_add, mul_ite, apply_ite Nat.cast, sum_add_distrib]
+  have eq := equal_rank a ha r hr (by omega) (by omega) eqn
+    (ok i l (by simp [C]) (by simp [C]) h₂) (ok j k (by simp [C]) (by simp [C]) jk.ne) (by
+      rw [w, w]; unfold idx; omega)
+  rw [w, w] at eq; omega
+
+end
+
 end YangChen
 
 open YangChen

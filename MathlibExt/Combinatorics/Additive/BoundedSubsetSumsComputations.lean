@@ -74,8 +74,13 @@ public theorem mixedSignSubsetSumBound_eq_of_cutoff_lt (n p α β : ℕ) (hα : 
     omega
   simp [mixedSignSubsetSumBound, h]
 
--- Apply the sharp Yang–Chen theorem with the repeated zero and unit tail capacities.
-private theorem padded_yangChen_bound (k a h : ℕ) (hah : a < h) (hak : a < k) :
+/-- **Sharp bound with one repeated zero and a unit-capacity tail.** With capacity `h - a`
+at index zero and one at each of the `k` other indices, every strictly increasing integer
+tuple satisfies the displayed lower bound. The consecutive index tuple attains it.
+
+Source: R. K. Mistri, [*Subset and Subsequence Sums with Bounded Numbers of Terms*, Theorem 6, pp. 6–7](https://math.colgate.edu/~integers/y116/y116.pdf#page=6),
+using the Yang–Chen bound with these capacities. -/
+public theorem padded_yangChen_bound (k a h : ℕ) (hah : a < h) (hak : a < k) :
     let r : Fin (k + 1) → ℕ := Fin.cons (h - a) (fun _ => 1)
     let L : ℤ := ((k + 1).choose 2 : ℤ) - (a + 1).choose 2 - (k - h + 1).choose 2 + 1
     (∀ b : Fin (k + 1) → ℤ, StrictMono b → L ≤ (generalizedHFoldSumset b r h).card) ∧

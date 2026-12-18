@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsMixedSign
 public import MathlibExt.Combinatorics.Additive.BoundedSubsequenceSumsPositive
 public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsMixedSign
 public import MathlibExt.Combinatorics.Additive.YangChen
+public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsInverseNonnegative
 public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsComputations
 public import MathlibExt.Combinatorics.Additive.BoundedSubsetSumsCardBoundedSubsequenceSumsGeMixedSignZero
 
@@ -81,34 +82,6 @@ public theorem_wanted yangChen_card_generalizedHFoldSumset_eq_four (a : Fin 4 �
       (Set.range a).IsAPOfLength 4))
 
 /-! ## Direct and inverse theorems for subset sums -/
-
-/-- **Inverse theorem for subset sums of nonnegative sets.** Let $k \ge 3$ and let $\alpha, \beta$
-be natural numbers with $1 \le \alpha \le k - 2$, $\beta \le k - 2$ and $\alpha + \beta \le k - 1$.
-Let $A$ be a set of $k$ integers, and let $\Sigma^{\beta}_{\alpha}(A)$ be the set of sums of
-subsets $B \subseteq A$ with $\alpha \le |B| \le k - \beta$. If all elements of $A$ are positive
-and $|\Sigma^{\beta}_{\alpha}(A)| = \binom{k+1}{2} - \binom{\alpha+1}{2} - \binom{\beta+1}{2} + 1$,
-then $A = d \cdot \{1, 2, \dots, k\}$ for some integer $d > 0$ when $k \ne 3$, and
-$A = \{x, y, x + y\}$ for some integers $0 < x < y$ when $k = 3$. If all elements of $A$ are
-nonnegative, $0 \in A$ and
-$|\Sigma^{\beta}_{\alpha}(A)| = \binom{k}{2} - \binom{\alpha}{2} - \binom{\beta}{2} + 1$, then
-$A = d \cdot \{0, 1, \dots, k - 1\}$ for some integer $d > 0$ when $k \ge 5$,
-$A = \{0, x, y\}$ for some integers $0 < x < y$ when $k = 3$, and
-$A = \{0, x, y, x + y\}$ for some integers $0 < x < y$ when $k = 4$.
-
-Source: Raj Kumar Mistri, *Subset and Subsequence Sums with Bounded Numbers of Terms*, INTEGERS 24
-(2024), Article A116, Theorem 9 (`integers-2024-A116-thm-9`). -/
-public theorem_wanted boundedSubsetSums_inverse_of_nonneg (A : Finset ℤ) (k α β : ℕ)
-    (hk : 3 ≤ k) (hA : A.card = k) (hα : 1 ≤ α) (hα2 : α + 2 ≤ k) (hβ : β + 2 ≤ k)
-    (hαβ : α + β + 1 ≤ k) :
-    ((∀ x ∈ A, 0 < x) → ((boundedSubsetSums α β A).card : ℤ) =
-        ((k + 1).choose 2 : ℤ) - (α + 1).choose 2 - (β + 1).choose 2 + 1 →
-      (k ≠ 3 → ∃ d : ℤ, 0 < d ∧ A = d • Finset.Icc 1 (k : ℤ)) ∧
-      (k = 3 → ∃ x y : ℤ, 0 < x ∧ x < y ∧ A = {x, y, x + y})) ∧
-    ((∀ x ∈ A, 0 ≤ x) → 0 ∈ A → ((boundedSubsetSums α β A).card : ℤ) =
-        (k.choose 2 : ℤ) - α.choose 2 - β.choose 2 + 1 →
-      (5 ≤ k → ∃ d : ℤ, 0 < d ∧ A = d • Finset.Icc 0 ((k : ℤ) - 1)) ∧
-      (k = 3 → ∃ x y : ℤ, 0 < x ∧ x < y ∧ A = {0, x, y}) ∧
-      (k = 4 → ∃ x y : ℤ, 0 < x ∧ x < y ∧ A = {0, x, y, x + y}))
 
 /-- **Inverse theorem for subset sums of a mixed-sign set.** Let $n, p, \alpha, \beta$ be natural
 numbers with $1 \le n \le p$, put $k = n + p$, and assume $1 \le \alpha \le k - 2$,
