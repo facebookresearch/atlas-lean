@@ -88,11 +88,7 @@ theorem onePointCharacterPrecomposition_id :
       ContinuousMap.id (OnePoint (characterSpace ℂ A)) := by
   apply ContinuousMap.ext
   intro p
-  change (onePointCharacterSpaceHomeomorph (A := A)).symm
-    (characterWithZeroPrecomposition (NonUnitalAlgHom.id ℂ A) continuous_id
-      (onePointCharacterSpaceHomeomorph p)) = p
-  rw [characterWithZeroPrecomposition_id]
-  exact (onePointCharacterSpaceHomeomorph (A := A)).symm_apply_apply p
+  simp [onePointCharacterPrecomposition, characterWithZeroPrecomposition_id]
 
 /-- **Composition on one-point character compactifications.** For nonunital complex Banach algebras
 `A,B,C` and continuous nonunital complex algebra homomorphisms `f : A → B`, `g : B → C`, the
@@ -103,22 +99,10 @@ theorem onePointCharacterPrecomposition_comp
       (onePointCharacterPrecomposition f hf).comp (onePointCharacterPrecomposition g hg) := by
   apply ContinuousMap.ext
   intro p
-  apply (onePointCharacterSpaceHomeomorph (A := A)).injective
-  change onePointCharacterSpaceHomeomorph
-    ((onePointCharacterSpaceHomeomorph (A := A)).symm
-      (characterWithZeroPrecomposition (g.comp f) (hg.comp hf)
-        (onePointCharacterSpaceHomeomorph p))) =
-    onePointCharacterSpaceHomeomorph
-      ((onePointCharacterSpaceHomeomorph (A := A)).symm
-        (characterWithZeroPrecomposition f hf
-          (onePointCharacterSpaceHomeomorph
-            ((onePointCharacterSpaceHomeomorph (A := B)).symm
-              (characterWithZeroPrecomposition g hg (onePointCharacterSpaceHomeomorph p))))))
-  simp only [Homeomorph.apply_symm_apply]
-  apply Subtype.ext
-  apply DFunLike.ext
-  intro a
-  rfl
+  have h := DFunLike.congr_fun (characterWithZeroPrecomposition_comp f g hf hg)
+    (onePointCharacterSpaceHomeomorph (A := C) p)
+  simpa [onePointCharacterPrecomposition] using
+    congrArg (onePointCharacterSpaceHomeomorph (A := A)).symm h
 
 end OnePoint
 

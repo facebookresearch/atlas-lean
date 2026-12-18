@@ -33,3 +33,7 @@ The equational criterion tests flatness by triviality of finite linear relations
 - [Factoring through a finite free module while killing a prescribed image](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Flat/EquationalCriterion.lean#L255 "Module.Flat.exists_factorization_of_comp_eq_zero_of_free")
 - [Maps from finitely presented modules to flat modules factor through finite free modules](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Flat/EquationalCriterion.lean#L269 "Module.Flat.exists_factorization_of_finitePresentation")
 - [A finitely presented flat module is projective](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/Flat/EquationalCriterion.lean#L286 "Module.Flat.projective_of_finitePresentation")
+
+## Faithfully flat base change
+
+- [What faithfully flat base change detects](faithfully-flat-detection-and-descent/README.md)
