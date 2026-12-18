@@ -18,7 +18,6 @@ Networks 14 (1984), 507-513, doi:10.1002/net.3230140403.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.EvenLengthPathDefs
 
@@ -65,14 +64,5 @@ NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership in
 certificate checkable in polynomial time. -/
 public theorem_wanted evenLengthPath_mem_NP :
     evenLengthPathDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to EVEN LENGTH PATH (directed).** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: LaPaugh and Papadimitriou (1984); Johnson (1982), problem
-[3]. -/
-public theorem_wanted satDec_polyManyOneRed_evenLengthPath :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec evenLengthPathDec
 
 end MetaMathlibExt.Complexity.NPComplete.EvenLengthPath
