@@ -7,6 +7,10 @@ For every real $\kappa$ and every finite-dimensional Alexandrov space $X$ of cur
 - [Alexandrov space of curvature bounded below](alexandrov-space-curvature-bounded-below.md)
 - [Comparison strainers at a point](comparison-strainers.md)
 
+## Proof depends on
+
+- [Improving the tolerance of a strainer nearby](improving-a-strainer.md)
+
 ## Expansion
 
 Separate local distance coordinates at a point with a maximal strainer, comparison of packing growth in small neighborhoods and the identification of the two local dimensions.

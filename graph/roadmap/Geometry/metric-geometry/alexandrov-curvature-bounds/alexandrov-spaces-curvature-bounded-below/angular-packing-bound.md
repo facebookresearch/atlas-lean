@@ -19,13 +19,15 @@ for all applicable indices satisfies $k<N$. When $m=0$ only the separation condi
 
 ## Proof depends on
 
+- [Improving the tolerance of a strainer nearby](improving-a-strainer.md)
+- [Angles of small triangles on finitely many segments](small-triangles-on-finitely-many-segments.md)
 - [Local strainer index and Hausdorff dimension](local-strainer-dimension.md)
 - [Existence of angles under a lower curvature bound](angles-in-curvature-bounded-below.md)
 
 ## Expansion
 
-Separate the small-triangle estimate for a finite family of segments from the descending induction on strainer size. The initial case uses the obstruction to one more pair in dimension $n$.
+In the initial case $m=n$, isolate the shift along the extra segment that produces an $(n+1,2\delta)$-strainer. Take $2\delta<1/(8(n+1))$ for the tolerance improvement. In the descending induction, track the finite family used for the simultaneous triangle estimates and the change of separation threshold.
 
 ## Sources
 
-- Yu. Burago, M. Gromov and G. Perelman, [*A. D. Alexandrov spaces with curvature bounded below*](https://www.ihes.fr/~gromov/wp-content/uploads/2018/08/386.pdf), Russian Math. Surveys 47:2 (1992), §§7.3–7.6, pp. 23–25, especially Lemma 7.4.
+- Yu. Burago, M. Gromov and G. Perelman, [*A. D. Alexandrov spaces with curvature bounded below*](https://www.ihes.fr/~gromov/wp-content/uploads/2018/08/386.pdf), Russian Math. Surveys 47:2 (1992), Lemma 5.9, p. 19, and §§7.3–7.6, pp. 23–25, especially Lemmas 7.4–7.5 and the initial case in §7.6.

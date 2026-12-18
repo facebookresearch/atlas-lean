@@ -20,9 +20,9 @@ where $A_\kappa$ is the comparison angle at $p$. It is nonincreasing in each par
 
 ## Proof depends on
 
-- [Global comparison and monotonicity along a hinge](toponogov-globalization-for-alexandrov-spaces.md)
+- [Point-on-side comparison from four-point comparison](point-on-side-from-four-points.md)
 
 ## Sources
 
-- S. Alexander, V. Kapovitch and A. Petrunin, [*Alexandrov geometry: foundations*](https://arxiv.org/pdf/1903.08539v6), author version of 9 June 2023, §6C, pp. 64–65, and §8C, Theorem 8.14(c) and 8.17(a)–(b), pp. 86–88.
+- S. Alexander, V. Kapovitch and A. Petrunin, [*Alexandrov geometry: foundations*](https://arxiv.org/pdf/1903.08539v6), author version of 9 June 2023, §6C, pp. 64–65, §8A, Definitions 8.1–8.2 and remarks, pp. 81–82, and §8C, Theorem 8.14(b)–(c), especially the implication from (a) and (b) to (c), and 8.17(a)–(b), pp. 86–88.
 - Yu. Burago, M. Gromov and G. Perelman, [*A. D. Alexandrov spaces with curvature bounded below*](https://www.ihes.fr/~gromov/wp-content/uploads/2018/08/386.pdf), Russian Math. Surveys 47:2 (1992), §§2.6–2.7, p. 6, and §§3.2–3.3, pp. 7–8.

@@ -28,11 +28,11 @@ in the pointed Gromov–Hausdorff sense, where $o$ is the vertex of the Euclidea
 
 ## Expansion
 
-Choose finite nets on bounded cone balls using geodesic directions. Control the rescaled distances on each net, the coverage of the rescaled balls and the base point. No common positive extension radius for all directions is assumed.
+Choose finite nets on bounded cone balls using geodesic directions. Control the rescaled distances on each net, the coverage of the rescaled balls and the base point. No common positive extension radius for all directions is assumed. For uniqueness, convert the open-ball approximations to pointed approximations on closed balls, including coverage of the boundary.
 
 ## Sources
 
 - Yu. Burago, M. Gromov and G. Perelman, [*A. D. Alexandrov spaces with curvature bounded below*](https://www.ihes.fr/~gromov/wp-content/uploads/2018/08/386.pdf), Russian Math. Surveys 47:2 (1992), §§7.7–7.8, especially Theorem 7.8.1 and its proof, pp. 25–26.
 - S. Alexander, V. Kapovitch and A. Petrunin, [*Alexandrov geometry: foundations*](https://arxiv.org/pdf/1903.08539v6), author version of 9 June 2023, §6E, pp. 67–68 (rescaled distances along geodesics).
-- D. Jansen, [*Notes on pointed Gromov–Hausdorff convergence*](https://arxiv.org/pdf/1703.09595v1), 28 March 2017, Proposition 2.6, pp. 21–22 (uniqueness for proper length spaces).
+- D. Jansen, [*Notes on pointed Gromov–Hausdorff convergence*](https://arxiv.org/pdf/1703.09595v1), 28 March 2017, Definition 2.1, p. 17, Lemma 2.3(a), pp. 18–19, and Proposition 2.6, pp. 21–22 (trimming and uniqueness with closed balls).
 - D. Burago, Yu. Burago and S. Ivanov, [*A Course in Metric Geometry*](https://doi.org/10.1090/gsm/033), AMS GSM 33 (2001), §10.9, Theorem 10.9.3, pp. 387–392 (not read; unverified).

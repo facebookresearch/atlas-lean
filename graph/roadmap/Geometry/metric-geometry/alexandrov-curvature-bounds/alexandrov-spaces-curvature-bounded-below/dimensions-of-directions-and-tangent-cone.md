@@ -17,6 +17,7 @@ where $\Sigma_pX$ is the completed space of directions, $T_pX$ is its Euclidean 
 
 ## Proof depends on
 
+- [Lower dimension bound for the tangent cone](lower-dimension-bound-for-the-tangent-cone.md)
 - [Local strainer index and Hausdorff dimension](local-strainer-dimension.md)
 - [Comparison strainers at a point](comparison-strainers.md)
 - [Curvature of the space of directions](curvature-of-the-space-of-directions.md)
@@ -24,7 +25,7 @@ where $\Sigma_pX$ is the completed space of directions, $T_pX$ is its Euclidean 
 
 ## Expansion
 
-Separate the packing growth comparison for small balls from the lifting of a strainer in the space of directions to one more pair near the base point. Relate the dimension of the cone to the dimension of its unit sphere.
+For the upper bound, lift a strainer in the space of directions to one more pair near the base point. Relate the dimension of the cone to the dimension of its unit sphere.
 
 ## Sources
 

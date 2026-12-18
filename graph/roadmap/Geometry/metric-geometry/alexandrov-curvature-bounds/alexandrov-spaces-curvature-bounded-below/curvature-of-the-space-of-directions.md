@@ -13,6 +13,7 @@ Let $X$ be an Alexandrov space of curvature at least $\kappa\in\mathbb R$ and fi
 
 ## Proof depends on
 
+- [Lower dimension bound for the tangent cone](lower-dimension-bound-for-the-tangent-cone.md)
 - [Compactness and diameter of the space of directions](compactness-of-directions.md)
 - [Euclidean metric cone](euclidean-metric-cone.md)
 - [Metric tangent cone at a point](metric-tangent-cone.md)
@@ -20,8 +21,8 @@ Let $X$ be an Alexandrov space of curvature at least $\kappa\in\mathbb R$ and fi
 
 ## Expansion
 
-Isolate the curvature comparison for a cone and its base, including why the cone here is not a line. Treat intrinsic distance on the base separately from the angular diameter bound.
+Isolate the curvature comparison for a cone and its base, using $\dim_H T_pX\ge n\ge2$ to exclude a line before applying the cone criterion. Treat intrinsic distance on the base separately from the angular diameter bound.
 
 ## Sources
 
-- Yu. Burago, M. Gromov and G. Perelman, [*A. D. Alexandrov spaces with curvature bounded below*](https://www.ihes.fr/~gromov/wp-content/uploads/2018/08/386.pdf), Russian Math. Surveys 47:2 (1992), §4.2, Proposition 4.2.3, pp. 13–14, and Corollaries 7.9–7.10, p. 26.
+- Yu. Burago, M. Gromov and G. Perelman, [*A. D. Alexandrov spaces with curvature bounded below*](https://www.ihes.fr/~gromov/wp-content/uploads/2018/08/386.pdf), Russian Math. Surveys 47:2 (1992), §4.2, Proposition 4.2.3, pp. 13–14, and Corollaries 7.9–7.10 and the first part of the proof of Corollary 7.11, p. 26.

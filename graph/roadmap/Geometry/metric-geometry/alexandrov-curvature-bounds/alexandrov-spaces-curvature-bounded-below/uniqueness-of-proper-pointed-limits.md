@@ -13,9 +13,9 @@ Let $(X_i,p_i)$ be a sequence of pointed proper length metric spaces. Suppose it
 
 ## Expansion
 
-Compare the open-ball approximation convention with convergence on closed balls for proper length spaces. Obtain compatible limits of the ball isometries on a countable dense set and check surjectivity.
+For each $R>0$, convert one-sided approximations on an open ball of radius $R+1$ to pointed approximations in both directions on the closed balls of radius $R$. Bound the effect of trimming excess radius along minimizing segments, both on distortion and on coverage of the boundary. The closed-ball uniqueness result requires this conversion. Obtain compatible limits of the ball isometries on a countable dense set and check surjectivity.
 
 ## Sources
 
-- D. Jansen, [*Notes on pointed Gromov–Hausdorff convergence*](https://arxiv.org/pdf/1703.09595v1), 28 March 2017, §2, Definition 2.1 and the properness convention, p. 17, Proposition 2.6, pp. 21–22, and Corollary 2.10, p. 24.
+- D. Jansen, [*Notes on pointed Gromov–Hausdorff convergence*](https://arxiv.org/pdf/1703.09595v1), 28 March 2017, Definition 1.3 and Propositions 1.4–1.5, pp. 3–5 (approximation maps), Definition 2.1, p. 17 (closed balls), Lemma 2.3(a), pp. 18–19 (radial trimming for two-sided approximations), and Proposition 2.6, pp. 21–22 (closed-ball uniqueness).
 - S. Alexander, V. Kapovitch and A. Petrunin, [*Alexandrov geometry: foundations*](https://arxiv.org/pdf/1903.08539v6), author version of 9 June 2023, §5D, Exercise 5.15, p. 59 (uniqueness with a common converging sequence of points).
