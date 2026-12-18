@@ -40,8 +40,8 @@ variable {I T : Type*}
 
 /-- **Compare rosters by the highest-ranked difference.**
 For a strict total order $p$ over players, roster $Y$ is better than roster $X$ if some
-player gained in $Y$ strictly outranks every player lost from $X$. On finite rosters this
-means the best differing player lies in $Y$. Shared players do not enter the comparison.
+player gained in $Y$ strictly outranks every player lost from $X$. Shared players do not
+enter the comparison.
 One prized gain can therefore outweigh several losses; seats are not compared separately.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
@@ -104,7 +104,7 @@ variable [Fintype I]
 /-- **The players assigned to one team.**
 Each player label also labels its original seat. The owner map specifies initial teams,
 and a permutation $x$ sends each seat to its newly assigned player. The roster of team
-$t$ is the unordered image of its initial seats; it has that team's original cardinality.
+$t$ is the unordered image of its initial seats.
 Teams with no initial players keep an empty roster.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
@@ -130,8 +130,7 @@ theorem mem_roster (owner : I → T) (x : Equiv.Perm I) (t : T) (y : I) :
 
 /-- **Every team keeps its quota.**
 For a finite player pool, any ownership map and any allocation permutation, the number of
-players assigned to each team equals its number of initial seats. A single permutation
-also ensures no player is duplicated or omitted.
+players assigned to each team equals its number of initial seats.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.14, p. 192, poses a ten-player roster
@@ -156,9 +155,7 @@ def Blocks (owner : I → T) (p : T → StrictTotalOrder I) (x : Equiv.Perm I) (
 
 /-- **Trading seats inherit their owner's ranking.**
 Use the finite nonempty player pool itself as the initial seat set. Seat $i$ starts with
-player $i$ and points using the order reported by its owner. Running ordinary housing TTC
-on this market removes a seat with its traded player rather than removing the whole team.
-The team can continue acquiring its remaining roster in later rounds.
+player $i$ and points using the order reported by its owner.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.14, p. 192, requests an adaptation of TTC.
