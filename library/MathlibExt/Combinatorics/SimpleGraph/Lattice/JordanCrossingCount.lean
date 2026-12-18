@@ -21,7 +21,6 @@ cycles.
 
 ## Main definitions
 
-* `StatMech.Lattice.jcx_IsEven K`: every vertex of `K` has even degree.
 * `StatMech.Lattice.jcx_IsEvenPeelable K`: `K` reduces to the empty graph by deleting such cycles.
 * `StatMech.Lattice.jcx_cross_emb`, `StatMech.Lattice.jcx_cross_G`, `StatMech.Lattice.jcx_cross_P`,
   `StatMech.Lattice.jcx_cross_cycB`, `StatMech.Lattice.jcx_cross_A`: two unit squares sharing the
@@ -43,14 +42,6 @@ open SimpleGraph Set
 namespace StatMech
 
 namespace Lattice
-
-/-- Every vertex of `K` has even degree. -/
-def jcx_IsEven {V : Type*} (K : SimpleGraph V) : Prop :=
-  ∀ v : V, Even (Nat.card (K.neighborSet v))
-
-theorem jcx_isEven_of_isCycles {V : Type*} [Finite V] {K : SimpleGraph V} (hcyc : K.IsCycles) :
-    jcx_IsEven K :=
-  fun v => jvp_isCycles_even hcyc v
 
 theorem jcx_cycle_neighborCard {V : Type*} {K : SimpleGraph V}
     {v : V} (p : K.Walk v v) (hp : p.IsCycle) (u : V) :
@@ -100,45 +91,6 @@ theorem jcx_isEven_deleteCycle {V : Type*} [Finite V] {K : SimpleGraph V}
   · rw [h2]
     rcases hcardK with ⟨k, hk⟩
     rw [hk]; exact ⟨k - 1, by omega⟩
-
-theorem jcx_pushGraph_closedContour (P : PlanarZ2Subgraph) (K : SimpleGraph P.V)
-    (hKle : K ≤ P.G) (hev : jcx_IsEven K) :
-    jce_ClosedContour (jei_pushGraph P K).edgeSet := by
-  classical
-  have : Fintype P.V := Fintype.ofFinite _
-  have hlf : SimpleGraph.LocallyFinite (jei_pushGraph P K) := jfc_pushGraph_locallyFinite P K hKle
-  have hlfK : SimpleGraph.LocallyFinite K := fun v => Fintype.ofFinite _
-  have hsub : jei_pushGraph P K ≤ hypercubicLattice 2 := jfc_pushGraph_le_lattice P K hKle
-  intro s
-  rw [jeb_jce_degree_eq_degree (jei_pushGraph P K) hsub s]
-  by_cases hs : ∃ v : P.V, P.emb v = s
-  · obtain ⟨v, rfl⟩ := hs
-    have hdeg : (jei_pushGraph P K).degree (P.emb v) = K.degree v := by
-      rw [← SimpleGraph.card_neighborFinset_eq_degree, ← SimpleGraph.card_neighborFinset_eq_degree]
-      symm
-      apply Finset.card_bij (fun w _ => P.emb w)
-      · intro w hw
-        rw [SimpleGraph.mem_neighborFinset] at hw
-        rw [SimpleGraph.mem_neighborFinset, jei_pushGraph_adj]
-        exact ⟨v, w, hw, rfl, rfl⟩
-      · intro a _ b _ h; exact P.emb.injective h
-      · intro w hw
-        rw [SimpleGraph.mem_neighborFinset, jei_pushGraph_adj] at hw
-        obtain ⟨x, y, hxy, hx, hy⟩ := hw
-        have hxv : x = v := P.emb.injective hx
-        subst hxv
-        exact ⟨y, by rw [SimpleGraph.mem_neighborFinset]; exact hxy, hy⟩
-    rw [hdeg]
-    have h := hev v
-    rwa [Nat.card_eq_fintype_card, SimpleGraph.card_neighborSet_eq_degree] at h
-  · have hzero : (jei_pushGraph P K).degree s = 0 := by
-      rw [← SimpleGraph.card_neighborFinset_eq_degree, Finset.card_eq_zero,
-        Finset.eq_empty_iff_forall_notMem]
-      intro w hw
-      rw [SimpleGraph.mem_neighborFinset, jei_pushGraph_adj] at hw
-      obtain ⟨x, y, _, hx, _⟩ := hw
-      exact hs ⟨x, hx⟩
-    rw [hzero]; exact ⟨0, rfl⟩
 
 theorem jcx_addWalk_tc (P : PlanarZ2Subgraph) :
     ∀ {x y : P.V} (q : P.G.Walk x y) (H : SimpleGraph P.V), q.IsPath →
