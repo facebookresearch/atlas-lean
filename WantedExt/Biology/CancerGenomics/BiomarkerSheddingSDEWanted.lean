@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.BiomarkerSheddingSDE
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Probability.Independence.Basic
+public import Domains.Biology.CancerGenomics.BiomarkerSheddingSDESquareRootMoments
 
 /-!
 # Solutions and detection times of biomarker-shedding SDEs
@@ -75,29 +76,6 @@ theorem_wanted multiplicative_wellPosed {Ω : Type*} {mΩ : MeasurableSpace Ω} 
         IsSolutionFrom P F W f η (fun y ↦ σ * y) 0 c₀ C' → ∀ t, C t =ᵐ[P] C' t) ∧
       ∀ C, IsSolutionFrom P F W f η (fun y ↦ σ * y) 0 c₀ C →
         ∀ t, C t =ᵐ[P] multPath σ η c₀ f W t ∧ ∀ᵐ ω ∂P, 0 < C t ω
-
-/-- **Mean and variance of the square-root-noise biomarker SDE.** Let `W` be a Brownian motion
-under the probability measure `P` (`IsBrownianReal`), adapted to the filtration `F`, with every
-increment `W t - W s`, `s ≤ t`, independent of `F s`. Let `f` be continuous with `f t ≥ 0` for
-`t ≥ 0`, let `c₀ > 0`, and let `η` and `σ` be real. If `C` solves
-`dC = (f(t) - η C) dt + σ √C dW`, `C 0 = c₀` (`IsSolutionFrom` with `g y = σ √y`, started at
-time `0`), then at every time `t` the level `C t` is square integrable, its mean is
-`meanCurve η c₀ f t` and its variance is `sqrtVariance σ η c₀ f t`.
-
-Source: P. Shrestha, Y. Fan and J. T. George, "Coupled SDE-ODE modeling of tumor-immune dynamics
-to infer biomarker release", Bulletin of Mathematical Biology (2026),
-<https://doi.org/10.1007/s11538-026-01665-9>, Theorem 5, Eq. (8), and Appendix B.1.5,
-Eq. (B30). -/
-theorem_wanted squareRoot_moments {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
-    [IsProbabilityMeasure P] {F : Filtration ℝ≥0 mΩ} {W : ℝ≥0 → Ω → ℝ}
-    (hW : IsBrownianReal W P) (hWF : Adapted F W)
-    (hInd : ∀ s t, s ≤ t →
-      Indep (MeasurableSpace.comap (fun ω ↦ W t ω - W s ω) inferInstance) (F s) P)
-    {f : ℝ → ℝ} (hf : Continuous f) (hf0 : ∀ t, 0 ≤ t → 0 ≤ f t) {c₀ : ℝ} (hc₀ : 0 < c₀)
-    (η σ : ℝ) {C : ℝ≥0 → Ω → ℝ} (hC : IsSolutionFrom P F W f η (fun y ↦ σ * √y) 0 c₀ C)
-    (t : ℝ≥0) :
-    MemLp (C t) 2 P ∧ ∫ ω, C t ω ∂P = meanCurve η c₀ f t ∧
-      variance (C t) P = sqrtVariance σ η c₀ f t
 
 /-- **Mean detection time as the minimal solution of the backward equation.** Let `W` be a
 Brownian motion under the probability measure `P` (`IsBrownianReal`) with continuous paths,
