@@ -44,9 +44,11 @@ $M$ of rows. Some set of $k+1$ distinct rows has a common one in each of at leas
 $(N\binom d{k+1}+r\binom dk)/\binom M{k+1}$ columns. Equivalently, those rows and columns
 form an all-one rectangle. The formula retains the remainder of the mean column degree.
 
-Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
-The statement and proof here are this formalization’s own. -/
+Source: A. Rao and A. Yehudayoff, *Communication Complexity and Applications*, authors' draft,
+Chapter 5, §"Convexity in Combinatorics", Lemma 5.4 and its proof, pp. 92–93
+(not read; unverified), for the averaging over a random set of rows and the convexity argument.
+The exact integer bound with the remainder term, and its discrete convexity step, are derived
+here. -/
 theorem dense_table_rectangle {X Y : Type*} [Fintype X] [Fintype Y]
     (ones : Y → Finset X) (k : ℕ) (hk : k + 1 ≤ Fintype.card X) :
     let N := Fintype.card Y
