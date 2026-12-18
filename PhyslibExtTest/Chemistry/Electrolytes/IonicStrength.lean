@@ -23,7 +23,7 @@ import Mathlib.Tactic.NormNum
 
 open Chemistry.Electrolytes Chemistry.SolutionComposition
 
-namespace PhyslibExtTest.Chemistry.IonicStrength
+namespace PhyslibExtTest.Chemistry.Electrolytes
 
 /-!
 
@@ -112,4 +112,4 @@ ionic strength is `0`. -/
 example (n : Fin 2 → ℝ) (z : Fin 2 → ℤ) : ionicStrength (fun i ↦ molarity (n i) 0) z = 0 := by
   rw [ionicStrength_molarity_eq_mul_molality n z one_ne_zero, div_zero, zero_mul]
 
-end PhyslibExtTest.Chemistry.IonicStrength
+end PhyslibExtTest.Chemistry.Electrolytes
