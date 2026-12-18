@@ -33,7 +33,7 @@ global dimension is computed on cyclic modules, it is at most $d$.
 - [Every regular local ring is Cohen-Macaulay](../../local-rings/regular-local-rings/regular-local-cohen-macaulay.md)
 - [The depth of a nonzero finitely generated module over a Noetherian local ring is at most its dimension](../../local-rings/depth-and-regular-sequences/depth-at-most-dimension.md)
 - [Lower bound on the projective dimension of the residue field](projective-dimension-residue-field-lower-bound.md)
-- [Projective dimension of the residue field is at most the dimension](projective-dimension-residue-field-le-dimension.md)
+- [Finite projective dimension of the residue field is at most the dimension](projective-dimension-residue-field-le-dimension.md)
 - [Finite free resolutions over a regular local ring](regular-local-finite-free-resolution.md)
 - [Dimension theorem for Noetherian local rings](../../local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/dimension-theorem.md)
 - [Nakayama's lemma for maps onto a finite module](../../local-rings/nakayama-surjectivity-criterion.md)

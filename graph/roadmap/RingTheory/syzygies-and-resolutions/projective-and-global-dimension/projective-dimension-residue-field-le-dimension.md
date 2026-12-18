@@ -1,4 +1,4 @@
-# Projective dimension of the residue field is at most the dimension
+# Finite projective dimension of the residue field is at most the dimension
 
 Let $R$ be a [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md) that is also a [local ring](../../local-rings/local-rings-and-residue-fields/local-ring.md), and regard its [residue field](../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) $\kappa$ as an $R$-[module](../../../Algebra/modules/module.md). If this module has finite [projective dimension](projective-dimension.md), say $n$, then $n$ does not exceed the [Krull dimension](../../local-rings/krull-dimension/krull-dimension.md) of $R$, that is, $n \le \dim R$.
 
