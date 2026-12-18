@@ -39,8 +39,12 @@ private theorem equivHomShift_ofHom_zero
     Cocycle.equivHomShift.symm (Cocycle.ofHom f) = ShiftedHom.mk₀ 0 rfl f := by
   ext i
   simp only [Cocycle.equivHomShift_symm_apply, Cocycle.homOf_f, Cocycle.rightShift_coe]
-  rw [Cochain.rightShift_v _ 0 0 (zero_add 0) i i (add_zero i) i (add_zero i),
-    Cochain.ofHom_v]
+  rw [Cochain.rightShift_v _ 0 0 (zero_add 0) i i (add_zero i) i (add_zero i)]
+  have hv : (((Cocycle.ofHom f : Cocycle F G 0) : Cochain F G 0).v i i (add_zero i)) =
+      f.f i := by
+    exact Cochain.ofHom_v f i
+  refine (congrArg (fun q : F.X i ⟶ G.X i =>
+    q ≫ (G.shiftFunctorObjXIso 0 i i (add_zero i)).inv) hv).trans ?_
   simp [ShiftedHom.mk₀, shiftFunctorZero', CochainComplex.shiftFunctorZero_inv_app_f,
     CochainComplex.shiftFunctorObjXIso, HomologicalComplex.XIsoOfEq]
 
@@ -59,10 +63,20 @@ end CochainComplex.HomComplex.CohomologyClass
 private theorem mk₀_pre_post {D : Type*} [Category* D] [HasShift D ℤ]
     {X X' Y Y' : D} (r : X' ⟶ X) (f : X ⟶ Y) (s : Y ⟶ Y') :
     r ≫ ShiftedHom.mk₀ 0 rfl f ≫ s⟦(0 : ℤ)⟧' = ShiftedHom.mk₀ 0 rfl (r ≫ f ≫ s) := by
-  rw [← Category.assoc, ← ShiftedHom.mk₀_comp 0 rfl r (ShiftedHom.mk₀ 0 rfl f),
-    ← ShiftedHom.comp_mk₀ ((ShiftedHom.mk₀ 0 rfl r).comp (ShiftedHom.mk₀ 0 rfl f) rfl)
-      0 rfl s, ShiftedHom.mk₀_comp_mk₀, ShiftedHom.mk₀_comp_mk₀]
-  simp only [Category.assoc]
+  let p : ShiftedHom X' Y (0 : ℤ) :=
+    (ShiftedHom.mk₀ 0 rfl r).comp (ShiftedHom.mk₀ 0 rfl f) rfl
+  have hp : p = r ≫ ShiftedHom.mk₀ 0 rfl f :=
+    ShiftedHom.mk₀_comp 0 rfl r (ShiftedHom.mk₀ 0 rfl f)
+  calc
+    _ = (r ≫ ShiftedHom.mk₀ 0 rfl f) ≫ s⟦(0 : ℤ)⟧' := (Category.assoc _ _ _).symm
+    _ = p ≫ s⟦(0 : ℤ)⟧' := congrArg (fun q => q ≫ s⟦(0 : ℤ)⟧') hp.symm
+    _ = p.comp (ShiftedHom.mk₀ 0 rfl s) rfl := (ShiftedHom.comp_mk₀ p 0 rfl s).symm
+    _ = (ShiftedHom.mk₀ 0 rfl (r ≫ f)).comp (ShiftedHom.mk₀ 0 rfl s) rfl := by
+      dsimp only [p]
+      rw [ShiftedHom.mk₀_comp_mk₀]
+    _ = ShiftedHom.mk₀ 0 rfl ((r ≫ f) ≫ s) :=
+      ShiftedHom.mk₀_comp_mk₀ (r ≫ f) s rfl rfl rfl
+    _ = _ := congrArg (ShiftedHom.mk₀ 0 rfl) (Category.assoc r f s)
 
 namespace CategoryTheory.ProjectiveResolution
 
@@ -78,7 +92,7 @@ def mixedMapClass (f : X ⟶ Y) :
 theorem mixedMapClass_ext_read (f : X ⟶ Y) :
     mixedExtClass P I 0 (mixedMapClass P I f) = Ext.mk₀ f := by
   letI := HasDerivedCategory.standard C
-  apply Ext.homEquiv.injective
+  apply Ext.ext
   rw [mixedExtClass_hom]
   change inv (DerivedCategory.Q.map P.π') ≫
     (CohomologyClass.mk

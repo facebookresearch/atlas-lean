@@ -71,10 +71,11 @@ private theorem originalMiddleClass_add
 /-- The actual additive middle class lifted through the original mixed augmentation. -/
 def mixedMiddleClass :
     CohomologyClass Q.cochainComplex J.cochainComplex (m : ℤ) →+
-      CohomologyClass I.cochainComplex J.cochainComplex (m : ℤ) where
-  toFun := originalMiddleClass Q I J m
-  map_zero' := originalMiddleClass_zero Q I J m
-  map_add' := originalMiddleClass_add Q I J m
+      CohomologyClass I.cochainComplex J.cochainComplex (m : ℤ) := by
+  exact
+    { toFun := originalMiddleClass Q I J m
+      map_zero' := originalMiddleClass_zero Q I J m
+      map_add' := originalMiddleClass_add Q I J m }
 
 /-- The original middle augmentation reads back the given outgoing mixed class. -/
 theorem mixedMiddleClass_augmentation
@@ -163,7 +164,8 @@ theorem mixedMiddleClass_ext_read
   simp only [AddMonoidHom.comp_apply] at hc
   have hz : CohomologyClass.precompMap Q.π' (CohomologyClass.precompMap I.ι' u) = z :=
     hc.trans (mixedMiddleClass_augmentation Q I J m z)
-  change mixedExtClass Q J m z = InjectiveResolution.modelExtClass I J m u
+  change mixedExtClass Q J m z =
+    J.extEquivCohomologyClass.symm (CohomologyClass.precompMap I.ι' u)
   rw [← hz, mixedExtClass_injective_augmentation]
 
 end CategoryTheory.ProjectiveResolution

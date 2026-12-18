@@ -118,9 +118,21 @@ theorem torClass_connecting_read :
       (rightTensorGroup.{0, 1} R N).fromLeftDerivedZero.app (rightRegular.{0, 1} R) ≫
         (regularRightTensorUnitIso.{0, 1} R N).hom).hom torClass = n := by
   have h := principalRightTorOneIso_hom_inclusion.{0, 1} R N Polynomial.X X_leftRegular
-  have hv := congrArg (fun f : T ⟶ coefficientGroup R N => f.hom torClass) h
-  simpa only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply, torClass_read,
-    annihilatorInclusion, AddCommGrpCat.hom_ofHom] using hv.symm
+  have hv := ConcreteCategory.congr_hom h torClass
+  change (annihilatorInclusion R N Polynomial.X).hom
+      ((principalRightTorOneIso.{0, 1} R N Polynomial.X X_leftRegular).hom.hom torClass) =
+    (LDdelta (rightTensorGroup.{0, 1} R N) 0
+      (ModuleCat.RegularElement.sequence.{0, 1} R Polynomial.X)
+      (sequence_shortExact.{0, 1} R Polynomial.X X_leftRegular) ≫
+        (rightTensorGroup.{0, 1} R N).fromLeftDerivedZero.app (rightRegular.{0, 1} R) ≫
+          (regularRightTensorUnitIso.{0, 1} R N).hom).hom torClass at hv
+  calc
+    _ = (annihilatorInclusion R N Polynomial.X).hom
+        ((principalRightTorOneIso.{0, 1} R N Polynomial.X X_leftRegular).hom.hom torClass) :=
+      hv.symm
+    _ = (annihilatorInclusion R N Polynomial.X).hom ⟨n, X_n_zero⟩ :=
+      congrArg (annihilatorInclusion R N Polynomial.X).hom torClass_read
+    _ = n := rfl
 
 def twoN : N := (2 : ℤ) • n
 def threeN : N := (3 : ℤ) • n
@@ -133,13 +145,13 @@ theorem twoN_ne_zero : twoN ≠ 0 := by
   have hd : (2 : ℤ) • epsilon = (0 : S) := by
     calc
       _ = e ((2 : ℤ) • (ULift.up epsilon : ULift.{1} S)) :=
-        (e.map_zsmul (ULift.up epsilon) (2 : ℤ)).symm
+        (map_zsmul e (2 : ℤ) (ULift.up epsilon)).symm
       _ = e 0 := congrArg e hLift
       _ = 0 := e.map_zero
   let q : S →ₗ[k] k := TrivSqZeroExt.sndHom k k
   have hs : (2 : ℤ) • (1 : k) = 0 := by
     calc
-      _ = q ((2 : ℤ) • epsilon) := (q.map_zsmul epsilon (2 : ℤ)).symm
+      _ = q ((2 : ℤ) • epsilon) := (map_zsmul q (2 : ℤ) epsilon).symm
       _ = q 0 := congrArg q hd
       _ = 0 := q.map_zero
   exact (by decide : (2 : ℤ) • (1 : k) ≠ 0) hs
@@ -152,13 +164,13 @@ theorem threeN_ne_zero : threeN ≠ 0 := by
   have hd : (3 : ℤ) • epsilon = (0 : S) := by
     calc
       _ = e ((3 : ℤ) • (ULift.up epsilon : ULift.{1} S)) :=
-        (e.map_zsmul (ULift.up epsilon) (3 : ℤ)).symm
+        (map_zsmul e (3 : ℤ) (ULift.up epsilon)).symm
       _ = e 0 := congrArg e hLift
       _ = 0 := e.map_zero
   let q : S →ₗ[k] k := TrivSqZeroExt.sndHom k k
   have hs : (3 : ℤ) • (1 : k) = 0 := by
     calc
-      _ = q ((3 : ℤ) • epsilon) := (q.map_zsmul epsilon (3 : ℤ)).symm
+      _ = q ((3 : ℤ) • epsilon) := (map_zsmul q (3 : ℤ) epsilon).symm
       _ = q 0 := congrArg q hd
       _ = 0 := q.map_zero
   exact (by decide : (3 : ℤ) • (1 : k) ≠ 0) hs

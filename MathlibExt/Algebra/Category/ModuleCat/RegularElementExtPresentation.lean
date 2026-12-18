@@ -51,8 +51,8 @@ theorem rightPresentation_square_iff (a b r s : R) :
         ((leftMultiplication.{u, v} R r).hom (ULift.up (1 : Rᵐᵒᵖ)))).down.unop =
       ((leftMultiplication.{u, v} R s).hom
         ((leftMultiplication.{u, v} R a).hom (ULift.up (1 : Rᵐᵒᵖ)))).down.unop at hu
-    simpa only [leftMultiplication_unop_apply,
-      unop_one, mul_one] using hu
+    change b * (r * 1) = s * (a * 1) at hu
+    simpa only [mul_one] using hu
   · intro h
     simp only [leftMultiplication_comp, h]
 
@@ -166,14 +166,15 @@ theorem quotientExtOnePullback_connecting (a b r s : R) (h : b * r = s * a)
   have h₀ :
       (extFunctorObj.{max u v} (C := ModuleCat.{max u v} Rᵐᵒᵖ)
         (sequence.{u, v} R a).X₁ 0).map (𝟙 M) = 𝟙 _ :=
-    Functor.map_id _ M
+    CategoryTheory.Functor.map_id _ M
   have h₁ :
       (extFunctorObj.{max u v} (C := ModuleCat.{max u v} Rᵐᵒᵖ)
         (sequence.{u, v} R a).X₃ 1).map (𝟙 M) = 𝟙 _ :=
-    Functor.map_id _ M
+    CategoryTheory.Functor.map_id _ M
   simpa only [m, φ, ShortComplex.ShortExact.extPresentationMap, h₀, h₁,
-    Category.comp_id, principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₃]
-    using m.comm₂₃.symm
+    Category.comp_id, principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₃,
+    sequence, quotient, ShortComplex.cokernelSequence]
+    using! m.comm₂₃.symm
 
 /-- The existing cokernel reader computes the actual contravariant Ext map. -/
 @[reassoc]
@@ -202,8 +203,9 @@ theorem quotientExtOnePullback_id (a : R) :
     quotientExtOnePullback.{u, v} R M a a 1 1 (by simp) = 𝟙 _ := by
   let E := extFunctor.{max u v} (C := ModuleCat.{max u v} Rᵐᵒᵖ) 1
   have h := congrArg (fun t => t.app M) (E.map_id (Opposite.op (quotient.{u, v} R a)))
-  simpa only [E, quotientExtOnePullback, principalQuotientMap_id, op_id, NatTrans.id_app]
-    using h
+  simpa only [E, quotientExtOnePullback, principalQuotientMap_id, op_id, NatTrans.id_app,
+    extFunctor, extFunctorObj]
+    using! h
 
 /-- Contravariance reverses the order of the actual successive presentation maps. -/
 @[reassoc]
@@ -224,7 +226,8 @@ theorem quotientExtOnePullback_comp (a b c r s t u : R)
   have hpq : p ≫ q = k := by
     exact principalQuotientMap_comp.{u, v} R a b c r s t u h.symm h'.symm
   have hop : q.op ≫ p.op = k.op :=
-    (op_comp p q).symm.trans (congrArg Quiver.Hom.op hpq)
+    (show (p ≫ q).op = q.op ≫ p.op from op_comp).symm.trans
+      (congrArg Quiver.Hom.op hpq)
   have hE : E.map q.op ≫ E.map p.op = E.map k.op :=
     (E.map_comp q.op p.op).symm.trans (congrArg E.map hop)
   change (E.map q.op).app M ≫ (E.map p.op).app M = (E.map k.op).app M
