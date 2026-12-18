@@ -11,7 +11,7 @@ $\{\theta \in \mathbb{R} : F(\theta) = (\tau + \tau')/2\}$.
 
 ## Remarks
 
-The source's claims beyond the statement above. Dabney, Rowland, Bellemare and Munos state, in their Lemma 2: "For any $\tau, \tau' \in [0, 1]$ with $\tau < \tau'$ and cumulative distribution function $F$ with inverse $F^{-1}$, the set of $\theta \in \mathbb{R}$ minimizing $\int_\tau^{\tau'} \lvert F^{-1}(\omega) - \theta \rvert \, d\omega$, is given by $\bigl\{\theta \in \mathbb{R} \mid F(\theta) = \bigl(\frac{\tau + \tau'}{2}\bigr)\bigr\}$." (p. 2895, restated in the appendix, p. 2900). The source's proof applies only to a continuous $F$: it takes the subgradient of the integral in $\theta$ to be single-valued, and it uses that "$F \circ F^{-1}$ is the identity map on $[0, 1]$" (p. 2900).
+The source's claims beyond the statement above. Dabney, Rowland, Bellemare and Munos, in their Lemma 2 (p. 2895, restated in the appendix, p. 2900). The source's proof applies only to a continuous $F$: it takes the subgradient of the integral in $\theta$ to be single-valued (p. 2900).
 
 ## Sources
 
