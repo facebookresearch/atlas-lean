@@ -1,0 +1,67 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# The Lotka characteristic equation: shape and dominance
+
+For a net maternity function `φ ≥ 0` (survival times fecundity) that vanishes outside a
+bounded reproductive span, as in Jones's notes, where `φ = 0` outside `[α, β]`, the Lotka
+characteristic function is `f(s) = ∫ e^{-sa} φ(a) da`. When `f(s)` is finite for every real `s`
+and `φ` is not almost everywhere zero, `f` is continuous and strictly decreasing, tends to `∞`
+at `-∞` and to `0` at `∞`, so the equation `f(r) = 1` has exactly one real root `r`, the
+intrinsic rate of increase. Since `f(0) = R₀ = ∫ φ`, the sign of `r` is the sign of `R₀ - 1`.
+Because `φ` is a density (its law is not supported on an arithmetic lattice), every other
+complex root `z` of `∫ e^{-za} φ(a) da = 1` has `Re z < r`. The bounded span is the setting of
+Jones's notes, which state the shape of `f` and the dominance of the real root.
+
+`Domains.Biology.Ecology.LotkaCharacteristicRoot` defines the real characteristic function
+and the net-maternity hypotheses, proves uniqueness of the real root, and gives its sign rule.
+`Domains.Biology.Ecology.LotkaCharacteristicEquationCharFunShape` proves the shape of `f`
+(`charFun_shape`).
+
+Sources: F. R. Sharpe and A. J. Lotka, "A problem in age-distribution", Philos. Mag. (6) 21
+(1911) 435–438; R. A. Fisher, *The Genetical Theory of Natural Selection*, Clarendon Press
+(1930), ch. II, pp. 26–27; J. H. Jones, "Population growth in continuous time", Stanford
+Spring Workshop in Formal Demography, 5 May 2008, "Analyzing the characteristic equation" and
+"Non-real roots", slides 12–14 and 17–20.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+public import Mathlib.Analysis.SpecialFunctions.Exp
+public import Domains.Biology.Ecology.LotkaCharacteristicRoot
+public import Domains.Biology.Ecology.LotkaCharacteristicEquationCharFunShape
+
+@[expose] public section
+
+namespace WantedExt.Biology.Ecology.LotkaCharacteristicEquationWanted
+
+open MeasureTheory Filter Topology Real
+open Domains.Biology.Ecology.LotkaCharacteristicRoot (IsNetMaternity charFun)
+
+
+/-- The characteristic function at a complex argument, `∫ e^{-za} φ(a) da`. -/
+noncomputable def charFunComplex (φ : ℝ → ℝ) (z : ℂ) : ℂ :=
+  ∫ a : ℝ, Complex.exp (-(z * a)) * φ a
+
+
+
+/-- **Dominance of the real root** (Lotka; Jones 2008). Assuming `IsNetMaternity φ` (so `φ`
+vanishes outside a bounded reproductive span), if `r` is the real root of `charFun φ r = 1`,
+then since `φ` is a density, every complex root `z ≠ r` of `∫ e^{-za} φ(a) da = 1` satisfies
+`Re z < r`. (For a law on an arithmetic lattice of span `d` this fails: `r + 2πik/d` are roots.)
+
+Source: Jones, "Population growth in continuous time" (2008), slides 12 and 17–20,
+eqs. (10)–(12). -/
+public theorem_wanted re_lt_of_charFunComplex_eq_one {φ : ℝ → ℝ} (hφ : IsNetMaternity φ)
+    {r : ℝ} (hr : charFun φ r = 1) {z : ℂ} (hz : charFunComplex φ z = 1) (hzr : z ≠ r) :
+    z.re < r
+
+end WantedExt.Biology.Ecology.LotkaCharacteristicEquationWanted
