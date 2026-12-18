@@ -182,6 +182,17 @@ private theorem newton_apply_sub_root_eq {U : E → E} {H : E → E →L[ℝ] E}
   rw [this, map_sub, hstep, hb]
   abel
 
+/-- If `H` is `L`-Lipschitz on `ball b r`, `H₀inv` is a left inverse of `H b` with `‖H₀inv‖ ≤ M`,
+`z ∈ ball b r` and `2 M L ‖z - b‖ ≤ 1`, then `H z` is bounded below: `‖v‖ ≤ 2 M ‖H z v‖`. -/
+private theorem norm_le_two_mul_norm_hessian_apply {H : E → E →L[ℝ] E} {H₀inv : E →L[ℝ] E}
+    {b z : E} {r M L : ℝ} (hH : ∀ x ∈ ball b r, ∀ y ∈ ball b r, ‖H x - H y‖ ≤ L * ‖x - y‖)
+    (hleft : ∀ v, H₀inv (H b v) = v) (hM : ‖H₀inv‖ ≤ M) (hz : z ∈ ball b r)
+    (hzε : 2 * M * L * ‖z - b‖ ≤ 1) (v : E) :
+    ‖v‖ ≤ 2 * M * ‖H z v‖ := by
+  have hδ : ‖H b - H z‖ ≤ L * ‖z - b‖ := by
+    simpa [norm_sub_rev b z] using hH b (mem_ball_self (pos_of_mem_ball hz)) z hz
+  exact norm_le_two_mul_norm_apply hleft hM hδ (by linarith) v
+
 /-- **One Newton step squares the error.** Let `b` be a root of `U`, let `U` have derivative
 `H x` on `ball b r` with `H` `L`-Lipschitz there, and let `H₀inv` be a left inverse of `H b` with
 `‖H₀inv‖ ≤ M`. If `z ∈ ball b r`, `2 M L ‖z - b‖ ≤ 1` and `z'` solves the Newton system
@@ -192,12 +203,9 @@ theorem newton_step_error_le {U : E → E} {H : E → E →L[ℝ] E} {H₀inv : 
     (hleft : ∀ v, H₀inv (H b v) = v) (hM : ‖H₀inv‖ ≤ M) (hz : z ∈ ball b r)
     (hzε : 2 * M * L * ‖z - b‖ ≤ 1) (hstep : H z (z' - z) = -U z) :
     ‖z' - b‖ ≤ M * L * ‖z - b‖ ^ 2 := by
-  have hbb : b ∈ ball b r := mem_ball_self (pos_of_mem_ball hz)
-  have hδ : ‖H b - H z‖ ≤ L * ‖z - b‖ := by
-    simpa [norm_sub_rev b z] using hH b hbb z hz
-  have hlow := norm_le_two_mul_norm_apply hleft hM hδ (by linarith) (z' - b)
+  have hlow := norm_le_two_mul_norm_hessian_apply hH hleft hM hz hzε (z' - b)
   have htaylor := norm_sub_sub_fderiv_le (convex_ball b r) hU
-    (fun x hx => hH x hx z hz) hz hbb
+    (fun x hx => hH x hx z hz) hz (mem_ball_self (pos_of_mem_ball hz))
   rw [newton_apply_sub_root_eq hb hstep] at hlow
   calc ‖z' - b‖ ≤ 2 * M * ‖U b - U z - H z (b - z)‖ := hlow
     _ ≤ 2 * M * (L / 2 * ‖b - z‖ ^ 2) :=
@@ -213,6 +221,13 @@ private theorem two_mul_mul_norm_le_one {M L ε d : ℝ} (hM0 : 0 ≤ M) (hd0 : 
       _ ≤ 1 := hMLε
   · have : M * L ≤ 0 := mul_nonpos_of_nonneg_of_nonpos hM0 hL
     nlinarith
+
+/-- If `0 ≤ d` and `2 M L d ≤ 1`, then `M L d² ≤ d / 2`. -/
+private theorem mul_mul_sq_le_half {M L d : ℝ} (hd0 : 0 ≤ d) (hd : 2 * M * L * d ≤ 1) :
+    M * L * d ^ 2 ≤ 1 / 2 * d := by
+  have : M * L * d ^ 2 = (2 * M * L * d) * (1 / 2 * d) := by ring
+  rw [this]
+  exact mul_le_of_le_one_left (by positivity) hd
 
 /-- The contraction step: with `ε ≤ r` and `2 M L ε ≤ 1`, a Newton step from `z ∈ ball b ε`
 squares the error, at least halves it, and stays in `ball b ε`. -/
@@ -231,18 +246,9 @@ private theorem newton_step_contract {U : E → E} {H : E → E →L[ℝ] E} {H�
   have hzε := two_mul_mul_norm_le_one hM0 hn0 hzb.le hMLε
   have hq : ‖T z - b‖ ≤ M * L * ‖z - b‖ ^ 2 :=
     newton_step_error_le hb hU hH hleft hM hzr hzε (hT z hz)
-  have hhalf : ‖T z - b‖ ≤ 1 / 2 * ‖z - b‖ := by
-    have : M * L * ‖z - b‖ ^ 2 ≤ 1 / 2 * ‖z - b‖ := by
-      have : M * L * ‖z - b‖ ^ 2 = (2 * M * L * ‖z - b‖) * (1 / 2 * ‖z - b‖) := by ring
-      rw [this]
-      exact mul_le_of_le_one_left (by positivity) hzε
-    linarith
+  have hhalf : ‖T z - b‖ ≤ 1 / 2 * ‖z - b‖ := hq.trans (mul_mul_sq_le_half hn0 hzε)
   refine ⟨hq, hhalf, mem_ball_iff_norm.2 ?_⟩
-  have hε0 : 0 < ε := hn0.trans_lt hzb
-  rcases eq_or_lt_of_le hn0 with h0 | h0
-  · rw [← h0] at hhalf
-    linarith
-  · linarith
+  linarith [hhalf, hn0, hzb]
 
 /-- **Local convergence of Newton–Raphson** (Dennis–Schnabel, Theorem 5.2.1). Let `b` be a root
 of `U`, let `U` have derivative `H x` at every `x ∈ ball b r` with `H` `L`-Lipschitz there, and let
@@ -315,20 +321,14 @@ theorem exists_newton_map [FiniteDimensional ℝ E] {U : E → E} {H : E → E �
     ∃ T : E → E, ∀ x ∈ ball b ε, H x (T x - x) = -U x := by
   have hsurj : ∀ x ∈ ball b ε, Function.Surjective (H x) := by
     intro x hx
-    have hxr : x ∈ ball b r := ball_subset_ball hεr hx
-    have hbb : b ∈ ball b r := mem_ball_self (pos_of_mem_ball hxr)
     have hM0 : 0 ≤ M := (norm_nonneg _).trans hM
     have hxε := two_mul_mul_norm_le_one hM0 (norm_nonneg _) (mem_ball_iff_norm.1 hx).le hMLε
-    have hδ : ‖H b - H x‖ ≤ L * ‖x - b‖ := by
-      simpa [norm_sub_rev b x] using hH b hbb x hxr
     have hinj : Function.Injective (H x : E →ₗ[ℝ] E) := by
-      intro v w hvw
-      have hlow := norm_le_two_mul_norm_apply hleft hM hδ (by linarith) (v - w)
-      have h0 : (H x) (v - w) = 0 := by
-        rw [map_sub]
-        exact sub_eq_zero.2 hvw
-      rw [h0, norm_zero, mul_zero] at hlow
-      exact sub_eq_zero.1 (norm_le_zero_iff.1 hlow)
+      apply (injective_iff_map_eq_zero (H x : E →ₗ[ℝ] E)).2
+      intro v (hv : H x v = 0)
+      have hlow := norm_le_two_mul_norm_hessian_apply hH hleft hM (ball_subset_ball hεr hx) hxε v
+      rw [hv, norm_zero, mul_zero] at hlow
+      exact norm_le_zero_iff.1 hlow
     exact LinearMap.injective_iff_surjective.1 hinj
   classical
   refine ⟨fun x => if hx : x ∈ ball b ε then x + (hsurj x hx (-U x)).choose else x, ?_⟩
@@ -347,25 +347,15 @@ theorem eq_of_score_eq_zero {U : E → E} {H : E → E →L[ℝ] E} {H₀inv : E
     (hleft : ∀ v, H₀inv (H b v) = v) (hM : ‖H₀inv‖ ≤ M)
     (hεr : ε ≤ r) (hMLε : 2 * M * L * ε ≤ 1) (hβ : β ∈ ball b ε) (hUβ : U β = 0) :
     β = b := by
-  have hβr : β ∈ ball b r := ball_subset_ball hεr hβ
-  have hbb : b ∈ ball b r := mem_ball_self (pos_of_mem_ball hβr)
-  have hβb : ‖β - b‖ < ε := mem_ball_iff_norm.1 hβ
   have hM0 : 0 ≤ M := (norm_nonneg _).trans hM
-  have htaylor := norm_sub_sub_fderiv_le (convex_ball b r) hU
-    (fun x hx => hH x hx b hbb) hbb hβr
-  rw [hUβ, hb, sub_zero, zero_sub, norm_neg] at htaylor
-  have hlow : ‖β - b‖ ≤ M * ‖H b (β - b)‖ := by
-    calc ‖β - b‖ = ‖H₀inv (H b (β - b))‖ := by rw [hleft]
-      _ ≤ ‖H₀inv‖ * ‖H b (β - b)‖ := H₀inv.le_opNorm _
-      _ ≤ M * ‖H b (β - b)‖ := mul_le_mul_of_nonneg_right hM (norm_nonneg _)
-  set e := ‖β - b‖ with he
-  have he0 : 0 ≤ e := norm_nonneg _
-  have hkey : e ≤ M * L / 2 * e ^ 2 := by
-    calc e ≤ M * ‖H b (β - b)‖ := hlow
-      _ ≤ M * (L / 2 * e ^ 2) := mul_le_mul_of_nonneg_left htaylor hM0
-      _ = M * L / 2 * e ^ 2 := by ring
-  have hsmall : 2 * M * L * e ≤ 1 := two_mul_mul_norm_le_one hM0 he0 hβb.le hMLε
-  have : e = 0 := by nlinarith
+  have hn0 := norm_nonneg (β - b)
+  have hβε := two_mul_mul_norm_le_one hM0 hn0 (mem_ball_iff_norm.1 hβ).le hMLε
+  -- A zero `β` of `U` is a fixed point of the Newton step, so one step from `β` squares the error.
+  have hstep : H β (β - β) = -U β := by simp [hUβ]
+  have hq : ‖β - b‖ ≤ M * L * ‖β - b‖ ^ 2 :=
+    newton_step_error_le hb hU hH hleft hM (ball_subset_ball hεr hβ) hβε hstep
+  have hhalf : ‖β - b‖ ≤ 1 / 2 * ‖β - b‖ := hq.trans (mul_mul_sq_le_half hn0 hβε)
+  have : ‖β - b‖ = 0 := by linarith
   exact sub_eq_zero.1 (norm_eq_zero.1 this)
 
 /-- **Local convergence of Fisher scoring.** Let $E$ be a real normed space, $U : E \to E$ with

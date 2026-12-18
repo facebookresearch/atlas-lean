@@ -76,19 +76,24 @@ noncomputable def extrinsicNoiseSq (μ : Measure[m₀] Ω) (X Y : Ω → ℝ) : 
 noncomputable def totalNoiseSq (μ : Measure[m₀] Ω) (X Y : Ω → ℝ) : ℝ :=
   (μ[X ^ 2 + Y ^ 2] / 2 - μ[X] * μ[Y]) / (μ[X] * μ[Y])
 
+/-- For `X` and `Y` square-integrable with respect to `μ`, the integral of `(X - Y) ^ 2` equals
+`μ[X ^ 2] + μ[Y ^ 2] - 2 * μ[X * Y]`. -/
+private theorem integral_sub_sq_eq (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ) :
+    μ[(X - Y) ^ 2] = μ[X ^ 2] + μ[Y ^ 2] - 2 * μ[X * Y] := by
+  have hX2 : Integrable (X ^ 2) μ := hX.integrable_sq
+  have hY2 : Integrable (Y ^ 2) μ := hY.integrable_sq
+  rw [sub_sq' X Y, mul_assoc]
+  change ∫ ω, (X ^ 2 + Y ^ 2) ω - 2 * (X * Y) ω ∂μ = _
+  rw [integral_sub (hX2.add hY2) ((hX.integrable_mul hY).const_mul 2), integral_add' hX2 hY2,
+    integral_const_mul]
+
 /-- **Two-reporter decomposition** (Swain et al. 2002; Elowitz et al. 2002): for any
 square-integrable reporters, `η_tot² = η_int² + η_ext²`. -/
 theorem totalNoiseSq_eq_add (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ) :
     totalNoiseSq μ X Y = intrinsicNoiseSq μ X Y + extrinsicNoiseSq μ X Y := by
-  have hX2 : Integrable (X ^ 2) μ := hX.integrable_sq
-  have hY2 : Integrable (Y ^ 2) μ := hY.integrable_sq
-  have hXY : Integrable (X * Y) μ := hX.integrable_mul hY
-  have h1 : μ[X ^ 2 + Y ^ 2] = μ[X ^ 2] + μ[Y ^ 2] := integral_add' hX2 hY2
-  have h2 : μ[(X - Y) ^ 2] = μ[X ^ 2] + μ[Y ^ 2] - 2 * μ[X * Y] := by
-    have e : μ[(X - Y) ^ 2] = ∫ ω, (X ^ 2) ω + (Y ^ 2) ω - 2 * (X * Y) ω ∂μ := by
-      congr 1; ext ω; simp only [Pi.pow_apply, Pi.sub_apply, Pi.mul_apply]; ring
-    rw [e, integral_sub (f := fun ω ↦ (X ^ 2) ω + (Y ^ 2) ω) (g := fun ω ↦ 2 * (X * Y) ω)
-      (hX2.add hY2) (hXY.const_mul 2), integral_add hX2 hY2, integral_const_mul]
+  have h1 : μ[X ^ 2 + Y ^ 2] = μ[X ^ 2] + μ[Y ^ 2] :=
+    integral_add' hX.integrable_sq hY.integrable_sq
+  have h2 := integral_sub_sq_eq hX hY
   unfold totalNoiseSq intrinsicNoiseSq extrinsicNoiseSq
   rw [h1, h2]
   by_cases h : μ[X] * μ[Y] = 0
@@ -132,17 +137,10 @@ theorem IsIdenticalReporterPair.covariance_eq_variance_condExp (hm : m ≤ m₀)
 theorem IsIdenticalReporterPair.integral_sub_sq_div_two_eq (hm : m ≤ m₀)
     (h : IsIdenticalReporterPair m μ X Y) (hX : MemLp X 2 μ) (hY : MemLp Y 2 μ) :
     μ[(X - Y) ^ 2] / 2 = μ[Var[X; μ | m]] := by
-  have hX2 : Integrable (X ^ 2) μ := hX.integrable_sq
-  have hY2 : Integrable (Y ^ 2) μ := hY.integrable_sq
-  have hXY : Integrable (X * Y) μ := hX.integrable_mul hY
   have hsq : μ[X ^ 2] = μ[Y ^ 2] := by
     rw [← integral_condExp hm, ← integral_condExp hm (f := Y ^ 2)]
     exact integral_congr_ae h.condExp_sq_eq
-  have hsub : μ[(X - Y) ^ 2] = μ[X ^ 2] + μ[Y ^ 2] - 2 * μ[X * Y] := by
-    have e : μ[(X - Y) ^ 2] = ∫ ω, (X ^ 2) ω + (Y ^ 2) ω - 2 * (X * Y) ω ∂μ := by
-      congr 1; ext ω; simp only [Pi.pow_apply, Pi.sub_apply, Pi.mul_apply]; ring
-    rw [e, integral_sub (f := fun ω ↦ (X ^ 2) ω + (Y ^ 2) ω) (g := fun ω ↦ 2 * (X * Y) ω)
-      (hX2.add hY2) (hXY.const_mul 2), integral_add hX2 hY2, integral_const_mul]
+  have hsub := integral_sub_sq_eq hX hY
   have hcov := h.covariance_eq_variance_condExp hm hX hY
   have htotal := integral_condVar_add_variance_condExp hm hX
   rw [covariance_eq_sub hX hY, ← h.integral_eq hm] at hcov

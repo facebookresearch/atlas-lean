@@ -83,12 +83,6 @@ def commutatorSubmodule : Submodule k M :=
 /-- The coefficient module quotient by bimodule commutators. -/
 abbrev coinvariants := M ⧸ commutatorSubmodule k A M
 
-omit [Algebra k A] [SMulCommClass A Aᵐᵒᵖ M] [SMulCommClass k A M]
-  [SMulCommClass k Aᵐᵒᵖ M] [IsScalarTower k A M] [IsScalarTower k Aᵐᵒᵖ M] in
-theorem commutator_mem (a : A) (m : M) :
-    a • m - MulOpposite.op a • m ∈ commutatorSubmodule k A M :=
-  Submodule.subset_span ⟨(a, m), rfl⟩
-
 /-- Return the degree-one boundary to the coefficient module. -/
 def boundaryToCoefficient : M ⊗[k] TensorPower k 1 A →ₗ[k] M :=
   (zeroEquiv k A M).toLinearMap.comp (boundary k A M 0).hom
@@ -122,7 +116,8 @@ theorem range_boundaryLinearMap :
     | tmul m a =>
       rw [boundaryLinearMap_tmul]
       simpa only [neg_sub] using
-        (commutatorSubmodule k A M).neg_mem (commutator_mem k A M a m)
+        (commutatorSubmodule k A M).neg_mem
+          (Submodule.subset_span ⟨(a, m), rfl⟩ : _ ∈ commutatorSubmodule k A M)
     | add x y hx hy =>
       rw [map_add]
       exact (commutatorSubmodule k A M).add_mem hx hy
@@ -235,7 +230,7 @@ theorem zeroClassMap_commutator (a : A) (m : M) :
   apply (homologyZeroLinearEquiv k A M).injective
   rw [homologyZeroLinearEquiv_zeroClassMap, map_zero, Submodule.mkQ_apply]
   exact (Submodule.Quotient.mk_eq_zero (p := commutatorSubmodule k A M)
-    (x := a • m - MulOpposite.op a • m)).mpr (commutator_mem k A M a m)
+    (x := a • m - MulOpposite.op a • m)).mpr (Submodule.subset_span ⟨(a, m), rfl⟩)
 
 /-- The native class map kills precisely the commutator submodule. -/
 theorem zeroClassMap_eq_zero_iff (m : M) :

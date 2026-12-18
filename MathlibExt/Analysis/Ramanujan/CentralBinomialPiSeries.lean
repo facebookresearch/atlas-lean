@@ -442,7 +442,7 @@ private lemma abs_F (k n : ℕ) : |F k n| = F k n := abs_of_nonneg (by
   have := ph_pos (show (0 : ℝ) < 1 + k by positivity) n
   unfold F; positivity)
 
-private lemma F_le (k n : ℕ) (c : ℝ) (hc : ph (1 / 2) n ≤ c * ph (1 + k) n) (_hc0 : 0 ≤ c) :
+private lemma F_le (k n : ℕ) (c : ℝ) (hc : ph (1 / 2) n ≤ c * ph (1 + k) n) :
     F k n ≤ (6 * n + 4 * k + 1) * c * (1 / 4) ^ n := by
   have hA := ph_pos (show (0 : ℝ) < 1 / 2 by norm_num) n
   have hQ := ph_pos (show (0 : ℝ) < 1 + k by positivity) n
@@ -464,14 +464,14 @@ private lemma F_le (k n : ℕ) (c : ℝ) (hc : ph (1 / 2) n ≤ c * ph (1 + k) n
 private lemma F_bound (k n : ℕ) : |F k n| ≤ (6 * n + 4 * k + 1) * (1 / 4) ^ n := by
   rw [abs_F]
   have := F_le k n 1 (by rw [one_mul]; exact ph_le (by norm_num) (by
-    have := k.cast_nonneg (α := ℝ); linarith) n) zero_le_one
+    have := k.cast_nonneg (α := ℝ); linarith) n)
   simpa using this
 
 private lemma F_bound_succ (k n : ℕ) : |F k (n + 1)| ≤ (3 * (n + 1) + 2) * (1 / 4) ^ (n + 1) := by
   rw [abs_F]
   have hk : (0 : ℝ) < 2 * (k + 1) := by positivity
   have h := F_le k (n + 1) (1 / (2 * (k + 1))) (by
-    rw [one_div_mul_eq_div]; exact ph_half_le_shift k n) (by positivity)
+    rw [one_div_mul_eq_div]; exact ph_half_le_shift k n)
   refine h.trans ?_
   gcongr
   rw [mul_one_div, div_le_iff₀ hk]; push_cast

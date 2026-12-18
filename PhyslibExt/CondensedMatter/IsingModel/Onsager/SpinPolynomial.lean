@@ -148,53 +148,38 @@ def ons_spinKacWardAt (L : ℕ) [Fact (2 < L)] (x : ℝ) : Prop :=
   ons_spin10 L x ^ 2 = ons_spinDetX L x 0 1 ∧
   ons_spin00 L x ^ 2 = ons_spinDetX L x 1 1
 
+/-- If `f` and `g` are the evaluations of real polynomials `P` and `Q`, and `f y ^ 2 = g y` for
+every `y` in an infinite set `S`, then `f x ^ 2 = g x` for every real `x`. -/
+private lemma sq_eq_of_infinite_of_eval_eq {f g : ℝ → ℝ} (P Q : Polynomial ℝ)
+    (hP : ∀ x, eval x P = f x) (hQ : ∀ x, eval x Q = g x) {S : Set ℝ} (hS : S.Infinite)
+    (h : ∀ y ∈ S, f y ^ 2 = g y) (x : ℝ) : f x ^ 2 = g x := by
+  have hPQ : P ^ 2 = Q := by
+    apply Polynomial.eq_of_infinite_eval_eq
+    apply hS.mono
+    intro y hy
+    simpa [hP, hQ] using h y hy
+  rw [← hP, ← hQ, ← eval_pow, hPQ]
+
 lemma ons_spinKacWardAt_all_of_small (L : ℕ) [Fact (2 < L)]
     {epsilon : ℝ} (hepsilon : 0 < epsilon)
     (hsmall : ∀ x ∈ Set.Ioo (0 : ℝ) epsilon, ons_spinKacWardAt L x) :
     ∀ x : ℝ, ons_spinKacWardAt L x := by
   have hinter : (Set.Ioo (0 : ℝ) epsilon).Infinite :=
     Set.Ioo_infinite hepsilon
-  have h11poly : ons_spinPoly11 L ^ 2 = ons_spinDetPoly L 0 0 := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    apply hinter.mono
-    intro x hx
-    simp only [Set.mem_ofPred_eq, eval_pow, eval_ons_spinPoly11,
-      eval_ons_spinDetPoly]
-    exact (hsmall x hx).1
-  have h01poly : ons_spinPoly01 L ^ 2 = ons_spinDetPoly L 1 0 := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    apply hinter.mono
-    intro x hx
-    simp only [Set.mem_ofPred_eq, eval_pow, eval_ons_spinPoly01,
-      eval_ons_spinDetPoly]
-    exact (hsmall x hx).2.1
-  have h10poly : ons_spinPoly10 L ^ 2 = ons_spinDetPoly L 0 1 := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    apply hinter.mono
-    intro x hx
-    simp only [Set.mem_ofPred_eq, eval_pow, eval_ons_spinPoly10,
-      eval_ons_spinDetPoly]
-    exact (hsmall x hx).2.2.1
-  have h00poly : ons_spinPoly00 L ^ 2 = ons_spinDetPoly L 1 1 := by
-    apply Polynomial.eq_of_infinite_eval_eq
-    apply hinter.mono
-    intro x hx
-    simp only [Set.mem_ofPred_eq, eval_pow, eval_ons_spinPoly00,
-      eval_ons_spinDetPoly]
-    exact (hsmall x hx).2.2.2
   intro x
-  unfold ons_spinKacWardAt
-  constructor
-  · simpa [← eval_ons_spinPoly11, ← eval_ons_spinDetPoly] using
-      congrArg (eval x) h11poly
-  constructor
-  · simpa [← eval_ons_spinPoly01, ← eval_ons_spinDetPoly] using
-      congrArg (eval x) h01poly
-  constructor
-  · simpa [← eval_ons_spinPoly10, ← eval_ons_spinDetPoly] using
-      congrArg (eval x) h10poly
-  · simpa [← eval_ons_spinPoly00, ← eval_ons_spinDetPoly] using
-      congrArg (eval x) h00poly
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · exact sq_eq_of_infinite_of_eval_eq (ons_spinPoly11 L) (ons_spinDetPoly L 0 0)
+      (eval_ons_spinPoly11 L) (eval_ons_spinDetPoly L · 0 0) hinter
+      (fun y hy => (hsmall y hy).1) x
+  · exact sq_eq_of_infinite_of_eval_eq (ons_spinPoly01 L) (ons_spinDetPoly L 1 0)
+      (eval_ons_spinPoly01 L) (eval_ons_spinDetPoly L · 1 0) hinter
+      (fun y hy => (hsmall y hy).2.1) x
+  · exact sq_eq_of_infinite_of_eval_eq (ons_spinPoly10 L) (ons_spinDetPoly L 0 1)
+      (eval_ons_spinPoly10 L) (eval_ons_spinDetPoly L · 0 1) hinter
+      (fun y hy => (hsmall y hy).2.2.1) x
+  · exact sq_eq_of_infinite_of_eval_eq (ons_spinPoly00 L) (ons_spinDetPoly L 1 1)
+      (eval_ons_spinPoly00 L) (eval_ons_spinDetPoly L · 1 1) hinter
+      (fun y hy => (hsmall y hy).2.2.2) x
 
 lemma ons_spinKacWardIdentities_of_small
     (epsilon : ℕ → ℝ) (hepsilon : ∀ L, 0 < epsilon L)

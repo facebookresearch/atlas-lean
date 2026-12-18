@@ -496,6 +496,25 @@ private theorem WordBlock.mem_signed {b : WordBlock} (hb : b.Valid) (hb₁ : 1 �
 private theorem WordBlock.root_mem_signed (b : WordBlock) : (b.label : ℤ) - 1 ∈ b.signed :=
   Finset.mem_union_left _ (Finset.mem_image.mpr ⟨_, Finset.mem_insert_self _ _, rfl⟩)
 
+private theorem WordBlock.zero_mem_signed {b : WordBlock} (hb : b.Valid) (hb₀ : 1 ≤ b.label) :
+    (0 : ℤ) ∈ b.signed ↔ b.label = 1 := by
+  constructor
+  · intro h
+    have hx : 1 ∈ b.support := by
+      have hpart : b.label ≤ 1 := by
+        have h := (b.mem_signed hb hb₀).mp h
+        simp only [Int.natAbs_zero, zero_add, le_rfl, true_and, Finset.mem_insert,
+          lt_irrefl, false_and, or_false] at h
+        rcases h with h | h
+        · omega
+        · have := hb 1 (Finset.mem_union_left _ h)
+          omega
+      exact Finset.mem_insert.mpr (Or.inl (by omega))
+    have := b.le_of_mem_support hb hx
+    omega
+  · intro he
+    simpa [he] using b.root_mem_signed
+
 private def WordBlock.parts (b : WordBlock) : Finset (Finset ℤ) :=
   if b.label = 1 then {b.signed ∪ mirror b.signed} else {b.signed, mirror b.signed}
 
@@ -560,14 +579,7 @@ private theorem WordBlock.signed_disjoint_mirror {b : WordBlock} (hb : b.Valid) 
     rcases Finset.mem_insert.mp hp with rfl | hp
     · exact (hb _ (Finset.mem_union_right _ hn)).false
     · exact Finset.disjoint_left.mp hdis hp hn
-  have ne : x ≠ 0 := by
-    intro e
-    subst x
-    simp only [Int.natAbs_zero, zero_add, le_refl, true_and, lt_irrefl, false_and, or_false] at hx'
-    rcases Finset.mem_insert.mp hx' with he | hp
-    · omega
-    · have := hb 1 (Finset.mem_union_left _ hp)
-      omega
+  have ne : x ≠ 0 := fun e => hb₁.ne' ((b.zero_mem_signed hb hb₁.le).mp (e ▸ hx))
   rcases hx' with ⟨_, hp⟩ | ⟨_, hn⟩ <;> rcases hn' with ⟨_, hp'⟩ | ⟨_, hn'⟩
   · omega
   · exact dis _ hp hn'
@@ -632,6 +644,13 @@ private theorem mem_support_of_layout {bs : List WordBlock} {x : ℕ} :
     (∃ b ∈ bs, x ∈ b.support) ↔ x ∈ bs.flatMap WordBlock.word := by
   simp [List.mem_flatMap, WordBlock.mem_word]
 
+/-- In a layout whose word has letter set `Icc 1 (n + 1)`, every block label lies in
+`Icc 1 (n + 1)`. -/
+private theorem label_mem_Icc_of_layout {n : ℕ} {bs : List WordBlock}
+    (ha : ∀ x, x ∈ bs.flatMap WordBlock.word ↔ x ∈ Finset.Icc 1 (n + 1))
+    {b : WordBlock} (hb : b ∈ bs) : b.label ∈ Finset.Icc 1 (n + 1) :=
+  (ha _).mp (mem_support_of_layout.mp ⟨b, hb, Finset.mem_insert_self _ _⟩)
+
 private theorem signed_interval_iff {n : ℕ} {x : ℤ} :
     x ∈ Finset.Icc (-(n : ℤ)) n ↔ x.natAbs + 1 ∈ Finset.Icc 1 (n + 1) := by
   simp only [Finset.mem_Icc]
@@ -642,8 +661,7 @@ private def fromLayout {n : ℕ} {bs : List WordBlock} (hv : ∀ b ∈ bs, b.Val
     (hd : bs.Pairwise fun b c => Disjoint b.support c.support)
     (ha : ∀ x, x ∈ bs.flatMap WordBlock.word ↔ x ∈ Finset.Icc 1 (n + 1)) : Partition n := by
   have root_pos {b : WordBlock} (hb : b ∈ bs) : 1 ≤ b.label :=
-    (Finset.mem_Icc.mp ((ha _).mp (mem_support_of_layout.mp
-      ⟨b, hb, Finset.mem_insert_self _ _⟩))).1
+    (Finset.mem_Icc.mp (label_mem_Icc_of_layout ha hb)).1
   apply Finpartition.ofExistsUnique (layoutParts bs)
   · intro s hs x hx
     obtain ⟨b, hb, hs⟩ := mem_layoutParts.mp hs
@@ -677,15 +695,13 @@ private theorem fromLayout_typeB {n : ℕ} {bs : List WordBlock} (hv : ∀ b ∈
     exact ⟨b, hb, b.mirror_mem_parts hs⟩
   refine ⟨closed, ?_⟩
   · intro s hs he
-    have hroot {b : WordBlock} (hb : b ∈ bs) : 1 ≤ b.label :=
-      (Finset.mem_Icc.mp ((ha _).mp (mem_support_of_layout.mp
-        ⟨b, hb, Finset.mem_insert_self _ _⟩))).1
     obtain ⟨b, hb, hbs⟩ := mem_layoutParts.mp (parts ▸ hs)
     by_cases h : b.label = 1
     · have e : s = b.signed ∪ mirror b.signed := by simpa [WordBlock.parts, h] using hbs
       have hz := b.root_mem_signed
       exact e ▸ Finset.mem_union_left _ (by simpa [h] using hz)
-    · have dis := b.signed_disjoint_mirror (hv b hb) (by have := hroot hb; omega) (hi b hb)
+    · have hroot := (Finset.mem_Icc.mp (label_mem_Icc_of_layout ha hb)).1
+      have dis := b.signed_disjoint_mirror (hv b hb) (by omega) (hi b hb)
       have hm : s = b.signed ∨ s = mirror b.signed := by simpa [WordBlock.parts, h] using hbs
       have hne : mirror b.signed ≠ b.signed := by
         intro ee
@@ -805,25 +821,6 @@ private theorem mem_shift_of_sign {s : Finset ℤ} {x : ℤ}
     rwa [e]
   · intro hx
     exact mem_typeBShift.mpr ⟨x, hx, rfl⟩
-
-private theorem WordBlock.zero_mem_signed {b : WordBlock} (hb : b.Valid) (hb₀ : 1 ≤ b.label) :
-    (0 : ℤ) ∈ b.signed ↔ b.label = 1 := by
-  constructor
-  · intro h
-    have hx : 1 ∈ b.support := by
-      have hpart : b.label ≤ 1 := by
-        have h := (b.mem_signed hb hb₀).mp h
-        simp only [Int.natAbs_zero, zero_add, le_rfl, true_and, Finset.mem_insert,
-          lt_irrefl, false_and, or_false] at h
-        rcases h with h | h
-        · omega
-        · have := hb 1 (Finset.mem_union_left _ h)
-          omega
-      exact Finset.mem_insert.mpr (Or.inl (by omega))
-    have := b.le_of_mem_support hb hx
-    omega
-  · intro he
-    simpa [he] using b.root_mem_signed
 
 private theorem adlerWordBlock_signed {n : ℕ} {P : Partition n} (hP : IsTypeBSetPartition P)
     {p : ℤ} (hp : p ∈ adlerBlockLabels P) : (adlerWordBlock P p).signed = P.part p := by
@@ -1076,8 +1073,7 @@ private theorem fromLayout_recovers {n : ℕ} {cs : List WordBlock} {b₀ : Word
       b.key ∈ adlerBlockLabels P ∧ adlerWordBlock P b.key = b ∧ P.part b.key = b.signed := by
     have hbs : b ∈ cs ++ [b₀] := List.mem_append_left _ hb
     have hlt : 1 < b.label := h₀ ▸ (List.pairwise_append.mp hs).2.2 b hb b₀ (by simp)
-    have hhi := (Finset.mem_Icc.mp ((ha _).mp
-      (mem_support_of_layout.mp ⟨b, hbs, Finset.mem_insert_self _ _⟩))).2
+    have hhi := (Finset.mem_Icc.mp (label_mem_Icc_of_layout ha hbs)).2
     have hpart : b.signed ∈ P.parts := by
       rw [Pparts, mem_layoutParts]
       exact ⟨b, hbs, by simp [WordBlock.parts, hlt.ne']⟩
@@ -1165,8 +1161,7 @@ public theorem bijOn_typeBFlattenedWord (n : ℕ) :
     have ha (a : ℕ) : a ∈ bs.flatMap WordBlock.word ↔ a ∈ Finset.Icc 1 (n + 1) := by
       rw [hword, List.mem_reverse, mem_ofFn_stirling hw]
     have hpos (b : WordBlock) (hb : b ∈ bs) : 1 ≤ b.label :=
-      (Finset.mem_Icc.mp ((ha _).mp (mem_support_of_layout.mp
-        ⟨b, hb, Finset.mem_insert_self _ _⟩))).1
+      (Finset.mem_Icc.mp (label_mem_Icc_of_layout ha hb)).1
     obtain ⟨cs, b₀, rfl, h₀, hn⟩ := layout_last hv hpos hfirst
     obtain ⟨hi, hd⟩ := layout_disjoint (hword.symm ▸ ht)
     let P : Partition n := fromLayout hv hi hd ha

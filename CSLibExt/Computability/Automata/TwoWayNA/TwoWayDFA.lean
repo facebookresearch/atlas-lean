@@ -182,6 +182,7 @@ accepting state with the head just past the last symbol.
 
 This is a compatibility alias for the reverse direction of upstream
 `Cslib.Language.IsRegular.iff_twoWayNA`. -/
+@[deprecated "Use `Cslib.Language.IsRegular.iff_twoWayNA`." (since := "2026-12-15")]
 theorem TwoWayNA.language_isRegular {State : Type} [Finite State] (a : TwoWayNA State Symbol) :
     (Acceptor.language a).IsRegular :=
   Cslib.Language.IsRegular.iff_twoWayNA.2 ⟨State, inferInstance, a, rfl⟩
@@ -198,6 +199,7 @@ accepting state with the head just past the last symbol.
 
 This is a compatibility alias for the forward direction of upstream
 `Cslib.Language.IsRegular.iff_twoWayNA`. -/
+@[deprecated "Use `Cslib.Language.IsRegular.iff_twoWayNA`." (since := "2026-12-15")]
 theorem exists_twoWayNA_of_isRegular {L : Language Symbol} (hL : L.IsRegular) :
     ∃ (S : Type) (_ : Finite S) (a : TwoWayNA S Symbol),
       Acceptor.language a = L :=
