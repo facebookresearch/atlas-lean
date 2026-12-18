@@ -5,6 +5,8 @@ Derivatives of real functions of one real variable: mean-value and second-deriva
 Borel's lemma prescribes the derivatives at a single point. In contrast, [the generic nowhere real analyticity theorem](smooth-functions-and-higher-derivatives/generic-nowhere-real-analytic.md) uses Baire category to describe a residual set of smooth functions on the closed interval.
 
 - [Intermediate derivative values between endpoint slopes](intermediate-derivative-values-between-endpoint/README.md)
+- [Derivative of the absolute value](derivative-of-the-absolute-value/README.md)
+- [The right-hand zero-over-zero rule](the-right-hand-zero-over-zero-rule/README.md)
 - [Smooth functions and higher derivatives](smooth-functions-and-higher-derivatives/README.md)
 - [Interchange of limits and derivatives](interchange-of-limits-and-derivatives/README.md)
 - [Local extrema and the second-derivative test](local-extrema-and-the-second-derivative-test/README.md)
