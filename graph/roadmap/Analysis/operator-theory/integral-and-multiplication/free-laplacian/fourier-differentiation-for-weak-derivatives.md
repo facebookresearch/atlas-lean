@@ -1,6 +1,6 @@
 # Fourier differentiation identity for $L^2$ weak derivatives
 
-Let $n \ge 1$ and $r \in \mathbb N_0$, and let $\mathcal F$ be the unitary Fourier transform on complex [$L^2(\mathbb R^n)$](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md) with phase $e^{-ix \cdot \xi}$. A function $u \in L^2(\mathbb R^n)$ has [weak derivatives](../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md) $\partial^\alpha u \in L^2(\mathbb R^n)$ for every multi-index $\alpha$ with $|\alpha| \le r$ if and only if $|\xi|^r \widehat u(\xi) \in L^2(\mathbb R^n)$; when this holds, every multi-index $\alpha$ with $|\alpha| \le r$ satisfies
+Let $n \ge 1$ and $r \in \mathbb N_0$, and let $\mathcal F$ be the unitary Fourier transform on complex [$L^2(\mathbb R^n)$](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md) with phase $e^{-ix \cdot \xi}$. A function $u \in L^2(\mathbb R^n)$ has [weak derivatives](../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md) $\partial^\alpha u \in L^2(\mathbb R^n)$ for every [multi-index](../../../function-spaces/sobolev-classes-on-space-time-cylinders/multi-indices.md) $\alpha$ with $|\alpha| \le r$ if and only if $|\xi|^r \widehat u(\xi) \in L^2(\mathbb R^n)$; when this holds, every multi-index $\alpha$ with $|\alpha| \le r$ satisfies
 
 $$\widehat{\partial^\alpha u}(\xi) = (i\xi)^\alpha \widehat u(\xi).$$
 
@@ -9,6 +9,7 @@ $$\widehat{\partial^\alpha u}(\xi) = (i\xi)^\alpha \widehat u(\xi).$$
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Weak derivative of order `m` on a set](../../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md)
 - [Plancherel inner-product identity on $L^2$](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md)
+- [Multi-indices of order at most `k`](../../../function-spaces/sobolev-classes-on-space-time-cylinders/multi-indices.md)
 
 ## Proof depends on
 
