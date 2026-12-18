@@ -19,11 +19,15 @@ Attributes range over a finite type `A`. A functional dependency `X → Y` (`FD.
 attribute sets `X Y : Finset A`) holds in a relation `r`, given as a set of tuples `A → V`, when
 any two tuples of `r` that agree on `X` also agree on `Y` (`FD.HoldsIn`). A set of dependencies
 `F` entails `X → Y` (`Entails`) when `X → Y` holds in every relation in which all of `F` holds.
+* `FD.mapAttrs` maps a dependency along an attribute embedding. `entails_mapAttrs_iff` says
+  that mapping both premises and conclusion preserves and reflects entailment.
 
 `Derives F f` is derivability with **Armstrong's axioms** (reflexivity, augmentation,
 transitivity) from the dependencies in `F`.
 * `Derives.sound`: Armstrong's axioms are sound.
 * `Derives.union`, `Derives.decompose`, `Derives.pseudotrans`: the derived rules.
+* `DerivesRP`: derivability with reflexivity and pseudotransitivity only.
+  `derivesRP_iff_derives`: these two rules derive exactly what Armstrong's axioms derive.
 * `attrClosure F X` is the attribute-closure algorithm: starting from `X`, repeatedly add the
   right side of every dependency whose left side is already included, until nothing changes.
   `derives_iff_subset_attrClosure`: `F` derives `X → Y` exactly when `Y ⊆ attrClosure F X`, so
@@ -105,6 +109,83 @@ $F$, the dependency $f$ holds in $r$. -/
 def Entails (F : Finset (FD A)) (f : FD A) : Prop :=
   ∀ (V : Type) (r : Set (A → V)), Satisfies r F → f.HoldsIn r
 
+/-! ### Injective changes of attribute schema -/
+
+/-- Map both sides of a functional dependency along the same attribute embedding. -/
+def FD.mapAttrs {B : Type*} (e : A ↪ B) (f : FD A) : FD B :=
+  ⟨f.lhs.map e, f.rhs.map e⟩
+
+private theorem FD.holdsIn_mapAttrs_iff {B W : Type*} (e : A ↪ B) (f : FD A)
+    (r : Set (B → W)) :
+    (FD.mapAttrs e f).HoldsIn r ↔ f.HoldsIn ((fun t : B → W => t ∘ e) '' r) := by
+  constructor
+  · intro h t ht u hu hag a ha
+    obtain ⟨t', ht', rfl⟩ := (Set.mem_image (fun w : B → W => w ∘ e) r t).mp ht
+    obtain ⟨u', hu', rfl⟩ := (Set.mem_image (fun w : B → W => w ∘ e) r u).mp hu
+    refine h t' ht' u' hu' ?_ (e a) (Finset.mem_map_of_mem _ ha)
+    intro b hb
+    change b ∈ f.lhs.map e at hb
+    obtain ⟨c, hc, rfl⟩ := Finset.mem_map.mp hb
+    exact hag c hc
+  · intro h t ht u hu hag b hb
+    change b ∈ f.rhs.map e at hb
+    obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hb
+    exact h (t ∘ e) ⟨t, ht, rfl⟩ (u ∘ e) ⟨u, hu, rfl⟩
+      (fun c hc => hag (e c) (Finset.mem_map_of_mem _ hc)) a ha
+
+/-- **Functional dependency entailment is invariant under an attribute embedding.**
+Mapping both sides of each premise and the conclusion along the same attribute embedding
+preserves and reflects entailment. Here `Entails` quantifies over all value types.
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 8.6(b), p. 187;
+the extension from literal inclusion to attribute embeddings, and the formulation over
+all value types rather than a fixed domain, are derived here. -/
+theorem entails_mapAttrs_iff {A B : Type*} [DecidableEq B] (e : A ↪ B)
+    (F : Finset (FD A)) (f : FD A) :
+    Entails (F.image (FD.mapAttrs e)) (FD.mapAttrs e f) ↔ Entails F f := by
+  constructor
+  · intro h W r hr
+    classical
+    let lift (t : A → W) (b : B) : Option W :=
+      if hx : ∃ a, e a = b then some (t (Classical.choose hx)) else none
+    have hLift (t : A → W) (a : A) : lift t (e a) = some (t a) := by
+      have hx : ∃ c, e c = e a := ⟨a, rfl⟩
+      change (if h' : ∃ c, e c = e a then some (t (Classical.choose h')) else none) = some (t a)
+      rw [dite_eq_left hx]
+      exact congrArg (fun c => some (t c)) (e.injective (Classical.choose_spec hx))
+    let rExt : Set (B → Option W) := lift '' r
+    have hFD (g : FD A) : (FD.mapAttrs e g).HoldsIn rExt ↔ g.HoldsIn r := by
+      constructor
+      · intro hg t ht u hu hag a ha
+        have h' := hg (lift t) (Set.mem_image_of_mem _ ht) (lift u) (Set.mem_image_of_mem _ hu)
+          (by
+            intro b hb
+            change b ∈ g.lhs.map e at hb
+            obtain ⟨c, hc, rfl⟩ := Finset.mem_map.mp hb
+            simpa only [hLift] using congrArg some (hag c hc))
+          (e a) (Finset.mem_map_of_mem _ ha)
+        exact Option.some.inj (by simpa only [hLift] using h')
+      · intro hg t ht u hu hag b hb
+        obtain ⟨t', ht', rfl⟩ := (Set.mem_image lift r t).mp ht
+        obtain ⟨u', hu', rfl⟩ := (Set.mem_image lift r u).mp hu
+        change b ∈ g.rhs.map e at hb
+        obtain ⟨a, ha, rfl⟩ := Finset.mem_map.mp hb
+        have hag' : ∀ c ∈ g.lhs, t' c = u' c := by
+          intro c hc
+          apply Option.some.inj
+          simpa only [hLift] using hag (e c) (Finset.mem_map_of_mem _ hc)
+        simpa only [hLift] using congrArg some (hg t' ht' u' hu' hag' a ha)
+    have hrExt : Satisfies rExt (F.image (FD.mapAttrs e)) := by
+      intro g hg
+      obtain ⟨g', hg', rfl⟩ := Finset.mem_image.mp hg
+      exact (hFD g').mpr (hr g' hg')
+    exact (hFD f).mp (h (Option W) rExt hrExt)
+  · intro h W r hr
+    let rRestr : Set (A → W) := (fun t : B → W => t ∘ e) '' r
+    have hrRestr : Satisfies rRestr F := by
+      intro g hg
+      exact (FD.holdsIn_mapAttrs_iff e g r).mp (hr _ (Finset.mem_image_of_mem _ hg))
+    exact (FD.holdsIn_mapAttrs_iff e f r).mpr (h W rRestr hrRestr)
+
 variable [DecidableEq A]
 
 /-- **Derivability with Armstrong's axioms.** Let $F$ be a finite set of functional
@@ -180,6 +261,42 @@ private theorem biUnion {ι : Type*} {X : Finset A} (s : Finset ι)
       (ih fun j hj => h j (Finset.mem_insert_of_mem hj))
 
 end Derives
+
+/-- **Derivability with reflexivity and pseudotransitivity.** Let $F$ be a finite set of
+functional dependencies over a set $A$ of attributes. This derivability from $F$ is the least
+property of functional dependencies over $A$ such that every dependency of $F$ is derivable;
+$X \to Y$ is derivable whenever $Y \subseteq X$ (reflexivity); and if $X \to Y$ and
+$Y \cup W \to Z$ are derivable, then so is $X \cup W \to Z$ (pseudotransitivity). -/
+inductive DerivesRP (F : Finset (FD A)) : FD A → Prop
+  /-- The dependencies of `F` are derivable. -/
+  | mem {f : FD A} : f ∈ F → DerivesRP F f
+  /-- Reflexivity: `X → Y` whenever `Y ⊆ X`. -/
+  | refl {X Y : Finset A} : Y ⊆ X → DerivesRP F ⟨X, Y⟩
+  /-- Pseudotransitivity: from `X → Y` and `Y ∪ W → Z` derive `X ∪ W → Z`. -/
+  | pseudotrans {X Y W Z : Finset A} :
+      DerivesRP F ⟨X, Y⟩ → DerivesRP F ⟨Y ∪ W, Z⟩ → DerivesRP F ⟨X ∪ W, Z⟩
+
+/-- **Reflexivity and pseudotransitivity suffice.** Let $F$ be a finite set of functional
+dependencies and $f$ a functional dependency. Then $f$ is derivable from $F$ with reflexivity and
+pseudotransitivity alone if and only if it is derivable from $F$ with Armstrong's axioms.
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 8.10(a), p. 187,
+which asks for a complete two-rule subset of the inference rules; this equivalence
+is derived here. -/
+theorem derivesRP_iff_derives {F : Finset (FD A)} {f : FD A} : DerivesRP F f ↔ Derives F f := by
+  constructor
+  · intro h
+    induction h with
+    | mem h => exact .mem h
+    | refl h => exact .refl h
+    | pseudotrans _ _ ih₁ ih₂ => exact ih₁.pseudotrans ih₂
+  · intro h
+    induction h with
+    | mem h => exact .mem h
+    | refl h => exact .refl h
+    | augment _ _ ih => exact .pseudotrans ih (.refl subset_rfl)
+    | @trans _ _ Z _ _ ih₁ ih₂ =>
+      have h := DerivesRP.pseudotrans (W := ∅) (Z := Z) ih₁ (by rwa [Finset.union_empty])
+      rwa [Finset.union_empty] at h
 
 /-! ### The attribute-closure algorithm -/
 
