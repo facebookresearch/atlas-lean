@@ -29,7 +29,9 @@ public inductive Book where
 /-- Number of terminals at the given relative depth across a forest. -/
 @[expose] public def tally (f : List Book) (n : ℕ) := (f.map (leaves · n)).sum
 
-/-- Terminal census of a calendar of forests, one forest becoming available at each depth. -/
+/-- The number of terminals at depth $n$ of a calendar of forests $F_0, F_1, \dots$ whose $k$-th
+forest is rooted at depth $k$: the sum over $k \le n$ of the terminals of $F_k$ at relative depth
+$n - k$ (forests beyond the end of the calendar contribute $0$). -/
 @[expose] public def report : List (List Book) → ℕ → ℕ
   | [], _ => 0
   | f :: _, 0 => tally f 0
@@ -77,7 +79,10 @@ private theorem shift (f c g : List Book) (fs : List (List Book))
     report (f::g::fs) (i+1) = report ((c++g)::fs) i := by
   cases i <;> simp [report,append,h,Nat.add_assoc]
 
-/-- A realization by actual trees with the supplied root counts and exact terminal census. -/
+/-- For a calendar $s = ((d_0, r_0), \dots, (d_{L-1}, r_{L-1}))$: there are forests
+$F_0, \dots, F_L$ of `Book`s, with $a$ trees in $F_0$ and $r_k$ trees in $F_{k+1}$, the trees of
+$F_k$ rooted at depth $k$, such that for every depth $n$ the total number of terminals at depth $n$
+is $d_n$ if $n < L$ and $0$ otherwise. -/
 @[expose] public def feasible (a : ℕ) (s : List (ℕ × ℕ)) : Prop := ∃ f fs,
   (f : List Book).length = a ∧ fs.map List.length = s.map Prod.snd ∧
     ∀ i, report (f :: fs) i = ((s.map Prod.fst)[i]?).getD 0
@@ -118,7 +123,9 @@ private theorem reduce (a d r : ℕ) (s : List (ℕ × ℕ)) :
   | b::_, 0 => b.1
   | b::s, i+1 => b.1*2^(i+1) + demand s i
 
-/-- Extra cells available at a depth from pockets released strictly after the initial level. -/
+/-- The number of cells at depth $i$ inside the pockets released by a calendar
+$s = ((d_0, r_0), \dots, (d_{L-1}, r_{L-1}))$, where row $k$ releases $r_k$ pockets rooted at
+depth $k + 1$, so this is $\sum_{k < \min(i, L)} r_k 2^{i-1-k}$. -/
 @[expose] public def release : List (ℕ × ℕ) → ℕ → ℕ
   | [], _ => 0
   | _::_, 0 => 0
@@ -155,7 +162,9 @@ private theorem iffCuts
       simp only [demand,release,pow_succ] at hh
       simp only [Nat.add_sub_cancel_left]; nlinarith
 
-/-- Each depth deficiency is converted to root units by rounding upwards. -/
+/-- The maximum over depths $i < D$ of the deficit at depth $i$ in root units,
+$\lceil (\mathrm{demand}(s,i) - (a 2^i + \mathrm{release}(s,i))) / 2^i \rceil$, with truncated
+subtraction (a depth without deficit contributes $0$); it is $0$ when $D = 0$. -/
 @[expose] public def rescue (a : ℕ) (s : List (ℕ × ℕ)) (D : ℕ) : ℕ :=
   (Finset.range D).sup fun i => (demand s i - (a * 2 ^ i + release s i)) ⌈/⌉ (2^i)
 
