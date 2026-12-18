@@ -17,7 +17,7 @@ public import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.Tactic
 
 /-!
-# An explicit sextic unit in the splitting field of the cubic radical of two
+# An explicit sextic unit generating $\mathbb Q(\sqrt[3]2,\omega)$
 
 ## References
 
@@ -44,13 +44,15 @@ private lemma rank3 {x : ℂ} (h : x ^ 3 = 2) : Module.finrank ℚ ℚ⟮x⟯=3 
     ←minpoly.eq_of_irreducible_of_monic ir he hm]
   exact natDegree_X_pow_sub_C _
 
-/-- **A sextic integral unit generating the splitting field of the cubic radical of two.**
-Put $x=\sqrt[3]{2}$, choose a primitive cube root $y$, and write $u=1+x+x^2$.
-The unit $e=(y-u)/(1+x)$ satisfies a quadratic over the cubic field and has an
-explicit cube. It generates the full radical compositum and has degree six over $\mathbb Q$.
+/-- **A sextic integral unit generating $\mathbb Q(\sqrt[3]2,\omega)$.**
+Let $x=\sqrt[3]{2}$ be the real cube root of two, let $y$ be a primitive cube root of unity
+(either of the two), and write $u=1+x+x^2$. Then $e=(y-u)/(1+x)$ satisfies $e^2+ue+u=0$ and
+$e^3=-u+(u+1)y$, its minimal polynomial over $\mathbb Q$ is $T^6+3T^5-5T^3+3T+1$, it generates
+$\mathbb Q(x,y)$ over $\mathbb Q$, and both $e$ and $e^{-1}$ are algebraic integers. The source
+calls $\mathbb Q(x,y)$ the splitting field of $X^3-2$ over $\mathbb Q$.
 
-Source: Keith Conrad, [*The splitting field of X³−2 over ℚ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Qw2.pdf), equations (10)–(14), pp. 10–12, and Theorem 9, p. 15. This isolates the marked unit rather than asserting a complete system of units. -/
-public theorem pure_cubic_two_splitting_field_sextic_unit (r : ℝ) (hr : r ^ 3 = 2)
+Source: Keith Conrad, [*The splitting field of X³−2 over ℚ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Qw2.pdf), equations (10)–(14), pp. 10–12, and Theorem 9, p. 15. Only this one unit is treated here, not a complete system of units. -/
+public theorem pure_cubic_two_sextic_unit (r : ℝ) (hr : r ^ 3 = 2)
     (y : ℂ) (hy : IsPrimitiveRoot y 3) :
     let x : ℂ := r; let u := 1+x+x^2; let e := (y-u)/(1+x)
     let f : ℚ[X] := X^6+C 3*X^5-C 5*X^3+C 3*X+1

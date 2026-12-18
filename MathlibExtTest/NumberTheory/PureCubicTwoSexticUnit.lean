@@ -10,4 +10,4 @@ module
 
 import MathlibExt.NumberTheory.PureCubicTwoSexticUnit
 
-#print axioms IntermediateField.pure_cubic_two_splitting_field_sextic_unit
+#print axioms IntermediateField.pure_cubic_two_sextic_unit
