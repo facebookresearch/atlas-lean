@@ -91,7 +91,6 @@ Fix a concurrency limit and allowed and logged ordered pairs of donor and missin
 A circuit has at least two donors and at most the limit. The donors are distinct, the
 missing names are distinct, and the two lists are disjoint. Each donor can be paired to
 its own missing name or the next one cyclically, and none of those edges is monitored.
-For symmetric allowed and monitored swap types this is an even simple cycle on names.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, integer tape cells and head motion, p. 3,
