@@ -17,5 +17,6 @@ A composition series records simple quotients, while a direct-sum decomposition 
 
 ## Tensor products
 
+- [The radical of a tensor product of finite-dimensional algebras](radical-of-a-tensor-product.md)
 - [Simple modules of a tensor product of algebras](simple-modules-of-a-tensor-product.md)
 - [Irreducible representations of a product of finite groups](simple-modules-of-a-product-of-finite-groups.md)
