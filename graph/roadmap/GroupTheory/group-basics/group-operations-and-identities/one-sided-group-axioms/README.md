@@ -4,12 +4,12 @@ Let $G$ carry a multiplication, a distinguished element $1$, and an operation $a
 
 ## Idea
 
-The identity and inverse conditions can be given on the same side for every element. The two constructions differ in whether that side is left or right.
+In a multiplication table, a left identity specifies the identity row, not the identity column. This construction lets you verify the laws consistently on the left without a second set of checks on the right.
 
 ## Statements
 
 - [Constructing a group from left identities and inverses](constructing-a-group-from-left-identities-and-in.md) — `Group.ofLeftAxioms`.
-- [Constructing a group from right identities and inverses](constructing-a-group-from-right-identities-and-i.md)
+- [Constructing a group from right identities and inverses](constructing-a-group-from-right-identities-and-i.md) — gives the right-handed counterpart to the construction from left-sided laws.
 
 ## In Mathlib
 

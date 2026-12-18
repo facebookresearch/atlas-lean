@@ -4,9 +4,9 @@ In any type universe, let $\{\ast\}$ be the one-point type. Its commutative grou
 
 ## Idea
 
-On a type with just one element there is only one possible value for each group operation.
+Picture its multiplication table: it has a single cell. The row label, the column label and the entry in the cell are all the same point.
 
 ## Statements
 
 - [The commutative group structure on the one-point type](the-commutative-group-structure-on-the-one-point.md) — `PUnit.commGroup`.
-- [Multiplication on the one-point type](multiplication-on-the-one-point-type.md)
+- [Multiplication on the one-point type](multiplication-on-the-one-point-type.md) — evaluates the multiplication that the one-point group structure supplies.
