@@ -26,7 +26,30 @@ import Mathlib.Combinatorics.Pigeonhole
 /-!
 # k-CHINESE POSTMAN belongs to NP
 
-This module proves `kChinesePostman_mem_NP`.
+A certificate for an instance with `m` edges gives at most `m` closed walks from the depot `s`
+and the edge indices `0, …, m - 1`. Each walk is given by its steps, the length of the edge of
+each step, and its slack, the bound `K` minus the sum of those lengths; the indices are given as
+pairs `(false, j)`, in increasing order. `check` asks that the instance is well formed, that there
+are at most `k` walks, that each walk is a closed walk from `s` whose step lengths and slack sum
+to `K`, and that there are `m` indices, each below `m`, in increasing order, and each traversed by
+a step of some walk; so every edge is traversed.
+
+* `check_sound`: a passing certificate gives `k` closed walks from `s` within the bound that
+  traverse every edge: its walks, and empty ones.
+* `check_complete`: a yes-instance passes the certificate `certOf`, which keeps, for each edge, a
+  walk that traverses it, without repetitions, and makes each walk short. Removing the steps
+  between two visits of the same vertex that traverse no new edge leaves a closed walk from `s`
+  with the same edges and no greater length (`isCycleFrom_remove`), and by the pigeonhole
+  principle, on the vertex and the number of edges traversed so far, a closed walk with at least
+  `|V'| (m + 1)` steps has two such visits, `V'` the vertices it can visit (`exists_removable`).
+  The certificate has at most `400 (|x| + 1)⁴` bits on an encoding `x` (`length_certOf_le`).
+* `verify`: the check on bit strings, read on the raw input with the loops over frames of
+  `Cslib.Complexity.PolynomialEncoding.FrameLoop`. Consecutive steps are compared by pairing the
+  steps followed by a marker with the steps preceded by it, and the sums are checked with the
+  SUBSET-SUM verifier `Cslib.Complexity.Karp.SSVerify.ssCheck` on canonical binary numbers.
+  `checkRaw_eq` relates the raw check to `check`, and `polyVerify` says that it is
+  polynomial-time.
+* `kChinesePostman_mem_NP`: k-CHINESE POSTMAN belongs to NP.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.KChinesePostman
