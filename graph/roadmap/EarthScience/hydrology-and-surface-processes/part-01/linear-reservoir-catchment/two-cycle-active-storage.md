@@ -18,10 +18,12 @@ at zero and carry it across the join without resetting it.
 
 ## Remarks
 
-The source's claims beyond the statement above. The authors give
-$\sum_{i=0}^{n-1} Q_i\ge\sum_{i=0}^{n-1}D_i$ as a sufficient condition for sizing from two
-copies. When total demand exceeds total inflow, they warn that further repetitions can
-require more storage (§2, discussion of equation (5) and Tables 1–3).
+The source's claims beyond the statement above. Two copies always give a sizing value
+for the finite horizon of $2n$ intervals (§2, procedure (a)–(e) and Tables 1–3). For
+further repetitions of the same loss-free record, the authors give
+$\sum_{i=0}^{n-1} Q_i\ge\sum_{i=0}^{n-1}D_i$ as a sufficient condition for that capacity
+to remain adequate. If demand over one period exceeds its inflow, the required capacity
+keeps growing as more copies are added (§2, equation (5) and the discussion of Table 3).
 
 ## Depends on
 

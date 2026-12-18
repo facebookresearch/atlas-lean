@@ -7,10 +7,10 @@ For the continuous model, see [linear reservoir with variable inflow](linear-res
 
 **Definition.** Let $\Delta t>0$ be the duration of a step. The fixed coefficient $R\ge 0$
 has the same time unit and relates storage $S$ to outflow $O$ by $S=RO$; $R=0$ denotes
-zero storage. Let $I$ be the mean translated inflow during the step and $O_0$ the
+zero storage. Let $I\ge 0$ be the mean translated inflow during the step and $O_0$ the
 starting outflow iterate. Both are real rates in a common unit. The **Clark attenuation
-step** is the finite-difference update with coefficients $C_A,C_B$ below. It returns a
-signed numerical endpoint $O_1$ and an interval mean $\bar O$:
+step** is the finite-difference update with coefficients $C_A,C_B$ below. Both outputs,
+the endpoint $O_1$ and the interval mean $\bar O$, are signed numerical values:
 
 $$
 C_A=\frac{\Delta t}{R+\Delta t/2},\qquad C_B=1-C_A,
@@ -20,8 +20,8 @@ $$
 For the unit-response calculation, take as input an instantaneous pulse of excess rainfall
 of unit depth across the catchment. With zero initial response ($O_0=0$ on the first step),
 route the translated inflows successively, using each $O_1$ as the next $O_0$. In this
-calculation $\bar O$ is the raw unit-hydrograph ordinate, before truncation and volume
-adjustment.
+calculation $\bar O$ is the raw unit-hydrograph ordinate. This ordinate is signed, not
+constrained to be nonnegative, before HEC-HMS truncates the series and adjusts its volume.
 
 ## Remarks
 
