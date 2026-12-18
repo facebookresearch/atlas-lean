@@ -26,9 +26,10 @@ inner products of matching coefficients. In particular, mean squared norm is the
 of the squared coefficient norms. Neither target completeness nor finite dimension is needed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 2.58, p. 67, which asks how far scalar cube analysis extends to
-normed and inner-product targets and defines the vector coefficients. The inversion, inner-
-product identity and norm-square identity below are proved here for real inner-product spaces. -/
+May 2021 arXiv edition, Exercise 2.58, p. 67, which defines the vector coefficients, and
+Exercise 8.33(a), p. 240 (not read; unverified), which leaves the inversion, inner-product
+identity and norm-square identity for inner-product-valued functions as an exercise; here they
+are specialised to uniform bits and the Walsh characters. -/
 theorem hilbert_walsh_tests {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     {n : ℕ} (f g : BoolCube n → V) :
     let c := fun (h : BoolCube n → V) (S : Finset (Fin n)) =>
