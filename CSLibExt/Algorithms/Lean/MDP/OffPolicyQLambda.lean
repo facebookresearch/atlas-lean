@@ -13,56 +13,24 @@ public import CSLibExt.Algorithms.Lean.MDP.QBellmanFixedPoint
 /-!
 # Q(λ) with off-policy corrections
 
-For a finite Markov decision process `M : MDP S A ℝ`, a discount `γ`, a trace parameter `lam`
-and two stationary stochastic policies, the target `π` and the behaviour `μ`, this file defines
-the off-policy `Q^π(λ)` operator of Harutyunyan, Bellemare, Stepleton and Munos,
-
-`R^{π,μ}_λ Q = Q + (I - λ γ P^μ)⁻¹ (T^π Q - Q)`,
-
-where `T^π = stochQBellman M γ π` is the Q-function Bellman operator of `π` and
-`P^μ = stateActionKernel M μ` is the state-action transition matrix of `μ`, and proves that it
-contracts around the action value `Q^π` when `μ` is close enough to `π`.
-
-## Main definitions
-
-* `offPolicyQLambda`: the operator `R^{π,μ}_λ`, with Mathlib's matrix inverse, which is `0` for a
-  singular matrix.
-
-## Main results
-
-* `isUnit_one_sub_smul_stateActionKernel`: for a stochastic `M` and `0 ≤ c < 1`, the matrix
-  `I - c P^μ` is invertible; with `c = λ γ` this covers every `λ ∈ [0, 1]` and `0 ≤ γ < 1`,
-  `λ γ = 0` included, so the inverse in `offPolicyQLambda` is a true inverse there.
-* `offPolicyQLambda_eq_iff`: in that case, `R^{π,μ}_λ Q = Q'` if and only if
-  `(I - λ γ P^μ) (Q' - Q) = T^π Q - Q`.
-* `offPolicyQLambda_contraction`: for a stochastic `M`, `0 < γ < 1`, `0 < λ ≤ 1`, `ε ≥ 0`,
-  `∑ a, |π(a | x) - μ(a | x)| ≤ ε` at every state and `ε < (1 - γ) / (λ γ)`, the factor
-  `η = γ / (1 - λ γ) * (1 - λ + λ ε)` is less than `1`, every `Q` satisfies
-  `‖R^{π,μ}_λ Q - Q^π‖ ≤ η ‖Q - Q^π‖` in the sup norm, and the iterates of `R^{π,μ}_λ` from any
-  `Q` converge to `Q^π` at the rate `O(η^k)`.
-
-## Implementation notes
-
-The matrix `I - λ γ P^μ` is invertible when `M` is stochastic and `0 ≤ λ γ < 1`: this is the
-invertibility of `I - γ P^π` in `stochQValue_unique_fixedPoint`, for the discount `λ γ` and the
-policy `μ`. The Neumann series for row sums below one,
-`MathlibExt.Economics.InputOutput.hasSum_pow_of_rowSum_lt_one`, lives in `Domains`, which
-`CSLibExt` cannot import. The proof of the contraction follows the source. Since `T^π Q^π = Q^π`,
-
-`R^{π,μ}_λ Q - Q^π = γ (I - λ γ P^μ)⁻¹ ((1 - λ) P^π + λ (P^π - P^μ)) (Q - Q^π)`.
-
-A row-stochastic matrix does not increase the sup norm, `‖(P^π - P^μ) u‖ ≤ ε ‖u‖`, and
-`‖(I - λ γ P^μ)⁻¹ v‖ ≤ ‖v‖ / (1 - λ γ)`, since `w = (I - λ γ P^μ)⁻¹ v` satisfies
-`w = v + λ γ P^μ w`. The trace parameter is written `lam`, as `λ` is reserved in Lean.
+For a finite Markov decision process with discount $\gamma$, a trace parameter $\lambda$, a target
+policy $\pi$ and a behaviour policy $\mu$, the off-policy $Q^\pi(\lambda)$ operator sends a
+Q-function $Q$ to
+$\mathcal{R}^{\pi,\mu}_\lambda Q = Q + (I - \lambda\gamma P^\mu)^{-1}[\mathcal{T}^\pi Q - Q]$, where
+$\mathcal{T}^\pi$ is the Bellman operator of $\pi$ and $P^\mu$ the state-action transition matrix
+of $\mu$. This file defines the operator, characterizes it by its resolvent equation when
+$0 \le \lambda\gamma < 1$, and proves that when $\mu$ is within $\varepsilon$ of $\pi$ in $\ell_1$
+distance at every state, with $\varepsilon < (1-\gamma)/(\lambda\gamma)$, it brings every
+Q-function closer to the action value $Q^\pi$ by the factor
+$\eta = \frac{\gamma}{1-\lambda\gamma}(1 - \lambda + \lambda\varepsilon) < 1$, so that its iterates
+converge to $Q^\pi$ at the rate $O(\eta^k)$.
 
 ## References
 
-* A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy Corrections*,
-  Algorithmic Learning Theory (ALT 2016), Lecture Notes in Computer Science 9925, Springer, 2016,
-  pp. 305–320, doi:10.1007/978-3-319-46379-7_21; read in arXiv:1602.04951v2.
-* R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
-  Reinforcement Learning*, Advances in Neural Information Processing Systems 29 (NIPS 2016),
-  Section 2; read in arXiv:1606.02647v2.
+* [A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy Corrections*
+  (§5, equation (9), p. 7; §5.1, Lemma 1 and its proof, pp. 7–8)][harutyunyan2016qlambda]
+* [R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
+  Reinforcement Learning* (§2, p. 3)][retrace2016munos]
 -/
 
 @[expose] public section
@@ -91,13 +59,17 @@ $$
 where $I$ is the identity matrix and $(I - \lambda\gamma P^\mu)^{-1}$ is the inverse of the matrix
 $I - \lambda\gamma P^\mu$, taken to be the zero matrix when $I - \lambda\gamma P^\mu$ is singular.
 
-Source: A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy
-Corrections*, Algorithmic Learning Theory (ALT 2016), LNCS 9925, pp. 305–320; arXiv:1602.04951v2,
-Section 2 (pp. 2–3), Section 3, equations (4) and (5) (p. 4), Section 4 (p. 5) and Section 5,
-equation (9) (p. 7), which defines $\mathcal{R}^\pi_\lambda$ in this form. The source takes finitely
-many states and actions, rewards in $[-R_{\max}, R_{\max}]$, transition probabilities, a discount
-factor $\gamma$ and $\lambda \in [0, 1]$; here the transition values are any reals, $\gamma$ and
-$\lambda$ any reals, and the inverse of a singular matrix is $0$.
+Sources:
+- [A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy
+  Corrections* (§2, pp. 2–3; §3, equations (4) and (5), p. 4; §4, p. 5; §5, equation (9),
+  p. 7)][harutyunyan2016qlambda], whose equation (9) defines $\mathcal{R}^\pi_\lambda$ in this
+  form. The source takes finitely many states and actions, rewards in $[-R_{\max}, R_{\max}]$,
+  transition probabilities, a discount factor $\gamma$ and $\lambda \in [0, 1]$; here the
+  transition values are any reals, $\gamma$ and $\lambda$ any reals, and the inverse of a
+  singular matrix is $0$.
+- [R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
+  Reinforcement Learning* (§2, the paragraph on off-policy Q(λ) for evaluation and control,
+  p. 3)][retrace2016munos].
 
 Source claims: Harutyunyan, Bellemare, Stepleton and Munos define $\mathcal{R}^{\pi,\mu}_\lambda$ as
 the $\lambda$-weighted average of the $n$-step off-policy corrected operators (Section 3,
@@ -114,21 +86,10 @@ noncomputable def offPolicyQLambda (M : MDP S A ℝ) (γ lam : ℝ) (π μ : Sto
     (Q : S × A → ℝ) : S × A → ℝ :=
   Q + (1 - (lam * γ) • stateActionKernel M μ)⁻¹ *ᵥ (stochQBellman M γ π Q - Q)
 
-/-- **The resolvent of the off-policy Q(λ) operator exists.** Let $M$ be a Markov decision process
-with finitely many states $\mathcal{X}$ and actions $\mathcal{A}$, real rewards and transition
-probabilities $P(x' \mid x, a)$ that are nonnegative and sum to $1$ over $x'$, let $\mu$ be a
-stochastic policy, $P^\mu$ the matrix on state-action pairs with entries
-$P^\mu((x, a), (x', a')) = P(x' \mid x, a)\, \mu(a' \mid x')$, and $c$ a real number with
-$0 \le c < 1$. Then the matrix $I - c P^\mu$ is invertible. This covers $c = \lambda\gamma$ for
-every $\lambda \in [0, 1]$ and $0 \le \gamma < 1$, including $\lambda\gamma = 0$, where
-$I - c P^\mu = I$.
-
-Source: A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy
-Corrections*, Algorithmic Learning Theory (ALT 2016), LNCS 9925, pp. 305–320; arXiv:1602.04951v2,
-Section 5, equation (9) (p. 7), which uses the inverse $(I - \lambda\gamma P^\mu)^{-1}$; the source
-does not state that it exists. -/
-theorem isUnit_one_sub_smul_stateActionKernel {M : MDP S A ℝ} (hM : M.Stochastic) {c : ℝ}
-    (hc0 : 0 ≤ c) (hc1 : c < 1) (μ : StochasticPolicy S A) :
+-- The resolvent `I - c P^μ` is invertible for a stochastic process and `0 ≤ c < 1`: the
+-- invertibility in `stochQValue_unique_fixedPoint`, for the discount `c` and the policy `μ`.
+private theorem isUnit_one_sub_smul_stateActionKernel {M : MDP S A ℝ} (hM : M.Stochastic)
+    {c : ℝ} (hc0 : 0 ≤ c) (hc1 : c < 1) (μ : StochasticPolicy S A) :
     IsUnit (1 - c • stateActionKernel M μ) :=
   (stochQValue_unique_fixedPoint (γ := c) hM hc0 hc1 μ).2.2.1
 
@@ -146,12 +107,11 @@ $$
   (I - \lambda\gamma P^\mu)(Q' - Q) = \mathcal{T}^\pi Q - Q.
 $$
 
-Source: A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy
-Corrections*, Algorithmic Learning Theory (ALT 2016), LNCS 9925, pp. 305–320; arXiv:1602.04951v2,
-Section 5, equation (9) (p. 7), which defines the operator through this inverse. The source takes
-finitely many states and actions, rewards in $[-R_{\max}, R_{\max}]$, a discount factor $\gamma$ and
-$\lambda \in [0, 1]$; here the rewards are any reals and $\gamma$ and $\lambda$ any reals with
-$0 \le \lambda\gamma < 1$. -/
+Source: [A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy
+Corrections* (§5, equation (9), p. 7)][harutyunyan2016qlambda], which defines the operator
+through this inverse. The source takes finitely many states and actions, rewards in
+$[-R_{\max}, R_{\max}]$, a discount factor $\gamma$ and $\lambda \in [0, 1]$; here the rewards are
+any reals and $\gamma$ and $\lambda$ any reals with $0 \le \lambda\gamma < 1$. -/
 theorem offPolicyQLambda_eq_iff {M : MDP S A ℝ} (hM : M.Stochastic) {γ lam : ℝ}
     (hc0 : 0 ≤ lam * γ) (hc1 : lam * γ < 1) (π μ : StochasticPolicy S A)
     (Q Q' : S × A → ℝ) :
@@ -250,11 +210,15 @@ $\eta = \frac{\gamma}{1-\lambda\gamma}\,(1 - \lambda + \lambda\varepsilon)$. The
 3. for every Q-function $Q$, the iterates $Q_k = (\mathcal{R}^{\pi,\mu}_\lambda)^k Q$ satisfy
    $\|Q_k - Q^\pi\| = O(\eta^k)$ as $k \to \infty$.
 
-Source: A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy
-Corrections*, Algorithmic Learning Theory (ALT 2016), LNCS 9925, pp. 305–320; arXiv:1602.04951v2,
-Section 5.1, Lemma 1 (p. 7) and its proof (pp. 7–8), whose last display, on p. 8, is item 2. The
-source takes finitely many states and actions and rewards in $[-R_{\max}, R_{\max}]$, and states
-the lemma for $\varepsilon < \frac{1-\gamma}{\lambda\gamma}$, which needs $\lambda\gamma > 0$.
+Sources:
+- [A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy
+  Corrections* (§5.1, Lemma 1, p. 7, and its proof, pp. 7–8)][harutyunyan2016qlambda], whose
+  proof ends, on p. 8, with item 2. The source takes finitely many states and actions and rewards
+  in $[-R_{\max}, R_{\max}]$, and states the lemma for
+  $\varepsilon < \frac{1-\gamma}{\lambda\gamma}$, which needs $\lambda\gamma > 0$.
+- [R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
+  Reinforcement Learning* (§2, the paragraph on off-policy Q(λ) for evaluation and control,
+  p. 3)][retrace2016munos].
 
 Source claims: Munos, Stepleton, Harutyunyan and Bellemare measure how far the behaviour is from
 the target by $\varepsilon = \max_x \|\pi(\cdot \mid x) - \mu(\cdot \mid x)\|_1$ and credit
@@ -289,8 +253,7 @@ theorem offPolicyQLambda_contraction {M : MDP S A ℝ} (hM : M.Stochastic) {γ l
     rw [hη, div_mul_eq_mul_div, div_lt_one hc]
     nlinarith
   have hfix : stochQBellman M γ π Qπ = Qπ := (stochQValue_unique_fixedPoint hM hγ0.le hγ1 π).1
-  have hunit : IsUnit (1 - (lam * γ) • Pμ) :=
-    (stochQValue_unique_fixedPoint (γ := lam * γ) hM hc0 hc1 μ).2.2.1
+  have hunit : IsUnit (1 - (lam * γ) • Pμ) := isUnit_one_sub_smul_stateActionKernel hM hc0 hc1 μ
   have hdet := (isUnit_iff_isUnit_det _).1 hunit
   have hPmem : P ∈ rowStochastic ℝ (S × A) := stateActionKernel_mem hM π
   have hPμmem : Pμ ∈ rowStochastic ℝ (S × A) := stateActionKernel_mem hM μ

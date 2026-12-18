@@ -15,8 +15,9 @@ public import CSLibExtTest.Algorithms.Lean.MDP.QBellmanFixedPointTests
 # Tests for the off-policy Q(λ) operator
 
 * At `λ = 0`, and at `γ = 0`, the operator is the Bellman operator `T^π`, for every process.
-* The resolvent `I - λ γ P^μ` is invertible at `λ γ = 0` and at the endpoint `λ = 1`, and the
-  characterization `offPolicyQLambda_eq_iff` recovers the on-policy value of the two-state example.
+* The resolvent equation `offPolicyQLambda_eq_iff`, where the inverse is a true one, recovers
+  `T^π` at `λ = 0` on any stochastic process, and the on-policy value of the two-state example at
+  `λ = 1/2` and at the endpoint `λ = 1`.
 * The rate of item 3 gives convergence of the iterates to the action value.
 * On the two-state example of `QBellmanFixedPointTests` (one action, discount `1/2`, action value
   `qCoin`), the on-policy operator fixes `qCoin` at `λ = 1/2`, and at `λ = 1`, where the
@@ -46,12 +47,19 @@ example {S A : Type} [Fintype S] [DecidableEq S] [Fintype A] [DecidableEq A] (M 
     offPolicyQLambda M 0 lam π μ Q = stochQBellman M 0 π Q := by
   simp [offPolicyQLambda]
 
--- The resolvent is invertible at `λ γ = 0`, where it is the identity, and at `λ = 1`, `γ = 1/2`.
-example : IsUnit (1 - ((0 : ℝ) * (1 / 2)) • stateActionKernel coinMDP unitPolicy) :=
-  isUnit_one_sub_smul_stateActionKernel coinMDP_stochastic (by norm_num) (by norm_num) _
+-- At the endpoint `λ = 1`, `γ = 1/2`, the resolvent equation characterizes the operator too: on
+-- policy, `R^{π,π}_1 qCoin = qCoin`, as `(I - P^π / 2) (qCoin - qCoin) = 0 = T^π qCoin - qCoin`.
+example : offPolicyQLambda coinMDP (1 / 2) 1 unitPolicy unitPolicy qCoin = qCoin := by
+  rw [offPolicyQLambda_eq_iff coinMDP_stochastic (by norm_num) (by norm_num), sub_self,
+    mulVec_zero, stochQBellman_qCoin, sub_self]
 
-example : IsUnit (1 - ((1 : ℝ) * (1 / 2)) • stateActionKernel coinMDP unitPolicy) :=
-  isUnit_one_sub_smul_stateActionKernel coinMDP_stochastic (by norm_num) (by norm_num) _
+-- At `λ γ = 0` the resolvent equation reads `Q' - Q = T^π Q - Q`: the characterization gives
+-- `R^{π,μ}_0 Q = T^π Q` on any stochastic process.
+example {S A : Type} [Fintype S] [DecidableEq S] [Fintype A] [DecidableEq A] {M : MDP S A ℝ}
+    (hM : M.Stochastic) (γ : ℝ) (π μ : StochasticPolicy S A) (Q : S × A → ℝ) :
+    offPolicyQLambda M γ 0 π μ Q = stochQBellman M γ π Q := by
+  rw [offPolicyQLambda_eq_iff hM (by simp) (by simp)]
+  simp
 
 -- The total-variation hypothesis of the on-policy case: `∑ a, |π(a | x) - π(a | x)| = 0`.
 theorem onPolicy_dist (x : Bool) : ∑ a, |unitPolicy.prob x a - unitPolicy.prob x a| ≤ 0 := by
