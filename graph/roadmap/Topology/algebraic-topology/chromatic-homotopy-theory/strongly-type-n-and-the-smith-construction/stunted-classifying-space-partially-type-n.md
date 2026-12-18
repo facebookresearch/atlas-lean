@@ -24,6 +24,7 @@ Fix a prime $p$ and an integer $n>0$. Let $B=B(\mathbb Z/(p))$ be the classifyin
 - Prove that in this spectral sequence the earliest differential that can be nonzero is given by $Q_n$ (stated without proof in Ravenel, 2026, Section 6.2, after Definition 6.2.3).
 - Prove that for every [finite spectrum](../../stable-homotopy-theory/finite-spectra.md) $X$ whose top and bottom cells differ in dimension by at most $2p^n-2$, the dimension of $H^*(X;\mathbb F_p)$ over $\mathbb F_p$ equals the rank of $K(n)^*(X)$ over $K(n)^*$ (stated without proof in Ravenel, 2026, Section 6.2, after Theorem 6.2.4).
 - Prove that $Q_n$ acts trivially on $H^*(X;\mathbb F_p)$ for every such $X$ (stated without proof in Ravenel, 2026, Section 6.2, after Theorem 6.2.4).
+- Prove that at $p=2$, $B_2^{2^{n+1}}$ is partially type $n$ (stated without proof in Ravenel, 2026, Lemma 6.2.6, whose proof treats odd $p$ and leaves $p=2$ as an exercise).
 
 ## Sources
 
