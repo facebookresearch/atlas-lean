@@ -12,6 +12,7 @@ Normal modes of bounded waves and the harmonic content of periodic and nonlinear
 - [Quadratic Response Spectrum](quadratic-response-spectrum.md)
 - [Two harmonic drives of a standing wave mode](two-harmonic-drives-of-a-standing-wave-mode/README.md)
 - [Half-frequency parametric resonance in first-harmonic balance](half-frequency-parametric-resonance.md)
+- [Superposition of displacement-only and velocity-only string solutions](fixed-end-string-data-superposition.md)
 
 ## Initial data and displacement of a fixed-end string
 
