@@ -41,17 +41,25 @@ private lemma boundedPolynomial (P : ℤ[X]) : ∃ C : ℝ, ∀ x : ℝ,
     rw [div_pow] at pow; field_simp at pow; nlinarith only [pow,e,half]
 
 /-- **A Gaussian-smoothed threshold has a controlled transition band and explicit derivatives.**
-For $0<s<1/2$, the probability of $x+sZ\le u$ for a standard normal $Z$ is strictly
-decreasing in $x$. At distance at least $s\sqrt{2\ln(1/s)}$ from $u$, its error from the
-closed-threshold indicator is at most $s/2$. For each positive derivative order $k+1$,
-the exact formula uses the monic Hermite polynomial $H_k$ and the standard density at
-$(u-x)/s$; in particular the uniform bound scales as $s^{-(k+1)}$.
+Let $Z$ be a standard normal variable and let $F_{u,s}(x)$ be the probability of $x+sZ\le u$.
+For $0<s<1/2$ and every real $u$, the function $F_{u,s}$ is strictly decreasing and smooth,
+$F_{u,s}(x)=\Phi((u-x)/s)$ for every $x$, where $\Phi$ is the standard normal distribution
+function, and whenever $|x-u|\ge s\sqrt{2\ln(1/s)}$ the distance from $F_{u,s}(x)$ to the
+indicator of $x\le u$ is at most $s/2$. For each $k\in\mathbb{N}$ there is a constant $C_k$
+such that for all real $u$, all $s>0$ and all real $x$, writing $z=(u-x)/s$, the derivative of
+order $k+1$ of $F_{u,s}$ at $x$ equals $-H_k(z)\varphi(z)/s^{k+1}$, where $H_k$ is the monic
+(probabilists') Hermite polynomial and $\varphi$ the standard normal density, and its absolute
+value is at most $C_k/s^{k+1}$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 11.41(a), pp. 380–381, which asks for monotonicity,
-approximation away from the threshold and scaled derivative bounds for Gaussian smoothing of a
-step. The exact Gaussian CDF expression, explicit transition width and Hermite derivative
-formula are proved here. -/
+Sources: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+May 2021 arXiv edition, Exercise 11.41(a), pp. 380–381, which asks that the smoothed threshold
+be decreasing, lie strictly below the indicator to the left of the threshold and strictly above
+it to the right, approximate the indicator away from the threshold, and have scaled derivative
+bounds; the strict comparison with the indicator is not formalized here.
+The Hermite form of the Gaussian derivatives is from the same book, Definition 11.29,
+equation (11.10), p. 338 (not read; unverified). The rescaled derivative formula for $F_{u,s}$
+(its sign and the factor $s^{-(k+1)}$), the exact Gaussian CDF expression and the explicit
+transition width with error $s/2$ are derived here. -/
 theorem gaussian_threshold_transition :
     let μ := gaussianReal 0 1
     let F := fun u s x : ℝ => μ.real {z | x+s*z ≤ u}
