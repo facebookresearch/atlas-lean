@@ -59,13 +59,11 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
 /-! ### Super pseudoprimes and examples from Section 3
 
 The super pseudoprime predicate (generalising Definition 3.13 of the source), the rank of
 appearance and the other pseudoprime notions are imported from `MathlibExt`; this section keeps
 only the examples and the remaining wanted statements. -/
-
 
 /-- **$9$ is a Lucas pseudoprime for $(P, Q) = (1, 5)$.** The number $9$ is a Lucas pseudoprime
 with parameters $P = 1$ and $Q = 5$.
@@ -81,7 +79,6 @@ public theorem isLucasPseudoprime_one_five_nine :
   refine ⟨by decide, by norm_num, by norm_num, by decide, ?_⟩
   simp only [lucasPseudoprimeIndex, hj]
   decide
-
 
 /-- **9 is an Euler–Lucas pseudoprime for P = 1, Q = 5.** For the Lucas sequences $U$ and $V$
 with parameters $P = 1$ and $Q = 5$, the number $9$ is an Euler–Lucas pseudoprime.
@@ -167,7 +164,6 @@ public theorem_wanted isStrongLucasPseudoprime_iff_padicValNat_two_eq
     (IsStrongLucasPseudoprime L N ↔ ∀ p ∈ N.primeFactors, ∀ q ∈ N.primeFactors,
       padicValNat 2 (lucasRankOfAppearance L p) = padicValNat 2 (lucasRankOfAppearance L q))
 
-
 /-- **Carmichael's primitive divisor theorem.** Let $P$ and $Q$ be coprime integers forming a
 nondegenerate Lucas pair with discriminant $D = P^2 - 4Q > 0$, and let $(U_n)$ be the Lucas
 sequence $U(P, Q)$. Then for every $n \ge 1$ with $n \notin \{1, 2, 6, 12\}$, the term $U_n$ has
@@ -217,7 +213,6 @@ public theorem_wanted infinite_frobenius_pseudoprimes_modEq
     (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hQ : L.q = 1 ∨ L.q = -1)
     (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b) :
     {N : ℕ | N ≡ b [MOD a] ∧ IsLucasFrobeniusPseudoprime L N}.Infinite
-
 
 /-- **Composite terms $|U_p|$ are super strong Lucas pseudoprimes.** Let $P, Q$ be integers with
 $\gcd(P, Q) = 1$ such that the Lucas pair $(P, Q)$ is nondegenerate, let $U_n$ be the Lucas
@@ -422,29 +417,6 @@ public theorem_wanted lucasU_two_mul_div_isLucasFrobeniusPseudoprime_iff
       (IsLucasFrobeniusPseudoprime L (lucasU L (2 * m) / L.p).natAbs ↔
         (m : ℤ) ≡ jacobiSym (L.p ^ 2 - 4 * L.q) m [ZMOD 4] ∧
           jacobiSym (L.p ^ 2 - 4 * L.q) m = 1))
-
-/-- **Frobenius and non-Frobenius pseudoprimes of the form $U_{2m}/P$.** Let $P$ and $Q$ be
-integers forming a nondegenerate Lucas pair with $Q = \pm 1$, with $P$ odd if $Q = 1$, and let
-$(U_n)$ be the Lucas sequence $U(P, Q)$. Call $m$ admissible if it is an odd prime or a Lucas
-pseudoprime with parameters $P$ and $Q$. Then infinitely many natural numbers $N = |U_{2m}/P|$
-with $m$ admissible are both Lucas pseudoprimes and Frobenius pseudoprimes with parameters $P$
-and $Q$, and infinitely many such $N$ are Lucas pseudoprimes but not Frobenius pseudoprimes.
-
-Nondegeneracy is assumed explicitly, and the statement fails without it: for $(P, Q) = (1, 1)$
-the sequence $U$ runs $0, 1, 1, 0, -1, -1, \dots$, so $U_{2m}/P \in \{0, \pm 1\}$ is never a
-pseudoprime.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 6.11 (`integers-2025-A107-thm-6-11`). -/
-public theorem_wanted infinite_lucasU_two_mul_div_frobenius_and_not
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hQ : L.q = 1 ∨ L.q = -1)
-    (hP : L.q = 1 → Odd L.p) :
-    {N : ℕ | ∃ m : ℕ, ((m.Prime ∧ Odd m) ∨ IsLucasPseudoprime L m) ∧
-      N = (lucasU L (2 * m) / L.p).natAbs ∧ IsLucasPseudoprime L N ∧
-        IsLucasFrobeniusPseudoprime L N}.Infinite ∧
-    {N : ℕ | ∃ m : ℕ, ((m.Prime ∧ Odd m) ∨ IsLucasPseudoprime L m) ∧
-      N = (lucasU L (2 * m) / L.p).natAbs ∧ IsLucasPseudoprime L N ∧
-        ¬ IsLucasFrobeniusPseudoprime L N}.Infinite
 
 end
 
