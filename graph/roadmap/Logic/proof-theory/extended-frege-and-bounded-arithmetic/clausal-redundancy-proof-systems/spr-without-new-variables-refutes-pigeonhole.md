@@ -24,6 +24,9 @@ The proofs exploit symmetries. If the pairs $(\alpha_i,\tau_i)$ satisfy $\Gamma|
 ## Proof depends on
 
 - [Blocked, RAT, propagation-redundant and substitution-redundant clauses](propagation-and-substitution-redundancy.md)
+- [SPR inferences from symmetric pairs of assignments](spr-inferences-from-symmetric-pairs.md)
+- [SPR inferences add the pigeon-swap clauses to the bit pigeonhole principle](spr-adds-pigeon-swap-clauses-to-bit-pigeonhole.md)
+- [The bit pigeonhole principle with the pigeon-swap clauses has polynomial-size resolution refutations](resolution-refutes-bit-pigeonhole-with-swap-clauses.md)
 
 ## Sources
 
