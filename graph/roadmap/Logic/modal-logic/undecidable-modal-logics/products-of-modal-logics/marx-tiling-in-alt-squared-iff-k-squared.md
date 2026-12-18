@@ -15,7 +15,7 @@ Every $\mathbf{Alt}^2$ product model is a $\mathbf K^2$ product model. Conversel
 
 ## Proof depends on
 
-- [A functional submodel for Marx’s tiling formula](marx-tiling-functional-submodel.md)
+- [A functional submodel for Marx’s tiling formula](functional-submodel-for-marx-s-tiling-formula/functional-submodel-for-marx-tiling-formula.md)
 
 ## Sources
 
