@@ -297,11 +297,19 @@ control units, chosen for every outcome $\omega$ of the sample space (the weight
 $j + 1$ is $w_j(\omega) \ge 0$, $j \in \{0, \dots, J - 1\}$, and $\sum_j w_j(\omega) = 1$), the
 value $\hat\alpha_{0t}(\omega) = Y_{0t}(\omega) - \sum_{j=0}^{J-1} w_j(\omega) Y_{j+1, t}(\omega)$
 in period $t$, where $Y_{it}(\omega)$ is the observed outcome of unit $i$. When, for every
-$\omega$, $W(\omega)$ minimizes $\|X_1(\omega) - X_0(\omega) W\|_V$ over the standard simplex, for
-the characteristics $X_1(\omega)$ of the exposed unit $0$ and $X_0(\omega)$ of the control units
-and a $k \times k$ real matrix $V$, this is the synthetic control estimator of the effect
-$\alpha_{0t}$ of the intervention on unit $0$ in a period $t \ge T_0$; the formula is defined for
-every period and all weights.
+$\omega$, $W(\omega)$ minimizes
+
+$$\|X_1(\omega) - X_0(\omega) W\|_V =
+\sqrt{(X_1(\omega) - X_0(\omega) W)' V (X_1(\omega) - X_0(\omega) W)}$$
+
+over the standard simplex, where $X_1(\omega)$ is the vector of characteristics of the exposed unit
+$0$ and $X_0(\omega)$ the $k \times J$ matrix of those of the control units (each unit's $r$
+covariates followed by $M$ combinations $\sum_{s=0}^{T_0 - 1} k_{ms} Y_{is}(\omega)$ of its
+pre-intervention observed outcomes, $k = r + M$), $V$ is a $k \times k$ real matrix and
+$\sqrt{x}$ is read as $0$ for $x < 0$, this is the synthetic control estimator of the effect
+$\alpha_{0t} = Y^I_{0t} - Y^N_{0t}$ of the intervention on unit $0$ in a period $t \ge T_0$, the
+difference of its potential outcomes with and without the intervention; the formula is defined
+for every period and all weights.
 
 Source: introduced here, for the estimator of [A. Abadie, A. Diamond and J. Hainmueller, *Synthetic
 control methods for comparative case studies: estimating the effect of California's tobacco control
@@ -355,13 +363,17 @@ space, the following are equivalent:
 
 1. for some number $F$ of common factors, $Y^N$ follows a linear factor model
    $Y^N_{it}(\omega) = \delta_t(\omega) + \theta_t(\omega) Z_i(\omega) + \lambda_t(\omega)
-   \mu_i(\omega) + \varepsilon_{it}(\omega)$, with shocks $\varepsilon_{it}$ that are integrable
-   with $\int \varepsilon_{it} \, dP = 0$, whose common factors $\lambda_t = \lambda_s$ are the
-   same in all periods $t$ and $s$;
+   \mu_i(\omega) + \varepsilon_{it}(\omega)$, with a common factor $\delta_t(\omega) \in
+   \mathbb{R}$, a $1 \times r$ row of coefficients $\theta_t(\omega)$, a $1 \times F$ row of
+   common factors $\lambda_t(\omega)$, an $F \times 1$ column of loadings $\mu_i(\omega)$ and
+   shocks $\varepsilon_{it}$ that are integrable with $\int \varepsilon_{it} \, dP = 0$, whose
+   common factors $\lambda_t = \lambda_s$ are the same in all periods $t$ and $s$;
 2. $Y^N$ follows a fixed-effects model
    $Y^N_{it}(\omega) = \delta_t(\omega) + \theta_t(\omega) Z_i(\omega) + \eta_i(\omega) +
-   \varepsilon_{it}(\omega)$, with a unit effect $\eta_i(\omega)$ that does not depend on the
-   period and shocks $\varepsilon_{it}$ that are integrable with $\int \varepsilon_{it} \, dP = 0$.
+   \varepsilon_{it}(\omega)$, with a common factor $\delta_t(\omega) \in \mathbb{R}$, a
+   $1 \times r$ row of coefficients $\theta_t(\omega)$, a unit effect $\eta_i(\omega) \in
+   \mathbb{R}$ that does not depend on the period and shocks $\varepsilon_{it}$ that are integrable
+   with $\int \varepsilon_{it} \, dP = 0$.
 
 Every term may depend on the outcome $\omega$.
 
