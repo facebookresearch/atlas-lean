@@ -6,7 +6,14 @@ Clifford and Dirac bundles over Riemannian manifolds, Spin and $\mathrm{Spin}^c$
 - [Spin structure on an oriented Riemannian manifold](spin-structure-on-oriented-riemannian-manifold.md)
 - [Stiefel–Whitney obstruction and classification of Spin structures](stiefel-whitney-obstruction-to-spin-structures.md)
 - [Spin-c structure on an oriented Riemannian manifold](spinc-structure-on-oriented-riemannian-manifold.md)
-- [Integral third Stiefel–Whitney obstruction to Spin-c structures](spinc-structure-w3-obstruction.md)
+- [Third integral Stiefel–Whitney class](third-integral-stiefel-whitney-class.md)
+- [The circle lifting class of the oriented frame bundle](spin-c-lifting-class-of-the-frame-bundle.md)
+- [Existence of a Spin-c structure by integral lifting](spin-c-existence-by-integral-lifting.md)
+- [Determinant lines of Spin-c lifts](determinant-lines-of-spin-c-lifts.md)
+- [Line bundle twists of Spin-c structures](line-twists-of-spin-c-structures.md)
+- [Uniqueness of a Spin-c lift with a prescribed Chern class](spin-c-uniqueness-for-a-given-chern-class.md)
+- [The canonical Spin-c lift of an almost complex manifold](canonical-spin-c-lift-of-an-almost-complex-manifold.md)
+- [Spin-c structures on compact oriented four-manifolds](spin-c-existence-for-compact-four-manifolds.md)
 - [Complex spinor bundle and chiral half-spinor splitting](spinor-bundle-and-chirality-splitting.md)
 - [Levi-Civita spin connection on the spinor bundle](levi-civita-spin-connection.md)
 - [Curvature endomorphism and Ricci contraction of the spin connection](spin-connection-curvature-formula.md)
@@ -22,5 +29,7 @@ Clifford and Dirac bundles over Riemannian manifolds, Spin and $\mathrm{Spin}^c$
 
 ## Related topics
 
+- [Exactness for the integral Bockstein at two](../../../../Topology/algebraic-topology/homology-cohomology/part-01/integral-bockstein-at-two.md)
+- [Wu classes and the total Stiefel–Whitney class](../../../../Topology/algebraic-topology/orientation-duality/wu-classes-of-a-closed-manifold.md)
 - [Riemannian and Finsler geometry](../../../../Geometry/differential-geometry/differentiable-manifolds/riemannian-geometry/README.md)
 - [Chern–Weil theory and characteristic classes](../../../../Geometry/differential-geometry/differentiable-manifolds/vector-bundles/local-coordinates-of-smooth-bundle-sections/chern-weil-and-characteristic-classes/README.md)
