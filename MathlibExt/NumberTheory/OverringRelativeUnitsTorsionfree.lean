@@ -16,13 +16,14 @@ public import Mathlib.GroupTheory.QuotientGroup.Basic
 namespace MetaMathlibExt
 
 /-- **The relative unit group of an overring of an integrally closed domain is torsion-free.**
-Let $R$ be an integrally closed domain with fraction field $K$. For any ring $T$ between
-$R$ and $K$, a class in $T^\times/R^\times$ whose positive power is trivial is trivial.
+Let $R$ be an integrally closed ring with fraction field $K$ (so $R$ is a domain, since it
+embeds in the field $K$). For any ring $T$ between $R$ and $K$, a class in
+$T^\times/R^\times$ whose positive power is trivial is trivial.
 
 Source: P. L. Clark, [*Commutative Algebra*](https://web.archive.org/web/20210107203100id_/http://math.uga.edu/~pete/integral2015.pdf),
 Chapter 23, Lemma 23.4(a), p. 367. -/
-public theorem overring_relative_units_torsionfree (R K : Type*) [CommRing R] [IsDomain R]
-    [Field K] [Algebra R K] [IsFractionRing R K] [IsIntegrallyClosed R] (T : Subalgebra R K)
+public theorem overring_relative_units_torsionfree (R K : Type*) [CommRing R] [Field K]
+    [Algebra R K] [IsFractionRing R K] [IsIntegrallyClosed R] (T : Subalgebra R K)
     (q : Tˣ ⧸ (Units.map (algebraMap R T).toMonoidHom).range) (n : ℕ) (hn : 0 < n) :
     q ^ n = 1 → q = 1 := by
   let f := Units.map (algebraMap R T).toMonoidHom
