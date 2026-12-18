@@ -30,14 +30,18 @@ Both factors must come from a single cluster. The set includes $1$, and repeated
 
 ## Proof depends on
 
+
 - [Five-periodicity in type $A_2$](rank-two-seq-one-one-periodic.md), [Six-periodicity in type $B_2$](rank-two-seq-one-two-periodic.md) and [Eight-periodicity in type $G_2$](rank-two-seq-one-three-periodic.md): Proposition 1.1 (arXiv:math/0307082v1, p. 3, recalling Fomin–Zelevinsky) reduces the positivity check to one period in each type; shifting the indices by one interchanges $b$ and $c$.
 - [Cluster variables of type $A_2$](rank-two-seq-one-one-laurent.md), [Cluster variables of type $B_2$](rank-two-seq-one-two-laurent.md) and [Cluster variables of type $G_2$](rank-two-seq-one-three-laurent.md) give the finite-type Laurent expressions used for coefficient positivity in Sherman–Zelevinsky, §3, (3.1) and (3.4)–(3.6) (arXiv v1, p. 14).
 - For spanning, Sherman–Zelevinsky use the exchange relations (1.1) and the straightening relations (3.7)–(3.9) for products of variables that do not share a cluster (v1, pp. 14–15).
 - For coefficient recovery, Proposition 2.6 (v1, pp. 12–13) separates the Laurent supports of cluster monomials not belonging to a chosen cluster from its nonnegative exponent quadrant. This is the input to (3.3) in the finite-type proof (pp. 14–15).
+- [Cluster monomials form an integral basis in finite rank two](finite-rank-two-integral-cluster-basis.md)
+- [Finite rank-two cluster variables are Laurent-positive in every cluster](finite-rank-two-variable-positivity.md)
+- [Cluster monomials using outside variables avoid the nonnegative quadrant](finite-rank-two-cluster-support-exclusion.md)
 
 ## Expansion
 
-Formalize the finite-type identification in Theorem 1.7. Separate the integral basis statement from its positivity characterization, testing Laurent coefficients in every cluster rather than just the initial one.
+Use the integral basis separately from its positivity characterization. Establish the coefficient-recovery identity (3.3): for each distinct basis monomial, choose a cluster in which it is an ordinary monomial, and use support exclusion to identify its basis coefficient with the corresponding Laurent coefficient in that cluster. Deduce that a nonzero element is positive in every cluster if and only if all its nonzero basis coefficients are positive: coefficient recovery gives one direction, and products and sums of Laurent-positive cluster variables give the other. Finally, identify the basis elements as the positive elements not expressible as sums of two positive elements, giving the uniqueness in Theorems 1.3 and 1.7.
 
 ## Related results
 
