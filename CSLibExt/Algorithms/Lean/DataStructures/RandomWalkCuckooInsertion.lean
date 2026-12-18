@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import CSLibExt.Algorithms.Lean.DataStructures.DAryCuckooHashing
 public import Cslib.Probability.PMF
 public import MathlibExt.Probability.MarkovChainConstruction
 public import Mathlib.Probability.Process.HittingTime
@@ -22,12 +21,16 @@ and is handled next, and the process stops once a key lands in an empty slot. Th
 the process as a Markov chain on configurations, driven by a rule that chooses the random slot,
 and defines its insertion time as the first time the chain is settled. It gives the condition
 that a rule only chooses candidate slots, the rules of the uniform walk and of the walk without
-immediate return, the condition defining free-slot-first rules, and the condition that a key is
-new for a table.
+immediate return, and the condition defining free-slot-first rules.
 
 The tables, keys, slots and hash functions are those of
 `CSLibExt/Algorithms/Lean/DataStructures/DAryCuckooHashing.lean`: a table is a map from slots to
-optional keys, and the $d$ hash functions are a family indexed by `Fin d`.
+optional keys, and the $d$ hash functions are a family indexed by `Fin d`. In the intended
+setting, the table stores a finite set $X$ of keys at a valid assignment: an injective map that
+sends each key of $X$ to one of its candidate slots, the table holding exactly the keys of $X$,
+each at its assigned slot (`IsAssignment` and `Represents` in that file). The key $x_1$ being
+inserted is not in $X$. The walk itself is defined for every table and every key, so statements
+about it take these conditions as hypotheses.
 
 ## References
 
@@ -43,7 +46,6 @@ namespace Cslib.Algorithms.Lean.RandomWalkCuckooInsertion
 
 open MeasureTheory ProbabilityTheory
 open Cslib.Probability.PMF (uniformOfFinset uniformOfFintype)
-open Cslib.Algorithms.Lean.DAryCuckooHashing (IsAssignment Represents)
 open MathlibExt.Probability.MarkovChainConstruction (markovChainMeasure)
 
 /-- **Slot rule.** Let $U$ be a type of keys and $Y$ a type of slots. A table is a map $T$ that
@@ -262,19 +264,5 @@ def IsFreeSlotFirst {U Y : Type*} {d : ℕ} [NeZero d] (h : Fin d → U → Y) (
     ((∃ i, T (h i x) = none) →
       ∀ y ∈ (ρ T x e).support, (∃ j, h j x = y) ∧ T y = none) ∧
     ((∀ i, T (h i x) ≠ none) → ρ T x e = (uniformOfFintype (Fin d)).map fun i => h i x)
-
-/-- **New key for a d-ary cuckoo hash table.** Let $U$ be a type of keys, $Y$ a type of slots, $d$
-a natural number, $h_i \colon U \to Y$ for $i$ in a set $[d]$ of $d$ indices, $X \subseteq U$ a
-finite set of keys, $a \colon X \to Y$ a map, $T$ a table (a map giving each slot of $Y$ a key of
-$U$ or the empty marker $\bot$) and $x_1 \in U$ a key. The key $x_1$ is new for the table $T$
-storing $X$ at $a$ when the following three conditions hold: $a$ is injective and, for every
-$x \in X$, $a(x) = h_i(x)$ for some $i \in [d]$; for every slot $y$ and key $k$, $T(y) = k$
-exactly when $k \in X$ and $a(k) = y$; and $x_1 \notin X$.
-
-Source: derived here, after [T. Bell and A. Frieze, *O(1) Insertion for Random Walk d-ary Cuckoo
-Hashing up to the Load Threshold* (arXiv:2401.14394v4, §1.1, p. 1)][bell2024insertion]. -/
-def IsNewKey {U Y : Type*} {d : ℕ} (h : Fin d → U → Y) (X : Finset U) (a : ↥X → Y)
-    (T : Y → Option U) (x₁ : U) : Prop :=
-  IsAssignment X h a ∧ Represents X a T ∧ x₁ ∉ X
 
 end Cslib.Algorithms.Lean.RandomWalkCuckooInsertion
