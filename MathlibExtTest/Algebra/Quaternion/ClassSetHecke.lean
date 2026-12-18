@@ -574,6 +574,26 @@ example {Λ : Submodule ℤ ℍ[ℚ, a, b]} {t n : ℤ} (d : EmbeddingDatum Λ t
   ext u
   exact (Submonoid.mem_units_iff _ u).symm
 
+section ReducedNormMultiplicative
+
+variable {R : Type*} [CommRing R] {c₁ c₂ : R}
+
+/-- In terms of conjugates, the norm of a product is the product of the norms. -/
+example (x y : ℍ[R, c₁, c₂]) :
+    x * y * star (x * y) = ((nrd x * nrd y : R) : ℍ[R, c₁, c₂]) := by
+  rw [mul_star_eq_coe_nrd, nrd_mul]
+
+/-- A quaternion with a right inverse has a unit reduced norm. -/
+example (x y : ℍ[R, c₁, c₂]) (h : x * y = 1) : IsUnit (nrd x) :=
+  isUnit_of_mul_eq_one _ (nrd y) (by rw [← nrd_mul, h, nrd_one])
+
+end ReducedNormMultiplicative
+
+/-- In `ℍ[ℚ, 2, 3]`, `nrd i = -2` and `nrd j = -3`, so `k = i j` has reduced norm `6`. -/
+example : nrd ((⟨0, 1, 0, 0⟩ : ℍ[ℚ, 2, 3]) * ⟨0, 0, 1, 0⟩) = 6 := by
+  rw [nrd_mul]
+  norm_num [nrd_mk]
+
 end QuaternionAlgebra
 
 end

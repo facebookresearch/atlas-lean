@@ -73,6 +73,20 @@ theorem star_mul_eq_coe_nrd (x : ℍ[R, a, b]) : star x * x = ((nrd x : R) : ℍ
   obtain ⟨x₀, x₁, x₂, x₃⟩ := x
   ext <;> simp only [star_mk, mk_mul_mk, nrd_mk, re_coe, imI_coe, imJ_coe, imK_coe] <;> ring
 
+/-- **The reduced norm is multiplicative.** In the quaternion algebra `ℍ[R, a, b]` over a
+commutative ring `R`, where `i² = a`, `j² = b` and `k = i j = -j i`, the reduced norm of a
+product is the product of the reduced norms: `nrd (x * y) = nrd x * nrd y` for all `x` and `y`.
+Here `nrd x` is the scalar `x x̄` of `mul_star_eq_coe_nrd`, so in terms of conjugates the identity
+reads `(x y) (x y)‾ = (x x̄) (y ȳ)`. Neither factor needs to be invertible.
+
+Source: [K. Conrad, *Quaternion algebras* (§3, (3.1) and the sentence after it, p. 7;
+(2.3), p. 2)][conrad2025quaternion]. -/
+theorem nrd_mul (x y : ℍ[R, a, b]) : nrd (x * y) = nrd x * nrd y := by
+  obtain ⟨x₀, x₁, x₂, x₃⟩ := x
+  obtain ⟨y₀, y₁, y₂, y₃⟩ := y
+  simp only [mk_mul_mk, nrd_mk]
+  ring
+
 theorem add_star_eq_coe_trd (x : ℍ[R, a, b]) : x + star x = ((trd x : R) : ℍ[R, a, b]) := by
   obtain ⟨x₀, x₁, x₂, x₃⟩ := x
   ext <;> simp only [star_mk, mk_add_mk, trd_mk, re_coe, imI_coe, imJ_coe, imK_coe] <;> ring
