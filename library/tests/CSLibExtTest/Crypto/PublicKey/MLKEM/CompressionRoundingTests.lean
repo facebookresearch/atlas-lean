@@ -18,8 +18,8 @@ example (y : ZMod (2 ^ 11)) :
     (coefficientCompression 3329 11).1 ((coefficientCompression 3329 11).2 y) = y :=
   (coefficientCompression_rounding 3329 11).1 (by norm_num) y
 
--- The round trip needs `2^d < q`: at `q = 3`, `d = 2`, the tie `6/4` decompresses `2` to `2`,
--- and `8/3` compresses `2` to `3`.
+-- The round trip can fail when `2^d > q`: at `q = 3`, `d = 2`, the tie `6/4` decompresses `2`
+-- to `2`, and `8/3` compresses `2` to `3`.
 example : (coefficientCompression 3 2).1 ((coefficientCompression 3 2).2 2) ≠ 2 := by
   have hD : (coefficientCompression 3 2).2 2 = 2 := by
     simpa only [Int.cast_ofNat] using
