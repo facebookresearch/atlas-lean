@@ -6,7 +6,7 @@ $S_i = e_1 + \dots + e_i$. Then for every $l$ there is a map $\pi \colon \mathbb
 such that $1 \le \pi(i) < i$ and $S_i = S_{\pi(i)} + S_{i - \pi(i)}$ for every $i$ with
 $k < i \le l$.
 
-The paper takes the specific bound $l = l(k)$ from its proof of the preceding lemma; the
+The paper takes the specific bound $l = l(k)$ from the proof of Lemma 5 (p. 12); the
 statement above holds for every $l$.
 
 ## Sources
