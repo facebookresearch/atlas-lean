@@ -43,6 +43,20 @@ The results assume strong convexity in the Bregman form $V_x(u) \ge \tfrac{\alph
 
 - [The entropy is 1-strongly convex on the closed simplex, in convex-combination form](strong-convex-on-entropy.md)
 
+## Online mirror descent with a Legendre function
+
+Online mirror descent can also be set up without strong convexity, with a Legendre function $F$: a strictly convex
+function whose gradient blows up at the boundary of its open domain. The gradient step is taken in the dual space
+$\nabla F(D)$, the point is brought back to the feasible set by a Bregman projection, and the regret is bounded by the
+Bregman divergences of the conjugate $F^*$ (Bubeck and Cesa-Bianchi, 2012, Sections 5.2 and 5.3).
+
+- [Legendre function](legendre-function.md)
+- [Gradient of the conjugate of a Legendre function](gradient-of-the-conjugate-of-a-legendre-function.md)
+- [Bregman projection onto a closed convex set](bregman-projection-onto-a-closed-convex-set.md)
+- [Online mirror descent with a Legendre function](online-mirror-descent-with-a-legendre-function.md)
+- [Regret of online mirror descent with a Legendre function](regret-of-online-mirror-descent-with-a-legendre-function.md)
+- [Pseudo-regret of online stochastic mirror descent](pseudo-regret-of-online-stochastic-mirror-descent.md)
+
 ## Related topics
 
 - [Gradient descent](../gradient-descent/README.md): the Euclidean subgradient method and stochastic gradient descent, the Euclidean special cases.
