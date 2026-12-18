@@ -35,4 +35,4 @@ Neither query question assumes a bijection between $D$ and $\mathbb{N}$.
 
 ## Sources
 
-- S. Abiteboul, R. Hull and V. Vianu, [*Foundations of Databases*](http://webdam.inria.fr/Alice/pdfs/all.pdf) (Addison-Wesley, 1995; authors' web draft, §3.2, pp. 31–32), for the tuple conventions.
+- D. L. Poole and A. K. Mackworth, [*Artificial Intelligence: Foundations of Computational Agents*](https://artint.info/2e/html2e/ArtInt2e.A1.S3.html), 2nd ed. (Cambridge University Press, 2017; authors' online edition), §A.3, definition of a tuple before Example A.2, for indexing by variables rather than by integers.
