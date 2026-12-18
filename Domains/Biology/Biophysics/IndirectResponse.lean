@@ -16,7 +16,7 @@ public import Domains.Biology.Biophysics.Pharmacodynamics
 The drug factors, the baseline, the labels of the four models and the right-hand sides of the
 indirect-response models of Dayneka, Garg and Jusko (1993), for a physiological response whose
 production or loss a drug inhibits or stimulates. The factors reuse the repository's
-baseline-plus-increment response. `WantedExt.Biology.Biophysics.DaynekaGargJuskoWanted` states
+baseline-plus-increment response. `Domains.Biology.Biophysics.DaynekaGargJusko` constructs
 the responses these models define.
 
 Source: N. L. Dayneka, V. Garg and W. J. Jusko, "Comparison of four basic models of indirect
