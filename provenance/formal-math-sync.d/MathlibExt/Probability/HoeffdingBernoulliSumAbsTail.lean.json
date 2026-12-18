@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Probability/HoeffdingBernoulliSumAbsTail.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "d1b84805f93d7a2efb2e4f32f7cb4905af3ad921cd8745fe0ae0c7cf77caaf1f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #974). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "e86203df6ed5aa5e152aed1a320e8d29dcf464cf", "upstream_sha256": "d5205277e0a6a21bfd82da213bd05dd3947e6d0e0de06945dc43690e50ceb7fa"}
-  ]
-}

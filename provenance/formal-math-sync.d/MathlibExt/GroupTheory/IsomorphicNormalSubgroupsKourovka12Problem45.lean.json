@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/IsomorphicNormalSubgroupsKourovka12Problem45.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8a488990ee9709b687e4e61f6146967028595fa14f2b831b90db25cbae88695d", "rationale": "Moved from WantedExt/GroupTheory/IsomorphicNormalSubgroupsKourovka12Problem45Wanted.lean when the wanted statement was proved, preserving the declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/GroupTheory/IsomorphicNormalSubgroupsKourovka12Problem45Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion). Also: the theorem's bold title names the statement without a verdict."}
-  ]
-}

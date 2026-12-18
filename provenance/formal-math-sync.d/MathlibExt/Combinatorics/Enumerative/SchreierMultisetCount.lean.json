@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/SchreierMultisetCount.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8dfd7a9a604eeeb6f4694cca1aa1d29da75733b82bcdebf9e39d160d85c45a85", "rationale": "Move the uncolored Schreier multiset pool, count, and small-values lemma unchanged from SchreierTypeMultisetsWanted; prove the original Theorem 1 statement by stars and bars and a partition by multiplicity."}
-  ]
-}

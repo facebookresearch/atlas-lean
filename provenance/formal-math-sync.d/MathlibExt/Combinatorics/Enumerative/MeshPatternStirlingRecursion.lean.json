@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/MeshPatternStirlingRecursion.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "e6ff179b996839b43191237eb4096e45d3847a9a29fc61758e5b56b3f884048b", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #970). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "d93f6e6d6197f665ddab8d026a832adc12c3e7b8981befa69dc3c4e3b9ea5105"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/HenselFactorization.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "82b82752f8150ca32b64ae477f82a685902ce26083f89f426ba2edd6707479ea", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972) Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "2992285dfbb1dbe5c8214cb262d7ad58d6511366d911848e4f92d2123fef55ff"}
-  ]
-}

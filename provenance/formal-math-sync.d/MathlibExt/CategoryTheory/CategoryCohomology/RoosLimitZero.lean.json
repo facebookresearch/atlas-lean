@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/CategoryTheory/CategoryCohomology/RoosLimitZero.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "4203afc5ac346c764d4ac8ed57546945f2bea1db913fa2d9c2251ae946163bf6", "rationale": "Imported general Roos cohomology, derived-limit and inverse-sequence APIs and genuine clients with ATLAS mathematical documentation; original authors, Lean code, assumptions, universes and assertions are preserved. Native endpoint arrows are resolved from the canonical CategoryTheory.nerve API; original limit/contraction maps, proof conditions and independent coefficient/category worlds are preserved. State degree-zero cycles and homology explicitly, and document the actual signed endpoint subtraction, cycle/class projection and coefficient naturality formulas. All public statements, proof tokens, maps, hypotheses, category/morphism worlds and eighteen client assertions are preserved.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "6883f9f2ce6c95111fc673aa2fa71b3ae36c213b696a25f069679789ae2db568"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/ModelTheory/FiniteAbelianSubgroupLatticeTheoryKourovka3Problem13Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "5dca4a07393f2073159424069520a35468715b25cbf49360675ecb4c91489e85", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "c3ecd43eff8e4bf171e5f89d7b3d5aeb92835315a397aab12ee496a522711c76"}
-  ]
-}

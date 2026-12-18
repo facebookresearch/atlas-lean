@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/StableMatchingSequences.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "8b32480112db99831b47c15a505c6c68c19c79747a7a10a8b8a9f38bedcbf76b", "rationale": "Moved the completed declarations from WantedExt/Combinatorics/Enumerative/StableMatchingSequencesWanted.lean when the hell-couple theorem was proved, preserving names, statements, and definitions. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/Enumerative/StableMatchingSequencesWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Add the characterization of soulmate pair counts by mutual first choices. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}
