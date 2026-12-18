@@ -16,7 +16,7 @@ None.
 
 ## Remarks
 
-**The source's version.** Callard and Hellouin de Menibus, Section 2.2, after Definition 6: "All arithmetical sets are $\Sigma_1^1$. In terms of computational power, $\Sigma_1^1$ sets are (a lot) harder than arithmetical sets: to make an analogy between computability and topology, if $\Sigma_1^0$ sets correspond to the open sets, then $\Sigma_1^1$ sets are not even Borel."
+**The source's version.** Callard and Hellouin de Menibus, Section 2.2, after Definition 6, note that every arithmetical set is $\Sigma_1^1$ and that $\Sigma_1^1$ sets are far harder computationally than arithmetical ones. By analogy with topology, if the $\Sigma_1^0$ sets play the part of the open sets, the $\Sigma_1^1$ sets are not even Borel.
 
 ## Sources
 
