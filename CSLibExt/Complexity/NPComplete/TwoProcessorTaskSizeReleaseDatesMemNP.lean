@@ -13,6 +13,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
+import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -228,9 +229,10 @@ private theorem check_complete {i : TwoProcessorTaskSizeReleaseDatesInstance} (h
 
 /-! ### The check on raw bit strings -/
 
+-- Other membership proofs for scheduling problems need the same addition check; it stays private.
 /-- `s + p = c` for the numbers that `S`, `P` and `C` decode to, read with the SUBSET-SUM
 verifier on their canonical binary forms. -/
-private def addRaw (S P C : List Bool) : Bool :=
+private def natAddRaw (S P C : List Bool) : Bool :=
   ssCheck (delimit (normalizeNat C) ++ (delimit (normalizeNat S) ++ delimit (normalizeNat P)))
     [true, true]
 
@@ -242,7 +244,7 @@ private def sumLeTwoRaw (z m : List Bool) : Bool :=
 
 /-- A task `t` and its record `q`, read on `delimit k ++ (delimit t ++ q)` for the bound `k`. -/
 private def taskOkRaw (k t q : List Bool) : Bool :=
-  addRaw (firstFrame q) (firstFrame t) (firstFrame (afterFrame q)) &&
+  natAddRaw (firstFrame q) (firstFrame t) (firstFrame (afterFrame q)) &&
     !decide (decodeNat (firstFrame q) < decodeNat (afterFrame (afterFrame t))) &&
     !decide (decodeNat k < decodeNat (firstFrame (afterFrame q)))
 
@@ -280,17 +282,12 @@ private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
 
-private theorem bitEncode_list_nat (zs : List ℕ) :
-    bitEncode zs = zs.flatMap fun a => delimit (encodeNat a) := by
-  change ((zs.map bitEncode).map delimit).flatten = _
-  simp [List.flatMap_def, List.map_map, Function.comp_def]
-
-private theorem addRaw_eq (S P C : List Bool) :
-    addRaw S P C = decide (decodeNat S + decodeNat P = decodeNat C) := by
+private theorem natAddRaw_eq (S P C : List Bool) :
+    natAddRaw S P C = decide (decodeNat S + decodeNat P = decodeNat C) := by
   have he : delimit (normalizeNat C) ++ (delimit (normalizeNat S) ++ delimit (normalizeNat P)) =
       encodeSS [decodeNat S, decodeNat P] (decodeNat C) := by
     simp [encodeSS, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  rw [addRaw, he]
+  rw [natAddRaw, he]
   apply Bool.eq_iff_iff.2
   rw [Cslib.Complexity.Karp.SSVerify.ssCheck_encode]
   simp [pick]
@@ -298,7 +295,8 @@ private theorem addRaw_eq (S P C : List Bool) :
 private theorem sumLeTwoRaw_encode (zs : List ℕ) (m : List Bool) :
     sumLeTwoRaw (bitEncode zs) m = decide ((pick zs m).sum ≤ 2) := by
   have h (t : ℕ) : delimit (encodeNat t) ++ bitEncode zs = encodeSS zs t := by
-    rw [bitEncode_list_nat, encodeSS]
+    rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap, encodeSS]
+    rfl
   have h0 : delimit [] ++ bitEncode zs = encodeSS zs 0 := h 0
   have h1 : delimit [true] ++ bitEncode zs = encodeSS zs 1 := h 1
   have h2 : delimit [false, true] ++ bitEncode zs = encodeSS zs 2 := h 2
@@ -322,8 +320,10 @@ private theorem sumLeTwoRaw_sound {z m : List Bool} {zs : List ℕ}
       obtain ⟨ht, hzeq⟩ := hu
       have htT : t = T := by rw [← decode_encodeNat t, ht, decode_encodeNat]
       have hzas : bitDecode (α := List ℕ) z = some as := by
-        rw [← hzeq, ← bitEncode_list_nat]
-        exact bitDecode_bitEncode as
+        have he := bitDecode_bitEncode as
+        rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap] at he
+        rw [← hzeq]
+        exact he
       rw [hz, Option.some.injEq] at hzas
       subst hzas htT
       simpa using hT
@@ -361,8 +361,9 @@ private theorem taskOkRaw_eq (k t q : List Bool) {task : ℕ × ℕ × ℕ} {r :
   obtain ⟨-, hrel⟩ := decode_pair_fields ht'
   obtain ⟨hst, hq'⟩ := decode_pair_fields hq
   obtain ⟨hc, -⟩ := decode_pair_fields hq'
-  simp only [taskOkRaw, taskOk, addRaw_eq, decodeNat_eq_of_decode hp, decodeNat_eq_of_decode hrel,
-    decodeNat_eq_of_decode hst, decodeNat_eq_of_decode hc, ← decide_not, not_lt]
+  simp only [taskOkRaw, taskOk, natAddRaw_eq, decodeNat_eq_of_decode hp,
+    decodeNat_eq_of_decode hrel, decodeNat_eq_of_decode hst, decodeNat_eq_of_decode hc,
+    ← decide_not, not_lt]
 
 private theorem sizeOkRaw_eq (t z : List Bool) {task : ℕ × ℕ × ℕ} {v : ℕ}
     (ht : bitDecode t = some task) (hz : bitDecode (α := ℕ) z = some v) :
@@ -463,8 +464,8 @@ private theorem polySsCheck {X W : List Bool → List Bool} (hX : IsPolyTime X)
   (Cslib.Complexity.PolynomialEncoding.StreamScan.polyPair hX hW).comp
     Cslib.Complexity.Karp.isPolyTime_ssCheck
 
-private theorem polyAddRaw {S P C : List Bool → List Bool} (hS : IsPolyTime S)
-    (hP : IsPolyTime P) (hC : IsPolyTime C) : IsPolyTime fun s => addRaw (S s) (P s) (C s) := by
+private theorem polyNatAddRaw {S P C : List Bool → List Bool} (hS : IsPolyTime S)
+    (hP : IsPolyTime P) (hC : IsPolyTime C) : IsPolyTime fun s => natAddRaw (S s) (P s) (C s) := by
   have hN := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
   exact polySsCheck (polyPack (hC.comp hN) (polyPack (hS.comp hN)
     ((hP.comp hN).comp Cslib.Complexity.PolynomialEncoding.StreamScan.polyDelimit)))
@@ -486,7 +487,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hTask : IsPolyTime fun s => taskOkRaw (firstFrame s) (firstFrame (afterFrame s))
       (afterFrame (afterFrame s)) :=
     combine Bool.and (combine Bool.and
-      (polyAddRaw ((hA.comp hA).comp hF) ((hA.comp hF).comp hF) (((hA.comp hA).comp hA).comp hF))
+      (polyNatAddRaw ((hA.comp hA).comp hF) ((hA.comp hF).comp hF) (((hA.comp hA).comp hA).comp hF))
       (polyNotB (polyNatLt ((hA.comp hA).comp hF) (((hA.comp hF).comp hA).comp hA))))
       (polyNotB (polyNatLt hF (((hA.comp hA).comp hA).comp hF)))
   have hSize : IsPolyTime fun s => sizeOkRaw (firstFrame (afterFrame s))
