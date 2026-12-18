@@ -9,25 +9,29 @@ LICENSE file in the root directory of this source tree.
 module
 
 import PhyslibExt.BiomedicalImaging.EffectiveDose
-import all MathlibExt.Physics.MeanAbsorbedDose
 import Mathlib.Data.Fintype.BigOperators
 import Mathlib.MeasureTheory.Measure.Count
-import Mathlib.Tactic.NormNum
 
 /-! # Tests for effective dose -/
 
 open MeasureTheory WantedExt.Physics
 
--- Two unit-mass tissues. With radiation weight 2, the mean doses are 2 for false and 6 for true.
--- Unequal tissue weights give 2/4 + 3*6/4 = 5, not the unweighted mean 4.
+-- Average the two reference doses within each tissue before weighting the tissues.
 example :
-    (effectiveDose (Measure.count : Measure Bool) (Measure.count : Measure Bool)
+    let energyM : Unit → SignedMeasure Bool := fun _ => VectorMeasure.dirac false 2
+    let energyF : Unit → SignedMeasure Bool := fun _ => VectorMeasure.dirac true 6
+    let dose := fun (energy : Unit → SignedMeasure Bool) (t : Bool) =>
+      (equivalentDose Measure.count {t} (measurableSet_singleton t) (by simp)
+        {()} (fun _ => 2) energy).val
+    (effectiveDose Measure.count Measure.count
       (fun t : Bool => {t}) (fun t => {t}) measurableSet_singleton measurableSet_singleton
       (fun t => by simp) (fun t => by simp)
-      {()} (fun _ => 2) (fun _ => VectorMeasure.dirac false 2)
-      (fun _ => VectorMeasure.dirac true 6) (fun t => if t then 3 / 4 else 1 / 4)).val = 5 := by
-  norm_num [effectiveDose, equivalentDose, meanAbsorbedDose, Fintype.sum_bool,
-    count_real_singleton, VectorMeasure.dirac, Set.indicator]
+      {()} (fun _ => 2) energyM energyF (fun t => if t then 3 / 4 else 1 / 4)).val =
+        1 / 4 * ((dose energyM false + dose energyF false) / 2) +
+        3 / 4 * ((dose energyM true + dose energyF true) / 2) := by
+  dsimp only [effectiveDose]
+  rw [Fintype.sum_bool]
+  exact add_comm _ _
 
 -- With no radiation contributions, neither model contributes to the sum.
 example {ι : Type*} [Fintype ι] (w : ι → ℝ) :
