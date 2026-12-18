@@ -1078,7 +1078,8 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     combine Bool.and (polyNotB (polyFlag hA)) (polyFrameLt (hA.comp hA) hF)
   have hInc : IsPolyTime fun s =>
       increasingRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
-    combine Bool.or (combine Bool.or (polyFlag ha) (polyFlag hb)) (polyNatLt (hb.comp hA) (ha.comp hA))
+    combine Bool.or (combine Bool.or (polyFlag ha) (polyFlag hb))
+      (polyNatLt (hb.comp hA) (ha.comp hA))
   have hHits : IsPolyTime fun s => hitsRaw (firstFrame s) (afterFrame s) :=
     polyNatEq ((hA.comp hA).comp hF) (hF.comp hA)
   have hWalkHits : IsPolyTime fun s => walkHitsRaw (firstFrame s) (afterFrame s) :=
@@ -1127,5 +1128,175 @@ private theorem polyVerify : IsPolyTime verify := by
   have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
   simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
     verify]
+
+/-! ### The certificate is short -/
+
+private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+  rw [← BinaryNatEncoding.length_encodeNat,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
+  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
+
+private theorem size_le_self (n : ℕ) : n.size ≤ n := Nat.size_le.mpr Nat.lt_two_pow_self
+
+private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (l : List α) (m : ℕ)
+    (h : ∀ a ∈ l, (bitEncode a).length ≤ m) : (bitEncode l).length ≤ l.length * (2 * m + 1) := by
+  induction l with
+  | nil =>
+    simp only [List.length_nil, Nat.zero_mul]
+    rfl
+  | cons a l ih =>
+    have ha := h a List.mem_cons_self
+    have hl := ih fun b hb => h b (List.mem_cons_of_mem _ hb)
+    change (delimit (bitEncode a) ++ bitEncode l).length ≤ _
+    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
+    omega
+
+private theorem length_encode_step (st : Step) : (bitEncode st).length = 2 * st.2.1.size + 5 := by
+  obtain ⟨b, j, d⟩ := st
+  change (delimit [b] ++ (delimit (encodeNat j) ++ [d])).length = _
+  simp only [List.length_append, length_delimit, List.length_singleton,
+    BinaryNatEncoding.length_encodeNat]
+  omega
+
+private theorem length_encode_walk (w : Walk) (Y : ℕ) (hidx : ∀ st ∈ w.1, st.2.1.size ≤ Y)
+    (hlens : ∀ l ∈ w.2.1, l.size ≤ Y) (hslack : w.2.2.size ≤ Y)
+    (hlen : w.2.1.length = w.1.length) :
+    (bitEncode w).length ≤ w.1.length * (12 * Y + 24) + Y + 2 := by
+  obtain ⟨steps, lens, slack⟩ := w
+  simp only at hidx hlens hslack hlen ⊢
+  have h₁ := length_encode_list_le steps (2 * Y + 5) fun st hst => by
+    rw [length_encode_step]
+    have := hidx st hst
+    omega
+  have h₂ := list_nat_encode_length_le lens Y hlens
+  rw [hlen] at h₂
+  change (delimit (bitEncode steps) ++ (delimit (bitEncode lens) ++ encodeNat slack)).length ≤ _
+  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_encodeNat]
+  nlinarith
+
+-- On an encoding `x` of an instance, the instance has at most `|x|` edges and its bound has at most
+-- `|x| + 1` bits.
+private theorem raw_bounds {x : List Bool} {i : KChinesePostmanInstance}
+    (hx : bitDecode x = some i) : i.2.1.length ≤ x.length ∧ i.2.2.2.2.size ≤ x.length + 1 := by
+  obtain ⟨n, E, s, k, K⟩ := i
+  obtain ⟨Np, r₁, rfl, -, hr₁⟩ := decoded_pair_parts hx
+  obtain ⟨Ep, r₂, rfl, hEp, hr₂⟩ := decoded_pair_parts hr₁
+  obtain ⟨Sp, r₃, rfl, -, hr₃⟩ := decoded_pair_parts hr₂
+  obtain ⟨kp, Kp, rfl, -, hKp⟩ := decoded_pair_parts hr₃
+  have hEl := decoded_list_length_le hEp
+  have hKs := size_decodeNat_le Kp
+  rw [decodeNat_of_decode hKp] at hKs
+  simp only [List.length_append, length_delimit]
+  omega
+
+-- The certificate of `k` closed walks from `s` within the bound has at most `400 (|x| + 1)⁴`
+-- bits on an encoding `x` of the instance.
+private theorem length_certOf_le {x : List Bool} {i : KChinesePostmanInstance}
+    (hx : bitDecode x = some i) {cycles : List (List Step)}
+    (hcyc : ∀ w ∈ cycles, IsCycleFrom i w ∧ (w.map (stepLength (mixed i))).sum ≤ i.2.2.2.2) :
+    (bitEncode (certOf i cycles)).length ≤ 400 * (x.length + 1) ^ 4 := by
+  classical
+  obtain ⟨hEl, hKs⟩ := raw_bounds hx
+  set Y := x.length + 1 with hY
+  have hY1 : 1 ≤ Y := by omega
+  have hEY : i.2.1.length + 1 ≤ Y := by omega
+  -- Every entry of the list of cycles, and the empty walk past its end, is a closed walk from
+  -- `s` within the bound.
+  have hgood : ∀ a, IsCycleFrom i (cycles.getD a []) ∧
+      ((cycles.getD a []).map (stepLength (mixed i))).sum ≤ i.2.2.2.2 := by
+    intro a
+    by_cases ha : a < cycles.length
+    · rw [List.getD_eq_getElem _ _ ha]
+      exact hcyc _ (List.getElem_mem ha)
+    · rw [List.getD_eq_default _ _ (by omega)]
+      exact ⟨⟨by simp, List.isChain_nil, by simp, by simp⟩, by simp⟩
+  -- Each walk entry of the certificate has at most `75 Y³` bits.
+  have hwalk : ∀ a, (bitEncode (walkOf i (shortOf i (cycles.getD a [])))).length ≤
+      75 * Y ^ 3 := by
+    intro a
+    obtain ⟨hcy, hsum⟩ := hgood a
+    obtain ⟨hsh, hsub, -, hshort⟩ := shortOf_spec hcy
+    set w := shortOf i (cycles.getD a [])
+    have hflag : ∀ st ∈ w, st.1 = false := fun st h => (hsh.1 st h).1
+    have hwsum : (w.map fun st => (edgeAt i st.2.1).2.2).sum ≤ i.2.2.2.2 := by
+      rw [List.map_congr_left fun st h => (stepLength_eq (hflag st h)).symm]
+      exact ((hsub.map _).sum_le_sum fun _ _ => Nat.zero_le _).trans hsum
+    have hm : w.length ≤ 2 * Y * Y := by
+      have hv := card_verts_le i
+      have h2 : (verts i).card * (i.2.1.length + 1) ≤ 2 * Y * Y :=
+        Nat.mul_le_mul (by omega) hEY
+      omega
+    have hidx : ∀ st ∈ (walkOf i w).1, st.2.1.size ≤ Y := by
+      intro st hst
+      have := (hsh.1 st hst).2
+      exact (size_le_self _).trans (by omega)
+    have hlens : ∀ l ∈ (walkOf i w).2.1, l.size ≤ Y := by
+      intro l hl
+      obtain ⟨st, hst, rfl⟩ := List.mem_map.mp hl
+      exact (Nat.size_le_size ((List.le_sum_of_mem (List.mem_map_of_mem hst)).trans
+        hwsum)).trans (by omega)
+    have hslack : (walkOf i w).2.2.size ≤ Y :=
+      (Nat.size_le_size (Nat.sub_le _ _)).trans (by omega)
+    have h := length_encode_walk (walkOf i w) Y hidx hlens hslack (by simp [walkOf])
+    have hw1 : (walkOf i w).1.length = w.length := rfl
+    rw [hw1] at h
+    calc (bitEncode (walkOf i w)).length
+        _ ≤ w.length * (12 * Y + 24) + Y + 2 := h
+        _ ≤ 2 * Y * Y * (12 * Y + 24) + Y + 2 := by gcongr
+        _ ≤ 75 * Y ^ 3 := by nlinarith
+  have hW := length_encode_list_le ((((List.range i.2.1.length).map fun j =>
+      if h : ∃ a, ∃ ha : a < cycles.length, ∃ st ∈ cycles[a], st.2.1 = j then
+        Classical.choose h else 0).dedup).map fun a => walkOf i (shortOf i (cycles.getD a [])))
+    (75 * Y ^ 3) (fun wk hwk => by
+      obtain ⟨a, -, rfl⟩ := List.mem_map.mp hwk
+      exact hwalk a)
+  have hAlen : (((List.range i.2.1.length).map fun j =>
+      if h : ∃ a, ∃ ha : a < cycles.length, ∃ st ∈ cycles[a], st.2.1 = j then
+        Classical.choose h else 0).dedup).length ≤ Y := by
+    have := (List.dedup_sublist ((List.range i.2.1.length).map fun j =>
+      if h : ∃ a, ∃ ha : a < cycles.length, ∃ st ∈ cycles[a], st.2.1 = j then
+        Classical.choose h else 0)).length_le
+    simp only [List.length_map, List.length_range] at this
+    omega
+  have hJ := length_encode_list_le
+    ((List.range i.2.1.length).map fun j => ((false, j) : Bool × ℕ)) (Y + 3) (fun p hp => by
+      obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hp
+      change (delimit [false] ++ encodeNat j).length ≤ _
+      simp only [List.length_append, length_delimit, List.length_singleton,
+        BinaryNatEncoding.length_encodeNat]
+      have := size_le_self j
+      have := List.mem_range.mp hj
+      omega)
+  simp only [List.length_map, List.length_range] at hW hJ
+  change (delimit (bitEncode (certOf i cycles).1) ++ bitEncode (certOf i cycles).2).length ≤ _
+  simp only [certOf, List.length_append, length_delimit]
+  have h₁ := Nat.mul_le_mul_right (2 * (75 * Y ^ 3) + 1) hAlen
+  have h₂ : i.2.1.length * (2 * (Y + 3) + 1) ≤ Y * (2 * (Y + 3) + 1) :=
+    Nat.mul_le_mul_right _ (by omega)
+  nlinarith [pow_pos (show 0 < Y by omega) 3, pow_pos (show 0 < Y by omega) 4]
+
+/-- **k-CHINESE POSTMAN belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem kChinesePostman_mem_NP :
+    kChinesePostmanDec ∈ Cslib.Complexity.NP := by
+  classical
+  refine ⟨Polynomial.C 400 * (Polynomial.X + 1) ^ 4, verify, polyVerify, fun x => ?_⟩
+  cases hx : bitDecode (α := KChinesePostmanInstance) x with
+  | none =>
+    simp [kChinesePostmanDec, hx, verify_of_decode_none_left hx]
+  | some i =>
+    simp only [kChinesePostmanDec, hx, decide_eq_true_eq]
+    constructor
+    · rintro ⟨hw, cycles, hlen, hcyc, hcov⟩
+      refine ⟨bitEncode (certOf i cycles), ?_, ?_⟩
+      · simpa using length_certOf_le hx hcyc
+      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
+        exact check_complete hw hlen hcyc hcov
+    · rintro ⟨w, -, hv⟩
+      cases hw : bitDecode (α := Certificate) w with
+      | none => simp [verify_of_decode_none_right hw] at hv
+      | some c =>
+        rw [verify_of_decode hx hw] at hv
+        exact check_sound hv
 
 end MetaMathlibExt.Complexity.NPComplete.KChinesePostman
