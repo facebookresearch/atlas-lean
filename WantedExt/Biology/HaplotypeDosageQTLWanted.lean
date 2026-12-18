@@ -326,6 +326,86 @@ structure FitRegularity (d : Diallel) (P : InheritancePosterior d)
     Integrable (deviance d (permutedPosterior d P π) b j qtl y)
       (posterior d (permutedPosterior d P π) b j qtl y)
 
+/-- Number of copies in a tetraploid genotype whose haplotype came from parent `a`. -/
+def tetraploidParentCopies {p : ℕ} (g : Genotype p 4) (a : Fin p) : ℕ :=
+  (g.toMultiset.filter fun k => k.1 = a).card
+
+/-- The full biparental tetraploid F1 enumeration: two copies from each named parent. -/
+def fullTetraploidF1States {p : ℕ} (dam sire : Fin p) : Finset (Genotype p 4) :=
+  Finset.univ.filter fun g =>
+    tetraploidParentCopies g dam = 2 ∧ tetraploidParentCopies g sire = 2
+
+/-- The full selfed tetraploid S1 enumeration: all four copies from the named parent. -/
+def fullTetraploidS1States {p : ℕ} (parent : Fin p) : Finset (Genotype p 4) :=
+  Finset.univ.filter fun g => tetraploidParentCopies g parent = 4
+
+/-- **Full tetraploid F1 and S1 genotype-state counts.**
+For any ambient set of parents, two distinct parents have exactly `100` full biparental F1
+states: each contributes a two-multiset of its four labelled homologs, allowing repeated homolog
+labels (double reduction), so there are `10 * 10` combined states. A selfed parent has exactly `35`
+four-multisets of its four labelled homologs. These are counts of the full enumerations above,
+not of an arbitrary supplied or support-restricted genotype-state set.
+
+Source: [R. R. Amadeu, P. R. Muñoz, C. Zheng and J. B. Endelman, *QTL mapping in outbred
+tetraploid (and diploid) diallel populations* (Materials and methods, "QTL model", after Eq. (1))]
+[amadeu2021qtl]. -/
+public theorem_wanted fullTetraploid_state_counts {p : ℕ} :
+    (∀ dam sire : Fin p, dam ≠ sire → (fullTetraploidF1States dam sire).card = 100) ∧
+    ∀ parent : Fin p, (fullTetraploidS1States parent).card = 35
+
+/-- The components of the haplotype-dosage QTL model. -/
+structure HaplotypeDosageQTLModel (d : Diallel) where
+  haplotypeDose : Fin d.clones → Fin d.loci → Hap d → ℝ
+  diplotypeDose : Fin d.clones → Fin d.loci → Dip d → ℝ
+  twoLocusDose : Fin d.clones → Fin d.loci → Fin d.loci → Hap d → Hap d → ℝ
+  linearPredictor : Finset (Fin d.loci) → Bool → Parameters d → Observation d → ℝ
+  additiveIBD : Finset (Fin d.loci) → Matrix (Fin d.clones) (Fin d.clones) ℝ
+  dominanceIBD : Finset (Fin d.loci) → Matrix (Fin d.clones) (Fin d.clones) ℝ
+  prior : Fin d.loci → Bool → Measure (Parameters d)
+  response : Finset (Fin d.loci) → Bool → Parameters d → Measure (Observation d → ℝ)
+  score : Fin d.loci → ℝ
+  cutoff : ℝ
+  selected : Fin d.loci → Prop
+
+/-- **Haplotype-dosage QTL model and IBD relationships for a polyploid diallel.**
+For a connected diallel `d`, inheritance posterior `P`, Bayesian specification `b`, responses `y`
+and significance parameter `level`, this definition packages the existing model components:
+haplotype, diplotype and two-locus dosages; the additive/digenic predictor; additive and dominance
+IBD relationship matrices; the QTL and GCA-null priors and response laws; and QTL detection by
+`DIC(null) - DIC(QTL)` against the stratified-permutation cutoff. The `_hlevel` hypothesis records
+the source's domain `level ∈ (0, 1)`; the existing cutoff and detection helpers are total, so the
+proof is not inspected when these components are assembled.
+
+The additive and digenic effects have the supplied BayesC marginals and zero-sum constraints, and
+polygenic effects use the chromosome-excluded IBD relationships. The source gives beta priors to the
+BayesC mixing probabilities and inverse-chi-squared priors to their slab variances; it also gives
+the residual, additive-polygenic and GCA variances inverse-chi-squared priors. It uses an
+additive-only scan alternative, averages relationship matrices over the chromosomes containing no
+QTL, and permutes phenotypes within each F1 population. This formulation fixes all
+hyperparameters and variances, pools the relationship loci on chromosomes other than the scanned
+locus, adds digenic dominance effects in the QTL fit, and carries additive and dominance
+polygenic effects in both fits.
+It permutes genotype posteriors while fixing responses and the observation design. It packages the
+model definitions and does not restate `model_identities`.
+
+Source: [R. R. Amadeu, P. R. Muñoz, C. Zheng and J. B. Endelman, *QTL mapping in outbred
+tetraploid (and diploid) diallel populations* (Materials and methods, "QTL model", Eqs. (1)–(9),
+"Bayesian implementation", "Polygenic effects" and "Model selection")][amadeu2021qtl]. -/
+noncomputable def haplotypeDosageQTLModel (d : Diallel) (P : InheritancePosterior d)
+    (b : BayesianSpecification d) (y : Observation d → ℝ) (level : ℝ)
+    (_hlevel : level ∈ Set.Ioo (0 : ℝ) 1) : HaplotypeDosageQTLModel d where
+  haplotypeDose := haplotypeDosage d P
+  diplotypeDose := diplotypeDosage d P
+  twoLocusDose := epistasisDosage d P
+  linearPredictor := predictor d P
+  additiveIBD := additiveRelationship d P
+  dominanceIBD := dominanceRelationship d P
+  prior j qtl := modelPrior d P b j qtl
+  response := responseLaw d P b
+  score j := detectionScore d P b j y
+  cutoff := permutationThreshold d P b y level
+  selected := detected d P b y level
+
 /-- Haplotype-dosage QTL regression and posterior IBD relationships for a connected diallel.
 Finite inheritance-restricted multiset states have normalized inheritance-HMM posteriors.
 A random homolog label is obtained by drawing a genotype and then a uniform homolog position;

@@ -619,6 +619,58 @@ private lemma closed_branch {V : Type*} [Fintype V] (G : SimpleGraph V)
   exact (card_le_card hsub).trans (card_biUnion_le.trans
     (sum_le_sum fun w _ ↦ card_image_le))
 
+-- Relate the finite-set family used in the counting bounds to the public count on an induced graph.
+private lemma family_card_le_induced {V : Type*} [Fintype V] (G : SimpleGraph V)
+    (X : Finset V) (Y : Set V) (mem : ∀ x, x ∈ X ↔ x ∈ Y) :
+    (family G X).card ≤ maxIndepSetCount (G.induce Y) := by
+  classical
+  let f (A : ↥(family G X)) : Set Y := Subtype.val ⁻¹' (A.val : Set V)
+  have maximal (A : ↥(family G X)) : Maximal (G.induce Y).IsIndepSet (f A) := by
+    obtain ⟨sub, ind, dom⟩ := (mem_family G).mp A.2
+    refine ⟨fun a ha b hb ne => ind ha hb (Subtype.val_injective.ne ne), ?_⟩
+    intro T ht hsub z hz
+    obtain ⟨u, hu, eq | adj⟩ := dom z ((mem z).mpr z.2)
+    · exact (eq ▸ hu : z.val ∈ A.val)
+    · let w : Y := ⟨u, (mem u).mp (sub hu)⟩
+      have ne : w ≠ z := fun eq => adj.ne (congrArg Subtype.val eq)
+      exact False.elim (ht (hsub (show w ∈ f A from hu)) hz ne adj)
+  let lift (A : ↥(family G X)) : {S : Set Y // Maximal (G.induce Y).IsIndepSet S} :=
+    ⟨f A, maximal A⟩
+  have recover (A : ↥(family G X)) : Subtype.val '' f A = (A.val : Set V) := by
+    ext x; constructor
+    · rintro ⟨z, hz, rfl⟩; exact hz
+    · intro hx; exact ⟨⟨x, (mem x).mp (((mem_family G).mp A.2).1 hx)⟩, hx, rfl⟩
+  have inject : Function.Injective lift := by
+    intro A B eq; apply Subtype.ext; apply Finset.coe_injective
+    rw [← recover A, ← recover B]; exact congrArg (Subtype.val '' ·) (congrArg Subtype.val eq)
+  change (family G X).card ≤ Nat.card {S : Set Y // Maximal (G.induce Y).IsIndepSet S}
+  have card : (family G X).card = Nat.card ↥(family G X) := by simp [Nat.card_eq_fintype_card]
+  exact card.le.trans (Nat.card_le_card_of_injective lift inject)
+
+/-- **Closed-neighborhood bound for maximal independent sets.** For any vertex $v$ of a finite
+graph $G$, the number of maximal independent sets of $G$ is at most the sum, over $w$ in the
+closed neighborhood of $v$, of the numbers of maximal independent sets of $G-N[w]$.
+
+Source: D. R. Wood, *On the number of maximal independent sets in a graph*,
+[proof of Theorem 1, pp. 17–18](https://users.monash.edu/~davidwo/papers/MoonMoser-DMTCS.pdf#page=2).
+Wood displays this inequality for a vertex of minimum degree. The counting step holds for any
+vertex, as proved here; only the subsequent degree estimate needs a minimum-degree vertex. -/
+public theorem _root_.SimpleGraph.maxIndepSetCount_le_sum_closedNeighborhood {V : Type*} [Finite V]
+    (G : SimpleGraph V) (v : V) :
+    maxIndepSetCount G ≤ ∑ᶠ w : (insert v (G.neighborSet v) : Set V),
+      maxIndepSetCount (G.induce (insert w.val (G.neighborSet w.val))ᶜ) := by
+  classical
+  let := Fintype.ofFinite V
+  let N (w : V) := insert w (G.neighborFinset w)
+  have h := (count_le_family G).trans (closed_branch G univ v (mem_univ _))
+  simp only [neighbors, inter_univ] at h
+  let F (w : V) := maxIndepSetCount (G.induce (insert w (G.neighborSet w))ᶜ)
+  rw [finsum_eq_sum_of_fintype]
+  change _ ≤ ∑ w : (insert v (G.neighborSet v) : Set V), F w.val
+  rw [← Finset.sum_subtype (N v) (p := fun w => w ∈ (insert v (G.neighborSet v) : Set V))
+    (fun w => by simp [N]) F]
+  exact h.trans (sum_le_sum fun w _ => family_card_le_induced G _ _ (fun x => by simp))
+
 private lemma closed_card {V : Type*} [Fintype V] (G : SimpleGraph V)
     [DecidableRel G.Adj] [DecidableEq V] {X : Finset V} {v : V} (hv : v ∈ X) :
     (X \ insert v (neighbors G X v)).card + ((neighbors G X v).card + 1) = X.card := by
