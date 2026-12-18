@@ -22,7 +22,6 @@ $$ (J^{[q']})^{[1/q]} = J^{[1/(q/q')]} \subseteq (J^{[1/q]})^{[q']}. $$
 
 ## Proof depends on
 
-- [The least ideal defining a Frobenius root](least-root.md)
 - [Generators and iteration of Frobenius powers](generators-and-iteration.md)
 
 ## Expansion
