@@ -12,6 +12,7 @@ public import MathlibExt.Analysis.Integration.RiemannCommonRefinement
 public import MathlibExt.Analysis.Integration.RiemannSumRefinement
 public import Mathlib.Order.ConditionallyCompleteLattice.Indexed
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import Mathlib.NumberTheory.Real.Irrational
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FinCases
 
@@ -367,5 +368,124 @@ theorem riemannIntegrable_of_forall_exists_sub_lt {f : ℝ → ℝ}
   have hL : lowerDarbouxSum f P ≤ lowerDarbouxIntegral f a b := le_ciSup hA P
   have hU : upperDarbouxIntegral f a b ≤ upperDarbouxSum f P := ciInf_le hB P
   linarith
+
+private lemma darbouxSums_add (P : Partition a b) {f g : ℝ → ℝ}
+    (fl : BddBelow (f '' Icc a b)) (fu : BddAbove (f '' Icc a b))
+    (gl : BddBelow (g '' Icc a b)) (gu : BddAbove (g '' Icc a b)) :
+    lowerDarbouxSum f P + lowerDarbouxSum g P ≤ lowerDarbouxSum (f + g) P ∧
+      upperDarbouxSum (f + g) P ≤ upperDarbouxSum f P + upperDarbouxSum g P := by
+  let cell (i : Fin P.n) := Icc (P.points i.castSucc) (P.points i.succ)
+  have low (i : Fin P.n) {x : ℝ} (hx : x ∈ cell i) :
+      sInf (f '' cell i) + sInf (g '' cell i) ≤ (f + g) x :=
+    add_le_add (csInf_le (BddBelow.mono (image_mono (P.Icc_subset i)) fl) ⟨x, hx, rfl⟩)
+      (csInf_le (BddBelow.mono (image_mono (P.Icc_subset i)) gl) ⟨x, hx, rfl⟩)
+  have high (i : Fin P.n) {x : ℝ} (hx : x ∈ cell i) :
+      (f + g) x ≤ sSup (f '' cell i) + sSup (g '' cell i) :=
+    add_le_add (le_csSup (BddAbove.mono (image_mono (P.Icc_subset i)) fu) ⟨x, hx, rfl⟩)
+      (le_csSup (BddAbove.mono (image_mono (P.Icc_subset i)) gu) ⟨x, hx, rfl⟩)
+  constructor
+  · unfold lowerDarbouxSum
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [← add_mul]
+    apply mul_le_mul_of_nonneg_right _ (P.succ_sub_castSucc_nonneg i)
+    apply le_csInf (P.image_nonempty _ i)
+    rintro _ ⟨x, hx, rfl⟩; exact low i hx
+  · unfold upperDarbouxSum
+    rw [← Finset.sum_add_distrib]
+    refine Finset.sum_le_sum fun i _ => ?_
+    rw [← add_mul]
+    apply mul_le_mul_of_nonneg_right _ (P.succ_sub_castSucc_nonneg i)
+    apply csSup_le (P.image_nonempty _ i)
+    rintro _ ⟨x, hx, rfl⟩; exact high i hx
+
+/-- **Darboux integrals of a sum of bounded functions.** Let $a<b$ be real, and let $f,g$ be
+real functions bounded on $[a,b]$. The lower integral of their sum is at least the sum of
+their lower integrals. The upper integral of their sum is at most the sum of their upper integrals.
+
+Source: Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/), v6.3, §5.2,
+Proposition 5.2.5, p. 194, states both inequalities. Exercise 5.2.16(a), p. 199, asks for
+their proof. -/
+theorem darbouxIntegral_add_bounds {f g : ℝ → ℝ} (hab : a < b)
+    (fl : BddBelow (f '' Icc a b)) (fu : BddAbove (f '' Icc a b))
+    (gl : BddBelow (g '' Icc a b)) (gu : BddAbove (g '' Icc a b)) :
+    lowerDarbouxIntegral f a b + lowerDarbouxIntegral g a b ≤ lowerDarbouxIntegral (f + g) a b ∧
+      upperDarbouxIntegral (f + g) a b ≤
+        upperDarbouxIntegral f a b + upperDarbouxIntegral g a b := by
+  have : Nonempty (Partition a b) := ⟨Partition.trivial hab⟩
+  obtain ⟨m, hm⟩ := fl; obtain ⟨M, hM⟩ := fu
+  obtain ⟨n, hn⟩ := gl; obtain ⟨N, hN⟩ := gu
+  have ⟨hbL, hbU⟩ := lower_upper_aux (f := f + g) (m := m + n) (M := M + N)
+    (fun x hx => add_le_add (hm ⟨x, hx, rfl⟩) (hn ⟨x, hx, rfl⟩))
+    (fun x hx => add_le_add (hM ⟨x, hx, rfl⟩) (hN ⟨x, hx, rfl⟩))
+  have localBounds (P Q : Partition a b) :
+      lowerDarbouxSum f P + lowerDarbouxSum g Q ≤ lowerDarbouxIntegral (f + g) a b ∧
+      upperDarbouxIntegral (f + g) a b ≤ upperDarbouxSum f P + upperDarbouxSum g Q := by
+    obtain ⟨T, ⟨dP⟩, ⟨dQ⟩⟩ := P.leftTagged.exists_commonRefinement Q.leftTagged
+    obtain ⟨hlf, huf⟩ := darbouxSum_mono_of_isTaggedRefinement ⟨m, hm⟩ ⟨M, hM⟩ _ _ dP
+    obtain ⟨hlg, hug⟩ := darbouxSum_mono_of_isTaggedRefinement ⟨n, hn⟩ ⟨N, hN⟩ _ _ dQ
+    obtain ⟨hl, hu⟩ := darbouxSums_add T.toPartition ⟨m, hm⟩ ⟨M, hM⟩ ⟨n, hn⟩ ⟨N, hN⟩
+    exact ⟨((add_le_add hlf hlg).trans hl).trans (le_ciSup hbL T.toPartition),
+      (ciInf_le hbU T.toPartition).trans (hu.trans (add_le_add huf hug))⟩
+  constructor
+  · apply le_sub_iff_add_le.mp
+    apply ciSup_le; intro P
+    apply le_sub_comm.mp
+    apply ciSup_le; intro Q
+    linarith only [(localBounds P Q).1]
+  · apply sub_le_iff_le_add.mp
+    apply le_ciInf; intro Q
+    apply sub_le_comm.mp
+    apply le_ciInf; intro P
+    linarith only [(localBounds Q P).2]
+
+private lemma integrals_of_cell_image_pair {f : ℝ → ℝ}
+    (h : ∀ u v : ℝ, u < v → f '' Icc u v = {0, 1}) (hab : a < b) :
+    lowerDarbouxIntegral f a b = 0 ∧ upperDarbouxIntegral f a b = b - a := by
+  have : Nonempty (Partition a b) := ⟨Partition.trivial hab⟩
+  have cells (P : Partition a b) (i : Fin P.n) := h _ _ (P.ordered (Fin.castSucc_lt_succ (i := i)))
+  constructor
+  · simp only [lowerDarbouxIntegral, lowerDarbouxSum, cells, csInf_pair]; simp
+  · simp only [upperDarbouxIntegral, upperDarbouxSum, cells, csSup_pair,
+      sup_eq_right.mpr zero_le_one, one_mul, Partition.sum_sub_eq, ciInf_const]
+
+/-- **Both Darboux addition inequalities can be strict on every interval.** There are two
+real functions $f,g$ taking only the values zero and one, with $f+g=1$. On each real interval
+$[a,b]$ with $a<b$, each function has lower integral zero and upper integral $b-a$, whereas
+both integrals of their sum equal $b-a$.
+
+Source: posed as an exercise in Jiří Lebl, [*Basic Analysis I*](https://www.jirka.org/ra/),
+v6.3, §5.2, Exercise 5.2.16(b), p. 199. The exercise asks for strict inequality and its hint
+suggests choosing two functions that fail to be Riemann integrable. The complementary indicators,
+their simultaneous strictness on every nondegenerate interval and the exact values are derived here.
+-/
+theorem exists_complementary_darboux_addition_example :
+    ∃ f g : ℝ → ℝ, (∀ x, f x ∈ ({0, 1} : Set ℝ) ∧ g x ∈ ({0, 1} : Set ℝ)) ∧ f + g = 1 ∧
+      ∀ a b : ℝ, a < b → lowerDarbouxIntegral f a b = 0 ∧ lowerDarbouxIntegral g a b = 0 ∧
+        upperDarbouxIntegral f a b = b - a ∧ upperDarbouxIntegral g a b = b - a ∧
+        lowerDarbouxIntegral (f + g) a b = b - a ∧ upperDarbouxIntegral (f + g) a b = b - a := by
+  classical
+  let F (c d x : ℝ) := if Irrational x then c else d
+  have rangeF (c d x : ℝ) : F c d x ∈ ({c, d} : Set ℝ) := by dsimp [F]; split <;> simp
+  have vals (c d u v : ℝ) (huv : u < v) : F c d '' Icc u v = {c, d} := by
+    refine Subset.antisymm ?_ ?_
+    · rintro _ ⟨x, _, rfl⟩; exact rangeF c d x
+    · obtain ⟨x, hx, hux, hxv⟩ := exists_irrational_btwn huv
+      obtain ⟨q, huq, hqv⟩ := exists_rat_btwn huv
+      rw [insert_subset_iff, singleton_subset_iff]
+      exact ⟨⟨x, ⟨hux.le, hxv.le⟩, by simp [F, hx]⟩,
+        ⟨q, ⟨huq.le, hqv.le⟩, by simp [F, q.not_irrational]⟩⟩
+  have hsum : F 0 1 + F 1 0 = 1 := by
+    ext x; simp only [Pi.add_apply, Pi.one_apply, F]; split <;> simp
+  have hr (x : ℝ) : F 1 0 x ∈ ({0, 1} : Set ℝ) := by
+    simpa only [pair_comm (1 : ℝ) 0] using rangeF 1 0 x
+  refine ⟨F 0 1, F 1 0, fun x => ⟨rangeF 0 1 x, hr x⟩, hsum, fun a b hab => ?_⟩
+  obtain ⟨hf, hF⟩ := integrals_of_cell_image_pair (vals 0 1) hab
+  obtain ⟨hg, hG⟩ := integrals_of_cell_image_pair (f := F 1 0)
+    (fun u v huv => (vals 1 0 u v huv).trans (pair_comm 1 0)) hab
+  have ⟨hl, hlu, hu⟩ := lowerDarbouxIntegral_le_upperDarbouxIntegral_of_bounds
+    (f := (1 : ℝ → ℝ)) (m := 1) (M := 1) hab (fun _ _ => le_rfl) (fun _ _ => le_rfl)
+  rw [one_mul] at hl hu
+  exact ⟨hf, hg, hF, hG, hsum ▸ le_antisymm (hlu.trans hu) hl, hsum ▸ le_antisymm hu (hl.trans hlu)⟩
 
 end MathlibExt.Analysis.Integration

@@ -48,3 +48,32 @@ example (f : ℝ → ℝ) (a b : ℝ) (hba : b < a) :
     riemannIntegral f a b = 0 := by
   let : IsEmpty (Partition a b) := ⟨fun P => (not_le.mpr hba P.a_le_b).elim⟩
   simp [lowerDarbouxIntegral, upperDarbouxIntegral, riemannIntegral, iSup, iInf, Set.range_eq_empty]
+
+-- The same two bounded functions make both inequalities strict, even though their sum
+-- is integrable. Specialize to an interval not based at zero.
+example : ∃ f g : ℝ → ℝ, ¬ RiemannIntegrable f (-1) 2 ∧ ¬ RiemannIntegrable g (-1) 2 ∧
+    RiemannIntegrable (f + g) (-1) 2 ∧
+    lowerDarbouxIntegral f (-1) 2 + lowerDarbouxIntegral g (-1) 2 <
+      lowerDarbouxIntegral (f + g) (-1) 2 ∧
+    upperDarbouxIntegral (f + g) (-1) 2 < upperDarbouxIntegral f (-1) 2 +
+      upperDarbouxIntegral g (-1) 2 := by
+  obtain ⟨f, g, _, hsum, h⟩ := exists_complementary_darboux_addition_example
+  obtain ⟨hf, hg, hF, hG, hL, hU⟩ := h (-1) 2 (by norm_num)
+  refine ⟨f, g, fun z => ?_, fun z => ?_, ?_, ?_, ?_⟩
+  · have he := z.2.2; rw [hf, hF] at he; norm_num at he
+  · have he := z.2.2; rw [hg, hG] at he; norm_num at he
+  · have hb : ∀ x ∈ Icc (-1 : ℝ) 2, (f + g) x = 1 := fun x _ => congrFun hsum x
+    refine ⟨⟨1, ?_⟩, ⟨1, ?_⟩, hL.trans hU.symm⟩ <;>
+      rintro _ ⟨x, hx, rfl⟩ <;> rw [hb x hx]
+  · rw [hf, hg, hL]; norm_num
+  · rw [hF, hG, hU]; norm_num
+
+-- The universal bounds need no integrability assumption and impose no global bound outside [0,1].
+example (f : ℝ → ℝ) (hf : ∀ x ∈ Icc (0 : ℝ) 1, |f x| ≤ 2) :
+    upperDarbouxIntegral (f + id) 0 1 ≤
+      upperDarbouxIntegral f 0 1 + upperDarbouxIntegral id 0 1 := by
+  apply (darbouxIntegral_add_bounds zero_lt_one ?_ ?_ ?_ ?_).2
+  · exact ⟨-2, by rintro _ ⟨x, hx, rfl⟩; exact (abs_le.mp (hf x hx)).1⟩
+  · exact ⟨2, by rintro _ ⟨x, hx, rfl⟩; exact (abs_le.mp (hf x hx)).2⟩
+  · exact ⟨0, by rintro _ ⟨x, hx, rfl⟩; exact hx.1⟩
+  · exact ⟨1, by rintro _ ⟨x, hx, rfl⟩; exact hx.2⟩
