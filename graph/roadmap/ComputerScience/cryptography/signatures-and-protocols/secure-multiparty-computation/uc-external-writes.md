@@ -12,9 +12,13 @@ a session identifier $s$. Extended identities distinguish instances uniquely.
 
 An **external write** requests that a message be appended to one of another
 instance's three communication tapes: input for calls, subroutine output for
-replies, or backdoor for traffic with the adversary. The sender can disclose
-or withhold its extended identity. A control function can change or forbid a
-request. There are two ways to address the recipient:
+replies, or backdoor for traffic with the adversary. The sender specifies in
+its request whether to disclose its extended identity. A control function can
+change or forbid the request. In the UC security experiment, protocol
+instances, including subroutines, must give their own extended identities
+when sending, whereas the adversary must hide its own.
+
+There are two ways to address the recipient:
 
 - A **forced write** names the full extended identity. If it is absent, a new
   instance is created with that identity, running the specified code.
@@ -28,4 +32,4 @@ environment in the UC security experiment.
 
 ## Sources
 
-- Daniel Rausch, Ralf Küsters and Céline Chevalier, [*Embedding the UC Model into the IITM Model*](https://iacr.org/archive/eurocrypt2022/132760323/132760323.pdf), EUROCRYPT 2022, §2.1, pp. 5 to 7 of the IACR copy (machines, external writes and the security experiment).
+- Daniel Rausch, Ralf Küsters and Céline Chevalier, [*Embedding the UC Model into the IITM Model*](https://publ.sec.uni-stuttgart.de/rauschkuesterschevalier-eurocrypt-2022.pdf), EUROCRYPT 2022, §2.1, pp. 5 to 7 of the authors' Stuttgart copy (machines, external writes and the security experiment, including p. 7, n. 5 on the adversary).

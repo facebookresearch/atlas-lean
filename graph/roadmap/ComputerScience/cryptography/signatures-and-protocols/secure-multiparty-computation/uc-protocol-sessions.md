@@ -17,4 +17,4 @@ start with the top-level instances and close the set under the following rules:
 
 ## Sources
 
-- Daniel Rausch, Ralf Küsters and Céline Chevalier, [*Embedding the UC Model into the IITM Model*](https://iacr.org/archive/eurocrypt2022/132760323/132760323.pdf), EUROCRYPT 2022, §2.1, p. 8 of the IACR copy (session definition following Definition 1).
+- Daniel Rausch, Ralf Küsters and Céline Chevalier, [*Embedding the UC Model into the IITM Model*](https://publ.sec.uni-stuttgart.de/rauschkuesterschevalier-eurocrypt-2022.pdf), EUROCRYPT 2022, §2.1, p. 8 of the authors' Stuttgart copy (session definition following Definition 1).

@@ -25,4 +25,4 @@ every run, taking the instances of all sessions of $\rho$ together:
 
 ## Sources
 
-- Daniel Rausch, Ralf Küsters and Céline Chevalier, [*Embedding the UC Model into the IITM Model*](https://iacr.org/archive/eurocrypt2022/132760323/132760323.pdf), EUROCRYPT 2022, §2.1, pp. 7 and 8 of the IACR copy (identity bounds before Definition 1 and compliance before Theorem 1).
+- Daniel Rausch, Ralf Küsters and Céline Chevalier, [*Embedding the UC Model into the IITM Model*](https://publ.sec.uni-stuttgart.de/rauschkuesterschevalier-eurocrypt-2022.pdf), EUROCRYPT 2022, §2.1, pp. 8 to 9 of the authors' Stuttgart copy (identity bounds before Definition 1 and compliance before Theorem 1).
