@@ -8,9 +8,23 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Economics.CumulativeEmissions
 public import Mathlib.Topology.Algebra.Order.Field
+import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Ring
+
+/-!
+# Stationary warming in the cumulative-emissions model
+
+At a stationary point the reduced equation determines the emissions stock. We separate
+that step from the comparative statics of the resulting temperature. The reduction itself
+is a hypothesis, and the stationary point need not be a maximum of the trajectory.
+
+## References
+
+* [S. Dietz and F. Venmans, *Cumulative carbon emissions and economic policy: in search of
+  general principles* (Proposition 1, equation (28), and Table 3)][dietzVenmans2019].
+-/
 
 @[expose] public section
 
@@ -18,9 +32,29 @@ namespace WantedExt.Economics.StationaryPeakWarmingWanted
 
 open MathlibExt.Economics.CumulativeEmissionsWanted
 
+/-- Stationary temperature `ζc/b` before cancelling the abatement-cost slope `ϕ`. -/
 noncomputable def stationaryWarming (ρ n η g ε ζ γ φ ϕ : ℝ) : ℝ :=
   ζ * (effectiveDiscount ρ n η g * φ / ϕ) /
     (ε ^ 2 * ζ ^ 2 * γ / ((ρ - n + ε) * ε * ϕ))
+
+/-- The abatement-cost slope cancels for every positive value, without requiring a sign
+condition on the effective discount rate. -/
+theorem stationaryWarming_eq {ρ n ε ζ γ ϕ : ℝ} (η g φ : ℝ) (hρ : n < ρ)
+    (hε : 0 < ε) (hζ : 0 < ζ) (hγ : 0 < γ) (hϕ : 0 < ϕ) :
+    stationaryWarming ρ n η g ε ζ γ φ ϕ =
+      (ρ - n + ε) / ε * (effectiveDiscount ρ n η g * φ / (ζ * γ)) := by
+  have hd : 0 < ρ - n + ε := add_pos (sub_pos.mpr hρ) hε
+  unfold stationaryWarming
+  field_simp
+
+private theorem delay_limit (ρ n : ℝ) :
+    Filter.Tendsto (fun e : ℝ => (ρ - n + e) / e) Filter.atTop (nhds 1) := by
+  have h : Filter.Tendsto (fun e : ℝ => (ρ - n) / e) Filter.atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop Filter.tendsto_id
+  have hl := h.add_const 1
+  rw [zero_add] at hl
+  refine hl.congr' ((Filter.eventually_gt_atTop (0 : ℝ)).mono fun e he => ?_)
+  simp only [add_div, div_self he.ne']
 
 /-- **Peak warming at the stationary point when warming is linear in cumulative emissions.**
 
@@ -51,10 +85,10 @@ Source: S. Dietz and F. Venmans, "Cumulative carbon emissions and economic
 policy: in search of general principles", Journal of Environmental Economics and
 Management 96:108–129, 2019, https://doi.org/10.1016/j.jeem.2019.04.003;
 Sections 2–3, Proposition 1 (equation (28)), and Table 3. -/
-public theorem_wanted cumulativeEmissions_stationaryPeakWarming
+public theorem cumulativeEmissions_stationaryPeakWarming
     (ε ζ γ φ ϕ n g ρ η : ℝ)
     (hε : 0 < ε) (hζ : 0 < ζ) (hγ : 0 < γ) (hφ : 0 < φ) (hϕ : 0 < ϕ)
-    (hη : 0 < η) (hη1 : η ≠ 1) (hρ : n < ρ)
+    (_hη : 0 < η) (_hη1 : η ≠ 1) (hρ : n < ρ)
     (gtilde ϑ tstar Tstar : ℝ) (S : ℝ → ℝ)
     (hgtilde : gtilde = g) (hϑ : ϑ = 0)
     (hS : HasDerivAt S 0 tstar)
@@ -80,6 +114,39 @@ public theorem_wanted cumulativeEmissions_stationaryPeakWarming
       stationaryWarming ρ n η g ε (r * ζ) γ φ ϕ < Tstar ∧
       stationaryWarming ρ n η g ε ζ (r * γ) φ ϕ < Tstar) ∧
     (∀ e : ℝ, 0 < e → |(ρ - n + e) / e - 1| = (ρ - n) / e) ∧
-    Filter.Tendsto (fun e : ℝ => (ρ - n + e) / e) Filter.atTop (nhds 1)
+    Filter.Tendsto (fun e : ℝ => (ρ - n + e) / e) Filter.atTop (nhds 1) := by
+  have hd : 0 < ρ - n + ε := add_pos (sub_pos.mpr hρ) hε
+  rw [hS'.deriv, hS.deriv, hgtilde, hϑ, add_zero, mul_zero, zero_add] at hReduced
+  have hb : 0 < ε ^ 2 * ζ ^ 2 * γ / ((ρ - n + ε) * ε * ϕ) := by positivity
+  have hs : S tstar = (ρ - n + ε) / ε *
+      (effectiveDiscount ρ n η g * φ / (ζ ^ 2 * γ)) := by
+    apply mul_left_cancel₀ hb.ne'
+    rw [sub_eq_zero.mp hReduced.symm]
+    field_simp
+  have ht : Tstar = ζ * S tstar := by
+    rw [hTemperature, hϑ, add_zero]
+    field_simp
+  have hpeak : Tstar = (ρ - n + ε) / ε *
+      (effectiveDiscount ρ n η g * φ / (ζ * γ)) := by
+    rw [ht, hs]
+    field_simp
+  have scale (r : ℝ) (hr : 0 < r) :
+      stationaryWarming ρ n η g ε ζ γ (r * φ) ϕ = r * Tstar ∧
+      stationaryWarming ρ n η g ε (r * ζ) γ φ ϕ = Tstar / r ∧
+      stationaryWarming ρ n η g ε ζ (r * γ) φ ϕ = Tstar / r := by
+    rw [stationaryWarming_eq η g _ hρ hε hζ hγ hϕ,
+      stationaryWarming_eq η g _ hρ hε (mul_pos hr hζ) hγ hϕ,
+      stationaryWarming_eq η g _ hρ hε hζ (mul_pos hr hγ) hϕ, hpeak]
+    refine ⟨?_, ?_, ?_⟩ <;> field_simp
+  have independent (v : ℝ) (hv : 0 < v) : stationaryWarming ρ n η g ε ζ γ φ v = Tstar :=
+    (stationaryWarming_eq η g φ hρ hε hζ hγ hv).trans hpeak.symm
+  refine ⟨hs, ht, hpeak, independent ϕ hϕ, independent, scale, ?_, ?_, delay_limit ρ n⟩
+  · intro r hr hpos
+    obtain ⟨h₁, h₂, h₃⟩ := scale r (zero_lt_one.trans hr)
+    rw [h₁, h₂, h₃]
+    exact ⟨lt_mul_of_one_lt_left hpos hr, div_lt_self hpos hr, div_lt_self hpos hr⟩
+  · intro e he
+    rw [add_div, div_self he.ne', add_sub_cancel_right,
+      abs_of_pos (div_pos (sub_pos.mpr hρ) he)]
 
 end WantedExt.Economics.StationaryPeakWarmingWanted
