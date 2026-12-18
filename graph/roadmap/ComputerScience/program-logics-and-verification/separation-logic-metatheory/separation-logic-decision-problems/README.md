@@ -8,4 +8,5 @@ Satisfiability, entailment and related decision problems for fragments of separa
 - [Progressing, connected and established entailment problems](progressing-connected-established-entailment.md)
 - [Progressing, left-connected and established entailment is undecidable](left-connected-entailment-undecidable.md)
 - [Satisfiability of Bernays–Schönfinkel–Ramsey separation logic is undecidable](satisfiability-of-bsr-separation-logic.md)
+- [Model checking for $\mathrm{SL}_{\mathbb{N}}$ is decidable](model-checking-for-sl-n-is-decidable.md)
 - [Validity in separation logic with points-to, zero and successor is Π⁰₁-complete](validity-of-points-to-with-successor-is-pi01-complete.md)
