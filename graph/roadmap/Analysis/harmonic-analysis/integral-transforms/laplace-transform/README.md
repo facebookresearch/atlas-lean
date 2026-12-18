@@ -3,6 +3,7 @@
 - [One-period formulas for the Laplace transform](one-period-inputs/README.md)
 - [Convergence of the Laplace transform](laplace-convergent.md)
 - [The one-sided Laplace transform](laplace.md)
+- [Two heat increments detect a critical spectral tail](two-heat-increments-detect-a-critical-spectral-tail.md)
 - [Laplace transform with a given value](has-laplace.md)
 - [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md)
 - [Convergence of the Laplace transform under exponential growth](laplace-convergent-of-is-big-o-exp.md)
