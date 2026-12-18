@@ -26,14 +26,6 @@ in which every product is replaced by its multilinearization, so the Boolean axi
 
 Other sources measure size differently, for example as the bit size of the encodings of the polynomials $r_i p_i$ and $s_j (x_j^2 - x_j)$; a statement that depends on the measure names it.
 
-## Depends on
-
-- [CNF formula](../../propositional-logic/conjunctive-normal-form/cnf.md)
-
-## Proof depends on
-
-None.
-
 ## Sources
 
 - Susanna F. de Rezende, Jakob Nordström, Or Meir, Robert Robere, "Nullstellensatz size-degree trade-offs from reversible pebbling", *34th Computational Complexity Conference (CCC 2019)*, LIPIcs 137, 2019, https://doi.org/10.4230/LIPIcs.CCC.2019.18; numbering of arXiv:2001.02481v1 (Section 2.1, refutation (2.1), size measure (2.2), and the multilinear refutation (2.4)).
