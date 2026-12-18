@@ -14,6 +14,8 @@ public import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.MeasureTheory.Function.Floor
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.Probability.Distributions.Gaussian.Multivariate
+public import Mathlib.Probability.Distributions.Gaussian.Real
 import Mathlib.Algebra.Order.Interval.Set.Group
 import Mathlib.Algebra.Order.ToIntervalMod
 
@@ -24,18 +26,20 @@ A sample of the continuous learning with errors (CLWE) distribution is a Gaussia
 Euclidean space together with the label `z = (γ ⟪y, w⟫ + e) mod 1`, where `w` is a hidden unit
 vector, `γ > 0` a scale and `e` an independent one-dimensional Gaussian of width `β > 0`. The
 decision problem asks to tell independent samples with one uniformly random hidden direction from
-Gaussian points with independent uniform labels in `[0, 1)`.
+Gaussian points with independent uniform labels in `[0, 1)`. Its discrete counterpart, learning
+with errors over `ZMod q`, is in `CSLibExt/Crypto/PublicKey/Assumptions/LWE.lean`.
 
 With `ρ_s(x) = exp(-π ‖x / s‖²)` (`Cslib.Crypto.DiscreteGaussian.gaussianFunction s 0`) and
 `ρ = ρ_1`:
 
 ## Main definitions
 
-* `gaussian E`: the law on a finite-dimensional real inner product space `E` with density `ρ`.
-* `noise β`: the law on `ℝ` with density `ρ_β / β`.
+* `gaussian E`: Mathlib's standard Gaussian on a finite-dimensional real inner product space `E`,
+  scaled by `1 / √(2π)`: the Gaussian of covariance `I / (2π)`.
+* `noise β`: Mathlib's Gaussian on `ℝ` of mean `0` and variance `β² / (2π)`.
 * `clweDistribution w β γ`: the law of `(y, (γ ⟪y, w⟫ + e) mod 1)` for independent `y ∼ gaussian E`
   and `e ∼ noise β`, with the label in `[0, 1)`.
-* `clweDensity w β γ`: its density with respect to Lebesgue measure on `E × ℝ`.
+* `clweDensity w β γ`: its density with respect to Lebesgue measure on `E × ℝ` when `β > 0`.
 * `nullDistribution E`: the law of a Gaussian point with an independent uniform label in `[0, 1)`.
 * `uniformSphere E`: the uniform law on the unit sphere of `E`.
 * `plantedSamples m β γ` and `nullSamples E m`: the laws of `m` samples that the decision problem
@@ -44,11 +48,13 @@ With `ρ_s(x) = exp(-π ‖x / s‖²)` (`Cslib.Crypto.DiscreteGaussian.gaussian
 
 ## Main results
 
+* `gaussian_eq_withDensity` and `noise_eq_withDensity`: `gaussian E` has density `ρ`, and for
+  `β > 0`, `noise β` has density `ρ_β / β`, the source's definitions.
 * `isProbabilityMeasure_gaussian`, `isProbabilityMeasure_noise`,
   `isProbabilityMeasure_clweDistribution`, `isProbabilityMeasure_nullDistribution` and
-  `isProbabilityMeasure_uniformSphere`: these are probability measures (for `β > 0`, and for the
-  sphere when `E` is nontrivial).
-* `clweDistribution_eq_withDensity`: the CLWE distribution has density
+  `isProbabilityMeasure_uniformSphere`: these are probability measures (the last when `E` is
+  nontrivial).
+* `clweDistribution_eq_withDensity`: for `β > 0` the CLWE distribution has density
   `ρ(y) ∑_{k ∈ ℤ} ρ_β(z + k - γ ⟪y, w⟫) / β` at `(y, z)` for `z ∈ [0, 1)`, and `0` elsewhere.
 * `map_clweDistribution`: a linear isometry `R` applied to the points sends the CLWE
   distribution with hidden direction `w` to the one with hidden direction `R w`, and
@@ -61,24 +67,30 @@ With `ρ_s(x) = exp(-π ‖x / s‖²)` (`Cslib.Crypto.DiscreteGaussian.gaussian
 The definitions take any finite-dimensional real inner product space `E` with its Lebesgue
 measure (`ℝⁿ` is `EuclideanSpace ℝ (Fin n)`), any vector `w` and any reals `β` and `γ`; the
 source's setting is a unit vector `w` and `β, γ > 0`, and the results assume only what they need.
-Labels are real numbers in `[0, 1)`, written `Int.fract`, so the distributions are measures on
-`E × ℝ` that give no mass outside `E × [0, 1)`. The uniform law on the sphere normalizes Mathlib's
+Labels are real numbers in `[0, 1)`, written `Int.fract`, following the source's identification
+`𝕋 = ℝ/ℤ = [0, 1)` (§2.2), so the distributions are measures on `E × ℝ` that give no mass outside
+`E × [0, 1)`. The uniform law on the sphere normalizes Mathlib's
 `MeasureTheory.Measure.toSphere` of the Lebesgue measure. The decision problem is recorded by the
 two laws it compares; algorithms, their advantage and the polynomial-time reduction from the
 worst-case problem are not formalized.
 
-For `β > 0`, `noise β` is Mathlib's `ProbabilityTheory.gaussianReal 0 (β² / (2π))`, and
-`gaussian E` is the image of Mathlib's `ProbabilityTheory.stdGaussian E` under `y ↦ y / √(2π)`;
-the tests prove both identities. The definitions keep the source's densities `ρ_β / β` and `ρ`,
-which the density of the CLWE distribution is built from. For `β ≤ 0` the density `ρ_β / β` is
-read as `0` (with `x / 0 = 0`, and negative values replaced by `0`), so `noise β`, the CLWE
-distribution and, for `m ≥ 1`, the planted distribution are zero measures; on `E = {0}` the unit
-sphere is empty and `uniformSphere E` is the zero measure.
+`gaussian` and `noise` are Mathlib's `ProbabilityTheory.stdGaussian` (scaled by `1 / √(2π)`) and
+`ProbabilityTheory.gaussianReal`, so Mathlib's Gaussian API applies to them; the source's
+densities `ρ` and `ρ_β / β` are the theorems `gaussian_eq_withDensity` and
+`noise_eq_withDensity`. For `β = 0` the noise is the Dirac mass at `0` and the CLWE distribution
+is the noiseless one of the source's §6; `β < 0` gives the same laws as `|β|`. On `E = {0}` the
+unit sphere is empty and `uniformSphere E` is the zero measure. On `ℝⁿ`, `gaussian` is also the
+case `v = 1 / (2π)` of `Domains.Biology.StatisticalGenetics.BayesABPriors.segmentGaussian n v`,
+the Gaussian of covariance `v I`, and `MetaMathlibExt.stdGaussian_eq_withDensity` gives the density
+of `stdGaussian` there. `uniformSphere E` normalizes the sphere measure as `main`'s
+`MathlibExt.Probability.FiniteKernelLearner.sphereLaw n` does on the unit sphere of `ℝⁿ`, and the
+mass it gives a measurable set `D` is `main`'s normalized solid angle `MathlibExt.solidAngle D`;
+the tests prove both identities.
 
 ## References
 
-* [J. Bruna, O. Regev, M. J. Song and Y. Tang, *Continuous LWE* (§2.1, §2.3, Definitions 2.18
-  and 2.20, Claim 2.22)][bruna2020continuous]
+* [J. Bruna, O. Regev, M. J. Song and Y. Tang, *Continuous LWE* (§2.1, §2.2, §2.3, §6,
+  Definitions 2.18 and 2.20, Claim 2.22)][bruna2020continuous]
 -/
 
 @[expose] public section
@@ -126,43 +138,44 @@ private theorem lintegral_eq_setLIntegral_tsum {F : ℝ → ℝ≥0∞} (hF : Me
 
 variable (E) in
 /-- **Gaussian distribution of covariance $I / (2\pi)$.** Let $E$ be a finite-dimensional real
-inner product space with its Lebesgue measure, for example $\mathbb{R}^n$, and let
-$\rho(y) = \exp(-\pi \|y\|^2)$. The Gaussian distribution $D_E$ is the measure on $E$ with
-density $\rho$; on $\mathbb{R}^n$ it is the Gaussian of mean $0$ and covariance $I_n / (2\pi)$.
+inner product space, for example $\mathbb{R}^n$. The Gaussian distribution $D_E$ is the image of
+the standard Gaussian measure on $E$, of mean $0$ and covariance the identity, under
+$y \mapsto y / \sqrt{2\pi}$: the Gaussian of mean $0$ and covariance $I / (2\pi)$.
 
 Source: introduced here, as the distribution $D_{\mathbb{R}^n}$ of [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE* (§2.1)][bruna2020continuous], which is defined there on
-$\mathbb{R}^n$. -/
+$\mathbb{R}^n$ by its density $\rho(y) = \exp(-\pi \|y\|^2)$. -/
 noncomputable def gaussian : Measure E :=
-  volume.withDensity fun y => ENNReal.ofReal (gaussianFunction 1 0 y)
+  (ProbabilityTheory.stdGaussian E).map fun y => (Real.sqrt (2 * Real.pi))⁻¹ • y
 
-/-- **One-dimensional Gaussian of width $\beta$.** For a real $\beta$, with
-$\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$, the distribution $D_{\mathbb{R}, \beta}$ is the measure
-on $\mathbb{R}$ with density $\rho_\beta(x) / \beta$; for $\beta > 0$ it is the Gaussian of mean
-$0$ and variance $\beta^2 / (2\pi)$. For $\beta \le 0$ the density is read as $0$ (with
-$x / 0 = 0$, and negative values replaced by $0$), so $D_{\mathbb{R}, \beta}$ is the zero measure.
+/-- **One-dimensional Gaussian of width $\beta$.** For a real $\beta$, the distribution
+$D_{\mathbb{R}, \beta}$ is the Gaussian measure on $\mathbb{R}$ of mean $0$ and variance
+$\beta^2 / (2\pi)$. For $\beta = 0$ the variance is $0$ and it is the Dirac mass at $0$; $\beta$
+and $-\beta$ give the same measure.
 
 Source: introduced here, as the distribution $D_{\mathbb{R}, \beta}$ of [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE* (§2.1)][bruna2020continuous], which is defined there for
-$\beta > 0$. -/
+$\beta > 0$ by its density $\rho_\beta(x) / \beta$ with $\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$;
+$\beta = 0$ is the noiseless case of [J. Bruna, O. Regev, M. J. Song and Y. Tang, *Continuous
+LWE* (§6)][bruna2020continuous]. -/
 noncomputable def noise (β : ℝ) : Measure ℝ :=
-  volume.withDensity fun x => ENNReal.ofReal (gaussianFunction β 0 x / β)
+  ProbabilityTheory.gaussianReal 0 (β ^ 2 / (2 * Real.pi)).toNNReal
 
-/-- **CLWE distribution.** Let $E$ be a finite-dimensional real inner product space with its
-Lebesgue measure, let $w \in E$ and let $\beta, \gamma$ be real. With
-$\rho(y) = \exp(-\pi \|y\|^2)$ and $\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$, let $D_E$ be the
-measure on $E$ with density $\rho$ and $D_{\mathbb{R}, \beta}$ the measure on $\mathbb{R}$ with
-density $\rho_\beta(x) / \beta$. The CLWE distribution $A_{w, \beta, \gamma}$ is the law of
-$(y, z)$ with $z = (\gamma \langle y, w \rangle + e) \bmod 1 \in [0, 1)$, where $(y, e)$ has law
-$D_E \otimes D_{\mathbb{R}, \beta}$: the image of that product measure under
+/-- **CLWE distribution.** Let $E$ be a finite-dimensional real inner product space, let
+$w \in E$ and let $\beta, \gamma$ be real. Let $D_E$ be the Gaussian measure on $E$ of mean $0$
+and covariance $I / (2\pi)$ and $D_{\mathbb{R}, \beta}$ the Gaussian measure on $\mathbb{R}$ of
+mean $0$ and variance $\beta^2 / (2\pi)$. The CLWE distribution $A_{w, \beta, \gamma}$ is the
+law of $(y, z)$ with $z = (\gamma \langle y, w \rangle + e) \bmod 1 \in [0, 1)$, where $(y, e)$
+has law $D_E \otimes D_{\mathbb{R}, \beta}$: the image of that product measure under
 $(y, e) \mapsto (y, (\gamma \langle y, w \rangle + e) \bmod 1)$, a measure on
-$E \times \mathbb{R}$ that gives no mass outside $E \times [0, 1)$. For $\beta \le 0$, where
-the density $\rho_\beta(x) / \beta$ is read as $0$ and $D_{\mathbb{R}, \beta}$ is the zero measure,
-it is the zero measure.
+$E \times \mathbb{R}$ that gives no mass outside $E \times [0, 1)$. For $\beta = 0$, where
+$e = 0$, it is the law of $(y, \gamma \langle y, w \rangle \bmod 1)$.
 
 Source: introduced here, as the CLWE distribution of [J. Bruna, O. Regev, M. J. Song and
 Y. Tang, *Continuous LWE* (Definition 2.18)][bruna2020continuous], which is defined there on
-$\mathbb{R}^n$ for a unit vector $w$ and $\beta, \gamma > 0$. -/
+$\mathbb{R}^n$ for a unit vector $w$ and $\beta, \gamma > 0$; $\beta = 0$ is the noiseless CLWE
+distribution of [J. Bruna, O. Regev, M. J. Song and Y. Tang, *Continuous LWE*
+(§6)][bruna2020continuous]. -/
 noncomputable def clweDistribution (w : E) (β γ : ℝ) : Measure (E × ℝ) :=
   ((gaussian E).prod (noise β)).map fun p => (p.1, Int.fract (γ * ⟪p.1, w⟫ + p.2))
 
@@ -186,9 +199,9 @@ noncomputable def clweDensity (w : E) (β γ : ℝ) : E × ℝ → ℝ≥0∞ :=
 
 variable (E) in
 /-- **Null distribution of decision CLWE.** Let $E$ be a finite-dimensional real inner product
-space with its Lebesgue measure and let $D_E$ be the measure on $E$ with density
-$\rho(y) = \exp(-\pi \|y\|^2)$. The null distribution is $D_E \otimes U$, where $U$ is the
-uniform distribution on $[0, 1)$, the Lebesgue measure restricted to $[0, 1)$.
+space with its Lebesgue measure and let $D_E$ be the Gaussian measure on $E$ of mean $0$ and
+covariance $I / (2\pi)$. The null distribution is $D_E \otimes U$, where $U$ is the uniform
+distribution on $[0, 1)$, the Lebesgue measure restricted to $[0, 1)$.
 
 Source: introduced here, as the distribution $D_{\mathbb{R}^n} \times U$ of [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE* (Definition 2.20)][bruna2020continuous], which is
@@ -211,17 +224,14 @@ noncomputable def uniformSphere : Measure E :=
   ((volume : Measure E).toSphere univ)⁻¹ • ((volume : Measure E).toSphere).map Subtype.val
 
 /-- **Planted distribution of decision CLWE.** Let $E$ be a finite-dimensional real inner
-product space, let $m \in \mathbb{N}$ and let $\beta, \gamma$ be real. With
-$\rho(y) = \exp(-\pi \|y\|^2)$ and $\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$, let $D_E$ be the
-measure on $E$ with density $\rho$, $D_{\mathbb{R}, \beta}$ the measure on $\mathbb{R}$ with
-density $\rho_\beta(x) / \beta$, and $\sigma$ the uniform distribution on the unit sphere of $E$.
-The planted distribution is the law of the $m$ samples
+product space, let $m \in \mathbb{N}$ and let $\beta, \gamma$ be real. Let $D_E$ be the Gaussian
+measure on $E$ of mean $0$ and covariance $I / (2\pi)$, $D_{\mathbb{R}, \beta}$ the Gaussian
+measure on $\mathbb{R}$ of mean $0$ and variance $\beta^2 / (2\pi)$, and $\sigma$ the uniform
+distribution on the unit sphere of $E$. The planted distribution is the law of the $m$ samples
 $(y_i, (\gamma \langle y_i, w \rangle + e_i) \bmod 1)$, $i < m$, where $w$ has law $\sigma$ and is
 the same for all samples, and the pairs $(y_i, e_i)$ have law $D_E \otimes D_{\mathbb{R}, \beta}$,
-independently of each other and of $w$. For $\beta \le 0$, where the density
-$\rho_\beta(x) / \beta$ is read as $0$ and $D_{\mathbb{R}, \beta}$ is the zero measure, it is the
-zero measure when $m \ge 1$; when $E = \{0\}$, where $\sigma$ is the zero measure, it is the zero
-measure.
+independently of each other and of $w$. When $E = \{0\}$, where $\sigma$ is the zero measure, it
+is the zero measure.
 
 Source: introduced here, as the first distribution of the decision problem
 $\mathrm{CLWE}_{\beta, \gamma}$ of [J. Bruna, O. Regev, M. J. Song and Y. Tang, *Continuous LWE*
@@ -233,14 +243,9 @@ noncomputable def plantedSamples (m : ℕ) (β γ : ℝ) : Measure (Fin m → E 
 
 variable (E) in
 /-- **Null samples of decision CLWE.** Let $E$ be a finite-dimensional real inner product space
-and let $m \in \mathbb{N}$. With $D_E$ the measure on $E$ with density
-$\rho(y) = \exp(-\pi \|y\|^2)$ and $U$ the uniform distribution on $[0, 1)$, the null samples
-are $m$ independent samples of $D_E \otimes U$: the law $(D_E \otimes U)^{\otimes m}$. The
-decision problem $\mathrm{CLWE}_{\beta, \gamma}$ with $m$ samples asks to tell this law from the
-planted distribution, $m$ samples $(y_i, (\gamma \langle y_i, w \rangle + e_i) \bmod 1)$ with one
-unit vector $w$, drawn from the uniform distribution on the sphere and shared by all samples,
-independent $y_i$ of law $D_E$ and independent $e_i$ of density $\rho_\beta(x) / \beta$, where
-$\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$ and $\beta > 0$.
+and let $m \in \mathbb{N}$. With $D_E$ the Gaussian measure on $E$ of mean $0$ and covariance
+$I / (2\pi)$ and $U$ the uniform distribution on $[0, 1)$, the null samples are $m$ independent
+samples of $D_E \otimes U$: the law $(D_E \otimes U)^{\otimes m}$.
 
 Source: introduced here, as the second distribution of the decision problem
 $\mathrm{CLWE}_{\beta, \gamma}$ of [J. Bruna, O. Regev, M. J. Song and Y. Tang, *Continuous LWE*
@@ -248,57 +253,111 @@ $\mathrm{CLWE}_{\beta, \gamma}$ of [J. Bruna, O. Regev, M. J. Song and Y. Tang, 
 noncomputable def nullSamples (m : ℕ) : Measure (Fin m → E × ℝ) :=
   Measure.pi fun _ : Fin m => nullDistribution E
 
-/-- **The noise measure is s-finite.** For every real $\beta$, the measure on $\mathbb{R}$ with
-density $\rho_\beta(x) / \beta$, where $\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$, is s-finite: a
-countable sum of finite measures.
+/-- **The Gaussian has density $\rho$.** Let $E$ be a finite-dimensional real inner product space
+with its Lebesgue measure. The Gaussian distribution $D_E$, the image of the standard Gaussian
+measure on $E$ under $y \mapsto y / \sqrt{2\pi}$, has the density $\rho(y) = \exp(-\pi \|y\|^2)$
+with respect to the Lebesgue measure.
 
-Source: derived here. -/
-instance sFinite_noise (β : ℝ) : SFinite (noise β) := by
-  unfold noise
-  infer_instance
+Source: derived here, for the distribution $D_{\mathbb{R}^n}$ of [J. Bruna, O. Regev,
+M. J. Song and Y. Tang, *Continuous LWE* (§2.1)][bruna2020continuous], which is defined there by
+this density. -/
+theorem gaussian_eq_withDensity :
+    gaussian E = volume.withDensity fun y => ENNReal.ofReal (gaussianFunction 1 0 y) := by
+  have hmeas : Measurable fun y : E => ENNReal.ofReal (gaussianFunction 1 0 y) :=
+    ENNReal.measurable_ofReal.comp (continuous_gaussianFunction 1 0).measurable
+  have hdens : IsProbabilityMeasure
+      ((volume : Measure E).withDensity fun y => ENNReal.ofReal (gaussianFunction 1 0 y)) := by
+    constructor
+    have hint : ∫ y : E, Real.exp (-Real.pi * ‖y‖ ^ 2) = 1 := by
+      rw [GaussianFourier.integral_rexp_neg_mul_sq_norm Real.pi_pos, div_self Real.pi_ne_zero,
+        Real.one_rpow]
+    have hi : Integrable (fun y : E => Real.exp (-Real.pi * ‖y‖ ^ 2)) :=
+      .of_integral_ne_zero (by rw [hint]; exact one_ne_zero)
+    have hfun : ∀ y : E, gaussianFunction 1 0 y = Real.exp (-Real.pi * ‖y‖ ^ 2) := fun y => by
+      simp [gaussianFunction]
+    rw [withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
+    simp_rw [hfun]
+    rw [← ofReal_integral_eq_lintegral_ofReal hi
+        (Filter.Eventually.of_forall fun _ => (Real.exp_pos _).le), hint, ENNReal.ofReal_one]
+  have hmap : IsProbabilityMeasure ((ProbabilityTheory.stdGaussian E).map
+      fun y => (Real.sqrt (2 * Real.pi))⁻¹ • y) :=
+    (Measure.isProbabilityMeasure_map_iff (by fun_prop)).2 inferInstance
+  rw [gaussian]
+  refine Measure.ext_of_charFun (funext fun t => ?_)
+  rw [charFun_map_smul, ProbabilityTheory.charFun_stdGaussian, charFun_apply,
+    integral_withDensity_eq_integral_toReal_smul hmeas (by simp)]
+  have hint : ∀ y : E,
+      (ENNReal.ofReal (gaussianFunction 1 0 y)).toReal • Complex.exp (⟪y, t⟫ * Complex.I) =
+        Complex.exp (-(Real.pi : ℂ) * ‖y‖ ^ 2 + Complex.I * ⟪t, y⟫) := by
+    intro y
+    rw [gaussianFunction, ENNReal.toReal_ofReal (Real.exp_pos _).le, Complex.real_smul,
+      Complex.ofReal_exp, ← Complex.exp_add, real_inner_comm, sub_zero]
+    congr 1
+    push_cast
+    ring
+  simp_rw [hint]
+  rw [GaussianFourier.integral_cexp_neg_mul_sq_norm_add (by simpa using Real.pi_pos)]
+  have hpi : (Real.pi : ℂ) ≠ 0 := by exact_mod_cast Real.pi_ne_zero
+  rw [div_self hpi, Complex.one_cpow, one_mul]
+  congr 1
+  have hr : ‖(Real.sqrt (2 * Real.pi))⁻¹ • t‖ ^ 2 = ‖t‖ ^ 2 / (2 * Real.pi) := by
+    rw [norm_smul, mul_pow, norm_inv, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _),
+      inv_pow, Real.sq_sqrt (by positivity)]
+    ring
+  have hr' : ((‖(Real.sqrt (2 * Real.pi))⁻¹ • t‖ : ℝ) : ℂ) ^ 2 =
+      ((‖t‖ ^ 2 / (2 * Real.pi) : ℝ) : ℂ) := by
+    rw [← Complex.ofReal_pow, hr]
+  rw [Complex.I_sq, hr']
+  push_cast
+  field_simp
+  ring
 
-/-- **The Gaussian is a probability measure.** Let $E$ be a finite-dimensional real inner
-product space with its Lebesgue measure. The measure on $E$ with density
-$\rho(y) = \exp(-\pi \|y\|^2)$ has total mass $\int_E \rho = 1$.
+/-- **The noise has density $\rho_\beta / \beta$.** Let $\beta > 0$ and
+$\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$. The Gaussian measure $D_{\mathbb{R}, \beta}$ on
+$\mathbb{R}$ of mean $0$ and variance $\beta^2 / (2\pi)$ has the density $\rho_\beta(x) / \beta$
+with respect to the Lebesgue measure.
+
+Source: derived here, for the distribution $D_{\mathbb{R}, \beta}$ of [J. Bruna, O. Regev,
+M. J. Song and Y. Tang, *Continuous LWE* (§2.1)][bruna2020continuous], which is defined there by
+this density. -/
+theorem noise_eq_withDensity {β : ℝ} (hβ : 0 < β) :
+    noise β = volume.withDensity fun x => ENNReal.ofReal (gaussianFunction β 0 x / β) := by
+  have hpos : 0 < β ^ 2 / (2 * Real.pi) := by positivity
+  have hv : (β ^ 2 / (2 * Real.pi)).toNNReal ≠ 0 := by
+    rw [Ne, Real.toNNReal_eq_zero, not_le]
+    exact hpos
+  symm
+  rw [noise, ProbabilityTheory.gaussianReal_of_var_ne_zero _ hv,
+    ProbabilityTheory.gaussianPDF_def]
+  congr 1
+  funext x
+  congr 1
+  rw [ProbabilityTheory.gaussianPDFReal, Real.coe_toNNReal _ hpos.le]
+  simp only [gaussianFunction, sub_zero, Real.norm_eq_abs, sq_abs]
+  have hs : Real.sqrt (2 * Real.pi * (β ^ 2 / (2 * Real.pi))) = β := by
+    rw [show 2 * Real.pi * (β ^ 2 / (2 * Real.pi)) = β ^ 2 by field_simp]
+    exact Real.sqrt_sq hβ.le
+  rw [hs, div_eq_inv_mul]
+  congr 2
+  field_simp
+
+/-- **The Gaussian is a probability measure.** Let $E$ be a finite-dimensional real inner product
+space. The Gaussian measure on $E$ of mean $0$ and covariance $I / (2\pi)$ has total mass $1$.
 
 Source: derived here, for the distribution $D_{\mathbb{R}^n}$ of [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE* (§2.1)][bruna2020continuous]. -/
 instance isProbabilityMeasure_gaussian : IsProbabilityMeasure (gaussian E) := by
-  constructor
-  have hint : ∫ y : E, Real.exp (-Real.pi * ‖y‖ ^ 2) = 1 := by
-    rw [GaussianFourier.integral_rexp_neg_mul_sq_norm Real.pi_pos, div_self Real.pi_ne_zero,
-      Real.one_rpow]
-  have hi : Integrable (fun y : E => Real.exp (-Real.pi * ‖y‖ ^ 2)) :=
-    .of_integral_ne_zero (by rw [hint]; exact one_ne_zero)
-  have hfun : ∀ y : E, gaussianFunction 1 0 y = Real.exp (-Real.pi * ‖y‖ ^ 2) := fun y => by
-    simp [gaussianFunction]
-  rw [gaussian, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ]
-  simp_rw [hfun]
-  rw [← ofReal_integral_eq_lintegral_ofReal hi
-      (Filter.Eventually.of_forall fun _ => (Real.exp_pos _).le), hint, ENNReal.ofReal_one]
+  unfold gaussian
+  exact (Measure.isProbabilityMeasure_map_iff (by fun_prop)).2 inferInstance
 
-/-- **The noise is a probability measure.** Let $\beta > 0$ and
-$\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$. The measure on $\mathbb{R}$ with density
-$\rho_\beta(x) / \beta$ has total mass $\int_{\mathbb{R}} \rho_\beta(x) / \beta \, dx = 1$.
+/-- **The noise is a probability measure.** For every real $\beta$, the Gaussian measure on
+$\mathbb{R}$ of mean $0$ and variance $\beta^2 / (2\pi)$ has total mass $1$.
 
 Source: derived here, for the distribution $D_{\mathbb{R}, \beta}$ of [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE* (§2.1)][bruna2020continuous]. -/
-theorem isProbabilityMeasure_noise {β : ℝ} (hβ : 0 < β) : IsProbabilityMeasure (noise β) := by
-  constructor
-  have hfun : (fun x : ℝ => gaussianFunction β 0 x / β) =
-      fun x => β⁻¹ * Real.exp (-(Real.pi / β ^ 2) * x ^ 2) := by
-    funext x
-    simp [gaussianFunction, Real.norm_eq_abs, sq_abs]
-    ring_nf
-  have hint : ∫ x : ℝ, gaussianFunction β 0 x / β = 1 := by
-    have h2 : Real.pi / (Real.pi / β ^ 2) = β ^ 2 := by field_simp
-    rw [hfun, integral_const_mul, integral_gaussian, h2, Real.sqrt_sq hβ.le,
-      inv_mul_cancel₀ hβ.ne']
-  have hi : Integrable (fun x : ℝ => gaussianFunction β 0 x / β) :=
-    .of_integral_ne_zero (by rw [hint]; exact one_ne_zero)
-  rw [noise, withDensity_apply _ MeasurableSet.univ, Measure.restrict_univ,
-    ← ofReal_integral_eq_lintegral_ofReal hi (Filter.Eventually.of_forall fun x =>
-      div_nonneg (Real.exp_pos _).le hβ.le), hint, ENNReal.ofReal_one]
+instance isProbabilityMeasure_noise (β : ℝ) : IsProbabilityMeasure (noise β) := by
+  unfold noise
+  infer_instance
 
 omit [FiniteDimensional ℝ E] in
 /-- The map `(y, e) ↦ (y, (γ ⟪y, w⟫ + e) mod 1)` is measurable. -/
@@ -309,18 +368,16 @@ private theorem measurable_clweMap (w : E) (γ : ℝ) :
     continuous_snd).measurable
 
 /-- **The CLWE distribution is a probability measure.** Let $E$ be a finite-dimensional real
-inner product space, let $w \in E$, $\beta > 0$ and $\gamma$ real. With
-$\rho(y) = \exp(-\pi \|y\|^2)$ and $\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$, the law of
+inner product space, let $w \in E$ and let $\beta, \gamma$ be real. The law of
 $(y, (\gamma \langle y, w \rangle + e) \bmod 1)$, where $(y, e)$ has law
-$D_E \otimes D_{\mathbb{R}, \beta}$ with $D_E$ of density $\rho$ on $E$ and
-$D_{\mathbb{R}, \beta}$ of density $\rho_\beta(x) / \beta$ on $\mathbb{R}$, is a probability
-measure.
+$D_E \otimes D_{\mathbb{R}, \beta}$, with $D_E$ the Gaussian measure on $E$ of mean $0$ and
+covariance $I / (2\pi)$ and $D_{\mathbb{R}, \beta}$ the Gaussian measure on $\mathbb{R}$ of mean
+$0$ and variance $\beta^2 / (2\pi)$, is a probability measure.
 
 Source: derived here, for the CLWE distribution of [J. Bruna, O. Regev, M. J. Song and Y. Tang,
 *Continuous LWE* (Definition 2.18)][bruna2020continuous]. -/
-theorem isProbabilityMeasure_clweDistribution (w : E) {β : ℝ} (hβ : 0 < β) (γ : ℝ) :
+instance isProbabilityMeasure_clweDistribution (w : E) (β γ : ℝ) :
     IsProbabilityMeasure (clweDistribution w β γ) := by
-  have := isProbabilityMeasure_noise hβ
   unfold clweDistribution
   infer_instance
 
@@ -365,7 +422,8 @@ theorem uniformSphere_compl_sphere : uniformSphere E (Metric.sphere (0 : E) 1)�
   simp
 
 /-- A lower integral against the noise, through the label map, as an integral over `[0, 1)`. -/
-private theorem noise_preimage_fract {β : ℝ} (μ : ℝ) {T : Set ℝ} (hT : MeasurableSet T) :
+private theorem noise_preimage_fract {β : ℝ} (hβ : 0 < β) (μ : ℝ) {T : Set ℝ}
+    (hT : MeasurableSet T) :
     noise β ((fun e => Int.fract (μ + e)) ⁻¹' T) =
       ∫⁻ z in Ico (0 : ℝ) 1, T.indicator 1 z *
         ∑' k : ℤ, ENNReal.ofReal (gaussianFunction β 0 (z + k - μ) / β) := by
@@ -378,7 +436,7 @@ private theorem noise_preimage_fract {β : ℝ} (μ : ℝ) {T : Set ℝ} (hT : M
   have hFm : Measurable F :=
     (hρm.comp (measurable_id.sub_const μ)).mul
       ((measurable_const.indicator hT).comp measurable_fract)
-  rw [noise, withDensity_apply _ (hmeas hT), ← lintegral_indicator (hmeas hT)]
+  rw [noise_eq_withDensity hβ, withDensity_apply _ (hmeas hT), ← lintegral_indicator (hmeas hT)]
   have h1 : (fun e => ((fun e => Int.fract (μ + e)) ⁻¹' T).indicator ρ' e) =
       fun e => F (μ + e) := by
     funext e
@@ -393,23 +451,23 @@ private theorem noise_preimage_fract {β : ℝ} (μ : ℝ) {T : Set ℝ} (hT : M
   rw [Int.fract_add_intCast, Int.fract_eq_self.mpr ⟨hz.1, hz.2⟩, mul_comm]
 
 /-- **Density of the CLWE distribution.** Let $E$ be a finite-dimensional real inner product
-space with its Lebesgue measure, let $w \in E$ and let $\beta, \gamma$ be real. With
+space with its Lebesgue measure, let $w \in E$, $\beta > 0$ and $\gamma$ real. With
 $\rho(y) = \exp(-\pi \|y\|^2)$ and $\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$, let $D_E$ be the
-measure on $E$ with density $\rho$ and $D_{\mathbb{R}, \beta}$ the measure on $\mathbb{R}$ with
-density $\rho_\beta(x) / \beta$. Then the law of $(y, (\gamma \langle y, w \rangle + e) \bmod 1)$,
-where $(y, e)$ has law $D_E \otimes D_{\mathbb{R}, \beta}$, has the density
+Gaussian measure on $E$ of mean $0$ and covariance $I / (2\pi)$ and $D_{\mathbb{R}, \beta}$ the
+Gaussian measure on $\mathbb{R}$ of mean $0$ and variance $\beta^2 / (2\pi)$. Then the law of
+$(y, (\gamma \langle y, w \rangle + e) \bmod 1)$, where $(y, e)$ has law
+$D_E \otimes D_{\mathbb{R}, \beta}$, has the density
 
 $$f(y, z) = \rho(y) \sum_{k \in \mathbb{Z}} \frac{\rho_\beta(z + k - \gamma \langle y, w \rangle)}
 {\beta}$$
 
 for $z \in [0, 1)$, and $0$ for other $z$, with respect to the Lebesgue measure on
-$E \times \mathbb{R}$. For $\beta \le 0$, where $\rho_\beta(x) / \beta$ is read as $0$ (with
-$x / 0 = 0$, and negative values replaced by $0$), both the law and the density are $0$.
+$E \times \mathbb{R}$.
 
 Source: derived here, for the density of the CLWE distribution in [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE* (Definition 2.18)][bruna2020continuous], which gives it
 there up to a constant factor. -/
-theorem clweDistribution_eq_withDensity (w : E) (β γ : ℝ) :
+theorem clweDistribution_eq_withDensity (w : E) {β : ℝ} (hβ : 0 < β) (γ : ℝ) :
     clweDistribution w β γ = (volume : Measure (E × ℝ)).withDensity (clweDensity w β γ) := by
   ext S hS
   set ρ' : E → ℝ≥0∞ := fun y => ENNReal.ofReal (gaussianFunction 1 0 y) with hρ'
@@ -438,10 +496,10 @@ theorem clweDistribution_eq_withDensity (w : E) (β γ : ℝ) :
       have hpre : Prod.mk y ⁻¹'
           ((fun p : E × ℝ => (p.1, Int.fract (γ * ⟪p.1, w⟫ + p.2))) ⁻¹' S) =
           (fun e => Int.fract (γ * ⟪y, w⟫ + e)) ⁻¹' (Prod.mk y ⁻¹' S) := rfl
-      rw [hpre, noise_preimage_fract _ (measurable_prodMk_left hS)]
+      rw [hpre, noise_preimage_fract hβ _ (measurable_prodMk_left hS)]
       rfl
     simp only [hinner]
-    rw [gaussian, lintegral_withDensity_eq_lintegral_mul _ hρm
+    rw [gaussian_eq_withDensity, lintegral_withDensity_eq_lintegral_mul _ hρm
       (hG.lintegral_prod_right' (ν := volume.restrict (Ico (0 : ℝ) 1)))]
     rfl
   have hR : (volume : Measure (E × ℝ)).withDensity (clweDensity w β γ) S =
@@ -460,31 +518,27 @@ theorem clweDistribution_eq_withDensity (w : E) (β γ : ℝ) :
   rw [hL, hR]
 
 /-- **Rotations preserve the Gaussian.** Let $E$ be a finite-dimensional real inner product space
-with its Lebesgue measure and $R : E \to E$ a linear isometry onto $E$. The image under $R$ of
-the measure on $E$ with density $\rho(y) = \exp(-\pi \|y\|^2)$ is that measure itself.
+and $R : E \to E$ a linear isometry onto $E$. The image under $R$ of the Gaussian measure on $E$
+of mean $0$ and covariance $I / (2\pi)$ is that measure itself.
 
 Source: derived here, for the distribution $D_{\mathbb{R}^n}$ of [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE* (Claim 2.22)][bruna2020continuous]. -/
 theorem map_gaussian (R : E ≃ₗᵢ[ℝ] E) : (gaussian E).map R = gaussian E := by
-  ext T hT
   have hRm : Measurable R := R.continuous.measurable
-  set ρ' : E → ℝ≥0∞ := fun y => ENNReal.ofReal (gaussianFunction 1 0 y) with hρ'
-  have hρm : Measurable ρ' :=
-    ENNReal.measurable_ofReal.comp (continuous_gaussianFunction 1 0).measurable
-  rw [Measure.map_apply hRm hT, gaussian, withDensity_apply _ (hRm hT), withDensity_apply _ hT,
-    ← lintegral_indicator (hRm hT), ← lintegral_indicator hT,
-    ← R.measurePreserving.lintegral_comp (hρm.indicator hT)]
-  congr 1
-  funext y
-  by_cases hy : R y ∈ T <;> simp [hy, hρ', gaussianFunction]
+  have hsm : Measurable fun y : E => (Real.sqrt (2 * Real.pi))⁻¹ • y := by fun_prop
+  have hcomm : (R ∘ fun y : E => (Real.sqrt (2 * Real.pi))⁻¹ • y) =
+      (fun y : E => (Real.sqrt (2 * Real.pi))⁻¹ • y) ∘ R := by
+    funext y
+    simp
+  rw [gaussian, Measure.map_map hRm hsm, hcomm, ← Measure.map_map hsm hRm,
+    ProbabilityTheory.stdGaussian_map]
 
 /-- **A rotation turns the hidden direction.** Let $E$ be a finite-dimensional real inner product
 space, let $w \in E$, let $\beta, \gamma$ be real and let $R : E \to E$ be a linear isometry onto
-$E$. With $\rho(y) = \exp(-\pi \|y\|^2)$ and $\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$, let
-$A_{w, \beta, \gamma}$ be the law of $(y, (\gamma \langle y, w \rangle + e) \bmod 1)$, where
-$(y, e)$ has law $D_E \otimes D_{\mathbb{R}, \beta}$ with $D_E$ of density $\rho$ on $E$ and
-$D_{\mathbb{R}, \beta}$ of density $\rho_\beta(x) / \beta$ on $\mathbb{R}$, read as $0$ for
-$\beta \le 0$, where both laws below are the zero measure. Then the image of
+$E$. Let $A_{w, \beta, \gamma}$ be the law of $(y, (\gamma \langle y, w \rangle + e) \bmod 1)$,
+where $(y, e)$ has law $D_E \otimes D_{\mathbb{R}, \beta}$, with $D_E$ the Gaussian measure on
+$E$ of mean $0$ and covariance $I / (2\pi)$ and $D_{\mathbb{R}, \beta}$ the Gaussian measure on
+$\mathbb{R}$ of mean $0$ and variance $\beta^2 / (2\pi)$. Then the image of
 $A_{w, \beta, \gamma}$ under $(y, z) \mapsto (R y, z)$ is $A_{R w, \beta, \gamma}$.
 
 Source: derived here, for the reduction in the proof of Claim 2.22 of [J. Bruna, O. Regev,
@@ -503,8 +557,8 @@ theorem map_clweDistribution (R : E ≃ₗᵢ[ℝ] E) (w : E) (β γ : ℝ) :
 
 /-- **A rotation leaves the null distribution unchanged.** Let $E$ be a finite-dimensional real
 inner product space and $R : E \to E$ a linear isometry onto $E$. The image of $D_E \otimes U$,
-where $D_E$ has density $\rho(y) = \exp(-\pi \|y\|^2)$ on $E$ and $U$ is the uniform distribution
-on $[0, 1)$, under $(y, z) \mapsto (R y, z)$ is $D_E \otimes U$.
+where $D_E$ is the Gaussian measure on $E$ of mean $0$ and covariance $I / (2\pi)$ and $U$ is the
+uniform distribution on $[0, 1)$, under $(y, z) \mapsto (R y, z)$ is $D_E \otimes U$.
 
 Source: derived here, for the reduction in the proof of Claim 2.22 of [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE*][bruna2020continuous]. -/
@@ -525,13 +579,13 @@ private theorem measurable_plantedMap (m : ℕ) (γ : ℝ) :
     (continuous_snd.comp hc)).measurable
 
 /-- **The planted distribution averages over the hidden direction.** Let $E$ be a
-finite-dimensional real inner product space, let $m \in \mathbb{N}$, $\beta > 0$ and $\gamma$
-real, and let $\sigma$ be the uniform distribution on the unit sphere of $E$. With
-$\rho(y) = \exp(-\pi \|y\|^2)$ and $\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$, let
-$A_{w, \beta, \gamma}$ be the law of $(y, (\gamma \langle y, w \rangle + e) \bmod 1)$, where
-$(y, e)$ has law $D_E \otimes D_{\mathbb{R}, \beta}$ with $D_E$ of density $\rho$ on $E$ and
-$D_{\mathbb{R}, \beta}$ of density $\rho_\beta(x) / \beta$ on $\mathbb{R}$. Then for every
-measurable set $S$ of $m$-tuples of samples, the planted distribution, the law of the samples
+finite-dimensional real inner product space, let $m \in \mathbb{N}$ and $\beta, \gamma$ real, and
+let $\sigma$ be the uniform distribution on the unit sphere of $E$. Let $A_{w, \beta, \gamma}$ be
+the law of $(y, (\gamma \langle y, w \rangle + e) \bmod 1)$, where $(y, e)$ has law
+$D_E \otimes D_{\mathbb{R}, \beta}$, with $D_E$ the Gaussian measure on $E$ of mean $0$ and
+covariance $I / (2\pi)$ and $D_{\mathbb{R}, \beta}$ the Gaussian measure on $\mathbb{R}$ of mean
+$0$ and variance $\beta^2 / (2\pi)$. Then for every measurable set $S$ of $m$-tuples of samples,
+the planted distribution, the law of the samples
 $(y_i, (\gamma \langle y_i, w \rangle + e_i) \bmod 1)$ with $w \sim \sigma$ the same for all
 samples and independent pairs $(y_i, e_i)$ of law $D_E \otimes D_{\mathbb{R}, \beta}$, gives $S$
 the mass
@@ -540,16 +594,14 @@ $$\int A_{w, \beta, \gamma}^{\otimes m}(S) \, d\sigma(w).$$
 
 Source: derived here, for the decision problem of [J. Bruna, O. Regev, M. J. Song and Y. Tang,
 *Continuous LWE* (Definition 2.20)][bruna2020continuous]. -/
-theorem plantedSamples_apply (m : ℕ) {β : ℝ} (hβ : 0 < β) (γ : ℝ) {S : Set (Fin m → E × ℝ)}
+theorem plantedSamples_apply (m : ℕ) (β γ : ℝ) {S : Set (Fin m → E × ℝ)}
     (hS : MeasurableSet S) :
     plantedSamples m β γ S =
       ∫⁻ w, Measure.pi (fun _ : Fin m => clweDistribution w β γ) S ∂(uniformSphere E) := by
-  have := isProbabilityMeasure_noise hβ
   rw [plantedSamples, Measure.map_apply (measurable_plantedMap m γ) hS,
     Measure.prod_apply (measurable_plantedMap m γ hS)]
   congr 1
   funext w
-  have := isProbabilityMeasure_clweDistribution w hβ γ
   have hmap : (Measure.pi fun _ : Fin m => (gaussian E).prod (noise β)).map
       (fun x i => ((x i).1, Int.fract (γ * ⟪(x i).1, w⟫ + (x i).2))) =
       Measure.pi fun _ : Fin m => clweDistribution w β γ :=
