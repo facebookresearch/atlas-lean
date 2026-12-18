@@ -4,10 +4,20 @@ Coalescent hidden Markov methods that take haplotypes as input need phased data,
 
 ## Expansion
 
-1. Genotypes, haplotypes and phase configurations, and the switch-error rate as a measure of phasing accuracy.
-2. Invariance under within-individual allele permutations of observations that depend only on derived-allele counts, and its consequence for the likelihood.
-3. A likelihood that sums over the phase configurations compatible with the genotypes, and a likelihood with an explicit switch-error channel, as alternatives for haplotype-based methods.
-4. The effect of switch errors on haplotype-based estimates of recent population size, as shown by simulation.
+- Invariance under within-individual allele permutations for general observations depending only on derived-allele counts, and the resulting invariance of their likelihoods, including spectrum-only likelihoods such as dadi. The SMC++ result covers the distinguished-pair case.
+- A likelihood that sums over all phase configurations compatible with the observed genotypes, and a haplotype-based likelihood that incorporates an explicit switch-error channel. The simulation channel specifies how to generate corrupted haplotypes, not how to construct or fit either likelihood.
+- The empirical MSMC comparison under the sawtooth demography at haploid sample size $n=4$: recent effective population size estimates with true phase and with simulated switch errors at $1\%$ and $5\%$ (Terhorst, Kamm and Song, Results, “Effect of phasing error,” and Figure 1). The comparison is specific to the simulated setting.
+
+## Depends on
+
+- [Phase configurations compatible with a diploid genotype](diploid-phase-configurations.md)
+- [Switch-error rate between diploid phase configurations](switch-error-rate.md)
+- [SMC++: a distinguished pair with the conditioned site-frequency spectrum](smc-plus-plus-conditioned-site-frequency-spectrum.md)
+
+## Proof depends on
+
+- [Phase invariance of the SMC++ likelihood](smcpp-phase-invariant-likelihood.md)
+- [The simulated switch-error channel for a haplotype pair](simulated-switch-error-channel.md)
 
 ## Sources
 
