@@ -17,13 +17,14 @@ Here $n(\Gamma;z)=(2\pi i)^{-1}\int_\Gamma (\zeta-z)^{-1}\,d\zeta$ is the sum of
 
 ## Proof depends on
 
+
 - [Jordan Curve](../../../../Topology/not-yet-classified/jordan-curve-separation.md): each boundary curve separates a bounded inside from an unbounded outside. The local two-sided boundary condition assigns each curve to a single component of the open set.
 - [Winding numbers vanish near infinity](eventually-winding-number-eq-zero.md): the index vanishes near infinity. Since it is constant on a complementary component, each individual curve has index zero throughout its exterior.
 - [Winding Number symm](winding-number-symm.md): on a connected component of the open set, orient the outer curve so that its interior index is one and reverse the curves surrounding the holes. At a point in a hole the outer contribution is canceled by its hole curve. Add the component cycles for the general bounded open set.
-
-## Expansion
-
-Attach local two-sided separation for regular piecewise smooth arcs and the interior winding number of a simple closed path (Lemma 4.7.2 and Theorem 4.7.3, pp. 117–119), used to assign outer and hole orientations component by component.
+- [Local two-sided separation by a regular arc](local-two-sided-separation-of-arcs.md)
+- [Winding number is constant on complementary components](winding-number-constant-on-components.md)
+- [The interior winding number of a simple closed path is a sign](interior-winding-of-a-simple-closed-path.md)
+- [Each boundary curve borders exactly one component](boundary-curve-borders-one-component.md)
 
 ## Related topics
 
