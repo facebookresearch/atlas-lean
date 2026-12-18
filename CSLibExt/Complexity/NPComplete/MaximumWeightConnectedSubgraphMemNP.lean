@@ -1009,11 +1009,6 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (m : �
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
     omega
 
-private theorem two_pow_ge (L : ℕ) : L + 2 ≤ 2 ^ (L + 1) := by
-  induction L with
-  | zero => decide
-  | succ L ih => rw [pow_succ]; omega
-
 private theorem length_certificate_le {x : List Bool} {i : MaximumWeightConnectedSubgraphInstance}
     (hx : bitDecode x = some i) (hw : WellFormed i) {C : Certificate} (hlen : C.length ≤ i.1)
     (hb : ∀ e ∈ C, e.1 < i.1 ∧ e.2.1 < i.1 ∧ e.2.2.1 < i.1)
@@ -1054,7 +1049,7 @@ private theorem length_certificate_le {x : List Bool} {i : MaximumWeightConnecte
     simp only [List.length_map, smul_eq_mul] at h
     exact h.trans (Nat.mul_le_mul_right _ (hlen.trans hnL))
   have hpow : x.length * 2 ^ x.length + 2 ^ (x.length + 1) ≤ 2 ^ (2 * x.length + 1) := by
-    have h := Nat.mul_le_mul_right (2 ^ x.length) (two_pow_ge x.length)
+    have h := Nat.mul_le_mul_right (2 ^ x.length) (Nat.lt_two_pow_self (n := x.length + 1))
     rw [← pow_add, show x.length + 1 + x.length = 2 * x.length + 1 by ring] at h
     rw [pow_succ]
     nlinarith
