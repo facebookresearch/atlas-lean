@@ -14,7 +14,7 @@ Let $n\ge1$. On complex $L^2(\mathbb R^n)$, give the negative Laplacian $H_0=-\s
 
 ## Expansion
 
-- Prove that an operator unitarily equivalent to a self-adjoint operator is self-adjoint (Teschl, §2.2, conclusion of the example, p. 69).
+- Prove that an operator unitarily equivalent to a self-adjoint operator is self-adjoint (stated without proof in Teschl, 2014, §3.1, after (3.34), p. 105).
 
 ## Sources
 
