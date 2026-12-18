@@ -33,7 +33,8 @@ example : ∃ t : RegularExpression Bool, TopPlus t ∧ [false, true] ∈ t.matc
   obtain ⟨t, ht, e⟩ := bit_topPlus.exists_topPlus_mul bit_topPlus
   exact ⟨t, ht, by rw [← e]; decide⟩
 
--- One union-free witness, after starring, accepts both the empty word and a word with three switches.
+-- One union-free witness, after starring, accepts both the empty word
+-- and a word with three switches.
 example : ∃ s : RegularExpression Bool, UnionFree s ∧ [] ∈ s.star.matches' ∧
     [true, false, true, false] ∈ s.star.matches' := by
   obtain ⟨s, hs, e⟩ := bit_topPlus.exists_unionFree_star

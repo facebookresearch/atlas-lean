@@ -285,6 +285,22 @@ private theorem zsNoPrim_structure {a b n p k n' : ℕ} [Fact p.Prime]
     exact ZMod.orderOf_dvd_card_sub_one hc0
   exact ⟨hpb, hpa, hpn, hk, hndvd'⟩
 
+/-- If `n = p ^ k * m` with `p` prime and `m ∣ p - 1`, then every prime `q ≠ p`
+dividing `n` satisfies `q < p`. -/
+private theorem zsPrime_lt_of_dvd {p q k m n : ℕ} (hp : Nat.Prime p) (hq : Nat.Prime q)
+    (hne : p ≠ q) (heq : n = p ^ k * m) (hqn : q ∣ n) (hm : m ∣ p - 1) : q < p := by
+  have hp2 : 2 ≤ p := hp.two_le
+  have hqm : q ∣ m := by
+    have hqn' : q ∣ p ^ k * m := heq ▸ hqn
+    rcases (Nat.Prime.dvd_mul hq).mp hqn' with h | h
+    · have hqp' : q ∣ p := hq.dvd_of_dvd_pow h
+      have heq' : q = p := (Nat.prime_dvd_prime_iff_eq hq hp).mp hqp'
+      exact absurd heq'.symm hne
+    · exact h
+  have hqdvd' : q ∣ p - 1 := dvd_trans hqm hm
+  have hle : q ≤ p - 1 := Nat.le_of_dvd (by omega) hqdvd'
+  omega
+
 /-- Any two primes dividing `zsPhi n a b` are equal when no prime is primitive at index `n`. -/
 private theorem zsUnique_prime {a b n p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     (hp : Nat.Prime p) (hq : Nat.Prime q)
@@ -295,8 +311,6 @@ private theorem zsUnique_prime {a b n p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     (hpdvd : (p : ℤ) ∣ zsPhi n a b) (hqdvd : (q : ℤ) ∣ zsPhi n a b) :
     p = q := by
   by_contra hne
-  have hp2 : 2 ≤ p := hp.two_le
-  have hq2 : 2 ≤ q := hq.two_le
   obtain ⟨kp, np', hnp'dvd, heqp⟩ :=
     Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) p hp.ne_one
   obtain ⟨kq, nq', hnq'dvd, heqq⟩ :=
@@ -305,28 +319,8 @@ private theorem zsUnique_prime {a b n p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     zsNoPrim_structure hp hn hcop hb hba hno hpdvd heqp hnp'dvd
   obtain ⟨-, -, hqn, -, hnq'⟩ :=
     zsNoPrim_structure hq hn hcop hb hba hno hqdvd heqq hnq'dvd
-  have hqp : q < p := by
-    have hqnp : q ∣ np' := by
-      have hqn' : q ∣ p ^ kp * np' := heqp ▸ hqn
-      rcases (Nat.Prime.dvd_mul hq).mp hqn' with h | h
-      · have hqp' : q ∣ p := hq.dvd_of_dvd_pow h
-        have heq' : q = p := (Nat.prime_dvd_prime_iff_eq hq hp).mp hqp'
-        exact absurd heq'.symm hne
-      · exact h
-    have hqdvd' : q ∣ p - 1 := dvd_trans hqnp hnp'
-    have hle : q ≤ p - 1 := Nat.le_of_dvd (by omega) hqdvd'
-    omega
-  have hpq : p < q := by
-    have hpnq : p ∣ nq' := by
-      have hpn' : p ∣ q ^ kq * nq' := heqq ▸ hpn
-      rcases (Nat.Prime.dvd_mul hp).mp hpn' with h | h
-      · have hpq' : p ∣ q := hp.dvd_of_dvd_pow h
-        have heq' : p = q := (Nat.prime_dvd_prime_iff_eq hp hq).mp hpq'
-        exact absurd heq' hne
-      · exact h
-    have hpdvd' : p ∣ q - 1 := dvd_trans hpnq hnq'
-    have hle : p ≤ q - 1 := Nat.le_of_dvd (by omega) hpdvd'
-    omega
+  have hqp : q < p := zsPrime_lt_of_dvd hp hq hne heqp hqn hnp'
+  have hpq : p < q := zsPrime_lt_of_dvd hq hp (Ne.symm hne) heqq hpn hnq'
   omega
 
 /-- `zsPhi n a b * (a ^ N - b ^ N)` divides `a ^ n - b ^ n` in ℤ
@@ -362,37 +356,13 @@ private theorem zsPhi_mul_dvd {a b n N : ℕ} (hn : 1 ≤ n) (hN1 : 1 ≤ N)
   rw [zsProd hn hb, zsProd hN1 hb]
   exact hmain
 
-/-- Odd `p`: `p ^ 2 ∤ zsPhi n a b` when no prime is primitive at index `n ≥ 3`. -/
-private theorem zsVal_odd {a b n p : ℕ} [Fact p.Prime]
-    (hp : Nat.Prime p) (hodd : Odd p) (hn : 3 ≤ n)
-    (hcop : Nat.Coprime a b) (hb : 1 ≤ b) (hba : b < a)
-    (hno : ∀ q, Nat.Prime q →
-      ¬ IntegerSequence.IsPrimitivePrimeDivisor
-        (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n q)
-    (hdvd : (p : ℤ) ∣ zsPhi n a b) :
+/-- For `1 ≤ b < a` and `N ∣ n` with `1 ≤ N < n`: if the multiplicity of the prime `p`
+in `a ^ n - b ^ n` exceeds its multiplicity in `a ^ N - b ^ N` by at most one,
+then `p ^ 2 ∤ zsPhi n a b`. -/
+private theorem zsNotSq_of_mult_le {a b n N p : ℕ} [Fact p.Prime]
+    (hN1 : 1 ≤ N) (hb : 1 ≤ b) (hba : b < a) (hNn : N ∣ n) (hNlt : N < n)
+    (hmult : multiplicity p (a ^ n - b ^ n) ≤ multiplicity p (a ^ N - b ^ N) + 1) :
     ¬ (p : ℤ) ^ 2 ∣ zsPhi n a b := by
-  obtain ⟨k, n', hndvd, heq⟩ :=
-    Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) p hp.ne_one
-  obtain ⟨hpb, hpa, -, hk, -⟩ :=
-    zsNoPrim_structure hp (by omega) hcop hb hba hno hdvd heq hndvd
-  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
-  set N : ℕ := p ^ k' * n' with hN
-  have hn_eq : n = p * N := by
-    rw [heq, hN, pow_succ', mul_assoc]
-  have hn'0 : n' ≠ 0 := by
-    intro h
-    apply (by omega : n ≠ 0)
-    rw [heq, h, mul_zero]
-  have hN1 : 1 ≤ N := by
-    rw [hN]
-    exact Nat.one_le_iff_ne_zero.mpr
-      (mul_ne_zero (pow_ne_zero _ hp.ne_zero) hn'0)
-  have hNlt : N < n := by
-    have h2 : 2 * N ≤ p * N := by
-      rw [mul_comm 2 N, mul_comm p N]
-      exact mul_le_mul_right hp.two_le N
-    omega
-  have hNn : N ∣ n := ⟨p, by rw [mul_comm]; exact hn_eq⟩
   have hdivInt : zsPhi n a b * ((a : ℤ) ^ N - (b : ℤ) ^ N)
       ∣ (a : ℤ) ^ n - (b : ℤ) ^ n :=
     zsPhi_mul_dvd (by omega) hN1 hb hNn hNlt
@@ -426,6 +396,49 @@ private theorem zsVal_odd {a b n p : ℕ} [Fact p.Prime]
         = multiplicity p (zsPhi n a b).toNat + multiplicity p (a ^ N - b ^ N) :=
       Nat.multiplicity_mul hZ0 hDN0
     omega
+  have hvZ : multiplicity p (zsPhi n a b).toNat ≤ 1 := by omega
+  intro hsq
+  have hsqNat : p ^ 2 ∣ (zsPhi n a b).toNat := by
+    have h2 : ((((p ^ 2 : ℕ))) : ℤ) ∣ (((zsPhi n a b).toNat : ℕ) : ℤ) := by
+      push_cast
+      rw [Int.toNat_of_nonneg (le_of_lt hZpos)]
+      exact hsq
+    exact Int.natCast_dvd_natCast.mp h2
+  have h2le : 2 ≤ multiplicity p (zsPhi n a b).toNat :=
+    (multiplicity_dvd_iff_le hZ0).mp hsqNat
+  omega
+
+/-- Odd `p`: `p ^ 2 ∤ zsPhi n a b` when no prime is primitive at index `n ≥ 3`. -/
+private theorem zsVal_odd {a b n p : ℕ} [Fact p.Prime]
+    (hp : Nat.Prime p) (hodd : Odd p) (hn : 3 ≤ n)
+    (hcop : Nat.Coprime a b) (hb : 1 ≤ b) (hba : b < a)
+    (hno : ∀ q, Nat.Prime q →
+      ¬ IntegerSequence.IsPrimitivePrimeDivisor
+        (fun m => (a : ℤ) ^ m - (b : ℤ) ^ m) n q)
+    (hdvd : (p : ℤ) ∣ zsPhi n a b) :
+    ¬ (p : ℤ) ^ 2 ∣ zsPhi n a b := by
+  obtain ⟨k, n', hndvd, heq⟩ :=
+    Nat.exists_eq_pow_mul_and_not_dvd (by omega : n ≠ 0) p hp.ne_one
+  obtain ⟨hpb, hpa, -, hk, -⟩ :=
+    zsNoPrim_structure hp (by omega) hcop hb hba hno hdvd heq hndvd
+  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+  set N : ℕ := p ^ k' * n' with hN
+  have hn_eq : n = p * N := by
+    rw [heq, hN, pow_succ', mul_assoc]
+  have hn'0 : n' ≠ 0 := by
+    intro h
+    apply (by omega : n ≠ 0)
+    rw [heq, h, mul_zero]
+  have hN1 : 1 ≤ N := by
+    rw [hN]
+    exact Nat.one_le_iff_ne_zero.mpr
+      (mul_ne_zero (pow_ne_zero _ hp.ne_zero) hn'0)
+  have hNlt : N < n := by
+    have h2 : 2 * N ≤ p * N := by
+      rw [mul_comm 2 N, mul_comm p N]
+      exact mul_le_mul_right hp.two_le N
+    omega
+  have hNn : N ∣ n := ⟨p, by rw [mul_comm]; exact hn_eq⟩
   have hord : orderOf ((a : ZMod p) * ((b : ZMod p))⁻¹) = n' :=
     zsOrder_of_dvd_phi hpb heq hndvd hdvd
   have hc1 : ((a : ZMod p) * ((b : ZMod p))⁻¹) ^ n' = 1 := by
@@ -453,18 +466,7 @@ private theorem zsVal_odd {a b n p : ℕ} [Fact p.Prime]
   have e2 : multiplicity p ((a ^ n') ^ (p ^ k') - (b ^ n') ^ (p ^ k'))
       = multiplicity p (a ^ n' - b ^ n') + k' := by
     rw [Nat.multiplicity_pow_sub_pow hodd hyx hxy hxp hpk'0, Nat.multiplicity_prime_pow]
-  rw [eDn, eDN] at hval
-  have hvZ : multiplicity p (zsPhi n a b).toNat ≤ 1 := by omega
-  intro hsq
-  have hsqNat : p ^ 2 ∣ (zsPhi n a b).toNat := by
-    have h2 : ((((p ^ 2 : ℕ))) : ℤ) ∣ (((zsPhi n a b).toNat : ℕ) : ℤ) := by
-      push_cast
-      rw [Int.toNat_of_nonneg (le_of_lt hZpos)]
-      exact hsq
-    exact Int.natCast_dvd_natCast.mp h2
-  have h2le : 2 ≤ multiplicity p (zsPhi n a b).toNat :=
-    (multiplicity_dvd_iff_le hZ0).mp hsqNat
-  omega
+  exact zsNotSq_of_mult_le hN1 hb hba hNn hNlt (by rw [eDn, eDN]; omega)
 
 /-- `p = 2`: `2 ^ 2 ∤ zsPhi n a b` when no prime is primitive at index `n ≥ 3`. -/
 private theorem zsVal_two {a b n : ℕ} [Fact (Nat.Prime 2)]
@@ -503,39 +505,6 @@ private theorem zsVal_two {a b n : ℕ} [Fact (Nat.Prime 2)]
     exact Nat.one_le_iff_ne_zero.mpr (pow_ne_zero _ (by omega))
   have hNlt : N < n := by omega
   have hNn : N ∣ n := ⟨2, by rw [mul_comm]; exact hn_eq⟩
-  have hdivInt : zsPhi n a b * ((a : ℤ) ^ N - (b : ℤ) ^ N)
-      ∣ (a : ℤ) ^ n - (b : ℤ) ^ n :=
-    zsPhi_mul_dvd (by omega) hN1 hb hNn hNlt
-  have hZpos : 0 < zsPhi n a b := zsPhi_pos (by omega) (by omega) hb
-  have hdivNat : (zsPhi n a b).toNat * (a ^ N - b ^ N) ∣ (a ^ n - b ^ n) := by
-    have h2 : ((((zsPhi n a b).toNat * (a ^ N - b ^ N) : ℕ)) : ℤ)
-        ∣ (((a ^ n - b ^ n : ℕ)) : ℤ) := by
-      rw [Nat.cast_mul, Int.toNat_of_nonneg (le_of_lt hZpos),
-        zsCastSub (le_of_lt hba), zsCastSub (le_of_lt hba)]
-      exact hdivInt
-    exact Int.natCast_dvd_natCast.mp h2
-  have hZ0 : (zsPhi n a b).toNat ≠ 0 :=
-    fun h => not_le_of_gt hZpos (Int.toNat_eq_zero.mp h)
-  have hDN0 : a ^ N - b ^ N ≠ 0 :=
-    Nat.sub_ne_zero_of_lt (Nat.pow_lt_pow_left hba (by omega : N ≠ 0))
-  have hDn0 : a ^ n - b ^ n ≠ 0 :=
-    Nat.sub_ne_zero_of_lt (Nat.pow_lt_pow_left hba (by omega : n ≠ 0))
-  obtain ⟨t, ht⟩ := hdivNat
-  have ht0 : t ≠ 0 := by
-    intro h
-    apply hDn0
-    rw [ht, h, mul_zero]
-  have hval : multiplicity 2 (zsPhi n a b).toNat + multiplicity 2 (a ^ N - b ^ N)
-      ≤ multiplicity 2 (a ^ n - b ^ n) := by
-    have e1 : multiplicity 2 (a ^ n - b ^ n)
-        = multiplicity 2 ((zsPhi n a b).toNat * (a ^ N - b ^ N))
-          + multiplicity 2 t := by
-      conv_lhs => rw [ht]
-      exact Nat.multiplicity_mul (mul_ne_zero hZ0 hDN0) ht0
-    have e2 : multiplicity 2 ((zsPhi n a b).toNat * (a ^ N - b ^ N))
-        = multiplicity 2 (zsPhi n a b).toNat + multiplicity 2 (a ^ N - b ^ N) :=
-      Nat.multiplicity_mul hZ0 hDN0
-    omega
   have hab2 : 2 ∣ a - b := by omega
   have heven_n : Even n := by
     rw [hn_eq2]
@@ -555,17 +524,7 @@ private theorem zsVal_two {a b n : ℕ} [Fact (Nat.Prime 2)]
   have evN : multiplicity 2 N = k' := by
     rw [hN_eq]
     exact Nat.multiplicity_prime_pow _
-  have hvZ : multiplicity 2 (zsPhi n a b).toNat ≤ 1 := by omega
-  intro hsq
-  have hsqNat : 2 ^ 2 ∣ (zsPhi n a b).toNat := by
-    have h2 : ((((2 ^ 2 : ℕ))) : ℤ) ∣ (((zsPhi n a b).toNat : ℕ) : ℤ) := by
-      push_cast
-      rw [Int.toNat_of_nonneg (le_of_lt hZpos)]
-      exact hsq
-    exact Int.natCast_dvd_natCast.mp h2
-  have h2le : 2 ≤ multiplicity 2 (zsPhi n a b).toNat :=
-    (multiplicity_dvd_iff_le hZ0).mp hsqNat
-  omega
+  exact zsNotSq_of_mult_le (p := 2) hN1 hb hba hNn hNlt (by omega)
 
 /-- If no prime is primitive at index `n ≥ 3`, `p ^ 2 ∤ zsPhi n a b`. -/
 private theorem zsVal_le_one {a b n p : ℕ} [Fact p.Prime]

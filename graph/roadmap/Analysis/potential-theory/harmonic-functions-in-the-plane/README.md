@@ -2,12 +2,15 @@
 
 - [Harmonicity of the real and imaginary parts of a holomorphic function](harmonicity-of-real-and-imaginary-parts.md)
 - [Harmonic conjugate](harmonic-conjugate.md)
+- [Conjugate power expansions of planar harmonic functions](conjugate-power-expansions-of-planar-harmonic-functions.md)
 - [Integral formula for a harmonic conjugate on the plane](integral-formula-for-a-harmonic-conjugate.md)
 - [Analyticity of the complex gradient of a harmonic function](analyticity-of-the-complex-gradient.md)
 - [An entire function with a prescribed cubic real part](entire-function-with-a-cubic-real-part.md)
 - [Circle averages of harmonic functions on an annulus](exists-circle-average-eq-mul-log-add.md)
 - [Linear combinations of harmonic functions are harmonic](laplacian-linear-combination-eq-zero.md)
 - [Boundary measures and bounded harmonic functions on the disk](poisson-boundary-measures.md)
+- [Neumann data on a half-strip must annihilate a transverse zero mode](neumann-data-must-annihilate-a-transverse-zero-mode.md)
+- [Harmonic lift on a slit disk](harmonic-lift-on-a-slit-disk/README.md)
 
 ## Related topics
 

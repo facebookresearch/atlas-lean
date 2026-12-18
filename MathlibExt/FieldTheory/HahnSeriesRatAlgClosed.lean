@@ -462,21 +462,15 @@ private theorem kaplanskyChain_coeff_eq {C : Set (HahnSeries ℚ K)}
     (hC : IsChain (KaplanskyLE f) C) {a b : HahnSeries ℚ K} (ha : a ∈ C) (hb : b ∈ C)
     {g : ℚ} (hga : KaplanskyBelowSlope f a g) (hgb : KaplanskyBelowSlope f b g) :
     a.coeff g = b.coeff g := by
-  rcases hC.total ha hb with hab | hab
-  · rcases hab with rfl | ⟨_, hslope⟩
-    · rfl
-    have hlt := hga.lt_addVal_sub hslope
-    rw [HahnSeries.addVal_apply] at hlt
-    have hdiff := HahnSeries.coeff_eq_zero_of_lt_orderTop hlt
-    rw [HahnSeries.coeff_sub, sub_eq_zero] at hdiff
-    exact hdiff.symm
-  · rcases hab with rfl | ⟨_, hslope⟩
-    · rfl
-    have hlt := hgb.lt_addVal_sub hslope
-    rw [HahnSeries.addVal_apply] at hlt
-    have hdiff := HahnSeries.coeff_eq_zero_of_lt_orderTop hlt
-    rw [HahnSeries.coeff_sub, sub_eq_zero] at hdiff
-    exact hdiff
+  wlog hab : KaplanskyLE f a b generalizing a b with coeff_eq_of_kaplanskyLE
+  · exact (coeff_eq_of_kaplanskyLE hb ha hgb hga ((hC.total ha hb).resolve_left hab)).symm
+  rcases hab with rfl | ⟨_, hslope⟩
+  · rfl
+  have hlt := hga.lt_addVal_sub hslope
+  rw [HahnSeries.addVal_apply] at hlt
+  have hdiff := HahnSeries.coeff_eq_zero_of_lt_orderTop hlt
+  rw [HahnSeries.coeff_sub, sub_eq_zero] at hdiff
+  exact hdiff.symm
 
 private def kaplanskyLimitCoeff (C : Set (HahnSeries ℚ K)) (g : ℚ) : K :=
   if h : ∃ a ∈ C, KaplanskyBelowSlope f a g then h.choose.coeff g else 0
