@@ -135,7 +135,7 @@ lemma bc67_upperLines_is_G_n_trifurcation {L : ℕ} (hL : 3 ≤ L) :
     bc67_IsGnTrifurcation bc60_upperLines L (0 : Site 2) :=
   bc67_gnTrif_of_coarseTrif bc60_upperLines L 0 (bc61_wholeBox_severs_upperLines hL)
 
-lemma bc67_upperLines_Gn_severs {L : ℕ} (_hL : 3 ≤ L) :
+lemma bc67_upperLines_Gn_severs {L : ℕ} :
     ¬ (bc67_contractedLattice bc60_upperLines L 0).Reachable
         (faceCorner00 ((L : ℤ) + 1) 1) (faceCorner00 ((L : ℤ) + 1) 2) := by
   rw [bc67_Gn_deletion_eq_removeSites]

@@ -46,8 +46,7 @@ theorem snellRat_cast_gW_allDate :
     ((snellRat (1 / 2) 1 gW 2 [] : Rat) : Real)
       = MathlibExt.Economics.Finance.BinomialOptimalStopping.snell
           (1 / 2 : Real) 1 (fun t => ((gW t : Rat) : Real)) 2 [] := by
-  have h := snellRat_cast_eq_snell (1 / 2) 1 (by decide +kernel)
-    (by decide +kernel) (by decide +kernel) gW 2 []
+  have h := snellRat_cast_eq_snell (1 / 2) 1 (by decide +kernel) gW 2 []
   norm_num at h ⊢
   exact h
 

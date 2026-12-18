@@ -52,64 +52,32 @@ private lemma continuous_stepRamp (c a : ℕ → ℝ) (K : ℕ) : Continuous (st
   apply Continuous.mul continuous_const
   exact continuous_const.min (continuous_const.max (continuous_id'.sub continuous_const))
 
+/-- If `k ≤ K` and the ramps of all cells `i < k` are saturated (`a i + 1 ≤ z`), then
+`stepRamp c a K z` is `c k` plus the ramp terms of the cells `k ≤ i < K`. -/
+private lemma stepRamp_eq_add_sum_Ico (c a : ℕ → ℝ) (K k : ℕ) (z : ℝ)
+    (hkK : k ≤ K) (hlo : ∀ i < k, a i + 1 ≤ z) :
+    stepRamp c a K z
+      = c k + ∑ i ∈ Finset.Ico k K, (c (i + 1) - c i) * min 1 (max 0 (z - a i)) := by
+  unfold stepRamp
+  have hA : ∑ i ∈ Finset.range k, (c (i + 1) - c i) * min 1 (max 0 (z - a i))
+      = ∑ i ∈ Finset.range k, (c (i + 1) - c i) := by
+    apply Finset.sum_congr rfl
+    intro i hi
+    have h1 : 1 ≤ z - a i := by linarith [hlo i (Finset.mem_range.mp hi)]
+    rw [min_eq_left (le_max_of_le_right h1), mul_one]
+  rw [← Finset.sum_range_add_sum_Ico _ hkK, hA, Finset.sum_range_sub]
+  ring
+
 private lemma stepRamp_eq_of_between (c a : ℕ → ℝ) (K k : ℕ) (z : ℝ)
     (hkK : k ≤ K)
     (hlo : ∀ i < k, a i + 1 ≤ z)
     (hhi : ∀ i, k ≤ i → i < K → z ≤ a i) :
     stepRamp c a K z = c k := by
-  unfold stepRamp
-  have hclamp_lo : ∀ i ∈ Finset.range K, i < k →
-      min 1 (max 0 (z - a i)) = 1 := by
-    intro i _ hi
-    have h1 : 1 ≤ max 0 (z - a i) := by
-      have : 1 ≤ z - a i := by linarith [hlo i hi]
-      exact le_max_of_le_right this
-    exact min_eq_left h1
-  have hclamp_hi : ∀ i ∈ Finset.range K, k ≤ i →
-      min 1 (max 0 (z - a i)) = 0 := by
-    intro i hi_mem hi
-    have hiK : i < K := Finset.mem_range.mp hi_mem
-    have h1 : z - a i ≤ 0 := by
-      by_cases hkk : k = i
-      · subst hkk
-        -- need z ≤ a k; from hhi with i=k if k<K, else k=K and i=K impossible
-        have : z ≤ a k := by
-          by_cases hkK' : k < K
-          · exact hhi k le_rfl hkK'
-          · have : k = K := by omega
-            subst this
-            -- i = K, but i < K contradiction; this branch impossible
-            omega
-        linarith
-      · have hlt : k < i ∨ k = i := by omega
-        rcases hlt with hlt | heq
-        · have : z ≤ a i := hhi i (by omega) hiK
-          linarith
-        · omega
-    have h2 : max 0 (z - a i) = 0 := max_eq_left (by linarith)
-    rw [h2, min_eq_right (by norm_num : (0:ℝ) ≤ 1)]
-  -- split sum range K = range k + rest
-  have hA : ∑ i ∈ Finset.range k, (c (i + 1) - c i) * min 1 (max 0 (z - a i))
-      = ∑ i ∈ Finset.range k, (c (i + 1) - c i) := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    have hik : i < k := Finset.mem_range.mp hi
-    rw [hclamp_lo i (Finset.mem_range.mpr (lt_of_lt_of_le hik hkK)) hik]
-    ring
-  have hB : ∑ i ∈ Finset.Ico k K, (c (i + 1) - c i) * min 1 (max 0 (z - a i)) = 0 := by
-    apply Finset.sum_eq_zero
-    intro i hi
-    rw [Finset.mem_Ico] at hi
-    rw [hclamp_hi i (Finset.mem_range.mpr (by omega : i < K)) hi.1]
-    ring
-  have hsplit : ∑ i ∈ Finset.range K, (c (i + 1) - c i) * min 1 (max 0 (z - a i))
-      = ∑ i ∈ Finset.range k, (c (i + 1) - c i) := by
-    have h := Finset.sum_range_add_sum_Ico
-      (fun i => (c (i + 1) - c i) * min 1 (max 0 (z - a i))) hkK
-    rw [hA, hB, add_zero] at h
-    exact h.symm
-  rw [hsplit, Finset.sum_range_sub]
-  ring
+  rw [stepRamp_eq_add_sum_Ico c a K k z hkK hlo, add_eq_left]
+  apply Finset.sum_eq_zero
+  intro i hi
+  rw [Finset.mem_Ico] at hi
+  rw [max_eq_left (by linarith [hhi i hi.1 hi.2]), min_eq_right zero_le_one, mul_zero]
 
 private lemma stepRamp_mem_segment (c a : ℕ → ℝ) (K k : ℕ) (z : ℝ)
     (hkK : k < K)
@@ -124,59 +92,13 @@ private lemma stepRamp_mem_segment (c a : ℕ → ℝ) (K k : ℕ) (z : ℝ)
   have hs0 : 0 ≤ s := by rw [hs_eq]; linarith
   have hs1 : s ≤ 1 := by rw [hs_eq]; linarith
   refine ⟨s, hs0, hs1, ?_⟩
-  unfold stepRamp
-  have hclamp_lo : ∀ i ∈ Finset.range K, i < k →
-      min 1 (max 0 (z - a i)) = 1 := by
-    intro i _ hi
-    have h1 : 1 ≤ max 0 (z - a i) := by
-      have : 1 ≤ z - a i := by linarith [hlo i hi]
-      exact le_max_of_le_right this
-    exact min_eq_left h1
-  have hclamp_hi : ∀ i ∈ Finset.range K, k < i →
-      min 1 (max 0 (z - a i)) = 0 := by
-    intro i hi_mem hi
-    have hiK : i < K := Finset.mem_range.mp hi_mem
-    have h1 : z - a i ≤ 0 := by linarith [hhi i hi hiK]
-    have h2 : max 0 (z - a i) = 0 := max_eq_left (by linarith)
-    rw [h2, min_eq_right (by norm_num : (0:ℝ) ≤ 1)]
-  have hpart : Finset.range K = Finset.range k ∪ ({k} ∪ Finset.Ico (k + 1) K) := by
-    ext x
-    simp only [Finset.mem_range, Finset.mem_union, Finset.mem_singleton, Finset.mem_Ico]
-    omega
-  have hdisj1 : Disjoint (Finset.range k) ({k} ∪ Finset.Ico (k + 1) K) := by
-    rw [Finset.disjoint_left]
-    intro x hx
-    simp only [Finset.mem_range] at hx
-    simp only [Finset.mem_union, Finset.mem_singleton, Finset.mem_Ico]
-    omega
-  have hdisj2 : Disjoint ({k} : Finset ℕ) (Finset.Ico (k + 1) K) := by
-    rw [Finset.disjoint_left]
-    intro x hx
-    simp only [Finset.mem_singleton] at hx
-    simp only [Finset.mem_Ico]
-    omega
-  have hA : ∑ i ∈ Finset.range k, (c (i + 1) - c i) * min 1 (max 0 (z - a i))
-      = ∑ i ∈ Finset.range k, (c (i + 1) - c i) := by
-    apply Finset.sum_congr rfl
-    intro i hi
-    have hik : i < k := Finset.mem_range.mp hi
-    have hikK : i < K := by omega
-    rw [hclamp_lo i (Finset.mem_range.mpr hikK) hik]
-    ring
-  have hmid : ∑ x ∈ ({k} : Finset ℕ), (c (x + 1) - c x) * min 1 (max 0 (z - a x))
-      = (c (k + 1) - c k) * s := by
-    simp only [Finset.sum_singleton, hs_def]
   have htail : ∑ i ∈ Finset.Ico (k + 1) K, (c (i + 1) - c i) * min 1 (max 0 (z - a i)) = 0 := by
     apply Finset.sum_eq_zero
     intro i hi
     rw [Finset.mem_Ico] at hi
-    have hiK : i < K := hi.2
-    rw [hclamp_hi i (Finset.mem_range.mpr hiK) hi.1]
-    ring
-  have hsplit : ∑ i ∈ Finset.range K, (c (i + 1) - c i) * min 1 (max 0 (z - a i))
-      = (∑ i ∈ Finset.range k, (c (i + 1) - c i)) + (c (k + 1) - c k) * s := by
-    rw [hpart, Finset.sum_union hdisj1, Finset.sum_union hdisj2, hA, hmid, htail, add_zero]
-  rw [hsplit, Finset.sum_range_sub]
+    rw [max_eq_left (by linarith [hhi i hi.1 hi.2]), min_eq_right zero_le_one, mul_zero]
+  rw [stepRamp_eq_add_sum_Ico c a K k z hkK.le hlo, Finset.sum_eq_sum_Ico_succ_bot hkK, htail,
+    ← hs_def]
   ring
 
 private lemma stepRamp_abs_le_max (c : ℕ → ℝ) (k : ℕ) (v y : ℝ)
@@ -583,25 +505,20 @@ private lemma ksGrid_not_bad_le {n N : ℕ} (hN : 1 ≤ N) (q : Fin (2 * n + 1))
   obtain ⟨-, _, _, -, hhi⟩ := ksGrid_mem hN q ht0 ht1
   have hgap : ksGap n q (ksIdx n N q t)
       = ((ksIdx n N q t : ℕ) : ℝ) * (2 * (n : ℝ) + 1) + (q.val : ℝ) := rfl
+  have hcast : ((((q.val : ℤ) + ((2 * n + 1 : ℕ) : ℤ) * (ksIdx n N q t : ℤ)) : ℤ)
+      : ℝ) = ksGap n q (ksIdx n N q t) := by
+    rw [hgap]
+    push_cast
+    ring
   refine ⟨(q.val : ℤ) + ((2 * n + 1 : ℕ) : ℤ) * (ksIdx n N q t : ℤ), ?_, ?_, ?_⟩
   · rw [Int.add_mul_emod_self_left]
     apply Int.emod_eq_of_lt
     · omega
     · have hqlt := q.isLt
       exact_mod_cast hqlt
-  · have hcast : ((((q.val : ℤ) + ((2 * n + 1 : ℕ) : ℤ) * (ksIdx n N q t : ℤ)) : ℤ)
-        : ℝ) = ksGap n q (ksIdx n N q t) := by
-      rw [hgap]
-      push_cast
-      ring
-    rw [hcast]
+  · rw [hcast]
     exact hlt
-  · have hcast : ((((q.val : ℤ) + ((2 * n + 1 : ℕ) : ℤ) * (ksIdx n N q t : ℤ)) : ℤ)
-        : ℝ) = ksGap n q (ksIdx n N q t) := by
-      rw [hgap]
-      push_cast
-      ring
-    rw [hcast]
+  · rw [hcast]
     exact hhi
 
 /-- Grid fact (vi): in a gap, `a k < z` and `k < N`. -/
@@ -678,42 +595,34 @@ private lemma ksGrid_bad_lt {n N : ℕ} (hN : 1 ≤ N) (q : Fin (2 * n + 1))
     lt_of_le_of_lt hk_le (lt_of_lt_of_le hlt hzN)
   exact_mod_cast hltN
 
+/-- For `0 < N` and `t ∈ [0, 1]`, if `|N * t - w| ≤ B` then `t` lies within `B / N` of the
+projection of `w / N` onto `[0, 1]`. -/
+private lemma abs_sub_projIcc_div_le {N t w B : ℝ} (hN : 0 < N) (ht : t ∈ Set.Icc (0 : ℝ) 1)
+    (h : |N * t - w| ≤ B) :
+    |t - (Set.projIcc 0 1 zero_le_one (w / N) : ℝ)| ≤ B / N := by
+  have hself : (Set.projIcc 0 1 zero_le_one t : ℝ) = t :=
+    congrArg Subtype.val (Set.projIcc_of_mem zero_le_one ht)
+  have hdiv : |t - w / N| ≤ B / N := by
+    rw [show t - w / N = (N * t - w) / N by field_simp, abs_div, abs_of_pos hN]
+    exact div_le_div_of_nonneg_right h hN.le
+  calc |t - (Set.projIcc 0 1 zero_le_one (w / N) : ℝ)|
+      = |(Set.projIcc 0 1 zero_le_one t : ℝ) - (Set.projIcc 0 1 zero_le_one (w / N) : ℝ)| := by
+        rw [hself]
+    _ ≤ |t - w / N| := Set.abs_projIcc_sub_projIcc zero_le_one
+    _ ≤ B / N := hdiv
+
 /-- Grid fact (vii): representative distance bound. -/
 private lemma ksGrid_rep {n N : ℕ} (hN : 1 ≤ N) (q : Fin (2 * n + 1))
     {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t ≤ 1) :
     |t - (ksRep n N q (ksIdx n N q t) : ℝ)| ≤ (2 * (n : ℝ) + 1) / (N : ℝ) := by
   obtain ⟨-, _, _, hlo, hhi⟩ := ksGrid_mem hN q ht0 ht1
   have hN0 : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
-  have hNne : (N : ℝ) ≠ 0 := ne_of_gt hN0
-  have hgap : ksGap n q (ksIdx n N q t)
-      = ((ksIdx n N q t : ℕ) : ℝ) * (2 * (n : ℝ) + 1) + (q.val : ℝ) := rfl
-  set ℓ : ℝ := (((ksIdx n N q t : ℕ) : ℝ) * (2 * (n : ℝ) + 1) + (q.val : ℝ)
-    - 2 * (n : ℝ)) / (N : ℝ) with hℓ
-  have hNℓ : (N : ℝ) * ℓ = ksGap n q (ksIdx n N q t) - 2 * (n : ℝ) := by
-    rw [hℓ, mul_div_cancel₀ _ hNne, hgap]
-  have hmain : |t - ℓ| ≤ (2 * (n : ℝ) + 1) / (N : ℝ) := by
-    rw [le_div_iff₀ hN0]
-    have hNnn : (0 : ℝ) ≤ (N : ℝ) := hN0.le
-    have hmul : |t - ℓ| * (N : ℝ)
-        = |(N : ℝ) * t - (ksGap n q (ksIdx n N q t) - 2 * (n : ℝ))| := by
-      have heq : (t - ℓ) * (N : ℝ)
-          = (N : ℝ) * t - (ksGap n q (ksIdx n N q t) - 2 * (n : ℝ)) := by
-        linear_combination -hNℓ
-      rw [← heq, abs_mul, abs_of_nonneg hNnn]
-    rw [hmul, abs_of_nonneg (by linarith : (0 : ℝ)
-      ≤ (N : ℝ) * t - (ksGap n q (ksIdx n N q t) - 2 * (n : ℝ)))]
-    linarith [hhi]
-  have hself : (Set.projIcc 0 1 zero_le_one t : ℝ) = t :=
-    congrArg Subtype.val
-      (Set.projIcc_of_mem zero_le_one (show t ∈ Set.Icc (0 : ℝ) 1 from ⟨ht0, ht1⟩))
-  have hrep : ((ksRep n N q (ksIdx n N q t) : ksI) : ℝ)
-      = (Set.projIcc 0 1 zero_le_one ℓ : ℝ) := rfl
-  calc |t - (ksRep n N q (ksIdx n N q t) : ℝ)|
-      = |(Set.projIcc 0 1 zero_le_one t : ℝ)
-        - (Set.projIcc 0 1 zero_le_one ℓ : ℝ)| := by
-        rw [hself, hrep]
-    _ ≤ |t - ℓ| := Set.abs_projIcc_sub_projIcc zero_le_one
-    _ ≤ (2 * (n : ℝ) + 1) / (N : ℝ) := hmain
+  -- `ksRep n N q k` is the projection of `(ksGap n q k - 2 * n) / N`
+  change |t - (Set.projIcc 0 1 zero_le_one
+    ((ksGap n q (ksIdx n N q t) - 2 * (n : ℝ)) / (N : ℝ)) : ℝ)| ≤ _
+  apply abs_sub_projIcc_div_le hN0 ⟨ht0, ht1⟩
+  rw [abs_le]
+  constructor <;> linarith
 
 /-- Grid fact (viii): next representative distance bound in a gap. -/
 private lemma ksGrid_rep_succ {n N : ℕ} (hN : 1 ≤ N) (q : Fin (2 * n + 1))
@@ -723,40 +632,17 @@ private lemma ksGrid_rep_succ {n N : ℕ} (hN : 1 ≤ N) (q : Fin (2 * n + 1))
   obtain ⟨hlt, -⟩ := ksGrid_bad_lt hN q ht0 ht1 hb
   obtain ⟨-, _, _, -, hhi⟩ := ksGrid_mem hN q ht0 ht1
   have hN0 : (0 : ℝ) < (N : ℝ) := by exact_mod_cast hN
-  have hNne : (N : ℝ) ≠ 0 := ne_of_gt hN0
-  have hgap : ksGap n q (ksIdx n N q t)
-      = ((ksIdx n N q t : ℕ) : ℝ) * (2 * (n : ℝ) + 1) + (q.val : ℝ) := rfl
-  set ℓ' : ℝ := ((((ksIdx n N q t + 1 : ℕ)) : ℝ) * (2 * (n : ℝ) + 1) + (q.val : ℝ)
-    - 2 * (n : ℝ)) / (N : ℝ) with hℓ'
-  have hNℓ' : (N : ℝ) * ℓ' = ksGap n q (ksIdx n N q t) + 1 := by
-    rw [hℓ', mul_div_cancel₀ _ hNne, hgap]
+  have hn0 : (0 : ℝ) ≤ (n : ℝ) := by positivity
+  have hgap_succ : ((ksIdx n N q t + 1 : ℕ) : ℝ) * (2 * (n : ℝ) + 1) + (q.val : ℝ)
+      - 2 * (n : ℝ) = ksGap n q (ksIdx n N q t) + 1 := by
+    unfold ksGap
     push_cast
     ring
-  have hmain : |t - ℓ'| ≤ (2 * (n : ℝ) + 1) / (N : ℝ) := by
-    rw [le_div_iff₀ hN0]
-    have hNnn : (0 : ℝ) ≤ (N : ℝ) := hN0.le
-    have hmul : |t - ℓ'| * (N : ℝ)
-        = |(N : ℝ) * t - (ksGap n q (ksIdx n N q t) + 1)| := by
-      have heq : (t - ℓ') * (N : ℝ)
-          = (N : ℝ) * t - (ksGap n q (ksIdx n N q t) + 1) := by
-        linear_combination -hNℓ'
-      rw [← heq, abs_mul, abs_of_nonneg hNnn]
-    have hn0 : (0 : ℝ) ≤ (n : ℝ) := by positivity
-    rw [hmul, abs_le]
-    constructor
-    · linarith [hlt, hn0]
-    · linarith [hhi, hn0]
-  have hself : (Set.projIcc 0 1 zero_le_one t : ℝ) = t :=
-    congrArg Subtype.val
-      (Set.projIcc_of_mem zero_le_one (show t ∈ Set.Icc (0 : ℝ) 1 from ⟨ht0, ht1⟩))
-  have hrep' : ((ksRep n N q (ksIdx n N q t + 1) : ksI) : ℝ)
-      = (Set.projIcc 0 1 zero_le_one ℓ' : ℝ) := rfl
-  calc |t - (ksRep n N q (ksIdx n N q t + 1) : ℝ)|
-      = |(Set.projIcc 0 1 zero_le_one t : ℝ)
-        - (Set.projIcc 0 1 zero_le_one ℓ' : ℝ)| := by
-        rw [hself, hrep']
-    _ ≤ |t - ℓ'| := Set.abs_projIcc_sub_projIcc zero_le_one
-    _ ≤ (2 * (n : ℝ) + 1) / (N : ℝ) := hmain
+  unfold ksRep
+  rw [hgap_succ]
+  apply abs_sub_projIcc_div_le hN0 ⟨ht0, ht1⟩
+  rw [abs_le]
+  constructor <;> linarith
 
 /-- At most one family is bad at a point. -/
 private lemma ksBad_unique {n N : ℕ} {t : ℝ} {q q' : Fin (2 * n + 1)}

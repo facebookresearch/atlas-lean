@@ -219,10 +219,6 @@ lemma wellFormed_three (a b c : List ℕ) :
         c.Perm (List.range' 1 a.length) := by
   simp [wellFormed, List.all_cons, Bool.and_eq_true]
 
-lemma mem_permutation_alphabet (a s : List ℕ) :
-    s ∈ (List.range' 1 a.length).permutations ↔ s.Perm (List.range' 1 a.length) := by
-  exact List.mem_permutations
-
 -- This separates the mathematical witness and safety checks from the bit-level implementation.
 lemma accepts_three_has_short_paths (a b c : List ℕ) (t : ℕ) :
     accepts (.moves .blockInterchange) .median (some 3) ([a, b, c], t) = true ↔
@@ -233,7 +229,7 @@ lemma accepts_three_has_short_paths (a b c : List ℕ) (t : ℕ) :
         (fun s => fits (.moves .blockInterchange) .median s [a, b, c] t)) := by
     simp [accepts]
   rw [ha']
-  simp only [Bool.and_eq_true, List.any_eq_true, mem_permutation_alphabet]
+  simp only [Bool.and_eq_true, List.any_eq_true, List.mem_permutations]
   constructor
   · rintro ⟨hw, s, hs, hfits⟩
     obtain ⟨ha, hb, hc⟩ := (wellFormed_three a b c).1 hw

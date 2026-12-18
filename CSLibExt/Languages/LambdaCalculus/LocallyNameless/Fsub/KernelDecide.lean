@@ -135,6 +135,12 @@ private theorem tyWeight_congr {fw fw' : Var → ℕ} :
     rw [tyWeight_congr σ bw (fun Z hZ => h Z (by simp [Ty.fv, hZ])),
       tyWeight_congr τ bw (fun Z hZ => h Z (by simp [Ty.fv, hZ]))]
 
+/-- **Binding a fresh variable keeps weights.** Pushing a binding for a variable `Y` that is not
+free in `U` onto the context `Γ` leaves the weight of `U` unchanged. -/
+private theorem tyWeight_varWeight_cons {Γ : Env Var} {Y : Var} {b : Binding Var} {U : Ty Var}
+    (h : Y ∉ U.fv) : tyWeight (varWeight (⟨Y, b⟩ :: Γ)) [] U = tyWeight (varWeight Γ) [] U :=
+  tyWeight_congr U [] (fun Z hZ => by simp [varWeight, ne_of_mem_of_not_mem hZ h])
+
 /-- **A variable weighs one more than its bound.** In a well-formed context `Γ` that binds `X`
 with bound `U`, the variable `X` weighs one more than `U`. -/
 private theorem weight_fvar_of_dlookup [HasFresh Var] {Γ : Env Var} {X : Var} {U : Ty Var}
@@ -155,21 +161,13 @@ private theorem weight_fvar_of_dlookup [HasFresh Var] {Γ : Env Var} {X : Var} {
       have hXU : X ∉ U.fv := Ty.Wf.nmem_fv hU hYΓ
       have hvX : varWeight (⟨X, Binding.sub U⟩ :: Γ) X = tyWeight (varWeight Γ) [] U + 1 := by
         simp [varWeight]
-      rw [hvX]
-      congr 1
-      exact tyWeight_congr U [] (fun Z hZ => by
-        have hZX : Z ≠ X := fun e => hXU (e ▸ hZ)
-        simp [varWeight, hZX])
+      rw [hvX, tyWeight_varWeight_cons hXU]
     · rw [List.dlookup_cons_ne _ (⟨Y, bY⟩ : (_ : Var) × Binding Var) hXY] at hX
       have hU : Ty.Wf Γ U := wf_of_bind_sub hΓ' hX
       have hYU : Y ∉ U.fv := Ty.Wf.nmem_fv hU hYΓ
       have hvX : varWeight (⟨Y, bY⟩ :: Γ) X = varWeight Γ X := by simp [varWeight, hXY]
       have h : varWeight Γ X = tyWeight (varWeight Γ) [] U + 1 := ih hΓ' hX
-      rw [hvX, h]
-      congr 1
-      exact tyWeight_congr U [] (fun Z hZ => by
-        have hZY : Z ≠ Y := fun e => hYU (e ▸ hZ)
-        simp [varWeight, hZY])
+      rw [hvX, h, tyWeight_varWeight_cons hYU]
 
 /-- **Weights of an opened type.** Opening `τ` at a variable `X` that does not occur in it, where
 `X` weighs `fw' X` and every other variable as before, gives the weight of `τ` with its outermost

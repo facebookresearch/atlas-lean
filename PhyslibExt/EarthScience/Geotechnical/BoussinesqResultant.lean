@@ -108,26 +108,24 @@ lemma boussinesqVerticalStress_eq_love (P r z : ℝ) :
       = 3 * P * z ^ 3 / (2 * π * (√(r ^ 2 + z ^ 2)) ^ 5) := by
   have hnonneg : (0 : ℝ) ≤ r ^ 2 + z ^ 2 := by positivity
   have hbase : (r ^ 2 + z ^ 2) ^ (5 / 2 : ℝ) = (√(r ^ 2 + z ^ 2)) ^ 5 := by
-    have hsqrt : √(r ^ 2 + z ^ 2) = (r ^ 2 + z ^ 2) ^ (1 / 2 : ℝ) :=
-      Real.sqrt_eq_rpow _
-    rw [hsqrt]
-    have h52 : (5 / 2 : ℝ) = (1 / 2) * (((5 : ℕ)) : ℝ) := by norm_num
-    rw [h52, Real.rpow_mul hnonneg, Real.rpow_natCast]
+    rw [Real.rpow_div_two_eq_sqrt 5 hnonneg, Real.rpow_ofNat]
   unfold boussinesqVerticalStress
   rw [hbase]
+
+/-- On the load axis `r = 0`, for `0 ≤ z` and every real exponent `s`,
+`(0² + z²)^(s/2) = z^s`. -/
+private lemma zero_sq_add_sq_rpow_div_two {z : ℝ} (hz : 0 ≤ z) (s : ℝ) :
+    ((0 : ℝ) ^ 2 + z ^ 2) ^ (s / 2) = z ^ s := by
+  rw [zero_pow two_ne_zero, zero_add, Real.rpow_div_two_eq_sqrt s (sq_nonneg z),
+    Real.sqrt_sq hz]
 
 /-- On the load axis the vertical stress at depth `z > 0` is
 `3 P / (2 π z²)`; for `P = z = 1` this is the nonzero value
 `3 / (2 π)`. -/
 lemma boussinesqVerticalStress_zero_radius {P z : ℝ} (hz : 0 < z) :
     boussinesqVerticalStress P 0 z = 3 * P / (2 * π * z ^ 2) := by
-  have e1 : ((0 : ℝ) ^ 2 + z ^ 2) = z ^ 2 := by simp
   have h1 : ((0 : ℝ) ^ 2 + z ^ 2) ^ (5 / 2 : ℝ) = z ^ 5 := by
-    rw [e1]
-    have e2 : (z ^ 2 : ℝ) = z ^ (((2 : ℕ)) : ℝ) := (Real.rpow_natCast z 2).symm
-    rw [e2, ← Real.rpow_mul hz.le]
-    have e3 : (((2 : ℕ)) : ℝ) * (5 / 2) = (((5 : ℕ)) : ℝ) := by norm_num
-    rw [e3, Real.rpow_natCast]
+    rw [zero_sq_add_sq_rpow_div_two hz.le 5, Real.rpow_ofNat]
   have hpi : (2 : ℝ) * π ≠ 0 := by positivity
   have hd1 : (2 : ℝ) * π * z ^ 5 ≠ 0 :=
     mul_ne_zero hpi (pow_ne_zero 5 hz.ne')
@@ -267,11 +265,8 @@ integral is excluded. -/
 theorem integral_boussinesq_resultant {P z : ℝ} (hz : 0 < z) :
     ∫ r in Ioi 0, 2 * π * r * boussinesqVerticalStress P r z = P := by
   have hval : -P * z ^ 3 * ((0 : ℝ) ^ 2 + z ^ 2) ^ (-3 / 2 : ℝ) = -P := by
-    have e1 : ((0 : ℝ) ^ 2 + z ^ 2) = z ^ 2 := by simp
-    have e2 : (z ^ 2 : ℝ) = z ^ (((2 : ℕ)) : ℝ) := (Real.rpow_natCast z 2).symm
-    have e3 : (((2 : ℕ)) : ℝ) * (-3 / 2) = -(((3 : ℕ)) : ℝ) := by norm_num
     have hz3 : z ^ 3 ≠ 0 := pow_ne_zero 3 hz.ne'
-    rw [e1, e2, ← Real.rpow_mul hz.le, e3, Real.rpow_neg hz.le, Real.rpow_natCast,
+    rw [zero_sq_add_sq_rpow_div_two hz.le (-3), Real.rpow_neg hz.le, Real.rpow_ofNat,
       mul_assoc, mul_inv_cancel₀ hz3, mul_one]
   have h := integral_Ioi_of_hasDerivAt_of_tendsto'
     (f := fun r : ℝ => -P * z ^ 3 * (r ^ 2 + z ^ 2) ^ (-3 / 2 : ℝ))

@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.DGModuleBiproductMap
 public import MathlibExt.CategoryTheory.DGInductionSplittingModels
 public import MathlibExt.CategoryTheory.DGRestrictionIdentity
+public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftMap
 public import MathlibExt.CategoryTheory.DGModuleBarDiagramModels
 public import MathlibExt.CategoryTheory.DGModuleUniversalConeModels
 public import MathlibExt.CategoryTheory.DGCoherentIndexModels
@@ -119,11 +120,6 @@ def_wanted dg_pushed_diagonal_split (k : Type u) [Field k] (A B X : DGCat k)
     (ba : BarRestrictionMapModel P.inl Ta Ra PA PD)
     (bb : BarRestrictionMapModel P.inr Tb Rb PB PD) :
   PushedDiagonalSplitModel P f Ta Tb Tf Tea Teb Ra Rb Rf Rea Reb Lf Lea Leb CA CB PA PB PD ba bb
-
-/-- The actual shifted module morphism is normalized at every point. -/
-def_wanted dg_diagram_module_shift_map (k : Type u) [Field k] (C : DGCat k)
-    (M N : RightModule k C) (f : M ⟶ N) (n : ℤ)
-    (SM : ModuleShiftModel M n) (SN : ModuleShiftModel N n) : ModuleShiftMapModel f n SM SN
 
 /-- Shifting the source adjunction unit fixes the entire induction comparison. -/
 def_wanted dg_diagram_shifted_induction_unit (k : Type u) [Field k] (A B : DGCat k)

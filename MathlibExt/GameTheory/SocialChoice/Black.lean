@@ -136,45 +136,49 @@ theorem strict_asymm {Alt Voter : Type*} (P : Profile Alt Voter) (i : Voter)
     (a b : Alt) (h1 : (P i).lt a b) (h2 : (P i).lt b a) : False :=
   (P i).irrefl a ((P i).trans h1 h2)
 
-open Classical in
+/-- In a profile `P` over a finite electorate, the supporters of `a` over `b` and
+of `b` over `a` together number at most the electorate (helper for C4). -/
+private theorem card_supporters_add_le {Alt Voter : Type*} [Fintype Voter]
+    (P : Profile Alt Voter) (a b : Alt) :
+    (supporters P a b).card + (supporters P b a).card ≤ Fintype.card Voter := by
+  classical
+  have hdisj : Disjoint (supporters P a b) (supporters P b a) := by
+    rw [Finset.disjoint_left]
+    intro i hab hba
+    exact strict_asymm P i a b ((mem_supporters P a b i).mp hab)
+      ((mem_supporters P b a i).mp hba)
+  rw [← Finset.card_union_of_disjoint hdisj]
+  exact Finset.card_le_univ _
+
 /-- Majority is asymmetric (helper for C4). -/
 theorem not_majority_both {Alt Voter : Type*} [Fintype Voter]
     (P : Profile Alt Voter) (a b : Alt) (hab : MajorityPrefers P a b)
     (hba : MajorityPrefers P b a) : False := by
   rw [majorityPrefers_iff] at hab hba
-  have hsub : supporters P b a ⊆
-      Finset.univ.filter fun i : Voter => ¬ (P i).lt a b := by
-    intro i hi
-    rw [Finset.mem_filter]
-    refine ⟨Finset.mem_univ i, fun h => ?_⟩
-    exact strict_asymm P i a b h ((mem_supporters P b a i).mp hi)
-  have hle := Finset.card_le_card hsub
-  have hsum := Finset.card_filter_add_card_filter_not (s := Finset.univ)
-    (fun i : Voter => (P i).lt a b)
-  rw [Finset.card_univ] at hsum
-  rw [supporters_eq_filter] at hab hba
-  have hcard := congrArg Finset.card (supporters_eq_filter P b a)
+  have hle := card_supporters_add_le P a b
   omega
 
-open Classical in
+/-- In a profile `P` over a finite electorate, for distinct alternatives `a ≠ c`,
+the supporters of `a` over `c` and of `c` over `a` together number exactly the
+electorate (helper for C4). -/
+private theorem card_supporters_add_eq {Alt Voter : Type*} [Fintype Voter]
+    (P : Profile Alt Voter) {a c : Alt} (hne : a ≠ c) :
+    (supporters P a c).card + (supporters P c a).card = Fintype.card Voter := by
+  classical
+  have hcover : Finset.univ ⊆ supporters P a c ∪ supporters P c a := by
+    intro i _
+    rw [Finset.mem_union, mem_supporters, mem_supporters]
+    exact (P i).total hne
+  have hge := (Finset.card_le_card hcover).trans (Finset.card_union_le _ _)
+  rw [Finset.card_univ] at hge
+  exact le_antisymm (card_supporters_add_le P a c) hge
+
 /-- With an odd electorate, failure of majority flips (helper for C4). -/
 theorem majorityPrefers_of_not {Alt Voter : Type*} [Fintype Voter]
     (P : Profile Alt Voter) (hodd : Odd (Fintype.card Voter)) {a c : Alt}
     (hne : a ≠ c) (h : ¬ MajorityPrefers P a c) : MajorityPrefers P c a := by
   rw [majorityPrefers_iff] at h ⊢
-  have hsub : Finset.univ.filter (fun i : Voter => ¬ (P i).lt a c) ⊆
-      supporters P c a := by
-    intro i hi
-    rw [Finset.mem_filter] at hi
-    rw [mem_supporters]
-    rcases (P i).total hne with hlt | hlt
-    · exact absurd hlt hi.2
-    · exact hlt
-  have hle := Finset.card_le_card hsub
-  have hsum := Finset.card_filter_add_card_filter_not (s := Finset.univ)
-    (fun i : Voter => (P i).lt a c)
-  rw [Finset.card_univ] at hsum
-  rw [supporters_eq_filter] at h hle ⊢
+  have hsum := card_supporters_add_eq P hne
   obtain ⟨k, hk⟩ := hodd
   omega
 
@@ -354,91 +358,64 @@ open Classical in
 /-- Filter-card fact for `ballot012` (helper for C6). -/
 private theorem filterCard_012_0 :
     (Finset.univ.filter fun b : Fin 3 => ballot012.lt 0 b).card = 2 := by
-  have h0 : ¬ ballot012.lt 0 0 := by rw [ballot012_lt]; decide
-  have h1 : ballot012.lt 0 1 := by rw [ballot012_lt]; decide
-  have h2 : ballot012.lt 0 2 := by rw [ballot012_lt]; decide
-  rw [Finset.card_filter, Fin.sum_univ_three, ite_eq_right h0, ite_eq_left h1,
-    ite_eq_left h2]
+  simp only [ballot012_lt]
+  decide
 
 open Classical in
 /-- Filter-card fact for `ballot012` (helper for C6). -/
 private theorem filterCard_012_1 :
     (Finset.univ.filter fun b : Fin 3 => ballot012.lt 1 b).card = 1 := by
-  have h0 : ¬ ballot012.lt 1 0 := by rw [ballot012_lt]; decide
-  have h1 : ¬ ballot012.lt 1 1 := by rw [ballot012_lt]; decide
-  have h2 : ballot012.lt 1 2 := by rw [ballot012_lt]; decide
-  rw [Finset.card_filter, Fin.sum_univ_three, ite_eq_right h0, ite_eq_right h1,
-    ite_eq_left h2]
+  simp only [ballot012_lt]
+  decide
 
 open Classical in
 /-- Filter-card fact for `ballot012` (helper for C6). -/
 private theorem filterCard_012_2 :
     (Finset.univ.filter fun b : Fin 3 => ballot012.lt 2 b).card = 0 := by
-  have h0 : ¬ ballot012.lt 2 0 := by rw [ballot012_lt]; decide
-  have h1 : ¬ ballot012.lt 2 1 := by rw [ballot012_lt]; decide
-  have h2 : ¬ ballot012.lt 2 2 := by rw [ballot012_lt]; decide
-  rw [Finset.card_filter, Fin.sum_univ_three, ite_eq_right h0, ite_eq_right h1,
-    ite_eq_right h2]
+  simp only [ballot012_lt]
+  decide
 
 open Classical in
 /-- Filter-card fact for `ballot102` (helper for C6). -/
 private theorem filterCard_102_0 :
     (Finset.univ.filter fun b : Fin 3 => ballot102.lt 0 b).card = 1 := by
-  have h0 : ¬ ballot102.lt 0 0 := by rw [ballot102_lt]; decide
-  have h1 : ¬ ballot102.lt 0 1 := by rw [ballot102_lt]; decide
-  have h2 : ballot102.lt 0 2 := by rw [ballot102_lt]; decide
-  rw [Finset.card_filter, Fin.sum_univ_three, ite_eq_right h0, ite_eq_right h1,
-    ite_eq_left h2]
+  simp only [ballot102_lt]
+  decide
 
 open Classical in
 /-- Filter-card fact for `ballot102` (helper for C6). -/
 private theorem filterCard_102_1 :
     (Finset.univ.filter fun b : Fin 3 => ballot102.lt 1 b).card = 2 := by
-  have h0 : ballot102.lt 1 0 := by rw [ballot102_lt]; decide
-  have h1 : ¬ ballot102.lt 1 1 := by rw [ballot102_lt]; decide
-  have h2 : ballot102.lt 1 2 := by rw [ballot102_lt]; decide
-  rw [Finset.card_filter, Fin.sum_univ_three, ite_eq_left h0, ite_eq_right h1,
-    ite_eq_left h2]
+  simp only [ballot102_lt]
+  decide
 
 open Classical in
 /-- Filter-card fact for `ballot102` (helper for C6). -/
 private theorem filterCard_102_2 :
     (Finset.univ.filter fun b : Fin 3 => ballot102.lt 2 b).card = 0 := by
-  have h0 : ¬ ballot102.lt 2 0 := by rw [ballot102_lt]; decide
-  have h1 : ¬ ballot102.lt 2 1 := by rw [ballot102_lt]; decide
-  have h2 : ¬ ballot102.lt 2 2 := by rw [ballot102_lt]; decide
-  rw [Finset.card_filter, Fin.sum_univ_three, ite_eq_right h0, ite_eq_right h1,
-    ite_eq_right h2]
+  simp only [ballot102_lt]
+  decide
 
 open Classical in
 /-- Filter-card fact for `ballot120` (helper for C6). -/
 private theorem filterCard_120_0 :
     (Finset.univ.filter fun b : Fin 3 => ballot120.lt 0 b).card = 0 := by
-  have h0 : ¬ ballot120.lt 0 0 := by rw [ballot120_lt]; decide
-  have h1 : ¬ ballot120.lt 0 1 := by rw [ballot120_lt]; decide
-  have h2 : ¬ ballot120.lt 0 2 := by rw [ballot120_lt]; decide
-  rw [Finset.card_filter, Fin.sum_univ_three, ite_eq_right h0, ite_eq_right h1,
-    ite_eq_right h2]
+  simp only [ballot120_lt]
+  decide
 
 open Classical in
 /-- Filter-card fact for `ballot120` (helper for C6). -/
 private theorem filterCard_120_1 :
     (Finset.univ.filter fun b : Fin 3 => ballot120.lt 1 b).card = 2 := by
-  have h0 : ballot120.lt 1 0 := by rw [ballot120_lt]; decide
-  have h1 : ¬ ballot120.lt 1 1 := by rw [ballot120_lt]; decide
-  have h2 : ballot120.lt 1 2 := by rw [ballot120_lt]; decide
-  rw [Finset.card_filter, Fin.sum_univ_three, ite_eq_left h0, ite_eq_right h1,
-    ite_eq_left h2]
+  simp only [ballot120_lt]
+  decide
 
 open Classical in
 /-- Filter-card fact for `ballot120` (helper for C6). -/
 private theorem filterCard_120_2 :
     (Finset.univ.filter fun b : Fin 3 => ballot120.lt 2 b).card = 1 := by
-  have h0 : ballot120.lt 2 0 := by rw [ballot120_lt]; decide
-  have h1 : ¬ ballot120.lt 2 1 := by rw [ballot120_lt]; decide
-  have h2 : ¬ ballot120.lt 2 2 := by rw [ballot120_lt]; decide
-  rw [Finset.card_filter, Fin.sum_univ_three, ite_eq_left h0, ite_eq_right h1,
-    ite_eq_right h2]
+  simp only [ballot120_lt]
+  decide
 
 /-- Borda score computation for `bordaP` (helper for C6). -/
 private theorem bordaScore_bordaP_zero : bordaScore bordaP 0 = 8 := by
