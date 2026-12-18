@@ -42,11 +42,11 @@ names with write access, from a clean checkout of upstream `main` kept for this
    `python3 -I scripts/landing/preflight.py N --merge-task T --enqueue` queues
    it only on READY; preflight decides whose approval counts. On NOT READY,
    follow its `Next:` line when the step is yours, else skip it; never push to
-   its branch. When only hand checks remain (always for a fork's pull request;
-   also the pins, `scripts/mathlib-moves.d/`, `scripts/graph-batch-resolved.txt`)
-   or it changes `.github/`, skip it and list it on the merge task's pull
-   request for the core maintainers: the maintainers' push is the publishing
-   account's alone.
+   its branch. When only hand checks remain (for a fork's pull request whose
+   fork is gone; also the pins, `scripts/mathlib-moves.d/`,
+   `scripts/graph-batch-resolved.txt`) or it changes `.github/`, skip it and
+   list it on the merge task's pull request for the core maintainers: the
+   maintainers' push is the publishing account's alone.
 5. **Queue in waves of at most 30**, and the next wave once the queue has
    drained: every merge group costs a full CI run, and ci.yml gives a merge
    group 120 minutes at most.

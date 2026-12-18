@@ -15,4 +15,3 @@ Random missed doses in a one-compartment linear elimination model induce station
 - [Coefficient Variation](coefficient-variation.md)
 - [Extended Exposure](extended-exposure.md)
 - [Protocol Limit](protocol-limit.md)
-- [Nonadherent bolus dosing](nonadherent-bolus-dosing.md)
