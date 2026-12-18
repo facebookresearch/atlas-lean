@@ -15,8 +15,8 @@ public import MathlibExt.Computability.Complexity
 /-!
 # KERNEL: definitions
 
-The definitions that the statements of `WantedExt.Complexity.NPComplete.KernelWanted` use, moved
-here unchanged so that their proofs can import them.
+These are the definitions of KERNEL. `KernelMemNP` proves that it belongs to NP, and
+`KernelSatDecPolyManyOneRedKernel` reduces SAT to it.
 
 Source:
 M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
