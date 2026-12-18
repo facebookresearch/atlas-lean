@@ -4,6 +4,7 @@
 
 - [Of Non Unital Associative Ring](of-non-unital-associative-ring.md)
 - [Of nonunital associative ring bracket](of-nonunital-associative-ring-bracket.md)
+- [Lie ideals from commuting probability](lie-ideals-from-commuting-probability/README.md)
 
 ## Lie Algebra
 
