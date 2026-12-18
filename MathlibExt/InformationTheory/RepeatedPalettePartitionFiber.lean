@@ -41,18 +41,27 @@ private theorem ledger_inj {A D : Type*} [Fintype A] (M : A → Finset D)
   · simp
 
 /-- **Which hidden equality patterns can a repeated-paint transcript identify?**
-A finite catalogue consists of distinct masks of required equalities on pairs of named sites.
-An output is an entire finite bank of paint readings of the *same* hidden mask. Its exact
-agreement mask contains the site pairs equal on every pass. Assume every output agreement mask
-occurs in the catalogue. Each output has a known strictly positive weight. Given a hidden mask,
-draw among the compatible outputs in proportion to those weights; each mask admits some output.
-Two positive normalized mixing laws on the catalogue are distinguishable for all choices of laws
-exactly when every catalogue mask occurs as an exact agreement mask, not merely as a subset of one.
-With every paint table offered, a partition with $m$ occupied blocks is an exact signature
-precisely when the number of possible multi-pass color words is at least $m$.
-Furthermore, from any strictly positive baseline, each missing mask admits a normalized positive
-rival changing just its own cumulative compatibility sum and none of the others. No independence
-of the passes or uniformity of the admitted outputs is required.
+
+Let the sites $I$, the passes $K$, the colors $L$, the outputs $J$ and the catalogue $A$ be
+finite. Each $a \in A$ has a mask $M_a$, a set of ordered pairs of sites, and distinct elements
+of $A$ have distinct masks. Each output $j$ gives a color to every site on every pass. Its exact
+agreement mask consists of the pairs of sites whose colors are equal on every pass, and it equals
+the catalogue mask $M_{\kappa(j)}$ for a given $\kappa(j) \in A$. A mask $M_a$ is compatible
+with output $j$ when every pair in $M_a$ has equal colors on every pass of $j$. Each output has a
+weight $t_j > 0$, and every mask is compatible with some output. Let $Z_a$ be the total weight
+of the outputs compatible with $M_a$. For $w : A \to \mathbb{R}$, output $j$ gets probability
+$P_w(j) = \sum_a w_a t_j / Z_a$, the sum running over the $a$ with $M_a$ compatible with $j$. Fix
+$p$ with positive entries summing to $1$. Then:
+
+1. every $q$ with positive entries summing to $1$ and $P_q = P_p$ equals $p$ if and only if
+   every catalogue mask is the exact agreement mask of some output;
+2. if every assignment of colors to the sites on each pass is the coloring of some output, then a
+   catalogue mask $M_a$ that consists of the pairs of sites with equal labels under a surjective
+   labeling of the sites by $m$ values is the exact agreement mask of some output if and only if
+   $m \le |L|^{|K|}$;
+3. let $S_w(i) = \sum_{a : M_a \subseteq M_i} w_a / Z_a$. If no output $j$ has $\kappa(j) = h$,
+   then some $q \ne p$ with positive entries summing to $1$ has $P_q = P_p$, and
+   $S_q(i) = S_p(i)$ exactly for $i \ne h$.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, §2.4, p. 29, for channels specified by conditional laws.
