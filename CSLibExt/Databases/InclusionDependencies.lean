@@ -466,6 +466,148 @@ theorem not_implies_fdBA : ¬ Dependency.Implies ℕ deps fdBA := by
 
 end FiniteImplication
 
+/-! ### Unary inclusion dependencies and the cycle rules -/
+
+/-- **Unary inclusion dependency.** The inclusion dependency $R[A] \subseteq T[B]$ between one
+attribute $A$ of $R$ and one attribute $B$ of $T$. -/
+def IND.unary {R T : S.Name} (A : S.Attr R) (B : S.Attr T) : IND S :=
+  ⟨R, T, 1, ⟨fun _ => A, fun _ _ _ => Subsingleton.elim _ _⟩,
+    ⟨fun _ => B, fun _ _ _ => Subsingleton.elim _ _⟩⟩
+
+/-- **Row form of a unary inclusion dependency.** An instance satisfies $R[A] \subseteq T[B]$
+exactly when the $A$-value of every row of $R$ is the $B$-value of some row of $T$. -/
+theorem IND.unary_holdsIn_iff {R T : S.Name} (A : S.Attr R) (B : S.Attr T)
+    (I : S.Instance V) :
+    (IND.unary A B).HoldsIn I ↔ ∀ t ∈ I R, ∃ s ∈ I T, t A = s B := by
+  rw [IND.holdsIn_iff_exists_row]
+  constructor
+  · intro h t ht
+    obtain ⟨s, hs, he⟩ := h t ht
+    exact ⟨s, hs, he (0 : Fin 1)⟩
+  · intro h t ht
+    obtain ⟨s, hs, he⟩ := h t ht
+    exact ⟨s, hs, fun _ => he⟩
+
+/-- If `a → b` holds in a finite relation, the pairs of `a`- and `b`-values are determined by
+their first components. -/
+private theorem injOn_fst_of_fd {X : Type*} [DecidableEq V] (r : Finset (X → V)) (a b : X)
+    (h : ∀ t ∈ r, ∀ u ∈ r, t a = u a → t b = u b) :
+    Set.InjOn Prod.fst (↑(r.image fun t => (t a, t b)) : Set (V × V)) := by
+  intro x hx y hy hxy
+  obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hx)
+  obtain ⟨u, hu, rfl⟩ := Finset.mem_image.mp (Finset.mem_coe.mp hy)
+  exact Prod.ext hxy (h t ht u hu hxy)
+
+/-- If `a → b` holds in a finite relation, it has at most as many `b`-values as `a`-values. -/
+private theorem card_image_le_of_fd {X : Type*} [DecidableEq V] (r : Finset (X → V)) (a b : X)
+    (h : ∀ t ∈ r, ∀ u ∈ r, t a = u a → t b = u b) :
+    (r.image fun t => t b).card ≤ (r.image fun t => t a).card := by
+  have hsnd : (r.image fun t => (t a, t b)).image Prod.snd = r.image fun t => t b :=
+    Finset.image_image
+  have hfst : (r.image fun t => (t a, t b)).image Prod.fst = r.image fun t => t a :=
+    Finset.image_image
+  rw [← hsnd, ← hfst, Finset.card_image_of_injOn (injOn_fst_of_fd r a b h)]
+  exact Finset.card_image_le
+
+/-- If `a → b` holds in a finite relation with as many `b`-values as `a`-values, then `b → a`
+holds too. -/
+private theorem fd_reverse_of_card_eq {X : Type*} [DecidableEq V] (r : Finset (X → V))
+    (a b : X) (h : ∀ t ∈ r, ∀ u ∈ r, t a = u a → t b = u b)
+    (hc : (r.image fun t => t b).card = (r.image fun t => t a).card) :
+    ∀ t ∈ r, ∀ u ∈ r, t b = u b → t a = u a := by
+  intro t ht u hu htu
+  have hsnd : (r.image fun w => (w a, w b)).image Prod.snd = r.image fun w => w b :=
+    Finset.image_image
+  have hfst : (r.image fun w => (w a, w b)).image Prod.fst = r.image fun w => w a :=
+    Finset.image_image
+  have hcard : ((r.image fun w => (w a, w b)).image Prod.snd).card =
+      (r.image fun w => (w a, w b)).card := by
+    rw [hsnd, hc, ← hfst]
+    exact Finset.card_image_of_injOn (injOn_fst_of_fd r a b h)
+  have hpair := Finset.injOn_of_card_image_eq hcard
+    (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ ht))
+    (Finset.mem_coe.mpr (Finset.mem_image_of_mem _ hu)) htu
+  exact congrArg Prod.fst hpair
+
+/-- A function to `ℕ` that weakly decreases along a permutation of a finite type is invariant
+under it. -/
+private theorem eq_of_le_comp_perm {ι : Type*} [Finite ι] (σ : ι ≃ ι)
+    (f : ι → ℕ) (hle : ∀ i, f (σ i) ≤ f i) (i : ι) : f (σ i) = f i := by
+  classical
+  cases nonempty_fintype ι
+  refine le_antisymm (hle i) ?_
+  have hsub : (Finset.univ.filter fun j => f i ≤ f j).image σ.symm ⊆
+      Finset.univ.filter fun j => f i ≤ f j := by
+    intro j hj
+    obtain ⟨m, hm, rfl⟩ := Finset.mem_image.mp hj
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, le_trans (Finset.mem_filter.mp hm).2 ?_⟩
+    have h := hle (σ.symm m)
+    rwa [Equiv.apply_symm_apply] at h
+  have heq := Finset.eq_of_subset_of_card_le hsub
+    (Finset.card_image_of_injective _ σ.symm.injective).ge
+  have hi : i ∈ (Finset.univ.filter fun j => f i ≤ f j).image σ.symm := by
+    rw [heq]
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, le_rfl⟩
+  obtain ⟨m, hm, hmi⟩ := Finset.mem_image.mp hi
+  have hm' : m = σ i := by
+    rw [← hmi, Equiv.apply_symm_apply]
+  rw [hm'] at hm
+  exact (Finset.mem_filter.mp hm).2
+
+/-- **Soundness of the cycle rules on finite instances.** Let $\sigma$ be a permutation of a
+finite index type, and for each index $i$ let $A_i$ and $B_i$ be attributes of a relation
+$R_i$. If a finite instance satisfies $R_i : A_i \to B_i$ and
+$R_{\sigma(i)}[A_{\sigma(i)}] \subseteq R_i[B_i]$ for every $i$, then it also satisfies
+$R_i : B_i \to A_i$ and $R_i[B_i] \subseteq R_{\sigma(i)}[A_{\sigma(i)}]$ for every $i$.
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, §9.4, the cycle rules (C),
+pp. 210–211, which take $\sigma$ to be the single cycle $i \mapsto i + 1$ on $1, \ldots, n$;
+an arbitrary permutation of a finite index type is derived here. -/
+theorem IND.cycle_sound_of_finite {ι : Type*} [Finite ι] (σ : ι ≃ ι) (R : ι → S.Name)
+    (A B : (i : ι) → S.Attr (R i)) {I : S.Instance V} (hfin : I.IsFinite)
+    (hfd : ∀ i, (⟨{A i}, {B i}⟩ : FD (S.Attr (R i))).HoldsIn (I (R i)))
+    (hind : ∀ i, (IND.unary (A (σ i)) (B i)).HoldsIn I) :
+    (∀ i, (⟨{B i}, {A i}⟩ : FD (S.Attr (R i))).HoldsIn (I (R i))) ∧
+      ∀ i, (IND.unary (B i) (A (σ i))).HoldsIn I := by
+  classical
+  cases nonempty_fintype ι
+  have hrow (i : ι) (t : S.Attr (R i) → V) : t ∈ (hfin (R i)).toFinset ↔ t ∈ I (R i) :=
+    (hfin (R i)).mem_toFinset
+  have hfd' (i : ι) : ∀ t ∈ (hfin (R i)).toFinset, ∀ u ∈ (hfin (R i)).toFinset,
+      t (A i) = u (A i) → t (B i) = u (B i) := by
+    intro t ht u hu htu
+    refine hfd i t ((hrow i t).mp ht) u ((hrow i u).mp hu) ?_ (B i) (Finset.mem_singleton_self _)
+    intro c hc
+    obtain rfl := Finset.mem_singleton.mp hc
+    exact htu
+  have hle₁ (i : ι) : ((hfin (R i)).toFinset.image fun t => t (B i)).card ≤
+      ((hfin (R i)).toFinset.image fun t => t (A i)).card :=
+    card_image_le_of_fd _ _ _ (hfd' i)
+  have hsub (i : ι) : ((hfin (R (σ i))).toFinset.image fun t => t (A (σ i))) ⊆
+      (hfin (R i)).toFinset.image fun t => t (B i) := by
+    intro v hv
+    obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hv
+    obtain ⟨s, hs, hts⟩ := (IND.unary_holdsIn_iff _ _ I).mp (hind i) t ((hrow (σ i) t).mp ht)
+    exact Finset.mem_image.mpr ⟨s, (hrow i s).mpr hs, hts.symm⟩
+  have hA (i : ι) : ((hfin (R (σ i))).toFinset.image fun t => t (A (σ i))).card =
+      ((hfin (R i)).toFinset.image fun t => t (A i)).card :=
+    eq_of_le_comp_perm σ (fun i => ((hfin (R i)).toFinset.image fun t => t (A i)).card)
+      (fun i => (Finset.card_le_card (hsub i)).trans (hle₁ i)) i
+  have hBA (i : ι) : ((hfin (R i)).toFinset.image fun t => t (B i)).card =
+      ((hfin (R i)).toFinset.image fun t => t (A i)).card :=
+    le_antisymm (hle₁ i) ((hA i).symm.le.trans (Finset.card_le_card (hsub i)))
+  refine ⟨fun i => ?_, fun i => ?_⟩
+  · intro t ht u hu hag a ha
+    obtain rfl := Finset.mem_singleton.mp ha
+    exact fd_reverse_of_card_eq _ _ _ (hfd' i) (hBA i) t ((hrow i t).mpr ht) u
+      ((hrow i u).mpr hu) (hag (B i) (Finset.mem_singleton_self _))
+  · rw [IND.unary_holdsIn_iff]
+    intro s hs
+    have hmem : s (B i) ∈ (hfin (R (σ i))).toFinset.image fun t => t (A (σ i)) := by
+      rw [Finset.eq_of_subset_of_card_le (hsub i) ((hA i).trans (hBA i).symm).ge]
+      exact Finset.mem_image.mpr ⟨s, (hrow i s).mpr hs, rfl⟩
+    obtain ⟨t, ht, hts⟩ := Finset.mem_image.mp hmem
+    exact ⟨t, (hrow (σ i) t).mp ht, hts.symm⟩
+
 /-- **Finite implication does not give unrestricted implication.**
 Over $\mathbb{N}$, some finite set of functional and inclusion dependencies on a schema finitely
 implies a dependency that it does not imply without restriction; compare
