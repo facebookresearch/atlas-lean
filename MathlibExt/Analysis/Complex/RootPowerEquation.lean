@@ -38,12 +38,10 @@ For real numbers $M$, $\delta$ and $m$ and a complex number $w$, set
 
 $$F(w) = M\left(\frac{1 + w/\delta}{2}\right)^{1/m},$$
 
-where the power is Mathlib's principal complex power: $u^{1/m} = \exp(\operatorname{Log}(u)/m)$
-with the principal logarithm for $u \ne 0$, and $0^{1/m} = 0$ when $1/m \ne 0$. In Lean a
-quotient by $0$ is $0$, so for $\delta = 0$ the field is the constant $M (1/2)^{1/m}$, and for
-$m = 0$ the exponent $1/m$ is $0$, so the field is the constant $M$. For $\delta > 0$ and
-$|w| < \delta$, the base $u = (1 + w/\delta)/2$ has positive real part, so it is not $0$ and the
-power is $\exp(\operatorname{Log}(u)/m)$.
+where $u^{1/m}$ is the principal power: $u^{1/m} = \exp(\operatorname{Log}(u)/m)$ with the
+principal logarithm $\operatorname{Log}$ for $u \ne 0$, and $0^{1/m} = 0$ for $m \ne 0$. A quotient
+by $0$ is read as $0$: for $\delta = 0$ the field is the constant $M (1/2)^{1/m}$, and for $m = 0$
+the exponent $1/m$ is $0$ and the field is the constant $M$.
 
 Source: introduced here, for any real $M$, $\delta$ and $m$ and every $w \in \mathbb{C}$, as the
 field of the differential equation in the example that follows Theorem 4.1 of [G. Teschl,
@@ -55,9 +53,10 @@ noncomputable def rootPowerField (M δ m : ℝ) (w : ℂ) : ℂ :=
 
 /-- **Solution of the initial value problem of the root field.**
 For real numbers $M$, $\delta$ and $m$, let $F$ be the root field
-$F(w) = M((1 + w/\delta)/2)^{1/m}$ (`rootPowerField`). A map $w : \mathbb{C} \to \mathbb{C}$
-solves the initial value problem $w'(z) = F(w(z))$, $w(0) = 0$, on a set $U \subseteq \mathbb{C}$
-when $w(0) = 0$ and, at every $z \in U$, the value $w(z)$ lies in the disc $|w| < \delta$ and $w$
+$F(w) = M((1 + w/\delta)/2)^{1/m}$, with the principal power
+$u^{1/m} = \exp(\operatorname{Log}(u)/m)$ for $u \ne 0$ and a quotient by $0$ read as $0$. A map
+$w : \mathbb{C} \to \mathbb{C}$ solves the initial value problem $w'(z) = F(w(z))$, $w(0) = 0$, on
+a set $U \subseteq \mathbb{C}$ when $w(0) = 0$ and, at every $z \in U$, $|w(z)| < \delta$ and $w$
 has the complex derivative $F(w(z))$ at $z$. The independent variable $z$ and the derivative are
 complex. The set $U$ is arbitrary; the equation is posed on it, and for an open set $U$
 containing $0$ this is a solution near $z = 0$.
