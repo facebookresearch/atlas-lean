@@ -204,11 +204,6 @@ capacitance `cm` per unit length, so the product has units of
 time. -/
 noncomputable def timeConstant (rm cm : ℝ) : ℝ := rm * cm
 
-/-- The cable time constant is positive for positive parameters. -/
-theorem timeConstant_pos {cm : ℝ} (hm : 0 < rm) (hcm : 0 < cm) :
-    0 < timeConstant rm cm :=
-  mul_pos hm hcm
-
 /-- **Sealed end.** For `ri ≠ 0`, at a point of the cable with unique spatial
 derivative within the cable set, the axial current vanishes
 exactly when the within-set voltage spatial derivative vanishes:

@@ -5,7 +5,7 @@
 - [Signed Mean congr](signed-mean-congr.md)
 - [Signed Mean eq of ae const](signed-mean-eq-of-ae-const.md)
 - [Lim Avg expectation mem Icc](lim-avg-expectation-mem-icc.md)
-- [Measurable sum Value](measurable-sum-value.md)
+- [Every map from a countable measurable space with measurable singletons is measurable](measurable-sum-value.md)
 - [Uniform word Law](uniform-word-law.md)
 - [Stopping probability](stopping-probability.md)
 - [Expected Length lt top](expected-length-lt-top.md)

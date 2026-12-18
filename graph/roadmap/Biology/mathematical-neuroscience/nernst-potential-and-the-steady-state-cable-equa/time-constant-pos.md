@@ -1,4 +1,3 @@
-# For positive resistance and capacitance, the time constant is positive
+# Product of two positive elements is positive
 
-For real numbers `r_m > 0` and `c_m > 0`, the [membrane time constant](time-constant.md)
-`τ = r_m c_m` is positive.
+Let $\alpha$ be a preordered multiplicative structure with a two-sided absorbing element $0$ in which left multiplication by any strictly positive element is strictly monotone (if $0 < c$ and $x < y$, then $cx < cy$). For all $a, b \in \alpha$, if $0 < a$ and $0 < b$, then $0 < ab$.

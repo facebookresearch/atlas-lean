@@ -16,7 +16,7 @@
 ## Steady-state passive cable
 
 - [Membrane time constant of a passive cable](time-constant.md)
-- [For positive resistance and capacitance, the time constant is positive](time-constant-pos.md)
+- [Product of two positive elements is positive](time-constant-pos.md)
 - [For r_i ≠ 0, zero axial current exactly where the voltage slope is 0](sealed-end-iff.md)
 - [Steady states satisfy the steady-state cable equation λ² V'' = V](has-deriv-within-at-voltage-deriv.md)
 - [A steady state restricts to a steady state on every subset](mono.md)

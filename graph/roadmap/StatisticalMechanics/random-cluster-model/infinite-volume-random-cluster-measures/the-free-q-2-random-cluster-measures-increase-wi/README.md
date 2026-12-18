@@ -7,7 +7,7 @@
 - [Glued open graph is the union of inner and outer open edges](psi-free-graph-eq-sup.md)
 - [Open graph of a glued configuration](full-graph-free.md)
 - [Inner open graph with the free induced wiring](inner-graph-free.md)
-- [Outer open graph lies in the glued open graph](outside-open-graph-le-full-graph-free.md)
+- [Right operand is at most the join](outside-open-graph-le-full-graph-free.md)
 - [Outer open connections give connections in the inner graph](inner-graph-free-reachable-of-outside-re.md)
 - [Inner-graph connections are glued-graph connections](full-graph-free-reachable-of-inner-graph.md)
 - [Glued connections between inner vertices are inner-graph connections](inner-graph-free-reachable-of-full-graph.md)

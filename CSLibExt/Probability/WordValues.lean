@@ -101,10 +101,6 @@ theorem limAvg_expectation_mem_Icc [MeasurableSpace α] [MeasurableSingletonClas
   · rw [← hconst hi]
     exact signedMean_mono_ae (runs.mono fun w ⟨r⟩ => A.limAvgValue_le lo hi bounds w r)
 
-/-- Every finite-word value is measurable for the discrete word σ-algebra. -/
-theorem measurable_sumValue [MeasurableSpace (List α)] [MeasurableSingletonClass (List α)]
-    (A : WeightedNFA α Q) : Measurable A.sumValue := measurable_of_countable _
-
 /-- Expected length under a terminating source. -/
 noncomputable def StoppingSource.expectedLength [MeasurableSpace (List α)]
     (M : StoppingSource α S) : ℝ≥0∞ := ∫⁻ w, (w.length : ℝ≥0∞) ∂M.wordLaw

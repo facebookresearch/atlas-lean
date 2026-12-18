@@ -49,13 +49,6 @@ example (n : ℕ) :
     Function.Surjective (factorResidueFieldMaximalIdealPowQuotient A B n) :=
   factorResidueFieldMaximalIdealPowQuotient_surjective A B n
 
-/-- The collapse helper applies as stated. -/
-example (n : ℕ)
-    (h : Ideal.map (algebraMap A B) (maximalIdeal A) ≤ maximalIdeal B ^ n) :
-    (Ideal.map (algebraMap A B) (maximalIdeal A) ⊔ maximalIdeal B ^ n :
-      Ideal B) = maximalIdeal B ^ n :=
-  maximalIdealPowQuotientIdeal_eq A B n h
-
 /-- The representative formula applies as stated. -/
 example (n : ℕ) (b : B) :
     factorResidueFieldMaximalIdealPowQuotient A B n

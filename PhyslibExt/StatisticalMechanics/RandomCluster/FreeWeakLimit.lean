@@ -124,11 +124,6 @@ noncomputable instance instDecidableRelInnerGraphFree (d n : ℕ)
     DecidableRel (innerGraphFree d n ω ψ).Adj :=
   fun _ _ => Classical.dec _
 
-/-- The outer open graph is contained in the glued open graph. -/
-lemma outsideOpenGraph_le_fullGraphFree (d n : ℕ) (ω : ConfigSpace (Sym2 (boxVerts d n)))
-    (ψ : ConfigSpace (Sym2 (boxVerts d (n + 1)))) :
-    outsideOpenGraph d n ψ ≤ fullGraphFree d n ω ψ := le_sup_right
-
 /-- Vertices of `Λ_n` connected by outer open edges are connected in `innerGraphFree`. -/
 lemma innerGraphFree_reachable_of_outsideReachable (d n : ℕ)
     (ω : ConfigSpace (Sym2 (boxVerts d n))) (ψ : ConfigSpace (Sym2 (boxVerts d (n + 1))))
@@ -154,7 +149,7 @@ lemma fullGraphFree_reachable_of_innerGraphFree (d n : ℕ)
       rcases hadj with hopen | hwire
       · exact ((innerImageGraph_adj_boxVertIncl d n ω u w).mpr hopen).reachable.mono
           le_sup_left
-      · exact ((hwire.2.mono (outsideOpenGraph_le_fullGraphFree d n ω ψ)))
+      · exact hwire.2.mono le_sup_right
 
 /-- Connections in the glued open graph between vertices of `Λ_n` are connections in
 `innerGraphFree`. -/
@@ -267,8 +262,7 @@ noncomputable def fullComponentMapFree (d n : ℕ) (ω : ConfigSpace (Sym2 (boxV
       (fun _ _ p _ => ConnectedComponent.sound
         (fullGraphFree_reachable_of_innerGraphFree d n ω ψ p.reachable))
   | Sum.inr c => c.1.lift (fun v => (fullGraphFree d n ω ψ).connectedComponentMk v)
-      (fun _ _ p _ => ConnectedComponent.sound
-        (p.reachable.mono (outsideOpenGraph_le_fullGraphFree d n ω ψ)))
+      (fun _ _ p _ => ConnectedComponent.sound (p.reachable.mono le_sup_right))
 
 /-- The cluster map on an inner cluster. -/
 lemma fullComponentMapFree_inl_mk (d n : ℕ) (ω : ConfigSpace (Sym2 (boxVerts d n)))
@@ -337,7 +331,7 @@ lemma fullComponentMapFree_surjective (d n : ℕ) (ω : ConfigSpace (Sym2 (boxVe
     exact ConnectedComponent.sound hreach.symm
   · have hOut : OutsideOnlyFree d n ψ u := by
       intro v hv hinner
-      exact hu ⟨v, hinner, hv.mono (outsideOpenGraph_le_fullGraphFree d n ω ψ)⟩
+      exact hu ⟨v, hinner, hv.mono le_sup_right⟩
     refine ⟨Sum.inr ⟨(outsideOpenGraph d n ψ).connectedComponentMk u,
       (isOutsideOnlyFree_mk d n ψ u).mpr hOut⟩, ?_⟩
     rw [fullComponentMapFree_inr_mk]

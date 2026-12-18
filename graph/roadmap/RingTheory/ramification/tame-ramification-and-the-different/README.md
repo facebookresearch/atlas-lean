@@ -8,7 +8,7 @@
 - [The residue-field isomorphism intertwines multiplication](residue-field-linear-equiv-maximal-ideal-2.md)
 - [Trace of multiplication on a graded piece](trace-residue-field-mul-maximal-ideal-gr.md)
 - [Quotient by the extended maximal ideal plus a maximal-ideal power](residue-field-maximal-ideal-pow-quotient.md)
-- [Collapse of the quotient-defining ideal](maximal-ideal-pow-quotient-ideal-eq.md)
+- [Join equals its right operand if and only if the left is at most the right](maximal-ideal-pow-quotient-ideal-eq.md)
 - [The quotient-defining ideals decrease](maximal-ideal-pow-quotient-ideal-le.md)
 - [Transition map between maximal-ideal-power quotients](factor-residue-field-maximal-ideal-pow-q.md)
 - [Surjectivity of the transition maps between maximal-ideal-power quotients](factor-residue-field-maximal-ideal-pow-q-2.md)
