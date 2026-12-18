@@ -126,10 +126,6 @@ theorem length_requeue_le (x y : X) : (requeue P x y).length ≤ indeg P x := by
   rw [this]
   exact List.length_filter_le _ _
 
-omit [DecidableEq X] [DecidableEq D] in
-theorem revise_subset (dom : X → Finset D) (x y : X) : revise P dom x y ⊆ dom x :=
-  Finset.filter_subset _ _
-
 omit [DecidableEq D] in
 /-- **A shrinking revision lowers the potential.** Let $P$ be a binary constraint satisfaction
 problem with finitely many variables, $\mathrm{dom}$ finite domains for its variables, $x$ and
@@ -143,7 +139,7 @@ theorem potential_lt [Fintype X] (dom : X → Finset D) (x y : X) (q : List (X �
     potential P (Function.update dom x (revise P dom x y)) (q ++ requeue P x y) <
       potential P dom ((x, y) :: q) := by
   have hlt : (revise P dom x y).card < (dom x).card :=
-    Finset.card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨revise_subset P dom x y, h⟩)
+    Finset.card_lt_card (Finset.ssubset_iff_subset_ne.2 ⟨Finset.filter_subset _ _, h⟩)
   have hr := length_requeue_le P x y
   have hsplit : ∀ g : X → ℕ, ∑ v, g v = g x + ∑ v ∈ Finset.univ.erase x, g v := fun g =>
     (Finset.add_sum_erase _ g (Finset.mem_univ x)).symm
@@ -201,7 +197,7 @@ theorem ac3_subset [Fintype X] (dom : X → Finset D) (q : List (X × X)) (v : X
       · exact ac3_subset dom q v
       · refine (ac3_subset _ _ v).trans ?_
         by_cases hv : v = x
-        · subst hv; rw [Function.update_self]; exact revise_subset P dom v y
+        · subst hv; rw [Function.update_self]; exact Finset.filter_subset _ _
         · rw [Function.update_of_ne hv]
 termination_by potential P dom q
 decreasing_by
@@ -293,7 +289,7 @@ theorem arcConsistent_step (hsym : Symmetric P) (dom : X → Finset D) (x y : X)
     · cases he
       obtain ⟨-, b, hb, hab⟩ := Finset.mem_filter.1 ha
       exact ⟨b, hb, hab⟩
-    · exact he a (revise_subset P dom u y ha)
+    · exact he a (Finset.filter_subset _ _ ha)
   · rw [Function.update_of_ne hu] at ha
     rcases he with he | he
     · cases he; exact absurd rfl hu

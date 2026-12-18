@@ -464,6 +464,46 @@ private theorem aug_card {V : Type*} [DecidableEq (Sym2 V)] (G : SimpleGraph V)
   rw [Finset.card_union_of_disjoint hdisj, Finset.card_sdiff]
   omega
 
+/-- Assume decidable equality on `Sym2 V`. If `M` is a matching of `G` and `p` is a walk from
+`u` to `v` with `u ≠ v`, no repeated vertex, both endpoints on no edge of `M`, and consecutive
+edges alternating between `M` and its complement, then the symmetric difference of `M` and
+`p.edges.toFinset` is a matching of `G` with `M.card + 1` edges. -/
+private theorem aug_isMatching_card {V : Type*} [DecidableEq (Sym2 V)] (G : SimpleGraph V)
+    (M : Finset (Sym2 V)) (hG : ∀ e ∈ M, e ∈ G.edgeSet)
+    (hM : ∀ e₁ ∈ M, ∀ e₂ ∈ M, e₁ ≠ e₂ → ∀ v : V, v ∈ e₁ → v ∉ e₂)
+    {u v : V} (p : G.Walk u v) (hne : u ≠ v) (hnodup : p.support.Nodup)
+    (hexpu : ∀ e ∈ M, u ∉ e) (hexpv : ∀ e ∈ M, v ∉ e)
+    (hchain : List.IsChain (fun e₁ e₂ => (e₁ ∈ M) ≠ (e₂ ∈ M)) p.edges) :
+    (∀ e ∈ (M \ p.edges.toFinset) ∪ (p.edges.toFinset.filter (· ∉ M)), e ∈ G.edgeSet) ∧
+      (∀ e₁ ∈ (M \ p.edges.toFinset) ∪ (p.edges.toFinset.filter (· ∉ M)),
+        ∀ e₂ ∈ (M \ p.edges.toFinset) ∪ (p.edges.toFinset.filter (· ∉ M)), e₁ ≠ e₂ →
+        ∀ w : V, w ∈ e₁ → w ∉ e₂) ∧
+      ((M \ p.edges.toFinset) ∪ (p.edges.toFinset.filter (· ∉ M))).card = M.card + 1 := by
+  refine ⟨?_, aug_matching G M hM p hnodup hexpu hexpv hchain, ?_⟩
+  · intro e he
+    rw [Finset.mem_union] at he
+    rcases he with he | he
+    · exact hG e (Finset.mem_sdiff.mp he).1
+    · exact p.edges_subset_edgeSet (List.mem_toFinset.mp (Finset.mem_filter.mp he).1)
+  · have hEnodup : p.edges.Nodup := SimpleGraph.Walk.edges_nodup_of_support_nodup hnodup
+    have hne_list : p.edges ≠ [] := by
+      intro h
+      have : p.length = 0 := by rw [← SimpleGraph.Walk.length_edges, h]; rfl
+      exact hne (p.eq_of_length_eq_zero this)
+    obtain ⟨e₀, he₀⟩ := Option.ne_none_iff_exists'.mp (by
+      intro hcon; rw [List.head?_eq_none_iff] at hcon; exact hne_list hcon)
+    obtain ⟨e₁, he₁⟩ := Option.ne_none_iff_exists'.mp (by
+      intro hcon; rw [List.getLast?_eq_none_iff] at hcon; exact hne_list hcon)
+    have he₀nm : e₀ ∉ M := fun hcon =>
+      absurd (walk_first_edge_mem G p e₀ he₀) (hexpu e₀ hcon)
+    have he₁nm : e₁ ∉ M := fun hcon =>
+      absurd (walk_end_mem_last_edge G p e₁ he₁) (hexpv e₁ hcon)
+    have hfirst : p.edges.head?.map (fun e => decide (e ∈ M)) = some false := by
+      simp only [he₀, Option.map_some, decide_eq_false he₀nm]
+    have hlast : p.edges.getLast?.map (fun e => decide (e ∈ M)) = some false := by
+      simp only [he₁, Option.map_some, decide_eq_false he₁nm]
+    exact aug_card G M p hEnodup hchain hfirst hlast
+
 -- Forward direction: a maximum matching has no augmenting path.
 private theorem berge_forward {V : Type*} (G : SimpleGraph V)
     (M : Finset (Sym2 V))
@@ -476,40 +516,9 @@ private theorem berge_forward {V : Type*} (G : SimpleGraph V)
     ¬ ∃ (u v : V) (_ : u ≠ v) (p : G.Walk u v),
       p.support.Nodup ∧ (∀ e ∈ M, u ∉ e) ∧ (∀ e ∈ M, v ∉ e) ∧
       List.IsChain (fun e₁ e₂ => (e₁ ∈ M) ≠ (e₂ ∈ M)) p.edges ∧ 0 < p.length := by
-  rintro ⟨u, v, hne, p, hnodup, hexpu, hexpv, hchain, hpos⟩
+  rintro ⟨u, v, hne, p, hnodup, hexpu, hexpv, hchain, -⟩
   classical
-  obtain ⟨w, hadj, q, rfl⟩ := SimpleGraph.Walk.exists_eq_cons_of_ne hne p
-  have hEnodup : (SimpleGraph.Walk.cons hadj q).edges.Nodup :=
-    SimpleGraph.Walk.edges_nodup_of_support_nodup hnodup
-  have hfirst0 : s(u, w) ∉ M := by
-    intro hcon
-    exact absurd (Sym2.mem_mk_left u w) (hexpu _ hcon)
-  have hfirst : (SimpleGraph.Walk.cons hadj q).edges.head?.map (fun e => decide (e ∈ M))
-      = some false := by
-    have hdec : decide (s(u, w) ∈ M) = false := decide_eq_false hfirst0
-    simp [SimpleGraph.Walk.edges_cons, hdec]
-  have hne_list : (SimpleGraph.Walk.cons hadj q).edges ≠ [] := by
-    simp [SimpleGraph.Walk.edges_cons]
-  have hne_opt : (SimpleGraph.Walk.cons hadj q).edges.getLast? ≠ none := by
-    intro hcon
-    rw [List.getLast?_eq_none_iff] at hcon
-    exact hne_list hcon
-  obtain ⟨e₁, he₁⟩ := Option.ne_none_iff_exists'.mp hne_opt
-  have he₁nm : e₁ ∉ M := fun hcon =>
-    absurd (walk_end_mem_last_edge G (SimpleGraph.Walk.cons hadj q) e₁ he₁) (hexpv e₁ hcon)
-  have hlast : (SimpleGraph.Walk.cons hadj q).edges.getLast?.map (fun e => decide (e ∈ M))
-      = some false := by
-    simp only [he₁, Option.map_some, decide_eq_false he₁nm]
-  have hcard := aug_card G M (SimpleGraph.Walk.cons hadj q) hEnodup hchain hfirst hlast
-  have hM'G : ∀ e ∈ (M \ (SimpleGraph.Walk.cons hadj q).edges.toFinset) ∪
-      ((SimpleGraph.Walk.cons hadj q).edges.toFinset.filter (· ∉ M)), e ∈ G.edgeSet := by
-    intro e he
-    rw [Finset.mem_union] at he
-    rcases he with he | he
-    · exact hG e (Finset.mem_sdiff.mp he).1
-    · exact (SimpleGraph.Walk.cons hadj q).edges_subset_edgeSet
-        (List.mem_toFinset.mp (Finset.mem_filter.mp he).1)
-  have hM'm := aug_matching G M hM (SimpleGraph.Walk.cons hadj q) hnodup hexpu hexpv hchain
+  obtain ⟨hM'G, hM'm, hcard⟩ := aug_isMatching_card G M hG hM p hne hnodup hexpu hexpv hchain
   have hle := hmax _ hM'G hM'm
   omega
 
@@ -1294,30 +1303,7 @@ theorem IsAugmentingWalk.symmDiff_isMatching {V : Type*} [DecidableEq (Sym2 V)]
     ext e
     simp only [Finset.mem_symmDiff, Finset.mem_union, Finset.mem_sdiff, Finset.mem_filter]
   rw [heq]
-  refine ⟨?_, aug_matching G M hM p hnodup hexpu hexpv hchain, ?_⟩
-  · intro e he
-    rw [Finset.mem_union] at he
-    rcases he with he | he
-    · exact hG e (Finset.mem_sdiff.mp he).1
-    · exact p.edges_subset_edgeSet (List.mem_toFinset.mp (Finset.mem_filter.mp he).1)
-  · have hEnodup : p.edges.Nodup := SimpleGraph.Walk.edges_nodup_of_support_nodup hnodup
-    have hne_list : p.edges ≠ [] := by
-      intro h
-      have : p.length = 0 := by rw [← SimpleGraph.Walk.length_edges, h]; rfl
-      exact hne (p.eq_of_length_eq_zero this)
-    obtain ⟨e₀, he₀⟩ := Option.ne_none_iff_exists'.mp (by
-      intro hcon; rw [List.head?_eq_none_iff] at hcon; exact hne_list hcon)
-    obtain ⟨e₁, he₁⟩ := Option.ne_none_iff_exists'.mp (by
-      intro hcon; rw [List.getLast?_eq_none_iff] at hcon; exact hne_list hcon)
-    have he₀nm : e₀ ∉ M := fun hcon =>
-      absurd (walk_first_edge_mem G p e₀ he₀) (hexpu e₀ hcon)
-    have he₁nm : e₁ ∉ M := fun hcon =>
-      absurd (walk_end_mem_last_edge G p e₁ he₁) (hexpv e₁ hcon)
-    have hfirst : p.edges.head?.map (fun e => decide (e ∈ M)) = some false := by
-      simp only [he₀, Option.map_some, decide_eq_false he₀nm]
-    have hlast : p.edges.getLast?.map (fun e => decide (e ∈ M)) = some false := by
-      simp only [he₁, Option.map_some, decide_eq_false he₁nm]
-    exact aug_card G M p hEnodup hchain hfirst hlast
+  exact aug_isMatching_card G M hG hM p hne hnodup hexpu hexpv hchain
 
 end MetaMathlibExt
 end

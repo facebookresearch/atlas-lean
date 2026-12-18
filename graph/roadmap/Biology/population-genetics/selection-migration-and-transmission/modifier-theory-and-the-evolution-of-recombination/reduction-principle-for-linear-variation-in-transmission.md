@@ -25,17 +25,17 @@ $\Omega_2 = (1 - m_{21})I + m_{21}\hat Y_1$, and
 This is Result 3 of Altenberg and Feldman, parts (a) and (b) (p. 565), with their definitions (20)–(26) at
 $r = 0$. Here $m_{21}$ is the "hit" rate for the modifier genotype $M_2/M_1$ relative to that for $M_1/M_1$, which
 their definition scales to $m_{11} = 1$ (p. 565); unscaled, the conditions read $m_{21}/m_{11} < 1$ and
-$m_{21}/m_{11} > 1$ (p. 571). Their statement of the result: introduce a new allele at a modifier locus completely
-linked to a set of selected loci into a population close to an equilibrium where the modifier is fixed and the
-selected haplotypes have a nonzero selection potential; if the new modifier allele varies the transmission of the
-selected loci linearly, then, for $\Omega_2$ irreducible (reducible), (a) its frequency grows (does not fall)
-geometrically when it moves transmission towards perfect transmission, $m_{21}/m_{11} < 1$, and (b) its frequency
-falls (does not grow) geometrically when it moves transmission away from perfect transmission, $m_{21}/m_{11} > 1$
+$m_{21}/m_{11} > 1$ (p. 571). Their statement of the result: take a modifier locus with no recombination between it
+and some selected loci, and add a new allele there in a population lying close to an equilibrium where only one
+modifier allele is present and the selected haplotypes carry a nonzero selection potential; if that allele alters the
+selected loci's transmission linearly then, for $\Omega_2$ irreducible (reducible), (a) its frequency rises (does not
+decline) geometrically when it makes transmission more nearly perfect, $m_{21}/m_{11} < 1$, and (b) its frequency
+declines (does not rise) geometrically when it makes transmission less perfect, $m_{21}/m_{11} > 1$
 (p. 565). Just before it they note that $M_2$ increases when rare exactly when $\rho(\Omega_2\hat D) > 1$
-(p. 565), with the external stability properties of their (19) (p. 563). Their Remark (i): proved for $r = 0$, the
-result also holds for all small enough positive $r$ (Karlin and McGregor 1972) when $\mathbf Y_2$ is irreducible
-(p. 565). The Appendix adds that, by the theory of small parameters (Karlin and McGregor 1972), Result 3 also holds
-over some range of $r > 0$ when $\hat Y_1$ is irreducible, and conjectures it for the general case
+(p. 565), with the external stability properties of their (19) (p. 563). Their Remark (i): the result, proved for
+$r = 0$, extends to all positive $r$ that are small enough (Karlin and McGregor 1972) provided $\mathbf Y_2$ is irreducible
+(p. 565). The Appendix adds that small-parameter theory (Karlin and McGregor 1972) gives Result 3 on some interval of
+$r > 0$ when $\hat Y_1$ is irreducible, and conjectures it for every
 $0 < r < \frac12$ (p. 571). They also conjecture that their results on linear variation extend however tightly or
 loosely the modifier is linked to the selected genes (p. 569).
 

@@ -155,10 +155,6 @@ theorem sum_velocityKernel {i : ι} (hi : ∃ j, 0 < A i j) (c : Matrix ι ι �
   simp_rw [velocityKernel_apply]
   rw [← Finset.sum_filter, ← Finset.sum_div, div_self (sum_exp_pos hj c σ).ne']
 
-theorem similarityKernel_nonneg (hA : ∀ i j, 0 ≤ A i j) (i j : ι) :
-    0 ≤ similarityKernel A i j :=
-  div_nonneg (hA i j) (Finset.sum_nonneg fun l _ => hA i l)
-
 theorem similarityKernel_pos_iff (hA : ∀ i j, 0 ≤ A i j) (i j : ι) :
     0 < similarityKernel A i j ↔ 0 < A i j := by
   rw [similarityKernel_apply]
@@ -189,7 +185,7 @@ theorem transitionMatrix_nonneg (x v : ι → γ → ℝ) (hA : ∀ i j, 0 ≤ A
     (hlam₀ : 0 ≤ lam) (hlam₁ : lam ≤ 1) (i j : ι) : 0 ≤ transitionMatrix x v A σ lam i j := by
   rw [transitionMatrix_apply]
   exact add_nonneg (mul_nonneg (sub_nonneg.2 hlam₁) (velocityKernel_nonneg _ _ _ _))
-    (mul_nonneg hlam₀ (similarityKernel_nonneg hA _ _))
+    (mul_nonneg hlam₀ (div_nonneg (hA i j) (Finset.sum_nonneg fun l _ => hA i l)))
 
 theorem sum_transitionMatrix (x v : ι → γ → ℝ) (hA : ∀ i j, 0 ≤ A i j) {i : ι}
     (hi : ∃ j, 0 < A i j) (σ lam : ℝ) : ∑ j, transitionMatrix x v A σ lam i j = 1 := by

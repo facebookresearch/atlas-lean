@@ -356,14 +356,13 @@ private theorem network_hypotheses (hp : ∀ i, p i ∈ Set.Icc (0 : ℝ) 1) :
       ∑ b, clampedTable (p j) (p i) (c j i) a b = if a then p j else 1 - p j) ∧
     (∀ i j : ι, ∀ b : Bool,
       ∑ a, clampedTable (p j) (p i) (c j i) a b = if b then p i else 1 - p i) := by
-  refine ⟨fun i b ↦ ?_, fun i ↦ ?_, fun i j a b ↦ ((isPairTable_clampedTable (hp j) (hp i)).1 a
-    b).1, fun i j a ↦ ?_, fun i j b ↦ ?_⟩
+  -- Each clamped table is a coupling of the Bernoulli weight vectors of its two properties.
+  have hc := fun i j ↦ (isPairTable_iff_isCoupling (p j) (p i) _).mp
+    (isPairTable_clampedTable (c := c j i) (hp j) (hp i))
+  refine ⟨fun i b ↦ ?_, fun i ↦ ?_, fun i j ↦ (hc i j).1, fun i j ↦ (hc i j).2.1,
+    fun i j ↦ (hc i j).2.2⟩
   · cases b <;> simp <;> linarith [(hp i).1, (hp i).2]
   · simp
-  · cases a <;> simp only [Fintype.sum_bool, clampedTable_true_false, clampedTable_false_true,
-      clampedTable_false_false, Bool.false_eq_true, ↓reduceIte] <;> ring
-  · cases b <;> simp only [Fintype.sum_bool, clampedTable_true_false, clampedTable_false_true,
-      clampedTable_false_false, Bool.false_eq_true, ↓reduceIte] <;> ring
 
 -- For a tree with root `r`, the joint law is `P(x_r) ∏_{(j, i)} q_{x_j x_i} / P(x_j)`.
 private theorem jointLaw_eq_root {r : ι} (hr : τ.parent r = none)

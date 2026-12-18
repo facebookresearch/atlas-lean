@@ -471,6 +471,17 @@ theorem eraseOccurrenceMergeGetmem
       simp [eraseOccurrenceMergeGetmemResult, eraseOccurrenceMergeState,
         eraseOccurrenceTempStorage]
 
+/-- Binding a continuation over a read of the erased slice is the same as binding
+over the corresponding read of the tagged slice and erasing the entry read. -/
+private theorem gallopBindOptionAcross_eraseOccurrenceSlice_read {beta : Type*}
+    (slice : SortSlice (Occurrence alpha) nu) (index : Int)
+    (next : SortSliceEntry alpha nu → Option beta) :
+    gallopBindOptionAcross ((eraseOccurrenceSlice slice).read? index) next =
+      gallopBindOptionAcross (slice.read? index)
+        (fun entry => next (eraseOccurrenceEntry entry)) := by
+  rw [eraseOccurrenceSlice_read]
+  cases slice.read? index <;> rfl
+
 theorem eraseOccurrenceGallopLeftRightExponential
     (lt : BoolComparator alpha) (fuel : Nat)
     (slice : SortSlice (Occurrence alpha) nu) (base : Int)
@@ -482,16 +493,9 @@ theorem eraseOccurrenceGallopLeftRightExponential
   induction fuel generalizing lastOffset offset with
   | zero => rfl
   | succ fuel ih =>
-      simp only [gallopLeftRightExponential?]
-      by_cases hactive : offset < maxOffset
-      · rw [if_pos hactive, if_pos hactive, eraseOccurrenceSlice_read]
-        cases hread : slice.read? (base + Int.ofNat hint + Int.ofNat offset) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, gallopBindOptionAcross]
-            simp only [eraseOccurrenceEntry_key, iflt_eraseOccurrence]
-            split <;> simp [ih]
-      · simp [hactive]
+      simp only [gallopLeftRightExponential?,
+        gallopBindOptionAcross_eraseOccurrenceSlice_read, eraseOccurrenceEntry_key,
+        iflt_eraseOccurrence, ih]
 
 theorem eraseOccurrenceGallopLeftLeftExponential
     (lt : BoolComparator alpha) (fuel : Nat)
@@ -504,16 +508,9 @@ theorem eraseOccurrenceGallopLeftLeftExponential
   induction fuel generalizing lastOffset offset with
   | zero => rfl
   | succ fuel ih =>
-      simp only [gallopLeftLeftExponential?]
-      by_cases hactive : offset < maxOffset
-      · rw [if_pos hactive, if_pos hactive, eraseOccurrenceSlice_read]
-        cases hread : slice.read? (base + Int.ofNat hint - Int.ofNat offset) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, gallopBindOptionAcross]
-            simp only [eraseOccurrenceEntry_key, iflt_eraseOccurrence]
-            split <;> simp [ih]
-      · simp [hactive]
+      simp only [gallopLeftLeftExponential?,
+        gallopBindOptionAcross_eraseOccurrenceSlice_read, eraseOccurrenceEntry_key,
+        iflt_eraseOccurrence, ih]
 
 theorem eraseOccurrenceGallopLeftBinary
     (lt : BoolComparator alpha) (fuel : Nat)
@@ -526,17 +523,9 @@ theorem eraseOccurrenceGallopLeftBinary
   induction fuel generalizing lower upper with
   | zero => rfl
   | succ fuel ih =>
-      simp only [gallopLeftBinary?]
-      by_cases hactive : lower < upper
-      · rw [if_pos hactive, if_pos hactive, eraseOccurrenceSlice_read]
-        cases hread : slice.read?
-            (base + Int.ofNat (lower + (upper - lower) / 2)) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, gallopBindOptionAcross]
-            simp only [eraseOccurrenceEntry_key, iflt_eraseOccurrence]
-            split <;> simp [ih]
-      · simp [hactive]
+      simp only [gallopLeftBinary?,
+        gallopBindOptionAcross_eraseOccurrenceSlice_read, eraseOccurrenceEntry_key,
+        iflt_eraseOccurrence, ih]
 
 @[simp]
 theorem eraseOccurrenceFinishGallopLeft
@@ -549,16 +538,7 @@ theorem eraseOccurrenceFinishGallopLeft
       finishGallopLeft? fuel (occurrenceComparator lt) slice base key n
         lastOffset upperOffset exponentialFuelExhausted := by
   unfold finishGallopLeft?
-  by_cases hbounds :
-      -1 ≤ lastOffset ∧ lastOffset < upperOffset ∧ upperOffset ≤ Int.ofNat n
-  · rw [if_pos hbounds, if_pos hbounds]
-    by_cases hnonnegative : 0 ≤ lastOffset + 1 ∧ 0 ≤ upperOffset
-    · rw [if_pos hnonnegative, if_pos hnonnegative]
-      by_cases hexhausted : exponentialFuelExhausted = true
-      · simp [hexhausted]
-      · simp [hexhausted, eraseOccurrenceGallopLeftBinary]
-    · rw [if_neg hnonnegative, if_neg hnonnegative]
-  · rw [if_neg hbounds, if_neg hbounds]
+  simp [eraseOccurrenceGallopLeftBinary]
 
 theorem eraseOccurrenceGallopRightLeftExponential
     (lt : BoolComparator alpha) (fuel : Nat)
@@ -571,16 +551,9 @@ theorem eraseOccurrenceGallopRightLeftExponential
   induction fuel generalizing lastOffset offset with
   | zero => rfl
   | succ fuel ih =>
-      simp only [gallopRightLeftExponential?]
-      by_cases hactive : offset < maxOffset
-      · rw [if_pos hactive, if_pos hactive, eraseOccurrenceSlice_read]
-        cases hread : slice.read? (base + Int.ofNat hint - Int.ofNat offset) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, gallopBindOptionAcross]
-            simp only [eraseOccurrenceEntry_key, iflt_eraseOccurrence]
-            split <;> simp [ih]
-      · simp [hactive]
+      simp only [gallopRightLeftExponential?,
+        gallopBindOptionAcross_eraseOccurrenceSlice_read, eraseOccurrenceEntry_key,
+        iflt_eraseOccurrence, ih]
 
 theorem eraseOccurrenceGallopRightRightExponential
     (lt : BoolComparator alpha) (fuel : Nat)
@@ -593,16 +566,9 @@ theorem eraseOccurrenceGallopRightRightExponential
   induction fuel generalizing lastOffset offset with
   | zero => rfl
   | succ fuel ih =>
-      simp only [gallopRightRightExponential?]
-      by_cases hactive : offset < maxOffset
-      · rw [if_pos hactive, if_pos hactive, eraseOccurrenceSlice_read]
-        cases hread : slice.read? (base + Int.ofNat hint + Int.ofNat offset) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, gallopBindOptionAcross]
-            simp only [eraseOccurrenceEntry_key, iflt_eraseOccurrence]
-            split <;> simp [ih]
-      · simp [hactive]
+      simp only [gallopRightRightExponential?,
+        gallopBindOptionAcross_eraseOccurrenceSlice_read, eraseOccurrenceEntry_key,
+        iflt_eraseOccurrence, ih]
 
 theorem eraseOccurrenceGallopRightBinary
     (lt : BoolComparator alpha) (fuel : Nat)
@@ -615,17 +581,9 @@ theorem eraseOccurrenceGallopRightBinary
   induction fuel generalizing lower upper with
   | zero => rfl
   | succ fuel ih =>
-      simp only [gallopRightBinary?]
-      by_cases hactive : lower < upper
-      · rw [if_pos hactive, if_pos hactive, eraseOccurrenceSlice_read]
-        cases hread : slice.read?
-            (base + Int.ofNat (lower + (upper - lower) / 2)) with
-        | none => rfl
-        | some entry =>
-            simp only [Option.map_some, gallopBindOptionAcross]
-            simp only [eraseOccurrenceEntry_key, iflt_eraseOccurrence]
-            split <;> simp [ih]
-      · simp [hactive]
+      simp only [gallopRightBinary?,
+        gallopBindOptionAcross_eraseOccurrenceSlice_read, eraseOccurrenceEntry_key,
+        iflt_eraseOccurrence, ih]
 
 @[simp]
 theorem eraseOccurrenceFinishGallopRight
@@ -638,16 +596,7 @@ theorem eraseOccurrenceFinishGallopRight
       finishGallopRight? fuel (occurrenceComparator lt) slice base key n
         lastOffset upperOffset exponentialFuelExhausted := by
   unfold finishGallopRight?
-  by_cases hbounds :
-      -1 ≤ lastOffset ∧ lastOffset < upperOffset ∧ upperOffset ≤ Int.ofNat n
-  · rw [if_pos hbounds, if_pos hbounds]
-    by_cases hnonnegative : 0 ≤ lastOffset + 1 ∧ 0 ≤ upperOffset
-    · rw [if_pos hnonnegative, if_pos hnonnegative]
-      by_cases hexhausted : exponentialFuelExhausted = true
-      · simp [hexhausted]
-      · simp [hexhausted, eraseOccurrenceGallopRightBinary]
-    · rw [if_neg hnonnegative, if_neg hnonnegative]
-  · rw [if_neg hbounds, if_neg hbounds]
+  simp [eraseOccurrenceGallopRightBinary]
 
 @[simp]
 theorem eraseOccurrenceGallopLeft
@@ -661,27 +610,10 @@ theorem eraseOccurrenceGallopLeft
       gallopLeft? state slice base key n hint := by
   unfold gallopLeft?
   simp only [eraseOccurrenceMergeState_key_compare, hcompare,
-    eraseOccurrenceComparator_occurrenceComparator]
-  split <;> try rfl
-  rw [eraseOccurrenceSlice_read]
-  cases hread : slice.read? (base + Int.ofNat hint) with
-  | none => rfl
-  | some entry =>
-      simp only [Option.map_some, gallopBindOptionAcross]
-      simp only [eraseOccurrenceEntry_key, iflt_eraseOccurrence]
-      split
-      · rw [eraseOccurrenceGallopLeftRightExponential]
-        cases hexponential : gallopLeftRightExponential? (n + 1)
-            (occurrenceComparator lt) slice base key hint (n - hint) 0 1 with
-        | none => rfl
-        | some exponential =>
-            simp [eraseOccurrenceFinishGallopLeft]
-      · rw [eraseOccurrenceGallopLeftLeftExponential]
-        cases hexponential : gallopLeftLeftExponential? (n + 1)
-            (occurrenceComparator lt) slice base key hint (hint + 1) 0 1 with
-        | none => rfl
-        | some exponential =>
-            simp [eraseOccurrenceFinishGallopLeft]
+    eraseOccurrenceComparator_occurrenceComparator,
+    gallopBindOptionAcross_eraseOccurrenceSlice_read, eraseOccurrenceEntry_key,
+    iflt_eraseOccurrence, eraseOccurrenceGallopLeftRightExponential,
+    eraseOccurrenceGallopLeftLeftExponential, eraseOccurrenceFinishGallopLeft]
 
 @[simp]
 theorem eraseOccurrenceGallopRight
@@ -695,27 +627,10 @@ theorem eraseOccurrenceGallopRight
       gallopRight? state slice base key n hint := by
   unfold gallopRight?
   simp only [eraseOccurrenceMergeState_key_compare, hcompare,
-    eraseOccurrenceComparator_occurrenceComparator]
-  split <;> try rfl
-  rw [eraseOccurrenceSlice_read]
-  cases hread : slice.read? (base + Int.ofNat hint) with
-  | none => rfl
-  | some entry =>
-      simp only [Option.map_some, gallopBindOptionAcross]
-      simp only [eraseOccurrenceEntry_key, iflt_eraseOccurrence]
-      split
-      · rw [eraseOccurrenceGallopRightLeftExponential]
-        cases hexponential : gallopRightLeftExponential? (n + 1)
-            (occurrenceComparator lt) slice base key hint (hint + 1) 0 1 with
-        | none => rfl
-        | some exponential =>
-            simp [eraseOccurrenceFinishGallopRight]
-      · rw [eraseOccurrenceGallopRightRightExponential]
-        cases hexponential : gallopRightRightExponential? (n + 1)
-            (occurrenceComparator lt) slice base key hint (n - hint) 0 1 with
-        | none => rfl
-        | some exponential =>
-            simp [eraseOccurrenceFinishGallopRight]
+    eraseOccurrenceComparator_occurrenceComparator,
+    gallopBindOptionAcross_eraseOccurrenceSlice_read, eraseOccurrenceEntry_key,
+    iflt_eraseOccurrence, eraseOccurrenceGallopRightLeftExponential,
+    eraseOccurrenceGallopRightRightExponential, eraseOccurrenceFinishGallopRight]
 
 /-! ## Front-end evaluator erasure -/
 

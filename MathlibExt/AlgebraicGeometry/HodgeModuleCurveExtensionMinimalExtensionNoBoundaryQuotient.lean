@@ -217,7 +217,7 @@ namespace WantedExt.AlgebraicGeometry.HodgeModuleCurveExtensionWanted
 quotient: a stable submodule agreeing after inverting the actual parameter
 is already the entire minimal extension. -/
 public theorem minimal_extension_no_boundary_quotient
-    (V : ModuleCat.{0} ℚ) [FiniteDimensional ℚ V]
+    (V : ModuleCat.{0} ℚ)
     (C : RationalComplexification V) (r : ℕ)
     (e : C.complexSpace ≃ₗ[ℂ] EuclideanSpace ℂ (Fin r)) (w : ℤ)
     (H : PolarizedPeriodVariation C e w) (b : ℕ) (hb : 0 < b)

@@ -130,14 +130,10 @@ identity does not require a finite object set. -/
 lemma range_eq_biUnion_range_comp
     (hcType : IsColimit ((forget TopCat).mapCocone c)) :
     Set.range (f : c.pt → Y) = ⋃ j, Set.range (c.ι.app j ≫ f : F.obj j → Y) := by
-  ext y
-  simp only [Set.mem_range, Set.mem_iUnion]
-  constructor
-  · rintro ⟨x, rfl⟩
-    obtain ⟨j, z, rfl⟩ := CategoryTheory.Limits.Types.jointly_surjective_of_isColimit hcType x
-    exact ⟨j, z, rfl⟩
-  · rintro ⟨j, z, rfl⟩
-    exact ⟨(c.ι.app j) z, rfl⟩
+  conv_lhs => rw [← Set.image_univ, coconePoint_cover_eq_biUnion_images c hcType Set.univ]
+  simp only [Set.image_iUnion, Set.image_image]
+  simp only [Set.preimage_univ, Set.image_univ]
+  rfl
 
 omit [Finite J] in
 /-- Subset-image cover by composites with set-colimit legs.
@@ -149,14 +145,8 @@ lemma image_eq_biUnion_image_comp_preimage
     (S : Set c.pt) :
     (f : c.pt → Y) '' S =
       ⋃ j, (c.ι.app j ≫ f : F.obj j → Y) '' ((c.ι.app j : F.obj j → c.pt) ⁻¹' S) := by
-  ext y
-  simp only [Set.mem_image, Set.mem_iUnion, Set.mem_preimage]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    obtain ⟨j, z, rfl⟩ := CategoryTheory.Limits.Types.jointly_surjective_of_isColimit hcType x
-    exact ⟨j, z, hx, rfl⟩
-  · rintro ⟨j, z, hz, rfl⟩
-    exact ⟨(c.ι.app j) z, hz, rfl⟩
+  conv_lhs => rw [coconePoint_cover_eq_biUnion_images c hcType S]
+  simp [Set.image_iUnion, Set.image_image]
 
 /-- If a cocone has finitely many objects, its underlying set cocone is colimiting and every
 composite `c.ι.app j ≫ f` is a closed map, then `f` is a closed map. For every closed subset of

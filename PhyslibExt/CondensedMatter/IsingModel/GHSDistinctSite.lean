@@ -83,19 +83,21 @@ lemma ghsQFactor_single_flip {o x y : V} (hox : o ≠ x) (hxy : x ≠ y) :
   rw [ite_eq_left ho, ite_eq_right hx, ite_eq_left hy]
   norm_num
 
-omit [Fintype V] in
+omit [Fintype V] [DecidableEq V] in
 lemma ghsQFactor_not_signDefinite {o x y : V} (hox : o ≠ x) (hxy : x ≠ y) :
     (∃ q : ConfigSpace V, ghsQFactor q o x y < 0)
       ∧ (∃ q : ConfigSpace V, 0 < ghsQFactor q o x y) := by
+  classical
   refine ⟨⟨fun _ => true, ?_⟩, ⟨fun z => decide (z ≠ x), ?_⟩⟩
   · rw [ghsQFactor_const_one]; norm_num
   · rw [ghsQFactor_single_flip hox hxy]; norm_num
 
-omit [Fintype V] in
+omit [Fintype V] [DecidableEq V] in
 lemma dup_signDefinite_iff_single (B : Finset V) {o x y : V}
     (hox : o ≠ x) (hxy : x ≠ y) :
     (∀ q : ConfigSpace V, 0 ≤ 1 - spinProd B q)
       ∧ ¬ (∀ q : ConfigSpace V, 0 ≤ ghsQFactor q o x y) := by
+  classical
   refine ⟨fun q => one_sub_spinProd_nonneg B q, ?_⟩
   intro hall
   obtain ⟨⟨q, hq⟩, _⟩ := ghsQFactor_not_signDefinite (o := o) (x := x) (y := y) hox hxy

@@ -237,12 +237,7 @@ theorem erm_failure_measure_le_of_isUniformConvergenceBound_zeroOneLoss {X Y : T
   rw [ENNReal.ofReal_coe_nnreal] at hprob
   refine le_trans (measure_mono ?_) hprob
   intro S hS hrepS
-  have hpt := risk_le_add_of_isRepresentative_isERM zeroOneLoss C D S
-    (ε.val : ℝ) (A S) hrepS (hA S)
   have hASmem : A S ∈ C := (hA S).1
-  have hrisk_AS : risk zeroOneLoss D (A S) = (error D (A S)).toReal :=
-    risk_zeroOneLoss_eq_toReal_error_of_integrable D (A S)
-      (hrepS ⟨A S, hASmem⟩).1
   have hrisk_C : ∀ h ∈ C, risk zeroOneLoss D h = (error D h).toReal := by
     intro h hh
     exact risk_zeroOneLoss_eq_toReal_error_of_integrable D h
@@ -252,16 +247,15 @@ theorem erm_failure_measure_le_of_isUniformConvergenceBound_zeroOneLoss {X Y : T
   have hfin : ∀ r ∈ error D '' C, r ≠ ⊤ := by
     rintro r ⟨c, _, rfl⟩
     exact herr_ne c
-  have hne_img : (ENNReal.toReal '' (error D '' C)).Nonempty :=
-    ⟨_, _, ⟨_, hASmem, rfl⟩, rfl⟩
-  have hle : (error D (A S)).toReal - (ε.val : ℝ) ≤
-      sInf (ENNReal.toReal '' (error D '' C)) := by
-    apply le_csInf hne_img
-    rintro r ⟨e, ⟨c, hcC, rfl⟩, rfl⟩
-    have h1 := hpt c hcC
-    rw [hrisk_AS, hrisk_C c hcC] at h1
-    linarith
-  rw [← ENNReal.toReal_sInf _ hfin, sInf_image] at hle
+  have happrox : approximationError zeroOneLoss D C = (optimalError D C).toReal := by
+    have himg : risk zeroOneLoss D '' C = ENNReal.toReal '' (error D '' C) := by
+      rw [Set.image_image]
+      exact Set.image_congr hrisk_C
+    rw [approximationError, himg, ← ENNReal.toReal_sInf _ hfin, sInf_image,
+      optimalError]
+  have hle := risk_le_approximationError_add_of_isRepresentative_isERM
+    zeroOneLoss C D S (ε.val : ℝ) (A S) hrepS (hA S)
+  rw [hrisk_C (A S) hASmem, happrox] at hle
   have hopt_le : optimalError D C ≤ error D (A S) := by
     unfold optimalError
     exact iInf₂_le (A S) hASmem
@@ -278,9 +272,7 @@ theorem erm_failure_measure_le_of_isUniformConvergenceBound_zeroOneLoss {X Y : T
   have herr_le : error D (A S) ≤ optimalError D C + (ε.val : ℝ≥0∞) := by
     apply (ENNReal.toReal_le_toReal (herr_ne (A S)) hsum_ne).mp
     rw [hsum]
-    have hle' : (error D (A S)).toReal - (ε.val : ℝ) ≤
-        (optimalError D C).toReal := hle
-    linarith
+    exact hle
   exact (not_lt_of_ge herr_le) hS
 
 /-- **Zero-one fixed-size corollary.** Under a uniform convergence bound on the

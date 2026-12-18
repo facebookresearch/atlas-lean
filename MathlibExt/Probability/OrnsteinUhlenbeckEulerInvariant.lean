@@ -181,7 +181,7 @@ Source: Sargent and Stachurski, *A First Course in Quantitative Economics with P
 [§39.2.1–39.2.2, (39.2)–(39.3)](https://intro.quantecon.org/ar1_processes.html#moving-average-representation),
 for the finite expansion of an autoregression. The threshold bound specializes that expansion. -/
 public theorem ouEuler_unstable_variance {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {Y ΔW : ℕ → Ω → ℝ} {θ σ y : ℝ} {h : ℝ≥0} (hθ : 0 < θ) (hσ : 0 < σ)
+    {Y ΔW : ℕ → Ω → ℝ} {θ σ y : ℝ} {h : ℝ≥0} (hθ : 0 < θ) (hσ : 0 < σ)
     (hu : 2 ≤ θ * h) (hY₀ : ∀ ω, Y 0 ω = y)
     (hY : ∀ k ω, Y (k + 1) ω = Y k ω - θ * h * Y k ω + σ * ΔW k ω)
     (hW : ∀ k, HasLaw (ΔW k) (gaussianReal 0 h) P) (hi : iIndepFun ΔW P) :
