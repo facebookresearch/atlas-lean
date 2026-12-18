@@ -1,12 +1,12 @@
 # Uniform pathwise Riemann-sum approximation
 
-Let $U\subseteq\mathbb C$ be open, $K\subset U$ [compact](../../../../../Topology/compactness/compact-subsets/compact-subset.md), $f:U\to\mathbb C$ [holomorphic](../../cauchy-riemann-equations/holomorphic-function.md), and $\gamma:[0,1]\to U$ a piecewise-$C^1$ path with $\gamma(t)\notin K$ for all $t$. Then for every $\varepsilon>0$ there are $0=t_0<t_1<\cdots<t_k=1$ such that, with
+Let $f$ be [holomorphic](../../cauchy-riemann-equations/holomorphic-function.md) on an open set $U\subseteq\mathbb C$, let $K\subset U$ be [compact](../../../../../Topology/compactness/compact-subsets/compact-subset.md), and let $\gamma:[0,1]\to U$ be a piecewise-$C^1$ path that never meets $K$. Given $\varepsilon>0$, some partition $0=t_0<t_1<\cdots<t_k=1$ makes the Riemann sum
 
-$$S(z)=\sum_{j=1}^k\frac{f(\gamma(t_j))}{\gamma(t_j)-z}\bigl(\gamma(t_j)-\gamma(t_{j-1})\bigr),$$
+$$S(z)=\sum_{j=1}^k\frac{f(\gamma(t_j))}{\gamma(t_j)-z}\bigl(\gamma(t_j)-\gamma(t_{j-1})\bigr)$$
 
-we have
+approximate the Cauchy integral uniformly on $K$:
 
-$$\left|\int_\gamma\frac{f(\zeta)}{\zeta-z}\,d\zeta-S(z)\right|\le\varepsilon\quad\text{for all }z\in K.$$
+$$\left|\int_\gamma\frac{f(\zeta)}{\zeta-z}\,d\zeta-S(z)\right|\le\varepsilon\quad\text{for every }z\in K.$$
 
 ## Depends on
 
@@ -15,15 +15,16 @@ $$\left|\int_\gamma\frac{f(\zeta)}{\zeta-z}\,d\zeta-S(z)\right|\le\varepsilon\qu
 
 ## Proof depends on
 
-- Uniform continuity on the compact set $K\times[0,1]$ (proof of Lemma 9.2.1, p. 209).
-- Boundedness of $\gamma'$ (proof of Lemma 9.2.1, p. 209).
-- Choice of $\delta$ with pointwise bound $<\varepsilon$ and a partition of mesh $<\delta$ (proof of Lemma 9.2.1, pp. 209–210).
-- The fundamental-theorem-of-calculus estimate on each subinterval, with the triangle inequality (proof of Lemma 9.2.1, p. 210).
+None.
 
 ## Expansion
 
-Prove the uniform continuity of $(z,t)\mapsto f(\gamma(t))/(\gamma(t)-z)$ on $K\times[0,1]$, the boundedness of $\gamma'$, and the fundamental-theorem-of-calculus step (proof of Lemma 9.2.1, pp. 209–210).
+Write $F(z,t)=\frac{f(\gamma(t))}{\gamma(t)-z}$ for $z\in K$ and $t\in[0,1]$.
+
+- Prove that there is $\delta>0$ with $|F(z,t)\gamma'(t)-F(z,\tau)\gamma'(t)|<\varepsilon$ for all $z\in K$ and all $t,\tau\in[0,1]$ with $|t-\tau|<\delta$ (Lebl, 2026, §9.2, proof of Lemma 9.2.1, p. 210).
+- Prove that if $t_j-t_{j-1}<\delta$, then $\left|\int_{t_{j-1}}^{t_j}F(z,t)\gamma'(t)\,dt-F(z,t_j)\bigl(\gamma(t_j)-\gamma(t_{j-1})\bigr)\right|\le\varepsilon(t_j-t_{j-1})$ for every $z\in K$ (Lebl, 2026, §9.2, proof of Lemma 9.2.1, p. 210).
 
 ## Sources
 
 - Jiří Lebl, [*Guide to Cultivating Complex Analysis*](https://www.jirka.org/ca/ca.pdf#page=209), version 1.10 (November 5, 2026), §9.2, proof of Lemma 9.2.1, pp. 209–210.
+- Version read: J. Lebl, *Guide to Cultivating Complex Analysis*, version 1.10 (November 5, 2026), PDF SHA-256 e36ed0826abe88402553dcd96230899a6b6477988e29754878d10efbe818a1b1.
