@@ -17,7 +17,7 @@ By Podewski–Ziegler, $G$ is stable. But relativizing all quantifiers of the or
 
 ## Proof depends on
 
-- [The Podewski–Ziegler theorem for a single graph](superflat-graphs-are-stable.md)
+- [Stability of a single superflat graph](stability-of-a-single-superflat-graph.md)
 
 ## Sources
 
