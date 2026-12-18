@@ -1,5 +1,7 @@
 # Conservation genetics
 
+Models coupling the genetics and demography of small or fragmented populations: kinship-minimizing management, genetic diversity summaries, effective-size requirements, genetic rescue and the separate risks of extinction and genetic loss.
+
 - [Kinship and spatial abundance estimation](kinship-and-spatial-abundance/README.md)
 
 - [Optimal contributions under independent parental sampling](minimum-kinship-mating-or-contribution-allocatio.md)

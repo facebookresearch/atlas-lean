@@ -4,7 +4,7 @@ Let $N,k$ be integers with $0<k<N$. Start $k$ haploid individuals of type
 $A$ and $N-k$ of type$a$. Every individual independently produces offspring
 with the same law $\nu$ on $\mathbb N$, irrespective of type; every child
 inherits its parent's type. There is no mutation, mating or selection.
-Let $q$ be the [extinction probability](../../Probability/branching-processes/galton-watson-process/extinction-prob.md)
+Let $q$ be the [extinction probability](../../../Probability/branching-processes/galton-watson-process/extinction-prob.md)
 of one founder's line. Define $\tau_A=\inf\{n:Z_n^A=0\}$ and
 $\tau_E=\inf\{n:Z_n^A+Z_n^a=0\}$, with empty infimum infinity.
 Then $\tau_A\le\tau_E$ and
@@ -16,7 +16,7 @@ $$\mathbb P(\tau_A<\infty)=q^k,\qquad
 The allele-loss probability exceeds the extinction probability exactly
 when $0<q<1$. When $q=0$ both are zero, and when $q=1$ both are one.
 For a law other than $\delta_1$, mean offspring at most one implies
-$q=1$ by the [extinction criterion](../../Probability/branching-processes/galton-watson-process/extinction-prob-eq-one-iff.md).
+$q=1$ by the [extinction criterion](../../../Probability/branching-processes/galton-watson-process/extinction-prob-eq-one-iff.md).
 The degenerate one-child law has $q=0$.
 
 The formula for loss of every type in a designated set is $q^j$, where
@@ -27,11 +27,11 @@ functional or environmental meaning for the designated types.
 
 ## Depends on
 
-- [Galton–Watson extinction probability](../../Probability/branching-processes/galton-watson-process/extinction-prob.md)
+- [Galton–Watson extinction probability](../../../Probability/branching-processes/galton-watson-process/extinction-prob.md)
 
 ## Proof depends on
 
-- [Galton–Watson extinction criterion](../../Probability/branching-processes/galton-watson-process/extinction-prob-eq-one-iff.md)
+- [Galton–Watson extinction criterion](../../../Probability/branching-processes/galton-watson-process/extinction-prob-eq-one-iff.md)
 
 ## Expansion
 
