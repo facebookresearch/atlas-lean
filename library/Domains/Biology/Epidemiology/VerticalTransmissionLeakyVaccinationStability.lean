@@ -23,7 +23,8 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 # Global stability in the mumps model with vertical transmission and leaky vaccination
 
 This module proves Theorems 2 and 3 of Li, Liu and Wang (2018) for the reduced SVEIL mumps model
-defined in `Domains.Biology.Epidemiology.VerticalTransmissionLeakyVaccination`:
+defined in `Domains.Biology.Epidemiology.VerticalTransmissionLeakyVaccination`. Both results assume
+`p.IsAdmissible`:
 
 * `dfe_globallyStable`: for `R₀ ≤ 1`, the disease-free equilibrium `dfe p` is Lyapunov stable
   and globally attractive on `feasible`.
