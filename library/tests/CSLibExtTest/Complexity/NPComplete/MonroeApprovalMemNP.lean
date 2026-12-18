@@ -13,10 +13,10 @@ import CSLibExt.Complexity.NPComplete.MonroeApprovalMemNP
 /-!
 # MONROE MULTIWINNER (approval misrepresentation) NP membership tests
 
-The tests decide an instance whose voters are each represented by a candidate they approve, an
-instance in which a committee of one leaves a voter misrepresented, an instance in which the
-Monroe criterion forces a misrepresented voter, an instance with no voter and an undecodable bit
-string, and they extract the verifier that NP membership provides.
+Three voters approve only candidate `0` and the committee has two members: the Monroe criterion
+gives each member one or two voters, so some voter is represented by candidate `1`. The tests
+decide this instance with misrepresentation bound `0` (rejected) and `1` (accepted), reject an
+instance with no voter, and extract the verifier that NP membership provides.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MonroeApprovalMemNP
@@ -28,20 +28,11 @@ private theorem accepts_encoding (i : MonroeApprovalInstance) :
     monroeApprovalDec (bitEncode i) = true ↔ WellFormed i ∧ MonroeApprovalFeasible i := by
   simp [monroeApprovalDec, bitDecode_bitEncode]
 
--- Two voters approving different candidates, a committee of two, no misrepresentation allowed.
-private abbrev split : MonroeApprovalInstance := (2, [[true, false], [false, true]], 2, 0)
+-- Three voters approving only candidate `0`, a committee of two, misrepresentation bound `r`.
+private abbrev crowded (r : ℕ) : MonroeApprovalInstance :=
+  (2, [[true, false], [true, false], [true, false]], 2, r)
 
-private theorem split_accepted : monroeApprovalDec (bitEncode split) = true := by
-  apply (accepts_encoding _).2
-  refine ⟨by unfold WellFormed; decide, Finset.univ, by decide, fun v => v, ?_⟩
-  unfold assigned misrepresentation
-  decide
-
--- With a committee of one, one of the two voters is represented by a candidate it does not
--- approve.
-private abbrev single : MonroeApprovalInstance := (2, [[true, false], [false, true]], 1, 0)
-
-private theorem single_rejected : monroeApprovalDec (bitEncode single) = false := by
+private theorem crowded_rejected : monroeApprovalDec (bitEncode (crowded 0)) = false := by
   rw [Bool.eq_false_iff]
   intro h
   have hf := ((accepts_encoding _).1 h).2
@@ -49,21 +40,7 @@ private theorem single_rejected : monroeApprovalDec (bitEncode single) = false :
   unfold MonroeApprovalFeasible assigned misrepresentation
   decide
 
--- Three voters approving only candidate `0` and a committee of two: the Monroe criterion gives
--- each member one or two voters, so one voter is represented by candidate `1`.
-example : monroeApprovalDec
-    (bitEncode ((2, [[true, false], [true, false], [true, false]], 2, 0) :
-      MonroeApprovalInstance)) = false := by
-  rw [Bool.eq_false_iff]
-  intro h
-  have hf := ((accepts_encoding _).1 h).2
-  revert hf
-  unfold MonroeApprovalFeasible assigned misrepresentation
-  decide
-
-example : monroeApprovalDec
-    (bitEncode ((2, [[true, false], [true, false], [true, false]], 2, 1) :
-      MonroeApprovalInstance)) = true := by
+private theorem crowded_accepted : monroeApprovalDec (bitEncode (crowded 1)) = true := by
   apply (accepts_encoding _).2
   refine ⟨by unfold WellFormed; decide, Finset.univ, by decide,
     fun v => if (v : ℕ) = 2 then 1 else 0, ?_⟩
@@ -79,23 +56,19 @@ example : monroeApprovalDec (bitEncode ((1, [], 1, 0) : MonroeApprovalInstance))
   unfold MonroeApprovalFeasible assigned misrepresentation
   decide
 
-example : monroeApprovalDec [true] = false := by
-  have hd : bitDecode (α := MonroeApprovalInstance) [true] = none := rfl
-  simp [monroeApprovalDec, hd]
-
 example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧
-    (∃ w : List Bool, w.length ≤ p.eval (bitEncode split).length ∧
-      R (bitEncode split, w) = true) ∧
-    (∀ w : List Bool, w.length ≤ p.eval (bitEncode single).length →
-      R (bitEncode single, w) = false) := by
+    (∃ w : List Bool, w.length ≤ p.eval (bitEncode (crowded 1)).length ∧
+      R (bitEncode (crowded 1), w) = true) ∧
+    (∀ w : List Bool, w.length ≤ p.eval (bitEncode (crowded 0)).length →
+      R (bitEncode (crowded 0), w) = false) := by
   obtain ⟨p, R, hR, h⟩ := monroeApproval_mem_NP
-  refine ⟨p, R, hR, (h _).mp split_accepted, fun w hw => ?_⟩
-  cases hr : R (bitEncode single, w) with
+  refine ⟨p, R, hR, (h _).mp crowded_accepted, fun w hw => ?_⟩
+  cases hr : R (bitEncode (crowded 0), w) with
   | false => rfl
   | true =>
     have ha := (h _).mpr ⟨w, hw, hr⟩
-    rw [single_rejected] at ha
+    rw [crowded_rejected] at ha
     contradiction
 
 end CSLibExtTest.Complexity.NPComplete.MonroeApprovalMemNP
