@@ -4,7 +4,7 @@ Modal logics with operators that delete points or change links of a model, such 
 
 - [MLSR satisfaction and satisfiability](mlsr-semantics.md)
 - [Modal logic of stepwise removal](modal-logic-of-stepwise-removal.md)
-- [Satisfiability of stepwise removal logic is undecidable](satisfiability-of-stepwise-removal-logic-is.md)
+- [Satisfiability of stepwise removal logic](stepwise-removal-satisfiability/README.md)
 - [Arrow update logic and arbitrary arrow update logic](arrow-update-logic-and-arbitrary-arrow-update.md)
 - [Relation-changing modal logics](relation-changing-modal-logics.md)
 - [Satisfiability of arbitrary arrow update logic is co-r.e.-hard](satisfiability-of-arbitrary-arrow-update-logic.md)
