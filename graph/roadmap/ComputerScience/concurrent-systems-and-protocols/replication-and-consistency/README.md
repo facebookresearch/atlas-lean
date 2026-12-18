@@ -25,7 +25,10 @@
 - [State-based replicated objects](state-based-replicated-objects.md)
 - [Monotonic semilattice objects](monotonic-semilattice-objects.md)
 - [Broadcast abstractions](broadcast-abstractions.md)
-- [The CAP theorem under partial synchrony](the-cap-theorem-under-partial-synchrony.md)
+- [Gilbert and Lynch's partially synchronous network](gilbert-lynch-partial-synchrony.md)
+- [Read/write guarantees in a timed execution](timed-register-guarantees.md)
+- [CAP impossibility with local timers](cap-impossibility-with-timers.md)
+- [Availability with atomicity in loss-free executions](availability-with-loss-free-atomicity.md)
 - [Counter and set CRDTs](counter-and-set-crdts.md)
 - [Convergence of state-based CRDTs](convergence-of-state-based-crdts.md)
 - [Bracha's broadcast as a transition system](bracha-lts.md)
@@ -54,3 +57,7 @@
 - [Observed Before](observed-before.md)
 - [Precedes](precedes.md)
 - [Payload convergence of state-based CRDT histories with payload-preserving queries](state-based-strong-eventual-consistency.md)
+
+## Related topics
+
+For the timing assumptions of Dwork, Lynch and Stockmeyer, distinct from those of Gilbert and Lynch, see [Partial synchrony](../distributed-execution-models/partial-synchrony.md).
