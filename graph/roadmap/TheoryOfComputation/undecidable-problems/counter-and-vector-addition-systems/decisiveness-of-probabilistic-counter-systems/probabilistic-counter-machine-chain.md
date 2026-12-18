@@ -2,10 +2,10 @@
 
 Finite control, counter, and
 transition sets are enumerated by `Fin`; zero tests and ordinary transitions have disjoint
-indices. Weights are positive computable integers, represented by constants, natural-number
-polynomial coefficients, or a program certified to return a positive weight on every input.
-Polynomial weights have a positive constant term and are evaluated directly at natural-number
-counter values; their evaluations are positive natural numbers.
+indices. Weights are positive computable integers, represented by constants, polynomials with
+natural coefficients, polynomials with nonnegative rational coefficients and positive constant term
+that evaluate to positive integers, or a program certified to return a positive weight on every
+input.
 
 The chain on control/counter configurations uses `transitionProbability`: enabled transitions
 fire in proportion to their weights, contributions to the same successor are added, and a

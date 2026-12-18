@@ -15,3 +15,4 @@ Observation and analysis of geophysical data: coordinates and grids on the spher
 - [A point at latitude φ, longitude λ and radius R has squared norm R²](spherical-point-norm-sq.md)
 - [A finite filter scales a complex exponential by its frequency response](fir-frequency-response.md)
 - [Ordinary kriging is unbiased for observations with a common mean](ordinary-kriging-unbiased.md)
+- [Seismic and electromagnetic inverse theory](seismic-and-electromagnetic-inverse-theory/README.md)
