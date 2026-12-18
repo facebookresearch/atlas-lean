@@ -175,16 +175,18 @@ noncomputable def quantum_finite_automaton_semantics {Alphabet Q : Type*}
     universal_eq := rfl }
 
 /-- **Uniqueness of the semantics of a realtime QFA.** Let $M$ be a realtime quantum finite
-automaton over a finite alphabet $\Sigma$, with a finite basis $Q$ of its register, initial
-basis state $q_0$, Kraus operators $E_{\sigma,1}, \dots, E_{\sigma,l_\sigma}$ for each symbol
-$\sigma$ of $\Sigma \cup \{\vdash, \dashv\}$, and accepting projection $P_a$. A semantics of $M$
-consists of a matrix $\rho(x)$ for each list $x$ of extended symbols, a real number $p(w)$ for
-each word $w \in \Sigma^*$, and two languages $L_N$ and $L_U$, such that
-$\rho(\varepsilon) = |q_0\rangle\langle q_0|$,
-$\rho(x\sigma) = \sum_k E_{\sigma,k}\,\rho(x)\,E_{\sigma,k}^\dagger$, each $\rho(x)$ is positive
-semidefinite with trace $1$, $p(w) = \operatorname{Tr}(P_a\,\rho(\vdash w \dashv))$ and
-$0 \le p(w) \le 1$ for every $w$, $L_N = \{w : p(w) > 0\}$ and $L_U = \{w : p(w) = 1\}$. Any
-two semantics of $M$ are equal.
+automaton over a finite alphabet $\Sigma$ with end-markers $\vdash$ and $\dashv$, with a finite
+basis $Q$ of its register, initial basis state $q_0$, Kraus operators
+$E_{\sigma,1}, \dots, E_{\sigma,l_\sigma}$ for each symbol $\sigma$ of
+$\Sigma \cup \{\vdash, \dashv\}$, and accepting projection $P_a$. A semantics of $M$ consists of
+a complex $Q \times Q$ matrix $\rho(x)$ for each list $x$ of symbols of
+$\Sigma \cup \{\vdash, \dashv\}$, a real number $p(w)$ for each word $w \in \Sigma^*$, and two
+sets $L_N$ and $L_U$ of words, such that
+$\rho(\varepsilon) = |q_0\rangle\langle q_0|$ for the empty list $\varepsilon$,
+$\rho(x\sigma) = \sum_k E_{\sigma,k}\,\rho(x)\,E_{\sigma,k}^\dagger$ for the list $x\sigma$
+that extends $x$ by $\sigma$, each $\rho(x)$ is positive semidefinite with trace $1$,
+$p(w) = \operatorname{Tr}(P_a\,\rho(\vdash w \dashv))$ and $0 \le p(w) \le 1$ for every $w$,
+$L_N = \{w : p(w) > 0\}$ and $L_U = \{w : p(w) = 1\}$. Any two semantics of $M$ are equal.
 
 Source: derived here. -/
 instance instSubsingletonRealtimeQFASemantics {Alphabet Q : Type*} [Fintype Alphabet]
