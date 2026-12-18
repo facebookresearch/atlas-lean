@@ -20,6 +20,9 @@ import CSLibExt.Biology.ComputationalBiology.ShortestSuperstringGreedyDefs
   `lethalphalfalfate` is a common superstring, so its `optLength` is at most `17`; adding `alf`,
   a substring of `half`, breaks substring-freeness.
 * `eraseTwo` drops exactly the two positions given.
+* A run of GREEDY on `abc, bca, xyx` merges `abc` and `bca` (overlap `2`) into `abca`, then
+  `abca` and `xyx` (overlap `0`) into `abcaxyx`; GREEDY may not merge `bca` and `abc` first, and
+  it has no result on the empty list.
 * A run of MGREEDY from `abc, bca, xyx` merges `abc` and `bca` (overlap `2`) into `abca`, then
   finishes `abca` and `xyx` (self-overlap `1` each); MGREEDY may not finish `abc` first.
 -/
@@ -77,6 +80,28 @@ example : ¬ IsSuperstring "abca".toList wordsExample := by
 /-- `eraseTwo` drops the entries at positions `1` and `3`, in either order. -/
 example : eraseTwo [[1], [2], [3], [4]] 1 3 = [[1], [3]] ∧
     eraseTwo [[1], [2], [3], [4]] 3 1 = [[1], [3]] := by decide
+
+/-- A run of GREEDY on `abc, bca, xyx`: the maximum overlap of two distinct strings is
+`ov(abc, bca) = 2`, so `abc` and `bca` merge into `abca`; then `abca` and `xyx`, which do not
+overlap, merge into `abcaxyx`. -/
+example : GreedyReaches ["abc".toList, "bca".toList, "xyx".toList] "abcaxyx".toList :=
+  .step _ 0 1 (by decide) (by decide) _ <|
+    show GreedyReaches ["abca".toList, "xyx".toList] _ from
+    .step _ 0 1 (by decide) (by decide) _ <|
+    show GreedyReaches ["abcaxyx".toList] _ from .single _
+
+/-- GREEDY may not merge `bca` and `abc` first: `ov(bca, abc) = 1` is below `ov(abc, bca) = 2`. -/
+example : ¬ ∀ i' j' : Fin 3, i' ≠ j' →
+    overlap (["abc".toList, "bca".toList, "xyx".toList].get i')
+      (["abc".toList, "bca".toList, "xyx".toList].get j') ≤
+    overlap (["abc".toList, "bca".toList, "xyx".toList].get 1)
+      (["abc".toList, "bca".toList, "xyx".toList].get 0) := by decide
+
+/-- GREEDY has no result on the empty list. -/
+example (r : List Char) : ¬ GreedyReaches [] r := by
+  intro h
+  cases h with
+  | step _ i => exact i.elim0
 
 /-- A run of MGREEDY from `abc, bca, xyx`: the maximum overlap is `ov(abc, bca) = 2`, so `abc` and
 `bca` merge into `abca`; then every overlap is at most `1`, the self-overlap of `abca` and of
