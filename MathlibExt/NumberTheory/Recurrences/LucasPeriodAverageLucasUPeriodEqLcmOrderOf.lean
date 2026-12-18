@@ -13,6 +13,7 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.NumberTheory.Padics.PadicVal.Defs
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.RingTheory.Coprime.Lemmas
+import MathlibExt.NumberTheory.Recurrences.LucasAdditionCompanion
 import MathlibExt.NumberTheory.Recurrences.LucasSequenceAddition
 import Mathlib.Tactic.LinearCombination
 
@@ -51,27 +52,12 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/- A residue congruent to `1` is coprime to the modulus. -/
-private theorem isCoprime_of_modEq_one {x : ℤ} {m : ℤ} (h : x ≡ 1 [ZMOD m]) :
-    IsCoprime x m := by
-  obtain ⟨t, ht⟩ := (Int.modEq_iff_dvd.mp h.symm)
-  exact ⟨1, -t, by linear_combination ht⟩
-
-open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted in
-/- The odd-index doubling identity `U_{2n+1} + Q^n = U_{n+1} V_n`. -/
-private theorem lucasU_two_mul_add_one_add_pow (params : LucasSequenceParams) (n : ℕ) :
-    lucasU params (2 * n + 1) + params.q ^ n = lucasU params (n + 1) * lucasV params n := by
-  have h2 := two_mul_lucasU_add params (n + 1) n
-  have hv := lucasV_eq_two_mul_lucasU_add_one_sub params n
-  have hv' := lucasV_eq_two_mul_lucasU_add_one_sub params (n + 1)
-  have hc := lucasU_cassini params n
-  have hidx : n + 1 + n = 2 * n + 1 := by ring
-  rw [hidx] at h2
-  rw [hv', show n + 1 + 1 = n + 2 by ring] at h2
-  have h4 : 2 * (lucasU params (2 * n + 1) + params.q ^ n) =
-      2 * (lucasU params (n + 1) * lucasV params n) := by
-    linear_combination h2 - 2 * hc - lucasU params (n + 1) * hv
-  exact mul_left_cancel₀ two_ne_zero h4
+/- An integer congruent to an integer coprime to the modulus is coprime to the modulus. -/
+private theorem isCoprime_of_modEq {a b m : ℤ} (h : a ≡ b [ZMOD m]) (hb : IsCoprime b m) :
+    IsCoprime a m := by
+  obtain ⟨t, ht⟩ := Int.modEq_iff_dvd.mp h.symm
+  obtain ⟨u, v, huv⟩ := hb
+  exact ⟨u, v - u * t, by linear_combination huv + u * ht⟩
 
 /- Over the integers, `±1` are the only square roots of `1` modulo a power of an odd prime. -/
 private theorem modEq_one_or_neg_one_of_sq {ℓ i : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) {x : ℤ}
@@ -190,7 +176,7 @@ private theorem restricted_dvd_period (params : LucasSequenceParams) (m : ℕ) (
     have hbcop : IsCoprime (lucasU params (b + 1)) (m : ℤ) := by
       have h1' : lucasU params (ρ + 1) ^ a * lucasU params (b + 1) ≡ 1 [ZMOD m] :=
         e1.symm.trans (Int.modEq_iff_dvd.mpr h1).symm
-      exact (isCoprime_of_modEq_one h1').of_mul_left_right
+      exact (isCoprime_of_modEq h1' isCoprime_one_left).of_mul_left_right
     exact absurd (lucasURestrictedPeriod_le_of_return params m b hbpos hbzero hbcop)
       (not_le.mpr hb)
 
@@ -215,13 +201,6 @@ private theorem orderOf_dvd_iff_modEq (params : LucasSequenceParams) (m x : ℕ)
   rw [orderOf_dvd_iff_pow_eq_one, ← ZMod.intCast_eq_intCast_iff]
   push_cast
   rfl
-
-/- A residue congruent to one coprime to the modulus is coprime to it. -/
-private theorem isCoprime_of_modEq {a b m : ℤ} (h : a ≡ b [ZMOD m]) (hb : IsCoprime b m) :
-    IsCoprime a m := by
-  obtain ⟨t, ht⟩ := Int.modEq_iff_dvd.mp h.symm
-  obtain ⟨u, v, huv⟩ := hb
-  exact ⟨u, v - u * t, by linear_combination huv + u * ht⟩
 
 open MathlibExt.NumberTheory.Recurrences.KruchininPerminovaHadamardWanted in
 /- For a modulus `ℓ ^ i` with `ℓ` an odd prime and an even restricted period `ρ = 2n`, the
@@ -283,8 +262,10 @@ private theorem multiplier_modEq_neg_pow (params : LucasSequenceParams) {ℓ i :
     by_cases hU : (ℓ : ℤ) ∣ lucasU params n
     · exact absurd (hp.pow_dvd_of_dvd_mul_right i (fun hV => hnot ⟨hU, hV⟩) hUV) hnotU
     · exact hp.pow_dvd_of_dvd_mul_left i hU hUV
+  have hadd := lucasU_add_eq_mul_lucasV_sub params (m := n + 1) (n := n) (Nat.le_succ n)
+  rw [show n + 1 + n = 2 * n + 1 by ring, show n + 1 - n = 1 by omega, lucasU_one, mul_one] at hadd
   refine (Int.modEq_iff_dvd.mpr ?_).symm
-  rw [sub_neg_eq_add, lucasU_two_mul_add_one_add_pow]
+  rw [sub_neg_eq_add, hadd, sub_add_cancel]
   exact dvd_mul_of_dvd_right hV _
 
 /- The arithmetic core: the period `π`, the restricted period `ρ`, the order `h` of `Q` and the
