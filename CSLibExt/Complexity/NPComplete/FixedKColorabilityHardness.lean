@@ -380,6 +380,276 @@ private theorem phase0_run (m : ℕ) (x : List Bool) :
   subst e
   exact ⟨w₃, (((r₁.trans r₂).trans r₃).le (by simp; omega))⟩
 
+/-! #### Converter calls -/
+
+-- The number written at a converter call site, and the bits written above the current output.
+private def ASite.val (s : ASite) (c u v : ℕ) : ℕ := s.src.val c u v
+
+private def ASite.out (s : ASite) (c u v : ℕ) : List Bool :=
+  if s.framed then delimit (Computability.encodeNat (s.val c u v))
+  else Computability.encodeNat (s.val c u v)
+
+-- One converter call: copy the source count into the converter and convert it.
+private theorem site_run (m : ℕ) (s : ASite) (x : List Bool) (c u v : ℕ) (o acc g : List Bool)
+    (w : Bool) :
+    ∃ w', RunLe (aprog m) (720 * s.val c u v + 400)
+      ⟨some (.cp1 s), w, cfg x c u v o acc [] g⟩
+      ⟨some s.next, w', cfg x c u v (s.out c u v ++ o) acc [] g⟩ := by
+  set n := s.val c u v with hn
+  have hsrc : s.src.stack ≠ Own.tmp := by cases s <;> decide
+  have hsv : cfg x c u v o acc [] g (.own s.src.stack) = List.replicate n true := by
+    rw [cfg_src]; rfl
+  -- copy the source onto the buffer
+  obtain ⟨w₁, S₁, r₁, h1a, h1b, h1f⟩ := moveB_run (M := aprog m) (self := ALab.cp1 s)
+    (next := .cp2 s) (a := K.own s.src.stack) (b := .own .tmp) (d := some) (g := id) rfl
+    (by simp [hsrc]) (List.replicate n true) (List.replicate n true) [] w
+    (cfg x c u v o acc [] g) (by rw [hsv]; simp) (by simp [IsBitBlock]) rfl
+  -- copy it back and into the converter's counter
+  obtain ⟨S₂, r₂, h2a, h2b, h2c, h2f⟩ := splitB_run (M := aprog m) (self := ALab.cp2 s)
+    (next := .un s (.emit .hv)) (a := K.own .tmp) (b := .own s.src.stack) (c := .ss .A)
+    (d := some) (gb := id) (gc := fun _ => EmitSS.U) rfl (by simp [Ne.symm hsrc]) (by simp)
+    (by simp) id (fun _ => rfl) (List.replicate n true) [] w₁ S₁ rfl (by simpa [cfg] using h1b)
+  have hA2 : S₂ (.ss .A) = cnt EmitSS.U n := by
+    rw [h2c, h1f _ (by simp) (by simp)]
+    simp [cfg, cnt]
+  have hss2 : ∀ k, k ≠ EmitSS.K.A → S₂ (.ss k) = cfg x c u v o acc [] g (.ss k) := by
+    intro k hk
+    rw [h2f _ (by simp) (by simp) (by simpa using hk), h1f _ (by simp) (by simp)]
+  have hown2 : ∀ q, S₂ (.own q) = cfg x c u v o acc [] g (.own q) := by
+    intro q
+    by_cases hq : q = Own.tmp
+    · subst hq; rw [h2a]; rfl
+    by_cases hq' : q = s.src.stack
+    · subst hq'; rw [h2b, h1a, hsv]; simp
+    · rw [h2f _ (by simpa using hq) (by simpa using hq') (by simp),
+        h1f _ (by simpa using hq') (by simpa using hq)]
+  -- the embedded converter
+  let Si : ∀ k, List (EmitSS.Γ k) := fun k => S₂ (.ss k)
+  have hag : Agree emb Si S₂ := fun k => by change S₂ (.ss k) = (S₂ (.ss k)).map id; simp
+  have hstart : s.unLabel (.emit .hv) = .un s (.emit .hv) := by simp [ASite.unLabel]
+  have hdone : s.unLabel .done = s.next := by simp [ASite.unLabel]
+  have finish : ∀ (w₂ : Bool) (U : ∀ k, List (EmitSS.Γ k)) (B : ℕ),
+      RunLe (UnaryNat.prog s.framed) B ⟨some (.emit .hv), false, Si⟩
+        ⟨some .done, w₂, U⟩ →
+      U .O = s.out c u v ++ o → (∀ k, k ≠ EmitSS.K.O → U k = []) →
+      B ≤ 710 * n + 306 →
+      ∃ w', RunLe (aprog m) (720 * n + 400)
+        ⟨some (.cp1 s), w, cfg x c u v o acc [] g⟩
+        ⟨some s.next, w', cfg x c u v (s.out c u v ++ o) acc [] g⟩ := by
+    intro w₂ U B hr hUO hU hB
+    obtain ⟨T, hT, hTa, hTf⟩ := runLe_embed s.unLabel (embeds_site m s) hr hag
+    rw [hstart, hdone] at hT
+    have hTss : ∀ k, T (.ss k) = U k := fun k => by
+      have := hTa k; change T (.ss k) = (U k).map id at this; simpa using this
+    have hTeq : T = cfg x c u v (s.out c u v ++ o) acc [] g := by
+      apply cfg_ext
+      · intro k hk; rw [hTss, hU k hk]
+      · rw [hTss, hUO]
+      all_goals first
+        | (rw [hTf _ (fun k => by simp [emb])]; exact hown2 _)
+    subst hTeq
+    refine ⟨w₂, (((r₁.trans r₂).le le_rfl).trans hT).mono ?_⟩
+    simp only [List.length_replicate]
+    omega
+  cases hf : s.framed
+  · obtain ⟨w₂, U, hr, hUO, hUA, hUH, hUT, hUX, hUf⟩ := UnaryNat.run_raw n o false Si hA2
+      ((hss2 .H (by decide)).trans rfl) ((hss2 .T (by decide)).trans rfl)
+      ((hss2 .O (by decide)).trans rfl) ((hss2 .X (by decide)).trans rfl)
+    rw [hf] at finish
+    refine finish w₂ U _ hr (by simp [hUO, ASite.out, hf, hn]) (fun k hk => ?_) le_rfl
+    by_cases hkA : k = .A; · subst hkA; exact hUA
+    by_cases hkH : k = .H; · subst hkH; exact hUH
+    by_cases hkT : k = .T; · subst hkT; exact hUT
+    by_cases hkX : k = .X; · subst hkX; exact hUX
+    rw [hUf k hkA hkH hkT hk hkX]
+    exact (hss2 k hkA).trans (by cases k <;> first | rfl | exact absurd rfl hk)
+  · obtain ⟨U, hr, hUO, hUA, hUH, hUT, hUf⟩ := UnaryNat.run_framed n o false Si hA2
+      ((hss2 .H (by decide)).trans rfl) ((hss2 .T (by decide)).trans rfl)
+      ((hss2 .O (by decide)).trans rfl)
+    rw [hf] at finish
+    refine finish false U _ hr (by simp [hUO, ASite.out, hf, hn]) (fun k hk => ?_) (by omega)
+    by_cases hkA : k = .A; · subst hkA; exact hUA
+    by_cases hkH : k = .H; · subst hkH; exact hUH
+    by_cases hkT : k = .T; · subst hkT; exact hUT
+    rw [hUf k hkA hkH hkT hk]
+    exact (hss2 k hkA).trans (by cases k <;> first | rfl | exact absurd rfl hk)
+
+/-! #### Phase 2: the apex edges -/
+
+private theorem cfg_update_uu (x : List Bool) (c u u' v : ℕ) (o acc pay g : List Bool) :
+    update (cfg x c u v o acc pay g) (.own .uu) (List.replicate u' true) =
+      cfg x c u' v o acc pay g := by
+  funext k
+  rcases k with k | q
+  · rw [update_of_ne (by simp)]; cases k <;> rfl
+  · cases q <;> simp [cfg]
+
+private theorem cfg_update_vv (x : List Bool) (c u v v' : ℕ) (o acc pay g : List Bool) :
+    update (cfg x c u v o acc pay g) (.own .vv) (List.replicate v' true) =
+      cfg x c u v' o acc pay g := by
+  funext k
+  rcases k with k | q
+  · rw [update_of_ne (by simp)]; cases k <;> rfl
+  · cases q <;> simp [cfg]
+
+private theorem outer_pop (m : ℕ) (x : List Bool) (c u v : ℕ) (o acc pay g : List Bool)
+    (w : Bool) :
+    Run (aprog m) 1 ⟨some .outer, w, cfg x c (u + 1) v o acc pay g⟩
+      ⟨some .cpA, true, cfg x c u v o acc pay g⟩ := by
+  apply Run.single
+  rw [← cfg_update_uu x c (u + 1) u v]
+  simp [aprog, TM2.stepAux, cfg, List.replicate_succ]
+
+private theorem outer_empty (m : ℕ) (x : List Bool) (c v : ℕ) (o acc pay g : List Bool)
+    (w : Bool) :
+    Run (aprog m) 1 ⟨some .outer, w, cfg x c 0 v o acc pay g⟩
+      ⟨some .f1, false, cfg x c 0 v o acc pay g⟩ := by
+  apply Run.single
+  conv_rhs => rw [← cfg_update_uu x c 0 0 v]
+  simp [aprog, TM2.stepAux, cfg]
+
+private theorem inner_pop (m : ℕ) (x : List Bool) (c u v : ℕ) (o acc pay g : List Bool)
+    (w : Bool) :
+    Run (aprog m) 1 ⟨some .inner, w, cfg x c u (v + 1) o acc pay g⟩
+      ⟨some (.cp1 .lo), true, cfg x c u v o acc pay g⟩ := by
+  apply Run.single
+  rw [← cfg_update_vv x c u (v + 1) v]
+  simp [aprog, TM2.stepAux, cfg, List.replicate_succ]
+
+private theorem inner_empty (m : ℕ) (x : List Bool) (c u : ℕ) (o acc pay g : List Bool)
+    (w : Bool) :
+    Run (aprog m) 1 ⟨some .inner, w, cfg x c u 0 o acc pay g⟩
+      ⟨some .incr, false, cfg x c u 0 o acc pay g⟩ := by
+  apply Run.single
+  conv_rhs => rw [← cfg_update_vv x c u 0 0]
+  simp [aprog, TM2.stepAux, cfg]
+
+private theorem incr_step (m : ℕ) (x : List Bool) (c u v : ℕ) (o acc pay g : List Bool)
+    (w : Bool) :
+    Run (aprog m) 1 ⟨some .incr, w, cfg x c u v o acc pay g⟩
+      ⟨some .outer, w, cfg x (c + 1) u v o acc pay g⟩ := by
+  apply Run.single
+  rw [← cfg_update_cnt x c (c + 1) u v]
+  simp [aprog, TM2.stepAux, cfg, List.replicate_succ]
+
+-- Copy the vertex counter onto the inner counter.
+private theorem copy_run (m : ℕ) (x : List Bool) (c u : ℕ) (o acc g : List Bool) (w : Bool) :
+    ∃ w', RunLe (aprog m) (2 * c + 2) ⟨some .cpA, w, cfg x c u 0 o acc [] g⟩
+      ⟨some .inner, w', cfg x c u c o acc [] g⟩ := by
+  obtain ⟨w₁, S₁, r₁, h1a, h1b, h1f⟩ := moveB_run (M := aprog m) (self := ALab.cpA)
+    (next := .cpB) (a := K.own .cnt) (b := .own .tmp) (d := some) (g := id) rfl (by simp)
+    (List.replicate c true) (List.replicate c true) [] w (cfg x c u 0 o acc [] g)
+    (by simp [cfg]) (by simp [IsBitBlock]) rfl
+  obtain ⟨S₂, r₂, h2a, h2b, h2c, h2f⟩ := splitB_run (M := aprog m) (self := ALab.cpB)
+    (next := .inner) (a := K.own .tmp) (b := .own .cnt) (c := .own .vv) (d := some)
+    (gb := id) (gc := id) rfl (by simp) (by simp) (by simp) id (fun _ => rfl)
+    (List.replicate c true) [] w₁ S₁ rfl (by simpa [cfg] using h1b)
+  have e : S₂ = cfg x c u c o acc [] g := by
+    apply cfg_ext
+    · intro k hk
+      rw [h2f _ (by simp) (by simp) (by simp), h1f _ (by simp) (by simp)]
+      exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk
+    · rw [h2f _ (by simp) (by simp) (by simp), h1f _ (by simp) (by simp)]; rfl
+    · rw [h2f _ (by simp) (by simp) (by simp), h1f _ (by simp) (by simp)]; rfl
+    · rw [h2b, h1a]; simp
+    · rw [h2f _ (by simp) (by simp) (by simp), h1f _ (by simp) (by simp)]; rfl
+    · rw [h2c, h1f _ (by simp) (by simp)]; simp [cfg]
+    · exact h2a
+    all_goals
+      rw [h2f _ (by simp) (by simp) (by simp), h1f _ (by simp) (by simp)]; rfl
+  subst e
+  exact ⟨false, ((r₁.trans r₂).le (by simp; omega))⟩
+
+-- One apex edge `(c, v)`: write `v` raw, then `c` framed, and frame the pair onto the reversed
+-- accumulator.
+private theorem pair_step (m : ℕ) (c u v : ℕ) (acc g : List Bool) (w : Bool) :
+    ∃ w', RunLe (aprog m) (1450 * (c + v) + 810)
+      ⟨some .inner, w, cfg [] c u (v + 1) [] acc [] g⟩
+      ⟨some .inner, w', cfg [] c u v [] ((pairBits c v).reverse ++ acc) [] g⟩ := by
+  have r₀ := inner_pop m [] c u v [] acc [] g w
+  obtain ⟨w₁, r₁⟩ := site_run m .lo [] c u v [] acc g true
+  obtain ⟨w₂, r₂⟩ := site_run m .hi [] c u v (ASite.out .lo c u v ++ []) acc g w₁
+  set P := ASite.out .hi c u v ++ (ASite.out .lo c u v ++ []) with hP
+  have hPe : P = delimit (Computability.encodeNat c) ++ Computability.encodeNat v := by
+    simp [hP, ASite.out, ASite.framed, ASite.val, ASite.src, Src.val]
+  obtain ⟨S, r₃, h3a, h3b, h3f⟩ := emitFrame_run (M := aprog m) (self := ALab.fr)
+    (next := .inner) (a := K.ss .O) (b := .own .acc) (d := some) (g := id) rfl (by simp)
+    id (fun _ => rfl) P [] w₂ (cfg [] c u v P acc [] g) rfl (by simp [cfg])
+  have hS : S = cfg [] c u v [] ((pairBits c v).reverse ++ acc) [] g := by
+    apply cfg_ext
+    · intro k hk
+      rw [h3f _ (by simpa using hk) (by simp)]
+      exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk
+    · exact h3a
+    all_goals first
+      | (rw [h3b]; simp [cfg, pairBits, hPe])
+      | (rw [h3f _ (by simp) (by simp)]; rfl)
+  subst hS
+  refine ⟨false, (((r₀.le le_rfl).trans r₁).trans r₂ |>.trans (r₃.le le_rfl)).mono ?_⟩
+  have hl := pairBits_length_le c v
+  have : P.length ≤ (pairBits c v).length := by
+    rw [hPe, pairBits, length_delimit]; omega
+  simp only [ASite.val, ASite.src, Src.val]
+  omega
+
+private theorem bitEncode_cons (p q : ℕ) (l : List (ℕ × ℕ)) :
+    bitEncode ((p, q) :: l) = pairBits p q ++ bitEncode l := rfl
+
+private theorem bitEncode_append (l₁ l₂ : List (ℕ × ℕ)) :
+    bitEncode (l₁ ++ l₂) = bitEncode l₁ ++ bitEncode l₂ := by
+  change ((l₁ ++ l₂).map bitEncode |>.map delimit).flatten =
+    (l₁.map bitEncode |>.map delimit).flatten ++ (l₂.map bitEncode |>.map delimit).flatten
+  simp
+
+-- The inner loop: the apex edges `(c, v - 1), …, (c, 0)`, then the vertex counter is incremented.
+private theorem inner_run (m c u : ℕ) (g : List Bool) :
+    ∀ (v : ℕ) (acc : List Bool) (w : Bool), ∃ w', RunLe (aprog m)
+      (v * (1450 * (c + v) + 810) + 2)
+      ⟨some .inner, w, cfg [] c u v [] acc [] g⟩
+      ⟨some .outer, w', cfg [] (c + 1) u 0 [] ((bitEncode (row c v)).reverse ++ acc) [] g⟩
+  | 0, acc, w => by
+    have r₀ := inner_empty m [] c u [] acc [] g w
+    have r₁ := incr_step m [] c u 0 [] acc [] g false
+    have e : (bitEncode (row c 0)).reverse ++ acc = acc := rfl
+    rw [e]
+    exact ⟨false, (r₀.trans r₁).le (by omega)⟩
+  | v + 1, acc, w => by
+    obtain ⟨w₁, r₁⟩ := pair_step m c u v acc g w
+    obtain ⟨w₂, r₂⟩ := inner_run m c u g v ((pairBits c v).reverse ++ acc) w₁
+    have e : (bitEncode (row c v)).reverse ++ ((pairBits c v).reverse ++ acc) =
+        (bitEncode (row c (v + 1))).reverse ++ acc := by
+      rw [row, bitEncode_cons]; simp
+    rw [e] at r₂
+    refine ⟨w₂, (r₁.trans r₂).mono ?_⟩
+    nlinarith
+
+-- The step bound of the outer loop.
+private def ob : ℕ → ℕ → ℕ
+  | _, 0 => 1
+  | c, j + 1 => 2 * c + 4 + (c * (1450 * (c + c) + 810) + 2) + ob (c + 1) j
+
+-- The outer loop: `j` apex vertices, starting at the vertex counter `c`.
+private theorem outer_run (m : ℕ) (g : List Bool) :
+    ∀ (j c : ℕ) (acc : List Bool) (w : Bool), ∃ w', RunLe (aprog m) (ob c j)
+      ⟨some .outer, w, cfg [] c j 0 [] acc [] g⟩
+      ⟨some .f1, w', cfg [] (c + j) 0 0 [] ((bitEncode (apexEdges c j)).reverse ++ acc) [] g⟩
+  | 0, c, acc, w => by
+    have r₀ := outer_empty m [] c 0 [] acc [] g w
+    exact ⟨false, r₀.le (by simp [ob])⟩
+  | j + 1, c, acc, w => by
+    have r₀ := outer_pop m [] c j 0 [] acc [] g w
+    obtain ⟨w₁, r₁⟩ := copy_run m [] c j [] acc g true
+    obtain ⟨w₂, r₂⟩ := inner_run m c j g c acc w₁
+    obtain ⟨w₃, r₃⟩ := outer_run m g j (c + 1) ((bitEncode (row c c)).reverse ++ acc) w₂
+    have e : (bitEncode (apexEdges (c + 1) j)).reverse ++
+        ((bitEncode (row c c)).reverse ++ acc) =
+        (bitEncode (apexEdges c (j + 1))).reverse ++ acc := by
+      rw [apexEdges, bitEncode_append]; simp
+    rw [e, show c + 1 + j = c + (j + 1) by omega] at r₃
+    refine ⟨w₃, ((((r₀.le le_rfl).trans r₁).trans r₂).trans r₃).mono ?_⟩
+    simp only [ob]
+    omega
+
 end Transducer
 
 end MetaMathlibExt.Complexity.NPComplete.FixedKColorability
