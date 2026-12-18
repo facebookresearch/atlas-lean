@@ -84,7 +84,9 @@ defined at all real times; only `t ≥ 0` is the gradient flow of the source.
   has the gradient of the risk, `hasGradientAt_risk`, and `hasDerivAt_logLoss` for the log-loss.
   The bounds
   `0 ≤ ⟪∇²L(w) u, u⟫ ≤ ⟪Xᵀ X u, u⟫ / 4` of `inner_fderiv_gradient_logisticNLL_bounds` are new.
-  They use `MathlibExt.Probability.Statistics.GLM.sigmoid_mul_one_sub_pos`; the bound
+  Their proof computes `∇²L(w)` with `main`'s `gradient_logisticNLL`, `hasFDerivAt_logisticScore`,
+  `CanonicalCumulant.dotProduct_glmHessian_mulVec` and `logisticCumulant_glmHessian`, and uses
+  `MathlibExt.Probability.Statistics.GLM.sigmoid_mul_one_sub_pos`; the bound
   `σ(t) (1 - σ(t)) ≤ 1/4` is private in `MathlibExt.Probability.Statistics.LogisticRegression`, so
   it is proved again here.
 * `main` defines no gradient flow of a function on `ℝ^d`;
@@ -245,70 +247,54 @@ theorem inner_fderiv_gradient_logisticNLL_bounds (X : Matrix (Fin n) (Fin d) ℝ
       inner ℝ (fderiv ℝ (gradient fun w : EuclideanSpace ℝ (Fin d) =>
           logisticNLL X (fun i => (1 + y i) / 2) w.ofLp) w u) u ≤
         inner ℝ (toEuclideanLin (Xᵀ * X) u) u / 4 := by
-  set x : Fin n → EuclideanSpace ℝ (Fin d) := fun i => WithLp.toLp 2 (X i) with hx
+  classical
   set c : Fin n → ℝ := fun i => (1 + y i) / 2
-  have hgrad : (gradient fun w : EuclideanSpace ℝ (Fin d) => logisticNLL X c w.ofLp) =
-      fun w => ∑ i, (Real.sigmoid (inner ℝ (x i) w) - c i) • x i := by
-    rw [logisticNLL_comp_ofLp]
-    funext w
-    rw [MathlibExt.Probability.Statistics.LogisticRegression.gradient_logisticNLL]
-    ext j
-    simp only [WithLp.ofLp_sum, Finset.sum_apply, PiLp.smul_apply, smul_eq_mul, Matrix.mulVec,
-      dotProduct, Matrix.transpose_apply, Pi.sub_apply, Function.comp_apply,
-      MathlibExt.Probability.Statistics.GLM.glmPredictor_apply, Pi.zero_apply, add_zero, hx]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have hz : (∑ k, X i k * w.ofLp k) = inner ℝ (WithLp.toLp 2 (X i)) w := by
-      simpa [dotProduct, mul_comm] using
-        (EuclideanSpace.inner_eq_star_dotProduct (WithLp.toLp 2 (X i)) w).symm
-    rw [hz]
-    ring
-  set H : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
-    ∑ i, (Real.sigmoid (inner ℝ (x i) w) * (1 - Real.sigmoid (inner ℝ (x i) w))) •
-      (innerSL ℝ (x i)).smulRight (x i) with hH
-  have hHd : HasFDerivAt (fun w => ∑ i, (Real.sigmoid (inner ℝ (x i) w) - c i) • x i) H w := by
-    rw [hH]
-    refine HasFDerivAt.fun_sum fun i _ => ?_
-    have hs : HasFDerivAt (fun w => Real.sigmoid (inner ℝ (x i) w) - c i)
-        ((Real.sigmoid (inner ℝ (x i) w) * (1 - Real.sigmoid (inner ℝ (x i) w))) •
-          innerSL ℝ (x i)) w := by
-      have h1 := (Real.hasDerivAt_sigmoid (inner ℝ (x i) w)).comp_hasFDerivAt w
-        (innerSL ℝ (x i)).hasFDerivAt
-      simpa using h1.sub_const (c i)
-    convert hs.smul_const (x i) using 1
-    ext v
-    simp [ContinuousLinearMap.smulRight_apply, smul_smul]
-  have hfd : fderiv ℝ (gradient fun w : EuclideanSpace ℝ (Fin d) => logisticNLL X c w.ofLp) w =
-      H := by
-    rw [hgrad]
-    exact hHd.fderiv
-  rw [hfd]
-  have hHu : inner ℝ (H u) u =
-      ∑ i, Real.sigmoid (inner ℝ (x i) w) * (1 - Real.sigmoid (inner ℝ (x i) w)) *
-        inner ℝ (x i) u ^ 2 := by
-    simp only [hH, FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul,
-      Pi.smul_apply, ContinuousLinearMap.smulRight_apply, innerSL_apply_apply, sum_inner,
-      inner_smul_left, conj_trivial]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    ring
-  have hXX : inner ℝ (toEuclideanLin (Xᵀ * X) u) u = ∑ i, inner ℝ (x i) u ^ 2 := by
+  set e := EuclideanSpace.equiv (Fin d) ℝ with he
+  have hg : (gradient fun w : EuclideanSpace ℝ (Fin d) => logisticNLL X c w.ofLp) = fun w =>
+      -(e.symm (Xᵀ *ᵥ (c - sigmoid ∘
+        MathlibExt.Probability.Statistics.GLM.glmPredictor X 0 (e w)))) := by
+    funext v
+    rw [show (fun w : EuclideanSpace ℝ (Fin d) => logisticNLL X c w.ofLp) = fun w =>
+        MathlibExt.Probability.Statistics.LogisticRegression.logisticNLL X c w.ofLp from rfl,
+      MathlibExt.Probability.Statistics.LogisticRegression.gradient_logisticNLL, ← map_neg,
+      ← Matrix.mulVec_neg, neg_sub]
+    rfl
+  have hT : HasFDerivAt (fun w => -(e.symm (Xᵀ *ᵥ (c - sigmoid ∘
+      MathlibExt.Probability.Statistics.GLM.glmPredictor X 0 (e w))))) _ w :=
+    ((e.symm : (Fin d → ℝ) →L[ℝ] EuclideanSpace ℝ (Fin d)).hasFDerivAt.comp w
+      ((MathlibExt.Probability.Statistics.GLM.hasFDerivAt_logisticScore X 0 c (e w)).comp w
+        e.hasFDerivAt)).neg
+  have hq := MathlibExt.Probability.Statistics.GLM.logisticCumulant.dotProduct_glmHessian_mulVec
+    MathlibExt.Probability.Statistics.GLM.unitDispersion X 0 (e w) (e u)
+  rw [MathlibExt.Probability.Statistics.GLM.logisticCumulant_glmHessian] at hq
+  have hH : inner ℝ (fderiv ℝ (gradient fun w : EuclideanSpace ℝ (Fin d) =>
+      logisticNLL X c w.ofLp) w u) u =
+      ∑ i, sigmoid ((X *ᵥ w.ofLp) i) * (1 - sigmoid ((X *ᵥ w.ofLp) i)) * (X *ᵥ u.ofLp) i ^ 2 := by
+    rw [hg, hT.fderiv]
+    simp only [MathlibExt.Probability.Statistics.GLM.glmPredictor_apply, Pi.zero_apply, add_zero,
+      neg_mulVec, dotProduct_neg, MathlibExt.Probability.Statistics.GLM.coe_unitDispersion, inv_one,
+      MathlibExt.Probability.Statistics.GLM.CanonicalCumulant.glmWeights,
+      MathlibExt.Probability.Statistics.GLM.logisticCumulant_variance, one_mul, neg_inj] at hq
+    simp only [MathlibExt.Probability.Statistics.GLM.glmPredictor_apply, Pi.zero_apply, add_zero,
+      map_neg, ContinuousLinearMap.neg_comp, ContinuousLinearMap.comp_neg, neg_neg,
+      ContinuousLinearMap.comp_apply, ContinuousLinearEquiv.coe_coe,
+      LinearMap.coe_toContinuousLinearMap', toLin'_apply]
+    simp only [he, EuclideanSpace.equiv, PiLp.continuousLinearEquiv_symm_apply] at hq ⊢
+    rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial, WithLp.ofLp_toLp]
+    exact hq
+  have hXX : inner ℝ (toEuclideanLin (Xᵀ * X) u) u = ∑ i, (X *ᵥ u.ofLp) i ^ 2 := by
     have h1 : inner ℝ (toEuclideanLin (Xᵀ * X) u) u = u.ofLp ⬝ᵥ ((Xᵀ * X) *ᵥ u.ofLp) := by
       simp [PiLp.inner_apply, Matrix.ofLp_toLpLin, dotProduct, mul_comm]
     rw [h1, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, dotProduct]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have hi : (X *ᵥ u.ofLp) i = inner ℝ (x i) u := by
-      simpa [Matrix.mulVec, x, dotProduct_comm] using
-        (EuclideanSpace.inner_eq_star_dotProduct (WithLp.toLp 2 (X i)) u).symm
-    rw [← sq, hi]
-  rw [hHu, hXX]
-  have hb : ∀ t : ℝ, 0 ≤ Real.sigmoid t * (1 - Real.sigmoid t) ∧
-      Real.sigmoid t * (1 - Real.sigmoid t) ≤ 1 / 4 := by
-    intro t
-    refine ⟨(MathlibExt.Probability.Statistics.GLM.sigmoid_mul_one_sub_pos t).le, ?_⟩
-    nlinarith [sq_nonneg (Real.sigmoid t - 1 / 2)]
+    exact Finset.sum_congr rfl fun i _ => (sq _).symm
+  rw [hH, hXX]
+  have hb : ∀ t : ℝ, 0 ≤ sigmoid t * (1 - sigmoid t) ∧ sigmoid t * (1 - sigmoid t) ≤ 1 / 4 :=
+    fun t => ⟨(MathlibExt.Probability.Statistics.GLM.sigmoid_mul_one_sub_pos t).le,
+      by nlinarith [sq_nonneg (sigmoid t - 1 / 2)]⟩
   refine ⟨Finset.sum_nonneg fun i _ => mul_nonneg (hb _).1 (sq_nonneg _), ?_⟩
   rw [Finset.sum_div]
-  refine Finset.sum_le_sum fun i _ => ?_
-  nlinarith [sq_nonneg (inner ℝ (x i) u), (hb (inner ℝ (x i) w)).2]
+  exact Finset.sum_le_sum fun i _ => by
+    nlinarith [sq_nonneg ((X *ᵥ u.ofLp) i), (hb ((X *ᵥ w.ofLp) i)).2]
 
 /-- **The gradient of the logistic loss is globally Lipschitz.** Let $X \in \mathbb{R}^{n \times d}$
 be a matrix with rows $x_1, \dots, x_n \in \mathbb{R}^d$, let $y_1, \dots, y_n$ be real and let
