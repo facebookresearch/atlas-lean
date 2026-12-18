@@ -12,10 +12,10 @@ public import Mathlib.Combinatorics.Digraph.Basic
 public import Mathlib.Data.List.Chain
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Partition.Finpartition
-public import Mathlib.Order.Prod.Lex.Basic
-public import Mathlib.Data.Fintype.Sigma
-public import Mathlib.Data.List.FinRange
-public import Mathlib.Order.Interval.Finset.Nat
+import Mathlib.Data.Fintype.Sigma
+import Mathlib.Data.List.FinRange
+import Mathlib.Order.Interval.Finset.Nat
+import MathlibExt.Combinatorics.Digraph.FiniteDAG
 
 /-!
 # Shalunov's low-degree DAG partition
@@ -51,14 +51,15 @@ $d + 1$), slots fall into columns of $w = m b$ consecutive slots, split into $m$
 slots each. The vertex at position $k$ lies in the main block of layer
 $\lfloor (d k + d - 1) / w \rfloor$, the column of its last slot. An edge whose ends lie in the
 main blocks of layers $a < t$ receives one new vertex at each layer strictly between $a$ and
-$t$: in the cable of its slot below its slot's column, and, at that column's own layer, in
-the column's main block (a relay, for the first vertex of a block whose first slots lie in
-the previous column). Every quotient edge then rises by exactly one layer, a main block
-receives edges only from the previous main block and the $m$ cables of its column, and a
-cable segment only from the segment below it and the main block below it; counting slots
-bounds every part by $b$. The source's initial blocks have $\lfloor (d' - 1) b / d \rfloor$
-vertices, where $d'$ is the target in-degree; the slot-based block boundaries keep the bound
-$d s / b$ when $d$ does not divide $b$.
+$t$. Below the layer of the edge's slot column, the new vertex lies in the cable of the slot;
+at that layer itself it lies in the column's main block, as a relay (this happens only on an
+edge into the first vertex of a block whose first slots lie in the previous column). Every
+quotient edge then rises by exactly one layer, a main block receives edges only from the
+previous main block and the $m$ cables of its column, and a cable segment only from the
+segment below it and the main block below it. Counting slots (positions, for $m = d$) bounds
+every part by $b$. The source's initial blocks (Section 3.1) have
+$\lfloor (d' - 1) b / d \rfloor$ vertices, where $d'$ is the target in-degree; the slot-based
+block boundaries keep the bound $d s / b$ when $d$ does not divide $b$.
 
 ## References
 
@@ -113,14 +114,6 @@ namespace MetaMathlibExt.TheoryOfComputation.ShalunovDAGPartition
 
 /-! ### Consecutive pairs of a list -/
 
--- Every list is a chain for the relation "is a consecutive pair of the list".
-private theorem isChain_mem_zip_tail {α : Type*} :
-    ∀ l : List α, l.IsChain (fun x y => (x, y) ∈ l.zip l.tail)
-  | [] => .nil
-  | [_] => .singleton _
-  | a :: b :: l => .cons_cons (by simp) <|
-      (isChain_mem_zip_tail (b :: l)).imp fun x y h => by simp_all
-
 private theorem mem_zip_tail_iff {α : Type*} {l : List α} {x y : α} :
     (x, y) ∈ l.zip l.tail ↔ ∃ i, ∃ h : i + 1 < l.length, l[i] = x ∧ l[i + 1] = y := by
   rw [List.mem_iff_getElem]
@@ -133,46 +126,14 @@ private theorem mem_zip_tail_iff {α : Type*} {l : List α} {x y : α} :
     refine ⟨i, by simp only [List.length_zip, List.length_tail]; omega, ?_⟩
     simp [List.getElem_zip, List.getElem_tail, h1, h2]
 
-/-! ### Topological positions and in-edge indices -/
+-- Every list is a chain for the relation "is a consecutive pair of the list".
+private theorem isChain_mem_zip_tail {α : Type*} (l : List α) :
+    l.IsChain (fun x y => (x, y) ∈ l.zip l.tail) :=
+  List.isChain_iff_getElem.2 fun i h => mem_zip_tail_iff.2 ⟨i, h, rfl, rfl⟩
 
--- A finite DAG has injective positions below `s` that increase along every edge.
-private theorem exists_topological_position {s : ℕ} (G : Digraph (Fin s))
-    (hdag : WellFounded G.Adj) :
-    ∃ pos : Fin s → ℕ, (∀ v, pos v < s) ∧ Function.Injective pos ∧
-      ∀ u v, G.Adj u v → pos u < pos v := by
-  classical
-  -- `anc v` counts the vertices with a nonempty directed path to `v`.
-  let anc : Fin s → ℕ := fun v =>
-    (Finset.univ.filter fun u => Relation.TransGen G.Adj u v).card
-  have hanc : ∀ u v, G.Adj u v → anc u < anc v := by
-    intro u v huv
-    refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset fun w hw => ?_).2 ⟨u, ?_, ?_⟩)
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
-      exact hw.tail huv
-    · simpa using Relation.TransGen.single huv
-    · simpa using hdag.transGen.irrefl.irrefl u
-  let key : Fin s → ℕ ×ₗ Fin s := fun v => toLex (anc v, v)
-  have hkey : Function.Injective key := fun u v h => by
-    simpa [key] using congrArg (fun p => (ofLex p).2) h
-  let pos : Fin s → ℕ := fun v => (Finset.univ.filter fun u => key u < key v).card
-  have hmono : ∀ u v, key u < key v → pos u < pos v := by
-    intro u v huv
-    refine Finset.card_lt_card ((Finset.ssubset_iff_of_subset fun w hw => ?_).2 ⟨u, ?_, ?_⟩)
-    · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hw ⊢
-      exact hw.trans huv
-    · simpa using huv
-    · simp
-  refine ⟨pos, fun v => ?_, fun u v h => ?_, fun u v huv => hmono u v ?_⟩
-  · calc pos v < (Finset.univ : Finset (Fin s)).card :=
-          Finset.card_lt_card (Finset.filter_ssubset.2 ⟨v, Finset.mem_univ _, lt_irrefl _⟩)
-      _ = s := Finset.card_fin s
-  · by_contra hne
-    rcases lt_or_gt_of_ne (hkey.ne hne) with hlt | hlt
-    · exact (hmono u v hlt).ne h
-    · exact (hmono v u hlt).ne h.symm
-  · exact Prod.Lex.toLex_lt_toLex.2 (Or.inl (hanc u v huv))
+/-! ### In-edge indices -/
 
--- In-edge indices: the in-neighbours of each vertex get distinct indices below `d`.
+-- In-edge indices: the in-neighbors of each vertex get distinct indices below `d`.
 private theorem exists_inIndex {s d : ℕ} (G : Digraph (Fin s))
     (hdeg : ∀ v, ({u | G.Adj u v} : Set (Fin s)).ncard ≤ d) :
     ∃ idx : Fin s → Fin s → ℕ, (∀ u v, G.Adj u v → idx u v < d) ∧
@@ -432,13 +393,6 @@ variable {s : ℕ} (D : Setup s)
 
 /-! ### Part sizes -/
 
-private theorem mem_Ico_of_div_eq {a q x : ℕ} (hq : 0 < q) (h : a / q = x) :
-    q * x ≤ a ∧ a < q * x + q := by
-  have h1 := Nat.div_add_mod a q
-  have h2 := Nat.mod_lt a hq
-  rw [h] at h1
-  omega
-
 private theorem eq_of_slot_eq {e e' : D.E} {k : Fin (D.len e)} {k' : Fin (D.len e')}
     (h : D.slot e = D.slot e') (hk : D.blk e.1.1 + 1 + k = D.blk e'.1.1 + 1 + k') :
     (.inr ⟨e, k⟩ : D.V) = .inr ⟨e', k'⟩ := by
@@ -506,14 +460,20 @@ private theorem card_le_of_lab_eq_inl_of_m_eq_one (hm1 : D.m = 1) (T : Finset D.
   let f : D.V → ℕ := fun z => match z with
     | .inl v => D.d * D.pos v + D.d - 1
     | .inr ⟨e, _⟩ => D.slot e
-  calc T.card ≤ (Finset.Ico (D.w * x) (D.w * x + D.w)).card := by
+  calc T.card ≤ (Finset.Ico (x * D.w) (x * D.w + D.w)).card := by
         refine Finset.card_le_card_of_injOn f (fun z hz => ?_) (fun z hz z' hz' hzz => ?_)
         · simp only [Finset.coe_Ico, Set.mem_Ico]
           rcases z with v | ⟨e, k⟩
           · have h := hT _ hz
             simp only [lab, Sum.inl.injEq] at h
-            exact mem_Ico_of_div_eq D.w_pos h
-          · exact mem_Ico_of_div_eq D.w_pos (hrelay e k (hT _ hz)).1
+            have := (Nat.div_eq_iff D.w_pos).1 h
+            have := D.w_pos
+            change x * D.w ≤ D.d * D.pos v + D.d - 1 ∧ D.d * D.pos v + D.d - 1 < x * D.w + D.w
+            omega
+          · have := (Nat.div_eq_iff D.w_pos).1 (hrelay e k (hT _ hz)).1
+            have := D.w_pos
+            change x * D.w ≤ D.slot e ∧ D.slot e < x * D.w + D.w
+            omega
         · have hd := D.hd
           -- an original vertex and a relay never share a slot
           have hmix : ∀ (v : Fin s) (e : D.E) (k : Fin (D.len e)), D.lab (.inl v) = .inl x →
@@ -576,11 +536,14 @@ private theorem card_le_of_lab_eq_inl_of_m_eq_d (hmd : D.m = D.d) (T : Finset D.
   let f : D.V → ℕ := fun z => match z with
     | .inl v => D.pos v
     | .inr _ => 0
-  calc T.card ≤ (Finset.Ico (D.b * x) (D.b * x + D.b)).card := by
+  calc T.card ≤ (Finset.Ico (x * D.b) (x * D.b + D.b)).card := by
         refine Finset.card_le_card_of_injOn f (fun z hz => ?_) (fun z hz z' hz' hzz => ?_)
         · obtain ⟨v, rfl, hv⟩ := hT' z hz
           simp only [Finset.coe_Ico, Set.mem_Ico]
-          exact mem_Ico_of_div_eq D.hb hv
+          have := (Nat.div_eq_iff D.hb).1 hv
+          have := D.hb
+          change x * D.b ≤ D.pos v ∧ D.pos v < x * D.b + D.b
+          omega
         · obtain ⟨v, rfl, -⟩ := hT' z hz
           obtain ⟨v', rfl, -⟩ := hT' z' hz'
           rw [D.pos_inj hzz]
@@ -800,14 +763,19 @@ private theorem hasBoundedPartition_cables {s d b m : ℕ} (G : Digraph (Fin s))
     (hdag : WellFounded G.Adj) (hdeg : ∀ v, ({u | G.Adj u v} : Set (Fin s)).ncard ≤ d)
     (hd : 0 < d) (hdb : d ≤ b) (hs : 0 < s) (hm : m = 1 ∨ m = d) :
     HasBoundedPartition G b (m + 1) (fun ℓ => m * b * ℓ < d * s) := by
-  obtain ⟨pos, hlt, hinj, hadj⟩ := exists_topological_position G hdag
+  classical
+  obtain ⟨σ, hσ⟩ := ((Digraph.isAcyclic_iff_wellFounded (G := G)).2 hdag).exists_isTopologicalOrder
+  have hlt : ∀ v, (σ v : ℕ) < s := fun v => (σ v).isLt.trans_eq (Fintype.card_fin s)
+  have hinj : Function.Injective fun v => (σ v : ℕ) := fun u v h => σ.injective (Fin.ext h)
+  have hadj : ∀ u v, G.Adj u v → (σ u : ℕ) < σ v := fun u v h => hσ h
   obtain ⟨idx, hidx, hidxinj⟩ := exists_inIndex G hdeg
   have hm0 : 0 < m := by omega
   have hdw : d ≤ m * b := by
     rcases hm with rfl | rfl
     · omega
     · exact Nat.le_mul_of_pos_right _ (by omega)
-  let D : Setup s := ⟨G, d, b, m, pos, idx, hd, by omega, hm0, hdw, hlt, hinj, hadj, hidx, hidxinj⟩
+  let D : Setup s :=
+    ⟨G, d, b, m, fun v => σ v, idx, hd, by omega, hm0, hdw, hlt, hinj, hadj, hidx, hidxinj⟩
   refine D.hasBoundedPartition hs fun T l hT => ?_
   rcases l with x | ⟨c, l, j⟩
   · rcases hm with hm | hm
