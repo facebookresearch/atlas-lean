@@ -22,15 +22,7 @@ Here $s_j(t)$ and $i_j(t)$ are the fractions of the whole population that are su
 
 ## Remarks
 
-**The source's version.**
-
-> Let $\mathcal{Z}^{\mathrm{N}}$ denote the solution of the SDEs (2.1) and $z$ the unique solution of the system of ordinary differential equations $\dfrac{dz}{dt}(t)=b(t,z(t))$, $z(0)=x$.
->
-> Let us fix an arbitrary $T>0$.
->
-> Then $\displaystyle\underset{0\leq t\leq T}{\sup}\Big\|\mathcal{Z}^{\mathrm{N}}(t)-z(t)\Big\|\longrightarrow 0\;\text{a.s.},\;as\;\;\mathrm{N}\rightarrow+\infty.$
-
-— T. Yeo, arXiv:2007.07583v1, Section 2, Theorem 2.1, p. 6 (italics not reproduced). The source is a preprint; no published version is listed.
+**The source's version.** T. Yeo, arXiv:2007.07583v1, Section 2, Theorem 2.1, p. 6: with $\mathcal{Z}^{\mathrm{N}}$ solving the SDEs (2.1), $z$ the ODE system's unique solution, $\dfrac{dz}{dt}(t)=b(t,z(t))$, $z(0)=x$, and any fixed $T>0$, $\displaystyle\underset{0\leq t\leq T}{\sup}\Big\|\mathcal{Z}^{\mathrm{N}}(t)-z(t)\Big\|\longrightarrow 0\;\text{a.s.},\;as\;\;\mathrm{N}\rightarrow+\infty.$ The source is a preprint; no published version is listed.
 
 ## Proof depends on
 
