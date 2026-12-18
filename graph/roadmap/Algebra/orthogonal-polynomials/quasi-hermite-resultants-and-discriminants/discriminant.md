@@ -24,9 +24,10 @@ $$\operatorname{Disc}_X(f)=a^{2n-2}\prod_{i<j}(\alpha_i-\alpha_j)^2=\frac{(-1)^{
 
 ## Depends on
 
+- [Hermite polynomials in the oscillator convention](../../../Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/cartesian-hermite-eigenbases/physicists-hermite-polynomials.md)
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Resultant identity for pairwise sums](../../polynomials/binomial-convolutions-of-rational-power-series/prod-one-sub-add-eq-resultant.md), for the resultant in the discriminant formula.
-- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/splitting-field-existence.md), for the roots counted with multiplicity in the signed root-product convention.
+- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md), for the roots counted with multiplicity in the signed root-product convention.
 
 ## Proof depends on
 

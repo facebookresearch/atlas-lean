@@ -4,7 +4,6 @@ Classical and combinatorial families of polynomials, their recurrences and gener
 
 - [Arithmetic of diagonal Laguerre polynomials](diagonal-laguerre-polynomials/README.md)
 - [Bessel polynomials](bessel-polynomials/README.md)
-- [Resultants and discriminants of adjacent Hermite combinations](quasi-hermite-resultants-and-discriminants/README.md)
 - [Catalan-type polynomials](catalan-type-polynomials/README.md)
 - [Charlier polynomials](charlier-polynomials/README.md)
 - [Chebyshev polynomials of the second kind](chebyshev-polynomials-of-the-second-kind/README.md)
@@ -14,6 +13,7 @@ Classical and combinatorial families of polynomials, their recurrences and gener
 - [Kassel–Reutenauer polynomials](kassel-reutenauer-polynomials/README.md)
 - [Moment generating functions as J-fractions](moment-generating-functions-as-j-fractions/README.md)
 - [Polynomial sequences as bases](polynomial-sequences-as-bases/README.md)
+- [Resultants and discriminants of adjacent Hermite combinations](quasi-hermite-resultants-and-discriminants/README.md)
 - [Binomial theorem for rising factorials](asc-pochhammer-eval-add.md)
 - [Rising factorial polynomials and their roots](rising-and-falling-factorial-polynomials/README.md)
 - [Classical orthogonal polynomial family](classical-orthogonal-polynomial-family.md)

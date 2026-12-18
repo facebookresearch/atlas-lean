@@ -22,9 +22,10 @@ The convention is $\operatorname{Res}_X(f,g)=a^{\deg g}\prod_{f(\alpha)=0}g(\alp
 
 ## Depends on
 
+- [Hermite polynomials in the oscillator convention](../../../Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/cartesian-hermite-eigenbases/physicists-hermite-polynomials.md)
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Resultant identity for pairwise sums](../../polynomials/binomial-convolutions-of-rational-power-series/prod-one-sub-add-eq-resultant.md), for the Sylvester-determinant definition of a resultant; here the actual degrees are used.
-- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/splitting-field-existence.md), for the roots counted with multiplicity in the signed root-product convention.
+- [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md), for the roots counted with multiplicity in the signed root-product convention.
 
 ## Proof depends on
 
