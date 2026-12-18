@@ -164,12 +164,13 @@ theorem runoffRanking_perm (P : Multiset (Equiv.Perm (Fin 3))) :
     · change (2 :: rest 0 1).Perm [0, 1, 2]; dsimp only [rest]; split <;> decide
   exact h _
 
-/-- **Pooling can reverse induced instant-runoff rankings without a decisive tie.**
+/-- **Pooling can reverse induced instant-runoff rankings.**
+This concerns the fixed-priority rule `runoffRanking` (the largest tied label is eliminated and
+the smaller label wins a tied head-to-head comparison).
 Write $ABC$ for the strict ballot preferring $A$ to $B$ to $C$, with labels $A=0,B=1,C=2$.
 One profile has three $ABC$ and two $CBA$ ballots. A second has three $ABC$, three $BCA$ and
-two $CAB$. In each profile repeated instant-runoff elections, removing the winner between
-elections, rank $A>B>C$. Their union ranks $C>A>B$. Every elimination has a unique lowest
-count and every head-to-head decision has a strict majority, so the tie priority is immaterial.
+two $CAB$. On each profile `runoffRanking` ranks $A>B>C$, and on their union it ranks $C>A>B$.
+Hence `runoffRanking` is not consistent under pooling.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' version of 13 December 2016, Exercise 13.5, p. 231, asks for an instant-runoff
