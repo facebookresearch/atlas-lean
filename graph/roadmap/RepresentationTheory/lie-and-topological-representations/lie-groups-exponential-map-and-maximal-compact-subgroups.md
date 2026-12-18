@@ -29,13 +29,11 @@ representations of Lie groups and of real reductive groups use. Let $G$ be a rea
 
 ## Expansion
 
-A good expansion has statement pages for the exponential map and the flows of invariant vector fields, for
-the coordinates of the second kind, for the closed subgroup theorem, for the existence and conjugacy of
-maximal compact subgroups of connected Lie groups and of Lie groups with finitely many components, and for
-E. Cartan's conjugacy theorem and the Cartan decomposition of real semisimple groups, each citing the sources below with locators. Etingof states the
-Cartan decomposition for the adjoint group and notes (Remark 44.14) its extension to reductive groups. The coordinates
-of the second kind follow from the inverse function theorem: the differential at $0$ of the product map
-sends the $i$-th coordinate vector to $X_i$, since $\exp(t_i X_i)$ has derivative $X_i$ at $t_i = 0$.
+The adjoint polar product and maximality of its compact factor supply part of the center-free semisimple case. The reduction to that matrix setting and the passage to general connected Lie groups still require separate results for existence of maximal compact subgroups, containment of every compact subgroup in one, connectedness, conjugacy, and the homeomorphism with $K\times\mathbb R^s$. For groups with finitely many components, account separately for existence, conjugacy, the product homeomorphism, and the fact that $K$ meets every component.
+
+For the exponential map, account for existence and uniqueness of the smooth one-parameter subgroup with prescribed derivative at the identity, smoothness of the exponential, its identity differential at zero and local diffeomorphism property, conjugation equivariance, and the flow formula for left-invariant vector fields. For coordinates of the second kind, the differential at zero of the ordered product map sends the $i$-th coordinate vector to $X_i$; the inverse function theorem then gives the local chart. The closed subgroup theorem requires its own statement covering both embeddedness and the induced Lie group structure.
+
+For real forms of connected complex semisimple groups, account for E. Cartan’s theorem that every compact subgroup is conjugate into the specified compact subgroup $K$ and that every maximal compact subgroup is conjugate to $K$. The adjoint-group factorization $G=KAK$, with $A$ obtained by exponentiating a maximal abelian subspace of the noncompact summand of the Lie algebra, is distinct from the polar product. Etingof’s Remark 44.14 also points to the extension to reductive groups.
 
 ## Depends on
 
@@ -44,7 +42,10 @@ sends the $i$-th coordinate vector to $X_i$, since $\exp(t_i X_i)$ has derivativ
 
 ## Proof depends on
 
+
 - [Surjective differential gives a submersion between finite-dimensional manifolds](../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/submersions/submersion-at-of-surjective-mfderiv.md), for the inverse function theorem behind the coordinates of the second kind: in equal dimensions the normal form of a submersion is a local diffeomorphism
+- [Polar product homeomorphism for a real adjoint group](adjoint-matrix-polar-product.md)
+- [Maximality of the compact factor in a real adjoint group](adjoint-unitary-subgroup-maximality.md)
 
 ## Sources
 
