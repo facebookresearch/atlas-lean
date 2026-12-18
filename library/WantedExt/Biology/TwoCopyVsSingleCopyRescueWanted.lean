@@ -9,7 +9,14 @@ module
 
 public import Batteries.Util.ProofWanted
 public import WantedExt.Biology.DeNovoEvolutionaryRescueWanted
-public import WantedExt.Biology.MulticopyPlasmidEstablishmentWanted
+public import MathlibExt.Probability.BranchingProcess.LinearBirthDeath
+public import Mathlib.Probability.Distributions.Uniform
+public import Mathlib.Probability.Distributions.Exponential
+public import Mathlib.MeasureTheory.Measure.GiryMonad
+public import Mathlib.MeasureTheory.Measure.Prod
+public import Mathlib.Data.Finset.Powerset
+public import Domains.Biology.PopulationGenetics.MulticopyPlasmidGenerations
+public import Domains.Biology.PopulationGenetics.MulticopyPlasmidEstablishment
 
 /-! # Evolutionary rescue on two-copy versus single-copy plasmids -/
 
