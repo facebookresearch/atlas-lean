@@ -64,7 +64,7 @@ private theorem q_ne_one_and_ne_neg_one_of_p_eq_q_add_one (params : LucasSequenc
   · rw [hq, Int.cast_neg, Int.cast_one]
     exact isOfFinOrder_iff_pow_eq_one.mpr ⟨2, by norm_num, by norm_num⟩
 
--- An odd prime `ℓ` divides `0 + 1 + ⋯ + (ℓ - 1)`.
+-- An odd `ℓ` divides `0 + 1 + ⋯ + (ℓ - 1)`.
 private theorem dvd_sum_range_id_of_odd {ℓ : ℕ} (hodd : Odd ℓ) :
     (ℓ : ℤ) ∣ ∑ r ∈ Finset.range ℓ, (r : ℤ) := by
   obtain ⟨c, rfl⟩ := hodd
@@ -136,7 +136,7 @@ private theorem sum_Icc_mul_of_step (a b : ℕ) :
       Finset.sum_range_succ]
     ring
 
--- For an odd prime power `ℓ ^ k` with `ℓ ∣ Q - 1`, `ℓ ^ k ∣ U 1 + ⋯ + U (ℓ ^ k)`.
+-- For an odd `ℓ` with `ℓ ∣ Q - 1`, `ℓ ^ k ∣ U 1 + ⋯ + U (ℓ ^ k)`.
 private theorem prime_pow_dvd_sum_Icc_prime_pow_of_step {ℓ : ℕ} (hodd : Odd ℓ)
     (hℓ : (ℓ : ℤ) ∣ params.q - 1) (k : ℕ) :
     (ℓ : ℤ) ^ k ∣ ∑ i ∈ Finset.Icc 1 (ℓ ^ k), lucasU params i := by
@@ -167,7 +167,7 @@ private theorem prime_pow_dvd_sum_Icc_prime_pow_of_step {ℓ : ℕ} (hodd : Odd 
     push_cast
     exact dvd_add (mul_dvd_mul_left _ hX) (mul_dvd_mul ih hY)
 
--- For an odd prime `ℓ ∣ Q - 1`, `ℓ ^ k ∣ U 1 + ⋯ + U (ℓ ^ k * m)` for every `m`.
+-- For an odd `ℓ` with `ℓ ∣ Q - 1`, `ℓ ^ k ∣ U 1 + ⋯ + U (ℓ ^ k * m)` for every `m`.
 private theorem prime_pow_dvd_sum_Icc_mul_of_step {ℓ : ℕ} (hodd : Odd ℓ)
     (hℓ : (ℓ : ℤ) ∣ params.q - 1) (k m : ℕ) :
     (ℓ : ℤ) ^ k ∣ ∑ i ∈ Finset.Icc 1 (ℓ ^ k * m), lucasU params i := by
@@ -337,7 +337,7 @@ public theorem lucasAverageSet_of_p_eq_q_add_one (params : LucasSequenceParams)
           (by change -params.q % 4 = -1 % 4; omega)).2.2 n hn.1.1 hn.2
     refine ⟨fun n => ⟨fun h => ⟨hSO n h, h.1⟩, fun h => hoddS n h.1 h.2⟩, ?_,
       fun n ho hn => hS'avg n (hoddS n ho hn)⟩
-    intro k hk hpk n hn1 hn
+    intro k _ hpk n hn1 hn
     have ho := hSO n hn
     have h := minFac_dvd_q_sub_one_of_dvd_lucasU params hgeom n hn1 (hSdvd n hn.1)
     rw [show params.q - 1 = ((2 ^ k : ℕ) : ℤ) by push_cast; omega, Int.natCast_dvd_natCast]
