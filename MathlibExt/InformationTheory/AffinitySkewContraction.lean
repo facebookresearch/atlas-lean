@@ -18,16 +18,19 @@ open Real Finset Set
 
 /-- **Affinity bounds the optimized binary skew Le Cam factor.**
 For two positive probability rows $p,q$ on a finite alphabet, write $A=\sum_y\sqrt{p_yq_y}$.
-At input bias $t\in(0,1)$ the skew factor is $t(1-t)\sum_y(p_y-q_y)^2/[tp_y+(1-t)q_y]$.
-Its supremum lies between $1-A$ and $1-A^2$. The lower bound already holds at the fair bias;
-the upper bound holds at every bias. Equivalently the bounds are $H^2/2$ and
-$H^2-H^4/4$ for squared Hellinger distance $H^2=2-2A$.
+At input bias $t\in(0,1)$ the skew factor is $F(t)=t(1-t)\sum_y(p_y-q_y)^2/[tp_y+(1-t)q_y]$;
+it equals $1-\sum_y p_yq_y/[tp_y+(1-t)q_y]$ and is at most $1-A^2$. At the fair bias
+$t=1/2$ it is at least $1-A$. Hence the supremum of $F$ over $(0,1)$ lies between $1-A$ and
+$1-A^2$. Equivalently the bounds are $H^2/2$ and $H^2-H^4/4$ for squared Hellinger distance
+$H^2=2-2A$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Theorem 33.6(d–e), (33.6), p. 631, states bounds on the KL contraction
-coefficient using the optimized skew Le Cam divergence. The finite positive-row bounds for
-the skew factor itself, in affinity coordinates, are proved here; the identification with
-the KL coefficient is not proved here.
+of August 16, 2024, Theorem 33.6(d–e), (33.6), p. 631: for a binary-input channel the KL
+contraction coefficient $\eta_{KL}$ equals the optimized skew Le Cam divergence $LC_{\max}$
+(here the supremum of $F$), and $\tfrac12H^2\le\eta_{KL}\le H^2-H^4/4$, so
+$\tfrac12H^2\le LC_{\max}\le H^2-H^4/4$; here $H^2=2-2A$ by (7.5). The per-bias upper
+bound, the fair-bias lower bound and the identity for $F(t)$ are derived here; the
+identification with the KL coefficient is not proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem affinity_skew_contraction {Y : Type*} [Fintype Y] (p q : Y → ℝ)
     (hp : ∀ y, 0 < p y) (hq : ∀ y, 0 < q y) (pn : ∑ y, p y = 1) (qn : ∑ y, q y = 1) :
