@@ -17,12 +17,31 @@ In each case the real plane is a model, while the complete first-order theory of
 
 ## Proof depends on
 
+
 - [Finite subtheories of the theory of the real field are undecidable](finite-subtheories-of-the-real-field-are.md)
 - [Robinson's definition of the integers in the rationals](../defining-the-integers-in-the-rationals/mem-range-int-cast-iff-robinson.md)
+- [An interpretation onto the target models transfers undecidability](onto-interpretation-undecidability.md)
+- [Adjoining one sentence preserves decidability](single-sentence-decidability.md)
+- [Projection through a diagonal defines a bijection between affine axes](affine-axis-projection-bijection.md)
+- [Segment arithmetic recovers an ordered Pythagorean coordinate field](segment-arithmetic-field-round-trip.md)
 
 ## Expansion
 
-Coordinatization makes the geometries interchangeable with fields by first-order translation schemes: a Pappian plane satisfying (InfLines) is the affine plane over a field of characteristic $0$ (Artin, with Szmielew's form of the converse), a P-Hilbert plane is the plane over an ordered Pythagorean field obtained from its segment arithmetic, and a Euclidean plane is the plane over a Euclidean field (Hartshorne). Part 1 transfers Julia Robinson's undecidability of the theory of fields of characteristic $0$, which rests on defining the integers in the rationals; the affine case follows since Pappus' axiom is a single extra sentence. Part 2 applies Ziegler's theorem that every finite set of field axioms true in the reals has an undecidable set of consequences, together with the fact that the field recovered from the plane over a Pythagorean field is that field again; dropping the parallel axiom keeps undecidability because only one axiom is removed. Julia Robinson's undecidability of the first-order theory of the rationals rests on [Robinson's definition of the integers in the rationals](../defining-the-integers-in-the-rationals/mem-range-int-cast-iff-robinson.md). A good expansion links pages for Artin's coordinatization of Pappian planes, Hartshorne's segment-arithmetic theorems, and the passage from Robinson's definition to the undecidability of the theory of fields of characteristic $0$.
+### First-order transfer for coordinate interpretations
+
+For the transfer lemma, specify the admissibility formulas for the distinguished lines and points of the planar ternary ring and for the unit segment of segment arithmetic. Verify that every geometric model admits a choice, that every admissible choice yields a nonempty model of the required field axioms, and that the segment-arithmetic relations respect equality on the quotient of formal differences. The remaining checks that each interpretation reaches every model of its field axioms up to isomorphism are described below.
+
+### Affine and Pappian planes
+
+The definable bijection between the two coordinate axes supplies one step in the planar ternary ring construction. The remaining steps are the first-order definitions of the coordinate operations and the Artin–Szmielew coordinatization: show that the recovered structure is a field, reconstruct the incidence plane over it, and show that every field of characteristic $0$ is recovered from its coordinate plane. This correspondence must use the corrected (InfLines) schema with $BC$ parallel to $\ell$; having no finite lines is not a substitute for characteristic $0$.
+
+The existing page on Robinson’s definition supplies the integer predicate in $\mathbb Q$. Still needed are the relativization from integer arithmetic to the first-order theory of $\mathbb Q$, and a proof of Robinson’s separate undecidability result for sentences valid in all fields of characteristic $0$. Undecidability of the complete theory of $\mathbb Q$ alone does not establish the latter. Once the Pappian interpretation is shown to have precisely the fields of characteristic $0$ as its image up to isomorphism, the transfer lemma applies. Since Pappus’ axiom is one sentence in the same incidence language, the single-sentence lemma gives the affine case from the Pappian case.
+
+### Hilbert and Euclidean planes
+
+The segment-arithmetic round trip recovers an ordered Pythagorean field from its own coordinate plane. What remains is Hartshorne’s coordinatization of an arbitrary P-Hilbert plane: first-order definability and correctness of its segment arithmetic, the reconstruction of the plane over the recovered ordered Pythagorean field, and the converse construction. The identification of the circle–circle axiom with the Euclidean field condition that every positive element has a square root also remains, in both directions. These steps, together with the round trip, give the required images of the interpretations onto the ordered Pythagorean and ordered Euclidean fields, respectively.
+
+The existing Ziegler page supplies the finite real-field undecidability theorem; the applications to the finite axiomatizations of ordered Pythagorean and ordered Euclidean fields still need to be made explicit. Once the interpretations satisfy the hypotheses of the transfer lemma, it carries that undecidability to P-Hilbert and Euclidean planes. The single-sentence lemma gives the result for Hilbert planes without the parallel axiom, since adjoining that axiom would otherwise preserve decidability.
 
 ## Sources
 
