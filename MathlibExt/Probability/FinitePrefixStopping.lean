@@ -110,11 +110,13 @@ noncomputable def eosLift (q : List Token → PMF (Option Token)) :
     List (Option Token) → PMF (Option Token) :=
   fun u => q (u.filterMap (fun x => x))
 
+omit [Fintype Token] in
 /-- `survivalProd` on the empty word is `1`. -/
 theorem survivalProd_nil (q : List Token → PMF (Option Token)) :
     survivalProd q ([] : List Token) = 1 := by
   rfl
 
+omit [Fintype Token] in
 /-- One-step unfolding of `survivalProd`. -/
 theorem survivalProd_cons (q : List Token → PMF (Option Token))
     (a : Token) (w : List Token) :
@@ -167,12 +169,15 @@ private noncomputable def listOptionEquiv : Option (Token × List Token) ≃ Lis
   left_inv | none => rfl | some (a, w) => rfl
   right_inv | [] => rfl | a :: w => rfl
 
+omit [Fintype Token] in
 private theorem listOptionEquiv_apply_none :
     listOptionEquiv none = ([] : List Token) := rfl
 
+omit [Fintype Token] in
 private theorem listOptionEquiv_apply_some (a : Token) (w : List Token) :
     listOptionEquiv (some (a, w)) = a :: w := rfl
 
+omit [Fintype Token] in
 /-- Helper: tsum over words of length zero is the value at `[]`. -/
 private theorem tsum_length_zero_aux (F : List Token → ℝ≥0∞) :
     (∑' w : List Token, if w.length = 0 then F w else 0) = F [] := by

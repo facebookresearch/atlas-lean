@@ -198,189 +198,125 @@ private lemma mid_facts {y : ℝ} (hy : |y| < 1 / 4) :
   · rw [Set.mem_Ioo]
     constructor <;> linarith [abs_nonneg y]
 
+/-- For `0 < n`, `0 < r`, `|z| ≤ r` and `0 ≤ a ≤ 4 ^ n * M`, we have
+`a * |z| ^ (n - 1) ≤ r⁻¹ * (M * (4 * r) ^ n)`. -/
+private lemma mul_abs_pow_pred_le {r z a M : ℝ} {n : ℕ} (hn : 0 < n) (hr : 0 < r)
+    (hzr : |z| ≤ r) (ha : 0 ≤ a) (haM : a ≤ 4 ^ n * M) :
+    a * |z| ^ (n - 1) ≤ r⁻¹ * (M * (4 * r) ^ n) := by
+  obtain ⟨k, rfl⟩ := Nat.exists_eq_add_one_of_ne_zero hn.ne'
+  have key : r⁻¹ * (M * (4 * r) ^ (k + 1)) = 4 ^ (k + 1) * M * r ^ k := by
+    field_simp
+    ring
+  rw [Nat.add_sub_cancel, key]
+  exact mul_le_mul haM (pow_le_pow_left₀ (abs_nonneg z) hzr k) (by positivity) (ha.trans haM)
+
 private lemma dA_bound {r z : ℝ} (hrpos : 0 < r) (_hr1 : 4 * r < 1) (hzr : |z| ≤ r)
     (n : ℕ) : ‖dA n z‖ ≤ (r⁻¹ * ((n:ℝ) * (4*r)^n)) := by
-  have hr0 : (0:ℝ) ≤ r := le_of_lt hrpos
   have e1 : ‖dA n z‖ = cbR n * (n:ℝ) * |z| ^ (n - 1) := by
     unfold dA
     rw [norm_mul, norm_mul, norm_pow, Real.norm_eq_abs, Real.norm_eq_abs,
       Real.norm_eq_abs, abs_of_nonneg (cbR_nonneg n),
         abs_of_nonneg (Nat.cast_nonneg n)]
     ring
-  have hq : (4*r)^n = 4^n * r^n := mul_pow _ _ _
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [e1]; simp
   · rw [e1]
-    have hle : |z|^(n-1) ≤ r^(n-1) := pow_le_pow_left₀ (abs_nonneg _) hzr _
-    have hA : cbR n * (n:ℝ) ≤ 4^n * (n:ℝ) :=
-      mul_le_mul_of_nonneg_right (cbR_le_four_pow n) (Nat.cast_nonneg _)
-    calc cbR n * ↑n * |z| ^ (n - 1) ≤ (4^n * ↑n) * r^(n-1) :=
-          mul_le_mul hA hle (pow_nonneg (abs_nonneg _) _) (by positivity)
-      _ = r⁻¹ * (↑n * (4*r)^n) := by
-          have hrne : r ≠ 0 := ne_of_gt hrpos
-          have key : r ^ (n - 1) * r = r ^ n := by
-            have h1 : n - 1 + 1 = n := by omega
-            calc r ^ (n - 1) * r = r ^ (n - 1) * r ^ 1 := by rw [pow_one]
-              _ = r ^ ((n - 1) + 1) := by rw [pow_add]
-              _ = r ^ n := by rw [h1]
-          rw [hq, inv_mul_eq_div, eq_div_iff hrne, ← key]
-          ring
+    exact mul_abs_pow_pred_le hn hrpos hzr (mul_nonneg (cbR_nonneg n) (Nat.cast_nonneg n))
+      (mul_le_mul_of_nonneg_right (cbR_le_four_pow n) (Nat.cast_nonneg n))
+
+/-- Termwise differentiation of a series on `(-1/4, 1/4)`: suppose each `f n` has derivative
+`f' n z` at every `z`, the series `∑ f n 0` converges, and for every `r` with `0 < r` and
+`4 * r < 1` the derivatives `‖f' n z‖` with `|z| ≤ r` are bounded by a summable sequence `u r n`.
+Then for `|y| < 1/4` the sum `∑' n, f n` has derivative `∑' n, f' n y` at `y`, and the series
+`∑ f' n y` converges. -/
+private lemma hasDerivAt_tsum_of_bound {f f' : ℕ → ℝ → ℝ} (u : ℝ → ℕ → ℝ)
+    (hderiv : ∀ n z, HasDerivAt (f n) (f' n z) z) (hbase : Summable (fun n => f n 0))
+    (hu : ∀ r, 0 < r → 4 * r < 1 → Summable (u r))
+    (hbound : ∀ r, 0 < r → 4 * r < 1 → ∀ n z, |z| ≤ r → ‖f' n z‖ ≤ u r n)
+    {y : ℝ} (hy : |y| < 1 / 4) :
+    HasDerivAt (fun x => ∑' n, f n x) (∑' n, f' n y) y ∧ Summable (fun n => f' n y) := by
+  obtain ⟨hrpos, hr1, hymem, h0mem⟩ := mid_facts hy
+  set r := (|y| + 1 / 4) / 2
+  have hbound' : ∀ n, ∀ z ∈ Set.Ioo (-r) r, ‖f' n z‖ ≤ u r n :=
+    fun n z hz => hbound r hrpos hr1 n z (le_of_lt (abs_lt.mpr (Set.mem_Ioo.mp hz)))
+  exact ⟨hasDerivAt_tsum_of_isPreconnected (hu r hrpos hr1) isOpen_Ioo
+      (convex_Ioo _ _).isPreconnected (fun n z _ => hderiv n z) hbound' h0mem hbase hymem,
+    (hu r hrpos hr1).of_norm_bounded (fun n => hbound' n y hymem)⟩
 
 private lemma hasDerivAt_Aval {y : ℝ} (hy : |y| < 1 / 4) :
-    HasDerivAt Aval (∑' n : ℕ, dA n y) y := by
-  have ⟨hrpos, hr1, hymem, h0mem⟩ := mid_facts hy
-  have hr0 : (0:ℝ) ≤ (|y| + 1/4)/2 := le_of_lt hrpos
-  set r := (|y| + 1 / 4) / 2 with hrdef
-  have hopen : IsOpen (Set.Ioo (-r) r) := isOpen_Ioo
-  have hconn : IsPreconnected (Set.Ioo (-r) r) := (convex_Ioo _ _).isPreconnected
-  have hbase : Summable (fun n : ℕ => cbR n * (0:ℝ) ^ n) :=
-    summable_cb_pow hr0 hr1 (by simp [hr0])
-  have hbound : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r) r, ‖dA n z‖ ≤ (r⁻¹ * ((n:ℝ) * (4*r)^n)) :=
-    fun n z hz => dA_bound hrpos hr1 (le_of_lt (abs_lt.mpr (Set.mem_Ioo.mp hz))) n
-  have hderiv : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r) r,
-      HasDerivAt (fun y => cbR n * y ^ n) (dA n z) z :=
-    fun n z _ => term_deriv_A n z
-  have hU : Summable (fun n : ℕ => r⁻¹ * ((n:ℝ) * (4*r)^n)) :=
-    (summable_n_mul_q_pow hr1 hr0).mul_left r⁻¹
-  have h := hasDerivAt_tsum_of_isPreconnected (u := fun n : ℕ => r⁻¹ * ((n:ℝ) * (4*r)^n))
-    hU hopen hconn hderiv hbound h0mem hbase hymem
-  unfold Aval
-  exact h
+    HasDerivAt Aval (∑' n : ℕ, dA n y) y :=
+  (hasDerivAt_tsum_of_bound (fun r n => r⁻¹ * ((n:ℝ) * (4*r)^n)) term_deriv_A
+    (summable_cb_pow le_rfl (by norm_num) (by simp))
+    (fun r hr hr1 => (summable_n_mul_q_pow hr1 hr.le).mul_left r⁻¹)
+    (fun r hr hr1 n z hz => dA_bound hr hr1 hz n) hy).1
 
-private lemma summable_dA {y : ℝ} (hy : |y| < 1 / 4) : Summable (fun n : ℕ => dA n y) := by
-  have ⟨hrpos, hr1, hymem, _⟩ := mid_facts hy
-  have hr0 : (0:ℝ) ≤ (|y| + 1/4)/2 := le_of_lt hrpos
-  set r := (|y| + 1 / 4) / 2 with hrdef
-  have hyr : |y| ≤ r := le_of_lt (abs_lt.mpr (Set.mem_Ioo.mp hymem))
-  apply Summable.of_norm_bounded
-    (g := fun n : ℕ => r⁻¹ * ((n:ℝ) * (4*r)^n))
-    ((summable_n_mul_q_pow hr1 hr0).mul_left r⁻¹)
-  intro n
-  exact dA_bound hrpos hr1 hyr n
+private lemma summable_dA {y : ℝ} (hy : |y| < 1 / 4) : Summable (fun n : ℕ => dA n y) :=
+  (hasDerivAt_tsum_of_bound (fun r n => r⁻¹ * ((n:ℝ) * (4*r)^n)) term_deriv_A
+    (summable_cb_pow le_rfl (by norm_num) (by simp))
+    (fun r hr hr1 => (summable_n_mul_q_pow hr1 hr.le).mul_left r⁻¹)
+    (fun r hr hr1 n z hz => dA_bound hr hr1 hz n) hy).2
 
 private lemma dC_bound {r z : ℝ} (hrpos : 0 < r) (_hr1 : 4 * r < 1) (hzr : |z| ≤ r)
     (n : ℕ) : ‖dC n z‖ ≤ (r⁻¹ * ((n:ℝ) * (4*r)^n)) := by
-  have hr0 : (0:ℝ) ≤ r := le_of_lt hrpos
   have e1 : ‖dC n z‖ = catR n * (n:ℝ) * |z| ^ (n - 1) := by
     unfold dC
     rw [norm_mul, norm_mul, norm_pow, Real.norm_eq_abs, Real.norm_eq_abs,
       Real.norm_eq_abs, abs_of_nonneg (catR_nonneg n),
       abs_of_nonneg (Nat.cast_nonneg n)]
     ring
-  have hq : (4*r)^n = 4^n * r^n := mul_pow _ _ _
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [e1]; simp
   · rw [e1]
-    have hle : |z|^(n-1) ≤ r^(n-1) := pow_le_pow_left₀ (abs_nonneg _) hzr _
-    have hA : catR n * (n:ℝ) ≤ 4^n * (n:ℝ) :=
-      mul_le_mul_of_nonneg_right (catR_le_four_pow n) (Nat.cast_nonneg _)
-    calc catR n * ↑n * |z| ^ (n - 1) ≤ (4^n * ↑n) * r^(n-1) :=
-          mul_le_mul hA hle (pow_nonneg (abs_nonneg _) _) (by positivity)
-      _ = r⁻¹ * (↑n * (4*r)^n) := by
-          have hrne : r ≠ 0 := ne_of_gt hrpos
-          have key : r ^ (n - 1) * r = r ^ n := by
-            have h1 : n - 1 + 1 = n := by omega
-            calc r ^ (n - 1) * r = r ^ (n - 1) * r ^ 1 := by rw [pow_one]
-              _ = r ^ ((n - 1) + 1) := by rw [pow_add]
-              _ = r ^ n := by rw [h1]
-          rw [hq, inv_mul_eq_div, eq_div_iff hrne, ← key]
-          ring
+    exact mul_abs_pow_pred_le hn hrpos hzr (mul_nonneg (catR_nonneg n) (Nat.cast_nonneg n))
+      (mul_le_mul_of_nonneg_right (catR_le_four_pow n) (Nat.cast_nonneg n))
 
 private lemma hasDerivAt_Cval {y : ℝ} (hy : |y| < 1 / 4) :
-    HasDerivAt Cval (∑' n : ℕ, dC n y) y := by
-  have ⟨hrpos, hr1, hymem, h0mem⟩ := mid_facts hy
-  have hr0 : (0:ℝ) ≤ (|y| + 1/4)/2 := le_of_lt hrpos
-  set r := (|y| + 1 / 4) / 2 with hrdef
-  have hopen : IsOpen (Set.Ioo (-r) r) := isOpen_Ioo
-  have hconn : IsPreconnected (Set.Ioo (-r) r) := (convex_Ioo _ _).isPreconnected
-  have hbase : Summable (fun n : ℕ => catR n * (0:ℝ) ^ n) :=
-    summable_cat_pow hr0 hr1 (by simp [hr0])
-  have hbound : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r) r, ‖dC n z‖ ≤ (r⁻¹ * ((n:ℝ) * (4*r)^n)) :=
-    fun n z hz => dC_bound hrpos hr1 (le_of_lt (abs_lt.mpr (Set.mem_Ioo.mp hz))) n
-  have hderiv : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r) r,
-      HasDerivAt (fun y => catR n * y ^ n) (dC n z) z :=
-    fun n z _ => term_deriv_C n z
-  have hU : Summable (fun n : ℕ => r⁻¹ * ((n:ℝ) * (4*r)^n)) :=
-    (summable_n_mul_q_pow hr1 hr0).mul_left r⁻¹
-  have h := hasDerivAt_tsum_of_isPreconnected (u := fun n : ℕ => r⁻¹ * ((n:ℝ) * (4*r)^n))
-    hU hopen hconn hderiv hbound h0mem hbase hymem
-  unfold Cval
-  exact h
+    HasDerivAt Cval (∑' n : ℕ, dC n y) y :=
+  (hasDerivAt_tsum_of_bound (fun r n => r⁻¹ * ((n:ℝ) * (4*r)^n)) term_deriv_C
+    (summable_cat_pow le_rfl (by norm_num) (by simp))
+    (fun r hr hr1 => (summable_n_mul_q_pow hr1 hr.le).mul_left r⁻¹)
+    (fun r hr hr1 n z hz => dC_bound hr hr1 hz n) hy).1
 
-private lemma summable_dC {y : ℝ} (hy : |y| < 1 / 4) : Summable (fun n : ℕ => dC n y) := by
-  have ⟨hrpos, hr1, hymem, _⟩ := mid_facts hy
-  have hr0 : (0:ℝ) ≤ (|y| + 1/4)/2 := le_of_lt hrpos
-  set r := (|y| + 1 / 4) / 2 with hrdef
-  have hyr : |y| ≤ r := le_of_lt (abs_lt.mpr (Set.mem_Ioo.mp hymem))
-  apply Summable.of_norm_bounded
-    (g := fun n : ℕ => r⁻¹ * ((n:ℝ) * (4*r)^n))
-    ((summable_n_mul_q_pow hr1 hr0).mul_left r⁻¹)
-  intro n
-  exact dC_bound hrpos hr1 hyr n
+private lemma summable_dC {y : ℝ} (hy : |y| < 1 / 4) : Summable (fun n : ℕ => dC n y) :=
+  (hasDerivAt_tsum_of_bound (fun r n => r⁻¹ * ((n:ℝ) * (4*r)^n)) term_deriv_C
+    (summable_cat_pow le_rfl (by norm_num) (by simp))
+    (fun r hr hr1 => (summable_n_mul_q_pow hr1 hr.le).mul_left r⁻¹)
+    (fun r hr hr1 n z hz => dC_bound hr hr1 hz n) hy).2
 
 private lemma dB_bound {r z : ℝ} (hrpos : 0 < r) (_hr1 : 4 * r < 1) (hzr : |z| ≤ r)
     (n : ℕ) : ‖dB n z‖ ≤ (r⁻¹ * ((n:ℝ)^2 * (4*r)^n)) := by
-  have hr0 : (0:ℝ) ≤ r := le_of_lt hrpos
   have habs_n : |(n : ℝ)| = (n : ℝ) := abs_of_nonneg (Nat.cast_nonneg n)
   have e1 : ‖dB n z‖ = cbR n * |harm n| * (n:ℝ) * |z| ^ (n - 1) := by
     unfold dB
     rw [norm_mul, norm_mul, norm_mul, norm_pow, Real.norm_eq_abs, Real.norm_eq_abs,
       Real.norm_eq_abs, Real.norm_eq_abs, abs_of_nonneg (cbR_nonneg n), habs_n]
     ring
-  have hq : (4*r)^n = 4^n * r^n := mul_pow _ _ _
   rcases Nat.eq_zero_or_pos n with rfl | hn
   · rw [e1]; simp
   · rw [e1]
     have hnR : |harm n| ≤ (n:ℝ) := by
       rw [abs_of_nonneg (harm_nonneg n)]; exact harm_le n
-    have hle : |z|^(n-1) ≤ r^(n-1) := pow_le_pow_left₀ (abs_nonneg _) hzr _
     have h1 : cbR n * |harm n| ≤ 4^n * (n:ℝ) :=
       mul_le_mul (cbR_le_four_pow n) hnR (abs_nonneg _) (by positivity)
-    have hA : cbR n * |harm n| * (n:ℝ) ≤ (4^n * (n:ℝ)) * (n:ℝ) :=
-      mul_le_mul_of_nonneg_right h1 (Nat.cast_nonneg _)
-    calc cbR n * |harm n| * ↑n * |z| ^ (n - 1) ≤ ((4^n * ↑n) * ↑n) * r^(n-1) :=
-          mul_le_mul hA hle (pow_nonneg (abs_nonneg _) _) (by positivity)
-      _ = r⁻¹ * (↑n^2 * (4*r)^n) := by
-          have hrne : r ≠ 0 := ne_of_gt hrpos
-          have key : r ^ (n - 1) * r = r ^ n := by
-            have h1 : n - 1 + 1 = n := by omega
-            calc r ^ (n - 1) * r = r ^ (n - 1) * r ^ 1 := by rw [pow_one]
-              _ = r ^ ((n - 1) + 1) := by rw [pow_add]
-              _ = r ^ n := by rw [h1]
-          rw [hq, inv_mul_eq_div, eq_div_iff hrne, ← key]
-          ring
+    have hA : cbR n * |harm n| * (n:ℝ) ≤ 4^n * (n:ℝ)^2 := by
+      calc cbR n * |harm n| * (n:ℝ) ≤ (4^n * (n:ℝ)) * (n:ℝ) :=
+            mul_le_mul_of_nonneg_right h1 (Nat.cast_nonneg _)
+        _ = 4^n * (n:ℝ)^2 := by ring
+    exact mul_abs_pow_pred_le hn hrpos hzr
+      (mul_nonneg (mul_nonneg (cbR_nonneg n) (abs_nonneg _)) (Nat.cast_nonneg n)) hA
 
 private lemma hasDerivAt_Bval {y : ℝ} (hy : |y| < 1 / 4) :
-    HasDerivAt Bval (∑' n : ℕ, dB n y) y := by
-  have ⟨hrpos, hr1, hymem, h0mem⟩ := mid_facts hy
-  have hr0 : (0:ℝ) ≤ (|y| + 1/4)/2 := le_of_lt hrpos
-  set r := (|y| + 1 / 4) / 2 with hrdef
-  have hopen : IsOpen (Set.Ioo (-r) r) := isOpen_Ioo
-  have hconn : IsPreconnected (Set.Ioo (-r) r) := (convex_Ioo _ _).isPreconnected
-  have hbase : Summable (fun n : ℕ => cbR n * harm n * (0:ℝ) ^ n) :=
-    summable_cb_harm_pow hr0 hr1 (by simp [hr0])
-  have hbound : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r) r, ‖dB n z‖ ≤ (r⁻¹ * ((n:ℝ)^2 * (4*r)^n)) :=
-    fun n z hz => dB_bound hrpos hr1 (le_of_lt (abs_lt.mpr (Set.mem_Ioo.mp hz))) n
-  have hderiv : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r) r,
-      HasDerivAt (fun y => cbR n * harm n * y ^ n) (dB n z) z :=
-    fun n z _ => term_deriv_B n z
-  have hU : Summable (fun n : ℕ => r⁻¹ * ((n:ℝ)^2 * (4*r)^n)) :=
-    (summable_n2_mul_q_pow hr1 hr0).mul_left r⁻¹
-  have h := hasDerivAt_tsum_of_isPreconnected (u := fun n : ℕ => r⁻¹ * ((n:ℝ)^2 * (4*r)^n))
-    hU hopen hconn hderiv hbound h0mem hbase hymem
-  unfold Bval
-  exact h
+    HasDerivAt Bval (∑' n : ℕ, dB n y) y :=
+  (hasDerivAt_tsum_of_bound (fun r n => r⁻¹ * ((n:ℝ)^2 * (4*r)^n)) term_deriv_B
+    (summable_cb_harm_pow le_rfl (by norm_num) (by simp))
+    (fun r hr hr1 => (summable_n2_mul_q_pow hr1 hr.le).mul_left r⁻¹)
+    (fun r hr hr1 n z hz => dB_bound hr hr1 hz n) hy).1
 
-private lemma summable_dB {y : ℝ} (hy : |y| < 1 / 4) : Summable (fun n : ℕ => dB n y) := by
-  have ⟨hrpos, hr1, hymem, _⟩ := mid_facts hy
-  have hr0 : (0:ℝ) ≤ (|y| + 1/4)/2 := le_of_lt hrpos
-  set r := (|y| + 1 / 4) / 2 with hrdef
-  have hyr : |y| ≤ r := le_of_lt (abs_lt.mpr (Set.mem_Ioo.mp hymem))
-  apply Summable.of_norm_bounded
-    (g := fun n : ℕ => r⁻¹ * ((n:ℝ)^2 * (4*r)^n))
-    ((summable_n2_mul_q_pow hr1 hr0).mul_left r⁻¹)
-  intro n
-  exact dB_bound hrpos hr1 hyr n
+private lemma summable_dB {y : ℝ} (hy : |y| < 1 / 4) : Summable (fun n : ℕ => dB n y) :=
+  (hasDerivAt_tsum_of_bound (fun r n => r⁻¹ * ((n:ℝ)^2 * (4*r)^n)) term_deriv_B
+    (summable_cb_harm_pow le_rfl (by norm_num) (by simp))
+    (fun r hr hr1 => (summable_n2_mul_q_pow hr1 hr.le).mul_left r⁻¹)
+    (fun r hr hr1 n z hz => dB_bound hr hr1 hz n) hy).2
 
 private lemma dF_bound {r z : ℝ} (_hr0 : 0 ≤ r) (_hr1 : 4 * r < 1) (hzr : |z| ≤ r)
     (n : ℕ) : ‖dF n z‖ ≤ (((n:ℝ) * ((n:ℝ)+1)) * (4*r)^n) := by
@@ -411,38 +347,17 @@ private lemma summable_uF {r : ℝ} (hr0 : 0 ≤ r) (hr1 : 4 * r < 1) :
   exact (summable_n2_mul_q_pow hr1 hr0).add (summable_n_mul_q_pow hr1 hr0)
 
 private lemma hasDerivAt_Fval {y : ℝ} (hy : |y| < 1 / 4) :
-    HasDerivAt Fval (∑' n : ℕ, dF n y) y := by
-  have ⟨hrpos, hr1, hymem, h0mem⟩ := mid_facts hy
-  have hr0 : (0:ℝ) ≤ (|y| + 1/4)/2 := le_of_lt hrpos
-  set r := (|y| + 1 / 4) / 2 with hrdef
-  have hopen : IsOpen (Set.Ioo (-r) r) := isOpen_Ioo
-  have hconn : IsPreconnected (Set.Ioo (-r) r) := (convex_Ioo _ _).isPreconnected
-  have hbase : Summable (fun n : ℕ => catR n * harm n * (0:ℝ) ^ (n+1)) :=
-    summable_cat_harm_pow_succ hr0 hr1 (by simp [hr0])
-  have hbound : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r) r,
-      ‖dF n z‖ ≤ (((n:ℝ) * ((n:ℝ)+1)) * (4*r)^n) :=
-    fun n z hz => dF_bound hr0 hr1 (le_of_lt (abs_lt.mpr (Set.mem_Ioo.mp hz))) n
-  have hderiv : ∀ n : ℕ, ∀ z ∈ Set.Ioo (-r) r,
-      HasDerivAt (fun y => catR n * harm n * y ^ (n+1)) (dF n z) z :=
-    fun n z _ => term_deriv_F n z
-  have hU : Summable (fun n : ℕ => ((n:ℝ) * ((n:ℝ)+1)) * (4*r)^n) :=
-    summable_uF hr0 hr1
-  have h := hasDerivAt_tsum_of_isPreconnected
-    (u := fun n : ℕ => ((n:ℝ) * ((n:ℝ)+1)) * (4*r)^n)
-    hU hopen hconn hderiv hbound h0mem hbase hymem
-  unfold Fval
-  exact h
+    HasDerivAt Fval (∑' n : ℕ, dF n y) y :=
+  (hasDerivAt_tsum_of_bound (fun r n => ((n:ℝ) * ((n:ℝ)+1)) * (4*r)^n) term_deriv_F
+    (summable_cat_harm_pow_succ le_rfl (by norm_num) (by simp))
+    (fun r hr hr1 => summable_uF hr.le hr1)
+    (fun r hr hr1 n z hz => dF_bound hr.le hr1 hz n) hy).1
 
-private lemma summable_dF {y : ℝ} (hy : |y| < 1 / 4) : Summable (fun n : ℕ => dF n y) := by
-  have ⟨hrpos, hr1, hymem, _⟩ := mid_facts hy
-  have hr0 : (0:ℝ) ≤ (|y| + 1/4)/2 := le_of_lt hrpos
-  set r := (|y| + 1 / 4) / 2 with hrdef
-  have hyr : |y| ≤ r := le_of_lt (abs_lt.mpr (Set.mem_Ioo.mp hymem))
-  apply Summable.of_norm_bounded
-    (g := fun n : ℕ => ((n:ℝ) * ((n:ℝ)+1)) * (4*r)^n)
-    (summable_uF hr0 hr1)
-  intro n
-  exact dF_bound hr0 hr1 hyr n
+private lemma summable_dF {y : ℝ} (hy : |y| < 1 / 4) : Summable (fun n : ℕ => dF n y) :=
+  (hasDerivAt_tsum_of_bound (fun r n => ((n:ℝ) * ((n:ℝ)+1)) * (4*r)^n) term_deriv_F
+    (summable_cat_harm_pow_succ le_rfl (by norm_num) (by simp))
+    (fun r hr hr1 => summable_uF hr.le hr1)
+    (fun r hr hr1 n z hz => dF_bound hr.le hr1 hz n) hy).2
 
 /-- `y * (n * y^(n-1)) = n * y^n` for all `n` (including `n = 0`). -/
 private lemma ypow_lemma (y : ℝ) (n : ℕ) : y * ((n:ℝ) * y^(n-1)) = (n:ℝ) * y^n := by
