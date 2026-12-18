@@ -1,6 +1,9 @@
 # Ultraproduct factor questions
 
 Questions about tracial matrix ultraproducts, existential embeddings, central sequences, lifting, and the structure and theories of II$_1$ factors. They follow Srivatsav Kunnawalkam Elayavalli’s [50 Open Problems: Ultraproduct II$_1$ factors, v3](https://arxiv.org/abs/2511.20377v3).
+- [Centered alternating words of a prescribed length](centered-alternating-words.md)
+- [Self-adjoint representatives in a tracial ultrapower](lift-self-adjoints-in-ultrapowers.md)
+- [Unitary representatives in a tracial ultrapower](lift-unitaries-in-ultrapowers.md)
 
 ## Reading order
 
