@@ -34,6 +34,11 @@ arc of weight one) included. Firing one transition from `M + L` ends exactly at 
 the firing relation into itself (CSLib's `LTS.IsSimulationMap`), whose `sim_trace` gives the
 finite form `toLTS_MTr_add`; `run?_add` is the same statement for the evaluator `run?`, and
 `toLTS_omegaExecution_add` maps an infinite execution state by state.
+
+## References
+
+* J. Esparza, *Petri Nets*, lecture notes, Technical University of Munich, version of
+  18 June 2019, Lemma 1.3.7, p. 16 (not read; unverified).
 -/
 
 public section
@@ -87,7 +92,9 @@ $M_{i-1} [t_i\rangle M_i$ for every $i \ge 1$, where $M_0 = M$. Let $M$ and $L$ 
    $M + L [\sigma\rangle M' + L$.
 2. If an infinite sequence of transitions is enabled at $M$, then it is enabled at $M + L$.
 
-Source: derived here. -/
+Source: J. Esparza, *Petri Nets*, lecture notes, Technical University of Munich, version of
+18 June 2019, Lemma 1.3.7, p. 16 (not read; unverified), for nets whose arcs all have weight one;
+the weighted case is derived here. -/
 theorem firing_monotonicity (M L : Marking P) :
     (∀ (σ : List T) (M' : Marking P), N.toLTS.MTr M σ M' → N.toLTS.MTr (M + L) σ (M' + L)) ∧
       ∀ σ : ωSequence T,
