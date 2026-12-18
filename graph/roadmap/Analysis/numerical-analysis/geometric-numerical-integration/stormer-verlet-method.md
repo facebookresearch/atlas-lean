@@ -1,20 +1,10 @@
 # Störmer–Verlet method
 
-Let $f : \mathbb{R}^d \to \mathbb{R}^d$ and consider the second-order system $\ddot q = f(q)$, written as $\dot q = v$, $\dot v = f(q)$. For a step $h \in \mathbb{R}$, the *Störmer–Verlet method* is the one-step map $\Phi_h : (q_n, v_n) \mapsto (q_{n+1}, v_{n+1})$ of $\mathbb{R}^d \times \mathbb{R}^d$ given by
+Let $E$ be a real vector space and $f : E \to E$ any map, and consider the second-order system $\ddot q = f(q)$, written as $\dot q = v$, $\dot v = f(q)$. For a step $h \in \mathbb{R}$ (zero and negative steps included), the *Störmer–Verlet method* is the one-step map $\Phi_h : (q_n, v_n) \mapsto (q_{n+1}, v_{n+1})$ of $E \times E$ given by
 
 $$v_{n+1/2} = v_n + \tfrac{h}{2} f(q_n), \qquad q_{n+1} = q_n + h\, v_{n+1/2}, \qquad v_{n+1} = v_{n+1/2} + \tfrac{h}{2} f(q_{n+1}).$$
 
-It is explicit. Its positions satisfy the two-step recurrence $q_{n+1} - 2q_n + q_{n-1} = h^2 f(q_n)$ for $n \ge 1$, and concatenating the last half-step of one step with the first of the next gives the staggered form $v_{n+1/2} = v_{n-1/2} + h f(q_n)$, $q_{n+1} = q_n + h v_{n+1/2}$, known as the leapfrog method.
-
-For a Hamiltonian $H(p, q) = \tfrac12 p^{\mathsf T} M^{-1} p + U(q)$ with a symmetric positive definite mass matrix $M$ and potential $U$, the momenta $p = Mv$ and $f = -M^{-1} \nabla U$ turn the method into
-
-$$p_{n+1/2} = p_n - \tfrac{h}{2} \nabla U(q_n), \qquad q_{n+1} = q_n + h M^{-1} p_{n+1/2}, \qquad p_{n+1} = p_{n+1/2} - \tfrac{h}{2} \nabla U(q_{n+1}),$$
-
-the composition of a half kick, a drift and a half kick.
-
-## Depends on
-
-## Proof depends on
+See also: [Störmer recurrence along a numerical trajectory](stormer-verlet-trajectory-position-recur.md), for the two-step recurrence of the positions; [Staggered form of consecutive Verlet steps](staggered-leapfrog-eq-stormer-verlet.md), for the staggered leapfrog form; and [Momentum change for a positive definite mass matrix](stormer-verlet-momentum-eq-of-pos-def.md), for the momentum form.
 
 ## Sources
 
