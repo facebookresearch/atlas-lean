@@ -10,19 +10,24 @@ Under these assumptions let $\tilde Z^{(N)}_t = N^{-1}\sum_{i=1}^N \delta_{\tild
 
 ## Depends on
 
+
 - [The finite-level lookdown process: consistency, exchangeability and fixed-time sampling](../finite-level-lookdown-process-and-projective-con.md)
+- [The pair-clock lookdown system on a complete separable metric type space](pair-clock-lookdown-on-polish-types.md)
+- [The separating test-function metric for the lookdown limit](lookdown-test-function-metric.md)
 
 ## Proof depends on
 
+
 - [de Finetti's theorem for exchangeable sequences in a standard Borel space](../../../../../Probability/foundations/exchangeable-sequences/de-finetti-theorem-for-exchangeable-sequences-in.md)
+- [Fixed-time exchangeability of the pair-clock lookdown levels](pair-lookdown-fixed-time-exchangeability.md)
+- [Exponential concentration for two prefix means of a bounded exchangeable sample](exchangeable-prefix-concentration.md)
 
 ## Expansion
 
-1. The infinite ordered system on a complete separable metric type space $E$, as a system of Poisson-driven equations, and the identification of its first $N$ levels with [the finite-level lookdown process](../finite-level-lookdown-process-and-projective-con.md); the finite-type case is [the infinite-level lookdown process](../infinite-level-lookdown-process-finite-type-spac.md).
-2. The fixed-time de Finetti limit $Z_t$ (Donnelly and Kurtz 1999, Proposition 3.1), from the fixed-time exchangeability of the levels.
-3. The exponential concentration bound for averages of bounded exchangeable variables (Donnelly and Kurtz 1999, Lemma A.2).
-4. Almost-sure convergence of $\langle f, \tilde Z^{(N)}_t\rangle$ for each $f \in \mathcal D(B)$, uniformly on compact time intervals (Donnelly and Kurtz 1999, Lemma 3.5, pp. 187–188), and continuity of the limit paths in $\rho_B$ (Theorem 3.2); the finite-type case is [the common directing process](../common-directing-process-of-the-infinite-lookdow.md).
-5. Separate targets: the convergence in distribution (3.21) of separately constructed finite ordered systems (Donnelly and Kurtz 1999, Theorem 3.2); weak convergence of the unordered Moran empirical processes when $Z^{(N)}_0 \to Z_0$ weakly; the martingale problem of the limit (Donnelly and Kurtz 1999, Sec. 4); the Kingman genealogy of the levels, already [the finite-level lookdown chain](../../../../coalescent-theory/coalescents/finite-level-lookdown-chain-and-its-embedded-lam.md); and the $\Lambda$-lookdown of Berestycki, Sec. 3.3.1, already the programme [infinite lookdown, de Finetti limit and the Λ-Fleming–Viot process](../../../../coalescent-theory/coalescents/infinite-lookdown-de-finetti-limit-and-lambda-fl.md).
+1. Write the bounded-rate mutation rule $h$ explicitly in the level equations using marked Poisson measures, and identify the resulting first-$N$ system with the [finite-level lookdown process](../finite-level-lookdown-process-and-projective-con.md) at matching mutation. The [pair-clock construction](pair-clock-lookdown-on-polish-types.md) specifies the reproduction updates within each finite prefix and the between-event Markov evolution; the [finite-type infinite system](../infinite-level-lookdown-process-finite-type-spac.md) covers the finite-type case.
+2. At each fixed deterministic $t$, [fixed-time exchangeability](pair-lookdown-fixed-time-exchangeability.md) and de Finetti's theorem give the almost-sure empirical limit $Z_t$. Choosing a single version for the path statement is part of the next step.
+3. Establish the time-uniform estimates of Donnelly and Kurtz (1999), Lemmas 3.4–3.5, beyond the [exchangeable-prefix bound](exchangeable-prefix-concentration.md). Use them to prove almost-sure convergence uniformly on compact time intervals for each $f\in\mathcal D(B)$, as in (3.27), and continuity of the limit version in the [test-function metric](lookdown-test-function-metric.md), as in Theorem 3.2. The [common directing process](../common-directing-process-of-the-infinite-lookdow.md) covers the finite-type case.
+4. Separate targets: convergence in distribution (3.21) for separately constructed finite ordered systems (Theorem 3.2); weak convergence of the unordered Moran empirical processes under weak convergence of their initial measures; and the martingale problem of the limit (Section 4). The Kingman genealogy is already stated in the [finite-level lookdown chain](../../../../coalescent-theory/coalescents/finite-level-lookdown-chain-and-its-embedded-lam.md). The $\Lambda$-lookdown of Berestycki, Section 3.3.1, remains in the [infinite lookdown and $\Lambda$-Fleming–Viot programme](../../../../coalescent-theory/coalescents/infinite-lookdown-de-finetti-limit-and-lambda-fl.md).
 
 ## Sources
 
