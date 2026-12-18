@@ -165,9 +165,6 @@ noncomputable def anonymousReserveBenchmark [Nonempty (Fin n)] (μ : Fin n → M
 
 variable (μ : Fin n → Measure ℝ) [∀ i, IsProbabilityMeasure (μ i)]
 
-lemma measurableSet_le_highestBid (p : ℝ) : MeasurableSet {b : Fin n → ℝ | p ≤ highestBid b} :=
-  measurableSet_le measurable_const measurable_highestBid
-
 /-- For probability laws `μ i` and a price `p ≥ 0`, the expected receipt of the common price `p`
 under independent values satisfies
 `ofReal (∫ v, anonymousReceipt p v ∂Measure.pi μ) = ofReal p * P(p ≤ highestBid)`. -/
@@ -213,7 +210,7 @@ lemma measurable_reserveReceipt {r : ℝ} (hr : 0 ≤ r) : Measurable (reserveRe
       fun b => if r ≤ highestBid b then max r (secondHighestBid b) else 0 :=
     funext (reserveReceipt_eq_ite hr)
   rw [this]
-  exact Measurable.ite (measurableSet_le_highestBid r)
+  exact Measurable.ite (measurableSet_le measurable_const measurable_highestBid)
     (measurable_const.max measurable_secondHighestBid) measurable_const
 
 lemma reserveReceipt_nonneg {r : ℝ} (hr : 0 ≤ r) (b : Fin n → ℝ) : 0 ≤ reserveReceipt r b := by
@@ -252,8 +249,9 @@ theorem anonymousReserveRevenue_eq {r : ℝ} (hr : 0 ≤ r) :
       rw [max_eq_right (by push Not at h; linarith), ENNReal.ofReal_zero]
   rw [anonymousReserveRevenue]
   simp_rw [hpt]
-  rw [lintegral_add_left ((measurable_const.indicator (measurableSet_le_highestBid r))),
-    lintegral_indicator_const (measurableSet_le_highestBid r)]
+  have hEm : MeasurableSet {b : Fin n → ℝ | r ≤ highestBid b} :=
+    measurableSet_le measurable_const measurable_highestBid
+  rw [lintegral_add_left (measurable_const.indicator hEm), lintegral_indicator_const hEm]
   congr 1
   have hm : Measurable fun b : Fin n → ℝ => max (secondHighestBid b - r) 0 :=
     (measurable_secondHighestBid.sub_const r).max measurable_const
