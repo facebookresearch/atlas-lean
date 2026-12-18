@@ -23,11 +23,15 @@ import Mathlib.Tactic.Module
   is `2`-cocoercive but not `3`-cocoercive.
 * The Heaviside step on `ℝ`, `{0}` for `x ≤ 0` and `{1}` for `x > 0`, is monotone but not
   maximally monotone, directly and through `isMaximallyMonotone_iff_maximal`: the operator with
-  `[0, 1]` at `0` is monotone, contains it and is maximally monotone (the example of Ryu and Yin,
-  *Large-Scale Convex Optimization*, authors' PDF of 20 April 2023, Example 2.2, p. 28).
-* The rotation `z ↦ {i z}` of `ℂ`, a real inner product space of dimension `2`, is maximally
-  monotone, but neither `μ`-strongly monotone nor `β`-cocoercive for any positive constant (for
-  cocoercivity, the example of Ryu and Yin, §2.2.1, p. 29).
+  `[0, 1]` at `0` is monotone, contains it and is maximally monotone. This is the example in
+  [E. K. Ryu and W. Yin, *Large-Scale Convex Optimization: Algorithms & Analyses via Monotone
+  Operators*, authors' PDF of 20 April 2023 (Example 2.2, p. 28)][ryu2023largescale].
+* The map `z ↦ {-i z}` of `ℂ`, a real inner product space of dimension `2`, is maximally
+  monotone, but neither `μ`-strongly monotone nor `β`-cocoercive for any positive constant. In
+  the coordinates `(re z, im z)` it is the map `(x₁, x₂) ↦ (x₂, -x₁)`, which
+  [E. K. Ryu and W. Yin, *Large-Scale Convex Optimization: Algorithms & Analyses via Monotone
+  Operators*, authors' PDF of 20 April 2023 (§2.2.1, p. 29)][ryu2023largescale] give as an
+  operator that is maximally monotone but not cocoercive.
 * With the constant `0`, strong monotonicity is monotonicity and cocoercivity of `B` is
   monotonicity of `x ↦ {B x}`; with a nonnegative constant, both imply monotonicity.
 -/
@@ -211,36 +215,43 @@ example : ¬ IsMaximallyMonotone step := by
   · norm_num at h
   · exact lt_irrefl _ h
 
-/-! ### A rotation of the plane -/
+/-! ### Ryu and Yin's rotation of the plane -/
 
-/-- The rotation `z ↦ {i z}` of `ℂ` is maximally monotone. A pair `(x, u)` that is monotonically
-related to the pair at `y = x + d`, with `d = u - i x`, has `-‖d‖ ^ 2 ≥ 0`. -/
-example : IsMaximallyMonotone (fun z : ℂ => {Complex.I * z}) := by
+/-- In the coordinates `(re z, im z)`, the map `z ↦ -i z` is `(x₁, x₂) ↦ (x₂, -x₁)`. -/
+example (z : ℂ) : (-Complex.I * z).re = z.im ∧ (-Complex.I * z).im = -z.re := by
+  simp
+
+/-- The map `z ↦ {-i z}` of `ℂ` is maximally monotone. A pair `(x, u)` that is monotonically
+related to the pair at `y = x + d`, with `d = u + i x`, has `-‖d‖ ^ 2 ≥ 0`. -/
+example : IsMaximallyMonotone (fun z : ℂ => {-Complex.I * z}) := by
   refine ⟨fun x u hu y v hv => ?_, fun x u h => ?_⟩
   · rw [Set.mem_singleton_iff] at hu hv
     subst hu hv
     simp only [Complex.inner, Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im,
-      Complex.conj_re, Complex.conj_im, Complex.I_re, Complex.I_im]
+      Complex.neg_re, Complex.neg_im, Complex.conj_re, Complex.conj_im, Complex.I_re,
+      Complex.I_im]
     nlinarith
-  · have hd := @h (x + (u - Complex.I * x)) (Complex.I * (x + (u - Complex.I * x)))
+  · have hd := @h (x + (u + Complex.I * x)) (-Complex.I * (x + (u + Complex.I * x)))
       (Set.mem_singleton _)
     simp only [Complex.inner, Complex.mul_re, Complex.mul_im, Complex.sub_re, Complex.sub_im,
-      Complex.add_re, Complex.add_im, Complex.conj_re, Complex.conj_im, Complex.I_re,
-      Complex.I_im] at hd
+      Complex.add_re, Complex.add_im, Complex.neg_re, Complex.neg_im, Complex.conj_re,
+      Complex.conj_im, Complex.I_re, Complex.I_im] at hd
     rw [Set.mem_singleton_iff, Complex.ext_iff]
-    simp only [Complex.mul_re, Complex.mul_im, Complex.I_re, Complex.I_im]
-    constructor <;> nlinarith [sq_nonneg (u.re + x.im), sq_nonneg (u.im - x.re)]
+    simp only [Complex.mul_re, Complex.mul_im, Complex.neg_re, Complex.neg_im, Complex.I_re,
+      Complex.I_im]
+    constructor <;> nlinarith [sq_nonneg (u.re - x.im), sq_nonneg (u.im + x.re)]
 
-/-- The rotation `z ↦ {i z}` of `ℂ` is not `μ`-strongly monotone for any `μ > 0`: at `x = 1`,
+/-- The map `z ↦ {-i z}` of `ℂ` is not `μ`-strongly monotone for any `μ > 0`: at `x = 1`,
 `y = 0`. -/
-example {μ : ℝ} (hμ : 0 < μ) : ¬ IsStronglyMonotone μ (fun z : ℂ => {Complex.I * z}) := by
+example {μ : ℝ} (hμ : 0 < μ) : ¬ IsStronglyMonotone μ (fun z : ℂ => {-Complex.I * z}) := by
   intro h
-  have h10 := @h 1 (Complex.I * 1) (Set.mem_singleton _) 0 (Complex.I * 0) (Set.mem_singleton _)
+  have h10 := @h 1 (-Complex.I * 1) (Set.mem_singleton _) 0 (-Complex.I * 0)
+    (Set.mem_singleton _)
   simp [Complex.inner] at h10
   linarith
 
-/-- The rotation `z ↦ i z` of `ℂ` is not `β`-cocoercive for any `β > 0`: at `x = 1`, `y = 0`. -/
-example {β : ℝ} (hβ : 0 < β) : ¬ IsCocoercive β (fun z : ℂ => Complex.I * z) := by
+/-- The map `z ↦ -i z` of `ℂ` is not `β`-cocoercive for any `β > 0`: at `x = 1`, `y = 0`. -/
+example {β : ℝ} (hβ : 0 < β) : ¬ IsCocoercive β (fun z : ℂ => -Complex.I * z) := by
   intro h
   have h10 := h 1 0
   simp [Complex.inner] at h10
