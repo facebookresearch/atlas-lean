@@ -1,42 +1,22 @@
 # Continuous Pareto power-law maximum likelihood estimator
 
-Given $n \ge 1$ observations $x_i \ge x_{\min} > 0$ from the continuous Pareto density $p_\alpha(x) = \frac{\alpha - 1}{x_{\min}}(x / x_{\min})^{-\alpha}$ ($\alpha > 1$) with $\max_i x_i > x_{\min}$, the log-likelihood is strictly concave on $(1, \infty)$ and maximized uniquely by the Hill–Pareto MLE $\hat{\alpha} = 1 + n / S_n$.
+Given $n \ge 1$ real observations $x_i \ge x_{\min} > 0$, indexed by $i \in \{0,\ldots,n-1\}$, from the continuous Pareto density $p_\alpha(x) = \frac{\alpha - 1}{x_{\min}}(x / x_{\min})^{-\alpha}$ ($\alpha > 1$) with $\max_i x_i > x_{\min}$, the log-likelihood $\ell(\alpha) = \sum_{i=0}^{n-1}\log p_\alpha(x_i)$ is strictly concave on $(1, \infty)$ and maximized uniquely within that domain by the Hill–Pareto MLE $\hat{\alpha} = 1 + n / S_n \in (1,\infty)$, where $S_n = \sum_{i=0}^{n-1}\log(x_i/x_{\min})$.
 
 ## Statement
 
-Fix a lower cutoff $x_{\min} > 0$. For exponent $\alpha > 1$, the continuous power-law (Type I Pareto) probability density on $[x_{\min}, \infty)$ is
+Fix a lower cutoff $x_{\min} > 0$, an integer $n \ge 1$ and real data points $x_1, \dots, x_n$ with $x_i \ge x_{\min}$ for every $i$ and $x_i > x_{\min}$ for some $i$. For an exponent $\alpha > 1$, let $p_\alpha$ be the Pareto probability density with scale $x_{\min}$ and shape $\alpha - 1$, which for $x \ge x_{\min}$ is
 
 $$
-p_\alpha(x) = \frac{\alpha - 1}{x_{\min}} \left(\frac{x}{x_{\min}}\right)^{-\alpha} \qquad (x \ge x_{\min}),
+p_\alpha(x) = \frac{\alpha - 1}{x_{\min}} \left(\frac{x}{x_{\min}}\right)^{-\alpha}.
 $$
 
-with complementary cumulative distribution function $\mathbb{P}_\alpha(X \ge x) = (x / x_{\min})^{-(\alpha - 1)}$. Given $n \ge 1$ real data points $x_1, \dots, x_n \ge x_{\min}$, define the log-likelihood on $(1, \infty)$:
+Define the log-likelihood on $(1, \infty)$ and the statistic $S_n$ by
 
 $$
-\ell(\alpha) = \sum_{i=1}^n \ln p_\alpha(x_i) = n \ln(\alpha - 1) - n \ln x_{\min} - \alpha \sum_{i=1}^n \ln\!\left(\frac{x_i}{x_{\min}}\right).
+\ell(\alpha) = \sum_{i=1}^n \ln p_\alpha(x_i), \qquad S_n = \sum_{i=1}^n \ln\frac{x_i}{x_{\min}}.
 $$
 
-Put $S_n = \sum_{i=1}^n \ln(x_i / x_{\min}) \ge 0$.
-
-1. (**Unique global maximum.**) If $S_n > 0$ (equivalently, $\max_{1 \le i \le n} x_i > x_{\min}$), then $\ell$ is strictly concave on $(1, \infty)$ and attains its unique global maximum at
-
-    $$
-    \hat{\alpha} = 1 + n \left(\sum_{i=1}^n \ln\frac{x_i}{x_{\min}}\right)^{-1} \in (1, \infty).
-    $$
-
-2. (**Degenerate boundary case.**) If $S_n = 0$ (all $x_i = x_{\min}$), then $\ell(\alpha) = n\ln(\alpha - 1) - n\ln x_{\min}$ is strictly increasing on $(1, \infty)$ and has no finite maximum.
-
-## Proof idea
-
-Differentiating $\ell(\alpha)$ twice on $(1, \infty)$ gives $\ell'(\alpha) = \frac{n}{\alpha - 1} - S_n$ and $\ell''(\alpha) = -\frac{n}{(\alpha - 1)^2} < 0$. Thus $\ell$ is strictly concave on $(1, \infty)$. When $S_n > 0$, the unique stationary point $\ell'(\hat{\alpha}) = 0$ solves $\hat{\alpha} - 1 = n / S_n > 0$, giving the unique global maximizer $\hat{\alpha} = 1 + n / S_n$. When $S_n = 0$, $\ell'(\alpha) = n / (\alpha - 1) > 0$ everywhere on $(1, \infty)$.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
+Then $\ell$ is strictly concave on $(1, \infty)$, the point $\hat{\alpha} = 1 + n / S_n$ lies in $(1, \infty)$ and maximizes $\ell$ on $(1, \infty)$, and every maximizer of $\ell$ on $(1, \infty)$ equals $\hat{\alpha}$.
 
 ## Sources
 
