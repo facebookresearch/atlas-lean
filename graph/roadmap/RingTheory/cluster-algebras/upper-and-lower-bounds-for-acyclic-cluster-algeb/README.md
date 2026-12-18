@@ -8,6 +8,10 @@ The coefficients throughout are in $D=\mathbb Z[\mathbb P]$ for a torsion-free a
 - [The exchange product around a cycle reduces to proper subsets](cycle-product-relation.md)
 - [The cycle relation straightens without the full cycle product](straightened-cycle-relation.md)
 - [Coprimality of a seed's exchange polynomials](coprime-seed.md)
+- [A Laurent coefficient test for a single exchange pair](exchange-laurent-coefficient-test.md)
+- [The upper bound as an intersection of exchange-pair rings](upper-bound-exchange-pair-intersection.md)
+- [Generators of the first-variable specialization image](first-variable-specialization-image.md)
+- [Coprime saturation of the specialization image](specialization-image-coprime-saturation.md)
 
 ## One seed and its exchange pairs
 
