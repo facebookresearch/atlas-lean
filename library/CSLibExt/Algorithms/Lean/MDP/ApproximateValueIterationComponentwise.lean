@@ -241,9 +241,11 @@ $P^{\pi_n} P^{\pi_{n-1}} \cdots P^{\pi_0}$ in the last term; the lower bound (4.
 printed with $P^{\pi_n} \cdots P^{\pi_1}$ in place of $P^{\pi_{n-1}} \cdots P^{\pi_0}$. Munos and
 Szepesvári (2008) state the first bound with the corrected products, as (20) with $K = n$, for
 fitted value iteration on a closed bounded state space in $\mathbb{R}^d$ with finitely many actions,
-expected rewards $r(x, a)$ and $0 < \gamma < 1$ (§2, pp. 818–819); their proof uses the iterates
-only through $\varepsilon_k = T V_k - V_{k+1}$ and gives the corrected (4.3) as (22). Here the state
-space may be empty, $\gamma = 0$ is allowed, and $V_0, V_1, \dots$ is any sequence.
+expected rewards $r(x, a)$ and $0 < \gamma < 1$ (§2, pp. 818–819), and their proof gives the
+corrected (4.3) as (22). The statement here takes $V_0, V_1, \dots$ to be any sequence: the argument
+uses no special property of the update rule, only $\varepsilon_k = T V_k - V_{k+1}$ together with
+the greedy equalities $T^{\pi_k} V_k = T V_k$, and it keeps the initial term in $V_0$. The state
+space may also be empty, and $\gamma = 0$ is allowed.
 -/
 theorem optimalValue_sub_policyValue_le_abs_approxError (hM : M.Stochastic) (hγ0 : 0 ≤ γ)
     (hγ1 : γ < 1) (V : ℕ → S → ℝ) (π : ℕ → S → A)
