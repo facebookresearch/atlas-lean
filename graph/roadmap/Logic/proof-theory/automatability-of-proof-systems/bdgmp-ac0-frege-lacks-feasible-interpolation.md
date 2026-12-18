@@ -10,13 +10,14 @@ The source's claims beyond the statement above.
 
 - *Non-automatizability (corollary).* Under the same Diffie–Hellman hardness assumption, Bonet et al. (2004, Abstract, p. 47, and Section 1.1, p. 49) conclude that bounded-depth Frege is not automatizable, citing Bonet–Pitassi–Raz (2000, Theorem 1.1, p. 1941), which proves that a proof system without feasible interpolation is not automatizable (using substitution of a satisfying assignment into a joint refutation; see [automatability implies feasible interpolation](automatability-implies-interpolation.md)).
 - *Systems polynomially simulating bounded-depth Frege.* Every proof system that polynomially simulates bounded-depth Frege, such as Frege, Extended Frege, or Substitution Frege, also lacks feasible interpolation under the same assumption (Bonet et al. 2004, Section 1.2, p. 50).
-- *Strength of the hypothesis and factoring Blum integers.* The circuit-size lower bound $2^{m^\delta}$ is stronger than the polynomial-size circuit lower bound assumed for $\mathrm{TC}^0$-Frege in [Bonet–Pitassi–Raz](bpr-frege-non-automatable.md) (Bonet et al. 2004, Section 1.2, p. 50). The source also states that computing the Diffie–Hellman function is at least as hard as factoring Blum integers, citing E. Biham, D. Boneh, and O. Reingold (1999) (not read; unverified), K. McCurley (1988) (not read; unverified), and Z. Shmuely (1985) (not read; unverified) (Bonet et al. 2004, Section 1.2, p. 50, and Section 2, p. 52).
+- *Strength of the hypothesis and connection to factoring Blum integers.* Whereas the earlier $\mathrm{TC}^0$-Frege result (Bonet, Pitassi, and Raz 1997b (not read; unverified); journal version Bonet–Pitassi–Raz 2000, Section 1.3, p. 1943) required only that the Diffie–Hellman function lack polynomial-size circuits, the $\mathrm{AC}^0$-Frege result requires a stronger $2^{m^\delta}$ circuit lower bound for that same function (Bonet et al. 2004, Section 1.2, p. 50). Passing from Diffie–Hellman hardness to the hardness of factoring Blum integers (the hypothesis used on [the Bonet–Pitassi–Raz page](bpr-frege-non-automatable.md)) relies on a reduction from factoring Blum integers to computing the Diffie–Hellman secret key, for which the source cites E. Biham, D. Boneh, and O. Reingold (1999) (not read; unverified), K. McCurley (1988) (not read; unverified), and Z. Shmuely (1985) (not read; unverified) (Bonet et al. 2004, Section 1.2, p. 50, and Section 2, p. 52).
 - *Quasipolynomial feasible interpolation.* The source notes that feasible interpolation is defined here in terms of polynomial-size circuits and leaves open whether bounded-depth Frege admits a quasipolynomial-size version of feasible interpolation (Bonet et al. 2004, Section 1.2, p. 51).
 
 ## Depends on
 
 - [Feasible interpolation](feasible-interpolation.md)
 - [Bounded-depth Frege proofs](../bounded-depth-frege-and-resk/bounded-depth-frege-systems/bounded-depth-frege-proofs.md)
+- [AC$^0$ translation of polylogarithmic-fan-in TC$^0$ formulas](../bounded-depth-frege-and-resk/bounded-depth-frege-systems/ac0-translation-of-polylog-fanin-tc0-formulas.md)
 
 ## Proof depends on
 
