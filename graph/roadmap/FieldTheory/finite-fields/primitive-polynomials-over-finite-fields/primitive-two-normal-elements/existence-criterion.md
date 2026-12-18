@@ -20,6 +20,7 @@ There exists an $\alpha\in E^\times$ that is both primitive and 2-normal over $K
 - [The Galois field with pⁿ elements](../../finite-field-existence.md) supplies finite fields of prime-power order; the [Field theory reading route](../../../extensions-and-closure/field-theory-reading-route.md), §4, describes the $q$-power Frobenius over $\mathbb F_q$.
 - [Order of an element of a group](../../../../GroupTheory/orders-and-spectra/element-orders/order-of-an-element.md) gives the order of $\alpha$ in the multiplicative group, and [Finite-dimensional vector space](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/finite-dimensional.md) supplies the vector-space setting for the span of its conjugates.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) gives the polynomial ring, taken here over $E$; Definition 1.1 and Theorem 2.6 of Aguirre–Neumann (v2, pp. 2, 4) relate the degree of the polynomial gcd to the codimension of the span.
+- [Degree gives Euclidean division over a field](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/euclidean-division-over-a-field.md) makes $E[X]$ a Euclidean domain, and [The greatest common divisor generates the two-element ideal](../../../../RingTheory/factorization-domains/euclidean-domains/gcd-generates-pair.md) gives the gcd; its degree does not depend on the unit normalization.
 
 ## Proof depends on
 
