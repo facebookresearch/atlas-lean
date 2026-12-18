@@ -15,9 +15,9 @@ public import Mathlib.Logic.Function.Iterate
 /-!
 # Fractran programs
 
-A Fractran program is a finite list of positive rational numbers. Started at a natural number, it
-repeatedly multiplies the current value by the first of its fractions for which the product is a
-natural number, and it halts when no fraction gives one.
+Fractran programs are finite lists of positive rational numbers. Started at a natural number, such a
+program repeatedly multiplies the current value by the first of its fractions for which the product
+is a natural number, and it halts when no fraction gives one.
 
 ## Main definitions
 
@@ -35,8 +35,6 @@ natural number, and it halts when no fraction gives one.
 * `Fractran.step_nil_and_halts_nil`: the empty program halts at once on every input.
 * `Fractran.not_halts_of_intCast_mem`: a Fractran program one of whose fractions is an integer
   halts on no input.
-* `Fractran.halts_iff_eval_dom`: halting agrees with termination of the state transition system
-  `StateTransition.eval (Fractran.step P)`.
 
 ## Implementation notes
 
@@ -47,7 +45,8 @@ function and halting are defined for every finite list of rationals, as their fo
 sign condition; only the uniform halting problem and the integer-fraction statement restrict to
 Fractran programs. For a list with a negative integer entry, such as $-1$, the integer-fraction
 statement fails: $n \cdot (-1) \notin \mathbb{N}$ for $n > 0$, so the list halts on every positive
-$n$.
+$n$. `Fractran.halts_iff_eval_dom` shows that halting is termination of Mathlib's state transition
+system `StateTransition.eval (Fractran.step P)`.
 
 ## References
 
