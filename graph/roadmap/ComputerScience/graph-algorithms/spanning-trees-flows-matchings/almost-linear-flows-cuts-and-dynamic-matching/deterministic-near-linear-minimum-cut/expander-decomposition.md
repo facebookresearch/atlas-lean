@@ -10,8 +10,8 @@ with volumes measured in $G$. A *$(\phi, \epsilon)$-expander decomposition* is a
 
 ## Depends on
 
-- [Volume of a vertex set](../../../../../GraphTheory/algebraic-graph-theory/part-02/conductance-and-cheeger-s-inequality/volume.md)
-- [Edge expansion of a vertex set](../../../../../GraphTheory/algebraic-graph-theory/part-01/grassmann-graphs/untitled.md)
+- [Volume of a vertex set](../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/conductance-and-cheeger-s-inequality/volume.md)
+- [Edge expansion of a vertex set](../../../../../GraphTheory/algebraic-graph-theory/strongly-regular-graphs-and-classical-families/grassmann-graphs/untitled.md)
 - [(phi, epsilon)-expander decompositions of an undirected graph](../../../../../GraphTheory/graph-families-and-operations/expansion-and-mixing/expander-decomposition-and-pruning/phi-epsilon-expander-decomposition.md)
 
 ## Proof depends on

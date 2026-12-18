@@ -26,3 +26,4 @@
 - [Gomory-Hu trees of weighted graphs in nearly quadratic time](gomory-hu-weighted-nearly-quadratic.md)
 - [Gomory-Hu trees in almost-linear time: all-pairs max-flow reduces to single-pair max-flow](gomory-hu-trees-almost-linear-time.md)
 - [Deterministic almost-linear-time Gomory-Hu trees](deterministic-gomory-hu-almost-linear.md)
+- [Minimum cuts of a loopless weighted cactus](minimum-cuts-of-loopless-cactus.md)

@@ -38,7 +38,7 @@ None.
 
 ## Related topics
 
-- [Weighted Laplacian of a multigraph](../../../../../../GraphTheory/algebraic-graph-theory/part-01/graph-laplacians-and-cheeger-s-inequality/laplacian.md): with one edge of weight $w_{ij}$ between each pair of nodes, its weighted Laplacian is the Laplacian $D - W$ of the graph instance above.
+- [Weighted Laplacian of a multigraph](../../../../../../GraphTheory/algebraic-graph-theory/spectral-expansion-and-cheeger-inequalities/graph-laplacians-and-cheeger-s-inequality/laplacian.md): with one edge of weight $w_{ij}$ between each pair of nodes, its weighted Laplacian is the Laplacian $D - W$ of the graph instance above.
 
 ## Sources
 
