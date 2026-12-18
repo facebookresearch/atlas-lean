@@ -15,6 +15,7 @@ public import Domains.Biology.PopulationGenetics.RankedGeneTreeBoundaryMassPosIf
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeIntervalMassEqSpectral
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeTotalRateStrictAnti
 public import Domains.Biology.PopulationGenetics.RankedGeneTreeRankingsEquivLabeledHistories
+public import Domains.Biology.PopulationGenetics.RankedGeneTreeBalancedRankingsSuperpolynomial
 
 /-!
 # Computing ranked tree probabilities in polynomial time
@@ -50,14 +51,5 @@ a bit-complexity estimate and does not assert that naive unfolding of `pathSum` 
 theorem_wanted ranked_unit_cost : ∃ (code : List RealExpRAM.Instruction) (C : ℕ),
     ∀ (n : ℕ), 2 ≤ n → ∀ (S : DatedTree n) (G : RankedHistory n), ∃ mem,
       RealExpRAM.run code (C * n ^ 5) 0 (Cost.input S G) = some mem ∧ Cost.Outputs S G mem
-
-/-- Remark 6: for completely balanced binary topologies on `2^k` leaves, the number of
-rankings eventually exceeds every fixed polynomial bound. Perfect balance is expressed by
-every labeled leaf lying under exactly `k` internal clades. This is not a lower bound on
-all possible algorithms for unranked probability. -/
-theorem_wanted balanced_rankings_superpolynomial (A d : ℕ) : ∃ k₀, ∀ k ≥ k₀,
-    ∀ G : RankedHistory (2 ^ k), (∀ a : Fin (2 ^ k),
-      ((topology G).filter fun B => a ∈ B ∧ 1 < B.card).card = k) →
-    A * (2 ^ k) ^ d < (rankings (2 ^ k) (topology G)).card
 
 end Domains.Biology.PopulationGenetics.RankedGeneTree
