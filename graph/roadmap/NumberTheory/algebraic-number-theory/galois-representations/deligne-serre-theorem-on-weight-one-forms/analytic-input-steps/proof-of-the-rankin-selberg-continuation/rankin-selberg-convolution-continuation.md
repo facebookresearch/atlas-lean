@@ -7,9 +7,9 @@ $\zeta_N(s) = \prod_{p \nmid N} (1 - p^{-s})^{-1}$, and let
 
 $$\langle f, g \rangle = \int_D f(z)\, \overline{g(z)}\, y^k\, \frac{dx\, dy}{y^2}, \qquad z = x + iy,$$
 
-with $D$ the [fundamental set](../../../../../modular-forms-q-series/modular-forms/fundamental-domains-for-subgroups-of-the-modular/gamma-fundamental-set.md) of $\Gamma_0(N)$, the union of the translates $q^{-1}\mathcal{D}$ of the
+with $D$ the [fundamental set](../../../../../modular-forms-q-series/modular-forms/cusps-fundamental-domains-and-indices/fundamental-domains-for-subgroups-of-the-modular/gamma-fundamental-set.md) of $\Gamma_0(N)$, the union of the translates $q^{-1}\mathcal{D}$ of the
 standard fundamental domain $\mathcal{D}$ of $\mathrm{SL}_2(\mathbb{Z})$ over a set of representatives $q$ of
-$\mathrm{SL}_2(\mathbb{Z})/\Gamma_0(N)$. This integral is the [Petersson pairing of cusp forms for Γ₀(N)](../../../../../modular-forms-q-series/modular-forms/petersson-inner-product/petersson.md)
+$\mathrm{SL}_2(\mathbb{Z})/\Gamma_0(N)$. This integral is the [Petersson pairing of cusp forms for Γ₀(N)](../../../../../modular-forms-q-series/modular-forms/petersson-inner-product-and-l-functions/petersson-inner-product/petersson.md)
 of $g$ and $f$, in that order: that pairing puts the complex conjugate on its first argument, and it is not divided by the
 volume. Then the function
 
@@ -65,8 +65,8 @@ $s = k$ as its only pole (Démonstration 5.2).
 - [Cusp form](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/cusp-form.md), for the cusp forms of weight $k$ on $\Gamma_1(N)$
 - [Congruence subgroup $\Gamma_0(N)$](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma0.md)
 - [Congruence subgroup $\Gamma_1(N)$](../../../../../modular-forms-q-series/modular-forms/modular-curves-and-hecke-operators-of-level-n/congruence-subgroup-gamma1.md)
-- [Fundamental sets for subgroups of the modular group](../../../../../modular-forms-q-series/modular-forms/fundamental-domains-for-subgroups-of-the-modular/gamma-fundamental-set.md), for $D$
-- [Petersson pairing of cusp forms for Γ₀(N)](../../../../../modular-forms-q-series/modular-forms/petersson-inner-product/petersson.md), for $\langle f, g \rangle$, the pairing of $g$ and $f$ there
+- [Fundamental sets for subgroups of the modular group](../../../../../modular-forms-q-series/modular-forms/cusps-fundamental-domains-and-indices/fundamental-domains-for-subgroups-of-the-modular/gamma-fundamental-set.md), for $D$
+- [Petersson pairing of cusp forms for Γ₀(N)](../../../../../modular-forms-q-series/modular-forms/petersson-inner-product-and-l-functions/petersson-inner-product/petersson.md), for $\langle f, g \rangle$, the pairing of $g$ and $f$ there
 - [Functional equation of the Epstein zeta function of a binary form](../../../../../modular-forms-q-series/modular-forms/epstein-zeta-kronecker-limit-formulas-eta-function/epstein-zeta-binary-functional-equation.md), for $Z(w, s)$ and $\Lambda(w, s)$
 - [Möbius function](../../../../../arithmetic-functions/multiplicative-functions/mobius-and-von-mangoldt-functions/m-bius-inversion-for-arithmetic-functions/mobius-function.md), for $\mu$ in the identity
 - [Euler's totient function](../../../../../arithmetic-functions/divisor-totient-functions/euler-totient.md), for $\varphi(N)$ in the residue
