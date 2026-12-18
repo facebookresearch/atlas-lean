@@ -16,17 +16,19 @@ public import MathlibExt.InformationTheory.HammingBall
 
 Let `ι` be a finite set of `l` positions and `A` a finite alphabet of `α` letters. For words
 `a c : ι → A` at Hamming distance `n` and radii `r m : ℕ`, this file counts the words at Hamming
-distance `r` from `a` and `m` from `c`, that is, the points of `Hamming.sphere a r ∩
-Hamming.sphere c m`.
+distance `r` from `a` and `m` from `c`, that is, the points of
+`Hamming.sphere a r ∩ Hamming.sphere c m`.
 
 ## Main results
 
 * `Hamming.card_sphere_inter_sphere`: the number of such words is the sum, over the triples
   `(r₊, r₋, r₀)` of natural numbers with `r₊ + r₋ + r₀ = r` and `r₊ - r₋ = n - m` (in `ℤ`), of
   `n.choose r₊ * (n - r₊).choose r₀ * (α - 2) ^ r₀ * (l - n).choose r₋ * (α - 1) ^ r₋`.
-* `Hamming.uniformOfFinset_sphere_apply_sphere`: under the uniform measure on
-  `Hamming.sphere a r`, the mass of `Hamming.sphere c m` is the number of points of the
-  intersection divided by `l.choose r * (α - 1) ^ r`.
+* `Hamming.uniformOfFinset_sphere_apply_sphere`: when the singletons of `A` are measurable, the
+  measure `Measure.uniformOfFinset (Hamming.sphere a r)` (the uniform probability measure on that
+  sphere when it is nonempty, and the zero measure otherwise) gives `Hamming.sphere c m` a mass
+  equal to the number of points of the intersection divided by `l.choose r * (α - 1) ^ r`, where
+  `0 / 0 = 0`.
 
 ## Implementation notes
 
@@ -254,10 +256,9 @@ at $0$.
 
 Source: [R. V. Belavkin, A. Channon, E. Aston, J. Aston, R. Krašovec and C. G. Knight,
 *Monotonicity of fitness landscapes and mutation rate control* (Appendix 1, Proposition 1,
-Eq. (9))][belavkin2016monotonicity], which states it for words in $\{1, \dots, \alpha\}^l$ with
-$\alpha \ge 2$: as the same sum when $r \le m$ (with index bounds that these constraints imply),
-and with $r$ and $m$ exchanged in the constraints when $r > m$; the form above for $r > m$ is
-derived here. -/
+Eq. (9))][belavkin2016monotonicity], which states it for words in $\{1, \dots, \alpha\}^l$: as
+the same sum when $r \le m$ (with index bounds that these constraints imply), and with $r$ and
+$m$ exchanged in the constraints when $r > m$; the form above for $r > m$ is derived here. -/
 theorem card_sphere_inter_sphere (a c : ι → A) {n : ℕ} (hn : hammingDist a c = n) (r m : ℕ) :
     (sphere a r ∩ sphere c m).card =
       ∑ t ∈ (range (r + 1) ×ˢ range (r + 1) ×ˢ range (r + 1)).filter
