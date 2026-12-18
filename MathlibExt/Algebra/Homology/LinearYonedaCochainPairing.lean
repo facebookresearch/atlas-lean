@@ -302,7 +302,7 @@ private lemma linearYonedaPairingDesc_smul_right
     rw [htensor, Linear.smul_comp]
   · simp [hi, Linear.comp_smul]
 
-private lemma tensor_d_comp_linearYonedaPairingDescOfEq
+lemma tensor_d_comp_linearYonedaPairingDescOfEq
     (mu : M ⊗ N ⟶ P) (p q : ℕ)
     (phi : K₁.X p ⟶ M) (psi : K₂.X q ⟶ N) :
     (tensorObj K₁ K₂).d (p + q + 1) (p + q) ≫
@@ -508,7 +508,7 @@ private lemma linearHomCochainCoefficientMap_apply_cochain
       (op K)).f n).hom phi) = phi ≫ f :=
   rfl
 
-private lemma linearYonedaPairingDesc_coefficient_naturality
+lemma linearYonedaPairingDesc_coefficient_naturality
     {M' N' P' : C}
     (fM : M ⟶ M') (fN : N ⟶ N') (fP : P ⟶ P')
     (mu : M ⊗ N ⟶ P) (mu' : M' ⊗ N' ⟶ P')
