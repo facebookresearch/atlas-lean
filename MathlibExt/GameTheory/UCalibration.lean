@@ -91,8 +91,9 @@ by $S(q, b)$, read as a loss, is a bounded proper loss when
 
 Source: introduced here, for the bounded proper scoring rules of
 [R. Kleinberg, R. Paes Leme, J. Schneider and Y. Teng, *U-Calibration: Forecasting for an
-Unknown Agent* (§2.1, p. 4, and §4.1, p. 10)][kleinberg2023ucalibration], which are defined there
-as penalties $\ell(p, b) \in [-1, 1]$ of forecasts $p \in [0,1]$ and outcomes $b \in \{0, 1\}$. -/
+Unknown Agent* (§2.1, pp. 4–5, and §4.1, p. 10)][kleinberg2023ucalibration], which are defined
+there as penalties $\ell(p, b) \in [-1, 1]$ of forecasts $p \in [0,1]$ and outcomes
+$b \in \{0, 1\}$. -/
 def IsBoundedProperLoss (S : ScoringRule Bool) : Prop :=
   IsProper Bool (fun q b => -S q b) ∧
     ∀ (p : I) (b : Bool), -1 ≤ S (forecastReport p) b ∧ S (forecastReport p) b ≤ 1
@@ -249,7 +250,9 @@ where $q_p$ is the distribution that gives the outcome true probability $p$ and 
 $1 - p$.
 
 Source: [R. Kleinberg, R. Paes Leme, J. Schneider and Y. Teng, *U-Calibration: Forecasting for
-an Unknown Agent* (§2.2, p. 5, and §3.2, proof of Theorem 6, p. 9)][kleinberg2023ucalibration]. -/
+an Unknown Agent* (§2.2, footnote 4, p. 5, and §3.2, proof of Theorem 6,
+p. 9)][kleinberg2023ucalibration], where it is used for bounded proper scoring rules, penalties
+$\ell(p, b) \in [-1, 1]$ of forecasts $p \in [0,1]$ and outcomes $b \in \{0, 1\}$. -/
 theorem isLeast_sum_baseRate {T : ℕ} {S : ScoringRule Bool}
     (hS : IsProper Bool fun q b => -S q b) (y : Fin T → Bool) :
     IsLeast (Set.range fun r : I => ∑ t, S (forecastReport r) (y t))
