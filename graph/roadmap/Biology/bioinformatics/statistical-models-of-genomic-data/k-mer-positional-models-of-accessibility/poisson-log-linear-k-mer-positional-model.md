@@ -12,17 +12,15 @@ Here $\lVert \theta^k \rVert_1$ is the sum of the absolute values of the entries
 
 Each $k$-mer thus carries a learned spatial profile of effects on accessibility over a window of $2M$ bases, and effects combine *log-additively*, that is, multiplicatively on the read-rate scale, which is the sense in which sequence features act synergistically rather than additively.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Poisson log-likelihood of counts](../../../../Probability/statistical-estimation/likelihood-and-maximum-likelihood-estimators/poisson-log-lik.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Derivative of the Poisson log-likelihood](../../../detecting-selection/distribution-of-fitness-effects/has-fderiv-at-poisson-log-lik.md)
-
-## Remarks
-
-The model treats the whole genome as one continuous regulatory sequence, with no curated set of candidate regions and no discriminative training against a background set, so the parameters are estimated from every base. Log-additivity is the substantive hypothesis, and it is testable: a model in which the same number of parameters combine additively on the read scale, trained identically, predicts held-out chromosomes less well (chromosome-wide Pearson correlation $0.74$) than the log-additive model ($0.82$), which argues that accessibility is governed multiplicatively by cooperating code words. The $\ell_1$ penalty gives sparsity over the $\sum_k 4^k \cdot 2M$ positional effects, and the Poisson link keeps the mean nonnegative and matches the count nature of the data. Evaluation on held-out chromosomes, rather than held-out positions on a trained chromosome, is what makes the fit a genuine prediction, since neighbouring positions share $k$-mers.
 
 ## Sources
 
