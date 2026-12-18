@@ -30,6 +30,10 @@ Decompose into: (1) formal predeformation functors $\mathcal{F}_{F, k, x_0}$ on 
 - [Algebraic space as an fppf sheaf with étale presentation](algebraic-space-fppf-sheaf-definition.md)
 - [Étale-local representability bootstrap for algebraic spaces](etale-local-representability-bootstrap-for-algebraic-spaces.md)
 - [Characterizations of representable diagonals for sheaves on schemes](representable-diagonal-equivalences-for-sheaves.md)
+- [Finite-type points in locally closed subsets](finite-type-points-in-locally-closed-subsets.md)
+- [Smooth chart through a finite-type point](smooth-presentation-through-a-finite-type-point.md)
+- [Surjectivity testing on affine schemes locally of finite presentation](surjectivity-testing-on-finitely-presented-affine-schemes.md)
+- [Algebraic-space recognition from a smooth surjection](algebraic-space-recognition-from-a-smooth-surjection.md)
 
 ## Sources
 

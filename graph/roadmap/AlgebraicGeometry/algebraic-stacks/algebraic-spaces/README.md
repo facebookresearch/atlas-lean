@@ -11,6 +11,10 @@ Algebraic spaces over a base scheme: representable diagonals, étale equivalence
 - [Separated locally quasi-finite morphisms of algebraic spaces are representable](separated-locally-quasi-finite-morphisms-are-representable.md)
 - [Zariski's main theorem for algebraic spaces](zariskis-main-theorem-for-algebraic-spaces.md)
 - [Non-scheme algebraic space from an étale Galois quotient](non-scheme-algebraic-space-counterexample.md)
+- [Finite-type points in locally closed subsets](finite-type-points-in-locally-closed-subsets.md)
+- [Smooth chart through a finite-type point](smooth-presentation-through-a-finite-type-point.md)
+- [Surjectivity testing on affine schemes locally of finite presentation](surjectivity-testing-on-finitely-presented-affine-schemes.md)
+- [Algebraic-space recognition from a smooth surjection](algebraic-space-recognition-from-a-smooth-surjection.md)
 - [Artin's representability criterion for algebraic spaces](artin-representability-criterion-for-algebraic-spaces.md)
 - [Small and big étale sites of an algebraic space](small-and-big-etale-sites-of-an-algebraic-space.md)
 
