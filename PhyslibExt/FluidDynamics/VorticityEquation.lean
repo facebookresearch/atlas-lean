@@ -15,7 +15,10 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Gradient.Basic
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.LinearAlgebra.CrossProduct
+import MathlibExt.Analysis.InnerProductSpace.EuclideanCross
 import MathlibExt.MeasureTheory.Integral.CurveIntegral.SimplyConnectedPoincare
+import Mathlib.Analysis.Calculus.FDeriv.Bilinear
+import Mathlib.Topology.Algebra.Module.FiniteDimensionBilinear
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
 import Mathlib.Analysis.InnerProductSpace.Calculus
 
@@ -47,8 +50,9 @@ density, and `WantedExt.Physics.vorticity_equation` states them for a positive o
 
 ## ii. Key results
 
-- `FluidDynamics.Vorticity.curl_comp_basis_repr`: `WantedExt.Physics.euclideanCurl` agrees with
-  Physlib's `Space.curl`.
+- `FluidDynamics.Vorticity.curl_comp_basis_repr`: for a map `f` differentiable at
+  `Space.basis.repr x`, `WantedExt.Physics.euclideanCurl f` at `Space.basis.repr x` agrees with
+  Physlib's `Space.curl` of `f ∘ Space.basis.repr` at `x`.
 - `FluidDynamics.Vorticity.vorticity_equation_general`: the vorticity equation and potential flow,
   for every real density.
 - `WantedExt.Physics.vorticity_equation`: the same statement for a positive density.
@@ -168,35 +172,27 @@ private lemma cross_apply_coord (a b : Fin 3 → ℝ) (k : Fin 3) :
     crossProduct a b k = a (k + 1) * b (k + 2) - a (k + 2) * b (k + 1) := by
   fin_cases k <;> simp [cross_apply]
 
-/-- The derivative of a component of a cross product of two vector fields. -/
-private lemma hasFDerivAt_cross_apply {a b : G → 𝔼³} {x : G} (ha : DifferentiableAt ℝ a x)
-    (hb : DifferentiableAt ℝ b x) (k : Fin 3) :
-    HasFDerivAt (fun y => (WithLp.toLp 2 (crossProduct (a y) (b y)) : 𝔼³) k)
-      (a x (k + 1) • (PiLp.proj 2 (fun _ : Fin 3 => ℝ) (k + 2)).comp (fderiv ℝ b x) +
-        b x (k + 2) • (PiLp.proj 2 (fun _ : Fin 3 => ℝ) (k + 1)).comp (fderiv ℝ a x) -
-        (a x (k + 2) • (PiLp.proj 2 (fun _ : Fin 3 => ℝ) (k + 1)).comp (fderiv ℝ b x) +
-          b x (k + 1) • (PiLp.proj 2 (fun _ : Fin 3 => ℝ) (k + 2)).comp (fderiv ℝ a x))) x := by
-  have hc : ∀ (c : G → 𝔼³), DifferentiableAt ℝ c x → ∀ i : Fin 3,
-      HasFDerivAt (fun y => c y i) ((PiLp.proj 2 (fun _ : Fin 3 => ℝ) i).comp (fderiv ℝ c x)) x :=
-    fun c hc i => ((PiLp.proj 2 (fun _ : Fin 3 => ℝ) i).hasFDerivAt.comp x hc.hasFDerivAt :)
-  have h := ((hc a ha (k + 1)).mul (hc b hb (k + 2))).sub ((hc a ha (k + 2)).mul (hc b hb (k + 1)))
-  refine h.congr_of_eventuallyEq (Eventually.of_forall fun y => ?_)
-  simp only [cross_apply_coord]
-  rfl
+/-- The cross product of `EuclideanSpace ℝ (Fin 3)` as a continuous bilinear map. -/
+private noncomputable def crossCLM : 𝔼³ →L[ℝ] 𝔼³ →L[ℝ] 𝔼³ :=
+  EuclideanSpace.cross.toContinuousBilinearMap
 
-private lemma differentiableAt_cross {a b : G → 𝔼³} {x : G} (ha : DifferentiableAt ℝ a x)
+/-- The product rule for the cross product of two vector fields. -/
+private lemma hasFDerivAt_cross {a b : G → 𝔼³} {x : G} (ha : DifferentiableAt ℝ a x)
     (hb : DifferentiableAt ℝ b x) :
-    DifferentiableAt ℝ (fun y => (WithLp.toLp 2 (crossProduct (a y) (b y)) : 𝔼³)) x :=
-  differentiableAt_euclidean.mpr fun k => (hasFDerivAt_cross_apply ha hb k).differentiableAt
+    HasFDerivAt (fun y => (WithLp.toLp 2 (crossProduct (a y) (b y)) : 𝔼³))
+      (crossCLM.precompR G (a x) (fderiv ℝ b x) + crossCLM.precompL G (fderiv ℝ a x) (b x)) x :=
+  crossCLM.hasFDerivAt_of_bilinear ha.hasFDerivAt hb.hasFDerivAt
 
 private lemma fderiv_cross_apply {a b : G → 𝔼³} {x : G} (ha : DifferentiableAt ℝ a x)
     (hb : DifferentiableAt ℝ b x) (u : G) (k : Fin 3) :
     fderiv ℝ (fun y => (WithLp.toLp 2 (crossProduct (a y) (b y)) : 𝔼³)) x u k =
       fderiv ℝ a x u (k + 1) * b x (k + 2) + a x (k + 1) * fderiv ℝ b x u (k + 2) -
         (fderiv ℝ a x u (k + 2) * b x (k + 1) + a x (k + 2) * fderiv ℝ b x u (k + 1)) := by
-  rw [← fderiv_apply_coord (differentiableAt_cross ha hb), (hasFDerivAt_cross_apply ha hb k).fderiv]
-  simp only [sub_apply, add_apply, smul_apply, ContinuousLinearMap.comp_apply, PiLp.proj_apply,
-    smul_eq_mul]
+  rw [(hasFDerivAt_cross ha hb).fderiv]
+  simp only [add_apply, ContinuousLinearMap.precompR_apply, ContinuousLinearMap.precompL_apply,
+    ContinuousLinearMap.compL_apply, ContinuousLinearMap.comp_apply, crossCLM,
+    LinearMap.toContinuousBilinearMap_apply, EuclideanSpace.cross_apply, PiLp.add_apply,
+    cross_apply_coord]
   ring
 
 private lemma divergence_eq_sum_three (f : 𝔼³ → 𝔼³) (x : 𝔼³) :
