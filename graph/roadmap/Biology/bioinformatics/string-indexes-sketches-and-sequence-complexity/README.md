@@ -14,3 +14,4 @@ Text indexes, compressed representations and sketches of sequence collections, a
 - [FracMinHash sketching](fracminhash-sketching/README.md)
 - [Hamming-shifting graphs of sequencing reads](hamming-shifting-graphs-of-sequencing-reads/README.md)
 - [Abelian complexity of DNA sequences](abelian-complexity-of-dna-sequences/README.md)
+- [Alignment Statistics and Word Complexity](alignment-statistics-and-word-complexity/README.md)
