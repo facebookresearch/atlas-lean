@@ -33,6 +33,8 @@ where both expectations are under the law $P\otimes\gamma_r$ of $(S,W,X,Z)$ and 
 
 The prerequisites still to be written are listed under Expansion.
 
+- [Mixed Gaussian moments of smoothed and exact projection densities](mixed-projection-density-moments.md)
+
 ## Expansion
 
 Give pages to the development's two ingredients, and list them under Proof depends on:
