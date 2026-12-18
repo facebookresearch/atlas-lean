@@ -2,6 +2,7 @@
 
 Ramsey's theorem for sets and hypergraphs (including size Ramsey numbers and Paris–Harrington), Hales–Jewett and density Hales–Jewett, Hindman's and the pairwise sum theorem via ultrafilters, central, J-, C- and piecewise syndetic sets in semigroups, and grid Ramsey properties.
 
+- [Hales–Jewett theorem](hales-jewett-theorem/README.md)
 - [Arithmetic progressions in CR-sets](arithmetic-progressions-in-cr-sets/README.md)
 - [Density Hales–Jewett theorem](density-hales-jewett-theorem/README.md)
 - [Homogeneous sets of large logarithmic weight](homogeneous-sets-of-large-logarithmic-weight/README.md)
