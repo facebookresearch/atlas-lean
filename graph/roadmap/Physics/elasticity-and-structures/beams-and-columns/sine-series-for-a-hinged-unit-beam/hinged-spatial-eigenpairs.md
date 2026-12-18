@@ -14,10 +14,8 @@ For each $n$ the corresponding eigenfunctions are the nonzero scalar multiples o
 ## Proof depends on
 
 - [Mode Family](../beam-modes-simply-supported-mode-and-clamped-fre/mode-family.md): for a positive fourth root the spatial calculation starts with two trigonometric and two exponential terms, equivalently two trigonometric and two hyperbolic terms.
-
-## Expansion
-
-Attach the exclusion of nonpositive eigenvalues asserted in Lebl, §5.2, p. 283, and the general-solution and endpoint calculation there that leaves only a sine term with frequency $n\pi$.
+- [No nonpositive spatial eigenvalues of a hinged unit beam](no-nonpositive-spatial-eigenvalues-of-a-hinged-unit-beam.md)
+- [Positive spatial eigenvalues of a hinged unit beam](positive-spatial-eigenvalues-of-a-hinged-unit-beam.md)
 
 ## Sources
 
