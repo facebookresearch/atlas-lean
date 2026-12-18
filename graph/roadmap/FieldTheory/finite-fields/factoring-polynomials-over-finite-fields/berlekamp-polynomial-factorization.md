@@ -10,12 +10,12 @@ Univariate polynomials over finite fields can be factored completely into irredu
 
 ## Proof depends on
 
-- [Derivative test for an irreducible polynomial](../../extensions-and-closure/separable-contraction-of-irreducible-polynomials/inseparable-irreducible-and-zero-derivative.md)
-- [Polynomial evaluation commutes with the Frobenius power](../aeval-pow-card-eq-pow-card.md)
+- [Derivative test for an irreducible polynomial](../../extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/inseparable-irreducible-and-zero-derivative.md)
+- [Polynomial evaluation commutes with the Frobenius power](../polynomials-over-finite-fields/aeval-pow-card-eq-pow-card.md)
 
 ## Expansion
 
-Formalize Berlekamp's deterministic factorization pipeline in $\mathbb{F}_q[x]$: (1) square-free factorization via $\gcd(f, f')$ ([Derivative test for an irreducible polynomial](../../extensions-and-closure/separable-contraction-of-irreducible-polynomials/inseparable-irreducible-and-zero-derivative.md)) and $p$-th roots; (2) construction of the Berlekamp matrix $Q$ representing the $q$-power Frobenius map $a \mapsto a^q \bmod h$ ([Polynomial evaluation commutes with the Frobenius power](../aeval-pow-card-eq-pow-card.md)) on the quotient algebra $A = \mathbb{F}_q[x]/(h)$ via repeated squaring in $\mathbb{F}_q[x]/(h)$; (3) computation of a basis of the Berlekamp subalgebra $\ker(Q - I) \cong \mathbb{F}_q^m$ (where $m$ is the number of distinct irreducible factors of $h$) via Gaussian elimination; and (4) deterministic splitting of $h$ via Berlekamp's 1967 algorithm (for small $q$: $\gcd(h, v - s)$ over $s \in \mathbb{F}_q$) and Berlekamp's 1970 trace-based reduction from $\mathbb{F}_{p^r}$ to $\mathbb{F}_p$ (achieving deterministic complexity polynomial in $d$, $p$, and $\log q$).
+Formalize Berlekamp's deterministic factorization pipeline in $\mathbb{F}_q[x]$: (1) square-free factorization via $\gcd(f, f')$ ([Derivative test for an irreducible polynomial](../../extensions-and-closure/separable-and-purely-inseparable-extensions/separable-contraction-of-irreducible-polynomials/inseparable-irreducible-and-zero-derivative.md)) and $p$-th roots; (2) construction of the Berlekamp matrix $Q$ representing the $q$-power Frobenius map $a \mapsto a^q \bmod h$ ([Polynomial evaluation commutes with the Frobenius power](../polynomials-over-finite-fields/aeval-pow-card-eq-pow-card.md)) on the quotient algebra $A = \mathbb{F}_q[x]/(h)$ via repeated squaring in $\mathbb{F}_q[x]/(h)$; (3) computation of a basis of the Berlekamp subalgebra $\ker(Q - I) \cong \mathbb{F}_q^m$ (where $m$ is the number of distinct irreducible factors of $h$) via Gaussian elimination; and (4) deterministic splitting of $h$ via Berlekamp's 1967 algorithm (for small $q$: $\gcd(h, v - s)$ over $s \in \mathbb{F}_q$) and Berlekamp's 1970 trace-based reduction from $\mathbb{F}_{p^r}$ to $\mathbb{F}_p$ (achieving deterministic complexity polynomial in $d$, $p$, and $\log q$).
 
 ## Sources
 
