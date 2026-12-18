@@ -83,8 +83,8 @@ private theorem named_iff {D : Certificate} {y : ℕ} : named D y = true ↔ ∃
   simp [named]
 
 private theorem adj_iff {n : ℕ} {E : List (ℕ × ℕ)} {u v : Fin n} :
-    (Graph (n, E)).Adj u v ↔ u ≠ v ∧ ((u.val, v.val) ∈ E ∨ (v.val, u.val) ∈ E) := by
-  simp [Graph, Cslib.Complexity.Karp.edgeGraph, SimpleGraph.fromRel_adj]
+    (Graph (n, E)).Adj u v ↔ u ≠ v ∧ ((u.val, v.val) ∈ E ∨ (v.val, u.val) ∈ E) :=
+  Iff.rfl
 
 private theorem pairUnique_iff {D : Certificate} {e p : ℕ × ℕ} :
     pairUnique D e p = true ↔ (p.1 = e.1 ∨ p.1 = e.2) →
