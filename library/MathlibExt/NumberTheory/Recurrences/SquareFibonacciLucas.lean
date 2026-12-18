@@ -378,7 +378,7 @@ This is the third claim of Theorem 2.1 of Keskin and Yosma, which they attribute
 
 Proves `Wanted` entry `cohn_square_lucas`.
 -/
-theorem cohn_square_lucas (n x : ℕ) (hn : 0 < n)
+theorem cohn_square_lucas (n x : ℕ)
     (h : lucasNumber n = x ^ 2) : n = 1 ∨ n = 3 := by
   have hmod6 := nmod6_of_square h
   by_cases h1 : n = 1
