@@ -22,7 +22,9 @@ request's base branch.
    the page and its annotation first.
 3. **Make the change** from current upstream `main`, after
    [searching the wiki](../../../docs/graph/rules.md#searching-the-wiki) and
-   the pinned Mathlib for the result:
+   the pinned Mathlib for the result (the
+   [duplicate check](../atlas-duplicate-check/SKILL.md) lists the nearest
+   pages and declarations):
    - expand a node as [Expanding a node](../../../docs/graph/rules.md#expanding-a-node)
      says, or complete an imported page in place as
      [Pages imported from mathgraph](../../../docs/graph/maintaining.md#pages-imported-from-mathgraph)
