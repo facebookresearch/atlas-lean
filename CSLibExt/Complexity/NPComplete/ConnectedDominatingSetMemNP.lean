@@ -13,6 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
+import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
@@ -552,19 +553,6 @@ private theorem decode_append_delimit {α : Type} [BitstringEncoding α] {y : Li
       rw [List.append_assoc, decode_list_delimit, hp, ih hr]
       rfl
 
--- A special case of `MultipleKnapsack.Verify.decode_delimit_append`, whose module this file
--- does not import.
-private theorem decode_pair_of_fields {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
-    {p r : List Bool} {a : α} {b : β} (hp : bitDecode p = some a) (hr : bitDecode r = some b) :
-    bitDecode (α := α × β) (delimit p ++ r) = some (a, b) := by
-  have hs := decode_pair_isSome (α := α) (β := β) (delimit p ++ r)
-  rw [undelimit_delimit, firstFrame_delimit, afterFrame_delimit, hp, hr] at hs
-  obtain ⟨⟨a', b'⟩, h⟩ := Option.isSome_iff_exists.mp (by simpa using hs)
-  obtain ⟨ha, hb⟩ := decode_pair_fields h
-  rw [firstFrame_delimit, hp] at ha
-  rw [afterFrame_delimit, hr] at hb
-  rw [h, Option.some.inj ha, Option.some.inj hb]
-
 private theorem joinsRaw_eq {Es : List Bool} {E : List (ℕ × ℕ)} (hE : bitDecode Es = some E)
     (A B : List Bool) :
     anyF joinsRaw (delimit A ++ B) Es = joins E (decodeNat A) (decodeNat B) := by
@@ -677,8 +665,8 @@ private theorem checkRaw_eq {x W : List Bool} {i : ConnectedDominatingSetInstanc
 
 -- The glue below, the map `coloringInput` from an instance `(n, E, K)` to the instance
 -- `(n, E, n)` of GRAPH COLORING and the fact `graphColoringDec_coloringInput` that GRAPH COLORING
--- accepts it exactly when `(n, E, K)` is well formed, is the same in other membership proofs that
--- read well-formedness off the GRAPH COLORING verifier; it can become one shared lemma.
+-- accepts it exactly when `(n, E, K)` is well formed, is what every membership proof that reads
+-- well-formedness off the GRAPH COLORING verifier needs; such proofs can share one lemma.
 
 /-- The instance `(n, E, n)` of GRAPH COLORING, read on the raw instance `(n, E, K)`. -/
 private def coloringInput (x : List Bool) : List Bool :=
@@ -694,7 +682,8 @@ private theorem decode_coloringInput {x : List Bool} {i : ConnectedDominatingSet
   obtain ⟨n, E, K⟩ := i
   obtain ⟨hN, hx₁⟩ := decode_pair_fields hx
   obtain ⟨hE, -⟩ := decode_pair_fields hx₁
-  exact decode_pair_of_fields hN (decode_pair_of_fields hE hN)
+  simp [coloringInput, Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq,
+    undelimit_delimit, hN, hE]
 
 private theorem length_coloringInput_le {x : List Bool} {i : ConnectedDominatingSetInstance}
     (hx : bitDecode x = some i) : (coloringInput x).length ≤ 2 * x.length := by
