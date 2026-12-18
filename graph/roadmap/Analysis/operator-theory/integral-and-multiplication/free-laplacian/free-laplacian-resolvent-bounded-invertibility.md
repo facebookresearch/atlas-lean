@@ -16,9 +16,10 @@ Let $H_0 = -\Delta$ on $H^2(\mathbb R^n) \subset L^2(\mathbb R^n)$, $n \ge 1$. F
 
 ## Expansion
 
-- Prove that for every $z \in \mathbb C \setminus [0, \infty)$ and every $\xi \in \mathbb R^n$, $|(|\xi|^2 - z)^{-1}| \le (\operatorname{dist}(z, [0, \infty)))^{-1}$ (Teschl, 2014, Section 7.3, Equation (7.32) and Theorem 7.17, p. 198).
-- Prove that multiplication by $(|\xi|^2 - z)^{-1}$ maps $L^2(\mathbb R^n)$ bijectively onto $\{v \in L^2(\mathbb R^n) : |\xi|^2 v(\xi) \in L^2(\mathbb R^n)\}$ as the two-sided inverse of multiplication by $|\xi|^2 - z$ (Teschl, 2014, Section 7.3, Equation (7.32), p. 198).
+- Prove that for every $z \in \mathbb C \setminus [0, \infty)$ and every $\xi \in \mathbb R^n$, $|(|\xi|^2 - z)^{-1}| \le (\operatorname{dist}(z, [0, \infty)))^{-1}$, since $|\xi|^2 \in [0, \infty)$.
+- Prove that multiplication by $|\xi|^2 - z$ on its maximal domain $\{v \in L^2(\mathbb R^n) : |\xi|^2 v \in L^2(\mathbb R^n)\}$ is a bijection onto $L^2(\mathbb R^n)$ inverted by multiplication by $(|\xi|^2 - z)^{-1}$, which is bounded, of norm $\sup_\xi |(|\xi|^2 - z)^{-1}|$ (stated without proof in Teschl, 2014, Section 2.4, Example (multiplication operator), Equations (2.74)–(2.75), pp. 83–84).
+- Prove that $H_0 - zI = \mathcal F^{-1} (|\xi|^2 - z) \mathcal F$ on $H^2(\mathbb R^n)$, so that $R_0(z) = \mathcal F^{-1} (|\xi|^2 - z)^{-1} \mathcal F$ and $\|R_0(z)\| = \sup_\xi |(|\xi|^2 - z)^{-1}|$, by the [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md) and the [Plancherel identity](../../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md) (stated without proof in Teschl, 2014, Section 7.3, Equation (7.32), p. 198).
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, Section 7.3, Equation (7.32) and Theorem 7.17, p. 198, and Section 2.4, Equations (2.69)–(2.71), p. 83.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger Operators*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf), 2nd ed., Graduate Studies in Mathematics 157, AMS, 2014, Section 7.3, Equation (7.32), p. 198, and Section 2.4, Equations (2.69)–(2.71), p. 83, and the multiplication-operator example, Equations (2.74)–(2.75), pp. 83–84.
