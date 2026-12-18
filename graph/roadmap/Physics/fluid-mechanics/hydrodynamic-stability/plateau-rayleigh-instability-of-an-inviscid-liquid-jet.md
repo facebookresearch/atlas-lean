@@ -27,6 +27,7 @@ Let $I_0$ and $I_1$ be the modified Bessel functions of the first kind of orders
 
 - [Derivatives of the modified Bessel functions of orders zero and one](../../../Analysis/special-functions/elementary-transcendental-functions/modified-bessel-functions-of-the-first-kind/derivatives-of-modified-bessel-i-zero-and-i-one.md)
 - [Solutions of the modified Bessel equation of order one bounded at the origin](../../../Analysis/special-functions/elementary-transcendental-functions/modified-bessel-functions-of-the-first-kind/bounded-solutions-of-the-modified-bessel-equation-of-order-one.md)
+- [Modulus of the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md): $|e^{-i\omega t}| = e^{\operatorname{Im}\omega\, t}$, so a mode with $\operatorname{Im}\omega > 0$ grows exponentially.
 
 ## Remarks
 

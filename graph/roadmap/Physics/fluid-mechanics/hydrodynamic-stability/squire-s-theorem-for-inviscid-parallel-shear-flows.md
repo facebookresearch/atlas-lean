@@ -24,7 +24,7 @@ None.
 
 ## Proof depends on
 
-None.
+- [Modulus of the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md): $|e^{-i\omega t}| = e^{\operatorname{Im}\omega\, t}$, so a mode grows exactly when $\operatorname{Im}\omega > 0$, and the rescaling multiplies $\operatorname{Im}\omega$ by a positive factor.
 
 ## Remarks
 

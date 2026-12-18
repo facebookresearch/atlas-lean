@@ -26,6 +26,7 @@ for the amplitude $w$ of the vertical velocity. Call a function $w : [-h, h] \to
 ## Proof depends on
 
 - [Global existence and uniqueness for homogeneous linear ODEs](../../../Analysis/ordinary-differential-equations/linear-systems-and-fundamental-matrices/exists-unique-has-deriv-at-eq-continuous.md)
+- [Modulus of the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md): for real $c$, $|e^{ik(x - ct)}| = 1$, so the kinked modes keep a constant amplitude.
 
 ## Remarks
 
