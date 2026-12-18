@@ -18,6 +18,10 @@ Hasse derivatives describe how the coefficients of a polynomial change when its 
 - [Composing two Hasse derivatives](composition.md)
 - [The product rule for Hasse differentiation](product-rule.md)
 
+## Distinct roots
+
+- [Five roots for a Casas–Alvero counterexample](five-roots-for-a-casas-alvero-counterexample/README.md)
+
 ## Common factors
 
 - [Common factors with Hasse derivatives](common-factors-with-hasse-derivatives/README.md)
