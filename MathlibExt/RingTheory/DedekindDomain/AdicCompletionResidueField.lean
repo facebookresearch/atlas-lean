@@ -59,18 +59,9 @@ theorem ker_completionResidueMap :
   ext a
   simp only [RingHom.mem_ker, completionResidueMap, RingHom.comp_apply,
     Ideal.Quotient.eq_zero_iff_mem]
-  rw [IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
-    adicCompletionIntegers.isUnit_iff_valued_eq_one]
-  have hval : Valued.v (↑(algebraMap A (𝔭.adicCompletionIntegers K) a) :
-      𝔭.adicCompletion K) = 𝔭.valuation K (algebraMap A K a) := by
-    simp only [algebraMap_adicCompletionIntegers_apply]
-    exact valuedAdicCompletion_eq_valuation' 𝔭 (algebraMap A K a)
-  have hle : Valued.v (↑(algebraMap A (𝔭.adicCompletionIntegers K) a) :
-      𝔭.adicCompletion K) ≤ 1 :=
-    (algebraMap A (𝔭.adicCompletionIntegers K) a).2
-  rw [hval] at hle ⊢
-  rw [← valuation_lt_one_iff_mem (K := K)]
-  exact ⟨fun h => lt_of_le_of_ne hle h, fun h => ne_of_lt h⟩
+  refine (Valuation.mem_maximalIdeal_iff _ Valued.v).trans ?_
+  rw [algebraMap_adicCompletionIntegers_apply, valuedAdicCompletion_eq_valuation',
+    valuation_lt_one_iff_mem]
 
 private lemma exists_mul_sub_mem_of_not_mem (b : A) (hb : b ∉ 𝔭.asIdeal) :
     ∃ e : A, b * e - 1 ∈ 𝔭.asIdeal := by
@@ -116,20 +107,15 @@ theorem surjective_completionResidueMap :
     exact le_trans (Valued.v.map_sub _ _)
       (max_le hxle (le_of_lt (by rwa [Valuation.map_sub_swap] at hy)))
   have hkval : 𝔭.valuation K k ≤ 1 := by
-    rw [show Valued.v (algebraMap K (𝔭.adicCompletion K) k) = 𝔭.valuation K k
-      from by
-      simpa only [algebraMap_adicCompletion, Function.comp_apply,
-        Algebra.algebraMap_self_apply] using 𝔭.valuedAdicCompletion_eq_valuation' k] at hkle
+    rw [← 𝔭.valuedAdicCompletion_eq_valuation' k]
     exact hkle
   obtain ⟨a, ⟨b, hb⟩, hkab⟩ := 𝔭.exists_primeCompl_mul_eq_of_integer k hkval
   obtain ⟨t, hbt⟩ := 𝔭.exists_mul_sub_mem_of_not_mem b hb
   use a * t
   show completionResidueMap 𝔭 (a * t) = Ideal.Quotient.mk _ x
   simp only [completionResidueMap, RingHom.comp_apply]
-  rw [Ideal.Quotient.eq, IsLocalRing.mem_maximalIdeal, mem_nonunits_iff,
-    adicCompletionIntegers.isUnit_iff_valued_eq_one]
-  suffices h : Valued.v (↑(algebraMap A (𝔭.adicCompletionIntegers K) (a * t) - x) :
-      𝔭.adicCompletion K) < 1 from ne_of_lt h
+  rw [Ideal.Quotient.eq]
+  refine (Valuation.mem_maximalIdeal_iff _ Valued.v).mpr ?_
   change Valued.v ((↑(algebraMap A (𝔭.adicCompletionIntegers K) (a * t)) :
     𝔭.adicCompletion K) - (↑x : 𝔭.adicCompletion K)) < 1
   have hcoe_alg : (↑(algebraMap A (𝔭.adicCompletionIntegers K) (a * t)) :
@@ -152,16 +138,8 @@ theorem surjective_completionResidueMap :
           ≤ 1 * 𝔭.valuation K (algebraMap A K (b * t - 1)) := by gcongr
         _ = 𝔭.valuation K (algebraMap A K (b * t - 1)) := one_mul _
         _ < 1 := (𝔭.valuation_lt_one_iff_mem (K := K) _).mpr hbt
-    rw [show algebraMap K (𝔭.adicCompletion K) (algebraMap A K (a * t)) -
-        algebraMap K (𝔭.adicCompletion K) k =
-        algebraMap K (𝔭.adicCompletion K) (algebraMap A K (a * t) - k) from by
-      rw [map_sub]]
-    rw [show Valued.v
-        (algebraMap K (𝔭.adicCompletion K) (algebraMap A K (a * t) - k)) =
-        𝔭.valuation K (algebraMap A K (a * t) - k) from by
-      simpa only [algebraMap_adicCompletion, Function.comp_apply,
-        Algebra.algebraMap_self_apply] using
-          𝔭.valuedAdicCompletion_eq_valuation' (algebraMap A K (a * t) - k)]
+    rw [← map_sub]
+    rw [← 𝔭.valuedAdicCompletion_eq_valuation' (algebraMap A K (a * t) - k)] at hval_bound
     exact hval_bound
   have hsplit : algebraMap K (𝔭.adicCompletion K) (algebraMap A K (a * t)) - ↑x =
     (algebraMap K (𝔭.adicCompletion K) (algebraMap A K (a * t)) -

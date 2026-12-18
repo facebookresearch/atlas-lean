@@ -14,6 +14,7 @@ import all CSLibExt.Algorithms.Lean.DataStructures.IndexedMinQueue.Basic
 import Mathlib.Data.Nat.Log
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+import CSLibExt.Algorithms.Lean.DataStructures.BinaryHeap.Cost
 
 @[expose] public section
 
@@ -38,12 +39,6 @@ open scoped BigOperators
 private lemma event_le_one (i c : Fin 5) : event i c ≤ 1 := by
   unfold event
   split <;> omega
-
-private lemma parent_depth (i : Nat) (hi : 0 < i) :
-    Nat.log2 (heapParent i + 1) + 1 = Nat.log2 (i + 1) := by
-  have hdiv : heapParent i + 1 = (i + 1) / 2 := by unfold heapParent; omega
-  rw [hdiv, Nat.log2_def (i + 1)]
-  simp only [ite_eq_left (by omega : 2 ≤ i + 1)]
 
 private lemma log2_monotone {x y : Nat} (h : x ≤ y) : Nat.log2 x ≤ Nat.log2 y := by
   simpa only [Nat.log2_eq_log_two] using Nat.log_monotone h
@@ -106,7 +101,7 @@ private lemma siftUpTracked_depth_bound {W : Type u} [LinearOrder W] {n : Nat}
             (a.swap i (heapParent i) hi (heapParent_lt_size a i hi hpos))
             (swapPosition a position hcap i (heapParent i) hi
               (heapParent_lt_size a i hi hpos)) (by simpa using hcap)
-          rw [parent_depth i hpos] at hr
+          rw [log2_heapParent_add_one i hpos] at hr
           have h0 := event_le_one 0 c
           have h1 := event_le_one 1 c
           have h3 := event_le_one 3 c
