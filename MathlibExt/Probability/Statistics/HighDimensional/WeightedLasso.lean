@@ -171,7 +171,7 @@ private theorem norm_le_of_sum_sq_sub_le {d u : Fin n → ℝ}
 $\gamma_1, \dots, \gamma_p \in \mathbb{R}$, regressors $f_1, \dots, f_n \in \mathbb{R}^p$ and
 responses $d_1, \dots, d_n \in \mathbb{R}$, the Lasso criterion
 $\frac1n \sum_{i=1}^n (d_i - f_i'\beta)^2 + \frac{\lambda}{n}\sum_{j=1}^p |\gamma_j\beta_j|$ has a
-minimizer $\beta \in \mathbb{R}^p$ (every $\beta$ is one when $n = 0$, where the criterion is $0$).
+minimizer $\beta \in \mathbb{R}^p$ (the criterion is read as $0$ when $n = 0$).
 
 Source: derived here. -/
 theorem lassoEstimators_nonempty {lam : ℝ} (hlam : 0 ≤ lam) (γ : Fin p → ℝ)
@@ -220,8 +220,7 @@ theorem lassoEstimators_nonempty {lam : ℝ} (hlam : 0 ≤ lam) (γ : Fin p → 
 /-- **Post-Lasso estimators exist.** For a set $I \subseteq \{1, \dots, p\}$, regressors
 $f_1, \dots, f_n \in \mathbb{R}^p$ and responses $d_1, \dots, d_n \in \mathbb{R}$, the criterion
 $\frac1n \sum_{i=1}^n (d_i - f_i'\beta)^2$ has a minimizer over the vectors $\beta \in \mathbb{R}^p$
-with $\beta_j = 0$ for every $j \notin I$ (every such $\beta$ is one when $n = 0$, where the
-criterion is $0$).
+with $\beta_j = 0$ for every $j \notin I$ (the criterion is read as $0$ when $n = 0$).
 
 Source: derived here. -/
 theorem postLassoEstimators_nonempty (I : Set (Fin p)) (f : Fin n → Fin p → ℝ)

@@ -24,22 +24,23 @@ $E_n[f_i f_i'] = \frac1n \sum_{i=1}^n f_i f_i'$ of regressors $f_1, \dots, f_n \
 Belloni, Chen, Chernozhukov and Hansen (§3.1) measure how far $M$ is from being singular on sparse
 directions by two moduli:
 
-* `restrictedEigenvalueSq s C M`, the restricted eigenvalue
-  $\kappa_C^2(M) = \min\{s\,\delta'M\delta/\|\delta_T\|_1^2 : \delta \in \Delta_{C,T},
-  \ |T| \le s\}$, a minimum over the restricted sets `restrictedSet C T`
+* `restrictedEigenvalueSq s C M`, the restricted eigenvalue $\kappa_C^2(M)$: the infimum of
+  $s\,\delta'M\delta/\|\delta_T\|_1^2$ over the sets $T$ with $|T| \le s$ and the vectors of the
+  restricted set `restrictedSet C T`,
   $\Delta_{C,T} = \{\delta \ne 0 : \|\delta_{T^c}\|_1 \le C\|\delta_T\|_1\}$;
 * `sparseEigenvalueMin m M` and `sparseEigenvalueMax m M`, the minimal and maximal $m$-sparse
-  eigenvalues: the minimum and the maximum of $\delta'M\delta$ over `sparseUnitSphere p m`, the unit
-  vectors $\Delta(m) = \{\delta : \|\delta\|_0 \le m,\ \|\delta\|_2 = 1\}$ with at most $m$ nonzero
-  coordinates.
+  eigenvalues: the infimum and the supremum of $\delta'M\delta$ over `sparseUnitSphere p m`, the
+  unit vectors $\Delta(m) = \{\delta : \|\delta\|_0 \le m,\ \|\delta\|_2 = 1\}$ with at most $m$
+  nonzero coordinates.
 
-`empiricalGram f` is the Gram matrix $E_n[f_i f_i']$ itself.
+The source defines the three as a minimum or a maximum. `empiricalGram f` is the Gram matrix
+$E_n[f_i f_i']$ itself.
 
 ## Main results
 
-* `exists_isMinOn_sparseEigenvalueMin`, `exists_isMaxOn_sparseEigenvalueMax`: for $m \ge 1$ and
-  $p \ge 1$ the infimum and the supremum defining the sparse eigenvalues are attained, so they are
-  the minimum and the maximum of the source.
+* `exists_isMinOn_sparseEigenvalueMin_isMaxOn_sparseEigenvalueMax`: for $m \ge 1$ and $p \ge 1$
+  the infimum and the supremum defining the sparse eigenvalues are attained, so they are a
+  minimum and a maximum.
 * `sparseEigenvalueMin_le_sparseEigenvalueMax`: the minimal sparse eigenvalue is at most the
   maximal one.
 * `exists_isMinOn_restrictedEigenvalueSq`: for $s \ge 1$, $p \ge 1$ and $C \ge 0$ the infimum
@@ -218,8 +219,8 @@ theorem exists_isMinOn_sparseEigenvalueMin_isMaxOn_sparseEigenvalueMax {m : ℕ}
     (hmax.isLUB hδ₂).csSup_eq (hne.image _)⟩
 
 /-- **The minimal sparse eigenvalue is at most the maximal one.** For every integer $m \ge 0$ and
-every real $p \times p$ matrix $M$, $\phi_{\min}(m)(M) \le \phi_{\max}(m)(M)$; when the set
-$\Delta(m)$ of unit vectors with at most $m$ nonzero coordinates is empty both are $0$.
+every real $p \times p$ matrix $M$, $\phi_{\min}(m)(M) \le \phi_{\max}(m)(M)$, where both are
+taken to be $0$ when no unit vector of $\mathbb{R}^p$ has at most $m$ nonzero coordinates.
 
 Source: derived here. -/
 theorem sparseEigenvalueMin_le_sparseEigenvalueMax (m : ℕ) (M : Matrix (Fin p) (Fin p) ℝ) :
