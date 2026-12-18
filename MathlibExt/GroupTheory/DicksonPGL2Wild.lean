@@ -4156,6 +4156,26 @@ private lemma dicksonWild_psl_card_three_equiv_alternating_four
     dicksonWild_perm_range_index_eq_two_of_card act hact 12 hPSLcard (by omega)
   exact dicksonWild_mulEquiv_alternating_of_perm_index_two act hact hactIndex
 
+/-- **`PSL₂(𝔽₃)` is isomorphic to `A₄`.** For a field `M` with three elements, the projective
+special linear group `PSL₂(M)`, the quotient of `SL₂(M)` by its center, is isomorphic to the
+alternating group on four letters.
+
+Source: K. Conrad, *Simplicity of PSL_n(F)*, §1, p. 1,
+https://kconrad.math.uconn.edu/blurbs/grouptheory/PSLnsimple.pdf; P. J. Cameron, *Notes on
+finite group theory*, October 2013, §2.3.2, p. 59, case `q = 3`,
+https://webspace.maths.qmul.ac.uk/p.j.cameron/notes/gt.pdf. -/
+theorem nonempty_projectiveSpecialLinearGroup_fin_two_mulEquiv_alternatingGroup_four
+    (M : Type*) [Field M] [Finite M] (hM : Nat.card M = 3) :
+    Nonempty (Matrix.ProjectiveSpecialLinearGroup (Fin 2) M ≃* alternatingGroup (Fin 4)) := by
+  let _ : Fintype M := Fintype.ofFinite M
+  obtain ⟨n, -, hn⟩ := FiniteField.card M (ringChar M)
+  have hp2 : ringChar M ≠ 2 := by
+    intro h2
+    rw [← Nat.card_eq_fintype_card, hM, h2] at hn
+    have : (2 : ℕ) ∣ 2 ^ (n : ℕ) := dvd_pow_self 2 n.ne_zero
+    omega
+  exact dicksonWild_psl_card_three_equiv_alternating_four (ringChar M) M hp2 hM
+
 private lemma dicksonWild_stabilizer_infinity_eq_normalizer
     {p : ℕ} [Fact p.Prime] [Fact (2 < p)]
     (G : Subgroup (PGL p)) [Finite G] (P : Sylow p G)
