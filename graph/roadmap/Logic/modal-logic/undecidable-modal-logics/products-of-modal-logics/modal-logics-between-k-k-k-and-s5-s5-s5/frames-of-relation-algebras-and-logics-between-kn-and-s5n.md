@@ -24,7 +24,8 @@ The source uses p-morphisms without defining them; the page states them by the c
 
 ## Proof depends on
 
-None.
+- [Any two points of the 3-frame of a finite simple relation algebra are joined by an R₀, R₁, R₂ path](paths-in-the-3-frame-of-a-relation-algebra.md)
+- [A frame formula satisfiable in a product frame makes its 3-frame a p-morphic image of a universal product S5³-frame](frame-formulas-satisfiable-in-product-frames.md)
 
 ## Sources
 
