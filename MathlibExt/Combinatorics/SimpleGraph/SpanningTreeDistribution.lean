@@ -26,6 +26,9 @@ marginals.
 
 ## References
 
+* [A. Asadpour, M. X. Goemans, A. Mądry, S. Oveis Gharan and A. Saberi,
+  *An $O(\log n/\log \log n)$-approximation Algorithm for the Asymmetric Traveling Salesman
+  Problem*][asadpour2010atsp]
 * [M. Singh and N. K. Vishnoi, *Entropy, Optimization and Counting*][singh2013entropy]
 -/
 
@@ -91,11 +94,14 @@ $$
 if $T \in \mathcal{T}$, where a quotient with denominator $0$ is read as $0$, and
 $\mu_\lambda(T) = 0$ if $T \notin \mathcal{T}$.
 
-Source: introduced here, for the product distributions of [M. Singh and N. K. Vishnoi, *Entropy,
-Optimization and Counting* (§2.1, p. 9; Definition 2.4, p. 11)][singh2013entropy], which are
-defined there as probability distributions on a family of $0/1$ vectors, such as the indicator
-vectors of the spanning trees of a graph (§3, p. 15), with edge weights of the form
-$e^{-\lambda_e}$, which are positive. -/
+Source: introduced here, for the λ-random spanning trees of [A. Asadpour, M. X. Goemans,
+A. Mądry, S. Oveis Gharan and A. Saberi, *An $O(\log n/\log \log n)$-approximation Algorithm for
+the Asymmetric Traveling Salesman Problem* (§4.1, p. 4)][asadpour2010atsp], which are defined
+there for a graph and weights $\lambda_e \ge 0$, and for the product distributions of [M. Singh
+and N. K. Vishnoi, *Entropy, Optimization and Counting* (§2.1, p. 9; Definition 2.4,
+p. 11)][singh2013entropy], which are defined there as probability distributions on a family of
+$0/1$ vectors, such as the indicator vectors of the spanning trees of a graph (§3, p. 15), with
+weights $\gamma_e$ (§2.1), written $e^{-\lambda_e}$ in Definition 2.4. -/
 noncomputable def lambdaUniform (G : EdgeIndexedMultigraph V E) (w : E → ℝ) (T : Finset E) :
     ℝ :=
   if G.IsSpanningTree (T : Set E) then
@@ -122,10 +128,15 @@ over the functions $\nu$ from the sets of edges to $\mathbb{R}$, where $\log$ is
 logarithm and $0 \log 0 = 0$: $\mu$ satisfies the constraints, and no function $\nu$ that
 satisfies them has larger objective value.
 
-Source: introduced here, for the max-entropy program of [M. Singh and N. K. Vishnoi, *Entropy,
-Optimization and Counting* (§2.3, Figure 1, p. 11)][singh2013entropy], which is stated there for
-marginals in the convex hull of a family of $0/1$ vectors (§2.2, p. 9), such as the indicator
-vectors of the spanning trees of a graph (§3, p. 15). -/
+Source: introduced here, for the maximum entropy distribution of [A. Asadpour, M. X. Goemans,
+A. Mądry, S. Oveis Gharan and A. Saberi, *An $O(\log n/\log \log n)$-approximation Algorithm for
+the Asymmetric Traveling Salesman Problem* (§4.1, program (4.9), p. 3)][asadpour2010atsp], which
+is defined there for a graph and marginals in the relative interior of its spanning tree polytope
+(§4, p. 3), without the constraint $\sum_T \nu(T) = 1$, which the other constraints imply there,
+and for the max-entropy program of [M. Singh and N. K. Vishnoi, *Entropy, Optimization and
+Counting* (§2.3, Figure 1, p. 11)][singh2013entropy], which is stated there for marginals in the
+convex hull of a family of $0/1$ vectors (§2.2, p. 9), such as the indicator vectors of the
+spanning trees of a graph (§3, p. 15). -/
 def IsMaxEntropyDistribution (G : EdgeIndexedMultigraph V E) (z : E → ℝ)
     (μ : Finset E → ℝ) : Prop :=
   ((∀ T : Finset E, 0 ≤ μ T) ∧ (∀ T : Finset E, ¬G.IsSpanningTree (T : Set E) → μ T = 0) ∧
