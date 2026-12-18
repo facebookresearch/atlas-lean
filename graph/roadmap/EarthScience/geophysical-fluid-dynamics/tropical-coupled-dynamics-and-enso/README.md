@@ -9,7 +9,7 @@ Bjerknes positive ocean–atmosphere feedback in the equatorial Pacific, Jin's r
 
 ## Asymmetry, diversity and predictability
 
-What distinguishes a warm event from a cold one? The seasonal oscillator separates a quadratic temperature tendency from a wind forcing that grows with warming. The next two pages treat different noise models: one uses a fluctuating wind stress with memory, the other a closure for the temperature distribution under white noise. The coupled models distinguish growth about a fixed climate from amplification over part of an ENSO cycle. In particular, the spring barrier and a loss of predictability during El Niño development are separate questions.
+What distinguishes a warm event from a cold one? The seasonal oscillator allows both a quadratic temperature tendency and a larger wind-noise amplitude on the warm side. The next two pages treat different noise models: one uses a fluctuating wind stress with memory, the other a closure for the temperature distribution under white noise. The coupled models distinguish growth about a fixed climate from amplification over part of an ENSO cycle. In particular, the spring barrier and a loss of predictability during El Niño development are separate questions.
 
 - [Seasonal nonlinear recharge oscillator for ENSO](seasonal-nonlinear-recharge-oscillator.md)
 - [Westerly wind bursts driven by multiplicative Ornstein–Uhlenbeck forcing](multiplicative-wind-burst-forcing.md)

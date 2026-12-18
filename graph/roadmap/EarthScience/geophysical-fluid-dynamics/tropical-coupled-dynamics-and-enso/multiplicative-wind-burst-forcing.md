@@ -2,7 +2,9 @@
 
 In the multiplicative wind model of Gottwald, Tziperman and Fedorov, a single fluctuating wind stress enters both equations of the recharge oscillator. Its random part has an amplitude that depends on the eastern Pacific temperature.
 
-Measure time $t\ge 0$ in months. Let $T_e$ be the sea surface temperature anomaly in the eastern Pacific. Write $h_w$ and $h_e$ for thermocline displacements from normal in the west and east, respectively. These variables are real. Take positive real decay rates $r,\varepsilon$, coupling constants $a,b,\gamma>0$ and wind amplitude parameters $\nu_0,\nu_1>0$. Use the same $\gamma$ for either sign of $h_e$ and set $d=1\,\mathrm{m}^3/\mathrm{N}$.
+Use real numerical coordinates throughout. Measure time $t\ge 0$ in months. Let $T_e$ be the sea surface temperature anomaly in the eastern Pacific, measured in kelvins. Write $h_w$ and $h_e$ for thermocline displacements in metres in the west and east, respectively. The wind stress $\tau$ is a dimensionless index as in Eq. (4), not a pressure in pascals. The depth terms $a\tau$ and $d\tau$ in Eqs. (2) and (3) use the same numerical scale as $h_w$ and $h_e$, with $a>0$ and $d=1$.
+
+Take positive real decay rates $r,\varepsilon$, coupling constants $b,\gamma>0$ and wind amplitude parameters $\nu_0,\nu_1>0$. Use the same $\gamma$ for either sign of $h_e$.
 
 Let $W$ be a standard real Brownian motion and take real constants $c_1<0$ and $c_4>0$. Supply a continuous Ornstein–Uhlenbeck solution $\xi$, including its initial value $\xi(0)$, satisfying
 

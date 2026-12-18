@@ -46,6 +46,7 @@ where $\Gamma$ is Euler's gamma function.
 
 ## Proof depends on
 
+- [Itô processes and their quadratic variation](../../../Probability/stochastic-calculus/it-s-formula/ito-processes-and-their-quadratic-variation.md)
 - [Change of variables on the real line](../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md)
 - [Euler's gamma integral](../../../Probability/distributions/continuous/gamma-distribution/gamma-moments/lintegral-rpow-mul-exp-neg-mul-ioi.md)
 
