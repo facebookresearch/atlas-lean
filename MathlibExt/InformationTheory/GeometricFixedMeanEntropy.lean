@@ -69,9 +69,11 @@ binary entropy. Equality holds exactly when $p_i=m^{-1}(1-m^{-1})^i$. This geome
 vector itself has mean $m$; for $m=1$ it is the point mass at the first integer.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part I, Exercise I.4, p. 175, asks for the entropy bound and geometric
-equality case for positive integers. The summability statement, zero-based parametrization
-in nats and explicit boundary case are proved here.
+of August 16, 2024, Part I, Exercise I.4, p. 175, asks for the entropy bound, which makes the
+entropy finite, and the unique geometric maximizer for positive-integer-valued laws with finite
+mean. Derived here: the shift to zero-based indexing, the mass and first moment of the
+geometric vector, and the description of the $m=1$ maximizer as the point mass at the first
+integer.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem geometric_fixed_mean_entropy (p : ℕ → ℝ) (hp : ∀ i, 0 ≤ p i) (mass : HasSum p 1)
     (m : ℝ) (mean : HasSum (fun i : ℕ => ((i : ℝ) + 1)*p i) m) :
