@@ -38,7 +38,8 @@ The source also relates the SNOB to diffusions with a thin layer around the barr
 
 [Tanaka's formula for Brownian motion at a fixed level](../../../../Probability/stochastic-calculus/it-s-formula/tanaka-formula-for-brownian-motion-at-a-fixed-le.md)
 provides a related local-time construction for real Brownian motion, not by itself the boundary-local-time
-normalization or elastic process used here.
+normalization or elastic process used here. The characterization uses the strong Markov property and the source's
+resolvent computation.
 
 ## Sources
 
