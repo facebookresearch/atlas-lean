@@ -16,12 +16,16 @@ This is nonnegativity on complex **tangents**, not on all vectors and not strict
 
 ## Proof depends on
 
+
 - [A logarithmic plurisubharmonic barrier in boundary graph coordinates](logarithmic-barrier-in-boundary-graph-coordinates.md): for Levi-pseudoconvex boundary the barrier controls approach to the original boundary near each point. To obtain an exhaustion of the intersection with a small ball one must also control approach to the ball’s boundary.
 - [Hartogs pseudoconvexity is local at the boundary](hartogs-pseudoconvexity-is-local-at-the-boundary.md): local Hartogs pseudoconvexity at every boundary point implies the global property. Conversely a negative Levi direction yields, in boundary normal coordinates, analytic discs whose centers approach the boundary while their boundary circles remain relatively compact in the domain. This contradicts the disc criterion for a Hartogs-pseudoconvex domain.
+- [A plurisubharmonic exhaustion confines closed analytic discs](disc-compactness-from-exhaustion.md)
+- [Affine discs approach the boundary in the negative Levi model](discs-in-negative-levi-model.md)
+- [The logarithmic exhaustion of the complex unit ball](unit-ball-logarithmic-exhaustion.md)
 
 ## Expansion
 
-Attach the negative-Levi normal coordinates and disc criterion (Theorems 2.3.11 and 2.5.6), and the local exhaustion on the ball intersection at the end of the converse, distinguishing its artificial boundary from the original one.
+Attach the negative-Levi normal-coordinate reduction from Theorem 2.3.11: a negative value on a complex tangent for a defining function negative inside the domain yields the graph model used by the affine-disc lemma. The exhaustion-to-disc compactness implication of Theorem 2.5.6 then supplies the contradiction. For the converse, justify compactness of strict sublevels on the small-ball intersection by taking the maximum of the graph-coordinate barrier and the translated, rescaled ball exhaustion. The graph barrier controls approach to the original boundary, and the ball exhaustion controls approach to the artificial spherical boundary, including at their intersection.
 
 ## Sources
 
