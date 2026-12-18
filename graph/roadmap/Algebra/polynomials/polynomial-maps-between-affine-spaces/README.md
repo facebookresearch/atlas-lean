@@ -4,6 +4,10 @@
 
 - [Regular functions](regular-function.md)
 
+## Polynomial functions on a finite field
+
+- [Adjugates of linearized polynomials](adjugates-of-linearized-polynomials/README.md)
+
 ## Regular Function
 
 - [Jacobian matrix of a regular function](jacobian.md)
