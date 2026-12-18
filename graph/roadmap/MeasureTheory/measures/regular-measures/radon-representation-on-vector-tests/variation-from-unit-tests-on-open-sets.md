@@ -18,12 +18,13 @@ For any subset $A\subseteq\mathbb R^n$ put $\mu^*(A)=\inf\{V(U):A\subseteq U,\ U
 
 ## Proof depends on
 
+
 - [Smooth partitions of unity subordinate to a finite open cover](../../../../Analysis/distributions/test-function-partition-of-unity.md): split a unit vector test on an open cover of its compact support; each localized test still has norm at most one.
 - [Borel sets are Carathéodory measurable for a metric outer measure](../../../geometric-measure-theory/hausdorff-measure/borel-sets-and-metric-outer-measures/borel-le-caratheodory.md): tests with separated supports can be added without exceeding the unit bound. The resulting metric additivity of the outer measure yields Borel measurability.
-
-## Expansion
-
-Attach the verification of metric additivity and Borel regularity for the open-set envelope in steps (2–3) of Kinnunen’s Theorem 5.6.
+- [Outer measure from open-set unit tests](unit-test-envelope-outer-measure.md)
+- [Metric additivity of the unit-test envelope](metric-additivity-of-unit-test-envelope.md)
+- [Equal-mass open-intersection hull for the unit-test envelope](equal-mass-hull-for-unit-test-envelope.md)
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md)
 
 ## Sources
 
