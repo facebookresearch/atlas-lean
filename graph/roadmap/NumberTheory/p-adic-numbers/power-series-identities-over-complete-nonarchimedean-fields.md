@@ -52,10 +52,15 @@ Theorem 8.13 and Example 8.14).
 
 ## Expansion
 
-- Find a source for the formal-to-numerical substitution identity $(f \circ g)(x) = f(g(x))$ for power series over a complete non-archimedean field $K$ (Conrad, 2025, Section 8, p. 31, refers to F. Q. Gouvêa, *p-adic Numbers*, pp. 99–101, without proving a general theorem).
-- Find a source for the formal chain rule $(f \circ g)'(X) = (f' \circ g)(X) \cdot g'(X)$ for $f, g \in \mathbb{Q}[[X]]$ with $g(0) = 0$.
-- Find a source for the formal logarithmic-derivative identity $(\log(1 + g(X)))' = g'(X) / (1 + g(X))$ for $g \in \mathbb{Q}[[X]]$ with $g(0) = 0$.
-- Find a source for the uniqueness of $F(X) = \exp(X)$ as the solution of $F'(X) = F(X)$ with $F(0) = 1$ in $\mathbb{Q}[[X]]$.
+A good expansion has pages for the convergence criterion and rearrangements, for Cauchy products and the
+evaluation of products of power series, for substitution, and for the two formal identities, each citing a
+pinned source with locators besides those below.
+
+It also writes out these steps of its own proof:
+
+- the formal logarithmic derivative and the chain rule in $\mathbb{Q}[[X]]$, the coefficient recursion and the uniqueness of solutions of $F' = F$, $F(0) = 1$, for the formal identities.
+
+- Find a source for the substitution clause above: for $f = \sum_n a_n X^n$ and $g = \sum_{m \ge 1} b_m X^m$ in $K[[X]]$ and $x \in K$ with $b_m x^m \to 0$ and $\lvert a_n \rvert \rho^n \to 0$ for $\rho = \sup_m \lvert b_m x^m \rvert$, the series $f \circ g$ converges at $x$ and $(f \circ g)(x) = f(g(x))$ (Conrad, 2025, Section 8, p. 31, refers to F. Q. Gouvêa, *p-adic Numbers*, 2nd ed., pp. 99–101, without proving a general theorem).
 - Find a source for the formal power series identities $\exp(\log(1 + X)) = 1 + X$ and $\log(\exp(X)) = X$ in $\mathbb{Q}[[X]]$.
 
 ## Sources
