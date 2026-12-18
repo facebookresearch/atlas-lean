@@ -20,16 +20,18 @@ import MathlibExt.Computability.TuringMachine.Composition
 /-!
 # CONSISTENT 2-TERM DNF belongs to NP
 
-A certificate is a DNF formula `φ`, a list of terms, each a list of literals `(v, b)`. The check
+An instance gives the number `n` of variables and the positive and negative examples. A
+certificate is a DNF formula `φ`, a list of terms, each a list of literals `(v, b)`. The check
 `check i φ` asks that `φ` has at most two terms, that each literal names a variable below `n`,
-that every example has length `n`, that `φ` is true on every positive example and false on every
-negative example.
+that every example has length `n`, and that `φ` is true on every positive example and false on
+every negative example.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance with a
   consistent formula, and a well-formed instance with a consistent formula passes a short
-  certificate: the empty formula when there is no positive example, and otherwise the formula
-  whose terms list their literals over `x₀, …, x_{n-1}` once each. It has at most
-  `40 (|x| + 1)²` bits on an encoding `x` (`length_certificateOf_le_of_decode`).
+  certificate: the empty formula when there is no positive example, and otherwise the same
+  formula with the literals of each term listed once, in the order of their variables. The
+  certificate has at most `40 (|x| + 1)²` bits on an encoding `x`
+  (`length_certificateOf_le_of_decode`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
   it to `check`.
@@ -92,8 +94,8 @@ private theorem check_sound {i : ConsistentTwoTermDNFInstance} {φ : Certificate
     rw [(sat_iff x φ).2 hs] at h₁
     exact Bool.false_ne_true h₁.symm
 
-/-- The literals of a term that name one of the variables `x₀, …, x_{n-1}`, each listed once:
-at most two per variable. -/
+/-- The literals of a term that name a variable below `n`, each listed once, in the order of
+their variables: at most two per variable. -/
 private def canon (n : ℕ) (t : List (ℕ × Bool)) : List (ℕ × Bool) :=
   (List.range n).flatMap fun v => ([(v, true), (v, false)] : List (ℕ × Bool)).filter (· ∈ t)
 
@@ -136,8 +138,8 @@ private theorem sat_canon {n : ℕ} {φ : Certificate} (hφ : ∀ t ∈ φ, ∀ 
     exact ⟨t, ht, by rwa [termHolds_canon (hφ t ht)]⟩
 
 /-- The certificate of a consistent formula: the empty formula when there is no positive
-example, and otherwise the formula whose terms list their literals over `x₀, …, x_{n-1}` once
-each. -/
+example, and otherwise the same formula with the literals of each term listed once, in the order
+of their variables. -/
 private def certificateOf (i : ConsistentTwoTermDNFInstance) (φ : Certificate) : Certificate :=
   if i.2.1.isEmpty then [] else φ.map (canon i.1)
 
@@ -174,7 +176,7 @@ private theorem check_complete {i : ConsistentTwoTermDNFInstance} (hw : WellForm
 
 /-! ### The check on raw bit strings -/
 
-/-- A literal `l` holding on an example `X`, read on `delimit X ++ l`. -/
+/-- A literal `L` holding on an example `X`, read on `delimit X ++ L`. -/
 private def litRaw (X L : List Bool) : Bool :=
   (if frameLt (firstFrame L) X then (frameAt (firstFrame L) X).headD false else false) ==
     (afterFrame L).headD false
@@ -350,7 +352,7 @@ private theorem length_bitEncode_list_le {α : Type} [BitstringEncoding α] (k :
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
     omega
 
--- A literal over the variables `x₀, …, x_{n-1}` has an encoding of length at most `2 n + 2`.
+-- A literal that names a variable below `n` has an encoding of at most `2 n + 2` bits.
 private theorem length_bitEncode_lit_le {n : ℕ} {l : ℕ × Bool} (hl : l.1 < n) :
     (bitEncode l).length ≤ 2 * n + 2 := by
   obtain ⟨v, b⟩ := l
