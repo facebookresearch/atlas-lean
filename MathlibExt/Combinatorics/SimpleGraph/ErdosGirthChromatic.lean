@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Girth
+public import Mathlib.Combinatorics.SimpleGraph.Clique
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Combinatorics.Pigeonhole
@@ -858,21 +859,10 @@ Probabilistic existence of finite graphs with arbitrarily large girth and
 chromatic number.
 -/
 
-/--
-**Erdős's theorem on graphs of high girth and high chromatic number.** For all natural numbers
-$k$ and $g$ with $g \ge 3$, there is a finite simple graph $G$ that has a cycle, whose girth
-(the length of a shortest cycle) is at least $g$, and whose chromatic number is at least $k$.
-
-In particular, there are finite graphs of arbitrarily high girth and chromatic number.
-
-Source: P. Erdős, Graph theory and probability, Canad. J. Math. 11 (1959), 34–38, DOI
-10.4153/CJM-1959-003-9.
-
-Proves `Wanted` entry `erdos_high_girth_chromatic`.
--/
-theorem erdos_high_girth_chromatic (k g : ℕ) (hg : 3 ≤ g) :
+private theorem girth_independence_witness (k g : ℕ) (hg : 3 ≤ g) :
     ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V),
-      g ≤ G.girth ∧ (k : ℕ∞) ≤ G.chromaticNumber := by
+      g ≤ G.girth ∧ (k : ℕ∞) ≤ G.chromaticNumber ∧
+      ∀ A : Finset V, G.IsIndepSet (A : Set V) → k * A.card < Fintype.card V := by
   set k' := k.max 3 with hk'def
   have hk'1 : 1 ≤ k' := by rw [hk'def]; exact le_trans (by norm_num) (le_max_right _ _)
   have hk'3 : 3 ≤ k' := by rw [hk'def]; exact le_max_right _ _
@@ -979,10 +969,54 @@ theorem erdos_high_girth_chromatic (k g : ℕ) (hg : 3 ≤ g) :
       (Subtype.val : {v : Fin n // v ∉ ehgDeleted n g E} → Fin n)
       (SimpleGraph.fromEdgeSet (↑E : Set (Sym2 (Fin n))))).chromaticNumber :=
     le_trans (by exact_mod_cast kle) hchrom
-  exact ⟨{v : Fin n // v ∉ ehgDeleted n g E}, inferInstance, inferInstance,
+  refine ⟨{v : Fin n // v ∉ ehgDeleted n g E}, inferInstance, inferInstance,
     SimpleGraph.comap (Subtype.val : {v : Fin n // v ∉ ehgDeleted n g E} → Fin n)
       (SimpleGraph.fromEdgeSet (↑E : Set (Sym2 (Fin n)))),
-    hgirth_le, hchromK⟩
+    hgirth_le, hchromK, ?_⟩
+  intro A hind
+  have ha : A.card < t := by
+    by_contra! large
+    obtain ⟨B, sub, size⟩ := Finset.exists_subset_card_eq large
+    obtain ⟨x, hx, y, hy, edge⟩ := hnoindep B size
+    exact hind (sub hx) (sub hy) edge.ne edge
+  exact (Nat.mul_le_mul_right _ kle).trans_lt
+    ((Nat.mul_lt_mul_of_pos_left ha (by omega : 0 < k')).trans_le hBle)
+
+/--
+**Erdős's theorem on graphs of high girth and high chromatic number.** For all natural numbers
+$k$ and $g$ with $g \ge 3$, there is a finite simple graph $G$ that has a cycle, whose girth
+(the length of a shortest cycle) is at least $g$, and whose chromatic number is at least $k$.
+
+In particular, there are finite graphs of arbitrarily high girth and chromatic number.
+
+Source: P. Erdős, Graph theory and probability, Canad. J. Math. 11 (1959), 34–38, DOI
+10.4153/CJM-1959-003-9.
+
+Proves `Wanted` entry `erdos_high_girth_chromatic`.
+-/
+theorem erdos_high_girth_chromatic (k g : ℕ) (hg : 3 ≤ g) :
+    ∃ (V : Type) (_ : Fintype V) (_ : DecidableEq V) (G : SimpleGraph V),
+      g ≤ G.girth ∧ (k : ℕ∞) ≤ G.chromaticNumber := by
+  obtain ⟨V, fV, dV, G, girth, chrom, _⟩ := girth_independence_witness k g hg
+  exact ⟨V, fV, dV, G, girth, chrom⟩
+
+/-- **Triangle-free graphs with arbitrarily small independence ratio.**
+For every natural $k$ there is a nonempty finite triangle-free graph in which every
+independent set has size strictly less than the number of vertices divided by $k$ when
+$k>0$. Equivalently, $k|A|<|V|$ for every independent set $A$, including when $k=0$.
+
+Source: N. Alon, [*Triangle-free graphs of diameter 2*, proof of Fact 1.4, p. 3](https://web.math.princeton.edu/~nalon/PDFS/remark1901.pdf#page=3),
+recalls the Ramsey bound of Bohman–Keevash and Fiz Pontiveros–Griffiths–Morris, sharpening
+Kim’s earlier constant. Their bound $O(\sqrt{n\log n})$ for the independence number implies
+the stated ratio bound. -/
+theorem exists_triangleFree_independence_ratio (k : ℕ) :
+    ∃ (W : Type) (_ : Fintype W) (F : SimpleGraph W), F.CliqueFree 3 ∧
+      ∀ A : Finset W, F.IsIndepSet (A : Set W) → k * A.card < Fintype.card W := by
+  obtain ⟨W, fW, _, F, hgirth, _, independent⟩ := girth_independence_witness k 4 (by decide)
+  refine ⟨W, fW, F, ?_, independent⟩
+  intro s clique
+  obtain ⟨_, p, cyc, len⟩ := SimpleGraph.is3Clique_iff_exists_cycle_length_three.mp ⟨s, clique⟩
+  have := cyc.girth_le_length; omega
 
 end MathlibExt.Combinatorics.SimpleGraph.ErdosGirthChromaticWanted
 end
