@@ -215,7 +215,8 @@ $\pi_i = w_i / \sum_k w_k$: $\pi_i p_{ij} = \pi_j p_{ji}$.
 Source: B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela, J. Kolodny,
 D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and reducers of
 fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
-https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Eq. (1) with $n = 1$. -/
+https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Eq. (1) with $n = 1$
+(not read; unverified). -/
 theorem statDist_mul_transProb_comm (hsymm : W.IsSymm) (hpos : ∀ i, 0 < vertexWeight W i)
     (i j : Fin N) : statDist W i * transProb W i j = statDist W j * transProb W j i := by
   rw [statDist_mul_transProb hpos, statDist_mul_transProb hpos, hsymm.apply i j]
@@ -414,7 +415,8 @@ $\pi_i = w_i / \sum_j w_j$ and $w_i = \sum_j w_{ij}$.
 Source: derived here. B. Allen, C. Sample, R. Jencks, J. Withers, P. Steinhagen, L. Brizuela,
 J. Kolodny, D. Parke, G. Lippner and Y. A. Dementieva, "Transient amplifiers of selection and
 reducers of fixation for death-Birth updating on graphs", PLoS Comput. Biol. 16 (2020) e1007529,
-https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Section 2.1, give $N \pi_i$ as the
+https://doi.org/10.1371/journal.pcbi.1007529, S1 Appendix, Section 2.1 (not read; unverified),
+give $N \pi_i$ as the
 reproductive value of vertex $i$. -/
 theorem fixationProbFrom_one (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (hsymm : W.IsSymm)
     (hconn : (SimpleGraph.fromRel fun i j => 0 < W i j).Connected) (S : Finset (Fin N)) :
@@ -563,6 +565,14 @@ private theorem sum_sum_mul_pairDiff {p : Fin N → ℝ} (hp : ∑ u, p u = 1) (
   simp only [h, sum_add_distrib, sum_sub_distrib, ← mul_sum, ← sum_mul, hsq, hp]
   ring
 
+/-- Regrouping a double sum against the pair weights `c_ij = ∑_v π_v p_vi p_vj`:
+`∑_i ∑_j c_ij f_ij = ∑_v π_v ∑_i ∑_j p_vi p_vj f_ij` for every `f`. -/
+private theorem sum_sum_pairWeight_mul (f : Fin N → Fin N → ℝ) :
+    ∑ i, ∑ j, pairWeight W i j * f i j =
+      ∑ v, statDist W v * ∑ i, ∑ j, transProb W v i * transProb W v j * f i j := by
+  simp only [pairWeight, sum_mul, mul_sum, mul_assoc]
+  exact Finset.sum_comm_cycle
+
 -- The drift: `∑_T P'(S, T) φ(T) = (2N)⁻¹ ∑_i ∑_j c_ij (x_i - x_j)²`.
 private theorem sum_transitionDeriv_mul_phi (hsymm : W.IsSymm)
     (hpos : ∀ i, 0 < vertexWeight W i) (S : Finset (Fin N)) :
@@ -587,17 +597,7 @@ private theorem sum_transitionDeriv_mul_phi (hsymm : W.IsSymm)
     ring
   simp only [hv]
   -- the pair form
-  have hpair : ∑ i, ∑ j, pairWeight W i j * pairDiff S i j =
-      ∑ v, statDist W v * ∑ i, ∑ j, transProb W v i * transProb W v j * pairDiff S i j := by
-    simp only [pairWeight, sum_mul, mul_sum]
-    calc ∑ i, ∑ j, ∑ v, statDist W v * transProb W v i * transProb W v j * pairDiff S i j
-        = ∑ i, ∑ v, ∑ j, statDist W v * transProb W v i * transProb W v j * pairDiff S i j :=
-          sum_congr rfl fun i _ => sum_comm
-      _ = ∑ v, ∑ i, ∑ j, statDist W v * transProb W v i * transProb W v j * pairDiff S i j :=
-          sum_comm
-      _ = _ := sum_congr rfl fun v _ => sum_congr rfl fun i _ => sum_congr rfl fun j _ => by
-          ring
-  rw [hpair]
+  rw [sum_sum_pairWeight_mul (pairDiff S)]
   simp only [sum_sum_mul_pairDiff (sum_transProb (hpos _))]
   rw [mul_sum, mul_sum]
   refine sum_congr rfl fun v _ => ?_
@@ -992,17 +992,8 @@ theorem isBigO_fixationProb_sub_sub (hN : 2 ≤ N) (hW : ∀ i j, 0 ≤ W i j) (
       refine sum_congr rfl fun i _ => ?_
       rw [sum_comm]
       exact sum_congr rfl fun j _ => sum_congr rfl fun v _ => by ring
-    have h2 : ∑ i, ∑ j, pairWeight W i j * τ i j =
-        ∑ v, statDist W v * ∑ i, ∑ j, transProb W v i * transProb W v j * τ i j := by
-      simp only [pairWeight, sum_mul, mul_sum]
-      calc ∑ i, ∑ j, ∑ v, statDist W v * transProb W v i * transProb W v j * τ i j
-          = ∑ i, ∑ v, ∑ j, statDist W v * transProb W v i * transProb W v j * τ i j :=
-            sum_congr rfl fun i _ => sum_comm
-        _ = ∑ v, ∑ i, ∑ j, statDist W v * transProb W v i * transProb W v j * τ i j :=
-            sum_comm
-        _ = _ := sum_congr rfl fun v _ => sum_congr rfl fun i _ => sum_congr rfl fun j _ => by
-            ring
-    rw [h1, hητ, h2, sum_statDist_mul_sum_sum_transProb_mul hN hW hsymm hloop hconn hτ]
+    rw [h1, hητ, sum_sum_pairWeight_mul τ,
+      sum_statDist_mul_sum_sum_transProb_mul hN hW hsymm hloop hconn hτ]
     field_simp
   refine havg.congr_left fun t => ?_
   rw [fixationProb_one hN hW hsymm hconn, hcoef]
@@ -1059,7 +1050,8 @@ private theorem isBigO_completeFixationSmooth (hN : 2 ≤ N) :
   field_simp
 
 /-- **Coalescence-time formula for weak-selection fixation under death-Birth updating**
-(Allen et al. 2020, Eqs. (4)–(10)). Let $G$ be a connected weighted undirected graph on
+(Allen et al. 2020, Eqs. (4)–(10)) (not read; unverified).
+Let $G$ be a connected weighted undirected graph on
 $N \ge 2$ vertices with symmetric nonnegative weights and no self-loops, and let $\tau$ solve the
 coalescence-time equations. Then with $r = 1 + \delta$, the death-Birth fixation probability
 $\rho_G$ of a uniformly placed single mutant satisfies

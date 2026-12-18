@@ -876,7 +876,7 @@ private theorem lyapunovRange_eq_image_subtype {α : Type*} [MeasurableSpace α]
 /-- N11b: closedness transfers from the subspace range to the ambient range. -/
 private theorem lyapunovRange_isClosed_of_subtype_isClosed {α : Type*} [MeasurableSpace α]
     {μ : Measure α} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [FiniteDimensional ℝ E] (W : Submodule ℝ E) [FiniteDimensional ℝ ↥W]
+    (W : Submodule ℝ E) [FiniteDimensional ℝ ↥W]
     {fW : α → W} (hclosed : IsClosed (lyapunovRange (μ := μ) (f := fW))) :
     IsClosed (W.subtypeL '' lyapunovRange (μ := μ) (f := fW)) := by
   have hWclosed : IsClosed (W : Set E) := W.isClosed_of_finiteDimensional
@@ -887,7 +887,7 @@ private theorem lyapunovRange_isClosed_of_subtype_isClosed {α : Type*} [Measura
 
 /-- N14: if the range has empty interior, a nonzero dual functional vanishes a.e. on `f`. -/
 private theorem exists_dual_ae_zero_of_interior_eq_empty {α : Type*} [MeasurableSpace α]
-    {μ : Measure α} [IsFiniteMeasure μ]
+    {μ : Measure α}
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (f : α → E) (hf : Integrable f μ)
     (hconv : Convex ℝ (lyapunovRange (μ := μ) (f := f)))

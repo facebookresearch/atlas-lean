@@ -76,9 +76,6 @@ def stateAt (T : Tree X δ) (x : X) (k : ℕ) : X := T.next^[k] x
 
 @[simp] theorem stateAt_zero (T : Tree X δ) (x : X) : T.stateAt x 0 = x := rfl
 
-theorem stateAt_succ (T : Tree X δ) (x : X) (k : ℕ) :
-    T.stateAt x (k + 1) = T.next (T.stateAt x k) := Function.iterate_succ_apply' ..
-
 /-- The states returning `s` are the preimage of its singleton under the return map. -/
 def region (T : Tree X δ) (s : Status) : Set X := T.status ⁻¹' {s}
 

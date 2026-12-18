@@ -76,7 +76,7 @@ every $z \in Z$. Write $q(z)$ and $r(z)$ for their real masses. Then the canonic
 divergence equals the native formula:
 $\mathrm{KL}(Q \parallel R) = \mathrm{ofReal}(\sum_z q(z)(\log q(z) - \log r(z)))$,
 in nats, hence finite. This reuses `InformationTheory.toReal_klDiv_toMeasure`. -/
-theorem klDiv_toMeasure_eq_ofReal_kl {Z : Type*} [Fintype Z] [Nonempty Z]
+theorem klDiv_toMeasure_eq_ofReal_kl {Z : Type*} [Fintype Z]
     [MeasurableSpace Z] [MeasurableSingletonClass Z]
     (Q R : PMF Z) (hQ : ∀ z, Q z ≠ 0) (hR : ∀ z, R z ≠ 0) :
     InformationTheory.klDiv Q.toMeasure R.toMeasure =

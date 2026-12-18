@@ -1288,7 +1288,7 @@ private def votes {α : Type} {n : ℕ} (test : α → Bool) (r : Fin n → α) 
   (Finset.univ.filter fun i => test (r i) = true).card
 
 -- The exponential moment with base 2 factors over the independent trials.
-private theorem tail {α : Type} [Fintype α] [Nonempty α] (test : α → Bool) (m : ℕ)
+private theorem tail {α : Type} [Fintype α] (test : α → Bool) (m : ℕ)
     (h : 3 * {a | test a = true}.ncard ≤ Fintype.card α) :
     2 ^ m * {r : Fin (12 * m) → α | 6 * m ≤ votes test r}.ncard ≤
       Fintype.card α ^ (12 * m) := by
@@ -1509,7 +1509,7 @@ private theorem amplified_sound (R : Verifier) (x w : List Bool) (m q : ℕ)
   intro r hr
   exact ((accept_iff_votes R x w m s r).1.mp hr).le
 
-private theorem union_sound {Ω : Type} [Finite Ω] (q N : ℕ) (A : List Bool → Set Ω)
+private theorem union_sound {Ω : Type} (q N : ℕ) (A : List Bool → Set Ω)
     (h : ∀ w, w.length ≤ q → 2 ^ (q + 3) * (A w).ncard ≤ N) :
     3 * {r | ∃ w : List Bool, w.length ≤ q ∧ r ∈ A w}.ncard ≤ N := by
   classical

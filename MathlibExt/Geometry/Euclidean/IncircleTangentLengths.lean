@@ -42,6 +42,16 @@ private theorem tangentDistances_eq (t : Triangle ℝ P) {i j k : Fin 3}
   exact (t.isTangentAt_insphere_touchpoint j).dist_eq_of_mem_of_mem
     (t.isTangentAt_insphere_touchpoint k) (hm hij) (hm hik)
 
+/-- In a triangle `t` with pairwise distinct indices `i`, `j`, `k`, the side length from
+vertex `i` to vertex `j` is the distance from `i` to the incircle touchpoint opposite `j` plus
+the distance from `j` to the incircle touchpoint opposite `k`. -/
+private theorem dist_touchpoint_add_dist_touchpoint (t : Triangle ℝ P) {i j k : Fin 3}
+    (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
+    dist (t.points i) (t.touchpoint ∅ j) + dist (t.points j) (t.touchpoint ∅ k) =
+      dist (t.points i) (t.points j) := by
+  rw [tangentDistances_eq t hij hik, dist_comm (t.points j) (t.touchpoint ∅ k)]
+  exact (t.sbtw_touchpoint_empty hik hij hjk.symm).wbtw.dist_add_dist
+
 /-- **Tangent lengths of the incircle.** In a nondegenerate triangle `t`, the length of the
 segment from vertex `i` to the incircle touchpoint on the side opposite `j`, for `i ≠ j`, is
 the semiperimeter minus the length of the side opposite `i`. The index of a touchpoint names
@@ -57,24 +67,12 @@ public theorem dist_touchpoint_eq_semiperimeter_sub (t : Triangle ℝ P) (i j : 
   let a := dist (t.points 1) (t.points 2)
   let b := dist (t.points 2) (t.points 0)
   let c := dist (t.points 0) (t.points 1)
-  have h₀ : y + z = a := by
-    dsimp only [y, z, a]
-    rw [tangentDistances_eq t (show (1 : Fin 3) ≠ 2 by decide) (by decide : (1 : Fin 3) ≠ 0),
-      dist_comm (t.points 2) (t.touchpoint ∅ 0)]
-    exact (t.sbtw_touchpoint_empty (i₁ := 1) (i₂ := 0) (i₃ := 2)
-      (by decide) (by decide) (by decide)).wbtw.dist_add_dist
-  have h₁ : z + x = b := by
-    dsimp only [z, x, b]
-    rw [tangentDistances_eq t (show (2 : Fin 3) ≠ 0 by decide) (by decide : (2 : Fin 3) ≠ 1),
-      dist_comm (t.points 0) (t.touchpoint ∅ 1)]
-    exact (t.sbtw_touchpoint_empty (i₁ := 2) (i₂ := 1) (i₃ := 0)
-      (by decide) (by decide) (by decide)).wbtw.dist_add_dist
-  have h₂ : x + y = c := by
-    dsimp only [x, y, c]
-    rw [tangentDistances_eq t (show (0 : Fin 3) ≠ 1 by decide) (by decide : (0 : Fin 3) ≠ 2),
-      dist_comm (t.points 1) (t.touchpoint ∅ 2)]
-    exact (t.sbtw_touchpoint_empty (i₁ := 0) (i₂ := 2) (i₃ := 1)
-      (by decide) (by decide) (by decide)).wbtw.dist_add_dist
+  have h₀ : y + z = a := dist_touchpoint_add_dist_touchpoint t (i := 1) (j := 2) (k := 0)
+    (by decide) (by decide) (by decide)
+  have h₁ : z + x = b := dist_touchpoint_add_dist_touchpoint t (i := 2) (j := 0) (k := 1)
+    (by decide) (by decide) (by decide)
+  have h₂ : x + y = c := dist_touchpoint_add_dist_touchpoint t (i := 0) (j := 1) (k := 2)
+    (by decide) (by decide) (by decide)
   have hi : ∀ k : Fin 3, k ≠ k + 1 := by decide
   rw [tangentDistances_eq t hij (hi i), Fin.sum_univ_three]
   fin_cases i

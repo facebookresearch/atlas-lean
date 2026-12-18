@@ -77,10 +77,13 @@ lemma labelEmbedding_fill {p : β → Option α} {r : β ↪ α} (h : Compatible
   ext j
   by_cases he : j = i
   · subst j
-    rw [swapImage_self]
+    rw [show swapImage (labelEmbedding p r h) i (Sum.inl (r i)) i = Sum.inl (r i) from
+      Equiv.swap_apply_left _ _]
     change label (fill p r i) i = _
     simp only [label, fill, update_self, Option.elim_some]
-  · rw [swapImage_other _ _ _ _ he (fresh_label h hi)]
+  · rw [show swapImage (labelEmbedding p r h) i (Sum.inl (r i)) j = labelEmbedding p r h j from
+      Equiv.swap_apply_of_ne_of_ne (fun h' => he ((labelEmbedding p r h).injective h'))
+        (fun h' => fresh_label h hi ⟨j, h'⟩)]
     change label (fill p r i) j = label p j
     simp only [label,fill,update_of_ne he]
 

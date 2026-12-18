@@ -286,7 +286,7 @@ example (e' : ℕ → Node 2) (v : WithBot ℝ) : dyadic.SOOSweep idIco 3 e' 2 3
 
 example (e' : ℕ → Node 2) (v : WithBot ℝ) {j : ℕ} (hs : dyadic.SOOSweep idIco 3 e' 2 3 2 v j) :
     j = 3 :=
-  hs.eq_of_budget
+  le_antisymm hs.le_budget hs.le
 
 /-- With budget `1`, there is no sweep at time `2`, past the budget, not even past its range of
 depths: `done`, like every constructor but `stop`, needs a time below the budget. -/

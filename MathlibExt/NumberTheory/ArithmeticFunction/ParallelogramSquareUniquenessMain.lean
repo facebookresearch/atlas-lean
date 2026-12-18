@@ -63,6 +63,35 @@ private theorem scaled_parallelogram (s m n : ℕ) (hs : 0 < s) (hn : 0 < n) (hm
     hpar (s * m) (s * n) (Nat.mul_pos hs hn) (Nat.mul_lt_mul_of_pos_left hm hs)
 
 include hf hpar in
+/-- For a multiplicative `f` satisfying the parallelogram identity and every `j`, the identities
+at `(3, 2)` and `(3, 1)` scaled by `2 ^ j`, with the odd factors split off by multiplicativity:
+`f(2^(2j)) f(13) + f(2^(2j)) f(5) = 2 f(2^(2j)) f(9) + 2 f(2^(2j+2))` and
+`f(2^(2j+1)) f(5) + f(2^(2j+3)) = 2 f(2^(2j)) f(9) + 2 f(2^(2j))`. -/
+private theorem two_pow_scaled_parallelogram (j : ℕ) :
+    f (2 ^ (2 * j)) * f 13 + f (2 ^ (2 * j)) * f 5 =
+        2 * (f (2 ^ (2 * j)) * f 9) + 2 * f (2 ^ (2 * j + 2)) ∧
+      f (2 ^ (2 * j + 1)) * f 5 + f (2 ^ (2 * j + 3)) =
+        2 * (f (2 ^ (2 * j)) * f 9) + 2 * f (2 ^ (2 * j)) := by
+  let d : ℕ := 2 ^ (2 * j)
+  have hd : (2 ^ j : ℕ) ^ 2 = d := by rw [← pow_mul, Nat.mul_comm j]
+  have hmul (i : ℕ) : d * 2 ^ i = 2 ^ (2 * j + i) := (pow_add _ _ _).symm
+  have hcop {a : ℕ} (ha : Odd a) : d.Coprime a :=
+    (Nat.coprime_two_left.mpr ha).pow_left _
+  have he := scaled_parallelogram hpar (2 ^ j) 3 2 (by positivity) (by decide) (by decide)
+  rw [hd] at he
+  change f (d * 13) + f (d * 5) = 2 * f (d * 9) + 2 * f (d * 2 ^ 2) at he
+  rw [hf.map_mul_of_coprime (hcop (by decide : Odd 13)),
+    hf.map_mul_of_coprime (hcop (by decide : Odd 5)),
+    hf.map_mul_of_coprime (hcop (by decide : Odd 9)), hmul] at he
+  have ho := scaled_parallelogram hpar (2 ^ j) 3 1 (by positivity) (by decide) (by decide)
+  rw [hd] at ho
+  change f (d * (2 ^ 1 * 5)) + f (d * 2 ^ 3) = 2 * f (d * 9) + 2 * f (d * 1) at ho
+  rw [← mul_assoc, hmul, hmul, hf.map_mul_of_coprime
+    ((Nat.coprime_two_left.mpr (by decide : Odd 5)).pow_left _),
+    hf.map_mul_of_coprime (hcop (by decide : Odd 9)), mul_one] at ho
+  exact ⟨he, ho⟩
+
+include hf hpar in
 private theorem two_pow_values (h2 : f 2 = 4) (h4 : f 4 = 16) (h8 : f 8 = 64) :
     ∀ r : ℕ, f (2 ^ r) = (2 : ℂ) ^ (2 * r) := by
   have e32 : f 13 + f 5 = 2 * f 9 + 2 * f 4 := hpar 3 2 (by decide) (by decide)
@@ -76,44 +105,37 @@ private theorem two_pow_values (h2 : f 2 = 4) (h4 : f 4 = 16) (h8 : f 8 = 64) :
     induction k with
     | zero => norm_num [hf.map_one, h2]
     | succ k ih =>
-      let d : ℕ := 2 ^ (2 * k)
-      have hd : (2 ^ k : ℕ) ^ 2 = d := by rw [← pow_mul, Nat.mul_comm k]
-      have hmul (i : ℕ) : d * 2 ^ i = 2 ^ (2 * k + i) := (pow_add _ _ _).symm
-      have hcop {a : ℕ} (ha : Odd a) : d.Coprime a :=
-        (Nat.coprime_two_left.mpr ha).pow_left _
-      have he := scaled_parallelogram hpar (2 ^ k) 3 2 (by positivity) (by decide) (by decide)
-      rw [hd] at he
-      change f (d * 13) + f (d * 5) = 2 * f (d * 9) + 2 * f (d * 2 ^ 2) at he
-      rw [hf.map_mul_of_coprime (hcop (by decide : Odd 13)),
-        hf.map_mul_of_coprime (hcop (by decide : Odd 5)),
-        hf.map_mul_of_coprime (hcop (by decide : Odd 9)), hmul] at he
-      have ho := scaled_parallelogram hpar (2 ^ k) 3 1 (by positivity) (by decide) (by decide)
-      rw [hd] at ho
-      change f (d * (2 ^ 1 * 5)) + f (d * 2 ^ 3) = 2 * f (d * 9) + 2 * f (d * 1) at ho
-      rw [← mul_assoc, hmul, hmul, hf.map_mul_of_coprime
-        ((Nat.coprime_two_left.mpr (by decide : Odd 5)).pow_left _),
-        hf.map_mul_of_coprime (hcop (by decide : Odd 9)), mul_one] at ho
-      have hsucc : f (2 ^ (2 * k + 1)) = 4 * f d := by
-        rw [ih.2, show f d = _ from ih.1, Nat.mul_add, pow_add]
+      obtain ⟨he, ho⟩ := two_pow_scaled_parallelogram hf hpar k
+      have hsucc : f (2 ^ (2 * k + 1)) = 4 * f (2 ^ (2 * k)) := by
+        rw [ih.2, ih.1, Nat.mul_add, pow_add]
         norm_num [mul_comm]
       rw [hsucc] at ho
       constructor
       · rw [show 2 * (k + 1) = 2 * k + 2 by omega,
           show 2 * (2 * k + 2) = 2 * (2 * k) + 4 by omega,
           pow_add (2 : ℂ) (2 * (2 * k)) 4, ← ih.1]
-        change f (2 ^ (2 * k + 2)) = f d * (2 : ℂ) ^ 4
-        linear_combination (f d * e32 - he) / 2
+        linear_combination (f (2 ^ (2 * k)) * e32 - he) / 2
       · rw [show 2 * (k + 1) + 1 = 2 * k + 3 by omega,
           show 2 * (2 * k + 3) = 2 * (2 * k) + 6 by omega,
           pow_add (2 : ℂ) (2 * (2 * k)) 6, ← ih.1]
-        change f (2 ^ (2 * k + 3)) = f d * (2 : ℂ) ^ 6
-        linear_combination ho - f d * e31
+        linear_combination ho - f (2 ^ (2 * k)) * e31
   intro r
   rcases Nat.even_or_odd r with ⟨k, hk⟩ | ⟨k, hk⟩
   · rw [show r = 2 * k by omega]
     exact (hpairs k).1
   · rw [hk]
     exact (hpairs k).2
+
+-- Scaling the (3, 1) identity by 3 determines f(81) without assuming complete multiplicativity.
+include hf hpar in
+private theorem zero_three_four : f 81 = f 9 ^ 2 := by
+  have e31 : f 10 + f 8 = 2 * f 9 + 2 * f 1 := hpar 3 1 (by decide) (by decide)
+  rw [hf.map_one] at e31
+  have e93 : f 90 + f 72 = 2 * f 81 + 2 * f 9 := hpar 9 3 (by decide) (by decide)
+  rw [show 90 = 9 * 10 by decide, show 72 = 9 * 8 by decide,
+    hf.map_mul_of_coprime (by decide : Nat.Coprime 9 10),
+    hf.map_mul_of_coprime (by decide : Nat.Coprime 9 8)] at e93
+  linear_combination (f 9 * e31 - e93) / 2
 
 end
 
@@ -234,17 +256,11 @@ private theorem small_values_of_four_ne_zero {f : ArithmeticFunction ℂ} (hf : 
   have h50 : f 50 = f 2 * f 25 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 25)
   have h63 : f 63 = f 9 * f 7 := hf.map_mul_of_coprime (by decide : Nat.Coprime 9 7)
   have h65 : f 65 = f 5 * f 13 := hf.map_mul_of_coprime (by decide : Nat.Coprime 5 13)
-  have h72 : f 72 = f 8 * f 9 := hf.map_mul_of_coprime (by decide : Nat.Coprime 8 9)
   have h74 : f 74 = f 2 * f 37 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 37)
   have h77 : f 77 = f 7 * f 11 := hf.map_mul_of_coprime (by decide : Nat.Coprime 7 11)
   have h80 : f 80 = f 16 * f 5 := hf.map_mul_of_coprime (by decide : Nat.Coprime 16 5)
   have h82 : f 82 = f 2 * f 41 := hf.map_mul_of_coprime (by decide : Nat.Coprime 2 41)
   have h85 : f 85 = f 5 * f 17 := hf.map_mul_of_coprime (by decide : Nat.Coprime 5 17)
-  have h90 : f 90 = f 2 * f 9 * f 5 := by
-    calc
-      f 90 = f 18 * f 5 := hf.map_mul_of_coprime (by decide : Nat.Coprime 18 5)
-      _ = f 2 * f 9 * f 5 := by rw [show f 18 = f 2 * f 9 from
-        hf.map_mul_of_coprime (by decide : Nat.Coprime 2 9)]
   have h96 : f 96 = f 32 * f 3 := hf.map_mul_of_coprime (by decide : Nat.Coprime 32 3)
   have h100 : f 100 = f 4 * f 25 := hf.map_mul_of_coprime (by decide : Nat.Coprime 4 25)
   have h104 : f 104 = f 8 * f 13 := hf.map_mul_of_coprime (by decide : Nat.Coprime 8 13)
@@ -305,9 +321,6 @@ private theorem small_values_of_four_ne_zero {f : ArithmeticFunction ℂ} (hf : 
   have e92 : f 5 * f 17 + f 7 * f 11 = 2 * f 81 + 2 * f 4 := by
     have e : f 85 + f 77 = 2 * f 81 + 2 * f 4 := hpar 9 2 (by decide) (by decide)
     simpa only [h85, h77] using e
-  have e93 : f 2 * f 9 * f 5 + f 8 * f 9 = 2 * f 81 + 2 * f 9 := by
-    have e : f 90 + f 72 = 2 * f 81 + 2 * f 9 := hpar 9 3 (by decide) (by decide)
-    simpa only [h90, h72] using e
   have e97 : f 2 * f 5 * f 13 + f 32 = 2 * f 81 + 2 * f 49 := by
     have e : f 130 + f 32 = 2 * f 81 + 2 * f 49 := hpar 9 7 (by decide) (by decide)
     simpa only [h130] using e
@@ -330,10 +343,7 @@ private theorem small_values_of_four_ne_zero {f : ArithmeticFunction ℂ} (hf : 
     linear_combination -e / 2
   have v8 : f 8 = -f 2 * f 5 + 2 * f 9 + 2 := by
     linear_combination e31
-  have v81 : f 81 = f 9 ^ 2 := by
-    have e := e93
-    rw [v8] at e
-    linear_combination -e / 2
+  have v81 : f 81 = f 9 ^ 2 := zero_three_four hf hpar
   have v13 : f 13 = 2 * f 4 - f 5 + 2 * f 9 := by
     linear_combination e32
   have v17 : f 17 = 2 * f 4 ^ 2 - 2 * f 4 * f 5 + f 5 ^ 2 - 2 * f 5 + 2 := by
@@ -760,32 +770,13 @@ public theorem parallelogram_multiplicative_two_pow (f : ArithmeticFunction ℂ)
       induction k with
       | zero => exact ⟨h4, h8⟩
       | succ k ih =>
-        let d : ℕ := 2 ^ (2 * k + 2)
-        have hd : (2 ^ (k + 1) : ℕ) ^ 2 = d := by
-          rw [← pow_mul, show (k + 1) * 2 = 2 * k + 2 by omega]
-        have hmul (i : ℕ) : d * 2 ^ i = 2 ^ (2 * k + 2 + i) := (pow_add _ _ _).symm
-        have hzero {a : ℕ} (ha : Odd a) : f (d * a) = 0 := by
-          rw [hf.map_mul_of_coprime ((Nat.coprime_two_left.mpr ha).pow_left _),
-            show f d = 0 from ih.1, zero_mul]
-        have h1 : d * 2 = 2 ^ (2 * k + 3) := hmul 1
-        have he := scaled_parallelogram hpar (2 ^ (k + 1)) 3 2 (by positivity)
-          (by decide) (by decide)
-        rw [hd] at he
-        change f (d * 13) + f (d * 5) = 2 * f (d * 9) + 2 * f (d * 2 ^ 2) at he
-        rw [hzero (by decide : Odd 13), hzero (by decide : Odd 5), hzero (by decide : Odd 9),
-          hmul] at he
-        have ho := scaled_parallelogram hpar (2 ^ (k + 1)) 3 1 (by positivity)
-          (by decide) (by decide)
-        rw [hd] at ho
-        change f (d * (2 * 5)) + f (d * 2 ^ 3) = 2 * f (d * 9) + 2 * f (d * 1) at ho
-        rw [← mul_assoc, h1, hmul, hf.map_mul_of_coprime
-          ((Nat.coprime_two_left.mpr (by decide : Odd 5)).pow_left _), ih.2,
-          hzero (by decide : Odd 9), mul_one, show f d = 0 from ih.1] at ho
+        obtain ⟨he, ho⟩ := two_pow_scaled_parallelogram hf hpar (k + 1)
+        rw [show 2 * (k + 1) = 2 * k + 2 by omega] at he ho ⊢
+        rw [show 2 * k + 2 + 1 = 2 * k + 3 by omega, ih.1, ih.2] at ho
+        rw [ih.1] at he
         constructor
-        · rw [show 2 * (k + 1) + 2 = 2 * k + 2 + 2 by omega]
-          linear_combination -he / 2
-        · rw [show 2 * (k + 1) + 3 = 2 * k + 2 + 3 by omega]
-          linear_combination ho
+        · linear_combination -he / 2
+        · linear_combination ho
     intro r hr
     rcases Nat.even_or_odd r with ⟨k, hk⟩ | ⟨k, hk⟩
     · rw [show r = 2 * (k - 1) + 2 by omega]
@@ -801,17 +792,6 @@ section
 variable {f : ArithmeticFunction ℂ} (hf : f.IsMultiplicative)
 variable (hpar : ∀ m n : ℕ, 0 < n → n < m →
   f (m ^ 2 + n ^ 2) + f (m ^ 2 - n ^ 2) = 2 * f (m ^ 2) + 2 * f (n ^ 2))
-
--- Scaling the (3, 1) identity by 3 determines f(81) without assuming complete multiplicativity.
-include hf hpar in
-private theorem zero_three_four : f 81 = f 9 ^ 2 := by
-  have e31 : f 10 + f 8 = 2 * f 9 + 2 * f 1 := hpar 3 1 (by decide) (by decide)
-  rw [hf.map_one] at e31
-  have e93 : f 90 + f 72 = 2 * f 81 + 2 * f 9 := hpar 9 3 (by decide) (by decide)
-  rw [show 90 = 9 * 10 by decide, show 72 = 9 * 8 by decide,
-    hf.map_mul_of_coprime (by decide : Nat.Coprime 9 10),
-    hf.map_mul_of_coprime (by decide : Nat.Coprime 9 8)] at e93
-  linear_combination (f 9 * e31 - e93) / 2
 
 -- Derive the needed entries from Park's small-value table before eliminating f(2) and f(3).
 include hf hpar in
