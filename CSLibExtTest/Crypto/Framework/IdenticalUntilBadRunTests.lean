@@ -19,7 +19,8 @@ random answer and stays good, while query `false` enters the bad state with prob
 after entering, the bad state. The tests check the empty-bad boundary, that this difference
 on entry is allowed, that one query attains the bad-probability bound, the branch masses of
 an adaptive two-query run whose second query is the first random answer, bad-start
-absorption, and that clearing the bad flag is rejected.
+absorption, that clearing the bad flag is rejected, and that a program whose fair private coin
+chooses its query attains the bound of `fundamentalLemmaGamePlaying` too.
 -/
 
 namespace Cslib.Crypto.FrameworkTests.IdenticalUntilBadRun
@@ -187,5 +188,75 @@ example : ¬ IdenticalUntilBad badStates leftHandler resetHandler ∧
     simp [resetHandler, PMF.pure_apply] at hreset
   · rw [run_oneQuery]
     simp [resetHandler]
+
+/-- A program whose private coin chooses its one query and which outputs the answer. -/
+private def coinQuery (r : Bool) : OracleComp Bool Bool Bool :=
+  OracleComp.query r fun a => .pure a
+
+private theorem run_coinQuery (H : Bool → Bool → PMF (Bool × Bool)) (s r : Bool) :
+    runState H (coinQuery r) s = (H s r).bind fun p => PMF.pure (p.1, p.2) := rfl
+
+private theorem left_mass_coinQuery :
+    runCoinsStateful leftHandler fairCoin coinQuery false (false, false) = 1 / 2 := by
+  simp [runCoinsStateful, run_coinQuery, leftHandler, coinHandler, PMF.bind_apply,
+    PMF.map_apply, tsum_fintype, fairCoin, Cslib.Probability.PMF.uniformOfFintype_apply]
+  rw [← mul_add, ENNReal.inv_two_add_inv_two, mul_one]
+
+private theorem left_true_coinQuery :
+    (runCoinsStateful leftHandler fairCoin coinQuery false).toOuterMeasure
+      {p | p.1 ∈ ({true} : Set Bool)} = 1 / 4 := by
+  simp [runCoinsStateful, run_coinQuery, leftHandler, coinHandler,
+    PMF.toOuterMeasure_apply_fintype, PMF.bind_apply, PMF.map_apply, tsum_fintype, fairCoin,
+    Cslib.Probability.PMF.uniformOfFintype_apply, Fintype.sum_prod_type, Set.indicator]
+  rw [← ENNReal.mul_inv (by norm_num) (by norm_num)]
+  norm_num
+
+private theorem right_true_coinQuery :
+    (runCoinsStateful rightHandler fairCoin coinQuery false).toOuterMeasure
+      {p | p.1 ∈ ({true} : Set Bool)} = 1 / 2 := by
+  simp [runCoinsStateful, run_coinQuery, rightHandler, coinHandler,
+    PMF.toOuterMeasure_apply_fintype, PMF.bind_apply, PMF.map_apply, tsum_fintype, fairCoin,
+    Cslib.Probability.PMF.uniformOfFintype_apply, Fintype.sum_prod_type, Set.indicator]
+  rw [← mul_add, ENNReal.inv_two_add_inv_two, mul_one]
+
+private theorem left_bad_coinQuery :
+    (runCoinsStateful leftHandler fairCoin coinQuery false).toOuterMeasure
+      {p | p.2 ∈ badStates} = 1 / 4 := by
+  simp [runCoinsStateful, run_coinQuery, badStates, leftHandler, coinHandler,
+    PMF.toOuterMeasure_apply_fintype, PMF.bind_apply, PMF.map_apply, tsum_fintype, fairCoin,
+    Cslib.Probability.PMF.uniformOfFintype_apply, Fintype.sum_prod_type, Set.indicator]
+  rw [← ENNReal.mul_inv (by norm_num) (by norm_num)]
+  norm_num
+
+-- With a fair private coin choosing the query, the fundamental lemma applies to the two coin
+-- handlers. The good outcome `(false, false)` gets mass `1 / 2` under both, a quarter from each
+-- coin. The probabilities of the output `true` are `1 / 4` and `1 / 2`, and both runs end bad
+-- with probability `1 / 4`, so the event bound is attained.
+example :
+    runCoinsStateful rightHandler fairCoin coinQuery false (false, false) = 1 / 2 ∧
+    |((runCoinsStateful leftHandler fairCoin coinQuery false).toOuterMeasure
+          {p | p.1 ∈ ({true} : Set Bool)}).toReal -
+        ((runCoinsStateful rightHandler fairCoin coinQuery false).toOuterMeasure
+          {p | p.1 ∈ ({true} : Set Bool)}).toReal| ≤
+      ((runCoinsStateful leftHandler fairCoin coinQuery false).toOuterMeasure
+        {p | p.2 ∈ badStates}).toReal ∧
+    |((runCoinsStateful leftHandler fairCoin coinQuery false).toOuterMeasure
+          {p | p.1 ∈ ({true} : Set Bool)}).toReal -
+        ((runCoinsStateful rightHandler fairCoin coinQuery false).toOuterMeasure
+          {p | p.1 ∈ ({true} : Set Bool)}).toReal| = 1 / 4 ∧
+    ((runCoinsStateful leftHandler fairCoin coinQuery false).toOuterMeasure
+        {p | p.2 ∈ badStates}).toReal = 1 / 4 ∧
+    ((runCoinsStateful rightHandler fairCoin coinQuery false).toOuterMeasure
+        {p | p.2 ∈ badStates}).toReal = 1 / 4 := by
+  obtain ⟨hgood, hevent, hbad⟩ := fundamentalLemmaGamePlaying badStates leftHandler
+    rightHandler identicalUntilBad_coinHandlers false (by simp [badStates]) fairCoin coinQuery
+  refine ⟨(hgood false false (by simp [badStates])).symm.trans left_mass_coinQuery,
+    hevent {true}, ?_, ?_, ?_⟩
+  · rw [left_true_coinQuery, right_true_coinQuery]
+    norm_num
+  · rw [left_bad_coinQuery]
+    norm_num
+  · rw [← hbad, left_bad_coinQuery]
+    norm_num
 
 end Cslib.Crypto.FrameworkTests.IdenticalUntilBadRun

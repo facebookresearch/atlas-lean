@@ -908,54 +908,18 @@ public theorem exists_residue_algebraMap_fixedField_inertiaSubgroupIn_eq
   have hchar : CharP (ResidueField A) q :=
     charP_residueField_of_liesOverPrime A q hA
   have hq : q.Prime := Fact.out
-  let red' : A.comap (algebraMap κ₀ (AlgebraicClosure ℚ)) → ResidueField A :=
-    fun y => residue A ⟨algebraMap κ₀ (AlgebraicClosure ℚ) (y : κ₀), y.2⟩
-  have red'_mul : ∀ y y', red' (y * y') = red' y * red' y' := fun y y' => by
-    simp only [red']; rw [← map_mul]; rfl
-  have red'_add : ∀ y y', red' (y + y') = red' y + red' y' := fun y y' => by
-    simp only [red']; rw [← map_add]; rfl
-  have red'_one : red' 1 = 1 := by
-    simp only [red']; rw [← (residue A).map_one]; rfl
-  have red'_zero : red' 0 = 0 := by
-    simp only [red']; rw [← (residue A).map_zero]; rfl
-  have red'_neg : ∀ y, red' (-y) = -red' y := fun y => by
-    simp only [red']; rw [← map_neg]; rfl
+  let red' : A.comap (algebraMap κ₀ (AlgebraicClosure ℚ)) →+* ResidueField A :=
+    (residue A).comp (inertiaFixedIncl (K := ℚ) A)
   suffices hsurj : ∃ y, red' y = x by obtain ⟨y, hy⟩ := hsurj; exact ⟨y, hy⟩
   let k' : Subfield (ResidueField A) :=
-    { carrier := Set.range red'
-      mul_mem' := by rintro _ _ ⟨y, rfl⟩ ⟨y', rfl⟩; exact ⟨y * y', red'_mul y y'⟩
-      one_mem' := ⟨1, red'_one⟩
-      add_mem' := by rintro _ _ ⟨y, rfl⟩ ⟨y', rfl⟩; exact ⟨y + y', red'_add y y'⟩
-      zero_mem' := ⟨0, red'_zero⟩
-      neg_mem' := by rintro _ ⟨y, rfl⟩; exact ⟨-y, red'_neg y⟩
+    { red'.range with
       inv_mem' := by
         rintro _ ⟨y, rfl⟩
         by_cases h0 : red' y = 0
         · exact ⟨y, by rw [h0, inv_zero]⟩
-        · have hyu : IsUnit
-              (⟨algebraMap κ₀ (AlgebraicClosure ℚ) (y : κ₀), y.2⟩ : A) := by
-            by_contra hnu
-            exact h0 ((residue_eq_zero_iff _).mpr ((mem_maximalIdeal _).mpr hnu))
-          have hy0 : (y : κ₀) ≠ 0 := by
-            intro h; apply h0
-            change residue A ⟨algebraMap κ₀ (AlgebraicClosure ℚ) (y : κ₀), y.2⟩ = 0
-            have : (⟨algebraMap κ₀ (AlgebraicClosure ℚ) (y : κ₀), y.2⟩ : A) = 0 :=
-              Subtype.ext (by simp [h])
-            rw [this, map_zero]
-          obtain ⟨u, hu⟩ := hyu
-          have hval : ((u : A) : AlgebraicClosure ℚ) =
-              algebraMap κ₀ (AlgebraicClosure ℚ) (y : κ₀) := congrArg Subtype.val hu
-          have hmul : (((u⁻¹ : Aˣ) : A) : AlgebraicClosure ℚ) *
-              algebraMap κ₀ (AlgebraicClosure ℚ) (y : κ₀) = 1 := by
-            rw [← hval, ← MulMemClass.coe_mul, Units.inv_mul, OneMemClass.coe_one]
-          have hinvA : algebraMap κ₀ (AlgebraicClosure ℚ) ((y : κ₀)⁻¹) ∈ A := by
-            rw [map_inv₀, inv_eq_of_mul_eq_one_left hmul]
-            exact Subtype.coe_prop _
-          refine ⟨⟨(y : κ₀)⁻¹, hinvA⟩, ?_⟩
-          apply eq_inv_of_mul_eq_one_right
-          rw [← red'_mul]
-          have : y * ⟨(y : κ₀)⁻¹, hinvA⟩ = 1 := Subtype.ext (mul_inv_cancel₀ hy0)
-          rw [this, red'_one] }
+        · have hy : IsUnit y := (isUnit_iff_isUnit_inertiaFixedIncl A y).mpr
+            ((residue_ne_zero_iff_isUnit _).mp h0)
+          exact ⟨↑hy.unit⁻¹, by rw [map_units_inv, IsUnit.unit_spec]⟩ }
   have hk'mem : ∀ y, red' y ∈ k' := fun y => ⟨y, rfl⟩
   have : CharP k' q := by
     refine (CharP.charP_iff_prime_eq_zero hq).mpr (k'.subtype.injective ?_)

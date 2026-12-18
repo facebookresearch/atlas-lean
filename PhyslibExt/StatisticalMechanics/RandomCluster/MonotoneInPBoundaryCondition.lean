@@ -48,7 +48,6 @@ open scoped BigOperators ENNReal
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
-set_option linter.unusedDecidableInType false
 
 namespace StatMech
 
@@ -63,10 +62,12 @@ variable (C : SimpleGraph V) [DecidableRel C.Adj]
 
 /-! ## A. Monotonicity in `p` with fixed boundary condition -/
 
+omit [DecidableEq V] in
 lemma bcWeight_cross_p {p1 p2 q : ℝ} (hp1 : 0 < p1) (hp1' : p1 < 1) (hp2 : 0 < p2)
     (hp2' : p2 < 1) (hle : p1 ≤ p2) (hq : 1 ≤ q) (a b : ConfigSpace (Sym2 V)) :
     bcWeight G C p1 q a * bcWeight G C p2 q b
       ≤ bcWeight G C p1 q (a ⊓ b) * bcWeight G C p2 q (a ⊔ b) := by
+  classical
   set A1 := edgeProduct G p1 a with hA1
   set B1 := edgeProduct G p2 b with hB1
   set A2 := edgeProduct G p1 (a ⊓ b) with hA2

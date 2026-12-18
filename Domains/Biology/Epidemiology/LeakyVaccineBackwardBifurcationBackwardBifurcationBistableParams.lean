@@ -221,18 +221,17 @@ private theorem field_eq (lam : ℝ) (hlam : 0 ≤ lam) :
       norm_num [bistableParams]
       ring
 
+/-- The reproduction number at the rate `betafun lam` is the single fraction
+`P4 lam * 248402 / (Q4 lam * 3619191)`. -/
+private theorem R0_betafun (lam : ℝ) :
+    reproductionNumber { bistableParams with β := betafun lam }
+      = P4 lam * 248402 / (Q4 lam * 3619191) := by
+  rw [R0_scaling, betafun, div_mul_eq_mul_div, div_div]
+
 private theorem R0_lt_one (lam : ℝ) (hpos : 0 < lam) (hle : lam ≤ 1 / 4) :
     reproductionNumber { bistableParams with β := betafun lam } < 1 := by
   have hQ4 : 0 < Q4 lam := Q4_pos lam hpos.le
-  have hR0 := R0_scaling (betafun lam)
-  rw [hR0]
-  unfold betafun
-  have hden : 0 < Q4 lam * 3619191 := by positivity
-  have heq : P4 lam / Q4 lam * 248402 / 3619191
-      = P4 lam * 248402 / (Q4 lam * 3619191) := by
-    field_simp
-  rw [heq]
-  rw [div_lt_one hden]
+  rw [R0_betafun lam, div_lt_one (by positivity)]
   have hlam2 : lam ^ 2 ≤ lam / 4 := by
     have h1 : lam * lam ≤ lam * (1 / 4) :=
       mul_le_mul_of_nonneg_left hle hpos.le
@@ -248,15 +247,7 @@ private theorem R0_gt (lam eps : ℝ) (hlam : 0 ≤ lam)
     (heps : 0 < eps) (hlt : lam < eps * 98393 / 201718) :
     1 - eps < reproductionNumber { bistableParams with β := betafun lam } := by
   have hQ4 : 0 < Q4 lam := Q4_pos lam hlam
-  have hR0 := R0_scaling (betafun lam)
-  rw [hR0]
-  unfold betafun
-  have hden : 0 < Q4 lam * 3619191 := by positivity
-  have heq : P4 lam / Q4 lam * 248402 / 3619191
-      = P4 lam * 248402 / (Q4 lam * 3619191) := by
-    field_simp
-  rw [heq]
-  rw [lt_div_iff₀ hden]
+  rw [R0_betafun lam, lt_div_iff₀ (by positivity)]
   have hcancel : (434302920 : ℝ) * 248402 = 29808240 * 3619191 := by norm_num
   have hL1 : (96049800 : ℝ) * 3619191 - 509059980 * 248402 = 221171054559840 := by
     norm_num
@@ -343,6 +334,13 @@ private theorem Vfun_sub_le (lam : ℝ) (hlam : 0 ≤ lam) :
   rw [le_div_iff₀ hD]
   unfold D
   nlinarith [sq_nonneg lam, hlam, mul_nonneg hlam hlam]
+
+/-- If `0 ≤ a ≤ c * lam` with `c < 400` and `0 < lam ≤ ε / 400`, then `|a| < ε`. -/
+private theorem abs_lt_of_le_mul {a lam ε : ℝ} (c : ℝ) (hc : c < 400) (hlam : 0 < lam)
+    (hle : lam ≤ ε / 400) (ha : 0 ≤ a) (hac : a ≤ c * lam) : |a| < ε := by
+  rw [abs_of_nonneg ha]
+  nlinarith
+
 /-- **Backward bifurcation in the `bistableParams` family.** For every `ε > 0` there are a
 transmission rate `β` with `1 - ε < R₀ < 1` for `bistableParams` with that `β`, and an
 equilibrium of that model whose entries are all positive and whose sup-norm distance to the
@@ -360,9 +358,6 @@ public theorem backwardBifurcation_bistableParams {ε : ℝ} (hε : 0 < ε) :
   have hlam_le400 : lam0 ≤ ε / 400 := min_le_right _ _
   have hlam : 0 ≤ lam0 := hlam_pos.le
   have hlam_le4 : lam0 ≤ 1 / 4 := le_trans hlam_le8 (by norm_num)
-  have hlam_lt_eps : lam0 < ε := by
-    have h1 : ε / 400 < ε := by linarith
-    linarith
   have hfrac : (1 / 400 : ℝ) < 98393 / 201718 := by norm_num
   have hlam_lt_R : lam0 < ε * 98393 / 201718 := by
     have h1 : ε * (1 / 400) < ε * (98393 / 201718) :=
@@ -382,6 +377,8 @@ public theorem backwardBifurcation_bistableParams {ε : ℝ} (hε : 0 < ε) :
   have hSsub := Sfun_sub_le lam0 hlam
   have hVle0 := Vfun_le_V0 lam0 hlam
   have hVsub := Vfun_sub_le lam0 hlam
+  have hSl : lam0 * Sfun lam0 ≤ lam0 * 1 := mul_le_mul_of_nonneg_left hSle hlam
+  have hVl : lam0 * Vfun lam0 ≤ lam0 * 40 := mul_le_mul_of_nonneg_left hVle hlam
   have hdist : ‖xfun lam0 - dfe bistableParams‖ < ε := by
     rw [pi_norm_lt_iff hε]
     intro i
@@ -389,111 +386,44 @@ public theorem backwardBifurcation_bistableParams {ε : ℝ} (hε : 0 < ε) :
     rcases i with i | i <;> fin_cases i
     · simp only [xfun, one_div, Fin.zero_eta, Fin.isValue, Sum.elim_inl,
       Matrix.cons_val_zero]
-      rw [dfe_inl]
-      rw [sub_zero, abs_of_nonneg (mul_nonneg hlam hS.le)]
-      have h1 : lam0 * Sfun lam0 ≤ lam0 * 1 :=
-        mul_le_mul_of_nonneg_left hSle hlam
-      have h2 : lam0 * (1 : ℝ) = lam0 := mul_one _
-      linarith
+      rw [dfe_inl, sub_zero]
+      exact abs_lt_of_le_mul 1 (by norm_num) hlam_pos hlam_le400 (by positivity)
+        (by linarith)
     · simp only [xfun, one_div, Fin.mk_one, Fin.isValue, Sum.elim_inl,
       Matrix.cons_val_one, Matrix.cons_val_zero]
-      rw [dfe_inl]
-      rw [sub_zero]
-      have hnn : (0 : ℝ) ≤ 3 * lam0 * Sfun lam0 := by positivity
-      rw [abs_of_nonneg hnn]
-      have h1 : 3 * lam0 * Sfun lam0 ≤ 3 * lam0 * 1 :=
-        mul_le_mul_of_nonneg_left hSle (by positivity)
-      have h2 : 3 * lam0 * (1 : ℝ) = 3 * lam0 := by ring
-      have h3 : 3 * lam0 < ε := by
-        have : lam0 ≤ ε / 400 := hlam_le400
-        linarith
-      linarith
+      rw [dfe_inl, sub_zero]
+      exact abs_lt_of_le_mul 3 (by norm_num) hlam_pos hlam_le400 (by positivity)
+        (by linarith)
     · simp only [xfun, one_div, Fin.reduceFinMk, Fin.isValue, Sum.elim_inl,
       Matrix.cons_val]
-      rw [dfe_inl]
-      rw [sub_zero]
-      have hnn : (0 : ℝ) ≤ lam0 * Vfun lam0 / 7 := by positivity
-      rw [abs_of_nonneg hnn]
-      have h1 : lam0 * Vfun lam0 / 7 ≤ lam0 * 40 / 7 := by
-        apply div_le_div_of_nonneg_right _ (by norm_num)
-        exact mul_le_mul_of_nonneg_left hVle hlam
-      have h2 : lam0 * 40 / 7 < ε := by
-        have : lam0 ≤ ε / 400 := hlam_le400
-        linarith
-      linarith
+      rw [dfe_inl, sub_zero]
+      exact abs_lt_of_le_mul (40 / 7) (by norm_num) hlam_pos hlam_le400 (by positivity)
+        (by linarith)
     · simp only [xfun, one_div, Fin.reduceFinMk, Fin.isValue, Sum.elim_inl,
       Matrix.cons_val]
-      rw [dfe_inl]
-      rw [sub_zero]
-      have hnn : (0 : ℝ) ≤ 2 * lam0 * Vfun lam0 / 21 := by positivity
-      rw [abs_of_nonneg hnn]
-      have h1 : 2 * lam0 * Vfun lam0 / 21 ≤ 2 * lam0 * 40 / 21 := by
-        apply div_le_div_of_nonneg_right _ (by norm_num)
-        have : 2 * lam0 * Vfun lam0 ≤ 2 * lam0 * 40 :=
-          mul_le_mul_of_nonneg_left hVle (by positivity)
-        linarith
-      have h2 : 2 * lam0 * 40 / 21 < ε := by
-        have : lam0 ≤ ε / 400 := hlam_le400
-        linarith
-      linarith
+      rw [dfe_inl, sub_zero]
+      exact abs_lt_of_le_mul (80 / 21) (by norm_num) hlam_pos hlam_le400 (by positivity)
+        (by linarith)
     · simp only [xfun, one_div, Fin.zero_eta, Fin.isValue, Sum.elim_inr,
       Matrix.cons_val_zero]
       rw [dfe_S]
-      have habs : |Sfun lam0 - 40 / 61| = Sfun lam0 - 40 / 61 :=
-        abs_of_nonneg (sub_nonneg.mpr hSge)
-      rw [habs]
-      linarith [hSsub, hlam_lt_eps]
+      exact abs_lt_of_le_mul 1 (by norm_num) hlam_pos hlam_le400 (sub_nonneg.mpr hSge)
+        (by linarith)
     · simp only [xfun, one_div, Fin.mk_one, Fin.isValue, Sum.elim_inr,
       Matrix.cons_val_one, Matrix.cons_val_zero]
-      rw [dfe_V]
-      have habs : |Vfun lam0 - 2400 / 61| = 2400 / 61 - Vfun lam0 := by
-        rw [abs_of_nonpos (sub_nonpos.mpr hVle0)]
-        ring
-      rw [habs]
-      have h136 : 136 * lam0 < ε := by
-        have : lam0 ≤ ε / 400 := hlam_le400
-        linarith
-      linarith [hVsub, h136]
+      rw [dfe_V, abs_sub_comm]
+      exact abs_lt_of_le_mul 136 (by norm_num) hlam_pos hlam_le400 (sub_nonneg.mpr hVle0)
+        (by linarith)
     · simp only [xfun, one_div, Fin.reduceFinMk, Fin.isValue, Sum.elim_inr,
       Matrix.cons_val]
-      rw [dfe_Q]
-      rw [sub_zero]
-      have hnn : (0 : ℝ) ≤ lam0 * (3 / 2 * Sfun lam0 + 5 / 28 * Vfun lam0) := by
-        positivity
-      rw [abs_of_nonneg hnn]
-      have hsum : 3 / 2 * Sfun lam0 + 5 / 28 * Vfun lam0 ≤ 121 / 14 := by
-        have h1 : 3 / 2 * Sfun lam0 ≤ 3 / 2 * 1 :=
-          mul_le_mul_of_nonneg_left hSle (by norm_num)
-        have h2 : 5 / 28 * Vfun lam0 ≤ 5 / 28 * 40 :=
-          mul_le_mul_of_nonneg_left hVle (by norm_num)
-        linarith
-      have hle : lam0 * (3 / 2 * Sfun lam0 + 5 / 28 * Vfun lam0)
-          ≤ lam0 * (121 / 14) :=
-        mul_le_mul_of_nonneg_left hsum hlam
-      have hlt : lam0 * (121 / 14) < ε := by
-        have : lam0 ≤ ε / 400 := hlam_le400
-        linarith
-      linarith
+      rw [dfe_Q, sub_zero]
+      exact abs_lt_of_le_mul (121 / 14) (by norm_num) hlam_pos hlam_le400 (by positivity)
+        (by linarith)
     · simp only [xfun, one_div, Fin.reduceFinMk, Fin.isValue, Sum.elim_inr,
       Matrix.cons_val]
-      rw [dfe_R]
-      rw [sub_zero]
-      have hnn : (0 : ℝ) ≤ lam0 * (2 * Sfun lam0 + 2⁻¹ * Vfun lam0) := by
-        positivity
-      rw [abs_of_nonneg hnn]
-      have hsum : 2 * Sfun lam0 + 2⁻¹ * Vfun lam0 ≤ 22 := by
-        have h1 : 2 * Sfun lam0 ≤ 2 * 1 :=
-          mul_le_mul_of_nonneg_left hSle (by norm_num)
-        have h2 : 2⁻¹ * Vfun lam0 ≤ 2⁻¹ * 40 :=
-          mul_le_mul_of_nonneg_left hVle (by norm_num)
-        have h3 : (2⁻¹ : ℝ) * 40 = 20 := by norm_num
-        linarith
-      have hle : lam0 * (2 * Sfun lam0 + 2⁻¹ * Vfun lam0) ≤ lam0 * 22 :=
-        mul_le_mul_of_nonneg_left hsum hlam
-      have hlt : lam0 * 22 < ε := by
-        have : lam0 ≤ ε / 400 := hlam_le400
-        linarith
-      linarith
+      rw [dfe_R, sub_zero]
+      exact abs_lt_of_le_mul 22 (by norm_num) hlam_pos hlam_le400 (by positivity)
+        (by linarith)
   exact ⟨betafun lam0, hR0gt, hR0lt, xfun lam0, hpos, hfield, hdist⟩
 
 end Domains.Biology.Epidemiology.LeakyVaccineBackwardBifurcationBackwardBifurcationBistableParams
