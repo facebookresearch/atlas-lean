@@ -482,6 +482,85 @@ public theorem contractibleSpace_of_spanningTree (A : Subcomplex C) (hv : A.I 0 
   obtain ⟨H⟩ := exists_contraction_to_vertex_of_isTree hdim tree v.val
   exact (contractible_iff_id_nullhomotopic A).mpr ⟨_, ⟨H.toHomotopy⟩⟩
 
+open Topology.CWComplex.Tree in
+private theorem extend_from_assignment (A : Subcomplex C)
+    (hd : ∀ n, IsEmpty (cell C (n + 2))) {Y : Type*} [TopologicalSpace Y] (f : C(↥A, Y))
+    (v : C → Y) (ha : ∀ a : A, v (inclusion A.subset_complex a) = f a)
+    (hj : ∀ {x y : C}, Joined x y → Joined (v x) (v y)) :
+    ∃ F : C(↥C, Y), (∀ a : A, F (inclusion A.subset_complex a) = f a) ∧
+      ∀ x, Joined (F x) (v x) := by
+  classical
+  have inc (e : cell C 1) (he : e ∈ A.I 1) (s : I) : (arc e s).val ∈ A :=
+    A.closedCell_subset_of_mem he ((range_arc e) ▸ mem_range_self s)
+  let edge (e : cell C 1) : C(I, Y) :=
+    if he : e ∈ A.I 1 then f.comp ⟨fun s ↦ ⟨(arc e s).val, inc e he s⟩, by fun_prop⟩
+    else (hj (show Joined (pt (src e)) (pt (dst e)) from ⟨path e⟩)).somePath.toContinuousMap
+  have onA (e : cell C 1) (he : e ∈ A.I 1) (s : I) :
+      edge e s = f ⟨(arc e s).val, inc e he s⟩ := by
+    simp [edge, he]
+  have h0 (e : cell C 1) : edge e 0 = v (pt (src e)) := by
+    by_cases he : e ∈ A.I 1
+    · rw [onA _ he, pt_src]; exact (ha _).symm
+    · dsimp only [edge]; rw [dite_eq_right he]
+      exact (hj (show Joined (pt (src e)) (pt (dst e)) from ⟨path e⟩)).somePath.source
+  have h1 (e : cell C 1) : edge e 1 = v (pt (dst e)) := by
+    by_cases he : e ∈ A.I 1
+    · rw [onA _ he, pt_dst]; exact (ha _).symm
+    · dsimp only [edge]; rw [dite_eq_right he]
+      exact (hj (show Joined (pt (src e)) (pt (dst e)) from ⟨path e⟩)).somePath.target
+  obtain ⟨F, hv, he⟩ := paste hd (fun i ↦ v (pt i)) edge h0 h1
+  refine ⟨F, ?_, ?_⟩
+  · intro a
+    have mem := (CWComplex.Subcomplex.union_closedCell A).ge a.2
+    obtain ⟨n, i, hi⟩ := (show ∃ n, ∃ i : A.I n, a.val ∈ closedCell (C := C) n i.val by
+      simpa only [mem_iUnion] using mem)
+    match n with
+    | 0 =>
+      rw [closedCell_zero_eq_singleton] at hi
+      have eq : inclusion A.subset_complex a = pt ⟨i.val, mem_univ _⟩ := Subtype.ext hi
+      exact (congrArg F eq).trans ((hv _).trans ((congrArg v eq).symm.trans (ha a)))
+    | 1 =>
+      obtain ⟨s, hs⟩ := (range_arc i.val).symm ▸ hi
+      exact (congrArg F (Subtype.ext hs.symm)).trans ((he _ _).trans
+        ((onA _ i.property s).trans (congrArg f (Subtype.ext hs))))
+    | n + 2 => exact (hd n).false i.val |>.elim
+  · intro x; obtain ⟨i | ⟨i, s⟩, rfl⟩ := onto hd x
+    · change Joined (F (pt i)) (v (pt i)); rw [hv]
+    · have j : Joined (arc i s) (pt (src i)) := (pt_src i).symm ▸
+        (show Joined s (0 : I) from
+          ⟨⟨⟨Set.Icc.convexComb s 0, by fun_prop⟩, by simp, by simp⟩⟩).map (arc i).continuous
+      exact (j.map F.continuous).trans ((hv _).symm ▸ (hj j).symm)
+
+/-- **An extension from a CW subgraph can realize prescribed target components.**
+For a map on a subcomplex of a Hausdorff CW graph, prescribe a target path component for
+each ambient path component, agreeing with the given map on the subcomplex. There is a
+continuous extension with precisely these component values. The prescription is a function
+on component sets; it is not required to be continuous and is not merely an existence
+condition for a map up to homotopy.
+
+Source: Derived for the retraction problem posed as an exercise in A. Hatcher,
+[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
+edition, §1.A, Exercise 2, p. 86. -/
+public theorem Subgraph.realize (A : Subcomplex C) (hd : ∀ n, IsEmpty (cell C (n + 2)))
+    {Y : Type*} [TopologicalSpace Y] (f : C(↥A, Y)) (k : ZerothHomotopy C → ZerothHomotopy Y)
+    (hk : ∀ a : A, k (.mk (inclusion A.subset_complex a)) = .mk (f a)) :
+    ∃ F : C(↥C, Y), (∀ a : A, F (inclusion A.subset_complex a) = f a) ∧
+      ∀ x, ZerothHomotopy.mk (F x) = k (.mk x) := by
+  classical
+  let v (x : C) := if hx : x.val ∈ A then f ⟨x.val, hx⟩
+    else (ZerothHomotopy.mk_surjective (k (.mk x))).choose
+  have ha (a : A) : v (inclusion A.subset_complex a) = f a := by
+    dsimp only [v]; rw [dite_eq_left (show (inclusion A.subset_complex a).val ∈ A from a.2)]
+  have val (x : C) : ZerothHomotopy.mk (v x) = k (.mk x) := by
+    by_cases h : x.val ∈ A
+    · simpa only [v, dite_eq_left h] using (hk ⟨x.val, h⟩).symm
+    · simpa only [v, dite_eq_right h] using (ZerothHomotopy.mk_surjective (k (.mk x))).choose_spec
+  have hj {x y : C} (h : Joined x y) : Joined (v x) (v y) := by
+    apply Quotient.exact (s := pathSetoid Y)
+    exact (val x).trans ((congrArg k (ZerothHomotopy.sound h.somePath)).trans (val y).symm)
+  obtain ⟨F, hF, join⟩ := extend_from_assignment A hd f v ha hj
+  exact ⟨F, hF, fun x ↦ (ZerothHomotopy.sound (join x).somePath).trans (val x)⟩
+
 end Topology.CWComplex
 
 end
