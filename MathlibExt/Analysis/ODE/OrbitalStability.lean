@@ -18,8 +18,8 @@ public import MathlibExt.Analysis.ODE.LocalExponentialStability
 For an autonomous differential equation `x' = f(x)` on a real normed space `E`, this file defines
 
 * `IsLyapunovStableSet f Γ`: the set `Γ` is stable, in that every neighborhood of `Γ` contains a
-  neighborhood of `Γ` from which no forward solution leaves the first one; only solutions defined
-  on all of `[0, ∞)` are counted;
+  neighborhood of `Γ` from which every solution stays in the first one while it is defined and
+  can be continued to all times `t ≥ 0`;
 * `IsVariationalSolution f γ v`: the curve `v` solves the first variational equation
   `v' = Df(γ(t)) v` of `f` along the curve `γ`, with `Df(γ(t))` read as `0` where `f` is not
   differentiable.
@@ -38,25 +38,28 @@ namespace MathlibExt.Analysis.ODE
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- **Stability of a set.**
-Let $E$ be a real normed space, let $f : E \to E$ and let $\Gamma \subseteq E$. A forward solution
-of $x' = f(x)$ is a map $x : \mathbb{R} \to E$ with a two-sided derivative $x'(t) = f(x(t))$ at
+Let $E$ be a real normed space, let $f : E \to E$ and let $\Gamma \subseteq E$. For $T > 0$, a
+solution of $x' = f(x)$ on $[0, T)$ is a map $x : \mathbb{R} \to E$ with a two-sided derivative
+$x'(t) = f(x(t))$ at every $t \in [0, T)$; a forward solution is a map with this derivative at
 every $t \ge 0$ (`IsForwardSolution`). The set $\Gamma$ is stable when each neighborhood $U$ of
-$\Gamma$ contains a neighborhood $V$ of $\Gamma$ such that every forward solution $x$ with
-$x(0) \in V$ satisfies $x(t) \in U$ for all $t \ge 0$. A neighborhood of $\Gamma$
-is a set that contains an open set containing $\Gamma$; the neighborhoods are of $\Gamma$ as a
-whole, and no point of $\Gamma$ is compared with a moving point on it. The condition is relative
-to forward solutions, which are defined on all of $[0, \infty)$; it says nothing about solutions
-that are not, such as solutions that blow up in finite time.
+$\Gamma$ contains a neighborhood $V$ of $\Gamma$ such that, for every $T > 0$, every solution $x$ of
+$x' = f(x)$ on $[0, T)$ with $x(0) \in V$ satisfies $x(t) \in U$ for every $t \in [0, T)$ and
+agrees on $[0, T)$ with a forward solution. So every solution that starts in $V$ stays in $U$
+while it is defined, and can be continued to all times $t \ge 0$. A neighborhood of $\Gamma$ is a
+set that contains an open set containing $\Gamma$; the neighborhoods are of $\Gamma$ as a whole,
+and no point of $\Gamma$ is compared with a moving point on it.
 
-Source: introduced here, for any set $\Gamma$ and any map $f$ on a real normed space and for
-forward solutions, as the stability of an orbit of [G. Teschl, *Ordinary Differential Equations
-and Dynamical Systems* (§12.1, p. 315; §6.2, p. 188)][teschl2012ode], which is defined there for
-an orbit of $x' = f(x)$, in a section on periodic solutions, with $f$ of class $C^1$ on an open
-subset of $\mathbb{R}^n$, and asks that every solution starting in $V$ remain in $U$ at every
-time $t \ge 0$, where this definition counts only the forward solutions. -/
+Source: introduced here, for any set $\Gamma$ and any map $f$ on a real normed space, as the
+stability of an orbit of [G. Teschl, *Ordinary Differential Equations and Dynamical Systems*
+(§12.1, p. 315; §6.2, p. 188)][teschl2012ode], which is defined there for an orbit of
+$x' = f(x)$, in a section on periodic solutions, with $f$ of class $C^1$ on an open subset of
+$\mathbb{R}^n$, by asking that every solution starting in $V$ remain in $U$ at every time
+$t \ge 0$; here a solution is counted on every interval $[0, T)$ on which it is defined, and it
+must also be continued to a forward solution. -/
 def IsLyapunovStableSet (f : E → E) (Γ : Set E) : Prop :=
-  ∀ U ∈ 𝓝ˢ Γ, ∃ V ∈ 𝓝ˢ Γ, V ⊆ U ∧
-    ∀ x : ℝ → E, IsForwardSolution f x → x 0 ∈ V → ∀ t, 0 ≤ t → x t ∈ U
+  ∀ U ∈ 𝓝ˢ Γ, ∃ V ∈ 𝓝ˢ Γ, V ⊆ U ∧ ∀ T, 0 < T → ∀ x : ℝ → E,
+    (∀ t ∈ Ico 0 T, HasDerivAt x (f (x t)) t) → x 0 ∈ V →
+      (∀ t ∈ Ico 0 T, x t ∈ U) ∧ ∃ y, IsForwardSolution f y ∧ ∀ t ∈ Ico 0 T, y t = x t
 
 /-- **First variational equation along a curve.**
 Let $E$ be a real normed space, let $f : E \to E$ and let $\gamma : \mathbb{R} \to E$ be a curve.
