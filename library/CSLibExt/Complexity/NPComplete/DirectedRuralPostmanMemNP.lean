@@ -67,15 +67,6 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### Short qualifying walks -/
 
--- The first occurrence of `j` splits a list that contains it.
-private theorem exists_first_split {j : ℕ} :
-    ∀ {w : List ℕ}, j ∈ w → ∃ a t, w = a ++ j :: t ∧ j ∉ a
-  | x :: w, h => by
-    by_cases hx : x = j
-    · exact ⟨[], w, by simp [hx], by simp⟩
-    · obtain ⟨a, t, rfl, ha⟩ := exists_first_split (List.mem_of_ne_of_mem (Ne.symm hx) h)
-      exact ⟨x :: a, t, rfl, by simp [Ne.symm hx, ha]⟩
-
 -- If `j` occurs at least `m + 2` times in `w` and `S` has at most `m` elements, then `w` has two
 -- occurrences of `j` with a stretch `b` between them whose labels `π x` in `S` all also occur
 -- outside `b` and the second occurrence: every stretch between consecutive occurrences that is not
@@ -86,13 +77,13 @@ private theorem exists_cut (π : ℕ → ℕ × ℕ) (j : ℕ) :
         ∀ r ∈ S, (∃ x ∈ b, π x = r) → ∃ x ∈ a ++ j :: c, π x = r
   | m, S, w, hS, hc => by
     obtain ⟨a₀, t, rfl, ha₀⟩ :=
-      exists_first_split (j := j) (w := w) (List.count_pos_iff.mp (by omega))
+      List.eq_append_cons_of_mem (a := j) (xs := w) (List.count_pos_iff.mp (by omega))
     have hct : m + 1 ≤ t.count j := by
       simp only [List.count_append, List.count_cons_self, List.count_eq_zero_of_not_mem ha₀]
         at hc
       omega
     obtain ⟨b₁, r, rfl, hb₁⟩ :=
-      exists_first_split (j := j) (w := t) (List.count_pos_iff.mp (by omega))
+      List.eq_append_cons_of_mem (a := j) (xs := t) (List.count_pos_iff.mp (by omega))
     by_cases hgood : ∀ q ∈ S, (∃ x ∈ b₁, π x = q) → ∃ x ∈ a₀ ++ j :: r, π x = q
     · exact ⟨a₀, b₁, r, rfl, hgood⟩
     · push Not at hgood
