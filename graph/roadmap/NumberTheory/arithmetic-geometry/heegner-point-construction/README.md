@@ -29,7 +29,6 @@
 - [Span complex Lattice](span-complex-lattice.md)
 - [Is ZLattice complex Lattice](is-zlattice-complex-lattice.md)
 - [Mem complex Lattice](mem-complex-lattice.md)
-- [Monotonicity of the image of a submodule under a semilinear map](complex-lattice-mono.md)
 - [Complex Lattice Equiv](complex-lattice-equiv.md)
 - [Quotient Equiv Complex Lattice Quotient](quotient-equiv-complex-lattice-quotient.md)
 - [The Heegner isogeny is cyclic of degree `N`](heegner-isogeny-is-add-cyclic-ker.md)
