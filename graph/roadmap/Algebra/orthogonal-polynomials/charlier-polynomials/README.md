@@ -4,3 +4,4 @@
 - [Unsigned Charlier coefficient](unsigned-charlier-coeff.md)
 - [Generalized Charlier lattice recurrences](generalized-charlier-lattice-recurrences/README.md)
 - [Coefficients of the unsigned Charlier polynomials](unsigned-charlier-coeff-eq.md)
+- [Bilinear generating function for renormalized Charlier polynomials](bilinear-generating-function-for-charlier-polynomials.md)
