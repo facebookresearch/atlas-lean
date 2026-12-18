@@ -52,11 +52,11 @@ example : ((generalizedHFoldSumset (fun i : Fin 3 => (i.val : ℤ)) multipliciti
 example : yangChenBound padded 4 ≤
     (boundedSubsequenceSums 1 1 (repetitionSequence ![(0 : ℤ), 1, 3] multiplicities)).card :=
   (card_boundedSubsequenceSums_ge_of_nonneg_zero (m := 2) (by decide) multiplicities
-    (by decide) 5 (by decide) 1 1 (by decide) (by decide) (by decide)).1
+    (by decide) 5 (by decide) 1 1 (by decide) (by decide)).1
     ![1, 3] (by rw [Fin.strictMono_iff_lt_succ]; decide) (by decide)
 
 example : ∃ b : Fin 2 → ℤ, StrictMono b ∧ (∀ i, 0 < b i) ∧
     ((boundedSubsequenceSums 1 4 (repetitionSequence (Fin.cons 0 b) multiplicities)).card : ℤ) =
       yangChenBound multiplicities 1 := by
   exact (card_boundedSubsequenceSums_ge_of_nonneg_zero (m := 2) (by decide) multiplicities
-    (by decide) 5 (by decide) 1 4 (by decide) (by decide) (by decide)).2
+    (by decide) 5 (by decide) 1 4 (by decide) (by decide)).2

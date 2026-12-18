@@ -144,6 +144,7 @@ end YangChen
 
 open YangChen
 
+set_option linter.unusedVariables false in
 /-- **Inverse theorem for bounded subsequence sums of nonnegative sequences containing zero.** Let
 $m \ge 2$, let $0 < a_1 < \dots < a_m$ be integers, put $a_0 = 0$ and
 $A = \{a_0, a_1, \dots, a_m\}$, let $t_0, t_1, \dots, t_m$ be positive integers, let
@@ -208,7 +209,7 @@ public theorem boundedSubsequenceSums_inverse_of_nonneg_zero {m : ℕ} (hm : 2 �
     simp only [r, Fin.sum_univ_succ, Fin.cons_zero, Fin.cons_succ, Fin.tail]
     omega
   simp only [boundedSubsequenceSums_eq_generalizedHFoldSumset_of_zero_mem b hb.injective
-    (fun i => (hbpos i).ne') t ht h hh α β hα (by omega) (by omega)]
+    (fun i => (hbpos i).ne') t h hh α β (by omega) (by omega)]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rintro rfl ht1
     rw [Fin.sum_univ_three] at hcap
