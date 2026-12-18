@@ -50,22 +50,14 @@ example (R : ProbabilityMeasure Ω) : ¬ (vocabulary Ω d ∅ S₀ S₁).dominat
 example : (vocabulary Ω d ∅ S₀ S₁).martingaleMeasures = ∅ :=
   eq_empty_iff_forall_notMem.2 fun _ hQ => hQ.1.elim fun _ hP => hP.1
 
--- In `[-∞, ∞]`, the infimum of all reals is `-∞`.
-theorem sInf_range_coe : sInf ((fun x : ℝ ↦ (x : EReal)) '' univ) = ⊥ := by
-  refine sInf_eq_bot.2 fun b hb => ?_
-  induction b using EReal.rec with
-  | bot => exact absurd hb (lt_irrefl _)
-  | coe r =>
-    exact ⟨((r - 1 : ℝ) : EReal), ⟨r - 1, mem_univ _, rfl⟩, EReal.coe_lt_coe_iff.2 (by linarith)⟩
-  | top => exact ⟨((0 : ℝ) : EReal), ⟨0, mem_univ _, rfl⟩, EReal.coe_lt_top 0⟩
-
 example (f : {f : Ω → ℝ // Measurable f}) : (vocabulary Ω d ∅ S₀ S₁).superhedgingPrice f = ⊥ := by
   have huniv : {x : ℝ | ∃ H : Fin d → ℝ, (vocabulary Ω d ∅ S₀ S₁).quasiSure
       (fun ω ↦ f.val ω ≤ x + ∑ j, H j * (S₁.val ω - S₀) j)} = univ :=
     eq_univ_of_forall fun _ => ⟨0, quasiSure_empty S₀ S₁ _⟩
   change sInf ((fun x : ℝ ↦ (x : EReal)) '' {x : ℝ | ∃ H : Fin d → ℝ,
     (vocabulary Ω d ∅ S₀ S₁).quasiSure (fun ω ↦ f.val ω ≤ x + ∑ j, H j * (S₁.val ω - S₀) j)}) = ⊥
-  rw [huniv, sInf_range_coe]
+  rw [huniv, image_univ, show (range fun x : ℝ ↦ (x : EReal)) = range Real.toEReal from rfl,
+    EReal.range_coe_eq_Ioo, csInf_Ioo bot_lt_top]
 
 end Empty
 
