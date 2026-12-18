@@ -1111,6 +1111,103 @@ private theorem tb_le (m : ℕ) (x : List Bool) :
   rw [hE3]
   omega
 
+/-! #### Polynomial time -/
+
+private noncomputable instance : Fintype ALab := Fintype.ofList
+  ([.a1, .a2, .a3, .c1, .c2, .init, .outer, .cpA, .cpB, .inner, .fr, .incr, .f1, .f2, .f3, .f4,
+      .halt] ++
+    (Finset.univ : Finset Lab).toList.map .old ++
+    ([.lo, .hi, .fin] : List ASite).map .cp1 ++ ([.lo, .hi, .fin] : List ASite).map .cp2 ++
+    (([.lo, .hi, .fin] : List ASite).flatMap fun s =>
+      (Finset.univ : Finset UnaryNat.Lab).toList.map (.un s)))
+  (by
+    intro l
+    rcases l with l | _ | _ | _ | _ | _ | _ | _ | _ | _ | _ | s | s | ⟨s, l⟩ | _ | _ | _ | _ |
+      _ | _ | _ <;> (try cases s) <;> simp)
+
+-- The transducer as a host component.
+private noncomputable abbrev compK (m : ℕ) : Host.Comp where
+  K := K
+  Γ := Γ
+  L := ALab
+  prog := aprog m
+  ks := Finset.univ.toList
+  ks_nodup := Finset.nodup_toList _
+  mem_ks k := by simp
+
+private theorem isPolyTime_outK (m : ℕ) : ComplexityTheory.IsPolyTime (outK m) := by
+  apply Host.isPolyTime_reduction (c := compK m) (cX := K.own .inp) (cO := K.ss .O)
+    (gX := id) (start := ALab.a1) (done := ALab.halt) (Equiv.refl Bool) (outK m)
+    (Polynomial.C (1000000 * (m + 4) ^ 3) * (Polynomial.X + 2) ^ 3) rfl
+  intro x
+  obtain ⟨w, T, r, hT⟩ := start_run m x
+  refine ⟨w, T, ?_, ?_⟩
+  · rw [init_eq]
+    refine r.mono ((tb_le m x).trans (le_of_eq ?_))
+    simp
+  · change T (.ss .O) = (outK m x).map id
+    simpa using hT
+
+/-! #### The output on graph encodings -/
+
+private theorem loopT_edgeBits :
+    ∀ (es : List (ℕ × ℕ)) (c : ℕ),
+      loopT c (edgeBits es ++ [true]) = (c + 3 * es.length, bitEncode (gad c es))
+  | [], c => by
+    rw [loopT_nil₁ (by rfl)]
+    rfl
+  | (u, v) :: es, c => by
+    have hx : edgeBits ((u, v) :: es) ++ [true] =
+        List.replicate u true ++ false ::
+          (List.replicate v true ++ false :: (edgeBits es ++ [true])) := by
+      simp [edgeBits, List.append_assoc]
+    rw [hx, loopT_cons (dropWhile_unary _ _) (dropWhile_unary _ _), loopT_edgeBits es (c + 3),
+      ones_unary, ones_unary]
+    simp only [gad, bitEncode_append, bitEncode_gadget, List.length_cons]
+    congr 1
+    omega
+
+private theorem outK_encodeE (m n : ℕ) (es : List (ℕ × ℕ)) :
+    outK m (encodeE n es) = bitEncode (targetK n es m) := by
+  have hy : encodeE n es ++ [true] =
+      List.replicate n true ++ false :: (edgeBits es ++ [true]) := by
+    rw [encodeE_eq]; simp
+  have hres : res (encodeE n es) = (n + 3 * es.length, bitEncode (gad n es)) := by
+    unfold res
+    rw [hy, dropWhile_unary, ones_unary]
+    exact loopT_edgeBits es n
+  rw [outK, hres]
+  unfold targetK
+  rw [show bitEncode ((n + 3 * es.length + m, gad n es ++ apexEdges (n + 3 * es.length) m,
+      m + 3) : GraphColoringInstance) =
+    delimit (bitEncode (n + 3 * es.length + m)) ++
+      (delimit (bitEncode (gad n es ++ apexEdges (n + 3 * es.length) m)) ++
+        bitEncode (m + 3)) from rfl]
+  simp only [BinaryNatEncoding.bitEncode_nat, bitEncode_append, List.append_assoc]
+
+/-! #### The reduction -/
+
+private theorem satDec_polyManyOneRed (m : ℕ) :
+    PolyManyOneRed Cslib.CookLevin.satDec (fixedKColorabilityDec (m + 3)) :=
+  ⟨outK m ∘ reduceCol, ComplexityTheory.IsPolyTime.comp isPolyTime_reduceCol (isPolyTime_outK m),
+    fun x => by
+      rw [satDec_eq_col3Dec_reduceCol, Function.comp_apply]
+      obtain ⟨n, es, h, hb⟩ := reduceCol_range x
+      rw [h, outK_encodeE]
+      exact (fixedKColorabilityDec_targetK hb m).symm⟩
+
 end Transducer
+
+/-- **3-COLOR reduces to GRAPH K-COLORABILITY for every fixed `K ≥ 4`.** The reduction is
+polynomial-time and preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Garey and Johnson (1979), [GT4]; Garey, Johnson and
+Stockmeyer (1976); Karp (1972). -/
+public theorem col3Dec_polyManyOneRed_fixedKColorability (k : ℕ) (_hk : 4 ≤ k) :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.Complexity.Karp.col3Dec (fixedKColorabilityDec k) := by
+  obtain ⟨m, rfl⟩ : ∃ m, k = m + 3 := ⟨k - 3, by omega⟩
+  exact (Cslib.Complexity.CookLevin.Hardness.satDec_npHard col3Dec col3Dec_mem_NP).trans
+    (satDec_polyManyOneRed m)
 
 end MetaMathlibExt.Complexity.NPComplete.FixedKColorability
