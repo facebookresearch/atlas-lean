@@ -24,6 +24,8 @@
 - [Safety of WAND for additive document scores](wand-safety.md)
 - [Intersect Postings Tests](intersect-postings-tests.md)
 - [Inverted index and sorted postings intersection](inverted-index-and-sorted-postings-intersection.md)
+- [d-gap and prefix-sum transforms](gap-coding-with-prefix-codes/d-gaps-and-prefix-sums.md)
+- [Elias gamma code](gap-coding-with-prefix-codes/elias-gamma-code.md)
 
 ## Subtopics
 
