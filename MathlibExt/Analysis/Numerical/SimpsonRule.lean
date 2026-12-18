@@ -61,7 +61,7 @@ from the moments of orders $0$ to $3$.
 
 ## References
 
-* [D. Levy, *Introduction to Numerical Analysis* (§6.4.2, §6.5.1, pp. 115–117)][levy2021numerical]
+* [D. Levy, *Introduction to Numerical Analysis* (§6.4.2, §6.5.1, pp. 111–113)][levy2021numerical]
 -/
 
 @[expose] public section
@@ -77,8 +77,8 @@ $[a, b]$. Then for some $\xi$ with $a < \xi < b$,
 $$\int_a^b f(x)\,dx - \frac{b - a}{6}\Bigl(f(a) + 4 f\Bigl(\frac{a + b}{2}\Bigr) + f(b)\Bigr)
 = -\frac{1}{90}\Bigl(\frac{b - a}{2}\Bigr)^5 f^{(4)}(\xi).$$
 
-Source: [D. Levy, *Introduction to Numerical Analysis* (§6.4.2, (6.20), p. 115, and §6.5.1,
-(6.24), p. 117)][levy2021numerical]. -/
+Source: [D. Levy, *Introduction to Numerical Analysis* (§6.4.2, (6.20), p. 111, and §6.5.1,
+(6.24), p. 113)][levy2021numerical]. -/
 theorem exists_integral_sub_simpson_eq {f : ℝ → ℝ} {a b : ℝ} (hab : a < b)
     (hf : ContDiffOn ℝ 4 f (Icc a b)) :
     ∃ ξ ∈ Ioo a b, (∫ x in a..b, f x) - (b - a) / 6 * (f a + 4 * f ((a + b) / 2) + f b) =
@@ -251,7 +251,7 @@ nodes $a$, $\frac{a + b}{2}$ and $b$ and the coefficients $\frac{b - a}{6}$,
 $\frac{4 (b - a)}{6}$ and $\frac{b - a}{6}$: it approximates $\int_a^b f(x)\,dx$ by
 $\frac{b - a}{6}\bigl(f(a) + 4 f\bigl(\frac{a + b}{2}\bigr) + f(b)\bigr)$.
 
-Source: [D. Levy, *Introduction to Numerical Analysis* (§6.4.2, (6.20), p. 115)][levy2021numerical],
+Source: [D. Levy, *Introduction to Numerical Analysis* (§6.4.2, (6.20), p. 111)][levy2021numerical],
 for an interval $[a, b]$. -/
 noncomputable def simpson (hab : a ≤ b) : QuadratureRule a b 3 where
   node := ![a, (a + b) / 2, b]
@@ -265,7 +265,7 @@ noncomputable def simpson (hab : a ≤ b) : QuadratureRule a b 3 where
 /-- **The value of Simpson's rule.** For $a \le b$ and every real function $f$, Simpson's rule on
 $[a, b]$ gives $\frac{b - a}{6}\bigl(f(a) + 4 f\bigl(\frac{a + b}{2}\bigr) + f(b)\bigr)$.
 
-Source: [D. Levy, *Introduction to Numerical Analysis* (§6.4.2, (6.20), p. 115)][levy2021numerical],
+Source: [D. Levy, *Introduction to Numerical Analysis* (§6.4.2, (6.20), p. 111)][levy2021numerical],
 for an interval $[a, b]$. -/
 theorem simpson_eval (hab : a ≤ b) (f : ℝ → ℝ) :
     (simpson hab).eval f = (b - a) / 6 * (f a + 4 * f ((a + b) / 2) + f b) := by
@@ -277,7 +277,7 @@ theorem simpson_eval (hab : a ≤ b) (f : ℝ → ℝ) :
 polynomial $p$ of degree at most $3$, Simpson's rule on $[a, b]$ gives $\int_a^b p(x)\,dx$
 exactly.
 
-Source: [D. Levy, *Introduction to Numerical Analysis* (§6.5.1, p. 117)][levy2021numerical]. -/
+Source: [D. Levy, *Introduction to Numerical Analysis* (§6.5.1, p. 113)][levy2021numerical]. -/
 theorem simpson_exactUpTo_three (hab : a < b) :
     (simpson hab.le).ExactUpTo (QuadratureWeight.one hab) 3 := by
   rw [exactUpTo_iff_moments]
