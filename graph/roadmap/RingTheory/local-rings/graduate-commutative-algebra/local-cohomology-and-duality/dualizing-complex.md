@@ -14,15 +14,19 @@ $R\operatorname{Hom}_A(\kappa, \omega_A^\bullet) \cong \kappa[0]$, where $\kappa
 *dualizing module* of a Noetherian local ring with a normalized dualizing complex
 $\omega_A^\bullet$ is $\omega_A = H^{-\dim A}(\omega_A^\bullet)$.
 
-## Expansion
-
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; injective modules; the derived category of a ring and derived Hom.
-
 ## Depends on
 
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Injective module](injective-module.md)
+- [The derived category of an abelian category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
+- [Derived Hom](derived-hom.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [Residue field of a local ring](../../local-rings-and-residue-fields/residue-field-local-ring.md)
+
+## Proof depends on
+
+None.
 
 ## Remarks
 
