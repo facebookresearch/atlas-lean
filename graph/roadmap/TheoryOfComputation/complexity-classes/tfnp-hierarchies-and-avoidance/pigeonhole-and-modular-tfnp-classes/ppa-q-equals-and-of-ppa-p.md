@@ -14,7 +14,14 @@ For $p\mid q$, replicating every edge of a BIPARTITE$_p$ instance $q/p$ times mu
 
 ## Depends on
 
-- [The modular classes PPA_q via BIPARTITE_q and the Buss–Johnson operator & combining two classes](ppa-q-and-the-and-operator.md)
+- [The class PPA_q](../../../not-yet-classified/part-05/part-02/modular-total-search/ppamod.md)
+- [BIPARTITE_q](../../../not-yet-classified/part-05/part-02/modular-total-search/bipartite-mod.md)
+- [The class of the operator & on finitely many classes](../../../not-yet-classified/part-05/part-02/modular-total-search/big-and-class.md)
+
+## Proof depends on
+
+- [The class M₀ & M₁](../../../not-yet-classified/part-05/part-02/modular-total-search/and-class.md)
+- [LONELY_q defines the class PPA_q](../../../not-yet-classified/part-05/part-02/modular-total-search/syntactic-class-lonely-mod.md)
 
 ## Sources
 
