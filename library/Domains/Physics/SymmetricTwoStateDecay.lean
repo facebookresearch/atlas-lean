@@ -31,8 +31,8 @@ eigenvalues `M + Δ` and `M - Δ` of `H`. A scalar solution of `u' = a u` with `
   complex `κ`, `M` and `Δ`.
 * `symmetricTwoState_decay_amplitudes`: with `κ = -(i / ħ)` and the eigenvalues written
   `E₊ - (i / 2) ħ Γ₊` and `E₋ - (i / 2) ħ Γ₋`, the squared amplitudes are made of the two
-  exponentials `exp (-Γ₊ t)` and `exp (-Γ₋ t)`, which decay when `Γ₊, Γ₋ ≥ 0`, and an interference
-  term of angular frequency `(E₊ - E₋) / ħ`.
+  exponentials `exp (-Γ₊ t)` and `exp (-Γ₋ t)`, which decay when `Γ₊, Γ₋ > 0` (and do not grow
+  for `t ≥ 0` when `Γ₊, Γ₋ ≥ 0`), and an interference term of angular frequency `(E₊ - E₋) / ħ`.
 -/
 
 @[expose] public section
