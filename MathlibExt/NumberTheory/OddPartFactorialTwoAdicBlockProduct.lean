@@ -23,6 +23,8 @@ for $e \ge 1$.
 The proof is by induction on $e$. Splitting $(2^{e+1})!$ at $2^e$ and applying the odd-part
 bijection of Lemma 5 to the upper factors multiplies the odd part by the product of the odd
 numbers below $2^{e+1}$, which is the product of the blocks $h(m)$ with $2 \le m \le e + 1$.
+The splitting step is adapted from the private `oddFactorial_succ` of
+`MathlibExt.NumberTheory.OddPartFactorialTwoAdicBitOffset`.
 
 ## References
 
