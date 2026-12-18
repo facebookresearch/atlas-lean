@@ -6,10 +6,10 @@
   [next section](#say-how-a-pull-request-touches-the-graph) asks. It runs no
   sync: a later
   [graph-sync batch](../graph/maintaining.md#graph-sync-batches) writes its
-  new declarations' pages, annotation rows, folder-list items, digests and
+  new declarations' pages, annotation rows, folder-list items and
   placements.
 - **A graph pull request** changes the wiki: `graph/`,
-  `scripts/taxonomy.json`, `scripts/wiki-sync.json`, the card move ledger
+  `scripts/taxonomy.json`, the card move ledger
   (`scripts/card-moves.jsonl`, `scripts/card-moves.d/`) and
   `scripts/mathgraph-map.jsonl`. It changes Lean only as the
   [graph rules](../graph/rules.md) allow, such as an expansion's wanted
