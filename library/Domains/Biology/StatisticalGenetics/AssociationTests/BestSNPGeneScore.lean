@@ -82,6 +82,9 @@ every gene property) and `sidakPValue_mem_Icc` (the Šidák gene p-value lies in
   Figure S2; Materials and Methods, Steps 1–3, the comparison to analytical gene score correction
   methods, Eqs. (1)–(5), and the subsection on identifying confounders on gene association
   scores)][segre2010mitochondrial].
+* [S. F. Saccone et al., *Cholinergic nicotinic receptor genes implicated in a nicotine
+  dependence association study targeting 348 candidate genes with 3713 SNPs* (Hum. Mol. Genet. 16
+  (2007), no. 1, 36–49)][saccone2007cholinergic] (not read; unverified).
 -/
 
 @[expose] public section
@@ -219,9 +222,12 @@ and $|b|^y \cos(\pi y)$ for $b < 0$, that is, for $p_g^{\min} > 1$.
 Source: [A. V. Segrè et al., *Common Inherited Variation in Mitochondrial Genes Is Not Enriched
 for Associations with Type 2 Diabetes or Related Glycemic Traits* (Materials and Methods,
 comparison to analytical gene score correction methods, Eq. (5),
-p. 12)][segre2010mitochondrial], which uses this exponent to adjust Šidák's correction for
+p. 12)][segre2010mitochondrial], where this modification of Šidák's correction adjusts for
 linkage disequilibrium, taking about half of the SNPs of a region to be in tight linkage
-disequilibrium. -/
+disequilibrium. The modification was proposed by [S. F. Saccone et al., *Cholinergic nicotinic
+receptor genes implicated in a nicotine dependence association study targeting 348 candidate
+genes with 3713 SNPs* (Hum. Mol. Genet. 16 (2007), no. 1, 36–49)][saccone2007cholinergic]
+(not read; unverified). -/
 noncomputable def modifiedSidakPValue (I : G → Finset S) (p : S → ℝ) (g : G)
     (hg : (I g).Nonempty) : ℝ :=
   1 - (1 - bestSNPPValue I p g hg) ^ (((I g).card + 1 : ℝ) / 2)
