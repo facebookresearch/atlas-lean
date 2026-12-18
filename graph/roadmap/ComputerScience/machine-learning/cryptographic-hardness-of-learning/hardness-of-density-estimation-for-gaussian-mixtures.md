@@ -14,11 +14,7 @@ Bruna et al.'s proof runs the estimator on the unknown $P$, obtaining an evaluat
 
 ## Expansion
 
-A good expansion adds pages for:
-
-- the total variation gap $\Delta(H_{w,\beta,\gamma},D_{\mathbb{R}^n})>1/2$ for $\beta<1/32$, $\gamma\ge1$ (Bruna–Regev–Song–Tang, Claim 5.3);
-- the truncation bound for $H_{w,\beta,\gamma}$ to its $2k+1$ central components (Bruna–Regev–Song–Tang, Claim 5.4);
-- a quantitative analysis of the ratio test that turns an accurate density estimate into a distinguisher with non-negligible advantage.
+Quantify the density-ratio test in Bruna–Regev–Song–Tang, Proposition 5.2, equation (13). For an integer number of independent Gaussian probe points, bound the probability of accepting the Gaussian under each input law, accounting for the probability that the density estimator fails, and deduce a non-negligible distinguishing advantage.
 
 ## Depends on
 
@@ -28,7 +24,10 @@ A good expansion adds pages for:
 
 ## Proof depends on
 
+
 - [Quantum worst-case hardness of continuous LWE](hardness-of-continuous-lwe-from-lattice-problems.md)
+- [Total variation gap between homogeneous CLWE and a Gaussian](hclwe-gaussian-variation-gap.md)
+- [Total variation bound for truncating homogeneous CLWE](hclwe-central-truncation-bound.md)
 
 ## Sources
 

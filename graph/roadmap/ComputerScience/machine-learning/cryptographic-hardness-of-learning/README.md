@@ -9,3 +9,5 @@ Learning problems whose hardness follows from lattice assumptions (continuous LW
 - [Homogeneous continuous learning with errors (hCLWE)](homogeneous-continuous-lwe.md)
 - [Quantum worst-case hardness of continuous LWE](hardness-of-continuous-lwe-from-lattice-problems.md)
 - [The Blum–Kalai–Wasserman algorithm for learning parity with noise](bkw-algorithm-for-learning-parity-with-noise.md)
+- [Total variation gap between homogeneous CLWE and a Gaussian](hclwe-gaussian-variation-gap.md)
+- [Total variation bound for truncating homogeneous CLWE](hclwe-central-truncation-bound.md)
