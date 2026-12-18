@@ -19,7 +19,7 @@ Let $X$ and $Y$ be Polish spaces and let $D \subseteq X$ be an [analytic set](an
 
 ## Expansion
 
-- Prove that countable unions and countable intersections of analytic subsets of a Polish space are analytic (Bertsekas and Shreve, 1978, Section 7.6.1, Corollary 7.35.2, p. 160).
+- Prove that countable unions and countable intersections of analytic subsets of a Polish space are analytic (Bertsekas and Shreve, 1978, Section 7.6.1, Corollary 7.35.2, pp. 160–161).
 
 ## Sources
 
