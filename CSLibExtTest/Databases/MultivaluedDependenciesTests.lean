@@ -19,6 +19,10 @@ Attributes `A, B, C = 0, 1, 2`, values natural numbers.
   holds but `A → B` does not; the decomposition into `AB` and `AC` reconstructs `ctb`.
 * Dropping two of its tuples breaks `A ↠ B`, and the decomposition becomes lossy.
 * A relation satisfying `A → B` satisfies `A ↠ B` (rule FMVD1).
+* Augmentation and transitivity (rules MVD2 and MVD3): `A ↠ B` gives `AC ↠ BC` but not `A ↠ BC`;
+  `∅ ↠ AB` and `AB ↠ BC` give `∅ ↠ C` but not `∅ ↠ BC`, and without `AB ↠ BC` it can fail.
+* Interaction (rule FMVD2): `A ↠ B` and `AB → BC` give `A → C`, while `A → BC` fails in the
+  fixture, and without `A ↠ B` the conclusion can fail.
 * Proposition 8.3.3 of Abiteboul–Hull–Vianu for `{A → B}`: `{AB, AC}` gives an implied
   multivalued dependency, `{AB, BC}` does not.
 * A three-scheme join dependency that holds, and fails after removing one tuple.
@@ -27,6 +31,10 @@ Attributes `A, B, C = 0, 1, 2`, values natural numbers.
   form holds for a key-only schema and fails for Studios; a two-attribute schema with a single
   functional dependency is in fourth normal form (the covering multivalued dependency is trivial);
   a functional dependency mentioning an outside attribute does not constrain a smaller schema.
+* `isFourthNF_of_bcnf_of_simple_key`: Studios has no simple key; with `{0}` a simple key and the
+  non-key dependency `{1} → {2}`, the schema is still not in fourth normal form.
+* `IsFourthNF.isBCNF`: `{0} → {1}` on `{0, 1, 2}` is not in Boyce–Codd normal form, so it is not
+  in fourth normal form over `ℕ`; over `Unit`, where all tuples over a schema agree, it is.
 -/
 
 @[expose] public section
@@ -423,5 +431,191 @@ example : ¬ ImpliesFD ℕ (Finset.univ : Finset (Fin 3)) ∅ {⟨[]⟩} ⟨∅,
   have hcov := h.1 _ (Finset.mem_singleton_self _)
   simp only [JD.IsOver, schemaUnion] at hcov
   exact absurd hcov (by decide)
+
+/-! ### Augmentation and transitivity (rules MVD2 and MVD3) -/
+
+example {A D : Type*} [Fintype A] [DecidableEq A] [DecidableEq D] {U X Y Z : Finset A}
+    {r : Finset (Tuple A D)} (hr : IsOver U r) (hX : X ⊆ U) (hY : Y ⊆ U) (hZ : Z ⊆ U)
+    (h : MVD.HoldsIn U ⟨X, Y⟩ r) : MVD.HoldsIn U ⟨X ∪ Z, Y ∪ Z⟩ r :=
+  MVD.holdsIn_augment hr hX hY hZ h
+
+example {A D : Type*} [Fintype A] [DecidableEq A] [DecidableEq D] {U X Y Z : Finset A}
+    {r : Finset (Tuple A D)} (hr : IsOver U r) (hX : X ⊆ U) (hY : Y ⊆ U) (hZ : Z ⊆ U)
+    (h₁ : MVD.HoldsIn U ⟨X, Y⟩ r) (h₂ : MVD.HoldsIn U ⟨Y, Z⟩ r) :
+    MVD.HoldsIn U ⟨X, Z \ Y⟩ r :=
+  MVD.holdsIn_trans hr hX hY hZ h₁ h₂
+
+/-- Attributes `A, B, C, D = 0, 1, 2, 3`. With `A = 0`, `B` ranges over `0, 1` independently of
+the pair `(C, D)`, which is `(0, 0)` or `(1, 1)`. -/
+private def augRel : Finset (Tuple (Fin 4) ℕ) :=
+  {![some 0, some 0, some 0, some 0], ![some 0, some 0, some 1, some 1],
+    ![some 0, some 1, some 0, some 0], ![some 0, some 1, some 1, some 1]}
+
+private theorem augRel_isOver : IsOver Finset.univ augRel := by
+  unfold IsOver Tuple.IsOver
+  decide
+
+-- `A ↠ B` holds, and augmenting both sides by `C` gives `AC ↠ BC`.
+example : MVD.HoldsIn Finset.univ ⟨{0}, {1}⟩ augRel := by decide
+
+example : MVD.HoldsIn Finset.univ ⟨{0} ∪ {2}, {1} ∪ {2}⟩ augRel :=
+  MVD.holdsIn_augment augRel_isOver (Finset.subset_univ _) (Finset.subset_univ _)
+    (Finset.subset_univ _) (by decide)
+
+-- Adding `C` on the right side only is not sound: `A ↠ BC` fails, since `D` follows `C`.
+example : ¬ MVD.HoldsIn Finset.univ ⟨{0}, {1} ∪ {2}⟩ augRel := by decide
+
+/-- Two tuples: `C` is constant while `A` and `B` move together. -/
+private def transRel : Finset (Tuple (Fin 3) ℕ) := {tup 0 0 0, tup 1 1 0}
+
+private theorem transRel_isOver : IsOver Finset.univ transRel := by
+  unfold IsOver Tuple.IsOver
+  decide
+
+-- `∅ ↠ AB` and `AB ↠ BC` hold, so transitivity gives `∅ ↠ BC \ AB`, that is `∅ ↠ C`.
+example : MVD.HoldsIn Finset.univ ⟨∅, {1, 2} \ {0, 1}⟩ transRel :=
+  MVD.holdsIn_trans transRel_isOver (Finset.empty_subset _) (Finset.subset_univ _)
+    (Finset.subset_univ _) (by decide) (by decide)
+
+-- The difference is needed: `∅ ↠ BC` fails, since `A` and `B` are not independent.
+example : ¬ MVD.HoldsIn Finset.univ ⟨∅, {1, 2}⟩ transRel := by decide
+
+/-- `(A, B)` is `(0, 0)` or `(1, 1)`, independently of `(C, D)`, which is `(0, 0)` or `(1, 1)`. -/
+private def firstOnly : Finset (Tuple (Fin 4) ℕ) :=
+  {![some 0, some 0, some 0, some 0], ![some 0, some 0, some 1, some 1],
+    ![some 1, some 1, some 0, some 0], ![some 1, some 1, some 1, some 1]}
+
+-- The second premise is needed: `∅ ↠ AB` holds but `AB ↠ BC` fails, and `∅ ↠ BC \ AB` fails,
+-- since `C` and `D` move together.
+example : MVD.HoldsIn Finset.univ ⟨∅, {0, 1}⟩ firstOnly ∧
+    ¬ MVD.HoldsIn Finset.univ ⟨{0, 1}, {1, 2}⟩ firstOnly ∧
+    ¬ MVD.HoldsIn Finset.univ ⟨∅, {1, 2} \ {0, 1}⟩ firstOnly := by
+  decide
+
+/-! ### Interaction (rule FMVD2) -/
+
+example {A D : Type*} [Fintype A] [DecidableEq A] [DecidableEq D] {U X Y Z : Finset A}
+    {r : Finset (Tuple A D)} (hr : IsOver U r) (hX : X ⊆ U) (hY : Y ⊆ U)
+    (h₁ : MVD.HoldsIn U ⟨X, Y⟩ r) (h₂ : FD.HoldsIn ⟨X ∪ Y, Z⟩ (↑r : Set (Tuple A D))) :
+    FD.HoldsIn ⟨X, Z \ Y⟩ (↑r : Set (Tuple A D)) :=
+  FD.holdsIn_interaction hr hX hY h₁ h₂
+
+/-- Course `1` has teachers `1` and `2` and the single book `5`. -/
+private def coal : Finset (Tuple (Fin 3) ℕ) := {tup 1 1 5, tup 1 2 5}
+
+private theorem coal_isOver : IsOver Finset.univ coal := by
+  unfold IsOver Tuple.IsOver
+  decide
+
+-- `A ↠ B` and `AB → BC` hold, so interaction gives `A → BC \ B`, that is `A → C`.
+example : FD.HoldsIn ⟨{0}, {1, 2} \ {1}⟩ (↑coal : Set (Tuple (Fin 3) ℕ)) :=
+  FD.holdsIn_interaction coal_isOver (Finset.subset_univ _) (Finset.subset_univ _) (by decide)
+    (by simp only [FD.HoldsIn, Finset.mem_coe]; decide)
+
+-- The difference is needed: `A → BC` fails, since the two teachers differ.
+example : ¬ FD.HoldsIn ⟨{0}, {1, 2}⟩ (↑coal : Set (Tuple (Fin 3) ℕ)) := by
+  simp only [FD.HoldsIn, Finset.mem_coe]
+  decide
+
+/-- Course `1` with two different teachers and two different books. -/
+private def coalNoMVD : Finset (Tuple (Fin 3) ℕ) := {tup 1 1 5, tup 1 2 6}
+
+-- The multivalued premise is needed: `AB → C` holds, but `A ↠ B` and `A → C` fail.
+example : FD.HoldsIn ⟨{0} ∪ {1}, {2}⟩ (↑coalNoMVD : Set (Tuple (Fin 3) ℕ)) ∧
+    ¬ MVD.HoldsIn Finset.univ ⟨{0}, {1}⟩ coalNoMVD ∧
+    ¬ FD.HoldsIn ⟨{0}, {2} \ {1}⟩ (↑coalNoMVD : Set (Tuple (Fin 3) ℕ)) := by
+  simp only [FD.HoldsIn, Finset.mem_coe]
+  decide
+
+/-! ### Boyce–Codd normal form with a simple key -/
+
+-- Statement pin.
+example {A D : Type*} [Fintype A] [DecidableEq A] [DecidableEq D] {U : Finset A}
+    {F : Finset (FD A)} {J : Finset (JD A)} (hJ : ∀ j ∈ J, j.IsOver U)
+    (hBCNF : ∀ X ⊆ U, ∀ Y ⊆ U, ¬ Y ⊆ X →
+      ImpliesFD D U F J ⟨X, Y⟩ → ImpliesFD D U F J ⟨X, U⟩)
+    (hkey : ∃ k ∈ U, ImpliesFD D U F J ⟨{k}, U⟩) : IsFourthNF D U F J :=
+  isFourthNF_of_bcnf_of_simple_key D hJ hBCNF hkey
+
+-- The simple key is needed: Studios satisfies clause (a) of fourth normal form but is not in
+-- fourth normal form (shown above), and indeed no single attribute determines `ABC`.
+example : ¬ ∃ k ∈ (Finset.univ : Finset (Fin 3)),
+    ImpliesFD ℕ Finset.univ ∅ Jstudio ⟨{k}, Finset.univ⟩ := by
+  rintro ⟨k, -, hk⟩
+  have hex : ∀ k : Fin 3, ∃ a : Fin 3, a ≠ k := by decide
+  obtain ⟨a, ha⟩ := hex k
+  exact cube_refutes (Finset.mem_univ a) (fun h => ha (Finset.mem_singleton.mp h))
+    (hk.2.2.2 cube cube_isOver cube_satisfiesOn cube_mvd_premise)
+
+/-- `{0} → {0, 1, 2}` and `{1} → {2}`: `{0}` is a simple key, and `{1} → {2}` is not a key
+dependency. -/
+private def keyAndChain : Finset (FD (Fin 3)) := {⟨{0}, Finset.univ⟩, ⟨{1}, {2}⟩}
+
+/-- Two tuples agreeing on `{1, 2}` and differing on `0`. -/
+private def kc : Finset (Tuple (Fin 3) ℕ) := {tup 0 5 6, tup 1 5 6}
+
+private theorem kc_isOver : IsOver Finset.univ kc := by
+  unfold IsOver Tuple.IsOver
+  decide
+
+private theorem kc_sat : SatisfiesOn keyAndChain Finset.univ kc := by
+  unfold keyAndChain
+  decide
+
+-- The Boyce–Codd hypothesis is needed: the schema has the simple key `{0}`, but `{1} → {2}` is
+-- implied and `{1} → {0, 1, 2}` is not, so it is not in fourth normal form.
+example : (∃ k ∈ (Finset.univ : Finset (Fin 3)),
+      ImpliesFD ℕ Finset.univ keyAndChain ∅ ⟨{k}, Finset.univ⟩) ∧
+    ¬ IsFourthNF ℕ (Finset.univ : Finset (Fin 3)) keyAndChain ∅ := by
+  refine ⟨⟨0, Finset.mem_univ _, fun j hj => absurd hj (Finset.notMem_empty j),
+    Finset.subset_univ _, Finset.Subset.refl _, fun r _ hF _ => hF {0} (Finset.subset_univ _)
+      Finset.univ (Finset.Subset.refl _) (.mem (by unfold keyAndChain; decide))⟩, ?_⟩
+  intro h
+  have hImp : ImpliesFD ℕ Finset.univ keyAndChain ∅ ⟨{1}, {2}⟩ :=
+    ⟨fun j hj => absurd hj (Finset.notMem_empty j), Finset.subset_univ _, Finset.subset_univ _,
+      fun r _ hF _ => hF {1} (Finset.subset_univ _) {2} (Finset.subset_univ _)
+        (.mem (by unfold keyAndChain; decide))⟩
+  have hU := h.2.1 {1} (Finset.subset_univ _) {2} (Finset.subset_univ _) (by decide) hImp
+  have hFD := hU.2.2.2 kc kc_isOver kc_sat (fun j hj => absurd hj (Finset.notMem_empty j))
+  simp only [FD.HoldsIn, Finset.mem_coe] at hFD
+  have hne : tup 0 5 6 0 ≠ tup 1 5 6 0 := by decide
+  exact hne (hFD (tup 0 5 6) (by decide) (tup 1 5 6) (by decide) (by decide) 0 (by decide))
+
+/-! ### Fourth normal form and Boyce–Codd normal form -/
+
+-- Statement pin.
+example {A D : Type*} [Fintype A] [DecidableEq A] [DecidableEq D] {U : Finset A}
+    {F : Finset (FD A)} {d₀ d₁ : D} (hd : d₀ ≠ d₁) (h : IsFourthNF D U F ∅) : IsBCNF F U :=
+  IsFourthNF.isBCNF hd h
+
+/-- The single dependency `{0} → {1}` on three attributes. -/
+private def fd01 : Finset (FD (Fin 3)) := {⟨{0}, {1}⟩}
+
+-- `{0}` determines `1` but not `2`, so `{0, 1, 2}` is not in Boyce–Codd normal form.
+private theorem not_isBCNF_fd01 : ¬ IsBCNF fd01 (Finset.univ : Finset (Fin 3)) := by
+  unfold fd01
+  decide
+
+-- With two values available, the schema is therefore not in fourth normal form.
+example : ¬ IsFourthNF ℕ (Finset.univ : Finset (Fin 3)) fd01 ∅ := fun h =>
+  not_isBCNF_fd01 (IsFourthNF.isBCNF (show (0 : ℕ) ≠ 1 by decide) h)
+
+/-- With values in `Unit`, any two tuples over a schema agree on it. -/
+private theorem unit_holdsIn {U X Y : Finset (Fin 3)} (hY : Y ⊆ U)
+    {r : Finset (Tuple (Fin 3) Unit)} (hr : IsOver U r) :
+    FD.HoldsIn ⟨X, Y⟩ (↑r : Set (Tuple (Fin 3) Unit)) := by
+  intro t ht u hu _ a ha
+  have key : ∀ o : Option Unit, o.isSome = true → o = some () := by
+    rintro (_ | ⟨⟨⟩⟩) h <;> simp_all
+  rw [key _ ((hr t ht a).mpr (hY ha)), key _ ((hr u hu a).mpr (hY ha))]
+
+-- The hypothesis `d₀ ≠ d₁` cannot be dropped: over `Unit` the same schema is in fourth normal
+-- form, because every functional dependency is implied.
+example : IsFourthNF Unit (Finset.univ : Finset (Fin 3)) fd01 ∅ :=
+  ⟨fun j hj => absurd hj (Finset.notMem_empty j),
+    fun _ hX _ _ _ _ => ⟨fun j hj => absurd hj (Finset.notMem_empty j), hX,
+      Finset.Subset.refl _, fun _ hr _ _ => unit_holdsIn (Finset.Subset.refl _) hr⟩,
+    fun _ hX _ _ _ _ _ => ⟨fun j hj => absurd hj (Finset.notMem_empty j), hX,
+      Finset.Subset.refl _, fun _ hr _ _ => unit_holdsIn (Finset.Subset.refl _) hr⟩⟩
 
 end Cslib.Databases.MultivaluedDependenciesTests
