@@ -21,5 +21,4 @@ example :
     ∃ w : Fin 4 → ℕ → ℕ,(∀ j i l t,w j i=w j l → w j l=w j t → i=l ∨ l=t ∨ i=t) ∧
       (¬∃ s,1 ≤ s ∧ s ≤ 4 ∧ ∀ j,ok (w j) s) ∧
       ∀ omitJ : Fin 4,∃ s,1 ≤ s ∧ s ≤ 4 ∧ ∀ j,j≠omitJ → ok (w j) s := by
-  simpa using (shared_burst_rename_compatibility 4 (by decide) (fun _ : Unit => ∅)
-    (by simp)).2
+  simpa using (shared_burst_rename_compatibility 4 (by decide) (fun _ : Unit => ∅)).2
