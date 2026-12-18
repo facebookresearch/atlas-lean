@@ -40,12 +40,13 @@ family of sets of changed test answers. A rival partition that reverses the verd
 named pair exists within those tolerances exactly when the following restricted edit works:
 take a subset of the union of the two reference classes, make it a single class, and retain
 the reference equivalence on its complement. The subset contains the first item, and contains
-the second exactly when the reference verdict was negative. In fact every successful rival
-has a restricted witness whose changed answers form a subset of its own, for the entire menu.
-The localized edit may have to split both original classes before combining their pieces.
+the second exactly when the reference verdict was negative. In fact every rival partition
+that reverses the verdict on the pair, whatever the tolerances, has a restricted witness whose
+changed answers form a subset of its own, for the entire menu.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
-16 August 2024, §23.3.1, Remark 23.2(1), p. 451, for ambiguity of deterministic observations.
+16 August 2024, §23.3.1, Remark 23.2(1), p. 451, for zero-error
+confusability, which depends only on which outputs each input can produce.
 Proved here: a marked-relation witness localized to two old classes for set-unanimity probes.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem marked_class_pool_audit_radius {I J : Type*} (P : I → I → Prop) (hp : Equivalence P)
