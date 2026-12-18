@@ -1,30 +1,29 @@
 # Arcsine distribution on the unit interval
 
-The standard arcsine distribution is the $\operatorname{Beta}(1/2, 1/2)$ probability measure on $[0, 1]$ with U-shaped density $(\pi \sqrt{x(1-x)})^{-1}$ and cumulative distribution function $\frac{2}{\pi}\arcsin(\sqrt{x})$.
-
-The **standard arcsine distribution** $\mu_{\mathrm{arcsin}}$ on $[0, 1]$ is the absolutely continuous probability measure with respect to Lebesgue measure having probability density function
-
-$$
-f_{\mathrm{arcsin}}(x) = \frac{1}{\pi \sqrt{x(1 - x)}} \qquad (0 < x < 1),
-$$
-
-and zero outside $(0, 1)$. Its cumulative distribution function is
+The **standard arcsine distribution** is the measure $\mu_{\mathrm{arcsin}}$ on
+$\mathbb{R}$ defined, for every Borel set $A$, by
 
 $$
-F_{\mathrm{arcsin}}(x) = \begin{cases} 0, & x \le 0, \\ \dfrac{2}{\pi} \arcsin(\sqrt{x}), & 0 < x < 1, \\ 1, & x \ge 1. \end{cases}
+\mu_{\mathrm{arcsin}}(A) = \int_A f_{\mathrm{arcsin}}(x)\,dx,
+\qquad
+f_{\mathrm{arcsin}}(x) =
+\begin{cases}
+\dfrac{1}{\pi\sqrt{x(1-x)}}, & 0 < x < 1, \\
+0, & x \le 0 \text{ or } x \ge 1.
+\end{cases}
 $$
 
-It coincides with the Beta distribution $\operatorname{Beta}(\tfrac{1}{2}, \tfrac{1}{2})$.
+Here $dx$ denotes Lebesgue measure. The [density](../arcsine-pdfreal.md) has a
+[U-shaped graph on the open interval](../arcsine-pdfreal-shape.md) and
+[integrates to one](../integral-arcsine-pdfreal.md). The resulting probability
+measure [gives full mass to $(0,1)$](../ae-mem-ioo-arcsine-measure.md).
 
-## Depends on
-
-- [Beta density integrates to one](../../../distributions/continuous/beta-distribution/integral-beta-pdfreal.md)
-
-## Proof depends on
-
-- [Beta density integrates to one](../../../distributions/continuous/beta-distribution/integral-beta-pdfreal.md)
+See also its [absolute continuity and Radon–Nikodym derivative](../arcsine-measure-absolutely-continuous.md),
+[identification with $\operatorname{Beta}(1/2,1/2)$](../arcsine-measure-eq-beta-measure.md)
+and [cumulative distribution function](../cdf-arcsine-measure.md).
 
 ## Sources
 
-- W. Feller, *An Introduction to Probability Theory and Its Applications*, Vol. I, 3rd ed., Wiley (1968), Chapter III, [Wiley](https://www.wiley.com/en-us/An+Introduction+to+Probability+Theory+and+Its+Applications%2C+Volume+1%2C+3rd+Edition-p-9780471257080).
-- P. Mörters and Y. Peres, *Brownian Motion*, Cambridge Series in Statistical and Probabilistic Mathematics 30, Cambridge University Press (2010), Chapter 5, [Cambridge University Press](https://doi.org/10.1017/CBO9780511750489).
+- ATLAS, [`ProbabilityTheory.arcsinePDFReal` and `ProbabilityTheory.arcsineMeasure`](https://github.com/facebookresearch/atlas-lean/blob/3a2d6380ed21fc47500d20ab34cce90163d98eac/MathlibExt/Probability/Distributions/Arcsine.lean#L83-L92).
+- ATLAS, [`ProbabilityTheory.isProbabilityMeasure_arcsineMeasure`](https://github.com/facebookresearch/atlas-lean/blob/3a2d6380ed21fc47500d20ab34cce90163d98eac/MathlibExt/Probability/Distributions/Arcsine.lean#L156-L158).
+- Mathlib, [the mass of a measurable set under a measure with density](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/MeasureTheory/Measure/WithDensity.lean#L38-L45).
