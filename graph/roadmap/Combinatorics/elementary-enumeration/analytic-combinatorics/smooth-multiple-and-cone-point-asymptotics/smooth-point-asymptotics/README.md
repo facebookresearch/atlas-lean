@@ -21,3 +21,4 @@ Critical directions at smooth boundary points, residue reduction, and coefficien
 - [Finite criticality on a log-modulus fibre](finite-criticality-on-a-fibre.md)
 - [Gauss curvature at a positive point in logarithmic coordinates](gauss-curvature-at-a-positive-log-point.md)
 - [Logarithmic curvature and saddle degeneracy](log-curvature-and-saddle-degeneracy.md)
+- [Zero-sheet modulus at a strictly minimal point](zero-sheet-modulus-at-strict-minimality.md)
