@@ -44,6 +44,24 @@ give the whole capacity region.
 - [Law of large numbers for information density](law-of-large-numbers-for-information-density.md)
 - [Data-processing inequality for the Kullback–Leibler divergence](../information-inequalities/data-processing-inequality/kl-div-map-le.md)
 
+## Expansion
+
+Separate the two directions of the capacity formula into proof prerequisites:
+
+1. **Two-sender achievability.** Develop the random-coding bound for a decoder that tests the
+   joint information density and the two conditional information densities. Distinguish competitors
+   with one wrong message from those with both messages wrong (§26.2, proof of Lemma 26.1,
+   pp. 270–271). Apply the bound to independent codebooks over $n$ uses and use the law of large
+   numbers to obtain vanishing average error for rates strictly inside a fixed pentagon (§26.3,
+   step 2, p. 273). Include boundary rates and pentagons with empty interior in the inner bound.
+2. **Weak converse and reduction to one use.** Bound each rate and their sum by the corresponding
+   block information quantities divided by $n$, with remainders tending to zero as the block length
+   grows and the average error tends to zero. Use memorylessness and the
+   [chain rule for mutual information](../entropy-and-mutual-information/conditional-mutual-information/finite-mutual-information-chain-rule.md)
+   to pass to sums of single-use bounds. The senders' inputs are independent at each position, but
+   their laws can vary across positions. Show how averaging the resulting pentagons gives the outer
+   bound by the closed convex hull (§26.3, step 3, pp. 273–274).
+
 ## Sources
 
 - Y. Polyanskiy and Y. Wu, *Lecture Notes on Information Theory*, MIT 6.441, Spring 2016,
