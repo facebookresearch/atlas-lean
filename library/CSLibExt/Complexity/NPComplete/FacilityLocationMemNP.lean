@@ -13,7 +13,9 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
+import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
+import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
@@ -145,11 +147,6 @@ private theorem sum_le_sum_pick {as : List ℕ} {w : List Bool} {l : List ℕ} (
 private def indicator (n : ℕ) (l : List ℕ) : List Bool :=
   (List.range n).map fun j => decide (j ∈ l)
 
-private theorem getD_indicator {n j : ℕ} {l : List ℕ} (hj : j < n) :
-    (indicator n l).getD j false = decide (j ∈ l) := by
-  rw [indicator, List.getD_eq_getElem _ _ (by simpa using hj)]
-  simp
-
 /-- The mask of a duplicate-free list of positions selects exactly the numbers there. -/
 private theorem sum_pick_indicator {as : List ℕ} {l : List ℕ} (hl : l.Nodup)
     (hlt : ∀ j ∈ l, j < as.length) :
@@ -160,7 +157,7 @@ private theorem sum_pick_indicator {as : List ℕ} {l : List ℕ} (hl : l.Nodup)
         as.getD j 0 else 0)
       = ∑ j ∈ Finset.range as.length, if j ∈ l.toFinset then as.getD j 0 else 0 :=
         Finset.sum_congr rfl fun j hj => by
-          rw [getD_indicator (Finset.mem_range.mp hj)]
+          rw [indicator, Cslib.Complexity.Karp.EmitSS.getD_map_range _ (Finset.mem_range.mp hj)]
           simp
     _ = ∑ j ∈ l.toFinset, as.getD j 0 := by
         rw [Finset.sum_ite_mem, Finset.inter_eq_right.mpr]
@@ -364,10 +361,6 @@ private theorem scan_norm (p : List Bool) : scan normStep normFinish none p = no
   | none => simp [normFinish]
   | some b => cases b <;> simp [normFinish]
 
-private theorem polyNormalizeNat : IsPolyTime normalizeNat := by
-  have h := polyScan normStep normFinish none
-  rwa [show scan normStep normFinish none = normalizeNat from funext scan_norm] at h
-
 /-- Two lists of frames with equally many frames. -/
 private def sameLen (xs ys : List Bool) : Bool := all2 (fun _ _ _ => true) [] xs ys
 
@@ -410,10 +403,6 @@ private def verify (q : List Bool × List Bool) : Bool :=
     (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
 
 /-! ### The raw check reads the decoded instance -/
-
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
 
 private theorem decode_list_iff {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α} :
     bitDecode r = some as ↔ ∃ bs : List (List Bool), r = (bs.map delimit).flatten ∧
@@ -464,11 +453,6 @@ private theorem frameMap_norm {r : List Bool} {as : List ℕ} (h : bitDecode r =
   rw [Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb, frameMap_frames,
     Cslib.Complexity.PolynomialEncoding.encode_decoded_nat_blocks]
   simp only [scan_norm]
-
-private theorem encode_nats (as : List ℕ) :
-    bitEncode as = as.flatMap fun a => delimit (encodeNat a) := by
-  change ((as.map bitEncode).map delimit).flatten = _
-  simp [List.flatMap_def, Function.comp_def]
 
 /-- A bit string that decodes as a list over a type whose decoder reads only encodings is the
 encoding of that list. -/
@@ -529,8 +513,10 @@ private theorem checkRaw_eq {x w : List Bool} {i : FacilityLocationInstance} {T 
   obtain ⟨hV, hs⟩ := decode_pair_fields hw₁
   have hinst : ssInst x w = Cslib.Complexity.Karp.encodeSS (o ++ (D.flatten ++ [s])) B := by
     rw [ssInst, frameMap_norm ho, frameMap_norm (decode_unframe_rows hD),
-      normalizeNat_eq_encode_decode, normalizeNat_eq_encode_decode, decodeNat_eq_of_decode hB,
-      decodeNat_eq_of_decode hs, Cslib.Complexity.Karp.encodeSS, encode_nats, encode_nats]
+      normalizeNat_eq_encode_decode, normalizeNat_eq_encode_decode, Option.some.inj hB,
+      Option.some.inj hs, Cslib.Complexity.Karp.encodeSS,
+      Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap,
+      Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap]
     simp
   have hmask : ssMask w = u ++ (V.flatten ++ [true]) := by
     rw [ssMask, eq_encode_of_decode_bits hu, unframeBits_encode, eq_encode_of_decode_table hV]
@@ -580,9 +566,10 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hS := (hW.comp hA).comp hA
   have hun : IsPolyTime unframeBits := polyBlocks _ _ _
   have hFM := polyFrameMap normStep normFinish none
+  have hN := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
   have hInst : IsPolyTime fun z => ssInst (X z) (W z) :=
-    polyAppend ((hB.comp polyNormalizeNat).comp polyDelimit) (polyAppend (hO.comp hFM)
-      (polyAppend ((hD.comp hun).comp hFM) ((hS.comp polyNormalizeNat).comp polyDelimit)))
+    polyAppend ((hB.comp hN).comp polyDelimit) (polyAppend (hO.comp hFM)
+      (polyAppend ((hD.comp hun).comp hFM) ((hS.comp hN).comp polyDelimit)))
   have hMask : IsPolyTime fun z => ssMask (W z) :=
     polyAppend (hU.comp hun) (polyAppend ((hV.comp hun).comp hun) (polyConst [true]))
   have hSS : IsPolyTime fun z => ssCheck (ssInst (X z) (W z)) (ssMask (W z)) :=
@@ -645,7 +632,7 @@ private theorem length_certificateOf_le {x : List Bool} {i : FacilityLocationIns
         exact hw row hrow⟩
     rw [he, List.sum_replicate, smul_eq_mul] at h
     exact h
-  have hB : B.size ≤ Bp.length + 1 := decodeNat_eq_of_decode hBp ▸ size_decodeNat_le Bp
+  have hB : B.size ≤ Bp.length + 1 := Option.some.inj hBp ▸ size_decodeNat_le Bp
   set s := B - ((used.map fun f => o.getD f 0).sum +
     ∑ c ∈ Finset.range D.length, (D.getD c []).getD (assign.getD c 0) 0) with hs
   have hsB : s.size ≤ B.size := Nat.size_le_size (by omega)
