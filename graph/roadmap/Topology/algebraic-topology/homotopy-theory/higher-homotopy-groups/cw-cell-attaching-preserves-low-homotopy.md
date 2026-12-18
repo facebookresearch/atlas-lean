@@ -19,4 +19,4 @@ Let $X$ be a [topological space](../../../topological-spaces/topological-space.m
 
 ## Sources
 
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 4.1, p. 353 (remark following induction step $(*)$ preceding Proposition 4.13); author's online edition, <https://pi.math.cornell.edu/~hatcher/AT/ATch4.pdf>.
+- Allen Hatcher, *Algebraic Topology*, author's online edition (PDF dated 26 October 2022, incorporating the 2015 reprinting), Section 4.1, p. 353 (remark following induction step $(*)$ preceding Proposition 4.13), <https://pi.math.cornell.edu/~hatcher/AT/AT.pdf>.

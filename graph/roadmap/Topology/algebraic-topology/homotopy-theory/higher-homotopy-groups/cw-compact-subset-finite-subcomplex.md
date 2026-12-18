@@ -14,4 +14,4 @@ None.
 
 ## Sources
 
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Appendix, Proposition A.1, p. 520; author's online edition, <https://pi.math.cornell.edu/~hatcher/AT/ATapp.pdf>.
+- Allen Hatcher, *Algebraic Topology*, author's online edition (PDF dated 26 October 2022, incorporating the 2015 reprinting), Appendix, Proposition A.1, p. 520, <https://pi.math.cornell.edu/~hatcher/AT/AT.pdf>.

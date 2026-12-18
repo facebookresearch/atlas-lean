@@ -1,6 +1,6 @@
 # Inductive cell-attaching step for CW approximation
 
-Let $X$ be a [topological space](../../../topological-spaces/topological-space.md), let $A$ be a [CW complex](../cw-complex.md) with a chosen basepoint $0$-cell $a_\gamma$ in each [path component](../../../general-topology/path-component.md) of $A$, let $f \colon A \to X$ be a [continuous map](../../../topological-spaces/continuous-map.md), and let $k \ge 0$ be an integer. Write $\pi_0(Y)$ for the set of path components of a space $Y$, and for $i \ge 1$ write $\pi_i$ for the [homotopy group](homotopy-group.md). Then there exist a CW complex $B$ obtained from $A$ by attaching $k$-cells and a continuous extension $\tilde f \colon B \to X$ of $f$ such that for every basepoint $a_\gamma$, the induced map $\tilde f_* \colon \pi_i(B, a_\gamma) \to \pi_i(X, f(a_\gamma))$ is injective for $i = k - 1$ (when $k > 0$) and surjective for $i = k$.
+Let $X$ be a [topological space](../../../topological-spaces/topological-space.md), let $A$ be a [CW complex](../cw-complex.md) with a chosen basepoint $0$-cell $a_\gamma$ in each [path component](../../../general-topology/path-component.md) of $A$, let $f \colon A \to X$ be a [continuous map](../../../topological-spaces/continuous-map.md), and let $k \ge 0$ be an integer. Write $\pi_0(Y)$ for the set of path components of a space $Y$, and for $i \ge 1$ write $\pi_i$ for the [homotopy group](homotopy-group.md). Then there exist a CW complex $B$ obtained from $A$ by attaching $k$-cells and a continuous extension $\tilde f \colon B \to X$ of $f$ such that at every basepoint $a_\gamma$ the induced maps $\tilde f_* \colon \pi_i(B, a_\gamma) \to \pi_i(X, f(a_\gamma))$ are surjective in degree $i = k$ and, when $k > 0$, injective in degree $i = k - 1$.
 
 ## Depends on
 
@@ -20,4 +20,4 @@ Let $X$ be a [topological space](../../../topological-spaces/topological-space.m
 
 ## Sources
 
-- Allen Hatcher, *Algebraic Topology*, Cambridge University Press, 2002, Section 4.1, induction step $(*)$ preceding Proposition 4.13, pp. 352–353; author's online edition, <https://pi.math.cornell.edu/~hatcher/AT/ATch4.pdf>.
+- Allen Hatcher, *Algebraic Topology*, author's online edition (PDF dated 26 October 2022, incorporating the 2015 reprinting), Section 4.1, induction step $(*)$ preceding Proposition 4.13, pp. 352–353, <https://pi.math.cornell.edu/~hatcher/AT/AT.pdf>.
