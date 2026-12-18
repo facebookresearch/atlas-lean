@@ -49,7 +49,8 @@ open Classical in
 with measurable velocity slice `F = f t x`. At fixed position the nonnegative measurable
 kernel `q` depends only on relative speed and the absolute normal component of relative
 velocity. Kernels independent of position are included. The proof arguments specify the
-model's domain; evaluating the formulas does not use them.
+model's domain; evaluating the formulas does not use them. In particular, `d ≥ 1` retains
+Gérard's dimension convention even though the integrals can be written without it.
 
 Integrate `q` over the unit sphere with surface measure to obtain `A`. For velocities `v,u`
 and unit normal `ω`, transfer `p = ⟨v - u, ω⟩ ω` from `v` to `u`. Put `a = F(v-p) F(u+p)` and
@@ -65,9 +66,9 @@ zero products and `+∞` for just one. Zero kernel weight contributes zero even 
 The source does not specify the zero-product conventions in (1.5).
 
 Source: [P. Gérard, *Solutions globales du problème de Cauchy pour l'équation de Boltzmann*
-(Exp. 699, pp. 257–258, (0.3)–(0.5); p. 262, (1.5); p. 264, §1.4(b), (2.1),
-(2.4)–(2.5) and the following definition)][gerard1988boltzmann]. -/
-noncomputable def gerardBoltzmannCollision {d : ℕ} [NeZero d]
+(Exp. 699, pp. 257–258, (0.3)–(0.5); p. 261, Notations; p. 262, (1.5); p. 264, §1.4(b),
+(2.1), (2.4)–(2.5) and the following definition)][gerard1988boltzmann]. -/
+noncomputable def gerardBoltzmannCollision {d : ℕ} [_hd : NeZero d]
     (q : E d × E d × S d → ℝ≥0) (_hq : Measurable q)
     (_hsymm : ∀ (x V W : E d) (ω η : S d), ‖V‖ = ‖W‖ →
       |inner ℝ V (ω : E d)| = |inner ℝ W (η : E d)| → q (x, V, ω) = q (x, W, η))
