@@ -202,6 +202,20 @@ lemma shb_oneStepCandidate_of_chosen_eq_some
     exact Classical.choose_spec hex
   · simp at h
 
+/-- If `m` has sources, a word `word` produced by the one-step selection rule (the empty word
+for sourceless currents, otherwise the chosen candidate segment as a one-letter word) is a
+one-letter word `[s]` whose segment `s` is a one-step candidate for `m`. -/
+private lemma shb_oneStepSelect_singleton_candidate_of_eq_some
+    {d : shb_ExplorationDomain V} {m : d.graph.edgeFinset -> Nat}
+    {word : List (shb_ExplorationSegment V)}
+    (hvac : sources d.graph (ofEdgeFun d.graph m) ≠ ∅)
+    (h : (if sources d.graph (ofEdgeFun d.graph m) = ∅ then some []
+      else (shb_oneStepChosenSegment d m).map (fun s => [s])) = some word) :
+    ∃ s, shb_oneStepCandidate d m s ∧ word = [s] := by
+  rw [ite_eq_right hvac, Option.map_eq_some_iff] at h
+  obtain ⟨s, hs, rfl⟩ := h
+  exact ⟨s, shb_oneStepCandidate_of_chosen_eq_some d m s hs, rfl⟩
+
 /-- The partial selector accepting sourceless currents (empty word) and currents with a one-step
 candidate segment (one-letter word). -/
 noncomputable def shb_oneStepPartialSelector :
@@ -225,16 +239,8 @@ noncomputable def shb_oneStepPartialSelector :
         Option.some.inj hword
       subst word
       exact hvac
-    · change (if sources d.graph (ofEdgeFun d.graph m) = ∅ then some []
-        else (shb_oneStepChosenSegment d m).map (fun s => [s])) =
-          some word at hword
-      rw [ite_eq_right hvac] at hword
-      cases hs : shb_oneStepChosenSegment d m with
-      | none => simp [hs] at hword
-      | some s =>
-          simp only [hs, Option.map_some, Option.some.injEq] at hword
-          subst word
-          exact (shb_oneStepCandidate_of_chosen_eq_some d m s hs).choose_spec.1
+    · obtain ⟨s, hs, rfl⟩ := shb_oneStepSelect_singleton_candidate_of_eq_some hvac hword
+      exact hs.choose_spec.1
   select?_eq_some_nil_iff := by
     intro d m
     by_cases hvac : sources d.graph (ofEdgeFun d.graph m) = ∅
@@ -248,17 +254,9 @@ noncomputable def shb_oneStepPartialSelector :
     intro d m s ss hword
     by_cases hvac : sources d.graph (ofEdgeFun d.graph m) = ∅
     · simp [hvac] at hword
-    · change (if sources d.graph (ofEdgeFun d.graph m) = ∅ then some []
-        else (shb_oneStepChosenSegment d m).map (fun t => [t])) =
-          some (s :: ss) at hword
-      rw [ite_eq_right hvac] at hword
-      cases ht : shb_oneStepChosenSegment d m with
-      | none => simp [ht] at hword
-      | some t =>
-          simp only [ht, Option.map_some, Option.some.injEq,
-            List.cons.injEq] at hword
-          obtain ⟨rfl, rfl⟩ := hword
-          exact (shb_oneStepCandidate_of_chosen_eq_some d m t ht).choose
+    · obtain ⟨t, ht, hword⟩ := shb_oneStepSelect_singleton_candidate_of_eq_some hvac hword
+      obtain ⟨rfl, -⟩ := List.cons.inj hword
+      exact ht.choose
 
 lemma shb_oneStepPartialSelector_admissible_iff
     (d : shb_ExplorationDomain V) (m : d.graph.edgeFinset -> Nat) :
@@ -271,23 +269,11 @@ lemma shb_oneStepPartialSelector_admissible_iff
   · rw [or_iff_right hvac]
     constructor
     · rintro ⟨word, hword⟩
-      change (if sources d.graph (ofEdgeFun d.graph m) = ∅ then some []
-        else (shb_oneStepChosenSegment d m).map (fun s => [s])) =
-          some word at hword
-      rw [ite_eq_right hvac] at hword
-      cases hs : shb_oneStepChosenSegment d m with
-      | none => simp [hs] at hword
-      | some s =>
-          exact ⟨s, shb_oneStepCandidate_of_chosen_eq_some d m s hs⟩
-    · rintro ⟨s, hs⟩
-      unfold shb_PartialCurrentDynamicSelector.Admissible
-      change ∃ word,
-        (if sources d.graph (ofEdgeFun d.graph m) = ∅ then some []
-          else (shb_oneStepChosenSegment d m).map (fun t => [t])) = some word
-      rw [ite_eq_right hvac]
-      unfold shb_oneStepChosenSegment
-      rw [dite_eq_left ⟨s, hs⟩]
-      exact ⟨[Classical.choose ⟨s, hs⟩], rfl⟩
+      obtain ⟨s, hs, -⟩ := shb_oneStepSelect_singleton_candidate_of_eq_some hvac hword
+      exact ⟨s, hs⟩
+    · intro hex
+      simp [shb_PartialCurrentDynamicSelector.Admissible, shb_oneStepPartialSelector, hvac,
+        shb_oneStepChosenSegment, hex]
 
 namespace BackboneLabeledSwitching
 

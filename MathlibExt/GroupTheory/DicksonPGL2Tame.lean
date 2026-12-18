@@ -1072,6 +1072,28 @@ private lemma dickson_exceptional_signature
       · exact ⟨x1, he⟩
       · exact ⟨x2, he⟩
 
+/-- A finite group `G` with `2 * Nat.card G = n!` that acts faithfully (via an injective
+`ρ : G →* Equiv.Perm Ω`) on a finite type `Ω` with `n` elements is isomorphic to the alternating
+group on `Fin n`. -/
+private lemma nonempty_mulEquiv_alternatingGroup_of_injective {G Ω : Type*} [Group G] [Finite G]
+    [Finite Ω] {n : ℕ} (hΩ : Nat.card Ω = n) (hG : 2 * Nat.card G = n.factorial)
+    (ρ : G →* Equiv.Perm Ω) (hρinj : Function.Injective ρ) :
+    Nonempty (G ≃* alternatingGroup (Fin n)) := by
+  classical
+  let q : Ω ≃ Fin n := Finite.equivFinOfCardEq hΩ
+  let σ : G →* Equiv.Perm (Fin n) := q.permCongrHom.toMonoidHom.comp ρ
+  have hσinj : Function.Injective σ := q.permCongrHom.injective.comp hρinj
+  have hrange_card : Nat.card σ.range = Nat.card G :=
+    (Nat.card_congr (MonoidHom.ofInjective hσinj)).symm
+  have hindex : σ.range.index = 2 := by
+    rw [Subgroup.index_eq_card_div, Nat.card_perm, Nat.card_fin, hrange_card]
+    exact Nat.div_eq_of_eq_mul_left Nat.card_pos hG.symm
+  have hrange : σ.range = alternatingGroup (Fin n) :=
+    Equiv.Perm.eq_alternatingGroup_of_index_eq_two hindex
+  let eG : G ≃* σ.range := MonoidHom.ofInjective hσinj
+  rw [hrange] at eG
+  exact ⟨eG⟩
+
 private lemma dickson_isAlternatingFour
     (G : Subgroup (PGL p)) [Finite G] (hG_tame : ¬p ∣ Nat.card G)
     (hG12 : Nat.card G = 12)
@@ -1101,24 +1123,8 @@ private lemma dickson_isAlternatingFour
     omega
   have hρinj : Function.Injective (MulAction.toPermHom G O) :=
     dickson_orbitPerm_injective G E hfixedE x (hO ▸ by decide)
-  have hOFintype : Fintype.card O = 4 := by
-    simpa only [Nat.card_eq_fintype_card] using hO
-  let q : O ≃ Fin 4 := Fintype.equivFinOfCardEq hOFintype
-  let σ : G →* Equiv.Perm (Fin 4) :=
-    q.permCongrHom.toMonoidHom.comp (MulAction.toPermHom G O)
-  have hσinj : Function.Injective σ := q.permCongrHom.injective.comp hρinj
-  have hrange_card : Nat.card σ.range = 12 := by
-    calc
-      Nat.card σ.range = Nat.card G := (Nat.card_congr (MonoidHom.ofInjective hσinj)).symm
-      _ = 12 := hG12
-  have hindex : σ.range.index = 2 := by
-    rw [Subgroup.index_eq_card_div, Nat.card_perm, Nat.card_fin, hrange_card]
-    norm_num [Nat.factorial]
-  have hrange : σ.range = alternatingGroup (Fin 4) :=
-    Equiv.Perm.eq_alternatingGroup_of_index_eq_two hindex
-  let eG : G ≃* σ.range := MonoidHom.ofInjective hσinj
-  rw [hrange] at eG
-  exact ⟨eG⟩
+  exact nonempty_mulEquiv_alternatingGroup_of_injective hO
+    (by rw [hG12]; rfl) (MulAction.toPermHom G O) hρinj
 
 private lemma dickson_cyclic_or_dihedral_of_orbit_card_two
     (G : Subgroup (PGL p)) [Finite G] (hG_tame : ¬p ∣ Nat.card G)
@@ -1632,6 +1638,33 @@ private lemma dickson_sylow_two_commute
     _ = (b : G)⁻¹ * (a : G)⁻¹ := mul_inv_rev (a : G) b
     _ = (b : G) * a := by rw [← hb_inv, ← ha_inv]
 
+/-- Let `p` be prime and let `G` be a finite subgroup of `PGL p` of order `60`, prime to `p`, all
+of whose exceptional points have stabilizers of order `2`, `3` or `5`. A Sylow `2`-subgroup `Q` of
+`G` containing an element `r` of order `2` equals the centralizer of `r` in `G`. -/
+private lemma dickson_sylow_two_eq_centralizer
+    (G : Subgroup (PGL p)) [Finite G] (hG_tame : ¬p ∣ Nat.card G)
+    (hG60 : Nat.card G = 60)
+    (hall : ∀ x : dicksonExceptional G (Projectivization (K p) (Fin 2 → K p)),
+      Nat.card (MulAction.stabilizer G x) = 2 ∨
+      Nat.card (MulAction.stabilizer G x) = 3 ∨
+      Nat.card (MulAction.stabilizer G x) = 5)
+    (r : G) (hr : orderOf r = 2) (Q : Sylow 2 G) (hrQ : r ∈ Q) :
+    (Q : Subgroup G) = Subgroup.centralizer ({r} : Set G) := by
+  let _ : Fact (Nat.Prime 2) := ⟨by decide⟩
+  have hQ4 : Nat.card Q = 4 := by
+    rw [Sylow.card_eq_multiplicity, hG60]
+    norm_num [Nat.factorization]
+  have hQle : (Q : Subgroup G) ≤ Subgroup.centralizer ({r} : Set G) := by
+    intro q hq
+    rw [Subgroup.mem_centralizer_iff]
+    intro z hz
+    rw [Set.mem_singleton_iff] at hz
+    subst z
+    exact dickson_sylow_two_commute p G hG_tame hG60 hall Q ⟨r, hrQ⟩ ⟨q, hq⟩
+  apply Subgroup.eq_of_le_of_card_ge hQle
+  rw [hQ4]
+  exact dickson_card_centralizer_le_four p G hG_tame hall r hr
+
 private lemma dickson_sylow_two_unique_of_mem
     (G : Subgroup (PGL p)) [Finite G] (hG_tame : ¬p ∣ Nat.card G)
     (hG60 : Nat.card G = 60)
@@ -1641,24 +1674,9 @@ private lemma dickson_sylow_two_unique_of_mem
       Nat.card (MulAction.stabilizer G x) = 5)
     (r : G) (hr : orderOf r = 2) (Q R : Sylow 2 G)
     (hrQ : r ∈ Q) (hrR : r ∈ R) : Q = R := by
-  let _ : Fact (Nat.Prime 2) := ⟨by decide⟩
-  have hsylow4 (S : Sylow 2 G) : Nat.card S = 4 := by
-    rw [Sylow.card_eq_multiplicity, hG60]
-    norm_num [Nat.factorization]
-  have centralizer_eq (S : Sylow 2 G) (hrS : r ∈ S) :
-      (S : Subgroup G) = Subgroup.centralizer ({r} : Set G) := by
-    have hSle : (S : Subgroup G) ≤ Subgroup.centralizer ({r} : Set G) := by
-      intro s hs
-      rw [Subgroup.mem_centralizer_iff]
-      intro z hz
-      rw [Set.mem_singleton_iff] at hz
-      subst z
-      exact dickson_sylow_two_commute p G hG_tame hG60 hall S ⟨r, hrS⟩ ⟨s, hs⟩
-    apply Subgroup.eq_of_le_of_card_ge hSle
-    rw [hsylow4 S]
-    exact dickson_card_centralizer_le_four p G hG_tame hall r hr
   apply Sylow.ext
-  exact (centralizer_eq Q hrQ).trans (centralizer_eq R hrR).symm
+  exact (dickson_sylow_two_eq_centralizer p G hG_tame hG60 hall r hr Q hrQ).trans
+    (dickson_sylow_two_eq_centralizer p G hG_tame hG60 hall r hr R hrR).symm
 
 private lemma dickson_involutions_conjugate
     (G : Subgroup (PGL p)) [Finite G] (hG_tame : ¬p ∣ Nat.card G)
@@ -1759,22 +1777,6 @@ private lemma dickson_card_sylow_two_eq_five
   have hsylow4 (Q : Sylow 2 G) : Nat.card Q = 4 := by
     rw [Sylow.card_eq_multiplicity, hG60]
     norm_num [Nat.factorization]
-  have sylow_centralizer (r : G) (hr : orderOf r = 2) (Q : Sylow 2 G)
-      (hrQ : r ∈ Q) : (Q : Subgroup G) = Subgroup.centralizer ({r} : Set G) := by
-    have hQle : (Q : Subgroup G) ≤ Subgroup.centralizer ({r} : Set G) := by
-      intro q hq
-      rw [Subgroup.mem_centralizer_iff]
-      intro z hz
-      rw [Set.mem_singleton_iff] at hz
-      subst z
-      exact dickson_sylow_two_commute p G hG_tame hG60 hall Q ⟨r, hrQ⟩ ⟨q, hq⟩
-    apply Subgroup.eq_of_le_of_card_ge hQle
-    rw [hsylow4 Q]
-    exact dickson_card_centralizer_le_four p G hG_tame hall r hr
-  have sylow_unique (r : G) (hr : orderOf r = 2) (Q R : Sylow 2 G)
-      (hrQ : r ∈ Q) (hrR : r ∈ R) : Q = R := by
-    apply Sylow.ext
-    exact (sylow_centralizer r hr Q hrQ).trans (sylow_centralizer r hr R hrR).symm
   let P : Sylow 2 G := Classical.choice inferInstance
   have hP4 : Nat.card P = 4 := hsylow4 P
   let _ : Nontrivial P := Finite.one_lt_card_iff_nontrivial.mp (by rw [hP4]; decide)
@@ -1783,7 +1785,8 @@ private lemma dickson_card_sylow_two_eq_five
   have ht2pow := dickson_sylow_two_sq_eq_one p G hG_tame hG60 hall P t
   have htorder : orderOf (t : G) = 2 := orderOf_eq_prime ht2pow ht1G
   let C := Subgroup.centralizer ({(t : G)} : Set G)
-  have hPC : (P : Subgroup G) = C := sylow_centralizer t htorder P t.2
+  have hPC : (P : Subgroup G) = C :=
+    dickson_sylow_two_eq_centralizer p G hG_tame hG60 hall t htorder P t.2
   have hC4 : Nat.card C = 4 := by rw [← hPC, hP4]
   let I := {r : G // orderOf r = 2}
   let O := MulAction.orbit (ConjAct G) (t : G)
@@ -1839,7 +1842,8 @@ private lemma dickson_card_sylow_two_eq_five
     rintro ⟨Qa, ua⟩ ⟨Qb, ub⟩ hab
     have hval : (ua.1 : G) = (ub.1 : G) := congrArg (fun r : I => r.1) hab
     have huaQb : (ua.1 : G) ∈ Qb := by rw [hval]; exact ub.1.2
-    have hQR : Qa = Qb := sylow_unique (ua.1 : G) (φ ⟨Qa, ua⟩).2 Qa Qb ua.1.2 huaQb
+    have hQR : Qa = Qb := dickson_sylow_two_unique_of_mem p G hG_tame hG60 hall
+      (ua.1 : G) (φ ⟨Qa, ua⟩).2 Qa Qb ua.1.2 huaQb
     subst Qb
     have huv : ua = ub := Subtype.ext (Subtype.ext hval)
     subst ub
@@ -1957,24 +1961,7 @@ private lemma dickson_order_sixty
   · right; right
     have hρinj : Function.Injective ρ :=
       (ρ.ker_eq_bot_iff).mp (Subgroup.card_eq_one.mp hHcard)
-    let _ := Fintype.ofFinite (Sylow 2 G)
-    have hSylowFintype : Fintype.card (Sylow 2 G) = 5 := by
-      simpa only [Nat.card_eq_fintype_card] using hn₂
-    let q : Sylow 2 G ≃ Fin 5 := Fintype.equivFinOfCardEq hSylowFintype
-    let σ : G →* Equiv.Perm (Fin 5) := q.permCongrHom.toMonoidHom.comp ρ
-    have hσinj : Function.Injective σ := q.permCongrHom.injective.comp hρinj
-    have hrange_card : Nat.card σ.range = 60 := by
-      calc
-        Nat.card σ.range = Nat.card G := (Nat.card_congr (MonoidHom.ofInjective hσinj)).symm
-        _ = 60 := hG60
-    have hindex : σ.range.index = 2 := by
-      rw [Subgroup.index_eq_card_div, Nat.card_perm, Nat.card_fin, hrange_card]
-      norm_num [Nat.factorial]
-    have hrange : σ.range = alternatingGroup (Fin 5) :=
-      Equiv.Perm.eq_alternatingGroup_of_index_eq_two hindex
-    let eG : G ≃* σ.range := MonoidHom.ofInjective hσinj
-    rw [hrange] at eG
-    exact ⟨eG⟩
+    exact nonempty_mulEquiv_alternatingGroup_of_injective hn₂ (by rw [hG60]; rfl) ρ hρinj
   · let _ : Fact (Nat.Prime 3) := ⟨by decide⟩
     let _ : Nontrivial H :=
       Finite.one_lt_card_iff_nontrivial.mp (by rw [hHcard]; decide)

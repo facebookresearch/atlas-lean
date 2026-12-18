@@ -589,7 +589,7 @@ theorem sum_cellMean_inl_ne_inr_of_lt [IsFiniteMeasure μ] {l m : Fin k} (hlm : 
   rw [← h, hD] at h2
   linarith [lt_of_le_of_ne h3 (Ne.symm h4)]
 
-private lemma factor_cellMean_eq [IsFiniteMeasure μ] {l : Fin k}
+private lemma factor_cellMean_eq {l : Fin k}
     (hy : cellMean μ (Sum.inr l) ≠ 0) :
     factor (cellMean μ) l = (cellMean μ (Sum.inr l) - ∑ c, cellMean μ (Sum.inl (l, c))) /
       cellMean μ (Sum.inr l) := by

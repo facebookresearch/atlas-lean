@@ -188,43 +188,10 @@ lemma bc48_isOpenEdge_shift (g : Multiplicative (Site d)) (ω : ConfigSpace (Sym
 lemma bc48_isClassicalTrif_shift (g : Multiplicative (Site d))
     (ω : ConfigSpace (Sym2 (Site d))) (x : Site d) :
     IsEncounterPoint d (shift g ω) (g • x) ↔ IsEncounterPoint d ω x := by
-  constructor
-  · rintro ⟨a₁, a₂, a₃, hne, ⟨he1, he2, he3⟩, ⟨hi1, hi2, hi3⟩, ⟨hs12, hs13, hs23⟩⟩
-    refine ⟨g⁻¹ • a₁, g⁻¹ • a₂, g⁻¹ • a₃, ?_, ?_, ?_, ?_⟩
-    · refine ⟨fun h => hne.1 ?_, fun h => hne.2.1 ?_, fun h => hne.2.2 ?_⟩ <;>
-        · apply smul_injective g; simpa [smul_inv_smul] using h
-    · refine ⟨?_, ?_, ?_⟩
-      · have := bc48_isOpenEdge_shift g ω x (g⁻¹ • a₁)
-        rw [smul_inv_smul] at this; exact this.mp he1
-      · have := bc48_isOpenEdge_shift g ω x (g⁻¹ • a₂)
-        rw [smul_inv_smul] at this; exact this.mp he2
-      · have := bc48_isOpenEdge_shift g ω x (g⁻¹ • a₃)
-        rw [smul_inv_smul] at this; exact this.mp he3
-    · have hrm : ∀ a : Site d,
-          cluster d (removeSite (g • x) (shift g ω)) (g • (g⁻¹ • a))
-            = (fun y => g • y) '' cluster d (removeSite x ω) (g⁻¹ • a) := by
-        intro a; rw [removeSite_shift]; exact cluster_shift g (removeSite x ω) (g⁻¹ • a)
-      refine ⟨?_, ?_, ?_⟩
-      · have h := hrm a₁; rw [smul_inv_smul] at h; rw [h] at hi1
-        exact (Set.infinite_image_iff (Set.injOn_of_injective (smul_injective g))).mp hi1
-      · have h := hrm a₂; rw [smul_inv_smul] at h; rw [h] at hi2
-        exact (Set.infinite_image_iff (Set.injOn_of_injective (smul_injective g))).mp hi2
-      · have h := hrm a₃; rw [smul_inv_smul] at h; rw [h] at hi3
-        exact (Set.infinite_image_iff (Set.injOn_of_injective (smul_injective g))).mp hi3
-    · refine ⟨?_, ?_, ?_⟩
-      · intro hcon; apply hs12
-        have : Connected d (shift g (removeSite x ω)) (g • (g⁻¹ • a₁)) (g • (g⁻¹ • a₂)) :=
-          (connected_shift g (removeSite x ω) (g⁻¹ • a₁) (g⁻¹ • a₂)).mpr hcon
-        rw [smul_inv_smul, smul_inv_smul, ← removeSite_shift] at this; exact this
-      · intro hcon; apply hs13
-        have : Connected d (shift g (removeSite x ω)) (g • (g⁻¹ • a₁)) (g • (g⁻¹ • a₃)) :=
-          (connected_shift g (removeSite x ω) (g⁻¹ • a₁) (g⁻¹ • a₃)).mpr hcon
-        rw [smul_inv_smul, smul_inv_smul, ← removeSite_shift] at this; exact this
-      · intro hcon; apply hs23
-        have : Connected d (shift g (removeSite x ω)) (g • (g⁻¹ • a₂)) (g • (g⁻¹ • a₃)) :=
-          (connected_shift g (removeSite x ω) (g⁻¹ • a₂) (g⁻¹ • a₃)).mpr hcon
-        rw [smul_inv_smul, smul_inv_smul, ← removeSite_shift] at this; exact this
-  · rintro ⟨a₁, a₂, a₃, hne, ⟨he1, he2, he3⟩, ⟨hi1, hi2, hi3⟩, ⟨hs12, hs13, hs23⟩⟩
+  -- The forward direction is the backward one for the inverse shift.
+  have hshift : ∀ (g : Multiplicative (Site d)) (ω : ConfigSpace (Sym2 (Site d))) (x : Site d),
+      IsEncounterPoint d ω x → IsEncounterPoint d (shift g ω) (g • x) := by
+    rintro g ω x ⟨a₁, a₂, a₃, hne, ⟨he1, he2, he3⟩, ⟨hi1, hi2, hi3⟩, ⟨hs12, hs13, hs23⟩⟩
     refine ⟨g • a₁, g • a₂, g • a₃, ?_, ?_, ?_, ?_⟩
     · exact ⟨fun h => hne.1 (smul_injective g h), fun h => hne.2.1 (smul_injective g h),
         fun h => hne.2.2 (smul_injective g h)⟩
@@ -246,6 +213,10 @@ lemma bc48_isClassicalTrif_shift (g : Multiplicative (Site d))
       exact ⟨fun hcon => hs12 ((connected_shift g (removeSite x ω) a₁ a₂).mp hcon),
         fun hcon => hs13 ((connected_shift g (removeSite x ω) a₁ a₃).mp hcon),
         fun hcon => hs23 ((connected_shift g (removeSite x ω) a₂ a₃).mp hcon)⟩
+  refine ⟨fun h => ?_, hshift g ω x⟩
+  have h' := hshift g⁻¹ (shift g ω) (g • x) h
+  rwa [inv_smul_smul, ← Function.comp_apply (f := shift g⁻¹), ← shift_mul, inv_mul_cancel,
+    shift_one, id] at h'
 
 lemma bc48_measurableSet_isOpenEdge (x a : Site d) :
     MeasurableSet {ω : ConfigSpace (Sym2 (Site d)) | IsOpenEdge d ω x a} := by

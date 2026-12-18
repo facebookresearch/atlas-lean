@@ -517,6 +517,14 @@ private lemma coeff_X_derivative (f : PowerSeries ℝ) (m : ℕ) :
   | zero => simp [coeff_zero_X_mul]
   | succ m => rw [coeff_succ_X_mul, coeff_derivative, Nat.cast_succ, mul_comm]
 
+/-- For all real `lam` and `α` and natural numbers `m < N`, the order of `logSeries lam α ^ N`
+exceeds `m`, because `logSeries lam α` has zero constant term. -/
+private lemma lt_order_logSeries_pow (lam α : ℝ) {m N : ℕ} (hm : m < N) :
+    (m : ENat) < (logSeries lam α ^ N).order := by
+  have hL : constantCoeff (logSeries lam α) = 0 := by
+    simp [logSeries, degenerateHarmonicTerm_zero]
+  exact (ENat.natCast_lt_natCast.mpr hm).trans_le (le_order_pow_of_constantCoeff_eq_zero N hL)
+
 end degenerateHarmonicRank_shifted_exp_weighted_sum
 
 open degenerateHarmonicRank_shifted_exp_weighted_sum in
@@ -562,12 +570,8 @@ theorem degenerateHarmonicRank_shifted_exp_weighted_sum {lam α : ℝ} (hlam : 0
     | zero =>
       simp [R, P, coeff_zero_eq_constantCoeff, logSeries, degenerateHarmonicTerm_zero]
     | succ m ih =>
-      have hL : constantCoeff (logSeries lam α) = 0 := by
-        simp [logSeries, degenerateHarmonicTerm_zero]
-      have hpow := nat_le_order_iff.mp (le_order_pow_of_constantCoeff_eq_zero (n + 1) hL) m
-        (by omega)
-      have hb : coeff m (boundary (n + 1)) = 0 := by
-        simp only [boundary, coeff_C_mul, hpow, mul_zero]
+      have hb : coeff m (boundary (n + 1)) = 0 :=
+        coeff_mul_of_lt_order (lt_order_logSeries_pow lam α (N := n + 1) (by omega))
       have h := congrArg (coeff m) equation
       simpa [hb, sub_mul, coeff_C_mul, coeff_derivative, coeff_X_derivative,
         ih (by omega), hα.ne', show (m : ℝ) + 1 ≠ 0 by positivity] using h
@@ -667,15 +671,9 @@ theorem degenerateHarmonicRank_exp_weighted_sum {lam α : ℝ}
           degenerateHarmonicRank lam α (n + 1) k =
       generalizedDegenerateHarmonic lam α (n + 1) - generalizedDegenerateHarmonic lam α n / α := by
   let T := degenerateHarmonicTerm lam α
-  let L := PowerSeries.mk T
-  have hL : PowerSeries.constantCoeff L = 0 := by
-    simp [L, T, degenerateHarmonicTerm_zero]
   have rank_zero {m k : ℕ} (hm : m ≤ k) : degenerateHarmonicRank lam α m k = 0 := by
-    rw [degenerateHarmonicRank]
-    refine Finset.sum_eq_zero fun i hi => ?_
-    have hi' := Finset.mem_range_succ_iff.mp hi
-    exact PowerSeries.nat_le_order_iff.mp
-      (PowerSeries.le_order_pow_of_constantCoeff_eq_zero (k + 1) hL) i (by omega)
+    rw [degenerateHarmonicRank_eq_coeff, mul_comm]
+    exact PowerSeries.coeff_mul_of_lt_order (lt_order_logSeries_pow lam α (Nat.lt_succ_of_le hm))
   have shifted (m : ℕ) (hm : m ≤ n) :
       ∑ k ∈ Finset.range n, weight lam k * degenerateHarmonicRank lam α m k =
         if m = 0 then 0 else 1 / α := by

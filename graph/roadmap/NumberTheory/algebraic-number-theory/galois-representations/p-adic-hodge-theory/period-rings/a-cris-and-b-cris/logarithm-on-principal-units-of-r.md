@@ -8,6 +8,8 @@ are exact and identified by $\log$, where $\varepsilon^{\mathbb{Q}_p}$ is the im
 
 $$U \cap \operatorname{Fil}^1 B_{\mathrm{dR}} = \mathbb{Q}_p t = \mathbb{Q}_p(1), \qquad U + \operatorname{Fil}^1 B_{\mathrm{dR}} = B_{\mathrm{dR}}^+ \qquad (7.16).$$
 
+See also: [`log(1 + y)`](../../../fontaine-s-map-and-de-rham-period-rings/log-one-add.md).
+
 ## Depends on
 
 - [Fontaine's logarithm log[·] on (Frac R)^×](fontaine-logarithm.md)
@@ -19,6 +21,10 @@ $$U \cap \operatorname{Fil}^1 B_{\mathrm{dR}} = \mathbb{Q}_p t = \mathbb{Q}_p(1)
 - [Fontaine's logarithm log[·] on (Frac R)^×](fontaine-logarithm.md), for (7.13), (7.14), injectivity on $U_R^1$ (so on $U_R^+$, by uniqueness of $p^m$-th roots), and $\varphi \log[x] = p\log[x]$; and the continuity of $\theta$ on $A_{\mathrm{cris}}$ ([The ring A_cris and its embedding in B_dR^+](a-cris.md)), which gives $\theta(\log[x]) = \log x^{(0)}$ termwise.
 - [The Iwasawa logarithm on C^×](p-adic-logarithm-on-c.md), for the surjectivity of $\log$ onto $C$ and its kernel $\mu_{p^\infty}$; $x^{(0)} \in \mu_{p^\infty}$ forces every $x^{(n)} \in \mu_{p^\infty}$, so a $p$-power of $x$ lies in $\varepsilon^{\mathbb{Z}_p}$ ([The element ε of R and the cyclotomic character](../ring-r-and-b-dr/the-element-epsilon.md), [The unit groups of Frac R](../ring-r-and-b-dr/units-of-r.md)).
 - [The element t = log[ε] of B_dR^+](../ring-r-and-b-dr/the-element-t.md), for $\log[\varepsilon^\lambda] = \lambda t$ and $\ker(\theta \colon B_{\mathrm{dR}}^+ \to C) = \operatorname{Fil}^1$, which with the two exact rows give (7.16). Fontaine–Ouyang write the proof as "Clear."
+
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by Fontaine, *Le corps des périodes p-adiques*, Astérisque 223, Exposé II (locator to be checked).
 
 ## Sources
 

@@ -115,6 +115,9 @@ theorem exists_charpoly_add_smulRight_eq [FiniteDimensional 𝕜 V] (A : Module.
     rw [this]
     simp only [q, Basis.coord_apply, Basis.repr_self, Finsupp.single_apply, last,
       Fin.ext_iff]
+  have hKtop : krylov A b n = ⊤ := by
+    simpa only [krylov, hv, Set.range_comp' (fun i : ℕ => (A ^ i) b) (fun i : Fin n => (i : ℕ)),
+      Fin.range_val] using hb
   have hqK : ∀ x ∈ krylov A b (n - 1), q x = 0 := by
     intro x hx
     induction hx using Submodule.span_induction with
@@ -129,22 +132,24 @@ theorem exists_charpoly_add_smulRight_eq [FiniteDimensional 𝕜 V] (A : Module.
   set K : Module.Dual 𝕜 V := -(q ∘ₗ aeval A P) with hK
   set A' : Module.End 𝕜 V := A + K.smulRight b with hA'
   have hA'x : ∀ x, A' x = A x + K x • b := fun x => by simp [hA']
+  have hq_closedLoop_step : ∀ j < n, ∀ x,
+      q ((A ^ j) (A' x)) = q ((A ^ (j + 1)) x) + if j = n - 1 then K x else 0 := by
+    intro j hj x
+    rw [hA'x, map_add, map_smul, map_add, map_smul, hq j hj, smul_eq_mul, mul_ite, mul_one,
+      mul_zero, pow_succ, Module.End.mul_apply]
   have hstep : ∀ j, j ≤ n - 1 → ∀ x, q ((A' ^ j) x) = q ((A ^ j) x) := by
     intro j
     induction j with
     | zero => simp
     | succ j ih =>
       intro hj x
-      rw [pow_succ, Module.End.mul_apply, ih (by omega), hA'x, map_add, map_smul, map_add,
-        map_smul, hq j (by omega), ite_eq_right (by omega), smul_zero, add_zero, pow_succ,
-        Module.End.mul_apply]
+      rw [pow_succ, Module.End.mul_apply, ih (by omega), hq_closedLoop_step j (by omega),
+        ite_eq_right (by omega), add_zero]
   have htop : ∀ x, q ((A' ^ n) x) = q ((A ^ n) x) + K x := by
     intro x
     have hn1 : n = (n - 1) + 1 := by omega
     conv_lhs => rw [hn1, pow_succ, Module.End.mul_apply]
-    rw [hstep (n - 1) le_rfl, hA'x, map_add, map_smul, map_add, map_smul,
-      hq (n - 1) (by omega), ite_eq_left rfl, smul_eq_mul, mul_one, ← Module.End.mul_apply,
-      ← pow_succ, ← hn1]
+    rw [hstep (n - 1) le_rfl, hq_closedLoop_step (n - 1) (by omega), ite_eq_left rfl, ← hn1]
   have hPform := hP.as_sum
   rw [hdeg] at hPform
   have hPA : ∀ (F : Module.End 𝕜 V) x,
@@ -188,13 +193,7 @@ theorem exists_charpoly_add_smulRight_eq [FiniteDimensional 𝕜 V] (A : Module.
         rw [zero_smul, zero_add] at hq0 ⊢
         exact ih (by omega) s hs hq0
     intro y hy
-    refine key n le_rfl y ?_ hy
-    have : krylov A b n = ⊤ := by
-      rw [eq_top_iff, ← hb]
-      refine Submodule.span_le.2 ?_
-      rintro _ ⟨i, rfl⟩
-      exact pow_mem_krylov A b i.2
-    rw [this]; exact Submodule.mem_top
+    exact key n le_rfl y (Submodule.eq_top_iff'.1 hKtop y) hy
   -- `P` annihilates the closed loop.
   have hPA' : aeval A' P = 0 := by
     ext x
@@ -231,17 +230,8 @@ theorem exists_charpoly_add_smulRight_eq [FiniteDimensional 𝕜 V] (A : Module.
   have hli : LinearIndependent 𝕜 fun i : Fin n => (A' ^ (i : ℕ)) b := by
     refine linearIndependent_of_top_le_span_of_card_eq_finrank ?_ (by simp [hn])
     intro y _
-    have hyK : y ∈ krylov A' b n := by
-      apply hcyc
-      have : krylov A b n = ⊤ := by
-        rw [eq_top_iff, ← hb]
-        refine Submodule.span_le.2 ?_
-        rintro _ ⟨i, rfl⟩
-        exact pow_mem_krylov A b i.2
-      rw [this]; exact Submodule.mem_top
-    refine Submodule.span_le.2 ?_ hyK
-    rintro _ ⟨i, hi, rfl⟩
-    exact Submodule.subset_span ⟨⟨i, hi⟩, rfl⟩
+    rw [Set.range_comp' (fun i : ℕ => (A' ^ i) b) (fun i : Fin n => (i : ℕ)), Fin.range_val]
+    exact hcyc n (Submodule.eq_top_iff'.1 hKtop y)
   -- Compare coefficients with the characteristic polynomial.
   have hχ := (LinearMap.charpoly_monic A').as_sum
   rw [LinearMap.charpoly_natDegree] at hχ

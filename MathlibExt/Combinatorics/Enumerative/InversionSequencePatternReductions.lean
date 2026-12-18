@@ -229,6 +229,13 @@ public theorem invSeq_reducible_pattern_sets :
     obtain ⟨a, -, hai, ha⟩ := earlier hp hji
     apply ht _ hp (hai.trans hij) hjk
     simp [invSeqPatternSameOrder_iff, ha, hjk', hjk'.le]
+  -- If `e` is an inversion sequence avoiding every pattern in `Cτ.1`, and `Cτ.1` contains both
+  -- `001` and `010`, then there cannot be indices `b < c` with `e c < e b`.
+  have no_descent (hp : ![0, 0, 1] ∈ Cτ.1) (hq : ![0, 1, 0] ∈ Cτ.1) {b c : Fin n} (hbc : b < c)
+      (hcb : e c < e b) : False := by
+    obtain ⟨a, -, hab, ha⟩ := earlier hp hcb
+    apply ht _ hq hab hbc
+    simp [invSeqPatternSameOrder_iff, ha]; omega
   -- A 021 under 001-avoidance has another copy of the last value between its first two indices.
   have middle_copy (hp : ![0, 0, 1] ∈ Cτ.1) (hik : e i < e k) (hkj : e k < e j) :
       ∃ b : Fin n, i < b ∧ b < j ∧ e b = e k := by
@@ -286,22 +293,12 @@ public theorem invSeq_reducible_pattern_sets :
       simp [invSeqPatternSameOrder_iff, hz, h]; omega
     · apply ht ![0, 2, 1] (by simp) hzi hij
       simp [invSeqPatternSameOrder_iff, hz]; omega
-  -- With 001 and 010, a repeated smaller value on either side of a larger one is impossible.
-  · obtain ⟨a, -, haj, ha⟩ := earlier (by simp) (show e k < e j by omega)
-    apply ht ![0, 1, 0] (by simp) haj hjk
-    simp [invSeqPatternSameOrder_iff, ha]; omega
-  · obtain ⟨a, -, hai, ha⟩ := earlier (by simp) (show e j < e i by omega)
-    apply ht ![0, 1, 0] (by simp) hai hij
-    simp [invSeqPatternSameOrder_iff, ha]; omega
-  · obtain ⟨a, -, hai, ha⟩ := earlier (by simp) (show e k < e i by omega)
-    apply ht ![0, 1, 0] (by simp) hai (hij.trans hjk)
-    simp [invSeqPatternSameOrder_iff, ha]; omega
-  · obtain ⟨a, -, hai, ha⟩ := earlier (by simp) (show e k < e i by omega)
-    apply ht ![0, 1, 0] (by simp) hai (hij.trans hjk)
-    simp [invSeqPatternSameOrder_iff, ha]; omega
-  · obtain ⟨a, -, hai, ha⟩ := earlier (by simp) (show e k < e i by omega)
-    apply ht ![0, 1, 0] (by simp) hai (hij.trans hjk)
-    simp [invSeqPatternSameOrder_iff, ha]; omega
+  -- With 001 and 010 there is no descent, but each of 021, 100, 110, 120 and 210 has one.
+  · exact no_descent (by simp) (by simp) hjk (by omega)
+  · exact no_descent (by simp) (by simp) hij (by omega)
+  · exact no_descent (by simp) (by simp) hjk (by omega)
+  · exact no_descent (by simp) (by simp) hjk (by omega)
+  · exact no_descent (by simp) (by simp) hij (by omega)
   · obtain ⟨b, hib, hbj, hb⟩ := middle_copy (by simp) (by omega) (by omega)
     apply ht ![0, 1, 1] (by simp) hib (hbj.trans hjk)
     simp [invSeqPatternSameOrder_iff, hb]; omega

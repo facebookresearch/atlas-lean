@@ -14,9 +14,12 @@ import MathlibExt.FieldTheory.Finite.NormOneCount
 /-!
 # Affine Hermitian evaluation points over a quadratic finite field extension
 
-Source: V. Guruswami, A. Rudra and M. Sudan,
-[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §5.4, Exercise 5.23(1), p. 111.
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
+Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §5.4, Exercise 5.23(1), equation (5.5), p. 111, asks for the $p^3$
+affine points over $\mathbb F_{p^2}$ for prime $p$. For a quadratic extension of any finite
+base field, the vertical and horizontal fiber counts and the bijection preserving the first
+coordinate are proved here.
 -/
 
 public section

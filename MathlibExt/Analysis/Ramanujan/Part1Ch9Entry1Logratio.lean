@@ -907,6 +907,31 @@ private lemma entry1_rl_nonneg (a : ℝ) (B : ℝ) (hB0 : 0 ≤ B)
           _ ≤ ε / 2 + ε / 2 := add_le_add hbd0' hparts_le
           _ = ε := by ring
 
+/-- Let the error `|S N v - L v|` be an even function of `v` for every `N`, and suppose that for
+every `ε > 0` there is `N₀` with `|S N v - L v| ≤ ε` for all `N ≥ N₀` and all `v ∈ [0, |x|]`.
+Then `S N x` tends to `L x` as `N → ∞`. -/
+private lemma entry1_tendsto_of_uniform (S : ℕ → ℝ → ℝ) (L : ℝ → ℝ) (x : ℝ)
+    (hsym : ∀ N v, |S N (-v) - L (-v)| = |S N v - L v|)
+    (hU : ∀ ε : ℝ, 0 < ε → ∃ N₀ : ℕ, ∀ N : ℕ, N ≥ N₀ → ∀ v ∈ Set.Icc 0 |x|,
+      |S N v - L v| ≤ ε) :
+    Tendsto (fun N => S N x) atTop (𝓝 (L x)) := by
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  have hε2 : 0 < ε / 2 := by linarith
+  obtain ⟨N0, hN0⟩ := hU (ε / 2) hε2
+  refine ⟨N0, fun N hN => ?_⟩
+  have hmem : |x| ∈ Set.Icc 0 |x| := ⟨abs_nonneg _, le_rfl⟩
+  have hbound := hN0 N hN |x| hmem
+  rw [dist_eq_norm, Real.norm_eq_abs]
+  by_cases hx0 : 0 ≤ x
+  · have hxAbs : |x| = x := abs_of_nonneg hx0
+    rw [← hxAbs]
+    exact lt_of_le_of_lt hbound (by linarith)
+  · have habs : |x| = -x := abs_of_neg (not_le.mp hx0)
+    have hxNeg : x = -|x| := by rw [habs, neg_neg]
+    rw [hxNeg, hsym]
+    exact lt_of_le_of_lt hbound (by linarith)
+
 private lemma entry1_r1_tendsto (a u : ℝ)
     (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ)) (hu : |u| < Real.pi) :
     Tendsto (fun N => ∑ k ∈ range N, chapter9Entry1CosineTerm 1 a u k)
@@ -919,19 +944,12 @@ private lemma entry1_r1_tendsto (a u : ℝ)
   have hR0 : Tendsto
       (fun N : ℕ => ∫ s in (0 : ℝ)..u, (entry1_g a s) * Real.sin (2 * N * s))
       atTop (𝓝 0) := by
-    rw [Metric.tendsto_atTop]
-    intro ε hε
-    have hε2 : (0 : ℝ) < ε / 2 := by linarith
-    obtain ⟨N₀, hN₀⟩ := entry1_rl_nonneg a |u| (abs_nonneg _) hu (ε / 2) hε2
-    refine ⟨N₀, fun N hN => ?_⟩
-    rw [dist_eq_norm, sub_zero, Real.norm_eq_abs]
-    have hodd := entry1_odd_integral
-      (fun s => (entry1_g a s) * Real.sin (2 * N * s))
-      (entry1_integrand_odd a N) u
-    rw [hodd]
-    have hmem : |u| ∈ Set.Icc 0 |u| := ⟨abs_nonneg _, le_rfl⟩
-    have hle := hN₀ N hN |u| hmem
-    linarith [hle, hε]
+    refine entry1_tendsto_of_uniform
+      (fun N v => ∫ s in (0 : ℝ)..v, (entry1_g a s) * Real.sin (2 * N * s))
+      (fun _ => 0) u (fun N v => ?_) (fun ε hε => ?_)
+    · rw [entry1_odd_integral _ (entry1_integrand_odd a N) (-v),
+        entry1_odd_integral _ (entry1_integrand_odd a N) v, abs_neg]
+    · simpa only [sub_zero] using entry1_rl_nonneg a |u| (abs_nonneg u) hu ε hε
   have hdecomp : ∀ N : ℕ, (∑ k ∈ range N, chapter9Entry1CosineTerm 1 a u k) =
       (∑ k ∈ range N, chapter9Entry1ConstantTerm 1 a k) +
         (∫ s in (0 : ℝ)..u, (entry1_g a s) * Real.sin (2 * N * s)) := by
@@ -1033,60 +1051,12 @@ private lemma entry1_cosTerm_integral (s : ℕ) (a x : ℝ) (k : ℕ)
       chapter9Entry1SineTerm (s + 1) a x k := by
   have hA : (((2 * k + 1 : ℕ) : ℝ) - a) ≠ 0 := entry1_sub_ne_zero a ha k
   have hB : (((2 * k + 1 : ℕ) : ℝ) + a) ≠ 0 := entry1_add_ne_zero a ha k
-  have hpowA : ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s) ≠ 0 := pow_ne_zero s hA
-  have hpowB : ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s) ≠ 0 := pow_ne_zero s hB
-  have hcontA : Continuous (fun t : ℝ =>
-      Real.cos (((((2 * k + 1 : ℕ) : ℝ) - a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s)) :=
-    (Real.continuous_cos.comp (continuous_const.mul continuous_id)).div
-      continuous_const (fun _ => hpowA)
-  have hcontB : Continuous (fun t : ℝ =>
-      Real.cos (((((2 * k + 1 : ℕ) : ℝ) + a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s)) :=
-    (Real.continuous_cos.comp (continuous_const.mul continuous_id)).div
-      continuous_const (fun _ => hpowB)
-  have hintA : IntervalIntegrable (fun t : ℝ =>
-      Real.cos (((((2 * k + 1 : ℕ) : ℝ) - a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s)) volume 0 x :=
-    hcontA.intervalIntegrable 0 x
-  have hintB : IntervalIntegrable (fun t : ℝ =>
-      Real.cos (((((2 * k + 1 : ℕ) : ℝ) + a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s)) volume 0 x :=
-    hcontB.intervalIntegrable 0 x
-  have hsub : (∫ t in (0 : ℝ)..x, chapter9Entry1CosineTerm s a t k) =
-      (∫ t in (0 : ℝ)..x, Real.cos (((((2 * k + 1 : ℕ) : ℝ) - a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s)) -
-      (∫ t in (0 : ℝ)..x, Real.cos (((((2 * k + 1 : ℕ) : ℝ) + a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s)) := by
-    unfold chapter9Entry1CosineTerm
-    rw [intervalIntegral.integral_sub hintA hintB]
-  have hAeq : (∫ t in (0 : ℝ)..x, Real.cos (((((2 * k + 1 : ℕ) : ℝ) - a) * t)) /
-      ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s)) =
-      Real.sin (((((2 * k + 1 : ℕ) : ℝ) - a) * x)) /
-        ((((2 * k + 1 : ℕ) : ℝ) - a) ^ (s + 1)) := by
-    have hfun : (fun t : ℝ => Real.cos (((((2 * k + 1 : ℕ) : ℝ) - a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s)) =
-        (fun t : ℝ => (1 / ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s)) *
-          Real.cos (((((2 * k + 1 : ℕ) : ℝ) - a) * t))) := by
-      funext t; ring
-    rw [hfun, intervalIntegral.integral_const_mul,
-      entry1_integral_cos_mul _ _ hA, pow_succ]
-    field_simp
-  have hBeq : (∫ t in (0 : ℝ)..x, Real.cos (((((2 * k + 1 : ℕ) : ℝ) + a) * t)) /
-      ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s)) =
-      Real.sin (((((2 * k + 1 : ℕ) : ℝ) + a) * x)) /
-        ((((2 * k + 1 : ℕ) : ℝ) + a) ^ (s + 1)) := by
-    have hfun : (fun t : ℝ => Real.cos (((((2 * k + 1 : ℕ) : ℝ) + a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s)) =
-        (fun t : ℝ => (1 / ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s)) *
-          Real.cos (((((2 * k + 1 : ℕ) : ℝ) + a) * t))) := by
-      funext t; ring
-    rw [hfun, intervalIntegral.integral_const_mul,
-      entry1_integral_cos_mul _ _ hB, pow_succ]
-    field_simp
-  rw [hsub, hAeq, hBeq]
-  unfold chapter9Entry1SineTerm
-  rfl
+  unfold chapter9Entry1CosineTerm chapter9Entry1SineTerm
+  rw [intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
+      (Continuous.intervalIntegrable (by fun_prop) _ _),
+    intervalIntegral.integral_div, intervalIntegral.integral_div,
+    entry1_integral_cos_mul _ _ hA, entry1_integral_cos_mul _ _ hB,
+    div_div, div_div, ← pow_succ', ← pow_succ']
 
 private lemma entry1_sinTerm_integral (s : ℕ) (a x : ℝ) (k : ℕ)
     (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ)) :
@@ -1095,65 +1065,12 @@ private lemma entry1_sinTerm_integral (s : ℕ) (a x : ℝ) (k : ℕ)
         chapter9Entry1CosineTerm (s + 1) a x k := by
   have hA : (((2 * k + 1 : ℕ) : ℝ) - a) ≠ 0 := entry1_sub_ne_zero a ha k
   have hB : (((2 * k + 1 : ℕ) : ℝ) + a) ≠ 0 := entry1_add_ne_zero a ha k
-  have hpowA : ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s) ≠ 0 := pow_ne_zero s hA
-  have hpowB : ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s) ≠ 0 := pow_ne_zero s hB
-  have hpowA1 : ((((2 * k + 1 : ℕ) : ℝ) - a) ^ (s + 1)) ≠ 0 :=
-    pow_ne_zero _ hA
-  have hpowB1 : ((((2 * k + 1 : ℕ) : ℝ) + a) ^ (s + 1)) ≠ 0 :=
-    pow_ne_zero _ hB
-  have hcontA : Continuous (fun t : ℝ =>
-      Real.sin (((((2 * k + 1 : ℕ) : ℝ) - a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s)) :=
-    (Real.continuous_sin.comp (continuous_const.mul continuous_id)).div
-      continuous_const (fun _ => hpowA)
-  have hcontB : Continuous (fun t : ℝ =>
-      Real.sin (((((2 * k + 1 : ℕ) : ℝ) + a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s)) :=
-    (Real.continuous_sin.comp (continuous_const.mul continuous_id)).div
-      continuous_const (fun _ => hpowB)
-  have hintA : IntervalIntegrable (fun t : ℝ =>
-      Real.sin (((((2 * k + 1 : ℕ) : ℝ) - a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s)) volume 0 x :=
-    hcontA.intervalIntegrable 0 x
-  have hintB : IntervalIntegrable (fun t : ℝ =>
-      Real.sin (((((2 * k + 1 : ℕ) : ℝ) + a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s)) volume 0 x :=
-    hcontB.intervalIntegrable 0 x
-  have hsub : (∫ t in (0 : ℝ)..x, chapter9Entry1SineTerm s a t k) =
-      (∫ t in (0 : ℝ)..x, Real.sin (((((2 * k + 1 : ℕ) : ℝ) - a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s)) -
-      (∫ t in (0 : ℝ)..x, Real.sin (((((2 * k + 1 : ℕ) : ℝ) + a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s)) := by
-    unfold chapter9Entry1SineTerm
-    rw [intervalIntegral.integral_sub hintA hintB]
-  have hAeq : (∫ t in (0 : ℝ)..x, Real.sin (((((2 * k + 1 : ℕ) : ℝ) - a) * t)) /
-      ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s)) =
-      1 / ((((2 * k + 1 : ℕ) : ℝ) - a) ^ (s + 1)) -
-        Real.cos (((((2 * k + 1 : ℕ) : ℝ) - a) * x)) /
-          ((((2 * k + 1 : ℕ) : ℝ) - a) ^ (s + 1)) := by
-    have hfun : (fun t : ℝ => Real.sin (((((2 * k + 1 : ℕ) : ℝ) - a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s)) =
-        (fun t : ℝ => (1 / ((((2 * k + 1 : ℕ) : ℝ) - a) ^ s)) *
-          Real.sin (((((2 * k + 1 : ℕ) : ℝ) - a) * t))) := by
-      funext t; ring
-    rw [hfun, intervalIntegral.integral_const_mul,
-      entry1_integral_sin_mul _ _ hA, pow_succ]
-    field_simp
-  have hBeq : (∫ t in (0 : ℝ)..x, Real.sin (((((2 * k + 1 : ℕ) : ℝ) + a) * t)) /
-      ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s)) =
-      1 / ((((2 * k + 1 : ℕ) : ℝ) + a) ^ (s + 1)) -
-        Real.cos (((((2 * k + 1 : ℕ) : ℝ) + a) * x)) /
-          ((((2 * k + 1 : ℕ) : ℝ) + a) ^ (s + 1)) := by
-    have hfun : (fun t : ℝ => Real.sin (((((2 * k + 1 : ℕ) : ℝ) + a) * t)) /
-        ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s)) =
-        (fun t : ℝ => (1 / ((((2 * k + 1 : ℕ) : ℝ) + a) ^ s)) *
-          Real.sin (((((2 * k + 1 : ℕ) : ℝ) + a) * t))) := by
-      funext t; ring
-    rw [hfun, intervalIntegral.integral_const_mul,
-      entry1_integral_sin_mul _ _ hB, pow_succ]
-    field_simp
-  rw [hsub, hAeq, hBeq]
-  unfold chapter9Entry1ConstantTerm chapter9Entry1CosineTerm
+  unfold chapter9Entry1SineTerm chapter9Entry1ConstantTerm chapter9Entry1CosineTerm
+  rw [intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
+      (Continuous.intervalIntegrable (by fun_prop) _ _),
+    intervalIntegral.integral_div, intervalIntegral.integral_div,
+    entry1_integral_sin_mul _ _ hA, entry1_integral_sin_mul _ _ hB]
+  field_simp
   ring
 
 private lemma entry1_sum_sine_eq (s N : ℕ) (a x : ℝ)
@@ -1410,6 +1327,17 @@ private lemma entry1_integral_error_bound (f g : ℝ → ℝ) (B v ε' : ℝ)
     _ ≤ ε' * B := mul_le_mul_of_nonneg_left hvB hεnn
     _ = B * ε' := by ring
 
+/-- For continuous `f` and `g` with `|f t - g t| ≤ ε / B` on `[0, B]`, where `0 < B`,
+the integrals `∫₀ᵛ f` and `∫₀ᵛ g` differ by at most `ε` for every `v ∈ [0, B]`. -/
+private lemma entry1_integral_sub_le (f g : ℝ → ℝ) (B v ε : ℝ)
+    (hf : Continuous f) (hg : Continuous g) (hBpos : 0 < B) (hv : v ∈ Set.Icc 0 B)
+    (hbound : ∀ t ∈ Set.Icc 0 B, |f t - g t| ≤ ε / B) :
+    |(∫ t in (0 : ℝ)..v, f t) - ∫ t in (0 : ℝ)..v, g t| ≤ ε := by
+  rw [← intervalIntegral.integral_sub (hf.intervalIntegrable 0 v)
+    (hg.intervalIntegrable 0 v)]
+  have hbd := entry1_integral_error_bound f g B v (ε / B) hBpos.le hv hbound
+  rwa [mul_div_cancel₀ ε hBpos.ne'] at hbd
+
 private lemma entry1_step_odd_to_even (s : ℕ) (a : ℝ)
     (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ)) (B : ℝ)
     (hB0 : 0 ≤ B) (hBpi : B < Real.pi) (ε : ℝ) (hε : 0 < ε)
@@ -1444,28 +1372,9 @@ private lemma entry1_step_odd_to_even (s : ℕ) (a : ℝ)
       apply continuous_finsetSum
       intro k _
       exact entry1_cosTerm_continuous s a k ha
-    have hint_f : IntervalIntegrable (fun t : ℝ => ∑ k ∈ range N,
-        chapter9Entry1CosineTerm s a t k) volume 0 v :=
-      hcont_f.intervalIntegrable 0 v
-    have hint_g : IntervalIntegrable (fun t : ℝ =>
-        entry1_oddLimit s a t) volume 0 v :=
-      (entry1_oddLimit_continuous s a).intervalIntegrable 0 v
-    have hsub : (∫ t in (0 : ℝ)..v, ∑ k ∈ range N,
-          chapter9Entry1CosineTerm s a t k) -
-          (∫ t in (0 : ℝ)..v, entry1_oddLimit s a t) =
-          ∫ t in (0 : ℝ)..v, ((∑ k ∈ range N,
-            chapter9Entry1CosineTerm s a t k) - entry1_oddLimit s a t) :=
-      (intervalIntegral.integral_sub hint_f hint_g).symm
-    have heq : (∑ k ∈ range N, chapter9Entry1SineTerm (s + 1) a v k) -
-        entry1_evenLimit (s + 1) a v =
-        ∫ t in (0 : ℝ)..v, ((∑ k ∈ range N,
-          chapter9Entry1CosineTerm s a t k) - entry1_oddLimit s a t) := by
-      rw [hsum_eq, hlim_eq, hsub]
-    rw [heq]
-    have hbound := entry1_integral_error_bound _ _ B v (ε / B) hB0 hv
-      (fun t ht => hN0 N hN t ht)
-    have hBeq : B * (ε / B) = ε := by field_simp
-    rwa [hBeq] at hbound
+    rw [hsum_eq, hlim_eq]
+    exact entry1_integral_sub_le _ _ B v ε hcont_f (entry1_oddLimit_continuous s a)
+      hBpos hv (fun t ht => hN0 N hN t ht)
 
 private lemma entry1_step_even_to_odd (s : ℕ) (a : ℝ)
     (ha : ∀ z : ℤ, a ≠ ((2 * z + 1 : ℤ) : ℝ)) (B : ℝ)
@@ -1523,39 +1432,25 @@ private lemma entry1_step_even_to_odd (s : ℕ) (a : ℝ)
       apply continuous_finsetSum
       intro k _
       exact entry1_sinTerm_continuous s a k ha
-    have hint_f : IntervalIntegrable (fun t : ℝ => ∑ k ∈ range N,
-        chapter9Entry1SineTerm s a t k) volume 0 v :=
-      hcont_f.intervalIntegrable 0 v
-    have hint_g : IntervalIntegrable (fun t : ℝ =>
-        entry1_evenLimit s a t) volume 0 v :=
-      (entry1_evenLimit_continuous s a).intervalIntegrable 0 v
-    have hsub : (∫ t in (0 : ℝ)..v, ∑ k ∈ range N,
-          chapter9Entry1SineTerm s a t k) -
-          (∫ t in (0 : ℝ)..v, entry1_evenLimit s a t) =
-          ∫ t in (0 : ℝ)..v, ((∑ k ∈ range N,
-            chapter9Entry1SineTerm s a t k) - entry1_evenLimit s a t) :=
-      (intervalIntegral.integral_sub hint_f hint_g).symm
+    have hbound := entry1_integral_sub_le _ _ B v (ε / 2) hcont_f
+      (entry1_evenLimit_continuous s a) hBpos hv (fun t ht => hN2 N hN2' t ht)
     have heq : (∑ k ∈ range N, chapter9Entry1CosineTerm (s + 1) a v k) -
         entry1_oddLimit (s + 1) a v =
         ((∑ k ∈ range N, chapter9Entry1ConstantTerm (s + 1) a k) -
           chapter9Entry1Constant (s + 1) a) -
-        ∫ t in (0 : ℝ)..v, ((∑ k ∈ range N,
-          chapter9Entry1SineTerm s a t k) - entry1_evenLimit s a t) := by
+        ((∫ t in (0 : ℝ)..v, ∑ k ∈ range N, chapter9Entry1SineTerm s a t k) -
+          ∫ t in (0 : ℝ)..v, entry1_evenLimit s a t) := by
       rw [hsum_eq, hlim_eq]
-      linear_combination -hsub
+      ring
     rw [heq]
-    have hbound := entry1_integral_error_bound _ _ B v ((ε / 2) / B) hB0 hv
-      (fun t ht => hN2 N hN2' t ht)
-    have hBeq : B * ((ε / 2) / B) = ε / 2 := by field_simp
-    rw [hBeq] at hbound
     calc |((∑ k ∈ range N, chapter9Entry1ConstantTerm (s + 1) a k) -
           chapter9Entry1Constant (s + 1) a) -
-          ∫ t in (0 : ℝ)..v, ((∑ k ∈ range N,
-            chapter9Entry1SineTerm s a t k) - entry1_evenLimit s a t)|
+          ((∫ t in (0 : ℝ)..v, ∑ k ∈ range N, chapter9Entry1SineTerm s a t k) -
+            ∫ t in (0 : ℝ)..v, entry1_evenLimit s a t)|
         ≤ |∑ k ∈ range N, chapter9Entry1ConstantTerm (s + 1) a k -
             chapter9Entry1Constant (s + 1) a| +
-            |∫ t in (0 : ℝ)..v, ((∑ k ∈ range N,
-              chapter9Entry1SineTerm s a t k) - entry1_evenLimit s a t)| :=
+            |(∫ t in (0 : ℝ)..v, ∑ k ∈ range N, chapter9Entry1SineTerm s a t k) -
+              ∫ t in (0 : ℝ)..v, entry1_evenLimit s a t| :=
           entry1_abs_sub_le _ _
       _ ≤ ε / 2 + ε / 2 := add_le_add htail hbound
       _ = ε := by ring
@@ -1704,34 +1599,15 @@ theorem ramanujan_part1_ch9_entry1_logratio (r : ℕ) (a x : ℝ)
           ring
         rw [hpow]
         ring
-      rw [Metric.tendsto_atTop]
-      intro ε hε
-      have hε2 : 0 < ε / 2 := by linarith
-      obtain ⟨-, hUeven⟩ :=
-        entry1_uniform_all a ha r hr1 |x| hB0 hBpi (ε / 2) hε2
-      obtain ⟨N0, hN0⟩ := hUeven hrEven
-      refine ⟨N0, fun N hN => ?_⟩
-      have hmem : |x| ∈ Set.Icc 0 |x| := ⟨abs_nonneg _, le_rfl⟩
-      have hbound := hN0 N hN |x| hmem
-      rw [dist_eq_norm, Real.norm_eq_abs]
-      by_cases hx0 : 0 ≤ x
-      · have hxAbs : |x| = x := abs_of_nonneg hx0
-        rw [← hxAbs]
-        exact lt_of_le_of_lt hbound (by linarith)
-      · have habs : |x| = -x := abs_of_neg (not_le.mp hx0)
-        have hxNeg : x = -|x| := by rw [habs, neg_neg]
-        rw [hxNeg]
-        have hsum_eq : (∑ k ∈ range N, chapter9Entry1SineTerm r a (-|x|) k) =
-            -(∑ k ∈ range N, chapter9Entry1SineTerm r a |x| k) := by
-          rw [← Finset.sum_neg_distrib]
-          exact Finset.sum_congr rfl (fun k _ => hsin_neg _ k)
-        rw [hsum_eq, hlim_neg]
-        have heq : (-(∑ k ∈ range N, chapter9Entry1SineTerm r a |x| k) -
-            -(entry1_evenLimit r a |x|)) =
-            -((∑ k ∈ range N, chapter9Entry1SineTerm r a |x| k) -
-              entry1_evenLimit r a |x|) := by ring
-        rw [heq, abs_neg]
-        exact lt_of_le_of_lt hbound (by linarith)
+      refine entry1_tendsto_of_uniform
+        (fun N v => ∑ k ∈ range N, chapter9Entry1SineTerm r a v k)
+        (entry1_evenLimit r a) x (fun N v => ?_)
+        (fun ε hε => (entry1_uniform_all a ha r hr1 |x| hB0 hBpi ε hε).2 hrEven)
+      have hsum_eq : (∑ k ∈ range N, chapter9Entry1SineTerm r a (-v) k) =
+          -(∑ k ∈ range N, chapter9Entry1SineTerm r a v k) := by
+        rw [← Finset.sum_neg_distrib]
+        exact Finset.sum_congr rfl (fun k _ => hsin_neg _ k)
+      rw [hsum_eq, hlim_neg, neg_sub_neg, abs_sub_comm]
   · have hmod1 : r % 2 = 1 := by omega
     have hrOdd : Odd r := Nat.odd_iff.mpr hmod1
     refine ⟨hSumm, Or.inl ⟨hrOdd, ?_, ?_⟩⟩
@@ -1764,28 +1640,14 @@ theorem ramanujan_part1_ch9_entry1_logratio (r : ℕ) (a x : ℝ)
         have hpow : (-v) ^ (2 * k) = v ^ (2 * k) := by
           rw [pow_mul, pow_mul, hsq]
         rw [hpow]
-      rw [Metric.tendsto_atTop]
-      intro ε hε
-      have hε2 : 0 < ε / 2 := by linarith
-      obtain ⟨hUodd, -⟩ :=
-        entry1_uniform_all a ha r hr1 |x| hB0 hBpi (ε / 2) hε2
-      obtain ⟨N0, hN0⟩ := hUodd hrOdd
-      refine ⟨N0, fun N hN => ?_⟩
-      have hmem : |x| ∈ Set.Icc 0 |x| := ⟨abs_nonneg _, le_rfl⟩
-      have hbound := hN0 N hN |x| hmem
-      rw [dist_eq_norm, Real.norm_eq_abs]
-      by_cases hx0 : 0 ≤ x
-      · have hxAbs : |x| = x := abs_of_nonneg hx0
-        rw [← hxAbs]
-        exact lt_of_le_of_lt hbound (by linarith)
-      · have habs : |x| = -x := abs_of_neg (not_le.mp hx0)
-        have hxNeg : x = -|x| := by rw [habs, neg_neg]
-        rw [hxNeg]
-        have hsum_eq : (∑ k ∈ range N, chapter9Entry1CosineTerm r a (-|x|) k) =
-            ∑ k ∈ range N, chapter9Entry1CosineTerm r a |x| k :=
-          Finset.sum_congr rfl (fun k _ => hcos_neg _ k)
-        rw [hsum_eq, hlim_neg]
-        exact lt_of_le_of_lt hbound (by linarith)
+      refine entry1_tendsto_of_uniform
+        (fun N v => ∑ k ∈ range N, chapter9Entry1CosineTerm r a v k)
+        (entry1_oddLimit r a) x (fun N v => ?_)
+        (fun ε hε => (entry1_uniform_all a ha r hr1 |x| hB0 hBpi ε hε).1 hrOdd)
+      have hsum_eq : (∑ k ∈ range N, chapter9Entry1CosineTerm r a (-v) k) =
+          ∑ k ∈ range N, chapter9Entry1CosineTerm r a v k :=
+        Finset.sum_congr rfl (fun k _ => hcos_neg _ k)
+      rw [hsum_eq, hlim_neg]
 
 end
 end Entry1Logratio
