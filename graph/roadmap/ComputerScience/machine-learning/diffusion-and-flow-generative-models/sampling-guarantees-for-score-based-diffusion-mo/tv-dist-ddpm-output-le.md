@@ -26,7 +26,7 @@ where $\mathrm{TV}(\mu, \nu) = \sup_B |\mu(B) - \nu(B)|$. The moment of order $2
 ## Proof depends on
 
 - [Path-space discretization error for DDPM](ddpm-path-space-discretization-error.md)
-- [Convergence of the Ornstein–Uhlenbeck process in KL divergence](kl-convergence-of-the-ornstein-uhlenbeck-process.md)
+- [Convergence of the Ornstein–Uhlenbeck process in KL divergence from any initial law](kl-convergence-of-the-ornstein-uhlenbeck-process-from-any-initial-law.md)
 - [Data-processing inequality for total variation](../../../../InformationTheory/information-inequalities/strong-data-processing-and-dobrushin-s-coefficie/total-variation-dist-comp-le-self.md)
 - [Triangle inequality for total variation distance](../../../../Probability/convergence-of-measures/total-variation-distance/total-variation-dist-triangle.md)
 - [Pinsker's inequality, square-root form](../../../../InformationTheory/information-inequalities/total-variation-and-pinsker-s-inequality/total-variation-dist-le-sqrt-kl-div.md)
