@@ -1,6 +1,6 @@
 # Rankine–Hugoniot condition for systems of conservation laws
 
-A state that is continuously differentiable on each side of a moving shock surface is a weak solution of a system of conservation laws exactly when it solves the system on each side and satisfies the Rankine–Hugoniot jump condition on the surface. The definitions this theorem uses are here too: the shock surface and its two sides, its normal and its speed, test-function derivatives and the weak-form integrand.
+The Rankine–Hugoniot theorem for a system of conservation laws, under the hypotheses its page states: for a $C^1$ flux, a smooth oriented hypersurface with nonzero spatial normal dividing an open region of space-time in two, and a state that is $C^1$ on each side and has one-sided limits on the hypersurface, the state is a weak solution exactly when it solves the system classically on each side and satisfies the Rankine–Hugoniot jump condition at every point of the hypersurface. The definitions the theorem uses are here too: the shock surface and its two sides, its normal and its speed, the derivatives of a test function, the weak-form integrand and the conservation residual.
 
 - [Rankine–Hugoniot jump condition for hyperbolic systems of conservation laws](rankine-hugoniot-jump-condition-for-hyperbolic-systems.md)
 - [Shock Spacetime](shock-spacetime.md)
