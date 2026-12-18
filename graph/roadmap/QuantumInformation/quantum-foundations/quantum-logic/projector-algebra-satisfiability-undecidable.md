@@ -14,11 +14,14 @@ By contrast, the source shows that satisfiability in the class of all non-trivia
 
 ## Proof depends on
 
+
 - [Quantum commuting isomorphism of graphs is undecidable](../undecidable-problems-for-nonlocal-games/nonlocal-games-on-graphs/quantum-commuting-isomorphism-is-undecidable.md)
+- [Quantum homomorphisms between finite relational structures](hilbert-space-quantum-homomorphism.md)
+- [Quantum homomorphisms reduce to strong projector satisfiability on the same space](quantum-homomorphism-to-strong-sat.md)
 
 ## Expansion
 
-For finite relational structures $\mathcal{M}$ and $\mathcal{N}$ and a Hilbert space $\mathcal{H}$, an $\mathcal{H}$-quantum homomorphism is a family of projectors $F_{m,n}$ with $\sum_n F_{m,n} = I$ for each $m$, with $F_{m,n}$ and $F_{m',n'}$ commuting whenever $m, m'$ occur in a common tuple, and with products over a tuple of $\mathcal{M}$ mapped outside the relation of $\mathcal{N}$ equal to $0$ (Definition 7.1 of the source). Proposition 7.3 of the source computably reduces the existence of an $\mathcal{H}$-quantum homomorphism to satisfiability in $\mathbf{P}(\mathcal{H})$, preserving the Hilbert space. The existence of quantum homomorphisms over all finite-dimensional, or over all, $\mathbb{K}$-Hilbert spaces is undecidable by results of Atserias, Kolaitis and Severini on operator assignments for constraint satisfaction problems and of Atserias, Mančinska, Roberson, Šámal, Severini and Varvitsiotis on quantum graph isomorphism, which the source cites. A complete expansion links the undecidability of operator solutions of Boolean constraint satisfaction problems (Atserias, Kolaitis and Severini, *Journal of Computer and System Sciences* 105:171–198, 2019), stated for nonzero spaces, so that it reduces to strong satisfiability in $\mathbf{P}(\mathcal{H})$ with $\mathcal{H} \ne 0$.
+Establish the undecidability of deciding whether two finite relational structures admit a quantum homomorphism on some nonzero $\mathbb K$-Hilbert space, separately for the class of finite-dimensional spaces and the class of all Hilbert spaces, for each $\mathbb K\in\{\mathbb R,\mathbb C\}$. Make explicit how the cited results on Boolean constraint satisfaction with operator assignments and on quantum graph isomorphism supply these undecidability inputs. In particular, link the undecidability of Boolean constraint satisfaction with operator solutions on nonzero spaces from Atserias, Kolaitis, and Severini, Journal of Computer and System Sciences 105 (2019), 171–198, and make explicit the transfer from those solutions to strong projector satisfiability without allowing the zero space as a witness.
 
 ## Sources
 
