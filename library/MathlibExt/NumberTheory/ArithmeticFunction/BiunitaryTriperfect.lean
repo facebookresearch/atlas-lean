@@ -508,11 +508,14 @@ private theorem sigmaBiunitary_two : sigmaBiunitary 2 = 3 := by decide
 
 private theorem sigmaBiunitary_eight : sigmaBiunitary 8 = 15 := by decide
 
-private theorem sigmaBiunitary_twentyFive : sigmaBiunitary 25 = 26 := by decide
+/-- **The biunitary divisor sum of 25.** $\sigma^{**}(25) = 26$. -/
+public theorem sigmaBiunitary_twentyFive : sigmaBiunitary 25 = 26 := by decide
 
-private theorem sigmaBiunitary_thirteen : sigmaBiunitary 13 = 14 := by decide
+/-- **The biunitary divisor sum of 13.** $\sigma^{**}(13) = 14$. -/
+public theorem sigmaBiunitary_thirteen : sigmaBiunitary 13 = 14 := by decide
 
-private theorem sigmaBiunitary_oneSixtyNine : sigmaBiunitary 169 = 170 := by decide
+/-- **The biunitary divisor sum of 169.** $\sigma^{**}(169) = 170$. -/
+public theorem sigmaBiunitary_oneSixtyNine : sigmaBiunitary 169 = 170 := by decide
 
 /-- **Factorization of the biunitary divisor sum of a prime power.** For a prime $p$ and
 positive exponent $g$, the sum equals the product of $p^{\lfloor g/2\rfloor+1}+1$ and the
@@ -621,7 +624,8 @@ private theorem three_geom_sum_eq (s : ℕ) :
   omega
 
 -- Multiplying the geometric factor by two recovers the power minus one.
-private theorem two_mul_three_pow_sub_one_div (s : ℕ) :
+/-- **$3^s - 1$ is even.** For every natural number $s$, $2 \cdot ((3^s - 1) / 2) = 3^s - 1$. -/
+public theorem two_mul_three_pow_sub_one_div (s : ℕ) :
     2 * ((3 ^ s - 1) / 2) = 3 ^ s - 1 := by
   rw [← three_geom_sum_eq, mul_comm]
   exact geom_sum_mul_of_one_le (by decide : 1 ≤ (3 : ℕ)) s
@@ -846,7 +850,11 @@ private theorem sigmaBiunitary_ratio_prod_le (s : Finset ℕ) (N : ℕ) (hN : N 
     rw [← hprod]
     exact ih (ordCompl[p] N) hM (fun q hq => hs q (mem_insert_of_mem hq))
 
-private theorem sigmaBiunitary_ratio_list_bound (N : ℕ) (hN : N ≠ 0)
+/-- **A product bound for biunitary triperfect numbers.** Let $\sigma^{**}(N) = 3 N$ with
+$N \ne 0$. For a list of distinct primes $p$, each paired with a nonnegative rational number at
+most $\sigma^{**}(p^{e_p}) / p^{e_p}$ where $e_p$ is the exponent of $p$ in $N$, the product of
+those rational numbers is at most $3$. -/
+public theorem sigmaBiunitary_ratio_list_bound (N : ℕ) (hN : N ≠ 0)
     (hσ : sigmaBiunitary N = 3 * N) (l : List (ℕ × ℚ))
     (hl : (l.map Prod.fst).Nodup) (hp : ∀ x ∈ l, x.1.Prime)
     (hb0 : ∀ x ∈ l, 0 ≤ x.2)
@@ -871,7 +879,9 @@ private theorem sigmaBiunitary_ratio_list_bound (N : ℕ) (hN : N ≠ 0)
 
 -- `σ**(3 ^ f) / 3 ^ f ≥ 1066/729` for `f ≥ 3`, `f ≠ 4`: at `f = 3` it is `40/27`, and for
 -- `f ≥ 5` Lemma 3 at `p = m = 3` compares it with `σ**(3 ^ 6) / 3 ^ 6 = 1066/729`.
-private theorem sigmaBiunitary_three_ratio (f : ℕ) (hf : 3 ≤ f) (hf4 : f ≠ 4) :
+/-- **The ratio at a power of three.** For $f \ge 3$ with $f \ne 4$,
+$\sigma^{**}(3^f) / 3^f \ge 1066 / 729$. -/
+public theorem sigmaBiunitary_three_ratio (f : ℕ) (hf : 3 ≤ f) (hf4 : f ≠ 4) :
     (1066 / 729 : ℚ) ≤ (sigmaBiunitary (3 ^ f) : ℚ) / (3 : ℚ) ^ f := by
   rcases (by omega : f = 3 ∨ 5 ≤ f) with rfl | hf5
   · norm_num [sigmaBiunitary_twentySeven]
@@ -902,7 +912,10 @@ private theorem sigmaBiunitary_prod_dvd (s : Finset ℕ) (N : ℕ) (hN : N ≠ 0
     exact Nat.mul_dvd_mul dvd_rfl
       (ih (ordCompl[p] N) hM (fun q hq => hs q (mem_insert_of_mem hq)))
 
-private theorem sigmaBiunitary_divisibility_list (N : ℕ) (hN : N ≠ 0)
+/-- **Divisors of the prime power factors divide $\sigma^{**}(N)$.** Let $N \ne 0$. For a list of
+distinct primes $p$, each paired with a divisor of $\sigma^{**}(p^{e_p})$ where $e_p$ is the exponent
+of $p$ in $N$, the product of those divisors divides $\sigma^{**}(N)$. -/
+public theorem sigmaBiunitary_divisibility_list (N : ℕ) (hN : N ≠ 0)
     (l : List (ℕ × ℕ)) (hl : (l.map Prod.fst).Nodup) (hp : ∀ x ∈ l, x.1.Prime)
     (hd : ∀ x ∈ l, x.2 ∣ sigmaBiunitary (x.1 ^ N.factorization x.1)) :
     (l.map Prod.snd).prod ∣ sigmaBiunitary N := by
@@ -920,12 +933,16 @@ private theorem sigmaBiunitary_divisibility_list (N : ℕ) (hN : N ≠ 0)
     obtain ⟨x, hx, rfl⟩ := mem_image.mp hp'
     exact hp x (List.mem_toFinset.mp hx))
 
-private theorem two_dvd_sigmaBiunitary_odd_prime_pow (p e : ℕ) (hp : p.Prime)
+/-- **Odd prime powers have even biunitary divisor sum.** For an odd prime $p$ and $e > 0$,
+$2$ divides $\sigma^{**}(p^e)$. -/
+public theorem two_dvd_sigmaBiunitary_odd_prime_pow (p e : ℕ) (hp : p.Prime)
     (hp2 : p ≠ 2) (he : 0 < e) : 2 ∣ sigmaBiunitary (p ^ e) :=
   even_iff_two_dvd.mp (even_sigmaBiunitary_of_odd_pos ((hp.eq_two_or_odd'.resolve_left hp2).pow)
     (Nat.one_lt_pow he.ne' hp.one_lt))
 
-private theorem sigmaBiunitary_prime_pow_two (p : ℕ) (hp : p.Prime) :
+/-- **The biunitary divisor sum of a prime square.** For a prime $p$,
+$\sigma^{**}(p^2) = p^2 + 1$. -/
+public theorem sigmaBiunitary_prime_pow_two (p : ℕ) (hp : p.Prime) :
     sigmaBiunitary (p ^ 2) = p ^ 2 + 1 := by
   rw [sigmaBiunitary_prime_pow_eq_sum hp (by decide)]
   simp [Finset.sum_range_succ, add_comm]
@@ -935,7 +952,10 @@ private theorem sigmaBiunitary_sixtyFour : sigmaBiunitary (2 ^ 6) = 119 := by
   norm_num [Finset.sum_range_succ] at h
   exact h
 
-private theorem prime_dvd_of_sigmaBiunitary_prime_pow (N p q : ℕ) (hN : N ≠ 0)
+/-- **Prime divisors of the factors divide a biunitary triperfect number.** Let
+$\sigma^{**}(N) = 3 N$ with $N \ne 0$, let $p$ be a prime and $q \ne 3$ a prime dividing
+$\sigma^{**}(p^{e_p})$, where $e_p$ is the exponent of $p$ in $N$. Then $q$ divides $N$. -/
+public theorem prime_dvd_of_sigmaBiunitary_prime_pow (N p q : ℕ) (hN : N ≠ 0)
     (hσ : sigmaBiunitary N = 3 * N) (hp : p.Prime) (hq : q.Prime) (hq3 : q ≠ 3)
     (hd : q ∣ sigmaBiunitary (p ^ N.factorization p)) : q ∣ N := by
   have h := hd.trans (sigmaBiunitary_ordProj_dvd N p hN hp)

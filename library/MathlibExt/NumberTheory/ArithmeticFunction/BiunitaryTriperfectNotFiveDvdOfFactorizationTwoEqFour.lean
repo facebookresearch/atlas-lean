@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Data.Nat.Factorization.Defs
 public import MathlibExt.NumberTheory.ArithmeticFunction.BiunitaryDivisor
+public import MathlibExt.NumberTheory.PrimitiveDivisor
 import Mathlib.Algebra.BigOperators.Field
 import Mathlib.Algebra.Ring.GeomSum
 import Mathlib.Data.Rat.Cast.Order
@@ -167,7 +168,10 @@ private theorem sigmaBiunitary_prod_dvd (n : ℕ) (hn : n ≠ 0) (s : Finset ℕ
   rw [sigmaBiunitary_prod n hn]
   exact Finset.prod_dvd_prod_of_subset _ _ _ hs
 
-private theorem sigmaBiunitary_ratio_prod (n : ℕ) (hn : n ≠ 0) :
+/-- **The abundancy ratio as a product.** For $n \ne 0$, $\sigma^{**}(n) / n$ is the product over
+the prime factors $p$ of $n$ of $\sigma^{**}(p^{e_p}) / p^{e_p}$, where $e_p$ is the exponent of $p$
+in $n$. -/
+public theorem sigmaBiunitary_ratio_prod (n : ℕ) (hn : n ≠ 0) :
     (sigmaBiunitary n : ℚ) / n =
       ∏ p ∈ n.primeFactors, (sigmaBiunitary (p ^ n.factorization p) : ℚ) /
         (p : ℚ) ^ n.factorization p := by
@@ -194,7 +198,9 @@ private theorem sigmaBiunitary_ratio_bound (n : ℕ) (hn : n ≠ 0) (s : Finset 
   simpa only [Nat.cast_pow] using sigmaBiunitary_ratio_ge_one
     (p ^ n.factorization p) (pow_ne_zero _ (Nat.prime_of_mem_primeFactors hp).ne_zero)
 
-private theorem not_thirtyTwo_dvd_sigmaBiunitary (n : ℕ) (hn : n ≠ 0)
+/-- **32 does not divide $\sigma^{**}(n)$.** If $\sigma^{**}(n) = 3 n$ with $n \ne 0$ and $2^4$
+exactly divides $n$, then $32$ does not divide $\sigma^{**}(n)$. -/
+public theorem not_thirtyTwo_dvd_sigmaBiunitary (n : ℕ) (hn : n ≠ 0)
     (hσ : sigmaBiunitary n = 3 * n) (he : n.factorization 2 = 4) :
     ¬ 32 ∣ sigmaBiunitary n := by
   intro h
@@ -219,7 +225,9 @@ private theorem force_prime (n p q : ℕ) (hn : n ≠ 0) (hσ : sigmaBiunitary n
   exact (hq.dvd_mul.mp h).resolve_left
     (fun hqdiv => hq3 ((Nat.prime_dvd_prime_iff_eq hq Nat.prime_three).mp hqdiv))
 
-private theorem prime_power_sum (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
+/-- **The biunitary divisor sum of a prime power.** For a prime $p$ and $e > 0$,
+$\sigma^{**}(p^e)$ is the sum of $p^i$ over $0 \le i \le e$ with $2 i \ne e$. -/
+public theorem prime_power_sum (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
     sigmaBiunitary (p ^ e) = ∑ i ∈ Finset.range (e + 1),
       if 2 * i = e then 0 else p ^ i := by
   have hmem (i : ℕ) (hi : i ≤ e) :
@@ -471,7 +479,9 @@ private theorem odd_prime_product_dvd_sigma (n : ℕ) (hn : n ≠ 0) (s : Finset
     (fun p hp => even_prime_power_sum p _ (hs p hp).1 (hs p hp).2.2
       ((hs p hp).1.dvd_iff_one_le_factorization hn |>.mp (hs p hp).2.1))
 
-private theorem three_formula (f t η : ℕ) (hη : η ≤ 1) (hft : f + 1 + η = 2 * t)
+/-- **The biunitary divisor sum of a power of three.** If $\eta \le 1$, $f > 0$ and
+$f + 1 + \eta = 2 t$, then $2 \sigma^{**}(3^f) = (3^t + 1)(3^{t - \eta} - 1)$. -/
+public theorem three_formula (f t η : ℕ) (hη : η ≤ 1) (hft : f + 1 + η = 2 * t)
     (hf : 0 < f) : 2 * sigmaBiunitary (3 ^ f) =
       (3 ^ t + 1) * (3 ^ (t - η) - 1) := by
   have ht : f / 2 + 1 = t := by omega
@@ -482,7 +492,9 @@ private theorem three_formula (f t η : ℕ) (hη : η ≤ 1) (hft : f + 1 + η 
         (3 ^ t + 1) * ((∑ i ∈ Finset.range (t - η), 3 ^ i) * (3 - 1)) := by ring
     _ = _ := by rw [geom_sum_mul_of_one_le (by decide : 1 ≤ (3 : ℕ))]
 
-private theorem primitive_minus_outside (k : ℕ) (hk : 5 ≤ k) :
+/-- **A primitive prime divisor of $3^k - 1$ outside $\{2, 3, 5, 13\}$.** For $k \ge 5$, the
+sequence $3^m - 1$ has a primitive prime divisor of index $k$ not in $\{2, 3, 5, 13\}$. -/
+public theorem primitive_minus_outside (k : ℕ) (hk : 5 ≤ k) :
     ∃ q, IntegerSequence.IsPrimitivePrimeDivisor (fun m => (3 : ℤ) ^ m - 1) k q ∧
       q ∉ ({2, 3, 5, 13} : Finset ℕ) := by
   obtain ⟨q, hq⟩ := bangZsigmondy_exists_primitivePrimeDivisor (a := 3) (b := 1)
@@ -661,7 +673,9 @@ private theorem not_four_odd_primes (n : ℕ) (hn : n ≠ 0)
     hqout.2.1, hqout.2.2.1, hqout.2.2.2, ne_comm] at hd
   exact not_thirtyTwo_dvd_sigmaBiunitary n hn hσ he hd
 
-private theorem not_prime_dvd_sigma_prime_power (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
+/-- **A prime does not divide the biunitary divisor sum of its powers.** For a prime $p$ and
+$e > 0$, $p$ does not divide $\sigma^{**}(p^e)$. -/
+public theorem not_prime_dvd_sigma_prime_power (p e : ℕ) (hp : p.Prime) (he : 0 < e) :
     ¬ p ∣ sigmaBiunitary (p ^ e) := by
   let k := (e + 1) / 2
   have hk : 0 < k := by dsimp [k]; omega
