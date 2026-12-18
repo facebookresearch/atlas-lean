@@ -4,15 +4,18 @@ Auxiliary variables, the Owicki–Gries proof system with their elimination rule
 
 ## History and control points
 
-The fixed-component construction uses a shared history rather than a counter updated at every step. The language has no atomic step that both tests a conditional or loop guard and assigns a counter. The history records the component and the previous program values at the actions specified below. Deleting the history updates leaves an originally unguarded assignment inside a true-guarded atomic region. The convention here treats a single assignment as atomic, not as a sequence of smaller steps.
+The fixed-component construction uses a shared history rather than a counter updated at every step. The language has no atomic step that both tests a conditional or loop guard and assigns a counter. The history records the component and the previous program values at the actions specified below. Deleting the history updates leaves an originally unguarded assignment inside a true-guarded atomic region. Apt's reduction rule allows the wrapper around that single assignment to be removed as a separate step.
 
 Source: L. Prensa Nieto, *Completeness of the Owicki-Gries System for Parameterized Parallel Programs*, IPDPS 2001, IEEE, [author copy](https://www-sop.inria.fr/lemme/Leonor.Prensa/publications/Compl.ps.gz), §§2.1, 3 and 3.1, pp. 3 and 5.
+
+Source: K. R. Apt, [*Recursive Assertions and Parallel Programs*](https://ir.cwi.nl/pub/10270/10270D.pdf), Acta Informatica 15 (1981), 219–232, §2, p. 222, reduction rule.
 
 ## Pages
 
 - [Emptied By](emptied-by.md)
 - [Occurrence characterization of auxiliary variables](auxiliary-occurrence-spec.md)
 - [Defining equations of auxiliary-assignment deletion `S_A`](auxiliary-deletion-spec.md)
+- [Reduction of true-guarded assignments](reduction-of-true-guarded-assignments.md)
 - [Auxiliary variables of a parallel program](auxiliary-variables-of-a-parallel-program.md)
 - [Owicki–Gries proof system with auxiliary variables](owicki-gries-system-with-auxiliary-variables.md)
 - [Hoare's disjoint-parallelism rule is incomplete without auxiliary variables](disjoint-parallel-rule-is-incomplete-without-aux.md)
