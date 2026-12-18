@@ -24,6 +24,10 @@ For the integral case, see [Augmentation ideal of the integral group ring](../..
 
 - [Splitting field for representations of a finite group](splitting-field-of-a-finite-group.md)
 - [Conjugacy-class coefficient sums detect the commutator subspace](commutator-subspace-of-a-group-algebra.md)
+- [Elements with a p-power in the commutator span form a subspace containing it](p-power-subspace-of-the-commutator-span.md)
+- [The commutator subspace of a matrix algebra is the trace-zero matrices](commutator-subspace-of-a-matrix-algebra.md)
+- [The number of simple modules equals the codimension of the p-power commutator subspace](number-of-simple-modules-equals-codimension-of-t.md)
+- [Group elements factor uniquely as commuting p-regular and p-singular parts](commuting-p-regular-p-singular-factorization.md)
 - [Brauer’s count of simple modules in characteristic p](brauer-count-of-simple-modules.md)
 
 ## Source
