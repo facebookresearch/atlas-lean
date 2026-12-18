@@ -5,19 +5,18 @@ Consider the following implementation for an $n \times n$ cost matrix $w$ with r
 ## Proof depends on
 
 - [Dual certificate for the assignment problem](dual-certificate-for-the-assignment-problem.md): clause (3): the certificate for real costs.
-- [Correctness of the Hungarian algorithm](hungarian-algorithm.md): correctness of the shortest-augmenting-path method.
-- [Dense Dijkstra's algorithm](../shortest-paths/dijkstra-s-algorithm/dijkstra.md)
-- [Dijkstra's distance is infinite exactly at unreachable vertices](../shortest-paths/dijkstra-s-algorithm/dijkstra-distance-eq-none-iff.md)
-- [Dijkstra's finite distances are lower bounds on walk weights](../shortest-paths/dijkstra-s-algorithm/dijkstra-distance-minimal.md)
-- [Dijkstra's path reconstruction fails exactly at infinite distance](../shortest-paths/dijkstra-s-algorithm/dijkstra-path-to-eq-none-iff.md)
-- [Reconstructed Dijkstra paths are simple and have the output weight](../shortest-paths/dijkstra-s-algorithm/dijkstra-path-to-spec.md)
-- [Running time of dense Dijkstra](../shortest-paths/dijkstra-s-algorithm/dijkstra-time.md)
-- [Subpaths of shortest paths are shortest paths](../graph-algorithm-bounds/dijkstra-with-a-binary-heap/subpaths-of-shortest-paths.md)
-- [Augmenting along a path (Hopcroft–Karp, Lemma 1)](../../../GraphTheory/matchings-and-flows/maximum-matchings-blossoms-and-gallai-edmonds/berge-s-lemma/symm-diff-is-matching.md)
+- [Dense Dijkstra's algorithm](../../shortest-paths/dijkstra-s-algorithm/dijkstra.md)
+- [Dijkstra's distance is infinite exactly at unreachable vertices](../../shortest-paths/dijkstra-s-algorithm/dijkstra-distance-eq-none-iff.md)
+- [Dijkstra's finite distances are lower bounds on walk weights](../../shortest-paths/dijkstra-s-algorithm/dijkstra-distance-minimal.md)
+- [Dijkstra's path reconstruction fails exactly at infinite distance](../../shortest-paths/dijkstra-s-algorithm/dijkstra-path-to-eq-none-iff.md)
+- [Reconstructed Dijkstra paths are simple and have the output weight](../../shortest-paths/dijkstra-s-algorithm/dijkstra-path-to-spec.md)
+- [Running time of dense Dijkstra](../../shortest-paths/dijkstra-s-algorithm/dijkstra-time.md)
+- [Subpaths of shortest paths are shortest paths](../../graph-algorithm-bounds/dijkstra-with-a-binary-heap/subpaths-of-shortest-paths.md)
+- [Augmenting along a path (Hopcroft–Karp, Lemma 1)](../../../../GraphTheory/matchings-and-flows/maximum-matchings-blossoms-and-gallai-edmonds/berge-s-lemma/symm-diff-is-matching.md)
 
 ## Expansion
 
-Link the potential-update lemma for clause (1): before augmentation, $d(\text{row } i) = d(\text{column } j)$ on every matched pair. The update keeps all residual lengths nonnegative and makes every forward edge of a shortest augmenting path tight.
+Verify clause (1) with the reduced lengths. For an unmatched edge the shortest-distance inequality $d(\mathrm{column}\ j)\le d(\mathrm{row}\ i)+w_{ij}-u_i-v_j$ preserves dual feasibility and is an equality along the augmenting path. Each previously matched row has just one incoming edge, the zero-length reverse of its matched edge, so its distance equals its matched column's. The update therefore preserves tightness on the retained edges and makes every new matched edge tight. After the last augmentation the dual certificate in clause (3) proves optimality; no intermediate optimality for the original costs is needed.
 
 ## Sources
 

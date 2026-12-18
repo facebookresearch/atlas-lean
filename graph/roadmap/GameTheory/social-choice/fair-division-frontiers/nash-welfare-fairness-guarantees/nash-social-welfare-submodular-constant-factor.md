@@ -4,7 +4,7 @@ Let each agent have a monotone submodular valuation $v_i : 2^M \to \mathbb{R}_{\
 
 ## Proof sketch
 
-First assign to each agent at most one good via a maximum-weight matching in which edge weights are logarithms of singleton values; this handles agents whose value is dominated by one good. Then improve the allocation of the remaining goods by local search, and finally recompute the matching of the matched goods given the local-search bundles; submodularity guarantees that a local optimum loses only a constant factor against any fixed allocation, and the matching step ensures the comparison allocation can be charged agent by agent.
+Keep only agent–good pairs of positive singleton value. If no matching covers all agents, return any allocation: the optimum is zero, since submodularity and $v_i(\emptyset)=0$ imply that a bundle of positive value contains a good of positive singleton value. Otherwise, among matchings assigning one distinct good to every agent, maximize the sum of the logarithms of the singleton values. Then improve the allocation of the remaining goods by local search, and finally recompute the matching of the matched goods given the local-search bundles; submodularity guarantees that a local optimum loses only a constant factor against any fixed allocation, and the matching step ensures the comparison allocation can be charged agent by agent.
 
 ## Depends on
 
@@ -13,7 +13,7 @@ First assign to each agent at most one good via a maximum-weight matching in whi
 
 ## Proof depends on
 
-- [Correctness of the Hungarian algorithm](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/hungarian-algorithm.md)
+- [The Hungarian method for maximum-weight bipartite matching](../../../../ComputerScience/graph-algorithms/spanning-trees-flows-matchings/weighted-bipartite-matching-and-assignment/hungarian-method-for-maximum-weight-bipartite-matching.md): its item 2 (every $M_k$ is extreme), on the bipartite graph of agents and goods keeping only the edges of positive singleton value, weighted by the logarithms of those values. When some matching covers every agent, the iterate $M_{|A|}$, for the set $A$ of agents, is a heaviest such matching; when none does, the method stops before $M_{|A|}$ (item 3), and that case is treated separately.
 
 ## Sources
 
