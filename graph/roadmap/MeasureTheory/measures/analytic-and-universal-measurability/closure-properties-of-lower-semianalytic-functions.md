@@ -22,4 +22,4 @@ Let $X$ and $Y$ be Polish spaces and let $D \subseteq X$ be an [analytic set](an
 
 ## Sources
 
-- D. P. Bertsekas and S. E. Shreve, *Stochastic Optimal Control: The Discrete Time Case*, Academic Press, 1978 (republished by Athena Scientific, 1996), <https://web.mit.edu/dimitrib/www/soc.html>: Section 7.7, Lemma 7.30(1)–(4), Equations (101)–(102), pp. 177–179.
+- D. P. Bertsekas and S. E. Shreve, *Stochastic Optimal Control: The Discrete Time Case*, Academic Press, 1978 (republished by Athena Scientific, 1996), <https://web.mit.edu/dimitrib/www/SOC_1978.pdf> (PDF SHA-256 `e9b792a9e70d769073cb7ae9be5867df1ae0562c9c4fbde218e15e11977d202c`): Section 7.7, Lemma 7.30(1)–(4), Equations (101)–(102), pp. 177–179.
