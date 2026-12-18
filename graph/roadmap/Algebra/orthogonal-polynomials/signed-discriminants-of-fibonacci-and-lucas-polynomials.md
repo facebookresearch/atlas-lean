@@ -16,6 +16,7 @@ The power $n^{n-3}$ is read in $\mathbb Q$; at $n=2$ it is $1/2$.
 
 - [Generalized Fibonacci polynomials](../../NumberTheory/linear-recurrences/fibonacci-polynomials/generalized-fibonacci-polynomials/generalized-fibonacci-polynomial.md), with recurrence coefficients $x$ and $1$.
 - [Polynomials in one variable over a semiring](../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
+- [Resultant as a Sylvester determinant](../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md), for the signed resultant convention in the definition of the discriminant.
 - [Leibniz formula for the determinant](../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for the determinant convention underlying the resultant.
 
 ## Proof depends on
@@ -31,7 +32,6 @@ Specialize the derivative identities of Theorem 6, the equal-index case of Theor
 ## Related results
 
 - [Pairwise resultants of the Fibonacci and Lucas polynomials](https://github.com/facebookresearch/atlas-lean/blob/4769c955c058993b1c7945231f7156281c225e79/graph/roadmap/Algebra/orthogonal-polynomials/fibonacci-and-lucas-polynomial-resultants.md) supplies the mixed resultant at equal indices, not either discriminant.
-- [Resultant as a Sylvester determinant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md) fixes the signed resultant convention.
 
 ## Sources
 
