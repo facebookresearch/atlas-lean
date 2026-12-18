@@ -42,10 +42,10 @@ original position. If $d<1$, deleting colliding trials and renormalizing changes
 by at most $d$. The estimate holds even when different copies store different answers.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §7.4, Theorem 7.40 and Remark 7.38, pp. 191–192; §7.5, Exercise 7.31,
-pp. 202–203.
-This bounds collisions and the resulting change in verifier acceptance, not any
-hardness reduction or equality of integer optima. -/
+May 2021 edition, Remark 7.38 and Theorem 7.40, pp. 191–192, discuss repeated queries in the
+Boolean predicate setting. Exercise 7.31, pp. 202–203, asks for a distinct-variable reduction.
+The quantitative copy-collision and acceptance bounds for arbitrary answer types are proved
+here. -/
 theorem copied_query_collision {P Γ R : Type*} [DecidableEq P] [Fintype R] [Nonempty R]
     {q M : ℕ} [NeZero M] (T : LocalTest P Γ R (Fin q)) (ans : P × Fin M → Γ) :
     let sel := fun r (c : Fin q → Fin M) (i : Fin q) => (T.query (r,i),c i)

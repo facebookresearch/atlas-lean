@@ -229,10 +229,6 @@ noncomputable def payoffLaw (t : ExtensiveFormGame ι I A) (σ : ∀ i, PureStra
     PMF (ι → ℝ) :=
   (t.pureDistribution σ).map t.leafPayoff
 
-theorem payoffLaw_terminal (v : ι → ℝ) (σ : ∀ i, PureStrategy A i) :
-    (terminal v : ExtensiveFormGame ι I A).payoffLaw σ = PMF.pure v := by
-  exact PMF.pure_map _ _
-
 theorem payoffLaw_chance {n : ℕ} (law : PMF (Fin n)) (next : Fin n → ExtensiveFormGame ι I A)
     (σ : ∀ i, PureStrategy A i) :
     (chance law next).payoffLaw σ = law.bind fun a => (next a).payoffLaw σ := by

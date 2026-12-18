@@ -34,7 +34,8 @@ the real power $1/n$.
 For nonnegative values this is the geometric mean of the agents' bundle values.
 
 Source: W. Li and J. Vondrák, *A constant-factor approximation algorithm for Nash Social Welfare
-with submodular valuations*, arXiv:2103.10536v2, §2 (bundle objective). -/
+with submodular valuations*, arXiv:2103.10536v2, §2. The definition for all monotone bundle
+valuations is given here. -/
 noncomputable def bundleNashSocialWelfare {ι γ : Type*} [Fintype ι] [Nonempty ι]
     [Fintype γ] [DecidableEq ι] (v : ι → Finset γ → ℝ) (A : γ → ι) : ℝ :=
   Real.rpow (∏ i, v i (bundle A i)) (1 / (Fintype.card ι : ℝ))
@@ -46,10 +47,9 @@ the geometric-mean welfare of its output is at least the welfare of every comple
 In the bundle model the same condition ranges over all nonnegative monotone bundle valuations;
 the algorithm is given the functions $S ↦ v_i(S)$. Neither predicate bounds time or queries.
 
-The additive objective is that of E. Lee, *APX-hardness of maximizing Nash social welfare
-with indivisible items*, arXiv:1507.01159v1, §1; for the bundle objective see W. Li and
-J. Vondrák, *A constant-factor approximation algorithm for Nash Social Welfare with submodular
-valuations*, arXiv:2103.10536v2, §2. -/
+Source: E. Lee, *APX-hardness of maximizing Nash social welfare with indivisible items*,
+arXiv:1507.01159v1, §1, for the additive objective only. Both approximation predicates are
+defined here; their equivalences are proved here. -/
 def nashSocialWelfareApproximationRatio (ι γ : Type*)
     [Fintype ι] [Nonempty ι] [Fintype γ] [DecidableEq ι] :
     { predicates :

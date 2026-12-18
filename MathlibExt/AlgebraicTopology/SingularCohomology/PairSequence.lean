@@ -107,7 +107,8 @@ def singularCohomologyPairExactSequence (G : AddCommGrpCat.{u}) (n : ℕ) :
 $G$, the map $H^0(X,A;G)\to H^0(X;G)$ induced by inclusion of relative cochains is injective.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.1, pp. 199–200 (relative groups and the exact sequence). -/
+online edition, §3.1, pp. 199–200; §2.1, Theorem 2.16, p. 117. Injectivity at the
+degree-zero endpoint is proved here. -/
 theorem singularCohomologyPair_injective_zero (G : AddCommGrpCat.{u}) (P : TopPair.{u}) :
     Function.Injective (homologyMap ((singularCochainPairSequence G).obj (op P)).f 0) := by
   have := (singularCochainPairSequence_shortExact G (op P)).mono_f
@@ -119,7 +120,8 @@ $(X,A)$, an abelian group $G$ and $n\ge 0$, the pair sequence is exact at $H^n(X
 $H^n(A;G)$ and $H^{n+1}(X,A;G)$, and $H^0(X,A;G)\to H^0(X;G)$ is injective.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.1, pp. 199–200. -/
+online edition, §3.1, pp. 199–200; §2.1, Theorem 2.16, p. 117. Injectivity at the
+degree-zero endpoint is proved here. -/
 theorem singularCohomologyPair_exact (G : AddCommGrpCat.{u}) (P : TopPair.{u}) (n : ℕ) :
     let S := (singularCochainPairSequence G).obj (op P)
     let δ := ((singularCohomologyPairExactSequence G n).obj (op P)).obj.map' 2 3

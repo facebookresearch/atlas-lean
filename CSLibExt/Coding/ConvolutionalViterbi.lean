@@ -16,8 +16,8 @@ import Mathlib.Tactic
 /-!
 # Binary convolutional encoders and Viterbi maximum-likelihood decoding
 
-Reference: D. J. C. MacKay, [*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-§§48.1–48.3, pp. 574–578, especially Figures 48.1 and 48.6.
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The definitions and proofs are given here.
 -/
 
 public section
@@ -102,10 +102,8 @@ variable {m b : ℕ}
 which stored bits are added modulo two to the input before shifting. Each of the $b$ output
 coordinates may tap the previous register, the new feedback-adjusted bit, and the input bit.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, §48.2, pp. 575–576,
-for two-output encoders; the description with any output width is this definition's. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The tap structure is defined here. -/
 structure Taps (m b : ℕ) where
   /-- Stored-bit taps for feedback. -/
   feedback : BitVec m
@@ -122,10 +120,8 @@ private def parity (mask s : BitVec m) : Bool := (mask &&& s).cpop.getLsbD 0
 /-- **Binary convolutional encoder.** On each input bit, form the feedback-adjusted bit,
 shift it into the register, and emit the $b$ tap parities. The initial register is zero.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, §48.2, pp. 574–576,
-for the two-output case; arbitrary output width is this definition's. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The state machine is defined here. -/
 def machine (g : Taps m b) : MealyMachine (BitVec m) Bool (Fin b → Bool) where
   start := 0
   step s u :=
@@ -171,11 +167,8 @@ private theorem blockLikelihood_eq (ε : ℝ) (x y : Fin b → Bool) :
 /-- **Trellis Hamming cost.** Sum the Hamming distances between corresponding blocks of
 the encoded and received sequences, stopping at the end of the shorter sequence.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, §48.3, p. 578, for
-equal-length sequences of two-bit blocks; the truncation at the shorter sequence and
-arbitrary block width are this definition's. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The distance is defined here. -/
 def distance : List (Fin b → Bool) → List (Fin b → Bool) → ℕ
   | x :: xs, y :: ys => hammingDist x y + distance xs ys
   | _, _ => 0
@@ -185,10 +178,8 @@ $f$ for each mismatch and $1-f$ for each match over corresponding blocks, stoppi
 either sequence ends. For independent flips with probability $0 \le f \le 1$, this is the
 likelihood of the paired observations given the paired transmitted bits.
 
-Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*,
-[fourth printing, v7.2](https://inference.org.uk/mackay/itprnn/booktext.txt), Ch. 1
-(three-bit repetition decoder) for the factors and §48.3, p. 578, for the two-bit trellis.
-Arbitrary block width and truncation at the shorter sequence are conventions here. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The likelihood is defined here. -/
 noncomputable def likelihood (ε : ℝ) : List (Fin b → Bool) → List (Fin b → Bool) → ℝ
   | x :: xs, y :: ys => blockLikelihood ε x y * likelihood ε xs ys
   | _, _ => 1
@@ -279,11 +270,8 @@ return an input word with one bit per received block. For each suffix and each r
 state, compare the two input branches by adding the number of mismatched output bits to
 the best suffix cost; retain the lower-cost branch, preferring zero on ties.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, §48.3, p. 578, for
-the rate-$1/2$ trellis; arbitrary numbers of output bits per input bit are this
-definition's. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The decoder is defined here. -/
 def viterbi (g : Taps m b) (obs : List (Fin b → Bool)) : List Bool :=
   (BinaryTrellis.decode (next g) (extendCost g) (fun _ ↦ toDual 0) obs 0).2
 
@@ -293,11 +281,8 @@ Viterbi decoding returns an input of that length. The encoded path minimizes Ham
 and maximizes the product likelihood of the received bits under independent channel flips
 of probability $0\le f\le1/2$.
 
-Source: D. J. C. MacKay,
-[*Information Theory, Inference, and Learning Algorithms*](https://www.inference.org.uk/itprnn/book.pdf),
-Cambridge University Press 2003, online Version 7.2 of March 28, 2005, §48.3, p. 578, for
-the rate-$1/2$ trellis; the statement for arbitrary register size and output-block width,
-including likelihood ties, is proved here. -/
+Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
+University Press (2003). The maximum-likelihood result is proved here. -/
 theorem viterbi_maximumLikelihood (g : Taps m b) (obs : List (Fin b → Bool)) {f : ℝ}
     (hf : 0 ≤ f) (hfhalf : f ≤ 1 / 2) :
     let u := viterbi g obs

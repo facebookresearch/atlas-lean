@@ -40,7 +40,9 @@ including positions carrying the same label or made unreachable by contradictory
 An internal query contributes the sum of the two subtree counts.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.6, Definition 8.62, pp. 230–231, and §8.7, Exercise 8.43, p. 243. -/
+May 2021 edition, Definitions 3.13–3.14, pp. 73–74, use the number of leaves as size for trees
+without repeated path queries. Counting structural leaves even on inconsistent paths is the
+convention used here. -/
 def queryLeafCount {E : Type*} : DecisionTree E → ℕ
   | .leaf _ => 1
   | .node _ l r => queryLeafCount l + queryLeafCount r
@@ -76,8 +78,9 @@ positions rather than by their Boolean output labels, the expected number of dis
 coordinates visited is at most $\log_2 s$. No balance or read-once assumption is needed.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, §8.6, Definition 8.62, pp. 230–231, and §8.7, Exercise 8.43, p. 243.
-The distinct-coordinate convention extends the exercise to paths containing repeated tests. -/
+May 2021 edition, Definition 8.62, p. 230, specifies average query cost, and Exercise 8.43, p.
+243, asks for the logarithmic size bound. The base-two bound on the expected number of
+distinct queries with repeated tests allowed is proved here. -/
 theorem mean_distinct_queries_le_log_leaves {n : ℕ} (T : DecisionTree (Fin n)) :
     (𝔼 x : ConfigSpace (Fin n), ((T.queried x).card:ℝ)) * Real.log 2 ≤
       Real.log T.queryLeafCount := by

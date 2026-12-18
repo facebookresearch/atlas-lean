@@ -28,10 +28,12 @@ positive-probability transcript, the conditional probability of each pair is the
 its two conditional marginal probabilities.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity*](https://yehudayoff.net.technion.ac.il/files/2016/03/book.pdf),
-author draft dated 2016-02-22, Chapter 6, Claim 6.14 and its marginal proof, p. 86.
-Claim 6.14 applies this argument after fixing side information that makes the inputs
-independent. Here the independent input laws are given directly. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
+M. M. Prabhakaran and V. M. Prabhakaran,
+[*Tension Bounds for Information Complexity*](https://arxiv.org/abs/1408.6285v1), §1, p. 2,
+notes the conditional independence given the transcript for independent inputs and a common
+output. The pointwise finite factorization at every positive-mass deterministic transcript is
+proved here. -/
 theorem independent_given_transcript {X Y : Type*} [Fintype X] [Fintype Y] (p : Protocol X Y)
     (μ : StdSimplex ℝ X) (ν : StdSimplex ℝ Y) (t : List Bool) :
     let joint := fun x y => if p.transcript x y = t then μ.weights x * ν.weights y else 0

@@ -191,6 +191,16 @@ section Slope
 
 variable [DecidableEq F]
 
+/-- Let $W$ be a Weierstrass curve over a field $F$ with decidable equality. For
+$x_1, x_2, y_1, y_2 \in F$ with $x_1 \ne x_2$, multiplying
+`W.toAffine.addX x₁ x₂ (W.toAffine.slope x₁ x₂ y₁ y₂)` by $(x_1 - x_2)^2$ gives
+$(y_1 - y_2)^2 + a_1(y_1 - y_2)(x_1 - x_2) - (a_2 + x_1 + x_2)(x_1 - x_2)^2$.
+This is Mathlib's `Affine.addX_of_X_ne` with the denominator cleared. -/
+private theorem addX_mul_sq_of_X_ne {x₁ x₂ y₁ y₂ : F} (hx : x₁ ≠ x₂) :
+    W.toAffine.addX x₁ x₂ (W.toAffine.slope x₁ x₂ y₁ y₂) * (x₁ - x₂) ^ 2 =
+      (y₁ - y₂) ^ 2 + W.a₁ * (y₁ - y₂) * (x₁ - x₂) - (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2 :=
+  (eq_div_iff (pow_ne_zero 2 (sub_ne_zero.mpr hx))).mp (Affine.addX_of_X_ne hx)
+
 theorem addX_add_addX_negY_mul_sq {x₁ x₂ y₁ y₂ : F}
     (h₁ : W.toAffine.Equation x₁ y₁) (h₂ : W.toAffine.Equation x₂ y₂)
     (hx : x₁ ≠ x₂) :
@@ -200,13 +210,8 @@ theorem addX_add_addX_negY_mul_sq {x₁ x₂ y₁ y₂ : F}
         (x₁ - x₂) ^ 2 =
       2 * (x₁ * x₂) * (x₁ + x₂) + W.b₂ * (x₁ * x₂) + W.b₄ * (x₁ + x₂) +
         W.b₆ := by
-  have hd2 : (x₁ - x₂) ^ 2 ≠ 0 := pow_ne_zero 2 (sub_ne_zero.mpr hx)
-  have e₁ := (eq_div_iff hd2).mp
-    (Affine.addX_of_X_ne (W := W.toAffine) (y₁ := y₁) (y₂ := y₂) hx)
-  have e₂ := (eq_div_iff hd2).mp
-    (Affine.addX_of_X_ne (W := W.toAffine) (y₁ := y₁) (y₂ := W.toAffine.negY x₂ y₂) hx)
   rw [Affine.equation_iff] at h₁ h₂
-  rw [add_mul, e₁, e₂, Affine.negY, b₂, b₄, b₆]
+  rw [add_mul, addX_mul_sq_of_X_ne hx, addX_mul_sq_of_X_ne hx, Affine.negY, b₂, b₄, b₆]
   linear_combination 2 * h₁ + 2 * h₂
 
 theorem addX_mul_addX_negY_mul_sq {x₁ x₂ y₁ y₂ : F}
@@ -217,22 +222,13 @@ theorem addX_mul_addX_negY_mul_sq {x₁ x₂ y₁ y₂ : F}
           (W.toAffine.slope x₁ x₂ y₁ (W.toAffine.negY x₂ y₂)) *
         (x₁ - x₂) ^ 2 =
       (x₁ * x₂) ^ 2 - W.b₄ * (x₁ * x₂) - W.b₆ * (x₁ + x₂) - W.b₈ := by
-  have hd : x₁ - x₂ ≠ 0 := sub_ne_zero.mpr hx
-  have hd2 : (x₁ - x₂) ^ 2 ≠ 0 := pow_ne_zero 2 hd
-  have e₁ := (eq_div_iff hd2).mp
-    (Affine.addX_of_X_ne (W := W.toAffine) (y₁ := y₁) (y₂ := y₂) hx)
-  have e₂ := (eq_div_iff hd2).mp
-    (Affine.addX_of_X_ne (W := W.toAffine) (y₁ := y₁) (y₂ := W.toAffine.negY x₂ y₂) hx)
-  have key : ((y₁ - y₂) ^ 2 + W.a₁ * (y₁ - y₂) * (x₁ - x₂) -
-        (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2) *
-      ((y₁ - W.toAffine.negY x₂ y₂) ^ 2 +
-        W.a₁ * (y₁ - W.toAffine.negY x₂ y₂) * (x₁ - x₂) -
-        (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2) =
-      ((x₁ * x₂) ^ 2 - W.b₄ * (x₁ * x₂) - W.b₆ * (x₁ + x₂) - W.b₈) *
-        (x₁ - x₂) ^ 2 := by
-    rw [Affine.equation_iff] at h₁ h₂
-    rw [Affine.negY, b₄, b₆, b₈]
-    linear_combination
+  have e := congrArg₂ HMul.hMul (addX_mul_sq_of_X_ne (W := W) (y₁ := y₁) (y₂ := y₂) hx)
+    (addX_mul_sq_of_X_ne (W := W) (y₁ := y₁) (y₂ := W.toAffine.negY x₂ y₂) hx)
+  rw [Affine.equation_iff] at h₁ h₂
+  rw [Affine.negY] at e
+  apply mul_left_cancel₀ (pow_ne_zero 2 (sub_ne_zero.mpr hx))
+  rw [Affine.negY, b₄, b₆, b₈]
+  linear_combination e +
       (W.a₁ ^ 2 * x₁ * x₂ - W.a₁ ^ 2 * x₂ ^ 2 + W.a₁ * W.a₃ * x₁ -
           W.a₁ * W.a₃ * x₂ + W.a₁ * x₁ * y₁ - 2 * W.a₁ * x₂ * y₂ -
           W.a₂ * x₁ ^ 2 + 4 * W.a₂ * x₁ * x₂ - 2 * W.a₂ * x₂ ^ 2 +
@@ -244,27 +240,6 @@ theorem addX_mul_addX_negY_mul_sq {x₁ x₂ y₁ y₂ : F}
           4 * W.a₂ * x₁ * x₂ - W.a₂ * x₂ ^ 2 + W.a₃ * y₂ -
           2 * W.a₄ * x₁ + W.a₄ * x₂ - W.a₆ - 4 * x₁ ^ 3 +
           2 * x₁ ^ 2 * x₂ + 2 * x₁ * x₂ ^ 2 - x₂ ^ 3 + y₂ ^ 2) * h₂
-  apply mul_left_cancel₀ hd2
-  calc (x₁ - x₂) ^ 2 *
-        (W.toAffine.addX x₁ x₂ (W.toAffine.slope x₁ x₂ y₁ y₂) *
-          W.toAffine.addX x₁ x₂
-            (W.toAffine.slope x₁ x₂ y₁ (W.toAffine.negY x₂ y₂)) *
-          (x₁ - x₂) ^ 2)
-      = (W.toAffine.addX x₁ x₂ (W.toAffine.slope x₁ x₂ y₁ y₂) *
-            (x₁ - x₂) ^ 2) *
-          (W.toAffine.addX x₁ x₂
-            (W.toAffine.slope x₁ x₂ y₁ (W.toAffine.negY x₂ y₂)) *
-            (x₁ - x₂) ^ 2) := by ring
-    _ = ((y₁ - y₂) ^ 2 + W.a₁ * (y₁ - y₂) * (x₁ - x₂) -
-            (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2) *
-          ((y₁ - W.toAffine.negY x₂ y₂) ^ 2 +
-            W.a₁ * (y₁ - W.toAffine.negY x₂ y₂) * (x₁ - x₂) -
-            (W.a₂ + x₁ + x₂) * (x₁ - x₂) ^ 2) := by rw [e₁, e₂]
-    _ = ((x₁ * x₂) ^ 2 - W.b₄ * (x₁ * x₂) - W.b₆ * (x₁ + x₂) - W.b₈) *
-          (x₁ - x₂) ^ 2 := key
-    _ = (x₁ - x₂) ^ 2 *
-          ((x₁ * x₂) ^ 2 - W.b₄ * (x₁ * x₂) - W.b₆ * (x₁ + x₂) -
-            W.b₈) := by ring
 
 /-- **Doubling formula.** Let $W$ be a Weierstrass curve over a field $F$. If $x_1, y_1 \in F$
 satisfy the Weierstrass equation of $W$ and $y_1 \ne \operatorname{negY}(x_1, y_1)$, then the

@@ -91,10 +91,12 @@ lemma weightedZ_ne_zero (β : ℝ) (J : Sym2 V -> ℝ) (h : ℝ) :
 
 /-! ## B. The ghost representation -/
 
+omit [DecidableEq V] in
 lemma ghost_weight_eq_weighted (β h : ℝ) (J : Sym2 V -> ℝ)
     (s : ConfigSpace (Option V)) :
     boltzmannJ (withGhost G) β (ghostCoupling h β J) s =
       weightedWeight G β J (h * spin s none) (fun z => s (some z)) := by
+  classical
   unfold boltzmannJ weightedWeight weightedEnergy
   rw [ghost_bondSum]
   congr 1

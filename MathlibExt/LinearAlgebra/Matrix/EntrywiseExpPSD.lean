@@ -51,14 +51,11 @@ symmetric and $\sum_{i, j} x_i a_{ij} x_j \ge 0$ for every real family $(x_i)_{i
 finitely many nonzero terms. Then the matrix $(e^{a_{ij}})_{i, j \in I}$, obtained by applying
 the exponential function to each entry of $A$, is positive semidefinite in the same sense.
 
-Source: A. Khare, *Smooth entrywise positivity preservers, a Horn–Loewner master theorem, and
-symmetric function identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236, §1.1
-(arXiv:1809.01823v4, p. 2), recalling an observation of Pólya and Szegő (states, for every
-$n \ge 1$, that a power series with nonnegative coefficients, applied entrywise, preserves positive
-semidefiniteness of $n \times n$ matrices with entries in a domain $I = (a, b)$ or $[a, b)$,
-$0 \le a < b \le \infty$, on which it converges; for the exponential function, the case of
-nonnegative entries). The source does not state the case of matrices with negative entries, nor of
-an empty or infinite index set. -/
+Source: Preservation of positive semidefiniteness by the entrywise exponential is proved
+here for arbitrary index sets and unrestricted real entries.
+
+See also A. Khare, *Smooth entrywise positivity preservers, a Horn–Loewner master theorem, and
+symmetric function identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236. -/
 public theorem map_exp {n : Type*} {A : Matrix n n ℝ} (hA : A.PosSemidef) :
     (A.map Real.exp).PosSemidef := by
   -- It suffices to treat the finite principal submatrices.
@@ -116,18 +113,15 @@ namespace MathlibExt.LinearAlgebra.Matrix.EntrywiseExpPSD
 set_option linter.unusedFintypeInType false in
 set_option linter.unusedDecidableInType false in
 /-- **Entrywise exponential of a positive semidefinite matrix.** Let $A = (a_{ij})$ be a real
-square matrix whose rows and columns are indexed by a finite set, and suppose that $A$ is positive
-semidefinite. Then the matrix $(e^{a_{ij}})$, obtained by applying the exponential function to
-each entry of $A$, is positive semidefinite.
+square matrix whose rows and columns are indexed by a finite set, and suppose that $A$ is symmetric
+and positive semidefinite. Then the matrix $(e^{a_{ij}})$, obtained by applying the exponential
+function to each entry of $A$, is positive semidefinite.
 
-Source: A. Khare, *Smooth entrywise positivity preservers, a Horn–Loewner master theorem, and
-symmetric function identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236, §1.1
-(arXiv:1809.01823v4, p. 2), recalling an observation of Pólya and Szegő (states, for every
-$n \ge 1$, that a power series with nonnegative coefficients, applied entrywise, preserves positive
-semidefiniteness of $n \times n$ matrices with entries in a domain $I = (a, b)$ or $[a, b)$,
-$0 \le a < b \le \infty$, on which it converges; for the exponential function, the case of
-nonnegative entries). The source does not state the case of matrices with negative entries, nor of
-the empty index set. -/
+Source: The finite-index result, including the empty index set and unrestricted real entries,
+is proved here as a special case of `Matrix.PosSemidef.map_exp`.
+
+See also A. Khare, *Smooth entrywise positivity preservers, a Horn–Loewner master theorem, and
+symmetric function identities*, Trans. Amer. Math. Soc. 375 (2022), 2217–2236. -/
 @[nolint unusedArguments]
 public theorem posSemidef_map_exp
     {n : Type*} [Fintype n] [DecidableEq n]

@@ -1738,7 +1738,7 @@ lemma PeriodicPlaneEmbedding.finiteOpenExitedJoinedBoundaryArmEvent_isIncreasing
 mapped into a measurable event `B` by opening finitely many edges, then `B` has positive
 probability. -/
 lemma measureReal_pos_of_forceOpenFinset_preimage
-    {X : Type*} [DecidableEq X] [Countable X]
+    {X : Type*} [DecidableEq X]
     (mu : Measure (ConfigSpace (Sym2 X))) [IsFiniteMeasure mu]
     (hfe : HasFiniteEnergy mu) (F : Finset (Sym2 X))
     {A B : Set (ConfigSpace (Sym2 X))}

@@ -19,6 +19,7 @@ public import MathlibExt.Combinatorics.Additive.AtLeastDistinctSumset
 public import MathlibExt.Combinatorics.Additive.NathansonRestrictedSumset
 public import MathlibExt.Combinatorics.Additive.RestrictedSignedSumset
 public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTerms
+public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTermsDiasDaSilvaHamidoune
 public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTermsAtLeastDistinctSumsetCardGeInt
 public import MathlibExt.Combinatorics.Additive.SumsetsMinimumDistinctTermsPlagneMinNsmulCard
 
@@ -48,17 +49,6 @@ Article A12, Section 1, Definition 1. -/
 theorem atLeastDistinctSumset_three_two_zero_one_two :
     atLeastDistinctSumset 3 2 ({0, 1, 2} : Finset ℤ) = {1, 2, 3, 4, 5} := by
   decide
-
-/-- **Dias da Silva–Hamidoune theorem.** Let $p$ be a prime, $A$ a nonempty subset of
-$\mathbb{Z}/p\mathbb{Z}$ with $|A| = k$, and $h$ a natural number with $1 \le h \le k$. Then the
-restricted sumset $h^{\wedge}A$ of sums of $h$ distinct elements of $A$ satisfies
-$|h^{\wedge}A| \ge \min(p,\ hk - h^2 + 1)$.
-
-Source: Jagannath Bhanja, *Sumsets with a Minimum Number of Distinct Terms*, INTEGERS 25 (2025),
-Article A12, Theorem 2 (Dias da Silva–Hamidoune theorem) (`integers-2025-A12-thm-2`). -/
-public theorem_wanted dias_da_silva_hamidoune {p : ℕ} (hp : p.Prime) (A : Finset (ZMod p))
-    (hA : A.Nonempty) (h : ℕ) (hh : 1 ≤ h) (hhk : h ≤ A.card) :
-    min p (h * A.card - h ^ 2 + 1) ≤ (restrictedSumset h A).card
 
 /-- **Freiman's $3k - 4$ theorem.** Let $A$ be a finite set of integers with $|A| = k \ge 3$,
 $\min A = 0$ and $\gcd(A) = 1$, and let $b$ be a natural number. If

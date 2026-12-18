@@ -278,35 +278,37 @@ theorem copy_entries_size_of_eq_some {κ ν} (slice updated : SortSlice κ ν)
     updated.entries.size = slice.entries.size :=
   copyFrom_entries_size_of_eq_some _ _ _ _ _ h
 
+/-- Size preservation through one `Option` bind: if every `updated` with
+`step = some updated` has the entry count of `slice`, and `rest updated = some result`
+implies `size result = updated.entries.size` for every `updated`, then
+`step >>= rest = some result` implies `size result = slice.entries.size`. -/
+private theorem size_of_bind_eq_some {κ ν α} {slice : SortSlice κ ν}
+    {step : Option (SortSlice κ ν)} {rest : SortSlice κ ν → Option α}
+    {size : α → Nat} {result : α}
+    (hstep : ∀ updated, step = some updated → updated.entries.size = slice.entries.size)
+    (hrest : ∀ updated, rest updated = some result → size result = updated.entries.size)
+    (h : step >>= rest = some result) :
+    size result = slice.entries.size := by
+  obtain ⟨updated, hupdated, hresult⟩ := Option.bind_eq_some_iff.mp h
+  exact (hrest updated hresult).trans (hstep updated hupdated)
+
 theorem copyFromIncr_entries_size_of_eq_some {κ ν}
     (destination source : SortSlice κ ν) (dst src : Int)
     (result : CursorResult κ ν)
     (h : destination.copyFromIncr? source dst src = some result) :
-    result.slice.entries.size = destination.entries.size := by
-  simp only [copyFromIncr?, bind, Option.bind] at h
-  split at h
-  · simp at h
-  · rename_i updated hcopy
-    have hresult :
-        { slice := updated, dst := dst + 1, src := src + 1 } = result := by
-      simpa using h
-    rw [← hresult]
-    exact copyFrom_entries_size_of_eq_some _ _ _ _ _ hcopy
+    result.slice.entries.size = destination.entries.size :=
+  size_of_bind_eq_some (size := (·.slice.entries.size))
+    (copyFrom_entries_size_of_eq_some destination source · dst src)
+    (fun _ hresult => by cases hresult; rfl) h
 
 theorem copyFromDecr_entries_size_of_eq_some {κ ν}
     (destination source : SortSlice κ ν) (dst src : Int)
     (result : CursorResult κ ν)
     (h : destination.copyFromDecr? source dst src = some result) :
-    result.slice.entries.size = destination.entries.size := by
-  simp only [copyFromDecr?, bind, Option.bind] at h
-  split at h
-  · simp at h
-  · rename_i updated hcopy
-    have hresult :
-        { slice := updated, dst := dst - 1, src := src - 1 } = result := by
-      simpa using h
-    rw [← hresult]
-    exact copyFrom_entries_size_of_eq_some _ _ _ _ _ hcopy
+    result.slice.entries.size = destination.entries.size :=
+  size_of_bind_eq_some (size := (·.slice.entries.size))
+    (copyFrom_entries_size_of_eq_some destination source · dst src)
+    (fun _ hresult => by cases hresult; rfl) h
 
 theorem copyIncr_entries_size_of_eq_some {κ ν} (slice : SortSlice κ ν) (dst src : Int)
     (result : CursorResult κ ν) (h : slice.copyIncr? dst src = some result) :
@@ -323,14 +325,11 @@ private theorem memcpyCore_entries_size_of_eq_some {κ ν} (count : Nat)
     (h : memcpyCore? count destination source dst src = some updated) :
     updated.entries.size = destination.entries.size := by
   induction count generalizing destination dst src with
-  | zero =>
-      simpa [memcpyCore?] using
-        (congrArg (fun value => value.map (·.entries.size)) h).symm
+  | zero => cases h; rfl
   | succ count ih =>
-      simp only [memcpyCore?, bind, Option.bind] at h
-      split at h
-      · simp at h
-      · exact (ih _ _ _ h).trans (copyFrom_entries_size_of_eq_some _ _ _ _ _ ‹_›)
+      exact size_of_bind_eq_some (size := (·.entries.size))
+        (copyFrom_entries_size_of_eq_some destination source · dst src)
+        (fun updated hrest => ih updated (dst + 1) (src + 1) hrest) h
 
 theorem memcpy_entries_size_of_eq_some {κ ν} (count : Nat)
     (destination : SortSlice κ ν) (source : MemcpySource destination)
@@ -347,28 +346,22 @@ private theorem memmoveForward_entries_size_of_eq_some {κ ν} (count : Nat)
     (h : memmoveForward? count slice dst src = some updated) :
     updated.entries.size = slice.entries.size := by
   induction count generalizing slice dst src with
-  | zero =>
-      simpa [memmoveForward?] using
-        (congrArg (fun value => value.map (·.entries.size)) h).symm
+  | zero => cases h; rfl
   | succ count ih =>
-      simp only [memmoveForward?, bind, Option.bind] at h
-      split at h
-      · simp at h
-      · exact (ih _ _ _ h).trans (copy_entries_size_of_eq_some _ _ _ _ ‹_›)
+      exact size_of_bind_eq_some (size := (·.entries.size))
+        (copy_entries_size_of_eq_some slice · dst src)
+        (fun updated hrest => ih updated (dst + 1) (src + 1) hrest) h
 
 private theorem memmoveBackward_entries_size_of_eq_some {κ ν} (count : Nat)
     (slice updated : SortSlice κ ν) (dst src : Int)
     (h : memmoveBackward? count slice dst src = some updated) :
     updated.entries.size = slice.entries.size := by
   induction count generalizing slice dst src with
-  | zero =>
-      simpa [memmoveBackward?] using
-        (congrArg (fun value => value.map (·.entries.size)) h).symm
+  | zero => cases h; rfl
   | succ count ih =>
-      simp only [memmoveBackward?, bind, Option.bind] at h
-      split at h
-      · simp at h
-      · exact (ih _ _ _ h).trans (copy_entries_size_of_eq_some _ _ _ _ ‹_›)
+      exact size_of_bind_eq_some (size := (·.entries.size))
+        (copy_entries_size_of_eq_some slice · (dst + Int.ofNat count) (src + Int.ofNat count))
+        (fun updated hrest => ih updated dst src hrest) h
 
 theorem memmove_entries_size_of_eq_some {κ ν} (slice updated : SortSlice κ ν)
     (dst src : Int) (count : Nat) (h : slice.memmove? dst src count = some updated) :

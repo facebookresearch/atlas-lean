@@ -29,11 +29,12 @@ sends an edge to a vertex of $K$. Such a $K$ is a kernel of the subgraph induced
 
 Sources:
 - O. V. Borodin, A. V. Kostochka and D. R. Woodall, *On kernel-perfect orientations of line
-  graphs*, Discrete Math. 191 (1998), [§1, p. 45](https://kostochk.web.illinois.edu/docs/2000/dm1998BorWoo.pdf#page=1),
-  for independence, absorption and restriction to induced subgraphs.
+  graphs*, Discrete Math. 191 (1998), [§1, pp. 45–46](https://kostochk.web.illinois.edu/docs/2000/dm1998BorWoo.pdf#page=1),
+  give the independence and absorption conditions for kernels, require kernels on induced
+  subgraphs, and treat the two common ends of parallel edges separately in a line
+  multigraph. Choosing a tail for each edge identity is the convention used here.
 - J. McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
-  [§1, p. 2 and §2, p. 3](https://arxiv.org/pdf/1508.01820v1#page=2), for kernels and the
-  convention that parallel edges are oriented individually. -/
+  §1, p. 2 and §2, p. 3. -/
 @[expose] public def IsKernelPerfectOrientation {V E : Type*} (M : EdgeIndexedMultigraph V E)
     (tail : (e : E) → {v : V // M.Inc v e}) : Prop :=
   ∀ S : Set V, ∃ K ⊆ S, M.underlying.IsIndepSet K ∧

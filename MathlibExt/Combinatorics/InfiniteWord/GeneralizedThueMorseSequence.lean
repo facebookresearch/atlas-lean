@@ -211,15 +211,11 @@ of $l_1$ followed by $l_2$ equals the entry at position $m$ of $l_1$ (positions 
 
 Source: JIS Definition 2.2 (concept `jis_sem_12ac243c6e8826ae73e194e0`, statement
 `jis_099e0392547ec836b0b913d1`). -/
+@[deprecated "Use `List.getElem_append_left`." (since := "2026-12-15")]
 public theorem get_append_left {α : Type} (l₁ l₂ : List α) (m : Nat)
     (h : m < (l₁ ++ l₂).length) (hm : m < l₁.length) :
-    (l₁ ++ l₂).get ⟨m, h⟩ = l₁.get ⟨m, hm⟩ := by
-  induction l₁ generalizing m with
-  | nil => simp at hm
-  | cons x xs ih =>
-    cases m with
-    | zero => rfl
-    | succ m => exact ih m _ _
+    (l₁ ++ l₂).get ⟨m, h⟩ = l₁.get ⟨m, hm⟩ :=
+  List.getElem_append_left hm
 
 /-- **The infinite generalized Thue–Morse word.** Let $L, k \ge 2$, let
 $\kappa : \{0, \dots, k-2\} \times \mathbb{N} \to \{0, \dots, L-1\}$ be a shift schedule, and let
@@ -260,7 +256,7 @@ public theorem infLetter_coherence (L k : Nat) (hL : 1 < L) (hk : 1 < k)
   rw [htail]
   intro h
   unfold infLetter
-  exact get_append_left _ _ _ _ hm
+  exact List.getElem_append_left hm
 
 /-- **Classical shift schedule.** The classical shift schedule is the map $\kappa$ that assigns
 to the only index $j = 0$ and every $n \in \mathbb{N}$ the letter $\kappa(0, n) = 1$ of the

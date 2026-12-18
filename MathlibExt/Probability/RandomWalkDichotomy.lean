@@ -32,19 +32,20 @@ events built from `limsup Sₙ` and `liminf Sₙ`:
 
 * `limsup Sₙ` and `liminf Sₙ` are invariant under finitely supported
   permutations of the coordinates (because a finite permutation does not
-  change the tail of the partial sums), so the events
-  `{limsup Sₙ < +∞}` and `{liminf Sₙ > -∞}` each have probability `0` or `1`.
-* If both probabilities are `1`, the walk is a.s. bounded, so `limsup Sₙ`
-  is a.s. equal to a finite constant `u` (a general 0–1 criterion for
-  `EReal`-valued variables). The one-step shift identity
-  `limsup Sₙ = X₀ + limsup Sₙ ∘ shift` plus shift-invariance of the product
-  measure then forces `X₀ = 0` a.s., hence every `Xᵢ = 0` a.s., and the walk
-  is zero at every time.
-* If `{limsup Sₙ < +∞}` has probability `1` and `{liminf Sₙ > -∞}` has
-  probability `0`, the a.s. constant `u = limsup Sₙ` is either `-∞`
-  (the walk drifts to `-∞`) or finite (which forces `X₀ = 0` a.s. as
-  above, contradicting `liminf Sₙ = -∞` a.s.). The symmetric case gives
-  drift to `+∞`, and if both probabilities are `0` the walk oscillates.
+  change the tail of the partial sums), so for every real `a` the events
+  `{limsup Sₙ ≤ a}` and `{liminf Sₙ ≤ a}` have probability `0` or `1`. By a
+  general 0–1 criterion for `EReal`-valued variables, `limsup Sₙ` and
+  `liminf Sₙ` are a.s. equal to constants `u` and `l`.
+* The one-step shift identity `limsup Sₙ = X₀ + limsup Sₙ ∘ shift` (and its
+  `liminf` analogue) plus shift-invariance of the product measure shows that
+  a finite `u` or `l` forces `X₀ = 0` a.s., hence every `Xᵢ = 0` a.s., and the
+  walk is zero at every time.
+* Split on `u = +∞` and `l = -∞`. If both hold, the walk oscillates. If
+  `u = +∞` but `l ≠ -∞`, then either `l = +∞` (the walk drifts to `+∞`) or
+  `l` is finite, which forces a zero walk as above and contradicts
+  `limsup Sₙ = +∞`. Symmetrically, if `l = -∞` but `u ≠ +∞`, then either
+  `u = -∞` (drift to `-∞`) or `u` is finite, again a contradiction. If
+  neither holds, `l ≤ u` makes `u` finite, so the walk is zero at every time.
 * The general case follows by pushing the i.i.d. sequence forward to
   sequence space: the joint law of an i.i.d. sequence is the product
   measure (`iIndepFun.map_fun_eq_infinitePi_map₀'`), so each of the four
@@ -251,6 +252,25 @@ private theorem ae_all_coords_eq_zero_of_ae_coord_zero (ρ : Measure ℝ)
   exact ae_mem_of_measure_eq_one (measurable_pi_apply i (measurableSet_singleton 0))
     (h1.trans (h2.symm.trans h3))
 
+/-- If `F : (ℕ → ℝ) → EReal` is measurable, satisfies the shift identity
+`F ω = ω 0 + F (shift ω)`, and is a.s. equal to a finite constant `c` under the i.i.d.
+product measure, then the coordinate random walk is a.s. zero at every time. -/
+private theorem zeroWalk_of_ae_eq_const {F : (ℕ → ℝ) → EReal} {c : EReal}
+    (ρ : Measure ℝ) [IsProbabilityMeasure ρ] (hF_meas : Measurable F)
+    (hF_shift : ∀ ω, F ω = (ω 0 : EReal) + F (shiftSeq ω))
+    (hconst : ∀ᵐ ω ∂Measure.infinitePi (fun _ : ℕ => ρ), F ω = c)
+    (hc_top : c ≠ ⊤) (hc_bot : c ≠ ⊥) :
+    ZeroWalk (Measure.infinitePi (fun _ : ℕ => ρ)) coordSeq :=
+  zeroWalk_iff_ae_forall_eq_zero.mpr (ae_all_coords_eq_zero_of_ae_coord_zero ρ
+    (ae_coord_eq_zero_of_const ρ hF_meas hF_shift hconst hc_top hc_bot))
+
+/-- If every partial sum `Sₙ(ω)` vanishes, then `limsup Sₙ(ω) = 0` and
+`liminf Sₙ(ω) = 0` in `EReal`. -/
+private theorem limsup_liminf_eq_zero_of_partialSum_eq_zero {Ω : Type*}
+    {X : ℕ → Ω → ℝ} {ω : Ω} (h : ∀ n, randomWalkPartialSum X n ω = 0) :
+    randomWalkLimsup X ω = 0 ∧ randomWalkLiminf X ω = 0 := by
+  simp [randomWalkLimsup, randomWalkLiminf, h]
+
 /-- **Random-walk dichotomy on sequence space.** Let $\rho$ be a probability measure on
 $\mathbb{R}$, let $\nu = \rho^{\otimes \mathbb{N}}$ be the product measure on
 $\mathbb{R}^{\mathbb{N}}$, and let $S_n(\omega) = \sum_{i < n} \omega_i$ be the partial sums of
@@ -288,153 +308,50 @@ theorem dichotomy_product_zero (ρ : Measure ℝ) [IsProbabilityMeasure ρ] :
   have h01L : ∀ a : ℝ, ν {ω | randomWalkLiminf coordSeq ω ≤ (a : EReal)} = 0 ∨
       ν {ω | randomWalkLiminf coordSeq ω ≤ (a : EReal)} = 1 :=
     h01 _ hL_meas (fun σ hσ ω => liminf_comp_perm hσ ω)
-  have h01_top : ν {ω | randomWalkLimsup coordSeq ω < ⊤} = 0 ∨
-      ν {ω | randomWalkLimsup coordSeq ω < ⊤} = 1 := by
-    refine MathlibExt.Probability.HewittSavageWanted.hewitt_savage_zero_one ρ
-      {ω | randomWalkLimsup coordSeq ω < ⊤} (hU_meas measurableSet_Iio) ?_
-    intro σ hσ
-    ext ω
-    simp only [Set.mem_preimage, Set.mem_ofPred_eq]
-    rw [limsup_comp_perm hσ ω]
-  have h01_bot : ν {ω | randomWalkLiminf coordSeq ω > ⊥} = 0 ∨
-      ν {ω | randomWalkLiminf coordSeq ω > ⊥} = 1 := by
-    refine MathlibExt.Probability.HewittSavageWanted.hewitt_savage_zero_one ρ
-      {ω | randomWalkLiminf coordSeq ω > ⊥} (hL_meas measurableSet_Ioi) ?_
-    intro σ hσ
-    ext ω
-    simp only [Set.mem_preimage, Set.mem_ofPred_eq]
-    rw [liminf_comp_perm hσ ω]
-  -- The 0–1 law for `{limsup Sₙ < +∞}` and `{liminf Sₙ > -∞}`.
-  rcases h01_top with htop0 | htop1 <;> rcases h01_bot with hbot0 | hbot1
-  · -- Both `0`: the walk oscillates.
+  -- `limsup Sₙ` and `liminf Sₙ` are a.s. constants `u` and `l`.
+  obtain ⟨u, hu⟩ := exists_ae_eq_const_of_forall_le_zero_or_one hU_meas h01U
+  obtain ⟨l, hl⟩ := exists_ae_eq_const_of_forall_le_zero_or_one hL_meas h01L
+  by_cases hu_top : u = ⊤ <;> by_cases hl_bot : l = ⊥
+  · -- `u = ⊤` and `l = ⊥`: the walk oscillates.
     right; right; right
-    have hU : ∀ᵐ ω ∂ν, randomWalkLimsup coordSeq ω = ⊤ := by
-      have hae := ae_not_mem_of_measure_eq_zero htop0
-      filter_upwards [hae] with ω hω
-      exact le_antisymm le_top (le_of_not_gt hω)
-    have hL : ∀ᵐ ω ∂ν, randomWalkLiminf coordSeq ω = ⊥ := by
-      have hae := ae_not_mem_of_measure_eq_zero hbot0
-      filter_upwards [hae] with ω hω
-      exact le_antisymm (le_of_not_gt hω) bot_le
-    filter_upwards [hU, hL] with ω hUω hLω
-    exact ⟨hUω, hLω⟩
-  · -- `limsup < +∞` fails, `liminf > -∞` holds: drift to `+∞`.
+    filter_upwards [hu, hl] with ω hUω hLω
+    exact ⟨hUω.trans hu_top, hLω.trans hl_bot⟩
+  · -- `u = ⊤` and `l > ⊥`: drift to `+∞`.
     right; left
-    -- `U = ⊤` a.s.
-    have hU : ∀ᵐ ω ∂ν, randomWalkLimsup coordSeq ω = ⊤ := by
-      have hae := ae_not_mem_of_measure_eq_zero htop0
-      filter_upwards [hae] with ω hω
-      exact le_antisymm le_top (le_of_not_gt hω)
-    -- `L > ⊥` a.s.
-    have hLgt : ∀ᵐ ω ∂ν, randomWalkLiminf coordSeq ω > ⊥ :=
-      ae_mem_of_measure_eq_one (hL_meas measurableSet_Ioi) hbot1
-    -- `L` is a.s. a constant `l > ⊥`.
-    obtain ⟨l, hl⟩ := exists_ae_eq_const_of_forall_le_zero_or_one hL_meas h01L
-    have hl_gt : l > ⊥ := by
-      by_contra hcon
-      push Not at hcon
-      obtain ⟨ω, h1, h2⟩ := (hl.and hLgt).exists
-      rw [h1] at h2
-      exact absurd h2 (not_lt_of_ge hcon)
     by_cases hl_top : l = ⊤
     · -- `L = ⊤` a.s.: drift to `+∞`.
       filter_upwards [hl] with ω hω
       rw [hl_top] at hω
       exact tendsto_atTop_of_liminf_eq_top hω
-    · -- `l` is finite: then `X₀ = 0` a.s., so `U = 0` a.s., contradiction.
+    · -- `l` is finite: then the walk is a.s. zero, so `U = 0` a.s., contradiction.
       exfalso
-      have h0 : ∀ᵐ ω ∂ν, ω 0 = 0 :=
-        ae_coord_eq_zero_of_const ρ hL_meas liminf_shift hl
-          (by exact hl_top) (by exact (ne_of_gt hl_gt))
-      have hall : ∀ᵐ ω ∂ν, ∀ i, ω i = 0 :=
-        ae_all_coords_eq_zero_of_ae_coord_zero ρ h0
-      have hU0 : ∀ᵐ ω ∂ν, randomWalkLimsup coordSeq ω = 0 := by
-        filter_upwards [hall] with ω hω
-        have hsum : ∀ n, randomWalkPartialSum coordSeq n ω = 0 := by
-          intro n
-          simp only [randomWalkPartialSum, coordSeq]
-          exact Finset.sum_eq_zero fun i _ => hω i
-        have : (fun n => ((randomWalkPartialSum coordSeq n ω : ℝ) : EReal)) =
-            fun _ => (0 : EReal) := by
-          funext n
-          rw [hsum n]
-          simp
-        rw [randomWalkLimsup, this]
-        exact Filter.limsup_const (0 : EReal)
-      obtain ⟨ω, h1, h2⟩ := (hU0.and hU).exists
-      rw [h1] at h2
+      have hzero := zeroWalk_of_ae_eq_const ρ hL_meas liminf_shift hl hl_top hl_bot
+      obtain ⟨ω, h1, h2⟩ := (Filter.Eventually.and hzero hu).exists
+      rw [(limsup_liminf_eq_zero_of_partialSum_eq_zero h1).1, hu_top] at h2
       exact absurd h2 (by simp)
-  · -- `limsup < +∞` holds, `liminf > -∞` fails: drift to `-∞`.
+  · -- `u < ⊤` and `l = ⊥`: drift to `-∞`.
     right; right; left
-    -- `L = ⊥` a.s.
-    have hL : ∀ᵐ ω ∂ν, randomWalkLiminf coordSeq ω = ⊥ := by
-      have hae := ae_not_mem_of_measure_eq_zero hbot0
-      filter_upwards [hae] with ω hω
-      exact le_antisymm (le_of_not_gt hω) bot_le
-    -- `U < ⊤` a.s.
-    have hUlt : ∀ᵐ ω ∂ν, randomWalkLimsup coordSeq ω < ⊤ :=
-      ae_mem_of_measure_eq_one (hU_meas measurableSet_Iio) htop1
-    -- `U` is a.s. a constant `u < ⊤`.
-    obtain ⟨u, hu⟩ := exists_ae_eq_const_of_forall_le_zero_or_one hU_meas h01U
-    have hu_lt : u < ⊤ := by
-      by_contra hcon
-      push Not at hcon
-      obtain ⟨ω, h1, h2⟩ := (hu.and hUlt).exists
-      rw [h1] at h2
-      exact absurd h2 (not_lt_of_ge hcon)
     by_cases hu_bot : u = ⊥
     · -- `U = ⊥` a.s.: drift to `-∞`.
       filter_upwards [hu] with ω hω
       rw [hu_bot] at hω
       exact tendsto_atBot_of_limsup_eq_bot hω
-    · -- `u` is finite: then `X₀ = 0` a.s., so `L = 0` a.s., contradiction.
+    · -- `u` is finite: then the walk is a.s. zero, so `L = 0` a.s., contradiction.
       exfalso
-      have h0 : ∀ᵐ ω ∂ν, ω 0 = 0 :=
-        ae_coord_eq_zero_of_const ρ hU_meas limsup_shift hu (ne_of_lt hu_lt) hu_bot
-      have hall : ∀ᵐ ω ∂ν, ∀ i, ω i = 0 :=
-        ae_all_coords_eq_zero_of_ae_coord_zero ρ h0
-      have hL0 : ∀ᵐ ω ∂ν, randomWalkLiminf coordSeq ω = 0 := by
-        filter_upwards [hall] with ω hω
-        have hsum : ∀ n, randomWalkPartialSum coordSeq n ω = 0 := by
-          intro n
-          simp only [randomWalkPartialSum, coordSeq]
-          exact Finset.sum_eq_zero fun i _ => hω i
-        have : (fun n => ((randomWalkPartialSum coordSeq n ω : ℝ) : EReal)) =
-            fun _ => (0 : EReal) := by
-          funext n
-          rw [hsum n]
-          simp
-        rw [randomWalkLiminf, this]
-        exact Filter.liminf_const (0 : EReal)
-      obtain ⟨ω, h1, h2⟩ := (hL0.and hL).exists
-      rw [h1] at h2
+      have hzero := zeroWalk_of_ae_eq_const ρ hU_meas limsup_shift hu hu_top hu_bot
+      obtain ⟨ω, h1, h2⟩ := (Filter.Eventually.and hzero hl).exists
+      rw [(limsup_liminf_eq_zero_of_partialSum_eq_zero h1).2, hl_bot] at h2
       exact absurd h2 (by simp)
-  · -- Both `1`: the walk is a.s. bounded, hence a.s. constant finite
-    -- `limsup`, hence `X₀ = 0` a.s., hence the walk is zero at every time.
+  · -- `u < ⊤` and `l > ⊥`: since `l ≤ u`, the constant `u` is finite, so the walk is
+    -- zero at every time.
     left
-    -- `U < ⊤` a.s. and `L > ⊥` a.s.
-    have hUlt : ∀ᵐ ω ∂ν, randomWalkLimsup coordSeq ω < ⊤ :=
-      ae_mem_of_measure_eq_one (hU_meas measurableSet_Iio) htop1
-    have hLgt : ∀ᵐ ω ∂ν, randomWalkLiminf coordSeq ω > ⊥ :=
-      ae_mem_of_measure_eq_one (hL_meas measurableSet_Ioi) hbot1
-    -- `U` is a.s. a finite constant `u`.
-    obtain ⟨u, hu⟩ := exists_ae_eq_const_of_forall_le_zero_or_one hU_meas h01U
-    have hu_lt : u < ⊤ := by
-      by_contra hcon
-      push Not at hcon
-      obtain ⟨ω, h1, h2⟩ := (hu.and hUlt).exists
-      rw [h1] at h2
-      exact absurd h2 (not_lt_of_ge hcon)
-    have hu_gt : u > ⊥ := by
-      obtain ⟨ω, h1, h2⟩ := (hu.and hLgt).exists
-      rw [← h1]
-      exact lt_of_lt_of_le h2 (Filter.liminf_le_limsup)
-    have h0 : ∀ᵐ ω ∂ν, ω 0 = 0 :=
-      ae_coord_eq_zero_of_const ρ hU_meas limsup_shift hu (ne_of_lt hu_lt)
-        (ne_of_gt hu_gt)
-    have hall : ∀ᵐ ω ∂ν, ∀ i, ω i = 0 :=
-      ae_all_coords_eq_zero_of_ae_coord_zero ρ h0
-    exact zeroWalk_iff_ae_forall_eq_zero.mpr hall
+    have hu_bot : u ≠ ⊥ := by
+      obtain ⟨ω, h1, h2⟩ := (hu.and hl).exists
+      have hle : l ≤ u := by
+        rw [← h1, ← h2]
+        exact Filter.liminf_le_limsup
+      exact ne_bot_of_le_ne_bot hl_bot hle
+    exact zeroWalk_of_ae_eq_const ρ hU_meas limsup_shift hu hu_top hu_bot
 
 /-- **Random-walk dichotomy on sequence space, finite-limit form.** Let $\rho$ be a probability
 measure on $\mathbb{R}$, let $\nu = \rho^{\otimes \mathbb{N}}$ be the product measure on

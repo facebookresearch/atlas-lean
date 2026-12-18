@@ -12,14 +12,16 @@ LICENSE file in the root directory of this source tree.
 Source:
 V. Ardévol Martínez, R. Rizzi, F. Sikora and S. Vialette, "Recognizing unit multiple interval
 graphs is hard", Discrete Applied Mathematics 360 (2025), 258-274,
-doi:10.1016/j.dam.2024.09.011 (conference version: ISAAC 2023, arXiv:2309.11908), Theorem 17
-("Unit 2-Interval Recognition is NP-complete, even for graphs of degree at most 7");
+doi:10.1016/j.dam.2024.09.011 (conference version: ISAAC 2023, arXiv:2309.11908), Theorem 18
+(Theorem 17 in arXiv:2309.11908) ("Unit 2-Interval Recognition is NP-complete, even for graphs
+of degree at most 7");
 ISGCI, *Information System on Graph Classes and their Inclusions*, class `gc_877`
 (unit 2-interval), problem Recognition: NP-complete.
 -/
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import MathlibExt.Computability.BinaryNatEncoding
 public import MathlibExt.Computability.Complexity
@@ -46,8 +48,9 @@ common length is 1." A family of `d`-intervals represents the graph whose vertic
 members, "two `d`-intervals [being] adjacent if and only if their intersection is not empty";
 "each vertex is associated with a `d`-interval" (Section 1). They note that, unlike for
 unrestricted lengths, requiring the intervals of a `d`-interval to be disjoint changes the class
-of unit `d`-interval graphs, and they study the disjoint case. Their Theorem 17 states that
-UNIT 2-INTERVAL RECOGNITION is NP-complete ("the problem is clearly in NP").
+of unit `d`-interval graphs, and they study the disjoint case. Their Theorem 18 (Theorem 17 in
+arXiv:2309.11908) states that UNIT 2-INTERVAL RECOGNITION is NP-complete ("the problem is
+clearly in NP").
 
 `IsUnitTwoIntervalGraph H` assigns each vertex `v` the left endpoints `l v 0`, `l v 1` of two
 closed unit intervals `[l v j, l v j + 1]` with empty intersection, and two distinct vertices are
@@ -61,11 +64,13 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP` (`unitTwoIntervalGraphRecognition_mem_NP`) and a polynomial-time many-one
+reduction `Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`), in
+`satDec_polyManyOneRed_unitTwoIntervalGraphRecognition`.
+`Cslib.Complexity.NPHard.of_polyManyOneRed`, applied to
+`Cslib.Complexity.CookLevin.Hardness.satDec_npHard`, turns the reduction into NP-hardness, and
+`Cslib.Complexity.NPComplete.mk` combines it with membership.
 -/
 
 /-- `H` is a unit 2-interval graph: each vertex `v` is assigned two disjoint closed intervals
@@ -91,12 +96,18 @@ noncomputable def unitTwoIntervalGraphRecognitionDec :
   | some i => decide (WellFormed i ∧ UnitTwoIntervalGraphRecognitionFeasible i)
   | none => false
 
-/-- **UNIT 2-INTERVAL GRAPH RECOGNITION is NP-complete.** Source: Ardévol Martínez, Rizzi,
-Sikora and Vialette (2025), Theorem 17. -/
-public theorem_wanted unitTwoIntervalGraphRecognition_npComplete :
-    unitTwoIntervalGraphRecognitionDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L unitTwoIntervalGraphRecognitionDec
+/-- **UNIT 2-INTERVAL GRAPH RECOGNITION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted unitTwoIntervalGraphRecognition_mem_NP :
+    unitTwoIntervalGraphRecognitionDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to UNIT 2-INTERVAL GRAPH RECOGNITION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Ardévol Martínez, Rizzi, Sikora and Vialette (2025),
+Theorem 18 (Theorem 17 in arXiv:2309.11908). -/
+public theorem_wanted satDec_polyManyOneRed_unitTwoIntervalGraphRecognition :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec unitTwoIntervalGraphRecognitionDec
 
 end MetaMathlibExt.Complexity.NPComplete.UnitTwoIntervalGraphRecognition

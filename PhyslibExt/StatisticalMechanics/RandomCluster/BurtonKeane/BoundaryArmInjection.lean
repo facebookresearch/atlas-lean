@@ -92,77 +92,53 @@ lemma lhc_trace_card_le_boundary (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (x
   rw [← tfc_boundaryFinset_card]
   exact Finset.card_le_card (Finset.filter_subset _ _)
 
+/-- If `ℓ` assigns to each trifurcation `x` of the box two sites `ℓ x 0` and `ℓ x 1`, all lying in
+`S`, and `ℓ x j = ℓ y j'` for trifurcations `x`, `y` of the box forces `x = y` and `j = j'`, then
+`2 · Tcount ≤ |S|`. -/
+private lemma lhc_two_mul_Tcount_le_card_of_leaves (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
+    (ℓ : Site d → Fin 2 → Site d) (S : Finset (Site d))
+    (hℓS : ∀ x, x ∈ box d n → IsTrifurcation d ω x → ∀ j, ℓ x j ∈ S)
+    (hℓinj : ∀ x, x ∈ box d n → IsTrifurcation d ω x → ∀ y, y ∈ box d n → IsTrifurcation d ω y →
+      ∀ j j', ℓ x j = ℓ y j' → x = y ∧ j = j') :
+    2 * Tcount d ω n ≤ S.card := by
+  classical
+  rw [← tfc_trifFinset_card]
+  set T := tfc_trifFinset ω n with hT
+  set ι := {x // x ∈ T} × Fin 2 with hι
+  have hcardι : Fintype.card ι = 2 * T.card := by
+    simp only [hι, Fintype.card_prod, Fintype.card_fin, Fintype.card_coe]; ring
+  rw [← hcardι, ← Finset.card_univ]
+  refine Finset.card_le_card_of_injOn (fun q : ι => ℓ q.1.1 q.2) (fun q _ => ?_)
+    (fun p _ q _ hpq => ?_)
+  · have hq := tfc_mem_trifFinset.mp q.1.2
+    exact hℓS q.1.1 hq.1 hq.2 q.2
+  · have hp := tfc_mem_trifFinset.mp p.1.2
+    have hq := tfc_mem_trifFinset.mp q.1.2
+    obtain ⟨hxy, hjj⟩ := hℓinj p.1.1 hp.1 hp.2 q.1.1 hq.1 hq.2 p.2 q.2 hpq
+    exact Prod.ext (Subtype.ext hxy) hjj
+
 open Classical in
 lemma lhc_two_le_trace_of_forestLeafSelection (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (x₀ : Site d)
     (hconn : ∀ x, x ∈ box d n → IsTrifurcation d ω x → Connected d ω x₀ x)
     (h : str_ForestLeafSelection ω n) :
     2 * Tcount d ω n ≤ (lhc_trace ω n x₀).card := by
-  classical
   obtain ⟨r₀, ℓ, _hr₀, hℓbdry, hℓconn, _hℓr₀, hℓinj⟩ := h
-  rw [← tfc_trifFinset_card]
-  set T := tfc_trifFinset ω n with hT
-  set ι := {x // x ∈ T} × Fin 2 with hι
-  set f : ι → Site d := fun q => ℓ q.1.1 q.2 with hf
-  have hfinj : Function.Injective f := by
-    intro p q hpq
-    have hp := tfc_mem_trifFinset.mp p.1.2
-    have hq := tfc_mem_trifFinset.mp q.1.2
-    obtain ⟨hxy, hjj⟩ := hℓinj p.1.1 hp.1 hp.2 q.1.1 hq.1 hq.2 p.2 q.2 hpq
-    exact Prod.ext (Subtype.ext hxy) hjj
-  have hfmem : ∀ q : ι, f q ∈ lhc_trace ω n x₀ := by
-    intro q
-    have hq := tfc_mem_trifFinset.mp q.1.2
-    exact lhc_mem_trace.mpr ⟨hℓbdry q.1.1 hq.1 hq.2 q.2,
-      (hconn q.1.1 hq.1 hq.2).trans (hℓconn q.1.1 hq.1 hq.2 q.2)⟩
-  have hcardι : Fintype.card ι = 2 * T.card := by
-    simp only [hι, Fintype.card_prod, Fintype.card_fin, Fintype.card_coe]; ring
-  have hle := Finset.card_le_card_of_injOn (f := f) (s := (Finset.univ : Finset ι))
-    (t := lhc_trace ω n x₀) (fun q _ => hfmem q) (fun p _ q _ hpq => hfinj hpq)
-  rw [Finset.card_univ, hcardι] at hle
-  omega
+  refine lhc_two_mul_Tcount_le_card_of_leaves ω n ℓ (lhc_trace ω n x₀)
+    (fun x hxbox htri j => ?_) hℓinj
+  exact lhc_mem_trace.mpr ⟨hℓbdry x hxbox htri j,
+    (hconn x hxbox htri).trans (hℓconn x hxbox htri j)⟩
 
 lemma lhc_twice_Tcount_succ_le_boundary (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (h : str_ForestLeafSelection ω n) :
     2 * Tcount d ω n + 1 ≤ boxSV_boundaryCard d n := by
   classical
   obtain ⟨r₀, ℓ, hr₀, hℓbdry, _hℓconn, hℓr₀, hℓinj⟩ := h
-  rw [← tfc_trifFinset_card, ← tfc_boundaryFinset_card]
-  set T := tfc_trifFinset ω n with hT
-  set ι := Option ({x // x ∈ T} × Fin 2) with hι
-  set f : ι → Site d := fun p => p.elim r₀ (fun q => ℓ q.1.1 q.2) with hf
-  have hfinj : Function.Injective f := by
-    intro p q hpq
-    cases p with
-    | none =>
-      cases q with
-      | none => rfl
-      | some q' =>
-          exact absurd hpq.symm
-            ((tfc_mem_trifFinset.mp q'.1.2).elim (fun hb ht => hℓr₀ q'.1.1 hb ht q'.2))
-    | some p' =>
-      cases q with
-      | none =>
-          exact absurd hpq
-            ((tfc_mem_trifFinset.mp p'.1.2).elim (fun hb ht => hℓr₀ p'.1.1 hb ht p'.2))
-      | some q' =>
-          have hp := tfc_mem_trifFinset.mp p'.1.2
-          have hq := tfc_mem_trifFinset.mp q'.1.2
-          obtain ⟨hxy, hjj⟩ := hℓinj p'.1.1 hp.1 hp.2 q'.1.1 hq.1 hq.2 p'.2 q'.2 hpq
-          exact congrArg some (Prod.ext (Subtype.ext hxy) hjj)
-  have hfmem : ∀ p : ι, f p ∈ tfc_boundaryFinset d n := by
-    intro p
-    cases p with
-    | none => exact tfc_mem_boundaryFinset.mpr hr₀
-    | some q' =>
-        have hq := tfc_mem_trifFinset.mp q'.1.2
-        exact tfc_mem_boundaryFinset.mpr (hℓbdry q'.1.1 hq.1 hq.2 q'.2)
-  have hcardι : Fintype.card ι = 2 * T.card + 1 := by
-    simp only [hι, Fintype.card_option, Fintype.card_prod, Fintype.card_fin, Fintype.card_coe]
-    ring
-  have hle := Finset.card_le_card_of_injOn (f := f) (s := (Finset.univ : Finset ι))
-    (t := tfc_boundaryFinset d n) (fun p _ => hfmem p) (fun p _ q _ hpq => hfinj hpq)
-  rw [Finset.card_univ, hcardι] at hle
+  -- the leaves lie in the boundary with the root `r₀` removed
+  have hle := lhc_two_mul_Tcount_le_card_of_leaves ω n ℓ ((tfc_boundaryFinset d n).erase r₀)
+    (fun x hxbox htri j => Finset.mem_erase.mpr
+      ⟨hℓr₀ x hxbox htri j, tfc_mem_boundaryFinset.mpr (hℓbdry x hxbox htri j)⟩) hℓinj
+  rw [← tfc_boundaryFinset_card, ← Finset.card_erase_add_one (tfc_mem_boundaryFinset.mpr hr₀)]
   omega
 
 /-! ## B. Connected claw traces -/

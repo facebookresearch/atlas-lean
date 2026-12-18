@@ -28,7 +28,7 @@ noncomputable section
 
 /-! This module combines the existing Brennan conjecture entry with
 Optimization Problems record 67a at frozen commit
-`2c1968cd520b60f1cf3cf50749f7285e800e4e15`. The numerical history from the
+`2c1968cd520b60f1cf3cf50749f7285e800e4e15` (not read; unverified). The numerical history from the
 record is retained as source-reported claims; its Hu–Chen reference (arXiv:1509.00270) was
 withdrawn (v2, 13 August 2026) and is not used as current-status evidence. -/
 
@@ -84,34 +84,30 @@ exponents in the complete lattice `EReal`. -/
 def B_Bre : EReal :=
   sSup admissibleExponentSet
 
-/-- Optimization Problems constant `C67 := B_Bre`. -/
+/-- Optimization Problems constant (not read; unverified): `C67 := B_Bre`. -/
 def C67 : EReal :=
   B_Bre
 
-/-- The source-reported historical Brennan range: for some `p0 > 3`, every
+/-- The source-reported historical Brennan range (not read; unverified): for some `p0 > 3`, every
 exponent strictly between `4/3` and `p0` is universally integrable. -/
 def brennanHistoricalRange : Prop :=
   ∃ p0 : ℝ, 3 < p0 ∧
     ∀ p : ℝ, 4 / 3 < p → p < p0 → UniversalIntegrability p
 
-/-- The source-reported historical Brennan lower bound `B_Bre > 3`. -/
+/-- The source-reported historical Brennan lower bound `B_Bre > 3` (not read; unverified). -/
 def brennanHistoricalLowerBound : Prop :=
   B_Bre > (3 : EReal)
 
 /-- A range of universal integrability `4 / 3 < p < p0` for some `p0 > 1711 / 500`.
 
-Optimization Problems record 67a attributes the threshold `3.422` to Bertilsson's thesis, through
-the summary of Hu and Chen (arXiv:1509.00270), since withdrawn. The thesis itself states the
-range `4 / 3 < q < 3.421` (§7.3, p. 101). -/
+Bertilsson's thesis states the range `4 / 3 < q < 3.421` (§7.3, p. 101). -/
 def bertilssonHistoricalRange : Prop :=
   ∃ p0 : ℝ, 1711 / 500 < p0 ∧
     ∀ p : ℝ, 4 / 3 < p → p < p0 → UniversalIntegrability p
 
 /-- The lower bound `B_Bre > 1711 / 500`, the decimal `3.422` written exactly.
 
-Optimization Problems record 67a attributes the threshold `3.422` to Bertilsson's thesis, through
-the summary of Hu and Chen (arXiv:1509.00270), since withdrawn. The thesis itself states the
-range `4 / 3 < q < 3.421` (§7.3, p. 101). -/
+Bertilsson's thesis states the range `4 / 3 < q < 3.421` (§7.3, p. 101). -/
 def bertilssonHistoricalLowerBound : Prop :=
   B_Bre > ((1711 / 500 : ℝ) : EReal)
 
@@ -119,20 +115,21 @@ def bertilssonHistoricalLowerBound : Prop :=
 def conjecturalEndpointEquality : Prop :=
   B_Bre = (4 : EReal)
 
-/-- The change-of-variables identity behind the source's trivial `p = 2` row: for every open, simply
-connected `Omega ⊆ ℂ` with at least two distinct boundary points in the extended complex plane and
-every conformal map `phi` of `Omega` onto the open unit disk (`IsConformalEquivToUnitDisk`), the
-derivative-square area integral over `Omega` equals the area `pi` of the disk. -/
+/-- The change-of-variables identity behind the source's trivial `p = 2` row (not read; unverified):
+for every open, simply connected `Omega ⊆ ℂ` with at least two distinct boundary points in the
+extended complex plane and every conformal map `phi` of `Omega` onto the open unit disk
+(`IsConformalEquivToUnitDisk`), the derivative-square area integral over `Omega` equals the area
+`pi` of the disk. -/
 def conformalDerivativeSquareIntegral : Prop :=
   ∀ (Omega : Set ℂ) (phi : ℂ → ℂ),
     IsConformalEquivToUnitDisk Omega phi →
       derivativePowerIntegral Omega phi 2 = ENNReal.ofReal Real.pi
 
-/-- The table's trivial lower bound `2 ≤ C67`. -/
+/-- The table's trivial lower bound `2 ≤ C67` (not read; unverified). -/
 def trivialLowerBound : Prop :=
   (2 : EReal) ≤ C67
 
-/-- The source's non-strict upper bound `C67 ≤ 4`. -/
+/-- The source's non-strict upper bound `C67 ≤ 4` (not read; unverified). -/
 def upperBoundFour : Prop :=
   C67 ≤ (4 : EReal)
 
@@ -175,23 +172,17 @@ close-to-convex case to Dahlberg and Lewis (integrability for `4 / 3 < q < 4`).
 Source: D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal
 Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, The
 integrability of the derivative in conformal mapping, J. London Math. Soc. (2) 18 (1978), no. 2,
-261–272, https://doi.org/10.1112/jlms/s2-18.2.261; Optimization Problems record 67a
-(`optimizationproblems/constants/67a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`),
-description.
+261–272, https://doi.org/10.1112/jlms/s2-18.2.261.
 -/
 public theorem_wanted brennanHistoricalRange_holds : brennanHistoricalRange
 
 /--
 The statement that `B_Bre > 3`, a lower bound (`brennanHistoricalLowerBound`).
 
-Optimization Problems record 67a gives `B_Bre > 3` from Brennan's range `4 / 3 < p < p0` with
-`p0 > 3`.
-
-Source: Optimization Problems record 67a (`optimizationproblems/constants/67a.md` at commit
-`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), description; D. Bertilsson, On Brennan's conjecture
-in conformal mapping, doctoral thesis, Royal Institute of Technology (KTH), Stockholm, 1999, §1.1,
-p. 5, which cites J. E. Brennan, The integrability of the derivative in conformal mapping, J. London
-Math. Soc. (2) 18 (1978), no. 2, 261–272, https://doi.org/10.1112/jlms/s2-18.2.261.
+Source: D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal
+Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, The
+integrability of the derivative in conformal mapping, J. London Math. Soc. (2) 18 (1978), no. 2,
+261–272, https://doi.org/10.1112/jlms/s2-18.2.261.
 -/
 public theorem_wanted brennanHistoricalLowerBound_holds : brennanHistoricalLowerBound
 
@@ -199,30 +190,20 @@ public theorem_wanted brennanHistoricalLowerBound_holds : brennanHistoricalLower
 The statement that, for some `p0 > 1711 / 500`, every `p` with `4 / 3 < p < p0` satisfies
 `UniversalIntegrability p` (`bertilssonHistoricalRange`).
 
-Optimization Problems record 67a attributes the threshold `3.422` to Bertilsson's thesis, through
-the summary of Hu and Chen (arXiv:1509.00270), since withdrawn. The thesis itself states the
-range `4 / 3 < q < 3.421`.
+Bertilsson's thesis states the range `4 / 3 < q < 3.421`.
 
-Source: Optimization Problems record 67a (`optimizationproblems/constants/67a.md` at commit
-`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), description; D. Bertilsson, On Brennan's
-conjecture in conformal mapping, doctoral thesis, Royal Institute of Technology (KTH),
-Stockholm, 1999, §7.3, p. 101; J. Hu and S. Chen, A better lower bound estimation of Brennan's
-conjecture, arXiv:1509.00270, withdrawn (v2, 13 August 2026).
+Source: D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal
+Institute of Technology (KTH), Stockholm, 1999, §7.3, p. 101.
 -/
 public theorem_wanted bertilssonHistoricalRange_holds : bertilssonHistoricalRange
 
 /--
 The statement that `B_Bre > 1711 / 500`, a lower bound (`bertilssonHistoricalLowerBound`).
 
-Optimization Problems record 67a attributes the threshold `3.422` to Bertilsson's thesis, through
-the summary of Hu and Chen (arXiv:1509.00270), since withdrawn. The thesis itself states the
-range `4 / 3 < q < 3.421`.
+Bertilsson's thesis states the range `4 / 3 < q < 3.421`.
 
-Source: Optimization Problems record 67a (`optimizationproblems/constants/67a.md` at commit
-`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), description; D. Bertilsson, On Brennan's
-conjecture in conformal mapping, doctoral thesis, Royal Institute of Technology (KTH),
-Stockholm, 1999, §7.3, p. 101; J. Hu and S. Chen, A better lower bound estimation of Brennan's
-conjecture, arXiv:1509.00270, withdrawn (v2, 13 August 2026).
+Source: D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal
+Institute of Technology (KTH), Stockholm, 1999, §7.3, p. 101.
 -/
 public theorem_wanted bertilssonHistoricalLowerBound_holds : bertilssonHistoricalLowerBound
 
@@ -247,37 +228,23 @@ The statement that, for every open, simply connected `Omega ⊆ ℂ` with at lea
 points in the extended complex plane and every conformal map `phi` of `Omega` onto the unit disk,
 `derivativePowerIntegral Omega phi 2 = ENNReal.ofReal Real.pi`
 (`conformalDerivativeSquareIntegral`).
-
-Optimization Problems record 67a gives this change of variables, the area `π` of the unit disk,
-as the reason for its trivial lower bound `2`.
-
-Source: Optimization Problems record 67a (`optimizationproblems/constants/67a.md` at commit
-`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), table of lower bounds.
 -/
 public theorem_wanted conformalDerivativeSquareIntegral_holds : conformalDerivativeSquareIntegral
 
 /--
 The statement that `2 ≤ C67`, a lower bound (`trivialLowerBound`).
-
-Optimization Problems record 67a lists `2` as the trivial lower bound, by change of variables.
-
-Source: Optimization Problems record 67a (`optimizationproblems/constants/67a.md` at commit
-`2c1968cd520b60f1cf3cf50749f7285e800e4e15`), table of lower bounds.
 -/
 public theorem_wanted trivialLowerBound_holds : trivialLowerBound
 
 /--
 The statement that `C67 ≤ 4`, an upper bound (`upperBoundFour`).
 
-For the Koebe function the integral diverges when `q ≥ 4`, as Bertilsson's thesis notes;
-Optimization Problems record 67a lists `4` as the conjectured endpoint.
+For the Koebe function the integral diverges when `q ≥ 4`, as Bertilsson's thesis notes.
 
 Source: D. Bertilsson, On Brennan's conjecture in conformal mapping, doctoral thesis, Royal
 Institute of Technology (KTH), Stockholm, 1999, §1.1, p. 5, which cites J. E. Brennan, The
 integrability of the derivative in conformal mapping, J. London Math. Soc. (2) 18 (1978), no. 2,
-261–272, https://doi.org/10.1112/jlms/s2-18.2.261; Optimization Problems record 67a
-(`optimizationproblems/constants/67a.md` at commit `2c1968cd520b60f1cf3cf50749f7285e800e4e15`),
-description and table of upper bounds.
+261–272, https://doi.org/10.1112/jlms/s2-18.2.261.
 -/
 public theorem_wanted upperBoundFour_holds : upperBoundFour
 

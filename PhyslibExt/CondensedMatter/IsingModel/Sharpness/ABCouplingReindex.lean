@@ -64,9 +64,11 @@ omit [Fintype V] [DecidableEq V] in
 noncomputable def abcrIncidentCoupling (J : Sym2 V → ℝ) (x : V) : ℝ :=
   ∑ d : {d : G.Dart // d.fst = x}, J d.1.edge
 
+omit [DecidableEq V] in
 lemma abcr_edgeSum_eq_dartSum (J : Sym2 V → ℝ) (F : V → ℝ) :
     ∑ e ∈ G.edgeFinset, J e * abcrEndpointSum F e =
       ∑ d : G.Dart, J d.edge * F d.fst := by
+  classical
   rw [← Finset.sum_fiberwise_of_maps_to
     (s := (Finset.univ : Finset G.Dart)) (t := G.edgeFinset)
     (g := fun d : G.Dart => d.edge)

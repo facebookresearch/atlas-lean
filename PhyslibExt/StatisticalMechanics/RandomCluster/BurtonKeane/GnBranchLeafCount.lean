@@ -170,6 +170,17 @@ lemma bc80_coarseTrif_mem_branch_of_gnCut (ω : ConfigSpace (Sym2 (Site d))) (L 
   exact ⟨Finset.mem_univ _,
     bc75_deg3_in_spanForest_of_gnCut ω L R c hyS hadj₁ hadj₂ hadj₃ hcut₁₂ hcut₁₃ hcut₂₃⟩
 
+/-- If every fibre site `y` lies in `S` and, as an element of `S`, belongs to the finset `T`,
+then the fibre has at most `T.card` sites. -/
+private lemma bc80_fiber_card_le_of_mem (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
+    (c : Fin d → Fin (2 * L + 1)) (S : Set (Site d)) (hyS : ∀ y ∈ bc73_fiber ω L R c, y ∈ S)
+    (T : Finset (↑S : Type))
+    (hT : ∀ y (hy : y ∈ bc73_fiber ω L R c), (⟨y, hyS y hy⟩ : (↑S : Type)) ∈ T) :
+    (bc73_fiber ω L R c).card ≤ T.card :=
+  calc (bc73_fiber ω L R c).card ≤ (T.map (Function.Embedding.subtype _)).card :=
+        Finset.card_le_card fun y hy => Finset.mem_map.mpr ⟨⟨y, hyS y hy⟩, hT y hy, rfl⟩
+    _ = T.card := Finset.card_map _
+
 open Classical in
 lemma bc80_coarseCount_le_branch_on_carrier (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
     (c : Fin d → Fin (2 * L + 1)) (S : Set (Site d)) [Fintype (↑S : Type)] [Nonempty (↑S : Type)]
@@ -192,23 +203,9 @@ lemma bc80_coarseCount_le_branch_on_carrier (ω : ConfigSpace (Sym2 (Site d))) (
             ⟨v₂, by simpa using ((bc75_fiberQuotBox ω L R c S).ne_of_adj h₂).symm⟩
             ⟨v₃, by simpa using ((bc75_fiberQuotBox ω L R c S).ne_of_adj h₃).symm⟩)) :
     (bc73_fiber ω L R c).card ≤ (bc80_branchFinset ω L R c S).card := by
-  classical
-  set ι : Site d → (↑S : Type) := fun y => if hy : y ∈ bc73_fiber ω L R c then ⟨y, hyS y hy⟩
-    else Classical.arbitrary (↑S : Type) with hι
-  refine Finset.card_le_card_of_injOn ι ?_ ?_
-  · intro y hy
-    have hy' : y ∈ bc73_fiber ω L R c := hy
-    have hιeq : ι y = ⟨y, hyS y hy'⟩ := by simp only [hι, dite_eq_left hy']
-    rw [hιeq]
-    obtain ⟨v₁, v₂, v₃, h₁, h₂, h₃, hc₁₂, hc₁₃, hc₂₃⟩ := htriData y hy'
-    exact bc80_coarseTrif_mem_branch_of_gnCut ω L R c S (hyS y hy') h₁ h₂ h₃ hc₁₂ hc₁₃ hc₂₃
-  · intro y hy z hz hyz
-    have hy' : y ∈ bc73_fiber ω L R c := hy
-    have hz' : z ∈ bc73_fiber ω L R c := hz
-    have hιy : ι y = ⟨y, hyS y hy'⟩ := by simp only [hι, dite_eq_left hy']
-    have hιz : ι z = ⟨z, hyS z hz'⟩ := by simp only [hι, dite_eq_left hz']
-    rw [hιy, hιz] at hyz
-    exact congrArg Subtype.val hyz
+  refine bc80_fiber_card_le_of_mem ω L R c S hyS _ fun y hy => ?_
+  obtain ⟨v₁, v₂, v₃, h₁, h₂, h₃, hc₁₂, hc₁₃, hc₂₃⟩ := htriData y hy
+  exact bc80_coarseTrif_mem_branch_of_gnCut ω L R c S (hyS y hy) h₁ h₂ h₃ hc₁₂ hc₁₃ hc₂₃
 
 open Classical in
 lemma bc80_coarseCount_le_branch_of_gnData (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
@@ -264,28 +261,11 @@ lemma bc80_coarseCount_le_branch_of_gap_empty (ω : ConfigSpace (Sym2 (Site d)))
     (hyS : ∀ y ∈ bc73_fiber ω L R c, y ∈ S)
     (hgap : bc80_gapSet ω L R c S hyS = ∅) :
     (bc73_fiber ω L R c).card ≤ (bc80_branchFinset ω L R c S).card := by
-  classical
-  rcases (bc73_fiber ω L R c).eq_empty_or_nonempty with hemp | hne
-  · rw [hemp]; simp
-  · have : Nonempty (↑S : Type) := ⟨⟨hne.choose, hyS hne.choose hne.choose_spec⟩⟩
-    set ι : Site d → (↑S : Type) := fun y => if hy : y ∈ bc73_fiber ω L R c then ⟨y, hyS y hy⟩
-      else Classical.arbitrary (↑S : Type) with hι
-    refine Finset.card_le_card_of_injOn ι ?_ ?_
-    · intro y hy
-      have hy' : y ∈ bc73_fiber ω L R c := hy
-      have hιeq : ι y = ⟨y, hyS y hy'⟩ := by simp only [hι, dite_eq_left hy']
-      rw [hιeq]
-      by_contra hbr
-      have : y ∈ bc80_gapSet ω L R c S hyS :=
-        (bc80_mem_gapSet ω L R c S hyS y).mpr ⟨hy', hbr⟩
-      rw [hgap] at this; exact absurd this (Finset.notMem_empty y)
-    · intro y hy z hz hyz
-      have hy' : y ∈ bc73_fiber ω L R c := hy
-      have hz' : z ∈ bc73_fiber ω L R c := hz
-      have hιy : ι y = ⟨y, hyS y hy'⟩ := by simp only [hι, dite_eq_left hy']
-      have hιz : ι z = ⟨z, hyS z hz'⟩ := by simp only [hι, dite_eq_left hz']
-      rw [hιy, hιz] at hyz
-      exact congrArg Subtype.val hyz
+  refine bc80_fiber_card_le_of_mem ω L R c S hyS _ fun y hy => ?_
+  by_contra hbr
+  have hmem : y ∈ bc80_gapSet ω L R c S hyS := (bc80_mem_gapSet ω L R c S hyS y).mpr ⟨hy, hbr⟩
+  rw [hgap] at hmem
+  exact Finset.notMem_empty y hmem
 
 open Classical in
 lemma bc80_upperLines_emptyFiber_fiber_bound {L R : ℕ} (hR : 1 ≤ R)

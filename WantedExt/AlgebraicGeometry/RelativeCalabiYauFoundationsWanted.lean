@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import MathlibExt.CategoryTheory.DGMoritaCospanModels
 public import MathlibExt.CategoryTheory.DGModuleDiagramModels
+public import MathlibExt.CategoryTheory.DGModuleConeShiftModelsShiftedModuleMap
 
 /-!
 # Wanted actual trace, duality and relative-CY construction foundations
@@ -56,10 +57,6 @@ def_wanted dg_category_hochschild_trace (k : Type u) [Field k] (C : DGCat k) : T
 /-- Construct the actual Connes mixed map on that same all-object bar total. -/
 def_wanted dg_category_mixed_trace (k : Type u) [Field k] (C : DGCat k) : TraceMixedModel C
 
-/-- Assemble the full source [[u]] completed product, retaining every coefficient and differential. -/
-def_wanted dg_category_negative_trace (k : Type u) [Field k] (C : DGCat k)
-    (M : TraceMixedModel C) : NegativeTraceModel M
-
 /-- A DG functor induces the fixed trace map on every actual bar tensor. -/
 def_wanted dg_category_trace_map (k : Type u) [Field k] (C D : DGCat k) (f : C ⟶ D)
     (M : TraceMixedModel C) (N : TraceMixedModel D) : TraceMapModel f M N
@@ -69,10 +66,6 @@ def_wanted dg_category_negative_trace_map (k : Type u) [Field k] (C D : DGCat k)
     (f : C ⟶ D) (M : TraceMixedModel C) (N : TraceMixedModel D)
     (F : TraceMapModel f M N) (P : NegativeTraceModel M) (Q : NegativeTraceModel N) :
   NegativeTraceMapModel F P Q
-
-/-- The source forgetful cochain map is the fixed u^0 coefficient projection. -/
-def_wanted dg_category_negative_projection (k : Type u) [Field k] (C : DGCat k)
-    (M : TraceMixedModel C) (N : NegativeTraceModel M) : NegativeProjectionModel N
 
 /-- Assemble the actual trace/product maps as a coherent coefficient functor. -/
 def_wanted dg_category_negative_trace_system (k : Type u) [Field k] : NegativeTraceSystem k
@@ -121,11 +114,6 @@ def_wanted dg_module_shift (k : Type u) [Field k] (C : DGCat k)
 def_wanted dg_module_cone (k : Type u) [Field k] (C : DGCat k)
     (M N : DGDerivedModules k C) (f : M.obj ⟶ N.obj) : CofibrantConeModel M N f
 
-/-- Assemble the literal closed cochain as the actual module map to its fixed shift. -/
-def_wanted shifted_dg_module_map (k : Type u) [Field k] (C : DGCat k)
-    (M N : RightModule k C) (n : ℤ) (a : DGHom k n M N)
-    (h : dgDifferential k n a = 0) (S : ModuleShiftModel N n) : ShiftedModuleMapModel n a h S
-
 /-- A projective enveloping module's actual left dual retains all representable values and actions. -/
 def_wanted dg_module_left_dual (k : Type u) [Field k] (C : DGCat k)
     (M : DGDerivedModules k (enveloping C C)) : ModuleLeftDualModel C M
@@ -171,9 +159,6 @@ def_wanted dg_module_diagram_projective_replacement (k : Type u) [Field k]
 
 /-- Construct the actual coherent source DG frames used by Morita mapping-space tests. -/
 def_wanted dg_category_frame_system (k : Type u) [Field k] : DGFrameSystem k
-
-/-- The source coproduct has its exact object set, fully faithful inclusions and zero cross Hom. -/
-def_wanted dg_category_coproduct (k : Type u) [Field k] (A B : DGCat k) : DGCoproductModel A B
 
 /-- The combined DG functor is fixed on both actual coproduct inclusions. -/
 def_wanted dg_category_coproduct_functor (k : Type u) [Field k] (A B X : DGCat k)

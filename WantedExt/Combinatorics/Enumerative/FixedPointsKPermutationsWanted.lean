@@ -37,26 +37,13 @@ public import MathlibExt.Combinatorics.Enumerative.NewtonInequalitiesRealRoots
 public import MathlibExt.Combinatorics.Enumerative.SchurCompositionRealRoots
 public import MathlibExt.Combinatorics.Enumerative.Stirling
 public import MathlibExt.Combinatorics.Sequences.NewtonInequalities
+public import MathlibExt.Combinatorics.Enumerative.FixedPointsKPermutationsCoeffTendstoGaussianCdfOfNegRealRoots
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open Filter Polynomial Topology
-
-/-- **Stirling numbers from fixed-point counts.** For natural numbers $n$, $k$ and $j$, let
-$a(n, k, j)$ be the number of permutations of an $n$-element set with exactly $k$ cycles (fixed
-points counted as cycles of length one) and exactly $j$ fixed points. Then for all natural
-numbers $n$ and $k$,
-$$\sum_{j=0}^{k} a(n, k, j) = c(n, k),$$
-where $c(n, k)$ is the unsigned Stirling number of the first kind.
-
-The paper assumes $n \ge k \ge 1$; the identity is stated for all $n$ and $k$.
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Proposition 3 (iv) (`integers-2024-A54-prop-3`). -/
-public theorem_wanted sum_kPermFixedPointCount (n k : ℕ) :
-    ∑ j ∈ Finset.range (k + 1), kPermFixedPointCount n k j = Nat.stirlingFirst n k
 
 /-- **Total number of fixed points of permutations with a given number of cycles.** For natural
 numbers $n$, $k$ and $j$, let $a(n, k, j)$ be the number of permutations of an $n$-element set
@@ -92,30 +79,6 @@ public theorem_wanted kPermFixedPointCount_unimodal {n k : ℕ} (hkn : k ≤ n) 
     ∃ m ≤ k, MonotoneOn (kPermFixedPointCount n k ·) (Set.Icc 0 m) ∧
       AntitoneOn (kPermFixedPointCount n k ·) (Set.Icc m k) ∧
       ∀ i ≤ k, kPermFixedPointCount n k i = kPermFixedPointCount n k m → i = m ∨ i = m + 1
-
-/-- **Central limit theorem for polynomials with nonpositive real zeros.** Let $(Q_n)_{n \ge 0}$
-be real polynomials such that every $Q_n$ has only real zeros and all of them are $\le 0$. Put
-$\mu_n = Q_n'(1) / Q_n(1)$ and $\sigma_n^2 = Q_n'(1) / Q_n(1) + Q_n''(1) / Q_n(1) - \mu_n^2$, and
-let $\sigma_n = \sqrt{\sigma_n^2}$. If $\sigma_n^2 \to \infty$ as $n \to \infty$, then for every
-real $x$, the sum of the coefficients of $X^j$ in $Q_n$ over the indices $0 \le j \le \deg Q_n$
-with $(j - \mu_n) / \sigma_n \le x$, divided by $Q_n(1)$, tends to $\Phi(x)$ as $n \to \infty$,
-where $\Phi$ is the distribution function of the standard normal distribution.
-
-The source asks for negative zeros; zeros at $0$ are also allowed here. The local limit theorem
-that accompanies this result in the source is not stated.
-
-Source: Moussa Benoumhani, *The Distribution of the Number of Fixed Points in k-Permutations*,
-INTEGERS 24 (2024), Article A54, Theorem 5 (`integers-2024-A54-thm-5`). -/
-public theorem_wanted coeff_tendsto_gaussian_cdf_of_neg_real_roots (Q : ℕ → ℝ[X])
-    (hsplit : ∀ n, (Q n).Splits) (hnonpos : ∀ n, ∀ r ∈ (Q n).roots, r ≤ 0) :
-    let μ : ℕ → ℝ := fun n => (Q n).derivative.eval 1 / (Q n).eval 1
-    let σ2 : ℕ → ℝ := fun n =>
-      (Q n).derivative.eval 1 / (Q n).eval 1 +
-        (Q n).derivative.derivative.eval 1 / (Q n).eval 1 - μ n ^ 2
-    Tendsto σ2 atTop atTop → ∀ x : ℝ,
-      Tendsto (fun n => (∑ j ∈ Finset.range ((Q n).natDegree + 1) with
-          (((j : ℕ) : ℝ) - μ n) / Real.sqrt (σ2 n) ≤ x, (Q n).coeff j) / (Q n).eval 1)
-        atTop (𝓝 (ProbabilityTheory.cdf (ProbabilityTheory.gaussianReal 0 1) x))
 
 end
 

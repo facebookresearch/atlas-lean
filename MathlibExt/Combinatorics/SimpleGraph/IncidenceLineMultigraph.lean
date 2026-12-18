@@ -25,12 +25,14 @@ of the loopless multigraph $M$. For distinct edges $e$ and $f$, each vertex inci
 specifies one edge of $L(M)$ joining $e$ to $f$. Thus parallel edges of $M$ are joined twice
 in $L(M)$, and $L(M)$ has no loops.
 
-Source: J. McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
-[§1, p. 2, before Lemma 1](https://arxiv.org/pdf/1508.01820v1#page=2).
-McDonald gives the shared-end multiplicities: two for parallel edges, one for adjacent
-nonparallel edges, and zero otherwise. The representation by an unordered pair and a shared
-endpoint is defined here; looplessness for this representation on arbitrary vertex and edge
-types is not stated in the source and is proved here. -/
+Sources:
+- O. V. Borodin, A. V. Kostochka and D. R. Woodall, *On kernel-perfect orientations of line
+  graphs*, [§1, p. 46, paragraph before Theorem 1](https://kostochk.web.illinois.edu/docs/2000/dm1998BorWoo.pdf#page=2),
+  specify two line edges when the original edges have two common ends. Here a line edge is
+  an unordered pair of distinct edges together with a common endpoint, giving one edge for
+  a single common endpoint and none for disjoint edges. Looplessness is proved here.
+- J. McDonald, *On Galvin orientations of line graphs and list-edge-colouring*,
+  §1, p. 2, before Lemma 1. -/
 @[expose] public def lineMultigraph {V E : Type*} (M : EdgeIndexedMultigraph V E) :
     EdgeIndexedMultigraph E {p : Sym2 E × V // ¬p.1.IsDiag ∧ ∀ e ∈ p.1, M.Inc p.2 e} where
   ends p := p.val.1
