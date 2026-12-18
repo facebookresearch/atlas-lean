@@ -12,6 +12,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.TheoryOfComputation.EndMarkedInput
 public import Mathlib.Data.Finset.Defs
 public import Mathlib.Data.Fintype.Card
 
@@ -47,19 +48,6 @@ def CounterIncr.toInt : CounterIncr → Int
   | .zero => 0
   | .inc => 1
 
-/-- **End-markers.** The left end-marker `⊢` and the right end-marker `⊣`. -/
-inductive EndMarker where
-  | left : EndMarker
-  | right : EndMarker
-deriving DecidableEq
-
-/-- **End-marked alphabet.** The extended alphabet `Σ̃ = Σ ∪ {⊢, ⊣}`. The markers
-are separate constructors, so they lie outside `Σ` by construction. -/
-inductive ExtSym (Symbol : Type*) where
-  | sym : Symbol → ExtSym Symbol
-  | marker : EndMarker → ExtSym Symbol
-deriving DecidableEq
-
 /-- **Realtime alternating one-counter automaton.** An A1CA `(S, Σ, δ, s₁, sₐ)`
 over a finite input alphabet `Σ` and a finite set `S` of states, each existential
 or universal, with an initial state `s₁`, an accepting state `sₐ` and a transition
@@ -82,10 +70,6 @@ structure RealtimeA1CA (Symbol S : Type*) [Fintype Symbol] [Fintype S] where
 `0` and `±` for any other value. -/
 def counterTest (c : Int) : CounterTest :=
   if c = 0 then CounterTest.zero else CounterTest.nonzero
-
-/-- **End-marked input.** An input `w ∈ Σ*` read as `⊢w⊣`. -/
-def extendInput {Symbol : Type*} (w : List Symbol) : List (ExtSym Symbol) :=
-  ExtSym.marker EndMarker.left :: (w.map ExtSym.sym) ++ [ExtSym.marker EndMarker.right]
 
 /-- **Acceptance by a realtime A1CA.** `a1ca_accepts A w` holds when `A` accepts
 the input word `w`. The input is read once, left to right, as `⊢w⊣`
