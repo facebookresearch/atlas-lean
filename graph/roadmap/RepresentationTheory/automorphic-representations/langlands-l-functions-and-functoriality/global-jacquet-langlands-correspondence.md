@@ -8,7 +8,13 @@ Let $K$ be a number field and let $D$ be a central division algebra of degree $n
 
 ## Expansion
 
-Break into: (1) matching of test functions $f \in C_c^\infty(\mathrm{GL}_n(K_v))$ and $f' \in C_c^\infty(D_v^\times)$ with equal regular elliptic orbital integrals and vanishing non-elliptic orbital integrals; (2) comparison of the simple Selberg / Arthur–Selberg trace formulas for $D^\times(\mathbb{A}_K)$ (compact modulo center) and $\mathrm{GL}_n(\mathbb{A}_K)$; (3) isolation of individual global representations via strong multiplicity one for $\mathrm{GL}_n$; (4) deduction of the local–global compatibility $\pi_v = \mathrm{JL}_v(\pi'_v)$ at $v \in S_D$ and multiplicity one for $D^\times$; and (5) Badulescu's extension to residual (Speh) representations.
+1. **Transfer of test functions.** The matching definition specifies equality on matching regular semisimple classes and vanishing on nonmatching split-side regular classes. Prove the existence of matching functions and justify that the functions used suffice for the comparison. At a place where the local inner form is a division group, the matching classes on the split side are regular elliptic. A nonsplit completion of a global division algebra can instead have matrix rank greater than one; there the vanishing condition concerns nonmatching classes, not all non-elliptic classes.
+2. **Trace formula comparison.** The block Levi determinant accounts for which split-side Weyl terms can contribute. Establish the comparison of the trace formula for the division group, compact modulo center on the automorphic quotient, with the split trace formula on matching functions. For higher-rank inner forms, account for proper Levi terms and the passage to the discrete spectral contributions on both sides.
+3. **Spectral isolation.** Use the existing strong multiplicity-one result for the split group together with variation of the Hecke operators at split places to isolate individual global representations in the compared spectral distributions. Strong multiplicity one alone does not perform this isolation.
+4. **Local–global compatibility and inner-form multiplicity one.** Local character compatibility defines the nonvanishing condition on the split side. Establish the local character transfer used in the comparison, deduce that the transfer of the matched split component is the prescribed inner-form component at every nonsplit place, and prove multiplicity one in the inner-form discrete spectrum. Use the extended local transfer where classical square-integrable transfer does not apply.
+5. **Residual representations.** The existing Mœglin–Waldspurger classification describes the split discrete spectrum. Determine which residual Speh representations satisfy compatibility at every nonsplit place and prove that they are in the global image exactly under that condition. In higher matrix rank, distinguish the residual and cuspidal parts on the inner-form side rather than assuming that a residual split image has a residual preimage.
+
+Badulescu’s Theorem 5.1 treats the discrete spectrum and assumes the inner form is split at every archimedean place. Nonsplit archimedean places require a separate argument. A correspondence for arbitrary automorphic representations of general inner forms cannot be inferred from the discrete-spectrum theorem; §5.3 gives counterexamples to such an extension even in the unitary setting.
 
 ## Depends on
 
@@ -18,8 +24,12 @@ Break into: (1) matching of test functions $f \in C_c^\infty(\mathrm{GL}_n(K_v))
 
 ## Proof depends on
 
+
 - [Strong multiplicity one for GLₙ](../automorphic-representations-of-gl-n/strong-multiplicity-one-for-gl-n.md), for separating global representations using Hecke eigenvalues outside $S_D$
 - [Mœglin–Waldspurger classification of the discrete spectrum of GLₙ](../automorphic-representations-of-gl-n/moeglin-waldspurger-classification-of-the-discrete-spectrum.md), for classifying the discrete-spectrum image on $\mathrm{GL}_n(\mathbb{A}_K)$
+- [Matching test functions for general linear inner forms](matching-inner-form-test-functions.md)
+- [Local character compatibility with a general linear inner form](local-inner-form-character-compatibility.md)
+- [Weyl determinant for a block Levi subgroup of GLₙ](block-levi-weyl-determinant.md)
 
 ## Sources
 

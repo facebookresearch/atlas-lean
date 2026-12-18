@@ -14,3 +14,7 @@ Godement–Jacquet global L-functions for GLₙ, general automorphic Langlands a
 - [Generalized Ramanujan–Petersson conjecture for GLₙ](ramanujan-petersson-conjecture-for-gln.md)
 - [Dihedral automorphic induction from quadratic extensions to GL₂](hecke-dihedral-automorphic-induction-gl2.md)
 - [Luo–Rudnick–Sarnak bounds toward the Ramanujan–Petersson conjecture for GLₙ](luo-rudnick-sarnak-bounds-for-gln.md)
+- [Matching regular semisimple elements of general linear inner forms](regular-semisimple-inner-form-matching.md)
+- [Matching test functions for general linear inner forms](matching-inner-form-test-functions.md)
+- [Local character compatibility with a general linear inner form](local-inner-form-character-compatibility.md)
+- [Weyl determinant for a block Levi subgroup of GLₙ](block-levi-weyl-determinant.md)
