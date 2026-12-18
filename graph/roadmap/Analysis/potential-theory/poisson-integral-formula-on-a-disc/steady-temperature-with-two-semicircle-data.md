@@ -24,12 +24,14 @@ In particular, the center has temperature $50\,^\circ\mathrm C$.
 
 ## Proof depends on
 
+
 - [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): integration of each nonconstant exponential reduces the coefficient to its endpoint values on the hot semicircle.
 - [The Poisson integral is harmonic](harmonic-on-nhd-poisson-integral.md): the bounded step datum is integrable on the circle, regardless of how its two junction values are filled in, so its Poisson integral is harmonic in the open disc.
+- [Fourier series of the unit-disc Poisson kernel](poisson-kernel-fourier-series.md)
 
 ## Expansion
 
-Attach the interior disc expansion by the modes $r^{|j|}e^{ij\theta}$ used in Kinnunen, §2.11, equation (2.56) and Example 2.61.
+Attach the interior Fourier expansion of the Poisson integral for square-integrable boundary data, with constant term $\widehat g(0)$ and nonzero terms $\widehat g(j)r^{|j|}e^{ij\theta}$ for $0\le r<1$. The kernel series supplies the modes; the remaining step is to integrate that series against the boundary datum using the geometric bound at fixed $r$. This is the passage from equation (2.56) to the Poisson integral in Kinnunen, §2.11, Step 4 and Theorem 2.60, used in Example 2.61. It does not require boundary values at the two junctions.
 
 ## Sources
 
