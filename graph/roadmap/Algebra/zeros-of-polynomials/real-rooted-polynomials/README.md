@@ -3,6 +3,7 @@
 - [Real-rooted polynomials](is-real-rooted.md)
 - [Conjugation-invariant polynomials with roots in the closed lower half-plane are real-rooted](is-real-rooted-of-map-star-eq-self-of-ro.md)
 - [Largest real part of a root](max-real-root.md)
+- [Schur–Szegő composition](schur-szego-composition/README.md)
 - [Real parts of roots are bounded by the largest one](root-re-le-max-real-root.md)
 - [The largest real part of a root is attained](exists-root-re-eq-max-real-root.md)
 - [Eulerian transforms of shifted powers](eulerian-transforms-of-shifted-powers/README.md)
