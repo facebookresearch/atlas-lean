@@ -23,10 +23,14 @@ Then $\rho(q_3)\leq\rho(p)$. All coefficients inside the multipliers are used as
 - [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for coefficient convolution when multiplying polynomials.
 - [Modulus of a complex number](../../../../Analysis/special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md), for the absolute values used in the coefficient estimates.
 - Melman obtains the scalar comparison from the one-by-one case of Theorem 2.1: use the absolute value norm and the coefficient triangle inequalities from its proof (arXiv v1, §2).
+- [Weighted tail bound for the first Cauchy multiplier](weighted-tail-bound-first-cauchy-multiplier.md)
+- [Weighted tail bound for the second Cauchy multiplier](weighted-tail-bound-second-cauchy-multiplier.md)
+- [Weighted tail bound for the third Cauchy multiplier](weighted-tail-bound-third-cauchy-multiplier.md)
 
 ## Expansion
 
-Specialize the multiplier comparison of Theorem 2.1 to scalar coefficients as in the proof of Theorem 3.1(1) (arXiv v1, p. 9).
+
+The common coefficient expansion accounts for the cancellations, and the three weighted tail estimates bound the remaining coefficients at $x=\rho(p)$. It remains to isolate the scalar comparison criterion used after (5) in Melman’s proof of Theorem 2.1 (arXiv v1, p. 4): if the leading term in modulus is at least the weighted tail at a positive $x$, then the Cauchy radius is at most $x$.
 
 ## Sources
 
