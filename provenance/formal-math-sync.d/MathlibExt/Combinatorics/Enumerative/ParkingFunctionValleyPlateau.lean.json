@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/ParkingFunctionValleyPlateau.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "2e59ac739503ad676db5cf0c2624f40eb8c780554d3f9357f19c3702e005ec2e", "rationale": "Move and prove the valley plateau lemma from ParkingFunctionStatisticsWanted, preserving its full name, statement and original source docstring. Also: Prove the sorted-rearrangement lemma in the same module. Also: Use Mathlib comparison preservation for the value relabeling. Also: Use the downward-closure conclusion of the proved Lemma 49 in the sorted-rearrangement proof."}
-  ]
-}
