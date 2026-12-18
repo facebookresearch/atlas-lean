@@ -21,6 +21,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import CSLibExt.Logics.Propositional.CookReckhowProperties
 import Mathlib.Combinatorics.Pigeonhole
 
 /-!
@@ -389,15 +390,6 @@ private theorem links_iff (i : KChinesePostmanInstance) (l : List Step)
         (List.cons_ne_nil a l)]
     tauto
 
--- Chains of steps that are not markers read the same with `ends` as with `stepEnds`.
-private theorem isChain_ends_iff {i : KChinesePostmanInstance} {l : List Step}
-    (hl : ∀ st ∈ l, st.1 = false) :
-    List.IsChain (fun x y => (ends i x).2 = (ends i y).1) l ↔
-      List.IsChain (fun x y => (stepEnds (mixed i) x).2 = (stepEnds (mixed i) y).1) l := by
-  rw [List.isChain_iff_getElem, List.isChain_iff_getElem]
-  refine forall₂_congr fun t ht => ?_
-  rw [stepEnds_eq (hl _ (List.getElem_mem _)), stepEnds_eq (hl _ (List.getElem_mem _))]
-
 -- A passing walk is a closed walk from `s` of length at most `K`.
 private theorem walkOk_sound {i : KChinesePostmanInstance} {w : Walk} (h : walkOk i w = true) :
     IsCycleFrom i w.1 ∧ (w.1.map (stepLength (mixed i))).sum ≤ i.2.2.2.2 := by
@@ -409,7 +401,8 @@ private theorem walkOk_sound {i : KChinesePostmanInstance} {w : Walk} (h : walkO
     simp only [stepOk, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq] at this
     exact this.1
   have hlinks := (links_iff i steps hflag).mp (List.all_eq_true.mpr hlink)
-  refine ⟨⟨fun st h' => ?_, (isChain_ends_iff hflag).mp hlinks.1, fun st h' => ?_,
+  refine ⟨⟨fun st h' => ?_, (List.IsChain.iff_of_mem_imp fun a b ha hb => by
+    rw [stepEnds_eq (hflag a ha), stepEnds_eq (hflag b hb)]).mp hlinks.1, fun st h' => ?_,
     fun st h' => ?_⟩, ?_⟩
   · have := hst st h'
     simp only [stepOk, Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq] at this
@@ -529,7 +522,8 @@ private theorem walkOk_walkOf {i : KChinesePostmanInstance} {w : List Step}
   have hmap : (w.map fun st => (edgeAt i st.2.1).2.2) = w.map (stepLength (mixed i)) :=
     List.map_congr_left fun st h => (stepLength_eq (hflag st h)).symm
   have hlinks : (((w ++ [mark]).zip (mark :: w)).all fun p => linkOk i p.1 p.2) = true := by
-    refine (links_iff i w hflag).mpr ⟨(isChain_ends_iff hflag).mpr hw.2.1, fun st h => ?_,
+    refine (links_iff i w hflag).mpr ⟨(List.IsChain.iff_of_mem_imp fun a b ha hb => by
+      rw [stepEnds_eq (hflag a ha), stepEnds_eq (hflag b hb)]).mpr hw.2.1, fun st h => ?_,
       fun st h => ?_⟩
     · rw [← stepEnds_eq (hflag st (List.mem_of_mem_head? h))]
       exact hw.2.2.1 st h
@@ -905,14 +899,6 @@ private theorem pick_all : ∀ (as : List ℕ) (w : List Bool), as.length ≤ w.
     simp only [pick, List.headD_cons, ↓reduceIte, List.tail_cons]
     rw [pick_all as w (by simpa using h) fun c hc => hw c (List.mem_cons_of_mem _ hc)]
 
-private theorem length_flatMap_ge (as : List ℕ) :
-    as.length ≤ (as.flatMap fun a => delimit (encodeNat a)).length := by
-  induction as with
-  | nil => simp
-  | cons a as ih =>
-    simp only [List.flatMap_cons, List.length_append, length_delimit, List.length_cons]
-    omega
-
 private theorem sumOkRaw_eq {K lens slack : List Bool} {ls : List ℕ}
     (hl : bitDecode (α := List ℕ) lens = some ls) :
     sumOkRaw K lens slack = decide (ls.sum + decodeNat slack = decodeNat K) := by
@@ -936,7 +922,7 @@ private theorem sumOkRaw_eq {K lens slack : List Bool} {ls : List ℕ}
     refine pick_all _ _ ?_ fun b hb => ?_
     · rw [ones_eq, List.length_map]
       simp only [Cslib.Complexity.Karp.encodeSS, List.length_append]
-      have := length_flatMap_ge (ls ++ [decodeNat slack])
+      have := Cslib.Complexity.Karp.SSVerify.length_le_flatMap (ls ++ [decodeNat slack])
       simp only [List.length_append] at this
       omega
     · rw [ones_eq] at hb
@@ -1057,9 +1043,6 @@ private theorem polyEnd {e st : List Bool → List Bool} (he : IsPolyTime e)
   polyIte (polyDir hst) (((polyEdge he hst).comp polyAfterFrame).comp polyFirstFrame)
     ((polyEdge he hst).comp polyFirstFrame)
 
-private theorem polyTrue : IsPolyTime fun _ : List Bool => true :=
-  (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []).comp polyIsEmpty
-
 private theorem polySumOk {K lens slack : List Bool → List Bool} (hK : IsPolyTime K)
     (hl : IsPolyTime lens) (hs : IsPolyTime slack) :
     IsPolyTime fun s => sumOkRaw (K s) (lens s) (slack s) := by
@@ -1114,7 +1097,8 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hCover {E Wr J : List Bool → List Bool} (hE : IsPolyTime E) (hWr : IsPolyTime Wr)
       (hJ : IsPolyTime J) : IsPolyTime fun s => coverOkRaw (E s) (Wr s) (J s) :=
     combine Bool.and (combine Bool.and (combine Bool.and
-      (polyAll2 (P := trueRaw) polyTrue hNil hE hJ) (polyAllF hIndex hE hJ))
+      (polyAll2 (P := trueRaw) (Cslib.Complexity.isPolyTime_const true) hNil hE hJ)
+      (polyAllF hIndex hE hJ))
       (polyAll2 hInc hNil (polyAppend hJ hIMark) (polyAppend hIMark hJ)))
       (polyAllF hCovered hWr hJ)
   have hN := hX.comp hF
