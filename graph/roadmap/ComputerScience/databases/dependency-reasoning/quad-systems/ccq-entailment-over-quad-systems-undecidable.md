@@ -1,0 +1,23 @@
+# Conjunctive query entailment over quad-systems with bridge rules is undecidable
+
+For the Simple local semantics, the CCQ entailment problem over unrestricted quad-systems is undecidable on the inputs in which no blank node occurs: with the URIs, literals and variables taken from countable sets and the inputs (a finite quad-system, a CCQ and a vector of constants, none of them containing a blank node) encoded primitive recursively as natural numbers, no multi-stack machine decides whether the vector is a certain answer to the query over the quad-system. This holds already for the inputs whose quad-system has a single context identifier and a single quad, whose rules each have at most one existentially quantified variable, and whose query is a Boolean CCQ with two quad patterns.
+
+## Remarks
+
+The source's claims beyond the statement above. Theorem 1 of the source states the undecidability for whichever local semantics has been fixed among those that meet the requirements of its Section 2 (Joseph, Kuper and Serafini, arXiv:1406.0893v1, Sections 2 and 3). The proof in Appendix A does not cover every such local semantics, so this general form is not settled. For context-acyclic quad-systems, those whose context dependency graph has no cycle through a context in which some rule head has a quad pattern with an existentially quantified variable, the same paper shows that CCQ entailment has PTIME-complete data complexity and 2EXPTIME-complete combined complexity (Section 4, the definition before Example 1, and Theorem 2).
+
+## Depends on
+
+- [Quad-systems and entailment of contextualized conjunctive queries](quad-systems-and-ccq-entailment.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+
+## Proof depends on
+
+- [Encoding the intersection of two context-free languages as CCQ entailment](cfg-intersection-as-ccq-entailment.md)
+- [Whether two context-free languages intersect is undecidable](../../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-overlap.md)
+- [The $\varepsilon$-eliminated grammar generates the nonempty words of $g$](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/elimination-of-empty-and-unit-productions/eps-grammar-language.md)
+- [Nullable nonterminal](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/elimination-of-empty-and-unit-productions/nullable.md)
+
+## Sources
+
+- Mathew Joseph, Gabriel Kuper and Luciano Serafini, "Query Answering over Contextualized RDF/OWL Knowledge with Forall-Existential Bridge Rules: Attaining Decidability Using Acyclicity", Web Reasoning and Rule Systems (RR 2014), Lecture Notes in Computer Science 8741, pp. 60–75, 2014, <https://doi.org/10.1007/978-3-319-11113-1_5>; read in the full version arXiv:1406.0893v1, <https://arxiv.org/abs/1406.0893v1>: Theorem 1 in Section 3 ("Query Answering on Quad-Systems") with its proof in Appendix A, which reduces the intersection problem for context-free grammars to CCQ entailment over a quad-system with one context identifier and one quad, in the numbering of that version.
