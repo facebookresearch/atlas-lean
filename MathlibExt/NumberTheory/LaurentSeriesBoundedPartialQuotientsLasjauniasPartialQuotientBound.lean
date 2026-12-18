@@ -65,28 +65,6 @@ private theorem polynomial_order {K : Type*} [Field K] (P : Polynomial K) (hP : 
   have hz := Polynomial.coeff_eq_zero_of_natDegree_lt hn
   exact HahnSeries.coeff_order_eq_zero.not.mpr he (by simp [polynomial_coeff, hm, hz])
 
-private theorem polynomial_part_exists {K : Type*} [Field K] (x : LaurentSeries K) :
-    ∃ B : Polynomial K, polyToLaurentInv B = laurentPolyPart x := by
-  classical
-  let B := ∑ n ∈ Finset.range ((-x.order).toNat + 1), Polynomial.monomial n (x.coeff (-(n : ℤ)))
-  refine ⟨B, ?_⟩
-  ext m
-  rw [polynomial_coeff, laurentPolyPart_coeff]
-  by_cases hm : m ≤ 0
-  · simp only [hm, ↓reduceIte]
-    have ht := Int.toNat_of_nonneg (neg_nonneg.mpr hm)
-    have hcoeff : B.coeff (-m).toNat =
-        if (-m).toNat < (-x.order).toNat + 1 then x.coeff m else 0 := by
-      simp [B, Polynomial.coeff_monomial, Finsupp.single_apply, ht]
-    rw [hcoeff]
-    split_ifs with h
-    · rfl
-    · have hlt : m < x.order := by
-        have ho := Int.self_le_toNat (-x.order)
-        omega
-      exact (HahnSeries.coeff_eq_zero_of_lt_order hlt).symm
-  · simp [hm]
-
 private theorem remainder_order {K : Type*} [Field K] (x : LaurentSeries K) :
     0 < (x - laurentPolyPart x).orderTop := by
   suffices (1 : WithTop ℤ) ≤ (x - laurentPolyPart x).orderTop by
@@ -107,7 +85,7 @@ private theorem close_power_pair {K : Type*} [Field K] [Fintype K]
   | ind d ih =>
     let q := Fintype.card K
     let e : Polynomial K →ₐ[K] LaurentSeries K := Polynomial.aeval (laurentInvVar K)
-    obtain ⟨B, hB⟩ := polynomial_part_exists x
+    obtain ⟨B, hB⟩ := exists_polyToLaurentInv_eq_laurentPolyPart x
     let y := x - e B
     let T := R - B ^ q * S
     let E := e S * y ^ q - e T
