@@ -4,7 +4,9 @@ On the rectangle $0<x<\pi$, $0<y<b$ with $b>0$, consider $\Delta^2 u=0$ with $u=
 
 $$X^{(4)}Y+2X''Y''+XY^{(4)}=0.$$
 
-The middle term involves derivatives of both factors. Nevertheless, for every integer $n\ge1$, taking $X(x)=\sin(nx)$ satisfies both vertical-edge conditions for every $Y$ and leaves an ordinary differential equation in $y$. The data at $y=0$ and $y=b$ are separate conditions; satisfying the vertical edges alone does not give a solution of the full boundary-value problem.
+Let $n\ge1$ be an integer and let $Y$ be four times continuously differentiable on $[0,b]$. Then $u(x,y)=\sin(nx)\,Y(y)$ satisfies $u=u_{xx}=0$ on $x=0$ and on $x=\pi$, and it satisfies $\Delta^2u=0$ in the rectangle if and only if
+
+$$Y^{(4)}-2n^2Y''+n^4Y=0\quad\text{on }(0,b).$$
 
 ## Depends on
 
