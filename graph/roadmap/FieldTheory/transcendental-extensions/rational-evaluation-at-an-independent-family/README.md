@@ -4,7 +4,7 @@ For an algebraically independent family in a field extension $E/F$, evaluation o
 
 ## Idea
 
-The isomorphism evaluates a fraction of polynomials rather than just a polynomial. Its target is the generated field, not necessarily the whole ambient extension.
+A nonzero polynomial denominator remains nonzero when evaluated at the family. That is the key to extending polynomial evaluation to fractions.
 
 ## Statements
 
