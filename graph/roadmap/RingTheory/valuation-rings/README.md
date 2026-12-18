@@ -4,8 +4,10 @@ Discrete valuation rings and general valuation rings, their completions and fini
 
 - [Valuation rings and discrete valuations](discrete-valuation-rings/README.md)
 - [Discrete valuation rings as power series quotients](discrete-valuation-rings-as-power-series-quotien/README.md)
+- [Valuations of rank at most one](rank-one-valuations/README.md)
 - [Discrete valuation rings at height-one primes](discrete-valuation-rings-at-height-one-primes/README.md)
 - [Henselian rings and Hensel's lemma](henselian-rings-and-hensel-s-lemma/README.md)
+- [Henselian pairs and change of ideal](henselian-pairs-and-change-of-ideal/README.md)
 - [Finite extensions of complete discrete valuation rings](finite-extensions-of-complete-discrete-valuation/README.md)
 - [Krull–Akizuki theorem](krull-akizuki-theorem/README.md)
 - [Valuations on rings and their support](valuations-on-rings-and-their-support/README.md)
