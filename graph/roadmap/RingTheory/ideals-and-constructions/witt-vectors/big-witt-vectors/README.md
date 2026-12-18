@@ -1,6 +1,9 @@
 # Restriction and power-series addition for big Witt vectors
 
 Restriction discards coordinates, while Verschiebung places them at multiples of a chosen index. The power-series model describes the additive group of a big Witt ring: adding Witt vectors corresponds to multiplying series.
+- [Dwork’s congruence criterion for ghost coordinates](ghost-image-congruences.md)
+- [Existence and uniqueness of the functorial big Witt ring](big-witt-ring-construction.md)
+- [The kernel of deleting a maximal Witt index is supported at that index](maximal-index-kernel-support.md)
 
 ## Changing the index set
 

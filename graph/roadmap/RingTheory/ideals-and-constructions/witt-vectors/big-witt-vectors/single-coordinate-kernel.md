@@ -8,21 +8,25 @@ Thus the shift into the $m$th coordinate is injective, restriction is surjective
 
 ## Depends on
 
+
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 - [Kernel of a homomorphism from a group](../../../../GroupTheory/group-basics/group-homomorphism-kernel.md)
 - [The image of a group homomorphism is a subgroup](../../../../GroupTheory/group-basics/homomorphism-image-subgroup.md)
 - [Restriction of big Witt vectors to fewer indices](restriction.md)
 - [Shifting big Witt coordinates along multiples is additive](verschiebung.md)
+- [Existence and uniqueness of the functorial big Witt ring](big-witt-ring-construction.md)
 
 ## Proof depends on
 
+
 - [Restriction of big Witt vectors to fewer indices](restriction.md)
 - [Shifting big Witt coordinates along multiples is additive](verschiebung.md)
+- [The kernel of deleting a maximal Witt index is supported at that index](maximal-index-kernel-support.md)
 
 ## Expansion
 
-A local prerequisite is the short exact sequence of abelian groups, in addition to the big Witt construction.
+The big Witt construction and the local coordinate argument are accounted for: restriction is surjective by extending a tuple with zero at the removed index, and Verschiebung is injective with image equal to the kernel by the coordinate description. The remaining prerequisite is a general definition of a short exact sequence of abelian groups: the first homomorphism is injective, the second is surjective, and the image of the first equals the kernel of the second.
 
 ## Sources
 
