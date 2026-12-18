@@ -28,14 +28,16 @@ have archimedean infinitesimal characters $\mu_\pi$ with $\lVert \operatorname{I
 
 ## Expansion
 
-A good expansion has definition pages for the discrete part of the trace formula and its $t$-parts, for elliptic endoscopic
-data and for transfer, and statement pages for the stabilization of each of the three trace formulas, recording for each
-the fundamental lemmas and transfer statements it uses, whether the sources below prove, cite or assume it, and the
-published proofs that remove the hypotheses, citing the sources with locators.
+The linked definitions give the regularity condition for the twisted relative Weyl sum and the normalized local orbital integral at both archimedean and non-archimedean places. The discrete distribution and its $t$-parts still need definitions for the quasi-split, inner, and twisted cases, including the central character datum, the spectral cutoff, and the weights and intertwining operators in the trace sum. Elliptic endoscopic data still need definitions in the connected and twisted settings. Test-function transfer still needs the stable matching identity, the relevant normalizations of transfer factors, and the local and global transfer statements, including their inner-twist and twisted forms.
+
+Separate stabilization statements are needed for the quasi-split unitary group, its inner twists, and the twisted general linear comparison group. For each, record the transfer statements and fundamental lemmas used in the proof, with exact locators in the published sources. For the quasi-split case, distinguish Arthur's stabilization cited by Mok from the standard and weighted fundamental lemma inputs, including the unitary fundamental lemma of Laumon and Ngô. For inner twists, record the untwisted stabilization invoked by Kaletha, Mínguez, Shin and White and the need for the general weighted fundamental lemma noted in their introduction, including their qualification about the quasi-split case. For the twisted comparison group, distinguish Mok's Hypothesis 4.2.1 and its role in the inner-form classification from the published proof that discharges it, and identify the twisted transfer and fundamental lemma inputs and the relevant work of Waldspurger and Mœglin with exact locators.
 
 ## Depends on
 
+
 - [Automorphic forms, cusp forms and automorphic representations](automorphic-forms-on-reductive-groups/automorphic-forms-and-automorphic-representations.md), for automorphic representations; the discrete part of the trace formula, its $t$-parts, endoscopic data and transfer are the node's own definitions, after KMSW §3.1, as the Expansion says
+- [Normalized local orbital integral](normalized-local-orbital-integral.md)
+- [Regular elements of the relative Weyl set for twisted general linear groups](twisted-regular-weyl-elements.md)
 
 ## Proof depends on
 
