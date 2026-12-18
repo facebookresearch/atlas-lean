@@ -6,13 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# BETWEENNESS belongs to NP
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability* (1979), BETWEENNESS; M. Opatrny,
-"Total ordering problem" (1979).
--/
 module
 
 public import CSLibExt.Complexity.NPComplete.BetweennessDefs
