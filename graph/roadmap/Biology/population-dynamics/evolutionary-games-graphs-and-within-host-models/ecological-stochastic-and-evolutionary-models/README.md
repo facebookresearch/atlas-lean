@@ -77,7 +77,6 @@ Deterministic models of predation, competition, resource use and dispersal, and 
 - [Inflation threshold in the dispersal rate of the periodic two-patch model](dispersal-inflation-threshold.md)
 - [The explicit phase flow solves the two-patch model with constant growth rates](has-deriv-at-phase-flow.md)
 - [Lower bound for the phase flow of the two-patch model](smul-le-phase-flow.md)
-- [Growth rate and inflation thresholds of the periodic two-patch model](growth-rate-and-inflation-thresholds.md)
 - [Log-ratio along one phase of the two-patch model](log-ratio-flow.md)
 - [Rate functional of the two-patch model with random switching times](random-switching-rate.md)
 - [Slow random switching recovers the frozen growth rate of the two-patch model](tendsto-random-switching-rate-at-top.md)
