@@ -57,8 +57,8 @@ private lemma jointMoments {m : ℕ} (a b : Fin m → ℝ) :
 /-- **Random Walsh band energies have covariance fixed by the overlap of their frequencies.**
 Enumerate the $N=2^n$ inputs and draw one independent fair truth-table sign per input.
 For frequency families $A,B$, add the squared normalized Walsh coefficients in each
-family. Their covariance is $2(N|A\cap B|-|A||B|)/N^3$. In particular disjoint
-nonempty bands have negative covariance even though distinct coefficients are uncorrelated.
+family. Their covariance is $2(N|A\cap B|-|A||B|)/N^3$. In particular, for disjoint
+nonempty $A$ and $B$ the right-hand side is $-2|A||B|/N^3<0$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 1.7, p. 35, which asks about the mean and variance of one
