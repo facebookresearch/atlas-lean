@@ -28,7 +28,8 @@ between zero and one there is exactly one bias in that open interval attaining i
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 8.27, p. 238, which asks for existence of an interior bias
 giving a prescribed acceptance probability, and the uniqueness used in Exercise 8.28 on the same
-page. Strict monotonicity on the whole interval is proved here. -/
+page. Exercise 8.29 on the same page states that, for a nonconstant monotone function, the
+probability of the value True is strictly increasing in the bias $p$ on $[0, 1]$. -/
 theorem monotone_test_calibration {E : Type*} [Fintype E] [DecidableEq E]
     (A : Set (ConfigSpace E)) (inc : IsIncreasing A) (yes : A.Nonempty) (no : Aᶜ.Nonempty) :
     StrictMonoOn (measureProb A) (Icc 0 1) ∧
