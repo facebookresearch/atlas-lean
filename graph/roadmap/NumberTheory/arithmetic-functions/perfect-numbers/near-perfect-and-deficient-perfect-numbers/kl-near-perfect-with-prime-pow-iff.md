@@ -1,4 +1,4 @@
-# Prime powers that are $(k,\ell)$-near-perfect
+# Prime powers that are $[k,\ell]$-near-perfect
 
 Let $p$ be a prime, let $a$, $k$, $\ell$
 and $d$ be natural numbers with $k \ge 1$ and $\ell \ge 1$, and write
