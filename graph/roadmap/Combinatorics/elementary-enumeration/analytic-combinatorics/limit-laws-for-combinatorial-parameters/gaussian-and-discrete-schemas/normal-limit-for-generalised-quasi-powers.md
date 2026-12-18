@@ -6,10 +6,6 @@ $$\sup_{u\in U}|h_n^{(3)}(u)|/s_n^3\longrightarrow 0,$$
 
 where $s_n$ is the positive square root for large $n$. Then $(X_n-a_n)/s_n$ tends in law to the standard normal; its CDF converges uniformly on $\mathbb R$.
 
-## Expansion
-
-Missing: a log-coordinate Taylor bound under (77)–(78) and the upgrade from weak to uniform CDF convergence for a continuous limit (pp. 690 and 639).
-
 ## Depends on
 
 - [Probability generating function](../../../../../Probability/characteristic-functions/probability-generating-functions/pgf.md)
@@ -18,12 +14,15 @@ Missing: a log-coordinate Taylor bound under (77)–(78) and the upgrade from we
 
 ## Proof depends on
 
-- [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
+- [Characteristic-function limit for generalised quasi-powers](characteristic-function-limit-for-generalised-quasi-powers.md)
 - [Lévy's continuity theorem](../../../../../Probability/characteristic-functions/levy-continuity-theorem/levy-continuity-of-char-fun.md)
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../../../../Analysis/special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
-- [Cauchy's estimate for the coefficients of the Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md)
 - [Fourier transform of a Gaussian on a real inner product space](../../../../../Analysis/harmonic-analysis/time-frequency-representations/gaussian-fourier-transform.md)
 - [Continuous cdf gaussian Real](../../../../../Probability/distributions/continuous/continuity-of-the-gaussian-cdf/continuous-cdf-gaussian-real.md)
+- [Convergence to a continuous distribution function is uniform](../../../../../Probability/distributions/distribution-functions/uniform-convergence-of-distribution-functions/convergence-to-a-continuous-distribution-function-is-uniform.md)
+
+## Proof outline
+
+Set $\sigma_n^2=h_n'(1)+h_n''(1)$ and expand the characteristic function of $X_n$ at $t/\sigma_n$: the characteristic function of $(X_n-a_n)/s_n$ converges to $e^{-t^2/2}$, the transform of a standard Gaussian, and the continuity theorem of characteristic functions gives convergence in distribution (proof of Theorem IX.13, p. 690). Convergence of distribution functions to a continuous limit is uniform (§IX.4.1, p. 639).
 
 ## Sources
 
