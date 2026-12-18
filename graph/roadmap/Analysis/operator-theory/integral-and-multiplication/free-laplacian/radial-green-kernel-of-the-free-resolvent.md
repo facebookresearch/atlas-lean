@@ -42,13 +42,15 @@ $$
 - [Schwartz functions and their seminorm topology](../../../distributions/tempered-distributions/definitions-and-examples/schwartz-space.md)
 - [Asymptotics of the modified Bessel kernel](modified-bessel-k-asymptotics-and-continuation.md)
 - [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md)
+- [Holomorphic function](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md)
+- [Complex hyperbolic cosine](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md)
 
 ## Expansion
 
 - Prove that for every $z \in \mathbb C \setminus [0, \infty)$, $H_0 - zI$ is boundedly invertible on $L^2(\mathbb R^n)$ with $\widehat{R_0(z)u}(\xi) = (|\xi|^2 - z)^{-1} \widehat u(\xi)$ (Teschl, 2014, Section 7.3, Equation (7.32) and Theorem 7.17, p. 198).
 - Prove that for every $t > 0$ and $u \in L^2(\mathbb R^n)$, $(e^{-tH_0}u)(x) = (4\pi t)^{-n/2} \int_{\mathbb R^n} \exp(-|x - y|^2 / (4t)) u(y)\, dy$ (stated without proof in Teschl, 2014, Section 7.5, Equation (7.49), p. 202).
-- Prove that for real $z < 0$ and $r > 0$, $\int_0^\infty (4\pi t)^{-n/2} \exp(tz - r^2 / (4t))\, dt = \frac{1}{2\pi} (\sqrt{-z} / (2\pi r))^{n/2 - 1} \int_0^\infty \cosh((n/2 - 1) s) \exp(-\sqrt{-z}\, r \cosh s)\, ds$ (Teschl, 2014, Section 7.5, Equation (7.52), p. 202).
-- Prove that for all [Schwartz functions](../../../distributions/tempered-distributions/definitions-and-examples/schwartz-space.md) $\phi, \psi \in \mathcal S(\mathbb R^n)$, the double integral $\int_{\mathbb R^n} \int_{\mathbb R^n} \phi(x) G_n(z, |x - y|) \psi(y)\, dy\, dx$ is holomorphic on $\mathbb C \setminus [0, \infty)$ (stated without proof in Teschl, 2014, Section 7.5, Equation (7.57), p. 203).
+- Prove that, with the [hyperbolic cosine](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-hyperbolic-cosine.md) $\cosh$, for real $z < 0$ and $r > 0$, $\int_0^\infty (4\pi t)^{-n/2} \exp(tz - r^2 / (4t))\, dt = \frac{1}{2\pi} (\sqrt{-z} / (2\pi r))^{n/2 - 1} \int_0^\infty \cosh((n/2 - 1) s) \exp(-\sqrt{-z}\, r \cosh s)\, ds$ (Teschl, 2014, Section 7.5, Equation (7.52), p. 202).
+- Prove that for all [Schwartz functions](../../../distributions/tempered-distributions/definitions-and-examples/schwartz-space.md) $\phi, \psi \in \mathcal S(\mathbb R^n)$, the double integral $\int_{\mathbb R^n} \int_{\mathbb R^n} \phi(x) G_n(z, |x - y|) \psi(y)\, dy\, dx$ is [holomorphic](../../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md) on $\mathbb C \setminus [0, \infty)$ (stated without proof in Teschl, 2014, Section 7.5, Equation (7.57), p. 203).
 - Prove that for every $z \in \mathbb C \setminus [0, \infty)$ and $\phi, \psi \in \mathcal S(\mathbb R^n)$, $\langle \bar\phi, R_0(z)\psi \rangle = \int_{\mathbb R^n} \int_{\mathbb R^n} \phi(x) G_n(z, |x - y|) \psi(y)\, dy\, dx$ (Teschl, 2014, Section 7.5, Equation (7.57), p. 203).
 - Prove that convolution on $\mathbb R^n$ by an $L^1(\mathbb R^n)$ kernel defines a [bounded operator](../../bounded-operators/bounded-linear-operator.md) on $L^2(\mathbb R^n)$ (stated without proof in Dyatlov, 2026, Section 12.1.4, Remark 12.11).
 - Prove that for $n = 1$ with $a = \sqrt{-z}$ ($\operatorname{Re} a > 0$) and $r > 0$, $\frac{1}{2\pi}(a/(2\pi r))^{-1/2} K_{-1/2}(ar) = e^{-ar}/(2a)$ (stated without proof in Teschl, 2014, Section 7.5, Equation (7.58), p. 203).
