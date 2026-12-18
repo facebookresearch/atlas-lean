@@ -28,6 +28,15 @@ witnesses the strict inclusion:
 
 ## Expansion
 
+Both proof obligations concern $\mathcal{L}_{PA}$ without an existential constant.
+
+- Establish the finite-reduction bound of Section 5, pages 250–251. Let $F$ and $T_n$
+  be closed terms of type $\iota\to o$ denoting, respectively, the constantly false
+  predicate and the predicate that returns $\mathit{tt}$ at $n$ and $\bot$ elsewhere
+  ($n=0,1,\ldots$). Let $E$ have ground type and sole free variable $\alpha:\iota\to o$.
+  If $E[F/\alpha]$ and $E[T_n/\alpha]$ have distinct non-bottom denotations for infinitely
+  many $n$, then for every integer $k\ge 0$, $E[F/\alpha]$ cannot reach a constant
+  in $k$ or fewer reduction steps.
 - Link computational adequacy for $\mathcal{L}_{PA}$ as a proof prerequisite. At either
   ground type, if a closed term has the same denotation as a constant $c$ of that type,
   it reduces to $c$ in zero or more steps.
