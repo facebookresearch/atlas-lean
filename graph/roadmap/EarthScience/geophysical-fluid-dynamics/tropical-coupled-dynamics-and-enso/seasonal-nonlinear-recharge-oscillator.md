@@ -2,7 +2,9 @@
 
 Vialard and coauthors extend the [linear recharge oscillator](jin-recharge-oscillator-enso-model.md) by letting the Bjerknes feedback vary over the year and by changing the temperature tendency for warm and cold anomalies.
 
-Write $T\in\mathbb R$ for the sea surface temperature anomaly near the equator in the eastern Pacific. The other variable, $h\in\mathbb R$, represents equatorial heat content anomalies through thermocline displacement. Let $t$ be time in years. Write $R_0\in\mathbb R$ for the mean feedback, $R_a>0$ for its seasonal amplitude, $\omega_a=2\pi$ for the annual angular frequency and $\phi\in\mathbb R$ for the phase. The delayed feedback, discharge and adjustment coefficients are $F_1,F_2,\varepsilon>0$, respectively.
+Use the regions in Table 2 of the review. Both averages cover latitudes $5^\circ\mathrm S$ to $5^\circ\mathrm N$. The real variable $T$ is the sea surface temperature anomaly averaged over Niño-3, from $150^\circ\mathrm W$ to $90^\circ\mathrm W$. For $h\in\mathbb R$ use the anomaly in the depth of the $20^\circ\mathrm C$ isotherm averaged across the Pacific from $120^\circ\mathrm E$ to $80^\circ\mathrm W$.
+
+Let $t$ be time in years. Write $R_0\in\mathbb R$ for the mean feedback, $R_a>0$ for its seasonal amplitude, $\omega_a=2\pi$ for the annual angular frequency and $\phi\in\mathbb R$ for the phase. The delayed feedback, discharge and adjustment coefficients are $F_1,F_2,\varepsilon>0$, respectively.
 
 For given values $\xi_T,\xi_h\in\mathbb R$ of the two unit-amplitude red noise inputs, with forcing amplitudes $\sigma_T,\sigma_h>0$, the **seasonal nonlinear recharge oscillator** assigns the instantaneous tendencies
 

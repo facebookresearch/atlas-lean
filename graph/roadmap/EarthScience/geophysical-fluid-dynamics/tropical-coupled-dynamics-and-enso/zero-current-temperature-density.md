@@ -1,6 +1,6 @@
 # Stationary temperature density under the zero-current ENSO closure
 
-Bianucci and coauthors consider a recharge oscillator in which the white noise forcing has a factor $1+\beta T$, with $T$ the sea surface temperature anomaly near the equator in the eastern Pacific. They close the stationary Fokker–Planck equation by assuming that, after centring the thermocline variable $h$, its first moment at each fixed $T$ vanishes: for joint density $\sigma_s$ they set $\int_{\mathbb R}h\,\sigma_s(h,T)\,dh=0$. This is a modelling assumption, not a conclusion about the joint law.
+Bianucci and coauthors consider a recharge oscillator in which the white noise forcing has a factor $1+\beta T$, with $T$ the sea surface temperature anomaly near the equator in the eastern Pacific. They use the [Stratonovich convention](../../../Probability/stochastic-calculus/stochastic-differential-equations/ito-stratonovich-capstone/stratonovich-integral-for-continuous-semimartingales.md). They measure thermocline displacement by averaging its eastern and western values. Let $h$ be this average after centring. To close the stationary Fokker–Planck equation they assume that the first moment of $h$ at each fixed $T$ vanishes: for joint density $\sigma_s$ they set $\int_{\mathbb R}h\,\sigma_s(h,T)\,dh=0$. This is a modelling assumption, not a conclusion about the joint law.
 
 Let $D>0$ be the diffusion coefficient, $\lambda>0$ the damping rate and $\beta>0$ the relative strength of the multiplicative forcing. Assume
 
