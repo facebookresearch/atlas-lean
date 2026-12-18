@@ -30,7 +30,7 @@ Formalize the two Sylvester single-sum evaluations and their use in the node tes
 ## Related results
 
 - [Barycentric weights](../../../numerical-analysis/polynomial-and-spline-interpolation/barycentric-interpolation/barycentric-weights.md)
-- [A subresultant has a polynomial combination with bounded cofactor degrees](https://github.com/facebookresearch/atlas-lean/blob/751f34e2e56ee3bef0255384959aae62950c8c36/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/bounded-cofactors.md)
+- [A bounded polynomial combination for each proper subresultant](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/subresultant-as-a-bounded-combination.md)
 
 ## Sources
 

@@ -12,7 +12,7 @@ Given values at distinct elements of a field, a bound on the numerator and denom
 - [The Lagrange interpolant matches the function at the nodes](../eval-interpolant-at-node.md)
 - [First barycentric formula](../../../numerical-analysis/polynomial-and-spline-interpolation/barycentric-interpolation/first-barycentric-formula.md), the field-valued polynomial basis formula.
 - [The subresultant determinant of two univariate polynomials](https://github.com/facebookresearch/atlas-lean/blob/751f34e2e56ee3bef0255384959aae62950c8c36/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/shifted-determinant.md)
-- [A subresultant has a polynomial combination with bounded cofactor degrees](https://github.com/facebookresearch/atlas-lean/blob/751f34e2e56ee3bef0255384959aae62950c8c36/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/bounded-cofactors.md)
+- [A bounded polynomial combination for each proper subresultant](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/subresultant-as-a-bounded-combination.md)
 - [Missing subresultant orders at a drop in remainder degree](https://github.com/facebookresearch/atlas-lean/blob/751f34e2e56ee3bef0255384959aae62950c8c36/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/univariate-polynomial-subresultants/vanishing-between-remainders.md)
 
 ## Sources
