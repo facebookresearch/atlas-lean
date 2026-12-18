@@ -12,21 +12,28 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 public import Mathlib.Data.Nat.Choose.Basic
 import Mathlib.Tactic
 
+/-!
+# A gap in balanced middle-grade exposure from two ranks
+
+Motivation (not formalized here): draw $2m+1$ independent grades, each low or high with
+probability $s$, and report the grade at a randomly chosen rank (zero-based, lowest first).
+Then $L_i$ below is the chance of a low report at rank $i$, $L_{2m-i}$ that of a high report,
+and $C_i$ that of a middle report; a rank lottery mixes these chances linearly. The theorem
+is stated for the formulas only.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Finset Set
 
 /-- **Two randomized ranks leave a hole below the best balanced middle-grade exposure.**
-Draw $2m+1$ independent grades, with $m\ge1$. Low and high each have probability $s$,
-where $0<s<1/2$. Report the grade at a prespecified random rank (zero-based, lowest
-first). Let $L_i$ be the chance of a low report at rank $i$, and $C_i$ the chance of a
-middle report. Require the overall low and high frequencies to match. Using at most
-two ranks, either the middle frequency is the median's $C_m$ or it falls short by at
-least $\binom{2m+1}{m}[s(1-s)]^m(1-2s)$. This is a positive, attained jump, not just
-a bound. Three ranks suffice to fill it: split any mass $v$ equally between the median's
-neighbors and put the rest on the median. This is balanced, and the middle frequency
-falls by precisely $v$ times the jump. In particular every frequency strictly inside
-that interval requires all three ranks or more.
+Let $m\ge1$, $n=2m+1$, $0<s<1/2$, $b_k=\binom{n}{k}s^k(1-s)^{n-k}$,
+$L_i=1-\sum_{k\le i}b_k$, $C_i=1-L_i-L_{2m-i}$ and $\gamma=\binom{n}{m}(s(1-s))^m(1-2s)$.
+Then $\gamma>0$. For ranks $i,j\le 2m$ and $t\in[0,1]$ with
+$tL_i+(1-t)L_j=tL_{2m-i}+(1-t)L_{2m-j}$, the value $tC_i+(1-t)C_j$ equals $C_m$ or is at
+most $C_m-\gamma$. For $v\in[0,1]$, the weights $1-v$, $v/2$, $v/2$ on the ranks $m$,
+$m-1$, $m+1$ are nonnegative, give equal weighted averages of $L_i$ and $L_{2m-i}$, and give
+weighted average $C_m-v\gamma$ of $C_i$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent grade draws. The balanced
