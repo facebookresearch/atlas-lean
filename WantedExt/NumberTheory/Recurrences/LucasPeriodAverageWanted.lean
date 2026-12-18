@@ -41,6 +41,7 @@ public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMemLucasPeri
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasAllAveragesIntegralOfDvdQ
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodSetIsLeastOfEvenP
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodLcm
+public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodEqLcmOrderOf
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMulMemLucasPeriodSetOfPrimeFactors
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodSetEqLucasIndexDivisibleSet
 public import MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageIsLeastLucasPeriodSetEqLucasPeriodOrbitLcm
@@ -77,6 +78,8 @@ The theorem `lucasPeriodSet_isLeast_of_even_p` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasPeriodSetIsLeastOfEvenP`.
 The theorem `lucasUPeriod_lcm` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodLcm`.
+The theorem `lucasUPeriod_eq_lcm_orderOf` is proved in
+`MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageLucasUPeriodEqLcmOrderOf`.
 The theorem `mul_mem_lucasPeriodSet_of_primeFactors` is proved in
 `MathlibExt.NumberTheory.Recurrences.LucasPeriodAverageMulMemLucasPeriodSetOfPrimeFactors`.
 The theorem `lucasPeriodSet_eq_lucasIndexDivisibleSet` is proved in
@@ -254,35 +257,6 @@ public theorem_wanted lcm_mem_lucasPeriodSet (params : LucasSequenceParams) :
       ((params.p - params.q - 1 ≠ 0 ∧ IsCoprime (params.p - params.q - 1) (c : ℤ)) ∨
           (params.p - params.q - 1 = 0 ∧ IsCoprime (params.q - 1) (c : ℤ))) →
       IsLeast {x | r ∣ x ∧ x ∈ lucasAverageSet params} c ∧ lucasAllAveragesIntegral params c)
-
-/-- **Wyler's theorem on the period of a Lucas sequence.** Let $U$ be the Lucas sequence with
-integer parameters $P$ and $Q$, where the pair $(P, Q)$ is nondegenerate, and write $\pi(m)$ and
-$\rho(m)$ for the period and the restricted period of $U$ modulo $m$. Let $m \ge 2$ with
-$\gcd(m, Q) = 1$, let $h$ be the multiplicative order of $Q$ modulo $m$, and put
-$H = \operatorname{lcm}(h, \rho(m))$. Then $\pi(m) = H$ or $\pi(m) = 2H$. If moreover
-$m = \ell^i$ for an odd prime $\ell$ and some $i \ge 1$, then $\pi(m) = 2H$ when the $2$-adic
-valuations of $h$ and $\rho(m)$ differ, and $\pi(m) = H$ when they are equal and positive.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 3.1
-(`integers-2024-A36-thm-3-1`). -/
-public theorem_wanted lucasUPeriod_eq_lcm_orderOf (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (m : ℕ) (hm : 2 ≤
-        m) (hmb : IsCoprime (m : ℤ) params.q) :
-    (lucasUPeriod params m =
-        Nat.lcm (orderOf (params.q : ZMod m)) (lucasURestrictedPeriod params m) ∨
-      lucasUPeriod params m =
-        2 * Nat.lcm (orderOf (params.q : ZMod m)) (lucasURestrictedPeriod params m)) ∧
-    ∀ ℓ i : ℕ, ℓ.Prime → ℓ ≠ 2 → 1 ≤ i → m = ℓ ^ i →
-      (padicValNat 2 (orderOf (params.q : ZMod m)) ≠
-          padicValNat 2 (lucasURestrictedPeriod params m) →
-        lucasUPeriod params m =
-          2 * Nat.lcm (orderOf (params.q : ZMod m)) (lucasURestrictedPeriod params m)) ∧
-      (padicValNat 2 (orderOf (params.q : ZMod m)) =
-          padicValNat 2 (lucasURestrictedPeriod params m) →
-        0 < padicValNat 2 (lucasURestrictedPeriod params m) →
-        lucasUPeriod params m =
-          Nat.lcm (orderOf (params.q : ZMod m)) (lucasURestrictedPeriod params m))
 
 /-- **Prime-power divisibility of Lucas sums.** Let $U$ be the Lucas sequence $U_0 = 0$,
 $U_1 = 1$, $U_{j+2} = P U_{j+1} - Q U_j$ with $(P, Q)$ nondegenerate. Let $\ell$ be an odd prime
