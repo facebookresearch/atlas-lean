@@ -159,67 +159,6 @@ private theorem odd_of_mem_primeFactors (n p : ℕ) (hodd : Odd n)
   · exact absurd hdvd hodd.not_two_dvd_nat
   · exact Nat.odd_iff.mpr hmod
 
-private theorem sum_range_two_mul (f : ℕ → ℕ) (T : ℕ) :
-    ∑ i ∈ Finset.range (2 * T), f i =
-      ∑ i ∈ Finset.range T, (f (2 * i) + f (2 * i + 1)) := by
-  induction T with
-  | zero => simp
-  | succ T ih =>
-    have h2 : 2 * (T + 1) = (2 * T + 1) + 1 := by ring
-    rw [h2, Finset.sum_range_succ, Finset.sum_range_succ, ih,
-      Finset.sum_range_succ]
-    ring
-
-private theorem succ_dvd_sigma_prime_pow (q a : ℕ) (hq : q.Prime) (ha : Odd a) :
-    q + 1 ∣ (ArithmeticFunction.sigma 1) (q ^ a) := by
-  obtain ⟨t, ht⟩ := ha
-  rw [ArithmeticFunction.sigma_one_apply_prime_pow hq]
-  have ha2 : a + 1 = 2 * (t + 1) := by omega
-  rw [ha2, sum_range_two_mul]
-  refine Finset.dvd_sum fun i _ => ?_
-  have hfac : q ^ (2 * i) + q ^ (2 * i + 1) = (q + 1) * q ^ (2 * i) := by
-    rw [pow_succ]
-    ring
-  exact ⟨q ^ (2 * i), hfac⟩
-
-private theorem two_minFac_le_succ_of_euler (n q a r : ℕ) (hodd : Odd n)
-    (hperf : n.Perfect) (hq : q.Prime) (hqmem : q ∈ n.primeFactors)
-    (hn : n = q ^ a * r ^ 2) (ha : Odd a) (hcop : q.Coprime r) :
-    2 * n.minFac ≤ q + 1 := by
-  have hpos : 0 < n := hperf.2
-  have hqodd : Odd q := odd_of_mem_primeFactors n q hodd hqmem
-  have hσ2n : (ArithmeticFunction.sigma 1) n = 2 * n := by
-    rw [ArithmeticFunction.sigma_one_apply]
-    exact (Nat.perfect_iff_sum_divisors_eq_two_mul hpos).mp hperf
-  have hcop' : (q ^ a).Coprime (r ^ 2) := hcop.pow a 2
-  have hmult : (ArithmeticFunction.sigma 1) (q ^ a * r ^ 2) =
-      (ArithmeticFunction.sigma 1) (q ^ a) * (ArithmeticFunction.sigma 1) (r ^ 2) :=
-    ArithmeticFunction.IsMultiplicative.map_mul_of_coprime
-      ArithmeticFunction.isMultiplicative_sigma hcop'.gcd_eq_one
-  rw [← hn] at hmult
-  have hdvd1 : (ArithmeticFunction.sigma 1) (q ^ a) ∣ 2 * n := by
-    rw [← hσ2n, hmult]
-    exact ⟨_, rfl⟩
-  have hdvd2 : q + 1 ∣ 2 * n :=
-    (succ_dvd_sigma_prime_pow q a hq ha).trans hdvd1
-  obtain ⟨t, ht⟩ := hqodd
-  have h2 : 2 * (t + 1) ∣ 2 * n := by
-    have hq1 : q + 1 = 2 * (t + 1) := by omega
-    rw [← hq1]
-    exact hdvd2
-  have hdvd3 : t + 1 ∣ n := (Nat.mul_dvd_mul_iff_left (by norm_num : 0 < 2)).mp h2
-  have ht2 : 2 ≤ t + 1 := by
-    have hq3 : 3 ≤ q := by
-      have h2le := hq.two_le
-      have hne : q ≠ 2 := by
-        intro h
-        omega
-      omega
-    omega
-  have hle : n.minFac ≤ t + 1 := Nat.minFac_le_of_dvd ht2 hdvd3
-  have hq1 : q + 1 = 2 * (t + 1) := by omega
-  omega
-
 private theorem exists_single_odd_exponent (n : ℕ) (hodd : Odd n)
     (hperf : n.Perfect) :
     ∃ j, j ∈ n.primeFactors ∧ Odd (n.factorization j) ∧
