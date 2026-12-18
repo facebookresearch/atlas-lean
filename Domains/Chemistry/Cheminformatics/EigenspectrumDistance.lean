@@ -58,11 +58,12 @@ real square matrix its elements are the real eigenvalues of `Matrix.toLin' M`
   charges and pairwise distinct positions at every configuration whose Coulomb matrix is of one of
   these two kinds.
 * `magnitudeSortedSpectrum_crossing`, `not_continuousWithinAt_eigenspectrumDistance_crossing`,
-  `not_continuousAt_eigenspectrumDistance_coulombMatrix`: for one explicit family of $3 \times 3$
-  matrices in which two eigenvalues of opposite sign cross in absolute value, two coordinates of
-  the sorted spectrum swap and the distance is not continuous; the family consists of Coulomb
-  matrices of three equal charges, so the distance is not continuous in the nuclear positions
-  either.
+  `not_continuousAt_eigenspectrumDistance_coulombMatrix`: for one explicit family $M_b$ of real
+  symmetric $3 \times 3$ matrices with diagonal entries $a > 0$, in which two eigenvalues of
+  opposite sign cross in absolute value at $b = a/\sqrt 2$, two coordinates of the sorted spectrum
+  swap there and the distance is not continuous; for $0 < b < 3a$ the matrix $M_b$ is the Coulomb
+  matrix of three equal charges at the vertices of an isosceles triangle, so the distance is not
+  continuous in the nuclear positions either.
 * `coulombMatrix_equilateral`: weakly coupled equilateral configurations of three equal charges
   have a repeated positive eigenvalue and are points of continuity.
 
@@ -475,7 +476,7 @@ magnitude-sorted spectra, each padded with zeros to the larger of the two sizes.
 
 Source: [M. Rupp, A. Tkatchenko, K.-R. Müller and O. A. von Lilienfeld, *Fast and Accurate Modeling
 of Molecular Atomization Energies with Machine Learning* (p. 2, criterion (iv) in the paragraph
-after Eq. (1))][rupp2011fast] observes that its distance varies continuously when the nuclear
+after Eq. (1))][rupp2011fast] asserts that its distance varies continuously when the nuclear
 charges or the distances between the atoms change slightly, without a condition on the eigenvalues;
 the statement above is derived here. -/
 theorem continuousWithinAt_eigenspectrumDistance_of_nodup {M : Matrix (Fin n) (Fin n) ℝ}
@@ -992,7 +993,7 @@ magnitude-sorted spectra, each padded with zeros to the larger of the two sizes.
 
 Source: [M. Rupp, A. Tkatchenko, K.-R. Müller and O. A. von Lilienfeld, *Fast and Accurate Modeling
 of Molecular Atomization Energies with Machine Learning* (p. 2, criterion (iv) in the paragraph
-after Eq. (1))][rupp2011fast] observes that its distance varies continuously when the nuclear
+after Eq. (1))][rupp2011fast] asserts that its distance varies continuously when the nuclear
 charges or the distances between the atoms change slightly, without a condition on the eigenvalues;
 the statement above is derived here. -/
 theorem continuousAt_eigenspectrumDistance_coulombMatrix {E : Type*} [MetricSpace E] {n : ℕ}
