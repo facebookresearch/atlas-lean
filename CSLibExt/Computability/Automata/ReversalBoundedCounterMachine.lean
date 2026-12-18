@@ -12,6 +12,7 @@ public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Basic.Finite.Prod
 public import Mathlib.Basic.Sign.Defs
 public import Mathlib.Data.List.Chain
+public import Mathlib.Data.List.SignVariations
 public import Mathlib.Logic.Equiv.Fin.Basic
 public import Mathlib.Logic.Relation
 
@@ -223,20 +224,18 @@ theorem accepts_iff_exists_isAcceptingComputation {M : OneWayCounterMachine ι Q
 end OneWayCounterMachine
 
 /-- **Reversal count of a finite sequence.** For a finite sequence $v_0, v_1, \dots, v_n$ in a
-linearly ordered set (possibly empty), list in order the directions $s_1, \dots, s_m$ of its strict
-changes: each index $j < n$ with $v_j < v_{j+1}$ gives an increase and each index with
-$v_j > v_{j+1}$ a decrease, while the indices with $v_j = v_{j+1}$ give nothing. The reversal count
-is the number of indices $i < m$ with $s_i \ne s_{i+1}$, that is, the number of times the sequence
-switches between increasing and decreasing; it is $0$ when there are fewer than two strict
-changes.
+linearly ordered set (possibly empty), let $s_j$, for $j < n$, be $+1$ if $v_j < v_{j+1}$, $-1$ if
+$v_j > v_{j+1}$ and $0$ if $v_j = v_{j+1}$. The reversal count is the number of sign variations of
+$s_0, \dots, s_{n-1}$: the number of adjacent pairs of opposite signs once the zero entries are
+removed, that is, the number of times the sequence switches between increasing and decreasing. It
+is $0$ when fewer than two of the $s_j$ are nonzero.
 
 Source: introduced here, for the alternations of a counter between increasing and decreasing in
 [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter Languages*
 (§2, p. 4)][eremondi2019density]. -/
 def reversalCount {β : Type*} [LinearOrder β] (v : List β) : ℕ :=
-  let s : List Bool := (v.zip v.tail).filterMap fun p =>
-    if p.1 = p.2 then none else some (decide (p.1 < p.2))
-  ((s.zip s.tail).filter fun p => p.1 != p.2).length
+  ((v.zip v.tail).map fun p =>
+    if p.1 < p.2 then (1 : SignType) else if p.2 < p.1 then -1 else 0).signVariations
 
 section reversalCount
 
@@ -249,9 +248,6 @@ private def changeDirs (v : List β) : List Bool :=
 -- The number of adjacent pairs of distinct entries in a list of booleans.
 private def switches (s : List Bool) : ℕ :=
   ((s.zip s.tail).filter fun p => p.1 != p.2).length
-
-private theorem reversalCount_eq_switches (v : List β) :
-    reversalCount v = switches (changeDirs v) := rfl
 
 private theorem changeDirs_nil : changeDirs ([] : List β) = [] := rfl
 
@@ -293,6 +289,52 @@ private theorem switches_cons (x : Bool) (l : List Bool) :
     by_cases h : x = y
     · subst h; simp
     · simp [h, Nat.add_comm]
+
+private theorem signVariations_eq_switches (l : List SignType) :
+    l.signVariations =
+      switches (l.filterMap fun x => if x = 0 then none else some (decide (0 < x))) := by
+  match l with
+  | [] => rfl
+  | .zero :: l =>
+    have ih := signVariations_eq_switches l
+    simp only [SignType.zero_eq_zero] at ih ⊢
+    rw [List.signVariations_zero_cons, ih]
+    simp
+  | [x] => cases x <;> rfl
+  | x :: .zero :: l =>
+    have ih := signVariations_eq_switches (x :: l)
+    simp only [SignType.zero_eq_zero] at ih ⊢
+    rw [List.signVariations_cons_zero_cons, ih]
+    cases x <;> simp
+  | .neg :: .neg :: l =>
+    have ih := signVariations_eq_switches (.neg :: l)
+    rw [List.signVariations_cons_cons_of_ne_zero _ (by decide) (by decide), ih]
+    simp [switches_cons]
+  | .neg :: .pos :: l =>
+    have ih := signVariations_eq_switches (.pos :: l)
+    rw [List.signVariations_cons_cons_of_ne_zero _ (by decide) (by decide), ih]
+    simp [switches_cons]
+    omega
+  | .pos :: .neg :: l =>
+    have ih := signVariations_eq_switches (.neg :: l)
+    rw [List.signVariations_cons_cons_of_ne_zero _ (by decide) (by decide), ih]
+    simp [switches_cons]
+    omega
+  | .pos :: .pos :: l =>
+    have ih := signVariations_eq_switches (.pos :: l)
+    rw [List.signVariations_cons_cons_of_ne_zero _ (by decide) (by decide), ih]
+    simp [switches_cons]
+termination_by l.length
+
+private theorem reversalCount_eq_switches (v : List β) :
+    reversalCount v = switches (changeDirs v) := by
+  rw [reversalCount, signVariations_eq_switches, List.filterMap_map, changeDirs]
+  congr 1
+  refine List.filterMap_congr fun p _ => ?_
+  rcases lt_trichotomy p.1 p.2 with h | h | h
+  · simp [h, h.ne]
+  · simp [h]
+  · simp [h, h.ne', h.not_gt]
 
 private theorem switches_append_le (s t : List Bool) :
     switches (s ++ t) ≤ switches s + switches t + 1 := by

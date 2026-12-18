@@ -12,10 +12,11 @@ import CSLibExt.Computability.Automata.ReversalBoundedCounterMachine
 
 /-! # Tests for one-way reversal-bounded counter machines
 
-Reversal counts of small sequences, and a deterministic one-counter machine for
-$\{a^n b^n \mid n \ge 0\}$: it accepts `aabb` and the empty word, rejects `aab`, makes exactly one
-reversal on `aabb`, and is $1$-reversal-bounded but not $0$-reversal-bounded, so its language lies
-in $\mathrm{DCM}(1, 1)$. -/
+Reversal counts of small sequences; a deterministic one-counter machine for
+$\{a^n b^n \mid n \ge 0\}$, which accepts `aabb` and the empty word, rejects `aab`, makes exactly
+one reversal on `aabb`, and is $1$-reversal-bounded but neither $0$-reversal-bounded nor real-time,
+so its language lies in $\mathrm{DCM}(1, 1)$; the simulation by one-reversal counters applied to
+it; and a real-time machine whose counter never decreases. -/
 
 open Cslib Cslib.Automata
 
