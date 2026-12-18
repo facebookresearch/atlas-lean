@@ -1,7 +1,7 @@
 # Plotkin's definability theorem
 
-Extend [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md) by a constant $\exists : (\iota \to o) \to o$ denoting the
-[continuous existential](the-continuous-existential-is-not-definable.md), with reductions $\exists F \to \mathit{ff}$ if $F\, \Omega \to^* \mathit{ff}$ and $\exists F \to \mathit{tt}$ if $F\, k_m \to^* \mathit{tt}$ for some
+Extend [PCF with the parallel conditional](pcf-with-the-parallel-conditional.md) by a constant $\exists : (\iota \to o) \to o$ denoting the functional of
+[The continuous existential in the PCF model](continuous-existential.md), with reductions $\exists F \to \mathit{ff}$ if $F\, \Omega \to^* \mathit{ff}$ and $\exists F \to \mathit{tt}$ if $F\, k_m \to^* \mathit{tt}$ for some
 $m \ge 0$; call the result $\mathcal{L}_{PA+\exists}$. Then an element of a domain $D_\sigma$ of the standard model is
 [computable](computable-elements-of-the-pcf-model.md) if and only if it is the denotation of a closed term of $\mathcal{L}_{PA+\exists}$.
 
@@ -10,7 +10,7 @@ enumerations of finite elements; only recursion operators of level 3 are needed,
 
 ## Depends on
 
-- [The continuous existential is not definable in PCF with the parallel conditional](the-continuous-existential-is-not-definable.md)
+- [The continuous existential in the PCF model](continuous-existential.md)
 - [Computable elements of the PCF model](computable-elements-of-the-pcf-model.md)
 
 ## Proof depends on
