@@ -92,7 +92,7 @@ lemma bc63_coarseForestLeafCount_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (L
 
 open Classical in
 lemma bc63_coarseForestLeafCount_star (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
-    {r : Site d} (_hrbox : r ∈ box d R) (_htri_r : bc61_IsCoarseTrifurcation ω L r)
+    {r : Site d}
     (z : Fin 3 → Site d) (hzb : ∀ i, z i ∈ vertexBoundary d R) (hzinj : Function.Injective z)
     (hsingle : ∀ y, y ∈ box d R → bc61_IsCoarseTrifurcation ω L y → y = r) :
     bc61_CoarseForestLeafCount ω L R := by

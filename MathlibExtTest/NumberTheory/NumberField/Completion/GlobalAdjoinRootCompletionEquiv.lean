@@ -13,10 +13,8 @@ public import MathlibExt.NumberTheory.NumberField.Completion.GlobalAdjoinRootCom
 /-!
 # Tests for the compositional completion identification
 
-Generic checks consuming `completion_algEquiv_of_adjoinRoot_globalEquiv`:
-one direct API application and one destructing the `Nonempty` result to
-obtain/use the equivalence. These tests exercise the public statement only
-and do not duplicate its proof.
+Check that the original adapter accepts its existing named arguments and that
+the companion supplies an equivalence without an irreducibility argument.
 -/
 
 @[expose] public section
@@ -39,17 +37,17 @@ example (g : Polynomial K)
     (hM : Nonempty (M ≃ₐ[v.adicCompletion K]
       AdjoinRoot (g.map (algebraMap K (v.adicCompletion K))))) :
     Nonempty (M ≃ₐ[v.adicCompletion K] w.adicCompletion L) :=
-  completion_algEquiv_of_adjoinRoot_globalEquiv v w g hg eL hM
+  completion_algEquiv_of_adjoinRoot_globalEquiv
+    (v := v) (w := w) (g := g) (hg := hg) (eL := eL) (hM := hM)
 
 example (g : Polynomial K)
-    (hg : Irreducible (g.map (algebraMap K (v.adicCompletion K))))
     (eL : L ≃ₐ[K] AdjoinRoot g)
     (hM : Nonempty (M ≃ₐ[v.adicCompletion K]
       AdjoinRoot (g.map (algebraMap K (v.adicCompletion K)))))
     (m : M) :
     ∃ _ : w.adicCompletion L, True := by
   obtain ⟨f⟩ :=
-    completion_algEquiv_of_adjoinRoot_globalEquiv v w g hg eL hM
+    completion_algEquiv_of_adjoinRoot_globalEquiv_of_localEquiv v w g eL hM
   exact ⟨f m, trivial⟩
 
 end IsDedekindDomain.HeightOneSpectrum
