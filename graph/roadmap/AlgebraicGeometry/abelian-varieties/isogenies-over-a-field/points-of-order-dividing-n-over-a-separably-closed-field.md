@@ -27,10 +27,12 @@ $A[n]$ are the inputs of that covering.
 
 ## Depends on
 
+- [Separably closed field](../../../FieldTheory/extensions-and-closure/separable-extensions-over-separably-closed-field/root-tests-for-separably-closed-fields/splitting-separable-polynomials.md)
 - [Abelian scheme](../abelian-schemes/abelian-scheme.md), for abelian varieties over $k$
 
 ## Proof depends on
 
+- [The structure map of a separable extension of a separably closed field is bijective](../../../FieldTheory/extensions-and-closure/separable-extensions-over-separably-closed-field/root-tests-for-separably-closed-fields/separable-extensions-of-the-base.md)
 - [Multiplication by n is finite, flat and surjective](multiplication-by-n-is-finite-flat-and-surjective.md),
   for $A[n]$ finite and flat over $k$
 - [Étaleness of multiplication by n on an abelian variety](../flatness-and-etaleness-criteria-steps/etale-homomorphisms-of-smooth-groups.md),
