@@ -326,6 +326,29 @@ open CategoryTheory.ConcreteCategory MonoidalClosed Limits
 
 variable {E B : PointedSSet.{u}}
 
+/-- Let `j : W ⟶ X` be a map of simplicial sets and `E` a simplicial set. For
+`n m : SimplexCategoryᵒᵖ`, an `n`-simplex `φ` of the unpointed internal hom `[X, E]`, a morphism
+`f : n ⟶ m`, and `x : W.obj m`, precomposition with `j` satisfies
+`(pre j φ)_m(f, x) = φ_m(f, j.app m x)`. -/
+private lemma pre_app_app_apply {W X : SSet.{u}} (j : W ⟶ X) (E : SSet.{u})
+    {n m : SimplexCategoryᵒᵖ} (φ : ((CategoryTheory.ihom X).obj E).obj n) (f : n ⟶ m)
+    (x : W.obj m) :
+    (((MonoidalClosed.pre j).app E).app n φ).app m f x = φ.app m f (j.app m x) := by
+  have h := congrArg (fun k : W ⊗ (CategoryTheory.ihom X).obj E ⟶ E ↦
+    k.app m (x, ((CategoryTheory.ihom X).obj E).map f φ)) (id_tensor_pre_app_comp_ev j E)
+  -- Evaluation applies a mapping simplex at the identity; simplicial restriction by `f`
+  -- turns that identity component into its `f` component.
+  change (((MonoidalClosed.pre j).app E).app m
+    (((CategoryTheory.ihom X).obj E).map f φ)).app m (𝟙 m) x =
+      (((CategoryTheory.ihom X).obj E).map f φ).app m (𝟙 m) (j.app m x) at h
+  have hn := congrArg (fun ψ : ((CategoryTheory.ihom W).obj E).obj m ↦ ψ.app m (𝟙 m) x)
+    (NatTrans.naturality_apply ((MonoidalClosed.pre j).app E) f φ)
+  have result := hn.symm.trans h
+  -- The simplicial operator on the native internal hom precomposes its simplex index.
+  change (((MonoidalClosed.pre j).app E).app n φ).app m (f ≫ 𝟙 m) x =
+    φ.app m (f ≫ 𝟙 m) (j.app m x) at result
+  simpa only [Category.comp_id] using result
+
 /-- Restriction of an unpointed mapping simplex to the chosen point of its source. -/
 @[simp]
 lemma pre_point_app (X E : PointedSSet.{u}) {n m : SimplexCategoryᵒᵖ}
@@ -333,24 +356,7 @@ lemma pre_point_app (X E : PointedSSet.{u}) {n m : SimplexCategoryᵒᵖ}
     (z : (Δ[0] : SSet.{u}).obj m) :
     (((MonoidalClosed.pre X.hom).app E.right).app n φ).app m f z =
       φ.app m f (X.point m) := by
-  have h := congrArg (fun k : (Δ[0] : SSet.{u}) ⊗
-      (CategoryTheory.ihom X.right).obj E.right ⟶ E.right ↦
-    k.app m (z, ((CategoryTheory.ihom X.right).obj E.right).map f φ))
-      (id_tensor_pre_app_comp_ev X.hom E.right)
-  -- Evaluation applies a mapping simplex at the identity; simplicial restriction by `f`
-  -- turns that identity component into its `f` component.
-  change (((MonoidalClosed.pre X.hom).app E.right).app m
-    (((CategoryTheory.ihom X.right).obj E.right).map f φ)).app m (𝟙 m) z =
-      (((CategoryTheory.ihom X.right).obj E.right).map f φ).app m (𝟙 m)
-        (X.hom.app m z) at h
-  have hn := congrArg (fun ψ : ((CategoryTheory.ihom (Δ[0] : SSet.{u})).obj
-      E.right).obj m ↦ ψ.app m (𝟙 m) z)
-    (NatTrans.naturality_apply ((MonoidalClosed.pre X.hom).app E.right) f φ)
-  have result := hn.symm.trans h
-  -- The simplicial operator on the native internal hom precomposes its simplex index.
-  change (((MonoidalClosed.pre X.hom).app E.right).app n φ).app m (f ≫ 𝟙 m) z =
-    φ.app m (f ≫ 𝟙 m) (X.hom.app m z) at result
-  simpa only [Category.comp_id, hom_app] using result
+  rw [pre_app_app_apply X.hom E.right φ f z, hom_app]
 
 /-- The constant family of maps from the zero-simplex to the chosen point of `E`. -/
 def pointRestriction (E : PointedSSet.{u}) (K : SSet.{u}) :
@@ -450,25 +456,12 @@ lemma pre_right_comp_ι {W X : PointedSSet.{u}} (i : W ⟶ X) (E : PointedSSet.{
   intro φ
   apply Functor.functorHom_ext fun m f ↦ ?_
   ext x
-  have h := congrArg (fun k : W.right ⊗ (CategoryTheory.ihom X.right).obj E.right ⟶
-      E.right ↦ k.app m (x, ((CategoryTheory.ihom X.right).obj E.right).map f φ.1))
-    (MonoidalClosed.id_tensor_pre_app_comp_ev i.right E.right)
-  have hn := congrArg (fun ψ : ((CategoryTheory.ihom W.right).obj E.right).obj m ↦
-    ψ.app m (𝟙 m) x)
-    (NatTrans.naturality_apply ((MonoidalClosed.pre i.right).app E.right) f φ.1)
-  -- The unpointed internal hom is the native functor HomObj; evaluation is application.
-  change (((MonoidalClosed.pre i.right).app E.right).app m
-    (((CategoryTheory.ihom X.right).obj E.right).map f φ.1)).app m (𝟙 m) x =
-      φ.1.app m (f ≫ 𝟙 m) (i.right.app m x) at h
-  -- Its simplicial operators precompose the simplex index.
-  change (((MonoidalClosed.pre i.right).app E.right).app n φ.1).app m (f ≫ 𝟙 m) x =
-    _ at hn
   -- The subcomplex inclusions forget the proofs that the mapping simplices are based.
   change (((MonoidalClosed.pre i).app E).right.app n φ :
     (basedMaps W E).obj n).1.app m f x =
       (((MonoidalClosed.pre i.right).app E.right).app n φ.1).app m f x
   rw [pre_right_app_coe_app_apply]
-  simpa only [Category.comp_id] using (hn.trans h).symm
+  exact (pre_app_app_apply i.right E.right φ.1 f x).symm
 
 end Restriction
 

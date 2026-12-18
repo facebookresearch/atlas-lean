@@ -73,8 +73,6 @@ def equivalenceOrder : ℕ := Fintype.card (equivalenceGroup G beta H gamma)
 
 def contactMultiplicity : ℕ := ∏ i : Fin r, G.order i
 
-theorem equivalenceOrder_pos : 0 < equivalenceOrder G beta H gamma := Fintype.card_pos
-
 theorem contactMultiplicity_pos : 0 < contactMultiplicity G :=
   Finset.prod_pos (fun i _ => G.positive i)
 

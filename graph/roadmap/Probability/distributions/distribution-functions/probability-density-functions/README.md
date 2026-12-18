@@ -31,3 +31,4 @@
 - [Cdf with Density eq](cdf-with-density-eq.md)
 - [Has Deriv At cdf with Density](has-deriv-at-cdf-with-density.md)
 - [Eq with Density deriv cdf](eq-with-density-deriv-cdf.md)
+- [Probability density function of a random variable](pdf.md)

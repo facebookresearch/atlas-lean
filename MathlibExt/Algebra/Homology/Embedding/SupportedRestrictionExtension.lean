@@ -81,7 +81,7 @@ theorem restrictExtendXIsoOfIsStrictlySupported_inv
 
 /-- The supported reconstruction components commute with the differentials. -/
 theorem restrictExtendXIsoOfIsStrictlySupported_comm
-    [K.IsStrictlySupported e] (i j : J) (_hij : d.Rel i j) :
+    [K.IsStrictlySupported e] (i j : J) :
     (restrictExtendXIsoOfIsStrictlySupported K e i).hom ≫ K.d i j =
       (K.stupidTrunc e).d i j ≫
         (restrictExtendXIsoOfIsStrictlySupported K e j).hom := by
@@ -105,7 +105,7 @@ noncomputable def restrictExtendIsoOfIsStrictlySupported
     K.stupidTrunc e ≅ K :=
   Hom.isoOfComponents
     (restrictExtendXIsoOfIsStrictlySupported K e)
-    (restrictExtendXIsoOfIsStrictlySupported_comm K e)
+    (fun i j _ => restrictExtendXIsoOfIsStrictlySupported_comm K e i j)
 
 /-- The forward reconstruction map on every embedding-range component. -/
 theorem restrictExtendIsoOfIsStrictlySupported_hom_f

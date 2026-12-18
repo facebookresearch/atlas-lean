@@ -128,7 +128,7 @@ lemma netPortPower_flipped_secondary_current
 `I2` together, primary variables unchanged, preserves zero
 net instantaneous port power. -/
 lemma netPortPower_eq_zero_polarity_reversed_secondary
-    {n V1 V2 I1 I2 : ℝ} (hn : n ≠ 0)
+    {n V1 V2 I1 I2 : ℝ}
     (hV : V1 = n * V2) (hI : I2 = -(n * I1)) :
     netPortPower V1 I1 (-V2) (-I2) = 0 := by
   unfold netPortPower
