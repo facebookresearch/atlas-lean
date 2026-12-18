@@ -67,6 +67,14 @@ Labels are real numbers in `[0, 1)`, written `Int.fract`, so the distributions a
 two laws it compares; algorithms, their advantage and the polynomial-time reduction from the
 worst-case problem are not formalized.
 
+For `β > 0`, `noise β` is Mathlib's `ProbabilityTheory.gaussianReal 0 (β² / (2π))`, and
+`gaussian E` is the image of Mathlib's `ProbabilityTheory.stdGaussian E` under `y ↦ y / √(2π)`;
+the tests prove both identities. The definitions keep the source's densities `ρ_β / β` and `ρ`,
+which the density of the CLWE distribution is built from. For `β ≤ 0` the density `ρ_β / β` is
+read as `0` (with `x / 0 = 0`, and negative values replaced by `0`), so `noise β`, the CLWE
+distribution and, for `m ≥ 1`, the planted distribution are zero measures; on `E = {0}` the unit
+sphere is empty and `uniformSphere E` is the zero measure.
+
 ## References
 
 * [J. Bruna, O. Regev, M. J. Song and Y. Tang, *Continuous LWE* (§2.1, §2.3, Definitions 2.18
@@ -117,7 +125,7 @@ private theorem lintegral_eq_setLIntegral_tsum {F : ℝ → ℝ≥0∞} (hF : Me
         exact (hF.comp (measurable_id.add_const _)).aemeasurable
 
 variable (E) in
-/-- **Gaussian distribution of covariance `I / (2π)`.** Let $E$ be a finite-dimensional real
+/-- **Gaussian distribution of covariance $I / (2\pi)$.** Let $E$ be a finite-dimensional real
 inner product space with its Lebesgue measure, for example $\mathbb{R}^n$, and let
 $\rho(y) = \exp(-\pi \|y\|^2)$. The Gaussian distribution $D_E$ is the measure on $E$ with
 density $\rho$; on $\mathbb{R}^n$ it is the Gaussian of mean $0$ and covariance $I_n / (2\pi)$.
@@ -128,10 +136,11 @@ $\mathbb{R}^n$. -/
 noncomputable def gaussian : Measure E :=
   volume.withDensity fun y => ENNReal.ofReal (gaussianFunction 1 0 y)
 
-/-- **One-dimensional Gaussian of width `β`.** For a real $\beta$, with
+/-- **One-dimensional Gaussian of width $\beta$.** For a real $\beta$, with
 $\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$, the distribution $D_{\mathbb{R}, \beta}$ is the measure
 on $\mathbb{R}$ with density $\rho_\beta(x) / \beta$; for $\beta > 0$ it is the Gaussian of mean
-$0$ and variance $\beta^2 / (2\pi)$.
+$0$ and variance $\beta^2 / (2\pi)$. For $\beta \le 0$ the density is read as $0$ (with
+$x / 0 = 0$, and negative values replaced by $0$), so $D_{\mathbb{R}, \beta}$ is the zero measure.
 
 Source: introduced here, as the distribution $D_{\mathbb{R}, \beta}$ of [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE* (§2.1)][bruna2020continuous], which is defined there for
@@ -147,7 +156,9 @@ density $\rho_\beta(x) / \beta$. The CLWE distribution $A_{w, \beta, \gamma}$ is
 $(y, z)$ with $z = (\gamma \langle y, w \rangle + e) \bmod 1 \in [0, 1)$, where $(y, e)$ has law
 $D_E \otimes D_{\mathbb{R}, \beta}$: the image of that product measure under
 $(y, e) \mapsto (y, (\gamma \langle y, w \rangle + e) \bmod 1)$, a measure on
-$E \times \mathbb{R}$ that gives no mass outside $E \times [0, 1)$.
+$E \times \mathbb{R}$ that gives no mass outside $E \times [0, 1)$. For $\beta \le 0$, where
+the density $\rho_\beta(x) / \beta$ is read as $0$ and $D_{\mathbb{R}, \beta}$ is the zero measure,
+it is the zero measure.
 
 Source: introduced here, as the CLWE distribution of [J. Bruna, O. Regev, M. J. Song and
 Y. Tang, *Continuous LWE* (Definition 2.18)][bruna2020continuous], which is defined there on
@@ -162,7 +173,9 @@ $\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$, the function on $E \times \mathbb{R}
 $$f(y, z) = \rho(y) \sum_{k \in \mathbb{Z}} \frac{\rho_\beta(z + k - \gamma \langle y, w \rangle)}
 {\beta}$$
 
-for $z \in [0, 1)$, and $f(y, z) = 0$ otherwise, with values in $[0, \infty]$.
+for $z \in [0, 1)$, and $f(y, z) = 0$ otherwise, with values in $[0, \infty]$. For $\beta \le 0$
+each term $\rho_\beta(\cdot) / \beta$ is read as $0$ (with $x / 0 = 0$, and negative values replaced
+by $0$), so $f = 0$.
 
 Source: introduced here, for the density of the CLWE distribution in [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE* (Definition 2.18)][bruna2020continuous], which is given
@@ -188,7 +201,8 @@ variable (E) in
 product space with its Lebesgue measure $\lambda$ and let $S = \{w \in E : \|w\| = 1\}$ be its
 unit sphere. The surface measure $\sigma$ of $S$ gives a measurable set $A \subseteq S$ the mass
 $\dim E \cdot \lambda(\{t a : a \in A, 0 < t < 1\})$. The uniform distribution on $S$ is the
-measure $\sigma / \sigma(S)$, viewed as a measure on $E$.
+measure $\sigma / \sigma(S)$, viewed as a measure on $E$. When $E = \{0\}$ the sphere is empty and
+$\sigma / \sigma(S) = 0 / 0$ is read as the zero measure.
 
 Source: introduced here, for the random hidden direction of [J. Bruna, O. Regev, M. J. Song and
 Y. Tang, *Continuous LWE* (Definition 2.20)][bruna2020continuous], which is uniform on the unit
@@ -204,7 +218,10 @@ density $\rho_\beta(x) / \beta$, and $\sigma$ the uniform distribution on the un
 The planted distribution is the law of the $m$ samples
 $(y_i, (\gamma \langle y_i, w \rangle + e_i) \bmod 1)$, $i < m$, where $w$ has law $\sigma$ and is
 the same for all samples, and the pairs $(y_i, e_i)$ have law $D_E \otimes D_{\mathbb{R}, \beta}$,
-independently of each other and of $w$.
+independently of each other and of $w$. For $\beta \le 0$, where the density
+$\rho_\beta(x) / \beta$ is read as $0$ and $D_{\mathbb{R}, \beta}$ is the zero measure, it is the
+zero measure when $m \ge 1$; when $E = \{0\}$, where $\sigma$ is the zero measure, it is the zero
+measure.
 
 Source: introduced here, as the first distribution of the decision problem
 $\mathrm{CLWE}_{\beta, \gamma}$ of [J. Bruna, O. Regev, M. J. Song and Y. Tang, *Continuous LWE*
@@ -223,7 +240,7 @@ decision problem $\mathrm{CLWE}_{\beta, \gamma}$ with $m$ samples asks to tell t
 planted distribution, $m$ samples $(y_i, (\gamma \langle y_i, w \rangle + e_i) \bmod 1)$ with one
 unit vector $w$, drawn from the uniform distribution on the sphere and shared by all samples,
 independent $y_i$ of law $D_E$ and independent $e_i$ of density $\rho_\beta(x) / \beta$, where
-$\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$.
+$\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$ and $\beta > 0$.
 
 Source: introduced here, as the second distribution of the decision problem
 $\mathrm{CLWE}_{\beta, \gamma}$ of [J. Bruna, O. Regev, M. J. Song and Y. Tang, *Continuous LWE*
@@ -321,8 +338,8 @@ instance isProbabilityMeasure_nullDistribution : IsProbabilityMeasure (nullDistr
 
 /-- **The uniform distribution on the sphere is a probability measure.** Let $E$ be a nonzero
 finite-dimensional real inner product space with its Lebesgue measure and $\sigma$ the surface
-measure of its unit sphere $S$. Then $\sigma(S)$ is positive and finite, so $\sigma / \sigma(S)$,
-viewed as a measure on $E$, is a probability measure.
+measure of its unit sphere $S$. Then $\sigma / \sigma(S)$, viewed as a measure on $E$, is a
+probability measure.
 
 Source: derived here, for the random hidden direction of [J. Bruna, O. Regev, M. J. Song and
 Y. Tang, *Continuous LWE* (Definition 2.20)][bruna2020continuous]. -/
@@ -386,7 +403,8 @@ $$f(y, z) = \rho(y) \sum_{k \in \mathbb{Z}} \frac{\rho_\beta(z + k - \gamma \lan
 {\beta}$$
 
 for $z \in [0, 1)$, and $0$ for other $z$, with respect to the Lebesgue measure on
-$E \times \mathbb{R}$.
+$E \times \mathbb{R}$. For $\beta \le 0$, where $\rho_\beta(x) / \beta$ is read as $0$ (with
+$x / 0 = 0$, and negative values replaced by $0$), both the law and the density are $0$.
 
 Source: derived here, for the density of the CLWE distribution in [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE* (Definition 2.18)][bruna2020continuous], which gives it
@@ -465,7 +483,8 @@ space, let $w \in E$, let $\beta, \gamma$ be real and let $R : E \to E$ be a lin
 $E$. With $\rho(y) = \exp(-\pi \|y\|^2)$ and $\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$, let
 $A_{w, \beta, \gamma}$ be the law of $(y, (\gamma \langle y, w \rangle + e) \bmod 1)$, where
 $(y, e)$ has law $D_E \otimes D_{\mathbb{R}, \beta}$ with $D_E$ of density $\rho$ on $E$ and
-$D_{\mathbb{R}, \beta}$ of density $\rho_\beta(x) / \beta$ on $\mathbb{R}$. Then the image of
+$D_{\mathbb{R}, \beta}$ of density $\rho_\beta(x) / \beta$ on $\mathbb{R}$, read as $0$ for
+$\beta \le 0$, where both laws below are the zero measure. Then the image of
 $A_{w, \beta, \gamma}$ under $(y, z) \mapsto (R y, z)$ is $A_{R w, \beta, \gamma}$.
 
 Source: derived here, for the reduction in the proof of Claim 2.22 of [J. Bruna, O. Regev,
