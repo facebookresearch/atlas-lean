@@ -219,8 +219,7 @@ private lemma winding_bijective : Function.Bijective homologyWinding.hom := by
     abstractWinding.injective sur, sur⟩
 
 /-- **Integral circle homology is measured by winding.** The winding homomorphism from
-$H_1(\mathbb R/\mathbb Z;\mathbb Z)$ to $\mathbb Z$ is an isomorphism whose inverse takes
-$1$ to the class of the positively oriented one-turn loop.
+$H_1(\mathbb R/\mathbb Z;\mathbb Z)$ to $\mathbb Z$ is an isomorphism.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §1.1, Theorem 1.7, pp. 29–30, for the lifted circle loop, and §2.A, Theorem
