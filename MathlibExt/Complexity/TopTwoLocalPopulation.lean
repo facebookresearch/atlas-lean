@@ -13,27 +13,37 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Tactic
 
+/-!
+# Top-two readings on an interior band
+
+Auction reading of `top_two_local_population` (not formalized here). Let a finite positive
+bidder count have probability generating polynomial $P$, and let the bids be iid given the count.
+In the quantile coordinate $u$ of a cutoff bid, the probability that no bid exceeds the cutoff is
+$P(u)$ and the probability that exactly one does is $(1-u)P'(u)$; these are the two readings.
+A rival model may recalibrate $u$ by an unknown differentiable map $f$. The first part of the
+theorem says that agreement of both readings on a nonempty open band forces the two count
+polynomials to coincide and $f$ to be the identity on the band. The second part shows that once
+empty auctions are allowed this fails: independent no-shows among $d \ge 2$ potential bidders give
+the same two readings as an affine recalibration of the rival bid scale, with an arbitrarily small
+probability of an empty auction.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Set Polynomial Filter Topology
 
-/-- **An interior band of top-two bid readings identifies a random bidder population.**
-Let the finite positive bidder count have probability polynomial $P$. Conditional on
-this count the bids are iid. In the quantile coordinate $u$ of a bid, the probability
-of no exceedance is $P(u)$, and that of exactly one is $(1-u)P'(u)$. A second proposed
-bid law may recalibrate $u$ by an unknown differentiable map $f$; neither endpoint
-of its bid scale is observed. On *any* nonempty open interior band, agreement of both
-readings forces the count polynomials to be identical and the bid scales to agree there.
-For the proof it suffices that the polynomials vanish at zero, are positive between
-zero and one, and the rival derivative does not vanish on the observed quantiles.
-If auctions with no bids are allowed, this fails even for an entire continuum of
-cutoffs: thinning each of a fixed number of potential bidders gives exactly the same
-two readings as raising the rival bid CDF by the corresponding affine recalibration.
-The probability of an empty auction can be arbitrarily small and still hide the shift.
+/-- **Two polynomial readings on an interior band determine the polynomial and the map.**
+Let $P, Q$ be real polynomials with $P(0) = Q(0) = 0$ and $P, Q > 0$ on $(0,1)$. Let $a < b$ with
+$(a,b) \subseteq (0,1)$, and let $f : \mathbb{R} \to \mathbb{R}$ be differentiable on $(a,b)$ with
+$f(x) \in (0,1)$ and $Q'(f(x)) \neq 0$ for every $x \in (a,b)$. If $P(x) = Q(f(x))$ and
+$(1-x)P'(x) = (1-f(x))Q'(f(x))$ for every $x \in (a,b)$, then $P = Q$ and $f(x) = x$ on $(a,b)$.
+Moreover, for every integer $d \ge 2$ and every $\varepsilon > 0$ there is $c \in (0,1)$ such
+that, with $L(x) = 1 - c + cx$, $P = L^d$ and $Q = X^d$: $0 < P(0) < \varepsilon$, $P \neq Q$, and
+for every $x \in (0,1)$, $x < L(x) < 1$, $P(x) = Q(L(x))$ and $(1-x)P'(x) = (1-L(x))Q'(L(x))$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies iid bid draws at a given count.
-Identification on a band and the empty-auction ambiguity are proved here. -/
+May 2021 arXiv edition, Definition 8.1, p. 207, for iid draws, the setting of the auction reading
+in the module docstring. The identification and the construction are derived here. -/
 theorem top_two_local_population :
     let read := fun (P : ℝ[X]) (x : ℝ) => (P.eval x,(1-x)*P.derivative.eval x)
     (∀ (P Q : ℝ[X]) (a b : ℝ) (f : ℝ → ℝ),a<b → Ioo a b⊆Ioo (0:ℝ) 1 →
