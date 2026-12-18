@@ -1,6 +1,6 @@
 # Strong Markov property of elastic Brownian motion
 
-Fix $\kappa>0$ and an [elastic Brownian motion](elastic-brownian-motion-on-a-half-line.md) $(Z_t)_{t\geq0}$ with parameter $\kappa$ and cemetery point $\dagger$.
+Fix $\kappa>0$ and, for each $x\ge0$, the [elastic Brownian motion](elastic-brownian-motion-on-a-half-line.md) $(Z_t)_{t\geq0}$ with parameter $\kappa$ started at $x$ and cemetery point $\dagger$.
 
 The process $Z$ is a strong Markov process on $[0,\infty)\cup\{\dagger\}$.
 

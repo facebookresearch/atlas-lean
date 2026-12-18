@@ -5,4 +5,4 @@ Diffusion across a semi-permeable barrier, represented by the snapping out Brown
 - [Elastic Brownian motion on a half-line](elastic-brownian-motion-on-a-half-line.md)
 - [Strong Markov property of elastic Brownian motion](elastic-brownian-motion-strong-markov-property.md)
 - [Snapping out Brownian motion](snapping-out-brownian-motion.md)
-- [Resolvent characterization of snapping out Brownian motion](snapping-out-brownian-motion-resolvent-characterization.md)
+- [Resolvent equation and interface conditions of snapping out Brownian motion](snapping-out-brownian-motion-resolvent-characterization.md)
