@@ -14,3 +14,5 @@ Bisimulations between Kripke models and the modal formulas they preserve, van Be
 - [Weak Hennessy–Milner logic](weak-hennessy-milner-logic/README.md)
 - [Van Benthem's characterization theorem](van-benthem-characterisation.md)
 - [Coalgebraic semantics](coalgebraic-semantics/README.md)
+- [Otto's capture of bisimulation-invariant PTIME](otto-bisimulation-invariant-ptime.md)
+- [Rosen's van Benthem theorem over finite structures](rosen-van-benthem-finite.md)

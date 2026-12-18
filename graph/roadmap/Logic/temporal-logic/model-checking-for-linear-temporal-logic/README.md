@@ -85,6 +85,11 @@
 - [Initial](initial.md)
 - [Advance](advance-2.md)
 - [Runs](runs.md)
+- [Infinite-state and parameterized verification](infinite-state-and-parameterized-verification/README.md)
+- [Probabilistic model checking of Markov chains](probabilistic-model-checking-of-markov-chains/README.md)
+- [Reactive synthesis from temporal specifications](reactive-synthesis-from-temporal-specifications/README.md)
+- [State-space reduction and abstraction](state-space-reduction-and-abstraction/README.md)
+- [Lichtenstein–Pnueli LTL model checking linear in the program](lichtenstein-pnueli-linear-in-program.md)
 
 ## Related topics
 

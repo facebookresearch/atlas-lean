@@ -24,3 +24,6 @@
 - [Finite-state CTL model checking by structural recursion](sat.md)
 - [Correctness of the CTL model checker](mem-sat.md)
 - [The CTL model checker as a Boolean decision procedure](check.md)
+- [Real-time temporal logics](real-time-temporal-logics/README.md)
+- [Emerson–Jutla: $\mathrm{CTL}^*$ satisfiability is 2EXPTIME-complete](emerson-jutla-ctl-star-satisfiability.md)
+- [Alur–Henzinger–Kupferman alternating-time temporal logic](alur-henzinger-kupferman-atl.md)

@@ -12,3 +12,5 @@ Logical characterizations of complexity classes on finite structures: Fagin's th
 - [Strict expressive gain from one witnessed symmetric choice](one-witnessed-choice-expressive-gain.md)
 - [First-order projections](first-order-projections/README.md)
 - [Is there a logic capturing PTIME?](is-there-a-logic-capturing-ptime.md)
+- [First-order model checking on sparse classes](first-order-model-checking-on-sparse-classes/README.md)
+- [Fixed-point logics and capturing results](fixed-point-logics-and-capturing-results/README.md)

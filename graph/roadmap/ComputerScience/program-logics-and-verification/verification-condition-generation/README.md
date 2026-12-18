@@ -47,3 +47,4 @@ A binary search over arrays is verified through the verification conditions gene
 - [Command](command.md)
 - [Outcome](outcome.md)
 - [Execution Semantics](execution-semantics.md)
+- [Müller-Olm–Seidl computation of polynomial invariants](muller-olm-seidl-polynomial-invariants.md)

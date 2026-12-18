@@ -49,3 +49,7 @@
 - [Denote mu](denote-mu.md)
 - [Denote nu](denote-nu.md)
 - [Disjunctive modal automata](disjunctive-modal-automata/README.md)
+- [Kozen's finite model property for the modal μ-calculus](kozen-mu-calculus-finite-model-property.md)
+- [Emerson–Jutla–Sistla: μ-calculus model checking in NP ∩ coNP](emerson-jutla-sistla-mu-calculus-np-conp.md)
+- [Bradfield's strictness of the μ-calculus alternation hierarchy](bradfield-alternation-hierarchy-strict.md)
+- [Dam's translation of CTL* into the modal μ-calculus](dam-ctl-star-in-mu-calculus.md)
