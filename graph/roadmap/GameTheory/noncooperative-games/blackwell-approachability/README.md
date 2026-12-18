@@ -13,7 +13,7 @@ In a repeated game with vector payoffs, a closed convex set is approachable when
 ## Vector-payoff games
 
 - [Expected vector payoff of a mixed action](mixed-payoff.md)
-- [Bound on expected vector payoffs](norm-mixed-payoff-le.md)
+- [Norm bound for a finite convex combination of vectors](norm-mixed-payoff-le.md)
 - [Blackwell's half-space step](exists-inner-sub-nonpos-of-enforceable.md)
 - [Running sums of the expected payoffs of a strategy](strategy-sums.md)
 - [Stage payoffs of a strategy](strategy-payoffs.md)

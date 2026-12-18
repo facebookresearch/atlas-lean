@@ -57,9 +57,8 @@ trajectory, and the hypotheses on the initial state are listed with each.
   `E(0) + I(0) > 0`, then `S_∞ ≤ γ_max / β_min`.
 * `exists_tendsto_of_mem_admissibleSet`: from every state of `𝒜` with `E + I > 0`, some admissible
   input keeps a trajectory in `𝕏` forever with `E, I → 0` and `lim S ≤ γ_max / β_min`.
-* `IsSolution.exists_exp_decay_of_mem_box`, `IsSolution.limit_le_of_mem_box`: from `𝕏_M`, under
-  every admissible input, `E + I ≤ C e^{-κ t}` with constants `C` and `κ > 0` depending on the
-  trajectory, and `lim S ≤ γ_nom / β_nom`.
+* `IsSolution.exists_exp_decay_of_mem_box`: from `𝕏_M`, under every admissible input,
+  `E + I ≤ C e^{-κ t}` with constants `C` and `κ > 0` depending on the trajectory.
 * `IsSolution.exposed_infected_ge`: from nonnegative initial proportions,
   `E(t) ≥ E(0) e^{-η t}` and `I(t) ≥ I(0) e^{-γ_max t}`.
 * `isLeast_stageCost`: under `Params.Valid` and for `λ ≤ 1`, the least stage cost over the input
@@ -766,16 +765,6 @@ theorem exists_tendsto_of_mem_admissibleSet (hp : p.Valid) {x : ℝ × ℝ × �
   obtain ⟨Sinf, hl, -, hE, hI⟩ := h.tendsto hp hu hS0 hE0 hI0 hsum
   exact ⟨β, γ, S, E, I, hu, h, rfl, hX,
     ⟨Sinf, hl, h.limit_le_of_pos hp hu hS0 hE0 hI0 hsum hpos hl⟩, hE, hI⟩
-
-/-- **Terminal susceptible level in the box.** Under `Params.Valid`, for every admissible input
-and every trajectory with `(S(0), E(0), I(0)) ∈ 𝕏_M`, if `S(t) → S_∞` then
-`S_∞ ≤ γ_nom / β_nom`.
-Source: Esterhuizen, Sauerteig, Streif and Worthmann (2024), arXiv:2403.09151v2, Section 2.2,
-Lemma 1, assertion 2 (the bound on `lim x₁`). -/
-theorem IsSolution.limit_le_of_mem_box (hp : p.Valid) (hu : IsAdmissible p β γ)
-    (h : IsSolution p β γ S E I) (hx : (S 0, E 0, I 0) ∈ box p) {Sinf : ℝ}
-    (hlim : Tendsto S atTop (𝓝 Sinf)) : Sinf ≤ p.gammaNom / p.betaNom :=
-  le_of_tendsto hlim (eventually_atTop.2 ⟨0, fun _ ht => (h.mem_box hp hu hx ht).2.1⟩)
 
 private theorem IsSolution.int_infected (hp : p.Valid) (hu : IsAdmissible p β γ)
     (h : IsSolution p β γ S E I) (T : ℝ) :

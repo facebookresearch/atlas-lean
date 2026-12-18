@@ -33,7 +33,7 @@
 ## The admissible set and the box
 
 - [Eradication from the admissible set](exists-tendsto-of-mem-admissible-set.md)
-- [Terminal susceptible level in the box](limit-le-of-mem-box.md)
+- [Upper bounds are preserved in the limit along a non-trivial filter](limit-le-of-mem-box.md)
 - [Exponential decay in the box](exists-exp-decay-of-mem-box.md)
 
 ## Exponential lower bounds

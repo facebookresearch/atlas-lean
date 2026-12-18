@@ -39,9 +39,8 @@ an active index, then strictly improve that function.
 * `lovoMax_eventuallyEq_of_activeMax_eq`, `contDiffAt_lovoMax_of_activeMax_eq`: where the active
   index is unique and the functions are continuous, the upper envelope agrees near `x` with the
   active function, so it is as smooth there as that function.
-* `lovoMax_lt_of_mem_activeMax`, `IsTwoStepAscent.strictMono`: a step that strictly improves an
-  active function strictly improves the upper envelope, so the two-step scheme increases it
-  strictly.
+* `lovoMax_lt_of_mem_activeMax`: a step that strictly improves an active function strictly improves
+  the upper envelope.
 * `lovoMin_armijo`, `lovoMin_lt_of_armijo`: an Armijo step (`ArmijoCondition`) for an active
   function satisfies the sufficient-decrease test for the lower envelope, and along a descent
   direction it decreases the envelope strictly.
@@ -439,17 +438,6 @@ section "Results and Discussion", subsection "Convergent LOVO algorithms for pro
 Figure 1(c). -/
 def IsTwoStepAscent (f : ι → E → ℝ) (x : ℕ → E) (ν : ℕ → ι) : Prop :=
   ∀ k, ν k ∈ activeMax f (x k) ∧ f (ν k) (x k) < f (ν k) (x (k + 1))
-
-/-- **The two-step scheme strictly increases the objective.** Along a two-step ascent the upper
-envelope $k \mapsto \max_i f_i(x_k)$ is strictly increasing.
-
-Source: L. Martínez, R. Andreani and J. M. Martínez, "Convergent algorithms for protein
-structural alignment", BMC Bioinformatics 8 (2007), article 306, doi:10.1186/1471-2105-8-306,
-section "Results and Discussion", subsection "Convergent LOVO algorithms for protein alignment" and
-Figure 1(c). -/
-theorem IsTwoStepAscent.strictMono {f : ι → E → ℝ} {x : ℕ → E} {ν : ℕ → ι}
-    (h : IsTwoStepAscent f x ν) : StrictMono fun k => lovoMax f (x k) :=
-  strictMono_nat_of_lt_succ fun k => lovoMax_lt_of_mem_activeMax (h k).1 (h k).2
 
 end Ascent
 

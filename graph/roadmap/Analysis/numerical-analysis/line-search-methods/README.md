@@ -32,7 +32,7 @@ A line search method for minimising a smooth function iterates $x_{k+1} = x_k + 
 
 - [Two-step ascent](is-two-step-ascent.md)
 
-- [The two-step scheme strictly increases the objective](strict-mono.md)
+- [A sequence with $f(n) < f(n + 1)$ for every $n$ is strictly monotone](strict-mono.md)
 
 - [Active indices of the upper envelope](active-max.md)
 
