@@ -91,14 +91,16 @@ theorem exists_chart_pieces [∀ i, TopologicalSpace (V i)] [TopologicalSpace X]
   · exact eq_univ_of_univ_subset (hV.ge.trans (iUnion_mono hi))
 
 /-- **Compact-set induction from single charts.** Let a compact set $K$ in a Hausdorff space
-be covered by chart images. Suppose a property holds for the empty set and for every compact
-subset of $K$ in one chart. Suppose also that for compact $A,B\subseteq K$ it passes from
-$A,B,A\cap B$ to $A\cup B$. Then it holds for $K$. The property need not be hereditary, nor
-need an intersection of chart images itself be a chart image.
+$X$ be covered by the images of open embeddings $e_i:E_i\to X$. Suppose a property holds for
+the empty set and for every compact subset of $K$ in one chart. Suppose also that for compact
+$A,B\subseteq K$ it passes from $A,B,A\cap B$ to $A\cup B$. Then it holds for $K$. The property
+need not be hereditary, nor need an intersection of chart images itself be a chart image.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.3, proof of Lemma 3.27, step (2), p. 237. The predicate form isolates the
-induction used there from its local-homology hypotheses. -/
+online edition, §3.3, proof of Lemma 3.27, step (2), p. 237, for compact subsets of a manifold
+covered by open copies of $\mathbb{R}^n$. The form for a prescribed family of open embeddings
+into a Hausdorff space is derived here; the predicate form isolates the induction used there
+from its local-homology hypotheses. -/
 theorem of_chart_images [∀ i, TopologicalSpace (V i)] [TopologicalSpace X] [T2Space X]
     {K : Set X} (hK : IsCompact K) (e : (i : ι) → V i → X) (he : ∀ i, IsOpenEmbedding (e i))
     (hcov : K ⊆ ⋃ i, range (e i)) (P : Set X → Prop) (h₀ : P ∅)
