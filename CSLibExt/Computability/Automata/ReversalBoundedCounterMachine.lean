@@ -26,8 +26,8 @@ input head and whether each counter is zero; it moves to a new state, keeps the 
 or moves it one cell to the right, and adds $-1$, $0$ or $+1$ to each counter, never decrementing a
 counter that is zero. A word is accepted when, from the initial state with all counters zero, the
 machine can reach an accepting state with only the end-marker left to read. A machine is
-$l$-reversal-bounded when, in every accepting computation, each counter alternates between
-increasing and decreasing at most $l$ times. These machines define the language classes
+$l$-reversal-bounded when, along every accepting computation, no counter changes direction (from
+increasing to decreasing, or back) more than $l$ times. These machines define the language classes
 $\mathrm{NCM}(k, l)$, $\mathrm{DCM}(k, l)$, $\mathrm{NCM}$, $\mathrm{DCM}$ and $\mathrm{NCA}$, and a
 counter making $l$ reversals can be replaced by $\lceil (l+1)/2 \rceil$ counters making one reversal
 each.
@@ -42,8 +42,8 @@ each.
   `Acceptor`.
 * `OneWayCounterMachine.IsAcceptingComputation`: accepting computations, as lists of
   configurations.
-* `Cslib.Automata.reversalCount`: the number of switches between increasing and decreasing in a
-  finite sequence.
+* `Cslib.Automata.reversalCount`: how often a finite sequence turns from increasing to decreasing
+  or back.
 * `OneWayCounterMachine.IsDeterministic`, `OneWayCounterMachine.IsReversalBounded`,
   `OneWayCounterMachine.IsRealTime`: deterministic, $l$-reversal-bounded and real-time machines.
 * `Cslib.Automata.NCM`, `Cslib.Automata.DCM`, `Cslib.Automata.NCMUnion`,
@@ -142,7 +142,7 @@ the counter values $c = (c_i)_{i \in \iota}$, natural numbers.
 
 Source: introduced here, for the configurations of [J. Eremondi, O. H. Ibarra and I. McQuillan,
 *On the Density of Context-Free and Counter Languages* (§2, p. 4)][eremondi2019density], which are
-written there as $(q, w, c_1, \dots, c_k)$ with $w$ the part of the input still to be read. -/
+written there as $(q, w\lhd, c_1, \dots, c_k)$, with $w$ the part of the input still to be read. -/
 structure Config (ι Q α : Type*) where
   /-- The current state. -/
   state : Q
@@ -154,11 +154,12 @@ structure Config (ι Q α : Type*) where
 /-- **One step of a one-way counter machine.** Let $M$ be a one-way counter machine with counters
 named by the elements of $\iota$ and transition relation $\delta$. Write a configuration as
 $(q, u, c)$: the state $q$, the list $u$ of tape symbols still to be read and the counter values
-$c = (c_i)_{i \in \iota}$. A configuration
-$(q, a t, c)$, with the tape symbol $a$ under the input head followed by the list $t$, steps to
-$(p, t', c')$ when $(p, d, e) \in \delta(q, a, z)$ for the zero-test vector $z$ with $z_i = 0$ if
-$c_i = 0$ and $z_i = 1$ otherwise, where $t' = a t$ if $d = \mathrm{S}$ and $t' = t$ if
-$d = \mathrm{R}$, and $c'_i = c_i + e_i$ for every counter $i$. There are no other steps; in
+$c = (c_i)_{i \in \iota}$. A configuration $(q, a t, c)$, with the tape symbol $a$ under the input
+head followed by the list $t$, steps to $(p, t', c')$ when $\delta(q, a, z)$ contains a transition
+$(p, d, e)$, with next state $p$, head move $d$ and increment vector $e$, for the zero-test vector
+$z$ with $z_i = 0$ if $c_i = 0$ and $z_i = 1$ otherwise; here $t' = a t$ if $d$ is the move
+$\mathrm{S}$ (keep the input head in place) and $t' = t$ if $d$ is the move $\mathrm{R}$ (move it
+one cell to the right), and $c'_i = c_i + e_i$ for every counter $i$. There are no other steps; in
 particular a configuration with no tape left has none.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
@@ -180,7 +181,7 @@ $q_0$ and accepting states $F$ accepts a word $w = a_1 \cdots a_n$ over $\alpha$
 configuration $(q_0, a_1 \cdots a_n \lhd, 0)$, which has the input followed by the right
 end-marker $\lhd$ left to read and all counters zero, it can reach in zero or more steps a
 configuration $(q, \lhd, c)$ with $q \in F$: an accepting state with only the end-marker left to
-read and any counter values $c$. The language $L(M)$ of $M$ is the set of the words it accepts.
+read and any counter values $c$. The language $L(M)$ of $M$ consists of the words it accepts.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density]. -/
@@ -224,11 +225,11 @@ theorem accepts_iff_exists_isAcceptingComputation {M : OneWayCounterMachine ι Q
 end OneWayCounterMachine
 
 /-- **Reversal count of a finite sequence.** For a finite sequence $v_0, v_1, \dots, v_n$ in a
-linearly ordered set (possibly empty), let $s_j$, for $j < n$, be $+1$ if $v_j < v_{j+1}$, $-1$ if
+linearly ordered set, let $s_j$, for $j < n$, be $+1$ if $v_j < v_{j+1}$, $-1$ if
 $v_j > v_{j+1}$ and $0$ if $v_j = v_{j+1}$. The reversal count is the number of sign variations of
 $s_0, \dots, s_{n-1}$: the number of adjacent pairs of opposite signs once the zero entries are
 removed, that is, the number of times the sequence switches between increasing and decreasing. It
-is $0$ when fewer than two of the $s_j$ are nonzero.
+is $0$ when fewer than two of the $s_j$ are nonzero, and $0$ for the empty sequence.
 
 Source: introduced here, for the alternations of a counter between increasing and decreasing in
 [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter Languages*
@@ -540,8 +541,8 @@ private theorem exists_unimodal_of_phase {γ : Type*} {R : γ → γ → Prop} (
 
 -- Let `R` be a step relation and `P` a phase of its states that is entered only from itself, is
 -- never re-entered once left, inside which steps do not lower the value `f`, and outside which
--- steps do not raise it. Then along every `R`-chain the values of `f` switch between increasing and
--- decreasing at most once.
+-- steps do not raise it. Then along every `R`-chain the values of `f` change direction at most
+-- once.
 theorem reversalCount_map_le_one_of_phase {γ : Type*} {R : γ → γ → Prop} (P : γ → Prop)
     (f : γ → β) (h₁ : ∀ ⦃x y⦄, R x y → P y → P x ∧ f x ≤ f y)
     (h₂ : ∀ ⦃x y⦄, R x y → ¬ P y → f y ≤ f x) (h₃ : ∀ ⦃x y⦄, R x y → ¬ P x → ¬ P y)
@@ -559,11 +560,11 @@ namespace OneWayCounterMachine
 variable {ι Q α : Type*}
 
 /-- **Reversal-bounded counter machine.** For a natural number $l$, a one-way counter machine $M$
-is $l$-reversal-bounded when, in every accepting computation $C_0, \dots, C_n$ of $M$ on every
-input word, the value of each counter alternates between increasing and decreasing at most $l$
-times: for each counter $i$, the sequence of its values in $C_0, \dots, C_n$ has at most $l$
-switches between increasing and decreasing (its reversal count), where steps that leave the counter
-unchanged are ignored. Computations that do not accept are not constrained.
+is $l$-reversal-bounded when, along every accepting computation $C_0, \dots, C_n$ of $M$ on every
+input word, every counter changes direction at most $l$ times: for each counter $i$, the reversal
+count of the sequence of its values in $C_0, \dots, C_n$ (the number of times it turns from
+increasing to decreasing or back, once steps that leave the counter unchanged are dropped) is at
+most $l$. Computations that do not accept are not constrained.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density]. -/
@@ -586,7 +587,8 @@ def IsDeterministic (M : OneWayCounterMachine ι Q α) : Prop :=
 real-time when every transition moves the input head right: for every state $q$, tape symbol $a$
 (an input letter or the right end-marker) and zero-test vector $z$ (which counters are zero), every
 transition $(p, d, e) \in \delta(q, a, z)$, with next state $p$, head move $d$ and counter
-increments $e$, has $d = \mathrm{R}$.
+increments $e$, has $d = \mathrm{R}$, the move of the input head one cell to the right (rather than
+$\mathrm{S}$, which keeps it in place).
 
 Source: introduced here. -/
 def IsRealTime (M : OneWayCounterMachine ι Q α) : Prop :=
@@ -596,8 +598,8 @@ end OneWayCounterMachine
 
 /-- **The class $\mathrm{NCM}(k, l)$.** For natural numbers $k$ and $l$ and an input alphabet
 $\alpha$, $\mathrm{NCM}(k, l)$ is the set of the languages $L(M)$ over $\alpha$ of the
-$l$-reversal-bounded one-way $k$-counter machines $M$ with a finite set of states, where $L(M)$ is
-the set of the words that $M$ accepts. The machines may be nondeterministic.
+$l$-reversal-bounded one-way $k$-counter machines $M$ with a finite set of states, where $L(M)$
+consists of the words that $M$ accepts. The machines may be nondeterministic.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density], where the input alphabet is finite. -/
@@ -608,7 +610,7 @@ def NCM (α : Type*) (k l : ℕ) : Set (Language α) :=
 /-- **The class $\mathrm{DCM}(k, l)$.** For natural numbers $k$ and $l$ and an input alphabet
 $\alpha$, $\mathrm{DCM}(k, l)$ is the set of the languages $L(M)$ over $\alpha$ of the
 deterministic $l$-reversal-bounded one-way $k$-counter machines $M$ with a finite set of states,
-where $L(M)$ is the set of the words that $M$ accepts and a deterministic machine has at most one
+where $L(M)$ consists of the words that $M$ accepts and a deterministic machine has at most one
 transition for each state, tape symbol and zero-test vector.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
@@ -639,7 +641,7 @@ def DCMUnion (α : Type*) : Set (Language α) :=
 
 /-- **The class $\mathrm{NCA}$.** For an input alphabet $\alpha$, $\mathrm{NCA}$ is the set of the
 languages $L(M)$ over $\alpha$ of the one-way $1$-counter machines $M$ with a finite set of states,
-with no bound on the reversals of the counter, where $L(M)$ is the set of the words that $M$
+with no bound on the reversals of the counter, where $L(M)$ consists of the words that $M$
 accepts. The machines may be nondeterministic.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
@@ -890,8 +892,7 @@ private theorem IsDeterministic.oneReversal {M : OneWayCounterMachine ι Q α}
   have he : e' = e'₂ := funext fun x => congrFun (hi x.1).2 x.2
   rw [hph, he]
 
--- Each simulating counter switches between increasing and decreasing at most once, along every
--- computation.
+-- Each simulating counter changes direction at most once, along every computation.
 private theorem isReversalBounded_oneReversal (M : OneWayCounterMachine ι Q α) (n : ℕ) :
     (M.oneReversal n).IsReversalBounded 1 := by
   rintro w cs ⟨-, hchain, -⟩ ⟨i, t⟩
@@ -1204,9 +1205,9 @@ $1$-reversal-bounded one-way counter machine with $k (\lfloor l/2 \rfloor + 1)$ 
 finite set of states.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
-Languages* (§2, p. 4)][eremondi2019density], which states that a counter making $l \ge 1$
-reversals can be simulated by $\lceil (l+1)/2 \rceil$ counters making one reversal each; the proof
-is derived here. -/
+Languages* (§2, p. 4)][eremondi2019density], which states that $\lceil (l+1)/2 \rceil$ counters
+with one reversal each can simulate one counter with $l \ge 1$ reversals; the proof is derived
+here. -/
 theorem NCM_subset_NCM_mul (α : Type*) (k l : ℕ) : NCM α k l ⊆ NCM α (k * (l / 2 + 1)) 1 := by
   rintro L ⟨Q, hQ, M, hM, rfl⟩
   refine ⟨Q × (Fin k → Fin (l / 2 + 1) × Bool), inferInstance,
@@ -1227,9 +1228,9 @@ $k (\lfloor l/2 \rfloor + 1)$ counters and a finite set of states.
 
 Source: [J. Eremondi, O. H. Ibarra and I. McQuillan, *On the Density of Context-Free and Counter
 Languages* (§2, p. 4)][eremondi2019density], which states
-$\mathrm{DCM}(1, l) \subseteq \mathrm{DCM}(\lceil (l+1)/2 \rceil, 1)$ for $l \ge 1$ and that
-undecidability results for machines with $k$ counters making $l$ reversals carry over to machines
-with $k \lceil (l+1)/2 \rceil$ counters making one reversal; the proof is derived here. -/
+$\mathrm{DCM}(1, l) \subseteq \mathrm{DCM}(\lceil (l+1)/2 \rceil, 1)$ for $l \ge 1$, and that
+undecidability transfers from $k$ counters with $l$ reversals each to $k \lceil (l+1)/2 \rceil$
+counters with one reversal each; the proof is derived here. -/
 theorem DCM_subset_DCM_mul (α : Type*) (k l : ℕ) : DCM α k l ⊆ DCM α (k * (l / 2 + 1)) 1 := by
   rintro L ⟨Q, hQ, M, hdet, hM, rfl⟩
   refine ⟨Q × (Fin k → Fin (l / 2 + 1) × Bool), inferInstance,
