@@ -25,13 +25,16 @@ satisfy $F_{n+2}=F_{n+1}+F_n$. Capacity, the limiting base-two logarithm of this
 symbol, is $\log_2((1+\sqrt5)/2)$ bits per channel use.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003).
+University Press (2003), §17.1 (Example 17.1), §17.2 ((17.10)) and §17.3 (Figure 17.5(a),
+(17.11)–(17.12)), counts the admissible words by Fibonacci numbers and gives the capacity as the
+base-two logarithm of the golden ratio.
 
 Source: R. Tonelli, *Fibonacci-like sequences and shift spaces in symbolic dynamics*,
 arXiv:0708.4370v1 (2007), §III.A, Lemma 1 and (6), and §V, (15)–(17), gives the Fibonacci word
 count and the logarithm of its growth rate. Here Fibonacci indexing starts at 0 and the
-logarithm is base two. <https://arxiv.org/pdf/0708.4370> The statement and proof here are this
-formalization's own. -/
+logarithm is base two. <https://arxiv.org/pdf/0708.4370> The bounds
+$\varphi^n\le F_{n+2}\le\varphi^{n+1}$, with $\varphi=(1+\sqrt5)/2$, used to prove the limit
+are derived here. -/
 public theorem golden_mean_channel_capacity :
     let count := fun n => (univ.filter fun w : Fin n → Bool =>
       (List.ofFn w).IsChain (fun a b => ¬(a = true ∧ b = true))).card
