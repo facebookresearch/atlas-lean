@@ -40,8 +40,7 @@ example : (F 12 * F 6 + 3 * F 4 * F 2) / (L 4 ^ 2 + 5 * F 2 ^ 2) ^ 3 +
 example : ∑' n : ℕ, (4 * L (6 * (n + 1)) - 3 * L (2 * (n + 1))) /
     (L (2 * (n + 1)) ^ 2 - 5) ^ 3 = 1 := by
   have ho : Odd (1 : ℕ) := by decide
-  have h := (tsum_lucasPoly_odd_pow_even_index (k := 1) (by norm_num : 0 < (1 : ℝ))
-    (by decide) 1).1 ho
+  have h := (tsum_lucasPoly_odd_pow_even_index (k := 1) (by norm_num : 0 < (1 : ℝ)) 1).1 ho
   have hindex (n : ℕ) : 2 * (n + 1) * 3 = 6 * (n + 1) := by omega
   norm_num [ho, Finset.sum_range_succ, generalizedFibonacciPolynomial_add_two, map_ofNat, hindex,
     mul_comm (L _) (4 : ℝ), ← sub_eq_add_neg] at h ⊢
@@ -49,8 +48,8 @@ example : ∑' n : ℕ, (4 * L (6 * (n + 1)) - 3 * L (2 * (n + 1))) /
 
 example : ∑' n : ℕ, (8 * F (6 * (n + 2)) + 3 * F (2 * (n + 2))) /
     (L (2 * (n + 2)) ^ 2 + 5) ^ 3 = 74 / 9261 := by
-  have h := (tsum_lucasPoly_odd_pow_even_index (k := 2) (by norm_num : 0 < (1 : ℝ))
-    (by decide) 1).2 (by decide)
+  have h := (tsum_lucasPoly_odd_pow_even_index (k := 2) (by norm_num : 0 < (1 : ℝ)) 1).2
+    (by decide)
   have he : ¬ Odd (2 : ℕ) := by decide
   have hindex (n : ℕ) : 2 * (n + 2) * 3 = 6 * (n + 2) := by omega
   rw [show Finset.Icc 1 2 = ({1, 2} : Finset ℕ) by decide, Finset.sum_pair (by decide)] at h
