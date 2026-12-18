@@ -39,7 +39,6 @@ No new definitions or results are introduced here.
 /-- Minimisation with numbers: `G(1 / 2) = 5 ≥ 2 = G(2)`. -/
 example : (2 : ℝ) * 1 ≤ (1 / 2) * 1 + (2 - 1 / 2) * 3 :=
   EarthScience.gibbs_min_two_phase (by norm_num) (by norm_num) (by norm_num)
-    (by norm_num)
 
 /-- Strict version with numbers: `2 < 5`. -/
 example : (2 : ℝ) * 1 < (1 / 2) * 1 + (2 - 1 / 2) * 3 :=

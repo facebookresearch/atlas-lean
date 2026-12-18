@@ -92,18 +92,22 @@ private theorem weighted_range_le (A : M[m,n]) (w : Fin n → ℝ) :
   exact Submodule.sum_mem _ fun i _ =>
     Submodule.smul_mem _ _ (LinearMap.mem_range_self _ _)
 
+/-- Each right singular vector `v A i` is mapped to zero by `A` or is orthogonal to its kernel. -/
+private theorem lin_singular_eq_zero_or_mem_ker_orthogonal (A : M[m,n]) (i : Fin n) :
+    lin A (v A i) = 0 ∨ v A i ∈ (lin A).kerᗮ := by
+  by_cases hi : σ A i = 0
+  · exact Or.inl (norm_eq_zero.mp ((norm_singular_image A i).trans hi))
+  · refine Or.inr (((lin A).ker.mem_orthogonal' _).mpr fun x hx => ?_)
+    simpa [LinearMap.mem_ker.mp hx, hi] using singular_inner A i x
+
 private theorem le_weighted_ker (A : M[m,n]) (w : Fin n → ℝ) :
     (lin A).ker ≤ (weighted A w).ker := by
   intro x hx
   rw [LinearMap.mem_ker, weighted_apply]
   refine Finset.sum_eq_zero fun i _ => ?_
-  have hi := singular_inner A i x
-  rw [LinearMap.mem_ker.mp hx, inner_zero_right, zero_eq_mul] at hi
-  rcases hi with hi | hi
-  · have hz : σ A i = 0 := sq_eq_zero_iff.mp hi
-    have hin : lin A (v A i) = 0 := norm_eq_zero.mp ((norm_singular_image A i).trans hz)
-    rw [hin, smul_zero]
-  · rw [hi, zero_mul, zero_smul]
+  rcases lin_singular_eq_zero_or_mem_ker_orthogonal A i with hi | hi
+  · rw [hi, smul_zero]
+  · rw [((lin A).ker.mem_orthogonal' _).mp hi x hx, zero_mul, zero_smul]
 
 /-- The trace pairing, computed in any orthonormal basis of the domain. -/
 private noncomputable def pairing (L T : E[n] →ₗ[ℝ] E[m]) : ℝ :=
@@ -300,15 +304,9 @@ private theorem norm_le_norm_add_weighted (A B C : M[m,n])
     map_add, LinearEquiv.apply_symm_apply, LinearMap.add_apply, weighted_basis]
   refine Finset.sum_le_sum fun i _ => ?_
   have hInner : ⟪lin B (v C i), lin C (v C i)⟫ = 0 := by
-    by_cases hi : σ C i = 0
-    · rw [norm_eq_zero.mp ((norm_singular_image C i).trans hi), inner_zero_right]
-    · have hiKer : v C i ∈ (lin C).kerᗮ := by
-        apply ((lin C).ker.mem_orthogonal' _).mpr
-        intro x hx
-        have h := singular_inner C i x
-        rw [LinearMap.mem_ker.mp hx, inner_zero_right] at h
-        exact (zero_eq_mul.mp h).resolve_left (pow_ne_zero _ hi)
-      have hiA : v C i ∈ (lin A).ker := by
+    rcases lin_singular_eq_zero_or_mem_ker_orthogonal C i with hi | hiKer
+    · rw [hi, inner_zero_right]
+    · have hiA : v C i ∈ (lin A).ker := by
         simpa using Submodule.orthogonal_le hKer hiKer
       exact ((lin A).range.mem_orthogonal _).mp (hRange (LinearMap.mem_range_self _ _)) _
         (hB _ hiA)

@@ -122,9 +122,7 @@ private theorem lintegral_mul_exp_le_of_const (hG : G ≤ m0) (hη : Measurable 
     (α : ℝ) {Z : Ω → ℝ≥0∞} (hZ : Measurable[G] Z) :
     ∫⁻ ω, Z ω * ENNReal.ofReal (Real.exp (α * η ω - α ^ 2 / 2)) ∂μ ≤ ∫⁻ ω, Z ω ∂μ := by
   set g : Ω → ℝ≥0∞ := fun ω ↦ ENNReal.ofReal (Real.exp (α * η ω - α ^ 2 / 2)) with hg_def
-  have hg : Measurable g := by
-    refine ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp ?_)
-    exact (hη.const_mul α).sub_const _
+  have hg : Measurable g := by fun_prop
   refine @Measurable.ennreal_induction Ω G (fun Z ↦ ∫⁻ ω, Z ω * g ω ∂μ ≤ ∫⁻ ω, Z ω ∂μ)
     ?_ ?_ ?_ Z hZ
   · intro c s hs
@@ -164,33 +162,23 @@ private theorem lintegral_mul_exp_le_of_simpleFunc (hG : G ≤ m0) (hη : Measur
     hZ.indicator (@SimpleFunc.measurableSet_fiber Ω ℝ G Λ q)
   set R := @SimpleFunc.range Ω ℝ G Λ with hR
   have hmem : ∀ ω, Λ ω ∈ R := fun ω ↦ @SimpleFunc.mem_range_self Ω ℝ G Λ ω
+  have hfiber : ∀ (f : ℝ → ℝ≥0∞) ω,
+      Z ω * f (Λ ω) = ∑ q ∈ R, (Λ ⁻¹' {q}).indicator Z ω * f q := by
+    intro f ω
+    simp_rw [Set.indicator_apply, Set.mem_preimage, Set.mem_singleton_iff, ite_mul, zero_mul]
+    exact (Finset.sum_ite_eq_of_mem R (Λ ω) (fun q ↦ Z ω * f q) (hmem ω)).symm
   have hpt : ∀ ω, Z ω * ENNReal.ofReal (Real.exp (Λ ω * η ω - Λ ω ^ 2 / 2)) =
       ∑ q ∈ R, (Λ ⁻¹' {q}).indicator Z ω *
-        ENNReal.ofReal (Real.exp (q * η ω - q ^ 2 / 2)) := by
-    intro ω
-    rw [Finset.sum_eq_single (Λ ω)]
-    · simp [Set.indicator_of_mem]
-    · intro q _ hq
-      have : ω ∉ Λ ⁻¹' {q} := fun h ↦ hq (by simpa using h.symm)
-      simp [Set.indicator_of_notMem this]
-    · intro h
-      exact absurd (hmem ω) h
-  have hZsum : ∀ ω, Z ω = ∑ q ∈ R, (Λ ⁻¹' {q}).indicator Z ω := by
-    intro ω
-    rw [Finset.sum_eq_single (Λ ω)]
-    · simp [Set.indicator_of_mem]
-    · intro q _ hq
-      have : ω ∉ Λ ⁻¹' {q} := fun h ↦ hq (by simpa using h.symm)
-      simp [Set.indicator_of_notMem this]
-    · intro h
-      exact absurd (hmem ω) h
+        ENNReal.ofReal (Real.exp (q * η ω - q ^ 2 / 2)) := fun ω ↦
+    hfiber (fun q ↦ ENNReal.ofReal (Real.exp (q * η ω - q ^ 2 / 2))) ω
+  have hZsum : ∀ ω, Z ω = ∑ q ∈ R, (Λ ⁻¹' {q}).indicator Z ω := fun ω ↦ by
+    simpa using hfiber (fun _ ↦ 1) ω
   simp_rw [hpt]
   conv_rhs => rw [show (fun ω ↦ Z ω) = fun ω ↦ ∑ q ∈ R, (Λ ⁻¹' {q}).indicator Z ω from
     funext hZsum]
   have hm1 : ∀ q ∈ R, Measurable fun ω ↦ (Λ ⁻¹' {q}).indicator Z ω *
       ENNReal.ofReal (Real.exp (q * η ω - q ^ 2 / 2)) := fun q _ ↦
-    ((hfib q).mono hG le_rfl).mul (ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp
-      ((hη.const_mul q).sub_const _)))
+    ((hfib q).mono hG le_rfl).mul (by fun_prop)
   have hm2 : ∀ q ∈ R, Measurable fun ω ↦ (Λ ⁻¹' {q}).indicator Z ω := fun q _ ↦
     (hfib q).mono hG le_rfl
   rw [lintegral_finsetSum R hm1, lintegral_finsetSum R hm2]
@@ -220,8 +208,7 @@ private theorem lintegral_mul_exp_le_of_setIntegral (hG : G ≤ m0) (hη : Measu
     intro n
     have hΛn : Measurable (hs.approx n) :=
       (@SimpleFunc.measurable Ω ℝ G _ (hs.approx n)).mono hG le_rfl
-    exact (hZ.mono hG le_rfl).mul (ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp
-      ((hΛn.mul hη).sub ((hΛn.pow_const 2).div_const 2))))
+    exact (hZ.mono hG le_rfl).mul (by fun_prop)
   calc ∫⁻ ω, Z ω * ENNReal.ofReal (Real.exp (Λ ω * η ω - Λ ω ^ 2 / 2)) ∂μ
       = ∫⁻ ω, liminf (fun n ↦ Z ω *
           ENNReal.ofReal (Real.exp (hs.approx n ω * η ω - hs.approx n ω ^ 2 / 2))) atTop ∂μ :=
@@ -566,13 +553,7 @@ private theorem setLIntegral_snMart_succ_le (hV : V.PosDef)
     ((u ω + √(w ω) * z) * η (t + 1) ω - (u ω + √(w ω) * z) ^ 2 / 2)) with hF_def
   have hwm : Measurable w := hw.mono hle le_rfl
   have hum : Measurable u := hu.mono hle le_rfl
-  have hFm : Measurable (Function.uncurry fun ω z ↦ Z ω * F ω z) := by
-    have h1 : Measurable fun p : Ω × ℝ ↦ u p.1 + √(w p.1) * p.2 :=
-      (hum.comp measurable_fst).add
-        ((Real.continuous_sqrt.measurable.comp (hwm.comp measurable_fst)).mul measurable_snd)
-    exact (hZm.comp measurable_fst).mul (ENNReal.measurable_ofReal.comp
-      (Real.measurable_exp.comp ((h1.mul (hηm.comp measurable_fst)).sub
-        ((h1.pow_const 2).div_const 2))))
+  have hFm : Measurable (Function.uncurry fun ω z ↦ Z ω * F ω z) := by fun_prop
   have hstep : ∀ ω, ENNReal.ofReal (snStep V η X t ω) = ∫⁻ z, F ω z ∂(gaussianReal 0 1) :=
     fun ω ↦ (lintegral_gaussianReal_exp_mix (u ω) (w ω) (η (t + 1) ω) (hw0 ω)).symm
   have h1 : ∫⁻ ω in B, ENNReal.ofReal (snMart V η X (t + 1) ω) ∂μ =
@@ -587,11 +568,7 @@ private theorem setLIntegral_snMart_succ_le (hV : V.PosDef)
   calc ∫⁻ ω, Z ω * ENNReal.ofReal (snStep V η X t ω) ∂μ
       = ∫⁻ ω, ∫⁻ z, Z ω * F ω z ∂(gaussianReal 0 1) ∂μ := by
         refine lintegral_congr fun ω ↦ ?_
-        have hFz : Measurable (F ω) := by
-          have h1 : Measurable fun z : ℝ ↦ u ω + √(w ω) * z := measurable_const.add
-            (measurable_const.mul measurable_id)
-          exact ENNReal.measurable_ofReal.comp (Real.measurable_exp.comp
-            ((h1.mul_const _).sub ((h1.pow_const 2).div_const 2)))
+        have hFz : Measurable (F ω) := by fun_prop
         rw [hstep, lintegral_const_mul _ hFz]
     _ = ∫⁻ z, ∫⁻ ω, Z ω * F ω z ∂μ ∂(gaussianReal 0 1) :=
         lintegral_lintegral_swap hFm.aemeasurable

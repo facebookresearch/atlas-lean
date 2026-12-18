@@ -346,9 +346,7 @@ theorem snd_saturated_of_fixpoint (endU endV : E → V) (o : V) (ω : ConfigSpac
   rw [hfix] at h
   exact h
 
-omit [Fintype E] [DecidableEq E] [DecidableEq V] in
-
-theorem pairFixpoint_iterate {W : Type*} [DecidableEq W]
+theorem pairFixpoint_iterate {W : Type*}
     (f : (Finset W × Finset W) → (Finset W × Finset W)) (U : Finset W)
     (hinfl1 : ∀ s, s.1 ⊆ (f s).1) (hinfl2 : ∀ s, s.2 ⊆ (f s).2)
     (hb1 : ∀ s, s.1 ⊆ U → s.2 ⊆ U → (f s).1 ⊆ U)
