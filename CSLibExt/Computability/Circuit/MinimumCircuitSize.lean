@@ -8,15 +8,48 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.Complexity.ShannonHardFunction
 public import Cslib.Computability.Circuit.Basic
 public import Cslib.Computability.Circuit.Boolean.Basic
+public import Cslib.Computability.Circuit.Boolean.Complexity
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Data.Finset.Card
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Set.Defs
 public import Mathlib.Logic.Equiv.Defs
+import Mathlib.Data.Fintype.BigOperators
+
+/-!
+# Circuit complexity of a Boolean function and truth tables
+
+Over CSLib's De Morgan basis (binary AND, binary OR, NOT and the two constants, every gate
+counted), this module enumerates the assignments of `n` inputs in lexicographic order, lists truth
+tables in that order, counts wire uses, and defines De Morgan formulas and their leaf size. It
+constructs `circuitComplexity n`, which bundles the attained minimum gate counts of Boolean
+functions of `n` inputs, on all inputs and on each set of inputs, with the truth-table bijection
+and the formula predicate and leaf size, and it defines the Minimum Circuit Size Problem and its
+gap version from those gate counts.
+
+## Main definitions
+
+* `lexInput`, `truthTable`: the `i`-th assignment in lexicographic order, and a truth table.
+* `fanOut`, `IsFormula`, `leafSize`: wire uses, De Morgan formulas and their leaf size.
+* `CircuitComplexitySpecification`: what a construction of circuit complexity on `n` inputs
+  provides.
+* `circuitComplexity`: that construction.
+* `minimumCircuitSizeProblems`: MCSP, `MCSP[s]` and the promise problem `Gap-MCSP[s₁, s₂]`.
+
+## Main results
+
+* `lexInput_bijective`: the lexicographic enumeration of assignments is a bijection.
+
+## Implementation notes
+
+The gate counts are CSLib's circuit complexity on a support (`Cslib.Circuits.complexityOn`) under
+`Boolean.interpretation`. CSLib proves the De Morgan basis complete with the Lupanov construction,
+so every Boolean function has a circuit and the least gate count is attained, on all inputs and
+on every support. The truth-table bijection precomposes with the inverse of `lexInput n`, which is
+a bijection because coordinate `j` of `lexInput n i` is bit `n - 1 - j` of `i`.
+-/
 
 @[expose] public section
 
@@ -93,6 +126,24 @@ structure CircuitComplexitySpecification (n : ℕ) where
   formulaLeafSize_eq : ∀ (c : Circuit Boolean.signature n 1) (h : formula c),
     formulaLeafSize c h = leafSize c
 
+/-- **Lexicographic enumeration of assignments.** For every number $n$ of inputs, the map sending
+$i \in \{0, \dots, 2^n - 1\}$ to the $i$-th assignment in lexicographic order, the
+$x \in \{0,1\}^n$ whose coordinate $j$ is the binary digit of $i$ at the place of $2^{n-1-j}$
+(so that coordinate zero varies slowest), is a bijection from $\{0, \dots, 2^n - 1\}$ onto
+$\{0,1\}^n$. This includes $n = 0$, where both sets have exactly one element.
+
+Source: derived here. -/
+theorem lexInput_bijective (n : ℕ) : Function.Bijective (lexInput n) := by
+  refine (Fintype.bijective_iff_injective_and_card _).mpr ⟨fun a b hab => ?_, by simp⟩
+  refine Fin.ext (Nat.eq_of_testBit_eq fun k => ?_)
+  by_cases hk : k < n
+  · have h := congrFun hab ⟨n - 1 - k, by omega⟩
+    simp only [lexInput, ← Nat.testBit_eq_decide_div_mod_eq] at h
+    rwa [show n - 1 - (n - 1 - k) = k by omega] at h
+  · have hpow : 2 ^ n ≤ 2 ^ k := Nat.pow_le_pow_right (by decide) (by omega)
+    rw [Nat.testBit_lt_two_pow (a.isLt.trans_le hpow),
+      Nat.testBit_lt_two_pow (b.isLt.trans_le hpow)]
+
 /-- **Circuit complexity of a Boolean function and truth tables.** For every number of inputs,
 construct the attained minimum De Morgan gate counts `CC(f)` on all inputs and `CC_S(f)` on
 each support `S`. De Morgan circuits use binary AND, binary OR, NOT and constants,
@@ -104,7 +155,17 @@ assignment and a one-bit truth table.
 
 Sources: S. Jukna, "Boolean Function Complexity: Advances and Frontiers", Springer, 2012.
 V. Kabanets and J.-Y. Cai, "Circuit Minimization Problem", STOC 2000. -/
-public def_wanted circuitComplexity (n : ℕ) : CircuitComplexitySpecification n
+noncomputable def circuitComplexity (n : ℕ) : CircuitComplexitySpecification n where
+  complexityOn S f := Circuits.complexityOn Boolean.interpretation S (single f)
+  complexityOn_spec _ _ := ⟨exists_computesOn_size_eq_complexityOn, complexityOn_le_of_computesOn⟩
+  complexity f := Circuits.complexity Boolean.interpretation (single f)
+  complexity_spec _ := ⟨exists_computes_size_eq_complexity, complexity_le_of_computes⟩
+  truthTableEquiv := (Equiv.ofBijective _ (lexInput_bijective n)).symm.arrowCongr (.refl Bool)
+  truthTableEquiv_apply _ := rfl
+  formula := IsFormula
+  formula_iff _ := .rfl
+  formulaLeafSize c _ := leafSize c
+  formulaLeafSize_eq _ _ := rfl
 
 /-- **Minimum Circuit Size Problem and its gap version.** For each arity $n$, interpret a string
 $T$ of length $2^n$ as the truth table in lexicographic order of a Boolean function $f$. In MCSP
@@ -120,10 +181,10 @@ J. Pich and R. Santhanam, *Hardness Magnification near State-Of-The-Art Lower Bo
 [doi:10.4230/LIPIcs.CCC.2019.27](https://doi.org/10.4230/LIPIcs.CCC.2019.27), Definition 9 (the
 gap version, stated for $n\ge1$ and strictly separated bounds); the arity-zero table and equal
 bounds are this definition's extension. -/
-public def_wanted minimumCircuitSizeProblems (n : ℕ) (s s₁ s₂ : ℕ → ℕ) (h : s₁ ≤ s₂) :
+noncomputable def minimumCircuitSizeProblems (n : ℕ) (s s₁ s₂ : ℕ → ℕ) (h : s₁ ≤ s₂) :
     Set ((Fin (2 ^ n) → Bool) × ℕ) × Set (Fin (2 ^ n) → Bool) ×
       {p : Set (Fin (2 ^ n) → Bool) × Set (Fin (2 ^ n) → Bool) // Disjoint p.1 p.2} := by
-  let spec := ❰Cslib.CircuitComplexityWanted.circuitComplexity❱ n
+  let spec := circuitComplexity n
   let size (t : Fin (2 ^ n) → Bool) := spec.complexity (spec.truthTableEquiv.symm t)
   refine ⟨{p | size p.1 ≤ p.2}, {t | size t ≤ s n},
     ⟨⟨{t | size t ≤ s₁ n}, {t | s₂ n < size t}⟩, ?_⟩⟩
