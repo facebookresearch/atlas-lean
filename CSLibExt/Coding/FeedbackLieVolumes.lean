@@ -53,9 +53,11 @@ inclusive lie budget $e$ and $d$ prior contradictions, count completions that re
 One next reply costs nothing and the other costs one, irrespective of the future questions.
 Exhausted candidates with $d>e$ count zero even at a leaf.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.1, Proposition 5.5(2), p. 134, uses occupancy of open Hamming balls for fixed encodings. The
-remaining-volume recursion for adaptive questions is local. -/
+Sources: R. B. Ellis, V. Ponomarenko and C. H. Yan, arXiv math/0407504v2, §3, Eq. (2) and
+Lemma 4, and §4, Eq. (4) (not read; unverified), for Berlekamp's state weight in the bounded-lie
+game; grouping candidates by prior charge gives their state vector. Background:
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§5.1, Proposition 5.5(2), p. 134, on occupancy of open Hamming balls for fixed encodings. -/
 def volume : ℕ → ℕ → ℕ → ℕ
   | 0,e,d => if d ≤ e then 1 else 0
   | n+1,e,d => volume n e d + volume n e (d+1)
@@ -167,9 +169,12 @@ $b$, start with the baseline volume obtained by charging *every* secret one extr
 $\binom n{e-d(x)}$ for each still-feasible secret answering $b$ truthfully. The two resulting
 weights add to the pre-question volume. Thus the baseline cannot be redistributed by the query.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.5, Problem 5.7, pp. 162–163, asks questions about two possible secrets. The weighted splitting
-formula for one secret and bounded lies is proved here. -/
+Sources: R. B. Ellis, V. Ponomarenko and C. H. Yan, arXiv math/0407504v2, §3, Eq. (2) and
+Lemma 4, and §4, Eq. (4) (not read; unverified), for Berlekamp's weight conservation and
+binomial margins, which give these split identities once candidates are grouped by prior charge.
+Background: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§5.5, Problem 5.7, pp. 162–163, on questions about two possible secrets. The list-capacity uses
+of the split (the odd-size obstruction and the capacity recursion) are proved here. -/
 theorem split {X : Type*} [Fintype X] (q : X → Bool) (d : X → ℕ) (n e : ℕ) :
     let W (b : Bool) := ∑ x, volume n e (d x + if q x = b then 0 else 1)
     (∀ b, W b = (∑ x, volume n e (d x+1)) +
@@ -183,12 +188,12 @@ theorem split {X : Type*} [Fintype X] (q : X → Bool) (d : X → ℕ) (n e : �
   · dsimp only [W]; rw [← sum_add_distrib]; apply sum_congr rfl; intro x _
     cases h : q x <;> simp [volume,add_comm]
 
-/-- **Integer first-split obstruction for an odd number of secrets.** Suppose $2r+1$ secrets
-start with no prior lies. An adaptive strategy of depth $n+1$ must list at most $L$ candidates
-after any binary transcript with at most $e$ lies relative to each listed candidate. Beyond
-the ordinary volume bound, it needs room for an extra central layer $\binom ne$: at least
-$r+1$ secrets share the same truthful first reply. The result holds also for $e>n$, when the
-extra layer vanishes.
+/-- **Integer first-split obstruction for an odd number of secrets.** Suppose the finite
+secret space has $2r+1$ elements, none charged a prior lie, and that after every reply
+transcript of an adaptive strategy of depth $n+1$ at most $L$ secrets are charged at most $e$
+lies. Then $(2r+1)\,V(n+1,e,0)+\binom ne\le L\cdot 2^{n+1}$, where $V(n+1,e,0)$ is the
+remaining volume `volume (n + 1) e 0`. Call $\binom ne$ the marginal layer; it need not be
+central, and it is zero when $e>n$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.1, p. 159, asks for the fixed-code list rate bound. The parity penalty under
