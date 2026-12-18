@@ -11,4 +11,4 @@
 - [Context star Like Close To Convex Range](context-star-like-close-to-convex-range.md)
 - [Context universal Three Plus Tau Range](context-universal-three-plus-tau-range.md)
 - [Statement](statement.md)
-- [Statement holds](statement-holds.md)
+- [The universally integrable exponents are exactly $(4/3, 4)$ (claim)](statement-holds.md)
