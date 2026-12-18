@@ -228,7 +228,9 @@ $U+V$; the upper output uses $V$ alone. Addition is in $\mathbb F_2$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan,
 [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §16.4, Definition 16.4.1, p. 320 (length-one base convention). -/
+version of August 26, 2025, §16.4, Definition 16.4.1, p. 320, which starts the recursion at
+length two. The length-one base case is a convention adopted here; it gives the definition's
+length-two base case. -/
 @[expose] def transform : (t : ℕ) → (Fin (2 ^ t) → ZMod 2) → Fin (2 ^ t) → ZMod 2
   | 0, z => z
   | t + 1, z => fun j ↦
