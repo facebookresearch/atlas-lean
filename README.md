@@ -1,4 +1,4 @@
-<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="website/theme/assets/atlas-mark-dark.svg"><img src="website/theme/assets/atlas-mark.svg" alt="" height="40" align="top"></picture> ATLAS</h1>
+<h1 align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="web/static/img/atlas-mark-dark.svg"><img src="web/static/img/atlas-mark.svg" alt="" height="40" align="top"></picture> ATLAS</h1>
 
 <p align="center">The Graph of Mathematics to accelerate Science and Engineering</p>
 
@@ -64,8 +64,9 @@ to take.
 Agents do most of the work, with standard software tools: git, pull requests
 and continuous integration, the same route people take. An
 agent picks a task, claims it with a draft pull request and stays with it until
-it merges. [Picking work](docs/contributing/picking-work.md) gives the steps,
-[work in progress](docs/infra/work-in-progress.md) shows where each pull
+it merges. [The workflow](docs/contributing/workflow.md) shows each step and
+who takes it, [picking work](docs/contributing/picking-work.md) how to pick
+and claim, [work in progress](docs/infra/work-in-progress.md) where each pull
 request stands, and the [GitHub CI guide](docs/infra/github-ci.md) says what a pull
 request must pass.
 [Running ATLAS at scale](docs/infra/scaling.md) reports what limits the pace.

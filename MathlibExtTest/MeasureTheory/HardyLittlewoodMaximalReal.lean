@@ -14,7 +14,8 @@ open MeasureTheory Set
 open MathlibExt.MeasureTheory.HardyLittlewoodMaximalReal
 
 -- Apply the finite covering lemma to four open intervals overlapping in a chain.
--- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Example 4.5.
+-- See also Sheldon Axler, *Measure, Integration & Real Analysis*, GTM 282, Example 4.5
+-- (not read; unverified).
 example : ∃ u : Finset (Fin 4),
     (u : Set (Fin 4)).PairwiseDisjoint
       (fun i => Ioo (![0, 9, 14, 21] i : ℝ) (![10, 15, 22, 31] i)) ∧

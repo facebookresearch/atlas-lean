@@ -17,7 +17,6 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.Cluste
 * `clusterMoment_le_of_geometricTail` and `clusterSizeDomination_of_geometricTail` for the
   geometric tail `dist n = (1/2) ^ n`;
 * `ClusterSizeDomination.allMoments_lt_top` for that domination;
-* `subcritical_expectedProgeny` at `b = 1`, `p = 1/2`: the expected progeny is `2`;
 * `subcritical_expMomentRadius` at `b = 2`, `p = 1/4`.
 -/
 
@@ -46,7 +45,7 @@ example (d : ℕ) := geomDom.allMoments_lt_top d
 
 -- A binary-free branching process with `p = 1/2` has expected progeny `2`.
 example : ∑' k : ℕ, (((1 : ℕ) : ℝ) * (1 / 2)) ^ k = 2 := by
-  rw [subcritical_expectedProgeny 1 (by norm_num) (by norm_num)]
+  rw [tsum_geometric_of_lt_one (by positivity) (by norm_num)]
   norm_num
 
 -- The subcritical binary tree at `p = 1/4` has generating-function radius above `1`.
