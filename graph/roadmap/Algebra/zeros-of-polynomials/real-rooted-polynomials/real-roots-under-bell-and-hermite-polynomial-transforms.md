@@ -14,6 +14,7 @@ Using the coefficients of $g$ in the monomial basis, form the two polynomials $\
 - [Real-rooted polynomials](is-real-rooted.md), applied after viewing the real coefficients in $\mathbb C$.
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for the finite coefficient expansion.
 - [Generalized Bell polynomials](../../../Combinatorics/stirling-bell-eulerian/bell-fubini-numbers/generalized-bell-polynomials/gen-bell-polynomial.md), with $s=0$ and $h=1$ for the ordinary Bell polynomials.
+- [Hermite polynomials in the oscillator convention](../../../Analysis/hilbert-spaces/orthogonal-systems-and-general-orthogonal-series/cartesian-hermite-eigenbases/physicists-hermite-polynomials.md): its Rodrigues-formula definition gives the same polynomials as the recurrence used here.
 
 ## Proof depends on
 
