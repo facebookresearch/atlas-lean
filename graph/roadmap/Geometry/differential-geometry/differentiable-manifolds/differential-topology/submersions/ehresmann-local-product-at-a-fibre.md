@@ -22,15 +22,16 @@ $$
 
 - [An ordered flow product over Euclidean space](ordered-flow-product-over-euclidean-space.md)
 - [The time-zero map](../../integral-curves/integral-curves-of-vector-fields/maximal-mflow-zero.md)
-- [Submersion charts from a surjective differential](submersion-at-of-surjective-mfderiv.md)
-- [Submersions are open maps](submersion/is-open-map.md): for restriction to the image.
-- [Lifting a vector field through a surjective submersion](vector-fields-related-by-a-submersion.md): for the related-field construction over the image.
-- [Testing properness by compact inverse images](../../../../../Topology/compactness/properness-test-on-compact-subsets.md)
-- [Proper maps are closed](../../../../../Topology/compactness/proper-maps-send-closed-sets-to-closed-sets.md)
-- [Closed maps and open sets containing whole fibres](../../../../../Topology/compactness/open-sets-containing-whole-fibres.md)
+- [Testing properness by compact inverse images](../../../../../Topology/compactness/properness-test-on-compact-subsets.md), for restriction to the full inverse image of a centred chart.
+
+## Informally uses
+
+- [Submersions are open maps](submersion/is-open-map.md), to work over the image in the alternative construction.
+- [Lifting a vector field through a surjective submersion](vector-fields-related-by-a-submersion.md), for Paulin’s alternative using related fields near the fibre.
+- [Proper maps are closed](../../../../../Topology/compactness/proper-maps-send-closed-sets-to-closed-sets.md) and [closed maps and open sets containing whole fibres](../../../../../Topology/compactness/open-sets-containing-whole-fibres.md), for shrinking a tube in that approach.
 
 ## Sources
 
 - Bjørn Ian Dundas, [*Differential Topology*](https://margalit.droppages.net/classes/math6452Fall2019/Dundas.pdf#page=165), 10 January 2013, Definition 9.5.1, p. 164, Theorem 9.5.6 and Lemma 9.5.8, pp. 165–168, with the centred flow formula on p. 168.
 - Frédéric Paulin, [*Groupes et géométries*](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_georiem.pdf#page=137), 2026–2027 course, PDF dated 10 December 2026, §2.1, Theorem 2.1, pp. 137–140, for the surjective case and the alternative local flow construction.
-- J. L. Cisneros-Molina and A. Menegon, [*Milnor fibration theorem for differentiable maps*](https://doi.org/10.1007/s40687-024-00431-4), *Res. Math. Sci.* **11** (2024), article 19, §6, Theorem 6.3, p. 11, for the smooth bundle over the image.
+- J. L. Cisneros-Molina and A. Menegon, [*Milnor fibration theorem for differentiable maps*](https://link.springer.com/content/pdf/10.1007/s40687-024-00431-4.pdf#page=11), *Res. Math. Sci.* **11** (2024), article 19, §6, Theorem 6.3, p. 11, for the smooth bundle over the image.

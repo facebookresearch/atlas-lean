@@ -6,7 +6,7 @@ $$
 T_eE=\ker dp_e\oplus H_e\qquad(e\in E).
 $$
 
-A horizontal lift of a piecewise smooth curve $c$ in $B$ is a continuous curve $\widetilde c$ in $E$ over $c$, smooth on each smooth piece, whose velocity on each piece belongs to $H_{\widetilde c(t)}$.
+A horizontal lift of a piecewise smooth curve $c$ in $B$ is a continuous curve $\widetilde c$ in $E$ over $c$, smooth on each smooth piece, whose velocity on each piece belongs to $H_{\widetilde c(t)}$. Use a finite subdivision; each smooth piece of the path and lift extends smoothly past both endpoints. At a join, use the two one-sided velocities separately.
 
 ## Depends on
 
@@ -21,5 +21,5 @@ A horizontal lift of a piecewise smooth curve $c$ in $B$ is a continuous curve $
 
 ## Sources
 
-- J. L. Cisneros-Molina and A. Menegon, [*Milnor fibration theorem for differentiable maps*](https://doi.org/10.1007/s40687-024-00431-4), *Res. Math. Sci.* **11** (2024), article 19, §6, pp. 9–10, vertical and horizontal spaces and lifts.
-- Ivan Kolář, Peter W. Michor and Jan Slovák, [*Natural Operations in Differential Geometry*](https://www.mat.univie.ac.at/~michor/kmsbookh.pdf#page=80), authors’ PDF dated 2 May 2005, §9.3, pp. 77–78, and §§9.8–9.10, pp. 80–82, for the bundle formulation and piecewise smooth transport.
+- Ivan Kolář, Peter W. Michor and Jan Slovák, [*Natural Operations in Differential Geometry*](https://www.mat.univie.ac.at/~michor/kmsbookh.pdf#page=76), authors’ PDF dated 2 May 2005, [§6.6, pp. 52–53](https://www.mat.univie.ac.at/~michor/kmsbookh.pdf#page=55) for constant-rank kernels and §8.13, p. 73, for complementary horizontal and vertical subbundles of the tangent bundle. For the bundle formulation see [§9.3, pp. 77–78](https://www.mat.univie.ac.at/~michor/kmsbookh.pdf#page=80); for horizontal curves, smooth reparametrisation and piecewise smooth transport see [§§9.8–9.10, pp. 80–82](https://www.mat.univie.ac.at/~michor/kmsbookh.pdf#page=83).
+- J. L. Cisneros-Molina and A. Menegon, [*Milnor fibration theorem for differentiable maps*](https://link.springer.com/content/pdf/10.1007/s40687-024-00431-4.pdf#page=9), *Res. Math. Sci.* **11** (2024), article 19, §6, pp. 9–10, for comparison with the convention restricting smooth arcs to regular ones.
