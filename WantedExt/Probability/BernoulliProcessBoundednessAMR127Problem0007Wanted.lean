@@ -18,7 +18,7 @@ R. O'Donnell, Open Problems in Analysis of Boolean Functions, Problem 8 (Bernoul
 module
 
 public import Batteries.Util.ProofWanted
-public import Mathlib.Probability.Distributions.Gaussian.Real
+public import MathlibExt.Probability.BernoulliWidth
 
 @[expose] public section
 
@@ -37,15 +37,6 @@ finitely many linear functions is integrable). Bednorz and Latała state the the
 O'Donnell's form is the case `I = {1, …, n}` with `T'` the `T₂`-parts of the points of `T` (a subset
 of `T₂`, so `g(T') ≤ g(T₂)`).
 -/
-
-/-- `b(T) = E_x max_{t ∈ T} ⟨t, x⟩` for `x` uniform on `{-1, 1}ⁿ` (`true` read as `1`). -/
-noncomputable def bernoulliSup {n : ℕ} (T : Finset (Fin n → ℝ)) (hT : T.Nonempty) : ℝ :=
-  (∑ x : Fin n → Bool, T.sup' hT fun t => ∑ i, t i * (if x i then (1 : ℝ) else -1)) / 2 ^ n
-
-/-- `g(T) = E_x max_{t ∈ T} ⟨t, x⟩` for `x` a standard Gaussian vector in `ℝⁿ`. -/
-noncomputable def gaussianSup {n : ℕ} (T : Finset (Fin n → ℝ)) (hT : T.Nonempty) : ℝ :=
-  ∫ x, T.sup' hT (fun t => ∑ i, t i * x i)
-    ∂(MeasureTheory.Measure.pi fun _ : Fin n => ProbabilityTheory.gaussianReal 0 1)
 
 /-- Talagrand's Bernoulli conjecture in O'Donnell's form (Problem 8): there is a universal
 constant `L` such that for every finite nonempty `T ⊆ ℝⁿ` there is a finite nonempty `T' ⊆ ℝⁿ` with
