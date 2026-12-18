@@ -32,8 +32,9 @@ $$
 ## Proof depends on
 
 - The forward difference (3.5) and column operations in (3.11) reduce an index set containing zero to a positive index set or the empty determinant (v1, pp. 6–8).
-- Lemma 2.1 and (3.9)–(3.12) compare two determinant formulas for polynomials orthogonal to the same transformed measure, using uniqueness up to a scalar (v1, pp. 5, 7–9).
-- The duality (3.6), norm identities (3.15)–(3.19) and Vandermonde product (3.21) give the successive-value relation (3.20) and its initial value at zero (v1, pp. 7–11).
+- Lemma 2.1 and (3.9)–(3.12) compare two determinant formulas for polynomials orthogonal to the same transformed measure, using uniqueness up to a scalar (v1, pp. 5, 7–9). The orthogonality of the second formula (3.10) for the Krall–Charlier measure (3.7) comes from Theorem 1.1 of the Durán–de la Iglesia paper credited below (v1, p. 8).
+- The recurrence (3.3), the difference equation (3.4), the duality (3.6), norm identities (3.15)–(3.19) and Vandermonde product (3.21) give the successive-value relation (3.20) and its initial value at zero (v1, pp. 7–11).
+- Guillermo P. Curbera and Antonio J. Durán rely, in this proof, on Antonio J. Durán and Manuel D. de la Iglesia, *Constructing bispectral orthogonal polynomials from the classical discrete families of Charlier, Meixner and Krawtchouk*, *Constructive Approximation* **41** (2015), 49–91 (not read; unverified), their reference 13: its Theorem 1.1 gives the orthogonality of (3.10) used in (3.12) (v1, p. 8); its Lemma 4.2 and the last formula of that lemma's proof, p. 66, give (3.17) (v1, p. 9); its identities (4.13) and (4.15) give (3.22), which proves (3.19) (v1, p. 10); and its Lemma 2.1 gives the case $n=0$ of (3.19) (v1, p. 11).
 - [A polynomial over an integral domain has at most as many roots as its degree](../../zeros-of-polynomials/card-roots-le-degree.md) extends agreement at the nonnegative integers to a polynomial identity in $x$, and the proof removes the auxiliary nonvanishing assumptions on $a$ by analyticity (v1, p. 8).
 
 ## Expansion
