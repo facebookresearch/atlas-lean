@@ -37,4 +37,4 @@ None beyond the statement prerequisites. Proof (Appendix C.1):
 
 ## Sources
 
-- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Appendix C.1, Axioms 10–11 and Lemma 11 with its proof (pp. 291–292).
+- T. Sarver, "Anticipating regret: why fewer options may be better", *Econometrica* 76(2) (2008), 263–305, <https://doi.org/10.1111/j.1468-0262.2008.00834.x>, Appendix C.1, Axioms 10–11 and Lemma 11 with its proof (pp. 291–292). (not read; unverified)
