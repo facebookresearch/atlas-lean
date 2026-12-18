@@ -10,11 +10,21 @@ Hence all edge parameters, and the support of $Q_T$, are recovered from the expe
 
 ## Expansion
 
-1. The K3ST model, the Klein-group structure of the substitutions (Observation 1), and the diagonalization of the one-edge transition matrix by the $4 \times 4$ Hadamard matrix (Observation 2 and equations (2)–(3)).
-2. The coding of site patterns by pairs of subsets $(A, B)$ of $[n]$, the sparse edge-length spectrum with the row and column placement matching that coding, and the invisibility of zero-weight edges.
-3. Pathsets and the interpretation of the entries of $H_nQ_TH_n$ and $H_nP_TH_n$ through pathset distances.
-4. Theorem 7 in the form $H_nP_TH_n = \mathrm{Exp}(H_nQ_TH_n)$, which matches the source's equation (9) and the entrywise computation of $[\mathrm{Exp}(H_nQ_TH_n)]_{A,B}$ in its proof, and the inverse under the positivity condition.
-5. The two-state Cavender–Farris case and the vector form with $4^n$ components used by Hendy, Penny and Steel.
+1. Specify the one-edge K3ST transition and rate matrices, their simultaneous diagonalization by the $4\times4$ Hadamard matrix (Observation 2), and the one-edge exponential and logarithm identities of equations (2)–(3) with consistent normalization and placement.
+2. State the reversible site-pattern coding by pairs of subsets and define the sequence probability spectrum. Establish that the coding agrees with the row and column placement of the edge-length spectrum, that zero-weight splits are invisible in its support, and that contracting a zero-weight internal edge preserves both spectra.
+3. State the even/odd endpoint and edge-disjoint path description of pathsets, the cancellation and parity identities for substitutions on them, and the interpretation of the entries of $H_nP_TH_n$ as signed joint probabilities of net substitutions on two pathsets.
+4. Combine the pathset identities to prove $H_nP_TH_n=\operatorname{Exp}(H_nQ_TH_n)$ as in Theorem 7, equation (14), and derive the entrywise logarithmic inverse of equation (9) under its positivity condition.
+5. State the two-state Cavender–Farris transform and the earlier $4^n$-component vector formulation, including its correspondence with the matrix formulation.
+
+## Depends on
+
+- [The Klein group of K3ST substitutions](k3st-substitution-group.md)
+- [The sparse K3ST edge-length spectrum](k3st-edge-length-spectrum.md)
+
+## Proof depends on
+
+- [The pathset of a subset of leaves](leaf-parity-pathset.md)
+- [Pathset distances in the transformed edge-length spectrum](pathset-distances-of-edge-spectrum.md)
 
 ## Sources
 
