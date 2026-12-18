@@ -61,12 +61,11 @@ $$A(z) = \mu(\{x \in F : d(x) \ge z\}),$$
 the horizontal area, a value in $[0, \infty]$, of the locations of the footprint at which the bed
 lies at depth $z$ or deeper. It is an absolute area, not a fraction of the surface area. Giving
 one depth $d(x)$ per location means that the water at $x$ fills one column from the surface down
-to the bed, with no submerged overhangs or cavities. The definition places no condition on $F$,
-$d$ or $z$; the lake model takes the plane $\mathbb{R}^2$ with Lebesgue measure as $\mu$, a
-measurable footprint of finite area, a bounded, measurable and nonnegative depth, and depths
-$z \ge 0$.
+to the bed, with no submerged overhangs or cavities. No condition is placed on $F$, $d$ or $z$.
 
-Source: introduced here. -/
+Source: the page "The lake's area at depth", which states the definition for the plane
+$\mathbb{R}^2$ with Lebesgue measure as $\mu$, a measurable footprint of finite area, a bounded,
+measurable and nonnegative depth, and depths $z \ge 0$. -/
 noncomputable def hypsographicArea (μ : Measure X) (F : Set X) (d : X → ℝ) (z : ℝ) : ℝ≥0∞ :=
   μ (F ∩ {x | z ≤ d x})
 
@@ -133,7 +132,9 @@ $$\int_{[a,b]} A(z)\,dz,$$
 the Lebesgue integral of the $[0, \infty]$-valued function $A$ over the interval $[a, b]$, which
 is empty when $b < a$.
 
-Source: derived here. -/
+Source: the page "The lake's area at depth" (section Reading the curve), which states the formula
+for depths $0 \le a < b$ of a lake in the plane $\mathbb{R}^2$ with Lebesgue measure as $\mu$, a
+measurable footprint of finite area and a bounded, measurable, nonnegative depth. -/
 theorem measure_prod_waterLayer_eq_setLIntegral_hypsographicArea (μ : Measure X) [SFinite μ]
     {F : Set X} (hF : MeasurableSet F) {d : X → ℝ} (hd : Measurable d) {a : ℝ} (ha : 0 ≤ a)
     (b : ℝ) :
