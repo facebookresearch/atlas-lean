@@ -30,7 +30,7 @@ $$
 \theta_M(\varphi_s)=\theta_E(\varphi_s),
 $$
 
-and separate energy balances for the winter cell, which crosses the equator, and the summer cell:
+and imposes two energy balances as closure conditions, one for the winter cell, which crosses the equator, and one for the summer cell:
 
 $$
 \int_{\varphi_w}^{\varphi_a}(\theta_M-\theta_E)\cos\varphi\,d\varphi=0,\qquad
