@@ -18,8 +18,11 @@ Moreover, when $A_2^+ = 0$ and the depression amplitude adapts homeostatically a
 
 ## Depends on
 
+
 - [Kempter–Gerstner–van Hemmen averaged STDP weight equation](kempter-gerstner-van-hemmen-averaged-stdp-equation.md)
 - [Bienenstock–Cooper–Munro (BCM) sliding-threshold plasticity model](../rate-based-plasticity-rules/bcm-sliding-threshold-plasticity-model.md)
+- [All-to-all detector traces for triplet STDP](all-to-all-triplet-stdp-traces.md)
+- [Weight jumps in all-to-all triplet STDP](triplet-stdp-weight-updates.md)
 
 ## Proof depends on
 
@@ -28,10 +31,9 @@ Moreover, when $A_2^+ = 0$ and the depression amplitude adapts homeostatically a
 
 ## Expansion
 
-1. Define the minimal all-to-all triplet STDP detector traces $r_1, o_1, o_2$ and their jump-decay dynamics at presynaptic and postsynaptic spikes.
-2. Compute the stationary expectations $\mathbb{E}[r_1(t^-)] = \rho_{\mathrm{pre}}\tau_+$, $\mathbb{E}[o_1(t^-)] = \rho_{\mathrm{post}}\tau_-$, and $\mathbb{E}[r_1(t^-)o_2(t^-)] = \rho_1\rho_2\tau_+\tau_y$ (writing $\rho_1 = \rho_{\mathrm{pre}}, \rho_2 = \rho_{\mathrm{post}}$) using the PASTA property of independent Poisson processes and left-limit evaluation of $o_2$ prior to the triggering postsynaptic spike.
-3. Derive the general full-triplet rate equation including pre–post–pre depression ($A_3^- \tau_- \tau_x \rho_{\mathrm{pre}}$) and establish conditions under which nearest-neighbor pairing alters the quadratic coefficient.
-4. Couple the sliding-amplitude triplet rule to the two-input BCM stability analysis under finite trace and homeostasis timescales.
+1. For independent stationary Poisson spike trains of rates $\rho_1=\rho_{\mathrm{pre}}$ and $\rho_2=\rho_{\mathrm{post}}$, prove the stationary left-limit moments $\mathbb{E}[r_1(t^-)]=\rho_1\tau_+$, $\mathbb{E}[o_1(t^-)]=\rho_2\tau_-$, and $\mathbb{E}[r_1(t^-)o_2(t^-)]=\rho_1\rho_2\tau_+\tau_y$. Justify by Poisson arrivals see time averages (PASTA) why the triggering spikes sample the corresponding left-limit expectations, excluding the current postsynaptic spike from $o_2(t^-)$. 
+2. Derive the full all-to-all rate equation stated in Eq. (6), including the pre–post–pre depression contribution $-A_3^-\tau_-\tau_x\rho_{\mathrm{pre}}^2\rho_{\mathrm{post}}$. For [nearest-spike detector traces](nearest-spike-triplet-stdp-traces.md), determine when resetting changes the quadratic postsynaptic-rate coefficient, distinguishing the exact rate law from its low-rate expansion.
+3. Couple the sliding-amplitude triplet dynamics to the two-input BCM stability analysis with both detector and homeostatic time constants finite. The adiabatic fixed-point analysis does not establish stability for this coupled system.
 
 ## Sources
 
