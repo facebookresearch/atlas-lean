@@ -154,9 +154,10 @@ covered at equilibrium. An occupied city counts once in covered value, irrespect
 many teams chose it.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, §8.3, Remark 8.3.5 and Exercise 8.7, pp. 160, 167, ask for the
-$2-1/k$ bound with $k$ teams and for tightness. The inequality for each comparison
-assignment, including $k=1$ and an arbitrary nonempty city set, is proved here. -/
+13 December 2016, §8.3, Remark 8.3.5 and Exercise 8.7, pp. 160, 167, state the $2-1/k$
+bound for $k$ teams, and Appendix D, p. 355 (not read; unverified), sketches its proof for the
+top-$k$ optimum. The comparison with every assignment on an arbitrary nonempty set of cities
+is derived here. -/
 theorem welfare_le_refined [Nonempty I] (v : C → ℝ) (hv : ∀ j, 0 ≤ v j) (s d : I → C)
     (eq : (game v).IsNash s) : welfare v d ≤ (2 - 1 / Fintype.card I : ℝ) * welfare v s := by
   classical
@@ -206,8 +207,8 @@ among the teams that select it. Thus even with no restrictions on locations, the
 factor $2-1/k$ cannot be decreased.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, §8.3, Exercise 8.7, p. 167, asks whether the $2-1/k$ bound for $k$
-teams is sharp. The particular positive-$k$ markets, pure equilibria, maximizing comparisons
+13 December 2016, §8.3, Exercise 8.7, p. 167, states that the $2-1/k$ bound for $k$
+teams is tight. The particular positive-$k$ markets, pure equilibria, maximizing comparisons
 and exact welfare values $k$ and $2k-1$ are constructed and proved here. -/
 theorem welfare_bound_attained (k : ℕ) [NeZero k] : ∃ v : Fin k → ℝ, (∀ j, 0 < v j) ∧
     ∃ s d : Fin k → Fin k, (game v).IsNash s ∧ welfare v s = k ∧ welfare v d = 2*k-1 ∧
