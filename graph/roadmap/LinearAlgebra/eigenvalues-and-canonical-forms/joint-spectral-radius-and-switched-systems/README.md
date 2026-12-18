@@ -13,6 +13,7 @@ Stability of switched linear systems, the joint spectral radius of finite sets o
 ## The planar lower bound
 
 - [Semialgebraicity of bounded-complexity Lyapunov certificates](semialgebraicity-of-bounded-lyapunov-certificates.md)
+- [Alternating joint spectral radius in Kozyakin's family](alternating-joint-spectral-radius-in-kozyakins-family.md)
 - [Stable planar matrix pairs are not a semialgebraic set](nonsemialgebraicity-of-stable-planar-matrix-pairs.md)
 - [No uniform Lyapunov complexity bound for pairs of planar matrices](unbounded-lyapunov-complexity-for-planar-pairs.md)
 - [Two planar shears generate infinitely many directions](infinitely-many-directions-for-two-planar-shears.md)
