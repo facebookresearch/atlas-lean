@@ -120,39 +120,11 @@ lemma PeriodicPlaneEmbedding.verticalCrossingEvent_mono_right
   change E.rectRestrict a b c d omega ∈
     E.finiteVerticalCrossing a b c d at homega
   obtain ⟨x, y, hxBottom, hyTop, hxy⟩ := homega
-  have hx' : x.1 ∈ E.rectVertices a b' c d :=
-    ⟨x.2.1, x.2.2.1.trans hbb', x.2.2.2⟩
-  have hy' : y.1 ∈ E.rectVertices a b' c d :=
-    ⟨y.2.1, y.2.2.1.trans hbb', y.2.2.2⟩
-  have hxBottom' : E.rectBottomBoundary a b' c d ⟨x.1, hx'⟩ := by
-    obtain ⟨z, hxz, hz⟩ := hxBottom
-    exact ⟨z, hxz, hz⟩
-  have hyTop' : E.rectTopBoundary a b' c d ⟨y.1, hy'⟩ := by
-    obtain ⟨z, hyz, hz⟩ := hyTop
-    exact ⟨z, hyz, hz⟩
-  rw [E.openSub_rectRestrict_eq_induce] at hxy
-  obtain ⟨p⟩ := hxy
-  let pAmbient : (P.openSubgraph omega).Walk x.1 y.1 :=
-    p.map (SimpleGraph.Embedding.induce (E.rectVertices a b c d)).toHom
-  have hpAmbient : ∀ v ∈ pAmbient.support,
-      v ∈ E.rectVertices a b' c d := by
-    intro v hv
-    have hv' : v ∈
-        (p.map (SimpleGraph.Embedding.induce
-          (E.rectVertices a b c d)).toHom).support := by
-      exact hv
-    simp only [SimpleGraph.Walk.support_map, List.mem_map] at hv'
-    obtain ⟨w, _hw, rfl⟩ := hv'
-    exact ⟨w.2.1, w.2.2.1.trans hbb', w.2.2.2⟩
-  have hxy' :
-      ((P.openSubgraph omega).induce (E.rectVertices a b' c d)).Reachable
-        ⟨x.1, hx'⟩ ⟨y.1, hy'⟩ :=
-    ⟨pAmbient.induce (E.rectVertices a b' c d) hpAmbient⟩
-  change E.rectRestrict a b' c d omega ∈
-    E.finiteVerticalCrossing a b' c d
-  refine ⟨⟨x.1, hx'⟩, ⟨y.1, hy'⟩, hxBottom', hyTop', ?_⟩
-  rw [E.openSub_rectRestrict_eq_induce]
-  exact hxy'
+  have hR : E.rectVertices a b c d ⊆ E.rectVertices a b' c d :=
+    fun _ hu => ⟨hu.1, hu.2.1.trans hbb', hu.2.2⟩
+  refine ⟨⟨x.1, hR x.2⟩, ⟨y.1, hR y.2⟩, hxBottom, hyTop, ?_⟩
+  rw [E.openSub_rectRestrict_eq_induce] at hxy ⊢
+  exact hxy.map (SimpleGraph.induceHomOfLE (P.openSubgraph omega) hR).toHom
 
 omit [Countable V] in
 lemma PeriodicPlaneEmbedding.verticalCrossing_measureReal_mono_right
@@ -264,15 +236,9 @@ lemma PeriodicPlaneEmbedding.finiteStripJoinedBoundaryArmEvent_subset_verticalCr
     refine ⟨zt, hxtzt, ?_⟩
     change ¬ E.vertexCoord zt 1 ≤ D at hztD
     exact lt_of_not_ge hztD
-  have hreach :
-      ((P.openSubgraph omega).induce (E.rectVertices r (r + n) C D)).Reachable
-        ⟨xb, hxbRect⟩ ⟨xt, hxtRect⟩ :=
-    ⟨qRect0.induce (E.rectVertices r (r + n) C D) hqRectVertices⟩
-  change E.rectRestrict r (r + n) C D omega ∈
-    E.finiteVerticalCrossing r (r + n) C D
   refine ⟨⟨xb, hxbRect⟩, ⟨xt, hxtRect⟩, hbottom, htop, ?_⟩
   rw [E.openSub_rectRestrict_eq_induce]
-  exact hreach
+  exact (qRect0.induce (E.rectVertices r (r + n) C D) hqRectVertices).reachable
 
 omit [Countable V] in
 lemma PeriodicPlaneEmbedding.verticalCrossing_tendsto_one_of_finiteStripJoinedBoundaryArms

@@ -238,21 +238,16 @@ private theorem exists_forall_smul_eq_of_isPiSubgroup (hΩ : Nat.card Ω = 28)
         by_contra he0
         have : 13 ^ 1 ≤ 13 ^ e := Nat.pow_le_pow_right (by norm_num) (by omega)
         omega
-      rw [he0, pow_zero, Nat.card_coe_set_eq, Set.ncard_eq_one] at he
-      obtain ⟨a, ha⟩ := he
-      have h1 : ω ∈ orbit (Subgroup.zpowers k) ω := mem_orbit_self ω
-      have h2 : k • ω ∈ orbit (Subgroup.zpowers k) ω := ⟨⟨k, Subgroup.mem_zpowers k⟩, rfl⟩
-      rw [ha] at h1 h2
-      exact h2.trans h1.symm
+      rw [he0, pow_zero, Nat.card_coe_set_eq] at he
+      have hωfix : ω ∈ fixedPoints (Subgroup.zpowers k) Ω :=
+        subsingleton_orbit_iff_mem_fixedPoints.mp (Set.ncard_le_one_iff_subsingleton.mp he.le)
+      exact mem_fixedPoints.mp hωfix ⟨k, Subgroup.mem_zpowers k⟩
     interval_cases c
     · -- The orbit is `{γ}`, so `K` fixes `γ`.
-      refine ⟨γ, fun k' hk' => ?_⟩
-      rw [pow_zero, Set.ncard_eq_one] at hc
-      obtain ⟨a, ha⟩ := hc
-      have h1 : γ ∈ O := mem_orbit_self γ
-      have h2 : k' • γ ∈ O := ⟨⟨k', hk'⟩, rfl⟩
-      rw [ha] at h1 h2
-      exact h2.trans h1.symm
+      rw [pow_zero] at hc
+      have hγfix : γ ∈ fixedPoints K Ω :=
+        subsingleton_orbit_iff_mem_fixedPoints.mp (Set.ncard_le_one_iff_subsingleton.mp hc.le)
+      exact ⟨γ, fun k' hk' => mem_fixedPoints.mp hγfix ⟨k', hk'⟩⟩
     · exact absurd ((Set.ncard_le_ncard (hsmall (by omega))).trans hkfix.le) (by omega)
     · exact absurd ((Set.ncard_le_ncard (hsmall (by omega))).trans hkfix.le) (by omega)
     · -- The orbit has `27` points, and `K` fixes the remaining point.

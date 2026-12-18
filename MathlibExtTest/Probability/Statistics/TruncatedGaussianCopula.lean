@@ -295,7 +295,7 @@ example : UsesSparseFit !![1, 1/2; 1/2, 1] (1/2) (1 : Matrix (Fin 2) (Fin 2) ℝ
 #print axioms grid_fit
 
 example {C : Matrix (Fin 2) (Fin 2) ℝ} (h : C.PosSemidef) : (shrink (1/100) C).PosDef :=
-  shrink_posDef h (by norm_num) (by norm_num)
+  Matrix.PosDef.posSemidef_add (h.smul (by norm_num)) (Matrix.PosDef.one.smul (by norm_num))
 
 -- Endpoints are legitimate singular covariance matrices, not a fallback to a Dirac law.
 example : (sigmaA (-1)).PosSemidef ∧ (sigmaB 1).PosSemidef :=
@@ -316,7 +316,6 @@ example {P : Measure (Fin 2 → ℝ)} {f S} (h : IsCopulaLaw P f S) :
 #print axioms observe_lt_iff
 #print axioms bridge_matrices_posSemidef
 #print axioms IsCopulaLaw.observed_cdf
-#print axioms shrink_posDef
 #print axioms IsCopulaLaw.prob_zero
 #print axioms IsCopulaLaw.measure_singleton_of_ne_zero
 #print axioms sign_observe_sub

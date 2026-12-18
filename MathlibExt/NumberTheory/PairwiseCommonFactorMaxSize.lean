@@ -540,7 +540,7 @@ private theorem exchangePower_support {p c x : ℕ} (hp : p.Prime) (hc : c.Prime
     primeFactors_prime_pow hk hc, hrest, exchange, singleton_union]
 
 open Nat in
-private theorem exchangePower_back {p c x : ℕ} (_hp : p.Prime) (hc : c.Prime)
+private theorem exchangePower_back {p c x : ℕ} (hc : c.Prime)
     (hx : x ≠ 0) (hcx : ¬ c ∣ x) : exchangePower c p (exchangePower p c x) = x := by
   let r := ordCompl[p] x
   have hr : r ≠ 0 := (ordCompl_pos p hx).ne'
@@ -622,7 +622,7 @@ private theorem shifted_weight_ge {N p c : ℕ} {D : Finset ℕ} {F : Finset (Fi
       have hcy : ¬ c ∣ y := fun h ↦ hm'.2.1 (mem_inter.mpr ⟨hc.mem_primeFactors h hyy, hcD⟩)
       have hpow : exchangePower p c x = exchangePower p c y := by
         simpa [shiftNat, hm, hm'] using hxy
-      simpa only [exchangePower_back hp hc hxx hcx, exchangePower_back hp hc hyy hcy] using
+      simpa only [exchangePower_back hc hxx hcx, exchangePower_back hc hyy hcy] using
         congrArg (exchangePower c p) hpow
     · have hm' : ¬ moves p c F (trace D y) := he ▸ hm
       simpa [shiftNat, hm, hm'] using hxy
@@ -910,7 +910,7 @@ private theorem mem_slice {D s : Finset ℕ} {N x : ℕ} :
   simp [Slice, and_assoc]
 
 private theorem card_slice_period {D s : Finset ℕ} {k p : ℕ} (hk : 0 < k)
-    (_hp : 0 < p) (hD : ∀ q ∈ D, q ∣ k) :
+    (hD : ∀ q ∈ D, q ∣ k) :
     (Slice D s (k * p)).card = p * (Slice D s k).card := by
   have h : ((Slice D s k) ×ˢ range p).card = (Slice D s (k * p)).card := by
     apply card_bij (fun (a : ℕ × ℕ) ↦ fun _ ↦ a.1 + k * a.2)
@@ -1076,7 +1076,7 @@ private theorem inside_slice_doubles {N p : ℕ} (hN : 2 ≤ N) (hodd : 2 ∉ N.
       (fun h ↦ hqp (((hp.dvd_iff_eq (hDprime q hq).ne_one).mp h).symm))
   have hcard : S.card = p * H.card := by
     dsimp [S, H]
-    rw [hkN, Nat.mul_comm p k, card_slice_period hk hp.pos hDk, card_highSlice_mul hp hpk hDprime]
+    rw [hkN, Nat.mul_comm p k, card_slice_period hk hDk, card_highSlice_mul hp hpk hDprime]
   have hodd' : ¬ 2 ∣ N := fun h ↦ hodd (Nat.prime_two.mem_primeFactors h (by omega))
   have hS : S ⊆ Icc 1 N := filter_subset _ _
   have hH : H ⊆ Icc 1 N := (filter_subset _ _).trans hS
@@ -1976,8 +1976,8 @@ private theorem siftCount_outside_large_density {N b p : ℕ} {L H T₁ T₂ : F
       Nat.mul_le_mul (Nat.mul_le_mul hbound hT₁) hh
     _ = (p - 2) * N * (predecessorProduct T₁ * predecessorProduct T₂) := by ac_rfl
 
-private theorem siftCount_doubles_of_sifted_growth {T : Finset ℕ} {N b p : ℕ} (_hb : 0 < b)
-    (_hp : 0 < p) (h : 2 * (sifted T (N / (b * p))).card ≤
+private theorem siftCount_doubles_of_sifted_growth {T : Finset ℕ} {N b p : ℕ}
+    (h : 2 * (sifted T (N / (b * p))).card ≤
       (sifted T (p * (N / (b * p)))).card) :
     2 * siftCount T N (b * p) ≤ siftCount T N b := by
   apply h.trans (card_le_card (sifted_mono T ?_))
@@ -2660,7 +2660,7 @@ private theorem outside_slice_doubles {N p : ℕ} (hN : 2 ≤ N) (hp : p.Prime) 
         exact prod_le_prod fun q hq ↦ (mem_smallPrimes.mp hq).1
       exact (Nat.mul_le_mul_left _ hprods).trans
         ((power_bound_many_large hp₅ hr).trans (Nat.mul_le_mul_left _ hpow))
-    · apply siftCount_doubles_of_sifted_growth hb hp.pos
+    · apply siftCount_doubles_of_sifted_growth (p := p)
       refine outside_sifted_growth_of_intervals (M := N / (b * p)) hp h₁ h₂ ?_ _ le_rfl
       intro y hy _
       have hcard : m = (p - 1).primeCounting + 1 := by
@@ -2685,7 +2685,7 @@ private theorem outside_slice_doubles {N p : ℕ} (hN : 2 ≤ N) (hp : p.Prime) 
     · exact siftCount_doubles_of_ratio hp.two_le hb hprimeT
         (small_forbidden_ratio hp₅ hp₂₃ h₁ h₂ hd (smallR_card_le_six hrs)) hM
         (smallM_large_enough hp hp₅ hp₂₃ h₁ hrs hd)
-    · apply siftCount_doubles_of_sifted_growth hb hp.pos
+    · apply siftCount_doubles_of_sifted_growth (p := p)
       refine outside_sifted_growth_of_intervals (M := N / (b * p)) hp h₁ h₂ ?_ _ le_rfl
       intro y hy hyM
       exact small_prime_interval hp hp₅ hp₂₃ hy (by omega) hrs

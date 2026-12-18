@@ -287,6 +287,22 @@ theorem khc_uexp_const_mul (c : ℝ) (g : (ι → Bool) → ℝ) :
     bnt_uexp (fun x => c * g x) = c * bnt_uexp g := by
   unfold bnt_uexp; rw [← Finset.mul_sum, mul_div_assoc]
 
+/-- Let `ι` have instances `[Fintype ι]` and `[DecidableEq ι]`, let `n : ℕ`, and let
+`e : ι ≃ Fin n`. For `f g : (ι → Bool) → ℝ` and `w : Finset ι → ℝ`, the sum of
+`w S * (f̂(S) * ĝ(S))` over `S : Finset ι` equals the sum over `T : Finset (Fin n)` of
+`w (e.symm.finsetCongr T)` times the product of the canonical Fourier coefficients at `T` of
+`khc_reindex e.symm f` and `khc_reindex e.symm g`. -/
+private theorem khc_sum_mul_fourierCoeff_mul_reindex {n : ℕ} (e : ι ≃ Fin n)
+    (w : Finset ι → ℝ) (f g : (ι → Bool) → ℝ) :
+    ∑ S : Finset ι, w S * (khc_fourierCoeff f S * khc_fourierCoeff g S) =
+      ∑ S : Finset (Fin n), w (e.symm.finsetCongr S) *
+        (BooleanCube.boolFourierCoeff n (khc_reindex e.symm f) S *
+          BooleanCube.boolFourierCoeff n (khc_reindex e.symm g) S) := by
+  apply Fintype.sum_equiv e.finsetCongr
+  intro S
+  rw [← Equiv.finsetCongr_symm, Equiv.symm_apply_apply, ← khc_coeff_product,
+    khc_fourierCoeff_reindex, khc_fourierCoeff_reindex]
+
 /-- Parseval's identity: `𝔼[f g] = ∑_S f̂(S) ĝ(S)`.
 
   Transported from `BooleanCube.expect_mul_eq_sum_boolFourierCoeff_mul`. -/
@@ -297,11 +313,7 @@ theorem khc_parseval (f g : (ι → Bool) → ℝ) :
   rw [← khc_uexp_reindex e.symm, bnt_uexp_eq_expect]
   change (𝔼 x, khc_reindex e.symm f x * khc_reindex e.symm g x) = _
   rw [BooleanCube.expect_mul_eq_sum_boolFourierCoeff_mul]
-  symm
-  apply Fintype.sum_equiv e.finsetCongr
-  intro S
-  rw [← khc_coeff_product, khc_fourierCoeff_reindex e,
-    khc_fourierCoeff_reindex e]
+  simpa using (khc_sum_mul_fourierCoeff_mul_reindex e (fun _ => 1) f g).symm
 
 theorem khc_parseval_sq (f : (ι → Bool) → ℝ) :
     bnt_uexp (fun x => (f x) ^ 2) = ∑ S : Finset ι, (khc_fourierCoeff f S) ^ 2 := by
@@ -367,16 +379,9 @@ theorem khc_noiseOp_l2sq (ρ : ℝ) (f : (ι → Bool) → ℝ) :
   change (𝔼 x, (khc_reindex e.symm (bnt_noiseOp ρ f) x) ^ 2) = _
   rw [← khc_noiseOp_reindex, bnt_noiseOp_eq_boolNoiseOp,
     BooleanCube.expect_sq_eq_sum_boolFourierCoeff_sq]
-  simp_rw [BooleanCube.boolFourierCoeff_boolNoiseOp, mul_pow]
-  symm
-  apply Fintype.sum_equiv e.finsetCongr
-  intro S
-  have hc := khc_coeff_product (khc_reindex e.symm f) (khc_reindex e.symm f)
-    (e.finsetCongr S)
-  rw [khc_fourierCoeff_reindex] at hc
-  simp only [← sq] at hc
-  rw [← hc]
-  simp only [Equiv.finsetCongr_apply, Finset.card_map]
+  simp_rw [BooleanCube.boolFourierCoeff_boolNoiseOp, mul_pow, sq]
+  rw [khc_sum_mul_fourierCoeff_mul_reindex e]
+  simp [Equiv.finsetCongr_apply]
 
 /-- **Bonami–Beckner hypercontractive inequality** (A. Bonami, *Étude des coefficients de Fourier
   des fonctions de Lᵖ(G)*, Ann. Inst. Fourier 1970; W. Beckner, *Inequalities in Fourier
@@ -459,13 +464,10 @@ theorem khc_var_eq_fourierWeight (g : ConfigSpace ι → ℝ) :
       (bnt_uexp (khc_reindex e.symm g)) ^ 2
     rw [khc_uexp_reindex, khc_uexp_reindex]
     simp only [sq]
-  rw [hv, BooleanCube.boolVariance_eq_sum_sq]
-  symm
-  apply Finset.sum_equiv e.finsetCongr
-  · intro S
-    simp [Equiv.finsetCongr_apply, Finset.nonempty_iff_ne_empty]
-  · intro S _
-    rw [sq, sq, ← khc_coeff_product, khc_fourierCoeff_reindex]
+  have hw := khc_sum_mul_fourierCoeff_mul_reindex e (fun S => if S ≠ ∅ then 1 else 0) g g
+  simp only [boole_mul, ← sq, ← Finset.sum_filter, Finset.filter_ne'] at hw
+  rw [hv, BooleanCube.boolVariance_eq_sum_sq, hw]
+  simp [Equiv.finsetCongr_apply, Finset.nonempty_iff_ne_empty]
 
 omit [Fintype ι] in
 theorem khc_walshChar_setOpen_sub_setClosed (S : Finset ι) (e : ι) (ω : ConfigSpace ι) :
@@ -608,13 +610,10 @@ theorem khc_infl_eq_fourierWeight (φ : ConfigSpace ι → Bool) (e : ι) :
           4 * (khc_fourierCoeff (fun ω => if φ ω then (1 : ℝ) else 0) S) ^ 2 := by
   let e' := Fintype.equivFin ι
   rw [khc_infl_eq_four_boolInfluence e', BooleanCube.boolInfluence_eq_sum_sq,
-    Finset.mul_sum]
-  symm
-  apply Finset.sum_equiv e'.finsetCongr
-  · intro S
-    simp [Equiv.finsetCongr_apply]
-  · intro S _
-    rw [sq, sq, ← khc_coeff_product, khc_fourierCoeff_reindex]
+    Finset.mul_sum, Finset.sum_filter, Finset.sum_filter]
+  simp_rw [← ite_zero_mul, sq]
+  rw [khc_sum_mul_fourierCoeff_mul_reindex e']
+  simp [Equiv.finsetCongr_apply]
 
 open StatMech.OSSS in
 /-- The total influence of a Boolean function is `∑_S 4 |S| f̂(S)²`. -/
@@ -627,12 +626,9 @@ theorem khc_totalInfl_eq_fourierWeight (φ : ConfigSpace ι → Bool) :
   simp_rw [khc_infl_eq_four_boolInfluence e]
   rw [← Finset.mul_sum, e.sum_comp, ← BooleanCube.boolTotalInfluence,
     BooleanCube.boolTotalInfluence_eq_sum_card_mul_sq, Finset.mul_sum]
-  symm
-  apply Fintype.sum_equiv e.finsetCongr
-  intro S
-  rw [sq, sq, ← khc_coeff_product, khc_fourierCoeff_reindex]
-  simp only [Equiv.finsetCongr_apply, Finset.card_map]
-  ring
+  simp_rw [sq]
+  rw [khc_sum_mul_fourierCoeff_mul_reindex e]
+  simp [Equiv.finsetCongr_apply, mul_assoc]
 
 /-- The KKL inequality at `p = 1/2` in Fourier form, with the hypercontractive bound as a
   hypothesis: for every Boolean `φ`, if `∑_S ρ^{2|S|} f̂(S)² ≤ ‖f‖²_{1+ρ²}` for all `ρ ∈ [0, 1]`,

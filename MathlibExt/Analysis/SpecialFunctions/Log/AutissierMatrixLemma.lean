@@ -67,9 +67,8 @@ The proof sums the bound of `Autissier.matrixLemma_inequality` over the embeddin
 $\varepsilon = 1/8$, the constants $(1 - \varepsilon) \pi$ and
 $\log(2 \pi^2 / \varepsilon)$ are those bounded in `GaudronRemond.eightPeriods_constant_le_exp`.
 
-Source: P. Autissier, *Un lemme matriciel effectif*, read in the version arXiv:1104.5644
-(version 1), <https://arxiv.org/abs/1104.5644v1>: the constant $\kappa$ and Théorème 1.1, p. 1;
-Corollaire 1.4 and its proof, p. 2. -/
+Source: [P. Autissier, *Un lemme matriciel effectif* (the constant $\kappa$ and Théorème 1.1,
+p. 1; Corollaire 1.4 and its proof, p. 2)][autissier2011lemme]. -/
 theorem matrixLemma_of_heightLowerBound {ι : Type*} [Fintype ι] [Nonempty ι] (g : ℕ)
     (hg : 1 ≤ g) {ε : ℝ} (hε₀ : 0 < ε) (hε₁ : ε < 1) (ρ : ι → ℝ) (hρ : ∀ σ, 0 < ρ σ) (h : ℝ)
     (hthm : (∑ σ, (π / (6 * min (ρ σ) √(π / (3 * g)) ^ 2) +

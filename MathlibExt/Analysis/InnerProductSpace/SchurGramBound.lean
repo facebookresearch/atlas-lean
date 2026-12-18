@@ -362,7 +362,7 @@ private theorem eigen_quad {X E : Type*} [Fintype X] [DecidableEq X]
         exact (eigen_q_inner M hM z k).symm
 
 /-- The norm sum as an `E`-valued quadratic form in `Aᴴ * A`. -/
-private theorem quad_lhs {X E : Type*} [Fintype X] [DecidableEq X]
+private theorem quad_lhs {X E : Type*} [Fintype X]
     [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (A : Matrix X X ℂ) (z : X → E) :
     (∑ x, (‖∑ y, A x y • z y‖ : ℂ) ^ 2) =
@@ -455,7 +455,7 @@ theorem keyEstimate {X E : Type*} [Fintype X] [DecidableEq X]
 
 /-- Each coordinate of the Hadamard-Gram `mulVec` factors through an inner product. -/
 private theorem mulVec_hadamard_gram_factor {X E : Type*}
-    [Fintype X] [DecidableEq X]
+    [Fintype X]
     [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (A : Matrix X X ℂ) (u v : X → E) (t : X → ℂ) (x : X) :
     ((A ⊙ Matrix.of (fun x y => inner ℂ (u x) (v y))) *ᵥ t) x =
@@ -475,7 +475,7 @@ private theorem mulVec_hadamard_gram_factor {X E : Type*}
 
 /-- Per-coordinate Cauchy-Schwarz bound with the `u`-supremum factored out. -/
 private theorem coord_sq_le {X E : Type*}
-    [Fintype X] [DecidableEq X]
+    [Fintype X]
     [NormedAddCommGroup E] [InnerProductSpace ℂ E]
     (A : Matrix X X ℂ) (u v : X → E) (t : X → ℂ) (x : X) :
     ‖((A ⊙ Matrix.of (fun x y => inner ℂ (u x) (v y))) *ᵥ t) x‖ ^ 2 ≤
