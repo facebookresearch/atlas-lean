@@ -39,57 +39,6 @@ open Filter MeasureTheory Set
 
 namespace irwinMeasure_open_local_mass
 
-/-- The fold defining `stringValue` distributes over the initial accumulator. -/
-private theorem foldl_stringValue (b : ℕ) :
-    ∀ (Z : List (Fin b)) (m : ℕ),
-      Z.foldl (fun n a => b * n + a.val) m =
-        m * b ^ Z.length + Z.foldl (fun n a => b * n + a.val) 0 := by
-  intro Z
-  induction Z with
-  | nil => intro m; simp
-  | cons a Z ih =>
-    intro m
-    simp only [List.length_cons, List.foldl_cons, pow_succ', mul_zero, zero_add]
-    rw [ih (b * m + a.val), ih a.val]
-    ring
-
-/-- The value of a concatenated digit string splits into a shifted prefix value
-plus the suffix value. -/
-private theorem stringValue_append (b : ℕ) (A Z : List (Fin b)) :
-    stringValue b (A ++ Z) = stringValue b A * b ^ Z.length + stringValue b Z := by
-  unfold stringValue
-  rw [List.foldl_append, foldl_stringValue]
-
-/-- The value of a digit string with a given first digit splits into the first
-digit's contribution plus the value of the remaining string. -/
-private theorem stringValue_cons (b : ℕ) (a : Fin b) (X : List (Fin b)) :
-    stringValue b (a :: X) = a.val * b ^ X.length + stringValue b X := by
-  unfold stringValue
-  simp only [List.foldl_cons]
-  rw [foldl_stringValue]
-  simp
-
-/-- The value of a digit string is strictly below the place value of its
-length. -/
-private theorem stringValue_lt (b : ℕ) (X : List (Fin b)) :
-    stringValue b X < b ^ X.length := by
-  induction X with
-  | nil => simp [stringValue]
-  | cons a X ih =>
-    rw [stringValue_cons]
-    have ha : a.val < b := a.isLt
-    have h1 : a.val * b ^ X.length + stringValue b X < (a.val + 1) * b ^ X.length := by
-      have e : (a.val + 1) * b ^ X.length = a.val * b ^ X.length + b ^ X.length := by
-        rw [add_mul, one_mul]
-      omega
-    have h2 : (a.val + 1) * b ^ X.length ≤ b * b ^ X.length :=
-      Nat.mul_le_mul_right _ (Nat.succ_le_of_lt ha)
-    calc a.val * b ^ X.length + stringValue b X
-        < (a.val + 1) * b ^ X.length := h1
-      _ ≤ b * b ^ X.length := h2
-      _ = b ^ (X.length + 1) := by rw [pow_succ']
-      _ = b ^ (a :: X).length := rfl
-
 /-- A string of zero digits has value zero. -/
 private theorem stringValue_replicate_zero (b : ℕ) (hb : 0 < b) (n : ℕ) :
     stringValue b (List.replicate n ⟨0, hb⟩) = 0 := by

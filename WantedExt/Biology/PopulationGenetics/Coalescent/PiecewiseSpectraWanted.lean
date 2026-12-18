@@ -9,13 +9,14 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra
+public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraNormalizedCoalFourTwo
 public import MathlibExt.AlgebraicGeometry.SemialgebraicSets
 public import Mathlib.Analysis.Convex.Intrinsic
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraCoalZariskiClosure
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraCoalSetStrictGrowth
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraFiniteEpochSaturation
 public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraSpectrumNonconvexBeforeSaturation
+public import Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectraAttainedBoundaryFourTwo
 
 /-!
 # Geometry of spectra of piecewise-constant histories
@@ -36,28 +37,12 @@ namespace Domains.Biology.PopulationGenetics.Coalescent.PiecewiseSpectra
 open MathlibExt.Biology.PopulationGenetics.Coalescent.VariableSFS
 open MeasureTheory SFSClassLength
 
-/-- For four lineages and two epochs the normalized coalescence image is exactly
-`{(2/3,2/9,1/9)} ∪ relint(conv γ₁) ∪ relint(conv γ₂)`. Here `γ₁(t) = normalize(6,2t²,t⁵)`
-and `γ₂(t) = normalize(6,2(1+t+t²),1+t+⋯+t⁵)` for `0 < t < 1` (Proposition 3). -/
-theorem_wanted normalized_coal_four_two : normalize '' coalSet 4 2 =
-    {(![2 / 3, 2 / 9, 1 / 9] : Fin 3 → ℝ)} ∪
-      intrinsicInterior ℝ (convexHull ℝ ((fun t : ℝ => normalize ![6, 2 * t ^ 2, t ^ 5]) ''
-        Set.Ioo 0 1)) ∪ intrinsicInterior ℝ (convexHull ℝ ((fun t : ℝ =>
-          normalize ![6, 2 * (∑ j ∈ Finset.range 3, t ^ j), ∑ j ∈ Finset.range 6, t ^ j]) ''
-            Set.Ioo 0 1))
-
 /-- For four lineages and every `k ≥ 3`, the normalized coalescence image equals the
 relative interior of the convex hull of `γ₃(t) = normalize(1,t²,t⁵)`, `0 < t < 1`
 (Proposition 4). It is not the closed hull. -/
 theorem_wanted normalized_coal_four {k : ℕ} (hk : 3 ≤ k) :
     normalize '' coalSet 4 k = intrinsicInterior ℝ (convexHull ℝ
       ((fun t : ℝ => normalize ![1, t ^ 2, t ^ 5]) '' Set.Ioo 0 1))
-
-/-- For four lineages and two epochs, the intersection of the normalized coalescence image
-with its relative frontier is exactly `{(2/3,2/9,1/9)}`, the constant-size point. -/
-theorem_wanted attained_boundary_four_two :
-    (normalize '' coalSet 4 2) ∩ intrinsicFrontier ℝ (normalize '' coalSet 4 2) =
-      {(![2 / 3, 2 / 9, 1 / 9] : Fin 3 → ℝ)}
 
 /-- For `n ≥ 2` and `k > 0`, the coalescence image, the spectrum image and both
 coordinate-sum normalized images are real semialgebraic sets: finite Boolean combinations

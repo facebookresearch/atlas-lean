@@ -299,6 +299,29 @@ private theorem block_same (S T : Finset ℤ) (w : List ℕ) (k : ℤ)
       exact h')
     exact and_congr (iff_congr h0 Iff.rfl) ht
 
+set_option hygiene false in
+/-- `window_gap lo hi` closes a case of the window reductions in which every digit position from
+`-4` to `3` has been decided: it evaluates `windowSum` in the bounds `hlo` and `hhi` on `z`, derives
+`lo < z < hi` from the bounds `hφlo` and `hφhi` on `φ`, and refutes it by `omega`, since `z` is an
+integer and `hi = lo + 1`. It reads the case hypotheses `h3`, `h2`, `h1`, `h0`, `hm1`, `hm2`,
+`hm3` and `hm4`, the bounds `hlo`, `hhi`, `hφlo` and `hφhi`, and the integer `z` from the context
+under exactly these names. -/
+local macro "window_gap " lo:term:max hi:term:max : tactic => `(tactic| (
+  simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
+  have hzlo : ($lo : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
+  have hzhi : (z : ℝ) < $hi := by linarith only [hhi, hφlo, hφhi]
+  have hzlo' : ($lo : ℤ) < z := by exact_mod_cast hzlo
+  have hzhi' : z < $hi := by exact_mod_cast hzhi
+  omega))
+
+/-- `window_match m` proves that the digits of `S` from `-4` to `3` are those of `smallSupport m`,
+with `m ≤ 17`, once every digit position in that range has been decided. -/
+local macro "window_match " m:num : tactic => `(tactic| (
+  refine ⟨$m, by decide, ?_⟩
+  intro i hi hi'
+  interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
+    Finset.mem_singleton, Int.reduceEq, false_or, or_false]))
+
 private theorem window_reduction_of_three_mem (N : ℕ) (S : Finset ℤ)
     (hS : IsBasePhiExpansion N S) (h3 : (3 : ℤ) ∈ S) :
     ∃ m ≤ 17, ∀ i : ℤ, -4 ≤ i → i ≤ 3 → (i ∈ S ↔ i ∈ smallSupport m) := by
@@ -319,59 +342,23 @@ private theorem window_reduction_of_three_mem (N : ℕ) (S : Finset ℤ)
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · by_cases hm4 : (-4 : ℤ) ∈ S
               · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 2 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 2 := by exact_mod_cast hzhi
-                omega
+              · window_gap 1 2
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 2 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 2 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 2 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 2 := by exact_mod_cast hzhi
-                omega
+              · window_gap 1 2
+              · window_gap 1 2
         · by_cases hm2 : (-2 : ℤ) ∈ S
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 2 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 2 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 2 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 2 := by exact_mod_cast hzhi
-                omega
+              · window_gap 1 2
+              · window_gap 1 2
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · by_cases hm4 : (-4 : ℤ) ∈ S
               · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 2 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 2 := by exact_mod_cast hzhi
-                omega
+              · window_gap 1 2
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · refine ⟨6, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
-              · refine ⟨17, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
+              · window_match 6
+              · window_match 17
     · by_cases h0 : (0 : ℤ) ∈ S
       · by_cases hm1 : (-1 : ℤ) ∈ S
         · exact False.elim (hS.1 (-1) hm1 (by simpa using h0))
@@ -379,99 +366,38 @@ private theorem window_reduction_of_three_mem (N : ℕ) (S : Finset ℤ)
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (-1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 0 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (-1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 0 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (-1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 0 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (-1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 0 := by exact_mod_cast hzhi
-                omega
+              · window_gap (-1) 0
+              · window_gap (-1) 0
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · by_cases hm4 : (-4 : ℤ) ∈ S
               · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (-1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 0 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (-1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 0 := by exact_mod_cast hzhi
-                omega
+              · window_gap (-1) 0
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (-1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 0 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (-1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 0 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (-1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 0 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (-1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 0 := by exact_mod_cast hzhi
-                omega
+              · window_gap (-1) 0
+              · window_gap (-1) 0
       · by_cases hm1 : (-1 : ℤ) ∈ S
         · by_cases hm2 : (-2 : ℤ) ∈ S
           · exact False.elim (hS.1 (-2) hm2 (by simpa using hm1))
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · by_cases hm4 : (-4 : ℤ) ∈ S
               · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 2 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 2 := by exact_mod_cast hzhi
-                omega
+              · window_gap 1 2
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · refine ⟨5, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
-              · refine ⟨16, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
+              · window_match 5
+              · window_match 16
         · by_cases hm2 : (-2 : ℤ) ∈ S
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
+              · window_gap 0 1
+              · window_gap 0 1
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · by_cases hm4 : (-4 : ℤ) ∈ S
               · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
+              · window_gap 0 1
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
+              · window_gap 0 1
+              · window_gap 0 1
 
 private theorem window_reduction_of_three_not_mem (N : ℕ) (S : Finset ℤ)
     (hS : IsBasePhiExpansion N S) (h3 : (3 : ℤ) ∉ S) :
@@ -492,91 +418,38 @@ private theorem window_reduction_of_three_not_mem (N : ℕ) (S : Finset ℤ)
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · refine ⟨11, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
-              · refine ⟨4, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
+              · window_match 11
+              · window_match 4
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · by_cases hm4 : (-4 : ℤ) ∈ S
               · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · refine ⟨15, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
+              · window_match 15
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (-2 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < -1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (-2 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < -1 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (-2 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < -1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (-2 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < -1 := by exact_mod_cast hzhi
-                omega
+              · window_gap (-2) (-1)
+              · window_gap (-2) (-1)
       · by_cases hm1 : (-1 : ℤ) ∈ S
         · by_cases hm2 : (-2 : ℤ) ∈ S
           · exact False.elim (hS.1 (-2) hm2 (by simpa using hm1))
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · by_cases hm4 : (-4 : ℤ) ∈ S
               · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
+              · window_gap 0 1
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
+              · window_gap 0 1
+              · window_gap 0 1
         · by_cases hm2 : (-2 : ℤ) ∈ S
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · refine ⟨10, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
-              · refine ⟨3, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
+              · window_match 10
+              · window_match 3
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · by_cases hm4 : (-4 : ℤ) ∈ S
               · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · refine ⟨14, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
+              · window_match 14
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (-1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 0 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (-1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 0 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (-1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 0 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (-1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 0 := by exact_mod_cast hzhi
-                omega
+              · window_gap (-1) 0
+              · window_gap (-1) 0
   · by_cases h1 : (1 : ℤ) ∈ S
     · by_cases h0 : (0 : ℤ) ∈ S
       · exact False.elim (hS.1 0 h0 (by simpa using h1))
@@ -586,57 +459,23 @@ private theorem window_reduction_of_three_not_mem (N : ℕ) (S : Finset ℤ)
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · by_cases hm4 : (-4 : ℤ) ∈ S
               · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 2 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 2 := by exact_mod_cast hzhi
-                omega
+              · window_gap 1 2
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 2 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 2 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 2 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 2 := by exact_mod_cast hzhi
-                omega
+              · window_gap 1 2
+              · window_gap 1 2
         · by_cases hm2 : (-2 : ℤ) ∈ S
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · refine ⟨9, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
-              · refine ⟨2, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
+              · window_match 9
+              · window_match 2
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · by_cases hm4 : (-4 : ℤ) ∈ S
               · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · refine ⟨13, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
+              · window_match 13
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
+              · window_gap 0 1
+              · window_gap 0 1
     · by_cases h0 : (0 : ℤ) ∈ S
       · by_cases hm1 : (-1 : ℤ) ∈ S
         · exact False.elim (hS.1 (-1) hm1 (by simpa using h0))
@@ -644,32 +483,14 @@ private theorem window_reduction_of_three_not_mem (N : ℕ) (S : Finset ℤ)
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (-1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 0 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (-1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 0 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (-1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 0 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (-1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 0 := by exact_mod_cast hzhi
-                omega
+              · window_gap (-1) 0
+              · window_gap (-1) 0
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · by_cases hm4 : (-4 : ℤ) ∈ S
               · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (-1 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 0 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (-1 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 0 := by exact_mod_cast hzhi
-                omega
+              · window_gap (-1) 0
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · refine ⟨8, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
+              · window_match 8
               · refine ⟨1, by decide, ?_⟩
                 intro i hi hi'
                 interval_cases i <;>
@@ -680,53 +501,22 @@ private theorem window_reduction_of_three_not_mem (N : ℕ) (S : Finset ℤ)
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · by_cases hm4 : (-4 : ℤ) ∈ S
               · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · refine ⟨12, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
+              · window_match 12
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
+              · window_gap 0 1
+              · window_gap 0 1
         · by_cases hm2 : (-2 : ℤ) ∈ S
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · exact False.elim (hS.1 (-3) hm3 (by simpa using hm2))
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
+              · window_gap 0 1
+              · window_gap 0 1
           · by_cases hm3 : (-3 : ℤ) ∈ S
             · by_cases hm4 : (-4 : ℤ) ∈ S
               · exact False.elim (hS.1 (-4) hm4 (by simpa using hm3))
-              · simp only [windowSum, h3, h2, h1, h0, hm1, hm2, hm3, hm4, ↓reduceIte] at hlo hhi
-                have hzlo : (0 : ℝ) < z := by linarith only [hlo, hφlo, hφhi]
-                have hzhi : (z : ℝ) < 1 := by linarith only [hhi, hφlo, hφhi]
-                have hzlo' : (0 : ℤ) < z := by exact_mod_cast hzlo
-                have hzhi' : z < 1 := by exact_mod_cast hzhi
-                omega
+              · window_gap 0 1
             · by_cases hm4 : (-4 : ℤ) ∈ S
-              · refine ⟨7, by decide, ?_⟩
-                intro i hi hi'
-                interval_cases i <;> simp_all only [smallSupport, Finset.mem_insert,
-                  Finset.mem_singleton, Int.reduceEq, false_or, or_false]
+              · window_match 7
               · refine ⟨0, by decide, ?_⟩
                 intro i hi hi'
                 interval_cases i <;> simp_all only [smallSupport, Finset.notMem_empty]
