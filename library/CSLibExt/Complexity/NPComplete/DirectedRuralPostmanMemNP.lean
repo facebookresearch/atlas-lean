@@ -39,12 +39,13 @@ the PARTITION to SUBSET-SUM map `MetaMathlibExt.Complexity.NPComplete.Partition.
   arc occurs at least `k + 2` times, the walk has two occurrences of it with a stretch between them
   whose required pairs are all traversed outside the stretch and the second occurrence
   (`exists_cut`); removing the stretch and the second occurrence keeps the walk closed and covering
-  and does not increase its length, as lengths are natural numbers (`qualifies_cut`).
+  and does not increase its total length, as arc lengths are natural numbers (`qualifies_cut`).
 * `instOkRaw_iff`, `walkOkRaw_iff`: the raw checks read the decoded instance and certificate.
 * `polyVerify`: the verifier is polynomial-time; it is built from the loops over frames of
-  `Cslib.Complexity.PolynomialEncoding.FrameLoop`.
-* `length_certificate_le`: the certificate of a walk with at most `|A| (k + 1)` arcs has at most
-  `7 (|x| + 1)³` bits on an encoding `x` of the instance.
+  `Cslib.Complexity.PolynomialEncoding.FrameLoop`, the multiplicity check and the PARTITION to
+  SUBSET-SUM map.
+* `length_certificate_le`: the certificate of a qualifying walk with at most `|A| (k + 1)` arcs has
+  at most `7 (|x| + 1)³` bits on an encoding `x` of the instance.
 * `directedRuralPostman_mem_NP`: DIRECTED RURAL POSTMAN belongs to NP.
 -/
 
@@ -125,13 +126,17 @@ private theorem length_le_of_count_le {w : List ℕ} {L K : ℕ} (hlt : ∀ x �
 
 /-- A qualifying walk of an instance: a list of arc indices, each below the number of arcs, each
 arc ending where the next starts and the last ending where the first starts, traversing every
-required arc, with total length at most the bound. -/
+required arc, with total length at most the bound; the walk of `DirectedRuralPostmanFeasible`. -/
 private def Qualifies (i : DirectedRuralPostmanInstance) (walk : List ℕ) : Prop :=
   (∀ j ∈ walk, j < i.2.1.length) ∧
     walk.IsChain (fun j k => (arc i j).2.1 = (arc i k).1) ∧
     walk.getLast?.map (fun j => (arc i j).2.1) = walk.head?.map (fun j => (arc i j).1) ∧
     (∀ r ∈ i.2.2.1, ∃ j ∈ walk, ((arc i j).1, (arc i j).2.1) = r) ∧
     (walk.map fun j => (arc i j).2.2).sum ≤ i.2.2.2
+
+private theorem feasible_iff (i : DirectedRuralPostmanInstance) :
+    DirectedRuralPostmanFeasible i ↔ ∃ walk, Qualifies i walk :=
+  Iff.rfl
 
 -- Removing a stretch `b` and the second of two occurrences of an arc around it keeps a walk
 -- qualifying, provided each required pair traversed in `b` is also traversed elsewhere.
@@ -783,7 +788,8 @@ public theorem directedRuralPostman_mem_NP :
   | some i =>
     simp only [directedRuralPostmanDec, hx, decide_eq_true_eq]
     constructor
-    · rintro ⟨hw, walk₀, hq₀⟩
+    · rintro ⟨hw, hf⟩
+      obtain ⟨walk₀, hq₀⟩ := (feasible_iff i).mp hf
       obtain ⟨walk, hq, hlen⟩ := exists_short_qualifies _ walk₀ le_rfl hq₀
       refine ⟨bitEncode (walk, walk.map fun j => (arc i j).2.2), ?_, ?_⟩
       · simpa using length_certificate_le hx hq hlen
@@ -797,6 +803,6 @@ public theorem directedRuralPostman_mem_NP :
         obtain ⟨walk, lens⟩ := c
         simp only [verify, hx, hw, Option.isSome_some, Bool.true_and, Bool.and_eq_true,
           instOkRaw_iff hx, walkOkRaw_iff hx hw] at hv
-        exact ⟨hv.1, walk, qualifies_of_walkOk hv.2⟩
+        exact ⟨hv.1, (feasible_iff i).mpr ⟨walk, qualifies_of_walkOk hv.2⟩⟩
 
 end MetaMathlibExt.Complexity.NPComplete.DirectedRuralPostman
