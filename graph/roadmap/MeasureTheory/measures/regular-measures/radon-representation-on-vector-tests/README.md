@@ -6,3 +6,5 @@ These pages cover compact-by-compact bounds for real functionals on continuous v
 - [Variation measure from unit tests on open sets](variation-from-unit-tests-on-open-sets.md)
 - [Additive envelope of weighted vector tests](additive-envelope-of-weighted-vector-tests.md)
 - [Radon representation with a unit vector density](unit-density-representation-on-vector-tests.md)
+- [Level-strip bounds for the weighted envelope](weighted-envelope-strip-bounds.md)
+- [Level-strip bounds for the integral of a weight](integral-level-strip-bounds.md)
