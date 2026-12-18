@@ -19,6 +19,20 @@ The seed bank only exchanges genes with the active population, so genetic drift 
 ## Depends on
 
 - [Seed-bank coalescent](seed-bank-coalescent-active-dormant-lineages.md)
+- [Wright–Fisher model with a geometric seed bank](wright-fisher-model-with-geometric-seed-bank.md)
+- [Seed-bank diffusion](seed-bank-diffusion.md)
+- [Discrete generator and limiting seed-bank operator](discrete-generator-and-limiting-seed-bank-operator.md)
+
+## Proof depends on
+
+- The generator convergence in Proposition 2.4 of the source, whose open prerequisites are listed in [Discrete generator and limiting seed-bank operator](discrete-generator-and-limiting-seed-bank-operator.md).
+- The results cited by the source as Ethier–Kurtz, Theorems 4.8.2 and 3.7.8; see [Diffusion approximation: tightness and a well-posed limit martingale problem give process-level convergence](../../../../Probability/markov-chains/martingale-problems/diffusion-approximation-framework-process-level.md).
+- The result cited by the source as Ethier–Kurtz, Chapter 8, Proposition 2.4, for the Markov-process generator assertion.
+- [Independent sampling counts in a seed-bank generation](independent-sampling-counts-in-a-seed-bank-generation.md), for the one-step transition law of item 1.
+- [Moment duality of the seed-bank diffusion](moment-duality-of-the-seed-bank-diffusion.md), for item 3.
+- The passage from the source's exact relation $M=N/K$, under which its generator convergence is proved, to integer sequences $M_N$ with $N/M_N\to K$.
+- The interpretation of the source's pointwise convergence $A^Nf(x,y)\to Af(x,y)$ on all of $[0,1]^2$, since $A^N$ is defined only on $I^N\times I^M$.
+- The one-step increment moments and Taylor-remainder estimates from the Appendix proof of the source's Proposition 2.4.
 
 ## Expansion
 
