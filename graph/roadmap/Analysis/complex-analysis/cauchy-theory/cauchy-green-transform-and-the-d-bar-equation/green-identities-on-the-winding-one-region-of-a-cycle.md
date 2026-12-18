@@ -32,7 +32,7 @@ Here $\partial_z=(\partial_x-i\partial_y)/2$ and $\partial_{\bar z}=(\partial_x+
 
 ## Related topics
 
-- [Green's theorem](../../../real-functions/multivariable-calculus/greens-theorem.md): the simple-boundary version allows a vanishing tangent at subdivision points, unlike the regular-path convention here.
+- [Green's theorem](../../../real-functions/multivariable-calculus/integration-in-several-variables/greens-theorem.md): the simple-boundary version allows a vanishing tangent at subdivision points, unlike the regular-path convention here.
 
 ## Sources
 
