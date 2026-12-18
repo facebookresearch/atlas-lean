@@ -38,36 +38,10 @@ public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.LinearAlgebra.UnitaryGroup
 public import MathlibExt.LinearAlgebra.Matrix.MajorizationPermutations
+public import MathlibExt.LinearAlgebra.Matrix.UhlmannMajorization
 
-@[expose] public section
+/-!
+# Majorization: compatibility imports
 
-open Matrix
-
-namespace MathlibExt.LinearAlgebra.Matrix.MajorizationWanted
-
-universe u w
-
-variable {n : Type u} [Fintype n] [DecidableEq n]
-
-/-- **Uhlmann's majorization theorem** (Nielsen and Chuang, Theorem 12.13). For Hermitian matrices
-`H` and `K`, the eigenvalues of `H` are majorized by those of `K` iff `H` is a convex combination of
-unitary conjugates of `K`, `H = ∑ⱼ pⱼ Uⱼ K Uⱼ†`.
-
-Lean variant: majorization is written out as equal eigenvalue sums together with: every sum of `k`
-eigenvalues of `H` is at most some sum of `k` eigenvalues of `K`. This is AxQM's `Majorize`, which
-bounds each such sum by the largest sum of `k` eigenvalues of `K`.
-
-Source: Nielsen and Chuang, *Quantum Computation and Quantum Information*, Theorem 12.13; restated
-from Axiomatic AI's AxQM `Matrix.IsHermitian.majorize_iff_exists_sum_smul_unitary_conj`
-(`AxQM/ToMathlib/Analysis/Matrix/HermitianMajorization.lean`, Axiomatic-AI/AxQM@2ccf167,
-Apache-2.0). -/
-public theorem_wanted majorize_iff_exists_sum_smul_unitary_conj {𝕜 : Type w} [RCLike 𝕜]
-    {H K : Matrix n n 𝕜} (hH : H.IsHermitian) (hK : K.IsHermitian) :
-    ((∑ i, hH.eigenvalues i = ∑ i, hK.eigenvalues i) ∧
-      ∀ s : Finset n, ∃ t : Finset n, t.card = s.card ∧
-        ∑ i ∈ s, hH.eigenvalues i ≤ ∑ i ∈ t, hK.eigenvalues i) ↔
-      ∃ (k : ℕ) (p : Fin k → ℝ) (U : Fin k → Matrix n n 𝕜),
-        (∀ j, 0 ≤ p j) ∧ (∑ j, p j = 1) ∧ (∀ j, U j ∈ unitaryGroup n 𝕜) ∧
-          H = ∑ j, p j • (U j * K * (U j)ᴴ)
-
-end MathlibExt.LinearAlgebra.Matrix.MajorizationWanted
+Both the permutation-mixture theorem and Uhlmann's theorem retain their original public names.
+-/

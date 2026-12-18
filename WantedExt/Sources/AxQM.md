@@ -181,5 +181,5 @@ circuits, and linear-optics gates).
 
 | declaration | file | authoritative source | Lean variant/scope |
 |---|---|---|---|
-| majorize_iff_exists_sum_smul_unitary_conj | WantedExt/LinearAlgebra/Matrix/MajorizationWanted.lean | Nielsen and Chuang, Theorem 12.13; AxQM `Matrix.IsHermitian.majorize_iff_exists_sum_smul_unitary_conj` (`AxQM/ToMathlib/Analysis/Matrix/HermitianMajorization.lean`) | AxQM's `Majorize` written out with subset sums of eigenvalues (equivalent) |
+| majorize_iff_exists_sum_smul_unitary_conj | MathlibExt/LinearAlgebra/Matrix/UhlmannMajorization.lean (proved; re-exported by the legacy `WantedExt/LinearAlgebra/Matrix/MajorizationWanted.lean` import) | Nielsen and Chuang, Theorem 12.13; AxQM `Matrix.IsHermitian.majorize_iff_exists_sum_smul_unitary_conj` (`AxQM/ToMathlib/Analysis/Matrix/HermitianMajorization.lean`) | AxQM's `Majorize` written out with subset sums of eigenvalues (equivalent) |
 | majorize_iff_exists_sum_perm | WantedExt/LinearAlgebra/Matrix/MajorizationWanted.lean | Nielsen and Chuang, Proposition 12.11; AxQM `majorize_iff_exists_sum_perm` (`AxQM/ToMathlib/Analysis/Convex/Majorization.lean`) | AxQM's `Majorize` written out with subset sums (equivalent) |
