@@ -4,17 +4,13 @@ Let $P$ be a compactly supported Borel probability measure on $\mathbb R^d$, let
 
 $$F_x(t)=P\{y:\|y-x\|_2^2\le t\},\qquad q_x=\inf\{t:F_x(t)\ge m\}.$$
 
-Assume $F_x$ is differentiable at $q_x$ for every $x$ and impose the uniform inverse control at $m$ of Chazal et al., §4, (24): for some $C>0$, for small real $\eta$ and $\varepsilon>0$,
+Let $\delta,\widehat\delta,\widehat\delta^*$ be the distance-to-a-measure functions at mass $m$ for $P$, the empirical law of $n$ independent observations from $P$, and the empirical law of $n$ conditionally independent draws from the latter law.
 
-$$\sup_{x\in X}|F_x(q_x)-F_x(q_x+\eta)|<\varepsilon\quad\Longrightarrow\quad |\eta|<C\varepsilon.$$
+**Unresolved bootstrap question.** Assume $F_x$ is differentiable at $q_x$ for each $x$, and impose the following uniform local inverse hypothesis for this question: there are $c,\eta_0>0$ such that for every $x\in X$ and $|u|\le\eta_0$,
 
-Use the uniform lower derivative requirement in Remark 13: $\inf_{x\in X} F_x'(q_x)>0$.
+$$|F_x(q_x+u)-m|\ge c|u|.$$
 
-Let $\delta,\widehat\delta,\widehat\delta^*$ be the distance-to-a-measure functions at mass $m$ for $P$, the empirical law of $n$ independent observations from $P$, and the empirical law of $n$ conditionally independent draws from the latter law. With the supremum norm on $X$, the conditional distribution given the observations of
-
-$$\sqrt n\,\| (\widehat\delta^*)^2-\widehat\delta^2\|_{\infty,X}$$
-
-converges weakly in probability to the same limit as the unconditional law of $\sqrt n\,\|\widehat\delta^2-\delta^2\|_{\infty,X}$.
+Does the conditional distribution given the observations of $\sqrt n\,\|(\widehat\delta^*)^2-\widehat\delta^2\|_{\infty,X}$ converge weakly in probability to the same limit as the unconditional law of $\sqrt n\,\|\widehat\delta^2-\delta^2\|_{\infty,X}$? Both norms are suprema on $X$.
 
 ## Depends on
 
@@ -30,8 +26,8 @@ converges weakly in probability to the same limit as the unconditional law of $\
 
 ## Expansion
 
-Separate the empirical process on closed balls, differentiability of the squared distance functional and the conditional delta method. Reconcile the supremum in (24) with the pointwise uniform control used in Lemma 15. A quantile or a band for the unsquared function requires a separate argument.
+Establish the uniform estimate for the perturbed quantiles needed in Lemma 15, (33), allowing the displacement to depend on $x$. The common displacement in the printed (24) is not the hypothesis above. Separate the empirical process on balls, differentiability of the squared distance functional and the conditional delta method. No quantile or band for the unsquared function is asserted.
 
 ## Sources
 
-- F. Chazal, B. T. Fasy, F. Lecci, B. Michel, A. Rinaldo, and L. Wasserman, [*Robust topological inference: distance to a measure and kernel distance*](https://www.jmlr.org/papers/volume18/15-484/15-484.pdf), *Journal of Machine Learning Research* 18(159) (2018), §2.2, (8) and Lemma 2, p. 7, §4, Theorem 12, (24), Remark 13 and the functional delta method, pp. 16–17, and the squared-distance sets in the proof, pp. 18–20.
+- F. Chazal, B. T. Fasy, F. Lecci, B. Michel, A. Rinaldo, and L. Wasserman, [*Robust topological inference: distance to a measure and kernel distance*](https://www.jmlr.org/papers/volume18/15-484/15-484.pdf), *Journal of Machine Learning Research* 18(159) (2018), §2.2, (8) and Lemma 2, p. 7, §4, Theorem 12, (24), Remark 13, pp. 16–17, and Lemma 15, (32)–(35), p. 21, for the target and the inverse estimate to justify, not for the proposed stronger hypothesis.

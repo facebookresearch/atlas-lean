@@ -17,6 +17,7 @@ $$\Pr\{d_B(D_{S_n},D_M)>c_b\}\le\Pr\{d_H(S_n,M)>c_b\}\le\alpha+O\left((b/n)^{1/4
 
 ## Proof depends on
 
+- [Finite rank between distinct sublevels](finite-rank-between-sublevels.md)
 - [Hausdorff control of support diagrams](hausdorff-control-of-support-diagrams.md)
 - [Simultaneous Hausdorff comparison for subsamples](simultaneous-hausdorff-comparison-for-subsamples.md)
 - [Uniform error of subsample tails against the support](subsample-tail-against-the-support.md)

@@ -7,6 +7,7 @@ Statistical inference, outlier-robust filtrations, and multidimensional persiste
 - [DTM support approximation and Wasserstein contamination stability](dtm-support-approximation-and-outlier-robustness.md)
 - [Covering a support with a lower mass bound](covering-a-support-with-a-lower-mass-bound.md)
 - [Hausdorff rate for a sample under a lower mass bound](hausdorff-rate-under-a-lower-mass-bound.md)
+- [Finite rank between distinct sublevels](finite-rank-between-sublevels.md)
 - [Hausdorff control of support diagrams](hausdorff-control-of-support-diagrams.md)
 - [Noiseless manifold sampling conditions](noiseless-manifold-sampling-conditions.md)
 - [Hausdorff tail bound for a sample on a manifold](sample-to-manifold-tail-bound.md)
