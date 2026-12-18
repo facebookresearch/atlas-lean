@@ -1,4 +1,4 @@
-# Energy curves for the restoring term $x-x^2$
+# Energy curves for $f(x)=x-x^2$
 
 Along each trajectory of $x'=y$, $y'=-x+x^2$, there is a constant $C$ such that
 
@@ -16,7 +16,7 @@ Near $(0,0)$ the nonconstant trajectories are closed curves around that equilibr
 
 ## Proof depends on
 
-- [Linearizations for the restoring term $x-x^2$](quadratic-restoring-term-linearizations.md): the saddle has two real eigenvalues with opposite signs; the linearization at the origin alone does not settle the center case.
+- [Linearizations for $f(x)=x-x^2$](quadratic-restoring-term-linearizations.md): the saddle has two real eigenvalues with opposite signs; the linearization at the origin alone does not settle the center case.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): on an arc where position is a local coordinate, the energy calculation uses $y'=y\,dy/dx$.
 
 ## Expansion
@@ -25,4 +25,4 @@ Attach the local closed-orbit argument for the cubic energy curves at the origin
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §8.2.4, pp. 361–362, especially Example 8.2.4, with §8.1.1–2, Examples 8.1.1–2 and Figures 8.1–2, pp. 352–355.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.12 (December 11, 2026), §8.2.4, pp. 361–362, especially Example 8.2.4, with §8.1.1–2, Examples 8.1.1–2 and Figures 8.1–2, pp. 352–355.

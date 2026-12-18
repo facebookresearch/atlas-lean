@@ -5,5 +5,5 @@ early, in the first few thousand glands, and are then carried through the growin
 later selective sweeps; fitted to multi-region single-gland genomic data by approximate Bayesian
 computation.
 
-- [Gland-fission cellular automaton with Gaussian fitness changes](gland-fission-cellular-automaton-with-gaussian-fitness-changes.md)
+- [Gland-fission cellular automaton with Gaussian fitness changes](gland-fission-cellular-automaton-with-gaussian-fitness-changes.md) — overview
 - [Approximate Bayesian computation from multi-region alteration patterns](approximate-bayesian-computation-from-multi-region-alteration-patterns.md)

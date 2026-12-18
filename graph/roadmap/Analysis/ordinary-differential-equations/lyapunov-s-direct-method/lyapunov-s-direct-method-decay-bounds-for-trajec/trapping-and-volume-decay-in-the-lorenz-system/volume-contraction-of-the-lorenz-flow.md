@@ -15,7 +15,7 @@ $$
 ## Proof depends on
 
 - [Forward existence for all Lorenz initial data](forward-existence-for-all-lorenz-data.md)
-- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md)
+- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md)
 - [The derivative solves the variational equation](../../../dependence-on-initial-data/has-deriv-at-fderiv-solutions-apply.md)
 - [Liouville's formula for the principal matrix solution](../../../linear-systems-and-fundamental-matrices/fundamental-matrix-liouville-det.md)
 - [Divergence is the trace of the Jacobian](../../../../../ComputerScience/machine-learning/diffusion-and-flow-generative-models/divergence-eq-trace-jacobian.md): identify the trace in Liouville’s determinant formula with the divergence of the vector field.
@@ -23,7 +23,7 @@ $$
 
 ## Expansion
 
-Attach the injectivity of the time map by uniqueness on trajectory segments, the local-in-time bound for differentiating its Jacobian integral on bounded $U$, and the specialization of (8.28) to the divergence (8.30) in Lemma 8.8 and its application, §8.2, pp. 236–237.
+Attach the change-of-variables and Liouville formula argument in Lemma 8.8 and its application to the Lorenz divergence (Teschl, §8.2, pp. 236–237, (8.28)–(8.30)).
 
 ## Sources
 
