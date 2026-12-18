@@ -3,7 +3,7 @@
 - [PLANSAT is in PSPACE](plansat-is-in-pspace.md)
 - [PLANSAT is PSPACE-hard](plansat-is-pspace-hard.md)
 - [Delete relaxation](delete-relaxation.md)
-- [h_max and h_add](h-max-and-h-add.md)
+- [Max and additive costs, reachability and consistency](max-and-additive-costs-reachability-and-consistency.md)
 - [Admissibility of a STRIPS heuristic](admissibility-of-a-strips-heuristic.md)
 - [The maximum heuristic h_max](h-max-heuristic.md)
 - [The additive heuristic h_add with unit costs](h-add-unit-costs.md)
