@@ -26,11 +26,11 @@ For functions `p q : X → ℝ≥0∞`, the Pearson chi-square divergence `chiSq
 * `chiSquareDiv_eq_top_of_not_support_subset`: the divergence is `∞` when the support of `p` is
   not contained in that of `q`.
 * `chiSquareDiv_eq_tsum_sub_one`: for probability mass functions, it is `∑' x, p x ^ 2 / q x - 1`.
-* `chiSquareDiv_eq_fDiv`: on a finite type, under support inclusion, it is the f-divergence `fDiv`
-  with `f t = (t - 1) ^ 2`.
-* `one_add_chiSquareDiv_eq_renyiMoment`, `exp_renyiDiv_two`: for probability mass functions,
-  `1 + χ²` is the Rényi moment of order `2` and the exponential of the Rényi divergence of order
-  `2`.
+* `chiSquareDiv_eq_fDiv`: on a finite type, for functions with finite values and under support
+  inclusion, it is the f-divergence `fDiv` with `f t = (t - 1) ^ 2`.
+* `one_add_chiSquareDiv_eq_renyiMoment`, `exp_renyiDiv_two`: for probability mass functions on a
+  measurable space with measurable singletons, `1 + χ²` is the Rényi moment of order `2` and the
+  exponential of the Rényi divergence of order `2`.
 
 ## References
 
@@ -92,7 +92,8 @@ theorem chiSquareDiv_eq_top_of_not_support_subset {p q : X → ℝ≥0∞}
     rw [hqx, ENNReal.edist_zero_right, ENNReal.div_zero (pow_ne_zero 2 hpx)]
   exact top_unique (hterm ▸ le_tsum (fun x => edist (p x) (q x) ^ 2 / q x) x)
 
--- Under support inclusion, a term of the sum plus twice `p x` is `p x ^ 2 / q x + q x`.
+-- For finite masses, under support inclusion, a term of the sum plus twice `p x` is
+-- `p x ^ 2 / q x + q x`.
 private lemma edist_sq_div_add {a b : ℝ≥0∞} (ha : a ≠ ∞) (hb : b ≠ ∞) (hab : b = 0 → a = 0) :
     edist a b ^ 2 / b + 2 * a = a ^ 2 / b + b := by
   rcases eq_or_ne b 0 with rfl | hb0
