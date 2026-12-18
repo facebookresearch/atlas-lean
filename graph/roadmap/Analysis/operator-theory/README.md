@@ -14,7 +14,7 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Pairing two limits along a common filter](pairing-convergent-functions.md)
 - [Distance bound for a continuous semilinear map](operator-norm-control-of-distances.md)
 - [Simultaneous approximation of a vector and its operator value](sequential-test-for-an-operator-core.md)
-- [Range test on the graph-norm closure for a core of a contraction semigroup generator](dense-range-test-for-a-generator-core.md)
+- [Dense range criterion for a core of a contraction semigroup generator](dense-range-test-for-a-generator-core.md)
 - [Linear combinations of relatively bounded perturbations](linear-combinations-of-relatively-bounded-perturbations.md)
 - [Trotter–Kato approximation theorem](trotter-kato-approximation-theorem.md)
 - [Integral identities for a strongly continuous semigroup and its generator](integral-identities-for-semigroup-generators.md)
