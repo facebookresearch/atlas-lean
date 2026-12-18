@@ -28,17 +28,35 @@ $$
 +U_i x_{i+1}=q_{i-1}-q_i+e_i.
 $$
 
-**CLM5 column.** Take $N\ge 2$ active layers of positive thicknesses
-$\Delta z_j$ and use the [CLM5 flux on admissible inputs](clm5-linearized-soil-water-flux.md)
-to supply $q_j,L_j,U_j$ for $1\le j<N$. At the surface take
-$\widehat q_0=-I$, with infiltration $I$ positive into the column, and at
-the base take $\widehat q_N=0$. CLM5 assigns layer $j$ a sink
-$e_j=r_{e,j}E$ using its effective root fraction $r_{e,j}$ and total
-transpiration $E$. Here $I$ and $E$ are real rates in mm/s.
+**CLM5 column.** Use the mesh and admissible data of the
+[CLM5 interface flux](clm5-linearized-soil-water-flux.md), with $N\ge 2$
+and $\Delta z_i=b_i-b_{i-1}$. Let $I\in\mathbb R$ be the net surface input
+(positive into the column) and $E\ge 0$ the total transpiration, both in
+mm/s. For $E>0$, take the effective root fractions $r_{e,i}$ from
+(7.69)–(7.70) as prescribed inputs and set $e_i=r_{e,i}E$. For $E=0$,
+set every $e_i=0$ without evaluating (7.69).
 
-A **discrete solution** of this linearized step is a vector
-$x\in\mathbb R^N$ satisfying the balance above for every $1\le i\le N$,
-using the prescribed boundary fluxes at the two ends. With initial liquid
+For a step of duration $\Delta t>0$ seconds, a **discrete solution** is a
+vector $x\in\mathbb R^N$ of increments satisfying
+
+$$
+\frac{\Delta z_i}{\Delta t}x_i=-\widehat q_{i-1}+\widehat q_i-e_i,
+\qquad 1\le i\le N,
+$$
+
+where the fluxes are
+
+$$
+\widehat q_j=\begin{cases}
+-I & j=0,\\
+q_j+L_j x_j+U_j x_{j+1} & 1\le j<N,\\
+0 & j=N.
+\end{cases}
+$$
+
+The interface law supplies $q_j,L_j,U_j$ at the internal boundaries.
+The affine-row equivalence applies for $2\le i\le N-1$. When $N=2$ both
+layers have a boundary flux and there is no interior row. With initial liquid
 content $\theta_i$, the new volumetric content is $\theta_i+x_i$ and the
 change in stored water depth is $x_i\Delta z_i$ in mm.
 
@@ -52,4 +70,4 @@ None.
 
 ## Sources
 
-- D. Lawrence et al., [*Technical Description of version 5.0 of the Community Land Model (CLM)*](https://www.cesm.ucar.edu/models/cesm2/land/CLM50_Tech_Note.pdf), NCAR, February 2018, CLM5 Documentation PDF dated 23 March 2020. Affine substitution and interior row: §7.3.2, pp. 85–88, (7.66), (7.71)–(7.77), (7.94)–(7.97). Column and boundary data: §2.2.1, pp. 17–18, §7.3, pp. 82–83, (7.41)–(7.46), §7.3.2, pp. 85–89, (7.64)–(7.70), (7.89), the zero-flux condition preceding (7.98), and (7.104).
+- D. Lawrence et al., [*Technical Description of version 5.0 of the Community Land Model (CLM)*](https://www.cesm.ucar.edu/models/cesm2/land/CLM50_Tech_Note.pdf), NCAR, February 2018, CLM5 Documentation PDF dated 23 March 2020. Affine substitution and interior row: §7.3.2, pp. 85–88, (7.66), (7.71)–(7.77), (7.94)–(7.97). Column and boundary data: §2.2.1, pp. 17–18, Table 2.3, §§7.2–7.3, pp. 82–83, (7.37)–(7.46), §7.3.2, pp. 85–89, Fig. 7.2, (7.64)–(7.70), (7.89), the zero-flux condition preceding (7.98), and (7.104).
