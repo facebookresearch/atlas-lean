@@ -195,6 +195,14 @@ private theorem scalar_unique (r f y w : ℝ → ℝ) (b : ℝ)
     simp [d, hy.1, hw.1]
   exact sub_eq_zero.mp ((mul_eq_zero.mp hzero).resolve_left (Real.exp_ne_zero _))
 
+/-- For `0 ≤ t`, `s ∈ [0, t]` and `r` interval integrable on `[0, t]`, the intensity of `r`
+from `s` to `t` is its intensity from `0` to `t` minus its intensity from `0` to `s`. -/
+private theorem intensity_split (r : ℝ → ℝ) (t s : ℝ) (ht : 0 ≤ t) (hs : s ∈ Set.Icc 0 t)
+    (hr : IntervalIntegrable r volume 0 t) :
+    intensity r t s = intensity r t 0 - intensity r s 0 := by
+  have hsInt := hr.mono_set (Set.uIcc_of_le ht ▸ Set.uIcc_subset_Icc ⟨le_rfl, ht⟩ hs)
+  exact (intervalIntegral.integral_interval_sub_left hr hsInt).symm
+
 private theorem factor_eq_convolution (r f : ℝ → ℝ) (b t : ℝ) (ht : 0 ≤ t)
     (hr : IntervalIntegrable r volume 0 t) :
     factorFormula r f b t = b * Real.exp (-intensity r t 0) +
@@ -204,15 +212,28 @@ private theorem factor_eq_convolution (r f : ℝ → ℝ) (b t : ℝ) (ht : 0 �
   apply intervalIntegral.integral_congr
   intro s hs
   have hs' : s ∈ Set.Icc 0 t := by rwa [Set.uIcc_of_le ht] at hs
-  have hsInt : IntervalIntegrable r volume 0 s :=
-    hr.mono_set (by
-      rw [Set.uIcc_of_le ht]
-      exact Set.uIcc_subset_Icc ⟨le_rfl, ht⟩ hs')
-  have hsplit := intervalIntegral.integral_interval_sub_left hr hsInt
-  change intensity r t 0 - intensity r s 0 = intensity r t s at hsplit
   dsimp only
-  rw [← hsplit, neg_sub, Real.exp_sub, Real.exp_neg]
+  rw [intensity_split r t s ht hs' hr, neg_sub, Real.exp_sub, Real.exp_neg]
   ring
+
+/-- If `f` and `g` agree at every `t ≥ 0`, `f` is absolutely continuous on `[0, T]` for every
+`T ≥ 0`, and `f` has derivative `v t` at almost every `t > 0`, then `g` has the same two
+properties with the same `v`. -/
+private theorem regular_congr {f g v : ℝ → ℝ} (h : ∀ t : ℝ, 0 ≤ t → f t = g t)
+    (hac : ∀ T : ℝ, 0 ≤ T → AbsolutelyContinuousOnInterval f 0 T)
+    (hd : ∀ᵐ t ∂volume.restrict (Set.Ioi 0), HasDerivAt f (v t) t) :
+    (∀ T : ℝ, 0 ≤ T → AbsolutelyContinuousOnInterval g 0 T) ∧
+      ∀ᵐ t ∂volume.restrict (Set.Ioi 0), HasDerivAt g (v t) t := by
+  constructor
+  · intro T hT
+    apply (hac T hT).congr
+    intro t ht
+    rw [Set.uIcc_of_le hT] at ht
+    exact h t ht.1
+  · filter_upwards [hd, ae_restrict_mem measurableSet_Ioi] with t ht htpos
+    exact ht.congr_of_eventuallyEq (by
+      filter_upwards [Ioi_mem_nhds htpos] with s hs
+      exact (h s hs.le).symm)
 
 private theorem scalar_iff (r f y : ℝ → ℝ) (b : ℝ)
     (hr : ∀ T : ℝ, 0 ≤ T → IntervalIntegrable r volume 0 T)
@@ -231,12 +252,8 @@ private theorem scalar_iff (r f y : ℝ → ℝ) (b : ℝ)
         (fun s => Real.exp (-intensity r t s)) (Set.uIcc 0 t) := by
       intro s hs
       have hs' : s ∈ Set.Icc 0 t := by rwa [Set.uIcc_of_le ht] at hs
-      have hsInt := (hr t ht).mono_set
-        (Set.uIcc_of_le ht ▸ Set.uIcc_subset_Icc ⟨le_rfl, ht⟩ hs')
-      have hsplit := intervalIntegral.integral_interval_sub_left (hr t ht) hsInt
-      change intensity r t 0 - intensity r s 0 = intensity r t s at hsplit
       dsimp only
-      rw [← hsplit, neg_sub]
+      rw [intensity_split r t s ht hs' (hr t ht), neg_sub]
     exact (Real.continuous_exp.comp_continuousOn (hM.sub continuousOn_const)).congr hEq.symm
   constructor
   · intro hy t ht
@@ -245,17 +262,9 @@ private theorem scalar_iff (r f y : ℝ → ℝ) (b : ℝ)
   · intro hy
     have hEq (t : ℝ) (ht : 0 ≤ t) : factorFormula r f b t = y t :=
       (factor_eq_convolution r f b t ht (hr t ht)).trans (hy t ht).2.symm
-    refine ⟨by rw [← hEq 0 le_rfl]; exact hw.1, ?_, ?_⟩
-    · intro T hT
-      apply (hw.2.1 T hT).congr
-      intro t ht
-      rw [Set.uIcc_of_le hT] at ht
-      exact hEq t ht.1
-    · filter_upwards [hw.2.2, ae_restrict_mem measurableSet_Ioi] with t ht htpos
-      rw [← hEq t htpos.le]
-      exact ht.congr_of_eventuallyEq (by
-        filter_upwards [Ioi_mem_nhds htpos] with s hs
-        exact (hEq s hs.le).symm)
+    refine ⟨by rw [← hEq 0 le_rfl]; exact hw.1, regular_congr hEq hw.2.1 ?_⟩
+    filter_upwards [hw.2.2, ae_restrict_mem measurableSet_Ioi] with t ht htpos
+    rwa [← hEq t htpos.le]
 
 private theorem downstream_iff_ode (r IX IY : ℝ → ℝ) (SY : ℝ → ℝ → ℝ)
     (k : ℕ) (x₀ y₀ : ℝ) (y μ : ℝ → ℝ) (hk : 1 ≤ k)
@@ -341,40 +350,27 @@ private theorem poly_regular (r : ℝ → ℝ)
     obtain ⟨hac, hae⟩ := ih f hf
     obtain ⟨hacm, haem⟩ := ih (fun s => f s * intensity r s 0) hfm
     have hEq (t : ℝ) (ht : 0 ≤ t) := poly_succ r f n t (hr t ht) (hf t ht)
-    constructor
-    · intro T hT
-      apply (((intensity_ac r 0 T (hr T hT)).mul (hac T hT)).sub (hacm T hT)).congr
-      intro t ht
-      rw [Set.uIcc_of_le hT] at ht
-      exact (hEq t ht.1).symm
-    · filter_upwards [intensity_ae_deriv r 0 le_rfl hr, hae, haem,
-        ae_restrict_mem measurableSet_Ioi] with t ht hq hqm hpos
-      have hd := (ht.mul hq).sub hqm
-      have hevent : (fun t => intensity r t 0 * polyConv r f n t -
-          polyConv r (fun s => f s * intensity r s 0) n t) =ᶠ[nhds t]
-          polyConv r f (n + 1) := by
-        filter_upwards [Ioi_mem_nhds hpos] with s hs
-        exact (hEq s hs.le).symm
-      have hd' := hd.congr_of_eventuallyEq hevent.symm
-      apply hd'.congr_deriv
-      cases n with
-      | zero => simp; ring
-      | succ n =>
-        simp only [Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel,
-          Nat.cast_add, Nat.cast_one]
-        have hrec := poly_succ r f n t (hr t hpos.le) (hf t hpos.le)
-        linear_combination -((n : ℝ) + 1) * r t * hrec
+    refine regular_congr (f := fun t => intensity r t 0 * polyConv r f n t -
+        polyConv r (fun s => f s * intensity r s 0) n t) (fun t ht => (hEq t ht).symm)
+      (fun T hT => ((intensity_ac r 0 T (hr T hT)).mul (hac T hT)).sub (hacm T hT)) ?_
+    filter_upwards [intensity_ae_deriv r 0 le_rfl hr, hae, haem,
+      ae_restrict_mem measurableSet_Ioi] with t ht hq hqm hpos
+    have hd := (ht.mul hq).sub hqm
+    apply hd.congr_deriv
+    cases n with
+    | zero => simp; ring
+    | succ n =>
+      simp only [Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel,
+        Nat.cast_add, Nat.cast_one]
+      have hrec := poly_succ r f n t (hr t hpos.le) (hf t hpos.le)
+      linear_combination -((n : ℝ) + 1) * r t * hrec
 
 private theorem kernel_entry_eq (r : ℝ → ℝ) (j : ℕ) (t s : ℝ)
     (ht : 0 ≤ t) (hs : s ∈ Set.Icc 0 t) (hr : IntervalIntegrable r volume 0 t) :
     stageKernel r j t s = Real.exp (-intensity r t 0) *
       (Real.exp (intensity r s 0) * (intensity r t 0 - intensity r s 0) ^ (j - 1)) /
         (Nat.factorial (j - 1) : ℝ) := by
-  have hsInt := hr.mono_set
-    (Set.uIcc_of_le ht ▸ Set.uIcc_subset_Icc ⟨le_rfl, ht⟩ hs)
-  have hsplit := intervalIntegral.integral_interval_sub_left hr hsInt
-  change intensity r t 0 - intensity r s 0 = intensity r t s at hsplit
-  rw [stageKernel, ← hsplit, neg_sub, Real.exp_sub, Real.exp_neg]
+  rw [stageKernel, intensity_split r t s ht hs hr, neg_sub, Real.exp_sub, Real.exp_neg]
   ring
 
 private theorem stage_integrable (r IX : ℝ → ℝ) (j : ℕ) (t : ℝ) (ht : 0 ≤ t)
@@ -429,7 +425,7 @@ private theorem stage_solutions (r IX : ℝ → ℝ) (x₀ : ℝ)
     (x₀ * intensity r t 0 ^ n + polyConv r f n t) / (Nat.factorial n : ℝ)
   have hEq (t : ℝ) (ht : 0 ≤ t) : w t = stageAmount r IX x₀ (n + 1) t := by
     simpa only [Nat.add_sub_cancel] using (stage_factored r IX x₀ (n + 1) t ht (hr t ht)).symm
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨?_, regular_congr hEq ?_ ?_⟩
   · cases n <;> simp [stageAmount, stageKernel, intensity]
   · intro T hT
     have hM := intensity_ac r 0 T (hr T hT)
@@ -437,23 +433,14 @@ private theorem stage_solutions (r IX : ℝ → ℝ) (x₀ : ℝ)
       0 T (by fun_prop) hM
     have he := ac_smooth_comp (fun u : ℝ => Real.exp (-u)) (fun t => intensity r t 0)
       0 T (by fun_prop) hM
-    have hw : AbsolutelyContinuousOnInterval w 0 T := by
-      simpa only [w, div_eq_mul_inv, mul_comm _ (Nat.factorial n : ℝ)⁻¹,
-        Pi.mul_apply, Pi.add_apply] using
-        (he.mul ((hpow.const_mul x₀).add (hac T hT))).const_mul (Nat.factorial n : ℝ)⁻¹
-    apply hw.congr
-    intro t ht
-    rw [Set.uIcc_of_le hT] at ht
-    exact hEq t ht.1
+    simpa only [w, div_eq_mul_inv, mul_comm _ (Nat.factorial n : ℝ)⁻¹,
+      Pi.mul_apply, Pi.add_apply] using
+      (he.mul ((hpow.const_mul x₀).add (hac T hT))).const_mul (Nat.factorial n : ℝ)⁻¹
   · filter_upwards [intensity_ae_deriv r 0 le_rfl hr, hae,
       ae_restrict_mem measurableSet_Ioi] with t hM hQ hpos
     have hd := (hM.neg.exp.mul (((hM.pow n).const_mul x₀).add hQ)).div_const
       (Nat.factorial n : ℝ)
-    have hevent : w =ᶠ[nhds t] stageAmount r IX x₀ (n + 1) := by
-      filter_upwards [Ioi_mem_nhds hpos] with s hs
-      exact hEq s hs.le
-    have hd' := hd.congr_of_eventuallyEq hevent.symm
-    apply hd'.congr_deriv
+    apply hd.congr_deriv
     rw [← hEq t hpos.le]
     cases n with
     | zero =>

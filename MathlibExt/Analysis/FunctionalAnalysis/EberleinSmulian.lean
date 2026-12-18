@@ -347,8 +347,9 @@ private theorem WeakSpace_exists_bidual_limit_of_ultrafilter
     intro w hw
     exact hmem w hw
   obtain ⟨Φ', hΦ'mem, hlim⟩ := hK.ultrafilter_le_nhds _ hle
-  refine ⟨WeakDual.toStrongDual Φ', ?_, ?_⟩
-  · -- part (a): coordinate convergence
+  -- coordinate convergence
+  have hcoord : ∀ g : StrongDual 𝕜 E, Tendsto (fun w => g ((toWeakSpace 𝕜 E).symm w))
+      (↑U : Filter (WeakSpace 𝕜 E)) (𝓝 ((WeakDual.toStrongDual Φ') g)) := by
     intro g
     have hlim' : Tendsto (⇑Jw) (↑U : Filter (WeakSpace 𝕜 E)) (𝓝 Φ') := by
       have h := hlim
@@ -362,27 +363,13 @@ private theorem WeakSpace_exists_bidual_limit_of_ultrafilter
       exact NormedSpace.inclusionInDoubleDualWeak_apply_apply 𝕜 E w g
     have e2 : Φ' g = (WeakDual.toStrongDual Φ') g := rfl
     rwa [e1, e2] at h1
+  refine ⟨WeakDual.toStrongDual Φ', hcoord, ?_⟩
   · -- part (b): finite approximation
     intro S ε hε
     have hev : ∀ g ∈ S, ∀ᶠ w in (↑U : Filter (WeakSpace 𝕜 E)),
         ‖(WeakDual.toStrongDual Φ') g - g ((toWeakSpace 𝕜 E).symm w)‖ < ε := by
       intro g hg
-      have h := (fun g => Tendsto (fun w => g ((toWeakSpace 𝕜 E).symm w))
-          (↑U : Filter (WeakSpace 𝕜 E))
-        (𝓝 ((WeakDual.toStrongDual Φ') g))) g
-      -- prove via part (a) again to avoid forward reference: use same argument
-      have hlim' : Tendsto (⇑Jw) (↑U : Filter (WeakSpace 𝕜 E)) (𝓝 Φ') := by
-        have h' := hlim
-        rwa [Ultrafilter.coe_map] at h'
-      have h1 : Tendsto (fun w : WeakSpace 𝕜 E => (Jw w) g) (↑U : Filter (WeakSpace 𝕜 E))
-          (𝓝 (Φ' g)) :=
-        ((WeakDual.eval_continuous g).tendsto Φ').comp hlim'
-      have e1 : (fun w : WeakSpace 𝕜 E => (Jw w) g)
-          = (fun w => g ((toWeakSpace 𝕜 E).symm w)) := by
-        funext w
-        exact NormedSpace.inclusionInDoubleDualWeak_apply_apply 𝕜 E w g
-      have e2 : Φ' g = (WeakDual.toStrongDual Φ') g := rfl
-      rw [e1, e2] at h1
+      have h1 := hcoord g
       rw [Metric.tendsto_nhds] at h1
       have h2 := h1 ε hε
       apply h2.mono
@@ -556,6 +543,17 @@ private theorem whitley_limit_eq
   rw [hψ] at hzero
   exact sub_eq_zero.mp hzero
 
+/-- Let `𝕜` be an `RCLike` field, `E` a normed space over `𝕜`, and `D` any subset of `E`. The set
+of points `w` in `WeakSpace 𝕜 E` whose underlying vectors belong to the norm closure of the
+`𝕜`-linear span of `D` is closed in the weak topology. -/
+private theorem WeakSpace_isClosed_preimage_closure_span
+    {𝕜 : Type*} [RCLike 𝕜]
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E] (D : Set E) :
+    IsClosed (⇑(toWeakSpace 𝕜 E).symm ⁻¹' closure (Submodule.span 𝕜 D : Set E)) := by
+  have h := WeakSpace_isClosed_image_toWeakSpace_of_isClosed_submodule
+    (Submodule.span 𝕜 D).topologicalClosure (Submodule.isClosed_topologicalClosure _)
+  rwa [LinearEquiv.image_eq_preimage_symm, Submodule.topologicalClosure_coe] at h
+
 private theorem WeakSpace_isSeqCompact_of_isCompact
     {𝕜 : Type*} [RCLike 𝕜]
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
@@ -565,19 +563,15 @@ private theorem WeakSpace_isSeqCompact_of_isCompact
   intro u hu
   set ι := toWeakSpace 𝕜 E with hι
   set D : Set E := Set.range (fun n => ι.symm (u n)) with hD
-  set Y : Submodule 𝕜 E := (Submodule.span 𝕜 D).topologicalClosure with hY
-  have hYclosed : IsClosed (Y : Set E) := Submodule.isClosed_topologicalClosure _
-  have hιY : IsClosed (⇑ι '' (Y : Set E)) :=
-    WeakSpace_isClosed_image_toWeakSpace_of_isClosed_submodule (𝕜 := 𝕜) (E := E) Y hYclosed
-  set Kset : Set (WeakSpace 𝕜 E) := s ∩ ⇑ι '' (Y : Set E) with hKset
-  have hKcomp : IsCompact Kset := hs.inter_right hιY
+  set Kset : Set (WeakSpace 𝕜 E) :=
+    s ∩ ⇑ι.symm ⁻¹' closure (Submodule.span 𝕜 D : Set E) with hKset
+  have hKcomp : IsCompact Kset :=
+    hs.inter_right (WeakSpace_isClosed_preimage_closure_span (𝕜 := 𝕜) D)
   have hKspace : CompactSpace Kset := isCompact_iff_compactSpace.mp hKcomp
   have hDcount : D.Countable := Set.countable_range _
   obtain ⟨F, hFcount, hFsep⟩ :=
     exists_countable_separating_dual_of_countable (𝕜 := 𝕜) (E := E) (D := D) hDcount
   have hFenc : Encodable ↥F := hFcount.toEncodable
-  have hYcoe : (Y : Set E) = closure (Submodule.span 𝕜 D : Set E) :=
-    Submodule.topologicalClosure_coe _
   -- the separating family of maps
   set f : ↥F → Kset → 𝕜 :=
     fun i p => (i : StrongDual 𝕜 E) (ι.symm (p : WeakSpace 𝕜 E)) with hf
@@ -596,23 +590,9 @@ private theorem WeakSpace_isSeqCompact_of_isCompact
         sub_eq_zero.mp h0
       have h2 := congrArg (⇑ι) h1
       rwa [LinearEquiv.apply_symm_apply, LinearEquiv.apply_symm_apply] at h2
-    have hmemY : ι.symm (p : WeakSpace 𝕜 E) - ι.symm (q : WeakSpace 𝕜 E) ∈ (Y : Set E) := by
-      have hpY : ι.symm (p : WeakSpace 𝕜 E) ∈ (Y : Set E) := by
-        obtain ⟨y, hyY, hy⟩ := (p.property.2)
-        have e : ι.symm (p : WeakSpace 𝕜 E) = y := by
-          rw [← hy]
-          exact LinearEquiv.symm_apply_apply _ _
-        rwa [e]
-      have hqY : ι.symm (q : WeakSpace 𝕜 E) ∈ (Y : Set E) := by
-        obtain ⟨y, hyY, hy⟩ := (q.property.2)
-        have e : ι.symm (q : WeakSpace 𝕜 E) = y := by
-          rw [← hy]
-          exact LinearEquiv.symm_apply_apply _ _
-        rwa [e]
-      exact Y.sub_mem hpY hqY
     have hmemCl : ι.symm (p : WeakSpace 𝕜 E) - ι.symm (q : WeakSpace 𝕜 E)
-        ∈ closure (Submodule.span 𝕜 D : Set E) := by
-      rwa [← hYcoe]
+        ∈ closure (Submodule.span 𝕜 D : Set E) :=
+      (Submodule.span 𝕜 D).topologicalClosure.sub_mem p.property.2 q.property.2
     set z : E := ι.symm (p : WeakSpace 𝕜 E) - ι.symm (q : WeakSpace 𝕜 E) with hz
     have hnez : z ≠ 0 := hne
     have hmemClz : z ∈ closure (Submodule.span 𝕜 D : Set E) := hmemCl
@@ -642,15 +622,9 @@ private theorem WeakSpace_isSeqCompact_of_isCompact
     intro n
     constructor
     · exact hu n
-    · -- u n = ι (ι⁻¹ (u n)), with ι⁻¹ (u n) ∈ Y
-      have hmem : ι.symm (u n) ∈ (Y : Set E) := by
-        have hDmem : ι.symm (u n) ∈ D := Set.mem_range_self n
-        have hspan : ι.symm (u n) ∈ (Submodule.span 𝕜 D : Set E) :=
-          Submodule.subset_span hDmem
-        have hle : (Submodule.span 𝕜 D : Set E) ⊆ (Y : Set E) :=
-          Submodule.le_topologicalClosure _
-        exact hle hspan
-      exact ⟨ι.symm (u n), hmem, LinearEquiv.apply_symm_apply _ _⟩
+    · rw [Set.mem_preimage]
+      have hDmem : ι.symm (u n) ∈ D := Set.mem_range_self n
+      exact subset_closure (Submodule.subset_span hDmem)
   obtain ⟨a, φ, hφmono, hφlim⟩ :=
     SeqCompactSpace.tendsto_subseq (fun n => (⟨u n, huK n⟩ : Kset))
   refine ⟨(a : WeakSpace 𝕜 E), a.property.1, φ, hφmono, ?_⟩
@@ -692,28 +666,16 @@ private theorem WeakSpace_exists_mem_eval_eq_of_isSeqCompact
   set xbar : E := ι.symm a with hxbar
   -- xbar in closed span
   have hmemCl : xbar ∈ closure (Submodule.span 𝕜 (Set.range x) : Set E) := by
-    set Y : Submodule 𝕜 E := (Submodule.span 𝕜 (Set.range x)).topologicalClosure with hY
-    have hYclosed : IsClosed (Y : Set E) := Submodule.isClosed_topologicalClosure _
-    have hιY : IsClosed (⇑ι '' (Y : Set E)) :=
-      WeakSpace_isClosed_image_toWeakSpace_of_isClosed_submodule
-        (𝕜 := 𝕜) (E := E) Y hYclosed
-    have hmem : ∀ n, ι (x (φ n)) ∈ ⇑ι '' (Y : Set E) := by
+    have hmem : ∀ n, ι (x (φ n)) ∈
+        ⇑ι.symm ⁻¹' closure (Submodule.span 𝕜 (Set.range x) : Set E) := by
       intro n
-      refine ⟨x (φ n), ?_, rfl⟩
-      apply Submodule.le_topologicalClosure
-      exact Submodule.subset_span (Set.mem_range_self _)
-    have hev : ∀ᶠ n in Filter.atTop, ι (x (φ n)) ∈ ⇑ι '' (Y : Set E) :=
+      rw [Set.mem_preimage, LinearEquiv.symm_apply_apply]
+      exact subset_closure (Submodule.subset_span (Set.mem_range_self _))
+    have hev : ∀ᶠ n in Filter.atTop,
+        ι (x (φ n)) ∈ ⇑ι.symm ⁻¹' closure (Submodule.span 𝕜 (Set.range x) : Set E) :=
       Filter.Eventually.of_forall hmem
-    have haY : a ∈ ⇑ι '' (Y : Set E) := hιY.mem_of_tendsto hφlim hev
-    obtain ⟨y, hyY, hya⟩ := haY
-    have exbar : xbar = y := by
-      rw [hxbar, ← hya]
-      exact LinearEquiv.symm_apply_apply _ _
-    rw [exbar]
-    have hYcoe : (Y : Set E) = closure (Submodule.span 𝕜 (Set.range x) : Set E) :=
-      Submodule.topologicalClosure_coe _
-    rw [← hYcoe]
-    exact hyY
+    exact (WeakSpace_isClosed_preimage_closure_span (𝕜 := 𝕜) (Set.range x)).mem_of_tendsto
+      hφlim hev
   -- agreement on norming sets via N10
   have hagree : ∀ k, ∀ g ∈ G k, Φ g = J xbar g := by
     intro k g hg

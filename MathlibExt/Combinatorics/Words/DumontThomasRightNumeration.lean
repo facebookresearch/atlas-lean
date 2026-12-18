@@ -82,6 +82,75 @@ private theorem dtExpand {A : Type*} (η : A → List A) (hη : IsSubstitution �
       intro i hi
       rw [htlt i (by simpa using hi)]
 
+-- Expansion of the first k pairs, from the most significant to the least significant.
+/-- **The word expanded by an admissible path.** Concatenate the iterated images of the
+path's prefix words in descending order of depth. -/
+@[expose] public def dtWord {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) : List A :=
+  ((List.range k).reverse.map fun j => morphIterate η j (s j).1).flatten
+
+/-- **Admissible expansion with one additional step.** Prepend the iterated image of the
+new highest-depth prefix word to the expansion of the preceding steps. -/
+public theorem dtWord_succ {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
+    dtWord η s (k + 1) = morphIterate η k (s k).1 ++ dtWord η s k := by
+  simp [dtWord, List.range_succ, List.reverse_append]
+
+/-- **Length of an admissible expansion.** The length is the sum of the lengths of the
+iterated prefix words making up the expansion. -/
+public theorem dtWord_length {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
+    (dtWord η s k).length = ∑ j ∈ Finset.range k, (morphIterate η j (s j).1).length := by
+  induction k with
+  | zero => simp [dtWord]
+  | succ k ih => rw [dtWord_succ, List.length_append, ih, Finset.sum_range_succ, add_comm]
+
+/-- **Seed iterates of a periodic point.** Let $\eta$ be a substitution and let $u$ be a
+right-infinite word with $u_0 = a$ such that, for every $n$, the word
+$\eta^p(u_0 \cdots u_{n-1})$ is a prefix of $u$. Then for every $l$, every prefix of $u$ of
+length at most $|\eta^{pl}(a)|$ is a prefix of $\eta^{pl}(a)$; the letter $a$ is a prefix of
+$\eta^p(a)$; and a natural number $n$ lies in at most one interval
+$|\eta^{pl}(a)| \le n < |\eta^{p(l+1)}(a)|$. -/
+private theorem dtSeed_iterate {A : Type*} (η : A → List A) (hη : IsSubstitution η) (a : A)
+    (u : ℕ → A) (hu₀ : u 0 = a) (p : ℕ)
+    (hper : ∀ n i (hi : i < (morphIterate η p ((List.range n).map u)).length),
+      (morphIterate η p ((List.range n).map u))[i] = u i) :
+    (∀ l n, n ≤ (morphIterate η (p * l) [a]).length →
+      (List.range n).map u <+: morphIterate η (p * l) [a]) ∧
+    [a] <+: morphIterate η p [a] ∧
+    ∀ {n l r : ℕ}, (morphIterate η (p * l) [a]).length ≤ n →
+      n < (morphIterate η (p * (l + 1)) [a]).length →
+      (morphIterate η (p * r) [a]).length ≤ n →
+      n < (morphIterate η (p * (r + 1)) [a]).length → r = l := by
+  -- Every seed iterate is the prefix of the fixed point of its own length.
+  have hfirst : (List.range 1).map u = [a] := by simpa using congrArg (fun c => [c]) hu₀
+  have hword (l : ℕ) : morphIterate η (p * l) [a] =
+      (List.range (morphIterate η (p * l) [a]).length).map u := by
+    induction l with
+    | zero => simpa only [Nat.mul_zero, morphIterate_zero, List.length_singleton] using hfirst.symm
+    | succ l ih =>
+      rw [Nat.mul_succ, morphIterate_add, ih]
+      apply List.ext_getElem (by simp)
+      intro i hi _
+      simpa only [List.getElem_map, List.getElem_range] using hper _ i hi
+  have hprefix {l m : ℕ} (h : l ≤ m) : (List.range l).map u <+: (List.range m).map u :=
+    List.prefix_iff_getElem.mpr ⟨by simpa using h, fun _ _ => by simp⟩
+  have hseed : [a] <+: morphIterate η p [a] := by
+    have hlen := List.length_pos_iff.mpr (morphIterate_singleton_ne_nil hη.isNonErasing p a)
+    have he := hword 1
+    rw [Nat.mul_one] at he
+    calc
+      [a] = (List.range 1).map u := hfirst.symm
+      _ <+: (List.range (morphIterate η p [a]).length).map u := hprefix hlen
+      _ = morphIterate η p [a] := he.symm
+  let len l := (morphIterate η (p * l) [a]).length
+  have hmono : Monotone len := by
+    apply monotone_nat_of_le_succ
+    intro l
+    dsimp only [len]
+    rw [Nat.mul_succ, Nat.add_comm (p * l) p, morphIterate_add]
+    exact (morphIterate_prefix hseed η (p * l)).length_le
+  refine ⟨fun l n hn => (hword l).symm ▸ hprefix hn, hseed, fun hlo hhi hlo' hhi' => ?_⟩
+  exact le_antisymm (Nat.le_of_lt_succ (hmono.reflect_lt (hlo'.trans_lt hhi)))
+    (Nat.le_of_lt_succ (hmono.reflect_lt (hlo.trans_lt hhi')))
+
 /-- **Dumont–Thomas numeration.** Let $\eta$ be a substitution on an alphabet $A$, extended
 to finite words by concatenation, and let $u_0 u_1 u_2 \cdots$ be a right-infinite word over
 $A$ that is a fixed point of $\eta$ in the sense that $\eta(u_0 \cdots u_{n-1})$ is a prefix of
@@ -109,40 +178,13 @@ public theorem dumontThomas_numeration {A : Type*} (η : A → List A)
         (List.range n).map u =
           ((List.range (k' + 1)).reverse.map fun j => morphIterate η j (s' j).1).flatten) →
         k' = k ∧ ∀ i ≤ k, s' i = s i := by
-  -- Every seed iterate is the prefix of the fixed point of its own length.
-  have hfirst : (List.range 1).map u = [a] := by simpa using congrArg (fun c => [c]) hu₀
-  have hword (k : ℕ) : morphIterate η k [a] =
-      (List.range (morphIterate η k [a]).length).map u := by
-    induction k with
-    | zero => exact hfirst.symm
-    | succ k ih =>
-      have h := congrArg (morphExtend η) ih
-      change morphIterate η (k + 1) [a] = _ at h
-      rw [h]
-      apply List.ext_getElem (by simp)
-      intro i hi _
-      simpa only [List.getElem_map, List.getElem_range] using hfix _ i hi
-  have hprefix {l m : ℕ} (h : l ≤ m) : (List.range l).map u <+: (List.range m).map u :=
-    List.prefix_iff_getElem.mpr ⟨by simpa using h, fun _ _ => by simp⟩
+  obtain ⟨hpre, hseed, huniq⟩ := dtSeed_iterate η hη a u hu₀ 1 hfix
+  simp only [Nat.one_mul] at hpre huniq
   have hsingle : morphIterate η 1 [a] = η a := by simp [morphIterate, morphExtend]
-  have hseed : [a] <+: η a := by
-    have hpos : 1 ≤ (morphIterate η 1 [a]).length := by
-      rw [hsingle]
-      exact List.length_pos_iff.mpr (hη.isNonErasing a)
-    calc
-      [a] = (List.range 1).map u := hfirst.symm
-      _ <+: (List.range (morphIterate η 1 [a]).length).map u := hprefix hpos
-      _ = η a := (hword 1).symm.trans hsingle
-  have hmono : Monotone (fun j => (morphIterate η j [a]).length) := by
-    apply monotone_nat_of_le_succ
-    intro k
-    rw [morphIterate_succ_right, morphExtend, List.flatMap_singleton]
-    exact (morphIterate_prefix hseed η k).length_le
+  rw [hsingle] at hseed
   obtain ⟨k, _, hle, hlt⟩ :=
     hgrow.exists_le_lt_succ (show (morphIterate η 0 [a]).length ≤ n from hn)
-  have hm : (List.range n).map u <+: morphIterate η (k + 1) [a] := by
-    rw [hword (k + 1)]
-    exact hprefix hlt.le
+  have hm : (List.range n).map u <+: morphIterate η (k + 1) [a] := hpre (k + 1) n hlt.le
   obtain ⟨s, hs, hrep⟩ := dtExpand η hη (k + 1) a _ hm (by simpa using hlt)
   have hadm : IsLetterAdmissibleSequence η a s k := hs (by omega)
   have weight {p : ℕ} {t : ℕ → List A × A}
@@ -150,12 +192,8 @@ public theorem dumontThomas_numeration {A : Type*} (η : A → List A)
         ((List.range p).reverse.map fun j => morphIterate η j (t j).1).flatten) :
       n = ∑ j ∈ Finset.range p, (morphIterate η j (t j).1).length := by
     have hw := congrArg List.length ht
-    rw [List.length_map, List.length_range, List.length_flatten, List.map_map,
-      List.map_reverse, List.sum_reverse_nat, ← List.sum_toFinset _ List.nodup_range] at hw
-    convert hw using 1
-    congr 1
-    ext j
-    simp
+    rw [List.length_map, List.length_range] at hw
+    exact hw.trans (dtWord_length η t p)
   have hw := weight hrep
   have htop : (s k).1 ≠ [] := by
     intro hempty
@@ -180,25 +218,10 @@ public theorem dumontThomas_numeration {A : Type*} (η : A → List A)
     rw [hw', morphIterate_succ_right, morphExtend, List.flatMap_singleton]
     exact (admissibleSequence_weightedLength_lt η hη s' k' hs'.1).trans_le
       (morphIterate_prefix hs'.2 η k').length_le
-  have hk : k' = k := by
-    apply le_antisymm
-    · exact le_of_not_gt fun h => hlt.not_ge ((hmono (Nat.succ_le_of_lt h)).trans hle')
-    · exact le_of_not_gt fun h => hlt'.not_ge ((hmono (Nat.succ_le_of_lt h)).trans hle)
+  have hk : k' = k := huniq hle hlt hle' hlt'
   subst k'
   exact ⟨rfl, letterAdmissibleSequence_eq_of_weightedLength_eq η hη k a s' s hs' hadm
     (hw'.symm.trans hw)⟩
-
--- Expansion of the first k pairs, from the most significant to the least significant.
-/-- **The word expanded by an admissible path.** Concatenate the iterated images of the
-path's prefix words in descending order of depth. -/
-@[expose] public def dtWord {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) : List A :=
-  ((List.range k).reverse.map fun j => morphIterate η j (s j).1).flatten
-
-/-- **Admissible expansion with one additional step.** Prepend the iterated image of the
-new highest-depth prefix word to the expansion of the preceding steps. -/
-public theorem dtWord_succ {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
-    dtWord η s (k + 1) = morphIterate η k (s k).1 ++ dtWord η s k := by
-  simp [dtWord, List.range_succ, List.reverse_append]
 
 /-- **The top block of an admissible expansion.** For a path of depth `q + p`, reindex
 its first `p` steps by their position from the top, counting from zero. The prefix words
@@ -239,14 +262,6 @@ private theorem dtWord_last_prefix {A : Type*} (η : A → List A)
     (hs : IsLetterAdmissibleSequence η a s (k - 1)) :
     dtWord η s k ++ [(s 0).2] <+: morphIterate η k [a] := by
   simpa only [dtWord, Nat.sub_add_cancel hk] using hs.expansion_prefix η s (k - 1) a
-
-/-- **Length of an admissible expansion.** The length is the sum of the lengths of the
-iterated prefix words making up the expansion. -/
-public theorem dtWord_length {A : Type*} (η : A → List A) (s : ℕ → List A × A) (k : ℕ) :
-    (dtWord η s k).length = ∑ j ∈ Finset.range k, (morphIterate η j (s j).1).length := by
-  induction k with
-  | zero => simp [dtWord]
-  | succ k ih => rw [dtWord_succ, List.length_append, ih, Finset.sum_range_succ, add_comm]
 
 /-- **Proper prefixes of iterated images have unique admissible expansions.** Let $\eta$ be a
 substitution on an alphabet $A$, let $x \in A$, let $p \ge 1$, and let $m$ be a proper prefix
@@ -388,33 +403,8 @@ public theorem dumontThomas_numeration_rightPeriodic {A : Type*} (η : A → Lis
         (List.range n).map u =
           ((List.range k').reverse.map fun j => morphIterate η j (s' j).1).flatten) →
         k' = k ∧ ∀ i < k, s' i = s i := by
-  have hfirst : (List.range 1).map u = [a] := by simpa using congrArg (fun c => [c]) hu₀
-  have hword (l : ℕ) : morphIterate η (p * l) [a] =
-      (List.range (morphIterate η (p * l) [a]).length).map u := by
-    induction l with
-    | zero => simpa only [Nat.mul_zero, morphIterate_zero, List.length_singleton] using hfirst.symm
-    | succ l ih =>
-      rw [Nat.mul_succ, morphIterate_add, ih]
-      apply List.ext_getElem (by simp)
-      intro i hi _
-      simpa only [List.getElem_map, List.getElem_range] using hper _ i hi
-  have hprefix {l m : ℕ} (h : l ≤ m) : (List.range l).map u <+: (List.range m).map u :=
-    List.prefix_iff_getElem.mpr ⟨by simpa using h, fun _ _ => by simp⟩
-  have hseed : [a] <+: morphIterate η p [a] := by
-    have hlen := List.length_pos_iff.mpr (morphIterate_singleton_ne_nil hη.isNonErasing p a)
-    have he := hword 1
-    rw [Nat.mul_one] at he
-    calc
-      [a] = (List.range 1).map u := hfirst.symm
-      _ <+: (List.range (morphIterate η p [a]).length).map u := hprefix hlen
-      _ = morphIterate η p [a] := he.symm
+  obtain ⟨hpre, hseed, huniq⟩ := dtSeed_iterate η hη a u hu₀ p hper
   let len l := (morphIterate η (p * l) [a]).length
-  have hmono : Monotone len := by
-    apply monotone_nat_of_le_succ
-    intro l
-    dsimp only [len]
-    rw [Nat.mul_succ, Nat.add_comm (p * l) p, morphIterate_add]
-    exact (morphIterate_prefix hseed η (p * l)).length_le
   have hdiverge : Filter.Tendsto len Filter.atTop Filter.atTop := by
     refine Filter.tendsto_atTop_atTop.mpr fun x => ?_
     obtain ⟨L, hL⟩ := Filter.tendsto_atTop_atTop.mp hgrow x
@@ -425,9 +415,7 @@ public theorem dumontThomas_numeration_rightPeriodic {A : Type*} (η : A → Lis
   let k := p * (l + 1)
   have hk : 0 < k := Nat.mul_pos (by omega) (by omega)
   have hcut : k = p * l + p := Nat.mul_succ p l
-  have hm : (List.range n).map u <+: morphIterate η k [a] := by
-    rw [show morphIterate η k [a] = _ from hword (l + 1)]
-    exact hprefix hhi.le
+  have hm : (List.range n).map u <+: morphIterate η k [a] := hpre (l + 1) n hhi.le
   obtain ⟨s, ha, hrep⟩ := dtExpand η hη k a _ hm (by simpa using hhi)
   have hs := ha hk
   have hlen : n = (dtWord η s k).length := by
@@ -462,10 +450,7 @@ public theorem dumontThomas_numeration_rightPeriodic {A : Type*} (η : A → Lis
     have h := (dtWord_last_prefix η hk' hs').length_le
     rw [List.length_append, List.length_singleton, ← hn', hmul] at h
     exact h
-  have hrl : r = l := by
-    apply le_antisymm
-    · exact le_of_not_gt fun h => hhi.not_ge ((hmono (Nat.succ_le_of_lt h)).trans hlo')
-    · exact le_of_not_gt fun h => hhi'.not_ge ((hmono (Nat.succ_le_of_lt h)).trans hlo)
+  have hrl : r = l := huniq hlo hhi hlo' hhi'
   have heq : k' = k := hmul.trans (by rw [hrl])
   rw [heq] at hs' hn'
   refine ⟨heq, fun i hi => ?_⟩
