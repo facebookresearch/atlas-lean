@@ -1173,6 +1173,23 @@ class LeanParserTest(unittest.TestCase):
         self.assertIn("a ∈ m", d["statement"])
         self.assertIn("exact h", d["proof"])
 
+    def test_a_variable_after_an_anonymous_instance_is_in_scope(self):
+        decls = dc.declarations(textwrap.dedent("""\
+            instance (n : ℕ) : Inhabited (Fin (n + 1)) := ⟨0⟩
+
+            variable {n : ℕ}
+
+            theorem t (x : Fin n) : x = x := rfl
+            """), "MathlibExt/A.lean")
+        self.assertEqual([(d["name"], d["variables"]) for d in decls], [("t", "{n : ℕ}")])
+        # A header that goes on at column 0 after an anonymous instance's keyword still continues it.
+        self.assertEqual(names("""\
+            instance (n : ℕ) :
+            Inhabited (Fin (n + 1)) := ⟨0⟩
+
+            theorem u : True := trivial
+            """), ["u"])
+
     def test_keyword_alone_on_its_line(self):
         self.assertEqual(names("""\
             theorem

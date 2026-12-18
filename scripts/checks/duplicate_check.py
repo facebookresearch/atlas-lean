@@ -515,8 +515,10 @@ def unfinished(body: str) -> bool:
     pos = skip_prefixes(body, 0)
     head = HEAD.match(body, pos)
     kind = head.group(2) if head else command_of(body)
-    return kind in ("theorem", "lemma", "def", "abbrev", "instance") and (
-        not head or proof_start(body, head.end()) >= len(body.rstrip()))
+    if kind not in ("theorem", "lemma", "def", "abbrev", "instance"):
+        return False
+    start = head.end() if head else body.index(kind, pos) + len(kind)  # an anonymous instance has no name
+    return proof_start(body, start) >= len(body.rstrip())
 
 
 def attribute_lines(code: str, offsets: list[int]) -> set[int]:
