@@ -18,14 +18,14 @@ is an equalizer of $A$-modules. Conversely, if this equalizer condition holds fo
 
 ## Depends on
 
-- [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md)
-- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md)
+- [The fppf topology on schemes](../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/fppf-topology-on-schemes.md)
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md)
 - [Canonical Cover](../../../CategoryTheory/sites-and-sheaves/grothendieck-topologies-and-coverages/canonical-and-subcanonical-topologies/canonical-cover.md)
 
 ## Proof depends on
 
-- [The fppf topology on schemes](../../grothendieck-topologies/fppf-topology-on-schemes.md)
-- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphism-of-schemes.md)
+- [The fppf topology on schemes](../../grothendieck-topologies/zariski-flat-and-quasi-compact-topologies/fppf-topology-on-schemes.md)
+- [Flat morphisms of schemes](../../schemes-and-morphisms/flat-morphisms-and-descent/flat-morphism-of-schemes.md)
 - [Canonical Cover](../../../CategoryTheory/sites-and-sheaves/grothendieck-topologies-and-coverages/canonical-and-subcanonical-topologies/canonical-cover.md)
 - [Cech exact](../../../RingTheory/modules/the-initial-tensor-ech-sequence-for-a-faithfully/cech-exact.md)
 
