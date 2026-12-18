@@ -21,13 +21,16 @@ There are uncountably many pairwise non-isomorphic extensions $K\subseteq L\subs
 
 ## Proof depends on
 
+- [Diophantine stability primes for simple abelian varieties](diophantine-stability-primes-for-simple-abelian-varieties.md)
+- [Diophantine stability primes for curves](diophantine-stability-primes-for-curves.md)
+- [Finitely many algebraic elements generate a finite extension](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/finitely-generated-algebraic-extension-is-finite.md)
 - [Degree of a field extension](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md)
 - [Four equivalent characterizations of finite Galois extensions](../../../FieldTheory/galois-theory/galois-extension-characterization.md)
 - [Cyclic group](../../../GroupTheory/group-basics/cyclic-groups/cyclic-group.md)
 
 ## Expansion
 
-Separate the two positive-density results on $\ell$-Diophantine stability (Theorems 1.2 and 1.3), including the reduction for curves in Lemma 3.3. Account for preservation of the endomorphism hypotheses at the finite stages. For the union, separate descent of points to a finite stage, splitting above $\Sigma$ and recovery of the sequence of exponents from the degrees of finite subextensions.
+At each finite stage use the positive-density stability theorem for the given variety, with the places above $\Sigma$ and a prime larger than the preceding ones. Check the endomorphism hypotheses after base change. Separate descent of points to a finite stage, splitting at all places above $\Sigma$ and recovery of the exponent sequence from the degrees of finite subextensions.
 
 ## Sources
 

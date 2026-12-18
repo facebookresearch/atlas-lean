@@ -19,6 +19,8 @@ For each rational prime $p$ there are uncountably many pairwise non-isomorphic t
 
 ## Proof depends on
 
+- [Finitely many algebraic elements generate a finite extension](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/finitely-generated-algebraic-extension-is-finite.md)
+- [Local degrees sum to the global degree](../../algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/the-finite-place-completion-tensor-product/sum-finrank-adic-completion-places-over.md)
 - [Totally real fields with a split prime and finitely generated elliptic curve points](totally-real-fields-with-a-split-prime-and-finitely-generated-points.md)
 - [The local degree is the product of ramification index and inertia degree](../../algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/finrank-adic-completion-eq-ramification.md)
 - [Defining the integers over rings of integers of totally real fields, clause 1](h10-over-infinite-totally-real-fields.md)
@@ -28,6 +30,10 @@ For each rational prime $p$ there are uncountably many pairwise non-isomorphic t
 - [The halting problem is recognizable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
 - [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
 - [The first-order theory of the ring of integers is undecidable](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/undecidability-of-the-ring-of-integers/the-ring-of-integers-has-undecidable-theory.md)
+
+## Expansion
+
+In the split-prime family keep only fields of infinite degree over $\mathbb Q$, discarding the countably many number fields before applying Theorem 8.5. Along a cofinal tower of finite subfields choose successive places extending the previous ones above $p$. Check that the canonical degree-one completions give compatible embeddings into $\mathbb Q_p$. Use complete splitting at every place, not merely the chosen embedding, to verify complete boundedness. Apply both definitions to the same remaining fields and give the reductions for each fixed field.
 
 ## Sources
 

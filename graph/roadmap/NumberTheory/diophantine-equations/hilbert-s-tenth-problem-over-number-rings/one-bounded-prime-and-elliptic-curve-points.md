@@ -23,11 +23,15 @@ Then the rational integers $\mathbb Z$ inside $L$ are first-order definable in $
 
 ## Proof depends on
 
+- [Finitely many algebraic elements generate a finite extension](../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/finitely-generated-algebraic-extension-is-finite.md)
+- [Simultaneous approximation above one prime detects field membership](simultaneous-prime-approximation-and-field-membership.md)
+- [Defining a number field by elliptic curve points](defining-a-number-field-by-elliptic-curve-points.md)
+- [Definability of the ring of integers of a number field and of the rational integers in that ring, clause 1](../../algebraic-number-theory/undecidable-theories-of-number-fields/theories-of-number-fields-are-undecidable.md)
 - [The first-order theory of the ring of integers is undecidable](../../../Logic/proof-theory/g-del-s-incompleteness-theorems/undecidability-of-the-ring-of-integers/the-ring-of-integers-has-undecidable-theory.md)
 
 ## Expansion
 
-Separate the local integrality construction for a completely $q$-bounded prime from the descent to a number field carrying the curve and all its generators. Track the approximation criterion of Proposition 8.3, the number-field definition of Theorem 8.4 and the subsequent definition of the rational integers.
+Descend the coefficients of a Weierstrass equation and the coordinates of a finite generating set together with a completely bounding field to a single number field $G$. Verify $E(G)=E(L)$ and complete boundedness above the chosen prime. In the definition of $G$, require simultaneous approximation by the same element at all places over one prime of $G$. Relativize the number-field definitions of $\mathcal O_G$ and $\mathbb Z$ to this subfield. Remove any algebraic parameters before reducing the theory of $\mathbb Z$ to that of $L$.
 
 ## Sources
 
