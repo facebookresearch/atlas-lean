@@ -22,7 +22,7 @@ hold GitHub metadata only, never titles, bodies or comments:
 ```json
 {"pr": 53081, "author": "neelsomani", "draft": false, "base": "main",
  "head": "0dc6f382…", "created": "2026-12-14T20:30:00Z", "updated": "2026-12-14T23:33:00Z",
- "pushed": "2026-12-14T20:30:00Z", "claims": {"tasks": ["af_…"], "nodes": []},
+ "pushed": "2026-12-14T20:30:00Z", "claims": {"tasks": ["af_…"], "nodes": []}, "subjects": ["Biology"],
  "reviewers": [{"login": "akiezun", "claimed": "2026-12-14T21:02:00Z", "acted": "2026-12-14T23:33:00Z",
                 "verdict": "changes_requested", "at": "0dc6f382…"}],
  "checks_failed": [], "checks_pending": false, "checks_missing": [], "conflict": false, "queued": false,
@@ -40,7 +40,14 @@ showed. Heads are full commit ids; `base` is `main` or `other`; `review` is
 `null` when no claim is live; `lapsed` concerns a draft's claims. GitHub's API
 gives no push time, so `pushed` is the head commit's committer date, no earlier
 than the creation and no later than the last update. A pull request opened
-before the cutover may carry `legacy` claims. The header also gives `built_at`,
+before the cutover may carry `legacy` claims. `subjects` are the subjects of
+its claims, legacy ones included: the top folders of the graph, such as
+`Biology`, of their nodes in the job list, derived again on each run, so a
+row not read again follows the job list when it moves or drops a task; a row
+an older list wrote may lack them. Each is a name of letters, digits and
+underscores; `--check --tasks` also holds them to the job list, but only when
+it is the one the list was built from (`tasks_commit`), since the publisher
+may download a newer one. The header also gives `built_at`,
 `cursor`, `pending`, `legacy_open`, `merge_tasks`, `required_checks` (the
 checks `main`'s rules required as the run read them, each a `context` and the
 `app` that must report it, `null` for any; `null` when the run could not read
