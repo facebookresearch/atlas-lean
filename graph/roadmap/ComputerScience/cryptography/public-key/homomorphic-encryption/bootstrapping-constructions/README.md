@@ -13,3 +13,4 @@
 - [Fully homomorphic encryption from a circular-secure bootstrappable scheme](fhe-from-circular-security.md)
 - [Bootstrapping gives leveled fully homomorphic encryption](leveled-fhe-from-bootstrapping.md)
 - [Integer smudging lemma for FHE circuit privacy](smudging-lemma-fhe-circuit-privacy.md)
+- [Single-key circular KDM security](single-key-circular-kdm-security.md)

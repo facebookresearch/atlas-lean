@@ -20,10 +20,11 @@ $D_\mathcal{E}(\Gamma)$ is the set of these circuits. $\mathcal{E}$ is *bootstra
 
 ## Expansion
 
-This page becomes ready once:
+This page becomes ready once the exact running-time overhead $t'$ of the security reduction in part 2 is stated as a function of $t$, $\ell$, $d$, and the cost of encryption, in place of $t'\approx t\cdot\ell$ (statement prerequisite).
 
-- The exact running-time overhead $t'$ of the reduction in part 2, as a function of $t$, $\ell$, $d$ and the cost of encryption, in place of $t' \approx t \cdot \ell$ (statement prerequisite; not yet stated)
-- Key-dependent-message (KDM) security for encryption of the scheme's own secret key, used in part 3 (statement prerequisite; not yet stated)
+## Depends on
+
+- [Single-key circular KDM security](bootstrapping-constructions/single-key-circular-kdm-security.md)
 
 ## Sources
 
