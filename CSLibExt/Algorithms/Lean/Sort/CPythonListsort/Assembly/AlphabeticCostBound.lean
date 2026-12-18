@@ -65,10 +65,7 @@ theorem weightedBinaryEntropy_change_total
   induction lengths with
   | nil => simp [weightedBinaryEntropy]
   | cons length rest ih =>
-      have hlength : 0 < length := hpositive length (by simp)
-      have hrest : ∀ candidate ∈ rest, 0 < candidate := by
-        intro candidate hcandidate
-        exact hpositive candidate (by simp [hcandidate])
+      obtain ⟨hlength, hrest⟩ := List.forall_mem_cons.1 hpositive
       change
         (length : Real) *
               Real.logb 2 ((newTotal : Real) / (length : Real)) +
@@ -156,12 +153,7 @@ private theorem MergeTree.totalLength_pos_of_runLengths_positive
       simpa [MergeTree.runLengths, MergeTree.totalLength] using
         hpositive length (by simp [MergeTree.runLengths])
   | merge power left right ihLeft ihRight =>
-      have hleft : ∀ length ∈ left.runLengths, 0 < length := by
-        intro length hlength
-        exact hpositive length (by simp [MergeTree.runLengths, hlength])
-      have hright : ∀ length ∈ right.runLengths, 0 < length := by
-        intro length hlength
-        exact hpositive length (by simp [MergeTree.runLengths, hlength])
+      obtain ⟨hleft, hright⟩ := List.forall_mem_append.1 hpositive
       have hleftTotal := ihLeft hleft
       have hrightTotal := ihRight hright
       simp only [MergeTree.totalLength]
@@ -178,16 +170,9 @@ theorem MergeTree.weightedBinaryEntropy_le_mergeCost
       simp [weightedBinaryEntropy, MergeTree.runLengths,
         MergeTree.totalLength, MergeTree.mergeCost, hlength.ne']
   | merge power left right ihLeft ihRight =>
-      have hleftPositive : ∀ length ∈ left.runLengths, 0 < length := by
-        intro length hlength
-        exact hpositive length (by simp [MergeTree.runLengths, hlength])
-      have hrightPositive : ∀ length ∈ right.runLengths, 0 < length := by
-        intro length hlength
-        exact hpositive length (by simp [MergeTree.runLengths, hlength])
-      have hleftTotal : 0 < left.totalLength := by
-        exact left.totalLength_pos_of_runLengths_positive hleftPositive
-      have hrightTotal : 0 < right.totalLength := by
-        exact right.totalLength_pos_of_runLengths_positive hrightPositive
+      obtain ⟨hleftPositive, hrightPositive⟩ := List.forall_mem_append.1 hpositive
+      have hleftTotal := left.totalLength_pos_of_runLengths_positive hleftPositive
+      have hrightTotal := right.totalLength_pos_of_runLengths_positive hrightPositive
       have hleftShift := weightedBinaryEntropy_change_total
         left.runLengths left.totalLength
         (left.totalLength + right.totalLength)

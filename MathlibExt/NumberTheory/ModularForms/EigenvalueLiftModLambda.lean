@@ -101,7 +101,7 @@ theorem exists_eigenform_lift_of_family
             (∀ m, (L m : ModularForm (Gamma1 N) (k : ℤ)) = T' m) → T' g = (a' : ℂ) • g) ∧
           a' - Subring.inclusion hO (c L) ∈ IsLocalRing.maximalIdeal O' := by
   classical
-  have := finite_lambdaIntegral (O := O) (N := N) (k := (k : ℤ)) (ε := ε)
+  have := Module.Finite.of_injective (coeffMap O N (k : ℤ) ε) coeffMap_injective
   have := free_lambdaIntegral (O := O) (N := N) (k := (k : ℤ)) (ε := ε)
   -- Deligne–Serre's Lemme 6.11
   obtain ⟨K', _, _, _, _, O'', _, _, _, hfin, -, hcomap, f', hf'0, heig⟩ :=

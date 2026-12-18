@@ -89,7 +89,7 @@ private lemma equation_iff_eval_equationPolynomial (x y : F) :
   simp only [equationPolynomial, eval_sub, eval_add, eval_pow, eval_X, eval_mul, eval_C]
   constructor <;> intro h <;> linear_combination h
 
-private lemma equationFiber_natCard_le_two [Finite F] (x : F) :
+private lemma equationFiber_natCard_le_two (x : F) :
     Nat.card {y : F // W.Equation x y} ≤ 2 := by
   rw [show Nat.card {y : F // W.Equation x y} =
       Set.ncard {y : F | W.Equation x y} from rfl]

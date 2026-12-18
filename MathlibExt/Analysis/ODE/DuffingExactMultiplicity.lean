@@ -596,7 +596,6 @@ private lemma periodic_operator_bound {k c T C : ℝ} {x : ℝ → ℝ}
     (hT : 0 < T)
     (hk : k < 0 ∨ (0 < k ∧ k < (Real.pi / T) ^ 2 + c ^ 2 / 4))
     (hx : ContDiff ℝ 2 x) (hp : Function.Periodic x T)
-    (_hC : 0 ≤ C)
     (hode : ∀ t, |deriv (deriv x) t + c * deriv x t + k * x t| ≤ |k| * C) :
     ∀ t, |x t| ≤ C := by
   have hdn : deriv (fun t => C - x t) = fun t => -deriv x t :=
@@ -664,7 +663,7 @@ private noncomputable def linearInverse {k c T : ℝ}
   have hk0 : k ≠ 0 := hk.elim ne_of_lt (fun h => ne_of_gt h.1)
   have hC : 0 ≤ ‖f.1‖ / |k| := div_nonneg (norm_nonneg _) (abs_nonneg _)
   have hxb : ∀ t, |x t| ≤ ‖f.1‖ / |k| := by
-    apply periodic_operator_bound hT hk hx.1 hx.2.1 hC
+    apply periodic_operator_bound hT hk hx.1 hx.2.1
     intro t
     rw [hx.2.2 t, mul_div_cancel₀ _ (abs_ne_zero.mpr hk0)]
     exact f.1.norm_coe_le_norm t
@@ -702,7 +701,7 @@ private lemma linearInverse_dist {k c T C : ℝ}
       (hg.differentiable_deriv_two t).hasDerivAt).deriv
   have hb : ∀ t, |x t| ≤ C := by
     apply periodic_operator_bound hT hk (hf.sub hg)
-      (fun t => by dsimp [x]; rw [(linearInverse hT hk f).2 t, (linearInverse hT hk g).2 t]) hC
+      (fun t => by dsimp [x]; rw [(linearInverse hT hk f).2 t, (linearInverse hT hk g).2 t])
     intro t
     have he : deriv (deriv x) t + c * deriv x t + k * x t = f.1 t - g.1 t := by
       rw [hdd, hd]
@@ -2101,7 +2100,7 @@ private lemma duffing_field_lipschitz_on {a c : ℝ} {h : ℝ → ℝ} {R : ℝ}
     nlinarith only [H, H1, H2, Hpoly, dist_nonneg (x := z) (y := w)]
 
 private lemma duffing_finite_unique {a c b : ℝ} {h : ℝ → ℝ} {y z : ℝ → ℝ × ℝ}
-    (_hb : 0 < b) (hy : IsIntegralCurveOn y (duffingField a c h) (Icc 0 b))
+    (hy : IsIntegralCurveOn y (duffingField a c h) (Icc 0 b))
     (hz : IsIntegralCurveOn z (duffingField a c h) (Icc 0 b)) (h0 : y 0 = z 0) :
     EqOn y z (Icc 0 b) := by
   have hyc : ContinuousOn y (Icc 0 b) := HasDerivWithinAt.continuousOn hy
@@ -2200,7 +2199,7 @@ private lemma duffing_middle_stable {a c T B : ℝ} {h x : ℝ → ℝ}
     obtain ⟨z, hz0, hz, hzb, _⟩ := hsol (y 0) (hy0.trans_le (min_le_left _ _))
     have hzf : IsIntegralCurveOn z (duffingField a c h) (Icc 0 b) :=
       fun t ht => (hz t ht.1).mono (fun _ hs => hs.1)
-    have he := duffing_finite_unique hb hy hzf hz0.symm
+    have he := duffing_finite_unique hy hzf hz0.symm
     intro t ht
     rw [he ht]
     apply (hzb t ht.1).trans_lt
@@ -2216,7 +2215,7 @@ private lemma duffing_middle_stable {a c T B : ℝ} {h x : ℝ → ℝ}
         fun s hs => (hv s hs.1).mono (fun _ hr => hr.1)
       have hyf : IsIntegralCurveOn y (duffingField a c h) (Icc 0 (t + 1)) :=
         fun s hs => (hy s hs.1).mono (fun _ hr => hr.1)
-      exact duffing_finite_unique (by linarith) hvf hyf (hv0.trans hy0.symm) ⟨ht, by linarith⟩
+      exact duffing_finite_unique hvf hyf (hv0.trans hy0.symm) ⟨ht, by linarith⟩
     apply hyt.congr'
     filter_upwards [eventually_ge_atTop (0 : ℝ)] with t ht
     rw [he t ht]
@@ -2232,7 +2231,7 @@ private lemma min_at_right_deriv_nonpos {f : ℝ → ℝ} {s d : ℝ}
   nlinarith only [H', hs]
 
 private lemma strict_quadrant_invariant {f g f' g' : ℝ → ℝ} {b : ℝ}
-    (_hb : 0 < b) (hf : ∀ t ∈ Icc 0 b, HasDerivAt f (f' t) t)
+    (hf : ∀ t ∈ Icc 0 b, HasDerivAt f (f' t) t)
     (hg : ∀ t ∈ Icc 0 b, HasDerivAt g (g' t) t)
     (hf0 : 0 < f 0) (hg0 : 0 < g 0)
     (hfb : ∀ t ∈ Icc 0 b, f t = 0 → 0 ≤ g t → 0 < f' t)
@@ -2296,7 +2295,7 @@ private lemma strict_quadrant_invariant {f g f' g' : ℝ → ℝ} {b : ℝ}
     exact (not_lt_of_ge Hd) (hgb s hsI hgs0 hsnonneg.1)
 
 private lemma linear_growth_in_cone {m c r b d : ℝ} {w : ℝ → ℝ × ℝ} {p : ℝ → ℝ}
-    (hb : 0 < b) (_hm : 0 < m) (hr : 0 < r) (_hc : 0 < c)
+    (hb : 0 < b) (hr : 0 < r)
     (hrr : r * (c + r) < m) (hd : 0 < d)
     (hw0 : w 0 = (d, 2 * r * d))
     (hw : ∀ t ∈ Icc 0 b, HasDerivAt w ((w t).2, p t * (w t).1 - c * (w t).2) t)
@@ -2310,7 +2309,7 @@ private lemma linear_growth_in_cone {m c r b d : ℝ} {w : ℝ → ℝ × ℝ} {
       HasDerivAt g (p t * (w t).1 - (c + r) * (w t).2) t := by
     convert! (pair_deriv_snd (hw t ht)).sub ((pair_deriv_fst (hw t ht)).const_mul r) using 1
     ring
-  have hfg := strict_quadrant_invariant hb hf hg
+  have hfg := strict_quadrant_invariant hf hg
     (by dsimp [f]; rw [hw0]; dsimp; linarith)
     (by dsimp [g]; rw [hw0]; dsimp; nlinarith only [mul_pos hr hd])
     (fun t ht ht0 htg => by
@@ -2466,7 +2465,7 @@ private lemma duffing_unstable_negative_stiffness {a c T B m : ℝ} {h x : ℝ �
     dsimp [perturbationField, linearDuffing_apply, p]
     rw [unitClip_eq H1]
     ext <;> ring
-  have H := linear_growth_in_cone hb (half_pos hm) hr hc hrr hd hw0 hwo hp
+  have H := linear_growth_in_cone hb hr hrr hd hw0 hwo hp
   have hbval : r * d * b = 2 * ε := by dsimp [b]; rw [mul_div_cancel₀ _ (by positivity : r * d ≠ 0)]
   rw [hbval] at H
   have H' : (w b).1 < ε := lt_of_le_of_lt ((le_abs_self (w b).1).trans (norm_fst_le (w b)))

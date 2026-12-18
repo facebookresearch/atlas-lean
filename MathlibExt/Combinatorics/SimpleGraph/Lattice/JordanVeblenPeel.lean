@@ -84,18 +84,26 @@ theorem jvp_exists_nonbridge_edge_of_even_nonempty {V : Type*} [Fintype V]
   by_contra hnr
   exact hnb (SimpleGraph.isBridge_iff.mpr hnr)
 
+theorem jvp_faceCount_deleteEdges_nonbridge {V : Type*} [Finite V]
+    (G : SimpleGraph V) {a b : V} (hab : G.Adj a b)
+    (hr : (G.deleteEdges {s(a, b)}).Reachable a b) :
+    faceCount (G.deleteEdges {s(a, b)}) + 1 = faceCount G := by
+  classical
+  have hmem : s(a, b) ∈ G.edgeSet := by rwa [SimpleGraph.mem_edgeSet]
+  set G' := G.deleteEdges {s(a, b)} with hG'
+  have hGeq : G = G' ⊔ edge a b := deleteEdges_sup_edge_eq G a b hmem
+  have hne_ab : a ≠ b := G.ne_of_adj hab
+  have hadj' : ¬ G'.Adj a b := by simp [hG', deleteEdges_adj]
+  have hface : faceCount G = faceCount G' + 1 := by
+    rw [hGeq]; exact faceCount_sup_edge_of_reachable G' hne_ab hadj' hr
+  omega
+
 theorem jvp_one_le_nullity_of_even_nonempty {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
     (heven : ∀ v, Even (G.degree v)) (hne : G.edgeSet.Nonempty) : 1 ≤ nullity G := by
   classical
   obtain ⟨a, b, hadj, hr⟩ := jvp_exists_nonbridge_edge_of_even_nonempty G heven hne
-  have hab : s(a, b) ∈ G.edgeSet := by rwa [SimpleGraph.mem_edgeSet]
-  set G' := G.deleteEdges {s(a, b)} with hG'
-  have hGeq : G = G' ⊔ edge a b := deleteEdges_sup_edge_eq G a b hab
-  have hne_ab : a ≠ b := G.ne_of_adj hadj
-  have hadj' : ¬ G'.Adj a b := by simp [hG', deleteEdges_adj]
-  have hface : faceCount G = faceCount G' + 1 := by
-    rw [hGeq]; exact faceCount_sup_edge_of_reachable G' hne_ab hadj' hr
+  have hface := jvp_faceCount_deleteEdges_nonbridge G hadj hr
   unfold faceCount at hface
   omega
 
@@ -186,20 +194,6 @@ theorem jvp_regionStep_unitSquare : jvp_RegionStep jbc_Pce := by
       obtain ⟨_, _, _, _, hdual⟩ := jcx_square_peel_witness
       exact hdual
     · exfalso; rw [hK'full] at hlt; omega
-
-theorem jvp_faceCount_deleteEdges_nonbridge {V : Type*} [Finite V]
-    (G : SimpleGraph V) {a b : V} (hab : G.Adj a b)
-    (hr : (G.deleteEdges {s(a, b)}).Reachable a b) :
-    faceCount (G.deleteEdges {s(a, b)}) + 1 = faceCount G := by
-  classical
-  have hmem : s(a, b) ∈ G.edgeSet := by rwa [SimpleGraph.mem_edgeSet]
-  set G' := G.deleteEdges {s(a, b)} with hG'
-  have hGeq : G = G' ⊔ edge a b := deleteEdges_sup_edge_eq G a b hmem
-  have hne_ab : a ≠ b := G.ne_of_adj hab
-  have hadj' : ¬ G'.Adj a b := by simp [hG', deleteEdges_adj]
-  have hface : faceCount G = faceCount G' + 1 := by
-    rw [hGeq]; exact faceCount_sup_edge_of_reachable G' hne_ab hadj' hr
-  omega
 
 theorem jvp_summary :
     (∀ (P : PlanarZ2Subgraph), jvp_VeblenStep P → jvp_RegionStep P → jcx_EvenPeel P) ∧

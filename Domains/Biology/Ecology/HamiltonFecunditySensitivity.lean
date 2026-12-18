@@ -126,6 +126,33 @@ theorem generationTime_pos (N : ℕ) (p m : ℕ → ℝ) (hp : ∀ i, 0 < p i)
   exact sum_pos' (fun y hy ↦ mul_nonneg (hweight y hy).le (hm y))
     ⟨x, hx, mul_pos (hweight x hx) hxm⟩
 
+/-- **Root branch for a weighted perturbation.** If `lotkaSum N p m r = 1`, the generation time
+`T` at `r` is positive, and `W` is everywhere positive with a strict derivative at `r`, then some
+`I` with `I 0 = r` solves `lotkaSum N p m (I t) + t * W (I t) = 1` for all `t` near `0`, and
+`I` has derivative `W r / T` at `0`. -/
+private theorem exists_root_branch_of_weight (N : ℕ) (p m : ℕ → ℝ) (r : ℝ)
+    (hr : lotkaSum N p m r = 1) (hT : 0 < generationTime N p m r) (W : ℝ → ℝ) {W' : ℝ}
+    (hW' : HasStrictDerivAt W W' r) (hW : ∀ s, 0 < W s) :
+    ∃ I : ℝ → ℝ, I 0 = r ∧ (∀ᶠ t in 𝓝 0, lotkaSum N p m (I t) + t * W (I t) = 1) ∧
+      HasDerivAt I (W r / generationTime N p m r) 0 := by
+  -- At each growth rate, `q` is the unique perturbation making the perturbed sum equal to one.
+  let q (s : ℝ) := (1 - lotkaSum N p m s) / W s
+  have hq0 : q r = 0 := by simp [q, hr]
+  have hq : HasStrictDerivAt q (generationTime N p m r / W r) r := by
+    convert ((hasStrictDerivAt_lotkaSum N p m r).const_sub 1).div hW' (hW r).ne' using 1
+    rw [hr, sub_self, zero_mul, sub_zero, neg_neg, pow_two]
+    exact (mul_div_mul_right _ _ (hW r).ne').symm
+  have hq' : generationTime N p m r / W r ≠ 0 := (div_pos hT (hW r)).ne'
+  let I := hq.localInverse q _ r hq'
+  refine ⟨I, ?_, ?_, ?_⟩
+  · simpa only [I, hq0] using (hq.eventually_left_inverse hq').self_of_nhds
+  · have hI : ∀ᶠ t in 𝓝 0, q (I t) = t := by
+      simpa only [I, hq0] using hq.eventually_right_inverse hq'
+    filter_upwards [hI] with t ht
+    have he : 1 - lotkaSum N p m (I t) = t * W (I t) := (div_eq_iff (hW (I t)).ne').mp ht
+    rw [← he, add_sub_cancel]
+  · simpa only [I, hq0, inv_div] using (hq.to_localInverse hq').hasDerivAt
+
 /-- **Hamilton's fecundity sensitivity** (Hamilton 1966). With `p_a > 0` for all `a`, `m_x ≥ 0`
 for all `x`, some `m_x > 0` with `1 ≤ x ≤ N`, and `r` solving the discrete Euler–Lotka equation
 `lotkaSum N p m r = 1`, for an age `1 ≤ a ≤ N` the root `R(ε)` after changing `m_a` to `m_a + ε`
@@ -138,29 +165,13 @@ theorem hasDerivAt_root_fecundity (N : ℕ) (p m : ℕ → ℝ)
     ∃ R : ℝ → ℝ, R 0 = r ∧
       (∀ᶠ ε in 𝓝 0, lotkaSum N p (Function.update m a (m a + ε)) (R ε) = 1) ∧
       HasDerivAt R (exp (-(r * a)) * survivorship p a / generationTime N p m r) 0 := by
-  let w (s : ℝ) := exp (-(s * a)) * survivorship p a
-  have hw (s : ℝ) : 0 < w s := mul_pos (exp_pos _) (prod_pos fun i _ ↦ hp i)
-  -- At each growth rate, `q` is the unique perturbation making the sum equal to one.
-  let q (s : ℝ) := (1 - lotkaSum N p m s) / w s
-  have hq0 : q r = 0 := by simp [q, hr]
-  have hq : HasStrictDerivAt q (generationTime N p m r / w r) r := by
-    have hw' := (hasStrictDerivAt_discount a r).mul_const (survivorship p a)
-    convert ((hasStrictDerivAt_lotkaSum N p m r).const_sub 1).div hw' (hw r).ne' using 1
-    rw [hr, sub_self, zero_mul, sub_zero, neg_neg, pow_two]
-    exact (mul_div_mul_right _ _ (hw r).ne').symm
-  have hq' : generationTime N p m r / w r ≠ 0 :=
-    (div_pos (generationTime_pos N p m hp hm hrep r) (hw r)).ne'
-  let R := hq.localInverse q _ r hq'
-  refine ⟨R, ?_, ?_, ?_⟩
-  · simpa only [R, hq0] using (hq.eventually_left_inverse hq').self_of_nhds
-  · have hR : ∀ᶠ ε in 𝓝 0, q (R ε) = ε := by
-      simpa only [R, hq0] using hq.eventually_right_inverse hq'
-    filter_upwards [hR] with ε hε
-    have he : 1 - lotkaSum N p m (R ε) = ε * w (R ε) := (div_eq_iff (hw (R ε)).ne').mp hε
-    rw [lotkaSum_update N p m a ha]
-    change lotkaSum N p m (R ε) + ε * w (R ε) = 1
-    rw [add_comm, ← he, sub_add_cancel]
-  · simpa only [R, hq0, inv_div, w] using (hq.to_localInverse hq').hasDerivAt
+  obtain ⟨R, hR0, hR, hR'⟩ := exists_root_branch_of_weight N p m r hr
+    (generationTime_pos N p m hp hm hrep r) (fun s ↦ exp (-(s * a)) * survivorship p a)
+    ((hasStrictDerivAt_discount a r).mul_const (survivorship p a))
+    (fun s ↦ mul_pos (exp_pos _) (prod_pos fun i _ ↦ hp i))
+  refine ⟨R, hR0, ?_, hR'⟩
+  filter_upwards [hR] with ε hε
+  rwa [lotkaSum_update N p m a ha]
 
 end Domains.Biology.Ecology.HamiltonFecunditySensitivity
 
@@ -298,34 +309,19 @@ public theorem hasDerivAt_root_log_survival (N : ℕ) (p m : ℕ → ℝ)
       HasStrictDerivAt.fun_sum fun x _ ↦
         ((hasStrictDerivAt_discount x r).mul_const (survivorship p x)).mul_const (m x)
     -- First invert the shift in the survival multiplier, then substitute exp u - 1.
-    let q (s : ℝ) := (1 - lotkaSum N p m s) / B s
-    have hq0 : q r = 0 := by simp [q, hr]
-    have hq : HasStrictDerivAt q (generationTime N p m r / B r) r := by
-      convert ((hasStrictDerivAt_lotkaSum N p m r).const_sub 1).div hB' (hB r).ne' using 1
-      rw [hr, sub_self, zero_mul, sub_zero, neg_neg, pow_two]
-      exact (mul_div_mul_right _ _ (hB r).ne').symm
-    have hq' : generationTime N p m r / B r ≠ 0 :=
-      (div_pos (generationTime_pos N p m hp hm hrep r) (hB r)).ne'
-    let I := hq.localInverse q _ r hq'
+    obtain ⟨I, hI0, hI, hI'⟩ := exists_root_branch_of_weight N p m r hr
+      (generationTime_pos N p m hp hm hrep r) B hB' hB
     let shift (u : ℝ) := exp u - 1
     have hshift : HasDerivAt shift 1 0 := by
       simpa only [shift, exp_zero] using (hasDerivAt_exp 0).sub_const 1
     have hshift0 : shift 0 = 0 := by simp [shift]
     refine ⟨I ∘ shift, ?_, ?_, ?_⟩
-    · simpa only [Function.comp_apply, I, hshift0, hq0] using
-        (hq.eventually_left_inverse hq').self_of_nhds
-    · have hI : ∀ᶠ t in 𝓝 0, q (I t) = t := by
-        simpa only [I, hq0] using hq.eventually_right_inverse hq'
-      have htend : Tendsto shift (𝓝 0) (𝓝 0) := by
+    · rw [Function.comp_apply, hshift0, hI0]
+    · have htend : Tendsto shift (𝓝 0) (𝓝 0) := by
         simpa only [ContinuousAt, hshift0] using hshift.continuousAt
       filter_upwards [htend.eventually hI] with u hu
-      have he := (div_eq_iff (hB (I (shift u))).ne').mp hu
-      rw [Function.comp_apply, lotkaSum_scaleSurvival]
-      change lotkaSum N p m (I (shift u)) + shift u * B (I (shift u)) = 1
-      rw [← he, add_sub_cancel]
-    · have hI' : HasDerivAt I (B r / generationTime N p m r) (shift 0) := by
-        simpa only [I, hshift0, hq0, inv_div] using (hq.to_localInverse hq').hasDerivAt
-      simpa only [mul_one, survivalIndicator, B] using hI'.comp 0 hshift
+      rwa [Function.comp_apply, lotkaSum_scaleSurvival]
+    · simpa only [mul_one, survivalIndicator, B] using hI'.comp_of_eq 0 hshift hshift0.symm
   · have hB (s : ℝ) : B s = 0 := by
       apply sum_eq_zero
       intro x hx

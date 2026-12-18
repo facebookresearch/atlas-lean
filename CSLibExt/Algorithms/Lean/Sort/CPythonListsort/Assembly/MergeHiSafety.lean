@@ -2919,7 +2919,6 @@ private theorem mergeHiGallopBAfterTraced_safe
     (hinvariant : MergeHiCursorInvariant origin request afterB)
     (hfuel : MergeHiFuelInvariant fuel afterB)
     (hna : 0 < afterB.na)
-    (_hbound : gallopB.index ≤ afterB.nb)
     (hnotFuel : gallopB.fuelExhausted = false)
     (nextTraced : MergeHiCursor κ ν → TraceResult (MergeHiResult κ ν))
     (next : MergeHiCursor κ ν → Option (MergeHiResult κ ν))
@@ -3007,7 +3006,7 @@ private theorem mergeHiGallopBTraced_safe
         left.key afterB.nb (afterB.nb - 1)) :=
     ⟨htraceFuel, htracePushes, htraceBounds, htraceLive⟩
   rcases mergeHiGallopBAfterTraced_safe origin request fuel afterB aCount
-      gallopB hinvariant hfuel hna hgallopBound hgallopFuel nextTraced next
+      gallopB hinvariant hfuel hna hgallopFuel nextTraced next
       hnext with ⟨result, hafter⟩
   have hgallopPost := MergeHiCorePost.prepend origin request
     (gallopLeftTraced? afterB.state (.temporary afterB.state.a 0)

@@ -55,7 +55,6 @@ open scoped BigOperators
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedFintypeInType false
-set_option linter.unusedDecidableInType false
 
 namespace StatMech
 
@@ -142,10 +141,12 @@ lemma sum_coord_sub (p : ℝ) (ω : ConfigSpace (Sym2 V)) :
   unfold openEdgeCount coordR
   rw [Finset.sum_const, nsmul_eq_mul, mul_comm]
 
+omit [DecidableEq V] in
 lemma hasDerivAt_edgeProduct_clean {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
     (ω : ConfigSpace (Sym2 V)) :
     HasDerivAt (fun p => edgeProduct G p ω)
       (edgeProduct G p ω * ((∑ e ∈ G.edgeFinset, (coordR e ω - p)) / (p * (1 - p)))) p := by
+  classical
   refine (hasDerivAt_edgeProduct G ω p).congr_deriv ?_
   rw [Finset.sum_div, Finset.mul_sum]
   refine Finset.sum_congr rfl (fun e he => ?_)

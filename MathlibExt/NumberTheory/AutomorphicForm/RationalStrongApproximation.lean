@@ -366,8 +366,22 @@ private theorem conj_entry_mem (γ : GL (Fin 2) K) (d : R)
           * algebraMap K (v.adicCompletion K) e)) by ring, hkey]
     exact neg_mem hint
 
-private theorem exists_conj_upperRightHom_mem (γ : GL (Fin 2) K) (a : FiniteAdeleRing R K) :
-    ∃ q : K, (ratGL R K γ)⁻¹ * upperRightHom (a - algebraMap K (FiniteAdeleRing R K) q) *
+/-- Let `R` be a Dedekind domain with fraction field `K`, let
+`U : FiniteAdeleRing R K → GL (Fin 2) (FiniteAdeleRing R K)` be a family of invertible `2 × 2`
+matrices over the finite adeles, and fix indices `k l : Fin 2`. Suppose that for all `2 × 2`
+matrices `u, w` over the finite adeles with `u * w = 1`, all finite adeles `b` and all
+`i j : Fin 2`, the entry `(u * U b * w) i j` equals `1 i j + b * (u i k * w l j)`, and that
+`(U b)⁻¹ = U (-b)` for every finite adele `b`. Then, for every `γ : GL (Fin 2) K` and every
+finite adele `a`, some `q : K` puts the conjugate `(ratGL γ)⁻¹ * U (a - q) * ratGL γ` in
+`finiteLevelOne R K ⊤`. -/
+private theorem exists_conj_mem_of_entry
+    (U : FiniteAdeleRing R K → GL (Fin 2) (FiniteAdeleRing R K)) (k l : Fin 2)
+    (hU : ∀ {u w : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)}, u * w = 1 →
+      ∀ (b : FiniteAdeleRing R K) (i j : Fin 2),
+        (u * (U b : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)) * w) i j
+          = (1 : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)) i j + b * (u i k * w l j))
+    (hUinv : ∀ b, (U b)⁻¹ = U (-b)) (γ : GL (Fin 2) K) (a : FiniteAdeleRing R K) :
+    ∃ q : K, (ratGL R K γ)⁻¹ * U (a - algebraMap K (FiniteAdeleRing R K) q) *
       ratGL R K γ ∈ finiteLevelOne R K ⊤ := by
   obtain ⟨d, hd0, hd⟩ := exists_common_denominator R K γ
   have hdK : algebraMap R K d ≠ 0 := fun hcontra ↦
@@ -378,102 +392,78 @@ private theorem exists_conj_upperRightHom_mem (γ : GL (Fin 2) K) (a : FiniteAde
   have hbv : ∀ v : HeightOneSpectrum R, ∃ c ∈ v.adicCompletionIntegers K,
       b v = algebraMap K (v.adicCompletion K) (algebraMap R K d) * c := hq
   have hAB := ratGL_inv_mul_val R K γ
-  have hval : ((((ratGL R K γ)⁻¹ * upperRightHom b * ratGL R K γ :
-      GL (Fin 2) (FiniteAdeleRing R K)) : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)))
-      = (((ratGL R K γ)⁻¹ : GL (Fin 2) (FiniteAdeleRing R K)) :
-            Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)) * !![1, b; 0, 1]
-          * ((ratGL R K γ : GL (Fin 2) (FiniteAdeleRing R K)) :
-            Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)) := by
-    rw [Units.val_mul, Units.val_mul, upperRightHom_coe]
-  have hinvval : ((((ratGL R K γ)⁻¹ * upperRightHom b * ratGL R K γ)⁻¹ :
-      GL (Fin 2) (FiniteAdeleRing R K)) : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K))
-      = (((ratGL R K γ)⁻¹ : GL (Fin 2) (FiniteAdeleRing R K)) :
-            Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)) * !![1, -b; 0, 1]
-          * ((ratGL R K γ : GL (Fin 2) (FiniteAdeleRing R K)) :
-            Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)) := by
-    rw [_root_.mul_inv_rev, _root_.mul_inv_rev, inv_inv, upperRightHom_inv, ← mul_assoc,
-      Units.val_mul, Units.val_mul, upperRightHom_coe]
   rw [mem_finiteLevelOne_top_iff]
   constructor
   · intro i j v
-    rw [hval, conj_upperUnip_entry hAB b i j]
-    exact conj_entry_mem R K γ d hd b hbv b (Or.inl rfl) i 0 1 j v
+    rw [Units.val_mul, Units.val_mul, hU hAB b i j]
+    exact conj_entry_mem R K γ d hd b hbv b (Or.inl rfl) i k l j v
   · intro i j v
-    rw [hinvval, conj_upperUnip_entry hAB (-b) i j]
-    exact conj_entry_mem R K γ d hd b hbv (-b) (Or.inr rfl) i 0 1 j v
+    rw [_root_.mul_inv_rev, _root_.mul_inv_rev, inv_inv, hUinv, ← mul_assoc,
+      Units.val_mul, Units.val_mul, hU hAB (-b) i j]
+    exact conj_entry_mem R K γ d hd b hbv (-b) (Or.inr rfl) i k l j v
+
+private theorem exists_conj_upperRightHom_mem (γ : GL (Fin 2) K) (a : FiniteAdeleRing R K) :
+    ∃ q : K, (ratGL R K γ)⁻¹ * upperRightHom (a - algebraMap K (FiniteAdeleRing R K) q) *
+      ratGL R K γ ∈ finiteLevelOne R K ⊤ :=
+  exists_conj_mem_of_entry R K upperRightHom 0 1
+    (fun h b i j ↦ by rw [upperRightHom_coe]; exact conj_upperUnip_entry h b i j)
+    upperRightHom_inv γ a
 
 private theorem exists_conj_lowerUnip_mem (γ : GL (Fin 2) K) (a : FiniteAdeleRing R K) :
     ∃ q : K, (ratGL R K γ)⁻¹ * lowerUnip (a - algebraMap K (FiniteAdeleRing R K) q) *
-      ratGL R K γ ∈ finiteLevelOne R K ⊤ := by
-  obtain ⟨d, hd0, hd⟩ := exists_common_denominator R K γ
-  have hdK : algebraMap R K d ≠ 0 := fun hcontra ↦
-    hd0 (IsFractionRing.injective R K (by rw [hcontra, map_zero]))
-  obtain ⟨q, hq⟩ := exists_sub_algebraMap_eq_mul_integral R K a (algebraMap R K d) hdK
+      ratGL R K γ ∈ finiteLevelOne R K ⊤ :=
+  exists_conj_mem_of_entry R K lowerUnip 1 0
+    (fun h b i j ↦ by rw [lowerUnip_coe]; exact conj_lowerUnip_entry h b i j)
+    lowerUnip_inv γ a
+
+/-- Let `R` be a Dedekind domain with fraction field `K`. Let
+`U : FiniteAdeleRing R K → GL (Fin 2) (FiniteAdeleRing R K)` be a family of invertible `2 × 2`
+matrices over the finite adeles with `U (x + y) = U x * U y` for all finite adeles `x, y`, and
+let `UK : K → GL (Fin 2) K` be a family of invertible `2 × 2` rational matrices such that, for
+every `q : K`, extending `UK q` to the finite adeles gives `U` evaluated at the image of `q`.
+Fix `γ : GL (Fin 2) K`, and suppose that for every finite adele `a` some `q : K` puts
+`(ratGL γ)⁻¹ * U (a - q) * ratGL γ` in `finiteLevelOne R K ⊤`. If
+`X : GL (Fin 2) (FiniteAdeleRing R K)` satisfies `(ratGL γ)⁻¹ * X ∈ finiteLevelOne R K ⊤`, then
+for every finite adele `a` some `q : K` gives
+`(ratGL (UK q * γ))⁻¹ * (U a * X) ∈ finiteLevelOne R K ⊤`. -/
+private theorem absorb_left_of_exists_conj_mem
+    (U : FiniteAdeleRing R K → GL (Fin 2) (FiniteAdeleRing R K)) (UK : K → GL (Fin 2) K)
+    (hadd : ∀ x y, U (x + y) = U x * U y)
+    (hmap : ∀ q, GeneralLinearGroup.map (algebraMap K (FiniteAdeleRing R K)) (UK q)
+      = U (algebraMap K (FiniteAdeleRing R K) q))
+    {X : GL (Fin 2) (FiniteAdeleRing R K)} {γ : GL (Fin 2) K}
+    (hconj : ∀ a, ∃ q : K, (ratGL R K γ)⁻¹ * U (a - algebraMap K (FiniteAdeleRing R K) q) *
+      ratGL R K γ ∈ finiteLevelOne R K ⊤)
+    (hX : (ratGL R K γ)⁻¹ * X ∈ finiteLevelOne R K ⊤) (a : FiniteAdeleRing R K) :
+    ∃ q : K, (ratGL R K (UK q * γ))⁻¹ * (U a * X) ∈ finiteLevelOne R K ⊤ := by
+  obtain ⟨q, hq⟩ := hconj a
   refine ⟨q, ?_⟩
-  set b : FiniteAdeleRing R K := a - algebraMap K (FiniteAdeleRing R K) q with hb
-  have hbv : ∀ v : HeightOneSpectrum R, ∃ c ∈ v.adicCompletionIntegers K,
-      b v = algebraMap K (v.adicCompletion K) (algebraMap R K d) * c := hq
-  have hAB := ratGL_inv_mul_val R K γ
-  have hval : ((((ratGL R K γ)⁻¹ * lowerUnip b * ratGL R K γ :
-      GL (Fin 2) (FiniteAdeleRing R K)) : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)))
-      = (((ratGL R K γ)⁻¹ : GL (Fin 2) (FiniteAdeleRing R K)) :
-            Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)) * !![1, 0; b, 1]
-          * ((ratGL R K γ : GL (Fin 2) (FiniteAdeleRing R K)) :
-            Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)) := by
-    rw [Units.val_mul, Units.val_mul, lowerUnip_coe]
-  have hinvval : ((((ratGL R K γ)⁻¹ * lowerUnip b * ratGL R K γ)⁻¹ :
-      GL (Fin 2) (FiniteAdeleRing R K)) : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K))
-      = (((ratGL R K γ)⁻¹ : GL (Fin 2) (FiniteAdeleRing R K)) :
-            Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)) * !![1, 0; -b, 1]
-          * ((ratGL R K γ : GL (Fin 2) (FiniteAdeleRing R K)) :
-            Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K)) := by
-    rw [_root_.mul_inv_rev, _root_.mul_inv_rev, inv_inv, lowerUnip_inv, ← mul_assoc,
-      Units.val_mul, Units.val_mul, lowerUnip_coe]
-  rw [mem_finiteLevelOne_top_iff]
-  constructor
-  · intro i j v
-    rw [hval, conj_lowerUnip_entry hAB b i j]
-    exact conj_entry_mem R K γ d hd b hbv b (Or.inl rfl) i 1 0 j v
-  · intro i j v
-    rw [hinvval, conj_lowerUnip_entry hAB (-b) i j]
-    exact conj_entry_mem R K γ d hd b hbv (-b) (Or.inr rfl) i 1 0 j v
+  have hsplit : U (a - algebraMap K (FiniteAdeleRing R K) q)
+      = (U (algebraMap K (FiniteAdeleRing R K) q))⁻¹ * U a := by
+    rw [eq_inv_mul_iff_mul_eq, ← hadd]
+    congr 1
+    ring
+  have key : (ratGL R K (UK q * γ))⁻¹ * (U a * X)
+      = ((ratGL R K γ)⁻¹ * U (a - algebraMap K (FiniteAdeleRing R K) q)
+          * ratGL R K γ) * ((ratGL R K γ)⁻¹ * X) := by
+    rw [ratGL, map_mul, hmap, hsplit]
+    group
+  rw [key]
+  exact mul_mem hq hX
 
 private theorem absorb_upperRightHom_left {X : GL (Fin 2) (FiniteAdeleRing R K)} {γ : GL (Fin 2) K}
     (hX : (ratGL R K γ)⁻¹ * X ∈ finiteLevelOne R K ⊤) (a : FiniteAdeleRing R K) :
     ∃ q : K, (ratGL R K (upperRightHom q * γ))⁻¹ * (upperRightHom a * X) ∈
-      finiteLevelOne R K ⊤ := by
-  obtain ⟨q, hq⟩ := exists_conj_upperRightHom_mem R K γ a
-  refine ⟨q, ?_⟩
-  have hsplit : upperRightHom (a - algebraMap K (FiniteAdeleRing R K) q)
-      = (upperRightHom (algebraMap K (FiniteAdeleRing R K) q))⁻¹ * upperRightHom a := by
-    rw [eq_inv_mul_iff_mul_eq, ← AddChar.map_add_eq_mul]
-    congr 1
-    ring
-  have key : (ratGL R K (upperRightHom q * γ))⁻¹ * (upperRightHom a * X)
-      = ((ratGL R K γ)⁻¹ * upperRightHom (a - algebraMap K (FiniteAdeleRing R K) q)
-          * ratGL R K γ) * ((ratGL R K γ)⁻¹ * X) := by
-    rw [ratGL, map_mul, map_upperRightHom, hsplit]
-    group
-  rw [key]
-  exact mul_mem hq hX
+      finiteLevelOne R K ⊤ :=
+  absorb_left_of_exists_conj_mem R K upperRightHom upperRightHom
+    (AddChar.map_add_eq_mul upperRightHom) (map_upperRightHom _)
+    (exists_conj_upperRightHom_mem R K γ) hX a
 
 private theorem absorb_lowerUnip_left {X : GL (Fin 2) (FiniteAdeleRing R K)} {γ : GL (Fin 2) K}
     (hX : (ratGL R K γ)⁻¹ * X ∈ finiteLevelOne R K ⊤) (a : FiniteAdeleRing R K) :
-    ∃ q : K, (ratGL R K (lowerUnip q * γ))⁻¹ * (lowerUnip a * X) ∈ finiteLevelOne R K ⊤ := by
-  obtain ⟨q, hq⟩ := exists_conj_lowerUnip_mem R K γ a
-  refine ⟨q, ?_⟩
-  have hsplit : lowerUnip (a - algebraMap K (FiniteAdeleRing R K) q)
-      = (lowerUnip (algebraMap K (FiniteAdeleRing R K) q))⁻¹ * lowerUnip a := by
-    rw [eq_inv_mul_iff_mul_eq, ← lowerUnip_add]
-    congr 1
-    ring
-  have key : (ratGL R K (lowerUnip q * γ))⁻¹ * (lowerUnip a * X)
-      = ((ratGL R K γ)⁻¹ * lowerUnip (a - algebraMap K (FiniteAdeleRing R K) q)
-          * ratGL R K γ) * ((ratGL R K γ)⁻¹ * X) := by
-    rw [ratGL, map_mul, map_lowerUnip, hsplit]
-    group
-  rw [key]
-  exact mul_mem hq hX
+    ∃ q : K, (ratGL R K (lowerUnip q * γ))⁻¹ * (lowerUnip a * X) ∈ finiteLevelOne R K ⊤ :=
+  absorb_left_of_exists_conj_mem R K lowerUnip lowerUnip lowerUnip_add (map_lowerUnip _)
+    (exists_conj_lowerUnip_mem R K γ) hX a
 
 private theorem det_apply (M : Matrix (Fin 2) (Fin 2) (FiniteAdeleRing R K))
     (v : HeightOneSpectrum R) : M.det v = M 0 0 v * M 1 1 v - M 0 1 v * M 1 0 v := by
