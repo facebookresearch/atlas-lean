@@ -1,4 +1,5 @@
 # Weights of a standard simplex point are nonnegative
 
-For any point $w$ in the standard simplex over an ordered semiring $R$ indexed by a type $X$,
-every coordinate weight $w_i$ satisfies $0 \le w_i$.
+Let $R$ be a semiring equipped with a partial order, $X$ an index type, and $w$ a point of the
+standard simplex over $R$ indexed by $X$ (a finitely supported family of weights summing to $1$).
+Then every coordinate weight $w_i$ satisfies $0 \le w_i$.
