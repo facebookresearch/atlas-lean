@@ -42,8 +42,8 @@ it as a field: `State.sum_X_eq` proves it.
 
 ## References
 
-* C. Arkolakis, A. Costinot and A. Rodríguez-Clare, "New trade models, same old gains?", American
-  Economic Review 102 (2012), 94–130.
+* [C. Arkolakis, A. Costinot and A. Rodríguez-Clare, *New trade models, same old gains?*
+  (Section I, pp. 98–99)][arkolakis2012newtrade], American Economic Review 102 (2012), 94–130.
 -/
 
 @[expose] public section
@@ -65,11 +65,11 @@ X_{ij} = \Bigl(\frac{w_i\tau_{ij}}{P_j}\Bigr)^{1-\sigma} Y_j,$$
 where $Y_j = \sum_i X_{ij}$ is $j$'s total expenditure. Trade is balanced, $Y_j = w_j L_j$. A
 *state* of the model is a family $(w_i, L_i, \tau_{ij}, Y_j, P_j, X_{ij})$ with these properties.
 
-Source: introduced here, for the Armington model of C. Arkolakis, A. Costinot and
-A. Rodríguez-Clare, "New trade models, same old gains?", American Economic Review 102 (2012),
-94–130 (read in the published article as posted by A. Rodríguez-Clare), Section I, p. 98, the price
-index (2), the imports (3) and the trade-balance condition, which is stated there as a model with a
-representative agent of given Dixit–Stiglitz utility in each country, without states. -/
+Source: introduced here, for the Armington model of [C. Arkolakis, A. Costinot and
+A. Rodríguez-Clare, *New trade models, same old gains?*
+(Section I, p. 98)][arkolakis2012newtrade]: the price index (2), the imports (3) and the
+trade-balance condition, which is stated there as a model with a representative agent of given
+Dixit–Stiglitz utility in each country, without states. -/
 structure State (ι : Type*) [Fintype ι] (σ : ℝ) where
   one_lt_sigma : 1 < σ
   /-- The labor endowments $L_i$. -/
@@ -99,17 +99,15 @@ variable {ι : Type*} [Fintype ι] {σ : ℝ} (s : State ι σ)
 country $j$'s total expenditure $Y_j$ devoted to goods from country $i$ is
 $\lambda_{ij} = X_{ij} / Y_j$, where $X_{ij}$ is the value of $j$'s imports from $i$.
 
-Source: C. Arkolakis, A. Costinot and A. Rodríguez-Clare, "New trade models, same old gains?",
-American Economic Review 102 (2012), 94–130 (read in the published article as posted by
-A. Rodríguez-Clare), Section I, p. 99. -/
+Source: [C. Arkolakis, A. Costinot and A. Rodríguez-Clare, *New trade models, same old gains?*
+(Section I, p. 99)][arkolakis2012newtrade]. -/
 noncomputable def expenditureShare (i j : ι) : ℝ := s.X i j / s.Y j
 
 /-- **Real income in the Armington model.** In a state of the Armington model, the real income of
 country $j$ is $W_j = Y_j / P_j$, its total expenditure divided by its price index.
 
-Source: C. Arkolakis, A. Costinot and A. Rodríguez-Clare, "New trade models, same old gains?",
-American Economic Review 102 (2012), 94–130 (read in the published article as posted by
-A. Rodríguez-Clare), Section I, p. 98. -/
+Source: [C. Arkolakis, A. Costinot and A. Rodríguez-Clare, *New trade models, same old gains?*
+(Section I, p. 98)][arkolakis2012newtrade]. -/
 noncomputable def realIncome (j : ι) : ℝ :=
   MathlibExt.Economics.Macro.NominalRealDeflator.realValue (s.Y j) (s.P j)
 
@@ -172,11 +170,11 @@ in country $j$, which changes labor endowments and trade costs around the world 
 and $\tau_{jj}$ unchanged, between the equilibria before and after the shock, with labor in
 country $j$ as the numeraire.
 
-Source: derived here, for the welfare formula of C. Arkolakis, A. Costinot and A. Rodríguez-Clare,
-"New trade models, same old gains?", American Economic Review 102 (2012), 94–130 (read in the
-published article as posted by A. Rodríguez-Clare), Section I, equation (6) (p. 99), with
-equations (4) and (5), which is stated there for a foreign shock between two equilibria, with
-labor in country $j$ as the numeraire. -/
+Source: derived here, for the welfare formula of [C. Arkolakis, A. Costinot and
+A. Rodríguez-Clare, *New trade models, same old gains?*
+(Section I, equation (6), p. 99)][arkolakis2012newtrade], with equations (4) and (5), which is
+stated there for a foreign shock between two equilibria, with labor in country $j$ as the
+numeraire. -/
 theorem realIncome_div_realIncome (s s' : State ι σ) (j : ι) (hL : s'.L j = s.L j)
     (hτ : s'.τ j j = s.τ j j) :
     s'.realIncome j / s.realIncome j =
