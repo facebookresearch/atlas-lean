@@ -6,3 +6,4 @@
 - [Finite differences of a composition with a power series](abs-fwd-diff-iter-comp-le.md)
 - [Difference radicals and polynomial degree](difference-radical-degree-bound/README.md)
 - [Binomial coefficients of congruence-preserving maps between residue rings](binomial-coefficients-of-congruence-preserving-maps.md)
+- [Maximum functional degree on a finite abelian p-group](maximum-functional-degree-on-a-finite-abelian-p-group.md)
