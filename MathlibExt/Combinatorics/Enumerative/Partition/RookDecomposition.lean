@@ -303,27 +303,20 @@ private theorem card_twoSquare (a b c d : ℕ) :
 
 private theorem twoSquare_injective : Function.Injective twoSquare := by
   rintro ⟨⟨a, b⟩, ⟨c, d⟩⟩ ⟨⟨a', b'⟩, ⟨c', d'⟩⟩ h
-  have hrow0 (j : ℕ) : j < 2 + b + a ↔ j < 2 + b' + a' := by
-    have hmem := Iff.of_eq (congrArg (fun μ : YoungDiagram ↦ (0, j) ∈ μ) h)
-    simp [mem_twoSquare] at hmem
+  simp only [SetLike.ext_iff, Prod.forall, mem_twoSquare] at h
+  have hrow0 : 2 + b + a = 2 + b' + a' := eq_of_forall_lt_iff fun j ↦ by
+    have := h 0 j
     omega
-  have hrow1 (j : ℕ) : j < 2 + b ↔ j < 2 + b' := by
-    have hmem := Iff.of_eq (congrArg (fun μ : YoungDiagram ↦ (1, j) ∈ μ) h)
-    simp [mem_twoSquare] at hmem
+  have hrow1 : 2 + b = 2 + b' := eq_of_forall_lt_iff fun j ↦ by
+    have := h 1 j
     omega
-  have hcol0 (i : ℕ) : i < 2 + d + c ↔ i < 2 + d' + c' := by
-    have hmem := Iff.of_eq (congrArg (fun μ : YoungDiagram ↦ (i, 0) ∈ μ) h)
-    simp [mem_twoSquare] at hmem
+  have hcol0 : 2 + d + c = 2 + d' + c' := eq_of_forall_lt_iff fun i ↦ by
+    have := h i 0
     omega
-  have hcol1 (i : ℕ) : i < 2 + d ↔ i < 2 + d' := by
-    have hmem := Iff.of_eq (congrArg (fun μ : YoungDiagram ↦ (i, 1) ∈ μ) h)
-    simp [mem_twoSquare] at hmem
+  have hcol1 : 2 + d = 2 + d' := eq_of_forall_lt_iff fun i ↦ by
+    have := h i 1
     omega
   simp only [Prod.mk.injEq]
-  have := eq_of_forall_lt_iff hrow0
-  have := eq_of_forall_lt_iff hrow1
-  have := eq_of_forall_lt_iff hcol0
-  have := eq_of_forall_lt_iff hcol1
   omega
 
 private theorem exists_twoSquare {μ : YoungDiagram} (hcore : (1, 1) ∈ μ)
@@ -368,19 +361,11 @@ private theorem card_threeRows (a b c : ℕ) :
 
 private theorem threeRows_injective : Function.Injective threeRows := by
   rintro ⟨a, b, c⟩ ⟨a', b', c'⟩ h
-  have h0 (j : ℕ) : j < 3 + c + b + a ↔ j < 3 + c' + b' + a' := by
-    simpa [mem_threeRows] using Iff.of_eq
-      (congrArg (fun μ : YoungDiagram ↦ (0, j) ∈ μ) h)
-  have h1 (j : ℕ) : j < 3 + c + b ↔ j < 3 + c' + b' := by
-    simpa [mem_threeRows] using Iff.of_eq
-      (congrArg (fun μ : YoungDiagram ↦ (1, j) ∈ μ) h)
-  have h2 (j : ℕ) : j < 3 + c ↔ j < 3 + c' := by
-    simpa [mem_threeRows] using Iff.of_eq
-      (congrArg (fun μ : YoungDiagram ↦ (2, j) ∈ μ) h)
+  have hlens := congrArg YoungDiagram.rowLens h
+  rw [threeRows, threeRows, rowLens_ofRowLens_eq_self (by simp),
+    rowLens_ofRowLens_eq_self (by simp)] at hlens
+  simp only [List.cons.injEq, and_true] at hlens
   simp only [Prod.mk.injEq]
-  have := eq_of_forall_lt_iff h0
-  have := eq_of_forall_lt_iff h1
-  have := eq_of_forall_lt_iff h2
   omega
 
 private theorem exists_threeRows {μ : YoungDiagram} (hcore : (2, 2) ∈ μ)

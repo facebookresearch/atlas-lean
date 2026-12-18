@@ -150,6 +150,13 @@ noncomputable def chernoffRecommendation (δ : ℝ) (ω : Trajectory k) : Option
   if h : chernoffTime k δ ω = ⊤ then none else
     chernoffCandidate δ (Trajectory.prefix ((chernoffTime k δ ω).untop h) ω)
 
+/-- At a finite Chernoff stopping time $t$, the Chernoff recommendation is the Chernoff candidate
+of the first $t$ rounds. -/
+private theorem chernoffRecommendation_of_time_eq {δ : ℝ} {ω : Trajectory k} {t : ℕ}
+    (h : chernoffTime k δ ω = t) :
+    chernoffRecommendation δ ω = chernoffCandidate δ (Trajectory.prefix t ω) := by
+  have hne : chernoffTime k δ ω ≠ ⊤ := by simp [h]
+  rw [chernoffRecommendation, dite_eq_right hne, (WithTop.untop_eq_iff hne).mpr h, Nat.cast_id]
 
 /-- **A finite Chernoff stop returns an arm.** For every real $\delta$ and every trajectory, the
 Bernoulli Chernoff rule returns no arm if and only if its stopping time is infinite.
@@ -164,18 +171,13 @@ theorem chernoffRecommendation_eq_none_iff (δ : ℝ) (ω : Trajectory k) :
   classical
   by_cases h : chernoffTime k δ ω = ⊤
   · simp [chernoffRecommendation, h]
-  · rw [chernoffRecommendation, dite_eq_right h]
-    simp only [h, iff_false]
+  · obtain ⟨t, ht⟩ := WithTop.ne_top_iff_exists.mp h
+    simp only [chernoffRecommendation_of_time_eq ht.symm, h, iff_false]
     have hh := hittingAfter_mem_set_of_ne_top (u := fun t (w : Trajectory k) =>
       (chernoffCandidate δ (Trajectory.prefix t w)).isSome) (s := {true}) (n := 1) (ω := ω) h
-    change (chernoffCandidate δ (Trajectory.prefix ((chernoffTime k δ ω).untopA) ω)).isSome = true
-      at hh
-    have heq : (chernoffTime k δ ω).untopA = (chernoffTime k δ ω).untop h := by
-      lift chernoffTime k δ ω to ℕ using h with n hn
-      exact rfl
-    rw [heq] at hh
-    intro hn
-    simp [hn] at hh
+    rw [chernoffTime] at ht
+    rw [← ht] at hh
+    exact Option.isSome_iff_ne_none.mp hh
 
 /-- **Measurable recommendation of the Bernoulli Chernoff test.** For every real $\delta$ and any
 arm $a$, the event that the test stops and returns $a$ is measurable on the space of bandit
@@ -197,16 +199,8 @@ theorem measurableSet_chernoffRecommendation (δ : ℝ) (a : Fin k) :
     by_cases h : chernoffTime k δ ω = ⊤
     · simp [chernoffRecommendation, h]
     · obtain ⟨t, ht⟩ := WithTop.ne_top_iff_exists.mp h
-      have hu : (chernoffTime k δ ω).untop h = t := by
-        apply WithTop.coe_injective
-        rw [WithTop.coe_untop, ← ht]
-      rw [chernoffRecommendation, dite_eq_right h, hu]
-      constructor
-      · exact fun hc => ⟨t, ht.symm, hc⟩
-      · rintro ⟨j, hj, hc⟩
-        have h' : t = j := WithTop.coe_injective (ht.trans hj)
-        subst j
-        exact hc
+      rw [chernoffRecommendation_of_time_eq ht.symm, ← ht]
+      simp
   rw [heq]
   apply MeasurableSet.iUnion
   intro t
@@ -223,16 +217,15 @@ private theorem recommendation_round {δ : ℝ} {ω : Trajectory k} {a : Fin k}
       ∀ b, b ≠ a → bernoulliThreshold k t δ <
         pairStatistic (successCount a (Trajectory.prefix t ω)) (failCount a (Trajectory.prefix t ω))
           (successCount b (Trajectory.prefix t ω)) (failCount b (Trajectory.prefix t ω)) := by
-  unfold chernoffRecommendation at ha
-  split at ha
-  · contradiction
-  · rename_i h
-    refine ⟨(chernoffTime k δ ω).untop h, ?_, chooseCounts_spec ha⟩
-    change 1 ≤ (chernoffTime k δ ω).untop h
-    apply WithTop.coe_le_coe.mp
-    rw [WithTop.coe_untop]
-    exact le_hittingAfter (u := fun t v => (chernoffCandidate δ (Trajectory.prefix t v)).isSome)
-      (s := {true}) (n := 1) ω
+  obtain ⟨t, ht⟩ := WithTop.ne_top_iff_exists.mp
+    (mt (chernoffRecommendation_eq_none_iff δ ω).mpr (by simp [ha]))
+  rw [chernoffRecommendation_of_time_eq ht.symm] at ha
+  refine ⟨t, ?_, chooseCounts_spec ha⟩
+  change 1 ≤ t
+  apply WithTop.coe_le_coe.mp
+  rw [ht]
+  exact le_hittingAfter (u := fun t v => (chernoffCandidate δ (Trajectory.prefix t v)).isSome)
+    (s := {true}) (n := 1) ω
 
 
 private lemma two_root_penalty {n m t : ℕ} (hnm : n + m ≤ t) :

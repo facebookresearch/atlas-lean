@@ -354,13 +354,6 @@ namespace HomologicalComplex
 variable {C : Type u} [Category.{v} C] [HasZeroMorphisms C] {ι : Type*} {c : ComplexShape ι}
   {K L : HomologicalComplex C c}
 
-/-- A morphism of complexes that vanishes in degree `i` induces zero on homology in degree `i`. -/
-lemma homologyMap_eq_zero_of_f_eq_zero (φ : K ⟶ L) (i : ι) [K.HasHomology i] [L.HasHomology i]
-    (h : φ.f i = 0) : homologyMap φ i = 0 := by
-  have hc : cyclesMap φ i = 0 := by
-    rw [← cancel_mono (L.iCycles i), cyclesMap_i, h, comp_zero, zero_comp]
-  rw [← cancel_epi (K.homologyπ i), homologyπ_naturality, hc, zero_comp, comp_zero]
-
 /-- Two morphisms of complexes that agree on the cycles in degree `i` induce the same map on
 homology in degree `i`. -/
 lemma homologyMap_eq_of_iCycles_comp {f g : K ⟶ L} {i : ι} [K.HasHomology i] [L.HasHomology i]
@@ -368,6 +361,12 @@ lemma homologyMap_eq_of_iCycles_comp {f g : K ⟶ L} {i : ι} [K.HasHomology i] 
   have hc : cyclesMap f i = cyclesMap g i := by
     rw [← cancel_mono (L.iCycles i), cyclesMap_i, cyclesMap_i, h]
   rw [← cancel_epi (K.homologyπ i), homologyπ_naturality, homologyπ_naturality, hc]
+
+/-- A morphism of complexes that vanishes in degree `i` induces zero on homology in degree `i`. -/
+lemma homologyMap_eq_zero_of_f_eq_zero (φ : K ⟶ L) (i : ι) [K.HasHomology i] [L.HasHomology i]
+    (h : φ.f i = 0) : homologyMap φ i = 0 := by
+  rw [← homologyMap_zero K L i]
+  exact homologyMap_eq_of_iCycles_comp (by rw [h, zero_f])
 
 end HomologicalComplex
 
