@@ -10,7 +10,7 @@ Thus $a\in R$ belongs to every associated prime exactly when **one** positive po
 
 - [Noetherian ring](../../noetherian-ring.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
+- [Radical of an ideal](../../../commutative-rings/ideals-and-ideal-operations/products-and-powers-of-ideals/radical-of-ideal.md)
 - [Over a Noetherian ring, the annihilator of a nonzero element lies in an associated prime](../associated-primes-nonempty.md), for the element-annihilator convention over a Noetherian ring.
 
 ## Proof depends on

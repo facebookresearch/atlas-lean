@@ -22,3 +22,7 @@ Finite subsets and finite types: cardinality, lattice operations, products, powe
 - [Embedding finite indices into the naturals](embedding-finite-indices-into-the-naturals/README.md)
 - [Reversing a finite interval](reversing-a-finite-interval/README.md)
 - [Recognising successors among finite indices](recognising-successors-among-finite-indices/README.md)
+- [Cyclic rotations of finite coordinates](cyclic-coordinates/README.md)
+- [Appending, contracting and rotating finite tuples](cyclic-tuple-coordinates/README.md)
+- [Symm Diff Lp Metric](rpow-card-sdiff-add-rpow-card-sdiff-rpow.md)
+- [Inter List Card Bound](sum-card-inter-le-card-foldl-inter-add.md)

@@ -4,7 +4,7 @@ Let $q$ be a self-join-free Boolean conjunctive query over a finite relational s
 
 ## Depends on
 
-- [Schema](../conjunctive-queries/schema.md)
+- [Schema](../conjunctive-queries-and-join-processing/conjunctive-queries/schema.md)
 - [Attack graph of a self-join-free Boolean conjunctive query](conjunctive-query-attack-graph.md)
 
 ## Proof depends on

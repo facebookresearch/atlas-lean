@@ -11,7 +11,7 @@ The last generator is unscaled, including when its valuation weight overshoots t
 - [Grouping the evaluation ideals according to their radical](grouped-classes.md)
 - [The divisibility of a spaced falling product on multiples of p](spaced-products.md)
 - [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

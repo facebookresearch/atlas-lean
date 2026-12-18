@@ -12,11 +12,11 @@ The sharp mixing lemma applied to $S$ and the complement of its neighbourhood gi
 
 ## Depends on
 
-- [Walk Lambda](../../graph-families-and-operations/expander-graph-operations/spectral-expansion.md)
+- [Walk Lambda](../../graph-families-and-operations/expansion-and-mixing/expander-graph-operations/spectral-expansion.md)
 
 ## Proof depends on
 
-- [Expander mixing lemma](../../graph-families-and-operations/expander-graphs/expander-mixing-lemma.md)
+- [Expander mixing lemma](../../graph-families-and-operations/expansion-and-mixing/expander-graphs/expander-mixing-lemma.md)
 
 ## Sources
 

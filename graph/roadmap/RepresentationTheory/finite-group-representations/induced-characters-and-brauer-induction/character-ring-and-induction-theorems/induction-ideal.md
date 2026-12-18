@@ -7,7 +7,7 @@ Let $H\le G$ be a subgroup of a finite group. Regard induction as an additive ma
 - [The character ring of a finite group](character-ring.md)
 - [Subgroup](../../../../GroupTheory/group-basics/subgroup.md)
 - [Induced class function](../../../../GroupTheory/characters-of-finite-groups/induced-characters-and-frobenius-schur-indicator/induced-class-function.md)
-- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
+- [Ideal of a ring](../../../../RingTheory/commutative-rings/ideals-and-ideal-operations/ideal.md)
 
 ## Proof depends on
 

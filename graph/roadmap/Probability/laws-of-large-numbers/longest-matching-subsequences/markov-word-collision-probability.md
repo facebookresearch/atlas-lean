@@ -8,8 +8,8 @@ where $\mathbb P_{i,i}$ means the law of the independent chains both started at 
 
 ## Depends on
 
-- [Finite-state Markov chain with a given transition matrix](../../markov-chains/finite-markov-chains/is-finite-markov-chain.md)
-- [Irreducible stochastic matrix](../../markov-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
+- [Finite-state Markov chain with a given transition matrix](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/finite-markov-chains/is-finite-markov-chain.md)
+- [Irreducible stochastic matrix](../../markov-chains/stationary-laws-reversibility-and-absorption-in-finite-chains/kolmogorov-s-criterion-for-reversibility/is-irreducible.md)
 
 ## Proof depends on
 

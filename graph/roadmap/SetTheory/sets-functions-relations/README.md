@@ -25,3 +25,4 @@ Sets and their operations, images and preimages, products, disjoint unions, quot
 - [Increasing enumeration of a natural-number predicate](increasing-enumeration-of-a-natural-number-predi/README.md)
 - [Pairing two natural numbers](pairing-two-natural-numbers/README.md)
 - [Partial functions](partial-functions/README.md)
+- [Polynomial pairing and tuple encodings of natural numbers](tuple-shell-rank/README.md)
