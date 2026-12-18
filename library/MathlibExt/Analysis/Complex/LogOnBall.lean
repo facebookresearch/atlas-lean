@@ -30,9 +30,12 @@ prescribed value of the logarithm at the center: integrate the logarithmic deriv
 
 namespace MathlibExt.Analysis.Complex
 
-/-- **Holomorphic logarithm on a ball.** If the ball `B(c, R)` contains its center (that is,
-`0 < R`), `g` is holomorphic and nowhere zero on it, and `exp a = g c`, then `g = exp ∘ L` on
-the ball for some holomorphic `L` with `L c = a`. -/
+/-- **Holomorphic logarithm on a ball.** Let $c \in \mathbb{C}$ and $R > 0$, so that the open ball
+$B(c, R)$ contains its center, and let $g$ be holomorphic and nowhere zero on $B(c, R)$. If
+$a \in \mathbb{C}$ satisfies $e^{a} = g(c)$, then there is a function $L$, holomorphic on
+$B(c, R)$, with $L(c) = a$ and $e^{L(z)} = g(z)$ for every $z \in B(c, R)$.
+
+Source: derived here. -/
 theorem exists_log_of_ne_zero_on_ball
     (c : ℂ) (R : ℝ) (g : ℂ → ℂ)
     (hg : DifferentiableOn ℂ g (Metric.ball c R))
