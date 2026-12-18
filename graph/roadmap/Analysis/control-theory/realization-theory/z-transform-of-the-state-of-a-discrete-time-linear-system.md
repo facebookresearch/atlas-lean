@@ -16,10 +16,12 @@ In particular, for $x_0 = 0$, $Y(z) = \big(C(zI - A)^{-1}B + D\big)U(z)$. The fa
 
 ## Proof depends on
 
-- [The z-transform: region of convergence, shifts and convolution](../../harmonic-analysis/integral-transforms/z-transform-region-of-convergence-shift-and-convolution.md): the one-sided advance rule $X'_+(z) = z(X_+(z) - x_0)$, applied componentwise
+- [Mem one Sided Roc advance](../../harmonic-analysis/integral-transforms/bilateral-z-transform/mem-one-sided-roc-advance.md): the advanced state sequence keeps absolute convergence at $z$
+- [Z Transform One Sided advance](../../harmonic-analysis/integral-transforms/bilateral-z-transform/z-transform-one-sided-advance.md): the one-sided advance rule $X'_+(z) = z(X_+(z) - x_0)$, applied componentwise
 
 ## Background
 
+- [The z-transform: region of convergence, shifts and convolution](../../harmonic-analysis/integral-transforms/z-transform-region-of-convergence-shift-and-convolution.md): its part 4 states the one-sided advance rule that the two results above give
 - [Laplace transform of the matrix exponential and of the state of a linear system](laplace-transform-of-the-state-of-a-linear-system.md): the continuous-time counterpart
 
 ## Sources
