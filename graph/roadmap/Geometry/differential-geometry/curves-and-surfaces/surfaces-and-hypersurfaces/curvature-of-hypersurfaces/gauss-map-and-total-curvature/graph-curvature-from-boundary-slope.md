@@ -10,10 +10,7 @@ Thus the normal inclination weights the signed turn of the boundary. The inclina
 
 ## Expansion
 
-- **Identify the curvature density.** In plane coordinates put $w=\sqrt{1+\|\nabla f\|^2}$. The upward normal is $(-\nabla f,1)/w$. The area element is $w\,dx\,dy$, while the determinant of the shape operator is $K=\det(D^2f)/w^4$. Hence the integrand in these coordinates is $\det(D^2f)\,dx\,dy/w^3$.
-- **Compare the two boundary curvatures.** The lifted rim is a vertical translate of the plane rim, so they have the same arclength and unit tangent $T$. The signed geodesic curvature of the lift is the component of $dT/ds$ along $N\times T$. Since $dT/ds=\kappa_0(e_3\times T)$ for the upward unit vector $e_3$, this component is $\kappa_g=\kappa_0\cos\alpha$. The comparison is pointwise, including where the slope vanishes.
-- **Pass from boundary turning to total curvature.** The proof uses smooth Gauss–Bonnet for a positively oriented disc: $\int_S K\,dA+\oint_{\partial S}\kappa_g\,ds=2\pi$. The signed plane turning theorem gives $\oint_{\partial D}\kappa_0\,ds=2\pi$ in the chosen orientation. Substituting the comparison and subtracting gives the displayed equality; replacing $\kappa_0$ by its absolute value would lose the turns of the opposite sign.
-- **Specialise to a fixed angle.** If the upward normal makes the same angle $\alpha$ with the vertical all along the level rim, the total is $2\pi(1-\cos\alpha)$. In particular a horizontal tangent plane along the entire rim gives zero for this signed integral.
+- **Specialize to constant inclination.** When the angle $\alpha$ is constant along the level rim, pull the weight $1-\cos\alpha$ out of the boundary integral and use the signed turn $2\pi$ to obtain $2\pi(1-\cos\alpha)$. If the tangent plane is horizontal everywhere along the rim, then $\alpha=0$ and the signed total Gaussian curvature is zero.
 
 ## Depends on
 
@@ -23,7 +20,11 @@ Thus the normal inclination weights the signed turn of the boundary. The inclina
 
 ## Proof depends on
 
+
 - [Signed turning of a simple oriented plane loop](../../../plane-and-space-curves/hopf-s-umlaufsatz/hopf-umlaufsatz.md)
+- [Signed Gaussian curvature density in graph coordinates](graph-gaussian-curvature-density.md)
+- [Signed geodesic curvature of a lifted plane rim](graph-rim-geodesic-curvature.md)
+- [Gauss–Bonnet theorem for compact surfaces with boundary](../../smooth-embedded-surface-patches/fundamental-forms-and-gauss-bonnet/gauss-bonnet-with-boundary.md)
 
 ## Sources
 
