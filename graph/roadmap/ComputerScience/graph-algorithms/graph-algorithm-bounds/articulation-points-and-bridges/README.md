@@ -14,7 +14,7 @@ A depth-first search of a connected undirected graph directs its edges into a pa
 - [Paths in a graph pass through a common ancestor in its palm tree](path-contains-common-ancestor.md)
 - [A root that is an articulation point has at least two tree arcs](root-articulation-point-has-two-tree-arcs.md)
 - [Articulation points from LOWPT values](articulation-point-lowpt-criterion.md)
-- [The root of a depth-first search is an articulation point iff two tree arcs leave it](root-is-articulation-point-iff-two-tree-arcs.md)
+- [The root of a depth-first search is an articulation point iff at least two tree arcs leave it](root-is-articulation-point-iff-two-tree-arcs.md)
 - [Recurrence for LOWPT](lowpt-recurrence.md)
 - [Tarjan's biconnectivity algorithm](biconnectivity-algorithm.md)
 - [The biconnectivity algorithm runs in linear time and space](biconnectivity-algorithm-linear-time.md)
