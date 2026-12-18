@@ -211,6 +211,18 @@ private theorem complexFlux_eq_zero_iff {S ρ : Type*} [Fintype ρ]
     rw [hcoord, Pi.zero_apply, sub_eq_zero]
     exact (h a).symm
 
+/-- Let `p` be preserved by `R`-steps, and let every `R`-step between points satisfying `p` be a
+`Q`-step of the subtype. Then an `R`-path from a point `x` satisfying `p` ends at a point
+satisfying `p`, and lifts to a `Q`-path in the subtype. -/
+private theorem reflTransGen_subtype_lift {α : Type*} {R : α → α → Prop} {p : α → Prop}
+    {Q : Subtype p → Subtype p → Prop} (hclosed : ∀ a b, R a b → p a → p b)
+    (hstep : ∀ a b, R a b → ∀ ha hb, Q ⟨a, ha⟩ ⟨b, hb⟩)
+    {x z : α} (h : Relation.ReflTransGen R x z) (hx : p x) :
+    ∃ hz : p z, Relation.ReflTransGen Q ⟨x, hx⟩ ⟨z, hz⟩ := by
+  induction h with
+  | refl => exact ⟨hx, Relation.ReflTransGen.refl⟩
+  | tail _ hedge ih => exact ⟨hclosed _ _ hedge ih.1, ih.2.tail (hstep _ _ hedge _ _)⟩
+
 private theorem complexFlux_ne_zero_of_nonterminal {S ρ : Type*} [Fintype ρ]
     (N : ReactionNetwork S ρ) [DecidableEq N.complexes]
     (k : ρ → ℝ) (hk : ∀ r, 0 < k r)
@@ -226,23 +238,11 @@ private theorem complexFlux_ne_zero_of_nonterminal {S ρ : Type*} [Fintype ρ]
     simpa [s, t, Subtype.ext_iff] using (complexFlux_eq_zero_iff N k v).mp hz
   have hterm := terminal_of_balanced_ne_zero s t k hk v hb hv
   intro y' hpath
-  have hmem : ∀ {z}, Relation.ReflTransGen N.Reacts y z → z ∈ N.complexes := by
-    intro z hz
-    induction hz with
-    | refl => exact hy.1
-    | tail _ hedge _ =>
-      obtain ⟨r, _, rfl⟩ := hedge
-      exact Or.inr ⟨r, rfl⟩
-  have hcast : ∀ {z} (hz : Relation.ReflTransGen N.Reacts y z),
-      Relation.ReflTransGen (fun a b => ∃ r, s r = a ∧ t r = b)
-        ⟨y, hy.1⟩ ⟨z, hmem hz⟩ := by
-    intro z hz
-    induction hz with
-    | refl => exact Relation.ReflTransGen.refl
-    | tail _ hedge ih =>
-      obtain ⟨r, rfl, rfl⟩ := hedge
-      exact ih.tail ⟨r, Subtype.ext rfl, Subtype.ext rfl⟩
-  exact (hterm _ (hcast hpath)).lift Subtype.val (by
+  obtain ⟨_, hcast⟩ := reflTransGen_subtype_lift
+    (Q := fun a b => ∃ r, s r = a ∧ t r = b)
+    (by rintro _ _ ⟨r, _, rfl⟩ _; exact Or.inr ⟨r, rfl⟩)
+    (by rintro _ _ ⟨r, rfl, rfl⟩ _ _; exact ⟨r, rfl, rfl⟩) hpath hy.1
+  exact (hterm _ hcast).lift Subtype.val (by
     rintro a b ⟨r, hr, ht⟩
     exact ⟨r, congrArg Subtype.val hr, congrArg Subtype.val ht⟩)
 
@@ -422,14 +422,9 @@ private theorem class_weights {S ρ : Type*} [Fintype ρ]
     simp only [hcoord, mul_zero, Finset.sum_const_zero]
   have hlift (u v : C) (hpath : Relation.ReflTransGen (StepExcept N a) u.val v.val) :
       Relation.ReflTransGen (fun u v : C => StepExcept N a u.val v.val) u v := by
-    have hmem {z} (hz : Relation.ReflTransGen (StepExcept N a) u.val z) : z ∈ C :=
-      u.property.trans hz
-    have hcast {z} (hz : Relation.ReflTransGen (StepExcept N a) u.val z) :
-        Relation.ReflTransGen (fun u v : C => StepExcept N a u.val v.val) u ⟨z, hmem hz⟩ := by
-      induction hz with
-      | refl => exact Relation.ReflTransGen.refl
-      | tail _ hedge ih => exact ih.tail hedge
-    exact hcast hpath
+    exact (reflTransGen_subtype_lift (Q := fun u v : C => StepExcept N a u.val v.val)
+      (fun _ _ hedge hmem => Relation.ReflTransGen.tail hmem hedge)
+      (fun _ _ hedge _ _ => hedge) hpath u.property).2
   have hwr (e : E) : Relation.ReflTransGen M.Reacts (M.prod e) (M.src e) := by
     apply Relation.ReflTransGen.lift (fun z : C => Pi.single z 1) ?_ _ _
       (hlift (t e) (s e) ((hz₀ _ (t e).property).trans (s e).property))

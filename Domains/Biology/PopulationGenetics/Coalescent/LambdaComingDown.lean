@@ -176,13 +176,7 @@ theorem blockDrift_nonneg (b : ℕ) : 0 ≤ blockDrift Λ b := by
 /-- **Kingman** (`Λ = δ₀`): `γ_b = C(b, 2)`. -/
 theorem blockDrift_dirac_zero (b : ℕ) :
     blockDrift (Measure.dirac 0) b = b.choose 2 := by
-  rw [blockDrift]
-  simp_rw [mergerRate_dirac_zero]
-  rcases lt_or_ge b 2 with hb | hb
-  · rw [Icc_eq_empty (by omega), sum_empty, Nat.choose_eq_zero_of_lt hb, Nat.cast_zero]
-  · rw [sum_eq_single_of_mem 2 (mem_Icc.2 ⟨le_rfl, hb⟩) fun k _ hk => by simp [hk]]
-    simp [hb]
-    norm_num
+  rw [blockDrift_eq_integral, integral_dirac, Set.Icc.coe_zero, driftKernel_zero]
 
 /-- **Bolthausen–Sznitman** (`Λ` uniform on `[0, 1]`): `γ_b = b ∑_{k=2}^b 1 / k`. For `b < 2`
 the sum is empty and both sides are `0`. -/

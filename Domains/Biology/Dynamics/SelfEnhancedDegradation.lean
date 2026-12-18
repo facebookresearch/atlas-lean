@@ -330,8 +330,8 @@ private theorem profile_flux (D k n j : ℝ) (hD : 0 < D) (hk : 0 < k)
   have hjne : j ≠ 0 := hj.ne'
   field_simp
 
-private theorem profile_tendsto (D k n j : ℝ) (_hD : 0 < D) (_hk : 0 < k)
-    (hn : 1 < n) (_hj : 0 < j) :
+private theorem profile_tendsto (D k n j : ℝ)
+    (hn : 1 < n) :
     Tendsto (powerProfile D k n j) atTop (nhds 0) := by
   have hp := exponent_pos n hn
   have h_add : Tendsto (fun x : ℝ => x + powerShift D k n j) atTop atTop :=
@@ -422,7 +422,7 @@ private theorem threshold_pos_of_hθc (D k n j θ : ℝ) (hD : 0 < D) (hk : 0 < 
   linarith
 
 private theorem profile_threshold_eq (D k n j θ : ℝ) (hD : 0 < D) (hk : 0 < k)
-    (hn : 1 < n) (_hj : 0 < j) (hθ : 0 < θ) :
+    (hn : 1 < n) (hθ : 0 < θ) :
     powerProfile D k n j (powerThresholdPosition D k n j θ) = θ := by
   have hA := amplitude_pos D k n hD hk hn
   have hp := exponent_pos n hn
@@ -449,7 +449,7 @@ private theorem profile_threshold_eq (D k n j θ : ℝ) (hD : 0 < D) (hk : 0 < k
   have hAne : powerAmplitude D k n ≠ 0 := hA.ne'
   field_simp
 
-private theorem shift_tendsto_zero (D k n : ℝ) (_hD : 0 < D) (_hk : 0 < k)
+private theorem shift_tendsto_zero (D k n : ℝ)
     (hn : 1 < n) :
     Tendsto (fun j : ℝ => powerShift D k n j) atTop (nhds 0) := by
   have hp1 := exponent_add_one_pos n hn
@@ -467,11 +467,10 @@ private theorem shift_tendsto_zero (D k n : ℝ) (_hD : 0 < D) (_hk : 0 < k)
   rw [h_eq]
   exact h_rpow
 
-private theorem threshold_tendsto (D k n θ : ℝ) (hD : 0 < D) (hk : 0 < k)
-    (hn : 1 < n) :
+private theorem threshold_tendsto (D k n θ : ℝ) (hn : 1 < n) :
     Tendsto (fun j : ℝ => powerThresholdPosition D k n j θ) atTop
       (nhds ((powerAmplitude D k n / θ) ^ (1 / powerExponent n))) := by
-  have h_shift := shift_tendsto_zero D k n hD hk hn
+  have h_shift := shift_tendsto_zero D k n hn
   have h_sub : Tendsto
       (fun j : ℝ => (powerAmplitude D k n / θ) ^ (1 / powerExponent n)
         - powerShift D k n j) atTop
@@ -581,11 +580,11 @@ public theorem selfEnhancedDegradation_robustness (D k n j₀ j₀' θ : ℝ)
       profile_contDiff D k n j hD hk hn hj,
       fun x hx => profile_ode D k n j x hD hk hn hj hx,
       profile_flux D k n j hD hk hn hj,
-      profile_tendsto D k n j hD hk hn hj⟩
+      profile_tendsto D k n j hn⟩
   have h_thresh : 0 < powerThresholdPosition D k n j₀ θ :=
     threshold_pos_of_hθc D k n j₀ θ hD hk hn hj₀ hθ hθc
   have h_eq : powerProfile D k n j₀ (powerThresholdPosition D k n j₀ θ) = θ :=
-    profile_threshold_eq D k n j₀ θ hD hk hn hj₀ hθ
+    profile_threshold_eq D k n j₀ θ hD hk hn hθ
   have h_shift_lt : powerShift D k n j₀' < powerShift D k n j₀ :=
     shift_lt_of_lt D k n j₀ j₀' hD hk hn hj₀ hj₀' hj
   have h_thresh' : 0 < powerThresholdPosition D k n j₀' θ := by
@@ -596,7 +595,7 @@ public theorem selfEnhancedDegradation_robustness (D k n j₀ j₀' θ : ℝ)
     rw [← h3]
     linarith
   have h_eq' : powerProfile D k n j₀' (powerThresholdPosition D k n j₀' θ) = θ :=
-    profile_threshold_eq D k n j₀' θ hD hk hn hj₀' hθ
+    profile_threshold_eq D k n j₀' θ hD hk hn hθ
   have h_shift_eq : powerThresholdPosition D k n j₀' θ - powerThresholdPosition D k n j₀ θ
       = powerShift D k n j₀ - powerShift D k n j₀' := by
     unfold powerThresholdPosition
@@ -612,7 +611,7 @@ public theorem selfEnhancedDegradation_robustness (D k n j₀ j₀' θ : ℝ)
     linarith
   have h_thresh_lim : Tendsto (fun j => powerThresholdPosition D k n j θ) atTop
       (nhds ((powerAmplitude D k n / θ) ^ (1 / powerExponent n))) :=
-    threshold_tendsto D k n θ hD hk hn
+    threshold_tendsto D k n θ hn
   have h_lin_diff : MathlibExt.Biology.Dynamics.MorphogenGradient.thresholdPosition D k j₀' θ
         - MathlibExt.Biology.Dynamics.MorphogenGradient.thresholdPosition D k j₀ θ
       = MathlibExt.Biology.Dynamics.MorphogenGradient.decayLength D k * log (j₀' / j₀) :=

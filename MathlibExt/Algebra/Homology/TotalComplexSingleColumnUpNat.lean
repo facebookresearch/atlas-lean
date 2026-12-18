@@ -47,6 +47,29 @@ noncomputable abbrev singleColumnUpNat
     HomologicalComplex₂ C (ComplexShape.up ℕ) (ComplexShape.up ℕ) :=
   ((HomologicalComplex.single _ _ 0).obj A)
 
+/-- Let C be preadditive with a zero object and finite coproducts, and let A be a nonnegative
+cochain complex. Write B = singleColumnUpNat A. For i, j ∈ ℕ with j = i + 1, the summand
+inclusion ι_{0,i} into Tot(B) followed by the total differential d_i^j equals the column
+differential B_{0,i} → B_{0,j} followed by ι_{0,j}. -/
+private lemma ιTotal_comp_total_d_singleColumnUpNat
+    (A : HomologicalComplex C (ComplexShape.up ℕ)) {i j : ℕ}
+    (hij : (ComplexShape.up ℕ).Rel i j) :
+    (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 i i (Nat.zero_add i) ≫
+        ((singleColumnUpNat A).total (ComplexShape.up ℕ)).d i j =
+      ((singleColumnUpNat A).X 0).d i j ≫
+        (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 j j (Nat.zero_add j) := by
+  rw [HomologicalComplex₂.total_d, Preadditive.comp_add,
+    (singleColumnUpNat A).ι_D₁, (singleColumnUpNat A).ι_D₂]
+  have hD₁ : (singleColumnUpNat A).d₁ (ComplexShape.up ℕ) 0 i j = 0 := by
+    rw [(singleColumnUpNat A).d₁_eq (ComplexShape.up ℕ)
+        (show (ComplexShape.up ℕ).Rel 0 1 from rfl) i j (by simp at hij ⊢; omega),
+      HomologicalComplex.single_obj_d, HomologicalComplex.zero_f, zero_comp, smul_zero]
+  have hε₂ : ComplexShape.ε₂ (ComplexShape.up ℕ)
+      (ComplexShape.up ℕ) (ComplexShape.up ℕ) (0, i) = 1 := by
+    simp
+  rw [hD₁, zero_add, (singleColumnUpNat A).d₂_eq (ComplexShape.up ℕ) 0 hij j (Nat.zero_add j),
+    hε₂, one_smul]
+
 /-- Let C be preadditive with a zero object and finite coproducts. For a nonnegative cochain complex
 A, let B = singleColumnUpNat A. The cochain map A → Tot(B) has degree-n component the canonical
 identification A_n → B_{0,n} followed by the summand inclusion ι_{0,n}. -/
@@ -57,104 +80,28 @@ noncomputable def fromSingleColumnUpNat
     ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f n) ≫
       (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 n n (by simp)
   comm' i j hij := by
-    rw [HomologicalComplex₂.total_d, Preadditive.comp_add]
-    have hA₁ : (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-        (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 i i (by simp)) ≫
-        (singleColumnUpNat A).D₁ (ComplexShape.up ℕ) i j) =
-        ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-          ((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 i i (by simp) ≫
-            (singleColumnUpNat A).D₁ (ComplexShape.up ℕ) i j)) :=
-      Category.assoc _ _ _
-    have hA₂ : (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-        (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 i i (by simp)) ≫
-        (singleColumnUpNat A).D₂ (ComplexShape.up ℕ) i j) =
-        ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-          ((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 i i (by simp) ≫
-            (singleColumnUpNat A).D₂ (ComplexShape.up ℕ) i j)) :=
-      Category.assoc _ _ _
-    have hI₁ : (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 i i (by simp) ≫
-        (singleColumnUpNat A).D₁ (ComplexShape.up ℕ) i j =
-        (singleColumnUpNat A).d₁ (ComplexShape.up ℕ) 0 i j :=
-      (singleColumnUpNat A).ι_D₁ (ComplexShape.up ℕ) i j 0 i (by simp)
-    have hI₂ : (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 i i (by simp) ≫
-        (singleColumnUpNat A).D₂ (ComplexShape.up ℕ) i j =
-        (singleColumnUpNat A).d₂ (ComplexShape.up ℕ) 0 i j :=
-      (singleColumnUpNat A).ι_D₂ (ComplexShape.up ℕ) i j 0 i (by simp)
-    have hC₁ : (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-        (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 i i (by simp)) ≫
-        (singleColumnUpNat A).D₁ (ComplexShape.up ℕ) i j) =
-        ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-          (singleColumnUpNat A).d₁ (ComplexShape.up ℕ) 0 i j) :=
-      Eq.trans hA₁ (congrArg
-        ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫ ·) hI₁)
-    have hC₂ : (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-        (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 i i (by simp)) ≫
-        (singleColumnUpNat A).D₂ (ComplexShape.up ℕ) i j) =
-        ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-          (singleColumnUpNat A).d₂ (ComplexShape.up ℕ) 0 i j) :=
-      Eq.trans hA₂ (congrArg
-        ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫ ·) hI₂)
-    rw [hC₁, hC₂]
-    have hKd : (singleColumnUpNat A).d 0 ((ComplexShape.up ℕ).next 0) = 0 :=
-      HomologicalComplex.single_obj_d (ComplexShape.up ℕ) 0 A 0
-        ((ComplexShape.up ℕ).next 0)
-    have hKdf : (((singleColumnUpNat A).d 0 ((ComplexShape.up ℕ).next 0)).f i) = 0 := by
-      rw [hKd, HomologicalComplex.zero_f]
-    have hD₁ : (singleColumnUpNat A).d₁ (ComplexShape.up ℕ) 0 i j = 0 := by
-      simp only [HomologicalComplex₂.d₁, hKdf]
-      exact (congrArg _ zero_comp).trans (smul_zero _)
-    have hH₁ : ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-        (singleColumnUpNat A).d₁ (ComplexShape.up ℕ) 0 i j) = 0 :=
-      Eq.trans (congrArg
-        ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫ ·) hD₁)
-        (comp_zero)
-    rw [hH₁]
-    have hAdd : (0 : _) +
-        ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-          (singleColumnUpNat A).d₂ (ComplexShape.up ℕ) 0 i j) =
-        ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-          (singleColumnUpNat A).d₂ (ComplexShape.up ℕ) 0 i j) :=
-      zero_add _
-    rw [hAdd]
-    have hε₂ : ComplexShape.ε₂ (ComplexShape.up ℕ)
-        (ComplexShape.up ℕ) (ComplexShape.up ℕ) (0, i) = 1 := by
-      simp
-    have hD₂ : (singleColumnUpNat A).d₂ (ComplexShape.up ℕ) 0 i j =
-        ((singleColumnUpNat A).X 0).d i j ≫
-          (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 j j (by simp) := by
-      rw [(singleColumnUpNat A).d₂_eq (ComplexShape.up ℕ) 0 hij j (by simp),
-        hε₂, one_smul]
-    have hComm := HomologicalComplex.Hom.comm
-      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv i j
-    have hComm' : ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-        ((singleColumnUpNat A).X 0).d i j) =
-        (A.d i j ≫
-          (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f j) :=
-      hComm
-    have hAssocB : ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-        (((singleColumnUpNat A).X 0).d i j ≫
-          (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 j j (by simp))) =
-        (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-          ((singleColumnUpNat A).X 0).d i j) ≫
-          (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 j j (by simp)) :=
-      (Category.assoc _ _ _).symm
-    have hB : ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-        (((singleColumnUpNat A).X 0).d i j ≫
-          (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 j j (by simp))) =
-        ((A.d i j ≫
-          (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f j) ≫
-          (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 j j (by simp)) :=
-      Eq.trans hAssocB (congrArg (· ≫
-        (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 j j (by simp)) hComm')
-    have hFin : (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫
-        (singleColumnUpNat A).d₂ (ComplexShape.up ℕ) 0 i j)) =
-        (A.d i j ≫
-          (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f j ≫
-            (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 j j (by simp)) :=
-      Eq.trans (congrArg
-        ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f i ≫ ·) hD₂)
-        (Eq.trans hB (Category.assoc _ _ _))
-    rw [hFin]
+    rw [Category.assoc, ιTotal_comp_total_d_singleColumnUpNat A hij, ← Category.assoc,
+      HomologicalComplex.Hom.comm, Category.assoc]
+
+/-- Let C be preadditive with a zero object and finite coproducts, A a nonnegative cochain complex
+and q ∈ ℕ. Write B = singleColumnUpNat A. Let φ : Tot(B)_q → A_q be the map out of the total
+coproduct that is the canonical identification B_{0,q} → A_q on the (0,q) summand and zero on the
+summands with positive outer degree. Then ι_{0,q} ≫ φ is the degree-q component of the canonical
+isomorphism from the column-zero single complex to A. -/
+private lemma ιTotal_comp_totalDesc_singleColumnUpNat
+    (A : HomologicalComplex C (ComplexShape.up ℕ)) (q : ℕ) :
+    (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 q q (Nat.zero_add q) ≫
+      (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
+        if h : i₁ = 0 then
+          (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
+            ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
+            (A.XIsoOfEq (by subst h; simpa using hi)).hom
+        else 0) =
+      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) 0 A).hom.f q := by
+  rw [HomologicalComplex₂.ι_totalDesc]
+  simp only [dite_eq_left rfl, HomologicalComplex.XIsoOfEq_rfl,
+    Iso.refl_hom, HomologicalComplex.id_f, Category.id_comp]
+  exact Category.comp_id _
 
 /-- Let C be preadditive with a zero object and finite coproducts. For a nonnegative cochain complex
 A, let B = singleColumnUpNat A. The cochain map Tot(B) → A restricts on bidegree (0,n) to the
@@ -177,157 +124,10 @@ noncomputable def toSingleColumnUpNat
     · subst hp
       have hq : q = i := by simpa using hpq
       subst hq
-      have hL_assoc :
-          ((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 q q hpq ≫
-            ((singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-              if h : i₁ = 0 then
-                (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                  ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                  (A.XIsoOfEq (by subst h; simpa using hi)).hom
-              else 0) ≫ A.d q j)) =
-          (((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 q q hpq ≫
-            (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-              if h : i₁ = 0 then
-                (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                  ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                  (A.XIsoOfEq (by subst h; simpa using hi)).hom
-              else 0)) ≫ A.d q j) :=
-        (Category.assoc _ _ _).symm
-      have hL_desc :
-          ((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 q q hpq ≫
-            (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-              if h : i₁ = 0 then
-                (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                  ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                  (A.XIsoOfEq (by subst h; simpa using hi)).hom
-              else 0)) =
-          (if h : (0 : ℕ) = 0 then
-            (((singleColumnUpNat A).XIsoOfEq h).hom.f q) ≫
-              ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f q) ≫
-              (A.XIsoOfEq (by simp)).hom
-           else 0) :=
-        (singleColumnUpNat A).ι_totalDesc _ 0 q hpq
-      have hR_assoc :
-          ((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 q q hpq ≫
-            (((singleColumnUpNat A).total (ComplexShape.up ℕ)).d q j ≫
-              (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-                if h : i₁ = 0 then
-                  (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                    ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                    (A.XIsoOfEq (by subst h; simpa using hi)).hom
-                else 0))) =
-          (((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 q q hpq ≫
-            ((singleColumnUpNat A).total (ComplexShape.up ℕ)).d q j) ≫
-            (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-              if h : i₁ = 0 then
-                (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                  ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                  (A.XIsoOfEq (by subst h; simpa using hi)).hom
-              else 0)) :=
-        (Category.assoc _ _ _).symm
-      have hR_comp :
-          ((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 q q hpq ≫
-            ((singleColumnUpNat A).total (ComplexShape.up ℕ)).d q j) =
-          (((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 q q hpq ≫
-            (singleColumnUpNat A).D₁ (ComplexShape.up ℕ) q j) +
-          ((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 q q hpq ≫
-            (singleColumnUpNat A).D₂ (ComplexShape.up ℕ) q j)) := by
-        rw [HomologicalComplex₂.total_d, Preadditive.comp_add]
-      have hI₁ : (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 q q hpq ≫
-          (singleColumnUpNat A).D₁ (ComplexShape.up ℕ) q j =
-          (singleColumnUpNat A).d₁ (ComplexShape.up ℕ) 0 q j :=
-        (singleColumnUpNat A).ι_D₁ (ComplexShape.up ℕ) q j 0 q hpq
-      have hI₂ : (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 q q hpq ≫
-          (singleColumnUpNat A).D₂ (ComplexShape.up ℕ) q j =
-          (singleColumnUpNat A).d₂ (ComplexShape.up ℕ) 0 q j :=
-        (singleColumnUpNat A).ι_D₂ (ComplexShape.up ℕ) q j 0 q hpq
-      have hKd : (singleColumnUpNat A).d 0 ((ComplexShape.up ℕ).next 0) = 0 :=
-        HomologicalComplex.single_obj_d (ComplexShape.up ℕ) 0 A 0
-          ((ComplexShape.up ℕ).next 0)
-      have hKdf : (((singleColumnUpNat A).d 0 ((ComplexShape.up ℕ).next 0)).f q) = 0 := by
-        rw [hKd, HomologicalComplex.zero_f]
-      have hD₁ : (singleColumnUpNat A).d₁ (ComplexShape.up ℕ) 0 q j = 0 := by
-        simp only [HomologicalComplex₂.d₁, hKdf]
-        exact (congrArg _ zero_comp).trans (smul_zero _)
-      have hJhp : ComplexShape.π (ComplexShape.up ℕ) (ComplexShape.up ℕ)
-          (ComplexShape.up ℕ) (0, j) = j := by simp
-      have hε₂ : ComplexShape.ε₂ (ComplexShape.up ℕ)
-          (ComplexShape.up ℕ) (ComplexShape.up ℕ) (0, q) = 1 := by
-        simp
-      have hD₂ : (singleColumnUpNat A).d₂ (ComplexShape.up ℕ) 0 q j =
-          ((singleColumnUpNat A).X 0).d q j ≫
-            (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 j j hJhp := by
-        rw [(singleColumnUpNat A).d₂_eq (ComplexShape.up ℕ) 0 hij j hJhp,
-          hε₂, one_smul]
-      let E := HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A
-      have hE_eq : E = HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A :=
-        rfl
-      have hL_sel :
-          (if h : (0 : ℕ) = 0 then
-            (((singleColumnUpNat A).XIsoOfEq h).hom.f q) ≫
-              ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f q) ≫
-              (A.XIsoOfEq (by simp)).hom
-           else 0) = E.hom.f q := by
-        rw [hE_eq]
-        simp only [dite_eq_left rfl, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom,
-          HomologicalComplex.id_f, Category.id_comp]
-        exact Category.comp_id _
-      have hJ_desc :
-          ((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 j j hJhp ≫
-            (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-              if h : i₁ = 0 then
-                (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                  ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                  (A.XIsoOfEq (by subst h; simpa using hi)).hom
-              else 0)) =
-          (if h : (0 : ℕ) = 0 then
-            (((singleColumnUpNat A).XIsoOfEq h).hom.f j) ≫
-              ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f j) ≫
-              (A.XIsoOfEq (by simp)).hom
-           else 0) :=
-        (singleColumnUpNat A).ι_totalDesc _ 0 j hJhp
-      have hJ_sel :
-          (if h : (0 : ℕ) = 0 then
-            (((singleColumnUpNat A).XIsoOfEq h).hom.f j) ≫
-              ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f j) ≫
-              (A.XIsoOfEq (by simp)).hom
-           else 0) = E.hom.f j := by
-        rw [hE_eq]
-        simp only [dite_eq_left rfl, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom,
-          HomologicalComplex.id_f, Category.id_comp]
-        exact Category.comp_id _
-      have hZero₁ :
-          ((singleColumnUpNat A).d₁ (ComplexShape.up ℕ) 0 q j ≫
-            (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-              if h : i₁ = 0 then
-                (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                  ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                  (A.XIsoOfEq (by subst h; simpa using hi)).hom
-              else 0)) = 0 := by
-        rw [hD₁, zero_comp]
-      have hD₂_assoc :
-          (((singleColumnUpNat A).X 0).d q j ≫
-              (singleColumnUpNat A).ιTotal
-                (ComplexShape.up ℕ) 0 j j hJhp) ≫
-            (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-              if h : i₁ = 0 then
-                (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                  ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                  (A.XIsoOfEq (by subst h; simpa using hi)).hom
-              else 0) =
-          ((singleColumnUpNat A).X 0).d q j ≫
-            ((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 j j hJhp ≫
-              (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-                if h : i₁ = 0 then
-                  (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                    ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                    (A.XIsoOfEq (by subst h; simpa using hi)).hom
-                else 0)) :=
-        Category.assoc _ _ _
-      rw [hL_assoc, hL_desc, hL_sel, hR_assoc, hR_comp, hI₁, hI₂]
-      rw [Preadditive.add_comp, hZero₁, zero_add, hD₂]
-      rw [hD₂_assoc, hJ_desc, hJ_sel]
-      exact HomologicalComplex.Hom.comm E.hom q j
+      rw [← Category.assoc, ιTotal_comp_totalDesc_singleColumnUpNat, ← Category.assoc,
+        ιTotal_comp_total_d_singleColumnUpNat A hij, Category.assoc,
+        ιTotal_comp_totalDesc_singleColumnUpNat]
+      exact (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.comm q j
     · have hZ : IsZero (((singleColumnUpNat A).X p).X q) :=
         Functor.map_isZero (HomologicalComplex.eval _ _ q)
           (HomologicalComplex.isZero_single_obj_X _ _ _ _ hp)
@@ -344,13 +144,8 @@ theorem ιTotal_comp_toSingleColumnUpNat
         (Nat.zero_add q) ≫
       (toSingleColumnUpNat A).f q =
         (HomologicalComplex.singleObjXSelf
-          (ComplexShape.up ℕ) 0 A).hom.f q := by
-  unfold toSingleColumnUpNat
-  dsimp only
-  rw [HomologicalComplex₂.ι_totalDesc]
-  simp only [dite_eq_left rfl, HomologicalComplex.XIsoOfEq_rfl,
-    Iso.refl_hom, HomologicalComplex.id_f, Category.id_comp]
-  exact Category.comp_id _
+          (ComplexShape.up ℕ) 0 A).hom.f q :=
+  ιTotal_comp_totalDesc_singleColumnUpNat A q
 
 theorem fromSingleColumnUpNat_toSingleColumnUpNat
     (A : HomologicalComplex C (ComplexShape.up ℕ)) :
@@ -361,55 +156,6 @@ theorem fromSingleColumnUpNat_toSingleColumnUpNat
       ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f n) ≫
         (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 n n (by simp) :=
     rfl
-  have hto : (toSingleColumnUpNat A).f n =
-      (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-        if h : i₁ = 0 then
-          (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-            ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-            (A.XIsoOfEq (by subst h; simpa using hi)).hom
-        else 0) :=
-    rfl
-  have hassoc : ((((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f n) ≫
-        (singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 n n (by simp)) ≫
-      (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-        if h : i₁ = 0 then
-          (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-            ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-            (A.XIsoOfEq (by subst h; simpa using hi)).hom
-        else 0)) =
-      (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f n) ≫
-        ((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 n n (by simp) ≫
-          (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-            if h : i₁ = 0 then
-              (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                (A.XIsoOfEq (by subst h; simpa using hi)).hom
-            else 0))) :=
-    Category.assoc _ _ _
-  rw [HomologicalComplex.comp_f, HomologicalComplex.id_f, hfrom, hto, hassoc]
-  have hdesc : ((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 n n (by simp) ≫
-      (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-        if h : i₁ = 0 then
-          (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-            ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-            (A.XIsoOfEq (by subst h; simpa using hi)).hom
-        else 0)) =
-      (if h : (0 : ℕ) = 0 then
-        (((singleColumnUpNat A).XIsoOfEq h).hom.f n) ≫
-          ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f n) ≫
-          (A.XIsoOfEq (by simp)).hom
-      else 0) :=
-    HomologicalComplex₂.ι_totalDesc _ _ _ _ _
-  have hsel : (if h : (0 : ℕ) = 0 then
-        (((singleColumnUpNat A).XIsoOfEq h).hom.f n) ≫
-          ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f n) ≫
-          (A.XIsoOfEq (by simp)).hom
-      else 0) =
-      (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f n := by
-    rw [dite_eq_left rfl]
-    simp only [HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom, HomologicalComplex.id_f,
-      Category.id_comp]
-    exact Category.comp_id _
   have hinv : (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f n ≫
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f n =
       𝟙 (A.X n) := by
@@ -417,19 +163,9 @@ theorem fromSingleColumnUpNat_toSingleColumnUpNat
       (HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A)
     have hEf := congrArg (fun φ => φ.f n) hE
     exact hEf
-  have hmain : (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f n) ≫
-      ((singleColumnUpNat A).ιTotal (ComplexShape.up ℕ) 0 n n (by simp) ≫
-        (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-          if h : i₁ = 0 then
-            (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-              ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-              (A.XIsoOfEq (by subst h; simpa using hi)).hom
-          else 0))) = 𝟙 (A.X n) :=
-    (congrArg (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f n) ≫ ·)
-      hdesc).trans
-      ((congrArg (((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).inv.f n) ≫ ·)
-        hsel).trans hinv)
-  exact hmain
+  rw [HomologicalComplex.comp_f, HomologicalComplex.id_f, hfrom, Category.assoc,
+    ιTotal_comp_toSingleColumnUpNat]
+  exact hinv
 
 theorem toSingleColumnUpNat_fromSingleColumnUpNat
     (A : HomologicalComplex C (ComplexShape.up ℕ)) :
@@ -444,133 +180,17 @@ theorem toSingleColumnUpNat_fromSingleColumnUpNat
     have hq : n = q := by simpa using hpq.symm
     subst hq
     let E := HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A
-    have hE_eq : E = HomologicalComplex.singleObjXSelf
-        (ComplexShape.up ℕ) (0 : ℕ) A := rfl
-    have hto : (toSingleColumnUpNat A).f n =
-        (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-          if h : i₁ = 0 then
-            (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-              ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-              (A.XIsoOfEq (by subst h; simpa using hi)).hom
-          else 0) :=
-      rfl
     have hfrom : (fromSingleColumnUpNat A).f n =
         E.inv.f n ≫
           (singleColumnUpNat A).ιTotal
             (ComplexShape.up ℕ) 0 n n hpq :=
       rfl
-    have hdesc : ((singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq ≫
-          (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-            if h : i₁ = 0 then
-              (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                (A.XIsoOfEq (by subst h; simpa using hi)).hom
-            else 0)) =
-        (if h : (0 : ℕ) = 0 then
-          (((singleColumnUpNat A).XIsoOfEq h).hom.f n) ≫
-            ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f n) ≫
-            (A.XIsoOfEq (by simp)).hom
-        else 0) :=
-      (singleColumnUpNat A).ι_totalDesc _ 0 n hpq
-    have hsel : (if h : (0 : ℕ) = 0 then
-            (((singleColumnUpNat A).XIsoOfEq h).hom.f n) ≫
-              ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f n) ≫
-              (A.XIsoOfEq (by simp)).hom
-          else 0) = E.hom.f n := by
-      rw [hE_eq]
-      simp only [dite_eq_left rfl, HomologicalComplex.XIsoOfEq_rfl, Iso.refl_hom,
-        HomologicalComplex.id_f, Category.id_comp]
-      exact Category.comp_id _
-    have hIT : ((singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq ≫
-          (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-            if h : i₁ = 0 then
-              (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                (A.XIsoOfEq (by subst h; simpa using hi)).hom
-            else 0)) = E.hom.f n :=
-      Eq.trans hdesc hsel
     have hEiso : E.hom ≫ E.inv = 𝟙 _ := Iso.hom_inv_id E
     have hEcomp0 := congrArg (fun φ => φ.f n) hEiso
     have hEf : E.hom.f n ≫ E.inv.f n = 𝟙 _ := by
       simpa using hEcomp0
-    rw [HomologicalComplex.comp_f, HomologicalComplex.id_f, hto, hfrom]
-    have hassoc1 : ((singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq ≫
-          ((singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-            if h : i₁ = 0 then
-              (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                (A.XIsoOfEq (by subst h; simpa using hi)).hom
-            else 0) ≫
-          (E.inv.f n ≫ (singleColumnUpNat A).ιTotal
-            (ComplexShape.up ℕ) 0 n n hpq))) =
-        (((singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq ≫
-          (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-            if h : i₁ = 0 then
-              (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                (A.XIsoOfEq (by subst h; simpa using hi)).hom
-            else 0)) ≫
-          (E.inv.f n ≫ (singleColumnUpNat A).ιTotal
-            (ComplexShape.up ℕ) 0 n n hpq)) :=
-      (Category.assoc _ _ _).symm
-    have hstep : ((((singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq ≫
-          (singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-            if h : i₁ = 0 then
-              (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                (A.XIsoOfEq (by subst h; simpa using hi)).hom
-            else 0)) ≫
-          (E.inv.f n ≫ (singleColumnUpNat A).ιTotal
-            (ComplexShape.up ℕ) 0 n n hpq))) =
-        (E.hom.f n ≫ (E.inv.f n ≫ (singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq)) :=
-      congrArg (· ≫ (E.inv.f n ≫ (singleColumnUpNat A).ιTotal
-        (ComplexShape.up ℕ) 0 n n hpq)) hIT
-    have hassoc2 : (E.hom.f n ≫ (E.inv.f n ≫
-        (singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq)) =
-        ((E.hom.f n ≫ E.inv.f n) ≫ (singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq) :=
-      (Category.assoc _ _ _).symm
-    have hstep2 : ((E.hom.f n ≫ E.inv.f n) ≫
-        (singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq) =
-        (𝟙 _ ≫ (singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq) :=
-      congrArg (· ≫ (singleColumnUpNat A).ιTotal
-        (ComplexShape.up ℕ) 0 n n hpq) hEf
-    have hstep3 : (𝟙 _ ≫ (singleColumnUpNat A).ιTotal
-        (ComplexShape.up ℕ) 0 n n hpq) =
-        (singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq :=
-      Category.id_comp _
-    have hL : ((singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq ≫
-          ((singleColumnUpNat A).totalDesc (fun i₁ i₂ hi =>
-            if h : i₁ = 0 then
-              (((singleColumnUpNat A).XIsoOfEq h).hom.f i₂) ≫
-                ((HomologicalComplex.singleObjXSelf (ComplexShape.up ℕ) (0 : ℕ) A).hom.f i₂) ≫
-                (A.XIsoOfEq (by subst h; simpa using hi)).hom
-            else 0) ≫
-          (E.inv.f n ≫ (singleColumnUpNat A).ιTotal
-            (ComplexShape.up ℕ) 0 n n hpq))) =
-        (singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq :=
-      Eq.trans hassoc1 (Eq.trans hstep (Eq.trans hassoc2
-        (Eq.trans hstep2 hstep3)))
-    have hR : ((singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq ≫
-          𝟙 (((singleColumnUpNat A).total
-            (ComplexShape.up ℕ)).X n)) =
-        (singleColumnUpNat A).ιTotal
-          (ComplexShape.up ℕ) 0 n n hpq :=
-      Category.comp_id _
-    exact Eq.trans hL hR.symm
+    rw [HomologicalComplex.comp_f, HomologicalComplex.id_f, Category.comp_id,
+      ιTotal_comp_toSingleColumnUpNat_assoc, hfrom, ← Category.assoc, hEf, Category.id_comp]
   · have hZ : Limits.IsZero ((((singleColumnUpNat A).X p).X q)) :=
       Functor.map_isZero (HomologicalComplex.eval _ _ q)
         (HomologicalComplex.isZero_single_obj_X _ _ _ _ hp)
