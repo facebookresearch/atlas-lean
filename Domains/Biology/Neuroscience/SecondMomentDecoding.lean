@@ -39,22 +39,25 @@ feature weights predicts.
 
 * `secondMomentMatrix_eq_sum`: `G` is the average of the outer products of the activity
   profiles.
-* `isGreatest_readout_quotient`: for a feature `f`, the quotient `vᵀ Uᵀ f fᵀ U v / vᵀ v` of
-  read-out weights `v ≠ 0` has greatest value `P fᵀ G f`.
-* `isGreatest_readout_noise_ratio`: for zero-mean noise whose entries are uncorrelated with a
-  common variance `σ²` (isotropic noise), the ratio of `vᵀ Uᵀ f fᵀ U v` to the expected noise
-  term `𝔼[vᵀ Eᵀ f fᵀ E v]` is the quotient above divided by `σ² fᵀ f`, so it has greatest value
-  `P fᵀ G f / (σ² fᵀ f)`.
+* `isGreatest_readout_quotient`: for `P ≥ 1` channels and a feature `f`, the quotient
+  `vᵀ Uᵀ f fᵀ U v / vᵀ v` of read-out weights `v ≠ 0` has greatest value `P fᵀ G f`.
+* `isGreatest_readout_noise_ratio`: for `P ≥ 1` and square-integrable zero-mean noise whose
+  entries are uncorrelated with a common variance `σ²` (isotropic noise), the ratio of
+  `vᵀ Uᵀ f fᵀ U v` to the expected noise term `𝔼[vᵀ Eᵀ f fᵀ E v]` is the quotient above divided
+  by `σ² fᵀ f`, so it has greatest value `P fᵀ G f / (σ² fᵀ f)`.
 * `spectrum_readout`: the `P × P` matrix `Uᵀ f fᵀ U` and the `1 × 1` matrix `fᵀ U Uᵀ f` have
   the same nonzero eigenvalues, and the only eigenvalue of the latter is `P fᵀ G f`.
 * `integral_secondMomentMatrix_mul`: for `U = M W` with random weights `W` whose columns have
-  mean zero and covariance `Ω`, `G = M W Wᵀ Mᵀ / P`, with expectation `M Ω Mᵀ`.
+  square-integrable entries, mean zero and covariance `Ω`, `G = M W Wᵀ Mᵀ / P`, with expectation
+  `M Ω Mᵀ` when `P ≥ 1`.
 * `integral_secondMomentMatrix_mul_eq_of_eq`: feature sets with weight covariances
   `(M₁, Ω₁)` and `(M₂, Ω₂)` give the same expected second-moment matrix when
   `M₁ Ω₁ M₁ᵀ = M₂ Ω₂ M₂ᵀ`.
-* `posSemidef_eq_mul_transpose`: a positive semidefinite `G` has an orthonormal basis of
-  eigenvectors, and for each such basis the matrix `M` whose columns are the eigenvectors scaled
-  by the square roots of their eigenvalues satisfies `G = M Mᵀ`.
+* `posSemidef_eq_integral_secondMomentMatrix`: a positive semidefinite `G` has an orthonormal
+  basis of eigenvectors, and for each such basis the feature matrix `M` whose columns are the
+  eigenvectors scaled by the square roots of their eigenvalues satisfies `G = M Mᵀ`; with random
+  weights of identity covariance, `M` is an encoding model whose expected second-moment matrix
+  is `G` (`P ≥ 1`).
 
 ## Implementation notes
 
@@ -62,12 +65,16 @@ Conditions, channels and features are indexed by arbitrary finite types `m`, `n`
 `K`, `P` and `Q` their cardinalities. Expectations are Bochner integrals against a probability
 measure, taken entry by entry for matrices, and covariances are
 `ProbabilityTheory.covariance`. For isotropic noise the source takes the matrix `Eᵀ f fᵀ E` to
-be a constant multiple `b I` of the identity; this rank-one matrix is a nonzero multiple of the
-identity only when `P = 1`, so `isGreatest_readout_noise_ratio` uses its expectation, which is
+be a constant multiple `b I` of the identity; this matrix of rank at most one is a nonzero
+multiple of the identity only when `P = 1`, so `isGreatest_readout_noise_ratio` uses its
+expectation, which is
 `σ² (fᵀ f) I` for zero-mean, uncorrelated noise entries of common variance `σ²`. The expected
 noise term is computed with `MathlibExt.Probability.Statistics.LinearModel.integral_dotProduct`
 and `MathlibExt.Probability.Statistics.LinearModel.second_moment_of_cov`, applied to the entries
-of the noise matrix as one random vector.
+of the noise matrix as one random vector. For `Fin`-indexed data,
+`MathlibExt.Biology.Omics.CovarianceBridge.secondMoment` (in
+`Domains/Biology/Omics/CovarianceBridge.lean`) is the same matrix with observations as rows:
+`secondMomentMatrix U = secondMoment Uᵀ`.
 
 ## References
 
@@ -103,7 +110,7 @@ noncomputable def secondMomentMatrix (U : Matrix m n ℝ) : Matrix m m ℝ :=
 omit [Fintype m] in
 /-- **The second-moment matrix averages the outer products of the activity profiles.** For an
 activity matrix $U \in \mathbb{R}^{K \times P}$ with activity profiles (columns) $u_{\cdot,j}$,
-the second-moment matrix is
+the second-moment matrix $G = U U^{\mathsf T}/P$ is
 
 $$G = \frac{1}{P} \sum_{j=1}^{P} u_{\cdot,j}\, u_{\cdot,j}^{\mathsf T},$$
 
@@ -325,7 +332,8 @@ feature weights in $\mathbb{R}^{Q \times P}$, $P \ge 1$, on a probability space,
 have a zero-mean prior with covariance $\Omega \in \mathbb{R}^{Q \times Q}$: every entry $W_{aj}$
 is square integrable with mean $0$, and $\operatorname{Cov}(W_{aj}, W_{bj}) = \Omega_{ab}$ for
 every channel $j$ and all features $a, b$. Then the activity matrix $U = M W$ has second-moment
-matrix $G = M W W^{\mathsf T} M^{\mathsf T}/P$, and the expectation of $G$, entry by entry, is
+matrix $G = U U^{\mathsf T}/P = M W W^{\mathsf T} M^{\mathsf T}/P$, and the expectation of $G$,
+entry by entry, is
 
 $$\mathbb{E}[G] = M \Omega M^{\mathsf T}.$$
 
@@ -376,18 +384,18 @@ theorem integral_secondMomentMatrix_mul [Nonempty n] {α : Type*} [MeasurableSpa
 omit [Fintype m] in
 /-- **Feature sets that define the same representational model.** Let
 $M_1 \in \mathbb{R}^{K \times Q_1}$ and $M_2 \in \mathbb{R}^{K \times Q_2}$ be feature matrices
-and let $W_1$, $W_2$ be random feature weights for $P \ge 1$ channels, on probability spaces that
-may differ, whose columns have zero-mean priors with covariances $\Omega_1$ and $\Omega_2$: every
+and let $W_1$, $W_2$ be random feature weights for $P$ channels, on probability spaces that may
+differ, whose columns have zero-mean priors with covariances $\Omega_1$ and $\Omega_2$: every
 entry of $W_r$ is square integrable with mean $0$, and
 $\operatorname{Cov}((W_r)_{aj}, (W_r)_{bj}) = (\Omega_r)_{ab}$ for every channel $j$ and all
 features $a, b$ ($r = 1, 2$). If $M_1 \Omega_1 M_1^{\mathsf T} = M_2 \Omega_2 M_2^{\mathsf T}$,
-then the second-moment matrices of the activity matrices $M_1 W_1$ and $M_2 W_2$ have the same
-expectation, entry by entry.
+then the second-moment matrices $U_r U_r^{\mathsf T}/P$ of the activity matrices $U_r = M_r W_r$
+($r = 1, 2$) have the same expectation, entry by entry.
 
 Source: [J. Diedrichsen and N. Kriegeskorte, *Representational models: A common framework for
 understanding encoding, pattern-component, and representational-similarity analysis*
 (Eq. (14))][diedrichsen2017representational]. -/
-theorem integral_secondMomentMatrix_mul_eq_of_eq [Nonempty n] {q₁ q₂ : Type*} [Fintype q₁]
+theorem integral_secondMomentMatrix_mul_eq_of_eq {q₁ q₂ : Type*} [Fintype q₁]
     [Fintype q₂] {α₁ α₂ : Type*} [MeasurableSpace α₁] [MeasurableSpace α₂] {μ₁ : Measure α₁}
     {μ₂ : Measure α₂} [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
     {M₁ : Matrix m q₁ ℝ} {M₂ : Matrix m q₂ ℝ} {W₁ : α₁ → Matrix q₁ n ℝ} {W₂ : α₂ → Matrix q₂ n ℝ}
@@ -398,27 +406,16 @@ theorem integral_secondMomentMatrix_mul_eq_of_eq [Nonempty n] {q₁ q₂ : Type*
     (hcov₂ : ∀ j a b, cov[fun ω => W₂ ω a j, fun ω => W₂ ω b j; μ₂] = Ω₂ a b)
     (h : M₁ * Ω₁ * M₁ᵀ = M₂ * Ω₂ * M₂ᵀ) (i k : m) :
     ∫ ω, secondMomentMatrix (M₁ * W₁ ω) i k ∂μ₁ = ∫ ω, secondMomentMatrix (M₂ * W₂ ω) i k ∂μ₂ := by
-  rw [(integral_secondMomentMatrix_mul M₁ hW₁ hmean₁ hcov₁).2,
-    (integral_secondMomentMatrix_mul M₂ hW₂ hmean₂ hcov₂).2, h]
+  rcases isEmpty_or_nonempty n with hn | hn
+  · simp [secondMomentMatrix]
+  · rw [(integral_secondMomentMatrix_mul M₁ hW₁ hmean₁ hcov₁).2,
+      (integral_secondMomentMatrix_mul M₂ hW₂ hmean₂ hcov₂).2, h]
 
-/-- **Scaled eigenvectors factor a positive semidefinite matrix.** Let
-$G \in \mathbb{R}^{K \times K}$ be positive semidefinite: symmetric, with
-$x^{\mathsf T} G x \ge 0$ for every $x \in \mathbb{R}^K$. Then $G$ has an orthonormal basis of
-eigenvectors: there are a matrix $V \in \mathbb{R}^{K \times K}$ with
-$V^{\mathsf T} V = I$ and reals $\lambda_q$ with $G V = V \operatorname{diag}(\lambda)$, so that
-the columns $v_q$ of $V$ satisfy $G v_q = \lambda_q v_q$. For every such $V$ and $\lambda$, the
-$\lambda_q$ are nonnegative, and the matrix $M$ whose column $q$ is $\sqrt{\lambda_q}\, v_q$,
-$M = V \operatorname{diag}(\sqrt{\lambda_q})$, satisfies
-
-$$G = M M^{\mathsf T},$$
-
-that is, $G = M \Omega M^{\mathsf T}$ for the feature matrix $M$ and the identity weight
-covariance $\Omega = I$.
-
-Source: [J. Diedrichsen and N. Kriegeskorte, *Representational models: A common framework for
-understanding encoding, pattern-component, and representational-similarity analysis*
-(Eq. (15))][diedrichsen2017representational]. -/
-theorem posSemidef_eq_mul_transpose [DecidableEq m] {G : Matrix m m ℝ} (hG : G.PosSemidef) :
+-- A positive semidefinite matrix has an orthonormal basis of eigenvectors, and for each such
+-- basis the eigenvalues are nonnegative and the eigenvectors scaled by the square roots of their
+-- eigenvalues factor the matrix.
+private theorem posSemidef_eq_scaledEigenvectors_mul_transpose [DecidableEq m] {G : Matrix m m ℝ}
+    (hG : G.PosSemidef) :
     (∃ (V : Matrix m m ℝ) (lam : m → ℝ), Vᵀ * V = 1 ∧ G * V = V * diagonal lam) ∧
       ∀ (V : Matrix m m ℝ) (lam : m → ℝ), Vᵀ * V = 1 → G * V = V * diagonal lam →
         (∀ k, 0 ≤ lam k) ∧
@@ -462,5 +459,42 @@ theorem posSemidef_eq_mul_transpose [DecidableEq m] {G : Matrix m m ℝ} (hG : G
             (diagonal fun k => Real.sqrt (lam k))ᵀ) * Vᵀ := by rw [hdiag, hD]
       _ = _ := by simp only [transpose_mul, Matrix.mul_assoc]
 
+/-- **Every positive semidefinite matrix is the second moment of an encoding model.** Let
+$G \in \mathbb{R}^{K \times K}$ be positive semidefinite: symmetric, with
+$x^{\mathsf T} G x \ge 0$ for every $x \in \mathbb{R}^K$. Then $G$ has an orthonormal basis of
+eigenvectors: there are a matrix $V \in \mathbb{R}^{K \times K}$ with
+$V^{\mathsf T} V = I$ and reals $\lambda_c$ with $G V = V \operatorname{diag}(\lambda)$, so that
+the columns $v_c$ of $V$ satisfy $G v_c = \lambda_c v_c$. Fix such $V$ and $\lambda$, and let
+$M = V \operatorname{diag}(\sqrt{\lambda_c})$ be the feature matrix whose column $c$ is
+$\sqrt{\lambda_c}\, v_c$. Then the $\lambda_c$ are nonnegative and
+
+$$G = M M^{\mathsf T}.$$
+
+Moreover, let $W \in \mathbb{R}^{K \times P}$, $P \ge 1$, be random feature weights on a
+probability space whose columns have a zero-mean prior with identity covariance: every entry
+$W_{aj}$ is square integrable with mean $0$, and $\operatorname{Cov}(W_{aj}, W_{bj})$ is $1$ if
+$a = b$ and $0$ otherwise, for every channel $j$. Then the activity matrix $U = M W$ of this
+encoding model has second-moment matrix $U U^{\mathsf T}/P$ with expectation $G$, entry by entry.
+
+Source: [J. Diedrichsen and N. Kriegeskorte, *Representational models: A common framework for
+understanding encoding, pattern-component, and representational-similarity analysis*
+(Eq. (15))][diedrichsen2017representational]. -/
+theorem posSemidef_eq_integral_secondMomentMatrix [DecidableEq m] [Nonempty n] {α : Type*}
+    [MeasurableSpace α] {μ : Measure α} [IsProbabilityMeasure μ] {G : Matrix m m ℝ}
+    (hG : G.PosSemidef) {W : α → Matrix m n ℝ} (hW : ∀ a j, MemLp (fun ω => W ω a j) 2 μ)
+    (hmean : ∀ a j, ∫ ω, W ω a j ∂μ = 0)
+    (hcov : ∀ j a b, cov[fun ω => W ω a j, fun ω => W ω b j; μ] = (1 : Matrix m m ℝ) a b) :
+    (∃ (V : Matrix m m ℝ) (lam : m → ℝ), Vᵀ * V = 1 ∧ G * V = V * diagonal lam) ∧
+      ∀ (V : Matrix m m ℝ) (lam : m → ℝ), Vᵀ * V = 1 → G * V = V * diagonal lam →
+        (∀ c, 0 ≤ lam c) ∧
+          G = (V * diagonal fun c => Real.sqrt (lam c)) *
+            (V * diagonal fun c => Real.sqrt (lam c))ᵀ ∧
+          ∀ i k, ∫ ω, secondMomentMatrix ((V * diagonal fun c => Real.sqrt (lam c)) * W ω) i k ∂μ =
+            G i k := by
+  obtain ⟨hex, hfac⟩ := posSemidef_eq_scaledEigenvectors_mul_transpose hG
+  refine ⟨hex, fun V lam hV hGV => ?_⟩
+  obtain ⟨hlam, hGM⟩ := hfac V lam hV hGV
+  refine ⟨hlam, hGM, fun i k => ?_⟩
+  rw [(integral_secondMomentMatrix_mul _ hW hmean hcov).2, Matrix.mul_one, ← hGM]
 
 end Domains.Biology.Neuroscience.SecondMomentDecoding

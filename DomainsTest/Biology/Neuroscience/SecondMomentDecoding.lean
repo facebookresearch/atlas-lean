@@ -24,7 +24,8 @@ import Mathlib.Tactic.NormNum
   hypotheses of the encoding-model and isotropic-noise results: features `M = (1, 2)ᵀ` with
   such a weight have expected second moment `M Mᵀ`, and against such noise the best read-out
   ratio of `U = (3)` and `f = (1)` is `9`.
-* The diagonal matrix `diag(2, 3)` is `M Mᵀ` for `M = diag(√2, √3)`.
+* The diagonal matrix `diag(2, 3)` is `M Mᵀ` for `M = diag(√2, √3)`, and two uncorrelated signs
+  as the weights of the features `M` give the expected second moment `diag(2, 3)`.
 -/
 
 namespace DomainsTest.Biology.Neuroscience.SecondMomentDecoding
@@ -50,7 +51,7 @@ example :
 
 private noncomputable def μ : Measure (Fin 2) := (2 : ENNReal)⁻¹ • Measure.count
 
-private instance : IsProbabilityMeasure μ := by
+private instance isProbabilityMeasure_μ : IsProbabilityMeasure μ := by
   constructor
   simpa [μ] using ENNReal.inv_mul_cancel (by norm_num : (2 : ENNReal) ≠ 0)
     (by simp : (2 : ENNReal) ≠ ⊤)
@@ -87,15 +88,39 @@ example :
 
 /-! ### A diagonal positive semidefinite matrix -/
 
-example : (!![2, 0; 0, 3] : Matrix (Fin 2) (Fin 2) ℝ) =
-    (1 * diagonal fun k => Real.sqrt (![2, 3] k)) *
-      (1 * diagonal fun k => Real.sqrt (![2, 3] k))ᵀ := by
-  have hG : (!![2, 0; 0, 3] : Matrix (Fin 2) (Fin 2) ℝ) = diagonal ![2, 3] := by
-    ext i k
-    fin_cases i <;> fin_cases k <;> rfl
-  have hnonneg : (0 : Fin 2 → ℝ) ≤ ![2, 3] := fun k => by fin_cases k <;> norm_num
-  rw [hG]
-  exact ((posSemidef_eq_mul_transpose (PosSemidef.diagonal hnonneg)).2 1 ![2, 3] (by simp)
-    (by simp)).2
+/-- The uniform probability on four outcomes. -/
+private noncomputable def ν : Measure (Fin 4) := (4 : ENNReal)⁻¹ • Measure.count
+
+private instance isProbabilityMeasure_ν : IsProbabilityMeasure ν := by
+  constructor
+  simpa [ν] using ENNReal.inv_mul_cancel (by norm_num : (4 : ENNReal) ≠ 0)
+    (by simp : (4 : ENNReal) ≠ ⊤)
+
+/-- Two uncorrelated signs `±1`, as the weights of two features in one channel. -/
+private def signs (ω : Fin 4) : Matrix (Fin 2) (Fin 1) ℝ :=
+  fun a _ => ![![1, 1, -1, -1], ![1, -1, 1, -1]] a ω
+
+private theorem integral_signs (a j) : ∫ ω, signs ω a j ∂ν = 0 := by
+  fin_cases a <;> simp [ν, integral_smul_measure, integral_count, signs, Fin.sum_univ_four]
+
+private theorem covariance_signs (j a b) :
+    cov[fun ω => signs ω a j, fun ω => signs ω b j; ν] = (1 : Matrix (Fin 2) (Fin 2) ℝ) a b := by
+  fin_cases a <;> fin_cases b <;>
+    norm_num [covariance, ν, integral_smul_measure, integral_count, signs, Fin.sum_univ_four]
+
+private theorem diag_posSemidef : (diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ).PosSemidef :=
+  PosSemidef.diagonal fun c => by fin_cases c <;> norm_num
+
+example : (diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ) =
+    (1 * diagonal fun c => Real.sqrt (![2, 3] c)) *
+      (1 * diagonal fun c => Real.sqrt (![2, 3] c))ᵀ :=
+  ((posSemidef_eq_integral_secondMomentMatrix diag_posSemidef (fun _ _ => MemLp.of_discrete)
+    integral_signs covariance_signs).2 1 ![2, 3] (by simp) (by simp)).2.1
+
+example : ∫ ω, secondMomentMatrix ((1 * diagonal fun c => Real.sqrt (![2, 3] c)) * signs ω)
+    1 1 ∂ν = 3 := by
+  rw [((posSemidef_eq_integral_secondMomentMatrix diag_posSemidef (fun _ _ => MemLp.of_discrete)
+    integral_signs covariance_signs).2 1 ![2, 3] (by simp) (by simp)).2.2]
+  simp
 
 end DomainsTest.Biology.Neuroscience.SecondMomentDecoding
