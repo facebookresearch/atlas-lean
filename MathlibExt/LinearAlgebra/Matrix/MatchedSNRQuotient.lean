@@ -38,6 +38,13 @@ open _root_.Matrix
 noncomputable def matchedSNR {ι : Type} [Fintype ι] (R : Matrix ι ι ℝ) (s w : ι → ℝ) : ℝ :=
   (w ⬝ᵥ s) ^ 2 / (w ⬝ᵥ R *ᵥ w)
 
+/-- The whitened signal energy `sᵀR⁻¹s` is positive for positive definite `R` and
+`s ≠ 0`, following from `Matrix.PosDef.inv` and `Matrix.PosDef.dotProduct_mulVec_pos`. -/
+theorem inv_quadForm_pos_of_ne_zero {ι : Type} [Fintype ι] [DecidableEq ι]
+    (R : Matrix ι ι ℝ) (hR : R.PosDef) (s : ι → ℝ) (hs : s ≠ 0) :
+    0 < s ⬝ᵥ R⁻¹ *ᵥ s := by
+  simpa using (Matrix.PosDef.inv hR).dotProduct_mulVec_pos hs
+
 /-- For positive definite `R`, applying `R` undoes `R⁻¹`: `R (R⁻¹ s) = s`. -/
 private theorem mulVec_inv_mulVec_of_posDef {ι : Type} [Fintype ι] [DecidableEq ι]
     (R : Matrix ι ι ℝ) (hR : R.PosDef) (s : ι → ℝ) :
