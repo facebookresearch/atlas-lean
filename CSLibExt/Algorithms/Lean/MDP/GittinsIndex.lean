@@ -512,6 +512,21 @@ theorem abs_stoppedSum_le (ρ : StoppingRule S) {f : S → ℝ} {C : ℝ} (hf : 
   exact (gittins_ka_tsum_expect X hα0 hα1
     (fun t h => if ρ.running t h then f (History.last t h) else 0) hF x).2
 
+/-- For a finite Markov arm `X` (finite state type with decidable equality), a discount
+`0 ≤ α < 1`, a stopping rule `ρ`, a reward `f` and a start `x`, the discounted series of
+expected stopped rewards whose sum is `X.stoppedSum α ρ f x` is summable. -/
+private theorem summable_stoppedSum (ρ : StoppingRule S) (f : S → ℝ) (x : S) :
+    Summable (fun t : ℕ => α ^ t * X.expect x t
+      (fun h => if ρ.running t h then f (History.last t h) else 0)) := by
+  have hbound : ∀ (t : ℕ) (h : History S Unit t),
+      |(if ρ.running t h then f (History.last t h) else (0 : ℝ))| ≤ ∑ s, |f s| := by
+    intro t h
+    split
+    · exact Finset.single_le_sum (fun s _ => abs_nonneg (f s)) (Finset.mem_univ _)
+    · rw [abs_zero]
+      exact Finset.sum_nonneg (fun s _ => abs_nonneg _)
+  exact (gittins_ka_tsum_expect X hα0 hα1 _ hbound x).1
+
 /-- **First-step decomposition** of a stopped sum for a discount `0 ≤ α < 1`: stop at once, or
 collect `f x` and continue with the shifted rule from the next state. -/
 theorem stoppedSum_eq (ρ : StoppingRule S) (f : S → ℝ) (x : S) :
@@ -541,22 +556,13 @@ theorem stoppedSum_eq (ρ : StoppingRule S) (f : S → ℝ) (x : S) :
   · rw [ite_eq_right hρ]
     have hρf : ρ 0 x = false := by
       rwa [Bool.not_eq_true] at hρ
-    have hbound : ∀ (t : ℕ) (h : History S Unit t),
-        |(if ρ.running t h then f (History.last t h) else (0 : ℝ))| ≤ ∑ s, |f s| := by
-      intro t h
-      split
-      · exact Finset.single_le_sum (fun s _ => abs_nonneg (f s)) (Finset.mem_univ _)
-      · rw [abs_zero]
-        exact Finset.sum_nonneg (fun s _ => abs_nonneg _)
-    obtain ⟨hsum, -⟩ := gittins_ka_tsum_expect X hα0 hα1
-      (fun t h => if ρ.running t h then f (History.last t h) else 0) hbound x
     have hsplit : (∑' t : ℕ, α ^ t * X.expect x t
         (fun h => if ρ.running t h then f (History.last t h) else 0))
         = (α ^ 0 * X.expect x 0
           (fun h => if ρ.running 0 h then f (History.last 0 h) else 0))
           + ∑' n : ℕ, α ^ (n + 1) * X.expect x (n + 1)
             (fun h => if ρ.running (n + 1) h then f (History.last (n + 1) h) else 0) :=
-      hsum.tsum_eq_zero_add
+      (summable_stoppedSum X hα0 hα1 ρ f x).tsum_eq_zero_add
     have h0 : α ^ 0 * X.expect x 0
         (fun h => if ρ.running 0 h then f (History.last 0 h) else 0) = f x := by
       rw [pow_zero, one_mul, gittins_ka_expect_zero]
@@ -576,23 +582,12 @@ theorem stoppedSum_eq (ρ : StoppingRule S) (f : S → ℝ) (x : S) :
       apply Finset.sum_congr rfl
       intro y _
       ring
-    have hbound' : ∀ (t : ℕ) (h : History S Unit t),
-        |(if (ρ.shift x).running t h then f (History.last t h) else (0 : ℝ))|
-          ≤ ∑ s, |f s| := by
-      intro t h
-      split
-      · exact Finset.single_le_sum (fun s _ => abs_nonneg (f s)) (Finset.mem_univ _)
-      · rw [abs_zero]
-        exact Finset.sum_nonneg (fun s _ => abs_nonneg _)
-    have hsum' : ∀ y : S, Summable (fun n : ℕ => α ^ n * X.expect y n
-        (fun h => if (ρ.shift x).running n h then f (History.last n h) else 0)) :=
-      fun y => (gittins_ka_tsum_expect X hα0 hα1
-        (fun t h => if (ρ.shift x).running t h then f (History.last t h) else 0) hbound' y).1
     have hexch : (∑' n : ℕ, ∑ y, X.P x y * (α ^ n * X.expect y n
           (fun h => if (ρ.shift x).running n h then f (History.last n h) else 0)))
         = ∑ y, ∑' n : ℕ, X.P x y * (α ^ n * X.expect y n
           (fun h => if (ρ.shift x).running n h then f (History.last n h) else 0)) :=
-      Summable.tsum_finsetSum (fun y _ => (hsum' y).mul_left (X.P x y))
+      Summable.tsum_finsetSum
+        (fun y _ => (summable_stoppedSum X hα0 hα1 (ρ.shift x) f y).mul_left (X.P x y))
     have htail : (∑' n : ℕ, α ^ (n + 1) * X.expect x (n + 1)
         (fun h => if ρ.running (n + 1) h then f (History.last (n + 1) h) else 0))
         = α * ∑ y, X.P x y * X.stoppedSum α (ρ.shift x) f y := by
@@ -626,35 +621,14 @@ private theorem gittins_kb_add (ρ : StoppingRule S) (f g : S → ℝ) (x : S) :
     by_cases hr : ρ.running t h = true
     · simp only [hr, ite_true, mul_add]
     · simp only [hr, Bool.false_eq_true, ite_false, mul_zero, add_zero]
-  have hbound_f : ∀ t : ℕ, ∀ h : History S Unit t,
-      |if ρ.running t h then f (History.last t h) else 0| ≤ ∑ s, |f s| := by
-    intro t h
-    by_cases hr : ρ.running t h = true
-    · simp only [hr, ite_true]
-      exact Finset.single_le_sum (fun s _ => abs_nonneg (f s)) (Finset.mem_univ _)
-    · simp only [hr, Bool.false_eq_true, ite_false, abs_zero]
-      exact Finset.sum_nonneg fun s _ => abs_nonneg _
-  have hbound_g : ∀ t : ℕ, ∀ h : History S Unit t,
-      |if ρ.running t h then g (History.last t h) else 0| ≤ ∑ s, |g s| := by
-    intro t h
-    by_cases hr : ρ.running t h = true
-    · simp only [hr, ite_true]
-      exact Finset.single_le_sum (fun s _ => abs_nonneg (g s)) (Finset.mem_univ _)
-    · simp only [hr, Bool.false_eq_true, ite_false, abs_zero]
-      exact Finset.sum_nonneg fun s _ => abs_nonneg _
-  have hsum_f : Summable fun t : ℕ => α ^ t * X.expect x t
-      (fun h => if ρ.running t h then f (History.last t h) else 0) :=
-    (gittins_ka_tsum_expect X hα0 hα1 _ hbound_f x).1
-  have hsum_g : Summable fun t : ℕ => α ^ t * X.expect x t
-      (fun h => if ρ.running t h then g (History.last t h) else 0) :=
-    (gittins_ka_tsum_expect X hα0 hα1 _ hbound_g x).1
   have htsum : (∑' t : ℕ, α ^ t * X.expect x t
         (fun h => if ρ.running t h then f (History.last t h) + g (History.last t h) else 0))
       = (∑' t : ℕ, α ^ t * X.expect x t
         (fun h => if ρ.running t h then f (History.last t h) else 0))
         + (∑' t : ℕ, α ^ t * X.expect x t
         (fun h => if ρ.running t h then g (History.last t h) else 0)) := by
-    rw [← Summable.tsum_add hsum_f hsum_g]
+    rw [← Summable.tsum_add (summable_stoppedSum X hα0 hα1 ρ f x)
+      (summable_stoppedSum X hα0 hα1 ρ g x)]
     refine tsum_congr fun t => ?_
     rw [hexp t, mul_add]
   unfold MarkovArm.stoppedSum
@@ -674,28 +648,6 @@ private theorem gittins_kb_mono (ρ : StoppingRule S) {f g : S → ℝ} (hfg : �
       exact hfg _
     · simp only [hr, Bool.false_eq_true, ite_false]
       exact le_refl 0
-  have hbound_f : ∀ t : ℕ, ∀ h : History S Unit t,
-      |if ρ.running t h then f (History.last t h) else 0| ≤ ∑ s, |f s| := by
-    intro t h
-    by_cases hr : ρ.running t h = true
-    · simp only [hr, ite_true]
-      exact Finset.single_le_sum (fun s _ => abs_nonneg (f s)) (Finset.mem_univ _)
-    · simp only [hr, Bool.false_eq_true, ite_false, abs_zero]
-      exact Finset.sum_nonneg fun s _ => abs_nonneg _
-  have hbound_g : ∀ t : ℕ, ∀ h : History S Unit t,
-      |if ρ.running t h then g (History.last t h) else 0| ≤ ∑ s, |g s| := by
-    intro t h
-    by_cases hr : ρ.running t h = true
-    · simp only [hr, ite_true]
-      exact Finset.single_le_sum (fun s _ => abs_nonneg (g s)) (Finset.mem_univ _)
-    · simp only [hr, Bool.false_eq_true, ite_false, abs_zero]
-      exact Finset.sum_nonneg fun s _ => abs_nonneg _
-  have hsum_f : Summable fun t : ℕ => α ^ t * X.expect x t
-      (fun h => if ρ.running t h then f (History.last t h) else 0) :=
-    (gittins_ka_tsum_expect X hα0 hα1 _ hbound_f x).1
-  have hsum_g : Summable fun t : ℕ => α ^ t * X.expect x t
-      (fun h => if ρ.running t h then g (History.last t h) else 0) :=
-    (gittins_ka_tsum_expect X hα0 hα1 _ hbound_g x).1
   have hle : ∀ t : ℕ, α ^ t * X.expect x t
       (fun h => if ρ.running t h then f (History.last t h) else 0)
       ≤ α ^ t * X.expect x t
@@ -705,7 +657,8 @@ private theorem gittins_kb_mono (ρ : StoppingRule S) {f g : S → ℝ} (hfg : �
         (fun h => if ρ.running t h then f (History.last t h) else 0))
       ≤ (∑' t : ℕ, α ^ t * X.expect x t
         (fun h => if ρ.running t h then g (History.last t h) else 0)) :=
-    Summable.tsum_le_tsum hle hsum_f hsum_g
+    Summable.tsum_le_tsum hle (summable_stoppedSum X hα0 hα1 ρ f x)
+      (summable_stoppedSum X hα0 hα1 ρ g x)
   unfold MarkovArm.stoppedSum
   exact htsum
 
@@ -931,6 +884,19 @@ private theorem gittins_s2a_le_bellman (γ : ℝ) (x : S) :
   · simp only [ite_true]
     exact le_max_left _ _
 
+omit hα1 in
+/-- For a finite Markov arm `X` (finite state type with decidable equality) with row-stochastic
+transition matrix `P`, a discount `0 ≤ α`, a function `d` and a state `y`, the absolute value of
+the `α`-discounted `P`-average of `d` from `y` is at most the `α`-discounted `P`-average of
+`|d|`: `|α * ∑ w, P y w * d w| ≤ α * ∑ w, P y w * |d w|`. -/
+private theorem gittins_kc_abs_discounted_avg_le (d : S → ℝ) (y : S) :
+    |α * ∑ w, X.P y w * d w| ≤ α * ∑ w, X.P y w * |d w| := by
+  rw [abs_mul, abs_of_nonneg hα0]
+  refine mul_le_mul_of_nonneg_left ?_ hα0
+  refine le_trans (Finset.abs_sum_le_sum_abs _ _) (le_of_eq ?_)
+  refine Finset.sum_congr rfl fun w _ => ?_
+  rw [abs_mul, abs_of_nonneg (Matrix.nonneg_of_mem_rowStochastic X.P_mem)]
+
 private theorem gittins_s2a_exists_fixed (γ : ℝ) :
     ∃ W : S → ℝ, ∀ x, W x = max 0 (X.r x - γ + α * ∑ y, X.P x y * W y) := by
   have hP : ∀ x y, 0 ≤ X.P x y :=
@@ -953,7 +919,6 @@ private theorem gittins_s2a_exists_fixed (γ : ℝ) :
     fun V x => max 0 (X.r x - γ + α * ∑ y, X.P x y * V y) with hT
   have hcoord : ∀ x : S, ∀ U V : S → ℝ, dist (T U x) (T V x) ≤ α * dist U V := by
     intro x U V
-    have hPabs : ∀ z, |X.P x z| = X.P x z := fun z => abs_of_nonneg (hP x z)
     have hdiff : (X.r x - γ + α * ∑ y, X.P x y * U y) -
           (X.r x - γ + α * ∑ y, X.P x y * V y)
         = α * ∑ y, X.P x y * (U y - V y) := by
@@ -965,12 +930,8 @@ private theorem gittins_s2a_exists_fixed (γ : ℝ) :
             (X.r x - γ + α * ∑ y, X.P x y * V y)
           = α * ((∑ y, X.P x y * U y) - ∑ y, X.P x y * V y) := by ring
         _ = α * ∑ y, X.P x y * (U y - V y) := by rw [e]
-    have hsum : |∑ y, X.P x y * (U y - V y)| ≤ dist U V := by
-      calc |∑ y, X.P x y * (U y - V y)| ≤ ∑ y, |X.P x y * (U y - V y)| :=
-            Finset.abs_sum_le_sum_abs _ _
-        _ = ∑ y, X.P x y * |U y - V y| := by
-            simp only [abs_mul, hPabs]
-        _ ≤ ∑ y, X.P x y * dist U V := by
+    have hsum : ∑ y, X.P x y * |U y - V y| ≤ dist U V := by
+      calc ∑ y, X.P x y * |U y - V y| ≤ ∑ y, X.P x y * dist U V := by
             refine Finset.sum_le_sum fun y _ => ?_
             refine mul_le_mul_of_nonneg_left ?_ (hP x y)
             rw [← Real.dist_eq]
@@ -980,8 +941,9 @@ private theorem gittins_s2a_exists_fixed (γ : ℝ) :
     simp only [hT]
     rw [Real.dist_eq]
     refine le_trans (hmax _ _) ?_
-    rw [hdiff, abs_mul, abs_of_nonneg hα0]
-    exact mul_le_mul_of_nonneg_left hsum hα0
+    rw [hdiff]
+    exact (gittins_kc_abs_discounted_avg_le X hα0 (fun y => U y - V y) x).trans
+      (mul_le_mul_of_nonneg_left hsum hα0)
   have hlip : LipschitzWith (⟨α, hα0⟩ : NNReal) T := by
     refine LipschitzWith.of_dist_le_mul fun U V => ?_
     change dist (T U) (T V) ≤ α * dist U V
@@ -1067,15 +1029,10 @@ private theorem gittins_s2b_stoppedSum_markov {γ : ℝ} {W : S → ℝ}
         refine Finset.sum_congr rfl ?_
         intro w _
         simp only [mul_sub]
-      rw [hD, abs_mul, abs_of_nonneg hα0]
-      refine mul_le_mul_of_nonneg_left ?_ hα0
-      have h := norm_sum_le Finset.univ (fun w => X.P y w *
-        (X.stoppedSum α (fun t h => decide (W (History.last t h) = 0))
-          (fun s => X.r s - γ) w - W w))
-      simp only [Real.norm_eq_abs] at h
-      refine h.trans (Finset.sum_le_sum ?_)
-      intro w _
-      rw [abs_mul, abs_of_nonneg (hP y w)]
+      rw [hD]
+      exact gittins_kc_abs_discounted_avg_le X hα0 (fun w =>
+        X.stoppedSum α (fun t h => decide (W (History.last t h) = 0))
+          (fun s => X.r s - γ) w - W w) y
   have hfin : X.stoppedSum α (fun t h => decide (W (History.last t h) = 0))
       (fun s => X.r s - γ) x - W x = 0 :=
     gittins_kc_eq_zero_of_abs_le X hα0 hα1
@@ -1402,17 +1359,9 @@ theorem ratio_firstExit_eq_gittinsIndex (x : S) :
           α * ∑ w, X.P y w * (if w ∈ C then U w - v w else 0) := by
         linear_combination hUy - hvy + α * hAB - α * hB
       simp only [hy, ite_true]
-      rw [hdiff, abs_mul, abs_of_nonneg hα0]
-      have hsum : |∑ w, X.P y w * (if w ∈ C then U w - v w else 0)| ≤
-          ∑ w, X.P y w * |if w ∈ C then U w - v w else 0| := by
-        calc |∑ w, X.P y w * (if w ∈ C then U w - v w else 0)|
-            ≤ ∑ w, |X.P y w * (if w ∈ C then U w - v w else 0)| :=
-              Finset.abs_sum_le_sum_abs _ _
-          _ = ∑ w, X.P y w * |if w ∈ C then U w - v w else 0| := by
-              apply Finset.sum_congr rfl
-              intro w _
-              rw [abs_mul, abs_of_nonneg (hPnonneg y w)]
-      exact mul_le_mul_of_nonneg_left hsum hα0
+      rw [hdiff]
+      exact gittins_kc_abs_discounted_avg_le X hα0
+        (fun w => if w ∈ C then U w - v w else 0) y
     · simp only [hy, ite_false, abs_zero]
       apply mul_nonneg hα0
       apply Finset.sum_nonneg
@@ -1552,24 +1501,15 @@ theorem gittinsIndex_eq_inv_mulVec (x : S) :
     intro V hV y
     have h0 := congrFun hV y
     simp only [hMfun, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at h0
-    have hVy : V y = α * ∑ z, (if z ∈ C then X.P y z else 0) * V z := by
-      have hQy : (X.restrictTo C *ᵥ V) y =
-          ∑ z, (if z ∈ C then X.P y z else 0) * V z := rfl
-      rw [hQy] at h0
-      exact sub_eq_zero.mp h0
-    rw [hVy, abs_mul, abs_of_nonneg hα0]
-    refine mul_le_mul_of_nonneg_left ?_ hα0
-    calc |∑ z, (if z ∈ C then X.P y z else 0) * V z|
-        ≤ ∑ z, |(if z ∈ C then X.P y z else 0) * V z| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ z, X.P y z * |V z| := by
-          apply Finset.sum_le_sum
-          intro z _
-          by_cases hz : z ∈ C
-          · simp only [hz, ite_true, abs_mul, abs_of_nonneg (hP y z)]
-            exact le_refl _
-          · simp only [hz, ite_false, zero_mul, abs_zero]
-            exact mul_nonneg (hP y z) (abs_nonneg _)
+    rw [hQ V y] at h0
+    rw [sub_eq_zero.mp h0]
+    refine (gittins_kc_abs_discounted_avg_le X hα0
+      (fun z => if z ∈ C then V z else 0) y).trans ?_
+    refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun z _ => ?_) hα0
+    refine mul_le_mul_of_nonneg_left ?_ (hP y z)
+    by_cases hz : z ∈ C
+    · simp only [hz, ite_true, le_refl]
+    · simp only [hz, ite_false, abs_zero, abs_nonneg]
   have hinj : Function.Injective (1 - α • X.restrictTo C).mulVec := by
     intro a b hab
     have h0 : (1 - α • X.restrictTo C) *ᵥ (a - b) = 0 := by
@@ -1835,18 +1775,15 @@ private theorem gittins_s5b_x_Phi_eq_Psi (hα0 : 0 ≤ α) (hα1 : α < 1) (y z 
     rw [X.gittins_s5b_x_Phi_eq hα0 hα1 y z, X.gittins_s5b_x_Psi_eq hα0 hα1 y z]
     simp only [mul_sub, Finset.sum_sub_distrib]
     ring
-  have hP : ∀ y w : S, 0 ≤ X.P y w :=
-    fun y w => (Matrix.mem_rowStochastic.mp X.P_mem).1 y w
   have habs : ∀ y z : S,
       |X.gittins_s5b_x_Phi α y z - X.gittins_s5b_x_Psi α y z| ≤
       α * ∑ w, X.P y w * |X.gittins_s5b_x_Phi α w (X.gittins_s5b_x_mu α y z) -
         X.gittins_s5b_x_Psi α w (X.gittins_s5b_x_mu α y z)| := by
     intro y z
-    rw [hD y z, abs_mul, abs_of_nonneg hα0]
-    refine mul_le_mul_of_nonneg_left ?_ hα0
-    refine le_trans (Finset.abs_sum_le_sum_abs _ _) ?_
-    refine Finset.sum_le_sum fun w _ => ?_
-    rw [abs_mul, abs_of_nonneg (hP y w)]
+    rw [hD y z]
+    exact X.gittins_kc_abs_discounted_avg_le hα0 (fun w =>
+      X.gittins_s5b_x_Phi α w (X.gittins_s5b_x_mu α y z) -
+        X.gittins_s5b_x_Psi α w (X.gittins_s5b_x_mu α y z)) y
   have hzero := X.gittins_kc_eq_zero_of_abs_le hα0 hα1 _ _ habs y z
   exact sub_eq_zero.mp hzero
 

@@ -119,31 +119,6 @@ theorem fairness_scale {n : ℕ} (x : Fin n → ℝ) {c : ℝ} (hc : 0 < c)
   rw [h1, h2]
   field_simp
 
-/-- The fairness index of nonnegative loads with positive total lies in
-`[0, 1]` (Chiu--Jain Section 1.4, property (a)). -/
-theorem fairness_mem_Icc {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
-    (hx : ∀ i, 0 ≤ x i) (hxt : 0 < total x) :
-    fairness x ∈ Set.Icc (0 : ℝ) 1 := by
-  unfold total fairness at *
-  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-  have hxt' : 0 < ∑ i ∈ (Finset.univ : Finset (Fin n)), x i := by simpa using hxt
-  have hex' : ∃ i ∈ (Finset.univ : Finset (Fin n)), 0 < x i :=
-    (Finset.sum_pos_iff_of_nonneg (fun i _ => hx i)).mp hxt'
-  obtain ⟨j, _, hj⟩ := hex'
-  have hQpos' : 0 < ∑ i ∈ (Finset.univ : Finset (Fin n)), (x i) ^ 2 := by
-    apply Finset.sum_pos' (fun i _ => sq_nonneg _)
-    exact ⟨j, Finset.mem_univ j, sq_pos_of_ne_zero (ne_of_gt hj)⟩
-  have hQpos : 0 < ∑ i, (x i) ^ 2 := by simpa using hQpos'
-  have hden : 0 < (n : ℝ) * ∑ i, (x i) ^ 2 := mul_pos hnR hQpos
-  have hcs : (∑ i, x i) ^ 2 ≤ (n : ℝ) * ∑ i, (x i) ^ 2 := by
-    have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := x)
-    simp only [Finset.card_univ, Fintype.card_fin] at h
-    simpa using h
-  constructor
-  · exact div_nonneg (sq_nonneg _) (le_of_lt hden)
-  · rw [div_le_one hden]
-    exact hcs
-
 private theorem sq_sum_pos {n : ℕ} (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i)
     (hxt : 0 < total x) : 0 < ∑ i, (x i) ^ 2 := by
   unfold total at hxt
@@ -155,6 +130,25 @@ private theorem sq_sum_pos {n : ℕ} (x : Fin n → ℝ) (hx : ∀ i, 0 ≤ x i)
     apply Finset.sum_pos' (fun i _ => sq_nonneg _)
     exact ⟨j, Finset.mem_univ j, sq_pos_of_ne_zero (ne_of_gt hj)⟩
   simpa using hQpos'
+
+/-- Cauchy--Schwarz for `n` real loads: `(∑ i, x i)^2 ≤ n * ∑ i, (x i)^2`. -/
+private theorem sq_sum_le_mul_sum_sq {n : ℕ} (x : Fin n → ℝ) :
+    (∑ i, x i) ^ 2 ≤ (n : ℝ) * ∑ i, (x i) ^ 2 := by
+  simpa using sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := x)
+
+/-- The fairness index of nonnegative loads with positive total lies in
+`[0, 1]` (Chiu--Jain Section 1.4, property (a)). -/
+theorem fairness_mem_Icc {n : ℕ} (hn : 0 < n) (x : Fin n → ℝ)
+    (hx : ∀ i, 0 ≤ x i) (hxt : 0 < total x) :
+    fairness x ∈ Set.Icc (0 : ℝ) 1 := by
+  unfold fairness
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hQpos : 0 < ∑ i, (x i) ^ 2 := sq_sum_pos x hx hxt
+  have hden : 0 < (n : ℝ) * ∑ i, (x i) ^ 2 := mul_pos hnR hQpos
+  constructor
+  · exact div_nonneg (sq_nonneg _) (le_of_lt hden)
+  · rw [div_le_one hden]
+    exact sq_sum_le_mul_sum_sq x
 
 private theorem total_scale {n : ℕ} (b : ℝ) (x : Fin n → ℝ) :
     total (fun i => b * x i) = b * total x := by
@@ -222,10 +216,7 @@ theorem aimd_fairness_mono_step {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
       rw [Finset.sum_add_distrib]
       simp [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     have hQ' := sum_sq_shift x a
-    have hcs : (∑ i, x i) ^ 2 ≤ (n : ℝ) * ∑ i, (x i) ^ 2 := by
-      have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := x)
-      simp only [Finset.card_univ, Fintype.card_fin] at h
-      simpa using h
+    have hcs : (∑ i, x i) ^ 2 ≤ (n : ℝ) * ∑ i, (x i) ^ 2 := sq_sum_le_mul_sum_sq x
     rw [div_le_div_iff₀ hden hden', hS', hQ']
     have hD : (0 : ℝ) ≤ (n : ℝ) * (∑ i, (x i) ^ 2) - (∑ i, x i) ^ 2 := by
       linarith
@@ -364,94 +355,6 @@ private theorem upper_step {n : ℕ} {a b goal : ℝ} (hb1 : b < 1)
   · have hle : total x ≤ goal := le_of_not_gt hov
     linarith
 
-/-- Eventual confinement of the AIMD total load: a derived precise form
-of the oscillation-around-the-goal claim (Chiu--Jain abstract and
-Section 2), not a verbatim theorem of the paper. For `n > 0` users,
-additive increase `a > 0`, decrease factor `0 < b < 1`, goal `goal > 0`
-and a nonnegative initial load vector `x0` with positive total, the
-total eventually stays in `[b * goal, goal + n * a]`. -/
-theorem aimd_eventual_confined {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
-    (ha : 0 < a) (hb0 : 0 < b) (hb1 : b < 1) (hg : 0 < goal)
-    (x0 : Fin n → ℝ) (hx0 : ∀ i, 0 ≤ x0 i) (hxt : 0 < total x0) :
-    ∃ T : ℕ, ∀ t : ℕ, T ≤ t →
-      b * goal ≤ total ((aimdStep a b goal)^[t] x0) ∧
-      total ((aimdStep a b goal)^[t] x0) ≤ goal + (n : ℝ) * a := by
-  have _hx0 := hx0
-  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
-  have hc : (0 : ℝ) < (n : ℝ) * a := mul_pos hnR ha
-  have hna : (0 : ℝ) ≤ (n : ℝ) * a := le_of_lt hc
-  have hgoal_le : goal ≤ goal + (n : ℝ) * a := le_add_of_nonneg_right hna
-  have hbgoal : b * goal < goal := by
-    have h := mul_lt_mul_of_pos_right hb1 hg
-    simpa using h
-  obtain ⟨k, hk⟩ := exists_nat_gt ((b * goal - total x0) / ((n : ℝ) * a))
-  have hk' : b * goal ≤ total x0 + (k : ℝ) * ((n : ℝ) * a) := by
-    have h1 : (b * goal - total x0) / ((n : ℝ) * a) < (k : ℝ) := hk
-    have h2 : (b * goal - total x0) < (k : ℝ) * ((n : ℝ) * a) :=
-      (div_lt_iff₀ hc).mp h1
-    linarith
-  have hex_low : ∃ T, b * goal ≤ total ((aimdStep a b goal)^[T] x0) := by
-    by_cases hex : ∃ j, j < k ∧ b * goal ≤ total ((aimdStep a b goal)^[j] x0)
-    · obtain ⟨j, _, hj⟩ := hex
-      exact ⟨j, hj⟩
-    · push Not at hex
-      have hall : ∀ j, j < k → total ((aimdStep a b goal)^[0 + j] x0) ≤ goal := by
-        intro j hj
-        have hlt := hex j hj
-        have e : (0 : ℕ) + j = j := Nat.zero_add j
-        rw [e]
-        exact le_of_lt (lt_trans hlt hbgoal)
-      have hrun := total_increase_run (x0 := x0) (N := 0) (k := k) hall
-      simp only [Nat.zero_add, Function.iterate_zero_apply] at hrun
-      rw [← hrun] at hk'
-      exact ⟨k, hk'⟩
-  have hxdiv : (0 : ℝ) < goal / total x0 := div_pos hg hxt
-  obtain ⟨t, ht⟩ := exists_pow_lt_of_lt_one hxdiv hb1
-  have ht' : b ^ t * total x0 ≤ goal := by
-    have hlt : b ^ t * total x0 < goal := (lt_div_iff₀ hxt).mp ht
-    exact le_of_lt hlt
-  have hex_up : ∃ T, total ((aimdStep a b goal)^[T] x0) ≤ goal + (n : ℝ) * a := by
-    by_cases hex : ∃ j, j < t ∧ total ((aimdStep a b goal)^[j] x0) ≤ goal
-    · obtain ⟨j, _, hj⟩ := hex
-      exact ⟨j, le_trans hj hgoal_le⟩
-    · push Not at hex
-      have hall : ∀ j, j < t → goal < total ((aimdStep a b goal)^[0 + j] x0) := by
-        intro j hj
-        have hgt := hex j hj
-        have e : (0 : ℕ) + j = j := Nat.zero_add j
-        rw [e]
-        exact hgt
-      have hrun := total_decrease_run (x0 := x0) (N := 0) (k := t) hall
-      simp only [Nat.zero_add, Function.iterate_zero_apply] at hrun
-      rw [← hrun] at ht'
-      exact ⟨t, le_trans ht' hgoal_le⟩
-  obtain ⟨T1, hT1⟩ := hex_low
-  obtain ⟨T2, hT2⟩ := hex_up
-  have hlow : ∀ t, T1 ≤ t → b * goal ≤ total ((aimdStep a b goal)^[t] x0) := by
-    intro t ht
-    induction t, ht using Nat.le_induction with
-    | base => exact hT1
-    | succ t ht ih =>
-      have hstep : (aimdStep a b goal)^[t + 1] x0
-          = aimdStep a b goal ((aimdStep a b goal)^[t] x0) := by
-        rw [Function.iterate_succ_apply']
-      rw [hstep]
-      exact lower_step ha hb0 _ ih
-  have hup : ∀ t, T2 ≤ t → total ((aimdStep a b goal)^[t] x0) ≤ goal + (n : ℝ) * a := by
-    intro t ht
-    induction t, ht using Nat.le_induction with
-    | base => exact hT2
-    | succ t ht ih =>
-      have hstep : (aimdStep a b goal)^[t + 1] x0
-          = aimdStep a b goal ((aimdStep a b goal)^[t] x0) := by
-        rw [Function.iterate_succ_apply']
-      rw [hstep]
-      have hpos : 0 ≤ total ((aimdStep a b goal)^[t] x0) :=
-        le_of_lt (aimd_orbit_total_pos ha hb0 x0 hxt t)
-      exact upper_step hb1 _ hpos ih
-  exact ⟨max T1 T2, fun t ht => ⟨hlow t (le_trans (Nat.le_max_left _ _) ht),
-    hup t (le_trans (Nat.le_max_right _ _) ht)⟩⟩
-
 /-- For `n > 0` users, additive increase `a > 0`, decrease factor `0 < b < 1`, goal `goal > 0`
 and a nonnegative initial load vector `x0` with positive total, overload steps recur infinitely
 often along the AIMD orbit (derived precise oscillation claim; see `aimd_eventual_confined`). -/
@@ -518,6 +421,60 @@ theorem aimd_nonoverload_frequently {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
     have hrun := total_decrease_run (x0 := x0) (N := N) (k := k) hall
     rw [← hrun] at hk'
     exact ⟨N + k, Nat.le_add_right N k, hk'⟩
+
+/-- Eventual confinement of the AIMD total load: a derived precise form
+of the oscillation-around-the-goal claim (Chiu--Jain abstract and
+Section 2), not a verbatim theorem of the paper. For `n > 0` users,
+additive increase `a > 0`, decrease factor `0 < b < 1`, goal `goal > 0`
+and a nonnegative initial load vector `x0` with positive total, the
+total eventually stays in `[b * goal, goal + n * a]`. -/
+theorem aimd_eventual_confined {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
+    (ha : 0 < a) (hb0 : 0 < b) (hb1 : b < 1) (hg : 0 < goal)
+    (x0 : Fin n → ℝ) (hx0 : ∀ i, 0 ≤ x0 i) (hxt : 0 < total x0) :
+    ∃ T : ℕ, ∀ t : ℕ, T ≤ t →
+      b * goal ≤ total ((aimdStep a b goal)^[t] x0) ∧
+      total ((aimdStep a b goal)^[t] x0) ≤ goal + (n : ℝ) * a := by
+  have hnR : (0 : ℝ) < (n : ℝ) := by exact_mod_cast hn
+  have hc : (0 : ℝ) < (n : ℝ) * a := mul_pos hnR ha
+  have hna : (0 : ℝ) ≤ (n : ℝ) * a := le_of_lt hc
+  have hgoal_le : goal ≤ goal + (n : ℝ) * a := le_add_of_nonneg_right hna
+  have hbgoal : b * goal < goal := by
+    have h := mul_lt_mul_of_pos_right hb1 hg
+    simpa using h
+  have hex_low : ∃ T, b * goal ≤ total ((aimdStep a b goal)^[T] x0) := by
+    obtain ⟨T, -, hT⟩ :=
+      frequently_atTop.mp (aimd_overload_frequently hn ha hb0 hb1 hg x0 hx0 hxt) 0
+    exact ⟨T, (lt_trans hbgoal hT).le⟩
+  have hex_up : ∃ T, total ((aimdStep a b goal)^[T] x0) ≤ goal + (n : ℝ) * a := by
+    obtain ⟨T, -, hT⟩ :=
+      frequently_atTop.mp (aimd_nonoverload_frequently hn ha hb0 hb1 hg x0 hx0 hxt) 0
+    exact ⟨T, le_trans hT hgoal_le⟩
+  obtain ⟨T1, hT1⟩ := hex_low
+  obtain ⟨T2, hT2⟩ := hex_up
+  have hlow : ∀ t, T1 ≤ t → b * goal ≤ total ((aimdStep a b goal)^[t] x0) := by
+    intro t ht
+    induction t, ht using Nat.le_induction with
+    | base => exact hT1
+    | succ t ht ih =>
+      have hstep : (aimdStep a b goal)^[t + 1] x0
+          = aimdStep a b goal ((aimdStep a b goal)^[t] x0) := by
+        rw [Function.iterate_succ_apply']
+      rw [hstep]
+      exact lower_step ha hb0 _ ih
+  have hup : ∀ t, T2 ≤ t → total ((aimdStep a b goal)^[t] x0) ≤ goal + (n : ℝ) * a := by
+    intro t ht
+    induction t, ht using Nat.le_induction with
+    | base => exact hT2
+    | succ t ht ih =>
+      have hstep : (aimdStep a b goal)^[t + 1] x0
+          = aimdStep a b goal ((aimdStep a b goal)^[t] x0) := by
+        rw [Function.iterate_succ_apply']
+      rw [hstep]
+      have hpos : 0 ≤ total ((aimdStep a b goal)^[t] x0) :=
+        le_of_lt (aimd_orbit_total_pos ha hb0 x0 hxt t)
+      exact upper_step hb1 _ hpos ih
+  exact ⟨max T1 T2, fun t ht => ⟨hlow t (le_trans (Nat.le_max_left _ _) ht),
+    hup t (le_trans (Nat.le_max_right _ _) ht)⟩⟩
 
 private theorem diff_step {n : ℕ} (a b goal : ℝ) (x : Fin n → ℝ) (i j : Fin n) :
     (aimdStep a b goal x) i - (aimdStep a b goal x) j
@@ -707,10 +664,8 @@ theorem aimd_fairness_tendsto_one {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
     exact ⟨T, fun t ht => by
       have hlow := (hT t ht).1
       have hsq_le : ((∑ i, ((aimdStep a b goal)^[t] x0) i)) ^ 2
-          ≤ (n : ℝ) * ∑ i, (((aimdStep a b goal)^[t] x0) i) ^ 2 := by
-        have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := (aimdStep a b goal)^[t] x0)
-        simp only [Finset.card_univ, Fintype.card_fin] at h
-        simpa using h
+          ≤ (n : ℝ) * ∑ i, (((aimdStep a b goal)^[t] x0) i) ^ 2 :=
+        sq_sum_le_mul_sum_sq ((aimdStep a b goal)^[t] x0)
       have hpow : (b * goal) ^ 2 ≤ ((∑ i, ((aimdStep a b goal)^[t] x0) i)) ^ 2 := by
         have hSt : total ((aimdStep a b goal)^[t] x0) = ∑ i, ((aimdStep a b goal)^[t] x0) i := rfl
         rw [← hSt]
@@ -719,11 +674,7 @@ theorem aimd_fairness_tendsto_one {n : ℕ} (hn : 0 < n) {a b goal : ℝ}
   have hDnonneg : ∀ t : ℕ, 0 ≤ (n : ℝ) * (∑ i, (((aimdStep a b goal)^[t] x0) i) ^ 2)
       - (∑ i, ((aimdStep a b goal)^[t] x0) i) ^ 2 := by
     intro t
-    have h := sq_sum_le_card_mul_sum_sq (s := Finset.univ) (f := (aimdStep a b goal)^[t] x0)
-    simp only [Finset.card_univ, Fintype.card_fin] at h
-    have h' : (∑ i, ((aimdStep a b goal)^[t] x0) i) ^ 2
-        ≤ (n : ℝ) * ∑ i, (((aimdStep a b goal)^[t] x0) i) ^ 2 := by
-      simpa using h
+    have h := sq_sum_le_mul_sum_sq ((aimdStep a b goal)^[t] x0)
     linarith
   have hQpos : ∀ t : ℕ, 0 < (n : ℝ) * ∑ i, (((aimdStep a b goal)^[t] x0) i) ^ 2 := by
     intro t

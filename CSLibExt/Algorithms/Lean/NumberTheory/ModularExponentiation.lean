@@ -159,36 +159,31 @@ with $n > 0$, including $b = 0$, the value $r$ returned by modular exponentiatio
 exponent $b$ and modulus $n$ satisfies $r \bmod n = a^b \bmod n$. -/
 theorem modularExponentiation_ret_mod (a b n : Nat) (_hn : 0 < n) :
     (modularExponentiation a b n).ret % n = a ^ b % n := by
-  induction b using Nat.strongRecOn with
-  | ind b ih =>
-      by_cases hzero : b = 0
-      · subst b
-        simp
-      · have hb : 0 < b := Nat.zero_lt_of_ne_zero hzero
-        by_cases heven : b % 2 = 0
-        · have hhalf : b / 2 < b := Nat.div_lt_self hb (by decide)
-          have hdecomp : (b / 2) * 2 = b := by
-            have h := Nat.div_add_mod b 2
-            omega
-          have hpow : a ^ (b / 2) * a ^ (b / 2) = a ^ b := by
-            calc
-              a ^ (b / 2) * a ^ (b / 2) = (a ^ (b / 2)) ^ 2 :=
-                (Nat.pow_two _).symm
-              _ = a ^ ((b / 2) * 2) := (Nat.pow_mul a (b / 2) 2).symm
-              _ = a ^ b := by rw [hdecomp]
-          rw [modularExponentiation_ret_even a b n hb heven]
-          rw [Nat.mod_mod, Nat.mul_mod, ih (b / 2) hhalf]
-          rw [← Nat.mul_mod, hpow]
-        · have hsub : b - 1 < b := Nat.sub_lt hb (by decide)
-          have hdecomp : 1 + (b - 1) = b := by omega
-          have hpow : a * a ^ (b - 1) = a ^ b := by
-            calc
-              a * a ^ (b - 1) = a ^ 1 * a ^ (b - 1) := by simp
-              _ = a ^ (1 + (b - 1)) := (Nat.pow_add a 1 (b - 1)).symm
-              _ = a ^ b := by rw [hdecomp]
-          rw [modularExponentiation_ret_odd a b n heven]
-          rw [Nat.mod_mod, Nat.mul_mod, ih (b - 1) hsub]
-          rw [← Nat.mul_mod, hpow]
+  induction b using modularExponentiation.induct with
+  | case1 => simp
+  | case2 b hzero heven ih =>
+      have hdecomp : (b / 2) * 2 = b := by
+        have h := Nat.div_add_mod b 2
+        omega
+      have hpow : a ^ (b / 2) * a ^ (b / 2) = a ^ b := by
+        calc
+          a ^ (b / 2) * a ^ (b / 2) = (a ^ (b / 2)) ^ 2 :=
+            (Nat.pow_two _).symm
+          _ = a ^ ((b / 2) * 2) := (Nat.pow_mul a (b / 2) 2).symm
+          _ = a ^ b := by rw [hdecomp]
+      rw [modularExponentiation_ret_even a b n (Nat.zero_lt_of_ne_zero hzero) heven]
+      rw [Nat.mod_mod, Nat.mul_mod, ih]
+      rw [← Nat.mul_mod, hpow]
+  | case3 b _hzero hodd ih =>
+      have hdecomp : 1 + (b - 1) = b := by omega
+      have hpow : a * a ^ (b - 1) = a ^ b := by
+        calc
+          a * a ^ (b - 1) = a ^ 1 * a ^ (b - 1) := by simp
+          _ = a ^ (1 + (b - 1)) := (Nat.pow_add a 1 (b - 1)).symm
+          _ = a ^ b := by rw [hdecomp]
+      rw [modularExponentiation_ret_odd a b n hodd]
+      rw [Nat.mod_mod, Nat.mul_mod, ih]
+      rw [← Nat.mul_mod, hpow]
 
 /-- **Modular exponentiation with a reduced base.** For natural numbers $a$, $b$, $n$ with
 $n > 0$, the value $r$ returned by modular exponentiation on base $a$, exponent $b$ and
@@ -295,19 +290,15 @@ private theorem recursiveChildCalls_odd (b : Nat) (hodd : b % 2 ≠ 0) :
 /-- The accumulated time is exactly the number of recursive child calls. -/
 private theorem modularExponentiation_time_eq_recursiveChildCalls (a b n : Nat) :
     (modularExponentiation a b n).time = recursiveChildCalls b := by
-  induction b using Nat.strongRecOn with
-  | ind b ih =>
-      by_cases hzero : b = 0
-      · subst b
-        simp
-      · have hb : 0 < b := Nat.zero_lt_of_ne_zero hzero
-        by_cases heven : b % 2 = 0
-        · have hhalf : b / 2 < b := Nat.div_lt_self hb (by decide)
-          rw [modularExponentiation_time_even a b n hb heven]
-          rw [recursiveChildCalls_even b hb heven, ih (b / 2) hhalf]
-        · have hsub : b - 1 < b := Nat.sub_lt hb (by decide)
-          rw [modularExponentiation_time_odd a b n heven]
-          rw [recursiveChildCalls_odd b heven, ih (b - 1) hsub]
+  induction b using modularExponentiation.induct with
+  | case1 => simp
+  | case2 b hzero heven ih =>
+      have hb : 0 < b := Nat.zero_lt_of_ne_zero hzero
+      rw [modularExponentiation_time_even a b n hb heven]
+      rw [recursiveChildCalls_even b hb heven, ih]
+  | case3 b _hzero hodd ih =>
+      rw [modularExponentiation_time_odd a b n hodd]
+      rw [recursiveChildCalls_odd b hodd, ih]
 
 /-- **The multiplication count depends only on the exponent.** For all natural numbers $a$, $a'$,
 $b$, $n$ and $n'$, modular exponentiation performs the same number of multiplications with base

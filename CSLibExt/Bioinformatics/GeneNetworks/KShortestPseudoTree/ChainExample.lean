@@ -307,16 +307,18 @@ private theorem pathLength_append {d : ℕ → ℕ → ℝ} {l₁ l₂ : List �
   rw [List.append_assoc, List.singleton_append, pathLength_append_cons, pathLength_cons_cons]
   ring
 
+/-- The length `dR q a b` is `0` when `(a, b)` is neither an exit `1 ≤ a ≤ q`, `b = q + 1` nor a
+return `a = 2 * q`, `1 ≤ b ≤ q`. -/
+private theorem dR_eq_zero {q a b : ℕ} (h1 : ¬ (1 ≤ a ∧ a ≤ q ∧ b = q + 1))
+    (h2 : ¬ (a = 2 * q ∧ 1 ≤ b ∧ b ≤ q)) : dR q a b = 0 := by
+  simp [dR, lenN, h1, h2]
+
 private theorem pathLength_desc {q hi lo : ℕ} (hhi : hi ≤ q) :
     pathLength (dR q) (desc hi lo) = 0 := by
   refine pathLength_eq_zero ((isChain_desc hi lo).imp_of_mem_imp fun a b ha hb hab => ?_)
   have := mem_desc.mp ha
   have := mem_desc.mp hb
-  simp only [dR, lenN]
-  split_ifs with h1 h2
-  · exact absurd h1 (by omega)
-  · exact absurd h2 (by omega)
-  · simp
+  exact dR_eq_zero (by omega) (by omega)
 
 private theorem pathLength_range' (q l : ℕ) :
     pathLength (dR q) (List.range' (q + 1) l) = 0 := by
@@ -324,21 +326,14 @@ private theorem pathLength_range' (q l : ℕ) :
     fun a b ha hb hab => ?_)
   have := List.mem_range'_1.mp ha
   have := List.mem_range'_1.mp hb
-  simp only [dR, lenN]
-  split_ifs with h1 h2
-  · exact absurd h1 (by omega)
-  · exact absurd h2 (by omega)
-  · simp
+  exact dR_eq_zero (by omega) (by omega)
 
 private theorem pathLength_C {q m : ℕ} (hq : 1 ≤ q) : pathLength (dR q) (C q m) = 0 := by
   by_cases hmq : m ≤ q
   · rw [C, show (0 :: desc q m) = [0] ++ desc q m from rfl,
       pathLength_append (x := 0) (y := q) rfl (head?_desc hmq), pathLength_desc le_rfl]
-    simp only [pathLength_singleton, dR, lenN]
-    split_ifs with h1 h2
-    · exact absurd h1 (by omega)
-    · exact absurd h2 (by omega)
-    · simp
+    rw [pathLength_singleton, dR_eq_zero (by omega) (by omega)]
+    simp
   · rw [C, desc_eq_nil (by omega)]
     rfl
 
