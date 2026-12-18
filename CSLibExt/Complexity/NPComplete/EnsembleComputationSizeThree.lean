@@ -48,15 +48,12 @@ open EnsembleComputation (EnsembleComputationInstance ensembleComputationDec)
 
 /-! ### Counting the entries of a member -/
 
--- The number of blocks closed so far, once one more closes, capped at four.
-private def bump (k : Fin 5) : Fin 5 := ⟨min (k.val + 1) 4, by omega⟩
-
 -- One step of the count of the self-delimiting blocks of a bit string: the state records whether
 -- a payload bit is due, and how many blocks have closed, capped at four.
 private def countStep : Bool × Fin 5 → Bool → (Bool × Fin 5) × List Bool
   | (true, k), _ => ((false, k), [])
   | (false, k), true => ((true, k), [])
-  | (false, k), false => ((false, bump k), [])
+  | (false, k), false => ((false, Fin.clamp (k.val + 1) 4), [])
 
 -- At the end of the bit string, nothing when at most three blocks closed, and one bit otherwise.
 private def countFinish (q : Bool × Fin 5) : List Bool :=
@@ -64,7 +61,7 @@ private def countFinish (q : Bool × Fin 5) : List Bool :=
 
 private theorem scan_count_delimit (p r : List Bool) (k : Fin 5) :
     scan countStep countFinish (false, k) (delimit p ++ r) =
-      scan countStep countFinish (false, bump k) r := by
+      scan countStep countFinish (false, Fin.clamp (k.val + 1) 4) r := by
   induction p with
   | nil => rfl
   | cons b p ih => simpa [delimit, scan, countStep] using ih
@@ -75,15 +72,15 @@ private theorem scan_count_frames (ps : List (List Bool)) (k : Fin 5) :
   induction ps generalizing k with
   | nil => simp [scan, countFinish]
   | cons p ps ih =>
-    have h : (bump k).val + ps.length ≤ 3 ↔ k.val + (ps.length + 1) ≤ 3 := by
-      change min (k.val + 1) 4 + ps.length ≤ 3 ↔ _
+    have h : (Fin.clamp (k.val + 1) 4).val + ps.length ≤ 3 ↔ k.val + (ps.length + 1) ≤ 3 := by
+      rw [Fin.coe_clamp]
       omega
     rw [List.map_cons, List.flatten_cons, scan_count_delimit, ih, List.length_cons]
     exact if_congr h rfl rfl
 
 /-! ### The check on the sizes of the members -/
 
--- One step of the test that a bit string has no bit `true`.
+-- The test that a bit string has no bit `true`: one step, and the output at the end.
 private def okStep (s b : Bool) : Bool × List Bool := (s && !b, [])
 
 private def okFinish (s : Bool) : List Bool := [s]
@@ -136,9 +133,7 @@ private theorem all_members {bs : List (List Bool)} {C : List (List ℕ)}
         obtain rfl : C = c :: cs := by simpa [hb, hbs] using h.symm
         obtain ⟨qs, rfl, hlen⟩ := entries_of_decode hb
         rw [List.map_cons, List.flatten_cons, List.all_append, ih hbs, scan_count_frames]
-        by_cases hq : qs.length ≤ 3
-        · simp [hq, delimit, ← hlen]
-        · simp [hq, delimit, ← hlen]
+        by_cases hq : qs.length ≤ 3 <;> simp [hq, delimit, ← hlen]
 
 -- On an encoded instance, the check says whether every member of the collection has at most three
 -- elements.
