@@ -1,4 +1,3 @@
 # Round-down fixes format members
 
-Under valid precision and exponent bounds,
-rounding down a representable value returns it unchanged.
+For `1 ≤ p`, rounding down any representable value `y` (`IsFloatIn p qmin qmax y`, whose witnessing exponent implies `qmin ≤ qmax`) returns `y` unchanged.
