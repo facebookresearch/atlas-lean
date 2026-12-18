@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Crypto.Framework.ProbabilisticOracleProgram
 public import Mathlib.Algebra.Order.BigOperators.Expect
+import CSLibExt.Privacy.HypothesisTesting
 
 /-!
 # Fixing the private coins of a probabilistic oracle program
@@ -67,7 +68,10 @@ $$\Pr[E \text{ with } A] = \frac{1}{|\Omega|} \sum_{\omega \in \Omega}
 
 Source: derived here, after [S. Arora and B. Barak, *Computational Complexity: A Modern
 Approach*, web draft of 8 January 2007 (§16.2, p. 16.9, the averaging principle; Appendix A.3.2,
-Lemma A.7, p. A.6)][arora2007complexity]. -/
+Lemma A.7, p. A.6)][arora2007complexity]. At §16.2 the source states the averaging principle for
+an event determined by two independent random quantities; the existence claim above is its case
+for one run of the program, with the coin value as the first quantity and the rest of the run's
+randomness as the second. -/
 theorem runProbabilisticOracle_coin_fixing [Fintype Ω] [Nonempty Ω] (A : Ω → P.FreeM X)
     (h : (s : σ) → (q : P.A) → PMF (P.B q × σ)) (μ₀ : PMF σ) (E : Set (X × σ)) :
     let pr : (WithSample (coinFam (uniformOfFintype Ω)) P).FreeM X → ℝ :=
@@ -75,15 +79,12 @@ theorem runProbabilisticOracle_coin_fixing [Fintype Ω] [Nonempty Ω] (A : Ω �
     (∃ ω, pr (sampleThen PUnit.unit fun ω' => embed (A ω')) ≤ pr (embed (A ω))) ∧
       pr (sampleThen PUnit.unit fun ω => embed (A ω)) = 𝔼 ω, pr (embed (A ω)) := by
   intro pr
-  -- A probability mass function gives every set an outer measure of at most one.
-  have hfin (p : PMF (X × σ)) : p.toOuterMeasure E ≠ ⊤ :=
-    ne_top_of_le_ne_top ENNReal.one_ne_top ((p.toOuterMeasure.mono (Set.subset_univ E)).trans_eq
-      ((PMF.toOuterMeasure_apply_eq_one_iff p _).2 (Set.subset_univ _)))
   have havg : pr (sampleThen PUnit.unit fun ω => embed (A ω)) = 𝔼 ω, pr (embed (A ω)) := by
     change ((μ₀.bind fun s => (uniformOfFintype Ω).bind fun ω =>
         runProbabilisticOracle h (embed (A ω)) s).toOuterMeasure E).toReal = _
     rw [PMF.bind_comm, PMF.toOuterMeasure_bind_apply, tsum_fintype,
-      ENNReal.toReal_sum fun ω _ => ENNReal.mul_ne_top (PMF.apply_ne_top _ _) (hfin _),
+      ENNReal.toReal_sum fun ω _ => ENNReal.mul_ne_top (PMF.apply_ne_top _ _)
+        (CSLibExt.Privacy.HypothesisTesting.toOuterMeasure_ne_top _ _ E),
       Fintype.expect_eq_sum_div_card, Finset.sum_div]
     refine Finset.sum_congr rfl fun ω _ => ?_
     rw [uniformOfFintype_apply, ENNReal.toReal_mul, ENNReal.toReal_inv, ENNReal.toReal_natCast,
