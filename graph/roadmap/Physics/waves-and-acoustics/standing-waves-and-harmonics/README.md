@@ -7,6 +7,7 @@ Normal modes of bounded waves and the harmonic content of periodic and nonlinear
 - [Normal modes of a string with fixed ends](normal-modes-of-a-string-with-fixed-ends.md)
 - [Diagonal boundary modes on a right triangular membrane](diagonal-boundary-modes-on-a-right-triangular-membrane.md)
 - [Uniform harmonic forcing of a fixed string](uniform-harmonic-forcing/README.md)
+- [Four-length continuation for mixed string end conditions](four-length-continuation-for-mixed-string-end-conditions.md)
 - [Quadratic Response Lines](quadratic-response-lines.md)
 - [Quadratic Response Spectrum](quadratic-response-spectrum.md)
 - [Two harmonic drives of a standing wave mode](two-harmonic-drives-of-a-standing-wave-mode/README.md)
