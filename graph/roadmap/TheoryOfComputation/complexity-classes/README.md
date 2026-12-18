@@ -21,6 +21,7 @@ Definitions of time and space complexity on machine models (P, NP, PSPACE, EXP, 
 - [Ladner's theorem: NP-intermediate languages exist](ladner.md)
 - [Savitch's theorem: NPSPACE = PSPACE](savitch.md)
 - [Acceptance within a storage bound](acceptance-within-a-storage-bound.md)
+- [Savitch's decision procedure for measurable storage bounds](savitch-measurable-storage-decision.md)
 - [Savitch's quadratic storage simulation](savitch-quadratic-storage-simulation.md)
 
 - [Search problems and TFNP](total-search-problems/README.md)

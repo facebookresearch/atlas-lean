@@ -5,21 +5,18 @@ If a nondeterministic Turing machine accepts a language over a finite alphabet w
 
 The storage condition requires one bounded accepting computation per member, not a bound on rejecting computations.
 
-## Remarks
-
-The source's claims beyond the statement above. For measurable $L$, the simulating machine marks off its registers in advance, works within storage a constant times $L(n)^2$, and its back-tracking step rejects once every register holds its largest value (pp. 180–181, steps D0 to D3).
-
 ## Depends on
 
 - [Acceptance within a storage bound](acceptance-within-a-storage-bound.md)
 
 ## Proof depends on
 
+- [Savitch's decision procedure for measurable storage bounds](savitch-measurable-storage-decision.md)
 - [The Savitch predicate decides bounded reachability](containments-between-time-and-space-classes/savitch-s-midpoint-recursion-for-bounded-reachab/reach-in-iff-relates-within-steps.md)
 
 ## Expansion
 
-Give the storage accounting for the bounded configuration search and the simulation when the bound is not measurable.
+Give the simulation when the storage bound is not measurable.
 
 ## Sources
 

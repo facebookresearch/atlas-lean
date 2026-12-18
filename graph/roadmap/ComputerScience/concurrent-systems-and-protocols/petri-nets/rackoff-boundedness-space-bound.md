@@ -12,7 +12,7 @@ Here $n$ is the size of the input: the sum of the binary lengths of the componen
 ## Proof depends on
 
 - [Rackoff's length bound for self-covering paths](rackoff-self-covering-path-length.md)
-- [Savitch's quadratic storage simulation](../../../TheoryOfComputation/complexity-classes/savitch-quadratic-storage-simulation.md)
+- [Savitch's decision procedure for measurable storage bounds](../../../TheoryOfComputation/complexity-classes/savitch-measurable-storage-decision.md)
 
 ## Sources
 
