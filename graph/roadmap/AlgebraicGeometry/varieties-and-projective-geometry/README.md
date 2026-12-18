@@ -10,6 +10,7 @@ Classical algebraic geometry of affine and projective varieties: hypersurfaces a
 - [Grassmannians and flag varieties](grassmannians-and-flag-varieties/README.md)
 - [Tangent spaces and singularities](tangent-spaces-and-singularities/README.md)
 - [Fields of definition of algebraic sets](fields-of-definition-of-algebraic-sets/README.md)
+- [Generic properties of polynomials](generic-properties-of-polynomials/README.md)
 - [Line arrangements in the projective plane](line-arrangements-in-the-projective-plane/README.md)
 - [Regular functions on algebraic sets](regular-functions-on-algebraic-sets/README.md)
 - [Topological reconstruction of varieties](topological-reconstruction-of-varieties/README.md)

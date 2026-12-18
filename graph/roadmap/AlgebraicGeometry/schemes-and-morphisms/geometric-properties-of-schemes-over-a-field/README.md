@@ -11,3 +11,4 @@
 - [Irreducible components under algebraic base field extensions](image-fst-mem-irreducible-components-of.md)
 - [Irreducible component through a point from the algebraic closure](exists-unique-mem-irreducible-components.md)
 - [An affine scheme geometrically reduced over a field has a geometrically reduced ring](is-geometrically-reduced-of-geometricall.md)
+- [A connected scheme over a separably closed field is geometrically connected](connected-scheme-over-separably-closed-field.md)
