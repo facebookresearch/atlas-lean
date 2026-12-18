@@ -25,13 +25,14 @@ Beyond the continuous linear-reservoir solution, Clark's method supplies a respo
 [unit-hydrograph convolution](../unit-hydrograph/discrete-convolution.md). For a pool whose
 stage determines the discharge, see [level-pool routing](../level-pool-routing/level-pool-routing.md)
 and its [continuity equation](../level-pool-routing/level-pool-routing-continuity.md).
-The models below distinguish inflow timing, losses at the water surface, storage for
-repeating supply and demand, and decisions made jointly for two reservoirs.
+The pages below separate sizing a reservoir for two cycles from finding a starting volume
+that repeats. The space rule instead concerns how several reservoirs share demand.
 
 - [Attenuation step for Clark's unit hydrograph](clark-attenuation-step.md)
 - [Reservoir water balance with precipitation and evaporation](reservoir-balance-with-evaporation.md)
 - [Active storage capacity for two copies of a flow record](two-cycle-active-storage.md)
-- [Coordinated discharge from Jackson Lake and Palisades](jackson-lake-palisades-discharge.md)
+- [Periodic storage in a spill-capped reservoir](periodic-spill-capped-storage.md)
+- [Space rule for parallel supply reservoirs](parallel-reservoir-space-rule.md)
 
 ## Sources
 
