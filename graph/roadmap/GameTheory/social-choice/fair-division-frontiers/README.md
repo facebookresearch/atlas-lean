@@ -16,3 +16,4 @@
 - [Top-trading envy cycle](top-trading-cycle.md)
 - [The allocation swapped along a top-trading envy cycle](swapped.md)
 - [Top-trading envy-cycle elimination, one step](step.md)
+- [Cake cutting and fair allocation theorems](cake-cutting-and-fair-allocation/README.md)

@@ -1,0 +1,25 @@
+# Welfare, inequality and population ethics
+
+Flagship mathematical results and companion definitions in welfare, inequality and population ethics.
+
+- [Leximin social welfare ordering](leximin-social-ordering.md)
+- [Generalized Lorenz curve](generalized-lorenz-curve.md)
+- [Critical-level utilitarian ordering](critical-level-utilitarian-order.md)
+- [Hammond equity characterization of leximin](hammond-equity-leximin.md)
+- [Deschamps-Gevers joint characterization](deschamps-gevers-leximin-utilitarian.md)
+- [Roberts' interpersonal comparability theorem](roberts-interpersonal-comparability.md)
+- [Maskin's theorem on utilitarianism](maskin-utilitarianism-theorem.md)
+- [Critical-level utilitarianism characterization](critical-level-utilitarianism.md)
+- [Arrhenius population axiology impossibility](arrhenius-population-impossibility.md)
+- [Egalitarian-equivalent efficient allocations exist](pazner-schmeidler-egalitarian-equivalence.md)
+- [Shorrocks' generalized Lorenz theorem](shorrocks-generalized-lorenz.md)
+- [Shorrocks' additively decomposable inequality measures](shorrocks-decomposable-inequality.md)
+- [Foster-Shorrocks poverty orderings](foster-shorrocks-poverty-orderings.md)
+- [Weymark's generalized Gini indices](weymark-generalized-gini.md)
+- [Kolm's translation-invariant inequality](kolm-translation-invariant-inequality.md)
+- [Mongin's consistent Bayesian aggregation impossibility](mongin-bayesian-aggregation.md)
+- [Hylland-Zeckhauser impossibility of Bayesian group decision](hylland-zeckhauser-bayesian-group.md)
+- [Sen's ordinal poverty index](sen-poverty-index-axioms.md)
+- [Basu-Mitra impossibility for infinite utility streams](basu-mitra-infinite-streams.md)
+- [Svensson's equity among generations](svensson-equity-among-generations.md)
+- [Kaneko-Nakamura Nash social welfare function](kaneko-nakamura-nash-welfare.md)

@@ -1,0 +1,25 @@
+# Voting rules, Condorcet and spatial theorems
+
+Flagship mathematical results and companion definitions in voting rules, condorcet and spatial theorems.
+
+- [Yolk of a spatial majority game](yolk-of-spatial-majority.md)
+- [Banks set of a tournament](banks-set-of-tournament.md)
+- [Positional scoring rule](positional-scoring-rule.md)
+- [Young's axiomatization of scoring rules](young-scoring-rules-axiomatization.md)
+- [Young-Levenglick characterization of Kemeny's rule](young-levenglick-kemeny.md)
+- [Fishburn's characterization of approval voting](fishburn-approval-characterization.md)
+- [Saari's dictionary of voting paradoxes](saari-voting-paradox-dictionary.md)
+- [Balinski-Laraki majority judgment theorem](balinski-laraki-majority-judgment.md)
+- [Austen-Smith-Banks insincerity in Condorcet juries](austen-smith-banks-sincere-jury.md)
+- [Feddersen-Pesendorfer unanimity convicts the innocent](feddersen-pesendorfer-unanimity.md)
+- [Swing voter's curse](feddersen-pesendorfer-swing-voter.md)
+- [McLennan's beneficial strategic aggregation](mclennan-strategic-jury-efficiency.md)
+- [Schofield's generic instability of majority rule](schofield-generic-instability.md)
+- [Banks' sophisticated agenda outcomes](banks-sophisticated-agenda-outcomes.md)
+- [McKelvey's yolk bound on the uncovered set](mckelvey-yolk-uncovered-bound.md)
+- [Greenberg's q-majority core existence](greenberg-q-majority-core.md)
+- [Caplin-Nalebuff mean voter theorem](caplin-nalebuff-mean-voter.md)
+- [Moulin's Condorcet no-show paradox](moulin-no-show-paradox.md)
+- [Bipartisan set of a tournament game](bipartisan-set-tournament-game.md)
+- [Young's Condorcet maximum likelihood theorem](young-kemeny-maximum-likelihood.md)
+- [Gans-Smart single-crossing majority theorem](gans-smart-single-crossing-majority.md)
