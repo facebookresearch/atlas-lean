@@ -11,6 +11,8 @@ and sheaves on general sites are under category theory.
 - [Flat topologies on schemes](flat-topologies-on-schemes/README.md)
 - [The étale site](the-tale-site/README.md)
 - [The étale topologies are subcanonical](the-tale-topologies-are-subcanonical/README.md)
+- [Quotient sheaf of a pre-relation](quotient-sheaf-of-a-pre-relation.md)
+- [A scheme representing a quotient sheaf](representing-a-quotient-sheaf.md)
 - [Étale cohomology](etale-cohomology/README.md)
 - [Pro-étale and ℓ-adic cohomology](l-adic-cohomology/README.md)
 - [Nearby and vanishing cycles](nearby-and-vanishing-cycles/README.md)
