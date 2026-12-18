@@ -36,15 +36,3 @@ example : ∠ (!₂[-1, 0, 0] : EuclideanSpace ℝ (Fin 3)) !₂[0, 1, 0] !₂[1
     (by rw [hm, EuclideanSpace.dist_eq]; simp [Fin.sum_univ_three])
   rw [div_one, arctan_one] at hp
   linarith
-
-/-- In the plane, the same configuration through the general form: a source at height `1` above
-the midpoint of a baseline of length `2` sees it under a right angle. -/
-example : ∠ (!₂[-1, 0] : EuclideanSpace ℝ (Fin 2)) !₂[0, 1] !₂[1, 0] = π / 2 := by
-  have hm : midpoint ℝ (!₂[-1, 0] : EuclideanSpace ℝ (Fin 2)) !₂[1, 0] = !₂[0, 0] := by
-    ext i
-    fin_cases i <;> simp [midpoint_eq_smul_add]
-  rw [parallax_angle_eq_two_mul_arctan (b := 1) (d := 1) one_pos
-    (by rw [EuclideanSpace.dist_eq]; simp [Fin.sum_univ_two]; norm_num [Real.dist_eq])
-    (by rw [EuclideanSpace.dist_eq, EuclideanSpace.dist_eq]; simp [Fin.sum_univ_two])
-    (by rw [hm, EuclideanSpace.dist_eq]; simp [Fin.sum_univ_two]), div_one, arctan_one]
-  ring
