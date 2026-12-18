@@ -46,6 +46,8 @@ $$|d_i(t)| \le |d_i(0)|\, \gamma^t + s \rho_i \left(\frac{1 - \gamma^t}{1 - \gam
 
 - [One generation of recombination multiplies each multi-allelic disequilibrium by $1 - r$](../../linkage-disequilibrium-and-haldane-s-map-functio/linkage-diseq-recombine-2.md)
 - [Positivity of diploid mean fitness](diploid-mean-fitness-pos.md)
+- [Disequilibria sum to zero over the second-locus alleles](../../linkage-disequilibrium-and-haldane-s-map-functio/sum-linkage-diseq-snd.md)
+- [Disequilibria sum to zero over the first-locus alleles](../../linkage-disequilibrium-and-haldane-s-map-functio/sum-linkage-diseq-fst.md)
 
 ## Proof sketch
 
@@ -73,13 +75,15 @@ $\bar W^{-1} p_i (W_i - \bar W) = p_i \sum_j (w_{ij}/\bar W)\, p_j$ of the recur
 $\Delta p_i = -c\, d_i + O(s)$.
 
 For the marginals, sum the recursion over the gametes that carry a given allele, which needs no symmetry of the
-fitnesses. Summed over $i_2$ with $i_1$ fixed, the neutral terms cancel, since
-
-$$\sum_{i_2} \sum_j p_i p_j = p^{(1)}_{i_1} = \sum_{i_2} \sum_j p_{i_1 j_2}\, p_{j_1 i_2},$$
-
-and what remains of $\Delta p^{(1)}_{i_1}$ is a sum of products of two frequencies, each multiplied by a ratio
-$w/\bar W$, so it is $O(s)$. Summed over $i_1$ with $i_2$ fixed, the same holds for $\Delta p^{(2)}_{i_2}$. So
-both allele frequencies change by $O(s)$, which is Nagylaki's (24), and so does their product $q_i$.
+fitnesses. Summed over $i_2$ with $i_1$ fixed, the neutral terms $c\, d_i$ cancel, since the disequilibria of
+$A^{(1)}_{i_1}$ sum to zero over the alleles at the second locus, (19)
+([disequilibria sum to zero over the second-locus alleles](../../linkage-disequilibrium-and-haldane-s-map-functio/sum-linkage-diseq-snd.md)).
+What remains of $\Delta p^{(1)}_{i_1}$, the summed selection terms and remainders, is a sum of products of two
+frequencies, each multiplied by a ratio $w/\bar W$, so it is $O(s)$. Summed over $i_1$ with $i_2$ fixed, the same
+holds for $\Delta p^{(2)}_{i_2}$, since the disequilibria of $A^{(2)}_{i_2}$ sum to zero over the alleles at the
+first locus, (19)
+([disequilibria sum to zero over the first-locus alleles](../../linkage-disequilibrium-and-haldane-s-map-functio/sum-linkage-diseq-fst.md)).
+So both allele frequencies change by $O(s)$, which is Nagylaki's (24), and so does their product $q_i$.
 
 Hence $\Delta d_i = \Delta p_i - \Delta q_i = -c\, d_i + O(s)$, (30)–(32), that is,
 $|d_i' - \gamma\, d_i| \le \rho_i s$ for constants $\rho_i$ as in the statement, which Nagylaki writes as
@@ -106,6 +110,6 @@ smallest recombination frequency between two of the loci, which for two loci is 
   <https://doi.org/10.1093/genetics/134.2.627>, read in the scan of the printed article in PubMed Central,
   <https://pmc.ncbi.nlm.nih.gov/articles/PMC1205503/>: the model, set up for any number of loci and taken here for
   two, with its hypotheses on the fitnesses, the deviations (6) and the recursion (11), p. 629; the allele-frequency
-  recursion (15), the linkage disequilibria (16)–(18), the selection intensity (20), its bounds (21), the order
+  recursion (15), the linkage disequilibria (16)–(19), the selection intensity (20), its bounds (21), the order
   symbols (22) and (24) and the meaning of weak selection, p. 633; the recursion (30)–(35) for the linkage
   disequilibria, p. 634; and the iterate (42) and the bound (43), p. 635.
