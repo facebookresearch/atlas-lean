@@ -139,18 +139,17 @@ noncomputable def acceptance [Fintype J] [DecidableEq J] (C : Circuit (I ⊕ J))
 
 /-- **Finite hardwiring reduction and deterministic pullback.**
 Suppose the source circuit's uniform-coin acceptance is at least $h$ on yes inputs and at most
-$l$ on no inputs. For $0\le l\le p$, $p+\varepsilon<h\le1$ and $\varepsilon>0$, fixing $x$ gives
+$l$ on no inputs. For $l\le p$, $p+\varepsilon<h$ and $\varepsilon>0$, fixing $x$ gives
 a CA instance with mean strictly above $p+\varepsilon$ or at most $p$, respectively. A
 deterministic CA solver correct on these two sets therefore decides the source promise by one
-call. The assumptions $0\le l$, $\varepsilon>0$ and $h\le1$ are not used by the proof; they keep
-the promise in its natural range.
+call. The hypothesis $\varepsilon>0$, the source's positive gap, is not used by the proof.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 2.29 and Theorem 2.30, p. 27; Corollary 2.31, p. 28; here the reduction starts with a
 supplied circuit, not a uniform machine simulation. -/
 theorem reduce [Fintype J] [DecidableEq J] (C : Circuit (I ⊕ J)) (Y N : Set (I → Bool))
     {l h p ε : ℝ}
-    (_hl : 0 ≤ l) (hlp : l ≤ p) (_he : 0 < ε) (hph : p + ε < h) (_hh : h ≤ 1)
+    (hlp : l ≤ p) (_he : 0 < ε) (hph : p + ε < h)
     (hy : ∀ x ∈ Y, h ≤ acceptance C x) (hn : ∀ x ∈ N, acceptance C x ≤ l) :
     (∀ x ∈ Y, p + ε < mu (C.fixInput x)) ∧ (∀ x ∈ N, mu (C.fixInput x) ≤ p) ∧
     ∀ D : Circuit J → Bool, (∀ c, p + ε < mu c → D c = true) → (∀ c, mu c ≤ p → D c = false) →
@@ -207,14 +206,13 @@ private theorem tail {A : Type} [Fintype A] [Nonempty A] (v : A → Bool) {k : �
 On $k>0$ independent uniform input assignments evaluate the circuit once each. Accept when the
 fraction of true outputs exceeds $p+\varepsilon/2$. On either promised side the error fraction is
 at most $\exp(-k\varepsilon^2/2)$, hence at most $1/3$ for $k\varepsilon^2\ge2\ln3$. The promise
-is strict above $p+\varepsilon$ and inclusive below $p$; no answer is required in the gap. The
-assumptions $p\ge0$ and $p+\varepsilon<1$ are not used by the proof.
+is strict above $p+\varepsilon$ and inclusive below $p$; no answer is required in the gap.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 2.29 and Theorem 2.30, p. 27, use sampling for membership; here the finite error bound is
 explicit and does not assert a machine simulation time. -/
 theorem sampler [Fintype I] [DecidableEq I] (C : Circuit I) {p ε : ℝ} (he : 0 < ε)
-    (_hp : 0 ≤ p) (_hgap : p + ε < 1) {k : ℕ} (hk : 0 < k) :
+    {k : ℕ} (hk : 0 < k) :
     let answer (z : Fin k → I → Bool) := decide (k * (p + ε / 2) <
       ((univ.filter fun j ↦ C.eval (z j)).card : ℝ))
     let err (b : Bool) := ((univ.filter fun z ↦ answer z ≠ b).card : ℝ) /
@@ -305,10 +303,10 @@ end Circuit
 
 /-- **Any fixed target gap below one after amplification.**
 At a data input $x$, suppose the source circuit accepts with probability at least $2/3$ or at
-most $1/3$, respectively. For $k>0$ choose a threshold $p\ge\exp(-k/18)$, which may be rational.
+most $1/3$, respectively. For $k>0$ choose a threshold $p\ge\exp(-k/18)$.
 If $2p+\varepsilon<1$, the amplified hardwired circuit maps these cases to strict CA-yes and
-inclusive CA-no. The bound uses no assumption that the promise is exhaustive. The assumption
-$\varepsilon>0$ is not used by the proof.
+inclusive CA-no. The bound uses no assumption that the promise is exhaustive. The hypothesis
+$\varepsilon>0$, the source's positive gap, is not used by the proof.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Theorem 2.30, p. 27, amplifies before fixing input; here an explicit finite repetition bound is
