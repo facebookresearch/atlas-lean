@@ -20,6 +20,7 @@ where $x^\alpha=\prod_{j=1}^d x_j^{\alpha_j}$ and $|x|$ is the Euclidean norm. T
 - [Vanishing of all Gaussian-weighted moments](vanishing-of-all-gaussian-weighted-moments.md)
 - [A complete subspace has an orthogonal projection](../../of-complete-space.md)
 - [Dense factor spans generate a dense completed tensor span](../../hilbert-tensor-products/dense-span-completed-tmul.md)
+- [Completed Tensor Product](../../hilbert-tensor-products/completed-tensor-product.md)
 
 ## Expansion
 
