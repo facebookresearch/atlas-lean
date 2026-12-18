@@ -15,7 +15,7 @@ Then $A$ is contained in the field generated over $\mathbb Q$ by all the $\ell^n
 
 ## Proof depends on
 
-- [Kronecker–Weber theorem](../cyclotomic-fields/subfields-of-cyclotomic-fields/kronecker-weber-theorem.md)
+- [A cyclotomic level supported on the ramified primes](cyclotomic-level-at-ramified-primes.md)
 - [Euler's totient function](../../arithmetic-functions/divisor-totient-functions/euler-totient.md)
 
 ## Sources
