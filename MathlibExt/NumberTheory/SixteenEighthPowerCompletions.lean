@@ -58,9 +58,9 @@ private lemma odd_root {p : ℕ} [hp : Fact p.Prime] (h : p ≠ 2) : ∃ x : ℤ
 /-- **Sixteen is an eighth power at every odd prime, but not at two.**
 For each odd prime $p$, there is a $p$-adic integer whose eighth power is $16$. A real eighth
 root also exists. Neither the rational numbers nor the dyadic field $\mathbb Q_2$ contains
-such a root. Valuations are normalized by $v_2(2)=1$.
+such a root.
 
-Source: posed as an exercise in J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), version 4.03 (2020), Chapter VIII, Exercise 1.3, p. 229. The solution and the dyadic obstruction are derived here. -/
+Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), version 4.03 (2020), Chapter VIII, Exercise 1.3, p. 229 (the clauses for $\mathbb R$, odd $p$ and $\mathbb Q$), with its solution in Appendix B, Solution to Exercise A-11, p. 276 (odd $p$ and $\mathbb R$) (not read; unverified); the clause for $\mathbb Q_2$ is statement (i) of §VIII.2, p. 231 (not read; unverified). The source states the odd-prime clause over $\mathbb Q_p$; the root here lies in $\mathbb Z_p$. The valuation proof that $16$ is not an eighth power in $\mathbb Q_2$, and hence not in $\mathbb Q$, is derived here. -/
 public theorem sixteen_eighth_power_at_odd_primes :
     (∀ (p : ℕ) [Fact p.Prime], p ≠ 2 → ∃ x : ℤ_[p], x ^ 8 = 16) ∧
     (∃ x : ℝ, x ^ 8 = 16) ∧ (¬ ∃ x : ℚ_[2], x ^ 8 = 16) ∧ (¬ ∃ x : ℚ, x ^ 8 = 16) := by
