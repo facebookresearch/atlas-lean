@@ -71,7 +71,7 @@ example [Fact ((2 : ℚ) ≠ 0)] :
     (1 : TwoChartIntegralModel.chartAlgFin ℤ ℚ 2)
     (⟨TwoChartIntegralModel.jChartFin ℤ ℚ 2, 1, pow_one _⟩ : Submonoid.powers _))
   simp only [Subalgebra.coe_mul, RingHom.algebraMap_toAlgebra, AlgHom.toRingHom_eq_coe,
-    AlgHom.coe_toRingHom, TwoChartIntegralModel.coe_chartIncl,
+    AlgHom.coe_toRingHom, Subalgebra.coe_inclusion,
     TwoChartIntegralModel.coe_jChartFin, map_one, Subalgebra.coe_one] at h
   linear_combination h / 2
 
