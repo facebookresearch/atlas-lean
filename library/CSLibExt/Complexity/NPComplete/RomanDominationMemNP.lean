@@ -52,6 +52,12 @@ certificate stays short when `n` is large and most vertices are isolated.
   it to `check`. The two counts are added to `n` and to `K` by `countOnto`, a binary counter that
   goes up by one at each counted frame.
 * `romanDomination_mem_NP`: ROMAN DOMINATION belongs to NP.
+
+The proof is adapted from `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`: the raw
+check and its reading on decoded data, the verifier and the proof that it is polynomial-time, the
+bound on the length of the certificate and the final argument follow that module's private
+`checkRaw_eq`, `verify`, `polyVerify`, `length_encode_pairs_le` and its theorem
+`conjunctiveBooleanQuery_mem_NP`.
 -/
 
 @[expose] public section
@@ -357,11 +363,16 @@ private theorem check_complete {i : RomanDominationInstance} (hw : WellFormed i)
 -- given in binary need the same glue; it is kept private here so that maintainers can fold the
 -- copies into one shared lemma later.
 
+-- The bound of the private `incBits_length` of
+-- `CSLibExt.Complexity.NPComplete.EnsembleComputation.Membership`.
 private theorem length_incBits : ∀ l : List Bool, (incBits l).length ≤ l.length + 1
   | [] => le_rfl
   | true :: r => by simpa [incBits] using length_incBits r
   | false :: r => by simp [incBits]
 
+-- `incBits` as a finite-state scan whose state is the carry, as the private `scan_k` of
+-- `CSLibExt.Complexity.NPComplete.DeterministicMechanismDesignDominantStrategiesHardness` writes
+-- it too.
 private theorem scan_incr_false (l : List Bool) :
     scan (fun (c b : Bool) => (c && b, [c != b])) (fun c => if c then [true] else []) false l =
       l := by
@@ -532,6 +543,8 @@ private theorem countP_of_forall₂ {α : Type} {R : List Bool → α → Prop}
   | _, _, .cons hba h => by
     simp only [List.countP_cons, hq _ _ hba, countP_of_forall₂ hq h]
 
+-- The private `decodeNat_eq_of_decode` of
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 private theorem decodeNat_of_decode {p : List Bool} {m : ℕ} (h : bitDecode (α := ℕ) p = some m) :
     decodeNat p = m :=
   Option.some.inj h
