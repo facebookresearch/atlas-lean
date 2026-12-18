@@ -24,6 +24,7 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Choosing Sequence Cost](choosing-sequence-cost/README.md)
 - [Circuit Layers](circuit-layers/README.md)
 - [Clause Vote](clause-vote/README.md)
+- [Composite Certificate](composite-certificate/README.md)
 - [Float Model](float-model/README.md)
 - [Generalized Hypertree Decompositions](generalized-hypertree-decompositions/README.md)
 - [Identification Soundness](identification-soundness/README.md)
@@ -62,3 +63,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Bitwise](xor-two-pow-sub-one.md)
 - [Density Liminf](lower-density-eq-liminf-icc.md)
 - [Exponential-weights regret under per-round gain variation](gain-regret-of-round-spread.md)
+- [Decision-estimation coefficient](dec.md)
