@@ -11,3 +11,7 @@
 - [Average-reward Bellman optimality equation](is-acoe.md)
 - [Stationary selector attaining the undiscounted one-step maximum](is-greedy-selector.md)
 - [Average-reward optimality from a Bellman solution](average-reward-verification.md)
+- [Bounded total reward in an episodic MDP](bounded-total-episodic-reward.md)
+- [Reward bound for a repeatedly visited state-action pair](reward-bound-for-repeat-visits.md)
+- [Shortening a finite Markov chain prefix without lowering its probability](markov-prefix-loop-deletion.md)
+- [Fourfold observation-window bound for finite Markov chain occupancy](fourfold-markov-occupancy-bound.md)
