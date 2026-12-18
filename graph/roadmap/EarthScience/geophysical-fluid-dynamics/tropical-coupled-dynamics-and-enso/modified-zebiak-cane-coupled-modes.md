@@ -29,7 +29,7 @@ None.
 
 ## Remarks
 
-The source's claims beyond the statement above. With entrainment efficiency $0.5$, Xie and Jin computed growth for mode I and decay for mode II at $H=150$ metres and $S=100$ percent. At $145$ metres and $105$ percent both grew (§3a, p. 1947, Fig. 2b,d). In the five cases plotted in §3b they located the temperature centres of modes I and II in Niño-3 and Niño-4, respectively, and labelled mode I eastern Pacific and mode II central Pacific (p. 1948, Figs. 3–4).
+The source's claims beyond the statement above. With entrainment efficiency $0.5$, Xie and Jin computed growth for mode I and decay for mode II at $H=150$ metres and $S=100$ percent. At $145$ metres and $105$ percent both grew (§3a, p. 1947; Fig. 2b,d, p. 1948). In the five cases plotted in §3b they located the temperature centres of modes I and II in Niño-3 and Niño-4, respectively, and labelled mode I eastern Pacific and mode II central Pacific (§3b, p. 1948; Figs. 3–4, p. 1949).
 
 ## Sources
 
