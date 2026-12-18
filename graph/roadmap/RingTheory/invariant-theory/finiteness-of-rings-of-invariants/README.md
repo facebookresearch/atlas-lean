@@ -1,4 +1,8 @@
 # Finiteness of rings of invariants
+- [Elementary multisymmetric polynomial](elementary-multisymmetric-polynomial.md)
+- [Multisymmetric power sum](multisymmetric-power-sum.md)
+- [The multisymmetric Newton identity](multisymmetric-newton-identity.md)
+- [Low-degree power sums do not come from smaller multidegrees](low-degree-power-sum-indecomposability.md)
 
 ## A nonlinear additive group action
 
