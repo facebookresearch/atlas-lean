@@ -48,6 +48,7 @@ Convex functions and sets in analysis and optimization: first-order and second-o
 - [Convex KKT conditions are sufficient](is-min-on-of-karush-kuhn-tucker-convex.md)
 - [Finite sums of convex functions are convex](convex-on-finset-sum.md)
 - [Carathéodory's convexity theorem](caratheodory-convexity-theorem.md)
+- [Shapley–Folkman lemma](shapley-folkman-lemma.md)
 - [Subdifferential calculus](subdifferential-calculus/README.md)
 
 - [Performance estimation and verifiable modeling](performance-estimation-and-verifiable-modeling/README.md)

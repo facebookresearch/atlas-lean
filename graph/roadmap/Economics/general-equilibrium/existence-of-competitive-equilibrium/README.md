@@ -39,3 +39,5 @@
 - [Variational inequalities and Walrasian equilibrium](variational-inequalities-and-walrasian-equilibrium/README.md)
 ## Economies with discontinuous preferences
 - [Walrasian equilibrium with discontinuous preferences](walrasian-equilibrium-with-discontinuous-preferences/README.md)
+## Equivalence with Brouwer's theorem and welfare weights
+- [Equivalence and welfare weights](equivalence-and-welfare-weights/README.md)
