@@ -119,12 +119,6 @@ private theorem logisticNLL_eq_logisticNLL (X : Matrix (Fin n) (Fin d) ℝ) (y :
   simp [logisticNLL, MathlibExt.Probability.Statistics.LogisticRegression.logisticNLL,
     Matrix.mulVec, dotProduct]
 
-/-- The `i`-th entry of `X w` is the inner product of `w` with the `i`-th row of `X`. -/
-private theorem mulVec_ofLp_eq_inner (X : Matrix (Fin n) (Fin d) ℝ)
-    (w : EuclideanSpace ℝ (Fin d)) (i : Fin n) :
-    (X *ᵥ w.ofLp) i = inner ℝ w (WithLp.toLp 2 (X i)) := by
-  simp [Matrix.mulVec, dotProduct, PiLp.inner_apply]
-
 /-- The loss on `EuclideanSpace ℝ (Fin d)`, through either definition of the negative
 log-likelihood. -/
 private theorem logisticNLL_comp_ofLp (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ) :
@@ -151,7 +145,10 @@ theorem logisticNLL_eq_sum_log_one_add_exp_neg (X : Matrix (Fin n) (Fin d) ℝ) 
   rw [logisticNLL_eq_logisticNLL,
     MathlibExt.Probability.Statistics.LogisticRegression.logisticNLL_eq_sum_margin_loss]
   · refine Finset.sum_congr rfl fun i _ => ?_
-    rw [mulVec_ofLp_eq_inner]
+    have hi : (X *ᵥ w.ofLp) i = inner ℝ w (WithLp.toLp 2 (X i)) := by
+      simpa [Matrix.mulVec, dotProduct_comm] using
+        (EuclideanSpace.inner_eq_star_dotProduct w (WithLp.toLp 2 (X i))).symm
+    rw [hi]
     congr 4
     ring
   · intro i
@@ -180,8 +177,8 @@ theorem gradient_logisticNLL_eq_neg_sum (X : Matrix (Fin n) (Fin d) ℝ) (y : Fi
   rw [← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   have hz : (∑ k, X i k * w.ofLp k) = inner ℝ w (WithLp.toLp 2 (X i)) := by
-    rw [← mulVec_ofLp_eq_inner]
-    rfl
+    simpa [dotProduct, dotProduct_comm] using
+      (EuclideanSpace.inner_eq_star_dotProduct w (WithLp.toLp 2 (X i))).symm
   rw [hz]
   set z := inner ℝ w (WithLp.toLp 2 (X i))
   rcases hy i with h | h
@@ -261,8 +258,8 @@ theorem inner_fderiv_gradient_logisticNLL_bounds (X : Matrix (Fin n) (Fin d) ℝ
       MathlibExt.Probability.Statistics.GLM.glmPredictor_apply, Pi.zero_apply, add_zero, hx]
     refine Finset.sum_congr rfl fun i _ => ?_
     have hz : (∑ k, X i k * w.ofLp k) = inner ℝ (WithLp.toLp 2 (X i)) w := by
-      rw [real_inner_comm, ← mulVec_ofLp_eq_inner]
-      rfl
+      simpa [dotProduct, mul_comm] using
+        (EuclideanSpace.inner_eq_star_dotProduct (WithLp.toLp 2 (X i)) w).symm
     rw [hz]
     ring
   set H : EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) :=
@@ -298,7 +295,10 @@ theorem inner_fderiv_gradient_logisticNLL_bounds (X : Matrix (Fin n) (Fin d) ℝ
       simp [PiLp.inner_apply, Matrix.ofLp_toLpLin, dotProduct, mul_comm]
     rw [h1, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_transpose, dotProduct]
     refine Finset.sum_congr rfl fun i _ => ?_
-    rw [← sq, mulVec_ofLp_eq_inner, real_inner_comm]
+    have hi : (X *ᵥ u.ofLp) i = inner ℝ (x i) u := by
+      simpa [Matrix.mulVec, x, dotProduct_comm] using
+        (EuclideanSpace.inner_eq_star_dotProduct (WithLp.toLp 2 (X i)) u).symm
+    rw [← sq, hi]
   rw [hHu, hXX]
   have hb : ∀ t : ℝ, 0 ≤ Real.sigmoid t * (1 - Real.sigmoid t) ∧
       Real.sigmoid t * (1 - Real.sigmoid t) ≤ 1 / 4 := by
@@ -367,19 +367,6 @@ noncomputable def logisticGradientFlow (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin
     0 w₀ _ ((lipschitzWith_gradient X y).neg.continuous.comp continuous_snd)
     fun _ => (lipschitzWith_gradient X y).neg).exists.choose
 
-/-- The defining property of `logisticGradientFlow`, from the global existence theorem. -/
-private theorem logisticGradientFlow_spec (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ)
-    (w₀ : EuclideanSpace ℝ (Fin d)) :
-    logisticGradientFlow X y w₀ 0 = w₀ ∧ ∀ t, HasDerivAt (logisticGradientFlow X y w₀)
-      (-gradient (fun w : EuclideanSpace ℝ (Fin d) =>
-        logisticNLL X (fun i => (1 + y i) / 2) w.ofLp) (logisticGradientFlow X y w₀ t)) t := by
-  unfold logisticGradientFlow
-  exact (MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
-    (fun _ w => -gradient (fun w : EuclideanSpace ℝ (Fin d) =>
-      logisticNLL X (fun i => (1 + y i) / 2) w.ofLp) w)
-    0 w₀ _ ((lipschitzWith_gradient X y).neg.continuous.comp continuous_snd)
-    fun _ => (lipschitzWith_gradient X y).neg).exists.choose_spec
-
 /-- **The logistic gradient flow starts at the initial vector.** Let $X \in \mathbb{R}^{n \times d}$
 be a matrix, let $y_1, \dots, y_n$ be real labels and let $w_0 \in \mathbb{R}^d$. The logistic
 gradient flow $w$ of $X$ and $y$ from $w_0$, the solution of $\dot{w}(t) = -\nabla
@@ -390,7 +377,11 @@ Source: derived here, for the gradient flow of [K. Lyu and J. Li, *Gradient desc
 the margin of homogeneous neural networks* (§3)][lyu2020gradient]. -/
 theorem logisticGradientFlow_zero (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ)
     (w₀ : EuclideanSpace ℝ (Fin d)) : logisticGradientFlow X y w₀ 0 = w₀ :=
-  (logisticGradientFlow_spec X y w₀).1
+  (MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
+    (fun _ w => -gradient (fun w : EuclideanSpace ℝ (Fin d) =>
+      logisticNLL X (fun i => (1 + y i) / 2) w.ofLp) w)
+    0 w₀ _ ((lipschitzWith_gradient X y).neg.continuous.comp continuous_snd)
+    fun _ => (lipschitzWith_gradient X y).neg).exists.choose_spec.1
 
 /-- **The logistic gradient flow solves the gradient flow equation.** Let $X \in \mathbb{R}^{n
 \times d}$ be a matrix, let $y_1, \dots, y_n$ be real labels, let $w_0 \in \mathbb{R}^d$ and let
@@ -405,7 +396,11 @@ theorem hasDerivAt_logisticGradientFlow (X : Matrix (Fin n) (Fin d) ℝ) (y : Fi
     HasDerivAt (logisticGradientFlow X y w₀)
       (-gradient (fun w : EuclideanSpace ℝ (Fin d) =>
         logisticNLL X (fun i => (1 + y i) / 2) w.ofLp) (logisticGradientFlow X y w₀ t)) t :=
-  (logisticGradientFlow_spec X y w₀).2 t
+  (MathlibExt.Analysis.ODE.MaximalSolutionWanted.ode_global_exists_of_global_lipschitz
+    (fun _ w => -gradient (fun w : EuclideanSpace ℝ (Fin d) =>
+      logisticNLL X (fun i => (1 + y i) / 2) w.ofLp) w)
+    0 w₀ _ ((lipschitzWith_gradient X y).neg.continuous.comp continuous_snd)
+    fun _ => (lipschitzWith_gradient X y).neg).exists.choose_spec.2 t
 
 /-- **The logistic gradient flow is continuously differentiable.** Let $X \in \mathbb{R}^{n \times
 d}$ be a matrix, let $y_1, \dots, y_n$ be real labels and let $w_0 \in \mathbb{R}^d$. The logistic
@@ -415,14 +410,14 @@ Source: derived here, for the gradient flow of [K. Lyu and J. Li, *Gradient desc
 the margin of homogeneous neural networks* (§3)][lyu2020gradient]. -/
 theorem contDiff_logisticGradientFlow (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → ℝ)
     (w₀ : EuclideanSpace ℝ (Fin d)) : ContDiff ℝ 1 (logisticGradientFlow X y w₀) := by
-  have hs := logisticGradientFlow_spec X y w₀
+  have hd := hasDerivAt_logisticGradientFlow X y w₀
   rw [contDiff_one_iff_deriv]
-  refine ⟨fun t => (hs.2 t).differentiableAt, ?_⟩
+  refine ⟨fun t => (hd t).differentiableAt, ?_⟩
   rw [show deriv (logisticGradientFlow X y w₀) = fun t => -gradient
       (fun w : EuclideanSpace ℝ (Fin d) => logisticNLL X (fun i => (1 + y i) / 2) w.ofLp)
-      (logisticGradientFlow X y w₀ t) from funext fun t => (hs.2 t).deriv]
+      (logisticGradientFlow X y w₀ t) from funext fun t => (hd t).deriv]
   exact (lipschitzWith_gradient X y).neg.continuous.comp
-    (continuous_iff_continuousAt.2 fun t => (hs.2 t).continuousAt)
+    (continuous_iff_continuousAt.2 fun t => (hd t).continuousAt)
 
 /-- **Uniqueness of the logistic gradient flow on $[0, \infty)$.** Let $X \in \mathbb{R}^{n \times
 d}$ be a matrix, let $y_1, \dots, y_n$ be real labels, let $w_0 \in \mathbb{R}^d$ and let
@@ -441,7 +436,7 @@ theorem eq_logisticGradientFlow (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → 
     (hv : ∀ t, 0 ≤ t → HasDerivWithinAt v (-gradient (fun w : EuclideanSpace ℝ (Fin d) =>
       logisticNLL X (fun i => (1 + y i) / 2) w.ofLp) (v t)) (Ici 0) t)
     {t : ℝ} (ht : 0 ≤ t) : v t = logisticGradientFlow X y w₀ t := by
-  have hs := logisticGradientFlow_spec X y w₀
+  have hd := hasDerivAt_logisticGradientFlow X y w₀
   refine ODE_solution_unique_of_mem_Icc_right (s := fun _ => univ)
     (v := fun _ w => -gradient (fun w : EuclideanSpace ℝ (Fin d) =>
       logisticNLL X (fun i => (1 + y i) / 2) w.ofLp) w)
@@ -449,10 +444,10 @@ theorem eq_logisticGradientFlow (X : Matrix (Fin n) (Fin d) ℝ) (y : Fin n → 
     (fun s hs' => (hv s hs'.1).continuousWithinAt.mono Icc_subset_Ici_self)
     (fun s hs' => (hv s hs'.1).mono (Ici_subset_Ici.2 hs'.1))
     (fun _ _ => mem_univ _)
-    (fun s _ => (hs.2 s).continuousAt.continuousWithinAt)
-    (fun s _ => (hs.2 s).hasDerivWithinAt)
+    (fun s _ => (hd s).continuousAt.continuousWithinAt)
+    (fun s _ => (hd s).hasDerivWithinAt)
     (fun _ _ => mem_univ _)
-    (hv₀.trans hs.1.symm) ⟨ht, le_rfl⟩
+    (hv₀.trans (logisticGradientFlow_zero X y w₀).symm) ⟨ht, le_rfl⟩
 
 /-- **Rescaling the logistic loss rescales time.** Let $X \in \mathbb{R}^{n \times d}$ be a matrix,
 let $y_1, \dots, y_n$ be real labels, let $w_0 \in \mathbb{R}^d$, let $\mathcal{L}$ be the logistic
