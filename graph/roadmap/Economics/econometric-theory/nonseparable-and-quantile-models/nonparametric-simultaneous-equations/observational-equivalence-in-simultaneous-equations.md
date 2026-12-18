@@ -35,7 +35,7 @@ and substituting $y = \tilde h(x, \tilde u)$, gives the displayed condition (its
 ## Proof depends on
 
 - [Change of variables on an injective differentiable image](../../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): the conditional density of $\tilde U$ given $X = x$, from the one-to-one map $\tilde u \mapsto r(\tilde h(x, \tilde u), x)$.
-- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md): differentiability of $\tilde h$ and the formulas for $\partial \tilde h/\partial \tilde u$ and $\partial \tilde h/\partial x$, from the identity $\tilde u = \tilde r(\tilde h(x, \tilde u), x)$ with $\partial \tilde r/\partial y$ invertible.
+- [Implicit function theorem](../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): differentiability of $\tilde h$ and the formulas for $\partial \tilde h/\partial \tilde u$ and $\partial \tilde h/\partial x$, from the identity $\tilde u = \tilde r(\tilde h(x, \tilde u), x)$ with $\partial \tilde r/\partial y$ invertible.
 
 ## Sources
 

@@ -10,13 +10,11 @@ Functions on R^n: partial derivatives, gradients, Jacobians, Hessians, implicit 
 - [Hessian matrix](hessian-matrix/README.md)
 - [Jacobian matrix](jacobian-matrix/README.md)
 - [Length of a curve](length-of-a-curve/README.md)
-- [Local injectivity from a nonsingular derivative](local-injectivity-from-a-nonsingular-derivative/README.md)
+- [Inverse and implicit functions](inverse-and-implicit-functions/README.md)
 - [Partial derivatives and symmetry of mixed partials](partial-derivatives-and-symmetry-of-mixed-partia/README.md)
-- [Tangent spaces of level sets](tangent-spaces-of-level-sets/README.md)
 - [The smooth envelope theorem](the-smooth-envelope-theorem/README.md)
 - [Taylor's theorem in several variables](taylor-s-theorem-in-several-variables/README.md)
 - [A unit-norm curve in $\mathbb{R}^3$ is orthogonal to its derivative](inner-deriv-self-eq-zero-of-norm-eq-one.md)
-- [An implicit function for $x^2y_1+e^x+y_2=0$ near $(1,-1)$](exists-implicit-function-sq-mul-add-exp.md)
 - [Change of variables to spherical coordinates](integral-comp-spherical-symm.md)
 - [Change of variables on an injective differentiable image](change-of-variables-on-an-injective-differentiable-image.md)
 - [Equal partial derivatives make a function constant on the lines `x + y = c`](apply-eq-apply-add-zero-of-fderiv-eq.md)
@@ -25,11 +23,9 @@ Functions on R^n: partial derivatives, gradients, Jacobians, Hessians, implicit 
 - [Green's theorem](greens-theorem.md)
 - [Smooth functions vanishing on the axes are $O(|x|\,|y|)$ near the origin](exists-abs-le-mul-abs-mul-abs-of-cont-di.md)
 - [Taylor's theorem with little-o remainder in several variables](taylor-is-little-o-multivariable.md)
-- [Implicit function theorem](implicit-function-theorem.md)
-- [Second derivatives of an implicit function](second-derivatives-of-an-implicit-function.md)
 
 ## Sources
 
-- For change of oriented charts in top-form integration, see [the differential-geometry roadmap, §5.2](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L1695-L1734).
+For change of oriented charts in top-form integration, see [the differential-geometry roadmap, §5.2](https://github.com/TauCetiProject/TauCetiRoadmap/blob/8cc2f79f60ebc394160c214a3d0abd16c3c0aff9/TauCetiRoadmap/DifferentialGeometry/README.md#L1695-L1734).
 
 - [Poincaré lemma for differential forms](poincar-lemma-for-differential-forms/README.md)

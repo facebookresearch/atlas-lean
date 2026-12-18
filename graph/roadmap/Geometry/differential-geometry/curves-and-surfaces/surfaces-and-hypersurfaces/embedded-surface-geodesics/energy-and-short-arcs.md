@@ -21,7 +21,7 @@ For the short-arc direction there is a direct comparison in the embedding. In a 
 
 ## Proof depends on
 
-- [A smooth graph from an implicit equation](../../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md) (choose the vertical axis normal at the centre and shrink the smooth graph to bound its second derivatives)
+- [A smooth graph from an implicit equation](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md) (choose the vertical axis normal at the centre and shrink the smooth graph to bound its second derivatives)
 
 ## Sources
 
