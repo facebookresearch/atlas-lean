@@ -14,11 +14,14 @@ Use the [fixed labelled ground-rule family](labelled-ground-rule-family-for-rigi
 
 ## Proof depends on
 
+
 - Lemma 1 of the source, due to Gurevich and Veanes: it is undecidable, given $t_{id}$, whether there are terms $s$ accepted by $A_{mv}$ and $t$ accepted by $A_{id}$ with $s \to^*_{\Pi_1} t$ and $t_{id} \bullet s \to^*_{\Pi_2} t$. Not yet a page.
+- [Solving the labelled constraint is equivalent to shifted pairing](labelled-constraint-shifted-pairing.md)
+- [The fixed labelled ground-rule system terminates](fixed-labelled-ground-system-terminates.md)
 
 ## Expansion
 
-Lemma 1 encodes the acceptance problem of a Turing machine by *shifted pairing*: a term accepted by $A_{mv}$ lists moves of the machine, a term accepted by $A_{id}$ lists configurations, $\Pi_1$ checks that the $i$-th move starts from the $i$-th configuration, and $\Pi_2$ checks that $t_{id}$ represents the first configuration, that the $i$-th move leads to the $(i+1)$-st configuration, and that the last configuration is final. The source combines the four systems into the single system $R_u$ and keeps their rules from interfering by renaming constants (Lemma 2). A solution of the constraint then splits into solutions of twelve constraints, one for each argument position of $f_u$, each with its own subsystem of $R_u$ (Lemma 3), and the constraint is solvable exactly when the condition of Lemma 1 holds for $t_{id}$ (Lemma 4). Theorem 1 follows from Lemmas 1 and 4. $R_u$ is terminating by inspection of its subsystems, and the bounds on variables are properties of the constraints. The authors note that they did not try to minimize the number of variables.
+The remaining ingredient is the effective construction and correctness proof in Lemma 1. The fixed automaton $A_{\mathrm{mv}}$ must recognize encodings of machine-move sequences, and $A_{\mathrm{id}}$ must recognize encodings of configuration sequences. Prove that $\Pi_1$ checks equal lengths and that the $i$-th move starts at the $i$-th configuration. For a matched sequence of length $n\geq 1$, prove that $\Pi_2$ checks that $t_{\mathrm{id}}$ encodes the first configuration, that move $i$ leads to configuration $i+1$ for $1\leq i<n$, and that configuration $n$ is final. The construction must give an effective input encoding and establish that existence of the two witnesses is undecidable. Figure 1 explains the alignment; the full construction and proof are cited to Gurevich and Veanes. Lemmas 2 and 3 account for relabeling and subsystem separation, and Lemma 4 transfers the witness test to the single constraint. The fixed system's termination is separate. Constraint (1) gives the eight variables, the bound of three occurrences per variable, and the disjoint source and target variable lists; the remark after Theorem 1 makes no minimality claim.
 
 ## Sources
 
