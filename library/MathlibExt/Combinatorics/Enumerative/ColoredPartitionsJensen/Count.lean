@@ -246,7 +246,7 @@ lemma summable_card_restricted {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t < 1) :
 
 /- For `‖q‖ < 1`: if the partial products `∏_{i<N} facVal P i q` tend to `G`, then
 `∑ₙ #(partitions of n with parts in P) qⁿ = G`, absolutely. -/
-private theorem hasSum_card_restricted {q : ℂ} (hq : ‖q‖ < 1) {G : ℂ}
+theorem hasSum_card_restricted {q : ℂ} (hq : ‖q‖ < 1) {G : ℂ}
     (hG : Tendsto (fun N => ∏ i ∈ range N, facVal P i q) atTop (𝓝 G)) :
     HasSum (fun n => (#(Nat.Partition.restricted n P) : ℂ) * q ^ n) G ∧
       Summable fun n => ‖(#(Nat.Partition.restricted n P) : ℂ) * q ^ n‖ := by
