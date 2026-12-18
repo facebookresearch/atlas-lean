@@ -396,7 +396,7 @@ lemma ons_detWalkRoot_scaleDecEdge_secondDifference_small
 /-! ## C. Coefficients -/
 
 lemma ons_degreeFiberCoeff_scale
-    {E : Type*} [Fintype E] [DecidableEq E]
+    {E : Type*} [DecidableEq E]
     (series : MvPowerSeries E ℂ) (weight : E → ℂ)
     (c : ℂ) (n : ℕ) :
     ons_degreeFiberCoeff series (fun e ↦ c * weight e) n =

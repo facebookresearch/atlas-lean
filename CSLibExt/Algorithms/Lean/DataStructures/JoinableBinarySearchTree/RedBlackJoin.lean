@@ -74,7 +74,7 @@ universe u
 namespace Cslib.Algorithms.Lean
 namespace JoinableBinarySearchTree
 
-variable {α : Type u} [LinearOrder α]
+variable {α : Type u}
 
 /-! ### §10.3 — Joining red–black trees
 
@@ -272,19 +272,19 @@ public theorem baliR_set (l : Tree α Color) (a : α) (r : Tree α Color) :
 
 
 /-- `bst` of a node from the `bst` of its children and the bound conditions. -/
-public theorem bst_N (l r : Tree α Color) (a : α) (c : Color)
+public theorem bst_N [LinearOrder α] (l r : Tree α Color) (a : α) (c : Color)
     (h1 : bst l) (h2 : bst r) (hl : ∀ x ∈ set_tree l, x < a)
     (hr : ∀ y ∈ set_tree r, a < y) : bst (Tree.Node l (a, c) r) :=
   ⟨h1, h2, hl, hr⟩
 
-public theorem baliL_bst (l : Tree α Color) (a : α) (r : Tree α Color)
+public theorem baliL_bst [LinearOrder α] (l : Tree α Color) (a : α) (r : Tree α Color)
     (hbl : bst l) (hbr : bst r) (hl : ∀ x ∈ set_tree l, x < a)
     (hr : ∀ y ∈ set_tree r, a < y) : bst (baliL l a r) := by
   fun_cases baliL l a r <;> simp_all [bst, RNode, BNode, set_tree] <;> aesop (add unsafe lt_trans)
 
 
 
-public theorem baliR_bst (l : Tree α Color) (a : α) (r : Tree α Color)
+public theorem baliR_bst [LinearOrder α] (l : Tree α Color) (a : α) (r : Tree α Color)
     (hbl : bst l) (hbr : bst r) (hl : ∀ x ∈ set_tree l, x < a)
     (hr : ∀ y ∈ set_tree r, a < y) : bst (baliR l a r) := by
   fun_cases baliR l a r <;> simp_all [bst, RNode, BNode, set_tree] <;> aesop (add unsafe lt_trans)
@@ -1128,7 +1128,8 @@ public theorem invh_paint (c : Color) (t : Tree α Color) : invh (paint c t) = i
   | Node l kv r => rfl
 
 /-- `paint` does not affect `bst` (it only changes the root color). -/
-public theorem bst_paint (c : Color) (t : Tree α Color) : bst (paint c t) = bst t := by
+public theorem bst_paint [LinearOrder α] (c : Color) (t : Tree α Color) :
+    bst (paint c t) = bst t := by
   cases t with
   | Leaf => rfl
   | Node l kv r => rfl
@@ -1140,7 +1141,7 @@ public theorem set_paint (c : Color) (t : Tree α Color) : set_tree (paint c t) 
   | Node l kv r => rfl
 
 /-- `bst` for `joinL` (Isabelle `bst_joinL`, unconditional here). -/
-public theorem bst_joinL (l : Tree α Color) (x : α) (r : Tree α Color) (c : Color)
+public theorem bst_joinL [LinearOrder α] (l : Tree α Color) (x : α) (r : Tree α Color) (c : Color)
     (h : bst (Tree.Node l (x, c) r)) : bst (joinL l x r) := by
   revert h
   induction r generalizing l with
@@ -1187,7 +1188,7 @@ public theorem bst_joinL (l : Tree α Color) (x : α) (r : Tree α Color) (c : C
         exact bst_N (joinL l x l') r' x' .Red hjoinl hbr' hbound hr'_bound
 
 /-- `bst` for `joinR` (mirror of `bst_joinL`). -/
-public theorem bst_joinR (l : Tree α Color) (x : α) (r : Tree α Color) (c : Color)
+public theorem bst_joinR [LinearOrder α] (l : Tree α Color) (x : α) (r : Tree α Color) (c : Color)
     (h : bst (Tree.Node l (x, c) r)) : bst (joinR l x r) := by
   revert h
   induction l generalizing r with
@@ -1359,7 +1360,7 @@ public theorem set_rbtJoin (l : Tree α Color) (x : α) (r : Tree α Color) :
       exact set_BNode l r x
 
 /-- `bst` for `rbtJoin` (Isabelle `bst_join`). -/
-public theorem bst_rbtJoin (l : Tree α Color) (x : α) (r : Tree α Color) (c : Color)
+public theorem bst_rbtJoin [LinearOrder α] (l : Tree α Color) (x : α) (r : Tree α Color) (c : Color)
     (h : bst (Tree.Node l (x, c) r)) : bst (rbtJoin l x r) := by
   simp only [rbtJoin]
   by_cases h1 : bheight l > bheight r
@@ -1392,6 +1393,10 @@ public theorem inv_rbtJoin (l : Tree α Color) (x : α) (r : Tree α Color)
       exact ⟨⟨by simp, hinv_l.1, hinv_r.1⟩, ⟨hbh, hinv_l.2, hinv_r.2⟩⟩
 
 public instance : Inhabited Color := ⟨.Black⟩
+
+section
+
+variable [LinearOrder α]
 
 /-- The red–black `JoinData` instance: `inv t = invc t ∧ invh t`. -/
 public def rbtJoinData : JoinData α Color where
@@ -1474,6 +1479,8 @@ public theorem rbtDelete_bst (x : α) (t : Tree α Color) (hbst : bst t) :
 public theorem rbtDelete_inv (x : α) (t : Tree α Color) (hinv : invc t ∧ invh t) :
     invc (rbtDelete x t) ∧ invh (rbtDelete x t) :=
   delete_inv (J := rbtJoinData) x t hinv
+
+end
 
 
 

@@ -98,7 +98,7 @@ private theorem PosDef.transpose_eq {n : Type*} {P : Matrix n n ℝ} (hP : P.Pos
   simpa [conjTranspose_eq_transpose_of_trivial] using hP.isHermitian.eq
 
 -- A constant matrix commutes with the derivative.
-private theorem hasDerivWithinAt_mulVec {m n : Type*} [Finite m] [Fintype n] (A : Matrix m n ℝ)
+private theorem hasDerivWithinAt_mulVec {m n : Type*} [Fintype n] (A : Matrix m n ℝ)
     {u : ℝ → n → ℝ} {u' : n → ℝ} {s : Set ℝ} {t : ℝ} (hu : HasDerivWithinAt u u' s t) :
     HasDerivWithinAt (fun τ => A *ᵥ u τ) (A *ᵥ u') s t := by
   refine hasDerivWithinAt_pi.2 fun i => ?_

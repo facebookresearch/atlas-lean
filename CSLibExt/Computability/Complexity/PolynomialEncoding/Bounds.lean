@@ -48,7 +48,8 @@ theorem blocks_length_le {fuel : Nat} {x : List Bool}
         length_delimit] at he ⊢
       omega
 
-private theorem mapM_length {α β : Type} (f : α → Option β)
+/-- If `xs.mapM f = some ys` for an `Option`-valued `f`, then `ys` has the length of `xs`. -/
+theorem length_eq_of_mapM_eq_some {α β : Type} (f : α → Option β)
     {xs : List α} {ys : List β} (h : xs.mapM f = some ys) :
     ys.length = xs.length := by
   induction xs generalizing ys with
@@ -72,7 +73,7 @@ theorem decoded_list_length_le {α : Type} [BitstringEncoding α]
     (h : bitDecode x = some as) : as.length ≤ x.length := by
   change (undelimitBlocks x).bind (List.mapM bitDecode) = _ at h
   obtain ⟨blocks, hb, ha⟩ := Option.bind_eq_some_iff.mp h
-  rw [mapM_length bitDecode ha]
+  rw [length_eq_of_mapM_eq_some bitDecode ha]
   exact blocks_length_le hb
 
 /-- Successful pair decoding exposes the exact raw component payloads.

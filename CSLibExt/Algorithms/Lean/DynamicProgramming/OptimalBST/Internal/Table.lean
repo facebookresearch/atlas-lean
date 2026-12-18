@@ -171,7 +171,7 @@ private theorem settled_write [AddCommMonoid R] [LinearOrder R]
         hPrior (hSettled.2.2 i j hij hOld)
 
 private theorem starts_prefix [AddCommMonoid R] [LinearOrder R]
-    [IsOrderedAddMonoid R] {n : Nat} (p : Vector R n)
+    {n : Nat} (p : Vector R n)
     (q : Vector R (n + 1))
     (e₀ w₀ : Vector (Vector R (n + 1)) (n + 1))
     (roots₀ : Vector (Vector (Option (Fin n)) n) n)
@@ -247,7 +247,7 @@ private theorem starts_prefix [AddCommMonoid R] [LinearOrder R]
       List.forIn'_pure_yield_eq_foldl, pure_bind, Id.run_pure] using hActual
 
 private theorem lengths_prefix [AddCommMonoid R] [LinearOrder R]
-    [IsOrderedAddMonoid R] {n : Nat} (p : Vector R n)
+    {n : Nat} (p : Vector R n)
     (q : Vector R (n + 1))
     (e₀ w₀ : Vector (Vector R (n + 1)) (n + 1))
     (roots₀ : Vector (Vector (Option (Fin n)) n) n)
