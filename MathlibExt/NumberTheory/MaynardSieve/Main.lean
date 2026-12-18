@@ -27,8 +27,7 @@ import Mathlib.Algebra.BigOperators.Intervals
 import Mathlib.Analysis.Asymptotics.Lemmas
 import Mathlib.Analysis.Asymptotics.SpecificAsymptotics
 import Mathlib.Analysis.SpecificLimits.Basic
-import MathlibExt.NumberTheory.PrimeCounting.Chebyshev
-import MathlibExt.NumberTheory.PrimeNumberTheorem
+import Mathlib.NumberTheory.LSeries.WeakPNT
 import MathlibExt.NumberTheory.MaynardSieve.QuadraticFormS2
 import MathlibExt.NumberTheory.MaynardSieve.ErrorTerm
 import MathlibExt.NumberTheory.MaynardSieve.Multiplicative.DivisorBound
@@ -401,8 +400,8 @@ end
 /-!
 ## The prime number theorem on shifted dyadic ranges
 
-From the real-variable prime number theorem `π(⌊x⌋) ~ x / log x` this section derives Chebyshev's
-form `ψ(x) ~ x`, the average `(∑_{n < M} Λ(n)) / M → 1`
+From Mathlib's prime number theorem in Chebyshev's form `ψ(x) ~ x`
+(`Chebyshev.isEquivalent_psi_id`) this section derives the average `(∑_{n < M} Λ(n)) / M → 1`
 over the natural numbers, and, for every fixed shift `h`, the limit
 `(∑_{N ≤ n < 2N} Λ(n + h)) / N → 1`. The last statement is the main term `N / φ(q)` with
 `q = 1` in the proof of Lemma 5.2 of J. Maynard, *Small gaps between primes*,
@@ -414,20 +413,6 @@ Ann. of Math. 181 (2015) 383–413.
 open Filter Topology Asymptotics
 
 namespace MathlibExt.NumberTheory.MaynardSieve
-
-/-- **Prime number theorem, Chebyshev's form.** Let
-$\psi(x) = \sum_{n \le x} \Lambda(n)$ be Chebyshev's function, where $\Lambda$ is the von
-Mangoldt function. Then $\psi(x) \sim x$ as the real number $x$ tends to $+\infty$.
-
-Source: the prime number theorem (J. Hadamard, 1896; C. de la Vallée Poussin, 1896). The proof
-deduces $\theta(x) \sim x$ from $\pi(x) \sim x / \log x$ and uses
-$\psi(x) - \theta(x) = O(\sqrt{x}) = o(x)$. -/
-private theorem psi_isEquivalent_id : Chebyshev.psi ~[atTop] fun x : ℝ => x := by
-  have h := (Chebyshev.theta_isEquivalent_of_primeCounting_isEquivalent
-    MathlibExt.NumberTheory.PrimeNumberTheoremWanted.primeCounting_floor_isEquivalent).add_isLittleO
-    Chebyshev.isLittleO_psi_sub_theta_id
-  refine h.congr_left (Eventually.of_forall fun x => ?_)
-  simp
 
 /-- **Average of the von Mangoldt function.** Let $\Lambda$ be the von Mangoldt function. Then
 $$\frac{1}{M} \sum_{0 \le n < M} \Lambda(n) \to 1$$
@@ -441,7 +426,7 @@ private theorem tendsto_sum_range_vonMangoldt_div :
   have hx1 : (fun x : ℝ => x) ~[atTop] fun x : ℝ => x + 1 :=
     ((IsEquivalent.refl (u := fun x : ℝ => x) (l := atTop)).add_isLittleO
       (isLittleO_const_id_atTop (1 : ℝ))).symm
-  have hψ := (psi_isEquivalent_id.trans hx1).comp_tendsto tendsto_natCast_atTop_atTop
+  have hψ := (Chebyshev.isEquivalent_psi_id.trans hx1).comp_tendsto tendsto_natCast_atTop_atTop
   have hne : ∀ᶠ k : ℕ in atTop, ((fun x : ℝ => x + 1) ∘ ((↑) : ℕ → ℝ)) k ≠ 0 :=
     Eventually.of_forall fun k => (Nat.cast_add_one_pos k).ne'
   have ht := (isEquivalent_iff_tendsto_one hne).mp hψ
