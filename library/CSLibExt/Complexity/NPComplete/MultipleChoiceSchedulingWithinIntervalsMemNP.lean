@@ -14,6 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+import CSLibExt.Computability.Complexity.Karp.SubsetSumDigits
 import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
@@ -49,10 +50,12 @@ long.
 
 ## Implementation notes
 
-`bitsVal_eq`, `cmp_bit`, `polyBit` and `bitsVal_normalizeNat` are adapted from the private
-declarations of the same names in `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`,
-and `decodeNat_eq_of_decode` and `size_decodeNat_le` from those of
-`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
+`cmp_bit`, `polyBit` and `bitsVal_normalizeNat` are adapted from the private declarations of the
+same names in `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`, and
+`decodeNat_eq_of_decode` and `size_decodeNat_le` from those of
+`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`. `bitsVal_eq` restates
+`Cslib.Complexity.Karp.EmitSS.bitsVal_nil` and `Cslib.Complexity.Karp.EmitSS.bitsVal_cons` with
+the first bit split off, and `card_filter_getElem` is `List.count_ofFn` read on a list's entries.
 -/
 
 @[expose] public section
@@ -76,9 +79,8 @@ stays private here. -/
 
 private theorem bitsVal_eq (a : List Bool) :
     bitsVal a = (a.headD false).toNat + 2 * bitsVal a.tail := by
-  cases a with
-  | nil => rfl
-  | cons b l => cases b <;> simp [bitsVal]; omega
+  cases a <;>
+    simp [Cslib.Complexity.Karp.EmitSS.bitsVal_nil, Cslib.Complexity.Karp.EmitSS.bitsVal_cons]
 
 -- The outcome of comparing `A + B + carry` with `C` when `le` says whether the lower bits read
 -- so far are at most those of `C`.
@@ -275,12 +277,7 @@ private theorem frameLt_trues {p bs : List Bool} (h : bitDecode (α := List Bool
 private theorem card_filter_getElem {n : ℕ} (B : List Bool) (hB : B.length = n) :
     (Finset.univ.filter fun t : Fin n => B[t.1]'(hB ▸ t.2) = true).card = B.count true := by
   subst hB
-  have h := (List.nodup_finRange B.length).card_eq_countP (P := fun t => B[t.1] = true)
-  rw [List.toFinset_finRange] at h
-  rw [h]
-  conv_rhs => rw [← List.map_getElem_finRange B]
-  rw [List.count, List.countP_map]
-  congr 1
+  rw [← List.count_ofFn, List.ofFn_getElem]
 
 -- At most as many tasks run at any time `u` as at the latest start of a task running at `u`.
 private theorem card_le_of_starts {n l m : ℕ} (s : Fin n → ℕ)
@@ -384,14 +381,13 @@ private theorem check_complete {i : MultipleChoiceSchedulingWithinIntervalsInsta
       Bool.and_eq_true, decide_eq_true_eq]
     exact ⟨I, hI, h₁, h₂⟩
   · obtain ⟨j, rfl⟩ := List.mem_ofFn.mp he
-    have hB : (List.ofFn fun t => runsAt l (s t) (s j)).length = C.length := List.length_ofFn
     simp only [capOk, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not, not_lt,
       decide_eq_true_eq, List.all_eq_true]
     refine ⟨?_, by simp [certificateOf], fun q hq => ?_⟩
-    · rw [← card_filter_getElem _ hB]
+    · rw [List.count_ofFn]
       refine le_trans (le_of_eq (congrArg Finset.card (Finset.filter_congr fun t _ => ?_)))
         (hcap (s j))
-      simp only [List.getElem_ofFn, runsAt_eq_true]
+      exact runsAt_eq_true
     · obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hq
       simp only [List.getElem_zip, certificateOf, List.getElem_ofFn, Bool.or_not_self]
 
