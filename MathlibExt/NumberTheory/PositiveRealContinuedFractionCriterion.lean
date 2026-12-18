@@ -18,8 +18,8 @@ import Mathlib.Tactic
 # The positive real partial quotient convergence criterion
 
 Pair even and odd continuants. Each pair of convergents encloses the next, and its
-width is the reciprocal of the product of its denominators. Divergence of the digit
-sum forces that product to infinity. A finite digit sum instead bounds the denominators
+width is the reciprocal of the product of its denominators. Divergence of the sum of the
+partial quotients forces that product to infinity. A finite sum instead bounds the denominators
 by a finite exponential and keeps the two ends apart.
 
 ## References
@@ -154,14 +154,17 @@ private lemma criterion (a : ℕ → ℝ) (ha : ∀ n, 0 < a (n + 1)) :
     · rw [← two_mul]; exact hm j (by omega)
     · exact hk j (by omega)
 
-/-- **A positive real continued fraction converges exactly when its digit sum diverges.**
+/-- **A positive real continued fraction converges exactly when the sum of its partial quotients
+diverges.**
 For real $a_0$ and strictly positive real $a_n$ for $n\ge1$, the convergents
 $[a_0; a_1,\ldots,a_n]$ have a finite real limit if and only if $\sum a_n$ diverges.
 
 Source: William Stein, *Elementary Number Theory: Primes, Congruences, and Secrets*,
 Theorem 5.3.8, p. 105, <https://wstein.org/ent/ent.pdf>. Stein states the equivalence and
-treats the divergent-sum implication. He refers to Wall for the converse; the proof of
-that converse using an exponential denominator bound is derived here. -/
+proves that a divergent sum gives convergence. For the converse he refers to
+H. S. Wall, *Analytic Theory of Continued Fractions* (1948), Ch. II, Theorem 6.1,
+pp. 28-29 (not read; unverified), whose bound of the continuants by $\prod(1+a_k)$ the proof
+follows. -/
 public theorem positive_real_continued_fraction_criterion (a : ℕ → ℝ) (ha : ∀ n, 0 < a (n + 1)) :
     let g : GenContFract ℝ := ⟨a 0,Stream'.Seq.ofStream (fun n ↦ ⟨1,a (n+1)⟩)⟩
     (∃ x, Tendsto g.convs atTop (𝓝 x)) ↔ ¬ Summable a := criterion a ha
