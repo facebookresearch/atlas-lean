@@ -16,6 +16,7 @@ Take [local homomorphisms](../../../RingTheory/local-rings/local-rings-and-resid
 - [Noetherian approximation of finitely presented modules](noetherian-approximation-of-finitely-presented-modules.md)
 - [Descent of flatness to a Noetherian approximation stage](descent-of-flatness-to-a-noetherian-approximation-stage.md)
 - [Fibrewise criterion of flatness, Noetherian case](../../../RingTheory/modules/flat-modules-and-exact-tensor-products/flat-and-flat-of-flat-of-flat-quotient-m.md)
+- [Flatness after extension of scalars](../../../RingTheory/modules/flat-modules-and-exact-tensor-products/flatness-after-extending-scalars.md)
 
 ## Sources
 
