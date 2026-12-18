@@ -24,6 +24,10 @@ public import CSLibExt.Databases.GuardedTgds
 * The chase of that database by `R₀(x) → ∃ y, R₁(x, y)`: one step, which adds the row `[5, n₀]`
   for a labelled null `n₀`, is a successful chase sequence. The query `R₁(x, y)` is entailed, the
   labelled null sits at the affected position `(1, 1)`, and `(1, 0)` is not affected.
+* The chase of the edge `R₀(0, 1)` by `R₀(x, y) → ∃ z, R₀(y, z)`: the sequence whose stage `k`
+  holds the path `0 → 1 → n₀ → ⋯ → nₖ₋₁` is a fair infinite chase sequence. The path query
+  `R₀(x, y), R₀(y, z), R₀(z, w)` is entailed, the loop query `R₀(x, x)` is not, and labelled nulls
+  occur at the affected positions `(0, 1)` and `(0, 0)`.
 -/
 
 @[expose] public section
@@ -307,5 +311,183 @@ example : ¬IsAffected {extTGD} (1, 0) := by
       simp at h00
     · subst hi
       exact absurd hy (by decide)
+
+/-! ### An infinite fair chase -/
+
+/-- The dependency `R₀(x, y) → ∃ z, R₀(y, z)`, which extends a path by one edge. -/
+def pathTGD : TGD := ⟨[(0, [Term.var 0, Term.var 1])], [(0, [Term.var 1, Term.var 2])]⟩
+
+/-- The end of the edge `k` of the path: the constant `1` for `k = 0`, and the labelled null
+`k - 1` after. -/
+def pathEnd : ℕ → Term
+  | 0 => Term.const 1
+  | k + 1 => Term.var k
+
+/-- The start of the edge `k` of the path: the constant `0` for `k = 0`, and the end of the
+previous edge after. -/
+def pathStart : ℕ → Term
+  | 0 => Term.const 0
+  | k + 1 => pathEnd k
+
+/-- Stage `k` of the chase: the relation `0` holds the edges `0, …, k` of the path. -/
+def pathDB (k : ℕ) : ChaseDB := fun r =>
+  if r = 0 then ((List.range (k + 1)).map fun j => [pathStart j, pathEnd j]).toFinset else ∅
+
+/-- The extension of the match `x ↦ pathStart k`, `y ↦ pathEnd k` by the labelled null `k` for
+`z`. -/
+def pathExt (k : ℕ) : Match := fun v =>
+  if v = 0 then pathStart k else if v = 1 then pathEnd k else Term.var k
+
+theorem pathEnd_injective : Function.Injective pathEnd := by
+  intro a b h
+  cases a <;> cases b <;> simp_all [pathEnd]
+
+theorem pathStart_eq_pathEnd {j k : ℕ} : pathStart j = pathEnd k ↔ j = k + 1 := by
+  cases j with
+  | zero => cases k <;> simp [pathStart, pathEnd]
+  | succ j => simp [pathStart, pathEnd_injective.eq_iff]
+
+theorem mem_pathDB {k r : ℕ} {row : List Term} :
+    row ∈ pathDB k r ↔ r = 0 ∧ ∃ j ≤ k, row = [pathStart j, pathEnd j] := by
+  unfold pathDB
+  split_ifs with hr
+  · simp only [hr, List.mem_toFinset, List.mem_map, List.mem_range, Nat.lt_add_one_iff, true_and]
+    exact ⟨fun ⟨j, hj, h⟩ => ⟨j, hj, h.symm⟩, fun ⟨j, hj, h⟩ => ⟨j, hj, h.symm⟩⟩
+  · simp [hr]
+
+theorem finiteDB_pathDB (k : ℕ) : FiniteDB (pathDB k) :=
+  finiteDB_of_forall_lt 0 fun r hr => by simp [pathDB, show r ≠ 0 by omega]
+
+theorem pathDB_succ (k : ℕ) : pathDB (k + 1) =
+    addFacts (pathDB k) (pathTGD.head.map fun b => (b.1, b.2.map (Term.subst (pathExt k)))) := by
+  funext r
+  ext row
+  rw [mem_addFacts, mem_pathDB, mem_pathDB]
+  simp only [pathTGD, List.map_cons, List.map_nil, List.mem_singleton, Prod.mk.injEq, Term.subst,
+    pathExt]
+  simp only [show (1 : ℕ) ≠ 0 by omega, show (2 : ℕ) ≠ 0 by omega, show (2 : ℕ) ≠ 1 by omega,
+    ↓reduceIte]
+  constructor
+  · rintro ⟨rfl, j, hj, rfl⟩
+    rcases Nat.lt_or_ge j (k + 1) with hjk | hjk
+    · exact Or.inl ⟨rfl, j, by omega, rfl⟩
+    · obtain rfl : j = k + 1 := by omega
+      exact Or.inr ⟨rfl, rfl⟩
+  · rintro (⟨rfl, j, hj, rfl⟩ | ⟨rfl, rfl⟩)
+    · exact ⟨rfl, j, by omega, rfl⟩
+    · exact ⟨rfl, k + 1, le_rfl, rfl⟩
+
+/-- The restricted chase sequence of `pathDB 0`, the single edge `R₀(0, 1)`, by `pathTGD`, which
+extends the path by one edge at each step. -/
+def pathSeq : InfChaseData :=
+  ⟨pathDB, fun k => StepApp.tgd pathTGD fun v => if v = 0 then pathStart k else pathEnd k⟩
+
+theorem fair_pathSeq : (chase {pathTGD} ∅).1.fair (pathDB 0) pathSeq := by
+  have hstep : ∀ k, (chase {pathTGD} ∅).1.tgdStep pathTGD
+      (fun v => if v = 0 then pathStart k else pathEnd k) (pathDB k) (pathDB (k + 1)) := by
+    intro k
+    have htrig : (chase {pathTGD} ∅).1.tgdTrigger pathTGD
+        (fun v => if v = 0 then pathStart k else pathEnd k) (pathDB k) := by
+      rw [(chase {pathTGD} ∅).2.1]
+      refine ⟨rfl, fun a ha => ?_⟩
+      simp only [pathTGD, List.mem_singleton] at ha
+      subst ha
+      exact mem_pathDB.2 ⟨rfl, k, le_rfl, by simp [Term.subst]⟩
+    refine (chase {pathTGD} ∅).2.2.2.1 _ _ _ _ |>.2
+      ⟨rfl, finiteDB_pathDB k, finiteDB_pathDB (k + 1), htrig, ?_, pathExt k, ?_, ?_, ?_,
+        pathDB_succ k⟩
+    · rw [(chase {pathTGD} ∅).2.2.1]
+      refine ⟨htrig, ?_⟩
+      rintro ⟨τ, hag, hτ⟩
+      have h1 := hag 1 (by simp [pathTGD, TGD.univVars, atomVars,
+        Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars])
+      obtain ⟨-, j, hj, hrow⟩ := mem_pathDB.1 (hτ (0, [Term.var 1, Term.var 2]) (by simp [pathTGD]))
+      simp only [Term.subst, List.map_cons, List.map_nil, List.cons.injEq] at hrow
+      have h2 : pathStart j = pathEnd k := by simpa [← h1] using hrow.1.symm
+      have := pathStart_eq_pathEnd.1 h2
+      omega
+    · intro v hv
+      have hv' : v = 0 ∨ v = 1 := by
+        simpa [pathTGD, TGD.univVars, atomVars,
+          Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars] using hv
+      rcases hv' with rfl | rfl <;> simp [pathExt]
+    · intro y hy
+      have hy2 : y = 2 := by
+        simpa [pathTGD, TGD.exVars, atomVars,
+          Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars] using hy
+      subst hy2
+      refine ⟨k, by simp [pathExt], ?_⟩
+      rintro ⟨r, row, hrow, hmem⟩
+      obtain ⟨-, j, hj, rfl⟩ := mem_pathDB.1 hrow
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hmem
+      have hk : pathEnd (k + 1) = Term.var k := rfl
+      rcases hmem with h | h
+      · have := pathStart_eq_pathEnd.1 (h.symm.trans hk.symm)
+        omega
+      · have := pathEnd_injective (h.symm.trans hk.symm)
+        omega
+    · intro y₁ hy₁ y₂ hy₂ hne
+      have h1 : y₁ = 2 := by
+        simpa [pathTGD, TGD.exVars, atomVars,
+          Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars] using hy₁
+      have h2 : y₂ = 2 := by
+        simpa [pathTGD, TGD.exVars, atomVars,
+          Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars] using hy₂
+      exact absurd (h1.trans h2.symm) hne
+  rw [(chase {pathTGD} ∅).2.2.2.2.2.2.2.2.2.2.2.2, (chase {pathTGD} ∅).2.2.2.2.2.2.2.2.2.2.2.1]
+  refine ⟨⟨rfl, finiteDB_pathDB 0, finiteDB_pathDB, fun k => Or.inl ⟨pathTGD, _, rfl, hstep k⟩⟩,
+    fun i T σ hact => ⟨i + 1, Nat.le_succ i, fun hact' => ?_⟩, fun i E σ hE => ?_⟩
+  · rw [(chase {pathTGD} ∅).2.2.1, (chase {pathTGD} ∅).2.1] at hact hact'
+    obtain ⟨⟨hT, hbody⟩, -⟩ := hact
+    rw [Set.mem_singleton_iff] at hT
+    subst hT
+    obtain ⟨-, m, hm, hrow⟩ :=
+      mem_pathDB.1 (hbody (0, [Term.var 0, Term.var 1]) (by simp [pathTGD]))
+    simp only [Term.subst, List.map_cons, List.map_nil, List.cons.injEq] at hrow
+    refine hact'.2 ⟨fun v => if v = 2 then pathEnd (m + 1) else σ v, fun v hv => ?_, fun b hb => ?_⟩
+    · have hv' : v = 0 ∨ v = 1 := by
+        simpa [pathTGD, TGD.univVars, atomVars,
+          Cslib.Databases.ConjunctiveQueries.WithConstants.Term.vars] using hv
+      rcases hv' with rfl | rfl <;> simp
+    · simp only [pathTGD, List.mem_singleton] at hb
+      subst hb
+      refine mem_pathDB.2 ⟨rfl, m + 1, by omega, ?_⟩
+      simp [Term.subst, hrow.2.1, pathStart]
+  · rw [(chase {pathTGD} ∅).2.2.2.2.2.1, (chase {pathTGD} ∅).2.2.2.2.1] at hE
+    exact absurd hE.1.1 (Set.notMem_empty E)
+
+-- The path query `R₀(x, y), R₀(y, z), R₀(z, w)` is entailed: it holds in the union of the
+-- stages, on the edges `0`, `1` and `2`.
+example : Entails {pathTGD} (pathDB 0)
+    [(0, [Term.var 0, Term.var 1]), (0, [Term.var 1, Term.var 2]),
+      (0, [Term.var 2, Term.var 3])] := by
+  refine ((entails_iff_chase {pathTGD} (pathDB 0) _).2 pathSeq fair_pathSeq).2
+    ⟨fun v => if v = 0 then Term.const 0 else pathEnd (v - 1), fun a ha => ?_⟩
+  simp only [List.mem_cons, List.not_mem_nil, or_false] at ha
+  rcases ha with rfl | rfl | rfl
+  · exact ⟨0, mem_pathDB.2 ⟨rfl, 0, le_rfl, by simp [Term.subst, pathStart]⟩⟩
+  · exact ⟨1, mem_pathDB.2 ⟨rfl, 1, le_rfl, by simp [Term.subst, pathStart]⟩⟩
+  · exact ⟨2, mem_pathDB.2 ⟨rfl, 2, le_rfl, by simp [Term.subst, pathStart]⟩⟩
+
+-- The loop query `R₀(x, x)` is not entailed: no edge of the path is a loop.
+example : ¬Entails {pathTGD} (pathDB 0) [(0, [Term.var 0, Term.var 0])] := by
+  rw [(entails_iff_chase {pathTGD} (pathDB 0) _).2 pathSeq fair_pathSeq]
+  rintro ⟨σ, hσ⟩
+  obtain ⟨i, hi⟩ := hσ (0, [Term.var 0, Term.var 0]) (by simp)
+  obtain ⟨-, j, -, hrow⟩ := mem_pathDB.1 hi
+  simp only [Term.subst, List.map_cons, List.map_nil, List.cons.injEq] at hrow
+  have := pathStart_eq_pathEnd.1 (hrow.1.symm.trans hrow.2.1)
+  omega
+
+-- The labelled nulls of this infinite chase sit at affected positions: `0` at the position
+-- `(0, 1)` of the edge `1`, and `0` again at the position `(0, 0)` of the edge `2`.
+example : IsAffected {pathTGD} (0, 1) ∧ IsAffected {pathTGD} (0, 0) := by
+  have h := (isAffected_of_null_mem_chase {pathTGD} (pathDB 0) fun r row hrow n hn => by
+    obtain ⟨-, j, hj, rfl⟩ := mem_pathDB.1 hrow
+    obtain rfl : j = 0 := by omega
+    simp [pathStart, pathEnd] at hn).2 pathSeq
+    ((chase {pathTGD} ∅).2.2.2.2.2.2.2.2.2.2.2.2 _ _ |>.1 fair_pathSeq).1
+  exact ⟨h 1 0 _ (mem_pathDB.2 ⟨rfl, 1, le_rfl, rfl⟩) 1 0 rfl,
+    h 2 0 _ (mem_pathDB.2 ⟨rfl, 2, le_rfl, rfl⟩) 0 0 rfl⟩
 
 end Cslib.Databases.TgdEgdChase.GuardedTgdsTests

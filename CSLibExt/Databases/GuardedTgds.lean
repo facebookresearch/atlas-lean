@@ -43,8 +43,9 @@ is a pair `(r, i)` of a relation name `r` and an argument index `i`, counted fro
 * `isWeaklyGuardedSet_of_forall_isGuarded`: every set of guarded dependencies is weakly guarded.
 * `isAffected_of_null_mem_chase`: in every finite or infinite restricted chase sequence of a
   database without labelled nulls, every labelled null sits at an affected position.
-* `entails_iff_chase`: entailment holds exactly when the query holds in the last stage of a
-  successful finite chase sequence, or in the union of the stages of a fair infinite one.
+* `entails_iff_chase`: for every successful finite chase sequence, entailment holds exactly when
+  the query holds in its last stage; for every fair infinite one, exactly when the query holds in
+  the union of its stages.
 
 ## Implementation notes
 
@@ -218,8 +219,7 @@ private theorem map_subst_map_subst (σ g : ℕ → Term) (l : List Term) :
   rw [List.map_map]
   exact List.map_congr_left fun t _ => Term.subst_subst σ g t
 
-/-- Membership in a database with added facts. -/
-private theorem mem_addFacts {I : ChaseDB} {facts : List (ℕ × List Term)} {r : ℕ}
+theorem mem_addFacts {I : ChaseDB} {facts : List (ℕ × List Term)} {r : ℕ}
     {row : List Term} : row ∈ addFacts I facts r ↔ row ∈ I r ∨ (r, row) ∈ facts := by
   simp only [addFacts, Finset.mem_union, List.mem_toFinset, List.mem_map, List.mem_filter,
     decide_eq_true_eq]
