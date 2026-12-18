@@ -20,19 +20,25 @@ The right side is a block diagonal matrix. This equivalence permits separate cha
 
 ## Depends on
 
+
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md) gives $R[t]/(h)$; §3, equation (3.1) (v2, p. 6) specifies the companion convention for multiplication on it.
 - [Mul Mod Linear Resultant](../../not-yet-classified/det-mul-mod-linear-eq-resultant.md) identifies the determinant of multiplication modulo a monic polynomial with a resultant; that declaration places the monic modulus first, whereas (1.1) (v2, p. 2) writes $\operatorname{Res}(f,h)$.
 - [Smith normal form](../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/smith-normal-form.md) describes the divisibility chain in the principal ideal domain case; here the elementary divisor domain hypothesis provides Smith forms, and a unimodular matrix means one whose determinant is a unit (v2, p. 4).
+- [Companion matrix of a monic polynomial](monic-polynomial-companion-matrix.md)
 
 ## Proof depends on
+
 
 - Lemma 5.1 (v2, pp. 9–10) puts $C_g$ by similarity into block lower triangular form with diagonal blocks $C_{g_2}$ and a reversed-basis version of $C_{g_1}^{\mathsf T}$.
 - Lemma 5.4 (v2, p. 11) allows polynomial evaluation on that block triangular matrix by evaluating $f$ on each diagonal block while keeping the upper right block zero.
 - In the proof of Theorem 6.3 (v2, p. 12), the authors use Smith forms and [Bézout’s identity for a greatest common divisor](../../factorization-domains/euclidean-domains/bezout.md) to remove the off-diagonal block when the two diagonal determinants are coprime; a matrix and its transpose have the same Smith form up to units.
+- [Companion-matrix evaluation represents quotient multiplication](companion-matrix-quotient-multiplication.md)
+- [Block triangular form of the companion matrix of a product](companion-matrix-product-block-form.md)
+- [Polynomial evaluation on block lower triangular matrices](polynomial-block-triangular-evaluation.md)
 
 ## Expansion
 
-Formalize the two-sided equivalence for the multiplication map on the quotient by $g_1g_2$, with the two resultants computed in the stated order.
+Complete the two-sided equivalence for multiplication by $[f]$ on $R[t]/(g_1g_2)$. Use the descending-power row coordinates and identify each diagonal determinant as $\operatorname{Res}(f,g_i)=\det f(C_{g_i})$ for $i=1,2$, translating the existing determinant–resultant identity from its modulus-first convention. Establish that a lower off-diagonal block can be eliminated by invertible left and right multipliers over an elementary divisor domain when the two diagonal determinants generate the unit ideal. This includes the case where one determinant is zero and the other is a unit. Remove the reversal and transpose on the $g_1$ block by two-sided equivalence, using the fact that transposing a Smith reduction gives a Smith reduction of the transpose. Finally, interchange the diagonal blocks by a permutation of the basis and compose the equivalences to obtain $f(C_{g_1})\oplus f(C_{g_2})$ in the stated order.
 
 ## Sources
 

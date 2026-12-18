@@ -1,4 +1,8 @@
 # Chinese remainder theorem for polynomial quotients
+- [Companion matrix of a monic polynomial](monic-polynomial-companion-matrix.md)
+- [Companion-matrix evaluation represents quotient multiplication](companion-matrix-quotient-multiplication.md)
+- [Block triangular form of the companion matrix of a product](companion-matrix-product-block-form.md)
+- [Polynomial evaluation on block lower triangular matrices](polynomial-block-triangular-evaluation.md)
 
 ## Ideal
 
