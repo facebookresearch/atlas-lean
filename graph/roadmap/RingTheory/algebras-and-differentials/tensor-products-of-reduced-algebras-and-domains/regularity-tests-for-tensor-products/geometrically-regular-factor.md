@@ -19,6 +19,8 @@ It is the tensor product, not just the two factors, that must be Noetherian on t
 - [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md), [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md) and [Residue field of a local ring](../../../local-rings/local-rings-and-residue-fields/residue-field-local-ring.md), for regularity at prime localizations and the field over which the embedding dimension is measured.
 - [Tensor products of modules](../../../../LinearAlgebra/multilinear-algebra/tensor-products-and-extension-of-scalars/tensor-products-of-modules/README.md), here for the underlying vector spaces of commutative $k$-algebras, with the algebra multiplication on their tensor product.
 - Bouchiba–Kabbaj, §2 (pp. 2–3), for geometric regularity tested by finite extensions of the ground field.
+- [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md), for $\dim C$ in the local condition.
+- [Degree of a field extension](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/degree-of-a-field-extension.md), for the finite field extensions $E/k$ in geometric regularity.
 
 ## Proof depends on
 
