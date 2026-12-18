@@ -12,6 +12,7 @@ then every sufficiently large $n$ has the same count $k$ for $f_n$ in $V$. This 
 
 ## Depends on
 
+- [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): the functions $f_n$ and $f$ are holomorphic on the open set $U$.
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): each closed path has equal initial and final points; no simplicity of its trace is required.
 - [Cauchy-type integral of a continuous density](../winding-numbers-of-closed-piecewise-c1-paths/cauchy-type-integral-of-a-continuous-density.md): density one gives the reciprocal kernel integral off each oriented trace.
 - [Multiplicity of a root of $f = w$](../../entire-functions/tur-n-s-three-value-problem/root-mult.md): add the orders of the zeros in the indicated open set; two zeros that coalesce may contribute a double zero.
