@@ -39,7 +39,7 @@ variable (R : Type u) [Ring R]
 theorem coefficientRightCokernelMap_id (a : R) (M : ModuleCat.{w} Rᵐᵒᵖ) :
     coefficientRightCokernelMap R a (𝟙 M) = 𝟙 _ := by
   apply (cancel_epi (cokernel.π (AddCommGrpCat.ofHom (coefficientRightAction R a M)))).1
-  simp only [coefficientRightCokernelMap_π, Functor.map_id, id_comp, comp_id]
+  simp only [coefficientRightCokernelMap_π, CategoryTheory.Functor.map_id, Category.id_comp, Category.comp_id]
 
 /-- Successive linear coefficients induce the composite map on the same additive cokernel. -/
 @[reassoc]
@@ -87,8 +87,16 @@ theorem quotientExtOneClass_coefficient (a : R) (ha : IsLeftRegular a) (m : M)
   change ((sequence_shortExact R a ha).extClass.comp
       (Ext.mk₀ (regularHomFrom.{u, v} R M m)) (add_zero 1)).comp
         (Ext.mk₀ g) (add_zero 1) = _
-  rw [ShortComplex.ShortExact.extClass_comp_mk₀_postcomp, regularHomFrom_postcomp]
-  rfl
+  calc
+    _ = (sequence_shortExact R a ha).extClass.comp
+        (Ext.mk₀ (regularHomFrom.{u, v} R M m ≫ g)) (add_zero 1) :=
+      (sequence_shortExact R a ha).extClass_comp_mk₀_postcomp
+        (regularHomFrom.{u, v} R M m) g
+    _ = _ := by
+      exact congrArg
+        (fun f : rightRegular.{u, v} R ⟶ M' =>
+          (sequence_shortExact R a ha).extClass.comp (Ext.mk₀ f) (add_zero 1))
+        (regularHomFrom_postcomp R M m g)
 
 /-- The actual principal Ext reader is natural in arbitrary right-linear coefficients. -/
 @[reassoc]
@@ -116,7 +124,8 @@ theorem quotientExtOneClass_eq_zero_iff (a : R) (ha : IsLeftRegular a) (m : M) :
       ∃ n : M, coefficientRightAction R a M n = m := by
   let hS := sequence_shortExact.{u, v} R a ha
   change hS.extClass.comp (Ext.mk₀ (regularHomFrom.{u, v} R M m)) (add_zero 1) = 0 ↔ _
-  rw [hS.extClass_comp_mk₀_eq_zero_iff]
+  refine (hS.extClass_comp_mk₀_eq_zero_iff
+    (regularHomFrom.{u, v} R M m)).trans ?_
   constructor
   · rintro ⟨l, hl⟩
     refine ⟨regularHomEquiv R M l, ?_⟩
@@ -129,6 +138,8 @@ theorem quotientExtOneClass_eq_zero_iff (a : R) (ha : IsLeftRegular a) (m : M) :
         exact one_smul _ _
   · rintro ⟨n, hn⟩
     refine ⟨regularHomFrom.{u, v} R M n, ?_⟩
+    change leftMultiplication.{u, v} R a ≫ regularHomFrom.{u, v} R M n =
+      regularHomFrom.{u, v} R M m
     rw [leftMultiplication_comp_regularHomFrom, hn]
 
 /-- A zero coefficient right action makes every nonzero original coefficient a nonzero Ext class. -/
@@ -149,7 +160,7 @@ theorem quotientExtOneClass_zero (a : R) (ha : IsLeftRegular a) :
 /-- Native coefficient identities act as the identity on Ext¹. -/
 @[simp]
 theorem quotientExtOneCoefficientMap_id (a : R) :
-    quotientExtOneCoefficientMap.{u, v} R M a (𝟙 M) = 𝟙 _ := Functor.map_id _ _
+    quotientExtOneCoefficientMap.{u, v} R M a (𝟙 M) = 𝟙 _ := CategoryTheory.Functor.map_id _ _
 
 /-- Native coefficient composition acts as composition on the same original Ext group. -/
 @[reassoc]

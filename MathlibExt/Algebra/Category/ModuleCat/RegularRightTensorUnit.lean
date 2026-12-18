@@ -41,7 +41,7 @@ abbrev rightTensorGroup (N : ModuleCat.{max u v} R) :
 instance rightTensorGroup_additive (N : ModuleCat.{max u v} R) :
     (rightTensorGroup R N).Additive where
   map_add {_M _M'} f g :=
-    NatTrans.congr_app ((ModuleCat.BalancedTensor.groupBifunctor R).map_add f g) N
+    NatTrans.congr_app ((ModuleCat.BalancedTensor.groupBifunctor R).map_add (f := f) (g := g)) N
 
 abbrev coefficientGroup (N : ModuleCat.{max u v} R) : AddCommGrpCat.{max u v} :=
   (forget₂ (ModuleCat.{max u v} R) AddCommGrpCat.{max u v}).obj N
@@ -61,8 +61,24 @@ theorem regularTensorUnitHom_mk (x : rightRegular.{u, v} R) (n : N) :
     (regularTensorUnitHom R N).hom
       (TensorProduct.Balanced.mk ℤ R (rightRegular.{u, v} R) N x n) = x.down.unop • n := by
   letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
-  simp only [regularTensorUnitHom, ModuleCat.BalancedTensor.groupUncurry_mk,
-    regularHomFrom_apply, ChainComplex.homGroupModule_smul_apply, AddCommGrpCat.id_apply]
+  change ((regularHomFrom.{u, v} R
+    (ModuleCat.BalancedTensor.groupHomObj R N (coefficientGroup R N))
+    (𝟙 (coefficientGroup R N))).hom x).hom n = x.down.unop • n
+  let g : ModuleCat.BalancedTensor.groupHomObj R N (coefficientGroup R N) :=
+    𝟙 (coefficientGroup R N)
+  change ((regularHomFrom R
+    (ModuleCat.BalancedTensor.groupHomObj R N (coefficientGroup R N)) g).hom x).hom n = _
+  calc
+    _ = (x.down • g).hom n := by
+      exact congrArg
+        (fun f : ModuleCat.BalancedTensor.groupHomObj R N (coefficientGroup R N) =>
+          f.hom n)
+        (regularHomFrom_apply R
+          (ModuleCat.BalancedTensor.groupHomObj R N (coefficientGroup R N))
+          g x)
+    _ = _ := by
+      change (x.down • g).hom n = g.hom (x.down.unop • n)
+      exact ChainComplex.homGroupModule_smul_apply R N (coefficientGroup R N) x.down g n
 
 /-- Insert the original ring unit in the regular right factor. -/
 def regularTensorUnitInv :
@@ -79,21 +95,32 @@ theorem regularTensorUnitInv_apply (n : N) :
 
 theorem regularTensorUnitInv_hom : regularTensorUnitInv R N ≫ regularTensorUnitHom R N =
     𝟙 (coefficientGroup R N) := by
+  letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
   ext n
-  simp only [AddCommGrpCat.comp_apply, regularTensorUnitInv_apply,
-    regularTensorUnitHom_mk, unop_one, one_smul, AddCommGrpCat.id_apply]
+  change (regularTensorUnitHom R N).hom
+    (TensorProduct.Balanced.mk ℤ R (rightRegular.{u, v} R) N (ULift.up 1) n) = n
+  rw [regularTensorUnitHom_mk]
+  let n' : N := n
+  change (1 : R) • n' = n'
+  exact one_smul R n'
 
 theorem regularTensorUnitHom_inv : regularTensorUnitHom R N ≫ regularTensorUnitInv R N =
     𝟙 ((rightTensorGroup R N).obj (rightRegular.{u, v} R)) := by
   letI : Module ℤ N := Module.compHom N (algebraMap ℤ R)
   apply ModuleCat.BalancedTensor.groupHom_ext R (rightRegular.{u, v} R) N _
   intro x n
-  simp only [AddCommGrpCat.comp_apply, regularTensorUnitHom_mk,
-    regularTensorUnitInv_apply, AddCommGrpCat.id_apply]
+  change (regularTensorUnitInv R N).hom
+    ((regularTensorUnitHom R N).hom
+      (TensorProduct.Balanced.mk ℤ R (rightRegular.{u, v} R) N x n)) =
+        TensorProduct.Balanced.mk ℤ R (rightRegular.{u, v} R) N x n
+  rw [regularTensorUnitHom_mk, regularTensorUnitInv_apply]
   have hx : op x.down.unop • (ULift.up 1 : rightRegular.{u, v} R) = x := by
     apply ULift.ext
     change op x.down.unop * (1 : Rᵐᵒᵖ) = x.down
     simp only [op_unop, mul_one]
+  change TensorProduct.Balanced.mk ℤ R (rightRegular.{u, v} R) N
+    (ULift.up 1) (x.down.unop • n) =
+      TensorProduct.Balanced.mk ℤ R (rightRegular.{u, v} R) N x n
   simpa only [hx] using
     (TensorProduct.Balanced.balance ℤ R (rightRegular.{u, v} R) N x.down.unop (ULift.up 1) n).symm
 
