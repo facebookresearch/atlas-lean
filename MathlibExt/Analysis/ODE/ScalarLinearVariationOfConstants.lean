@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.Analysis.SpecialFunctions.Exp
 import MathlibExt.Analysis.ODE.ConstantInputRelaxation
@@ -27,7 +28,9 @@ the scalar linear equation `x' = r(t) x + g(t)` in integral (Carathéodory) form
 `x(t) = x(0) + ∫₀ᵗ (r x + g)` for every `t`, is given by the variation-of-constants formula
 `x(t) = e^{R(t)} (x(0) + ∫₀ᵗ e^{-R(s)} g(s) ds)`, where `R(t) = ∫₀ᵗ r`, and that formula is a
 solution. The coefficient need not be continuous, as when it switches between values at given
-times, so the equation holds only almost everywhere in differential form.
+times, so the equation holds only almost everywhere in differential form. When `r` and `g` are
+continuous on an interval `[a, b]` containing `0`, the formula has derivative `r x + g` within
+`[a, b]` at every point of it.
 
 ## Main definitions
 
@@ -37,6 +40,8 @@ times, so the equation holds only almost everywhere in differential form.
 
 * `scalarVariationOfConstants_integral_eq`: it solves the integral equation with `x(0) = x₀`.
 * `eq_scalarVariationOfConstants`: every continuous solution of the integral equation is it.
+* `hasDerivWithinAt_scalarVariationOfConstants`: for `r` and `g` continuous on an interval
+  `[a, b]` containing `0`, it has derivative `r x + g` within `[a, b]` at every point there.
 * `tendsto_integral_exp_neg_mul_sub_mul`: for `δ > 0` and a continuous forcing `h → L`,
   `∫_T^t e^{-δ (t - s)} h(s) ds → L / δ`.
 * `tendsto_intervalIntegral_nat_add_one_of_tendsto`: for a continuous `f → L`,
@@ -239,6 +244,39 @@ theorem eq_scalarVariationOfConstants (hr : LocallyIntegrable r volume) (hg : Co
   change x t = Real.exp (R t) * (x 0 + F t)
   rw [← hht]
   linear_combination (-(x t)) * hexp
+
+/-- **The variation-of-constants formula solves the equation on an interval.** Let $a \le 0 \le b$,
+let $r$ and $g$ be real functions continuous on $[a, b]$, let $x_0$ be real, and let
+$R(t) = \int_0^t r(s)\,ds$. Then at every $t \in [a, b]$ the function
+$x(t) = e^{R(t)} \big(x_0 + \int_0^t e^{-R(s)} g(s)\,ds\big)$ has derivative $r(t) x(t) + g(t)$
+within $[a, b]$, one-sided at an endpoint.
+
+Source: derived here. -/
+theorem hasDerivWithinAt_scalarVariationOfConstants {a b : ℝ} (h₀ : (0 : ℝ) ∈ Icc a b)
+    (hr : ContinuousOn r (Icc a b)) (hg : ContinuousOn g (Icc a b)) (x₀ : ℝ) {t : ℝ}
+    (ht : t ∈ Icc a b) :
+    HasDerivWithinAt (scalarVariationOfConstants r g x₀)
+      (r t * scalarVariationOfConstants r g x₀ t + g t) (Icc a b) t := by
+  -- The fundamental theorem of calculus within `[a, b]`, for integrands continuous there.
+  have ftc : ∀ {f : ℝ → ℝ}, ContinuousOn f (Icc a b) → ∀ s ∈ Icc a b,
+      HasDerivWithinAt (fun u => ∫ v in (0 : ℝ)..u, f v) (f s) (Icc a b) s := by
+    intro f hf s hs
+    have : Fact (s ∈ Icc a b) := ⟨hs⟩
+    exact intervalIntegral.integral_hasDerivWithinAt_right
+      ((hf.mono (uIcc_subset_Icc h₀ hs)).intervalIntegrable)
+      (hf.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc s) (hf s hs)
+  have hR : ∀ s ∈ Icc a b,
+      HasDerivWithinAt (fun u => ∫ v in (0 : ℝ)..u, r v) (r s) (Icc a b) s := fun s hs =>
+    ftc hr s hs
+  have hRc : ContinuousOn (fun u => ∫ v in (0 : ℝ)..u, r v) (Icc a b) := fun s hs =>
+    (hR s hs).continuousWithinAt
+  have hk : ContinuousOn (fun s => Real.exp (-∫ v in (0 : ℝ)..s, r v) * g s) (Icc a b) :=
+    hRc.neg.rexp.mul hg
+  have hexp : Real.exp (∫ v in (0 : ℝ)..t, r v) * Real.exp (-∫ v in (0 : ℝ)..t, r v) = 1 := by
+    rw [← Real.exp_add, add_neg_cancel, Real.exp_zero]
+  refine ((hR t ht).exp.mul ((ftc hk t ht).const_add x₀)).congr_deriv ?_
+  simp only [scalarVariationOfConstants]
+  linear_combination (g t) * hexp
 
 -- The integral of the kernel `e^{-δ (t - s)}` over `[a, t]`, from main's integral over `[0, t]`.
 private theorem integral_exp_neg_mul_sub_of_pos {δ : ℝ} (hδ : 0 < δ) (a t : ℝ) :
