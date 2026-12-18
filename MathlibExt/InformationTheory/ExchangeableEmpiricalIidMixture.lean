@@ -236,12 +236,13 @@ variation error is at most $1-\rho$. If the alphabet has $n$ symbols and the
 prefix has distinct letters almost surely, no finite iid mixture has smaller
 error than $1-\rho$.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, note following Exercise I.52(d), p. 187, relates a finite iid-mixture
-approximation to sampling with and without replacement; see also I.50(a), p. 186. The exact
-collision bound for the empirical mixture and the matching lower bound against all finite
-iid mixtures in the distinct-letter case are proved here.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+Sources: P. Diaconis and D. Freedman, *Finite exchangeable sequences*, Ann. Probab. 8(4) (1980),
+745–764, Theorem 13 (not read; unverified), for the total variation bound $1-\rho$ with the
+empirical mixture. Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author
+edition of August 16, 2024, note following Exercise I.52(d), p. 187, relates a finite iid-mixture
+approximation to sampling with and without replacement; see also I.50(a), p. 186. The pointwise
+minorization and the matching lower bound against all finite iid mixtures in the distinct-letter
+case are derived here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem exchangeable_empirical_iid_mixture [Nonempty A] {n k : ℕ}
     (hn : 0 < n) (hk : k ≤ n) (F : (Fin n → A) → ℝ)
     (h₀ : ∀ x, 0 ≤ F x) (h₁ : ∑ x, F x = 1)
