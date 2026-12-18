@@ -19,12 +19,15 @@ $H^{-d}(\omega^\bullet)$, which is nonzero.
 
 ## Expansion
 
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings. It also links, under Proof depends on, the results its proof uses that have no page of their own: the bound of the cohomological dimension of an ideal by its number of generators (Stacks Lemma 51.4.3); invariance of the cohomological dimension under faithfully flat base change (Stacks Lemma 51.4.5); existence of a normalized dualizing complex on a complete Noetherian local ring (Stacks Lemma 47.22.4); the nonvanishing of $H^{-\dim A}(\omega_A^\bullet)$ (Stacks Lemma 47.16.11).
+- Prove that every dualizing complex of a Noetherian local ring $R$ is isomorphic to a shift of a normalized dualizing complex (The Stacks project authors, 2026, Tag 0A7M, Section 47.16, introduction, with Lemma 47.15.12, Tag 0A7L).
 
 ## Depends on
 
 - [Local cohomology of a module](local-cohomology.md)
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
+- [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../../local-rings-and-residue-fields/local-ring.md)
+- [Grothendieck's vanishing theorem](grothendieck-vanishing.md)
 
 ## Proof depends on
 
@@ -33,7 +36,12 @@ A good expansion of this node links, under Depends on, each notion its statement
 - [Local duality theorem](matlis-and-local-duality.md)
 - [Dualizing complex of a Noetherian ring](dualizing-complex.md)
 - [Ring Krull Dim adic Completion maximal Ideal eq](../../adic-completion/ring-krull-dim-adic-completion-maximal-i.md)
+- [Bound on cohomological dimension by number of generators](cohomological-dimension-generators-bound.md)
+- [Cohomological dimension under faithfully flat base change](cohomological-dimension-faithfully-flat-invariance.md)
+- [Existence of a dualizing complex on a complete Noetherian local ring](dualizing-complex-complete-local-ring.md)
+- [Nonvanishing of a normalized dualizing complex at a minimal prime](dualizing-complex-nonvanishing-minimal-prime.md)
 
 ## Sources
 
 - The Stacks Project, version a04446e (28 July 2026), Section 51.4 (Cohomological dimension), Lemma 51.4.9, <https://stacks.math.columbia.edu/tag/0DX6>.
+- The Stacks Project, version a04446e (28 July 2026), Dualizing Complexes, Lemma 47.15.12 ([Tag 0A7L](https://stacks.math.columbia.edu/tag/0A7L)) and Section 47.16 ([Tag 0A7M](https://stacks.math.columbia.edu/tag/0A7M)).
