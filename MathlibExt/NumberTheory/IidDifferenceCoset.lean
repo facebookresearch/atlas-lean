@@ -45,8 +45,7 @@ open scoped Classical in
 For a finite abelian group $G$, take two independent samples $X,Y$ with the same mass
 function $\mu$. Let $J$ be the joint law of $(X,X-Y)$ and $\nu$ the law of $X-Y$. The
 factorization $J=\mu\otimes\nu$ holds exactly when $\mu$ is uniform on one coset $a+H$
-of an additive subgroup $H\le G$. In the forward direction one can take $H$ to be the
-subgroup of translations preserving every atom mass.
+of an additive subgroup $H\le G$.
 
 Source: B. Green, [*Additive Combinatorics*](https://people.maths.ox.ac.uk/greenbj/papers/C3.10-Oxford-2025.pdf), Oxford C3.10 (2025), §6.1, proof of Lemma 6.1, p. 30, for the stabilizer argument. The finite abelian group equivalence, including its converse, is derived here. -/
 public theorem iid_difference_independent_iff_uniform_coset {G : Type*} [AddCommGroup G]
