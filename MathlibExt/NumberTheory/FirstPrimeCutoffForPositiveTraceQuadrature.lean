@@ -91,21 +91,23 @@ private theorem positive : fit 107 := by
   · simpa using e 2
   · simpa using e 3
 
+-- Below the cutoff 107 every node is at most $13/5$. The cubic $(X-13/5)(X-3/8)^2$ is
+-- nonpositive at those nodes, yet the prescribed moments give it the value $1/40$, so no
+-- nonnegative weights exist there (`blocked`). This is an exact finite moment problem, not an
+-- estimate of convergence to the semicircle law.
 /-- **The first prime cutoff for positive trace quadrature**
 
-For $E:y^2+y=x^3-x^2$ put $a_p=p+1-\#E(\mathbb F_p)$ and $x_p=a_p^2/p$ at primes $p\ne11$.
-The least cutoff admitting nonnegative weights with moments $1,1,2,5$ in degrees $0,1,2,3$ is
-107. The four nodes at $p=19,67,13,107$ are $0,49/67,16/13,324/107$. In that order, the
-positive weights are $80561/254016$, $29174011/116983825$, $1597219/5800000$ and
-$2108299003/13336650000$; all other weights vanish.
-
-For smaller primes the nodes are at most $13/5$. The polynomial $(X-13/5)(X-3/8)^2$ is
-nonpositive there, yet its value under the prescribed moment functional is $1/40$.
-This is an exact finite moment problem, not an estimate of convergence to the semicircle law.
+For $E:y^2+y=x^3-x^2$ put $a_p=p+1-\#E(\mathbb F_p)$, counting the point at infinity, and
+$x_p=a_p^2/p$ at primes $p\ne11$. The least $B$ for which some weights $w_p\ge0$ on the primes
+$p\le B$, $p\ne11$, satisfy $\sum_p w_p x_p^k=1,1,2,5$ for $k=0,1,2,3$ is $B=107$. One such
+choice at $B=107$ is supported on $p=19,67,13,107$, whose nodes are $0,49/67,16/13,324/107$. In
+that order its weights $80561/254016$, $29174011/116983825$, $1597219/5800000$ and
+$2108299003/13336650000$ are positive and give these four moments.
 
 Source: Barry Mazur, [*Finding Meaning in Error Terms*](https://bpb-us-e1.wpmucdn.com/sites.harvard.edu/dist/a/189/files/2023/01/Finding-Meaning-in-Error-Terms.pdf#page=17)
-§§2.1–2.2, pp. 17–20, and §§3.1–3.2, pp. 24–26, for the curve, traces and semicircle
-moments. The minimal cutoff, positive weights and separating polynomial are derived here. -/
+§§2.1–2.2, pp. 17–20, and §§3.1–3.2, pp. 24–27, for the curve, traces and semicircle
+distribution. The moments $1,1,2,5$, the minimal cutoff, the positive weights and the separating
+polynomial are derived here. -/
 public theorem first_prime_cutoff_for_positive_trace_quadrature :
     let points (p : ℕ) : ℕ := 1 + ((List.range p).map fun x ↦
       (List.range p).countP fun y ↦ (y * (y + 1) + x * x) % p == x ^ 3 % p).sum
