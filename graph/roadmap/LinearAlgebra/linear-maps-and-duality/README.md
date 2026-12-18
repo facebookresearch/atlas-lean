@@ -19,3 +19,5 @@ Vector spaces and modules, linear maps and their invariants such as trace, dual 
 - [Jacobi Rank Bound](eq-zero-or-exists-range-one-sub-le-span.md)
 - [Conjugate Factorization](exists-comp-eq-comp-iff-exists-linear-eq.md)
 - [Trace Zero Endomorphism Kernel](exists-ne-zero-map-eq-zero-of-trace-eq-z.md)
+
+- [A small union of proper subspaces cannot cover](a-small-union-of-proper-subspaces-cannot-cover/README.md)
