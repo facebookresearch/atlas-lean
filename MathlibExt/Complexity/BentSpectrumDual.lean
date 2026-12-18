@@ -26,7 +26,7 @@ $f(T)/\sqrt{2^n}$, so $d$ is itself bent and a second scaled transform recovers 
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 6.17, p. 165, which asks for bentness of the scaled spectrum of
-a bent function. The involution and explicit subset-mask identification are proved here. -/
+a bent function. The formula for the coefficients of $d$ and the involution are derived here. -/
 theorem bent_spectrum_dual (n : ℕ) (f : Finset (Fin n) → ℝ) (sign : ∀ x, |f x| = 1) :
     let E := (univ : Finset (Fin n))
     let c := sqrt ((2 : ℝ)^n)
