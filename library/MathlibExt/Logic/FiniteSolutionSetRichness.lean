@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Algebra.MvPolynomial.Eval
 public import Mathlib.Data.Finsupp.Weight
@@ -50,10 +49,11 @@ predicate with this characterization, rather than richness of every input set.
 Source: Raghavendra and Weitz, *On the Bit Complexity of Sum-of-Squares Proofs*,
 ICALP 2017, article 80, Definition 3, p. 80:4, and §2.2, Definition 5, p. 80:5.
 https://doi.org/10.4230/LIPIcs.ICALP.2017.80 -/
-def_wanted richUpToDegree (n : ℕ)
+@[nolint unusedArguments]
+def richUpToDegree (n : ℕ)
     (P Q : List (MvPolynomial (Fin n) ℝ)) (S : Finset (Fin n → ℝ))
-    (hS : S.Nonempty) (hzeros : ∀ a ∈ S, ∀ p ∈ P, MvPolynomial.eval a p = 0)
-    (d : ℕ) (δ : ℝ) (hδ : 0 < δ) (k : ℕ) (ε : ℝ) (hε : 0 < ε) :
+    (_hS : S.Nonempty) (_hzeros : ∀ a ∈ S, ∀ p ∈ P, MvPolynomial.eval a p = 0)
+    (d : ℕ) (δ : ℝ) (_hδ : 0 < δ) (k : ℕ) (ε : ℝ) (_hε : 0 < ε) :
     {rich : Prop // rich ↔
       (∀ μ : ℝ, Module.End.HasEigenvalue (Matrix.toLin' (uniformMomentMatrix n d S)) μ →
         μ ≠ 0 → δ ≤ μ) ∧
@@ -63,6 +63,7 @@ def_wanted richUpToDegree (n : ℕ)
             ∑ i : Fin P.length, multipliers i * P[i] ∧
           ∀ i : Fin P.length, multipliers i * P[i] ≠ 0 →
             (multipliers i * P[i]).totalDegree ≤ k) ∧
-      (∀ a ∈ S, ∀ q ∈ Q, ε < MvPolynomial.eval a q)}
+      (∀ a ∈ S, ∀ q ∈ Q, ε < MvPolynomial.eval a q)} :=
+  ⟨_, Iff.rfl⟩
 
 end MathlibExt.Logic.FiniteSolutionSetRichnessWanted
