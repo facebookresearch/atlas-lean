@@ -28,7 +28,7 @@ The **circulation** of the sheet is $\Gamma = \int_0^c \gamma(\xi)\,d\xi$, count
 
 The continuous differentiability of $Z$ and condition 1 are regularity conventions of this page, not part of the
 cited formulation, which states no regularity class: they restrict the lecture notes' problem to a class in which
-the slope $Z'$, the principal value and the circulation are defined.
+$Z'$, the truncated integrals and the circulation exist.
 
 ## Context
 

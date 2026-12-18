@@ -24,15 +24,14 @@ $A_0$ depends on $\alpha$; $A_1, \dots, A_N$ depend on the camber line alone.
 ## Depends on
 
 - [Thin-airfoil boundary-value problem](thin-airfoil-boundary-problem.md)
-- [Principal-value integrals of Chebyshev polynomials (Glauert's integrals)](glauert-principal-value-integral.md):
-  the proof uses both identities. Put $y = \cos\theta = 1 - 2\xi/c$ and $y_0 = 1 - 2x/c$. Since
-  $(1 + \cos\theta)/\sin\theta = (T_0(y) + T_1(y))/\sqrt{1 - y^2}$ and $\sin n\theta = U_{n-1}(y)\sqrt{1 - y^2}$, the
-  first identity with $n = 0$ and $n = 1$ turns the leading term into $U A_0$, and the second identity turns each
-  term $n \ge 1$ into $-U A_n T_n(y_0) = -U A_n \cos n\theta_0$ at $x = \tfrac c2 (1 - \cos\theta_0)$; the sum is
-  $U(\alpha - Z'(x))$.
 
 ## Proof depends on
 
+- [Principal-value integrals of Chebyshev polynomials (Glauert's integrals)](glauert-principal-value-integral.md):
+  put $y = \cos\theta = 1 - 2\xi/c$ and $y_0 = 1 - 2x/c$. Since $(1 + \cos\theta)/\sin\theta = (T_0(y) + T_1(y))/\sqrt{1 - y^2}$
+  and $\sin n\theta = U_{n-1}(y)\sqrt{1 - y^2}$, the first identity with $n = 0$ and $n = 1$ turns the leading term
+  into $U A_0$, and the second identity turns each term $n \ge 1$ into $-U A_n T_n(y_0) = -U A_n \cos n\theta_0$
+  at $x = \tfrac c2 (1 - \cos\theta_0)$; the sum is $U(\alpha - Z'(x))$.
 - [Change of variables in the Lebesgue integral on the line](../../../Analysis/real-functions/integration/change-of-variables-on-an-interval.md):
   the substitution $\xi = \tfrac c2 (1 - y)$ is affine, so on each truncated interval it turns
   $\int \gamma(\xi)/(x - \xi)\,d\xi$ into $\int \gamma/(y - y_0)\,dy$ and the interval cut out symmetrically about
