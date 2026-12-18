@@ -18,3 +18,4 @@ Volterra and kernel integral operators, Cesàro and Hilbert operators, multiplic
 - [Integral operators with an $L^p$ kernel map $L^q$ to $L^p$](integrable-kernel-mul-and-exists-clm-int.md)
 - [The Laplace transform is bounded on $L^p((0,\infty))$ exactly when $p = 2$](laplace-transform-bounded-on-lp-iff-eq-t.md)
 - [Pushforward coordinates for real multipliers](pushforward-coordinates-for-real-multipliers/README.md)
+- [Spectral recovery of the scalar Green kernel](spectral-recovery-of-the-scalar-green-kernel/README.md)
