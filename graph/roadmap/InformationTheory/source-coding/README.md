@@ -28,6 +28,10 @@ Lossless compression of information sources by variable-length codes, including 
 - [Slepian-Wolf core: chain rule and random binning](slepian-wolf-core-chain-rule-and-random-binning/README.md)
 - [Prefix-Free Compression Bounds](prefix-free-compression-bounds/README.md)
 - [Krichevsky–Trofimov universal coding](krichevsky-trofimov-universal-coding/README.md)
+- [Only the final LZ78 phrase can repeat](lz78-terminal-phrase-repetition.md)
+- [Binary serialization of LZ78 block tokens](lz78-binary-block-encoding.md)
+- [Binary LZ78 decoding with a known block length](lz78-binary-block-decoding.md)
+- [Binary LZ78 block decoding inverts encoding](lz78-binary-block-round-trip.md)
 - [LZ78 compression and decompression](lz78/README.md)
 
 - [Kraft–McMillan inequality](kraft-mcmillan-inequality/README.md)
