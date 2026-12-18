@@ -1,6 +1,6 @@
 # Generators of a minimal reduction extend to intermediate ideals
 
-Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfrak m$, and let $I$ be an ideal of $R$. If $J$ is a minimal reduction of $I$, then $J\cap\mathfrak m I=\mathfrak m J$. Moreover, for every ideal $K$ with $J\subseteq K\subseteq I$, each minimal generating set of $J$ can be extended to a minimal generating set of $K$.
+Let $(R,\mathfrak m)$ be a Noetherian local ring with residue field $k=R/\mathfrak m$, and let $I$ be an ideal of $R$. If $J$ is a minimal reduction of $I$, then $J\cap\mathfrak m I=\mathfrak m J$. Moreover, if $K$ is an ideal with $J\subseteq K\subseteq I$, any minimal system of generators of $J$ is part of a minimal system of generators of $K$.
 
 ## Depends on
 
