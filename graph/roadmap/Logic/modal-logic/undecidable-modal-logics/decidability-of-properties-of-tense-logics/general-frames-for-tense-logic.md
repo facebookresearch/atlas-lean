@@ -16,11 +16,11 @@ so that $V(\Diamond\varphi) = R^{-1}[V(\varphi)]$, $V(\blacklozenge\varphi) = R[
 
 ## Remarks
 
-The source states: "A general frame is a triple $\mathbb{F} = (X, R, A)$ where $X$ is a non-empty set, $R$ a binary relation on $X$ and $A$ a subset of $\mathscr{P}(X)$ such that (i) $\varnothing \in A$, and (ii) $A$ is closed under Boolean operations on $\mathscr{P}(X)$, $R[\cdot]$ and $R^{-1}[\cdot]$, where $R[Y] := \{x \in X : \exists y \in Y (Ryx)\}$ and $R^{-1}[Y] := \{x \in X : \exists y \in Y (Rxy)\}$ for all $Y \subseteq X$. A Kripke frame $\mathfrak{F}$ is a general frame of the form $(X, R, \mathscr{P}(X))$ and we simply write $(X, R)$." (p. 191).
+On p. 191 the source defines a general frame as a triple $\mathbb{F} = (X, R, A)$ of a non-empty set $X$, a binary relation $R$ on $X$ and a family $A \subseteq \mathscr{P}(X)$ that (i) contains $\varnothing$ and (ii) is closed under the Boolean operations of $\mathscr{P}(X)$ and under $R[\cdot]$ and $R^{-1}[\cdot]$, with $R[Y] := \{x \in X : \exists y \in Y (Ryx)\}$ and $R^{-1}[Y] := \{x \in X : \exists y \in Y (Rxy)\}$ for $Y \subseteq X$. A Kripke frame $\mathfrak{F}$ is then a general frame $(X, R, \mathscr{P}(X))$, which the source shortens to $(X, R)$.
 
-The source states: "A model is a pair $\mathfrak{M} = (\mathbb{F}, V)$ where $\mathbb{F} \in \mathsf{GFr}$ and $V : \mathrm{Prop} \to A$ a valuation in $\mathbb{F}$. $V$ is extended to $V : \mathscr{L}_t \to A$ as usual: $V(\blacklozenge\varphi) = R[V(\varphi)]$ and $V(\Box\varphi) := X \setminus R^{-1}[X \setminus V(\varphi)]$. The expressions $\mathfrak{M}, x \models \varphi$, $\mathbb{F}, x \models \varphi$, $\mathbb{F} \models \varphi$ and $\mathbb{F} \models \Sigma$ are defined as usual." (p. 192).
+On p. 192 the source defines a model as a pair $\mathfrak{M} = (\mathbb{F}, V)$ of some $\mathbb{F} \in \mathsf{GFr}$ and a valuation $V : \mathrm{Prop} \to A$ in $\mathbb{F}$, extended to $V : \mathscr{L}_t \to A$ in the standard way, with $V(\blacklozenge\varphi) = R[V(\varphi)]$ and $V(\Box\varphi) := X \setminus R^{-1}[X \setminus V(\varphi)]$; it takes $\mathfrak{M}, x \models \varphi$, $\mathbb{F}, x \models \varphi$, $\mathbb{F} \models \varphi$ and $\mathbb{F} \models \Sigma$ in their standard senses.
 
-The source states: "For tense logics, we write $\mathscr{L}_t$ for the formal language, $\Box$ for $\Box_0$ and $\blacksquare$ for $\Box_1$." (p. 191).
+For tense logics the source writes $\mathscr{L}_t$ for the language, $\Box$ for $\Box_0$ and $\blacksquare$ for $\Box_1$ (p. 191).
 
 ## Depends on
 
