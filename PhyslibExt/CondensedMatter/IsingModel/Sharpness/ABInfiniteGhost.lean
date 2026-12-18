@@ -242,10 +242,6 @@ noncomputable def abigMag (G : SimpleGraph V) (J : Sym2 V -> Real) (o : V)
   (abigMeasure J beta h).real
     (connEvent (withGhost G) Set.univ (some o) {none})
 
-lemma abigMag_nonneg (G : SimpleGraph V) (J : Sym2 V -> Real) (o : V)
-    (beta h : Real) : 0 <= abigMag G J o beta h :=
-  measureReal_nonneg
-
 lemma abigParam_eq_zero_beta_of_nonpos (J : Sym2 V -> Real) (beta h : Real)
     (hbeta : beta <= 0) (hJ : forall e, 0 <= J e) :
     abigParam J beta h = abigParam J 0 h := by
@@ -1008,7 +1004,7 @@ lemma abig_window_aizenmanBarsky [DecidableEq V]
   · exact hrow
   · exact hbeta
   · exact hh
-  · exact abigMag_nonneg G J (o : V) beta h
+  · exact measureReal_nonneg
   · intro x
     change abfaMag (abigWindowGraph G S) (abigWindowCoupling J S)
       x beta h <= abigMag G J (o : V) beta h
@@ -1489,8 +1485,7 @@ lemma abig_aizenmanBarskyPhysical_of_fieldRegular_exhaustion [DecidableEq V]
   have hfieldNN := abigMag_deriv_field_nonneg_of_monotone
     G J o beta h hh hmonoLimit hfieldDiff
   apply abtp_inequality_at_of_fieldDifferentiable_physical_envelope
-    Mn Cn (abigMag G J o) J0 beta h hJ0 hbeta hh
-    (abigMag_nonneg G J o beta h)
+    Mn Cn (abigMag G J o) J0 beta h hJ0 hbeta hh measureReal_nonneg
   · intro n b t hb ht
     simpa [Mn, Cn, mul_assoc] using
       (abig_window_aizenmanBarsky_finiteEnvelope
