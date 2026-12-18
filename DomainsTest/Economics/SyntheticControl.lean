@@ -122,9 +122,9 @@ example (V : Matrix (Fin 1 ⊕ Fin 0) (Fin 1 ⊕ Fin 0) ℝ) :
 `t`, covariate coefficient `1`, one common factor equal to `1` with loading `0`, and shocks `0`,
 under the unit mass at the only outcome. -/
 private noncomputable def testFactorModel : testPanel.FactorModel (Measure.dirac ()) 1 where
-  commonFactor t _ := t
-  coefficient _ _ _ := 1
-  factor _ _ _ := 1
+  commonFactor t := t
+  coefficient _ _ := 1
+  factor _ _ := 1
   loading _ _ _ := 0
   shock _ _ _ := 0
   outcomeWithout_eq i t ω := by simp [testPanel, add_comm]
@@ -132,10 +132,10 @@ private noncomputable def testFactorModel : testPanel.FactorModel (Measure.dirac
   integral_shock _ _ := integral_zero _ _
 
 -- Its common factor does not depend on the period, so it is a fixed-effects model.
-example : ∃ (δ : Fin 3 → Unit → ℝ) (θ : Fin 3 → Fin 1 → Unit → ℝ) (η : Fin 3 → Unit → ℝ)
+example : ∃ (δ : Fin 3 → ℝ) (θ : Fin 3 → Fin 1 → ℝ) (η : Fin 3 → Unit → ℝ)
     (ε : Fin 3 → Fin 3 → Unit → ℝ),
     (∀ i t ω, testPanel.outcomeWithout i t ω =
-      δ t ω + ∑ l, θ t l ω * testPanel.covariate i l ω + η i ω + ε i t ω) ∧
+      δ t + ∑ l, θ t l * testPanel.covariate i l ω + η i ω + ε i t ω) ∧
     (∀ i t, Integrable (ε i t) (Measure.dirac ())) ∧
       ∀ i t, ∫ ω, ε i t ω ∂(Measure.dirac ()) = 0 :=
   (testPanel.exists_factorModel_const_iff (Measure.dirac ())).mp
