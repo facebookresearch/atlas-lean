@@ -21,6 +21,9 @@ Then $F=f/\pi^n$ is **absolutely irreducible in $\operatorname{Int}(R)$ if and o
 - The [Residue field of a local ring](../../../../RingTheory/local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) is $R/\pi R$ here; the rows use the valuation on $K$, not reduction of the values modulo $\pi$.
 - A [Primitive polynomial](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/primitive-polynomial.md) over the DVR has no common nonunit divisor of its coefficients; [The polynomial ring over a unique factorization domain is a unique factorization domain](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/polynomial-ring-over-a-ufd-is-a-ufd.md) gives the factor multiplicities defining $P$ and $m$.
 - [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md) supplies the factorization condition for a nonzero nonunit in $\operatorname{Int}(R)$; associates differ by a unit, here a constant in $R^\times$.
+- [Fraction classes of an integral domain form a field](../../../rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md) gives the fraction field $K$ of $R$, which contains the coefficients of the elements of $\operatorname{Int}(R)\subseteq K[x]$.
+- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) gives the rings $K[x]$ and $R[x]$; $f$ and the factors $g\in P$ lie in $R[x]$.
+- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md) gives the units of $R$, used for "up to a unit of $R$" and for associates.
 
 ## Proof depends on
 
