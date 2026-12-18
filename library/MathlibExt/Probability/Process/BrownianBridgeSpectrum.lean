@@ -253,6 +253,7 @@ private lemma scaled {X : Ω → ℝ} (h : HasLaw X (gaussianReal 0 1) P) (a : �
     HasLaw (fun ω ↦ a * X ω) (normal (a ^ 2)) P := by
   simpa [normal, Real.toNNReal, max_eq_left (sq_nonneg a)] using gaussianReal_const_mul h a
 
+omit [IsProbabilityMeasure P] in
 private lemma series {Z : ℕ → Lp ℝ 2 P} (hZ : ∀ i, HasLaw (⇑(Z i)) (gaussianReal 0 1) P)
     (hi : iIndepFun (fun i ↦ ⇑(Z i)) P) {a : ℕ → ℝ} {V : ℝ}
     (ha : HasSum (fun k ↦ a k ^ 2) V) :
@@ -287,6 +288,7 @@ private lemma tail_sum {d : ℕ} (t : Fin d → I) (c : Fin d → ℝ) (N : ℕ)
   rw [Finset.mul_sum]; apply Finset.sum_congr rfl; intro j _; ring
 
 -- Uniqueness in L² identifies the shifted series with the same bridge minus its first N modes.
+omit [IsProbabilityMeasure P] in
 private lemma lin_series {Z : ℕ → Lp ℝ 2 P} (hZ : ∀ i, HasLaw (⇑(Z i)) (gaussianReal 0 1) P)
     (hi : iIndepFun (fun i ↦ ⇑(Z i)) P) {X : I → Lp ℝ 2 P}
     (hX : ∀ t, Tendsto (block Z (fun k ↦ w k t.val)) atTop (𝓝 (X t)))
