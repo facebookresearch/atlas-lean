@@ -17,11 +17,12 @@ $$\operatorname{Res}(L_n,F_m)=\begin{cases}0&\nu_2(n)<\nu_2(m),\\2^{d-1}&\nu_2(n
 ## Depends on
 
 - [Polynomials in one variable over a semiring](../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for the ambient ring $\mathbb Q[x]$.
+- [Resultant as a Sylvester determinant](../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md), the definition used in all three statements.
 - [Leibniz formula for the determinant](../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md), for the signed determinant of the Sylvester matrix.
 - [Generalized Fibonacci polynomials](../../NumberTheory/linear-recurrences/fibonacci-polynomials/generalized-fibonacci-polynomials/generalized-fibonacci-polynomial.md), specialized to recurrence coefficients $x,1$ and to the two initial pairs above.
 - [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../NumberTheory/p-adic-numbers/p-adic-order-integer-additive.md), for the definition of $\nu_2$ at a positive index.
 
-The resultant convention is the Sylvester determinant definition linked under Related results; no absolute value is taken.
+The resultant convention is the Sylvester determinant definition linked under Depends on; no absolute value is taken.
 
 ## Proof depends on
 
@@ -36,7 +37,6 @@ Supply the polynomial gcd tests in Proposition 12 and the resultant reductions i
 ## Related results
 
 - [Fibonacci and Lucas polynomials](../../NumberTheory/linear-recurrences/fibonacci-polynomials/README.md)
-- [Resultant as a Sylvester determinant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md) is the definition used in all three statements.
 - [When the resultant over a field vanishes](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/vanishing-resultant-and-coprimality.md) connects the polynomial gcd tests to the zero cases.
 
 ## Sources
