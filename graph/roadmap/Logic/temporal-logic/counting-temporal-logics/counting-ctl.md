@@ -2,32 +2,40 @@
 
 Counting CTL extends CTL with until modalities constrained by linear conditions on how many states along the path, before the target state, satisfy given subformulas.
 
-**Definition.** A *Kripke structure* $S = (Q, R, \ell)$ is a finite total [Kripke structure](../temporal-specification/kripke-structures-with-initial-states.md) without initial states: a finite set $Q$ of states, a total transition relation $R \subseteq Q \times Q$ and a labeling $\ell : Q \to 2^{AP}$; a *run* is an infinite sequence $q_0 q_1 \cdots$ with $(q_i, q_{i+1}) \in R$. Formulas of *CCTL* are
+**Definition.** Over a type of atoms, [formulas](formula.md) and [constraints](constraint.md) are defined by mutual recursion:
 
 $$
-\varphi, \psi ::= P \mid \varphi \wedge \psi \mid \neg\varphi \mid \mathsf E\varphi\,\mathsf U_{[C]}\,\psi \mid \mathsf A\varphi\,\mathsf U_{[C]}\,\psi, \qquad C ::= \Big(\sum_{i=1}^m \alpha_i \cdot \sharp\varphi_i\Big) \sim k,
+\varphi, \psi ::= p \mid \varphi \wedge \psi \mid \neg\varphi \mid \mathsf E\varphi\,\mathsf U_{[C]}\,\psi \mid \mathsf A\varphi\,\mathsf U_{[C]}\,\psi, \qquad C, D ::= \Big(\sum_{i=1}^m \alpha_i \cdot \sharp\varphi_i\Big) \sim k \mid \neg C \mid C \wedge D,
 $$
 
-with $P \in AP$, CCTL formulas $\varphi_i$, $\alpha_i, k \in \mathbb N$ and ${\sim} \in \{<, \le, =, \ge, >\}$; integer constants are written in binary. For a finite run prefix $\sigma = q_0 \cdots q_i$, $|\sigma|_\varphi$ is the number of positions $j \le i$ with $q_j \models \varphi$, and $\sigma \models C$ evaluates $C$ with $\sharp\varphi_i := |\sigma|_{\varphi_i}$. Then $\rho \models \varphi\,\mathsf U_{[C]}\,\psi$ iff there is $i \ge 0$ with $\rho(i) \models \psi$, $\rho(0)\cdots\rho(i-1) \models C$ and $\rho(j) \models \varphi$ for all $j < i$; $\mathsf E$ and $\mathsf A$ quantify over runs from the current state. The variants are:
+with $p$ an atom, a finite list of integer coefficients $\alpha_i$ and formulas $\varphi_i$, ${\sim} \in \{<, \le, =, \ge, >\}$ and $k \in \mathbb Z$.
 
-- *CCTL$_1$*: every coefficient $\alpha_i$ equals $1$;
-- *CCTL$_\pm$*: coefficients $\alpha_i \in \mathbb Z$ and constants $k \in \mathbb Z$, which allows *diagonal* constraints such as $\sharp\varphi - \sharp\psi \sim k$;
-- *CCTL$_\wedge$*: Boolean combinations of constraints;
+Let $M$ be a [Kripke structure](../temporal-specification/kripke-structures-with-initial-states.md) with finitely many states and a total transition relation; its initial states play no role. Given a satisfaction relation $\models$ and an infinite run $\rho = \rho(0)\rho(1)\cdots$ of $M$:
 
-and their combinations, such as CCTL$_{\pm 1}$ (coefficients in $\{-1, 1\}$) and CCTL$_{\wedge\pm 1}$. The *model-checking problem* asks, given $S$, a state $q$ and a formula $\Phi$, whether $q \models \Phi$; the *satisfiability problem* asks whether some (finite) Kripke structure has a state satisfying $\Phi$.
+- the [count](prefix-count.md) of $\varphi$ in the prefix of length $n$ is the number of positions $j < n$ with $\rho(j) \models \varphi$, repeated visits included;
+- a [constraint holds](holds.md) at $n$ when, with each $\sharp\varphi_i$ replaced by that count, the comparison holds, $\neg$ and $\wedge$ being read as usual;
+- the [constrained until](until-on-run.md) $\varphi\,\mathsf U_{[C]}\,\psi$ holds on $\rho$ when there is $i \ge 0$ with $\rho(i) \models \psi$, $C$ holding at $i$ (over the empty prefix when $i = 0$) and $\rho(j) \models \varphi$ for every $j < i$.
 
-## Depends on
+*Counting CTL* is a [semantics](semantics.md): a satisfaction relation, defined from the transitions and the labelling, that on every such $M$ obeys the [satisfaction laws](satisfaction-laws.md). An atom holds at a state $q$ iff it labels $q$, $\wedge$ and $\neg$ are Boolean, $\mathsf E\varphi\,\mathsf U_{[C]}\,\psi$ holds at $q$ iff some infinite run from $q$ satisfies the constrained until, and $\mathsf A\varphi\,\mathsf U_{[C]}\,\psi$ iff every infinite run from $q$ does.
 
-- [CTL formulas](../computation-tree-logic/formula.md)
-- [Kripke structures with initial states](../temporal-specification/kripke-structures-with-initial-states.md)
+The logics are the [fragments](in-fragment.md) that restrict every constraint, at any depth and inside counted formulas too ([constraint fragments](constraint-in-fragment.md)), by [coefficient variant](coefficients.md):
 
-## Proof depends on
+- *CCTL*: coefficients and constants $\ge 0$;
+- *CCTL$_1$*: every coefficient equal to $1$, constants $\ge 0$;
+- *CCTL$_\pm$*: any integer coefficients and constants;
+- *CCTL$_{\pm 1}$*: coefficients $-1$ or $1$, any constant;
 
-None.
+with no $\neg$ or $\wedge$ of constraints. Allowing them gives the corresponding CCTL$_\wedge$ variant, CCTL$_\wedge$, CCTL$_{\wedge 1}$, CCTL$_{\wedge\pm}$ and CCTL$_{\wedge\pm 1}$. Integers are represented in [binary](binary-encoding.md), by a sign and their binary digits. The [model-checking problem](model-checking.md) asks, given such an $M$, a state $q$ and a formula $\Phi$ of the fragment, whether $q \models \Phi$; a formula $\Phi$ of the fragment is [satisfiable](satisfiable.md) when some state of some finite Kripke structure with a total transition relation satisfies it.
 
-## Expansion
+## Remarks
 
-CCTL contains CTL: $\mathsf E\varphi\,\mathsf U\,\psi$ is $\mathsf E\varphi\,\mathsf U_{[\sharp\top \ge 0]}\,\psi$. The derived modalities are $\mathsf{EF}_{[C]}\varphi = \mathsf E\top\,\mathsf U_{[C]}\,\varphi$, $\mathsf{AF}_{[C]}$, and their duals $\mathsf{AG}_{[C]}$, $\mathsf{EG}_{[C]}$. For example, $\mathsf{EF}_{[\sharp P + \sharp P' = 10]}P''$ is in CCTL$_1$. Model checking is P-complete for CCTL$_{\pm 1}$, which has diagonal constraints but no Boolean combinations inside a constraint (Theorem 4.4), and $\Delta^P_2$-complete for CCTL, CCTL$_{\wedge 1}$ and CCTL$_\wedge$ (Corollary 4.11), and satisfiability from CCTL$_1$ to CCTL$_\wedge$ is 2EXPTIME-complete (Theorem 5.2).
+The source's claims beyond the statement above.
+
+- "We make use of the standard abbreviations $\vee$, $\Rightarrow$, $\Leftrightarrow$, $\bot$, $\top$, as well as the additional modalities $\mathsf{EF}_{[C]}\,\varphi = \mathsf E\top\mathsf U_{[C]}\,\varphi$, $\mathsf{AF}_{[C]}\,\varphi = \mathsf A\top\mathsf U_{[C]}\,\varphi$, and their duals $\mathsf{AG}_{[C]}\,\varphi = \neg\mathsf{EF}_{[C]}\,\neg\varphi$ and $\mathsf{EG}_{[C]}\,\varphi = \neg\mathsf{AF}_{[C]}\,\neg\varphi$." (after Definition 2.2).
+- "For example, $\mathsf{EF}_{[\sharp P + \sharp P' = 10]}\,P''$ belongs to $\mathrm{CCTL}_1$." (after Definition 2.2).
+- "The model-checking problem for $\mathrm{CCTL}_{\pm 1}$ is P-complete." (Theorem 4.4).
+- "The model-checking problem for CCTL, $\mathrm{CCTL}_{\wedge 1}$, $\mathrm{CCTL}_{\wedge}$ is $\Delta^{\mathrm P}_2$-complete." (Corollary 4.11).
+- "The satisfiability problems for logics ranging from $\mathrm{CCTL}_1$ to $\mathrm{CCTL}_\wedge$ are 2-EXPTIME-complete." (Theorem 5.2).
 
 ## Sources
 
