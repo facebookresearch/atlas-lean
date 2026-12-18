@@ -140,24 +140,6 @@ lemma card_inactive_config :
   ext e
   simp [SimpleGraph.mem_edgeFinset]
 
-/-- The boundary-conditioned partition function is `2^{#inactive}` times the active partition
-function. -/
-lemma activeBCZ_factorization (p q : Real) :
-    bcZ G C p q = 2 ^ ecz_NE G * activeBCZ G C (fun _ => p) q := by
-  rw [bcZ, ← Equiv.sum_comp (activeSplitEquiv G).symm
-    (fun omega => bcWeight G C p q omega), Fintype.sum_prod_type]
-  have key : forall eta : ConfigSpace G.edgeSet,
-      (∑ xi : ConfigSpace {e : Sym2 V // e ∉ G.edgeSet},
-        bcWeight G C p q ((activeSplitEquiv G).symm (eta, xi))) =
-      2 ^ ecz_NE G * activeBCWeight G C (fun _ => p) q eta := by
-    intro eta
-    rw [Finset.sum_congr rfl fun xi _ => bcWeight_activeSplitEquiv_symm G C p q eta xi]
-    rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, card_inactive_config G]
-    push_cast
-    ring
-  rw [Finset.sum_congr rfl fun eta _ => key eta, ← Finset.mul_sum]
-  rfl
-
 lemma activeBCNumer_factorization (p q : Real)
     (f : ConfigSpace G.edgeSet -> Real) :
     (∑ omega : ConfigSpace (Sym2 V),
@@ -180,6 +162,13 @@ lemma activeBCNumer_factorization (p q : Real)
     ring
   rw [Finset.sum_congr rfl fun eta _ => key eta, ← Finset.mul_sum]
   rfl
+
+/-- The boundary-conditioned partition function is `2^{#inactive}` times the active partition
+function. -/
+lemma activeBCZ_factorization (p q : Real) :
+    bcZ G C p q = 2 ^ ecz_NE G * activeBCZ G C (fun _ => p) q := by
+  have h := activeBCNumer_factorization G C p q (fun _ => (1 : Real))
+  simpa [bcZ, activeBCNumer_one] using h
 
 /-! ## C. Marginals of the boundary-conditioned measure -/
 

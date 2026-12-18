@@ -65,45 +65,40 @@ def leftGraph : SimpleGraph G := SimpleGraph.fromRel fun g h =>
 /-- The `B`-edge Cayley graph, acting by multiplication on the right. -/
 def rightGraph : SimpleGraph G := SimpleGraph.mulCayley (C.B : Set G)
 
+/-- In the Cayley graph of a group on a generating set `S` that is closed under inverses and
+    omits `1`, the neighbors of `u` are exactly the elements `u * s` with `s ∈ S`. -/
+private lemma mulCayley_adj_iff_of_symm {M : Type*} [Group M] {S : Set M}
+    (hS : ∀ s ∈ S, s⁻¹ ∈ S) (h1 : (1 : M) ∉ S) {u v : M} :
+    (SimpleGraph.mulCayley S).Adj u v ↔ ∃ s ∈ S, u * s = v := by
+  rw [SimpleGraph.mulCayley_adj']
+  constructor
+  · rintro ⟨_, s, hs, he | he⟩
+    · exact ⟨s, hs, he⟩
+    · exact ⟨s⁻¹, hS s hs, by rw [he, mul_inv_cancel_right]⟩
+  · rintro ⟨s, hs, rfl⟩
+    refine ⟨fun he => h1 ?_, s, hs, Or.inl rfl⟩
+    have hs1 : s = 1 := mul_eq_left.mp he.symm
+    exact hs1 ▸ hs
+
 /-- Left edges from `g` have endpoints `a * g`, with `a` in the left generating set. -/
 theorem leftGraph_adj_iff {g h : G} : C.leftGraph.Adj g h ↔ ∃ a ∈ C.A, a * g = h := by
-  have toLeft (u v : G) :
-      (∃ a : Gᵐᵒᵖ, a.unop ∈ C.A ∧ MulOpposite.op u * a = MulOpposite.op v) ↔
-        ∃ a ∈ C.A, a * u = v := by
-    constructor
-    · rintro ⟨a, ha, e⟩
-      exact ⟨a.unop, ha, congrArg MulOpposite.unop e⟩
-    · rintro ⟨a, ha, e⟩
-      exact ⟨MulOpposite.op a, ha, congrArg MulOpposite.op e⟩
-  rw [leftGraph, SimpleGraph.fromRel_adj]
-  change (g ≠ h ∧ ((∃ a : Gᵐᵒᵖ, a.unop ∈ C.A ∧ MulOpposite.op g * a = MulOpposite.op h) ∨
-    (∃ a : Gᵐᵒᵖ, a.unop ∈ C.A ∧ MulOpposite.op h * a = MulOpposite.op g))) ↔ _
-  rw [toLeft, toLeft]
+  have hop : C.leftGraph.Adj g h ↔
+      (SimpleGraph.mulCayley ((MulOpposite.unop : Gᵐᵒᵖ → G) ⁻¹' (C.A : Set G))).Adj
+        (MulOpposite.op g) (MulOpposite.op h) := by
+    rw [leftGraph, SimpleGraph.fromRel_adj, SimpleGraph.mulCayley, SimpleGraph.fromRel_adj,
+      MulOpposite.op_injective.ne_iff]
+    rfl
+  rw [hop, mulCayley_adj_iff_of_symm (S := MulOpposite.unop ⁻¹' (C.A : Set G))
+    (fun a ha => C.symmetricA a.unop ha) C.one_notMem_A]
   constructor
-  · rintro ⟨_, he | ⟨a, ha, he⟩⟩
-    · exact he
-    · exact ⟨a⁻¹, C.symmetricA a ha, by rw [← he, ← mul_assoc, inv_mul_cancel, one_mul]⟩
-  · rintro ⟨a, ha, rfl⟩
-    refine ⟨?_, Or.inl ⟨a, ha, rfl⟩⟩
-    intro he
-    have he' : (1 : G) * g = a * g := by simpa only [one_mul] using he
-    apply C.one_notMem_A
-    rwa [mul_right_cancel he']
+  · rintro ⟨a, ha, e⟩
+    exact ⟨a.unop, ha, congrArg MulOpposite.unop e⟩
+  · rintro ⟨a, ha, e⟩
+    exact ⟨MulOpposite.op a, ha, congrArg MulOpposite.op e⟩
 
 /-- Right edges from `g` have endpoints `g * b`, with `b` in the right generating set. -/
-theorem rightGraph_adj_iff {g h : G} : C.rightGraph.Adj g h ↔ ∃ b ∈ C.B, g * b = h := by
-  rw [rightGraph, SimpleGraph.mulCayley, SimpleGraph.fromRel_adj]
-  change (g ≠ h ∧ ((∃ b ∈ C.B, g * b = h) ∨ (∃ b ∈ C.B, h * b = g))) ↔ _
-  constructor
-  · rintro ⟨_, he | ⟨b, hb, he⟩⟩
-    · exact he
-    · exact ⟨b⁻¹, C.symmetricB b hb, by rw [← he, mul_assoc, mul_inv_cancel, mul_one]⟩
-  · rintro ⟨b, hb, rfl⟩
-    refine ⟨?_, Or.inl ⟨b, hb, rfl⟩⟩
-    intro he
-    have he' : g * (1 : G) = g * b := by simpa only [mul_one] using he
-    apply C.one_notMem_B
-    rwa [mul_left_cancel he']
+theorem rightGraph_adj_iff {g h : G} : C.rightGraph.Adj g h ↔ ∃ b ∈ C.B, g * b = h :=
+  mulCayley_adj_iff_of_symm C.symmetricB C.one_notMem_B
 
 /-- A square with a specified base corner and its two outgoing edge labels. -/
 structure RootedSquare where
