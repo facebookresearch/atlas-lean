@@ -1,25 +1,24 @@
 # Graded rings, graded modules, and homogeneous elements
 
-A graded ring is a [ring](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) $S$ endowed with a direct sum decomposition of its underlying
-[abelian group](../../../GroupTheory/group-basics/abelian-group.md)
+A graded ring is a [ring](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) $S$ together with additive subgroups $S_d$ of its
+[abelian group](../../../GroupTheory/group-basics/abelian-group.md) under addition, one for each integer $d \geq 0$, whose direct sum is $S$,
 
 $$
-S = \bigoplus_{d \geq 0} S_d
+S = \bigoplus_{d \geq 0} S_d,
 $$
 
-such that $S_d S_e \subseteq S_{d+e}$ for all $d,e \geq 0$.
+and with $S_d S_e \subseteq S_{d+e}$ for all $d,e \geq 0$.
 
-A graded module over $S$ is an $S$-[module](../../../Algebra/modules/module.md) $M$ endowed with a direct sum decomposition of
-its underlying abelian group
+For a graded ring $S$, a graded module over it is an $S$-[module](../../../Algebra/modules/module.md) $M$ together with additive subgroups $M_n$, one for each
+integer $n$, whose direct sum is $M$,
 
 $$
-M = \bigoplus_{n \in \mathbb Z} M_n
+M = \bigoplus_{n \in \mathbb Z} M_n,
 $$
 
-such that $S_d M_e \subseteq M_{d+e}$ for all $d \geq 0$ and $e \in \mathbb Z$.
+and with $S_d M_e \subseteq M_{d+e}$ whenever $d \geq 0$ and $e \in \mathbb Z$.
 
-An element $f \in S$ is homogeneous if $f \in S_d$ for some $d \geq 0$.
-An element $x \in M$ is homogeneous if $x \in M_n$ for some $n \in \mathbb Z$.
+The homogeneous elements of $S$ are those lying in some $S_d$ with $d \geq 0$; those of $M$ are the elements lying in some $M_n$ with $n \in \mathbb Z$.
 
 ## Depends on
 

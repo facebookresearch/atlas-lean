@@ -20,4 +20,4 @@ None.
 ## Sources
 
 - The mathlib Community, *mathlib4*, revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [MvPolynomial](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Algebra/MvPolynomial/Basic.lean#L79 "MvPolynomial"), [MvPolynomial.homogeneousSubmodule](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/MvPolynomial/Homogeneous.lean#L87 "MvPolynomial.homogeneousSubmodule"), [MvPolynomial.gradedAlgebra](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/RingTheory/MvPolynomial/Homogeneous.lean#L636 "MvPolynomial.gradedAlgebra").
-- The Stacks Project, version a04446e (28 July 2026), Section 10.58 (Noetherian graded rings), Example 10.58.9, tag 00K2, <https://stacks.math.columbia.edu/tag/00K2>.
+- The Stacks Project, version a04446e (28 July 2026), Section 10.58 (Noetherian graded rings), Example 10.58.9, tag 00K2, which uses this grading without defining it, <https://stacks.math.columbia.edu/tag/00K2>.
