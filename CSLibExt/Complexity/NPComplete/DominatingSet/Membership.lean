@@ -46,7 +46,7 @@ open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification
 `v` when the color `a` of `u` is `v`, and `a` is `u` when `b` is `u`. -/
 def single (n : ℕ) (r : Rec) : Bool :=
   decide (r.1 < n) && decide (r.2.1 < n) && r.1 != r.2.1 &&
-    (r.2.2.1 != r.2.1 || r.2.2.2 == r.2.1) && (r.2.2.2 != r.1 || r.2.2.1 == r.1)
+    (if r.2.2.1 == r.2.1 then r.2.2.2 == r.2.1 else r.2.2.2 != r.1 || r.2.2.1 == r.1)
 
 /-- A record `(u, v, a, b)` is a link when the color `a` of `u` is `v` or the color `b` of `v` is
 `u`. -/
@@ -72,9 +72,18 @@ def dsCheck (x w : List Bool) : Bool :=
 theorem single_iff (n : ℕ) (r : Rec) : single n r = true ↔
     r.1 < n ∧ r.2.1 < n ∧ r.1 ≠ r.2.1 ∧ (r.2.2.1 = r.2.1 → r.2.2.2 = r.2.1) ∧
       (r.2.2.2 = r.1 → r.2.2.1 = r.1) := by
-  simp only [single, Bool.and_eq_true, decide_eq_true_eq, bne_iff_ne, ne_eq, Bool.or_eq_true,
-    beq_iff_eq]
-  tauto
+  by_cases h : r.2.2.1 = r.2.1
+  · simp only [single, h, beq_self_eq_true, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq,
+      bne_iff_ne, ne_eq, beq_iff_eq, true_implies]
+    constructor
+    · rintro ⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩
+      exact ⟨h₁, h₂, h₃, h₄, fun h₅ => absurd (h₄.symm.trans h₅) (Ne.symm h₃)⟩
+    · rintro ⟨h₁, h₂, h₃, h₄, -⟩
+      exact ⟨⟨⟨h₁, h₂⟩, h₃⟩, h₄⟩
+  · have h' : (r.2.2.1 == r.2.1) = false := by simpa using h
+    simp only [single, h', Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq,
+      bne_iff_ne, ne_eq, Bool.or_eq_true, beq_iff_eq, h, false_implies, true_and]
+    tauto
 
 /-- On records with distinct endpoints that pass `allPairs`, `colorOf` gives every endpoint the
 color its record gives it. -/
@@ -478,3 +487,1057 @@ theorem dominatingSetDec_mem_NP_of_isPolyTime
   ⟨witnessBound, fun q => dsCheck q.1 q.2, h, fun x => dominatingSetDec_iff x⟩
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
+
+/-!
+## A bit-stack increment
+
+`incr`: one carry step of the least-significant-bit-first increment `incrBits` of a raw stack,
+moving the bits read onto a scratch stack; `incr_full` adds the move back.
+-/
+
+namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
+
+open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification (Stk moveAll moveAll_run)
+
+/-- Least-significant-bit-first increment of a raw bit list. -/
+def incrBits : List Bool → List Bool
+  | [] => [true]
+  | true :: r => false :: incrBits r
+  | false :: r => true :: r
+
+theorem incrBits_encodeNat (k : ℕ) :
+    incrBits (Computability.encodeNat k) = Computability.encodeNat (k + 1) := by
+  induction k using Nat.strong_induction_on with
+  | _ k ih =>
+    by_cases hk : k = 0
+    · subst hk
+      rfl
+    · rw [TM2Recursive.encodeNat_eq_cons hk, TM2Recursive.encodeNat_eq_cons (by omega : k + 1 ≠ 0)]
+      rcases Nat.mod_two_eq_zero_or_one k with h | h
+      · have h₁ : decide (k % 2 = 1) = false := by simp [h]
+        have h₂ : decide ((k + 1) % 2 = 1) = true := by simp; omega
+        rw [h₁, h₂]
+        simp only [incrBits]
+        congr 2
+        omega
+      · have h₁ : decide (k % 2 = 1) = true := by simp [h]
+        have h₂ : decide ((k + 1) % 2 = 1) = false := by simp; omega
+        rw [h₁, h₂]
+        simp only [incrBits]
+        rw [ih (k / 2) (by omega)]
+        congr 2
+        omega
+
+variable {K Λ : Type} [DecidableEq K] {M : Λ → TM2.Stmt (fun _ : K => Bool) Λ Bool}
+
+/-- One carry step of the increment of the raw stack `c`, moving the bit read onto `t`: a `true`
+becomes `false` and the carry goes on, a `false` or the end becomes `true` and it stops. -/
+def incr (c t : K) (self back : Λ) : TM2.Stmt (fun _ : K => Bool) Λ Bool :=
+  .peek c (fun _ o => o.isNone) <| .branch id
+    (.push t (fun _ => true) <| .goto fun _ => back)
+    (.pop c (fun _ o => o.getD false) <| .branch id
+      (.push t (fun _ => false) <| .goto fun _ => self)
+      (.push t (fun _ => true) <| .goto fun _ => back))
+
+theorem incr_run {self back : Λ} {c t : K} (hp : M self = incr c t self back) (hct : c ≠ t) :
+    ∀ (p : List Bool) (v : Bool) (S : Stk K), S c = p →
+      ∃ v' S', RunLe M (p.length + 1) ⟨some self, v, S⟩ ⟨some back, v', S'⟩ ∧
+        (S' t).reverse ++ S' c = (S t).reverse ++ incrBits p ∧
+        (∀ k, k ≠ c → k ≠ t → S' k = S k) ∧ (S' t).length ≤ (S t).length + p.length + 1 := by
+  intro p
+  induction p with
+  | nil =>
+    intro v S hS
+    have hS' : TM2.stepAux (M self) v S = ⟨some back, true, update S t (true :: S t)⟩ := by
+      simp [hp, incr, TM2.stepAux, hS]
+    refine ⟨true, _, ⟨1, le_rfl, Run.single hS'⟩, ?_, ?_, ?_⟩
+    · simp [update_of_ne hct, hS, incrBits]
+    · intro k _ hk
+      simp [update_of_ne hk]
+    · simp
+  | cons b r ih =>
+    intro v S hS
+    cases b with
+    | false =>
+      have hS' : TM2.stepAux (M self) v S =
+          ⟨some back, false, update (update S c r) t (true :: S t)⟩ := by
+        simp [hp, incr, TM2.stepAux, hS, update_of_ne hct.symm]
+      refine ⟨false, _, ⟨1, by simp, Run.single hS'⟩, ?_, ?_, ?_⟩
+      · simp [update_of_ne hct, incrBits]
+      · intro k hk₁ hk₂
+        simp [update_of_ne hk₁, update_of_ne hk₂]
+      · simp
+    | true =>
+      let S₁ := update (update S c r) t (false :: S t)
+      obtain ⟨v', S', hr, h₁, h₂, h₃⟩ := ih true S₁ (by simp [S₁, update_of_ne hct])
+      have hS' : TM2.stepAux (M self) v S = ⟨some self, true, S₁⟩ := by
+        simp [hp, incr, TM2.stepAux, hS, S₁, update_of_ne hct.symm]
+      have hstep : TM2.step M ⟨some self, v, S⟩ = some ⟨some self, true, S₁⟩ := by
+        simp [TM2.step, hS']
+      refine ⟨v', S', (RunLe.trans ⟨1, le_rfl, Run.head hstep (Run.zero _)⟩ hr).mono
+        (by simp only [List.length_cons]; omega), ?_, ?_, ?_⟩
+      · rw [h₁]
+        simp [S₁, incrBits]
+      · intro k hk₁ hk₂
+        rw [h₂ k hk₁ hk₂]
+        simp [S₁, update_of_ne hk₁, update_of_ne hk₂]
+      · simp only [S₁, update_self, List.length_cons] at h₃
+        simp only [List.length_cons]
+        omega
+
+/-- The increment followed by the move back: the raw stack `c` holding `p` ends up holding
+`incrBits p`, with the scratch stack `t` empty before and after. -/
+theorem incr_full {self back next : Λ} {c t : K} (hp : M self = incr c t self back)
+    (hb : M back = moveAll t c back next) (hct : c ≠ t) {p : List Bool} {S : Stk K}
+    (hc : S c = p) (ht : S t = []) (v : Bool) :
+    ∃ v', RunLe M (2 * p.length + 4) ⟨some self, v, S⟩ ⟨some next, v', update S c (incrBits p)⟩ := by
+  obtain ⟨v₁, S₁, r₁, h₁, h₂, h₃⟩ := incr_run hp hct p v S hc
+  obtain ⟨v₂, r₂⟩ := moveAll_run hb hct.symm v₁ S₁
+  have he : update (update S₁ t []) c ((S₁ t).reverse ++ S₁ c) = update S c (incrBits p) := by
+    funext k
+    by_cases hk₁ : k = c
+    · subst hk₁
+      simp [h₁, ht]
+    · by_cases hk₂ : k = t
+      · subst hk₂
+        simp [update_of_ne hk₁, ht]
+      · simp [update_of_ne hk₁, update_of_ne hk₂, h₂ k hk₁ hk₂]
+  rw [he] at r₂
+  rw [ht] at h₃
+  exact ⟨v₂, (r₁.trans (r₂.le le_rfl)).mono (by simp at h₃; omega)⟩
+
+end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
+
+/-!
+## The check phase of the DOMINATING SET verifier
+
+CHECK_DOC_PLACEHOLDER
+-/
+
+namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
+
+open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification
+  (Stk moveAll mvBlk eqHB eqRaw ltRaw)
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (K F src hold tmp TL Kind)
+
+/-- The test sites. -/
+inductive Site | lu | lv | nuv | av | bv | bu | au
+  | e1 | e2 | aa | e2' | bb | e3 | e4 | ab | e4' | ba | fin
+  deriving DecidableEq
+
+instance : Fintype Site where
+  elems := ⟨↑[Site.lu, .lv, .nuv, .av, .bv, .bu, .au, .e1, .e2, .aa, .e2', .bb, .e3, .e4, .ab,
+    .e4', .ba, .fin], by decide⟩
+  complete k := by cases k <;> decide
+
+/-- The labels. -/
+inductive Lab | oh | oh2 | oh3 | cp (i : F) | cq (i : F) | t (s : Site) (l : TL) | ic | ib
+  | ih | ih2 | mv (i : F) | rs (i : F) | cl (i : F) | yes | no
+  deriving DecidableEq
+
+/-- Every label is named by a small sum type. -/
+def labOf : (Fin 9 ⊕ F ⊕ F ⊕ (Site × TL) ⊕ F ⊕ F ⊕ F) → Lab
+  | .inl i => match i with
+    | 0 => .oh | 1 => .oh2 | 2 => .oh3 | 3 => .ic | 4 => .ib | 5 => .ih | 6 => .ih2
+    | 7 => .yes | _ => .no
+  | .inr (.inl i) => .cp i
+  | .inr (.inr (.inl i)) => .cq i
+  | .inr (.inr (.inr (.inl p))) => .t p.1 p.2
+  | .inr (.inr (.inr (.inr (.inl i)))) => .mv i
+  | .inr (.inr (.inr (.inr (.inr (.inl i))))) => .rs i
+  | .inr (.inr (.inr (.inr (.inr (.inr i))))) => .cl i
+
+instance : Fintype Lab :=
+  Fintype.ofSurjective labOf fun l => by
+    cases l with
+    | oh => exact ⟨.inl 0, rfl⟩
+    | oh2 => exact ⟨.inl 1, rfl⟩
+    | oh3 => exact ⟨.inl 2, rfl⟩
+    | ic => exact ⟨.inl 3, rfl⟩
+    | ib => exact ⟨.inl 4, rfl⟩
+    | ih => exact ⟨.inl 5, rfl⟩
+    | ih2 => exact ⟨.inl 6, rfl⟩
+    | yes => exact ⟨.inl 7, rfl⟩
+    | no => exact ⟨.inl 8, rfl⟩
+    | cp i => exact ⟨.inr (.inl i), rfl⟩
+    | cq i => exact ⟨.inr (.inr (.inl i)), rfl⟩
+    | t s l => exact ⟨.inr (.inr (.inr (.inl (s, l)))), rfl⟩
+    | mv i => exact ⟨.inr (.inr (.inr (.inr (.inl i)))), rfl⟩
+    | rs i => exact ⟨.inr (.inr (.inr (.inr (.inr (.inl i))))), rfl⟩
+    | cl i => exact ⟨.inr (.inr (.inr (.inr (.inr (.inr i))))), rfl⟩
+
+/-- The kind of a site. -/
+def Site.kind : Site → Kind
+  | .lu | .lv | .fin => .lt
+  | .nuv | .av | .bv | .bu | .au => .raw
+  | _ => .hb
+
+/-- The first compared stack of a site. -/
+def Site.h : Site → K
+  | .lu | .nuv | .e1 | .e3 => .HU
+  | .lv | .e2 | .e2' | .e4 | .e4' => .HV
+  | .av | .au | .aa | .ab => .HA
+  | .bv | .bu | .bb | .ba => .HB
+  | .fin => .Kc
+
+/-- The second compared stack of a site. -/
+def Site.x : Site → K
+  | .lu | .lv | .fin => .N
+  | .nuv | .av | .bv => .HV
+  | .bu | .au => .HU
+  | .e1 | .e4 | .e4' => .U
+  | .e2 | .e2' | .e3 => .V
+  | .aa | .ba => .A
+  | .bb | .ab => .B
+
+/-- Where a test continues with outcome `o`. -/
+def Site.out : Site → Bool → Lab
+  | .lu, o => if o then .t .lv (.loop false) else .no
+  | .lv, o => if o then .t .nuv (.loop false) else .no
+  | .nuv, o => if o then .no else .t .av (.loop false)
+  | .av, o => if o then .t .bv (.loop false) else .t .bu (.loop false)
+  | .bv, o => if o then .ic else .no
+  | .bu, o => if o then .t .au (.loop false) else .ih
+  | .au, o => if o then .ic else .no
+  | .e1, o => if o then .t .e2 (.loop false) else .t .e2' (.loop false)
+  | .e2, o => if o then .no else .t .aa (.loop false)
+  | .aa, o => if o then .t .e2' (.loop false) else .no
+  | .e2', o => if o then .t .bb (.loop false) else .t .e3 (.loop false)
+  | .bb, o => if o then .t .e3 (.loop false) else .no
+  | .e3, o => if o then .t .e4 (.loop false) else .t .e4' (.loop false)
+  | .e4, o => if o then .no else .t .ab (.loop false)
+  | .ab, o => if o then .t .e4' (.loop false) else .no
+  | .e4', o => if o then .t .ba (.loop false) else .mv .u
+  | .ba, o => if o then .mv .u else .no
+  | .fin, o => if o then .no else .yes
+
+/-- Peek at a stack: go to `ne` if it has a symbol, to `em` if it is empty. -/
+def peekS (k : K) (ne em : Lab) : TM2.Stmt (fun _ : K => Bool) Lab Bool :=
+  .peek k (fun _ o => o.isSome) <| .branch id (.goto fun _ => ne) (.goto fun _ => em)
+
+/-- The program. -/
+def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
+  | .oh => peekS .U .oh3 .oh2
+  | .oh2 => peekS .A .no (.t .fin (.loop false))
+  | .oh3 => peekS .A (.cp .u) .no
+  | .cp i => Cslib.Complexity.FramedCNF.Block.read (src i) .S1 (fun x => some x) id (.cp i)
+      (.cq i) .no
+  | .cq i => moveAll .S1 (hold i) (.cq i) (match i.next with
+      | some j => .cp j
+      | none => .t .lu (.loop false))
+  | .t s (.loop f) => match s.kind with
+      | .lt => ltRaw s.h s.x .S1 .S2 (fun f => .t s (.loop f)) (fun o => .t s (.r1 o)) f
+      | .raw => eqRaw s.h s.x .S1 .S2 (.t s (.loop false)) (.t s (.r1 true)) (.t s (.r1 false))
+      | .hb => eqHB s.h s.x .S1 .S2 (.t s (.loop false)) (.t s (.r1 true)) (.t s (.r1 false))
+  | .t s (.r1 o) => moveAll .S1 s.h (.t s (.r1 o)) (.t s (.r2 o))
+  | .t s (.r2 o) => moveAll .S2 s.x (.t s (.r2 o)) (s.out o)
+  | .ic => incr .Kc .S1 .ic .ib
+  | .ib => moveAll .S1 .Kc .ib .ih
+  | .ih => peekS .U .ih2 (.rs .u)
+  | .ih2 => peekS .A (.t .e1 (.loop false)) (.rs .u)
+  | .mv i => mvBlk (src i) (tmp i) (.mv i) (match i.next with
+      | some j => .mv j
+      | none => .ih)
+  | .rs i => moveAll (tmp i) (src i) (.rs i) (match i.next with
+      | some j => .rs j
+      | none => .cl .u)
+  | .cl i => moveAll (hold i) .Z (.cl i) (match i.next with
+      | some j => .cl j
+      | none => .oh)
+  | .yes | .no => .halt
+
+end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
+
+/-!
+## The check phase as list recursion
+
+`checkP` is what the check-phase machine computes from the endpoint lists `us`, `vs` and the
+color lists `as`, `bs`; `checkP_eq_ok` identifies it with `ok`.
+-/
+
+namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
+
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification
+  (Rec recs allPairs innerP innerP_eq)
+
+/-- Every record alone and against every later record, adding the link records to the count `c`,
+and at the end `n ≤ c`. It stops when the endpoints or the colors run out. -/
+def outerP (n : ℕ) : ℕ → List ℕ → List ℕ → List ℕ → List ℕ → Bool
+  | c, [], _, [], _ => decide (n ≤ c)
+  | c, u :: us, v :: vs, a :: as, b :: bs =>
+      single n (u, v, a, b) && innerP (u, v, a, b) us vs as bs &&
+        outerP n (if link (u, v, a, b) then c + 1 else c) us vs as bs
+  | _, _, _, _, _ => false
+
+/-- The check phase. -/
+def checkP (n K : ℕ) (us vs as bs : List ℕ) : Bool := outerP n K us vs as bs
+
+theorem outerP_eq (n : ℕ) : ∀ (c : ℕ) (es cs : List (ℕ × ℕ)),
+    outerP n c (es.map Prod.fst) (es.map Prod.snd) (cs.map Prod.fst) (cs.map Prod.snd) =
+      (es.length == cs.length && (recs es cs).all (single n) && allPairs (recs es cs) &&
+        decide (n ≤ c + (recs es cs).countP link))
+  | c, [], [] => by simp [outerP, recs, allPairs]
+  | _, [], _ :: _ => rfl
+  | _, _ :: _, [] => rfl
+  | c, e :: es, d :: cs => by
+    simp only [List.map_cons, outerP, recs, List.zipWith_cons_cons, List.all_cons,
+      allPairs, List.length_cons, List.countP_cons]
+    rw [innerP_eq, outerP_eq n _ es cs]
+    simp only [recs]
+    have hc : (if link (e.1, e.2, d.1, d.2) = true then c + 1 else c) +
+        (List.zipWith (fun e c => (e.1, e.2, c.1, c.2)) es cs).countP link =
+        c + ((List.zipWith (fun e c => (e.1, e.2, c.1, c.2)) es cs).countP link +
+          if link (e.1, e.2, d.1, d.2) = true then 1 else 0) := by
+      split_ifs <;> omega
+    simp only [hc]
+    cases single n (e.1, e.2, d.1, d.2) <;>
+      cases (List.zipWith (fun e c => (e.1, e.2, c.1, c.2)) es cs).all
+        (MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.pairOk
+          (e.1, e.2, d.1, d.2)) <;> simp [Bool.and_comm, Bool.and_left_comm]
+
+theorem checkP_eq_ok (n K : ℕ) (es cs : List (ℕ × ℕ)) :
+    checkP n K (es.map Prod.fst) (es.map Prod.snd) (cs.map Prod.fst) (cs.map Prod.snd) =
+      ok n K es cs := by
+  rw [checkP, outerP_eq, ok]
+
+end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
+
+/-!
+## Runs of the check phase: single steps and test chains
+
+`Reaches l B S T`: from label `l` the program reaches `T` within `B` steps, leaving the stacks `S`
+unchanged. The pair tests reach `mv u` exactly when `pairOk` holds (`pair_reaches`), and the
+single tests reach `ic` for a passing link record, `ih` for another passing record and `no`
+otherwise (`single_reaches`).
+-/
+
+namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
+
+open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification
+  (Stk ltSer ltRaw_test eqRaw_test eqHB_test ltSer_false_encodeNat pairOk)
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (K F src hold tmp TL Kind
+  Regs)
+
+local notation "e" => Computability.encodeNat
+
+/-! ### Peeks -/
+
+theorem peek_run {l ne em : Lab} {k : K} (hp : prog l = peekS k ne em) (v : Bool) (S : Stk K) :
+    Run prog 1 ⟨some l, v, S⟩ ⟨some (if S k ≠ [] then ne else em), (S k).head?.isSome, S⟩ := by
+  apply Run.single
+  cases h : S k <;> simp [hp, peekS, TM2.stepAux, h]
+
+theorem peek_ne {l ne em : Lab} {k : K} (hp : prog l = peekS k ne em) (v : Bool) {S : Stk K}
+    (h : S k ≠ []) : ∃ v', RunLe prog 1 ⟨some l, v, S⟩ ⟨some ne, v', S⟩ :=
+  ⟨_, by
+    have r := (peek_run hp v S).le le_rfl
+    have he : (if S k ≠ [] then ne else em) = ne := by simp [h]
+    rwa [he] at r⟩
+
+theorem peek_em {l ne em : Lab} {k : K} (hp : prog l = peekS k ne em) (v : Bool) {S : Stk K}
+    (h : S k = []) : ∃ v', RunLe prog 1 ⟨some l, v, S⟩ ⟨some em, v', S⟩ :=
+  ⟨_, by
+    have r := (peek_run hp v S).le le_rfl
+    have he : (if S k ≠ [] then ne else em) = em := by simp [h]
+    rwa [he] at r⟩
+
+/-! ### Tests -/
+
+theorem site_distinct (s : Site) : Distinct4 s.h s.x .S1 .S2 := by
+  cases s <;> exact ⟨by decide, by decide, by decide, by decide, by decide, by decide⟩
+
+theorem test_lt {s : Site} (hk : s.kind = .lt) {p q : List Bool} {S : Stk K}
+    (hh : S s.h = p) (hx : S s.x = q) (h₁ : S .S1 = []) (h₂ : S .S2 = []) (v : Bool) :
+    ∃ v', RunLe prog (3 * p.length + 5) ⟨some (.t s (.loop false)), v, S⟩
+      ⟨some (s.out (ltSer false p q)), v', S⟩ :=
+  ltRaw_test (M := prog) (self := fun f => .t s (.loop f)) (r₁ := fun o => .t s (.r1 o))
+    (r₂ := fun o => .t s (.r2 o)) (out := s.out) (fun f => by simp [prog, hk]) (fun _ => rfl)
+    (fun _ => rfl) (site_distinct s) hh hx h₁ h₂ v
+
+theorem test_raw {s : Site} (hk : s.kind = .raw) {p q : List Bool} {S : Stk K}
+    (hh : S s.h = p) (hx : S s.x = q) (h₁ : S .S1 = []) (h₂ : S .S2 = []) (v : Bool) :
+    ∃ v', RunLe prog (3 * p.length + 5) ⟨some (.t s (.loop false)), v, S⟩
+      ⟨some (s.out (decide (p = q))), v', S⟩ :=
+  eqRaw_test (M := prog) (self := .t s (.loop false)) (r₁ := fun o => .t s (.r1 o))
+    (r₂ := fun o => .t s (.r2 o)) (out := s.out) (by simp [prog, hk]) (fun _ => rfl)
+    (fun _ => rfl) (site_distinct s) hh hx h₁ h₂ v
+
+theorem test_hb {s : Site} (hk : s.kind = .hb) {p q rest : List Bool} {S : Stk K}
+    (hh : S s.h = p) (hx : S s.x = delimit q ++ rest) (h₁ : S .S1 = []) (h₂ : S .S2 = [])
+    (v : Bool) :
+    ∃ v', RunLe prog (4 * q.length + 5) ⟨some (.t s (.loop false)), v, S⟩
+      ⟨some (s.out (decide (p = q))), v', S⟩ :=
+  eqHB_test (M := prog) (self := .t s (.loop false)) (r₁ := fun o => .t s (.r1 o))
+    (r₂ := fun o => .t s (.r2 o)) (out := s.out) (by simp [prog, hk]) (fun _ => rfl)
+    (fun _ => rfl) (site_distinct s) hx hh h₁ h₂ v
+
+private theorem encodeNat_inj {a b : ℕ} : e a = e b ↔ a = b :=
+  ⟨fun h => by simpa using congrArg Computability.decodeNat h, fun h => h ▸ rfl⟩
+
+/-! ### Test chains -/
+
+/-- From `l` the program reaches `T` within `B` steps, with the stacks unchanged. -/
+def Reaches (l : Lab) (B : ℕ) (S : Stk K) (T : Lab) : Prop :=
+  ∀ v, ∃ v', RunLe prog B ⟨some l, v, S⟩ ⟨some T, v', S⟩
+
+theorem Reaches.mono {l : Lab} {B B' : ℕ} {S : Stk K} {T : Lab} (h : Reaches l B S T)
+    (hB : B ≤ B') : Reaches l B' S T := fun v => by
+  obtain ⟨v', r⟩ := h v
+  exact ⟨v', r.mono hB⟩
+
+theorem Reaches.congr {l : Lab} {B : ℕ} {S : Stk K} {T T' : Lab} (h : Reaches l B S T)
+    (hT : T = T') : Reaches l B S T' := hT ▸ h
+
+theorem reaches_self {S : Stk K} (l : Lab) : Reaches l 0 S l :=
+  fun v => ⟨v, RunLe.refl _ _⟩
+
+/-- A test with outcome `o` followed by the continuations for both outcomes. -/
+theorem Reaches.step {l : Lab} {B C : ℕ} {S : Stk K} {o : Bool} {T₁ T₀ : Lab}
+    {out : Bool → Lab} (ht : ∀ v, ∃ v', RunLe prog C ⟨some l, v, S⟩ ⟨some (out o), v', S⟩)
+    (h₁ : Reaches (out true) B S T₁) (h₀ : Reaches (out false) B S T₀) :
+    Reaches l (B + C) S (cond o T₁ T₀) := by
+  intro v
+  obtain ⟨v₁, r₁⟩ := ht v
+  cases o
+  · obtain ⟨v₂, r₂⟩ := h₀ v₁
+    exact ⟨v₂, (r₁.trans r₂).mono (by omega)⟩
+  · obtain ⟨v₂, r₂⟩ := h₁ v₁
+    exact ⟨v₂, (r₁.trans r₂).mono (by omega)⟩
+
+theorem hb_step {s : Site} (hk : s.kind = .hb) {x z : ℕ} {rest : List Bool} {S : Stk K}
+    (hh : S s.h = e x) (hx : S s.x = delimit (e z) ++ rest) (h₁ : S .S1 = []) (h₂ : S .S2 = [])
+    {Q B : ℕ} (hQ : (e z).length ≤ Q) {T₁ T₀ : Lab}
+    (ht : Reaches (s.out true) B S T₁) (hf : Reaches (s.out false) B S T₀) :
+    Reaches (.t s (.loop false)) (B + (4 * Q + 5)) S (cond (decide (x = z)) T₁ T₀) := by
+  refine Reaches.step (fun v => ?_) ht hf
+  obtain ⟨v₁, r₁⟩ := test_hb hk hh hx h₁ h₂ v
+  rw [show decide (e x = e z) = decide (x = z) from by simp [encodeNat_inj]] at r₁
+  exact ⟨v₁, r₁.mono (by omega)⟩
+
+theorem lt_step {s : Site} (hk : s.kind = .lt) {x z : ℕ} {S : Stk K}
+    (hh : S s.h = e x) (hx : S s.x = e z) (h₁ : S .S1 = []) (h₂ : S .S2 = [])
+    {Q B : ℕ} (hQ : (e x).length ≤ Q) {T₁ T₀ : Lab}
+    (ht : Reaches (s.out true) B S T₁) (hf : Reaches (s.out false) B S T₀) :
+    Reaches (.t s (.loop false)) (B + (4 * Q + 5)) S (cond (decide (x < z)) T₁ T₀) := by
+  refine Reaches.step (fun v => ?_) ht hf
+  obtain ⟨v₁, r₁⟩ := test_lt hk hh hx h₁ h₂ v
+  rw [ltSer_false_encodeNat] at r₁
+  exact ⟨v₁, r₁.mono (by omega)⟩
+
+theorem raw_step {s : Site} (hk : s.kind = .raw) {x z : ℕ} {S : Stk K}
+    (hh : S s.h = e x) (hx : S s.x = e z) (h₁ : S .S1 = []) (h₂ : S .S2 = [])
+    {Q B : ℕ} (hQ : (e x).length ≤ Q) {T₁ T₀ : Lab}
+    (ht : Reaches (s.out true) B S T₁) (hf : Reaches (s.out false) B S T₀) :
+    Reaches (.t s (.loop false)) (B + (4 * Q + 5)) S (cond (decide (x = z)) T₁ T₀) := by
+  refine Reaches.step (fun v => ?_) ht hf
+  obtain ⟨v₁, r₁⟩ := test_raw hk hh hx h₁ h₂ v
+  rw [show decide (e x = e z) = decide (x = z) from by simp [encodeNat_inj]] at r₁
+  exact ⟨v₁, r₁.mono (by omega)⟩
+
+section Chains
+
+variable {r : Regs} {x₁ x₂ x₃ x₄ u v a b Q : ℕ} {RU RV RA RB : List Bool}
+  (hHU : r.HU = e x₁) (hHV : r.HV = e x₂) (hHA : r.HA = e x₃) (hHB : r.HB = e x₄)
+
+include hHU hHV hHA hHB in
+theorem pair_reaches (hU : r.U = delimit (e u) ++ RU) (hV : r.V = delimit (e v) ++ RV)
+    (hA : r.A = delimit (e a) ++ RA) (hB : r.B = delimit (e b) ++ RB)
+    (qu : (e u).length ≤ Q) (qv : (e v).length ≤ Q) (qa : (e a).length ≤ Q)
+    (qb : (e b).length ≤ Q) :
+    Reaches (.t .e1 (.loop false)) (10 * (4 * Q + 5)) r.stk
+      (cond (pairOk (x₁, x₂, x₃, x₄) (u, v, a, b)) (.mv .u) .no) := by
+  have z₁ : r.stk .S1 = [] := rfl
+  have z₂ : r.stk .S2 = [] := rfl
+  have yes0 : Reaches (.mv .u) 0 r.stk (.mv .u) := reaches_self _
+  have no0 : Reaches .no 0 r.stk .no := reaches_self _
+  have Rba := hb_step (s := .ba) (B := 0) rfl hHB hA z₁ z₂ qa yes0 no0
+  have Re4' := hb_step (s := .e4') (B := 1 * (4 * Q + 5)) rfl hHV hU z₁ z₂ qu
+    (Rba.mono (by omega)) (yes0.mono (by omega))
+  have Rab := hb_step (s := .ab) (B := 2 * (4 * Q + 5)) rfl hHA hB z₁ z₂ qb
+    (Re4'.mono (by omega)) (no0.mono (by omega))
+  have Re4 := hb_step (s := .e4) (B := 3 * (4 * Q + 5)) rfl hHV hU z₁ z₂ qu
+    (no0.mono (by omega)) (Rab.mono (by omega))
+  have Re3 := hb_step (s := .e3) (B := 4 * (4 * Q + 5)) rfl hHU hV z₁ z₂ qv
+    (Re4.mono (by omega)) (Re4'.mono (by omega))
+  have Rbb := hb_step (s := .bb) (B := 5 * (4 * Q + 5)) rfl hHB hB z₁ z₂ qb
+    (Re3.mono (by omega)) (no0.mono (by omega))
+  have Re2' := hb_step (s := .e2') (B := 6 * (4 * Q + 5)) rfl hHV hV z₁ z₂ qv
+    (Rbb.mono (by omega)) (Re3.mono (by omega))
+  have Raa := hb_step (s := .aa) (B := 7 * (4 * Q + 5)) rfl hHA hA z₁ z₂ qa
+    (Re2'.mono (by omega)) (no0.mono (by omega))
+  have Re2 := hb_step (s := .e2) (B := 8 * (4 * Q + 5)) rfl hHV hV z₁ z₂ qv
+    (no0.mono (by omega)) (Raa.mono (by omega))
+  have Re1 := hb_step (s := .e1) (B := 9 * (4 * Q + 5)) rfl hHU hU z₁ z₂ qu
+    (Re2.mono (by omega)) (Re2'.mono (by omega))
+  refine (Re1.mono (by omega)).congr ?_
+  simp only [pairOk, beq_eq_decide, bne, Bool.cond_eq_ite]
+  generalize decide (x₁ = u) = d₁; generalize decide (x₂ = v) = d₂
+  generalize decide (x₁ = v) = d₃; generalize decide (x₂ = u) = d₄
+  generalize decide (x₃ = a) = d₅; generalize decide (x₄ = b) = d₆
+  generalize decide (x₃ = b) = d₇; generalize decide (x₄ = a) = d₈
+  cases d₁ <;> cases d₂ <;> cases d₃ <;> cases d₄ <;> cases d₅ <;> cases d₆ <;> cases d₇ <;>
+    cases d₈ <;> rfl
+
+include hHU hHV hHA hHB in
+theorem single_reaches {n : ℕ} (hN : r.N = e n)
+    (q₁ : (e x₁).length ≤ Q) (q₂ : (e x₂).length ≤ Q) (q₃ : (e x₃).length ≤ Q)
+    (q₄ : (e x₄).length ≤ Q) :
+    Reaches (.t .lu (.loop false)) (7 * (4 * Q + 5)) r.stk
+      (cond (single n (x₁, x₂, x₃, x₄)) (cond (link (x₁, x₂, x₃, x₄)) .ic .ih) .no) := by
+  have z₁ : r.stk .S1 = [] := rfl
+  have z₂ : r.stk .S2 = [] := rfl
+  have ic0 : Reaches .ic 0 r.stk .ic := reaches_self _
+  have ih0 : Reaches .ih 0 r.stk .ih := reaches_self _
+  have no0 : Reaches .no 0 r.stk .no := reaches_self _
+  have Rau := raw_step (s := .au) (B := 0) rfl hHA hHU z₁ z₂ q₃ ic0 no0
+  have Rbu := raw_step (s := .bu) (B := 1 * (4 * Q + 5)) rfl hHB hHU z₁ z₂ q₄
+    (Rau.mono (by omega)) (ih0.mono (by omega))
+  have Rbv := raw_step (s := .bv) (B := 1 * (4 * Q + 5)) rfl hHB hHV z₁ z₂ q₄
+    (ic0.mono (by omega)) (no0.mono (by omega))
+  have Rav := raw_step (s := .av) (B := 2 * (4 * Q + 5)) rfl hHA hHV z₁ z₂ q₃
+    (Rbv.mono (by omega)) (Rbu.mono (by omega))
+  have Rnuv := raw_step (s := .nuv) (B := 3 * (4 * Q + 5)) rfl hHU hHV z₁ z₂ q₁
+    (no0.mono (by omega)) (Rav.mono (by omega))
+  have Rlv := lt_step (s := .lv) (B := 4 * (4 * Q + 5)) rfl hHV hN z₁ z₂ q₂
+    (Rnuv.mono (by omega)) (no0.mono (by omega))
+  have Rlu := lt_step (s := .lu) (B := 5 * (4 * Q + 5)) rfl hHU hN z₁ z₂ q₁
+    (Rlv.mono (by omega)) (no0.mono (by omega))
+  refine (Rlu.mono (by omega)).congr ?_
+  simp only [single, link, bne, beq_eq_decide, Bool.cond_eq_ite]
+  generalize decide (x₁ < n) = d₁; generalize decide (x₂ < n) = d₂
+  generalize decide (x₁ = x₂) = d₃; generalize decide (x₃ = x₂) = d₄
+  generalize decide (x₄ = x₂) = d₅; generalize decide (x₄ = x₁) = d₆
+  generalize decide (x₃ = x₁) = d₇
+  cases d₁ <;> cases d₂ <;> cases d₃ <;> cases d₄ <;> cases d₅ <;> cases d₆ <;> cases d₇ <;> rfl
+
+end Chains
+
+end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
+
+/-!
+## Runs of the check phase: moving records and the counter
+-/
+
+namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
+
+open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification
+  (Stk moveAll mvBlk moveAll_run mvBlk_run)
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (K F src hold tmp TL Kind
+  Regs update_stk set_stk_self set_stk_ne stk_S1 src_ne hold_ne tmp_ne restoreRegs)
+
+local notation "e" => Computability.encodeNat
+
+theorem RunLe.of_eq' {B : ℕ} {c d d' : TM2.Cfg (fun _ : K => Bool) Lab Bool}
+    (h : RunLe prog B c d) (hd : d = d') : RunLe prog B c d' := hd ▸ h
+
+theorem moveAll_regs {l next : Lab} {a b : K} (hp : prog l = moveAll a b l next) (hab : a ≠ b)
+    (ha₁ : a ≠ .S1) (ha₂ : a ≠ .S2) (hb₁ : b ≠ .S1) (hb₂ : b ≠ .S2) (r : Regs) (v : Bool) :
+    ∃ v', Run prog ((r.stk a).length + 1) ⟨some l, v, r.stk⟩
+      ⟨some next, v', ((r.set a []).set b ((r.stk a).reverse ++ r.stk b)).stk⟩ := by
+  obtain ⟨v', hr⟩ := moveAll_run hp hab v r.stk
+  refine ⟨v', ?_⟩
+  rwa [update_stk r a ha₁ ha₂, show r.stk b = (r.set a []).stk b from
+    (set_stk_ne r a b (Ne.symm hab) []).symm, update_stk _ b hb₁ hb₂,
+    ← show r.stk b = (r.set a []).stk b from (set_stk_ne r a b (Ne.symm hab) []).symm] at hr
+
+theorem mvBlk_regs {l next : Lab} {a b : K} (hp : prog l = mvBlk a b l next) (hab : a ≠ b)
+    (ha₁ : a ≠ .S1) (ha₂ : a ≠ .S2) (hb₁ : b ≠ .S1) (hb₂ : b ≠ .S2) (r : Regs) {q rest : List Bool}
+    (hq : r.stk a = delimit q ++ rest) (v : Bool) :
+    ∃ v', Run prog (q.length + 1) ⟨some l, v, r.stk⟩
+      ⟨some next, v', ((r.set a rest).set b ((delimit q).reverse ++ r.stk b)).stk⟩ := by
+  obtain ⟨v', hr⟩ := mvBlk_run hp hab q rest v r.stk hq
+  refine ⟨v', ?_⟩
+  rwa [update_stk r a ha₁ ha₂, show r.stk b = (r.set a rest).stk b from
+    (set_stk_ne r a b (Ne.symm hab) rest).symm, update_stk _ b hb₁ hb₂,
+    ← show r.stk b = (r.set a rest).stk b from (set_stk_ne r a b (Ne.symm hab) rest).symm] at hr
+
+theorem read_regs {i : F} (r : Regs) {q rest : List Bool} (hq : r.stk (src i) = delimit q ++ rest)
+    (v : Bool) :
+    ∃ v' S', Run prog (q.length + 1) ⟨some (.cp i), v, r.stk⟩ ⟨some (.cq i), v', S'⟩ ∧
+      S' = update (r.set (src i) rest).stk .S1 q.reverse := by
+  have hne : src i ≠ .S1 := by cases i <;> decide
+  obtain ⟨S', hr, ha, hb, hk⟩ := Cslib.Complexity.FramedCNF.Block.run_delimit
+    (M := prog) (a := src i) (b := .S1) (d := fun x => some x) (g := id) (self := .cp i)
+    (good := .cq i) (bad := .no) rfl hne id (fun _ => rfl) q rest v r.stk (by simpa using hq)
+  refine ⟨false, S', hr, ?_⟩
+  funext k
+  by_cases h₁ : k = .S1
+  · subst h₁; simp [hb, stk_S1]
+  · by_cases h₂ : k = src i
+    · subst h₂
+      rw [ha, update_of_ne h₁, set_stk_self _ _ hne (by cases i <;> decide)]
+    · rw [hk k h₂ h₁, update_of_ne h₁, set_stk_ne _ _ _ h₂]
+
+/-- The label after copying field `i`. -/
+def cpNext (i : F) : Lab := match i.next with
+  | some j => .cp j
+  | none => .t .lu (.loop false)
+
+theorem copy_one (i : F) (r : Regs) {q rest : List Bool} (hq : r.stk (src i) = delimit q ++ rest)
+    (v : Bool) :
+    ∃ v', RunLe prog (2 * q.length + 3) ⟨some (.cp i), v, r.stk⟩
+      ⟨some (cpNext i), v', ((r.set (src i) rest).set (hold i) (q ++ r.stk (hold i))).stk⟩ := by
+  obtain ⟨v₁, S', r₁, hS'⟩ := read_regs r hq v
+  obtain ⟨hs₁, hs₂⟩ := src_ne i
+  obtain ⟨hh₁, hh₂, hh₃, -⟩ := hold_ne i
+  obtain ⟨v₂, r₂⟩ := moveAll_run (M := prog) (self := .cq i) (next := cpNext i) (a := .S1)
+    (b := hold i) rfl (Ne.symm hh₁) v₁ S'
+  subst hS'
+  have hl : (update (r.set (src i) rest).stk K.S1 q.reverse K.S1).length = q.length := by simp
+  refine ⟨v₂, RunLe.of_eq' ((r₁.trans r₂).le (by rw [hl]; omega)) ?_⟩
+  congr 1
+  funext k
+  by_cases k₁ : k = hold i
+  · subst k₁
+    simp [update_of_ne hh₁, set_stk_self _ _ hh₁ hh₂, set_stk_ne _ _ _ hh₃]
+  · rw [update_of_ne k₁]
+    by_cases k₂ : k = .S1
+    · subst k₂; rw [update_self]; rfl
+    · rw [update_of_ne k₂, update_of_ne k₂, set_stk_ne _ _ _ k₁]
+
+theorem copy_all (r : Regs) {pu pv pa pb RU RV RA RB : List Bool}
+    (hU : r.U = delimit pu ++ RU) (hV : r.V = delimit pv ++ RV) (hA : r.A = delimit pa ++ RA)
+    (hB : r.B = delimit pb ++ RB) (v : Bool) :
+    ∃ v', RunLe prog (2 * (pu.length + pv.length + pa.length + pb.length) + 12)
+      ⟨some (.cp .u), v, r.stk⟩ ⟨some (.t .lu (.loop false)), v',
+        { r with
+            U := RU, V := RV, A := RA, B := RB, HU := pu ++ r.HU, HV := pv ++ r.HV
+            HA := pa ++ r.HA, HB := pb ++ r.HB }.stk⟩ := by
+  let r₁ := (r.set .U RU).set .HU (pu ++ r.HU)
+  let r₂ := (r₁.set .V RV).set .HV (pv ++ r.HV)
+  let r₃ := (r₂.set .A RA).set .HA (pa ++ r.HA)
+  obtain ⟨v₁, h₁⟩ := copy_one .u r (q := pu) (rest := RU) hU v
+  obtain ⟨v₂, h₂⟩ := copy_one .v r₁ (q := pv) (rest := RV) hV v₁
+  obtain ⟨v₃, h₃⟩ := copy_one .a r₂ (q := pa) (rest := RA) hA v₂
+  obtain ⟨v₄, h₄⟩ := copy_one .b r₃ (q := pb) (rest := RB) hB v₃
+  have h := ((h₁.trans h₂).trans h₃).trans h₄
+  exact ⟨v₄, h.mono (by omega)⟩
+
+/-- The label after moving field `i`. -/
+def mvNext (i : F) : Lab := match i.next with
+  | some j => .mv j
+  | none => .ih
+
+theorem mv_one (i : F) (r : Regs) {q rest : List Bool} (hq : r.stk (src i) = delimit q ++ rest)
+    (v : Bool) :
+    ∃ v', RunLe prog (q.length + 1) ⟨some (.mv i), v, r.stk⟩
+      ⟨some (mvNext i), v', ((r.set (src i) rest).set (tmp i)
+        ((delimit q).reverse ++ r.stk (tmp i))).stk⟩ := by
+  obtain ⟨hs₁, hs₂⟩ := src_ne i
+  obtain ⟨ht₁, ht₂, ht₃⟩ := tmp_ne i
+  obtain ⟨v', h⟩ := mvBlk_regs (l := .mv i) (next := mvNext i) rfl (Ne.symm ht₃) hs₁ hs₂ ht₁ ht₂
+    r hq v
+  exact ⟨v', h.le le_rfl⟩
+
+theorem mv_all (r : Regs) {pu pv pa pb RU RV RA RB : List Bool}
+    (hU : r.U = delimit pu ++ RU) (hV : r.V = delimit pv ++ RV) (hA : r.A = delimit pa ++ RA)
+    (hB : r.B = delimit pb ++ RB) (v : Bool) :
+    ∃ v', RunLe prog (pu.length + pv.length + pa.length + pb.length + 4)
+      ⟨some (.mv .u), v, r.stk⟩ ⟨some .ih, v',
+        { r with
+            U := RU, V := RV, A := RA, B := RB
+            TU := (delimit pu).reverse ++ r.TU, TV := (delimit pv).reverse ++ r.TV
+            TA := (delimit pa).reverse ++ r.TA, TB := (delimit pb).reverse ++ r.TB }.stk⟩ := by
+  let r₁ := (r.set .U RU).set .TU ((delimit pu).reverse ++ r.TU)
+  let r₂ := (r₁.set .V RV).set .TV ((delimit pv).reverse ++ r.TV)
+  let r₃ := (r₂.set .A RA).set .TA ((delimit pa).reverse ++ r.TA)
+  obtain ⟨v₁, h₁⟩ := mv_one .u r (q := pu) (rest := RU) hU v
+  obtain ⟨v₂, h₂⟩ := mv_one .v r₁ (q := pv) (rest := RV) hV v₁
+  obtain ⟨v₃, h₃⟩ := mv_one .a r₂ (q := pa) (rest := RA) hA v₂
+  obtain ⟨v₄, h₄⟩ := mv_one .b r₃ (q := pb) (rest := RB) hB v₃
+  have h := ((h₁.trans h₂).trans h₃).trans h₄
+  exact ⟨v₄, h.mono (by omega)⟩
+
+/-- The label after restoring field `i`. -/
+def rsNext (i : F) : Lab := match i.next with
+  | some j => .rs j
+  | none => .cl .u
+
+/-- The label after clearing field `i`. -/
+def clNext (i : F) : Lab := match i.next with
+  | some j => .cl j
+  | none => .oh
+
+theorem rs_one (i : F) (r : Regs) (v : Bool) :
+    ∃ v', RunLe prog ((r.stk (tmp i)).length + 1) ⟨some (.rs i), v, r.stk⟩
+      ⟨some (rsNext i), v', ((r.set (tmp i) []).set (src i)
+        ((r.stk (tmp i)).reverse ++ r.stk (src i))).stk⟩ := by
+  obtain ⟨hs₁, hs₂⟩ := src_ne i
+  obtain ⟨ht₁, ht₂, ht₃⟩ := tmp_ne i
+  obtain ⟨v', h⟩ := moveAll_regs (l := .rs i) (next := rsNext i) rfl ht₃ ht₁ ht₂ hs₁ hs₂ r v
+  exact ⟨v', h.le le_rfl⟩
+
+theorem cl_one (i : F) (r : Regs) (v : Bool) :
+    ∃ v', RunLe prog ((r.stk (hold i)).length + 1) ⟨some (.cl i), v, r.stk⟩
+      ⟨some (clNext i), v', ((r.set (hold i) []).set .Z
+        ((r.stk (hold i)).reverse ++ r.Z)).stk⟩ := by
+  obtain ⟨hh₁, hh₂, -, hh₄⟩ := hold_ne i
+  obtain ⟨v', h⟩ := moveAll_regs (l := .cl i) (next := clNext i) rfl hh₄ hh₁ hh₂ (by decide)
+    (by decide) r v
+  exact ⟨v', h.le le_rfl⟩
+
+theorem restore_all (r : Regs) (v : Bool) :
+    ∃ v', RunLe prog (r.TU.length + r.TV.length + r.TA.length + r.TB.length + r.HU.length +
+        r.HV.length + r.HA.length + r.HB.length + 8) ⟨some (.rs .u), v, r.stk⟩
+        ⟨some .oh, v', (restoreRegs r).stk⟩ := by
+  obtain ⟨N, Kc, U, V, A, B, HU, HV, HA, HB, TU, TV, TA, TB, Z⟩ := r
+  obtain ⟨v₁, h₁⟩ := rs_one .u ⟨N, Kc, U, V, A, B, HU, HV, HA, HB, TU, TV, TA, TB, Z⟩ v
+  obtain ⟨v₂, h₂⟩ := rs_one .v
+    ⟨N, Kc, TU.reverse ++ U, V, A, B, HU, HV, HA, HB, [], TV, TA, TB, Z⟩ v₁
+  obtain ⟨v₃, h₃⟩ := rs_one .a
+    ⟨N, Kc, TU.reverse ++ U, TV.reverse ++ V, A, B, HU, HV, HA, HB, [], [], TA, TB, Z⟩ v₂
+  obtain ⟨v₄, h₄⟩ := rs_one .b ⟨N, Kc, TU.reverse ++ U, TV.reverse ++ V, TA.reverse ++ A, B,
+    HU, HV, HA, HB, [], [], [], TB, Z⟩ v₃
+  obtain ⟨v₅, h₅⟩ := cl_one .u ⟨N, Kc, TU.reverse ++ U, TV.reverse ++ V, TA.reverse ++ A,
+    TB.reverse ++ B, HU, HV, HA, HB, [], [], [], [], Z⟩ v₄
+  obtain ⟨v₆, h₆⟩ := cl_one .v ⟨N, Kc, TU.reverse ++ U, TV.reverse ++ V, TA.reverse ++ A,
+    TB.reverse ++ B, [], HV, HA, HB, [], [], [], [], HU.reverse ++ Z⟩ v₅
+  obtain ⟨v₇, h₇⟩ := cl_one .a ⟨N, Kc, TU.reverse ++ U, TV.reverse ++ V, TA.reverse ++ A,
+    TB.reverse ++ B, [], [], HA, HB, [], [], [], [], HV.reverse ++ (HU.reverse ++ Z)⟩ v₆
+  obtain ⟨v₈, h₈⟩ := cl_one .b ⟨N, Kc, TU.reverse ++ U, TV.reverse ++ V, TA.reverse ++ A,
+    TB.reverse ++ B, [], [], [], HB, [], [], [], [], HA.reverse ++ (HV.reverse ++ (HU.reverse ++
+    Z))⟩ v₇
+  have h := (((((((h₁.trans h₂).trans h₃).trans h₄).trans h₅).trans h₆).trans h₇).trans h₈)
+  refine ⟨v₈, h.mono (le_of_eq ?_)⟩
+  simp only [Regs.stk, tmp, hold]
+  omega
+
+/-- The counter step: the increment turns `Kc = e k` into `e (k + 1)` and goes on to the inner
+loop. -/
+theorem incr_regs (r : Regs) {k : ℕ} (hK : r.Kc = e k) (v : Bool) :
+    ∃ v', RunLe prog (2 * (e k).length + 4) ⟨some .ic, v, r.stk⟩
+      ⟨some .ih, v', (r.set .Kc (e (k + 1))).stk⟩ := by
+  obtain ⟨v', h⟩ := incr_full (M := prog) (self := .ic) (back := .ib) (next := .ih) (c := .Kc)
+    (t := .S1) rfl rfl (by decide) (p := e k) (S := r.stk) hK rfl v
+  rw [incrBits_encodeNat, update_stk r .Kc (by decide) (by decide)] at h
+  exact ⟨v', h⟩
+
+end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
+
+/-!
+## Runs of the check phase: the inner loop
+-/
+
+namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
+
+open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification (Stk innerP pairOk)
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (K F src hold tmp TL Kind
+  Regs be_ne_nil)
+
+local notation "e" => Computability.encodeNat
+
+private theorem be_cons (u : ℕ) (us : List ℕ) :
+    bitEncode (u :: us) = delimit (e u) ++ bitEncode us := rfl
+
+theorem inner_run (N Kc HU HV HA HB Z : List Bool) (x₁ x₂ x₃ x₄ Q : ℕ) (hHU : HU = e x₁)
+    (hHV : HV = e x₂) (hHA : HA = e x₃) (hHB : HB = e x₄) :
+    ∀ (us vs as bs : List ℕ) (TU TV TA TB : List Bool), us.length = vs.length →
+      as.length = bs.length → (∀ y ∈ us ++ vs ++ as ++ bs, (e y).length ≤ Q) → ∀ v,
+      ∃ v' S', RunLe prog (us.length * (44 * Q + 56) + 2)
+        ⟨some .ih, v, (⟨N, Kc, bitEncode us, bitEncode vs, bitEncode as, bitEncode bs,
+          HU, HV, HA, HB, TU, TV, TA, TB, Z⟩ : Regs).stk⟩
+        ⟨some (cond (innerP (x₁, x₂, x₃, x₄) us vs as bs) (.rs .u) .no), v', S'⟩ ∧
+        (innerP (x₁, x₂, x₃, x₄) us vs as bs = true → ∃ U' V' A' B' TU' TV' TA' TB',
+          S' = (⟨N, Kc, U', V', A', B', HU, HV, HA, HB, TU', TV', TA', TB', Z⟩ : Regs).stk ∧
+          TU'.reverse ++ U' = TU.reverse ++ bitEncode us ∧
+          TV'.reverse ++ V' = TV.reverse ++ bitEncode vs ∧
+          TA'.reverse ++ A' = TA.reverse ++ bitEncode as ∧
+          TB'.reverse ++ B' = TB.reverse ++ bitEncode bs) := by
+  intro us
+  induction us with
+  | nil =>
+    intro vs as bs TU TV TA TB _ _ _ v
+    obtain ⟨v', r⟩ := peek_em (l := .ih) (k := .U) (ne := .ih2) (em := .rs .u) rfl v
+      (S := (⟨N, Kc, bitEncode ([] : List ℕ), bitEncode vs, bitEncode as, bitEncode bs,
+          HU, HV, HA, HB, TU, TV, TA, TB, Z⟩ : Regs).stk) rfl
+    exact ⟨v', _, r.mono (by omega), fun _ => ⟨_, _, _, _, _, _, _, _, rfl, rfl, rfl, rfl, rfl⟩⟩
+  | cons u us ih =>
+    intro vs as bs TU TV TA TB hl₁ hl₂ hq v
+    obtain ⟨v₀, vs, rfl⟩ : ∃ v₀ vs', vs = v₀ :: vs' := by
+      cases vs with
+      | nil => simp at hl₁
+      | cons v₀ vs' => exact ⟨v₀, vs', rfl⟩
+    simp only [List.length_cons, Nat.add_right_cancel_iff] at hl₁
+    obtain ⟨v₁, r₁⟩ := peek_ne (l := .ih) (k := .U) (ne := .ih2) (em := .rs .u) rfl v
+      (S := (⟨N, Kc, bitEncode (u :: us), bitEncode (v₀ :: vs), bitEncode as, bitEncode bs,
+          HU, HV, HA, HB, TU, TV, TA, TB, Z⟩ : Regs).stk) (be_ne_nil (List.cons_ne_nil u us))
+    rcases as with _ | ⟨a, as⟩
+    · have hbs : bs = [] := List.eq_nil_of_length_eq_zero (by simpa using hl₂.symm)
+      subst hbs
+      obtain ⟨v₂, r₂⟩ := peek_em (l := .ih2) (k := .A) (ne := .t .e1 (.loop false))
+        (em := .rs .u) rfl v₁ (S := (⟨N, Kc, bitEncode (u :: us), bitEncode (v₀ :: vs),
+          bitEncode ([] : List ℕ), bitEncode ([] : List ℕ), HU, HV, HA, HB, TU, TV, TA, TB,
+          Z⟩ : Regs).stk) rfl
+      exact ⟨v₂, _, (r₁.trans r₂).mono (Nat.le_add_left 2 _),
+        fun _ => ⟨_, _, _, _, _, _, _, _, rfl, rfl, rfl, rfl, rfl⟩⟩
+    · obtain ⟨b, bs, rfl⟩ : ∃ b bs', bs = b :: bs' := by
+        cases bs with
+        | nil => simp at hl₂
+        | cons b bs' => exact ⟨b, bs', rfl⟩
+      simp only [List.length_cons, Nat.add_right_cancel_iff] at hl₂
+      let R₀ : Regs := ⟨N, Kc, bitEncode (u :: us), bitEncode (v₀ :: vs), bitEncode (a :: as),
+        bitEncode (b :: bs), HU, HV, HA, HB, TU, TV, TA, TB, Z⟩
+      obtain ⟨v₂, r₂⟩ := peek_ne (l := .ih2) (k := .A) (ne := .t .e1 (.loop false))
+        (em := .rs .u) rfl v₁ (S := R₀.stk) (be_ne_nil (List.cons_ne_nil a as))
+      have hQ : ∀ y, y = u ∨ y = v₀ ∨ y = a ∨ y = b → (e y).length ≤ Q := by
+        intro y hy
+        apply hq
+        simp only [List.mem_append, List.mem_cons]
+        tauto
+      obtain ⟨v₃, r₃⟩ := pair_reaches (r := R₀) (x₁ := x₁) (x₂ := x₂) (x₃ := x₃) (x₄ := x₄)
+        hHU hHV hHA hHB (be_cons u us) (be_cons v₀ vs) (be_cons a as) (be_cons b bs)
+        (hQ u (by simp)) (hQ v₀ (by simp)) (hQ a (by simp)) (hQ b (by simp)) v₂
+      have hin : innerP (x₁, x₂, x₃, x₄) (u :: us) (v₀ :: vs) (a :: as) (b :: bs) =
+          (pairOk (x₁, x₂, x₃, x₄) (u, v₀, a, b) && innerP (x₁, x₂, x₃, x₄) us vs as bs) := rfl
+      cases hpo : pairOk (x₁, x₂, x₃, x₄) (u, v₀, a, b)
+      · rw [hpo] at r₃
+        rw [hin, hpo]
+        refine ⟨v₃, _, ((r₁.trans r₂).trans r₃).mono ?_, fun h => by simp at h⟩
+        have : (us.length + 1) * (44 * Q + 56) = us.length * (44 * Q + 56) + (44 * Q + 56) := by
+            rw [Nat.add_mul, Nat.one_mul]
+        simp only [List.length_cons]
+        omega
+      · rw [hpo] at r₃
+        obtain ⟨v₄, r₄⟩ := mv_all R₀ (pu := e u) (pv := e v₀) (pa := e a) (pb := e b)
+          (RU := bitEncode us) (RV := bitEncode vs) (RA := bitEncode as) (RB := bitEncode bs)
+          (be_cons u us) (be_cons v₀ vs) (be_cons a as) (be_cons b bs) v₃
+        have hq' : ∀ y ∈ us ++ vs ++ as ++ bs, (e y).length ≤ Q := by
+          intro y hy
+          apply hq
+          simp only [List.mem_append, List.mem_cons] at hy ⊢
+          tauto
+        obtain ⟨v₅, S', r₅, hS'⟩ := ih vs as bs ((delimit (e u)).reverse ++ TU)
+          ((delimit (e v₀)).reverse ++ TV) ((delimit (e a)).reverse ++ TA)
+          ((delimit (e b)).reverse ++ TB) hl₁ hl₂ hq' v₄
+        rw [hin, hpo, Bool.true_and]
+        refine ⟨v₅, S', (((r₁.trans r₂).trans r₃).trans (r₄.trans r₅)).mono ?_, fun h => ?_⟩
+        · have : (us.length + 1) * (44 * Q + 56) = us.length * (44 * Q + 56) + (44 * Q + 56) := by
+            rw [Nat.add_mul, Nat.one_mul]
+          have := hQ u (by simp); have := hQ v₀ (by simp)
+          have := hQ a (by simp); have := hQ b (by simp)
+          simp only [List.length_cons]
+          omega
+        · obtain ⟨U', V', A', B', TU', TV', TA', TB', h₀, h₁, h₂, h₃, h₄⟩ := hS' h
+          refine ⟨U', V', A', B', TU', TV', TA', TB', h₀, ?_, ?_, ?_, ?_⟩
+          · rw [h₁]; simp [be_cons]
+          · rw [h₂]; simp [be_cons]
+          · rw [h₃]; simp [be_cons]
+          · rw [h₄]; simp [be_cons]
+
+end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
+
+/-!
+## Runs of the check phase: the outer loop and the whole phase
+-/
+
+namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
+
+open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification
+  (Stk innerP ltSer_false_encodeNat)
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (K F src hold tmp TL Kind
+  Regs be_ne_nil restoreRegs wt enc_le_be initRegs checkBound)
+
+local notation "e" => Computability.encodeNat
+
+private theorem length_e (c : ℕ) : (e c).length = c.size :=
+  MetaMathlibExt.BinaryNatEncoding.length_bitEncode c
+
+theorem e_succ_length_le (c : ℕ) : (e (c + 1)).length ≤ (e c).length + 1 := by
+  rw [length_e, length_e]
+  apply Nat.size_le.2
+  have := Nat.lt_size_self c
+  rw [pow_succ]
+  omega
+
+theorem outer_run (n Q L : ℕ) (hQL : Q ≤ L) :
+    ∀ (c : ℕ) (us vs as bs : List ℕ) (Z : List Bool), us.length = vs.length →
+      as.length = bs.length → (∀ y ∈ us ++ vs ++ as ++ bs, (e y).length ≤ Q) →
+      wt us vs as bs ≤ L → (e c).length + us.length ≤ L → ∀ v,
+      ∃ v' S', RunLe prog ((us.length + 1) * (200 * (L + 1) * (L + 1)))
+        ⟨some .oh, v, (⟨e n, e c, bitEncode us, bitEncode vs, bitEncode as, bitEncode bs,
+          [], [], [], [], [], [], [], [], Z⟩ : Regs).stk⟩
+        ⟨some (cond (outerP n c us vs as bs) .yes .no), v', S'⟩ := by
+  have hP : 0 < 200 * (L + 1) * (L + 1) := by positivity
+  intro c us
+  induction us generalizing c with
+  | nil =>
+    intro vs as bs Z _ hl₂ _ _ hc v
+    obtain ⟨v₁, r₁⟩ := peek_em (l := .oh) (k := .U) (ne := .oh3) (em := .oh2) rfl v
+      (S := (⟨e n, e c, bitEncode ([] : List ℕ), bitEncode vs, bitEncode as, bitEncode bs,
+          [], [], [], [], [], [], [], [], Z⟩ : Regs).stk) rfl
+    rcases as with _ | ⟨a, as⟩
+    · obtain ⟨v₂, r₂⟩ := peek_em (l := .oh2) (k := .A) (ne := .no) (em := .t .fin (.loop false))
+        rfl v₁ (S := (⟨e n, e c, bitEncode ([] : List ℕ), bitEncode vs, bitEncode ([] : List ℕ),
+          bitEncode bs, [], [], [], [], [], [], [], [], Z⟩ : Regs).stk) rfl
+      obtain ⟨v₃, r₃⟩ := test_lt (s := .fin) rfl (p := e c) (q := e n)
+        (S := (⟨e n, e c, bitEncode ([] : List ℕ), bitEncode vs, bitEncode ([] : List ℕ),
+          bitEncode bs, [], [], [], [], [], [], [], [], Z⟩ : Regs).stk) rfl rfl rfl rfl v₂
+      rw [ltSer_false_encodeNat] at r₃
+      have hout : Site.out .fin (decide (c < n)) = cond (outerP n c [] vs [] bs) .yes .no := by
+        by_cases h : c < n
+        · have h' : ¬ n ≤ c := by omega
+          simp [Site.out, outerP, h, h']
+        · have h' : n ≤ c := by omega
+          simp [Site.out, outerP, h, h']
+      rw [hout] at r₃
+      refine ⟨v₃, _, ((r₁.trans r₂).trans r₃).mono ?_⟩
+      simp only [List.length_nil] at hc ⊢
+      nlinarith
+    · obtain ⟨v₂, r₂⟩ := peek_ne (l := .oh2) (k := .A) (ne := .no) (em := .t .fin (.loop false))
+        rfl v₁ (S := (⟨e n, e c, bitEncode ([] : List ℕ), bitEncode vs, bitEncode (a :: as),
+          bitEncode bs, [], [], [], [], [], [], [], [], Z⟩ : Regs).stk)
+        (be_ne_nil (List.cons_ne_nil a as))
+      exact ⟨v₂, _, (r₁.trans r₂).mono (by simp only [List.length_nil]; nlinarith)⟩
+  | cons u us ih =>
+    intro vs as bs Z hl₁ hl₂ hq hw hc v
+    obtain ⟨v₀, vs, rfl⟩ : ∃ v₀ vs', vs = v₀ :: vs' := by
+      cases vs with
+      | nil => simp at hl₁
+      | cons v₀ vs' => exact ⟨v₀, vs', rfl⟩
+    simp only [List.length_cons, Nat.add_right_cancel_iff] at hl₁
+    obtain ⟨v₁, r₁⟩ := peek_ne (l := .oh) (k := .U) (ne := .oh3) (em := .oh2) rfl v
+      (S := (⟨e n, e c, bitEncode (u :: us), bitEncode (v₀ :: vs), bitEncode as, bitEncode bs,
+          [], [], [], [], [], [], [], [], Z⟩ : Regs).stk) (be_ne_nil (List.cons_ne_nil u us))
+    rcases as with _ | ⟨a, as⟩
+    · obtain ⟨v₂, r₂⟩ := peek_em (l := .oh3) (k := .A) (ne := .cp .u) (em := .no) rfl v₁
+        (S := (⟨e n, e c, bitEncode (u :: us), bitEncode (v₀ :: vs), bitEncode ([] : List ℕ),
+          bitEncode bs, [], [], [], [], [], [], [], [], Z⟩ : Regs).stk) rfl
+      exact ⟨v₂, _, (r₁.trans r₂).mono (by simp; nlinarith)⟩
+    · obtain ⟨b, bs, rfl⟩ : ∃ b bs', bs = b :: bs' := by
+        cases bs with
+        | nil => simp at hl₂
+        | cons b bs' => exact ⟨b, bs', rfl⟩
+      simp only [List.length_cons, Nat.add_right_cancel_iff] at hl₂
+      let R₀ : Regs := ⟨e n, e c, bitEncode (u :: us), bitEncode (v₀ :: vs), bitEncode (a :: as),
+        bitEncode (b :: bs), [], [], [], [], [], [], [], [], Z⟩
+      obtain ⟨v₂, r₂⟩ := peek_ne (l := .oh3) (k := .A) (ne := .cp .u) (em := .no) rfl v₁
+        (S := R₀.stk) (be_ne_nil (List.cons_ne_nil a as))
+      have hQ : ∀ y, y = u ∨ y = v₀ ∨ y = a ∨ y = b → (e y).length ≤ Q := by
+        intro y hy
+        apply hq
+        simp only [List.mem_append, List.mem_cons]
+        tauto
+      have hq' : ∀ y ∈ us ++ vs ++ as ++ bs, (e y).length ≤ Q := by
+        intro y hy
+        apply hq
+        simp only [List.mem_append, List.mem_cons] at hy ⊢
+        tauto
+      have qu := hQ u (by simp); have qv := hQ v₀ (by simp)
+      have qa := hQ a (by simp); have qb := hQ b (by simp)
+      obtain ⟨v₃, r₃⟩ := copy_all R₀ (pu := e u) (pv := e v₀) (pa := e a) (pb := e b)
+        (RU := bitEncode us) (RV := bitEncode vs) (RA := bitEncode as) (RB := bitEncode bs)
+        (be_cons u us) (be_cons v₀ vs) (be_cons a as) (be_cons b bs) v₂
+      let R₁ : Regs := { R₀ with
+          U := bitEncode us, V := bitEncode vs, A := bitEncode as, B := bitEncode bs
+          HU := e u ++ R₀.HU, HV := e v₀ ++ R₀.HV, HA := e a ++ R₀.HA, HB := e b ++ R₀.HB }
+      obtain ⟨v₄, r₄⟩ := single_reaches (x₁ := u) (x₂ := v₀) (x₃ := a) (x₄ := b) (Q := Q)
+        (r := R₁) (List.append_nil _) (List.append_nil _) (List.append_nil _) (List.append_nil _)
+        (n := n) rfl qu qv qa qb v₃
+      have hwt : wt (u :: us) (v₀ :: vs) (a :: as) (b :: bs) =
+          wt us vs as bs + (2 * (e u).length + 1) + (2 * (e v₀).length + 1) +
+            (2 * (e a).length + 1) + (2 * (e b).length + 1) := by
+        simp [wt, be_cons]; omega
+      have hml : us.length ≤ L := by
+        have := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le
+          (MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode us)
+        simp only [wt] at hwt hw
+        omega
+      have hcL : (e c).length ≤ L := by
+        simp only [List.length_cons] at hc
+        omega
+      have hout : outerP n c (u :: us) (v₀ :: vs) (a :: as) (b :: bs) =
+          (single n (u, v₀, a, b) && innerP (u, v₀, a, b) us vs as bs &&
+            outerP n (if link (u, v₀, a, b) then c + 1 else c) us vs as bs) := rfl
+      have hPa : us.length * (44 * Q + 56) ≤ L * (44 * L + 56) :=
+        Nat.mul_le_mul hml (by omega)
+      have hsplit : (us.length + 1 + 1) * (200 * (L + 1) * (L + 1)) =
+          (us.length + 1) * (200 * (L + 1) * (L + 1)) + 200 * (L + 1) * (L + 1) := by
+        rw [Nat.add_mul, Nat.one_mul]
+      have hbig : L * (44 * L + 56) + 45 * L + 120 ≤ 200 * (L + 1) * (L + 1) := by nlinarith
+      cases hs : single n (u, v₀, a, b)
+      · rw [hs] at r₄
+        rw [hout, hs]
+        refine ⟨v₄, _, (((r₁.trans r₂).trans r₃).trans r₄).mono ?_⟩
+        simp only [List.length_cons]
+        nlinarith
+      · rw [hs] at r₄
+        obtain ⟨c', hc', v₅, r₅⟩ : ∃ c', c' = (if link (u, v₀, a, b) then c + 1 else c) ∧
+            ∃ v', RunLe prog (2 * L + 4) ⟨some (cond (link (u, v₀, a, b)) .ic .ih), v₄, R₁.stk⟩
+              ⟨some .ih, v', (R₁.set .Kc (e c')).stk⟩ := by
+          cases hl : link (u, v₀, a, b)
+          · exact ⟨c, by simp, v₄, RunLe.refl _ _ |>.mono (Nat.zero_le _)⟩
+          · obtain ⟨v', h⟩ := incr_regs R₁ (k := c) rfl v₄
+            exact ⟨c + 1, by simp, v', h.mono (by omega)⟩
+        have hc'L : (e c').length + us.length ≤ L := by
+          have := e_succ_length_le c
+          simp only [List.length_cons] at hc
+          rw [hc']
+          split_ifs <;> omega
+        obtain ⟨v₆, S', r₆, hS'⟩ := inner_run (e n) (e c') (e u ++ []) (e v₀ ++ []) (e a ++ [])
+          (e b ++ []) Z u v₀ a b Q (List.append_nil _) (List.append_nil _) (List.append_nil _)
+          (List.append_nil _) us vs as bs [] [] [] [] hl₁ hl₂ hq' v₅
+        cases hi : innerP (u, v₀, a, b) us vs as bs
+        · rw [hi] at r₆
+          rw [hout, hs, hi]
+          refine ⟨v₆, _, (((((r₁.trans r₂).trans r₃).trans r₄).trans r₅).trans r₆).mono ?_⟩
+          simp only [List.length_cons]
+          nlinarith
+        · rw [hi] at r₆
+          obtain ⟨U', V', A', B', TU', TV', TA', TB', h₀, h₁, h₂, h₃, h₄⟩ := hS' hi
+          subst h₀
+          simp only [List.reverse_nil, List.nil_append] at h₁ h₂ h₃ h₄
+          obtain ⟨v₇, r₇⟩ := restore_all ⟨e n, e c', U', V', A', B', e u ++ [], e v₀ ++ [],
+            e a ++ [], e b ++ [], TU', TV', TA', TB', Z⟩ v₆
+          have hR : restoreRegs ⟨e n, e c', U', V', A', B', e u ++ [], e v₀ ++ [],
+              e a ++ [], e b ++ [], TU', TV', TA', TB', Z⟩ = ⟨e n, e c', bitEncode us,
+              bitEncode vs, bitEncode as, bitEncode bs, [], [], [], [], [], [], [], [],
+              (e b ++ []).reverse ++ ((e a ++ []).reverse ++ ((e v₀ ++ []).reverse ++
+                ((e u ++ []).reverse ++ Z)))⟩ := by
+            simp only [restoreRegs, h₁, h₂, h₃, h₄]
+          rw [hR] at r₇
+          obtain ⟨v₈, S'', r₈⟩ :=
+            ih c' vs as bs _ hl₁ hl₂ hq' (by simp only [wt] at hwt hw ⊢; omega) hc'L v₇
+          rw [hout, hs, hi, Bool.true_and, Bool.true_and, ← hc']
+          refine ⟨v₈, S'', ((((((r₁.trans r₂).trans r₃).trans r₄).trans r₅).trans r₆).trans
+            (r₇.trans r₈)).mono ?_⟩
+          have l₁ := congrArg List.length h₁; have l₂ := congrArg List.length h₂
+          have l₃ := congrArg List.length h₃; have l₄ := congrArg List.length h₄
+          simp only [List.length_append, List.length_reverse, List.length_nil, Nat.add_zero,
+            List.length_cons] at l₁ l₂ l₃ l₄ ⊢
+          simp only [wt] at hwt hw
+          omega
+
+theorem check_run (n K : ℕ) (us vs as bs : List ℕ) (hl₁ : us.length = vs.length)
+    (hl₂ : as.length = bs.length) (v : Bool) :
+    ∃ v' S', RunLe prog (checkBound (wt us vs as bs + (e K).length)) ⟨some .oh, v,
+      (initRegs n K us vs as bs).stk⟩ ⟨some (cond (checkP n K us vs as bs) .yes .no), v', S'⟩ := by
+  have hq : ∀ y ∈ us ++ vs ++ as ++ bs, (e y).length ≤ wt us vs as bs := by
+    intro y hy
+    simp only [List.mem_append] at hy
+    rcases hy with ((hy | hy) | hy) | hy
+    · have := enc_le_be hy; simp only [wt]; omega
+    · have := enc_le_be hy; simp only [wt]; omega
+    · have := enc_le_be hy; simp only [wt]; omega
+    · have := enc_le_be hy; simp only [wt]; omega
+  have hml : us.length ≤ wt us vs as bs := by
+    have := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le
+      (MetaMathlibExt.BitstringEncoding.bitDecode_bitEncode us); simp only [wt]; omega
+  generalize hW : wt us vs as bs = W at hq hml ⊢
+  generalize hk : (e K).length = k
+  have ro := outer_run n W (W + k) (by omega) K us vs as bs [] hl₁ hl₂ hq (by omega)
+    (by omega) v
+  obtain ⟨v', S', r⟩ := ro
+  have hmono : (us.length + 1) * (200 * (W + k + 1) * (W + k + 1)) ≤
+      (W + k + 1) * (200 * (W + k + 1) * (W + k + 1)) :=
+    Nat.mul_le_mul_right _ (by omega)
+  refine ⟨v', S', r.mono ?_⟩
+  unfold checkBound
+  exact hmono.trans (Nat.le_add_right _ _)
+
+end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
