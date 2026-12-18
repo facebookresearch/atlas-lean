@@ -1,10 +1,11 @@
 # The span of commutators in a full matrix algebra is the trace-zero subspace
 
-Let $k$ be a [field](../../../rings-and-fields/field.md) and $d$ a positive integer. Let $\mathrm{Mat}_d(k)$ be the algebra of $d\times d$ matrices over $k$. Let $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ be the $k$-linear span of the elements $XY-YX$ for $X,Y\in \mathrm{Mat}_d(k)$. Then $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ equals the subspace of matrices in $\mathrm{Mat}_d(k)$ with trace $0$.
+Let $k$ be an [algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md) and $d$ a positive integer. Let $\mathrm{Mat}_d(k)$ be the algebra of $d\times d$ matrices over $k$. Let $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ be the $k$-linear span of the elements $XY-YX$ for $X,Y\in \mathrm{Mat}_d(k)$. Then $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ equals the subspace of matrices in $\mathrm{Mat}_d(k)$ with trace $0$.
 
 ## Depends on
 
 - [Field](../../../rings-and-fields/field.md)
+- [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md)
 
 ## Proof depends on
 
@@ -18,4 +19,4 @@ None.
 
 ## Sources
 
-- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.6, proof of Theorem 3.6.2(ii), p. 52.
+- P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, read in the authors' PDF of the book (file dated 3 June 2024, SHA-256 ff004d17471bbd344f6c33e6fb9964d49affbf5f111d65167935d7087ece1443): §3.1, the standing assumption that $k$ is algebraically closed, p. 43; §3.6, proof of Theorem 3.6.2(ii), p. 52.
