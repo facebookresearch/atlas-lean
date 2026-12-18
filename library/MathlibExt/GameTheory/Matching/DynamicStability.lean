@@ -444,9 +444,9 @@ $\mathbf A_t$ and $\mathbf B_t$ are the agents of each side who have arrived by 
   $t_m(a)$ be the first period $s \ge t$ with $m_s(a) \ne a$, or $T$ if there is none; then
   $a$'s payoff is $U_t(a, m) = \delta_a^{t_m(a) - t} u(a, m_T(a))$, where $u(a, m_T(a)) = 0$ when
   $m_T(a) = a$. The payoff $V_t(b, m)$ of an agent $b$ of side $B$ is defined in the same way.
-* After period $t$, the continuation economy of $m$ has length $T - t$: its first arrivals are
-  the agents who can match in period $t + 1$, and its later ones those of periods
-  $t + 2, \dots, T$.
+* After period $t$, the continuation economy of $m$ has length $T - t$. When $t = T$ it has no
+  arrivals; otherwise its first arrivals are the agents who can match in period $t + 1$, and its
+  later ones those of periods $t + 2, \dots, T$.
 * The period-$t$ matching $m_t$ is stable among those who match in period $t$ when every agent
   who can match in period $t$ and whom $m_t$ matches has a nonnegative payoff $U_t$ or $V_t$, and
   no two such agents $a$ and $b$ have $u(a, b) > U_t(a, m)$ and $v(a, b) > V_t(b, m)$.
