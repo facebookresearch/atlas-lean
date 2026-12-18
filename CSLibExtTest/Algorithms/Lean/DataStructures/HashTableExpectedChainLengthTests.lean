@@ -65,7 +65,7 @@ example {α : Type} {m : ℕ} {H : Finset (α → Fin m)} (hH : IsUniversal H) (
 
 theorem isUniversal_of_fin_one {α : Type} {H : Finset (α → Fin 1)} (hH : H.Nonempty) :
     IsUniversal H :=
-  ⟨one_pos, hH, fun x y _ => by simpa using collisionCount_le_card H x y⟩
+  ⟨one_pos, hH, fun _ _ _ => by simpa [collisionCount] using Finset.card_filter_le H _⟩
 
 /-- With one slot every stored key is in the chain of `x`, so the average is `#S = #S / 1`. -/
 example {α : Type} {H : Finset (α → Fin 1)} (hH : H.Nonempty) (S : Finset α) (x : α) :

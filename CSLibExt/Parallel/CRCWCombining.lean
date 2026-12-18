@@ -32,7 +32,6 @@ step, a cell that no processor writes keeps its old value
 
 * `Cslib.Parallel.PRAM.crcwMax_mem`: with at least one processor, the maximum is one of the
   written values.
-* `Cslib.Parallel.PRAM.le_crcwMax`: every written value is at most the maximum.
 * `Cslib.Parallel.PRAM.crcwOr_iff`: the OR is `true` iff some processor writes `true`.
 -/
 
@@ -56,11 +55,6 @@ theorem crcwMax_mem {n : ℕ} (hn : 0 < n) (w : Fin n → ℕ) :
   obtain ⟨i, _, hi⟩ :=
     Finset.exists_mem_eq_sup Finset.univ ⟨⟨0, hn⟩, Finset.mem_univ _⟩ w
   exact ⟨i, hi⟩
-
-/-- A processor's value is at most the max-rule cell value. -/
-theorem le_crcwMax {n : ℕ} (w : Fin n → ℕ) (i : Fin n) :
-    w i ≤ crcwMax w :=
-  Finset.le_sup (s := Finset.univ) (f := w) (Finset.mem_univ i)
 
 /-- OR rule: the cell is `true` iff some processor writes `true`. -/
 theorem crcwOr_iff {n : ℕ} (w : Fin n → Bool) :
