@@ -66,6 +66,7 @@ The polynomial-time construction reuses public primitives from
 `CSLibExt.Complexity.KeyTheorems.PHCollapse`,
 `CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc`,
 `CSLibExt.Computability.Complexity.DenseToBinary`,
+`CSLibExt.Computability.Complexity.PairEncodingConverter`,
 `CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan`,
 `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`, and
 `MathlibExt.Data.List.PairwiseIdxOf`. The private helper `polyIterBits` wraps
@@ -86,6 +87,7 @@ open Cslib.Complexity.PolynomialEncoding.StreamScan
 open Cslib.Complexity.PolynomialEncoding.FrameLoop
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyLengthLe)
 open Cslib.Complexity.ClosestBinarySucc (incBits incBits_encodeNat)
+open Cslib.Complexity.DenseSAT.Converter (bitEncode_cons bitEncode_eq_flatMap)
 
 /-! ### Base pair ordering and ranking completion -/
 
@@ -1695,12 +1697,7 @@ private theorem unaryToBin_replicate (n : ℕ) :
 
 private theorem bitEncode_list_append {α : Type} [BitstringEncoding α] (xs ys : List α) :
     bitEncode (xs ++ ys) = bitEncode xs ++ bitEncode ys := by
-  induction xs with
-  | nil => rfl
-  | cons a xs ih =>
-    change delimit (bitEncode a) ++ bitEncode (xs ++ ys) =
-      (delimit (bitEncode a) ++ bitEncode xs) ++ bitEncode ys
-    rw [ih, List.append_assoc]
+  simp only [bitEncode_eq_flatMap, List.flatMap_append]
 
 private def extractNStep : Bool → Bool → Bool × List Bool
   | true, true => (true, [true])
@@ -2373,9 +2370,6 @@ private def vertBlockDBits (b : List Bool) : List Bool :=
   list2B (pB 1 11 b) (pB 11 8 b) ++
   list2B (pB 2 12 b) (pB 12 9 b)
 
-private theorem bitEncode_list_cons {α : Type} [BitstringEncoding α] (a : α) (xs : List α) :
-    bitEncode (a :: xs) = delimit (bitEncode a) ++ bitEncode xs := rfl
-
 private theorem bitEncode_list_nil {α : Type} [BitstringEncoding α] :
     bitEncode ([] : List α) = [] := rfl
 
@@ -2435,17 +2429,17 @@ private theorem polyVertBlockDBits : IsPolyTime vertBlockDBits := by
 private theorem vertBlockWBits_encodeNat (b : ℕ) :
     vertBlockWBits (encodeNat b) = bitEncode (vertBlockW b) := by
   simp only [vertBlockWBits, vertBlockW, list5B, list3B, list1B, pB_encodeNat,
-    bitEncode_list_cons, bitEncode_list_nil, List.append_nil, List.append_assoc]
+    bitEncode_cons, bitEncode_list_nil, List.append_nil, List.append_assoc]
 
 private theorem vertBlockMBits_encodeNat (b : ℕ) :
     vertBlockMBits (encodeNat b) = bitEncode (vertBlockM b) := by
   simp only [vertBlockMBits, vertBlockM, list3B, list2B, pB_encodeNat,
-    bitEncode_list_cons, bitEncode_list_nil, List.append_nil, List.append_assoc]
+    bitEncode_cons, bitEncode_list_nil, List.append_nil, List.append_assoc]
 
 private theorem vertBlockDBits_encodeNat (b : ℕ) :
     vertBlockDBits (encodeNat b) = bitEncode (vertBlockD b) := by
   simp only [vertBlockDBits, vertBlockD, list3B, list2B, pB_encodeNat,
-    bitEncode_list_cons, bitEncode_list_nil, List.append_nil, List.append_assoc]
+    bitEncode_cons, bitEncode_list_nil, List.append_nil, List.append_assoc]
 
 private theorem length_bitEncode_pref_le {N : ℕ} {pref : List (ℕ × ℕ)}
     (hlen : pref.length ≤ 5) (hb : ∀ p ∈ pref, p.1 < N ∧ p.2 < N) :
@@ -2722,7 +2716,7 @@ private theorem edgeBlockWBits_encodeNat (bu bv e : ℕ) :
     edgeBlockWBits (encodeNat bu) (encodeNat bv) (encodeNat e) =
       bitEncode (edgeBlockW bu bv e) := by
   simp only [edgeBlockWBits, edgeBlockW, list2B, pairB, addKBits_encodeNat,
-    bitEncode_list_cons, bitEncode_list_nil, List.append_nil, List.append_assoc]
+    bitEncode_cons, bitEncode_list_nil, List.append_nil, List.append_assoc]
   rfl
 
 private theorem length_edgeBlockWBits_le {N u v n e : ℕ} (hu : u < n) (hv : v < n)
