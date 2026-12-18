@@ -10,4 +10,4 @@ module
 
 import MathlibExt.NumberTheory.ArtinHasseLacunary
 
-#print axioms PowerSeries.artin_hasse_lacunary_log_derivative_nonrational
+#print axioms PowerSeries.sum_X_pow_prime_pow_not_rational
