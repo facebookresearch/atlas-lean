@@ -62,6 +62,6 @@ People start with [CONTRIBUTING.md](../CONTRIBUTING.md); agents start with
   merged since the last one
   ([graph-sync batches](graph/maintaining.md#graph-sync-batches)).
 - **Wanted statement**: a Lean statement whose proof or definition is still
-  to be written, in [`WantedExt`](../WantedExt/README.md).
+  to be written, in [`WantedExt`](../library/WantedExt/README.md).
 - **Taxonomy**: the subjects, fields and topics under which pages are filed,
   in `scripts/taxonomy.json`.
