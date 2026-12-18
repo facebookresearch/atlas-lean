@@ -25,13 +25,12 @@ import MathlibExt.Computability.TuringMachine.Composition
 
 A certificate for an instance `(n, E, K)` is a list `D` of pairs. The check `check i D` asks that
 `D` has at most `K` entries, that every entry of `D` is an entry of `E`, that two entries of `D`
-that share an endpoint are equal, and that every entry of `E` shares an endpoint with some entry
-of `D`. Well-formedness of the instance is checked apart from the certificate: `0 < K ≤ |E|`
-directly, and the conditions on the edge list by the GRAPH COLORING check
-`GraphColoring.Verification.gcCheck` on the instance `(n, E, n)`, with the edge list `E` itself as
-the colors of the endpoints. When `E` has no repeated entry and every entry `(u, v)` has
-`u, v < n`, `u ≠ v` and `(v, u) ∉ E`, giving each vertex its own number as its color is a proper
-coloring with `n` colors.
+that meet (an entry of one equals an entry of the other) are equal, and that every entry of `E`
+meets some entry of `D`. Well-formedness of the instance is checked without the certificate:
+`0 < K ≤ |E|` directly, and the conditions on the edge list (no repeated entry, and `u, v < n`,
+`u ≠ v` and `(v, u) ∉ E` for every entry `(u, v)`) by the GRAPH COLORING check
+`GraphColoring.Verification.gcCheck` of the instance `(n, E, n)` with the edge list `E` itself as
+the certificate, which colors each endpoint by its own number.
 
 * `check_sound`, `exists_check`: on a well-formed instance, a passing certificate gives a maximal
   matching with at most `K` edges (the edges joining the two entries of each pair of `D`), and a
@@ -74,8 +73,9 @@ private def check (i : MinimumMaximalMatchingInstance) (D : List (ℕ × ℕ)) :
       !meets d d' || (decide (d'.1 = d.1) && decide (d'.2 = d.2))) &&
     i.2.1.all fun e => D.any fun d => meets e d
 
-/-- The subgraph of the graph of `i` whose edges join the two entries of each pair of `D`, all of
-whose pairs are entries of the edge list, and whose vertices are the endpoints of those edges. -/
+/-- The subgraph of the graph of `i` in which distinct vertices `u` and `v` are adjacent when
+`(u, v)` or `(v, u)` is an entry of `D`, and whose vertices are those with a neighbour in it. Every
+entry of `D` is an entry of the edge list (`hD`), so its edges are edges of the graph. -/
 private def subgraphOf (i : MinimumMaximalMatchingInstance) (D : List (ℕ × ℕ))
     (hD : ∀ d ∈ D, d ∈ i.2.1) : (Graph i).Subgraph where
   verts := {v | ∃ w, (Cslib.Complexity.Karp.edgeGraph i.1 D).Adj v w}
@@ -191,7 +191,7 @@ private theorem exists_check {i : MinimumMaximalMatchingInstance} (hw : WellForm
     rcases hG.2 with h | h
     · exact Or.inl (memD.2 ⟨h, ⟨u.isLt, v.isLt⟩, huv⟩)
     · exact Or.inr (memD.2 ⟨h, ⟨v.isLt, u.isLt⟩, huv.symm⟩)
-  -- A vertex of the matching has one partner.
+  -- A vertex has at most one partner in the matching.
   have huniq : ∀ (a b c : ℕ) (ha : a < i.1) (hb : b < i.1) (hc : c < i.1),
       M.Adj ⟨a, ha⟩ ⟨b, hb⟩ → M.Adj ⟨a, ha⟩ ⟨c, hc⟩ → b = c :=
     fun _ _ _ _ _ _ h₁ h₂ => congrArg Fin.val (hM.eq_of_adj_left h₁ h₂)
@@ -222,8 +222,8 @@ private theorem exists_check {i : MinimumMaximalMatchingInstance} (hw : WellForm
       _ = M.edgeSet.ncard :=
         Set.ncard_image_of_injective _ (Sym2.map.injective Fin.val_injective)
       _ ≤ i.2.2 := hcard
-  · -- Two entries of `D` that meet are equal: the matching gives each vertex one partner, and the
-    -- edge list holds no edge in both orientations.
+  · -- Two entries of `D` that meet are equal: the matching gives each vertex at most one partner,
+    -- and the edge list holds no edge in both orientations.
     rintro ⟨a, b⟩ hd ⟨a', b'⟩ hd'
     obtain ⟨he, ⟨ha, hb⟩, hab⟩ := memD.1 hd
     obtain ⟨he', ⟨ha', hb'⟩, hab'⟩ := memD.1 hd'
