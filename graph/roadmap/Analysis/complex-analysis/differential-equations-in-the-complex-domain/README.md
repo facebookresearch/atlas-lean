@@ -10,6 +10,10 @@ The pages here define analytic initial-value problems, regular singular points o
 - [Taylor coefficient recursion for a scalar analytic differential equation](taylor-recursion-for-an-analytic-ode.md)
 - [Global analytic solutions of linear systems on a simply connected domain](global-solutions-of-analytic-linear-systems.md)
 
+## First-order scalar equations
+
+- [A first-order scalar equation has a normalized power solution exactly when its coefficient has at most a simple pole](normalized-power-factor-for-a-first-order-scalar-equation.md)
+
 ## Second-order equations at a regular singular point
 
 - [Regular singular point of a second-order linear equation](fuchs-pole-condition-for-a-scalar-equation.md)
