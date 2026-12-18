@@ -21,7 +21,7 @@ its parts.
 * `MulAction.IsInvariantPartition`: a partition of `X` whose set of parts is carried to itself by
   every element of `G`.
 
-## Main statements
+## Basic properties
 
 * `MulAction.isInvariantPartition_iff`: it suffices that every translate of a part is a part.
 * `MulAction.IsInvariantPartition.isBlockSystem`: the parts of an invariant partition are blocks,
