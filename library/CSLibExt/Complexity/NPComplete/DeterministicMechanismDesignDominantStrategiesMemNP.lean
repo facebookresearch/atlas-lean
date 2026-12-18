@@ -14,6 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumDigits
+import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -57,6 +58,7 @@ open Cslib.Complexity.FramedCNF (normalizeNat normalizeNat_eq_encode_decode)
 open Cslib.Complexity.FramedCNF.NormalizeMachine (isPolyTime_normalizeNat)
 open Cslib.Complexity.Karp.EmitSS (bitsVal_nil bitsVal_cons bitsVal_eq_zero
   encodeNat_bitsVal_rev)
+open Cslib.Complexity.Karp.SSVerify (addB addB_encodeNat carry incB length_incB)
 open MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat)
 open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst polyLengthLe)
 open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
@@ -197,91 +199,77 @@ private theorem polyAddStep : IsPolyTime addStep := by
         (polyPack (hcarry.comp isPolyTime_singleton)
           (polyAppend hacc (hbit.comp isPolyTime_singleton)))))
 
-private def rawAdd : Bool → List Bool → List Bool → List Bool
-  | false, [], [] => []
-  | true, [], [] => [true]
-  | c, [], y :: b => (y ^^ c) :: rawAdd (y && c) [] b
-  | c, x :: a, [] => (x ^^ c) :: rawAdd (x && c) a []
-  | c, x :: a, y :: b =>
-    (x ^^ y ^^ c) :: rawAdd ((x && y) || (c && (x ^^ y))) a b
+private theorem bitsVal_incB : ∀ (c : Bool) (a : List Bool),
+    bitsVal (incB c a) = bitsVal a + c.toNat
+  | false, [] => by simp [incB]
+  | true, [] => by simp [incB, bitsVal]
+  | c, x :: a => by
+    rw [incB, bitsVal_cons, bitsVal_incB]
+    cases c <;> cases x <;> simp [bitsVal_cons] <;> omega
 
-private theorem bitsVal_rawAdd : ∀ (c : Bool) (a b : List Bool),
-    bitsVal (rawAdd c a b) = bitsVal a + bitsVal b + c.toNat
-  | false, [], [] => by simp [rawAdd]
-  | true, [], [] => by simp [rawAdd, bitsVal]
-  | c, [], y :: b => by
-    rw [rawAdd, bitsVal_cons, bitsVal_rawAdd]
-    cases c <;> cases y <;> simp [bitsVal_cons, bitsVal_nil] <;> omega
-  | c, x :: a, [] => by
-    rw [rawAdd, bitsVal_cons, bitsVal_rawAdd]
-    cases c <;> cases x <;> simp [bitsVal_cons, bitsVal_nil] <;> omega
-  | c, x :: a, y :: b => by
-    rw [rawAdd, bitsVal_cons, bitsVal_rawAdd]
-    cases c <;> cases x <;> cases y <;> simp [bitsVal_cons] <;> omega
+private theorem bitsVal_addB : ∀ (c : Bool) (a b : List Bool),
+    bitsVal (addB c a b) = bitsVal a + bitsVal b + c.toNat
+  | c, a, [] => by simp [addB, bitsVal_incB]
+  | c, a, y :: b => by
+    rw [addB, bitsVal_cons, bitsVal_addB]
+    cases a with
+    | nil => cases c <;> cases y <;> simp [carry, bitsVal_cons, bitsVal_nil] <;> omega
+    | cons x a => cases x <;> cases c <;> cases y <;> simp [carry, bitsVal_cons] <;> omega
 
-private theorem length_rawAdd_bounds : ∀ (c : Bool) (a b : List Bool),
-    max a.length b.length ≤ (rawAdd c a b).length ∧
-      (rawAdd c a b).length ≤ max a.length b.length + 1
-  | false, [], [] => by simp [rawAdd]
-  | true, [], [] => by simp [rawAdd]
-  | c, [], y :: b => by
-    have ih := length_rawAdd_bounds (y && c) [] b
-    simp [rawAdd] at ih ⊢; omega
-  | c, x :: a, [] => by
-    have ih := length_rawAdd_bounds (x && c) a []
-    simp [rawAdd] at ih ⊢; omega
-  | c, x :: a, y :: b => by
-    have ih := length_rawAdd_bounds ((x && y) || (c && (x ^^ y))) a b
-    simp [rawAdd] at ih ⊢; omega
+private theorem le_length_incB : ∀ (c : Bool) (a : List Bool), a.length ≤ (incB c a).length
+  | false, [] => by simp [incB]
+  | true, [] => by simp [incB]
+  | c, x :: a => by simpa [incB] using le_length_incB (x && c) a
 
-private theorem addStep_iterate : ∀ (k : ℕ) (a b acc : List Bool) (c : Bool),
-    a.length + 1 ≤ k → b.length + 1 ≤ k →
-      addStep^[k] (addSt a b c acc) = addSt [] [] false (acc ++ rawAdd c a b)
-  | 0, _, _, _, _, ha, _ => by omega
-  | k + 1, [], [], acc, false, _, _ => by
-    have hfix : addStep (addSt [] [] false acc) = addSt [] [] false acc := by
-      simp [addStep, addSt]
-    rw [Function.iterate_fixed hfix]
-    simp [rawAdd]
-  | k + 1, [], [], acc, true, _, _ => by
+private theorem length_addB_bounds : ∀ (c : Bool) (a b : List Bool),
+    max a.length b.length ≤ (addB c a b).length ∧
+      (addB c a b).length ≤ max a.length b.length + 1
+  | c, a, [] => by simpa [addB] using ⟨le_length_incB c a, length_incB c a⟩
+  | c, a, y :: b => by
+    have ih := length_addB_bounds (carry (a.headD false) y c) a.tail b
+    cases a <;> simp [addB] at ih ⊢ <;> omega
+
+private theorem addStep_iterate_nil : ∀ (k : ℕ) (a acc : List Bool) (c : Bool),
+    a.length + 1 ≤ k →
+      addStep^[k] (addSt a [] c acc) = addSt [] [] false (acc ++ incB c a)
+  | 0, _, _, _, h => by omega
+  | k + 1, [], acc, false, _ => by
+    have hfix : addStep (addSt [] [] false acc) = addSt [] [] false acc := by simp [addStep, addSt]
+    rw [Function.iterate_fixed hfix]; simp [incB]
+  | k + 1, [], acc, true, _ => by
     rw [Function.iterate_succ_apply]
     have hs : addStep (addSt [] [] true acc) = addSt [] [] false (acc ++ [true]) := by
       simp [addStep, addSt]
     have hfix : addStep (addSt [] [] false (acc ++ [true])) =
-        addSt [] [] false (acc ++ [true]) := by
-      simp [addStep, addSt]
-    rw [hs, Function.iterate_fixed hfix]
-    simp [rawAdd]
-  | k + 1, [], y :: b, acc, c, _, hb => by
+        addSt [] [] false (acc ++ [true]) := by simp [addStep, addSt]
+    rw [hs, Function.iterate_fixed hfix]; simp [incB]
+  | k + 1, x :: a, acc, c, h => by
     rw [Function.iterate_succ_apply]
-    have hs : addStep (addSt [] (y :: b) c acc) =
-        addSt [] b (y && c) (acc ++ [y ^^ c]) := by
-      cases y <;> cases c <;> simp [addStep, addSt]
-    rw [hs, addStep_iterate k [] b (acc ++ [y ^^ c]) (y && c)
-      (by simp at hb ⊢; omega) (by simp at hb ⊢; omega)]
-    simp [rawAdd]
-  | k + 1, x :: a, [], acc, c, ha, _ => by
-    rw [Function.iterate_succ_apply]
-    have hs : addStep (addSt (x :: a) [] c acc) =
-        addSt a [] (x && c) (acc ++ [x ^^ c]) := by
+    have hs : addStep (addSt (x :: a) [] c acc) = addSt a [] (x && c) (acc ++ [x ^^ c]) := by
       cases x <;> cases c <;> simp [addStep, addSt]
-    rw [hs, addStep_iterate k a [] (acc ++ [x ^^ c]) (x && c)
-      (by simp at ha ⊢; omega) (by simp at ha ⊢; omega)]
-    simp [rawAdd]
-  | k + 1, x :: a, y :: b, acc, c, ha, hb => by
+    rw [hs, addStep_iterate_nil k a (acc ++ [x ^^ c]) (x && c) (by simp at h; omega)]
+    simp [incB]
+
+private theorem addStep_iterate : ∀ (k : ℕ) (a b acc : List Bool) (c : Bool),
+    a.length + 1 ≤ k → b.length + 1 ≤ k →
+      addStep^[k] (addSt a b c acc) = addSt [] [] false (acc ++ addB c a b)
+  | _, a, [], acc, c, ha, _ => addStep_iterate_nil _ a acc c ha
+  | 0, _, _ :: _, _, _, _, hb => by omega
+  | k + 1, a, y :: b, acc, c, ha, hb => by
     rw [Function.iterate_succ_apply]
-    have hs : addStep (addSt (x :: a) (y :: b) c acc) =
-        addSt a b ((x && y) || (c && (x ^^ y))) (acc ++ [x ^^ y ^^ c]) := by
-      simp [addStep, addSt]
-    rw [hs, addStep_iterate k a b (acc ++ [x ^^ y ^^ c]) ((x && y) || (c && (x ^^ y)))
-      (by simp at ha ⊢; omega) (by simp at hb ⊢; omega)]
-    simp [rawAdd]
+    have hs : addStep (addSt a (y :: b) c acc) =
+        addSt a.tail b (carry (a.headD false) y c) (acc ++ [a.headD false ^^ y ^^ c]) := by
+      cases a <;> simp [addStep, addSt, carry]
+    rw [hs, addStep_iterate k a.tail b (acc ++ [a.headD false ^^ y ^^ c])
+      (carry (a.headD false) y c) (by cases a <;> simp at ha hb ⊢ <;> omega)
+      (by simp at hb; omega)]
+    simp [addB]
 
 private def addBitsRaw (a b : List Bool) : List Bool :=
   let t := addSt a b false []
   afterFrame (afterFrame (afterFrame (addStep^[(bitEncode t).length + 1] t)))
 
-private theorem addBitsRaw_eq (a b : List Bool) : addBitsRaw a b = rawAdd false a b := by
+private theorem addBitsRaw_eq (a b : List Bool) : addBitsRaw a b = addB false a b := by
   dsimp only [addBitsRaw]
   rw [addStep_iterate]
   · simp [addSt]
@@ -304,12 +292,12 @@ private theorem polyAddBitsRaw :
   exact (hinit.comp hiter).comp (polyAfterFrame.comp (polyAfterFrame.comp polyAfterFrame))
 
 private def addN (a b : List Bool) : List Bool :=
-  trimBits (addBitsRaw (normalizeNat a) (normalizeNat b))
+  addBitsRaw (normalizeNat a) (normalizeNat b)
 
 private theorem addN_eq (a b : List Bool) :
     addN a b = encodeNat (decodeNat a + decodeNat b) := by
-  rw [addN, addBitsRaw_eq, trimBits_eq, bitsVal_rawAdd, normalizeNat_eq_encode_decode,
-    normalizeNat_eq_encode_decode, bitsVal_encodeNat, bitsVal_encodeNat]
+  rw [addN, addBitsRaw_eq, normalizeNat_eq_encode_decode, normalizeNat_eq_encode_decode,
+    addB_encodeNat]
   simp
 
 private theorem decodeNat_addN (a b : List Bool) :
@@ -318,8 +306,8 @@ private theorem decodeNat_addN (a b : List Bool) :
 
 private theorem polyAddN {f g : List Bool → List Bool} (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime fun s => addN (f s) (g s) := by
-  have h := ((polyPack (hf.comp isPolyTime_normalizeNat)
-    (hg.comp isPolyTime_normalizeNat)).comp polyAddBitsRaw).comp polyTrimBits
+  have h := (polyPack (hf.comp isPolyTime_normalizeNat)
+    (hg.comp isPolyTime_normalizeNat)).comp polyAddBitsRaw
   simpa [Function.comp_def, addN] using h
 
 private def mulSt (a b acc : List Bool) : List Bool :=
@@ -386,13 +374,13 @@ private theorem mulStep_iterate : ∀ (k : ℕ) (a b acc : List Bool),
       cases x
       · simp [acc₁]
       · simp only [acc₁, ite_true, addBitsRaw_eq]
-        have := (length_rawAdd_bounds false acc b).2
+        have := (length_addB_bounds false acc b).2
         omega
     have hacc₁_ge : acc.length ≤ acc₁.length := by
       cases x
       · simp [acc₁]
       · simp only [acc₁, ite_true, addBitsRaw_eq]
-        have := (length_rawAdd_bounds false acc b).1
+        have := (length_addB_bounds false acc b).1
         omega
     have hstep : mulStep (mulSt (x :: a) b acc) = mulSt a (false :: b) acc₁ := by
       have hl : (mulStepRaw (mulSt (x :: a) b acc)).length ≤
@@ -413,7 +401,7 @@ private theorem mulStep_iterate : ∀ (k : ℕ) (a b acc : List Bool),
     cases x
     · simp only [acc₁, Bool.false_eq_true, ite_false, Bool.toNat_false, zero_add]
       ring
-    · simp only [acc₁, ite_true, addBitsRaw_eq, bitsVal_rawAdd, Bool.toNat_false, add_zero,
+    · simp only [acc₁, ite_true, addBitsRaw_eq, bitsVal_addB, Bool.toNat_false, add_zero,
         Bool.toNat_true]
       ring
 
@@ -2481,8 +2469,7 @@ private theorem weightedSumOkRaw_eq {α : Type} [BitstringEncoding α] {d : α}
     rfl
 
 private theorem ic1OkRaw_eq {u₁R rowsR : List Bool} {u₁ : List (List RatCode)}
-    {rows : List OuterRow} (hu₁ : bitDecode u₁R = some u₁)
-    (hrows : bitDecode rowsR = some rows) :
+    {rows : List OuterRow} (hu₁ : bitDecode u₁R = some u₁) (hrows : bitDecode rowsR = some rows) :
     ic1OkRaw u₁R rowsR = ic1Ok u₁ rows := by
   simp only [ic1OkRaw, ic1Ok]
   apply all2_decode hu₁ hrows (Q := fun uRow orow =>
@@ -2505,24 +2492,17 @@ private theorem ic1OkRaw_eq {u₁R rowsR : List Bool} {u₁ : List (List RatCode
     decide (c₂.1 < uRow.length) && decide (c₁.1 < uRow.length) &&
     ratLe (uRow.getD c₂.1 ((0, 0), 1)) (uRow.getD c₁.1 ((0, 0), 1)))
   intro c₁R c₂R c₁ c₂ hc₁ hc₂
-  obtain ⟨co₁, cv₁, cu₁⟩ := c₁
-  obtain ⟨co₂, cv₂, cu₂⟩ := c₂
-  obtain ⟨ho₁, -⟩ := decode_pair_fields hc₁
-  obtain ⟨ho₂, -⟩ := decode_pair_fields hc₂
-  have e₁ := decode_nat_eq ho₁; subst e₁
-  have e₂ := decode_nat_eq ho₂; subst e₂
-  simp only [ic1PairRaw, frameLt_decode huRow]
+  obtain ⟨ho₁, -⟩ := decode_pair_fields hc₁; obtain ⟨ho₂, -⟩ := decode_pair_fields hc₂
+  simp only [ic1PairRaw, frameLt_decode huRow, ← decode_nat_eq ho₁, ← decode_nat_eq ho₂]
   by_cases h2 : decodeNat (firstFrame c₂R) < uRow.length
   · by_cases h1 : decodeNat (firstFrame c₁R) < uRow.length
-    · have hf₂ := frameAt_decode huRow h2
-      have hf₁ := frameAt_decode huRow h1
-      rw [List.getD_eq_getElem _ _ h2, List.getD_eq_getElem _ _ h1, ratLeRaw_eq hf₂ hf₁]
+    · rw [List.getD_eq_getElem _ _ h2, List.getD_eq_getElem _ _ h1,
+        ratLeRaw_eq (frameAt_decode huRow h2) (frameAt_decode huRow h1)]
     · simp [h1]
   · simp [h2]
 
 private theorem ic2OkRaw_eq {u₂R rowsR : List Bool} {u₂ : List (List RatCode)}
-    {rows : List OuterRow} (hu₂ : bitDecode u₂R = some u₂)
-    (hrows : bitDecode rowsR = some rows) :
+    {rows : List OuterRow} (hu₂ : bitDecode u₂R = some u₂) (hrows : bitDecode rowsR = some rows) :
     ic2OkRaw u₂R rowsR = ic2Ok u₂ rows := by
   simp only [ic2OkRaw, ic2Ok]
   apply allF_decode hrows (Q := fun r =>
@@ -2538,22 +2518,18 @@ private theorem ic2OkRaw_eq {u₂R rowsR : List Bool} {u₂ : List (List RatCode
       decide (c'.1 < uRow.length) && decide (c.1 < uRow.length) &&
       ratLe (uRow.getD c'.1 ((0, 0), 1)) (uRow.getD c.1 ((0, 0), 1)))
   intro uRowR cR uRow c huRow hc
-  obtain ⟨co, cv, cu⟩ := c
   obtain ⟨ho, -⟩ := decode_pair_fields hc
-  have eo := decode_nat_eq ho; subst eo
   apply allF_decode hoc (Q := fun c' =>
-    decide (c'.1 < uRow.length) && decide (decodeNat (firstFrame cR) < uRow.length) &&
-    ratLe (uRow.getD c'.1 ((0, 0), 1)) (uRow.getD (decodeNat (firstFrame cR)) ((0, 0), 1)))
+    decide (c'.1 < uRow.length) && decide (c.1 < uRow.length) &&
+    ratLe (uRow.getD c'.1 ((0, 0), 1)) (uRow.getD c.1 ((0, 0), 1)))
   intro c'R c' hc'
-  obtain ⟨co', cv', cu'⟩ := c'
   obtain ⟨ho', -⟩ := decode_pair_fields hc'
-  have eo' := decode_nat_eq ho'; subst eo'
-  simp only [ic2CellRaw, firstFrame_delimit, afterFrame_delimit, frameLt_decode huRow]
+  simp only [ic2CellRaw, firstFrame_delimit, afterFrame_delimit, frameLt_decode huRow,
+    ← decode_nat_eq ho, ← decode_nat_eq ho']
   by_cases h' : decodeNat (firstFrame c'R) < uRow.length
   · by_cases h : decodeNat (firstFrame cR) < uRow.length
-    · have hf' := frameAt_decode huRow h'
-      have hf := frameAt_decode huRow h
-      rw [List.getD_eq_getElem _ _ h', List.getD_eq_getElem _ _ h, ratLeRaw_eq hf' hf]
+    · rw [List.getD_eq_getElem _ _ h', List.getD_eq_getElem _ _ h,
+        ratLeRaw_eq (frameAt_decode huRow h') (frameAt_decode huRow h)]
     · simp [h]
   · simp [h']
 
@@ -2561,32 +2537,21 @@ private theorem checkRaw_eq {x w : List Bool}
     {i : DeterministicMechanismDesignDominantStrategiesInstance} {cert : Certificate}
     (hx : bitDecode x = some i) (hw : bitDecode w = some cert) :
     checkRaw x w = check i cert := by
-  obtain ⟨m, a₁, a₂, g, G⟩ := i
-  obtain ⟨P₁, P₂, rows, E⟩ := cert
-  obtain ⟨hm, hx₁⟩ := decode_pair_fields hx
-  obtain ⟨ha₁, hx₂⟩ := decode_pair_fields hx₁
-  obtain ⟨ha₂, hx₃⟩ := decode_pair_fields hx₂
-  obtain ⟨hg, hG⟩ := decode_pair_fields hx₃
-  obtain ⟨hp₁, hu₁⟩ := decode_pair_fields ha₁
-  obtain ⟨hp₂, hu₂⟩ := decode_pair_fields ha₂
-  obtain ⟨hP₁, hw₁⟩ := decode_pair_fields hw
-  obtain ⟨hP₂, hw₂⟩ := decode_pair_fields hw₁
+  obtain ⟨m, a₁, a₂, g, G⟩ := i; obtain ⟨P₁, P₂, rows, E⟩ := cert
+  obtain ⟨hm, hx₁⟩ := decode_pair_fields hx; obtain ⟨ha₁, hx₂⟩ := decode_pair_fields hx₁
+  obtain ⟨ha₂, hx₃⟩ := decode_pair_fields hx₂; obtain ⟨hg, hG⟩ := decode_pair_fields hx₃
+  obtain ⟨hp₁, hu₁⟩ := decode_pair_fields ha₁; obtain ⟨hp₂, hu₂⟩ := decode_pair_fields ha₂
+  obtain ⟨hP₁, hw₁⟩ := decode_pair_fields hw; obtain ⟨hP₂, hw₂⟩ := decode_pair_fields hw₁
   obtain ⟨hrows, hE⟩ := decode_pair_fields hw₂
   dsimp only [checkRaw, check]
-  rw [agentShapeOkRaw_eq hm ha₁ hP₁,
-    agentShapeOkRaw_eq hm ha₂ hP₂,
-    objTableOkRaw_eq hm hp₁ hp₂ hg,
-    ratPosDenRaw_eq hG,
-    ratPosDenRaw_eq hE,
+  rw [agentShapeOkRaw_eq hm ha₁ hP₁, agentShapeOkRaw_eq hm ha₂ hP₂, objTableOkRaw_eq hm hp₁ hp₂ hg,
+    ratPosDenRaw_eq hG, ratPosDenRaw_eq hE,
     all2_decode hg hrows (fun _ _ _ _ h1 h2 => outerRowObjOkRaw_eq hm h1 h2),
     allF_decode hrows fun _ r hr => by
-      obtain ⟨hrc, hrs⟩ := decode_pair_fields hr
-      obtain ⟨hR, -⟩ := decode_pair_fields hrs
+      obtain ⟨hrc, hrs⟩ := decode_pair_fields hr; obtain ⟨hR, -⟩ := decode_pair_fields hrs
       exact weightedSumOkRaw_eq (d := (0 : ℕ)) rfl hp₂ hrc hR,
     weightedSumOkRaw_eq (d := ([] : List Cell)) rfl hp₁ hrows hE,
-    ratLeRaw_eq hG hE,
-    ic1OkRaw_eq hu₁ hrows,
-    ic2OkRaw_eq hu₂ hrows]
+    ratLeRaw_eq hG hE, ic1OkRaw_eq hu₁ hrows, ic2OkRaw_eq hu₂ hrows]
   simp only [Bool.and_assoc]
 
 /-! ### The verifier is polynomial-time -/
@@ -2601,8 +2566,7 @@ private theorem polyRatPosDenRaw {f : List Bool → List Bool} (hf : IsPolyTime 
 
 private theorem polyProbTraceOkRaw {ps tr : List Bool → List Bool} (hps : IsPolyTime ps)
     (htr : IsPolyTime tr) : IsPolyTime fun s => probTraceOkRaw (ps s) (tr s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
+  have hF := polyFirstFrame; have hA := polyAfterFrame
   have h1 := polyNotB (htr.comp polyIsEmpty)
   have h2 := polyAllF (P := fun _ uv => probPosDenRaw (firstFrame uv) &&
       probPosDenRaw (afterFrame uv))
@@ -2617,36 +2581,31 @@ private theorem polyProbTraceOkRaw {ps tr : List Bool → List Bool} (hps : IsPo
     (polyConst []) htr (polyAppend (htr.comp hA) (polyConst probEndFrame))
   exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and h1 h2) h3) h4) h5
 
+private theorem polyRatRowOk : IsPolyTime fun s =>
+    frameCountEq (firstFrame s) (afterFrame s) &&
+      allF (fun _ r => ratPosDenRaw r) [] (afterFrame s) :=
+  combine Bool.and (polyFrameCountEq polyFirstFrame polyAfterFrame)
+    (polyAllF (P := fun _ r => ratPosDenRaw r) (polyRatPosDenRaw polyAfterFrame)
+      (polyConst []) polyAfterFrame)
+
 private theorem polyAgentShapeOkRaw {m a tr : List Bool → List Bool} (hm : IsPolyTime m)
     (ha : IsPolyTime a) (htr : IsPolyTime tr) :
     IsPolyTime fun s => agentShapeOkRaw (m s) (a s) (tr s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
+  have hF := polyFirstFrame; have hA := polyAfterFrame
   have h1 := polyAllF (P := fun _ q => probPosDenRaw q) (polyProbPosDenRaw hA)
     (polyConst []) (ha.comp hF)
-  have h2 := polyProbTraceOkRaw (ha.comp hF) htr
   have h3 := polyAll2 (P := fun _ _ _ => true) (polyHead (polyConst [true]))
     (polyConst []) (ha.comp hF) (ha.comp hA)
-  have hrow : IsPolyTime fun s =>
-      frameCountEq (firstFrame s) (afterFrame s) &&
-        allF (fun _ r => ratPosDenRaw r) [] (afterFrame s) :=
-    combine Bool.and (polyFrameCountEq hF hA)
-      (polyAllF (P := fun _ r => ratPosDenRaw r) (polyRatPosDenRaw hA) (polyConst []) hA)
   have h4 := polyAllF (P := fun mF row => frameCountEq mF row &&
-      allF (fun _ r => ratPosDenRaw r) [] row) hrow hm (ha.comp hA)
-  exact combine Bool.and (combine Bool.and (combine Bool.and h1 h2) h3) h4
+      allF (fun _ r => ratPosDenRaw r) [] row) polyRatRowOk hm (ha.comp hA)
+  exact combine Bool.and
+    (combine Bool.and (combine Bool.and h1 (polyProbTraceOkRaw (ha.comp hF) htr)) h3) h4
 
 private theorem polyObjTableOkRaw {m p₁ p₂ g : List Bool → List Bool} (hm : IsPolyTime m)
     (hp₁ : IsPolyTime p₁) (hp₂ : IsPolyTime p₂) (hg : IsPolyTime g) :
     IsPolyTime fun s => objTableOkRaw (m s) (p₁ s) (p₂ s) (g s) := by
-  have hF := polyFirstFrame
-  have hA := polyAfterFrame
+  have hF := polyFirstFrame; have hA := polyAfterFrame
   have h1 := polyAll2 (P := fun _ _ _ => true) (polyHead (polyConst [true])) (polyConst []) hp₁ hg
-  have hcol : IsPolyTime fun s =>
-      frameCountEq (firstFrame s) (afterFrame s) &&
-        allF (fun _ r => ratPosDenRaw r) [] (afterFrame s) :=
-    combine Bool.and (polyFrameCountEq hF hA)
-      (polyAllF (P := fun _ r => ratPosDenRaw r) (polyRatPosDenRaw hA) (polyConst []) hA)
   have hrow : IsPolyTime fun s =>
       all2 (fun _ _ _ => true) [] (firstFrame (firstFrame s)) (afterFrame s) &&
         allF (fun mF col => frameCountEq mF col && allF (fun _ r => ratPosDenRaw r) [] col)
@@ -2655,7 +2614,7 @@ private theorem polyObjTableOkRaw {m p₁ p₂ g : List Bool → List Bool} (hm 
       (polyAll2 (P := fun _ _ _ => true) (polyHead (polyConst [true]))
         (polyConst []) (hF.comp hF) hA)
       (polyAllF (P := fun mF col => frameCountEq mF col &&
-        allF (fun _ r => ratPosDenRaw r) [] col) hcol (hF.comp hA) hA)
+        allF (fun _ r => ratPosDenRaw r) [] col) polyRatRowOk (hF.comp hA) hA)
   have h2 := polyAllF (P := fun c row =>
       all2 (fun _ _ _ => true) [] (firstFrame c) row &&
       allF (fun mF col => frameCountEq mF col && allF (fun _ r => ratPosDenRaw r) [] col)

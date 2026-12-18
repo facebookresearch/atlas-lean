@@ -14,9 +14,11 @@ import CSLibExt.Complexity.NPComplete.DeterministicMechanismDesignDominantStrate
 # DETERMINISTIC MECHANISM DESIGN WITH DOMINANT STRATEGIES (two agents) NP membership tests
 
 The tests check yes-instances (including negative utilities and non-uniform rational priors), a
-well-formed infeasible instance, degenerate cases (zero outcomes, empty priors, unnormalized
-priors, zero denominators), a noncanonical binary encoding of a yes-instance, undecodable bit
-strings (empty and truncated), and the polynomial-time verifier given by NP membership.
+well-formed infeasible instance, a 2-by-2 full-support instance where the unique goal-attaining
+mechanism is truthful in expectation but not in dominant strategies, degenerate cases (zero
+outcomes, empty priors, unnormalized priors, zero denominators), a noncanonical binary encoding of
+a yes-instance, undecodable bit strings (empty and truncated), and the polynomial-time verifier
+given by NP membership.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.DeterministicMechanismDesignDominantStrategiesMemNP
@@ -39,6 +41,16 @@ private abbrev noInst : DeterministicMechanismDesignDominantStrategiesInstance :
 -- Well-formed instance with `m = 0` outcomes: no mechanism exists, so it is a no-instance.
 private abbrev zeroOutcomesInst : DeterministicMechanismDesignDominantStrategiesInstance :=
   (0, ([(1, 1)], [[]]), ([(1, 1)], [[]]), [[[]]], ((0, 0), 1))
+
+-- Both agents have two full-support types; objective forces `[[0, 1], [1, 0]]` at threshold 1.
+-- Truthful reporting wins in expectation for agent 2 type 0 (3/4 vs 1/4) but fails at row 1.
+private abbrev bayesOnlyInst : DeterministicMechanismDesignDominantStrategiesInstance :=
+  (2,
+    ([(3, 4), (1, 4)], [[((0, 0), 1), ((0, 0), 1)], [((0, 0), 1), ((0, 0), 1)]]),
+    ([(1, 2), (1, 2)], [[((1, 0), 1), ((0, 0), 1)], [((0, 0), 1), ((0, 0), 1)]]),
+    [[[((1, 0), 1), ((0, 0), 1)], [((0, 0), 1), ((1, 0), 1)]],
+     [[((0, 0), 1), ((1, 0), 1)], [((1, 0), 1), ((0, 0), 1)]]],
+    ((1, 0), 1))
 
 private theorem yesInst_accepted :
     deterministicMechanismDesignDominantStrategiesDec (bitEncode yesInst) = true := by
@@ -66,6 +78,24 @@ private theorem zeroOutcomes_rejected :
     exact Fin.elim0 (o ⟨0, by decide⟩ ⟨0, by decide⟩)
   simp [deterministicMechanismDesignDominantStrategiesDec, bitDecode_bitEncode, h]
 
+private theorem bayesOnly_rejected :
+    deterministicMechanismDesignDominantStrategiesDec (bitEncode bayesOnlyInst) = false := by
+  classical
+  have h : ¬ DeterministicMechanismDesignDominantStrategiesFeasible bayesOnlyInst := by
+    unfold DeterministicMechanismDesignDominantStrategiesFeasible
+      IsDominantStrategyImplementation
+    decide +kernel
+  simp [deterministicMechanismDesignDominantStrategiesDec, bitDecode_bitEncode, h]
+
+example : WellFormed bayesOnlyInst ∧ ∃ o : Mechanism bayesOnlyInst,
+    expectedObjective bayesOnlyInst o = 1 ∧
+    (∑ θ₁ : Fin 2, prior bayesOnlyInst.2.1 θ₁ *
+      utility bayesOnlyInst.2.2.1 0 (o θ₁ ⟨0, by decide⟩)) = 3 / 4 ∧
+    (∑ θ₁ : Fin 2, prior bayesOnlyInst.2.1 θ₁ *
+      utility bayesOnlyInst.2.2.1 0 (o θ₁ ⟨1, by decide⟩)) = 1 / 4 :=
+  ⟨by unfold WellFormed AgentWellFormed; decide +kernel,
+   fun θ₁ θ₂ => if θ₁.1 = θ₂.1 then ⟨0, by decide⟩ else ⟨1, by decide⟩, by decide +kernel⟩
+
 -- Non-uniform priors and negative utilities/objective (`E[g] = 1/3 * (-1) + 2/3 * (0) = -1/3`).
 example : deterministicMechanismDesignDominantStrategiesDec
     (bitEncode ((2,
@@ -89,14 +119,22 @@ example : deterministicMechanismDesignDominantStrategiesDec
     unfold WellFormed AgentWellFormed; decide +kernel
   simp [deterministicMechanismDesignDominantStrategiesDec, bitDecode_bitEncode, h]
 
-example : deterministicMechanismDesignDominantStrategiesDec
-    (bitEncode ((1, ([(1, 3), (1, 3)], [[((0, 0), 1)], [((0, 0), 1)]]),
-      ([(1, 1)], [[((0, 0), 1)]]), [[[((0, 0), 1)]], [[((0, 0), 1)]]], ((0, 0), 1)) :
-      DeterministicMechanismDesignDominantStrategiesInstance)) = false := by
+private abbrev unnormPriorInst : DeterministicMechanismDesignDominantStrategiesInstance :=
+  (1, ([(1, 3), (1, 3)], [[((0, 0), 1)], [((0, 0), 1)]]),
+    ([(1, 1)], [[((0, 0), 1)]]), [[[((0, 0), 1)]], [[((0, 0), 1)]]], ((0, 0), 1))
+
+example : (∀ q ∈ unnormPriorInst.2.1.1, 0 < q.2) ∧
+    unnormPriorInst.2.1.2.length = unnormPriorInst.2.1.1.length ∧
+    (∀ row ∈ unnormPriorInst.2.1.2, row.length = 1 ∧ ∀ r ∈ row, 0 < r.2) ∧
+    AgentWellFormed 1 unnormPriorInst.2.2.1 ∧
+    unnormPriorInst.2.2.2.1.length = unnormPriorInst.2.1.1.length ∧
+    (∀ row ∈ unnormPriorInst.2.2.2.1, row.length = unnormPriorInst.2.2.1.1.length ∧
+      ∀ col ∈ row, col.length = 1 ∧ ∀ r ∈ col, 0 < r.2) ∧ 0 < unnormPriorInst.2.2.2.2.2 ∧
+    deterministicMechanismDesignDominantStrategiesDec (bitEncode unnormPriorInst) = false := by
   classical
-  have h : ¬ WellFormed (1, ([(1, 3), (1, 3)], [[((0, 0), 1)], [((0, 0), 1)]]),
-      ([(1, 1)], [[((0, 0), 1)]]), [[[((0, 0), 1)]], [[((0, 0), 1)]]], ((0, 0), 1)) := by
-    unfold WellFormed AgentWellFormed; decide +kernel
+  have h : ¬ WellFormed unnormPriorInst := by unfold WellFormed AgentWellFormed; decide +kernel
+  refine ⟨by decide +kernel, by decide, by decide +kernel, by unfold AgentWellFormed; decide +kernel,
+    by decide, by decide +kernel, by decide, ?_⟩
   simp [deterministicMechanismDesignDominantStrategiesDec, bitDecode_bitEncode, h]
 
 example : deterministicMechanismDesignDominantStrategiesDec
@@ -150,6 +188,8 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
       R (bitEncode noInst, w) = false) ∧
     (∀ w : List Bool, w.length ≤ p.eval (bitEncode zeroOutcomesInst).length →
       R (bitEncode zeroOutcomesInst, w) = false) ∧
+    (∀ w : List Bool, w.length ≤ p.eval (bitEncode bayesOnlyInst).length →
+      R (bitEncode bayesOnlyInst, w) = false) ∧
     (∀ w : List Bool, w.length ≤ p.eval ([] : List Bool).length →
       R ([], w) = false) := by
   obtain ⟨p, R, hR, h⟩ := deterministicMechanismDesignDominantStrategies_mem_NP
@@ -164,6 +204,6 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
       rw [hx] at ha
       contradiction
   exact ⟨p, R, hR, (h _).mp yesInst_accepted, hrej noInst_rejected, hrej zeroOutcomes_rejected,
-    hrej empty_rejected⟩
+    hrej bayesOnly_rejected, hrej empty_rejected⟩
 
 end CSLibExtTest.Complexity.NPComplete.DeterministicMechanismDesignDominantStrategiesMemNP
