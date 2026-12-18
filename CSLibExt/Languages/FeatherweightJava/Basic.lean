@@ -399,13 +399,11 @@ theorem fields_object (ct : ClassTable) :
     fields ct Object = some [] := by
   simp [fields]
 
-/-- In a well-formed class table, the fields of a declared class `C ≠ Object` extend its
-superclass's fields, when these are defined, with its own fields (F-CLASS). -/
-theorem fields_step {ct : ClassTable} (h : WellFormed ct) {C : CName}
-    {cd : ClassDecl} {fs : List (CName × FName)} : C ≠ Object →
-    lookupClass ct C = some cd → fields ct cd.super = some fs →
-    fields ct C = some (fs ++ cd.fields) := by
-  intro hCne hlk hfs
+/-- In a well-formed class table, the superclass chain of a declared class `C ≠ Object` is
+`C` followed by the superclass chain of its superclass. -/
+private theorem supers_eq_cons_supers {ct : ClassTable} (h : WellFormed ct) {C : CName}
+    {cd : ClassDecl} (hCne : C ≠ Object) (hlk : lookupClass ct C = some cd) :
+    supers ct C = C :: supers ct cd.super := by
   have hmem : cd ∈ ct := List.mem_of_find?_eq_some hlk
   have hpred : (cd.name == C) = true :=
     List.find?_some (p := fun (cd : ClassDecl) => cd.name == C) hlk
@@ -522,9 +520,17 @@ theorem fields_step {ct : ClassTable} (h : WellFormed ct) {C : CName}
           ct.length + 1 := by
         simp only [List.length_cons, hlen1]
       omega
-  have hShape : supers ct C = C :: supers ct cd.super := by
-    rw [hU, hS]
-    simp only [supers]
+  rw [hU, hS]
+  simp only [supers]
+
+/-- In a well-formed class table, the fields of a declared class `C ≠ Object` extend its
+superclass's fields, when these are defined, with its own fields (F-CLASS). -/
+theorem fields_step {ct : ClassTable} (h : WellFormed ct) {C : CName}
+    {cd : ClassDecl} {fs : List (CName × FName)} : C ≠ Object →
+    lookupClass ct C = some cd → fields ct cd.super = some fs →
+    fields ct C = some (fs ++ cd.fields) := by
+  intro hCne hlk hfs
+  have hShape := supers_eq_cons_supers h hCne hlk
   have hnone : ∀ (L : List CName),
       List.foldl (fun (acc : Option (List (CName × FName))) (D : CName) =>
         match acc with
@@ -734,121 +740,7 @@ theorem mtype_step_none {ct : ClassTable} (h : WellFormed ct) {C : CName}
   have hCne : C ≠ Object := by
     intro hCO
     exact hObj (hname.trans hCO)
-  have hU : supers ct C = C :: supersAux ct ct.length cd.super := by
-    simp only [supers, supersAux]
-    rw [ite_eq_right hCne, hlk]
-  have hF : ∀ (n : Nat) (X : CName),
-      supersAux ct n X = supersAux ct (n + 1) X ∨
-      ((supersAux ct n X).length = n ∧
-        ∀ Y ∈ supersAux ct n X, ∃ d, lookupClass ct Y = some d) := by
-    intro n
-    induction n with
-    | zero =>
-      intro X
-      right
-      constructor
-      · simp [supersAux]
-      · intro Y hY
-        simp [supersAux] at hY
-    | succ n ih =>
-      intro X
-      by_cases hX : X = Object
-      · have e1 : supersAux ct (n + 1) X = [Object] := by
-          simp only [supersAux]
-          rw [ite_eq_left hX]
-        have e2 : supersAux ct (n + 1 + 1) X = [Object] := by
-          simp only [supersAux]
-          rw [ite_eq_left hX]
-        left
-        rw [e1, e2]
-      · cases hlkX : lookupClass ct X
-        · have e1 : supersAux ct (n + 1) X = [X] := by
-            simp only [supersAux]
-            rw [ite_eq_right hX, hlkX]
-          have e2 : supersAux ct (n + 1 + 1) X = [X] := by
-            simp only [supersAux]
-            rw [ite_eq_right hX, hlkX]
-          left
-          rw [e1, e2]
-        · rename_i d
-          have e1 : supersAux ct (n + 1) X =
-              X :: supersAux ct n d.super := by
-            simp only [supersAux]
-            rw [ite_eq_right hX, hlkX]
-          have e2 : supersAux ct (n + 1 + 1) X =
-              X :: supersAux ct (n + 1) d.super := by
-            simp only [supersAux]
-            rw [ite_eq_right hX, hlkX]
-          have ihd := ih d.super
-          cases ihd with
-          | inl heq =>
-            left
-            rw [e1, e2, heq]
-          | inr hlen =>
-            have hlen1 : (supersAux ct n d.super).length = n :=
-              hlen.1
-            have hall : ∀ Y ∈ supersAux ct n d.super,
-                ∃ d, lookupClass ct Y = some d := hlen.2
-            right
-            constructor
-            · rw [e1, List.length_cons, hlen1]
-            · intro Y hY
-              rw [e1] at hY
-              have hY := List.mem_cons.mp hY
-              cases hY with
-              | inl heq =>
-                subst heq
-                exact ⟨d, hlkX⟩
-              | inr hmem2 =>
-                exact hall Y hmem2
-  have hS : supersAux ct ct.length cd.super =
-      supersAux ct (ct.length + 1) cd.super := by
-    have hinst := hF ct.length cd.super
-    cases hinst with
-    | inl heq =>
-      exact heq
-    | inr hlen =>
-      exfalso
-      have hNodup0 : (supers ct cd.name).Nodup :=
-        h.supersNodup cd hmem
-      rw [hname] at hNodup0
-      rw [hU] at hNodup0
-      have hsub : (C :: supersAux ct ct.length cd.super) ⊆
-          ct.map ClassDecl.name := by
-        intro Y hY
-        have hY := List.mem_cons.mp hY
-        cases hY with
-        | inl heq =>
-          subst heq
-          have hm : cd.name ∈ ct.map ClassDecl.name :=
-            List.mem_map_of_mem hmem
-          rw [hname] at hm
-          exact hm
-        | inr hmem2 =>
-          have hex := hlen.2 Y hmem2
-          cases hex with
-          | intro d hd =>
-            have hdm : d ∈ ct := List.mem_of_find?_eq_some hd
-            have hdpred : (d.name == Y) = true :=
-              List.find?_some (p := fun (cd : ClassDecl) => cd.name == Y) hd
-            have hdname : d.name = Y := beq_iff_eq.mp hdpred
-            have hm : d.name ∈ ct.map ClassDecl.name :=
-              List.mem_map_of_mem hdm
-            rw [hdname] at hm
-            exact hm
-      have hle := List.Nodup.length_le_of_subset hNodup0 hsub
-      have hmaplen : (ct.map ClassDecl.name).length = ct.length :=
-        List.length_map ClassDecl.name
-      rw [hmaplen] at hle
-      have hlen1 : (supersAux ct ct.length cd.super).length =
-          ct.length := hlen.1
-      have hlong : (C :: supersAux ct ct.length cd.super).length =
-          ct.length + 1 := by
-        simp only [List.length_cons, hlen1]
-      omega
-  have hShape : supers ct C = C :: supers ct cd.super := by
-    rw [hU, hS]
-    simp only [supers]
+  have hShape := supers_eq_cons_supers h hCne hlk
   have hfindnone : cd.methods.find? (fun p => p.1 == m) = none := by
     rw [List.find?_eq_none]
     intro x hx htrue
@@ -952,121 +844,7 @@ theorem mbody_step_none {ct : ClassTable} (h : WellFormed ct) {C : CName}
   have hCne : C ≠ Object := by
     intro hCO
     exact hObj (hname.trans hCO)
-  have hU : supers ct C = C :: supersAux ct ct.length cd.super := by
-    simp only [supers, supersAux]
-    rw [ite_eq_right hCne, hlk]
-  have hF : ∀ (n : Nat) (X : CName),
-      supersAux ct n X = supersAux ct (n + 1) X ∨
-      ((supersAux ct n X).length = n ∧
-        ∀ Y ∈ supersAux ct n X, ∃ d, lookupClass ct Y = some d) := by
-    intro n
-    induction n with
-    | zero =>
-      intro X
-      right
-      constructor
-      · simp [supersAux]
-      · intro Y hY
-        simp [supersAux] at hY
-    | succ n ih =>
-      intro X
-      by_cases hX : X = Object
-      · have e1 : supersAux ct (n + 1) X = [Object] := by
-          simp only [supersAux]
-          rw [ite_eq_left hX]
-        have e2 : supersAux ct (n + 1 + 1) X = [Object] := by
-          simp only [supersAux]
-          rw [ite_eq_left hX]
-        left
-        rw [e1, e2]
-      · cases hlkX : lookupClass ct X
-        · have e1 : supersAux ct (n + 1) X = [X] := by
-            simp only [supersAux]
-            rw [ite_eq_right hX, hlkX]
-          have e2 : supersAux ct (n + 1 + 1) X = [X] := by
-            simp only [supersAux]
-            rw [ite_eq_right hX, hlkX]
-          left
-          rw [e1, e2]
-        · rename_i d
-          have e1 : supersAux ct (n + 1) X =
-              X :: supersAux ct n d.super := by
-            simp only [supersAux]
-            rw [ite_eq_right hX, hlkX]
-          have e2 : supersAux ct (n + 1 + 1) X =
-              X :: supersAux ct (n + 1) d.super := by
-            simp only [supersAux]
-            rw [ite_eq_right hX, hlkX]
-          have ihd := ih d.super
-          cases ihd with
-          | inl heq =>
-            left
-            rw [e1, e2, heq]
-          | inr hlen =>
-            have hlen1 : (supersAux ct n d.super).length = n :=
-              hlen.1
-            have hall : ∀ Y ∈ supersAux ct n d.super,
-                ∃ d, lookupClass ct Y = some d := hlen.2
-            right
-            constructor
-            · rw [e1, List.length_cons, hlen1]
-            · intro Y hY
-              rw [e1] at hY
-              have hY := List.mem_cons.mp hY
-              cases hY with
-              | inl heq =>
-                subst heq
-                exact ⟨d, hlkX⟩
-              | inr hmem2 =>
-                exact hall Y hmem2
-  have hS : supersAux ct ct.length cd.super =
-      supersAux ct (ct.length + 1) cd.super := by
-    have hinst := hF ct.length cd.super
-    cases hinst with
-    | inl heq =>
-      exact heq
-    | inr hlen =>
-      exfalso
-      have hNodup0 : (supers ct cd.name).Nodup :=
-        h.supersNodup cd hmem
-      rw [hname] at hNodup0
-      rw [hU] at hNodup0
-      have hsub : (C :: supersAux ct ct.length cd.super) ⊆
-          ct.map ClassDecl.name := by
-        intro Y hY
-        have hY := List.mem_cons.mp hY
-        cases hY with
-        | inl heq =>
-          subst heq
-          have hm : cd.name ∈ ct.map ClassDecl.name :=
-            List.mem_map_of_mem hmem
-          rw [hname] at hm
-          exact hm
-        | inr hmem2 =>
-          have hex := hlen.2 Y hmem2
-          cases hex with
-          | intro d hd =>
-            have hdm : d ∈ ct := List.mem_of_find?_eq_some hd
-            have hdpred : (d.name == Y) = true :=
-              List.find?_some (p := fun (cd : ClassDecl) => cd.name == Y) hd
-            have hdname : d.name = Y := beq_iff_eq.mp hdpred
-            have hm : d.name ∈ ct.map ClassDecl.name :=
-              List.mem_map_of_mem hdm
-            rw [hdname] at hm
-            exact hm
-      have hle := List.Nodup.length_le_of_subset hNodup0 hsub
-      have hmaplen : (ct.map ClassDecl.name).length = ct.length :=
-        List.length_map ClassDecl.name
-      rw [hmaplen] at hle
-      have hlen1 : (supersAux ct ct.length cd.super).length =
-          ct.length := hlen.1
-      have hlong : (C :: supersAux ct ct.length cd.super).length =
-          ct.length + 1 := by
-        simp only [List.length_cons, hlen1]
-      omega
-  have hShape : supers ct C = C :: supers ct cd.super := by
-    rw [hU, hS]
-    simp only [supers]
+  have hShape := supers_eq_cons_supers h hCne hlk
   have hfindnone : cd.methods.find? (fun p => p.1 == m) = none := by
     rw [List.find?_eq_none]
     intro x hx htrue

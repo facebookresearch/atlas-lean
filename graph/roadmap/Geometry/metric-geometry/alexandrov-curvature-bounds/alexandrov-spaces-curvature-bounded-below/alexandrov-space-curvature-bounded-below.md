@@ -19,12 +19,12 @@ Equivalently, in every sufficiently small neighborhood $U$, geodesic triangles a
 ## Depends on
 
 - [Length space](../../geodesics-in-metric-spaces/induced-length-metric-and-length-spaces/is-length-space.md)
-- [Is Alex](../../../discrete-geometry/part-02/four-point-comparison-for-curvature-bounded-belo/is-alex.md)
-- [Four Point Comparison](../../../discrete-geometry/part-02/four-point-comparison-for-curvature-bounded-belo/four-point-comparison.md)
+- [Is Alex](../four-point-comparison/is-alex.md)
+- [Four Point Comparison](../four-point-comparison/four-point-comparison.md)
 
 ## Proof depends on
 
-- [Is Alex](../../../discrete-geometry/part-02/four-point-comparison-for-curvature-bounded-belo/is-alex.md)
+- [Is Alex](../four-point-comparison/is-alex.md)
 - [Metric Hopf–Rinow (Cohn–Vossen) theorem](../../pointed-gromov-hausdorff-convergence/gromov-hausdorff-theory/metric-hopf-rinow-cohn-vossen.md)
 
 ## Sources

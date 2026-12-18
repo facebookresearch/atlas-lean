@@ -130,6 +130,17 @@ theorem dynTab3U_ins (ss : List (ℕ × ℕ)) : dynTab3U .ins ss = 3 := by simp 
 
 theorem dynTab3U_del (ss : List (ℕ × ℕ)) : dynTab3U .del ss = 2 := by simp [dynTab3U]
 
+/-- At a fixed allocated count `l`, raising the occupied count from `n` to
+`n + 1` increases `dynTab3Phi` by at most `2` and decreases it by at most
+`1`: `dynTab3Phi (n + 1, l) ≤ dynTab3Phi (n, l) + 2` and
+`dynTab3Phi (n, l) ≤ dynTab3Phi (n + 1, l) + 1`. -/
+private theorem dynTab3Phi_succ_bounds (n l : ℕ) :
+    dynTab3Phi (n + 1, l) ≤ dynTab3Phi (n, l) + 2 ∧
+      dynTab3Phi (n, l) ≤ dynTab3Phi (n + 1, l) + 1 := by
+  simp only [dynTab3Phi]
+  push_cast
+  constructor <;> split_ifs <;> linarith
+
 /-- The rose-tree amortized dynamic table with insertion and
 deletion, with states `(n, l) : ℕ × ℕ`, invariant `dynTab3Inv`, and
 potential `dynTab3Phi`. `empty` has arity `0`; `ins` and `del` have
@@ -274,35 +285,10 @@ noncomputable def dynTab3Amortized : AmortizedData DynTab3Op (ℕ × ℕ) where
                   (n + 1, l) := by
                 rw [ite_eq_left hnl]
               have hcost : (if n < l then (1 : ℕ) else n + 1) = 1 := by rw [ite_eq_left hnl]
-              by_cases hA : 2 * (n : ℝ) < (l : ℝ)
-              · by_cases hB : 2 * ((n + 1 : ℕ) : ℝ) < (l : ℝ)
-                · have hPhiA : dynTab3Phi (n + 1, l) = (l : ℝ) / 2 - ((n + 1 : ℕ) : ℝ) := by
-                    simp only [dynTab3Phi, ite_eq_left hB]
-                  have hPhiB : dynTab3Phi (n, l) = (l : ℝ) / 2 - (n : ℝ) := by
-                    simp only [dynTab3Phi, ite_eq_left hA]
-                  rw [hexec, hcost, hPhiA, hPhiB]
-                  push_cast
-                  linarith
-                · have hPhiA : dynTab3Phi (n + 1, l) = 2 * ((n + 1 : ℕ) : ℝ) - (l : ℝ) := by
-                    simp only [dynTab3Phi, ite_eq_right hB]
-                  have hPhiB : dynTab3Phi (n, l) = (l : ℝ) / 2 - (n : ℝ) := by
-                    simp only [dynTab3Phi, ite_eq_left hA]
-                  rw [hexec, hcost, hPhiA, hPhiB]
-                  push_cast
-                  linarith [hA]
-              · by_cases hB : 2 * ((n + 1 : ℕ) : ℝ) < (l : ℝ)
-                · exfalso
-                  have hB' : 2 * ((n : ℝ) + 1) < (l : ℝ) := by
-                    push_cast at hB
-                    exact hB
-                  exact hA (by linarith)
-                · have hPhiA : dynTab3Phi (n + 1, l) = 2 * ((n + 1 : ℕ) : ℝ) - (l : ℝ) := by
-                    simp only [dynTab3Phi, ite_eq_right hB]
-                  have hPhiB : dynTab3Phi (n, l) = 2 * (n : ℝ) - (l : ℝ) := by
-                    simp only [dynTab3Phi, ite_eq_right hA]
-                  rw [hexec, hcost, hPhiA, hPhiB]
-                  push_cast
-                  linarith
+              have hstep := (dynTab3Phi_succ_bounds n l).1
+              rw [hexec, hcost]
+              push_cast
+              linarith
             · have hnl' : n = l := by omega
               subst hnl'
               have hexec : (n + 1, if n < n then n else if n = 0 then 1 else 2 * n) =
@@ -392,41 +378,11 @@ noncomputable def dynTab3Amortized : AmortizedData DynTab3Op (ℕ × ℕ) where
                   (n - 1, l) := by simp [hn1, h4]
               have hcost : (if n ≤ 1 then (1 : ℕ) else if 4 * (n - 1) < l then n else 1) = 1 := by
                 simp [hn1, h4]
-              have hn1cast : ((n - 1 : ℕ) : ℝ) = (n : ℝ) - 1 := by
-                rw [Nat.cast_sub (show 1 ≤ n by omega)]
-                simp
+              have hstep := (dynTab3Phi_succ_bounds (n - 1) l).2
+              rw [Nat.sub_add_cancel (show 1 ≤ n by omega)] at hstep
               rw [hexec, hcost]
               push_cast
-              by_cases h2a : 2 * (n : ℝ) < (l : ℝ)
-              · have hPhiB : dynTab3Phi (n, l) = (l : ℝ) / 2 - (n : ℝ) := by
-                  simp only [dynTab3Phi, ite_eq_left h2a]
-                rw [hPhiB]
-                by_cases h2b : 2 * ((n - 1 : ℕ) : ℝ) < (l : ℝ)
-                · have hPhiA : dynTab3Phi (n - 1, l) = (l : ℝ) / 2 - ((n : ℝ) - 1) := by
-                    simp only [dynTab3Phi]
-                    rw [ite_eq_left h2b, hn1cast]
-                  rw [hPhiA]
-                  linarith
-                · have hPhiA : dynTab3Phi (n - 1, l) = 2 * ((n : ℝ) - 1) - (l : ℝ) := by
-                    simp only [dynTab3Phi]
-                    rw [ite_eq_right h2b, hn1cast]
-                  rw [hPhiA]
-                  linarith [h2a]
-              · have hPhiB : dynTab3Phi (n, l) = 2 * (n : ℝ) - (l : ℝ) := by
-                  simp only [dynTab3Phi, ite_eq_right h2a]
-                rw [hPhiB]
-                by_cases h2b : 2 * ((n - 1 : ℕ) : ℝ) < (l : ℝ)
-                · have hPhiA : dynTab3Phi (n - 1, l) = (l : ℝ) / 2 - ((n : ℝ) - 1) := by
-                    simp only [dynTab3Phi]
-                    rw [ite_eq_left h2b, hn1cast]
-                  rw [hPhiA]
-                  have h2a' : (l : ℝ) ≤ 2 * (n : ℝ) := le_of_not_gt h2a
-                  linarith
-                · have hPhiA : dynTab3Phi (n - 1, l) = 2 * ((n : ℝ) - 1) - (l : ℝ) := by
-                    simp only [dynTab3Phi]
-                    rw [ite_eq_right h2b, hn1cast]
-                  rw [hPhiA]
-                  linarith
+              linarith
         | cons _ _ => simp [dynTab3Arity] at hlen
 
 /- ### Queue with `adjust` (`Queue2`) -/
@@ -1003,43 +959,17 @@ noncomputable def dynTab2Amortized (a c : ℝ) (hc : 1 < c) (ha : c / (c - 1) �
                   (n + 1, Int.toNat (Int.ceil (c * (n : ℝ))))
                 rw [ite_eq_right hnl, ite_eq_right hl]
               rw [hexec]
-              have hn1 : (1 : ℝ) ≤ (n : ℝ) := by
-                have : 1 ≤ n := by omega
-                exact_mod_cast this
-              have hceil : (1 : ℤ) < Int.ceil (c * (n : ℝ)) := by
-                rw [Int.lt_ceil]
-                push_cast
-                have hpos : (0 : ℝ) < (c - 1) * (n : ℝ) := mul_pos hc1 (by linarith)
-                have hceil2 : c * (n : ℝ) = (n : ℝ) + (c - 1) * (n : ℝ) := by ring
-                rw [hceil2]
-                linarith [hpos, hn1]
-              have hm0 : Int.toNat (Int.ceil (c * (n : ℝ))) ≠ 0 := by
-                by_contra h0
-                rw [Int.toNat_eq_zero] at h0
-                omega
-              have hmR : ((Int.toNat (Int.ceil (c * (n : ℝ))) : ℕ) : ℝ) =
-                  (Int.ceil (c * (n : ℝ)) : ℝ) := by
-                have h0 : (0 : ℤ) ≤ Int.ceil (c * (n : ℝ)) := by omega
-                exact_mod_cast Int.toNat_of_nonneg h0
               have hlt : n < Int.toNat (Int.ceil (c * (n : ℝ))) := by
-                have h1 : (n : ℝ) < (Int.ceil (c * (n : ℝ)) : ℝ) := by
-                  have hpos : (0 : ℝ) < (c - 1) * (n : ℝ) := mul_pos hc1 (by linarith)
-                  have h2 : (n : ℝ) < c * (n : ℝ) := by
-                    have hceil2 : c * (n : ℝ) = (n : ℝ) + (c - 1) * (n : ℝ) := by ring
-                    rw [hceil2]
-                    linarith [hpos, hn1]
-                  exact lt_of_lt_of_le h2 (Int.le_ceil _)
-                rw [← hmR] at h1
-                exact_mod_cast h1
+                rw [Int.ceil_toNat]
+                exact Nat.lt_ceil.mpr
+                  (lt_mul_of_one_lt_left (by exact_mod_cast (show 1 ≤ n by omega)) hc)
+              have hm0 : Int.toNat (Int.ceil (c * (n : ℝ))) ≠ 0 := by omega
               have hba' : (1 / (c - 1) / a) *
                   ((Int.toNat (Int.ceil (c * (n : ℝ))) : ℕ) : ℝ) ≤ ((n + 1 : ℕ) : ℝ) := by
                 rw [div_div, div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
                 have hmle : ((Int.toNat (Int.ceil (c * (n : ℝ))) : ℕ) : ℝ) ≤ c * (n : ℝ) + 1 := by
-                  rw [hmR]
-                  have h := Int.ceil_lt_add_one (c * (n : ℝ))
-                  have h' : (Int.ceil (c * (n : ℝ)) : ℝ) ≤ c * (n : ℝ) + 1 := by
-                    exact_mod_cast le_of_lt h
-                  exact h'
+                  rw [Int.ceil_toNat]
+                  exact (Nat.ceil_lt_add_one (mul_nonneg hcpos.le (Nat.cast_nonneg n))).le
                 have hge : (c : ℝ) ≤ (c - 1) * a := by linarith [hca]
                 have hge2 : ((n : ℝ) + 1) * c ≤ ((n : ℝ) + 1) * ((c - 1) * a) :=
                   mul_le_mul_of_nonneg_left hge (by linarith)
@@ -1141,25 +1071,12 @@ noncomputable def dynTab2Amortized (a c : ℝ) (hc : 1 < c) (ha : c / (c - 1) �
                 rw [ite_eq_right hnl, ite_eq_right hl]
               have hcost : (if n < n then (1 : ℕ) else n + 1) = n + 1 := by
                 rw [ite_eq_right (Nat.lt_irrefl n)]
-              have hmR : ((Int.toNat (Int.ceil (c * (n : ℝ))) : ℕ) : ℝ) =
-                  (Int.ceil (c * (n : ℝ)) : ℝ) := by
-                have hceil : (1 : ℤ) < Int.ceil (c * (n : ℝ)) := by
-                  rw [Int.lt_ceil]
-                  push_cast
-                  have hn1 : (1 : ℝ) ≤ (n : ℝ) := by
-                    exact_mod_cast (show 1 ≤ n by omega)
-                  have hpos : (0 : ℝ) < (c - 1) * (n : ℝ) := mul_pos hc1 (by linarith)
-                  have hceil2 : c * (n : ℝ) = (n : ℝ) + (c - 1) * (n : ℝ) := by ring
-                  rw [hceil2]
-                  linarith [hpos, hn1]
-                have h0 : (0 : ℤ) ≤ Int.ceil (c * (n : ℝ)) := by omega
-                exact_mod_cast Int.toNat_of_nonneg h0
               have hB0 : (0 : ℝ) ≤ 1 / (c - 1) := div_nonneg (by norm_num) (le_of_lt hc1)
               have hstep : (1 / (c - 1)) * ((Int.toNat (Int.ceil (c * (n : ℝ))) : ℕ) : ℝ) ≥
                   (1 / (c - 1)) * (c * (n : ℝ)) := by
                 apply mul_le_mul_of_nonneg_left _ hB0
-                rw [hmR]
-                exact Int.le_ceil _
+                rw [Int.ceil_toNat]
+                exact Nat.le_ceil _
               have hBc : (1 / (c - 1)) * c = 1 + 1 / (c - 1) := by
                 field_simp
                 ring

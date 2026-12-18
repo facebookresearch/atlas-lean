@@ -282,7 +282,7 @@ private lemma rq_norm_pos {n : ℕ} {H : Matrix (Fin n) (Fin n) ℝ}
 
 /-- For a real symmetric `H` and `x ≠ 0`, the Rayleigh quotient is at least the smallest
 eigenvalue. -/
-theorem rayleighQuotient_ge_eigenvalues_min {n : ℕ} (hn : 0 < n)
+theorem rayleighQuotient_ge_eigenvalues_min {n : ℕ}
     {H : Matrix (Fin n) (Fin n) ℝ} (hH : H.IsHermitian) {x : Fin n → ℝ} (hx : x ≠ 0) :
     sInf (Set.range hH.eigenvalues) ≤ rayleighQuotient H x := by
   have hW := rq_norm_pos hH hx
@@ -299,7 +299,7 @@ theorem rayleighQuotient_ge_eigenvalues_min {n : ℕ} (hn : 0 < n)
 
 /-- For a real symmetric `H` and `x ≠ 0`, the Rayleigh quotient is at most the largest
 eigenvalue. -/
-theorem rayleighQuotient_le_eigenvalues_max {n : ℕ} (hn : 0 < n)
+theorem rayleighQuotient_le_eigenvalues_max {n : ℕ}
     {H : Matrix (Fin n) (Fin n) ℝ} (hH : H.IsHermitian) {x : Fin n → ℝ} (hx : x ≠ 0) :
     rayleighQuotient H x ≤ sSup (Set.range hH.eigenvalues) := by
   have hW := rq_norm_pos hH hx
@@ -316,7 +316,7 @@ theorem rayleighQuotient_le_eigenvalues_max {n : ℕ} (hn : 0 < n)
 
 /-- One-dimensional Cauchy interlacing: every diagonal entry of a real symmetric matrix lies
 between its extreme eigenvalues. -/
-theorem cauchyInterlacing_oneDim {n : ℕ} (hn : 0 < n)
+theorem cauchyInterlacing_oneDim {n : ℕ}
     {H : Matrix (Fin n) (Fin n) ℝ} (hH : H.IsHermitian) (i : Fin n) :
     sInf (Set.range hH.eigenvalues) ≤ H i i ∧ H i i ≤ sSup (Set.range hH.eigenvalues) := by
   have hx : (Pi.single i 1 : Fin n → ℝ) ≠ 0 := by
@@ -330,9 +330,9 @@ theorem cauchyInterlacing_oneDim {n : ℕ} (hn : 0 < n)
     simp only [mul_one, one_mul, div_one]
   constructor
   · rw [← hRQ]
-    exact rayleighQuotient_ge_eigenvalues_min hn hH hx
+    exact rayleighQuotient_ge_eigenvalues_min hH hx
   · rw [← hRQ]
-    exact rayleighQuotient_le_eigenvalues_max hn hH hx
+    exact rayleighQuotient_le_eigenvalues_max hH hx
 
 /-- A generalized eigenvalue equals its generalized Rayleigh quotient: for symmetric `H` and `S`
 positive definite, `H *ᵥ c = E • (S *ᵥ c)` and `c ≠ 0` give
@@ -650,7 +650,7 @@ lemma huckel_path_sineMode_ne_zero {n : ℕ} (hn : 0 < n) {k : ℕ} (hk1 : 1 ≤
   linarith
 
 /-- The path Hückel eigenvalues for distinct `k` with `1 ≤ k ≤ n` are distinct (for `β ≠ 0`). -/
-theorem huckel_path_eigenvalues_distinct {n : ℕ} (hn : 0 < n) (α : ℝ) {β : ℝ} (hβ : β ≠ 0)
+theorem huckel_path_eigenvalues_distinct {n : ℕ} (α : ℝ) {β : ℝ} (hβ : β ≠ 0)
     {k l : ℕ} (hk1 : 1 ≤ k) (hkn : k ≤ n) (hl1 : 1 ≤ l) (hln : l ≤ n)
     (hkl : k ≠ l) :
     α + 2 * β * Real.cos (k * Real.pi / (n + 1)) ≠

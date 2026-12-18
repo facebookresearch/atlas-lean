@@ -100,7 +100,7 @@ private lemma hasDerivAt_circleMap_radius (z₀ : ℂ) (t x : ℝ) :
 theorem circleAverage_hasDerivAt_first
     {u : ℂ → ℝ} {Ω : Set ℂ} {z₀ : ℂ} {r₁ r₂ r₀ : ℝ}
     (hu : IsHarmonic u Ω) (hΩ : IsOpen Ω)
-    (hr₁ : 0 < r₁) (_hr₁₂ : r₁ ≤ r₂) (hr0 : r₁ ≤ r₀) (hr0' : r₀ ≤ r₂)
+    (hr₁ : 0 < r₁) (hr0 : r₁ ≤ r₀) (hr0' : r₀ ≤ r₂)
     (hannulus : ∀ z, r₁ ≤ ‖z - z₀‖ → ‖z - z₀‖ ≤ r₂ → z ∈ Ω) :
     HasDerivAt (fun s => circleAverage u z₀ s)
       ((2 * π)⁻¹ • ∫ θ in (0 : ℝ)..2 * π,
@@ -151,7 +151,7 @@ theorem circleAverage_hasDerivAt_first
 theorem circleAverage_hasDerivAt_second
     {u : ℂ → ℝ} {Ω : Set ℂ} {z₀ : ℂ} {r₁ r₂ r₀ : ℝ}
     (hu : IsHarmonic u Ω) (hΩ : IsOpen Ω)
-    (hr₁ : 0 < r₁) (_hr₁₂ : r₁ ≤ r₂) (hr0 : r₁ ≤ r₀) (hr0' : r₀ ≤ r₂)
+    (hr₁ : 0 < r₁) (hr0 : r₁ ≤ r₀) (hr0' : r₀ ≤ r₂)
     (hannulus : ∀ z, r₁ ≤ ‖z - z₀‖ → ‖z - z₀‖ ≤ r₂ → z ∈ Ω) :
     let V' := fun r => (2 * π)⁻¹ • ∫ θ in (0 : ℝ)..2 * π,
         (fderiv ℝ u (circleMap z₀ r θ)) (exp (↑θ * I))
@@ -372,8 +372,8 @@ lemma fderiv_eval_eq_fderiv2 {u : ℂ → ℝ} {z₀ v w : ℂ}
 
 theorem euler_ode_from_laplacian
     {u : ℂ → ℝ} {Ω : Set ℂ} {z₀ : ℂ} {r₁ r₂ r₀ : ℝ}
-    (hu : IsHarmonic u Ω) (_hΩ : IsOpen Ω)
-    (hr₁ : 0 < r₁) (_hr₁₂ : r₁ ≤ r₂) (hr0 : r₁ ≤ r₀) (hr0' : r₀ ≤ r₂)
+    (hu : IsHarmonic u Ω)
+    (hr₁ : 0 < r₁) (hr0 : r₁ ≤ r₀) (hr0' : r₀ ≤ r₂)
     (hannulus : ∀ z, r₁ ≤ ‖z - z₀‖ → ‖z - z₀‖ ≤ r₂ → z ∈ Ω) :
     let V'₀ := (2 * π)⁻¹ • ∫ θ in (0 : ℝ)..2 * π,
         (fderiv ℝ u (circleMap z₀ r₀ θ)) (exp (↑θ * I))
@@ -422,7 +422,7 @@ theorem euler_ode_from_laplacian
 theorem harmonic_circleAverage_euler_ode
     {u : ℂ → ℝ} {Ω : Set ℂ} {z₀ : ℂ} {r₁ r₂ : ℝ}
     (hu : IsHarmonic u Ω) (hΩ : IsOpen Ω)
-    (hr₁ : 0 < r₁) (hr₁₂ : r₁ ≤ r₂)
+    (hr₁ : 0 < r₁)
     (hannulus : ∀ z, r₁ ≤ ‖z - z₀‖ → ‖z - z₀‖ ≤ r₂ → z ∈ Ω) :
     ∃ V' V'' : ℝ → ℝ,
       (∀ r, r₁ ≤ r → r ≤ r₂ → HasDerivAt (fun s => circleAverage u z₀ s) (V' r) r) ∧
@@ -435,11 +435,11 @@ theorem harmonic_circleAverage_euler_ode
         (exp (↑θ * I)),
     ?_, ?_, ?_⟩
   · intro r hr hr2
-    exact circleAverage_hasDerivAt_first hu hΩ hr₁ hr₁₂ hr hr2 hannulus
+    exact circleAverage_hasDerivAt_first hu hΩ hr₁ hr hr2 hannulus
   · intro r hr hr2
-    exact circleAverage_hasDerivAt_second hu hΩ hr₁ hr₁₂ hr hr2 hannulus
+    exact circleAverage_hasDerivAt_second hu hΩ hr₁ hr hr2 hannulus
   · intro r hr hr2
-    exact euler_ode_from_laplacian hu hΩ hr₁ hr₁₂ hr hr2 hannulus
+    exact euler_ode_from_laplacian hu hr₁ hr hr2 hannulus
 
 theorem euler_ode_solution
     (V : ℝ → ℝ) (V' V'' : ℝ → ℝ) (r₁ r₂ : ℝ) (hr₁ : 0 < r₁)
@@ -480,21 +480,21 @@ theorem euler_ode_solution
 theorem harmonic_circleAverage_ode
     {u : ℂ → ℝ} {Ω : Set ℂ} {z₀ : ℂ} {r₁ r₂ : ℝ}
     (hu : IsHarmonic u Ω) (hΩ : IsOpen Ω)
-    (hr₁ : 0 < r₁) (hr₁₂ : r₁ ≤ r₂)
+    (hr₁ : 0 < r₁)
     (hannulus : ∀ z, r₁ ≤ ‖z - z₀‖ → ‖z - z₀‖ ≤ r₂ → z ∈ Ω) :
     ∃ α : ℝ, ∀ r, r₁ ≤ r → r ≤ r₂ →
       HasDerivAt (fun s => circleAverage u z₀ s) (α / r) r := by
-  obtain ⟨V', V'', hV, hV', hode⟩ := harmonic_circleAverage_euler_ode hu hΩ hr₁ hr₁₂ hannulus
+  obtain ⟨V', V'', hV, hV', hode⟩ := harmonic_circleAverage_euler_ode hu hΩ hr₁ hannulus
   exact euler_ode_solution _ V' V'' r₁ r₂ hr₁ hV hV' hode
 
 theorem harmonic_annulus_mean_value
     {u : ℂ → ℝ} {Ω : Set ℂ} {z₀ : ℂ} {r₁ r₂ : ℝ}
     (hu : IsHarmonic u Ω) (hΩ : IsOpen Ω)
-    (hr₁ : 0 < r₁) (hr₁₂ : r₁ ≤ r₂)
+    (hr₁ : 0 < r₁)
     (hannulus : ∀ z, r₁ ≤ ‖z - z₀‖ → ‖z - z₀‖ ≤ r₂ → z ∈ Ω) :
     ∃ α β : ℝ, ∀ r, r₁ ≤ r → r ≤ r₂ →
       circleAverage u z₀ r = α * Real.log r + β := by
-  obtain ⟨α, hode⟩ := harmonic_circleAverage_ode hu hΩ hr₁ hr₁₂ hannulus
+  obtain ⟨α, hode⟩ := harmonic_circleAverage_ode hu hΩ hr₁ hannulus
   set V := fun s => circleAverage u z₀ s
   set g := fun s => α * Real.log s
   refine ⟨α, V r₁ - g r₁, ?_⟩
@@ -526,11 +526,9 @@ theorem harmonic_annulus_mean_value
 public theorem HarmonicOnNhd.exists_circleAverage_eq_mul_log_add {u : ℂ → ℝ} {z₀ : ℂ}
     {r₁ r₂ : ℝ} (hu : HarmonicOnNhd u {z | r₁ ≤ ‖z - z₀‖ ∧ ‖z - z₀‖ ≤ r₂}) (hr₁ : 0 < r₁) :
     ∃ α β : ℝ, ∀ r ∈ Icc r₁ r₂, circleAverage u z₀ r = α * Real.log r + β := by
-  rcases le_or_gt r₁ r₂ with h₁₂ | h₂₁
-  · obtain ⟨α, β, h⟩ := harmonic_annulus_mean_value (Ω := {x | HarmonicAt u x})
-      (fun _ hx => hx) (isOpen_setOfPred_harmonicAt u) hr₁ h₁₂ fun z h₁ h₂ => hu z ⟨h₁, h₂⟩
-    exact ⟨α, β, fun r hr => h r hr.1 hr.2⟩
-  · exact ⟨0, 0, fun r hr => absurd (hr.1.trans hr.2) (not_le.2 h₂₁)⟩
+  obtain ⟨α, β, h⟩ := harmonic_annulus_mean_value (Ω := {x | HarmonicAt u x})
+    (fun _ hx => hx) (isOpen_setOfPred_harmonicAt u) hr₁ fun z h₁ h₂ => hu z ⟨h₁, h₂⟩
+  exact ⟨α, β, fun r hr => h r hr.1 hr.2⟩
 
 end InnerProductSpace
 

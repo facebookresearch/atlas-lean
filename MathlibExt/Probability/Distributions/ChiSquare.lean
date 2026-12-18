@@ -129,10 +129,9 @@ theorem Iio_subset_integrableExpSet_map_sq_stdGaussian :
   exact integrable_exp_mul_sq_stdGaussian ht
 
 theorem Ioo_subset_interior_integrableExpSet_map_sq_stdGaussian {ε : ℝ}
-    (hε : 0 < ε) (hε2 : ε < 1 / 2) :
+    (hε2 : ε < 1 / 2) :
     Ioo (-ε) ε ⊆
       interior (integrableExpSet id ((gaussianReal 0 1).map fun x : ℝ => x ^ 2)) := by
-  have _ : 0 < ε := hε
   have hIio := isOpen_Iio.subset_interior_iff.mpr
     Iio_subset_integrableExpSet_map_sq_stdGaussian
   intro t ht
@@ -211,7 +210,7 @@ theorem gaussianReal_map_sq :
   have : IsProbabilityMeasure (chiSquareMeasure 1) := isProbabilityMeasure_chiSquareMeasure one_pos
   set S : Set ℂ := {z | z.re ∈ Set.Ioo (-(1 / 4 : ℝ)) (1 / 4)} with hS
   have h1 : Set.Ioo (-(1 / 4 : ℝ)) (1 / 4) ⊆ interior (integrableExpSet id μ) :=
-    Ioo_subset_interior_integrableExpSet_map_sq_stdGaussian (by norm_num) (by norm_num)
+    Ioo_subset_interior_integrableExpSet_map_sq_stdGaussian (by norm_num)
   have h2 : Set.Ioo (-(1 / 4 : ℝ)) (1 / 4) ⊆
       interior (integrableExpSet id (chiSquareMeasure 1)) :=
     Ioo_subset_interior_integrableExpSet_chiSquareMeasure one_pos (by norm_num) (by norm_num)
