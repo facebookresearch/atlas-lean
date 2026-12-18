@@ -14,5 +14,6 @@ Cyclotomic fields and polynomials, real cyclotomic polynomials, 2cos(2πk/n), cy
 - [Trace metric on cyclotomic fields](trace-metric-on-cyclotomic-fields/README.md)
 - [Cyclic subextensions of prime-power cyclotomic extensions](exists-intermediate-field-cyclotomic-fie.md)
 - [Embedding a cyclotomic extension of the rationals](exists-ring-hom-zeta-eq-of-is-cyclotomic.md)
+- [The Galois group of a cyclotomic field over Q](galois-group-of-a-cyclotomic-field.md)
 - [Thaine's relation](thaine-relation-plus-field.md)
 - [Rings of integers of cyclotomic fields](rings-of-integers-of-cyclotomic-fields/README.md)
