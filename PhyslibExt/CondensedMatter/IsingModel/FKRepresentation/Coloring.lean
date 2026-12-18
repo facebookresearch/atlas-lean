@@ -158,20 +158,6 @@ lemma card_compatible {q : ℕ} (ω : ConfigSpace (Sym2 V)) :
 /-! ## C. The joint Edwards–Sokal probability -/
 
 omit [DecidableEq V] in
-lemma edgeProduct_eq_pow (p : ℝ) (ω : ConfigSpace (Sym2 V)) :
-    edgeProduct G p ω = p ^ openCount G ω * (1 - p) ^ closedCount G ω := by
-  unfold edgeProduct openCount closedCount
-  rw [← Finset.prod_filter_mul_prod_filter_not G.edgeFinset (fun e => ω e = true)]
-  congr 1
-  · rw [Finset.prod_congr rfl (fun e he => ite_eq_left (Finset.mem_filter.1 he).2),
-      Finset.prod_const]
-  · have hfilt : G.edgeFinset.filter (fun e => ¬ ω e = true)
-        = G.edgeFinset.filter (fun e => ω e = false) := by
-      apply Finset.filter_congr; intro e _; simp [Bool.not_eq_true]
-    rw [Finset.prod_congr rfl (fun e he => ite_eq_right (Finset.mem_filter.1 he).2),
-      Finset.prod_const, hfilt]
-
-omit [DecidableEq V] in
 lemma esWeight_eq_of_compatible {q : ℕ} (p : ℝ) (σ : V → Fin q) (ω : ConfigSpace (Sym2 V)) :
     esWeight G p σ ω = if Compatible G σ ω then edgeProduct G p ω else 0 := by
   rw [esWeight_factor, monoProd_eq_indicator]
