@@ -16,6 +16,7 @@ Logics for proving programs correct: Hoare logic for partial and total correctne
 - [Hoare logic for typed traced diagrams](hoare-logic-for-typed-traced-diagrams/README.md)
 - [Verification conditions for annotated traced diagrams](verification-conditions-for-annotated-traced-dia/README.md)
 - [Interactive device state machines](interactive-device-state-machines.md)
+- [Interface correctness](interface-correctness.md)
 - [Decidable interface correctness criterion](decidable-interface-correctness-criterion.md)
 - [Mode confusion as mental-model divergence](mode-confusion-as-mental-model-divergence.md)
 - [Formal usability predicates on interaction machines](formal-usability-predicates-on-interaction-machines.md)
