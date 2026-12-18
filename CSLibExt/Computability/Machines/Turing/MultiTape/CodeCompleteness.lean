@@ -112,8 +112,6 @@ def stateBound (c : Code k) : ℕ := c.states.sup id + 1
 theorem lt_stateBound (c : Code k) {q : ℕ} (h : q ∈ c.states) : q < c.stateBound :=
   Nat.lt_succ_of_le (Finset.le_sup (f := id) h)
 
-theorem zero_lt_stateBound (c : Code k) : 0 < c.stateBound := Nat.succ_pos _
-
 /-- **A number as a bounded state.** For natural numbers $N$ and $q$, this is $q$ as an element
 of $\{0, \dots, N - 1\}$ if $q < N$, and no value otherwise. -/
 def finState (N q : ℕ) : Option (Fin N) := if h : q < N then some ⟨q, h⟩ else none
@@ -136,7 +134,7 @@ heads, takes the action of $c$ at $(q, a, w)$, with a successor state not below 
 halting. Since every state the machine of $c$ can enter is below $N$, it is the machine of $c$
 with its states restricted to those below $N$. -/
 noncomputable def toFinTM (c : Code k) : MultiTapeTM k Bool (Fin c.stateBound) :=
-  MultiTapeTM.ofTr ⟨0, c.zero_lt_stateBound⟩ c.finTr
+  MultiTapeTM.ofTr ⟨0, Nat.succ_pos _⟩ c.finTr
 
 /-- **A code's machine simulates its finite-state machine.** For every code $c$, the machine of
 $c$ simulates the finite-state machine of $c$ up to the relabelling that sends each state

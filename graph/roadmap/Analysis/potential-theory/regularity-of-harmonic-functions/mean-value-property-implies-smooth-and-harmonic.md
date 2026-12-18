@@ -23,7 +23,7 @@ $\Delta u = 0$ on $\Omega$.
 
 - [Standard Friedrichs mollifier on Euclidean space](../../function-spaces/sobolev-spaces-and-variational-foundations/standard-mollifier-on-euclidean-space.md): $u$ equals its convolution with a radial mollifier near each point.
 - [Mollification](../../function-spaces/sobolev-spaces-and-variational-foundations/mollification.md): the local convolution with the rescaled kernel.
-- [Stokes’ theorem for a smooth manifold with boundary](../../../Geometry/differential-geometry/differentiable-manifolds/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): Hunter uses the ball flux identity (2.4) after establishing smoothness.
+- [Stokes’ theorem for a smooth manifold with boundary](../../../Geometry/differential-geometry/differentiable-manifolds/differential-forms-and-integration/stokes-theorem-on-manifolds-with-boundary/stokes-for-a-smooth-manifold-with-boundary.md): Hunter uses the ball flux identity (2.4) after establishing smoothness.
 
 ## Related topics
 

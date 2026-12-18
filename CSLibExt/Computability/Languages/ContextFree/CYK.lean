@@ -142,6 +142,16 @@ theorem empty_rule_of_yields_nil (hg : IsChomskyNormalForm g) {u : List (Symbol 
         · exact ⟨r, hr, rfl, hnil⟩
       · exact ihrest hw₂ s hs
 
+/-- In Chomsky normal form, a nonterminal yields the empty word iff it has an empty production. -/
+private theorem yields_nonterminal_nil_iff (hg : IsChomskyNormalForm g) {B : g.NT} :
+    Yields g [.nonterminal B] [] ↔ ∃ r ∈ g.rules, r.input = B ∧ r.output = [] := by
+  constructor
+  · intro h
+    simpa only [Symbol.nonterminal.injEq, exists_eq_left'] using
+      empty_rule_of_yields_nil hg h rfl (.nonterminal B) List.mem_cons_self
+  · rintro ⟨r, hr, rfl, hout⟩
+    exact yields_of_rule hr (by rw [hout]; exact Yields.nil)
+
 /-- **Shape of yields under Chomsky normal form.** Let $g$ be a context-free grammar in Chomsky
 normal form, $A$ a nonterminal and $w$ a nonempty word. Then $A$ yields $w$ if and only if $g$
 has a production $A \to a$ with $a$ a terminal and $w = a$, or a production $A \to BC$ with
@@ -160,16 +170,10 @@ theorem yields_nonterminal_iff_of_ne_nil (hg : IsChomskyNormalForm g) {A : g.NT}
     constructor
     · rintro ⟨w₁, w₂, rfl, h₁, h₂⟩
       refine Or.inr ⟨B, C, w₁, w₂, rfl, rfl, ?_, ?_, h₁, h₂⟩
-      · rintro rfl
-        have hmem : Symbol.nonterminal B ∈ r.output := by rw [hBC]; exact List.mem_cons_self
-        obtain ⟨B', hB', hrule⟩ := empty_rule_of_yields_nil hg h₁ rfl _ List.mem_cons_self
-        obtain rfl : B = B' := Symbol.nonterminal.inj hB'
-        exact no_empty_rule_of_mem_output hg hr hmem hrule
-      · rintro rfl
-        have hmem : Symbol.nonterminal C ∈ r.output := by rw [hBC]; simp
-        obtain ⟨C', hC', hrule⟩ := empty_rule_of_yields_nil hg h₂ rfl _ List.mem_cons_self
-        obtain rfl : C = C' := Symbol.nonterminal.inj hC'
-        exact no_empty_rule_of_mem_output hg hr hmem hrule
+      · exact fun he => no_empty_rule_of_mem_output hg hr (by rw [hBC]; simp)
+          ((yields_nonterminal_nil_iff hg).1 (he ▸ h₁))
+      · exact fun he => no_empty_rule_of_mem_output hg hr (by rw [hBC]; simp)
+          ((yields_nonterminal_nil_iff hg).1 (he ▸ h₂))
     · rintro (⟨a, ha, -⟩ | ⟨B', C', w₁, w₂, hBC', rfl, -, -, h₁, h₂⟩)
       · simp at ha
       · simp only [List.cons.injEq, Symbol.nonterminal.injEq, and_true] at hBC'
@@ -418,15 +422,7 @@ theorem cykAccepts_iff (hg : IsChomskyNormalForm g) {w : List T} :
   rw [mem_language_iff_yields, cykAccepts]
   split_ifs with hw
   · subst hw
-    rw [decide_eq_true_iff]
-    constructor
-    · rintro ⟨r, hr, hin, hout⟩
-      rw [← hin]
-      exact yields_of_rule hr (by rw [hout]; exact Yields.nil)
-    · intro h
-      obtain ⟨B, hB, hrule⟩ := empty_rule_of_yields_nil hg h rfl _ List.mem_cons_self
-      obtain rfl := Symbol.nonterminal.inj hB
-      exact hrule
+    rw [decide_eq_true_iff, yields_nonterminal_nil_iff hg]
   · rw [decide_eq_true_iff]
     obtain ⟨hcorr, hkeys⟩ := cykTable_spec hg w w.length
     have hkey := hkeys 0 w.length (List.length_pos_iff.2 hw) le_rfl (by omega)

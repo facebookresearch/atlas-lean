@@ -48,22 +48,19 @@ lemma wprob_eq_mass_mul_indicator [Fintype E] [DecidableEq E] (φ : E → Bool �
 lemma wprob_add_compl [Fintype E] [DecidableEq E] (φ : E → Bool → ℝ)
     (hφ1 : ∀ x, φ x false + φ x true = 1) (B : Set (ConfigSpace E)) :
     wprob φ B + wprob φ Bᶜ = 1 := by
-  rw [wprob_eq_mass_mul_indicator φ B, wprob_eq_mass_mul_indicator φ Bᶜ,
-    ← Finset.sum_add_distrib]
-  rw [show (∑ ω, (pweight φ ω * B.indicator (fun _ => (1 : ℝ)) ω
-      + pweight φ ω * Bᶜ.indicator (fun _ => (1 : ℝ)) ω)) = ∑ ω, pweight φ ω from ?_]
-  · exact sum_pweight_eq_one hφ1
-  · refine Finset.sum_congr rfl (fun ω _ => ?_)
-    by_cases h : ω ∈ B <;> simp [Set.indicator, h, Set.mem_compl_iff]
+  have h := (wprob_union_inter φ B Bᶜ).symm
+  rw [Set.union_compl_self, Set.inter_compl_self] at h
+  simpa [wprob, sum_pweight_eq_one hφ1] using h
 
 lemma wprob_inter_add_inter_compl [Fintype E] [DecidableEq E] (φ : E → Bool → ℝ)
     (A B : Set (ConfigSpace E)) :
     wprob φ (A ∩ B) + wprob φ (A ∩ Bᶜ) = wprob φ A := by
-  unfold wprob
-  rw [← Finset.sum_add_distrib]
-  refine Finset.sum_congr rfl (fun ω _ => ?_)
-  by_cases ha : ω ∈ A <;> by_cases hb : ω ∈ B <;>
-    simp [Set.indicator, ha, hb, Set.mem_inter_iff, Set.mem_compl_iff]
+  have h := (wprob_union_inter φ (A ∩ B) (A ∩ Bᶜ)).symm
+  have hdisj : A ∩ B ∩ (A ∩ Bᶜ) = ∅ :=
+    ((disjoint_compl_right : Disjoint B Bᶜ).mono Set.inter_subset_right
+      Set.inter_subset_right).eq_bot
+  rw [← Set.inter_union_distrib_left, Set.union_compl_self, Set.inter_univ, hdisj] at h
+  simpa [wprob] using h
 
 lemma pweight_fkgLatticeCondition [Fintype E] (φ : E → Bool → ℝ) :
     FKGLatticeCondition (pweight φ) := by

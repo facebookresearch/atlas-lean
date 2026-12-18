@@ -28,7 +28,7 @@ None.
 
 The source writes the transition operators as densities, $T(x' \mid x, a) = \langle \phi^\star(x,a), \mu^\star(x') \rangle$, and the normalization as $\int \mu^\star(x) g(x)\, dx$ for any function $g : \mathcal{X} \to [0, 1]$, without naming the measure $dx$ (Section 2, Definition 1).
 
-Proposition 5 itself says "a low rank MDP over M states with rank 2 and horizon 2" for "M ∈ N"; its proof fixes the rest: two actions, "reward 1 from $x_g$ and reward 0 from $x_b$", a decomposition of dimension 2, and a starting distribution "uniform over [M]", so $M \ge 1$ (Appendix A.2).
+Proposition 5 itself speaks of a low rank MDP of rank 2 and horizon 2 on $M$ states, for any $M \in \mathbb{N}$. Its proof fixes the rest: two actions, reward 1 from $x_g$ and 0 from $x_b$, a decomposition of dimension 2, and a starting distribution uniform on $[M]$, so $M \ge 1$ (Appendix A.2).
 
 ## Expansion
 

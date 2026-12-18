@@ -3,8 +3,10 @@
 Elementary theory of semirings, rings, division rings and fields: homomorphisms and isomorphisms, subrings and subfields, units, idempotents, characteristic and Frobenius, Boolean rings, formally real rings and sums of squares. Divisibility has its own field, ideals and local rings are under ring theory, and extensions of fields are under field theory.
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](commutative-ring-with-identity.md)
+- [The Frobenius endomorphism and its iterates](frobenius-endomorphism-basics/README.md)
 - [Field](field.md)
 - [Ring with identity](ring-with-identity.md)
+- [Ring congruences and quotient homomorphisms](ring-congruences-and-quotient-homomorphisms/README.md)
 - [Commutative ring, not necessarily with an identity element](commutative-ring.md)
 - [Ring, not necessarily with an identity element](ring.md)
 - [Boolean rings](boolean-rings-basics/README.md)

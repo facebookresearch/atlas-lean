@@ -249,64 +249,6 @@ lemma relativeAttenuationError_nonneg (epsilon mu omega sigma : ℝ)
     linarith
   linarith
 
-/-- Upper bound: for `epsilon, mu, omega, sigma > 0`, `1 - alpha / alpha0 <= rho`. -/
-lemma relativeAttenuationError_le_conductionRatio
-    (epsilon mu omega sigma : ℝ)
-    (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
-    (hsigma : 0 < sigma) :
-    relativeAttenuationError epsilon mu omega sigma ≤
-      conductionRatio epsilon omega sigma := by
-  have hnorm := attenuationConstant_div_goodConductorAttenuation epsilon mu omega sigma
-    hepsilon hmu homega hsigma
-  have hρ : (0 : ℝ) < conductionRatio epsilon omega sigma :=
-    conductionRatio_pos epsilon omega sigma hepsilon homega hsigma
-  unfold relativeAttenuationError
-  rw [hnorm]
-  suffices hmain : (1 : ℝ) - conductionRatio epsilon omega sigma ≤
-      Real.sqrt (Real.sqrt (1 + conductionRatio epsilon omega sigma ^ 2) -
-        conductionRatio epsilon omega sigma) by
-    linarith
-  rcases lt_or_ge (conductionRatio epsilon omega sigma) 1 with h1 | h1
-  · have hnn1 : (0 : ℝ) ≤ 1 - conductionRatio epsilon omega sigma := by linarith
-    have hlt : (conductionRatio epsilon omega sigma) ^ 2 <
-        1 + (conductionRatio epsilon omega sigma) ^ 2 := by linarith
-    have hle : conductionRatio epsilon omega sigma ≤
-        Real.sqrt (1 + conductionRatio epsilon omega sigma ^ 2) :=
-      calc conductionRatio epsilon omega sigma
-          ≤ |conductionRatio epsilon omega sigma| := le_abs_self _
-        _ = Real.sqrt ((conductionRatio epsilon omega sigma) ^ 2) :=
-          (Real.sqrt_sq_eq_abs _).symm
-        _ ≤ Real.sqrt (1 + (conductionRatio epsilon omega sigma) ^ 2) :=
-          le_of_lt (Real.sqrt_lt_sqrt (sq_nonneg _) hlt)
-    have hX : (0 : ℝ) ≤ Real.sqrt (1 + conductionRatio epsilon omega sigma ^ 2) -
-        conductionRatio epsilon omega sigma := by linarith
-    rw [Real.le_sqrt hnn1 hX]
-    have hnn2 : (0 : ℝ) ≤ (1 - conductionRatio epsilon omega sigma) ^ 2 +
-        conductionRatio epsilon omega sigma :=
-      add_nonneg (sq_nonneg _) (le_of_lt hρ)
-    have hY : (0 : ℝ) ≤ (1 : ℝ) + conductionRatio epsilon omega sigma ^ 2 := by
-      positivity
-    have hiff : ((1 - conductionRatio epsilon omega sigma) ^ 2 ≤
-        Real.sqrt (1 + conductionRatio epsilon omega sigma ^ 2) -
-          conductionRatio epsilon omega sigma) ↔
-        ((1 - conductionRatio epsilon omega sigma) ^ 2 +
-          conductionRatio epsilon omega sigma ≤
-          Real.sqrt (1 + conductionRatio epsilon omega sigma ^ 2)) := by
-      constructor <;> intro h <;> linarith
-    rw [hiff, Real.le_sqrt hnn2 hY]
-    have hr1 : (0 : ℝ) ≤ 1 - conductionRatio epsilon omega sigma := by linarith
-    have hr2 : (0 : ℝ) ≤ 2 - conductionRatio epsilon omega sigma := by linarith
-    have e1 : (0 : ℝ) ≤ 2 * conductionRatio epsilon omega sigma *
-        (1 - conductionRatio epsilon omega sigma) :=
-      mul_nonneg (mul_nonneg (by norm_num) (le_of_lt hρ)) hr1
-    have e2 : (0 : ℝ) ≤ (conductionRatio epsilon omega sigma) ^ 3 *
-        (2 - conductionRatio epsilon omega sigma) :=
-      mul_nonneg (pow_nonneg (le_of_lt hρ) 3) hr2
-    linear_combination e1 + e2
-  · calc (1 : ℝ) - conductionRatio epsilon omega sigma ≤ 0 := by linarith
-      _ ≤ Real.sqrt (Real.sqrt (1 + conductionRatio epsilon omega sigma ^ 2) -
-          conductionRatio epsilon omega sigma) := Real.sqrt_nonneg _
-
 /-- The upper bound is never attained: for `epsilon, mu, omega, sigma > 0`,
 `1 - alpha / alpha0 < rho`, so `rho` is a weak bound. -/
 lemma relativeAttenuationError_lt_conductionRatio
@@ -363,6 +305,16 @@ lemma relativeAttenuationError_lt_conductionRatio
     calc (1 : ℝ) - conductionRatio epsilon omega sigma ≤ 0 := by linarith
       _ < Real.sqrt (Real.sqrt (1 + conductionRatio epsilon omega sigma ^ 2) -
           conductionRatio epsilon omega sigma) := Real.sqrt_pos.mpr hX
+
+/-- Upper bound: for `epsilon, mu, omega, sigma > 0`, `1 - alpha / alpha0 <= rho`. -/
+lemma relativeAttenuationError_le_conductionRatio
+    (epsilon mu omega sigma : ℝ)
+    (hepsilon : 0 < epsilon) (hmu : 0 < mu) (homega : 0 < omega)
+    (hsigma : 0 < sigma) :
+    relativeAttenuationError epsilon mu omega sigma ≤
+      conductionRatio epsilon omega sigma := by
+  exact (relativeAttenuationError_lt_conductionRatio epsilon mu omega sigma
+    hepsilon hmu homega hsigma).le
 
 /-! ## C. Skin-depth bounds -/
 

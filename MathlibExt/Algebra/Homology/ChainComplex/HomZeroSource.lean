@@ -416,108 +416,32 @@ def rawHomZeroSourceShortComplexIso (P : ChainComplex C ℤ) (Q : CochainComplex
   let e₃ : K.X₃ ≅ L.X₃ := by
     change A (n + 1) ≅ limit (R ⋙ ShortComplex.π₃)
     exact e (n + 1) ≪≫ l₃.symm
-  have h₁ (p : ℤ) : e₁.hom ≫ limit.π (R ⋙ ShortComplex.π₁) ⟨p⟩ =
+  have h₁ (p : ℤ) : e₁.hom ≫ (ShortComplex.limitShortComplexProjection R ⟨p⟩).τ₁ =
       (rawHomZeroSourceProjection P Q n hZero p).τ₁ := by
-    let π : limit (R ⋙ ShortComplex.π₁) ⟶ (R.obj ⟨p⟩).X₁ :=
-      limit.π (R ⋙ ShortComplex.π₁) ⟨p⟩
-    let v : B (n - 1) ⟶ (R.obj ⟨p⟩).X₁ := AddCommGrpCat.ofHom
-      (Pi.evalAddMonoidHom (fun p : ℤ => P.X p ⟶ Q.X (n - 1 - p)) p)
-    have hl : l₁.inv ≫ π = v :=
-      AddCommGrpCat.intLimitIsoPi_inv_π (R ⋙ ShortComplex.π₁) p
-    have he : (e (n - 1)).hom ≫ v =
-        (rawHomZeroSourceProjection P Q n hZero p).τ₁ := rfl
-    change ((e (n - 1)).hom ≫ l₁.inv) ≫ π = _
-    exact (Category.assoc (e (n - 1)).hom l₁.inv π).trans
-      ((congrArg (fun t : B (n - 1) ⟶ (R.obj ⟨p⟩).X₁ =>
-        (e (n - 1)).hom ≫ t) hl).trans he)
-  have h₂ (p : ℤ) : e₂.hom ≫ limit.π (R ⋙ ShortComplex.π₂) ⟨p⟩ =
+    rw [ShortComplex.limitShortComplexProjection_τ₁]
+    exact congrArg (fun g => (e (n - 1)).hom ≫ g)
+      (AddCommGrpCat.intLimitIsoPi_inv_π (R ⋙ ShortComplex.π₁) p)
+  have h₂ (p : ℤ) : e₂.hom ≫ (ShortComplex.limitShortComplexProjection R ⟨p⟩).τ₂ =
       (rawHomZeroSourceProjection P Q n hZero p).τ₂ := by
-    let π : limit (R ⋙ ShortComplex.π₂) ⟶ (R.obj ⟨p⟩).X₂ :=
-      limit.π (R ⋙ ShortComplex.π₂) ⟨p⟩
-    let v : B n ⟶ (R.obj ⟨p⟩).X₂ := AddCommGrpCat.ofHom
-      (Pi.evalAddMonoidHom (fun p : ℤ => P.X p ⟶ Q.X (n - p)) p)
-    have hl : l₂.inv ≫ π = v :=
-      AddCommGrpCat.intLimitIsoPi_inv_π (R ⋙ ShortComplex.π₂) p
-    have he : (e n).hom ≫ v =
-        (rawHomZeroSourceProjection P Q n hZero p).τ₂ := rfl
-    change ((e n).hom ≫ l₂.inv) ≫ π = _
-    exact (Category.assoc (e n).hom l₂.inv π).trans
-      ((congrArg (fun t : B n ⟶ (R.obj ⟨p⟩).X₂ => (e n).hom ≫ t) hl).trans he)
-  have h₃ (p : ℤ) : e₃.hom ≫ limit.π (R ⋙ ShortComplex.π₃) ⟨p⟩ =
+    rw [ShortComplex.limitShortComplexProjection_τ₂]
+    exact congrArg (fun g => (e n).hom ≫ g)
+      (AddCommGrpCat.intLimitIsoPi_inv_π (R ⋙ ShortComplex.π₂) p)
+  have h₃ (p : ℤ) : e₃.hom ≫ (ShortComplex.limitShortComplexProjection R ⟨p⟩).τ₃ =
       (rawHomZeroSourceProjection P Q n hZero p).τ₃ := by
-    let π : limit (R ⋙ ShortComplex.π₃) ⟶ (R.obj ⟨p⟩).X₃ :=
-      limit.π (R ⋙ ShortComplex.π₃) ⟨p⟩
-    let v : B (n + 1) ⟶ (R.obj ⟨p⟩).X₃ := AddCommGrpCat.ofHom
-      (Pi.evalAddMonoidHom (fun p : ℤ => P.X p ⟶ Q.X (n + 1 - p)) p)
-    have hl : l₃.inv ≫ π = v :=
-      AddCommGrpCat.intLimitIsoPi_inv_π (R ⋙ ShortComplex.π₃) p
-    have he : (e (n + 1)).hom ≫ v =
-        (rawHomZeroSourceProjection P Q n hZero p).τ₃ := rfl
-    change ((e (n + 1)).hom ≫ l₃.inv) ≫ π = _
-    exact (Category.assoc (e (n + 1)).hom l₃.inv π).trans
-      ((congrArg (fun t : B (n + 1) ⟶ (R.obj ⟨p⟩).X₃ =>
-        (e (n + 1)).hom ≫ t) hl).trans he)
+    rw [ShortComplex.limitShortComplexProjection_τ₃]
+    exact congrArg (fun g => (e (n + 1)).hom ≫ g)
+      (AddCommGrpCat.intLimitIsoPi_inv_π (R ⋙ ShortComplex.π₃) p)
   refine ShortComplex.isoMk e₁ e₂ e₃ ?_ ?_
-  · apply limit.hom_ext
-    intro j
-    cases j with
-    | mk p =>
-      let ρ : L ⟶ R.obj ⟨p⟩ := ShortComplex.limitShortComplexProjection R ⟨p⟩
-      let π₁ : L.X₁ ⟶ (R.obj ⟨p⟩).X₁ := limit.π (R ⋙ ShortComplex.π₁) ⟨p⟩
-      let π₂ : L.X₂ ⟶ (R.obj ⟨p⟩).X₂ := limit.π (R ⋙ ShortComplex.π₂) ⟨p⟩
-      let d : (R.obj ⟨p⟩).X₁ ⟶ (R.obj ⟨p⟩).X₂ := (R.obj ⟨p⟩).f
-      have hρ₁ : ρ.τ₁ = π₁ := ShortComplex.limitShortComplexProjection_τ₁ R ⟨p⟩
-      have hρ₂ : ρ.τ₂ = π₂ := ShortComplex.limitShortComplexProjection_τ₂ R ⟨p⟩
-      have hL : L.f ≫ π₂ = π₁ ≫ d :=
-        (congrArg (fun t : L.X₂ ⟶ (R.obj ⟨p⟩).X₂ => L.f ≫ t) hρ₂).symm.trans
-          (ρ.comm₁₂.symm.trans
-            (congrArg (fun t : L.X₁ ⟶ (R.obj ⟨p⟩).X₁ => t ≫ d) hρ₁))
-      let ψ : K ⟶ R.obj ⟨p⟩ := rawHomZeroSourceProjection P Q n hZero p
-      have hψ₁ : e₁.hom ≫ π₁ = ψ.τ₁ := h₁ p
-      have hψ₂ : e₂.hom ≫ π₂ = ψ.τ₂ := h₂ p
-      have h0 : (e₁.hom ≫ L.f) ≫ π₂ = e₁.hom ≫ (L.f ≫ π₂) :=
-        Category.assoc e₁.hom L.f π₂
-      have h1 : e₁.hom ≫ (L.f ≫ π₂) = (e₁.hom ≫ π₁) ≫ d :=
-        (congrArg (fun t : L.X₁ ⟶ (R.obj ⟨p⟩).X₂ => e₁.hom ≫ t) hL).trans
-          (Category.assoc e₁.hom π₁ d).symm
-      have h2 : (e₁.hom ≫ π₁) ≫ d = ψ.τ₁ ≫ d :=
-        congrArg (fun t : K.X₁ ⟶ (R.obj ⟨p⟩).X₁ => t ≫ d) hψ₁
-      have h3 : ψ.τ₁ ≫ d = K.f ≫ ψ.τ₂ := ψ.comm₁₂
-      have h4 : K.f ≫ ψ.τ₂ = (K.f ≫ e₂.hom) ≫ π₂ :=
-        (congrArg (fun t : K.X₂ ⟶ (R.obj ⟨p⟩).X₂ => K.f ≫ t) hψ₂.symm).trans
-          (Category.assoc K.f e₂.hom π₂).symm
-      change (e₁.hom ≫ L.f) ≫ π₂ = (K.f ≫ e₂.hom) ≫ π₂
-      exact h0.trans (h1.trans (h2.trans (h3.trans h4)))
-  · apply limit.hom_ext
-    intro j
-    cases j with
-    | mk p =>
-      let ρ : L ⟶ R.obj ⟨p⟩ := ShortComplex.limitShortComplexProjection R ⟨p⟩
-      let π₂ : L.X₂ ⟶ (R.obj ⟨p⟩).X₂ := limit.π (R ⋙ ShortComplex.π₂) ⟨p⟩
-      let π₃ : L.X₃ ⟶ (R.obj ⟨p⟩).X₃ := limit.π (R ⋙ ShortComplex.π₃) ⟨p⟩
-      let d : (R.obj ⟨p⟩).X₂ ⟶ (R.obj ⟨p⟩).X₃ := (R.obj ⟨p⟩).g
-      have hρ₂ : ρ.τ₂ = π₂ := ShortComplex.limitShortComplexProjection_τ₂ R ⟨p⟩
-      have hρ₃ : ρ.τ₃ = π₃ := ShortComplex.limitShortComplexProjection_τ₃ R ⟨p⟩
-      have hL : L.g ≫ π₃ = π₂ ≫ d :=
-        (congrArg (fun t : L.X₃ ⟶ (R.obj ⟨p⟩).X₃ => L.g ≫ t) hρ₃).symm.trans
-          (ρ.comm₂₃.symm.trans
-            (congrArg (fun t : L.X₂ ⟶ (R.obj ⟨p⟩).X₂ => t ≫ d) hρ₂))
-      let ψ : K ⟶ R.obj ⟨p⟩ := rawHomZeroSourceProjection P Q n hZero p
-      have hψ₂ : e₂.hom ≫ π₂ = ψ.τ₂ := h₂ p
-      have hψ₃ : e₃.hom ≫ π₃ = ψ.τ₃ := h₃ p
-      have h0 : (e₂.hom ≫ L.g) ≫ π₃ = e₂.hom ≫ (L.g ≫ π₃) :=
-        Category.assoc e₂.hom L.g π₃
-      have h1 : e₂.hom ≫ (L.g ≫ π₃) = (e₂.hom ≫ π₂) ≫ d :=
-        (congrArg (fun t : L.X₂ ⟶ (R.obj ⟨p⟩).X₃ => e₂.hom ≫ t) hL).trans
-          (Category.assoc e₂.hom π₂ d).symm
-      have h2 : (e₂.hom ≫ π₂) ≫ d = ψ.τ₂ ≫ d :=
-        congrArg (fun t : K.X₂ ⟶ (R.obj ⟨p⟩).X₂ => t ≫ d) hψ₂
-      have h3 : ψ.τ₂ ≫ d = K.g ≫ ψ.τ₃ := ψ.comm₂₃
-      have h4 : K.g ≫ ψ.τ₃ = (K.g ≫ e₃.hom) ≫ π₃ :=
-        (congrArg (fun t : K.X₃ ⟶ (R.obj ⟨p⟩).X₃ => K.g ≫ t) hψ₃.symm).trans
-          (Category.assoc K.g e₃.hom π₃).symm
-      change (e₂.hom ≫ L.g) ≫ π₃ = (K.g ≫ e₃.hom) ≫ π₃
-      exact h0.trans (h1.trans (h2.trans (h3.trans h4)))
+  · refine limit.hom_ext fun ⟨p⟩ => ?_
+    let ρ : L ⟶ R.obj ⟨p⟩ := ShortComplex.limitShortComplexProjection R ⟨p⟩
+    change (e₁.hom ≫ L.f) ≫ ρ.τ₂ = (K.f ≫ e₂.hom) ≫ ρ.τ₂
+    rw [Category.assoc, Category.assoc, ← ρ.comm₁₂, reassoc_of% (h₁ p), h₂ p]
+    exact (rawHomZeroSourceProjection P Q n hZero p).comm₁₂
+  · refine limit.hom_ext fun ⟨p⟩ => ?_
+    let ρ : L ⟶ R.obj ⟨p⟩ := ShortComplex.limitShortComplexProjection R ⟨p⟩
+    change (e₂.hom ≫ L.g) ≫ ρ.τ₃ = (K.g ≫ e₃.hom) ≫ ρ.τ₃
+    rw [Category.assoc, Category.assoc, ← ρ.comm₂₃, reassoc_of% (h₂ p), h₃ p]
+    exact (rawHomZeroSourceProjection P Q n hZero p).comm₂₃
 
 /-- The limit comparison has exactly the physical row projection. -/
 lemma rawHomZeroSourceShortComplexIso_hom_projection (P : ChainComplex C ℤ)
@@ -533,51 +457,15 @@ lemma rawHomZeroSourceShortComplexIso_hom_projection (P : ChainComplex C ℤ)
   let e (k : ℤ) : A k ≅ B k :=
     AddEquiv.toAddCommGrpIso (X := A k) (Y := B k) (homCochainPhysicalPiEquiv P Q k)
   apply ShortComplex.hom_ext
-  · let l : limit (R ⋙ ShortComplex.π₁) ≅ B (n - 1) :=
-      AddCommGrpCat.intLimitIsoPi (R ⋙ ShortComplex.π₁)
-    let π : limit (R ⋙ ShortComplex.π₁) ⟶ (R.obj ⟨p⟩).X₁ :=
-      limit.π (R ⋙ ShortComplex.π₁) ⟨p⟩
-    let v : B (n - 1) ⟶ (R.obj ⟨p⟩).X₁ := AddCommGrpCat.ofHom
-      (Pi.evalAddMonoidHom (fun p : ℤ => P.X p ⟶ Q.X (n - 1 - p)) p)
-    have hl : l.inv ≫ π = v :=
-      AddCommGrpCat.intLimitIsoPi_inv_π (R ⋙ ShortComplex.π₁) p
-    have hp : (ShortComplex.limitShortComplexProjection R ⟨p⟩).τ₁ = π :=
-      ShortComplex.limitShortComplexProjection_τ₁ R ⟨p⟩
-    change ((e (n - 1)).hom ≫ l.inv) ≫
-      (ShortComplex.limitShortComplexProjection R ⟨p⟩).τ₁ = _
-    exact (congrArg (fun t => ((e (n - 1)).hom ≫ l.inv) ≫ t) hp).trans
-      ((Category.assoc (e (n - 1)).hom l.inv π).trans
-        ((congrArg (fun t => (e (n - 1)).hom ≫ t) hl).trans (by rfl)))
-  · let l : limit (R ⋙ ShortComplex.π₂) ≅ B n :=
-      AddCommGrpCat.intLimitIsoPi (R ⋙ ShortComplex.π₂)
-    let π : limit (R ⋙ ShortComplex.π₂) ⟶ (R.obj ⟨p⟩).X₂ :=
-      limit.π (R ⋙ ShortComplex.π₂) ⟨p⟩
-    let v : B n ⟶ (R.obj ⟨p⟩).X₂ := AddCommGrpCat.ofHom
-      (Pi.evalAddMonoidHom (fun p : ℤ => P.X p ⟶ Q.X (n - p)) p)
-    have hl : l.inv ≫ π = v :=
-      AddCommGrpCat.intLimitIsoPi_inv_π (R ⋙ ShortComplex.π₂) p
-    have hp : (ShortComplex.limitShortComplexProjection R ⟨p⟩).τ₂ = π :=
-      ShortComplex.limitShortComplexProjection_τ₂ R ⟨p⟩
-    change ((e n).hom ≫ l.inv) ≫
-      (ShortComplex.limitShortComplexProjection R ⟨p⟩).τ₂ = _
-    exact (congrArg (fun t => ((e n).hom ≫ l.inv) ≫ t) hp).trans
-      ((Category.assoc (e n).hom l.inv π).trans
-        ((congrArg (fun t => (e n).hom ≫ t) hl).trans (by rfl)))
-  · let l : limit (R ⋙ ShortComplex.π₃) ≅ B (n + 1) :=
-      AddCommGrpCat.intLimitIsoPi (R ⋙ ShortComplex.π₃)
-    let π : limit (R ⋙ ShortComplex.π₃) ⟶ (R.obj ⟨p⟩).X₃ :=
-      limit.π (R ⋙ ShortComplex.π₃) ⟨p⟩
-    let v : B (n + 1) ⟶ (R.obj ⟨p⟩).X₃ := AddCommGrpCat.ofHom
-      (Pi.evalAddMonoidHom (fun p : ℤ => P.X p ⟶ Q.X (n + 1 - p)) p)
-    have hl : l.inv ≫ π = v :=
-      AddCommGrpCat.intLimitIsoPi_inv_π (R ⋙ ShortComplex.π₃) p
-    have hp : (ShortComplex.limitShortComplexProjection R ⟨p⟩).τ₃ = π :=
-      ShortComplex.limitShortComplexProjection_τ₃ R ⟨p⟩
-    change ((e (n + 1)).hom ≫ l.inv) ≫
-      (ShortComplex.limitShortComplexProjection R ⟨p⟩).τ₃ = _
-    exact (congrArg (fun t => ((e (n + 1)).hom ≫ l.inv) ≫ t) hp).trans
-      ((Category.assoc (e (n + 1)).hom l.inv π).trans
-        ((congrArg (fun t => (e (n + 1)).hom ≫ t) hl).trans (by rfl)))
+  · rw [ShortComplex.comp_τ₁, ShortComplex.limitShortComplexProjection_τ₁]
+    exact congrArg (fun g => (e (n - 1)).hom ≫ g)
+      (AddCommGrpCat.intLimitIsoPi_inv_π (R ⋙ ShortComplex.π₁) p)
+  · rw [ShortComplex.comp_τ₂, ShortComplex.limitShortComplexProjection_τ₂]
+    exact congrArg (fun g => (e n).hom ≫ g)
+      (AddCommGrpCat.intLimitIsoPi_inv_π (R ⋙ ShortComplex.π₂) p)
+  · rw [ShortComplex.comp_τ₃, ShortComplex.limitShortComplexProjection_τ₃]
+    exact congrArg (fun g => (e (n + 1)).hom ≫ g)
+      (AddCommGrpCat.intLimitIsoPi_inv_π (R ⋙ ShortComplex.π₃) p)
 
 end Coordinates
 
@@ -1032,11 +920,7 @@ lemma homZeroSourceRowCohomologyIso_apply (P : ChainComplex C ℤ) (Q : CochainC
   letI : Projective (P.X p) := hP
   let F : C ⥤ AddCommGrpCat.{v} := preadditiveCoyoneda.obj (op (P.X p))
   let S : ShortComplex C := Q.sc' (n - 1 - p) (n - p) (n + 1 - p)
-  letI : F.PreservesHomology := by
-    let U := forget₂ (ModuleCat.{v} (End (P.X p))ᵐᵒᵖ) AddCommGrpCat.{v}
-    letI : PreservesFiniteColimits U := Functor.preservesFiniteColimits_of_preservesHomology U
-    change (preadditiveCoyonedaObj (P.X p) ⋙ U).PreservesHomology
-    infer_instance
+  have : F.PreservesHomology := projectiveHom_preservesHomology (P.X p)
   have hprev : (ComplexShape.up ℤ).prev (n - p) = n - 1 - p :=
     (ComplexShape.up ℤ).prev_eq' (ComplexShape.up_mk (n - 1 - p) (n - p) (by omega))
   have hnext : (ComplexShape.up ℤ).next (n - p) = n + 1 - p :=

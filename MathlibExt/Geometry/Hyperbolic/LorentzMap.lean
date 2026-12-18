@@ -434,10 +434,6 @@ theorem lorentzReflection_apply {u : Minkowski n} (hu : lorentzForm u u ≠ 0) (
   rw [eq_div_iff hu, lorentzForm_comm v u, ← h]
   ring
 
-theorem lorentzReflection_self {u : Minkowski n} (hu : lorentzForm u u ≠ 0) :
-    lorentzReflection hu u = -u :=
-  Module.reflection_apply_self _
-
 theorem lorentzReflection_of_orthogonal {u v : Minkowski n} (hu : lorentzForm u u ≠ 0)
     (hv : lorentzForm v u = 0) : lorentzReflection hu v = v := by
   rw [lorentzReflection_apply, hv, mul_zero, zero_div, zero_smul, sub_zero]

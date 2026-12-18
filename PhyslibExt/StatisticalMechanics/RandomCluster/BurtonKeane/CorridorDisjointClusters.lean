@@ -104,43 +104,36 @@ def bc3_CrossDisjoint (ω : ConfigSpace (Sym2 (Site d)))
 
 /-! ## B. Closedness -/
 
-lemma bc3_sameAxis_step_mem (ω : ConfigSpace (Sym2 (Site d))) (a : Fin d) (La : ℕ)
-    {u v : Site d} (hno0 : (0 : Site d) ∉ s(u, v))
-    (hmem : s(u, v) ∈ hrHD_corridorEdges a (La + 1)) :
-    v ∈ bc3_clusterNbhd ω a (La + 1) := by
+/-- Each endpoint `x` of a corridor edge `s(u, v)` along `j` up to `L` that does not contain the
+origin is a corridor cell `q e_j` with `1 ≤ q ≤ L`. -/
+private lemma bc3_corridorEdge_endpoint {j : Fin d} {L : ℕ} {u v x : Site d}
+    (hno0 : (0 : Site d) ∉ s(u, v)) (hmem : s(u, v) ∈ hrHD_corridorEdges j L)
+    (hx : x ∈ s(u, v)) : ∃ q : ℕ, 1 ≤ q ∧ q ≤ L ∧ x = hrHD_rayPt j (q : ℤ) := by
   obtain ⟨p, hp, hpe⟩ := bc3_corridorEdge_structure hmem
   have hp1 : 1 ≤ p := by
     by_contra hlt
     have hp0 : p = 0 := by omega
     subst hp0
     apply hno0; rw [hpe]; simp only [Nat.cast_zero, hrHD_rayPt_zero]; exact Sym2.mem_mk_left _ _
-  have hvmem : v ∈ s(hrHD_rayPt a (p : ℤ), hrHD_rayPt a ((p : ℤ) + 1)) := by
-    rw [← hpe]; exact Sym2.mem_mk_right _ _
-  rw [Sym2.mem_iff] at hvmem
-  rcases hvmem with rfl | rfl
-  · exact bc3_rayPt_mem_clusterNbhd hp1 (by omega)
-  · have h : hrHD_rayPt a ((p : ℤ) + 1) = hrHD_rayPt a ((p + 1 : ℕ) : ℤ) := by push_cast; ring
-    rw [h]; exact bc3_rayPt_mem_clusterNbhd (by omega) (by omega)
+  rw [hpe, Sym2.mem_iff] at hx
+  rcases hx with rfl | rfl
+  · exact ⟨p, hp1, hp.le, rfl⟩
+  · exact ⟨p + 1, by omega, hp, by push_cast; rfl⟩
+
+lemma bc3_sameAxis_step_mem (ω : ConfigSpace (Sym2 (Site d))) (a : Fin d) (La : ℕ)
+    {u v : Site d} (hno0 : (0 : Site d) ∉ s(u, v))
+    (hmem : s(u, v) ∈ hrHD_corridorEdges a (La + 1)) :
+    v ∈ bc3_clusterNbhd ω a (La + 1) := by
+  obtain ⟨q, hq1, hqL, rfl⟩ := bc3_corridorEdge_endpoint hno0 hmem (Sym2.mem_mk_right u v)
+  exact bc3_rayPt_mem_clusterNbhd hq1 hqL
 
 lemma bc3_crossAxis_step_absurd (ω : ConfigSpace (Sym2 (Site d))) (a c : Fin d) (La Lc : ℕ)
     (hcross : bc3_CrossDisjoint ω a c (La + 1) (Lc + 1))
     {u v : Site d} (hno0 : (0 : Site d) ∉ s(u, v))
     (hu : u ∈ bc3_clusterNbhd ω a (La + 1))
     (hmem : s(u, v) ∈ hrHD_corridorEdges c (Lc + 1)) : False := by
-  obtain ⟨p, hp, hpe⟩ := bc3_corridorEdge_structure hmem
-  have hp1 : 1 ≤ p := by
-    by_contra hlt
-    have hp0 : p = 0 := by omega
-    subst hp0
-    apply hno0; rw [hpe]; simp only [Nat.cast_zero, hrHD_rayPt_zero]; exact Sym2.mem_mk_left _ _
-  have humem : u ∈ s(hrHD_rayPt c (p : ℤ), hrHD_rayPt c ((p : ℤ) + 1)) := by
-    rw [← hpe]; exact Sym2.mem_mk_left _ _
-  rw [Sym2.mem_iff] at humem
-  rcases humem with rfl | rfl
-  · exact hcross p hp1 (by omega) hu
-  · have h : hrHD_rayPt c ((p : ℤ) + 1) = hrHD_rayPt c ((p + 1 : ℕ) : ℤ) := by push_cast; ring
-    rw [h] at hu
-    exact hcross (p + 1) (by omega) (by omega) hu
+  obtain ⟨q, hq1, hqL, rfl⟩ := bc3_corridorEdge_endpoint hno0 hmem (Sym2.mem_mk_left u v)
+  exact hcross q hq1 hqL hu
 
 lemma bc3_clusterNbhd_adjClosed_gen (ω : ConfigSpace (Sym2 (Site d)))
     (a c₁ c₂ : Fin d) (La Lc₁ Lc₂ : ℕ)

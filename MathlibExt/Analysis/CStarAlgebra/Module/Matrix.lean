@@ -108,7 +108,7 @@ def rightMatrixCLM (M : CStarMatrix ι κ B) :
           exact norm_mul_le _ _
         _ ≤ ∑ i, ∑ j, ‖M i j‖ * ‖x‖ := by
           gcongr
-          exact CStarModule.Right.finite_norm_apply_le_norm x _
+          exact WithCStarModule.norm_apply_le_norm x _
         _ = (∑ i, ∑ j, ‖M i j‖) * ‖x‖ := by
           simp only [Finset.sum_mul]
 
