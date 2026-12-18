@@ -34,8 +34,8 @@ give vanishing regret: against alternating losses on two actions, optimistic Hed
 linearly (`rvu_optimisticFTRL_optimisticHedge`).
 
 The optimistic Hedge iterates are given by their update rule. The construction
-`MathlibExt.GameTheory.OptimisticHedge.optimisticHedge` of the repeated game is a wanted
-definition, which the proved libraries do not import.
+`MathlibExt.GameTheory.OptimisticHedge.optimisticHedge` of the repeated game is defined in
+`MathlibExt.GameTheory.OptimisticHedgeSmoothness`.
 
 ## Main results
 
