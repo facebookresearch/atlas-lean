@@ -1,6 +1,6 @@
 # Completeness undecidability
 
-Holliday and Litak use the fusion method of Thomason and Kracht–Wolter to study whether modal logics are complete for Boolean algebras with completely additive operators. The related [undecidability of Kripke completeness](../kripke-completeness-of-finitely-axiomatized.md) concerns a different semantics: Kripke frames correspond to complex algebras that are lattice-complete and atomic as well as completely additive.
+Holliday and Litak use the fusion method of Thomason and Kracht–Wolter to study whether modal logics are complete for Boolean algebras with completely additive operators. The related [undecidability of Kripke completeness](../kripke-completeness-undecidability/README.md) concerns a different semantics: Kripke frames correspond to complex algebras that are lattice-complete and atomic as well as completely additive.
 
 ## Normal logics and fusions
 
