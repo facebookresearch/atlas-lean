@@ -17,6 +17,8 @@
 - [Dehalfication of past-half LTL formulas](dehalfication.md)
 - [Dehalfication preserves satisfaction at even positions of strongly shadowy words](dehalfication-soundness.md)
 - [Decorating letter-transfer models preserves strong shadowiness](transfer-decoration-preserves-strong-shadowiness.md)
+- [Decorating state-continuity models preserves strong shadowiness](state-continuity-decoration-preserves-strong-shadowiness.md)
+- [Decorating first-counter zero-test models preserves strong shadowiness](counter-zero-test-decoration-preserves-strong-shadowiness.md)
 - [Minsky machine reachability reduces to satisfiability of LTL with past half](minsky-reachability-reduction-to-ltl-half.md)
 
 ## Sources

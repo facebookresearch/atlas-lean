@@ -16,7 +16,13 @@
 
 ## Remarks
 
-The source's claims beyond the statement above. Bednarczyk and Michaliszyn show in Section 7 (FoSSaCS 2021, pp. 96–97; Section 5 of arXiv:2007.01233v4) that restricting temporal operators or how percentage operators combine with negation and $\mathbf{G}$ restores decidability: satisfiability and model checking for $\mathrm{LTL}_{\mathbf{X},\mathbf{MFL},\mathbf{PM}}$ are NP-complete (Theorem 4, p. 96; Theorem 5.1 of arXiv:2007.01233v4), and satisfiability and model checking for $\mathrm{LTL}^{\%}$ (full LTL combined with non-nested positive percentage constraints $\mathbf{P}_{\bowtie k\%}\psi$ inside $\mathbf{F}$, without negation or enclosing $\mathbf{G}$) are decidable (Theorem 5, pp. 96–97; Theorem 5.2 and Corollary 5.3 of arXiv:2007.01233v4), with a NEXPTIME upper bound and a conjectured PSPACE-completeness (p. 97).
+The source's claims beyond the statement above. Bednarczyk and Michaliszyn show in Section 7 (FoSSaCS 2021, pp. 96–97; Section 5 of arXiv:2007.01233v4) that restricting temporal operators or the syntactic placement of percentage operators restores decidability: satisfiability and model checking for $\mathrm{LTL}_{\mathbf{X},\mathbf{MFL},\mathbf{PM}}$ are NP-complete (Theorem 4, p. 96; Theorem 5.1 of arXiv:2007.01233v4), and satisfiability and model checking for $\mathrm{LTL}^{\%}$ are decidable (Theorem 5, pp. 96–97; Theorem 5.2 and Corollary 5.3 of arXiv:2007.01233v4), with a NEXPTIME upper bound and a conjectured PSPACE-completeness (p. 97). Here $\mathrm{LTL}^{\%}$ is defined by the grammar
+
+$$
+\varphi, \varphi' ::= \psi_{\mathrm{LTL}} \mid \varphi \vee \varphi' \mid \varphi \wedge \varphi' \mid \mathbf{F}(\psi_{\mathrm{LTL}} \wedge \mathbf{P}_{\bowtie k\%}\psi'_{\mathrm{LTL}}),
+$$
+
+where $\psi_{\mathrm{LTL}}, \psi'_{\mathrm{LTL}}$ are pure (full) LTL formulas, $\bowtie \in \{\le, <, =, >, \ge\}$, $k \in \mathbb{N}$, and $w, i \models \mathbf{P}_{\bowtie k\%}\psi$ iff $|\{j < i : w, j \models \psi\}| \bowtie \frac{k}{100}i$ (p. 96). Thus $\mathrm{LTL}^{\%}$ permits only positive Boolean combinations of pure LTL formulas and blocks $\mathbf{F}(\psi_{\mathrm{LTL}} \wedge \mathbf{P}_{\bowtie k\%}\psi'_{\mathrm{LTL}})$, forbidding negation, nesting, or outer temporal operators (such as $\mathbf{X}$ or $\mathbf{G}$) above percentage constraints.
 
 ## Sources
 
