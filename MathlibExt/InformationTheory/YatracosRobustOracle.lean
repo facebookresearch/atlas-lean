@@ -18,10 +18,11 @@ open Finset
 /-- **Yatracos selection tolerates model misspecification.**
 Let a nonempty finite dictionary of laws on a finite alphabet be given. For each ordered pair
 of candidates compare their masses on the set where the first candidate's density is at least
-the second's. Write $d$ for the maximum absolute mass discrepancy on these sets. Given an
-empirical law $e$, select a candidate minimizing $d(\cdot,e)$. Against any true law $p$, even
-outside the dictionary, its total variation error is at most $2d(p,e)$ plus three times the
-TV error of any dictionary candidate. Here TV is half the sum of absolute mass differences.
+the second's. Write $d$ for the maximum absolute mass discrepancy on these sets. On pairs of
+dictionary candidates, $d$ equals total variation. Given an empirical law $e$, a candidate
+minimizing $d(\cdot,e)$ exists. Against any true law $p$, even outside the dictionary, every
+such minimizer has total variation error at most $2d(p,e)$ plus three times the TV error of
+any dictionary candidate. Here TV is half the sum of absolute mass differences.
 The algebraic inequality also holds for signed candidates and targets of total mass one, and
 the observed mass vector need not itself be normalized.
 
@@ -36,8 +37,8 @@ public theorem yatracos_robust_oracle {X J : Type*} [Fintype X] [Fintype J] [Non
     let tv := fun (a b : X → ℝ) => (∑ x, |a x-b x|)/2
     let delta := fun (a b : X → ℝ) => (univ : Finset (J × J)).sup' univ_nonempty
       (fun ij => |∑ x, if Q ij.2 x ≤ Q ij.1 x then a x-b x else 0|)
-    (∀ i j, delta (Q i) (Q j) = tv (Q i) (Q j)) ∧ ∃ i,
-      (∀ j, delta (Q i) e ≤ delta (Q j) e) ∧
+    (∀ i j, delta (Q i) (Q j) = tv (Q i) (Q j)) ∧ (∃ i, ∀ j, delta (Q i) e ≤ delta (Q j) e) ∧
+      ∀ i, (∀ j, delta (Q i) e ≤ delta (Q j) e) →
       ∀ p : X → ℝ, ∑ x, p x = 1 → ∀ j, tv (Q i) p ≤ 2*delta p e + 3*tv (Q j) p := by
   classical
   intro tv delta
@@ -75,14 +76,15 @@ public theorem yatracos_robust_oracle {X J : Type*} [Fintype X] [Fintype J] [Non
       · rw [ite_eq_right z,abs_of_nonpos (sub_nonpos.mpr (le_of_not_ge z))]; ring
     simp_rw [t]; rw [sum_sub_distrib,← mul_sum,sum_sub_distrib,qn,qn]
     linarith [le_abs_self (∑ x, if Q j x ≤ Q i x then Q i x-Q j x else 0)]
-  refine ⟨witness,?_⟩
-  obtain ⟨i,_,imin⟩ := exists_min_image univ (fun j => delta (Q j) e) univ_nonempty
-  refine ⟨i,fun j => imin j (mem_univ _),?_⟩; intro p pn j
+  refine ⟨witness,?_,?_⟩
+  · obtain ⟨i,_,imin⟩ := exists_min_image univ (fun j => delta (Q j) e) univ_nonempty
+    exact ⟨i,fun j => imin j (mem_univ _)⟩
+  intro i imin p pn j
   have bound := sum_le_sum (s := univ) fun x _ => abs_sub_le (Q i x) (Q j x) (p x)
   rw [sum_add_distrib] at bound
   have t : tv (Q i) p ≤ tv (Q i) (Q j)+tv (Q j) p := by dsimp [tv]; linarith
   rw [← witness] at t; have a := tri (Q i) e (Q j); rw [sym e (Q j)] at a
   have b := tri (Q j) p e; have c := de (Q j) p ((qn j).trans pn.symm)
-  linarith [imin j (mem_univ _)]
+  linarith [imin j]
 
 end InformationTheory
