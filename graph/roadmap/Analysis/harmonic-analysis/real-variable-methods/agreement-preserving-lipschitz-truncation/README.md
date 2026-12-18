@@ -9,3 +9,4 @@ These pages cover Lipschitz approximations of Sobolev functions that preserve va
 - [Partition cancellation in a two-point Whitney difference](partition-cancellation-in-a-two-point-whitney-difference.md)
 - [Concentric ball averages at a Lebesgue point](concentric-ball-averages-at-a-lebesgue-point.md)
 - [Centered sharp maximal bound by the gradient maximal function](centered-sharp-maximal-bound-by-the-gradient-maximal-function.md)
+- [Weak-gradient bound for bounded Lipschitz functions](weak-gradient-bound-for-lipschitz-functions.md)
