@@ -199,53 +199,37 @@ lemma PeriodicPlaneEmbedding.exists_translatedFamily_rightBoundaryExhaustion_mea
           (P.shift (shift i) '' (S : Set V))
           (E.rectRightBoundaryVertices
             (-(r + radius)) (-r) (-(radius : Real)) radius)) := by
-  have huniqueNeg :
-      mu {omega | P.axisNeg.HasUniqueInfiniteCluster omega} = 1 := by
-    exact hunique
-  let shiftNeg : ι → Site 2 := fun i => -(shift i)
+  have hshiftNeg (s : Site 2) : P.axisNeg.shift (-s) = P.shift s := by
+    simp [PeriodicGraph.axisNeg]
   have hinsideNeg (i : ι) :
-      P.axisNeg.shift (shiftNeg i) '' (S : Set V) ⊆
+      P.axisNeg.shift (-(shift i)) '' (S : Set V) ⊆
         E.axisNeg.rightHalfPlaneVertices r := by
+    rw [hshiftNeg]
     intro x hx
-    have hx' : x ∈ P.shift (shift i) '' (S : Set V) := by
-      simpa [shiftNeg, PeriodicGraph.axisNeg] using hx
-    have hcoord := hinside i hx'
+    have hcoord := hinside i hx
     change E.vertexCoord x 0 ≤ -r at hcoord
     change r ≤ E.axisNeg.vertexCoord x 0
     rw [E.axisNeg_vertexCoord]
     linarith
   obtain ⟨radius, hradius⟩ :=
     E.axisNeg.exists_translatedFamily_leftBoundaryExhaustion_measureReal_gt
-      mu hFKG (P.axisNeg_isTranslationInvariant mu hTI) huniqueNeg
-      r S shiftNeg hinsideNeg hepsilon
-  refine ⟨radius, ?_⟩
-  intro i
-  have hhit : P.axisNeg.setHitsInfinite (S : Set V) =
-      P.setHitsInfinite (S : Set V) := rfl
+      mu hFKG (P.axisNeg_isTranslationInvariant mu hTI) hunique
+      r S (fun i => -(shift i)) hinsideNeg hepsilon
+  refine ⟨radius, fun i => ?_⟩
   obtain ⟨hsub, hprob⟩ := hradius i
-  constructor
-  · intro x hx
-    have hx' : x ∈ P.axisNeg.shift (shiftNeg i) '' (S : Set V) := by
-      simpa [shiftNeg, PeriodicGraph.axisNeg] using hx
-    have hmem := hsub hx'
-    change x ∈ E.axisNeg.rectVertices r (r + radius)
-      (-(radius : Real)) radius at hmem
-    rw [E.axisNeg_rectVertices] at hmem
-    simpa only [neg_neg] using hmem
-  · have hshiftSet :
-        P.axisNeg.shift (shiftNeg i) '' (S : Set V) =
-          P.shift (shift i) '' (S : Set V) := by
-      ext x
-      simp [shiftNeg, PeriodicGraph.axisNeg]
-    change (mu.real (P.axisNeg.setHitsInfinite (S : Set V))) ^ 2 - epsilon <
-      mu.real (E.axisNeg.rectSideConnectionEvent r (r + radius)
-        (-(radius : Real)) radius
-        (P.axisNeg.shift (shiftNeg i) '' (S : Set V))
-        (E.axisNeg.rectLeftBoundaryVertices r (r + radius)
-          (-(radius : Real)) radius)) at hprob
-    rw [hhit, hshiftSet] at hprob
-    rw [E.axisNeg_leftBoundaryEvent] at hprob
-    simpa only [neg_neg] using hprob
+  rw [hshiftNeg, PeriodicPlaneEmbedding.leftBoundaryExhaustionVertices,
+    E.axisNeg_rectVertices] at hsub
+  rw [hshiftNeg, PeriodicPlaneEmbedding.leftBoundaryExhaustionEvent,
+    E.axisNeg_leftBoundaryEvent] at hprob
+  simp only [neg_neg] at hsub hprob
+  exact ⟨hsub, hprob⟩
+
+omit [Countable V] in
+/-- Shifting the axis-swapped graph by the swapped site `siteAxisSwap s` is the same as shifting
+the original graph by `s`. -/
+private lemma PeriodicGraph.axisSwap_shift_siteAxisSwap (s : Site 2) :
+    P.axisSwap.shift (siteAxisSwap s) = P.shift s := by
+  simp [PeriodicGraph.axisSwap, siteAxisSwap_swap]
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
@@ -272,51 +256,24 @@ lemma PeriodicPlaneEmbedding.exists_translatedFamily_bottomBoundaryExhaustion_me
           (P.shift (shift i) '' (S : Set V))
           (E.rectBottomBoundaryVertices
             (-(radius : Real)) radius r (r + radius))) := by
-  have huniqueSwap :
-      mu {omega | P.axisSwap.HasUniqueInfiniteCluster omega} = 1 := by
-    exact hunique
-  let shiftSwap : ι → Site 2 := fun i => siteAxisSwap (shift i)
   have hinsideSwap (i : ι) :
-      P.axisSwap.shift (shiftSwap i) '' (S : Set V) ⊆
+      P.axisSwap.shift (siteAxisSwap (shift i)) '' (S : Set V) ⊆
         E.axisSwap.rightHalfPlaneVertices r := by
+    rw [PeriodicGraph.axisSwap_shift_siteAxisSwap]
     intro x hx
-    have hx' : x ∈ P.shift (shift i) '' (S : Set V) := by
-      simpa [shiftSwap, PeriodicGraph.axisSwap, siteAxisSwap_swap] using hx
-    have hcoord := hinside i hx'
     change r ≤ E.axisSwap.vertexCoord x 0
-    simpa using hcoord
+    simpa using hinside i hx
   obtain ⟨radius, hradius⟩ :=
     E.axisSwap.exists_translatedFamily_leftBoundaryExhaustion_measureReal_gt
-      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) huniqueSwap
-      r S shiftSwap hinsideSwap hepsilon
-  refine ⟨radius, ?_⟩
-  intro i
-  have hhit : P.axisSwap.setHitsInfinite (S : Set V) =
-      P.setHitsInfinite (S : Set V) := rfl
+      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) hunique
+      r S (fun i => siteAxisSwap (shift i)) hinsideSwap hepsilon
+  refine ⟨radius, fun i => ?_⟩
   obtain ⟨hsub, hprob⟩ := hradius i
-  constructor
-  · intro x hx
-    have hx' : x ∈ P.axisSwap.shift (shiftSwap i) '' (S : Set V) := by
-      simpa [shiftSwap, PeriodicGraph.axisSwap, siteAxisSwap_swap] using hx
-    have hmem := hsub hx'
-    change x ∈ E.axisSwap.rectVertices r (r + radius)
-      (-(radius : Real)) radius at hmem
-    rw [E.axisSwap_rectVertices] at hmem
-    exact hmem
-  · have hshiftSet :
-        P.axisSwap.shift (shiftSwap i) '' (S : Set V) =
-          P.shift (shift i) '' (S : Set V) := by
-      ext x
-      simp [shiftSwap, PeriodicGraph.axisSwap, siteAxisSwap_swap]
-    change (mu.real (P.axisSwap.setHitsInfinite (S : Set V))) ^ 2 - epsilon <
-      mu.real (E.axisSwap.rectSideConnectionEvent r (r + radius)
-        (-(radius : Real)) radius
-        (P.axisSwap.shift (shiftSwap i) '' (S : Set V))
-        (E.axisSwap.rectLeftBoundaryVertices r (r + radius)
-          (-(radius : Real)) radius)) at hprob
-    rw [hhit, hshiftSet] at hprob
-    rw [E.axisSwap_leftBoundaryEvent] at hprob
-    exact hprob
+  rw [PeriodicGraph.axisSwap_shift_siteAxisSwap,
+    PeriodicPlaneEmbedding.leftBoundaryExhaustionVertices, E.axisSwap_rectVertices] at hsub
+  rw [PeriodicGraph.axisSwap_shift_siteAxisSwap,
+    PeriodicPlaneEmbedding.leftBoundaryExhaustionEvent, E.axisSwap_leftBoundaryEvent] at hprob
+  exact ⟨hsub, hprob⟩
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
 set_option linter.unusedDecidableInType false in
@@ -344,51 +301,35 @@ lemma PeriodicPlaneEmbedding.exists_translatedFamily_topBoundaryExhaustion_measu
           (P.shift (shift i) '' (S : Set V))
           (E.rectTopBoundaryVertices
             (-(radius : Real)) radius (-(r + radius)) (-r))) := by
-  have huniqueSwap :
-      mu {omega | P.axisSwap.HasUniqueInfiniteCluster omega} = 1 := by
-    exact hunique
-  let shiftSwap : ι → Site 2 := fun i => siteAxisSwap (shift i)
   have hinsideSwap (i : ι) :
-      P.axisSwap.shift (shiftSwap i) '' (S : Set V) ⊆
+      P.axisSwap.shift (siteAxisSwap (shift i)) '' (S : Set V) ⊆
         {v | E.axisSwap.vertexCoord v 0 ≤ -r} := by
+    rw [PeriodicGraph.axisSwap_shift_siteAxisSwap]
     intro x hx
-    have hx' : x ∈ P.shift (shift i) '' (S : Set V) := by
-      simpa [shiftSwap, PeriodicGraph.axisSwap, siteAxisSwap_swap] using hx
-    have hcoord := hinside i hx'
     change E.axisSwap.vertexCoord x 0 ≤ -r
-    simpa using hcoord
+    simpa using hinside i hx
   obtain ⟨radius, hradius⟩ :=
     E.axisSwap.exists_translatedFamily_rightBoundaryExhaustion_measureReal_gt
-      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) huniqueSwap
-      r S shiftSwap hinsideSwap hepsilon
-  refine ⟨radius, ?_⟩
-  intro i
-  have hhit : P.axisSwap.setHitsInfinite (S : Set V) =
-      P.setHitsInfinite (S : Set V) := rfl
+      mu hFKG (P.axisSwap_isTranslationInvariant mu hTI) hunique
+      r S (fun i => siteAxisSwap (shift i)) hinsideSwap hepsilon
+  refine ⟨radius, fun i => ?_⟩
   obtain ⟨hsub, hprob⟩ := hradius i
-  constructor
-  · intro x hx
-    have hx' : x ∈ P.axisSwap.shift (shiftSwap i) '' (S : Set V) := by
-      simpa [shiftSwap, PeriodicGraph.axisSwap, siteAxisSwap_swap] using hx
-    have hmem := hsub hx'
-    rw [E.axisSwap_rectVertices] at hmem
-    exact hmem
-  · have hshiftSet :
-        P.axisSwap.shift (shiftSwap i) '' (S : Set V) =
-          P.shift (shift i) '' (S : Set V) := by
-      ext x
-      simp [shiftSwap, PeriodicGraph.axisSwap, siteAxisSwap_swap]
-    change (mu.real (P.axisSwap.setHitsInfinite (S : Set V))) ^ 2 - epsilon <
-      mu.real (E.axisSwap.rectSideConnectionEvent
-        (-(r + radius)) (-r) (-(radius : Real)) radius
-        (P.axisSwap.shift (shiftSwap i) '' (S : Set V))
-        (E.axisSwap.rectRightBoundaryVertices
-          (-(r + radius)) (-r) (-(radius : Real)) radius)) at hprob
-    rw [hhit, hshiftSet] at hprob
-    rw [E.axisSwap_rightBoundaryEvent] at hprob
-    exact hprob
+  rw [PeriodicGraph.axisSwap_shift_siteAxisSwap, E.axisSwap_rectVertices] at hsub
+  rw [PeriodicGraph.axisSwap_shift_siteAxisSwap, E.axisSwap_rightBoundaryEvent] at hprob
+  exact ⟨hsub, hprob⟩
 
 /-! ## B. Moving a side connection to the common square -/
+
+omit [Countable V] in
+/-- If `S ⊆ E.rectVertices a b c d` and `a' ≤ a + z₀`, `b + z₀ ≤ b'`, `c' ≤ c + z₁`, and
+`d + z₁ ≤ d'`, then `P.shift z '' S ⊆ E.rectVertices a' b' c' d'`. -/
+private lemma PeriodicPlaneEmbedding.shift_image_subset_rectVertices
+    (E : PeriodicPlaneEmbedding P) (z : Site 2) {S : Set V}
+    {a b c d a' b' c' d' : Real} (hS : S ⊆ E.rectVertices a b c d)
+    (ha : a' ≤ a + z 0) (hb : b + z 0 ≤ b') (hc : c' ≤ c + z 1) (hd : d + z 1 ≤ d') :
+    P.shift z '' S ⊆ E.rectVertices a' b' c' d' := by
+  rintro _ ⟨x, hx, rfl⟩
+  exact E.rectVertices_mono ha hb hc hd ((E.shift_mem_rectVertices z a b c d x).2 (hS hx))
 
 /-- Translation invariance: a set joined to the left side of `[0, R] × [-R, R]` with probability `>
 p` is moved by `-M` horizontally into the common square `[-M, M]²`, `M ≥ R`, and is still joined to
@@ -414,13 +355,8 @@ lemma PeriodicPlaneEmbedding.leftBoundaryExhaustion_to_commonSquare
   have hz0 : (z 0 : Real) = -(M : Real) := by simp [z]
   have hz1 : (z 1 : Real) = 0 := by simp [z]
   constructor
-  · rintro _ ⟨x, hx, rfl⟩
-    have hx' := (E.shift_mem_rectVertices z 0 radius
-      (-(radius : Real)) radius x).2 (hS hx)
-    rw [hz0, hz1] at hx'
-    norm_num at hx'
-    exact E.rectVertices_mono (le_refl (-(M : Real))) (by linarith)
-      (by linarith) (by linarith) hx'
+  · exact E.shift_image_subset_rectVertices z hS (by linarith) (by linarith)
+      (by linarith) (by linarith)
   · have htranslate := E.rectLeftConnection_translate_measureReal_eq
       mu hTI z 0 radius (-(radius : Real)) radius S
     rw [hz0, hz1] at htranslate
@@ -467,13 +403,8 @@ lemma PeriodicPlaneEmbedding.rightBoundaryExhaustion_to_commonSquare
   have hz0 : (z 0 : Real) = M := by simp [z]
   have hz1 : (z 1 : Real) = 0 := by simp [z]
   constructor
-  · rintro _ ⟨x, hx, rfl⟩
-    have hx' := (E.shift_mem_rectVertices z (-(radius : Real)) 0
-      (-(radius : Real)) radius x).2 (hS hx)
-    rw [hz0, hz1] at hx'
-    norm_num at hx'
-    exact E.rectVertices_mono (by linarith) (le_refl (M : Real))
-      (by linarith) (by linarith) hx'
+  · exact E.shift_image_subset_rectVertices z hS (by linarith) (by linarith)
+      (by linarith) (by linarith)
   · have htranslate := E.rectRightConnection_translate_measureReal_eq
       mu hTI z (-(radius : Real)) 0 (-(radius : Real)) radius S
     rw [hz0, hz1] at htranslate
@@ -518,13 +449,8 @@ lemma PeriodicPlaneEmbedding.bottomBoundaryExhaustion_to_commonSquare
   have hz0 : (z 0 : Real) = 0 := by simp [z]
   have hz1 : (z 1 : Real) = -(M : Real) := by simp [z]
   constructor
-  · rintro _ ⟨x, hx, rfl⟩
-    have hx' := (E.shift_mem_rectVertices z (-(radius : Real)) radius
-      0 radius x).2 (hS hx)
-    rw [hz0, hz1] at hx'
-    norm_num at hx'
-    exact E.rectVertices_mono (by linarith) (by linarith)
-      (le_refl (-(M : Real))) (by linarith) hx'
+  · exact E.shift_image_subset_rectVertices z hS (by linarith) (by linarith)
+      (by linarith) (by linarith)
   · have htranslate := E.rectBottomConnection_translate_measureReal_eq
       mu hTI z (-(radius : Real)) radius 0 radius S
     rw [hz0, hz1] at htranslate
@@ -570,13 +496,8 @@ lemma PeriodicPlaneEmbedding.topBoundaryExhaustion_to_commonSquare
   have hz0 : (z 0 : Real) = 0 := by simp [z]
   have hz1 : (z 1 : Real) = M := by simp [z]
   constructor
-  · rintro _ ⟨x, hx, rfl⟩
-    have hx' := (E.shift_mem_rectVertices z (-(radius : Real)) radius
-      (-(radius : Real)) 0 x).2 (hS hx)
-    rw [hz0, hz1] at hx'
-    norm_num at hx'
-    exact E.rectVertices_mono (by linarith) (by linarith)
-      (by linarith) (le_refl (M : Real)) hx'
+  · exact E.shift_image_subset_rectVertices z hS (by linarith) (by linarith)
+      (by linarith) (by linarith)
   · have htranslate := E.rectTopConnection_translate_measureReal_eq
       mu hTI z (-(radius : Real)) radius (-(radius : Real)) 0 S
     rw [hz0, hz1] at htranslate
