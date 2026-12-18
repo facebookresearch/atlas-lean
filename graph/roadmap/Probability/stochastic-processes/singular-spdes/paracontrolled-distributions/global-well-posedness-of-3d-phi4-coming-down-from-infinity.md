@@ -1,36 +1,42 @@
 # Global well-posedness and coming down from infinity for 3D $\Phi^4_3$
 
-Despite the two diverging mass renormalizations in 3D $\Phi^4_3$, the defocusing cubic nonlinearity controls the paracontrolled remainder globally in time and forces solutions to come down from infinity uniformly over arbitrary initial data.
+The renormalized dynamic $\Phi^4_3$ equation on the three-dimensional torus has an almost-sure global paracontrolled solution, unique in the local solution class, and its norm at every positive time is bounded uniformly over all deterministic initial conditions.
 
-Let $\kappa > 0$ be sufficiently small, let $\phi_0 \in \mathcal{C}^{-1/2 - \kappa}(\mathbb{T}^3)$ be any deterministic initial datum, and let $\phi = Z - Z^{(3)} + u$, where $(\partial_t - \Delta) Z^{(3)} = Z^{:\!3\!:}$, be the maximal Catellier–Chouk paracontrolled solution of the renormalized 3D $\Phi^4_3$ equation on $\mathbb{T}^3$.
-
-**Theorem (Mourrat–Weber global well-posedness and coming down from infinity for $\Phi^4_3$).**
-
-1. *(Global existence.)* Almost surely, the maximal existence time satisfies $T^* = +\infty$, so the paracontrolled solution $\phi$ exists uniquely on $[0, \infty)$ for every initial condition $\phi_0 \in \mathcal{C}^{-1/2 - \kappa}(\mathbb{T}^3)$.
-2. *(Coming down from infinity.)* For every $t_0 > 0$ and every $T > t_0$, there exists a finite random constant $C(t_0, T, \kappa, \mathbb{Z})$ measurable with respect to the enhanced 3D noise $\mathbb{Z}$ and **independent of the initial condition $\phi_0$** such that
+Fix $m\in\mathbb{R}$ and a sufficiently small $\kappa>0$, and write $\mathcal C^\alpha:=B^\alpha_{\infty,\infty}(\mathbb T^3)$. For a smooth approximation $\xi_\delta$ of space-time white noise, set $C_\delta^{(i)}:=c_i^\delta$, where $c_i^\delta$ are the two diverging mass-renormalization constants on the [paracontrolled local well-posedness](paracontrolled-local-well-posedness-of-3d-phi4.md) page, and consider
 
 $$
-\sup_{t \in [t_0, T]} \|u(t)\|_{L^2(\mathbb{T}^3)} + \sup_{t \in [t_0, T]} \|\phi(t)\|_{\mathcal{C}^{-1/2 - \kappa}(\mathbb{T}^3)} \le C(t_0, T, \kappa, \mathbb{Z}).
+(\partial_t-\Delta+1)X_\delta
+=-X_\delta^3+\bigl(m+1+3C_\delta^{(1)}-9C_\delta^{(2)}\bigr)X_\delta+\xi_\delta.
 $$
 
-In particular, the transition semigroup on $\mathcal{C}^{-1/2 - \kappa}(\mathbb{T}^3)$ is tight uniformly in the initial condition, yielding existence of a stationary $\Phi^4_3$ measure on $\mathbb{T}^3$.
+After moving the $+X_\delta$ term to the right, the finite linear coefficient is $m$. Let $X$ be the maximal paracontrolled solution obtained as the limit in probability of these equations, so that
+
+$$
+(\partial_t-\Delta)X=-X^3+mX+\xi.
+$$
+
+Its deterministic initial condition is $X_0\in\mathcal C^{-1/2-\kappa}$, and uniqueness is in the paracontrolled solution class constructed on the local well-posedness page.
+
+**Theorem (Mourrat–Weber global existence and coming down from infinity).** Almost surely, simultaneously for every deterministic $X_0\in\mathcal C^{-1/2-\kappa}$, the maximal existence time is infinite. Moreover, for every $p<\infty$,
+
+$$
+\sup_{s\ge0}\mathbb{E}\left[
+\left(
+\sup_{s<t\le s+1}\ \sup_{X_0\in\mathcal C^{-1/2-\kappa}}
+\sqrt{t\wedge1}\,\|X(t)\|_{\mathcal C^{-1/2-\kappa}}
+\right)^p
+\right]<\infty.
+$$
 
 ## Depends on
 
 - [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](paracontrolled-local-well-posedness-of-3d-phi4.md)
+- [Littlewood–Paley dyadic blocks and Besov–Hölder spaces $B^s_{p,q}$](littlewood-paley-decomposition-and-besov-spaces.md)
 
 ## Proof depends on
 
-- [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](paracontrolled-local-well-posedness-of-3d-phi4.md)
-
-## Expansion
-
-Decompose Mourrat–Weber's global 3D $\Phi^4_3$ a priori estimate into four concrete steps:
-1. **High-frequency / low-frequency localized paracontrolled decomposition:** introduce a frequency cutoff $L$ adapted to the solution size so that $u = u_< + u_\ge$ separates small-norm high-frequency paracontrolled modes from large-amplitude low-frequency modes (Mourrat–Weber 2017, Section 3).
-2. **Energy testing and absorption of the singular $u :\!Z^2\!:$ term:** test the equation for $u^\#$ against $u$ in $L^2(\mathbb{T}^3)$, using the cubic damping $-\int u^4$ and the parabolic gradient $-\int |\nabla u|^2$ together with interpolation and Young's inequality to absorb every stochastic diagram (Sections 4–6).
-3. **Superlinear differential inequality:** deduce $\partial_t \|u(t)\|_{L^2}^2 + c \|u(t)\|_{L^2}^{2 + \theta} \le C(\mathbb{Z})$ (for $\theta > 0$) on intervals where $\|u\|$ is large, giving an initial-data-independent bound at $t = t_0 > 0$ (Section 7).
-4. **Bootstrap to local-well-posedness norm:** combine the $L^2$ a priori bound with local paracontrolled regularity to rule out finite-time blow-up in $\mathcal{C}^{-1/2 - \kappa}(\mathbb{T}^3)$ (Section 8).
+- [Mourrat–Weber a priori theory for dynamic 3D $\Phi^4_3$](mourrat-weber-a-priori-theory-for-dynamic-3d-phi4.md)
 
 ## Sources
 
-- J.-C. Mourrat and H. Weber, *The dynamic $\Phi^4_3$ model comes down from infinity*, Comm. Math. Phys. 356 (2017), 673–753, Theorem 1.1 and Section 7, [Springer](https://doi.org/10.1007/s00220-017-2997-4).
+- J.-C. Mourrat and H. Weber, *The dynamic $\Phi^4_3$ model comes down from infinity*, Comm. Math. Phys. 356 (2017), 673–753, Theorem 1.1 and equation (1.27), [Springer](https://doi.org/10.1007/s00220-017-2997-4).

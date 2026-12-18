@@ -8,3 +8,5 @@
 - [One-sided drift estimate](le-of-drift.md)
 - [Two-sided drift estimate](abs-le-of-drift.md)
 - [Nonvanishing from a divergent reciprocal integral](ne-zero-of-lintegral-one-div-eq-top.md)
+- [Weakly singular convolution Gronwall lemma](weakly-singular-convolution-gronwall-lemma.md)
+- [Superlinear integral decay comparison](superlinear-integral-decay-comparison.md)
