@@ -15,7 +15,8 @@ import CSLibExt.Complexity.NPComplete.MinimumTestSetMemNP
 
 The tests decide an instance whose two tests separate its three elements, the same instance with
 the bound `1`, and a raw instance whose only test writes the number `2` twice, in two different
-ways; they extract the verifier that NP membership provides and run it on these inputs.
+ways. From the verifier that NP membership provides, they derive that it accepts a short
+certificate for the first instance and rejects every short certificate for the other two.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MinimumTestSetMemNP
