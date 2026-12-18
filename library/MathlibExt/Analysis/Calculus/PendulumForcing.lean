@@ -42,9 +42,9 @@ carry the topology of pointwise convergence alongside the norm's.
 ## References
 
 * [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-  pp. 397–398)][hunter2001applied]
+  pp. 397–398) (not read; unverified)][hunter2001applied]
 * [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 5, §5.1, Examples 5.3–5.4,
-  p. 92)][hunter2001applied]
+  p. 92) (not read; unverified)][hunter2001applied]
 -/
 
 @[expose] public section
@@ -61,11 +61,10 @@ $\|u\|_{C^2} = \|u\|_\infty + \|u'\|_\infty + \|u''\|_\infty$, with suprema over
 (`PeriodicC2.norm_eq_supNormOn`).
 
 Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-p. 397)][hunter2001applied], the space $X$, defined there for $T > 0$. The norm is the
-$C^k$-norm of
-[J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 5, §5.1, Example 5.4,
-p. 92)][hunter2001applied] for $k = 2$, defined there on a compact interval and taken here over
-one period. -/
+p. 397) (not read; unverified)][hunter2001applied] and [J. K. Hunter and B. Nachtergaele,
+*Applied Analysis* (Chapter 5, §5.1, Example 5.4, p. 92) (not read; unverified)][hunter2001applied].
+Here the space is defined for every real $T$, and its norm, for $T > 0$, is the $C^2$-norm taken
+over one period. -/
 structure PeriodicC2 (T : ℝ) where
   /-- The underlying real function. -/
   toFun : ℝ → ℝ
@@ -79,11 +78,10 @@ $\mathbb{R}$ with $u(t + T) = u(t)$ for every $t$. For $T > 0$ they carry the su
 which is the supremum over one period (`PeriodicContinuous.norm_eq_supNormOn`).
 
 Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-p. 397)][hunter2001applied], the space $Y$, defined there for $T > 0$. The norm is the
-supremum norm of
-[J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 5, §5.1, Example 5.3,
-p. 92)][hunter2001applied], defined there on a compact interval and taken here over one
-period. -/
+p. 397) (not read; unverified)][hunter2001applied] and [J. K. Hunter and B. Nachtergaele,
+*Applied Analysis* (Chapter 5, §5.1, Example 5.3, p. 92) (not read; unverified)][hunter2001applied].
+Here the space is defined for every real $T$, and its norm, for $T > 0$, is the supremum norm
+taken over one period. -/
 structure PeriodicContinuous (T : ℝ) where
   /-- The underlying real function. -/
   toFun : ℝ → ℝ
@@ -419,10 +417,11 @@ For $T > 0$ the two spaces carry the norm $\|u\|_{C^2} = \|u\|_\infty + \|u'\|_\
 (`PeriodicC2.norm_eq_supNormOn` and `PeriodicContinuous.norm_eq_supNormOn`).
 
 Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-pp. 397–398, (13.31))][hunter2001applied], where, for $T > 0$, $f(u) = \ddot u + \sin u$ maps
-$X$ to $Y$. The source states no norm on $X$ there and uses $\|h\|_\infty$ on $Y$; the norms here
-are its $C^2$-norm and supremum norm of [J. K. Hunter and B. Nachtergaele, *Applied Analysis*
-(Chapter 5, §5.1, Examples 5.3–5.4, p. 92)][hunter2001applied], taken over one period. -/
+pp. 397–398, (13.31)) (not read; unverified)][hunter2001applied] and [J. K. Hunter and
+B. Nachtergaele, *Applied Analysis* (Chapter 5, §5.1, Examples 5.3–5.4, p. 92)
+(not read; unverified)][hunter2001applied]. Here the map is defined for every real $T$; for
+$T > 0$ the norms of the two spaces are the $C^2$-norm and the supremum norm, taken over one
+period. -/
 noncomputable def pendulumForcing {T : ℝ} (u : PeriodicC2 T) : PeriodicContinuous T :=
   ⟨fun t => deriv (deriv u) t + Real.sin (u t),
     (ContDiff.continuous_deriv u.contDiff_deriv le_rfl).add
