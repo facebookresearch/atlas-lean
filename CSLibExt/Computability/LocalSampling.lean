@@ -171,7 +171,8 @@ private abbrev identityTM : Turing.FinTM2 where
   Γk₀Fin := inferInstanceAs (Fintype Bool)
 
 -- The input stack is also the address stack; label `1` reads the seed bit at the address it
--- holds into the state and continues at label `2`.
+-- holds into the state and continues at label `2`. Proofs only unfold the machine, so no code
+-- is generated for it (`noncomputable`).
 private noncomputable abbrev identityMachine : RandomAccessMachine where
   tm := identityTM
   inputAlphabet := Equiv.refl Bool
