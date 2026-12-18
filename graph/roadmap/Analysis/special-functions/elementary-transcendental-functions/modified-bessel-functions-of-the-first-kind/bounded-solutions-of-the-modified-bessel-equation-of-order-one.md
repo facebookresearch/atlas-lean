@@ -1,6 +1,6 @@
 # Solutions of the modified Bessel equation of order one bounded at the origin
 
-Among the solutions of the modified Bessel equation of order one, those that stay bounded at the origin are exactly the multiples of $I_1$.
+A solution of the modified Bessel equation of order one that stays bounded at the origin is a multiple of $I_1$.
 
 Let $k > 0$ and $R > 0$, and let $I_1$ be the modified Bessel function of the first kind of order $1$. If $u \in C^2((0, R]; \mathbb C)$ satisfies
 
