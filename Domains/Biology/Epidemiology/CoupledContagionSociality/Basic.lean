@@ -471,6 +471,24 @@ private theorem log_rareMutantUtility {α c Rm Rr : ℝ} (hc : 0 < c) (hRm : 0 <
     log_mul hRm.ne' ha.ne', log_div one_ne_zero hd2.ne', log_one]
   ring
 
+/-- For `a > 0`, `b ≥ 0`, `c ≥ 0` and `x > 0`, the mutant log-utility
+`x ↦ α (log x + log a - log (1 + x a)) - (1 - α) log (1 + c x b)` has derivative
+`α (1/x - a/(1 + x a)) - (1 - α) c b/(1 + c x b)` at `x`. -/
+private theorem hasDerivAt_mutantLogUtility {α c a b x : ℝ} (ha : 0 < a) (hb : 0 ≤ b) (hc : 0 ≤ c)
+    (hx : 0 < x) :
+    HasDerivAt (fun x => α * (log x + log a - log (1 + x * a)) - (1 - α) * log (1 + c * x * b))
+      (α * (1 / x - a / (1 + x * a)) - (1 - α) * (c * b / (1 + c * x * b))) x := by
+  have hd1 : 0 < 1 + x * a := by positivity
+  have hd2 : 0 < 1 + c * x * b := by positivity
+  have h1 : HasDerivAt (fun x => 1 + x * a) a x := by
+    simpa using ((hasDerivAt_id x).mul_const a).const_add 1
+  have h2 : HasDerivAt (fun x => 1 + c * x * b) (c * b) x := by
+    simpa using (((hasDerivAt_id x).const_mul c).mul_const b).const_add 1
+  have := ((((hasDerivAt_log hx.ne').add_const (log a)).sub (h1.log hd1.ne')).const_mul α).sub
+    ((h2.log hd2.ne').const_mul (1 - α))
+  refine this.congr_deriv ?_
+  simp only [one_div]
+
 -- **The selection gradient.** For `R_r > 1`, the selection gradient is
 -- `(α - (1 - α) (R_r - 1/c)_+) / R_r²`.
 theorem selectionGradient_eq {α c Rr : ℝ} (hc : 0 < c) (hRr : 1 < Rr) :
@@ -484,20 +502,7 @@ theorem selectionGradient_eq {α c Rr : ℝ} (hc : 0 < c) (hRr : 1 < Rr) :
       fun Rm => α * (log Rm + log a - log (1 + Rm * a)) - (1 - α) * log (1 + c * Rm * b) := by
     filter_upwards [lt_mem_nhds hRr0] with Rm hRm
     exact log_rareMutantUtility hc hRm hRr
-  have hd1 : 0 < 1 + Rr * a := by positivity
-  have hd2 : 0 < 1 + c * Rr * b := by positivity
-  have hderiv : HasDerivAt
-      (fun Rm => α * (log Rm + log a - log (1 + Rm * a)) - (1 - α) * log (1 + c * Rm * b))
-      (α * (1 / Rr - a / (1 + Rr * a)) - (1 - α) * (c * b / (1 + c * Rr * b))) Rr := by
-    have h1 : HasDerivAt (fun Rm => 1 + Rm * a) a Rr := by
-      simpa using ((hasDerivAt_id Rr).mul_const a).const_add 1
-    have h2 : HasDerivAt (fun Rm => 1 + c * Rm * b) (c * b) Rr := by
-      have := (((hasDerivAt_id Rr).const_mul c).mul_const b).const_add 1
-      simpa using this
-    have := ((((hasDerivAt_log hRr0.ne').add_const (log a)).sub (h1.log hd1.ne')).const_mul α).sub
-      ((h2.log hd2.ne').const_mul (1 - α))
-    convert this using 1
-    simp only [one_div]
+  have hderiv := hasDerivAt_mutantLogUtility (α := α) ha0 hb0 hc.le hRr0
   rw [selectionGradient, heq.deriv_eq, hderiv.deriv]
   have hRa : 1 + Rr * a = Rr := by rw [ha]; field_simp; ring
   rw [hRa]
@@ -633,19 +638,8 @@ theorem rareMutantUtility_lt {α c Rm : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hc
     positivity
   -- its derivative
   set g' : ℝ → ℝ := fun x => α * (1 / x - a / (1 + x * a)) - (1 - α) * (c * b / (1 + c * x * b))
-    with hg'
-  have hgd : ∀ x, 0 < x → HasDerivAt g (g' x) x := by
-    intro x hx
-    have hd1 : 0 < 1 + x * a := by positivity
-    have hd2 : 0 < 1 + c * x * b := by positivity
-    have h1 : HasDerivAt (fun x => 1 + x * a) a x := by
-      simpa using ((hasDerivAt_id x).mul_const a).const_add 1
-    have h2 : HasDerivAt (fun x => 1 + c * x * b) (c * b) x := by
-      simpa using (((hasDerivAt_id x).const_mul c).mul_const b).const_add 1
-    have := ((((hasDerivAt_log hx.ne').add_const (log a)).sub (h1.log hd1.ne')).const_mul α).sub
-      ((h2.log hd2.ne').const_mul (1 - α))
-    refine this.congr_deriv ?_
-    simp only [hg', one_div]
+  have hgd : ∀ x, 0 < x → HasDerivAt g (g' x) x := fun x hx =>
+    hasDerivAt_mutantLogUtility ha0 hb0.le hc.le hx
   have hsign : ∀ x, 0 < x → (0 < g' x ↔ x < s) ∧ (g' x < 0 ↔ s < x) := by
     intro x hx
     have heq : g' x = (c * s - 1) / (c * s + c - 1) * ((s - x) * (c * (s - 1) * x + s)) /

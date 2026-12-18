@@ -37,7 +37,8 @@ non-congruence) is `eulerProduct_p_dissection`; Lemma 2 (`p`-dissection of `ψ`)
 `one_div_f1_pow_four_eight_twelve_two_dissection`, `f1_sq_two_dissection`,
 `f2_sq_div_f1_dissection`, `f3_div_f1_cube_two_dissection`, `f4_div_f1_dissection` and
 `f9_div_f1_two_dissection`; the remaining (9), (10), (13), (14) are
-`f3_f5_quotients_two_dissection` below.
+`f3_f5_quotients_two_dissection`, proved in
+`MathlibExt.Combinatorics.Enumerative.Partition.RegularCubicOverlinedF3F5QuotientsTwoDissection`.
 -/
 
 open PowerSeries
@@ -47,42 +48,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 local notation "𝔣" => qEulerProduct
-
-/-- **Four 2-dissections of quotients of Euler products.** Write
-$f_k = \prod_{m \ge 1} (1 - q^{km})$ for the Euler products in the ring of integer power series
-in $q$. Then
-$$
-f_3 f_2^2 f_8 f_{12} f_{16} f_{24} f_{48} =
-f_1 \left(f_4 f_6 f_{16}^2 f_{24}^3 + q f_6 f_8^3 f_{12} f_{48}^2\right),
-$$
-$$
-f_1^3 f_4 f_6^2 f_{12} = f_3 \left(f_4^4 f_6^2 - 3 q f_2^2 f_{12}^4\right),
-$$
-$$
-f_5 f_2^3 f_8 f_{20} f_{40} = f_1 \left(f_2 f_8^2 f_{20}^3 + q f_4^3 f_{10} f_{40}^2\right),
-$$
-$$
-f_1 f_4 f_8 f_{10}^3 f_{40} = f_5 \left(f_2 f_8^2 f_{20}^3 - q f_4^3 f_{10} f_{40}^2\right).
-$$
-
-These are the 2-dissections of $f_3 / f_1$, $f_1^3 / f_3$, $f_5 / f_1$ and $f_1 / f_5$ with the
-denominators cleared; for example, the first is
-$f_3 / f_1 = \frac{f_4 f_6 f_{16} f_{24}^2}{f_2^2 f_8 f_{12} f_{48}} +
-q \frac{f_6 f_8^2 f_{48}}{f_2^2 f_{16} f_{24}}$ multiplied by
-$f_1 f_2^2 f_8 f_{12} f_{16} f_{24} f_{48}$.
-
-Source: Pujashree Buragohain and Nipen Saikia, *Some New Congruences for l-Regular Cubic
-Partitions with Odd Parts Overlined*, INTEGERS 24 (2024), Article A101, Lemma 3, eqs. (9),
-(10), (13), (14) (`integers-2024-A101-lem-3`). -/
-public theorem_wanted f3_f5_quotients_two_dissection :
-    𝔣 3 * 𝔣 2 ^ 2 * 𝔣 8 * 𝔣 12 * 𝔣 16 * 𝔣 24 * 𝔣 48 =
-        𝔣 1 * (𝔣 4 * 𝔣 6 * 𝔣 16 ^ 2 * 𝔣 24 ^ 3 + X * 𝔣 6 * 𝔣 8 ^ 3 * 𝔣 12 * 𝔣 48 ^ 2) ∧
-      𝔣 1 ^ 3 * 𝔣 4 * 𝔣 6 ^ 2 * 𝔣 12 =
-        𝔣 3 * (𝔣 4 ^ 4 * 𝔣 6 ^ 2 - 3 * X * 𝔣 2 ^ 2 * 𝔣 12 ^ 4) ∧
-      𝔣 5 * 𝔣 2 ^ 3 * 𝔣 8 * 𝔣 20 * 𝔣 40 =
-        𝔣 1 * (𝔣 2 * 𝔣 8 ^ 2 * 𝔣 20 ^ 3 + X * 𝔣 4 ^ 3 * 𝔣 10 * 𝔣 40 ^ 2) ∧
-      𝔣 1 * 𝔣 4 * 𝔣 8 * 𝔣 10 ^ 3 * 𝔣 40 =
-        𝔣 5 * (𝔣 2 * 𝔣 8 ^ 2 * 𝔣 20 ^ 3 - X * 𝔣 4 ^ 3 * 𝔣 10 * 𝔣 40 ^ 2)
 
 /-- **Congruences modulo 4 for coefficients of the regular cubic Euler quotient.** Write
 $f_k = \prod_{m \ge 1} (1 - q^{km})$ for the Euler products in the ring of integer power series

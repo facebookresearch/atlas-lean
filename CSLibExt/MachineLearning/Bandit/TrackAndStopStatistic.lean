@@ -409,12 +409,12 @@ private lemma pooledLik_of_right (s₁ f₁ : ℕ) :
   rw [bernoulliMaxLik_of_left_eq_zero, mul_one, bernoulliMaxLik_eq_bernoulliLik, pooled_eq,
     Nat.add_zero, Nat.add_zero]
 
-/-- In the strict order case, the unsigned statistic is the log ratio of the fitted
-likelihoods to the pooled likelihood. -/
-private lemma divergence_eq_log_of_lt {s₁ f₁ s₂ f₂ : ℕ} (hn₁ : s₁ + f₁ ≠ 0)
+/-- If the second arm is observed and its empirical mean is strictly below the first arm's, then
+the first arm has a success, the second arm has a failure, and the pooled mean lies strictly
+between `0` and `1`. -/
+private lemma success_failure_and_pooled_interior_of_lt {s₁ f₁ s₂ f₂ : ℕ}
     (hn₂ : s₂ + f₂ ≠ 0) (h : (empiricalMean s₂ f₂ : ℝ) < empiricalMean s₁ f₁) :
-    divergence s₁ f₁ s₂ f₂ = Real.log (bernoulliMaxLik s₁ f₁ * bernoulliMaxLik s₂ f₂ /
-      bernoulliLik (pooled s₁ f₁ s₂ f₂) (s₁ + s₂) (f₁ + f₂)) := by
+    s₁ ≠ 0 ∧ f₂ ≠ 0 ∧ 0 < (pooled s₁ f₁ s₂ f₂ : ℝ) ∧ (pooled s₁ f₁ s₂ f₂ : ℝ) < 1 := by
   have hs₁ : s₁ ≠ 0 := by
     rintro rfl
     rw [empiricalMean_zero_left] at h
@@ -430,6 +430,15 @@ private lemma divergence_eq_log_of_lt {s₁ f₁ s₂ f₂ : ℕ} (hn₁ : s₁ 
   have hm1 : (pooled s₁ f₁ s₂ f₂ : ℝ) < 1 := by
     rw [pooled_eq]
     exact empiricalMean_lt_one (by omega)
+  exact ⟨hs₁, hf₂, hm0, hm1⟩
+
+/-- In the strict order case, the unsigned statistic is the log ratio of the fitted
+likelihoods to the pooled likelihood. -/
+private lemma divergence_eq_log_of_lt {s₁ f₁ s₂ f₂ : ℕ} (hn₁ : s₁ + f₁ ≠ 0)
+    (hn₂ : s₂ + f₂ ≠ 0) (h : (empiricalMean s₂ f₂ : ℝ) < empiricalMean s₁ f₁) :
+    divergence s₁ f₁ s₂ f₂ = Real.log (bernoulliMaxLik s₁ f₁ * bernoulliMaxLik s₂ f₂ /
+      bernoulliLik (pooled s₁ f₁ s₂ f₂) (s₁ + s₂) (f₁ + f₂)) := by
+  obtain ⟨-, -, hm0, hm1⟩ := success_failure_and_pooled_interior_of_lt hn₂ h
   have hL₁ := bernoulliMaxLik_pos s₁ f₁
   have hL₂ := bernoulliMaxLik_pos s₂ f₂
   have hℓ₁ := bernoulliLik_pos hm0 hm1 s₁ f₁
@@ -463,21 +472,7 @@ private lemma bernoulliLik_mul_le_pooled {s₁ f₁ s₂ f₂ : ℕ}
   rcases h.eq_or_lt with h | h
   · rw [pooledLik_of_coe_eq hn₁ hn₂ h.symm]
     exact gibbs
-  have hs₁ : s₁ ≠ 0 := by
-    rintro rfl
-    rw [empiricalMean_zero_left] at h
-    linarith [unitInterval.nonneg (empiricalMean s₂ f₂)]
-  have hf₂ : f₂ ≠ 0 := by
-    rintro rfl
-    have hs₂ : s₂ ≠ 0 := by omega
-    rw [empiricalMean_zero_right hs₂] at h
-    linarith [unitInterval.le_one (empiricalMean s₁ f₁)]
-  have hm0 : 0 < (pooled s₁ f₁ s₂ f₂ : ℝ) := by
-    rw [pooled_eq]
-    exact empiricalMean_pos (by omega)
-  have hm1 : (pooled s₁ f₁ s₂ f₂ : ℝ) < 1 := by
-    rw [pooled_eq]
-    exact empiricalMean_lt_one (by omega)
+  obtain ⟨hs₁, hf₂, hm0, hm1⟩ := success_failure_and_pooled_interior_of_lt hn₂ h
   have hpool := bernoulliLik_nonneg hm0.le hm1.le (s₁ + s₂) (f₁ + f₂)
   rcases eq_or_lt_of_le hp with rfl | hp
   · rw [bernoulliLik_zero_left hs₁, zero_mul]
