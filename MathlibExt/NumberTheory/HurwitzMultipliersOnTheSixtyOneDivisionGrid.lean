@@ -267,11 +267,14 @@ private lemma census : ∀ i : Fin 6, (Finset.univ.filter (fun a : Grid => first
 end LenstraGrid
 open LenstraGrid
 
-/-- **First Hurwitz multipliers at denominator 61 and discriminant minus 163.**
-In the quadratic order of discriminant $-163$, let $Q(x,y)=x^2+xy+41y^2$. On the grid
-of denominator $61$ the first positive multiplier allowing a translate of norm less than one
-has frequencies $1117,568,732,568,572,164$ at $1,2,3,4,5,6$. The last class consists of all
-points with second coordinate $10$ or $51$ and two intervals on the lines $9$ and $52$.
+/-- **First Hurwitz multipliers at denominator 61 and discriminant minus 163.** Let
+$\omega^2=\omega-41$, so that $\mathbb Z[\omega]$ is the quadratic order of discriminant $-163$,
+and let $Q(x,y)=x^2+xy+41y^2$; the norm of $x+y\omega$ is $Q(x,y)$ for all integers $x,y$.
+For integers $0\le a,b\le 60$, call a positive integer $j$ a multiplier of $(a,b)$ if some
+integers $x\equiv ja$ and $y\equiv jb\pmod{61}$ have $Q(x,y)<61^2$. The least multiplier of
+every $(a,b)$ is at most $6$. It equals $6$ exactly when $b\in\{10,51\}$, or $b=9$ and
+$16\le a\le 36$, or $b=52$ and $25\le a\le 45$. The least multipliers $1,2,3,4,5,6$ occur
+for $1117$, $568$, $732$, $568$, $572$ and $164$ of the $61^2$ pairs.
 
 Source: H. W. Lenstra, Jr., *Euclidean Number Fields 2*, Math. Intelligencer 2 (1980),
 [(8), p. 75](https://pub.math.leidenuniv.nl/~lenstrahw/PUBLICATIONS/1980e/art.pdf#page=3), and *Euclidean Number Fields 3*,
