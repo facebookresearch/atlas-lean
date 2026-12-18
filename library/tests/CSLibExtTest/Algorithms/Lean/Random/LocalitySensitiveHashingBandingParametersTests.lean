@@ -14,8 +14,9 @@ import Mathlib.Tactic.NormNum
 /-!
 # Tests for `CSLibExt.Algorithms.Lean.Random.LocalitySensitiveHashing.BandingParameters`
 
-* MinHash with Jaccard thresholds `1/4` and `1/2` meets the hypotheses of the third clause, so
-  banding has parameters for every `δ, δ' > 0`.
+* MinHash on the nonempty subsets of a finite linearly ordered universe, under a uniformly
+  random permutation, with Jaccard thresholds `1/4` and `1/2`, meets the hypotheses of the third
+  clause, so banding has parameters for every `δ, δ' > 0`.
 * Two bands of one row at `p = 1/2`: `s(p) = 3/4 ≤ L p ^ k = 1`.
 * The Jaccard triangle inequality for three subsets of `Fin 4`.
 -/

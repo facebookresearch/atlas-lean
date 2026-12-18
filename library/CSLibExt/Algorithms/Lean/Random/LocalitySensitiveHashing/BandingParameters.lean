@@ -22,11 +22,12 @@ import Mathlib.Tactic.Ring
 
 For a locality-sensitive family with probabilities `0 ≤ p₂ < p₁ ≤ 1`, banding with `L` bands of
 `k` rows makes a pair candidate with probability `s(p) = 1 - (1 - p ^ k) ^ L` (`bandingProb`).
-This probability is at least `1 - δ` when `log (1 / δ) ≤ L p ^ k`, and at most `L p ^ k`, so with
-`L = ⌈log (1 / δ) / p₁ ^ k⌉` and `k` large enough, near pairs become candidates with probability
-at least `1 - δ` and far pairs with probability at most any given `δ'`. Charikar's observation
-that `1 - Pr[h(x) = h(y)]` satisfies the triangle inequality for every keyed family of hashes
-gives, for MinHash, the triangle inequality for the Jaccard distance.
+For `δ > 0` this probability is at least `1 - δ` when `log (1 / δ) ≤ L p ^ k`, and it is at most
+`L p ^ k`, so for all `δ, δ' > 0`, with `L = ⌈log (1 / δ) / p₁ ^ k⌉` and `k` large enough, near
+pairs become candidates with probability at least `1 - δ` and far pairs with probability at most
+`δ'`. Charikar's observation that `1 - Pr[h(x) = h(y)]` satisfies the triangle inequality for
+every family of hashes indexed by seeds drawn from a probability measure, with measurable
+collision events, gives, for MinHash, the triangle inequality for the Jaccard distance.
 
 ## Main results
 
