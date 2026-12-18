@@ -214,8 +214,7 @@ $λ^{2t}(N-|S|)(N-|T|)<|S||T|$. The endpoint can be taken from the intersection 
 the enumerated exact-time frontier, with no disjointness assumption on the two sets.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.5, Problem 4.2(3), p. 122, asks about diameter. This set-to-set strict cutoff is derived here;
-equality need not suffice. -/
+§4.5, Problem 4.2(3), p. 122, asks about diameter. This set-to-set strict cutoff is derived here. -/
 theorem frontier_hits [Nonempty V] [Nonempty K] {l : ℝ} (h : G.IsNDLambdaGraph l)
     (t : ℕ) (S T : Finset V) (strict : l ^ (2 * t) * ((Fintype.card V : ℝ) - S.card) *
       ((Fintype.card V : ℝ) - T.card) < (S.card : ℝ) * T.card) :
@@ -263,7 +262,7 @@ theorem pointwise [Nonempty V] [Nonempty K] {l : ℝ} (h : G.IsNDLambdaGraph l) 
 For a finite undirected rotation of positive degree on $N>0$ vertices with decidable vertex
 equality and normalized mean-zero norm bound $λ$, if $(N-1)λ^t<1$ then every ordered vertex
 pair admits a labeled walk of exactly $t$ steps, and the simple support has diameter at most
-$t$. The strict inequality matters, for instance for a single edge alternating between two sides.
+$t$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.2(3), p. 122, asks about shortest paths. The uniform exact-time condition here
@@ -293,8 +292,7 @@ The extra step enforces the strict inequality even when the logarithmic ratio is
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.2(3), p. 122, asks for diameter of order $\log_{1/λ}N$. This specific integer
-cutoff and exact-time conclusion are proved here for $0<λ<1$; zero contraction is instead covered
-by the undivided singleton criterion. -/
+cutoff and exact-time conclusion are proved here for $0<λ<1$. -/
 theorem logarithmic_diameter [Nonempty K] {l : ℝ} (h : G.IsNDLambdaGraph l) (h0 : 0 < l)
     (h1 : l < 1) (hn : 2 ≤ Fintype.card V) :
     let t := ⌊Real.log ((Fintype.card V : ℝ) - 1) / (-Real.log l)⌋₊ + 1
