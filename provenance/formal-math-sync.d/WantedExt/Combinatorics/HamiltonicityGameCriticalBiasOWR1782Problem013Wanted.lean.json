@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/Combinatorics/HamiltonicityGameCriticalBiasOWR1782Problem013Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "0f51b9dc6882e398e7a1c4b0e32ddfc7fbb647f33126d2c1c2d5b73fd80a8db0", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #978). Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "329caf81c8b1d44a0d82c81c633c7c633be998ebdcb74665a7d425da4ffabd73"}
-  ]
-}

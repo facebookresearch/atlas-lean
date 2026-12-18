@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SimpleGraph/RamseyThreeTenLowerBound.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "73a0480b9c21ad49949e4c2c5dbb3ff9db25e7c5ec00249d27cccae2d38b014b", "rationale": "Move Exoo’s lower bound for R(3,10) from WantedExt/Combinatorics/SimpleGraph/SmallRamseyNumbersWanted.lean when proving it, preserving its name, statement and docstring. Also: the attribution block now states that the source and license files name no copyright holder, in place of a copyright line the upstream does not carry at the cited commit."}
-  ]
-}

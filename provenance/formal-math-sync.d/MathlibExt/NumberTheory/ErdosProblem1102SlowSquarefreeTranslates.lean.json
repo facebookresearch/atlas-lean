@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ErdosProblem1102SlowSquarefreeTranslates.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "63149ea4d8f9fe656e598bef087c74ca1464eccec7cc37376f90648385de4c17", "rationale": "Move HasPropertyP and arbitrarilySlowP from WantedExt/NumberTheory/ErdosProblem1102Wanted.lean and prove arbitrarilySlowP_holds. Also: Restore pinned Formal Conjectures attribution, state the moved results precisely, characterize property P by successor shifts, and record the constructed sequence’s zero initial value. Also: Characterize arbitrarily slow growth by natural-number bounds at positive indices for use without unfolding the statement. Also: Move densityZeroOfP and prove densityZeroOfP_holds in the property-P owner, preserving their names and statements. Also: credit van Doorn and Tao in the docstring of densityZeroOfP_holds. Also: the docstring of `densityZeroOfP_holds` opens with a neutral title naming the statement (\"…, as a statement.\") instead of a verdict. Also: the docstring of `densityZeroOfP_holds` labels its citation with \"Source:\"."}
-  ]
-}

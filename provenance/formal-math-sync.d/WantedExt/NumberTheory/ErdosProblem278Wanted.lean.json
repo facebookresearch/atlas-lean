@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/ErdosProblem278Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ec6b7759cf40b87a73b8bfe3d372db70b54a0e782bdd8ae55951d1c6baee31cf", "rationale": "Corrects docstrings to match their declarations; declarations and proofs are unchanged. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion)", "upstream_sha256": "ae66af2683dd8687080afcf779c5cac04c399b1bc6bb54f3c425e43317a2b908"}
-  ]
-}

@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/LocallyNormalDerivedCountableFactorsKourovka6Problem9Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "76f74a0c6a595c1f14e1ace62765c6b19df615634943c8c097966e3e5b53013a", "rationale": "ATLAS-side edit not in formal-math; last ATLAS change 778755d0e (Drop Kourovka 1.9 entry; share IsLocallyNormal via GroupClassesShared). Also: Import the shared group classes from MathlibExt. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "cc832c52c48bfedde936a2fd6f20b2c8113e2a5a640979d7f99f71ab1342ec20"}
-  ]
-}
