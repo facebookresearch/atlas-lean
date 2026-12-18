@@ -43,7 +43,7 @@ example {Var : Type u} {Lab : Type v} {e s t : Tm Var Lab} (hs : s ∈ e.subterm
 
 example {Var : Type u} {Lab : Type v} {e s t : Tm Var Lab} (he : e.WellLabelled)
     (hs : s ∈ e.subterms) (ht : t ∈ e.subterms) (hl : s.label = t.label) : s = t :=
-  he.label_inj hs ht hl
+  List.inj_on_of_nodup_map he hs ht hl
 
 example {Var : Type u} {Lab : Type v} (e : Tm Var Lab) : e.labels = e.subterms.map Tm.label :=
   rfl
