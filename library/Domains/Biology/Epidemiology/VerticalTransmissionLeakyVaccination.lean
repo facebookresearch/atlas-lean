@@ -57,8 +57,8 @@ All results hold for admissible parameters (`Params.IsAdmissible`).
   has `E > 0`).
 
 Theorems 2 and 3 of the source, the global stability of `P₀` for `R₀ ≤ 1` and of the endemic
-equilibrium for `ρ = ε₁ = 0`, are stated in
-`WantedExt.Biology.Epidemiology.VerticalTransmissionLeakyVaccinationWanted`.
+equilibrium for `ρ = ε₁ = 0`, are proved in
+`Domains.Biology.Epidemiology.VerticalTransmissionLeakyVaccinationStability`.
 
 ## Proofs
 
