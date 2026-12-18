@@ -11,6 +11,10 @@ Energy functionals build on Bochner integration ([`integral_eq`](https://github.
 - [Modica–Mortola sharp-interface Gamma-convergence](modica-mortola-sharp-interface-gamma-convergence.md)
 - [Sharp-interface motion-by-mean-curvature limit of the Allen–Cahn equation](allen-cahn-sharp-interface-mean-curvature-limit.md)
 - [Sharp-interface Mullins–Sekerka limit of the Cahn–Hilliard equation](cahn-hilliard-sharp-interface-mullins-sekerka-limit.md)
+- [Allen–Cahn discrepancy measure](allen-cahn-discrepancy-measure.md)
+- [Diffuse stress identity for the Allen–Cahn energy](allen-cahn-diffuse-stress-identity.md)
+- [Gaussian monotonicity identity for diffuse Allen–Cahn energy](allen-cahn-gaussian-monotonicity.md)
+- [Brakke motion of mass measures](brakke-motion-of-mass-measures.md)
 
 ## Related topics
 

@@ -26,21 +26,35 @@ converges as Radon measures to $c_0 \,\mu_t$, where $\{\mu_t\}_{t \ge 0}$ is a B
 
 ## Depends on
 
+
 - [Energy dissipation, mass conservation, and well-posedness of Allen–Cahn and Cahn–Hilliard equations](allen-cahn-and-cahn-hilliard-energy-dissipation.md)
 - [Continuous maximum bound principle for the Allen–Cahn equation](allen-cahn-continuous-maximum-bound-principle.md)
 - [Modica–Mortola sharp-interface Gamma-convergence](modica-mortola-sharp-interface-gamma-convergence.md)
+- [Viscosity level-set mean curvature flow (Evans–Spruck and Chen–Giga–Goto)](../../../../../Geometry/differential-geometry/curves-and-surfaces/surfaces-and-hypersurfaces/curvature-of-hypersurfaces/geometric-flows-and-variational-hypersurfaces/mean-curvature-flow/level-set-mean-curvature-flow.md)
+- [Allen–Cahn discrepancy measure](allen-cahn-discrepancy-measure.md)
+- [Brakke motion of mass measures](brakke-motion-of-mass-measures.md)
 
 ## Proof depends on
 
+
 - [Continuous maximum bound principle for the Allen–Cahn equation](allen-cahn-continuous-maximum-bound-principle.md)
 - [Modica–Mortola sharp-interface Gamma-convergence](modica-mortola-sharp-interface-gamma-convergence.md)
+- [Gaussian monotonicity identity for diffuse Allen–Cahn energy](allen-cahn-gaussian-monotonicity.md)
 
 ## Expansion
 
-Add pages, each with its source (Evans–Spruck; Chen–Giga–Goto; Evans–Soner–Souganidis 1992; Ilmanen 1993; Tonegawa 2003), for: viscosity solutions of the level-set mean-curvature equation and their comparison principle; the convergence of the Allen–Cahn flow away from the front; the monotonicity formula and the discrepancy estimate; and the limit Brakke flow and the integrality of its varifolds.
+For the viscosity formulation, use the linked level-set flow page and account explicitly for the subsolution and supersolution tests at zero spatial gradient and whole-space comparison for the stated initial data (Evans–Spruck; Chen–Giga–Goto). Separately state the Evans–Soner–Souganidis convergence to the two signed phases, locally uniformly on the respective strict sign regions of the level-set solution, with no phase-convergence assertion on its zero set.
+
+The diffuse Gaussian identity retains a discrepancy term. Establish preservation of nonpositive discrepancy from the initial bound (Ilmanen, Section 4.1), and separately prove vanishing of the spacetime discrepancy using the limiting lower density estimate (Section 8.1); spacetime vanishing does not assert convergence of the discrepancy at every fixed time.
+
+For the limit Brakke motion, account for simultaneous subsequential convergence of the energy measures, clearing-out and density bounds, and the rectifiability and lower-semicontinuity arguments that pass to Brakke's inequality (Ilmanen, Sections 5–9). For integrality, account for Tonegawa's near-well energy estimate, sheet separation, single-profile energy estimate, and the generic-time blow-up and coarea argument (Theorem 2.2 and Section 4). Relate the normalization for the gradient-energy measure, $\sigma=\int_{-1}^{1}\sqrt{F(a)/2}\,da$, to the total-energy normalization $c_0=2\sigma$ by equipartition, and retain the conclusion only for almost every positive time.
 
 ## Sources
+
 
 - [L. C. Evans, H. M. Soner and P. E. Souganidis, *Phase transitions and generalized motion by mean curvature*, Comm. Pure Appl. Math. 45(9) (1992), 1097–1123](https://doi.org/10.1002/cpa.3160450903), Theorem 1.1.
 - [T. Ilmanen, *Convergence of the Allen–Cahn equation to Brakke's motion by mean curvature*, J. Differential Geom. 38(2) (1993), 417–461](https://doi.org/10.4310/jdg/1214454300), Section 1.3 and Section 13.
 - [Y. Tonegawa, *Integrality of varifolds in the singular limit of reaction-diffusion equations*, Hiroshima Math. J. 33(3) (2003), 323–341](https://doi.org/10.32917/hmj/1150997978), Theorem 2.1.
+- T. Ilmanen, "Convergence of the Allen–Cahn equation to Brakke's motion by mean curvature", Journal of Differential Geometry 38(2) (1993), 417–461, doi:10.4310/jdg/1214454300, Sections 3.3, 4.1, 5.4, 8.1, and 9.1.
+- Y. Tonegawa, "Integrality of varifolds in the singular limit of reaction-diffusion equations", Hiroshima Mathematical Journal 33(3) (2003), 323–341, doi:10.32917/hmj/1150997978, Theorem 2.2 and Section 4.
+
