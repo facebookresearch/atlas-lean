@@ -27,8 +27,9 @@ $U''(a)=-1/U(a)$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.43, p. 139, which asks for the differential equation and
-concavity of the profile of Definition 5.26, p. 125. The density is evaluated at the lower-tail
-quantile using the symmetry noted in that definition. -/
+concavity of the profile of Definition 5.26, p. 125. Definition 5.26 defines the profile as
+$\varphi\circ\Phi^{-1}$ with $\Phi$ the standard Gaussian cdf; the endpoint values $0$ and the
+first-derivative formula $U'=-Q$ are derived here. -/
 theorem gaussian_threshold_curvature :
     let Q := cdfQuantile (gaussianReal 0 1)
     let U := fun a : ℝ => if a ∈ Ioo (0 : ℝ) 1 then gaussianPDFReal 0 1 (Q a) else 0
