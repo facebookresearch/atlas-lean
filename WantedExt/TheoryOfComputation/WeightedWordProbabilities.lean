@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Probability.WordValues
 public import Mathlib.RingTheory.Algebraic.Defs
+public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesExistsTranscendentalLimAvg
 
 /-!
 # Weighted word values under Markov sources
@@ -101,14 +102,6 @@ theorem_wanted exists_transcendental_sum :
     (∃ k n : ℕ, ∃ A : WeightedNFA (Fin (k + 1)) (Fin n), A.HasIntegerWeights ∧
       ∃ e : ℝ, Transcendental ℚ e ∧
         signedMean (StoppingSource.uniform (Fin (k + 1))).wordLaw A.sumValue = e)
-
-/-- Theorem 6(2). Under iid uniform letters, almost every word has the *same*
-transcendental value, which is also the expectation. The mass at that value is one. -/
-theorem_wanted exists_transcendental_limAvg :
-    ∃ k n : ℕ, ∃ A : WeightedNFA (Fin (k + 1)) (Fin n), A.HasIntegerWeights ∧
-      ∃ c : ℝ, Transcendental ℚ c ∧
-        (∀ᵐ w ∂uniformLetters (Fin (k + 1)), A.limAvgValue w = c) ∧
-        signedMean (uniformLetters (Fin (k + 1))).completion A.limAvgValue = c
 
 end Transcendence
 
