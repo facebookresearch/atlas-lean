@@ -13,7 +13,7 @@ public import CSLibExt.Computability.Complexity.Defs
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PairProjection
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 
 /-!
@@ -84,9 +84,13 @@ open Cslib.Complexity Cslib.Complexity.Karp Cslib.Complexity.PolynomialEncoding
 open Cslib.Complexity.PolynomialEncoding.StreamScan
 open SSVerify (count_pick ssCheck_encode)
 
-private abbrev Bits := List Bool
+-- Raw bit strings.
+@[nolint docBlame]
+abbrev Bits := List Bool
 
-private abbrev frames (ps : List Bits) : Bits := (ps.map delimit).flatten
+-- The concatenation of the frames of a list of payloads.
+@[nolint docBlame]
+abbrev frames (ps : List Bits) : Bits := (ps.map delimit).flatten
 
 private theorem frames_cons (p : Bits) (ps : List Bits) :
     frames (p :: ps) = delimit p ++ frames ps := rfl
@@ -116,12 +120,17 @@ private theorem ones_frames (ps : List Bits) :
   rw [marks_frames, encode_list]
   simp only [frames, List.map_replicate]
 
-private def emptyMarks : Bits → Bits :=
+-- Mark each frame of a raw sequence of frames whose payload is empty.
+@[nolint docBlame]
+def emptyMarks : Bits → Bits :=
   blocks [] (fun _ => []) (fun last => if last.isNone then [true] else [])
 
-private def positive (x : Bits) : Bool := !(emptyMarks x).headD false
+-- Every frame of a raw sequence of frames has a nonempty payload.
+@[nolint docBlame]
+def positive (x : Bits) : Bool := !(emptyMarks x).headD false
 
-private theorem positive_frames (ps : List Bits) :
+-- On a framed list, `positive` tests that every payload is nonempty.
+theorem positive_frames (ps : List Bits) :
     positive (frames ps) = true ↔ ∀ p ∈ ps, p ≠ [] := by
   induction ps with
   | nil => simp [positive, emptyMarks, frames]
@@ -130,7 +139,8 @@ private theorem positive_frames (ps : List Bits) :
     rw [frames_cons, blocks_noPayload]
     cases p <;> simp_all
 
-private theorem decodeNat_pos_iff (p : Bits) : 0 < decodeNat p ↔ p ≠ [] := by
+-- A natural number decoded from a bit string is positive exactly when the string is nonempty.
+theorem decodeNat_pos_iff (p : Bits) : 0 < decodeNat p ↔ p ≠ [] := by
   cases p with
   | nil => decide
   | cons b p =>
@@ -274,7 +284,7 @@ private theorem decode_padded_frames (ps : List Bits) :
   simp [pad, List.map_append, List.map_map, Function.comp_def, decode_shift, decode_encodeNat]
 
 -- Every complete frame ends in `false`; a final `true` makes any prefix undecodable.
-private theorem decode_append_true (x : Bits) : bitDecode (α := List ℕ) (x ++ [true]) = none := by
+theorem decode_append_true (x : Bits) : bitDecode (α := List ℕ) (x ++ [true]) = none := by
   have hlast (ps : List Bits) : (frames ps).getLast? ≠ some true := by
     induction ps with
     | nil => decide
