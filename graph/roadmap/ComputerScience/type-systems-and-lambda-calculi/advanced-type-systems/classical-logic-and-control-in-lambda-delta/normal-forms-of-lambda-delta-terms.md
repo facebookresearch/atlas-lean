@@ -11,7 +11,7 @@ With strong normalization of $\to_{\beta\Delta}$ on typable terms, it follows th
 
 ## Proof depends on
 
-- [Strong normalization of λΔ via a CPS translation](strong-normalization-of-lambda-delta-via-a-cps.md)
+- [The CPS argument for strong normalization of λΔ](cps-argument-for-strong-normalization-of-lambda-delta.md)
 
 ## Sources
 
