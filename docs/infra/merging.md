@@ -155,12 +155,31 @@ approval and gates, and nothing more.
 `main`'s rules require GitHub's merge queue and the
 [required checks](github-ci.md#required-checks): every merge group runs them
 all and decides, and the queue merges each entry with a merge commit. A pull
-request may enter the queue once its approvals count and `guard` passed at its
-head; the other required checks are skipped on pull requests, so there they
-neither pass nor fail. Maintainers with write access queue approved pull
+request may enter the queue once its approvals count and every required check
+passed at its head, in its latest run there; GitHub counts a skipped or
+neutral run as passed, and CI skips all of them but `guard` on pull requests,
+while an old failure, cancellation or stale run at the head, or a failing or
+pending commit status of a required check's name, holds it back.
+Maintainers with write access queue approved pull
 requests with `main`'s preflight, under a merge task they hold (the
 [atlas-merge-task](../../.agents/skills/atlas-merge-task/SKILL.md) skill).
 Each entry needs its own approval at its exact head from a code owner, given
 after its last push, so the usual route queues approved pull requests one at a
 time rather than a batch as one entry. The maintainers' pushes bypass the queue
 and keep their own [merge checks](merge-checks.md), under a merge task too.
+
+To check a pull request, preflight merges its head, and the heads of the pull
+requests in the queue, in a clone of its own. It reads each head from
+`refs/pull/N/head`, which it first lists with `git ls-remote`. GitHub can lack
+that ref: preflight then fetches the head that GitHub reports by its commit,
+and, when GitHub lists `refs/pull/N/merge` (it drops that ref while a pull
+request conflicts), fetches that merge too and requires its second parent to be
+the head. A head that preflight cannot fetch or that is not a commit, or on that
+fallback a merge ref it cannot fetch or whose second parent is another commit,
+makes the verdict NOT READY: its `heads` check fails and lists up to ten of
+those pull requests with their reasons, and nothing that needs the heads is
+checked, including when a selected `--only` check needs them. Run preflight
+again a few minutes later, as GitHub may still be writing the pull refs; if the
+check still fails, ask a maintainer to look at the pull requests it lists. A
+failure to list the refs, like a failure to fetch `main`, stops preflight with
+exit status 2 and no verdict.
