@@ -33,15 +33,17 @@ constructs the semantics of every substitution.
 
 ## Implementation notes
 
-Every operation of `Substitution.semantics` is its specification, except two points that need a
-proof. The rule vector of two cells is unique (`RuleVector.unique`): two rules matching the cells
-in the same orientation share their left-hand side and so their output, and a rule matching them
-forwards and another backwards would have reversed left-hand sides, which substitutions exclude.
-The image vector is defined on every path, because each step of a path is a translate of a
-starting pattern and so has a rule vector (`exists_eq_translateCells_iff`, `Semantics.isPath_iff`).
-The specification determines every operation, so a substitution has exactly one semantics
-(`instSubsingletonSemantics`). `combinatorialSubstitution` keeps the hypothesis $1 \le d$ of its
-statement, which the construction does not use.
+Each operation of `Substitution.semantics` is defined by its specification, and three facts need
+a proof. A translate of a pattern is a pattern (`injOn_translateCells`). The rule vector of two
+cells is unique (`RuleVector.unique`): two rules matching the cells in the same orientation share
+their left-hand side and so their output, and a rule matching them forwards and another backwards
+would have reversed left-hand sides, which substitutions exclude. The image vector is defined on
+every path, because each step of a path is a translate of a starting pattern and so has a rule
+vector (`exists_eq_translateCells_iff`); `Semantics.isPath_iff` describes the paths of any
+semantics through rule vectors. The specification determines
+every operation, so a substitution has exactly one semantics (`instSubsingletonSemantics`).
+`combinatorialSubstitution` keeps the hypothesis $1 \le d$ of its statement, which the
+construction does not use.
 
 ## References
 
@@ -274,9 +276,9 @@ substitution $\sigma$ on $\mathcal{A}$ assigns to each type $t \in \mathcal{A}$ 
 $\sigma_{\mathrm{base}}(t)$, a finite set of cells $[v, t'] \in \mathbb{Z}^d \times \mathcal{A}$
 with distinct vectors $v$, and has finitely many concatenation rules $(t, t', u) \mapsto v$ with
 $t, t' \in \mathcal{A}$ and $u, v \in \mathbb{Z}^d$. In each rule the cells $[0, t]$ and
-$[u, t']$ have distinct vectors, two rules with the same left-hand side have the same output, and
-no rule has the left-hand side $(t', t, -u)$ of a rule $(t, t', u) \mapsto v$. The semantics of
-$\sigma$ consists of the following operations and properties.
+$[u, t']$ form a pattern, two rules with the same left-hand side have the same output, and no rule
+has the left-hand side $(t', t, -u)$ of a rule $(t, t', u) \mapsto v$. The semantics of $\sigma$
+consists of the following operations and properties.
 
 - The translate $P + w$ of a pattern $P$ by $w \in \mathbb{Z}^d$ adds $w$ to the vector of each
   cell, and the base image of a cell $[v, t]$ is $\sigma_{\mathrm{base}}(t)$.

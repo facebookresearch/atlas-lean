@@ -97,15 +97,6 @@ private abbrev pt (a b : ℤ) : Vector 2 := ![a, b]
 private def atOrigin (t : Bool) : Pattern 2 Bool :=
   ⟨{(0, t)}, Set.finite_singleton _, Set.injOn_singleton _ _⟩
 
--- Two cells at distinct positions form a pattern.
-private theorem injOn_pair_of_ne {a b : Cell 2 Bool} (h : a.1 ≠ b.1) :
-    Set.InjOn Prod.fst ({a, b} : Set (Cell 2 Bool)) := by
-  rintro x (rfl | rfl) y (rfl | rfl) hxy
-  · rfl
-  · exact absurd hxy h
-  · exact absurd hxy.symm h
-  · rfl
-
 -- A substitution on the alphabet `Bool` with single-cell base patterns and listed rules.
 private def ofRules (L : List (Rule 2 Bool)) (h0 : ∀ r ∈ L, (0 : Vector 2) ≠ r.input)
     (hdet : ∀ r ∈ L, ∀ s ∈ L,
@@ -116,7 +107,7 @@ private def ofRules (L : List (Rule 2 Bool)) (h0 : ∀ r ∈ L, (0 : Vector 2) �
   base := atOrigin
   rules := {r | r ∈ L}
   finite := L.finite_toSet
-  startingDistinct r hr := injOn_pair_of_ne (h0 r hr)
+  startingDistinct r hr := Set.injOn_pair.mpr fun h => (h0 r hr h).elim
   deterministic := hdet
   noReverse := hrev
 
