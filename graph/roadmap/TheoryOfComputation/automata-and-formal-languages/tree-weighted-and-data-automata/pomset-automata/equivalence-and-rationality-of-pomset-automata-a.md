@@ -3,7 +3,7 @@
 For finite pomset automata without further restrictions, no algorithm decides whether two states accept the same pomset
 language, and none decides whether the language of a state is series-parallel rational.
 
-Let $A$ range over finite [pomset automata](pomset-automata-and-series-parallel-rational-lan.md).
+Let $A$ range over finite [pomset automata](pomset-automaton-data.md).
 
 **Theorem.** The following problems are undecidable:
 
@@ -15,11 +15,15 @@ it, finiteness of the automaton does not guarantee a rational language, and rati
 
 ## Depends on
 
-- [Pomset automata and series-parallel rational languages](pomset-automata-and-series-parallel-rational-lan.md)
+- [Pomset automaton data](pomset-automaton-data.md)
+- [Language accepted at a state of a pomset automaton](pomset-automata-and-series-parallel-rational-lan.md)
+- [Series-parallel rational languages](series-parallel-rational-languages.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
+- [Finite automaton to grammar](exists-grammar-of-finite-pa.md)
+- [Grammar to finite automaton](exists-finite-pa-of-grammar.md)
 - [Equivalence of context-free grammars is undecidable](../../../undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-decidable-language-eq.md)
 - [Regularity of context-free languages is undecidable](../../../undecidable-problems/regularity-problem-for-context-free-languages/exists-not-tm2-decidable-is-regular.md)
 
