@@ -275,12 +275,13 @@ is defined on all reals without a physical interpretation in general. -/
 def bandVariance (h c k V a b T : ℝ) : ℝ :=
   V * ∫ f in a..b, particleTerm h c k f T + waveTerm h c k f T
 
-/-- For `h, c, k, T, V > 0` and `0 < a ≤ b`, the variance integral splits by linearity
+/-- For `h, k, T > 0`, `0 < a ≤ b`, and any real `c` and `V`, the variance integral splits by
+linearity
 into its particle and wave integrals. Independent photon modes motivate the variance model for
 the physical band `0 < a < b`; the proof uses linearity, not probabilistic independence.
 At `a = b` the identity extends to zero width, where the band mean and variance both vanish. -/
 theorem bandVariance_split {h c k V a b T : ℝ}
-    (hh : 0 < h) (_hc : 0 < c) (hk : 0 < k) (_hV : 0 < V) (ha : 0 < a) (hab : a ≤ b)
+    (hh : 0 < h) (hk : 0 < k) (ha : 0 < a) (hab : a ≤ b)
     (hT : 0 < T) :
     bandVariance h c k V a b T = V * (∫ f in a..b, particleTerm h c k f T) +
       V * (∫ f in a..b, waveTerm h c k f T) := by
