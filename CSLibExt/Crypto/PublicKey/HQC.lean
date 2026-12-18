@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Coding.ReedSolomon
 public import CSLibExt.Crypto.Framework.Games
+public import Cslib.Probability.PMF
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.MvPolynomial.Degrees
 public import Mathlib.Analysis.Asymptotics.SuperpolynomialDecay
@@ -61,17 +62,15 @@ def NANDCircuit.eval {a b : ℕ} (C : NANDCircuit a b) (input : Fin a → Bool) 
   fun j => wires.getD (C.output j).val false
 
 /-- Uniform finite sampling, including on nonempty fixed-weight and parity fibers. -/
+@[deprecated "Use `Cslib.Probability.PMF.uniformOfFintype`." (since := "2026-12-15")]
 noncomputable def uniform (A : Type*) [Fintype A] [Nonempty A] : PMF A :=
-  PMF.ofFintype (fun _ => (Fintype.card A : ENNReal)⁻¹) (by
-    simp only [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
-    exact ENNReal.mul_inv_cancel (by exact_mod_cast Fintype.card_ne_zero)
-      (ENNReal.natCast_ne_top _))
+  Cslib.Probability.PMF.uniformOfFintype A
 
 noncomputable def uniformWhere (A : Type*) [Fintype A] (P : A → Prop)
     (hp : ∃ a, P a) : PMF A := by
   classical
   letI : Nonempty {a : A // P a} := ⟨⟨hp.choose, hp.choose_spec⟩⟩
-  exact (uniform {a : A // P a}).map Subtype.val
+  exact (Cslib.Probability.PMF.uniformOfFintype {a : A // P a}).map Subtype.val
 
 noncomputable def fixedWeight (n w : ℕ) (hw : ∃ v : Word n, hammingNorm v = w) :
     PMF (Word n) := uniformWhere (Word n) (fun v => hammingNorm v = w) hw
@@ -140,7 +139,7 @@ structure Parameters (n : ℕ) where
 
 noncomputable def keyGeneration {n : ℕ} (R : CyclicModel n) (P : Parameters n) :
     PMF ((Word n × Word n) × Word n) :=
-  (uniform (Word n)).bind fun h =>
+  (Cslib.Probability.PMF.uniformOfFintype (Word n)).bind fun h =>
     (fixedWeight n P.w P.weight_nonempty).bind fun x =>
       (fixedWeight n P.w P.weight_nonempty).map fun y => ((h, x + R.mul h y), y)
 
@@ -163,7 +162,7 @@ noncomputable def twoReal {n : ℕ} (R : CyclicModel n) (P : Parameters n) :
   (keyGeneration R P).map fun key => blocks ![key.1.1, key.1.2]
 
 noncomputable def uniformKey {n : ℕ} (P : Parameters n) : PMF (Word n × Word n) :=
-  (uniform (Word n)).bind fun h =>
+  (Cslib.Probability.PMF.uniformOfFintype (Word n)).bind fun h =>
     (fixedParity n P.prime.pos ((P.w : ZMod 2) * (1 + parity h))).map fun s => (h, s)
 
 noncomputable def twoUniform {n : ℕ} (P : Parameters n) : PMF (Word (2 * n)) :=
@@ -187,7 +186,7 @@ noncomputable def threeUniform {n : ℕ} (P : Parameters n) : PMF (Word (4 * n))
 remaining `coins` inputs are independent uniform bits. -/
 noncomputable def accepts {a : ℕ} (μ : PMF (Word a)) (coins : ℕ)
     (C : NANDCircuit (a + coins) 1) : ℝ :=
-  ((μ.bind fun v => (uniform (Fin coins → Bool)).map fun r =>
+  ((μ.bind fun v => (Cslib.Probability.PMF.uniformOfFintype (Fin coins → Bool)).map fun r =>
     C.eval (fun i => if hi : i.val < a then decide (v ⟨i.val, hi⟩ ≠ 0)
       else r ⟨i.val - a, by omega⟩) 0) true).toReal
 

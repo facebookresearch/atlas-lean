@@ -48,10 +48,6 @@ private theorem last_write {A : Type*} {f : Event n V → Option A} {a : A}
       · exact hn j hj h
       · rwa [show j = k by omega]
 
-/-- Estimate timestamps never decrease along the trace of a single process. -/
-theorem stamp_mono (ev : ℕ → Event n V) (p : Proc n) : Monotone (stamp ev p) :=
-  monotone_nat_of_le_succ fun _ => Nat.le_max_left ..
-
 private theorem stamp_witness {p : Proc n} (h : 0 < stamp ev p t) :
     ∃ i < t, ∃ v, ev i = .ack p (stamp ev p t) v := by
   induction t with
@@ -219,7 +215,8 @@ private theorem stamp_of_ack_report (h : ProgramPrefix ev F H T) {a d r k b : �
     · omega
     · have := slots h ha gt p (by omega); omega
   obtain ⟨-, -, -, rfl⟩ := guardAt h hd f
-  have hs := stamp_mono ev p (show a + 1 ≤ d by omega)
+  have hs := (monotone_nat_of_le_succ (f := stamp ev p) fun _ => Nat.le_max_left ..)
+    (show a + 1 ≤ d by omega)
   simpa [stamp, e, Event.adoption] using
     (Nat.le_max_right (stamp ev p a) ((ev a).adoption p)).trans hs
 

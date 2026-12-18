@@ -9,7 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.FiniteExtensionClosedImage
-public import MathlibExt.AlgebraicGeometry.AdelicFinitePointNormModels
+public import MathlibExt.AlgebraicGeometry.AdelicFinitePointPlaceFactors
 
 /-!
 # Finite-point norm construction requests
@@ -31,10 +31,6 @@ open MathlibExt.AlgebraicGeometry.AdelicSemipositiveClosures
 open MathlibExt.AlgebraicGeometry.FinitePointNormLines
 open MathlibExt.AlgebraicGeometry.AdelicPicardVectors
 open MathlibExt.AlgebraicGeometry.AdelicFinitePointNormModels
-
-/-- Construct full tensor/completion factors preserving the literal base scalar square. -/
-public def_wanted placeFactors (K E : Type) [Field K] [Field E]
-    [Algebra K E] [FiniteDimensional K E] (A : AdelicField K) : PlaceFactors (E := E) A
 
 /-- The constructed target is the actual determinant norm line with source-normalized model norms. -/
 public def_wanted normModels (K E : Type) [Field K] [Field E]

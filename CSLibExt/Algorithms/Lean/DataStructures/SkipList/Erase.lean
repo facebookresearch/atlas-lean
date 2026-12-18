@@ -160,20 +160,12 @@ private theorem lookup_map_filter_eq_none {α : Type u} {β : Type v} {γ : Type
     (entries : List (Entry α β)) :
     ((entries.filter (fun entry => decide (entry.key ≠ key))).map
       (fun entry => (entry.key, project entry))).lookup key = none := by
-  induction entries with
-  | nil => simp
-  | cons entry entries ih =>
-      by_cases matching : entry.key = key
-      · rw [List.filter_cons]
-        have drop : decide (entry.key ≠ key) = false := by simp [matching]
-        simp only [drop]
-        exact ih
-      · rw [List.filter_cons]
-        have keep : decide (entry.key ≠ key) = true := by simp [matching]
-        have reverse : key ≠ entry.key := fun equal => matching equal.symm
-        have mismatch : (key == entry.key) = false := by simp [reverse]
-        simp only [keep, ite_true, List.map_cons, List.lookup_cons, mismatch]
-        exact ih
+  rw [List.lookup_eq_none_iff]
+  intro pair member
+  obtain ⟨entry, kept, rfl⟩ := List.mem_map.mp member
+  have different : entry.key ≠ key := by
+    simpa using (List.mem_filter.mp kept).2
+  simpa [bne] using different.symm
 
 private theorem lookup_map_filter_of_ne {α : Type u} {β : Type v} {γ : Type*}
     [LinearOrder α] (key other : α) (project : Entry α β → γ)
@@ -181,24 +173,14 @@ private theorem lookup_map_filter_of_ne {α : Type u} {β : Type v} {γ : Type*}
     ((entries.filter (fun entry => decide (entry.key ≠ key))).map
       (fun entry => (entry.key, project entry))).lookup other =
         (entries.map fun entry => (entry.key, project entry)).lookup other := by
-  induction entries with
-  | nil => simp
-  | cons entry entries ih =>
-      by_cases matching : entry.key = key
-      · rw [List.filter_cons]
-        have drop : decide (entry.key ≠ key) = false := by simp [matching]
-        have mismatch : (other == entry.key) = false := by simp [matching, different]
-        simp only [drop, List.map_cons, List.lookup_cons, mismatch]
-        exact ih
-      · rw [List.filter_cons]
-        have keep : decide (entry.key ≠ key) = true := by simp [matching]
-        simp only [keep, ite_true, List.map_cons]
-        by_cases found : other = entry.key
-        · have keysMatch : (other == entry.key) = true := by simp [found]
-          simp only [List.lookup_cons, keysMatch]
-        · have keysDiffer : (other == entry.key) = false := by simp [found]
-          simp only [List.lookup_cons, keysDiffer]
-          exact ih
+  simp only [List.lookup_eq_findSome?, ← List.head?_filterMap, List.filterMap_map,
+    List.filterMap_filter, Function.comp_apply]
+  apply congrArg (fun values : List γ => values.head?)
+  apply congrArg (fun select : Entry α β → Option γ => entries.filterMap select)
+  funext entry
+  by_cases matching : entry.key = key
+  · simp [matching, different]
+  · simp [matching]
 
 /-- **Erased keys are absent from a skip list.** Let $L$ be a valid skip list, that is, its keys
 are strictly increasing and every stored tower has positive height. For every key $k$, looking
@@ -246,32 +228,7 @@ private theorem level_filter_ne {α : Type u} {β : Type v} [DecidableEq α]
       ((entries.filter (fun entry => index < entry.height)).map
         fun entry => (entry.key, entry.value)).filter
           (fun pair => decide (pair.1 ≠ key)) := by
-  induction entries with
-  | nil => simp
-  | cons entry entries ih =>
-      by_cases matching : entry.key = key
-      · have drop : decide (entry.key ≠ key) = false := by simp [matching]
-        by_cases visible : index < entry.height
-        · have visibleTrue : decide (index < entry.height) = true := by simp [visible]
-          have pairDrop : decide ((entry.key, entry.value).1 ≠ key) = false := by
-            simp [matching]
-          simpa only [List.filter_cons, drop, visibleTrue, pairDrop,
-            Bool.false_eq_true, ite_false, ite_true, List.map_cons] using ih
-        · have visibleFalse : decide (index < entry.height) = false := by simp [visible]
-          simpa only [List.filter_cons, drop, visibleFalse, Bool.false_eq_true,
-            ite_false, List.map_cons] using ih
-      · by_cases visible : index < entry.height
-        · have keep : decide (entry.key ≠ key) = true := by simp [matching]
-          have visibleTrue : decide (index < entry.height) = true := by simp [visible]
-          have pairKeep : decide ((entry.key, entry.value).1 ≠ key) = true := by
-            simp [matching]
-          simpa only [List.filter_cons, keep, visibleTrue, pairKeep,
-            ite_true, List.map_cons] using
-              congrArg (List.cons (entry.key, entry.value)) ih
-        · have keep : decide (entry.key ≠ key) = true := by simp [matching]
-          have visibleFalse : decide (index < entry.height) = false := by simp [visible]
-          simpa only [List.filter_cons, keep, visibleFalse, Bool.false_eq_true,
-            ite_false, ite_true, List.map_cons] using ih
+  simp [List.filter_map, List.filter_filter, Bool.and_comm]
 
 /-- **Erasure removes the key from every level.** If $S$ is a valid skip list, $k$ is a key and
 $i$ is a natural number, then the level-$i$ list of key-value pairs (levels numbered from $0$) of

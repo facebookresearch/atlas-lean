@@ -60,9 +60,18 @@ open Cslib.Language
 
 variable {T : Type*}
 
-/-- A rightmost derivation step: the rewritten nonterminal is the
-rightmost nonterminal of the sentential form, so everything to its
-right is terminals.
+/-- **Rightmost derivation steps.**
+Let $g$ be a context-free grammar with terminal alphabet $T$, nonterminals $N$ and start symbol $S$;
+sentential forms are words over $T \cup N$.
+
+A sentential form $u$ rewrites to $v$ in one rightmost step, $u \Rightarrow_{\mathrm{rm}} v$, when
+there are a production $A \to \beta$ of $g$ and sentential forms $p, q$ with
+
+$$u = p\, A\, q, \qquad v = p\, \beta\, q,$$
+
+and every symbol of $q$ is a terminal. So the rewritten nonterminal is the rightmost nonterminal of
+$u$.
+
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
 the translation of languages from left to right", Information and
@@ -73,8 +82,16 @@ public def RightmostStep (g : ContextFreeGrammar T)
     r ∈ g.rules ∧ u = p ++ Symbol.nonterminal r.input :: q ∧
       v = p ++ r.output ++ q ∧ ∀ s ∈ q, ∃ a, s = Symbol.terminal a
 
-/-- Rightmost derivations: reflexive-transitive closure of rightmost
+/-- **Rightmost derivations.**
+Let $g$ be a context-free grammar with terminal alphabet $T$, nonterminals $N$ and start symbol $S$;
+sentential forms are words over $T \cup N$.
+
+Rightmost derivability $u \Rightarrow_{\mathrm{rm}}^* v$ is the reflexive-transitive closure of the
+rightmost step relation: $u \Rightarrow_{\mathrm{rm}} v$ holds when $u = p A q$ and $v = p \beta q$
+for a production $A \to \beta$ of $g$ and a word $q$ of terminals. Thus $u
+\Rightarrow_{\mathrm{rm}}^* v$ when $v$ arises from $u$ by finitely many (possibly zero) rightmost
 steps.
+
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
 the translation of languages from left to right", Information and
@@ -83,8 +100,12 @@ public def RightmostDerives (g : ContextFreeGrammar T)
     (u v : List (Symbol T g.NT)) : Prop :=
   Relation.ReflTransGen (RightmostStep g) u v
 
-/-- The one-letter lookahead of a terminal word: its first letter,
-or `none` at end of input.
+/-- **One-letter lookahead of a word.**
+For a word $w$ over an alphabet $T$, the one-letter lookahead $\mathrm{first}_1(w)$ is the first
+letter of $w$ if $w \ne \varepsilon$, and the end-of-input marker if $w = \varepsilon$:
+
+$$\mathrm{first}_1(a w') = a, \qquad \mathrm{first}_1(\varepsilon) = \text{end of input}.$$
+
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
 the translation of languages from left to right", Information and
@@ -92,10 +113,17 @@ Control 8 (1965), 607-639. -/
 public def first1 (w : List T) : Option T :=
   w.head?
 
-/-- A viable prefix is a prefix of `α ++ β` for some rightmost
-derivation `S ⇒* α A w` whose nonterminal `A` has a production
-`A → β`: it is a stack content the LR parser can reach without
-passing a handle.
+/-- **Viable prefixes.**
+Let $g$ be a context-free grammar with terminal alphabet $T$, nonterminals $N$ and start symbol $S$;
+sentential forms are words over $T \cup N$. Here $\Rightarrow_{\mathrm{rm}}^*$ denotes rightmost
+derivation (the reflexive-transitive closure of rightmost steps, each rewriting the rightmost
+nonterminal).
+
+A sentential form $\pi$ is a viable prefix of $g$ when there are a sentential form $\alpha$, a
+nonterminal $A$, a production $A \to \beta$ of $g$ and a terminal word $w$ with $S
+\Rightarrow_{\mathrm{rm}}^* \alpha A w$ such that $\pi$ is a prefix of $\alpha\beta$ (that is,
+$\alpha\beta = \pi\rho$ for some $\rho$).
+
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
 the translation of languages from left to right", Information and
@@ -108,10 +136,18 @@ public def IsViablePrefix (g : ContextFreeGrammar T)
         (α ++ [Symbol.nonterminal A] ++ w.map Symbol.terminal) ∧
       (∃ r ∈ g.rules, r.input = A ∧ r.output = β ∧ π <+: α ++ β)
 
-/-- A reduce action at viable prefix `π` with lookahead `ℓ`: the
-handle `A → β` ends exactly at `π` (`π = α ++ β`), the sentential
-form `α A w` is rightmost-derivable, and the lookahead is the first
-letter of the terminal suffix `w` (or `none` when `w` is empty).
+/-- **Reduce actions of an LR(1) parser.**
+Let $g$ be a context-free grammar with terminal alphabet $T$, nonterminals $N$ and start symbol $S$;
+sentential forms are words over $T \cup N$. Here $\Rightarrow_{\mathrm{rm}}^*$ denotes rightmost
+derivation (the reflexive-transitive closure of rightmost steps, each rewriting the rightmost
+nonterminal). Let $\pi$ be a sentential form and $\ell$ a lookahead (a terminal or the end of
+input).
+
+A reduce action at $\pi$ with lookahead $\ell$ by the handle $(\alpha, A, \beta)$ with right context
+$w \in T^*$ means: $\pi = \alpha\beta$, $S \Rightarrow_{\mathrm{rm}}^* \alpha A w$, $A \to \beta$ is
+a production of $g$, and $\ell$ is the first letter of $w$ ($\ell$ is the end of input if $w =
+\varepsilon$).
+
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
 the translation of languages from left to right", Information and
@@ -125,9 +161,18 @@ public def IsReduceAction (g : ContextFreeGrammar T)
         (α ++ [Symbol.nonterminal A] ++ w.map Symbol.terminal) ∧
       (∃ r ∈ g.rules, r.input = A ∧ r.output = β) ∧ first1 w = ℓ
 
-/-- A shift action at viable prefix `π` with lookahead `some a`:
-shifting `a` is possible, that is, `π ++ [a]` is itself a viable
-prefix.
+/-- **Shift actions of an LR(1) parser.**
+Let $g$ be a context-free grammar with terminal alphabet $T$, nonterminals $N$ and start symbol $S$;
+sentential forms are words over $T \cup N$. Here $\Rightarrow_{\mathrm{rm}}^*$ denotes rightmost
+derivation (the reflexive-transitive closure of rightmost steps, each rewriting the rightmost
+nonterminal). A sentential form $\pi$ is a viable prefix of $g$ when there are a sentential form
+$\alpha$, a nonterminal $A$, a production $A \to \beta$ of $g$ and a terminal word $w$ with $S
+\Rightarrow_{\mathrm{rm}}^* \alpha A w$ such that $\pi$ is a prefix of $\alpha\beta$ (that is,
+$\alpha\beta = \pi\rho$ for some $\rho$).
+
+For a sentential form $\pi$ and a lookahead $\ell$, there is a shift action at $\pi$ with lookahead
+$\ell$ when $\ell$ is a terminal $a$ (not the end of input) and $\pi a$ is a viable prefix.
+
 Source: Aho, Lam, Sethi, and Ullman, Compilers: Principles,
 Techniques, and Tools, 2nd ed., Chapter 4 (LR parsing); Knuth, "On
 the translation of languages from left to right", Information and

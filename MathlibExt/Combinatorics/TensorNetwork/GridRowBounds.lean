@@ -120,6 +120,16 @@ private theorem sum_gridRectangles_eq [Fintype ρ] [LinearOrder ρ]
     ext k
     simp]
 
+/-- Let `ι` be a finite type with decidable equality, `s : ι → Finset α`, and `c : ι → ℕ`.
+If each `s i` has at most `2 ^ c i` elements, then `Fintype.piFinset s` has at most
+`2 ^ ∑ i, c i` elements. -/
+private theorem card_piFinset_le_two_pow {ι α : Type*} [Fintype ι] [DecidableEq ι]
+    (s : ι → Finset α) (c : ι → ℕ) (h : ∀ i, (s i).card ≤ 2 ^ c i) :
+    (Fintype.piFinset s).card ≤ 2 ^ ∑ i, c i := by
+  rw [Fintype.card_piFinset]
+  exact (Finset.prod_le_prod fun i _ => h i).trans
+    (Finset.prod_pow_eq_pow_sum univ c 2).le
+
 private theorem card_gridRowStates_le [Fintype ρ] [LinearOrder ρ]
     [Fintype γ] [LinearOrder γ] [DecidableEq A]
     {g L : ℕ} (hρ : Fintype.card ρ = g) (hγ : Fintype.card γ = g)
@@ -128,26 +138,15 @@ private theorem card_gridRowStates_le [Fintype ρ] [LinearOrder ρ]
     (Fintype.piFinset fun i : γ =>
       Fintype.piFinset fun w : ρ × γ => if w = (a, i) then diagonalLabels else labels).card ≤
         2 ^ (g ^ 3 * L) := by
-  rw [Fintype.card_piFinset]
-  calc
-    ∏ i : γ, (Fintype.piFinset fun w : ρ × γ =>
-        if w = (a, i) then diagonalLabels else labels).card ≤
-        ∏ _i : γ, (2 ^ L) ^ Fintype.card (ρ × γ) := by
-      refine Finset.prod_le_prod fun i _ => ?_
-      rw [Fintype.card_piFinset]
-      calc
-        ∏ w : ρ × γ, (if w = (a, i) then diagonalLabels else labels).card ≤
-            ∏ _w : ρ × γ, 2 ^ L := by
-          refine Finset.prod_le_prod fun w _ => ?_
-          split_ifs
-          · exact hdiagonal
-          · exact hlabels
-        _ = (2 ^ L) ^ Fintype.card (ρ × γ) := by simp
-    _ = 2 ^ (g ^ 3 * L) := by
-      simp only [Finset.prod_const, Finset.card_univ, Fintype.card_prod, hρ, hγ]
-      rw [← pow_mul, ← pow_mul]
-      congr 1
-      ring
+  have hrow : ∀ i : γ, (Fintype.piFinset fun w : ρ × γ =>
+      if w = (a, i) then diagonalLabels else labels).card ≤ 2 ^ ∑ _w : ρ × γ, L := fun i =>
+    card_piFinset_le_two_pow _ (fun _ => L) fun w => by
+      split_ifs
+      · exact hdiagonal
+      · exact hlabels
+  refine (card_piFinset_le_two_pow _ (fun _ => ∑ _w : ρ × γ, L) hrow).trans (le_of_eq ?_)
+  simp only [Finset.sum_const, Finset.card_univ, Fintype.card_prod, hρ, hγ, smul_eq_mul]
+  ring
 
 private theorem card_gridRowLabels_le [Fintype γ] [LinearOrder γ] [DecidableEq A]
     {g L : ℕ} (hγ : Fintype.card γ = g)
@@ -159,23 +158,12 @@ private theorem card_gridRowLabels_le [Fintype γ] [LinearOrder γ] [DecidableEq
       Fintype.piFinset fun k : {k : γ × γ // k ∈ orderedPairs γ} =>
         cutLabels (p, k)).card ≤
       2 ^ (g * L + ∑ k : γ × γ with k ∈ orderedPairs γ, cap (p, k)) := by
-  rw [Finset.card_product, Fintype.card_piFinset, Fintype.card_piFinset]
-  have hedge : (∏ _i : γ, labels.card) ≤ 2 ^ (g * L) := by
-    calc
-      ∏ _i : γ, labels.card ≤ ∏ _i : γ, 2 ^ L :=
-        Finset.prod_le_prod fun _ _ => hlabels
-      _ = 2 ^ (g * L) := by
-        simp only [Finset.prod_const, Finset.card_univ, hγ]
-        rw [← pow_mul]
-        congr 1
-        ring
-  have hcuts :
-      (∏ k : {k : γ × γ // k ∈ orderedPairs γ}, (cutLabels (p, k)).card) ≤
-        2 ^ ∑ k : {k : γ × γ // k ∈ orderedPairs γ}, cap (p, k) := by
-    calc
-      _ ≤ ∏ k : {k : γ × γ // k ∈ orderedPairs γ}, 2 ^ cap (p, k) :=
-        Finset.prod_le_prod fun k _ => hcut (p, k)
-      _ = _ := Finset.prod_pow_eq_pow_sum _ _ _
+  rw [Finset.card_product]
+  have hedge : (Fintype.piFinset fun _ : γ => labels).card ≤ 2 ^ (g * L) := by
+    refine (card_piFinset_le_two_pow _ (fun _ => L) fun _ => hlabels).trans (le_of_eq ?_)
+    rw [Finset.sum_const, Finset.card_univ, hγ, smul_eq_mul]
+  have hcuts := card_piFinset_le_two_pow (fun k : {k : γ × γ // k ∈ orderedPairs γ} =>
+    cutLabels (p, k)) (fun k => cap (p, k)) fun k => hcut (p, k)
   have hsum : (∑ k : {k : γ × γ // k ∈ orderedPairs γ}, cap (p, k)) =
       ∑ k : γ × γ with k ∈ orderedPairs γ, cap (p, k) := by
     calc

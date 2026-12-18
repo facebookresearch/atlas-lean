@@ -457,7 +457,7 @@ theorem exists_constantRank_coordinates_euclidean {d m r : ℕ} {n : WithTop ℕ
     have := Submodule.finrank_le (LinearMap.range
       (fderiv ℝ f x : EuclideanSpace ℝ (Fin d) →ₗ[ℝ] EuclideanSpace ℝ (Fin m)))
     rwa [hrx, finrank_euclideanSpace_fin] at this
-  obtain ⟨φ', ψ', hx', hsU', hφx', hψx', hφC', hφsC', hψC', hψsC', hmaps', hnf', -⟩ :=
+  obtain ⟨φ', ψ', hx', hsU', hφx', hψx', hφC', hφsC', hψC', hψsC', hmaps', hnf', hfib'⟩ :=
     exists_constantRank_coordinates hn hU hx hf hrank
   obtain ⟨σd, hσd, -⟩ := exists_euclidean_equiv (N := d) (r := r)
     (k := Module.finrank ℝ (EuclideanSpace ℝ (Fin d)) - r)
@@ -467,6 +467,8 @@ theorem exists_constantRank_coordinates_euclidean {d m r : ℕ} {n : WithTop ℕ
     (by rw [finrank_euclideanSpace_fin]; omega)
   obtain ⟨φ, hφs, hφt, hφc, hφsc⟩ := exists_trans_equiv φ' σd
   obtain ⟨ψ, hψs, hψt, hψc, hψsc⟩ := exists_trans_equiv ψ' σm
+  have hσdu : ∀ u (i : Fin d) (hi : (i : ℕ) < r), u i = (σd.symm u).1 ⟨i, hi⟩ := fun u i hi => by
+    rw [← hσd, ContinuousLinearEquiv.apply_symm_apply]
   have hnf : ∀ u ∈ φ.target, ∀ i : Fin m,
       ψ (f (φ.symm u)) i = if h : (i : ℕ) < r ∧ (i : ℕ) < d then u ⟨i, h.2⟩ else 0 := by
     intro u hu i
@@ -474,9 +476,7 @@ theorem exists_constantRank_coordinates_euclidean {d m r : ℕ} {n : WithTop ℕ
     rw [hφsc, hψc, hnf' _ hu]
     by_cases hi : (i : ℕ) < r
     · rw [dite_eq_left ⟨hi, by omega⟩, hσm1 _ i hi]
-      have := hσd (σd.symm u) ⟨i, by omega⟩ hi
-      rw [ContinuousLinearEquiv.apply_symm_apply] at this
-      exact this.symm
+      exact (hσdu u ⟨i, by omega⟩ hi).symm
     · rw [dite_eq_right fun h => hi h.1]
       exact hσm2 _ i hi
   have hmaps : MapsTo f φ.source ψ.source := by
@@ -494,27 +494,16 @@ theorem exists_constantRank_coordinates_euclidean {d m r : ℕ} {n : WithTop ℕ
   · rw [hψt]
     exact (hψsC'.comp σm.symm.contDiff.contDiffOn fun u hu => hu).congr fun u _ => hψsc u
   · intro y hy
-    have key : ∀ z ∈ φ.source, ∀ i : Fin m,
-        ψ (f z) i = if h : (i : ℕ) < r ∧ (i : ℕ) < d then φ z ⟨i, h.2⟩ else 0 := by
-      intro z hz i
-      have := hnf (φ z) (φ.map_source hz) i
-      rwa [φ.left_inv hz] at this
+    rw [hφs] at hy
+    have himg : φ '' (φ.source ∩ f ⁻¹' {f y}) = σd '' (φ' '' (φ'.source ∩ f ⁻¹' {f y})) := by
+      rw [image_image, hφs]
+      exact image_congr fun z _ => hφc z
+    rw [himg, hfib' y hy, ContinuousLinearEquiv.image_eq_preimage_symm, preimage_inter, hφt, hφc]
     ext u
-    constructor
-    · rintro ⟨z, ⟨hz, hfz⟩, rfl⟩
-      refine ⟨φ.map_source hz, fun i hi => ?_⟩
-      have h1 := key z hz ⟨i, by omega⟩
-      have h2 := key y hy ⟨i, by omega⟩
-      rw [show f z = f y from hfz, h2] at h1
-      simpa [hi] using h1.symm
-    · rintro ⟨hu, hu1⟩
-      refine ⟨φ.symm u, ⟨φ.map_target hu, ?_⟩, φ.right_inv hu⟩
-      show f (φ.symm u) = f y
-      apply ψ.injOn (hmaps (φ.map_target hu)) (hmaps hy)
-      ext i
-      rw [hnf u hu i, key y hy i]
-      split_ifs with h
-      · exact hu1 ⟨i, h.2⟩ h.1
-      · rfl
+    refine and_congr_right fun _ => ⟨fun h i hi => ?_, fun h => ?_⟩
+    · rw [hσdu u i hi, hσd _ i hi, h]
+    · ext j
+      have hj := h ⟨j, by omega⟩ j.2
+      rwa [hσdu u _ j.2, hσd _ _ j.2] at hj
 
 end MathlibExt.Analysis.Calculus.ConstantRank

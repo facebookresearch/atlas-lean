@@ -92,7 +92,6 @@ private theorem indep_fn_tail_finset_aux
     (hX_ind : iIndepFun (m := fun _ => ‹MeasurableSpace S›) X μ)
     (hX_meas : ∀ i, Measurable (X i))
     (hfX : ∀ n, f n ≤ ⨆ i ∈ Finset.range (n + 1), MeasurableSpace.comap (X i) ‹MeasurableSpace S›)
-    [IsProbabilityMeasure μ]
     (n : ℕ) (A : Set Ω) (hA : MeasurableSet[f n] A)
     (SF : Finset ℕ) (sets : ℕ → Set S) (hsets : ∀ k ∈ SF, MeasurableSet (sets k)) :
     μ (A ∩ ⋂ k ∈ SF, (X (n + k + 1)) ⁻¹' sets k) =

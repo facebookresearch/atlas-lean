@@ -13,9 +13,10 @@ import Mathlib.Analysis.Convex.PathConnected
 /-!
 # The disk as a type III domain with positively oriented boundary
 
-Vertical and horizontal chords have square-root endpoints. Multiplication by the imaginary
-unit turns the tangent of the angular parametrization into its left normal, which points back
-toward the center.
+For a disk of positive radius, both vertical and horizontal slices lie between continuous
+bounds. These two slice descriptions give the type III property. The counterclockwise
+boundary has positive orientation: rotating its velocity by a positive right angle gives a
+normal pointing into the disk.
 -/
 
 public section
@@ -65,9 +66,10 @@ theorem mem_disk_chords (c z : ℂ) {r : ℝ} (hr : 0 < r) :
   rw [add_comm]; exact translated_chord hr
 
 /-- **Sharp inward step along the left normal of a circle.**
-Let $\gamma(t)=c+r e^{it}$ with $r>0$, and rotate the velocity through a positive right angle,
-$n(t)=i\gamma'(t)$. The point $\gamma(t)+\varepsilon n(t)$ is in the open disk precisely when
-$0<\varepsilon<2$. This uses the velocity itself, not a unit normal.
+Let $c\in\mathbb{C}$ and $r>0$. For $t\in\mathbb{R}$ let $\gamma(t)=c+r e^{it}$ and
+$n(t)=i\gamma'(t)$. For every real $t$ and $\varepsilon$, the point
+$\gamma(t)+\varepsilon n(t)$ lies in the open disk of center $c$ and radius $r$ exactly when
+$0<\varepsilon<2$. This uses the rotated velocity itself, not a unit normal.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.6, Definition 10.6.2,
 p. 128, and posed as an exercise in §10.6, Exercise 10.6.1, p. 133. The source asks for all
@@ -86,9 +88,10 @@ theorem left_normal_step_mem_disk_iff (c : ℂ) {r : ℝ} (hr : 0 < r) (t ε : �
   constructor <;> rintro ⟨h₁, h₂⟩ <;> exact ⟨by linarith, by linarith⟩
 
 /-- **An open disk is a type III domain with its counterclockwise boundary orientation.**
-For $r>0$, the disk $D=B(c,r)$ is bounded, open, and connected. It is both the region between
-two continuous vertical-slice bounds over an open interval and the region between two continuous
-horizontal-slice bounds over an open interval; the bounds are continuous up to the endpoints.
+Fix $c\in\mathbb{C}$ and $r>0$, and identify $z=x+iy$ with $(x,y)\in\mathbb{R}^2$.
+The open disk $D=B(c,r)$ is bounded and connected. For some $a<b$ and two continuous functions
+$f,g$ on $[a,b]$, membership in $D$ is equivalent to $a<x<b$ and $f(x)<y<g(x)$.
+There is also such a description with $x$ and $y$ interchanged, using its own interval and bounds.
 Its boundary is exactly the trace of $\gamma(t)=c+r e^{it}$ over one turn. This $C^1$ curve has
 nonzero velocity, is closed, and is injective before the final endpoint. Every boundary point
 is approached from outside the closed disk. At each parameter $t$ the left normal $i\gamma'(t)$

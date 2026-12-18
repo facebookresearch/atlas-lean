@@ -6,4 +6,4 @@ factor of $f_{n+2}$.
 
 ## Sources
 
-- Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 1, “Strings”, Exercise 26(h), p. 16 (PDF p. 21), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise asks for a later index with the opposite concatenation order; the $n+2$ bound in this convention is proved here.
+- Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 1, “Strings”, Exercise 26(h), p. 16 (PDF p. 21), <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The exercise uses the opposite concatenation order and asks only for a later index. Here the bound is $n+2$ for every natural index $n$, including zero.

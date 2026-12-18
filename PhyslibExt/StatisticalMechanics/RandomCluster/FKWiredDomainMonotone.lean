@@ -305,8 +305,7 @@ lemma fwm_wiredIV_isErgodic_of_factorise {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
 
 /-- The factorization bound is satisfiable: the Dirac mass on the all-open configuration satisfies
 it. -/
-lemma fwm_wiredDisjointBoxFactorise_dirac {p : ℝ} (hp : 0 < p) (hp1 : p < 1)
-    [MeasurableSingletonClass (ConfigSpace (Sym2 (Site d)))] :
+lemma fwm_wiredDisjointBoxFactorise_dirac {p : ℝ} (hp : 0 < p) (hp1 : p < 1) :
     fwm_WiredDisjointBoxFactorise hp hp1
       (fun _ => (Measure.dirac (fun _ : Sym2 (Site d) => true))) := by
   classical

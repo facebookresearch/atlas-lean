@@ -257,7 +257,6 @@ theorem after_nonempty_of_mem_out {State Input Output : Type*}
 theorem traces_append_out {State Input Output : Type*}
     {lts : LTS State (Action Input Output)} {s : State}
     {w : List (Observable Input Output)} {o : Option Output}
-    (_hw : w ∈ suspensionTraces lts s)
     (hm : o ∈ out lts (after lts s w)) :
     (w ++ [Sum.inr o]) ∈ suspensionTraces lts s :=
   after_nonempty_of_mem_out hm

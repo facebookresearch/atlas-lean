@@ -137,9 +137,10 @@ lemma spc_deg_ge_one (v w : W) (h : F.Adj v w) : 1 ≤ F.degree v := by
   rw [Nat.one_le_iff_ne_zero, ← Nat.pos_iff_ne_zero, F.degree_pos_iff_exists_adj]; exact ⟨w, h⟩
 
 
-set_option linter.unusedDecidableInType false in
+omit [DecidableEq W] in
 lemma spc_deg_ge_two (v w₁ w₂ : W) (hne : w₁ ≠ w₂) (h1 : F.Adj v w₁) (h2 : F.Adj v w₂) :
     2 ≤ F.degree v := by
+  classical
   rw [← F.card_neighborFinset_eq_degree]
   have hsub : ({w₁, w₂} : Finset W) ⊆ F.neighborFinset v := by
     intro x hx; simp only [Finset.mem_insert, Finset.mem_singleton] at hx
@@ -148,9 +149,10 @@ lemma spc_deg_ge_two (v w₁ w₂ : W) (hne : w₁ ≠ w₂) (h1 : F.Adj v w₁)
     _ ≤ _ := Finset.card_le_card hsub
 
 
-set_option linter.unusedDecidableInType false in
+omit [DecidableEq W] in
 lemma spc_deg_ge_three (v w₁ w₂ w₃ : W) (h12 : w₁ ≠ w₂) (h13 : w₁ ≠ w₃) (h23 : w₂ ≠ w₃)
     (h1 : F.Adj v w₁) (h2 : F.Adj v w₂) (h3 : F.Adj v w₃) : 3 ≤ F.degree v := by
+  classical
   rw [← F.card_neighborFinset_eq_degree]
   have hsub : ({w₁, w₂, w₃} : Finset W) ⊆ F.neighborFinset v := by
     intro x hx; simp only [Finset.mem_insert, Finset.mem_singleton] at hx
