@@ -11,6 +11,16 @@ module
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-!
+# Two repeat-suppression feeds
+
+Motivation for the formula $R_s(x)=x(1-sx)$: an iid stream of names is logged, a switch to a
+new name always emits it, and a repeat of the previous name is emitted with probability $1-s$.
+Before normalization, label $i$ is then emitted at rate $p_i(1-sp_i)$. Each feed reports only
+relative frequencies, so a rival may rescale each readout separately. The theorem below is
+stated for the formula only; this model is not formalized here.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Finset Set
@@ -34,19 +44,12 @@ private theorem noBend (A B E F x y z : ℝ) (px : 0 < x) (xy : x < y) (yz : y <
   nlinarith only [order,mul_neg_of_pos_of_neg (sub_pos.mpr yz) sign]
 
 /-- **Two uncalibrated repeat-suppression feeds recover a roster with three distinct masses.**
-An iid stream of names is logged. Switching names always emits the new name; repeating
-the previous name emits it with probability $1-s$. Before normalization the emission
-rate of label $i$ is $R_s(p_i)=p_i(1-sp_i)$. Two feeds have different but unknown
-suppression levels. Each reports only relative frequencies, so a rival may rescale
-each entire readout separately. If the original law has three strictly ordered masses,
-the only positive normalized rival is the original law and the two suppression levels
-are determined as well. In contrast, for a four-label roster with one mass $a$ and three
-equal masses $(1-a)/3$, every $9/20\le a\le1/2$ fits the very same two readouts at
-different strictly interior suppression levels: the distinguished label shares are
-$2/5$ and $5/12$, with the residual shared equally among the other three. Thus applying
-two unknown filters is not equivalent to observing a fully specified jump chain. For
-the algebraic uniqueness argument only the first suppression in each model needs an
-upper bound of one; the second scale need only be nonzero.
+Let $R_s(x)=x(1-sx)$. Let $p,q$ be positive real functions on a finite type, each summing
+to $1$, such that $p$ takes three strictly ordered values. If $s\le1$, $S\le1$, $s\ne t$,
+$g>0$, $h\ne0$, and $R_s(p_i)=g\,R_S(q_i)$ and $R_t(p_i)=h\,R_T(q_i)$ for every $i$, then
+$q=p$, $S=s$, $T=t$ and $g=h=1$. Moreover, for every $a\in[9/20,1/2]$, with $b=(1-a)/3$,
+there are $s\ne t$ in $(0,1)$ with $R_s(a)/(R_s(a)+3R_s(b))=2/5$ and
+$R_t(a)/(R_t(a)+3R_t(b))=5/12$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent label draws. The two-feed
