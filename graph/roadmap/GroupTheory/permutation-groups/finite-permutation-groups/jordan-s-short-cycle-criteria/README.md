@@ -1,10 +1,10 @@
 # Jordan's short-cycle criteria
 
-Let $X$ be a finite set with decidable equality and $G$ a subgroup of its symmetric group. Suppose $G$ acts transitively on $X$ and that every subset whose distinct $G$-translates are disjoint is either all of $X$ or has at most one point. If $G$ contains a transposition, meaning a permutation that exchanges two distinct points and fixes the rest, then $G$ is the full symmetric group of $X$.
+Let $X$ be a finite set with decidable equality and $G$ a subgroup of its symmetric group. Suppose $G$ acts transitively on $X$ and that every subset whose distinct $G$-translates are disjoint is either all of $X$ or has at most one point. If $G$ contains a transposition, meaning a permutation that exchanges two distinct points and fixes the rest, then $G$ is the full symmetric group of $X$. If $G$ instead contains a three-cycle, then it contains every even permutation of $X$.
 
 ## Idea
 
-The criteria distinguish the effect of a single transposition from that of a single three-cycle in a primitive group.
+Conjugating a short cycle by elements of $G$ moves its support around the set. In a primitive action, no nontrivial partition into blocks can confine those copies: a transposition forces the full symmetric group, while a three-cycle forces the alternating group to lie in $G$.
 
 Sources:
 

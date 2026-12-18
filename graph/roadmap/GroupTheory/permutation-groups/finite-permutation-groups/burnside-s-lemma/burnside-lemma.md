@@ -1,6 +1,6 @@
 # Burnside's lemma: counting orbits by fixed points
 
-Let a finite group $G$ [act](group-action.md) on a set $X$ with finitely many [orbits](orbit.md), such that for each $g \in G$ the set $\operatorname{Fix}_g(X) = \{x \in X : g \cdot x = x\}$ of [points fixed by $g$](points-fixed-by-an-element.md) is finite. Let $N$ be the number of orbits. Then
+Let a finite group $G$ [act](../../group-actions/group-action.md) on a set $X$ with finitely many [orbits](../../group-actions/orbit.md), such that for each $g \in G$ the set $\operatorname{Fix}_g(X) = \{x \in X : g \cdot x = x\}$ of [points fixed by $g$](../../group-actions/points-fixed-by-an-element.md) is finite. Let $N$ be the number of orbits. Then
 
 $$
 \sum_{g \in G} |\operatorname{Fix}_g(X)| = N \cdot |G|.

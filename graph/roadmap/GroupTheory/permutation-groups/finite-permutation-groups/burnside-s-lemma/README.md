@@ -1,13 +1,21 @@
 # Burnside's lemma
 
-Let a group $G$ act on a set $X$, and let $X/G$ denote its set of orbits. There is a bijection from the pairs $(g,x)\in G\times X$ satisfying $g\cdot x=x$ to $(X/G)\times G$. Neither $G$ nor $X$ is required to be finite.
+Let a finite group $G$ act on a set $X$. Suppose there are finitely many orbits, and for each $g\in G$ the set $\mathrm{Fix}(g)=\{x\in X:g\cdot x=x\}$ is finite. If $N$ is the number of orbits, then
+
+$$
+\sum_{g\in G}|\mathrm{Fix}(g)|=N\,|G|.
+$$
 
 ## Idea
 
-A fixed point here carries a label: the group element that fixes it. The bijection organises these labelled points by orbit.
+Count the pairs $(g,x)$ for which $g$ fixes $x$. Grouping them by $g$ gives the sum on the left. The fixed-point incidence bijection pairs them with an orbit and a group element, giving the product on the right.
 
-Source: Mathlib, [`MulAction.sigmaFixedByEquivOrbitsProdGroup`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Quotient.lean#L241 "MulAction.sigmaFixedByEquivOrbitsProdGroup").
+Sources:
+
+- Mathlib, [`MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Quotient.lean#L267 "MulAction.sum_card_fixedBy_eq_card_orbits_mul_card_group").
+- Mathlib, [`MulAction.sigmaFixedByEquivOrbitsProdGroup`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/GroupAction/Quotient.lean#L241 "MulAction.sigmaFixedByEquivOrbitsProdGroup").
 
 ## Statements
 
-- [The fixed-point incidence bijection](fixed-point-incidence-bijection.md)
+- [Burnside's lemma: counting orbits by fixed points](burnside-lemma.md)
+- [The fixed-point incidence bijection](fixed-point-incidence-bijection.md) — the bijection used in the count, without any finiteness assumption.
