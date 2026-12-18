@@ -1,16 +1,12 @@
 # Binary relative entropy
 
-For $q, p \in [0,1]$ the *binary relative entropy* (Kullback-Leibler divergence between Bernoulli distributions), in nats, is
+For $q, p \in [0,1]$, the *binary relative entropy* in nats is the [relative entropy of measures](../../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/kl-div.md) (Kullback–Leibler divergence)
 
 $$
-\mathrm{kl}(q \,\|\, p) = q \ln\frac{q}{p} + (1-q)\ln\frac{1-q}{1-p},
+\mathrm{kl}(q \,\|\, p) = D\big(\mathrm{Ber}(q) \,\|\, \mathrm{Ber}(p)\big) \in [0, \infty]
 $$
 
-with the conventions $0 \ln(0/a) = 0$ and $a\ln(a/0) = +\infty$ for $a > 0$. It is finite whenever $p \in (0,1)$, or $p \in \{0,1\}$ and $q = p$; it is nonnegative, vanishes exactly when $q = p$, and for fixed $p \in [0,1]$ the map $q \mapsto \mathrm{kl}(q\,\|\,p)$ is convex on $[0,1]$ (as is $q \mapsto e^{t\,\mathrm{kl}(q\|p)}$ for $t \ge 0$).
-
-## Depends on
-
-- [Kullback–Leibler divergence of finite probability laws](../../entropy-and-mutual-information/shannon-entropy-and-kullback-leibler-divergence/to-real-kl-div-to-measure.md)
+of the Bernoulli law $\mathrm{Ber}(q)$ with respect to the Bernoulli law $\mathrm{Ber}(p)$, where $\mathrm{Ber}(r)$ is the law on the two outcomes true and false that gives probability $r$ to true and $1 - r$ to false. Its value is $\infty$ when $\mathrm{Ber}(q)$ gives positive probability to an outcome to which $\mathrm{Ber}(p)$ gives probability $0$.
 
 ## Sources
 
