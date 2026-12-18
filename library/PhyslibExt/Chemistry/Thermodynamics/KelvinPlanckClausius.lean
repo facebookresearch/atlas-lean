@@ -15,13 +15,17 @@ import Mathlib.Tactic.Linarith
 /-!
 # Equivalence of the Kelvin–Planck and Clausius statements
 
+## i. Overview
+
 This module proves `kelvinPlanck_iff_clausius`: for cyclic macroscopic devices obeying the first
 law, closure under additive composition, positive reservoir temperatures with at least two
 distinct temperatures, and availability of reversible Carnot cycles matching any positive
 cold-side rejection $Q_c$ or work output $W$, the Kelvin–Planck statement is equivalent to the
-Clausius statement (Clausius 1854; Fermi 1937, Ch. 3; Callen 1985, Ch. 4).
+Clausius statement (Clausius 1854; Fermi 1937, Ch. 3; Callen 1985, Ch. 4). The general theorem
+`kelvinPlanck_iff_clausius_of_carnot` drops the first-law hypothesis, which the equivalence proof
+does not use.
 
-## Proof overview
+## ii. Proof overview
 
 1. **$\text{KP} \Rightarrow \text{Clausius}$ (contrapositive)**: compose a Clausius-violating
    cycle transferring heat $Q > 0$ from $T_{\mathrm{cold}}$ to $T_{\mathrm{hot}}$ at zero work
@@ -36,7 +40,7 @@ Clausius statement (Clausius 1854; Fermi 1937, Ch. 3; Callen 1985, Ch. 4).
    - if $T(r) < T(r')$, the composite transfers $Q_h = Q + Q_c > 0$ from $r$ to $r'$ at zero
      net work.
 
-## References
+## iii. References
 
 * R. Clausius, "Über eine veränderte Form des zweiten Hauptsatzes der mechanischen
   Wärmetheorie", *Annalen der Physik* 169 (1854), pp. 481–506.
@@ -84,36 +88,18 @@ def IsReversibleCarnotCycle {Reservoir Cycle : Type*}
       (temperature cold) (temperature hot) ∧
     heat reverse = -heat d ∧ work reverse = -work d
 
-/-- For cyclic macroscopic devices obeying the first law, the Kelvin–Planck statement
-holds if and only if the Clausius statement holds, provided reversible Carnot engines
-exist for every positive-temperature pair and can match any positive cold-side heat
-or reverse-cycle work input.
+/-- **Equivalence of the Kelvin–Planck and Clausius statements without the first law.** For a
+family of cyclic devices over a set of reservoirs with positive temperatures, at least two
+distinct temperatures, additive closure under composition, and reversible Carnot cycles matching
+any positive cold-side rejection $Q_c$ or work output $W$, the Kelvin–Planck statement holds if
+and only if the Clausius statement holds.
 
-Every reservoir has positive absolute temperature, and at least two have different
-temperatures. Any two admissible cycles can be composed into an admissible cycle whose
-heat exchange at each reservoir and whose delivered work are the respective sums.
-`Cycle` represents devices returning to their initial state; their only net effects are
-reservoir heat exchanges and mechanical work. Finitely supported exchanges make each
-first-law sum finite without restricting the number of available reservoirs. The positive
-reservoir pair ensures that a second temperature is available even for a single-reservoir
-KP violation. Closure under composition, with additive heat and work, makes explicit the
-combined-device construction in Fermi's equivalence argument: the sources run the two
-devices together as one physical step, while the formal statement records this as an
-explicit composition hypothesis (the first law alone does not provide it). Only Carnot
-cycles are required to operate in reverse; negative delivered work is refrigerator work
-input.
-
-Sources: R. Clausius, “Über eine veränderte Form des zweiten Hauptsatzes der mechanischen
-Wärmetheorie”, Annalen der Physik 169 (1854), pp. 481–506,
-https://doi.org/10.1002/andp.18541691202; E. Fermi, Thermodynamics (1937; Dover, 1956),
-Chapter 3, pp. 30–34; H. B. Callen, Thermodynamics and an Introduction to Thermostatistics,
-2nd edition (1985), Chapter 4. -/
-theorem kelvinPlanck_iff_clausius
+Source: derived here. -/
+theorem kelvinPlanck_iff_clausius_of_carnot
     (Reservoir Cycle : Type*) (temperature : Reservoir → ℝ)
     (heat : Cycle → Reservoir →₀ ℝ) (work : Cycle → ℝ)
     (hPositive : ∀ r, 0 < temperature r)
     (hReservoirPair : ∃ cold hot, temperature cold < temperature hot)
-    (hFirstLaw : ∀ d, work d = (heat d).sum (fun _ Q => Q))
     (hCompose : ∀ d₁ d₂, ∃ d,
       heat d = heat d₁ + heat d₂ ∧ work d = work d₁ + work d₂)
     (hCarnotHeat : ∀ cold hot, 0 < temperature cold → temperature cold < temperature hot →
@@ -123,7 +109,6 @@ theorem kelvinPlanck_iff_clausius
       ∀ W : ℝ, 0 < W → ∃ (d : Cycle) (Qc : ℝ),
         IsReversibleCarnotCycle temperature heat work cold hot d Qc ∧ work d = W) :
     KelvinPlanckStatement heat work ↔ ClausiusStatement temperature heat work := by
-  have _ := hFirstLaw
   constructor
   · -- KP ⇒ Clausius (contrapositive): compose Clausius violation with a forward Carnot engine.
     intro hKP ⟨d₁, cold, hot, Q, hTc, hTch, hQ, hd₁_heat, hd₁_work⟩
@@ -166,5 +151,47 @@ theorem kelvinPlanck_iff_clausius
         simp only [Finsupp.single_add]
         abel
       · rw [hd_work, hd₁_work, hrev_work, hW, add_neg_cancel]
+
+/-- For cyclic macroscopic devices obeying the first law, the Kelvin–Planck statement
+holds if and only if the Clausius statement holds, provided reversible Carnot engines
+exist for every positive-temperature pair and can match any positive cold-side heat
+or reverse-cycle work input.
+
+Every reservoir has positive absolute temperature, and at least two have different
+temperatures. Any two admissible cycles can be composed into an admissible cycle whose
+heat exchange at each reservoir and whose delivered work are the respective sums.
+`Cycle` represents devices returning to their initial state; their only net effects are
+reservoir heat exchanges and mechanical work. Finitely supported exchanges make each
+first-law sum finite without restricting the number of available reservoirs. The positive
+reservoir pair ensures that a second temperature is available even for a single-reservoir
+KP violation. Closure under composition, with additive heat and work, makes explicit the
+combined-device construction in Fermi's equivalence argument: the sources run the two
+devices together as one physical step, while the formal statement records this as an
+explicit composition hypothesis (the first law alone does not provide it). Only Carnot
+cycles are required to operate in reverse; negative delivered work is refrigerator work
+input.
+
+Sources: R. Clausius, “Über eine veränderte Form des zweiten Hauptsatzes der mechanischen
+Wärmetheorie”, Annalen der Physik 169 (1854), pp. 481–506,
+https://doi.org/10.1002/andp.18541691202; E. Fermi, Thermodynamics (1937; Dover, 1956),
+Chapter 3, pp. 30–34; H. B. Callen, Thermodynamics and an Introduction to Thermostatistics,
+2nd edition (1985), Chapter 4. -/
+theorem kelvinPlanck_iff_clausius
+    (Reservoir Cycle : Type*) (temperature : Reservoir → ℝ)
+    (heat : Cycle → Reservoir →₀ ℝ) (work : Cycle → ℝ)
+    (hPositive : ∀ r, 0 < temperature r)
+    (hReservoirPair : ∃ cold hot, temperature cold < temperature hot)
+    (_hFirstLaw : ∀ d, work d = (heat d).sum (fun _ Q => Q))
+    (hCompose : ∀ d₁ d₂, ∃ d,
+      heat d = heat d₁ + heat d₂ ∧ work d = work d₁ + work d₂)
+    (hCarnotHeat : ∀ cold hot, 0 < temperature cold → temperature cold < temperature hot →
+      ∀ Qc : ℝ, 0 < Qc → ∃ d,
+        IsReversibleCarnotCycle temperature heat work cold hot d Qc)
+    (hCarnotWork : ∀ cold hot, 0 < temperature cold → temperature cold < temperature hot →
+      ∀ W : ℝ, 0 < W → ∃ (d : Cycle) (Qc : ℝ),
+        IsReversibleCarnotCycle temperature heat work cold hot d Qc ∧ work d = W) :
+    KelvinPlanckStatement heat work ↔ ClausiusStatement temperature heat work :=
+  kelvinPlanck_iff_clausius_of_carnot Reservoir Cycle temperature heat work
+    hPositive hReservoirPair hCompose hCarnotHeat hCarnotWork
 
 end WantedExt.Physics

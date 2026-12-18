@@ -17,7 +17,7 @@ import Mathlib.Tactic.NormNum
 
 Focused nonzero positive test for `kelvinPlanck_iff_clausius` on a concrete two-reservoir
 thermodynamic system (`Bool` with $T_{\mathrm{cold}} = 300$, $T_{\mathrm{hot}} = 600$, and
-admissible cycles satisfying Clausius's inequality $Q_c / 300 + Q_h / 600 \le 0$), plus a genuine
+admissible cycles satisfying Clausius's inequality $Q_c / 300 + Q_h / 600 \le 0$), plus a
 negative boundary test dropping only `hReservoirPair` (a single-reservoir `Unit` system where
 `ClausiusStatement` holds vacuously while `KelvinPlanckStatement` fails).
 -/
@@ -128,6 +128,11 @@ theorem test_boundary_single_reservoir_breaks_equivalence :
     (∀ r, 0 < temp r) ∧
     (∀ d, work d = (heat d).sum fun _ Q => Q) ∧
     (∀ d₁ d₂, ∃ d, heat d = heat d₁ + heat d₂ ∧ work d = work d₁ + work d₂) ∧
+    (∀ cold hot, 0 < temp cold → temp cold < temp hot →
+      ∀ Qc : ℝ, 0 < Qc → ∃ d, IsReversibleCarnotCycle temp heat work cold hot d Qc) ∧
+    (∀ cold hot, 0 < temp cold → temp cold < temp hot →
+      ∀ W : ℝ, 0 < W → ∃ (d : Unit →₀ ℝ) (Qc : ℝ),
+        IsReversibleCarnotCycle temp heat work cold hot d Qc ∧ work d = W) ∧
     ClausiusStatement temp heat work ∧
     ¬ KelvinPlanckStatement heat work := by
   intro temp heat work
@@ -136,7 +141,9 @@ theorem test_boundary_single_reservoir_breaks_equivalence :
     rw [Finsupp.sum_fintype _ _ (fun _ => rfl)]
     simp
   refine ⟨fun _ => by norm_num [temp], fun _ => rfl,
-    fun d₁ d₂ => ⟨d₁ + d₂, rfl, by simp [hsum]⟩, ?_, ?_⟩
+    fun d₁ d₂ => ⟨d₁ + d₂, rfl, by simp [hsum]⟩,
+    fun _ _ _ h => by simp [temp] at h,
+    fun _ _ _ h => by simp [temp] at h, ?_, ?_⟩
   · rintro ⟨_, cold, hot, _, _, hlt, _, _, _⟩
     simp [temp] at hlt
   · intro hKP
