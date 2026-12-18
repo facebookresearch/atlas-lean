@@ -2,6 +2,7 @@
 
 Reversible laws of motion, phase-space flows and velocity-dependent forces in the Lagrangian and Hamiltonian formulations of mechanics.
 
+- [Integrability of the central two-body problem](integrability-of-the-central-two-body-problem/README.md)
 - [Reversible deterministic laws on a finite state space](reversible-laws-on-finite-state-spaces.md)
 - [Liouville's theorem for Hamiltonian flows](liouville-theorem-for-hamiltonian-flows.md)
 - [Lagrangian and Hamiltonian of a charged particle in an electromagnetic field](charged-particle-in-an-electromagnetic-field.md)
