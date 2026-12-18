@@ -13,11 +13,10 @@ The coordinates other than $i,j$ are unrestricted; on the identified pair this i
 ## Depends on
 
 - [A simple Artinian ring is a full matrix ring](../simple-artinian.md) describes the matrix-ring factors; here the $K$-algebra structures are specified, so the isomorphism between the repeated factors must preserve scalars.
-- [Simple module over a ring](../../../modules/simple-module.md) gives the condition used on restriction: the column module $D_r^{n_r}$ of $B_r$ is nonzero and has no nontrivial proper submodule under the matrix action.
 
 ## Proof depends on
 
-- Surjectivity of $A\to B_r$ means an $A$-stable subspace of the simple column module is already $B_r$-stable, so restriction preserves its simplicity.
+- The column module $D_r^{n_r}$ of $B_r$ is a [simple module](../../../modules/simple-module.md) under the matrix action: it is nonzero and has no nontrivial proper submodule. Surjectivity of $A\to B_r$ means an $A$-stable subspace of it is already $B_r$-stable, so restriction to $A$ preserves its simplicity.
 - The proof applies the [Artin–Wedderburn decomposition of a semisimple algebra](../artin-wedderburn.md) to the restricted action: the endomorphism rings are unchanged, and maximality forces exactly one pair of column modules to become isomorphic over $A$, with the other types distinct.
 - Proposition 3.9 describes the identification of the two matrix factors by the graph of an isomorphism; for central factors the [Skolem–Noether theorem](../../skolem-noether.md) makes the resulting automorphism of the identified simple factor inner, and conjugation in that coordinate suffices.
 
