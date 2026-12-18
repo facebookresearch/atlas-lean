@@ -21,7 +21,8 @@ import Mathlib.Tactic.Ring
 ## References
 
 * K. Buzzard, [*L-functions*, Sheet 4](https://www.ma.imperial.ac.uk/~buzzard/maths/teaching/08Aut/Tate/exsht4.pdf),
-  problem 3(b–d), pp. 1–2.
+  problem 3(b–c), pp. 1–2: the coset-sum vanishing for a primitive character of conductor
+  $p^n$, whose case $p=3$, $n=2$ gives the vanishing at frequencies divisible by three.
 -/
 
 namespace MetaMathlibExt
@@ -74,8 +75,10 @@ Dirichlet character $\chi$ modulo nine with $\chi(2)=\zeta^3$, extended by zero 
 For each residue $k$ the sum $\sum_{a\bmod9}\chi(a)\psi(ka)$ is zero when $3\mid k$ and
 $3\zeta/\chi(k)$ otherwise. In particular the positive-exponent Gauss sum at one is $3\zeta$.
 
-Source: posed as an exercise in K. Buzzard, [*L-functions*, Sheet 4](https://www.ma.imperial.ac.uk/~buzzard/maths/teaching/08Aut/Tate/exsht4.pdf),
-problem 3(b–d), pp. 1–2. This conductor-nine evaluation is derived here from the finite sum. -/
+Source: the vanishing of the sums at frequencies divisible by $3$ is the case $p=3$, $n=2$ of
+the coset-sum vanishing in K. Buzzard, [*L-functions*, Sheet 4](https://www.ma.imperial.ac.uk/~buzzard/maths/teaching/08Aut/Tate/exsht4.pdf),
+problem 3(b–c), pp. 1–2. The character, the value $3\zeta$ and the values at frequencies prime
+to $3$ are derived here. -/
 public theorem cubic_character_conductor_nine_gauss_table :
     let ζ := Complex.exp (2*Real.pi*Complex.I/9)
     ∃ χ : DirichletCharacter ℂ 9, χ.IsPrimitive ∧ χ 2=ζ^3 ∧
