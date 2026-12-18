@@ -8,9 +8,33 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.UninterpretedPrograms
 public import CSLibExt.ComputerScience.UninterpretedPrograms
+
+/-!
+# Verification of uninterpreted programs modulo axioms
+
+Relational tests extend the syntax of uninterpreted programs: assumes, branches and loops may also
+test relational literals of variables, and postconditions may also contain relational atoms. Data
+models are restricted to the models of a first-order theory `A` over the function symbols of the
+signature and the relation symbols. The module defines the executions of these programs, their
+feasibility in a model and modulo `A`, the equivalence of terms modulo `A` and the assumptions of
+a prefix, the memoizing and early-assumes conditions and coherence modulo `A`, and correctness of
+a program for a postcondition modulo `A`.
+
+## Main definitions
+
+* `UninterpretedPrograms.ModuloAxioms.coherentVerificationModulo`: for any type of variables, the
+  predicate on programs coherent modulo `A` and postconditions that holds exactly when the program
+  satisfies the postcondition modulo `A`.
+* `UninterpretedPrograms.ModuloAxioms.verificationModuloAxioms`: the same predicate for a finite
+  type of variables.
+
+## References
+
+* [U. Mathur, P. Madhusudan and M. Viswanathan, *What's Decidable About Program Verification
+  Modulo Axioms?* (§3, Definition 1, and §4, Definitions 2 and 3)][mathur2019modulo].
+-/
 
 @[expose] public section
 
@@ -168,6 +192,53 @@ def CorrectModulo {V : Type v} (S : Signature.{u, v} V) (R : Nat → Type u)
       ∀ ρ ∈ relationalExecutions S R s, assumptionsHold S M relations ρ →
         φ.Holds relations (fun x => evaluate S (M := M) (symbolicState S ρ x))
 
+/-- **Coherent verification modulo axioms, for any type of variables.** Let $V$ be a type of
+variables, not necessarily finite, let $S$ be an algebraic signature that gives each variable $x$ a
+distinct initial-value constant, let $R_n$ be a type of $n$-ary relation symbols for each $n$, and
+let $\mathcal{A}$ be a set of first-order sentences over the function symbols of $S$ and the
+relation symbols. Programs are built from the uninterpreted while programs over $S$ (themselves
+built from skip, copies $x := y$, assignments $x := f(\vec{z})$ of function symbols of positive
+arity and equality and disequality assumes by sequencing, branches and loops) and from assumes of
+relational literals $r(\vec{z})$ and $\neg r(\vec{z})$ of variables, by sequencing and by branches
+and loops on equality, disequality or relational conditions. Postconditions are built from
+equalities $x = y$ and relational atoms $r(\vec{z})$ of variables by disjunction and negation. The
+value is the predicate on pairs of a program $s$ coherent modulo $\mathcal{A}$ and a postcondition
+$\varphi$ that holds exactly when $s$ satisfies $\varphi$ modulo $\mathcal{A}$, together with this
+characterization.
+
+A complete execution of a program is a word of copies, assignments and assumes that runs it to
+its end: a branch on a condition $c$ runs one of its arms after the assume of $c$ or of its
+negation, and a loop on $c$ runs its body after each assume of $c$ and stops after the assume
+of the negation of $c$. A model of $\mathcal{A}$ is a nonempty carrier with interpretations of
+the function and relation symbols that satisfy every sentence of $\mathcal{A}$; carriers range
+over one universe, the largest of the universe of the symbols and a further universe parameter.
+The assumptions of an execution hold in a model when each of its equality, disequality and
+relational assumes holds of the values of the terms that the execution stores in the variables
+at that point. The program $s$ satisfies $\varphi$ modulo $\mathcal{A}$ when, in every model of
+$\mathcal{A}$, every complete execution of $s$ whose assumptions hold ends in a state that
+satisfies $\varphi$. Two terms are equivalent at a prefix of an execution when they take equal
+values in every model of $\mathcal{A}$ in which the assumptions of the prefix hold; when no such
+model exists, any two terms are equivalent there. The program $s$ is coherent modulo
+$\mathcal{A}$ when each of its complete executions is memoizing and has early assumes. Memoizing:
+whenever an assignment $x := f(\vec{z})$ computes a term equivalent, just before it, to a term
+computed earlier, some variable stores an equivalent term just before it. Early assumes: whenever
+a term computed earlier and dropped (no variable stores an equivalent term just before an assume)
+is equivalent after that assume to a term computed earlier, the two terms are already equivalent
+just before the assume.
+
+Source: introduced here, for the verification of coherent programs modulo axioms of
+[U. Mathur, P. Madhusudan and M. Viswanathan, *What's Decidable About Program Verification Modulo
+Axioms?* (§3.4, Definition 1, p. 9, and §4.2, Definitions 2 and 3, pp. 11–12)][mathur2019modulo],
+which is studied there for a fixed finite set of variables (§3.1, p. 6). -/
+def coherentVerificationModulo {V : Type v} (S : Signature.{u, v} V) (R : Nat → Type u)
+    (A : (relationalLanguage S R).Theory) :
+    { verifies : {s : RelationalProgram S R // ProgramCoherentModulo.{u, v, w} S R A s} →
+        RelationalPostcondition V R → Prop //
+      ∀ s φ, verifies s φ ↔ CorrectModulo.{u, v, w} S R A s.val φ } :=
+  ⟨fun s φ => CorrectModulo.{u, v, w} S R A s.val φ, fun _ _ => Iff.rfl⟩
+
+-- The construction does not use `[Fintype V]`, which the wanted statement keeps: it is
+-- `coherentVerificationModulo`, which is defined for every type of variables.
 /-- **Verification of uninterpreted programs modulo axioms.** For a finite variable type,
 function signature with distinct initial-value constants, relation symbols, and a theory `A`,
 the coherent verification predicate has domain the programs `s` for which every complete
@@ -196,10 +267,12 @@ positive arity, as in the imported syntax. No decision procedure is asserted.
 Source: Umang Mathur, P. Madhusudan and Mahesh Viswanathan, *What's Decidable About Program
 Verification Modulo Axioms?*, TACAS 2020, pp. 158–177,
 https://doi.org/10.1007/978-3-030-45237-7_10; arXiv:1910.10889v2, §§3–4, Definitions 1–2. -/
-def_wanted verificationModuloAxioms {V : Type v} [Fintype V]
+@[nolint unusedArguments]
+def verificationModuloAxioms {V : Type v} [Fintype V]
     (S : Signature.{u, v} V) (R : Nat → Type u) (A : (relationalLanguage S R).Theory) :
     { verifies : {s : RelationalProgram S R // ProgramCoherentModulo.{u, v, w} S R A s} →
         RelationalPostcondition V R → Prop //
-      ∀ s φ, verifies s φ ↔ CorrectModulo.{u, v, w} S R A s.val φ }
+      ∀ s φ, verifies s φ ↔ CorrectModulo.{u, v, w} S R A s.val φ } :=
+  coherentVerificationModulo.{u, v, w} S R A
 
 end UninterpretedPrograms.ModuloAxioms
