@@ -22,7 +22,7 @@ so the vorticity disturbance $\zeta(z)\,e^{i(k_xx + k_yy - \omega t)}$ decays ex
 
 ## Remarks
 
-The source's claims beyond the statement above. The equation is the Squire equation of [Orr–Sommerfeld and Squire equations](orr-sommerfeld-and-squire-equations.md) with zero vertical velocity, whose solutions the source calls Squire modes, and it concludes that, with zero vertical vorticity at the walls (as the no-slip condition gives), vertical vorticity cannot by itself make the flow unstable: it grows only when the vertical velocity drives it (Section 5.5, p. 216).
+The source's claims beyond the statement above. The equation is the Squire equation of [Orr–Sommerfeld and Squire equations](orr-sommerfeld-and-squire-equations.md) with zero vertical velocity; the source calls its nonzero solutions that vanish at both walls, $\zeta(\pm h) = 0$, Squire modes, and concludes that, since the no-slip condition gives that wall condition, vertical vorticity cannot by itself make the flow unstable: it grows only when the vertical velocity drives it (Section 5.5, p. 216).
 
 ## Sources
 
