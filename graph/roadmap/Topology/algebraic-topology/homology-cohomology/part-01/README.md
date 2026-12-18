@@ -13,3 +13,4 @@
 - [Singular cohomology with compact supports H^k_c(X; G): the direct limit of the groups H^k(X, X − K; G) over compact subsets K](cohomology-compact-supports.md)
 - [Compact spaces require no support restriction](is-iso-inclusion-of-compact-space.md)
 - [Compactly supported cohomology of a compact space](cohomology-iso-of-compact-space.md)
+- [Integral homology of CW skeleta: vanishing ranges and the comparison with the whole complex](integral-homology-of-cw-skeleta.md)

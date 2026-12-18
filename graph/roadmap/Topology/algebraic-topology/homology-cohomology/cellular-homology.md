@@ -13,6 +13,7 @@ are natural for cellular maps.
 ## Proof depends on
 
 - [The long exact sequence of a pair](singular-homology/homology-long-exact-sequence-pair.md): it identifies the kernels and images of the cellular differentials in the integral argument.
+- [Integral homology of CW skeleta: vanishing ranges and the comparison with the whole complex](part-01/integral-homology-of-cw-skeleta.md), for the vanishing of $H_k(X^n,X^{n-1})$ off degree $n$ and of $H_k(X^n)$ above degree $n$, and the comparison of $H_k(X^n)$ with $H_k(X)$, in the integral argument.
 
 ## Expansion
 
@@ -28,3 +29,4 @@ finite subcomplex. The skeletal comparison maps give naturality.
 ## Sources
 
 - [Allen Hatcher, *Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), Cambridge University Press, 2002, §2.2, “Cellular Homology,” Theorem 2.35, and “Homology with Coefficients”.
+- Allen Hatcher, *Algebraic Topology*, author's online edition <https://pi.math.cornell.edu/~hatcher/AT/AT.pdf> (PDF of 26 October 2022, which carries the note on the 2015 reprinting, SHA-256 bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618), read: §2.2, Lemma 2.34 and its proof, pp. 137–139.
