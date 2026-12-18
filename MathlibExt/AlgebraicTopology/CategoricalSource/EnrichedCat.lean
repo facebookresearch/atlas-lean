@@ -77,6 +77,15 @@ lemma eqToHom_out_app {G H : EnrichedFunctor V C D} (h : G = H) (X : ForgetEnric
   subst h
   rfl
 
+/-- An isomorphism `φ : G ≅ H` of `V`-functors equals `eqToIso h` for `h : G = H` when every
+component of the underlying natural transformation `φ.hom.out` is the `eqToHom` given by `h`. -/
+private lemma iso_eq_eqToIso_of_out_app {G H : EnrichedFunctor V C D} {φ : G ≅ H} {h : G = H}
+    (hφ : ∀ X : ForgetEnrichment V C, φ.hom.out.app X = eqToHom (by rw [h])) :
+    φ = eqToIso h := by
+  refine Iso.ext (hom_ext fun X ↦ ?_)
+  rw [eqToIso.hom]
+  exact (hφ X).trans (eqToHom_out_app h X).symm
+
 end EnrichedFunctor
 
 namespace EnrichedCat
@@ -86,28 +95,19 @@ variable {V : Type v} [Category.{w} V] [MonoidalCategory V] {C D E F : Type u}
 
 /-- The left unitor of `EnrichedCat V` is the identity. -/
 lemma leftUnitor_eq_eqToIso (G : EnrichedFunctor V C D) :
-    leftUnitor G = eqToIso (EnrichedFunctor.id_comp G) := by
-  refine Iso.ext (EnrichedFunctor.hom_ext_of_out_eq (NatTrans.ext (funext fun X ↦ ?_)))
-  rw [eqToIso.hom, EnrichedFunctor.eqToHom_out_app]
-  simp only [EnrichedFunctor.forget_obj, leftUnitor_hom_out_app]
-  exact (eqToHom_refl (C := ForgetEnrichment V D) _ _).symm
+    leftUnitor G = eqToIso (EnrichedFunctor.id_comp G) :=
+  EnrichedFunctor.iso_eq_eqToIso_of_out_app (leftUnitor_hom_out_app G)
 
 /-- The right unitor of `EnrichedCat V` is the identity. -/
 lemma rightUnitor_eq_eqToIso (G : EnrichedFunctor V C D) :
-    rightUnitor G = eqToIso (EnrichedFunctor.comp_id G) := by
-  refine Iso.ext (EnrichedFunctor.hom_ext_of_out_eq (NatTrans.ext (funext fun X ↦ ?_)))
-  rw [eqToIso.hom, EnrichedFunctor.eqToHom_out_app]
-  simp only [EnrichedFunctor.forget_obj, rightUnitor_hom_out_app]
-  exact (eqToHom_refl (C := ForgetEnrichment V D) _ _).symm
+    rightUnitor G = eqToIso (EnrichedFunctor.comp_id G) :=
+  EnrichedFunctor.iso_eq_eqToIso_of_out_app (rightUnitor_hom_out_app G)
 
 /-- The associator of `EnrichedCat V` is the identity. -/
 lemma associator_eq_eqToIso (G : EnrichedFunctor V C D) (H : EnrichedFunctor V D E)
     (K : EnrichedFunctor V E F) :
-    associator G H K = eqToIso (EnrichedFunctor.comp_assoc G H K) := by
-  refine Iso.ext (EnrichedFunctor.hom_ext_of_out_eq (NatTrans.ext (funext fun X ↦ ?_)))
-  rw [eqToIso.hom, EnrichedFunctor.eqToHom_out_app]
-  simp only [EnrichedFunctor.forget_obj, associator_hom_out_app]
-  exact (eqToHom_refl (C := ForgetEnrichment V F) _ _).symm
+    associator G H K = eqToIso (EnrichedFunctor.comp_assoc G H K) :=
+  EnrichedFunctor.iso_eq_eqToIso_of_out_app (associator_hom_out_app G H K)
 
 variable (V)
 

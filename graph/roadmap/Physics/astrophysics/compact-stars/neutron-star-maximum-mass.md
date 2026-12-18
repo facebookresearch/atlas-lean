@@ -25,11 +25,11 @@ None.
 
 ## Proof depends on
 
-None.
+- [Regular-centre solutions of the Tolman–Oppenheimer–Volkoff equations](regular-centre-solution-of-the-tov-equations.md)
+- [Tolman–Oppenheimer–Volkoff stars with stiff low-density matter have finite radius](tov-stars-with-stiff-low-density-matter-have-finite-radius.md)
+- [Local Buchdahl bound for Tolman–Oppenheimer–Volkoff stars](local-buchdahl-bound-for-tov-stars.md)
 
 ## Expansion
-
-Part 1 is the main result of the cited review: local existence and uniqueness at a regular centre is its Theorem 2; Theorem 3 excludes an infinite radius when $\gamma_1 > 4/3$; and Theorem 4 gives $2m/r < 8/9$, which excludes the denominator vanishing before the surface. The low-density condition is $\gamma_1 > 4/3$, that is, polytropic index below $3$ near the surface. The Newtonian finite-radius criterion for polytropes, index below $5$, is not what that source proves in general relativity, and this page does not claim it.
 
 Finite radius for each central pressure does not give a mass bound uniform over central pressures or equations of state. The other three questions require different results:
 
