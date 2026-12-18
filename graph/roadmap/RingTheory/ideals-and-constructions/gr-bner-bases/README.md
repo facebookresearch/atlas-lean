@@ -21,6 +21,7 @@ variables.
 - [Every ideal of a polynomial ring has a finite Gröbner basis](existence-of-groebner-bases.md)
 - [Buchberger's algorithm terminates with a Gröbner basis](buchberger-algorithm-terminates.md)
 - [Reciprocal linear spaces](reciprocal-linear-spaces/README.md)
+- [Border bases and commuting multiplication matrices](border-bases-and-multiplication-matrices/README.md)
 
 ## Related topics
 
