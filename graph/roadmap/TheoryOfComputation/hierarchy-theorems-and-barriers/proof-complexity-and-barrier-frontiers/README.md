@@ -8,6 +8,8 @@ Proof-complexity lower bounds and optimal systems (bounded-depth Frege PHP, Grig
 - [Grigoriev's Sum-of-Squares degree lower bound for Boolean Knapsack](grigoriev-knapsack-sos-degree-lower-bound.md)
 - [Krajíček–Pudlák criterion for optimal and $p$-optimal proof systems](krajicek-pudlak-optimal-proof-systems.md)
 - [Sum-of-Squares hypercontractivity certification and Khot–Vishnoi refutation](barak-et-al-sos-hypercontractivity-and-sse.md)
+- [Level-r pseudo-expectation functional](level-r-pseudo-expectation-functional.md)
+- [Level-r Sum-of-Squares relaxation](level-r-sos-relaxation.md)
 - [Yao–Håstad oracle separation of $\mathrm{PH}$ and $\mathrm{PSPACE}$](oracle-separation-of-ph-and-pspace.md)
 - [Bennett–Gill random oracle separation ($\mathrm{P}^A \ne \mathrm{NP}^A$ with probability $1$)](random-oracle-separation-p-ne-np.md)
 - [Algebrizing inclusion of $\mathrm{IP} = \mathrm{PSPACE}$](algebrization-of-ip-equals-pspace.md)
