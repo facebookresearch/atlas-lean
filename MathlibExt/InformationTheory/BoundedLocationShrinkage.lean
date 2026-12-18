@@ -16,18 +16,19 @@ namespace InformationTheory
 open MeasureTheory ProbabilityTheory Real Finset Set
 open scoped NNReal ENNReal
 
-/-- **Optimal scalar shrinkage on the Euclidean unit ball.**
-Observe a $d$-dimensional Gaussian location vector with unknown mean $t$ of norm at most one
-and independent coordinate noises of common variance $v>0$, where $d\ge1$. For the estimate
-$cX$, the worst expected squared Euclidean error is $(1-c)^2+c^2dv$. Its unique minimizing
-multiplier is $1/(1+dv)$, yielding worst risk $dv/(1+dv)$. For the average of $n$ unit-noise
-observations this value is $d/(n+d)$. Optimality here is among scalar linear shrinkage rules.
+/-- **Worst-case risk of scalar shrinkage on the Euclidean unit ball.**
+Let $d\ge1$ and $v>0$. Observe $X=t+Z$, where the mean $t\in\mathbb R^d$ satisfies
+$\sum_i t_i^2\le1$ and $Z$ has independent centered Gaussian coordinates of variance $v$.
+For every real $c$, the expected squared Euclidean error $\mathbb E\|cX-t\|^2$ of the
+estimate $cX$ has maximum $(1-c)^2+c^2dv$ over such $t$, and this maximum is attained.
+Moreover, writing $b=dv$, this worst risk equals $b/(1+b)+(1+b)\bigl(c-1/(1+b)\bigr)^2$
+for every real $c$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §30.4, Theorem 30.4, p. 592, uses the multiplier $1/(1+d/n)$ to bound
 minimax risk above by $d/(n+d)$ for noise variance $1/n$. This formalization computes the exact
-worst risk of every scalar multiplier at any variance $v>0$ and proves which multiplier
-minimizes it among those rules.
+worst risk of every scalar multiplier at any variance $v>0$ and writes it in completed-square
+form.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem bounded_location_shrinkage (d : ℕ) [NeZero d] (v : ℝ≥0) (hv : 0 < v) :
     let μ := Measure.pi (fun _ : Fin d => gaussianReal 0 v)
