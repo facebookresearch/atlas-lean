@@ -87,7 +87,7 @@ example {ρ S N : ℝ → ℝ} (hSl : ∀ z < 0, 0 < deriv S z) (hSr : ∀ z, 0 
   norm_num
 
 /-- The cluster theorem for $\chi_S = 2$ and $D_\rho = 1$: $\rho(x) = \rho(0)e^{-2|x|}$. -/
-example {ρ S : ℝ → ℝ} (hS : ∀ x, Real.sign (deriv S x) = -Real.sign x)
+example {ρ S : ℝ → ℝ} (hS : ∀ x, ∃ d, HasDerivAt S d x ∧ Real.sign d = -Real.sign x)
     (hρ : ∀ x ≠ 0, DifferentiableAt ℝ ρ x) (hρ' : ∀ x ≠ 0, DifferentiableAt ℝ (deriv ρ) x)
     (hρ0 : ContinuousAt ρ 0) (hbot : Tendsto ρ atBot (𝓝 0)) (htop : Tendsto ρ atTop (𝓝 0))
     (heq : ∀ x ≠ 0,
