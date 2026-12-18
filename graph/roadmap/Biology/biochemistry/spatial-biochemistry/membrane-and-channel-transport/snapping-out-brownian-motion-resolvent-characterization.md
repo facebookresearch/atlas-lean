@@ -1,4 +1,4 @@
-# Resolvent characterization of snapping out Brownian motion
+# Resolvent equation and interface conditions of snapping out Brownian motion
 
 Let $G=(-\infty,0^-]\cup[0^+,\infty)$, with $0^-$ and $0^+$ distinct, and fix $\kappa>0$. Let $X$ be a [snapping out Brownian motion](snapping-out-brownian-motion.md) on $G$ with parameter $\kappa$, and let $(G_\alpha)_{\alpha>0}$ be its resolvent family, $G_\alpha f(x)=\mathbb E_x\bigl[\int_0^{\infty}e^{-\alpha s}f(X_s)\,ds\bigr]$ for $x\in G$.
 

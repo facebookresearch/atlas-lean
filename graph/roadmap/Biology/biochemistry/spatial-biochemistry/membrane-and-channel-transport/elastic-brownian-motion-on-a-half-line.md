@@ -1,8 +1,8 @@
 # Elastic Brownian motion on a half-line
 
-Let $B$ be a [standard real Brownian motion](../../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-standard-brownian-motion.md), let $R_t=|B_t|$ be the reflected Brownian motion on $[0,\infty)$ built from $B$, and let $L_t=\lim_{\varepsilon\downarrow0}\frac1{2\varepsilon}\int_0^t\mathbf 1_{\{R_s<\varepsilon\}}\,ds$ be its symmetric local time at $0$. Fix $\kappa>0$ and an [exponential](../../../../Probability/stochastic-processes/coalescence-and-consensus-limit-laws/exponential-law.md) random variable $\xi$ with parameter $\kappa$, [independent](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md) of $B$. Let $\dagger$ be a cemetery point outside $[0,\infty)$.
+Let $x\ge0$, let $B$ be a [standard real Brownian motion](../../../../Analysis/complex-analysis/geometric-function-theory/loewner-equation/basic-objects-of-the-chordal-loewner-equation/is-standard-brownian-motion.md), let $R_t=|x+B_t|$ be the reflected Brownian motion on $[0,\infty)$ started at $x$ built from $B$, and let $L_t=\lim_{\varepsilon\downarrow0}\frac1{2\varepsilon}\int_0^t\mathbf 1_{\{R_s<\varepsilon\}}\,ds$ be its symmetric local time at $0$. Fix $\kappa>0$ and an [exponential](../../../../Probability/stochastic-processes/coalescence-and-consensus-limit-laws/exponential-law.md) random variable $\xi$ with parameter $\kappa$, [independent](../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md) of $B$. Let $\dagger$ be a cemetery point outside $[0,\infty)$.
 
-The *elastic Brownian motion* with parameter $\kappa$ is the process $(Z_t)_{t\geq0}$ with values in $[0,\infty)\cup\{\dagger\}$ defined by
+The *elastic Brownian motion* with parameter $\kappa$ started at $x$ is the process $(Z_t)_{t\geq0}$ with values in $[0,\infty)\cup\{\dagger\}$ defined by
 
 $$
 Z_t=
