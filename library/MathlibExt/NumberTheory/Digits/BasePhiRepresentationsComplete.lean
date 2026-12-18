@@ -444,7 +444,8 @@ private noncomputable def extraCount (R : ℤ) (u : List Bool) (c : ℝ) : ℕ :
 
 private theorem extraCount_cons (R : ℤ) (u : List Bool) (a : Bool) (c : ℝ) :
     extraCount R (a :: u) c =
-      extraCount R u (φ * c + digit a) + extraCount R u (φ * c + digit a - 1) := by
+      extraCount R u (φ * c + if a then 1 else 0) +
+        extraCount R u (φ * c + (if a then 1 else 0) - 1) := by
   simp only [extraCount, List.length_cons, value_cons, slice_card_succ]
   rw [show (R + 1 + (u.length + 1 : ℕ) : ℤ) = R + 1 + u.length + 1 by omega,
     zpow_add_one₀ Real.goldenRatio_ne_zero]
@@ -480,7 +481,7 @@ private theorem extraCount_zero (R : ℤ) (u : List Bool)
       extraCount R (false :: u) 1 = extraCount R u (φ - 1) ∧
       extraCount R (false :: u) (φ - 1) = extraCount R u 1 + extraCount R u 0 := by
   have hφ : φ * (φ - 1) = 1 := by nlinarith only [Real.goldenRatio_sq]
-  simp [extraCount_cons, digit, hφ, extraCount_neg_one R u hB,
+  simp [extraCount_cons, hφ, extraCount_neg_one R u hB,
     extraCount_eq_zero_of_ge R u hpos le_rfl]
 
 private theorem extraCount_one (R : ℤ) (u : List Bool)
@@ -491,7 +492,7 @@ private theorem extraCount_one (R : ℤ) (u : List Bool)
   have hφ : φ * (φ - 1) = 1 := by nlinarith only [Real.goldenRatio_sq]
   have h₁ : φ ≤ φ + 1 := by linarith
   rw [extraCount_cons, extraCount_cons, extraCount_cons]
-  simp only [digit, ↓reduceIte, mul_zero, zero_add, sub_self, mul_one, hφ, add_sub_cancel_right]
+  simp only [↓reduceIte, mul_zero, zero_add, sub_self, mul_one, hφ, add_sub_cancel_right]
   rw [show (1 : ℝ) + 1 = 2 by norm_num, extraCount_eq_zero_of_ge R u hpos h₁,
     extraCount_eq_zero_of_ge R u hpos le_rfl,
     extraCount_eq_zero_of_ge R u hpos Real.goldenRatio_lt_two.le]
