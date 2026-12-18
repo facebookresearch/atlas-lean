@@ -252,9 +252,6 @@ private theorem mem_octagonDomain_signedValue {R : Type*} [AddCommGroup R] [Line
   rw [mem_octagonDomain, mem_dbmDomain]
   rfl
 
-private theorem opp_opp (i : Fin n × Bool) : ((i.1, !i.2).1, !(i.1, !i.2).2) = i := by
-  simp
-
 private theorem opp_injective {i j : Fin n × Bool} (h : (i.1, !i.2) = (j.1, !j.2)) : i = j := by
   simpa using congrArg (fun x : Fin n × Bool => (x.1, !x.2)) h
 
