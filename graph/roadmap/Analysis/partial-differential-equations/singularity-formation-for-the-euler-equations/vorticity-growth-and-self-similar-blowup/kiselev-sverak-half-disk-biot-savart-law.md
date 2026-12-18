@@ -7,7 +7,7 @@ $$
 \tilde x=(-x_1,x_2).
 $$
 
-Away from its singular points, the Dirichlet Green kernel on $D$ is
+Away from its singular points, the Green function of the Laplacian on $D$ with zero boundary values, in the source's sign ($\psi=\int_D G_D(\cdot,y)f(y)\,dy$ solves $\Delta\psi=f$ in $D^\circ$ with $\psi=0$ on $\partial D$; it is the negative of the [Dirichlet Green's function](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-function.md), which is built from the kernel of $-\Delta$), is
 
 $$
 G_D(x,y)=\frac{1}{2\pi}
@@ -29,6 +29,7 @@ $$
 ## Depends on
 
 - [Odd-symmetric disk Euler setup](kiselev-sverak-odd-symmetric-disk-euler-setup.md)
+- [Dirichlet Green's function from a harmonic correction](../../../potential-theory/green-s-identities-and-green-s-functions/dirichlet-green-function.md)
 
 ## Proof depends on
 
