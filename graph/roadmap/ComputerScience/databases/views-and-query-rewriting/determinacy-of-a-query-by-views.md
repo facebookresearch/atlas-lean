@@ -1,33 +1,23 @@
 # Determinacy of a query by views
 
-A set of views is said to determine a query when any two databases on which every view returns the same answer also give the same answer to the query. Finite determinacy quantifies over finite databases only; unrestricted determinacy over arbitrary, possibly infinite, structures.
+A finite set of conjunctive views determines a conjunctive query when any two structures, finite or infinite, on which every view has the same answers also give the query the same answers.
 
-Fix a relational schema, which may contain constants as well as relation symbols, the constants being interpreted in every structure and allowed in queries. Structures over the schema are finite or infinite; a database instance is a finite one. Let $\mathcal{Q} = \{Q_1, \dots, Q_k\}$ be a finite set of queries (the views) and $Q_0$ a query, all over the same schema, and write $Q(\mathbb{D})$ for the answer of $Q$ on $\mathbb{D}$.
+**Setting.** A [schema](../conjunctive-queries/schema.md) $S$ is a finite set of relation names, which are natural numbers, each with an arity. A [conjunctive query with constants](../conjunctive-queries/query.md) $Q$ has a head, a tuple of terms, and a body, a list of atoms $R(t_1, \dots, t_m)$ with $R \in \mathbb{N}$, where each [term](../conjunctive-queries/term.md) is a variable or a constant, and constants are natural numbers. The query is [admissible over $S$](../conjunctive-queries/admissible.md) when its body has at least one atom, every head term is a variable (repetitions allowed) that occurs in some body atom, and every body atom names a relation of $S$ with that relation's arity; constants may occur in body atoms, and a Boolean query has the empty head.
 
-- $\mathcal{Q}$ *finitely determines* $Q_0$ if for all finite structures $\mathbb{D}_1, \mathbb{D}_2$,
+A [structure](structure.md) $\mathbb{M}$ assigns to each relation name $R \in \mathbb{N}$ a set $\mathbb{M}(R)$, possibly infinite, of finite tuples of natural numbers, of any length; its domain is $\mathbb{N}$, and every constant $c$ denotes the natural number $c$ itself. An assignment $\sigma$ maps variables to natural numbers and is extended to constants by $\sigma(c) = c$. The [answers](struct-answers.md) $Q(\mathbb{M})$ of $Q$ on $\mathbb{M}$ are the tuples $(\sigma(u_1), \dots, \sigma(u_l))$, for the head $(u_1, \dots, u_l)$, over all assignments $\sigma$ with $(\sigma(t_1), \dots, \sigma(t_m)) \in \mathbb{M}(R)$ for every body atom $R(t_1, \dots, t_m)$.
+
+**Definition.** Let $\mathcal{Q}$ be a finite set of conjunctive queries with constants (the views) and $Q_0$ a conjunctive query with constants, all admissible over $S$. Then $\mathcal{Q}$ *determines* $Q_0$ if for all structures $\mathbb{M}_1, \mathbb{M}_2$,
 
 $$
-\bigl(\forall Q \in \mathcal{Q}:\ Q(\mathbb{D}_1) = Q(\mathbb{D}_2)\bigr) \Rightarrow Q_0(\mathbb{D}_1) = Q_0(\mathbb{D}_2).
+\bigl(\forall Q \in \mathcal{Q}:\ Q(\mathbb{M}_1) = Q(\mathbb{M}_2)\bigr) \Rightarrow Q_0(\mathbb{M}_1) = Q_0(\mathbb{M}_2).
 $$
 
-- $\mathcal{Q}$ *determines* $Q_0$ (unrestricted determinacy) if the same implication is required for all structures $\mathbb{D}_1, \mathbb{D}_2$, finite or infinite.
+The empty set of views is allowed; it determines $Q_0$ exactly when $Q_0$ has the same answers on every two structures.
 
-Unrestricted determinacy is the stronger notion, and strictly so for conjunctive queries (Gogacz and Marcinkowski give views $\mathcal{Q}$ and a query $Q_0$, all conjunctive, such that $\mathcal{Q}$ finitely determines $Q_0$ but does not determine it). In the terminology of Calvanese, De Giacomo, Lenzerini and Vardi, determinacy is losslessness under the exact view assumption.
+## Remarks
 
-The *conjunctive query finite determinacy problem* takes as input a finite set $\mathcal{Q}$ of conjunctive queries and a conjunctive query $Q_0$ and asks whether $\mathcal{Q}$ finitely determines $Q_0$.
-
-## Depends on
-
-- [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-Determinacy is the semantic condition behind answering a query from materialized views: if $\mathcal{Q}$ does not determine $Q_0$, no function of the view answers computes $Q_0$. A rewriting of $Q_0$ in terms of the views witnesses determinacy, but determinacy alone does not guarantee a rewriting in a given query language.
+The source's claims beyond the statement above. The source works with relational structures whose domain is any set containing the constants of the signature (Section II.A). It calls the version of determinacy in which the two structures may be infinite the unrestricted one, and contrasts it with [finite determinacy](finitely-determines.md), where both structures are finite (Section I.A); [the two notions differ for conjunctive queries](exists-finitely-determines-not-determine.md) (abstract, and Theorem 14 of Section VII with the remark after it). Section I notes that what it calls determinacy is losslessness under the exact view assumption in the terminology of Calvanese, De Giacomo, Lenzerini and Vardi.
 
 ## Sources
 
-- Tomasz Gogacz and Jerzy Marcinkowski, "Red Spider Meets a Rainworm: Conjunctive Query Finite Determinacy Is Undecidable", Proceedings of the 35th ACM SIGMOD-SIGACT-SIGAI Symposium on Principles of Database Systems (PODS 2016), pp. 121–134, 2016, <https://doi.org/10.1145/2902251.2902288>; definition of CQfDP in Section I and the conventions on constants in Section II.A ("Basic notions") of arXiv:1512.01681v1 (sections numbered I, II, ...), <https://arxiv.org/abs/1512.01681v1>.
+- Tomasz Gogacz and Jerzy Marcinkowski, "Red Spider Meets a Rainworm: Conjunctive Query Finite Determinacy Is Undecidable", Proceedings of the 35th ACM SIGMOD-SIGACT-SIGAI Symposium on Principles of Database Systems (PODS 2016), pp. 121–134, 2016, <https://doi.org/10.1145/2902251.2902288>; the definition of CQfDP in Section I, the finite and unrestricted variants in Section I.A, the conventions on structures and constants in Section II.A ("Basic notions") and Theorem 14 of Section VII ("A separating example") of arXiv:1512.01681v1 (sections numbered I, II, ...), <https://arxiv.org/abs/1512.01681v1>.
