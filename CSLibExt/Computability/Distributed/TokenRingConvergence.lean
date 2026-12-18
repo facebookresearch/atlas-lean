@@ -56,7 +56,7 @@ private lemma cast_succ_ne_zero {n k : ℕ} (hk : k < n) :
   have := (cast_eq_iff_of_le (n := n) (i := k + 1) (j := 0) (by omega) (by omega)).mp h
   omega
 
-private lemma privileged_succ {n : ℕ} {x : ZMod (n + 1) → ZMod (n + 2)} {k : ℕ}
+private lemma privileged_succ {n K : ℕ} {x : ZMod (n + 1) → ZMod K} {k : ℕ}
     (hk : k < n) : privileged x (k + 1 : ℕ) ↔ x (k + 1 : ℕ) ≠ x k := by
   rw [privileged, ite_eq_right (cast_succ_ne_zero hk), Nat.cast_succ, add_sub_cancel_right]
 
@@ -195,27 +195,30 @@ public theorem piecewiseLegal_closed {n : ℕ} {x y : ZMod (n + 1) → ZMod (n +
     · rw [Function.update_of_ne hlast]
       exact hcolor (-1)
 
+-- The helpers of the potential argument below hold for any number `K` of colors; the sharp
+-- state-count threshold in `TokenRingThreshold` reuses them. `exists_constant_of_steps` takes
+-- `K = n + 2` to find a color missing from the initial configuration.
 -- Edge `k` runs from `k` to `k + 1`. The wraparound term `k = n` has weight zero.
-private def edge {n : ℕ} (x : ZMod (n + 1) → ZMod (n + 2)) (k : ℕ) : ℕ :=
+private def edge {n K : ℕ} (x : ZMod (n + 1) → ZMod K) (k : ℕ) : ℕ :=
   if x (k + 1 : ℕ) = x k then 0 else n - k
 
-private def disagreement {n : ℕ} (x : ZMod (n + 1) → ZMod (n + 2)) : ℕ :=
+private def disagreement {n K : ℕ} (x : ZMod (n + 1) → ZMod K) : ℕ :=
   ∑ k ∈ Finset.range (n + 1), edge x k
 
-private lemma edge_le {n : ℕ} (x : ZMod (n + 1) → ZMod (n + 2)) (k : ℕ) :
+private lemma edge_le {n K : ℕ} (x : ZMod (n + 1) → ZMod K) (k : ℕ) :
     edge x k ≤ n - k := by
   unfold edge
   split_ifs <;> omega
 
-private lemma disagreement_le {n : ℕ} (x : ZMod (n + 1) → ZMod (n + 2)) :
+private lemma disagreement_le {n K : ℕ} (x : ZMod (n + 1) → ZMod K) :
     disagreement x ≤ (n + 1) * n := by
   calc
     disagreement x ≤ ∑ _k ∈ Finset.range (n + 1), n :=
       Finset.sum_le_sum fun k _ => (edge_le x k).trans (Nat.sub_le ..)
     _ = (n + 1) * n := by simp
 
-private lemma disagreement_update_zero_le {n : ℕ} (x : ZMod (n + 1) → ZMod (n + 2))
-    (a : ZMod (n + 2)) : disagreement (Function.update x 0 a) ≤ disagreement x + n := by
+private lemma disagreement_update_zero_le {n K : ℕ} (x : ZMod (n + 1) → ZMod K)
+    (a : ZMod K) : disagreement (Function.update x 0 a) ≤ disagreement x + n := by
   classical
   have h : ∀ k ∈ Finset.range (n + 1),
       edge (Function.update x 0 a) k ≤ edge x k + (if k = 0 then n else 0) := by
@@ -234,7 +237,7 @@ private lemma disagreement_update_zero_le {n : ℕ} (x : ZMod (n + 1) → ZMod (
       Function.update_of_ne (cast_succ_ne_zero (show k < n by omega)), ite_eq_right h0, add_zero]
   simpa [disagreement, Finset.sum_add_distrib] using Finset.sum_le_sum h
 
-private lemma disagreement_update_copy_lt {n k : ℕ} {x : ZMod (n + 1) → ZMod (n + 2)}
+private lemma disagreement_update_copy_lt {n K k : ℕ} {x : ZMod (n + 1) → ZMod K}
     (hk : k < n) (hd : x (k + 1 : ℕ) ≠ x k) :
     disagreement (Function.update x (k + 1 : ℕ) (x k)) < disagreement x := by
   classical
@@ -275,11 +278,11 @@ private lemma disagreement_update_copy_lt {n k : ℕ} {x : ZMod (n + 1) → ZMod
 
 -- A color occupies an initial segment exactly when membership propagates backwards along
 -- every non-wraparound edge. This formulation includes both the empty and the full segment.
-private def MarkerPrefix {n : ℕ} (c : ZMod (n + 2)) (x : ZMod (n + 1) → ZMod (n + 2)) : Prop :=
+private def MarkerPrefix {n K : ℕ} (c : ZMod K) (x : ZMod (n + 1) → ZMod K) : Prop :=
   ∀ k : ℕ, k < n → x (k + 1 : ℕ) = c → x k = c
 
-private lemma MarkerPrefix.constant_of_last {n : ℕ} {c : ZMod (n + 2)}
-    {x : ZMod (n + 1) → ZMod (n + 2)} (h : MarkerPrefix c x) (hlast : x (-1) = c) :
+private lemma MarkerPrefix.constant_of_last {n K : ℕ} {c : ZMod K}
+    {x : ZMod (n + 1) → ZMod K} (h : MarkerPrefix c x) (hlast : x (-1) = c) :
     ∀ i, x i = c := by
   have aux (d : ℕ) (hd : d ≤ n) : x (n - d : ℕ) = c := by
     induction d with
@@ -293,8 +296,8 @@ private lemma MarkerPrefix.constant_of_last {n : ℕ} {c : ZMod (n + 2)}
   have he := aux (n - i.val) (by omega)
   rwa [show n - (n - i.val) = i.val by omega, ZMod.natCast_zmod_val] at he
 
-private lemma MarkerPrefix.update_copy {n j : ℕ} {c : ZMod (n + 2)}
-    {x : ZMod (n + 1) → ZMod (n + 2)} (h : MarkerPrefix c x) (hj : j < n) :
+private lemma MarkerPrefix.update_copy {n K j : ℕ} {c : ZMod K}
+    {x : ZMod (n + 1) → ZMod K} (h : MarkerPrefix c x) (hj : j < n) :
     MarkerPrefix c (Function.update x (j + 1 : ℕ) (x j)) := by
   let y := Function.update x (j + 1 : ℕ) (x j)
   have hy (i : ℕ) (hi : i ≤ n) (hne : i ≠ j + 1) : y i = x i :=
@@ -314,9 +317,9 @@ private lemma MarkerPrefix.update_copy {n j : ℕ} {c : ZMod (n + 2)}
     exact h j hj hkc
   · rwa [hy k (by omega) hkj]
 
-private lemma MarkerPrefix.update_zero {n : ℕ} {c : ZMod (n + 2)}
-    {x : ZMod (n + 1) → ZMod (n + 2)} (h : MarkerPrefix c x) (hx : x 0 ≠ c)
-    (a : ZMod (n + 2)) : MarkerPrefix c (Function.update x 0 a) := by
+private lemma MarkerPrefix.update_zero {n K : ℕ} {c : ZMod K}
+    {x : ZMod (n + 1) → ZMod K} (h : MarkerPrefix c x) (hx : x 0 ≠ c)
+    (a : ZMod K) : MarkerPrefix c (Function.update x 0 a) := by
   intro k hk hc
   rw [Function.update_of_ne (cast_succ_ne_zero hk)] at hc
   have hkc := h k hk hc
@@ -327,21 +330,21 @@ private lemma MarkerPrefix.update_zero {n : ℕ} {c : ZMod (n + 2)}
       fun he => h0 ((cast_eq_iff_of_le (j := 0) (by omega) (by omega)).mp he)
     rwa [Function.update_of_ne hk0]
 
-private def potential {n : ℕ} (c : ZMod (n + 2)) (x : ZMod (n + 1) → ZMod (n + 2)) : ℕ :=
+private def potential {n K : ℕ} (c : ZMod K) (x : ZMod (n + 1) → ZMod K) : ℕ :=
   disagreement x + (n + 1) * (c - x 0).val
 
-private lemma val_sub_add_one {n : ℕ} {c a : ZMod (n + 2)} (hne : a ≠ c) :
+private lemma val_sub_add_one {K : ℕ} [NeZero K] {c a : ZMod K} (hne : a ≠ c) :
     (c - (a + 1)).val + 1 = (c - a).val := by
   have hpos : (c - a).val ≠ 0 := by simpa [sub_eq_zero] using Ne.symm hne
   obtain ⟨d, hd⟩ := Nat.exists_eq_succ_of_ne_zero hpos
   have hlt := ZMod.val_lt (c - a)
-  have hcast : c - (a + 1) = (d : ZMod (n + 2)) := by
+  have hcast : c - (a + 1) = (d : ZMod K) := by
     calc
       c - (a + 1) = (c - a) - 1 := (sub_sub ..).symm
       _ = d := by rw [← ZMod.natCast_zmod_val (c - a), hd, Nat.cast_succ, add_sub_cancel_right]
   rw [hcast, ZMod.val_natCast_of_lt (by omega), hd]
 
-private lemma potential_step {n : ℕ} {c : ZMod (n + 2)} {x y : ZMod (n + 1) → ZMod (n + 2)}
+private lemma potential_step {n K : ℕ} [NeZero K] {c : ZMod K} {x y : ZMod (n + 1) → ZMod K}
     (h : MarkerPrefix c x) (hx : ¬ ∀ i, x i = x 0) (hs : Step x y) :
     MarkerPrefix c y ∧ potential c y < potential c x := by
   obtain ⟨i, hp, rfl⟩ := hs

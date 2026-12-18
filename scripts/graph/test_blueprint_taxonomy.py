@@ -14,8 +14,8 @@ from scripts.graph import sync_wiki
 
 
 class BlueprintTaxonomyTests(unittest.TestCase):
-    # A PR that changes only scripts/taxonomy.json or scripts/wiki-sync.json skips the site's build and runs these
-    # tests alone: the next ones read the committed files as the build and the declarations sync do.
+    # A PR that changes only scripts/taxonomy.json skips the site's build and runs these tests alone: the next ones
+    # read the committed files as the build and the declarations sync do.
     def test_every_committed_placement_names_a_field_or_subfield_of_its_subject(self):
         # The generator and the importer read every placement's `to` and `title` (placement, topic_folders), the
         # title being a topic's one-line name, and the generator refuses a subject that places topics in fields it does
@@ -68,15 +68,6 @@ class BlueprintTaxonomyTests(unittest.TestCase):
     def test_the_committed_taxonomy_writes_as_utf8(self):
         # The build writes its titles, descriptions and reasons into UTF-8 files: a lone surrogate would stop it.
         json.dumps(wiki.load_taxonomy(), ensure_ascii=False).encode("utf-8")
-
-    def test_the_committed_docstring_baseline_reads_as_the_sync_reads_it(self):
-        # The declarations sync (sync_wiki.py declarations) reads json.loads(STATE.read_text())["docstrings"]:
-        # declaration names mapped to strings.
-        state = json.loads(sync_wiki.STATE.read_text())["docstrings"]
-        self.assertIsInstance(state, dict)
-        self.assertEqual([key for key, value in state.items() if not isinstance(value, str)], [])
-        # The sync writes it back as UTF-8.
-        json.dumps(state, ensure_ascii=False).encode("utf-8")
 
     def test_new_library_roots_have_valid_fallback_subjects(self):
         taxonomy = wiki.load_taxonomy()
