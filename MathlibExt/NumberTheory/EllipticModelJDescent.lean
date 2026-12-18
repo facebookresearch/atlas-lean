@@ -26,9 +26,9 @@ namespace WeierstrassCurve
 Let $K$ be an algebraic closure of $k$. An elliptic Weierstrass curve $E$ over $K$ is
 isomorphic over $K$, by an origin-preserving admissible variable change, to the base
 change of an elliptic model over $k$ exactly when $j(E)$ comes from $k$. This also applies
-to the exceptional invariants $0$ and $1728$; the descended model need not be unique.
+to the exceptional invariants $0$ and $1728$.
 
-Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), version 1.31, §7, worked example on p. 93. -/
+Source: J. S. Milne, [*Modular Functions and Modular Forms*](https://www.jmilne.org/math/CourseNotes/MF.pdf), version 1.31, §7, example on p. 93. -/
 public theorem elliptic_model_descent_iff_j_in_base (k K : Type*) [Field k] [Field K]
     [Algebra k K] [IsAlgClosure k K] (E : WeierstrassCurve K) [E.IsElliptic] :
     (∃ (W : WeierstrassCurve k) (_ : W.IsElliptic) (C : VariableChange K),
