@@ -27,7 +27,7 @@ $$
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): translation and dilation identify the normalized kernel on the ball of radius $t$.
+- [Change of variables on an injective differentiable image](../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): translation and dilation identify the normalized kernel on the ball of radius $t$.
 - [Norm of an integral](../../nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): bounds the absolute value of an average by the average of $|f|$.
 - [Integrability of the convolution integrand](../integrability-of-the-convolution-integrand/integrable-comp-sub-mul-of-integrable-fi.md): for each fixed center the bounded indicator kernel times the integrable datum is absolutely integrable. The linked product-space result, applied to the absolute datum and the ball kernel, supplies joint integrability for the norm estimate.
 - [Product integral as an iterated integral](../../iterated-integrals/product-integral-as-an-iterated-integral.md): integration of the positive majorant gives the $L^1$ bound: each translate of the ball kernel has integral one.
