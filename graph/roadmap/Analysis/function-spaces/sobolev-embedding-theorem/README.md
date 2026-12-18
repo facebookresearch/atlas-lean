@@ -17,3 +17,4 @@
 - [Almost-everywhere differentiability above the Sobolev dimension threshold](almost-everywhere-differentiability-above-the-dimension.md)
 - [Subcritical Sobolev functions with dense poles](subcritical-sobolev-functions-with-dense-poles/README.md)
 - [Endpoint traces of interval Sobolev derivatives](endpoint-traces-of-interval-sobolev-derivatives/README.md)
+- [Smooth representative from all local Sobolev orders](smooth-representative-from-all-local-sobolev-orders.md)
