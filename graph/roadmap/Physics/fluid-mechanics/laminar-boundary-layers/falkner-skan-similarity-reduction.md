@@ -35,6 +35,8 @@ So $(u, v)$ solves the boundary-layer problem exactly when $\varphi$ solves the 
 ## Proof depends on
 
 - [Derivatives and integrals of power laws](../../../Analysis/real-functions/integration/elementary-derivatives-and-integrals/has-deriv-at-and-integral-power-law.md): $(x^r)' = rx^{r-1}$ for real $r$ and $x > 0$, used for $U'$, $\xi_x$ and $v = -\psi_x$ (equations (9.78)–(9.81) of the source).
+- [Fréchet derivative of a composition](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/fr-chet-differentiability/composition.md): the chain rule for $\varphi\big(\xi(x, y)\big)$ and its derivatives in $x$ and in $y$, in $u$, $v$ and the derivatives of $u$ (equations (9.80)–(9.81)).
+- [Derivative of a product of functions with values in a normed algebra](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md): the product rule for $x^{(m+1)/2}\varphi(\xi)$ and for the products of powers of $x$ with $\varphi'(\xi)$ and $\varphi''(\xi)$ in the same equations.
 
 ## Remarks
 
