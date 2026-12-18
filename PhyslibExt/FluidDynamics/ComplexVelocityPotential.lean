@@ -49,15 +49,16 @@ primitive on all of `D`.
 
 None of this uses connectedness of `D`: the uniqueness of primitives is proved on each connected
 open subdomain, and simple connectivity includes connectedness. So the result is proved for an
-open `D` (`FluidDynamics.PlanarPotentialFlow.complex_velocity_potential`), and the source's form,
-which also assumes `D` connected, follows from it (`WantedExt.Physics.complex_velocity_potential`).
+open `D` (`FluidDynamics.PlanarPotentialFlow.complex_velocity_potential`), and the wanted form,
+whose statement also assumes `D` connected, follows from it
+(`WantedExt.Physics.complex_velocity_potential`).
 
 ## ii. Key results
 
 - `FluidDynamics.PlanarPotentialFlow.complex_velocity_potential`: the complex velocity, the
   complex potential, the velocity potential and stream function, and the periods of the potential
   round loops, on an open set.
-- `WantedExt.Physics.complex_velocity_potential`: the same, in the source's form, for an open
+- `WantedExt.Physics.complex_velocity_potential`: the same, in the wanted form, for an open
   connected set.
 
 ## iii. Table of contents
@@ -66,7 +67,7 @@ which also assumes `D` connected, follows from it (`WantedExt.Physics.complex_ve
 - B. Velocity potential and stream function
 - C. Continuation along a loop
 - D. The complex velocity potential
-- E. The source's form
+- E. The wanted form
 
 ## iv. References
 
@@ -503,36 +504,33 @@ end FluidDynamics.PlanarPotentialFlow
 namespace WantedExt.Physics
 
 /-!
-## E. The source's form
+## E. The wanted form
 -/
 
 /-- A steady `C¹` incompressible irrotational planar velocity has holomorphic complex velocity
 `W = u - i v`. It has a holomorphic primitive on simply connected domains and on every contained
-disk of positive radius, unique up to an additive complex constant on each open connected
-subdomain. Every primitive has harmonic real and imaginary parts with the velocity and
-stream-function derivative identities. At nonstagnation points, their level-curve tangent
-directions are orthogonal, and a `C¹` curve with constant stream function is tangent to the
-velocity.
+disk, unique up to an additive complex constant on each open connected subdomain. Every primitive
+has harmonic real and imaginary parts with the velocity and stream-function derivative identities.
+At nonstagnation points, their level-curve tangent directions are orthogonal, and a `C¹` curve
+with constant stream function is tangent to the velocity.
 
-For a `C¹` loop parametrized on `[0, 1]` and lying in `D`, continuation is represented by a
-function `F` agreeing locally along the loop with holomorphic primitives on disks contained in
-`D`. Such continuations exist, among them one with `F 0 = 0`, and every one has increment
-`Γ + i Q`, where `Γ` is circulation and `Q` is signed flux with the convention `u dy - v dx`. A
-nonzero period obstructs a single-valued global primitive. Zero net flux gives a real period;
-pointwise impermeability along the loop implies zero net flux. Curves are `C¹` on their indicated
-parameter intervals. Loop parameter derivatives are taken within `[0, 1]`, including one-sided
-endpoint derivatives. Spatial derivatives are ambient real derivatives in the directions `1` and
-`I`. Loop orientation is that of increasing parameter.
+For a `C¹` loop parametrized on `[0, 1]`, continuation is represented by a function `F` agreeing
+locally along the loop with holomorphic primitives on disks. Such continuations exist, and every
+one has increment `Γ + i Q`, where `Γ` is circulation and `Q` is signed flux with the convention
+`u dy - v dx`. A nonzero period obstructs a single-valued global primitive. Zero net flux gives
+a real period; pointwise impermeability along the loop implies zero net flux. Curves are `C¹`
+on their indicated parameter intervals. Loop parameter derivatives are taken within `[0, 1]`,
+including one-sided endpoint derivatives. Spatial derivatives are ambient real derivatives in
+the directions `1` and `I`. Loop orientation is that of increasing parameter.
 
-The result holds without the connectedness hypothesis `_hConnected` on `D`, which is part of
-the source's setting: `FluidDynamics.PlanarPotentialFlow.complex_velocity_potential` proves it
-for every open `D`, since each uniqueness clause assumes its own subdomain connected and simple
-connectivity includes connectedness.
+The hypothesis `_hConnected` is not needed:
+`FluidDynamics.PlanarPotentialFlow.complex_velocity_potential` proves the result for every open `D`,
+since each uniqueness clause assumes its own subdomain connected and simple connectivity includes
+connectedness.
 
 Sources: G. K. Batchelor, *An Introduction to Fluid Dynamics*, Cambridge University Press (1967),
 Chapter 6, pp. 378–420, https://doi.org/10.1017/CBO9780511800955; L. D. Landau and E. M. Lifshitz,
-*Fluid Mechanics*, 2nd edition, Pergamon Press (1987), Section 10, pp. 26–30 (§10 is on
-pp. 17–25 of the 1987 second edition; pp. 26–30 are §11). -/
+*Fluid Mechanics*, 2nd edition, Pergamon Press (1987), Section 10, pp. 26–30. -/
 public theorem complex_velocity_potential
     (D : Set ℂ) (hD : IsOpen D) (_hConnected : IsConnected D)
     (u v : ℂ → ℝ) (hu : ContDiffOn ℝ 1 u D) (hv : ContDiffOn ℝ 1 v D)
