@@ -17,7 +17,6 @@ import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.Karp.PartitionMembership
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Algebra.BigOperators.Fin
 
@@ -30,15 +29,15 @@ then the weight `w(v)`; otherwise `sᵥ = 0`. The second list repeats the number
 sum is the weight of `C`. The check `check i c` asks that the edge list describes a simple graph on
 `n` vertices (the check of a GRAPH COLORING certificate, `GraphColoring.Verification.ok`, with the
 edge list itself as the colors and `n` colors), that there are `n` weights and `K ≠ 0`, that the
-rows match the weights and the second list, that the two ends of every edge are in `C` or carry
+rows match the weights and the second list, that every edge has an end in `C` or two ends with
 equal labels, that the two vertices of every pair are outside `C` and carry different labels, and
 that the second list sums to at most `K`.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance with a
   vertex k-cut of weight at most `K`, the vertices of label `0` (labels stay equal along every
   path that avoids the cut), and a well-formed instance with such a cut `C` passes the certificate
-  that labels each vertex outside `C` by the number of its connected component in the graph
-  without `C`. That certificate has at most `16 (|x| + 1)²` bits on an encoding `x`
+  that labels each vertex outside `C` by the number, from `1`, of its connected component in the
+  graph without `C`. That certificate has at most `16 (|x| + 1)²` bits on an encoding `x`
   (`length_certOf_le`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop`, the polynomial-time GRAPH COLORING
