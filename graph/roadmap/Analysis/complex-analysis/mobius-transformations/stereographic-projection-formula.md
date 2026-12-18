@@ -14,6 +14,11 @@ $$\varphi^{-1}(p, q, 0) = \left(\frac{2p}{p^2 + q^2 + 1}, \frac{2q}{p^2 + q^2 + 
 - [Unit Sphere](../../not-yet-classified/sphere-restriction-exponent/unit-sphere.md)
 - [Extended complex plane](extended-complex-plane.md)
 
+## Expansion
+
+Lebl, §1.3, p. 19, Fig. 1.5 and Exercises 1.3.1–1.3.2 give the projection convention and pose the polar-coordinate question; attach a readable source for both displayed Cartesian formulas in the unit-sphere, equatorial-plane normalization.
+
 ## Sources
 
-- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, [*A First Course in Complex Analysis*](https://matthbeck.github.io/papers/complex.pdf), edition 1.6 (August 2025), §3.3, Proposition 3.3.3, p. 45, for bijectivity and the forward and inverse coordinate formulas, including the north pole and infinity. The proof computes the formulas; checking the inverse identities is posed as an exercise in §3.6, Exercise 3.6.24, p. 55.
+- Matthias Beck, Gerald Marchesi, Dennis Pixton and Lucas Sabalka, *A First Course in Complex Analysis*, edition 1.6 (August 2025), §3.3, Proposition 3.3.3, p. 45; §3.6, Exercise 3.6.24, p. 55.
+- Jiří Lebl, [*Guide to Cultivating Complex Analysis: Working the Complex Field*](https://www.jirka.org/ca/ca.pdf#page=19), v1.10, §1.3, p. 19, Fig. 1.5 and the preceding definition, for the north-pole projection onto the equatorial plane and the value at the pole. A proof of bijectivity is posed as an exercise in Exercise 1.3.1; the spherical-coordinate expression is posed as an exercise in Exercise 1.3.2.
