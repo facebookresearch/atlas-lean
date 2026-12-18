@@ -46,8 +46,13 @@ theorem rightPresentation_square_iff (a b r s : R) :
   · intro h
     have hh := ConcreteCategory.congr_hom h (ULift.up (1 : Rᵐᵒᵖ))
     have hu := congrArg (fun x : rightRegular.{u, v} R => x.down.unop) hh
-    simpa only [ModuleCat.comp_apply, leftMultiplication_unop_apply,
-      unop_one, mul_one] using hu
+    change
+      ((leftMultiplication.{u, v} R b).hom
+        ((leftMultiplication.{u, v} R r).hom (ULift.up (1 : Rᵐᵒᵖ)))).down.unop =
+      ((leftMultiplication.{u, v} R s).hom
+        ((leftMultiplication.{u, v} R a).hom (ULift.up (1 : Rᵐᵒᵖ)))).down.unop at hu
+    change b * (r * 1) = s * (a * 1) at hu
+    simpa only [mul_one] using hu
   · intro h
     simp only [leftMultiplication_comp, h]
 
@@ -117,13 +122,35 @@ theorem quotientExtOnePullback_class (a b r s : R) (h : b * r = s * a)
     (ha : IsLeftRegular a) (hb : IsLeftRegular b) (m : M) :
     quotientExtOnePullback.{u, v} R M a b r s h (quotientExtOneClass.{u, v} R M b hb m) =
       quotientExtOneClass.{u, v} R M a ha (coefficientRightAction R r M m) := by
-  let φ := principalPresentationMorphism.{u, v} R a b r s h.symm
-  change (Ext.mk₀ φ.τ₃).comp ((sequence_shortExact R b hb).extClass.comp
-      (Ext.mk₀ (regularHomFrom.{u, v} R M m)) (add_zero 1)) (zero_add 1) = _
-  rw [ShortComplex.ShortExact.extClass_comp_mk₀_naturality
-    (sequence_shortExact R b hb) (sequence_shortExact R a ha) φ]
-  simp only [φ, principalPresentationMorphism_τ₁, leftMultiplication_comp_regularHomFrom]
-  rfl
+  let A := sequence.{u, v} R a
+  let B := sequence.{u, v} R b
+  let hA : A.ShortExact := sequence_shortExact R a ha
+  let hB : B.ShortExact := sequence_shortExact R b hb
+  let φ : A ⟶ B := principalPresentationMorphism.{u, v} R a b r s h.symm
+  let k : B.X₁ ⟶ M := regularHomFrom.{u, v} R M m
+  let k' : A.X₁ ⟶ M := regularHomFrom.{u, v} R M (coefficientRightAction R r M m)
+  have hk : φ.τ₁ ≫ k = k' := by
+    change leftMultiplication.{u, v} R r ≫ regularHomFrom.{u, v} R M m =
+      regularHomFrom.{u, v} R M (coefficientRightAction R r M m)
+    exact leftMultiplication_comp_regularHomFrom.{u, v} R M r m
+  have hn := hA.extClass_naturality hB φ
+  change (Ext.mk₀ φ.τ₃).comp (hB.extClass.comp (Ext.mk₀ k) (add_zero 1))
+      (zero_add 1) = hA.extClass.comp (Ext.mk₀ k') (add_zero 1)
+  calc
+    _ = ((Ext.mk₀ φ.τ₃).comp hB.extClass (zero_add 1)).comp
+        (Ext.mk₀ k) (add_zero 1) :=
+      (Ext.comp_assoc (Ext.mk₀ φ.τ₃) hB.extClass (Ext.mk₀ k) rfl rfl rfl).symm
+    _ = (hA.extClass.comp (Ext.mk₀ φ.τ₁) (add_zero 1)).comp
+        (Ext.mk₀ k) (add_zero 1) :=
+      congrArg (fun e : Ext.{max u v} A.X₃ B.X₁ 1 => e.comp (Ext.mk₀ k) (add_zero 1))
+        hn.symm
+    _ = hA.extClass.comp ((Ext.mk₀ φ.τ₁).comp (Ext.mk₀ k) (zero_add 0))
+        (add_zero 1) :=
+      Ext.comp_assoc hA.extClass (Ext.mk₀ φ.τ₁) (Ext.mk₀ k) rfl rfl rfl
+    _ = hA.extClass.comp (Ext.mk₀ (φ.τ₁ ≫ k)) (add_zero 1) := by
+      simp only [Ext.mk₀_comp_mk₀]
+    _ = _ :=
+      congrArg (fun f : A.X₁ ⟶ M => hA.extClass.comp (Ext.mk₀ f) (add_zero 1)) hk
 
 /-- The original positive connecting arrows commute with precomposition by `r`. -/
 @[reassoc]
@@ -136,8 +163,19 @@ theorem quotientExtOnePullback_connecting (a b r s : R) (h : b * r = s * a)
   let φ := principalPresentationMorphism.{u, v} R a b r s h.symm
   let m := (sequence_shortExact R b hb).extPresentationMap
     (sequence_shortExact R a ha) φ (𝟙 M)
-  simpa only [m, ShortComplex.ShortExact.extPresentationMap, Functor.map_id, comp_id,
-    principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₃] using m.comm₂₃.symm
+  have h₀ :
+      (extFunctorObj.{max u v} (C := ModuleCat.{max u v} Rᵐᵒᵖ)
+        (sequence.{u, v} R a).X₁ 0).map (𝟙 M) = 𝟙 _ :=
+    CategoryTheory.Functor.map_id _ M
+  have h₁ :
+      (extFunctorObj.{max u v} (C := ModuleCat.{max u v} Rᵐᵒᵖ)
+        (sequence.{u, v} R a).X₃ 1).map (𝟙 M) = 𝟙 _ :=
+    CategoryTheory.Functor.map_id _ M
+  have hc := m.comm₂₃.symm
+  simp only [m, φ, ShortComplex.ShortExact.extPresentationMap,
+    principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₃,
+    sequence, quotient, ShortComplex.cokernelSequence] at hc
+  simpa only [CategoryTheory.Functor.map_id, Category.comp_id] using hc
 
 /-- The existing cokernel reader computes the actual contravariant Ext map. -/
 @[reassoc]
@@ -164,8 +202,11 @@ theorem quotientExtOnePullback_cokernel (a b r s : R) (h : b * r = s * a)
 @[simp]
 theorem quotientExtOnePullback_id (a : R) :
     quotientExtOnePullback.{u, v} R M a a 1 1 (by simp) = 𝟙 _ := by
-  simp only [quotientExtOnePullback, principalQuotientMap_id, op_id,
-    Functor.map_id, NatTrans.id_app]
+  let E := extFunctor.{max u v} (C := ModuleCat.{max u v} Rᵐᵒᵖ) 1
+  have h := congrArg (fun t => t.app M) (E.map_id (Opposite.op (quotient.{u, v} R a)))
+  simpa only [E, quotientExtOnePullback, principalQuotientMap_id, op_id, NatTrans.id_app,
+    extFunctor, extFunctorObj]
+    using! h
 
 /-- Contravariance reverses the order of the actual successive presentation maps. -/
 @[reassoc]
@@ -175,8 +216,23 @@ theorem quotientExtOnePullback_comp (a b c r s t u : R)
         quotientExtOnePullback.{u, v} R M a b r s h =
       quotientExtOnePullback.{u, v} R M a c (t * r) (u * s)
         (rightPresentation_comp_condition R a b c r s t u h h') := by
-  simp only [quotientExtOnePullback, ← NatTrans.comp_app, ← Functor.map_comp,
-    ← op_comp, principalQuotientMap_comp]
+  let E := extFunctor.{max u v} (C := ModuleCat.{max u v} Rᵐᵒᵖ) 1
+  let p : quotient.{u, v} R a ⟶ quotient.{u, v} R b :=
+    principalQuotientMap.{u, v} R a b r s h.symm
+  let q : quotient.{u, v} R b ⟶ quotient.{u, v} R c :=
+    principalQuotientMap.{u, v} R b c t u h'.symm
+  let k : quotient.{u, v} R a ⟶ quotient.{u, v} R c :=
+    principalQuotientMap.{u, v} R a c (t * r) (u * s)
+      (rightPresentation_comp_condition R a b c r s t u h h').symm
+  have hpq : p ≫ q = k := by
+    exact principalQuotientMap_comp.{u, v} R a b c r s t u h.symm h'.symm
+  have hop : q.op ≫ p.op = k.op :=
+    (show (p ≫ q).op = q.op ≫ p.op from op_comp).symm.trans
+      (congrArg Quiver.Hom.op hpq)
+  have hE : E.map q.op ≫ E.map p.op = E.map k.op :=
+    (E.map_comp q.op p.op).symm.trans (congrArg E.map hop)
+  change (E.map q.op).app M ≫ (E.map p.op).app M = (E.map k.op).app M
+  exact congrArg (fun t => t.app M) hE
 
 /-- Both native Ext variables retain their usual simultaneous naturality. -/
 @[reassoc]
