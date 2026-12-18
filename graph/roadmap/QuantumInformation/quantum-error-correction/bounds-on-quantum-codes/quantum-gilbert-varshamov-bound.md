@@ -15,13 +15,9 @@ instance $d = n$ with $k \ge 1$ is impossible for large $n$ by the quantum Singl
 
 ## Expansion
 
-A good expansion adds a checked proof. Gottesman's thesis (Section 7.1) builds the code greedily: choose codewords one
-at a time, each orthogonal to the images of the earlier ones under all operators of weight less than $d$ and satisfying
-generic constraints on the diagonal matrix elements; the genericity step needs a precise statement, and the
-author's errata to Section 7.1 say that this proof is incomplete and point to a complete one. Preskill
-(Section 7.14) sketches the counting argument over stabilizer groups for the asymptotic form, which needs its exact
-counts stated. The page then depends on that construction and on the
-[Knill–Laflamme conditions](../knill-laflamme-conditions/is-correctable-iff-knill-laflamme.md).
+Use the stabilizer-averaging argument in Preskill, Section 7.14, for the finite bound and its asymptotic consequence. The Pauli count gives the number of candidate errors, and the centralizer count applies to one fixed stabilizer. Specify the ensemble of stabilizers of order $2^{n-k}$, give its size, and count how many members have a given nonidentity Pauli class of weight less than $d$ in their centralizer. Justify why averaging yields a stabilizer with no such class, including at equality in the stated finite condition. Show that its joint fixed space has dimension $2^k$ and use the Knill–Laflamme conditions to obtain distance at least $d$. Then estimate the low-weight Pauli sum to derive the stated asymptotic rate, accounting for integer rounding of the distance and encoded dimension.
+
+Gottesman's thesis, Section 7.1, offers a separate greedy argument. Orthogonality to earlier Pauli images does not establish that the same diagonal Pauli expectations can be realized in each successive orthogonal complement; that route requires a precise feasibility result. The errata identify the gap and point to a complete proof whose hypotheses should be checked against the stated finite condition.
 
 ## Depends on
 
@@ -31,6 +27,11 @@ counts stated. The page then depends on that construction and on the
 ## Informally uses
 
 - [The Knill–Laflamme conditions](../knill-laflamme-conditions/is-correctable-iff-knill-laflamme.md)
+
+## Proof depends on
+
+- [Number of Pauli tensors of weight less than a threshold](low-weight-pauli-count.md)
+- [Pauli centralizer size modulo scalar phases](stabilizer-pauli-centralizer-count.md)
 
 ## Sources
 

@@ -14,6 +14,9 @@ violations for qubit codes of distance below $127$. For erasures, four qubits ar
 - [The quantum MacWilliams identity](quantum-macwilliams-identity.md)
 - [The greedy Gilbert–Varshamov lemma for code families](greedy-gilbert-varshamov-lemma-for-code-families.md)
 - [Counting weakly self-dual codes](counting-weakly-self-dual-codes.md)
+- [Number of Pauli tensors of weight less than a threshold](low-weight-pauli-count.md)
+- [Every stabilizer syndrome is realized by a Pauli operator](stabilizer-syndrome-surjectivity.md)
+- [Pauli centralizer size modulo scalar phases](stabilizer-pauli-centralizer-count.md)
 
 ## Related topics
 
