@@ -13,7 +13,7 @@ Since the letter predicates of an $\omega$-word can be quantified existentially 
 
 ## Proof depends on
 
-- [The MSO+U theory of the natural numbers with order is undecidable](the-mso-u-theory-of-the-natural-numbers-with.md)
+- [The MSO+U theory of the natural numbers with order is undecidable](mso-u-theory-of-natural-order-undecidable.md)
 
 ## Expansion
 
