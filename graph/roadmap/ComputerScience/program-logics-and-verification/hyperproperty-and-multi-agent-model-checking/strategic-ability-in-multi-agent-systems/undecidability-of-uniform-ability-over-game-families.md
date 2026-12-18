@@ -1,6 +1,6 @@
 # Undecidability of uniform ability over generated game families
 
-Fix a class $\mathcal C$ of time bounds containing the linear bounds $O(n)$. Model checking uniform $\mathcal C$-ability is undecidable even for a singleton coalition and a safety objective. In the two-argument notation for strategy time, this page reads $O(n)$ as bounds $f(n,i)\le c(1+n)$ for some constant $c$ and all encoded model and history lengths $n,i$, respectively.
+Fix a class $\mathcal C$ of time bounds containing the linear bounds $O(n)$. Model checking uniform $\mathcal C$-ability is undecidable even for a singleton coalition and an objective of the form $\mathbf G\neg p$ for an atomic proposition $p$. In the two-argument notation for strategy time, this page reads $O(n)$ as bounds $f(n,i)\le c(1+n)$ for some constant $c$ and all encoded model and history lengths $n,i$, respectively.
 
 The input supplies a terminating generator for a countable family of finite games. The bound concerns the strategy, not this generator.
 
