@@ -8,7 +8,7 @@ First-order modal logics with Kripke semantics, and the undecidability of their 
 - [Two-variable monadic quantified modal logics](two-variable-monadic-quantified-modal-logics/README.md)
 - [Conservative extensions and uniform interpolants in Q¹S5 and Q¹K](conservative-extensions-and-uniform-interpolants/README.md)
 - [First-order modal logics of (ℕ, ≤) and (ℕ, <) are Π¹₁-hard with two variables](first-order-modal-logic-of-omega-is-pi-1-1.md)
-- [QS4.3 and QK4.3.D.X are Σ⁰₁-complete with two variables, one monadic letter and one proposition letter](qs4-3-is-sigma-0-1-complete-with-two.md)
+- [Σ⁰₁-hardness of first-order modal logics of linear orders](sigma-0-1-hardness-of-logics-of-linear-orders/README.md)
 - [The ∃◇ bundled fragment of first-order modal logic is undecidable over constant domains](bundled-first-order-modal-logic-undecidable.md)
 - [Two-variable quantified modal logics with constant domains are undecidable if a frame for $L$ has a point with infinitely many successors](two-variable-quantified-modal-logics-with-constant-domains.md)
 - [Two-variable quantified modal logics with expanding domains are undecidable](two-variable-quantified-modal-logics-with.md)
