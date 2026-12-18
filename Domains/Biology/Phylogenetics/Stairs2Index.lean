@@ -272,7 +272,7 @@ the sum, over the internal vertices, of the ratio of the smaller to the larger n
 the two subtrees rooted at the children of the vertex.
 
 Source: [B. Currie and K. Wicke, *On the maximum value of the stairs2 index* (Section 3,
-Remark 1)][currie2024stairs2]. -/
+Remark 1)][currie2024stairs2], stated there for rooted binary trees up to isomorphism. -/
 theorem stairs2Index_eq_recursion_empty_right (t : PlaneTree α) (ht : 2 ≤ t.leaves.card) :
     stairs2Index t =
       (((t.leaves.card : ℝ) - 1) * stairs2Index t + ((0 : ℝ) - 1) * 0 + 0 / (t.leaves.card : ℝ)) /
@@ -312,11 +312,11 @@ theorem stairs2Index_pos (t : PlaneTree α) (ht : 2 ≤ t.leaves.card) : 0 < sta
     have := ratioSum_nonneg r
     exact div_pos (by linarith) (by linarith)
 
-/-- **The stairs2 index lies in the half-open unit interval.** For every rooted binary tree $T$
-with $n \ge 2$ leaves, $0 < \mathrm{st}_2(T) \le 1$. Here a rooted binary tree is a planar drawing
-with labelled leaves, and $\mathrm{st}_2(T)$ is the stairs2 index: $\frac{1}{n - 1}$ times the sum,
-over the internal vertices of $T$, of the ratio of the smaller to the larger number of leaves of the
-two subtrees rooted at the children of the vertex.
+/-- **On at least two leaves, the stairs2 index lies in the half-open unit interval.** For every
+rooted binary tree $T$ with $n \ge 2$ leaves, $0 < \mathrm{st}_2(T) \le 1$. Here a rooted binary
+tree is a planar drawing with labelled leaves, and $\mathrm{st}_2(T)$ is the stairs2 index:
+$\frac{1}{n - 1}$ times the sum, over the internal vertices of $T$, of the ratio of the smaller to
+the larger number of leaves of the two subtrees rooted at the children of the vertex.
 
 Source: [B. Currie and K. Wicke, *On the maximum value of the stairs2 index* (Section 3,
 Proposition 1)][currie2024stairs2] for the upper bound, stated there for rooted binary trees up to
@@ -391,13 +391,13 @@ theorem stairs2Index_eq_one_iff (t : PlaneTree α) :
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk0
 
-/-- **The fully balanced trees are the trees of stairs2 index one.** Let $T$ be a rooted binary
-tree with $n = 2^k$ leaves, where $k \ge 1$. Then $\mathrm{st}_2(T) = 1$ if and only if every leaf
-of $T$ has depth $k$, that is, lies $k$ edges below the root ($T$ is fully balanced of height $k$).
-Here a rooted binary tree is a planar drawing with labelled leaves, and $\mathrm{st}_2(T)$ is the
-stairs2 index: $\frac{1}{n - 1}$ times the sum, over the internal vertices of $T$, of the ratio of
-the smaller to the larger number of leaves of the two subtrees rooted at the children of the
-vertex.
+/-- **On $2^k \ge 2$ leaves, the trees of stairs2 index one are the fully balanced trees.** Let $T$
+be a rooted binary tree with $n = 2^k$ leaves, where $k \ge 1$. Then $\mathrm{st}_2(T) = 1$ if and
+only if every leaf of $T$ has depth $k$, that is, lies $k$ edges below the root ($T$ is fully
+balanced of height $k$). Here a rooted binary tree is a planar drawing with labelled leaves, and
+$\mathrm{st}_2(T)$ is the stairs2 index: $\frac{1}{n - 1}$ times the sum, over the internal
+vertices of $T$, of the ratio of the smaller to the larger number of leaves of the two subtrees
+rooted at the children of the vertex.
 
 Source: [B. Currie and K. Wicke, *On the maximum value of the stairs2 index* (Section 3,
 Proposition 1)][currie2024stairs2], stated there for rooted binary trees up to isomorphism. -/
