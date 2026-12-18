@@ -9,6 +9,7 @@
 - [An injective holomorphic map has nonvanishing derivative](deriv-ne-zero-of-inj-on.md)
 - [Automorphisms of the complex Euclidean unit ball](automorphisms-of-the-complex-euclidean-unit-ball.md)
 - [The derivative of the inverse of an injective holomorphic map](has-deriv-at-inv-fun-on.md)
+- [Bounded biholomorphic images of complements of compact sets](bounded-biholomorphic-images-of-complements-of-compact-sets.md)
 - [An injective holomorphic map is biholomorphic onto its image](is-biholomorphic-on-image-of-inj-on.md)
 - [The punctured unit disc is not biholomorphic to the annulus of radii one and two](the-punctured-unit-disc-is-not-biholomorphic-to-the-annulus-of-radii-one-and-two.md)
 - [Extension of a disc automorphism to the closed disc](extension-of-a-disc-automorphism-to-the-closed-disc.md)
