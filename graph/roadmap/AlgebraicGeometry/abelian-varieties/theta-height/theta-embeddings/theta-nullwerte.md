@@ -5,7 +5,7 @@ $\mathbb{C}$, $L$ an ample line bundle on $A$ that is
 [symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md), is rigidified
 at the origin and defines a principal [polarization](../../polarization.md), $r > 0$ an even
 integer, and $\Theta \colon A \to \mathbb{P}_{\mathbb{C}}^{r^{2g} - 1}$ a
-[theta embedding of level $r$](theta-embedding.md). Let $\tau$ be a point of the
+[theta embedding of level $r$](theta-embedding-of-level-r.md). Let $\tau$ be a point of the
 [Siegel upper half space](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/upper-half-space.md)
 $\mathfrak{S}_g$ such that $A(\mathbb{C}) \cong \mathbb{C}^g / (\mathbb{Z}^g + \tau
 \mathbb{Z}^g)$ as principally polarized complex abelian varieties, as for
@@ -39,7 +39,7 @@ non-vanishing and algebraicity of the theta constants (J.-I. Igusa, *Theta funct
 
 ## Depends on
 
-- [Theta embedding of level r](theta-embedding.md)
+- [Theta embedding of level r](theta-embedding-of-level-r.md)
 - [The theta embedding is determined up to a finite group](ambiguity-of-the-theta-embedding.md)
 - [The Siegel upper half space](../../../../NumberTheory/modular-forms-q-series/modular-forms/modular-group-and-congruence-subgroups/upper-half-space.md)
 - [Period matrices of principally polarized complex abelian varieties](../period-matrices.md)

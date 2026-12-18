@@ -8,7 +8,7 @@ Pazuki writes $\mathfrak{S}_{r^{2g}} \vartriangleleft \mu_{r^4}(K)$, with $\math
 the group of permutations. Then:
 
 1. the isomorphisms $\mathbb{P}(\Gamma(A, L^{\otimes r^2})) \cong \mathbb{P}_K^{r^{2g} - 1}$ of the
-   [theta embedding](theta-embedding.md) obtained for the various choices of the rigidification of
+   [theta embedding](theta-embedding-of-level-r.md) obtained for the various choices of the rigidification of
    $L$ at the origin, of the good choice $(i_x)_{x \in A_{r^2}(K)}$, of the set $\Gamma$ of
    representatives and of the bijection $\Gamma \cong \{1, \dots, r^{2g}\}$ coincide up to the
    action of an element of $G$;
@@ -28,7 +28,8 @@ p. 9).
 
 ## Depends on
 
-- [Theta embedding of level r](theta-embedding.md)
+- [Projective coordinates from an ordered theta basis](projective-coordinates-from-a-theta-basis.md)
+- [Theta embedding of level r](theta-embedding-of-level-r.md)
 - [Good choice of isomorphisms](good-choice-of-isomorphisms.md)
 - [Is Symmetric](../../fake-elliptic-curves/canonical-polarization-data/is-symmetric.md)
 - [Polarization](../../polarization.md)
