@@ -15,6 +15,7 @@
 In characteristic zero every field is perfect. In characteristic $p>0$, perfection is equivalent to surjectivity of the Frobenius map $x\mapsto x^p$; the map is already injective on a field (K. Conrad, [*Perfect Fields*](https://kconrad.math.uconn.edu/blurbs/galoistheory/perfect.pdf), PDF of 11 August 2025, Theorem 2 and proof of Corollary 3, p. 1).
 
 - [Perfect field](perfect-field.md)
+- [Perfect closures](perfect-closures/README.md)
 - [A bijective Frobenius implies perfection](bijective-frobenius-implies-perfection.md)
 - [Frobenius on a perfect field is bijective](perfect-implies-bijective-frobenius.md)
 - [Perfection of finite fields](finite-fields-are-perfect.md)
