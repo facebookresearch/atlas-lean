@@ -131,7 +131,7 @@ example : ¬IsSpanningTree k₁ k₂ Finset.univ := by
   rw [card_edgeFinset_top_eq_card_choose_two] at hcard
   simp at hcard
 
-/-- A connected multigraph with finitely many edges has a spanning tree. -/
+/-- Apply the existence theorem to this triangle. -/
 example : ∃ t, IsSpanningTree k₁ k₂ t := by
   refine exists_isSpanningTree ⟨fun u v => ?_⟩
   have h01 := (underlyingGraph_adj_of_ne k₁ k₂ (e := 0) (by decide)).reachable

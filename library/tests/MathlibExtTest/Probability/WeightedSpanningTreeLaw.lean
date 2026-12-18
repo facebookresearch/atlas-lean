@@ -65,7 +65,13 @@ theorem normalizer_unit : ∑ t ∈ spanningTrees p₁ p₂, ∏ _e ∈ t, (1 : 
   rw [spanningTrees_parallel, Finset.sum_pair (by decide)]
   norm_num
 
-/-- With unit conductances, each of the two spanning trees has probability `1 / 2`. -/
+/-- With unit conductances, the spanning tree `{0}` has probability `1 / 2`. -/
+example : weightedSpanningTreeLaw p₁ p₂ connected_parallel (fun _ => 1) (fun _ => one_pos)
+    ⟨{0}, mem_zero⟩ = ENNReal.ofReal (1 / 2) := by
+  rw [weightedSpanningTreeLaw_apply, normalizer_unit]
+  simp
+
+/-- With unit conductances, the spanning tree `{1}` has probability `1 / 2`. -/
 example : weightedSpanningTreeLaw p₁ p₂ connected_parallel (fun _ => 1) (fun _ => one_pos)
     ⟨{1}, mem_one⟩ = ENNReal.ofReal (1 / 2) := by
   rw [weightedSpanningTreeLaw_apply, normalizer_unit]
@@ -88,8 +94,8 @@ theorem normalizer_point (c : Fin 1 → ℝ) :
   rw [spanningTrees_point]
   simp
 
-/-- On a single vertex, the empty edge set has probability `1`, whatever the conductance of the
-loop there. -/
+/-- On a single vertex, the empty edge set has probability `1`, for any positive conductance of
+the loop there. -/
 example (c : Fin 1 → ℝ) (hc : ∀ e, 0 < c e) :
     weightedSpanningTreeLaw (fun _ : Fin 1 => (0 : Fin 1)) (fun _ => 0) connected_point c hc
       ⟨∅, mem_point⟩ = 1 := by
