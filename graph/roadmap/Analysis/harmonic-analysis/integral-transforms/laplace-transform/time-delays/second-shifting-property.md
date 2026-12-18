@@ -16,7 +16,7 @@ $$\mathcal Lg(s)=e^{-as}F(s).$$
 ## Proof depends on
 
 - [Convergence of the Laplace transform under exponential growth](../laplace-convergent-of-is-big-o-exp.md): piecewise continuity gives local integrability.
-- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): translation sends $[0,R-a]$ to $[a,R]$ with derivative one.
+- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): translation sends $[0,R-a]$ to $[a,R]$ with derivative one.
 - [Addition law for the complex exponential](../../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/addition-law-for-the-complex-exponential.md): scalar exponential addition under translation.
 
 ## Related topics

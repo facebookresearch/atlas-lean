@@ -47,12 +47,6 @@ private lemma fibStepGF_sub_eq_geom (m p : ℕ) :
     geom_sum_mul_neg X p
   linear_combination h - X ^ m * (fibStepGF m * fibStepGF (m + p)) * hg
 
-/-- The coefficient of a product of two Fibonacci step generating functions. -/
-private lemma coeff_fibStepGF_mul (m q t : ℕ) :
-    coeff t (fibStepGF m * fibStepGF q) =
-      ∑ j ∈ Finset.range (t + 1), (fibStep m j : ℚ) * (fibStep q (t - j) : ℚ) := by
-  simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, fibStepGF, coeff_mk]
-
 /-- **Iterated convolution of Fibonacci $m$-step and $(m+p)$-step numbers.** Let $F^{(k)}_j$ be
 the $j$-th Fibonacci $k$-step number: the sequence starts $F^{(k)}_0 = 0$, $F^{(k)}_1 = 1$, and each
 later term is the sum of the $k$ terms before it (terms of negative index being $0$). For all
