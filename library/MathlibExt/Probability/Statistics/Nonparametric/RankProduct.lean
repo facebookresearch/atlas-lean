@@ -153,9 +153,6 @@ theorem count_mono (n k : ℕ) : Monotone (count n k) := by
   unfold count
   exact card_le_card (monotone_filter_right _ fun r _ hr => hr.trans h)
 
-theorem count_cast_mono (n k : ℕ) : Monotone fun ρ => (count n k ρ : ℝ) :=
-  Nat.mono_cast.comp (count_mono n k)
-
 theorem count_eq_zero_of_lt_one (n k : ℕ) {ρ : ℝ} (hρ : ρ < 1) : count n k ρ = 0 := by
   unfold count
   rw [card_eq_zero, filter_eq_empty_iff]
@@ -359,7 +356,7 @@ private lemma integral_count_eq (n k : ℕ) {ρ : ℝ} (hρ : 1 ≤ ρ) :
     ∫ r in (1 : ℝ)..n, (count n k (ρ / r) : ℝ) =
       ∫ r in (1 : ℝ)..min ρ n, (count n k (ρ / r) : ℝ) := by
   have hF : MonotoneOn (fun x => (count n k x : ℝ)) (Set.Ici 0) :=
-    (count_cast_mono n k).monotoneOn _
+    (Nat.mono_cast.comp (count_mono n k)).monotoneOn _
   rcases le_or_gt (n : ℝ) ρ with hnρ | hρn
   · rw [min_eq_right hnρ]
   rw [min_eq_left hρn.le, ← intervalIntegral.integral_add_adjacent_intervals (b := ρ)
@@ -382,7 +379,7 @@ theorem count_le_upperBound (n : ℕ) (hn : 1 ≤ n) (k : ℕ) {ρ : ℝ} (hρ :
     · rw [count_eq_zero_of_lt_one _ _ h1, upperBound_eq_zero_of_lt_one n hn (k + 1) hρ h1]
       simp
     have hF : MonotoneOn (fun x => (count n k x : ℝ)) (Set.Ici 0) :=
-      (count_cast_mono n k).monotoneOn _
+      (Nat.mono_cast.comp (count_mono n k)).monotoneOn _
     have hm1 : (1 : ℝ) ≤ min ρ n := le_min h1 hn'
     have hfa : AntitoneOn (fun r : ℝ => (count n k (ρ / r) : ℝ)) (Set.Icc ((1 : ℕ) : ℝ) n) :=
       (antitoneOn_comp_div hF hρ).mono fun r hr =>
@@ -415,7 +412,7 @@ theorem lowerBound_le_count (n : ℕ) (hn : 1 ≤ n) (k : ℕ) {ρ : ℝ} (hρ :
     · rw [count_eq_zero_of_lt_one _ _ h1, lowerBound_eq_zero_of_lt_one n hn (k + 1) hρ h1]
       simp
     have hF : MonotoneOn (fun x => (count n k x : ℝ)) (Set.Ici 0) :=
-      (count_cast_mono n k).monotoneOn _
+      (Nat.mono_cast.comp (count_mono n k)).monotoneOn _
     have hm1 : (1 : ℝ) ≤ min ρ n := le_min h1 hn'
     have hfa : AntitoneOn (fun r : ℝ => (count n k (ρ / r) : ℝ)) (Set.Icc ((1 : ℕ) : ℝ) n) :=
       (antitoneOn_comp_div hF hρ).mono fun r hr =>
