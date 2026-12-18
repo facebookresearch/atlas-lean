@@ -17,6 +17,7 @@ public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Data.Fintype.Pi
 public import Mathlib.Data.Nat.Pairing
 
+import Mathlib.Algebra.Order.Field.GeomSum
 import Mathlib.Analysis.Complex.Exponential
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -91,8 +92,11 @@ noncomputable def functionalPigeonholeCNF (m n : ℕ) (G : Neighbourhoods m n) :
 
 /-- The proportion of graphs for which every sequence-based resolution refutation has at
 least `L` clause lines, including repeated lines and the final empty clause. For `d ≤ n`,
-this is the probability under independent uniform neighbourhood choices. An empty sample
-space is assigned zero; the finitely many dimensions `n < d` do not affect the limit. -/
+this is the probability under independent uniform neighbourhood choices. When `n < d` and
+`0 < m`, the sample space is empty and the assigned value is zero; along a degree schedule
+`d(n)` satisfying `d(n) ≤ n` eventually (such as `⌈log₂ m(n)⌉` in
+`randomFunctionalPigeonholeResolutionLength`), only finitely many dimensions have `n < d(n)`
+and they do not affect the limit. -/
 noncomputable def longRefutationProbability (m n d : ℕ) (L : ℝ) : ℝ := by
   classical
   exact
@@ -135,32 +139,22 @@ private theorem two_mul_card_neigh_le {m n : ℕ} (G : Neighbourhoods m n) (Δ :
       ∑ j : Fin n, d j = ∑ j : Fin n, ∑ i ∈ S, if j ∈ G i then 1 else 0 := by
         simp only [d, Finset.card_filter]
       _ = ∑ i ∈ S, ∑ j : Fin n, if j ∈ G i then 1 else 0 := Finset.sum_comm
-      _ = ∑ i ∈ S, (G i).card := by
-        refine Finset.sum_congr rfl fun i _ => ?_
-        simp
+      _ = ∑ i ∈ S, (G i).card := Finset.sum_congr rfl fun i _ => by simp
       _ = ∑ _i ∈ S, Δ := Finset.sum_congr rfl fun i _ => hdeg i
       _ = Δ * S.card := by simp [Nat.mul_comm]
-  have hmem : ∀ j : Fin n, j ∈ neigh G S ↔ 0 < d j := by
-    intro j
-    simp [neigh, d, Finset.card_pos, Finset.Nonempty]
   have hcard_neigh : (neigh G S).card = ∑ j : Fin n, if 0 < d j then 1 else 0 := by
     calc
       (neigh G S).card = (Finset.univ.filter fun j => j ∈ neigh G S).card := by simp
       _ = (Finset.univ.filter fun j => 0 < d j).card := by
-        congr 1; ext j; simp [hmem]
+        congr 1; ext j; simp [neigh, d, Finset.card_pos, Finset.Nonempty]
       _ = ∑ j : Fin n, if 0 < d j then 1 else 0 := Finset.card_filter _ _
-  have hcard_uniq : (uniqueNeigh G S).card = ∑ j : Fin n, if d j = 1 then 1 else 0 :=
-    Finset.card_filter _ _
-  have hpt : ∀ j : Fin n,
-      2 * (if 0 < d j then 1 else 0) ≤ (if d j = 1 then 1 else 0) + d j := by
-    intro j; split_ifs <;> omega
   calc
     2 * (neigh G S).card = ∑ j : Fin n, 2 * (if 0 < d j then 1 else 0) := by
       rw [hcard_neigh, Finset.mul_sum]
     _ ≤ ∑ j : Fin n, ((if d j = 1 then 1 else 0) + d j) :=
-      Finset.sum_le_sum fun j _ => hpt j
+      Finset.sum_le_sum fun j _ => by split_ifs <;> omega
     _ = (uniqueNeigh G S).card + Δ * S.card := by
-      rw [Finset.sum_add_distrib, hcard_uniq, hcount]
+      rw [Finset.sum_add_distrib, ← Finset.card_filter, hcount]; rfl
 
 /-- Ratio of binomial coefficients bounded by a power. -/
 private theorem choose_div_choose_le_pow {b n Δ : ℕ} (hΔ : Δ ≤ b) (hbn : b ≤ n) :
@@ -171,76 +165,45 @@ private theorem choose_div_choose_le_pow {b n Δ : ℕ} (hΔ : Δ ≤ b) (hbn : 
     have hΔ0 : Δ = 0 := Nat.eq_zero_of_le_zero (hΔ.trans hb0.le)
     subst hb0; subst hΔ0; simp
   have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn0)
-  have hfac_ne : (Δ.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero Δ)
   have hratio : ((b.choose Δ : ℝ) / (n.choose Δ : ℝ)) =
       (b.descFactorial Δ : ℝ) / (n.descFactorial Δ : ℝ) := by
     have hb_eq : (b.descFactorial Δ : ℝ) = (Δ.factorial : ℝ) * (b.choose Δ : ℝ) := by
       exact_mod_cast Nat.descFactorial_eq_factorial_mul_choose b Δ
     have hn_eq : (n.descFactorial Δ : ℝ) = (Δ.factorial : ℝ) * (n.choose Δ : ℝ) := by
       exact_mod_cast Nat.descFactorial_eq_factorial_mul_choose n Δ
-    rw [hb_eq, hn_eq, mul_div_mul_left _ _ hfac_ne]
-  rw [hratio]
-  clear hratio hfac_ne
+    rw [hb_eq, hn_eq, mul_div_mul_left _ _ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero Δ))]
+  rw [hratio]; clear hratio
   induction Δ with
   | zero => simp
   | succ k ih =>
     have hk_le_b : k ≤ b := Nat.le_of_succ_le hΔ
-    have hk_lt_b : k < b := hΔ
-    have hk_lt_n : k < n := lt_of_lt_of_le hk_lt_b hbn
-    have hsub_n_pos : (0 : ℝ) < ((n - k : ℕ) : ℝ) := Nat.cast_pos.mpr (Nat.sub_pos_of_lt hk_lt_n)
+    have hk_lt_n : k < n := lt_of_lt_of_le hΔ hbn
     have hstep : ((b - k : ℕ) : ℝ) / ((n - k : ℕ) : ℝ) ≤ (b : ℝ) / (n : ℝ) := by
-      rw [div_le_div_iff₀ hsub_n_pos hn_pos]
-      rw [Nat.cast_sub hk_le_b, Nat.cast_sub hk_lt_n.le]
-      have hbn' : (b : ℝ) ≤ (n : ℝ) := by exact_mod_cast hbn
-      nlinarith
-    have hnonneg_desc : 0 ≤ (b.descFactorial k : ℝ) / (n.descFactorial k : ℝ) := by positivity
-    have hnonneg_bn : 0 ≤ ((b : ℝ) / (n : ℝ)) := by positivity
+      rw [div_le_div_iff₀ (Nat.cast_pos.mpr (Nat.sub_pos_of_lt hk_lt_n)) hn_pos,
+        Nat.cast_sub hk_le_b, Nat.cast_sub hk_lt_n.le]
+      nlinarith [show (b : ℝ) ≤ (n : ℝ) by exact_mod_cast hbn]
     rw [Nat.descFactorial_succ, Nat.descFactorial_succ, Nat.cast_mul, Nat.cast_mul,
       mul_div_mul_comm, pow_succ']
-    exact mul_le_mul hstep (ih hk_le_b) hnonneg_desc hnonneg_bn
+    exact mul_le_mul hstep (ih hk_le_b) (by positivity) (by positivity)
 
 /-- Standard Stirling-free upper bound `n.choose b ≤ (e * n / b) ^ b`. -/
 private theorem choose_le_exp_div_pow {n b : ℕ} (hb : 0 < b) :
     (n.choose b : ℝ) ≤ (Real.exp 1 * (n : ℝ) / (b : ℝ)) ^ b := by
   have hb_pos : (0 : ℝ) < (b : ℝ) := Nat.cast_pos.mpr hb
   have hfac_pos : (0 : ℝ) < (b.factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos b)
-  have hchoose : (n.choose b : ℝ) = (n.descFactorial b : ℝ) / (b.factorial : ℝ) := by
-    have h := Nat.descFactorial_eq_factorial_mul_choose n b
-    have h' : (n.descFactorial b : ℝ) = (b.factorial : ℝ) * (n.choose b : ℝ) := by exact_mod_cast h
-    rw [h', mul_div_cancel_left₀ _ hfac_pos.ne']
-  have hdesc : (n.descFactorial b : ℝ) ≤ (n : ℝ) ^ b := by
-    exact_mod_cast Nat.descFactorial_le_pow n b
   have hexp : (b : ℝ) ^ b / (b.factorial : ℝ) ≤ (Real.exp 1) ^ b := by
     calc
       (b : ℝ) ^ b / (b.factorial : ℝ) ≤ Real.exp (b : ℝ) :=
         Real.pow_div_factorial_le_exp (b : ℝ) (Nat.cast_nonneg b) b
       _ = (Real.exp 1) ^ b := by rw [← Real.exp_nat_mul, mul_one]
   calc
-    (n.choose b : ℝ) = (n.descFactorial b : ℝ) / (b.factorial : ℝ) := hchoose
-    _ ≤ (n : ℝ) ^ b / (b.factorial : ℝ) := div_le_div_of_nonneg_right hdesc hfac_pos.le
+    (n.choose b : ℝ) ≤ (n : ℝ) ^ b / (b.factorial : ℝ) := Nat.choose_le_pow_div b n
     _ = ((n : ℝ) / (b : ℝ)) ^ b * ((b : ℝ) ^ b / (b.factorial : ℝ)) := by
       rw [div_pow]; field_simp
     _ ≤ ((n : ℝ) / (b : ℝ)) ^ b * (Real.exp 1) ^ b :=
       mul_le_mul_of_nonneg_left hexp (by positivity)
     _ = (Real.exp 1 * (n : ℝ) / (b : ℝ)) ^ b := by
       rw [← mul_pow]; congr 1; ring
-
-/-- Geometric series tail bound `∑_{s=1}^r q^s ≤ q / (1 - q)` for `0 ≤ q < 1`. -/
-private theorem sum_Icc_pow_le {q : ℝ} (hq0 : 0 ≤ q) (hq1 : q < 1) (r : ℕ) :
-    (∑ s ∈ Finset.Icc 1 r, q ^ s) ≤ q / (1 - q) := by
-  have h1q : 0 < 1 - q := sub_pos.mpr hq1
-  have heq : (1 - q) * (∑ s ∈ Finset.Icc 1 r, q ^ s) = if r = 0 then 0 else q - q ^ (r + 1) := by
-    induction r with
-    | zero => simp
-    | succ k ih =>
-      by_cases hk : k = 0
-      · subst hk; simp; ring
-      · rw [Finset.sum_Icc_succ_top (by omega), mul_add, ih,
-          ite_eq_right hk, ite_eq_right (by omega)]; ring
-  rw [le_div_iff₀ h1q, mul_comm, heq]
-  split_ifs
-  · exact hq0
-  · linarith [pow_nonneg hq0 (r + 1)]
 
 /-- Cylinder of graphs whose pigeons in `S` have all neighbours inside `T`. -/
 private def trappedGraphs {m n : ℕ} (d : ℕ) (S : Finset (Fin m)) (T : Finset (Fin n)) :
@@ -458,7 +421,10 @@ private theorem card_not_boundaryExpander_div_le {m n Δ r : ℕ} {ξ χ : ℝ}
       simp [zero_pow (by omega : s ≠ 0)]
   have hgeom : (∑ s ∈ Finset.Icc 1 r, (1 / (m : ℝ)) ^ s) ≤ 1 / ((m : ℝ) - 1) := by
     have hm1 : (1 : ℝ) < (m : ℝ) := by exact_mod_cast (by omega : 1 < m)
-    refine (sum_Icc_pow_le (by positivity) ((div_lt_one (by linarith)).mpr hm1) r).trans_eq ?_
+    have hq1 : (1 : ℝ) / (m : ℝ) < 1 := (div_lt_one (by linarith)).mpr hm1
+    rw [← Finset.Ico_add_one_right_eq_Icc 1 r]
+    refine (geom_sum_Ico_le_of_lt_one (by positivity) hq1).trans_eq ?_
+    rw [pow_one]
     have hm0 : (m : ℝ) ≠ 0 := by linarith
     have hm1' : (m : ℝ) - 1 ≠ 0 := by linarith
     field_simp
@@ -2415,25 +2381,19 @@ private theorem large_n_lower_bound {n mn : ℕ} (hn : 2 ≤ n) (hmn : n < mn)
     have := (div_le_iff₀ hln_pos).mp hsr; linarith only [this]
   have hΔ_ge1 : 1 ≤ Δ := by
     by_contra h0
-    have hΔ0 : Δ = 0 := by omega
     have hle1 : mn ≤ 2 ^ Δ := Nat.le_pow_clog (by omega : 1 < 2) mn
-    rw [hΔ0] at hle1; simp at hle1; omega
+    rw [show Δ = 0 by omega] at hle1; simp at hle1; omega
   have hΔ_ge_Lm : L_m ≤ (Δ : ℝ) := by
-    have h1 : (mn : ℝ) ≤ (2 : ℝ) ^ Δ := by
-      exact_mod_cast Nat.le_pow_clog (by omega : 1 < 2) mn
     have h2 : L_m ≤ (Δ : ℝ) * Real.log 2 := by
-      calc
-        L_m ≤ Real.log ((2 : ℝ) ^ Δ) := Real.log_le_log (by positivity) h1
-        _ = (Δ : ℝ) * Real.log 2 := Real.log_pow 2 Δ
+      rw [← Real.log_pow 2 Δ]
+      exact Real.log_le_log (by positivity)
+        (by exact_mod_cast Nat.le_pow_clog (by omega : 1 < 2) mn)
     nlinarith only [h2, Real.log_two_lt_d9, Nat.cast_nonneg (α := ℝ) Δ]
   have hΔ_le_3Lm : (Δ : ℝ) ≤ 3 * L_m := by
-    have h1 : (2 : ℝ) ^ (Δ - 1) < (mn : ℝ) := by
-      exact_mod_cast Nat.pow_pred_clog_lt_self 2 (by omega : 1 < mn)
     have h2 : ((Δ - 1 : ℕ) : ℝ) * Real.log 2 < L_m := by
-      calc
-        ((Δ - 1 : ℕ) : ℝ) * Real.log 2 = Real.log ((2 : ℝ) ^ (Δ - 1)) :=
-          (Real.log_pow 2 (Δ - 1)).symm
-        _ < L_m := Real.log_lt_log (by positivity) h1
+      rw [← Real.log_pow 2 (Δ - 1)]
+      exact Real.log_lt_log (by positivity)
+        (by exact_mod_cast Nat.pow_pred_clog_lt_self 2 (by omega : 1 < mn))
     rw [Nat.cast_sub hΔ_ge1, Nat.cast_one] at h2
     have hLm1 : 1 ≤ L_m := by nlinarith only [hs_big, hs_sq]
     have hΔ1 : (0 : ℝ) ≤ (Δ : ℝ) - 1 := by
@@ -2441,33 +2401,25 @@ private theorem large_n_lower_bound {n mn : ℕ} (hn : 2 ≤ n) (hmn : n < mn)
       linarith only [this]
     nlinarith only [h2, Real.log_two_gt_d9, hLm1, hΔ1]
   have hcube_s : s ^ 3 / 6 ≤ Real.exp s := by
-    have h := Real.pow_div_factorial_le_exp s hs_pos.le 3
-    norm_num [Nat.factorial] at h; exact h
+    have h := Real.pow_div_factorial_le_exp s hs_pos.le 3; norm_num [Nat.factorial] at h; exact h
   set α : ℕ := ⌊Real.exp (4 * s)⌋₊
   have hexp4_ge : (8 : ℝ) ≤ Real.exp (4 * s) := by
-    have h1 := Real.add_one_le_exp (4 * s)
-    linarith only [h1, hs_big]
-  have hα_ge : 4 ≤ α := by
-    have hfl := Nat.lt_floor_add_one (Real.exp (4 * s))
-    have : (4 : ℝ) ≤ (α : ℝ) := by linarith only [hfl, hexp4_ge]
-    exact_mod_cast this
+    linarith only [Real.add_one_le_exp (4 * s), hs_big]
+  have hflα := Nat.lt_floor_add_one (Real.exp (4 * s))
+  have hα_ge : 4 ≤ α := by exact_mod_cast (by linarith only [hflα, hexp4_ge] : (4 : ℝ) ≤ (α : ℝ))
   have hα_pos : (0 : ℝ) < (α : ℝ) := Nat.cast_pos.mpr (by omega)
   have hα_le : (α : ℝ) ≤ Real.exp (4 * s) := Nat.floor_le (Real.exp_pos _).le
-  have hα_ge_half : Real.exp (4 * s) / 2 ≤ (α : ℝ) := by
-    have hfl := Nat.lt_floor_add_one (Real.exp (4 * s))
-    linarith only [hfl, hexp4_ge]
+  have hα_ge_half : Real.exp (4 * s) / 2 ≤ (α : ℝ) := by linarith only [hflα, hexp4_ge]
   have hlogα_le : Real.log (α : ℝ) ≤ 4 * s := by
-    rw [← Real.log_exp (4 * s)]
-    exact Real.log_le_log hα_pos hα_le
+    rw [← Real.log_exp (4 * s)]; exact Real.log_le_log hα_pos hα_le
   have hlogα_ge : 3 * s ≤ Real.log (α : ℝ) := by
-    have h2 : (2 : ℝ) ≤ Real.exp s := by
-      have := Real.add_one_le_exp s; linarith only [this, hs_big]
+    have h2 : (2 : ℝ) ≤ Real.exp s := by linarith only [Real.add_one_le_exp s, hs_big]
     have h3 : Real.exp (4 * s) = Real.exp (3 * s) * Real.exp s := by
       rw [← Real.exp_add]; congr 1; ring
-    have h1 : Real.exp (3 * s) ≤ Real.exp (4 * s) / 2 := by
-      rw [h3]; nlinarith only [h2, Real.exp_pos (3 * s)]
     rw [← Real.log_exp (3 * s)]
-    exact Real.log_le_log (Real.exp_pos _) (h1.trans hα_ge_half)
+    exact Real.log_le_log (Real.exp_pos _)
+      ((by rw [h3]; nlinarith only [h2, Real.exp_pos (3 * s)] : Real.exp (3 * s) ≤
+        Real.exp (4 * s) / 2).trans hα_ge_half)
   have hlogα_pos : 0 < Real.log (α : ℝ) := by linarith only [hlogα_ge, hs_big]
   set ξ : ℝ := Real.log (α : ℝ) / (4 * L_m)
   have hξ_ge : 3 / (4 * s) ≤ ξ := by
