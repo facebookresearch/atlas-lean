@@ -27,6 +27,7 @@ The first part concerns the action-value functions of every policy, so it uses t
 ## Proof depends on
 
 - [Values of a measurable policy in an episodic MDP with a measurable state space](values-of-a-measurable-policy.md)
+- [Bounded linear transition backup](bounded-linear-transition-backup.md), for the coefficient vector of the expected value and its norm
 
 ## Related topics
 
