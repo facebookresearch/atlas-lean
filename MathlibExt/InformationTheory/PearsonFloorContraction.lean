@@ -23,7 +23,8 @@ reference input law $q$ induce a strictly positive output law. Assume a generato
 expansion $f(1+h)=ah+h^2g(h)$, with $g$ continuous at zero and $g(0)>0$. If a real factor
 $c$ bounds the output $f$-divergence by $c$ times input divergence from $q$ for every input
 law, the identical bound holds for Pearson divergence. Here $D_f(p\Vert q)=\sum qf(p/q)$
-and Pearson uses the generator $(u-1)^2$. Only the behavior near one drives the comparison.
+and Pearson uses the generator $(u-1)^2$. The proof does not use the nonnegativity of $W$.
+Only the behavior near one drives the comparison.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §33.4, (33.13), p. 638, states the fixed-input Pearson coefficient bound for
@@ -34,14 +35,13 @@ convexity.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem pearson_floor_contraction {X Y : Type u} [Fintype X] [Fintype Y] (q : X → ℝ)
     (W : X → Y → ℝ) (q0 : ∀ x, 0 < q x) (qn : ∑ x, q x = 1)
-    (w0 : ∀ x y, 0 ≤ W x y) (wn : ∀ x, ∑ y, W x y = 1)
+    (_w0 : ∀ x y, 0 ≤ W x y) (wn : ∀ x, ∑ y, W x y = 1)
     (f g : ℝ → ℝ) (a c : ℝ) (expansion : ∀ h, f (1 + h) = a * h + h ^ 2 * g h)
     (cg : ContinuousAt g 0) (g0 : 0 < g 0) :
     let out := fun (p : X → ℝ) y => ∑ x, p x * W x y
     (∀ y, 0 < out q y) →
       (∀ p, (∀ x, 0 ≤ p x) → ∑ x, p x = 1 → fDiv f (out p) (out q) ≤ c * fDiv f p q) →
       ∀ p, (∀ x, 0 ≤ p x) → ∑ x, p x = 1 →
-        (∀ y, 0 ≤ out p y) ∧
         fDiv (fun u => (u - 1) ^ 2) (out p) (out q) ≤ c * fDiv (fun u => (u - 1) ^ 2) p q := by
   intro out oq hyp p p0 pn
   have norm (p : X → ℝ) (h : ∑ x, p x=1) : ∑ y, out p y=1 := by
@@ -69,7 +69,6 @@ public theorem pearson_floor_contraction {X Y : Type u} [Fintype X] [Fintype Y] 
       dsimp [fDiv,z]; rw [← sum_mul,mul_comm]
     rw [← sum]; apply actual.congr'
     filter_upwards [self_mem_nhdsWithin] with t ht using (ev t (ne_of_gt ht)).symm
-  refine ⟨fun y => sum_nonneg fun x _ => mul_nonneg (p0 _) (w0 _ y), ?_⟩
   have qo := norm q qn; have po := norm p pn
   have li := limit p q q0 (pn.trans qn.symm)
   have lo := limit (out p) (out q) oq (po.trans qo.symm)
