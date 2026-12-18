@@ -2,20 +2,24 @@
 
 If preferences follow the Bradley–Terry model with reward $r^*$, they can be written, for responses that the reference policy charges, using only the KL-regularized optimal policy $\pi^*$ of $r^*$ and the reference policy, because the partition function cancels.
 
-Let $X$ and $Y$ be finite, $\pi_{\mathrm{ref}}$ a reference policy, $\beta > 0$, $r^*$ a reward, and $\pi^* = \pi_{r^*}$ the [optimal policy of KL-regularized reward maximization](optimal-policy-of-kl-regularized-rewards.md) for $r^*$. Suppose the preference distribution follows the [Bradley–Terry model](bradley-terry-and-plackett-luce-models.md) with reward $r^*$, $p^*(y_1 \succ y_2 \mid x) = \sigma(r^*(x,y_1) - r^*(x,y_2))$. Then for every prompt $x$ and all responses $y_1, y_2$ with $\pi_{\mathrm{ref}}(y_1 \mid x) > 0$ and $\pi_{\mathrm{ref}}(y_2 \mid x) > 0$,
+Let $X$ and $Y$ be finite, $\pi_{\mathrm{ref}}$ a reference policy, $\beta > 0$, $r^*$ a reward, and $\pi^* = \pi_{r^*}$ the [optimal policy of KL-regularized reward maximization](optimal-policy-of-kl-regularized-rewards.md) for $r^*$. Suppose the preference distribution [follows the Bradley–Terry model](../follows-bradley-terry.md) with reward $r^*$, $p^*(y_1 \succ y_2 \mid x) = \sigma(r^*(x,y_1) - r^*(x,y_2))$. Then for every prompt $x$ and all responses $y_1, y_2$ with $\pi_{\mathrm{ref}}(y_1 \mid x) > 0$ and $\pi_{\mathrm{ref}}(y_2 \mid x) > 0$,
 
 $$p^*(y_1 \succ y_2 \mid x) = \sigma\Bigl(\beta \log \frac{\pi^*(y_1 \mid x)}{\pi_{\mathrm{ref}}(y_1 \mid x)} - \beta \log \frac{\pi^*(y_2 \mid x)}{\pi_{\mathrm{ref}}(y_2 \mid x)}\Bigr).$$
 
-Likewise, if $p^*$ follows the Plackett–Luce model with reward $r^*$, then for responses $y_1, \dots, y_K$ in the support of $\pi_{\mathrm{ref}}(\cdot \mid x)$ and every ranking $\tau$, $p^*(\tau \mid y_1, \dots, y_K, x)$ is the Plackett–Luce probability computed with the rewards $\beta \log\bigl(\pi^*(y_{\tau(k)} \mid x)/\pi_{\mathrm{ref}}(y_{\tau(k)} \mid x)\bigr)$ in place of $r^*(x, y_{\tau(k)})$.
+Likewise, if $p^*$ follows the [Plackett–Luce model](../plackett-luce.md) with reward $r^*$, then for responses $y_1, \dots, y_K$ in the support of $\pi_{\mathrm{ref}}(\cdot \mid x)$ and every ranking $\tau$, $p^*(\tau \mid y_1, \dots, y_K, x)$ is the Plackett–Luce probability computed with the rewards $\beta \log\bigl(\pi^*(y_{\tau(k)} \mid x)/\pi_{\mathrm{ref}}(y_{\tau(k)} \mid x)\bigr)$ in place of $r^*(x, y_{\tau(k)})$.
 
 ## Depends on
 
-- [Bradley–Terry and Plackett–Luce preference models](bradley-terry-and-plackett-luce-models.md)
+- [Bradley–Terry preference model](../bradley-terry.md)
+- [Preferences that follow the Bradley–Terry model](../follows-bradley-terry.md)
+- [Plackett–Luce ranking model](../plackett-luce.md)
 - [Optimal policy of KL-regularized reward maximization](optimal-policy-of-kl-regularized-rewards.md)
+- [Bradley–Terry preferences as a logistic function of the reward difference](../bradley-terry-eq-sigmoid.md)
 
 ## Proof depends on
 
-None.
+- [Bradley–Terry preferences as a logistic function of the reward difference](../bradley-terry-eq-sigmoid.md)
+- [Equivalent rewards induce the same preferences](equivalent-rewards-give-equal-preferences.md)
 
 ## Expansion
 
