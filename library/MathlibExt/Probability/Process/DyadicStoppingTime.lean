@@ -19,11 +19,14 @@ import Mathlib.MeasureTheory.Function.Floor
 
 For a time `r : ℝ≥0`, the dyadic upper approximations `⌈2ⁿ r⌉ / 2ⁿ` lie above `r`, within
 `(1 / 2) ^ n` of it, and converge to it. For a stopping time `τ` with values in `WithTop ℝ≥0`, the
-event on which the approximation of level `n` equals the grid point `k / 2ⁿ` meets each event of
-the σ-algebra at `τ` in an event of the σ-algebra at time `k / 2ⁿ`. This is the dyadic
-approximation in the classical proof that Feller processes are strong Markov. The file also
-records the joint measurability of an adapted process with continuous paths and the
-integrability of the bounded readings `ω ↦ g (projIcc 0 1 (X (ρ ω) ω))` that this proof uses.
+event `{τ < ∞, ⌈2ⁿ τ⌉ = k}`, on which `τ` is finite and its approximation of level `n` equals the
+grid point `k / 2ⁿ`, meets each event of the σ-algebra at `τ` in an event of the σ-algebra at
+time `k / 2ⁿ`. This is the dyadic approximation in the classical proof that Feller processes are
+strong Markov. The file also records two facts this proof uses: a strongly adapted process with
+continuous paths is jointly measurable, a special case of
+`MeasureTheory.measurable_uncurry_of_continuous_of_measurable`; and for a jointly measurable
+process `X`, a measurable random time `ρ` and a continuous function `g` on `[0, 1]`, the reading
+`ω ↦ g (projIcc 0 1 (X (ρ ω) ω))` is measurable, and integrable for every finite measure.
 
 ## References
 
@@ -102,7 +105,9 @@ variable {Ω : Type*} {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} 
   {X : ℝ≥0 → Ω → ℝ} {τ : Ω → WithTop ℝ≥0}
 
 /-- A process with continuous paths that is strongly adapted to a filtration is jointly
-measurable in time and outcome. -/
+measurable in time and outcome. This is the special case of
+`MeasureTheory.measurable_uncurry_of_continuous_of_measurable` in which each `X t` is measurable
+because it is `ℱ t`-strongly measurable and `ℱ t ≤ mΩ`. -/
 theorem measurable_uncurry_of_continuous_of_stronglyAdapted (hcont : ∀ ω, Continuous fun t => X t ω)
     (hadapt : StronglyAdapted ℱ X) : Measurable (Function.uncurry X) :=
   measurable_uncurry_of_continuous_of_measurable hcont fun t =>
