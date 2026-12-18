@@ -1,11 +1,16 @@
 # Minimum-weight outgoing edges of a vertex set
 
-Let $G$ be a finite connected simple graph with edge weights $w : E(G) \to \mathbb{R}$. For a nonempty proper vertex subset $S$ (a **fragment**), an edge $e = uv$ with $u \in S$, $v \notin S$ is a **minimum-weight outgoing edge (MOE)** of $S$ if $w(e) \le w(e')$ for every edge $e'$ with exactly one endpoint in $S$. A **minimum spanning tree (MST)** is a spanning tree minimizing total weight.
+Let $G$ be a simple graph on a finite vertex set, with a real weight $w(e)$ on each of its unordered edges $e$; weights may be negative or tied. For a vertex set $S$, an edge $e$ of $G$ is a **minimum-weight outgoing edge** of $S$ if
 
-## Depends on
+- $G$ is connected,
+- $e$ has exactly one endpoint in $S$, and
+- $w(e) \le w(e')$ for every edge $e'$ of $G$ with exactly one endpoint in $S$.
 
-- [Spanning tree](../../../../GraphTheory/algebraic-graph-theory/part-01/kirchhoff-s-matrix-tree-theorem/is-spanning-tree.md)
-- [Kruskal's algorithm gives a minimum spanning forest](../kruskal-s-algorithm/kruskal-minimal.md)
+Every tied minimizer qualifies. Neither the empty set nor the whole vertex set has an outgoing edge, so a vertex set with a minimum-weight outgoing edge is nonempty and proper. The definition applies to arbitrary vertex sets, not only to fragments of a minimum spanning tree. [In terms of endpoints](is-minimum-outgoing-edge-mk-iff.md), an edge $uv$ is a minimum-weight outgoing edge of $S$ exactly when $G$ is connected, exactly one of $u$ and $v$ lies in $S$, and $w(uv) \le w(ab)$ for every edge $ab$ with $a \in S$ and $b \notin S$.
+
+## Remarks
+
+The source's claims beyond the statement above. The source also uses minimum spanning trees: [a graph on the vertex set of $G$ is a minimum spanning tree exactly when it is a tree contained in $G$ whose edge sum is no larger than that of every other tree contained in $G$](is-minimum-spanning-tree-iff.md).
 
 ## Sources
 
