@@ -20,8 +20,9 @@ The definition below takes any real numbers $\lambda_1, \dots, \lambda_N$ and an
 When $\lambda_1 > 0$, the effective dimension lies in $\{1, \dots, N\}$, satisfies the inequality,
 and is at least every index of $\{1, \dots, N\}$ that satisfies it; every larger index fails it.
 When moreover $\lambda_1 \le \dots \le \lambda_N$, the indices that satisfy the inequality are
-exactly those up to the effective dimension. The effective dimension is nondecreasing in the
-horizon, since $T / \log(1 + T/\lambda_1)$ is.
+exactly those up to the effective dimension. When $\lambda_1 > 0$, the effective dimension is also
+nondecreasing in the horizon, since $T / \log(1 + T/\lambda_1)$ then is; this needs neither the
+positivity of the other entries nor their order.
 
 ## Implementation notes
 

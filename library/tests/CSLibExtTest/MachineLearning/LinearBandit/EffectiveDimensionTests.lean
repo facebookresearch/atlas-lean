@@ -14,6 +14,8 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Effective dimension tests
 
 * One entry: the effective dimension is `1` for every positive entry and every horizon.
+* No index satisfies the inequality: for the single entry `λ₁ = -2` and `T = 1` the right side is
+  `1 / log (1 / 2) < 0`, so not even `d = 1` qualifies and the effective dimension is `0`.
 * A tie at the threshold: for `λ = (1, 1 / log 2)` and `T = 1` the right side is `1 / log 2`, which
   the second index meets with equality, so the effective dimension is `2`; with the factor `d` in
   place of `d - 1` it would be `1`.
@@ -31,6 +33,20 @@ open Real Cslib.MachineLearning.LinearBandit
 /-- With one entry, the effective dimension is `1`. -/
 example (lam : Fin 1 → ℝ) (hpos : 0 < lam 0) (T : ℕ) : effectiveDimension lam T = 1 :=
   le_antisymm (effectiveDimension_le lam T) (one_le_effectiveDimension hpos T)
+
+/-- With the single entry `-2` and the horizon `1`, the right side is `1 / log (1 / 2)`, which is
+negative, so no index satisfies the inequality and the effective dimension is `0`. -/
+example : effectiveDimension ![-2] 1 = 0 := by
+  have hempty : (Finset.univ.filter fun j : Fin 1 ↦
+      (j : ℝ) * (![-2] : Fin 1 → ℝ) j ≤ ((1 : ℕ) : ℝ) / log (1 + (1 : ℕ) / (![-2] : Fin 1 → ℝ) 0)) =
+      ∅ := by
+    rw [Finset.filter_eq_empty_iff]
+    intro j _
+    fin_cases j
+    norm_num
+    exact log_neg (by norm_num) (by norm_num)
+  rw [effectiveDimension, hempty, Finset.sup_empty]
+  rfl
 
 theorem log_two_le_one : log 2 ≤ 1 := log_two_lt_d9.le.trans (by norm_num)
 
