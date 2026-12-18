@@ -4,5 +4,12 @@ Pointwise convergence at a differentiability point, uniform convergence under a 
 
 - [Fourier convergence at a point of differentiability](fourier-convergence-at-a-point-of-differentiability.md)
 - [Uniform Fourier convergence for periodic Lipschitz functions](uniform-fourier-convergence-for-periodic-lipschitz-functions.md)
-- [Dense Fourier divergence for a continuous function](dense-fourier-divergence-for-a-continuous-function.md)
+- [The integral over one period is independent of the starting point](integral-over-a-period.md)
+- [Pointwise bound by the uniform norm](pointwise-bound-by-the-uniform-norm.md)
+- [Completeness of a closed subset](completeness-of-a-closed-subset.md)
+- [A countable intersection of open sets is a $G_\delta$](countable-open-intersection.md)
+- [Density of a countable intersection of dense $G_\delta$ sets](dense-intersection-of-dense-g-deltas.md)
+- [Norm of the Fourier partial sum functional at zero](norm-of-fourier-summation-at-zero.md)
+- [Unbounded Fourier sums at a fixed point](unbounded-fourier-sums-at-a-fixed-point.md)
+- [Divergence of Fourier sums on a countable dense set](divergence-of-fourier-sums-on-a-countable-dense-set.md)
 - [Everywhere Fourier divergence for an integrable function](everywhere-fourier-divergence-for-an-integrable-function.md)

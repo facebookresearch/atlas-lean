@@ -25,5 +25,5 @@ Attach a construction of Kolmogorov’s integrable function with everywhere dive
 
 ## Related topics
 
-- [Dense Fourier divergence for a continuous function](dense-fourier-divergence-for-a-continuous-function.md)
+- [Divergence of Fourier sums on a countable dense set](divergence-of-fourier-sums-on-a-countable-dense-set.md)
 - [Carleson's theorem](../carleson-ae-tendsto.md)
