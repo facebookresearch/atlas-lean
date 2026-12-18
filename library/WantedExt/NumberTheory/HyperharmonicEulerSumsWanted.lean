@@ -49,29 +49,6 @@ public theorem_wanted hyperharmonicEulerSum_eq_iteratedDeriv_beta (k p : ℕ) (r
       (-1) ^ p * iteratedDeriv p (fun b => iteratedDeriv k
         (fun s => Complex.Gamma b * Complex.Gamma (1 - s) * (Complex.Gamma (b + 1 - s))⁻¹) r) a
 
-/-- **Polygamma structure of hyperharmonic Euler sums.** Let $k \ge 0$, $r$ and $p$ be integers
-with $1 \le r \le p$, and let $a \in \mathbb{C} \setminus \mathbb{Z}$. Write $H_n^{[r]}(k)$ for
-the generalized hyperharmonic number. Then the series
-$S(k, r; p + 1; a) = \sum_{n \ge k} H_n^{[r]}(k) / (n + a)^{p+1}$ converges absolutely, and its
-sum lies in the algebra generated over the field $\mathbb{Q}(a)$ by $\psi(a) + \gamma$, the
-derivatives $\psi^{(j)}(a)$ for $j \ge 1$ and the zeta values $\zeta(j)$ for $j \ge 2$, where
-$\psi$ is the digamma function and $\gamma$ is the Euler–Mascheroni constant.
-
-The source also extends the result by continuity to integers $a > -k$; that case is not included
-here.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Theorem 2 (`integers-2026-A81-thm-2`). -/
-public theorem_wanted hyperharmonicEulerSum_mem_adjoin_digamma (k p r : ℕ) (hr : 1 ≤ r)
-    (hrp : r ≤ p) (a : ℂ) (ha : ∀ m : ℤ, a ≠ m) :
-    Summable (fun n : ℕ =>
-        generalizedHyperharmonic (n + k) k r / (((n + k : ℕ) : ℂ) + a) ^ ((p : ℤ) + 1)) ∧
-      hyperharmonicEulerSum k r (p + 1) a ∈
-        Algebra.adjoin (IntermediateField.adjoin ℚ {a})
-          ({Complex.digamma a + Real.eulerMascheroniConstant} ∪
-            Set.range (fun j : ℕ => iteratedDeriv (j + 1) Complex.digamma a) ∪
-            Set.range fun j : ℕ => riemannZeta (j + 2))
-
 /-- **Hyperharmonic Euler sums with rational parameters.** Let $a$ and $r$ be rational numbers
 that are not integers, with $a - r \in \mathbb{Z}$, let $N \ge 1$ be an integer with
 $N a \in \mathbb{Z}$, and let $k \ge 0$ and $p > r$ be integers. Put $M = \mathrm{lcm}(2N, 4)$
