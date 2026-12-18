@@ -10,6 +10,7 @@ The span uses finite linear combinations and the closure is in norm. The criteri
 ## Depends on
 
 - [Translation, modulation, and time-frequency shift operators](time-frequency-shift-operators.md): use spatial translations only, with all real translation parameters.
+- [Plancherel inner-product identity on $L^2$](plancherel-inner-product-identity.md): defines the unitary $L^2$ Fourier transform $\widehat f$ used in the criterion.
 
 ## Proof depends on
 
