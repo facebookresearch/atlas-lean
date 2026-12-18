@@ -1971,8 +1971,14 @@ def test_search_permission_revoked_at_any_lookup_or_open_blames_the_folder(
     (project / "Sub").mkdir()
     (project / "Sub" / "Nested.lean").write_text("def nested : Nat := 0\n", encoding="utf-8")
     (project / "Link.lean").symlink_to("Basic.lean")
+    # A rendered site's marker, so that its lookup and open are among the operations too.
+    (project / "Out").mkdir()
+    (project / "Out" / "publication.json").write_text(
+        json.dumps({"complete": True, "schema": "autoform-publication/v3"}),
+        encoding="utf-8",
+    )
     folders = {}
-    for relative in (".", "Project", "Project/Sub"):
+    for relative in (".", "Project", "Project/Sub", "Project/Out"):
         metadata = os.stat(tmp_path / relative)
         folders[metadata.st_dev, metadata.st_ino] = relative
     operations = 0
