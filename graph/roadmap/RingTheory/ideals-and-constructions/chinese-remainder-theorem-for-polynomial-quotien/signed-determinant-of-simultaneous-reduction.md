@@ -16,6 +16,7 @@ This is the signed determinant in $R$. Each resultant takes the later factor as 
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
 - [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
+- [Resultant as a Sylvester determinant](../../../Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md), for the definition and argument order of the resultant.
 
 ## Proof depends on
 
@@ -30,7 +31,6 @@ Formalize (A.17) with the resultant at the actual degrees of the two monic input
 
 ## Related results
 
-- [Resultant as a Sylvester determinant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-sylvester-determinant.md), for the definition and argument order of the resultant.
 - [The resultant of split monic polynomials is a product of root differences](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/product-of-differences-of-roots.md), for the root differences between two blocks.
 - [The index of integral cyclotomic reduction is a product of gcds](https://github.com/facebookresearch/atlas-lean/blob/1e382fa88759fd63d714088e35d0bdb0ac8f0ee6/graph/roadmap/RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/integral-cyclotomic-remainder-map/additive-index.md), for the absolute determinant in the integral cyclotomic case.
 - [A monic polynomial with independent coefficients](https://github.com/facebookresearch/atlas-lean/blob/f5861ab4cc2345418a431bf9987f1606c836ef60/graph/roadmap/RingTheory/ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/universal-factorization-rings/universal-monic-polynomial.md), for the generic monic polynomial used in specialization.
