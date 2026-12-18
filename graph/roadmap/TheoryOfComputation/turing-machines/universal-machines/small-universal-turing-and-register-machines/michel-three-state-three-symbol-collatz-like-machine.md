@@ -2,9 +2,9 @@
 
 An explicit deterministic single-tape Turing machine $M_4 \in \mathrm{TM}(3, 3)$ simulates on a one-parameter family of blank-background configurations the iteration of a partial Collatz-like function $g_4 : \mathbb{N} \setminus \{0\} \rightharpoonup \mathbb{N} \setminus \{0\}$, halting on ${}^\omega 0 (A 0) 2^n 0^\omega$ if and only if iteration of $g_4$ from $n + 1$ reaches an undefined value.
 
-Consider the standard deterministic single-tape Turing machine model with non-halting states $Q = \{A, B, C\}$, halting state $H$, tape alphabet $\Sigma = \{0, 1, 2\}$ with blank symbol $0$, and transition function $\delta : Q \times \Sigma \to (\Sigma \times \{L, R\} \times Q) \cup \{(1, R, H)\}$. Write ${}^\omega 0 x (Z a) y 0^\omega$ for the configuration in state $Z \in Q \cup \{H\}$ scanning $a \in \Sigma$ with tape word $x a y \in \Sigma^*$ flanked by blanks, $C \vdash^p C'$ for reaching $C'$ from $C$ in $p$ steps, and $C \vdash^p \mathrm{END}$ for halting in state $H$ after $p$ steps.
+Consider the standard deterministic single-tape Turing machine model with $3$ non-halting states $Q = \{A, B, C\}$, a separate halting state $H \notin Q$ (not counted in the state count), tape alphabet $\Sigma = \{0, 1, 2\}$ with blank symbol $0$, and transition table $\delta : Q \times \Sigma \to (\Sigma \times \{L, R\} \times Q) \cup \{(1, R, H)\}$. Under this Busy Beaver convention, each state-symbol pair either carries a defined non-halting transition into $Q$ or is a halting state-symbol pair that writes $1$, moves right, and enters $H$ (the halting step is included in the step count and its written $1$ in the non-blank count). Write ${}^\omega 0 x (Z a) y 0^\omega$ for the configuration in state $Z \in Q \cup \{H\}$ scanning $a \in \Sigma$ with tape word $x a y \in \Sigma^*$ flanked by blanks, $C \vdash^p C'$ for reaching $C'$ from $C$ in $p$ steps, and $C \vdash^p \mathrm{END}$ for halting in state $H$ after $p$ steps.
 
-Define $M_4 \in \mathrm{TM}(3, 3)$ by the transition table:
+Define $M_4 \in \mathrm{TM}(3, 3)$ by $8$ defined non-halting transitions and $1$ halting state-symbol pair $(C, 2)$:
 
 - $\delta(A, 0) = (1, L, B)$, $\delta(A, 1) = (0, L, B)$, $\delta(A, 2) = (2, R, B)$;
 - $\delta(B, 0) = (2, L, C)$, $\delta(B, 1) = (2, L, B)$, $\delta(B, 2) = (1, R, B)$;

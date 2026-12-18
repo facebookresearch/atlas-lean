@@ -12,7 +12,7 @@ State-symbol complexity of strong, semi-weak, and weakly universal Turing machin
 - [Michel's (3, 3) Turing machine simulating a Collatz-like partial function](michel-three-state-three-symbol-collatz-like-machine.md)
 - [Emulation of cyclic tag systems by Wolfram's (2, 3) Turing machine](smith-wolfram-two-three-cyclic-tag-emulation.md)
 - [Simulation across domains and honest universality](domain-simulation-and-honest-universality.md)
-- [Effective simulation of successor and identity forces effective representations](effective-simulation-of-successor-and-identity-forces-effective-representations.md)
+- [Effective simulation of an effective successor forces an effective representation](effective-simulation-of-successor-forces-effective-representation.md)
 - [Effective binary universal functions simulate only effective functions](effective-binary-universal-function-preserves-effectiveness.md)
 - [Effective unary universal functions with effective pairing simulate only effective functions](effective-unary-universal-function-preserves-effectiveness.md)
 - [Rogers-universality implies domain universality and existence of an honest effective universal function](rogers-universality-implies-honest-universality.md)
