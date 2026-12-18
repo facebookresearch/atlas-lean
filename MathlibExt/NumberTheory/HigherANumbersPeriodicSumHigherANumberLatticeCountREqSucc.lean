@@ -157,10 +157,6 @@ private lemma pow_div_zero_one (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) :
       Nat.floor_eq_zero.mpr (by linarith), zero_add]
   · rw [hq1, add_comm, Int.fract_add_natCast, Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩]
 
-private lemma add_mod_of_dvd {m N : ℕ} (x : ℕ) (h : m ∣ N) : (x + N) % m = x % m := by
-  obtain ⟨c, rfl⟩ := h
-  exact Nat.add_mul_mod_self_left x m c
-
 private lemma pred_mod_of_dvd {T d : ℕ} (hT : 0 < T) (hd : 0 < d) (h : T ∣ d) :
     (d - 1) % T = T - 1 := by
   obtain ⟨a, rfl⟩ := h
@@ -186,7 +182,7 @@ private lemma pow_div_parity (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) (j : 
         Int.fract ((p : ℚ) ^ (e + 2) / towerTau p d) =
           Int.fract ((p : ℚ) ^ e / towerTau p d) := by
     rw [pow_div_add_two p d hd e, Nat.floor_add_natCast (hnonneg e), Int.fract_add_natCast]
-    exact ⟨add_mod_of_dvd _ (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hT _) _), rfl⟩
+    exact ⟨Nat.add_modEq_left_iff.mpr (dvd_mul_of_dvd_left (dvd_mul_of_dvd_left hT _) _), rfl⟩
   induction j with
   | zero =>
     refine ⟨?_, by simpa using g0, ?_, by simpa using g1⟩
@@ -234,7 +230,7 @@ private lemma pow_div_mod_tauDen_mul (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 
           ⌊(p : ℚ) ^ e / towerTau p d⌋₊ % (tauDen p d * p) := by
     rw [pow_div_add_two p d hd e, Nat.floor_add_natCast (hnonneg e)]
     obtain ⟨e', rfl⟩ : ∃ e', e = e' + 1 := ⟨e - 1, by omega⟩
-    apply add_mod_of_dvd
+    apply Nat.add_modEq_left_iff.mpr
     rw [show d * (p - 1) * p ^ (e' + 1) = (p - 1) * (d * p ^ (e' + 1)) by ring]
     exact Dvd.dvd.mul_left (Nat.mul_dvd_mul hT (dvd_pow_self p (Nat.succ_ne_zero e'))) _
   have h2 : ⌊(p : ℚ) ^ 2 / towerTau p d⌋₊ = d * (p - 1) := by
@@ -326,11 +322,6 @@ private lemma deltaZero_shift (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) {k :
     rw [← hik] at e2
     omega
 
-private lemma sum_Icc_eq_sum_range (f : ℕ → ℚ) (m : ℕ) :
-    ∑ k ∈ Icc 1 m, f k = ∑ k ∈ range m, f (k + 1) := by
-  rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range]
-  simp [add_comm]
-
 -- The sums of `δ₀` over `1 ≤ k ≤ d - 1` and `1 ≤ k ≤ τ_D p - d` add up to the sum over a period.
 private lemma sum_deltaZero_split (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) :
     (∑ k ∈ Icc 1 (d - 1), (higherANumberDeltaZero p d k : ℚ)) +
@@ -338,6 +329,9 @@ private lemma sum_deltaZero_split (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) 
       ∑ k ∈ Icc 1 (tauDen p d * p), (higherANumberDeltaZero p d k : ℚ) := by
   obtain ⟨hd0, hdlt, -, hT0⟩ := d_facts p d hd
   have hTp : p ≤ tauDen p d * p := Nat.le_mul_of_pos_left p hT0
+  have hIcc (f : ℕ → ℚ) (m : ℕ) : ∑ k ∈ Icc 1 m, f k = ∑ k ∈ range m, f (k + 1) := by
+    rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range]
+    simp [add_comm]
   have hsplit : tauDen p d * p = (tauDen p d * p - d) + (d - 1) + 1 := by omega
   have hR : ∑ k ∈ range (tauDen p d * p), (higherANumberDeltaZero p d (k + 1) : ℚ) =
       ∑ k ∈ range (tauDen p d * p - d), (higherANumberDeltaZero p d (k + 1) : ℚ) +
@@ -354,7 +348,7 @@ private lemma sum_deltaZero_split (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) 
     refine sum_congr rfl fun k hk => ?_
     rw [mem_range] at hk
     rw [deltaZero_shift p d hd (k := k + 1) (by omega) (by omega), add_assoc]
-  rw [sum_Icc_eq_sum_range, sum_Icc_eq_sum_range, sum_Icc_eq_sum_range, hR, hlast, hmid]
+  rw [hIcc, hIcc, hIcc, hR, hlast, hmid]
   push_cast
   ring
 
@@ -366,6 +360,9 @@ private lemma two_mul_sum_deltaZero (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1
   obtain ⟨hd0, hdlt, ⟨a, ha⟩, hT0⟩ := d_facts p d hd
   obtain ⟨-, -, r3, r4⟩ := higherANumberDelta_reflection p d hd
   set T := tauDen p d with hT_def
+  have hIcc (f : ℕ → ℚ) (m : ℕ) : ∑ k ∈ Icc 1 m, f k = ∑ k ∈ range m, f (k + 1) := by
+    rw [← Ico_add_one_right_eq_Icc, sum_Ico_eq_sum_range]
+    simp [add_comm]
   have hpk (k : ℕ) (hk1 : 1 ≤ k) (hk : k < d) : ¬ p ∣ k :=
     Nat.not_dvd_of_pos_of_lt (by omega) (by omega)
   -- Each pair `k, d - k` contributes `1` when `τ_D ∤ k` and `0` otherwise.
@@ -395,7 +392,7 @@ private lemma two_mul_sum_deltaZero (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1
   have hcount : ∑ k ∈ range (d - 1), (if T ∣ k + 1 then (0 : ℚ) else 1) = (d : ℚ) - a := by
     have hfilter : ∑ k ∈ range (d - 1), (if T ∣ k + 1 then (0 : ℚ) else 1) =
         ∑ k ∈ Icc 1 (d - 1), (if T ∣ k then (0 : ℚ) else 1) := by
-      rw [sum_Icc_eq_sum_range]
+      rw [hIcc]
     rw [hfilter]
     have hall : ∑ k ∈ Icc 1 d, (if T ∣ k then (0 : ℚ) else 1) =
         ∑ k ∈ Icc 1 (d - 1), (if T ∣ k then (0 : ℚ) else 1) := by
@@ -428,7 +425,7 @@ private lemma two_mul_sum_deltaZero (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1
   have hrhs : (d : ℚ) * (1 - 1 / (T : ℚ)) = d - a := by
     rw [hdQ]
     linear_combination (-(a : ℚ)) * hinv
-  rw [hrhs, sum_Icc_eq_sum_range]
+  rw [hrhs, hIcc]
   linarith
 
 end HigherANumbersREqSucc
