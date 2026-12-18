@@ -49,18 +49,17 @@ private def fiberEquiv {K : Type*} [Field K] (f : K → K) {t : K} (ht : t ≠ 0
 /-- **Complementary point counts for a hyperelliptic quadratic twist.**
 Let $K$ be a finite field of odd characteristic and order $q$, let $f$ be a polynomial over
 $K$, and let $t$ be a nonsquare in $K$. The affine point counts of $y^2=f(x)$ and
-$ty^2=f(x)$ sum to $2q$. Adjoining one point at infinity to each side, as in the smooth
-odd-degree model, makes the sum $2q+2$. The affine formula includes fibers with $f(x)=0$.
+$ty^2=f(x)$ in $K\times K$ sum to $2q$. These counts include the points with $f(x)=0$.
 
 Source: K. S. Kedlaya, *The Riemann hypothesis for function fields*, p. 3, first display,
 <https://kskedlaya.org/math204c-spr15/function-field-rh.pdf>. The notes state the projective
-point-count identity; its affine and one-point versions above are derived by counting fibers. -/
+point-count identity, which is not formalized here; the affine identity above is derived here
+by counting fibers. -/
 public theorem hyperelliptic_twist_point_counts {K : Type*} [Field K] [Fintype K]
     (ho : ringChar K ≠ 2) (f : Polynomial K) (t : K) (ht : ¬IsSquare t) :
     let A := {a : K × K // a.2^2=f.eval a.1}
     let B := {a : K × K // t*a.2^2=f.eval a.1}
-    Nat.card A + Nat.card B = 2*Fintype.card K ∧
-      Nat.card (Option A) + Nat.card (Option B) = 2*Fintype.card K+2 := by
+    Nat.card A + Nat.card B = 2*Fintype.card K := by
   classical
   intro A B
   have h0 : t ≠ 0 := fun h ↦ ht (h ▸ IsSquare.zero)
@@ -74,10 +73,8 @@ public theorem hyperelliptic_twist_point_counts {K : Type*} [Field K] [Fintype K
       rw [div_eq_mul_inv,map_mul]; have hs : ¬IsSquare t⁻¹ := by simpa using ht
       rw [quadraticChar_neg_one_iff_not_isSquare.mpr hs]; ring
     have H := count_fiber ho z; have J := count_fiber ho (z/t); omega
-  have ha : Nat.card A + Nat.card B = 2*Fintype.card K := by
-    rw [Nat.card_congr e,Nat.card_congr (fiberEquiv f.eval h0),Nat.card_sigma,Nat.card_sigma,
-      ← Finset.sum_add_distrib]
-    simp only [h1,Finset.sum_const,Finset.card_univ,smul_eq_mul,mul_comm]
-  refine ⟨ha,?_⟩; simp only [Nat.card_eq_fintype_card,Fintype.card_option] at ha ⊢; omega
+  rw [Nat.card_congr e,Nat.card_congr (fiberEquiv f.eval h0),Nat.card_sigma,Nat.card_sigma,
+    ← Finset.sum_add_distrib]
+  simp only [h1,Finset.sum_const,Finset.card_univ,smul_eq_mul,mul_comm]
 
 end MathlibExt.NumberTheory
