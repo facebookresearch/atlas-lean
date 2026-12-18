@@ -2,6 +2,10 @@
 
 A family in a commutative algebra is algebraically independent over the coefficient ring on a chosen set of indices if polynomial evaluation on that restricted family is injective.
 
+## Idea
+
+Only the selected entries can appear in a polynomial relation for the restricted family.
+
 ## Statements
 
 - [Testing independence on a subfamily](independence-on-indices.md)

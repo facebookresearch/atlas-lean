@@ -2,6 +2,10 @@
 
 The empty family in a commutative $R$-algebra $A$ is algebraically independent over $R$ exactly when the map from $R$ into $A$ is injective.
 
+## Idea
+
+With no variables available, evaluation only sends coefficients to the algebra.
+
 ## Statements
 
 - [The empty family tests the coefficient map](empty-family-test.md)
