@@ -23,25 +23,6 @@ namespace MetaMathlibExt
 
 open Filter Topology
 
-/-- **The $n$-Lagrange spectrum lies in the $n$-Markoff spectrum, with attained suprema.** Let
-$n \ge 1$, let $L_n$ and $M_n$ be the $n$-Lagrange and $n$-Markoff spectra, and let $\mu_n$ be the
-$n$-Markoff approximability. Then $L_n \subseteq M_n$. Moreover, for every $\alpha \in L_n$ there
-are distinct irrational real numbers $\xi$ and $\xi'$ with $\mu_n(\xi, \xi') = \alpha$ at which the
-supremum defining $\mu_n(\xi, \xi')$ is attained: some pair of integers $(s, t) \ne (0, 0)$
-satisfies
-$$\frac{\gcd(t, n)\,|\xi - \xi'|}{|s - t\xi|\,|s - t\xi'|} = \alpha.$$
-
-Source: Brandon Dong, Soren Dupont, Evan M. O'Dorney and W. Theo Waitkus, *Raney Transducers and the
-Lowest Point of the n-Lagrange Spectrum*, INTEGERS 25 (2025), Article A47,
-Proposition 9 (`integers-2025-A47-prop-9`). -/
-public theorem_wanted nLagrangeSpectrum_subset_nMarkoffSpectrum_attained (n : ℕ) (hn : 1 ≤ n) :
-    nLagrangeSpectrum n ⊆ nMarkoffSpectrum n ∧
-      ∀ α ∈ nLagrangeSpectrum n, ∃ ξ ξ' : ℝ, Irrational ξ ∧ Irrational ξ' ∧ ξ ≠ ξ' ∧
-        nMarkoffApproximability n ξ ξ' = α ∧
-        ∃ s t : ℤ, (s, t) ≠ 0 ∧
-          (((Int.gcd t n : ℝ) * |ξ - ξ'| /
-            (|(s : ℝ) - t * ξ| * |(s : ℝ) - t * ξ'|) : ℝ) : EReal) = α
-
 /-- **Attained suprema in the $n$-Markoff spectrum.** Let $n \ge 1$, let $M_n$ be the $n$-Markoff
 spectrum, and let $\mu_n$ be the $n$-Markoff approximability. For every $\alpha \in M_n$ there are
 distinct irrational real numbers $\xi$ and $\xi'$ with $\mu_n(\xi, \xi') = \alpha$ at which the
@@ -126,7 +107,6 @@ public theorem_wanted nLagrangeSpectrum_eq_closure_quadratic (n : ℕ) (hn : 1 �
     nLagrangeSpectrum n = closure {α : ℝ | ∃ ξ : ℝ, Irrational ξ ∧
       (∃ a b c : ℤ, a ≠ 0 ∧ (a : ℝ) * ξ ^ 2 + b * ξ + c = 0) ∧
       nLagrangeApproximability n ξ = α}
-
 
 /-- **Isolated minimum of the $p$-Lagrange spectrum for primes below 2000.** For every prime
 $p < 2000$, the $p$-Lagrange spectrum $L_p$ has a least element $\alpha$ with the following
