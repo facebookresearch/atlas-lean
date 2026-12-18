@@ -16,7 +16,6 @@ $$D\bigl(U(-s)H^{(1)}U(s)\bigr)=D(H^{(1)})=H^2(\mathbb R^3).$$
 
 - [Dilation of the free Laplacian on its Sobolev domain](free-scaling-on-the-sobolev-domain.md)
 - [The free domain lies in the Coulomb multiplier domain](free-domain-inside-the-coulomb-domain.md)
-- [Dilation of the Coulomb multiplier](dilation-of-the-coulomb-multiplier.md)
 
 ## Sources
 

@@ -9,7 +9,6 @@ These pages cover the spatial dilation of a wave function, the scaling of kineti
 - [Dilation of the free Laplacian on its Sobolev domain](free-scaling-on-the-sobolev-domain.md)
 - [The Coulomb multiplier on its maximal domain](maximal-coulomb-multiplier.md)
 - [The free domain lies in the Coulomb multiplier domain](free-domain-inside-the-coulomb-domain.md)
-- [Dilation of the Coulomb multiplier](dilation-of-the-coulomb-multiplier.md)
 - [Dilation of the one-electron Hamiltonian](dilation-of-the-one-electron-hamiltonian.md)
 - [Finite dilation commutator on an eigenfunction](finite-dilation-commutator-on-an-eigenfunction.md)
 - [Energy balance for a degree-minus-one potential](energy-balance-for-a-degree-minus-one-potential.md)

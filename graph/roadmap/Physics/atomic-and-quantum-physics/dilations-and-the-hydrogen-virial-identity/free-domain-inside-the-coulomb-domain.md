@@ -13,6 +13,7 @@ $$D(H_0)\cap D(V_\gamma)=D(H_0)=H^2(\mathbb R^3).$$
 
 - [Fourier realization of the negative Laplacian](../../../Analysis/operator-theory/integral-and-multiplication/free-laplacian/fourier-realization-of-the-negative-laplacian.md)
 - [Embedding of $H^s(\mathbb R^n)$ into $C_\infty^k(\mathbb R^n)$](../../../Analysis/function-spaces/fourier-sobolev-spaces/embedding-into-classical-functions-vanishing-at-infinity.md)
+- [An essentially bounded multiple of an $L^2$ function is in $L^2$](../../../Analysis/operator-theory/integral-and-multiplication/multiplication-operators-on-l/mem-lp-mul-of-mem-lp-top.md)
 
 ## Sources
 

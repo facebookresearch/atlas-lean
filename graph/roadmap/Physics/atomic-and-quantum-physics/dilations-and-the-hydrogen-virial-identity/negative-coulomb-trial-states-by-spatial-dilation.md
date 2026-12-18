@@ -10,6 +10,7 @@ where $V_\psi$ is computed with the attractive Coulomb multiplier. This is negat
 
 - [Normalized spatial dilation](normalized-spatial-dilation.md)
 - [Schrödinger sums with a degree-minus-one perturbation](schrodinger-sums-with-a-degree-minus-one-perturbation.md)
+- [The Coulomb multiplier on its maximal domain](maximal-coulomb-multiplier.md)
 - [Affine precomposition of a test function](../../../Analysis/distributions/test-function-pullbacks/affine-precomp.md)
 
 ## Proof depends on
