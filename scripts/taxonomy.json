@@ -14242,6 +14242,7 @@
   "MathlibExt/Analysis/Calculus/CurveLength": {"to": "Analysis/real-functions/multivariable-calculus/integration-in-several-variables", "title": "Length of a curve"},
   "MathlibExt/Analysis/Calculus/DerivSignNearPoint": {"to": "Analysis/real-functions/differential-calculus", "title": "Local extrema and the second-derivative test"},
   "MathlibExt/Analysis/Calculus/DifferentialForm/PoincareLemma": {"to": "Analysis/real-functions/multivariable-calculus/integration-in-several-variables", "title": "Poincaré lemma for differential forms"},
+  "MathlibExt/Analysis/Calculus/DifferentialForm/RadialHomotopyEuclidean": {"to": "Analysis/real-functions/multivariable-calculus/integration-in-several-variables", "title": "The radial homotopy on a star-shaped open subset of ℝ^m"},
   "MathlibExt/Analysis/Calculus/DotProductGradient": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Gradient"},
   "MathlibExt/Analysis/Calculus/EqualPartialsFactorSum": {"to": "Analysis/real-functions/multivariable-calculus", "title": "Functions with equal partial derivatives"},
   "MathlibExt/Analysis/Calculus/EulerLagrange": {"to": "Analysis/convex-analysis-and-variations", "title": "Euler–Lagrange equation"},
