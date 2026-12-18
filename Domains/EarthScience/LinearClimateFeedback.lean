@@ -32,8 +32,8 @@ namespace EarthScience
 
 /-- Reference data for the linear feedback model. At positive surface temperature `T`,
 `state` gives four paths differentiable there: specific humidity, tropospheric lapse rate,
-surface albedo and cloud properties, in that order. The ATLAS page describes humidity as
-constrained by saturation pressure but specifies no relation between them, so none is imposed.
+surface albedo and cloud properties, in that order. The model imposes no relation between
+specific humidity and saturation vapour pressure.
 Net downward top-of-atmosphere flux `shortwave - outgoing` is jointly differentiable at the
 reference point, and outgoing longwave flux is temperature-differentiable at fixed state.
 
@@ -41,14 +41,22 @@ Source: [B. J. Soden and I. M. Held, *An Assessment of Climate Feedbacks in Coup
 Ocean–Atmosphere Models* (§2, pp. 3355–3356)][sodenHeld2006feedbacks] for the choice of
 feedback variables; the scalar paths here replace spatially resolved fields. -/
 structure LinearClimateFeedback where
+  /-- Reference global-mean surface temperature. -/
   T : ℝ
+  /-- The reference temperature is positive on the absolute scale. -/
   positive : 0 < T
+  /-- Specific humidity, lapse rate, albedo and clouds as functions of surface temperature. -/
   state : ℝ → Fin 4 → ℝ
+  /-- Net downward shortwave flux at the top of the atmosphere for a temperature and state. -/
   shortwave : ℝ → (Fin 4 → ℝ) → ℝ
+  /-- Outgoing longwave flux at the top of the atmosphere for a temperature and state. -/
   outgoing : ℝ → (Fin 4 → ℝ) → ℝ
+  /-- Each state coordinate is differentiable at the reference temperature. -/
   stateDiff : ∀ i, DifferentiableAt ℝ (fun t => state t i) T
+  /-- Net downward flux is jointly differentiable in temperature and state at the reference. -/
   netDiff : DifferentiableAt ℝ (fun p : ℝ × (Fin 4 → ℝ) =>
     shortwave p.1 p.2 - outgoing p.1 p.2) (T, state T)
+  /-- With state fixed at its reference value, outgoing flux is differentiable at `T`. -/
   outgoingDiff : DifferentiableAt ℝ (fun t => outgoing t (state T)) T
 
 namespace LinearClimateFeedback
