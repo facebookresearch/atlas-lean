@@ -1,6 +1,6 @@
 # Dicyclic groups
 
-For a nonnegative integer $n$, the dicyclic family $Q(n)$ has elements of two distinct forms, $a_i$ and $xa_i$. The index $i$ ranges over integers modulo $2n$, or over all integers if $n=0$. The identity is $a_0$, and the four products are
+For a nonnegative integer $n$, the dicyclic group $Q(n)$ has elements of two distinct forms, $a_i$ and $xa_i$. The index $i$ ranges over integers modulo $2n$, or over all integers if $n=0$. The identity is $a_0$, and the four products are
 
 $$
 \begin{aligned}
@@ -15,5 +15,5 @@ The product of two elements from the second family lands in the first. Its index
 
 ## Statements
 
-- [The two families of dicyclic elements](the-two-families-of-dicyclic-elements.md) — `QuaternionGroup`.
+- [Dicyclic group](the-two-families-of-dicyclic-elements.md) — `QuaternionGroup`.
 - [The common square in the second dicyclic coset](the-common-square-in-the-second-dicyclic-coset.md)

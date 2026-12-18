@@ -10,9 +10,6 @@ The subgroups of a finite cyclic group are described by the divisors of its orde
 - [A direct product of two groups is cyclic exactly when the factors are cyclic and their orders, taken to be $0$ when infinite, are coprime](product-of-groups-is-cyclic-iff-coprime-cyclic.md)
 - [A finite subgroup of the units of an integral domain is cyclic](finite-subgroup-of-units-of-domain-is-cyclic.md)
 
-- [An exponent test for a cyclic group](an-exponent-test-for-a-cyclic-group.md)
-- [The exponent of any cyclic group](the-exponent-of-any-cyclic-group.md)
-
 ## In Mathlib
 
 - [Every cyclic group is commutative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic/Basic.lean#L58 "IsCyclic.isMulCommutative")
@@ -20,3 +17,5 @@ The subgroups of a finite cyclic group are described by the divisors of its orde
 - [Cyclic groups of the same order are isomorphic](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic.lean#L612 "mulEquivOfCyclicCardEq")
 - [A finite group with at most $n$ solutions of $x^n = 1$ for every $n \ge 1$ is cyclic](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic.lean#L144 "isCyclic_of_card_pow_eq_one_le")
 - [A group whose quotient by its centre is cyclic is commutative](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic.lean#L218 "isMulCommutative_of_isCyclic_quotient_center_self")
+- [The exponent test for cyclicity in a finite abelian group](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic.lean#L356 "IsCyclic.iff_exponent_eq_card")
+- [The exponent and natural-number cardinality of a cyclic group](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/SpecificGroups/Cyclic.lean#L341 "IsCyclic.exponent_eq_card")
