@@ -497,9 +497,9 @@ private theorem check_complete {ts : List (ℕ × ℕ)} {K : ℕ} (hw : WellForm
 /-- A task `t = delimit p ++ z` with a record `r = delimit ι ++ (delimit s ++ W)`, read with the
 bound `K` as context. -/
 private def taskOkRaw (K t r : List Bool) : Bool :=
-  decide (decodeNat [] < decodeNat (firstFrame t)) &&
-    decide (decodeNat [] < decodeNat (afterFrame t)) &&
-    !decide (decodeNat [true, true] < decodeNat (afterFrame t)) &&
+  decide (decodeNat (encodeNat 0) < decodeNat (firstFrame t)) &&
+    decide (decodeNat (encodeNat 0) < decodeNat (afterFrame t)) &&
+    !decide (decodeNat (encodeNat 3) < decodeNat (afterFrame t)) &&
     !decide (decodeNat K < decodeNat (firstFrame (afterFrame r)) + decodeNat (firstFrame t))
 
 /-- The task `t` with record `r` runs at time `u`. -/
@@ -514,10 +514,12 @@ private def pairEqRaw (k q : List Bool) : Bool :=
 
 /-- The units `c < z` of the task of index `ι` are listed in `W`. -/
 private def coversRaw (W ι z : List Bool) : Bool :=
-  (!decide (decodeNat [] < decodeNat z) || anyF pairEqRaw (delimit ι ++ []) W) &&
-    (!decide (decodeNat [true] < decodeNat z) || anyF pairEqRaw (delimit ι ++ [true]) W) &&
-    (!decide (decodeNat [false, true] < decodeNat z) ||
-      anyF pairEqRaw (delimit ι ++ [false, true]) W)
+  (!decide (decodeNat (encodeNat 0) < decodeNat z) ||
+      anyF pairEqRaw (delimit ι ++ encodeNat 0) W) &&
+    (!decide (decodeNat (encodeNat 1) < decodeNat z) ||
+      anyF pairEqRaw (delimit ι ++ encodeNat 1) W) &&
+    (!decide (decodeNat (encodeNat 2) < decodeNat z) ||
+      anyF pairEqRaw (delimit ι ++ encodeNat 2) W)
 
 /-- A task `t` with record `r`, read on the context `delimit u ++ W` of a row. -/
 private def rowStepRaw (c t r : List Bool) : Bool :=
@@ -525,7 +527,7 @@ private def rowStepRaw (c t r : List Bool) : Bool :=
 
 /-- A row: the record `r`, read on the context `delimit ts ++ recs`. -/
 private def rowOkRaw (c r : List Bool) : Bool :=
-  !frameLt [true, true] (afterFrame (afterFrame r)) &&
+  !frameLt (encodeNat 3) (afterFrame (afterFrame r)) &&
     all2 rowStepRaw (delimit (firstFrame (afterFrame r)) ++ afterFrame (afterFrame r))
       (firstFrame c) (afterFrame c)
 
@@ -547,15 +549,6 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
-private theorem dn0 : decodeNat [] = 0 := rfl
-private theorem dn1 : decodeNat [true] = 1 := rfl
-private theorem dn2 : decodeNat [false, true] = 2 := rfl
-private theorem dn3 : decodeNat [true, true] = 3 := rfl
-
 private theorem taskOkRaw_eq (Kw t r : List Bool) {task : ℕ × ℕ} {rec : Rec}
     (ht : bitDecode t = some task) (hr : bitDecode r = some rec) :
     taskOkRaw Kw t r = taskOk (decodeNat Kw) task rec := by
@@ -564,8 +557,9 @@ private theorem taskOkRaw_eq (Kw t r : List Bool) {task : ℕ × ℕ} {rec : Rec
   obtain ⟨hp, hz⟩ := decode_pair_fields ht
   obtain ⟨-, hr'⟩ := decode_pair_fields hr
   obtain ⟨hs, -⟩ := decode_pair_fields hr'
-  simp only [taskOkRaw, taskOk, decodeNat_eq_of_decode hp, decodeNat_eq_of_decode hz,
-    decodeNat_eq_of_decode hs, dn0, dn3]
+  simp only [taskOkRaw, taskOk, (Option.some.inj hp : decodeNat _ = _),
+    (Option.some.inj hz : decodeNat _ = _), (Option.some.inj hs : decodeNat _ = _),
+    decode_encodeNat]
 
 private theorem coversRaw_eq (Ww ιw zw : List Bool) {W : List (ℕ × ℕ)}
     (hW : bitDecode Ww = some W) :
@@ -576,10 +570,10 @@ private theorem coversRaw_eq (Ww ιw zw : List Bool) {W : List (ℕ × ℕ)}
     rw [listed, anyF_decode hW]
     intro q y hq
     obtain ⟨hq₁, hq₂⟩ := decode_pair_fields hq
-    simp only [pairEqRaw, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode hq₁,
-      decodeNat_eq_of_decode hq₂]
-  simp only [coversRaw, covers, hl, dn0, dn1, dn2]
-  rfl
+    simp only [pairEqRaw, firstFrame_delimit, afterFrame_delimit,
+      (Option.some.inj hq₁ : decodeNat _ = _),
+      (Option.some.inj hq₂ : decodeNat _ = _)]
+  simp only [coversRaw, covers, hl, decode_encodeNat]
 
 private theorem rowStepRaw_eq (uw Ww t r : List Bool) {W : List (ℕ × ℕ)} {task : ℕ × ℕ}
     {rec : Rec} (hW : bitDecode Ww = some W) (ht : bitDecode t = some task)
@@ -592,8 +586,9 @@ private theorem rowStepRaw_eq (uw Ww t r : List Bool) {W : List (ℕ × ℕ)} {t
   obtain ⟨hι, hr'⟩ := decode_pair_fields hr
   obtain ⟨hs, -⟩ := decode_pair_fields hr'
   simp only [rowStepRaw, firstFrame_delimit, afterFrame_delimit, coversRaw_eq _ _ _ hW,
-    runsAtRaw, runsAt, decodeNat_eq_of_decode hp, decodeNat_eq_of_decode hz,
-    decodeNat_eq_of_decode hs, decodeNat_eq_of_decode hι]
+    runsAtRaw, runsAt, (Option.some.inj hp : decodeNat _ = _),
+    (Option.some.inj hz : decodeNat _ = _), (Option.some.inj hs : decodeNat _ = _),
+    (Option.some.inj hι : decodeNat _ = _)]
 
 private theorem rowOkRaw_eq (tsw w r : List Bool) {ts : List (ℕ × ℕ)} {recs : Certificate}
     {rec : Rec} (hts : bitDecode tsw = some ts) (hw : bitDecode w = some recs)
@@ -602,10 +597,10 @@ private theorem rowOkRaw_eq (tsw w r : List Bool) {ts : List (ℕ × ℕ)} {recs
   obtain ⟨ι, st, W⟩ := rec
   obtain ⟨-, hr'⟩ := decode_pair_fields hr
   obtain ⟨hs, hW⟩ := decode_pair_fields hr'
-  simp only [rowOkRaw, rowOk, firstFrame_delimit, afterFrame_delimit, frameLt_decode hW, dn3]
+  simp only [rowOkRaw, rowOk, firstFrame_delimit, afterFrame_delimit, frameLt_decode hW,
+    decode_encodeNat]
   rw [all2_decode hts hw fun t r' task rec' ht hr'' =>
-    rowStepRaw_eq _ _ t r' hW ht hr'', decodeNat_eq_of_decode hs]
-  rfl
+    rowStepRaw_eq _ _ t r' hW ht hr'', (Option.some.inj hs : decodeNat _ = _)]
 
 private theorem ne_nil_of_decode_pair {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {b : List Bool} {a : α × β} (h : bitDecode b = some a) : b ≠ [] := by
@@ -628,7 +623,7 @@ private theorem chain_frames : ∀ (b : List Bool) (rec : Rec) (bs : List (List 
     have hne : b'.isEmpty = false := by
       simpa using ne_nil_of_decode_pair hb'
     simp only [List.cons_append, List.zip_cons_cons, List.all_cons, hne, Bool.false_or,
-      decodeNat_eq_of_decode h₁, decodeNat_eq_of_decode h₁'] at ih ⊢
+      (Option.some.inj h₁ : decodeNat _ = _), (Option.some.inj h₁' : decodeNat _ = _)] at ih ⊢
     rw [ih]
     rfl
 
@@ -659,7 +654,7 @@ private theorem checkRaw_eq {x w : List Bool} {ts : List (ℕ × ℕ)} {K : ℕ}
   obtain ⟨hts, hK⟩ := decode_pair_fields hx
   simp only [checkRaw, check]
   rw [all2_decode hts hw fun t r task rec ht hr => taskOkRaw_eq _ t r ht hr,
-    decodeNat_eq_of_decode hK, chainRaw_eq hw,
+    (Option.some.inj hK : decodeNat _ = _), chainRaw_eq hw,
     allF_decode hw fun r rec hr => rowOkRaw_eq _ w r hts hw hr]
 
 private theorem verify_of_decode {x w : List Bool} {ts : List (ℕ × ℕ)} {K : ℕ}
@@ -682,10 +677,10 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame
   have hA := polyAfterFrame
-  have h0 := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst ([] : List Bool)
-  have h1 := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true]
-  have h2 := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [false, true]
-  have h3 := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true]
+  have h0 := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst (encodeNat 0)
+  have h1 := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst (encodeNat 1)
+  have h2 := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst (encodeNat 2)
+  have h3 := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst (encodeNat 3)
   have hT := hA.comp hF
   have hR := hA.comp hA
   have hTask : IsPolyTime fun s => taskOkRaw (firstFrame s) (firstFrame (afterFrame s))
@@ -719,7 +714,8 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
         (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
     combine Bool.or (hR.comp polyIsEmpty) (polyNatLt (hT.comp hF) (hR.comp hF))
   have hChain : IsPolyTime fun s => chainRaw (W s) :=
-    combine Bool.or (hW.comp polyIsEmpty) (polyAll2 hChainP h0 hW
+    combine Bool.or (hW.comp polyIsEmpty) (polyAll2 hChainP
+      (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst ([] : List Bool)) hW
       (polyAppend (hW.comp hA) (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst
         [false])))
   exact combine Bool.and (combine Bool.and (polyAll2 hTask (hX.comp hA) (hX.comp hF) hW) hChain)
@@ -783,7 +779,7 @@ private theorem length_certificateOf_le {x : List Bool} {ts : List (ℕ × ℕ)}
   have hn : ts.length ≤ T.length := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hT
   have hKs : K.size ≤ Kw.length + 1 := by
     have := size_decodeNat_le Kw
-    rwa [decodeNat_eq_of_decode hK] at this
+    rwa [(Option.some.inj hK : decodeNat _ = _)] at this
   have hidx : ∀ k : ℕ, k < ts.length → k.size ≤ ts.length := fun k hk =>
     Nat.size_le.mpr (lt_of_lt_of_le hk (Nat.lt_two_pow_self).le)
   have hunit : ∀ u, ∀ q ∈ unitsAt ts s u, (bitEncode q).length ≤ 2 * ts.length + 3 := by
