@@ -173,8 +173,10 @@ theorem paired_fractions (m : ℕ) (hm : 0 < m) :
 /-- **Lower estimate from two sample-target guarantees.** Suppose there are $k≥2$ marked
 bidders and a common nonnegative price $p$. On every partition, the left and right targets cover
 at least the price times their respective marked counts. If receipts cover the smaller target,
-expected receipts are at least $pk(1/2-2^{-k}{k-1\choose\lfloor k/2\rfloor})$, hence at least
-$pk/4$. This is a count certificate; actual receipts can exceed the minimum.
+then, averaging uniformly over all partitions, expected receipts are at least $p$ times
+`smaller k`, the expected size of the smaller side, and $p$ times `smaller k` is at least
+$pk/4$. The closed form of `smaller k` is `exact_smaller`. This is a count certificate; actual
+receipts can exceed the minimum.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Theorem 15.6.9 and Claim 15.6.10, pp. 282–283, use the two
