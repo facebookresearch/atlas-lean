@@ -17,10 +17,10 @@ The proof iterates two steps as Regev's reduction for LWE does. The classical st
 
 ## Expansion
 
-A good expansion adds pages for:
+The remaining step is the classical reduction in Lemma 3.3 of Bruna–Regev–Song–Tang. Under the parameter assumptions above, put $q=\gamma/\beta$. Given a full-rank lattice $L\subset\mathbb R^n$, a width $r\ge 2q\eta_\varepsilon(L)$, and polynomially many independent draws from $D_{L,r_i}$ at each of polynomially many widths $r_i\ge r$ chosen by the reduction, a randomized polynomial-time algorithm with a decision $\mathrm{CLWE}_{\beta,\gamma}$ oracle solves bounded-distance decoding on the dual lattice $L^*$ at radius $\gamma/(\sqrt 2\,r)$.
 
-- the classical step: for $\beta\in(0,1)$ and $\gamma\ge2\sqrt n$ with $q=\gamma/\beta$ polynomially bounded, a probabilistic polynomial-time algorithm with a $\mathrm{CLWE}_{\beta,\gamma}$ oracle, given a lattice $L$, a parameter $r\ge2q\,\eta_\varepsilon(L)$ and polynomially many samples from $D_{L,r_i}$ for polynomially many widths $r_i\ge r$, solves $\mathrm{BDD}_{L^*,d}$ for $d=\gamma/(\sqrt2r)$ (Bruna–Regev–Song–Tang, Lemma 3.3);
-- the reduction from CLWE to hCLWE (Bruna–Regev–Song–Tang, Lemma 4.1).
+- The sample conversion in Lemma 3.5 uses the [conditional Gaussian law](discrete-gaussian-conditional-law.md) of Claim 3.6. Its $8\varepsilon$ total variation bound also requires two applications of the discrete-plus-continuous Gaussian smoothing bound (Lemma 2.7, citing Regev, Claim 3.9), one for the marginal law and one for the conditional law.
+- The decoding argument in Section 3.3 uses the oracle hidden-center solver (Lemma 3.8, citing Peikert–Regev–Stephens-Davidowitz, Proposition 4.4). Its oracle must exhibit an acceptance gap above its limiting acceptance probability, converge exponentially to that limit at the origin, and satisfy a Lipschitz bound in the log-scale parameter.
 
 ## Depends on
 
@@ -32,7 +32,10 @@ A good expansion adds pages for:
 
 ## Proof depends on
 
+
 - [Quantum step of Regev's reduction: narrower Gaussian samples from a BDD solver](../../cryptography/public-key/isogeny-and-lattice-foundations/worst-case-to-average-case-lattice-reductions/regev-quantum-step.md)
+- [Reduction from CLWE to homogeneous CLWE by rejection sampling](clwe-to-hclwe-rejection-sampling.md)
+- [Conditional law of a discrete Gaussian after Gaussian noise](discrete-gaussian-conditional-law.md)
 
 ## Sources
 
