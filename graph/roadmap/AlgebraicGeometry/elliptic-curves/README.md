@@ -17,3 +17,6 @@ Elliptic curves given by Weierstrass equations, their points over finite fields 
 - [Faltings height of elliptic curves](faltings-height-of-elliptic-curves/README.md)
 - [Sections of a Drinfeld basis are torsion](drinfeld-basis-torsion/README.md)
 - [The Igusa scheme over the rationals localized at ℓ and its integrality](igusa-scheme/README.md)
+- [Old Submodule Gamma0](../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/oldforms-and-level-raising/old-submodule-gamma0.md)
+- [New Submodule Gamma0](../../NumberTheory/modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/oldforms-and-level-raising/new-submodule-gamma0.md)
+- [Normalized newforms of weight two](weight-two-normalized-newform.md)
