@@ -30,17 +30,18 @@ private lemma uniqueCoeffs {n : ℕ} (c d : Finset (Fin n) → ZMod 2)
       exact ih S (ssubset_of_subset_of_ne (mem_powerset.mp mem) ne)
     rwa [rest,add_right_inj] at e
 
-/-- **The binary all-equal gate contains every proper monomial.**
+/-- **The polynomial over the two-element field of the equality function.**
+Let $\mathrm{Equ}_n$ be the function on $n$ bits that is one exactly when all bits are equal.
 Identify an assignment of $n$ bits with its set $A$ of true positions. The monomial indexed
 by $S$ is one precisely on assignments containing $S$. For $n>0$, every proper subset has
-coefficient one and the full-set coefficient vanishes in the unique multilinear expansion
-over the field of two elements. The largest occurring degree is $n-1$. At $n=0$ the empty
-monomial instead has coefficient one, so the all-equal test is always true.
+coefficient one and the full-set coefficient vanishes in the unique multilinear expansion of
+$\mathrm{Equ}_n$ over the field of two elements. The largest occurring degree is $n-1$. At
+$n=0$ the only monomial is the empty one, which is also the full one; its coefficient is one,
+so the test is always true.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 6.9, p. 164, which asks for the binary multilinear polynomial
-of the all-equal predicate. The exact proper-subset support, its uniqueness and the resulting
-degree, including the small dimensions, are proved here. -/
+May 2021 arXiv edition, Exercise 6.9, p. 164 (the computation asked for), with uniqueness from
+Proposition 6.18, p. 149. The support, the degree $n-1$ and the case $n=0$ are derived here. -/
 theorem all_equal_binary_expansion (n : ℕ) :
     let C := fun S : Finset (Fin n) => if n = 0 ∨ S ≠ univ then (1 : ZMod 2) else 0
     (∀ c : Finset (Fin n) → ZMod 2,
