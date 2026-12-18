@@ -6,14 +6,6 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
-# DEGREE-BOUNDED CONNECTED SUBGRAPH belongs to NP
-
-Source:
-M. R. Garey and D. S. Johnson, *Computers and Intractability: A Guide to the
-Theory of NP-Completeness*, W. H. Freeman (1979), problem [GT26]
-DEGREE-BOUNDED CONNECTED SUBGRAPH.
--/
 module
 
 public import CSLibExt.Complexity.NPComplete.DegreeBoundedConnectedSubgraphDefs
@@ -135,25 +127,31 @@ private theorem ascending_iff {α : Type} (key : α → ℕ) (l : List α) (s : 
       true_and, List.tail_cons]
     exact zip_all_iff key s a t
 
-/-- Selected edges at strictly increasing positions of `E` form a sublist of `E`. -/
-private theorem sublist_of_aligned {E : List (ℕ × ℕ)} : ∀ {J : List ℕ} {S : List (ℕ × ℕ)},
-    J.Pairwise (· < ·) → J.length = S.length → (∀ p ∈ J.zip S, E[p.1]? = some p.2) →
-      ∀ k, (∀ j ∈ J, k ≤ j) → S.Sublist (E.drop k)
-  | [], [], _, _, _, _, _ => List.nil_sublist _
-  | [], _ :: _, _, h, _, _, _ => by simp at h
-  | _ :: _, [], _, h, _, _, _ => by simp at h
-  | j :: J, e :: S, hJ, hl, hz, k, hk => by
+/-- Edges aligned with positions in `E` are the edges of `E` at those positions, read as elements
+of `Fin |E|`. -/
+private theorem exists_fin_of_aligned {E : List (ℕ × ℕ)} : ∀ {J : List ℕ} {S : List (ℕ × ℕ)},
+    J.length = S.length → (∀ p ∈ J.zip S, E[p.1]? = some p.2) →
+      ∃ is : List (Fin E.length), is.map (·.val) = J ∧ is.map (E[·]) = S
+  | [], [], _, _ => ⟨[], rfl, rfl⟩
+  | [], _ :: _, h, _ => by simp at h
+  | _ :: _, [], h, _ => by simp at h
+  | j :: J, e :: S, hl, hz => by
     have hj : E[j]? = some e := hz (j, e) (by simp)
-    have hjl : j < E.length := (List.getElem?_eq_some_iff.mp hj).1
-    have hej : E[j] = e := (List.getElem?_eq_some_iff.mp hj).2
-    have hrest : S.Sublist (E.drop (j + 1)) :=
-      sublist_of_aligned (List.pairwise_cons.mp hJ).2 (by simpa using hl)
-        (fun p hp => hz p (by simp [hp])) (j + 1)
-        (fun j' hj' => (List.pairwise_cons.mp hJ).1 j' hj')
-    have hcons : (e :: S).Sublist (E.drop j) := by
-      rw [List.drop_eq_getElem_cons hjl, hej]
-      exact hrest.cons_cons e
-    exact hcons.trans (List.drop_sublist_drop_left E (hk j (by simp)))
+    obtain ⟨hjl, hej⟩ := List.getElem?_eq_some_iff.mp hj
+    obtain ⟨is, h₁, h₂⟩ := exists_fin_of_aligned (J := J) (S := S) (by simpa using hl)
+      (fun p hp => hz p (by simp [hp]))
+    refine ⟨⟨j, hjl⟩ :: is, by simp [h₁], ?_⟩
+    rw [List.map_cons, h₂, Fin.getElem_fin, hej]
+
+/-- Selected edges at strictly increasing positions of `E` form a sublist of `E`. -/
+private theorem sublist_of_aligned {E : List (ℕ × ℕ)} {J : List ℕ} {S : List (ℕ × ℕ)}
+    (hJ : J.Pairwise (· < ·)) (hl : J.length = S.length)
+    (hz : ∀ p ∈ J.zip S, E[p.1]? = some p.2) : S.Sublist E := by
+  obtain ⟨is, h₁, h₂⟩ := exists_fin_of_aligned hl hz
+  rw [← h₂]
+  rw [← h₁] at hJ
+  have his := List.pairwise_map.mp hJ
+  exact List.map_getElem_sublist his
 
 /-- The keys of records that increase strictly below `n`, `n` records in all, are all the
 vertices below `n`. -/
@@ -251,8 +249,7 @@ private theorem check_sound {i : DegreeBoundedConnectedSubgraphInstance} {C : Ce
   obtain ⟨hRne, hRasc'⟩ := (ascending_iff _ _ _).mp hRasc
   simp only [aligned, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hal
   have hJp : J.Pairwise (· < ·) := hJasc.sublist (List.sublist_append_left _ _)
-  have hsub : S.Sublist E := by
-    simpa using sublist_of_aligned hJp hal.1 hal.2 0 (fun j _ => Nat.zero_le j)
+  have hsub : S.Sublist E := sublist_of_aligned hJp hal.1 hal.2
   have hSE : ∀ e ∈ S, e ∈ E := fun e he => hsub.subset he
   have hKS : K ≤ S.length := by
     simp only [List.length_append, List.length_singleton] at hKJ
@@ -297,7 +294,7 @@ private theorem check_sound {i : DegreeBoundedConnectedSubgraphInstance} {C : Ce
     classical
     exact degree_le v hL (fun e he hev => hcov e he (by rwa [hrv]))
 
-/-- A vertex other than `v₀` of a connected graph has a neighbour closer to `v₀`. -/
+/-- A vertex other than `v₀` of a connected graph has a neighbor closer to `v₀`. -/
 private theorem exists_parent {V : Type} {G : SimpleGraph V} (hG : G.Connected) {v₀ u : V}
     (hu : u ≠ v₀) : ∃ w, G.Adj u w ∧ G.dist v₀ w < G.dist v₀ u := by
   obtain ⟨p, hp⟩ := hG.exists_walk_length_eq_dist u v₀
@@ -311,7 +308,7 @@ private theorem exists_parent {V : Type} {G : SimpleGraph V} (hG : G.Connected) 
       _ = G.dist u v₀ := hp
 
 /-- In an edge list without repeated edges, reversed edges or loops, the edges at `u` are at most
-as many as the neighbours of `u`. -/
+as many as the neighbors of `u`. -/
 private theorem length_filter_le_degree {n : ℕ} {es : List (ℕ × ℕ)} (hnd : es.Nodup)
     (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ es) (u : Fin n)
     [Fintype ((edgeGraph n es).neighborSet u)] :
@@ -559,7 +556,8 @@ private def recOkRaw (c r : List Bool) : Bool :=
     allF coveredRaw (delimit (firstFrame r) ++ afterFrame (afterFrame (afterFrame r)))
       (firstFrame (afterFrame c))
 
-/-- The check on a raw instance `x` and a raw certificate `w`. -/
+/-- The check on a raw instance `x = delimit n ++ delimit E ++ delimit d ++ K` and a raw certificate
+`w = delimit M ++ delimit J ++ delimit S ++ R`. -/
 private def checkRaw (x w : List Bool) : Bool :=
   !decide (decodeNat (firstFrame x) < decodeNat (firstFrame (afterFrame (afterFrame x)))) &&
     !(afterFrame (afterFrame (afterFrame x))).isEmpty &&
@@ -666,10 +664,10 @@ private theorem alignRaw_eq {Er j e : List Bool} {E : List (ℕ × ℕ)} {j' : �
   · simp [hlt]
 
 private theorem recOkRaw_eq {Rr Sr D r : List Bool} {R : List Rec} {S : List (ℕ × ℕ)} {d : ℕ}
-    {rec : Rec} (hR : bitDecode Rr = some R) (hS : bitDecode Sr = some S)
-    (hD : bitDecode (α := ℕ) D = some d) (hr : bitDecode r = some rec) :
-    recOkRaw (delimit Rr ++ (delimit Sr ++ D)) r = recOk R S d rec := by
-  obtain ⟨v, k, p, L⟩ := rec
+    {t : Rec} (hR : bitDecode Rr = some R) (hS : bitDecode Sr = some S)
+    (hD : bitDecode (α := ℕ) D = some d) (hr : bitDecode r = some t) :
+    recOkRaw (delimit Rr ++ (delimit Sr ++ D)) r = recOk R S d t := by
+  obtain ⟨v, k, p, L⟩ := t
   obtain ⟨hv, hr₁⟩ := decode_pair_fields hr
   obtain ⟨hk, hr₂⟩ := decode_pair_fields hr₁
   obtain ⟨hp, hL⟩ := decode_pair_fields hr₂
@@ -693,8 +691,8 @@ private theorem recOkRaw_eq {Rr Sr D r : List Bool} {R : List Rec} {S : List (�
     obtain ⟨he₁, he₂⟩ := decode_pair_fields (a := e'.1) (b := e'.2) he
     simp only [joinsRaw, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode he₁,
       decodeNat_eq_of_decode he₂, decodeNat_eq_of_decode hv, decodeNat_eq_of_decode hp]
-  · intro r' rec' hr'
-    obtain ⟨v', k', p', L'⟩ := rec'
+  · intro r' t' hr'
+    obtain ⟨v', k', p', L'⟩ := t'
     obtain ⟨hv', hr'₁⟩ := decode_pair_fields hr'
     obtain ⟨hk', -⟩ := decode_pair_fields hr'₁
     simp only [lowerRaw, firstFrame_delimit, afterFrame_delimit, decodeNat_eq_of_decode hv',
@@ -712,8 +710,8 @@ private theorem checkRaw_eq {x w : List Bool} {i : DegreeBoundedConnectedSubgrap
   obtain ⟨hM, hw₁⟩ := decode_pair_fields hw
   obtain ⟨hJ, hw₂⟩ := decode_pair_fields hw₁
   obtain ⟨hS, hR⟩ := decode_pair_fields hw₂
-  have hsent : bitDecode (α := Rec) (delimit (firstFrame x) ++ (delimit [] ++ (delimit [] ++ [])))
-      = some (n, 0, 0, []) :=
+  have hsent : bitDecode (α := Rec)
+      (delimit (firstFrame x) ++ (delimit [] ++ (delimit [] ++ []))) = some (n, 0, 0, []) :=
     decode_pack hN (decode_pack rfl (decode_pack rfl rfl))
   simp only [checkRaw, check, isEmpty_eq, decodeNat_eq_of_decode hN, decodeNat_eq_of_decode hD,
     decodeNat_eq_of_decode hK, ltRaw_decode hJ hM, frameLt_decode (decode_snoc hJ hM),
@@ -724,7 +722,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : DegreeBoundedConnectedSubgrap
       (fun r r' a b hr hr' => by
         simp [keyLtRaw, decodeNat_eq_of_decode (decode_pair_fields (a := a.1) (b := a.2) hr).1,
           decodeNat_eq_of_decode (decode_pair_fields (a := b.1) (b := b.2) hr').1]),
-    allF_decode hR (fun r rec hr => recOkRaw_eq hR hS hD hr)]
+    allF_decode hR (fun r t hr => recOkRaw_eq hR hS hD hr)]
   rfl
 
 /-- On a decoded instance, the GRAPH COLORING check reads the instance `(n, E, n)` with the edge
