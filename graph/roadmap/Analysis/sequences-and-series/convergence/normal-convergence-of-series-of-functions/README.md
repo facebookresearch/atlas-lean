@@ -20,3 +20,8 @@
 - [Derivative series of a locally normally convergent holomorphic series](deriv.md)
 - [Local normal convergence implies locally uniform convergence](tendsto-locally-uniformly-on-tsum-nat.md)
 - [Termwise differentiation of locally normally convergent holomorphic series](has-deriv-at-tsum.md)
+
+## Uniform convergence of products
+
+- [Uniform convergence tests for products of complex-valued functions](uniform-convergence-tests-for-complex-products.md)
+- [Uniform limit of a uniformly absolutely convergent complex product](uniform-limit-of-an-absolutely-convergent-complex-product.md)

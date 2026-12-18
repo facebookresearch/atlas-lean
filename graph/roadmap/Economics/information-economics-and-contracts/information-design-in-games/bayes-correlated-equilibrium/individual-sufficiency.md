@@ -8,7 +8,9 @@ $$
 
 does not depend on $(t_{-i}, \theta)$ whenever the denominator is nonzero.
 
-Equivalently, each player's signal in $S'$ is a garbling of her own signal in $S$ that carries no further information about the state or about the others' signals. With one player this is Blackwell's sufficiency order on experiments.
+## Remarks
+
+The source's claims beyond the statement above. Bergemann and Morris note that, with a single player, individual sufficiency reduces to Blackwell's sufficiency order on experiments, and that in the combined structure each player's signal in $S'$ tells her nothing about the state or about the others' signals in $S$ beyond what her own signal in $S$ tells her; their footnote 6 points to an earlier paper of theirs for an equivalent form in terms of Markov kernels (discussion after Definition 6, p. 497).
 
 ## Depends on
 
