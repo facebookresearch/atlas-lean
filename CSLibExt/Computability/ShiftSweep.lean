@@ -151,8 +151,9 @@ theorem shift_spec {k A} (blank : A) (w : Window k A) (write : Column k A)
 Given an initial control state and packed work window, read the pivot column, use the provided
 table to choose a next state, writes and independent directions, then apply the sweeps. A
 missing transition stops immediately; zero fuel performs no inspection. Return the state,
-window and cumulative number of scratch column writes. The sequential control table has
-finite domain whenever its state set and the fixed track alphabet are finite.
+window and cumulative number of column emissions: for each active step, the columns emitted by
+the two side scans plus one for the new pivot, with copy-back not counted. The sequential
+control table has finite domain whenever its state set and the fixed track alphabet are finite.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §1.A, Figure 1.9, p. 36,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -200,10 +201,10 @@ Here the source machine is interpreted by indexing each tape relative to its own
 /-- **The packed simulator preserves entire runs, with quadratic worst-case sweep volume.**
 For every finite budget $T$, blank symbol, transition table, starting state and packed window
 of width $W$ (including the pivot), the simulator returns the same state, center and infinite
-relative tapes as the independent machine. It writes at most $T(W+T+1)$ scratch columns: each
-active round writes a row two columns longer. This is a column-volume bound for the simple
-unbuffered method, not the faster amortized universal simulation or a bit-time bound with an
-unbounded number of tracks.
+relative tapes as the independent machine. It emits at most $T(W+T+1)$ columns, counting for
+each active step the columns emitted by the two side scans and one new pivot, and not counting
+copy-back. This is a column-volume bound for the simple unbuffered method, not the faster
+amortized universal simulation or a bit-time bound with an unbounded number of tracks.
 
 Source: Figure 1.9 and discussion of the cost of shifting entire tracks in Arora–Barak, joint
 8 January 2007 draft, §1.A, p. 36, <https://theory.cs.princeton.edu/complexity/book.pdf>.
