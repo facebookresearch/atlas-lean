@@ -402,12 +402,28 @@ def library_decls(src: str, modules: list[str]) -> list[dict]:
     return out
 
 
-def atlas_sources(root: str, libs: Iterable[str]) -> dict[str, dict]:
-    """Atlas-Lean declarations by name, from the vendored sources (the files of each library)."""
+def atlas_libraries(root: str) -> dict[str, str]:
+    """Atlas-Lean's libraries, in lakefile.toml's order, each with the folder of its modules relative to `root`: the
+    library's `srcDir` (library, or library/tests for a test library) followed by its name."""
+    with open(os.path.join(root, "lakefile.toml")) as f:
+        text = f.read()
+    libs = {}
+    for table in re.split(r"^\[\[lean_lib\]\]\s*$", text, flags=re.M)[1:]:
+        body = re.split(r"^\[", table, maxsplit=1, flags=re.M)[0]
+        name = re.search(r'^name\s*=\s*"(\w+)"', body, re.M)
+        src = re.search(r'^srcDir\s*=\s*"([^"]*)"', body, re.M)
+        if name:
+            libs[name.group(1)] = os.path.normpath(os.path.join(src.group(1) if src else ".", name.group(1)))
+    return libs
+
+
+def atlas_sources(root: str, folders: Iterable[str]) -> dict[str, dict]:
+    """Atlas-Lean declarations by name, from the vendored sources (the files of each library's folder, relative to
+    `root`: atlas_libraries)."""
     by_name = {}
     rels = []
-    for lib in libs:
-        for dirpath, dirnames, filenames in os.walk(os.path.join(root, lib)):
+    for folder in folders:
+        for dirpath, dirnames, filenames in os.walk(os.path.join(root, folder)):
             dirnames.sort()
             rels += [
                 os.path.relpath(os.path.join(dirpath, f), root)
@@ -706,9 +722,7 @@ def main() -> None:
             raise SystemExit(f"the inputs are from different commits: {commits}")
 
     atlas_root = lib["atlas"][2]
-    with open(os.path.join(atlas_root, "lakefile.toml")) as f:
-        atlas_libs = re.findall(r'\[\[lean_lib\]\]\s*name = "(\w+)"', f.read())
-    atlas_libs = [lib for lib in atlas_libs if not lib.endswith("Test")]
+    atlas_libs = [folder for name, folder in atlas_libraries(atlas_root).items() if not name.endswith("Test")]
 
     graph = Graph(graph_dir)
     goal_list = goals(graph)
