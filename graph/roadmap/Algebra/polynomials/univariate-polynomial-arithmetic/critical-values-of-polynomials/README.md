@@ -7,6 +7,10 @@
 - [A dual mean value bound for polynomials](dual-mean-value-bound/README.md)
 - [Translates by non-critical values are separable](separable-sub-c-of-forall-eval-derivativ.md)
 
+## Fixed critical points
+
+- [Indecomposability of conservative complex polynomials](indecomposability-of-conservative-polynomials.md)
+
 ## Values of irreducible factors on a critical orbit
 
 - [Square values of factors after two quadratic iterates](factor-values-after-two-quadratic-iterations.md)
