@@ -35,7 +35,7 @@ the right side is $0$ at $T = 0$.
 ## References
 
 * [M. Valko, R. Munos, B. Kveton and T. Kocák, *Spectral Bandits for Smooth Graph Functions*
-  (§4.1, Definition 1, p. 4; Algorithm 1, p. 5)][spectral2014valko]
+  (§4.1, Definition 1, PDF p. 3; Algorithm 1, PDF p. 4)][spectral2014valko]
 -/
 
 @[expose] public section
@@ -58,8 +58,8 @@ and $0$ if no $d$ satisfies this. The right side is read with $x / 0 = 0$, $\log
 $\log x = \log \lvert x \rvert$ for $x < 0$; in particular it is $0$ when $T = 0$.
 
 Source: [M. Valko, R. Munos, B. Kveton and T. Kocák, *Spectral Bandits for Smooth Graph Functions*
-(§4.1, Definition 1, p. 4; Algorithm 1, p. 5)][spectral2014valko], for a number $T \ge 1$ of
-rounds and $0 < \lambda_1 \le \dots \le \lambda_N$. The definition here assumes neither the
+(§4.1, Definition 1, PDF p. 3; Algorithm 1, PDF p. 4)][spectral2014valko], for a number $T \ge 1$
+of rounds and $0 < \lambda_1 \le \dots \le \lambda_N$. The definition here assumes neither the
 order, nor the signs, nor $T \ge 1$. -/
 noncomputable def effectiveDimension [NeZero N] (lam : Fin N → ℝ) (T : ℕ) : ℕ :=
   -- The index `j` stands for `d = j + 1`, and `lam j` for `λ_{j+1}`.
@@ -97,7 +97,10 @@ private theorem div_log_one_add_div_mono {lam t T : ℝ} (hlam : 0 < lam) (ht : 
 
 /-- **The effective dimension is at most the number of entries.** Let $N \ge 1$, let
 $\lambda_1, \dots, \lambda_N$ be real numbers and let $T \ge 0$ be an integer. The effective
-dimension for the horizon $T$ is at most $N$. -/
+dimension for the horizon $T$ is the largest $d \in \{1, \dots, N\}$ with
+$(d - 1)\lambda_d \le T / \log(1 + T/\lambda_1)$, and $0$ if there is none; the right side is read
+with $x / 0 = 0$, $\log 0 = 0$ and $\log x = \log \lvert x \rvert$ for $x < 0$, so that it is $0$
+when $T = 0$. The effective dimension is at most $N$. -/
 theorem effectiveDimension_le [NeZero N] (lam : Fin N → ℝ) (T : ℕ) :
     effectiveDimension lam T ≤ N :=
   Finset.sup_le fun j _ ↦ j.isLt
@@ -109,10 +112,13 @@ theorem le_effectiveDimension [NeZero N] {lam : Fin N → ℝ} {T : ℕ} {j : Fi
   le_sup (f := fun j : Fin N ↦ j.val + 1) (mem_filter.2 ⟨mem_univ j, hj⟩)
 
 /-- **Indices above the effective dimension fail its inequality.** Let $N \ge 1$, let
-$\lambda_1, \dots, \lambda_N$ be real numbers and let $T \ge 0$ be an integer. Every
-$d \in \{1, \dots, N\}$ larger than the effective dimension for the horizon $T$ has
-$(d - 1)\lambda_d > T / \log(1 + T/\lambda_1)$. The right side is read with $x / 0 = 0$,
-$\log 0 = 0$ and $\log x = \log \lvert x \rvert$ for $x < 0$; it is $0$ when $T = 0$. -/
+$\lambda_1, \dots, \lambda_N$ be real numbers and let $T \ge 0$ be an integer. The effective
+dimension for the horizon $T$ is the largest $d \in \{1, \dots, N\}$ with
+$(d - 1)\lambda_d \le T / \log(1 + T/\lambda_1)$, and $0$ if there is none; the right side is read
+with $x / 0 = 0$, $\log 0 = 0$ and $\log x = \log \lvert x \rvert$ for $x < 0$, so that it is $0$
+when $T = 0$. Every $d \in \{1, \dots, N\}$ larger than the effective dimension has
+$(d - 1)\lambda_d > T / \log(1 + T/\lambda_1)$; when no index satisfies the inequality, this holds
+for every $d \in \{1, \dots, N\}$. -/
 theorem lt_of_effectiveDimension_le [NeZero N] {lam : Fin N → ℝ} {T : ℕ} {j : Fin N}
     (hj : effectiveDimension lam T ≤ j.val) : (T : ℝ) / log (1 + T / lam 0) < j * lam j := by
   by_contra h
@@ -132,7 +138,9 @@ theorem exists_effectiveDimension_eq [NeZero N] {lam : Fin N → ℝ} (hpos : 0 
 
 /-- **The effective dimension is at least one.** Let $N \ge 1$, let $\lambda_1, \dots, \lambda_N$
 be real numbers with $\lambda_1 > 0$ and let $T \ge 0$ be an integer. The effective dimension for
-the horizon $T$ is at least $1$. -/
+the horizon $T$ is the largest $d \in \{1, \dots, N\}$ with
+$(d - 1)\lambda_d \le T / \log(1 + T/\lambda_1)$, and $0$ if there is none; the right side is $0$
+when $T = 0$, as $x / 0 = 0$. The effective dimension is at least $1$. -/
 theorem one_le_effectiveDimension [NeZero N] {lam : Fin N → ℝ} (hpos : 0 < lam 0) (T : ℕ) :
     1 ≤ effectiveDimension lam T := by
   obtain ⟨j, hj, -⟩ := exists_effectiveDimension_eq hpos T
@@ -140,18 +148,22 @@ theorem one_le_effectiveDimension [NeZero N] {lam : Fin N → ℝ} (hpos : 0 < l
 
 /-- **The effective dimension is the largest index satisfying its inequality.** Let $N \ge 1$, let
 $\lambda_1, \dots, \lambda_N$ be real numbers with $\lambda_1 > 0$ and let $T \ge 0$ be an integer.
-Among the $d \in \{1, \dots, N\}$ with $(d - 1)\lambda_d \le T / \log(1 + T/\lambda_1)$, the
-effective dimension for the horizon $T$ is the largest. The right side is $0$ when $T = 0$. -/
+The effective dimension for the horizon $T$ is the largest $d \in \{1, \dots, N\}$ with
+$(d - 1)\lambda_d \le T / \log(1 + T/\lambda_1)$, and $0$ if there is none; the right side is $0$
+when $T = 0$, as $x / 0 = 0$. The effective dimension lies in $\{1, \dots, N\}$ and satisfies the
+inequality, and every $d \in \{1, \dots, N\}$ that satisfies it is at most the effective
+dimension: it is the greatest element of the set of such $d$. -/
 theorem isGreatest_effectiveDimension [NeZero N] {lam : Fin N → ℝ} (hpos : 0 < lam 0) (T : ℕ) :
     IsGreatest {d | ∃ j : Fin N, j.val + 1 = d ∧ (j : ℝ) * lam j ≤ T / log (1 + T / lam 0)}
       (effectiveDimension lam T) :=
   ⟨exists_effectiveDimension_eq hpos T, fun _ ⟨_, hd, hj⟩ ↦ hd ▸ le_effectiveDimension hj⟩
 
 /-- **The indices satisfying the inequality under an ordered spectrum.** Let $N \ge 1$, let
-$0 < \lambda_1 \le \dots \le \lambda_N$ and let $T \ge 0$ be an integer, with effective dimension
-$d$ for the horizon $T$. Then an index $d' \in \{1, \dots, N\}$ satisfies
-$(d' - 1)\lambda_{d'} \le T / \log(1 + T/\lambda_1)$ if and only if $d' \le d$. The right side is
-$0$ when $T = 0$. -/
+$0 < \lambda_1 \le \dots \le \lambda_N$ and let $T \ge 0$ be an integer. The effective dimension
+$d$ for the horizon $T$ is the largest $k \in \{1, \dots, N\}$ with
+$(k - 1)\lambda_k \le T / \log(1 + T/\lambda_1)$, and $0$ if there is none; the right side is $0$
+when $T = 0$, as $x / 0 = 0$. Then an index $d' \in \{1, \dots, N\}$ satisfies
+$(d' - 1)\lambda_{d'} \le T / \log(1 + T/\lambda_1)$ if and only if $d' \le d$. -/
 theorem mul_le_iff_lt_effectiveDimension [NeZero N] {lam : Fin N → ℝ} (hpos : 0 < lam 0)
     (hmono : Monotone lam) {T : ℕ} (j : Fin N) :
     (j : ℝ) * lam j ≤ T / log (1 + T / lam 0) ↔ j.val < effectiveDimension lam T := by
@@ -165,8 +177,11 @@ theorem mul_le_iff_lt_effectiveDimension [NeZero N] {lam : Fin N → ℝ} (hpos 
     _ ≤ _ := hkle
 
 /-- **The effective dimension is nondecreasing in the horizon.** Let $N \ge 1$ and let
-$\lambda_1, \dots, \lambda_N$ be real numbers with $\lambda_1 > 0$. If $t \le T$ are nonnegative
-integers, the effective dimension for the horizon $t$ is at most the one for the horizon $T$. -/
+$\lambda_1, \dots, \lambda_N$ be real numbers with $\lambda_1 > 0$. For an integer $t \ge 0$, the
+effective dimension for the horizon $t$ is the largest $d \in \{1, \dots, N\}$ with
+$(d - 1)\lambda_d \le t / \log(1 + t/\lambda_1)$, and $0$ if there is none; the right side is $0$
+when $t = 0$, as $x / 0 = 0$. If $t \le T$ are nonnegative integers, the effective dimension for the
+horizon $t$ is at most the one for the horizon $T$. -/
 theorem effectiveDimension_mono [NeZero N] {lam : Fin N → ℝ} (hpos : 0 < lam 0) :
     Monotone (effectiveDimension lam) := fun t T htT ↦
   Finset.sup_le fun j hj ↦ le_effectiveDimension ((mem_filter.1 hj).2.trans
