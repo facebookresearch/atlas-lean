@@ -23,6 +23,7 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 - [Binding thresholds for a planar rank-one attraction](binding-thresholds-for-a-planar-rank-one-attraction.md)
 - [Radial Green kernel of the free resolvent](radial-green-kernel-of-the-free-resolvent.md)
 - [Hankel kernel for functions of the free Laplacian](hankel-kernel-for-functions-of-the-free-laplacian.md)
+- [Boundary-value limit of the radial free Green kernel](bessel-green-kernel-boundary-limit.md)
 - [Absolutely continuous spectrum of the free Laplacian](absolutely-continuous-spectrum-of-the-free-laplacian.md)
 - [Decay of the absolutely continuous part of unitary evolution under bounded relatively compact observations](decay-under-relatively-compact-observations.md)
 - [Asymptotics of the modified Bessel kernel](modified-bessel-k-asymptotics-and-continuation.md)
