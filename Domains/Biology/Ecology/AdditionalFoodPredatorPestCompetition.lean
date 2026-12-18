@@ -519,12 +519,11 @@ theorem pestNullcline_pos {x : ℝ} (hx : 0 < x) (hxγ : x < p.γ) : 0 < p.pestN
   exact mul_pos this (by linarith)
 
 -- For `x, y > 0`, `(x, y)` is a zero of the field exactly when `x < γ`, `y = f(x)` and `P(x) = 0`.
-theorem field_eq_zero_iff (hξ : 0 < p.ξ) {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+theorem field_eq_zero_iff {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     p.field (x, y) = 0 ↔ x < p.γ ∧ y = p.pestNullcline x ∧ p.cubic.eval x = 0 := by
   have hD := p.toParams.one_le_one_add_mul
   have hDx : 0 < 1 + p.α * p.ξ + x := by linarith
   have hγ := p.γ_pos
-  have hcξ : 0 < p.c * p.ξ := mul_pos p.c_pos hξ
   have hDx0 : 1 + p.α * p.ξ + x ≠ 0 := hDx.ne'
   have e1 : (p.field (x, y)).1 = x * (p.pestNullcline x - y) / (1 + p.α * p.ξ + x) := by
     rw [field_fst]
@@ -562,18 +561,18 @@ theorem field_eq_zero_iff (hξ : 0 < p.ξ) {x y : ℝ} (hx : 0 < x) (hy : 0 < y)
     constructor <;> linarith
 
 -- The interior equilibria are the points `(x, f(x))` with `x` a root of the cubic in `(0, γ)`.
-theorem interiorEquilibria_eq (hξ : 0 < p.ξ) :
+theorem interiorEquilibria_eq :
     {z : ℝ × ℝ | 0 < z.1 ∧ 0 < z.2 ∧ p.field z = 0} =
       (fun x => (x, p.pestNullcline x)) '' {x | 0 < x ∧ x < p.γ ∧ p.cubic.eval x = 0} := by
   ext ⟨x, y⟩
   simp only [mem_ofPred_eq, mem_image, Prod.mk.injEq]
   constructor
   · rintro ⟨hx, hy, h⟩
-    obtain ⟨hxγ, hyf, hP⟩ := (p.field_eq_zero_iff hξ hx hy).1 h
+    obtain ⟨hxγ, hyf, hP⟩ := (p.field_eq_zero_iff hx hy).1 h
     exact ⟨x, ⟨hx, hxγ, hP⟩, rfl, hyf.symm⟩
   · rintro ⟨x', ⟨hx, hxγ, hP⟩, rfl, rfl⟩
     have hy := p.pestNullcline_pos hx hxγ
-    exact ⟨hx, hy, (p.field_eq_zero_iff hξ hx hy).2 ⟨hxγ, rfl, hP⟩⟩
+    exact ⟨hx, hy, (p.field_eq_zero_iff hx hy).2 ⟨hxγ, rfl, hP⟩⟩
 
 theorem eval_cubic_zero (hξ : 0 < p.ξ) :
     p.cubic.eval 0 = p.γ * p.ξ * (1 + p.α * p.ξ) ^ 2 * (p.c - p.c₃) := by
@@ -629,7 +628,7 @@ theorem ncard_interiorEquilibria_eq_two (hξ : 0 < p.ξ) (hv : 0 < (p.β - p.δ 
     ext x
     simp only [mem_ofPred_eq, mem_insert_iff, mem_singleton_iff]
     exact hroots x
-  rw [p.interiorEquilibria_eq hξ,
+  rw [p.interiorEquilibria_eq,
     Set.ncard_image_of_injective _ (fun x y h => (Prod.mk.inj h).1), hset,
     Set.ncard_pair hlt.ne]
 
@@ -777,7 +776,7 @@ theorem eval_cubic_neg (hξ : 0 < p.ξ) (hξD : p.ξ < 1 + p.α * p.ξ) (hc : p.
 theorem interiorEquilibria_eq_empty (hξ : 0 < p.ξ) (hξD : p.ξ < 1 + p.α * p.ξ) (hc : p.c < p.c₃)
     (hγc : p.γ ≤ 1 + p.α * p.ξ ∨ p.c < p.slopeBound) :
     {z : ℝ × ℝ | 0 < z.1 ∧ 0 < z.2 ∧ p.field z = 0} = ∅ := by
-  rw [p.interiorEquilibria_eq hξ, Set.image_eq_empty]
+  rw [p.interiorEquilibria_eq, Set.image_eq_empty]
   ext x
   simp only [mem_ofPred_eq, mem_empty_iff_false, iff_false, not_and]
   intro hx hxγ hP
@@ -977,7 +976,7 @@ theorem competition_thresholds :
     have hpos := p.pestFreeDensity_pos hξ hv
     exact ⟨hpos, p.field_pestFree hξ, p.pestFree_linearization hξ,
       p.one_sub_pestFreeDensity_div_neg_iff hξ, p.one_sub_pestFreeDensity_div_pos_iff hξ,
-      by have := mul_pos (mul_pos p.c_pos hξ) hpos; linarith, p.interiorEquilibria_eq hξ⟩
+      by have := mul_pos (mul_pos p.c_pos hξ) hpos; linarith, p.interiorEquilibria_eq⟩
   · obtain ⟨hξ, hv, -, hβδ⟩ := p.standing_consequences hα hβ hξ₁ hξ₂
     exact p.card_roots_cubic hξ hv hβδ hc
   · obtain ⟨hξ, hv, -, -⟩ := p.standing_consequences hα hβ hξ₁ hξ₂
