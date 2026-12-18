@@ -11,6 +11,9 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Domains.Economics.Consumer.ExpenditureDuality
 public import Domains.Economics.Producer.CobbDouglasCost
+import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 /-!
 # The nested CES production network economy
@@ -36,11 +39,10 @@ The material aggregate of unit `i` is `materials (σ i) (A i)`. For `σᵢ ≠ 1
 aggregate `(∑ⱼ Aᵢⱼ^(1/σᵢ) Xᵢⱼ^((σᵢ-1)/σᵢ))^(σᵢ/(σᵢ-1))`; for `σᵢ < 1` it is `0` when some good `j`
 with `Aᵢⱼ > 0` is not used, the value of the formula with `0^((σᵢ-1)/σᵢ) = +∞`, which the real power
 `0 ^ t = 0` would not give. For `σᵢ = 1` it is the Cobb–Douglas aggregate
-`∏ⱼ (Xᵢⱼ / Aᵢⱼ)^Aᵢⱼ` over the goods with `Aᵢⱼ > 0`, the limit of the CES aggregate as `σᵢ → 1`
-(in Lean a factor with `Aᵢⱼ = 0` is `(Xᵢⱼ / 0)^0 = 1`); with this normalization, unit costs at
-`σᵢ = 1` are the limits of those at `σᵢ ≠ 1`, as in the source's price recursion. Output is
-`ζ Zᵢ Lᵢ^(1-α) Mᵢ^α`: for nonnegative inputs, `Mᵢ^α` is the CES sum to the power
-`ασᵢ/(σᵢ-1)` of the source's formula.
+`∏ⱼ (Xᵢⱼ / Aᵢⱼ)^Aᵢⱼ` over the goods with `Aᵢⱼ > 0` (in Lean a factor with `Aᵢⱼ = 0` is
+`(Xᵢⱼ / 0)^0 = 1`), the limit of the CES aggregate of positive inputs as `σᵢ → 1`
+(`tendsto_materials`). Output is `ζ Zᵢ Lᵢ^(1-α) Mᵢ^α`: for nonnegative inputs, `Mᵢ^α` is the CES
+sum to the power `ασᵢ/(σᵢ-1)` of the source's formula.
 
 The technologies have constant returns to scale (`Economy.output_smul`), so a profit-maximizing
 plan earns zero profit (`Economy.profit_eq_zero_of_isProfitMaximizing`). The consumer's income is
@@ -105,6 +107,78 @@ theorem materials_smul {ι : Type*} [Fintype ι] {σ : ℝ} (hσ : 0 < σ) {a x 
         ← mul_sum, Real.mul_rpow (Real.rpow_nonneg ht.le _) hS, ← Real.rpow_mul ht.le, hρ,
         Real.rpow_one]
 
+open Filter Topology in
+-- As `σ → 1`, the CES aggregate of positive inputs tends to the Cobb–Douglas aggregate, the
+-- material aggregate at `σ = 1`.
+theorem tendsto_materials {ι : Type*} [Fintype ι] {a x : ι → ℝ} (ha : ∀ j, 0 ≤ a j)
+    (hsum : ∑ j, a j = 1) (hx : ∀ j, 0 < x j) :
+    Tendsto (fun σ => materials σ a x) (𝓝[≠] 1) (𝓝 (materials 1 a x)) := by
+  -- The CES sum as a function of `ρ = (σ - 1)/σ`, and its derivative at `0`.
+  set g : ℝ → ℝ := fun ρ => ∑ j, a j * Real.exp (ρ * Real.log (x j / a j)) with hg
+  set d : ℝ := ∑ j, a j * Real.log (x j / a j) with hd
+  have hg0 : g 0 = 1 := by simp [hg, hsum]
+  have hgd : HasDerivAt g d 0 := by
+    have h := HasDerivAt.fun_sum (u := Finset.univ) fun j _ =>
+      (((hasDerivAt_id (0 : ℝ)).mul_const (Real.log (x j / a j))).exp).const_mul (a j)
+    convert h using 1
+    · funext ρ
+      simp [hg]
+    · simp [hd]
+  have hgpos : ∀ ρ, 0 < g ρ := by
+    intro ρ
+    obtain ⟨j, hj⟩ : ∃ j, 0 < a j := by
+      by_contra h
+      push Not at h
+      have : ∑ j, a j ≤ 0 := Finset.sum_nonpos fun j _ => h j
+      linarith
+    exact lt_of_lt_of_le (mul_pos hj (Real.exp_pos _)) (Finset.single_le_sum
+      (fun k _ => mul_nonneg (ha k) (Real.exp_pos _).le) (Finset.mem_univ j))
+  have hslope : Tendsto (fun ρ => Real.log (g ρ) / ρ) (𝓝[≠] 0) (𝓝 d) := by
+    have h := (hgd.log (by rw [hg0]; exact one_ne_zero)).tendsto_slope_zero
+    simp only [hg0, div_one, zero_add, Real.log_one, sub_zero, smul_eq_mul] at h
+    refine h.congr fun ρ => ?_
+    rw [div_eq_inv_mul]
+  have hρ : Tendsto (fun σ : ℝ => (σ - 1) / σ) (𝓝[≠] 1) (𝓝[≠] 0) := by
+    refine tendsto_nhdsWithin_of_tendsto_nhds_of_eventually_within _ ?_ ?_
+    · have h : Tendsto (fun σ : ℝ => (σ - 1) / σ) (𝓝 1) (𝓝 ((1 - 1) / 1)) :=
+        ((continuous_id.sub continuous_const).tendsto 1).div (continuous_id.tendsto 1)
+          one_ne_zero
+      simpa using h.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin, (lt_mem_nhds one_pos).filter_mono nhdsWithin_le_nhds]
+        with σ hσ1 hσ0
+      exact div_ne_zero (sub_ne_zero.2 hσ1) hσ0.ne'
+  have hlim := (Real.continuous_exp.tendsto d).comp (hslope.comp hρ)
+  have hCD : materials 1 a x = Real.exp d := by
+    simp only [materials, ↓reduceIte]
+    rw [hd, Real.exp_sum]
+    refine Finset.prod_congr rfl fun j _ => ?_
+    rcases (ha j).lt_or_eq with hj | hj
+    · rw [Real.rpow_def_of_pos (div_pos (hx j) hj), mul_comm]
+    · simp [← hj]
+  rw [hCD]
+  refine hlim.congr' ?_
+  filter_upwards [self_mem_nhdsWithin, (lt_mem_nhds one_pos).filter_mono nhdsWithin_le_nhds]
+    with σ hσ1 hσ0
+  have hσ1' : σ - 1 ≠ 0 := sub_ne_zero.2 hσ1
+  have hterm : ∀ j, a j ^ (1 / σ) * x j ^ ((σ - 1) / σ) =
+      a j * Real.exp ((σ - 1) / σ * Real.log (x j / a j)) := by
+    intro j
+    rcases (ha j).lt_or_eq with hj | hj
+    · rw [Real.rpow_def_of_pos hj, Real.rpow_def_of_pos (hx j), ← Real.exp_add,
+        Real.log_div (hx j).ne' hj.ne', show a j * Real.exp ((σ - 1) / σ *
+          (Real.log (x j) - Real.log (a j))) = Real.exp (Real.log (a j) + (σ - 1) / σ *
+          (Real.log (x j) - Real.log (a j))) by rw [Real.exp_add, Real.exp_log hj]]
+      congr 1
+      field_simp
+      ring
+    · rw [← hj, Real.zero_rpow (one_div_ne_zero hσ0.ne'), zero_mul, zero_mul]
+  have hσne : σ ≠ 1 := hσ1
+  have hnot : ¬(σ < 1 ∧ ∃ j, 0 < a j ∧ x j = 0) := fun ⟨_, j, _, hj⟩ => (hx j).ne' hj
+  simp only [Function.comp_apply, materials, hσne, hnot, ↓reduceIte, hterm]
+  rw [Real.rpow_def_of_pos (hgpos _)]
+  congr 1
+  field_simp
+
 -- A nested CES production network economy with its units indexed by `ι`. Its competitive
 -- equilibria are `Economy.IsCompetitiveEquilibrium`, whose docstring describes its data.
 structure Economy (ι : Type*) [Fintype ι] where
@@ -148,19 +222,22 @@ def IsProfitMaximizing (P : ι → ℝ) (W : ℝ) (i : ι) (l : ℝ) (x : ι →
 noncomputable def utility (C : ι → ℝ) : ℝ :=
   MathlibExt.Economics.Producer.cobbDouglas 1 E.β C
 
-/-- **Nested CES production network economy.** There are finitely many production units, each
-producing a distinct good. Unit $i$ produces
-$$Y_i = \zeta\, Z_i\, L_i^{1-\alpha} \Bigl(\sum_j A_{i,j}^{1/\sigma_i}
-X_{i,j}^{(\sigma_i - 1)/\sigma_i}\Bigr)^{\alpha\sigma_i/(\sigma_i - 1)}, \qquad
+/-- **Nested CES production network economy.** There are $N$ production units, indexed by a
+finite type, each producing a distinct good. Unit $i$ produces
+$$Y_i = \zeta\, Z_i\, L_i^{1-\alpha} M_i^{\alpha}, \qquad
+M_i = \Bigl(\sum_j A_{i,j}^{1/\sigma_i}
+X_{i,j}^{(\sigma_i - 1)/\sigma_i}\Bigr)^{\sigma_i/(\sigma_i - 1)}, \qquad
 \zeta = (1 - \alpha)^{-(1-\alpha)} \alpha^{-\alpha},$$
+so that $Y_i = \zeta Z_i L_i^{1-\alpha} \bigl(\sum_j A_{i,j}^{1/\sigma_i}
+X_{i,j}^{(\sigma_i - 1)/\sigma_i}\bigr)^{\alpha\sigma_i/(\sigma_i - 1)}$ for $\sigma_i \ne 1$,
 from labor $L_i \ge 0$ and quantities $X_{i,j} \ge 0$ of the goods $j$, where $Z_i > 0$ is its
 productivity, $A_{i,j} \ge 0$ with $\sum_j A_{i,j} = 1$, $0 < 1 - \alpha \le 1$ is the labor share
-and $\sigma_i > 0$ is the elasticity of substitution among material inputs. For $\sigma_i < 1$, a
-unit that uses none of a good $j$ with $A_{i,j} > 0$ produces nothing. For $\sigma_i = 1$ the
-technology is Cobb–Douglas,
-$Y_i = \zeta Z_i L_i^{1-\alpha} \prod_{j : A_{i,j} > 0} (X_{i,j}/A_{i,j})^{\alpha A_{i,j}}$. Real
-powers take $0^0 = 1$. A representative consumer supplies one unit of labor inelastically and has
-utility $U(C_1, \dots, C_N) = \prod_i C_i^{\beta_i}$ with $\beta_i \ge 0$ and $\sum_j \beta_j = 1$.
+and $\sigma_i > 0$ is the elasticity of substitution among material inputs. For $\sigma_i < 1$, the
+material aggregate $M_i$ is $0$ when the unit uses none of a good $j$ with $A_{i,j} > 0$. For
+$\sigma_i = 1$ it is the Cobb–Douglas aggregate
+$M_i = \prod_{j : A_{i,j} > 0} (X_{i,j}/A_{i,j})^{A_{i,j}}$. Real powers take $0^0 = 1$. A
+representative consumer supplies one unit of labor inelastically and has utility
+$U(C_1, \dots, C_N) = \prod_i C_i^{\beta_i}$ with $\beta_i \ge 0$ and $\sum_j \beta_j = 1$.
 
 A *competitive equilibrium* consists of prices $P_i$ and a wage $W$, any real numbers, and
 quantities $Y_i$, $X_{i,j}$, $C_i$ and $L_i$ such that:
