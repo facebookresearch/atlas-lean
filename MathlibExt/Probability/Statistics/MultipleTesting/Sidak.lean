@@ -44,10 +44,10 @@ indexed by `Fin L` (as a beta law) is also among the conclusions of the cis-QTL 
 
 ## References
 
-* A. V. Segrè, DIAGRAM Consortium, MAGIC investigators, L. Groop, V. K. Mootha, M. J. Daly and
+* [A. V. Segrè, DIAGRAM Consortium, MAGIC investigators, L. Groop, V. K. Mootha, M. J. Daly and
   D. Altshuler, *Common Inherited Variation in Mitochondrial Genes Is Not Enriched for
-  Associations with Type 2 Diabetes or Related Glycemic Traits*, PLoS Genetics 6 (2010),
-  e1001058, Materials and Methods, Eq. (4).
+  Associations with Type 2 Diabetes or Related Glycemic Traits* (Materials and Methods,
+  Eq. (4))][segre2010mitochondrial].
 -/
 
 @[expose] public section
