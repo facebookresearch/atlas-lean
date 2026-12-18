@@ -20,8 +20,11 @@ fragment is decidable by Presburger's theorem.
 
 ## Expansion
 
-State the definability in $\mathcal{N}$ of the terminating execution relation of a while program, for example by coding
-finite sequences of states with Gödel's $\beta$ function.
+Prove that the graph of the partial store map of a while program $A$ is definable in $\mathcal{N}$ over $\mathbb{Z}$. For a finite list $x_1,\ldots,x_n$ of distinct variables containing all variables of $A$, and any $2n$ pairwise distinct variables $u_1,\ldots,u_n,v_1,\ldots,v_n$, construct a formula with exactly those free variables that holds at $u_i=a_i$ and $v_i=b_i$ for $1\le i\le n$ exactly when $A$ terminates from $(a_1,\ldots,a_n)$ with final store $(b_1,\ldots,b_n)$. If $n=0$, both stores are empty tuples and the formula is a sentence. The store-map computability lemma supplies partial recursiveness. The remaining step is to establish arithmetic definability of the graph, for example by proving the needed finite-sequence coding facts for Gödel’s $\beta$ function and using them to express a terminating computation.
+
+## Proof depends on
+
+- [While programs compute partial recursive store maps](../arithmetic-assertions-in-imp/while-program-computes-partial-function.md)
 
 ## Sources
 
