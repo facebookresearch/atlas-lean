@@ -20,14 +20,19 @@ For a monoid $(M,\cdot,1)$ with a well-order $\le$, the compatibility in (1.3) m
 
 ## Proof depends on
 
+
 - Proposition 2.6 allows selected nonassociate primes of a unique factorization domain to be split into pairs of new primes, preserving unique factorization and the primes outside the selected associate classes.
 - Lemmas 3.1–3.2 show that a nonzero nonunit of least norm is prime and that, for a multiplicative norm with compatible order, division by the square of a least-norm prime can always leave a remainder that is zero, a unit or a prime.
 - Proposition 3.5 and Corollary 3.6 produce, for each candidate least-norm prime in the constructed domain, a numerator for which every remainder modulo that prime’s square has at least two prime factors counted with multiplicity.
 - Theorem 3.7 proves Euclidean division on the same domain using a natural-number norm obtained by summing the squares of the exponents in a prime factorization.
+- [Freely adjoining two factors preserves the domain property](free-factorization-domain.md)
+- [A least-norm nonzero nonunit is prime](least-norm-nonunit-is-prime.md)
+- [Division by a least-norm prime squared leaves zero, a unit, or a prime](least-norm-prime-square-remainder.md)
+- [Squared prime-exponent weight](squared-prime-exponent-weight.md)
 
 ## Expansion
 
-Formalize the ordinary division norm and the universal exclusion of multiplicative norms on the same constructed ring, keeping the target’s nonstrict order compatibility separate from the strict remainder inequality.
+Complete the construction of the common ring in §3: show that simultaneous splitting preserves unique factorization and the unselected primes (Proposition 2.6), then establish stabilization in the directed union and identify the primes that survive localization. For ordinary division, prove that the squared prime-exponent weight strictly decreases on this ring whenever division is not exact: after removing a common factor, use a remainder that becomes a unit for a denominator with no repeated prime factor, and a remainder that splits into two new primes coprime to the removed factor in the repeated-factor case (Theorem 3.7). For universal exclusion, prove the stable-prime factor count in Proposition 3.5 and transfer it through localization, including the choice of a stable representative of each candidate least-norm prime. Show that its chosen numerator leaves at least two prime factors, counted with multiplicity, for every quotient modulo the prime's square, and apply the prime-square remainder constraint (Corollary 3.6). Keep nonstrict preservation of the monoid order under right multiplication separate from the strict decrease required of a nonzero Euclidean remainder.
 
 ## Related results
 
