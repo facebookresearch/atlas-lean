@@ -56,13 +56,14 @@ derivatives in $t$ are two-sided; a path given on $[0, \infty)$ with right deriv
 extends linearly to $t < 0$.
 
 The value equations, the bargaining condition and optimal vacancy posting are required at every
-employment level $n > 0$, for almost every productivity under $F$, and the firm's value is
-right-continuous at $n = 0$, so that $J(0, t; z)$ in the free-entry condition is the value of an
-entrant. The equation for the density is required for almost every $n > 0$, as the source studies
-firm size distributions that are almost everywhere twice continuously differentiable in $n$
-(§3.1, p. 591). The source writes the entry of new firms as a term $e(t) f(z) j(n)$ in (13), with
-$j$ the indicator of $n = 0$; here $g$ is a density against $dn\, dF(z)$, as in (9), (14) and
-(15), and entry is the limit $e(t)$ of the flow of firms across size $n$ as $n \to 0^+$.
+employment level $n > 0$ and productivity $z > 0$, and the firm's value is right-continuous at
+$n = 0$, so that $J(0, t; z)$ in the free-entry condition is the value of an entrant. The
+conditions on the density are required for $F$-almost every productivity, the productivities
+that entrants draw, and the equation for the density for almost every $n > 0$, as the source
+studies firm size distributions that are almost everywhere twice continuously differentiable in
+$n$ (§3.1, p. 591). The source writes the entry of new firms as a term $e(t) f(z) j(n)$ in (13),
+with $j$ the indicator of $n = 0$; here $g$ is a density against $dn\, dF(z)$, as in (9), (14)
+and (15), and entry is the limit $e(t)$ of the flow of firms across size $n$ as $n \to 0^+$.
 
 The integrals of the equilibrium conditions are required to exist, and a dynamic equilibrium has
 $u(t) > 0$ and $\bar v(t) > 0$, where $\theta(t) = \bar v(t)/u(t)$ and
@@ -354,7 +355,7 @@ $\theta(t)$, values $V^u(t)$, $J(n, t; z)$ and $V(n, t; z)$, vacancies $v(n, t; 
 $w(n, t; z)$, density $g(n, t; z)$ and entry rate $e(t)$ is a dynamic equilibrium when, at every
 time $t \ge 0$:
 
-1. for $F$-almost every productivity $z$: $J(\cdot, t; z)$ is right-continuous at $0$, and at every
+1. for every productivity $z > 0$: $J(\cdot, t; z)$ is right-continuous at $0$, and at every
    $n > 0$ the firm's value equation, the worker's value equation and the bargaining condition
    hold and vacancies are posted optimally, as `FirmValueEquation`, `WorkerValueEquation`,
    `Bargaining` and `IsOptimalVacancies` state;
@@ -378,7 +379,7 @@ which also records the cumulative firm size distribution $G$ with density $g$ an
 $x(t) = \int\!\!\int g\, dn\, dF(z)$ of active firms. -/
 def IsDynamicEquilibrium (A : Allocation) : Prop :=
   ∀ t, 0 ≤ t →
-    (∀ᵐ z ∂E.F, ContinuousWithinAt (fun n => A.J n t z) (Ici 0) 0 ∧
+    (∀ z, 0 < z → ContinuousWithinAt (fun n => A.J n t z) (Ici 0) 0 ∧
       ∀ n, 0 < n → E.FirmValueEquation A n t z ∧ E.WorkerValueEquation A n t z ∧
         E.Bargaining A n t z ∧ E.IsOptimalVacancies A n t z) ∧
     E.UnemployedValueEquation A t ∧

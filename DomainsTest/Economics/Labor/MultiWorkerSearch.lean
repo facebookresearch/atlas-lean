@@ -26,7 +26,8 @@ import Mathlib.Tactic.Positivity
 * The same costs and matching function with linear production $y(n; z) = z n$, $r = 1$,
   $k = 1/1944$, $\delta = 2$, $s = 1$, $b = 1/2$ and $\varphi = 1/2$ have a steady-state dynamic
   equilibrium with tightness $1$, entry rate $27$ and firm size density $486 (1 - 18 n)$ on
-  $(0, 1/18]$: the equilibrium conditions can all hold at once.
+  $(0, 1/18]$, with values at every productivity: the equilibrium conditions can all hold at
+  once.
 -/
 
 @[expose] public noncomputable section
@@ -225,18 +226,24 @@ def linearEconomy : Economy where
 -- The steady-state firm size density `486 (1 - 18 n)` on `(0, 1/18]`.
 def linearDensity (n : ℝ) : ℝ := (Ioc 0 (1 / 18)).indicator (fun m => 486 * (1 - 18 * m)) n
 
-/-- The steady state of `linearEconomy`: tightness $1$, $V^u = 5/9$, $J(n) = n/18 + 1/1944$,
-$V = 11/18$, $v = 1/18$, $w = 7/9$, the density $486 (1 - 18 n)$ on $(0, 1/18]$ and entry rate
-$27$. -/
+-- The slope `(9 z - 5)/72` of the firm's value in employment at productivity `z`.
+def linearSlope (z : ℝ) : ℝ := (9 * z - 5) / 72
+
+/-- The steady state of `linearEconomy`: tightness $1$, $V^u = 5/9$, and at productivity $z$,
+with $A = (9 z - 5)/72$ and $P = \max(A, 0)$: $J(n) = A n + P^2/6$, $V = 5/9 + A$, $v = P$ and
+$w = 5/18 + z/2$; the density $486 (1 - 18 n)$ on $(0, 1/18]$ and entry rate $27$. -/
 def linearAllocation : Allocation where
   θ _ := 1
   Vu _ := 5 / 9
-  J n _ _ := n / 18 + 1 / 1944
-  V _ _ _ := 11 / 18
-  v _ _ _ := 1 / 18
-  w _ _ _ := 7 / 9
+  J n _ z := linearSlope z * n + max (linearSlope z) 0 ^ 2 / 6
+  V _ _ z := 5 / 9 + linearSlope z
+  v _ _ z := max (linearSlope z) 0
+  w _ _ z := 5 / 18 + z / 2
   g n _ _ := linearDensity n
   e _ := 27
+
+theorem max_linearSlope_one : max (linearSlope 1) 0 = 1 / 18 := by
+  norm_num [linearSlope]
 
 theorem linearEconomy_q_one : linearEconomy.q 1 = 1 := by
   simp [Economy.q, linearEconomy]
@@ -333,75 +340,96 @@ theorem linearAllocation_isDynamicEquilibrium :
   have hvg : ∫ p, linearAllocation.v p.1 t p.2 * linearAllocation.g p.1 t p.2
       ∂linearEconomy.firmMeasure = 3 / 4 := by
     rw [integral_firmMeasure]
-    change ∫ x in Ioi 0, (fun _ => (1 / 18 : ℝ)) x * linearDensity x = 3 / 4
-    rw [integral_mul_linearDensity, integral_const_mul_density]
+    change ∫ x in Ioi 0, (fun _ => max (linearSlope 1) 0) x * linearDensity x = 3 / 4
+    rw [integral_mul_linearDensity, integral_const_mul_density, max_linearSlope_one]
     norm_num
   have hsg : ∫ p, (linearAllocation.V p.1 t p.2 - linearAllocation.Vu t) *
       linearAllocation.v p.1 t p.2 * linearAllocation.g p.1 t p.2
       ∂linearEconomy.firmMeasure = 1 / 24 := by
     rw [integral_firmMeasure]
-    change ∫ x in Ioi 0, (fun _ => ((11 / 18 - 5 / 9) * (1 / 18) : ℝ)) x * linearDensity x =
-      1 / 24
-    rw [integral_mul_linearDensity, integral_const_mul_density]
-    norm_num
+    change ∫ x in Ioi 0, (fun _ => (5 / 9 + linearSlope 1 - 5 / 9) * max (linearSlope 1) 0) x *
+      linearDensity x = 1 / 24
+    rw [integral_mul_linearDensity, integral_const_mul_density, max_linearSlope_one]
+    norm_num [linearSlope]
   have hng : ∫ p, p.1 * linearAllocation.g p.1 t p.2 ∂linearEconomy.firmMeasure = 1 / 4 := by
     rw [integral_firmMeasure]
     change ∫ x in Ioi 0, (fun x => x) x * linearDensity x = 1 / 4
     rw [integral_mul_linearDensity, integral_id_mul_density]
   have hvg_int : Integrable (fun p : ℝ × ℝ => linearAllocation.v p.1 t p.2 *
       linearAllocation.g p.1 t p.2) linearEconomy.firmMeasure :=
-    integrable_firmMeasure (integrableOn_mul_linearDensity (φ := fun _ => (1 / 18 : ℝ))
-      continuous_const)
+    integrable_firmMeasure (integrableOn_mul_linearDensity
+      (φ := fun _ => max (linearSlope 1) 0) continuous_const)
   have hsg_int : Integrable (fun p : ℝ × ℝ => (linearAllocation.V p.1 t p.2 -
       linearAllocation.Vu t) * linearAllocation.v p.1 t p.2 * linearAllocation.g p.1 t p.2)
       linearEconomy.firmMeasure :=
     integrable_firmMeasure (integrableOn_mul_linearDensity
-      (φ := fun _ => ((11 / 18 - 5 / 9) * (1 / 18) : ℝ)) continuous_const)
+      (φ := fun _ => (5 / 9 + linearSlope 1 - 5 / 9) * max (linearSlope 1) 0) continuous_const)
   have hng_int : Integrable (fun p : ℝ × ℝ => p.1 * linearAllocation.g p.1 t p.2)
       linearEconomy.firmMeasure :=
     integrable_firmMeasure (integrableOn_mul_linearDensity (φ := fun x => x) continuous_id)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
-  · -- the value equations, bargaining and optimal vacancies, at productivity `1`
-    change ∀ᵐ z ∂(Measure.dirac (1 : ℝ)), _
-    rw [ae_dirac_eq, Filter.eventually_pure]
+  · -- the value equations, bargaining and optimal vacancies, at every productivity
+    intro z _
     refine ⟨?_, fun n _ => ?_⟩
-    · exact (((continuous_id.div_const 18).add continuous_const).continuousAt).continuousWithinAt
-    have hJn : HasDerivAt (fun m => linearAllocation.J m t 1) (1 / 18) n :=
-      ((hasDerivAt_id' n).div_const 18).add_const _
-    have hJt : HasDerivAt (fun τ => linearAllocation.J n τ 1) 0 t :=
-      hasDerivAt_const t (n / 18 + 1 / 1944 : ℝ)
-    have hVn : HasDerivAt (fun m => linearAllocation.V m t 1) 0 n :=
-      hasDerivAt_const n (11 / 18 : ℝ)
-    have hVt : HasDerivAt (fun τ => linearAllocation.V n τ 1) 0 t :=
-      hasDerivAt_const t (11 / 18 : ℝ)
+    · exact ((continuous_const.mul continuous_id).add
+        continuous_const).continuousAt.continuousWithinAt
+    have hJn : HasDerivAt (fun m => linearAllocation.J m t z) (linearSlope z) n :=
+      (((hasDerivAt_id' n).const_mul (linearSlope z)).add_const
+        (max (linearSlope z) 0 ^ 2 / 6)).congr_deriv (mul_one _)
+    have hJt : HasDerivAt (fun τ => linearAllocation.J n τ z) 0 t :=
+      hasDerivAt_const t (linearSlope z * n + max (linearSlope z) 0 ^ 2 / 6)
+    have hVn : HasDerivAt (fun m => linearAllocation.V m t z) 0 n :=
+      hasDerivAt_const n (5 / 9 + linearSlope z)
+    have hVt : HasDerivAt (fun τ => linearAllocation.V n τ z) 0 t :=
+      hasDerivAt_const t (5 / 9 + linearSlope z)
     have hθ : linearAllocation.θ t = 1 := rfl
+    -- `-v ^ 2 / 2 + v A` is greatest over `v ≥ 0` at `v = max A 0`, with value `max A 0 ^ 2 / 2`.
+    have hle : ∀ v : ℝ, 0 ≤ v → -(v ^ 2 / 2) + 1 * v * linearSlope z ≤
+        -(max (linearSlope z) 0 ^ 2 / 2) + 1 * max (linearSlope z) 0 * linearSlope z := by
+      intro v hv
+      rcases le_total (linearSlope z) 0 with h | h
+      · rw [max_eq_right h]
+        nlinarith [mul_nonpos_of_nonneg_of_nonpos hv h]
+      · rw [max_eq_left h]
+        nlinarith [sq_nonneg (v - linearSlope z)]
+    have hval : -(max (linearSlope z) 0 ^ 2 / 2) + 1 * max (linearSlope z) 0 * linearSlope z =
+        max (linearSlope z) 0 ^ 2 / 2 := by
+      rcases le_total (linearSlope z) 0 with h | h
+      · rw [max_eq_right h]
+        ring
+      · rw [max_eq_left h]
+        ring
     have hgreat : IsGreatest ((fun v => -linearEconomy.c v + linearEconomy.q
-        (linearAllocation.θ t) * v * deriv (fun m => linearAllocation.J m t 1) n) '' Ici 0)
-        (1 / 648) := by
+        (linearAllocation.θ t) * v * deriv (fun m => linearAllocation.J m t z) n) '' Ici 0)
+        (max (linearSlope z) 0 ^ 2 / 2) := by
       rw [hJn.deriv, hθ, hq]
-      refine ⟨⟨1 / 18, by norm_num, by norm_num [linearEconomy]⟩, ?_⟩
-      rintro _ ⟨v, _, rfl⟩
-      change -(v ^ 2 / 2) + 1 * v * (1 / 18) ≤ 1 / 648
-      nlinarith [sq_nonneg (v - 1 / 18)]
-    refine ⟨⟨hJn.differentiableAt, hJt.differentiableAt, 1 / 648, hgreat, ?_⟩,
-      ⟨hVn.differentiableAt, hVt.differentiableAt, ?_⟩, ⟨hJn.differentiableAt, ?_⟩, ?_, ?_⟩
+      refine ⟨⟨max (linearSlope z) 0, le_max_right _ _, hval⟩, ?_⟩
+      rintro _ ⟨v, hv, rfl⟩
+      exact (hle v hv).trans hval.le
+    refine ⟨⟨hJn.differentiableAt, hJt.differentiableAt, _, hgreat, ?_⟩,
+      ⟨hVn.differentiableAt, hVt.differentiableAt, ?_⟩, ⟨hJn.differentiableAt, ?_⟩,
+      le_max_right _ _, ?_⟩
     · rw [hJn.deriv, hJt.deriv]
-      change (1 + 2) * (n / 18 + 1 / 1944) - 0 = 1 * n - n * (7 / 9) - 1 * n * (1 / 18) + 1 / 648
+      change (1 + 2) * (linearSlope z * n + max (linearSlope z) 0 ^ 2 / 6) - 0 =
+        z * n - n * (5 / 18 + z / 2) - 1 * n * linearSlope z + max (linearSlope z) 0 ^ 2 / 2
+      simp only [linearSlope]
       ring
     · rw [hVn.deriv, hVt.deriv]
-      change 1 * (11 / 18) - 0 = 7 / 9 + (1 + 2) * (5 / 9 - 11 / 18) +
-        linearEconomy.q 1 * (1 / 18) * 0 - 1 * n * 0
+      change 1 * (5 / 9 + linearSlope z) - 0 = 5 / 18 + z / 2 +
+        (1 + 2) * (5 / 9 - (5 / 9 + linearSlope z)) +
+          linearEconomy.q 1 * max (linearSlope z) 0 * 0 - 1 * n * 0
+      simp only [linearSlope]
       ring
     · rw [hJn.deriv]
-      change 1 / 2 * (1 / 18) = (1 - 1 / 2) * (11 / 18 - 5 / 9)
-      norm_num
-    · change (1 / 18 : ℝ) ∈ Ici 0
-      norm_num
-    · intro v _
-      have hv := hgreat.2 ⟨v, ‹_›, rfl⟩
-      rw [hJn.deriv, hθ, hq] at hv ⊢
-      change -(v ^ 2 / 2) + 1 * v * (1 / 18) ≤ -((1 / 18) ^ 2 / 2) + 1 * (1 / 18) * (1 / 18)
-      nlinarith [sq_nonneg (v - 1 / 18)]
+      change 1 / 2 * linearSlope z = (1 - 1 / 2) * (5 / 9 + linearSlope z - 5 / 9)
+      ring
+    · intro v hv
+      change -(v ^ 2 / 2) + linearEconomy.q (linearAllocation.θ t) * v *
+        deriv (fun m => linearAllocation.J m t z) n ≤ -(max (linearSlope z) 0 ^ 2 / 2) +
+          linearEconomy.q (linearAllocation.θ t) * max (linearSlope z) 0 *
+            deriv (fun m => linearAllocation.J m t z) n
+      rw [hJn.deriv, hθ, hq]
+      exact hle v hv
   · -- the unemployed worker's value equation
     have hVu : HasDerivAt linearAllocation.Vu 0 t := hasDerivAt_const t (5 / 9 : ℝ)
     refine ⟨hVu.differentiableAt, hvg_int, hsg_int, ?_⟩
@@ -410,13 +438,19 @@ theorem linearAllocation_isDynamicEquilibrium :
     rw [hq]
     norm_num
   · -- free entry
+    have hJ0 : ∫ z, linearAllocation.J 0 t z ∂linearEconomy.F = 1 / 1944 := by
+      change ∫ z, linearAllocation.J 0 t z ∂Measure.dirac (1 : ℝ) = 1 / 1944
+      rw [integral_dirac]
+      change linearSlope 1 * 0 + max (linearSlope 1) 0 ^ 2 / 6 = 1 / 1944
+      rw [max_linearSlope_one]
+      norm_num
     refine ⟨?_, ?_, fun _ => ?_⟩
-    · change Integrable (fun _ => (0 / 18 + 1 / 1944 : ℝ)) (Measure.dirac (1 : ℝ))
-      exact integrable_const _
-    · change ∫ _, (0 / 18 + 1 / 1944 : ℝ) ∂Measure.dirac (1 : ℝ) ≤ 1 / 1944
-      simp
-    · change ∫ _, (0 / 18 + 1 / 1944 : ℝ) ∂Measure.dirac (1 : ℝ) = 1 / 1944
-      simp
+    · change Integrable (fun z => linearAllocation.J 0 t z) (Measure.dirac (1 : ℝ))
+      exact integrable_dirac enorm_lt_top
+    · rw [hJ0]
+      norm_num [linearEconomy]
+    · rw [hJ0]
+      norm_num [linearEconomy]
   · change (0 : ℝ) ≤ 27
     norm_num
   · -- the evolution of the density and entry
@@ -425,8 +459,8 @@ theorem linearAllocation_isDynamicEquilibrium :
     have hflow : ∀ m, linearEconomy.sizeFlow linearAllocation m t 1 =
         (1 / 18 - m) * linearDensity m := by
       intro m
-      change (linearEconomy.q 1 * (1 / 18) - 1 * m) * linearDensity m = _
-      rw [hq]
+      change (linearEconomy.q 1 * max (linearSlope 1) 0 - 1 * m) * linearDensity m = _
+      rw [hq, max_linearSlope_one]
       ring
     refine ⟨?_, ?_⟩
     · have hne : ∀ᵐ n ∂(volume : Measure ℝ), n ≠ 1 / 18 := by
