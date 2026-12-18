@@ -1,6 +1,6 @@
 # Schwartz functions vanishing at zero are dense but not a core for the line Laplacian
 
-On complex $L^2(\mathbb R)$ let $H_0u=-u''$ with domain $H^2(\mathbb R)$, with weak derivatives. Write $\mathcal S(\mathbb R)$ for smooth functions whose derivatives of every order, including zero, decay faster than any inverse power, and put
+On complex $L^2(\mathbb R)$ let $H_0u=-u''$ with domain $H^2(\mathbb R)$, with weak derivatives. Write $\mathcal S(\mathbb R)$ for the complex-valued smooth functions whose derivatives of every order, including zero, decay faster than any inverse power, and put
 
 $$D=\{u\in\mathcal S(\mathbb R):u(0)=0\}.$$
 
@@ -8,6 +8,8 @@ Then $D$ is dense in $L^2(\mathbb R)$ but is not a core for $H_0$: the graph of 
 
 ## Depends on
 
+- [Schwartz functions and their seminorm topology](../../../distributions/tempered-distributions/definitions-and-examples/schwartz-space.md): the space $\mathcal S(\mathbb R)$ that defines $D$, here with $n=1$.
+- [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md): the free operator $H_0$ on $H^2(\mathbb R)$, with weak derivatives, here with $n=1$.
 - [Essentially self-adjoint operator and core](../../symmetric-and-closed-unbounded-operators/essentially-self-adjoint-operator-and-core.md): being a core requires recovery of the full operator on taking the graph closure.
 - [Graph-norm criterion for closedness, and the closure as the smallest closed extension](../../symmetric-and-closed-unbounded-operators/graph-norm-and-smallest-closed-extension.md): graph approximation means $u_j\to u$ and $u_j^{\prime\prime}\to u^{\prime\prime}$ in $L^2$.
 
