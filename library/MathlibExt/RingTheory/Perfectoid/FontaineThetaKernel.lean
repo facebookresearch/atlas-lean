@@ -192,10 +192,6 @@ variable {R : Type*} [CommRing R] {q : ℕ} [Fact q.Prime] [Fact ¬IsUnit (q : R
 def untiltRoot (x : PreTilt R q) (n : ℕ) : R :=
   PreTilt.untilt (((frobeniusEquiv (PreTilt R q) q).symm^[n]) x)
 
-/-- `x.untiltRoot n` is a `q ^ n`-th root of `x♯`. -/
-theorem untiltRoot_pow (x : PreTilt R q) (n : ℕ) : x.untiltRoot n ^ q ^ n = x.untilt :=
-  PreTilt.untilt_iterate_frobeniusEquiv_symm_pow x n
-
 /-- `x.untiltRoot (n + 1)` is a `q`-th root of `x.untiltRoot n`. -/
 theorem untiltRoot_succ_pow (x : PreTilt R q) (n : ℕ) :
     x.untiltRoot (n + 1) ^ q = x.untiltRoot n := by
@@ -230,13 +226,17 @@ theorem dvd_of_coeff_zero_eq_zero (ϖ : PreTilt 𝓞_ℂ_[p] p) (hϖ : ϖ.untilt
       rw [pow_one, ← Ideal.Quotient.eq_zero_iff_mem, PreTilt.mk_untilt_eq_coeff_zero, hc]
     simpa using (mem_span_pow_iff p _ 1).mp this
   have hϖn : ∀ n, ‖((ϖ.untiltRoot n : 𝓞_ℂ_[p]) : ℂ_[p])‖ ^ p ^ n = ‖(p : ℂ_[p])‖ := fun n => by
-    have h := congrArg (fun z : 𝓞_ℂ_[p] => ‖(z : ℂ_[p])‖) (PreTilt.untiltRoot_pow ϖ n)
+    have h := congrArg (fun z : 𝓞_ℂ_[p] => ‖(z : ℂ_[p])‖)
+      (PreTilt.untilt_iterate_frobeniusEquiv_symm_pow ϖ n)
     rw [hϖ] at h
-    simpa [norm_pow] using h
+    rw [PreTilt.untiltRoot]
+    simpa [-PreTilt.untilt_iterate_frobeniusEquiv_symm_pow, norm_pow] using h
   have hcn : ∀ n, ‖((c.untiltRoot n : 𝓞_ℂ_[p]) : ℂ_[p])‖ ^ p ^ n =
       ‖((c.untilt : 𝓞_ℂ_[p]) : ℂ_[p])‖ := fun n => by
-    have h := congrArg (fun z : 𝓞_ℂ_[p] => ‖(z : ℂ_[p])‖) (PreTilt.untiltRoot_pow c n)
-    simpa [norm_pow] using h
+    have h := congrArg (fun z : 𝓞_ℂ_[p] => ‖(z : ℂ_[p])‖)
+      (PreTilt.untilt_iterate_frobeniusEquiv_symm_pow c n)
+    rw [PreTilt.untiltRoot]
+    simpa [-PreTilt.untilt_iterate_frobeniusEquiv_symm_pow, norm_pow] using h
   have hne : ∀ n, ((ϖ.untiltRoot n : 𝓞_ℂ_[p]) : ℂ_[p]) ≠ 0 := fun n h0 => by
     have := hϖn n
     rw [h0, norm_zero, zero_pow (pow_ne_zero _ hp.out.ne_zero)] at this
@@ -316,7 +316,7 @@ theorem untilt_pFlat : (pFlat p).untilt = p := by
       span {(p : 𝓞_ℂ_[p])} := by
     rw [← Ideal.Quotient.eq, PreTilt.mk_untiltRoot]; rfl
   have h2 := dvd_sub_pow_of_dvd_sub (Ideal.mem_span_singleton.mp h1) n
-  rw [PreTilt.untiltRoot_pow] at h2
+  rw [PreTilt.untiltRoot, PreTilt.untilt_iterate_frobeniusEquiv_symm_pow] at h2
   have h3 : (⟨rootsOfP p n, (mem_iff_norm_le_one p _).mpr (norm_rootsOfP_le p n)⟩ :
       𝓞_ℂ_[p]) ^ p ^ n = p :=
     Subtype.ext (by simpa using rootsOfP_pow p n)
