@@ -154,9 +154,6 @@ private theorem sel_mem_demand (u : TypeSpace (Fin 2)) : sel u ∈ demand p u :=
 private theorem sum_p (T : Finset (Fin 2)) : ∑ g ∈ T, p g = T.card / 2 := by
   simp [p, Finset.sum_const, div_eq_mul_inv]
 
-private theorem card_univ : (Finset.univ : Finset (Fin 2)).card = 2 := by
-  simp
-
 private theorem mixC_weights_zero : mixC.weights {0} = 0 := by
   simp [mixC]
 
@@ -174,13 +171,13 @@ private theorem mixC_mem_demand : mixC ∈ demand p charlie := by
   intro S hS T
   rcases bundles S with rfl | rfl | rfl | rfl
   · rcases bundles T with rfl | rfl | rfl | rfl <;>
-      simp only [bvC_empty, bvC_zero, bvC_one, bvC_univ, sum_p, card_univ, Finset.card_empty,
-        Finset.card_singleton] <;> norm_num
+      simp only [bvC_empty, bvC_zero, bvC_one, bvC_univ, sum_p, Finset.card_fin 2,
+        Finset.card_empty, Finset.card_singleton] <;> norm_num
   · exact absurd mixC_weights_zero hS
   · exact absurd mixC_weights_one hS
   · rcases bundles T with rfl | rfl | rfl | rfl <;>
-      simp only [bvC_empty, bvC_zero, bvC_one, bvC_univ, sum_p, card_univ, Finset.card_empty,
-        Finset.card_singleton] <;> norm_num
+      simp only [bvC_empty, bvC_zero, bvC_one, bvC_univ, sum_p, Finset.card_fin 2,
+        Finset.card_empty, Finset.card_singleton] <;> norm_num
 
 private theorem mixS_mem_demand : mixS ∈ demand p sonia := by
   simp only [mem_demand_iff, CombinatorialAuction.demand, Set.mem_ofPred_eq]
@@ -188,11 +185,11 @@ private theorem mixS_mem_demand : mixS ∈ demand p sonia := by
   rcases bundles S with rfl | rfl | rfl | rfl
   · exact absurd mixS_weights_empty hS
   · rcases bundles T with rfl | rfl | rfl | rfl <;>
-      simp only [bvS_empty, bvS_zero, bvS_one, bvS_univ, sum_p, card_univ, Finset.card_empty,
-        Finset.card_singleton] <;> norm_num
+      simp only [bvS_empty, bvS_zero, bvS_one, bvS_univ, sum_p, Finset.card_fin 2,
+        Finset.card_empty, Finset.card_singleton] <;> norm_num
   · rcases bundles T with rfl | rfl | rfl | rfl <;>
-      simp only [bvS_empty, bvS_zero, bvS_one, bvS_univ, sum_p, card_univ, Finset.card_empty,
-        Finset.card_singleton] <;> norm_num
+      simp only [bvS_empty, bvS_zero, bvS_one, bvS_univ, sum_p, Finset.card_fin 2,
+        Finset.card_empty, Finset.card_singleton] <;> norm_num
   · exact absurd mixS_weights_univ hS
 
 private theorem alloc_mem_demand (u : TypeSpace (Fin 2)) : alloc u ∈ demand p u := by
