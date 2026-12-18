@@ -138,10 +138,14 @@ def crossout : Strategy M := fun _ D h =>
     ((least_spec u _ (alive u (by have := card_pos.mpr h; omega))).1)⟩
 
 /-- **Real payoff from legal alternating play.**
-For public real utilities on a nonempty label type with decidable equality, a finite remaining
-dinner $D$, public history $h$, two legal strategies and a player $p$, sum $p$'s utilities of
-just the morsels $p$ takes from now on. Each turn removes the chosen item. Alice moves at even
-positive dinner sizes, Bob at odd sizes; the empty continuation pays zero to both.
+For public real utilities on a label type with decidable equality, a finite remaining dinner
+$D$, a public history $h$ (a list of past choices, most recent first), a pair of legal
+strategies $\sigma$ (Alice's is $\sigma$ at `false`, Bob's at `true`) and a player $p$, sum
+$p$'s utilities of just the morsels $p$ takes from now on. On a nonempty dinner, the player to
+move (Alice at even positive sizes, Bob at odd sizes) applies their own strategy from $\sigma$
+to the current history and dinner. The chosen morsel is added to the front of the history and
+removed from the dinner, and play continues on the remaining dinner with that history. The
+empty dinner pays zero to both players.
 
 Source: Levine and Stange, [*How to make the most of a shared meal*](https://arxiv.org/pdf/1104.0961v3),
 arXiv:1104.0961v3, 26 September 2011, score recursion (1). -/
