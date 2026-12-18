@@ -26,14 +26,19 @@ Identify two triples $p,p'$ if $p'=Sp$ for a constant real $3\times3$ matrix $S$
 
 ## Proof depends on
 
+
 - The binary quadratic $f_2$ is positive definite in this case: §2 uses the fact that a nonnegative binary quadratic that is not a square has rank two, as seen by [Diagonalization of quadratic forms](../../../../LinearAlgebra/bilinear-and-quadratic-forms/diagonalization-of-quadratic-forms.md).
 - Proposition 1.1(b) in its homogeneous form, Corollary 1.2, counts pairs of binary forms $\xi,\eta$ of degrees two and three solving $\eta^2+f_2\xi^2=4f_2f_4-f_3^2$.
 - Sections 2.3 and 2.6 pass between the binary equation and quadratic triples, with $\xi^2,\eta^2$ independent of the orthogonal normalization.
 - Sections 2.7–2.8 show that the sixteen signed solutions give four pairs $(\xi^2,\eta^2)$ under the stated hypotheses and that representations giving the same pair are orthogonally equivalent.
+- [Four signed solutions per squared binary pair](binary-sextic-sign-fibers.md)
+- [The squared binary invariant of a quartic representation](quartic-squared-invariants.md)
+- [Realization of binary solutions by quartic representations](realize-quartic-squared-invariants.md)
+- [Equal squared invariants imply orthogonal equivalence](quartic-invariants-determine-orbit.md)
 
 ## Expansion
 
-Formalize the four-class count of Pfister–Scheiderer, Proposition 2.9(b), with the action of the full real orthogonal group on representations.
+Establish the sixteen-solution count for $\eta^2+f_2\xi^2=D$ using Pfister–Scheiderer, Proposition 1.1(b) and its homogeneous form, Corollary 1.2. Expand the norm count via prime factorization in the integral closure of $\mathbb R[t]$ in $\mathbb R(t)(\sqrt{-q})$, where $q(t)=f_2(t,1)$. Verify that $D$ is nonnegative and square-free, that $f_2$ does not divide $D$ because $f_2$ is irreducible and does not divide $f_3$, and that setting $y=1$ preserves the degree and the hypotheses needed for the count. Use the four-element sign fibers to obtain four squared pairs, then combine normalization, realization, and orthogonal equivalence to identify those pairs with the orbits under the full real orthogonal group acting on the three summands.
 
 ## Sources
 

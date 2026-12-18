@@ -11,3 +11,7 @@ Undecidability of Hilbert's tenth problem with few unknowns and bounded degree o
 - [Hilbert's tenth problem is undecidable over the Gaussian integers with twenty unknowns](h10-over-gaussian-integers-with-twenty-unknowns.md)
 - [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](h10-over-n-with-nine-unknowns.md)
 - [Diophantine sentences over the natural numbers with prefix ∃∀∃² and a bounded universal quantifier are undecidable](exists-forall-exists-two-with-bounded-universal.md)
+- [An interval test for sparse base expansions](sparse-base-digits-interval-test.md)
+- [A product sign test for integer points in short intervals](short-intervals-product-sign-test.md)
+- [An interval test for a polynomial zero using base encoding](polynomial-zero-base-interval-test.md)
+- [Bounded polynomial solvability as a universal sign condition](bounded-polynomial-zeros-via-sign.md)

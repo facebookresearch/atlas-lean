@@ -27,66 +27,31 @@ $$d_{\rm TV}(K_t(x,\cdot),\operatorname{Beta}(\theta_1,\theta_2))
 
 ## Depends on
 
+
 - [Martingale problem with selection and mutation](../wright-fisher-diffusion-with-mutation/two-way-mutation-and-selection-wright-fisher-mar.md)
 - [Pure-death entrance probabilities](transition-probabilities-q-theta-n-t-of-the-non.md)
+- [Fixed-count binomial–Beta kernel](fixed-count-binomial-beta-kernel.md)
 
 ## Proof depends on
+
 
 - [Pure-death entrance probabilities](transition-probabilities-q-theta-n-t-of-the-non.md)
 - [Killed moment duality and its finite moment equations](../wright-fisher-diffusion-with-mutation/moment-duality-with-mutation-killed-absorbed-blo.md)
 - [Compactly supported measures are determined by their moments](../../../../Analysis/harmonic-analysis/integral-transforms/moment-problem-for-compactly-supported-measures/ext-of-forall-integral-pow-eq-of-compl-i.md)
+- [Nonnegative integer moments of a Beta law](beta-law-nonnegative-integer-moments.md)
 
 ## Expansion
 
-Let $K^{(n)}(x,\cdot)$ be the inner binomial-Beta mixture, and put
+Let $K^{(n)}=K_{\theta_1,\theta_2}^{(n)}$ be the [fixed-count kernel](fixed-count-binomial-beta-kernel.md). Applying the [Beta moment formula](beta-law-nonnegative-integer-moments.md) to its components gives
 
-$$g_{n,k}(x)=\int y^kK^{(n)}(x,dy)
- =\sum_{l=0}^n\binom nl x^l(1-x)^{n-l}
-   \frac{(\theta_1+l)_{(k)}}{(\theta+n)_{(k)}}.$$
+$$g_{n,k}(x):=\int y^k K^{(n)}(x,dy)=\sum_{l=0}^n\binom nl x^l(1-x)^{n-l}\frac{(\theta_1+l)_{(k)}}{(\theta+n)_{(k)}}.$$
 
-The Beta moment formula follows by taking the ratio of the Beta integrals
-$B(a+k,b)/B(a,b)$. With $a_k=k(k-1+\theta_1)/2$, direct finite binomial and
-rising-factorial algebra gives, for $n\ge1,k\ge1$,
-
-$$\lambda_n(g_{n-1,k}-g_{n,k})
- =a_kg_{n,k-1}-\lambda_kg_{n,k}.$$
-
-The degree-$n$ Bernstein coefficient of the left side, at index $l$, is
-$\tfrac{k}{2}[n(\theta_1+l)_{(k)}/(\theta+n)_{(k)}
--l(\theta_1+l)_{(k-1)}/(\theta+n)_{(k-1)}]$;
-the rising-factorial recurrence identifies it with the right-side
-coefficient. For $n=0$ the right side is zero, by the Beta moment recurrence.
-This is the bridge between the pure-death mixture count and the different killed dual;
-the two chains are not identified.
-
-For fixed $k$, $g_{n,k}(x)\to x^k$ uniformly in $x\in[0,1]$. One proof
-samples $L\sim\operatorname{Bin}(n,x)$ and
-$Y\mid L\sim\operatorname{Beta}(\theta_1+L,\theta_2+n-L)$: its bias is
-$(\theta_1-\theta x)/(\theta+n)$, and
-
-$$\operatorname{Var}(Y)\le\frac1{4(\theta+n+1)}+
- \frac{n}{4(\theta+n)^2}.$$
-
-Cauchy-Schwarz and $|Y^k-x^k|\le k|Y-x|$ finish the argument.
-For the entrance chain $B$, apply its backward/Dynkin identity to the
-bounded function $n\mapsto g_{n,k}(x)$ starting at time $\varepsilon>0$.
-Its generator is uniformly bounded by the displayed finite identity.
-Let $\varepsilon\downarrow0$; bounded convergence and $B_\varepsilon\to\infty$
-give for $u_k(t)=\sum_nq_n^\theta(t)g_{n,k}(x)$ the integral equations
-
-$$u'_k=a_ku_{k-1}-\lambda_ku_k,\qquad u_0=1,\quad u_k(0)=x^k.$$
-
-These are the solution's moment equations. Finite triangular-system
-uniqueness and moment determinacy on $[0,1]$ identify the laws. This route
-does not differentiate or rearrange unbounded alternating series at zero.
-
-Every $K^{(n)}$ preserves the Beta prior: multiplying its binomial sampling
-probabilities by that prior and integrating gives the beta-binomial
-predictive probabilities, whose Beta posteriors mix back to the prior.
-Equivalently this follows by canceling Beta normalizers and summing the
-binomial theorem. Therefore $K_t$ also preserves it. The $n=0$ component
-is the prior itself, and the entrance chain reaches zero in finite time
-almost surely; this proves the total-variation bound and limit.
+- **Finite generator identity.** With $a_k=k(k-1+\theta_1)/2$, establish $\lambda_n(g_{n-1,k}-g_{n,k})=a_kg_{n,k-1}-\lambda_kg_{n,k}$ for $n,k\ge1$. At index $l$ in the degree-$n$ Bernstein basis, the coefficient on the left is $\frac{k}{2}\big[n(\theta_1+l)_{(k)}/(\theta+n)_{(k)}-l(\theta_1+l)_{(k-1)}/(\theta+n)_{(k-1)}\big]$. Match it to the right by the rising-factorial recurrence, and verify separately that the right side vanishes for $n=0$. This relates the two generators on the mixture moments; it does not identify the line count with the killed moment dual.
+- **Uniform moment limit.** For $L\sim\operatorname{Bin}(n,x)$ and $Y\mid L\sim\operatorname{Beta}(\theta_1+L,\theta_2+n-L)$, verify that $\mathbb E[Y]-x=(\theta_1-\theta x)/(\theta+n)$ and $\operatorname{Var}(Y)\le 1/[4(\theta+n+1)]+n/[4(\theta+n)^2]$. Use Cauchy–Schwarz and $|Y^k-x^k|\le k|Y-x|$ to obtain $g_{n,k}(x)\to x^k$ uniformly for each fixed $k\ge1$; $g_{n,0}=1$.
+- **Entrance-chain moment equations.** Apply Dynkin's identity to the bounded function $n\mapsto g_{n,k}(x)$ from time $\varepsilon>0$, using the finite identity to bound its generator uniformly in $n$. As $\varepsilon\downarrow0$, use bounded convergence, the uniform moment limit, and $B_\varepsilon\to\infty$ for the entrance count $B$. Obtain the integral form of $u_k'=a_ku_{k-1}-\lambda_ku_k$ for $u_k(t)=\sum_n q_n^\theta(t)g_{n,k}(x)$, with $u_0=1$ and $u_k(0)=x^k$, without differentiating or rearranging the alternating entrance series at zero.
+- **Identification for every solution.** Match the entrance-mixture equations to the solution's moment equations. Use uniqueness of each finite triangular system, then moment determinacy on $[0,1]$, to identify the marginal law.
+- **Invariance.** Show that every fixed-count kernel preserves the Beta prior: integrate the binomial likelihood under the prior to get the beta-binomial predictive weights, then mix the corresponding Beta posteriors with those weights to recover the prior. This gives invariance of the full mixture as well.
+- **Total variation.** Use the zero-count component, which is the prior itself, to bound total variation by $1-q_0^\theta(t)$. Establish that the entrance count reaches zero in finite time almost surely to obtain the uniform limit.
 
 ## Sources
 
