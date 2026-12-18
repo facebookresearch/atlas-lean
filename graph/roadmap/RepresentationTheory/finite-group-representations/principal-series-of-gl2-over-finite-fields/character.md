@@ -24,3 +24,4 @@ Let $F=\mathbb{F}_q$ be a finite field of odd order and $G=\mathrm{GL}_2(F)$. Fo
 ## Sources
 
 - P. Etingof et al., *Introduction to representation theory*, §5.25.3, proof of Theorem 5.25.2, pp. 139–140; §5.25.1, pp. 136–137.
+- E. Kowalski, [*Representation theory*](https://people.math.ethz.ch/~kowalski/representation-theory.pdf), version of 17 February 2017, §4.6.4, (4.47) and Table 4.4, pp. 175–176 (the induced character, without assuming the two characters are distinct); Remark 4.6.12(2), p. 181, extends the calculation to arbitrary finite fields.
