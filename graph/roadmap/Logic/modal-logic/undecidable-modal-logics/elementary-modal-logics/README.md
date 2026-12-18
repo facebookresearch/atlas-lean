@@ -12,6 +12,9 @@ Michaliszyn, Otop and Witkowski give a universal first-order frame sentence with
 - [Quasi-tree frame](quasi-tree-frame.md)
 - [Quasi-tree model property over Γ₂](gamma-two-quasi-tree-model-property.md)
 - [Global satisfiability over Γ₂ is decidable](gamma-two-sat-is-decidable.md)
+- [Ramified completion of a rooted unravelling](ramified-unravelling-completion.md)
+- [Ramified unravelling completion preserves the Γ₂ frame condition](ramified-completion-preserves-gamma-two.md)
+- [Ramified unravelling completion preserves global modal truth over Γ₂](ramified-completion-preserves-global-truth.md)
 
 ## Sources
 
