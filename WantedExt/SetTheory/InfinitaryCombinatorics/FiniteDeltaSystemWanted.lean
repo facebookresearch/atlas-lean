@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Mathlib.SetTheory.Cardinal.Regular
 public import MathlibExt.SetTheory.InfinitaryCombinatorics.DeltaSystem
+public import MathlibExt.SetTheory.InfinitaryCombinatorics.FiniteDeltaSystemExistsDeltaSystemOfIsRegular
 
 /-!
 # The Δ-system lemma for infinite families of finite sets
@@ -30,14 +31,6 @@ open Cardinal
 namespace MathlibExt.SetTheory.DeltaSystemWanted
 
 universe u
-
-/-- At an uncountable regular cardinal `κ`, every family of at least `κ` finite sets
-contains a Δ-system of size exactly `κ`. In particular, taking `κ = ℵ₁` gives an
-uncountable Δ-system inside any uncountable family of finite sets. -/
-theorem_wanted exists_deltaSystem_of_isRegular {α : Type u} {κ : Cardinal.{u}}
-    (hunc : ℵ₀ < κ) (hreg : κ.IsRegular) (A : Set (Set α))
-    (hfin : ∀ s ∈ A, s.Finite) (hsize : κ ≤ #A) :
-    ∃ B ⊆ A, #B = κ ∧ ∃ r : Set α, MetaMathlibExt.IsDeltaSystem B r
 
 /-- At an uncountable singular cardinal `κ`, there is a family of `κ` two-element subsets
 of `κ` with no Δ-system of size `κ`, even if the root is allowed to be empty. -/
