@@ -19,9 +19,9 @@ Sums over tuples `u = (u_1, …, u_k)` with `u_1 ⋯ u_k` squarefree and coprime
 the corresponding products of one-dimensional sums by a tail over primes `p > D` dividing two
 coordinates, when every prime `p ≤ D` divides `W`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), proof of Lemma 5.1 (the terms with a common prime factor
-`p > D₀`).
+Source: [J. Maynard, *Small gaps between primes* (proofs of Lemma 6.2, (6.5), and Lemma 6.3,
+(6.17))][maynard2015smallgaps], where the condition `(u_i, u_j) = 1` is dropped at the cost of the
+terms with a common prime factor `p > D₀`; the general form is derived here.
 -/
 
 @[expose] public section
@@ -33,8 +33,8 @@ open Finset
 
 /-- `sfWeight W f x = f x` if `x` is squarefree and coprime to `W`, and `0` otherwise.
 
-Source: derived here; it encodes the support condition of J. Maynard, *Small gaps between
-primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3), Section 5, where the variables
+Source: derived here; it encodes the support condition of
+[J. Maynard, *Small gaps between primes* (Section 5)][maynard2015smallgaps], where the variables
 are restricted to squarefree integers coprime to `W`. -/
 noncomputable def sfWeight (W : ℕ) (f : ℕ → ℝ) (x : ℕ) : ℝ :=
   if Squarefree x ∧ Nat.Coprime x W then f x else 0
@@ -164,9 +164,9 @@ prime `p ≤ D` divides `W`, `f ≥ 0` satisfies `f (a b) = f a f b` for coprime
 over the tuples with `∏ i, u i` squarefree and coprime to `W` differ by at most
 `GMax k² (∑_{D < p ≤ M} f(p)²) (∑_{1 ≤ v ≤ M} sfWeight W f v) ^ k`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), proof of Lemma 6.2, (6.5): two integers coprime to `W` with a common
-factor share a prime `p > D₀`. This general form and its constant are derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 6.2,
+(6.5))][maynard2015smallgaps]: two integers coprime to `W` with a common factor share a prime
+`p > D₀`. This general form and its constant are derived here. -/
 theorem abs_sum_prod_sfWeight_sub_le {k M W D : ℕ} (hWD : ∀ p, p.Prime → p ≤ D → p ∣ W)
     (f : ℕ → ℝ) (hf0 : ∀ n, 0 ≤ f n) (hfmul : ∀ a b, Nat.Coprime a b → f (a * b) = f a * f b)
     (G : (Fin k → ℕ) → ℝ) (GMax : ℝ) (hG : ∀ u, |G u| ≤ GMax) :

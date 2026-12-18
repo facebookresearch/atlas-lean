@@ -33,11 +33,10 @@ all primes up to `y`, and there are at most `log n / log 2` primes `p ∣ n` in 
 
 ## References
 
-* F. Mertens, *Ein Beitrag zur analytischen Zahlentheorie*, J. Reine Angew. Math. 78 (1874),
-  46–62.
-* G. H. Hardy and E. M. Wright, *An Introduction to the Theory of Numbers*, 6th ed., Oxford
-  University Press (2008), Theorems 427 and 328.
-* J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), arXiv:1311.4600, Section 6.
+* [F. Mertens, *Ein Beitrag zur analytischen Zahlentheorie*][mertens1874beitrag]
+* [G. H. Hardy and E. M. Wright, *An Introduction to the Theory of Numbers* (Theorems 427 and
+  328)][hardy2008introduction]
+* [J. Maynard, *Small gaps between primes* (Section 6, (6.8))][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -82,8 +81,8 @@ private theorem sum_primesLE_two_pow_two_pow_inv_le (k : ℕ) :
     linarith
 
 /-- **Mertens-type upper bound.** For every real `y ≥ 3`,
-`∑_{p ≤ y} 1 / p ≤ 49 log log y + 49` (Mertens 1874; Hardy and Wright, Theorem 427, give the
-asymptotic `log log y + O(1)`). -/
+`∑_{p ≤ y} 1 / p ≤ 49 log log y + 49`, an explicit upper bound of the form of Mertens' estimate
+(Hardy and Wright, Theorem 427, give `∑_{p ≤ y} 1 / p = log log y + B + o(1)`). -/
 private theorem sum_primesLE_inv_le_log_log {y : ℝ} (hy : 3 ≤ y) :
     ∑ p ∈ Nat.primesLE ⌊y⌋₊, (1 : ℝ) / p ≤ 49 * Real.log (Real.log y) + 49 := by
   have hlog2 : 0.6931471803 < Real.log 2 := Real.log_two_gt_d9
@@ -176,8 +175,8 @@ private theorem prime_factor_setup {n : ℕ} (hn : 1 ≤ n) :
 `∑_{p ∣ n} log p / p ≤ 20 (1 + log (1 + log (n + 1)))`.
 
 Source: derived here, from the Chebyshev-type bound `Nat.sum_primesLE_log_div_le`. Bounds of this
-kind (`∑_{p ∣ W} log p / p ≪ log D₀`) are used in J. Maynard, *Small gaps between primes*,
-Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3), Section 6, (6.8). -/
+kind (`∑_{p ∣ W} log p / p ≪ log D₀`) are used in
+[J. Maynard, *Small gaps between primes* (Section 6, (6.8))][maynard2015smallgaps]. -/
 theorem sum_primeFactors_log_div_le {n : ℕ} (hn : 1 ≤ n) :
     ∑ p ∈ n.primeFactors, Real.log p / p ≤
       20 * (1 + Real.log (1 + Real.log ((n : ℝ) + 1))) := by
@@ -215,10 +214,11 @@ theorem sum_primeFactors_log_div_le {n : ℕ} (hn : 1 ≤ n) :
 /-- **Upper bound for `n / φ n`.** For every `n ≥ 1`,
 `n / φ n ≤ e ^ 200 (1 + log (1 + log (n + 1))) ^ 98`.
 
-Source: derived here, by an explicit-constant form of Mertens' bound `∑_{p ≤ y} 1 / p ≪ log log y`
-(F. Mertens, J. Reine Angew. Math. 78 (1874); G. H. Hardy and E. M. Wright, *An Introduction to
-the Theory of Numbers*, Theorem 427). Hardy and Wright, Theorem 328, give the sharp order
-`n / φ n ≤ (e ^ γ + o(1)) log log n`. -/
+Sources: [F. Mertens, *Ein Beitrag zur analytischen Zahlentheorie*][mertens1874beitrag];
+[G. H. Hardy and E. M. Wright, *An Introduction to the Theory of Numbers* (Theorems 427 and
+328)][hardy2008introduction]. The bound and its constants are derived here, from an
+explicit-constant form of Mertens' bound `∑_{p ≤ y} 1 / p ≪ log log y` (Theorem 427); Theorem 328
+gives the sharp order `n / φ n ≤ (e ^ γ + o(1)) log log n`. -/
 theorem self_div_totient_le {n : ℕ} (hn : 1 ≤ n) :
     (n : ℝ) / n.totient ≤
       Real.exp 200 * (1 + Real.log (1 + Real.log ((n : ℝ) + 1))) ^ 98 := by

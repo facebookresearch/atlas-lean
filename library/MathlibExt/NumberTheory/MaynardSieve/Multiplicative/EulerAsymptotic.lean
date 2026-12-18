@@ -38,10 +38,10 @@ that `∑_{u ≤ x} h u / u = ∑_{d ≤ x} (b d / d) H(x / d)`, where `H` is th
 
 ## References
 
-* J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), arXiv:1311.4600, Lemma 6.1.
-* D. A. Goldston, S. W. Graham, J. Pintz and C. Y. Yıldırım, *Small gaps between products of two
-  primes*, Proc. Lond. Math. Soc. (3) 98 (2009), 741–774, Lemma 4 (Maynard's Lemma 6.1 is its
-  case `κ = 1`).
+* [J. Maynard, *Small gaps between primes* (Lemma 6.1)][maynard2015smallgaps]
+* [D. A. Goldston, S. W. Graham, J. Pintz and C. Y. Yıldırım, *Small gaps between products of two
+  primes* (Lemmas 3 and 4, with `κ = 1`)][goldston2009productstwoprimes]: Maynard's Lemma 6.1 is
+  Lemma 4 with `κ = 1`.
 -/
 
 @[expose] public section
@@ -256,12 +256,11 @@ primes. Then for every real `x ≥ 1`,
 `|∑_{1 ≤ u ≤ x} h u / u - (∏_{p ≤ x} (1 - 1 / p) (1 + h p / p)) log x|
   ≤ 17 e² (M / φ M) (1 + ∑_{p ∣ M} log p / p)`.
 
-Source: a variant of J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), Lemma 6.1 with `G = 1` (with `h(u) / u` in the role of his `μ(u)² g(u)`),
-which Maynard takes from D. A. Goldston, S. W. Graham, J. Pintz and C. Y. Yıldırım, *Small gaps
-between products of two primes*, Proc. Lond. Math. Soc. (3) 98 (2009), Lemma 4, with `κ = 1`.
-The hypotheses, the main term with the Euler product truncated at `x`, the explicit constant and
-the proof are derived here. -/
+Sources: [J. Maynard, *Small gaps between primes* (Lemma 6.1 with `G = 1`)][maynard2015smallgaps];
+[D. A. Goldston, S. W. Graham, J. Pintz and C. Y. Yıldırım, *Small gaps between products of two
+primes* (Lemma 3, with `κ = 1`)][goldston2009productstwoprimes]. This is a variant, with `h(u) / u`
+in the role of their `μ(u)² g(u)`; the hypotheses, the main term with the Euler product truncated
+at `x`, the explicit constant and the proof are derived here. -/
 theorem abs_sum_div_sub_eulerProduct_mul_log_le {M : ℕ} (hM0 : M ≠ 0)
     {h : ArithmeticFunction ℝ} (hh : h.IsMultiplicative)
     (hsq : ∀ p k : ℕ, p.Prime → 2 ≤ k → h (p ^ k) = 0)
@@ -402,8 +401,7 @@ theorem abs_sum_div_sub_eulerProduct_mul_log_le {M : ℕ} (hM0 : M ≠ 0)
       · simp [aw, hbd0]
       · rw [← hfac d hd]
         refine mul_le_mul_of_nonneg_left ?_ (haw0 d)
-        have hd0 : d ≠ 0 := Nat.pos_iff_ne_zero.mp (Nat.pos_of_mem_divisors hd)
-        have := log_natCast_le_mul_sum_log hd0
+        have := log_natCast_le_mul_sum_log
           (factorization_le_two_of_moebiusTransform_ne_zero hh hsq hbd0)
         simpa using this
     have step2 : ∑ d ∈ Q.divisors, aw d * (2 * ∑ p ∈ P.filter (· ∣ d), Real.log p) =

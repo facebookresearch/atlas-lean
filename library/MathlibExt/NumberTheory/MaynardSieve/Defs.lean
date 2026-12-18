@@ -19,18 +19,24 @@ public import MathlibExt.NumberTheory.PrimeGapBoundsHypothesesDefs
 /-!
 # Maynard's sieve: statements
 
-* `IsSmoothMaynardProfile`: the smooth profiles `F` for which Maynard's sieve weights are built.
+* `IsSmoothMaynardProfile`: the smooth profiles `F` for which Maynard's sieve weights are built
+  here: closed support in the interior of Maynard's simplex and `I_k(F) ≠ 0`.
 * `MaynardAsymptotics`: the existence, for every admissible set of shifts and every smooth profile,
-  of non-negative weights whose two sieve sums `S₁` and `S₂` have the limits Maynard's
-  Proposition 4.1 gives. This is the existential form of that proposition's conclusion, the
-  hypothesis taken by
+  of non-negative weights whose two sieve sums `S₁` and `S₂` have the limits of Maynard's
+  Proposition 4.1. It is the hypothesis taken by
   `MathlibExt.NumberTheory.GPYMaynard.infinite_lt_primeShiftCount_of_maynard_asymptotics`. It does
   not fix the weights, so on its own it is a statement about the primes, not a sieve estimate;
   `MathlibExt.NumberTheory.MaynardSieve.maynardAsymptotics_of_level` proves it from a level of
   distribution by building Maynard's weights.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Proposition 4.1.
+Maynard's Proposition 4.1 takes a smooth `F` supported on the simplex `R_k` with `I_k(F) ≠ 0` and
+`J_k^{(m)}(F) ≠ 0` for each `m`. The profiles here have closed support in the interior of `R_k`
+(a restriction), but need only `I_k(F) ≠ 0`: a profile may have `J_k^{(m)}(F) = 0` for some or all
+`m`, and `k = 0` is allowed. These two extensions are derived here, not taken from the paper.
+
+## References
+
+* [J. Maynard, *Small gaps between primes* (Proposition 4.1)][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -41,10 +47,17 @@ open Filter Topology MathlibExt.NumberTheory.GPYMaynard
 
 /-- **Smooth Maynard profile.** A function $F : \mathbb{R}^k \to \mathbb{R}$ is a smooth Maynard
 profile if it is infinitely differentiable, its closed support lies in the interior of Maynard's
-simplex $R_k = \{x \in [0, \infty)^k : x_1 + \dots + x_k \le 1\}$, and $I_k(F) \ne 0$.
+simplex $R_k = \{x \in [0, \infty)^k : x_1 + \dots + x_k \le 1\}$, and $I_k(F) \ne 0$. Nothing is
+asked of $J_k^{(m)}(F)$, and $k = 0$ is allowed. For example, for $k = 1$ the derivative $F$ of a
+nonconstant smooth function with compact support in $(0, 1)$ is a smooth Maynard profile with
+$I_1(F) > 0$ and $J_1^{(1)}(F) = 0$.
 
-Source: J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Proposition 4.1 (which allows
-piecewise differentiable profiles supported on $R_k$). -/
+Source: [J. Maynard, *Small gaps between primes* (Proposition 4.1)][maynard2015smallgaps]; the
+interior-support condition is a restriction made here, and allowing $J_k^{(m)}(F) = 0$ and
+$k = 0$ are extensions derived here.
+
+Source claims: Proposition 4.1 takes a fixed smooth $F$ supported on $R_k$ and assumes both
+$I_k(F) \ne 0$ and $J_k^{(m)}(F) \ne 0$ for each $m$. -/
 def IsSmoothMaynardProfile (k : ℕ) (F : (Fin k → ℝ) → ℝ) : Prop :=
   ContDiff ℝ (⊤ : ℕ∞) F ∧ tsupport F ⊆ interior (maynardSimplex k) ∧ maynardI k F ≠ 0
 
@@ -55,12 +68,18 @@ for all large $N$, with
 $$\frac{1}{B(N)} \sum_{N \le n < 2N} w_N(n) \to I_k(F), \qquad
 \frac{1}{B(N)} \sum_{N \le n < 2N} \Bigl(\sum_{h \in H} 1_{\mathbb{P}}(n + h)\Bigr) w_N(n) \to
 \Bigl(\frac{\theta}{2} - \delta\Bigr) \sum_{m=1}^{k} J_k^{(m)}(F).$$
-The weights are not fixed: this is the conclusion of Maynard's Proposition 4.1 in existential
-form, not the proposition itself, which concerns his specific sieve weights.
+The weights are not fixed, and $F$ ranges over all smooth Maynard profiles, including those with
+some $J_k^{(m)}(F) = 0$; the case $k = 0$ (no shifts) is included.
 
-Source: J. Maynard, *Small gaps between primes*, arXiv:1311.4600v3, Proposition 4.1, where the
-weights are his sieve weights supported on $n \equiv \nu_0 \pmod W$, with
-$R = N^{\theta/2 - \delta}$ and $B(N) = \varphi(W)^k N (\log R)^k / W^{k+1}$. -/
+Source: [J. Maynard, *Small gaps between primes* (Proposition 4.1)][maynard2015smallgaps]; this is
+the conclusion of that proposition in existential form, and the cases with some
+$J_k^{(m)}(F) = 0$ and the case $k = 0$ are extensions derived here.
+
+Source claims: Proposition 4.1 concerns Maynard's specific sieve weights, supported on
+$n \equiv \nu_0 \pmod W$, with $R = N^{\theta/2 - \delta}$ and
+$B(N) = \varphi(W)^k N (\log R)^k / W^{k+1}$, assuming that the primes have exponent of distribution
+$\theta$, that $F$ is smooth and supported on $R_k$, and that $I_k(F) \ne 0$ and
+$J_k^{(m)}(F) \ne 0$ for each $m$. -/
 def MaynardAsymptotics (θ : ℝ) : Prop :=
   ∀ (k : ℕ) (H : Finset ℕ), H.card = k →
     MetaMathlibExt.IsAdmissibleFinset (H.image fun h : ℕ => (h : ℤ)) →

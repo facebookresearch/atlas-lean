@@ -28,8 +28,8 @@ The proof is the classical one: `d(n) / n ^ ε = ∏_{p ^ a ∥ n} (a + 1) / p ^
 
 ## References
 
-* G. H. Hardy and E. M. Wright, *An Introduction to the Theory of Numbers*, 6th ed., Oxford
-  University Press (2008), Theorem 315.
+* [G. H. Hardy and E. M. Wright, *An Introduction to the Theory of Numbers*
+  (Theorem 315)][hardy2008introduction]
 -/
 
 @[expose] public section
@@ -71,8 +71,8 @@ private theorem add_one_le_factor {ε : ℝ} (hε : 0 < ε) {p : ℕ} (hp : p.Pr
 /-- **The divisor bound.** For every real `ε > 0` there is `C > 0` such that every `n ≥ 1` has at
 most `C * n ^ ε` positive divisors.
 
-Source: G. H. Hardy and E. M. Wright, *An Introduction to the Theory of Numbers*, Theorem 315
-(`d(n) = O(n ^ δ)` for every `δ > 0`). -/
+Source: [G. H. Hardy and E. M. Wright, *An Introduction to the Theory of Numbers*
+(Theorem 315)][hardy2008introduction]: `d(n) = O(n ^ δ)` for every `δ > 0`. -/
 theorem card_divisors_le_mul_rpow {ε : ℝ} (hε : 0 < ε) :
     ∃ C > 0, ∀ n : ℕ, 1 ≤ n → (n.divisors.card : ℝ) ≤ C * (n : ℝ) ^ ε := by
   set K := max 1 (1 / (ε * Real.log 2)) with hKdef

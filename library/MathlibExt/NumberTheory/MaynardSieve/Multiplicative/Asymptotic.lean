@@ -34,11 +34,11 @@ for `p ∤ M`, and `1 - 1 / p` for `p ∣ M`.
 
 ## References
 
-* J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), arXiv:1311.4600, Section 6
-  (Lemma 6.1 and its applications in the proofs of Lemmas 6.2 and 6.3).
-* D. A. Goldston, S. W. Graham, J. Pintz and C. Y. Yıldırım, *Small gaps between products of two
-  primes*, Proc. Lond. Math. Soc. (3) 98 (2009), 741–774, Lemma 4 (Maynard's Lemma 6.1 is its
-  case `κ = 1`).
+* [J. Maynard, *Small gaps between primes* (Lemma 6.1, and its applications with (6.7) and
+  (6.19) in the proofs of Lemmas 6.2 and 6.3)][maynard2015smallgaps]
+* [D. A. Goldston, S. W. Graham, J. Pintz and C. Y. Yıldırım, *Small gaps between products of two
+  primes* (Lemmas 3 and 4, with `κ = 1`)][goldston2009productstwoprimes]: Maynard's Lemma 6.1 is
+  Lemma 4 with `κ = 1`.
 -/
 
 @[expose] public section
@@ -124,22 +124,19 @@ private theorem not_squarefree_prime_pow {p k : ℕ} (hp : p.Prime) (hk : 2 ≤ 
   rw [Nat.squarefree_pow_iff hp.ne_one (by omega)]
   omega
 
-private theorem prime_coprime_iff {p M : ℕ} (hp : p.Prime) : p.Coprime M ↔ ¬ p ∣ M :=
-  Nat.Prime.coprime_iff_not_dvd hp
-
 private theorem sub_one_pos_of_prime {p : ℕ} (hp : p.Prime) : (0 : ℝ) < p - 1 := by
   have : (2 : ℝ) ≤ p := by exact_mod_cast hp.two_le
   linarith
 
 private theorem coprimeTotientWeight_prime {M p : ℕ} (hp : p.Prime) (hpM : ¬ p ∣ M) :
     coprimeTotientWeight M p = p / (p - 1) := by
-  have hc : Squarefree p ∧ p.Coprime M := ⟨hp.prime.squarefree, (prime_coprime_iff hp).mpr hpM⟩
+  have hc : Squarefree p ∧ p.Coprime M := ⟨hp.prime.squarefree, hp.coprime_iff_not_dvd.mpr hpM⟩
   rw [coprimeTotientWeight_apply, ite_eq_left hc]
   rw [Nat.totient_prime hp, Nat.cast_sub hp.one_le, Nat.cast_one]
 
 private theorem coprimeTotientSqWeight_prime {M p : ℕ} (hp : p.Prime) (hpM : ¬ p ∣ M) :
     coprimeTotientSqWeight M p = p * (p - 2) / (p - 1) ^ 2 := by
-  have hc : Squarefree p ∧ p.Coprime M := ⟨hp.prime.squarefree, (prime_coprime_iff hp).mpr hpM⟩
+  have hc : Squarefree p ∧ p.Coprime M := ⟨hp.prime.squarefree, hp.coprime_iff_not_dvd.mpr hpM⟩
   rw [coprimeTotientSqWeight_apply, ite_eq_left hc]
   rw [Nat.totient_prime hp, Nat.cast_sub hp.one_le, Nat.cast_one, hp.primeFactors, prod_singleton]
 
@@ -214,12 +211,12 @@ private theorem truncated_totient_product {M : ℕ} (hM0 : M ≠ 0) {x : ℝ} (h
   ≤ (17 e² + 1) (M / φ M) (1 + ∑_{p ∣ M} log p / p)`,
 where `u` runs over the integers `1 ≤ u ≤ x` coprime to `M`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), Lemma 6.1 with `G = 1` and `γ(p) = 1` for `p ∤ M`, `γ(p) = 0` for `p ∣ M`
-(the choice (6.7), with `M` in place of `W`), whose main term is `(φ M / M) log x`; Maynard
-takes Lemma 6.1 from D. A. Goldston, S. W. Graham, J. Pintz and C. Y. Yıldırım, *Small gaps
-between products of two primes*, Proc. Lond. Math. Soc. (3) 98 (2009), Lemma 4, with `κ = 1`.
-The explicit constant and the form of the error term are derived here. -/
+Sources: [J. Maynard, *Small gaps between primes* (Lemma 6.1 with `G = 1` and `γ` as in (6.7),
+with `M` in place of `W`)][maynard2015smallgaps];
+[D. A. Goldston, S. W. Graham, J. Pintz and C. Y. Yıldırım, *Small gaps between products of two
+primes* (Lemma 3, with `κ = 1`)][goldston2009productstwoprimes]. With `γ(p) = 1` for `p ∤ M` and
+`γ(p) = 0` for `p ∣ M` the main term is `(φ M / M) log x`. The sum over `u ≤ x` (rather than
+`u < x`), the explicit constant and the form of the error term are derived here. -/
 theorem abs_sum_moebius_sq_div_totient_sub_le' {M : ℕ} (hM : 1 ≤ M) {x : ℝ} (hx : 1 ≤ x) :
     |∑ u ∈ Icc 1 ⌊x⌋₊ with u.Coprime M, ((moebius u : ℤ) : ℝ) ^ 2 / u.totient -
         ((M.totient : ℝ) / M) * Real.log x| ≤
@@ -243,7 +240,7 @@ theorem abs_sum_moebius_sq_div_totient_sub_le' {M : ℕ} (hM : 1 ≤ M) {x : ℝ
     (isMultiplicative_coprimeTotientWeight M)
     (fun p k hp hk ↦ by simp [coprimeTotientWeight_apply, not_squarefree_prime_pow hp hk])
     (fun p hp hpM ↦ by
-      simp [coprimeTotientWeight_apply, (prime_coprime_iff hp).not_left.mpr hpM])
+      simp [coprimeTotientWeight_apply, hp.coprime_iff_not_dvd.not_left.mpr hpM])
     (fun p hp hpM ↦ by
       rw [coprimeTotientWeight_prime hp hpM]
       have h1 := sub_one_pos_of_prime hp
@@ -257,7 +254,7 @@ theorem abs_sum_moebius_sq_div_totient_sub_le' {M : ℕ} (hM : 1 ≤ M) {x : ℝ
     refine prod_congr rfl fun p hp ↦ ?_
     have hpp := (Nat.mem_primesLE.mp hp).2
     split_ifs with hpM
-    · simp [coprimeTotientWeight_apply, (prime_coprime_iff hpp).not_left.mpr hpM]
+    · simp [coprimeTotientWeight_apply, hpp.coprime_iff_not_dvd.not_left.mpr hpM]
     · rw [coprimeTotientWeight_prime hpp hpM]
       have h1 := sub_one_pos_of_prime hpp
       have h0 : (0 : ℝ) < p := by linarith
@@ -285,9 +282,9 @@ that for all `M ≥ 1` and real `x ≥ 1`,
 `|∑_{u ≤ x, (u, M) = 1} μ(u)² / φ(u) - (φ M / M) log x| ≤ C (M / φ M) (1 + ∑_{p ∣ M} log p / p)`,
 where `u` runs over the integers `1 ≤ u ≤ x` coprime to `M`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), Lemma 6.1 with `G = 1` and `γ` as in (6.7), with `M` in place of `W`. The
-form of the error term is derived here (see `abs_sum_moebius_sq_div_totient_sub_le'`). -/
+Source: [J. Maynard, *Small gaps between primes* (Lemma 6.1 with `G = 1` and `γ` as in (6.7),
+with `M` in place of `W`)][maynard2015smallgaps]; the form of the error term is derived here (see
+`abs_sum_moebius_sq_div_totient_sub_le'`). -/
 theorem abs_sum_moebius_sq_div_totient_sub_le : ∃ C : ℝ, ∀ M : ℕ, 1 ≤ M → ∀ x : ℝ, 1 ≤ x →
     |∑ u ∈ Icc 1 ⌊x⌋₊ with u.Coprime M, ((moebius u : ℤ) : ℝ) ^ 2 / u.totient -
         ((M.totient : ℝ) / M) * Real.log x| ≤
@@ -328,7 +325,7 @@ private theorem abs_sum_moebius_sq_mul_prod_div_totient_sq_sub_le' {M : ℕ} (hM
     (isMultiplicative_coprimeTotientSqWeight M)
     (fun p k hp hk ↦ by simp [coprimeTotientSqWeight_apply, not_squarefree_prime_pow hp hk])
     (fun p hp hpM ↦ by
-      simp [coprimeTotientSqWeight_apply, (prime_coprime_iff hp).not_left.mpr hpM])
+      simp [coprimeTotientSqWeight_apply, hp.coprime_iff_not_dvd.not_left.mpr hpM])
     (fun p hp hpM ↦ by
       rw [coprimeTotientSqWeight_prime hp hpM]
       have h1 := sub_one_pos_of_prime hp
@@ -349,7 +346,7 @@ private theorem abs_sum_moebius_sq_mul_prod_div_totient_sq_sub_le' {M : ℕ} (hM
     refine prod_congr rfl fun p hp ↦ ?_
     have hpp := (Nat.mem_primesLE.mp hp).2
     split_ifs with hpM
-    · simp [coprimeTotientSqWeight_apply, (prime_coprime_iff hpp).not_left.mpr hpM]
+    · simp [coprimeTotientSqWeight_apply, hpp.coprime_iff_not_dvd.not_left.mpr hpM]
     · rw [coprimeTotientSqWeight_prime hpp hpM]
       have h1 := sub_one_pos_of_prime hpp
       have h0 : (0 : ℝ) < p := by linarith
@@ -432,10 +429,12 @@ prime `p ≤ D` divides `M`, and all real `x ≥ 1`,
   ≤ C (φ M / M) log x / D + C (M / φ M) (1 + ∑_{p ∣ M} log p / p)`,
 where `u` runs over the integers `1 ≤ u ≤ x` coprime to `M`.
 
-Source: derived here from `abs_sum_div_sub_eulerProduct_mul_log_le`, an explicit form of
-J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3),
-Lemma 6.1 with `G = 1`; on squarefree `u`, `g` is Maynard's function with `g(p) = p - 2`
-(Lemma 5.2). Maynard does not state this estimate. -/
+Source: derived here from `abs_sum_div_sub_eulerProduct_mul_log_le`, a variant of
+[J. Maynard, *Small gaps between primes* (Lemma 6.1 with `G = 1`)][maynard2015smallgaps]. The sum
+is that lemma's sum with `γ(p) = p (p - 2) / (p ^ 2 - p - 1)` for `p ∤ M` and `γ(p) = 0` for
+`p ∣ M`, and on squarefree `u` the factor `∏_{p ∣ u} (p - 2)` is Maynard's `g(u)` of Lemma 5.2;
+Maynard does not state this estimate, and the comparison of its main term with
+`(φ M / M) log x` is derived here. -/
 theorem abs_sum_moebius_sq_mul_prod_div_totient_sq_sub_le : ∃ C : ℝ, ∀ M : ℕ, 1 ≤ M →
     ∀ D : ℝ, 2 ≤ D → (∀ p : ℕ, p.Prime → (p : ℝ) ≤ D → p ∣ M) → ∀ x : ℝ, 1 ≤ x →
     |∑ u ∈ Icc 1 ⌊x⌋₊ with u.Coprime M, ((moebius u : ℤ) : ℝ) ^ 2 *

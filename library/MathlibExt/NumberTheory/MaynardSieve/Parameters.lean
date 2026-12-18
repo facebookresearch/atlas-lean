@@ -26,10 +26,9 @@ The bound `D₀(N) = max(h₀, 2, ⌊log log N⌋)` on the primes dividing `W`, 
 range `R = e^L`, with the elementary growth facts the error terms use: `W ≪ (log N)^2` and powers
 of `log log N` are `o(log N)`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Section 4 (the `W`-trick and Proposition 4.1, with
-`R = N^{θ/2 - δ}`). Maynard takes `D₀ = log log log N` in (4.1); the choice of `D₀` and the
-shift `N + 3` are made here.
+Source: [J. Maynard, *Small gaps between primes* (Section 4, (4.1) and
+Proposition 4.1)][maynard2015smallgaps], for the `W`-trick and `R = N^{θ/2 - δ}`. Maynard takes
+`D₀ = log log log N` in (4.1); the choice of `D₀` and the shift `N + 3` are made here.
 -/
 
 @[expose] public section
@@ -42,16 +41,14 @@ open Filter Topology
 /-- `sieveD h₀ N = D₀(N) = max(h₀, 2, ⌊log log N⌋)`, the bound on the primes dividing the
 `W`-trick modulus `W = ∏_{p ≤ D₀(N)} p`. The sieve level `R` is `sieveLevel`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), Section 4, which takes `D₀ = log log log N` in (4.1); this choice of `D₀`
-is made here. -/
+Source: [J. Maynard, *Small gaps between primes* (Section 4, (4.1))][maynard2015smallgaps], which
+takes `D₀ = log log log N`; this choice of `D₀` is made here. -/
 noncomputable def sieveD (h₀ N : ℕ) : ℕ := max (max h₀ 2) ⌊Real.log (Real.log N)⌋₊
 
 /-- `sieveL θ δ N = L(N) = (θ/2 - δ) log (N + 3)`, the logarithm of the sieve range `R = e^L`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), Proposition 4.1, where `R = N^{θ/2 - δ}`; the shift `N + 3`, which keeps
-`log (N + 3) ≥ 1`, is made here. -/
+Source: [J. Maynard, *Small gaps between primes* (Proposition 4.1)][maynard2015smallgaps], where
+`R = N^{θ/2 - δ}`; the shift `N + 3`, which keeps `log (N + 3) ≥ 1`, is made here. -/
 noncomputable def sieveL (θ δ : ℝ) (N : ℕ) : ℝ := (θ / 2 - δ) * Real.log (N + 3)
 
 /-- **`D₀(N) ≥ 2`.**
@@ -134,7 +131,8 @@ private theorem tendsto_one_add_log_pow_div (a : ℕ) :
 /-- **`W = ∏_{p ≤ D₀(N)} p ≤ 4^{max(h₀, 2)} (log (N + 3))²`** for all natural numbers `h₀`
 and `N`.
 
-Source: derived here, from the bound `primorial n ≤ 4 ^ n`. Maynard (Section 4) notes
+Source: derived here, from the bound `primorial n ≤ 4 ^ n`.
+[J. Maynard, *Small gaps between primes* (Section 4, after (4.1))][maynard2015smallgaps] notes
 `W ≪ (log log N)²` for his choice `D₀ = log log log N`. -/
 theorem primorial_sieveD_le (h₀ N : ℕ) :
     (primorial (sieveD h₀ N) : ℝ) ≤ 4 ^ max h₀ 2 * Real.log ((N : ℝ) + 3) ^ 2 := by
@@ -229,9 +227,9 @@ For `W = ∏_{p ≤ D₀(N)} p` and `L = (θ/2 - δ) log (N + 3)`, the quantity
 `a`; this is the smallness of the error terms in Maynard's one-dimensional sums relative to the
 main term `(φ(W)/W) log R`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), 383-413
-(numbering of arXiv:1311.4600v3), Section 6 (the error terms of the applications of Lemma 6.1).
-The ratio estimate, for the choice `D₀ = max(h₀, 2, ⌊log log N⌋)` made here, is derived here.
+Source: derived here, for the choice `D₀ = max(h₀, 2, ⌊log log N⌋)` made here; compare the
+error terms of the applications of Lemma 6.1 in
+[J. Maynard, *Small gaps between primes* (Section 6)][maynard2015smallgaps].
 -/
 
 @[expose] public section
@@ -289,9 +287,9 @@ private theorem key_bound {r S G K K' lam ℓ c₀ : ℝ} (a : ℕ) (hr0 : 0 ≤
 `W = ∏_{p ≤ D₀(N)} p`, `L = (θ/2 - δ) log (N + 3)` with `θ/2 - δ > 0`, and every `a : ℕ`,
 `(W/φ(W)) (1 + ∑_{p ∣ W} log p / p) (1 + log (1 + L))^a / ((φ(W)/W) L) → 0` as `N → ∞`.
 
-Source: derived here. It shows that error terms of this size, as in the applications of Lemma 6.1
-in J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3),
-Section 6, are negligible against the main term `(φ(W)/W) log R`. -/
+Source: derived here. It shows that error terms of this size are negligible against the main
+term `(φ(W)/W) log R`, as for the applications of Lemma 6.1 in
+[J. Maynard, *Small gaps between primes* (Section 6)][maynard2015smallgaps]. -/
 theorem tendsto_sieve_error_ratio (h₀ : ℕ) {θ δ : ℝ} (hθδ : 0 < θ / 2 - δ) (a : ℕ) :
     Tendsto (fun N : ℕ =>
       ((primorial (sieveD h₀ N) : ℝ) / (primorial (sieveD h₀ N)).totient) *

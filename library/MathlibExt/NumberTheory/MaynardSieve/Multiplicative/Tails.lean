@@ -29,8 +29,7 @@ import MathlibExt.NumberTheory.MaynardSieve.Multiplicative.Basic
 
 ## References
 
-* J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), arXiv:1311.4600, Sections 5
-  and 6.
+* [J. Maynard, *Small gaps between primes* (Sections 5 and 6)][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -151,8 +150,8 @@ private theorem exp_sub_one_le {t : ℝ} (ht : 0 ≤ t) (ht4 : t ≤ 4) :
 factors greater than `D`, then `∑_{s ∈ S} μ(s)² / φ(s)² ≤ 4 e⁴ / D`.
 
 Source: derived here. Tails of this kind, over integers whose prime factors all exceed `D₀`,
-are bounded in the proofs of J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015)
-383–413 (arXiv:1311.4600v3), Lemmas 5.1–5.3. -/
+are bounded in [J. Maynard, *Small gaps between primes* (proofs of Lemmas 5.1–5.3, e.g.
+(5.12))][maynard2015smallgaps]. -/
 theorem sum_moebius_sq_div_totient_sq_le_of_lt {D : ℝ} (hD : 1 ≤ D) {S : Finset ℕ}
     (hS : ∀ s ∈ S, 2 ≤ s ∧ ∀ p ∈ s.primeFactors, D < p) :
     ∑ s ∈ S, ((moebius s : ℤ) : ℝ) ^ 2 / (s.totient : ℝ) ^ 2 ≤ 4 * Real.exp 4 / D := by

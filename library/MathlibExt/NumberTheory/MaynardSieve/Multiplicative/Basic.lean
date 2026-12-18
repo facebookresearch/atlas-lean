@@ -20,8 +20,8 @@ import Mathlib.Tactic
 /-!
 # Elementary tools for sums of multiplicative functions
 
-This file collects elementary facts used to estimate sums of multiplicative functions in
-J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), arXiv:1311.4600, Section 6.
+This file collects elementary facts used here to estimate sums of multiplicative functions such as
+those of Section 6 of Maynard's paper.
 
 * `sum_divisors_prod_pow`: a finite Euler product. For a multiplicative function `f` and a finite
   set `P` of primes, the sum of `f` over the divisors of `∏ p ∈ P, p ^ k` is
@@ -30,6 +30,10 @@ J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015), arXiv:1311.46
 * `prod_one_add_le_exp_sum_of_nonneg_on` and `one_sub_sum_le_prod_one_sub`, the standard
   comparisons between products and sums.
 * The bound `∏ p ∣ M, (1 + 1 / p) ≤ M / φ M`.
+
+## References
+
+* [J. Maynard, *Small gaps between primes* (Section 6)][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -231,22 +235,14 @@ theorem prod_one_add_inv_le_self_div_totient {M : ℕ} (hM : M ≠ 0) :
       positivity
     nlinarith
 
-/-- For `d ≠ 0`, `log d = ∑_{p ∣ d} v_p(d) log p`. -/
-private theorem log_natCast_eq_sum_factorization {d : ℕ} (hd : d ≠ 0) :
-    Real.log d = ∑ p ∈ d.primeFactors, (d.factorization p : ℝ) * Real.log p := by
-  conv_lhs => rw [← Nat.prod_factorization_pow_eq_self hd]
-  rw [Finsupp.prod, Nat.support_factorization, Nat.cast_prod, Real.log_prod]
-  · refine sum_congr rfl fun p _ ↦ ?_
-    rw [Nat.cast_pow, Real.log_pow]
-  · intro p hp
-    exact_mod_cast pow_ne_zero _ (Nat.prime_of_mem_primeFactors hp).ne_zero
+/-- If every prime exponent of the natural number `d` is at most `k`, then
+`log d ≤ k ∑_{p ∣ d} log p`. (For `d = 0` both sides are `0`: `Real.log 0 = 0` and `0` has no
+prime factors.)
 
-/-- If every prime exponent of `d ≠ 0` is at most `k`, then `log d ≤ k ∑_{p ∣ d} log p`.
-
-Source: derived here. -/
-theorem log_natCast_le_mul_sum_log {d k : ℕ} (hd : d ≠ 0) (hk : ∀ p, d.factorization p ≤ k) :
+Source: derived here, from Mathlib's `Real.log_nat_eq_sum_factorization`. -/
+theorem log_natCast_le_mul_sum_log {d k : ℕ} (hk : ∀ p, d.factorization p ≤ k) :
     Real.log d ≤ k * ∑ p ∈ d.primeFactors, Real.log p := by
-  rw [log_natCast_eq_sum_factorization hd, mul_sum]
+  rw [Real.log_nat_eq_sum_factorization, Finsupp.sum, Nat.support_factorization, mul_sum]
   refine sum_le_sum fun p _ ↦ mul_le_mul_of_nonneg_right (by exact_mod_cast hk p) ?_
   exact Real.log_natCast_nonneg p
 
