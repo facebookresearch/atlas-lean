@@ -18,3 +18,7 @@
 - [Integrating over genealogies versus plug-in inference](genealogy-uncertainty-versus-plug-in-inference.md)
 - [Multiple sequentially Markov coalescent: first-coalescence hidden state](msmc-and-cross-coalescence-rates.md)
 - [SMC++: a distinguished pair with the conditioned site-frequency spectrum](smc-plus-plus-conditioned-site-frequency-spectrum.md)
+- [The single-population MSMC transition kernel](msmc-single-population-transition.md)
+- [The MSMC no-mutation emission weight](msmc-no-mutation-emission.md)
+- [The MSMC emission weight for a singleton in the first pair](msmc-first-pair-singleton-emission.md)
+- [The first-coalescence time law at constant population size](msmc-first-coalescence-time-law.md)

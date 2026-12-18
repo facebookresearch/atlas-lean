@@ -4,12 +4,22 @@ Schiffels and Durbin (2014) extend pairwise sequentially Markov inference to $M$
 
 ## Depends on
 
+
 - [MSMC2: pairwise composite likelihood under the sequentially Markovian coalescent](../../../two-locus-coalescent/multiple-sequentially-markovian-coalescent/msmc2-pairwise-composite-likelihood.md)
+- [MSMC: first-coalescence hidden Markov model](../../../genomic-inference-of-genealogies-and-demography/msmc-first-coalescence-and-cross-coalescence/msmc-first-coalescence-hidden-markov-model.md)
+- [Pairwise sequentially Markov coalescents SMC and SMC′](../../../two-locus-coalescent/sequentially-markov-coalescent-smc-smc-pairwise.md)
+- [The single-population MSMC transition kernel](msmc-single-population-transition.md)
+- [The MSMC no-mutation emission weight](msmc-no-mutation-emission.md)
+- [The MSMC emission weight for a singleton in the first pair](msmc-first-pair-singleton-emission.md)
 
 ## Expansion
 
-1. The first-coalescence hidden state for $M$ haplotypes, the singleton-branch emission, and the SMC′-based transitions.
-2. The law of the first coalescence time and its mean $2/(M(M - 1))$.
+1. Complete the emission specification for $M>2$: singleton outside the first pair, higher-frequency variant, double mutation, missing data, and averaging over observations compatible with ambiguous phase. Distinguish the emission rule for $M=2$.
+2. Specify the modification to the SMC′ transition kernel for samples from distinct subpopulations with different within- and cross-population coalescence rates.
+
+## Proof depends on
+
+- [The first-coalescence time law at constant population size](msmc-first-coalescence-time-law.md)
 
 ## Sources
 
