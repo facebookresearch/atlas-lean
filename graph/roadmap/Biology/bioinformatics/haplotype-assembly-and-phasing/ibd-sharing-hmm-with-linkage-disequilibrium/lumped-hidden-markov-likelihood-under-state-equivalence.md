@@ -29,9 +29,9 @@ than in $|\mathcal{S}|$.
 
 ## Depends on
 
-- [Likelihood of the observations](../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/likelihood.md)
-- [The forward algorithm computes the likelihood](../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/likelihood-eq-sum-forward.md)
-- [Strong lumpability onto the image of a finite Markov chain](../../../Probability/markov-chains/finite-markov-chains/strong-lumpability-of-finite-markov-chains.md)
+- [Likelihood of the observations](../../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/likelihood.md)
+- [The forward algorithm computes the likelihood](../../../../ComputerScience/machine-learning/probabilistic-graphical-models/hidden-markov-models/likelihood-eq-sum-forward.md)
+- [Strong lumpability onto the image of a finite Markov chain](../../../../Probability/markov-chains/finite-markov-chains/strong-lumpability-of-finite-markov-chains.md)
 
 ## Expansion
 
