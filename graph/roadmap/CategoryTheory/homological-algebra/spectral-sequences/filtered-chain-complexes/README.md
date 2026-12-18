@@ -3,7 +3,7 @@
 ## Filtration
 
 - [Level D val](level-d-val.md)
-- [Action of a quotient linear map on cosets](graded-d-mk.md)
+- [Action of an induced semilinear map on cosets](graded-d-mk.md)
 - [Graded D comp apply](graded-d-comp-apply.md)
 - [Graded D mk eq zero iff](graded-d-mk-eq-zero-iff.md)
 - [Graded D mk eq iff](graded-d-mk-eq-iff.md)
