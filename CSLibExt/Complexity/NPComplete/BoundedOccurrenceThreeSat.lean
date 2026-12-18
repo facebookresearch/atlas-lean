@@ -17,7 +17,7 @@ import CSLibExt.Computability.Complexity.PairProjection
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameCount
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
-import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import CSLibExt.Computability.Complexity.Preimage
 import CSLibExt.Logics.Propositional.CookReckhowProperties
@@ -52,36 +52,24 @@ open Cslib.Logic.LegacyPL
 
 -- A decoded list is the concatenation of the frames of raw payloads, one per element, each
 -- decoding to its element.
-private theorem list_parts {α : Type} [BitstringEncoding α] :
-    ∀ (r : List Bool) (as : List α), bitDecode r = some as →
-      ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
-        List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
-  intro r
-  induction h : r.length using Nat.strong_induction_on generalizing r with
-  | _ n ih =>
-    intro as hd
-    cases r with
-    | nil =>
-      have h0 : bitDecode (α := List α) [] = some [] := rfl
-      rw [h0] at hd
-      cases hd
-      exact ⟨[], rfl, List.Forall₂.nil⟩
-    | cons b r' =>
-      cases hu : undelimit (b :: r') with
-      | none =>
-        rw [decode_list_none_of_undelimit_none (by simp) hu] at hd
-        cases hd
-      | some pr =>
-        obtain ⟨p, rest⟩ := pr
-        have he := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).mp hu
-        rw [he, decode_list_delimit] at hd
-        obtain ⟨a, ha, hd'⟩ := Option.bind_eq_some_iff.mp hd
-        obtain ⟨as', hrest, rfl⟩ := Option.map_eq_some_iff.mp hd'
-        have hl : rest.length < n := by
-          rw [← h, he, List.length_append, length_delimit]
-          omega
-        obtain ⟨ps, hps, hf⟩ := ih _ hl rest rfl as' hrest
-        exact ⟨p :: ps, by rw [he, hps]; rfl, List.Forall₂.cons ha hf⟩
+private theorem list_parts {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
+    (h : bitDecode r = some as) :
+    ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
+      List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
+  change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
+  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
+  refine ⟨ps, blocks_decode_sound hps, ?_⟩
+  clear h hps
+  induction ps generalizing as with
+  | nil =>
+    cases hm
+    exact List.Forall₂.nil
+  | cons p ps ih =>
+    rw [List.mapM_cons] at hm
+    obtain ⟨a, ha, hm'⟩ := Option.bind_eq_some_iff.mp hm
+    obtain ⟨bs, hbs, hb⟩ := Option.bind_eq_some_iff.mp hm'
+    cases hb
+    exact List.Forall₂.cons ha (ih hbs)
 
 -- Removing one level of frames from a sequence of frames concatenates their payloads.
 private theorem unframeBits_frames (ps : List (List Bool)) :
@@ -152,13 +140,13 @@ private def varCodes (x : List Bool) : List Bool :=
 private theorem unframe_cnf {r : List Bool} {φ : CNF} (h : bitDecode r = some φ) :
     ∃ L : List (List Bool), unframeBits r = (L.map delimit).flatten ∧
       List.Forall₂ (fun p a => bitDecode (α := ℕ × Bool) p = some a) L φ.flatten := by
-  obtain ⟨cs, rfl, hcs⟩ := list_parts r φ h
+  obtain ⟨cs, rfl, hcs⟩ := list_parts h
   rw [unframeBits_frames]
   clear h
   induction hcs with
   | nil => exact ⟨[], rfl, List.Forall₂.nil⟩
   | @cons c clause cs φ' hc _ ih =>
-    obtain ⟨ls, rfl, hls⟩ := list_parts c clause hc
+    obtain ⟨ls, rfl, hls⟩ := list_parts hc
     obtain ⟨L, hL, hf⟩ := ih
     refine ⟨ls ++ L, ?_, ?_⟩
     · simp [hL]
