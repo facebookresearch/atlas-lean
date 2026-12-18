@@ -7,3 +7,7 @@ Conformal compactification, conformal diagrams, conformal flatness of Robertsonâ
 - [Robertsonâ€“Walker spacetimes are conformally flat](flrw-conformally-flat.md)
 - [Isotropic cosmological singularity](isotropic-cosmological-singularity.md)
 - [Crossover surface in conformal cyclic cosmology](conformal-cyclic-crossover.md)
+- [Trace-free stress-energy](trace-free-stress-energy.md)
+- [Einstein equation with a trace-free source and positive cosmological constant](einstein-equation-trace-free-source.md)
+- [Spacelike future boundary of the smooth Starobinsky form](starobinsky-spacelike-boundary.md)
+- [Tod's leading crossover coefficients at a compact boundary](tod-leading-crossover-coefficients.md)
