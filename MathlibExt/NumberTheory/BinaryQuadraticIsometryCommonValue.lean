@@ -56,7 +56,9 @@ private lemma some_value (a b c : K) (hd : disc a b c ≠ 0) (h2 : (2 : K) ≠ 0
 Over a field of characteristic different from two, write a binary form as
 $ax^2+2bxy+cy^2$, with determinant $ac-b^2$. Two such forms of nonzero determinant are
 isometric if and only if their determinants have the same square class and the forms
-represent at least one common nonzero scalar.
+represent at least one common nonzero scalar. The nonzero determinant of the first form is
+the source's hypothesis; the proof does not need it, since under either side of the equivalence
+it follows from that of the second form.
 
 Source: P. L. Clark, [*Quadratic Forms Chapter I: Witt's Theory*](https://web.archive.org/web/20210107203631id_/http://math.uga.edu/~pete/quadraticforms.pdf),
 Corollary 5.3, pp. 12–13; the discriminant used here is the determinant modulo squares. -/
