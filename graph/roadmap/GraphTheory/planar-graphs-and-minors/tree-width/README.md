@@ -34,10 +34,19 @@ tree-width at most every $k$.
 - [Grid theorem (Robertson–Seymour)](exists-grid-minor-of-not-has-treewidth-a.md)
 - [Graphs of bounded tree-width are well-quasi-ordered by minors (Robertson–Seymour)](exists-is-minor-of-has-treewidth-at-most.md)
 
+## Embeddings in finite-dimensional ℓ₁
+
+- [The weighted simple-path metric and its attainment](weighted-simple-path-metric.md)
+- [Finite cut distances as sums of absolute coordinate differences](finite-cut-coordinates.md)
+- [A tree-decomposition with no empty bags](tree-decomposition-with-nonempty-bags.md)
+- [Separation of pairs in a common bag](separation-within-bags.md)
+- [A map controlling both distances to one bag](control-by-a-common-bag.md)
+- [From common-bag estimates to a bound for all pairs](common-bag-distance-comparison.md)
+- [Bounded-treewidth graph metrics in finite-dimensional ℓ₁](finite-dimensional-embedding-at-bounded-tree-width.md)
+
 ## Related topics
 
 - [Rank-width and vertex-minors](../rank-width-and-vertex-minors/README.md): the analogous width
   parameter for dense graphs; rank-width is at most tree-width plus one.
 - [Graph minors](../graph-minors/README.md): the minor relation under which tree-width is
   monotone and the graph minor theorem.
-- [Bounded-treewidth metrics in finite-dimensional ℓ₁](bounded-treewidth-l1-distortion.md)
