@@ -43,7 +43,7 @@ example (e : Fin 1 → ℤ) (Q : AddMonoidAlgebra ℤ (Fin 1 → ℤ)) :
     simp only [coeff_single, Finsupp.single_apply]
     split <;> decide
   simpa using constantTerm_pow_mul_modEq_tilde (p := 2) (a := 2) (ℓ := 1)
-    (by decide) (by decide) (single e 3) (single e 5) (by simpa using h) Q 1 2
+    (by decide) (single e 3) (single e 5) (by simpa using h) Q 1 2
 
 -- For P̃ = 8x and k = 4, the Cartier step reads the coefficient of x⁻⁷ in Q.
 example (Q : AddMonoidAlgebra ℤ (Fin 1 → ℤ)) :
