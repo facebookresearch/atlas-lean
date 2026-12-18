@@ -18,11 +18,18 @@ Hardy field functions include all logarithmico-exponential functions. Presburger
 
 ## Proof depends on
 
+
 - [The first-order theory of the ring of integers is undecidable](../../../proof-theory/g-del-s-incompleteness-theorems/first-order-theory-of-the-integers-is-undecidable.md)
+- [Mixed differences of a polynomial recover a scaled product](mixed-differences-of-a-polynomial.md)
+- [Iterated forward differences of a bounded sequence](iterated-difference-error-bound.md)
 
 ## Expansion
 
-In each case multiplication on $\mathbb Z$ is defined, so the theory interprets $(\mathbb Z; +, \times)$. If $f$ grows at least quadratically ($f(x)/x^2$ has a positive finite or an infinite limit; Section 3 of the source, whose Subsection 3.5 treats exactly polynomial growth), $f$ is approximated on suitable arbitrarily long intervals by Taylor polynomials, and differentiating these polynomials defines products of arbitrarily large numbers. If $f$ grows faster than linearly but slower than quadratically, there are many intervals on which $f$ looks linear, enough to define multiplication on a restricted domain, which difference sets extend to all of $\mathbb Z \times \mathbb Z$; equidistribution results for Hardy sequences are used. In the sublinear case the inverse of $f$ can be approximated in the theory and grows faster than $x$, which yields a definable rounded Hardy field function of the first kind.
+For growth at least quadratic (Section 3), the mixed-difference identity gives a product test on a polynomial interval, and the iterated-difference bound controls the error when that test is applied to rounded values. It remains to establish Taylor approximation on arbitrarily long intervals and turn these tests into first-order definitions of multiplication. Between consecutive integer powers, this requires modulo-one density of the Taylor coefficients, exact agreement of the rounded function with integer-valued polynomials on long intervals, and first-order detection of those intervals. At exactly polynomial growth (Section 3.5), the leading Taylor coefficient converges, so the density argument does not apply; the proof instead uses a fixed limiting leading coefficient and rescales the product test to separate a nonzero integer discrepancy from the rounding error.
+
+For growth strictly between linear and quadratic (Section 4), the remaining steps are to obtain rounded arithmetic progressions of each prescribed length for all sufficiently large integer slopes, define restricted multiplication from those progressions, and use differences of sufficiently large slopes and sign changes to extend it to all of $\mathbb Z\times\mathbb Z$. The progression argument uses local control of the values modulo one; the general Hardy-sequence density theorem is used in the between-powers argument of Section 3.
+
+For sublinear growth (Section 5), the remaining reduction must recover the rounding of a suitable shifted inverse from a definable integer threshold, with the inequality at half-integers consistent with half-down rounding. It must also justify Hardy field membership and show that the inverse grows faster than linearly while remaining polynomially bounded. This reduces the sublinear case to the superlinear case. In each branch the resulting definition of multiplication must give an interpretation of the integer ring.
 
 ## Sources
 
