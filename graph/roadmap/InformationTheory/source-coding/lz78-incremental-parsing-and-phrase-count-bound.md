@@ -5,20 +5,25 @@ $\lvert \mathcal{A} \rvert \ge 2$.
 
 ## Expansion
 
-A sound expansion has separate pages for:
+1. **Phrase count.** For each finite alphabet $\mathcal A$ with $|\mathcal A|\ge 2$, prove that there is a sequence $\varepsilon_n\to 0$, independent of the input word, with $1-\varepsilon_n>0$ for every $n\ge 2$, such that the incremental phrase count satisfies $c(n)\le n/((1-\varepsilon_n)\log_{|\mathcal A|}n)$ for every word of length $n\ge 2$. Count the last phrase even when it repeats, relate the incremental count to the maximum distinct-phrase count in Section II, inequality (6), and account for the finite lengths not covered by eventual positivity.
+2. **Bit length.** Prove that for each nonempty input word of length $n$ over $\mathcal A$, the binary block encoding has bit length strictly less than $c(n)(\log_2 c(n)+\log_2|\mathcal A|+1)$, counting the final phrase even when it repeats. The estimate is obtained by summing the field widths in Section II, proof of Theorem 2, p. 533.
+3. **Statement prerequisite and coding.** State the general computable encoder/decoder contract, including the representations and permitted decoder side information, and verify that the binary LZ78 block encoder and decoder satisfy it when the block length $n$ is known to the decoder.
 
-1. **Parsing.** The parser splits $x^n$ into phrases, each equal to an earlier phrase (or the empty phrase) extended by
-   one symbol; all phrases are distinct except possibly the last, which may repeat an earlier phrase when the input
-   ends, and the end-of-input convention is stated.
-2. **Coding.** Encoding each phrase as the index of its prefix phrase and its last symbol is a computable injective map
-   whose inverse decodes the input.
-3. **Phrase count.** The number $c(n)$ of phrases satisfies $c(n) \le n / ((1 - \varepsilon_n)\log_{\lvert \mathcal{A} \rvert} n)$ for
-   $n \ge 2$ and a sequence $\varepsilon_n \to 0$ that does not depend on the input, and the code length is less than
-   $c(n)(\log_2 c(n) + \log_2 \lvert \mathcal{A} \rvert + 1)$ bits.
+## Depends on
 
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
+- [LZ78 incremental parsing](../../ComputerScience/not-yet-classified/lz78/parse.md)
+- [LZ78 encoding](../../ComputerScience/not-yet-classified/lz78/encode.md)
+- [Binary serialization of LZ78 block tokens](lz78-binary-block-encoding.md)
+- [Binary LZ78 decoding with a known block length](lz78-binary-block-decoding.md)
 
-- Statement prerequisite: Computable encoder/decoder contract.
+## Proof depends on
+
+- [Proper prefixes of an LZ78 phrase are earlier phrases](../../ComputerScience/not-yet-classified/lz78/prefix-mem-parse.md)
+- [Only the final LZ78 phrase can repeat](lz78-terminal-phrase-repetition.md)
+- [Binary LZ78 block decoding inverts encoding](lz78-binary-block-round-trip.md)
+- [Distinct-parsing inequality for the LZ78 parse](lz78-compression/mul-length-parse-le.md)
+- [The Lempel–Ziv correction term tends to zero](lz78-compression/tendsto-phrase-count-eps.md)
+- [The phrase-count bound applies for all large lengths](lz78-compression/eventually-one-sub-phrase-count-eps-mul.md)
 
 ## Sources
 
