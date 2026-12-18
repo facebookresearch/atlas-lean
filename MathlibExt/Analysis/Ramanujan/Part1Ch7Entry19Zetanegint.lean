@@ -475,7 +475,7 @@ private theorem phi_eq_sin (q : ℕ) [NeZero q] (p : ℕ) (hpq : p < q) (j : ZMo
   congr 1
   ring
 
-private theorem k_ne_zero (q p : ℕ) [NeZero q] (hp : 0 < p) (hpq : p < q) : (p : ZMod q) ≠ 0 := by
+private theorem k_ne_zero (q p : ℕ) (hp : 0 < p) (hpq : p < q) : (p : ZMod q) ≠ 0 := by
   intro h0
   have hval : ((p : ZMod q)).val = 0 := by rw [h0]; exact (ZMod.val_eq_zero _).mpr rfl
   rw [ZMod.val_natCast_of_lt hpq] at hval

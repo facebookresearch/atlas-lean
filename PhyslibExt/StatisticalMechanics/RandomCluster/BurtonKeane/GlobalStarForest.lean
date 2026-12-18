@@ -274,7 +274,6 @@ lemma bc70_upperLines_count {L R : ℕ} (hL : 3 ≤ L) (hR3 : 4 ≤ R)
 open Classical in
 lemma bc70_globalForest_of_doubleStar (ω : ConfigSpace (Sym2 (Site d))) (L R : ℕ)
     {x x' : Site d} (a a' : Fin 3 → Site d)
-    (hxtri : bc67_IsGnTrifurcation ω L x) (hx'tri : bc67_IsGnTrifurcation ω L x')
     (hpair : ∀ y, y ∈ box d R → bc67_IsGnTrifurcation ω L y → y = x ∨ y = x')
     (habdry : ∀ i, a i ∈ vertexBoundary d R) (habdry' : ∀ i, a' i ∈ vertexBoundary d R)
     (lab : Fin 8 → Site d)
@@ -301,7 +300,8 @@ lemma bc70_globalForest_of_doubleStar (ω : ConfigSpace (Sym2 (Site d))) (L R : 
     intro u v
     have := hisoG.map_adj_iff (v := u) (w := v)
     simpa [hisoApp] using this
-  have hGac : G.IsAcyclic := (hisoG.symm.isAcyclic_iff).mpr OsfDoubleStar.dsG_acyclic
+  have hGac : G.IsAcyclic := (hisoG.symm.isAcyclic_iff).mpr
+    (SimpleGraph.IsAcyclic.anti OsfDoubleStar.dsG_le_jdsG OsfDoubleStar.jdsG_isTree.isAcyclic)
   have hGdec : DecidableRel G.Adj := Classical.decRel _
   have hdeg : ∀ i : Fin 8, G.degree (e i) = OsfDoubleStar.dsG.degree i := by
     intro i

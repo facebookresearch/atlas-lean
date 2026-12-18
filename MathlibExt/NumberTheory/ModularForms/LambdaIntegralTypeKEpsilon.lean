@@ -107,15 +107,10 @@ instance noZeroSMulDivisors_lambdaIntegral : NoZeroSMulDivisors O (lambdaIntegra
     · exact Or.inl (Subtype.ext hc)
     · exact Or.inr (Subtype.ext hf)⟩
 
--- `lambdaIntegral` is finitely generated over a principal ideal domain `O`.
-theorem finite_lambdaIntegral [NeZero N] [IsPrincipalIdealRing O] :
-    Module.Finite O (lambdaIntegral O N k ε) :=
-  Module.Finite.of_injective (coeffMap O N k ε) coeffMap_injective
-
 -- `lambdaIntegral` is free over a principal ideal domain `O`.
 theorem free_lambdaIntegral [NeZero N] [IsDomain O] [IsPrincipalIdealRing O] :
     Module.Free O (lambdaIntegral O N k ε) :=
-  have := finite_lambdaIntegral (O := O) (N := N) (k := k) (ε := ε)
+  have := Module.Finite.of_injective (coeffMap O N k ε) coeffMap_injective
   Module.free_of_finite_type_torsion_free'
 
 -- The `𝔪`-criterion: `f ∈ 𝔪 M` if and only if every coefficient of `f` lies in `𝔪`.
@@ -186,6 +181,7 @@ theorem lambdaIntegral_properties [NeZero N] [IsDiscreteValuationRing O] :
       ∀ f : lambdaIntegral O N k ε,
         f ∈ IsLocalRing.maximalIdeal O • (⊤ : Submodule O (lambdaIntegral O N k ε)) ↔
           ∀ n, InMax O (qCoeff (f : ModularForm (Gamma1 N) k) n) :=
-  ⟨free_lambdaIntegral, finite_lambdaIntegral, mem_maximalIdeal_smul_top_iff⟩
+  ⟨free_lambdaIntegral, Module.Finite.of_injective (coeffMap O N k ε) coeffMap_injective,
+    mem_maximalIdeal_smul_top_iff⟩
 
 end MetaMathlibExt.DeligneSerre67

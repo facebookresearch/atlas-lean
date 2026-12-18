@@ -464,13 +464,8 @@ private theorem tendsto_poissonExtension_zero_one {g : ℂ → ℝ}
         = ε / 2 + 2 * ‖w - ζ₀‖ / (δ / 2) ^ 2 * B := by
       rw [Real.circleAverage_fun_add hintPε hintConst]
       have hfirst : Real.circleAverage (fun ζ => poissonKernel 0 w ζ * (ε / 2)) 0 1
-          = ε / 2 := by
-        have heq : (fun ζ => poissonKernel 0 w ζ * (ε / 2))
-            = ((ε / 2) • poissonKernel 0 w) := by
-          funext ζ
-          simp [Pi.smul_apply, smul_eq_mul, mul_comm]
-        rw [heq, Real.circleAverage_smul, circleAverage_poissonKernel hwball]
-        simp [smul_eq_mul]
+          = ε / 2 :=
+        poissonIntegral_const (ε / 2) hwball
       rw [hfirst, Real.circleAverage_const]
     calc dist (poissonIntegral g 0 1 w) (g ζ₀)
         = |poissonIntegral g 0 1 w - g ζ₀| := Real.dist_eq _ _

@@ -57,7 +57,8 @@ example : maxLateness p (fun _ => 10) [0, 2, 1] = ((-4 : ℤ) : WithBot ℤ) := 
 -- The lateness of each job is at most the maximum.
 example (j : Fin 3) : ((completionTime p [0, 2, 1] j - d j : ℤ) : WithBot ℤ) ≤
     maxLateness p d [0, 2, 1] :=
-  le_maxLateness p d [0, 2, 1] j
+  Finset.le_sup (f := fun j => ((completionTime p [0, 2, 1] j - d j : ℤ) : WithBot ℤ))
+    (Finset.mem_univ j)
 
 -- The maximum over no jobs is `⊥`, below every value.
 example (p d : Fin 0 → ℤ) : maxLateness p d [] = ⊥ := maxLateness_of_isEmpty p d []
