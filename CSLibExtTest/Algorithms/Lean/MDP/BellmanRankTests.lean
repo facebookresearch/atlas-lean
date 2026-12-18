@@ -134,8 +134,19 @@ example (ζ : ℝ) (hζ : 0 ≤ ζ) : testModel.bellmanRank polTrue {constFun 0}
   rw [h0]
   exact Matrix.boundedFactorizationRank_zero hζ
 
+-- The trivial σ-algebra `⊥` on `Fin 2` does not have measurable singletons, so the definitions
+-- do not apply to a process whose contexts carry it.
+example : ¬ @MeasurableSingletonClass (Fin 2) ⊥ := by
+  intro h
+  have h0 := @MeasurableSingletonClass.measurableSet_singleton (Fin 2) ⊥ h 0
+  rw [MeasurableSpace.measurableSet_bot_iff] at h0
+  rcases h0 with h0 | h0
+  · exact Set.singleton_ne_empty 0 h0
+  · have h1 : (1 : Fin 2) ∈ ({0} : Set (Fin 2)) := h0 ▸ Set.mem_univ 1
+    simp at h1
+
 -- In a process with horizon `0`, every class has Bellman rank `0`.
-example {X A : Type*} [MeasurableSpace X] {level : X → Fin (0 + 1)}
+example {X A : Type*} [MeasurableSpace X] [MeasurableSingletonClass X] {level : X → Fin (0 + 1)}
     (M : ContextualDecisionProcess X A level) (pol : (X → A → ℝ) → X → A)
     (𝓕 : Set (X → A → ℝ)) (ζ : ℝ) : M.bellmanRank pol 𝓕 ζ = 0 :=
   M.bellmanRank_of_horizon_eq_zero pol 𝓕 ζ rfl
