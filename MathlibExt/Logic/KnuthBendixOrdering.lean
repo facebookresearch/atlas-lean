@@ -29,11 +29,6 @@ a strict partial precedence on a finite signature, from it.
 * `KnuthBendixRel`: the Knuth–Bendix relation of an arbitrary weight function and precedence.
 * `knuthBendixOrdering`: the Knuth–Bendix ordering with its recursive characterization.
 
-## Main results
-
-* `knuthBendixRel_iff`: `KnuthBendixRel` unfolded once, with the argument tuples of equal roots
-  compared lexicographically (`Pi.Lex`).
-
 ## References
 
 * [U. Waldmann, *Automated Reasoning I* (§4.5, p. 121)][waldmann2019ar1]
