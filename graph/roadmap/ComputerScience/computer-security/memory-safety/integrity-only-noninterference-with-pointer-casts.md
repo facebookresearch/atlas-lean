@@ -1,6 +1,6 @@
 # Integrity-only noninterference when pointers can be cast to integers
 
-Extend the [memory-safe language](syntax-and-semantics-of-the-memory-safe-language.md) with an expression $\mathrm{cast}(e)$ that converts a pointer to an integer: for an arbitrary
+Extend the semantics of [Command evaluation in the memory-safe language](command-evaluation.md) with an expression $\mathrm{cast}(e)$ that converts a pointer to an integer: for an arbitrary
 fixed function $f : I \times \mathbb Z \to \mathbb Z$, it evaluates to $f([\![e]\!](s))$ when $[\![e]\!](s)$ is a pointer, so that identifiers become observable. The frame theorems and the secrecy part of noninterference then fail, but integrity survives.
 
 **Theorem.** Let $s_1, s_2, s'$ be states and $c$ a command of the extended language with $\mathrm{vars}(c) \subseteq \mathrm{vars}(s_1)$, $\mathrm{ids}(s_1) \# \mathrm{blocks}(s_2)$ and
@@ -9,7 +9,12 @@ terminating run, although its contents may now influence the rest of the result.
 
 ## Depends on
 
-- [Syntax and semantics of the memory-safe language](syntax-and-semantics-of-the-memory-safe-language.md)
+- [Command evaluation in the memory-safe language](command-evaluation.md)
+- [State operations for the memory-safety frame theorems](state-operations-for-frame-theorems.md)
+
+## Proof depends on
+
+None.
 
 ## Sources
 
