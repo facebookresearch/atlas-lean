@@ -224,24 +224,10 @@ theorem rayleigh_eq_weighted_sum (hT : T.IsSymmetric) (hn : Module.finrank ℝ E
     (x : E) :
     ⟪x, T x⟫_ℝ
       = ∑ i, ((hT.eigenvectorBasis hn).repr x i) ^ 2 * hT.eigenvalues hn i := by
-  set b := hT.eigenvectorBasis hn with hb
-  set c : Fin n → ℝ := fun i => ⟪b i, x⟫_ℝ with hc
-  have hTx : T x = ∑ i, (c i * hT.eigenvalues hn i) • b i := by
-    conv_lhs => rw [← b.sum_repr' x]
-    rw [map_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [map_smul, apply_eigenvectorBasis_real hT hn i, smul_smul]
-  calc ⟪x, T x⟫_ℝ
-      = ⟪∑ i, c i • b i, ∑ i, (c i * hT.eigenvalues hn i) • b i⟫_ℝ := by
-        rw [b.sum_repr', hTx]
-    _ = ∑ i, (starRingEnd ℝ) (c i) * (c i * hT.eigenvalues hn i) :=
-        (b.orthonormal).inner_sum c (fun i => c i * hT.eigenvalues hn i) Finset.univ
-    _ = ∑ i, (b.repr x i) ^ 2 * hT.eigenvalues hn i := by
-        apply Finset.sum_congr rfl
-        intro i _
-        simp [hc, b.repr_apply_apply x i]
-        try ring
+  rw [← (hT.eigenvectorBasis hn).repr.inner_map_map, PiLp.inner_apply]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp [hT.eigenvectorBasis_apply_self_apply hn x i]
+  ring
 
 /-- The second-moment quadratic form is the weighted average of the squared
 eigenvalues. -/
@@ -249,33 +235,11 @@ theorem second_moment_eq_weighted_sum (hT : T.IsSymmetric)
     (hn : Module.finrank ℝ E = n) (x : E) :
     ⟪x, T (T x)⟫_ℝ
       = ∑ i, ((hT.eigenvectorBasis hn).repr x i) ^ 2 * (hT.eigenvalues hn i) ^ 2 := by
-  set b := hT.eigenvectorBasis hn with hb
-  set c : Fin n → ℝ := fun i => ⟪b i, x⟫_ℝ with hc
-  have hTx : T x = ∑ i, (c i * hT.eigenvalues hn i) • b i := by
-    conv_lhs => rw [← b.sum_repr' x]
-    rw [map_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [map_smul, apply_eigenvectorBasis_real hT hn i, smul_smul]
-  have hT2x : T (T x) = ∑ i, (c i * (hT.eigenvalues hn i) ^ 2) • b i := by
-    conv_lhs => rw [hTx]
-    rw [map_sum]
-    apply Finset.sum_congr rfl
-    intro i _
-    rw [map_smul, apply_eigenvectorBasis_real hT hn i, smul_smul]
-    congr 1
-    ring
-  calc ⟪x, T (T x)⟫_ℝ
-      = ⟪∑ i, c i • b i, ∑ i, (c i * (hT.eigenvalues hn i) ^ 2) • b i⟫_ℝ := by
-        rw [b.sum_repr', hT2x]
-    _ = ∑ i, (starRingEnd ℝ) (c i) * (c i * (hT.eigenvalues hn i) ^ 2) :=
-        (b.orthonormal).inner_sum c
-          (fun i => c i * (hT.eigenvalues hn i) ^ 2) Finset.univ
-    _ = ∑ i, (b.repr x i) ^ 2 * (hT.eigenvalues hn i) ^ 2 := by
-        apply Finset.sum_congr rfl
-        intro i _
-        simp [hc, b.repr_apply_apply x i]
-        try ring
+  rw [← (hT.eigenvectorBasis hn).repr.inner_map_map, PiLp.inner_apply]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  simp [hT.eigenvectorBasis_apply_self_apply hn (T x) i,
+    hT.eigenvectorBasis_apply_self_apply hn x i]
+  ring
 
 /-- The quadratic form of a two-sided inverse is the weighted average of the
 reciprocal eigenvalues. -/
@@ -285,35 +249,14 @@ theorem inv_rayleigh_eq_weighted_sum_div (hT : T.IsSymmetric)
     (hTS : ∀ x, T (S x) = x) (hST : ∀ x, S (T x) = x) (x : E) :
     ⟪x, S x⟫_ℝ
       = ∑ i, ((hT.eigenvectorBasis hn).repr x i) ^ 2 / hT.eigenvalues hn i := by
-  set b := hT.eigenvectorBasis hn with hb
-  set c : Fin n → ℝ := fun i => ⟪b i, x⟫_ℝ with hc
-  have hlam : ∀ i, m ≤ hT.eigenvalues hn i ∧ hT.eigenvalues hn i ≤ M :=
-    fun i => eigenvalue_mem_Icc_of_rayleigh_bounds hT hn hray i
-  have hlam_pos : ∀ i, 0 < hT.eigenvalues hn i :=
-    fun i => hm.trans_le (hlam i).1
-  have hSx : S x = ∑ i, (c i / hT.eigenvalues hn i) • b i := by
-    have hTSx : T (∑ i, (c i / hT.eigenvalues hn i) • b i) = x := by
-      rw [map_sum, ← b.sum_repr' x]
-      apply Finset.sum_congr rfl
-      intro i _
-      rw [map_smul, apply_eigenvectorBasis_real hT hn i, smul_smul,
-        div_mul_cancel₀ _ (ne_of_gt (hlam_pos i))]
-    have h1 : T (∑ i, (c i / hT.eigenvalues hn i) • b i) = T (S x) := by
-      rw [hTSx, hTS]
-    have h2 : (∑ i, (c i / hT.eigenvalues hn i) • b i) = S x := by
-      simpa [hST] using congr_arg S h1
-    exact h2.symm
-  calc ⟪x, S x⟫_ℝ
-      = ⟪∑ i, c i • b i, ∑ i, (c i / hT.eigenvalues hn i) • b i⟫_ℝ := by
-        rw [b.sum_repr', hSx]
-    _ = ∑ i, (starRingEnd ℝ) (c i) * (c i / hT.eigenvalues hn i) :=
-        (b.orthonormal).inner_sum c
-          (fun i => c i / hT.eigenvalues hn i) Finset.univ
-    _ = ∑ i, (b.repr x i) ^ 2 / hT.eigenvalues hn i := by
-        apply Finset.sum_congr rfl
-        intro i _
-        simp [hc, b.repr_apply_apply x i]
-        try ring
+  -- Write `x = T y` (with `y = S x`), so that `S x = y`.
+  obtain ⟨y, rfl⟩ : ∃ y, x = T y := ⟨S x, (hTS x).symm⟩
+  rw [hST, ← (hT.eigenvectorBasis hn).repr.inner_map_map, PiLp.inner_apply]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  have hlam_pos : 0 < hT.eigenvalues hn i :=
+    hm.trans_le (eigenvalue_mem_Icc_of_rayleigh_bounds hT hn hray i).1
+  simp [hT.eigenvectorBasis_apply_self_apply hn y i]
+  field_simp
 
 /-- The variance of `T` at a unit vector is the weighted squared deviation
 of the eigenvalues from the Rayleigh quotient. -/

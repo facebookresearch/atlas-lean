@@ -112,13 +112,12 @@ private theorem negCharCM_add_intVec (m : d → ℤ) (x : d → ℝ) (n : d → 
 
 private theorem negCharCM_eq_fourierChar (m : d → ℤ) (x : d → ℝ) :
     negCharCM m x = (𝐞 (-∑ i, x i * (m i : ℝ)) : ℂ) := by
-  simp only [negCharCM, ContinuousMap.comp_apply, ContinuousMap.coe_mk, toUnitAddTorus,
-    UnitAddTorus.mFourier, Pi.neg_apply, fourier_coe_apply, Real.fourierChar_apply]
-  rw [← Complex.exp_sum]
-  congr 1
-  push_cast
-  rw [← Finset.sum_neg_distrib, Finset.mul_sum, Finset.sum_mul]
+  change UnitAddTorus.mFourier (-m) (toUnitAddTorus x) = _
+  rw [mFourier_toUnitAddTorus]
+  congr 2
+  rw [← Finset.sum_neg_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
+  rw [Pi.neg_apply, Int.cast_neg]
   ring
 
 private theorem pi_Ioc_ae_eq_pi_Ico :
@@ -389,6 +388,13 @@ private theorem summable_norm_intVec_inv_pow {N : ℕ} (hN : Fintype.card d < N)
   congr 2
   exact congrArg norm (coe_basisFun_equivFun_symm n)
 
+/-- All but finitely many integer vectors `n` give a nonzero real vector `intVec n`. -/
+private theorem eventually_intVec_ne_zero :
+    ∀ᶠ n : d → ℤ in Filter.cofinite, intVec n ≠ 0 := by
+  filter_upwards [Filter.eventually_cofinite_ne 0] with n hn h
+  apply hn; ext i
+  simpa [intVec] using congrFun h i
+
 private theorem summable_norm_schwartz_intVec (g : SchwartzMap (d → ℝ) ℂ) :
     Summable fun n : d → ℤ => ‖(g : (d → ℝ) → ℂ) (intVec n)‖ := by
   set N := Fintype.card d + 1
@@ -396,16 +402,7 @@ private theorem summable_norm_schwartz_intVec (g : SchwartzMap (d → ℝ) ℂ) 
   refine Summable.of_norm_bounded_eventually
     (g := fun n : d → ℤ => SchwartzMap.seminorm ℝ N 0 g * ‖intVec (d := d) n‖⁻¹ ^ N)
     (hsum.mul_left _) ?_
-  rw [Filter.eventually_cofinite]
-  refine Set.Finite.subset (s := {(0 : d → ℤ)}) (Set.finite_singleton _) ?_
-  intro n hn
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff] at hn ⊢
-  by_contra hne
-  apply hn
-  have hne0 : intVec (d := d) n ≠ 0 := by
-    intro h; apply hne; ext i
-    have := congrFun h i
-    simpa [intVec] using this
+  filter_upwards [eventually_intVec_ne_zero] with n hne0
   have hpos : (0 : ℝ) < ‖intVec (d := d) n‖ ^ N := pow_pos (norm_pos_iff.mpr hne0) _
   have hdecay := SchwartzMap.norm_pow_mul_le_seminorm ℝ g N (intVec n)
   rw [norm_norm, inv_pow, ← div_eq_mul_inv, le_div_iff₀ hpos, mul_comm]
@@ -429,16 +426,7 @@ private theorem summable_one_add_norm_intVec_inv_pow {N : ℕ} (hN : Fintype.car
     Summable fun n : d → ℤ => (1 + ‖intVec (d := d) n‖)⁻¹ ^ N := by
   have hsum := summable_norm_intVec_inv_pow (d := d) hN
   refine Summable.of_norm_bounded_eventually (g := fun n => ‖intVec (d := d) n‖⁻¹ ^ N) hsum ?_
-  rw [Filter.eventually_cofinite]
-  refine Set.Finite.subset (s := {(0 : d → ℤ)}) (Set.finite_singleton _) ?_
-  intro n hn
-  simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff] at hn ⊢
-  by_contra hne
-  apply hn
-  have hne0 : intVec (d := d) n ≠ 0 := by
-    intro h; apply hne; ext i
-    have := congrFun h i
-    simpa [intVec] using this
+  filter_upwards [eventually_intVec_ne_zero] with n hne0
   have h1 : (1 + ‖intVec (d := d) n‖)⁻¹ ^ N ≤ ‖intVec (d := d) n‖⁻¹ ^ N := by
     apply pow_le_pow_left₀ (by positivity)
     exact inv_anti₀ (norm_pos_iff.mpr hne0) (by linarith [norm_nonneg (intVec (d := d) n)])

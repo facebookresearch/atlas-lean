@@ -295,16 +295,22 @@ noncomputable def approxVec (μ : 𝕜) (N : ℕ) : ℓ²(ℕ, 𝕜) := ⟨appro
 theorem approxVec_apply (μ : 𝕜) (N n : ℕ) :
     (approxVec μ N) n = approxFun μ N n := rfl
 
+/-- The squared norm of a vector `f` in `ℓ²(ℕ, 𝕜)` that vanishes outside a finset `s`
+is the finite sum `∑ i ∈ s, ‖f i‖ ^ 2`. -/
+private theorem norm_sq_eq_sum_of_support {f : ℓ²(ℕ, 𝕜)} (s : Finset ℕ)
+    (hs : ∀ i ∉ s, f i = 0) : ‖f‖ ^ 2 = ∑ i ∈ s, ‖f i‖ ^ 2 := by
+  have hpow := lp.norm_rpow_eq_tsum (p := 2) (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal) f
+  have h2 : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by simp
+  simp only [h2, Real.rpow_two] at hpow
+  rw [hpow, tsum_eq_sum (s := s)]
+  intro i hi
+  simp [hs i hi]
+
 /-- The squared norm of the truncated geometric vector is `N + 1`,
 when `‖μ‖ = 1`. -/
 theorem norm_sq_approxVec {μ : 𝕜} (hμ : ‖μ‖ = 1) (N : ℕ) :
     ‖approxVec μ N‖ ^ 2 = (N + 1 : ℝ) := by
-  have hpow := lp.norm_rpow_eq_tsum (p := 2) (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal)
-    (approxVec μ N)
-  have h2 : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by simp
-  simp only [h2, Real.rpow_two] at hpow
-  rw [hpow]
-  rw [tsum_eq_sum (s := Finset.range (N + 1))]
+  rw [norm_sq_eq_sum_of_support (Finset.range (N + 1))]
   · have hterm : ∀ i ∈ Finset.range (N + 1), ‖(approxVec μ N) i‖ ^ 2 = 1 := by
       intro i hi
       rw [Finset.mem_range] at hi
@@ -363,12 +369,7 @@ theorem sub_smul_one_approxVec_apply_of_ne {μ : 𝕜} (hμ : ‖μ‖ = 1) (N :
 geometric vector is `2`, when `‖μ‖ = 1`. -/
 theorem norm_sq_sub_smul_one_approxVec {μ : 𝕜} (hμ : ‖μ‖ = 1) (N : ℕ) :
     ‖(LpShiftOperator.shiftCLM (𝕜 := 𝕜) - μ • 1) (approxVec μ N)‖ ^ 2 = 2 := by
-  have hpow := lp.norm_rpow_eq_tsum (p := 2) (by simp : (0 : ℝ) < (2 : ℝ≥0∞).toReal)
-    ((LpShiftOperator.shiftCLM (𝕜 := 𝕜) - μ • 1) (approxVec μ N))
-  have h2 : (2 : ℝ≥0∞).toReal = (2 : ℝ) := by simp
-  simp only [h2, Real.rpow_two] at hpow
-  rw [hpow]
-  rw [tsum_eq_sum (s := {0, N + 1})]
+  rw [norm_sq_eq_sum_of_support {0, N + 1}]
   · rw [Finset.sum_pair (by omega : (0 : ℕ) ≠ N + 1),
       sub_smul_one_approxVec_apply_zero, sub_smul_one_approxVec_apply_succ hμ]
     have h1 : ‖-(μ : 𝕜)‖ ^ 2 = 1 := by simp [norm_neg, hμ]
@@ -377,10 +378,7 @@ theorem norm_sq_sub_smul_one_approxVec {μ : 𝕜} (hμ : ‖μ‖ = 1) (N : ℕ
     norm_num
   · intro i hi
     rw [Finset.mem_insert, Finset.mem_singleton, not_or] at hi
-    have hz : ((LpShiftOperator.shiftCLM (𝕜 := 𝕜) - μ • 1) (approxVec μ N)) i = 0 :=
-      sub_smul_one_approxVec_apply_of_ne hμ N hi.1 hi.2
-    rw [hz]
-    simp
+    exact sub_smul_one_approxVec_apply_of_ne hμ N hi.1 hi.2
 
 /-- For `‖μ‖ = 1`, `S - μ • 1` is not Fredholm: it has trivial kernel
 and closed range would make it bounded below, contradicting the
