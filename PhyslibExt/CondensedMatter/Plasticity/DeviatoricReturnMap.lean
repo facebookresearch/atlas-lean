@@ -133,6 +133,13 @@ theorem frobenius_inner_eq_sum_mul (A B : 𝕄) : ⟪A, B⟫_ℝ = ∑ i, ∑ j,
 
 /-! ## B. Return map -/
 
+/-- For any real `μ` and real `3 × 3` matrices `σ` and `s`, the plastic strain increment from `σ`
+to `meanStress σ • 1 + s` equals the plastic strain increment from `deviatoricStress σ` to `s`. -/
+private lemma plasticStrainIncrement_meanStress_add (μ : ℝ) (σ s : 𝕄) :
+    plasticStrainIncrement μ σ (meanStress σ • 1 + s) =
+      plasticStrainIncrement μ (deviatoricStress σ) s := by
+  rw [plasticStrainIncrement, plasticStrainIncrement, deviatoricStress, sub_add_eq_sub_sub]
+
 /-- Deviatoric return map with isotropic corrector. For a symmetric trial stress `σTrial`, a
 shear modulus `μ > 0` and a fixed nonempty complete convex yield section `K` of symmetric
 trace-free stresses, put `s := convexProjection K (deviatoricStress σTrial)` and
@@ -176,10 +183,7 @@ theorem deviatoric_return
   have hdevT : (deviatoricStress σTrial)ᵀ = deviatoricStress σTrial := by
     simp only [deviatoricStress, Matrix.transpose_sub, Matrix.transpose_smul,
       Matrix.transpose_one, hσTrialT]
-  have hdevtr : (deviatoricStress σTrial).trace = 0 := by
-    simp only [deviatoricStress, meanStress, Matrix.trace_sub, Matrix.trace_smul,
-      Matrix.trace_one, Fintype.card_fin, smul_eq_mul]
-    ring
+  have hdevtr : (deviatoricStress σTrial).trace = 0 := trace_deviatoric σTrial
   have hσT : (meanStress σTrial • 1 + convexProjection K (deviatoricStress σTrial))ᵀ
       = meanStress σTrial • 1 + convexProjection K (deviatoricStress σTrial) := by
     simp only [Matrix.transpose_add, Matrix.transpose_smul, Matrix.transpose_one, hsT]
@@ -201,10 +205,8 @@ theorem deviatoric_return
   have hΔeq : plasticStrainIncrement μ σTrial
         (meanStress σTrial • 1 + convexProjection K (deviatoricStress σTrial))
       = plasticStrainIncrement μ (deviatoricStress σTrial)
-        (convexProjection K (deviatoricStress σTrial)) := by
-    simp only [plasticStrainIncrement, deviatoricStress]
-    congr 1
-    abel
+        (convexProjection K (deviatoricStress σTrial)) :=
+    plasticStrainIncrement_meanStress_add μ σTrial (convexProjection K (deviatoricStress σTrial))
   have hDsymm : (σTrial - (meanStress σTrial • 1 + convexProjection K (deviatoricStress σTrial)))ᵀ
       = σTrial - (meanStress σTrial • 1 + convexProjection K (deviatoricStress σTrial)) := by
     simp only [Matrix.transpose_sub, hσTrialT, hσT]
@@ -225,8 +227,8 @@ theorem deviatoric_return
       = σTrial - (2 * μ) • plasticStrainIncrement μ σTrial
         (meanStress σTrial • 1 + convexProjection K (deviatoricStress σTrial)) := by
     simp only [plasticStrainIncrement, smul_inv_smul₀ h2μ, sub_sub_cancel]
-  have hσfix : meanStress σTrial • 1 + deviatoricStress σTrial = σTrial := by
-    simp only [deviatoricStress, add_sub_cancel]
+  have hσfix : meanStress σTrial • 1 + deviatoricStress σTrial = σTrial :=
+    (stress_split σTrial).symm
   refine ⟨⟨hdevT, hdevtr⟩, hsK, hσT, hσmean, hσdev, hΔeq, hΔmem, hσback, ?_⟩
   intro hKmem
   have hPfix : convexProjection K (deviatoricStress σTrial) = deviatoricStress σTrial :=
@@ -403,16 +405,6 @@ theorem deviatoric_return_maximum_plastic_work
   have htr : (deviatoricStress σTrial -
         convexProjection K (deviatoricStress σTrial)).trace = 0 := by
     rw [Matrix.trace_sub, hs0, hp0, sub_zero]
-  have hsub : σTrial - (meanStress σTrial • 1 + convexProjection K (deviatoricStress σTrial))
-      = deviatoricStress σTrial - convexProjection K (deviatoricStress σTrial) := by
-    unfold deviatoricStress
-    abel
-  have hΔ : plasticStrainIncrement μ σTrial
-        (meanStress σTrial • 1 + convexProjection K (deviatoricStress σTrial))
-      = (2 * μ)⁻¹ • (deviatoricStress σTrial -
-        convexProjection K (deviatoricStress σTrial)) := by
-    unfold plasticStrainIncrement
-    rw [hsub]
   have hsum : (∑ i, ∑ j, (meanStress σTrial • 1 +
         convexProjection K (deviatoricStress σTrial) - τ) i j *
         plasticStrainIncrement μ σTrial
@@ -431,8 +423,8 @@ theorem deviatoric_return_maximum_plastic_work
     rw [← inner_sub_left, hneg, inner_neg_left, real_inner_comm]
   have hvar' := convexProjection_variational hKne hKc hKv (deviatoricStress σTrial) τ hτ
   have hpos : (0 : ℝ) < (2 * μ)⁻¹ := inv_pos.mpr (by linarith)
-  rw [hsum, hΔ, inner_smul_right, inner_sub_left, inner_add_left, inner_smul_one, htr,
-    mul_zero, zero_add, hX]
+  rw [hsum, plasticStrainIncrement_meanStress_add, plasticStrainIncrement, inner_smul_right,
+    inner_sub_left, inner_add_left, inner_smul_one, htr, mul_zero, zero_add, hX]
   exact mul_nonneg hpos.le (neg_nonneg.mpr hvar')
 
 end Plasticity

@@ -79,12 +79,7 @@ lemma isBoundedAtImInfty_discPow (n : ℕ) :
 lemma isBoundedAtImInfty_mul_discPow_mono {f : ℍ → ℂ} {m m' : ℕ} (hm : m ≤ m')
     (h : IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m)) :
     IsBoundedAtImInfty (f * ⇑CuspForm.discriminant ^ m') := by
-  have hshape : (f * ⇑CuspForm.discriminant ^ m' : ℍ → ℂ) =
-      (f * ⇑CuspForm.discriminant ^ m) * ⇑CuspForm.discriminant ^ (m' - m) := by
-    funext τ
-    simp only [Pi.mul_apply, Pi.pow_apply]
-    rw [mul_assoc, ← pow_add, Nat.add_sub_cancel' hm]
-  rw [hshape]
+  rw [← pow_mul_pow_sub (⇑CuspForm.discriminant : ℍ → ℂ) hm, ← mul_assoc]
   exact h.mul (isBoundedAtImInfty_discPow (m' - m))
 
 /-- The power `Δ ^ m` of the discriminant, as a level-one modular form of weight `12 * m`. -/

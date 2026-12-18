@@ -109,14 +109,11 @@ private theorem short_of_step {α : Type} {f : α → α} {x : α} (h : Short f 
 -- The next histogram uses only 1, 2 and the number of omitted zeros.
 private theorem reaches_small (n : ℕ) (s : Multiset ℕ) :
     ∃ i, ((hist n)^[i] s).card ≤ 4 := by
-  classical
-  obtain ⟨k, hk⟩ := Nat.find_spec (show ∃ k, ∃ i, ((hist n)^[i] s).card = k from
-    ⟨_, 0, rfl⟩)
+  let f (i : ℕ) := ((hist n)^[i] s).card
+  let k := Function.argmin f
   let a := (hist n)^[k] s
   have hmin : a.card ≤ (hist n a).card := by
-    rw [show a.card = _ from hk]
-    apply Nat.find_min'
-    exact ⟨k + 1, by simp [Function.iterate_succ_apply', a]⟩
+    simpa [f, a, Function.iterate_succ_apply'] using Function.argmin_le f (k + 1)
   have hm := card_le_card_toFinset_add_one_iff.mp (hmin.trans (hist_width n a))
   have hf : ∀ v ∈ freq a, v = 1 ∨ v = 2 := by
     intro v hv
@@ -360,7 +357,6 @@ private theorem positive_next {s : Multiset ℕ} (hs : ∀ x ∈ s, 0 < x) :
 
 private theorem stable_support (s : Multiset ℕ) (hs : ∀ x ∈ s, 0 < x) :
     ∃ t, ∀ j, (next^[j] (next^[t] s)).toFinset = (next^[t] s).toFinset := by
-  classical
   let a (i : ℕ) := next^[i + 3] s
   let m := (a 0).sum + 19
   have hb : ∀ i, bounded m (a i) := by
@@ -382,17 +378,18 @@ private theorem stable_support (s : Multiset ℕ) (hs : ∀ x ∈ s, 0 < x) :
     intro i
     simpa [a, Function.iterate_succ_apply'] using support_mono (a i)
   have hc (i : ℕ) : (a i).toFinset.card ≤ m := by simpa using Finset.card_le_card (hb i)
-  let P := fun k => ∃ i, m - (a i).toFinset.card = k
-  have hex : ∃ k, P k := ⟨_, 0, rfl⟩
-  obtain ⟨i, hi⟩ := Nat.find_spec hex
+  let deficit (j : ℕ) := m - (a j).toFinset.card
+  let i := Function.argmin deficit
   refine ⟨i + 3, fun j => ?_⟩
-  have hmin := Nat.find_min' hex (show P (m - (a (i + j)).toFinset.card) from ⟨i + j, rfl⟩)
+  have hmin : m - (a i).toFinset.card ≤ m - (a (i + j)).toFinset.card :=
+    Function.argmin_le deficit (i + j)
   have hle := ham (Nat.le_add_right i j)
   have hcard : (a (i + j)).toFinset.card ≤ (a i).toFinset.card := by
     have := hc i
     have := hc (i + j)
     omega
   have he := Finset.eq_of_subset_of_card_le hle hcard
+  clear_value i
   simpa [a, ← Function.iterate_add_apply, Nat.add_comm, Nat.add_assoc, Nat.add_left_comm] using
     he.symm
 

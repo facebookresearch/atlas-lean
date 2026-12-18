@@ -63,8 +63,6 @@ lemma eulerP_ne_zero {q : ℂ} (hq : ‖q‖ < 1) : eulerP q ≠ 0 := by
       rw [norm_pow]; exact pow_lt_one₀ (norm_nonneg _) hq (Nat.succ_ne_zero n)
     simp [h1] at this
 
-lemma partGen_ne_zero {q : ℂ} (hq : ‖q‖ < 1) : partGen q ≠ 0 := inv_ne_zero (eulerP_ne_zero hq)
-
 /- `η z = e^{2πiz/24} · eulerP (e^{2πiz})`. -/
 private lemma eta_eq_eulerP (z : ℂ) : η z = cexp (2 * π * I * z / 24) * eulerP
     (cexp (2 * π * I * z)) := by

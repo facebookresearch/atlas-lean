@@ -80,47 +80,25 @@ private lemma shb_tsum_even_filter (x : ℝ) :
     (∑' k : ℕ, if Even k then shbCurrentTerm x k else 0) =
       shbEvenCurrentSeries x := by
   unfold shbEvenCurrentSeries
-  apply tsum_eq_tsum_of_ne_zero_bij
-    (fun k : ↑(Function.support (fun n : ℕ =>
-      shbCurrentTerm x (2 * n))) => 2 * k.1)
-  · intro a b hab
-    apply Subtype.ext
-    dsimp at hab ⊢
-    omega
-  · intro k hk
-    simp only [Function.mem_support] at hk
-    have he : Even k := by
-      by_contra hne
-      rw [ite_eq_right hne] at hk
-      exact hk rfl
-    obtain ⟨n, rfl⟩ := he
-    have hterm : shbCurrentTerm x (n + n) ≠ 0 := by simpa using hk
-    exact ⟨⟨n, by simpa [two_mul] using hterm⟩, by simp [two_mul]⟩
-  · intro k
-    simp [shbCurrentTerm]
+  have hrange : Set.range (fun n : ℕ => 2 * n) = {k | Even k} := by
+    ext k
+    simp [even_iff_two_dvd, Dvd.dvd]
+  have h := tsum_range (shbCurrentTerm x) (g := fun n : ℕ => 2 * n)
+    (fun a b hab => by simpa using hab)
+  rw [hrange, _root_.tsum_subtype] at h
+  simpa [Set.indicator_apply, shbCurrentTerm] using h
 
 private lemma shb_tsum_odd_filter (x : ℝ) :
     (∑' k : ℕ, if Odd k then shbCurrentTerm x k else 0) =
       shbOddCurrentSeries x := by
   unfold shbOddCurrentSeries
-  apply tsum_eq_tsum_of_ne_zero_bij
-    (fun k : ↑(Function.support (fun n : ℕ =>
-      shbCurrentTerm x (2 * n + 1))) => 2 * k.1 + 1)
-  · intro a b hab
-    apply Subtype.ext
-    dsimp at hab ⊢
-    omega
-  · intro k hk
-    simp only [Function.mem_support] at hk
-    have ho : Odd k := by
-      by_contra hne
-      rw [ite_eq_right hne] at hk
-      exact hk rfl
-    obtain ⟨n, hn⟩ := ho
-    refine ⟨⟨n, ?_⟩, hn.symm⟩
-    simpa [hn] using hk
-  · intro k
-    simp [shbCurrentTerm]
+  have hrange : Set.range (fun n : ℕ => 2 * n + 1) = {k | Odd k} := by
+    ext k
+    simp [Odd]
+  have h := tsum_range (shbCurrentTerm x) (g := fun n : ℕ => 2 * n + 1)
+    (fun a b hab => by simpa using hab)
+  rw [hrange, _root_.tsum_subtype] at h
+  simpa [Set.indicator_apply, shbCurrentTerm] using h
 
 /-! ## B. Current series grouped by odd support -/
 
@@ -334,6 +312,21 @@ private lemma shbK4_weight_reindex
   rw [shbK4CurrentEquiv_apply]
   rfl
 
+/-- For `x ≥ 0`, a current series on `shbK4Graph E` with unit edge couplings, restricted by a
+decidable predicate `R`, is the parity series mass for the decidable predicate `P`, provided `R`
+holds at the current transported from `m : E → ℕ` exactly when `P` holds at the odd support of
+`m`. -/
+private lemma shbK4_tsum_reindex_eq_seriesMass (E : Finset shbK4Edge)
+    {R : ((shbK4Graph E).edgeFinset → ℕ) → Prop} [DecidablePred R]
+    (P : Finset shbK4Edge → Prop) [DecidablePred P]
+    (hR : ∀ m : ↑E → ℕ, R (shbK4CurrentEquiv E m) ↔ P (shbParitySupportOn E m))
+    (x : ℝ) (hx : 0 ≤ x) :
+    (∑' n : (shbK4Graph E).edgeFinset → ℕ,
+      if R n then weight (shbK4Graph E) x (fun _ ↦ 1) (ofEdgeFun (shbK4Graph E) n) else 0) =
+      shbParitySeriesMassOn E P x := by
+  rw [← (shbK4CurrentEquiv E).tsum_eq, ← shb_current_tsum_eq_paritySeriesMassOn E P x hx]
+  exact tsum_congr fun m => if_congr (hR m) (shbK4_weight_reindex E x m) rfl
+
 lemma shbK4_backboneNumSupport_eq_seriesMass
     (E : Finset shbK4Edge) (h03 : shbK4Edge.e03 ∈ E)
     (x : ℝ) (hx : 0 ≤ x) :
@@ -341,57 +334,16 @@ lemma shbK4_backboneNumSupport_eq_seriesMass
         (shbK4DirectPath E h03) =
       shbK4DirectFiberSeriesMass E x := by
   unfold shb_backboneNumSupport shbK4DirectFiberSeriesMass
-  rw [← (shbK4CurrentEquiv E).tsum_eq]
-  calc
-    (∑' m : ↑E → ℕ,
-      if sources (shbK4Graph E)
-            (ofEdgeFun (shbK4Graph E) (shbK4CurrentEquiv E m)) = {0, 3} ∧
-          shb_backboneSelectSupport (shbK4Graph E)
-              (ofEdgeFun (shbK4Graph E) (shbK4CurrentEquiv E m)) 0 3 =
-            some (shbK4DirectPath E h03) then
-        weight (shbK4Graph E) x (fun _ ↦ 1)
-          (ofEdgeFun (shbK4Graph E) (shbK4CurrentEquiv E m)) else 0) =
-      ∑' m : ↑E → ℕ,
-        if shbK4SelectsDirect03 (shbParitySupportOn E m) then
-          ∏ k : ↑E, shbCurrentTerm x (m k) else 0 := by
-      apply tsum_congr
-      intro m
-      have hfiber :
-          (sources (shbK4Graph E)
-                (ofEdgeFun (shbK4Graph E) (shbK4CurrentEquiv E m)) = {0, 3} ∧
-            shb_backboneSelectSupport (shbK4Graph E)
-                (ofEdgeFun (shbK4Graph E) (shbK4CurrentEquiv E m)) 0 3 =
-              some (shbK4DirectPath E h03)) ↔
-            shbK4SelectsDirect03 (shbParitySupportOn E m) := by
-        rw [shbK4_source_selector_fiber_iff, shbK4_oddSupport_reindex]
-      by_cases hsel : shbK4SelectsDirect03 (shbParitySupportOn E m)
-      · rw [ite_eq_left (hfiber.mpr hsel), ite_eq_left hsel, shbK4_weight_reindex]
-      · rw [ite_eq_right (fun h => hsel (hfiber.mp h)), ite_eq_right hsel]
-    _ = shbParitySeriesMassOn E shbK4SelectsDirect03 x :=
-      shb_current_tsum_eq_paritySeriesMassOn E shbK4SelectsDirect03 x hx
+  exact shbK4_tsum_reindex_eq_seriesMass E shbK4SelectsDirect03
+    (fun m => by rw [shbK4_source_selector_fiber_iff, shbK4_oddSupport_reindex]) x hx
 
 lemma shbK4_currentSum_empty_eq_seriesMass
     (E : Finset shbK4Edge) (x : ℝ) (hx : 0 ≤ x) :
     currentSum (shbK4Graph E) x (fun _ ↦ 1) ∅ =
       shbK4VacuumSeriesMass E x := by
   unfold currentSum shbK4VacuumSeriesMass
-  rw [← (shbK4CurrentEquiv E).tsum_eq]
-  calc
-    (∑' m : ↑E → ℕ,
-      if sources (shbK4Graph E)
-          (ofEdgeFun (shbK4Graph E) (shbK4CurrentEquiv E m)) = ∅ then
-        weight (shbK4Graph E) x (fun _ ↦ 1)
-          (ofEdgeFun (shbK4Graph E) (shbK4CurrentEquiv E m)) else 0) =
-      ∑' m : ↑E → ℕ,
-        if shbK4Boundary (shbParitySupportOn E m) = ∅ then
-          ∏ k : ↑E, shbCurrentTerm x (m k) else 0 := by
-      apply tsum_congr
-      intro m
-      rw [shbK4_sources_eq_boundary, shbK4_oddSupport_reindex,
-        shbK4_weight_reindex]
-    _ = shbParitySeriesMassOn E (fun A ↦ shbK4Boundary A = ∅) x :=
-      shb_current_tsum_eq_paritySeriesMassOn E
-        (fun A ↦ shbK4Boundary A = ∅) x hx
+  exact shbK4_tsum_reindex_eq_seriesMass E (fun A ↦ shbK4Boundary A = ∅)
+    (fun m => by rw [shbK4_sources_eq_boundary, shbK4_oddSupport_reindex]) x hx
 
 /-- On a `K₄` subgraph the literal direct-path backbone weight equals the current-series weight. -/
 lemma shbK4_rhoSupport_eq_directRhoSeries

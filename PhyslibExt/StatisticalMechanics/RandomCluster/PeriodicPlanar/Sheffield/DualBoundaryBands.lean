@@ -162,6 +162,38 @@ structure PairedAlignedMarginSchedule
     (familyDual.radiusTop (vertical n) : Int) + familyDual.baseRight 0 ≤
       familyDual.baseTop 0 + horizontal (n + 1)
 
+omit [Countable V] in
+/-- If the full vertical requirement of a band family at horizontal margin `h` is at most `v`, then
+in the second coordinate `radiusLeft h + baseLeft 1` and `radiusRight h + baseRight 1` are at most
+`baseBottom 1 + v`, while `radiusLeft h + baseTop 1 ≤ baseLeft 1 + v` and
+`radiusRight h + baseTop 1 ≤ baseRight 1 + v`. -/
+private lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.bounds_of_fullVerticalRequirement_le
+    {E : PeriodicPlaneEmbedding P} {mu : Measure (ConfigSpace (Sym2 V))} {S : Finset V}
+    {p : Real} (family : E.NormalBoundaryBandFamily mu S p) {h v : Nat}
+    (hv : family.fullVerticalRequirement E h ≤ v) :
+    (family.radiusLeft h : Int) + family.baseLeft 1 ≤ family.baseBottom 1 + v ∧
+      (family.radiusRight h : Int) + family.baseRight 1 ≤ family.baseBottom 1 + v ∧
+      (family.radiusLeft h : Int) + family.baseTop 1 ≤ family.baseLeft 1 + v ∧
+      (family.radiusRight h : Int) + family.baseTop 1 ≤ family.baseRight 1 + v := by
+  simp only [fullVerticalRequirement, max_le_iff, Int.toNat_le] at hv
+  omega
+
+omit [Countable V] in
+/-- If the full horizontal requirement of a band family at vertical margin `v` is at most `h`, then
+in the first coordinate `radiusBottom v + baseBottom 0` and `radiusTop v + baseTop 0` are at most
+`baseLeft 0 + h`, while `radiusBottom v + baseRight 0 ≤ baseBottom 0 + h` and
+`radiusTop v + baseRight 0 ≤ baseTop 0 + h`. -/
+private lemma PeriodicPlaneEmbedding.NormalBoundaryBandFamily.bounds_of_fullHorizontalRequirement_le
+    {E : PeriodicPlaneEmbedding P} {mu : Measure (ConfigSpace (Sym2 V))} {S : Finset V}
+    {p : Real} (family : E.NormalBoundaryBandFamily mu S p) {v h : Nat}
+    (hh : family.fullHorizontalRequirement E v ≤ h) :
+    (family.radiusBottom v : Int) + family.baseBottom 0 ≤ family.baseLeft 0 + h ∧
+      (family.radiusTop v : Int) + family.baseTop 0 ≤ family.baseLeft 0 + h ∧
+      (family.radiusBottom v : Int) + family.baseRight 0 ≤ family.baseBottom 0 + h ∧
+      (family.radiusTop v : Int) + family.baseRight 0 ≤ family.baseTop 0 + h := by
+  simp only [fullHorizontalRequirement, max_le_iff, Int.toNat_le] at hh
+  omega
+
 omit [Countable V] [Countable W] in
 /-- Every pair of primal and dual band families admits an interleaved margin schedule meeting any
 given requirements. -/
@@ -185,19 +217,14 @@ lemma exists_pairedAlignedMarginSchedule
     (horizontalRequirement v)
   obtain ⟨horizontal, vertical, hh, hv, hhv, hvh⟩ :=
     exists_alternating_dominating_sequences verticalStep horizontalStep
-  have hPV (n : Nat) : family.fullVerticalRequirement E (horizontal n) ≤
-      vertical n :=
-    (Nat.le_max_left _ _).trans ((Nat.le_max_left _ _).trans (hhv n))
-  have hDV (n : Nat) :
-      familyDual.fullVerticalRequirement Edual (horizontal n) ≤ vertical n :=
-    (Nat.le_max_right _ _).trans ((Nat.le_max_left _ _).trans (hhv n))
-  have hPH (n : Nat) : family.fullHorizontalRequirement E (vertical n) ≤
-      horizontal (n + 1) :=
-    (Nat.le_max_left _ _).trans ((Nat.le_max_left _ _).trans (hvh n))
-  have hDH (n : Nat) :
-      familyDual.fullHorizontalRequirement Edual (vertical n) ≤
-        horizontal (n + 1) :=
-    (Nat.le_max_right _ _).trans ((Nat.le_max_left _ _).trans (hvh n))
+  have hPV (n : Nat) := family.bounds_of_fullVerticalRequirement_le
+    ((Nat.le_max_left _ _).trans ((Nat.le_max_left _ _).trans (hhv n)))
+  have hDV (n : Nat) := familyDual.bounds_of_fullVerticalRequirement_le
+    ((Nat.le_max_right _ _).trans ((Nat.le_max_left _ _).trans (hhv n)))
+  have hPH (n : Nat) := family.bounds_of_fullHorizontalRequirement_le
+    ((Nat.le_max_left _ _).trans ((Nat.le_max_left _ _).trans (hvh n)))
+  have hDH (n : Nat) := familyDual.bounds_of_fullHorizontalRequirement_le
+    ((Nat.le_max_right _ _).trans ((Nat.le_max_left _ _).trans (hvh n)))
   have verticalReq (n : Nat) :
       verticalRequirement (horizontal n) ≤ vertical n :=
     (Nat.le_max_right _ _).trans (hhv n)
@@ -211,89 +238,22 @@ lemma exists_pairedAlignedMarginSchedule
     vertical_tendsto := hv
     vertical_requirement := verticalReq
     horizontal_requirement := horizontalReq
-    primal_left_bottom := ?_
-    primal_right_bottom := ?_
-    primal_left_top := ?_
-    primal_right_top := ?_
-    primal_bottom_left := ?_
-    primal_top_left := ?_
-    primal_bottom_right := ?_
-    primal_top_right := ?_
-    dual_left_bottom := ?_
-    dual_right_bottom := ?_
-    dual_left_top := ?_
-    dual_right_top := ?_
-    dual_bottom_left := ?_
-    dual_top_left := ?_
-    dual_bottom_right := ?_
-    dual_top_right := ?_ }⟩
-  all_goals intro n
-  · have h := (Nat.le_max_left
-      (max (((family.radiusLeft (horizontal n) : Int) +
-        family.baseLeft 1 - family.baseBottom 1).toNat)
-        (((family.radiusRight (horizontal n) : Int) +
-          family.baseRight 1 - family.baseBottom 1).toNat)) _).trans (hPV n)
-    have := Int.toNat_le.mp ((Nat.le_max_left _ _).trans h)
-    omega
-  · have h := (Nat.le_max_left
-      (max (((family.radiusLeft (horizontal n) : Int) +
-        family.baseLeft 1 - family.baseBottom 1).toNat)
-        (((family.radiusRight (horizontal n) : Int) +
-          family.baseRight 1 - family.baseBottom 1).toNat)) _).trans (hPV n)
-    have := Int.toNat_le.mp ((Nat.le_max_right _ _).trans h)
-    omega
-  · have h := (Nat.le_max_right _ _).trans (hPV n)
-    have := Int.toNat_le.mp ((Nat.le_max_left _ _).trans h)
-    omega
-  · have h := (Nat.le_max_right _ _).trans (hPV n)
-    have := Int.toNat_le.mp ((Nat.le_max_right _ _).trans h)
-    omega
-  · have h := (Nat.le_max_left _ _).trans (hPH n)
-    have := Int.toNat_le.mp ((Nat.le_max_left _ _).trans h)
-    omega
-  · have h := (Nat.le_max_left _ _).trans (hPH n)
-    have := Int.toNat_le.mp ((Nat.le_max_right _ _).trans h)
-    omega
-  · have h := (Nat.le_max_right _ _).trans (hPH n)
-    have := Int.toNat_le.mp ((Nat.le_max_left _ _).trans h)
-    omega
-  · have h := (Nat.le_max_right _ _).trans (hPH n)
-    have := Int.toNat_le.mp ((Nat.le_max_right _ _).trans h)
-    omega
-  · have h := (Nat.le_max_left
-      (max (((familyDual.radiusLeft (horizontal n) : Int) +
-        familyDual.baseLeft 1 - familyDual.baseBottom 1).toNat)
-        (((familyDual.radiusRight (horizontal n) : Int) +
-          familyDual.baseRight 1 - familyDual.baseBottom 1).toNat)) _).trans
-      (hDV n)
-    have := Int.toNat_le.mp ((Nat.le_max_left _ _).trans h)
-    omega
-  · have h := (Nat.le_max_left
-      (max (((familyDual.radiusLeft (horizontal n) : Int) +
-        familyDual.baseLeft 1 - familyDual.baseBottom 1).toNat)
-        (((familyDual.radiusRight (horizontal n) : Int) +
-          familyDual.baseRight 1 - familyDual.baseBottom 1).toNat)) _).trans
-      (hDV n)
-    have := Int.toNat_le.mp ((Nat.le_max_right _ _).trans h)
-    omega
-  · have h := (Nat.le_max_right _ _).trans (hDV n)
-    have := Int.toNat_le.mp ((Nat.le_max_left _ _).trans h)
-    omega
-  · have h := (Nat.le_max_right _ _).trans (hDV n)
-    have := Int.toNat_le.mp ((Nat.le_max_right _ _).trans h)
-    omega
-  · have h := (Nat.le_max_left _ _).trans (hDH n)
-    have := Int.toNat_le.mp ((Nat.le_max_left _ _).trans h)
-    omega
-  · have h := (Nat.le_max_left _ _).trans (hDH n)
-    have := Int.toNat_le.mp ((Nat.le_max_right _ _).trans h)
-    omega
-  · have h := (Nat.le_max_right _ _).trans (hDH n)
-    have := Int.toNat_le.mp ((Nat.le_max_left _ _).trans h)
-    omega
-  · have h := (Nat.le_max_right _ _).trans (hDH n)
-    have := Int.toNat_le.mp ((Nat.le_max_right _ _).trans h)
-    omega
+    primal_left_bottom := fun n ↦ (hPV n).1
+    primal_right_bottom := fun n ↦ (hPV n).2.1
+    primal_left_top := fun n ↦ (hPV n).2.2.1
+    primal_right_top := fun n ↦ (hPV n).2.2.2
+    primal_bottom_left := fun n ↦ (hPH n).1
+    primal_top_left := fun n ↦ (hPH n).2.1
+    primal_bottom_right := fun n ↦ (hPH n).2.2.1
+    primal_top_right := fun n ↦ (hPH n).2.2.2
+    dual_left_bottom := fun n ↦ (hDV n).1
+    dual_right_bottom := fun n ↦ (hDV n).2.1
+    dual_left_top := fun n ↦ (hDV n).2.2.1
+    dual_right_top := fun n ↦ (hDV n).2.2.2
+    dual_bottom_left := fun n ↦ (hDH n).1
+    dual_top_left := fun n ↦ (hDH n).2.1
+    dual_bottom_right := fun n ↦ (hDH n).2.2.1
+    dual_top_right := fun n ↦ (hDH n).2.2.2 }⟩
 
 omit [Countable V] [Countable W] in
 /-- Common horizontal and vertical extents (at least given minima) for primal and dual grids with

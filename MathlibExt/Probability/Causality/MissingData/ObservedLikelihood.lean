@@ -134,7 +134,7 @@ theorem likelihood_factorization
 is positive and at most one, so the proportionality is nondegenerate.
 The indicators extend both likelihoods by zero outside the parameter space. -/
 theorem likelihood_proportional_of_realizedMAR
-  {Y Θ Ψ M O : Type*} [MeasurableSpace Y] [MeasurableSingletonClass Y]
+  {Y Θ Ψ M O : Type*} [MeasurableSpace Y]
   (F : ProbabilityTheory.NormalizedDensityFamily Y Θ
     MeasureTheory.Measure.count)
   (g : Ψ → Y → PMF M) (o : Y → M → O)
@@ -160,7 +160,7 @@ theorem likelihood_proportional_of_realizedMAR
 /-- Pairwise ordering is a corollary of exact nonzero proportionality for
 fixed `ψ`; it is not itself the relative-likelihood assertion. -/
 theorem likelihood_le_iff_of_realizedMAR
-  {Y Θ Ψ M O : Type*} [MeasurableSpace Y] [MeasurableSingletonClass Y]
+  {Y Θ Ψ M O : Type*} [MeasurableSpace Y]
   (F : ProbabilityTheory.NormalizedDensityFamily Y Θ
     MeasureTheory.Measure.count)
   (g : Ψ → Y → PMF M) (o : Y → M → O)
@@ -193,7 +193,7 @@ theorem likelihood_le_iff_of_realizedMAR
 maximum. The coefficient may vanish; nondegenerate proportionality is stated
 separately in `iSup_likelihood_proportional_of_realizedMAR`. -/
 theorem iSup_likelihood_eq_mul
-  {Y Θ Ψ M O : Type*} [MeasurableSpace Y] [MeasurableSingletonClass Y]
+  {Y Θ Ψ M O : Type*} [MeasurableSpace Y]
   (F : ProbabilityTheory.NormalizedDensityFamily Y Θ
     MeasureTheory.Measure.count)
   (g : Ψ → Y → PMF M) (o : Y → M → O)
@@ -251,7 +251,7 @@ Seaman et al. (2013), for the supremum profile. An admissible response
 parameter with positive realized-pattern mass makes the exact profile
 coefficient positive and at most one. No maximizing parameter is asserted. -/
 theorem iSup_likelihood_proportional_of_realizedMAR
-  {Y Θ Ψ M O : Type*} [MeasurableSpace Y] [MeasurableSingletonClass Y]
+  {Y Θ Ψ M O : Type*} [MeasurableSpace Y]
   (F : ProbabilityTheory.NormalizedDensityFamily Y Θ
     MeasureTheory.Measure.count)
   (g : Ψ → Y → PMF M) (o : Y → M → O)

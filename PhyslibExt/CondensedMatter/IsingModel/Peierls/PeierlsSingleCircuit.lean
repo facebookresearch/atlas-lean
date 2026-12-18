@@ -392,9 +392,6 @@ lemma exists_single_dualCircuit_of_connected {K : Set (Site 2)} (hK : K.Finite)
 
 /-! ## D. Example: the triangle -/
 
-@[deprecated SimpleGraph.connected_top +typeChanged (since := "2026-11-12")]
-lemma triangle_connected : (completeGraph (Fin 3)).Connected := SimpleGraph.connected_top
-
 lemma triangle_even_degree (v : Fin 3) : Even ((completeGraph (Fin 3)).degree v) := by
   rw [SimpleGraph.complete_graph_degree]
   decide
