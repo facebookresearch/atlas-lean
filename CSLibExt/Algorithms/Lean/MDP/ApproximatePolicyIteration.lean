@@ -79,6 +79,15 @@ private theorem bellman_le_policyBellman_add {μ μ' : S → A} {J : S → ℝ} 
   have h3 := congrFun hμ' s
   linarith [h1.1, h2.2]
 
+/-- For a real-reward stochastic MDP with finitely many states, a finite nonempty action set,
+and `0 ≤ γ < 1`, let `μ` be a policy and `c ≥ 0`. The sup-norm distance between `V*` and `V^μ`
+is at most `c` if and only if `V*(s) - V^μ(s) ≤ c` for every state `s`. -/
+private theorem dist_optimalValue_policyValue_le_iff (μ : S → A) {c : ℝ} (hc : 0 ≤ c) :
+    dist (optimalValue M γ hM hγ0 hγ1) (policyValue M γ hM hγ0 hγ1 μ) ≤ c ↔
+      ∀ s, optimalValue M γ hM hγ0 hγ1 s - policyValue M γ hM hγ0 hγ1 μ s ≤ c := by
+  refine (dist_pi_le_iff hc).trans (forall_congr' fun s => ?_)
+  rw [Real.dist_eq, abs_of_nonneg (sub_nonneg.2 (policyValue_le_optimalValue hM hγ0 hγ1 μ s))]
+
 /-- **Error bound when approximate policy iteration stops** (Bertsekas 2011, Eq. (43)): if
 `|J̄ s - V^μ̄ s| ≤ δ` for every state and `μ̄` is greedy for `J̄` (`T_μ̄ J̄ = T J̄`), then
 `0 ≤ V*(s) - V^μ̄(s) ≤ 2 γ δ / (1 - γ)` for every state `s`. -/
@@ -90,9 +99,7 @@ theorem optimalValue_sub_policyValue_le_of_greedy {μ : S → A} {J : S → ℝ}
         2 * γ * δ / (1 - γ) := by
   set Vs := optimalValue M γ hM hγ0 hγ1
   set V := policyValue M γ hM hγ0 hγ1 μ
-  have hge : ∀ s, 0 ≤ Vs s - V s := fun s =>
-    sub_nonneg.2 (policyValue_le_optimalValue hM hγ0 hγ1 μ s)
-  refine ⟨hge s, ?_⟩
+  refine ⟨sub_nonneg.2 (policyValue_le_optimalValue hM hγ0 hγ1 μ s), ?_⟩
   have h1γ : 0 < 1 - γ := by linarith
   set e := dist Vs V
   have he : ∀ s, |Vs s - V s| ≤ e := fun s => by
@@ -106,10 +113,8 @@ theorem optimalValue_sub_policyValue_le_of_greedy {μ : S → A} {J : S → ℝ}
     have h3 : bellman M γ Vs s = Vs s := congrFun (bellman_optimalValue hM hγ0 hγ1) s
     have h4 : policyBellman M γ μ V s = V s := congrFun (policyBellman_policyValue hM hγ0 hγ1 μ) s
     linarith
-  have hdist : e ≤ γ * e + 2 * γ * δ := by
-    refine (dist_pi_le_iff (by positivity)).2 fun s => ?_
-    rw [Real.dist_eq, abs_of_nonneg (hge s)]
-    exact hpt s
+  have hdist : e ≤ γ * e + 2 * γ * δ :=
+    (dist_optimalValue_policyValue_le_iff hM hγ0 hγ1 μ (by positivity)).2 hpt
   calc Vs s - V s ≤ e := (le_abs_self _).trans (he s)
     _ ≤ 2 * γ * δ / (1 - γ) := by rw [le_div_iff₀ h1γ]; linarith
 
@@ -155,25 +160,22 @@ theorem optimalValue_sub_policyValue_approxPI_le {μ : ℕ → S → A} {J : ℕ
     optimalValue M γ hM hγ0 hγ1 s - policyValue M γ hM hγ0 hγ1 (μ k) s ≤
       γ ^ k * dist (optimalValue M γ hM hγ0 hγ1) (policyValue M γ hM hγ0 hγ1 (μ 0)) +
         2 * γ * δ / (1 - γ) ^ 2 := by
-  have : Nonempty S := ⟨s⟩
   set Vs := optimalValue M γ hM hγ0 hγ1
   set V : ℕ → S → ℝ := fun k => policyValue M γ hM hγ0 hγ1 (μ k)
   have h1γ : 0 < 1 - γ := by linarith
   set β := 2 * γ * δ / (1 - γ)
   have hβ : 2 * γ * δ + γ * β = β := by simp only [β]; field_simp; ring
-  set ε : ℕ → ℝ := fun k => Finset.univ.sup' Finset.univ_nonempty fun s => Vs s - V k s
-  have hε : ∀ k s, Vs s - V k s ≤ ε k := fun k s =>
-    Finset.le_sup' (fun s => Vs s - V k s) (Finset.mem_univ s)
-  have hge : ∀ k s, 0 ≤ Vs s - V k s := fun k s =>
-    sub_nonneg.2 (policyValue_le_optimalValue hM hγ0 hγ1 (μ k) s)
+  have hδ : 0 ≤ δ := (abs_nonneg _).trans (hJ 0 s)
+  have hβ0 : 0 ≤ β := by simp only [β]; positivity
+  set ε : ℕ → ℝ := fun k => dist Vs (V k)
+  have habs : ∀ k s, |Vs s - V k s| ≤ ε k := fun k s => by
+    rw [← Real.dist_eq]; exact dist_le_pi_dist Vs (V k) s
   -- one step: `ε (k + 1) ≤ γ ε k + β`
   have hstep : ∀ k, ε (k + 1) ≤ γ * ε k + β := by
     intro k
     have hpt : ∀ s, Vs s - V (k + 1) s ≤ γ * ε k + β := by
       intro s
-      have habs : ∀ s, |Vs s - V k s| ≤ ε k := fun s => by
-        rw [abs_of_nonneg (hge k s)]; exact hε k s
-      have h1 := (abs_le.1 (abs_bellman_sub_le hM hγ0 habs s)).2
+      have h1 := (abs_le.1 (abs_bellman_sub_le hM hγ0 (habs k) s)).2
       have h2 := bellman_le_policyBellman_add hM hγ0 hγ1 (hJ k) (hμ k) s
       have hloss : ∀ s, V k s - V (k + 1) s ≤ β := fun s =>
         policyValue_sub_policyValue_succ_le hM hγ0 hγ1 (hJ k) (hμ k) s
@@ -182,34 +184,23 @@ theorem optimalValue_sub_policyValue_approxPI_le {μ : ℕ → S → A} {J : ℕ
       have h5 : policyBellman M γ (μ (k + 1)) (V (k + 1)) s = V (k + 1) s :=
         congrFun (policyBellman_policyValue hM hγ0 hγ1 (μ (k + 1))) s
       linarith
-    obtain ⟨s₀, -, hs₀⟩ :=
-      Finset.exists_mem_eq_sup' Finset.univ_nonempty fun s => Vs s - V (k + 1) s
-    simp only [ε]
-    rw [hs₀]
-    exact hpt s₀
+    exact (dist_optimalValue_policyValue_le_iff hM hγ0 hγ1 (μ (k + 1))
+      (add_nonneg (mul_nonneg hγ0 dist_nonneg) hβ0)).2 hpt
   -- unrolled: `ε k ≤ γ ^ k ε 0 + β / (1 - γ)`
   have hunroll : ∀ k, ε k ≤ γ ^ k * ε 0 + β / (1 - γ) := by
     intro k
     induction k with
     | zero =>
-        have : 0 ≤ β / (1 - γ) := by
-          have hδ : 0 ≤ δ := (abs_nonneg _).trans (hJ 0 s)
-          positivity
+        have : 0 ≤ β / (1 - γ) := div_nonneg hβ0 h1γ.le
         simp only [pow_zero, one_mul]; linarith
     | succ k ih =>
         have hβ' : γ * (β / (1 - γ)) + β = β / (1 - γ) := by field_simp; ring
         calc ε (k + 1) ≤ γ * ε k + β := hstep k
           _ ≤ γ * (γ ^ k * ε 0 + β / (1 - γ)) + β := by gcongr
           _ = γ ^ (k + 1) * ε 0 + β / (1 - γ) := by rw [pow_succ]; linarith [hβ']
-  have hε0 : ε 0 ≤ dist Vs (V 0) := by
-    obtain ⟨s₀, -, hs₀⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty fun s => Vs s - V 0 s
-    simp only [ε]
-    rw [hs₀, ← abs_of_nonneg (hge 0 s₀), ← Real.dist_eq]
-    exact dist_le_pi_dist Vs (V 0) s₀
   have hβ2 : β / (1 - γ) = 2 * γ * δ / (1 - γ) ^ 2 := by simp only [β]; field_simp
-  calc Vs s - V k s ≤ ε k := hε k s
+  calc Vs s - V k s ≤ ε k := (le_abs_self _).trans (habs k s)
     _ ≤ γ ^ k * ε 0 + β / (1 - γ) := hunroll k
-    _ ≤ γ ^ k * dist Vs (V 0) + β / (1 - γ) := by gcongr
     _ = _ := by rw [hβ2]
 
 /-- **Asymptotic error bound for approximate policy iteration** (Bertsekas 2011, Eq. (42)): under
@@ -228,10 +219,8 @@ theorem limsup_dist_optimalValue_policyValue_le [Nonempty S] {μ : ℕ → S →
   have hk : ∀ k, dist Vs (policyValue M γ hM hγ0 hγ1 (μ k)) ≤
       γ ^ k * d0 + 2 * γ * δ / (1 - γ) ^ 2 := by
     intro k
-    refine (dist_pi_le_iff (by positivity)).2 fun s => ?_
-    rw [Real.dist_eq, abs_of_nonneg
-      (sub_nonneg.2 (policyValue_le_optimalValue hM hγ0 hγ1 (μ k) s))]
-    exact optimalValue_sub_policyValue_approxPI_le hM hγ0 hγ1 hJ hμ k s
+    exact (dist_optimalValue_policyValue_le_iff hM hγ0 hγ1 (μ k) (by positivity)).2
+      (optimalValue_sub_policyValue_approxPI_le hM hγ0 hγ1 hJ hμ k)
   have hcob : IsCoboundedUnder (· ≤ ·) atTop
       (fun k => dist Vs (policyValue M γ hM hγ0 hγ1 (μ k))) :=
     isCoboundedUnder_le_of_le atTop fun k => dist_nonneg

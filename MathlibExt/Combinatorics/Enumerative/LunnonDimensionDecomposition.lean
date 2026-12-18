@@ -324,7 +324,6 @@ private instance finite_proper_aux (n i : ℕ) : Finite (properFixedPolycube n i
 
 -- axis uniqueness: differing axis must be the face-adjacency axis
 private lemma faceAdjacent_axis_unique_aux (d : ℕ) (x y : latticeCell d) (k k' : Fin d)
-    (_h : faceAdjacent d x y)
     (hagree : ∀ j : Fin d, j ≠ k' → x j = y j)
     (hdiff : x k ≠ y k) : k = k' := by
   by_contra hne

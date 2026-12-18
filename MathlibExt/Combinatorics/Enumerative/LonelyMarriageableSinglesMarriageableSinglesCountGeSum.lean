@@ -401,6 +401,23 @@ private theorem ArcPair.recover_endpoints {n : ℕ} (d e : ArcPair n)
   simp only [left, right, Fin.mk.injEq] at ha hb hc hd
   omega
 
+/-- Two noncrossing partitions of `Fin m` are equal if they assign the same block to every
+point. -/
+private theorem noncrossingPartition_eq_of_part_eq {m : ℕ}
+    {P P' : _root_.NoncrossingPartition m} (h : ∀ t, P.val.part t = P'.val.part t) :
+    P = P' := by
+  apply NoncrossingPartition.ext
+  apply Finpartition.ext
+  apply Finset.coe_injective
+  have hm : Set.MapsTo P.val.part Set.univ (P.val.parts : Set _) :=
+    fun x _ => part_mem_parts P.val x
+  have hm' : Set.MapsTo P'.val.part Set.univ (P'.val.parts : Set _) :=
+    fun x _ => part_mem_parts P'.val x
+  have hs := P.val.part_surjOn
+  have hs' := P'.val.part_surjOn
+  simp only [Finset.coe_univ] at hs hs'
+  rw [← hs.image_eq_of_mapsTo hm, ← hs'.image_eq_of_mapsTo hm', funext h]
+
 private theorem ArcPair.build_injective {n : ℕ} (d e : ArcPair n)
     (hdo : ∀ t, d.outerPartition.val.part t ≠ {t})
     (hdi : ∀ t, d.innerPartition.val.part t ≠ {t})
@@ -434,30 +451,8 @@ private theorem ArcPair.build_injective {n : ℕ} (d e : ArcPair n)
             ((ArcPair.mk a b hab hbn P' Q').inner t) at heq
         rw [ArcPair.part_inner, ArcPair.part_inner] at heq
         exact Finset.map_injective _ heq
-      have hP : P = P' := by
-        apply NoncrossingPartition.ext
-        apply Finpartition.ext
-        apply Finset.coe_injective
-        have hm : Set.MapsTo P.val.part Set.univ (P.val.parts : Set _) :=
-          fun x _ => part_mem_parts P.val x
-        have hm' : Set.MapsTo P'.val.part Set.univ (P'.val.parts : Set _) :=
-          fun x _ => part_mem_parts P'.val x
-        have hs := P.val.part_surjOn
-        have hs' := P'.val.part_surjOn
-        simp only [Finset.coe_univ] at hs hs'
-        rw [← hs.image_eq_of_mapsTo hm, ← hs'.image_eq_of_mapsTo hm', funext hparts]
-      have hQ : Q = Q' := by
-        apply NoncrossingPartition.ext
-        apply Finpartition.ext
-        apply Finset.coe_injective
-        have hm : Set.MapsTo Q.val.part Set.univ (Q.val.parts : Set _) :=
-          fun x _ => part_mem_parts Q.val x
-        have hm' : Set.MapsTo Q'.val.part Set.univ (Q'.val.parts : Set _) :=
-          fun x _ => part_mem_parts Q'.val x
-        have hs := Q.val.part_surjOn
-        have hs' := Q'.val.part_surjOn
-        simp only [Finset.coe_univ] at hs hs'
-        rw [← hs.image_eq_of_mapsTo hm, ← hs'.image_eq_of_mapsTo hm', funext hparts']
+      have hP : P = P' := noncrossingPartition_eq_of_part_eq hparts
+      have hQ : Q = Q' := noncrossingPartition_eq_of_part_eq hparts'
       subst P'; subst Q'
       rfl
 
@@ -522,6 +517,23 @@ private theorem singletonFree_sum (n : ℕ) :
     _ = (singletonFree n).card := by
       rw [← Nat.cast_sum]
       exact congrArg (fun k : ℕ => (k : ℚ)) hsum
+
+/-- `singletonFree_sum` written through `z = N + 1` in `ℤ` and its cast `q = z` in `ℚ`: the sum
+over `m ≤ N / 2` of `1 / (q - m) * zeroExtendedChoose (z - 1) m *
+zeroExtendedChoose (z - m - 2) (m - 1)` equals `(singletonFree N).card`, which counts
+singleton-free noncrossing partitions of `Fin N` for `N > 0` and is zero for `N = 0`. -/
+private theorem singletonFree_sum_shifted (N : ℕ) (z : ℤ) (q : ℚ) (hz : (N : ℤ) + 1 = z)
+    (hq : (z : ℚ) = q) :
+    (∑ m ∈ range (N / 2 + 1),
+      1 / (q - m) * zeroExtendedChoose (z - 1) m *
+        zeroExtendedChoose (z - m - 2) ((m : ℤ) - 1)) =
+      (singletonFree N).card := by
+  subst hz hq
+  rw [← singletonFree_sum]
+  apply sum_congr rfl
+  intro m _
+  push_cast
+  ring_nf
 
 private abbrev ArcSources (n : ℕ) :=
   Σ i : ℕ, Σ j : ℕ,
@@ -649,28 +661,13 @@ public theorem marriageableSinglesCount_ge_sum (n : ℕ) (hn : 3 ≤ n) :
   intro j hj
   obtain ⟨hi₀, hi₁⟩ := mem_Icc.mp hi
   obtain ⟨hj₀, hj₁⟩ := mem_Icc.mp hj
-  have ho : n + i - j - 1 = n + (i - 1) - (j - 1) - 1 := by omega
-  have hi : j - i - 1 = (j - 1) - (i - 1) - 1 := by omega
-  have hoz : ((n + i - j - 1 : ℕ) : ℤ) = (n : ℤ) + i - j - 1 := by omega
-  have hiz : ((j - i - 1 : ℕ) : ℤ) = (j : ℤ) - i - 1 := by omega
-  have hoq : ((n + i - j - 1 : ℕ) : ℚ) = (n : ℚ) + i - j - 1 := by
-    exact_mod_cast hoz
-  have hiq : ((j - i - 1 : ℕ) : ℚ) = (j : ℚ) - i - 1 := by exact_mod_cast hiz
   congr 1
-  · rw [← ho, ← singletonFree_sum]
-    apply sum_congr rfl
-    intro m _
-    rw [hoz, hoq]
-    have hd : (n : ℚ) + i - j - 1 - m + 1 = (n : ℚ) + i - j - m := by ring
-    have hc : (n : ℤ) + i - j - 1 - m - 1 = (n : ℤ) + i - j - m - 2 := by ring
-    rw [hd, hc]
-  · rw [← hi, ← singletonFree_sum]
-    apply sum_congr rfl
-    intro m _
-    rw [hiz, hiq]
-    have hd : (j : ℚ) - i - 1 - m + 1 = (j : ℚ) - i - m := by ring
-    have hc : (j : ℤ) - i - 1 - m - 1 = (j : ℤ) - i - m - 2 := by ring
-    rw [hd, hc]
+  · rw [show n + (i - 1) - (j - 1) - 1 = n + i - j - 1 by omega]
+    exact singletonFree_sum_shifted (n + i - j - 1) ((n : ℤ) + i - j) ((n : ℚ) + i - j)
+      (by omega) (by push_cast; ring)
+  · rw [show (j - 1) - (i - 1) - 1 = j - i - 1 by omega]
+    exact singletonFree_sum_shifted (j - i - 1) ((j : ℤ) - i) ((j : ℚ) - i)
+      (by omega) (by push_cast; ring)
 
 end
 

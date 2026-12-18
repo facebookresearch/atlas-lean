@@ -42,8 +42,8 @@ example {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a) (h : rpc_CrossEdgeOdd
   (dow_bridge_iff_bdEdge_shared_mem Vc).mp h huv
 
 -- For a walk without repeated edges, the matching splits into `jbw_hard_gap` and its converse.
-example {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a) (hnd : Vc.edges.Nodup)
+example {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
     (h : rpc_CrossEdgeOddIffOnWalk Vc) : jbw_hard_gap Vc :=
-  ((dow_bridge_iff_hardGap_and_reverse Vc hnd).mp h).1
+  ((dow_bridge_iff_hardGap_and_reverse Vc).mp h).1
 
 end PhyslibExtTest.CondensedMatter.IsingModel.KramersWannier.CrossEdgeMatchingForms

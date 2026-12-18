@@ -274,7 +274,7 @@ private lemma lk_charFun_convPow (ρ : Measure ℝ) [IsFiniteMeasure ρ] (n : �
       let _ := lkConvPow_finite ρ n
       rw [charFun_conv, ih, pow_succ]
 
-private lemma lk_conv_apply_univ (μ ν : Measure ℝ) [SFinite μ] [SFinite ν] :
+private lemma lk_conv_apply_univ (μ ν : Measure ℝ) [SFinite ν] :
     (μ ∗ ν) Set.univ = μ Set.univ * ν Set.univ := by
   rw [Measure.conv, Measure.map_apply_of_aemeasurable (by fun_prop) MeasurableSet.univ]
   simp only [Set.preimage_univ]
@@ -857,7 +857,7 @@ private lemma lk_rootsOfUnity_finite {n : ℕ} (hn : n ≠ 0) :
     exact (mem_rootsOfUnity' n (ζ : ℂˣ)).mp ζ.property
 
 private lemma lk_charFun_root_eq_exp_div {μ ρ : Measure ℝ}
-    [IsProbabilityMeasure μ] [IsProbabilityMeasure ρ]
+    [IsProbabilityMeasure ρ]
     {L : ℝ → ℂ} (hL : Continuous L) (hL0 : L 0 = 0)
     (hLexp : ∀ t : ℝ, Complex.exp (L t) = charFun μ t)
     {n : ℕ} (hn : n ≠ 0)
@@ -885,7 +885,7 @@ private lemma lk_charFun_root_eq_exp_div {μ ρ : Measure ℝ}
   have hqt : q t = 1 := hconst.trans hq0
   exact (div_eq_one_iff_eq (Complex.exp_ne_zero (L t / (n : ℝ)))).mp hqt
 
-private lemma lk_exists_exp_root {μ : Measure ℝ} [IsProbabilityMeasure μ]
+private lemma lk_exists_exp_root {μ : Measure ℝ}
     (hID : ∀ n : ℕ, n ≠ 0 →
       ∃ ρ : Measure ℝ, IsProbabilityMeasure ρ ∧
         μ = Nat.iterate (Measure.conv ρ) (n - 1) ρ)
@@ -2000,7 +2000,7 @@ private lemma lk_canonical_triplet {L : ℝ → ℂ} (K : FiniteMeasure ℝ) (b 
   push_cast
   ring
 
-private lemma lk_exists_root_sequence {mu : Measure ℝ} [IsProbabilityMeasure mu]
+private lemma lk_exists_root_sequence {mu : Measure ℝ}
     (hID : ∀ n : ℕ, n ≠ 0 →
       ∃ rho : Measure ℝ, IsProbabilityMeasure rho ∧
         mu = Nat.iterate (Measure.conv rho) (n - 1) rho)

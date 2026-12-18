@@ -4,11 +4,11 @@ name: Work data
 # (docs/contributing/picking-work.md, docs/infra/work-in-progress.md): tasks.json.gz, the job list, from the
 # `work-lists` artifact of each passing CI build of main (this workflow builds no Lean), and in-progress.json.gz,
 # the in-progress list, every 15 minutes, after each job list and on demand (`gh workflow run work-data.yml`, which
-# maintainer tools call after a verdict, a review claim or a frozen batch). Nothing runs on pull request, issue or
+# maintainer tools call after a verdict or a review claim). Nothing runs on pull request, issue or
 # comment events, and no job runs pull request code: every job runs on main and checks out main's scripts, whatever
 # triggered it (`ref: main`), and takes the commit CI built only as data. The jobs that read GitHub can only read;
-# `publish` can only upload the files it checked, and `labels`, off unless the repository variable WORK_DATA_LABELS
-# is true, can only write the stage labels.
+# `publish` can only upload the files it checked, and `labels`, which runs on the first attempt of a scheduled run
+# alone and only while the repository variable WORK_DATA_LABELS is true, can only write the stage labels.
 on:
   schedule:
     - cron: "4,19,34,49 * * * *" # The in-progress list, every 15 minutes, off the busy quarter hours.
@@ -119,7 +119,9 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /scripts/graph/work_in_progress.py
+            /scripts/landing/merge_areas.py
             /.github/CODEOWNERS
+            /.github/merge-areas.json
           sparse-checkout-cone-mode: false
 
       - name: Fetch the job list of this run
@@ -168,9 +170,9 @@ jobs:
             | jq '{taken_by, graph: {taken_by: .graph.taken_by}}' > "$old/claims.json"
           mv "$old/claims.json" build/legacy-claims.json
 
-      # Reads pull request metadata with this job's read-only token, keeps only the claim lines' known ids and
-      # whether a comment's first line is `Review claim`, and writes the list and its label changes, or nothing
-      # when nothing changed since the last run.
+      # Reads pull request metadata with this job's read-only token, keeps only the claim lines' known ids, the merge
+      # areas a head branch names (as main's .github/merge-areas.json names them) and whether a comment's first line
+      # is `Review claim`, and writes the list and its label plan, or nothing when nothing changed since the last run.
       - name: Index the pull requests
         id: index
         env:
@@ -218,6 +220,8 @@ jobs:
           sparse-checkout: |
             /scripts/graph/work_in_progress.py
             /scripts/graph/work_tasks.py
+            /scripts/landing/merge_areas.py
+            /.github/merge-areas.json
           sparse-checkout-cone-mode: false
 
       - name: Fetch the in-progress list
@@ -241,11 +245,13 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          tasks="https://github.com/$GITHUB_REPOSITORY/releases/download/work-data/tasks.json.gz"
-          if [[ -f build/tasks.json.gz ]]; then
-            python3 -I scripts/graph/work_tasks.py --check build/tasks.json.gz
-            tasks=build/tasks.json.gz
+          tasks=build/tasks.json.gz
+          if [[ ! -f "$tasks" ]]; then  # the release's job list, read once: the mirror below takes these very bytes
+            tasks="$RUNNER_TEMP/tasks.json.gz"
+            curl -sfL -o "$tasks" "https://github.com/$GITHUB_REPOSITORY/releases/download/work-data/tasks.json.gz"
           fi
+          python3 -I scripts/graph/work_tasks.py --check "$tasks"
+          echo "TASKS_FILE=$tasks" >> "$GITHUB_ENV"
           legacy=()
           if [[ -f build/legacy-claims.json ]]; then legacy=(--legacy build/legacy-claims.json); fi
           python3 -I scripts/graph/work_in_progress.py --check build/in-progress.json.gz --tasks "$tasks" "${legacy[@]}"
@@ -257,17 +263,63 @@ jobs:
           gh release upload work-data build/in-progress.json.gz --clobber
           if [[ -f build/legacy-claims.json ]]; then gh release upload work-data build/legacy-claims.json --clobber; fi
 
+      # The two files just checked and published, also as the one commit, with no parent, of the branch
+      # work-data-files: raw.githubusercontent.com serves them to the control board with cross-origin reads allowed,
+      # which the release's downloads are not (docs/infra/work-in-progress.md#the-control-board). Made through the
+      # git-data API with this job's token, so no workflow runs on it (none runs on a push to any branch but main). It
+      # is a copy: any failure here is a warning that leaves the branch as it was, never a failed publish.
+      - name: Put the published files on work-data-files
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set +e -uo pipefail
+          skip() { echo "::warning title=work-data-files::$1; the branch keeps its last commit."; exit 0; }
+          tree='{"tree": []}'
+          [[ -f build/in-progress.json.gz && -f "${TASKS_FILE:-}" ]] || skip "the files checked are not there"
+          for file in build/in-progress.json.gz "$TASKS_FILE"; do
+            name="$(basename "$file")"
+            base64 --wrap=0 -- "$file" > "$RUNNER_TEMP/blob.b64" || skip "encoding $name failed"
+            jq -n --rawfile content "$RUNNER_TEMP/blob.b64" '{content: $content, encoding: "base64"}' \
+              > "$RUNNER_TEMP/blob.json" || skip "writing the blob of $name failed"
+            sha="$(gh api "repos/$GH_REPO/git/blobs" --input "$RUNNER_TEMP/blob.json" --jq .sha)" ||
+              skip "GitHub made no blob of $name"
+            # GitHub's blob is the file checked, byte for byte, or nothing goes on the branch.
+            [[ "$sha" == "$(git hash-object --no-filters -- "$file")" ]] || skip "the blob of $name is not the file"
+            tree="$(jq -c --arg path "$name" --arg sha "$sha" \
+              '.tree += [{path: $path, mode: "100644", type: "blob", sha: $sha}]' <<< "$tree")" || skip "no tree"
+          done
+          tree="$(gh api "repos/$GH_REPO/git/trees" --input - --jq .sha <<< "$tree")" || skip "GitHub made no tree"
+          commit="$(gh api "repos/$GH_REPO/git/commits" -f tree="$tree" --jq .sha \
+            -f message="The work data the release work-data holds")" || skip "GitHub made no commit"
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || skip "GitHub gave no commit id"
+          # Made only when GitHub answers that the branch does not exist; any other answer leaves it alone.
+          status="$(gh api --include "repos/$GH_REPO/git/ref/heads/work-data-files" 2> /dev/null | head -n 1)"
+          case "$status" in
+            "HTTP/"*" 200 "*)
+              gh api --method PATCH "repos/$GH_REPO/git/refs/heads/work-data-files" -f sha="$commit" -F force=true \
+                --silent || skip "moving the branch failed" ;;
+            "HTTP/"*" 404 "*)
+              gh api "repos/$GH_REPO/git/refs" -f ref=refs/heads/work-data-files -f sha="$commit" --silent ||
+                skip "making the branch failed" ;;
+            *) skip "reading the branch answered ${status:-nothing}" ;;
+          esac
+          echo "work-data-files: $commit"
+
   labels:
     name: sync the stage labels
     needs: [in-progress, publish]
+    # Scheduled runs alone, at most LABEL_WRITES writes each (work_in_progress.py says why), one writer at a time; a
+    # re-run keeps its event, hence the first attempt alone.
     if: >-
       !cancelled() && github.ref == 'refs/heads/main' && needs.publish.result == 'success'
-      && vars.WORK_DATA_LABELS == 'true'
+      && vars.WORK_DATA_LABELS == 'true' && github.event_name == 'schedule' && github.run_attempt == 1
     concurrency:
       group: work-data-labels
       cancel-in-progress: false
     runs-on: 16-core-ubuntu
-    timeout-minutes: 30
+    timeout-minutes: 10
     # The REST label calls on a pull request's issue need only pull-requests: write.
     permissions:
       pull-requests: write
@@ -286,8 +338,8 @@ jobs:
           name: in-progress
           path: build
 
-      # The seven stage labels only, one a second; the first refusal stops it, and the job's timeout bounds it.
-      # Labels written with this token trigger no workflow.
+      # The seven stage labels only (sync_labels says how); the job's timeout bounds it. Labels written with this
+      # token trigger no workflow.
       - name: Sync the stage labels
         env:
           GITHUB_TOKEN: ${{ github.token }}

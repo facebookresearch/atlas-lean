@@ -38,9 +38,6 @@ theorem terminationByDepth_subset_eventualTermination (h : ℕ) :
     terminationByDepth h ⊆ eventualTermination :=
   fun _ hx => Set.mem_iUnion.mpr ⟨h, hx⟩
 
-theorem measurableSet_eventualTermination : MeasurableSet eventualTermination :=
-  MeasurableSet.iUnion measurableSet_terminationByDepth
-
 /-- Continuity from below: the probability of terminating within depth `h` increases to
 the probability of eventual termination. -/
 theorem tendsto_law_terminationByDepth {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
@@ -48,13 +45,13 @@ theorem tendsto_law_terminationByDepth {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1)
       (𝓝 (BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination)) := by
   show Tendsto (fun h => BinaryTreeAddressLaw.law p hp0 hp1 (terminationByDepth h)) atTop
     (𝓝 (BinaryTreeAddressLaw.law p hp0 hp1 (⋃ h, terminationByDepth h)))
-  exact tendsto_measure_iUnion_atTop monotone_terminationByDepth
+  exact tendsto_measure_iUnion_atTop (monotone_nat_of_le_succ terminationByDepth_subset_succ)
 
 theorem law_eventualTermination_eq_iSup {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤ 1) :
     BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination =
       ⨆ h, BinaryTreeAddressLaw.law p hp0 hp1 (terminationByDepth h) := by
   have hmono : Monotone (fun h => BinaryTreeAddressLaw.law p hp0 hp1 (terminationByDepth h)) :=
-    fun _ _ hij => measure_mono (monotone_terminationByDepth hij)
+    fun _ _ hij => measure_mono (monotone_nat_of_le_succ terminationByDepth_subset_succ hij)
   exact tendsto_nhds_unique (tendsto_law_terminationByDepth hp0 hp1) (tendsto_atTop_iSup hmono)
 
 /-- The cutoff mass of the trees of depth at most `h` is the `h`-th iterate at `0` of the
@@ -154,7 +151,9 @@ theorem law_compl_eventualTermination_of_gt {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p �
     rw [hE]
     exact ENNReal.ofReal_ne_top
   have hq : 0 ≤ (1 - p) / p := div_nonneg (by linarith) (by linarith)
-  rw [measure_compl measurableSet_eventualTermination hfin, @measure_univ _ _ _ hprob, hE,
+  have hmeas : MeasurableSet eventualTermination :=
+    MeasurableSet.iUnion measurableSet_terminationByDepth
+  rw [measure_compl hmeas hfin, @measure_univ _ _ _ hprob, hE,
     ← ENNReal.ofReal_one, ← ENNReal.ofReal_sub _ hq]
   congr 1
   have hpne : p ≠ 0 := by linarith
@@ -194,7 +193,7 @@ theorem binaryGrammar_eventualTermination {p : ℝ} (hp0 : 0 ≤ p) (hp1 : p ≤
       (p ≤ 1 / 2 → BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination = 1) ∧
       (1 / 2 < p → BinaryTreeAddressLaw.law p hp0 hp1 eventualTermination =
         ENNReal.ofReal ((1 - p) / p)) :=
-  ⟨measurableSet_eventualTermination, tendsto_law_terminationByDepth hp0 hp1,
+  ⟨MeasurableSet.iUnion measurableSet_terminationByDepth, tendsto_law_terminationByDepth hp0 hp1,
     law_eventualTermination hp0 hp1, isLeast_law_eventualTermination hp0 hp1,
     fun hp => law_eventualTermination_of_le hp0 hp1 hp,
     fun hp => law_eventualTermination_of_gt hp0 hp1 hp⟩

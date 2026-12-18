@@ -76,7 +76,7 @@ theorem precedence_le_iff {ι : Type*} [Fintype ι]
 possibly empty finite vertex set exactly when it holds at every vertex. This is
 the fixed-schedule vertex certificate: precedence inequalities with
 affine durations need only be checked at hull vertices. -/
-theorem affineFun_nonneg_hull_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem affineFun_nonneg_hull_iff {ι : Type*} [Fintype ι]
     (s : Finset (ι → ℝ))
     (c : ℝ) (p : ι → ℝ) :
     (∀ x ∈ convexHull ℝ (s : Set (ι → ℝ)), 0 ≤ affineFun c p x)
@@ -96,7 +96,7 @@ theorem affineFun_nonneg_hull_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
     exact convexHull_min hsub hconv hx
 
 /-- Forward form used by consumers: vertex checks certify the hull. -/
-theorem affineFun_nonneg_of_vertices {ι : Type*} [Fintype ι] [DecidableEq ι]
+theorem affineFun_nonneg_of_vertices {ι : Type*} [Fintype ι]
     (s : Finset (ι → ℝ))
     (c : ℝ) (p : ι → ℝ)
     (hv : ∀ v ∈ s, 0 ≤ affineFun c p v)
@@ -108,7 +108,7 @@ theorem affineFun_nonneg_of_vertices {ι : Type*} [Fintype ι] [DecidableEq ι]
 durations `affineFun (a j) (b j)`, and precedence table `E` (edge
 `(i, j)`: `S i + d_i(x) ≤ S j`), every precedence inequality holds
 over the whole scenario hull exactly when it holds at every vertex. -/
-theorem schedule_precedence_hull_iff {ι J : Type*} [Fintype ι] [DecidableEq ι]
+theorem schedule_precedence_hull_iff {ι J : Type*} [Fintype ι]
     (s : Finset (ι → ℝ))
     (S a : J → ℝ) (b : J → ι → ℝ) (E : Finset (J × J)) :
     (∀ x ∈ convexHull ℝ (s : Set (ι → ℝ)), ∀ e ∈ E,
@@ -126,7 +126,7 @@ theorem schedule_precedence_hull_iff {ι J : Type*} [Fintype ι] [DecidableEq ι
 
 /-- Duration nonnegativity over the hull, checked separately at the
 vertices, for every activity in `A`. -/
-theorem durations_nonneg_hull_iff {ι J : Type*} [Fintype ι] [DecidableEq ι]
+theorem durations_nonneg_hull_iff {ι J : Type*} [Fintype ι]
     (s : Finset (ι → ℝ)) (A : Finset J)
     (a : J → ℝ) (b : J → ι → ℝ) :
     (∀ x ∈ convexHull ℝ (s : Set (ι → ℝ)), ∀ j ∈ A, 0 ≤ affineFun (a j) (b j) x)

@@ -187,25 +187,16 @@ private lemma hasDerivAt_endpoint_integral {u ut : ℝ → ℝ → ℝ} {c c' : 
         (∫ x in (0 : ℝ)..y, ut t x) t :=
     fun t y => hasDerivAt_fixed_integral hjoint hut hcont_ut t y
   have hslice : ∀ τ : ℝ, Continuous fun x : ℝ => u τ x :=
-    fun τ => hjoint.comp (continuous_const.prodMk continuous_id)
+    fun τ => slice_continuous hjoint τ
   have hE1 : ∀ τ : ℝ,
       (∫ x in (0 : ℝ)..c τ, u τ x) - (∫ x in (0 : ℝ)..c t, u τ x)
         - u t (c t) * (c τ - c t)
         = ∫ x in c t..c τ, (u τ x - u t (c t)) := by
     intro τ
-    have h1 : IntervalIntegrable (fun x : ℝ => u τ x) MeasureTheory.volume (c t) 0 :=
-      (hslice τ).intervalIntegrable _ _
-    have h2 : IntervalIntegrable (fun x : ℝ => u τ x) MeasureTheory.volume 0 (c τ) :=
-      (hslice τ).intervalIntegrable _ _
     have h3 : IntervalIntegrable (fun x : ℝ => u τ x) MeasureTheory.volume (c t) (c τ) :=
       (hslice τ).intervalIntegrable _ _
     have h4 : IntervalIntegrable (fun _ : ℝ => u t (c t)) MeasureTheory.volume (c t) (c τ) :=
       intervalIntegrable_const
-    have hadj : (∫ x in c t..(0 : ℝ), u τ x) + (∫ x in (0 : ℝ)..c τ, u τ x)
-        = ∫ x in c t..c τ, u τ x :=
-      intervalIntegral.integral_add_adjacent_intervals h1 h2
-    have hsymm : (∫ x in c t..(0 : ℝ), u τ x) = -(∫ x in (0 : ℝ)..c t, u τ x) :=
-      intervalIntegral.integral_symm 0 (c t)
     have hsub : (∫ x in c t..c τ, (u τ x - u t (c t)))
         = (∫ x in c t..c τ, u τ x) - (∫ x in c t..c τ, u t (c t)) :=
       intervalIntegral.integral_sub h3 h4
@@ -213,8 +204,9 @@ private lemma hasDerivAt_endpoint_integral {u ut : ℝ → ℝ → ℝ} {c c' : 
       have hc0 := intervalIntegral.integral_const (a := c t) (b := c τ) (u t (c t))
       rwa [smul_eq_mul] at hc0
     have eA : (∫ x in (0 : ℝ)..c τ, u τ x) - (∫ x in (0 : ℝ)..c t, u τ x)
-        = ∫ x in c t..c τ, u τ x := by
-      rw [← hadj, hsymm]; ring
+        = ∫ x in c t..c τ, u τ x :=
+      intervalIntegral.integral_interval_sub_left ((hslice τ).intervalIntegrable 0 (c τ))
+        ((hslice τ).intervalIntegrable 0 (c t))
     rw [eA, hsub, hconst]; ring
   have hE1o : (fun τ : ℝ => (∫ x in (0 : ℝ)..c τ, u τ x)
       - (∫ x in (0 : ℝ)..c t, u τ x) - u t (c t) * (c τ - c t))
@@ -323,30 +315,13 @@ theorem movingEndpoint_hasDerivAt {u ut : ℝ → ℝ → ℝ} {a b a' b' : ℝ 
       ((∫ x in (0 : ℝ)..a t, ut t x) + u t (a t) * a' t) t :=
     hasDerivAt_endpoint_integral t ha hjoint hut hcont_ut
   have hsplit : ∀ τ : ℝ, (∫ x in a τ..b τ, u τ x)
-      = (∫ x in (0 : ℝ)..b τ, u τ x) - (∫ x in (0 : ℝ)..a τ, u τ x) := by
-    intro τ
-    have h1 : IntervalIntegrable (fun x : ℝ => u τ x) MeasureTheory.volume (a τ) 0 :=
-      (hslice τ).intervalIntegrable _ _
-    have h2 : IntervalIntegrable (fun x : ℝ => u τ x) MeasureTheory.volume 0 (b τ) :=
-      (hslice τ).intervalIntegrable _ _
-    have hadj : (∫ x in a τ..(0 : ℝ), u τ x) + (∫ x in (0 : ℝ)..b τ, u τ x)
-        = ∫ x in a τ..b τ, u τ x :=
-      intervalIntegral.integral_add_adjacent_intervals h1 h2
-    have hsymm : (∫ x in a τ..(0 : ℝ), u τ x) = -(∫ x in (0 : ℝ)..a τ, u τ x) :=
-      intervalIntegral.integral_symm 0 (a τ)
-    rw [← hadj, hsymm]; ring
+      = (∫ x in (0 : ℝ)..b τ, u τ x) - (∫ x in (0 : ℝ)..a τ, u τ x) := fun τ =>
+    (intervalIntegral.integral_interval_sub_left ((hslice τ).intervalIntegrable 0 (b τ))
+      ((hslice τ).intervalIntegrable 0 (a τ))).symm
   have hS : (∫ x in (0 : ℝ)..b t, ut t x) - (∫ x in (0 : ℝ)..a t, ut t x)
-      = ∫ x in a t..b t, ut t x := by
-    have h1 : IntervalIntegrable (fun x : ℝ => ut t x) MeasureTheory.volume (a t) 0 :=
-      (hslice_ut t).intervalIntegrable _ _
-    have h2 : IntervalIntegrable (fun x : ℝ => ut t x) MeasureTheory.volume 0 (b t) :=
-      (hslice_ut t).intervalIntegrable _ _
-    have hadj : (∫ x in a t..(0 : ℝ), ut t x) + (∫ x in (0 : ℝ)..b t, ut t x)
-        = ∫ x in a t..b t, ut t x :=
-      intervalIntegral.integral_add_adjacent_intervals h1 h2
-    have hsymm : (∫ x in a t..(0 : ℝ), ut t x) = -(∫ x in (0 : ℝ)..a t, ut t x) :=
-      intervalIntegral.integral_symm 0 (a t)
-    rw [← hadj, hsymm]; ring
+      = ∫ x in a t..b t, ut t x :=
+    intervalIntegral.integral_interval_sub_left ((hslice_ut t).intervalIntegrable 0 (b t))
+      ((hslice_ut t).intervalIntegrable 0 (a t))
   have hev : (fun τ : ℝ => ∫ x in a τ..b τ, u τ x)
       =ᶠ[nhds t] (fun τ : ℝ => (∫ x in (0 : ℝ)..b τ, u τ x)
         - (∫ x in (0 : ℝ)..a τ, u τ x)) :=
@@ -664,6 +639,32 @@ lemma hasDerivAt_energy_box {n : ℕ} {a b : Fin (n + 1) → ℝ} (hab : ∀ i, 
   unfold ProcessPorts.workOut
   ring
 
+/-- **Outward flux of a two-port box.** A flux whose `e₀` component is the constant `cU` on the
+face `x₀ = b₀` and `cL` on the face `x₀ = a₀`, and whose normal component vanishes on both faces
+normal to `eᵢ` for every `i ≠ 0`, has outward flux `A₀ (cU - cL)` through the nondegenerate box
+`[a, b]`. -/
+private lemma boxOutwardFlux_twoPort {n : ℕ} {a b : Fin (n + 1) → ℝ} (hab : ∀ i, a i < b i)
+    {F : (Fin (n + 1) → ℝ) → Fin (n + 1) → ℝ} {cU cL : ℝ}
+    (hU : ∀ y ∈ Icc (a ∘ (0 : Fin (n + 1)).succAbove) (b ∘ (0 : Fin (n + 1)).succAbove),
+      F ((0 : Fin (n + 1)).insertNth (b 0) y) 0 = cU)
+    (hL : ∀ y ∈ Icc (a ∘ (0 : Fin (n + 1)).succAbove) (b ∘ (0 : Fin (n + 1)).succAbove),
+      F ((0 : Fin (n + 1)).insertNth (a 0) y) 0 = cL)
+    (hwall : ∀ i, i ≠ 0 → ∀ y ∈ Icc (a ∘ i.succAbove) (b ∘ i.succAbove),
+      F (i.insertNth (b i) y) i = 0 ∧ F (i.insertNth (a i) y) i = 0) :
+    boxOutwardFlux a b F = faceArea a b 0 * (cU - cL) := by
+  rw [boxOutwardFlux_uniform hab (cU := fun i => if i = 0 then cU else 0)
+    (cL := fun i => if i = 0 then cL else 0)]
+  · rw [Fin.sum_univ_succ]
+    simp
+  · intro i y hy
+    by_cases hi : i = 0
+    · subst hi; simp only [ite_true]; exact hU y hy
+    · simp only [hi, ite_false]; exact (hwall i hi y hy).1
+  · intro i y hy
+    by_cases hi : i = 0
+    · subst hi; simp only [ite_true]; exact hL y hy
+    · simp only [hi, ite_false]; exact (hwall i hi y hy).2
+
 /-- **Two-port energy balance**: inlet on the face `x₀ = a₀` and outlet on `x₀ = b₀`, with
 uniform port states whose velocities `vi`, `vo` are vectors of the box's space, and zero normal
 component of `G` on the side faces (`hwall`, a hypothesis on the flux `G` only, with no wall
@@ -698,20 +699,8 @@ lemma hasDerivAt_energy_twoPort {n : ℕ} {a b : Fin (n + 1) → ℝ} (hab : ∀
   have h := hasDerivAt_energy_box hab hU hbox hE hG hJ hq hw hlaw
   have hflux : boxOutwardFlux a b (G t) =
       faceArea a b 0 * (vo 0 * (ρo * (eo + vo ⬝ᵥ vo / 2 + g * zo) + po) -
-        vi 0 * (ρi * (ei + vi ⬝ᵥ vi / 2 + g * zi) + pi)) := by
-    rw [boxOutwardFlux_uniform hab
-      (cU := fun i => if i = 0 then vo 0 * (ρo * (eo + vo ⬝ᵥ vo / 2 + g * zo) + po) else 0)
-      (cL := fun i => if i = 0 then vi 0 * (ρi * (ei + vi ⬝ᵥ vi / 2 + g * zi) + pi) else 0)]
-    · rw [Fin.sum_univ_succ]
-      simp
-    · intro i y hy
-      by_cases hi : i = 0
-      · subst hi; simp only [ite_true]; exact hout y hy
-      · simp only [hi, ite_false]; exact (hwall i hi y hy).1
-    · intro i y hy
-      by_cases hi : i = 0
-      · subst hi; simp only [ite_true]; exact hin y hy
-      · simp only [hi, ite_false]; exact (hwall i hi y hy).2
+        vi 0 * (ρi * (ei + vi ⬝ᵥ vi / 2 + g * zi) + pi)) :=
+    boxOutwardFlux_twoPort hab hout hin hwall
   rw [hflux] at h
   convert h using 1
   unfold specificEnthalpy
@@ -905,27 +894,12 @@ lemma hasDerivAt_momentum_twoPort_viscous {n : ℕ} {a b : Fin (n + 1) → ℝ} 
   have hout : (fun j => boxOutwardFlux a b (fun x i => ρ t x * v t x j * v t x i)) =
       (ρo * faceArea a b 0 * vo 0) • vo - (ρi * faceArea a b 0 * vi 0) • vi := by
     funext j
-    rw [boxOutwardFlux_uniform hab
-      (cU := fun i => if i = 0 then ρo * vo j * vo 0 else 0)
-      (cL := fun i => if i = 0 then ρi * vi j * vi 0 else 0)]
-    · rw [Fin.sum_univ_succ]
-      simp only [ite_true, Fin.succ_ne_zero, ite_false, sub_self, mul_zero,
-        Finset.sum_const_zero, add_zero, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
-      ring
-    · intro i y hy
-      by_cases hi : i = 0
-      · subst hi
-        simp only [ite_true]
-        rw [hρo y hy, hvo y hy]
-      · simp only [hi, ite_false]
-        rw [(hwall i hi y hy).1, mul_zero]
-    · intro i y hy
-      by_cases hi : i = 0
-      · subst hi
-        simp only [ite_true]
-        rw [hρi y hy, hvi y hy]
-      · simp only [hi, ite_false]
-        rw [(hwall i hi y hy).2, mul_zero]
+    rw [boxOutwardFlux_twoPort hab (cU := ρo * vo j * vo 0) (cL := ρi * vi j * vi 0)
+      (fun y hy => by rw [hρo y hy, hvo y hy]) (fun y hy => by rw [hρi y hy, hvi y hy])
+      (fun i hi y hy => ⟨by rw [(hwall i hi y hy).1, mul_zero],
+        by rw [(hwall i hi y hy).2, mul_zero]⟩)]
+    simp only [Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
+    ring
   rw [Fin.sum_univ_succ, hT0, hout] at h
   convert h using 1
   funext j

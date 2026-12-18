@@ -134,12 +134,20 @@ structure Enumeration where
 def centralAt : LiExpandedCentralModels.ModuliModel W E.expanded (s.leftLegs + s.rightLegs) g total :=
   s.legs.symm ▸ E.central
 
+omit [LocallyOfFiniteType P.target.hom] [LocallyOfFiniteType Q.target.hom]
+  [LocallyOfFiniteType W0.scheme.hom]
+  [AlgebraicGeometry.IsNoetherian P.target.left] [AlgebraicGeometry.IsNoetherian Q.target.left]
+  [AlgebraicGeometry.IsNoetherian W0.scheme.left] in
 private theorem centralTransport_stack {a b : ℕ} (h : a = b)
     (C : LiExpandedCentralModels.ModuliModel W E.expanded a g total) :
     (h ▸ C).stack = C.stack := by
   cases h
   rfl
 
+omit [LocallyOfFiniteType P.target.hom] [LocallyOfFiniteType Q.target.hom]
+  [LocallyOfFiniteType W0.scheme.hom]
+  [AlgebraicGeometry.IsNoetherian P.target.left] [AlgebraicGeometry.IsNoetherian Q.target.left]
+  [AlgebraicGeometry.IsNoetherian W0.scheme.left] in
 theorem centralAt_stack : (centralAt E s).stack = E.central.stack := by
   exact centralTransport_stack E s.legs.symm E.central
 
