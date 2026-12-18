@@ -195,27 +195,27 @@ lemma prevalence_map (hY : Measurable Y) (hYhat : Measurable Yhat) :
     prevalence (μ.map fun ω ↦ (Y ω, Yhat ω)) = μ.real {ω | Y ω = true} :=
   real_map μ hY hYhat _
 
+/-- For measurable `f : Ω → Bool × Bool`, the real mass of `t` under `μ.map f` conditioned on
+`s` equals the real mass of `f ⁻¹' t` under `μ` conditioned on `f ⁻¹' s`. -/
+private lemma real_cond_map {f : Ω → Bool × Bool} (hf : Measurable f) {s t : Set (Bool × Bool)} :
+    ((μ.map f)[|s]).real t = (μ[|f ⁻¹' s]).real (f ⁻¹' t) := by
+  simp [ProbabilityTheory.cond, hf, Measure.restrict_map, map_measureReal_apply,
+    measurableSet_bool_prod]
+
 lemma falsePositiveRate_map (hY : Measurable Y) (hYhat : Measurable Yhat) :
     falsePositiveRate (μ.map fun ω ↦ (Y ω, Yhat ω)) =
-      (μ[|{ω | Y ω = false}]).real {ω | Yhat ω = true} := by
-  rw [falsePositiveRate, real_cond _ (measurableSet_bool_prod _), real_map μ hY hYhat,
-    real_map μ hY hYhat, real_cond μ (s := {ω | Y ω = false}) (hY (measurableSet_singleton _))]
-  rfl
+      (μ[|{ω | Y ω = false}]).real {ω | Yhat ω = true} :=
+  real_cond_map μ (hY.prodMk hYhat)
 
 lemma falseNegativeRate_map (hY : Measurable Y) (hYhat : Measurable Yhat) :
     falseNegativeRate (μ.map fun ω ↦ (Y ω, Yhat ω)) =
-      (μ[|{ω | Y ω = true}]).real {ω | Yhat ω = false} := by
-  rw [falseNegativeRate, real_cond _ (measurableSet_bool_prod _), real_map μ hY hYhat,
-    real_map μ hY hYhat, real_cond μ (s := {ω | Y ω = true}) (hY (measurableSet_singleton _))]
-  rfl
+      (μ[|{ω | Y ω = true}]).real {ω | Yhat ω = false} :=
+  real_cond_map μ (hY.prodMk hYhat)
 
 lemma positivePredictiveValue_map (hY : Measurable Y) (hYhat : Measurable Yhat) :
     positivePredictiveValue (μ.map fun ω ↦ (Y ω, Yhat ω)) =
-      (μ[|{ω | Yhat ω = true}]).real {ω | Y ω = true} := by
-  rw [positivePredictiveValue, real_cond _ (measurableSet_bool_prod _), real_map μ hY hYhat,
-    real_map μ hY hYhat,
-    real_cond μ (s := {ω | Yhat ω = true}) (hYhat (measurableSet_singleton _))]
-  rfl
+      (μ[|{ω | Yhat ω = true}]).real {ω | Y ω = true} :=
+  real_cond_map μ (hY.prodMk hYhat)
 
 end Map
 

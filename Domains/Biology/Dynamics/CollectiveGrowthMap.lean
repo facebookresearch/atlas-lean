@@ -109,7 +109,8 @@ open Filter Topology Set
 open MathlibExt.Biology.Dynamics.ReplicatorLotkaVolterra (lvField)
 open MathlibExt.Dynamics.FixedPointStability (IsLocallyAttractingOn
   isLocallyAttractingOn_one_and_not_zero_of_lt exists_isFixedPt_of_isLocallyAttractingOn_iff)
-open MathlibExt.Biology.Dynamics.PlanarStability (isHurwitz_iff_trace_neg_and_det_pos)
+open MathlibExt.Biology.Dynamics.PlanarStability (isHurwitz_iff_trace_neg_and_det_pos
+  mem_spectrum_iff_of_triangular)
 
 -- The interaction matrix `-rᵢ aᵢⱼ` that writes the competitive Lotka–Volterra system with growth
 -- rates `r` and competition coefficients `a` as the generalized Lotka–Volterra field `lvField`.
@@ -760,6 +761,31 @@ private lemma exists_coord_ge {y₀ : Fin 2 → ℝ} (hy₀ : ∀ i, 0 < y₀ i)
   · exact (min_le_right _ _).trans (hmin ⟨ht, h⟩)
   · exact (min_le_left _ _).trans (hlate t h)
 
+omit hr ha in
+/-- At a point `N` with `N₀, N₁ > 0` where both per-capita rates vanish
+(`a₀₀ N₀ + a₀₁ N₁ = 1` and `a₁₀ N₀ + a₁₁ N₁ = 1`), if `a₀₀ a₁₁ - a₀₁ a₁₀ > 0`, then
+`a₀₁ < a₁₁`, `a₁₀ < a₀₀`, and the colour `N₀/(N₀ + N₁)` is
+`x* = (a₁₁ - a₀₁) / ((a₀₀ + a₁₁) - (a₁₀ + a₀₁))`. -/
+private lemma colour_of_interior_zero {N : Fin 2 → ℝ} (hD : 0 < a 0 0 * a 1 1 - a 0 1 * a 1 0)
+    (hN0 : 0 < N 0) (hN1 : 0 < N 1) (h1 : a 0 0 * N 0 + a 0 1 * N 1 = 1)
+    (h2 : a 1 0 * N 0 + a 1 1 * N 1 = 1) :
+    a 0 1 < a 1 1 ∧ a 1 0 < a 0 0 ∧
+      N 0 / (N 0 + N 1) = (a 1 1 - a 0 1) / ((a 0 0 + a 1 1) - (a 1 0 + a 0 1)) := by
+  have e0 : (a 0 0 * a 1 1 - a 0 1 * a 1 0) * N 0 = a 1 1 - a 0 1 := by
+    linear_combination a 1 1 * h1 - a 0 1 * h2
+  have e1 : (a 0 0 * a 1 1 - a 0 1 * a 1 0) * N 1 = a 0 0 - a 1 0 := by
+    linear_combination a 0 0 * h2 - a 1 0 * h1
+  have hlt1 : a 0 1 < a 1 1 := by nlinarith [mul_pos hD hN0]
+  have hlt2 : a 1 0 < a 0 0 := by nlinarith [mul_pos hD hN1]
+  refine ⟨hlt1, hlt2, ?_⟩
+  have hsum : 0 < N 0 + N 1 := add_pos hN0 hN1
+  have hden : 0 < (a 0 0 + a 1 1) - (a 1 0 + a 0 1) := by linarith
+  rw [div_eq_div_iff hsum.ne' hden.ne']
+  have : N 0 * ((a 0 0 + a 1 1) - (a 1 0 + a 0 1)) * (a 0 0 * a 1 1 - a 0 1 * a 1 0) =
+      (a 1 1 - a 0 1) * (N 0 + N 1) * (a 0 0 * a 1 1 - a 0 1 * a 1 0) := by
+    linear_combination (((a 0 0 + a 1 1) - (a 1 0 + a 0 1)) * e0 - (a 1 1 - a 0 1) * (e0 + e1))
+  exact mul_right_cancel₀ hD.ne' this
+
 -- In the coexistence case the solution from a positive initial point converges to the
 -- coexistence equilibrium, whose colour is `x*`.
 private lemma tendsto_colour (h01 : a 0 1 < a 1 1) (h10 : a 1 0 < a 0 0) {y₀ : Fin 2 → ℝ}
@@ -806,19 +832,7 @@ private lemma tendsto_colour (h01 : a 0 1 < a 1 1) (h10 : a 1 0 < a 0 0) {y₀ :
   have hpU := hKU hpK
   obtain ⟨h1, h2, -, -⟩ := interior_zero hr hpU.1 hpU.2 hp0
   have hD := det_pos_of_coexist ha h01 h10
-  have hp : p 0 / (p 0 + p 1) = (a 1 1 - a 0 1) / ((a 0 0 + a 1 1) - (a 1 0 + a 0 1)) := by
-    have e0 : (a 0 0 * a 1 1 - a 0 1 * a 1 0) * p 0 = a 1 1 - a 0 1 := by
-      linear_combination a 1 1 * h1 - a 0 1 * h2
-    have e1 : (a 0 0 * a 1 1 - a 0 1 * a 1 0) * p 1 = a 0 0 - a 1 0 := by
-      linear_combination a 0 0 * h2 - a 1 0 * h1
-    have hsum : 0 < p 0 + p 1 := add_pos hpU.1 hpU.2
-    have hden : 0 < (a 0 0 + a 1 1) - (a 1 0 + a 0 1) := by linarith
-    rw [div_eq_div_iff hsum.ne' hden.ne']
-    have : p 0 * ((a 0 0 + a 1 1) - (a 1 0 + a 0 1)) * (a 0 0 * a 1 1 - a 0 1 * a 1 0) =
-        (a 1 1 - a 0 1) * (p 0 + p 1) * (a 0 0 * a 1 1 - a 0 1 * a 1 0) := by
-      linear_combination (((a 0 0 + a 1 1) - (a 1 0 + a 0 1)) * e0 -
-        (a 1 1 - a 0 1) * (e0 + e1))
-    exact mul_right_cancel₀ hD.ne' this
+  have hp := (colour_of_interior_zero hD hpU.1 hpU.2 h1 h2).2.2
   rw [← hp]
   exact ((continuous_apply 0).continuousAt.tendsto.comp hlim).div
     (((continuous_apply 0).continuousAt.tendsto.comp hlim).add
@@ -828,6 +842,20 @@ private lemma tendsto_colour (h01 : a 0 1 < a 1 1) (h10 : a 1 0 < a 0 0) {y₀ :
 end Coexistence
 
 /-! ### The theorems -/
+
+/-- A real `2 × 2` matrix `!![p, b; c, q]` that is triangular (`b = 0` or `c = 0`) is Hurwitz
+exactly when both diagonal entries `p` and `q` are negative. -/
+private lemma isHurwitz_triangular_iff {p b c q : ℝ} (hbc : b = 0 ∨ c = 0) :
+    (!![p, b; c, q] : Matrix (Fin 2) (Fin 2) ℝ).IsHurwitz ↔ p < 0 ∧ q < 0 := by
+  have hspec := mem_spectrum_iff_of_triangular (M := !![p, b; c, q]) hbc
+  constructor
+  · intro h
+    exact ⟨by simpa using h (p : ℂ) ((hspec _).2 (Or.inl rfl)),
+      by simpa using h (q : ℂ) ((hspec _).2 (Or.inr rfl))⟩
+  · rintro ⟨hp, hq⟩ z hz
+    rcases (hspec z).1 hz with rfl | rfl
+    · simpa [Complex.ofReal_re] using hp
+    · simpa [Complex.ofReal_re] using hq
 
 /-- **Equilibria of the competitive Lotka–Volterra system and their linear stability.** Let
 `r₀, r₁ > 0` and `aᵢⱼ ≥ 0`, let `F` be the competitive Lotka–Volterra field
@@ -878,20 +906,7 @@ theorem competitiveLV_equilibria {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2)
     rw [hdet] at hdetpos
     have hD : 0 < a 0 0 * a 1 1 - a 0 1 * a 1 0 :=
       pos_of_mul_pos_right hdetpos (by positivity)
-    have e0 : (a 0 0 * a 1 1 - a 0 1 * a 1 0) * N 0 = a 1 1 - a 0 1 := by
-      linear_combination a 1 1 * h1 - a 0 1 * h2
-    have e1 : (a 0 0 * a 1 1 - a 0 1 * a 1 0) * N 1 = a 0 0 - a 1 0 := by
-      linear_combination a 0 0 * h2 - a 1 0 * h1
-    have hlt1 : a 0 1 < a 1 1 := by nlinarith [mul_pos hD hN0]
-    have hlt2 : a 1 0 < a 0 0 := by nlinarith [mul_pos hD hN1]
-    refine ⟨hD, hlt1, hlt2, ?_⟩
-    have hsum : 0 < N 0 + N 1 := add_pos hN0 hN1
-    have hden : 0 < (a 0 0 + a 1 1) - (a 1 0 + a 0 1) := by linarith
-    rw [div_eq_div_iff hsum.ne' hden.ne']
-    have : N 0 * ((a 0 0 + a 1 1) - (a 1 0 + a 0 1)) * (a 0 0 * a 1 1 - a 0 1 * a 1 0) =
-        (a 1 1 - a 0 1) * (N 0 + N 1) * (a 0 0 * a 1 1 - a 0 1 * a 1 0) := by
-      linear_combination (((a 0 0 + a 1 1) - (a 1 0 + a 0 1)) * e0 - (a 1 1 - a 0 1) * (e0 + e1))
-    exact mul_right_cancel₀ hD.ne' this
+    exact ⟨hD, colour_of_interior_zero hD hN0 hN1 h1 h2⟩
   refine ⟨hasFDerivAt_field r a, ⟨?_, ?_⟩, fun h00 => ⟨?_, ?_⟩, fun h11 => ⟨?_, ?_⟩, ⟨?_, ?_⟩,
     fun N hN0 hN1 hF hH => (hcol N hN0 hN1 hF hH).2.2.2⟩
   · funext i
@@ -908,19 +923,8 @@ theorem competitiveLV_equilibria {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2)
       ext i j
       fin_cases i <;> fin_cases j <;> simp [jacobian] <;> field_simp
       ring
-    rw [hJ, isHurwitz_iff_trace_neg_and_det_pos, Matrix.trace_fin_two_of,
-      Matrix.det_fin_two_of]
-    constructor
-    · rintro ⟨-, hdet⟩
-      by_contra hcon
-      push Not at hcon
-      have hX : 0 ≤ r 1 * (a 0 0 - a 1 0) / a 0 0 :=
-        div_nonneg (mul_nonneg hr1.le (by linarith)) h00.le
-      nlinarith
-    · intro h
-      have hX : r 1 * (a 0 0 - a 1 0) / a 0 0 < 0 :=
-        div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hr1 (by linarith)) h00
-      constructor <;> nlinarith
+    rw [hJ, isHurwitz_triangular_iff (Or.inr rfl), div_neg_iff, mul_neg_iff]
+    simp [hr0, hr1, h00, hr1.not_gt, h00.not_gt]
   · funext i
     fin_cases i <;> simp [field_apply, h11.ne']
   · have hJ : jacobian r a ![0, 1 / a 1 1] =
@@ -928,19 +932,8 @@ theorem competitiveLV_equilibria {r : Fin 2 → ℝ} {a : Matrix (Fin 2) (Fin 2)
       ext i j
       fin_cases i <;> fin_cases j <;> simp [jacobian] <;> field_simp
       ring
-    rw [hJ, isHurwitz_iff_trace_neg_and_det_pos, Matrix.trace_fin_two_of,
-      Matrix.det_fin_two_of]
-    constructor
-    · rintro ⟨-, hdet⟩
-      by_contra hcon
-      push Not at hcon
-      have hX : 0 ≤ r 0 * (a 1 1 - a 0 1) / a 1 1 :=
-        div_nonneg (mul_nonneg hr0.le (by linarith)) h11.le
-      nlinarith
-    · intro h
-      have hX : r 0 * (a 1 1 - a 0 1) / a 1 1 < 0 :=
-        div_neg_of_neg_of_pos (mul_neg_of_pos_of_neg hr0 (by linarith)) h11
-      constructor <;> nlinarith
+    rw [hJ, isHurwitz_triangular_iff (Or.inl rfl), div_neg_iff, mul_neg_iff]
+    simp [hr0, hr1, h11, hr0.not_gt, h11.not_gt]
   · rintro ⟨N, hN0, hN1, hF, hH⟩
     obtain ⟨-, h1, h2, -⟩ := hcol N hN0 hN1 hF hH
     exact ⟨h1, h2⟩

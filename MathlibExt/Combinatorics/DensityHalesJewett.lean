@@ -708,7 +708,7 @@ private theorem dhjGR_prefix_normal (α κ : Type) [Finite α] [Nonempty α] [Fi
           dhjPrependSubspace_compLine_cons] using hW
 
 private theorem dhjGR_blocks (α κ : Type) [Finite α] [Nonempty α] [Finite κ]
-    [Nonempty κ] (M : ℕ) :
+    (M : ℕ) :
     ∃ R : ℕ, ∀ C : Combinatorics.Line α (Fin R) → κ,
       dhjPrefixNormal R Unit (fun _ l => C l) →
         ∃ P : Combinatorics.Subspace (Fin M) α (Fin R), ∃ c : Fin M → κ,
@@ -881,7 +881,7 @@ private theorem dhj_card_eq_sum_sections {α ι κ : Type*}
         · exact Prod.ext hpx.symm rfl
 
 private theorem dhj_density_eq_average_sections {α ι κ : Type*}
-    [Fintype α] [Nonempty α] [Fintype ι] [Fintype κ]
+    [Fintype α] [Fintype ι] [Fintype κ]
     [Fintype (ι → α)] [Fintype (κ → α)] [Fintype (ι ⊕ κ → α)]
     (A : Finset (ι ⊕ κ → α)) :
     dhjDensity A =
@@ -898,7 +898,7 @@ private theorem dhj_density_eq_average_sections {α ι κ : Type*}
   exact mul_comm _ _
 
 private theorem dhj_density_eq_expect_sections {α ι κ : Type*}
-    [Fintype α] [Nonempty α] [Fintype ι] [Fintype κ]
+    [Fintype α] [Fintype ι] [Fintype κ]
     [Fintype (ι → α)] [Fintype (κ → α)] [Fintype (ι ⊕ κ → α)]
     (A : Finset (ι ⊕ κ → α)) :
     dhjDensity A = Finset.expect Finset.univ fun x : ι → α => dhjDensity (dhjSection A x) := by
@@ -1735,7 +1735,7 @@ private theorem dhjCylinderDensity_full_le_one {X : Type*} {L : ℕ} [Fintype X]
     exact hw'.trans hv'.symm
   simpa [dhjCylinderDensity] using hcard
 
-private theorem dhj_exists_average_increment {X : Type*} [Fintype X] [Nonempty X]
+private theorem dhj_exists_average_increment {X : Type*} [Fintype X]
     (hq : 2 ≤ Fintype.card X) (f : X → ℝ) {a μ ε : ℝ} (hε : 0 < ε)
     (ha : a ≤ μ) (havg : (∑ x : X, f x) = Fintype.card X * μ)
     (hlow : ∃ x, f x < a - ε) :
@@ -1890,7 +1890,7 @@ private theorem dhj_exists_regular_blockSection {X : Type*} [Fintype X] [Nonempt
     rw [dhjDensity_blockSection_eq_cylinderDensity]
     exact hp x⟩
 
-private theorem dhj_exists_regular_length {X : Type*} [Fintype X] [Nonempty X]
+private theorem dhj_exists_regular_length {X : Type*} [Fintype X]
     (hq : 2 ≤ Fintype.card X) {ε : ℝ} (hε : 0 < ε) :
     ∃ R : ℕ, 1 < (R + 1) * (ε / (Fintype.card X - 1)) := by
   let ρ : ℝ := ε / (Fintype.card X - 1)
@@ -1933,7 +1933,7 @@ private theorem dhj_sum_card_rows_eq_sum_card_columns {X Ω : Type*}
   simp
 
 private theorem dhj_average_density_rows_eq_columns {X Ω : Type*}
-    [Fintype X] [Nonempty X] [Fintype Ω] [Nonempty Ω] (E : X → Finset Ω) :
+    [Fintype X] [Fintype Ω] (E : X → Finset Ω) :
     (∑ x : X, dhjDensity (E x)) / Fintype.card X =
       (∑ ω : Ω, dhjDensity (dhjColumn E ω)) / Fintype.card Ω := by
   have hcards := dhj_sum_card_rows_eq_sum_card_columns E
@@ -3370,7 +3370,7 @@ private theorem dhj_card_eq_sum_prodSections {B X : Type*}
         · exact Prod.ext hqb.symm rfl
 
 private theorem dhj_density_eq_expect_prodSections {B X : Type*}
-    [Fintype B] [Nonempty B] [Fintype X] [Nonempty X]
+    [Fintype B] [Fintype X]
     (A : Finset (B × X)) :
     dhjDensity A = Finset.expect Finset.univ fun b : B =>
       dhjDensity (dhjProdSection A b) := by
@@ -3406,7 +3406,7 @@ private theorem dhj_middleSection_map {X : Type*} [Fintype X] {Q t : ℕ}
     exact e.apply_symm_apply (b, z)
 
 private theorem dhj_density_eq_expect_middleSections {X : Type*}
-    [Fintype X] [Nonempty X] {Q t : ℕ} (h : t + 1 ≤ Q)
+    [Fintype X] {Q t : ℕ} (h : t + 1 ≤ Q)
     (R : Finset (Fin Q → X)) :
     dhjDensity R = Finset.expect Finset.univ fun
       b : (Fin t → X) × (Fin (Q - (t + 1)) → X) =>
@@ -3421,7 +3421,7 @@ private theorem dhj_density_eq_expect_middleSections {X : Type*}
 
 private theorem dhj_superlevel_density_of_double_le_average {Y : Type*}
     [Fintype Y] [Nonempty Y] (f : Y → ℝ) {β : ℝ}
-    (hβ : 0 ≤ β) (_hβle : β ≤ 1) (hf : ∀ y, f y ≤ 1)
+    (hβ : 0 ≤ β) (hf : ∀ y, f y ≤ 1)
     (havg : 2 * β ≤ Finset.expect Finset.univ f) :
     β ≤ dhjDensity (dhjSuperlevel f β) := by
   classical
@@ -3451,7 +3451,7 @@ private theorem dhj_superlevel_density_of_double_le_average {Y : Type*}
   change β ≤ (T.card : ℝ) / Fintype.card Y
   rw [le_div_iff₀ (by positivity)]
   have hcard : (T.card : ℝ) ≤ Fintype.card Y := by exact_mod_cast T.card_le_univ
-  nlinarith [mul_nonneg (sub_nonneg.mpr _hβle) (Nat.cast_nonneg T.card)]
+  nlinarith
 
 private def dhjJoinAt {X : Type*} {Q t : ℕ} (h : t ≤ Q)
     (p : Fin t → X) (y : Fin (Q - t) → X) : Fin Q → X :=
@@ -3578,7 +3578,7 @@ private def dhjBaseSuffixInsensitive {k Q t : ℕ} {J : Type*} (i : Fin k)
 
 private theorem dhj_tiling_step_data {k d Q t : ℕ} {J : Type*}
     [Fintype J] [Fintype (J → Fin (k + 1))]
-    (i : Fin k) (h : t + 1 ≤ Q) {β : ℝ} (hβ : 0 < β) (hβle : β ≤ 1)
+    (i : Fin k) (h : t + 1 ≤ Q) {β : ℝ} (hβ : 0 < β)
     (hRestr : ∀ E : Finset (J → Fin (k + 1)), β ≤ dhjDensity E →
       ∃ V : Combinatorics.Subspace (Fin d) (Fin (k + 1)) J,
         ∀ x : Fin d → Fin k, V (Fin.castSucc ∘ x) ∈ E)
@@ -3598,7 +3598,7 @@ private theorem dhj_tiling_step_data {k d Q t : ℕ} {J : Type*}
   let f : B → ℝ := fun b => dhjDensity (dhjMiddleSection R h b)
   let T := dhjSuperlevel f β
   have hTmass : β ≤ dhjDensity T := by
-    apply dhj_superlevel_density_of_double_le_average f hβ.le hβle
+    apply dhj_superlevel_density_of_double_le_average f hβ.le
     · intro b
       exact dhjDensity_le_one _
     · rw [← dhj_density_eq_expect_middleSections h R]
@@ -4038,7 +4038,7 @@ private noncomputable def dhjTileGain (k d : ℕ) {J : Type*}
 
 private theorem dhj_tiling_iteration {k d Q : ℕ} {J : Type*}
     [Fintype J] [Fintype (J → Fin (k + 1))]
-    (i : Fin k) {β : ℝ} (hβ : 0 < β) (hβle : β ≤ 1)
+    (i : Fin k) {β : ℝ} (hβ : 0 < β)
     (hRestr : ∀ E : Finset (J → Fin (k + 1)), β ≤ dhjDensity E →
       ∃ V : Combinatorics.Subspace (Fin d) (Fin (k + 1)) J,
         ∀ x : Fin d → Fin k, V (Fin.castSucc ∘ x) ∈ E)
@@ -4069,7 +4069,7 @@ private theorem dhj_tiling_iteration {k d Q : ℕ} {J : Type*}
       · exact ⟨C, R, hpart, hdis, htile, Or.inl hlow⟩
       · let hstep : t + 1 ≤ Q := by omega
         obtain ⟨V, S, hSden, hSin, hSins⟩ :=
-          dhj_tiling_step_data i hstep hβ hβle hRestr R hRden hRins
+          dhj_tiling_step_data i hstep hβ hRestr R hRden hRins
         let B := dhjBatch (J := J) hstep S V
         have hBsub : B ⊆ R := dhjBatch_subset hstep R S V hSin
         have hCB : Disjoint C B := by
@@ -4182,7 +4182,7 @@ private theorem dhj_tiling_insensitive {k d : ℕ} {J : Type*}
   refine ⟨Q, hQpos, ?_⟩
   intro i D hD
   obtain ⟨C, R, hpart, hdis, htile, hstate⟩ :=
-    dhj_tiling_iteration i hβ hβle hRestr D hD Q le_rfl
+    dhj_tiling_iteration i hβ hRestr D hD Q le_rfl
   have hCsub : C ⊆ D := by
     intro x hx
     rw [← hpart]
@@ -4816,7 +4816,7 @@ private theorem dhj_exists_family_tiling {k d : ℕ} {β : ℝ}
   exact ⟨C, hCsub, hCtile, hCsmall⟩
 
 private theorem dhj_correlation_after_tiling {X : Type*}
-    [Fintype X] [Nonempty X] [DecidableEq X]
+    [Fintype X] [DecidableEq X]
     {A D C : Finset X} {δ γ : ℝ} (hδ : 0 < δ) (hγ : 0 < γ)
     (hCsub : C ⊆ D) (hDmass : γ ≤ dhjDensity D)
     (hrem : dhjDensity (D \ C) ≤ γ ^ 2 / 2)
@@ -5060,7 +5060,7 @@ private theorem dhj_dichotomy_fin {k : ℕ} (hk : 2 ≤ k)
     simpa [dhjDensityOn, hpull] using hV
 
 private theorem dhj_iterate_dichotomy {k : ℕ} {δ γ : ℝ}
-    (_hδ : 0 < δ) (hγ : 0 < γ)
+    (hγ : 0 < γ)
     (hstep : ∀ ρ : ℝ, δ ≤ ρ → ρ ≤ 1 → ∀ d : ℕ, 0 < d →
       ∃ N : ℕ, 0 < N ∧ ∀ A : Finset (Fin N → Fin (k + 1)),
         ρ ≤ dhjDensity A →
@@ -5118,7 +5118,7 @@ private theorem dhjThreshold_succ {k : ℕ} (hk : 2 ≤ k)
       rw [div_mul_cancel₀ (1 - δ) hinc.ne'] at hmul
       linarith
     obtain ⟨N, hN, hAt⟩ :=
-      dhj_iterate_dichotomy hδ hγ hstep r δ le_rfl htop
+      dhj_iterate_dichotomy hγ hstep r δ le_rfl htop
     exact dhjThreshold_of_at (by omega) hAt
   · refine ⟨1, ?_⟩
     intro n hn A hA

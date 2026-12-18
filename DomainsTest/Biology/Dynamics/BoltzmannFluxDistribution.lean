@@ -136,7 +136,7 @@ private theorem boltzmannFluxDistribution_interval :
           fbaFeasible S0 l0 u0 0, 0 < density 1 v) := by
   obtain ⟨_, _, Z, density, _, _, _, h_uniform, h_beta⟩ :=
     Domains.Biology.BoltzmannFluxDistribution.exists_boltzmannFluxDistribution
-      S0 l0 u0 xi0 hlu0 hP0 le_rfl hdim0
+      S0 l0 u0 xi0 hP0 le_rfl hdim0
   obtain ⟨_, _, hZ0pos, _, hpos0, _, hInt0, _, _, _, _, _⟩ := h_beta 0 le_rfl
   obtain ⟨_, _, hZ1pos, _, hpos1, _, hInt1, _, _, _, _, _⟩ := h_beta 1 zero_le_one
   exact ⟨Z, density, h_uniform, hZ0pos, hZ1pos, hInt0, hInt1, hpos0, hpos1⟩
@@ -324,7 +324,7 @@ private theorem boltzmannFluxDistribution_diagonal :
   obtain ⟨hμpos, hμfin, Z, density, meanGrowth, entropy, informationCost,
       h_uniform, h_beta⟩ :=
     Domains.Biology.BoltzmannFluxDistribution.exists_boltzmannFluxDistribution
-      S1 l1 u1 xi1 hlu1 hP1 le_rfl hdim1
+      S1 l1 u1 xi1 hP1 le_rfl hdim1
   obtain ⟨_, _, hZ0pos, hdens0, _, _, _, _, hmean0eq, _, hent0eq, hinfo0eq⟩ :=
     h_beta 0 le_rfl
   obtain ⟨_, _, hZ1pos, _, hpos1, _, hInt1, _, _, _, _, _⟩ :=

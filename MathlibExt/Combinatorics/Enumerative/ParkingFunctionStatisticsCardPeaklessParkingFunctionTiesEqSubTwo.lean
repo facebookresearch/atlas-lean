@@ -213,87 +213,65 @@ private lemma block_card_ties (n c : ℕ) (hc0 : 0 < c) (hcn : c < n)
   rw [hs, Finset.card_erase_of_mem hd, card_edges]
   omega
 
+/-- For `0 < n`, let `S : Finset (Fin n)` and `w : Fin n` with `0 < w.val`. If
+`f : Fin n → Fin n` is zero off `S` and equals `w` on `S`, then `f` is a parking function if
+and only if `S.card ≤ n - w.val`. -/
+private lemma parking_two_valued (n : ℕ) (hn : 0 < n) (S : Finset (Fin n)) (w : Fin n)
+    (hw : 0 < w.val) (f : Fin n → Fin n) (h0 : ∀ i ∉ S, f i = ⟨0, hn⟩)
+    (hS : ∀ i ∈ S, f i = w) :
+    IsParkingFunction n f ↔ S.card ≤ n - w.val := by
+  rw [isParkingFunction_iff_card_filter_ge]
+  have hblock : ∀ k : Fin n, 0 < k.val → k ≤ w →
+      Finset.univ.filter (fun i => k ≤ f i) = S := by
+    intro k hk hkw
+    ext i
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+    by_cases hi : i ∈ S
+    · simp [hS i hi, hkw, hi]
+    · simp [h0 i hi, hi, Fin.le_iff_val_le_val]
+      omega
+  constructor
+  · intro h
+    simpa [hblock w hw le_rfl] using h w
+  · intro h k
+    by_cases hk : k.val = 0
+    · have hs : Finset.univ.filter (fun i => k ≤ f i) = Finset.univ := by
+        ext i
+        simp [Fin.le_iff_val_le_val, hk]
+      rw [hs, Finset.card_univ, Fintype.card_fin, hk, Nat.sub_zero]
+    · by_cases hkw : k ≤ w
+      · rw [hblock k (by omega) hkw]
+        change k.val ≤ w.val at hkw
+        omega
+      · have hs : Finset.univ.filter (fun i => k ≤ f i) = ∅ := by
+          ext i
+          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
+          by_cases hi : i ∈ S
+          · rw [hS i hi]
+            exact hkw
+          · simp [h0 i hi, Fin.le_iff_val_le_val, hk]
+        rw [hs, Finset.card_empty]
+        exact Nat.zero_le _
+
 private lemma parking_prefix (n c : ℕ) (hn : 0 < n) (hc : c ≤ n)
     (v : Fin n) (hv : 0 < v.val) :
     IsParkingFunction n (block n c ⟨0, hn⟩ v) ↔ v.val ≤ c := by
-  rw [isParkingFunction_iff_card_filter_ge]
-  constructor
-  · intro h
-    have hcard : (Finset.univ.filter (fun i => v ≤ block n c ⟨0, hn⟩ v i)).card = n - c := by
-      have hs : Finset.univ.filter (fun i => v ≤ block n c ⟨0, hn⟩ v i) =
-          Finset.univ.filter (fun i : Fin n => c ≤ i.val) := by
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        by_cases hi : i.val < c
-        · simp [block, hi, Fin.le_iff_val_le_val, hv.ne']
-        · simp [block, hi, not_lt.mp hi]
-      rw [hs, card_suffix n c hc]
-    have hb := h v
-    rw [hcard] at hb
-    have := v.isLt
-    omega
-  · intro h k
-    by_cases hk : k.val = 0
-    · have hs : Finset.univ.filter (fun i => k ≤ block n c ⟨0, hn⟩ v i) = Finset.univ := by
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        simp [Fin.le_iff_val_le_val, hk]
-      rw [hs, Finset.card_univ, Fintype.card_fin, hk, Nat.sub_zero]
-    · by_cases hkv : k ≤ v
-      · have hs : Finset.univ.filter (fun i => k ≤ block n c ⟨0, hn⟩ v i) =
-            Finset.univ.filter (fun i : Fin n => c ≤ i.val) := by
-          ext i
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-          by_cases hi : i.val < c
-          · simp [block, hi, Fin.le_iff_val_le_val, hk]
-          · simp [block, hi, hkv, not_lt.mp hi]
-        rw [hs, card_suffix n c hc]
-        change k.val ≤ v.val at hkv
-        omega
-      · have hs : Finset.univ.filter (fun i => k ≤ block n c ⟨0, hn⟩ v i) = ∅ := by
-          ext i
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
-          by_cases hi : i.val < c <;> simp [block, hi, hkv, Fin.le_iff_val_le_val, hk]
-        rw [hs, Finset.card_empty]
-        exact Nat.zero_le _
+  rw [parking_two_valued n hn (Finset.univ.filter (fun i : Fin n => c ≤ i.val)) v hv
+    (block n c ⟨0, hn⟩ v) (fun i hi => by simp_all [block])
+    (fun i hi => by simp_all [block]),
+    card_suffix n c hc]
+  have := v.isLt
+  omega
 
 private lemma parking_suffix (n c : ℕ) (hn : 0 < n) (hc : c ≤ n)
     (v : Fin n) (hv : 0 < v.val) :
     IsParkingFunction n (block n c v ⟨0, hn⟩) ↔ v.val ≤ n - c := by
-  rw [isParkingFunction_iff_card_filter_ge]
-  constructor
-  · intro h
-    have hs : Finset.univ.filter (fun i => v ≤ block n c v ⟨0, hn⟩ i) =
-        Finset.univ.filter (fun i : Fin n => i.val < c) := by
-      ext i
-      simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-      by_cases hi : i.val < c <;> simp [block, hi, Fin.le_iff_val_le_val, hv.ne']
-    have hb := h v
-    rw [hs, card_prefix n c hc] at hb
-    have := v.isLt
-    omega
-  · intro h k
-    by_cases hk : k.val = 0
-    · have hs : Finset.univ.filter (fun i => k ≤ block n c v ⟨0, hn⟩ i) = Finset.univ := by
-        ext i
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-        simp [Fin.le_iff_val_le_val, hk]
-      rw [hs, Finset.card_univ, Fintype.card_fin, hk, Nat.sub_zero]
-    · by_cases hkv : k ≤ v
-      · have hs : Finset.univ.filter (fun i => k ≤ block n c v ⟨0, hn⟩ i) =
-            Finset.univ.filter (fun i : Fin n => i.val < c) := by
-          ext i
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-          by_cases hi : i.val < c <;> simp [block, hi, hkv, Fin.le_iff_val_le_val, hk]
-        rw [hs, card_prefix n c hc]
-        change k.val ≤ v.val at hkv
-        omega
-      · have hs : Finset.univ.filter (fun i => k ≤ block n c v ⟨0, hn⟩ i) = ∅ := by
-          ext i
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.notMem_empty, iff_false]
-          by_cases hi : i.val < c <;> simp [block, hi, hkv, Fin.le_iff_val_le_val, hk]
-        rw [hs, Finset.card_empty]
-        exact Nat.zero_le _
+  rw [parking_two_valued n hn (Finset.univ.filter (fun i : Fin n => i.val < c)) v hv
+    (block n c v ⟨0, hn⟩) (fun i hi => by simp_all [block])
+    (fun i hi => by simp_all [block]),
+    card_prefix n c hc]
+  have := v.isLt
+  omega
 
 private lemma classify_parking (n : ℕ) (hn : 2 ≤ n) (f : Fin n → Fin n)
     (hf : IsParkingFunction n f) (ht : (ties n f).card = n - 2) :

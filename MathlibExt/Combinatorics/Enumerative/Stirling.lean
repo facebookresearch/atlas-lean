@@ -108,19 +108,23 @@ private theorem decomposeFin_sameCycle_succ {n : ℕ} (q : Fin n)
     simp only [zpow_one, Equiv.Perm.decomposeFin_symm_apply_succ]
     exact Equiv.swap_apply_of_ne_of_ne (Fin.succ_ne_zero _) ((Fin.succ_injective n).ne hx)
 
+/-- Let `σ` be a permutation of a finite type `α`, let `r` be an equivalence relation on `β`,
+and let `f : α → β` satisfy `r (f x) (f (σ x))` for every `x`. Then `f` sends any two elements
+in the same cycle of `σ` to `r`-related elements. -/
+private theorem sameCycle_map_of_step {α β : Type*} [Finite α] {σ : Equiv.Perm α}
+    {f : α → β} {r : β → β → Prop} (hr : Equivalence r) (hstep : ∀ x, r (f x) (f (σ x)))
+    {x y : α} (hxy : σ.SameCycle x y) : r (f x) (f y) := by
+  obtain ⟨m, rfl⟩ := hxy.exists_nat_pow_eq
+  have hmaps : Set.MapsTo σ {z | r (f x) (f z)} {z | r (f x) (f z)} :=
+    fun {z} hz => hr.trans hz (hstep z)
+  exact hmaps.perm_pow m (hr.refl (f x))
+
 private theorem decomposeFin_sameCycle_lift {n : ℕ} (q : Fin n)
     (e : Equiv.Perm (Fin n)) {x y : Fin n} (hxy : e.SameCycle x y) :
-    (Equiv.Perm.decomposeFin.symm (q.succ, e)).SameCycle x.succ y.succ := by
-  obtain ⟨m, hm⟩ := hxy.exists_nat_pow_eq
-  have hpow (r : ℕ) :
-      (Equiv.Perm.decomposeFin.symm (q.succ, e)).SameCycle
-        x.succ ((e ^ r) x).succ := by
-    induction r with
-    | zero => exact Equiv.Perm.SameCycle.rfl
-    | succ r ih =>
-        exact Equiv.Perm.SameCycle.trans ih (by
-          simpa [pow_succ'] using decomposeFin_sameCycle_succ q e ((e ^ r) x))
-  simpa [hm] using hpow m
+    (Equiv.Perm.decomposeFin.symm (q.succ, e)).SameCycle x.succ y.succ :=
+  sameCycle_map_of_step (f := Fin.succ)
+    (Equiv.Perm.SameCycle.equivalence (Equiv.Perm.decomposeFin.symm (q.succ, e)))
+    (decomposeFin_sameCycle_succ q e) hxy
 
 private def dropFin {n : ℕ} (q : Fin n) : Fin (n + 1) → Fin n :=
   Fin.cases q id
@@ -143,17 +147,9 @@ private theorem decomposeFin_drop_step {n : ℕ} (q : Fin n)
 private theorem decomposeFin_sameCycle_drop {n : ℕ} (q : Fin n)
     (e : Equiv.Perm (Fin n)) {x y : Fin (n + 1)}
     (hxy : (Equiv.Perm.decomposeFin.symm (q.succ, e)).SameCycle x y) :
-    e.SameCycle (dropFin q x) (dropFin q y) := by
-  let g := Equiv.Perm.decomposeFin.symm (q.succ, e)
-  change g.SameCycle x y at hxy
-  obtain ⟨m, hm⟩ := hxy.exists_nat_pow_eq
-  have hpow (r : ℕ) : e.SameCycle (dropFin q x) (dropFin q ((g ^ r) x)) := by
-    induction r with
-    | zero => exact Equiv.Perm.SameCycle.rfl
-    | succ r ih =>
-        exact Equiv.Perm.SameCycle.trans ih (by
-          simpa [g, pow_succ'] using decomposeFin_drop_step q e ((g ^ r) x))
-  simpa [hm] using hpow m
+    e.SameCycle (dropFin q x) (dropFin q y) :=
+  sameCycle_map_of_step (f := dropFin q) (Equiv.Perm.SameCycle.equivalence e)
+    (decomposeFin_drop_step q e) hxy
 
 private theorem decomposeFin_sameCycle_drop_succ {n : ℕ} (q : Fin n)
     (e : Equiv.Perm (Fin n)) (x : Fin (n + 1)) :

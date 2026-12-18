@@ -37,6 +37,8 @@ Break this conformal-invariance theorem into intermediate results:
 - [Kenyon's determinantal local-statistics theorem for planar bipartite dimers](kenyon-local-statistics-and-inverse-kasteleyn-formula.md)
 - [Thurston height function of a planar bipartite dimer configuration](thurston-dimer-height-function.md)
 - [Conformal invariance of the planar Dirichlet inner product and Green's function](../gaussian-free-field/conformal-invariance-of-dirichlet-inner-product-and-green-function.md)
+- [Kenyon’s off-diagonal coupling limit with a source at a flat horizontal boundary](kenyon-flat-boundary-coupling-limit.md)
+- [Conformal covariance of Kenyon’s limiting coupling kernels](kenyon-coupling-kernel-conformal-covariance.md)
 
 ## Sources
 
