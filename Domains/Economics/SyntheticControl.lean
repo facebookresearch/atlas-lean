@@ -77,8 +77,9 @@ $Z_i(\omega) \in \mathbb{R}^r$, a single vector, the same with and without the i
 Source: introduced here, for the panel of [A. Abadie, A. Diamond and J. Hainmueller, *Synthetic
 control methods for comparative case studies: estimating the effect of California's tobacco control
 program* (§2.2, pp. 494–495)][abadie2010synthetic], which is stated there with units
-$1, \dots, J + 1$, periods $1, \dots, T$, unit $1$ exposed from period $T_0 + 1$ on and
-$1 \le T_0 < T$. -/
+$1, \dots, J + 1$, periods $1, \dots, T$, unit $1$ exposed from period $T_0 + 1$ on,
+$1 \le T_0 < T$, and the assumption that $Y^I_{it} = Y^N_{it}$ for every unit $i$ in the periods
+$t \le T_0$. -/
 structure Panel (Ω : Type*) (J T r : ℕ) where
   /-- The number $T_0$ of pre-intervention periods. -/
   T₀ : ℕ
@@ -119,9 +120,11 @@ studies: estimating the effect of California's tobacco control program*
 def effect (i : Fin (J + 1)) (t : Fin T) (ω : Ω) : ℝ :=
   p.outcomeWith i t ω - p.outcomeWithout i t ω
 
-/-- **Observed outcome in a synthetic control panel.** For a unit $i$, a period $t$ and an outcome
-$\omega$ of the sample space, $Y_{it}(\omega) = Y^N_{it}(\omega) + \alpha_{it}(\omega) D_{it}$,
-where $Y^N_{it}(\omega)$ is the potential outcome without the intervention,
+/-- **Observed outcome in a synthetic control panel.** In a panel of units $0, \dots, J$ and periods
+$0, \dots, T - 1$ in which only unit $0$ is exposed to an intervention, from period $T_0$ on, for a
+unit $i$, a period $t$ and an outcome $\omega$ of the sample space,
+$Y_{it}(\omega) = Y^N_{it}(\omega) + \alpha_{it}(\omega) D_{it}$, where $Y^N_{it}(\omega)$ is the
+potential outcome without the intervention,
 $\alpha_{it}(\omega) = Y^I_{it}(\omega) - Y^N_{it}(\omega)$ the effect of the intervention and
 $D_{it}$ the treatment indicator, $1$ if $i = 0$ and $t \ge T_0$ and $0$ otherwise.
 
@@ -170,8 +173,9 @@ structure FactorModel [MeasurableSpace Ω] (P : Measure Ω) (F : ℕ) where
   /-- Every shock has integral $0$. -/
   integral_shock : ∀ i t, ∫ ω, shock i t ω ∂P = 0
 
-/-- **Pre-intervention combination of outcomes.** For coefficients $k_0, \dots, k_{T_0 - 1}$, one
-for each pre-intervention period, the combination
+/-- **Pre-intervention combination of outcomes.** In a panel whose periods $0, \dots, T_0 - 1$ come
+before an intervention, which starts in period $T_0$, for coefficients $k_0, \dots, k_{T_0 - 1}$,
+one for each pre-intervention period, the combination
 $\bar Y^k_i(\omega) = \sum_{s=0}^{T_0 - 1} k_s Y_{is}(\omega)$ of the observed outcomes
 $Y_{is}(\omega)$ of unit $i$ before the intervention.
 
@@ -182,8 +186,10 @@ with periods $1, \dots, T_0$ before the intervention. -/
 def preCombination (k : Fin p.T₀ → ℝ) (i : Fin (J + 1)) (ω : Ω) : ℝ :=
   ∑ s, k s * p.outcome i (Fin.castLE p.T₀_le s) ω
 
-/-- **Pre-intervention characteristics of a unit.** For $M$ vectors of coefficients
-$K_1, \dots, K_M$ on the pre-intervention periods, the vector
+/-- **Pre-intervention characteristics of a unit.** In a panel whose periods $0, \dots, T_0 - 1$
+come before an intervention, which starts in period $T_0$, for $M$ vectors of coefficients
+$K_m = (k_{m0}, \dots, k_{m, T_0 - 1})$, $m = 1, \dots, M$, one coefficient for each
+pre-intervention period, the vector
 $(Z_i(\omega)', \bar Y^{K_1}_i(\omega), \dots, \bar Y^{K_M}_i(\omega))'$ of the $r$ covariates of
 unit $i$ followed by its $M$ pre-intervention combinations of observed outcomes
 $\bar Y^{K_m}_i(\omega) = \sum_{s=0}^{T_0 - 1} k_{ms} Y_{is}(\omega)$, with $k = r + M$ entries.
@@ -195,7 +201,10 @@ def characteristics {M : ℕ} (K : Fin M → Fin p.T₀ → ℝ) (i : Fin (J + 1
     Fin r ⊕ Fin M → ℝ :=
   Sum.elim (fun l => p.covariate i l ω) (fun m => p.preCombination (K m) i ω)
 
-/-- **Characteristics of the exposed unit.** The vector
+/-- **Characteristics of the exposed unit.** In a panel of units $0, \dots, J$ in which only unit
+$0$ is exposed to an intervention, which starts in period $T_0$ after the pre-intervention periods
+$0, \dots, T_0 - 1$, for $M$ vectors of coefficients $K_m = (k_{m0}, \dots, k_{m, T_0 - 1})$,
+$m = 1, \dots, M$, one coefficient for each pre-intervention period, the vector
 $X_1(\omega) = (Z_0(\omega)', \bar Y^{K_1}_0(\omega), \dots, \bar Y^{K_M}_0(\omega))'$ of the $r$
 covariates of the exposed unit $0$ and its $M$ pre-intervention combinations of observed outcomes
 $\bar Y^{K_m}_0(\omega) = \sum_{s=0}^{T_0 - 1} k_{ms} Y_{0s}(\omega)$, a vector with $k = r + M$
@@ -207,10 +216,13 @@ studies: estimating the effect of California's tobacco control program*
 def treatedCharacteristics {M : ℕ} (K : Fin M → Fin p.T₀ → ℝ) (ω : Ω) : Fin r ⊕ Fin M → ℝ :=
   p.characteristics K 0 ω
 
-/-- **Characteristics of the control units.** The $k \times J$ matrix $X_0(\omega)$, $k = r + M$,
-whose column for control unit $j + 1$, $j \in \{0, \dots, J - 1\}$, is the vector
-$(Z_{j+1}(\omega)', \bar Y^{K_1}_{j+1}(\omega), \dots, \bar Y^{K_M}_{j+1}(\omega))'$ of its $r$
-covariates and its $M$ pre-intervention combinations of observed outcomes
+/-- **Characteristics of the control units.** In a panel of units $0, \dots, J$ in which only unit
+$0$ is exposed to an intervention, which starts in period $T_0$ after the pre-intervention periods
+$0, \dots, T_0 - 1$, for $M$ vectors of coefficients $K_m = (k_{m0}, \dots, k_{m, T_0 - 1})$,
+$m = 1, \dots, M$, one coefficient for each pre-intervention period, the $k \times J$ matrix
+$X_0(\omega)$, $k = r + M$, whose column for control unit $j + 1$, $j \in \{0, \dots, J - 1\}$, is
+the vector $(Z_{j+1}(\omega)', \bar Y^{K_1}_{j+1}(\omega), \dots, \bar Y^{K_M}_{j+1}(\omega))'$ of
+its $r$ covariates and its $M$ pre-intervention combinations of observed outcomes
 $\bar Y^{K_m}_{j+1}(\omega) = \sum_{s=0}^{T_0 - 1} k_{ms} Y_{j+1, s}(\omega)$.
 
 Source: [A. Abadie, A. Diamond and J. Hainmueller, *Synthetic control methods for comparative case
@@ -226,23 +238,25 @@ section Weights
 
 variable {κ ι : Type*} [Fintype κ] [Fintype ι]
 
-/-- **Discrepancy of a synthetic control.** For a finite set $\iota$ of control units, a point
+/-- **Discrepancy of a synthetic control.** For finite sets $\kappa$ of characteristics and $\iota$
+of control units, a point
 $W$ of the standard simplex on $\iota$ (weights $w_j \ge 0$, $j \in \iota$, with
 $\sum_j w_j = 1$), a vector $X_1 \in \mathbb{R}^\kappa$ of characteristics of the exposed unit, a
 $\kappa \times \iota$ matrix $X_0$ of characteristics of the control units and a
-$\kappa \times \kappa$ real matrix $V$, the distance
+$\kappa \times \kappa$ real matrix $V$, the discrepancy
 $\|X_1 - X_0 W\|_V = \sqrt{(X_1 - X_0 W)' V (X_1 - X_0 W)}$, with $\sqrt{x}$ read as $0$ for
 $x < 0$.
 
-Source: introduced here, for the distance of [A. Abadie, A. Diamond and J. Hainmueller, *Synthetic
-control methods for comparative case studies: estimating the effect of California's tobacco control
-program* (§2.3, p. 496)][abadie2010synthetic], which is stated there for a symmetric positive
-semidefinite $V$. -/
+Source: introduced here, for the discrepancy of [A. Abadie, A. Diamond and J. Hainmueller,
+*Synthetic control methods for comparative case studies: estimating the effect of California's
+tobacco control program* (§2.3, p. 496)][abadie2010synthetic], which is stated there for a symmetric
+positive semidefinite $V$. -/
 noncomputable def discrepancy (V : Matrix κ κ ℝ) (X₁ : κ → ℝ) (X₀ : Matrix κ ι ℝ)
     (W : StdSimplex ℝ ι) : ℝ :=
   √((X₁ - X₀ *ᵥ ⇑W.weights) ⬝ᵥ (V *ᵥ (X₁ - X₀ *ᵥ ⇑W.weights)))
 
-/-- **Synthetic control weights.** For a finite set $\iota$ of control units, a vector
+/-- **Synthetic control weights.** For finite sets $\kappa$ of characteristics and $\iota$ of
+control units, a vector
 $X_1 \in \mathbb{R}^\kappa$ of characteristics of the exposed unit, a $\kappa \times \iota$ matrix
 $X_0$ of characteristics of the control units and a $\kappa \times \kappa$ real matrix $V$, a
 point $W^*$ of the standard simplex on $\iota$ (weights $w^*_j \ge 0$ with $\sum_j w^*_j = 1$) is
@@ -267,7 +281,8 @@ theorem continuous_discrepancy (V : Matrix κ κ ℝ) (X₁ : κ → ℝ) (X₀ 
     continuous_const.sub (continuous_const.matrix_mulVec hw)
   exact Real.continuous_sqrt.comp (hd.dotProduct (continuous_const.matrix_mulVec hd))
 
-/-- **Synthetic control weights exist.** For a finite nonempty set $\iota$ of control units, every
+/-- **Synthetic control weights exist.** For a finite set $\kappa$ of characteristics and a finite
+nonempty set $\iota$ of control units, every
 vector $X_1 \in \mathbb{R}^\kappa$, every $\kappa \times \iota$ real matrix $X_0$ and every
 $\kappa \times \kappa$ real matrix $V$, some point $W^*$ of the standard simplex on $\iota$
 (weights $w^*_j \ge 0$ with $\sum_j w^*_j = 1$) minimizes
@@ -281,7 +296,6 @@ studies: estimating the effect of California's tobacco control program*
 which is stated there for a symmetric positive semidefinite $V$. -/
 theorem exists_isSyntheticControlWeights [Nonempty ι] (V : Matrix κ κ ℝ) (X₁ : κ → ℝ)
     (X₀ : Matrix κ ι ℝ) : ∃ W : StdSimplex ℝ ι, IsSyntheticControlWeights V X₁ X₀ W := by
-  obtain ⟨j⟩ := ‹Nonempty ι›
   obtain ⟨W, -, hW⟩ := isCompact_univ.exists_isMinOn (Set.univ_nonempty (α := StdSimplex ℝ ι))
     (continuous_discrepancy V X₁ X₀).continuousOn
   exact ⟨W, fun W' => hW (Set.mem_univ W')⟩
@@ -292,12 +306,16 @@ namespace Panel
 
 variable (p : Panel Ω J T r)
 
-/-- **Synthetic control estimator.** For weights $W(\omega)$ in the standard simplex on the
-control units, chosen for every outcome $\omega$ of the sample space (the weight of control unit
-$j + 1$ is $w_j(\omega) \ge 0$, $j \in \{0, \dots, J - 1\}$, and $\sum_j w_j(\omega) = 1$), the
-value $\hat\alpha_{0t}(\omega) = Y_{0t}(\omega) - \sum_{j=0}^{J-1} w_j(\omega) Y_{j+1, t}(\omega)$
-in period $t$, where $Y_{it}(\omega)$ is the observed outcome of unit $i$. When, for every
-$\omega$, $W(\omega)$ minimizes
+/-- **Synthetic control estimator.** In a panel of units $0, \dots, J$ and periods $0, \dots, T - 1$
+in which only unit $0$ is exposed to an intervention, which starts in period $T_0$ after the
+pre-intervention periods $0, \dots, T_0 - 1$, for weights $W(\omega)$ in the standard simplex on the
+control units $1, \dots, J$, chosen for every outcome $\omega$ of the sample space (the weight of
+control unit $j + 1$ is $w_j(\omega) \ge 0$, $j \in \{0, \dots, J - 1\}$, and
+$\sum_j w_j(\omega) = 1$), the value
+$\hat\alpha_{0t}(\omega) = Y_{0t}(\omega) - \sum_{j=0}^{J-1} w_j(\omega) Y_{j+1, t}(\omega)$ in
+period $t$, where $Y_{it}(\omega)$ is the observed outcome of unit $i$: its potential outcome
+$Y^I_{it}(\omega)$ with the intervention if $i = 0$ and $t \ge T_0$, and its potential outcome
+$Y^N_{it}(\omega)$ without it otherwise. When, for every $\omega$, $W(\omega)$ minimizes
 
 $$\|X_1(\omega) - X_0(\omega) W\|_V =
 \sqrt{(X_1(\omega) - X_0(\omega) W)' V (X_1(\omega) - X_0(\omega) W)}$$
@@ -305,7 +323,8 @@ $$\|X_1(\omega) - X_0(\omega) W\|_V =
 over the standard simplex, where $X_1(\omega)$ is the vector of characteristics of the exposed unit
 $0$ and $X_0(\omega)$ the $k \times J$ matrix of those of the control units (each unit's $r$
 covariates followed by $M$ combinations $\sum_{s=0}^{T_0 - 1} k_{ms} Y_{is}(\omega)$ of its
-pre-intervention observed outcomes, $k = r + M$), $V$ is a $k \times k$ real matrix and
+pre-intervention observed outcomes, for $M$ vectors of coefficients
+$K_m = (k_{m0}, \dots, k_{m, T_0 - 1})$, and $k = r + M$), $V$ is a $k \times k$ real matrix and
 $\sqrt{x}$ is read as $0$ for $x < 0$, this is the synthetic control estimator of the effect
 $\alpha_{0t} = Y^I_{0t} - Y^N_{0t}$ of the intervention on unit $0$ in a period $t \ge T_0$, the
 difference of its potential outcomes with and without the intervention; the formula is defined
