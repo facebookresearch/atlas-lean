@@ -88,8 +88,8 @@ private lemma sup3 (a b c : ℤ) : (⨆ i : Fin 3, |(![a,b,c] i)|) = max |a| (ma
 /-- **Height of the symmetric pair of two rational projective points.**
 For primitive integer coordinates $P=(a:b)$ and $Q=(c:d)$, the triple
 $R=(ac:ad+bc:bd)$ is primitive. Its multiplicative projective height satisfies
-$H(P)H(Q)/2\le H(R)\le 2H(P)H(Q)$. Heights are evaluated on rational homogeneous
-coordinate vectors, so they are unchanged by rescaling a nonzero vector.
+$H(P)H(Q)/2\le H(R)\le 2H(P)H(Q)$. Here $H$ is `mulHeight` of the integer coordinate
+vector cast to `ℚ`.
 
 Source: J. S. Milne, [*Elliptic Curves*, second edition](https://www.jmilne.org/math/Books/EC2.pdf), 2021, IV Lemma 4.2, pp. 122–123, including the primitivity calculation in its proof. -/
 public theorem symmetric_pair_projective_height_bounds (a b c d : ℤ)
