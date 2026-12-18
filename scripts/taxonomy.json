@@ -11255,7 +11255,7 @@
   "Mathlib/Logic/Function/Iterate": {"to": "SetTheory/sets-functions-relations", "title": "Iteration and semiconjugacy of maps"},
   "Mathlib/Logic/Function/OfArity": {"to": "SetTheory/sets-functions-relations", "title": "Functions of several variables"},
   "Mathlib/Logic/Function/ULift": {"to": "Logic/type-theoretic-foundations", "title": "Universe levels and small types"},
-  "Mathlib/Logic/Godel/GodelBetaFunction": {"to": "Logic/proof-theory", "title": "Gödel's beta function lemma"},
+  "Mathlib/Logic/Godel/GodelBetaFunction": {"to": "Logic/proof-theory", "title": "Recovering a finite sequence with the beta function"},
   "Mathlib/Logic/Hydra": {"to": "GameTheory/combinatorial-games", "title": "Termination of the hydra game"},
   "Mathlib/Logic/OpClass": {"to": "Algebra/algebraic-identities", "title": "Symmetry and commutation laws for binary operations"},
   "Mathlib/Logic/Pairwise": {"to": "SetTheory/sets-functions-relations", "title": "Pairwise relations and disjoint families"},
