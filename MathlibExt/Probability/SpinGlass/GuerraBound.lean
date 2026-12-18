@@ -215,7 +215,7 @@ private theorem continuous_g (hF : Regular F Ft g H K B) (t : ℝ) (σ : S) :
     Continuous fun h => g t h σ :=
   continuous_iff_continuousAt.2 fun h => (hF.hess t h σ).continuousAt
 
-private theorem K_nonneg [Nonempty S] (hF : Regular F Ft g H K B) : 0 ≤ K :=
+private theorem K_nonneg (hF : Regular F Ft g H K B) : 0 ≤ K :=
   (abs_nonneg _).trans (hF.ft_le 0 (fun _ => 0))
 
 private theorem B_nonneg [Nonempty S] (hF : Regular F Ft g H K B) : 0 ≤ B :=

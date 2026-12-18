@@ -150,6 +150,16 @@ private theorem hasDerivAt_g (x t : ℝ) :
 private noncomputable def F' (ν : ℂ) (x t : ℝ) : ℂ :=
   -((E x t * (t : ℂ) ^ (ν - 1 - 1) + E x t * (t : ℂ) ^ (ν + 1 - 1)) / 2)
 
+/-- For `(t : ℂ) ≠ 0`, the shifted powers `t ^ (ν + 1 - 1)`, `t ^ (ν - 1 - 1)` and
+`t ^ (ν - 1)` equal `t ^ ν`, `t ^ ν / t ^ 2` and `t ^ ν / t` respectively. -/
+private theorem cpow_shift_forms (ν : ℂ) {t : ℝ} (ht0 : (t : ℂ) ≠ 0) :
+    (t : ℂ) ^ (ν + 1 - 1) = (t : ℂ) ^ ν ∧
+      (t : ℂ) ^ (ν - 1 - 1) = (t : ℂ) ^ ν / (t : ℂ) ^ (2 : ℕ) ∧
+      (t : ℂ) ^ (ν - 1) = (t : ℂ) ^ ν / (t : ℂ) := by
+  refine ⟨by rw [add_sub_cancel_right], ?_, ?_⟩
+  · rw [show ν - 1 - 1 = ν - 2 by ring, Complex.cpow_sub _ _ ht0, Complex.cpow_two]
+  · rw [Complex.cpow_sub _ _ ht0, Complex.cpow_one]
+
 private theorem hasDerivAt_F (ν : ℂ) (x t : ℝ) (ht : 0 < t) :
     HasDerivAt (fun y : ℝ => E y t * (t : ℂ) ^ (ν - 1)) (F' ν x t) x := by
   have hE : HasDerivAt (fun y : ℝ => E y t) ((g x t * (-((t + t⁻¹) / 2)) : ℝ) : ℂ) x :=
@@ -157,11 +167,7 @@ private theorem hasDerivAt_F (ν : ℂ) (x t : ℝ) (ht : 0 < t) :
   have h := hE.mul_const ((t : ℂ) ^ (ν - 1))
   refine h.congr_deriv ?_
   have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
-  have e1 : (t : ℂ) ^ (ν + 1 - 1) = (t : ℂ) ^ ν := by rw [add_sub_cancel_right]
-  have e2 : (t : ℂ) ^ (ν - 1 - 1) = (t : ℂ) ^ ν / (t : ℂ) ^ (2 : ℕ) := by
-    rw [show ν - 1 - 1 = ν - 2 by ring, Complex.cpow_sub _ _ ht0, Complex.cpow_two]
-  have e3 : (t : ℂ) ^ (ν - 1) = (t : ℂ) ^ ν / (t : ℂ) := by
-    rw [Complex.cpow_sub _ _ ht0, Complex.cpow_one]
+  obtain ⟨e1, e2, e3⟩ := cpow_shift_forms ν ht0
   simp only [F', E, e1, e2, e3]
   push_cast
   field_simp
@@ -273,11 +279,7 @@ private theorem hasDerivAt_E_mul_cpow (ν : ℂ) (x t : ℝ) (ht : 0 < t) :
   have h := hE.mul (hasDerivAt_ofReal_cpow ν t ht)
   refine h.congr_deriv ?_
   have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
-  have e1 : (t : ℂ) ^ (ν + 1 - 1) = (t : ℂ) ^ ν := by rw [add_sub_cancel_right]
-  have e2 : (t : ℂ) ^ (ν - 1 - 1) = (t : ℂ) ^ ν / (t : ℂ) ^ (2 : ℕ) := by
-    rw [show ν - 1 - 1 = ν - 2 by ring, Complex.cpow_sub _ _ ht0, Complex.cpow_two]
-  have e3 : (t : ℂ) ^ (ν - 1) = (t : ℂ) ^ ν / (t : ℂ) := by
-    rw [Complex.cpow_sub _ _ ht0, Complex.cpow_one]
+  obtain ⟨e1, e2, e3⟩ := DerivAux.cpow_shift_forms ν ht0
   simp only [F', E, e1, e2, e3]
   push_cast
   field_simp
@@ -440,27 +442,16 @@ private theorem integral_cpow_mul_exp_neg_mul_sq {a : ℂ} {y : ℝ} (ha : 0 < a
 private theorem integral_rpow_mul_exp_neg_mul_sq {a y : ℝ} (ha : 0 < a) (hy : 0 < y) :
     ∫ t in Ioi (0 : ℝ), t ^ (2 * a - 1) * Real.exp (-(y * t ^ 2)) = (1 / 2) * ((1 / y) ^ a *
       Real.Gamma a) := by
-  have hsub := integral_comp_rpow_Ioi
-    (fun u : ℝ => u ^ (a - 1) * Real.exp (-(y * u))) (p := 2) two_ne_zero
-  rw [Real.integral_rpow_mul_exp_neg_mul_Ioi ha hy] at hsub
-  have hcongr : ∫ x in Ioi (0 : ℝ), (|(2 : ℝ)| * x ^ ((2 : ℝ) - 1)) •
-        ((x ^ (2 : ℝ)) ^ (a - 1) * Real.exp (-(y * x ^ (2 : ℝ)))) =
-      ∫ x in Ioi (0 : ℝ), 2 * (x ^ (2 * a - 1) * Real.exp (-(y * x ^ 2))) := by
-    refine setIntegral_congr_fun measurableSet_Ioi (fun x hx => ?_)
-    have hx : 0 < x := hx
-    have e1 : (x ^ (2 : ℝ)) ^ (a - 1) = x ^ (2 * (a - 1)) := by rw [← Real.rpow_mul hx.le]
-    have e2 : x ^ (2 : ℝ) = x ^ 2 := Real.rpow_two x
-    have e3 : |(2 : ℝ)| * x ^ ((2 : ℝ) - 1) = 2 * x := by norm_num
-    rw [e3, e1, e2, smul_eq_mul]
-    have e4 : x * x ^ (2 * (a - 1)) = x ^ (2 * a - 1) := by
-      rw [show x * x ^ (2 * (a - 1)) = x ^ (1 : ℝ) * x ^ (2 * (a - 1)) by rw [Real.rpow_one],
-        ← Real.rpow_add hx]
-      congr 1; ring
-    calc 2 * x * (x ^ (2 * (a - 1)) * Real.exp (-(y * x ^ 2)))
-        = 2 * ((x * x ^ (2 * (a - 1))) * Real.exp (-(y * x ^ 2))) := by ring
-      _ = _ := by rw [e4]
-  rw [hcongr, integral_const_mul] at hsub
-  linarith
+  have hc := integral_cpow_mul_exp_neg_mul_sq (a := a) (by rwa [Complex.ofReal_re]) hy
+  apply Complex.ofReal_injective
+  rw [← integral_complex_ofReal, Complex.ofReal_mul, Complex.ofReal_mul,
+    Complex.ofReal_cpow (by positivity), ← Complex.Gamma_ofReal]
+  push_cast
+  rw [← hc]
+  refine setIntegral_congr_fun measurableSet_Ioi (fun t ht => ?_)
+  have ht : 0 < t := ht
+  push_cast [Complex.ofReal_cpow ht.le]
+  rfl
 
 private theorem integrableOn_rpow_mul_exp_neg_mul_sq {a y : ℝ} (ha : 0 < a) (hy : 0 < y) :
     IntegrableOn (fun t : ℝ => t ^ (2 * a - 1) * Real.exp (-(y * t ^ 2))) (Ioi 0) := by
@@ -502,42 +493,18 @@ private theorem integrableOn_rpow_mul_one_add_sq_rpow_neg {p σ : ℝ} (hp : -1 
           mul_le_mul_of_nonneg_left hle (Real.rpow_nonneg ht0.le _)
       _ = t ^ (p - 2 * σ) := by rw [e, ← Real.rpow_add ht0]; ring_nf
 
-private theorem integrableOn_rpow_mul_exp_neg_mul_add_inv {c : ℝ} (hc : 0 < c) (n : ℝ) :
-    IntegrableOn (fun t : ℝ => t ^ (n - 1) * Real.exp (-(c * (t + t⁻¹)))) (Ioi 0) := by
-  obtain ⟨k, hk⟩ := exists_nat_gt (-n)
-  have hnk : 0 < n + k := by linarith
-  have hI := (integrableOn_rpow_mul_exp_neg_mul hnk hc).const_mul ((k.factorial : ℝ) / c ^ k)
-  have hmeas : Measurable (fun t : ℝ => t ^ (n - 1) * Real.exp (-(c * (t + t⁻¹)))) :=
-    (measurable_id.pow_const _).mul (Real.measurable_exp.comp ((measurable_const.mul
-      (measurable_id.add measurable_inv)).neg))
-  refine hI.mono' hmeas.aestronglyMeasurable ?_
-  refine (ae_restrict_mem measurableSet_Ioi).mono (fun t ht => ?_)
-  have ht : 0 < t := ht
-  have hct : 0 < c / t := div_pos hc ht
-  have hexp : Real.exp (-(c * t⁻¹)) ≤ (k.factorial : ℝ) / c ^ k * t ^ (k : ℝ) := by
-    have h1 := Real.pow_div_factorial_le_exp (c / t) hct.le k
-    have hfac : (0 : ℝ) < k.factorial := by exact_mod_cast Nat.factorial_pos k
-    have hpos : 0 < (c / t) ^ k / k.factorial := by positivity
-    rw [show -(c * t⁻¹) = -(c / t) by ring, Real.exp_neg]
-    calc (Real.exp (c / t))⁻¹ ≤ ((c / t) ^ k / k.factorial)⁻¹ := inv_anti₀ hpos h1
-      _ = (k.factorial : ℝ) / c ^ k * t ^ (k : ℝ) := by
-          rw [Real.rpow_natCast, div_pow]; field_simp
-  rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Real.rpow_nonneg ht.le _) (Real.exp_pos _).le)]
-  have esplit : Real.exp (-(c * (t + t⁻¹))) = Real.exp (-(c * t)) * Real.exp (-(c * t⁻¹)) := by
-    rw [← Real.exp_add]; ring_nf
-  rw [esplit]
-  calc t ^ (n - 1) * (Real.exp (-(c * t)) * Real.exp (-(c * t⁻¹)))
-      ≤ t ^ (n - 1) * (Real.exp (-(c * t)) * ((k.factorial : ℝ) / c ^ k * t ^ (k : ℝ))) := by
-        gcongr
-    _ = (k.factorial : ℝ) / c ^ k * (t ^ (n + k - 1) * Real.exp (-(c * t))) := by
-        rw [show n + (k : ℝ) - 1 = (n - 1) + k by ring, Real.rpow_add ht]; ring
-
 private theorem norm_besselIntegrand (ν : ℂ) (x t : ℝ) (ht : 0 < t) :
     ‖(Real.exp (-(x * (t + t⁻¹) / 2)) : ℂ) * ((t : ℂ) ^ (ν - 1))‖ =
       t ^ (ν.re - 1) * Real.exp (-(x / 2 * (t + t⁻¹))) := by
   rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (Real.exp_pos _),
     Complex.norm_cpow_eq_rpow_re_of_pos ht, Complex.sub_re, Complex.one_re, mul_comm]
   congr 1; ring_nf
+
+private theorem integrableOn_rpow_mul_exp_neg_mul_add_inv {c : ℝ} (hc : 0 < c) (n : ℝ) :
+    IntegrableOn (fun t : ℝ => t ^ (n - 1) * Real.exp (-(c * (t + t⁻¹)))) (Ioi 0) := by
+  refine IntegrableOn.congr_fun (integrableOn_exp_neg_mul_add_inv_mul_cpow n (2 * c)
+    (by positivity)).norm (fun t ht => ?_) measurableSet_Ioi
+  rw [norm_besselIntegrand n (2 * c) t ht, Complex.ofReal_re, mul_div_cancel_left₀ c two_ne_zero]
 
 private theorem continuousAt_besselKernel (ν : ℂ) {x₀ : ℝ} (hx₀ : 0 < x₀) :
     ContinuousAt (fun x : ℝ => besselKernel ν x) x₀ := by

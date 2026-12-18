@@ -5,4 +5,8 @@
 - [Derivative bound at $i$ for a self-map of the upper half-plane](norm-deriv-i-le-sqrt-three-halves-of-map.md)
 - [Iterates of a self-map of the upper half-plane fixing $i$](tendsto-iterate-two-mul-i-of-fixed-i.md)
 - [Surjectivity for half-plane self-maps that are real on the real axis](image-upper-half-plane-eq-of-real-on-rea.md)
+- [Negative-axis representation of the principal logarithm](negative-axis-representation-of-the-principal-logarithm.md)
 - [Classification of Möbius transformations](classification-of-mobius-transformations/README.md)
+- [Imaginary-axis growth and representing measures](imaginary-axis-growth-and-representing-measures/README.md)
+- [Complex boundary values of half-plane self-maps](complex-boundary-values-of-half-plane-self-maps/README.md)
+- [Boundary measures under the Cayley map](boundary-measures-under-the-cayley-map/README.md)

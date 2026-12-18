@@ -44,25 +44,8 @@ theorem evaluation_whisker_left (a b c : B)
       (pathEvalConcatIso p q).hom ≫
         pathEval p ◁ (evaluationFunctor b c).map η ≫
         (pathEvalConcatIso p q').inv := by
-  have h := concatEvaluationIso_naturality a b c (𝟙 p) η
-  change
-    (evaluationFunctor a c).map ((concatWhiskerLeftFunctor a b c p).map η) ≫
-        (pathEvalConcatIso p q').hom =
-      (pathEvalConcatIso p q).hom ≫
-        ((𝟙 (pathEval p) ▷ pathEval q) ≫
-          (pathEval p ◁ (evaluationFunctor b c).map η)) at h
-  simp only [Bicategory.id_whiskerRight, Category.id_comp] at h
-  have hCancel :
-      (evaluationFunctor a c).map ((concatWhiskerLeftFunctor a b c p).map η) =
-        ((pathEvalConcatIso p q).hom ≫
-          pathEval p ◁ (evaluationFunctor b c).map η) ≫
-          (pathEvalConcatIso p q').inv :=
-    (Iso.eq_comp_inv (pathEvalConcatIso p q')).2 h
-  exact hCancel.trans
-    ((instB.homCategory a c).assoc
-      (pathEvalConcatIso p q).hom
-      (pathEval p ◁ (evaluationFunctor b c).map η)
-      (pathEvalConcatIso p q').inv)
+  exact congrArg (fun f => (evaluationFunctor a c).map f)
+    (concatWhiskerLeftFunctor_map a b c p η)
 
 /-- The right whisker constraint uses the same actual evaluation natural
 isomorphism at an identity in its second factor. -/
@@ -72,38 +55,8 @@ theorem evaluation_whisker_right (a b c : B)
       (pathEvalConcatIso p q).hom ≫
         (evaluationFunctor a b).map η ▷ pathEval q ≫
         (pathEvalConcatIso p' q).inv := by
-  have h := concatEvaluationIso_naturality a b c η (𝟙 q)
-  change
-    (evaluationFunctor a c).map ((concatWhiskerRightFunctor a b c q).map η) ≫
-        (pathEvalConcatIso p' q).hom =
-      (pathEvalConcatIso p q).hom ≫
-        (((evaluationFunctor a b).map η ▷ pathEval q) ≫
-          (pathEval p' ◁ 𝟙 (pathEval q))) at h
-  simp only [Bicategory.whiskerLeft_id] at h
-  have hNormalized :
-      (evaluationFunctor a c).map ((concatWhiskerRightFunctor a b c q).map η) ≫
-          (pathEvalConcatIso p' q).hom =
-        (pathEvalConcatIso p q).hom ≫
-          ((evaluationFunctor a b).map η ▷ pathEval q) :=
-    h.trans
-      (((instB.homCategory a c).assoc
-        (pathEvalConcatIso p q).hom
-        ((evaluationFunctor a b).map η ▷ pathEval q)
-        (𝟙 (pathEval p' ≫ pathEval q))).symm.trans
-        ((instB.homCategory a c).comp_id
-          ((pathEvalConcatIso p q).hom ≫
-            ((evaluationFunctor a b).map η ▷ pathEval q))))
-  have hCancel :
-      (evaluationFunctor a c).map ((concatWhiskerRightFunctor a b c q).map η) =
-        ((pathEvalConcatIso p q).hom ≫
-          (evaluationFunctor a b).map η ▷ pathEval q) ≫
-          (pathEvalConcatIso p' q).inv :=
-    (Iso.eq_comp_inv (pathEvalConcatIso p' q)).2 hNormalized
-  exact hCancel.trans
-    ((instB.homCategory a c).assoc
-      (pathEvalConcatIso p q).hom
-      ((evaluationFunctor a b).map η ▷ pathEval q)
-      (pathEvalConcatIso p' q).inv)
+  exact congrArg (fun f => (evaluationFunctor a c).map f)
+    (concatWhiskerRightFunctor_map a b c q η)
 
 /-- The actual equality-component associator maps to the native structural
 cap equation, retaining the mapped string-associativity cell. -/
@@ -117,25 +70,8 @@ theorem evaluation_associator (a b c d : B)
         pathEval p ◁ (pathEvalConcatIso q r).inv ≫
         (pathEvalConcatIso p (q.comp r)).inv := by
   rw [concatAssociatorNatIso_app]
-  let E0 : LocallyDiscrete (Paths B) ⥤ᵖ B := @structuralPathEvaluation B instB
-  let p0 :
-      LocallyDiscrete.mk (C := Paths B) (a : Paths B) ⟶
-        LocallyDiscrete.mk (C := Paths B) (b : Paths B) := ⟨p⟩
-  let q0 :
-      LocallyDiscrete.mk (C := Paths B) (b : Paths B) ⟶
-        LocallyDiscrete.mk (C := Paths B) (c : Paths B) := ⟨q⟩
-  let r0 :
-      LocallyDiscrete.mk (C := Paths B) (c : Paths B) ⟶
-        LocallyDiscrete.mk (C := Paths B) (d : Paths B) := ⟨r⟩
-  have hIso := @mappedPathAssociator B instB a b c d p q r
-  have h := congrArg
-    (fun e : pathEval ((p.comp q).comp r) ≅ pathEval (p.comp (q.comp r)) => e.hom)
-    hIso
-  change
-    (evaluationFunctor a d).map
-        (eqToHom (C := HomCategory a d) (Path.comp_assoc p q r)) =
-      E0.map₂ (α_ p0 q0 r0).hom at h
-  exact h.trans (@pathEvalConcatIso_associator B instB a b c d p q r)
+  exact (congrArg Iso.hom (mappedPathAssociator a b c d p q r)).trans
+    (pathEvalConcatIso_associator p q r)
 
 /-- The actual left unitor maps to the native left-unitor cap equation, with
 the chosen structural identity cap rather than a replacement reflexive cap. -/
@@ -145,19 +81,8 @@ theorem evaluation_left_unitor (a b : B) (p : HomCategory a b) :
         (structuralPathMapId a).hom ▷ pathEval p ≫
         (λ_ (pathEval p)).hom := by
   rw [concatLeftUnitorNatIso_app]
-  let E0 : LocallyDiscrete (Paths B) ⥤ᵖ B := @structuralPathEvaluation B instB
-  let p0 :
-      LocallyDiscrete.mk (C := Paths B) (a : Paths B) ⟶
-        LocallyDiscrete.mk (C := Paths B) (b : Paths B) := ⟨p⟩
-  have hIso := @mappedPathLeftUnitor B instB a b p
-  have h := congrArg
-    (fun e : pathEval ((Path.nil : Path a a).comp p) ≅ pathEval p => e.hom)
-    hIso
-  change
-    (evaluationFunctor a b).map
-        (eqToHom (C := HomCategory a b) (Path.nil_comp p)) =
-      E0.map₂ (λ_ p0).hom at h
-  exact h.trans (@pathEvalConcatIso_left_unitor B instB a b p)
+  exact (congrArg Iso.hom (mappedPathLeftUnitor a b p)).trans
+    (pathEvalConcatIso_left_unitor p)
 
 /-- The actual right unitor maps to the native right-unitor cap equation with
 the same chosen structural identity cap. -/
@@ -167,19 +92,8 @@ theorem evaluation_right_unitor (a b : B) (p : HomCategory a b) :
         pathEval p ◁ (structuralPathMapId b).hom ≫
         (ρ_ (pathEval p)).hom := by
   rw [concatRightUnitorNatIso_app]
-  let E0 : LocallyDiscrete (Paths B) ⥤ᵖ B := @structuralPathEvaluation B instB
-  let p0 :
-      LocallyDiscrete.mk (C := Paths B) (a : Paths B) ⟶
-        LocallyDiscrete.mk (C := Paths B) (b : Paths B) := ⟨p⟩
-  have hIso := @mappedPathRightUnitor B instB a b p
-  have h := congrArg
-    (fun e : pathEval (p.comp (Path.nil : Path b b)) ≅ pathEval p => e.hom)
-    hIso
-  change
-    (evaluationFunctor a b).map
-        (eqToHom (C := HomCategory a b) (Path.comp_nil p)) =
-      E0.map₂ (ρ_ p0).hom at h
-  exact h.trans (@pathEvalConcatIso_right_unitor B instB a b p)
+  exact (congrArg Iso.hom (mappedPathRightUnitor a b p)).trans
+    (pathEvalConcatIso_right_unitor p)
 
 /-- Evaluation from the actual string bicategory to the original bicategory.
 All original two-cells are retained; the hom action is the specified evaluation

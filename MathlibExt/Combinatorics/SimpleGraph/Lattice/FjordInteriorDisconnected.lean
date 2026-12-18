@@ -57,47 +57,39 @@ def iwc_RightPocket : Set (Site 2) :=
 @[simp] theorem iwc_mem_rightPocket (z : Site 2) :
     z ∈ iwc_RightPocket ↔ (z 0 = 5 ∨ z 0 = 6) ∧ (z 1 = 1 ∨ z 1 = 2 ∨ z 1 = 3) := Iff.rfl
 
-theorem iwc_on_42 : (![4, 2] : Site 2) ∈ sdc_fjord.support := by
+/-- A site `(x, y)` lies on `sdc_fjord` if it is on column `4` with `0 ≤ y ≤ 3`, on column `7`
+with `0 ≤ y ≤ 4`, or on row `4` with `0 ≤ x ≤ 7`. -/
+private theorem iwc_mem_fjord_support {x y : ℤ}
+    (h : (x = 4 ∧ 0 ≤ y ∧ y ≤ 3) ∨ (x = 7 ∧ 0 ≤ y ∧ y ≤ 4) ∨ (y = 4 ∧ 0 ≤ x ∧ x ≤ 7)) :
+    (![x, y] : Site 2) ∈ sdc_fjord.support := by
   unfold sdc_fjord
   simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
     SimpleGraph.Walk.support_reverse, List.mem_reverse]
-  right; right; right; left
-  exact sdc_vsegUp_mem' 4 0 3 2 (by norm_num) (by norm_num)
+  rcases h with ⟨rfl, h0, h1⟩ | ⟨rfl, h0, h1⟩ | ⟨rfl, h0, h1⟩
+  · right; right; right; left
+    exact sdc_vsegUp_mem' 4 0 3 y h0 (by simpa using h1)
+  · right; right; right; right; right; left
+    exact sdc_vsegUp_mem' 7 0 4 y h0 (by simpa using h1)
+  · right; right; right; right; right; right; left
+    exact sdc_hsegRight_mem' 4 0 7 x h0 (by simpa using h1)
 
-theorem iwc_on_43 : (![4, 3] : Site 2) ∈ sdc_fjord.support := by
-  unfold sdc_fjord
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
-  right; right; right; left
-  exact sdc_vsegUp_mem' 4 0 3 3 (by norm_num) (by norm_num)
+theorem iwc_on_42 : (![4, 2] : Site 2) ∈ sdc_fjord.support :=
+  iwc_mem_fjord_support (by norm_num)
 
-theorem iwc_on_72 : (![7, 2] : Site 2) ∈ sdc_fjord.support := by
-  unfold sdc_fjord
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
-  right; right; right; right; right; left
-  exact sdc_vsegUp_mem' 7 0 4 2 (by norm_num) (by norm_num)
+theorem iwc_on_43 : (![4, 3] : Site 2) ∈ sdc_fjord.support :=
+  iwc_mem_fjord_support (by norm_num)
 
-theorem iwc_on_73 : (![7, 3] : Site 2) ∈ sdc_fjord.support := by
-  unfold sdc_fjord
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
-  right; right; right; right; right; left
-  exact sdc_vsegUp_mem' 7 0 4 3 (by norm_num) (by norm_num)
+theorem iwc_on_72 : (![7, 2] : Site 2) ∈ sdc_fjord.support :=
+  iwc_mem_fjord_support (by norm_num)
 
-theorem iwc_on_54 : (![5, 4] : Site 2) ∈ sdc_fjord.support := by
-  unfold sdc_fjord
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
-  right; right; right; right; right; right; left
-  exact sdc_hsegRight_mem' 4 0 7 5 (by norm_num) (by norm_num)
+theorem iwc_on_73 : (![7, 3] : Site 2) ∈ sdc_fjord.support :=
+  iwc_mem_fjord_support (by norm_num)
 
-theorem iwc_on_64 : (![6, 4] : Site 2) ∈ sdc_fjord.support := by
-  unfold sdc_fjord
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
-  right; right; right; right; right; right; left
-  exact sdc_hsegRight_mem' 4 0 7 6 (by norm_num) (by norm_num)
+theorem iwc_on_54 : (![5, 4] : Site 2) ∈ sdc_fjord.support :=
+  iwc_mem_fjord_support (by norm_num)
+
+theorem iwc_on_64 : (![6, 4] : Site 2) ∈ sdc_fjord.support :=
+  iwc_mem_fjord_support (by norm_num)
 
 /-- A lattice step from the right room to a site off `sdc_fjord` stays in the right room. -/
 theorem iwc_rightPocket_step {u v : Site 2} (hu : u ∈ iwc_RightPocket)

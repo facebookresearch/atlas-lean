@@ -67,24 +67,16 @@ theorem AlgebraicGeometry.GrpObj.mul_eq_of_one_eq {K : Type u} [Field K] [IsAlgC
   have h2L : sliceL ≫ G₂.mul = 𝟙 (Over.mk x) := by
     letI : MonObj (Over.mk x) := G₂.toMonObj
     exact MonObj.lift_comp_one_left _ _
-  have hR : sliceR ≫ θ = toUnit _ ≫ G₂.one := by
-    have e1 : sliceR ≫ θ
-        = lift (sliceR ≫ G₁.mul) (sliceR ≫ (G₂.mul ≫ G₂.inv)) ≫ G₂.mul := by
-      rw [show sliceR ≫ θ = (sliceR ≫ lift G₁.mul (G₂.mul ≫ G₂.inv)) ≫ G₂.mul by
-        rw [Category.assoc], comp_lift]
-    rw [e1, h1R, show sliceR ≫ (G₂.mul ≫ G₂.inv) = G₂.inv by
-      rw [← Category.assoc, h2R, Category.id_comp]]
+  -- `θ` sends any common section `s` of `G₁.mul` and `G₂.mul` to the unit of `G₂`.
+  have comp_θ_eq_one (s : Over.mk x ⟶ Over.mk x ⊗ Over.mk x)
+      (h1 : s ≫ G₁.mul = 𝟙 (Over.mk x)) (h2 : s ≫ G₂.mul = 𝟙 (Over.mk x)) :
+      s ≫ θ = toUnit _ ≫ G₂.one := by
+    dsimp only [θ]
+    rw [comp_lift_assoc, ← Category.assoc s, h1, h2]
     letI : GrpObj (Over.mk x) := G₂
-    exact GrpObj.right_inv _
-  have hL : sliceL ≫ θ = toUnit _ ≫ G₂.one := by
-    have e1 : sliceL ≫ θ
-        = lift (sliceL ≫ G₁.mul) (sliceL ≫ (G₂.mul ≫ G₂.inv)) ≫ G₂.mul := by
-      rw [show sliceL ≫ θ = (sliceL ≫ lift G₁.mul (G₂.mul ≫ G₂.inv)) ≫ G₂.mul by
-        rw [Category.assoc], comp_lift]
-    rw [e1, h1L, show sliceL ≫ (G₂.mul ≫ G₂.inv) = G₂.inv by
-      rw [← Category.assoc, h2L, Category.id_comp]]
-    letI : GrpObj (Over.mk x) := G₂
-    exact GrpObj.right_inv _
+    exact GrpObj.lift_comp_inv_right (𝟙 (Over.mk x))
+  have hR : sliceR ≫ θ = toUnit _ ≫ G₂.one := comp_θ_eq_one sliceR h1R h2R
+  have hL : sliceL ≫ θ = toUnit _ ≫ G₂.one := comp_θ_eq_one sliceL h1L h2L
 
   have hy₀ : (G₂.one).left ≫ x = 𝟙 (Spec (CommRingCat.of K)) := by
     have hw := Over.w (G₂.one)

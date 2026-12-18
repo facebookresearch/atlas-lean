@@ -32,6 +32,7 @@ public import Mathlib.NumberTheory.ModularForms.CongruenceSubgroups
 public import Mathlib.NumberTheory.ModularForms.QExpansion
 import Mathlib.NumberTheory.ModularForms.LevelOne.DimensionFormula
 import Mathlib.NumberTheory.ModularForms.NormTrace
+import Mathlib.RingTheory.PowerSeries.Expand
 import Mathlib.RingTheory.PowerSeries.Order
 
 /-!
@@ -100,37 +101,29 @@ private theorem qExpansion_coeff_nat_mul_aux {h : ℝ} (hh : 0 < h) {F : ℍ →
   have key := UpperHalfPlane.qExpansion_coeff_unique (show QExpFn from F) hMh han hsum n
   exact key.symm
 
+/-- For `F : ℍ → ℂ` holomorphic, bounded at `i∞` and with `F ∘ ofComplex` of period `1`, and a
+positive natural `M`, the period-`M` `q`-expansion of `F` has `M` times the order of its
+period-`1` `q`-expansion. -/
+private theorem qExpansion_order_nat_mul_aux {F : ℍ → ℂ}
+    (hper : Function.Periodic (F ∘ UpperHalfPlane.ofComplex) 1) (hhol : MDiff F)
+    (hbdd : UpperHalfPlane.IsBoundedAtImInfty F) {M : ℕ} (hM : 0 < M) :
+    (qExpansion (M : ℝ) F).order = M * (qExpansion 1 F).order := by
+  have hexp : qExpansion (M : ℝ) F = (qExpansion 1 F).expand M hM.ne' := by
+    ext n
+    rw [PowerSeries.coeff_expand, ← qExpansion_coeff_nat_mul_aux one_pos hper hhol hbdd hM n,
+      mul_one]
+  rw [hexp, PowerSeries.order_expand, nsmul_eq_mul]
+
 /-- A level-one form whose period-`M` `q`-expansion has order beyond
 `M * (k.toNat / 12)` vanishes, by the level-one Sturm bound. -/
 private theorem levelOne_eq_zero_aux (M : ℕ) (hM : 0 < M) {k : ℤ}
     (F : ModularForm 𝒮ℒ k)
     (h : ((M * (k.toNat / 12) : ℕ) : ℕ∞) < (qExpansion (M : ℝ) F).order) :
     F = 0 := by
-  by_contra hF
-  have hq1 : qExpansion 1 F ≠ 0 := by
-    rwa [Ne, ModularForm.qExpansion_eq_zero_iff one_pos one_mem_strictPeriods_SL]
-  have hord : (qExpansion 1 F).order ≠ ⊤ := by
-    rwa [Ne, PowerSeries.order_eq_top]
-  obtain ⟨n, hn⟩ := ENat.ne_top_iff_exists.mp hord
-  have hle : n ≤ k.toNat / 12 := by
-    refine le_of_not_gt fun hlt ↦ hF (ModularForm.sturm_bound_levelOne ?_)
-    rw [← hn]
-    exact_mod_cast hlt
-  have hcoeff : (qExpansion 1 F).coeff n ≠ 0 := by
-    have hco := PowerSeries.coeff_order hq1
-    rwa [← hn, ENat.toNat_natCast] at hco
   have hper := SlashInvariantFormClass.periodic_comp_ofComplex F one_mem_strictPeriods_SL
-  have : Fact (IsCusp OnePoint.infty 𝒮ℒ) :=
-    ⟨(𝒮ℒ).isCusp_of_mem_strictPeriods one_pos one_mem_strictPeriods_SL⟩
-  have hM' := qExpansion_coeff_nat_mul_aux one_pos hper (ModularFormClass.holo F)
-    (ModularFormClass.bdd_at_infty F) hM (M * n)
-  rw [mul_one] at hM'
-  simp only [dvd_mul_right, ↓reduceIte, Nat.mul_div_cancel_left _ hM] at hM'
-  have hordM : (qExpansion (M : ℝ) F).order ≤ (M * n : ℕ) :=
-    PowerSeries.order_le _ (by rwa [hM'])
-  have hleM : ((M * n : ℕ) : ℕ∞) ≤ (M * (k.toNat / 12) : ℕ) := by
-    exact_mod_cast Nat.mul_le_mul_left M hle
-  exact absurd (h.trans_le (hordM.trans hleM)) (lt_irrefl _)
+  rw [qExpansion_order_nat_mul_aux hper (ModularFormClass.holo F)
+    (ModularFormClass.bdd_at_infty F) hM, Nat.cast_mul] at h
+  exact ModularForm.sturm_bound_levelOne (lt_of_mul_lt_mul_left' h)
 
 /-- The `q`-expansion of a finite product is the product of the
 `q`-expansions. -/
@@ -255,21 +248,10 @@ theorem ModularForm.sturm_bound_of_isArithmetic {𝒢 : Subgroup (GL (Fin 2) ℝ
     refine lt_of_lt_of_le (by exact_mod_cast Nat.lt_succ_self _)
       (PowerSeries.nat_le_order _ _ fun n hn ↦ h n (Nat.le_of_lt_succ hn))
   obtain ⟨M, hM, hconj⟩ := exists_nat_mem_strictPeriods_conj_aux 𝒢
-  have : Fact (IsCusp OnePoint.infty 𝒢) := ⟨𝒢.isCusp_of_mem_strictPeriods one_pos h1⟩
   refine eq_zero_of_lt_order_aux f hM hconj ?_
-  refine lt_of_lt_of_le (by exact_mod_cast Nat.lt_succ_self _)
-    (PowerSeries.nat_le_order _ _ fun n hn ↦ ?_)
-  have hcoeff := qExpansion_coeff_nat_mul_aux one_pos
-    (SlashInvariantFormClass.periodic_comp_ofComplex f h1)
-    (ModularFormClass.holo f) (ModularFormClass.bdd_at_infty f) hM n
-  rw [mul_one] at hcoeff
-  rw [hcoeff]
-  split_ifs with hd
-  · apply PowerSeries.coeff_of_lt_order
-    refine lt_of_le_of_lt ?_ horder1
-    have hnle : n ≤ M * ((k * 𝒢.relIndex 𝒮ℒ).toNat / 12) := Nat.le_of_lt_succ hn
-    exact_mod_cast Nat.div_le_of_le_mul hnle
-  · rfl
+  rw [qExpansion_order_nat_mul_aux (SlashInvariantFormClass.periodic_comp_ofComplex f h1)
+    (ModularFormClass.holo f) (ModularFormClass.bdd_at_infty f) hM, Nat.cast_mul]
+  exact ENat.mul_right_strictMono (by exact_mod_cast hM.ne') (ENat.natCast_ne_top M) horder1
 
 private theorem relIndex_mapGL_aux (Γ : Subgroup SL(2, ℤ)) :
     (Γ.map (Matrix.SpecialLinearGroup.mapGL ℝ)).relIndex 𝒮ℒ = Γ.index := by

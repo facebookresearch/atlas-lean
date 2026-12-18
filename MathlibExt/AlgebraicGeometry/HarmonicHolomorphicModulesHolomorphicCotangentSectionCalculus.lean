@@ -33,8 +33,7 @@ open scoped Manifold ContDiff
 /-- Actual holomorphic tangent covectors satisfy ordinary local multiplication and restriction
 calculus. -/
 theorem holomorphic_cotangent_section_calculus {n : ℕ} {M : Type}
-    [TopologicalSpace M] [ChartedSpace (Coordinates n) M]
-    [IsManifold 𝓘(ℂ, Coordinates n) ∞ M] :
+    [TopologicalSpace M] [ChartedSpace (Coordinates n) M] :
     CotangentSectionCalculus (n := n) (M := M) where
   mul U p f α hα := by
     intro a

@@ -49,11 +49,6 @@ namespace MetaMathlibExt
 noncomputable def carlemanGeomMean (a : ℕ → ℝ) (n : ℕ) : ℝ :=
   (∏ k ∈ Finset.range (n + 1), a k) ^ ((((n + 1 : ℕ) : ℝ))⁻¹)
 
-theorem carlemanGeomMean_nonneg {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (n : ℕ) :
-    0 ≤ carlemanGeomMean a n := by
-  unfold carlemanGeomMean
-  exact Real.rpow_nonneg (Finset.prod_nonneg fun i _ => ha i) _
-
 private lemma carlemanGeomMean_zero (a : ℕ → ℝ) : carlemanGeomMean a 0 = a 0 := by
   simp [carlemanGeomMean]
 
@@ -222,7 +217,8 @@ theorem carlemanGeomMean_sum_add_mul_le {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n
       _ ≤ Real.exp 1 * a 0 := mul_le_mul_of_nonneg_right he (ha 0)
   | succ M IH =>
     have hstep := carleman_step (n := M + 1) (by omega)
-      (carlemanGeomMean_nonneg ha M) (ha (M + 1))
+      (show 0 ≤ carlemanGeomMean a M from Real.rpow_nonneg (Finset.prod_nonneg fun i _ => ha i) _)
+      (ha (M + 1))
     rw [← carlemanGeomMean_succ ha M] at hstep
     rw [Finset.sum_range_succ (f := carlemanGeomMean a) (n := M + 1),
       Finset.sum_range_succ (f := a) (n := M + 1)]
@@ -239,7 +235,7 @@ theorem carlemanGeomMean_sum_le {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (N : �
   | succ M =>
     have h := carlemanGeomMean_sum_add_mul_le ha M
     have hnonneg : 0 ≤ ((M : ℝ) + 1) * carlemanGeomMean a M :=
-      mul_nonneg (by positivity) (carlemanGeomMean_nonneg ha M)
+      mul_nonneg (by positivity) (Real.rpow_nonneg (Finset.prod_nonneg fun i _ => ha i) _)
     linarith
 
 /-- Carleman's inequality (sharp form): for a summable nonnegative sequence,
@@ -248,7 +244,8 @@ by `e` times the series of the terms. -/
 theorem carleman_inequality {a : ℕ → ℝ} (ha : ∀ n, 0 ≤ a n) (hsumm : Summable a) :
     Summable (carlemanGeomMean a) ∧
       ∑' n, carlemanGeomMean a n ≤ Real.exp 1 * ∑' n, a n := by
-  have hnonneg : ∀ n, 0 ≤ carlemanGeomMean a n := fun n => carlemanGeomMean_nonneg ha n
+  have hnonneg : ∀ n, 0 ≤ carlemanGeomMean a n := fun _ =>
+    Real.rpow_nonneg (Finset.prod_nonneg fun i _ => ha i) _
   have hbound : ∀ N, (∑ n ∈ Finset.range N, carlemanGeomMean a n) ≤
       Real.exp 1 * ∑' n, a n := by
     intro N

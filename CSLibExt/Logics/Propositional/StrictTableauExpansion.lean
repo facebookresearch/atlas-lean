@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import CSLibExt.Logics.Propositional.SemanticTableau
+import CSLibExt.Logics.Propositional.TableauSatisfiability
 import Mathlib.Data.Set.Finite.List
 import Mathlib.Data.Set.Finite.Lattice
 import Mathlib.Order.Preorder.Finite
@@ -229,11 +230,6 @@ private theorem isNode_graft_iff (T : Tree Atom) (p : List Bool) (F : Formula At
 private theorem newAddr_false (p : List Bool) (r : Rule Atom) : newAddr p r (p ++ [false]) := by
   cases r <;> simp [newAddr]
 
-private theorem labels_subset_graft (T : Tree Atom) (p : List Bool) (F : Formula Atom)
-    (r : Rule Atom) : T.labels ⊆ (T.graft p F r).labels := by
-  rw [Tree.labels_graft]
-  exact Set.subset_union_left
-
 private theorem isNode_mono {T U : Tree Atom} (h : T.labels ⊆ U.labels) {q : List Bool}
     (hq : T.IsNode q) : U.IsNode q :=
   hq.imp id fun ⟨G, hG⟩ => ⟨G, h hG⟩
@@ -251,18 +247,6 @@ private theorem mem_labels_graft {T : Tree Atom} {p : List Bool} {F : Formula At
       Prod.mk.injEq] at h <;>
     simp only [concl, Set.mem_insert_iff, Set.mem_singleton_iff] <;>
     tauto
-
--- The nodes of the initial chain for `xs` are the addresses of at most `xs.length` false bits.
-private theorem isNode_seed (xs : List (Formula Atom)) (q : List Bool) :
-    (Tree.seed xs).IsNode q ↔ ∃ k ≤ xs.length, q = List.replicate k false := by
-  constructor
-  · rintro (rfl | ⟨F, i, hq, hi⟩)
-    · exact ⟨0, Nat.zero_le _, rfl⟩
-    · exact ⟨i + 1, (List.getElem?_eq_some_iff.mp hi).1, hq⟩
-  · rintro ⟨k, hk, rfl⟩
-    cases k with
-    | zero => exact .inl rfl
-    | succ i => exact .inr ⟨xs[i], i, rfl, List.getElem?_eq_getElem hk⟩
 
 -- The nodes of a tree with finitely many labels are finitely many.
 private theorem finite_nodes {T : Tree Atom} (h : T.labels.Finite) : {q | T.IsNode q}.Finite := by
@@ -335,12 +319,12 @@ private theorem grown_seed (xs : List (Formula Atom)) : Grown xs (Tree.seed xs) 
   exp_node := by simp
   prefix_closed := by
     intro p q hp hq
-    obtain ⟨k, hk, rfl⟩ := (isNode_seed xs p).mp hp
+    obtain ⟨k, hk, rfl⟩ := (Tree.isNode_seed xs p).mp hp
     obtain ⟨hlen, hq⟩ := List.prefix_replicate_iff.mp hq
-    exact (isNode_seed xs q).mpr ⟨q.length, by omega, hq⟩
+    exact (Tree.isNode_seed xs q).mpr ⟨q.length, by omega, hq⟩
   depth := by
     intro p hp
-    obtain ⟨k, hk, rfl⟩ := (isNode_seed xs p).mp hp
+    obtain ⟨k, hk, rfl⟩ := (Tree.isNode_seed xs p).mp hp
     exact ⟨∅, by simp, by simpa using hk⟩
 
 private theorem grown_step {xs : List (Formula Atom)} {T U : Tree Atom} (hT : Grown xs T)
@@ -351,7 +335,7 @@ private theorem grown_step {xs : List (Formula Atom)} {T U : Tree Atom} (hT : Gr
   obtain ⟨R, hR, hlen⟩ := hT.depth p hpnode
   have hpR : p ∉ R := fun h => (hR p h).2.1 rfl
   have hold : ∀ q, T.IsNode q → (T.graft p F r).IsNode q := fun q hq =>
-    isNode_mono (labels_subset_graft T p F r) hq
+    isNode_mono (Tree.labels_subset_graft T p F r) hq
   -- The depth witness of a new node.
   have hext : ∀ c : List Bool, c ≠ [] → c.length ≤ 2 → ∃ R' : Finset (List Bool),
       (∀ q ∈ R', q <+: p ++ c ∧ q ≠ p ++ c ∧ ∃ G, (q, G) ∈ (T.graft p F r).expansions) ∧
@@ -509,7 +493,7 @@ private theorem no_infinite_strict (Γ : Set (Formula Atom)) :
     intro m k hmk
     induction hmk with
     | refl => exact subset_rfl
-    | step _ ih => exact ih.trans (by rw [heq]; exact labels_subset_graft _ _ _ _)
+    | step _ ih => exact ih.trans (by rw [heq]; exact Tree.labels_subset_graft _ _ _ _)
   have hnew : ∀ n, (stages (n + 1)).IsNode (p n ++ [false]) := by
     intro n
     rw [heq n]
