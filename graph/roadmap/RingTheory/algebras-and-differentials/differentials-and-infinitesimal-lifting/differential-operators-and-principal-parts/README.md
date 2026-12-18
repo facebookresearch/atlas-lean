@@ -1,6 +1,9 @@
 # Finite-order differential operators and modules of principal parts
 
 What replaces a linear map when multiplication by a scalar need not commute with the map? Differential order measures this failure by successive commutators. Principal parts turn that order bound into an ordinary linear factorization. The two tensor factors play different roles: the first acts on the output, while the second acts on the input.
+- [Algebra essentially of finite type](essentially-finite-type-algebra.md)
+- [Module principal parts as a tensor product](principal-parts-as-tensor.md)
+- [Localization of the module of principal parts](localizing-module-principal-parts.md)
 
 ## Order and representation
 
