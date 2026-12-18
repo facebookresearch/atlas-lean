@@ -204,6 +204,29 @@ and schema, with the same hypotheses and conclusion. -/
 theorem Dependency.finitelyImplies_of_implies {F : Set (Dependency S)} {d : Dependency S}
     (h : Implies V F d) : FinitelyImplies V F d := fun I _ hF => h I hF
 
+/-- **Pullback of a functional dependency along an inclusion dependency.**
+If an instance satisfies $R[A_1,\ldots,A_m] \subseteq S[B_1,\ldots,B_m]$ and, for sets $P$ and
+$Q$ of positions, $\{B_i : i \in P\} \to \{B_i : i \in Q\}$ holds in the extent of $S$, then
+$\{A_i : i \in P\} \to \{A_i : i \in Q\}$ holds in the extent of $R$. Compare Abiteboul, Hull
+and Vianu, *Foundations of Databases*, Exercise 9.3(a), p. 211, which states the case where
+$P$ is an initial block of positions and $Q$ the remaining ones; arbitrary sets of positions
+are derived here. -/
+theorem IND.fdHoldsIn_pullback {I : S.Instance V} (d : IND S) (P Q : Finset (Fin d.arity))
+    (h : d.HoldsIn I)
+    (hfd : (⟨P.map d.rhs, Q.map d.rhs⟩ : FD (S.Attr d.target)).HoldsIn (I d.target)) :
+    (⟨P.map d.lhs, Q.map d.lhs⟩ : FD (S.Attr d.source)).HoldsIn (I d.source) := by
+  rw [IND.holdsIn_iff_exists_row] at h
+  intro t ht u hu hagree a ha
+  obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp ha
+  obtain ⟨s, hs, hts⟩ := h t ht
+  obtain ⟨s', hs', hus⟩ := h u hu
+  rw [hts i, hus i]
+  refine hfd s hs s' hs' ?_ (d.rhs i) (Finset.mem_map_of_mem _ hi)
+  intro b hb
+  obtain ⟨p, hp, rfl⟩ := Finset.mem_map.mp hb
+  rw [← hts p, ← hus p]
+  exact hagree (d.lhs p) (Finset.mem_map_of_mem _ hp)
+
 /-! ### Over the natural numbers, finite implication is strictly weaker -/
 
 namespace FiniteImplication
@@ -476,5 +499,31 @@ theorem Dependency.exists_finitelyImplies_not_implies :
   exact ⟨FiniteImplication.schema, FiniteImplication.deps,
     Dependency.inclusion FiniteImplication.indBA, (Set.finite_singleton _).insert _,
     FiniteImplication.finitelyImplies_indBA ℕ, FiniteImplication.not_implies_indBA⟩
+
+/-- **Two inclusion dependencies and a functional dependency force equal values.**
+Let $L_1, L_2 : \{1,\ldots,k\} \to R$ and $M : \{1,\ldots,k\} \to T$ be sequences of distinct
+attributes such that $L_1$ and $L_2$ agree on a set $P$ of positions. If an instance satisfies
+$R[L_1] \subseteq T[M]$ and $R[L_2] \subseteq T[M]$, and $M(P) \to M$ holds in the extent of
+$T$, then every row $u$ of $R$ satisfies $u(L_1(i)) = u(L_2(i))$ for every position $i$.
+Compare Abiteboul, Hull and Vianu, *Foundations of Databases*, Exercise 9.3(c), p. 212, which
+states the case $L_1 = AC$, $L_2 = AE$, $M = BD$ with $P$ the block of $A$ and $M(P) \to M$
+read as $B \to D$; an arbitrary set $P$ of agreeing positions is derived here. -/
+theorem IND.eq_of_holdsIn_of_fd {I : S.Instance V} {R T : S.Name} {k : ℕ}
+    (L₁ L₂ : Fin k ↪ S.Attr R) (M : Fin k ↪ S.Attr T) (P : Finset (Fin k))
+    (hP : ∀ i ∈ P, L₁ i = L₂ i) (h₁ : (IND.mk R T k L₁ M).HoldsIn I)
+    (h₂ : (IND.mk R T k L₂ M).HoldsIn I)
+    (hfd : (⟨P.map M, Finset.univ.map M⟩ : FD (S.Attr T)).HoldsIn (I T)) :
+    ∀ u ∈ I R, ∀ i, u (L₁ i) = u (L₂ i) := by
+  intro u hu i
+  obtain ⟨s₁, hs₁, he₁⟩ := (IND.holdsIn_iff_exists_row _ I).1 h₁ u hu
+  obtain ⟨s₂, hs₂, he₂⟩ := (IND.holdsIn_iff_exists_row _ I).1 h₂ u hu
+  have e₁ : ∀ j, u (L₁ j) = s₁ (M j) := he₁
+  have e₂ : ∀ j, u (L₂ j) = s₂ (M j) := he₂
+  have hagree : ∀ b ∈ P.map M, s₁ b = s₂ b := by
+    intro b hb
+    obtain ⟨p, hp, rfl⟩ := Finset.mem_map.mp hb
+    rw [← e₁ p, ← e₂ p, hP p hp]
+  rw [e₁ i, e₂ i]
+  exact hfd s₁ hs₁ s₂ hs₂ hagree (M i) (Finset.mem_map_of_mem _ (Finset.mem_univ i))
 
 end Cslib.Databases
