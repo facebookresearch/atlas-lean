@@ -1,8 +1,10 @@
 # Attack graph of a self-join-free conjunctive query
 
 Fix a database schema with one primary key per relation name, as in
-[Blocks and repairs under primary keys](blocks-and-repairs-under-primary-keys.md), and disjoint sets of variables and
-constants.
+[Blocks and repairs under primary keys](blocks-and-repairs-under-primary-keys.md), with constants taken from the
+infinite totally ordered set $\mathbf{dom}$ fixed there, and a set of variables disjoint from $\mathbf{dom}$. A
+valuation of a set $U$ of variables is a map $U \to \mathbf{dom}$. The order $\le$ plays no role on this page; the
+entailment below quantifies over valuations into $\mathbf{dom}$.
 
 **Queries.** An atom $F = R(s_1, \dots, s_n)$ is a relation name $R$ of arity $n$ with primary key $\{1, \dots, k\}$,
 applied to terms $s_1, \dots, s_n$, each a variable or a constant. Write $\mathrm{key}(F)$ for the set of variables
@@ -52,13 +54,13 @@ graph is acyclic if it has no directed cycle.
 
 - [Blocks and repairs under primary keys](blocks-and-repairs-under-primary-keys.md), for the schema with its primary
   keys.
-- [Query](../conjunctive-queries/query.md), for conjunctive queries whose terms are variables or constants; a Boolean
+- [Query](../../conjunctive-queries/query.md), for conjunctive queries whose terms are variables or constants; a Boolean
   query here is one with an empty head, written as the set of its body atoms.
-- [Functional dependency](../functional-dependencies/fd.md)
-- [Entailment of functional dependencies](../functional-dependencies/entails.md), with the variables of $q$ as the
+- [Functional dependency](../../functional-dependencies/fd.md)
+- [Entailment of functional dependencies](../../functional-dependencies/entails.md), with the variables of $q$ as the
   attributes.
 
 ## Sources
 
-- P. Koutris and J. Wijsen, *Consistent query answering for primary keys in logspace*, 22nd International Conference on Database Theory (ICDT 2019), LIPIcs 127, Article 23, Section 3, the paragraphs on atoms and key-equal facts and on Boolean conjunctive queries (p. 23:4), on functional dependencies and on the attack graph (p. 23:5), and the definitions of weak and strong attacks and strong cycles (p. 23:6); this page takes the case where no relation name is declared consistent, so that the source's set $\mathcal K(q^{\mathsf{cons}})$ is empty. <https://doi.org/10.4230/LIPIcs.ICDT.2019.23>
+- P. Koutris and J. Wijsen, *Consistent query answering for primary keys in logspace*, 22nd International Conference on Database Theory (ICDT 2019), LIPIcs 127, Article 23, Section 3, the set of constants and valuations (p. 23:3), the paragraphs on atoms and key-equal facts and on Boolean conjunctive queries (p. 23:4), on functional dependencies and on the attack graph (p. 23:5), and the definitions of weak and strong attacks and strong cycles (p. 23:6); this page takes the case where no relation name is declared consistent, so that the source's set $\mathcal K(q^{\mathsf{cons}})$ is empty. <https://doi.org/10.4230/LIPIcs.ICDT.2019.23>
 - P. Koutris and J. Wijsen, *A trichotomy in the data complexity of certain query answering for conjunctive queries*, arXiv:1501.07864v1, Section 3 (atoms and Boolean conjunctive queries, p. 3) and Section 4 (the sets $F^{+,q}$, attacks with witnesses, weak and strong attacks and cycles, p. 5). Background reference; the source is an unrefereed preprint. <https://arxiv.org/pdf/1501.07864v1>
