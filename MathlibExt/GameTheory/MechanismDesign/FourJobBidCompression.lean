@@ -29,14 +29,18 @@ def bid : List ℕ → ℕ → ℕ
   | [], x => x
   | v::L, x => v - bid L x
 
-/-- **Four jobs suffice to reproduce every nonempty line and are sometimes necessary.**
-For any finite list of whole-unit nonnegative values and any standing bid, one
-common substitute list of at most four jobs gives the identical response at every
-input. Every nonconstant bounded response has one unit-slope ramp, rising or
-falling, between two plateaus. The line with values $2,1,1,2$ in output-first
-order cannot be replaced by three jobs, although its values at zero and at *every*
-input at least two are indistinguishable from those of a two-job line. Hence an
-interior price experiment can detect a genuine need for a longer local market.
+-- Since `[2, 1]` and `[2, 1, 1, 2]` agree at input zero and at every input at least two, an
+-- interior price experiment can detect a genuine need for a longer local market.
+/-- **Four jobs suffice to reproduce every line, and are sometimes necessary.**
+Write $b_L(x)$ for the outgoing bid of the line $L$ at input $x$. For every nonempty
+line $L$ there are $l, w, t \in \mathbb{N}$ such that $b_L(x) = l + \min(w, \max(x - t, 0))$
+for every input $x$, or $b_L(x) = l + w - \min(w, \max(x - t, 0))$ for every input $x$
+(a rising or falling ramp of slope one between two plateaus, constant when $w = 0$).
+For every line $L$, the empty one included, some line $Q$ of at most four jobs has
+$b_Q(x) = b_L(x)$ for every input $x$. Let $M$ be the line with values $2, 1, 1, 2$
+(output end first). Every line $Q$ with $b_Q(x) = b_M(x)$ for every input $x$ has at
+least four jobs. The two-job line with values $2, 1$ has the same bid as $M$ at
+input $0$ and at every input $x \ge 2$, but not at input $1$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Exercise 15.3, p. 285, gives the residual rule.
