@@ -18,13 +18,13 @@ The binomial factor is the falling product of $j$ factors starting at $b$, divid
 
 ## Expansion
 
-Follow the proof of Theorem 3A of Flajolet and Odlyzko, which reaches this form before it evaluates the moments $I_j(a)$. A good expansion gives separate pages for these steps:
+Follow the contour proof of Theorem 3A of Flajolet and Odlyzko before evaluating the Hankel moments. The [uniform binomial remainder](hankel-log-binomial-remainder.md) supplies the pointwise Taylor estimate on the central contour. The other steps are:
 
-- the contour: Cauchy's coefficient formula, deformed in the plane slit along $[1,\infty)$, where $M_{a,b}$ is holomorphic, onto the arc of the circle $|w|=(4+n^{-2})^{1/2}$ with $\operatorname{Re}w\le2$ together with the loop around $[1,2]$ at distance $1/n$; the arc contributes $O(2^{-n})$;
-- the rescaled integrand: under $w=1+t/n$ the loop becomes the loop around $[0,n]$ at distance $1$, along which $n^{-a}M_{a,b}(1+t/n)=\exp(-a\operatorname{Log}(-t))\,(\log n-\operatorname{Log}(-t))^b\,(1+t/n)^{-b}$ with principal powers;
-- the tail: on the part of that loop with $|t|\ge(\log n)^2$ the integrand carries a factor $O(\exp(-c(\log n)^2))$ for some $c>0$, which outweighs the remaining powers of $n$ and of $|\log n-\operatorname{Log}(-t)|$, for either sign of $\operatorname{Re}b$;
-- the central part, $|t|<(\log n)^2$: replacing $(1+t/n)^{-n-1-b}$ by $e^{-t}$ changes the integral by $O((\log n)^{\operatorname{Re}b}/n)$, and expanding $(1-\operatorname{Log}(-t)/\log n)^b$ to order $J$ leaves a remainder of order $|\operatorname{Log}(-t)/\log n|^{J+1}$, uniformly there, which integrates to $O((\log n)^{-J-1})$ against $|e^{-t}\exp(-a\operatorname{Log}(-t))|$;
-- the completion: extending the central part of the loop to $\mathcal H$ changes each moment integral by an exponentially small amount.
+- Deform the Cauchy coefficient contour in the slit plane $\mathbb C\setminus[1,\infty)$, where $M_{a,b}$ is holomorphic. Use the arc $|w|=(4+n^{-2})^{1/2}$ with $\operatorname{Re}w\le 2$, joined to the two sides of the slit from $2\pm i/n$ to $1\pm i/n$ and the left semicircle of radius $1/n$ about $1$. Bound the outer arc contribution by $O(2^{-n})$.
+- Under $w=1+t/n$, identify the rescaled path as the horizontal segments from $0\pm i$ to $n\pm i$ joined by the left unit semicircle. Justify the exact identity $n^{-a}M_{a,b}(1+t/n)=\exp(-a\operatorname{Log}(-t))(\log n-\operatorname{Log}(-t))^b(1+t/n)^{-b}$ with principal powers.
+- On the rescaled tail $|t|\ge (\log n)^2$, bound the kernel by $O(\exp(-c(\log n)^2))$ for some $c>0$ and show that this decay dominates the remaining powers of $n$ and of $|\log n-\operatorname{Log}(-t)|$, whether $\operatorname{Re}b$ is negative or nonnegative.
+- On $|t|<(\log n)^2$, bound the change in the rescaled integral from replacing $(1+t/n)^{-n-1-b}$ by $e^{-t}$ by $O((\log n)^{\operatorname{Re}b}/n)$. After factoring out $(\log n)^b$, integrate the pointwise binomial remainder against $|e^{-t}\exp(-a\operatorname{Log}(-t))|$ to obtain $O((\log n)^{-J-1})$.
+- Extend each central moment integral to the full contour $\mathcal H$ and bound the added ray integrals by an amount exponentially small in $(\log n)^2$.
 
 ## Depends on
 
@@ -34,11 +34,13 @@ Follow the proof of Theorem 3A of Flajolet and Odlyzko, which reaches this form 
 
 ## Proof depends on
 
+
 - [A function holomorphic on a closed disc is the sum of its Cauchy power series](../../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/differentiable-on-has-f-power-series-on-ball.md)
 - [Cauchy's theorem for a curve minus small circles](../../../../../Analysis/complex-analysis/cauchy-theory/residue-theorem/curve-integral-eq-sum-circle-integral.md)
 - [Change of variables in a complex line integral](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/curve-integral-map-eq-comp-mul-deriv.md)
 - [ML estimate for contour integrals](../../../../../Analysis/complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md)
 - [Integrability of $e^{-t} t^n$ on $(0, \infty)$](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponential-integral/integrable-on-exp-neg-mul-pow.md)
+- [Uniform binomial remainder for the scaled Hankel logarithm](hankel-log-binomial-remainder.md)
 
 ## Sources
 
