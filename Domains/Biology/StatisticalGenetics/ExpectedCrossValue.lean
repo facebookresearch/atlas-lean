@@ -113,10 +113,10 @@ entry of the column $J_i$: $\mathrm{gam}(L, J)_i = L_{i, J_i}$, that is $L_{i,0}
 and $L_{i,1}$ when $J_i = 1$.
 
 Source: Y. Han, J. N. Cameron, L. Wang and W. D. Beavis, *The predicted cross value for genetic
-introgression of multiple alleles*, Genetics 205 (2017) 1409–1423 (not read; unverified);
-[Ahadi, Balasundaram, Borrero and Chen, *Development and optimization of expected cross value for
-mate selection problems* (Definition 3, (10))][ahadi2024development], which numbers the loci and
-the columns from $1$. -/
+introgression of multiple alleles*, Genetics 205 (2017) 1409–1423 (Definition 0.1)
+(not read; unverified); [Ahadi, Balasundaram, Borrero and Chen, *Development and optimization of
+expected cross value for mate selection problems* (Definition 3, (10))][ahadi2024development],
+which numbers the loci and the columns from $1$. -/
 def gamete (L : GenotypeMatrix N) (J : Fin N → Fin 2) : Fin N → Fin 2 := fun i => L i (J i)
 
 @[simp]
@@ -230,10 +230,10 @@ column of the genotype matrix, and $J_i = 1$ from the second.
 
 Source: introduced here, for the inheritance distribution of Y. Han, J. N. Cameron, L. Wang and
 W. D. Beavis, *The predicted cross value for genetic introgression of multiple alleles*, Genetics
-205 (2017) 1409–1423 (not read; unverified), and of [Ahadi, Balasundaram, Borrero and Chen,
-*Development and optimization of expected cross value for mate selection problems*
-(Definition 2, (3), (4))][ahadi2024development], which is stated there for
-$r \in [0, 0.5]^{N-1}$ through the conditions $\Pr(J_1 = 0) = \alpha_0$,
+205 (2017) 1409–1423 (Definition 0.2, (1), (2)) (not read; unverified), which fixes
+$\alpha_0 = 1/2$, and of [Ahadi, Balasundaram, Borrero and Chen, *Development and optimization of
+expected cross value for mate selection problems* (Definition 2, (3), (4))][ahadi2024development],
+which is stated there for $r \in [0, 0.5]^{N-1}$ through the conditions $\Pr(J_1 = 0) = \alpha_0$,
 $\Pr(J_i = J_{i-1}) = 1 - r_{i-1}$ and $\Pr(J_i = 1 - J_{i-1}) = r_{i-1}$ for $i \ge 2$, with the
 loci numbered from $1$. -/
 noncomputable def inheritanceDist (r : Fin n → I) (α₀ : I) : PMF (Fin (n + 1) → Fin 2) :=
@@ -569,9 +569,10 @@ is the probability that every allele of $g^3$ is desirable: $g^3_i = 1$ for ever
 
 Source: introduced here, for the predicted cross value of Y. Han, J. N. Cameron, L. Wang and
 W. D. Beavis, *The predicted cross value for genetic introgression of multiple alleles*, Genetics
-205 (2017) 1409–1423 (not read; unverified), and of [Ahadi, Balasundaram, Borrero and Chen,
-*Development and optimization of expected cross value for mate selection problems* (Definition 5,
-(13))][ahadi2024development], which is stated there for $r \in [0, 0.5]^{N-1}$. -/
+205 (2017) 1409–1423 (Definition 0.6) (not read; unverified), for $\alpha_0 = 1/2$, and of
+[Ahadi, Balasundaram, Borrero and Chen, *Development and optimization of expected cross value for
+mate selection problems* (Definition 5, (13))][ahadi2024development], which is stated there for
+$r \in [0, 0.5]^{N-1}$. -/
 noncomputable def predictedCrossValue (L₁ L₂ : GenotypeMatrix (n + 1)) (r : Fin n → I)
     (α₀ : I) : ℝ :=
   (Measure.pi fun _ : Fin 3 => (inheritanceDist r α₀).toMeasure).real
