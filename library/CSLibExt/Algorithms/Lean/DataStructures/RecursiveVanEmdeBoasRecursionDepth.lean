@@ -298,17 +298,20 @@ Sources:
   deletion)][demaine2015lecture4veb]
 - [E. D. Demaine, *Lecture 11: Integer 1*, 6.851 scribe notes by S. Fingeret, S. Rao and
   P. Christiano (Section 11.3, p. 102: the problem, with insertion, deletion and successor
-  queries; Section 11.4 and Theorem 33, pp. 103–104: the same structure, a single recursive call
-  per operation, $T(u) \le T(\sqrt u) + O(1)$ and the bound $O(\log \log u)$ for successor,
-  insertion and deletion; Theorem 33 also names predecessor, which is not stated
-  here)][demaine2012advancedds]
+  queries; Section 11.4 and Theorem 33, pp. 103–104: the same structure, the recurrence
+  $T(u) \le T(\sqrt u) + O(1)$ with one non-constant recursive call per operation, an insertion
+  into an empty cluster and a deletion that empties a cluster taking constant time, and the bound
+  $O(\log \log u)$ for successor, insertion and deletion; Theorem 33 also names predecessor,
+  which is not stated here)][demaine2012advancedds]
 - [T. H. Cormen, C. E. Leiserson, R. L. Rivest and C. Stein, *Introduction to Algorithms*,
   3rd edition (Section 20.3: van Emde Boas trees) (not read; unverified)][cormen2009clrs3]
 
-Demaine's Lecture 4, INSERT lines 8–10 and DELETE lines 7–9, makes two calls, one of them of
-constant cost; the bound of one counted invocation per level, counting trivial invocations, and
-the exact bound $d + 1$ on the number of invocations are derived here for the local-update rules
-of `Runs`. The sources keep the minimum as a stored field; the cached-minimum clause is derived
+In both sources an insertion or a deletion can make a second, constant-time call into a cluster
+(Lecture 4, INSERT lines 8–10 and DELETE lines 7–9; 6.851 scribe notes, pp. 103–104). The bound
+of one counted invocation per level, counting trivial invocations, is the contract of the
+local-update rules of `Runs`, and the explicit upper bound $d + 1$ on the number of invocations
+is derived here; the statement bounds the number of invocations and does not give its exact
+value. The sources keep the minimum as a stored field; the cached-minimum clause is derived
 here. -/
 theorem vanEmdeBoasRecursionDepth (d : Nat) :
     Nat.log 2 (Nat.log 2 (universeSize d)) = d ∧
