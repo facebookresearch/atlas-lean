@@ -461,7 +461,7 @@ private theorem dfbQ_injective (A B : Finset ℕ) (hAB : Disjoint A B) :
     exact (Finset.disjoint_left.mp hAB haA) hbB
 
 -- N12b
-private theorem dfb_wanted_cyl_eq (A B : Finset ℕ) (_hAB : Disjoint A B) :
+private theorem dfb_wanted_cyl_eq (A B : Finset ℕ) :
     {ω : ℕ → Bool | (∀ i ∈ A, ω i = true) ∧ (∀ i ∈ B, ω i = false)} =
     dfbCyl (dfbQ A B) (dfbPattern A.card B.card) := by
   ext ω
@@ -626,7 +626,7 @@ theorem deFinetti_binary
     (fun N : ℕ => MeasureTheory.ProbabilityMeasure.map μ (dfbFreq N))
   refine ⟨ν, fun A B hAB => ?_⟩
   have hqinj : Function.Injective (dfbQ A B) := dfbQ_injective A B hAB
-  have hset := dfb_wanted_cyl_eq A B hAB
+  have hset := dfb_wanted_cyl_eq A B
   have hΦcont : Continuous (fun ν' : ProbabilityMeasure (Set.Icc (0 : ℝ) 1) =>
       MeasureTheory.integral (ν' : Measure (Set.Icc (0 : ℝ) 1))
         (fun p : Set.Icc (0 : ℝ) 1 => dfbMoment A.card B.card p)) :=

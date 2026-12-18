@@ -89,7 +89,7 @@ theorem period_relation_from_cusp {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1) (A Ad N
 
 /- Knowing the Russell equation on a positive interval of the inverse branch suffices on the
 whole canonical real branch; no continuation of a chosen algebraic root is needed. -/
-theorem transfer_inverse_cusp_equation {P : ℝ → ℝ → ℝ} {b : ℝ} (hb : 0 < b) (hb1 : b ≤ 1)
+theorem transfer_inverse_cusp_equation {P : ℝ → ℝ → ℝ} {b : ℝ} (hb : 0 < b)
     (hP : ∀ z : ℝ × ℝ, AnalyticAt ℝ (fun w : ℝ × ℝ => P w.1 w.2) z)
     (A : ℝ → ℝ) (ha : ∀ x ∈ Ioo (0:ℝ) b, A x ∈ Ioo 0 1)
     (hen : ∀ x ∈ Ioo (0:ℝ) b, degree29Map (A x) = x)
@@ -104,7 +104,6 @@ theorem transfer_inverse_cusp_equation {P : ℝ → ℝ → ℝ} {b : ℝ} (hb :
   apply continue_modular_equation hx₀ hP
   filter_upwards [germ,isOpen_Ioo.mem_nhds hx₀] with x hg hx
   let y := degree29Map x
-  have hy : y ∈ Ioo (0:ℝ) 1 := ⟨hg.1,hg.2.trans_le hb1⟩
   have hA : A y = x := by
     apply ratio_strictAnti.injOn (ha y hg) hx
     have h1 := (degree29Map_spec (ha y hg)).2

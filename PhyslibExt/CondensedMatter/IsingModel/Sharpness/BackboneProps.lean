@@ -184,11 +184,13 @@ lemma isBackbonePath_currentConnected {n : Current V} {a b : V}
     (p : IsBackbonePath G n a b) : CurrentConnected G n a b :=
   IsBackbonePath.currentConnected G p
 
+omit [DecidableEq V] [DecidableRel G.Adj] in
 lemma backbone_currentConnected (n : Current V) (a b : V)
     [LinearOrder (IsBackbonePath G n a b)]
     (h : Nonempty (IsBackbonePath G n a b)) :
-    CurrentConnected G n a b :=
-  isBackbonePath_currentConnected G (backbone G n a b h)
+    CurrentConnected G n a b := by
+  classical
+  exact isBackbonePath_currentConnected G (backbone G n a b h)
 
 lemma backbone_edge_odd (n : Current V) (a b : V)
     [LinearOrder (IsBackbonePath G n a b)]

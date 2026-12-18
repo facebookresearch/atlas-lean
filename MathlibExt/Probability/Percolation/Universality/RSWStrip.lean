@@ -56,17 +56,23 @@ open StatMech.Lattice
 open StatMech.RSW.Box
 open StatMech.RSW.Strip
 
+/-- For a probability measure and measurable `A`, `B`, the bound `μ(Aᶜ) μ(Bᶜ) ≤ μ(Aᶜ ∩ Bᶜ)`
+implies `(1 - μ(A)) (1 - μ(B)) ≤ 1 - μ(A ∪ B)`. -/
+private theorem one_sub_mul_one_sub_le_of_compl {E : Type*} {μ : Measure (ConfigSpace E)}
+    [IsProbabilityMeasure μ] {A B : Set (ConfigSpace E)}
+    (hAm : MeasurableSet A) (hBm : MeasurableSet B)
+    (h : μ.real Aᶜ * μ.real Bᶜ ≤ μ.real (Aᶜ ∩ Bᶜ)) :
+    (1 - μ.real A) * (1 - μ.real B) ≤ 1 - μ.real (A ∪ B) := by
+  rwa [probReal_compl_eq_one_sub hAm, probReal_compl_eq_one_sub hBm, ← Set.compl_union,
+    probReal_compl_eq_one_sub (hAm.union hBm)] at h
+
 theorem PositivelyAssociated.decreasing {E : Type*} (μ : Measure (ConfigSpace E))
     [IsProbabilityMeasure μ] (hpa : PositivelyAssociated μ)
     {A B : Set (ConfigSpace E)} (hA : IsDecreasing A) (hB : IsDecreasing B)
     (hAm : MeasurableSet A) (hBm : MeasurableSet B) :
     μ.real A * μ.real B ≤ μ.real (A ∩ B) := by
-  have hfkg := hpa.probability Aᶜ Bᶜ hAm.compl hBm.compl hA.compl hB.compl
-  have hca : μ.real Aᶜ = 1 - μ.real A := by rw [measureReal_compl hAm, probReal_univ]
-  have hcb : μ.real Bᶜ = 1 - μ.real B := by rw [measureReal_compl hBm, probReal_univ]
-  have hcum : μ.real (Aᶜ ∩ Bᶜ) = 1 - μ.real (A ∪ B) := by
-    rw [← Set.compl_union, measureReal_compl (hAm.union hBm), probReal_univ]
-  rw [hca, hcb, hcum] at hfkg
+  have hfkg := one_sub_mul_one_sub_le_of_compl hAm hBm
+    (hpa.probability Aᶜ Bᶜ hAm.compl hBm.compl hA.compl hB.compl)
   have hie : μ.real (A ∪ B) + μ.real (A ∩ B) = μ.real A + μ.real B :=
     measureReal_union_add_inter hBm
   nlinarith [hfkg, hie]
@@ -75,14 +81,9 @@ theorem complUnion_fkg_bound {E : Type*} (μ : Measure (ConfigSpace E))
     [IsProbabilityMeasure μ] (hpa : PositivelyAssociated μ)
     {A B : Set (ConfigSpace E)} (hA : IsIncreasing A) (hB : IsIncreasing B)
     (hAm : MeasurableSet A) (hBm : MeasurableSet B) :
-    (1 - μ.real A) * (1 - μ.real B) ≤ 1 - μ.real (A ∪ B) := by
-  have hdec := hpa.decreasing μ hA.compl hB.compl hAm.compl hBm.compl
-  have hca : μ.real Aᶜ = 1 - μ.real A := by rw [measureReal_compl hAm, probReal_univ]
-  have hcb : μ.real Bᶜ = 1 - μ.real B := by rw [measureReal_compl hBm, probReal_univ]
-  have hcum : μ.real (Aᶜ ∩ Bᶜ) = 1 - μ.real (A ∪ B) := by
-    rw [← Set.compl_union, measureReal_compl (hAm.union hBm), probReal_univ]
-  rw [hca, hcb, hcum] at hdec
-  exact hdec
+    (1 - μ.real A) * (1 - μ.real B) ≤ 1 - μ.real (A ∪ B) :=
+  one_sub_mul_one_sub_le_of_compl hAm hBm
+    (hpa.decreasing μ hA.compl hB.compl hAm.compl hBm.compl)
 
 theorem sqrt_trick_max_real {a b s : ℝ} (ha1 : a ≤ 1) (hb1 : b ≤ 1)
     (h : (1 - a) * (1 - b) ≤ 1 - s) :
@@ -174,6 +175,22 @@ theorem hvHalf_glue_subset {a m m' b c d : ℤ} (ham : a ≤ m) (hmm' : m ≤ m'
   rintro ω ⟨⟨⟨xL, hc1⟩, hcV⟩, ⟨yR, hc2⟩⟩
   exact hv_glue ham hm'b xL.2 hpO hpL hc1 hqO hcV yR.2 hqR hc2
 
+/-- The Harris–FKG inequality for three events: for a positively associated probability measure
+and measurable increasing `A`, `B`, `C` with `A ∩ B ∩ C ⊆ D`, `μ(A) μ(B) μ(C) ≤ μ(D)`. -/
+private theorem PositivelyAssociated.mul_mul_le_of_inter_subset {E : Type*}
+    {μ : Measure (ConfigSpace E)}
+    [IsProbabilityMeasure μ] (hpa : PositivelyAssociated μ) {A B C D : Set (ConfigSpace E)}
+    (hAm : MeasurableSet A) (hBm : MeasurableSet B) (hCm : MeasurableSet C)
+    (hA : IsIncreasing A) (hB : IsIncreasing B) (hC : IsIncreasing C) (hsub : A ∩ B ∩ C ⊆ D) :
+    μ.real A * μ.real B * μ.real C ≤ μ.real D := by
+  have h := measureReal_chain_ge_prod μ hpa (Finset.univ : Finset (Fin 3)) (A := ![A, B, C])
+    (fun i => by fin_cases i <;> assumption) (fun i => by fin_cases i <;> assumption)
+    (fun ω hω => by
+      have hω := Set.mem_iInter₂.mp hω
+      exact hsub ⟨⟨hω 0 (Finset.mem_univ _), hω 1 (Finset.mem_univ _)⟩,
+        hω 2 (Finset.mem_univ _)⟩)
+  rwa [Fin.prod_univ_three] at h
+
 theorem rsw_strip_glue (μ : Measure (ConfigSpace (Sym2 (Site 2))))
     [IsProbabilityMeasure μ] (hpa : PositivelyAssociated μ)
     {a m m' b c d : ℤ} (ham : a ≤ m) (hmm' : m ≤ m') (hm'b : m' ≤ b)
@@ -182,27 +199,15 @@ theorem rsw_strip_glue (μ : Measure (ConfigSpace (Sym2 (Site 2))))
     μ.real (leftHalfCrossingEvent a m' c d p hpL)
         * μ.real (overlapConnectionEvent m m' c d p q hpO hqO)
         * μ.real (rightHalfCrossingEvent m b c d q hqR)
-      ≤ μ.real (horizontalCrossingEvent a b c d) := by
-  set A := leftHalfCrossingEvent a m' c d p hpL
-  set B := overlapConnectionEvent m m' c d p q hpO hqO
-  set C := rightHalfCrossingEvent m b c d q hqR
-  have hA : IsIncreasing A := leftHalfCrossingEvent_isIncreasing a m' c d p hpL
-  have hB : IsIncreasing B := overlapConnectionEvent_isIncreasing m m' c d p q hpO hqO
-  have hC : IsIncreasing C := rightHalfCrossingEvent_isIncreasing m b c d q hqR
-  have hAm : MeasurableSet A := measurableSet_leftHalfCrossingEvent a m' c d p hpL
-  have hBm : MeasurableSet B := measurableSet_overlapConnectionEvent m m' c d p q hpO hqO
-  have hCm : MeasurableSet C := measurableSet_rightHalfCrossingEvent m b c d q hqR
-  have hsub : A ∩ B ∩ C ⊆ horizontalCrossingEvent a b c d :=
-    hvHalf_glue_subset ham hmm' hm'b hpO hqO hpL hqR
-  have h1 : μ.real A * μ.real B ≤ μ.real (A ∩ B) :=
-    hpa.probability A B hAm hBm hA hB
-  have h2 : μ.real (A ∩ B) * μ.real C ≤ μ.real (A ∩ B ∩ C) :=
-    hpa.probability (A ∩ B) C (hAm.inter hBm) hCm (hA.inter hB) hC
-  have hnn : (0 : ℝ) ≤ μ.real C := measureReal_nonneg
-  calc μ.real A * μ.real B * μ.real C
-      ≤ μ.real (A ∩ B) * μ.real C := mul_le_mul_of_nonneg_right h1 hnn
-    _ ≤ μ.real (A ∩ B ∩ C) := h2
-    _ ≤ μ.real (horizontalCrossingEvent a b c d) := measureReal_mono hsub
+      ≤ μ.real (horizontalCrossingEvent a b c d) :=
+  hpa.mul_mul_le_of_inter_subset
+    (measurableSet_leftHalfCrossingEvent a m' c d p hpL)
+    (measurableSet_overlapConnectionEvent m m' c d p q hpO hqO)
+    (measurableSet_rightHalfCrossingEvent m b c d q hqR)
+    (leftHalfCrossingEvent_isIncreasing a m' c d p hpL)
+    (overlapConnectionEvent_isIncreasing m m' c d p q hpO hqO)
+    (rightHalfCrossingEvent_isIncreasing m b c d q hqR)
+    (hvHalf_glue_subset ham hmm' hm'b hpO hqO hpL hqR)
 
 /-- For the configuration `ω`: horizontal crossings of `[a, m'] × [c, d]` and of `[m, b] × [c, d]`
 together with a vertical crossing of the overlap `[m, m'] × [c, d]` imply a horizontal crossing
@@ -219,27 +224,15 @@ theorem rsw_strip_glue_of_intersection (μ : Measure (ConfigSpace (Sym2 (Site 2)
         * μ.real (verticalCrossingEvent m m' c d)
         * μ.real (horizontalCrossingEvent m b c d)
       ≤ μ.real (horizontalCrossingEvent a b c d) := by
-  set A := horizontalCrossingEvent a m' c d
-  set B := verticalCrossingEvent m m' c d
-  set C := horizontalCrossingEvent m b c d
-  have hA : IsIncreasing A := horizontalCrossingEvent_isIncreasing a m' c d
-  have hB : IsIncreasing B := verticalCrossingEvent_isIncreasing m m' c d
-  have hC : IsIncreasing C := horizontalCrossingEvent_isIncreasing m b c d
-  have hAm : MeasurableSet A := measurableSet_horizontalCrossingEvent a m' c d
-  have hBm : MeasurableSet B := measurableSet_verticalCrossingEvent m m' c d
-  have hCm : MeasurableSet C := measurableSet_horizontalCrossingEvent m b c d
-  have hsub : A ∩ B ∩ C ⊆ horizontalCrossingEvent a b c d := by
-    rintro ω ⟨⟨hAω, hBω⟩, hCω⟩
-    exact hint ω hAω hBω hCω
-  have h1 : μ.real A * μ.real B ≤ μ.real (A ∩ B) :=
-    hpa.probability A B hAm hBm hA hB
-  have h2 : μ.real (A ∩ B) * μ.real C ≤ μ.real (A ∩ B ∩ C) :=
-    hpa.probability (A ∩ B) C (hAm.inter hBm) hCm (hA.inter hB) hC
-  have hnn : (0 : ℝ) ≤ μ.real C := measureReal_nonneg
-  calc μ.real A * μ.real B * μ.real C
-      ≤ μ.real (A ∩ B) * μ.real C := mul_le_mul_of_nonneg_right h1 hnn
-    _ ≤ μ.real (A ∩ B ∩ C) := h2
-    _ ≤ μ.real (horizontalCrossingEvent a b c d) := measureReal_mono hsub
+  refine hpa.mul_mul_le_of_inter_subset
+    (measurableSet_horizontalCrossingEvent a m' c d)
+    (measurableSet_verticalCrossingEvent m m' c d)
+    (measurableSet_horizontalCrossingEvent m b c d)
+    (horizontalCrossingEvent_isIncreasing a m' c d)
+    (verticalCrossingEvent_isIncreasing m m' c d)
+    (horizontalCrossingEvent_isIncreasing m b c d) ?_
+  rintro ω ⟨⟨hAω, hBω⟩, hCω⟩
+  exact hint ω hAω hBω hCω
 
 end Universality
 

@@ -104,10 +104,10 @@ public theorem cacheCorrect_delete {α : Type u} [LinearOrder α] {key : α}
         rw [hDelete]
         exact cacheCorrect_merge hLeft hRight
 
-/--
-Erasing the caches of a merge gives `BinarySearchTree.join` of the erased trees,
-for any two trees, with no ordering, separation, or cache hypothesis.
--/
+/-- **Forgetting sizes commutes with merging.**
+For any two order-statistic trees, with no ordering, separation or cache hypothesis,
+forgetting the cached sizes of their merge gives the ordinary binary-search-tree join of the
+two trees with their sizes forgotten. -/
 public theorem erase_merge {α : Type u} (left right : Tree α) :
     erase (merge left right) = BinarySearchTree.join (erase left) (erase right) := by
   induction left generalizing right with
@@ -115,10 +115,11 @@ public theorem erase_merge {α : Type u} (left right : Tree α) :
   | node entry subLeft subRight _ihLeft ihRight =>
     simp [merge, BinarySearchTree.join, erase, erase_node, ihRight]
 
-/--
-Erasing after deletion agrees with deletion in the underlying binary search tree,
-for every tree, ordered or not and with correct caches or not.
--/
+/-- **Forgetting sizes commutes with deletion.**
+For linearly ordered keys and every order-statistic tree, whether ordered or not and with correct
+cached sizes or not, deleting a key and then forgetting the cached subtree sizes gives the same
+binary tree as forgetting the sizes first and then deleting the key by ordinary binary-search-tree
+deletion. -/
 public theorem erase_delete {α : Type u} [LinearOrder α] (key : α) (tree : Tree α) :
     erase (delete key tree) = BinarySearchTree.delete key (erase tree) := by
   induction tree with

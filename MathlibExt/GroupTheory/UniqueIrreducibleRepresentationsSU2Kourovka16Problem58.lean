@@ -88,7 +88,7 @@ private abbrev SU := specialUnitaryGroup (Fin 2) ℂ
 
 /-- Extend an automorphism of the coefficient ring by fixing a transcendence basis
 and then extending to the algebraic closure. -/
-private theorem exists_ringEquiv_extending (R : Type) [CommRing R] [Nontrivial R]
+private theorem exists_ringEquiv_extending (R : Type) [CommRing R]
     [Algebra R ℂ] [FaithfulSMul R ℂ] (τ : R ≃+* R) :
     ∃ σ : ℂ ≃+* ℂ, ∀ r : R, σ (algebraMap R ℂ r) = algebraMap R ℂ (τ r) := by
   obtain ⟨s, hs⟩ := exists_isTranscendenceBasis R ℂ

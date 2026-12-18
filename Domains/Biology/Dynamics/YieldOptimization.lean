@@ -211,72 +211,58 @@ private theorem yield_mem_obj {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : 
   obtain ⟨x, hx, rfl⟩ := hv
   exact ⟨_, fwd_mem A b d x hx, fwd_obj c d x⟩
 
+/-- If every yield of a positive flux is at most `B` and positive fluxes exist, then every
+Charnes–Cooper objective value `c ⬝ᵥ p.1` with `p` feasible is at most `B`: for `p.2 > 0` it is
+the yield of `p.2⁻¹ • p.1`, and for `p.2 = 0` it is a limit of yields along a feasible ray. -/
+private theorem obj_le_of_yield_le {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
+    (c d : Fin n → ℝ) (hPpos : (positiveFluxes A b d).Nonempty) (B : ℝ)
+    (hB : ∀ x ∈ positiveFluxes A b d, fluxYield c d x ≤ B) (p : (Fin n → ℝ) × ℝ)
+    (hp : p ∈ transformedFluxes A b d) :
+    c ⬝ᵥ p.1 ≤ B := by
+  obtain ⟨y, t⟩ := p
+  by_cases ht : 0 < t
+  · have hle := hB _ (inv_mem A b d (y, t) hp ht)
+    rwa [inv_obj c d (y, t) hp.2.1 ht] at hle
+  · have ht0 : t = 0 := le_antisymm (le_of_not_gt ht) hp.2.2
+    subst ht0
+    have hdot : d ⬝ᵥ y = 1 := (zero_mem_parts A b d y hp).2
+    obtain ⟨x₀, hx₀⟩ := hPpos
+    refine le_of_tendsto (ray_yield_tendsto c d y x₀ hdot hx₀.2) ?_
+    filter_upwards [eventually_ge_atTop 0] with a ha
+    exact hB _ (ray_mem_pos A b d y x₀ a hp hx₀ ha)
+
 private theorem obj_le_of_mem {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
     (c d : Fin n → ℝ) (B : ℝ) (hB : B ∈ upperBounds (fluxYield c d '' positiveFluxes A b d))
     (hPpos : (positiveFluxes A b d).Nonempty) (v : ℝ)
     (hv : v ∈ (fun p : (Fin n → ℝ) × ℝ => c ⬝ᵥ p.1) '' transformedFluxes A b d) :
     v ≤ B := by
-  obtain ⟨⟨y, t⟩, h, rfl⟩ := hv
-  by_cases ht : 0 < t
-  · have hmem : fluxYield c d (t⁻¹ • y) ∈ fluxYield c d '' positiveFluxes A b d :=
-      ⟨_, inv_mem A b d (y, t) h ht, rfl⟩
-    have hle := (mem_upperBounds.mp hB) _ hmem
-    have heq := inv_obj c d (y, t) h.2.1 ht
-    rwa [heq] at hle
-  · have ht0 : t = 0 := le_antisymm (le_of_not_gt ht) h.2.2
-    subst ht0
-    have hdot : d ⬝ᵥ y = 1 := (zero_mem_parts A b d y h).2
-    obtain ⟨x₀, hx₀⟩ := hPpos
-    refine le_of_tendsto (ray_yield_tendsto c d y x₀ hdot hx₀.2) ?_
-    filter_upwards [eventually_ge_atTop 0] with a ha
-    exact (mem_upperBounds.mp hB) _ ⟨_, ray_mem_pos A b d y x₀ a h hx₀ ha, rfl⟩
+  obtain ⟨p, hp, rfl⟩ := hv
+  exact obj_le_of_yield_le A b c d hPpos B
+    (fun x hx => (mem_upperBounds.mp hB) _ ⟨x, hx, rfl⟩) p hp
 
 private theorem obj_coe_le_sSup {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (b : Fin m → ℝ)
     (c d : Fin n → ℝ) (hPpos : (positiveFluxes A b d).Nonempty) (v : ℝ)
     (hv : v ∈ (fun p : (Fin n → ℝ) × ℝ => c ⬝ᵥ p.1) '' transformedFluxes A b d) :
     (v : EReal)
       ≤ sSup ((fun r : ℝ => (r : EReal)) '' fluxYield c d '' positiveFluxes A b d) := by
-  obtain ⟨⟨y, t⟩, h, rfl⟩ := hv
-  by_cases ht : 0 < t
-  · have hmem : fluxYield c d (t⁻¹ • y) ∈ fluxYield c d '' positiveFluxes A b d :=
-      ⟨_, inv_mem A b d (y, t) h ht, rfl⟩
-    have heq := inv_obj c d (y, t) h.2.1 ht
-    have hle : ((fluxYield c d (t⁻¹ • y) : ℝ) : EReal)
-        ≤ sSup ((fun r : ℝ => (r : EReal)) '' fluxYield c d '' positiveFluxes A b d) :=
-      le_sSup ⟨_, hmem, rfl⟩
-    rwa [heq] at hle
-  · have ht0 : t = 0 := le_antisymm (le_of_not_gt ht) h.2.2
-    subst ht0
-    have hdot : d ⬝ᵥ y = 1 := (zero_mem_parts A b d y h).2
-    obtain ⟨x₀, hx₀⟩ := hPpos
-    have hE1 : ((fun r : ℝ => (r : EReal)) '' fluxYield c d '' positiveFluxes A b d).Nonempty :=
-      ⟨_, _, ⟨x₀, hx₀, rfl⟩, rfl⟩
-    have hle : ∀ a : ℝ, 0 ≤ a →
-        ((fluxYield c d (x₀ + a • y) : ℝ) : EReal)
-          ≤ sSup ((fun r : ℝ => (r : EReal)) '' fluxYield c d '' positiveFluxes A b d) := by
-      intro a ha
-      exact le_sSup ⟨_, ⟨_, ray_mem_pos A b d y x₀ a h hx₀ ha, rfl⟩, rfl⟩
-    by_cases htop :
-      sSup ((fun r : ℝ => (r : EReal)) '' fluxYield c d '' positiveFluxes A b d) = ⊤
-    · rw [htop]
-      exact le_top
-    · by_cases hbot :
-        sSup ((fun r : ℝ => (r : EReal)) '' fluxYield c d '' positiveFluxes A b d) = ⊥
-      · obtain ⟨e, he⟩ := hE1
-        have hle' : e ≤ sSup
-            ((fun r : ℝ => (r : EReal)) '' fluxYield c d '' positiveFluxes A b d) :=
-          le_sSup he
-        rw [hbot] at hle'
-        obtain ⟨r, -, rfl⟩ := he
-        change ((r : ℝ) : EReal) ≤ ⊥ at hle'
-        exact absurd hle' (not_le.mpr (EReal.bot_lt_coe r))
-      · have hcoe := EReal.coe_toReal htop hbot
-        rw [← hcoe, EReal.coe_le_coe_iff]
-        refine le_of_tendsto (ray_yield_tendsto c d y x₀ hdot hx₀.2) ?_
-        filter_upwards [eventually_ge_atTop 0] with a ha
-        have hh := hle a ha
-        rw [← hcoe] at hh
-        exact EReal.coe_le_coe_iff.mp hh
+  obtain ⟨p, hp, rfl⟩ := hv
+  set s := sSup ((fun r : ℝ => (r : EReal)) '' fluxYield c d '' positiveFluxes A b d)
+  have hle : ∀ x ∈ positiveFluxes A b d, ((fluxYield c d x : ℝ) : EReal) ≤ s :=
+    fun x hx => le_sSup ⟨_, ⟨x, hx, rfl⟩, rfl⟩
+  by_cases htop : s = ⊤
+  · rw [htop]
+    exact le_top
+  · by_cases hbot : s = ⊥
+    · obtain ⟨x₀, hx₀⟩ := hPpos
+      have hle' := hle x₀ hx₀
+      rw [hbot] at hle'
+      exact absurd hle' (not_le.mpr (EReal.bot_lt_coe _))
+    · have hcoe : (s.toReal : EReal) = s := EReal.coe_toReal htop hbot
+      rw [← hcoe, EReal.coe_le_coe_iff]
+      refine obj_le_of_yield_le A b c d hPpos s.toReal (fun x hx => ?_) p hp
+      have hh := hle x hx
+      rw [← hcoe] at hh
+      exact EReal.coe_le_coe_iff.mp hh
 
 /-- Yield maximization over a nonempty flux polyhedron is equivalent to the Charnes–Cooper
 linear program: feasibility, unboundedness above and supremal objective values agree.

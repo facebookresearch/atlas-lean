@@ -111,8 +111,8 @@ public theorem spectralNorm_le_one_iff_exists_integralClosure
     [NontriviallyNormedField K] [Field L]
     [Algebra A K] [Algebra K L] [Algebra A L] [IsScalarTower A K L]
     [IsUltrametricDist K] [CompleteSpace K] [FiniteDimensional K L]
-    [CommRing B] [IsDomain B] [Algebra A B] [Algebra B L]
-    [IsScalarTower A B L] [IsIntegralClosure B A L]
+    [CommRing B] [Algebra B L]
+    [IsIntegralClosure B A L]
     (hA : ∀ y : K, ‖y‖ ≤ 1 ↔ IsIntegral A y) (x : L) :
     spectralNorm K L x ≤ 1 ↔ ∃ b : B, algebraMap B L b = x := by
   rw [spectralNorm_le_one_iff_isIntegral hA x]

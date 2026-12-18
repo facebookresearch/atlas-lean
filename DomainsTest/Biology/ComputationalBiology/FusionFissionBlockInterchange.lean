@@ -74,7 +74,7 @@ theorem isScenario_srcSteps : IsScenario srcα srcSteps srcI := by
     ⟨0, 8, by decide, by decide, rfl⟩ (.cons ⟨0, 5, by decide, by decide, rfl⟩ (.cons
     ⟨11, 3, by decide, by decide, by decide⟩ (.nil _))))))
 
-example : distance srcα srcI ≤ 6 := distance_le_length isScenario_srcSteps
+example : distance srcα srcI ≤ 6 := Nat.sInf_le ⟨_, isScenario_srcSteps, rfl⟩
 
 -- The algorithm finds two fusions, one block-interchange and three fissions, so the distance is
 -- `6`, as in the source, where `n = 12`, `f(I α⁻¹) = 5`, `χ(α) = 3`, `χ(I) = 4` and `ω = 1`.

@@ -132,6 +132,7 @@ private theorem charpoly_transpose (f : V →ₗ[K] V) :
   rw [← LinearMap.charpoly_toMatrix (Module.Dual.transpose (R := K) f) b.dualBasis,
     LinearMap.toMatrix_transpose, Matrix.charpoly_transpose, LinearMap.charpoly_toMatrix]
 
+omit [FiniteDimensional K V] in
 private theorem transpose_id :
     Module.Dual.transpose (R := K) (LinearMap.id : V →ₗ[K] V) = LinearMap.id := by
   ext f v

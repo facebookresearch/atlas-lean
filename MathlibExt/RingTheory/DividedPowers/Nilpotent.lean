@@ -51,14 +51,9 @@ def dpowIdeal (n : ℕ) : Ideal A :=
 def IsPDNilpotent : Prop :=
   ∃ n, hI.dpowIdeal n = ⊥
 
-theorem prod_dpow_mem_dpowIdeal {n k : ℕ} {x : Fin k → A} {m : Fin k → ℕ} (hx : ∀ j, x j ∈ I)
-    (hm : n ≤ ∑ j, m j) : ∏ j, hI.dpow (m j) (x j) ∈ hI.dpowIdeal n :=
-  Ideal.subset_span ⟨k, x, m, hx, hm, rfl⟩
-
 /-- `γ_n(x) ∈ I^[n]` for every `x ∈ I`. -/
-theorem dpow_mem_dpowIdeal (n : ℕ) {x : A} (hx : x ∈ I) : hI.dpow n x ∈ hI.dpowIdeal n := by
-  simpa using hI.prod_dpow_mem_dpowIdeal (n := n) (x := fun _ : Fin 1 ↦ x)
-    (m := fun _ ↦ n) (fun _ ↦ hx) (by simp)
+theorem dpow_mem_dpowIdeal (n : ℕ) {x : A} (hx : x ∈ I) : hI.dpow n x ∈ hI.dpowIdeal n :=
+  Ideal.subset_span ⟨1, fun _ ↦ x, fun _ ↦ n, fun _ ↦ hx, by simp, by simp⟩
 
 /-- The divided-power ideals decrease. -/
 theorem dpowIdeal_antitone : Antitone hI.dpowIdeal := by
@@ -73,11 +68,16 @@ theorem mul_mem_dpowIdeal_succ {n : ℕ} {a b : A} (ha : a ∈ hI.dpowIdeal n) (
   induction ha using Submodule.span_induction with
   | mem a h =>
     obtain ⟨k, x, m, hx, hm, rfl⟩ := h
-    have hmem := hI.prod_dpow_mem_dpowIdeal (n := n + 1) (x := Fin.snoc x b)
-      (m := Fin.snoc m 1) (fun j ↦ by
-        rcases j.eq_castSucc_or_eq_last with ⟨j, rfl⟩ | rfl
+    have hmem : ∏ j : Fin (k + 1),
+        hI.dpow (Fin.snoc (α := fun _ ↦ ℕ) m 1 j) (Fin.snoc (α := fun _ ↦ A) x b j) ∈
+        hI.dpowIdeal (n + 1) := by
+      refine Ideal.subset_span
+        ⟨k + 1, Fin.snoc (α := fun _ ↦ A) x b, Fin.snoc (α := fun _ ↦ ℕ) m 1,
+          fun j ↦ ?_, ?_, rfl⟩
+      · rcases j.eq_castSucc_or_eq_last with ⟨j, rfl⟩ | rfl
         · simpa using hx j
-        · simpa using hb) (by simpa [Fin.sum_univ_castSucc] using hm)
+        · simpa using hb
+      · simpa [Fin.sum_univ_castSucc] using hm
     simpa [Fin.prod_univ_castSucc, hI.dpow_one hb] using hmem
   | zero => simp
   | add a c _ _ ha hc => simpa [add_mul] using Ideal.add_mem _ ha hc
@@ -88,8 +88,7 @@ theorem pow_le_dpowIdeal (n : ℕ) : I ^ n ≤ hI.dpowIdeal n := by
   induction n with
   | zero =>
     rw [pow_zero, Ideal.one_eq_top, top_le_iff, Ideal.eq_top_iff_one]
-    simpa using hI.prod_dpow_mem_dpowIdeal (n := 0) (x := Fin.elim0) (m := Fin.elim0)
-      (fun j ↦ j.elim0) le_rfl
+    exact Ideal.subset_span ⟨0, Fin.elim0, Fin.elim0, fun j ↦ j.elim0, le_rfl, by simp⟩
   | succ n ih =>
     rw [pow_succ]
     exact Ideal.mul_le.mpr fun a ha b hb ↦ hI.mul_mem_dpowIdeal_succ (ih ha) hb
