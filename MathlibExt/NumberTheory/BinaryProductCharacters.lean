@@ -38,7 +38,8 @@ infinite, whereas the abstract additive characters into the same field are uncou
 
 Source: Brian Conrad, Math 249B, *Profinite group cohomology*, Example 2.5, p. 3
 (with the trivial-action cohomological interpretation in Example 3.5, p. 6),
-<https://math.stanford.edu/~conrad/249BW09Page/handouts/profcohom.pdf>. -/
+<https://math.stanford.edu/~conrad/249BW09Page/handouts/profcohom.pdf>. The source states
+countability of the continuous characters; their infinitude is derived here. -/
 public theorem binary_product_characters :
     let G := ℕ → ZMod 2
     let C := {f : G →+ ZMod 2 // Continuous f}
