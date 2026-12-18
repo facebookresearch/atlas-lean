@@ -535,7 +535,8 @@ example : decompose (fun _ _ => ![0]) (1 : Matrix (Fin 1) (Fin 1) ℝ) (fun _ _ 
 noncomputable def signRoutine : (Fin 1 → Fin 1 → Fin 1 → ℝ) → Fin 1 → Fin 1 → ℝ :=
   fun G _ _ => if 0 ≤ G 0 0 0 then 1 else -1
 
-example : IsRobustDecomposer signRoutine (1 / 2) 0 := by
+/-- The sign routine is a robust decomposer with constants `1 / 2` and `0`. -/
+theorem signRoutine_robust : IsRobustDecomposer signRoutine (1 / 2) 0 := by
   intro Vm lam G E hV hlam hE hG
   refine ⟨1, fun i => ?_⟩
   fin_cases i
