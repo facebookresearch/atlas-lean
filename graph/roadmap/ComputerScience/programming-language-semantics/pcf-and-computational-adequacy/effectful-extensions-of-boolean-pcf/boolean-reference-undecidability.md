@@ -36,6 +36,8 @@ Here the semicolons sequence the operations from left to right. The final read t
 
 The remaining step is to verify a computable mapping reduction on program codes. For a comparison of arbitrary expressions, the convention here is to bind their translated results once each, left to right, to fresh variables before applying this test. The other Boolean PCF constructs translate componentwise. Show that the translation takes closed programs of base type to closed programs of the same type and that the original reaches $\mathbf{fail}$ if and only if its translation does, starting with an empty store.
 
+Both directions must account for different freshness conditions. In $E[\mathbf{gensym}()]$ the new label need only be absent from the current evaluation context $E$ (§3.3, p. 9). In the linked store reduction, allocation requires a location outside the entire store domain, even when some cells are no longer mentioned by the expression.
+
 ## Remarks
 
 The source's claims beyond the statement above. Kobayashi also describes the reverse encoding, threading a map from symbols to contents through the computation (§3.4, Remark 3.4, p. 10). A separate type system restricts how references and closures may be used. Its Boolean fragment admits a translation to pure Boolean PCF. Corollary 4.2 gives decidability of failure reachability for its terms $M$ with $\epsilon \vdash M : b \dashv \epsilon$ for a base type $b$, that is, typed with empty pre- and post-type environments (§§4.2–4.3, pp. 12–19, Theorem 4.1 and Corollary 4.2). The abstract, p. 1, reports that the author knew of no earlier nontrivial decidable fragment allowing recursive higher-order functions to capture cells.

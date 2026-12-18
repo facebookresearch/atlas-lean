@@ -9,7 +9,7 @@ $$
 
 The initial store is empty and the star allows any finite number of store reductions, including zero.
 
-**Input convention.** Use de Bruijn indices as in Boolean PCF. Encode the syntax tree by a natural number whose binary expansion, most significant bit first, starts with a single marker bit $1$ followed by the tree in prefix order. Write a four-bit tag for each node, using the numbers $0$ through $11$ respectively for $\mathbf{fail}$, $()$, $\mathbf{true}$, $\mathbf{false}$, abstraction, variable, application, recursion, conditional, allocation, read and assignment. A variable tag is followed by its index in unary (that many ones and a zero). Visit children in written order, with just the body for each binding form.
+**Input convention.** Only the expression supplied in Definition 2.1 is encoded, not a typing derivation or a bound on the run. Use de Bruijn indices as in Boolean PCF. Encode the syntax tree by a natural number whose binary expansion, most significant bit first, starts with a single marker bit $1$ followed by the tree in prefix order. Write a four-bit tag for each node, using the numbers $0$ through $11$ respectively for $\mathbf{fail}$, $()$, $\mathbf{true}$, $\mathbf{false}$, abstraction, variable, application, recursion, conditional, allocation, read and assignment. A variable tag is followed by its index in unary (that many ones and a zero). Visit children in written order, with just the body for each binding form.
 
 ## Depends on
 

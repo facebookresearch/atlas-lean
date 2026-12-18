@@ -1,6 +1,6 @@
 # Store reduction for Boolean PCF with Boolean references
 
-Kobayashi leaves the standard reduction rules implicit in §3.4. The following is the convention here for presenting that call-by-value semantics.
+Kobayashi leaves the standard reduction rules implicit in §3.4. The convention here keeps the evaluation order and error propagation of Fig. 2. It records the store explicitly rather than passing it as a function as in Remark 3.4: allocation extends the store at a fresh location, dereference looks up the current entry, and assignment evaluates the location before the new contents and returns unit.
 
 A configuration $(M,s)$ pairs a run-time expression with a store, a finite partial map from locations $\ell \in \mathbb N$ to Booleans. Locations are additional values at run time only. All locations in $M$ belong to $\operatorname{dom}(s)$. Substitution acts on the operands of the three new forms and leaves locations unchanged.
 
