@@ -16,6 +16,9 @@ may end with an invocation awaiting its response.
 
 - [Prefix-closed and total sequential specifications](sequential-specifications-of-objects.md)
 - [Sequential event histories](concurrent-history-operations/sequential.md)
+
+## Related topics
+
 - [Stack push](../../data-structures/linear-structures/stack-with-multipop/push.md)
 - [Stack pop](../../data-structures/linear-structures/stack-with-multipop/pop.md)
 
