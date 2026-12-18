@@ -12,13 +12,13 @@ $$
 \mathrm{I} = \{ m \mid m \sqsubseteq e \}, \quad X \ast Y = \{ m \mid \exists n, n' \in M\ (m \sqsubseteq n \circ n',\ n \in X,\ n' \in Y) \}, \quad X \mathrel{-\!\!\ast} Y = \{ m \mid \forall n \in M\ (n \in X \Rightarrow n \circ m \in Y) \}.
 $$
 
-Then each of these sets is downward closed and $(D(M), \subseteq, \wedge, \vee, \to, \top, \bot, \ast, \mathrm{I}, \mathrel{-\!\!\ast})$ is a [BI-algebra](bi-algebras.md). If $\sqsubseteq$ is an [equivalence relation](../../../Order/ordered-sets/equivalence-relation.md), then $D(M)$ is a Boolean BI-algebra, in which $X \to Y = (M \setminus X) \cup Y$.
+Then each of these sets is downward closed and $(D(M), \subseteq, \wedge, \vee, \to, \top, \bot, \ast, \mathrm{I}, \mathrel{-\!\!\ast})$ is a [BI-algebra](bi-algebras.md). If $\sqsubseteq$ is an [equivalence relation](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md), then $D(M)$ is a Boolean BI-algebra, in which $X \to Y = (M \setminus X) \cup Y$.
 
 ## Depends on
 
 - [BI-algebras](bi-algebras.md)
 - [Elementary Kripke resource models](elementary-kripke-resource-models.md)
-- [Equivalence relation](../../../Order/ordered-sets/equivalence-relation.md)
+- [Equivalence relation](../../../Order/ordered-sets/preorders-partial-orders-and-bounds/equivalence-relation.md)
 
 ## Proof depends on
 

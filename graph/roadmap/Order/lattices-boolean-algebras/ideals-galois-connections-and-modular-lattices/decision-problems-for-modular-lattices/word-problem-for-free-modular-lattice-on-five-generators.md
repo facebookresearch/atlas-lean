@@ -11,12 +11,12 @@ Conventions: lattices here have no constants $0, 1$. By the definition of $\math
 ## Depends on
 
 - [Modular lattice](../modular-lattice.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 
-- [Novikov–Boone theorem (unsolvability of the word problem)](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
+- [Novikov–Boone theorem (unsolvability of the word problem)](../../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
 - [Von Neumann frames in modular lattices](von-neumann-frame.md)
 - [Reduction of a von Neumann frame](von-neumann-frame-reduction.md)
 
