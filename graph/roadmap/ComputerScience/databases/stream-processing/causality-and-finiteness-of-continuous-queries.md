@@ -50,6 +50,22 @@ finite schemas.
 - [Relation-to-stream operators (Istream, Dstream, Rstream)](relation-to-stream-operators.md)
 - [Abstract semantics of continuous queries](abstract-semantics-of-continuous-queries.md)
 
+## Proof depends on
+
+- [Bag relations and bag relational algebra](../bags-and-nulls/bag-relations-and-bag-relational-algebra.md),
+  for finite support of the positive bag relational algebra operators
+- [Streams and time-varying relations](streams-and-time-varying-relations.md), for finite support
+  at each timestamp and prefix restrictions of base streams and relations
+- [Time-based sliding window](time-based-sliding-window.md), for the finite-sum window formula
+- [Tuple-based sliding window](tuple-based-sliding-window.md), for boundary-timestamp selection
+  and tie-breaking on finite prefixes
+- [Partitioned sliding window](partitioned-sliding-window.md), for substream partitioning and
+  disjoint bag union
+- [Relation-to-stream operators (Istream, Dstream, Rstream)](relation-to-stream-operators.md), for
+  one-step dependence on $R(\tau)$ and $R_{\mathrm{prev}}(\tau)$
+- [Abstract semantics of continuous queries](abstract-semantics-of-continuous-queries.md), for
+  structural induction over query composition
+
 ## Sources
 
 - A. Arasu, S. Babu and J. Widom, *The CQL continuous query language: semantic foundations and query
@@ -57,7 +73,7 @@ finite schemas.
   p. 125) and §6–6.3 (pp. 126–128), doi:10.1007/s00778-004-0147-z.
   <https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/cql.pdf>
 - A. Arasu and J. Widom, *A denotational semantics for continuous queries over streams and
-  relations*, ACM SIGMOD Record 33(3) (2004), 6–12, §3.1–3.3 (Figures 1–3 and 5),
+  relations*, ACM SIGMOD Record 33(3) (2004), 6–11, §3.1–3.3 (Figures 1–3 and 5),
   doi:10.1145/1031570.1031572.
 - M. Budiu, T. Chajed, F. McSherry, L. Ryzhyk and V. Tannen, *DBSP: Automatic Incremental View
   Maintenance for Rich Query Languages*, PVLDB 16(7) (2023), 1601–1614, §2.2.2 (Definition 2.7,

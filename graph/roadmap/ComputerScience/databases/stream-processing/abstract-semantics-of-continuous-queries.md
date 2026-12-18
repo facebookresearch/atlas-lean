@@ -59,5 +59,5 @@ the structure of $Q$:
   doi:10.1007/s00778-004-0147-z.
   <https://www.microsoft.com/en-us/research/wp-content/uploads/2016/02/cql.pdf>
 - A. Arasu and J. Widom, *A denotational semantics for continuous queries over streams and
-  relations*, ACM SIGMOD Record 33(3) (2004), 6–12, §2 and §3.1–3.2 (Figures 1–3),
+  relations*, ACM SIGMOD Record 33(3) (2004), 6–11, §2 and §3.1–3.2 (Figures 1–3),
   doi:10.1145/1031570.1031572.
