@@ -10,7 +10,7 @@ The integral is the ordinary improper integral (the sum of the two half-line int
 
 ## Depends on
 
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): the two half-line integrals are limits of integrals over finite real intervals.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the two half-line integrals are limits of integrals over finite real intervals.
 - [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): for the integrable complex-valued kernel the integral can also be read with respect to real Lebesgue measure.
 
 ## Proof depends on

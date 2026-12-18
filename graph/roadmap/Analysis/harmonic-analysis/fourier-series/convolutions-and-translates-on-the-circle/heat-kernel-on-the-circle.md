@@ -12,7 +12,7 @@ The series is $2\pi$-periodic in $\theta$.
 
 - [The circle $\mathbb{R}/2\pi\mathbb{Z}$](t.md)
 - [Partial Fourier sums](../fej-r-kernel-and-fej-r-s-theorem/partial-fourier-sum.md): the Fourier characters in the series.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

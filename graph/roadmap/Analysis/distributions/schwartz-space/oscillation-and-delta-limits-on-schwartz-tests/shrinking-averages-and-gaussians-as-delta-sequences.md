@@ -20,7 +20,7 @@ The first limit also holds for any continuous function $\varphi$ on $\mathbb R$.
 - [Weak-star topology on the continuous dual](../../../../Topology/topological-modules/weak-star-topology.md): convergence here means convergence of the complex pairings on each fixed test, not convergence in a dual norm.
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

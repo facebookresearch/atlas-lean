@@ -22,7 +22,7 @@ Both integrals are nonnegative Lebesgue integrals with values in $[0,\infty]$; t
 - [Imaginary-axis mass identity](imaginary-axis-mass-identity.md)
 - [Imaginary-part bound and finite representing mass](imaginary-part-bound-and-finite-mass.md)
 - [σ-finite measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md): the weighted mass condition gives finite mass on each bounded interval, so the real line has a countable cover of finite mass.
-- [Tonelli's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
+- [Tonelli's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Expansion
 

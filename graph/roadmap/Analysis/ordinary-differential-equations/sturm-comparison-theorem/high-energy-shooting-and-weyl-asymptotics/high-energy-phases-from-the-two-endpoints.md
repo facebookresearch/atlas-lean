@@ -12,7 +12,7 @@ as real $\lambda\to+\infty$. The bounded error is an error in the lifted phase, 
 - [Prüfer coordinates of a nonzero solution](../../../numerical-analysis/numerical-boundary-value-problems/phase-shooting-and-interior-zeros/prufer-radius-and-continuous-phase.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

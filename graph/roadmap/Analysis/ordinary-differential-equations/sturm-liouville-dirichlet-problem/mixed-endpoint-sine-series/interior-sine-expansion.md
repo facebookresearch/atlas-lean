@@ -15,7 +15,7 @@ The mixed conditions apply to the eigenfunctions. No value or slope condition on
 - [Mixed value and slope eigenproblem on the half-pi interval](mixed-endpoint-eigenproblem.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md): $f$ is continuous on the closed interval.
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md) and [Is Piecewise Continuous](../../../../Biology/systems-biology/cell-and-tissue-dynamics/cellular-and-biochemical-dynamics/optimal-enzyme-allocation-in-metabolic-pathways/is-piecewise-continuous.md): use differentiability on the pieces and finite one-sided derivative limits, with a single real component for the latter predicate.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the weight is one.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the weight is one.
 - [Convergence of a series in order](../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): order the modes by increasing eigenvalue.
 
 ## Proof depends on

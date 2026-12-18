@@ -30,7 +30,7 @@ The extension of $\gamma$ is $C^1$ on $[a,b]\subset I$, so the compact $C^1$ len
 
 - [Euclidean three-space](f-ry-milnor-theorem/space.md)
 - [Velocity of a space curve](f-ry-milnor-theorem/velocity.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 - [Bounded variation on a set](../../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md)
 
 ## Proof depends on

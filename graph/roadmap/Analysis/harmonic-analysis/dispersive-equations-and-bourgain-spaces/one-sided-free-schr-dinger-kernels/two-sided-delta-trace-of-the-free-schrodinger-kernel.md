@@ -19,7 +19,7 @@ This is a distributional trace; it is not a pointwise limit of the oscillatory k
 
 - [Fourier transform on the Schwartz space](../../fourier-transform/fourier-transform-clm.md): the Fourier transform of a smooth compactly supported spatial test is Schwartz, hence integrable.
 - [Fourier inversion formula](../../fourier-transform/fourier-inv-fourier-eq.md): after passing to the limit in Fourier space, inversion at zero is evaluation of the test at the origin.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): with the linked $2\pi$ Fourier convention the scalar multiplier is $e^{-4\pi^2ikt|\xi|^2}$. Its modulus is one on either time ray, so the transformed test supplies a common integrable majorant.
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): with the linked $2\pi$ Fourier convention the scalar multiplier is $e^{-4\pi^2ikt|\xi|^2}$. Its modulus is one on either time ray, so the transformed test supplies a common integrable majorant.
 
 ## Sources
 

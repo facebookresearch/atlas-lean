@@ -14,7 +14,7 @@ The coefficients are $a_n=L^{-1}\int_{-L}^L f(t)\cos(n\pi t/L)\,dt$ for $n\ge0$ 
 
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): the variable upper limit defines the primitive, including for $t<0$.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the variable upper limit defines the primitive, including for $t<0$.
 - [Is Piecewise Continuous](../../../../../Biology/systems-biology/cell-and-tissue-dynamics/cellular-and-biochemical-dynamics/optimal-enzyme-allocation-in-metabolic-pathways/is-piecewise-continuous.md): for real data, the finite-partition condition applies to both $f$ and its derivative on the pieces, not to a global derivative at jumps.
 - [Symmetric Fourier partial sums](../../convergence-of-fourier-series/fourier-partial-sum.md): pair the positive and negative modes in the real trigonometric series, rescaling the argument for period $2L$.
 - [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): the positive-frequency pairs are summed in increasing order.

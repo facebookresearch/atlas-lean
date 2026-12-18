@@ -19,7 +19,7 @@ The sine coefficient of the forcing $t$ is $2(-1)^{n+1}/(n\pi)$. Applying the di
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the derivatives are interior derivatives; the endpoint values are continuous traces.
 - [Symmetric Fourier partial sums](../fourier-partial-sum.md): the odd extension gives a real sine sum when frequencies of opposite signs are paired.
 - [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 

@@ -16,7 +16,7 @@ No common limit of $f$ at the two ends of the real line is required in this stro
 ## Proof depends on
 
 - [Stone–Weierstrass theorem for star subalgebras](../../../../../Topology/function-spaces/stone-weierstrass-star-subalgebra.md): the resolvent function and its conjugate supply the separating functions in the approximation step.
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): bounded pointwise convergence applied to the scalar spectral integrals gives strong convergence of the cutoff operators at the limit operator.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): bounded pointwise convergence applied to the scalar spectral integrals gives strong convergence of the cutoff operators at the limit operator.
 
 ## Expansion
 

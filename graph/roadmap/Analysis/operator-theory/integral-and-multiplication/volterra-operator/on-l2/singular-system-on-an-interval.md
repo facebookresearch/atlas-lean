@@ -24,7 +24,7 @@ Integration with *two moving limits* is a different example: on $L^2([-1,1])$, $
 
 ## Proof depends on
 
-- [Interchanging the two integrations](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Interchanging the two integrations](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [The Fredholm alternative for a compact operator](../../../compact-and-fredholm/riesz-schauder-theory/fredholm-alternative.md)
 - [Zero belongs to the spectrum in infinite dimension](../../../compact-and-fredholm/spectrum-of-compact-operators/zero-mem-spectrum-of-is-compact-operator.md)
 - [Completeness of the nonzero eigenspaces off the kernel](../../../spectral-theory/spectral-theorem-for-compact-self-adjoint-operat/orthogonal-i-sup-eigenspaces-ne-zero-eq.md)

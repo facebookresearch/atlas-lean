@@ -18,7 +18,7 @@ Here the word density refers to a distribution: no absolute continuity of $\mu$ 
 ## Proof depends on
 
 - [The full derivative of a distribution](../exists-fderiv-distribution.md): transferring each coordinate derivative to the test function contributes a minus sign.
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): interchanges integration over thresholds with integration against the probability law in the independent verification.
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): interchanges integration over thresholds with integration against the probability law in the independent verification.
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): compact support permits evaluating the integral over each upper ray at its finite lower endpoint.
 
 ## Sources

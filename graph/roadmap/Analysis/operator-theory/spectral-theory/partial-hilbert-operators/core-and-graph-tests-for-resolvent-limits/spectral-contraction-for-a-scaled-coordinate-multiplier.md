@@ -12,7 +12,7 @@ On complex $L^2(\mathbb R,dx)$ let $A_n$ be multiplication by $x/n$, $n\ge1$, on
 
 ## Proof depends on
 
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): in the multiplication model (2.75), the resolvent multipliers at $i$ are bounded by one and tend pointwise to $i$.
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): in the multiplication model (2.75), the resolvent multipliers at $i$ are bounded by one and tend pointwise to $i$.
 
 ## Sources
 

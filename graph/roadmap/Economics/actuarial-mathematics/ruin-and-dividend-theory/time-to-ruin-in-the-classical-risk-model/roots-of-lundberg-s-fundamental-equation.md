@@ -13,7 +13,7 @@ For every $\delta > 0$ it has exactly one solution $s \in (0, \infty)$, denoted 
 ## Proof depends on
 
 - [Monotonicity of the integral of integrable functions](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md): $\tilde p$ is convex on $[0, \infty)$, since $s \mapsto e^{-sx}$ is convex for each $x$ and integrating the pointwise convexity inequality against $p$ preserves it. So $f(s) = \lambda \tilde p(s) - \lambda - \delta + cs$ is convex.
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): $\tilde p$ is continuous on $[0, \infty)$ (bound $p$).
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): $\tilde p$ is continuous on $[0, \infty)$ (bound $p$).
 - [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md): for $\delta > 0$, $f(0) = -\delta < 0$ and $f(s) \ge cs - \lambda - \delta > 0$ for $s > (\lambda + \delta)/c$, so $f$ has a zero in $(0, \infty)$. It has only one: if $0 < a < b$ were both zeros, convexity would give $f(a) \le (1 - a/b) f(0) + (a/b) f(b) < 0$.
 
 ## Sources
