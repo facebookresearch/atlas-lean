@@ -1,4 +1,4 @@
 # Real logarithm of a quotient
 
-For any two nonzero real numbers $x \ne 0$ and $y \ne 0$,
-$\log(x / y) = \log x - \log y$.
+Set $L(t) = \ln |t|$ for every nonzero real $t \in \mathbb{R}$. For any two nonzero real numbers
+$x \ne 0$ and $y \ne 0$, $L(x / y) = L(x) - L(y)$.
