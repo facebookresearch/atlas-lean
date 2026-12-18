@@ -16,6 +16,7 @@ which varying $y$ realizes every subset as a truth set in $x$.
 
 ## Proof depends on
 
+- [Order patterns from independence patterns](../monotone-nowhere-dense-tameness/stable-implies-dependent.md)
 - [Existential ladders give Localizer arbitrarily long plays](existential-ladders-and-long-plays.md)
 
 ## Sources
