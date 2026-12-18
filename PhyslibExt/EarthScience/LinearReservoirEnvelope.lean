@@ -144,13 +144,9 @@ private lemma linearReservoirStorage_le_capacity_of_amount
     {I k S0 Smax t : ℝ} (hk : 0 < k) (ht : 0 ≤ t)
     (hS0 : S0 ≤ Smax) (hcap : I / k ≤ Smax) :
     linearReservoirStorage I k S0 t ≤ Smax := by
-  have hk' : k ≠ 0 := ne_of_gt hk
   by_cases hle : S0 ≤ I / k
-  · have hle' : S0 ≤ steady k I := by rwa [hsteady k I]
-    have hbound : amount k I S0 t ≤ steady k I := hamount_le_steady hk hle'
-    rw [hsteady k I] at hbound
-    rw [hEq hk']
-    exact le_trans hbound hcap
+  · exact le_trans
+      (linearReservoirStorage_le_steady_of_amount hEq hsteady hamount_le_steady hk hle) hcap
   · have hlt : I / k < S0 := lt_of_not_ge hle
     have hge : steady k I ≤ S0 := by
       rw [hsteady k I]
@@ -158,7 +154,7 @@ private lemma linearReservoirStorage_le_capacity_of_amount
     have hanti := hamount_antitone hk hge
     have hmono : amount k I S0 t ≤ amount k I S0 0 := hanti ht
     rw [hamount_zero] at hmono
-    rw [hEq hk']
+    rw [hEq (ne_of_gt hk)]
     exact le_trans hmono hS0
 
 /-- Nonnegative inflow and initial storage give nonnegative

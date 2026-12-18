@@ -545,6 +545,26 @@ theorem drift_ge_of_isUnimodal_of_log_le {N : ℕ} {β δ c : ℝ} {f : (Fin n �
         mul_le_mul_of_nonneg_left (by linarith) hδp
     _ ≤ drift N β f x := h6
 
+/-- **Hitting time from a uniform drift bound.** Let $N \ne 0$, $T$ a set of genotypes, $f \le M$
+everywhere and $c_0 > 0$ with $c_0 \le \mathrm{drift}\,N\,\beta\,f\,z$ at every genotype
+$z \notin T$. Then from every genotype $x$ the expected hitting time of $T$ under the weak-mutation
+chain is at most $(M - f(x))/c_0$: the additive drift theorem applied to the potential $M - f$. -/
+private theorem expectedHittingTime_weakMutationMatrix_le_of_drift {N : ℕ} (hN : N ≠ 0) (β : ℝ)
+    {f : (Fin n → Bool) → ℝ} {T : Set (Fin n → Bool)} {M c₀ : ℝ} (hM : ∀ y, f y ≤ M)
+    (hc₀ : 0 < c₀) (hdr : ∀ z ∉ T, c₀ ≤ drift N β f z) (x : Fin n → Bool) :
+    expectedHittingTime (weakMutationMatrix N β f) T x ≤ ENNReal.ofReal ((M - f x) / c₀) := by
+  have hP := weakMutationMatrix_mem_rowStochastic hN β f
+  refine expectedHittingTime_le_of_drift (fun x y => nonneg_of_mem_rowStochastic hP)
+    (g := fun y => M - f y) (fun y => sub_nonneg.2 (hM y)) hc₀ (fun z hz => ?_) x
+  have hrow := (mem_rowStochastic_iff_sum.1 hP).2 z
+  have hsum : ∑ y, weakMutationMatrix N β f z y * (M - f y) =
+      M * ∑ y, weakMutationMatrix N β f z y - ∑ y, weakMutationMatrix N β f z y * f y := by
+    rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun y _ => by ring
+  rw [hsum, hrow]
+  have hdrz : drift N β f z = ∑ y, weakMutationMatrix N β f z y * f y - f z := rfl
+  linarith [hdr z hz]
+
 /-- **Adaptation time on a unimodal landscape.** Let $f$ be unimodal, $N \ge 3$, $\beta \ge 1/2$,
 $\delta > 0$ at most every nonzero fitness change of a single-site mutation, $d$ at least every
 fitness difference $|f(x) - f(y)|$ (the largest fitness difference between two genotypes is such a
@@ -581,23 +601,10 @@ theorem expectedHittingTime_le_of_isUnimodal {N : ℕ} {β δ c d : ℝ} {f : (F
   set M := Finset.univ.sup' Finset.univ_nonempty f with hM
   set c₀ := (1 - 1 / c) * δ * pFix N β δ / n with hc₀
   have hc₀pos : 0 < c₀ := by positivity
-  have hP := weakMutationMatrix_mem_rowStochastic hN0 β f
-  have hdrift : ∀ z ∉ {y | ∀ w, f w ≤ f y},
-      ∑ y, weakMutationMatrix N β f z y * (M - f y) ≤ (M - f z) - c₀ := by
-    intro z hz
-    have hz' : ∃ y, f z < f y := by simpa [not_forall, not_le] using hz
-    have h7 := drift_ge_of_isUnimodal_of_log_le hN hβ hf hδ hδf hc hsel hz'
-    have hrow := (mem_rowStochastic_iff_sum.1 hP).2 z
-    have hsum : ∑ y, weakMutationMatrix N β f z y * (M - f y) =
-        M * ∑ y, weakMutationMatrix N β f z y - ∑ y, weakMutationMatrix N β f z y * f y := by
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun y _ => by ring
-    rw [hsum, hrow]
-    have hdr : drift N β f z = ∑ y, weakMutationMatrix N β f z y * f y - f z := rfl
-    linarith
-  have hbound := expectedHittingTime_le_of_drift (fun x y => nonneg_of_mem_rowStochastic hP)
-    (g := fun y => M - f y) (fun y => sub_nonneg.2 (Finset.le_sup' f (Finset.mem_univ y)))
-    hc₀pos hdrift x
+  have hbound := expectedHittingTime_weakMutationMatrix_le_of_drift hN0 β
+    (T := {y | ∀ z, f z ≤ f y}) (M := M) (fun y => Finset.le_sup' f (Finset.mem_univ y)) hc₀pos
+    (fun z hz => drift_ge_of_isUnimodal_of_log_le hN hβ hf hδ hδf hc hsel
+      (by simpa [not_forall, not_le] using hz)) x
   refine hbound.trans (ENNReal.ofReal_le_ofReal ?_)
   obtain ⟨y₀, -, hy₀⟩ := Finset.exists_mem_eq_sup' Finset.univ_nonempty f
   have hgx : M - f x ≤ d := by
@@ -953,23 +960,9 @@ theorem expectedHittingTime_ridge_le {N : ℕ} {β : ℝ} (hN : 3 ≤ N) (hβ : 
   have hp := pFix_pos hN0 β 1
   set c₀ := (1 - 3 * exp (-2)) * pFix N β 1 / n with hc₀
   have hc₀pos : 0 < c₀ := by positivity
-  have hP := weakMutationMatrix_mem_rowStochastic hN0 β (ridge (n := n))
-  have hdrift : ∀ z ∉ {y : Fin n → Bool | ∀ j, y j = true},
-      ∑ y, weakMutationMatrix N β ridge z y * ((n : ℝ) - ridge y) ≤ ((n : ℝ) - ridge z) - c₀ := by
-    intro z hz
-    have hz' : ∃ j, z j = false := by simpa [not_forall] using hz
-    have h7 := drift_ridge_ge_const hN hβ hz'
-    have hrow := (mem_rowStochastic_iff_sum.1 hP).2 z
-    have hsum : ∑ y, weakMutationMatrix N β ridge z y * ((n : ℝ) - ridge y) =
-        n * ∑ y, weakMutationMatrix N β ridge z y -
-          ∑ y, weakMutationMatrix N β ridge z y * ridge y := by
-      rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
-      exact Finset.sum_congr rfl fun y _ => by ring
-    rw [hsum, hrow]
-    have hdr : drift N β ridge z = ∑ y, weakMutationMatrix N β ridge z y * ridge y - ridge z := rfl
-    linarith
-  have hbound := expectedHittingTime_le_of_drift (fun x y => nonneg_of_mem_rowStochastic hP)
-    (g := fun y => (n : ℝ) - ridge y) (fun y => sub_nonneg.2 (ridge_le y)) hc₀pos hdrift x
+  have hbound := expectedHittingTime_weakMutationMatrix_le_of_drift hN0 β
+    (T := {y | ∀ j, y j = true}) (M := n) ridge_le hc₀pos
+    (fun z hz => drift_ridge_ge_const hN hβ (by simpa [not_forall] using hz)) x
   refine hbound.trans (ENNReal.ofReal_le_ofReal ?_)
   have hr0 : 0 ≤ ridge x := by
     rw [ridge_eq_card]

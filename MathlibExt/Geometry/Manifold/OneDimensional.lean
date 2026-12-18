@@ -3173,7 +3173,7 @@ private theorem omb_nonempty_ombInterior [ConnectedSpace M] :
     exact SetLike.mem_coe.mp h
 
 /-- The interior is dense. -/
-private theorem omb_closure_ombInterior [ConnectedSpace M] :
+private theorem omb_closure_ombInterior :
     closure (ombInterior M : Set M) = Set.univ := by
   rw [Set.eq_univ_iff_forall]
   intro x
@@ -3188,7 +3188,7 @@ private theorem omb_closure_ombInterior [ConnectedSpace M] :
     exact SetLike.mem_coe.mp h
 
 /-- Each boundary tail lies on one side of a disjoint cover of the interior. -/
-private theorem omb_tail_side [ConnectedSpace M]
+private theorem omb_tail_side
     (u v : Set M) (hu : IsOpen u) (hv : IsOpen v)
     (hcover : (ombInterior M : Set M) ⊆ u ∪ v)
     (hdisj : (ombInterior M : Set M) ∩ (u ∩ v) = ∅)
@@ -3475,7 +3475,7 @@ theorem connected_boundaryless_one_manifold_classification
 /-- The black box applied to the interior subtype. -/
 private theorem omb_blackbox_interior (M : Type*) [TopologicalSpace M]
     [ChartedSpace (EuclideanHalfSpace 1) M] [IsManifold (𝓡∂ 1) ∞ M]
-    [T2Space M] [CompactSpace M] [ConnectedSpace M] [SecondCountableTopology M] :
+    [T2Space M] [ConnectedSpace M] [SecondCountableTopology M] :
     Nonempty (↥(ombInterior M) ≃ₘ⟮𝓡 1, 𝓡 1⟯ Circle) ∨
       Nonempty (↥(ombInterior M) ≃ₘ⟮𝓡 1, 𝓡 1⟯ (EuclideanSpace ℝ (Fin 1))) :=
   connected_boundaryless_one_manifold_classification ↥(ombInterior M)
@@ -3514,7 +3514,7 @@ private theorem omb_circle_of_boundary_empty (M : Type*) [TopologicalSpace M]
 /-- Nonempty boundary: the interior is diffeomorphic to `ℝ`. -/
 private theorem omb_exists_diffeomorph_real_interior (M : Type*) [TopologicalSpace M]
     [ChartedSpace (EuclideanHalfSpace 1) M] [IsManifold (𝓡∂ 1) ∞ M]
-    [T2Space M] [CompactSpace M] [ConnectedSpace M] [SecondCountableTopology M]
+    [T2Space M] [ConnectedSpace M] [SecondCountableTopology M]
     (hB : (ModelWithCorners.boundary (I := 𝓡∂ 1) M).Nonempty) :
     Nonempty (ℝ ≃ₘ⟮𝓘(ℝ, ℝ), 𝓡 1⟯ ↥(ombInterior M)) := by
   rcases omb_blackbox_interior M with ⟨⟨Φ⟩⟩ | ⟨⟨Φ⟩⟩
@@ -4599,8 +4599,8 @@ private theorem omb_isLocalDiffeomorphAt_symm_comp_of_mem_maximalAtlas
     {E : Type*} [NormedAddCommGroup E] [NormedSpace 𝕜 E]
     {H : Type*} [TopologicalSpace H]
     {I : ModelWithCorners 𝕜 E H} {n : ℕ∞ω}
-    {X Y : Type*} [TopologicalSpace X] [ChartedSpace H X] [IsManifold I n X]
-    [TopologicalSpace Y] [ChartedSpace H Y] [IsManifold I n Y]
+    {X Y : Type*} [TopologicalSpace X] [ChartedSpace H X]
+    [TopologicalSpace Y] [ChartedSpace H Y]
     (e : OpenPartialHomeomorph X H) (he : e ∈ IsManifold.maximalAtlas I n X)
     (e' : OpenPartialHomeomorph Y H) (he' : e' ∈ IsManifold.maximalAtlas I n Y)
     (x : X) (hx : x ∈ e.source) (hmem : e x ∈ e'.target) :

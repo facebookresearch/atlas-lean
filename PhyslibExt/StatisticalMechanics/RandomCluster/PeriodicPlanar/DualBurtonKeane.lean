@@ -83,7 +83,7 @@ lemma PeriodicGraph.hasInfiniteCluster_configTranslate
 
 lemma PeriodicGraph.hasInfiniteCluster_measure_eq_one_of_percolation_pos
     (P : PeriodicGraph V)
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
+    (mu : Measure (ConfigSpace (Sym2 V)))
     (herg : P.IsErgodic mu)
     (hpos : 0 < mu P.percolationEvent) :
     mu {omega | P.HasInfiniteCluster omega} = 1 := by

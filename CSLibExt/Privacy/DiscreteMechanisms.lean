@@ -145,20 +145,18 @@ noncomputable def expZ {R : Type*} [Fintype R] (u : R → ℝ) (ε Δ : ℝ) : �
 noncomputable def expZReal {R : Type*} [Fintype R] (u : R → ℝ) (ε Δ : ℝ) : ℝ :=
   ∑ r, expScore ε Δ (u r)
 
-theorem expScore_pos (ε Δ u : ℝ) : 0 < expScore ε Δ u := Real.exp_pos _
-
 /-- The partition function is the image of the real one. -/
 theorem expZ_eq_ofReal {R : Type*} [Fintype R] (u : R → ℝ) (ε Δ : ℝ) :
     expZ u ε Δ = ENNReal.ofReal (expZReal u ε Δ) := by
   unfold expZ expZReal
   rw [ENNReal.ofReal_sum_of_nonneg
-    (fun r _ => le_of_lt (expScore_pos ε Δ (u r)))]
+    (fun r _ => (show 0 < expScore ε Δ (u r) from Real.exp_pos _).le)]
   rfl
 
 theorem expZReal_pos {R : Type*} [Fintype R] [Nonempty R] (u : R → ℝ)
     (ε Δ : ℝ) : 0 < expZReal u ε Δ := by
   unfold expZReal
-  exact Finset.sum_pos (fun r _ => expScore_pos ε Δ (u r))
+  exact Finset.sum_pos (fun _ _ => Real.exp_pos _)
     Finset.univ_nonempty
 
 /-- The exponential mechanism as a `PMF`, with masses from `expMechProb`
@@ -334,15 +332,13 @@ theorem geomUnnorm_tsum_shift_ne_top (ρ : ℝ≥0∞) (hρ0 : 0 < ρ) (hρ1 : �
   rw [geomUnnorm_tsum_shift]
   exact geomUnnorm_tsum_ne_top ρ hρ0 hρ1
 
-theorem geomAlpha_pos (ε : ℝ) : 0 < geomAlpha ε := Real.exp_pos _
-
 theorem geomAlpha_lt_one (ε : ℝ) (hε : 0 < ε) : geomAlpha ε < 1 := by
   unfold geomAlpha
   rw [Real.exp_lt_one_iff]
   linarith
 
 theorem geomRho_pos (ε : ℝ) : 0 < ENNReal.ofReal (geomAlpha ε) :=
-  ENNReal.ofReal_pos.mpr (geomAlpha_pos ε)
+  ENNReal.ofReal_pos.mpr (Real.exp_pos _)
 
 theorem geomRho_lt_one (ε : ℝ) (hε : 0 < ε) :
     ENNReal.ofReal (geomAlpha ε) < 1 := by

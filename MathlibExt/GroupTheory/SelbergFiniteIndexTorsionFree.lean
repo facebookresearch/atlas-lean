@@ -286,7 +286,7 @@ private theorem matrix_congr_step {R : Type*} [CommRing R] {m : Ideal R} (hm : m
     {n : Type*} [Fintype n] [DecidableEq n]
     {l : ℕ} (hl : (l : R) ∉ m)
     {x y : Matrix n n R}
-    (hx : ∀ i j, (x - 1) i j ∈ m) (_hy : ∀ i j, (y - 1) i j ∈ m)
+    (hx : ∀ i j, (x - 1) i j ∈ m)
     (hpow : x ^ l = y ^ l)
     {k : ℕ} (hk : 1 ≤ k)
     (hcongr : ∀ i j, (y - x) i j ∈ m ^ k) :
@@ -396,7 +396,7 @@ private theorem matrix_pow_left_injective_of_congr {R : Type*} [CommRing R] [IsN
       rw [h1, pow_one]
       exact Ideal.sub_mem _ (hy i j) (hx i j)
     | succ k hk ih =>
-      exact matrix_congr_step hm hl hx hy hpow hk ih
+      exact matrix_congr_step hm hl hx hpow hk ih
   have hmem : ∀ i j, (y - x) i j ∈ ⨅ k, m ^ k := by
     intro i j
     rw [Ideal.mem_iInf]
