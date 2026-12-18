@@ -4,7 +4,7 @@ Take first-order structures for one language indexed by a directed preorder, wit
 
 ## Idea
 
-An element can be represented at different stages without becoming a different element of the limit: what matters is what happens after the stages meet.
+Think of a chain of inclusions. An element appearing at the first stage also appears at every later stage, but contributes only one element to the limit. The common-stage test gives the same bookkeeping when the embeddings are not literal inclusions.
 
 ## Statements
 
