@@ -11,7 +11,7 @@ public import Batteries.Util.ProofWanted
 public import Domains.Biology.Phylogenetics.TreeVectorRepresentation
 public import Mathlib.Basic.Real.Basic
 public import MathlibExt.Combinatorics.Enumerative.CollessIndex
-public import WantedExt.Biology.OLAMeasureBoundWanted
+public import Domains.Biology.Phylogenetics.OLAMeasureBound
 
 /-! # HOP rearrangements of tree representations
 
