@@ -154,11 +154,11 @@ structure Logic {Principal : Type u} {Key : Type v} {Atom : Type w} (privateKeyO
 
 variable {Principal : Type u} {Key : Type v} {Atom : Type w}
 
-/-- **Intersections of sets closed under the BAN postulates.** Fix a map sending each public key
-to its matching private key, and let $S$ be a family of sets of BAN formulas, each closed under
-replacement by an equivalent formula and under the BAN postulates for that map. Then their
-intersection $\bigcap S$ is closed under them too; when $S$ is empty, $\bigcap S$ is the set of
-all formulas.
+/-- **Intersections of sets closed under the BAN postulates.** Let principals, keys and atomic
+statements range over arbitrary types, fix a map sending each public key to its matching private
+key, and let $S$ be a family of sets of BAN formulas, each closed under the BAN postulates for that
+map, replacement by an equivalent formula included. Then their intersection $\bigcap S$ is closed
+under these postulates too; when $S$ is empty, $\bigcap S$ is the set of all formulas.
 
 Source: derived here. -/
 theorem Postulates.sInter {privateKeyOf : Key → Key} {S : Set (Set (Formula Principal Key Atom))}
