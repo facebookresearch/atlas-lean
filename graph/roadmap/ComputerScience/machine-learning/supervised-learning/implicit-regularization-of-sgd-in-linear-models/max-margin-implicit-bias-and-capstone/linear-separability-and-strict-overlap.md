@@ -30,7 +30,7 @@ None.
 
 ## Background
 
-- [Hard-margin SVM and margin-based sample complexity](../../logistic-regression-and-support-vector-machines/hard-margin-svm-and-margin-based-sample-complexity.md): hard-margin SVM separator and maximum geometric margin on linearly separable data
+- [Hard-margin SVM programs](../../logistic-regression-and-support-vector-machines/hard-margin-svm-programs.md)
 
 ## Sources
 
