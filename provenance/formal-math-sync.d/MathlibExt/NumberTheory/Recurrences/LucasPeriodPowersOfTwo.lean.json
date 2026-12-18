@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Recurrences/LucasPeriodPowersOfTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "47e78601d54d8789d67ec7c0a5e6728e310d8fe08e4887396b7c722809acfe8b", "rationale": "Move and prove `lucasU_sum_odd_of_even_p` from WantedExt/NumberTheory/Recurrences/LucasPeriodAverageWanted.lean, preserving its statement and docstring."}
-  ]
-}

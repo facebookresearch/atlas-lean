@@ -1,0 +1,77 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# DEGREE CONSTRAINED SUBGRAPH is NP-complete
+
+Source:
+D. S. Johnson, "The NP-completeness column: an ongoing guide", Journal of Algorithms 6 (1985),
+145-159, doi:10.1016/0196-6774(85)90025-2, problem [4] DEGREE CONSTRAINED SUBGRAPH (reference:
+Plesník and Wawruch; transformation from EXACT COVER BY 3-SETS);
+J. Plesník and A. Wawruch, "On the complexity of finding degree constrained subgraphs", Acta
+Math. Universitatis Comenianae 40 (1982), 215-218, as cited by the column (not available);
+G. Gutin, E. J. Kim, A. Soleimanfallah, S. Szeider and A. Yeo, "Parameterized complexity results
+for general factors in bipartite graphs with an application to constraint programming",
+Algorithmica 64 (2012), 112-125, doi:10.1007/s00453-011-9548-8 (the NP-hard GENERAL FACTOR
+problem).
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.DegreeConstrainedSubgraphDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.DegreeConstrainedSubgraph
+
+/-!
+# DEGREE CONSTRAINED SUBGRAPH is NP-complete
+
+INSTANCE: a graph `G = (V, E)` and, for each vertex `v ∈ V`, a set `D_v` of allowable degrees.
+QUESTION: does `G` contain a subgraph `G'` such that, if `d(v)` is the degree of vertex `v` in
+`G'` for all `v ∈ V`, then `d(v) ∈ D_v` for all `v ∈ V`?
+
+This is also the GENERAL FACTOR problem: is there a set `F ⊆ E` of edges such that every vertex
+`v` is incident with a number of edges of `F` in its allowed set (Gutin et al. take the allowed
+set inside `{0, ..., deg_G(v)}`; larger allowed degrees can never be met, so they change no
+answer).
+
+The graph is given by the list of the allowed sets, one per vertex (the number of vertices
+`n = |V|` is its length, vertices `0, ..., n - 1`), each set a list without repetitions, and a
+simple edge list on `Fin n`. The subgraph `G'` contains every vertex, since `d(v)` is required
+for all `v ∈ V`: it is a spanning subgraph `H ≤ G`, and degrees are Mathlib's
+`SimpleGraph.degree`.
+
+Membership in NP: the edge set of `H`, a sublist of the edge list, is the certificate.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances.
+
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
+-/
+
+/-- **DEGREE CONSTRAINED SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted degreeConstrainedSubgraph_mem_NP :
+    degreeConstrainedSubgraphDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to DEGREE CONSTRAINED SUBGRAPH.** The reduction is polynomial-time and preserves
+the decision on every bit string.
+
+For the underlying NP-hardness result: Johnson, NP-completeness column (1985), problem [4];
+Plesník and Wawruch (1982); Gutin et al. (2012). -/
+public theorem_wanted satDec_polyManyOneRed_degreeConstrainedSubgraph :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec degreeConstrainedSubgraphDec
+
+end MetaMathlibExt.Complexity.NPComplete.DegreeConstrainedSubgraph
