@@ -14,6 +14,8 @@ The Kerr family of rotating black holes: the metric and its conventions, horizon
 - [Horizons and extremality of the Kerr metric](kerr-horizons-and-extremality.md)
 - [Ergosurface and ergoregion of a Kerr black hole](kerr-ergoregion.md)
 - [Frame dragging around a Kerr black hole](kerr-frame-dragging.md)
+- [Kerr quasi-normal-mode frequencies](kerr-quasinormal-mode-frequencies.md)
+- [Mass scaling of Kerr quasi-normal-mode frequencies](kerr-quasinormal-frequency-mass-scaling.md)
 - [Innermost stable circular orbit around a Kerr black hole](kerr-equatorial-isco.md)
 - [Christodoulou irreducible mass of a Kerr black hole](kerr-irreducible-mass.md)
 - [Negative Killing energy where the Killing field is spacelike](negative-killing-energy.md)
