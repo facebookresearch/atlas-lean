@@ -65,15 +65,6 @@ def reduction {n m : ℕ} (h : n ≤ m) :
     reduction p A I h (Ideal.Quotient.mk (levelIdeal p A I m) a) =
       Ideal.Quotient.mk (levelIdeal p A I n) a := rfl
 
-@[simp] theorem reduction_refl (n : ℕ) :
-    reduction p A I (le_refl n) = RingHom.id _ := by
-  exact Ideal.Quotient.factor_eq
-
-theorem reduction_comp {n m k : ℕ} (h : n ≤ m) (j : m ≤ k) :
-    (reduction p A I h).comp (reduction p A I j) =
-      reduction p A I (h.trans j) := by
-  exact Ideal.Quotient.factor_comp _ _
-
 /-- The actual increasing system of nilpotent affine thickenings. -/
 def spfDiagram : ℕ ⥤ Scheme.{u} where
   obj n := Spec (CommRingCat.of (LevelRing p A I n))
@@ -82,12 +73,16 @@ def spfDiagram : ℕ ⥤ Scheme.{u} where
   map_id n := by
     change Spec.map (CommRingCat.ofHom
       (reduction p A I (le_refl n))) = _
-    rw [reduction_refl]
+    rw [reduction, Ideal.Quotient.factor_eq]
     exact Spec.map_id _
   map_comp {n m k} h j := by
     change Spec.map (CommRingCat.ofHom
       (reduction p A I ((leOfHom h).trans (leOfHom j)))) = _
-    rw [← reduction_comp p A I (leOfHom h) (leOfHom j)]
+    have hcomp :
+        (reduction p A I (leOfHom h)).comp (reduction p A I (leOfHom j)) =
+          reduction p A I ((leOfHom h).trans (leOfHom j)) :=
+      Ideal.Quotient.factor_comp _ _
+    rw [← hcomp]
     exact Spec.map_comp
       (CommRingCat.ofHom (reduction p A I (leOfHom j)))
       (CommRingCat.ofHom (reduction p A I (leOfHom h)))

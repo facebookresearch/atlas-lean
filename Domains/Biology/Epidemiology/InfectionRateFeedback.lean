@@ -96,12 +96,11 @@ and the activity-weighted infected count `Ĩ` obeys `Ĩ' = γ (R₀ / ρ - 1) Ĩ
 
 ## Scope
 
-The stability statements of Theorems 1 and 3 are stated in
-`WantedExt.Biology.Epidemiology.InfectionRateFeedbackWanted`, and the instability half of
-Corollary 3 is proved in
-`Domains.Biology.Epidemiology.InfectionRateFeedbackShiftedExpDelayExistsRootRePos`; Theorem 2 for
-a general delay density and the nonlinear stability claims of Corollaries 2 and 3 are not
-formalized.
+The stability statements of Theorems 1, 2 and 3 and of Corollaries 2 and 3, with the feedback
+equation for a distributed delay, are stated in
+`WantedExt.Biology.Epidemiology.InfectionRateFeedbackWanted`, and the right half-plane root behind
+the instability half of Corollary 3 is proved in
+`Domains.Biology.Epidemiology.InfectionRateFeedbackShiftedExpDelayExistsRootRePos`.
 
 ## References
 

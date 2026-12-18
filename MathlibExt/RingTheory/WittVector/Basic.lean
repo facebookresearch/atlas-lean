@@ -104,6 +104,16 @@ private theorem ghost_succ_sub_mem (σ : R →+* R)
   exact Ideal.add_mem _ (Ideal.sum_mem _ hterm)
     (Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _))
 
+omit [Fact p.Prime] in
+/-- If the Witt vectors `x` and `y` over a commutative ring `R` have the same coefficients
+of index `i < n`, then for every `m` the partial ghost sums
+`∑ i ∈ Finset.range n, p ^ i * coeff i ^ p ^ (m - i)` of `x` and `y` are equal. -/
+private theorem partial_ghost_sum_congr (x y : WittVector p R) (n m : ℕ)
+    (h : ∀ i < n, x.coeff i = y.coeff i) :
+    ∑ i ∈ Finset.range n, (p : R) ^ i * x.coeff i ^ p ^ (m - i) =
+      ∑ i ∈ Finset.range n, (p : R) ^ i * y.coeff i ^ p ^ (m - i) :=
+  Finset.sum_congr rfl fun i hi => by rw [h i (Finset.mem_range.1 hi)]
+
 private theorem exists_ghost_eq (σ : R →+* R)
     (hσ : ∀ a : R, σ a - a ^ p ∈ Ideal.span {(p : R)})
     (n : ℕ) (g : ℕ → R)
@@ -130,23 +140,16 @@ private theorem exists_ghost_eq (σ : R →+* R)
         exact Ideal.add_mem _ (Ideal.sub_mem _ h1 h3)
           (Ideal.mul_mem_right _ _ (Ideal.mem_span_singleton_self _))
     obtain ⟨c, hc⟩ := Ideal.mem_span_singleton'.1 hdef
-    refine ⟨WittVector.mk p (fun i => if i = n then c else x.coeff i), fun k hk => ?_⟩
+    set y := WittVector.mk p (fun i => if i = n then c else x.coeff i)
+    have hy : ∀ i < n, y.coeff i = x.coeff i := fun i hi => by simp [y, hi.ne]
+    have hyn : y.coeff n = c := by simp [y]
+    refine ⟨y, fun k hk => ?_⟩
     by_cases hkn : k < n
-    · rw [← hx k hkn, ghost_eq_sum, ghost_eq_sum]
-      refine Finset.sum_congr rfl fun i hi => ?_
-      rw [Finset.mem_range] at hi
-      simp only [WittVector.coeff_mk]
-      rw [ite_eq_right (show i ≠ n by omega)]
+    · rw [← hx k hkn, ghost_eq_sum, ghost_eq_sum,
+        partial_ghost_sum_congr y x (k + 1) k fun i hi => hy i (by omega)]
     · have hkn' : k = n := by omega
-      rw [hkn', ghost_eq_sum, Finset.sum_range_succ, Nat.sub_self, pow_zero, pow_one]
-      simp only [WittVector.coeff_mk, ite_true]
-      have hS : ∑ i ∈ Finset.range n,
-          (p : R) ^ i * (if i = n then c else x.coeff i) ^ p ^ (n - i) =
-          ∑ i ∈ Finset.range n, (p : R) ^ i * x.coeff i ^ p ^ (n - i) :=
-        Finset.sum_congr rfl fun i hi => by
-          rw [ite_eq_right (show i ≠ n from fun h => by
-            rw [Finset.mem_range] at hi; omega)]
-      rw [hS, mul_comm ((p : R) ^ n) c, hc]
+      rw [hkn', ghost_eq_sum, Finset.sum_range_succ, Nat.sub_self, pow_zero, pow_one,
+        partial_ghost_sum_congr y x n n hy, hyn, mul_comm ((p : R) ^ n) c, hc]
       ring
 
 private theorem coeff_eq_of_ghost_eq (hpR : (p : R) ∈ nonZeroDivisors R) (n : ℕ)
@@ -159,11 +162,8 @@ private theorem coeff_eq_of_ghost_eq (hpR : (p : R) ∈ nonZeroDivisors R) (n : 
   have hk' := h k hk
   rw [ghost_eq_sum, ghost_eq_sum, Finset.sum_range_succ, Finset.sum_range_succ, Nat.sub_self,
     pow_zero, pow_one, pow_one] at hk'
-  have hS : ∑ i ∈ Finset.range k, (p : R) ^ i * x.coeff i ^ p ^ (k - i) =
-      ∑ i ∈ Finset.range k, (p : R) ^ i * y.coeff i ^ p ^ (k - i) :=
-    Finset.sum_congr rfl fun i hi => by
-      rw [ih i (Finset.mem_range.1 hi) (lt_trans (Finset.mem_range.1 hi) hk)]
-  rw [hS, add_right_inj] at hk'
+  rw [partial_ghost_sum_congr x y k k fun i hi => ih i hi (lt_trans hi hk),
+    add_right_inj] at hk'
   exact sub_eq_zero.1
     ((mem_nonZeroDivisors_iff.1 (pow_mem hpR k)).1 _ (by rw [mul_sub, hk', sub_self]))
 
@@ -256,23 +256,13 @@ private theorem apply_teichmuller_eq {p : ℕ} [Fact p.Prime] {F : Type u} [Fiel
   set q : ℕ := Fintype.card F with hq
   set w : WittVector p k := ι (teichmuller p z) with hw
   set w₀ : k := w.coeff 0 with hw₀
-  have hwq : w ^ q = w := by
-    rw [hw, ← map_pow, ← map_pow, FiniteField.pow_card]
-  have hw₀q : w₀ ^ q = w₀ := by rw [hw₀, ← pow_coeff_zero, hwq]
   have hwqn : ∀ n : ℕ, w ^ q ^ n = w := by
     intro n
-    induction n with
-    | zero => rw [pow_zero, pow_one]
-    | succ n ih => rw [pow_succ, pow_mul, ih, hwq]
-  have hw₀qn : ∀ n : ℕ, w₀ ^ q ^ n = w₀ := by
-    intro n
-    induction n with
-    | zero => rw [pow_zero, pow_one]
-    | succ n ih => rw [pow_succ, pow_mul, ih, hw₀q]
+    rw [hw, ← map_pow, ← map_pow, FiniteField.pow_card_pow n z]
+  have hw₀qn : ∀ n : ℕ, w₀ ^ q ^ n = w₀ := fun n => by rw [hw₀, ← pow_coeff_zero, hwqn]
   have hdvd : (p : WittVector p k) ∣ w - teichmuller p w₀ := by
-    obtain ⟨y, hy⟩ := exists_eq_p_mul_of_coeff_zero (w - teichmuller p w₀)
-      (by rw [sub_coeff_zero, WittVector.teichmuller_coeff_zero, sub_self])
-    exact ⟨y, hy⟩
+    obtain ⟨y, hy⟩ := exists_eq_teichmuller_add w
+    exact ⟨y, sub_eq_iff_eq_add'.2 hy⟩
   have hdvdn : ∀ n : ℕ, (p : WittVector p k) ^ ((d : ℕ) * n + 1) ∣
       w - teichmuller p w₀ := by
     intro n
@@ -286,16 +276,18 @@ private theorem apply_teichmuller_eq {p : ℕ} [Fact p.Prime] {F : Type u} [Fiel
     nlinarith
   exact (sub_eq_zero.1 hzero)
 
+/-- Over a commutative ring of prime characteristic `p`, the Witt vector Frobenius sends
+the Teichmüller representative of `c` to its `p`-th power. -/
+private theorem frobenius_teichmuller_eq_pow {p : ℕ} [Fact p.Prime] {R : Type*} [CommRing R]
+    [CharP R p] (c : R) : frobenius (teichmuller p c) = teichmuller p c ^ p := by
+  rw [WittVector.frobenius_eq_map_frobenius, WittVector.map_teichmuller, frobenius_def, map_pow]
+
 private theorem apply_frobenius_teichmuller {p : ℕ} [Fact p.Prime] {F : Type u} [Field F]
     [Finite F] [CharP F p] {k : Type v} [CommRing k] [CharP k p] [PerfectRing k p]
     (ι : WittVector p F →+* WittVector p k) (z : F) :
     ι (frobenius (teichmuller p z)) = frobenius (ι (teichmuller p z)) := by
-  have hF : frobenius (teichmuller p z) = teichmuller p z ^ p := by
-    rw [WittVector.frobenius_eq_map_frobenius, WittVector.map_teichmuller, frobenius_def, map_pow]
-  have hk : ∀ c : k, frobenius (teichmuller p c) = teichmuller p c ^ p := by
-    intro c
-    rw [WittVector.frobenius_eq_map_frobenius, WittVector.map_teichmuller, frobenius_def, map_pow]
-  rw [hF, map_pow, apply_teichmuller_eq ι z, hk]
+  rw [frobenius_teichmuller_eq_pow z, map_pow, apply_teichmuller_eq ι z,
+    frobenius_teichmuller_eq_pow]
 
 private theorem main {p : ℕ} [Fact p.Prime] {F : Type u} [Field F] [Finite F] [CharP F p]
     {k : Type v} [CommRing k] [CharP k p] [PerfectRing k p]

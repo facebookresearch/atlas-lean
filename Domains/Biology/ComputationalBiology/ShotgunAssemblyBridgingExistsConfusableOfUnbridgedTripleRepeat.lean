@@ -69,12 +69,6 @@ private theorem take_chain2 {α : Type*} (p q r : List α) {L : ℕ}
     (h : L ≤ (p ++ q).length) : (p ++ (q ++ r)).take L = (p ++ q).take L := by
   rw [← List.append_assoc p q r, List.take_append_of_le_length h]
 
-private theorem take_chain3 {α : Type*} (p q w r : List α) {L : ℕ}
-    (h : L ≤ (((p ++ q) ++ w)).length) :
-    (p ++ (q ++ (w ++ r))).take L = (((p ++ q) ++ w)).take L := by
-  rw [← List.append_assoc p q _, ← List.append_assoc (p ++ q) w _,
-    List.take_append_of_le_length h]
-
 private theorem le_of_not_bridged {T : List ℕ} {L c a t : ℕ}
     (hb : ¬ IsBridged L T c a) (ht : t ∈ T) (hlt : t < c) : t + L ≤ c + a := by
   by_contra hcon
@@ -89,6 +83,21 @@ private theorem head?_append_right {α : Type*} {B : List α} (hB : B ≠ [])
       | nil => exact absurd rfl hB
       | cons b bs => simp
   | cons a as => simp
+
+/-- If dropping the first `n` letters of `l` leaves `X ++ R`, then for `j ≤ X.length`
+dropping the first `n + j` letters leaves `X.drop j ++ R`. -/
+private theorem drop_add_of_drop_eq {α : Type*} {l X R : List α} {n j : ℕ}
+    (h : l.drop n = X ++ R) (hj : j ≤ X.length) : l.drop (n + j) = X.drop j ++ R := by
+  rw [← List.drop_drop, h, List.drop_append_of_le_length hj]
+
+/-- The reads of length `L` at position `i` of `S` and at position `j` of `s` are equal when
+what remains of `S` after `i` letters is `P ++ (Q ++ R')`, what remains of `s` after `j`
+letters is `P ++ (Q ++ R)`, and `L ≤ (P ++ Q).length`. -/
+private theorem lmer_eq_of_drop_eq {α : Type*} {S s P Q R R' : List α} {L i j : ℕ}
+    (h : S.drop i = P ++ (Q ++ R')) (h' : s.drop j = P ++ (Q ++ R))
+    (hX : L ≤ (P ++ Q).length) : lmer L S i = lmer L s j := by
+  unfold lmer
+  rw [h, h', take_chain2 _ _ _ hX, take_chain2 _ _ _ hX]
 
 /-- **An unbridged triple repeat leaves the observed reads unchanged (Theorem 1).** Let the
 sequence `s` carry a triple repeat `A` at the positions `t₁, t₂, t₃`, with `A` nonempty, the
@@ -144,28 +153,28 @@ public theorem exists_confusable_of_unbridged_tripleRepeat {α : Type*} {s A : L
   have e_drop_t₁ : s.drop t₁ = A ++ (d₁ ++ (A ++ (d₂ ++ (A ++ c₃)))) := by
     rw [e₀, ← hc₀, List.drop_left, e₁, e₂]
   have e_drop_q₁ : s.drop (t₁ + A.length) = d₁ ++ (A ++ (d₂ ++ (A ++ c₃))) := by
-    rw [← List.drop_drop, e_drop_t₁, List.drop_left]
+    simpa using drop_add_of_drop_eq e_drop_t₁ le_rfl
   have h2eq : t₂ = (t₁ + A.length) + d₁.length := by omega
   have e_drop_t₂ : s.drop t₂ = A ++ (d₂ ++ (A ++ c₃)) := by
-    rw [h2eq, ← List.drop_drop, e_drop_q₁, List.drop_left]
+    simpa [← h2eq] using drop_add_of_drop_eq e_drop_q₁ le_rfl
   have e_drop_q₂ : s.drop (t₂ + A.length) = d₂ ++ (A ++ c₃) := by
-    rw [← List.drop_drop, e_drop_t₂, List.drop_left]
+    simpa using drop_add_of_drop_eq e_drop_t₂ le_rfl
   have h3eq : t₃ = (t₂ + A.length) + d₂.length := by omega
   have e_drop_t₃ : s.drop t₃ = A ++ c₃ := by
-    rw [h3eq, ← List.drop_drop, e_drop_q₂, List.drop_left]
+    simpa [← h3eq] using drop_add_of_drop_eq e_drop_q₂ le_rfl
   have e'_drop_t₁ : S'.drop t₁ = A ++ (d₂ ++ (A ++ (d₁ ++ (A ++ c₃)))) := by
     rw [hS', ← hc₀, List.drop_left]
   have e'_drop_q₁ : S'.drop (t₁ + A.length) = d₂ ++ (A ++ (d₁ ++ (A ++ c₃))) := by
-    rw [← List.drop_drop, e'_drop_t₁, List.drop_left]
+    simpa using drop_add_of_drop_eq e'_drop_t₁ le_rfl
   have e'_drop_t₂' : S'.drop (t₁ + A.length + d₂.length)
       = A ++ (d₁ ++ (A ++ c₃)) := by
-    rw [← List.drop_drop, e'_drop_q₁, List.drop_left]
+    simpa using drop_add_of_drop_eq e'_drop_q₁ le_rfl
   have e'_drop_mid2 : S'.drop (t₁ + A.length + d₂.length + A.length)
       = d₁ ++ (A ++ c₃) := by
-    rw [← List.drop_drop, e'_drop_t₂', List.drop_left]
+    simpa using drop_add_of_drop_eq e'_drop_t₂' le_rfl
   have ht₃' : t₃ = t₁ + A.length + d₂.length + A.length + d₁.length := by omega
   have e'_drop_t₃ : S'.drop t₃ = A ++ c₃ := by
-    rw [ht₃', ← List.drop_drop, e'_drop_mid2, List.drop_left]
+    simpa [← ht₃'] using drop_add_of_drop_eq e'_drop_mid2 le_rfl
   refine ⟨S', ?_, hlen, ?_⟩
   · -- The exchanged sequence differs at the letter following the first copy.
     intro heq
@@ -199,10 +208,7 @@ public theorem exists_confusable_of_unbridged_tripleRepeat {α : Type*} {s A : L
       have hbound : t + L ≤ S'.length := by
         rw [hlen]
         exact hT t ht
-      constructor
-      · exact hbound
-      · unfold lmer
-        rw [esR', esR, take_chain2 _ _ _ hX, take_chain2 _ _ _ hX]
+      exact ⟨hbound, lmer_eq_of_drop_eq esR' esR hX⟩
     have caseB : ∀ t ∈ T, ¬ t < t₁ → t < t₁ + A.length →
         (shiftT t₁ t₂ t₃ A.length d₂.length t) + L ≤ S'.length ∧
           lmer L S' (shiftT t₁ t₂ t₃ A.length d₂.length t) = lmer L s t := by
@@ -212,24 +218,20 @@ public theorem exists_confusable_of_unbridged_tripleRepeat {α : Type*} {s A : L
       have hjle : t - t₁ ≤ A.length := by omega
       have ht2 : t < t₂ := by omega
       have b2 : t + L ≤ t₂ + A.length := le_of_not_bridged hb₂ ht ht2
-      have ht_eq : t = t₁ + (t - t₁) := by omega
       have esR : s.drop t
-          = (A.drop (t - t₁)) ++ (d₁ ++ (A ++ (d₂ ++ (A ++ c₃)))) := by
-        conv_lhs => rw [ht_eq]
-        rw [← List.drop_drop, e_drop_t₁, List.drop_append_of_le_length hjle]
+          = ((A.drop (t - t₁)) ++ d₁) ++ (A ++ (d₂ ++ (A ++ c₃))) := by
+        rw [List.append_assoc, ← drop_add_of_drop_eq e_drop_t₁ hjle,
+          Nat.add_sub_cancel' (Nat.not_lt.mp h1)]
       have esR' : S'.drop (t₁ + A.length + d₂.length + (t - t₁))
-          = (A.drop (t - t₁)) ++ (d₁ ++ (A ++ c₃)) := by
-        rw [← List.drop_drop, e'_drop_t₂', List.drop_append_of_le_length hjle]
+          = ((A.drop (t - t₁)) ++ d₁) ++ (A ++ c₃) := by
+        rw [List.append_assoc, drop_add_of_drop_eq e'_drop_t₂' hjle]
       have hX : L ≤ ((((A.drop (t - t₁)) ++ d₁) ++ A)).length := by
         simp only [List.length_append, List.length_drop]
         omega
       have hbound : (t₁ + A.length + d₂.length + (t - t₁)) + L ≤ S'.length := by
         rw [hlen]
         omega
-      constructor
-      · exact hbound
-      · unfold lmer
-        rw [esR', esR, take_chain3 _ _ _ _ hX, take_chain3 _ _ _ _ hX]
+      exact ⟨hbound, lmer_eq_of_drop_eq esR' esR hX⟩
     have caseC : ∀ t ∈ T, ¬ t < t₁ → ¬ t < t₁ + A.length → t < t₂ →
         (shiftT t₁ t₂ t₃ A.length d₂.length t) + L ≤ S'.length ∧
           lmer L S' (shiftT t₁ t₂ t₃ A.length d₂.length t) = lmer L s t := by
@@ -238,14 +240,12 @@ public theorem exists_confusable_of_unbridged_tripleRepeat {α : Type*} {s A : L
       rw [ite_eq_right h1, ite_eq_right h2, ite_eq_left h3]
       have hkle : t - (t₁ + A.length) ≤ d₁.length := by omega
       have b2 : t + L ≤ t₂ + A.length := le_of_not_bridged hb₂ ht h3
-      have ht_eq : t = (t₁ + A.length) + (t - (t₁ + A.length)) := by omega
       have esR : s.drop t
           = (d₁.drop (t - (t₁ + A.length))) ++ (A ++ (d₂ ++ (A ++ c₃))) := by
-        conv_lhs => rw [ht_eq]
-        rw [← List.drop_drop, e_drop_q₁, List.drop_append_of_le_length hkle]
+        rw [← drop_add_of_drop_eq e_drop_q₁ hkle, Nat.add_sub_cancel' (Nat.not_lt.mp h2)]
       have esR' : S'.drop (t₁ + A.length + d₂.length + A.length + (t - (t₁ + A.length)))
-          = (d₁.drop (t - (t₁ + A.length))) ++ (A ++ c₃) := by
-        rw [← List.drop_drop, e'_drop_mid2, List.drop_append_of_le_length hkle]
+          = (d₁.drop (t - (t₁ + A.length))) ++ (A ++ c₃) :=
+        drop_add_of_drop_eq e'_drop_mid2 hkle
       have hX : L ≤ (((d₁.drop (t - (t₁ + A.length))) ++ A)).length := by
         simp only [List.length_append, List.length_drop]
         omega
@@ -253,10 +253,7 @@ public theorem exists_confusable_of_unbridged_tripleRepeat {α : Type*} {s A : L
           ≤ S'.length := by
         rw [hlen]
         omega
-      constructor
-      · exact hbound
-      · unfold lmer
-        rw [esR', esR, take_chain2 _ _ _ hX, take_chain2 _ _ _ hX]
+      exact ⟨hbound, lmer_eq_of_drop_eq esR' esR hX⟩
     have caseD : ∀ t ∈ T, ¬ t < t₁ → ¬ t < t₁ + A.length → ¬ t < t₂ → t < t₂ + A.length →
         (shiftT t₁ t₂ t₃ A.length d₂.length t) + L ≤ S'.length ∧
           lmer L S' (shiftT t₁ t₂ t₃ A.length d₂.length t) = lmer L s t := by
@@ -266,24 +263,20 @@ public theorem exists_confusable_of_unbridged_tripleRepeat {α : Type*} {s A : L
       have hjle : t - t₂ ≤ A.length := by omega
       have ht3 : t < t₃ := by omega
       have b3 : t + L ≤ t₃ + A.length := le_of_not_bridged hb₃ ht ht3
-      have ht_eq : t = t₂ + (t - t₂) := by omega
       have esR : s.drop t
-          = (A.drop (t - t₂)) ++ (d₂ ++ (A ++ c₃)) := by
-        conv_lhs => rw [ht_eq]
-        rw [← List.drop_drop, e_drop_t₂, List.drop_append_of_le_length hjle]
+          = ((A.drop (t - t₂)) ++ d₂) ++ (A ++ c₃) := by
+        rw [List.append_assoc, ← drop_add_of_drop_eq e_drop_t₂ hjle,
+          Nat.add_sub_cancel' (Nat.not_lt.mp h3)]
       have esR' : S'.drop (t₁ + (t - t₂))
-          = (A.drop (t - t₂)) ++ (d₂ ++ (A ++ (d₁ ++ (A ++ c₃)))) := by
-        rw [← List.drop_drop, e'_drop_t₁, List.drop_append_of_le_length hjle]
+          = ((A.drop (t - t₂)) ++ d₂) ++ (A ++ (d₁ ++ (A ++ c₃))) := by
+        rw [List.append_assoc, drop_add_of_drop_eq e'_drop_t₁ hjle]
       have hX : L ≤ ((((A.drop (t - t₂)) ++ d₂) ++ A)).length := by
         simp only [List.length_append, List.length_drop]
         omega
       have hbound : (t₁ + (t - t₂)) + L ≤ S'.length := by
         rw [hlen]
         omega
-      constructor
-      · exact hbound
-      · unfold lmer
-        rw [esR', esR, take_chain3 _ _ _ _ hX, take_chain3 _ _ _ _ hX]
+      exact ⟨hbound, lmer_eq_of_drop_eq esR' esR hX⟩
     have caseE : ∀ t ∈ T, ¬ t < t₁ → ¬ t < t₁ + A.length → ¬ t < t₂ → ¬ t < t₂ + A.length →
         t < t₃ →
         (shiftT t₁ t₂ t₃ A.length d₂.length t) + L ≤ S'.length ∧
@@ -293,24 +286,19 @@ public theorem exists_confusable_of_unbridged_tripleRepeat {α : Type*} {s A : L
       rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_left h5]
       have hkle : t - (t₂ + A.length) ≤ d₂.length := by omega
       have b3 : t + L ≤ t₃ + A.length := le_of_not_bridged hb₃ ht h5
-      have ht_eq : t = (t₂ + A.length) + (t - (t₂ + A.length)) := by omega
       have esR : s.drop t
           = (d₂.drop (t - (t₂ + A.length))) ++ (A ++ c₃) := by
-        conv_lhs => rw [ht_eq]
-        rw [← List.drop_drop, e_drop_q₂, List.drop_append_of_le_length hkle]
+        rw [← drop_add_of_drop_eq e_drop_q₂ hkle, Nat.add_sub_cancel' (Nat.not_lt.mp h4)]
       have esR' : S'.drop (t₁ + A.length + (t - (t₂ + A.length)))
-          = (d₂.drop (t - (t₂ + A.length))) ++ (A ++ (d₁ ++ (A ++ c₃))) := by
-        rw [← List.drop_drop, e'_drop_q₁, List.drop_append_of_le_length hkle]
+          = (d₂.drop (t - (t₂ + A.length))) ++ (A ++ (d₁ ++ (A ++ c₃))) :=
+        drop_add_of_drop_eq e'_drop_q₁ hkle
       have hX : L ≤ (((d₂.drop (t - (t₂ + A.length))) ++ A)).length := by
         simp only [List.length_append, List.length_drop]
         omega
       have hbound : (t₁ + A.length + (t - (t₂ + A.length))) + L ≤ S'.length := by
         rw [hlen]
         omega
-      constructor
-      · exact hbound
-      · unfold lmer
-        rw [esR', esR, take_chain2 _ _ _ hX, take_chain2 _ _ _ hX]
+      exact ⟨hbound, lmer_eq_of_drop_eq esR' esR hX⟩
     have caseF : ∀ t ∈ T, ¬ t < t₁ → ¬ t < t₁ + A.length → ¬ t < t₂ → ¬ t < t₂ + A.length →
         ¬ t < t₃ →
         (shiftT t₁ t₂ t₃ A.length d₂.length t) + L ≤ S'.length ∧
@@ -319,19 +307,15 @@ public theorem exists_confusable_of_unbridged_tripleRepeat {α : Type*} {s A : L
       unfold shiftT
       rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3, ite_eq_right h4, ite_eq_right h5]
       have ht_eq : t = t₃ + (t - t₃) := by omega
-      have es : s.drop t = (A ++ c₃).drop (t - t₃) := by
-        conv_lhs => rw [ht_eq]
-        rw [← List.drop_drop, e_drop_t₃]
-      have es' : S'.drop t = (A ++ c₃).drop (t - t₃) := by
-        conv_lhs => rw [ht_eq]
-        rw [← List.drop_drop, e'_drop_t₃]
+      have es : S'.drop t = s.drop t := by
+        rw [ht_eq, ← List.drop_drop, ← List.drop_drop, e_drop_t₃, e'_drop_t₃]
       have hbound : t + L ≤ S'.length := by
         rw [hlen]
         exact hT t ht
       constructor
       · exact hbound
       · unfold lmer
-        rw [es', es]
+        rw [es]
     have key : ∀ t ∈ T, (shiftT t₁ t₂ t₃ A.length d₂.length t) + L ≤ S'.length ∧
         lmer L S' (shiftT t₁ t₂ t₃ A.length d₂.length t) = lmer L s t := by
       intro t ht

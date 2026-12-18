@@ -21,6 +21,8 @@ import MathlibExt.Analysis.ODE.RectangularInvariant
 `WantedExt.Biology.MicrotubuleLengthWanted.Parameters`,
 `WantedExt.Biology.MicrotubuleLengthWanted.field`, and
 `WantedExt.Biology.MicrotubuleLengthWanted.stateSpace` describe the scaled mean-field model.
+`WantedExt.Biology.MicrotubuleLengthWanted.DimensionalModel.vectorField` is the vector field of
+the model before scaling, with the conditions of Definitions 2.1 and 3.1 on its shape functions.
 
 ## Main results
 
@@ -86,6 +88,84 @@ noncomputable def field (p : Parameters) (φ ψ : ℝ → ℝ)
 /-- The open physical box `(0, T̃ / N) × (0, 1) × (0, 1)`. -/
 def stateSpace (p : Parameters) : Set (ℝ × (Fin 2 → ℝ)) :=
   {x | x.1 ∈ Ioo 0 (p.tubulin / p.count) ∧ ∀ i, x.2 i ∈ Ioo 0 1}
+
+-- The dimensional model of Definitions 2.1, 3.1 and 3.2 of Nelson, Rolls, Ciocanel and McKinley,
+-- with exactly the conditions those definitions and the text on page 13 state. Index `0` is the
+-- plus end and `1` the minus end. `count` is `N`, `tubulin` is `T_tot`, `halfSaturation` is
+-- `F_{1/2}`; `growth`, `shrink`, `rescue` and `catastrophe` are `v_g`, `v_s`, `λ_{s→g}` and
+-- `λ_{g→s}`; `minimumCatastrophe` is `λ_min`, `strength` is `γ`, `characteristicLength` is `L₀`,
+-- `shape` is `φ` and `activeProportion` is `ψ_α`.
+structure DimensionalModel where
+  count : ℕ
+  tubulin : ℝ
+  halfSaturation : ℝ
+  growth : Fin 2 → ℝ
+  shrink : Fin 2 → ℝ
+  rescue : Fin 2 → ℝ
+  catastrophe : Fin 2 → ℝ
+  minimumCatastrophe : ℝ
+  strength : ℝ
+  characteristicLength : ℝ
+  shape : ℝ → ℝ
+  activeProportion : ℝ → ℝ
+  characteristicLength_pos : 0 < characteristicLength
+  minimumCatastrophe_pos : 0 < minimumCatastrophe
+  minimumCatastrophe_lt : ∀ i, minimumCatastrophe < catastrophe i
+  strength_nonneg : 0 ≤ strength
+  shape_continuousOn : ContinuousOn shape (Ici 0)
+  shape_monotoneOn : MonotoneOn shape (Ici 0)
+  shape_zero : shape 0 = -1
+  shape_one : shape 1 = 0
+  shape_hasDerivAt : HasDerivAt shape 1 1
+  activeProportion_contDiffOn : ContDiffOn ℝ 1 activeProportion (Ici 0)
+  activeProportion_strictMonoOn : StrictMonoOn activeProportion (Ici 0)
+  activeProportion_mem : ∀ u ∈ Ici (0 : ℝ), activeProportion u ∈ Icc 0 1
+  activeProportion_zero : activeProportion 0 = 0
+  activeProportion_tendsto : Tendsto activeProportion atTop (𝓝 1)
+
+/-- **Mean-field microtubule length model with length-dependent catastrophe.** A model has $N$
+microtubules sharing a total tubulin amount $T_{\mathrm{tot}}$, a half-saturation constant
+$F_{1/2}$, growth speeds $v_g^\pm$, shrinking speeds $v_s^\pm$, rescue rates
+$\lambda_{s\to g}^\pm$, catastrophe rates $\lambda_{g\to s}^\pm$ at a characteristic length
+$L_0 > 0$, a minimum catastrophe rate $\lambda_{\min}$ with
+$0 < \lambda_{\min} < \lambda_{g\to s}^\pm$, a strength $\gamma \ge 0$ of the length dependence,
+a shape function $\phi$, continuous and non-decreasing on $[0, \infty)$, with $\phi(0) = -1$,
+$\phi(1) = 0$ and $\phi'(1) = 1$, and an active microtubule proportion function $\psi$ that on
+$[0, \infty)$ is continuously differentiable, strictly increasing and $[0, 1]$-valued, with
+$\psi(0) = 0$ and $\psi(x) \to 1$ as $x \to \infty$. Superscripts $+$ and $-$ refer to the plus
+and minus ends. In the Lean, index `0` is the plus end and `1` the minus end. With
+$L_{\mathrm{crit}} = v_s^+ \ln 2 / \lambda_{s\to g}^+$, the vector field of the model sends a
+state $(L, g^+, g^-)$, a mean microtubule length and the fractions of plus and minus ends in the
+growing state, to $(\dot L, \dot g^+, \dot g^-)$, where
+$$
+\dot L = \left(v_g^+ g^+ + v_g^- g^-\right)
+\frac{T_{\mathrm{tot}} - N L}{F_{1/2} + T_{\mathrm{tot}} - N L} -
+\left(v_s^+ (1 - g^+) + v_s^- (1 - g^-)\right)
+\psi\left(\frac{\max(L, 0)}{L_{\mathrm{crit}}}\right)
+$$
+and
+$$
+\dot g^\pm = (1 - g^\pm) \lambda_{s\to g}^\pm - g^\pm \max\left(\lambda_{\min},
+\lambda_{g\to s}^\pm + \gamma L_0 \phi\left(\frac{\max(L, 0)}{L_0}\right)\right).
+$$
+For $L \ge 0$ these are the equations of the source; $\max(L, 0)$ extends them to every real $L$.
+The source indexes $\psi$ by a shape parameter $\alpha \ge 1$, which enters the model only
+through $\psi$.
+
+Source: Anna C. Nelson, Melissa M. Rolls, Maria-Veronica Ciocanel, Scott A. McKinley,
+“Minimal Mechanisms of Microtubule Length Regulation in Living Cells”, arXiv:2310.13666v3,
+https://arxiv.org/abs/2310.13666v3: Definition 2.1 with (1) and (2), p. 8; Table 1, p. 11;
+Definitions 3.1 and 3.2 with (3) and (5), p. 12; p. 13 (the values of $\psi$ lie in $[0, 1]$);
+(10), p. 14 ($L_{\mathrm{crit}}$). The extension to negative lengths is introduced here. -/
+noncomputable def DimensionalModel.vectorField (q : DimensionalModel)
+    (x : ℝ × (Fin 2 → ℝ)) : ℝ × (Fin 2 → ℝ) :=
+  ((q.growth 0 * x.2 0 + q.growth 1 * x.2 1) *
+      (q.tubulin - q.count * x.1) / (q.halfSaturation + q.tubulin - q.count * x.1) -
+    (q.shrink 0 * (1 - x.2 0) + q.shrink 1 * (1 - x.2 1)) *
+      q.activeProportion (max x.1 0 / (q.shrink 0 * Real.log 2 / q.rescue 0)),
+    fun i => (1 - x.2 i) * q.rescue i - x.2 i *
+      max q.minimumCatastrophe (q.catastrophe i +
+        q.strength * q.characteristicLength * q.shape (max x.1 0 / q.characteristicLength)))
 
 
 private lemma closure_stateSpace (p : Parameters) (hcount : 0 < p.count)

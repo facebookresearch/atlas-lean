@@ -252,7 +252,7 @@ private lemma bcProb_inter_outside_fibre_terms {p q : ℝ} (hp : 0 < p) (hp1 : p
 
 lemma bcProb_disjoint_product_dom {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 0 < q)
     {F : Finset (Sym2 V)} {A B : Set (ConfigSpace (Sym2 V))} (hB : DependsOnOutside F B)
-    {α : ℝ} (_hα : 0 ≤ α)
+    {α : ℝ}
     (hres : ∀ ψ ∈ fibreReps F,
       (∑ ρ, A.indicator (fun _ => (1 : ℝ)) ρ * condBcProb G C p q F ψ ρ) ≤ α) :
     (∑ ρ, (A ∩ B).indicator (fun _ => (1 : ℝ)) ρ * bcProb G C p q ρ)
@@ -289,12 +289,12 @@ lemma perFibre_dom_of_wired {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q
 lemma bcProb_disjoint_product_dom_wired {p q : ℝ} (hp : 0 < p) (hp1 : p < 1) (hq : 1 ≤ q)
     {F : Finset (Sym2 V)} (C' : SimpleGraph V) [DecidableRel C'.Adj] (hCC' : C ≤ C')
     {A B : Set (ConfigSpace (Sym2 V))} (hA : IsIncreasing A) (hB : DependsOnOutside F B)
-    {α : ℝ} (hα : 0 ≤ α)
+    {α : ℝ}
     (hres' : ∀ ψ ∈ fibreReps F,
       (∑ ρ, A.indicator (fun _ => (1 : ℝ)) ρ * condBcProb G C' p q F ψ ρ) ≤ α) :
     (∑ ρ, (A ∩ B).indicator (fun _ => (1 : ℝ)) ρ * bcProb G C p q ρ)
       ≤ α * (∑ ρ, B.indicator (fun _ => (1 : ℝ)) ρ * bcProb G C p q ρ) :=
-  bcProb_disjoint_product_dom G C hp hp1 (lt_of_lt_of_le one_pos hq) hB hα
+  bcProb_disjoint_product_dom G C hp hp1 (lt_of_lt_of_le one_pos hq) hB
     (perFibre_dom_of_wired G C hp hp1 hq C' hCC' hA hres')
 
 end FK
