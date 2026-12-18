@@ -29,8 +29,11 @@ input padded with `f(p)` entries `true`, for a computable function `f` of the pa
 
 * `lrsDec_npHard_and_fpt`: `lrsDec` is NP-hard, and LRS is decided in fixed-parameter time with
   the number of distinct symbols of the input string as parameter.
-* `isPolyTime_lrsKernel`: the kernelization map `lrsKernel` on pairs `(S, k)` with `S : List ℕ`
-  is polynomial-time computable; its size and equivalence properties are `lrsKernel_spec`.
+
+The polynomial-time computability of the kernelization map `lrsKernel` on pairs `(S, k)` with
+`S : List ℕ`, `isPolyTime_lrsKernel`, is proved in
+`Domains.Biology.ComputationalBiology.LongestRunSubsequenceKernel`; its size and equivalence
+properties are `lrsKernel_spec`.
 
 Source: S. Schrinner, M. Goel, M. Wulfert, P. Spohr, K. Schneeberger and G. W. Klau, "The
 longest run subsequence problem", 20th International Workshop on Algorithms in Bioinformatics
@@ -76,19 +79,6 @@ theorem_wanted lrsDec_npHard_and_fpt :
         ∀ (S : List ℕ) (k : ℕ),
           A (bitEncode (S, k), List.replicate (f S.toFinset.card) true) =
             decide (HasRunSubseqOfLength S k)
-
-/-- **Polynomial-time computability of the run-subsequence kernel.** The map that sends a pair
-`(S, k)` of a string `S : List ℕ` and a number `k : ℕ` to `lrsKernel S k` is polynomial-time
-computable with respect to the canonical bitstring encodings (`IsPolyTime`). This is the
-running-time part of the definition of a kernel; the equivalence of the instances and the
-bounds `S'.length ≤ k ^ 2` and `k' ≤ k` on `(S', k') = lrsKernel S k` are `lrsKernel_spec`.
-
-Source: R. Dondi and F. Sikora, "The longest run subsequence problem: further complexity
-results", CPM 2021, LIPIcs 191, 14:1–14:15, doi:10.4230/LIPIcs.CPM.2021.14
-(arXiv:2011.08119v2), Section 2, Parameterized Complexity (a kernel is a polynomial-time
-computable function) and Observation 6 with its proof. -/
-theorem_wanted isPolyTime_lrsKernel :
-    IsPolyTime (fun p : List ℕ × ℕ => lrsKernel p.1 p.2)
 
 end WantedExt.Biology.ComputationalBiology.LongestRunSubsequenceWanted
 

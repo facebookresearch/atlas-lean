@@ -155,22 +155,13 @@ theorem deriv_update_lmsrCost [DecidableEq ι] (b : ℝ) (hb : 0 < b) (q : ι �
     (i : ι) :
     deriv (fun t => lmsrCost b (Function.update q i (q i + t))) 0
       = lmsrPrice b q i := by
-  have hsplit : ∀ t : ℝ, (∑ j, Real.exp ((Function.update q i (q i + t)) j / b))
-      = Real.exp ((q i + t) / b)
-        + ∑ j ∈ Finset.univ.erase i, Real.exp (q j / b) := by
-    intro t
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-    congr 1
-    · simp
-    · apply Finset.sum_congr rfl
-      intro j hj
-      simp [Finset.ne_of_mem_erase hj]
   have hfun : (fun t => lmsrCost b (Function.update q i (q i + t)))
       = fun t => b * Real.log (Real.exp ((q i + t) / b)
         + ∑ j ∈ Finset.univ.erase i, Real.exp (q j / b)) := by
     funext t
     simp only [lmsrCost, Real.logSumExp]
-    rw [hsplit t]
+    simp only [Function.apply_update (fun (_ : ι) (x : ℝ) => Real.exp (x / b)),
+      Finset.sum_update_of_mem (Finset.mem_univ i), Finset.sdiff_singleton_eq_erase]
   rw [hfun]
   have haffine : HasDerivAt (fun t : ℝ => (q i + t) / b) (1 / b) 0 :=
     ((hasDerivAt_const_add_iff (q i)).mpr (hasDerivAt_id 0)).div_const b
@@ -202,17 +193,8 @@ theorem deriv_update_lmsrCost [DecidableEq ι] (b : ℝ) (hb : 0 < b) (q : ι �
   have hS0 : Real.exp ((q i + 0) / b)
       + ∑ j ∈ Finset.univ.erase i, Real.exp (q j / b)
       = ∑ j, Real.exp (q j / b) := by
-    have h0 := hsplit 0
-    have hcongr : (∑ j, Real.exp ((Function.update q i (q i + 0)) j / b))
-        = ∑ j, Real.exp (q j / b) := by
-      apply Finset.sum_congr rfl
-      intro j _
-      by_cases hj : j = i
-      · subst hj
-        simp
-      · simp [hj]
-    rw [hcongr] at h0
-    exact h0.symm
+    rw [add_zero,
+      Finset.add_sum_erase Finset.univ (fun j => Real.exp (q j / b)) (Finset.mem_univ i)]
   rw [hmul.deriv, hS0]
   simp only [lmsrPrice, Real.softmax]
   have hbne : b ≠ 0 := ne_of_gt hb
@@ -245,19 +227,9 @@ theorem tendsto_lmsrLoss_single [DecidableEq ι] (b : ℝ) (hb : 0 < b) (i : ι)
   have hsplit : ∀ t : ℝ, (∑ j, Real.exp (((Pi.single i t : ι → ℝ)) j / b))
       = Real.exp (t / b) + ((Fintype.card ι - 1 : ℕ) : ℝ) := by
     intro t
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-    congr 1
-    · simp only [Pi.single_eq_same]
-    · have h1 : ∀ j ∈ Finset.univ.erase i,
-          Real.exp (((Pi.single i t : ι → ℝ)) j / b) = 1 := by
-        intro j hj
-        have h0 : Pi.single (M := fun _ => ℝ) i t j = 0 :=
-          Pi.single_eq_of_ne (M := fun _ => ℝ) (Finset.ne_of_mem_erase hj) t
-        rw [h0]
-        simp
-      rw [Finset.sum_congr rfl h1, Finset.sum_const,
-        Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
-        nsmul_eq_mul, mul_one]
+    simp only [Pi.single, Function.apply_update (fun (_ : ι) (x : ℝ) => Real.exp (x / b)),
+      Finset.sum_update_of_mem (Finset.mem_univ i), Finset.sdiff_singleton_eq_erase]
+    simp [Finset.card_erase_of_mem]
   have hloss : ∀ t : ℝ, lmsrLoss b (Pi.single i t) i
       = b * Real.log (Fintype.card ι)
         - b * Real.log (1 + ((Fintype.card ι - 1 : ℕ) : ℝ)

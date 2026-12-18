@@ -32,24 +32,6 @@ open scoped Asymptotics
 
 namespace Cslib.Algorithms.Lean.Geometry.DavenportSchinzel
 
-private theorem level_le_half (k n : ℕ) :
-    inverseAckermannLevel k n ≤ (n + 1) / 2 := by
-  induction k generalizing n with
-  | zero => simp
-  | succ k ih =>
-    induction n using Nat.strong_induction_on with
-    | ind n ihn =>
-      by_cases hn : n ≤ 1
-      · rw [inverseAckermannLevel_succ_of_le_one k hn]
-        exact Nat.zero_le _
-      have hp := ih n
-      rw [inverseAckermannLevel_succ_of_one_lt k (by omega)]
-      by_cases hm : inverseAckermannLevel k n ≤ 1
-      · rw [inverseAckermannLevel_succ_of_le_one k hm]
-        omega
-      have hr := ihn (inverseAckermannLevel k n) (by omega)
-      omega
-
 private theorem level_succ_le_clog (k n : ℕ) :
     inverseAckermannLevel (k + 1) n ≤ Nat.clog 2 n := by
   induction n using Nat.strong_induction_on with
@@ -57,7 +39,7 @@ private theorem level_succ_le_clog (k n : ℕ) :
     by_cases hn : n ≤ 1
     · rw [inverseAckermannLevel_succ_of_le_one k hn]
       exact Nat.zero_le _
-    have hp := level_le_half k n
+    have hp := inverseAckermannLevel_le_half k n
     rw [inverseAckermannLevel_succ_of_one_lt k (by omega)]
     calc
       1 + inverseAckermannLevel (k + 1) (inverseAckermannLevel k n) ≤
@@ -69,29 +51,6 @@ private theorem level_succ_le_clog (k n : ℕ) :
         have harg : (n + 2 - 1) / 2 = (n + 1) / 2 := by omega
         rw [Nat.clog_of_one_lt (n := n) (by decide : 1 < 2) (by omega), harg,
           Nat.add_comm]
-
-private theorem level_tendsto (k : ℕ) :
-    Tendsto (inverseAckermannLevel k) atTop atTop := by
-  rw [tendsto_atTop_atTop]
-  induction k with
-  | zero =>
-    intro b
-    refine ⟨2 * b, fun n hn ↦ ?_⟩
-    rw [inverseAckermannLevel_zero]
-    omega
-  | succ k ih =>
-    intro b
-    induction b with
-    | zero => exact ⟨0, fun _ _ ↦ Nat.zero_le _⟩
-    | succ b ihb =>
-      obtain ⟨N, hN⟩ := ihb
-      obtain ⟨M, hM⟩ := ih N
-      refine ⟨max M 2, fun n hn ↦ ?_⟩
-      have hnM : M ≤ n := (le_max_left _ _).trans hn
-      have hn2 : 2 ≤ n := (le_max_right _ _).trans hn
-      have hb := hN _ (hM n hnM)
-      rw [inverseAckermannLevel_succ_of_one_lt k (by omega)]
-      omega
 
 private theorem clog_isLittleO :
     (fun n : ℕ ↦ (Nat.clog 2 n : ℝ)) =o[atTop] (fun n : ℕ ↦ (n : ℝ)) := by
@@ -117,7 +76,7 @@ public theorem inverseAckermannLevel_succ_isLittleO (k : ℕ) :
     (fun t : ℕ ↦ (inverseAckermannLevel (k + 1) t : ℝ)) =o[atTop]
       (fun t : ℕ ↦ (inverseAckermannLevel k t : ℝ)) := by
   have h := ((Asymptotics.isLittleO_const_id_atTop (1 : ℝ)).natCast_atTop.add
-    clog_isLittleO).comp_tendsto (level_tendsto k)
+    clog_isLittleO).comp_tendsto (tendsto_inverseAckermannLevel_atTop_atTop k)
   apply Asymptotics.IsLittleO.of_bound
   intro c hc
   filter_upwards [h.bound hc, eventually_gt_atTop 1] with n hn hn1
