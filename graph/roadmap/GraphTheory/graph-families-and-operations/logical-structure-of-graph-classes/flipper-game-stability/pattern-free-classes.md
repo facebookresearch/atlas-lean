@@ -13,6 +13,7 @@ vertices by a path with $r$ new internal vertices, all distinct across paths.
 
 ## Depends on
 
+- [Subdivision of a graph with $H=K_n$ and $k=r+1$](../../../extremal-graph-theory/tur-n-numbers-of-bipartite-graphs/subdivision.md)
 - [Stable, dependent, monadically stable and monadically dependent classes](../monadically-stable-and-monadically-dependent-classes.md)
 
 ## Proof depends on
