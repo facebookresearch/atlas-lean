@@ -2,7 +2,7 @@
 
 In the binary case of the gate network model, take $n$ inputs and $m$ gate outputs, with $n,m\ge 1$. Write $B=\{0,1\}$, $X=\{X_1,\ldots,X_n\}$ for the input variables and $S=\{s_1,\ldots,s_m\}$ for the state variables, one per gate output. As this page's own convention, the inputs and state variables are distinct.
 
-A network $(B,X,S,E)$ assigns to each $s_i$ an **excitation** $F_i:B^n\times B^m\to B$. This is the gate's Boolean function evaluated on the variables that feed it, ignoring the other coordinates. The edge relation $E\subseteq (X\times S)\cup(S\times S)$ contains $(v,s_i)$ exactly when $F_i$ depends on $v$. There is no acyclicity condition.
+Write the network data as $(B,X,S,(F_i)_{i=1}^m,E)$, displaying explicitly the **excitation** $F_i:B^n\times B^m\to B$ associated with each $s_i$. This is the gate's Boolean function evaluated on the variables that feed it, ignoring the other coordinates. The edge relation $E\subseteq (X\times S)\cup(S\times S)$ records only the dependencies of these functions: $(v,s_i)\in E$ exactly when $F_i$ depends on $v$. There is no acyclicity condition.
 
 A **state** $b\in B^m$ records the current gate outputs. A **total state** $(a,b)$ also records the input $a\in B^n$. The unstable variables in it are
 
