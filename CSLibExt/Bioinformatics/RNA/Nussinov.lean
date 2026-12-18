@@ -301,17 +301,13 @@ private theorem slice_structure {B : Type*} {pair : B → B → Prop} {m : ℕ}
     {s : List B} {P : Finset (ℕ × ℕ)} (hP : IsStructure pair m s P) (d n : ℕ)
     (hl : ∀ p ∈ P, d ≤ p.1) (hu : ∀ p ∈ P, p.2 < d + n) :
     IsStructure pair m ((s.drop d).take n) (move P d 0) := by
-  apply move_structure hP d 0 hl
-  intro p hp
-  have h₁ := hl p hp
-  have h₂ := hP.loop p hp
-  have h₃ := hu p hp
-  obtain ⟨a, b, ha, hb, hab⟩ := hP.compl p hp
-  refine ⟨a, b, ?_, ?_, hab⟩
-  · simpa only [Nat.add_zero, List.getElem?_take, ite_eq_left (show p.1 - d < n by omega),
-      List.getElem?_drop, Nat.add_sub_of_le h₁] using ha
-  · simpa only [Nat.add_zero, List.getElem?_take, ite_eq_left (show p.2 - d < n by omega),
-      List.getElem?_drop, Nat.add_sub_of_le (show d ≤ p.2 by omega)] using hb
+  rw [List.take_drop]
+  refine drop_structure ⟨hP.loop, fun p hp => ?_, hP.disjoint, hP.noncrossing⟩ d hl
+  have := hP.loop p hp
+  have := hu p hp
+  rw [List.getElem?_take_of_lt (show p.1 < d + n by omega),
+    List.getElem?_take_of_lt (show p.2 < d + n by omega)]
+  exact hP.compl p hp
 
 private theorem split_structure {B : Type*} {pair : B → B → Prop} {m : ℕ}
     {a : B} {rest : List B} {P : Finset (ℕ × ℕ)} (hP : IsStructure pair m (a :: rest) P)
@@ -389,16 +385,13 @@ private theorem assemble {B : Type*} {pair : B → B → Prop} {m : ℕ}
     ∃ R : Finset (ℕ × ℕ), IsStructure pair m (a :: rest) R ∧
       R.card = 1 + P.card + Q.card := by
   have hI : IsStructure pair m (a :: rest) (move P 0 1) := by
-    apply move_structure hP 0 1 (by intros; omega)
-    intro p hp
+    refine prepend_structure ⟨hP.loop, fun p hp => ?_, hP.disjoint, hP.noncrossing⟩ a
     have hb := bounds hP p hp
     simp only [List.length_take] at hb
-    obtain ⟨b, c, hb', hc', hbc⟩ := hP.compl p hp
-    refine ⟨b, c, ?_, ?_, hbc⟩
-    · simpa only [Nat.sub_zero, List.getElem?_cons_succ, List.getElem?_take,
-        ite_eq_left (show p.1 < k.val by omega)] using hb'
-    · simpa only [Nat.sub_zero, List.getElem?_cons_succ, List.getElem?_take,
-        ite_eq_left (show p.2 < k.val by omega)] using hc'
+    have hc := hP.compl p hp
+    rw [List.getElem?_take_of_lt (show p.1 < k.val by omega),
+      List.getElem?_take_of_lt (show p.2 < k.val by omega)] at hc
+    exact hc
   have hO : IsStructure pair m (a :: rest) (move Q 0 (k.val + 2)) := by
     apply move_structure hQ 0 (k.val + 2) (by intros; omega)
     intro p hp

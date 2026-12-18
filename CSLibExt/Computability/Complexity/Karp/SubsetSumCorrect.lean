@@ -120,6 +120,12 @@ theorem add_sum_digits_eq_iff {m A B : ℕ} {d e : ℕ → ℕ} (hd : ∀ q < m,
 
 /-! ### Sublists as sets of numbers -/
 
+/-- The sum of `f` over the `q < m` passing the test `p`, as a sum of `ite` over `q < m`. -/
+private theorem sum_map_filter_range (m : ℕ) (p : ℕ → Bool) (f : ℕ → ℕ) :
+    (((List.range m).filter p).map f).sum = ∑ q ∈ Finset.range m, if p q then f q else 0 := by
+  rw [← List.sum_toFinset _ (List.nodup_range.filter _), List.toFinset_filter,
+    List.toFinset_range, Finset.sum_filter]
+
 /-- **Sublists of the reduction's numbers as vertex and pair sets.** Let $n, t \in \mathbb{N}$, let
 $b$ be a list of booleans, and let $m$ be the length of the list of vertex pairs $(i, j)$,
 $i < j < n$. Write $x_v$ for the vertex number of $v$ and $y_q$ for the pair number of $q$ defined
@@ -141,16 +147,11 @@ theorem exists_sublist_ssNums_iff {n t : ℕ} {bits : List Bool} :
     · rw [List.sum_append, List.sum_toFinset _ (List.nodup_range.sublist hvs),
         List.sum_toFinset _ (List.nodup_range.sublist hqs)]
   · rintro ⟨S, hS, F, hF, rfl⟩
-    have hset : ∀ (j : ℕ) (T : Finset ℕ), T ⊆ Finset.range j →
-        ((List.range j).filter (· ∈ T)).toFinset = T := fun j T hT => by
-      ext v
-      simp only [List.mem_toFinset, List.mem_filter, List.mem_range, decide_eq_true_eq]
-      exact ⟨And.right, fun h => ⟨Finset.mem_range.1 (hT h), h⟩⟩
     refine ⟨((List.range n).filter (· ∈ S)).map (vtxNum n bits) ++
       ((List.range (pairs n).length).filter (· ∈ F)).map (edgeNum bits),
       ((List.filter_sublist).map _).append ((List.filter_sublist).map _), ?_⟩
-    rw [List.sum_append, ← List.sum_toFinset _ (List.nodup_range.filter _),
-      ← List.sum_toFinset _ (List.nodup_range.filter _), hset n S hS, hset _ F hF]
+    simp [sum_map_filter_range, Finset.sum_ite_mem, Finset.inter_eq_right.2 hS,
+      Finset.inter_eq_right.2 hF]
 
 /-! ### The numbers in base 4 -/
 
@@ -161,9 +162,7 @@ defined from $n$ and $b$ equals $4^m + \sum_{q < m} t_q 4^q$, where $t_q = 1$ if
 theorem vtxNum_eq (n : ℕ) (bits : List Bool) (v : ℕ) :
     vtxNum n bits v = 4 ^ (pairs n).length +
       ∑ q ∈ Finset.range (pairs n).length, (if touches n bits v q then 1 else 0) * 4 ^ q := by
-  rw [vtxNum, ← List.sum_toFinset _ (List.nodup_range.filter _), List.toFinset_filter,
-    List.toFinset_range, Finset.sum_filter]
-  simp [pairDigit]
+  simp [vtxNum, sum_map_filter_range, pairDigit]
 
 /-- **The target in base 4.** Let $k, n \in \mathbb{N}$, let $b$ be a list of booleans, and let $m$
 be the length of the list of vertex pairs $(i, j)$, $i < j < n$. The reduction's target for $k$,
@@ -172,9 +171,7 @@ $n$ and $b$ equals $k \cdot 4^m + \sum_{q < m} c_q 4^q$, where $c_q = 2$ if entr
 theorem ssTarget_eq (k n : ℕ) (bits : List Bool) :
     ssTarget k n bits = k * 4 ^ (pairs n).length +
       ∑ q ∈ Finset.range (pairs n).length, (if bits.getD q false then 2 else 0) * 4 ^ q := by
-  rw [ssTarget, ← List.sum_toFinset _ (List.nodup_range.filter _), List.toFinset_filter,
-    List.toFinset_range, Finset.sum_filter]
-  simp [pairDigit]
+  simp [ssTarget, sum_map_filter_range, pairDigit]
 
 /-- **A subset sum of the reduction's numbers in base 4.** Let $n \in \mathbb{N}$, let $b$ be a
 list of booleans, let $m$ be the length of the list of vertex pairs $(i, j)$, $i < j < n$, and let

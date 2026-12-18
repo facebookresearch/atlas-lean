@@ -51,21 +51,27 @@ the final symbol is included; there is no predecessor for an occurrence at posit
 def leftContexts [DecidableEq α] (y s : List α) : Finset α :=
   (Finset.univ.filter (fun k : Fin y.length => s <+: y.drop (k.val + 1))).image (y.get ·)
 
+/-- The word `a :: s` is a contiguous factor of `y` exactly when some position `p < |y|` holds
+`a` and `s` is a prefix of the suffix of `y` starting at `p + 1`. -/
+private theorem cons_infix_iff_exists {y s : List α} {a : α} :
+    a :: s <:+: y ↔ ∃ p : Fin y.length, s <+: y.drop (p.val + 1) ∧ y.get p = a := by
+  rw [isInfix_iff_exists_isPrefix_drop]
+  constructor
+  · rintro ⟨p, hp⟩
+    have hlen := hp.length_le
+    simp only [List.length_cons, List.length_drop] at hlen
+    have h : p < y.length := by omega
+    rw [List.drop_eq_getElem_cons h, List.cons_prefix_cons] at hp
+    exact ⟨⟨p, h⟩, hp.2, hp.1.symm⟩
+  · rintro ⟨p, hs, ha⟩
+    exact ⟨p, List.drop_eq_getElem_cons p.isLt ▸ List.cons_prefix_cons.mpr ⟨ha.symm, hs⟩⟩
+
 /-- Over an alphabet with decidable equality, `a` precedes an occurrence of `s` in `y` exactly
 when `a :: s` is a contiguous factor of `y`, including when `s` is empty. -/
 theorem mem_leftContexts_iff [DecidableEq α] {y s : List α} {a : α} :
     a ∈ leftContexts y s ↔ a :: s <:+: y := by
-  rw [isInfix_iff_exists_isPrefix_drop]
+  rw [cons_infix_iff_exists]
   simp only [leftContexts, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
-  constructor
-  · rintro ⟨k, hs, rfl⟩
-    exact ⟨k, List.drop_eq_getElem_cons k.isLt ▸ List.cons_prefix_cons.mpr ⟨rfl, hs⟩⟩
-  · rintro ⟨k, hk⟩
-    have hlen := hk.length_le
-    simp only [List.length_cons, List.length_drop] at hlen
-    have h : k < y.length := by omega
-    rw [List.drop_eq_getElem_cons h, List.cons_prefix_cons] at hk
-    exact ⟨⟨k, h⟩, hk.2, hk.1.symm⟩
 
 -- `a :: (u ++ [b])` is minimal absent from `y` exactly when it does not occur while `a :: u` and
 -- `u ++ [b]` do.
@@ -203,26 +209,17 @@ private theorem hasWindow_of_ends {y u : List α} {a b : α}
     (hn : ¬ (a :: (u ++ [b]) <:+: y)) (hp : a :: u <:+: y) (hs : u ++ [b] <:+: y) :
     HasWindow y (u ++ [b]) := by
   obtain ⟨r, hr, hin⟩ := inside_rank (by simp) hs
-  obtain ⟨p, hp⟩ := isInfix_iff_exists_isPrefix_drop.mp hp
-  have hlen := hp.length_le
-  simp only [List.length_cons, List.length_drop] at hlen
-  have hpos : p < y.length := by omega
-  rw [List.drop_eq_getElem_cons hpos, List.cons_prefix_cons] at hp
+  obtain ⟨⟨p, hpos⟩, hps, hpa⟩ := cons_infix_iff_exists.mp hp
   by_cases hnext : p + 1 < y.length
   · obtain ⟨t, ht, he⟩ := exists_getD_suffixArray_eq hnext
     apply crossing hr ht hin
-    · change u <+: y.drop ((suffixArray y).getD t 0)
-      rw [he]
-      exact hp.2
+    · simpa only [row, suffix, he] using hps
     · intro hx
       change u ++ [b] <+: y.drop ((suffixArray y).getD t 0) at hx
       rw [he] at hx
-      apply hn
-      apply isInfix_iff_exists_isPrefix_drop.mpr
-      refine ⟨p, ?_⟩
-      rw [List.drop_eq_getElem_cons hpos, List.cons_prefix_cons]
-      exact ⟨hp.1, hx⟩
-  · have hzero : u = [] := List.length_eq_zero_iff.mp (by omega)
+      exact hn (cons_infix_iff_exists.mpr ⟨⟨p, hpos⟩, hx, hpa⟩)
+  · have hzero : u = [] :=
+      List.prefix_nil.mp (by rwa [List.drop_eq_nil_of_le (not_lt.mp hnext)] at hps)
     subst u
     by_cases h : [] ++ [b] <+: row y 0
     · exact ⟨⟨0, by omega⟩, false, h, rfl⟩
