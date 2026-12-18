@@ -17,3 +17,7 @@ These pages concern the displacement of a saddle’s stable and unstable branche
 - [Changing the base point translates the forcing phase and rescales the integral](change-of-base-point-along-the-loop.md)
 - [A simple Melnikov zero gives a transverse homoclinic orbit of the return map](transverse-homoclinic-orbit-from-a-simple-zero.md)
 - [Accumulated divergence along a homoclinic orbit](accumulated-divergence-along-a-homoclinic-orbit.md)
+- [Phase-matched exponential fibers of a periodic orbit](phase-matched-exponential-fibers.md)
+- [Continuation of the lifted periodic orbit of a planar saddle](continued-periodic-orbit-at-a-saddle.md)
+- [Local graphs for the stable and unstable fibers of a periodic orbit](local-graphs-for-periodic-fibers.md)
+- [Parameter-dependent charts for the two local fibers of the continued periodic orbit](parameter-dependent-periodic-tail-charts.md)
