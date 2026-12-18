@@ -2,6 +2,7 @@
 
 - [Local normal form](exists-eq-add-pow-of-analytic-order-at-e.md)
 - [Local normal form, nonconstant case](exists-eq-add-pow.md)
+- [Holomorphic germs from moduli on a discrete spiral](holomorphic-germs-from-moduli-on-a-discrete-spiral.md)
 - [Local normal form at a zero, meromorphic order](exists-eq-pow-of-meromorphic-order-at-eq.md)
 - [Factorization at a zero of a holomorphic function](factorization-at-a-holomorphic-zero.md)
 - [Multiplicity from the first nonzero Taylor coefficient](multiplicity-from-the-first-nonzero-coefficient.md)
