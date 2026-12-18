@@ -31,7 +31,7 @@ In particular $h(a) = 1$ exactly when $a = h(1)^{-3/2}$.
 - [Monotonicity and limits of the Blasius shooting solution](monotonicity-and-limits-of-the-blasius-shooting-solution.md): $h(1)$ is finite and positive.
 - [Real powers of a positive number are positive](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-pos-of-pos.md): $k = a^{1/3} > 0$, and $h(1)^{-3/2} > 0$.
 - [Real power with a natural exponent](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-nat-cast.md): $k^3$ and $k^2$ as real powers of $k$.
-- [Real power with a product exponent](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-mul.md): $k^3 = a^{(1/3) \cdot 3}$ and $k^2 = a^{2/3}$, and $\big(h(1)^{-3/2}\big)^{2/3} = h(1)^{-1}$.
+- [Real power with a product exponent](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-mul.md): $k^3 = a^{(1/3) \cdot 3}$ and $k^2 = a^{2/3}$, and $\big(h(1)^{-3/2}\big)^{2/3} = h(1)^{-1}$; conversely, raising $a^{2/3} = h(1)^{-1}$ to the power $3/2$ gives $a = h(1)^{-3/2}$.
 - [Real power with exponent one](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-one.md): $a^{(1/3) \cdot 3} = a^1 = a$.
 - [Real power with a negated exponent](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow-neg.md): $h(1)^{-1} = 1/h(1)$, so $a^{2/3} h(1) = 1$ exactly when $a = h(1)^{-3/2}$.
 
