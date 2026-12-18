@@ -57,8 +57,8 @@ the weight `exp (-π ‖x‖²)`; the two differ by the factor `√(2π)` (`ellN
 
 * T. Figiel, N. Tomczak-Jaegermann, *Projections onto Hilbertian subspaces of Banach spaces*, Israel
   J. Math. 33 (1979) (not read; unverified).
-* D. R. Lewis, *Ellipsoids defined by Banach ideal norms*, Mathematika 26 (1979) (not read;
-  unverified).
+* D. R. Lewis, *Ellipsoids defined by Banach ideal norms*, Mathematika 26 (1979)
+  (not read; unverified).
 * G. Pisier, *Holomorphic semigroups and the geometry of Banach spaces*, Ann. of Math. 115 (1982)
   (not read; unverified).
 * G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University Press,
