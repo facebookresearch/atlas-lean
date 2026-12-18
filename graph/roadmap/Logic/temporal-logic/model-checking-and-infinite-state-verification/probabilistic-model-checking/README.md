@@ -14,7 +14,6 @@ Model checking of discrete-time Markov chains and Markov decision processes: rea
 - [Encode](encode.md)
 - [Markov decision processes and adversaries](markov-decision-processes-and-adversaries.md)
 - [End components](end-components.md)
-- [Reward structures](reward-structures.md)
 - [Extremal reachability probabilities](extremal-reachability-probabilities.md)
 - [Memoryless deterministic adversaries attain extremal reachability probabilities](memoryless-deterministic-adversaries-attain-extremal-reachability.md)
 - [Qualitative reachability by graph analysis](qualitative-reachability-by-graph-analysis.md)
