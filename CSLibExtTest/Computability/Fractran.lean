@@ -16,7 +16,8 @@ import Mathlib.Tactic.Ring
 
 open Fractran
 
--- Conway's prime-generating program, the example of the source's introduction.
+-- Conway's prime-generating program, the example in the introduction of Endrullis, Grabmayer and
+-- Hendriks, *Complexity of Fractran and Productivity* (arXiv:0903.4366v3, p. 2).
 private def primegame : List ℚ :=
   [17 / 91, 78 / 85, 19 / 51, 23 / 38, 29 / 33, 77 / 29, 95 / 23, 77 / 19, 1 / 17, 11 / 13,
     13 / 11, 15 / 14, 15 / 2, 55 / 1]
