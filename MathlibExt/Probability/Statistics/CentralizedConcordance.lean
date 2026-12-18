@@ -163,19 +163,13 @@ private theorem transfer_eigen {V W : Type*} [AddCommGroup V] [Module ℝ V]
 
 private theorem right_eq (U : Matrix (Fin n) (Fin N) ℝ) :
     toEuclideanLin (Uᵀ * U) = (LinearMap.adjoint (toEuclideanLin U)).comp (toEuclideanLin U) := by
-  let b (d : ℕ) := EuclideanSpace.basisFun (Fin d) ℝ
-  change toLin (b N).toBasis (b N).toBasis (Uᵀ * U) = _
-  rw [toLin_mul (b N).toBasis (b n).toBasis, ← conjTranspose_eq_transpose_of_trivial U,
-    toLin_conjTranspose]
-  rfl
+  rw [← toEuclideanLin_conjTranspose_eq_adjoint, conjTranspose_eq_transpose_of_trivial]
+  exact toLpLin_mul 2 2 2 Uᵀ U
 
 private theorem left_eq (U : Matrix (Fin n) (Fin N) ℝ) :
     toEuclideanLin (U * Uᵀ) = (toEuclideanLin U).comp (LinearMap.adjoint (toEuclideanLin U)) := by
-  let b (d : ℕ) := EuclideanSpace.basisFun (Fin d) ℝ
-  change toLin (b n).toBasis (b n).toBasis (U * Uᵀ) = _
-  rw [toLin_mul (b n).toBasis (b N).toBasis, ← conjTranspose_eq_transpose_of_trivial U,
-    toLin_conjTranspose]
-  rfl
+  rw [← toEuclideanLin_conjTranspose_eq_adjoint, conjTranspose_eq_transpose_of_trivial]
+  exact toLpLin_mul 2 2 2 U Uᵀ
 
 private theorem top_dominates {p : ℕ} [NeZero p] {M : Matrix (Fin p) (Fin p) ℝ}
     (hm : M.IsHermitian) {t : ℝ} (ht : Module.End.HasEigenvalue (toEuclideanLin M) t) :

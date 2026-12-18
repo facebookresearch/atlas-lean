@@ -4,6 +4,7 @@
 
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](dirichlet-pointwise-convergence.md)
 - [Symmetric Fourier partial sums](fourier-partial-sum.md)
+- [One-sided frequency sums at a jump](one-sided-frequency-sums-at-a-jump.md)
 - [Cesàro means of Fourier series](fourier-cesaro-mean.md)
 - [Fourier characters of the circle of length 2π at real points](fourier-coe-two-pi.md)
 - [A periodic function agrees with its lift to the circle at every real point](lift-periodic-continuous-map-coe-two-pi.md)
@@ -18,3 +19,4 @@
 - [Almost-everywhere convergence of symmetric Fourier sums in L log L, as a statement](symmetric-fourier-convergence-l-log-l.md)
 
 - [Heat evolution on an insulated interval](insulated-interval/README.md)
+- [Fourier series for ramp forcing on an interval](fourier-series-for-ramp-forcing-on-an-interval/README.md)
