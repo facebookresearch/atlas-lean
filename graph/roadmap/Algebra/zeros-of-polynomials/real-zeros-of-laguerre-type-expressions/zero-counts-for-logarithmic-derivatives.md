@@ -21,4 +21,5 @@ For a meromorphic function $h$ with finitely many real zeros and not identically
 
 ## Sources
 
+- Mikhail Tyaglov, [*Distribution of Real Critical Points of Logarithmic Derivatives of Real Entire Functions*](https://depositonce.tu-berlin.de/bitstreams/9c920412-cf81-497c-83a3-1959f62fefdc/download), doctoral dissertation, Technische Universität Berlin (2009), Definitions 2.2–2.4, p. 6, Notation 2.6, p. 7, and (2.11)–(2.12) with the convention between them, p. 10.
 - Mikhail Tyaglov, [*On the number of real critical points of logarithmic derivatives and the Hawaii conjecture*](https://doi.org/10.1007/s11854-011-0011-1), *Journal d'Analyse Mathématique* **114** (2011), 1–62 (not read; unverified). Author's version [arXiv:0902.0413v3](https://arxiv.org/pdf/0902.0413v3), Definitions 1.1–1.4 and Notation 1.6, p. 4; §1.2, p. 6; (1.6) and the exclusion of pure exponentials, p. 7; (1.7), p. 8. Here only the polynomial and exponential times polynomial cases are used.

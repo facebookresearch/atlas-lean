@@ -34,4 +34,5 @@ The upper estimate is the original Hawaii conjecture for polynomials, proved by 
 
 ## Sources
 
+- Mikhail Tyaglov, [*Distribution of Real Critical Points of Logarithmic Derivatives of Real Entire Functions*](https://depositonce.tu-berlin.de/bitstreams/9c920412-cf81-497c-83a3-1959f62fefdc/download), doctoral dissertation, Technische Universität Berlin (2009), Hawaii conjecture, p. 2, Proposition 1.1, p. 3, Notation 2.6, p. 7, (2.11) and convention, p. 10, and Theorem 4.19, (4.79)–(4.86), pp. 53–54.
 - Mikhail Tyaglov, [*On the number of real critical points of logarithmic derivatives and the Hawaii conjecture*](https://doi.org/10.1007/s11854-011-0011-1), *Journal d'Analyse Mathématique* **114** (2011), 1–62 (not read; unverified). Author's version [arXiv:0902.0413v3](https://arxiv.org/pdf/0902.0413v3), Hawaii conjecture, p. 2; Proposition 1, p. 3; Definitions 1.1–1.4 and Notation 1.6, p. 4; (1.6) and convention, p. 7; Theorem 4.1, (4.1) and proof, pp. 45–47, for polynomials.

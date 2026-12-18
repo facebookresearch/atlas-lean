@@ -32,4 +32,5 @@ Separate the choice of shift at a maximal critical value from the comparison on 
 
 ## Sources
 
+- Mikhail Tyaglov, [*Distribution of Real Critical Points of Logarithmic Derivatives of Real Entire Functions*](https://depositonce.tu-berlin.de/bitstreams/9c920412-cf81-497c-83a3-1959f62fefdc/download), doctoral dissertation, Technische Universität Berlin (2009), Definitions 2.24–2.25, p. 14, Theorem 2.26 and proof, pp. 15–17, Theorem 4.16 and Remark 4.17, p. 52, and the chosen shifts in (4.81)–(4.82), p. 53.
 - Mikhail Tyaglov, [*On the number of real critical points of logarithmic derivatives and the Hawaii conjecture*](https://doi.org/10.1007/s11854-011-0011-1), *Journal d'Analyse Mathématique* **114** (2011), 1–62 (not read; unverified). Author's version [arXiv:0902.0413v3](https://arxiv.org/pdf/0902.0413v3), Definitions 1.23–1.24, Theorem 1.25 and its proof, pp. 11–14; Theorem 3.16, (3.78), cases I–II, p. 44; first step of the proof of Theorem 4.1 through (4.4), p. 46.
