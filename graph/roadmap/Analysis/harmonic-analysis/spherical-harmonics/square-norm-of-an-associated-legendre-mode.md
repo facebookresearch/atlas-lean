@@ -12,12 +12,13 @@ Thus the separated angular factor $P_\ell^m(\cos\theta)$ has unit norm in $L^2((
 
 ## Depends on
 
-- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the square norm is the integral of the squared modulus in the specified measure. Under $x=\cos\theta$, the polar-angle weight gives $|dx|=\sin\theta\,d\theta$.
+- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): the square norm is the integral of the squared modulus in the specified measure.
 
 ## Proof depends on
 
 - [Hilbert basis of orthogonal polynomials on $[-1, 1]$](../../hilbert-spaces/orthogonal-polynomial-hilbert-basis.md): the Legendre polynomial $P_\ell$ is orthogonal to every polynomial of lower degree for weight one. In fact, Rodrigues’ formula also gives this directly by integrating by parts $\ell$ times; the last derivative of a lower-degree polynomial vanishes. For the ordinary square norm, the same calculation against $P_\ell$ gives $2^{-\ell}a_\ell\int_{-1}^1(1-x^2)^\ell dx$, where its leading coefficient is $a_\ell=(2\ell)!/[2^\ell(\ell!)^2]$. The last integral starts at $2$ for $\ell=0$ and is $2\ell/(2\ell+1)$ times its predecessor, by integrating the derivative of $x(1-x^2)^\ell$ for $\ell\ge1$. This yields $2/(2\ell+1)$.
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md): put $Q=(1-x^2)^mP_\ell^{(m)}$. The integral of $|P_\ell^m|^2$ is $\int_{-1}^1 P_\ell^{(m)}Q$. Integrating by parts $m$ times moves the derivatives onto $Q$ with sign $(-1)^m$; its derivatives of orders below $m$ vanish at both endpoints. The polynomial $(-1)^mQ^{(m)}$ has degree $\ell$ and leading coefficient $a_\ell(\ell+m)!/(\ell-m)!$. Subtracting that factorial ratio times $P_\ell$ therefore leaves a polynomial orthogonal to $P_\ell$. The integral is precisely the ratio times the ordinary square norm.
+- [Change of variables in the Lebesgue integral on the line](../../real-functions/integration/change-of-variables-on-an-interval.md): with $\varphi=\cos$, injective and differentiable on $(0,\pi)$ with $|\varphi'|=\sin$, the substitution $x=\cos\theta$ turns the integral over $[-1,1]$ into the integral over $(0,\pi)$ with weight $\sin\theta\,d\theta$, which gives the normalization of $P_\ell^m(\cos\theta)$.
 
 ## Sources
 
