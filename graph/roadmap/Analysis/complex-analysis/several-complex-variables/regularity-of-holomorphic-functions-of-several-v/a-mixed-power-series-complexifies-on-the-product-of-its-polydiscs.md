@@ -13,6 +13,7 @@ Its sum is holomorphic on $P\times P^*$ and satisfies $F(z,\bar z)=f(z)$ for eve
 ## Depends on
 
 - [Real-analytic functions on open subsets of $\mathbb{R}^n$](../../../potential-theory/regularity-of-harmonic-functions/real-analytic-function.md): apply real analyticity to the real and imaginary parts in the underlying real coordinates; the hypothesis specifies one expansion on the entire given polydisc.
+- [A polydisc with permitted whole-plane factors](../wirtinger-derivatives-and-the-cauchy-green-trans/dolbeault-exactness-on-product-discs/possibly-unbounded-polydisc.md): $P=\Delta_r(a)$ and $P^*=\Delta_r(\bar a)$ with the same finite polyradius.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): each coordinate disc uses the complex modulus.
 - [Polyradius Weight](../rings-of-convergent-power-series/polyradius-weight.md): the absolute value of a monomial is a product of coordinate radii raised to the multi-index powers.
 - [Product topology](../../../../Topology/topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md): the two coordinates range independently in the doubled space.
