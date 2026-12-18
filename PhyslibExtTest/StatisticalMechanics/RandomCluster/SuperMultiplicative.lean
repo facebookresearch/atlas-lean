@@ -108,8 +108,8 @@ private lemma juxtaposition_cardinals {V : ℕ → Type*}
     intro a b
     rw [(hjux a b).card_edgeFinset_eq, fsm_edgeFinset_sum,
       Finset.card_union_of_disjoint (fsm_images_disjoint (G a) (G b)),
-      Finset.card_image_of_injective _ fsm_map_inl_injective,
-      Finset.card_image_of_injective _ fsm_map_inr_injective]
+      Finset.card_image_of_injective _ (Sym2.map.injective Sum.inl_injective),
+      Finset.card_image_of_injective _ (Sym2.map.injective Sum.inr_injective)]
 
 private theorem raw_partition_unbounded {V : ℕ → Type*}
     [∀ n, Fintype (V n)] [∀ n, DecidableEq (V n)]
