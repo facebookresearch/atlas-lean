@@ -19,6 +19,9 @@
 - [Two limit cycles attained in the quintic Liénard model](quintic-lienard-two-limit-cycles-attained.md)
 - [The number of periodic orbits of planar polynomial vector fields is not computable](number-of-periodic-orbits-not-computable.md)
 - [Melnikov integrals for periodic orbits](melnikov-integrals-for-periodic-orbits/README.md)
+- [A computable real parameter for diagonal halting](computable-diagonal-halting-parameter.md)
+- [Periodic orbits of the radial cubic family](periodic-orbits-of-halting-cubics.md)
+- [Orbit-count recurrence for the radial product family](orbit-count-for-halting-products.md)
 
 ## Divergence and closed trajectories in planar regions
 
