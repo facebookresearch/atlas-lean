@@ -14,13 +14,12 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
-import CSLibExt.Computability.Complexity.MapFirst
+import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PairProjection
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # MAXIMUM K-PLEX belongs to NP
@@ -41,9 +40,9 @@ isolated vertex, so its size is at most `k + 2 |E|`, and the certificate stays p
 bounded.
 
 * `check_sound`, `check_complete`: a passing certificate on a well-formed edge list gives a
-  well-formed instance with a `k`-plex of size `c`, and a `k`-plex of size `c` gives a passing
-  certificate (`certificateOf`). With the GRAPH COLORING part, the certificate has at most
-  `200 (|x| + k + 1)³` bits on an encoding `x` (`length_certificate_le`).
+  well-formed instance with a `k`-plex of size `c`, and a `k`-plex of size `c` of a well-formed
+  instance gives a passing certificate (`certificateOf`). With the GRAPH COLORING part, the
+  certificate has at most `200 (|x| + k + 1)³` bits on an encoding `x` (`length_certificate_le`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
   it to `check`.
@@ -321,9 +320,9 @@ private def checkRaw (k : ℕ) (x w : List Bool) : Bool :=
 
 /-! ### Delegating the edge list to GRAPH COLORING -/
 
--- The glue of this section, the map of an encoded instance `(n, E, c)` to the GRAPH COLORING
--- instance `(n, E, n)` and the fact that GRAPH COLORING accepts it exactly when the edge list is
--- well formed, is repeated in sibling membership proofs, which may later share one lemma.
+-- The map of an encoded instance `(n, E, c)` to the GRAPH COLORING instance `(n, E, n)`: GRAPH
+-- COLORING accepts it when the instance is well formed, and a certificate that passes its check
+-- shows that the edge list is well formed.
 
 /-- An encoded instance `(n, E, c)` to the encoded GRAPH COLORING instance `(n, E, n)`. -/
 private def reduce (x : List Bool) : List Bool :=
@@ -332,12 +331,7 @@ private def reduce (x : List Bool) : List Bool :=
 private theorem decode_pair_of {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
     {p r : List Bool} {a : α} {b : β} (hp : bitDecode p = some a) (hr : bitDecode r = some b) :
     bitDecode (α := α × β) (delimit p ++ r) = some (a, b) := by
-  change (match undelimit (delimit p ++ r) with
-    | none => none
-    | some (p, r) => match bitDecode (α := α) p, bitDecode (α := β) r with
-      | some a, some b => some (a, b)
-      | _, _ => none) = _
-  rw [undelimit_delimit]
+  rw [Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit]
   simp [hp, hr]
 
 private theorem decode_reduce {x : List Bool} {n c : ℕ} {E : List (ℕ × ℕ)}
@@ -356,8 +350,8 @@ private theorem length_reduce_le {x : List Bool} {n c : ℕ} {E : List (ℕ × �
   simp only [reduce, firstFrame_delimit, afterFrame_delimit, List.length_append, length_delimit]
   omega
 
-/-- GRAPH COLORING accepts `(n, E, n)` exactly when the edge list is well formed: every graph on
-`n` vertices is `n`-colorable. -/
+/-- GRAPH COLORING accepts `(n, E, n)` when the instance is well formed: every graph on `n`
+vertices is `n`-colorable. -/
 private theorem graphColoringDec_reduce {x : List Bool} {n c : ℕ} {E : List (ℕ × ℕ)}
     (hx : bitDecode (α := MaximumKPlexInstance) x = some (n, E, c)) (hw : WellFormed (n, E, c)) :
     GraphColoring.graphColoringDec (reduce x) = true := by
