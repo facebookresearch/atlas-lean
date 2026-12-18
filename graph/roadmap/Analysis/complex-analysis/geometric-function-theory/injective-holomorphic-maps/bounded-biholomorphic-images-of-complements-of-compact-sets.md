@@ -5,6 +5,8 @@ Let $K\subset\mathbb C^n$ be compact and suppose $U=\mathbb C^n\setminus K$ is a
 ## Depends on
 
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md): the set removed from the whole space is compact, and its complement is assumed connected.
+- [Connected space](../../../../Topology/general-topology/connectedness/connected-space.md): a domain is a connected open set; this applies to $U$ and to the bounded target.
+- [Interior of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md): the planar assertion assumes that $K$ has nonempty interior.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): a bounded domain is a connected open set contained in a ball of finite radius. Nonempty interior of the planar compact set means that it contains an open disc of positive radius.
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md) and [Biholomorphic maps between open sets of the plane](../riemann-mapping-theorem/is-biholomorphic-on.md): a biholomorphism is a bijection holomorphic in both directions. In several variables holomorphy means complex Fréchet differentiability on the open set.
 
