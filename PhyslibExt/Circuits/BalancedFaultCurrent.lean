@@ -259,11 +259,6 @@ lemma faultPhaseCurrents_perUnit (E Zth Zf : ℂ) (Vb Ib : ℝ) (hVb : 0 < Vb) (
 
 /-! ## E. Validation cases -/
 
-/-- Bolted fault: with `Zf = 0` the fault voltage is zero, for every `E` and `Zth` (also for
-`Zth = 0`, where the fault current is `0` by the convention `x / 0 = 0`). -/
-lemma faultVoltage_bolted (E Zth : ℂ) : faultVoltage E Zth 0 = 0 :=
-  zero_mul _
-
 /-- Bolted fault behind a purely reactive Thevenin impedance `X * i` with
 `X ≠ 0`: the fault current is `-i * E / X`. For `E ≠ 0` it lags the source by a
 quarter period for `X > 0` and leads it for `X < 0`: with phasors rotating as `exp (i ω t)`,

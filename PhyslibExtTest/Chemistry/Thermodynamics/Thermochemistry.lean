@@ -52,7 +52,7 @@ example : (∑ r, testCoeffs r * reactionEnthalpy testH (testReactions r)) = -70
   norm_num [reactionEnthalpy_apply, Fin.sum_univ_two, testH, testCoeffs, testReactions]
 
 example : reactionEnthalpy testH 0 = 0 :=
-  reactionEnthalpy_zero _
+  map_zero _
 
 /-- Abstract formation enthalpies: species 0 and 1 are reference-state elements. -/
 def testHf : Fin 3 → ℝ := ![0, 0, 5]
@@ -162,7 +162,6 @@ end PhyslibExtTest.Chemistry.Thermodynamics
 #print axioms Chemistry.Thermodynamics.hess_add
 #print axioms Chemistry.Thermodynamics.hess_smul
 #print axioms Chemistry.Thermodynamics.hess_double
-#print axioms Chemistry.Thermodynamics.reactionEnthalpy_zero
 #print axioms Chemistry.Thermodynamics.reference_species_contrib_eq_zero
 #print axioms Chemistry.Thermodynamics.reactionEnthalpy_shift_of_isBalanced
 #print axioms Chemistry.Thermodynamics.kirchhoff_law
