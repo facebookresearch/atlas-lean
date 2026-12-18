@@ -24,13 +24,6 @@ namespace CSLibExtTest.Complexity.NPComplete.TantrixRotationPuzzleMemNP
 open MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.TantrixRotationPuzzle
 
--- The verifier and the polynomial that NP membership provides accept exactly the yes-instances.
-private theorem verifier_iff :
-    ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
-      MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧ ∀ x, tantrixRotationPuzzleDec x = true ↔
-        ∃ w : List Bool, w.length ≤ p.eval x.length ∧ R (x, w) = true :=
-  tantrixRotationPuzzle_mem_NP
-
 -- Two equal tiles at `(0, 0)` and `(1, 1)`, facing across edge `0`.
 private def facing : TantrixRotationPuzzleInstance :=
   [((0, 0), [0, 0, 1, 1, 2, 2]), ((1, 1), [0, 0, 1, 1, 2, 2])]
@@ -45,7 +38,7 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧
       ∃ w : List Bool, w.length ≤ p.eval (bitEncode facing).length ∧
         R (bitEncode facing, w) = true := by
-  obtain ⟨p, R, hR, h⟩ := verifier_iff
+  obtain ⟨p, R, hR, h⟩ := tantrixRotationPuzzle_mem_NP
   exact ⟨p, R, hR, (h _).mp facing_accepted⟩
 
 -- Three mutually adjacent tiles at `(0, 0)`, `(1, 1)` and `(1, 0)`.
@@ -81,7 +74,7 @@ example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧
       ∀ w : List Bool, w.length ≤ p.eval (bitEncode corner).length →
         R (bitEncode corner, w) = false := by
-  obtain ⟨p, R, hR, h⟩ := verifier_iff
+  obtain ⟨p, R, hR, h⟩ := tantrixRotationPuzzle_mem_NP
   refine ⟨p, R, hR, fun w hw => ?_⟩
   cases hr : R (bitEncode corner, w) with
   | false => rfl
@@ -113,7 +106,7 @@ private theorem stacked_rejected : tantrixRotationPuzzleDec stacked = false := b
 example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧
       ∀ w : List Bool, w.length ≤ p.eval stacked.length → R (stacked, w) = false := by
-  obtain ⟨p, R, hR, h⟩ := verifier_iff
+  obtain ⟨p, R, hR, h⟩ := tantrixRotationPuzzle_mem_NP
   refine ⟨p, R, hR, fun w hw => ?_⟩
   cases hr : R (stacked, w) with
   | false => rfl
@@ -144,7 +137,7 @@ private theorem neighbours_accepted : tantrixRotationPuzzleDec neighbours = true
 example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧
       ∃ w : List Bool, w.length ≤ p.eval neighbours.length ∧ R (neighbours, w) = true := by
-  obtain ⟨p, R, hR, h⟩ := verifier_iff
+  obtain ⟨p, R, hR, h⟩ := tantrixRotationPuzzle_mem_NP
   exact ⟨p, R, hR, (h _).mp neighbours_accepted⟩
 
 end CSLibExtTest.Complexity.NPComplete.TantrixRotationPuzzleMemNP
