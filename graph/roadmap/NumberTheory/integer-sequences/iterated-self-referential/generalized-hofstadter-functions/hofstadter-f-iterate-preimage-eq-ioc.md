@@ -10,4 +10,4 @@ $L_k^j(F_k^j(m) - 1) < m \le L_k^j(F_k^j(m))$.
 
 ## Sources
 
-- Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3, Theorem 6 (`jis-2026-26.3.3-thm-6`).
+- Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3, Theorem 3.1 (pp. 8–9; `jis-2026-26.3.3-thm-6`).

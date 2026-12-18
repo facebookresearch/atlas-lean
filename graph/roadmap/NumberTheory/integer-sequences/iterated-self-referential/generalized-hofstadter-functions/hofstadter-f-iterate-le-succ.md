@@ -6,4 +6,4 @@ $F_k^j$ is its $j$-fold iterate.
 
 ## Sources
 
-- Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3, Theorem 22 (`jis-2026-26.3.3-thm-22`).
+- Pierre Letouzey, Shuo Li, and Wolfgang Steiner, *Pointwise Order of Generalized Hofstadter Functions G, H, and Beyond*, Journal of Integer Sequences 29 (2026), Article 26.3.3, Theorem 7.4 (p. 20; `jis-2026-26.3.3-thm-22`).
