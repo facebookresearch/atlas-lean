@@ -19,7 +19,6 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
 import MathlibExt.Computability.TuringMachine.Iteration
 import MathlibExt.Computability.TuringMachine.Recursive.OfTM2
 import Mathlib.Combinatorics.SimpleGraph.Metric
@@ -41,15 +40,16 @@ depth `d`, the index `j` of an entry of the edge list, the parent edge of `v`, a
   depth, and a running weight at least the running weight before it plus the weight of its parent
   edge.
 
-Weights are only added and compared, never enumerated, so the certificate stays short when `K` is
-large.
+Vertices, `n`, `k` and weights are only compared and added, never enumerated, so the certificate
+stays short when `n` or `K` is large: a tree has one vertex more than it has edges, so at most one
+more than the entries of the edge list.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance and a subtree
   (the listed vertices with their parent edges: every vertex reaches the root along parent edges,
   and there is one edge fewer than vertices) with at least `k` vertices and weight at most `K`. A
   well-formed instance with such a subtree passes the certificate that tags the entries
   `1, 2, …`, roots the tree at its least vertex, and takes distances to the root as depths; on an
-  encoding `x` it has at most `40 (|x| + 1)³` bits (`length_certificateOf_le`).
+  encoding `x` it has at most `30 (|x| + 1)²` bits (`length_certificate_le`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
   it to `check`. The running weights are compared with sums by `polyAddLe`, a bit-serial addition
@@ -122,7 +122,7 @@ private def check (i : BoundedDiameterSpanningTreeInstance) (c : Certificate) : 
   (decide (0 < i.2.2.1) && decide (i.2.2.1 ≤ i.1) && decide (0 < i.2.2.2) &&
       i.2.1.all (edgeOk i.1)) &&
     tagsOk i.2.1 c.1 &&
-    (decide (i.2.2.1 < c.2.length + 1) && c.2.all (recOk i.1 i.2.2.2) &&
+    (decide (i.2.2.1 ≤ c.2.length) && c.2.all (recOk i.1 i.2.2.2) &&
       decide (c.2.IsChain fun p q => stepOk i.2.1 c.2 p q = true))
 
 /-! ### Soundness -/
@@ -262,7 +262,7 @@ private theorem check_sound {i : BoundedDiameterSpanningTreeInstance} {c : Certi
     exact this
   have hR : R ≠ [] := by
     rintro rfl
-    simp only [List.length_nil, zero_add, Nat.lt_one_iff] at hkR
+    simp only [List.length_nil, Nat.le_zero] at hkR
     exact absurd hkR (Nat.pos_iff_ne_zero.mp hwf.2.1)
   obtain ⟨a, l, rfl⟩ := List.exists_cons_of_ne_nil hR
   -- The facts the chain gives.
@@ -941,7 +941,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : BoundedDiameterSpanningTreeIn
   obtain ⟨hk, hK⟩ := decode_pair_fields hx₂
   obtain ⟨hT, hR⟩ := decode_pair_fields hw
   have hkR : frameLt (firstFrame (afterFrame (afterFrame x))) (delimit [] ++ afterFrame w) =
-      decide (k < R.length + 1) := by
+      decide (k ≤ R.length) := by
     change (undelimitBlocks (afterFrame w)).bind (List.mapM bitDecode) = some R at hR
     obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hR
     have hl := (List.mapM_eq_some_iff_forall₂.mp hm).length_eq
@@ -949,7 +949,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : BoundedDiameterSpanningTreeIn
     have he : delimit [] ++ (bs.map delimit).flatten = (([] :: bs).map delimit).flatten := rfl
     rw [he]
     simp only [frameLt, undelimitBlocks_flatten_delimit, List.length_cons,
-      decodeNat_eq_of_decode hk, hl]
+      decodeNat_eq_of_decode hk, hl, Nat.lt_succ_iff]
   simp only [checkRaw, check]
   rw [not_isEmpty_eq, not_decide_lt, not_isEmpty_eq, allF_decode hE fun e edge he =>
       edgeOkRaw_eq _ e he, tagsOkRaw_eq hE hT, hkR,
