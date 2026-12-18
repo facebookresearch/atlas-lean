@@ -1,0 +1,35 @@
+# Shifted Abel correlations recover the atoms of a circle measure
+
+Let $\nu$ be a finite positive measure on the unit circle $\mathbb T$. Write $c_n=\int_{\mathbb T}\overline\zeta^{\,n}\,d\nu(\zeta)$ for $n\ge0$. For every integer $k\ge0$ the shifted correlations have the limit
+
+$$
+ \lim_{r\uparrow1}(1-r^2)\sum_{n=0}^\infty r^{2n}c_{n+k}\overline{c_n}
+ =\sum_{\zeta\in\mathbb T}\nu(\{\zeta\})^2\overline\zeta^{\,k}.
+$$
+
+Thus the lags determine the locations and masses of all atoms, not only the sum of their squared masses. Equivalently, let $G(z)=\int_{\mathbb T}(1-z\overline\zeta)^{-1}\,d\nu(\zeta)$ for $|z|<1$. As $r\uparrow1$, the measures
+
+$$
+ (1-r^2)|G(re^{i\theta})|^2\frac{d\theta}{2\pi}
+ \quad\text{converge weakly to}\quad
+ \sum_{\zeta\in\mathbb T}\nu(\{\zeta\})^2\delta_\zeta.
+$$
+
+Here weak convergence means convergence against every continuous function on the circle, and the sums run over the at most countably many atoms of $\nu$.
+
+## Depends on
+
+- [Fourier coefficients of a measure on the circle](fourier-coeff-measure.md)
+
+## Proof depends on
+
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fejér's theorem: uniform convergence of Cesàro–Fourier means](../fej-r-kernel-and-fej-r-s-theorem/fejer-uniform-convergence.md)
+
+## Related topics
+
+- [Wiener's atom-detection formula](wiener-atom-detection.md): is a scalar Cesàro limit at zero lag for a probability measure; it does not state the shifted Abel or weak boundary limits.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=132), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §3.4, Theorem 3.19, (3.92)–(3.93), printed p. 120, for the disk Herglotz representation of a circle measure, the convention against which $G$ is normalized by the identity $(\zeta+z)/(\zeta-z)=2/(1-z\overline\zeta)-1$ on the unit circle. The main result is derived here.
