@@ -8,10 +8,6 @@ This is a relation over the local germ ring; the coefficients are not required t
 
 
 
-## Expansion
-
-Establish the local coordinate-ideal membership in (10.22) for the independent equations obtained by deleting one circuit element (pp. 336–337).
-
 ## Depends on
 
 - [Arrangement points of a pole hypersurface](arrangement-points-of-a-pole-hypersurface.md)
@@ -20,7 +16,9 @@ Establish the local coordinate-ideal membership in (10.22) for the independent e
 
 ## Proof depends on
 
+
 - [Inverse function theorem on manifolds](../../../../../Geometry/differential-geometry/differentiable-manifolds/diffeomorphisms-and-local-diffeomorphisms/of-is-invertible-mfderiv.md)
+- [Local ideal membership after deleting a circuit element](circuit-deletion-ideal-membership.md)
 
 ## Sources
 

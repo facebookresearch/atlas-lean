@@ -20,3 +20,5 @@ Local intersections, normal-torus residues and saddle expansions for multivariat
 - [One-coordinate coefficient localisation at a multiple point](one-coordinate-surgery-at-a-multiple-point.md)
 - [Simplex integral for complex divided differences](simplex-integral-for-complex-divided-differences.md)
 - [Stationary parameters for the simplex phase](stationary-parameters-for-the-simplex-phase.md)
+- [Radical ideals of independent sheet equations](radical-ideals-of-independent-sheets.md)
+- [Local ideal membership after deleting a circuit element](circuit-deletion-ideal-membership.md)
