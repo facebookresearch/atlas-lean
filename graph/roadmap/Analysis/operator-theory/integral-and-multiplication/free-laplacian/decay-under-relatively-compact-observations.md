@@ -1,6 +1,6 @@
 # Decay of unitary evolution under bounded relatively compact observations
 
-Let $A$ be a self-adjoint operator on a complex separable [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) $H$ with [spectral resolution](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md), let $P^{\mathrm{ac}}$ be the orthogonal projection onto its absolutely continuous subspace $\mathcal H_{\mathrm{ac}}$ of vectors whose scalar spectral measure is absolutely continuous with respect to Lebesgue measure, and let $K$ be a [bounded linear operator](../../bounded-operators/bounded-linear-operator.md) on $H$ that is relatively compact with respect to $A$, meaning that $K(A + i)^{-1}$ is a [compact operator](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md) on $H$. Then for every $\psi \in H$,
+Let $A$ be a [self-adjoint](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md) operator on a complex separable [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md) $H$ with [spectral resolution](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md), let $P^{\mathrm{ac}}$ be the orthogonal projection onto its [absolutely continuous subspace](../../spectral-theory/spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md) $\mathcal H_{\mathrm{ac}}$ of vectors whose scalar spectral measure is absolutely continuous with respect to [Lebesgue measure](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md), and let $K$ be a [bounded linear operator](../../bounded-operators/bounded-linear-operator.md) on $H$ that is relatively compact with respect to $A$, meaning that $K(A + i)^{-1}$ is a [compact operator](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md) on $H$. Then for every $\psi \in H$,
 
 $$\lim_{t \to \infty} \|K e^{-itA} P^{\mathrm{ac}} \psi\| = 0.$$
 
@@ -10,6 +10,9 @@ $$\lim_{t \to \infty} \|K e^{-itA} P^{\mathrm{ac}} \psi\| = 0.$$
 - [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md)
 - [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
+- [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md)
+- [Absolutely continuous, singular continuous and pure point spectral subspaces](../../spectral-theory/spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md)
+- [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)
 
 ## Proof depends on
 

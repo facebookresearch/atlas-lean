@@ -19,10 +19,12 @@ $$
 - [Compactness of products of multiplication and Fourier multipliers](products-of-position-and-fourier-multipliers.md)
 - [Absolutely continuous spectrum of the free Laplacian](absolutely-continuous-spectrum-of-the-free-laplacian.md)
 - [Decay of unitary evolution under bounded relatively compact observations](decay-under-relatively-compact-observations.md)
+- [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
+- [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
 
 ## Expansion
 
-- Prove that for every bounded measurable subset $B \subset \mathbb R^n$, $\chi_B (H_0 + i)^{-1}$ is compact on $L^2(\mathbb R^n)$ (stated without proof in Teschl, 2014, Section 7.4, Equation (7.46), p. 201).
+- Prove that for every bounded [measurable](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) subset $B \subset \mathbb R^n$, $\chi_B (H_0 + i)^{-1}$ is [compact](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md) on $L^2(\mathbb R^n)$ (stated without proof in Teschl, 2014, Section 7.4, Equation (7.46), p. 201).
 
 ## Sources
 
