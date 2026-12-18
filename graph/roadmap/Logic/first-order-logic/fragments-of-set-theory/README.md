@@ -23,3 +23,6 @@ Satisfiability of quantifier-restricted fragments of set theory with ordered pai
 - [Satisfiability of normalized $\forall^{\pi}_{0,2}$-conjunctions with two composition literals is undecidable](two-composition-literals-satisfiability-undecidable.md)
 - [Domain literals can be replaced by image literals of inverse maps](domain-literals-via-image-literals.md)
 - [Satisfiability of normalized $\forall^{\pi}_{0,2}$-conjunctions with two image literals is undecidable](two-image-literals-satisfiability-undecidable.md)
+- [The one-sorted language $\forall^{\pi}_{0}$ of sets with ordered pairs](language-forall-pi-0.md)
+- [Normalized conjunctions are invariant under changes of pair encoding](pairing-invariance-normalized-conjunctions.md)
+- [The syntactic translation of normalized conjunctions into $\forall^{\pi}_{0}$](translation-to-forall-pi-0.md)

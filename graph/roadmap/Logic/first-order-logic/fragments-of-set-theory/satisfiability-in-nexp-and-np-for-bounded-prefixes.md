@@ -16,12 +16,21 @@ The source's claims beyond the statement above. The two statements are the sourc
 
 ## Proof depends on
 
+
 - [Cook–Levin theorem: SAT is NP-complete](../../../TheoryOfComputation/np-completeness/cook-levin/cook-levin-sat-np-complete.md)
 - [NP-hardness transfers along reductions](../../../TheoryOfComputation/np-completeness/satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [The one-sorted language $\forall^{\pi}_{0}$ of sets with ordered pairs](language-forall-pi-0.md)
+- [Normalized conjunctions are invariant under changes of pair encoding](pairing-invariance-normalized-conjunctions.md)
+- [The syntactic translation of normalized conjunctions into $\forall^{\pi}_{0}$](translation-to-forall-pi-0.md)
 
 ## Expansion
 
-The source proves Corollary 1 from its Theorem 1 (p. 230), which reduces satisfiability of normalized $\forall^{\pi}_{0,2}$-conjunctions in linear time to satisfiability of $\forall^{\pi}_{0}$-formulas and concludes that the former is in NExpTime, and whose proof uses its Lemmas 1 and 2 (pp. 228–230) and the result of [6] that satisfiability of $\forall^{\pi}_{0}$-formulae is in NExpTime ([6, Section 3.1], cited on p. 231), together with a nondeterministic guess of a Boolean valuation of the propositional skeleton (pp. 231–232). It proves Lemma 3 by the same reduction for bounded prefixes with [6, Corollary 4] and by a reduction from propositional satisfiability (p. 232). A complete expansion adds pages for the fragment $\forall^{\pi}_{0}$ and its semantics (p. 229), Lemma 1, Lemma 2 and Theorem 1, the two results of [6] read in [6] itself, and the two statements of this page. The lead for the results it cites is [6], D. Cantone, C. Longo and M. Nicolosi Asmundo, "A Decidable Quantified Fragment of Set Theory Involving Ordered Pairs with Applications to Description Logics", in *CSL 2011*, LIPIcs 12, 2011, pp. 129–143, doi:10.4230/LIPIcs.CSL.2011.129, which was not read for this page.
+The one-sorted fragment and its semantics, pairing invariance (Lemma 1), and the syntactic translation are available as proof prerequisites. The remaining steps are:
+
+- Establish the semantic comparison needed in place of Lemma 2 (p. 230). Its stated hypotheses do not exclude a pair-valued component bound by a pair quantifier. An atom testing membership of that component in a free set can change truth under the translation if the set is not a quantifier domain and contains that pair.
+- Establish Theorem 1 (pp. 230–231): the linear-time equisatisfiability reduction from normalized conjunctions to the one-sorted fragment, including the interpretation constructions in both directions and the resulting NEXP bound for normalized conjunctions.
+- Verify the two results cited from D. Cantone, C. Longo, and M. Nicolosi Asmundo, "A Decidable Quantified Fragment of Set Theory Involving Ordered Pairs with Applications to Description Logics", CSL 2011, LIPIcs 12 (2011), pp. 129–143, doi:10.4230/LIPIcs.CSL.2011.129: the unrestricted one-sorted NEXP bound (§3.1) and the fixed-prefix result used for the NP upper bound (Corollary 4).
+- Account separately for the two conclusions of this page. For Corollary 1 (pp. 231–232), establish the nondeterministic Boolean-skeleton step and the equisatisfiable normalization of the resulting signed conjunction, including the fresh witnesses for negated universal clauses. For Lemma 3 (p. 232), establish the corresponding upper bound for each fixed prefix limit, accounting for the one-quantifier guards in Theorem 1 when the input limit is zero, and the reduction from propositional satisfiability to the quantifier-free case, which supplies NP-hardness for every limit.
 
 ## Sources
 
