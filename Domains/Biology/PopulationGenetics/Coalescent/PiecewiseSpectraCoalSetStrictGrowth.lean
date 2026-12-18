@@ -153,6 +153,12 @@ private lemma embedY_top {l : ℕ} (y : ℕ → ℝ) {j : ℕ} (hj : ¬ j < l + 
   unfold embedY
   rw [ite_eq_right hj]
 
+/-- For `j ≤ l`, `∏ r < j, embedX l x r ^ a` equals `∏ r < j, x r ^ a`. -/
+private lemma prod_embedX_pow {l : ℕ} (x : ℕ → ℝ) (a : ℕ) {j : ℕ} (hj : j ≤ l) :
+    ∏ r ∈ Finset.range j, embedX l x r ^ a = ∏ r ∈ Finset.range j, x r ^ a := by
+  refine Finset.prod_congr rfl fun r hr => ?_
+  rw [embedX_of_lt x (by have hr' := Finset.mem_range.1 hr; omega)]
+
 /-- A `k`-epoch factor-size pair embeds into a `(k+1)`-epoch pair with the same
 epoch sums: split the last epoch at factor one half with equal sizes. -/
 private lemma subset_witness {l : ℕ} (x y : ℕ → ℝ)
@@ -182,15 +188,8 @@ private lemma subset_witness {l : ℕ} (x y : ℕ → ℝ)
           y j / a * (∏ r ∈ Finset.range j, x r ^ a) * (1 - x j ^ a) := by
       intro j hj
       have hjl : j < l := Finset.mem_range.1 hj
-      have hprod : (∏ r ∈ Finset.range j, embedX l x r ^ a) =
-          ∏ r ∈ Finset.range j, x r ^ a := by
-        refine Finset.prod_congr rfl fun r hr => ?_
-        rw [embedX_of_lt x (by have hr' := Finset.mem_range.1 hr; omega)]
-      rw [hprod, embedY_of_lt y (by omega), embedX_of_lt x (by omega)]
-    have hPl : (∏ r ∈ Finset.range l, embedX l x r ^ a) =
-        ∏ r ∈ Finset.range l, x r ^ a := by
-      refine Finset.prod_congr rfl fun r hr => ?_
-      rw [embedX_of_lt x (by have hr' := Finset.mem_range.1 hr; omega)]
+      rw [prod_embedX_pow x a hjl.le, embedY_of_lt y (by omega), embedX_of_lt x (by omega)]
+    have hPl := prod_embedX_pow x a (le_refl l)
     have hPl1 : (∏ r ∈ Finset.range (l + 1), embedX l x r ^ a) =
         (∏ r ∈ Finset.range l, x r ^ a) * (1 / 2) ^ a := by
       rw [Finset.prod_range_succ, hPl, embedX_mid x (by omega) (by omega)]

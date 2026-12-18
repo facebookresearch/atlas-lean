@@ -341,38 +341,6 @@ public theorem pebbling_completeThree_isP_fourKAddOne (k : ℕ) (hk : 0 < k)
     simp [Fin.sum_univ_three]
     omega
 
-/-- **Pebbling on the triangle: total 6k-1 with every pile at most 4k.** Let $k$ be a positive
-integer and consider the $(k+1:k)$-pebbling game on the complete graph $K_3$, where a move removes
-$k+1$ pebbles from one vertex and adds $k$ pebbles to another. Every position with $6k - 1$
-pebbles in total in which every pile is at most $4k$ is an N-position, that is, not a P-position.
-
-Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
-Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
-Article 24.5.8, Corollary 10. -/
-public theorem pebbling_completeThree_isN_of_le_fourK (k : ℕ) (hk : 0 < k)
-    (a : Fin 3 → ℕ) (hsum : ∑ i, a i = 6 * k - 1) (hmax : ∀ i, a i ≤ 4 * k) :
-    ¬ IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) a := by
-  -- In increasing order, transfer from the last pile to the first.
-  let σ := Tuple.sort a
-  have h₀₁ : a (σ 0) ≤ a (σ 1) := Tuple.monotone_sort a (by decide : (0 : Fin 3) ≤ 1)
-  have h₁₂ : a (σ 1) ≤ a (σ 2) := Tuple.monotone_sort a (by decide : (1 : Fin 3) ≤ 2)
-  have total : a (σ 0) + a (σ 1) + a (σ 2) = 6 * k - 1 := by
-    simpa only [Fin.sum_univ_three] using (Equiv.sum_comp σ a).trans hsum
-  have hi : k + 1 ≤ a (σ 2) := by omega
-  have hne : σ 2 ≠ σ 0 := σ.injective.ne (by decide)
-  let b := pebblingStep k a (σ 2) (σ 0)
-  have hb := (mem_pebblingMoves (⊤ : SimpleGraph (Fin 3)) k a b).2 ⟨_, _, hne, hi, rfl⟩
-  intro hPa
-  apply (isP_iff _ _).1 hPa b hb
-  apply pebbling_completeThree_isN_of_le_fourK.isP_of_half_total k hk (3 * k - 1) (by omega)
-  · have := sum_pebblingStep_add_one k a hne hi
-    change (∑ i, b i) + 1 = _ at this
-    omega
-  · intro i
-    obtain ⟨v, rfl⟩ := σ.surjective i
-    have hlim := hmax (σ 2)
-    fin_cases v <;> simp [b, pebblingStep, σ.injective.eq_iff] <;> omega
-
 /-- **Pebbling on the triangle: N-positions with total 6k-2ℓ+1 and a small pile.** Let $k$ be a
 positive integer and consider the $(k+1:k)$-pebbling game on the complete graph $K_3$, where a
 move removes $k+1$ pebbles from one vertex and adds $k$ pebbles to another. Let $\ell$ be an
@@ -412,5 +380,26 @@ public theorem pebbling_completeThree_isN_of_le (k ℓ : ℕ) (hk : 0 < k) (hℓ
     obtain ⟨v, rfl⟩ := σ.surjective i
     have hlarge := hmax (σ 2)
     fin_cases v <;> simp [b, pebblingStep, σ.injective.eq_iff] <;> omega
+
+/-- **Pebbling on the triangle: total 6k-1 with every pile at most 4k.** Let $k$ be a positive
+integer and consider the $(k+1:k)$-pebbling game on the complete graph $K_3$, where a move removes
+$k+1$ pebbles from one vertex and adds $k$ pebbles to another. Every position with $6k - 1$
+pebbles in total in which every pile is at most $4k$ is an N-position, that is, not a P-position.
+
+Source: Barker, DeStefano, Fiorini, Gohn, Miller, Roeder, and Wong, *Generalized Impartial
+Two-player Pebbling Games on `K_3` and `C_4`*, Journal of Integer Sequences 27 (2024),
+Article 24.5.8, Corollary 10. -/
+public theorem pebbling_completeThree_isN_of_le_fourK (k : ℕ) (hk : 0 < k)
+    (a : Fin 3 → ℕ) (hsum : ∑ i, a i = 6 * k - 1) (hmax : ∀ i, a i ≤ 4 * k) :
+    ¬ IsP (pebblingGame (⊤ : SimpleGraph (Fin 3)) k) a := by
+  refine pebbling_completeThree_isN_of_le k 1 hk le_rfl (by omega) a (by omega)
+    (fun i => (hmax i).trans (by omega)) ?_
+  -- Since the total is below 6k, some pile has at most 2k - 1 pebbles.
+  by_contra! h
+  rw [Fin.sum_univ_three] at hsum
+  have := h 0
+  have := h 1
+  have := h 2
+  omega
 
 end MetaMathlibExt
