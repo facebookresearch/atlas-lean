@@ -21,6 +21,9 @@ Criteria for solvability: abelian subnormal series, composition factors of finit
 - [An abelian group is simple exactly when its order is prime](a-simple-abelian-group-has-prime-order.md)
 - [Feit–Thompson theorem: finite groups of odd order are solvable](feit-thompson-theorem.md)
 - [Solvability of symmetric and alternating groups](solvability-of-symmetric-and-alternating-groups/README.md)
+- [A character congruence for a commuting prime-power factor](character-congruence-at-prime-power.md)
+- [Character vanishing when a centralizer meets a normal subgroup trivially](character-vanishing-via-centralizers.md)
+- [Multiplicity-free character induction from a normal Hall subgroup](hall-kernel-character-induction.md)
 
 ## In Mathlib
 
