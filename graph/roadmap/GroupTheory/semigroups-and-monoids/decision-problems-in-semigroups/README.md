@@ -5,6 +5,7 @@ Finitely presented semigroups, monoids and inverse monoids in which the word, su
 - [Semigroup presentations and the word problem](semigroup-presentations-and-the-word-problem.md)
 - [Inverse monoid and inverse semigroup presentations](inverse-monoid-and-semigroup-presentations.md)
 - [Some one-relator inverse monoid has undecidable word problem](one-relator-inverse-monoid-undecidable-word.md)
+- [Positive two-relator inverse monoids encode submonoid membership](positive-two-relator-inverse-monoid-membership-encoding.md)
 - [Some positive two-relator inverse monoid has undecidable word problem](positive-two-relator-inverse-monoid-undecidable.md)
 - [Some amalgam of inverse semigroups with finite R-classes has undecidable word problem](amalgam-of-inverse-semigroups-undecidable-word.md)
 - [A free idempotent generated semigroup over a finite band with undecidable word problem](free-idempotent-generated-undecidable-word.md)
