@@ -73,10 +73,6 @@ public def_wanted latticeIndRealization (S : IndLatticeStages p k B pi n D) :
 
 variable (P : PointRealization B n) (A : MatrixAction p k B pi n D)
 
-/-- The natural map on loops is their original matrix-translated standard lattice. -/
-public def_wanted loopLatticeCoordinates (C : CoefficientData p k B pi) :
-    OrbitCoordinates p k B pi n P D A
-
 /-- Normalize the fpqc loop quotient to the original finite-projective lattices. -/
 public def_wanted generalLinearLatticeQuotient
     (C : CoefficientData p k B pi)
