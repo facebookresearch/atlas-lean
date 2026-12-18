@@ -13,9 +13,10 @@ import Mathlib.Tactic.Ring
 import Mathlib.Tactic.FinCases
 
 /-!
-# Tests for odd integer group determinants of `C₄ × C₄`
+# Tests for odd and even integer group determinants of `C₄ × C₄`
 
-The ordinary family is tested at 17 and the exceptional branch at −375.
+The ordinary family is tested at 17 and the exceptional branch at −375; the even case rules
+out `2` and `2 ^ 15`.
 -/
 
 namespace MathlibExtTest.Algebra.IntegerGroupDeterminantsC4SqOddMemIntegerGroupDeterminantsC4Sq
@@ -69,5 +70,19 @@ example : (-375 : ℤ) ∈ c4SqExceptionalSet := by
   rcases odd_mem_integerGroupDeterminants_c4Sq hz (by decide) with ⟨m, hm⟩ | h
   · omega
   · exact h
+
+-- An even determinant is divisible by `2 ^ 15`, so `2` is not one.
+example : (2 : ℤ) ∉ integerGroupDeterminants (Fin 4 × Fin 4) := fun h => by
+  have := (even_mem_integerGroupDeterminants_c4Sq h).1 (by norm_num)
+  norm_num at this
+
+-- A determinant `2 ^ 15 (2t + 1)` has a prime factor `p ≡ 5 (mod 8)`, so `2 ^ 15` is not one.
+example : (2 ^ 15 : ℤ) ∉ integerGroupDeterminants (Fin 4 × Fin 4) := fun h => by
+  obtain ⟨p, ⟨_, hp, _⟩, m, hm⟩ := (even_mem_integerGroupDeterminants_c4Sq h).2 ⟨0, by norm_num⟩
+  have h1 : p * (2 * m + 1) = 1 := by
+    have h' : (2 : ℤ) ^ 15 * (p * (2 * m + 1)) = 2 ^ 15 * 1 := by
+      rw [mul_one, ← mul_assoc, ← hm]
+    exact mul_left_cancel₀ (by norm_num) h'
+  exact hp.not_isUnit (isUnit_of_dvd_one ⟨_, h1.symm⟩)
 
 end MathlibExtTest.Algebra.IntegerGroupDeterminantsC4SqOddMemIntegerGroupDeterminantsC4Sq

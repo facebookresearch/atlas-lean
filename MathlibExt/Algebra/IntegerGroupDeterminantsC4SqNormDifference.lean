@@ -14,6 +14,7 @@ public import MathlibExt.Algebra.IntegerGroupDeterminantsC4SqSums
 import Mathlib.Algebra.Ring.Int.Parity
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Ring
+import Mathlib.Tactic.FinCases
 
 /-!
 # The difference of two Gaussian norms for `C₄ × C₄`
@@ -130,6 +131,24 @@ public theorem c4Sq_norm_beta_sub_norm_gamma_mod_sixteen (a : Fin 4 × Fin 4 →
       apply (ZMod.intCast_eq_intCast_iff _ _ 16).mp
       simp [cross, d, c4SqD, c4SqB, c4SqC]
       grind only
+
+/-- **The C₄² notation at the indicator of the identity.** Let $\delta$ be the integer-valued
+function on $C_4^2 = \mathbb{Z}/4 \times \mathbb{Z}/4$ that is $1$ at $(0, 0)$ and $0$ elsewhere.
+For $a = \delta$ the associated integers are $b = c = (1, 0, 0, 0)$ and
+$d = (1, 0, 0, 0, 0, 0, 0, 0)$, and the associated Gaussian integers are $\beta = \gamma = 1$.
+
+Source: Yuka Yamaguchi and Naoya Yamaguchi, *Integer Group Determinants for
+C_4^2*, INTEGERS 24 (2024), Article A30, Section 2 (notation after Corollary 2). -/
+public theorem c4Sq_notation_single :
+    c4SqB (Pi.single (0, 0) 1) = Pi.single 0 1 ∧ c4SqC (Pi.single (0, 0) 1) = Pi.single 0 1 ∧
+      c4SqD (Pi.single (0, 0) 1) = Pi.single 0 1 ∧ c4SqBeta (Pi.single (0, 0) 1) = 1 ∧
+      c4SqGamma (Pi.single (0, 0) 1) = 1 := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · funext i; fin_cases i <;> simp [c4SqB]
+  · funext i; fin_cases i <;> simp [c4SqC]
+  · funext i; fin_cases i <;> simp [c4SqD]
+  · ext <;> simp [c4SqBeta, c4SqAlpha, c4SqD, sq]
+  · ext <;> simp [c4SqGamma, c4SqAlpha, c4SqD, sq]
 
 end
 
