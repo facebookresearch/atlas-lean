@@ -49,7 +49,7 @@ With `ρ_s(x) = exp(-π ‖x / s‖²)` (`Cslib.Crypto.DiscreteGaussian.gaussian
 ## Main results
 
 * `gaussian_eq_withDensity` and `noise_eq_withDensity`: `gaussian E` has density `ρ`, and for
-  `β > 0`, `noise β` has density `ρ_β / β`, the source's definitions.
+  `β > 0`, `noise β` has density `ρ_β / β`, the densities the source gives (§2.1).
 * `isProbabilityMeasure_gaussian`, `isProbabilityMeasure_noise`,
   `isProbabilityMeasure_clweDistribution`, `isProbabilityMeasure_nullDistribution` and
   `isProbabilityMeasure_uniformSphere`: these are probability measures (the last when `E` is
@@ -79,13 +79,13 @@ worst-case problem are not formalized.
 densities `ρ` and `ρ_β / β` are the theorems `gaussian_eq_withDensity` and
 `noise_eq_withDensity`. For `β = 0` the noise is the Dirac mass at `0` and the CLWE distribution
 is the noiseless one of the source's §6; `β < 0` gives the same laws as `|β|`. On `E = {0}` the
-unit sphere is empty and `uniformSphere E` is the zero measure. On `ℝⁿ`, `gaussian` is also the
-case `v = 1 / (2π)` of `Domains.Biology.StatisticalGenetics.BayesABPriors.segmentGaussian n v`,
-the Gaussian of covariance `v I`, and `MetaMathlibExt.stdGaussian_eq_withDensity` gives the density
-of `stdGaussian` there. `uniformSphere E` normalizes the sphere measure as `main`'s
+unit sphere is empty and `uniformSphere E` is the zero measure. On `ℝⁿ`, `gaussian` is also
+Mathlib's `ProbabilityTheory.multivariateGaussian 0 ((2π)⁻¹ • 1)`, the Gaussian of mean `0` and
+covariance `Iₙ / (2π)`, and `MetaMathlibExt.stdGaussian_eq_withDensity` gives the density of
+`stdGaussian` there. `uniformSphere E` normalizes the sphere measure as
 `MathlibExt.Probability.FiniteKernelLearner.sphereLaw n` does on the unit sphere of `ℝⁿ`, and the
-mass it gives a measurable set `D` is `main`'s normalized solid angle `MathlibExt.solidAngle D`;
-the tests prove both identities.
+mass it gives a measurable set `D` is the normalized solid angle `MathlibExt.solidAngle D`; the
+tests prove both identities.
 
 ## References
 
@@ -144,7 +144,8 @@ $y \mapsto y / \sqrt{2\pi}$: the Gaussian of mean $0$ and covariance $I / (2\pi)
 
 Source: introduced here, as the distribution $D_{\mathbb{R}^n}$ of [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE* (§2.1)][bruna2020continuous], which is defined there on
-$\mathbb{R}^n$ by its density $\rho(y) = \exp(-\pi \|y\|^2)$. -/
+$\mathbb{R}^n$ as the Gaussian of mean $0$ and covariance $I_n / (2\pi)$, with density
+$\rho(y) = \exp(-\pi \|y\|^2)$. -/
 noncomputable def gaussian : Measure E :=
   (ProbabilityTheory.stdGaussian E).map fun y => (Real.sqrt (2 * Real.pi))⁻¹ • y
 
@@ -155,9 +156,10 @@ and $-\beta$ give the same measure.
 
 Source: introduced here, as the distribution $D_{\mathbb{R}, \beta}$ of [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE* (§2.1)][bruna2020continuous], which is defined there for
-$\beta > 0$ by its density $\rho_\beta(x) / \beta$ with $\rho_\beta(x) = \exp(-\pi x^2 / \beta^2)$;
-$\beta = 0$ is the noiseless case of [J. Bruna, O. Regev, M. J. Song and Y. Tang, *Continuous
-LWE* (§6)][bruna2020continuous]. -/
+$\beta > 0$ as the one-dimensional Gaussian of mean $0$ and variance $\beta^2 / (2\pi)$, the case
+$n = 1$, $r = \beta$ of the Gaussian $D_{\mathbb{R}^n, r}$ of mean $0$ and covariance
+$r^2 I_n / (2\pi)$; $\beta = 0$ is the noiseless case of [J. Bruna, O. Regev, M. J. Song and
+Y. Tang, *Continuous LWE* (§6)][bruna2020continuous]. -/
 noncomputable def noise (β : ℝ) : Measure ℝ :=
   ProbabilityTheory.gaussianReal 0 (β ^ 2 / (2 * Real.pi)).toNNReal
 
@@ -259,8 +261,8 @@ measure on $E$ under $y \mapsto y / \sqrt{2\pi}$, has the density $\rho(y) = \ex
 with respect to the Lebesgue measure.
 
 Source: derived here, for the distribution $D_{\mathbb{R}^n}$ of [J. Bruna, O. Regev,
-M. J. Song and Y. Tang, *Continuous LWE* (§2.1)][bruna2020continuous], which is defined there by
-this density. -/
+M. J. Song and Y. Tang, *Continuous LWE* (§2.1)][bruna2020continuous], where it is noted that
+this is its density. -/
 theorem gaussian_eq_withDensity :
     gaussian E = volume.withDensity fun y => ENNReal.ofReal (gaussianFunction 1 0 y) := by
   have hmeas : Measurable fun y : E => ENNReal.ofReal (gaussianFunction 1 0 y) :=
@@ -318,8 +320,9 @@ $\mathbb{R}$ of mean $0$ and variance $\beta^2 / (2\pi)$ has the density $\rho_\
 with respect to the Lebesgue measure.
 
 Source: derived here, for the distribution $D_{\mathbb{R}, \beta}$ of [J. Bruna, O. Regev,
-M. J. Song and Y. Tang, *Continuous LWE* (§2.1)][bruna2020continuous], which is defined there by
-this density. -/
+M. J. Song and Y. Tang, *Continuous LWE* (§2.1)][bruna2020continuous], where it is noted that
+$\rho_s(x) / s^n$ is the density of the Gaussian of mean $0$ and covariance $s^2 I_n / (2\pi)$ on
+$\mathbb{R}^n$; here $n = 1$ and $s = \beta$. -/
 theorem noise_eq_withDensity {β : ℝ} (hβ : 0 < β) :
     noise β = volume.withDensity fun x => ENNReal.ofReal (gaussianFunction β 0 x / β) := by
   have hpos : 0 < β ^ 2 / (2 * Real.pi) := by positivity
@@ -382,8 +385,8 @@ instance isProbabilityMeasure_clweDistribution (w : E) (β γ : ℝ) :
   infer_instance
 
 /-- **The null distribution is a probability measure.** Let $E$ be a finite-dimensional real
-inner product space. The product of the measure on $E$ with density
-$\rho(y) = \exp(-\pi \|y\|^2)$ and the uniform distribution on $[0, 1)$ is a probability measure.
+inner product space. The product of the Gaussian measure on $E$ of mean $0$ and covariance
+$I / (2\pi)$ and the uniform distribution on $[0, 1)$ is a probability measure.
 
 Source: derived here, for the distribution $D_{\mathbb{R}^n} \times U$ of [J. Bruna, O. Regev,
 M. J. Song and Y. Tang, *Continuous LWE* (Definition 2.20)][bruna2020continuous]. -/
