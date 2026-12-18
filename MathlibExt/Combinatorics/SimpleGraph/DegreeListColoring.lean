@@ -34,9 +34,12 @@ Source: Cranston and Rabern, [*Beyond Degree Choosability*, Theorem A, pp. 1–2
     Type) [DecidableEq C] (L : V → Finset C), (∀ v, G.degree v ≤ (L v).card) →
       ∃ f : G.Coloring C, ∀ v, f v ∈ L v
 
-/-- **Nonseparable piece of the graph.** A nonempty induced connected piece in which
-deleting any one vertex leaves the surviving vertices mutually reachable. A bridge with
-its ends or an isolated singleton is allowed; a block is an inclusion-maximal such piece.
+-- Every edge with its two ends and every singleton satisfies this condition; on a finite
+-- graph the blocks are the inclusion-maximal such sets.
+/-- **Nonseparable piece of the graph.** A finite set $S$ of vertices of a simple graph $G$
+is a piece when $S$ is nonempty, any two vertices of $S$ are joined by a walk in the induced
+subgraph $G[S]$, and for every $v \in S$ any two vertices of $S \setminus \{v\}$ are joined by a
+walk in $G[S \setminus \{v\}]$.
 
 Source: Cranston and Rabern, [§1, pp. 1–2](https://arxiv.org/pdf/1511.00350v1#page=1), blocks in the Gallai tree obstruction. -/
 @[expose] public def Piece (G : SimpleGraph V) (S : Finset V) := S.Nonempty ∧ (G.induce (S :
@@ -49,8 +52,12 @@ Source: Cranston and Rabern, [Theorem A, pp. 1–2](https://arxiv.org/pdf/1511.0
 @[expose] public def Brick (G : SimpleGraph V) (S : Finset V) := (G.induce (S :
     Set V)) = ⊤ ∨ ∃ n : ℕ, Odd n ∧ Nonempty ((G.induce (S : Set V)) ≃g cycleGraph n)
 
-/-- **Gallai tree block condition.** Every maximal nonseparable vertex set induces a
-clique or an odd cycle. In the characterization the ambient graph is connected and nonempty.
+/-- **Gallai tree block condition.** Call a finite set $S$ of vertices of a simple graph $G$
+nonseparable when $S$ is nonempty, any two vertices of $S$ are joined by a walk in the induced
+subgraph $G[S]$, and for every $v \in S$ any two vertices of $S \setminus \{v\}$ are joined by
+a walk in $G[S \setminus \{v\}]$. The condition holds when every finite nonseparable vertex set
+that lies in no strictly larger finite nonseparable vertex set induces a complete graph or an odd
+cycle.
 
 Source: Cranston and Rabern, [§1, pp. 1–2](https://arxiv.org/pdf/1511.00350v1#page=1), definition of a Gallai tree. -/
 @[expose] public def Gallai (G : SimpleGraph V) := ∀ S : Finset V, Maximal (Piece G) S → Brick G S
@@ -479,10 +486,12 @@ private lemma univ_pre (conn : G.Connected) : Linked G univ := by
   obtain ⟨p⟩ := conn a.val b.val
   exact (p.induce (↑(univ : Finset V) : Set V) (fun _ _ => mem_univ _)).reachable
 
-/-- **Explicit list obstruction on a Gallai tree.** Lists of natural numbers can be chosen
-to have *exactly* the degree at every vertex and to admit no proper list coloring. At a
-cut vertex the two palettes can be tagged disjointly and united. For an isolated vertex
-the obstruction is the empty list.
+-- At a cut vertex the two obstructing palettes are tagged disjointly and united; for an
+-- isolated vertex the obstruction is the empty list.
+/-- **Gallai trees are not degree-choosable.** Let $G$ be a finite connected simple graph in
+which every block (inclusion-maximal nonseparable vertex set) induces a complete graph or an
+odd cycle. Then there are lists $L(v)$ of natural numbers with $|L(v)| = \deg_G(v)$ for every
+vertex $v$ such that $G$ has no proper coloring $f$ with $f(v) \in L(v)$ for all $v$.
 
 Source: Cranston and Rabern, [discussion following Theorem A, p. 2](https://arxiv.org/pdf/1511.00350v1#page=2), the Gallai-tree obstruction. -/
 public theorem bad_lists (conn : G.Connected) (blocks : Gallai G) : ∃ L : V → Finset ℕ, (∀ v,
