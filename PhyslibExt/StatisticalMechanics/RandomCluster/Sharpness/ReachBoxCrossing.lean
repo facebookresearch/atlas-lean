@@ -71,15 +71,20 @@ variable {E : Type*} [Fintype E] [DecidableEq E]
 
 /-! ## A. Indicator means -/
 
+/-- The mean `Lindeberg.mean μ` with nonnegative weights `μ` is monotone: if `g ≤ h` pointwise,
+then `Lindeberg.mean μ g ≤ Lindeberg.mean μ h`. -/
+private lemma mean_mono {μ : ConfigSpace E → ℝ} (hμ0 : ∀ ω, 0 ≤ μ ω)
+    {g h : ConfigSpace E → ℝ} (hgh : ∀ X, g X ≤ h X) :
+    Lindeberg.mean μ g ≤ Lindeberg.mean μ h := by
+  simpa only [Lindeberg.mean, dotProduct] using
+    (dotProduct_le_dotProduct_of_nonneg_right (u := g) (v := h) (w := μ) hgh hμ0)
+
 lemma mean_indicator_le {μ : ConfigSpace E → ℝ} (hμ0 : ∀ ω, 0 ≤ μ ω)
     (g : ConfigSpace E → ℝ) (P : ConfigSpace E → Prop) [DecidablePred P]
     (hg : ∀ X, g X ≤ if P X then (1 : ℝ) else 0) :
     Lindeberg.mean μ g
-      ≤ Lindeberg.mean μ (fun X => if P X then (1 : ℝ) else 0) := by
-  unfold Lindeberg.mean
-  apply Finset.sum_le_sum
-  intro X _
-  exact mul_le_mul_of_nonneg_right (hg X) (hμ0 X)
+      ≤ Lindeberg.mean μ (fun X => if P X then (1 : ℝ) else 0) :=
+  mean_mono hμ0 hg
 
 lemma reachProb_le_of_undet_imp {μ : ConfigSpace E → ℝ} (hμ0 : ∀ ω, 0 ≤ μ ω)
     {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ) (e : E)
@@ -90,30 +95,16 @@ lemma reachProb_le_of_undet_imp {μ : ConfigSpace E → ℝ} (hμ0 : ∀ ω, 0 �
   apply mean_indicator_le hμ0
   intro X
   unfold reachInd
-  by_cases hdet : detAtC (σ : Fin n → E) f X (σ.symm e : ℕ)
-  · rw [ite_eq_left hdet]; split <;> norm_num
-  · rw [ite_eq_right hdet, ite_eq_left (h X hdet)]
+  by_cases hdet : detAtC (σ : Fin n → E) f X (σ.symm e : ℕ) <;> simp [hdet, h X, ite_nonneg]
 
 lemma mean_indicator_or_le {μ : ConfigSpace E → ℝ} (hμ0 : ∀ ω, 0 ≤ μ ω)
     (P Q : ConfigSpace E → Prop) [DecidablePred P] [DecidablePred Q] :
     Lindeberg.mean μ (fun X => if P X ∨ Q X then (1 : ℝ) else 0)
       ≤ Lindeberg.mean μ (fun X => if P X then (1 : ℝ) else 0)
         + Lindeberg.mean μ (fun X => if Q X then (1 : ℝ) else 0) := by
-  unfold Lindeberg.mean
-  rw [← Finset.sum_add_distrib]
-  apply Finset.sum_le_sum
-  intro X _
-  simp only []
-  have hPnonNeg : (0 : ℝ) ≤ if P X then (1 : ℝ) else 0 := by split <;> norm_num
-  have hQnonNeg : (0 : ℝ) ≤ if Q X then (1 : ℝ) else 0 := by split <;> norm_num
-  rw [← add_mul]
-  apply mul_le_mul_of_nonneg_right _ (hμ0 X)
-  by_cases hPQ : P X ∨ Q X
-  · rw [ite_eq_left hPQ]
-    rcases hPQ with hP | hQ
-    · rw [ite_eq_left hP]; linarith
-    · rw [ite_eq_left hQ]; linarith
-  · rw [ite_eq_right hPQ]; linarith
+  rw [← Lindeberg.mean_add]
+  refine mean_mono hμ0 fun X => ?_
+  by_cases hP : P X <;> by_cases hQ : Q X <;> simp [hP, hQ]
 
 lemma reachProb_le_of_undet_imp_or {μ : ConfigSpace E → ℝ} (hμ0 : ∀ ω, 0 ≤ μ ω)
     {n : ℕ} (σ : Fin n ≃ E) (f : ConfigSpace E → ℝ) (e : E)
@@ -160,14 +151,8 @@ lemma mean_indicator_mono {μ : ConfigSpace E → ℝ} (hμ0 : ∀ ω, 0 ≤ μ 
     (h : ∀ X, P X → Q X) :
     Lindeberg.mean μ (fun X => if P X then (1 : ℝ) else 0)
       ≤ Lindeberg.mean μ (fun X => if Q X then (1 : ℝ) else 0) := by
-  unfold Lindeberg.mean
-  apply Finset.sum_le_sum
-  intro X _
-  simp only []
-  apply mul_le_mul_of_nonneg_right _ (hμ0 X)
-  by_cases hP : P X
-  · rw [ite_eq_left hP, ite_eq_left (h X hP)]
-  · rw [ite_eq_right hP]; split <;> norm_num
+  refine mean_mono hμ0 fun X => ?_
+  by_cases hP : P X <;> simp [hP, h X, ite_nonneg]
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
 set_option linter.unusedDecidableInType false in

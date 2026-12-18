@@ -64,7 +64,7 @@ class NavigationTests(unittest.TestCase):
         self.assertEqual(
             rendered,
             "---\narticle_id: af_000000000000000000000001\n---\n\n"
-            "# The Graph of all Maths\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
+            "# The Graph of Mathematics\n\n## Geometry & Topology\n\n- [Geometry](Geometry/README.md)\n\n"
             "## Algebra & Number Theory\n\n- [Algebra](Algebra/README.md)\n\n"
             "## Lean libraries\n\nThe same pages, by the Lean library that holds their declarations.\n\n"
             "- [Domains](../coverage/README.md#domains): application-specific models.\n"

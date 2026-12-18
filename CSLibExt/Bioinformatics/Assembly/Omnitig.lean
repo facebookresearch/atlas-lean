@@ -176,6 +176,15 @@ private theorem walkFrom_of_walk {V E : Type*} (G : Multigraph V E)
         exact (List.isChain_cons_cons.mp hw).1.symm
       · simpa using hl
 
+/-- If an edge `e` of a walk `s` from `u` to `v` ends at `u`, then some walk from `u` to `v` is
+shorter than `s` and uses only edges of `s` (the part of `s` after an occurrence of `e`). -/
+private theorem walkFrom_cut_loop {V E : Type*} (G : Multigraph V E)
+    (u v : V) (s : List E) (hs : WalkFrom G u v s) (e : E) (he : e ∈ s) (heu : G.tgt e = u) :
+    ∃ r, WalkFrom G u v r ∧ r.length < s.length ∧ r ⊆ s := by
+  obtain ⟨pre, post, rfl⟩ := List.mem_iff_append.mp he
+  obtain ⟨z, -, hrest⟩ := walkFrom_split G u v pre (e :: post) hs
+  exact ⟨post, heu ▸ hrest.2, by simp; omega, by simp⟩
+
 private theorem walkFrom_trim {V E : Type*} (G : Multigraph V E)
     (u v : V) (s : List E) (hs : WalkFrom G u v s) :
     ∃ q, WalkFrom G u v q ∧ ∀ e ∈ q, G.src e ≠ v ∧ G.tgt e ≠ u := by
@@ -198,11 +207,8 @@ private theorem walkFrom_trim {V E : Type*} (G : Multigraph V E)
       omega
     exact (Nat.find_min' hex ⟨pre, rfl, hzv ▸ hpre⟩).not_gt hshort
   · intro heu
-    have hpost : WalkFrom G u v post := heu ▸ hrest.2
-    have hshort : post.length < Nat.find hex := by
-      simp only [List.length_append, List.length_cons] at hlen
-      omega
-    exact (Nat.find_min' hex ⟨post, rfl, hpost⟩).not_gt hshort
+    obtain ⟨r, hr, hshort, -⟩ := walkFrom_cut_loop G u v (pre ++ e :: post) hq e he heu
+    exact (Nat.find_min' hex ⟨r, rfl, hr⟩).not_gt (hlen ▸ hshort)
 
 private theorem path_src_ne {V E : Type*} (G : Multigraph V E)
     (p : List E) (hp : IsPath G p) (f b : E) (hf : f ∈ p.head?)
@@ -462,18 +468,8 @@ private theorem walkFrom_shortest_simple {V E : Type*} (G : Multigraph V E)
     have hnotu : u ∉ (e :: es).map G.tgt := by
       intro hu
       obtain ⟨d, hd, hdu⟩ := List.mem_map.mp hu
-      obtain ⟨pre, post, hsplit⟩ := List.mem_iff_append.mp hd
-      obtain ⟨z, hz, hr⟩ := walkFrom_split G u v pre (d :: post) (hsplit ▸ hq)
-      have hpost : WalkFrom G u v post := hdu ▸ hr.2
-      have hbpost : b ∉ post := by
-        intro hm
-        apply hb
-        rw [hsplit]
-        simp [hm]
-      have hlen := hmin post hpost hbpost
-      have hslen := congrArg List.length hsplit
-      simp only [List.length_cons, List.length_append] at hslen hlen
-      omega
+      obtain ⟨r, hr, hshort, hsub⟩ := walkFrom_cut_loop G u v (e :: es) hq d hd hdu
+      exact (hmin r hr (fun hm => hb (hsub hm))).not_gt hshort
     have hbe : b ≠ e := by intro h; exact hb (by simp [h])
     have hbes : b ∉ es := fun hm => hb (by simp [hm])
     have hmines : ∀ r, WalkFrom G (G.tgt e) v r → b ∉ r → es.length ≤ r.length := by

@@ -70,7 +70,7 @@ open MathlibExt.AlgebraicGeometry.IndSheafPushforwardModels
 
 /-- Extend the same actual compact generator functor by the native left Kan construction. -/
 public theorem actual_ind_proper_image_source (k : Type) [Field k]
-    (X Y : TopCat.{0}) [CompactSheafSource k X] [CompactSheafSource k Y]
+    (X Y : TopCat.{0})
     (f : X ⟶ Y) (P : CompactPushforwardSource k f) : IndPushforwardSource k f P := by
   refine ⟨?_⟩
   have := hasPointwiseLeftKanExtension_ind_yoneda (compactPushforward k f P ⋙ Ind.yoneda)

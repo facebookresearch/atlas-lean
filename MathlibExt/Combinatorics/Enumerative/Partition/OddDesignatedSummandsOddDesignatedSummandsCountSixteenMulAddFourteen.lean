@@ -82,25 +82,26 @@ private theorem extract_odd (D U A B : S) (h : σ D * U = σ A + X * σ B) :
   ext n
   simpa only [coeff_odd] using congrArg (coeff (2 * n + 1)) hp
 
+/-- If `c * m = 8` and every coefficient of `A` is congruent to the corresponding coefficient of
+`B` modulo `m`, then `c * red A = c * red B` in `(ZMod 8)⟦X⟧`. -/
+private theorem natCast_mul_red_eq_of_modEq (c : ℕ) {m : ℤ} {A B : ℤ⟦X⟧} (hcm : c * m = 8)
+    (h : ∀ n, coeff n A ≡ coeff n B [ZMOD m]) : (c : S) * red A = c * red B := by
+  ext n
+  have hn := (h n).mul_left' (c := c)
+  rw [hcm] at hn
+  simpa [coeff_map] using (ZMod.intCast_eq_intCast_iff _ _ 8).mpr hn
+
 private theorem twice_fourth_power (k : ℕ) (hk : 0 < k) :
     2 * F k ^ 4 = 2 * F (2 * k) ^ 2 := by
-  ext n
-  simp only [← map_pow, ← map_ofNat red 2, ← map_mul, coeff_map, coeff_ofNat_mul,
-    Int.coe_castRingHom]
-  apply (ZMod.intCast_eq_intCast_iff _ _ 8).mpr
-  have h := qEulerProduct_iterated_primePower_congruence 2 2 k 1 1
-    Nat.prime_two hk (by decide) (by decide) (by decide) n
-  simpa [mul_comm k] using h.mul_left' (c := 2)
+  simpa [mul_comm k] using natCast_mul_red_eq_of_modEq 2 (by norm_num)
+    (qEulerProduct_iterated_primePower_congruence 2 2 k 1 1
+      Nat.prime_two hk (by decide) (by decide) (by decide))
 
 private theorem four_times_square (k : ℕ) (hk : 0 < k) :
     4 * F k ^ 2 = 4 * F (2 * k) := by
-  ext n
-  simp only [← map_pow, ← map_ofNat red 4, ← map_mul, coeff_map, coeff_ofNat_mul,
-    Int.coe_castRingHom]
-  apply (ZMod.intCast_eq_intCast_iff _ _ 8).mpr
-  have h := qEulerProduct_iterated_primePower_congruence 2 1 k 1 1
-    Nat.prime_two hk (by decide) (by decide) (by decide) n
-  simpa [mul_comm k] using h.mul_left' (c := 4)
+  simpa [mul_comm k] using natCast_mul_red_eq_of_modEq 4 (by norm_num)
+    (qEulerProduct_iterated_primePower_congruence 2 1 k 1 1
+      Nat.prime_two hk (by decide) (by decide) (by decide))
 
 private theorem series_eight_mul_add_six :
     red (PowerSeries.mk (fun n => oddDesignatedSummandsCount (8 * n + 6))) =
@@ -115,12 +116,7 @@ private theorem series_eight_mul_add_six :
   have ho := congrArg red oddDesignatedSummandsCount_two_dissection.2
   simp only [map_mul, map_pow] at hg he ho
   have hsplit : G = σ E + X * σ O := by
-    ext n
-    by_cases hn : n % 2 = 0
-    · rw [show n = 2 * (n / 2) by omega, coeff_even]
-      simp only [G, E, coeff_map, coeff_mk]
-    · rw [show n = 2 * (n / 2) + 1 by omega, coeff_odd]
-      simp only [G, O, coeff_map, coeff_mk]
+    convert split_series G using 4 <;> ext n <;> simp [G, E, O, coeff_map]
   have hE : E = G ^ 2 := by
     apply (((unit_F 1 (by decide)).pow 2).mul ((unit_F 3 (by decide)).pow 2) |>.mul
       ((unit_F 12 (by decide)).pow 2)).mul_left_cancel

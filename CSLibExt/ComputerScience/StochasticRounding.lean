@@ -125,6 +125,21 @@ private theorem round_map (x lower upper : ℝ) :
   rw [← hcomp, ← Measure.map_map hg hf, hp', map_bernoulliMeasure]
   simp [g, law, p]
 
+/-- For a rounding pair with `lower ≠ upper`, the law gives `upper` mass
+`(x - lower) / (upper - lower)` and `lower` the complementary mass. -/
+private theorem law_real_singletons {F : Set ℝ} {x lower upper : ℝ}
+    (h : IsRoundingPair F x lower upper) (hne : lower ≠ upper) :
+    (law x lower upper).real {upper} = (x - lower) / (upper - lower) ∧
+    (law x lower upper).real {lower} = 1 - (x - lower) / (upper - lower) := by
+  have hp := probabilityUp_eq F x lower upper h
+  constructor
+  · simpa [law, hp] using bernoulliMeasure_real_apply_of_mem_of_notMem
+      (probabilityUp x lower upper) (measurableSet_singleton upper)
+      (Set.mem_singleton upper) (by simpa using hne)
+  · simpa [law, hp] using bernoulliMeasure_real_apply_of_notMem_of_mem
+      (probabilityUp x lower upper) (measurableSet_singleton lower)
+      (by simpa using hne.symm) (Set.mem_singleton lower)
+
 private theorem law_spec (F : Set ℝ) (x lower upper : ℝ)
     (h : IsRoundingPair F x lower upper) :
     (probabilityUp x lower upper : ℝ) = (x - lower) / (upper - lower) ∧
@@ -161,13 +176,7 @@ private theorem law_spec (F : Set ℝ) (x lower upper : ℝ)
       apply hx
       have hex : x = lower := le_antisymm (by simpa [he] using hu) hl
       simpa [hex] using h.1.1.1
-    constructor
-    · simpa [law, hp] using bernoulliMeasure_real_apply_of_mem_of_notMem
-        (probabilityUp x lower upper) (measurableSet_singleton upper)
-        (Set.mem_singleton upper) (by simpa using hne)
-    · simpa [law, hp] using bernoulliMeasure_real_apply_of_notMem_of_mem
-        (probabilityUp x lower upper) (measurableSet_singleton lower)
-        (by simpa using hne.symm) (Set.mem_singleton lower)
+    exact law_real_singletons h hne
   · by_cases he : lower = upper
     · have hx : x = lower := le_antisymm (by simpa [he] using hu) hl
       rw [law, he, bernoulliMeasure_self_eq_dirac, integral_dirac]
@@ -175,6 +184,20 @@ private theorem law_spec (F : Set ℝ) (x lower upper : ℝ)
     · rw [law, integral_bernoulliMeasure, smul_eq_mul, smul_eq_mul, hp]
       field_simp
       ring
+
+/-- A set of reals in which every real number has a nearest point is closed. -/
+private theorem isClosed_of_nearest (F : Set ℝ)
+    (hn : ∀ y : ℝ, ∃ r ∈ F, ∀ s ∈ F, |r - y| ≤ |s - y|) : IsClosed F := by
+  refine isClosed_of_closure_subset fun c hc => ?_
+  obtain ⟨r, hr, hn'⟩ := hn c
+  have he : |r - c| = 0 := by
+    apply le_antisymm _ (abs_nonneg _)
+    refine le_of_forall_pos_le_add fun ε hε => ?_
+    obtain ⟨s, hs, hd⟩ := Metric.mem_closure_iff.mp hc ε hε
+    rw [Real.dist_eq, abs_sub_comm] at hd
+    linarith [hn' s hs]
+  have he' : r = c := sub_eq_zero.mp (abs_eq_zero.mp he)
+  simpa [← he'] using hr
 
 private theorem pair_of_nearest (F : Set ℝ)
     (hn : ∀ y : ℝ, ∃ r ∈ F, ∀ s ∈ F, |r - y| ≤ |s - y|)
@@ -188,34 +211,9 @@ private theorem pair_of_nearest (F : Set ℝ)
   have hTB : BddBelow T := ⟨x, fun _ h => h.2⟩
   have hlx : sSup S ≤ x := csSup_le hS (fun _ h => h.2)
   have hxu : x ≤ sInf T := le_csInf hT (fun _ h => h.2)
-  have hlF : sSup S ∈ F := by
-    obtain ⟨r, hr, hn'⟩ := hn (sSup S)
-    have he : |r - sSup S| = 0 := by
-      apply le_antisymm _ (abs_nonneg _)
-      have hs : sSup S ≤ sSup S - |r - sSup S| := by
-        apply csSup_le hS
-        intro s hs
-        have hsle := le_csSup hSA hs
-        have hd := hn' s hs.1
-        rw [abs_of_nonpos (show s - sSup S ≤ 0 by linarith)] at hd
-        linarith
-      linarith
-    have he' : r = sSup S := sub_eq_zero.mp (abs_eq_zero.mp he)
-    simpa [← he'] using hr
-  have huF : sInf T ∈ F := by
-    obtain ⟨r, hr, hn'⟩ := hn (sInf T)
-    have he : |r - sInf T| = 0 := by
-      apply le_antisymm _ (abs_nonneg _)
-      have hs : sInf T + |r - sInf T| ≤ sInf T := by
-        apply le_csInf hT
-        intro s hs
-        have hsle := csInf_le hTB hs
-        have hd := hn' s hs.1
-        rw [abs_of_nonneg (show 0 ≤ s - sInf T by linarith)] at hd
-        linarith
-      linarith
-    have he' : r = sInf T := sub_eq_zero.mp (abs_eq_zero.mp he)
-    simpa [← he'] using hr
+  have hFc := isClosed_of_nearest F hn
+  have hlF : sSup S ∈ F := ((hFc.inter isClosed_Iic).csSup_mem hS hSA).1
+  have huF : sInf T ∈ F := ((hFc.inter isClosed_Ici).csInf_mem hT hTB).1
   exact ⟨sSup S, sInf T,
     ⟨⟨⟨hlF, hlx⟩, fun _ h => le_csSup hSA h⟩,
       ⟨⟨huF, hxu⟩, fun _ h => csInf_le hTB h⟩⟩,
@@ -347,19 +345,14 @@ private theorem subnormal_spec (t : ℕ) (ht : 1 ≤ t) (qmin qmax : ℤ)
     · refine ⟨⟨hηF, by change η / 2 ≤ η; linarith⟩, ?_⟩
       rintro r ⟨hr, hle⟩
       exact hmin.2 ⟨hr, lt_of_lt_of_le (by linarith) hle⟩
-  have hp : (probabilityUp (η / 2) 0 η : ℝ) = 1 / 2 := by
-    rw [probabilityUp_eq _ _ _ _ hpair]
+  obtain ⟨hupper, hlower⟩ := law_real_singletons hpair hη.ne
+  have hhalf : (η / 2 - 0) / (η - 0) = 1 / 2 := by
     field_simp
     ring
   refine ⟨hmin, hpair, ?_, ?_, ?_, ?_⟩
-  · convert bernoulliMeasure_real_apply_of_notMem_of_mem
-      (probabilityUp (η / 2) 0 η) (measurableSet_singleton (0 : ℝ))
-      (by simpa using hη.ne') (Set.mem_singleton (0 : ℝ)) using 1
-    · rfl
-    · norm_num [hp]
-  · simpa [law, hp] using bernoulliMeasure_real_apply_of_mem_of_notMem
-      (probabilityUp (η / 2) 0 η) (measurableSet_singleton η)
-      (Set.mem_singleton η) (by simpa using hη.ne)
+  · rw [hlower, hhalf]
+    norm_num
+  · rw [hupper, hhalf]
   · intro r hr
     rcases hr with rfl | rfl
     · exact ⟨-1, by ring, by norm_num⟩

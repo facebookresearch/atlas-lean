@@ -551,14 +551,14 @@ lemma weighted_periodic_box_differential_uniform_bounds
 /-! ## C. Phase suprema -/
 
 -- The unused instance binder is part of the signature; removing it changes the statement.
-set_option linter.unusedDecidableInType false in
 lemma tendsto_finset_sup'
-    {P X : Type*} [DecidableEq P] {l : Filter X}
+    {P X : Type*} {l : Filter X}
     (s : Finset P) (hs : s.Nonempty)
     (f : P -> X -> Real) (a : P -> Real)
     (hf : forall p, p ∈ s -> Tendsto (f p) l (nhds (a p))) :
     Tendsto (fun x => s.sup' hs (fun p => f p x)) l
       (nhds (s.sup' hs a)) := by
+  classical
   induction s using Finset.induction_on with
   | empty => simp at hs
   | @insert p s hp ih =>
