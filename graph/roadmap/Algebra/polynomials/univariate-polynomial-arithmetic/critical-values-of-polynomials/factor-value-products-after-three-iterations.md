@@ -22,10 +22,15 @@ The conclusion is about the product, not about either factor value separately.
 - [The Galois group acts faithfully on the roots](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/faithful-permutation-of-roots.md), for the action on the roots in a splitting field.
 - [Polynomial evaluation commutes with the Frobenius power](../../../../FieldTheory/finite-fields/polynomials-over-finite-fields/aeval-pow-card-eq-pow-card.md), for Frobenius acting compatibly with polynomial evaluation.
 - [The order-reversing Galois correspondence](../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/finite-galois-correspondence.md), for recognizing coefficients fixed by the Galois group as elements of the base field.
+- [Critical-orbit identities for a quadratic with tail length three](critical-orbit-identities-tail-three.md)
+- [First splitting at the third quadratic iterate](first-splitting-at-third-quadratic-iterate.md)
+- [Frobenius permutes paired fibers of a third-iterate factor](frobenius-paired-fibers-third-iterate.md)
+- [The symmetric fiber-value polynomial lies over the base field](symmetric-fiber-value-polynomial-over-base-field.md)
 
 ## Expansion
 
-Formalize Goksel’s Theorem 1.7 (p. 167; proof pp. 174–177), using Remark 1.8, Lemma 3.1, Corollary 3.2 and the identities in Lemma 3.3(b).
+
+If $g(b_3)$ is a nonsquare, Remark 1.8 (p. 167) gives irreducibility of the third composition and equality of its values at $b_1$ and $b_2$. If $g(b_3)$ is a square, the proof uses the reflected factorization, the orbit identities, and the $Q$-form of Corollary 3.2 with $S(U,V)=U+V$ to place the polynomial of centered fiber sums in the base field (p. 176). It remains to justify separability for the fiber argument and to express each factor-value product as a square in $\mathbb F_q$.
 
 ## Related results
 

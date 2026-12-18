@@ -10,3 +10,7 @@
 
 - [Square values of factors after two quadratic iterates](factor-values-after-two-quadratic-iterations.md)
 - [Square products of factor values after three quadratic iterates](factor-value-products-after-three-iterations.md)
+- [Critical-orbit identities for a quadratic with tail length three](critical-orbit-identities-tail-three.md)
+- [First splitting at the third quadratic iterate](first-splitting-at-third-quadratic-iterate.md)
+- [Frobenius permutes paired fibers of a third-iterate factor](frobenius-paired-fibers-third-iterate.md)
+- [The symmetric fiber-value polynomial lies over the base field](symmetric-fiber-value-polynomial-over-base-field.md)
