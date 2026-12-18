@@ -46,7 +46,8 @@ noncomputable def exOutcome : Fin 2 → WithTop (Fin 2) → Bool → ℝ :=
 
 lemma exCohort_true : cohort exTreatment true = (1 : Fin 2) := by decide
 
-lemma exCohort_false : cohort exTreatment false = ⊤ := by decide
+lemma exCohort_false : cohort exTreatment false = ⊤ :=
+  cohort_eq_top_iff.mpr fun t => by simp [exTreatment]
 
 lemma exMeasure_pos {s : Set Bool} (h : s.Nonempty) : 0 < exMeasure s := by
   refine pos_iff_ne_zero.mpr fun h0 => ?_
@@ -110,7 +111,8 @@ example : exDesign.groupTimeATT 1 1 = 1 := by
   have := cond_isProbabilityMeasure (μ := exMeasure) (ne_of_gt
     (exMeasure_pos (s := cohort exTreatment ⁻¹' {((1 : Fin 2) : WithTop (Fin 2))})
       ⟨true, exCohort_true⟩))
-  simp only [StaggeredAdoptionDesign.groupTimeATT, exDesign, exOutcome]
+  simp only [StaggeredAdoptionDesign.groupTimeATT, MathlibExt.Probability.Causality.att, exDesign,
+    exOutcome]
   rw [integral_const, probReal_univ]
   norm_num
 
@@ -129,6 +131,18 @@ example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasur
     (P : StaggeredAdoptionDesign μ T) (ω : Ω) (t : Fin T) :
     P.treatment t ω = true ↔ cohort P.treatment ω ≤ t :=
   treatment_eq_true_iff_cohort_le (P.monotone_treatment ω) t
+
+/-- In every design, a unit's cohort is `∞` exactly when it is treated in no period. -/
+example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {T : ℕ}
+    (P : StaggeredAdoptionDesign μ T) (ω : Ω) :
+    cohort P.treatment ω = ⊤ ↔ ∀ t, P.treatment t ω = false :=
+  cohort_eq_top_iff
+
+/-- In every design, the cohort is a random variable: each event `{G ∈ s}` is measurable. -/
+example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {T : ℕ}
+    (P : StaggeredAdoptionDesign μ T) (s : Set (WithTop (Fin T))) :
+    MeasurableSet (cohort P.treatment ⁻¹' s) :=
+  measurableSet_cohort_preimage P.measurable_treatment s
 
 /-- In every design, almost every unit's cohort has positive probability. -/
 example {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ] {T : ℕ}

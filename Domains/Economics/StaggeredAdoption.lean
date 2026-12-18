@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Finset.Max
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Probability.ConditionalProbability
+public import MathlibExt.Probability.Causality.SelectionBias
 
 /-!
 # Staggered-adoption panel designs
@@ -44,7 +45,9 @@ $\operatorname{ATT}(g, t) = \mathbb{E}[Y_t(g) - Y_t(\infty) \mid G = g]$.
   `WithTop (Fin T)`. A treatment indicator takes values in `Bool`, `true` standing for $1$. The
   cohort of a unit is the least period in which it is treated (`cohort`, through `Finset.min`).
 * $\mathbb{E}[X \mid G = g]$ is the integral of $X$ against Mathlib's conditional probability
-  `μ[|cohort D ← g]`, which is the zero measure when $\mathbb{P}(G = g) = 0$. The support
+  `μ[|cohort D ← g]`, which is the zero measure when $\mathbb{P}(G = g) = 0$. The group-time
+  effect is the average treatment effect on the treated of
+  `MathlibExt.Probability.Causality.att`, taken on the cohort event $\{G = g\}$. The support
   $\mathcal{G}$ of the cohort is the set of cohorts of positive probability (`cohortSupport`), and
   both assumptions are imposed on the cohorts of $\mathcal{G}$ only.
 * A potential outcome is given for every first treatment period, the first period included,
@@ -190,9 +193,9 @@ treated. Its observed outcome in period $t$ is the potential outcome of its own 
 $Y_t = Y_t(G)$.
 
 Source: [B. Callaway and P. H. C. Sant'Anna, *Difference-in-Differences with Multiple Time
-Periods* (§2.1, equation (2.1), p. 6)][callaway2020did], where it is written
-$Y_t = Y_t(0) + \sum_{g=2}^{T} (Y_t(g) - Y_t(0)) \mathbf{1}\{G = g\}$, with $Y_t(0)$ the
-potential outcome of never being treated. -/
+Periods* (§2.1, equation (2.1), p. 6)][callaway2020did], where it is written, with the unit
+index dropped, $Y_t = Y_t(0) + \sum_{g=2}^{T} (Y_t(g) - Y_t(0)) G_g$, with the indicator
+$G_g = \mathbf{1}\{G = g\}$ and $Y_t(0)$ the potential outcome of never being treated. -/
 def observedOutcome (t : Fin T) (ω : Ω) : ℝ :=
   P.potentialOutcome t (cohort P.treatment ω) ω
 
@@ -211,8 +214,8 @@ $\mathbb{P}(G = g) = 0$.
 Source: [B. Callaway and P. H. C. Sant'Anna, *Difference-in-Differences with Multiple Time
 Periods* (§2.2, p. 7)][callaway2020did], where $Y_t(\infty)$ is written $Y_t(0)$. -/
 noncomputable def groupTimeATT (g t : Fin T) : ℝ :=
-  ∫ ω, (P.potentialOutcome t g ω - P.potentialOutcome t ⊤ ω)
-    ∂μ[|cohort P.treatment ← (g : WithTop (Fin T))]
+  MathlibExt.Probability.Causality.att μ (cohort P.treatment ⁻¹' {(g : WithTop (Fin T))})
+    (P.potentialOutcome t ⊤) (P.potentialOutcome t g)
 
 theorem observedOutcome_of_cohort_eq {t : Fin T} {ω : Ω} {g : WithTop (Fin T)}
     (h : cohort P.treatment ω = g) : P.observedOutcome t ω = P.potentialOutcome t g ω := by
@@ -247,17 +250,19 @@ periods $g$ and $t$ with $t < g$.
 
 Source: [B. Callaway and P. H. C. Sant'Anna, *Difference-in-Differences with Multiple Time
 Periods* (§2.3, p. 8)][callaway2020did], with $\delta = 0$ and without covariates, where it is
-stated for the cohorts $g$ in the support of $G$. -/
+stated under Assumption 3 alone, for the cohorts $g$ in the support of $G$. -/
 theorem groupTimeATT_eq_zero_of_lt {g t : Fin T} (h : t < g) : P.groupTimeATT g t = 0 := by
   by_cases hg : (g : WithTop (Fin T)) ∈ cohortSupport μ P.treatment
   · have hs : μ (cohort P.treatment ⁻¹' {(g : WithTop (Fin T))}) ≠ 0 := ne_of_gt hg
     have hint (g' : WithTop (Fin T)) :
         Integrable (P.potentialOutcome t g') μ[|cohort P.treatment ← (g : WithTop (Fin T))] :=
       (P.integrable_potentialOutcome t g').restrict.smul_measure (ENNReal.inv_ne_top.2 hs)
-    rw [groupTimeATT, integral_sub (hint _) (hint _), P.no_anticipation g t hg h, sub_self]
+    rw [groupTimeATT, MathlibExt.Probability.Causality.att, integral_sub (hint _) (hint _),
+      P.no_anticipation g t hg h, sub_self]
   · have hs : μ (cohort P.treatment ⁻¹' {(g : WithTop (Fin T))}) = 0 := by
       simpa [cohortSupport] using hg
-    rw [groupTimeATT, cond_eq_zero_of_meas_eq_zero hs, integral_zero_measure]
+    rw [groupTimeATT, MathlibExt.Probability.Causality.att, cond_eq_zero_of_meas_eq_zero hs,
+      integral_zero_measure]
 
 end StaggeredAdoptionDesign
 
