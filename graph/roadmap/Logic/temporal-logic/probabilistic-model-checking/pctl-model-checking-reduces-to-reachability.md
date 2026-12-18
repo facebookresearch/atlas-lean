@@ -12,6 +12,10 @@ Let $M$ be a finite [Markov decision process](markov-decision-processes-and-adve
 - [Extremal reachability probabilities](extremal-reachability-probabilities.md)
 - [Markov decision processes and adversaries](markov-decision-processes-and-adversaries.md)
 
+## Proof depends on
+
+- [Memoryless deterministic adversaries attain extremal reachability probabilities](memoryless-deterministic-adversaries-attain-extremal-reachability.md): for the until operator the source applies the methods of its Section 4 to the modified MDP, the optimal adversaries included. For the next and the bounded until operators it builds an optimal adversary directly.
+
 ## Sources
 
 - V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, "Automated verification techniques for probabilistic systems", *Formal Methods for Eternal Networked Software Systems (SFM 2011)*, LNCS 6659, Springer, 2011, author copy <https://www.prismmodelchecker.org/papers/sfm11.pdf>, Section 6.1 (the definition of $\Pr^{\min}_s(\psi)$ and $\Pr^{\max}_s(\psi)$ after Definition 13) and Section 6.2.

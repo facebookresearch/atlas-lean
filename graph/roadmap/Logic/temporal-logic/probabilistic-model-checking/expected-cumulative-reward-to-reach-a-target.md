@@ -11,6 +11,10 @@ with $k^T_\pi = \min\{k \mid s_k \in T\}$. The minimum and maximum expected cumu
 - [Markov decision processes and adversaries](markov-decision-processes-and-adversaries.md)
 - [Reward structures](reward-structure.md)
 
+## Proof depends on
+
+None for the definition. The source states the attainment by deterministic memoryless adversaries without proof and takes the criterion for an infinite minimum from the definition of $F^T_r$.
+
 ## Sources
 
 - V. Forejt, M. Kwiatkowska, G. Norman and D. Parker, "Automated verification techniques for probabilistic systems", *Formal Methods for Eternal Networked Software Systems (SFM 2011)*, LNCS 6659, Springer, 2011, author copy <https://www.prismmodelchecker.org/papers/sfm11.pdf>, Section 5.3.
