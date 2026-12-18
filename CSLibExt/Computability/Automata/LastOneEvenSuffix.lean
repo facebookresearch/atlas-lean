@@ -86,10 +86,10 @@ theorem accepts_iff (w : List Bool) : w ∈ machine.accepts ↔
   · rintro ⟨p,k,rfl⟩
     simp [reset]
 
-/-- **There are exactly four actions of words on the three states.**
-Each input induces one of four state transformations: identity, toggle the previous parity,
-constant even, or constant odd. All are attained, by the empty word, zero, one and one-zero,
-respectively. This describes action from any state, not only acceptance from the start.
+/-- **Every word acts as one of four maps.**
+The map that sends each state $q$ of the machine to the state reached from $q$ after reading a
+word is, for every word, one of four maps: the identity, toggling the parity (fixing the fresh
+state), constant even, or constant odd; and each of these four maps is induced by some word.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
