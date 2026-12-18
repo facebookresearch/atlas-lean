@@ -1,6 +1,13 @@
 # Linear MDP with an integral bound on the transition measures
 
-Use the episodic setting of pessimistic value iteration. The state and action spaces are $S$ and $A$, the horizon is a positive integer $H$, and the reward $r_h$ at stage $h\in\{1,\ldots,H\}$ lies in $[0,1]$. Write $\mathcal P_h$ for the next-state kernel and $m_h(x,a)$ for the mean reward at state $x$ and action $a$.
+Use the episodic setting of pessimistic value iteration, with measurable state and action spaces $S$ and $A$ and positive integer horizon $H$. At stage $h\in\{1,\ldots,H\}$, let $J_h(\cdot\mid x,a)$ be the joint law of the reward and next state at state $x$ and action $a$, a probability kernel from $S\times A$ to $[0,1]\times S$. For every measurable $D\subseteq S$, the next-state marginal and the mean reward are given by
+
+$$
+\mathcal P_h(D\mid x,a)=J_h([0,1]\times D\mid x,a),
+\qquad m_h(x,a)=\int_{[0,1]\times S} r\,J_h(dr,dx'\mid x,a).
+$$
+
+The joint law is part of the process. It need not be a product of its marginals.
 
 In the linear MDP of Jin, Yang and Wang, a known feature map $\phi:S\times A\to\mathbb R^d$ has $\|\phi(x,a)\|_2\le 1$ everywhere, with $d$ a positive integer. For each $h$ there are an unknown vector $\theta_h\in\mathbb R^d$ and a vector $\mu_h$ of $d$ unknown signed measures on $S$ such that, for every $(x,a)$,
 
@@ -32,4 +39,4 @@ None.
 
 ## Sources
 
-- Y. Jin, Z. Yang and Z. Wang, [*Is Pessimism Provably Efficient for Offline RL?*](https://proceedings.mlr.press/v139/jin21e/jin21e.pdf), ICML 2021, PMLR 139, §2.1, (2.3), (2.4), and §4.2, Definition 4.3, (4.4). See also [arXiv:2012.15085v3](https://arxiv.org/abs/2012.15085v3), §4.2, Definition 4.3.
+- Y. Jin, Z. Yang and Z. Wang, [*Is Pessimism Provably Efficient for Offline RL?*](https://proceedings.mlr.press/v139/jin21e/jin21e.pdf), ICML 2021, PMLR 139, §2.1, (2.3) and (2.4), §2.2, Definition 2.1, (2.7) (joint law), and §4.2, Definition 4.3, (4.4). See also [arXiv:2012.15085v3](https://arxiv.org/abs/2012.15085v3), §4.2, Definition 4.3.
