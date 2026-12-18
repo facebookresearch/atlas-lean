@@ -8,8 +8,8 @@ $$F(\rho, \sigma) = \max\{ |\langle u, v\rangle| : v \in \mathcal{X} \otimes \ma
 
 ## Expansion
 
-- Prove that, for the [operator-vector correspondence](operator-vector-correspondence.md) $\operatorname{vec}:\mathrm{L}(\mathcal Y,\mathcal X)\to\mathcal X\otimes\mathcal Y$, $(\mathbb 1_{\mathcal X}\otimes U)\operatorname{vec}(A)=\operatorname{vec}(AU^{\mathsf T})$ for $A\in\mathrm{L}(\mathcal Y,\mathcal X)$ and a [unitary operator](../quantum-foundations/unitary-evolution-and-elementary-gates.md) $U$ on $\mathcal Y$ (Watrous, equation (1.132)).
-- Prove that $\langle\operatorname{vec}(A),\operatorname{vec}(B)\rangle=\operatorname{Tr}(A^*B)$ for $A,B\in\mathrm{L}(\mathcal Y,\mathcal X)$ (Watrous, equation (1.131)).
+- Prove that, for the [operator-vector correspondence](operator-vector-correspondence.md) $\operatorname{vec}:\mathrm{L}(\mathcal Y,\mathcal X)\to\mathcal X\otimes\mathcal Y$, $(\mathbb 1_{\mathcal X}\otimes U)\operatorname{vec}(A)=\operatorname{vec}(AU^{\mathsf T})$ for $A\in\mathrm{L}(\mathcal Y,\mathcal X)$ and a [unitary operator](../quantum-foundations/unitary-evolution-and-elementary-gates.md) $U$ on $\mathcal Y$ (stated without proof in Watrous, 2019, Chapter 1, equation (1.132), p. 24).
+- Prove that $\langle\operatorname{vec}(A),\operatorname{vec}(B)\rangle=\operatorname{Tr}(A^*B)$ for $A,B\in\mathrm{L}(\mathcal Y,\mathcal X)$ (stated without proof in Watrous, 2019, Chapter 1, equation (1.131), p. 24).
 
 ## Depends on
 
@@ -25,6 +25,7 @@ $$F(\rho, \sigma) = \max\{ |\langle u, v\rangle| : v \in \mathcal{X} \otimes \ma
 - [Operator-vector basis correspondence](operator-vector-basis-correspondence.md)
 - [Partial trace of vectorized operators](partial-trace-of-vectorized-operators.md)
 - [Fidelity of operator products](fidelity-of-operator-products.md)
+- [Unitary evolution and elementary gates](../quantum-foundations/unitary-evolution-and-elementary-gates.md)
 
 ## Sources
 
