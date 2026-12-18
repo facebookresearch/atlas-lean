@@ -21,7 +21,10 @@ import Mathlib.Tactic.Ring
 The denominator $q^2-pq-p^2$ changes sign, but not magnitude, under either Fibonacci step.
 Scaling all values by this fixed denominator therefore produces integers, even when the orbit
 contains a pair with second coordinate zero. Minimize their absolute value and apply the
-quadratic relation to the two neighbors.
+quadratic relation to the two neighbors. For every nonzero initial pair, this gives a pair of the
+orbit with $5M^2 \le a^2 + ab - b^2$ or $a^2 + ab - b^2 \le -M^2$
+(`knappM_sq_bounds_of_ne_zero`): the first when $a^2 + ab - b^2 > 0$ (Lemma 13, here) and the
+second when $a^2 + ab - b^2 < 0$ (Lemma 12, in `MathlibExt.NumberTheory.KnappSmallNegative`).
 -/
 
 namespace MetaMathlibExt
@@ -34,22 +37,16 @@ private theorem normPair_step (v : ℤ × ℤ) : normPair (fibonacciPairStep v) 
 private theorem normPair_back (v : ℤ × ℤ) : normPair (fibonacciPairStepBack v) = -normPair v := by
   simp only [normPair, fibonacciPairStepBack]; ring
 
--- Preserve the coprimality and goodness hypotheses of the source. The fixed-denominator argument
--- only needs a nonzero initial pair and also works through a zero orbit coordinate.
-set_option linter.unusedVariables false in
-/-- Lemma 13: if `a² + ab - b² > 0` and `p / q` (lowest terms) is good for
-`(a, b)`, some consecutive pair of its family has
-`5 M(a, b, H_n, H_{n+1})² ≤ a² + ab - b²`, with pairs as in Lemma 12.
-
-Source: Knapp, *Fibonacci Generating Functions*, Journal of Integer
-Sequences 27 (2024), Article 24.3.1, Lemma 13 (`jis-2024-24.3.1-lem-13`). -/
-public theorem knappM_small_of_pos (a b p q : ℤ) (hD : 0 < a ^ 2 + a * b - b ^ 2)
-    (hcop : Int.gcd p q = 1) (hq : q ≠ 0) (hgood : IsGibonacciGood a b ((p : ℚ) / q)) :
+-- The minimum argument of Lemmas 12 and 13, for every nonzero initial pair: at a pair of the orbit
+-- where `d * M`, with `d = q ^ 2 - p * q - p ^ 2`, has least absolute value, one of the two
+-- inequalities holds.
+public theorem knappM_sq_bounds_of_ne_zero (a b p q : ℤ) (hpq : (p, q) ≠ (0, 0)) :
     ∃ v ∈ fibonacciPairOrbit (p, q),
-      5 * knappM a b v.1 v.2 ^ 2 ≤ ((a ^ 2 + a * b - b ^ 2 : ℤ) : ℚ) := by
+      5 * knappM a b v.1 v.2 ^ 2 ≤ ((a ^ 2 + a * b - b ^ 2 : ℤ) : ℚ) ∨
+        ((a ^ 2 + a * b - b ^ 2 : ℤ) : ℚ) ≤ -knappM a b v.1 v.2 ^ 2 := by
   classical
   let d := normPair (p, q)
-  have hd : d ≠ 0 := knappDen_ne_zero (fun h => hq (congrArg Prod.snd h))
+  have hd : d ≠ 0 := knappDen_ne_zero hpq
   let orbit := fibonacciPairOrbit (p, q)
   have hnorm : ∀ v ∈ orbit, normPair v = d ∨ normPair v = -d := by
     apply fibonacciPairOrbit_subset (s := {v | normPair v = d ∨ normPair v = -d}) _ _ (Or.inl rfl)
@@ -86,7 +83,8 @@ public theorem knappM_small_of_pos (a b p q : ℤ) (hD : 0 < a ^ 2 + a * b - b ^
   let _ : Nonempty orbit := ⟨⟨(p,q),0,Or.inl rfl⟩⟩
   let v := Function.argmin (fun w : orbit => (μ w).natAbs)
   have hmin (w : orbit) : μ v ^ 2 ≤ μ w ^ 2 :=
-    Int.natAbs_le_iff_sq_le.mp (le_of_not_gt (Function.not_lt_argmin (fun w : orbit => (μ w).natAbs) w))
+    Int.natAbs_le_iff_sq_le.mp
+      (le_of_not_gt (Function.not_lt_argmin (fun w : orbit => (μ w).natAbs) w))
   have hp : μ (prev v) = -(3 * μ v + μ (next v)) := by
     have hu : next (prev v) = v := Subtype.ext (fibonacciPairStep_stepBack v)
     have hx := (hrel (prev v)).1
@@ -96,16 +94,35 @@ public theorem knappM_small_of_pos (a b p q : ℤ) (hD : 0 < a ^ 2 + a * b - b ^
   have hprev := hmin (prev v)
   rw [hp,neg_sq] at hprev
   have hdpos : 0 < (d : ℚ)^2 := sq_pos_of_ne_zero (by exact_mod_cast hd)
-  have hquad := (hrel v).2
+  have hs := congrArg (fun z : ℚ => (d : ℚ)^2 * z) (hrel v).2
+  refine ⟨v, v.2, ?_⟩
   rcases knapp_bounds_of_minimum (μ v) (μ (next v)) (hmin _) hprev with h | h
-  · have hh : 5 * (μ v : ℚ)^2 ≤ (μ v : ℚ)^2 + 3 * μ v * μ (next v) + (μ (next v) : ℚ)^2 := by exact_mod_cast h
+  · have hh : 5 * (μ v : ℚ)^2 ≤ (μ v : ℚ)^2 + 3 * μ v * μ (next v) + (μ (next v) : ℚ)^2 := by
+      exact_mod_cast h
     rw [hμ,hμ] at hh
-    refine ⟨v, v.2, (le_of_mul_le_mul_left ?_ hdpos)⟩
-    have hs := congrArg (fun z : ℚ => (d : ℚ)^2 * z) hquad
-    nlinarith only [hh, hs]
-  · have hh : (μ v : ℚ)^2 + 3 * μ v * μ (next v) + (μ (next v) : ℚ)^2 ≤ -(μ v : ℚ)^2 := by exact_mod_cast h
+    exact Or.inl (le_of_mul_le_mul_left (by nlinarith only [hh, hs]) hdpos)
+  · have hh : (μ v : ℚ)^2 + 3 * μ v * μ (next v) + (μ (next v) : ℚ)^2 ≤ -(μ v : ℚ)^2 := by
+      exact_mod_cast h
     rw [hμ,hμ] at hh
-    have he : 0 < ((a ^ 2 + a * b - b ^ 2 : ℤ) : ℚ) := by exact_mod_cast hD
-    nlinarith only [hh, congrArg (fun z : ℚ => (d : ℚ)^2 * z) hquad, mul_pos hdpos he, sq_nonneg ((d : ℚ)*M v)]
+    exact Or.inr (le_of_mul_le_mul_left (by nlinarith only [hh, hs]) hdpos)
+
+-- Preserve the coprimality and goodness hypotheses of the source. The fixed-denominator argument
+-- of `knappM_sq_bounds_of_ne_zero` only needs a nonzero initial pair and also works through a zero
+-- orbit coordinate.
+set_option linter.unusedVariables false in
+/-- Lemma 13: if `a² + ab - b² > 0` and `p / q` (lowest terms) is good for
+`(a, b)`, some consecutive pair of its family has
+`5 M(a, b, H_n, H_{n+1})² ≤ a² + ab - b²`, with pairs as in Lemma 12.
+
+Source: Knapp, *Fibonacci Generating Functions*, Journal of Integer
+Sequences 27 (2024), Article 24.3.1, Lemma 13 (`jis-2024-24.3.1-lem-13`). -/
+public theorem knappM_small_of_pos (a b p q : ℤ) (hD : 0 < a ^ 2 + a * b - b ^ 2)
+    (hcop : Int.gcd p q = 1) (hq : q ≠ 0) (hgood : IsGibonacciGood a b ((p : ℚ) / q)) :
+    ∃ v ∈ fibonacciPairOrbit (p, q),
+      5 * knappM a b v.1 v.2 ^ 2 ≤ ((a ^ 2 + a * b - b ^ 2 : ℤ) : ℚ) := by
+  obtain ⟨v, hv, h | h⟩ := knappM_sq_bounds_of_ne_zero a b p q (fun h => hq (congrArg Prod.snd h))
+  · exact ⟨v, hv, h⟩
+  · have he : (0 : ℚ) < ((a ^ 2 + a * b - b ^ 2 : ℤ) : ℚ) := by exact_mod_cast hD
+    exact ⟨v, hv, by nlinarith only [h, he, sq_nonneg (knappM a b v.1 v.2)]⟩
 
 end MetaMathlibExt
