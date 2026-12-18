@@ -147278,6 +147278,7 @@
 "MathlibExt.Probability.exists_unique_isCopula_measureReal_Iic_prod": "f3728a737a9cb38b",
 "MathlibExt.Probability.familyMeanSquaredError_sampleMean_of_iid": "53e5c01e08056d37",
 "MathlibExt.Probability.familyMeanSquaredError_sampleVariance_of_iid": "9bbe60de869bbbf2",
+"MathlibExt.Probability.finite_line_geometric_blur": "33d022a7b9f177a3",
 "MathlibExt.Probability.firstSuccessLaw": "39099540864de765",
 "MathlibExt.Probability.firstSuccessLaw_succ_apply": "20a47792782c2e9d",
 "MathlibExt.Probability.firstSuccessLaw_zero": "719c371246930576",
