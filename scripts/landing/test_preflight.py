@@ -88,7 +88,13 @@ class FakeGitHub:
                             "search" if "search(" in query else "closures" if "CLOSED_EVENT" in query else "queue")
         if "CLOSED_EVENT" in query:  # "closures" maps a number to its closings and reopenings, None for no answer
             count = self.responses.get("closures", {}).get(variables["number"], 0)
-            items = {} if count is None else {"totalCount": count}
+            if isinstance(count, dict):  # an explicit filtered timeline answer, malformed ones included
+                items = copy.deepcopy(count)
+            elif type(count) is int:
+                items = {"totalCount": count, "nodes": [{"__typename": "ClosedEvent"}] if count > 0 else [],
+                         "pageInfo": {"hasNextPage": False}}
+            else:
+                items = {}
             return {"data": {"repository": {"pullRequest": {"timelineItems": items}}}}
         if "search(" in query:  # one search per author: "merge search" maps a login to its numbers, or to
             found = self.responses.get("merge search", {})  # {"count": n, "numbers": [...]} for a saturated one
@@ -4406,6 +4412,59 @@ def task_github(found: dict | None = None, **pull) -> dict:
                                                "created_at": "2026-11-23T17:00:00Z",
                                                "head": {"ref": "merge/lean+graph/adam"}}, **pull),
             "/user": {"login": "author"}, "merge search": found or {"author": [7100]}, **permissions}
+
+
+class MergeTaskTimelineTests(unittest.TestCase):
+    """Only actual filtered closing/reopening nodes end a merge task; unavailable answers fail closed."""
+
+    @staticmethod
+    def task(items):
+        responses = task_github()
+        responses["closures"] = {7100: items}
+        return preflight.merge_task(FakeGitHub(responses), 7100, "4" * 40, NOW,
+                                    {"author", "other", "reviewer", "outsider"})
+
+    def test_unfiltered_label_count_does_not_close_an_open_task(self):
+        # Actual GitHub answer: two unrelated timeline entries in totalCount, no filtered closure events.
+        task = self.task({"totalCount": 2, "nodes": [], "pageInfo": {"hasNextPage": False}})
+        self.assertFalse(task["reopened"])
+        self.assertIsNone(preflight.task_problem(task, NOW))
+
+    def test_complete_empty_timeline_needs_no_total_count(self):
+        self.assertFalse(self.task({"nodes": [], "pageInfo": {"hasNextPage": False}})["reopened"])
+
+    def test_genuine_closed_or_reopened_event_ends_the_task(self):
+        for typename in ("ClosedEvent", "ReopenedEvent"):
+            for more in (False, True):
+                with self.subTest(typename=typename, more=more):
+                    task = self.task({"nodes": [{"__typename": typename}], "pageInfo": {"hasNextPage": more}})
+                    self.assertTrue(task["reopened"])
+                    self.assertIn("was closed once", preflight.task_problem(task, NOW)[0])
+
+    def test_empty_incomplete_timeline_fails_closed(self):
+        with self.assertRaisesRegex(preflight.Failure, "timeline cannot tell"):
+            self.task({"totalCount": 0, "nodes": [], "pageInfo": {"hasNextPage": True}})
+
+    def test_malformed_filtered_timeline_fails_closed(self):
+        for items in ({}, {"totalCount": 0}, {"nodes": [], "pageInfo": {}},
+                      {"nodes": [], "pageInfo": {"hasNextPage": 0}},
+                      {"nodes": None, "pageInfo": {"hasNextPage": False}},
+                      {"nodes": {}, "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [None], "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [{}], "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [{"__typename": "LabeledEvent"}], "pageInfo": {"hasNextPage": False}},
+                      {"nodes": [{"__typename": "ClosedEvent"}], "pageInfo": None},
+                      {"nodes": [{"__typename": "ClosedEvent"}] * 2, "pageInfo": {"hasNextPage": False}}):
+            with self.subTest(items=items), self.assertRaisesRegex(preflight.Failure, "timeline cannot tell"):
+                self.task(items)
+
+    def test_unavailable_repository_or_pull_request_fails_closed(self):
+        for data in ({"repository": None}, {"repository": {}}, {"repository": {"pullRequest": None}},
+                     {"repository": {"pullRequest": []}}, {"repository": {"pullRequest": {"timelineItems": []}}}):
+            gh = FakeGitHub(task_github())
+            with self.subTest(data=data), mock.patch.object(gh, "graphql", return_value={"data": data}), \
+                    self.assertRaisesRegex(preflight.Failure, "timeline cannot tell"):
+                preflight.merge_task(gh, 7100, "4" * 40, NOW, {"author", "other", "reviewer", "outsider"})
 
 
 class EvaluateTests(unittest.TestCase):
