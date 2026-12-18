@@ -22,6 +22,7 @@ The size-change principle of Lee, Jones and Ben-Amram: size-change graphs, the t
 - [Composition of size-change graphs is associative](composition-of-size-change-graphs-is-associative.md)
 - [Composed size-change graphs represent threads](composed-size-change-graphs-represent-threads.md)
 - [Closure characterization of size-change termination](closure-characterization-of-size-change-termination.md)
+- [Size-change termination is PSPACE-complete](size-change-termination-is-pspace-complete.md)
 - [The size-change decision problem for graph sets](size-change-decision-problem.md)
 - [Size-change termination is in PSPACE](size-change-termination-in-pspace.md)
 - [Size-change termination is PSPACE-hard](size-change-termination-pspace-hard.md)
