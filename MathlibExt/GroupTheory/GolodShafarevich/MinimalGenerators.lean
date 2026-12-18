@@ -29,12 +29,11 @@ namespace MathlibExt.GroupTheory.GolodShafarevich
 
 open MonoidAlgebra
 
-/-- **Proper subgroups of a finite $p$-group lie in the kernel of a nontrivial homomorphism to
-$\mathbb{Z}/p\mathbb{Z}$.** Let $p$ be a
-prime, $Q$ a finite $p$-group (a finite group in which the order of every element is a power of
-$p$) and $H$ a subgroup of $Q$ with $H \ne Q$. Then there is a group homomorphism
-$\chi\colon Q \to \mathbb{Z}/p\mathbb{Z}$, into the additive group of $\mathbb{Z}/p\mathbb{Z}$, that
-is not identically $0$ and whose kernel contains $H$. -/
+/-- **Characters killing a proper subgroup of a finite $p$-group.** Let $p$ be a prime, $Q$ a finite
+$p$-group (a finite group in which the order of every element is a power of $p$) and $H$ a subgroup
+of $Q$ with $H \ne Q$. Then there is a group homomorphism $\chi\colon Q \to \mathbb{Z}/p\mathbb{Z}$,
+into the additive group of $\mathbb{Z}/p\mathbb{Z}$, that is not identically $0$ and whose kernel
+contains $H$. -/
 theorem exists_ne_one_le_ker_of_ne_top {p : ℕ} [hp : Fact p.Prime] {Q : Type*} [Group Q]
     [Finite Q] (hQ : IsPGroup p Q) {H : Subgroup Q} (hH : H ≠ ⊤) :
     ∃ χ : Q →* Multiplicative (ZMod p), χ ≠ 1 ∧ H ≤ χ.ker := by

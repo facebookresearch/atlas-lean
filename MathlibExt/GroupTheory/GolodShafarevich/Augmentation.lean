@@ -40,7 +40,9 @@ variable (k G) in
 /-- **Augmentation ideal.** Let $k$ be a commutative ring and $G$ a group. The augmentation ideal
 $I \subseteq k[G]$ of the group algebra $k[G]$ is the kernel of the augmentation
 $\varepsilon\colon k[G] \to k$, the $k$-algebra homomorphism that sends every element of $G$ to
-$1$, regarded as a $k$-submodule of $k[G]$. -/
+$1$, regarded as a $k$-submodule of $k[G]$.
+
+Source: defined here. -/
 noncomputable def augIdeal : Submodule k (MonoidAlgebra k G) :=
   LinearMap.ker (MonoidAlgebra.lift k k G 1).toLinearMap
 
@@ -98,7 +100,9 @@ variable (k G) in
 number and $I$ the augmentation ideal of the group algebra $k[G]$, the kernel of the $k$-algebra
 homomorphism $k[G] \to k$ that sends every element of $G$ to $1$. This is the $k$-submodule
 $I^n \cdot k[G]$ of $k[G]$: the $k$-span of the products $a_1 \cdots a_n b$ with
-$a_1, \dots, a_n \in I$ and $b \in k[G]$. For $n = 0$ it is all of $k[G]$. -/
+$a_1, \dots, a_n \in I$ and $b \in k[G]$. For $n = 0$ it is all of $k[G]$.
+
+Source: defined here. -/
 noncomputable def augPow (n : ℕ) : Submodule k (MonoidAlgebra k G) :=
   augIdeal k G ^ n * ⊤
 
@@ -168,7 +172,9 @@ of the group algebra $k[G]$, the kernel of the $k$-algebra homomorphism $k[G] \t
 every element of $G$ to $1$. Let $I^n \cdot k[G]$ be the $k$-span of the products
 $a_1 \cdots a_n b$ with $a_1, \dots, a_n \in I$ and $b \in k[G]$ (all of $k[G]$ for $n = 0$). This
 is the $k$-submodule of $k[G]^\iota$, the $k$-module of all families $(x_i)_{i \in \iota}$ of
-elements of $k[G]$, of the families with $x_i \in I^n \cdot k[G]$ for every $i \in \iota$. -/
+elements of $k[G]$, of the families with $x_i \in I^n \cdot k[G]$ for every $i \in \iota$.
+
+Source: defined here. -/
 noncomputable def augPowPi (n : ℕ) : Submodule k (ι → MonoidAlgebra k G) :=
   Submodule.pi Set.univ fun _ : ι => augPow k G n
 
@@ -195,7 +201,9 @@ variable [Fintype ι]
 and $(g_i)_{i \in \iota}$ a family of elements of $G$ indexed by a finite set $\iota$. This is the
 $k$-linear map $\varphi\colon k[G]^\iota \to k[G]$ from the $k$-module of families
 $x = (x_i)_{i \in \iota}$ of elements of the group algebra $k[G]$, given by
-$\varphi(x) = \sum_{i \in \iota} x_i \, (g_i - 1)$. -/
+$\varphi(x) = \sum_{i \in \iota} x_i \, (g_i - 1)$.
+
+Source: defined here. -/
 noncomputable def relMap (g : ι → G) : (ι → MonoidAlgebra k G) →ₗ[k] MonoidAlgebra k G :=
   ∑ i, LinearMap.mulRight k (of k G (g i) - 1) ∘ₗ LinearMap.proj i
 
@@ -265,7 +273,9 @@ theorem map_relMap_augPowPi (g : ι → G) (hg : Subgroup.closure (Set.range g) 
 /-- **Kernel of the relation map.** Let $k$ be a commutative ring, $G$ a group and
 $(g_i)_{i \in \iota}$ a family of elements of $G$ indexed by a finite set $\iota$. This is the
 $k$-submodule $K$ of $k[G]^\iota$ of the families $x = (x_i)_{i \in \iota}$ of elements of the
-group algebra $k[G]$ with $\sum_{i \in \iota} x_i \, (g_i - 1) = 0$. -/
+group algebra $k[G]$ with $\sum_{i \in \iota} x_i \, (g_i - 1) = 0$.
+
+Source: defined here. -/
 noncomputable abbrev relKer (g : ι → G) : Submodule k (ι → MonoidAlgebra k G) :=
   LinearMap.ker (relMap g)
 
@@ -274,12 +284,14 @@ theorem smul_mem_relKer (g : ι → G) (a : MonoidAlgebra k G) {x : ι → Monoi
   rw [LinearMap.mem_ker] at hx ⊢
   rw [relMap_smul, hx, mul_zero]
 
-/-- **The span of the differences $hx - x$ of relations.** Let $k$ be a commutative ring, $G$ a
+/-- **Span of the differences $hx - x$ of relations.** Let $k$ be a commutative ring, $G$ a
 group, $(g_i)_{i \in \iota}$ a family of elements of $G$ indexed by a finite set $\iota$, and
 $K \subseteq k[G]^\iota$ the $k$-submodule of the families $x = (x_i)_{i \in \iota}$ of elements of
 the group algebra $k[G]$ with $\sum_{i \in \iota} x_i \, (g_i - 1) = 0$. This is the $k$-span of
 the families $hx - x$ with $h \in G$ and $x \in K$, where $hx = (h x_i)_{i \in \iota}$ multiplies
-every entry of $x$ on the left by $h$. -/
+every entry of $x$ on the left by $h$.
+
+Source: defined here. -/
 noncomputable def relKerGen (g : ι → G) : Submodule k (ι → MonoidAlgebra k G) :=
   span k {y | ∃ h : G, ∃ x ∈ relKer (k := k) g, y = of k G h • x - x}
 
@@ -288,10 +300,10 @@ theorem relKerGen_le (g : ι → G) : relKerGen (k := k) g ≤ relKer g := by
   rintro _ ⟨h, x, hx, rfl⟩
   exact sub_mem (smul_mem_relKer g _ hx) hx
 
-/-- **The differences $hx - x$ of relations span $IK$.** Let $k$ be a commutative ring,
-$G$ a group, $(g_i)_{i \in \iota}$ a family of elements of $G$ indexed by a finite set $\iota$, $I$
-the augmentation ideal of the group algebra $k[G]$, the kernel of the $k$-algebra homomorphism
-$k[G] \to k$ that sends every element of $G$ to $1$, and $K \subseteq k[G]^\iota$ the
+/-- **Product generators of the span of the differences $hx - x$ of relations.** Let $k$ be a
+commutative ring, $G$ a group, $(g_i)_{i \in \iota}$ a family of elements of $G$ indexed by a finite
+set $\iota$, $I$ the augmentation ideal of the group algebra $k[G]$, the kernel of the $k$-algebra
+homomorphism $k[G] \to k$ that sends every element of $G$ to $1$, and $K \subseteq k[G]^\iota$ the
 $k$-submodule of the families $x = (x_i)_{i \in \iota}$ with
 $\sum_{i \in \iota} x_i \, (g_i - 1) = 0$. Then the $k$-span of the families $hx - x$ with
 $h \in G$ and $x \in K$ equals the $k$-span of the families $ax$ with $a \in I$ and $x \in K$, where
