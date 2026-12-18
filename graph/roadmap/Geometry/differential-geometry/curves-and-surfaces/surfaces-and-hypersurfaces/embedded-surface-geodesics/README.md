@@ -6,6 +6,7 @@ A path can bend in space without turning within its surface. Projecting accelera
 - [Stationary energy and shortest subarcs](energy-and-short-arcs.md)
 - [Paths on graphs and in mirrors](graph-and-mirror-paths.md)
 - [How much a geodesic bends on a convex graph](bending-on-a-graph.md)
+- [Radial length bound for rectifiable surface paths](rectifiable-radial-bound.md)
 - [Parametrising a small distance circle by its initial directions](small-distance-circle-parametrisation.md)
 - [The initial values and radial equation for angular speed](polar-angular-speed.md)
 - [Gaussian curvature from the circumference of a small distance circle](circumference-and-gaussian-curvature.md)

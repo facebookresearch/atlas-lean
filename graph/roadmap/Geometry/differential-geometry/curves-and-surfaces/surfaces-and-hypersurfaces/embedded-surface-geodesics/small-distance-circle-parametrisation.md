@@ -28,7 +28,8 @@ Thus one turn of the initial direction traces the whole level once. No completen
 ## Proof depends on
 
 - [The differential at zero and normal neighbourhoods](../../../differentiable-manifolds/riemannian-geometry/riemannian-exponential-map-injectivity-radius-an/normal-coordinates/differential-at-zero.md)
-- [Distance from the centre of a normal ball](../../../differentiable-manifolds/riemannian-geometry/riemannian-exponential-map-injectivity-radius-an/radial-minimisation/distance-from-the-centre.md)
+- [Radial length bound for all continuous rectifiable competitors](rectifiable-radial-bound.md)
+- [Distance from the centre for piecewise smooth competitors](../../../differentiable-manifolds/riemannian-geometry/riemannian-exponential-map-injectivity-radius-an/radial-minimisation/distance-from-the-centre.md)
 - [The length distance dominates chord distance](../../../../metric-geometry/geodesics-in-metric-spaces/induced-length-metric-and-length-spaces/edist-le-induced-length-edist.md)
 - [Shortest subarcs in a surface patch](energy-and-short-arcs.md)
 - [The graph equation for geodesics](graph-and-mirror-paths.md)

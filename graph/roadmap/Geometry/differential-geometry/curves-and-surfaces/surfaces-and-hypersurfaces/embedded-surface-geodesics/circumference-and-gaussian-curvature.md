@@ -34,5 +34,7 @@ $$
 
 ## Sources
 
+- Diguet, [*Note de M. Diguet*](https://www.numdam.org/item/JMPA_1848_1_13__83_0.pdf#page=3), *Journal de mathématiques pures et appliquées*, 1st series, 13 (1848), pp. 84–85 (angular length element at the foot of p. 84 and the integrated cubic term at the top of p. 85).
+
 - A. Petrunin and S. Zamora Barrera, [*What is differential geometry?: curves and surfaces*, v7](https://arxiv.org/pdf/2012.11814v7#page=161), §18H, display following Theorem 18.16, p. 161. The display gives the circumference expansion; the theorem itself concerns [invariance under isometries](../smooth-embedded-surface-patches/fundamental-forms-and-gauss-bonnet/theorema-egregium.md).
 - F. Paulin, [*Introduction topologique à la géométrie*, 2025–26](https://www.imo.universite-paris-saclay.fr/~frederic.paulin/notescours/cours_GeometrieM1Orsay.pdf#page=354), Exercise E.96, p. 354 (the expansion for Euclidean length, posed as an exercise).
