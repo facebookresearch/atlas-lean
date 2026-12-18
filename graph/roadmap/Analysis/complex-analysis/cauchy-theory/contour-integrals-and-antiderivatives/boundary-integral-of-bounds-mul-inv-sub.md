@@ -1,4 +1,4 @@
-# The rectangle integral of `ψ(s) / (s - c)²`
+# The rectangle integral of $\psi(s)/(s-c)^2$
 
 Let `x₀, x₁, y₀, y₁` be real numbers and `c`
 a complex number with `x₀ < Re c < x₁` and `y₀ < Im c < y₁`, let `Ω` be an open set containing the

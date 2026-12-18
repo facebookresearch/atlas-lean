@@ -16,6 +16,6 @@ Separate the finite strategic certificate and its verification from lifting to a
 
 ## Sources
 
-- [Comparator statement: `OAI.SnakyPrototype.snaky_winning_strategy_21_with_legal_states`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SnakyTwentyOne.lean#L45-L56)
+- [Claimed statement: `OAI.SnakyPrototype.snaky_winning_strategy_21_with_legal_states`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/SnakyTwentyOne.lean#L45-L56)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/187.md)
 - [Source certificate-to-policy assembly](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/GameTheory/SnakyTwentyOne/Main.lean)
