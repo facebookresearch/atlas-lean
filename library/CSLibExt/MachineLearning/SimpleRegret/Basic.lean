@@ -14,11 +14,12 @@ public import Mathlib.Probability.Kernel.WithDensity
 /-!
 # Simple regret of a forecaster
 
-A forecaster for a stochastic bandit with $k$ arms, in the pure exploration setting, pulls arms
-by an allocation policy and, after $n$ rounds, recommends an arm $J_n$, drawn from a probability
-distribution over the arms that depends on the history of those $n$ rounds. It is judged by the
-simple regret $r_n = \mu^* - \mu_{J_n} = \Delta_{J_n}$, the gap of the recommended arm, rather than
-by the cumulative regret $R_n = \sum_{t=1}^{n} (\mu^* - \mu_{I_t})$ of the arms $I_t$ it pulls.
+A forecaster for a stochastic bandit with $k \ge 1$ arms, in the pure exploration setting, pulls
+arms by an allocation policy and, after $n$ rounds, recommends an arm $J_n$, drawn from a
+probability distribution over the arms that depends on the history of those $n$ rounds. It is
+judged by the simple regret $r_n = \mu^* - \mu_{J_n} = \Delta_{J_n}$, the gap of the recommended
+arm, rather than by the cumulative regret $R_n = \sum_{t=1}^{n} (\mu^* - \mu_{I_t})$ of the arms
+$I_t$ it pulls.
 
 ## Main definitions
 
@@ -26,16 +27,17 @@ by the cumulative regret $R_n = \sum_{t=1}^{n} (\mu^* - \mu_{I_t})$ of the arms 
   the histories of $n$ rounds to the arms, the recommendation.
 * The joint law of the history of $n$ rounds and of the recommendation $J_n$.
 * The simple regret $r_n = \Delta_{J_n}$ and the cumulative regret
-  $R_n = \sum_{t=1}^{n} \Delta_{I_t}$.
-* The pull-frequency recommendation, which puts probability $T_i(n)/n$ on arm $i$.
+  $R_n = \sum_{t=1}^{n} \Delta_{I_t}$, for every $n \ge 0$, with $R_0 = 0$.
+* The pull-frequency recommendation, which after $n \ge 1$ rounds puts probability $T_i(n)/n$ on
+  arm $i$, and after $0$ rounds recommends arm $0$.
 
 ## Main results
 
-* For every forecaster, $\mathbb{E}[r_n] = \sum_j \Delta_j \, \mathbb{E}[p_{j,n}]$, where
-  $p_{j,n}$ is the probability that the recommendation after the history of $n$ rounds is arm $j$;
-  for a recommendation that is a function $J$ of the history,
-  $\mathbb{E}[r_n] = \mathbb{E}[\Delta_J]$.
-* For finite means, $\mathbb{E}[R_n]$ is the regret of the allocation policy.
+* For every forecaster and every $n \ge 0$,
+  $\mathbb{E}[r_n] = \sum_j \Delta_j \, \mathbb{E}[p_{j,n}]$, where $p_{j,n}$ is the probability
+  that the recommendation after the history of $n$ rounds is arm $j$; for a recommendation that is
+  a function $J$ of the history, $\mathbb{E}[r_n] = \mathbb{E}[\Delta_J]$.
+* For finite means and every $n \ge 0$, $\mathbb{E}[R_n]$ is the regret of the allocation policy.
 * For the pull-frequency recommendation and $n \ge 1$,
   $\mathbb{E}[r_n] = \mathbb{E}[R_n]/n$.
 
