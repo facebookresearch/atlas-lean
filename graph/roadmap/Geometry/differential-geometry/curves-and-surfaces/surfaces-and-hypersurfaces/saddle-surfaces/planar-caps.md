@@ -4,8 +4,8 @@ A smooth surface is saddle if and only if it contains no planar cap: a disc whos
 
 ## Expansion
 
-- Define a *cap* (or *hat*) of a surface $\Sigma \subset \mathbb{R}^3$ as an embedded closed topological disc $\Delta \subseteq \Sigma$ whose boundary $\partial \Delta$ lies in an affine plane $\Pi$ while $\Delta \setminus \partial \Delta$ lies strictly in one open half-space bounded by $\Pi$ (Petrunin and Zamora Barrera, 2025, arXiv:2012.11814v7, Section 13B, p. 112).
-- Prove that a compact saddle surface $\Sigma$ with boundary $\partial \Sigma$ contained in an affine plane $\Pi$ lies entirely in $\Pi$ (Petrunin and Zamora Barrera, 2025, arXiv:2012.11814v7, Section 13B, Lemma 13.6 and Proposition 13.10, pp. 111–112).
+- Define a *cap* (or *hat*) of a surface $\Sigma \subset \mathbb{R}^3$ as an embedded closed topological disc $\Delta \subseteq \Sigma$ whose [boundary](../../../differentiable-manifolds/smooth-structures/interior-and-boundary-of-a-manifold/boundary-of-a-manifold.md) $\partial \Delta$ lies in an affine plane $\Pi$ while $\Delta \setminus \partial \Delta$ lies strictly in one open half-space bounded by $\Pi$ (Petrunin and Zamora Barrera, 2025, arXiv:2012.11814v7, Section 13B, p. 112).
+- Prove that a [compact](../../../../../Topology/compactness/compact-subsets/compact-subset.md) saddle surface $\Sigma$ with boundary $\partial \Sigma$ contained in an affine plane $\Pi$ lies entirely in $\Pi$ (Petrunin and Zamora Barrera, 2025, arXiv:2012.11814v7, Section 13B, Lemma 13.6 and Proposition 13.10, pp. 111–112).
 - Prove that at a point $p$ of a smooth surface $\Sigma$ where both principal curvatures are positive, the tangent-normal graph representation $z = f(x, y)$ is strictly convex in a neighborhood of $(0, 0)$ and has a local minimum there (Petrunin and Zamora Barrera, 2025, arXiv:2012.11814v7, Section 12C, Lemma 12.9, pp. 106–107).
 - Prove that if the tangent-normal graph $z = f(x, y)$ at $p$ is strictly convex on a closed disc $U$ about $(0, 0)$ with $f(0, 0) = 0$ and $df(0, 0) = 0$, then $\Delta_\varepsilon = \{(x, y, f(x, y)) : (x, y) \in U,\ f(x, y) \le \varepsilon\}$ is a cap of $\Sigma$ for every sufficiently small $\varepsilon > 0$ (stated without proof in Petrunin and Zamora Barrera, 2025, arXiv:2012.11814v7, Section 13B, proof of Proposition 13.10, p. 112).
 - Prove that the waist circle $z = 0$ of the one-sheeted hyperboloid $x^2 + y^2 - z^2 = 1$ is a planar closed curve on a saddle surface that bounds no cap in the hyperboloid (Petrunin and Zamora Barrera, 2025, arXiv:2012.11814v7, Section 13B, remark after Proposition 13.10, p. 112).
@@ -20,6 +20,11 @@ A smooth surface is saddle if and only if it contains no planar cap: a disc whos
 
 - [Convex hull containment for a compact saddle](boundary-bounds.md)
 - [First-order condition for convexity](../../../../../Analysis/convex-analysis-and-variations/first-order-conditions-for-convexity/add-fderiv-le-of-convex-on.md)
+
+## Proof depends on
+
+- [Boundary of a manifold](../../../differentiable-manifolds/smooth-structures/interior-and-boundary-of-a-manifold/boundary-of-a-manifold.md)
+- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
 
 ## Sources
 
