@@ -7,6 +7,7 @@ small sections along a divisor that prove it, Moriwaki's generalized Hodge index
 comparison of small sections with lattices attached to coordinate rings.
 
 - [Estimates for small sections along an effective divisor](estimates-for-small-sections-along-a-divisor.md)
+- [Estimates for small sections along an effective divisor: the steps](small-sections-along-a-divisor-proof/README.md)
 - [Moriwaki's estimate for small sections along an ample divisor](moriwaki-fundamental-estimate.md)
 - [Arithmetic volume](arithmetic-volume.md)
 - [Continuity of the arithmetic volume](continuity-of-the-arithmetic-volume.md)
