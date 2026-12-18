@@ -482,15 +482,15 @@ private lemma weightEq {K : Type*} [Field K] [CharZero K] [DecidableEq K] (t x :
 **Osculation jumps in a family of sextic sections.** Over an algebraically closed field of
 characteristic zero, take the degree-six sections on the projective line whose affine
 polynomials span $1,x^2,x^4+x,x^6+tx^3$. At a point $P$ let its vanishing sequence consist
-of the four distinct orders of nonzero sections in a local trivialization. Its weight is the
-sum of those orders minus six.
+of the four distinct orders of nonzero sections in a local trivialization: at a finite point
+the order of vanishing of the affine polynomial there, and at infinity the order at $u=0$ of
+$u^6f(1/u)$, where $f$ is the affine polynomial. Its weight is the sum of those orders minus six.
 
-Infinity always has orders $0,2,4,6$. The finite points of positive weight are exactly the
-roots of $64x^6-4(t+5)x^3-t$. Each simple root has orders $0,1,2,4$. When $t=0$, the origin
-has orders $0,1,2,6$ and the three other roots are simple. When $t=-1$, the three points
-with $x^3=1/8$ have orders $0,1,3,4$; when $t=-25$, the three points with $x^3=-5/8$ have
-orders $0,1,2,5$. There are no other multiple roots. All remaining finite points have orders
-$0,1,2,3$, and the total weight is twelve for every $t$.
+Infinity has orders $0,2,4,6$. Let $W=64x^6-4(t+5)x^3-t$. A finite point $x$ with
+$W(x)\neq 0$ has orders $0,1,2,3$. A root $x$ of $W$ has orders $0,1,2,6$ if $x=0$; $0,1,3,4$
+if $t=-1$ and $8x^3=1$; $0,1,2,5$ if $t=-25$ and $8x^3=-5$; and $0,1,2,4$ otherwise. The
+weight of every finite point $x$ equals the multiplicity of $x$ as a root of $W$, and $6$ (the
+weight of infinity) plus the weights of the distinct roots of $W$ is $12$.
 
 Source: José Felipe Voloch, [The Brill-Segre formula and the abc conjecture](https://swc-math.github.io/aws/1998/98VolochLN.pdf#page=2), pp. 1–2, the vanishing sequence and the Brill–Segre weight. The sextic sections and the two different kinds of weight-two point are derived here.
 -/
