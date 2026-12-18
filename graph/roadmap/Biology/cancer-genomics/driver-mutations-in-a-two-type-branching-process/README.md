@@ -564,7 +564,6 @@ Discrete-time branching models of a tumour that acquires one additional driver m
 ## Shape theorem and weak-selection speed of the biased voter model on stacked lattices
 
 - [Survival probability and shape theorem of the biased voter model on stacked lattices](survival-and-shape.md)
-- [Weak-selection speed of the biased voter model on stacked lattices](radius-asymptotics.md)
 
 ## Almost-sure limits of the site frequency spectrum of an exponentially growing population
 
