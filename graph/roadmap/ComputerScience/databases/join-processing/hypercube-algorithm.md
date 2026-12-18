@@ -10,7 +10,7 @@ The **HyperCube (HC) algorithm** with shares $(p_1, \dots, p_k)$ and load cap $L
     \mathcal{D}_j(t) = \bigl\{\mathbf{y} \in \mathcal{P} \mid \forall m \in \{1, \dots, r_j\},\; h_{i_{j,m}}(a_m) = y_{i_{j,m}}\bigr\}.
     $$
 
-    If any server would receive more than $L$ bits, the execution aborts.
+    If the attempted routing would deliver more than $L$ bits to any server, the round fails and the execution aborts (overflowing attempted routing counts as a failed round rather than communication within the hard cap $L$).
 
 2. *Computation phase.* Each server $\mathbf{y} \in \mathcal{P}$ locally evaluates $q$ on the sub-database of tuples it received and emits those answers; the output of the algorithm is the union of all servers' outputs.
 

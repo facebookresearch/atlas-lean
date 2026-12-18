@@ -34,6 +34,7 @@ $$
 - [Friedgut's inequality for fractional edge covers](friedgut-hypergraph-inequality.md)
 - [Is Fractional Edge Packing](is-fractional-edge-packing.md)
 - [Fractional Edge Packing Values](fractional-edge-packing-values.md)
+- [Strong linear programming duality](../../../Geometry/convex-geometry/linear-and-integer-optimization/linear-programming/duality-and-certificates/strong-linear-programming-duality.md)
 
 ## Sources
 
