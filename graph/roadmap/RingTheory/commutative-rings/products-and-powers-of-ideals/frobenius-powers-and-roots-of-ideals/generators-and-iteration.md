@@ -13,10 +13,17 @@ $$(J^{[q]})^{[q']}=J^{[qq']}.$$
 ## Proof depends on
 
 - [Frobenius power of an ideal](bracket-power.md)
+- [The Frobenius power endomorphism](../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md)
+- [Taking a Frobenius power term by term in a finite sum](../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/finite-sums.md)
+- [Adding iteration indices composes the Frobenius endomorphisms](../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/composition.md)
 
 ## Expansion
 
 The proof inputs are additivity of the Frobenius iterate on finite sums and its multiplicativity on a product of a scalar with an ideal generator.
+
+- Prove that for a commutative semiring $R$ with identity and exponential characteristic $p$, the Frobenius map $F_R \colon R \to R$, $x \mapsto x^p$, is a unital semiring homomorphism ([The Frobenius power endomorphism](../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/power-endomorphism.md)).
+- Prove that for a commutative semiring $R$ with identity and exponential characteristic $p$, any finite subset $T$ of an index set $I$, any function $b \colon I \to R$, and any integer $n \ge 0$, $\bigl(\sum_{j \in T} b(j)\bigr)^{p^n} = \sum_{j \in T} b(j)^{p^n}$ ([Taking a Frobenius power term by term in a finite sum](../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/finite-sums.md)).
+- Prove that for a commutative semiring $R$ with identity and exponential characteristic $p$, the semiring endomorphisms $F_j \colon R \to R$, $x \mapsto x^{p^j}$ ($j \ge 0$), satisfy $F_{m + n} = F_m \circ F_n$ for all nonnegative integers $m, n$ ([Adding iteration indices composes the Frobenius endomorphisms](../../../../Algebra/rings-and-fields/frobenius-endomorphism-basics/composition.md)).
 
 ## Related results
 
