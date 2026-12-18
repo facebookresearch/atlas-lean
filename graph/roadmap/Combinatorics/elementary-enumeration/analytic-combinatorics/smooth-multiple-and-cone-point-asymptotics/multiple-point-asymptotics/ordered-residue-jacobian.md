@@ -8,7 +8,7 @@ $$
 \Psi(z)=(Q_1(z),\ldots,Q_k(z),z_{\pi_1}-p_{\pi_1},\ldots,z_{\pi_{d-k}}-p_{\pi_{d-k}})
 $$
 
-is a holomorphic coordinate chart on a neighbourhood $D$ of $p$. The complex Jacobian $J_\Psi$ has rows in this component order and columns in the order $z_1,\ldots,z_d$.
+is a holomorphic coordinate chart on a neighbourhood $D$ of $p$ chosen inside a common domain of holomorphy of $P,Q_1,\ldots,Q_k$. The complex Jacobian $J_\Psi$ has rows in this component order and columns in the order $z_1,\ldots,z_d$.
 
 Put $S=D\cap\{Q_1=\cdots=Q_k=0\}$ with inclusion $\iota:S\hookrightarrow D$. The ordered residue is the common pullback of the holomorphic $(d-k)$-forms $\theta$ satisfying $dQ_1\wedge\cdots\wedge dQ_k\wedge\theta=P\,dz$. It is given by
 
@@ -34,4 +34,4 @@ The denominator is the complex determinant itself, not its absolute value.
 
 ## Sources
 
-- R. Pemantle, M. C. Wilson and S. Melczer, [*Analytic Combinatorics in Several Variables*](https://doi.org/10.1017/9781108874144), expanded second edition, Cambridge University Press (2024). Locations in the [authors’ PDF](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=511): Appendix C, §C.2.3, Theorem C.17(i)–(ii), equations (C.2.6)–(C.2.8) and the proof, pp. 511–512.
+- R. Pemantle, M. C. Wilson and S. Melczer, [*Analytic Combinatorics in Several Variables*](https://doi.org/10.1017/9781108874144), expanded second edition, Cambridge University Press (2024). Locations in the [authors’ 2023 PDF, not the print edition](https://acsvproject.com/PemantleWilsonMelczer23.pdf#page=511): Appendix C, §C.2.3, local representation on p. 510, Theorem C.17(i)–(ii), equations (C.2.6)–(C.2.8) and the proof, pp. 511–512.
