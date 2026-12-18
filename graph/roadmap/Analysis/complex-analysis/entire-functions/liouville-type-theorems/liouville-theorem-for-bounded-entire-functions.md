@@ -9,11 +9,10 @@ Let $f:\mathbb C\to\mathbb C$ be entire. If its image lies in some open disk of 
 
 ## Proof depends on
 
+
 - [ML estimate for contour integrals](../../cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md): applied on a circle parametrized at constant speed.
-
-## Expansion
-
-Link Cauchy's integral formula for the first derivative and the constancy criterion for a function with zero derivative on a region.
+- [Cauchy's integral formula for the first derivative](cauchy-formula-for-first-derivative.md)
+- [Zero complex derivative implies constancy on a region](zero-derivative-implies-constancy.md)
 
 ## Related topics
 
