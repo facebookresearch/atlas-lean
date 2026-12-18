@@ -254,6 +254,20 @@ private theorem agree_off_iff {n : ℕ} (i : Fin (n + 1)) (a b : Fin (n + 1) →
     obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hj
     exact congrFun h k
 
+private theorem toLp_insertNth_self {n : ℕ} (i : Fin (n + 1))
+    (p : EuclideanSpace ℝ (Fin (n + 1))) :
+    WithLp.toLp 2 (i.insertNth (p i) (fun j => p (i.succAbove j))) = p := by
+  apply WithLp.ofLp_injective 2
+  change i.insertNth (p i) (fun j => p (i.succAbove j)) = WithLp.ofLp p
+  exact Fin.insertNth_eq_iff.mpr ⟨rfl, rfl⟩
+
+/-- If `p ∈ K` has coordinates `y` off the `i`-th axis, then `p i` lies in `axisFiber K i y`. -/
+private theorem mem_axisFiber_of_mem {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin (n + 1)))}
+    (i : Fin (n + 1)) {p : EuclideanSpace ℝ (Fin (n + 1))} (hp : p ∈ K) {y : Fin n → ℝ}
+    (hy : (fun j => p (i.succAbove j)) = y) : p i ∈ axisFiber K i y := by
+  rw [← hy, axisFiber, Set.mem_ofPred_eq, toLp_insertNth_self]
+  exact hp
+
 private theorem axisFiber_halfDiffSymm {n : ℕ} (K : Set (EuclideanSpace ℝ (Fin (n + 1))))
     (i : Fin (n + 1)) (y : Fin n → ℝ) :
     axisFiber (halfDiffSymm i K) i y = (1 / 2 : ℝ) • (axisFiber K i y - axisFiber K i y) := by
@@ -271,10 +285,8 @@ private theorem axisFiber_halfDiffSymm {n : ℕ} (K : Set (EuclideanSpace ℝ (F
       rw [hy]
       exact (agree_off_iff i (WithLp.ofLp a) (WithLp.ofLp b)).mp hab
     refine ⟨a i - b i, ⟨a i, ?_, b i, ?_, rfl⟩, ?_⟩
-    · change (WithLp.toLp 2 (i.insertNth (a i) y) : EuclideanSpace ℝ (Fin (n + 1))) ∈ K
-      rw [hy, Fin.insertNth_self_removeNth]; exact ha
-    · change (WithLp.toLp 2 (i.insertNth (b i) y) : EuclideanSpace ℝ (Fin (n + 1))) ∈ K
-      rw [hyb, Fin.insertNth_self_removeNth]; exact hb
+    · exact mem_axisFiber_of_mem i ha hy.symm
+    · exact mem_axisFiber_of_mem i hb hyb.symm
     · change (1 / 2 : ℝ) * (a i - b i) = x
       rw [hx]; ring
   · rintro ⟨z, ⟨u, hu, v, hv, rfl⟩, rfl⟩
@@ -287,13 +299,6 @@ private theorem axisFiber_halfDiffSymm {n : ℕ} (K : Set (EuclideanSpace ℝ (F
       · subst hj; simp [smul_eq_mul]; ring
       · obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hj
         simp [hj]
-
-private theorem toLp_insertNth_self {n : ℕ} (i : Fin (n + 1))
-    (p : EuclideanSpace ℝ (Fin (n + 1))) :
-    WithLp.toLp 2 (i.insertNth (p i) (fun j => p (i.succAbove j))) = p := by
-  apply WithLp.ofLp_injective 2
-  change i.insertNth (p i) (fun j => p (i.succAbove j)) = WithLp.ofLp p
-  exact Fin.insertNth_eq_iff.mpr ⟨rfl, rfl⟩
 
 private theorem isCompact_axisFiber {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin (n + 1)))}
     (hK : IsCompact K) (i : Fin (n + 1)) (y : Fin n → ℝ) : IsCompact (axisFiber K i y) := by
@@ -316,11 +321,7 @@ private theorem isCompact_axisFiber {n : ℕ} {K : Set (EuclideanSpace ℝ (Fin 
       · simpa only [WithLp.ofLp_toLp] using
           (Fin.insertNth_apply_same (α := fun _ : Fin (n + 1) => ℝ) i x y)
     · rintro ⟨p, ⟨hp, hy⟩, rfl⟩
-      have hy' : y = fun j => p (i.succAbove j) := by
-        ext j; exact (hy j).symm
-      change (WithLp.toLp 2 (i.insertNth (p i) y) : EuclideanSpace ℝ (Fin (n + 1))) ∈ K
-      rw [hy', toLp_insertNth_self]
-      exact hp
+      exact mem_axisFiber_of_mem i hp (funext hy)
   rw [hfiber]
   exact (hK.inter_right hslice).image (by fun_prop)
 
@@ -384,11 +385,8 @@ private theorem preimage_axisCoordinates_image {n : ℕ} (K : Set (EuclideanSpac
   constructor
   · rintro ⟨p, hp, hcoord⟩
     rw [axisCoordinates_apply] at hcoord
-    have h1 : p i = x := congrArg Prod.fst hcoord
-    have h2 : (fun j => p (i.succAbove j)) = y := congrArg Prod.snd hcoord
-    change (WithLp.toLp 2 (i.insertNth x y) : EuclideanSpace ℝ (Fin (n + 1))) ∈ K
-    rw [← h1, ← h2, toLp_insertNth_self]
-    exact hp
+    obtain ⟨rfl, hy⟩ := Prod.mk.inj hcoord
+    exact mem_axisFiber_of_mem i hp hy
   · intro hx
     refine ⟨WithLp.toLp 2 (i.insertNth x y), hx, ?_⟩
     rw [axisCoordinates_apply]

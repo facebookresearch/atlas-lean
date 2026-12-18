@@ -521,7 +521,8 @@ theorem sum_comps_count_ofFn (x m i : ℕ) (hi : 1 ≤ i) :
   rcases m with _ | m
   · simp
   rw [Nat.add_sub_cancel]
-  simp only [count_ofFn]
+  simp only [List.count_ofFn, Finset.card_filter, Nat.cast_sum, Nat.cast_ite, Nat.cast_one,
+    Nat.cast_zero]
   rw [sum_comm]
   have ht : ∀ t : Fin (m + 1), ∑ c ∈ comps x (m + 1), (if c t = i then (1 : ℝ) else 0) =
       ∑ c ∈ comps x (m + 1), (if c 0 = i then (1 : ℝ) else 0) := by

@@ -564,7 +564,7 @@ private theorem tendsto_sum_satFraction_not [L.IsRelational] [Finite L.Symbols]
   rw [satFraction_not_eq, ← hkD]
   simpa using (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_satFraction_extAxiom k D)
 
-private theorem realize_of_models [L.IsRelational] [Finite L.Symbols] {T0 : Finset L.Sentence}
+private theorem realize_of_models {T0 : Finset L.Sentence}
     {φ : L.Sentence} (h : (T0 : L.Theory) ⊨ᵇ φ) {n : ℕ} (hn : 1 ≤ n) (S : L.Structure (Fin n))
     (hS : ∀ χ : T0, @Sentence.Realize L (Fin n) S χ) : @Sentence.Realize L (Fin n) S φ := by
   have : Nonempty (Fin n) := ⟨⟨0, hn⟩⟩

@@ -77,7 +77,12 @@ theorem isLeastAbsInverse_all
   have h := isLeastAbsInverse_next hseq (i := i - 1) (by omega)
   rwa [Nat.sub_add_cancel hi1] at h
 
-set_option linter.unusedVariables false in
+/-- A least absolute inverse `s` of `a` modulo `n` satisfies `|s| ≤ |s + t * n|` for all `t`. -/
+private theorem abs_le_add_mul_of_isLeastAbsInverse {s a : ℤ} {n : ℕ}
+    (h : IsLeastAbsInverse s a n) (t : ℤ) : |s| ≤ |s + t * (n : ℤ)| := by
+  have h2 : 2 * |s| ≤ (n : ℤ) := by simpa [abs_mul] using abs_le.mpr ⟨le_of_lt h.2.1, h.2.2⟩
+  exact abs_le_add_mul_of_two_abs_le h2
+
 /-- **The Euclidean Bézout coefficients are smallest in absolute value.** Let $m > n > 1$ be
 integers, write $g = \gcd(m, n)$, and let $(r_i)$, $(s_i)$ and $N$ be Euclidean switching data
 with $r_0 = m/g$ and $r_1 = n/g$. Then for all integers $x$ and $y$ with $xm + yn = g$, we have
@@ -93,8 +98,8 @@ theorem euclid_bezout_coeffs_abs_le
     |s 2| ≤ |x| ∧ |s 1| ≤ |y| := by
   have hseq' := hseq
   obtain ⟨hN, hpos, -, -, -, -, hbez⟩ := hseq
-  have hn0 : 0 < n := by omega
-  have hg0 : 0 < Nat.gcd m n := Nat.gcd_pos_iff.mpr (Or.inr hn0)
+  have hm0 : 0 < m := lt_trans (lt_trans Nat.zero_lt_one hn) h
+  have hg0 : 0 < Nat.gcd m n := Nat.gcd_pos_iff.mpr (Or.inl hm0)
   have hg_ne : (Nat.gcd m n : ℤ) ≠ 0 := by exact_mod_cast ne_of_gt hg0
   have hm_eq : ((r 0 : ℕ) : ℤ) * (Nat.gcd m n : ℤ) = (m : ℤ) := by
     rw [hr0]
@@ -126,7 +131,7 @@ theorem euclid_bezout_coeffs_abs_le
   have hr1pos : 0 < ((r 1 : ℕ) : ℤ) := by exact_mod_cast hpos 1 (by omega)
   have hr1ne : ((r 1 : ℕ) : ℤ) ≠ 0 := ne_of_gt hr1pos
   have hx : x = s 2 + t * ((r 1 : ℕ) : ℤ) := by linear_combination ht
-  have hy : y = s 1 - t * ((r 0 : ℕ) : ℤ) := by
+  have hy : y = s 1 + -t * ((r 0 : ℕ) : ℤ) := by
     have h2 : (s 1 - y) * ((r 1 : ℕ) : ℤ)
         = t * ((r 0 : ℕ) : ℤ) * ((r 1 : ℕ) : ℤ) := by
       linear_combination ht * ((r 0 : ℕ) : ℤ) - hcross
@@ -136,18 +141,10 @@ theorem euclid_bezout_coeffs_abs_le
     isLeastAbsInverse_next (i := 0) hseq' (Nat.zero_le N)
   have hb2 : IsLeastAbsInverse (s 2) ((r 2 : ℕ) : ℤ) (r 1) :=
     isLeastAbsInverse_next (i := 1) hseq' hN
-  have habs1 : 2 * |s 1| ≤ ((r 0 : ℕ) : ℤ) := by
-    have hle := abs_le.mpr ⟨le_of_lt hb1.2.1, hb1.2.2⟩
-    simpa [abs_mul] using hle
-  have habs2 : 2 * |s 2| ≤ ((r 1 : ℕ) : ℤ) := by
-    have hle := abs_le.mpr ⟨le_of_lt hb2.2.1, hb2.2.2⟩
-    simpa [abs_mul] using hle
   constructor
   · rw [hx]
-    exact abs_le_add_mul_of_two_abs_le habs2
+    exact abs_le_add_mul_of_isLeastAbsInverse hb2 t
   · rw [hy]
-    have heq : s 1 - t * ((r 0 : ℕ) : ℤ) = s 1 + -t * ((r 0 : ℕ) : ℤ) := by ring
-    rw [heq]
-    exact abs_le_add_mul_of_two_abs_le habs1
+    exact abs_le_add_mul_of_isLeastAbsInverse hb1 (-t)
 
 end MathlibExt.NumberTheory.ModInverseSwitchingWanted

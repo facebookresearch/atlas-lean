@@ -27,7 +27,7 @@ open scoped NNReal Topology
 
 /-- Calcium unfolding on the two-spike train at time `t = 2`. -/
 theorem calcium_two_spikes {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (σi σe : ℝ≥0) (internalNoise externalNoise : ℝ → Ω → ℝ)
+    (σi σe : ℝ≥0) (internalNoise externalNoise : ℝ → Ω → ℝ)
     (hInternal : ∀ t : ℝ, HasLaw (internalNoise t) (gaussianReal 0 (σi ^ 2)) P)
     (hExternal : ∀ t : ℝ, HasLaw (externalNoise t) (gaussianReal 0 (σe ^ 2)) P)
     (ω : Ω) :
@@ -41,7 +41,7 @@ theorem calcium_two_spikes {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 
 /-- Fluorescence unfolding on the two-spike train at time `t = 2`. -/
 theorem fluorescence_two_spikes {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (σi σe : ℝ≥0) (internalNoise externalNoise : ℝ → Ω → ℝ)
+    (σi σe : ℝ≥0) (internalNoise externalNoise : ℝ → Ω → ℝ)
     (hInternal : ∀ t : ℝ, HasLaw (internalNoise t) (gaussianReal 0 (σi ^ 2)) P)
     (hExternal : ∀ t : ℝ, HasLaw (externalNoise t) (gaussianReal 0 (σe ^ 2)) P)
     (ω : Ω) :
@@ -56,7 +56,7 @@ theorem fluorescence_two_spikes {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
 /-- The peak time `peakTime 1 2 = log 3` is nonnegative, and the kernel value at it is
 at least the values at `s = 1 / 2` and `s = 2`, which lie on each side of the peak time. -/
 theorem peak_one_two {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (σi σe : ℝ≥0) (internalNoise externalNoise : ℝ → Ω → ℝ)
+    (σi σe : ℝ≥0) (internalNoise externalNoise : ℝ → Ω → ℝ)
     (hInternal : ∀ t : ℝ, HasLaw (internalNoise t) (gaussianReal 0 (σi ^ 2)) P)
     (hExternal : ∀ t : ℝ, HasLaw (externalNoise t) (gaussianReal 0 (σe ^ 2)) P) :
     0 ≤ peakTime 1 2 ∧
@@ -69,7 +69,7 @@ theorem peak_one_two {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 
 /-- Laplace integrability and value at `ζ = 1`. -/
 theorem laplaceResponse_one_two {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (σi σe : ℝ≥0) (internalNoise externalNoise : ℝ → Ω → ℝ)
+    (σi σe : ℝ≥0) (internalNoise externalNoise : ℝ → Ω → ℝ)
     (hInternal : ∀ t : ℝ, HasLaw (internalNoise t) (gaussianReal 0 (σi ^ 2)) P)
     (hExternal : ∀ t : ℝ, HasLaw (externalNoise t) (gaussianReal 0 (σe ^ 2)) P) :
     IntegrableOn (fun s : ℝ => Complex.exp (-1 * (s : ℂ)) * (spikeKernel 1 2 s : ℂ))
@@ -84,7 +84,7 @@ theorem laplaceResponse_one_two {Ω : Type*} [MeasurableSpace Ω] (P : Measure �
 /-- Low-pass behavior: the magnitude at `ω = 2` is at most the magnitude at `ω = 1` and
 tends to zero at infinity. -/
 theorem lowpass_one_two {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (σi σe : ℝ≥0) (internalNoise externalNoise : ℝ → Ω → ℝ)
+    (σi σe : ℝ≥0) (internalNoise externalNoise : ℝ → Ω → ℝ)
     (hInternal : ∀ t : ℝ, HasLaw (internalNoise t) (gaussianReal 0 (σi ^ 2)) P)
     (hExternal : ∀ t : ℝ, HasLaw (externalNoise t) (gaussianReal 0 (σe ^ 2)) P) :
     ‖laplaceResponse 1 2 (((2 : ℝ) : ℂ) * Complex.I)‖ ≤
@@ -98,7 +98,7 @@ theorem lowpass_one_two {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
 
 /-- Hill fluorescence unfolding on the two-spike train at time `t = 2`. -/
 theorem hill_two_spikes {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] (σi σe : ℝ≥0) (internalNoise externalNoise : ℝ → Ω → ℝ)
+    (σi σe : ℝ≥0) (internalNoise externalNoise : ℝ → Ω → ℝ)
     (hInternal : ∀ t : ℝ, HasLaw (internalNoise t) (gaussianReal 0 (σi ^ 2)) P)
     (hExternal : ∀ t : ℝ, HasLaw (externalNoise t) (gaussianReal 0 (σe ^ 2)) P)
     (ω : Ω) :
