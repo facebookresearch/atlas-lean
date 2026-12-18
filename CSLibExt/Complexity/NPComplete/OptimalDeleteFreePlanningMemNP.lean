@@ -14,8 +14,6 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
-import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
-import MathlibExt.Computability.TuringMachine.Composition
 
 /-!
 # OPTIMAL DELETE-FREE PLANNING belongs to NP
@@ -31,11 +29,10 @@ a state containing `G` (`OptimalDeleteFreePlanningFeasible`).
 * A certificate lists the steps of a plan as pairs `(τ, a)`: a time `τ` and a position `a` in `O`.
   The check `check i E` asks for at most `K` steps, each naming an action of `O` whose preconditions
   are in `I` or added by a step of smaller time, and for each goal atom to be in `I` or added by a
-  step of time below `K`. Times are only compared, never added, so no arithmetic is needed, and the
-  steps need not be distinct.
+  step of time below `K`. Times are only compared, and the steps need not be distinct.
 * `check_sound`: a passing certificate, with its steps sorted by time, is a plan of at most `K`
   actions that reaches every goal atom. `check_complete`: a plan of at most `K` actions passes its
-  own certificate, step `t` getting time `t`; for a plan with distinct actions it has at most
+  own certificate, step `t` getting time `t`; for a plan of at most `|O|` actions it has at most
   `9 (|x| + 1)²` bits on an encoding `x` (`length_certificateOf_le_of_decode`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates it
@@ -149,7 +146,8 @@ theorem exists_nodup_result_eq {O : List (List ℕ × List ℕ)} {S S' : Finset 
 /-- The certificate: a time `τ` and a position `a` in the action list for each step. -/
 private abbrev Certificate := List (ℕ × ℕ)
 
-/-- The atom `f` is in `I`, or is added by the action of a step of `E` with a time below `τ`. -/
+/-- The atom `f` is in `I`, or is added by the action of a step of `E` that names an action of `O`
+and has a time below `τ`. -/
 private def supported (O : List (List ℕ × List ℕ)) (I : List ℕ) (E : Certificate) (τ f : ℕ) :
     Bool :=
   I.any (fun g => decide (g = f)) ||
@@ -236,7 +234,7 @@ private theorem check_sound {i : OptimalDeleteFreePlanningInstance} {E : Certifi
   · exact hsub (List.mem_toFinset.mpr h)
   · exact hadd e' (hperm.mem_iff.mpr he') (List.mem_toFinset.mpr hf')
 
-/-- The certificate of a plan: the step at position `t` of the plan gets time `t₀ + t`. -/
+/-- The certificate of a plan whose first step gets time `t`, each later step the next time. -/
 private def certificateOf {n : ℕ} : List (Fin n) → ℕ → Certificate
   | [], _ => []
   | a :: p, t => (t, (a : ℕ)) :: certificateOf p (t + 1)
@@ -357,6 +355,8 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
+-- `Option.some.inj` in the form the rewrites below use; main's membership proof for CONJUNCTIVE
+-- BOOLEAN QUERY carries the same private specialization.
 private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
@@ -507,26 +507,14 @@ private theorem length_encode_le (E : Certificate) (b : ℕ) (h : ∀ e ∈ E, e
       List.length_cons, Nat.add_mul]
     omega
 
-/-- An encoding lists at most as many actions as it has bits. -/
-private theorem length_actions_le_of_decode {x : List Bool} {i : OptimalDeleteFreePlanningInstance}
-    (hx : bitDecode x = some i) : i.1.length ≤ x.length := by
-  obtain ⟨O, rest⟩ := i
-  obtain ⟨Op, r, rfl, hOp, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
-  have h := sum_le_of_decode (fun _ : List ℕ × List ℕ => 1) (fun b o hb => by
-    obtain ⟨p, r', rfl, -, -⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hb
-    simp only [List.length_append, length_delimit]
-    omega) hOp
-  simp only [List.map_const', List.sum_replicate, smul_eq_mul, mul_one] at h
-  simp only [List.length_append, length_delimit]
-  omega
-
 /-- **The certificate is short.** The certificate of a plan with at most `|O|` actions is at most
 `9 (|x| + 1)²` bits long on an encoding `x`. -/
 private theorem length_certificateOf_le_of_decode {x : List Bool}
     {i : OptimalDeleteFreePlanningInstance} (hx : bitDecode x = some i)
     {q : List (Fin i.1.length)} (hq : q.length ≤ i.1.length) :
     (bitEncode (certificateOf q 0)).length ≤ 9 * (x.length + 1) ^ 2 := by
-  have hO := length_actions_le_of_decode hx
+  have hO : i.1.length ≤ x.length :=
+    Cslib.Complexity.PolynomialEncoding.decoded_fst_list_length_le (b := i.2) hx
   have h := length_encode_le (certificateOf q 0) x.length (fun e he => by
     have := mem_certificateOf he
     omega)
