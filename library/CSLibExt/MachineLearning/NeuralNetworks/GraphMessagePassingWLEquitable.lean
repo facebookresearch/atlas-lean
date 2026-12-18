@@ -331,31 +331,7 @@ theorem wlColors_eq_of_isCommonEquitableColoring {C : Type u} {α : Type*}
     (initialG : V → C) (initialH : W → C) (cG : V → α) (cH : W → α)
     (h : IsCommonEquitableColoring G H initialG initialH cG cH) (k : ℕ) :
     wlColors G initialG k = wlColors H initialH k := by
-  have hGeq : IsEquitableColoring G cG :=
-    IsCommonEquitableColoring.isEquitableColoring_left G H h
-  have hHeq : IsEquitableColoring H cH :=
-    IsCommonEquitableColoring.isEquitableColoring_right G H h
   obtain ⟨hmulti, hinit, hnb⟩ := h
-  have hGinit : ∀ x y : V, cG x = cG y → initialG x = initialG y := by
-    intro x y hxy
-    obtain ⟨w, hcw⟩ := exists_eq_right_of_map_univ_eq hmulti x
-    have e1 := hinit x w hcw.symm
-    have e2 := hinit y w (hxy.symm.trans hcw.symm)
-    rw [e1, e2]
-  have hHinit : ∀ x y : W, cH x = cH y → initialH x = initialH y := by
-    intro x y hxy
-    obtain ⟨v, hcv⟩ := exists_eq_left_of_map_univ_eq hmulti x
-    have e1 := hinit v x hcv
-    have e2 := hinit v y (hcv.trans hxy)
-    rw [← e1, ← e2]
-  have hGfib : ∀ (j : ℕ) (x y : V), cG x = cG y →
-      wlColor G initialG j x = wlColor G initialG j y :=
-    fun j x y hxy =>
-      wlColor_eq_of_isEquitableColoring G initialG cG hGeq hGinit j x y hxy
-  have hHfib : ∀ (j : ℕ) (x y : W), cH x = cH y →
-      wlColor H initialH j x = wlColor H initialH j y :=
-    fun j x y hxy =>
-      wlColor_eq_of_isEquitableColoring H initialH cH hHeq hHinit j x y hxy
   suffices hall : ∀ j : ℕ, (∀ v w, cG v = cH w →
       wlColor G initialG j v = wlColor H initialH j w) ∧
       wlColors G initialG j = wlColors H initialH j from (hall k).2
@@ -367,7 +343,6 @@ theorem wlColors_eq_of_isCommonEquitableColoring {C : Type u} {α : Type*}
       exact hinit v w hvw
     · simp only [wlColors]
       exact map_eq_of_map_eq_cross hmulti (fun x y hxy => hinit x y hxy)
-        (fun x y hxy => hGinit x y hxy) (fun x y hxy => hHinit x y hxy)
   | succ j ih =>
     obtain ⟨ihcross, -⟩ := ih
     have hcrossS : ∀ v w, cG v = cH w →
@@ -381,12 +356,11 @@ theorem wlColors_eq_of_isCommonEquitableColoring {C : Type u} {α : Type*}
       congr 1
       have hnbvw := hnb v w hvw
       simp only [neighborFeatures] at hnbvw ⊢
-      exact map_eq_of_map_eq_cross hnbvw ihcross (hGfib j) (hHfib j)
+      exact map_eq_of_map_eq_cross hnbvw ihcross
     constructor
     · exact hcrossS
     · simp only [wlColors]
-      exact map_eq_of_map_eq_cross hmulti hcrossS (hGfib (j + 1))
-        (hHfib (j + 1))
+      exact map_eq_of_map_eq_cross hmulti hcrossS
 
 /-- Cross-graph common equitable coloring characterization of 1-WL: two finite colored graphs have
 equal 1-WL color multisets at every round if and only if they admit a common equitable coloring. -/
