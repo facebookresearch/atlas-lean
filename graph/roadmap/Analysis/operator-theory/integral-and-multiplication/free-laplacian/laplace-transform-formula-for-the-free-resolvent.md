@@ -19,12 +19,13 @@ $$
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
 - [Spectral integration against a projection-valued measure](../../spectral-theory/spectral-integration-against-a-pvm.md)
 - [Bounded invertibility of the shifted free Laplacian](free-laplacian-resolvent-bounded-invertibility.md)
-- [Parameter integration in the spectral functional calculus](spectral-parameter-integration.md)
 
 ## Expansion
 
-- Prove that for every $z \in \mathbb C$ with $\operatorname{Re} z < 0$, every $r > 0$, and every $\psi \in L^2(\mathbb R^n)$, $\int_0^r e^{tz} e^{-tH_0}\psi\, dt = R_0(z)(I - e^{-r(H_0 - zI)})\psi$ (Teschl, 2014, Section 7.5, Equation (7.48), pp. 201–202).
-- Prove that for every $z \in \mathbb C$ with $\operatorname{Re} z < 0$, $\lim_{r \to \infty} \|R_0(z) e^{-r(H_0 - zI)}\| = 0$ (Teschl, 2014, Section 7.5, Equation (7.48), p. 202).
+Attach the bounded invertibility of $H_0-z$ for $\operatorname{Re}z<0$ from the Fourier realization (Teschl, §7.3, Theorem 7.17 and (7.32), p. 198), and integration in the spectral parameter calculus as used for the truncated time integral (§4.1, Lemma 4.1, pp. 133–134).
+
+- Prove that for every $z \in \mathbb C$ with $\operatorname{Re} z < 0$, every $r > 0$, and every $\psi \in L^2(\mathbb R^n)$, $\int_0^r e^{tz} e^{-tH_0}\psi\, dt = R_0(z)(I - e^{-r(H_0 - zI)})\psi$, where $R_0(z)$ is the [bounded inverse of $H_0 - zI$](free-laplacian-resolvent-bounded-invertibility.md) (stated without proof in Teschl, 2014, Section 7.5, justification of Equation (7.48), p. 202).
+- Prove that for every $z \in \mathbb C$ with $\operatorname{Re} z < 0$, $\lim_{r \to \infty} \|R_0(z) e^{-r(H_0 - zI)}\| = 0$ (stated without proof in Teschl, 2014, Section 7.5, justification of Equation (7.48), p. 202).
 
 ## Sources
 
