@@ -83,4 +83,31 @@ catalogue best upper row `C₆₁ ≤ 7/64`. -/
 theorem_wanted kimSarnakUpperBound_wanted :
     selbergConstant ≤ 7 / 64
 
+/-- **Selberg's eigenvalue conjecture.** Selberg's congruence spectral-gap constant $C_{61}$
+equals $0$, where $C_{61}$ is the supremum over all congruence subgroups
+$\Gamma \subseteq \mathrm{SL}(2, \mathbb{Z})$ of
+$\theta(\Gamma) = \sqrt{\max(0, 1/4 - \lambda_1(\Gamma))}$ in the smooth $L^2$ eigenfunction
+model of `MathlibExt.NumberTheory.ModularForms.SelbergSpectralGap`.
+
+Since `selbergConstant_eq_zero_iff` is proved in
+`MathlibExt.NumberTheory.ModularForms.SelbergSpectralGap`, this equality is equivalent to
+`SelbergEigenvalueConjecture`: no congruence subgroup has a nonzero hyperbolic Laplacian
+eigenvalue in $(0, 1/4)$. As of 13 December 2026, *Optimization Constants in Mathematics*
+(constant 61a, commit `e43a740f04d2439fee8818e1def909ad3f679ae9`) records the
+established range $0 \le C_{61} \le 7/64$ (Kim and Sarnak, Appendix 2 of Kim 2003), and
+Selberg's eigenvalue conjecture remains open; this `theorem_wanted` target neither proves nor
+assumes it.
+
+Source: W. Luo, Z. Rudnick and P. Sarnak, *On Selberg's eigenvalue conjecture*, Geometric and
+Functional Analysis **5**(2) (1995), 387–401, https://doi.org/10.1007/BF01895672; H. H. Kim,
+*Functoriality for the exterior square of $\mathrm{GL}_4$ and the symmetric fourth of
+$\mathrm{GL}_2$* (with Appendix 1 by D. Ramakrishnan and Appendix 2 by H. H. Kim and
+P. Sarnak), Journal of the American Mathematical Society **16**(1) (2003), 139–183,
+https://doi.org/10.1090/S0894-0347-02-00410-1; D. Davis, P. Ivanisvili, T. Tao and contributors,
+*Optimization Constants in Mathematics* (2026), constant 61a at commit
+`e43a740f04d2439fee8818e1def909ad3f679ae9`,
+https://github.com/teorth/optimizationproblems/blob/e43a740f04d2439fee8818e1def909ad3f679ae9/constants/61a.md. -/
+public theorem_wanted selbergEigenvalueConjecture_holds :
+    selbergConstant = 0
+
 end MathlibExt.NumberTheory.SelbergSpectralGap
