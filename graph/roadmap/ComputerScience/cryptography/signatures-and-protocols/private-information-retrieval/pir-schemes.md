@@ -1,7 +1,35 @@
 # Private information retrieval schemes
 
-A database $x \in \beta^n$ (by default $\beta = \{0,1\}$) is replicated on a set $S$ of $k$ servers. A *one-round $k$-server PIR scheme* consists of a randomized query algorithm that, on an index $i \in [n]$, outputs queries $(q_s)_{s \in S}$ from a query set $Q$ together with a retained state; answer functions $a_s(x, q_s) \in A$; and a reconstruction function computing an entry from the state and the answers. It is *perfectly correct* if reconstruction returns $x_i$ for every $x$, $i$ and coins; *perfectly private* if for every server $s$ the distribution of $q_s$ is the same for all indices $i$; *$t$-private* if for every coalition $T \subseteq S$ with $|T| \le t$ the joint distribution of $(q_s)_{s \in T}$ is independent of $i$ (equivalently, the joint law of every $t$-tuple of queries is index independent; $1$-privacy is ordinary privacy); *$\delta$-statistically private* if these laws are within statistical distance $\delta$ for any two indices. Its *communication* with fixed-length binary encodings is $|S|\,(\lceil\log_2|Q|\rceil + \lceil\log_2|A|\rceil)$ bits; schemes may use per-server query and answer alphabets, with communication $\sum_s(\lceil\log_2|Q_s|\rceil + \lceil\log_2|A_s|\rceil)$, and every uniform scheme embeds into such an indexed scheme with the same cost.
+A one-round private information retrieval scheme uses a nonnegative integer $n$, an entry
+alphabet $\beta$, and a set $S$ of servers that each hold the same database
+$x \colon [n] \to \beta$, where $[n]=\{0,\ldots,n-1\}$ is empty when $n=0$.
+For a bit database, take $\beta=\{0,1\}$. Let $R$ be the set of coin values and $C$ be the
+set of retained client states. For each server $s \in S$, let $Q_s$ and $A_s$ be its query
+and answer alphabets, respectively. A scheme consists of:
+
+- **Query generation:** Given an index $i \in [n]$ and a coin value $r \in R$, produce a query
+  tuple $(q_s)_{s \in S} \in \prod_{s \in S} Q_s$ and a retained state $c \in C$. This function
+  receives no database or replies.
+- **Answers:** Server $s$ deterministically produces an answer in $A_s$ from the replicated
+  database $x$ and its query $q_s$.
+- **Reconstruction:** Given $c$ and the tuple of answers in $\prod_{s \in S} A_s$, the client
+  produces an entry in $\beta$.
+
+Common query and answer alphabets are constant families. No finiteness or nonemptiness is
+required of $S$, $\beta$, $R$, $C$, $Q_s$, or $A_s$. The scheme data do not include a probability
+law for the coin values or assert correctness or privacy.
+
+## Related topics
+
+- [Perfect correctness](perfectly-correct-iff.md)
+- [Perfect coalition privacy](t-private-iff.md), [ordinary privacy](t-private-one-iff.md), and
+  [statistical privacy](statistically-private-iff.md)
+- [Common-alphabet communication](communication-bits-const.md) and
+  [per-server communication](communication-bits-eq-sum.md)
+- [The indexed model, tuple privacy, and the uniform-to-indexed embedding](private-information-retrieval.md)
 
 ## Sources
 
-- Benny Chor, Oded Goldreich, Eyal Kushilevitz and Madhu Sudan, "Private Information Retrieval", Journal of the ACM, 1998.
+- B. Chor, O. Goldreich, E. Kushilevitz and M. Sudan,
+  [Private Information Retrieval](https://doi.org/10.1145/293347.293350),
+  *Journal of the ACM* 45(6), 1998, pp. 965–981, §2.1, Definition 1 (the one-round model).
