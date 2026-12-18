@@ -6,3 +6,4 @@
 - [Element orders in finite left braces](element-orders-in-finite-left-braces/README.md)
 - [Annihilator nilpotency](annihilator-nilpotency/README.md)
 - [Orders of simple left braces](orders-of-simple-left-braces/README.md)
+- [Counting skew braces of squarefree order](counting-skew-braces-of-squarefree-order/README.md)
