@@ -17,12 +17,7 @@ Here $\delta$ denotes the connecting homomorphisms of the cohomology sequences.
 
 ## Expansion
 
-For the pairing given by the cochain formula, conditions 1, 3 and 4 are proved in Lean (the last three
-pages under Proof depends on); those results are stated over a commutative ring $k$ and are used here at
-$k = \mathbb{Z}$. Milne omits the remaining verification and the details of the dimension-shifting argument for
-uniqueness; he says that writing them out takes several pages but is not difficult. A good expansion supplies
-condition 2, that for $r = s = 0$, with $H^0(G, -)$ identified with invariants, the cochain pairing is
-$m \otimes n \mapsto m \otimes n$, and the details of the uniqueness argument, or a source that prints them.
+For the pairing given by the cochain formula, the existing proofs of conditions 1, 3, and 4 over a commutative ring apply at $k=\mathbb Z$. Condition 2 is the degree-zero cup formula under the identification of zeroth cohomology with invariants. The coinduced embedding stays exact after tensoring over $\mathbb Z$, and its connecting maps are surjective in all nonnegative source degrees, including degree zero. The remaining step is the uniqueness argument: reduce the first degree when it is positive using the left connecting identity, and when the first degree is zero and the second is positive, reduce the second degree using the signed right connecting identity. The induction must compare two families in every bidegree starting from their agreement in bidegree $(0,0)$. Milne’s Proposition 1.38 sketches this dimension shift without writing out that comparison.
 
 ## Depends on
 
@@ -31,11 +26,14 @@ $m \otimes n \mapsto m \otimes n$, and the details of the uniqueness argument, o
 
 ## Proof depends on
 
+
 - [The coinduced embedding splits over the integers](coinduced-embedding-splits-over-the-integers.md), for the exactness after tensoring used in the dimension shifting
 - [Dimension shifting for natural endomorphisms](../group-homology-and-cohomology/map-eq-map-of-naturality.md), for the dimension-shifting pattern
 - [Cup naturality](../../not-yet-classified/cup-product-naturality/cup-naturality.md), for condition 1
 - [Cup delta left](../../not-yet-classified/cup-product-connector/cup-delta-left.md), for condition 3
 - [Cup delta right](../../not-yet-classified/cup-product-connector/cup-delta-right.md), for condition 4
+- [The degree-zero cup product tensors invariant elements](cup-product-in-degree-zero.md)
+- [Connecting maps for the coinduced embedding are surjective](coinduced-connecting-maps-surject.md)
 
 ## Sources
 
