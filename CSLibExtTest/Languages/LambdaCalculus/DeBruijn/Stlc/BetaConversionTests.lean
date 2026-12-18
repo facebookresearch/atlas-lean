@@ -19,6 +19,8 @@ reduction too, two different redexes with a common reduct are convertible throug
 that contains full beta reduction.
 -/
 
+@[expose] public section
+
 open scoped CslibStlc
 
 namespace Cslib.Languages.LambdaCalculus.Stlc

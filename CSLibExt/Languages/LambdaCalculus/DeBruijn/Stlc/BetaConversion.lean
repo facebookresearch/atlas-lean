@@ -38,7 +38,8 @@ $\Gamma$ that contains full beta reduction $\to_\beta$ relates them. Equivalentl
 least relation that contains $\to_\beta$ and is reflexive, symmetric and transitive.
 
 Source: [M. H. B. Sørensen and P. Urzyczyn, *Lectures on the Curry–Howard Isomorphism* (§3.2,
-Definition 3.2.6(ii), p. 47; §1.2, Definition 1.2.2(ii), p. 6)][sorensen1998curryhoward]. -/
+Definition 3.2.6(ii), p. 47; §1.2, Definition 1.2.2(ii), p. 6)][sorensen1998curryhoward], there over
+all pseudo-terms. -/
 abbrev BetaConv {Base : Type u} {Γ : List (Ty Base)} {A : Ty Base} :
     Tm Γ A → Tm Γ A → Prop :=
   Relation.EqvGen (@FullBeta Base Γ A)
