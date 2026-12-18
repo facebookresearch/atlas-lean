@@ -63,18 +63,19 @@ feature weights predicts.
 
 Conditions, channels and features are indexed by arbitrary finite types `m`, `n` and `q`, with
 `K`, `P` and `Q` their cardinalities. Expectations are Bochner integrals against a probability
-measure, taken entry by entry for matrices, and covariances are
-`ProbabilityTheory.covariance`. For isotropic noise the source takes the matrix `Eᵀ f fᵀ E` to
-be a constant multiple `b I` of the identity; this matrix of rank at most one is a nonzero
-multiple of the identity only when `P = 1`, so `isGreatest_readout_noise_ratio` uses its
-expectation, which is
-`σ² (fᵀ f) I` for zero-mean, uncorrelated noise entries of common variance `σ²`. The expected
-noise term is computed with `MathlibExt.Probability.Statistics.LinearModel.integral_dotProduct`
-and `MathlibExt.Probability.Statistics.LinearModel.second_moment_of_cov`, applied to the entries
-of the noise matrix as one random vector. For `Fin`-indexed data,
+measure, taken entry by entry for matrices, and covariances are `ProbabilityTheory.covariance`.
+For isotropic noise the source takes the matrix `Eᵀ f fᵀ E` to be a constant multiple `b I` of
+the identity; this matrix of rank at most one is a nonzero multiple of the identity only when
+`P = 1`, so `isGreatest_readout_noise_ratio` uses its expectation, which is `σ² (fᵀ f) I` for
+zero-mean, uncorrelated noise entries of common variance `σ²`. The expected noise term is
+computed with `MathlibExt.Probability.Statistics.LinearModel.integral_dotProduct` and
+`MathlibExt.Probability.Statistics.LinearModel.second_moment_of_cov`, applied to the entries of
+the noise matrix as one random vector. For `Fin`-indexed data,
 `MathlibExt.Biology.Omics.CovarianceBridge.secondMoment` (in
 `Domains/Biology/Omics/CovarianceBridge.lean`) is the same matrix with observations as rows:
-`secondMomentMatrix U = secondMoment Uᵀ`.
+`secondMomentMatrix U = secondMoment Uᵀ`. In the last conclusion of
+`posSemidef_eq_integral_secondMomentMatrix` the channels and the probability space live in the
+universe of the conditions, so that its factorization can be used without naming universes.
 
 ## References
 
@@ -89,7 +90,9 @@ open Matrix MeasureTheory ProbabilityTheory
 
 namespace Domains.Biology.Neuroscience.SecondMomentDecoding
 
-variable {m n q : Type*} [Fintype m] [Fintype n] [Fintype q]
+universe u
+
+variable {m : Type u} {n q : Type*} [Fintype m] [Fintype n] [Fintype q]
 
 /-- **Second-moment matrix of activity profiles.** Let $U \in \mathbb{R}^{K \times P}$ hold the
 activity of $P$ measurement channels in $K$ experimental conditions, its rows indexed by a finite
@@ -389,8 +392,8 @@ differ, whose columns have zero-mean priors with covariances $\Omega_1$ and $\Om
 entry of $W_r$ is square integrable with mean $0$, and
 $\operatorname{Cov}((W_r)_{aj}, (W_r)_{bj}) = (\Omega_r)_{ab}$ for every channel $j$ and all
 features $a, b$ ($r = 1, 2$). If $M_1 \Omega_1 M_1^{\mathsf T} = M_2 \Omega_2 M_2^{\mathsf T}$,
-then the second-moment matrices $U_r U_r^{\mathsf T}/P$ of the activity matrices $U_r = M_r W_r$
-($r = 1, 2$) have the same expectation, entry by entry.
+then the second-moment matrices $U_r U_r^{\mathsf T}/P$ (the zero matrix when $P = 0$) of the
+activity matrices $U_r = M_r W_r$ ($r = 1, 2$) have the same expectation, entry by entry.
 
 Source: [J. Diedrichsen and N. Kriegeskorte, *Representational models: A common framework for
 understanding encoding, pattern-component, and representational-similarity analysis*
@@ -459,7 +462,7 @@ private theorem posSemidef_eq_scaledEigenvectors_mul_transpose [DecidableEq m] {
             (diagonal fun k => Real.sqrt (lam k))ᵀ) * Vᵀ := by rw [hdiag, hD]
       _ = _ := by simp only [transpose_mul, Matrix.mul_assoc]
 
-/-- **Every positive semidefinite matrix is the second moment of an encoding model.** Let
+/-- **Every positive semidefinite matrix is an expected second-moment matrix.** Let
 $G \in \mathbb{R}^{K \times K}$ be positive semidefinite: symmetric, with
 $x^{\mathsf T} G x \ge 0$ for every $x \in \mathbb{R}^K$. Then $G$ has an orthonormal basis of
 eigenvectors: there are a matrix $V \in \mathbb{R}^{K \times K}$ with
@@ -479,22 +482,23 @@ encoding model has second-moment matrix $U U^{\mathsf T}/P$ with expectation $G$
 Source: [J. Diedrichsen and N. Kriegeskorte, *Representational models: A common framework for
 understanding encoding, pattern-component, and representational-similarity analysis*
 (Eq. (15))][diedrichsen2017representational]. -/
-theorem posSemidef_eq_integral_secondMomentMatrix [DecidableEq m] [Nonempty n] {α : Type*}
-    [MeasurableSpace α] {μ : Measure α} [IsProbabilityMeasure μ] {G : Matrix m m ℝ}
-    (hG : G.PosSemidef) {W : α → Matrix m n ℝ} (hW : ∀ a j, MemLp (fun ω => W ω a j) 2 μ)
-    (hmean : ∀ a j, ∫ ω, W ω a j ∂μ = 0)
-    (hcov : ∀ j a b, cov[fun ω => W ω a j, fun ω => W ω b j; μ] = (1 : Matrix m m ℝ) a b) :
+theorem posSemidef_eq_integral_secondMomentMatrix [DecidableEq m] {G : Matrix m m ℝ}
+    (hG : G.PosSemidef) :
     (∃ (V : Matrix m m ℝ) (lam : m → ℝ), Vᵀ * V = 1 ∧ G * V = V * diagonal lam) ∧
       ∀ (V : Matrix m m ℝ) (lam : m → ℝ), Vᵀ * V = 1 → G * V = V * diagonal lam →
         (∀ c, 0 ≤ lam c) ∧
           G = (V * diagonal fun c => Real.sqrt (lam c)) *
             (V * diagonal fun c => Real.sqrt (lam c))ᵀ ∧
-          ∀ i k, ∫ ω, secondMomentMatrix ((V * diagonal fun c => Real.sqrt (lam c)) * W ω) i k ∂μ =
-            G i k := by
+          ∀ {p : Type u} [Fintype p] [Nonempty p] {α : Type u} [MeasurableSpace α]
+            {μ : Measure α} [IsProbabilityMeasure μ] {W : α → Matrix m p ℝ},
+            (∀ a j, MemLp (fun ω => W ω a j) 2 μ) → (∀ a j, ∫ ω, W ω a j ∂μ = 0) →
+            (∀ j a b, cov[fun ω => W ω a j, fun ω => W ω b j; μ] = (1 : Matrix m m ℝ) a b) →
+            ∀ i k, ∫ ω, secondMomentMatrix
+              ((V * diagonal fun c => Real.sqrt (lam c)) * W ω) i k ∂μ = G i k := by
   obtain ⟨hex, hfac⟩ := posSemidef_eq_scaledEigenvectors_mul_transpose hG
   refine ⟨hex, fun V lam hV hGV => ?_⟩
   obtain ⟨hlam, hGM⟩ := hfac V lam hV hGV
-  refine ⟨hlam, hGM, fun i k => ?_⟩
+  refine ⟨hlam, hGM, fun hW hmean hcov i k => ?_⟩
   rw [(integral_secondMomentMatrix_mul _ hW hmean hcov).2, Matrix.mul_one, ← hGM]
 
 end Domains.Biology.Neuroscience.SecondMomentDecoding
