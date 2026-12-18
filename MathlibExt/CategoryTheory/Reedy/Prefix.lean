@@ -174,12 +174,12 @@ theorem component_Z_eq (j : J) (hj : allowed (r.degree j)) (d : D) (hd : allowed
 /-- Complete coefficient equality retains the original left factor map. -/
 theorem component_i_heq (j : J) (hj : allowed (r.degree j)) (d : D) (hd : allowed d)
     (hjd : r.degree j ≤ d) : HEq (a.component j hj).i ((a.part d hd).component j hjd).i :=
-  Eq.mp (congrArg (fun c => HEq (a.component j hj).i c.i) (a.component_eq j hj d hd hjd)) HEq.rfl
+  congr_arg_heq MapFactorizationData.i (a.component_eq j hj d hd hjd)
 
 /-- Complete coefficient equality retains the original right factor map. -/
 theorem component_p_heq (j : J) (hj : allowed (r.degree j)) (d : D) (hd : allowed d)
     (hjd : r.degree j ≤ d) : HEq (a.component j hj).p ((a.part d hd).component j hjd).p :=
-  Eq.mp (congrArg (fun c => HEq (a.component j hj).p c.p) (a.component_eq j hj d hd hjd)) HEq.rfl
+  congr_arg_heq MapFactorizationData.p (a.component_eq j hj d hd hjd)
 
 /-- The original arrow is the supplied common-prefix map with its original endpoint transports. -/
 def map (i j : J) (hi : allowed (r.degree i)) (hj : allowed (r.degree j)) (g : i ⟶ j) :
@@ -215,43 +215,46 @@ theorem map_id (j : J) (hj : allowed (r.degree j))
 theorem map_comp (i j k : J) (hi : allowed (r.degree i)) (hj : allowed (r.degree j))
     (hk : allowed (r.degree k)) (g : i ⟶ j) (h : j ⟶ k) :
     a.map i k hi hk (g ≫ h) = a.map i j hi hj g ≫ a.map j k hj hk h := by
-  let d := max (r.degree i) (max (r.degree j) (r.degree k))
-  have hd : allowed d := max_allowed hi (max_allowed hj hk)
-  have hid : r.degree i ≤ d := le_max_left _ _
-  have hjd : r.degree j ≤ d := (le_max_left _ _).trans (le_max_right _ _)
-  have hkd : r.degree k ≤ d := (le_max_right _ _).trans (le_max_right _ _)
+  obtain ⟨e, he, hje, hke⟩ :=
+    DirectedOn.of_linearOrder (Set.ofPred allowed) (r.degree j) hj (r.degree k) hk
+  obtain ⟨d, hd, hid, hed⟩ := DirectedOn.of_linearOrder (Set.ofPred allowed) (r.degree i) hi e he
+  have hjd : r.degree j ≤ d := hje.trans hed
+  have hkd : r.degree k ≤ d := hke.trans hed
   have hc := heq_comp (a.component_Z_eq i hi d hd hid) (a.component_Z_eq j hj d hd hjd)
     (a.component_Z_eq k hk d hd hkd)
     (a.map_heq i j hi hj g d hd hid hjd) (a.map_heq j k hj hk h d hd hjd hkd)
   exact eq_of_heq ((a.map_heq i k hi hk (g ≫ h) d hd hid hkd).trans
     (heq_of_eq ((a.part d hd).map_comp i j k hid hjd hkd g h)) |>.trans hc.symm)
 
+/-- A square `u ≫ v = u' ≫ v'` commutes if its four corners equal those of a commuting square
+`w ≫ x = w' ≫ x'` and each of its edges is `HEq` to the corresponding edge of that square. -/
+private theorem comp_eq_comp_of_heq {P Q R S P' Q' R' S' : C}
+    {u : P ⟶ Q} {v : Q ⟶ S} {u' : P ⟶ R} {v' : R ⟶ S}
+    {w : P' ⟶ Q'} {x : Q' ⟶ S'} {w' : P' ⟶ R'} {x' : R' ⟶ S'}
+    (hP : P = P') (hQ : Q = Q') (hR : R = R') (hS : S = S')
+    (hu : HEq u w) (hv : HEq v x) (hu' : HEq u' w') (hv' : HEq v' x')
+    (h : w ≫ x = w' ≫ x') : u ≫ v = u' ≫ v' := by
+  subst hP hQ hR hS
+  rwa [eq_of_heq hu, eq_of_heq hv, eq_of_heq hu', eq_of_heq hv']
+
 /-- Every original source arrow commutes with the assembled original left factor maps. -/
 theorem i_naturality (i j : J) (hi : allowed (r.degree i)) (hj : allowed (r.degree j)) (g : i ⟶ j) :
     X.map g ≫ (a.component j hj).i = (a.component i hi).i ≫ a.map i j hi hj g := by
-  let d := max (r.degree i) (r.degree j)
-  have hd : allowed d := max_allowed hi hj
-  have hid : r.degree i ≤ d := le_max_left _ _
-  have hjd : r.degree j ≤ d := le_max_right _ _
-  have hl := heq_comp (rfl : X.obj i = X.obj i) (rfl : X.obj j = X.obj j)
-    (a.component_Z_eq j hj d hd hjd) (HEq.rfl (a := X.map g)) (a.component_i_heq j hj d hd hjd)
-  have hr := heq_comp (rfl : X.obj i = X.obj i) (a.component_Z_eq i hi d hd hid)
-    (a.component_Z_eq j hj d hd hjd) (a.component_i_heq i hi d hd hid)
-      (a.map_heq i j hi hj g d hd hid hjd)
-  exact eq_of_heq (hl.trans (heq_of_eq ((a.part d hd).i_naturality i j hid hjd g)) |>.trans hr.symm)
+  obtain ⟨d, hd, hid, hjd⟩ :=
+    DirectedOn.of_linearOrder (Set.ofPred allowed) (r.degree i) hi (r.degree j) hj
+  exact comp_eq_comp_of_heq rfl rfl (a.component_Z_eq i hi d hd hid)
+    (a.component_Z_eq j hj d hd hjd) HEq.rfl (a.component_i_heq j hj d hd hjd)
+    (a.component_i_heq i hi d hd hid) (a.map_heq i j hi hj g d hd hid hjd)
+    ((a.part d hd).i_naturality i j hid hjd g)
 
 /-- Every original target arrow commutes with the assembled original right factor maps. -/
 theorem p_naturality (i j : J) (hi : allowed (r.degree i)) (hj : allowed (r.degree j)) (g : i ⟶ j) :
     a.map i j hi hj g ≫ (a.component j hj).p = (a.component i hi).p ≫ Y.map g := by
-  let d := max (r.degree i) (r.degree j)
-  have hd : allowed d := max_allowed hi hj
-  have hid : r.degree i ≤ d := le_max_left _ _
-  have hjd : r.degree j ≤ d := le_max_right _ _
-  have hl := heq_comp (a.component_Z_eq i hi d hd hid) (a.component_Z_eq j hj d hd hjd)
-    (rfl : Y.obj j = Y.obj j) (a.map_heq i j hi hj g d hd hid hjd) (a.component_p_heq j hj d hd hjd)
-  have hr := heq_comp (a.component_Z_eq i hi d hd hid) (rfl : Y.obj i = Y.obj i)
-    (rfl : Y.obj j = Y.obj j) (a.component_p_heq i hi d hd hid) (HEq.rfl (a := Y.map g))
-  exact eq_of_heq (hl.trans (heq_of_eq ((a.part d hd).p_naturality i j hid hjd g)) |>.trans hr.symm)
+  obtain ⟨d, hd, hid, hjd⟩ :=
+    DirectedOn.of_linearOrder (Set.ofPred allowed) (r.degree i) hi (r.degree j) hj
+  exact comp_eq_comp_of_heq (a.component_Z_eq i hi d hd hid) (a.component_Z_eq j hj d hd hjd)
+    rfl rfl (a.map_heq i j hi hj g d hd hid hjd) (a.component_p_heq j hj d hd hjd)
+    (a.component_p_heq i hi d hd hid) HEq.rfl ((a.part d hd).p_naturality i j hid hjd g)
 
 end Family
 
@@ -494,13 +497,8 @@ theorem fullLeft_comparison :
       (fullMiddleIso r f A hA d).hom = (A d).i := by
   ext q
   have hi : HEq ((fullFactor r f A hA).i.app q.obj) ((A d).i.app q) :=
-    Eq.mp (congrArg (fun a => HEq ((fullFactor r f A hA).i.app q.obj) a.i)
-      (fullFactor_coefficient r f A hA q.obj d q.property)) HEq.rfl
-  have hc := (conj_eqToHom_iff_heq _ _ (rfl : X.obj q.obj = X.obj q.obj)
-    (fullMiddle_obj_eq r f A hA d q)).mpr hi
-  change (fullFactor r f A hA).i.app q.obj ≫ eqToHom (fullMiddle_obj_eq r f A hA d q) = _
-  rw [hc]
-  simp only [eqToHom_refl, Category.id_comp, Category.assoc, eqToHom_trans, Category.comp_id]
+    congr_arg_heq MapFactorizationData.i (fullFactor_coefficient r f A hA q.obj d q.property)
+  exact eq_of_heq ((comp_eqToHom_heq_iff _ _ (fullMiddle_obj_eq r f A hA d q)).mpr hi)
 
 /-- The unchanged original right factor maps commute with the complete prefix comparison. -/
 theorem fullRight_comparison :
@@ -508,13 +506,8 @@ theorem fullRight_comparison :
       Functor.whiskerLeft (r.throughObjects d).ι (fullFactor r f A hA).p := by
   ext q
   have hp : HEq ((fullFactor r f A hA).p.app q.obj) ((A d).p.app q) :=
-    Eq.mp (congrArg (fun a => HEq ((fullFactor r f A hA).p.app q.obj) a.p)
-      (fullFactor_coefficient r f A hA q.obj d q.property)) HEq.rfl
-  have hc := (conj_eqToHom_iff_heq _ _ (fullMiddle_obj_eq r f A hA d q)
-    (rfl : Y.obj q.obj = Y.obj q.obj)).mpr hp
-  change eqToHom (fullMiddle_obj_eq r f A hA d q) ≫ (A d).p.app q =
-    (fullFactor r f A hA).p.app q.obj
-  simpa only [eqToHom_refl, Category.comp_id] using hc.symm
+    congr_arg_heq MapFactorizationData.p (fullFactor_coefficient r f A hA q.obj d q.property)
+  exact eq_of_heq ((eqToHom_comp_heq_iff _ _ (fullMiddle_obj_eq r f A hA d q)).mpr hp.symm)
 
 /-- The full original left factor restricted through a degree is the supplied prefix left arrow. -/
 def fullLeftArrowIso :
