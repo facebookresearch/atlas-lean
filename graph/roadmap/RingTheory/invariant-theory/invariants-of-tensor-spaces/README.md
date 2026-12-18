@@ -8,3 +8,4 @@
 - [Factor Swap Invariant invariant](factor-swap-invariant-invariant.md)
 - [Factor Swap Invariant nonconstant](factor-swap-invariant-nonconstant.md)
 - [A non-constant SL4 × SL4 × SL8-invariant on 4 × 4 × 8 tensors](nonconstant-invariant-exists-holds.md)
+- [Degree bounds for matrix semi-invariants](degree-bounds-for-matrix-semi-invariants/README.md)
