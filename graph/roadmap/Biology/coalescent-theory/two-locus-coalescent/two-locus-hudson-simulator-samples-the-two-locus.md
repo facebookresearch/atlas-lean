@@ -8,14 +8,19 @@ Fix two loci, a population of constant size and scaled recombination rate $\rho 
 
 ## Proof depends on
 
+
 - [Hudson's algorithm without recombination samples the Kingman genealogy](../kingman-s-coalescent-and-watterson-s-estimator/hudson-s-algorithm-without-recombination-samples.md)
+- [Each ancestor carrying both sites contributes one available link](ancestral-recombination-graph/hudson-two-site-link-count.md)
+- [Normalized marked jump rule for two-site Hudson simulation](ancestral-recombination-graph/hudson-two-site-normalized-jumps.md)
+- [A full-span Hudson merger records the same coalescence at both sites](ancestral-recombination-graph/hudson-two-site-full-span-merger.md)
 
 ## Expansion
 
-A full proof page must still establish:
+A full proof must still establish:
 
-- that the jump rates of the algorithm are those of the two-locus ancestral process, and that the thinned version with proposals at rate $k\rho/2$ has the same law;
-- for $\rho = 0$, that the two marginal trees are identical and the algorithm reduces to the one-locus algorithm.
+- Use the normalized marked jump rule to identify the holding-time and next-state kernel with that of the two-locus ancestral process, including removal of completed loci. Deduce equality in law for the full timed state sequence and hence for $(T_A,T_B)$.
+- Show that, when there are $k$ ancestors, proposing recombinations at rate $k\rho/2$, choosing an ancestor uniformly, and rejecting proposals on single-locus ancestors gives the same law of waiting times and accepted events when competed against the common-ancestor clock. Include states with no eligible split.
+- At $\rho=0$, start from the same sample at both sites and use the full-span merger rule inductively to show that the marginal trees have identical sample labels, branching structure, and merger times. Couple their shared sequence of merger times and pairs to the one-locus Hudson algorithm.
 
 ## Sources
 
