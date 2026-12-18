@@ -36,11 +36,16 @@ not necessarily of full rank) and `s > 0`, this file studies the Gaussian mass
   `latticeMass_euclideanSpace_eq` is this unfolding on `ℝⁿ`, whose right side has the shape of
   the Gaussian mass in the statement of the reverse Minkowski theorem.
 
+`Cslib.Crypto.DiscreteGaussian.gaussianFunction` and `gaussianMass`, in
+`MathlibExt/ComputerScience/DiscreteGaussian.lean`, define the same Gaussian with values in
+`[0, ∞]`. This file keeps the real-valued `gaussWeight` and `latticeMass` for real sums and uses the
+extended-valued versions only inside proofs.
+
 ## References
 
 * O. Regev, N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics 199(1),
-  2024; arXiv:1611.05979v6, Section 2.1, Claim 2.2 and Lemma 2.3 (numbering of arXiv v6) (not read;
-  unverified).
+  2024; arXiv:1611.05979v6, Section 2.1, Claim 2.2 and Lemma 2.3 (numbering of arXiv v6)
+  (not read; unverified).
 -/
 
 @[expose] public section
@@ -246,8 +251,8 @@ $\rho_s(L) = \sum_{y \in L} e^{-\pi \lVert y\rVert^2/s^2}$ is the Gaussian mass 
 $0$ when the series is not summable).
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Section 2.1, Claim 2.2, the inequality (numbering of arXiv v6) (not
-read; unverified). -/
+199 (2024); arXiv:1611.05979v6, Section 2.1, Claim 2.2, the inequality (numbering of arXiv v6)
+(not read; unverified). -/
 theorem tsum_gaussWeight_sub_le (L : Submodule ℤ E) [DiscreteTopology L] {s : ℝ} (hs : 0 < s)
     (c : E) : ∑' y : L, gaussWeight s ((y : E) - c) ≤ latticeMass s L := by
   rw [← ENNReal.ofReal_le_ofReal_iff (latticeMass_nonneg s L), ofReal_latticeMass L hs,
@@ -255,8 +260,8 @@ theorem tsum_gaussWeight_sub_le (L : Submodule ℤ E) [DiscreteTopology L] {s : 
       (summable_gaussWeight_sub L hs c)]
   exact tsum_ofReal_gaussWeight_sub_le L hs c
 
-/-- **Monotonicity in the parameter.** Let $E$ be a finite-dimensional real inner product space,
-$L \subseteq E$ a discrete $\mathbb{Z}$-submodule, and $0 < s \le s'$. Then
+/-- **Monotonicity of the Gaussian mass in the parameter.** Let $E$ be a finite-dimensional real
+inner product space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule, and $0 < s \le s'$. Then
 $\rho_s(L) \le \rho_{s'}(L)$, where $\rho_s(L) = \sum_{y \in L} e^{-\pi \lVert y\rVert^2/s^2}$ is
 the Gaussian mass of $L$. -/
 theorem latticeMass_mono (L : Submodule ℤ E) [DiscreteTopology L] {s s' : ℝ} (hs : 0 < s)
@@ -264,7 +269,7 @@ theorem latticeMass_mono (L : Submodule ℤ E) [DiscreteTopology L] {s s' : ℝ}
   Summable.tsum_le_tsum (fun _ => gaussWeight_le_gaussWeight_of_le hs hss' _)
     (summable_gaussWeight L hs) (summable_gaussWeight L (hs.trans_le hss'))
 
-/-- **Scaling down increases the mass.** Let $E$ be a finite-dimensional real inner product space,
+/-- **Gaussian mass of a shrunk lattice.** Let $E$ be a finite-dimensional real inner product space,
 $L \subseteq E$ a discrete $\mathbb{Z}$-submodule, $s > 0$, and $0 < c \le 1$. Then
 $\rho_s(L) \le \rho_s(cL)$, where $cL = \{cy : y \in L\}$ and
 $\rho_s(M) = \sum_{y \in M} e^{-\pi \lVert y\rVert^2/s^2}$ denotes the Gaussian mass of a
@@ -275,7 +280,7 @@ theorem latticeMass_le_map_smul (L : Submodule ℤ E) [DiscreteTopology L] {s c 
   rw [latticeMass_map_smul s hc.ne' L]
   exact latticeMass_mono L hs (le_div_self hs.le hc hc1)
 
-/-- **Sublattices have smaller mass.** Let $E$ be a finite-dimensional real inner product space,
+/-- **Gaussian mass of a sublattice.** Let $E$ be a finite-dimensional real inner product space,
 $L \subseteq E$ a discrete $\mathbb{Z}$-submodule, $L' \subseteq L$ a $\mathbb{Z}$-submodule, and
 $s > 0$. Then $\rho_s(L') \le \rho_s(L)$, where
 $\rho_s(M) = \sum_{y \in M} e^{-\pi \lVert y\rVert^2/s^2}$ denotes the Gaussian mass of a
@@ -364,8 +369,8 @@ $\rho_s(M) = \sum_{y \in M} e^{-\pi \lVert y\rVert^2/s^2}$ denotes the Gaussian 
 $\mathbb{Z}$-submodule $M$ (taken to be $0$ when the series is not summable).
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
-199 (2024); arXiv:1611.05979v6, Section 2.1, Lemma 2.3, the inequality (numbering of arXiv v6) (not
-read; unverified). -/
+199 (2024); arXiv:1611.05979v6, Section 2.1, Lemma 2.3, the inequality (numbering of arXiv v6)
+(not read; unverified). -/
 theorem latticeMass_le_mul_quotLattice {L L' : Submodule ℤ E} [DiscreteTopology L]
     (hp : IsPrimitive L L') {s : ℝ} (hs : 0 < s) :
     latticeMass s L ≤ latticeMass s L' * latticeMass s (quotLattice L L') := by

@@ -378,9 +378,9 @@ theorem latticeDet_map_of_injective (L : Submodule ℤ E) [DiscreteTopology L] (
   rw [map_eq_span_range L f b]
   exact latticeDet_span ((linearIndependent_real_of_basis L b).map' f (LinearMap.ker_eq_bot.2 hf))
 
-/-- **Isometry invariance.** Let $E$ and $F$ be finite-dimensional real inner product spaces and
-$f : E \to F$ a linear isometry, not necessarily onto. Then $\det f(L) = \det L$ for every
-$\mathbb{Z}$-submodule $L \subseteq E$, where $\det$ denotes the determinant of a lattice (the
+/-- **Invariance under a linear isometry.** Let $E$ and $F$ be finite-dimensional real inner product
+spaces and $f : E \to F$ a linear isometry, not necessarily onto. Then $\det f(L) = \det L$ for
+every $\mathbb{Z}$-submodule $L \subseteq E$, where $\det$ denotes the determinant of a lattice (the
 square root of the determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice,
 and $0$ for a $\mathbb{Z}$-submodule that is not discrete). -/
 theorem latticeDet_map_linearIsometry (L : Submodule ℤ E) (f : E →ₗᵢ[ℝ] F) :
@@ -395,11 +395,11 @@ theorem latticeDet_map_linearIsometry (L : Submodule ℤ E) (f : E →ₗᵢ[ℝ
       h (discreteTopology_of_map L f.toLinearMap f.injective)
     rw [latticeDet_of_not_discreteTopology h, latticeDet_of_not_discreteTopology h']
 
-/-- **Isometry invariance.** Let $E$ and $F$ be finite-dimensional real inner product spaces and
-$e : E \to F$ a linear isometry onto $F$. Then $\det e(L) = \det L$ for every $\mathbb{Z}$-submodule
-$L \subseteq E$, where $\det$ denotes the determinant of a lattice (the square root of the
-determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a
-$\mathbb{Z}$-submodule that is not discrete). -/
+/-- **Invariance under an isometric isomorphism.** Let $E$ and $F$ be finite-dimensional real inner
+product spaces and $e : E \to F$ a linear isometry onto $F$. Then $\det e(L) = \det L$ for every
+$\mathbb{Z}$-submodule $L \subseteq E$, where $\det$ denotes the determinant of a lattice (the
+square root of the determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice,
+and $0$ for a $\mathbb{Z}$-submodule that is not discrete). -/
 theorem latticeDet_map_linearIsometryEquiv (L : Submodule ℤ E) (e : E ≃ₗᵢ[ℝ] F) :
     latticeDet (L.map (e.toLinearMap.restrictScalars ℤ)) = latticeDet L :=
   latticeDet_map_linearIsometry L e.toLinearIsometry
@@ -445,11 +445,11 @@ theorem latticeDet_map_smul (L : Submodule ℤ E) {c : ℝ} (hc : c ≠ 0) :
       h (discreteTopology_of_map L _ hinj)
     rw [latticeDet_of_not_discreteTopology h, latticeDet_of_not_discreteTopology h', mul_zero]
 
-/-- **Linear images of full-rank lattices.** Let $E$ be a finite-dimensional real inner product
-space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule of full rank (its real span is $E$), and
-$A : E \to E$ a linear map with $\det A \neq 0$. Then $\det A(L) = |\det A| \det L$, where $\det$
-denotes the determinant of a lattice (the square root of the determinant of the Gram matrix of a
-$\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a $\mathbb{Z}$-submodule that is not
+/-- **Image of a full-rank lattice under a linear map.** Let $E$ be a finite-dimensional real inner
+product space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule of full rank (its real span is
+$E$), and $A : E \to E$ a linear map with $\det A \neq 0$. Then $\det A(L) = |\det A| \det L$, where
+$\det$ denotes the determinant of a lattice (the square root of the determinant of the Gram matrix
+of a $\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a $\mathbb{Z}$-submodule that is not
 discrete). -/
 theorem latticeDet_map_linearMap (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     (A : E →ₗ[ℝ] E) (hA : LinearMap.det A ≠ 0) :
@@ -469,11 +469,11 @@ theorem latticeDet_map_linearMap (L : Submodule ℤ E) [DiscreteTopology L] [IsZ
       LinearMap.det A ^ 2 * (Matrix.gram ℝ fun i ↦ (b i : E)).det by ring,
     Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq_eq_abs]
 
-/-- **Linear images of full-rank lattices.** Let $E$ be a finite-dimensional real inner product
-space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule of full rank (its real span is $E$), and
-$A : E \to E$ an invertible linear map. Then $\det A(L) = |\det A| \det L$, where $\det$ denotes the
-determinant of a lattice (the square root of the determinant of the Gram matrix of a
-$\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a $\mathbb{Z}$-submodule that is not
+/-- **Image of a full-rank lattice under a linear isomorphism.** Let $E$ be a finite-dimensional
+real inner product space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule of full rank (its real
+span is $E$), and $A : E \to E$ an invertible linear map. Then $\det A(L) = |\det A| \det L$, where
+$\det$ denotes the determinant of a lattice (the square root of the determinant of the Gram matrix
+of a $\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a $\mathbb{Z}$-submodule that is not
 discrete). -/
 theorem latticeDet_map_linearEquiv (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
     (A : E ≃ₗ[ℝ] E) :

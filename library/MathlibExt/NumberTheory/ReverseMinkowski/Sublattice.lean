@@ -134,11 +134,11 @@ private theorem det_gram_starProjection_le_fin (K : Submodule ℝ E) :
       Matrix.PosSemidef.det_nonneg (Matrix.posSemidef_gram ℝ _)
     exact mul_le_mul ih h1 h2 (h0.trans ih)
 
-/-- **Projections decrease Gram determinants.** Let $E$ be a finite-dimensional real inner product
-space, $K \subseteq E$ a real subspace with orthogonal projection $p$ onto $K$, and
-$v = (v_i)_{i \in I}$ a family indexed by a finite set. Then $\det G(p v) \le \det G(v)$, where
-$p v = (p(v_i))_{i \in I}$ and $G(v) = (\langle v_i, v_j\rangle)_{i,j}$ denotes the Gram matrix of a
-family $v$. -/
+/-- **Gram determinants under an orthogonal projection.** Let $E$ be a finite-dimensional real inner
+product space, $K \subseteq E$ a real subspace with orthogonal projection $p$ onto $K$, and $v =
+(v_i)_{i \in I}$ a family indexed by a finite set. Then $\det G(p v) \le \det G(v)$, where $p v =
+(p(v_i))_{i \in I}$ and $G(v) = (\langle v_i, v_j\rangle)_{i,j}$ denotes the Gram matrix of a family
+$v$. -/
 theorem det_gram_starProjection_le (K : Submodule ℝ E) {ι : Type*} [Fintype ι] [DecidableEq ι]
     (v : ι → E) :
     (Matrix.gram ℝ (fun i ↦ K.starProjection (v i))).det ≤ (Matrix.gram ℝ v).det := by
@@ -196,7 +196,7 @@ theorem quotLattice_sup (L₁ L₂ L' : Submodule ℤ E) :
     quotLattice (L₁ ⊔ L₂) L' = quotLattice L₁ L' ⊔ quotLattice L₂ L' :=
   Submodule.map_sup _ _ _
 
-/-- **Rank of the quotient lattice** (additive form). Let $E$ be a finite-dimensional real inner
+/-- **Ranks of a primitive sublattice and its quotient.** Let $E$ be a finite-dimensional real inner
 product space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule, and $L'$ a $\mathbb{Z}$-submodule
 primitive in $L$, where $L'$ is primitive in $L$ when $L' \subseteq L$ and every point of $L$ in the
 real span of $L'$ lies in $L'$; let $W = \operatorname{span}_{\mathbb{R}} L'$ and let $\pi$ be the
@@ -294,11 +294,11 @@ private theorem exists_adapted {L L' : Submodule ℤ E} [DiscreteTopology L]
   rw [hPc]
   exact (span_range_basis_coe _ d).symm
 
-/-- **The quotient lattice is a lattice.** Let $E$ be a finite-dimensional real inner product space,
-$L \subseteq E$ a discrete $\mathbb{Z}$-submodule, and $L'$ a $\mathbb{Z}$-submodule primitive in
-$L$, where $L'$ is primitive in $L$ when $L' \subseteq L$ and every point of $L$ in the real span of
-$L'$ lies in $L'$; let $W = \operatorname{span}_{\mathbb{R}} L'$ and let $\pi$ be the orthogonal
-projection of $E$ onto the orthogonal complement $W^\perp$. Then the quotient lattice
+/-- **Discreteness of the quotient lattice.** Let $E$ be a finite-dimensional real inner product
+space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule, and $L'$ a $\mathbb{Z}$-submodule
+primitive in $L$, where $L'$ is primitive in $L$ when $L' \subseteq L$ and every point of $L$ in the
+real span of $L'$ lies in $L'$; let $W = \operatorname{span}_{\mathbb{R}} L'$ and let $\pi$ be the
+orthogonal projection of $E$ onto the orthogonal complement $W^\perp$. Then the quotient lattice
 $L/L' = \pi(L)$ is discrete. -/
 theorem discreteTopology_quotLattice {L L' : Submodule ℤ E} [DiscreteTopology L]
     (hp : IsPrimitive L L') : DiscreteTopology (quotLattice L L') := by
@@ -364,7 +364,7 @@ theorem isZLattice_of_finrank_eq (M : Submodule ℤ E) [DiscreteTopology M]
     (h : finrank ℤ M = finrank ℝ E) : IsZLattice ℝ M :=
   ⟨Submodule.eq_top_of_finrank_eq ((finrank_eq_finrank_span M).symm.trans h)⟩
 
-/-- **A lattice has full rank in its span.** Let $E$ be a finite-dimensional real inner product
+/-- **Full rank of a lattice in its span.** Let $E$ be a finite-dimensional real inner product
 space, $L' \subseteq E$ a discrete $\mathbb{Z}$-submodule, and
 $W = \operatorname{span}_{\mathbb{R}} L'$. Then $L'$, regarded as a $\mathbb{Z}$-submodule of the
 inner product space $W$ (where it is discrete as well), has real span $W$. -/
@@ -376,7 +376,7 @@ theorem isZLattice_comap_span (L' : Submodule ℤ E) [DiscreteTopology L'] :
   rw [finrank_comap_subtype (span ℝ (L' : Set E)) L'
     fun x (hx : x ∈ L') ↦ (subset_span hx : x ∈ span ℝ (L' : Set E)), finrank_eq_finrank_span]
 
-/-- **The quotient lattice has full rank in the orthogonal complement.** Let $E$ be a
+/-- **Full rank of the quotient lattice in the orthogonal complement.** Let $E$ be a
 finite-dimensional real inner product space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule of
 full rank (its real span is $E$), and $L'$ a $\mathbb{Z}$-submodule primitive in $L$, where $L'$ is
 primitive in $L$ when $L' \subseteq L$ and every point of $L$ in the real span of $L'$ lies in $L'$;
@@ -419,9 +419,9 @@ theorem linearIndependent_sum_elim_of_orthogonal {ι κ : Type*} [Finite ι] [Fi
   exact (mul_pos (Matrix.posDef_gram_of_linearIndependent ha).det_pos
     (Matrix.posDef_gram_of_linearIndependent hc).det_pos).ne'
 
-/-- **Orthogonal direct sums are lattices.** Let $E$ be a finite-dimensional real inner product
-space and $L_1, L_2 \subseteq E$ two discrete $\mathbb{Z}$-submodules with $\langle x, y\rangle = 0$
-for all $x \in L_1$ and $y \in L_2$. Then $L_1 + L_2$ is discrete and
+/-- **Discreteness and determinant of an orthogonal direct sum.** Let $E$ be a finite-dimensional
+real inner product space and $L_1, L_2 \subseteq E$ two discrete $\mathbb{Z}$-submodules with
+$\langle x, y\rangle = 0$ for all $x \in L_1$ and $y \in L_2$. Then $L_1 + L_2$ is discrete and
 $\det (L_1 + L_2) = \det L_1 \det L_2$, where $\det$ denotes the determinant of a lattice (the
 square root of the determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice,
 and $0$ for a $\mathbb{Z}$-submodule that is not discrete). -/
@@ -441,7 +441,7 @@ theorem discreteTopology_sup_and_latticeDet_sup {L₁ L₂ : Submodule ℤ E} [D
     det_gram_sum_elim_of_orthogonal a c fun i j ↦ h _ (finBasis ℤ L₁ i).2 _ (finBasis ℤ L₂ j).2,
     Real.sqrt_mul (Matrix.PosSemidef.det_nonneg (Matrix.posSemidef_gram ℝ _))]
 
-/-- **Orthogonal direct sums are lattices.** Let $E$ be a finite-dimensional real inner product
+/-- **Discreteness of an orthogonal direct sum.** Let $E$ be a finite-dimensional real inner product
 space, $W \subseteq E$ a real subspace, and $L_1 \subseteq W$, $L_2 \subseteq W^\perp$ two discrete
 $\mathbb{Z}$-submodules. Then $L_1 + L_2$ is discrete. -/
 theorem discreteTopology_sup_of_orthogonal (W : Submodule ℝ E) {L₁ L₂ : Submodule ℤ E}
@@ -531,10 +531,10 @@ theorem span_saturation {L L' : Submodule ℤ E} (hle : L' ≤ L) :
   · exact span_mono (le_saturation hle)
 
 omit [FiniteDimensional ℝ E] in
-/-- **The saturation is primitive.** Let $E$ be a real inner product space and $L' \subseteq L$ two
-$\mathbb{Z}$-submodules of $E$. Then the saturation $S = L \cap \operatorname{span}_{\mathbb{R}} L'$
-of $L'$ in $L$ is primitive in $L$: $S \subseteq L$, and every point of $L$ in the real span of $S$
-lies in $S$. -/
+/-- **Primitivity of the saturation.** Let $E$ be a real inner product space and $L' \subseteq L$
+two $\mathbb{Z}$-submodules of $E$. Then the saturation $S = L \cap \operatorname{span}_{\mathbb{R}}
+L'$ of $L'$ in $L$ is primitive in $L$: $S \subseteq L$, and every point of $L$ in the real span of
+$S$ lies in $S$. -/
 theorem isPrimitive_saturation {L L' : Submodule ℤ E} (hle : L' ≤ L) :
     IsPrimitive L (saturation L L') := by
   refine ⟨saturation_le L L', fun x hx hxs ↦ Submodule.mem_inf.2 ⟨hx, ?_⟩⟩
@@ -605,7 +605,7 @@ theorem isPrimitive_liftLattice {L L' : Submodule ℤ E} (M : Submodule ℤ E)
     (hp : IsPrimitive L L') : IsPrimitive (liftLattice L L' M) L' :=
   hp.mono (le_liftLattice M hp.1) (liftLattice_le L L' M)
 
-/-- **The lift lifts.** Let $E$ be a finite-dimensional real inner product space,
+/-- **Projection of the lift.** Let $E$ be a finite-dimensional real inner product space,
 $L, L', M \subseteq E$ three $\mathbb{Z}$-submodules; let $W = \operatorname{span}_{\mathbb{R}} L'$
 and let $\pi$ be the orthogonal projection of $E$ onto the orthogonal complement $W^\perp$, and
 assume that $M$ is contained in the quotient lattice $L/L' = \pi(L)$. Then the lift

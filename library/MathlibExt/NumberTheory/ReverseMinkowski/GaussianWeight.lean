@@ -223,12 +223,12 @@ private lemma smul_subset_smul_of_le [NormedSpace ℝ E] {K : Set E} (hK : Conve
   congr 1
   field_simp
 
-/-- **Monotonicity in the parameter.** Let $E$ be a finite-dimensional real inner product space,
-with its volume measure, and let $K \subseteq E$ be a convex set with $0 \in K$. Then
-$s \mapsto \gamma_s(K)$ is non-increasing on $(0, \infty)$: $\gamma_{s'}(K) \le \gamma_s(K)$
-whenever $0 < s \le s'$, where $\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert x\rVert^2/s^2}\,dx$ is
-the Gaussian measure of a set $S \subseteq E$, with $n = \dim E$ and $dx$ the volume measure of $E$.
--/
+/-- **Monotonicity of the Gaussian measure in the parameter.** Let $E$ be a finite-dimensional real
+inner product space, with its volume measure, and let $K \subseteq E$ be a convex set with $0 \in
+K$. Then $s \mapsto \gamma_s(K)$ is non-increasing on $(0, \infty)$: $\gamma_{s'}(K) \le
+\gamma_s(K)$ whenever $0 < s \le s'$, where $\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert
+x\rVert^2/s^2}\,dx$ is the Gaussian measure of a set $S \subseteq E$, with $n = \dim E$ and $dx$ the
+volume measure of $E$. -/
 theorem gaussMass_antitone {K : Set E} (hK : Convex ℝ K) (h0 : (0 : E) ∈ K) :
     AntitoneOn (fun s ↦ gaussMass s K) (Ioi 0) := by
   intro s hs s' hs' hss'

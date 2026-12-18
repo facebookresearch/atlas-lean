@@ -67,7 +67,7 @@ section Norm
 
 variable {E : Type*} [NormedAddCommGroup E]
 
-/-- **Discrete subgroups have a positive first minimum.** Let $E$ be a normed abelian group and
+/-- **Positive first minimum of a discrete subgroup.** Let $E$ be a normed abelian group and
 $L \subseteq E$ a discrete subgroup. Then there is $r > 0$ with $\lVert y\rVert \ge r$ for every
 nonzero $y \in L$. -/
 theorem exists_norm_ge (L : Submodule ℤ E) [DiscreteTopology L] :
@@ -232,9 +232,9 @@ private theorem finite_det_gram_le (L : Submodule ℤ E) [DiscreteTopology L] (k
     exact_mod_cast h2
   exact ⟨Pi.le_def.mpr fun s ↦ (abs_le.mp (hcs s)).1, Pi.le_def.mpr fun s ↦ (abs_le.mp (hcs s)).2⟩
 
-/-- **Determinants of sublattices form a discrete set.** Let $E$ be a finite-dimensional real inner
-product space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule, and $D$ a real number. Then the
-set of values $\det L'$, over all $\mathbb{Z}$-submodules $L' \subseteq L$ (of every rank) with
+/-- **Discreteness of the set of sublattice determinants.** Let $E$ be a finite-dimensional real
+inner product space, $L \subseteq E$ a discrete $\mathbb{Z}$-submodule, and $D$ a real number. Then
+the set of values $\det L'$, over all $\mathbb{Z}$-submodules $L' \subseteq L$ (of every rank) with
 $\det L' \le D$, is finite, where $\det$ denotes the determinant of a lattice (the square root of
 the determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero lattice, and $0$ for a
 $\mathbb{Z}$-submodule that is not discrete). -/
@@ -250,7 +250,7 @@ theorem finite_latticeDet_le (L : Submodule ℤ E) [DiscreteTopology L] (D : ℝ
   exact ⟨_, ⟨fun i ↦ ⟨(finBasis ℤ L' i : E), hle (finBasis ℤ L' i).2⟩, rfl,
     (Real.sqrt_le_iff.mp hD).2⟩, rfl⟩
 
-/-- **Densest sublattices exist.** Let $E$ be a finite-dimensional real inner product space,
+/-- **Existence of densest sublattices.** Let $E$ be a finite-dimensional real inner product space,
 $L \subseteq E$ a discrete $\mathbb{Z}$-submodule, and $k$ a natural number at most the rank of $L$.
 Then there is a $\mathbb{Z}$-submodule $L' \subseteq L$ of rank $k$ with $\det L' \le \det L''$ for
 every $\mathbb{Z}$-submodule $L'' \subseteq L$ of rank $k$, where ranks are taken as
@@ -279,13 +279,12 @@ theorem exists_latticeDet_min (L : Submodule ℤ E) [DiscreteTopology L] (k : �
   · exact hmin _ ⟨L'', ⟨⟨hL'', hrk''⟩, h⟩, rfl⟩
   · exact hle₁.trans (not_le.mp h).le
 
-/-- **Stable lattices have first minimum at least $1$.** Let $E$ be a finite-dimensional real inner
+/-- **First minimum of a stable lattice.** Let $E$ be a finite-dimensional real inner
 product space and $L \subseteq E$ a stable $\mathbb{Z}$-submodule: $\det L = 1$ and $\det L' \ge 1$
 for every $\mathbb{Z}$-submodule $L' \subseteq L$, where $\det$ denotes the determinant of a lattice
 (the square root of the determinant of the Gram matrix of a $\mathbb{Z}$-basis; $1$ for the zero
 lattice, and $0$ for a $\mathbb{Z}$-submodule that is not discrete). Then every nonzero $y \in L$
-has $\lVert y\rVert \ge 1$ (apply the definition to $L' = \mathbb{Z} y$, whose determinant is
-$\lVert y\rVert$). -/
+has $\lVert y\rVert \ge 1$. -/
 theorem one_le_norm_of_isStable {L : Submodule ℤ E} (hL : IsStable L) {y : E} (hyL : y ∈ L)
     (hy : y ≠ 0) : 1 ≤ ‖y‖ := by
   have hle : Submodule.span ℤ {y} ≤ L := (Submodule.span_singleton_le_iff_mem y L).2 hyL

@@ -56,8 +56,8 @@ open scoped RealInnerProductSpace
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
-/-- **Gaussian weight.** Let $E$ be a normed abelian group (for example a real inner product space),
-$s$ a real number and $x \in E$. The Gaussian weight of $x$ with parameter $s$ is
+/-- **Gaussian weight.** Let $E$ be a real inner product space, $s$ a real number and $x \in E$. The
+Gaussian weight of $x$ with parameter $s$ is
 
 $$\rho_s(x) = e^{-\pi \lVert x\rVert^2/s^2}.$$
 
@@ -70,10 +70,9 @@ there for $s > 0$ (numbering of arXiv v6) (not read; unverified). -/
 noncomputable def gaussWeight (s : ℝ) (x : E) : ℝ :=
   rexp (-π * ‖x‖ ^ 2 / s ^ 2)
 
-/-- **Gaussian mass of a subgroup of a normed group.** Let $E$ be a normed abelian group (for
-example a real inner
-product space), $L \subseteq E$ a subgroup (a $\mathbb{Z}$-submodule) and $s$ a real number. The
-Gaussian mass of $L$ with parameter $s$ is the sum of the Gaussian weights of its points,
+/-- **Gaussian mass of a subgroup of an inner product space.** Let $E$ be a real inner product
+space, $L \subseteq E$ a subgroup (a $\mathbb{Z}$-submodule) and $s$ a real number. The Gaussian
+mass of $L$ with parameter $s$ is the sum of the Gaussian weights of its points,
 
 $$\rho_s(L) = \sum_{y \in L} e^{-\pi \lVert y\rVert^2/s^2}.$$
 
@@ -103,8 +102,8 @@ whose basis is empty. A $\mathbb{Z}$-submodule that is not discrete is given the
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2.1, the definition of the determinant of a lattice; the
-value $1$ for the zero lattice is the convention stated in Lemma 2.4 (numbering of arXiv v6) (not
-read; unverified). -/
+value $1$ for the zero lattice is the convention stated in Lemma 2.4 (numbering of arXiv v6)
+(not read; unverified). -/
 noncomputable def latticeDet [FiniteDimensional ℝ E] (L : Submodule ℤ E) : ℝ :=
   open Classical in
   if h : DiscreteTopology L then
@@ -140,8 +139,8 @@ quotient lattice of the source when $L'$ is a primitive sublattice of $L$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 2.1, the definition of the quotient lattice
-$\mathcal{L}/\mathcal{L}'$ for a primitive sublattice $\mathcal{L}'$ (numbering of arXiv v6) (not
-read; unverified). -/
+$\mathcal{L}/\mathcal{L}'$ for a primitive sublattice $\mathcal{L}'$ (numbering of arXiv v6)
+(not read; unverified). -/
 noncomputable def quotLattice [FiniteDimensional ℝ E] (L L' : Submodule ℤ E) : Submodule ℤ E :=
   L.map ((Submodule.span ℝ (L' : Set E))ᗮ.starProjection.toLinearMap.restrictScalars ℤ)
 
@@ -281,8 +280,8 @@ $n \ge 1$, and for $s < 0$ it is $(-1)^n$ times the value for $-s$.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4, the definition of $\gamma_s$ just before Lemma 4.1,
-stated there for $s > 0$ and measurable $S$ as the integral over $S/s$ (numbering of arXiv v6) (not
-read; unverified). -/
+stated there for $s > 0$ and measurable $S$ as the integral over $S/s$ (numbering of arXiv v6)
+(not read; unverified). -/
 noncomputable def gaussMass (s : ℝ) (S : Set E) : ℝ :=
   ∫ x in S, (s ^ finrank ℝ E)⁻¹ * gaussWeight s x
 
@@ -318,15 +317,17 @@ where the integral is taken to be $0$ when the integrand is not integrable.
 
 Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
 199 (2024); arXiv:1611.05979v6, Section 4.1, the definitions of $\lVert \cdot \rVert_K$ and $\ell_K$
-just before Theorem 4.7, stated there for symmetric convex bodies $K$ (numbering of arXiv v6) (not
-read; unverified). -/
+just before Theorem 4.7, stated there for symmetric convex bodies $K$ (numbering of arXiv v6)
+(not read; unverified). -/
 noncomputable def ellNorm (K : Set E) (A : E →L[ℝ] E) : ℝ :=
   √(∫ x, gauge K (A x) ^ 2 * rexp (-π * ‖x‖ ^ 2))
 
 /-- **The parameter of the reverse Minkowski theorem.** For a natural number $n$, the parameter is
 $t_n = 10(\log n + 2)$, with the natural logarithm; the convention $\log 0 = 0$ gives $t_0 = 20$.
 
-Source: defined here. -/
+Source: O. Regev and N. Stephens-Davidowitz, *A reverse Minkowski theorem*, Annals of Mathematics
+199 (2024); arXiv:1611.05979v6, the parameter $t$ in the statement of Theorem 1.2 (numbering of
+arXiv v6) (not read; unverified). -/
 noncomputable def revMinkParam (n : ℕ) : ℝ :=
   10 * (Real.log n + 2)
 

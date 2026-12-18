@@ -490,13 +490,13 @@ theorem latticeMass_mul_gaussMass_voronoiCell_le (L : Submodule ℤ E) {s : ℝ}
 
 /-! ### Voronoi wins -/
 
-/-- **Voronoi wins.** Let $E$ be a finite-dimensional real inner product space, with its volume
-measure (the volume of an arbitrary set being its outer measure), let $L \subseteq E$ be a discrete
-$\mathbb{Z}$-submodule, $K \subseteq E$ a null-measurable set (one that differs from a measurable
-set by a set of volume $0$) such that $K \cap (y + K)$ has volume $0$ for every nonzero $y \in L$,
-and $s > 0$. Then $\gamma_s(K) \le \gamma_s(\mathcal{V}(L))$, where
-$\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert x\rVert^2/s^2}\,dx$ is the Gaussian measure of a set
-$S \subseteq E$, with $n = \dim E$ and $dx$ the volume measure of $E$, and the Voronoi cell
+/-- **The Voronoi cell among packing bodies.** Let $E$ be a finite-dimensional real inner product
+space, with its volume measure (the volume of an arbitrary set being its outer measure), let $L
+\subseteq E$ be a discrete $\mathbb{Z}$-submodule, $K \subseteq E$ a null-measurable set (one that
+differs from a measurable set by a set of volume $0$) such that $K \cap (y + K)$ has volume $0$ for
+every nonzero $y \in L$, and $s > 0$. Then $\gamma_s(K) \le \gamma_s(\mathcal{V}(L))$, where
+$\gamma_s(S) = s^{-n} \int_S e^{-\pi \lVert x\rVert^2/s^2}\,dx$ is the Gaussian measure of a set $S
+\subseteq E$, with $n = \dim E$ and $dx$ the volume measure of $E$, and the Voronoi cell
 $\mathcal{V}(L)$ of $L$ is the set of $u \in E$ with $\langle u, z\rangle \le \lVert z\rVert^2/2$
 for all $z \in L$.
 
