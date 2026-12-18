@@ -8,11 +8,11 @@ Moreover $g$ is of class $C^k$, $g(a)=b$, and $Dg(x)=-D_yF(x,g(x))^{-1}D_xF(x,g(
 
 ## Proof depends on
 
-- [Inverse function theorem](../../calculus-in-normed-spaces/inverse-function-theorem.md)
+- [Inverse function theorem](../../../calculus-in-normed-spaces/inverse-function-theorem.md)
 
 ## Expansion
 
-A proof page must apply the [inverse function theorem](../../calculus-in-normed-spaces/inverse-function-theorem.md) to $\Phi(x,y)=(x,F(x,y))$, whose derivative at $(a,b)$ is invertible exactly when $D_yF(a,b)$ is, read $g$ off the second component of the local inverse, shrink the neighborhoods so that $g(A)\subseteq B$ and uniqueness holds, and obtain the derivative formula by differentiating $F(x,g(x))=0$.
+A proof page must apply the [inverse function theorem](../../../calculus-in-normed-spaces/inverse-function-theorem.md) to $\Phi(x,y)=(x,F(x,y))$, whose derivative at $(a,b)$ is invertible exactly when $D_yF(a,b)$ is, read $g$ off the second component of the local inverse, shrink the neighborhoods so that $g(A)\subseteq B$ and uniqueness holds, and obtain the derivative formula by differentiating $F(x,g(x))=0$.
 
 ## Sources
 
