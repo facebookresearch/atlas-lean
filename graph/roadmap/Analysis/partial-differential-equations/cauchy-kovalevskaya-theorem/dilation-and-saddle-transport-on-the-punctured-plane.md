@@ -9,13 +9,13 @@ The two saddle profiles need not be identical away from zero.
 
 ## Depends on
 
-- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the first derivatives are required to be continuous across each nonzero part of an axis, not only inside the four open quadrants.
+- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 
 ## Proof depends on
 
-- [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md): for the first equation differentiate $u(e^t x,e^t y)$, and for the second differentiate $u(e^t x,e^{-t}y)$. The respective PDE makes the derivative zero along the entire path. In the first case each orbit is a ray and meets the unit circle once; the trace there gives the stated periodic profile. Conversely a periodic $C^1$ angle profile is $C^1$ in each local polar chart and is constant on rays. Approaching the origin on each ray forces the same value of $g$ if a limit exists.
-- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md): constancy on the saddle paths follows from their vanishing derivative on every finite time interval. Each path with $x\ne0$ meets $x=1$ or $x=-1$ exactly once, without changing $s=xy$. Thus $F_+(s)=u(1,s)$ and $F_-(s)=u(-1,-s)$ are $C^1$. Continuity across $x=0$ at $y=1$ forces the two values at zero to coincide, and the one-sided $x$ derivatives there give equality of the two slopes at zero. For any $y\ne0$ the value at $(0,y)$ is then forced by continuity. Conversely, in either open half-plane the gradient is $(yF_\pm^\prime(xy),xF_\pm^\prime(xy))$. At $(0,y)$ the difference quotient in $x$ tends to the common slope times $y$ and the derivative in $y$ is zero. These derivatives are continuous there, and the PDE follows on both half-planes and the axis. Finally $xy\to0$ at the origin, so both profiles tend to $a$.
+- [Chain rule for Jacobian matrices](../../real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix-comp.md)
+- [Mean value theorem for real functions](../../real-functions/differential-calculus/mean-value-theorem.md)
 
 ## Sources
 
-- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=49), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Section 2.1, Problem 2(a), printed p. 39. Finding the general solutions of the two displayed equations on the punctured plane and deciding continuity at the origin is posed as an exercise in part (a). The proof uses characteristic curves as introduced in (2.1.1)–(2.1.2), p. 27.
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=49), snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), Problems to Section 2.1, Problem 2(a), printed p. 39, for the two equations on the punctured plane treated here. The main result is derived here.
