@@ -6,10 +6,6 @@ $$\exp\!\left(\sum_{r\ge1}\frac{(-1)^{r-1}}{r}H_r\right).$$
 
 Here $H_r$ uses the simultaneous size-and-mark power notation of the ordinary marked series. The exponential is formal in $R[[t]]$.
 
-## Expansion
-
-Separate the degree cutoff and formal exp–log conversion of the weighted finite-subset product, following Flajolet–Sedgewick, Theorem I.1, Eq. (23), pp. 28–29, and its marked extension in Theorem III.1, pp. 165–166.
-
 ## Depends on
 
 - [Inheritance of a parameter under unlabelled constructions](inherited-parameter.md)
@@ -19,9 +15,13 @@ Separate the degree cutoff and formal exp–log conversion of the weighted finit
 
 ## Proof depends on
 
+
 - [Weighted Euler product for finite subsets](marked-finite-subset-euler-product.md)
 - [Formal exponential turns sums into products](../../../../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/exp-of-constant-coeff-zero-add.md)
 - [Multivariate exponential as substitution into exp](../../../../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/exp-of-constant-coeff-zero-eq-subst.md)
+- [Degree cutoff for marked finite subsets](marked-subset-degree-cutoff.md)
+- [Exp–log conversion of a finite marked subset product](finite-marked-product-exp-log.md)
+- [Coefficient of the exponential in a given degree](../../../../../RingTheory/formal-power-series/exponential-of-multivariate-formal-power-series/coeff-exp-of-constant-coeff-zero-degree.md)
 
 ## Sources
 

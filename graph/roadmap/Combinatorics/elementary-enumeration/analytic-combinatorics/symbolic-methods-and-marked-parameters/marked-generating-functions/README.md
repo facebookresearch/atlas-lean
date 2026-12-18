@@ -20,3 +20,5 @@ Counting by size and by additional statistics, with probability laws and factori
 - [Ordinary marked series of multisets](marked-multisets.md)
 - [Ordinary marked series of cycles](marked-cycles.md)
 - [Counting multisets by the number of distinct components](multiset-distinct-components-ogf.md)
+- [Degree cutoff for marked finite subsets](marked-subset-degree-cutoff.md)
+- [Exp–log conversion of a finite marked subset product](finite-marked-product-exp-log.md)
