@@ -1,6 +1,6 @@
 # Strong rigidity for measure equivalence couplings of products
 
-Let $\Gamma_1,\ldots,\Gamma_n$ be torsion-free members of the class $\mathcal C$, put $\Gamma=\Gamma_1\times\cdots\times\Gamma_n$, let $\Lambda=\Lambda_1\times\cdots\times\Lambda_n$ be a product of torsion-free countable [groups](../../../GroupTheory/group-basics/group.md), and let $(\Sigma,m)$ be a measure equivalence coupling of $\Gamma$ with $\Lambda$ for which $\Lambda$ acts irreducibly on $\Gamma\backslash\Sigma$. Suppose also that one of the following holds:
+Let $\Gamma_1,\ldots,\Gamma_n$ be torsion-free members of the class $\mathcal C$, put $\Gamma=\Gamma_1\times\cdots\times\Gamma_n$, let $\Lambda=\Lambda_1\times\cdots\times\Lambda_n$ be a [product](../../group-basics/products-and-standard-examples/direct-product-of-groups.md) of torsion-free countable [groups](../../../GroupTheory/group-basics/group.md), and let $(\Sigma,m)$ be a measure equivalence coupling of $\Gamma$ with $\Lambda$ for which $\Lambda$ acts irreducibly on $\Gamma\backslash\Sigma$. Suppose also that one of the following holds:
 
 1. the coupling index satisfies $[\Lambda : \Gamma]_\Sigma \ge 1$, or
 2. the $\Gamma$-action on $\Lambda\backslash\Sigma$ is irreducible.
@@ -13,6 +13,7 @@ Then, after renumbering the factors, there are [group isomorphisms](../../../Gro
 - [Action of a monoid or a group on a set](../../permutation-groups/group-actions/group-action.md)
 - [Group isomorphism](../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
 - [Group](../../../GroupTheory/group-basics/group.md)
+- [Direct product of two groups](../../group-basics/products-and-standard-examples/direct-product-of-groups.md)
 
 ## Proof depends on
 
@@ -20,11 +21,12 @@ Then, after renumbering the factors, there are [group isomorphisms](../../../Gro
 - [Banach G-module and coefficient module](banach-g-module-and-coefficient-module.md)
 - [Measurable function](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 - [Group](../../../GroupTheory/group-basics/group.md)
+- [Measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 
 ## Expansion
 
 - Define $\mathcal C$ as the class of countable [groups](../../../GroupTheory/group-basics/group.md) $\Delta$ for which $H^2_{\mathrm b}(\Delta,\pi)$ is nonzero for at least one mixing unitary representation $\pi$ of $\Delta$ on a separable [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md); here $\pi$ is mixing when $\langle\pi(\delta)u,v\rangle\to0$ as $\delta$ leaves every finite subset of $\Delta$, for all vectors $u,v$ (Monod and Shalom, 2006, Definition 2.15, p. 839).
-- Define a measure equivalence coupling of countable groups $\Gamma$ and $\Lambda$ as a standard measure space $(\Sigma, m)$ on which $\Gamma$ and $\Lambda$ both act preserving $m$, the two actions commuting with each other, such that each group has a fundamental domain in $\Sigma$ whose measure is finite and positive (Monod and Shalom, 2006, Definition 1.15, p. 831, and §2.1, p. 834).
+- Define a measure equivalence coupling of countable groups $\Gamma$ and $\Lambda$ as a standard [measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md) space $(\Sigma, m)$ on which $\Gamma$ and $\Lambda$ both act preserving $m$, the two actions commuting with each other, such that each group has a fundamental domain in $\Sigma$ whose measure is finite and positive (Monod and Shalom, 2006, Definition 1.15, p. 831, and §2.1, p. 834).
 - Define the coupling index of a measure equivalence coupling $(\Sigma, m)$ of $\Gamma$ with $\Lambda$ as $[\Gamma : \Lambda]_\Sigma = m(\Lambda\backslash\Sigma)/m(\Gamma\backslash\Sigma)$, where $\Gamma\backslash\Sigma$ and $\Lambda\backslash\Sigma$ carry the measures restricted from $m$ to fundamental domains (Monod and Shalom, 2006, §2.1, p. 834, and Definition 2.10, p. 836).
 - Define an action of a product $\Gamma_1 \times \cdots \times \Gamma_n$ on a probability space to be irreducible when leaving out any one factor still gives an ergodic action: for each $j$, the product $\Gamma'_j = \prod_{i \neq j} \Gamma_i$ of the other factors acts ergodically (Monod and Shalom, 2006, Definition 2.16, p. 839).
 - Define, for a measure equivalence coupling $(\Sigma, m)$ of countable groups $\Lambda$ and $\Gamma$ and a [coefficient $\Gamma$-module](banach-g-module-and-coefficient-module.md) $(\pi, E)$, the induced $\Lambda$-module $\Sigma I_\Gamma^\Lambda \pi$: its elements are the [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) maps $f \colon \Sigma \to E$ with $f(\gamma x)=\pi(\gamma)f(x)$ for all $\gamma\in\Gamma$ such that the function $x\mapsto\|f(x)\|_E$, which descends to $\Gamma\backslash\Sigma$, is square-integrable there, and $\Lambda$ acts by $(\lambda f)(x)=f(\lambda^{-1}x)$ (Monod and Shalom, 2006, §4, equation (6), p. 852).
