@@ -5,7 +5,7 @@
 - [Stack Site](stack-site.md)
 - [Projection](projection.md)
 - [Stack Topology](stack-topology.md)
-- [Projected cover](projected-cover.md)
+- [Sieves with covering pushforward cover in the restricted Grothendieck topology](projected-cover.md)
 - [Map Site](map-site.md)
 - [Inverse Image](inverse-image.md)
 - [VStack](vstack.md)
