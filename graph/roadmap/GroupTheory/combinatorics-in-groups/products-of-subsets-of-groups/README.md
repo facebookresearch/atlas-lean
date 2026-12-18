@@ -8,7 +8,7 @@ Choose the left factor from the first set and the right factor from the second. 
 
 ## Statements
 
-- [Pointwise multiplication of sets](pointwise-product.md)
+- [Pointwise multiplication of sets](pointwise-product.md) — `Set.mul`.
 - [Membership in an ordered product of sets](ordered-products.md)
 
 ## In Mathlib
