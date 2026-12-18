@@ -1,24 +1,14 @@
 # Worker side of a competitive hedonic equilibrium with nonadditive heterogeneity
 
-Jobs are indexed by a scalar attribute $z$ in a compact set $\tilde Z \subseteq \mathbb{R}$, a disamenity for workers, and $P(z)$ is a twice continuously differentiable equilibrium wage (price) function on $\tilde Z$. A worker with observed characteristics $x \in \tilde X \subseteq \mathbb{R}^{n_x}$ and a scalar unobserved heterogeneity term $\varepsilon \in \tilde E \subseteq \mathbb{R}$, independent of $x$, chooses $z$ to maximize the quasilinear utility $P(z) - U(z, x, \varepsilon)$. The densities $f_x$ and $f_\varepsilon$ are differentiable and strictly positive on the compact sets $\tilde X$ and $\tilde E$; $U$ is twice continuously differentiable, every participating worker has a unique interior optimum, and $U_{z\varepsilon} < 0$.
+Jobs are indexed by a scalar attribute $z$ in a compact set $\tilde Z \subseteq \mathbb{R}$, a disamenity for workers, and the equilibrium wage (price) function $P$ is a real function, twice continuously differentiable on $\tilde Z$. A worker has observed characteristics $x$ in a compact set $\tilde X \subseteq \mathbb{R}^n$ and a scalar unobserved term $\varepsilon$ in a compact set $\tilde E \subseteq \mathbb{R}$, and chooses $z \in \tilde Z$ to maximize the quasilinear utility $P(z) - U(z, x, \varepsilon)$. Here $U$ is twice continuously differentiable on $\mathbb{R} \times \mathbb{R}^n \times \mathbb{R}$, with $U_{z\varepsilon}(z, x, \varepsilon) < 0$ for all real $z$ and $\varepsilon$ and all $x \in \tilde X$. Every worker of $\tilde X \times \tilde E$ participates and has a unique optimum in $\tilde Z$, which lies in the interior of $\tilde Z$. The law of $(x, \varepsilon)$ is the product of the laws with densities $f_x$ on $\tilde X$ and $f_\varepsilon$ on $\tilde E$, which are differentiable and strictly positive there and integrate to $1$.
 
-The *supply function* $z = s(x, \varepsilon)$ is the optimal choice. It satisfies the first-order condition
+The *supply function* $s(x, \varepsilon)$ is the optimal choice on $\tilde X \times \tilde E$, and $0$ elsewhere. It has these properties:
 
-$$
-P_z(s(x, \varepsilon)) - U_z(s(x, \varepsilon), x, \varepsilon) = 0,
-$$
+- the first-order condition $P_z(s(x, \varepsilon)) - U_z(s(x, \varepsilon), x, \varepsilon) = 0$ holds on $\tilde X \times \tilde E$;
+- for each $x \in \tilde X$, $s(x, \cdot)$ is strictly increasing, hence injective, on $\tilde E$;
+- at each $\varepsilon$ interior to $\tilde E$ where $D = P_{zz}(s(x, \varepsilon)) - U_{zz}(s(x, \varepsilon), x, \varepsilon)$ is nonzero, $D < 0$, and $s(x, \cdot)$ is differentiable at $\varepsilon$ with derivative $U_{z\varepsilon}(s(x, \varepsilon), x, \varepsilon)/D$, which is positive.
 
-By the implicit function theorem, $\partial s(x, \varepsilon)/\partial\varepsilon = U_{z\varepsilon}(s(x, \varepsilon), x, \varepsilon) / \{P_{zz}(s(x, \varepsilon)) - U_{zz}(s(x, \varepsilon), x, \varepsilon)\}$; the source concludes that $\partial s/\partial\varepsilon > 0$, since $U_{z\varepsilon} < 0$ and the denominator is negative at the interior optimum, so $s$ is strictly increasing in $\varepsilon$ and invertible in $\varepsilon$.
-
-The data of a single market are the price function $P$ and the joint distribution of $(z, x)$ among workers.
-
-## Depends on
-
-None: the definition uses only standard probability and linear-algebra notation (random variables, conditional distributions and expectations, Euclidean vectors).
-
-## Proof depends on
-
-None: the first-order condition (2.1), the derivative (2.2) and the monotonicity of $s$ in $\varepsilon$ are stated as in the source (Section 2).
+The data of a single market are the price function $P$ and the joint distribution of $(z, x) = (s(x, \varepsilon), x)$ among workers, the image of the law of $(x, \varepsilon)$.
 
 ## Sources
 
