@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Probability.WordValues
 public import Mathlib.RingTheory.Algebraic.Defs
+public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesSumExpectationMemIcc
 
 /-!
 # Weighted word values under Markov sources
@@ -51,16 +52,6 @@ rejected by the underlying NFA. -/
 theorem_wanted sum_expectation_eq_top_iff (A : WeightedNFA α Q) (M : StoppingSource α S) :
     signedMean M.wordLaw A.sumValue = ⊤ ↔
       ∃ w, 0 < M.wordMass w ∧ w ∉ A.toNFA.accepts
-
-/-- Remark 1: when every positive-mass word has an accepting path, the expected sum is
-between the expected length times any two bounds on the enabled transition weights.
-Taking the minimum and maximum gives the extreme-weight version for a nonempty edge set. -/
-theorem_wanted sum_expectation_mem_Icc (A : WeightedNFA α Q) (M : StoppingSource α S)
-    (lo hi : ℚ) (bounds : ∀ s a t (h : t ∈ A.step s a), A.weight s a t h ∈ Set.Icc lo hi)
-    (accepts : ∀ w, 0 < M.wordMass w → w ∈ A.toNFA.accepts) :
-    signedMean M.wordLaw A.sumValue ∈
-      Set.Icc ((M.expectedLength.toReal * (lo : ℝ) : ℝ) : EReal)
-        ((M.expectedLength.toReal * (hi : ℝ) : ℝ) : EReal)
 
 end FiniteWords
 
