@@ -8,6 +8,7 @@ Here $\partial^\alpha$ takes $\alpha_j$ complex derivatives in coordinate $j$, c
 
 ## Depends on
 
+- [A polydisc with permitted whole-plane factors](../wirtinger-derivatives-and-the-cauchy-green-trans/dolbeault-exactness-on-product-discs/possibly-unbounded-polydisc.md): $D=\Delta_r(a)$ with all radii finite.
 - [Taylor Coeff](../rings-of-convergent-power-series/taylor-coeff.md): after translating the center to zero, the multi-index specifies the coefficient for each scalar component of the Taylor series.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): each factor of the polydisc is an open complex ball; the distinguished boundary requires equality in every coordinate.
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): the norm in the estimate is the Euclidean norm on the complex target.
