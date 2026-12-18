@@ -16,7 +16,13 @@ followed by at most one frond.
 
 ## Depends on
 
-- [Depth-first search of a connected undirected graph](depth-first-search-of-undirected-graph.md)
+- [Result of the depth-first search from a start vertex](depth-first-search-of-undirected-graph.md)
+- [Directed graph of a state of the search](directed-graph-of-a-search-state.md), for $P$, its tree
+  arcs and its fronds
+- [Adjacency structure of a simple graph](adjacency-structure-of-a-simple-graph.md), for the
+  adjacency structure of $G$ that the search runs through
+- [The procedure DFS and left-first depth-first search](dfs-procedure-and-left-first-search.md),
+  for $\mathrm{NUMBER}(v)$ as the order in which the search reaches the vertices
 - [Ancestor in a depth-first spanning forest](../../traversal-and-connectivity/strongly-connected-components/tree-ancestor.md),
   for descendants
 

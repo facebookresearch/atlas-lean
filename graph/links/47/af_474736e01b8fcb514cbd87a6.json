@@ -1,0 +1,1 @@
+{"subject": [{"type": "generic", "uri": "../../roadmap/ComputerScience/graph-algorithms/graph-algorithm-bounds/articulation-points-and-bridges/directed-graph-of-a-search-state.md"}], "id": "af_474736e01b8fcb514cbd87a6", "object": [{"location": {"declaration": "Cslib.Algorithms.Lean.UndirectedDepthFirstSearch.SearchState.toDigraph"}}]}

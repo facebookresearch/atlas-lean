@@ -8,7 +8,10 @@ by following zero or more tree arcs and then at most one frond. The search and s
 algorithm follow Tarjan (§§1–3). The root test and the spanning tree criteria for bridges
 follow Erickson (Chapter 6, Exercises 4 and 5).
 
-- [Depth-first search of a connected undirected graph](depth-first-search-of-undirected-graph.md)
+- [Result of the depth-first search from a start vertex](depth-first-search-of-undirected-graph.md)
+- [Adjacency structure of a simple graph](adjacency-structure-of-a-simple-graph.md)
+- [Directed graph of a state of the search](directed-graph-of-a-search-state.md)
+- [The procedure DFS and left-first depth-first search](dfs-procedure-and-left-first-search.md)
 - [Palm tree](palm-tree.md)
 - [Vertices numbered during a depth-first call are descendants of its vertex](dfs-call-numbers-only-descendants.md)
 - [Depth-first search of a connected graph generates a palm tree](dfs-generates-a-palm-tree.md)
