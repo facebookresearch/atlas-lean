@@ -355,7 +355,7 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
--- `Option.some.inj` in the form the rewrites below use; main's membership proof for CONJUNCTIVE
+-- `Option.some.inj` in the form the rewrites below use; the membership module of CONJUNCTIVE
 -- BOOLEAN QUERY carries the same private specialization.
 private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
@@ -493,6 +493,8 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
+-- A length bound for encoded lists of pairs of naturals; the membership module of CONJUNCTIVE
+-- BOOLEAN QUERY carries a private bound of the same kind, and one shared lemma could replace both.
 private theorem length_encode_le (E : Certificate) (b : ℕ) (h : ∀ e ∈ E, e.1 ≤ b ∧ e.2 ≤ b) :
     (bitEncode E).length ≤ E.length * (6 * b + 3) := by
   induction E with
