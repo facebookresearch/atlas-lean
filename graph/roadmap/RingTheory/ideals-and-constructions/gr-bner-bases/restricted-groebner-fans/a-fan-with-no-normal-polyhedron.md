@@ -15,6 +15,10 @@ For a polyhedron $P\subseteq\mathbb R^4$ and a nonempty face $F$ of $P$, the nor
 ## Depends on
 
 - [H-polyhedron](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/polyhedra-and-cones-basic-definitions/h-polyhedron.md) and [Polyhedral cone](../../../../Combinatorics/polytopes-simplicial-complexes/polyhedral-combinatorics-and-linear-programming/polyhedra-and-cones-basic-definitions/polyhedral-cone.md), for the polyhedra and cones in the normal-fan comparison.
+- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md), for the ring $R=\mathbb Q[a,b,c,d]$ and the terms and exponent vectors of its elements.
+- [Ideal of a ring](../../../commutative-rings/ideal.md), for $I$ and the initial ideals $\operatorname{in}_w(I)$.
+- [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md), for the dimension of $R/I$.
+- [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md), for the closures of weight classes and of the weights defining normal cones.
 - Jensen, Definition 3 (p. 2), the weight initial ideals on p. 3, and Definitions 7–9 (p. 4), for the maximizing convention and the two fan constructions.
 
 ## Proof depends on
