@@ -14,8 +14,10 @@ Related field-extension pages: [Minimal polynomial of an algebraic element](../a
 
 ## Minimal polynomials
 
+- [Conjugate elements and their minimal polynomials](conjugate-elements-and-their-minimal-polynomials/README.md)
 - [Integrality via a lift of the minimal polynomial](is-integral-iff-mem-lifts.md)
 - [Integrality via the coefficients of the minimal polynomial](is-integral-iff-coeff-mem-range.md)
+- [Normalized trace of field extensions](normalized-trace-of-field-extensions/README.md)
 
 ## Integrally closed domains
 
