@@ -333,8 +333,10 @@ theorem hasLaw_inner_neg_inverse_apply_sandwich
 sandwich `GEE.sandwichCovariance D V` with `D = E Dscore θ₀` and `V = E score scoreᵀ` equals
 `I(θ₀)⁻¹`: here `V` is `fisherInformation ν p θ₀` by definition, `D = -I(θ₀)`, and `I(θ₀)⁻¹` is
 self-adjoint. Inverses are `Ring.inverse`, which is `0` at a non-unit, so if `I(θ₀)` is singular
-both sides are `0`; nonsingularity is therefore not assumed, and the theorem also covers this
-degenerate case. -/
+both sides are `0`. `fisherInformation` and `E Dscore θ₀` are Bochner integrals, `0` when their
+integrands are not integrable, so this case includes a score that is not square integrable
+(infinite information in the usual sense) whenever `E Dscore θ₀` is also `0`. Nonsingularity is
+not assumed, and the theorem also covers these degenerate cases. -/
 theorem sandwich_score_eq_inverse_fisherInformation
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
     {𝓧 : Type*} [MeasurableSpace 𝓧]
