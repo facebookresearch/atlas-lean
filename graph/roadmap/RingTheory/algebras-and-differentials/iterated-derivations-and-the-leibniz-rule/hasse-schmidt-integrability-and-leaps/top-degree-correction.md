@@ -17,6 +17,7 @@ is an $I$-logarithmic Hasse–Schmidt sequence of length $m$ over $k$. No condit
 ## Depends on
 
 - [The additive order of one determines the characteristic](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/characteristic-from-the-identity.md), for the characteristic convention.
+- [Multivariate polynomials over a commutative semiring](../../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
 - [Hasse–Schmidt derivations of a commutative algebra](higher-derivations.md)
 - [Logarithmic higher derivations along an ideal](ideal-preserving-sequences.md)
 - [Euler logarithmic coefficients of a Hasse–Schmidt sequence](euler-logarithmic-coefficients.md)
@@ -36,6 +37,6 @@ is an $I$-logarithmic Hasse–Schmidt sequence of length $m$ over $k$. No condit
 
 ## Sources
 
-- M. de la Paz Tirado Hernández, [*Leaps of modules of integrable derivations in the sense of Hasse–Schmidt*](https://arxiv.org/pdf/1901.03580v1), arXiv:1901.03580v1 (11 January 2019), §2, proof of Lemma 2.1, pp. 12–13, in particular the two displays on p. 13 giving the remainder and corrected sequence. Published in [*Journal of Pure and Applied Algebra* **224** (2020), article 106209](https://doi.org/10.1016/j.jpaa.2019.106209) (not read; unverified).
+- M. de la Paz Tirado Hernández, [*Leaps of modules of integrable derivations in the sense of Hasse–Schmidt*](https://arxiv.org/pdf/1901.03580v1), arXiv:1901.03580v1 (11 January 2019), §2, proof of Lemma 2.1, pp. 12–13, in particular the formula for $\varepsilon_m(E)$ and the display defining $E'$ on p. 13. Published in [*Journal of Pure and Applied Algebra* **224** (2020), article 106209](https://doi.org/10.1016/j.jpaa.2019.106209) (not read; unverified).
 - Tirado Hernández, same work, [Seville manuscript](https://idus.us.es/server/api/core/bitstreams/1929b720-6b22-46a7-83cf-c32076d10eba/content), Definition 1.5, p. 3, and proof of Lemma 2.1, p. 12, for preservation of the ideal and the explicit order bound.
 - L. Narváez Macarro, [*Hasse–Schmidt derivations versus classical derivations*](https://arxiv.org/pdf/1810.08075v2), *A Panorama of Singularities*, Contemporary Mathematics **742** (2020), 157–179. Locations in arXiv:1810.08075v2 (7 January 2020): §1.2.14, p. 9, and Proposition 3.1.2, p. 18, for the coefficient formula and derivation over a general base.
