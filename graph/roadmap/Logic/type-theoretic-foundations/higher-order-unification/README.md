@@ -14,3 +14,7 @@ Unification of simply typed λ-terms up to β-conversion, graded by the order of
 - [Second-order unification with one function variable occurring at most twice is undecidable](second-order-unification-with-one-function.md)
 - [Associative second-order unification with one function variable and no first-order variables is undecidable](associative-second-order-ground-unification-is.md)
 - [The labelled ground-rule family used in rigid reachability](labelled-ground-rule-family-for-rigid-reachability.md)
+- [Recovering a binary word and its tail from an applied encoding](binary-word-and-tail-recovery.md)
+- [Decomposing successive applications of designated variables](decompose-designated-variable-prefix.md)
+- [A term selects a fixed sequence of binary word arguments](fixed-index-sequence-for-word-arguments.md)
+- [Modified Post correspondence reduces to third-order unification](mpcp-reduces-to-third-order-unification.md)
