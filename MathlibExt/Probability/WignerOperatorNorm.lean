@@ -171,6 +171,39 @@ private lemma bilinear_mgf {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     have hval : (j : ℕ) ≤ i := hji.le
     simp [hij, hji, min_eq_right hval, max_eq_left hval, mul_comm, mul_left_comm]
 
+-- Keep the quadratic tail before relaxing it to a bound linear in A. This also applies to
+-- symmetric arrays whose upper-triangular entries include deterministic zeros.
+private lemma real_net_tail {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {X : ℕ → ℕ → Ω → ℝ}
+    (hind : iIndepFun (fun ij : {p : ℕ × ℕ // p.1 ≤ p.2} => X ij.val.1 ij.val.2) P)
+    (hmgf : ∀ i j, i ≤ j → HasSubgaussianMGF (X i j) 1 P) (n : ℕ) {t : ℝ} (ht : 0 ≤ t) :
+    P.real {ω | t < ‖Matrix.toEuclideanCLM (𝕜 := ℝ) ((wignerMatrix X n ω).map Complex.re)‖} ≤
+      ((9 : ℝ) ^ n) ^ 2 * exp (-(t / 2) ^ 2 / 8) := by
+  classical
+  obtain ⟨N, hN, hcover, hcard⟩ := euclidean_ball_net (m := n) (R := 1) (ε := 1 / 4)
+    (by norm_num) (by norm_num)
+  norm_num at hcard
+  let T (ω : Ω) := Matrix.toEuclideanCLM (𝕜 := ℝ) ((wignerMatrix X n ω).map Complex.re)
+  let event (p : Vec n × Vec n) := {ω | t / 2 ≤ ⟪p.1, T ω p.2⟫_ℝ}
+  have hnet : {ω | t < ‖T ω‖} ⊆
+      ⋃ p ∈ N ×ˢ N, event p := by
+    intro ω hω
+    obtain ⟨p, hp, hval⟩ := exists_net_pair N hN hcover (T ω) ht hω
+    exact Set.mem_iUnion₂.mpr ⟨p, hp, hval.le⟩
+  have htail (p) (hp : p ∈ N ×ˢ N) : P.real (event p) ≤ exp (-(t / 2) ^ 2 / 8) := by
+    obtain ⟨ha, hb⟩ := Finset.mem_product.mp hp
+    have h := (bilinear_mgf hind hmgf p.1 p.2 (hN _ ha) (hN _ hb)).measure_ge_le
+      (ε := t / 2) (by positivity)
+    norm_num at h
+    exact h
+  calc
+    _ ≤ P.real (⋃ p ∈ N ×ˢ N, event p) := measureReal_mono hnet (measure_ne_top P _)
+    _ ≤ ∑ p ∈ N ×ˢ N, P.real (event p) := measureReal_biUnion_finset_le _ _
+    _ ≤ ∑ _p ∈ N ×ˢ N, exp (-(t / 2) ^ 2 / 8) := Finset.sum_le_sum htail
+    _ = (N.card : ℝ) ^ 2 * exp (-(t / 2) ^ 2 / 8) := by
+      simp [sq, nsmul_eq_mul]
+    _ ≤ _ := by gcongr
+
 /-- **Upper tail estimate for Wigner ensembles** (Tao, *Topics in Random Matrix Theory*,
 Corollary 2.3.6, real case). There are absolute constants `C, c > 0` such that, if the
 upper-triangular entries `X i j` (`i ≤ j`) of a real symmetric array are independent, have mean
@@ -196,34 +229,15 @@ theorem wigner_opNorm_upper_tail :
       (hmeas i j).aemeasurable hb (hmean i j hij)
     norm_num at h
     exact h
-  obtain ⟨N, hN, hcover, hcard⟩ := euclidean_ball_net (m := n) (R := 1) (ε := 1 / 4)
-    (by norm_num) (by norm_num)
-  norm_num at hcard
   let t := A * √n
   have ht : 0 ≤ t := mul_nonneg (by linarith) (sqrt_nonneg _)
-  let T (ω : Ω) := Matrix.toEuclideanCLM (𝕜 := ℝ) ((wignerMatrix X n ω).map Complex.re)
-  let event (p : Vec n × Vec n) := {ω | t / 2 ≤ ⟪p.1, T ω p.2⟫_ℝ}
-  have hnet : {ω | t < ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (wignerMatrix X n ω)‖} ⊆
-      ⋃ p ∈ N ×ˢ N, event p := by
-    intro ω hω
-    have hreal := complex_norm_le ((wignerMatrix X n ω).map Complex.re)
-    obtain ⟨p, hp, hval⟩ := exists_net_pair N hN hcover (T ω) ht (lt_of_lt_of_le hω hreal)
-    exact Set.mem_iUnion₂.mpr ⟨p, hp, hval.le⟩
-  have htail (p) (hp : p ∈ N ×ˢ N) : P.real (event p) ≤ exp (-(t / 2) ^ 2 / 8) := by
-    obtain ⟨ha, hb⟩ := Finset.mem_product.mp hp
-    have h := (bilinear_mgf hind hmgf p.1 p.2 (hN _ ha) (hN _ hb)).measure_ge_le
-      (ε := t / 2) (by positivity)
-    norm_num at h
-    exact h
   calc
-    _ ≤ P.real (⋃ p ∈ N ×ˢ N, event p) := measureReal_mono hnet (measure_ne_top P _)
-    _ ≤ ∑ p ∈ N ×ˢ N, P.real (event p) := measureReal_biUnion_finset_le _ _
-    _ ≤ ∑ _p ∈ N ×ˢ N, exp (-(t / 2) ^ 2 / 8) := Finset.sum_le_sum htail
-    _ = (N.card : ℝ) ^ 2 * exp (-(t / 2) ^ 2 / 8) := by
-      simp [sq, nsmul_eq_mul]
+    _ ≤ P.real {ω | t < ‖Matrix.toEuclideanCLM (𝕜 := ℝ) ((wignerMatrix X n ω).map Complex.re)‖} :=
+      measureReal_mono fun ω hω => lt_of_lt_of_le hω (complex_norm_le _)
+    _ ≤ ((9 : ℝ) ^ n) ^ 2 * exp (-(t / 2) ^ 2 / 8) := real_net_tail hind hmgf n ht
     _ ≤ (exp 8 ^ n) ^ 2 * exp (-(t / 2) ^ 2 / 8) := by
       gcongr
-      exact hcard.trans (pow_le_pow_left₀ (by norm_num) (by linarith [add_one_le_exp (8 : ℝ)]) n)
+      linarith [add_one_le_exp (8 : ℝ)]
     _ ≤ 128 * exp (-1 * A * n) := by
       rw [← exp_nat_mul, ← exp_nat_mul, ← exp_add]
       apply le_trans (b := exp (-1 * A * n)) _ (by linarith [exp_pos (-1 * A * n)])

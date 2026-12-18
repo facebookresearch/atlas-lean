@@ -187,6 +187,17 @@ theorem downLeft_eq_self (i : α) {𝒜 : Finset (Finset (α ⊕ α))} (h : IsDo
       · have := h _ hins; rw [erase_insert hi] at this; exact absurd this hns
   · intro hs; exact Or.inl ⟨hs, h _ hs⟩
 
+/-- The up-compression `UV.compress {a} ∅` inserts `a` into any finset `x` (if `a ∈ x`, both
+sides are `x`). -/
+private lemma compress_singleton_empty (a : α ⊕ α) (x : Finset (α ⊕ α)) :
+    UV.compress ({a} : Finset (α ⊕ α)) ∅ x = insert a x := by
+  by_cases ha : a ∈ x
+  · rw [UV.compress]; simp [Finset.disjoint_singleton_left, ha]
+  · rw [UV.compress_of_disjoint_of_le]
+    · rw [Finset.sdiff_empty, Finset.union_comm, Finset.insert_eq]
+    · simp [Finset.disjoint_singleton_left, ha]
+    · exact bot_le
+
 theorem upRight_eq_self (i : α) {𝒜 : Finset (Finset (α ⊕ α))} (h : IsUpAtRight i 𝒜) :
     upRight i 𝒜 = 𝒜 := by
   unfold upRight upComp
@@ -195,28 +206,9 @@ theorem upRight_eq_self (i : α) {𝒜 : Finset (Finset (α ⊕ α))} (h : IsUpA
   constructor
   · rintro (⟨hs, _⟩ | ⟨hns, b, hb, hbs⟩)
     · exact hs
-    · by_cases hi : Sum.inr i ∈ b
-      · have : UV.compress ({Sum.inr i} : Finset (α ⊕ α)) ∅ b = b := by
-          rw [UV.compress]; simp [Finset.disjoint_singleton_left, hi]
-        rw [this] at hbs; rw [← hbs] at hns; exact absurd hb hns
-      · have hc : UV.compress ({Sum.inr i} : Finset (α ⊕ α)) ∅ b = insert (Sum.inr i) b := by
-          rw [UV.compress_of_disjoint_of_le]
-          · rw [Finset.sdiff_empty, Finset.sup_eq_union, Finset.union_comm, Finset.insert_eq]
-          · simp [Finset.disjoint_singleton_left, hi]
-          · exact bot_le
-        rw [hc] at hbs; rw [← hbs] at hns; exact absurd (h _ hb) hns
+    · rw [compress_singleton_empty] at hbs; rw [← hbs] at hns; exact absurd (h _ hb) hns
   · intro hs
-    refine Or.inl ⟨hs, ?_⟩
-    by_cases hi : Sum.inr i ∈ s
-    · have : UV.compress ({Sum.inr i} : Finset (α ⊕ α)) ∅ s = s := by
-        rw [UV.compress]; simp [Finset.disjoint_singleton_left, hi]
-      rw [this]; exact hs
-    · have hc : UV.compress ({Sum.inr i} : Finset (α ⊕ α)) ∅ s = insert (Sum.inr i) s := by
-        rw [UV.compress_of_disjoint_of_le]
-        · rw [Finset.sdiff_empty, Finset.sup_eq_union, Finset.union_comm, Finset.insert_eq]
-        · simp [Finset.disjoint_singleton_left, hi]
-        · exact bot_le
-      rw [hc]; exact h _ hs
+    exact Or.inl ⟨hs, by rw [compress_singleton_empty]; exact h _ hs⟩
 
 theorem doubleCompress_eq_self (i : α) {𝒜 : Finset (Finset (α ⊕ α))}
     (hd : IsDownAtLeft i 𝒜) (hu : IsUpAtRight i 𝒜) :

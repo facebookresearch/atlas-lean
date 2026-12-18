@@ -76,7 +76,7 @@ $f(u) = h_K(u)^{1-t}\,h_C(u)^t$ when $p = 0$. The $L_p$ combination of $K$ and $
 $\{x : \langle x, u \rangle \le f(u) \text{ for every unit vector } u\}$, and the conjecture is that
 its volume (Lebesgue measure) is at least $\operatorname{vol}(K)^{1-t}\,\operatorname{vol}(C)^t$.
 Its case $p = 0$ in dimensions $n \ge 1$ is
-[The logarithmic Brunn–Minkowski conjecture](../brunn-minkowski-and-pr-kopa-leindler-inequalitie/logarithmic-brunn-minkowski.md).
+[The logarithmic Brunn–Minkowski conjecture](../logarithmic-brunn-minkowski.md).
 -/
 def statement : Prop :=
   ∀ (n : ℕ) (p : ℝ), p ∈ Ico (0 : ℝ) 1 →

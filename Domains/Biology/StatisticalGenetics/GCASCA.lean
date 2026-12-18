@@ -133,7 +133,7 @@ private theorem hybridValue_apply {F D Ω : Type*} [Fintype F] [DecidableEq F] [
 
 /-- The law of hybrid values is the linear image of the Gaussian random effects. -/
 private theorem map_hybridResponse {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D]
-    [DecidableEq D] [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    [DecidableEq D] [MeasurableSpace Ω] (P : Measure Ω)
     (σF2 σD2 σS2 : NNReal) (γ : Ω → EuclideanSpace ℝ (GeneticEffect F D))
     (hγ : Measurable γ)
     (hγlaw : P.map γ = multivariateGaussian 0 (diagonal (effectVariance σF2 σD2 σS2))) :
@@ -150,7 +150,7 @@ private theorem map_hybridResponse {F D Ω : Type*} [Fintype F] [DecidableEq F] 
 
 /-- Hybrid-value covariance is the zero-residual `phenCov` instance `hybridCovariance`. -/
 private theorem cov_hybridValue {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D]
-    [DecidableEq D] [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    [DecidableEq D] [MeasurableSpace Ω] (P : Measure Ω)
     (σF2 σD2 σS2 : NNReal) (γ : Ω → EuclideanSpace ℝ (GeneticEffect F D))
     (hγ : Measurable γ)
     (hγlaw : P.map γ = multivariateGaussian 0 (diagonal (effectVariance σF2 σD2 σS2)))
@@ -219,7 +219,7 @@ private theorem hybridCovariance_apply {F D : Type*} [Fintype F] [DecidableEq F]
 
 /-- A coordinate of a centred Gaussian vector is a centred real Gaussian. -/
 private theorem map_coord_gaussian {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (V : Ω → EuclideanSpace ℝ ι) (G : Matrix ι ι ℝ)
+    (P : Measure Ω) (V : Ω → EuclideanSpace ℝ ι) (G : Matrix ι ι ℝ)
     (hG : G.PosSemidef) (hV : Measurable V)
     (hlaw : P.map V = multivariateGaussian 0 G) (g : ι) :
     P.map (fun ω => (V ω).ofLp g) = gaussianReal 0 (G g g).toNNReal := by
@@ -236,7 +236,7 @@ private theorem map_coord_gaussian {ι Ω : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- F-parent GCA effects are centred Gaussian with variance `σF2`. -/
 private theorem map_uF {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D] [DecidableEq D]
-    [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (σF2 σD2 σS2 : NNReal)
+    [MeasurableSpace Ω] (P : Measure Ω) (σF2 σD2 σS2 : NNReal)
     (γ : Ω → EuclideanSpace ℝ (GeneticEffect F D)) (hγ : Measurable γ)
     (hγlaw : P.map γ = multivariateGaussian 0 (diagonal (effectVariance σF2 σD2 σS2)))
     (k : F) : P.map (fun ω => (γ ω).ofLp (.inl k)) = gaussianReal 0 σF2 := by
@@ -246,7 +246,7 @@ private theorem map_uF {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D] 
 
 /-- D-parent GCA effects are centred Gaussian with variance `σD2`. -/
 private theorem map_uD {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D] [DecidableEq D]
-    [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (σF2 σD2 σS2 : NNReal)
+    [MeasurableSpace Ω] (P : Measure Ω) (σF2 σD2 σS2 : NNReal)
     (γ : Ω → EuclideanSpace ℝ (GeneticEffect F D)) (hγ : Measurable γ)
     (hγlaw : P.map γ = multivariateGaussian 0 (diagonal (effectVariance σF2 σD2 σS2)))
     (k' : D) : P.map (fun ω => (γ ω).ofLp (.inr (.inl k'))) = gaussianReal 0 σD2 := by
@@ -256,7 +256,7 @@ private theorem map_uD {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D] 
 
 /-- Pair SCA effects are centred Gaussian with variance `σS2`. -/
 private theorem map_s {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D] [DecidableEq D]
-    [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (σF2 σD2 σS2 : NNReal)
+    [MeasurableSpace Ω] (P : Measure Ω) (σF2 σD2 σS2 : NNReal)
     (γ : Ω → EuclideanSpace ℝ (GeneticEffect F D)) (hγ : Measurable γ)
     (hγlaw : P.map γ = multivariateGaussian 0 (diagonal (effectVariance σF2 σD2 σS2)))
     (h : F × D) : P.map (fun ω => (γ ω).ofLp (.inr (.inr h))) = gaussianReal 0 σS2 := by
@@ -266,7 +266,7 @@ private theorem map_s {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D] [
 
 /-- Plot residuals are centred Gaussian with environment-specific variance. -/
 private theorem map_resid {Plot Environment Ω : Type*} [Fintype Plot] [DecidableEq Plot]
-    [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] (σE2 : Environment → NNReal)
+    [MeasurableSpace Ω] (P : Measure Ω) (σE2 : Environment → NNReal)
     (environment : Plot → Environment) (ε : Ω → EuclideanSpace ℝ Plot) (hε : Measurable ε)
     (hεlaw : P.map ε = multivariateGaussian 0 (diagonal (fun i => (σE2 (environment i) : ℝ))))
     (i : Plot) :
@@ -357,7 +357,7 @@ private theorem iIndepFun_diagonal_coords {G Plot Ω : Type*} [Fintype G] [Decid
 
 /-- Coordinates of a Gaussian vector are square-integrable. -/
 private theorem memLp_coord {ι Ω : Type*} [Fintype ι] [DecidableEq ι] [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] (V : Ω → EuclideanSpace ℝ ι) (G : Matrix ι ι ℝ)
+    (P : Measure Ω) (V : Ω → EuclideanSpace ℝ ι) (G : Matrix ι ι ℝ)
     (hV : Measurable V) (hlaw : P.map V = multivariateGaussian 0 G) (g : ι) :
     MemLp (fun ω => (V ω).ofLp g) 2 P := by
   have hVG : HasGaussianLaw V P := by
@@ -395,7 +395,7 @@ private theorem var_hybridValue {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fi
 
 /-- Hybrids sharing only the F parent covary through the F GCA variance. -/
 private theorem cov_shared_F {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D]
-    [DecidableEq D] [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    [DecidableEq D] [MeasurableSpace Ω] (P : Measure Ω)
     (σF2 σD2 σS2 : NNReal) (γ : Ω → EuclideanSpace ℝ (GeneticEffect F D))
     (hγ : Measurable γ)
     (hγlaw : P.map γ = multivariateGaussian 0 (diagonal (effectVariance σF2 σD2 σS2)))
@@ -407,7 +407,7 @@ private theorem cov_shared_F {F D Ω : Type*} [Fintype F] [DecidableEq F] [Finty
 
 /-- Hybrids sharing only the D parent covary through the D GCA variance. -/
 private theorem cov_shared_D {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D]
-    [DecidableEq D] [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    [DecidableEq D] [MeasurableSpace Ω] (P : Measure Ω)
     (σF2 σD2 σS2 : NNReal) (γ : Ω → EuclideanSpace ℝ (GeneticEffect F D))
     (hγ : Measurable γ)
     (hγlaw : P.map γ = multivariateGaussian 0 (diagonal (effectVariance σF2 σD2 σS2)))
@@ -419,7 +419,7 @@ private theorem cov_shared_D {F D Ω : Type*} [Fintype F] [DecidableEq F] [Finty
 
 /-- The variance left after subtracting parental GCA is the SCA variance. -/
 private theorem var_hybridValue_sub {F D Ω : Type*} [Fintype F] [DecidableEq F] [Fintype D]
-    [DecidableEq D] [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    [DecidableEq D] [MeasurableSpace Ω] (P : Measure Ω)
     (σF2 σD2 σS2 : NNReal) (γ : Ω → EuclideanSpace ℝ (GeneticEffect F D))
     (hγ : Measurable γ)
     (hγlaw : P.map γ = multivariateGaussian 0 (diagonal (effectVariance σF2 σD2 σS2)))

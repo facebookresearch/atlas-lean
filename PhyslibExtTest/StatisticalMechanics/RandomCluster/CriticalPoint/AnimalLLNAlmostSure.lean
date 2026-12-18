@@ -15,7 +15,7 @@ public import PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.Animal
 # Tests for `PhyslibExt.StatisticalMechanics.RandomCluster.CriticalPoint.AnimalLLNAlmostSure`
 
 * `animalValue` of the constant environment `ω ≡ 1` at length `3` is `3` (via
-  `prefix_le_animalValue` and `animalValue_le_iff`);
+  `Finset.le_sup'` and `animalValue_le_iff`);
 * `shiftEnv_measurePreserving` for the i.i.d. law `δ₁`;
 * `animalValue_lln_ae` and `integral_animalLimit_eq_gamma` for `ρ = δ₁` (integrable).
 -/
@@ -34,7 +34,9 @@ theorem integrable_dirac_one : Integrable (id : ℝ → ℝ) (Measure.dirac 1) :
 theorem animalValue_one_three : animalValue (fun _ => 1) 3 = 3 := by
   refine le_antisymm (animalValue_le_iff.mpr fun a ha => ?_) ?_
   · simpa using (Nat.cast_le.mpr ha : (a : ℝ) ≤ 3)
-  · simpa using prefix_le_animalValue (ω := fun _ => (1 : ℝ)) 3 (a := 3) le_rfl
+  · have h : (∑ _ ∈ Finset.range 3, (1 : ℝ)) ≤ animalValue (fun _ => 1) 3 :=
+      Finset.le_sup' (fun a => ∑ _ ∈ Finset.range a, (1 : ℝ)) (Finset.mem_range.mpr (by omega))
+    simpa using h
 
 -- The shift preserves the product of `δ₁`.
 example := shiftEnv_measurePreserving (Measure.dirac (1 : ℝ))

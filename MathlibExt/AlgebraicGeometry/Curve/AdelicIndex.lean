@@ -143,9 +143,7 @@ private theorem exists_diagonal_mem_adeleBdd [HasPrincipalDivisors K F] (f : F) 
   · exact ⟨0, by rw [map_zero]; exact (adeleBdd 0).zero_mem⟩
   · obtain ⟨P, hPord, _⟩ := HasPrincipalDivisors.exists_divisor (K := K) f hf
     refine ⟨-P, fun v => ?_⟩
-    rw [diagonalHom_apply,
-      show ((-P : Divisor K F) v) = -v.ord f by rw [Finsupp.neg_apply, hPord v]]
-    exact le_of_eq (by rw [Place.ord, neg_neg, WithZero.exp_log (v.adicValuation_ne_zero hf)])
+    rw [diagonalHom_apply, Finsupp.neg_apply, hPord v, v.adicValuation_eq_exp_neg_ord hf]
 
 theorem diagonal_mem_adeleSpace [HasPrincipalDivisors K F] (f : F) :
     diagonalHom K F f ∈ adeleSpace K F :=
@@ -377,8 +375,7 @@ theorem mulAdele_mem_adeleBdd_sub {f : F} (hf : f ≠ 0) {P : Divisor K F}
     (hα : α ∈ adeleBdd D) : mulAdele K f α ∈ adeleBdd (D - P) := by
   intro v
   rw [mulAdele_apply, Valuation.map_mul, Finsupp.sub_apply, hP v,
-    show v.adicValuation f = WithZero.exp (-v.ord f) by
-      rw [Place.ord, neg_neg, WithZero.exp_log (v.adicValuation_ne_zero hf)]]
+    v.adicValuation_eq_exp_neg_ord hf]
   calc WithZero.exp (-v.ord f) * v.adicValuation (α v)
       ≤ WithZero.exp (-v.ord f) * WithZero.exp (D v) := by gcongr; exact hα v
     _ = WithZero.exp (D v - v.ord f) := by rw [← WithZero.exp_add]; ring_nf

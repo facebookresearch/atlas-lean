@@ -95,7 +95,6 @@ theorem muxTrace_eq_true_of_neg (d1 d2 dor : NNReal) (t : ℝ)
 /-- **Glitch interval.** When `d2 < d1`, the output is false at every
 time in `[d2 + dor, d1 + dor)`. -/
 theorem muxTrace_eq_false_of_mem_glitch (d1 d2 dor : NNReal) (t : ℝ)
-    (h : d2 < d1)
     (ht : t ∈ Set.Ico ((d2 : ℝ) + (dor : ℝ)) ((d1 : ℝ) + (dor : ℝ))) :
     muxTrace d1 d2 dor t = false := by
   rw [Set.mem_Ico] at ht
@@ -130,7 +129,7 @@ theorem exists_muxTrace_eq_false_iff (d1 d2 dor : NNReal) :
   · intro h
     have hlt : (d2 : ℝ) < (d1 : ℝ) := by exact_mod_cast h
     refine ⟨(d2 : ℝ) + (dor : ℝ), ?_⟩
-    apply muxTrace_eq_false_of_mem_glitch _ _ _ _ h
+    apply muxTrace_eq_false_of_mem_glitch _ _ _ _
     rw [Set.mem_Ico]
     constructor
     · linarith

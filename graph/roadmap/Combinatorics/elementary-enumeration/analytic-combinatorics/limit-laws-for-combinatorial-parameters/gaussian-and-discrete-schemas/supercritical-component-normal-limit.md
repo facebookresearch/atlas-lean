@@ -16,7 +16,7 @@ Missing: the analytic inverse at the crossing and the strict positivity of the v
 
 ## Proof depends on
 
-- [Normal convergence from a moving simple pole](meromorphic-parameter-normal-limit.md)
+- [Normal convergence from a moving simple pole](normal-limit-at-a-moving-simple-pole.md)
 - [Location and order of the first poles of a supercritical sequence](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/supercritical-sequence-poles.md)
 
 ## Sources
