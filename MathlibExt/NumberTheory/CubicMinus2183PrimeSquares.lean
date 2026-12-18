@@ -14,7 +14,7 @@ public import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic
 
 /-!
-# The prime ideals over three in the cubic order of discriminant minus 2183
+# The prime ideals over three in $\mathbb Z[\alpha]$ with $\alpha^3=\alpha+9$
 
 ## References
 
@@ -80,9 +80,10 @@ private lemma squared (t : ℤ) (ht : t ^ 3 = t) : P t ^ 2=Ideal.span {z t} := b
     rw [id]
     exact J.sub_mem (J.add_mem (J.mul_mem_right _ h₁) (J.mul_mem_right _ h₂)) h₃
 
-/-- **Three prime ideal squares in the cubic integer ring of discriminant minus 2183.**
-Let $\alpha^3=\alpha+9$ in the monic cubic presentation of $\mathbb Z[\alpha]$.
-For $t=0,1,-1$ the three primes $P_t=(3,\alpha-t)$ have residue field $\mathbb F_3$.
+/-- **Three prime ideal squares over 3 in $\mathbb Z[\alpha]$, $\alpha^3=\alpha+9$.**
+Let $\mathbb Z[\alpha]=\mathbb Z[X]/(X^3-X-9)$, with $\alpha$ the class of $X$.
+For $t=0,1,-1$ the ideals $P_t=(3,\alpha-t)$ are prime, pairwise distinct, and each has a ring
+isomorphism $\mathbb Z[\alpha]/P_t\cong\mathbb F_3$ sending $\alpha$ to $t$.
 Their product is $(3)$, their respective squares are $(\alpha-t)$, and $P_{-1}=(\alpha-2)$.
 
 Source: Keith Conrad, [*Class group calculations*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/classgpex.pdf), Example 3.5, pp. 6–7, especially (3.1). The ideal identities below use the monic presentation, not a new computation of the class number. -/
