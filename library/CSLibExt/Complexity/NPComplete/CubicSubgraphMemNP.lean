@@ -31,8 +31,8 @@ GRAPH COLORING accepts `(n, E, n)` exactly when `(n, E)` is well formed
 `(z, y₁, y₂, y₃)`: a vertex `z` of the subgraph and its three neighbours. The check `check i C` asks
 that the list `C` of stars is nonempty; that the three neighbours of each star are distinct, each
 joined to the centre by an edge of `E` and each the centre of a star that lists the centre; and that
-two stars with the same centre list the same neighbours. Vertices are only compared, never
-enumerated, so the certificate stays short when `n` is large.
+two stars with the same centre list the same neighbours in the same order. Vertices are only
+compared, never enumerated, so the certificate stays short when `n` is large.
 
 * `check_sound`, `check_complete`: on a well-formed instance, a passing list of stars gives a
   nonempty subgraph in which every vertex has degree `0` or `3`, two vertices being adjacent when a
@@ -94,7 +94,8 @@ private def sameNbrs (s t : CubicStar) : Bool :=
     decide (s.2.1 = t.2.1) && decide (s.2.2.1 = t.2.2.1) && decide (s.2.2.2 = t.2.2.2)
 
 /-- The check of a list `C` of stars against a decoded instance `(n, E)`: `C` is nonempty, each
-star passes `starOk`, and two stars with the same centre list the same neighbours. -/
+star passes `starOk`, and two stars with the same centre list the same neighbours in the same
+order. -/
 private def check (i : CubicSubgraphInstance) (C : List CubicStar) : Bool :=
   !C.isEmpty && C.all (starOk i.2 C) && C.all fun s => C.all (sameNbrs s)
 
@@ -535,9 +536,9 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
 
 /-! ### Well-formedness through GRAPH COLORING -/
 
--- This glue, the transducer `toGraphColoring` and the lemma `graphColoringDec_toGraphColoring`,
--- appears in the same form in sibling membership proofs that check a list of edges with GRAPH
--- COLORING's certificate check; it can be folded into one shared lemma.
+-- The same glue, the transducer `toGraphColoring` and the lemma
+-- `graphColoringDec_toGraphColoring`, can serve sibling membership proofs that check a list of
+-- edges with GRAPH COLORING's certificate check; it can be folded into one shared lemma.
 
 /-- The GRAPH COLORING instance `(n, E, n)` of an instance `(n, E)`, on raw bit strings: the
 vertex count is copied as the bound on the number of colors. -/
@@ -570,8 +571,8 @@ private theorem graphColoringDec_toGraphColoring {x : List Bool} {n : ℕ} {E : 
 /-! ### The verifier -/
 
 /-- **The verifier.** The certificate is `delimit w₁ ++ w₂`: `w₁` is a GRAPH COLORING certificate
-for `(n, E, n)`, which makes the instance well formed, and `w₂` decodes as a list of stars that
-passes the check. -/
+for `(n, E, n)`, whose passing check shows that the instance is well formed, and `w₂` decodes as a
+list of stars that passes the check. -/
 private def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := CubicSubgraphInstance) q.1).isSome &&
     (bitDecode (α := List CubicStar) (afterFrame q.2)).isSome &&
