@@ -12,4 +12,4 @@ $e > 2.7182818283$.
 
 ## Sources
 
-- É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, arXiv:1105.1230v1, <https://arxiv.org/abs/1105.1230v1>, §6.10.1, p. 25 ("l'estimation $g \le 2 \max(1, \log g!)$ [...] Nous pouvons ainsi remplacer la constante numérique $23$ par $50$").
+- É. Gaudron and G. Rémond, *Théorème des périodes et degrés minimaux d'isogénies*, arXiv:1105.1230v1, <https://arxiv.org/abs/1105.1230v1>, §6.10.1, p. 25, where Théorème 1.2 is deduced from Corollaire 4.6 and the first estimate, and the constant $23$ is replaced by $50$.
