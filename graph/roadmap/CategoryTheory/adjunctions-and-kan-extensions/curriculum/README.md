@@ -43,7 +43,7 @@ Examples to work: abelian groups inside groups (abelianization), sheaves inside 
 
 Given adjunctions $F \dashv G$ and $F' \dashv G'$ and functors $H, K$ between their domains and codomains, natural transformations $F' H \Rightarrow K F$ correspond bijectively to natural transformations $H G \Rightarrow G' K$ ([CategoryTheory.mateEquiv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Adjunction/Mates.lean#L84 "CategoryTheory.mateEquiv")). When $H$ and $K$ are identities this is the conjugation bijection [CategoryTheory.conjugateEquiv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Adjunction/Mates.lean#L271 "CategoryTheory.conjugateEquiv"), which restricts to isomorphisms ([CategoryTheory.conjugateIsoEquiv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Adjunction/Mates.lean#L412 "CategoryTheory.conjugateIsoEquiv")). Mates are the standard tool for Beck–Chevalley conditions and for exact squares (Unit 8).
 
-Further developments in this wiki: [Adjunction Product Mate](../../not-yet-classified/adjunction-product-mate/README.md), [Canonical Adjunction Base Change](../../not-yet-classified/canonical-adjunction-base-change/README.md) and [Triple Composition](../../not-yet-classified/triple-composition/README.md).
+Further developments in this wiki: [Adjunction Product Mate](../adjunction-product-mate/README.md), [Canonical Adjunction Base Change](../canonical-adjunction-base-change/README.md) and [Triple Composition](../triple-composition/README.md).
 
 ### 5. Adjoints and limits
 
@@ -97,7 +97,7 @@ For the next three items, fix a universe $U$. Assume $\mathsf{C}$ is $U$-small (
 
 Source: Leinster, Section 6.2, Theorem 6.2.17; Kelly, Sections 4.4 (where $[\mathsf{A}^{\mathrm{op}}, \mathcal{V}]$ is the free cocompletion) and 5.1–5.4.
 
-Further development in this wiki: [Dense Reflective Presentation](../../not-yet-classified/dense-reflective-presentation/README.md) (a dense presentation of a reflective subcategory of presheaves).
+Further development in this wiki: [Dense Reflective Presentation](../../accessible-and-presentable-categories/dense-reflective-presentation/README.md) (a dense presentation of a reflective subcategory of presheaves).
 
 ### 11. Profunctors and flat functors (elective)
 

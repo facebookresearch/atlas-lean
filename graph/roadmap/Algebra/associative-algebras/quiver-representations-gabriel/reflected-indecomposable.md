@@ -6,7 +6,7 @@ Let $V$ be a finite-dimensional indecomposable representation of a finite quiver
 
 - [Finite Quiver](../../../AlgebraicGeometry/not-yet-classified/quiver-git/finite-quiver.md)
 - [Representations of a finite quiver](representation.md)
-- [Representations](../../../CategoryTheory/not-yet-classified/derived-quiver-stability/representations.md)
+- [Representations](../../../CategoryTheory/triangulated-categories/derived-quiver-stability/representations.md)
 - [Indecomposable quiver representations](indecomposable.md)
 - [Reflection at a sink](sink-reflection.md)
 - [Reflection at a source](source-reflection.md)
