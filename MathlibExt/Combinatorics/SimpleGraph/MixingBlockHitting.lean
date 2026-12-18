@@ -51,8 +51,9 @@ set, entry $(y,x)$ is the fraction of outgoing labels at $x$ that lead to $y$. C
 to one; the additional row-sum condition in the results below is in-degree regularity.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Lemma 2.51, p. 37; the book multiplies a probability row by the walk matrix; here
-probability columns use destination-first entries counting uniform outgoing labels. -/
+§2.4.2, p. 36, the random-walk matrix; the book multiplies a probability row by the walk
+matrix; here probability columns use destination-first entries counting uniform outgoing
+labels. -/
 noncomputable def transition (s : V → D → V) : Matrix V V ℝ := of fun y x ↦
   ((univ.filter fun d ↦ s x d = y).card : ℝ) / Fintype.card D
 
@@ -153,8 +154,9 @@ uniform string of $t$ labels from any fixed start ends at each specified vertex 
 at least $1/N-\lambda^t$. The vertex and label sets are finite and nonempty.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.4.2, Corollary 2.52, p. 38; the proof obtains endpoint mass ≥1/(2N) at block length ln(2N)/γ;
-the all-times inequality ≥1/N−λᵗ is derived here. -/
+§2.4.2, p. 38, the paragraph after Lemma 2.51: every entry of πMᵗ has mass at least
+1/N − (1 − γ(G))ᵗ, stated there for t ≥ ln(N/ε)/γ(G); here for every t and any contraction
+bound λ ≥ 0 in place of λ(G). -/
 theorem endpoint_lower (s : V → D → V) (reg : ∀ y, ∑ x, transition s y x = 1) {lam : ℝ}
     (hl : 0 ≤ lam) (hs : IsSpectralBound (transition s) lam) (t : ℕ) (x j : V) :
     (Fintype.card V : ℝ)⁻¹ - lam ^ t ≤ endMass s t x j := by
