@@ -34,11 +34,11 @@ orbit from `[0, 1]` is nonincreasing and tends to `0` (`haploid_mutation_selecti
 
 **Recessive mutants.** In a diploid population in Hardy–Weinberg proportions with viabilities
 `1, 1, 1 - s` for `AA, Aa, aa`, the next generation has `p' = p (1 - u) / (1 - s (1 - p)²)`
-(`recessiveStep`). In terms of the mutant frequency `q = 1 - p` this is the diploid
-selection–mutation map `MutationSelectionBalance.diploidStep` with heterozygote cost `0` and
-homozygote cost `s`. For `0 < u < s` the interior equilibrium has mutant frequency `√(u / s)` and
-mean fitness `1 - u`; for `u ≥ s` the only fixed point in `[0, 1]` is `p = 0`
-(`recessive_mutation_selection_balance`).
+(`recessiveStep`). In terms of the mutant frequency `q = 1 - p`, and where the mean fitness is
+positive, this is the diploid selection–mutation map `MutationSelectionBalance.diploidStep` with
+heterozygote cost `0` and homozygote cost `s`. For `0 < u < s` the interior equilibrium has mutant
+frequency `√(u / s)` and mean fitness `1 - u`; for `u ≥ s` the only fixed point in `[0, 1]` is
+`p = 0` (`recessive_mutation_selection_balance`).
 
 Both maps are defined for all real arguments, with `x / 0 = 0`. The state `s = 1`, `p = 0`, in
 which every individual has fitness `0`, makes the mean fitness vanish; the theorems evaluate the
@@ -89,10 +89,10 @@ namespace Domains.Biology.PopulationGenetics.MutationSelectionEquilibria
 
 $$f_{s,u}(p) = \frac{p\,(1 - u)}{1 - (1 - p)\,s},$$
 
-with $x/0$ read as $0$. In a haploid population with discrete generations, where the wild-type
-allele $A$ has fitness $1$ and the mutant allele $a$ has fitness $1 - s$, selection followed by
-mutation of each $A$ gene to $a$ with probability $u$, with no back mutation, takes the frequency
-$p$ of $A$ to $f_{s,u}(p)$ whenever the mean fitness $1 - (1 - p)s$ is positive.
+with $x/0$ read as $0$. In an infinite haploid population with discrete generations, where the
+wild-type allele $A$ has fitness $1$ and the mutant allele $a$ has fitness $1 - s$, selection
+followed by mutation of each $A$ gene to $a$ with probability $u$, with no back mutation, takes the
+frequency $p$ of $A$ to $f_{s,u}(p)$ whenever the mean fitness $1 - (1 - p)s$ is positive.
 
 Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (§III.4, eqs. (III-13)–(III-15),
 p. 146)][felsenstein2019teg], which derives the recursion for the frequency $p$ of $A$, fitnesses
@@ -187,12 +187,11 @@ private theorem sign_haploidStep_sub_self (hs₀ : 0 < s) (hs₁ : s ≤ 1) {p :
   rw [h, sign_mul, sign_pos (div_pos (mul_pos hp hs₀) hw), one_mul]
 
 -- From `p₀ ∈ (0, 1 - u / s]` the orbit increases to `1 - u / s`.
-private theorem haploid_orbit_up (hs₀ : 0 < s) (hs₁ : s ≤ 1) (hu₀ : 0 < u) (hu₁ : u < 1)
-    {p₀ : ℝ} (hp₀ : 0 < p₀) (hpe : p₀ ≤ 1 - u / s) :
+private theorem haploid_orbit_up (hs₀ : 0 < s) (hs₁ : s ≤ 1) (hu₁ : u < 1) {p₀ : ℝ}
+    (hp₀ : 0 < p₀) (hpe : p₀ ≤ 1 - u / s) :
     Monotone (fun t => (haploidStep s u)^[t] p₀) ∧
       Tendsto (fun t => (haploidStep s u)^[t] p₀) atTop (𝓝 (1 - u / s)) := by
   set pe := 1 - u / s with hpe_def
-  have hpe1 : pe ≤ 1 := by have := div_pos hu₀ hs₀; linarith
   have hwpe : 0 < 1 - (1 - pe) * s := haploid_meanFitness_pos hs₀ hs₁ (hp₀.trans_le hpe)
   have hfix : haploidStep s u pe = pe := (haploidStep_eq_self_iff hs₀ hwpe.ne').2 (Or.inr rfl)
   have hmaps : MapsTo (haploidStep s u) (Icc p₀ pe) (Icc p₀ pe) := by
@@ -227,7 +226,6 @@ private theorem haploid_orbit_up (hs₀ : 0 < s) (hs₁ : s ≤ 1) (hu₀ : 0 < 
   have hlim := tendsto_atTop_ciSup hmono hbdd
   set L := ⨆ t, (haploidStep s u)^[t] p₀ with hL
   have hL0 : p₀ ≤ L := by simpa using le_ciSup hbdd 0
-  have hL1 : L ≤ pe := ciSup_le fun t => (horb t).2
   have hwL : 0 < 1 - (1 - L) * s := haploid_meanFitness_pos hs₀ hs₁ (hp₀.trans_le hL0)
   have hLfix : haploidStep s u L = L :=
     isFixedPt_of_tendsto_iterate hlim (continuousAt_haploidStep hwL.ne')
@@ -334,10 +332,10 @@ private theorem haploid_orbit_zero (hs₀ : 0 < s) (hs₁ : s < 1) (hu₁ : u < 
 end Haploid
 
 /-- **Haploid mutation–selection balance: equilibria and monotone convergence.** Let
-$0 < s \le 1$ and $0 < u < 1$. In a haploid population with discrete generations, let the
-wild-type allele $A$ have fitness $1$ and the mutant allele $a$ fitness $1 - s$; each generation
-selection acts and then each $A$ gene mutates to $a$ with probability $u$, with no back mutation.
-If $p$ is the frequency of $A$, the next generation has
+$0 < s \le 1$ and $0 < u < 1$. In an infinite haploid population with discrete generations, let
+the wild-type allele $A$ have fitness $1$ and the mutant allele $a$ fitness $1 - s$; each
+generation selection acts and then each $A$ gene mutates to $a$ with probability $u$, with no back
+mutation. If $p$ is the frequency of $A$, the next generation has
 
 $$f(p) = \frac{p\,(1 - u)}{1 - (1 - p)\,s},$$
 
@@ -364,9 +362,11 @@ whose denominator $1 - (1 - p)s$ is the mean fitness; $f^t$ is the $t$-th iterat
 Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (§III.4, eqs. (III-15)–(III-18),
 pp. 146–148; §III.7, eqs. (III-28)–(III-29), p. 156)][felsenstein2019teg], which derives the
 recursion, the equilibria $p = 0$ and $1 - p = u/s$, and the mean fitness $1 - u$ at the second,
-and remarks on p. 148 that for $s < u$ the mutant allele goes to fixation, the equilibrium that
-matters then being $p = 0$. The positivity and invariance statements, the case $s = 1$, the
-monotonicity of $f$ and of its orbits, and the convergence are derived here. -/
+that is, a load of $u$, and remarks on p. 148 that for $s < u$ the mutant allele goes to fixation,
+the equilibrium that matters then being $p = 0$. The positivity and invariance statements, the
+case $s = 1$, the monotonicity of $f$, the facts that $p_e$ lies in $(0, 1)$ when $u < s$ and
+that $s < 1$ when $u \ge s$, the sign of $f(p) - p$, the monotonicity of the orbits and the
+convergence are derived here. -/
 theorem haploid_mutation_selection_balance {s u : ℝ} (hs₀ : 0 < s) (hs₁ : s ≤ 1) (hu₀ : 0 < u)
     (hu₁ : u < 1) :
     (∀ p ∈ Icc (0 : ℝ) 1, 0 < 1 - (1 - p) * s ↔ s < 1 ∨ 0 < p) ∧
@@ -435,10 +435,10 @@ theorem haploid_mutation_selection_balance {s u : ℝ} (hs₀ : 0 < s) (hs₁ : 
           field_simp
           ring
         exact ⟨h1, by linarith⟩
-    · refine ⟨fun h => (haploid_orbit_up hs₀ hs₁ hu₀ hu₁ hp₀.1 h).1,
+    · refine ⟨fun h => (haploid_orbit_up hs₀ hs₁ hu₁ hp₀.1 h).1,
         fun h => (haploid_orbit_down hs₀ hs₁ hu₁ hus h).1, ?_⟩
       rcases le_total p₀ (1 - u / s) with h | h
-      · exact (haploid_orbit_up hs₀ hs₁ hu₀ hu₁ hp₀.1 h).2
+      · exact (haploid_orbit_up hs₀ hs₁ hu₁ hp₀.1 h).2
       · exact (haploid_orbit_down hs₀ hs₁ hu₁ hus h).2
   · have hs : s < 1 := hsu.trans_lt hu₁
     refine ⟨hs, fun p hp => ?_, fun p₀ hp₀ => haploid_orbit_zero hs₀ hs hu₁ hsu hp₀⟩
@@ -544,9 +544,10 @@ whose denominator $1 - s(1 - p)^2$ is the mean fitness of the newborns. Then:
 Source: [J. Felsenstein, *Theoretical Evolutionary Genetics* (§III.6, eqs. (III-21)–(III-24),
 pp. 149–150; §III.7, eqs. (III-30)–(III-31), pp. 156–157)][felsenstein2019teg], which derives the
 recursion, the equilibria $p_e = 0$ and $(1 - p_e)^2 = u/s$, the mutant frequency
-$q_e = \sqrt{u/s}$ at the second and the mean fitness $1 - u$ there, and remarks on p. 150 that for
-$s < u$ the value (III-24) of the equilibrium mutant frequency is greater than $1$. The positivity
-statement, the identification with the diploid map and the statement for $u \ge s$ are derived
+$q_e = \sqrt{u/s}$ at the second and the mean fitness $1 - u$ there, that is, a load of $u$, and
+remarks on p. 150 that for $s < u$ the value (III-24) of the equilibrium mutant frequency is greater
+than $1$. The positivity statement, the identification with the diploid map, the fact that
+$1 - \sqrt{u/s}$ lies in $(0, 1)$ when $u < s$ and the statement for $u \ge s$ are derived
 here. -/
 theorem recessive_mutation_selection_balance {s u : ℝ} (hs₀ : 0 < s) (hs₁ : s ≤ 1)
     (hu₀ : 0 < u) (hu₁ : u < 1) :

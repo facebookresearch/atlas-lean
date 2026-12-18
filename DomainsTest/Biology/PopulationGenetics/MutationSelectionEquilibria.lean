@@ -105,7 +105,9 @@ example : ∀ p ∈ Icc (0 : ℝ) 1, recessiveStep (1 / 4) (1 / 2) p = p ↔ p =
       (by norm_num) (by norm_num)
   exact (h (by norm_num)).2
 
--- At `s = 1`, `p = 0` every newborn is `aa`: the mean fitness vanishes.
-example : 1 - (1 : ℝ) * (1 - 0) ^ 2 = 0 := by norm_num
+-- At `s = 1`, `p = 0` every newborn is `aa`: the mean fitness vanishes, and the formula then
+-- reads `0 / 0`, taken as `0`.
+example (u : ℝ) : 1 - (1 : ℝ) * (1 - 0) ^ 2 = 0 ∧ recessiveStep 1 u 0 = 0 := by
+  norm_num [recessiveStep]
 
 end DomainsTest.Biology.PopulationGenetics.MutationSelectionEquilibria
