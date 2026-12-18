@@ -10,10 +10,13 @@ Both shifts use $c_\ell$, even in the identity for $A_{\ell+1}$. These equalitie
 
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Absolutely continuous function on an interval](../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-on-an-interval/absolutely-continuous-on-interval.md)
-- [First-order Coulomb factor and its adjoint](first-order-coulomb-factor-and-its-adjoint.md)
+- [Maximal first-order radial Coulomb factor](maximal-radial-coulomb-factor.md)
+- [Closedness and density of the maximal Coulomb factor](closedness-of-the-radial-factor.md)
+- [Endpoint criterion for the adjoint of the Coulomb factor](endpoint-criterion-for-the-coulomb-adjoint.md)
 
 ## Proof depends on
 
+- [Kernel of the maximal radial Coulomb factor](kernel-of-the-radial-coulomb-factor.md)
 - [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md): on smooth compactly supported tests the products have potentials $w_\ell^2+w_\ell'$ and $w_\ell^2-w_\ell'$, respectively. Only the inverse-square coefficient changes after subtracting $c_\ell^2$.
 - [Polar decomposition of a closed densely defined operator](../../../Analysis/operator-theory/spectral-theory/polar-decomposition-of-closed-operators.md): apply the closed-operator result to $Q_\ell$ and to its adjoint to obtain self-adjoint nonnegative products. This step alone does not identify which radial boundary condition their domains select.
 
