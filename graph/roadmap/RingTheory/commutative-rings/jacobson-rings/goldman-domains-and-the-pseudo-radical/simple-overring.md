@@ -20,10 +20,11 @@ Let $D$ be a commutative integral domain with fraction field $K$. If the Jacobso
 - [Extension and contraction of ideals along a ring homomorphism](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md)
 - [Intersecting ideals that avoid finitely many regular elements](avoidance.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md)
+- [A nonzero ideal of an overring meets the original domain nontrivially](nonzero-contraction-from-an-overring.md), for the intersection of the chosen maximal ideals of the overring.
 
 ## Expansion
 
-The proof needs extension of maximal ideals avoiding a denominator to the corresponding principal localization, and the fact that a nonzero ideal of an overring inside the fraction field meets the original domain nontrivially.
+The proof still needs extension of maximal ideals avoiding a denominator to the corresponding principal localization.
 
 ## Sources
 
