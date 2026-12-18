@@ -13,14 +13,21 @@ public import Mathlib.Tactic
 namespace InformationTheory
 namespace PairCycle
 
-/-- Requested success rate on a crossing pair: only the closing pair has a surcharge. -/
+/-- **Requested rate on a crossing pair.** For $n, i \in \mathbb{N}$ and $d \in \mathbb{R}$,
+this is $1/2 + d$ when $i + 1 = n$ and $1/2$ otherwise. -/
 @[expose] public noncomputable def goal (n i : ℕ) (d : ℝ) : ℝ := if i+1=n then 1/2+d else 1/2
 
-/-- Valid binary-output postprocessing probabilities, with the final vertex identified with zero. -/
+/-- **Admissible response probabilities.** For $n \in \mathbb{N}$ and
+$x, y : \mathbb{N} \to \mathbb{R}$, this holds when $x_n = x_0$ and $0 \le x_i \le 1$ and
+$0 \le y_i \le 1$ for every $i < n$. -/
 @[expose] public def fits (n : ℕ) (x y : ℕ → ℝ) : Prop := x n=x 0 ∧
   ∀ i < n, 0 ≤ x i ∧ x i ≤ 1 ∧ 0 ≤ y i ∧ y i ≤ 1
 
-/-- Absolute discrepancy after selecting one of the two outputs of a row uniformly. -/
+/-- **Error on a row.** For $n, i \in \mathbb{N}$, $d \in \mathbb{R}$,
+$x, y : \mathbb{N} \to \mathbb{R}$ and a Boolean $b$: the absolute gap between the success rate
+of row $(i, b)$, which picks each of its two outputs with probability $1/2$, and its requested
+rate. For $b$ true this is
+$|(y_i + x_{i+1})/2 - \mathrm{goal}(n, i, d)|$, and for $b$ false $|(x_i + y_i)/2 - 1/2|$. -/
 @[expose] public noncomputable def err (n : ℕ) (d : ℝ) (x y : ℕ → ℝ) (i : ℕ) (b : Bool) : ℝ :=
   if b then |(y i+x (i+1))/2-goal n i d| else |(x i+y i)/2-1/2|
 
