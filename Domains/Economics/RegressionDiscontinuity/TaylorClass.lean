@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.Polynomial.Degree.Defs
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Calculus.Taylor
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
@@ -24,9 +25,9 @@ import MathlibExt.Probability.Distributions.GaussianLinearCombination
 In the sharp regression-discontinuity (RD) model of Armstrong and Kolesár, the running variable
 takes fixed values `x i`, the outcomes are `y i = f (x i) + u i` with independent errors
 `u i ~ 𝓝(0, σ² (x i))` and a known variance function `σ²`, and the parameter of interest is the
-jump `Lf` of the regression function `f` at the cutoff `0`. The function `f` is known to lie in the
-class `𝓕_{RDT,p}(C)` of functions whose pieces on either side of the cutoff have a Taylor remainder
-of order `p` at `0` bounded by `C * |x| ^ p`.
+jump `Lf` of the regression function `f` at the cutoff `0`. The function `f` is known to lie in
+the class `𝓕_{RDT,p}(C)` of functions whose pieces on either side of the cutoff have a Taylor
+remainder of order `p` at `0` bounded by `C * |x| ^ p`.
 
 ## Main definitions
 
@@ -55,6 +56,8 @@ of order `p` at `0` bounded by `C * |x| ^ p`.
 
 ## Implementation notes
 
+* The Taylor polynomial is written as the explicit sum of the source; for `p ≥ 1` it is Mathlib's
+  `taylorWithinEval g (p - 1) X 0` (`sum_range_succ_eq_taylorWithinEval`).
 * A function on `X` is represented by any function `ℝ → ℝ` that agrees with it on `X`; membership
   in `taylorClass p C X` depends only on the values on `X` when `0 ∈ X`
   (`mem_taylorClass_congr`).
@@ -208,7 +211,7 @@ def leastBias {n : ℕ} (x : Fin n → ℝ) (w : ℝ → ℝ) (G : Set (ℝ → 
 /-- **Standard deviation of a linear estimator.** For design points
 $x_1, \dots, x_n \in \mathbb R$, a function $\sigma^2 : \mathbb R \to [0, \infty)$ and a weight
 function $w : \mathbb R \to \mathbb R$, the standard deviation of the linear estimator
-$\hat L = \sum_i w(x_i)\, y_i$ is
+$\hat L = \sum_i w(x_i)\, y_i$ is denoted and defined by
 
 $$
 \mathrm{sd}(\hat L) = \Bigl( \sum_{i=1}^n w(x_i)^2\, \sigma^2(x_i) \Bigr)^{1/2}.
@@ -224,6 +227,14 @@ theorem linearEstimatorSd_sq {n : ℕ} (x : Fin n → ℝ) (σsq : ℝ → ℝ�
     (linearEstimatorSd x σsq w : ℝ) ^ 2 = ∑ i, w (x i) ^ 2 * (σsq (x i) : ℝ) := by
   rw [← NNReal.coe_pow, linearEstimatorSd, NNReal.sq_sqrt, NNReal.coe_sum]
   simp
+
+theorem sum_range_succ_eq_taylorWithinEval (p : ℕ) (g : ℝ → ℝ) (X : Set ℝ) (x : ℝ) :
+    ∑ j ∈ Finset.range (p + 1), iteratedDerivWithin j g X 0 / j.factorial * x ^ j =
+      taylorWithinEval g p X 0 x := by
+  rw [taylor_within_apply]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [sub_zero, smul_eq_mul]
+  ring
 
 theorem mem_taylorClass_congr {p : ℕ} {C : ℝ} {X : Set ℝ} {g g' : ℝ → ℝ} (h : EqOn g g' X)
     (h0 : (0 : ℝ) ∈ X) : g ∈ taylorClass p C X ↔ g' ∈ taylorClass p C X := by
@@ -387,12 +398,12 @@ space $\Omega$ with a measure $P$, independent under $P$ (independence includes 
 with $u_i$ normal with mean $0$ and variance $\sigma^2(x_i)$ under $P$ (the point mass at $0$ when
 $\sigma^2(x_i) = 0$). For functions $f, w : \mathbb R \to \mathbb R$ let $y_i = f(x_i) + u_i$ and
 $\hat L = \sum_{i=1}^n w(x_i)\, y_i$. Then $\hat L$ is normal under $P$ with mean
-$Lf + \mathrm{bias}_f(\hat L)$ and variance $\mathrm{sd}(\hat L)^2$, which does not depend on $f$.
-Here $Lf = f(0) - \lim_{x \uparrow 0} f(x)$ is the jump of $f$ at $0$ (the limit read as $f(0)$
-when $f$ has no limit from the left at $0$),
-$\mathrm{bias}_f(\hat L) = \sum_i w(x_i)\, f(x_i) - Lf$, so that
-$Lf + \mathrm{bias}_f(\hat L) = \sum_i w(x_i)\, f(x_i)$, and
-$\mathrm{sd}(\hat L)^2 = \sum_i w(x_i)^2 \sigma^2(x_i)$.
+$Lf + \mathrm{bias}_f(\hat L) = \sum_i w(x_i)\, f(x_i)$ and variance
+$\mathrm{sd}(\hat L)^2 = \sum_i w(x_i)^2 \sigma^2(x_i)$, which does not depend on $f$. Here
+$Lf = f(0) - \lim_{x \uparrow 0} f(x)$ is the jump of $f$ at $0$ (the limit read as $f(0)$ when $f$
+has no limit from the left at $0$), $\mathrm{bias}_f(\hat L) = \sum_i w(x_i)\, f(x_i) - Lf$ is
+the bias and $\mathrm{sd}(\hat L) = (\sum_i w(x_i)^2 \sigma^2(x_i))^{1/2}$ the standard
+deviation of $\hat L$.
 
 Source: derived here, for the model (1) of [T. B. Armstrong and M. Kolesár, *Optimal inference in
 a class of regression models* (§2, p. 5)][armstrong2017optimalv4], which states that linear
