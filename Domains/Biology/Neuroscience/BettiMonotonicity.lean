@@ -173,7 +173,14 @@ private theorem graph_boundaries_one {V : Type*} [Fintype V] [DecidableEq V]
     omega
   simp [boundaries, hc]
 
-private theorem graph_ranks {V : Type*} [Fintype V] [DecidableEq V]
+/-- For a finite graph complex over `ZMod 2`, the rank of the degree-zero boundaries
+complements the zeroth Betti number to the number of vertices. The rank of the cycle space
+is the first Betti number and complements that same boundary rank to the number of edges.
+
+Sources: M. K. Chung et al., “Exact topological inference of the resting-state brain networks
+in twins”, *Network Neuroscience* 3(3) (2019), § “Betti numbers”, Theorem 1. The chain-rank
+identities here follow from rank–nullity for the graph boundary map. -/
+theorem graph_ranks {V : Type*} [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) :
     betti (graphComplex G) 0 + Module.finrank (ZMod 2) (boundaries (graphComplex G) 0)
         = Fintype.card V ∧
@@ -272,7 +279,9 @@ Source: M. K. Chung, H. Lee, A. DiChristofano, H. Ombao and V. Solo,
 Network Neuroscience 3(3) (2019), 674–694, section “Betti numbers”,
 Theorem 1 and its proof. https://doi.org/10.1162/netn_a_00091 -/
 public theorem euler_characteristic_and_betti_monotonicity {V : Type*}
-    [Fintype V] [DecidableEq V] [Nonempty V] (w : Sym2 V → ℝ)
+    [Fintype V] [DecidableEq V]
+    -- The source assumes at least one vertex; the rank and edge-deletion identities do not need it.
+    [_hV : Nonempty V] (w : Sym2 V → ℝ)
     (hpositive : ∀ e : Sym2 V, ¬e.IsDiag → 0 < w e)
     (hinj : Set.InjOn w {e : Sym2 V | ¬e.IsDiag}) :
     let p := Fintype.card V
