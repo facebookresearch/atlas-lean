@@ -8,10 +8,43 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Ring.Parity
 public import Mathlib.Data.Fin.Tuple.Basic
 public import Mathlib.Data.Set.Defs
+
+/-!
+# The Bellantoni–Cook safe-recursion function algebra
+
+Bellantoni and Cook's class of functions on the natural numbers, read in binary, whose arguments
+are split into normal and safe ones. A function `f(x̃; ỹ)` takes normal arguments `x̃`, written
+before the semicolon, and safe arguments `ỹ`, written after it. The class is the smallest one
+that contains the constant `0`, the projections at every arity, the two successors
+`Sᵢ(; y) = 2y + i`, the predecessor `P(; y) = ⌊y/2⌋` and the conditional `cond(; a, b, c)`, which
+is `b` for even `a` and `c` otherwise, and that is closed under safe composition and safe
+recursion on notation (the source's predicative recursion on notation).
+
+## Main definitions
+
+* `BCFun m n`: the functions with `m` normal and `n` safe arguments.
+* `bcZero`, `bcProj`, `bcSucc`, `bcPred`, `bcCond`: the initial functions.
+* `BellantoniCookClauses C`: the defining clauses, for a class `C` given at every arity.
+* `BellantoniCookAlgebra`: the structure bundling a class with proofs that it satisfies the clauses
+  and lies in every class that satisfies them.
+* `bellantoniCook`: the algebra.
+
+## Implementation notes
+
+`bellantoniCook` is the intersection of all the classes that satisfy the clauses. Each clause
+asks that some function belong to the class, possibly given that some other functions belong to
+it, so the intersection satisfies every clause, and it lies in each of those classes by
+construction. The declarations keep the names they were first stated under, in the namespace
+`Cslib.BellantoniCookWanted`.
+
+## References
+
+* [S. Bellantoni and S. Cook, *A new recursion-theoretic characterization of the polytime
+  functions* (§2, pp. 3–4)][bellantoni1992new]
+-/
 
 @[expose] public section
 
@@ -107,6 +140,18 @@ polytime functions", Comput. Complexity 2 (1992) 97–110, doi:10.1007/BF0120199
 (author-posted copy, §2, Theorems 3.3 and 4.2, Lemma 4.1); A. S. Murawski and C.-H. L. Ong, "On an
 interpretation of safe recursion in light affine logic", Theoret. Comput. Sci. 318 (2004)
 197–223, doi:10.1016/j.tcs.2003.10.017 (§1). -/
-def_wanted bellantoniCook : BellantoniCookAlgebra
+def bellantoniCook : BellantoniCookAlgebra where
+  carrier m n := {f | ∀ C, BellantoniCookClauses C → f ∈ C m n}
+  closed :=
+    ⟨fun _ hC ↦ hC.1,
+      fun m n j _ hC ↦ hC.2.1 m n j,
+      fun i _ hC ↦ hC.2.2.1 i,
+      fun _ hC ↦ hC.2.2.2.1,
+      fun _ hC ↦ hC.2.2.2.2.1,
+      fun hh hgs hts C hC ↦
+        hC.2.2.2.2.2.1 (hh C hC) (fun k ↦ hgs k C hC) (fun j ↦ hts j C hC),
+      fun hg hh hzero hstep C hC ↦
+        hC.2.2.2.2.2.2 (hg C hC) (fun i ↦ hh i C hC) hzero hstep⟩
+  minimal C hC _ _ _ hf := hf C hC
 
 end Cslib.BellantoniCookWanted
