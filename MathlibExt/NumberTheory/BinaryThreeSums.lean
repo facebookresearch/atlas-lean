@@ -21,14 +21,15 @@ import Mathlib.Tactic.Abel
 -/
 
 /-- **Lifts of three pair sums and a total in characteristic two.**
-Let $G$ be a finite abelian group in which $g+g=0$ for all $g$. Given $u,v,w,s\in G$,
+Let $G$ be an abelian group in which $g+g=0$ for all $g$. Given $u,v,w,s\in G$,
 count the ordered quadruples $(x,y,x',y')\in G^4$ satisfying $x+y=u$, $x'+y=v$,
 $x+x'=w$, and $x+y+x'+y'=s$. There are $|G|$ such quadruples when $u+v=w$
-(equivalently $u+v+w=0$) and none otherwise. In the compatible case any value of $y$
+(equivalently $u+v+w=0$) and none otherwise, where $|G|$ is `Nat.card G`, so the count is $0$
+when $G$ is infinite. In the compatible case any value of $y$
 determines a unique lift, independently of the prescribed total.
 
 Source: B. Green, [*Additive Combinatorics*](https://people.maths.ox.ac.uk/greenbj/papers/C3.10-Oxford-2025.pdf), Oxford C3.10 (2025), §6.3, pp. 33–34, for the three pair sums and their zero-sum relation. The full fiber count is derived here. -/
-public theorem binary_three_pair_sums_fiber_card {G : Type*} [AddCommGroup G] [Finite G]
+public theorem binary_three_pair_sums_fiber_card {G : Type*} [AddCommGroup G]
     [DecidableEq G] (h₂ : ∀ g : G, g + g = 0) (u v w s : G) :
     Nat.card {z : (G × G) × (G × G) // z.1.1 + z.1.2 = u ∧ z.2.1 + z.1.2 = v ∧
       z.1.1 + z.2.1 = w ∧ z.1.1 + z.1.2 + z.2.1 + z.2.2 = s} =
