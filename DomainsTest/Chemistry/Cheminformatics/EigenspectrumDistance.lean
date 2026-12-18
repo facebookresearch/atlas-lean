@@ -137,8 +137,9 @@ example : (coulombMatrix (fun _ : Fin 3 => (1 : ℝ))
         WithLp.toLp 2 ![2, 2 * √3, 0]]) =
       [1 / 2 + 2 * (1 ^ 2 / 4), 1 / 2 - 1 ^ 2 / 4, 1 / 2 - 1 ^ 2 / 4] := by
   have h3 : √3 ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  have key : ∀ x y : Fin 3 → ℝ, dist (WithLp.toLp 2 x : EuclideanSpace ℝ (Fin 3)) (WithLp.toLp 2 y) =
-      √((x 0 - y 0) ^ 2 + (x 1 - y 1) ^ 2 + (x 2 - y 2) ^ 2) := by
+  have key : ∀ x y : Fin 3 → ℝ,
+      dist (WithLp.toLp 2 x : EuclideanSpace ℝ (Fin 3)) (WithLp.toLp 2 y) =
+        √((x 0 - y 0) ^ 2 + (x 1 - y 1) ^ 2 + (x 2 - y 2) ^ 2) := by
     intro x y
     rw [EuclideanSpace.dist_eq]
     simp [Fin.sum_univ_three, Real.dist_eq, sq_abs]

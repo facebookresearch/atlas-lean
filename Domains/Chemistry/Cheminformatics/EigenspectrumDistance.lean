@@ -22,10 +22,11 @@ import MathlibExt.Analysis.InnerProductSpace.HoffmanWielandt
 # Eigenspectrum distance between molecules
 
 Rupp, Tkatchenko, Müller and von Lilienfeld compare two molecules through the eigenvalues of their
-Coulomb matrices: each list of eigenvalues is put in order of decreasing absolute value, the
-shorter list is extended by zeros, and the two lists are compared in the Euclidean norm. This file
-defines that distance for real square matrices indexed by any finite types, with a rule for
-eigenvalues of equal absolute value (the larger value first), and proves its basic properties.
+Coulomb matrices: each list of eigenvalues is sorted by decreasing absolute value, the
+shorter list is padded with zeros, and the distance is the Euclidean distance between the two
+lists. This file defines that distance for real square matrices indexed by any finite types, with
+a rule for eigenvalues of equal absolute value (the larger value first), and proves its basic
+properties.
 
 The spectrum of a matrix `M` is the multiset `M.charpoly.roots` of real roots of its
 characteristic polynomial, with multiplicity. For a real symmetric matrix, such as a Coulomb
@@ -38,7 +39,7 @@ real square matrix its elements are the real eigenvalues of `Matrix.toLin' M`
 * `MagnitudeOrder`: decreasing absolute value, ties broken by decreasing value.
 * `magnitudeSortedSpectrum M`: the spectrum of `M` as a list sorted by `MagnitudeOrder`.
 * `eigenspectrumDistance M M'`: the Euclidean distance between the two sorted spectra, each
-  extended by zeros to length `max n n'`.
+  padded with zeros to length `max n n'`.
 
 ## Main results
 
@@ -51,14 +52,17 @@ real square matrix its elements are the real eigenvalues of `Matrix.toLin' M`
 * `eigenspectrumDistance_eq_zero_of_roots_eq`: matrices with the same spectrum are at distance
   zero.
 * `continuousWithinAt_eigenspectrumDistance_of_nodup`,
-  `continuousWithinAt_eigenspectrumDistance_of_posDef`,
-  `continuousAt_eigenspectrumDistance_coulombMatrix`: continuity, within the real symmetric
-  matrices or in the charges and positions, where the absolute values of the eigenvalues are
-  pairwise distinct, and at positive definite matrices.
+  `continuousWithinAt_eigenspectrumDistance_of_posDef`: continuity within the real symmetric
+  matrices where the absolute values of the eigenvalues are pairwise distinct, and at positive
+  definite matrices; `continuousAt_eigenspectrumDistance_coulombMatrix`: continuity in the
+  charges and pairwise distinct positions at every configuration whose Coulomb matrix is of one of
+  these two kinds.
 * `magnitudeSortedSpectrum_crossing`, `not_continuousWithinAt_eigenspectrumDistance_crossing`,
-  `not_continuousAt_eigenspectrumDistance_coulombMatrix`: where two eigenvalues of opposite sign
-  cross in absolute value, two coordinates of the sorted spectrum swap and the distance is not
-  continuous, also as a function of the nuclear positions.
+  `not_continuousAt_eigenspectrumDistance_coulombMatrix`: for one explicit family of $3 \times 3$
+  matrices in which two eigenvalues of opposite sign cross in absolute value, two coordinates of
+  the sorted spectrum swap and the distance is not continuous; the family consists of Coulomb
+  matrices of three equal charges, so the distance is not continuous in the nuclear positions
+  either.
 * `coulombMatrix_equilateral`: weakly coupled equilateral configurations of three equal charges
   have a repeated positive eigenvalue and are points of continuity.
 
@@ -74,7 +78,8 @@ by `MagnitudeOrder`.
 ## References
 
 * [M. Rupp, A. Tkatchenko, K.-R. Müller and O. A. von Lilienfeld, *Fast and Accurate Modeling
-  of Molecular Atomization Energies with Machine Learning*][rupp2011fast]
+  of Molecular Atomization Energies with Machine Learning* (p. 2, the paragraph after
+  Eq. (1))][rupp2011fast]
 -/
 
 @[expose] public section
@@ -89,7 +94,7 @@ $b \le a$.
 
 Source: introduced here, for the eigenvalue order of [M. Rupp, A. Tkatchenko, K.-R. Müller and
 O. A. von Lilienfeld, *Fast and Accurate Modeling of Molecular Atomization Energies with Machine
-Learning* (p. 2, the paragraph after Eq. (1))][rupp2011fast], which is stated there as the order of
+Learning* (p. 2, the paragraph after Eq. (1))][rupp2011fast], which is stated there as sorting by
 decreasing absolute value, with no rule for equal absolute values. -/
 def MagnitudeOrder (a b : ℝ) : Prop := |b| < |a| ∨ |a| = |b| ∧ b ≤ a
 
@@ -126,13 +131,13 @@ variable {ι κ μ ι' κ' : Type*} [Fintype ι] [DecidableEq ι] [Fintype κ] [
 
 /-- **Magnitude-sorted spectrum of a real square matrix.** For a real square matrix $M$ indexed
 by a finite type, the list of the real roots of its characteristic polynomial $\det(X I - M)$,
-each repeated as often as its multiplicity, in order of decreasing absolute value and, among
-roots of equal absolute value, in order of decreasing value.
+each repeated as often as its multiplicity, sorted by decreasing absolute value and, among
+roots of equal absolute value, by decreasing value.
 
 Source: introduced here, for the eigenvalue lists of [M. Rupp, A. Tkatchenko, K.-R. Müller and
 O. A. von Lilienfeld, *Fast and Accurate Modeling of Molecular Atomization Energies with Machine
 Learning* (p. 2, the paragraph after Eq. (1))][rupp2011fast], which are defined there for Coulomb
-matrices, with the eigenvalues in order of decreasing absolute value and no rule for equal absolute
+matrices, with the eigenvalues sorted by decreasing absolute value and no rule for equal absolute
 values. -/
 noncomputable def magnitudeSortedSpectrum (M : Matrix ι ι ℝ) : List ℝ :=
   M.charpoly.roots.sort MagnitudeOrder
@@ -141,8 +146,8 @@ noncomputable def magnitudeSortedSpectrum (M : Matrix ι ι ℝ) : List ℝ :=
 with $n$ and $n'$ elements, let $N = \max(n, n')$, and let
 $\epsilon = (\epsilon_1, \dots, \epsilon_N)$ and $\epsilon' = (\epsilon'_1, \dots, \epsilon'_N)$
 be the lists of the real roots of the characteristic polynomials of $M$ and $M'$, each root
-repeated as often as its multiplicity, in order of decreasing absolute value and, among roots of
-equal absolute value, in order of decreasing value, each list extended by zeros to length $N$.
+repeated as often as its multiplicity, sorted by decreasing absolute value and, among roots of
+equal absolute value, by decreasing value, each list padded with zeros to length $N$.
 Then
 
 $$d(M, M') = \sqrt{\sum_{I = 1}^{N} (\epsilon_I - \epsilon'_I)^2}.$$
@@ -150,8 +155,8 @@ $$d(M, M') = \sqrt{\sum_{I = 1}^{N} (\epsilon_I - \epsilon'_I)^2}.$$
 Source: introduced here, for the distance of [M. Rupp, A. Tkatchenko, K.-R. Müller and O. A. von
 Lilienfeld, *Fast and Accurate Modeling of Molecular Atomization Energies with Machine Learning*
 (p. 2, the paragraph after Eq. (1))][rupp2011fast], which is defined there between the Coulomb
-matrices of two molecules, with their eigenvalues in order of decreasing absolute value, no rule for
-equal absolute values, and the eigenvalue list of the smaller system extended by zeros. -/
+matrices of two molecules, with their eigenvalues sorted by decreasing absolute value, no rule for
+equal absolute values, and the shorter eigenvalue list padded with zeros. -/
 noncomputable def eigenspectrumDistance (M : Matrix ι ι ℝ) (M' : Matrix κ κ ℝ) : ℝ :=
   √(∑ I ∈ Finset.range (max (Fintype.card ι) (Fintype.card κ)),
     ((magnitudeSortedSpectrum M).getD I 0 - (magnitudeSortedSpectrum M').getD I 0) ^ 2)
@@ -169,7 +174,10 @@ theorem pairwise_magnitudeSortedSpectrum (M : Matrix ι ι ℝ) :
 finite type and a list $\ell = (\ell_1, \dots, \ell_k)$ of real numbers, $\ell$ is the
 magnitude-sorted spectrum of $M$ if and only if $\ell$ lists the real roots of the characteristic
 polynomial of $M$, each as often as its multiplicity, and for all $i < j$ either
-$|\ell_j| < |\ell_i|$, or $|\ell_i| = |\ell_j|$ and $\ell_j \le \ell_i$.
+$|\ell_j| < |\ell_i|$, or $|\ell_i| = |\ell_j|$ and $\ell_j \le \ell_i$. Here the magnitude-sorted
+spectrum of a real square matrix is the list of the real roots of its characteristic polynomial,
+each repeated as often as its multiplicity, sorted by decreasing absolute value, ties broken by
+decreasing value.
 
 Source: derived here. -/
 theorem eq_magnitudeSortedSpectrum_iff {M : Matrix ι ι ℝ} {l : List ℝ} :
@@ -197,7 +205,7 @@ theorem length_magnitudeSortedSpectrum {M : Matrix ι ι ℝ} (hM : M.IsSymm) :
 $\iota$ and a real number $x$, $x$ occurs in the magnitude-sorted spectrum of $M$ if and only if $x$
 is an eigenvalue of the linear map $v \mapsto M v$ of $\mathbb{R}^\iota$. Here the magnitude-sorted
 spectrum of a real square matrix is the list of the real roots of its characteristic polynomial,
-each repeated as often as its multiplicity, in order of decreasing absolute value, ties broken by
+each repeated as often as its multiplicity, sorted by decreasing absolute value, ties broken by
 decreasing value.
 
 Source: derived here. -/
@@ -208,11 +216,12 @@ theorem mem_magnitudeSortedSpectrum_iff {M : Matrix ι ι ℝ} {x : ℝ} :
 
 /-- **The sorted spectrum of a real symmetric matrix.** Let $M$ be a real symmetric matrix indexed
 by a finite type $\iota$ with $n$ elements, and let $(\lambda_i)_{i \in \iota}$ be the eigenvalues
-of the orthonormal basis of eigenvectors of $M$ given by the spectral theorem. Then the
-magnitude-sorted spectrum of $M$ has exactly $n$ entries, and every real number occurs in it as
-often as it occurs among the $\lambda_i$. Here the magnitude-sorted spectrum of a real square matrix
-is the list of the real roots of its characteristic polynomial, each repeated as often as its
-multiplicity, in order of decreasing absolute value, ties broken by decreasing value.
+of $M$ attached to the orthonormal eigenbasis $(v_i)_{i \in \iota}$ that the spectral theorem gives,
+so that $M v_i = \lambda_i v_i$. Then the magnitude-sorted spectrum of $M$ has exactly $n$ entries,
+and every real number occurs in it as often as it occurs among the $\lambda_i$. Here the
+magnitude-sorted spectrum of a real square matrix is the list of the real roots of its
+characteristic polynomial, each repeated as often as its multiplicity, sorted by decreasing absolute
+value, ties broken by decreasing value.
 
 Source: derived here. -/
 theorem magnitudeSortedSpectrum_of_isSymm {M : Matrix ι ι ℝ} (hM : M.IsSymm) :
@@ -276,9 +285,9 @@ theorem eigenspectrumDistance_triangle (M : Matrix ι ι ℝ) (M' : Matrix κ κ
 indexed by finite types, $d(M, M') \ge 0$, $d(M, M) = 0$, $d(M, M') = d(M', M)$ and
 $d(M, M'') \le d(M, M') + d(M', M'')$. Here the magnitude-sorted spectrum of a real square matrix is
 the list of the real roots of its characteristic polynomial, each repeated as often as its
-multiplicity, in order of decreasing absolute value, ties broken by decreasing value, and $d(A, B)$
-is the eigenspectrum distance of real square matrices $A$ and $B$, the Euclidean distance between
-their magnitude-sorted spectra, each extended by zeros to the larger of the two sizes.
+multiplicity, sorted by decreasing absolute value, ties broken by decreasing value, and $d(A, B)$ is
+the eigenspectrum distance of real square matrices $A$ and $B$, the Euclidean distance between their
+magnitude-sorted spectra, each padded with zeros to the larger of the two sizes.
 
 Source: derived here. -/
 theorem eigenspectrumDistance_pseudometric (M : Matrix ι ι ℝ) (M' : Matrix κ κ ℝ)
@@ -300,10 +309,10 @@ $\iota$ and $\kappa$, and bijections $e : \iota' \to \iota$ and $e' : \kappa' \t
 finite types, the relabelled matrices $\tilde M = (M_{e(i) e(j)})_{i, j \in \iota'}$ and
 $\tilde M' = (M'_{e'(k) e'(l)})_{k, l \in \kappa'}$ satisfy $d(\tilde M, \tilde M') = d(M, M')$.
 Here the magnitude-sorted spectrum of a real square matrix is the list of the real roots of its
-characteristic polynomial, each repeated as often as its multiplicity, in order of decreasing
-absolute value, ties broken by decreasing value, and $d(A, B)$ is the eigenspectrum distance of real
-square matrices $A$ and $B$, the Euclidean distance between their magnitude-sorted spectra, each
-extended by zeros to the larger of the two sizes.
+characteristic polynomial, each repeated as often as its multiplicity, sorted by decreasing absolute
+value, ties broken by decreasing value, and $d(A, B)$ is the eigenspectrum distance of real square
+matrices $A$ and $B$, the Euclidean distance between their magnitude-sorted spectra, each padded
+with zeros to the larger of the two sizes.
 
 Source: derived here. -/
 theorem eigenspectrumDistance_submatrix (M : Matrix ι ι ℝ) (M' : Matrix κ κ ℝ) (e : ι' ≃ ι)
@@ -317,10 +326,10 @@ theorem eigenspectrumDistance_submatrix (M : Matrix ι ι ℝ) (M' : Matrix κ �
 matrices $M$ and $M'$, indexed by finite types, have the same real roots with the same
 multiplicities, then $d(M, M') = 0$, whether or not $M = M'$. Here the magnitude-sorted spectrum of
 a real square matrix is the list of the real roots of its characteristic polynomial, each repeated
-as often as its multiplicity, in order of decreasing absolute value, ties broken by decreasing
-value, and $d(A, B)$ is the eigenspectrum distance of real square matrices $A$ and $B$, the
-Euclidean distance between their magnitude-sorted spectra, each extended by zeros to the larger of
-the two sizes.
+as often as its multiplicity, sorted by decreasing absolute value, ties broken by decreasing value,
+and $d(A, B)$ is the eigenspectrum distance of real square matrices $A$ and $B$, the Euclidean
+distance between their magnitude-sorted spectra, each padded with zeros to the larger of the two
+sizes.
 
 Source: derived here. -/
 theorem eigenspectrumDistance_eq_zero_of_roots_eq {M : Matrix ι ι ℝ} {M' : Matrix κ κ ℝ}
@@ -460,15 +469,15 @@ absolute values. Then for every real square matrix $M'$ indexed by a finite type
 $A \mapsto d(A, M')$ on real $n \times n$ matrices is continuous at $M$ within the set of real
 symmetric $n \times n$ matrices. Here the magnitude-sorted spectrum of a real square matrix is the
 list of the real roots of its characteristic polynomial, each repeated as often as its multiplicity,
-in order of decreasing absolute value, ties broken by decreasing value, and $d(A, B)$ is the
+sorted by decreasing absolute value, ties broken by decreasing value, and $d(A, B)$ is the
 eigenspectrum distance of real square matrices $A$ and $B$, the Euclidean distance between their
-magnitude-sorted spectra, each extended by zeros to the larger of the two sizes.
+magnitude-sorted spectra, each padded with zeros to the larger of the two sizes.
 
 Source: [M. Rupp, A. Tkatchenko, K.-R. Müller and O. A. von Lilienfeld, *Fast and Accurate Modeling
 of Molecular Atomization Energies with Machine Learning* (p. 2, criterion (iv) in the paragraph
-after Eq. (1))][rupp2011fast] states that the distance is continuous with respect to small
-variations in interatomic distances or nuclear charges, without a condition on the eigenvalues; the
-statement above is derived here. -/
+after Eq. (1))][rupp2011fast] observes that its distance varies continuously when the nuclear
+charges or the distances between the atoms change slightly, without a condition on the eigenvalues;
+the statement above is derived here. -/
 theorem continuousWithinAt_eigenspectrumDistance_of_nodup {M : Matrix (Fin n) (Fin n) ℝ}
     (hM : M.IsSymm) (hgap : (M.charpoly.roots.map (|·|)).Nodup) (M' : Matrix κ κ ℝ) :
     ContinuousWithinAt (fun A => eigenspectrumDistance A M') {A | A.IsSymm} M := by
@@ -499,10 +508,10 @@ multiplicity, in non-increasing order, and for every real square matrix $M'$ ind
 type, the function $A \mapsto d(A, M')$ on real $n \times n$ matrices is continuous at $M$ within
 the set of real symmetric $n \times n$ matrices, whether or not $M$ has repeated eigenvalues. Here
 the magnitude-sorted spectrum of a real square matrix is the list of the real roots of its
-characteristic polynomial, each repeated as often as its multiplicity, in order of decreasing
-absolute value, ties broken by decreasing value, and $d(A, B)$ is the eigenspectrum distance of real
-square matrices $A$ and $B$, the Euclidean distance between their magnitude-sorted spectra, each
-extended by zeros to the larger of the two sizes.
+characteristic polynomial, each repeated as often as its multiplicity, sorted by decreasing absolute
+value, ties broken by decreasing value, and $d(A, B)$ is the eigenspectrum distance of real square
+matrices $A$ and $B$, the Euclidean distance between their magnitude-sorted spectra, each padded
+with zeros to the larger of the two sizes.
 
 Source: derived here. -/
 theorem continuousWithinAt_eigenspectrumDistance_of_posDef {M : Matrix (Fin n) (Fin n) ℝ}
@@ -586,7 +595,7 @@ spectrum of $M_{a/\sqrt 2}$ is $(3a, a/2, -a/2)$; for $0 \le b < a/\sqrt 2$ that
 $(\lambda_+(b), \lambda_-(b), -a/2)$, and for $a/\sqrt 2 < b < 3a/2$ it is
 $(\lambda_+(b), -a/2, \lambda_-(b))$. Here the magnitude-sorted spectrum of a real square matrix is
 the list of the real roots of its characteristic polynomial, each repeated as often as its
-multiplicity, in order of decreasing absolute value, ties broken by decreasing value.
+multiplicity, sorted by decreasing absolute value, ties broken by decreasing value.
 
 Source: derived here. -/
 theorem magnitudeSortedSpectrum_crossing {a : ℝ} (ha : 0 < a) :
@@ -656,9 +665,9 @@ $(2,3)$ and $(3,2)$. Then $d(M_b, M_{a/\sqrt 2}) \ge a$ for every $b$ with $a/\s
 and the function $A \mapsto d(A, M_{a/\sqrt 2})$ on real $3 \times 3$ matrices is not continuous at
 $M_{a/\sqrt 2}$ within the set of real symmetric $3 \times 3$ matrices. Here the magnitude-sorted
 spectrum of a real square matrix is the list of the real roots of its characteristic polynomial,
-each repeated as often as its multiplicity, in order of decreasing absolute value, ties broken by
+each repeated as often as its multiplicity, sorted by decreasing absolute value, ties broken by
 decreasing value, and $d(A, B)$ is the eigenspectrum distance of real square matrices $A$ and $B$,
-the Euclidean distance between their magnitude-sorted spectra, each extended by zeros to the larger
+the Euclidean distance between their magnitude-sorted spectra, each padded with zeros to the larger
 of the two sizes.
 
 Source: derived here. -/
@@ -708,7 +717,7 @@ $a/2$ and $-a/2$; both $(3a, a/2, -a/2)$ and $(3a, -a/2, a/2)$ list them in orde
 absolute value; the magnitude-sorted spectrum of $M$ is $(3a, a/2, -a/2)$; and the two lists are at
 Euclidean distance $a\sqrt 2$ from each other. Here the magnitude-sorted spectrum of a real square
 matrix is the list of the real roots of its characteristic polynomial, each repeated as often as its
-multiplicity, in order of decreasing absolute value, ties broken by decreasing value.
+multiplicity, sorted by decreasing absolute value, ties broken by decreasing value.
 
 Source: derived here. -/
 theorem crossing_two_orders {a : ℝ} (ha : 0 < a) :
@@ -733,7 +742,9 @@ theorem crossing_two_orders {a : ℝ} (ha : 0 < a) :
   · rw [show (3 * a - 3 * a) ^ 2 + (a / 2 - -(a / 2)) ^ 2 + (-(a / 2) - a / 2) ^ 2 =
       a ^ 2 * 2 by ring, Real.sqrt_mul (sq_nonneg a), Real.sqrt_sq ha.le]
 
-/-- The matrix with diagonal `a` and off-diagonal `b`, for `0 < b < a`. -/
+/-- For `0 < b < a`, the matrix with diagonal `a` and off-diagonal `b` is positive definite, its
+sorted spectrum is `[a + 2 * b, a - b, a - b]`, and the distance to any fixed matrix is continuous
+there within the symmetric matrices. -/
 private theorem equilateral_posDef {a b : ℝ} (hb : 0 < b) (hba : b < a) (M' : Matrix κ κ ℝ) :
     (!![a, b, b; b, a, b; b, b, a] : Matrix (Fin 3) (Fin 3) ℝ).PosDef ∧
       magnitudeSortedSpectrum !![a, b, b; b, a, b; b, b, a] = [a + 2 * b, a - b, a - b] ∧
@@ -783,18 +794,22 @@ finite types, $Z_i$ and $R_i$ ($i \in \iota$) real charges and positions in a me
 $Z'_k$ and $R'_k$ ($k \in \kappa$) real charges and positions in a metric space $E'$, $\sigma$ and
 $\sigma'$ permutations of $\iota$ and $\kappa$, and $f : E \to F$ and $f' : E' \to F'$ isometries
 into metric spaces. Then the distance $d$ between $C(Z \circ \sigma, f \circ R \circ \sigma)$ and
-$C(Z' \circ \sigma', f' \circ R' \circ \sigma')$ equals $d(C(Z, R), C(Z', R'))$, where $C(Z, R)$ is
-the Coulomb matrix of nuclei with the charges $Z_i$ at the positions $R_i$. Here the
-magnitude-sorted spectrum of a real square matrix is the list of the real roots of its
-characteristic polynomial, each repeated as often as its multiplicity, in order of decreasing
-absolute value, ties broken by decreasing value, and $d(A, B)$ is the eigenspectrum distance of real
-square matrices $A$ and $B$, the Euclidean distance between their magnitude-sorted spectra, each
-extended by zeros to the larger of the two sizes.
+$C(Z' \circ \sigma', f' \circ R' \circ \sigma')$ equals $d(C(Z, R), C(Z', R'))$. The Coulomb matrix
+$C(Z, R)$ of nuclei with real charges $Z_i$ at positions $R_i$ in a metric space is the matrix with
+diagonal entries $Z_i^{12/5}/2$ and off-diagonal entries $Z_i Z_j / r_{ij}$, where $r_{ij}$ is the
+distance between $R_i$ and $R_j$; the positions need not be distinct, two nuclei at the same
+position giving the entry $0$, and for a negative charge $Z_i^{12/5}$ is the real power
+$|Z_i|^{12/5} \cos(12\pi/5)$. Here the magnitude-sorted spectrum of a real square matrix is the list
+of the real roots of its characteristic polynomial, each repeated as often as its multiplicity,
+sorted by decreasing absolute value, ties broken by decreasing value, and $d(A, B)$ is the
+eigenspectrum distance of real square matrices $A$ and $B$, the Euclidean distance between their
+magnitude-sorted spectra, each padded with zeros to the larger of the two sizes.
 
 Source: [M. Rupp, A. Tkatchenko, K.-R. Müller and O. A. von Lilienfeld, *Fast and Accurate Modeling
 of Molecular Atomization Energies with Machine Learning* (p. 2, criterion (iii) in the paragraph
-after Eq. (1))][rupp2011fast] states that the diagonalized Coulomb matrix is invariant with respect
-to atomic permutations, translations and rotations; the statement above is derived here. -/
+after Eq. (1))][rupp2011fast] observes that the eigenvalues of the Coulomb matrix are unchanged when
+the atoms are renumbered or the molecule is translated or rotated; the statement above is derived
+here. -/
 theorem eigenspectrumDistance_coulombMatrix {E F E' F' : Type*} [MetricSpace E] [MetricSpace F]
     [MetricSpace E'] [MetricSpace F'] (Z : ι → ℝ) (R : ι → E) (Z' : κ → ℝ) (R' : κ → E')
     (σ : Equiv.Perm ι) (σ' : Equiv.Perm κ) {f : E → F} (hf : Isometry f) {f' : E' → F'}
@@ -867,16 +882,18 @@ private theorem coulombMatrix_isoscelesSites {Z a b : ℝ} (hZ : 0 < Z)
 
 /-- **The eigenspectrum distance is not continuous in the nuclear positions.** Let $Z > 0$ and
 $a = Z^{12/5}/2$, and for points $R'_1, R'_2, R'_3$ of Euclidean three-space let $C(R')$ be the
-Coulomb matrix of three nuclei of charge $Z$ at $R'_1, R'_2, R'_3$. There are three distinct points
-$R_1, R_2, R_3$ of Euclidean three-space such that $C(R)$ is the real symmetric $3 \times 3$ matrix
-with every diagonal entry $a$, the entries $3a/2$ in positions $(1,2)$ and $(2,1)$, and the entries
-$a/\sqrt 2$ in positions $(1,3)$, $(3,1)$, $(2,3)$ and $(3,2)$, and such that the function
+Coulomb matrix of three nuclei of charge $Z$ at $R'_1, R'_2, R'_3$: the $3 \times 3$ matrix with
+every diagonal entry $a$ and off-diagonal entries $Z^2 / r'_{ij}$, where $r'_{ij}$ is the distance
+between $R'_i$ and $R'_j$, and with the entry $0$ when $R'_i = R'_j$. There are three distinct
+points $R_1, R_2, R_3$ of Euclidean three-space such that $C(R)$ is the real symmetric $3 \times 3$
+matrix with every diagonal entry $a$, the entries $3a/2$ in positions $(1,2)$ and $(2,1)$, and the
+entries $a/\sqrt 2$ in positions $(1,3)$, $(3,1)$, $(2,3)$ and $(3,2)$, and such that the function
 $R' \mapsto d(C(R'), C(R))$, on triples of points of Euclidean three-space with the product
 topology, is not continuous at $R$. Here the magnitude-sorted spectrum of a real square matrix is
 the list of the real roots of its characteristic polynomial, each repeated as often as its
-multiplicity, in order of decreasing absolute value, ties broken by decreasing value, and $d(A, B)$
-is the eigenspectrum distance of real square matrices $A$ and $B$, the Euclidean distance between
-their magnitude-sorted spectra, each extended by zeros to the larger of the two sizes.
+multiplicity, sorted by decreasing absolute value, ties broken by decreasing value, and $d(A, B)$ is
+the eigenspectrum distance of real square matrices $A$ and $B$, the Euclidean distance between their
+magnitude-sorted spectra, each padded with zeros to the larger of the two sizes.
 
 Source: derived here. -/
 theorem not_continuousAt_eigenspectrumDistance_coulombMatrix {Z a : ℝ} (hZ : 0 < Z)
@@ -917,15 +934,17 @@ theorem not_continuousAt_eigenspectrumDistance_coulombMatrix {Z a : ℝ} (hZ : 0
 
 /-- **Weakly coupled equilateral configurations.** Let $Z > 0$ and $r > 0$ with $Z^2/r < a$, where
 $a = Z^{12/5}/2$, and let $R_1, R_2, R_3$ be points of a metric space at pairwise distance $r$. Then
-the Coulomb matrix $C$ of three nuclei of charge $Z$ at $R_1, R_2, R_3$ is positive definite, its
-magnitude-sorted spectrum is $(a + 2b, a - b, a - b)$ with $b = Z^2/r$, so that the eigenvalue
-$a - b$ is repeated, and for every real square matrix $M'$ indexed by a finite type, the function
-$A \mapsto d(A, M')$ on real $3 \times 3$ matrices is continuous at $C$ within the set of real
-symmetric $3 \times 3$ matrices. Here the magnitude-sorted spectrum of a real square matrix is the
-list of the real roots of its characteristic polynomial, each repeated as often as its multiplicity,
-in order of decreasing absolute value, ties broken by decreasing value, and $d(A, B)$ is the
-eigenspectrum distance of real square matrices $A$ and $B$, the Euclidean distance between their
-magnitude-sorted spectra, each extended by zeros to the larger of the two sizes.
+the Coulomb matrix $C$ of three nuclei of charge $Z$ at $R_1, R_2, R_3$, the $3 \times 3$ matrix
+with every diagonal entry $Z^{12/5}/2 = a$ and every off-diagonal entry $Z^2$ divided by the
+distance between the two nuclei, that is $Z^2/r$, is positive definite, its magnitude-sorted
+spectrum is $(a + 2b, a - b, a - b)$ with $b = Z^2/r$, so that the eigenvalue $a - b$ is repeated,
+and for every real square matrix $M'$ indexed by a finite type, the function $A \mapsto d(A, M')$ on
+real $3 \times 3$ matrices is continuous at $C$ within the set of real symmetric $3 \times 3$
+matrices. Here the magnitude-sorted spectrum of a real square matrix is the list of the real roots
+of its characteristic polynomial, each repeated as often as its multiplicity, sorted by decreasing
+absolute value, ties broken by decreasing value, and $d(A, B)$ is the eigenspectrum distance of real
+square matrices $A$ and $B$, the Euclidean distance between their magnitude-sorted spectra, each
+padded with zeros to the larger of the two sizes.
 
 Source: derived here. -/
 theorem coulombMatrix_equilateral {E : Type*} [MetricSpace E] {Z a r : ℝ} (hZ : 0 < Z)
@@ -957,21 +976,25 @@ private theorem continuousAt_coulombMatrix {E : Type*} [MetricSpace E] {n : ℕ}
 
 /-- **Continuity in the charges and positions.** For real charges $Z'_1, \dots, Z'_n$ and positions
 $R'_1, \dots, R'_n$ in a metric space, let $C(Z', R')$ be the Coulomb matrix of nuclei with these
-charges at these positions. Let $Z_1, \dots, Z_n$ be real charges and $R_1, \dots, R_n$ pairwise
-distinct positions such that $C(Z, R)$ either has eigenvalues, counted with multiplicity, with
-pairwise distinct absolute values, or is positive definite. Then for every real square matrix $M'$
-indexed by a finite type, the function $(Z', R') \mapsto d(C(Z', R'), M')$ is continuous at $(Z, R)$
-for the product topology. Here the magnitude-sorted spectrum of a real square matrix is the list of
-the real roots of its characteristic polynomial, each repeated as often as its multiplicity, in
-order of decreasing absolute value, ties broken by decreasing value, and $d(A, B)$ is the
-eigenspectrum distance of real square matrices $A$ and $B$, the Euclidean distance between their
-magnitude-sorted spectra, each extended by zeros to the larger of the two sizes.
+charges at these positions: the $n \times n$ matrix with diagonal entries $(Z'_i)^{12/5}/2$ and
+off-diagonal entries $Z'_i Z'_j / r'_{ij}$, where $r'_{ij}$ is the distance between $R'_i$ and
+$R'_j$. The positions need not be distinct, two nuclei at the same position giving the entry $0$,
+and for a negative charge $(Z'_i)^{12/5}$ is the real power $|Z'_i|^{12/5} \cos(12\pi/5)$. Let
+$Z_1, \dots, Z_n$ be real charges and $R_1, \dots, R_n$ pairwise distinct positions such that
+$C(Z, R)$ either has eigenvalues, counted with multiplicity, with pairwise distinct absolute values,
+or is positive definite. Then for every real square matrix $M'$ indexed by a finite type, the
+function $(Z', R') \mapsto d(C(Z', R'), M')$, on all real charges and all positions, is continuous
+at $(Z, R)$ for the product topology. Here the magnitude-sorted spectrum of a real square matrix is
+the list of the real roots of its characteristic polynomial, each repeated as often as its
+multiplicity, sorted by decreasing absolute value, ties broken by decreasing value, and $d(A, B)$ is
+the eigenspectrum distance of real square matrices $A$ and $B$, the Euclidean distance between their
+magnitude-sorted spectra, each padded with zeros to the larger of the two sizes.
 
 Source: [M. Rupp, A. Tkatchenko, K.-R. Müller and O. A. von Lilienfeld, *Fast and Accurate Modeling
 of Molecular Atomization Energies with Machine Learning* (p. 2, criterion (iv) in the paragraph
-after Eq. (1))][rupp2011fast] states that the distance is continuous with respect to small
-variations in interatomic distances or nuclear charges, without a condition on the eigenvalues; the
-statement above is derived here. -/
+after Eq. (1))][rupp2011fast] observes that its distance varies continuously when the nuclear
+charges or the distances between the atoms change slightly, without a condition on the eigenvalues;
+the statement above is derived here. -/
 theorem continuousAt_eigenspectrumDistance_coulombMatrix {E : Type*} [MetricSpace E] {n : ℕ}
     {Z : Fin n → ℝ} {R : Fin n → E} (hR : Function.Injective R)
     (h : ((coulombMatrix Z R).charpoly.roots.map (|·|)).Nodup ∨ (coulombMatrix Z R).PosDef)
