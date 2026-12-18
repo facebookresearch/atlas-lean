@@ -55,32 +55,14 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 `0, 1, …, n - 1`. -/
 private abbrev Certificate := List (ℕ × ℕ) × List ℕ
 
-/-- Entry `(r, c)` of `M` is `1`, with the row and the column tested against the bounds first. -/
-private def entryB (M : List (List Bool)) (r c : ℕ) : Bool :=
-  decide (r < M.length) && decide (c < (M.getD r []).length) && (M.getD r []).getD c false
-
-/-- Some position of `T` lies in the row `r` or in the column `c`. -/
-private def hits (T : List (ℕ × ℕ)) (r c : ℕ) : Bool :=
-  T.any fun p => decide (p.1 = r) || decide (p.2 = c)
-
 /-- The check of a certificate `(T, R)` against a decoded instance `(n, M, K)`. -/
 private def check (i : MatrixDominationInstance) (W : Certificate) : Bool :=
   decide (i.2.1.length = i.1) && i.2.1.all (fun row => decide (row.length = i.1)) &&
     decide (0 < i.2.2) && decide (W.1.length ≤ i.2.2) &&
-    W.1.all (fun p => entryB i.2.1 p.1 p.2) && decide (W.2.length = i.1) &&
+    W.1.all (fun p => (i.2.1.getD p.1 []).getD p.2 false) && decide (W.2.length = i.1) &&
     (W.2.zip (W.2 ++ [i.1]).tail).all (fun p => decide (p.1 < p.2)) &&
-    W.2.all fun r => W.2.all fun c => !entryB i.2.1 r c || hits W.1 r c
-
-private theorem entryB_eq (M : List (List Bool)) (r c : ℕ) :
-    entryB M r c = (M.getD r []).getD c false := by
-  unfold entryB
-  by_cases hr : r < M.length
-  · by_cases hc : c < (M.getD r []).length
-    · simp only [hr, hc, decide_true, Bool.true_and]
-    · rw [List.getD_eq_default _ _ (not_lt.mp hc)]
-      simp only [Bool.and_false]
-  · rw [List.getD_eq_default _ _ (not_lt.mp hr)]
-    simp [hr]
+    W.2.all fun r => W.2.all fun c =>
+      !(i.2.1.getD r []).getD c false || W.1.any fun p => decide (p.1 = r) || decide (p.2 = c)
 
 /-- A non-zero entry of a well-formed instance has its row and its column below `n`. -/
 private theorem lt_of_entry {i : MatrixDominationInstance} (hw : WellFormed i) {r c : ℕ}
@@ -98,47 +80,27 @@ private theorem lt_of_entry {i : MatrixDominationInstance} (hw : WellFormed i) {
   · rw [List.getD_eq_default _ _ (not_lt.mp hr)] at h
     simp at h
 
-/-- `R₀ < R₁ < ⋯ < R_{k-1} < n` makes `R` increasing with entries below `n`. -/
-private theorem pairwise_of_chain {n : ℕ} : ∀ {R : List ℕ},
-    (∀ p ∈ R.zip (R ++ [n]).tail, p.1 < p.2) → R.Pairwise (· < ·) ∧ ∀ x ∈ R, x < n
-  | [], _ => by simp
-  | [a], h => by simpa using h
-  | a :: b :: R, h => by
-    simp only [List.cons_append, List.tail_cons, List.zip_cons_cons, List.mem_cons,
-      forall_eq_or_imp] at h
-    obtain ⟨hab, h⟩ := h
-    obtain ⟨hp, hlt⟩ := pairwise_of_chain (R := b :: R) (by simpa using h)
-    refine ⟨List.Pairwise.cons (fun x hx => ?_) hp, fun x hx => ?_⟩
-    · rcases List.mem_cons.mp hx with rfl | hx
-      · exact hab
-      · exact hab.trans (List.rel_of_pairwise_cons hp hx)
-    · rcases List.mem_cons.mp hx with rfl | hx
-      · exact hab.trans (hlt _ List.mem_cons_self)
-      · exact hlt x hx
+/-- The tests `R₀ < R₁`, …, `R_{k-2} < R_{k-1}`, `R_{k-1} < n` of the check say that `R ++ [n]`
+increases. -/
+private theorem chain_iff (R : List ℕ) (n : ℕ) :
+    (∀ p ∈ R.zip (R ++ [n]).tail, p.1 < p.2) ↔ List.IsChain (· < ·) (R ++ [n]) := by
+  rw [List.isChain_iff_forall₂, List.dropLast_concat, List.forall₂_iff_zip]
+  simp [Prod.forall]
 
 /-- A list of `n` naturals with `R₀ < R₁ < ⋯ < R_{n-1} < n` lists every index below `n`. -/
 private theorem mem_of_chain {R : List ℕ} {n : ℕ} (hlen : R.length = n)
     (h : ∀ p ∈ R.zip (R ++ [n]).tail, p.1 < p.2) {k : ℕ} (hk : k < n) : k ∈ R := by
   classical
-  obtain ⟨hp, hb⟩ := pairwise_of_chain h
+  have hc := (chain_iff R n).mp h
+  rw [List.isChain_iff_pairwise, List.pairwise_append] at hc
+  obtain ⟨hp, -, hb⟩ := hc
   have hsub : R.toFinset ⊆ Finset.range n := fun x hx =>
-    Finset.mem_range.mpr (hb x (List.mem_toFinset.mp hx))
+    Finset.mem_range.mpr (hb x (List.mem_toFinset.mp hx) n (List.mem_singleton_self n))
   have hcard : (Finset.range n).card ≤ R.toFinset.card := by
     rw [Finset.card_range, List.toFinset_card_of_nodup (hp.imp ne_of_lt), hlen]
   have hk' : k ∈ R.toFinset :=
     (Finset.eq_of_subset_of_card_le hsub hcard) ▸ Finset.mem_range.mpr hk
   exact List.mem_toFinset.mp hk'
-
-/-- The indices `0, 1, …, n - 1` satisfy `0 < 1 < ⋯ < n - 1 < n`. -/
-private theorem chain_range (n : ℕ) :
-    ∀ p ∈ (List.range n).zip (List.range n ++ [n]).tail, p.1 < p.2 := by
-  rw [← List.range_succ, List.range_succ_eq_map, List.tail_cons]
-  intro p hp
-  have h := List.zip_map' (f := id) (g := Nat.succ) (l := List.range n)
-  rw [List.map_id] at h
-  rw [h] at hp
-  obtain ⟨a, -, rfl⟩ := List.mem_map.mp hp
-  simp
 
 /-- **Soundness.** A passing certificate gives a well-formed instance with a set of at most `K`
 non-zero entries that dominates all others. -/
@@ -151,19 +113,14 @@ private theorem check_sound {i : MatrixDominationInstance} {W : Certificate}
     Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨hMn, hrows⟩, hK⟩, hTK⟩, hT⟩, hRn⟩, hchain⟩, hdom⟩ := h
   have hw : WellFormed (n, M, K) := ⟨hMn, hrows, hK⟩
-  refine ⟨hw, T.toFinset, (List.toFinset_card_le T).trans hTK, fun p hp => ?_,
-    fun r c hrc => ?_⟩
-  · have hp' := hT p (List.mem_toFinset.mp hp)
-    rw [entryB_eq] at hp'
-    exact hp'
-  · obtain ⟨hr, hc⟩ := lt_of_entry hw hrc
-    have hentry : entryB M r c = true := by rw [entryB_eq]; exact hrc
-    rcases hdom r (mem_of_chain hRn hchain hr) c (mem_of_chain hRn hchain hc) with h | h
-    · rw [hentry] at h
-      exact absurd h (by decide)
-    · simp only [hits, List.any_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
-      obtain ⟨p, hp, hpr⟩ := h
-      exact ⟨p, List.mem_toFinset.mpr hp, hpr⟩
+  refine ⟨hw, T.toFinset, (List.toFinset_card_le T).trans hTK,
+    fun p hp => hT p (List.mem_toFinset.mp hp), fun r c hrc => ?_⟩
+  obtain ⟨hr, hc⟩ := lt_of_entry hw hrc
+  rcases hdom r (mem_of_chain hRn hchain hr) c (mem_of_chain hRn hchain hc) with h | h
+  · exact absurd (h.symm.trans hrc) (by decide)
+  · simp only [List.any_eq_true, Bool.or_eq_true, decide_eq_true_eq] at h
+    obtain ⟨p, hp, hpr⟩ := h
+    exact ⟨p, List.mem_toFinset.mpr hp, hpr⟩
 
 /-- **Completeness.** A well-formed instance with a set `C` of at most `K` non-zero entries that
 dominates all others passes the certificate `(C, (0, 1, …, n - 1))`. -/
@@ -175,18 +132,17 @@ private theorem check_complete {i : MatrixDominationInstance} (hw : WellFormed i
   obtain ⟨hMn, hrows, hK⟩ := hw
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true, Bool.or_eq_true,
     Bool.not_eq_true']
-  refine ⟨⟨⟨⟨⟨⟨⟨hMn, hrows⟩, hK⟩, ?_⟩, ?_⟩, List.length_range⟩, chain_range n⟩, ?_⟩
+  refine ⟨⟨⟨⟨⟨⟨⟨hMn, hrows⟩, hK⟩, ?_⟩, ?_⟩, List.length_range⟩, ?_⟩, ?_⟩
   · rw [Finset.length_toList]
     exact hCK
-  · intro p hp
-    rw [entryB_eq]
-    exact hC p (Finset.mem_toList.mp hp)
+  · exact fun p hp => hC p (Finset.mem_toList.mp hp)
+  · rw [chain_iff, ← List.range_succ, List.isChain_iff_pairwise]
+    exact List.pairwise_lt_range
   · intro r _ c _
-    by_cases he : entryB M r c = true
+    by_cases he : (M.getD r []).getD c false = true
     · right
-      rw [entryB_eq] at he
       obtain ⟨p, hp, hpr⟩ := hdom r c he
-      simp only [hits, List.any_eq_true, Bool.or_eq_true, decide_eq_true_eq]
+      simp only [List.any_eq_true, Bool.or_eq_true, decide_eq_true_eq]
       exact ⟨p, Finset.mem_toList.mpr hp, hpr⟩
     · left
       simpa using he
@@ -241,20 +197,22 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 private theorem entryRaw_eq {Mw : List Bool} {M : List (List Bool)}
     (hM : bitDecode Mw = some M) (r c : List Bool) :
-    entryRaw Mw r c = entryB M (decodeNat r) (decodeNat c) := by
-  simp only [entryRaw, entryB, frameLt_decode hM]
+    entryRaw Mw r c = (M.getD (decodeNat r) []).getD (decodeNat c) false := by
+  simp only [entryRaw, frameLt_decode hM]
   by_cases hr : decodeNat r < M.length
   · have hrow := frameAt_decode hM hr
     rw [frameLt_decode hrow, List.getD_eq_getElem _ _ hr]
     by_cases hc : decodeNat c < M[decodeNat r].length
     · rw [bool_eq_of_decode (frameAt_decode hrow hc), List.getD_eq_getElem _ _ hc]
       simp [hr, hc]
-    · simp [hr, hc]
-  · simp [hr]
+    · rw [List.getD_eq_default _ _ (not_lt.mp hc)]
+      simp [hr, hc]
+  · rw [List.getD_eq_default _ _ (not_lt.mp hr)]
+    simp [hr]
 
 private theorem posOkRaw_eq {Mw p : List Bool} {M : List (List Bool)} {q : ℕ × ℕ}
     (hM : bitDecode Mw = some M) (hp : bitDecode p = some q) :
-    posOkRaw Mw p = entryB M q.1 q.2 := by
+    posOkRaw Mw p = (M.getD q.1 []).getD q.2 false := by
   obtain ⟨h₁, h₂⟩ := decode_pair_fields hp
   rw [posOkRaw, entryRaw_eq hM, Option.some.inj h₁, Option.some.inj h₂]
 
@@ -268,15 +226,17 @@ private theorem hitRaw_eq (r c : List Bool) {p : List Bool} {q : ℕ × ℕ}
 private theorem colOkRaw_eq {Mw Tw r c : List Bool} {M : List (List Bool)} {T : List (ℕ × ℕ)}
     (hM : bitDecode Mw = some M) (hT : bitDecode Tw = some T) :
     colOkRaw (delimit Mw ++ (delimit Tw ++ r)) c =
-      (!entryB M (decodeNat r) (decodeNat c) || hits T (decodeNat r) (decodeNat c)) := by
-  simp only [colOkRaw, firstFrame_delimit, afterFrame_delimit, entryRaw_eq hM, hits]
+      (!(M.getD (decodeNat r) []).getD (decodeNat c) false ||
+        T.any fun p => decide (p.1 = decodeNat r) || decide (p.2 = decodeNat c)) := by
+  simp only [colOkRaw, firstFrame_delimit, afterFrame_delimit, entryRaw_eq hM]
   rw [anyF_decode hT fun p q hp => hitRaw_eq r c hp]
 
 private theorem rowOkRaw_eq {Mw Tw Rw r : List Bool} {M : List (List Bool)} {T : List (ℕ × ℕ)}
     {R : List ℕ} (hM : bitDecode Mw = some M) (hT : bitDecode Tw = some T)
     (hR : bitDecode Rw = some R) :
     rowOkRaw (delimit Mw ++ (delimit Tw ++ Rw)) r =
-      R.all fun c => !entryB M (decodeNat r) c || hits T (decodeNat r) c := by
+      R.all fun c => !(M.getD (decodeNat r) []).getD c false ||
+        T.any fun p => decide (p.1 = decodeNat r) || decide (p.2 = c) := by
   simp only [rowOkRaw, firstFrame_delimit, afterFrame_delimit]
   rw [allF_decode hR fun c k hc => by rw [colOkRaw_eq hM hT, Option.some.inj hc]]
 
