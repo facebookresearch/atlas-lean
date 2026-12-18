@@ -2,13 +2,15 @@
 
 Fix a countably infinite underlying domain $\mathrm{dom}$ containing the positive integers $\{1, 2, \dots\}$, and a finite nonempty database schema $\mathbf{R}$ in which every relation symbol has arity at least $1$. A *sentence* over $\mathbf{R}$ is a total Boolean query $q$ mapping every finite database instance $I$ over $\mathbf{R}$ to either $\mathrm{true}$ or $\mathrm{false}$ (represented in the relational model by the $0$-ary relations $\{\langle\rangle\}$ and $\emptyset$, respectively). For a finite instance $I$ over $\mathbf{R}$, its *active domain* $\mathrm{adom}(I)$ is the set of all elements of $\mathrm{dom}$ occurring in at least one tuple of $I$.
 
-For a sentence $q$ over $\mathbf{R}$ and each integer $n \ge 0$ for which at least one finite instance $I$ over $\mathbf{R}$ satisfies $\mathrm{adom}(I) = \{1, \dots, n\}$ (with $\{1, \dots, 0\} = \emptyset$), the *active-domain fraction* $\mu_n(q)$ is
+Let $\mathcal{C}$ be a specified class of finite instances over $\mathbf{R}$ (by default, the class of all finite instances over $\mathbf{R}$; other examples include the class of finite loopless directed graphs over a single binary relation symbol $G$), and let
 
-$$\mu_n(q) = \frac{\lvert\{I \mid q(I) = \mathrm{true} \text{ and } \mathrm{adom}(I) = \{1, \dots, n\}\}\rvert}{\lvert\{I \mid \mathrm{adom}(I) = \{1, \dots, n\}\}\rvert}.$$
+$$S_{\mathcal{C}} = \{n \in \mathbb{N} \mid \exists I \in \mathcal{C},\ \mathrm{adom}(I) = \{1, \dots, n\}\}$$
 
-When restricted to a specified class $\mathcal{C}$ of finite instances over $\mathbf{R}$ (such as finite loopless directed graphs over a single binary relation symbol $G$), both counts range over instances $I \in \mathcal{C}$ with $\mathrm{adom}(I) = \{1, \dots, n\}$, for those integers $n \ge 0$ for which the denominator is positive.
+be the set of active-domain sizes with a nonempty instance family in $\mathcal{C}$ (taking $\{1, \dots, 0\} = \emptyset$). For a sentence $q$ over $\mathbf{R}$ and each $n \in S_{\mathcal{C}}$, the *active-domain fraction* $\mu_n(q)$ on $\mathcal{C}$ is
 
-A sentence $q$ is *almost surely true* if $\lim_{n \to \infty} \mu_n(q)$ exists and equals $1$, and *almost surely false* if $\lim_{n \to \infty} \mu_n(q)$ exists and equals $0$. A query language $L$ *has an active-domain zero-one law* over $\mathbf{R}$ (or over a specified class $\mathcal{C}$) if every sentence in $L$ is either almost surely true or almost surely false.
+$$\mu_n(q) = \frac{\lvert\{I \in \mathcal{C} \mid q(I) = \mathrm{true} \text{ and } \mathrm{adom}(I) = \{1, \dots, n\}\}\rvert}{\lvert\{I \in \mathcal{C} \mid \mathrm{adom}(I) = \{1, \dots, n\}\}\rvert}.$$
+
+When $S_{\mathcal{C}}$ is unbounded (infinite), a sentence $q$ is *almost surely true* on $\mathcal{C}$ if $\lim_{n \to \infty,\ n \in S_{\mathcal{C}}} \mu_n(q)$ exists and equals $1$, and *almost surely false* on $\mathcal{C}$ if $\lim_{n \to \infty,\ n \in S_{\mathcal{C}}} \mu_n(q)$ exists and equals $0$. A query language $L$ *has an active-domain zero-one law* on $\mathcal{C}$ (or over $\mathbf{R}$, when $\mathcal{C}$ consists of all finite instances over $\mathbf{R}$, for which $S_{\mathcal{C}} = \mathbb{N}$) if every sentence in $L$ is either almost surely true or almost surely false on $\mathcal{C}$.
 
 ## Depends on
 
