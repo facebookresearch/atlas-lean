@@ -32,7 +32,8 @@ A proof requires establishing the following algebraic-topology prerequisites bef
 ## Proof depends on
 
 - [Spin structure on an oriented Riemannian manifold](spin-structure-on-oriented-riemannian-manifold.md)
-- [Connectedness and simple connectedness of Spin(n) and Spin^+(p, q)](../pin-spin-and-spin-c-groups/spin-group-homotopy-and-universal-cover.md)
+- [The fundamental group of the rotation group](../pin-spin-and-spin-c-groups/fundamental-group-of-rotations.md)
+- [The spin circle and the squaring map](../pin-spin-and-spin-c-groups/spin-circle-and-squaring.md)
 
 ## Sources
 
