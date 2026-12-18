@@ -13,6 +13,7 @@ Bounded linear operators on Banach and Hilbert spaces: spectra, compact and Fred
 - [Range criterion for a core of a semigroup generator](core-criterion-for-semigroup-generators.md)
 - [Linear combinations of relatively bounded perturbations](linear-combinations-of-relatively-bounded-perturbations.md)
 - [Trotter–Kato approximation theorem](trotter-kato-approximation-theorem.md)
+- [Norm-resolvent convergence to a bounded operator forces eventual norm convergence](norm-resolvent-convergence-to-a-bounded-limit.md)
 - [Integral identities for a strongly continuous semigroup and its generator](integral-identities-for-semigroup-generators.md)
 
 - [Sharp scalar Lieb–Thirring bound on the line, as a statement](sharp-one-dimensional-scalar-lieb-thirring.md)
