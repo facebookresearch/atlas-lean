@@ -368,6 +368,24 @@ private lemma dvd_to_natAbs_dvd (p e : ℕ) (U : ℕ → ℤ) (k : ℕ)
   have h3 := Int.natAbs_dvd_natAbs.mpr h
   rwa [Int.natAbs_natCast] at h3
 
+/-- Let `e ≥ 1` and suppose `(p : ℤ) ^ e ∣ U k ↔ z ∣ k` for every `k ≥ 1`. Then for every
+`k ≥ 1` the indicator of `1 ≤ e ∧ p ^ e ∣ (U k).natAbs` equals the indicator of `z ∣ k`. -/
+private lemma ind_eq_of_rank (p e z : ℕ) (U : ℕ → ℤ) (he1 : 1 ≤ e)
+    (hchar : ∀ k : ℕ, 1 ≤ k → ((p : ℤ) ^ e ∣ U k ↔ z ∣ k)) (k : ℕ) (hk : 1 ≤ k) :
+    (if 1 ≤ e ∧ p ^ e ∣ (U k).natAbs then (1 : ℕ) else 0)
+      = (if z ∣ k then (1 : ℕ) else 0) := by
+  have hiff : p ^ e ∣ (U k).natAbs ↔ z ∣ k :=
+    ⟨fun h => (hchar k hk).mp (natAbs_dvd_to_dvd p e U k h),
+      fun h => dvd_to_natAbs_dvd p e U k ((hchar k hk).mpr h)⟩
+  simp [he1, hiff]
+
+/-- Suppose no `U m` with `m ≥ 1` is divisible by `(p : ℤ) ^ e`. Then for every `k ≥ 1` the
+indicator of `1 ≤ e ∧ p ^ e ∣ (U k).natAbs` is zero. -/
+private lemma ind_eq_zero_of_no_rank (p e : ℕ) (U : ℕ → ℤ)
+    (hex_e : ¬ ∃ m : ℕ, 1 ≤ m ∧ (p : ℤ) ^ e ∣ U m) (k : ℕ) (hk : 1 ≤ k) :
+    (if 1 ≤ e ∧ p ^ e ∣ (U k).natAbs then (1 : ℕ) else 0) = 0 :=
+  ite_eq_right fun h => hex_e ⟨k, hk, natAbs_dvd_to_dvd p e U k h.2⟩
+
 /-- The key divisibility in naturals. -/
 private lemma key_dvd (P Q : ℤ) (U : ℕ → ℤ)
     (hU0 : U 0 = 0) (hU1 : U 1 = 1)
@@ -475,42 +493,17 @@ private lemma key_dvd (P Q : ℤ) (U : ℕ → ℤ)
     · obtain ⟨z, hz1, hchar⟩ := rank_aux P Q U hU0 hU1 hUrec hreg p e hex_e
       have ind_j : ∀ j ∈ Finset.range n,
           (if 1 ≤ e ∧ p ^ e ∣ (U (j + 1)).natAbs then (1 : ℕ) else 0)
-          = (if z ∣ j + 1 then (1 : ℕ) else 0) := by
-        intro j _
-        by_cases hj : p ^ e ∣ (U (j + 1)).natAbs
-        · have hzjdvd : z ∣ j + 1 :=
-            (hchar (j + 1) (by omega)).mp (natAbs_dvd_to_dvd p e U (j + 1) hj)
-          rw [ite_eq_left ⟨he1, hj⟩, ite_eq_left hzjdvd]
-        · have hnz : ¬ (p : ℤ) ^ e ∣ U (j + 1) :=
-            fun hcon => hj (dvd_to_natAbs_dvd p e U (j + 1) hcon)
-          have hnz2 : ¬ z ∣ j + 1 :=
-            fun hcon => hnz ((hchar (j + 1) (by omega)).mpr hcon)
-          rw [ite_eq_right (fun hcon => hj hcon.2), ite_eq_right hnz2]
+          = (if z ∣ j + 1 then (1 : ℕ) else 0) :=
+        fun j _ => ind_eq_of_rank p e z U he1 hchar (j + 1) (by omega)
       have ind_r : (if 1 ≤ e ∧ p ^ e ∣ (U r).natAbs then (1 : ℕ) else 0)
-          = (if z ∣ r then (1 : ℕ) else 0) := by
-        by_cases hr2 : p ^ e ∣ (U r).natAbs
-        · have hzrdvd : z ∣ r :=
-            (hchar r (by omega)).mp (natAbs_dvd_to_dvd p e U r hr2)
-          rw [ite_eq_left ⟨he1, hr2⟩, ite_eq_left hzrdvd]
-        · have hnz : ¬ (p : ℤ) ^ e ∣ U r :=
-            fun hcon => hr2 (dvd_to_natAbs_dvd p e U r hcon)
-          have hnz2 : ¬ z ∣ r :=
-            fun hcon => hnz ((hchar r (by omega)).mpr hcon)
-          rw [ite_eq_right (fun hcon => hr2 hcon.2), ite_eq_right hnz2]
+          = (if z ∣ r then (1 : ℕ) else 0) :=
+        ind_eq_of_rank p e z U he1 hchar r hr
       have ind_k : ∀ k ∈ Finset.Icc (s + 1) (s + n - 1),
           (if 1 ≤ e ∧ p ^ e ∣ (U k).natAbs then (1 : ℕ) else 0)
           = (if z ∣ k then (1 : ℕ) else 0) := by
         intro k hk
         rw [Finset.mem_Icc] at hk
-        by_cases hk2 : p ^ e ∣ (U k).natAbs
-        · have hzkdvd : z ∣ k :=
-            (hchar k (by omega)).mp (natAbs_dvd_to_dvd p e U k hk2)
-          rw [ite_eq_left ⟨he1, hk2⟩, ite_eq_left hzkdvd]
-        · have hnz : ¬ (p : ℤ) ^ e ∣ U k :=
-            fun hcon => hk2 (dvd_to_natAbs_dvd p e U k hcon)
-          have hnz2 : ¬ z ∣ k :=
-            fun hcon => hnz ((hchar k (by omega)).mpr hcon)
-          rw [ite_eq_right (fun hcon => hk2 hcon.2), ite_eq_right hnz2]
+        exact ind_eq_of_rank p e z U he1 hchar k (by omega)
       rw [Finset.sum_congr rfl ind_j, ind_r, Finset.sum_congr rfl ind_k,
         sum_range_dvd_eq z n]
       have hIcc : Finset.Icc (s + 1) (s + n - 1)
@@ -522,25 +515,15 @@ private lemma key_dvd (P Q : ℤ) (U : ℕ → ℤ)
       rw [hnm]
       exact floor_key z s n r a hz1 hn hs
     · have zero_j : ∀ j ∈ Finset.range n,
-          (if 1 ≤ e ∧ p ^ e ∣ (U (j + 1)).natAbs then (1 : ℕ) else 0) = 0 := by
-        intro j _
-        rw [ite_eq_right]
-        intro hcon
-        apply hex_e
-        exact ⟨j + 1, by omega, natAbs_dvd_to_dvd p e U (j + 1) hcon.2⟩
-      have zero_r : (if 1 ≤ e ∧ p ^ e ∣ (U r).natAbs then (1 : ℕ) else 0) = 0 := by
-        rw [ite_eq_right]
-        intro hcon
-        apply hex_e
-        exact ⟨r, by omega, natAbs_dvd_to_dvd p e U r hcon.2⟩
+          (if 1 ≤ e ∧ p ^ e ∣ (U (j + 1)).natAbs then (1 : ℕ) else 0) = 0 :=
+        fun j _ => ind_eq_zero_of_no_rank p e U hex_e (j + 1) (by omega)
+      have zero_r : (if 1 ≤ e ∧ p ^ e ∣ (U r).natAbs then (1 : ℕ) else 0) = 0 :=
+        ind_eq_zero_of_no_rank p e U hex_e r hr
       have zero_k : ∀ k ∈ Finset.Icc (s + 1) (s + n - 1),
           (if 1 ≤ e ∧ p ^ e ∣ (U k).natAbs then (1 : ℕ) else 0) = 0 := by
         intro k hk
         rw [Finset.mem_Icc] at hk
-        rw [ite_eq_right]
-        intro hcon
-        apply hex_e
-        exact ⟨k, by omega, natAbs_dvd_to_dvd p e U k hcon.2⟩
+        exact ind_eq_zero_of_no_rank p e U hex_e k (by omega)
       rw [Finset.sum_eq_zero zero_j, zero_r, Finset.sum_eq_zero zero_k,
         add_zero]
   · have zero_j : ∀ j ∈ Finset.range n,

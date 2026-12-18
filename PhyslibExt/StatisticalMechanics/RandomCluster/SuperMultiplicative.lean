@@ -242,14 +242,6 @@ lemma fsm_edgeFinset_sum :
     rw [fsm_edgeSet_sum]; simp [Set.mem_image]
   rw [he]
 
-omit [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W] in
-lemma fsm_map_inl_injective : Function.Injective (Sym2.map (Sum.inl : V → V ⊕ W)) :=
-  Sym2.map.injective Sum.inl_injective
-
-omit [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W] in
-lemma fsm_map_inr_injective : Function.Injective (Sym2.map (Sum.inr : W → V ⊕ W)) :=
-  Sym2.map.injective Sum.inr_injective
-
 lemma fsm_images_disjoint :
     Disjoint (G.edgeFinset.image (Sym2.map (Sum.inl : V → V ⊕ W)))
              (H.edgeFinset.image (Sym2.map (Sum.inr : W → V ⊕ W))) := by
@@ -332,9 +324,9 @@ lemma fsm_edgeProduct_combine (p : ℝ) (σ : Sym2 V → Bool) (τ : Sym2 W → 
   unfold edgeProduct
   rw [fsm_edgeFinset_sum, Finset.prod_union (fsm_images_disjoint G H)]
   congr 1
-  · rw [Finset.prod_image (fun x _ y _ h => fsm_map_inl_injective h)]
+  · rw [Finset.prod_image (fun _ _ _ _ h => Sym2.map.injective Sum.inl_injective h)]
     exact Finset.prod_congr rfl fun e _ => by rw [fsm_combine_map_inl]
-  · rw [Finset.prod_image (fun x _ y _ h => fsm_map_inr_injective h)]
+  · rw [Finset.prod_image (fun _ _ _ _ h => Sym2.map.injective Sum.inr_injective h)]
     exact Finset.prod_congr rfl fun e _ => by rw [fsm_combine_map_inr]
 
 omit [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W] [DecidableRel G.Adj]

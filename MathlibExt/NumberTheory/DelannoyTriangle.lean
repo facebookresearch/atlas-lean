@@ -55,6 +55,16 @@ private theorem choose_mul_choose (n k j : ℕ) (hjk : j ≤ k) :
   rw [mul_comm ((k.choose j : ℕ) : ℤ)]
   exact_mod_cast h
 
+/-- For `m ≤ N`, the sum of `f` over `Finset.range m` equals its sum over `Finset.range N`
+when `f x = 0` for every `x` with `m ≤ x < N`. -/
+private theorem sum_range_eq_of_vanish (f : ℕ → ℤ) {m N : ℕ} (hmN : m ≤ N)
+    (hf : ∀ x, m ≤ x → x < N → f x = 0) :
+    ∑ x ∈ Finset.range m, f x = ∑ x ∈ Finset.range N, f x := by
+  apply Finset.sum_subset (Finset.range_subset_range.mpr hmN)
+  intro x hx hx'
+  simp only [Finset.mem_range] at hx hx'
+  exact hf x (by omega) hx
+
 /-- The `r = 1` entry sum extends from `k + 1` to `n + 1` terms. -/
 private theorem sum_entry_eq (n k : ℕ) (hkn : k ≤ n) :
     MetaMathlibExt.ordinaryRiordanPascalLikeMatrix n k 1
@@ -62,13 +72,9 @@ private theorem sum_entry_eq (n k : ℕ) (hkn : k ≤ n) :
         (k.choose j : ℤ) * ((n - j).choose k : ℤ) := by
   unfold MetaMathlibExt.ordinaryRiordanPascalLikeMatrix
   simp only [one_pow, mul_one]
-  have hss : Finset.range (k + 1) ⊆ Finset.range (n + 1) :=
-    Finset.range_subset.mpr (fun x hx => Finset.mem_range.mpr (by omega))
-  apply Finset.sum_subset hss
-  intro x _ hx
-  simp only [Finset.mem_range] at hx
-  have h0 : k.choose x = 0 := Nat.choose_eq_zero_of_lt (by omega)
-  simp [h0]
+  apply sum_range_eq_of_vanish _ (by omega)
+  intro x hkx _
+  simp [Nat.choose_eq_zero_of_lt (show k < x by omega)]
 
 /-- Inner sum over `k` for fixed `n` and `j`. -/
 private theorem sum_k_choose_mul (n j : ℕ) :
@@ -76,18 +82,9 @@ private theorem sum_k_choose_mul (n j : ℕ) :
         (k.choose j : ℤ) * ((n - j).choose k : ℤ)
       = ((n - j).choose j : ℤ) * 2 ^ (n - 2 * j) := by
   by_cases hj : j ≤ n - j
-  · have hsub : Finset.Ico j (n + 1) ⊆ Finset.range (n + 1) := by
-      intro x hx
-      simp only [Finset.mem_Ico, Finset.mem_range] at hx ⊢
-      omega
-    have hvan : ∀ x ∈ Finset.range (n + 1), x ∉ Finset.Ico j (n + 1) →
-        (x.choose j : ℤ) * ((n - j).choose x : ℤ) = 0 := by
-      intro x hxmem hxnot
-      simp only [Finset.mem_range, Finset.mem_Ico] at hxmem hxnot
-      have hxj : x < j := by omega
-      have h0 : x.choose j = 0 := Nat.choose_eq_zero_of_lt hxj
-      simp [h0]
-    rw [← Finset.sum_subset hsub hvan]
+  · rw [← Finset.sum_range_add_sum_Ico _ (show j ≤ n + 1 by omega),
+      Finset.sum_eq_zero (fun x hx => by
+        simp [Nat.choose_eq_zero_of_lt (Finset.mem_range.mp hx)]), zero_add]
     have hterm : ∀ k ∈ Finset.Ico j (n + 1),
         (k.choose j : ℤ) * ((n - j).choose k : ℤ)
           = ((n - j).choose j : ℤ) * ((n - 2 * j).choose (k - j) : ℤ) := by
@@ -103,15 +100,9 @@ private theorem sum_k_choose_mul (n j : ℕ) :
       have ht : j + t - j = t := by omega
       rw [ht]
     rw [Finset.sum_congr rfl harg]
-    have hsub2 : Finset.range (n - 2 * j + 1) ⊆ Finset.range (n + 1 - j) :=
-      Finset.range_subset.mpr (fun x hx => Finset.mem_range.mpr (by omega))
-    have hvan2 : ∀ x ∈ Finset.range (n + 1 - j), x ∉ Finset.range (n - 2 * j + 1) →
-        (((n - 2 * j).choose x : ℕ) : ℤ) = 0 := by
-      intro x _ hx
-      simp only [Finset.mem_range] at hx
-      have h0 : (n - 2 * j).choose x = 0 := Nat.choose_eq_zero_of_lt (by omega)
-      simp [h0]
-    rw [← Finset.sum_subset hsub2 hvan2]
+    rw [← sum_range_eq_of_vanish (m := n - 2 * j + 1)
+      (fun x => (((n - 2 * j).choose x : ℕ) : ℤ)) (by omega)
+      (fun x hx _ => by simp [Nat.choose_eq_zero_of_lt (show n - 2 * j < x by omega)])]
     exact_mod_cast Nat.sum_range_choose (n - 2 * j)
   · have hj' : n - j < j := not_le.mp hj
     have hR : ((n - j).choose j : ℤ) = 0 := by
@@ -162,25 +153,16 @@ private theorem rowSum_succ_succ (n : ℕ) :
   have hext0 : (∑ j ∈ Finset.range (n + 1),
         ((n - j).choose j : ℤ) * 2 ^ (n - 2 * j))
       = ∑ j ∈ Finset.range (n + 2),
-        ((n - j).choose j : ℤ) * 2 ^ (n - 2 * j) := by
-    apply Finset.sum_subset
-      (Finset.range_subset.mpr (fun x hx => Finset.mem_range.mpr (by omega)))
-    intro x _ hx
-    simp only [Finset.mem_range] at hx
-    have h0c : (n - x).choose x = 0 := Nat.choose_eq_zero_of_lt (by omega)
-    simp [h0c]
+        ((n - j).choose j : ℤ) * 2 ^ (n - 2 * j) :=
+    sum_range_eq_of_vanish _ (by omega)
+      (fun x hx _ => by simp [Nat.choose_eq_zero_of_lt (show n - x < x by omega)])
   have hext1 : (∑ j ∈ Finset.range (n + 1),
         ((n + 1 - (j + 1)).choose (j + 1) : ℤ) * 2 ^ (n + 1 - 2 * (j + 1)))
       = ∑ j ∈ Finset.range (n + 2),
-        ((n + 1 - (j + 1)).choose (j + 1) : ℤ) * 2 ^ (n + 1 - 2 * (j + 1)) := by
-    apply Finset.sum_subset
-      (Finset.range_subset.mpr (fun x hx => Finset.mem_range.mpr (by omega)))
-    intro x _ hx
-    simp only [Finset.mem_range] at hx
-    have he : n + 1 - (x + 1) = n - x := by omega
-    have h0c : (n - x).choose (x + 1) = 0 := Nat.choose_eq_zero_of_lt (by omega)
-    rw [he]
-    simp [h0c]
+        ((n + 1 - (j + 1)).choose (j + 1) : ℤ) * 2 ^ (n + 1 - 2 * (j + 1)) :=
+    sum_range_eq_of_vanish _ (by omega) (fun x hx _ => by
+      simp [show n + 1 - (x + 1) = n - x by omega,
+        Nat.choose_eq_zero_of_lt (show n - x < x + 1 by omega)])
   rw [h2, h1, hext1, hext0]
   have hterm : ∀ j ∈ Finset.range (n + 2),
       ((n + 2 - (j + 1)).choose (j + 1) : ℤ) * 2 ^ (n + 2 - 2 * (j + 1))
