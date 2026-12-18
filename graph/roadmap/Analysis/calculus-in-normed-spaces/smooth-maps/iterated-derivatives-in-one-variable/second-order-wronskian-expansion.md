@@ -1,6 +1,6 @@
 # Second-order expansion of an augmented Wronskian
 
-Let $I\subseteq\mathbb R$ be an open interval, possibly empty, and let $u,v,x\in$ [$C^2(I;\mathbb R)$](../continuous-differentiability-on-a-set.md). For every $t\in I$, their [Wronskians](wronskian.md) and [derivatives](../../frechet-derivatives/derivative-at-a-point.md) satisfy
+Let $I\subseteq\mathbb R$ be an open interval, let $q_0,q_1$ be [continuous](../../../../Topology/topological-spaces/continuous-map.md) real functions on $I$, let $u,v\in$ [$C^2(I;\mathbb R)$](../continuous-differentiability-on-a-set.md) be [linearly independent](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md) solutions of $y''+q_1y'+q_0y=0$ on $I$, and let $x\in C^2(I;\mathbb R)$. For every $t\in I$, their [Wronskians](wronskian.md) and [derivatives](../../frechet-derivatives/derivative-at-a-point.md) satisfy
 
 $$
 W(u,v,x)(t)=W(u,v)(t)x''(t)-(W(u,v))'(t)x'(t)+W(u',v')(t)x(t).
@@ -11,6 +11,8 @@ $$
 - [Continuous differentiability on a set](../continuous-differentiability-on-a-set.md)
 - [Wronskian](wronskian.md)
 - [Fréchet derivative at a point](../../frechet-derivatives/derivative-at-a-point.md)
+- [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md)
+- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
 
