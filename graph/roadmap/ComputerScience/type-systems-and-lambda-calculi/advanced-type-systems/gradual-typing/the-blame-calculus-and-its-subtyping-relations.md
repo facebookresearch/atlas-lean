@@ -21,9 +21,9 @@ Four relations compare types:
 - **Naive subtyping** $S <:^n T$ has the same rules with the function rule covariant in both domain and range, $S <:^n \mathrm{Dyn}$ for every $S$, and
   $S <:^n \{x : B \mid t\}$ if $S <:^n B$ and $x : B \Leftarrow S \models t$; it relates a more precise type to a less precise one.
 
-All four are reflexive and transitive; $S <: T$, $S <:^+ T$ and $S <:^n T$ each imply $S \sim T$, but $S <:^- T$ does not. For example
+All four subtyping relations are reflexive and transitive. Ordinary and naive subtyping imply compatibility, while negative subtyping need not. In the compile-time cast rule, compatibility is a separate premise (Figure 3). For example,
 $\mathrm{Int} \to \mathrm{Nat} <: \mathrm{Nat} \to \mathrm{Int}$ and $\mathrm{Nat} \to \mathrm{Nat} <:^n \mathrm{Int} \to \mathrm{Int}$, with $\mathrm{Nat} = \{x : \mathrm{Int} \mid x \ge 0\}$.
 
 ## Sources
 
-- P. Wadler and R. B. Findler, "Well-typed programs can't be blamed", *Programming Languages and Systems, ESOP 2009*, LNCS 5502, Springer, pp. 1–16, 2009, <https://www.pure.ed.ac.uk/ws/portalfiles/portal/18384119/Wadler_Findler_2009_Well_Typed_Programs_Can_t_Be_Blamed.pdf>: Section 3 (types, casts, blame labels and reduction, and the well-formedness of subset types), Section 3.3 and Figure 5 (entailment and the four subtyping judgments), Propositions 3 and 4, and the examples after them.
+- P. Wadler and R. B. Findler, "Well-typed programs can't be blamed", *Programming Languages and Systems, ESOP 2009*, LNCS 5502, Springer, pp. 1–16, 2009, <https://www.pure.ed.ac.uk/ws/portalfiles/portal/18384119/Wadler_Findler_2009_Well_Typed_Programs_Can_t_Be_Blamed.pdf>: Section 3 (types, casts, blame labels and reduction, and the well-formedness of subset types), Figure 3 (compatibility and compile-time casts), Section 3.3 and Figure 5 (entailment and the four subtyping judgments), Propositions 3 and 4, and the examples after them.

@@ -195,7 +195,7 @@ private lemma moleculeCount_eventually_eq (v : ℝ) (z₀ h : ℕ) (ω : Ω)
     simp only [Finset.mem_filter]
     exact and_congr_right (hj j)
 
-private lemma earlyError_tendsto [IsProbabilityMeasure μ] (hU : IsUniformArray U μ)
+private lemma earlyError_tendsto (hU : IsUniformArray U μ)
     {v : ℝ} (hv : 0 ≤ v) (z₀ h : ℕ)
     (hpop : ∀ (p : ℕ → ℝ) n, Integrable (fun ω => (process p U z₀ n ω : ℝ)) μ) :
     Tendsto (fun K : ℝ => ∫ ω, |(moleculeCount v K U z₀ h ω : ℝ) -
