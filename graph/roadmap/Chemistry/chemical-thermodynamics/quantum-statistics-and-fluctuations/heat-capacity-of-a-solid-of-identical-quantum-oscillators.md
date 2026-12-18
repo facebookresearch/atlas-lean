@@ -17,14 +17,6 @@ Then, for all $T>0$:
 3. as $T\to\infty$, $C(T)=3Nk\big(1-\tfrac1{12}(\theta_E/T)^2+O(T^{-4})\big)$, so $C(T)\to3Nk$;
 4. as $T\to0^+$, $C(T)\big/\big(3Nk\,x^2e^{-x}\big)\to1$; in particular $C(T)/T^m\to0$ for every $m\ge0$.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-None.
-
 ## Expansion
 
 Ellgen (Section 22.6) derives $Z$, $U$ and $C$ for this model with zero-point energy ($\epsilon_0=1$), and the high- and low-temperature limits $3Nk$ and $0$. The single-oscillator partition function is a geometric series, $Z=e^{-\epsilon_0x/2}/(1-e^{-x})$, and $U=-3N\,\partial_\beta\ln Z$ with $\beta=1/(kT)$; differentiating in $T$ gives $C$, the zero-point shift dropping out. With $y=x/2$, $E=(y/\sinh y)^2$; since $\sinh y>y$ and $y\mapsto y/\sinh y$ is strictly decreasing on $(0,\infty)$, items 1 and 2 follow because $x$ decreases as $T$ grows. The bounds and asymptotics are calculus consequences of the formula for $C$: the Taylor series $y/\sinh y=1-y^2/6+O(y^4)$ gives item 3, and $E(x)=x^2e^{-x}(1-e^{-x})^{-2}$ gives item 4. The exponential low-temperature decay is the model's known defect: measured lattice heat capacities fall like $T^3$, which the Debye model with a spread of frequencies reproduces (Tong, Section 3.3.1).
