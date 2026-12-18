@@ -6,15 +6,22 @@ The function has a deterministic finite-stack implementation with each stack alp
 
 ## Depends on
 
-- The contiguous substring predicate, symbol-length optimum and nested bit encoding above.
+- [Common superstrings](../string-algorithms/shortest-common-superstring/shortest-superstring-greedy/is-superstring.md)
+- [Minimum length in symbols](../string-algorithms/shortest-common-superstring/shortest-superstring-greedy/opt-length.md)
+- [Bit encoding of superstring instances and output words](superstring-bit-encoding.md)
+- [Finite-alphabet TM2 with binary input and output](../../TheoryOfComputation/turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
 
 ## Proof depends on
 
+- [Equivalence of contiguous containment and a match at some offset](../string-algorithms/string-matching-problem/exists-match-at-iff-is-infix.md)
 - A factor-two construction with an unrestricted optimum comparison, and a bit-length implementation of all string operations on nested encodings.
 
 ## Expansion
 
-Bridge the substring predicate to the native word model and show the unbounded symbol alphabet has an explicit finite-bit implementation. Isolate the approximation proof and polynomial-time compilation. This result does not assert that greedy maximal-overlap merging achieves factor two.
+This result does not assert that greedy maximal-overlap merging achieves factor two.
+
+- Construct a deterministic function $f$ that covers every input word and prove the bound $|f(S)| \le 2\mathrm{opt}(S)$ in symbols for every instance $S$.
+- Compile that same function to a machine with finite stack alphabets and bound its running time by a polynomial in the encoded input length, including the cost of processing symbols of unbounded bit length.
 
 ## Sources
 
