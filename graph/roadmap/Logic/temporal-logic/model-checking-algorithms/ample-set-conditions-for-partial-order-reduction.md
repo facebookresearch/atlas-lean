@@ -1,21 +1,13 @@
 # Ample-set conditions for partial-order reduction
 
-Let $TS$ be a finite transition system without terminal states whose transitions are labelled by actions, each action enabled in a state $s$ leading to a unique successor. Two actions $\alpha \ne \beta$ are *independent* if whenever both are enabled in $s$, executing either keeps the other enabled and executing them in either order leads to the same state. A function assigning to each state $s$ a set $\mathrm{ample}(s) \subseteq \mathrm{Act}(s)$ of enabled actions satisfies the ample-set conditions if
+Let $TS$ be an [ample system](partial-order-reduction-and-stutter-equivalence/ample-system.md): it has finite sets of states and actions, a set of initial states and an atomic-proposition labelling of states. Each enabled action leads to a unique successor, and each state has at least one enabled action. A selection $\mathrm{ample}$ assigns a set of actions to each state. The [reduced transition system](partial-order-reduction-and-stutter-equivalence/reduced.md) keeps all states and retains a transition from $s$ exactly when its label belongs to $\mathrm{ample}(s)$.
 
-- (A1) $\mathrm{ample}(s) \ne \emptyset$;
-- (A2) for every finite execution $s \xrightarrow{\beta_1} s_1 \cdots \xrightarrow{\beta_n} s_n \xrightarrow{\alpha} t$ of $TS$ in which $\alpha \notin \mathrm{ample}(s)$ depends on some action of $\mathrm{ample}(s)$, some $\beta_i$ belongs to $\mathrm{ample}(s)$;
-- (A3) if $\mathrm{ample}(s) \ne \mathrm{Act}(s)$ then every action of $\mathrm{ample}(s)$ is a stutter action (it does not change the atomic propositions);
-- (A4) for every cycle $s_0 s_1 \cdots s_n = s_0$ of the reduced system and every action $\alpha$ enabled in some state $s_i$ of the cycle, $\alpha \in \mathrm{ample}(s_j)$ for some state $s_j$ of the cycle.
+The selection satisfies the *ample-set conditions* when it satisfies all four of the following. In each clause the starting state $s$ is [reachable from the initial set in the reduced system](partial-order-reduction-and-stutter-equivalence/reduced-reachable.md). Let $\mathrm{Act}(s)$ be the actions enabled at $s$ in the original system.
 
-Conditions (A1)–(A3) are imposed on the states of the reduced system and (A4) on its cycles. The stronger requirement that every cycle of the reduced system contain a state $s$ with $\mathrm{ample}(s) = \mathrm{Act}(s)$ implies (A4) in the presence of (A2) and is a common sufficient variant.
-
-The reduced system explores from each state only the transitions of its ample set.
-
-## Expansion
-
-This page becomes ready once these prerequisites are stated:
-
-- Action-deterministic labelled transition system with atomic propositions (statement prerequisite)
+- [(A1)](partial-order-reduction-and-stutter-equivalence/cond-a1.md) $\mathrm{ample}(s)$ is a nonempty subset of $\mathrm{Act}(s)$.
+- [(A2)](partial-order-reduction-and-stutter-equivalence/cond-a2.md) Every finite run in the original system from $s$ that avoids $\mathrm{ample}(s)$ uses only actions [independent](partial-order-reduction-and-stutter-equivalence/independent.md) of every action in $\mathrm{ample}(s)$. The set being avoided is fixed at the starting state, not recomputed along the run. This is the avoiding-prefix reading of the source condition.
+- [(A3)](partial-order-reduction-and-stutter-equivalence/cond-a3.md) If $\mathrm{ample}(s)\ne\mathrm{Act}(s)$, each selected action is a [stutter action](partial-order-reduction-and-stutter-equivalence/is-stutter-action.md): every transition with that action in the original system preserves the atomic-proposition label.
+- [(A4)](partial-order-reduction-and-stutter-equivalence/cond-a4.md) On each positive-length closed walk from $s$ in the reduced system, every action enabled in the original system at some visited state is selected at some visited state. A visited state is reached by a prefix of the walk, possibly empty.
 
 ## Sources
 
