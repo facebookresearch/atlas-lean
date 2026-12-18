@@ -1,5 +1,6 @@
 # Hartogs extension theorem
 
+- [Holomorphic extension from a Hartogs figure](hartogs-figure/README.md)
 - [Holomorphic functions on open subsets of ℂⁿ have continuous derivative](continuous-on-fderiv-of-differentiable-o.md)
 - [The Wirtinger derivative with respect to z̄](bar-deriv.md)
 - [Vanishing of the Wirtinger derivative at points of complex differentiability](bar-deriv-eq-zero-of-differentiable-at.md)
