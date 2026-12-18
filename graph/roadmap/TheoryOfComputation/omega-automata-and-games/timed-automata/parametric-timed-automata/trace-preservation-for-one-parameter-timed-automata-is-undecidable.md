@@ -19,7 +19,7 @@ $v' \neq v$ with $\mathrm{Traces}(v'(\mathcal{A})) = \mathrm{Traces}(v(\mathcal{
 
 The source's claims beyond the statement above.
 
-- Theorem 3.9: “The existence of a parameter valuation v in a PTA A such that v(A) contains no reachable zero-delay cycle is undecidable.”
+- Theorem 3.9: it is undecidable whether a PTA $\mathcal{A}$ has a parameter valuation $v$ for which no zero-delay cycle of $v(\mathcal{A})$ is reachable.
 
 ## Depends on
 
