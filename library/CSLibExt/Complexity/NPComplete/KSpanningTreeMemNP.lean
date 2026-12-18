@@ -14,6 +14,7 @@ import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
+import CSLibExt.Computability.Complexity.Karp.SubsetSumDigits
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
@@ -681,7 +682,8 @@ private def tagPairRaw (c e' t' : List Bool) : Bool :=
     !(decide (decodeNat (firstFrame e') = decodeNat (firstFrame (afterFrame (firstFrame c)))) &&
       decide (decodeNat (firstFrame (afterFrame e')) = decodeNat (firstFrame (firstFrame c))))
 
-/-- The tagged entry `(e, t)` against every tagged entry, read on the context `c = delimit E ++ T`. -/
+/-- The tagged entry `(e, t)` against every tagged entry, read on the context
+`c = delimit E ++ T`. -/
 private def tagRowRaw (c e t : List Bool) : Bool :=
   all2 tagPairRaw (delimit e ++ t) (firstFrame c) (afterFrame c)
 
@@ -971,5 +973,340 @@ private theorem verify_of_decode_none_left {x : List Bool}
 private theorem verify_of_decode_none_right {w : List Bool}
     (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
   simp [verify, hw]
+
+/-! ### Comparing a sum of two binary naturals with a binary natural
+
+`polyAddLe` tests `a + b ≤ c` for the values that `Computability.decodeNat` gives three payloads,
+as the binary comparison of `Cslib.Complexity.PolynomialEncoding.FrameLoop` compares two: the
+payloads are normalized and then read from the low end, one bit of each per step, carrying the sum
+and remembering whether the low part of the sum read so far is at most the low part of `c`. -/
+
+-- Membership proofs that compare sums of binary naturals with bounds need this same test; it is
+-- kept private here so that it can move to a shared module in one change.
+
+private theorem bitsVal_headD_tail (a : List Bool) :
+    bitsVal a = (a.headD false).toNat + 2 * bitsVal a.tail := by
+  cases a with
+  | nil => rfl
+  | cons b l => exact Cslib.Complexity.Karp.EmitSS.bitsVal_cons b l
+
+-- The state `delimit a ++ delimit b ++ delimit c ++ [le, carry]`: the bits of `a`, `b` and `c`
+-- still to read, whether the low part of the sum read so far is at most the low part of `c`, and
+-- the carry into the next bit.
+private def addStep (s : List Bool) : List Bool :=
+  let a := firstFrame s
+  let b := firstFrame (afterFrame s)
+  let c := firstFrame (afterFrame (afterFrame s))
+  let v := afterFrame (afterFrame (afterFrame s))
+  let x := a.headD false
+  let y := b.headD false
+  let z := c.headD false
+  let cin := v.tail.headD false
+  delimit a.tail ++ (delimit b.tail ++ (delimit c.tail ++
+    [if ((x ^^ y) ^^ cin) == z then v.headD false else z, (x && y) || (cin && (x ^^ y))]))
+
+private theorem add_bit (x y z cin le : Bool) (A B C : ℕ) :
+    (x.toNat + 2 * A + (y.toNat + 2 * B) + cin.toNat < z.toNat + 2 * C ∨
+        (x.toNat + 2 * A + (y.toNat + 2 * B) + cin.toNat = z.toNat + 2 * C ∧ le = true)) ↔
+      (A + B + ((x && y) || (cin && (x ^^ y))).toNat < C ∨
+        (A + B + ((x && y) || (cin && (x ^^ y))).toNat = C ∧
+          (if ((x ^^ y) ^^ cin) == z then le else z) = true)) := by
+  cases x <;> cases y <;> cases z <;> cases cin <;> cases le <;> simp <;> omega
+
+private theorem addStep_iterate : ∀ (k : ℕ) (a b c : List Bool) (le cin : Bool),
+    a.length ≤ k → b.length ≤ k → c.length ≤ k →
+      addStep^[k + 1] (delimit a ++ (delimit b ++ (delimit c ++ [le, cin]))) =
+        delimit [] ++ (delimit [] ++ (delimit [] ++
+          [decide (bitsVal a + bitsVal b + cin.toNat < bitsVal c ∨
+            (bitsVal a + bitsVal b + cin.toNat = bitsVal c ∧ le = true)), false])) := by
+  intro k
+  induction k with
+  | zero =>
+    intro a b c le cin ha hb hc
+    rw [List.eq_nil_of_length_eq_zero (by omega : a.length = 0),
+      List.eq_nil_of_length_eq_zero (by omega : b.length = 0),
+      List.eq_nil_of_length_eq_zero (by omega : c.length = 0)]
+    cases cin <;> cases le <;> simp [addStep, bitsVal]
+  | succ k ih =>
+    intro a b c le cin ha hb hc
+    rw [Function.iterate_succ_apply]
+    have hs : addStep (delimit a ++ (delimit b ++ (delimit c ++ [le, cin]))) =
+        delimit a.tail ++ (delimit b.tail ++ (delimit c.tail ++
+          [if ((a.headD false ^^ b.headD false) ^^ cin) == c.headD false then le
+            else c.headD false,
+            (a.headD false && b.headD false) || (cin && (a.headD false ^^ b.headD false))])) := by
+      simp [addStep]
+    rw [hs, ih _ _ _ _ _ (by simp; omega) (by simp; omega) (by simp; omega),
+      bitsVal_headD_tail a, bitsVal_headD_tail b, bitsVal_headD_tail c]
+    congr 4
+    exact decide_eq_decide.mpr (add_bit _ _ _ _ _ _ _ _).symm
+
+private theorem length_addStep (s : List Bool) : (addStep s).length ≤ s.length + 6 := by
+  have h₁ := length_frames s
+  have h₂ := length_frames (afterFrame s)
+  have h₃ := length_frames (afterFrame (afterFrame s))
+  simp only [addStep, List.length_append, length_delimit, List.length_tail, List.length_cons,
+    List.length_nil]
+  omega
+
+private theorem polyBit {g : List Bool → Bool} (hg : IsPolyTime g) :
+    IsPolyTime (fun x => [g x]) :=
+  hg.comp isPolyTime_singleton
+
+private theorem polyAddStep : IsPolyTime addStep := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  have hx := polyHead hF
+  have hy := polyHead (hA.comp hF)
+  have hz := polyHead ((hA.comp hA).comp hF)
+  have hle := polyHead ((hA.comp hA).comp hA)
+  have hcin := polyHead (((hA.comp hA).comp hA).comp polyTail)
+  have hxy := combine (fun p q => p ^^ q) hx hy
+  have heq := combine (fun p q => p == q) (combine (fun p q => p ^^ q) hxy hcin) hz
+  have hcout := combine Bool.or (combine Bool.and hx hy) (combine Bool.and hcin hxy)
+  have h := polyPack (hF.comp polyTail) (polyPack ((hA.comp hF).comp polyTail)
+    (polyPack (((hA.comp hA).comp hF).comp polyTail)
+      (polyAppend (polyBit (polyIteB heq hle hz)) (polyBit hcout))))
+  convert h using 2 with s
+  simp only [addStep, Function.comp_apply, List.singleton_append]
+
+-- The comparison of `normalizeNat a + normalizeNat b` with `normalizeNat c` on
+-- `delimit a ++ delimit b ++ c`.
+private def addCompare (s : List Bool) : List Bool :=
+  let t := delimit (Cslib.Complexity.FramedCNF.normalizeNat (firstFrame s)) ++
+    (delimit (Cslib.Complexity.FramedCNF.normalizeNat (firstFrame (afterFrame s))) ++
+      (delimit (Cslib.Complexity.FramedCNF.normalizeNat (afterFrame (afterFrame s))) ++
+        [true, false]))
+  afterFrame (afterFrame (afterFrame (addStep^[(bitEncode t).length + 1] t)))
+
+private theorem polyAddCompare : IsPolyTime addCompare := by
+  have hN := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
+  have hinit := polyPack (polyFirstFrame.comp hN)
+    (polyPack ((polyAfterFrame.comp polyFirstFrame).comp hN)
+      (polyPack ((polyAfterFrame.comp polyAfterFrame).comp hN) (polyConst [true, false])))
+  have hiter := IsPolyTime.iterate polyAddStep 18 (fun t => by
+    rw [length_bitEncode_bits, length_bitEncode_bits]
+    have := length_addStep t
+    omega)
+  exact (hinit.comp hiter).comp ((polyAfterFrame.comp polyAfterFrame).comp polyAfterFrame)
+
+private theorem addCompare_eq (s : List Bool) :
+    addCompare s = [decide (decodeNat (firstFrame s) + decodeNat (firstFrame (afterFrame s)) ≤
+      decodeNat (afterFrame (afterFrame s))), false] := by
+  simp only [addCompare]
+  rw [addStep_iterate]
+  · simp only [afterFrame_delimit, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
+      bitsVal_encodeNat, Bool.toNat_false, add_zero, and_true, List.cons.injEq, and_true]
+    exact decide_eq_decide.mpr le_iff_lt_or_eq.symm
+  all_goals rw [length_bitEncode_bits]; simp only [List.length_append, length_delimit]; omega
+
+/-- Comparing a sum of two binary naturals with a binary natural is polynomial-time. -/
+private theorem polyAddLe {a b c : List Bool → List Bool} (ha : IsPolyTime a)
+    (hb : IsPolyTime b) (hc : IsPolyTime c) :
+    IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) ≤ decodeNat (c s)) := by
+  have h := (polyPack ha (polyPack hb hc)).comp (polyHead polyAddCompare)
+  simpa [Function.comp_def, addCompare_eq] using h
+
+/-! ### The verifier is polynomial-time -/
+
+private theorem polyJoins {e a b : List Bool → List Bool} (he : IsPolyTime e)
+    (ha : IsPolyTime a) (hb : IsPolyTime b) :
+    IsPolyTime fun s => joinsRaw (e s) (a s) (b s) := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  exact combine Bool.or
+    (combine Bool.and (polyNatEq (he.comp hF) ha) (polyNatEq (he.comp (hA.comp hF)) hb))
+    (combine Bool.and (polyNatEq (he.comp hF) hb) (polyNatEq (he.comp (hA.comp hF)) ha))
+
+private theorem polyTagsOkRaw {E T : List Bool → List Bool} (hE : IsPolyTime E)
+    (hT : IsPolyTime T) : IsPolyTime fun s => tagsOkRaw (E s) (T s) := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  -- On `delimit c ++ delimit x ++ y`: the context, the middle frame and the rest.
+  have hx := hA.comp hF
+  have hy := hA.comp hA
+  have hPair : IsPolyTime fun s => tagPairRaw (firstFrame s) (firstFrame (afterFrame s))
+      (afterFrame (afterFrame s)) := by
+    have hu' := hx.comp hF
+    have hv' := hx.comp (hA.comp hF)
+    have hu := (hF.comp hF).comp hF
+    have hv := (hF.comp hF).comp (hA.comp hF)
+    exact combine Bool.and
+      (combine Bool.or (polyNotB (combine Bool.and (polyNatEq hu' hu) (polyNatEq hv' hv)))
+        (polyNatEq hy (hF.comp hA)))
+      (polyNotB (combine Bool.and (polyNatEq hu' hv) (polyNatEq hv' hu)))
+  have hRow : IsPolyTime fun s => tagRowRaw (firstFrame s) (firstFrame (afterFrame s))
+      (afterFrame (afterFrame s)) :=
+    polyAll2 hPair (polyPack hx hy) (hF.comp hF) (hF.comp hA)
+  have hPos : IsPolyTime fun s => posRaw (firstFrame s) (afterFrame s) :=
+    polyNotB (hA.comp polyIsEmpty)
+  have hLt : IsPolyTime fun s => tagLtRaw (firstFrame s) (firstFrame (afterFrame s))
+      (afterFrame (afterFrame s)) :=
+    combine Bool.or (hy.comp polyIsEmpty) (polyNatLt hx hy)
+  exact combine Bool.and (polyAll2 hRow (polyPack hE hT) hE hT)
+    (combine Bool.and (polyAllF hPos (polyConst []) hT)
+      (combine Bool.or (hT.comp polyIsEmpty)
+        (polyAll2 hLt (polyConst []) hT (polyAppend (hT.comp hA) (polyConst (delimit []))))))
+
+private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
+    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  have hEdge : IsPolyTime fun s => edgeOkRaw (firstFrame s) (afterFrame s) :=
+    combine Bool.and (combine Bool.and (polyNatLt (hA.comp hF) hF)
+      (polyNatLt (hA.comp (hA.comp hF)) hF))
+      (polyNotB (polyNatEq (hA.comp hF) (hA.comp (hA.comp hF))))
+  have hParent : IsPolyTime fun s => parentRaw (firstFrame s) (afterFrame s) :=
+    combine Bool.and (polyNatLt (hA.comp (hA.comp hF)) (hF.comp (hF.comp (hA.comp hF))))
+      (polyJoins (hF.comp hA) (hA.comp hF) (hF.comp (hF.comp hF)))
+  -- On `delimit c ++ delimit p ++ q`: the context `c = delimit E ++ R` and the records `p`, `q`.
+  have hp := hA.comp hF
+  have hq := hA.comp hA
+  have hEc := hF.comp hF
+  have hRc := hF.comp hA
+  have hj := hq.comp (hA.comp (hA.comp hF))
+  have hej := polyFrameAt hj hEc
+  have hStep : IsPolyTime fun s => stepRaw (firstFrame s) (firstFrame (afterFrame s))
+      (afterFrame (afterFrame s)) :=
+    combine Bool.or (hq.comp polyIsEmpty)
+      (combine Bool.and (combine Bool.and (combine Bool.and
+        (polyNatLt (hp.comp hF) (hq.comp hF)) (polyFrameLt hj hEc))
+        (polyAddLe (hp.comp (hA.comp (hA.comp hA))) (hej.comp (hA.comp hA))
+          (hq.comp (hA.comp (hA.comp hA)))))
+        (polyAnyF hParent (polyPack hq hej) hRc))
+  have hRec : IsPolyTime fun s => recOkRaw (firstFrame s) (afterFrame s) :=
+    combine Bool.and (polyNatLt (hA.comp hF) (hF.comp hF))
+      (polyNotB (polyNatLt (hF.comp hA) (hA.comp (hA.comp (hA.comp hA)))))
+  have hN := hX.comp hF
+  have hE := hX.comp (hA.comp hF)
+  have hk := hX.comp (hA.comp (hA.comp hF))
+  have hK := hX.comp (hA.comp (hA.comp hA))
+  have hT := hW.comp hF
+  have hR := hW.comp hA
+  have hinst := combine Bool.and (combine Bool.and (combine Bool.and
+    (polyNotB (hk.comp polyIsEmpty)) (polyNotB (polyNatLt hN hk)))
+    (polyNotB (hK.comp polyIsEmpty))) (polyAllF hEdge hN hE)
+  have hrecs := combine Bool.and (combine Bool.and
+    (polyFrameLt hk (polyPack (polyConst []) hR)) (polyAllF hRec (polyPack hN hK) hR))
+    (combine Bool.or (hR.comp polyIsEmpty)
+      (polyAll2 hStep (polyPack hE hR) hR (polyAppend (hR.comp hA) (polyConst (delimit [])))))
+  exact combine Bool.and (combine Bool.and hinst (polyTagsOkRaw hE hT)) hrecs
+
+private theorem polyVerify : IsPolyTime verify := by
+  have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
+    Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _
+  have hX := polyFirstFrame.comp hu
+  have hW := polyAfterFrame.comp hu
+  have hinst : PolyDecodable BoundedDiameterSpanningTreeInstance :=
+    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat
+        (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
+      (polyDecodable_prod polyDecodable_nat polyDecodable_nat))
+  have hcert : PolyDecodable Certificate :=
+    polyDecodable_prod (polyDecodable_list polyDecodable_nat)
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat (polyDecodable_prod
+        polyDecodable_nat (polyDecodable_prod polyDecodable_nat polyDecodable_nat))))
+  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
+  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
+  obtain ⟨x, w⟩ := q
+  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
+  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
+    Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
+
+/-! ### The certificate is short -/
+
+private theorem length_encode_rec_le (r : Rec) (B : ℕ) (h₁ : r.1.size ≤ B) (h₂ : r.2.1.size ≤ B)
+    (h₃ : r.2.2.1.size ≤ B) (h₄ : r.2.2.2.size ≤ B) : (bitEncode r).length ≤ 7 * B + 3 := by
+  obtain ⟨v, dd, j, sq⟩ := r
+  change (delimit (bitEncode v) ++ (delimit (bitEncode dd) ++
+    (delimit (bitEncode j) ++ bitEncode sq))).length ≤ _
+  simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode]
+  dsimp only at h₁ h₂ h₃ h₄
+  omega
+
+private theorem length_encode_recs_le (R : List Rec) (B : ℕ)
+    (h : ∀ r ∈ R, (bitEncode r).length ≤ B) : (bitEncode R).length ≤ R.length * (2 * B + 1) := by
+  induction R with
+  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
+  | cons r R ih =>
+    have hr := h r (by simp)
+    have hR := ih fun q hq => h q (by simp [hq])
+    change (delimit (bitEncode r) ++ bitEncode R).length ≤ _
+    simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul, Nat.one_mul]
+    omega
+
+private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+  rw [← BinaryNatEncoding.length_encodeNat,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
+  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
+
+/-- **The certificate is short.** On an encoding `x` of an instance, a certificate whose tags are
+at most the length `m` of the edge list, with at most `m + 1` records, each with its vertex below
+`n`, its depth and index at most `m` and its running weight at most `K`, is at most
+`30 (|x| + 1)²` bits long. -/
+private theorem length_certificate_le {x : List Bool} {n k K : ℕ} {E : List Edge}
+    (hx : bitDecode x = some ((n, E, k, K) : BoundedDiameterSpanningTreeInstance))
+    {c : Certificate} (hT : c.1.length = E.length) (hTb : ∀ t ∈ c.1, t ≤ E.length)
+    (hR : c.2.length ≤ E.length + 1)
+    (hRb : ∀ r ∈ c.2, r.1 < n ∧ r.2.1 ≤ E.length ∧ r.2.2.1 ≤ E.length ∧ r.2.2.2 ≤ K) :
+    (bitEncode c).length ≤ 30 * (x.length + 1) ^ 2 := by
+  obtain ⟨T, R⟩ := c
+  dsimp only at hT hTb hR hRb
+  obtain ⟨Np, r₁, rfl, hNp, hr₁⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hx
+  obtain ⟨Ep, r₂, rfl, hEp, hr₂⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₁
+  obtain ⟨kp, Kp, rfl, -, hKp⟩ := Cslib.Complexity.PolynomialEncoding.decoded_pair_parts hr₂
+  have hm : E.length ≤ Ep.length := Cslib.Complexity.PolynomialEncoding.decoded_list_length_le hEp
+  have hsn : n.size ≤ Np.length + 1 := decodeNat_eq_of_decode hNp ▸ size_decodeNat_le Np
+  have hsK : K.size ≤ Kp.length + 1 := decodeNat_eq_of_decode hKp ▸ size_decodeNat_le Kp
+  have hsm : E.length.size ≤ E.length := Nat.size_le.mpr Nat.lt_two_pow_self
+  set X := 2 * Np.length + 1 + (2 * Ep.length + 1 + (2 * kp.length + 1 + Kp.length)) with hX
+  have hmX : E.length ≤ X := by omega
+  -- The tags.
+  have htags : (bitEncode T).length ≤ X * (2 * X + 1) :=
+    (Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le T E.length
+      (fun t ht => (Nat.size_le_size (hTb t ht)).trans hsm)).trans
+      (Nat.mul_le_mul (hT ▸ hmX) (by omega))
+  -- The records.
+  have hrec : ∀ r ∈ R, (bitEncode r).length ≤ 7 * (X + 1) + 3 := by
+    intro r hr
+    obtain ⟨h₁, h₂, h₃, h₄⟩ := hRb r hr
+    refine length_encode_rec_le r (X + 1) ?_ ?_ ?_ ?_
+    · exact (Nat.size_le_size h₁.le).trans (by omega)
+    · exact (Nat.size_le_size h₂).trans (by omega)
+    · exact (Nat.size_le_size h₃).trans (by omega)
+    · exact (Nat.size_le_size h₄).trans (by omega)
+  have hrecs := length_encode_recs_le R _ hrec
+  have hrecs' : (bitEncode R).length ≤ (X + 1) * (2 * (7 * (X + 1) + 3) + 1) :=
+    hrecs.trans (Nat.mul_le_mul (by omega) le_rfl)
+  change (delimit (bitEncode T) ++ bitEncode R).length ≤ 30 * (_ + 1) ^ 2
+  simp only [List.length_append, length_delimit]
+  rw [← hX]
+  nlinarith
+
+/-- **K-SPANNING TREE belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem kSpanningTree_mem_NP :
+    kSpanningTreeDec ∈ Cslib.Complexity.NP := by
+  classical
+  refine ⟨Polynomial.C 30 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
+  cases hx : bitDecode (α := BoundedDiameterSpanningTreeInstance) x with
+  | none =>
+    simp [kSpanningTreeDec, hx, verify_of_decode_none_left hx]
+  | some i =>
+    simp only [kSpanningTreeDec, hx, decide_eq_true_eq]
+    constructor
+    · rintro ⟨hw, hf⟩
+      obtain ⟨n, E, k, K⟩ := i
+      obtain ⟨c, hc, hT, hTb, hR, hRb⟩ := check_complete hw hf
+      refine ⟨bitEncode c, ?_, ?_⟩
+      · simpa using length_certificate_le hx hT hTb hR hRb
+      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
+        exact hc
+    · rintro ⟨w, -, hv⟩
+      cases hw : bitDecode (α := Certificate) w with
+      | none => simp [verify_of_decode_none_right hw] at hv
+      | some c =>
+        rw [verify_of_decode hx hw] at hv
+        exact check_sound hv
 
 end MetaMathlibExt.Complexity.NPComplete.KSpanningTree
