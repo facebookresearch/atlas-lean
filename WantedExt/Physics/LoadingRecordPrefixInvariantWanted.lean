@@ -14,11 +14,17 @@ public import PhyslibExt.FluidDynamics.ToyVesselLoading
 
 namespace WantedExt.Physics
 
-/-- Start with a hull of positive mass `M_h` at height `z_h` and a finite list of payloads
-`(m, z)` with nonnegative masses. All heights are signed and use the same datum. For each `k`
-from zero through the list length, the loading fold returns the hull mass plus the sum of the
-first `k` masses and the hull moment `M_h * z_h` plus the sum of `m * z` over those same
-entries. The accumulated mass is at least `M_h` and strictly positive, even at `k = 0`.
+/-- Let the hull have mass `M_h > 0` at height `z_h`. Write `n` for the length of the list
+`payloads` of pairs `(m, z)` with `m ≥ 0`. All heights are signed and use the same datum.
+
+For `k : Fin (n + 1)`, the accumulator `(M_k, S_k)` of `loading_record_mass_and_moment`
+is a left fold over `payloads.take k.val`. It starts with the hull's mass and first vertical
+moment `(M_h, M_h * z_h)`. In list order, each payload `(m, z)` adds `m` to the mass and
+`m * z` to the moment.
+
+After these `k` steps, `M_k` equals `M_h` plus the sum of the first `k` payload masses, and
+`S_k` equals `M_h * z_h` plus the sum of the products `m * z` for those same entries.
+Both `M_h ≤ M_k` and `0 < M_k` hold, including for the empty prefix `k = 0`.
 
 Source: [W. Moebs, S. J. Ling and J. Sanny, *University Physics Volume 1*
 (§9.6, Eqs. (9.19) and (9.32))][moebs2016universityPhysics1] for total mass and the numerator
