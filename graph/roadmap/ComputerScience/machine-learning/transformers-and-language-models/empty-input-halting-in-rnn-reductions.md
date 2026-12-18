@@ -14,7 +14,7 @@ Given the finite transition table of a deterministic single-tape Turing machine 
 
 ## Expansion
 
-Supply the undecidability of this precise machine problem for the model used by the simulation. In particular, connect the machine encoding and empty input to the code or fixed machine and varying input in the linked undecidability theorems. Chen et al. use empty-input halting as the starting problem, not as a result proved by the network construction.
+Spell out the effective translation from a fixed machine and a variable input word to a machine started on the empty word. Compile the word into a finite sequence of states that writes it, restores the head to the original input position and enters the simulated start state. Include the empty word and verify preservation of halting. Relate the encodings in the linked undecidability theorems to the transition table used by the simulation. Chen et al. take empty-input halting as their starting problem.
 
 ## Sources
 

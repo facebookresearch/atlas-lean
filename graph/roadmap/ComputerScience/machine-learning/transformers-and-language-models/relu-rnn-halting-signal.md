@@ -12,6 +12,10 @@ For any deterministic Turing machine $M$ there is a rational single-layer ReLU n
 - [A saturated recurrent network signals the halting time](saturated-rnn-halting-signal.md)
 - [Two ReLU neurons simulate a saturated neuron](relu-pairs-for-saturated-neurons.md)
 
+## Expansion
+
+For the reductions, give an algorithm that takes a finite machine description and returns the rational network tables and the indices $i,j$. Require $h_{-1}(i)=h_{-1}(j)=0$ for Example 3. Verify that on every unary word the difference stays zero if the machine never halts on empty input. Otherwise require one finite time $T\ge 0$, independent of the word, with difference $1$ at $T$ and $0$ elsewhere, restricted to the times reached by the word. This construction need not place the pulse at the original halting step, unlike the existence statement above.
+
 ## Sources
 
-- Yining Chen, Sorcha Gilroy, Andreas Maletti, Jonathan May and Kevin Knight, [*Recurrent Neural Networks as Weighted Language Recognizers*](https://aclanthology.org/N18-1205.pdf), NAACL-HLT 2018, vol. 1, §3, Corollary 5, p. 2265.
+- Yining Chen, Sorcha Gilroy, Andreas Maletti, Jonathan May and Kevin Knight, [*Recurrent Neural Networks as Weighted Language Recognizers*](https://aclanthology.org/N18-1205.pdf), NAACL-HLT 2018, vol. 1, §3, Corollary 5, p. 2265 (existence); Example 3, p. 2264 (initial values), and the reduction before Theorem 6, p. 2266 (use of the simulation).
