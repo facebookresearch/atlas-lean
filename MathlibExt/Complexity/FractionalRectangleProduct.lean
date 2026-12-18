@@ -30,9 +30,10 @@ any probabilistic assumption), require all $k$ entries to be one. The product co
 weight $c^k$, and every fractional cover of this conjunction costs at least $c^k$, even
 when its rectangles need not split coordinatewise. The empty conjunction is true.
 
-Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
-The statement and proof here are this formalization’s own. -/
+Source: M. Karchmer, E. Kushilevitz and N. Nisan, *Fractional covers and communication
+complexity*, SIAM J. Discrete Math. 8(1) (1995), 76–92, Lemma 2.9, Theorem 2.6 (credited there
+to L. Lovász, 1975), Section 2.3 and Theorem 2.12, pp. 80–81 (not read; unverified). Derived
+here: the form with a given matching cover and packing as hypotheses, with real weights. -/
 theorem fractional_rectangle_product {X Y I : Type*} [Fintype X] [Fintype Y] [Fintype I]
     (f : X → Y → Bool) (A : I → Finset X) (B : I → Finset Y) (v : I → ℝ)
     (w : X × Y → ℝ) (v0 : ∀ i, 0 ≤ v i) (w0 : ∀ t, 0 ≤ w t)
