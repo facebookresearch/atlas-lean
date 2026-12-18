@@ -371,11 +371,9 @@ private lemma coeff_probe_local {M : ℕ} [NeZero M] (h : Fin N) (g : Fin M)
     rw [probe_pattern, map_sum]
     refine (sum_subset (range_mono (by omega)) ?_).symm
     intro r hr hrj
-    apply coeff_marked_zero
-    have hr' : range r ⊆ range K := range_mono (by simpa using hr)
-    rw [card_image_of_injOn ((back_inj _).mono hr'), card_range]
-    simp only [mem_range, not_lt] at hrj
-    omega
+    simp only [mem_range] at hr hrj
+    exact crowded (p + ((r - 1 : ℕ) : Fin K)) (T := range r) (m := r) (w := r) (by omega) le_rfl
+      (by simp; omega)
   rw [trim h hN, trim g hM]
   refine sum_congr rfl fun r _ => coeff_local _ _ j r _ (Subset.refl _) (by simp [hN, hM])
 

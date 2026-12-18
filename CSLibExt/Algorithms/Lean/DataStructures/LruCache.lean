@@ -115,6 +115,17 @@ theorem eq_of_mem_of_fst_eq {K : Type u} {V : Type v} :
           rwa [hfst, hqe] at h
         · exact eq_of_mem_of_fst_eq nodup.2 hp hq hfst
 
+/-- **Erasing an absent key changes nothing.** If the key $k$ is not among the keys of a list
+of key–value pairs, then erasing $k$ from the list returns the list unchanged. -/
+private theorem eraseKey_eq_self_of_not_mem_keys {K : Type u} {V : Type v} [DecidableEq K]
+    {k : K} {entries : List (K × V)} (h : k ∉ entries.map Prod.fst) :
+    eraseKey k entries = entries := by
+  rw [eraseKey, List.filter_eq_self]
+  intro p hp
+  simp only [decide_eq_true_eq]
+  rintro rfl
+  exact h (List.mem_map_of_mem hp)
+
 theorem length_eraseKey_add_one {K : Type u} {V : Type v} [DecidableEq K] :
     ∀ {entries : List (K × V)} {k : K} {v : V}, (k, v) ∈ entries →
       (entries.map Prod.fst).Nodup → (eraseKey k entries).length + 1 = entries.length
@@ -126,15 +137,8 @@ theorem length_eraseKey_add_one {K : Type u} {V : Type v} [DecidableEq K] :
       · have heq : e = (k, v) :=
           eq_of_mem_of_fst_eq hnodup List.mem_cons_self hmem he
         subst heq
-        have hfilter : eraseKey k entries = entries := by
-          show entries.filter (fun p => decide (p.1 ≠ k)) = entries
-          rw [List.filter_eq_self]
-          intro p hp
-          simp only [decide_eq_true_eq]
-          intro hp1
-          apply nodup.1
-          have h : p.1 ∈ entries.map Prod.fst := List.mem_map_of_mem hp
-          rwa [hp1] at h
+        have hfilter : eraseKey k entries = entries :=
+          eraseKey_eq_self_of_not_mem_keys nodup.1
         have hhead : eraseKey k ((k, v) :: entries) = eraseKey k entries := by
           simp [eraseKey]
         rw [hhead, hfilter]
@@ -168,15 +172,8 @@ theorem perm_cons_eraseKey {K : Type u} {V : Type v} [DecidableEq K] :
       · have hpq : p = e :=
           eq_of_mem_of_fst_eq hnodup hp List.mem_cons_self he.symm
         subst hpq
-        have hfilter : eraseKey p.1 entries = entries := by
-          show entries.filter (fun q => decide (q.1 ≠ p.1)) = entries
-          rw [List.filter_eq_self]
-          intro q hq
-          simp only [decide_eq_true_eq]
-          intro hq1
-          apply nodup.1
-          have h : q.1 ∈ entries.map Prod.fst := List.mem_map_of_mem hq
-          rwa [hq1] at h
+        have hfilter : eraseKey p.1 entries = entries :=
+          eraseKey_eq_self_of_not_mem_keys nodup.1
         have hhead : eraseKey p.1 (p :: entries) = eraseKey p.1 entries := by
           simp [eraseKey]
         rw [hhead, hfilter]
@@ -306,11 +303,13 @@ public theorem get_miss {K : Type u} {V : Type v} {cap : Nat} [DecidableEq K]
   next =>
     exact ⟨rfl, rfl⟩
 
-/-- **A lookup of a stored key returns its value.** If an LRU cache stores the pair $(k, v)$,
-then looking up $k$ returns $v$. -/
-public theorem get_hit {K : Type u} {V : Type v} {cap : Nat} [DecidableEq K]
+/-- **A lookup of a stored key, exactly.** If an LRU cache stores the pair $(k, v)$, then looking
+up $k$ returns $v$, and the entries of the resulting cache are $(k, v)$ followed by the old
+entries with key $k$ erased. -/
+private theorem get_of_mem {K : Type u} {V : Type v} {cap : Nat} [DecidableEq K]
     {cache : LruCache K V cap} {k : K} {v : V} (hmem : (k, v) ∈ cache.entries) :
-    (cache.get k).1 = some v := by
+    (cache.get k).1 = some v ∧
+      (cache.get k).2.entries = (k, v) :: eraseKey k cache.entries := by
   have hf : cache.entries.find? (fun q => decide (q.1 = k)) = some (k, v) :=
     find?_eq_some_of_mem cache.nodup_keys hmem
   unfold get
@@ -318,10 +317,17 @@ public theorem get_hit {K : Type u} {V : Type v} {cap : Nat} [DecidableEq K]
   next p hpf =>
     have hp : (k, v) = p := Option.some.inj (hf.symm.trans hpf)
     subst hp
-    rfl
+    exact ⟨rfl, rfl⟩
   next hpf =>
     rw [hf] at hpf
     cases hpf
+
+/-- **A lookup of a stored key returns its value.** If an LRU cache stores the pair $(k, v)$,
+then looking up $k$ returns $v$. -/
+public theorem get_hit {K : Type u} {V : Type v} {cap : Nat} [DecidableEq K]
+    {cache : LruCache K V cap} {k : K} {v : V} (hmem : (k, v) ∈ cache.entries) :
+    (cache.get k).1 = some v :=
+  (get_of_mem hmem).1
 
 /-- **A successful lookup moves the entry to the front.** If an LRU cache stores the pair
 $(k, v)$, then after looking up $k$ the most recently used (first) entry of the cache is
@@ -329,17 +335,8 @@ $(k, v)$. -/
 public theorem get_promotes {K : Type u} {V : Type v} {cap : Nat} [DecidableEq K]
     {cache : LruCache K V cap} {k : K} {v : V} (hmem : (k, v) ∈ cache.entries) :
     (cache.get k).2.entries.head? = some (k, v) := by
-  have hf : cache.entries.find? (fun q => decide (q.1 = k)) = some (k, v) :=
-    find?_eq_some_of_mem cache.nodup_keys hmem
-  unfold get
-  split
-  next p hpf =>
-    have hp : (k, v) = p := Option.some.inj (hf.symm.trans hpf)
-    subst hp
-    rfl
-  next hpf =>
-    rw [hf] at hpf
-    cases hpf
+  rw [(get_of_mem hmem).2]
+  rfl
 
 /--
 **Lookup after insertion into an LRU cache.** For every LRU cache of positive capacity, every key
@@ -520,16 +517,8 @@ public theorem evicted_is_least_recent {K : Type u} {V : Type v} {cap : Nat} [De
     (hnew : k' ∉ cache.keys) (hk : k ∈ cache.keys)
     (hevicted : k ∉ (cache.put k' v).keys) :
     cache.keys.getLast? = some k ∧ cache.size = cap := by
-  have herase : eraseKey k' cache.entries = cache.entries := by
-    show cache.entries.filter (fun p => decide (p.1 ≠ k')) = cache.entries
-    rw [List.filter_eq_self]
-    intro p hp
-    simp only [decide_eq_true_eq]
-    intro hp1
-    apply hnew
-    show k' ∈ cache.entries.map Prod.fst
-    rw [← hp1]
-    exact List.mem_map_of_mem hp
+  have herase : eraseKey k' cache.entries = cache.entries :=
+    eraseKey_eq_self_of_not_mem_keys hnew
   have hputkeys : (cache.put k' v).keys = (k' :: cache.keys).take cap := by
     show (((k', v) :: eraseKey k' cache.entries).take cap).map Prod.fst =
       (k' :: cache.keys).take cap

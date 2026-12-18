@@ -339,14 +339,19 @@ def bandedScore (xs ys : List α) : Option ℤ :=
   List.argmax id (((alignments xs ys).filter (fun A => bandedFrom w 0 0 A)).map
     (alignmentScore σ gap))
 
+/-- A valid alignment of `xs` and `ys` that is banded with width `w` belongs to the
+filtered enumeration over which `bandedScore` maximizes. -/
+private theorem mem_filter_bandedFrom {xs ys : List α} {A : Alignment α}
+    (hA : IsAlignment A xs ys) (hb : IsBanded w A) :
+    A ∈ (alignments xs ys).filter (fun A => bandedFrom w 0 0 A) :=
+  List.mem_filter.mpr ⟨(mem_alignments _ _ _).mpr hA, hb⟩
+
 /-- Every valid alignment within width `w` scores at most `s` when the banded
 score of its rows is `some s`. -/
 theorem alignmentScore_le_bandedScore {xs ys : List α} {A : Alignment α} {s : ℤ}
     (hA : IsAlignment A xs ys) (hb : IsBanded w A)
     (h : bandedScore σ gap w xs ys = some s) : alignmentScore σ gap A ≤ s := by
-  have hmem : A ∈ (alignments xs ys).filter (fun A => bandedFrom w 0 0 A) := by
-    rw [List.mem_filter]
-    exact ⟨(mem_alignments _ _ _).mpr hA, hb⟩
+  have hmem := mem_filter_bandedFrom w hA hb
   have hmem_argmax : s ∈ List.argmax id (((alignments xs ys).filter
       (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) :=
     Option.mem_def.2 h
@@ -373,16 +378,24 @@ $x$ and $y$ (under $\sigma$, $g$ and width $w$) is defined and equals $s$, then 
 the Needleman–Wunsch score of $x$ and $y$. -/
 theorem bandedScore_le_nwScore {xs ys : List α} {s : ℤ}
     (h : bandedScore σ gap w xs ys = some s) : s ≤ nwScore σ gap xs ys := by
-  have hmem : s ∈ (((alignments xs ys).filter
-      (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) :=
-    List.argmax_mem (Option.mem_def.2 h)
-  rw [List.mem_map] at hmem
-  obtain ⟨A, hA, hAscore⟩ := hmem
-  rw [List.mem_filter] at hA
-  obtain ⟨hAmem, -⟩ := hA
-  rw [mem_alignments] at hAmem
-  rw [← hAscore]
-  exact alignmentScore_le_nwScore σ gap xs ys A hAmem
+  obtain ⟨A, hA, -, hscore⟩ := exists_banded_eq_bandedScore σ gap w h
+  rw [← hscore]
+  exact alignmentScore_le_nwScore σ gap xs ys A hA
+
+/-- If some valid alignment of `xs` and `ys` is banded with width `w`, then the banded
+score of `xs` and `ys` is `some s` for some integer `s`. -/
+private theorem exists_bandedScore_eq_some {xs ys : List α}
+    (h : ∃ A, IsAlignment A xs ys ∧ IsBanded w A) :
+    ∃ s, bandedScore σ gap w xs ys = some s := by
+  obtain ⟨A, hA, hb⟩ := h
+  cases harg : List.argmax id (((alignments xs ys).filter
+      (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) with
+  | none =>
+      have hmem := List.mem_map_of_mem (f := alignmentScore σ gap)
+        (mem_filter_bandedFrom w hA hb)
+      rw [List.argmax_eq_none.mp harg] at hmem
+      exact absurd hmem (by simp)
+  | some s => exact ⟨s, harg⟩
 
 /-- **Banded alignment is exact when some optimal alignment is banded.** Let $\sigma$ be an
 integer substitution score on an alphabet, $g$ an integer gap score and $w \in \mathbb{N}$ a
@@ -395,34 +408,11 @@ theorem bandedScore_eq_nwScore_of_banded_optimal {xs ys : List α}
       alignmentScore σ gap A = nwScore σ gap xs ys) :
     bandedScore σ gap w xs ys = some (nwScore σ gap xs ys) := by
   obtain ⟨A, hA, hb, hscore⟩ := h
-  have hmem : A ∈ (alignments xs ys).filter (fun A => bandedFrom w 0 0 A) := by
-    rw [List.mem_filter]
-    exact ⟨(mem_alignments _ _ _).mpr hA, hb⟩
-  have hne : (((alignments xs ys).filter
-      (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) ≠ [] := by
-    intro hempty
-    have : alignmentScore σ gap A ∈
-        (((alignments xs ys).filter
-          (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) :=
-      List.mem_map_of_mem hmem
-    rw [hempty] at this
-    exact absurd this (by simp)
-  obtain ⟨s, hs⟩ : ∃ s, bandedScore σ gap w xs ys = some s := by
-    cases harg : List.argmax id (((alignments xs ys).filter
-        (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) with
-    | none =>
-        have hempty := List.argmax_eq_none.mp harg
-        exact absurd hempty hne
-    | some s => exact ⟨s, harg⟩
+  obtain ⟨s, hs⟩ := exists_bandedScore_eq_some σ gap w ⟨A, hA, hb⟩
   have hle : s ≤ nwScore σ gap xs ys := bandedScore_le_nwScore σ gap w hs
   have hge : nwScore σ gap xs ys ≤ s := by
     rw [← hscore]
-    have hmem_argmax : s ∈ List.argmax id (((alignments xs ys).filter
-        (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) :=
-      Option.mem_def.2 hs
-    have hle_argmax := List.le_of_mem_argmax (f := id)
-      (List.mem_map_of_mem hmem) hmem_argmax
-    exact hle_argmax
+    exact alignmentScore_le_bandedScore σ gap w hA hb hs
   have hseq : s = nwScore σ gap xs ys := le_antisymm hle hge
   rw [hseq] at hs
   exact hs
@@ -439,15 +429,8 @@ theorem bandedScore_none_of_length_diff_gt {xs ys : List α}
   | none => rfl
   | some s =>
       exfalso
-      have hmem : s ∈ (((alignments xs ys).filter
-          (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) :=
-        List.argmax_mem (Option.mem_def.2 hs)
-      rw [List.mem_map] at hmem
-      obtain ⟨A, hA, -⟩ := hmem
-      rw [List.mem_filter] at hA
-      obtain ⟨hAmem, hb⟩ := hA
-      rw [mem_alignments] at hAmem
-      have hdiff := isBanded_length_diff w hAmem hb
+      obtain ⟨A, hA, hb, -⟩ := exists_banded_eq_bandedScore σ gap w hs
+      have hdiff := isBanded_length_diff w hA hb
       linarith
 
 /-- **The banded score is defined when the lengths are close.** Fix a substitution score
@@ -457,27 +440,9 @@ by at most $w$, that is $\bigl| |x| - |y| \bigr| \le w$, then the banded alignme
 and $y$ (for $\sigma$, $g$ and $w$) is defined: it equals some integer $s$. -/
 theorem bandedScore_some_of_length_diff_le {xs ys : List α}
     (h : |(xs.length : ℤ) - (ys.length : ℤ)| ≤ (w : ℤ)) :
-    ∃ s, bandedScore σ gap w xs ys = some s := by
-  have hmem : diagAlign xs ys ∈
-      (alignments xs ys).filter (fun A => bandedFrom w 0 0 A) := by
-    rw [List.mem_filter]
-    exact ⟨(mem_alignments _ _ _).mpr (isAlignment_diagAlign xs ys),
-      isBanded_diagAlign w h⟩
-  have hne : (((alignments xs ys).filter
-      (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) ≠ [] := by
-    intro hempty
-    have : alignmentScore σ gap (diagAlign xs ys) ∈
-        (((alignments xs ys).filter
-          (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) :=
-      List.mem_map_of_mem hmem
-    rw [hempty] at this
-    exact absurd this (by simp)
-  cases harg : List.argmax id (((alignments xs ys).filter
-      (fun A => bandedFrom w 0 0 A)).map (alignmentScore σ gap)) with
-  | none =>
-      have hempty := List.argmax_eq_none.mp harg
-      exact absurd hempty hne
-  | some s => exact ⟨s, harg⟩
+    ∃ s, bandedScore σ gap w xs ys = some s :=
+  exists_bandedScore_eq_some σ gap w
+    ⟨diagAlign xs ys, isAlignment_diagAlign xs ys, isBanded_diagAlign w h⟩
 
 end Banded
 
