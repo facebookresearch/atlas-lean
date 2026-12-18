@@ -24,9 +24,10 @@ This module defines the alternating stride sum. For integers $q,t \ge 1$, it pro
 partial sums with weight $1/n + 1/(n+q)$ converge to $\zeta(t+1)$, and that for nonnegative
 even integers $p$ the partial sums with weight $1/n^{p+1} + 1/(n+q)^{p+1}$ converge to
 $\zeta(p+t+1)$. The proof uses the stride recurrence and finite telescoping; it does not
-need the parity hypothesis, which is retained in the statement of Theorem 4. The module also
-bounds the partial sums of the alternating series $\sum_j (-1)^j / (a + qj)$ and evaluates the
-series by Ramanujan's digamma series, for the digamma stride series.
+need the parity hypothesis, which is retained in the statement of Theorem 4. For a real number
+$a > 0$, the module also bounds the partial sums of the alternating series
+$\sum_j (-1)^j / (a + qj)$ for every natural number $q$, and for $q > 0$ evaluates the series by
+Ramanujan's digamma series, for the digamma stride series.
 
 ## References
 
@@ -69,8 +70,10 @@ private theorem div_add_eq_local {q n : ℕ} (hq : 0 < q) (hn : 0 < n) :
     (n + q + q - 1) / q = (n + q - 1) / q + 1 := by
   rw [(by omega : n + q + q - 1 = n + q - 1 + q), Nat.add_div_right _ hq]
 
-/-- For $q > 0$, a natural number $j$ is less than $(n + q - 1)/q$, the number of terms of
-the alternating stride sum $S_{q,t}(n)$, if and only if $qj < n$. -/
+/-- For natural numbers $q$, $n$ and $j$ with $q > 0$, $j$ is less than
+$\lfloor (n + q - 1)/q \rfloor = \lceil n/q \rceil$, the number of terms of the alternating
+stride sum $S_{q,t}(n)$, if and only if $qj < n$. This is the strict form of Mathlib's
+`ceilDiv_le_iff_le_mul`. -/
 public theorem lt_add_sub_one_div_iff_mul_lt {q n j : ℕ} (hq : 0 < q) :
     j < (n + q - 1) / q ↔ q * j < n := by
   rw [← Nat.ceilDiv_eq_add_pred_div]
