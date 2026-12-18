@@ -1,5 +1,7 @@
 # Process algebra laws
 
+- [Choice and parallel expansion axioms for finite CCS](choice-and-parallel-expansion-axioms.md)
+- [Extension lemma for equivalences on process terms](extension-lemma-for-process-terms.md)
 - [Complete axiomatization of strong bisimilarity for finite CCS](complete-axiomatization-of-strong-bisimilarity.md)
 - [Complete axiomatization of observation congruence for finite sums](observation-congruence-for-finite-sums.md)
 - [Complete axiomatization of observation congruence with parallel composition](observation-congruence-with-parallel-composition.md)
