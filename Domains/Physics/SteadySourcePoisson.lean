@@ -172,6 +172,10 @@ private lemma steadySourceCounts_eq_poissonMeasure_real {rate t : ℝ} {r : NNRe
   rw [steadySourceCounts_eq, poissonMeasure_real_singleton, hr, neg_mul]
   ring
 
+-- Part 4 uses neither the independence nor the measurability of the counts, nor that `P` is a
+-- probability measure: `ProbabilityTheory.integral_sum_ite_eq_of_hasLaw_poissonMeasure` is the
+-- general form. The closed form and the uniqueness of part 1 hold at every real rate
+-- (`steadySourceCounts_eq`, `steadySourceCounts_unique`).
 /-- For a positive constant count rate `rate`, Bateman's equations have a unique solution on
 nonnegative times: `W n t = (rate * t) ^ n / n! * exp (-rate * t)`. The functions are continuous at
 zero; derivatives are required only at positive times. The recursive construction uses
