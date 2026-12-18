@@ -94,21 +94,6 @@ public theorem IsZeckendorfCollection.zero_mem {E : Set (ℕ →₀ ℕ)} (h : I
     0 ∈ E :=
   h.1
 
-/-- **Zeckendorf collections are determined by their immediate predecessors.** Index
-coefficient functions from $0$, and for $m \in \mathbb N$ let $\beta^{(m)}$ be the coefficient
-function with entry $1$ at index $m$ and $0$ elsewhere. Suppose that for each $m \ge 1$ a finitely
-supported coefficient function $\theta^{(m)}$ is given whose entry at index $m - 1$ is nonzero and
-whose entries at all indices $j \ge m$ are $0$. Then there is a unique Zeckendorf collection $E$
-such that, for every $m \ge 1$, $\theta^{(m)}$ is the immediate predecessor of $\beta^{(m)}$ in
-$E$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 3 (`integers-2025-A25-thm-3`; arXiv:2308.12872v1, Section 2.2, quoting Chang 2021). -/
-public theorem_wanted existsUnique_zeckendorfCollection (θ : ℕ → ℕ →₀ ℕ)
-    (hθ : ∀ m, 1 ≤ m → θ m (m - 1) ≠ 0 ∧ ∀ j, m ≤ j → θ m j = 0) :
-    ∃! E : Set (ℕ →₀ ℕ), IsZeckendorfCollection E ∧
-      ∀ m, 1 ≤ m → IsImmediatePredecessor E (Finsupp.single m 1) (θ m)
-
 /-- **Periodic collections are Zeckendorf collections.** Let $L = (e_1, \dots, e_N)$ be a list of
 natural numbers with $N \ge 2$ and $e_1 \ne 0$, and let $E$ be the periodic Zeckendorf collection
 determined by $L$ (the sums of finitely many $L$-blocks with pairwise disjoint support
@@ -271,9 +256,6 @@ public theorem_wanted existsUnique_lStar_fundamentalSequence (L : List ℕ) (hL 
         -1 + ∑ k ∈ Finset.Ico 1 L.length, (L.getD (k - 1) 0 : ℝ) * ω ^ k +
           (1 + (L.getD (L.length - 1) 0 : ℝ)) * ω ^ L.length = 0 →
         ∀ m, Q m = ω ^ (m + 1)
-
-
-
 
 /-! ### Sections 3.3-4: the function `δ*` on `(0, 1)`
 
