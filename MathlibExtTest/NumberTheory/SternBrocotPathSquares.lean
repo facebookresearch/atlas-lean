@@ -25,7 +25,7 @@ example :
     let M := R
     5 = (M.transpose.mulVec ![1, 1] 0) ^ 2 + (M.transpose.mulVec ![1, 1] 1) ^ 2 := by
   refine sq_add_sq_of_sternBrocot_path (p := 5) (x₀ := 2)
-    (by decide) (by decide) (by decide) (by decide) (by decide) 0 (fun _ => 2)
+    (by decide) (by decide) (by decide) (by decide) 0 (fun _ => 2)
     (fun _ _ => by decide) ?_
   change (5 / 2 : ℚ) = ([2, 2] : List ℕ).foldr (fun a acc => (a : ℚ) + acc⁻¹) 0
   norm_num [List.bind_eq_flatMap, List.pure_def]
@@ -35,7 +35,7 @@ example :
     let M := R * L
     13 = (M.transpose.mulVec ![1, 1] 0) ^ 2 + (M.transpose.mulVec ![1, 1] 1) ^ 2 := by
   refine sq_add_sq_of_sternBrocot_path (p := 13) (x₀ := 5)
-    (by decide) (by decide) (by decide) (by decide) (by decide) 1
+    (by decide) (by decide) (by decide) (by decide) 1
     (fun i => if i = 1 then 1 else 2) (by intro i _; split <;> decide) ?_
   change (13 / 5 : ℚ) = ([2, 1, 1, 2] : List ℕ).foldr (fun a acc => (a : ℚ) + acc⁻¹) 0
   norm_num [List.bind_eq_flatMap, List.pure_def]
@@ -45,7 +45,7 @@ example :
     let M := R * L * R ^ 2
     73 = (M.transpose.mulVec ![1, 1] 0) ^ 2 + (M.transpose.mulVec ![1, 1] 1) ^ 2 := by
   refine sq_add_sq_of_sternBrocot_path (p := 73) (x₀ := 27)
-    (by decide) (by decide) (by decide) (by decide) (by decide) 2
+    (by decide) (by decide) (by decide) (by decide) 2
     (fun i => if i = 1 then 1 else 2) (by intro i _; split <;> decide) ?_
   change (73 / 27 : ℚ) = ([2, 1, 2, 2, 1, 2] : List ℕ).foldr (fun a acc => (a : ℚ) + acc⁻¹) 0
   norm_num [List.bind_eq_flatMap, List.pure_def]

@@ -67,7 +67,7 @@ private theorem cylinder_00_subset :
 example {x : ℕ → Bool} (hx : x ∈ zeckAdic) (h7 : x 7 = false) (h6 : x 6 = false)
     (h5 : x 5 = true) (h4 : x 4 = false) (h3 : x 3 = true) (h2 : x 2 = false) :
     x ∈ zeckNIZ 1 6 := by
-  have step := zeckNIZ_cylinder_shift (r := 1) (k := 2) le_rfl le_rfl zero_mem_zeckAdic
+  have step := zeckNIZ_cylinder_shift (r := 1) (k := 2) le_rfl zero_mem_zeckAdic
     cylinder_00_subset
   let y : ℕ → Bool := fun i => decide (i = 3)
   have hy : y ∈ zeckAdic := by
@@ -79,7 +79,7 @@ example {x : ℕ → Bool} (hx : x ∈ zeckAdic) (h7 : x 7 = false) (h6 : x 6 = 
     rintro z ⟨hz, hz5, hz4, hzy⟩
     exact step ⟨hz, hz5, hz4, hzy 3 (by omega) (by omega), hzy 2 (by omega) (by omega),
       fun i hi hi' => by omega⟩
-  refine zeckNIZ_cylinder_shift (r := 1) (k := 4) le_rfl (by omega) hy hC
+  refine zeckNIZ_cylinder_shift (r := 1) (k := 4) (by omega) hy hC
     ⟨hx, h7, h6, h5, h4, fun i hi hi' => ?_⟩
   interval_cases i
   · exact h2
@@ -104,7 +104,7 @@ example {x : ℕ → Bool} (hx : x ∈ zeckAdic) (h6 : x 6 = false) (h5 : x 5 = 
       simp [hz4]
     simp only [mem_zeckNIZ_iff_prefix_values, Nat.reduceSub, v2, v3]
     decide
-  refine zeckNIZ_cylinder_shift (r := 2) (k := 3) (by omega) (by omega) zero_mem_zeckAdic hC
+  refine zeckNIZ_cylinder_shift (r := 2) (k := 3) (by omega) zero_mem_zeckAdic hC
     ⟨hx, h6, h5, h4, h3, fun i hi hi' => ?_⟩
   interval_cases i
   exact h2
