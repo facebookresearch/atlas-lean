@@ -9,6 +9,7 @@ module
 
 public import CSLibExt.Computability.Complexity.DensestKSubgraph.Internal.Hardness.Prepare
 public import CSLibExt.Computability.Complexity.Karp.CliqueComplete
+import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 
 /-! # Canonical polynomial-time CLIQUE-to-DENSEST k-SUBGRAPH reduction -/
 
@@ -219,46 +220,16 @@ private theorem walk_excludes {j : K} (hm : K.prep .matrix ≠ j) (hn : K.prep .
   | r r => cases r <;> first | exact hm | exact hn | exact hw _
   | d | temp => exact hw _
 
-private theorem mem_parse {x bits : List Bool} {k n : ℕ}
-    (h : CliquePrepare.parse x = some (k, n, bits)) :
-    decodeKG x = some (k, n, bits) ∧ bits.length = (pairs n).length := by
-  unfold CliquePrepare.parse at h
-  exact (Option.filter_eq_some_iff.mp h).imp_right (by simp)
-
-private theorem encodeList_bound (n : ℕ) (es : List (ℕ × ℕ))
-    (h : ∀ e ∈ es, e.1 ≤ n ∧ e.2 ≤ n) :
-    (bitEncode es).length ≤ es.length * (6 * n + 3) := by
-  induction es with
-  | nil => exact Nat.zero_le _
-  | cons e es ih =>
-    have he := h e (by simp)
-    have he₁ := EmitSS.encodeNat_length_le e.1
-    have he₂ := EmitSS.encodeNat_length_le e.2
-    have h₁ : (bitEncode e.1).length ≤ n := he₁.trans he.1
-    have h₂ : (bitEncode e.2).length ≤ n := he₂.trans he.2
-    have ht := ih (fun a ha => h a (List.mem_cons_of_mem _ ha))
-    change (delimit (bitEncode e) ++ bitEncode es).length ≤ _
-    rw [List.length_cons, Nat.succ_mul, List.length_append, length_delimit]
-    change 2 * (delimit (bitEncode e.1) ++ bitEncode e.2).length + 1 + _ ≤ _
-    rw [List.length_append, length_delimit]
-    omega
-
 private theorem edgeLength_bound (n : ℕ) (bits : List Bool) :
     (bitEncode (edgesOfBits n bits)).length ≤ bits.length * (6 * n + 3) := by
   have hl : (edgesOfBits n bits).length ≤ bits.length := by
     unfold edgesOfBits markedEdges
     exact (List.length_filterMap_le _ _).trans (by simp)
-  refine (encodeList_bound n _ ?_).trans (Nat.mul_le_mul_right _ hl)
+  refine (PolynomialEncoding.list_nat_pair_encode_length_le n _ ?_).trans
+    (Nat.mul_le_mul_right _ hl)
   intro e he
-  obtain ⟨⟨p, b⟩, h, hh⟩ := List.mem_filterMap.mp he
-  cases b with
-  | false => cases hh
-  | true =>
-    have hpe : p = e := Option.some.inj hh
-    subst p
-    obtain ⟨u, v⟩ := e
-    obtain ⟨hu, hv⟩ := mem_pairs.mp (List.of_mem_zip h).1
-    exact ⟨(hu.trans hv).le, hv.le⟩
+  have h := CliqueCorrect.edge_increasing he
+  exact ⟨(h.1.trans h.2).le, h.2.le⟩
 
 /- All work starts with empty stacks other than the bit input. -/
 def init (x : List Bool) : (k : K) → List (Γ k)
@@ -275,15 +246,13 @@ private theorem bounded_total (x : List Bool) (v : Bool) :
   cases h : CliquePrepare.parse x with
   | none =>
     have hOut : cliqueToDensest x = [] := by
-      unfold CliquePrepare.parse at h
+      have hnone := CliquePrepare.parse_eq_none_iff.mp h
       unfold cliqueToDensest
       cases hc : decodeKG x with
       | none => rfl
       | some q =>
         obtain ⟨k, n, bits⟩ := q
-        by_cases hh : bits.length = (pairs n).length
-        · simp [hc, hh] at h
-        · simp [hh]
+        simp [hnone k n bits hc]
     simp only [h, Option.isSome_none, Bool.false_eq_true, ↓reduceIte, prepLabel] at r₁
     have hpows : (L + 1) ^ 2 ≤ (L + 1) ^ 3 :=
       Nat.pow_le_pow_right (by omega) (by decide)
@@ -293,7 +262,7 @@ private theorem bounded_total (x : List Bool) (v : Bool) :
     rfl
   | some q =>
     obtain ⟨k, n, bits⟩ := q
-    obtain ⟨hd, hbits⟩ := mem_parse h
+    obtain ⟨hd, hbits⟩ := CliquePrepare.parse_eq_some_iff.mp h
     have hx := decodeKG_eq_some_iff.mp hd
     have hlen : L = k + n + bits.length + 2 := by
       dsimp [L]

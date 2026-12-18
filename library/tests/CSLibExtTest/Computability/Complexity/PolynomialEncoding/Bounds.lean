@@ -38,3 +38,7 @@ example : (bitEncode ([] : List Nat)).length ≤ 0 * (2 * 0 + 1) :=
 example : (bitEncode [0, 1, 1]).length ≤ 3 * (2 * 3 + 1) :=
   bounded_nat_list_encode_length_le [0, 1, 1] 3 (by decide) (by decide)
 example : (bitEncode [0, 0, 0]).length = 3 := by decide
+example : (bitEncode ([] : List (Nat × Nat))).length ≤ 0 * (6 * 0 + 3) :=
+  list_nat_pair_encode_length_le 0 [] (by simp)
+example : (bitEncode ([(0, 1), (2, 3)] : List (Nat × Nat))).length ≤ 2 * (6 * 3 + 3) :=
+  list_nat_pair_encode_length_le 3 [(0, 1), (2, 3)] (by decide)
