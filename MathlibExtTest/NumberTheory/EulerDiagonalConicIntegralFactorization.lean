@@ -14,5 +14,5 @@ open MetaMathlibExt
 
 example (u v w : ℤ) (h : u ^ 2 + v ^ 2 = 2 * w ^ 2) :
     (2 * w - (u + v)) * (2 * w + (u + v)) = (u - v) ^ 2 := by
-  simpa using (euler_diagonal_conic_integral_factorization 1 2 1 1 1 (by decide)
+  simpa using (euler_diagonal_conic_integral_factorization 1 2 1 1 1
     (by decide)).2 u v w (by simpa using h)
