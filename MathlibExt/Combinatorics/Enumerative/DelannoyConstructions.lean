@@ -357,7 +357,8 @@ public theorem genDelannoyUpper_succ_right_sub (k m n : ℕ) (hm : 1 ≤ m) :
 
 /-- Horizontal sum identity for the lower generalized Delannoy numbers: Pascal's rule on the
 second binomial factor splits `D_k(m, n + 1)` into `D_(k-1)(m, n)` and a remainder, and Pascal's
-rule on the first factor merges that remainder with `D_k(m, n)` into `D_(k-1)(m, n)`. -/
+rule on the first factor merges that remainder with `D_k(m, n)` into `D_(k-1)(m, n)`, for `1 ≤ k`,
+`k ≤ m` and `k ≤ n`. -/
 private theorem genDelannoyLower_add_succ_right (k m n : ℕ) (hk : 1 ≤ k) (hm : k ≤ m)
     (hn : k ≤ n) :
     genDelannoyLower k m n + genDelannoyLower k m (n + 1) = 2 * genDelannoyLower (k - 1) m n := by
