@@ -13,14 +13,16 @@ Let $A \in \mathbb C^{n \times n}$ ($n \ge 1$) and consider the autonomous linea
 
 ## Proof depends on
 
+- [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block.md)
 - [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md)
 
 ## Expansion
 
-- Prove that for a single Jordan block $J = \alpha I + N$ of size $m$, $\exp(t J) = e^{\alpha t} \sum_{k = 0}^{m - 1} \frac{t^k}{k!} N^k$ for every $t \in \mathbb R$ (Teschl, 2012, Section 3.1, Equation (3.18), p. 62).
-- Prove that a solution $x(t) = \exp(t A) x_0$ converges to $0$ as $t \to \infty$ if and only if $x_0$ lies in the sum of the generalized eigenspaces of $A$ for eigenvalues with $\operatorname{Re} \alpha < 0$ (Teschl, 2012, Section 3.2, Theorem 3.4, p. 71).
-- Prove that a solution $x(t) = \exp(t A) x_0$ remains bounded as $t \to \infty$ if and only if $x_0$ lies in the sum of the generalized eigenspaces for eigenvalues with $\operatorname{Re} \alpha < 0$ and the eigenspaces for eigenvalues with $\operatorname{Re} \alpha = 0$ (Teschl, 2012, Section 3.2, Theorem 3.4, p. 71).
+- Prove that for a single [Jordan block](../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/jordan-block.md) $J = \alpha I + N$ of size $m$, $\exp(t J) = e^{\alpha t} \sum_{k = 0}^{m - 1} \frac{t^k}{k!} N^k$ for every $t \in \mathbb R$, using the [exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md) (Teschl, 2012, Section 3.1, Equation (3.18), p. 62, as corrected in the errata).
+- Prove that a solution $x(t) = \exp(t A) x_0$ converges to $0$ as $t \to \infty$ if and only if $x_0$ lies in the sum of the generalized eigenspaces of $A$ for eigenvalues with $\operatorname{Re} \alpha < 0$ (stated without proof in Teschl, 2012, Section 3.2, Theorem 3.4 and the discussion before it, pp. 70–71).
+- Prove that a solution $x(t) = \exp(t A) x_0$ remains bounded as $t \to \infty$ if and only if $x_0$ lies in the sum of the generalized eigenspaces for eigenvalues with $\operatorname{Re} \alpha < 0$ and the eigenspaces for eigenvalues with $\operatorname{Re} \alpha = 0$ (stated without proof in Teschl, 2012, Section 3.2, Theorem 3.4 and the discussion before it, pp. 70–71).
 
 ## Sources
 
 - Gerald Teschl, [*Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/ode.pdf), Graduate Studies in Mathematics 140, AMS, 2012, Section 3.2, Theorem 3.4 and Corollaries 3.5–3.6, p. 71.
+- Gerald Teschl, [*Errata to Ordinary Differential Equations and Dynamical Systems*](https://www.mat.univie.ac.at/~gerald/ftp/book-ode/errata.pdf), updated October 2, 2026, entry for page 62; read in the copy with SHA-256 8f59481862eed68fb393d1a5a30e6be725ce441488134d439ac6571b0ba18b17, alongside the author's preliminary version of the book with SHA-256 362433156525216abf596c17ce843204510e96d57afa4284a37c7aa5a9ffc36e.
