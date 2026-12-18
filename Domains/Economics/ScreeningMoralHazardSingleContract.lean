@@ -24,7 +24,8 @@ In the model of screening with moral hazard under limited liability (`Model`), w
 measure on the types and output probabilities bounded away from zero, Gottlieb and Moreira show
 that under multiplicative separability an optimal single contract pays only at outputs where the
 averaged likelihood-ratio statistic `h_i / p̄_i` is largest, or only at outputs where it is
-smallest.
+smallest. The theorem here also assumes that each output probability under the mechanism's
+efforts, `θ ↦ p^θ_{e(θ),i}`, is measurable.
 
 ## Main results
 
@@ -35,11 +36,13 @@ smallest.
 Under multiplicative separability, with direction `h` and function `I`, a type's gain from
 switching efforts under a contract `v` depends on `v` only through `K(v) = ∑_i h_i v_i`, so every
 contract `v ≥ 0` with `K(v) = K(w)`, offered to every type with the same efforts, is again a
-mechanism. Its expected profit is `∑_i p̄_i (x_i - v_i)`, so the optimal contract `w` minimizes
-`∑_i p̄_i v_i` over these contracts. When `K(w) > 0`, the bound `h_i ≤ r p̄_i` with
-`r = max_j h_j / p̄_j` gives `∑_i p̄_i v_i ≥ K(w) / r`, attained by paying only at a maximizer, and
-equality forces `w_i = 0` wherever `h_i / p̄_i < r`; the case `K(w) < 0` is the same for `-h`, and
-`K(w) = 0` forces `w = 0`. Only the mechanisms with integrable expected profit are compared.
+mechanism. Since each `θ ↦ p^θ_{e(θ),i}` is measurable and bounded, hence integrable, the
+expected profit of that mechanism is `∑_i p̄_i (x_i - v_i)`, and each `p̄_i` is at least the
+positive lower bound of the probabilities; so the optimal contract `w` minimizes `∑_i p̄_i v_i`
+over these contracts. When `K(w) > 0`, the bound `h_i ≤ r p̄_i` with `r = max_j h_j / p̄_j` gives
+`∑_i p̄_i v_i ≥ K(w) / r`, attained by paying only at a maximizer, and equality forces `w_i = 0`
+wherever `h_i / p̄_i < r`; the case `K(w) < 0` is the same for `-h`, and `K(w) = 0` forces
+`w = 0`. Only the mechanisms with integrable expected profit are compared.
 
 ## References
 

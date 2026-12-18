@@ -16,10 +16,10 @@ import Mathlib.Tactic.Positivity
 /-!
 # Tests for `Domains.Economics.ScreeningMoralHazardSingleContract`
 
-With two outputs, failure and success, and the direction `h = (-1, 1)`, the statistic
-`h_i / p̄_i` is negative at failure and positive at success. So an optimal single contract
-pays only at success (a pure bonus) or only at failure; here for a single type, with the
-probability measure the point mass.
+With two outputs, failure and success, the direction `h = (-1, 1)` and output probabilities
+bounded below by a positive constant, the statistic `h_i / p̄_i` is negative at failure and
+positive at success. So an optimal single contract pays only at success (a pure bonus) or only
+at failure; here for a single type, with the probability measure the point mass.
 -/
 
 open MeasureTheory
