@@ -10,19 +10,26 @@ The source allows recursive presentations on countably many generators, as for t
 
 ## Depends on
 
+
 - [Power problem of a finitely generated group](../../conjugacy-order-and-power-problems/order-and-power-problems/power-problem.md)
 - [Group](../../../group-basics/group.md)
 - [Recursively presented group](../../../orderable-groups/word-problem-for-orderable-groups/is-recursively-presented.md)
 - [Solvable conjugacy problem for a quotient of a free group](../../decision-problems-in-free-abelianized-extensions/conjugacy-problem-solvable.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Finitely presented group](../../finite-generation-and-presentation/finitely-presented-group.md)
 
 ## Proof depends on
 
-None.
+
+- [A power-exponent bound after substituting in a free group](free-group-substitution-power-bound.md)
+- [Two-power equations detect the range of the indexing map](two-power-equations-detect-range.md)
+- [Two-power equations reduce along a computable embedding](two-power-reduction-along-embeddings.md)
 
 ## Expansion
 
-Proposition 2.1 of the source constructs a recursively presented group $G_0$ with decidable $\mathrm{P}[1]$ and undecidable $\mathrm{P}[2]$. A computable embedding of $G_0$ into a finitely presented group with decidable conjugacy and power problems, built from embedding theorems of Olshanskii and Sapir, preserves the solution sets of the equations $g_0 = g_1^x g_2^y$ with coefficients in $G_0$, so $\mathrm{P}[2]$ stays undecidable.
+For the auxiliary group in Proposition 2.1, Claim 2 establishes undecidability at order two by encoding membership in the range of the indexing function. Decidability of the ordinary power problem still requires the word-problem algorithm of Claim 1 and the power-problem algorithm of Claim 3. These use free-product normal forms and the substitution estimate of Lemma 2.3; the power-problem argument also uses the ordinary free-group exponent bound of Lemma 2.2.
+
+The finite-presentation step still requires the computable embedding into a finitely presented group with decidable conjugacy and power problems. Theorem 3.1 and Remark 3.2 describe the construction through a sequence of HNN extensions, a two-generator encoding, an embedding into a finitely presented group, and a final application of the two-generator encoding. Once the computable embedding is available, the solution-set reduction from the proof of Theorem A transfers undecidability at order two.
 
 ## Sources
 
