@@ -76,19 +76,19 @@ private theorem point (m q k : ℕ) :
   rw [size]
   nlinarith only [mul_le_mul_of_nonneg_left bd (by positivity : (0:ℤ)≤n)]
 
-/-- **Minimizing average waiting time need not exclude a full-period delay on two clocks.**
-Let $m≥2$ and $n=qm+1$ with $q≥1$. On a rectangular bank of equiprobable seeds, demand
-uniform residues modulo each period. A short optimal bank simply adds its seed indices,
-never waiting more than $m+n-2$. Another optimal bank normally waits the longer-clock
-seed index, but on its very last column makes as many additional full turns as the
-shorter-clock index. It reaches $mn-1$ on one ticket. Both banks have the very same
-minimum total delay among *all* banks with those two residue histograms. The long wait
-is not a necessary price of optimality: the short bank certifies otherwise. Separate
-phase tests are meant here, not a requirement of a uniform joint residue pair.
+/-- **Two mean-optimal delay banks on two clocks with very different waits on one ticket.**
+Let $m≥2$ and $n=qm+1$ with $q≥1$. A bank assigns a nonnegative integer wait $d(i,j)$ to
+each seed $(i,j)$ with $i<m$ and $j<n$; its total wait is $\sum_{j<n}\sum_{i<m} d(i,j)$.
+The short bank waits $i+j$. The long bank waits $j$, except in the last column $j=n-1$,
+where it waits $j+ni$, that is $i$ additional full turns of the period-$n$ clock. Both banks
+are balanced for $m$ and $n$, and their total waits are equal. Every balanced bank has
+total wait at least that of the long bank, so both banks attain the least total wait among
+all balanced banks. On the last ticket $(m-1,n-1)$ the short bank waits $m+n-2$ and the
+long bank waits $mn-1$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.4, Definition 3.29, p. 71. Vadhan formulates sampling with finite seeds. The two
-mean-optimal timing laws and their very different maximal waits are derived here. -/
+mean-optimal timing laws and their waits on the last ticket are derived here. -/
 theorem optima (m q : ℕ) (hm : 2 ≤ m) (hq : 1 ≤ q) :
     let n := q*m+1
     let short := fun i j : ℕ ↦ i+j
