@@ -189,7 +189,7 @@ private lemma short_unique (hn : 3 ≤ n) {x y : ℤ} (hx : |x| ≤ 1) (hy : |y|
   have hy' := abs_le.mp hy
   omega
 
-private lemma trace_cast (hm : 0 < m) (a : ℕ → ℤ) (close : (a m : ZMod n) = a 0)
+private lemma trace_cast (a : ℕ → ℤ) (close : (a m : ZMod n) = a 0)
     {i : ℕ} (hi : i ≤ m) : (a (i : ZMod m).val : ZMod n) = a i := by
   rcases hi.eq_or_lt with rfl | h
   · simpa [ZMod.val_natCast] using close.symm
@@ -218,7 +218,7 @@ def ofTrace (hm : 0 < m) (a : ℕ → ℤ) (close : (a m : ZMod n) = a 0)
     let : NeZero m := ⟨hm.ne'⟩
     have hi := v.val_lt
     have hv : v + 1 = (↑(v.val + 1) : ZMod m) := by simp
-    rw [hv, trace_cast hm a close (Nat.succ_le_of_lt hi)]
+    rw [hv, trace_cast a close (Nat.succ_le_of_lt hi)]
     exact trace_step (short _ hi)
 
 @[simp] lemma ofTrace_vertex (hm : 0 < m) (a : ℕ → ℤ) (close short) (i : ZMod m) :
@@ -232,7 +232,7 @@ lemma ofTrace_step (hm : 0 < m) (hn : 3 ≤ n) (a : ℕ → ℤ) (close short) {
   apply short_unique hn (f.step_abs_le _) (short _ hi)
   rw [step, signed_spec, Int.cast_sub]
   change (a ((↑i : ZMod m) + 1).val : ZMod n) - a (i : ZMod m).val = _
-  rw [← Nat.cast_succ, trace_cast hm a close (Nat.succ_le_of_lt hi), ZMod.val_natCast_of_lt hi]
+  rw [← Nat.cast_succ, trace_cast a close (Nat.succ_le_of_lt hi), ZMod.val_natCast_of_lt hi]
 
 lemma ofTrace_degree_mul (hm : 0 < m) (hn : 3 ≤ n) (a : ℕ → ℤ) (close short) :
     (ofTrace hm a close short : Map m n).degree * n = a m - a 0 := by
@@ -326,9 +326,14 @@ private lemma ends (f : Map m n) (hn : 0 < n) :
   suffices hc : (((f.degree : ℤ) : ℝ) : 𝕋) = 0 by simp [hc]
   simp
 
-/-- **Linear realization of a simplicial map of polygons.** Number the vertices of each
-polygon uniformly around $\mathbb R/\mathbb Z$, starting at zero. On each source edge the
-realization interpolates linearly along the target edge, taking a collapsed edge to a point.
+/-- **Linear realization of a simplicial map of polygons.** Place the $m$ source vertices
+and the $n$ target vertices uniformly around $\mathbb R/\mathbb Z$, starting at zero, and let
+$v_0$ be the least nonnegative integer representing the image of the first source vertex and
+$s_i$ the signed steps. The point at fraction $t \in [0,1]$ along the source arc from $j/m$
+to $(j+1)/m$ is sent to $(v_0 + s_0 + \cdots + s_{j-1} + t s_j)/n$ modulo one. The definition
+only needs $n > 0$. When $m \ge 3$ and $n \ge 3$ this is the edgewise affine realization of
+the simplicial map, taking a collapsed edge to a point; for smaller sizes it is only the
+signed-walk circle map given by the same formula.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.C, p. 177, for affine interpolation for simplicial maps. -/
@@ -401,9 +406,11 @@ private lemma winding_turn (f : Map m n) (hn : 0 < n) : AddCircle.windingNumber
   exact_mod_cast eq
 
 /-- **A realized polygon map multiplies winding by its signed degree.** For a vertex map of
-numbered polygons with positive target size, the winding of the image
+numbered polygons with positive target size, the winding of the image under `realization`
 of any loop based at the first source vertex equals the original winding times the signed
-degree of the vertex map. Its image loop is based at the image of the first vertex.
+degree of the vertex map. Its image loop is based at the image of the first vertex. The map
+is the geometric realization only when both polygons have at least three vertices; for
+smaller sizes the statement is about the signed-walk circle map.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §1.1, Theorem 1.7, pp. 29–30, for the lift computation of the fundamental
@@ -448,9 +455,10 @@ theorem least_edge_counts (d : ℤ) : IsLeast {p : ℕ × ℕ | 3 ≤ p.1 ∧ �
     rw [eq] at hb
     exact ⟨max_le hm ((Nat.mul_le_mul_right d.natAbs hn).trans hb), hn⟩
 
-/-- **Rigidity at the polygonal edge bound.** If a map of numbered polygons
-uses exactly $n|d|$ source edges for nonzero degree $d$ and $n$ target edges, every signed
-step equals the sign of $d$. No edge collapses or reverses relative to that orientation.
+/-- **Rigidity at the polygonal edge bound.** Let $f$ be a map from the numbered polygon on
+$m$ vertices to the one on $n$ vertices, with nonzero degree $d$ and $m = n|d|$. Then every
+signed step $s_i$ with $i < m$ equals the sign of $d$: no step is zero or of the opposite
+sign. When $m, n \ge 3$, $m$ and $n$ are the edge counts and no edge collapses or reverses.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.C, Exercise 1, p. 184, for the minimum-edge question. The equality
