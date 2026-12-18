@@ -36,3 +36,7 @@
 - [Binned counts under preferential sampling](binned-counts-under-preferential-sampling.md)
 - [Posterior factorization under preferential sampling](preferential-sampling-posterior-factorization.md)
 - [Posterior reduction when sampling is independent of population size](posterior-reduction-for-independent-sampling.md)
+- [The single-population MSMC transition kernel](msmc-single-population-transition.md)
+- [The MSMC no-mutation emission weight](msmc-no-mutation-emission.md)
+- [The MSMC emission weight for a singleton in the first pair](msmc-first-pair-singleton-emission.md)
+- [The first-coalescence time law at constant population size](msmc-first-coalescence-time-law.md)
