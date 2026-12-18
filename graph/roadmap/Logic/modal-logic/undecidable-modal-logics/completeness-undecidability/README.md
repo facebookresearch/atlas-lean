@@ -31,6 +31,7 @@ Holliday and Litak use the fusion method of Thomason and Kracht–Wolter to stud
 - [Complete additivity of modal operators is first-order definable](v-bao-first-order.md)
 - [Complete additivity is first-order definable: the steps](v-bao-first-order-proof/README.md)
 - [Consequence over completely additive algebras is recursively axiomatizable](v-consequence-recursively-axiomatizable.md)
+- [Consequence over completely additive algebras: the steps](v-consequence-recursively-axiomatizable-proof/README.md)
 
 ## Unimodal simulation
 
