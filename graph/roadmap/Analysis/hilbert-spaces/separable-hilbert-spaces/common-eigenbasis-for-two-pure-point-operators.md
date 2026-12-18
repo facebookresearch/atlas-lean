@@ -11,6 +11,9 @@ Neither boundedness of the operators nor finite multiplicity of the eigenvalues 
 
 - [Separable space](../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): separability is for the norm topology of $H$.
 - [Projection-valued measures on a Hilbert space](../../operator-theory/spectral-theory/projection-valued-measures.md): for either operator write $P$ for its projection-valued measure and $\mu_v(E)=\langle v,P(E)v\rangle=\|P(E)v\|^2$. Pure atomicity means each $\mu_v$ is carried by a countable set.
+- [Densely defined Hilbert operators and their adjoints](../../operator-theory/spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): self-adjointness and the domains $D(A)$, $D(B)$.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the spectral measures $P_A$ and $P_B$ of the two self-adjoint operators.
+- [Absolutely continuous, singular continuous and pure point spectral subspaces](../../operator-theory/spectral-theory/spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md): the pure point subspace $H_{\mathrm{pp}}$; pure point type means $H_{\mathrm{pp}}=H$.
 
 ## Proof depends on
 
