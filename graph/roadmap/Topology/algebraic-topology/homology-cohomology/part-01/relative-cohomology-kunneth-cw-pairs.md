@@ -1,6 +1,6 @@
 # Relative cohomology Künneth isomorphism for CW pairs
 
-Let $R$ be a coefficient ring, and let $(X,A)$ and $(Y,B)$ be CW pairs. Suppose that each [relative singular cohomology](../relative-cohomology.md) group $H^k(Y,B;R)$ is a [finitely generated](../../../../RingTheory/modules/finitely-generated-module.md) free $R$-module. Let $p_X:X\times Y\to X$ and $p_Y:X\times Y\to Y$ be the coordinate projections. The cross product defined by $u\times v=p_X^*(u)\smile p_Y^*(v)$, using the [cup product](../cup-product.md), gives an isomorphism of graded rings
+Let $R$ be a coefficient ring, and let $(X,A)$ and $(Y,B)$ be CW pairs. Suppose that each [relative singular cohomology](../relative-cohomology.md) group $H^k(Y,B;R)$ is a [finitely generated](../../../../RingTheory/modules/finitely-generated-module.md) [free](../../../../LinearAlgebra/bases-and-dimension/free-module.md) $R$-module. Let $p_X:X\times Y\to X$ and $p_Y:X\times Y\to Y$ be the coordinate projections. The cross product defined by $u\times v=p_X^*(u)\smile p_Y^*(v)$, using the [cup product](../cup-product.md), gives an isomorphism of graded rings
 
 $$
 H^*(X,A;R)\otimes_R H^*(Y,B;R)
@@ -21,6 +21,7 @@ where $|w|$ is the cohomological degree of a homogeneous class $w$.
 - [Relative singular cohomology](../relative-cohomology.md)
 - [The cup product in singular cohomology](../cup-product.md)
 - [Finitely generated module](../../../../RingTheory/modules/finitely-generated-module.md)
+- [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 
 ## Proof depends on
 
