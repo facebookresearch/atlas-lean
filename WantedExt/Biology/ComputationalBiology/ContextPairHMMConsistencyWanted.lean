@@ -12,6 +12,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Bioinformatics.HMM.ContextPairHMM
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Topology.ContinuousMap.Bounded.Basic
+public import Domains.Biology.ComputationalBiology.ContextPairHMMConsistencyLimitLeLimitTrue
 
 /-!
 # Consistency of maximum likelihood in context-dependent pair HMMs
@@ -63,22 +64,6 @@ open Cslib.Algorithms.Lean Cslib.Bioinformatics.HMM Cslib.Bioinformatics.HMM.Con
 
 variable {α : Type*}
 
-/-- The parameter set `Θ₀` of the source: the rows of `π` and the laws of `θ` have total mass
-`1` (`Param.IsStochastic`), `θ` satisfies the identifiability conditions (i)–(iii)
-(`Param.Identifiable`), and all coordinates of `θ` are positive (`Param.Pos`). -/
-def InThetaZero [Fintype α] (θ : Param α) : Prop :=
-  θ.IsStochastic ∧ θ.Identifiable ∧ θ.Pos
-
-/-- **The law of the observed process.** For random steps `e`, random letter sequences `x`, `y`
-on `(Ω, P)` and a parameter `θ`: for every `t` and every list of columns `A` of length `t`, the
-event that the first `t` steps with the letters they read form `A` is measurable, and its
-probability is the joint weight `θ.toHMM.alignProb A`. -/
-def IsPathLaw {Ω : Type*} [MeasurableSpace Ω] (θ : Param α) (P : Measure Ω)
-    (e : Ω → ℕ → PairState) (x y : Ω → ℕ → α) : Prop :=
-  ∀ (t : ℕ) (A : Alignment α), A.length = t →
-    MeasurableSet {ω | pathAlignment (e ω) (x ω) (y ω) t = A} ∧
-      P.real {ω | pathAlignment (e ω) (x ω) (y ω) t = A} = θ.toHMM.alignProb A
-
 /-- A family `β ↦ θb β` of parameters whose coordinates `π s t`, `f a`, `g b`, `h a b` and
 `h̃ (a, b | c, d)` are continuous functions of `β`. -/
 structure ContinuousParam {B : Type*} [TopologicalSpace B] (θb : B → Param α) : Prop where
@@ -110,27 +95,6 @@ public theorem_wanted tendsto_pathCriterion_div [Fintype α] {Ω : Type*} [Measu
       (∀ᵐ ω ∂P, Tendsto (fun t : ℕ => θ.pathCriterion (e ω) (x ω) (y ω) t / t) atTop (𝓝 w)) ∧
       Tendsto (fun t : ℕ => ∫⁻ ω, ENNReal.ofReal |θ.pathCriterion (e ω) (x ω) (y ω) t / t - w| ∂P)
         atTop (𝓝 0)
-
-/-- **The limit is largest at the true parameter** (Arribas-Gil and Matias 2011, Theorem, part ii).
-Let `α` be finite, `P` a probability measure, `θ₀` and `θ` parameters in `Θ₀` (`InThetaZero`), and
-let `e`, `x`, `y` have the law of `θ₀` (`IsPathLaw θ₀ P e x y`). Write `w_t(θ)` for
-`θ.pathCriterion (e ω) (x ω) (y ω) t` and `E` for the expectation under `P`. Then the normalized
-expectations `t⁻¹ E w_t(θ)` and `t⁻¹ E w_t(θ₀)` converge to limits `w` and `w₀` with `w ≤ w₀`, and
-`w < w₀` when (A) `θ.meanStep ≠ c • θ₀.meanStep` for every `c > 0` (the mean steps `E_θ(ε₁)`,
-`E_θ₀(ε₁)`, `Param.meanStep`), or (B) both `θ₀` and `θ` satisfy the marginal conditions
-(`Param.HasMarginals`) and `θ.f ≠ θ₀.f` or `θ.g ≠ θ₀.g`.
-
-Source: A. Arribas-Gil and C. Matias, arXiv:1107.2798 (2011), Section 3, Theorem, part ii). -/
-public theorem_wanted limit_le_limit_true [Fintype α] {Ω : Type*} [MeasurableSpace Ω]
-    (P : Measure Ω) [IsProbabilityMeasure P] {θ₀ θ : Param α} (h₀ : InThetaZero θ₀)
-    (hθ : InThetaZero θ) {e : Ω → ℕ → PairState} {x y : Ω → ℕ → α}
-    (hlaw : IsPathLaw θ₀ P e x y) :
-    ∃ w w₀ : ℝ,
-      Tendsto (fun t : ℕ => (∫ ω, θ.pathCriterion (e ω) (x ω) (y ω) t ∂P) / t) atTop (𝓝 w) ∧
-      Tendsto (fun t : ℕ => (∫ ω, θ₀.pathCriterion (e ω) (x ω) (y ω) t ∂P) / t) atTop (𝓝 w₀) ∧
-      w ≤ w₀ ∧
-      ((∀ c : ℝ, 0 < c → θ.meanStep ≠ c • θ₀.meanStep) ∨
-          (θ₀.HasMarginals ∧ θ.HasMarginals ∧ (θ.f ≠ θ₀.f ∨ θ.g ≠ θ₀.g)) → w < w₀)
 
 /-- **Consistency of the maximum-criterion estimator** (Arribas-Gil and Matias 2011, Corollary, part
 i). Let `α` be finite, `P` a probability measure, `θ₀ ∈ Θ₀` (`InThetaZero`), and let `e`, `x`, `y`
