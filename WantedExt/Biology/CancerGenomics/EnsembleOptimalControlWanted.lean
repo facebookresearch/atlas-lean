@@ -13,6 +13,7 @@ public import Domains.Biology.CancerGenomics.EnsembleOptimalControl
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.MeasureTheory.Measure.ProbabilityMeasure
 public import Mathlib.Topology.Metrizable.Basic
+public import Domains.Biology.CancerGenomics.EnsembleOptimalControlAeMinimumOfIsMinOnEnsembleCost
 
 /-!
 # Ensemble optimal control of drug dosing: existence, Γ-convergence and optimality
@@ -121,35 +122,5 @@ theorem_wanted hasDerivAt_ensembleCost {n : ℕ} {Θ : Type*} [TopologicalSpace 
     (hg : ∀ θ, IsAdjoint Dmax (P θ) T ℓ D (trajectory Dmax (P θ) T D) (g θ)) :
     HasDerivAt (fun ε : ℝ => ensembleCost (μ : Measure Θ) P Dmax T ℓ (D + ε • δ))
       (∫ t in (0 : ℝ)..T, switchingFunction (μ : Measure Θ) P Dmax T D g t * δ t) 0
-
-/-- **Bang-bang structure of optimal doses** (Scagliotti et al., Remark 4, with `ψ = ∇𝒥` as in
-Proposition 2.5). Let `Θ` be a compact metrizable space with its Borel σ-algebra and `μ` a
-probability measure on `Θ`. Let `P : Θ → Params n` be a continuous family
-(`IsContinuousFamily`) of parameter vectors that are admissible (`Params.IsAdmissible`) for
-bounds `K_min ≤ K ≤ K_max` with `K_min > 0`. Let `D_max > 0`, `T > 0`, and let `ℓ` be a
-nonnegative `C²` penalty. Let `D⋆` be an admissible dose (`admissibleDoses`) minimising the
-averaged ensemble cost `𝒥` (`ensembleCost`) over the admissible doses, and for every `θ` let
-`g^θ` solve the backward adjoint equation along `X_{D⋆}^θ` (`IsAdjoint`, `trajectory`). Write
-`ψ(t) = ∫_Θ g^θ(t) F₁^θ(X_{D⋆}^θ(t)) dμ(θ)` (`switchingFunction`). Then for almost every
-`t ∈ [0, T]`, `D⋆(t)` minimises `ψ(t) v` over `v ∈ [0, D_max]`; in particular `D⋆(t) = 0` if
-`ψ(t) > 0` and `D⋆(t) = D_max` if `ψ(t) < 0`.
-
-Source: A. Scagliotti, F. Scagliotti, L. D. Locati and F. Sottotetti, "Ensemble optimal control
-for managing drug resistance in cancer therapies", arXiv:2503.08927v3, Remark 4,
-Proposition 2.5 and Corollary 2.6. -/
-theorem_wanted ae_minimum_of_isMinOn_ensembleCost {n : ℕ} {Θ : Type*} [TopologicalSpace Θ]
-    [CompactSpace Θ] [TopologicalSpace.MetrizableSpace Θ] [MeasurableSpace Θ] [BorelSpace Θ]
-    {P : Θ → Params n} (hP : IsContinuousFamily P) {Kmin Kmax : ℝ} (hKmin : 0 < Kmin)
-    (hadm : ∀ θ, (P θ).IsAdmissible Kmin Kmax) {Dmax T : ℝ} (hDmax : 0 < Dmax) (hT : 0 < T)
-    {ℓ : ℝ → ℝ} (hℓ : ContDiff ℝ 2 ℓ) (hℓ0 : ∀ x, 0 ≤ ℓ x) (μ : ProbabilityMeasure Θ)
-    {Dstar : ℝ → ℝ} (hDstar : Dstar ∈ admissibleDoses T Dmax)
-    (hmin : IsMinOn (ensembleCost (μ : Measure Θ) P Dmax T ℓ) (admissibleDoses T Dmax) Dstar)
-    {g : Θ → ℝ → Fin n → ℝ}
-    (hg : ∀ θ, IsAdjoint Dmax (P θ) T ℓ Dstar (trajectory Dmax (P θ) T Dstar) (g θ)) :
-    ∀ᵐ t ∂(volume.restrict (Icc 0 T)),
-      (∀ v ∈ Icc 0 Dmax, switchingFunction (μ : Measure Θ) P Dmax T Dstar g t * Dstar t ≤
-        switchingFunction (μ : Measure Θ) P Dmax T Dstar g t * v) ∧
-      (0 < switchingFunction (μ : Measure Θ) P Dmax T Dstar g t → Dstar t = 0) ∧
-      (switchingFunction (μ : Measure Θ) P Dmax T Dstar g t < 0 → Dstar t = Dmax)
 
 end WantedExt.Biology.CancerGenomics.EnsembleOptimalControlWanted
