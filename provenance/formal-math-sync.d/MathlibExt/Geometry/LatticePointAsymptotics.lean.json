@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Geometry/LatticePointAsymptotics.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "9f4e08ac0a12d8af6546455b1246accb2642f7776e446415cc8f0700fd447643", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990) Also: Prove Gauss’s closed-disc lattice-point estimate by comparing areas of concentric discs with the existing cubical measure sandwich. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "1c385506d7a4bca20eb9b71a608e9231c2f38d34965f7b73faa6cc61d977b5c4"}
-  ]
-}

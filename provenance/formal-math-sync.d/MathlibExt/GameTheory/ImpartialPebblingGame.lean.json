@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GameTheory/ImpartialPebblingGame.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "47f90815489a525cdd14eadf37e16fcde43a33054409c584270ab56e2cb50d5b", "rationale": "Moved from WantedExt/Combinatorics/ImpartialPebblingGameWanted.lean when the triangle reply theorem was proved, preserving declaration names and statements. Also: moved the symmetric-reply pattern invariance theorem from WantedExt/Combinatorics/ImpartialPebblingGameWanted.lean to MathlibExt/GameTheory/ImpartialPebblingGame.lean with its original name, statement, and docstring. Also: Moved `c4Pattern_closed_under_moves` from WantedExt/Combinatorics/ImpartialPebblingGameWanted.lean when proved, with the same names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Combinatorics/ImpartialPebblingGameWanted.lean that Formal-Math does not have yet (its backport is still owed). Also: Expose pointwise pile counts after a pebbling step for inverse moves and regression tests."}
-  ]
-}

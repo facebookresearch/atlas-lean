@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/RFibonacciPolynomialSum.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3e9904a93684fb577d71fec027bde08c731e84c989bbaed2937893e8a98afdf0", "rationale": "Moved from WantedExt/NumberTheory/RFibonacciPolynomialWanted.lean, which keeps its other wanted statements, when its theorem_wanted sum_rFibonacciPolynomial was proved, together with the definition rFibonacciPolynomial and its proved lemmas rFibonacciPolynomial_zero, rFibonacciPolynomial_succ_of_lt, rFibonacciPolynomial_succ_of_le and rFibonacciPolynomial_one_one_one: same namespace, declaration names, statements, docstrings and definition body. Also: Move and prove sum_neg_one_pow_mul_rFibonacciPolynomial in MathlibExt/NumberTheory/RFibonacciPolynomialSum.lean and re-export it through the existing public import."}
-  ]
-}

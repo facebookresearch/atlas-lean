@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/GroupTheory/Permutation/CameronCircularOrderGroup.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eff121b178f52bfd16b3963bef866aaf79f98880bc0eaac666950c9acd9160bb", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #990). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "48e46c746b5b1732a43225db3069e4eed142567a4fd7459b14092afeba6ac36e"}
-  ]
-}

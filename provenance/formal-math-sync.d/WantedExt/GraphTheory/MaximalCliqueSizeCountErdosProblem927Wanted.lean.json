@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/MaximalCliqueSizeCountErdosProblem927Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "ad7a8d204d949caeff96ea417c6f1f67d775685c6b1e595fa8b477978f5a393f", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "b5c5cdbe4329c1138f6ffa9ac7591cfba8de3a04001fc1a4592d83a88b4426ae"}
-  ]
-}

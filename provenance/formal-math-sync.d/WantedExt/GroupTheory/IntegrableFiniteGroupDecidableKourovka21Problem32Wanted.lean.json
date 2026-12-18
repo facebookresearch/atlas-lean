@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/IntegrableFiniteGroupDecidableKourovka21Problem32Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "3ecdcfe1dfddaf1b4ab75def2b49dd44c2c67d0b3b0924bfdd3ae32492c7a52a", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981) Also: IsIntegrableGroupTable takes the isomorphism for the table's group structure; letI := inst left it on the multiplication of Fin modulo the length. Also: Move the proved `integrabilityDecidable_holds` to MathlibExt/GroupTheory/IntegrableFiniteGroupDecidableKourovka21Problem32.lean and re-export it here.", "upstream_sha256": "a6f8bb4cb44f61229f97bbf2b865e0b3cbd12c1dfede94ca9ae47178c781e09a"}
-  ]
-}
