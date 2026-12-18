@@ -9,6 +9,7 @@ module
 
 public import Mathlib.Combinatorics.SimpleGraph.Basic
 public import MathlibExt.GameTheory.StrategicGame
+import Mathlib.Logic.Function.DependsOn
 
 /-!
 # Graphical games
@@ -103,14 +104,13 @@ at the restriction of the profile to $N[i]$, is the same at $s$ and at $t$.
 Source: [M. Kearns, *Graphical Games* (§7.2, Definition 7.1, p. 162)][kearns2007graphical],
 where it is part of the definition, for $n$ players with binary actions and payoffs in
 $[0, 1]$ (§7.2, p. 161); derived here for arbitrary sets of players and strategies and real
-payoffs. -/
+payoffs, as a corollary of Mathlib's `dependsOn_iff_exists_comp`. -/
 theorem payoff_congr (g : GraphicalGame ι S) (i : ι) {s t : ∀ j, S j}
     (h : ∀ j ∈ insert i (g.graph.neighborSet i), s j = t j) :
     g.payoff i s = g.payoff i t := by
-  unfold payoff
-  congr 1
-  funext j
-  exact h j j.2
+  have hd : DependsOn (g.payoff i) (insert i (g.graph.neighborSet i)) :=
+    dependsOn_iff_exists_comp.mpr ⟨g.localPayoff i, rfl⟩
+  exact hd h
 
 /-- **Strategic form of a graphical game.** For a graphical game with players $i \in \iota$,
 nonempty strategy sets $S_i$, a simple graph $G$ on the players and local payoff tables $u_i$
