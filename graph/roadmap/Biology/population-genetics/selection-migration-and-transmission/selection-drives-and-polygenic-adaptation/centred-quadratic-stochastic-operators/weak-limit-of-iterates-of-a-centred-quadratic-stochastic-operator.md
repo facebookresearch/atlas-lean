@@ -14,7 +14,11 @@ $$\varphi_{H^{(\infty)}}(s) = e^{i m\cdot s}\lim_{n\to\infty}\prod_{j=0}^{n-1}\B
 
 *(2)* (Fixed-point equation, $d = 1$) If $\mathbf{Q}_G$ is weakly asymptotically stable at $F$ with limit $H^{(\infty)}$, then $\varphi_{H^{(\infty)}}(s) = \big(\varphi_{H^{(\infty)}}(s/2)\big)^2\varphi_G(s)$ for all $s$. Conversely, $H$ is the weak limit of $\mathbb{Q}^n_G(F)$ for some $F, G$ if and only if $\varphi_H(s) = (\varphi_H(s/2))^2\varphi(s)$ for some characteristic function $\varphi$.
 
-*(3)* (Heavy tails, $d = 1$) If $G$ is symmetric with $G(-\infty,-x] = G[x,\infty) \le C x^{-(1+\epsilon)}$ for all $x > 0$ and some $\epsilon \in (0,1)$, then $|1 - \varphi_G(s)| < C'|s|^{1+\epsilon}$, which suffices for the infinite product to converge; perturbations with Cauchy-type tails (exponent $\epsilon = 0$) correspond to the stable-index-one case, where $(\varphi_G(s/n))^n \to e^{-C\pi|s|}$.
+*(3)* (Heavy tails, $d = 1$) If $G$ is symmetric with $G(-\infty,-x] = G[x,\infty) \le C x^{-(1+\epsilon)}$ for all $x > 0$, for some $C > 0$ and $\epsilon \in (0,1)$, then there is a constant $C' > 0$ such that $|1 - \varphi_G(s)| < C'|s|^{1+\epsilon}$ for every $s \ne 0$. This suffices for the infinite product to converge.
+
+## Remarks
+
+The source's claims beyond the statement above. Bartoszek, Domsta and Pułka, *Centred quadratic stochastic operators* ([arXiv:1511.07506v1](https://arxiv.org/abs/1511.07506v1), 2015), Corollary 5.3 (p. 15), give a separate limit for symmetric $G$ whose two tails are each $C/x + o(1/x)$ as $x\to\infty$, with $C>0$ (Eq. (9), p. 14, at $\varepsilon=0$). For each real $s$, the powers $(\varphi_G(s/n))^n$ converge to $\exp(-C\pi|s|)$. The preprint cites Borovkov (1972) and Feller (1966) for the claim rather than giving a proof. The journal article, *Weak stability of centred quadratic stochastic operators*, Bull. Malays. Math. Sci. Soc. 42 (2019), gives the same limit in [Proposition 5, using Eq. (13)](https://doi.org/10.1007/s40840-017-0575-8).
 
 ## Proof depends on
 
