@@ -15,5 +15,4 @@
 - [The Engel length is at most any positive vanishing step](length-le-of-traj-eq-zero.md)
 - [Engel trajectory is nonzero at positive steps before the Engel length](traj-ne-zero-of-lt-length.md)
 - [Maximal Engel length](max-length.md)
-- [Element bound for the supremum of a function over a finite set](length-le-max-length.md)
 - [Upper bound for the supremum of a function over a finite set](max-length-le-of-forall.md)
