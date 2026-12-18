@@ -9,8 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Enumerative.GijswijtSequence
+import MathlibExt.Computability.TuringMachine.Program
 import Mathlib.Data.List.Infix
 import Mathlib.Data.List.TakeDrop
+import Mathlib.Data.Nat.ModEq
 
 /-!
 # Repeated lists and prefixes of Gijswijt sequences
@@ -24,21 +26,24 @@ namespace MetaMathlibExt.Gijswijt
 
 @[expose] public section
 
-/-- `copies n W` is the list `W ++ W ++ ⋯ ++ W` made of `n` copies of `W`. -/
+/-- `copies n W` is the list `W ++ W ++ ⋯ ++ W` made of `n` copies of `W`. It is, by
+definition, the list `TM2Program.rep W n` of repeated blocks, so the lemmas below about zero,
+`n + 1` and `a + b` copies are those of `TM2Program.rep` for lists of natural numbers. -/
 def copies (n : ℕ) (W : List ℕ) : List ℕ :=
   (List.replicate n W).flatten
 
-/-- Zero copies of a list form the empty list. -/
-theorem copies_zero (W : List ℕ) : copies 0 W = [] := rfl
+/-- Zero copies of a list form the empty list. This is `TM2Program.rep_zero`. -/
+theorem copies_zero (W : List ℕ) : copies 0 W = [] := TM2Program.rep_zero W
 
-/-- `n + 1` copies of `W` are `W` followed by `n` copies of `W`. -/
+/-- `n + 1` copies of `W` are `W` followed by `n` copies of `W`. This is
+`TM2Program.rep_succ`. -/
 theorem copies_succ (n : ℕ) (W : List ℕ) :
-    copies (n + 1) W = W ++ copies n W := rfl
+    copies (n + 1) W = W ++ copies n W := TM2Program.rep_succ W n
 
-/-- `a + b` copies of `W` are `a` copies of `W` followed by `b` copies of `W`. -/
+/-- `a + b` copies of `W` are `a` copies of `W` followed by `b` copies of `W`. This is
+`TM2Program.rep_add`. -/
 theorem copies_add (a b : ℕ) (W : List ℕ) :
-    copies (a + b) W = copies a W ++ copies b W := by
-  simp only [copies, List.replicate_add, List.flatten_append]
+    copies (a + b) W = copies a W ++ copies b W := TM2Program.rep_add W a b
 
 /-- `n` copies of `W` have length `n * W.length`. -/
 theorem copies_length (n : ℕ) (W : List ℕ) :
@@ -62,10 +67,10 @@ theorem copies_get {n i : ℕ} {W : List ℕ} (hi : i < n * W.length) :
       rw [Nat.succ_mul] at hi
       omega
 
-/-- `W` is a suffix of `n + 1` copies of `W`. -/
-theorem copies_tail (W : List ℕ) (n : ℕ) : W <:+ copies (n + 1) W := by
-  rw [copies_add (b := 1)]
-  simpa only [copies_succ 0, copies_zero, List.append_nil] using List.suffix_append (copies n W) W
+/-- `W` is a suffix of `n + 1` copies of `W`, with `n` copies of `W` before it, by
+`TM2Program.rep_succ'`. -/
+theorem copies_tail (W : List ℕ) (n : ℕ) : W <:+ copies (n + 1) W :=
+  ⟨copies n W, (TM2Program.rep_succ' W n).symm⟩
 
 /-- The list `gijswijtPrefix q n` of the first `n` terms of the `q`th order Gijswijt
 sequence has length `n`. -/
@@ -94,11 +99,12 @@ theorem eq_prefix {q n : ℕ} {W : List ℕ} (h : W <+: gijswijtPrefix q n) :
   rw [prefix_length] at hlen
   rw [List.prefix_iff_eq_take.mp h, prefix_take q hlen, prefix_length]
 
-/-- A prefix `U` of `W` has the same entries as `W` at the indices below `U.length`. -/
+/-- A prefix `U` of `W` has the same entries as `W` at the indices below `U.length`. This is
+the forward direction of `List.prefix_iff_getElem?`, with `U[i]?` written as `some U[i]`. -/
 theorem get_of_prefix {U W : List ℕ} (h : U <+: W) {i : ℕ} (hi : i < U.length) :
     U[i]? = W[i]? := by
-  obtain ⟨T, rfl⟩ := h
-  exact (List.getElem?_append_left hi).symm
+  rw [List.getElem?_eq_getElem hi]
+  exact (List.prefix_iff_getElem?.mp h i hi).symm
 
 /-- For `i < n`, the entry of `gijswijtPrefix q n` at index `i` is
 `max q (curlingNumber (gijswijtPrefix q i))`. -/
@@ -266,18 +272,11 @@ theorem drop_copies_tail {B S : List ℕ} {n H : ℕ} (hn : 0 < n)
     Nat.succ_mul, Nat.add_sub_assoc hH.le, ← copies_length, List.append_assoc,
     List.drop_length_add_append, List.drop_append_of_le_length (by omega)]
 
-/-- If `i < j` have the same remainder modulo `L`, then `L ≤ j - i`. -/
+/-- If `i < j` have the same remainder modulo `L`, then `L ≤ j - i`. This is the subtraction
+form of `Nat.ModEq.add_le_of_lt`, which gives `i + L ≤ j`. -/
 theorem length_le_of_mod_eq {L i j : ℕ} (hlt : i < j) (h : i % L = j % L) :
     L ≤ j - i := by
-  have ha := Nat.mod_add_div i L
-  have hb := Nat.mod_add_div j L
-  have hdiv : i / L < j / L := by
-    have := Nat.div_le_div_right (c := L) hlt.le
-    by_contra! h'
-    rw [show i / L = j / L by omega] at ha
-    omega
-  have hm := Nat.mul_le_mul_left L (show i / L + 1 ≤ j / L by omega)
-  rw [Nat.mul_add, Nat.mul_one] at hm
+  have := Nat.ModEq.add_le_of_lt h hlt
   omega
 
 /-- For `1 ≤ q`, if `x` occurs in `gijswijtPrefix q (n + 1)` but not in `gijswijtPrefix q n`,
