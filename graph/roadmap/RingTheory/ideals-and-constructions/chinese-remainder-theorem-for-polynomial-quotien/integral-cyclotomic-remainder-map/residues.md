@@ -14,6 +14,8 @@ Write $A_n$ for the integer matrix of $\Psi_n$ in the power bases: use $1,X,\ldo
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
 - [Quotient group by a normal subgroup](../../../../GroupTheory/group-basics/quotient-group.md)
 - [Euler's totient function](../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
+- [The cyclotomic polynomial $\Phi_n$ is monic of degree $\varphi(n)$ with integer coefficients](../../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/cyclotomic-polynomial-monic-integer-coefficients.md)
+- [$X^n - 1$ is the product of the cyclotomic polynomials $\Phi_d$ over the divisors $d$ of $n$](../../../../FieldTheory/galois-theory/cyclotomic-and-kummer-extensions/x-pow-sub-one-eq-prod-cyclotomic.md)
 
 ## Proof depends on
 
