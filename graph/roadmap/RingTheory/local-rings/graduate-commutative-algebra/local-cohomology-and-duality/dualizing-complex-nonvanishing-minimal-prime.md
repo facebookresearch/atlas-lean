@@ -10,12 +10,12 @@ Fix a [Noetherian](../../../noetherian-and-artinian-rings/noetherian-ring.md) [l
 - [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md)
 - [Residue field of a local ring](../../local-rings-and-residue-fields/residue-field-local-ring.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
-- [The derived category of an abelian category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
-- [Derived balanced tensor and tensor–Hom](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md)
 - [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 
+- [The derived category of an abelian category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
+- [Derived balanced tensor and tensor–Hom](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md)
 - [Support of a module](../../../modules/module-support.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
 

@@ -9,20 +9,20 @@ For any integer $r \ge 0$, if $r$ elements $f_1, \ldots, f_r \in A$ cut out the 
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
-- [Support of a module](../../../modules/module-support.md)
 - [The derived category of an abelian category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md)
-- [Derived balanced tensor and tensor–Hom](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md)
 - [Functor](../../../../CategoryTheory/categories-and-functors/functor.md)
 - [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 
-None.
+- [Module over a semiring](../../../../Algebra/modules/module.md)
+- [Support of a module](../../../modules/module-support.md)
+- [Derived balanced tensor and tensor–Hom](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md)
 
 ## Expansion
 
 - Prove the extended Čech formula for derived local cohomology: whenever $f_1, \ldots, f_r \in A$ generate $I$ and $Z = V(I)$, taking the [derived tensor product](../../../../CategoryTheory/homological-algebra/complexes-and-homology/derived-balanced-tensor-hom.md) with the length-$r$ Čech complex $(A \to \prod_{i_0} A_{f_{i_0}} \to \prod_{i_0 < i_1} A_{f_{i_0}f_{i_1}} \to \cdots \to A_{f_1\cdots f_r})$ computes $R\Gamma_Z(K)$ functorially for $K$ in the [derived category](../../../../CategoryTheory/homological-algebra/homotopy-and-derived-categories/derived-category.md) $D(A)$ (The Stacks project authors, 2026, Dualizing Complexes, Tag 0A6R).
-- Prove that an $A$-module is $I$-power torsion (every element is killed by some power of $I$) if and only if its [support](../../../modules/module-support.md) is contained in $V(I)$ (The Stacks project authors, 2026, More on Algebra, Tag 0953).
+- Prove that an $A$-[module](../../../../Algebra/modules/module.md) is $I$-power torsion (every element is killed by some power of $I$) if and only if its [support](../../../modules/module-support.md) is contained in $V(I)$ (The Stacks project authors, 2026, More on Algebra, Tag 0953).
 
 ## Sources
 
