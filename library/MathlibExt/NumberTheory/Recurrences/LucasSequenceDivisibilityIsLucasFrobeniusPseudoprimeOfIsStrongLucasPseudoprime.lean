@@ -185,7 +185,7 @@ private theorem dvd_lucasU_iff_rank_dvd (L : LucasSequenceParams) {m x : ℕ}
   have hperiod : Function.Periodic (fun i => (m : ℤ) ∣ lucasU L i) r := by
     intro i
     have hs := (ZMod.intCast_eq_intCast_iff _ _ m).2
-      (lucas_recurrence_add_modEq_of_dvd_lucasU L (lucasU L) (lucasU_add_two L) r m hUr hm i)
+      (lucas_recurrence_add_modEq_of_dvd_lucasU L (lucasU L) (lucasU_add_two L) r m hUr i)
     simp only [Int.cast_mul] at hs
     apply propext
     change (m : ℤ) ∣ lucasU L (i + r) ↔ (m : ℤ) ∣ lucasU L i
