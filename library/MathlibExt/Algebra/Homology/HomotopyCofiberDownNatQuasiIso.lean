@@ -68,9 +68,11 @@ theorem quasiIso_mapArrowHom_downNat
   let e := ComplexShape.embeddingDownNatToInt
   let aInt := (e.extendFunctor C).mapArrow.map a
   have haInt : QuasiIso (HomologicalComplex.extendMap a.left e) :=
-    (quasiIso_extendDownNatToInt_iff a.left).2 ha
+    (HomologicalComplex.quasiIso_extendMap_iff a.left
+      ComplexShape.embeddingDownNatToInt).2 ha
   have hbInt : QuasiIso (HomologicalComplex.extendMap a.right e) :=
-    (quasiIso_extendDownNatToInt_iff a.right).2 hb
+    (HomologicalComplex.quasiIso_extendMap_iff a.right
+      ComplexShape.embeddingDownNatToInt).2 hb
   let middle := HomologicalComplex.homotopyCofiber.mapArrowHom
     (HomologicalComplex.extendMap f e)
     (HomologicalComplex.extendMap g e)
@@ -95,7 +97,8 @@ theorem quasiIso_mapArrowHom_downNat
     rw [HomologicalComplex.homotopyCofiber.extendMap_mapArrowHom
       e downNatHasPrev chainToCochainDownHasPrev a]
     exact htransport
-  exact (quasiIso_extendDownNatToInt_iff _).1 hext
+  exact (HomologicalComplex.quasiIso_extendMap_iff _
+    ComplexShape.embeddingDownNatToInt).1 hext
 
 /-- **Cofiber of a short exact sequence.** Let $\mathcal C$ be an abelian category, and let $0\to
 K\xrightarrow{f}L\xrightarrow{g}M\to0$ be a short exact sequence of nonnegative chain complexes.
@@ -125,8 +128,9 @@ theorem quasiIso_descShortComplex_downNat
         (HomologicalComplex.homotopyCofiber.descShortComplex S) e) := by
     rw [HomologicalComplex.homotopyCofiber.extendMap_descShortComplex e S]
     exact htransport
-  exact (quasiIso_extendDownNatToInt_iff
-    (HomologicalComplex.homotopyCofiber.descShortComplex S)).1 hext
+  exact (HomologicalComplex.quasiIso_extendMap_iff
+    (HomologicalComplex.homotopyCofiber.descShortComplex S)
+    ComplexShape.embeddingDownNatToInt).1 hext
 
 end HomologicalComplex.homotopyCofiber
 
