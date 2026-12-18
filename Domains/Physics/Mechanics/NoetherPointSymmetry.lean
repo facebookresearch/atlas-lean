@@ -16,6 +16,7 @@ import Mathlib.Analysis.Calculus.Deriv.Prod
 import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Topology.Order.IntermediateValue
+import Physlib.Mathematics.Calculus.PartialDerivatives
 
 /-! # Noether's theorem for point symmetries of a mechanical Lagrangian
 
@@ -34,28 +35,14 @@ replace `d/dt ∂ᵥL` by `∂ₓL`, and the symmetry condition at `(t, q t, q' 
 ## Implementation notes
 
 The momentum `t ↦ ∂ᵥL t (q t) (q' t)` is written through the derivative of `L` on triples
-`(t, x, v)`, composed with the inclusion `v ↦ (0, 0, v)` of the last slot; that derivative is `C¹`
-because `L` is `C²` on the open set `I ×ˢ U ×ˢ univ`.
+`(t, x, v)`, composed with the inclusion `v ↦ (0, 0, v)` of the last slot (Physlib's
+`fderiv_partial_thd`); that derivative is `C¹` because `L` is `C²` on the open set
+`I ×ˢ U ×ˢ univ`.
 -/
 
 open Set
 
 namespace WantedExt.Physics
-
-/-- The derivative in the last argument is the derivative on triples, restricted to the last
-slot `v ↦ (0, 0, v)`. -/
-private theorem fderiv_lastArg {n : ℕ} {L : ℝ → (Fin n → ℝ) → (Fin n → ℝ) → ℝ} {t : ℝ}
-    {x v : Fin n → ℝ}
-    (h : DifferentiableAt ℝ (fun p : ℝ × (Fin n → ℝ) × (Fin n → ℝ) => L p.1 p.2.1 p.2.2)
-      (t, x, v)) :
-    fderiv ℝ (fun w => L t x w) v =
-      (fderiv ℝ (fun p : ℝ × (Fin n → ℝ) × (Fin n → ℝ) => L p.1 p.2.1 p.2.2) (t, x, v)).comp
-        ((ContinuousLinearMap.inr ℝ ℝ _).comp (ContinuousLinearMap.inr ℝ _ _)) := by
-  have hin : HasFDerivAt (fun w : Fin n → ℝ => (t, x, w))
-      ((ContinuousLinearMap.inr ℝ ℝ _).comp (ContinuousLinearMap.inr ℝ _ _)) v :=
-    (hasFDerivAt_prodMk_right t (x, v)).comp v (hasFDerivAt_prodMk_right x v)
-  have h' := h.hasFDerivAt.comp v hin
-  exact h'.fderiv
 
 /-- Take the configuration space `ℝⁿ`, written `Fin n → ℝ`, an open interval `I ⊆ ℝ`, an open set
 `U ⊆ ℝⁿ`, and a Lagrangian `L : ℝ → ℝⁿ → ℝⁿ → ℝ` of arguments `(t, x, v)` that is `C²` on
@@ -118,10 +105,10 @@ public theorem noether_pointSymmetry_charge {n : ℕ}
           (t, q t, deriv q t) :=
         hDL.differentiableAt (hS.mem_nhds ⟨ht, hxU, mem_univ _⟩)
       refine ((h₁.comp t hγ.differentiableAt).clm_comp (differentiableAt_const
-        ((ContinuousLinearMap.inr ℝ ℝ _).comp
-          (ContinuousLinearMap.inr ℝ _ _)))).congr_of_eventuallyEq ?_
+        ((0 : (Fin n → ℝ) →L[ℝ] ℝ).prod ((0 : (Fin n → ℝ) →L[ℝ] (Fin n → ℝ)).prod
+          (ContinuousLinearMap.id ℝ (Fin n → ℝ)))))).congr_of_eventuallyEq ?_
       filter_upwards [hIo.mem_nhds ht] with s hs
-      exact fderiv_lastArg
+      exact fderiv_partial_thd
         (hLd.differentiableAt (hS.mem_nhds ⟨hs, hqU s hs, mem_univ _⟩))
     have hu : HasDerivAt (fun s => ξ (q s)) (fderiv ℝ ξ (q t) (deriv q t)) t :=
       (hξ₁.differentiableAt (hU.mem_nhds hxU)).hasFDerivAt.comp_hasDerivAt t hqt.hasDerivAt
