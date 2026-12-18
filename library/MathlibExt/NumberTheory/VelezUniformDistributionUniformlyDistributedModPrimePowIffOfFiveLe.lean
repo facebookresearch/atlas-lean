@@ -26,10 +26,12 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Ring
 
 /-!
-# Uniform distribution modulo powers of primes at least five
+# Uniform distribution modulo prime powers
 
 `MetaMathlibExt.uniformlyDistributedMod_prime_pow_iff_of_five_le` gives the
-criterion for uniform distribution and the ordinary and restricted periods.
+criterion for uniform distribution and the ordinary and restricted periods for `p ≥ 5`.
+`MetaMathlibExt.uniformlyDistributed_subsequence_residueCount` counts residues along
+subsequences of a uniformly distributed recurrence for every prime `p`.
 -/
 
 namespace MetaMathlibExt
@@ -592,6 +594,161 @@ public theorem uniformlyDistributedMod_prime_pow_iff_of_five_le
   obtain ⟨ha, ho⟩ := hr (by omega)
   obtain ⟨_, hf, hl⟩ := powerResults hw hp (by omega : 1 ≤ e) hb (hdown h)
   exact ⟨ha, hf, ho, hl, hd⟩
+
+-- Over one old period the first differences, divided by p^k, form another solution.
+-- Its period modulo p makes the p successive lifts an arithmetic progression.
+private lemma liftUniformStride {a b : ℤ} {w : ℕ → ℤ} {p E k : ℕ} [Fact p.Prime]
+    (hw : Sol a b w) (hreg : IsRegularMod w p) (hk : 1 ≤ k) (hE : 0 < E) (hlt : E < p)
+    (hu : IsUniformlyDistributedMod w (p ^ (k + 1)))
+    (hl : recurrencePeriodMod w (p ^ k) = p ^ k * E)
+    (hd : ∀ n i, w (n + i * E) ≡ w n [ZMOD (p ^ k : ℕ)] → p ^ k ∣ i) :
+    recurrencePeriodMod w (p ^ (k + 1)) = p ^ (k + 1) * E ∧
+      ∀ n i, w (n + i * E) ≡ w n [ZMOD (p ^ (k + 1) : ℕ)] → p ^ (k + 1) ∣ i := by
+  let m := p ^ k
+  let L := m * E
+  have hp := (Fact.out : p.Prime)
+  have hm : 0 < m := pow_pos hp.pos _
+  have hL : 0 < L := Nat.mul_pos hm hE
+  have hlpos : 0 < recurrencePeriodMod w m := hl.symm ▸ hL
+  have hper : ∀ n, w (n + L) ≡ w n [ZMOD m] := by
+    simpa only [hl, L, m] using (period_mem hlpos).2
+  obtain ⟨v, hv, hv'⟩ := quotientSol hw (t := L) (c := 1) (q := m) (by omega)
+    (fun n => by simpa only [one_mul] using (hper n).symm.dvd)
+  simp only [one_mul] at hv'
+  have hperiod : Function.Periodic (fun n => v n % (p : ℤ)) L := by
+    intro n
+    have h := hreg.transfer_shift hw hv k L 1 (by simpa only [one_mul] using hper) n
+    rw [one_mul] at h
+    exact h.of_dvd (by exact_mod_cast dvd_pow_self p (by omega : k ≠ 0))
+  have hlin (n i : ℕ) : w (n + i * L) ≡ w n + m * (i * v n) [ZMOD (m * p : ℕ)] := by
+    rw [Int.natCast_mul]
+    induction i with
+    | zero => simp [Int.ModEq.refl]
+    | succ i ih =>
+      have hs : v (n + i * L) ≡ v n [ZMOD p] := hperiod.nat_mul i n
+      rw [Nat.succ_mul, ← Nat.add_assoc, sub_eq_iff_eq_add.mp (hv' _), Int.natCast_succ,
+        add_mul, one_mul, mul_add, ← add_assoc, add_comm (↑m * v _)]
+      exact ih.add hs.mul_left'
+  have hret (n i : ℕ) (h : (p : ℤ) ∣ i * v n) :
+      w (n + i * L) ≡ w n [ZMOD (m * p : ℕ)] := by
+    apply (hlin n i).trans
+    rw [Int.natCast_mul]
+    simpa only [add_zero, mul_zero] using
+      (Int.ModEq.refl (w n)).add ((Int.modEq_zero_iff_dvd.mpr h).mul_left' (c := (m : ℤ)))
+  rw [pow_succ] at hu ⊢
+  have hlen : recurrencePeriodMod w (m * p) = m * p * E := by
+    refine le_antisymm (Nat.sInf_le ?_) (Nat.le_of_dvd hu.1 ?_)
+    · rw [show m * p * E = p * L by unfold L; ring]
+      exact ⟨Nat.mul_pos hp.pos hL, fun n => hret n p (dvd_mul_right ..)⟩
+    · have hcop : Nat.Coprime (m * p) E := by
+        rw [show m * p = p ^ (k + 1) from (pow_succ _ _).symm]
+        exact (hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hE hlt)).pow_left _
+      apply hcop.mul_dvd_of_dvd_of_dvd ⟨_, (hu.2 0).symm⟩
+      have hz : E ∣ recurrencePeriodMod w m := by rw [hl]; exact dvd_mul_left ..
+      exact hz.trans (period_dvd hlpos fun n => ((period_mem hu.1).2 n).of_dvd
+        (by rw [Int.natCast_mul]; exact dvd_mul_right ..))
+  -- A zero difference would give p copies of a single residue, but each occurs E < p times.
+  have hn (n : ℕ) : ¬ (p : ℤ) ∣ v n := by
+    intro hz
+    let s := n % L
+    have hs : s < L := Nat.mod_lt _ hL
+    have hvs : (p : ℤ) ∣ v s := Int.modEq_zero_iff_dvd.mp
+      ((show v s ≡ v n [ZMOD p] from hperiod.map_mod_nat n).trans hz.modEq_zero_int)
+    have hc := hu.2 (w s)
+    rw [hlen] at hc
+    have heq := Nat.eq_of_mul_eq_mul_left (Nat.mul_pos hm hp.pos) hc
+    apply Nat.not_le_of_lt hlt
+    rw [← heq, residueCount_eq_card_filter]
+    conv_lhs => rw [← Finset.card_range p]
+    apply Finset.card_le_card_of_injOn (fun i => s + i * L)
+    · intro i hi
+      refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ?_,
+        hret s i (dvd_mul_of_dvd_right hvs _)⟩
+      calc
+        s + i * L < (i + 1) * L := by
+          rw [Nat.succ_mul, Nat.add_comm]
+          exact Nat.add_lt_add_left hs _
+        _ ≤ p * L := Nat.mul_le_mul_right L (Finset.mem_range.mp hi)
+        _ = m * p * E := by unfold L; ring
+    · intro i _ j _ hij
+      exact Nat.eq_of_mul_eq_mul_right hL (Nat.add_left_cancel hij)
+  refine ⟨hlen, fun n i hi => ?_⟩
+  obtain ⟨j, rfl⟩ := hd n i (hi.of_dvd (by rw [Int.natCast_mul]; exact dvd_mul_right ..))
+  rw [show p ^ k * j * E = j * L by unfold L m; ring] at hi
+  have hz := ((hlin n j).symm.trans hi).dvd
+  rw [Int.natCast_mul, sub_add_cancel_left, dvd_neg] at hz
+  have hj := (mul_dvd_mul_iff_left (by omega : (m : ℤ) ≠ 0)).mp hz
+  exact Nat.mul_dvd_mul_left m (Int.natCast_dvd_natCast.mp
+    (((Nat.prime_iff_prime_int.mp hp).dvd_mul.mp hj).resolve_right (hn n)))
+
+/-- **Theorem 1.3.** Let `p` be prime and `w(a, b)` uniformly distributed modulo `pᵉ` (`e ≥ 1`,
+`p ∤ b`) with `λ_w(pᵉ) = pᵉ E`. For `g > 0` coprime to `p`, `d = gcd(g, E)`, `r = E/d`, and any
+`s ≥ 0`, each residue modulo `pᵉ` appears exactly `r` times among `w_{s + n g}`, `0 ≤ n < pᵉ r`.
+Further, if `p ≥ 3` then `a ≢ 0 (mod p)` and `E = ord_p(a/2)`, while `E = 1` if `p = 2`.
+
+Source: Somer and Křížek, *Generalization of a Theorem of Vélez on
+Uniform Distribution in Second-Order Linear Recurrences*, INTEGERS
+25 (2025), Article A1, Theorem 1.3 (`integers-2025-A1-thm-1-3`). -/
+public theorem uniformlyDistributed_subsequence_residueCount
+    {a b : ℤ} {w : ℕ → ℤ} (hw : ∀ n : ℕ, w (n + 2) = a * w (n + 1) + b * w n) {p e : ℕ}
+        [Fact p.Prime] (he : 1 ≤ e)
+    (hb : ¬ (p : ℤ) ∣ b) (hud : IsUniformlyDistributedMod w (p ^ e)) {g : ℕ} (hg : 0 < g)
+    (hgp : Nat.Coprime g p) (s : ℕ) :
+    let E := recurrencePeriodMod w (p ^ e) / p ^ e
+    let r := E / Nat.gcd g E
+    (∀ x : ℤ, residueCount (fun n => w (s + n * g)) (p ^ e) (p ^ e * r) x = r) ∧
+      (3 ≤ p → ¬ (p : ℤ) ∣ a ∧ E = orderOf ((a : ZMod p) * (2 : ZMod p)⁻¹)) ∧
+      (p = 2 → E = 1) := by
+  have hp := (Fact.out : p.Prime)
+  have hu := descend hp.pos (pow_pos hp.pos e) (dvd_pow_self p (by omega)) hud
+  have hprime := uniformlyDistributedMod_prime_iff hw hb
+  obtain ⟨_, ho, ht, hdvd⟩ := hprime.2 hu
+  let E := recurrencePeriodMod w p / p
+  have hL : recurrencePeriodMod w p = p * E :=
+    (Nat.mul_div_cancel' (show p ∣ recurrencePeriodMod w p from ⟨_, (hu.2 0).symm⟩)).symm
+  have hE : 0 < E := Nat.pos_of_mul_pos_left (hL ▸ hu.1)
+  have hlt : E < p := Nat.lt_of_le_pred hp.pos (Nat.le_of_dvd (Nat.sub_pos_of_lt hp.one_lt) hdvd)
+  have hcop : E.Coprime p := (hp.coprime_iff_not_dvd.mpr (Nat.not_dvd_of_pos_of_lt hE hlt)).symm
+  -- A return along stride E takes a multiple of p^k steps at every level k ≤ e.
+  have hall (k : ℕ) (hk : 1 ≤ k) (hk' : k ≤ e) :
+      recurrencePeriodMod w (p ^ k) = p ^ k * E ∧
+        ∀ n i, w (n + i * E) ≡ w n [ZMOD (p ^ k : ℕ)] → p ^ k ∣ i := by
+    induction k, hk using Nat.le_induction with
+    | base =>
+      rw [pow_one]
+      refine ⟨hL, fun n i hi => ?_⟩
+      by_contra hpi
+      have hc := (hp.coprime_iff_not_dvd.mpr hpi).symm.mul_left hcop
+      obtain ⟨A, B, hB, h⟩ := bumby_uniformlyDistributed_arithmeticProgression hw hb hu
+        (dvd_mul_left E i) hc n
+      have h₁ : w (n + i * E) ≡ A + B [ZMOD p] := by simpa using h 1 hp.one_lt
+      have h₀ : w n ≡ A [ZMOD p] := by simpa using h 0 hp.pos
+      exact hB (by simpa using (h₀.symm.trans (hi.symm.trans h₁)).dvd)
+    | succ k hk ih =>
+      have hu' := descend (pow_pos hp.pos _) (pow_pos hp.pos _) (pow_dvd_pow p hk') hud
+      obtain ⟨hl, hd⟩ := ih (by omega)
+      exact liftUniformStride hw (hprime.1.mp hu).2 hk hE hlt hu' hl hd
+  obtain ⟨hl, hd⟩ := hall e he le_rfl
+  dsimp only
+  rw [hl, Nat.mul_div_right _ (pow_pos hp.pos e)]
+  refine ⟨?_, ho, ht⟩
+  -- Taking every r-th term of the subsequence amounts to taking stride (g/d) * E.
+  let d := Nat.gcd g E
+  let r := E / d
+  have hdg : d ∣ g := Nat.gcd_dvd_left ..
+  have hdE : d ∣ E := Nat.gcd_dvd_right ..
+  have hr : 0 < r := Nat.div_pos (Nat.le_of_dvd hE hdE) (Nat.gcd_pos_of_pos_left E hg)
+  have hrg : r * g = g / d * E := by
+    calc
+      r * g = r * (d * (g / d)) := by rw [Nat.mul_div_cancel' hdg]
+      _ = g / d * (r * d) := by ring
+      _ = g / d * E := by rw [Nat.div_mul_cancel hdE]
+  apply countStride (pow_pos hp.pos e) hr
+  intro n i hi
+  have hcg : (p ^ e).Coprime (g / d) := (hgp.symm.of_dvd_right (Nat.div_dvd_of_dvd hdg)).pow_left e
+  apply hcg.dvd_of_dvd_mul_right
+  apply hd (s + n * g)
+  simpa only [Nat.add_mul, Nat.add_assoc, Nat.mul_assoc, hrg] using hi
 
 end
 
