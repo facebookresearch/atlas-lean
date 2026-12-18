@@ -54,6 +54,20 @@ open intervalIntegral
 
 namespace HermiteCubic
 
+/-- The oriented integral over `0..L` of the cubic polynomial
+`a + b * x + c * x ^ 2 + d * x ^ 3` is
+`a * L + b * L ^ 2 / 2 + c * L ^ 3 / 3 + d * L ^ 4 / 4`, for all real
+`a`, `b`, `c`, `d` and `L`. -/
+private lemma integral_cubic (a b c d L : ℝ) :
+    ∫ x in (0 : ℝ)..L, (a + b * x + c * x ^ 2 + d * x ^ 3)
+      = a * L + b * L ^ 2 / 2 + c * L ^ 3 / 3 + d * L ^ 4 / 4 := by
+  rw [integral_add, integral_add, integral_add,
+    integral_const_mul, integral_const_mul, integral_const_mul, integral_const, integral_id,
+    integral_pow, integral_pow]
+  · simp
+    ring
+  all_goals exact Continuous.intervalIntegrable (by fun_prop) _ _
+
 /-- Consistent load vector for a uniform span load. For span
 `L ≠ 0` and constant load `w`, the oriented integrals over `0..L`
 of `w` times the four Hermite shape functions (in `ξ = x / L`, in
@@ -77,108 +91,35 @@ theorem hermite_consistent_loads {w L : ℝ} (hL : L ≠ 0) :
       = -w * L ^ 2 / 12) := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · have heq : ∀ x : ℝ, w * (1 - 3 * (x / L) ^ 2 + 2 * (x / L) ^ 3)
-        = w + (-3 * w / L ^ 2) * x ^ 2 + (2 * w / L ^ 3) * x ^ 3 := by
+        = w + 0 * x + (-3 * w / L ^ 2) * x ^ 2 + (2 * w / L ^ 3) * x ^ 3 := by
       intro x
       field_simp
       ring
-    simp_rw [heq]
-    have h1 : IntervalIntegrable (fun _ : ℝ => w) MeasureTheory.volume (0 : ℝ) L :=
-      intervalIntegrable_const
-    have h2 : IntervalIntegrable (fun x : ℝ => (-3 * w / L ^ 2) * x ^ 2)
-        MeasureTheory.volume (0 : ℝ) L :=
-      (intervalIntegrable_pow 2).const_mul _
-    have h3 : IntervalIntegrable (fun x : ℝ => (2 * w / L ^ 3) * x ^ 3)
-        MeasureTheory.volume (0 : ℝ) L :=
-      (intervalIntegrable_pow 3).const_mul _
-    have hadd : (∫ x in (0 : ℝ)..L, (w + (-3 * w / L ^ 2) * x ^ 2 + (2 * w / L ^ 3) * x ^ 3))
-        = (∫ x in (0 : ℝ)..L, (w + (-3 * w / L ^ 2) * x ^ 2))
-          + (∫ x in (0 : ℝ)..L, (2 * w / L ^ 3) * x ^ 3) := by
-      apply integral_add
-      · exact h1.add h2
-      · exact h3
-    rw [hadd]
-    have hadd2 : (∫ x in (0 : ℝ)..L, (w + (-3 * w / L ^ 2) * x ^ 2))
-        = (∫ _ in (0 : ℝ)..L, w) + (∫ x in (0 : ℝ)..L, (-3 * w / L ^ 2) * x ^ 2) := by
-      apply integral_add h1 h2
-    rw [hadd2]
-    rw [integral_const_mul, integral_const_mul]
-    rw [integral_const]
-    rw [integral_pow 2, integral_pow 3]
-    simp
+    simp_rw [heq, integral_cubic]
     field_simp
     ring
   · have heq : ∀ x : ℝ, w * (L * ((x / L) - 2 * (x / L) ^ 2 + (x / L) ^ 3))
-        = w * x + (-2 * w / L) * x ^ 2 + (w / L ^ 2) * x ^ 3 := by
+        = 0 + w * x + (-2 * w / L) * x ^ 2 + (w / L ^ 2) * x ^ 3 := by
       intro x
       field_simp
       ring
-    simp_rw [heq]
-    have h1 : IntervalIntegrable (fun x : ℝ => w * x) MeasureTheory.volume (0 : ℝ) L :=
-      intervalIntegrable_id.const_mul _
-    have h2 : IntervalIntegrable (fun x : ℝ => (-2 * w / L) * x ^ 2)
-        MeasureTheory.volume (0 : ℝ) L :=
-      (intervalIntegrable_pow 2).const_mul _
-    have h3 : IntervalIntegrable (fun x : ℝ => (w / L ^ 2) * x ^ 3)
-        MeasureTheory.volume (0 : ℝ) L :=
-      (intervalIntegrable_pow 3).const_mul _
-    have hadd : (∫ x in (0 : ℝ)..L, (w * x + (-2 * w / L) * x ^ 2 + (w / L ^ 2) * x ^ 3))
-        = (∫ x in (0 : ℝ)..L, (w * x + (-2 * w / L) * x ^ 2))
-          + (∫ x in (0 : ℝ)..L, (w / L ^ 2) * x ^ 3) := by
-      apply integral_add
-      · exact h1.add h2
-      · exact h3
-    rw [hadd]
-    have hadd2 : (∫ x in (0 : ℝ)..L, (w * x + (-2 * w / L) * x ^ 2))
-        = (∫ x in (0 : ℝ)..L, w * x) + (∫ x in (0 : ℝ)..L, (-2 * w / L) * x ^ 2) := by
-      apply integral_add h1 h2
-    rw [hadd2]
-    rw [integral_const_mul, integral_const_mul, integral_const_mul]
-    rw [integral_id]
-    rw [integral_pow 2, integral_pow 3]
-    simp
+    simp_rw [heq, integral_cubic]
     field_simp
     ring
   · have heq : ∀ x : ℝ, w * (3 * (x / L) ^ 2 - 2 * (x / L) ^ 3)
-        = (3 * w / L ^ 2) * x ^ 2 + (-2 * w / L ^ 3) * x ^ 3 := by
+        = 0 + 0 * x + (3 * w / L ^ 2) * x ^ 2 + (-2 * w / L ^ 3) * x ^ 3 := by
       intro x
       field_simp
       ring
-    simp_rw [heq]
-    have h2 : IntervalIntegrable (fun x : ℝ => (3 * w / L ^ 2) * x ^ 2)
-        MeasureTheory.volume (0 : ℝ) L :=
-      (intervalIntegrable_pow 2).const_mul _
-    have h3 : IntervalIntegrable (fun x : ℝ => (-2 * w / L ^ 3) * x ^ 3)
-        MeasureTheory.volume (0 : ℝ) L :=
-      (intervalIntegrable_pow 3).const_mul _
-    have hadd : (∫ x in (0 : ℝ)..L, ((3 * w / L ^ 2) * x ^ 2 + (-2 * w / L ^ 3) * x ^ 3))
-        = (∫ x in (0 : ℝ)..L, (3 * w / L ^ 2) * x ^ 2)
-          + (∫ x in (0 : ℝ)..L, (-2 * w / L ^ 3) * x ^ 3) := by
-      apply integral_add h2 h3
-    rw [hadd]
-    rw [integral_const_mul, integral_const_mul]
-    rw [integral_pow 2, integral_pow 3]
-    simp
+    simp_rw [heq, integral_cubic]
     field_simp
     ring
   · have heq : ∀ x : ℝ, w * (L * (-(x / L) ^ 2 + (x / L) ^ 3))
-        = (-w / L) * x ^ 2 + (w / L ^ 2) * x ^ 3 := by
+        = 0 + 0 * x + (-w / L) * x ^ 2 + (w / L ^ 2) * x ^ 3 := by
       intro x
       field_simp
-    simp_rw [heq]
-    have h2 : IntervalIntegrable (fun x : ℝ => (-w / L) * x ^ 2)
-        MeasureTheory.volume (0 : ℝ) L :=
-      (intervalIntegrable_pow 2).const_mul _
-    have h3 : IntervalIntegrable (fun x : ℝ => (w / L ^ 2) * x ^ 3)
-        MeasureTheory.volume (0 : ℝ) L :=
-      (intervalIntegrable_pow 3).const_mul _
-    have hadd : (∫ x in (0 : ℝ)..L, ((-w / L) * x ^ 2 + (w / L ^ 2) * x ^ 3))
-        = (∫ x in (0 : ℝ)..L, (-w / L) * x ^ 2)
-          + (∫ x in (0 : ℝ)..L, (w / L ^ 2) * x ^ 3) := by
-      apply integral_add h2 h3
-    rw [hadd]
-    rw [integral_const_mul, integral_const_mul]
-    rw [integral_pow 2, integral_pow 3]
-    simp
+      ring
+    simp_rw [heq, integral_cubic]
     field_simp
     ring
 

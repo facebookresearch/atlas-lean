@@ -29,7 +29,8 @@ triangle inequality):
   full walk visits every tree edge twice, and shortcutting repeated vertices does not increase the
   cost, by the triangle inequality);
 * `weight_le_tourCost`: a minimum spanning tree costs at most any tour (deleting one edge of a tour
-  leaves a spanning path, which is a spanning tree).
+  leaves a spanning path, which is a spanning tree). It is the metric case of
+  `weight_le_tourCost_of_nonneg`, which assumes only that the costs are nonnegative.
 
 `approxTSPTour_two_approx` combines them. Here the minimum spanning tree is an *input* in rooted
 form, a left-child right-sibling `Forest` below a root, with the minimality hypothesis quantified
@@ -321,18 +322,21 @@ $V$ are distinct and $H$ is a permutation of $V$: $H$ lists each vertex of $V$ e
 nothing else. -/
 def IsTour (V H : List α) : Prop := V.Nodup ∧ H.Perm V
 
-/-- **A minimum spanning tree costs at most any tour.** Let $d$ be a cost function on the
-vertices with values in a linearly ordered additive commutative monoid that is symmetric, zero on
-the diagonal, nonnegative and satisfies the triangle inequality. Let $V$ be a list of distinct
-vertices. Let $T$ be a minimum spanning tree of $V$ for $d$: a rooted tree whose vertices are the
-elements of $V$, each once, whose weight (the total cost of its edges) is at most that of every
-such tree. Let $H$ be a tour of $V$, a list that is a permutation of $V$. Then the weight of $T$
-is at most the cost of the closed tour $H$.
+/-- **A minimum spanning tree costs at most any tour, for nonnegative costs.** Let $d$ be a cost
+function on the vertices with values in a linearly ordered additive commutative monoid, with
+$0 \le d(x, y)$ for all vertices $x$, $y$. Let $V$ be a list of distinct vertices. Let $T$ be a
+minimum spanning tree of $V$ for $d$: a rooted tree whose vertices are the elements of $V$, each
+once, whose weight, the total cost $d(u, w)$ of its edges from a vertex $u$ to a child $w$ of $u$,
+is at most that of every such tree. Let $H = (x_0, \dots, x_k)$ be a tour of $V$, a list that is
+a permutation of $V$. Then the weight of $T$ is at most the cost
+$\sum_{i=1}^{k} d(x_{i-1}, x_i) + d(x_k, x_0)$ of the closed tour $H$.
 
-A tour minus its closing edge is a spanning path, which is a spanning tree.
-
-Source: CLRS Theorem 35.2, second half. -/
-theorem weight_le_tourCost (hd : IsMetricCost d) {V : List α} {r : α} {F : Forest α}
+Source: [D. P. Williamson and D. B. Shmoys, *The Design of Approximation Algorithms* (§2.4,
+p. 43: the costs of the problem; Lemma 2.10 and its proof, pp. 44–45)][williamson2011design],
+which take symmetric costs that are nonnegative and zero from each city to itself, with at least
+two cities in the proof; nonnegative costs in any such monoid, without symmetry or zero diagonal,
+and a single vertex are derived here. -/
+theorem weight_le_tourCost_of_nonneg (hd : ∀ x y, 0 ≤ d x y) {V : List α} {r : α} {F : Forest α}
     (hT : IsMinSpanning d V r F) {H : List α} (hH : IsTour V H) :
     F.weight d r ≤ tourCost d H := by
   cases H with
@@ -347,7 +351,23 @@ theorem weight_le_tourCost (hd : IsMetricCost d) {V : List α} {r : α} {F : For
       rw [Forest.weight_chain] at hpath
       refine hpath.trans ?_
       simp only [tourCost, pathFrom_append]
-      exact le_add_of_nonneg_right (by simp only [pathFrom, add_zero]; exact hd.nonneg _ _)
+      exact le_add_of_nonneg_right (by simp only [pathFrom, add_zero]; exact hd _ _)
+
+/-- **A minimum spanning tree costs at most any tour.** Let $d$ be a cost function on the
+vertices with values in a linearly ordered additive commutative monoid that is symmetric, zero on
+the diagonal, nonnegative and satisfies the triangle inequality. Let $V$ be a list of distinct
+vertices. Let $T$ be a minimum spanning tree of $V$ for $d$: a rooted tree whose vertices are the
+elements of $V$, each once, whose weight (the total cost of its edges) is at most that of every
+such tree. Let $H$ be a tour of $V$, a list that is a permutation of $V$. Then the weight of $T$
+is at most the cost of the closed tour $H$.
+
+A tour minus its closing edge is a spanning path, which is a spanning tree.
+
+Source: CLRS Theorem 35.2, second half. -/
+theorem weight_le_tourCost (hd : IsMetricCost d) {V : List α} {r : α} {F : Forest α}
+    (hT : IsMinSpanning d V r F) {H : List α} (hH : IsTour V H) :
+    F.weight d r ≤ tourCost d H :=
+  weight_le_tourCost_of_nonneg hd.nonneg hT hH
 
 /-! ## The 2-approximation -/
 

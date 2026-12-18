@@ -137,13 +137,9 @@ theorem finiteLengthEulerCharacteristic_shortExact
       (h : FiniteLengthHomologyData R K) (hn : h.cutoff ≤ n + 1) :
       finiteLengthEulerCharacteristic R h =
         ∑ j ∈ Finset.range (n + 1), (-1 : ℤ) ^ j *
-          (Module.length R (K.homology j)).toNat := by
-    unfold finiteLengthEulerCharacteristic
-    apply Finset.sum_subset (Finset.range_mono hn)
-    intro j _ hj
-    have hz := h.vanishes j (by simpa only [Finset.mem_range, not_lt] using hj)
-    rw [Module.length_eq_zero_iff.mpr (ModuleCat.isZero_iff_subsingleton.mp hz)]
-    simp
+          (Module.length R (K.homology j)).toNat :=
+    finiteLengthEulerCharacteristic_eq_of_data R h
+      ⟨n + 1, fun j _ => hlen K h j, fun j hj => h.vanishes j (hn.trans hj)⟩
   rw [sum_eq _ h₁ (by dsimp [n]; omega), sum_eq _ h₂ (by dsimp [n]; omega),
     sum_eq _ h₃ (by dsimp [n]; omega)]
   dsimp [a] at he

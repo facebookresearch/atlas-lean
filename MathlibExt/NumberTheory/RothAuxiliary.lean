@@ -4023,7 +4023,8 @@ private theorem roth_product_approximation_bound_of_den_power {m : ℕ}
   exact roth_scaled_approximation_bound (q h) (r h) (hr h) a Q ha hQ
     (hpower h) (happrox h)
 
-private theorem roth_finite_rat_of_abs_le_of_den_le (B : ℝ) (N : ℕ) :
+/-- There are finitely many rationals `q` with `|q| ≤ B` and denominator at most `N`. -/
+theorem finite_setOf_abs_le_and_den_le (B : ℝ) (N : ℕ) :
     Set.Finite {q : ℚ | |(q : ℝ)| ≤ B ∧ q.den ≤ N} := by
   let K : ℤ := ⌈B * N⌉
   let f : ℚ → ℤ × ℕ := fun q ↦ (q.num, q.den)
@@ -4065,7 +4066,7 @@ private theorem roth_abs_rat_le_of_approx {α p : ℝ} (hp : 0 < p) (q : ℚ)
 private theorem roth_finite_approximants_of_den_le (α p : ℝ) (hp : 0 < p) (N : ℕ) :
     Set.Finite {q : ℚ |
       |α - (q : ℝ)| < 1 / Real.rpow (q.den : ℝ) p ∧ q.den ≤ N} := by
-  refine (roth_finite_rat_of_abs_le_of_den_le (|α| + 1) N).subset ?_
+  refine (finite_setOf_abs_le_and_den_le (|α| + 1) N).subset ?_
   rintro q ⟨hq, hden⟩
   exact ⟨roth_abs_rat_le_of_approx hp q hq, hden⟩
 
@@ -4846,7 +4847,9 @@ private theorem roth_exists_rpow_threshold {lam : ℝ} (hlam : 0 < lam) :
   apply hA q
   exact hN.trans (by exact_mod_cast (le_trans (le_max_right 2 N) hq))
 
-private theorem roth_exists_rpow_threshold_of (C : ℝ) {lam : ℝ}
+/-- For `λ > 0` and any `C`, there is `Q` with `C ≤ q ^ λ` for every natural number
+`q ≥ Q`. -/
+theorem exists_forall_le_natCast_rpow (C : ℝ) {lam : ℝ}
     (hlam : 0 < lam) :
     ∃ Q : ℕ, ∀ q : ℕ, Q ≤ q → C ≤ Real.rpow q lam := by
   have hevent : ∀ᶠ x : ℝ in Filter.atTop, C ≤ x ^ lam :=
@@ -5819,8 +5822,8 @@ private theorem roth_ridout_finite_approximations_small_exponent
     have hmax : (1 : ℝ) ≤ max 1 |α| := le_max_left _ _
     have hHR : (1 : ℝ) ≤ H := by exact_mod_cast hH
     nlinarith
-  obtain ⟨QH, hQH⟩ := roth_exists_rpow_threshold_of ((H : ℝ) ^ 2) hδ
-  obtain ⟨QC, hQC⟩ := roth_exists_rpow_threshold_of (C ^ 2) (by positivity : 0 < g / 2)
+  obtain ⟨QH, hQH⟩ := exists_forall_le_natCast_rpow ((H : ℝ) ^ 2) hδ
+  obtain ⟨QC, hQC⟩ := exists_forall_le_natCast_rpow (C ^ 2) (by positivity : 0 < g / 2)
   let N := max Q (max 2 (max QH QC))
   have hQN : Q ≤ N := le_max_left _ _
   have htwoN : 2 ≤ N :=

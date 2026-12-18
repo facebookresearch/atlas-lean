@@ -145,45 +145,39 @@ lemma stepAbs_eq_two_mul {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ ω)
   exact mean_Fmeas_mul_abs_coord_sub hpos F e hgδ
 
 omit [Fintype E] in
-lemma pathPrefix_eq_of_agree (T : DecisionTree E) (ω ω' : ConfigSpace E) (t : ℕ)
-    (h : Agree (pathPrefix T ω t) ω ω') :
-    pathPrefix T ω' t = pathPrefix T ω t := by
+/-- For a coordinate type `E` with decidable equality, if `ω'` agrees with `ω` on
+  `pathPrefix T ω t`, then their sets of queried coordinates in `T` coincide at prefix lengths `t`
+  and `t + 1`. -/
+private lemma pathPrefix_eq_and_succ_eq_of_agree (T : DecisionTree E) (ω ω' : ConfigSpace E)
+    (t : ℕ) (h : Agree (pathPrefix T ω t) ω ω') :
+    pathPrefix T ω' t = pathPrefix T ω t ∧ pathPrefix T ω' (t + 1) = pathPrefix T ω (t + 1) := by
   induction T generalizing t ω' with
-  | leaf b => rw [pathPrefix_leaf, pathPrefix_leaf]
+  | leaf b => simp only [pathPrefix_leaf, and_self]
   | node eN l r IHl IHr =>
     cases t with
-    | zero => rw [pathPrefix_zero, pathPrefix_zero]
+    | zero => simp only [pathPrefix_node_succ, pathPrefix_zero, and_self]
     | succ k =>
-      rw [pathPrefix_node_succ] at h ⊢
+      rw [pathPrefix_node_succ] at h
       have heN : ω' eN = ω eN := h eN (Finset.mem_insert_self eN _)
-      rw [heN]
       have hbr : Agree (pathPrefix (if ω eN then l else r) ω k) ω ω' := by
         intro x hx; exact h x (Finset.mem_insert_of_mem hx)
-      congr 1
+      simp only [pathPrefix_node_succ, heN]
       by_cases hb : ω eN
-      · simp only [hb, ite_true] at hbr ⊢; exact IHl ω' k hbr
-      · simp only [hb, Bool.false_eq_true, ite_false] at hbr ⊢; exact IHr ω' k hbr
+      · simp only [hb, ite_true] at hbr ⊢; rw [(IHl ω' k hbr).1, (IHl ω' k hbr).2]; simp
+      · simp only [hb, Bool.false_eq_true, ite_false] at hbr ⊢
+        rw [(IHr ω' k hbr).1, (IHr ω' k hbr).2]; simp
+
+omit [Fintype E] in
+lemma pathPrefix_eq_of_agree (T : DecisionTree E) (ω ω' : ConfigSpace E) (t : ℕ)
+    (h : Agree (pathPrefix T ω t) ω ω') :
+    pathPrefix T ω' t = pathPrefix T ω t :=
+  (pathPrefix_eq_and_succ_eq_of_agree T ω ω' t h).1
 
 omit [Fintype E] in
 lemma pathPrefix_succ_eq_of_agree (T : DecisionTree E) (ω ω' : ConfigSpace E) (t : ℕ)
     (h : Agree (pathPrefix T ω t) ω ω') :
-    pathPrefix T ω' (t + 1) = pathPrefix T ω (t + 1) := by
-  induction T generalizing t ω' with
-  | leaf b => rw [pathPrefix_leaf, pathPrefix_leaf]
-  | node eN l r IHl IHr =>
-    cases t with
-    | zero =>
-      rw [pathPrefix_node_succ, pathPrefix_node_succ, pathPrefix_zero, pathPrefix_zero]
-    | succ k =>
-      rw [pathPrefix_node_succ] at h
-      have heN : ω' eN = ω eN := h eN (Finset.mem_insert_self eN _)
-      rw [pathPrefix_node_succ, pathPrefix_node_succ, heN]
-      have hbr : Agree (pathPrefix (if ω eN then l else r) ω k) ω ω' := by
-        intro x hx; exact h x (Finset.mem_insert_of_mem hx)
-      congr 1
-      by_cases hb : ω eN
-      · simp only [hb, ite_true] at hbr ⊢; exact IHl ω' k hbr
-      · simp only [hb, Bool.false_eq_true, ite_false] at hbr ⊢; exact IHr ω' k hbr
+    pathPrefix T ω' (t + 1) = pathPrefix T ω (t + 1) :=
+  (pathPrefix_eq_and_succ_eq_of_agree T ω ω' t h).2
 
 omit [Fintype E] in
 lemma pathPrefix_eq_Fmeas (T : DecisionTree E) (F : Finset E) (t : ℕ) :
@@ -242,11 +236,15 @@ noncomputable def freshPI (T : DecisionTree E) (ω : ConfigSpace E) (t : ℕ) (e
 noncomputable def prefSet (e : E) : Finset (Finset E) :=
   Finset.univ.filter (fun F => e ∉ F)
 
-lemma abs_step_freshAt_eq_sum_prefix {μ : ConfigSpace E → ℝ} (T : DecisionTree E)
-    (f : ConfigSpace E → ℝ) (t : ℕ) (e : E) (ω : ConfigSpace E) :
-    |adaptM μ T f (t + 1) ω - adaptM μ T f t ω| * freshAt T ω t e
-      = ∑ F ∈ prefSet e,
-          |cExp μ (insert e F) f ω - cExp μ F f ω| * freshPI T ω t e F := by
+/-- For a finite coordinate type `E` with decidable equality and any weight `g` on pairs of
+  coordinate sets, `g` evaluated at the consecutive prefixes
+  `pathPrefix T ω t` and `pathPrefix T ω (t + 1)`, times `freshAt T ω t e`, equals the sum over
+  `F ∈ prefSet e` of `g F (insert e F) * freshPI T ω t e F`: only the term `F = pathPrefix T ω t`
+  can be nonzero. -/
+private lemma mul_freshAt_eq_sum_prefix (T : DecisionTree E) (ω : ConfigSpace E) (t : ℕ) (e : E)
+    (g : Finset E → Finset E → ℝ) :
+    g (pathPrefix T ω t) (pathPrefix T ω (t + 1)) * freshAt T ω t e
+      = ∑ F ∈ prefSet e, g F (insert e F) * freshPI T ω t e F := by
   set P := pathPrefix T ω t with hP
   by_cases hPe : e ∈ P
   · have hfresh0 : freshAt T ω t e = 0 := by
@@ -261,7 +259,7 @@ lemma abs_step_freshAt_eq_sum_prefix {μ : ConfigSpace E → ℝ} (T : DecisionT
     simp
   · have hPmem : P ∈ prefSet e := by rw [prefSet, Finset.mem_filter]; exact ⟨Finset.mem_univ P, hPe⟩
     rw [Finset.sum_eq_single_of_mem P hPmem]
-    · unfold freshAt freshPI adaptM
+    · unfold freshAt freshPI
       rw [← hP]
       by_cases hgrow : pathPrefix T ω (t + 1) = insert e P
       · have he_in : e ∈ pathPrefix T ω (t + 1) := by rw [hgrow]; exact Finset.mem_insert_self e P
@@ -281,6 +279,13 @@ lemma abs_step_freshAt_eq_sum_prefix {μ : ConfigSpace E → ℝ} (T : DecisionT
       unfold freshPI
       rw [ite_eq_right (by rintro ⟨h1, _⟩; exact hFne (by rw [← h1, ← hP]))]
       simp
+
+lemma abs_step_freshAt_eq_sum_prefix {μ : ConfigSpace E → ℝ} (T : DecisionTree E)
+    (f : ConfigSpace E → ℝ) (t : ℕ) (e : E) (ω : ConfigSpace E) :
+    |adaptM μ T f (t + 1) ω - adaptM μ T f t ω| * freshAt T ω t e
+      = ∑ F ∈ prefSet e,
+          |cExp μ (insert e F) f ω - cExp μ F f ω| * freshPI T ω t e F :=
+  mul_freshAt_eq_sum_prefix T ω t e (fun F G => |cExp μ G f ω - cExp μ F f ω|)
 
 omit [Fintype E] in
 lemma freshPI_Fmeas (T : DecisionTree E) (t : ℕ) (e : E) (F : Finset E) :
@@ -322,37 +327,7 @@ lemma mean_step_freshAt_eq {μ : ConfigSpace E → ℝ} (hpos : ∀ ω, 0 < μ �
 
 lemma freshAt_eq_sum_prefix (T : DecisionTree E) (ω : ConfigSpace E) (t : ℕ) (e : E) :
     freshAt T ω t e = ∑ F ∈ prefSet e, freshPI T ω t e F := by
-  set P := pathPrefix T ω t with hP
-  by_cases hPe : e ∈ P
-  · have hfresh0 : freshAt T ω t e = 0 := by
-      unfold freshAt; rw [ite_eq_right (by rintro ⟨_, h2⟩; rw [← hP] at h2; exact h2 hPe)]
-    rw [hfresh0]
-    symm
-    apply Finset.sum_eq_zero
-    intro F hF
-    rw [prefSet, Finset.mem_filter] at hF
-    unfold freshPI
-    rw [ite_eq_right (by rintro ⟨h1, _⟩; rw [hP, h1] at hPe; exact hF.2 hPe)]
-  · have hPmem : P ∈ prefSet e := by rw [prefSet, Finset.mem_filter]; exact ⟨Finset.mem_univ P, hPe⟩
-    rw [Finset.sum_eq_single_of_mem P hPmem]
-    · unfold freshAt freshPI
-      rw [← hP]
-      by_cases hgrow : pathPrefix T ω (t + 1) = insert e P
-      · have he_in : e ∈ pathPrefix T ω (t + 1) := by rw [hgrow]; exact Finset.mem_insert_self e P
-        rw [ite_eq_left ⟨he_in, hPe⟩, ite_eq_left ⟨rfl, hgrow⟩]
-      · have hfresh0 : ¬ (e ∈ pathPrefix T ω (t + 1) ∧ e ∉ P) := by
-          rintro ⟨hin, hnin⟩
-          rcases pathPrefix_succ_eq_or_insert T ω t with heq | ⟨a, hanew, ha⟩
-          · rw [← hP] at heq; rw [heq] at hin; exact hnin hin
-          · rw [← hP] at ha hanew
-            rw [ha] at hin
-            rcases Finset.mem_insert.mp hin with rfl | hmem
-            · exact hgrow (by rw [ha])
-            · exact hnin hmem
-        rw [ite_eq_right hfresh0, ite_eq_right (by rintro ⟨_, h2⟩; exact hgrow h2)]
-    · intro F _ hFne
-      unfold freshPI
-      rw [ite_eq_right (by rintro ⟨h1, _⟩; exact hFne (by rw [← h1, ← hP]))]
+  simpa only [one_mul] using mul_freshAt_eq_sum_prefix T ω t e (fun _ _ => (1 : ℝ))
 
 lemma mean_freshAt_eq_sum_prefix {μ : ConfigSpace E → ℝ} (T : DecisionTree E) (t : ℕ) (e : E) :
     mean μ (fun ω => freshAt T ω t e) = ∑ F ∈ prefSet e, mean μ (fun ω => freshPI T ω t e F) := by
