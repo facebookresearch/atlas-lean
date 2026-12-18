@@ -131,15 +131,16 @@ def payload(name: str, data: bytes) -> dict:
 
 def check_links(name: str, coded: bool, between_parts: Iterable[list], between_results: Iterable[list]) -> None:
     """Check that data.js can read where each link of a file comes from: a link between parts has its two totals,
-    then at most a statement and a proof count for each origin after planned, whose sums are no more than the totals;
-    a link between results has a fifth value, an origin's place in ORIGINS other than planned's, or none. With
+    then at most a statement and a proof count for each origin after planned, whose sums are no more than the totals,
+    and whose last pair is not two zeros (render leaves trailing zeros out); a link between results has a fifth value, an origin's place in ORIGINS other than planned's, or none. With
     `coded` false, index.json lists no origins, and no link says where it comes from."""
     for link in between_parts:
         weights = link[2:]
         pairs = len(weights) // 2 - 1
         if (len(weights) % 2 or not 0 <= pairs <= (len(ORIGINS) - 1 if coded else 0)
                 or not all(type(weight) is int and weight >= 0 for weight in weights)
-                or any(sum(weights[side + 2::2]) > weights[side] for side in (0, 1))):
+                or any(sum(weights[side + 2::2]) > weights[side] for side in (0, 1))
+                or (pairs and not weights[-2] and not weights[-1])):
             raise ValueError(f"{name}: the link from {link[0]} to {link[1]} has weights {weights}, "
                              f"which are not totals and counts by origin")
     for link in between_results:

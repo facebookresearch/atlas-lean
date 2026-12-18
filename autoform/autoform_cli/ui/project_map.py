@@ -49,8 +49,8 @@ _REGION = "region:"
 _ROOT = "~roadmap"
 # Where a link comes from, by where its two ends are declared, in a build whose dependency sections the Lean wrote:
 # planned, a link a page records by hand; compiled, between two of the project's declarations; bridge, from one of the
-# project's declarations to a Mathlib one; mathlib, between two Mathlib declarations. A link's code is its origin's
-# position here.
+# project's declarations to a Mathlib one; mathlib, between two Mathlib declarations. A link from a Mathlib declaration
+# to one of the project's is planned: the Lean cannot write one. A link's code is its origin's position here.
 ORIGINS = ("planned", "compiled", "bridge", "mathlib")
 _ORIGIN = {("project", "project"): 1, ("project", "mathlib"): 2, ("mathlib", "mathlib"): 3}
 
