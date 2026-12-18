@@ -122,9 +122,10 @@ def emissionsGame (B : ι → ℝ → ℝ) (α : ι → ℝ) (U : ι → Set ℝ
   payoff i σ := netBenefit B α i fun j => σ j
   strategy_nonempty i := (hU i).to_subtype
 
-/-- Where `g` is differentiable with a strictly decreasing derivative on an open interval `U`, a
-point `t` of `U` maximizes `g y - c * y` on `U` exactly when `g' t = c`. -/
-private theorem forall_sub_mul_le_iff {g : ℝ → ℝ} {U : Set ℝ} (hUo : IsOpen U)
+-- Where `g` is differentiable with a strictly decreasing derivative on an open interval `U`, a
+-- point `t` of `U` maximizes `g y - c * y` on `U` exactly when `g' t = c`. Public for the results
+-- of `SocialCostOfCarbonInternalization` on the same model.
+theorem forall_sub_mul_le_iff {g : ℝ → ℝ} {U : Set ℝ} (hUo : IsOpen U)
     (hUc : Convex ℝ U) (hg : DifferentiableOn ℝ g U) (hg' : StrictAntiOn (deriv g) U)
     {t c : ℝ} (ht : t ∈ U) : (∀ y ∈ U, g y - c * y ≤ g t - c * t) ↔ deriv g t = c := by
   have hdg : HasDerivAt g (deriv g t) t :=

@@ -33,36 +33,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-private theorem choose_mod_two_eq_one_iff (n k : ℕ) :
-    n.choose k % 2 = 1 ↔ ∀ i, k.testBit i → n.testBit i := by
-  let bound := max n k
-  have hn : n < 2 ^ bound := (le_max_left n k).trans_lt Nat.lt_two_pow_self
-  have hk : k < 2 ^ bound := (le_max_right n k).trans_lt Nat.lt_two_pow_self
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have digit (i : ℕ) :
-      (n / 2 ^ i % 2).choose (k / 2 ^ i % 2) =
-        if k.testBit i → n.testBit i then 1 else 0 := by
-    rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq]
-    rcases Nat.mod_two_eq_zero_or_one (n / 2 ^ i) with hn' | hn' <;>
-      rcases Nat.mod_two_eq_zero_or_one (k / 2 ^ i) with hk' | hk' <;>
-      simp [hn', hk']
-  have lucas := Choose.choose_modEq_prod_range_choose_nat hn hk
-  change n.choose k % 2 = _ % 2 at lucas
-  rw [lucas]
-  simp_rw [digit]
-  constructor
-  · intro h i hi
-    by_cases hil : i < bound
-    · by_contra hn'
-      have hz : (∏ j ∈ Finset.range bound, if k.testBit j → n.testBit j then 1 else 0) = 0 :=
-        Finset.prod_eq_zero (Finset.mem_range.mpr hil) (ite_eq_right (fun h' => hn' (h' hi)))
-      simp [hz] at h
-    · have : k < 2 ^ i := hk.trans_le (Nat.pow_le_pow_right (by decide) (le_of_not_gt hil))
-      simp [Nat.testBit_lt_two_pow this] at hi
-  · intro h
-    rw [Finset.prod_eq_one fun i _ => ite_eq_left (h i)]
-    decide
-
 private theorem add_submask_iff_disjoint (a b : ℕ) :
     (∀ i, b.testBit i → (a + b).testBit i) ↔
     (∀ i, b.testBit i → a.testBit i = false) := by

@@ -137,6 +137,51 @@ private theorem isSPerfect_neg_one_one_two_pow_mul_odd_prime {p : ℕ} (hp : p.P
     apply Int.modEq_iff_dvd.mpr
     refine ⟨2 * q, ?_⟩
     linarith
+  let S1 := (Finset.Icc 1 k).image (fun j => 2 ^ j)
+  let S2 := (Finset.range k).image (fun j => 2 ^ j * p)
+  have hdisj : Disjoint S1 S2 := by
+    rw [Finset.disjoint_left]
+    intro d hd1 hd2
+    rw [Finset.mem_image] at hd1 hd2
+    obtain ⟨j₁, _, rfl⟩ := hd1
+    obtain ⟨j₂, _, hEq⟩ := hd2
+    have hp_dvd : p ∣ 2 ^ j₁ := ⟨2 ^ j₂, by linarith⟩
+    exact hp2 ((Nat.prime_two.dvd_iff_eq hp.ne_one).mp (hp.dvd_of_dvd_pow hp_dvd)).symm
+  have hpart : (2 ^ k * p).properDivisors.erase 1 = S1 ∪ S2 := by
+    ext d
+    simp only [Finset.mem_erase, Nat.mem_properDivisors, Finset.mem_union, S1, S2,
+      Finset.mem_image, Finset.mem_Icc, Finset.mem_range]
+    constructor
+    · rintro ⟨hd1, hdvd, hlt⟩
+      by_cases hpd : p ∣ d
+      · obtain ⟨q, rfl⟩ := hpd
+        have hq_dvd : q ∣ 2 ^ k := by
+          rw [mul_comm p q] at hdvd
+          exact Nat.dvd_of_mul_dvd_mul_right hp.pos hdvd
+        obtain ⟨j, hjk, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hq_dvd
+        have hjlt : j < k := by
+          rcases eq_or_lt_of_le hjk with rfl | hj
+          · rw [mul_comm] at hlt; exact absurd hlt (lt_irrefl _)
+          · exact hj
+        exact Or.inr ⟨j, hjlt, mul_comm _ _⟩
+      · have hcop_dp : Nat.Coprime d p := (Nat.Prime.coprime_iff_not_dvd hp).mpr hpd |>.symm
+        have hd_pow2 : d ∣ 2 ^ k := hcop_dp.dvd_of_dvd_mul_right hdvd
+        obtain ⟨j, hjk, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd_pow2
+        have hj1 : 1 ≤ j := by
+          rcases Nat.eq_zero_or_pos j with rfl | hj
+          · exact absurd rfl hd1
+          · exact hj
+        exact Or.inl ⟨j, ⟨hj1, hjk⟩, rfl⟩
+    · rintro (⟨j, ⟨hj1, hjk⟩, rfl⟩ | ⟨j, hjlt, rfl⟩)
+      · refine ⟨?_, (Nat.pow_dvd_pow 2 hjk).mul_right p, ?_⟩
+        · have : 2 ≤ 2 ^ j := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hj1)
+          omega
+        · have hle : 2 ^ j ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hjk
+          nlinarith [Nat.one_le_two_pow (n := k)]
+      · refine ⟨?_, mul_dvd_mul_right (Nat.pow_dvd_pow 2 hjlt.le) p, ?_⟩
+        · have : 1 ≤ 2 ^ j := Nat.one_le_two_pow
+          nlinarith
+        · exact Nat.mul_lt_mul_of_pos_right (Nat.pow_lt_pow_right (by norm_num) hjlt) hp.pos
   -- Choose target `T` (either `p - 1` or `3 * p - 1`) with `T ≡ 2 [ZMOD 4]`.
   by_cases hmod4 : p % 4 = 3
   · have hT_sum : IsSignedPowTwoSum 1 1 k ((p : ℤ) - 1) := by
@@ -183,52 +228,6 @@ private theorem isSPerfect_neg_one_one_two_pow_mul_odd_prime {p : ℕ} (hp : p.P
         rw [show (2 : ℤ) ^ k * (p : ℤ) = ((2 ^ k * p : ℕ) : ℤ) by push_cast; rfl,
           Int.natAbs_natCast]
       rw [hnat]
-      let S1 := (Finset.Icc 1 k).image (fun j => 2 ^ j)
-      let S2 := (Finset.range k).image (fun j => 2 ^ j * p)
-      have hdisj : Disjoint S1 S2 := by
-        rw [Finset.disjoint_left]
-        intro d hd1 hd2
-        rw [Finset.mem_image] at hd1 hd2
-        obtain ⟨j₁, _, rfl⟩ := hd1
-        obtain ⟨j₂, _, hEq⟩ := hd2
-        have hp_dvd : p ∣ 2 ^ j₁ := ⟨2 ^ j₂, by linarith⟩
-        have h2 := hp.dvd_of_dvd_pow hp_dvd
-        exact hp2 ((Nat.prime_two.dvd_iff_eq hp.ne_one).mp h2).symm
-      have hpart : (2 ^ k * p).properDivisors.erase 1 = S1 ∪ S2 := by
-        ext d
-        simp only [Finset.mem_erase, Nat.mem_properDivisors, Finset.mem_union, S1, S2,
-          Finset.mem_image, Finset.mem_Icc, Finset.mem_range]
-        constructor
-        · rintro ⟨hd1, hdvd, hlt⟩
-          by_cases hpd : p ∣ d
-          · obtain ⟨q, rfl⟩ := hpd
-            have hq_dvd : q ∣ 2 ^ k := by
-              rw [mul_comm p q] at hdvd
-              exact Nat.dvd_of_mul_dvd_mul_right hp.pos hdvd
-            obtain ⟨j, hjk, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hq_dvd
-            have hjlt : j < k := by
-              rcases eq_or_lt_of_le hjk with rfl | hj
-              · rw [mul_comm] at hlt; exact absurd hlt (lt_irrefl _)
-              · exact hj
-            exact Or.inr ⟨j, hjlt, mul_comm _ _⟩
-          · have hcop_dp : Nat.Coprime d p := (Nat.Prime.coprime_iff_not_dvd hp).mpr hpd |>.symm
-            have hd_pow2 : d ∣ 2 ^ k := hcop_dp.dvd_of_dvd_mul_right hdvd
-            obtain ⟨j, hjk, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd_pow2
-            have hj1 : 1 ≤ j := by
-              rcases Nat.eq_zero_or_pos j with rfl | hj
-              · exact absurd rfl hd1
-              · exact hj
-            exact Or.inl ⟨j, ⟨hj1, hjk⟩, rfl⟩
-        · rintro (⟨j, ⟨hj1, hjk⟩, rfl⟩ | ⟨j, hjlt, rfl⟩)
-          · refine ⟨?_, (Nat.pow_dvd_pow 2 hjk).mul_right p, ?_⟩
-            · have : 2 ≤ 2 ^ j := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hj1)
-              omega
-            · have hle : 2 ^ j ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hjk
-              nlinarith [Nat.one_le_two_pow (n := k)]
-          · refine ⟨?_, mul_dvd_mul_right (Nat.pow_dvd_pow 2 hjlt.le) p, ?_⟩
-            · have : 1 ≤ 2 ^ j := Nat.one_le_two_pow
-              nlinarith
-            · exact Nat.mul_lt_mul_of_pos_right (Nat.pow_lt_pow_right (by norm_num) hjlt) hp.pos
       rw [hpart, Finset.sum_union hdisj]
       have hsum1 : ∑ d ∈ S1, (if p ∣ d then (1 : ℤ) else μ (d.factorization 2)) * (d : ℤ) =
           (p : ℤ) - 1 := by
@@ -304,51 +303,6 @@ private theorem isSPerfect_neg_one_one_two_pow_mul_odd_prime {p : ℕ} (hp : p.P
         rw [show (2 : ℤ) ^ k * (p : ℤ) = ((2 ^ k * p : ℕ) : ℤ) by push_cast; rfl,
           Int.natAbs_natCast]
       rw [hnat]
-      let S1 := (Finset.Icc 1 k).image (fun j => 2 ^ j)
-      let S2 := (Finset.range k).image (fun j => 2 ^ j * p)
-      have hdisj : Disjoint S1 S2 := by
-        rw [Finset.disjoint_left]
-        intro d hd1 hd2
-        rw [Finset.mem_image] at hd1 hd2
-        obtain ⟨j₁, _, rfl⟩ := hd1
-        obtain ⟨j₂, _, hEq⟩ := hd2
-        have hp_dvd : p ∣ 2 ^ j₁ := ⟨2 ^ j₂, by linarith⟩
-        exact hp2 ((Nat.prime_two.dvd_iff_eq hp.ne_one).mp (hp.dvd_of_dvd_pow hp_dvd)).symm
-      have hpart : (2 ^ k * p).properDivisors.erase 1 = S1 ∪ S2 := by
-        ext d
-        simp only [Finset.mem_erase, Nat.mem_properDivisors, Finset.mem_union, S1, S2,
-          Finset.mem_image, Finset.mem_Icc, Finset.mem_range]
-        constructor
-        · rintro ⟨hd1, hdvd, hlt⟩
-          by_cases hpd : p ∣ d
-          · obtain ⟨q, rfl⟩ := hpd
-            have hq_dvd : q ∣ 2 ^ k := by
-              rw [mul_comm p q] at hdvd
-              exact Nat.dvd_of_mul_dvd_mul_right hp.pos hdvd
-            obtain ⟨j, hjk, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hq_dvd
-            have hjlt : j < k := by
-              rcases eq_or_lt_of_le hjk with rfl | hj
-              · rw [mul_comm] at hlt; exact absurd hlt (lt_irrefl _)
-              · exact hj
-            exact Or.inr ⟨j, hjlt, mul_comm _ _⟩
-          · have hcop_dp : Nat.Coprime d p := (Nat.Prime.coprime_iff_not_dvd hp).mpr hpd |>.symm
-            have hd_pow2 : d ∣ 2 ^ k := hcop_dp.dvd_of_dvd_mul_right hdvd
-            obtain ⟨j, hjk, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hd_pow2
-            have hj1 : 1 ≤ j := by
-              rcases Nat.eq_zero_or_pos j with rfl | hj
-              · exact absurd rfl hd1
-              · exact hj
-            exact Or.inl ⟨j, ⟨hj1, hjk⟩, rfl⟩
-        · rintro (⟨j, ⟨hj1, hjk⟩, rfl⟩ | ⟨j, hjlt, rfl⟩)
-          · refine ⟨?_, (Nat.pow_dvd_pow 2 hjk).mul_right p, ?_⟩
-            · have : 2 ≤ 2 ^ j := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hj1)
-              omega
-            · have hle : 2 ^ j ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hjk
-              nlinarith [Nat.one_le_two_pow (n := k)]
-          · refine ⟨?_, mul_dvd_mul_right (Nat.pow_dvd_pow 2 hjlt.le) p, ?_⟩
-            · have : 1 ≤ 2 ^ j := Nat.one_le_two_pow
-              nlinarith
-            · exact Nat.mul_lt_mul_of_pos_right (Nat.pow_lt_pow_right (by norm_num) hjlt) hp.pos
       rw [hpart, Finset.sum_union hdisj]
       have hsum1 : ∑ d ∈ S1,
           (if d = p then (-1 : ℤ) else if p ∣ d then 1 else μ (d.factorization 2)) * (d : ℤ) =
