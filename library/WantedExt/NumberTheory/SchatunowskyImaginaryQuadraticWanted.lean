@@ -50,18 +50,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Bertrand's postulate for Gaussian integers.** Let $N(a + bi) = a^2 + b^2$ be the norm on the
-Gaussian integers $\mathbb{Z}[i]$. For every prime element $\pi$ of $\mathbb{Z}[i]$ with
-$N(\pi) \ne 2$ (that is, $\pi$ is not an associate of $1 + i$) there is a prime element $\rho$
-of $\mathbb{Z}[i]$ with $N(\pi) < N(\rho) \le 2N(\pi)$.
-
-Source: Hirofumi Nakai, Ken Sasaki and Konoka Yoshida, *Schatunowsky-type Theorems for Imaginary
-Quadratic Integer Rings of Class Number One*, INTEGERS 26 (2026), Article A110, Lemma 2
-(`integers-2026-A110-lem-2`). -/
-public theorem_wanted gaussianInt_exists_prime_norm_between {π : GaussianInt} (hπ : Prime π)
-    (hπ₂ : π.norm ≠ 2) :
-    ∃ ρ : GaussianInt, Prime ρ ∧ π.norm < ρ.norm ∧ ρ.norm ≤ 2 * π.norm
-
 /-- **Bertrand's postulate for Eisenstein integers.** Let $\mathcal{O}$ be the ring of integers of
 the cyclotomic field $\mathbb{Q}(\zeta_3)$, and let $N$ be the field norm from $\mathbb{Q}(\zeta_3)$
 to $\mathbb{Q}$. For every prime element $\pi$ of $\mathcal{O}$ there is a prime element $\rho$ of
@@ -75,7 +63,6 @@ public theorem_wanted eisenstein_exists_prime_norm_between
     ∃ ρ : 𝓞 (CyclotomicField 3 ℚ), Prime ρ ∧
       Algebra.norm ℚ (π : CyclotomicField 3 ℚ) < Algebra.norm ℚ (ρ : CyclotomicField 3 ℚ) ∧
       Algebra.norm ℚ (ρ : CyclotomicField 3 ℚ) ≤ 2 * Algebra.norm ℚ (π : CyclotomicField 3 ℚ)
-
 
 /-- **Unit groups of imaginary quadratic fields.** Let $K$ be an imaginary quadratic field with
 discriminant $d_K$. The unit group of its ring of integers $\mathcal{O}_K$ is cyclic, of order
