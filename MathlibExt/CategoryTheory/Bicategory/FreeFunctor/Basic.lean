@@ -888,24 +888,11 @@ theorem normalizeIso_eq_comp' {b c : FObj Ob Fun s} (f : Hom b c) :
     simp [normalizeIso, inclusionPath]
   | comp f g ihf ihg =>
     intro a p
-    have hf : (normalizeIso f p).hom =
-        inclusionPath p ◁ ((λ_ f).inv ≫ (normalizeIso f nil).hom) ≫
-          (inclusionComp p (normalizeAux f nil)).inv ≫
-          eqToHom (congrArg inclusionPath (normalizeAux_eq_comp f p)).symm := by
-      rw [← Category.assoc, ← ihf p]; simp
-    have hg1 : (normalizeIso g (normalizeAux f p)).hom =
-        inclusionPath (normalizeAux f p) ◁ ((λ_ g).inv ≫ (normalizeIso g nil).hom) ≫
-          (inclusionComp (normalizeAux f p) (normalizeAux g nil)).inv ≫
-          eqToHom (congrArg inclusionPath (normalizeAux_eq_comp g (normalizeAux f p))).symm := by
-      rw [← Category.assoc, ← ihg (normalizeAux f p)]; simp
-    have hg2 : (normalizeIso g (normalizeAux f nil)).hom =
-        inclusionPath (normalizeAux f nil) ◁ ((λ_ g).inv ≫ (normalizeIso g nil).hom) ≫
-          (inclusionComp (normalizeAux f nil) (normalizeAux g nil)).inv ≫
-          eqToHom (congrArg inclusionPath (normalizeAux_eq_comp g (normalizeAux f nil))).symm := by
-      rw [← Category.assoc, ← ihg (normalizeAux f nil)]; simp
+    simp only [comp_eqToHom_iff] at ihf ihg
     simp only [normalizeIso, Iso.trans_hom, Iso.symm_hom, hom_comp_eq,
       Bicategory.whiskerRightIso_hom, Category.assoc, inclusionPath]
-    rw [hf, hg1, hg2, ← Bicategory.leftUnitor_inv_whiskerRight_assoc,
+    rw [ihf p, ihg (normalizeAux f p), ihg (normalizeAux f nil),
+      ← Bicategory.leftUnitor_inv_whiskerRight_assoc,
       ← Bicategory.comp_whiskerRight_assoc]
     generalize ((λ_ _).inv ≫ (normalizeIso f nil).hom) = mf
     generalize ((λ_ _).inv ≫ (normalizeIso g nil).hom) = mg
@@ -992,12 +979,8 @@ theorem normalize_naturality_map_comp (F : Fun s t) {x y z : FObj Ob Fun s} (u :
         (normalizeIso ((Hom.map F u).comp (Hom.map F v)) p).hom =
       (normalizeIso (Hom.map F (u.comp v)) p).hom ≫
         eqToHom (congrArg inclusionPath (normalizeAux_congr (Hom₂.map_comp F u v) p)) := by
-  have hv : (normalizeIso v (normalizeAux u nil)).hom =
-      inclusionPath (normalizeAux u nil) ◁ ((λ_ v).inv ≫ (normalizeIso v nil).hom) ≫
-        (inclusionComp (normalizeAux u nil) (normalizeAux v nil)).inv ≫
-        eqToHom (congrArg inclusionPath
-          (normalizeAux_eq_comp v (normalizeAux u nil))).symm := by
-    rw [← Category.assoc, ← normalizeIso_eq_comp' v (normalizeAux u nil)]; simp
+  have hv := normalizeIso_eq_comp' v (normalizeAux u nil)
+  rw [comp_eqToHom_iff] at hv
   simp only [normalizeIso, normalizeIsoMap, normalizeAux, hom_comp_eq, Iso.trans_hom,
     Iso.symm_hom, Bicategory.whiskerLeftIso_hom, Bicategory.whiskerRightIso_hom, map₂Iso_hom,
     inclusionPath, Category.assoc]

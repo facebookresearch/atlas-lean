@@ -145,31 +145,40 @@ theorem menJoin_apply {μ ν : PerfectMatching M W} (hμ : IsStable mp wp μ)
     (hν : IsStable mp wp ν) (m : M) : menJoin wp hμ hν m = menJoinFun mp μ ν m :=
   rfl
 
+/-- **The woman's join partner got her from one of the two matchings.** In a finite market with
+decidable men's preferences, for stable `μ` and `ν`, let `m` be the partner of `w` in the men's
+join. Either `μ.symm w = m` and, unless also `ν.symm w = m`, `m` strictly prefers `w` to `ν m`;
+or `ν.symm w = m` and `m` strictly prefers `w` to `μ m`. -/
+private theorem menJoin_symm_cases {μ ν : PerfectMatching M W} (hμ : IsStable mp wp μ)
+    (hν : IsStable mp wp ν) {w : W} {m : M} (hm : (menJoin wp hμ hν).symm w = m) :
+    μ.symm w = m ∧ (ν.symm w = m ∨ (mp m).lt w (ν m)) ∨
+      ν.symm w = m ∧ (mp m).lt w (μ m) := by
+  have hj : menJoinFun mp μ ν m = w := by rw [← hm, ← menJoin_apply wp hμ hν]; simp
+  unfold menJoinFun at hj
+  split_ifs at hj with hlt
+  · exact Or.inr ⟨ν.symm_apply_eq.2 hj.symm, hj ▸ hlt⟩
+  · refine Or.inl ⟨μ.symm_apply_eq.2 hj.symm, ?_⟩
+    rcases eq_or_ne (ν m) w with e | e
+    · exact Or.inl (ν.symm_apply_eq.2 e.symm)
+    · exact Or.inr (((mp m).total e).resolve_left (by rwa [hj] at hlt))
+
 /-- **The men's join of two stable matchings is stable** (Conway, reported by Knuth 1976; Roth,
 *Econometrica* 54 (1986), Lemma 2, in the marriage case with complete preference lists). -/
 theorem isStable_menJoin {μ ν : PerfectMatching M W} (hμ : IsStable mp wp μ)
     (hν : IsStable mp wp ν) : IsStable mp wp (menJoin wp hμ hν) := by
   intro m w ⟨h₁, h₂⟩
-  set jm := menJoin wp hμ hν
-  set m' := jm.symm w with hm'
-  have hj : jm m' = w := by simp [hm']
   rw [menJoin_apply] at h₁
-  rcases menJoinFun_eq_or (mp := mp) μ ν m' with e | e
-  · have : μ.symm w = m' := by rw [← hj, menJoin_apply, e]; simp
-    exact hμ m w ⟨lt_left_of_lt_menJoinFun h₁, by rw [this]; exact h₂⟩
-  · have : ν.symm w = m' := by rw [← hj, menJoin_apply, e]; simp
-    exact hν m w ⟨lt_right_of_lt_menJoinFun h₁, by rw [this]; exact h₂⟩
+  rcases menJoin_symm_cases wp hμ hν (w := w) rfl with ⟨e, -⟩ | ⟨e, -⟩
+  · exact hμ m w ⟨lt_left_of_lt_menJoinFun h₁, by rw [e]; exact h₂⟩
+  · exact hν m w ⟨lt_right_of_lt_menJoinFun h₁, by rw [e]; exact h₂⟩
 
 /-- **Each woman's partner in the men's join is one of her two partners.** -/
 theorem menJoin_symm_eq_or {μ ν : PerfectMatching M W} (hμ : IsStable mp wp μ)
     (hν : IsStable mp wp ν) (w : W) :
     (menJoin wp hμ hν).symm w = μ.symm w ∨ (menJoin wp hμ hν).symm w = ν.symm w := by
-  set m := (menJoin wp hμ hν).symm w with hm
-  have hj : menJoinFun mp μ ν m = w := by
-    rw [← menJoin_apply wp hμ hν, hm]; simp
-  rcases menJoinFun_eq_or (mp := mp) μ ν m with e | e
-  · left; rw [← hj, e]; simp
-  · right; rw [← hj, e]; simp
+  rcases menJoin_symm_cases wp hμ hν (w := w) rfl with ⟨e, -⟩ | ⟨e, -⟩
+  · exact Or.inl e.symm
+  · exact Or.inr e.symm
 
 /-- **Opposition of interests: no woman prefers her men's-join partner to her first partner**
 (Knuth 1976, attributing it to Conway; Roth, *Econometrica* 54 (1986), Lemma 2, marriage
@@ -178,16 +187,9 @@ theorem not_lt_menJoin_symm_left {μ ν : PerfectMatching M W} (hμ : IsStable m
     (hν : IsStable mp wp ν) (w : W) :
     ¬ (wp w).lt ((menJoin wp hμ hν).symm w) (μ.symm w) := by
   intro h
-  set m := (menJoin wp hμ hν).symm w with hm
-  have hj : menJoinFun mp μ ν m = w := by
-    rw [← menJoin_apply wp hμ hν, hm]; simp
-  have hμm : μ m ≠ w := fun e => (wp w).irrefl m (by
-    have e' : μ.symm w = m := by rw [← e]; simp
-    rwa [e'] at h)
-  unfold menJoinFun at hj
-  split_ifs at hj with hlt
-  · exact hμ m w ⟨by rw [← hj]; exact hlt, h⟩
-  · exact hμm hj
+  rcases menJoin_symm_cases wp hμ hν (w := w) rfl with ⟨e, -⟩ | ⟨-, k⟩
+  · rw [e] at h; exact (wp w).irrefl _ h
+  · exact hμ _ w ⟨k, h⟩
 
 /-- **Opposition of interests: no woman prefers her men's-join partner to her second partner**
 (Knuth 1976, attributing it to Conway; Roth, *Econometrica* 54 (1986), Lemma 2, marriage
@@ -196,18 +198,10 @@ theorem not_lt_menJoin_symm_right {μ ν : PerfectMatching M W} (hμ : IsStable 
     (hν : IsStable mp wp ν) (w : W) :
     ¬ (wp w).lt ((menJoin wp hμ hν).symm w) (ν.symm w) := by
   intro h
-  set m := (menJoin wp hμ hν).symm w with hm
-  have hj : menJoinFun mp μ ν m = w := by
-    rw [← menJoin_apply wp hμ hν, hm]; simp
-  have hνm : ν m ≠ w := fun e => (wp w).irrefl m (by
-    have e' : ν.symm w = m := by rw [← e]; simp
-    rwa [e'] at h)
-  unfold menJoinFun at hj
-  split_ifs at hj with hlt
-  · exact hνm hj
-  · have hne : μ m ≠ ν m := fun e => hνm (e ▸ hj)
-    have : (mp m).lt (μ m) (ν m) := ((mp m).total hne).resolve_right hlt
-    exact hν m w ⟨by rw [← hj]; exact this, h⟩
+  rcases menJoin_symm_cases wp hμ hν (w := w) rfl with ⟨-, e | k⟩ | ⟨e, -⟩
+  · rw [e] at h; exact (wp w).irrefl _ h
+  · exact hν _ w ⟨k, h⟩
+  · rw [e] at h; exact (wp w).irrefl _ h
 
 omit [Fintype M] in
 /-- Number of women a man prefers to `w`, a potential that strictly drops when he trades up. -/

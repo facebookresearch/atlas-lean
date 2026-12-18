@@ -155,6 +155,23 @@ theorem isProbabilityMeasure_blackwellMacQueen {α : ℝ} (hα : 0 < α) (H : Me
           measure_univ]
     simp_rw [this, lintegral_const, measure_univ, one_mul]
 
+omit [MeasurableSpace X] in
+private theorem snoc_mem_pi_iff {n : ℕ} (xs : Fin n → X) (x : X) (A : Fin (n + 1) → Set X) :
+    Fin.snoc (α := fun _ ↦ X) xs x ∈ Set.univ.pi A ↔
+      xs ∈ (Set.univ.pi fun i ↦ A (Fin.castSucc i)) ∧ x ∈ A (Fin.last n) := by
+  simp only [Set.mem_univ_pi, Fin.forall_fin_succ', Fin.snoc_castSucc, Fin.snoc_last]
+
+omit [MeasurableSpace X] in
+open scoped Classical in
+/-- The last coordinates `x` with `Fin.snoc xs x` in the box `Set.univ.pi A` form `A (Fin.last n)`
+if `xs` lies in the box of the first `n` coordinates, and the empty set otherwise. -/
+private theorem preimage_snoc_pi {n : ℕ} (xs : Fin n → X) (A : Fin (n + 1) → Set X) :
+    (fun x ↦ Fin.snoc (α := fun _ ↦ X) xs x) ⁻¹' Set.univ.pi A =
+      if xs ∈ Set.univ.pi fun i ↦ A (Fin.castSucc i) then A (Fin.last n) else ∅ := by
+  ext x
+  rw [Set.mem_preimage, snoc_mem_pi_iff]
+  split_ifs with hxs <;> simp [hxs]
+
 /-- **The predictive rule of the urn**: `P(X₀ ∈ A₀, …, X_n ∈ A_n)` is the integral over
 `A₀ × ⋯ × A_{n-1}` of the predictive probability `(α H(A_n) + #{i < n | xᵢ ∈ A_n}) / (α + n)`. -/
 theorem blackwellMacQueen_succ_pi (α : ℝ) (H : Measure X) [SFinite H] {n : ℕ}
@@ -167,22 +184,10 @@ theorem blackwellMacQueen_succ_pi (α : ℝ) (H : Measure X) [SFinite H] {n : �
     ← lintegral_indicator (f := fun xs ↦ polyaUrnPredictive α H xs (A (Fin.last n)))
       (MeasurableSet.univ_pi fun i ↦ hA i.castSucc)]
   refine lintegral_congr fun xs ↦ ?_
-  rw [Measure.map_apply (measurable_snoc xs) (MeasurableSet.univ_pi hA)]
-  by_cases hxs : xs ∈ Set.univ.pi fun i ↦ A (Fin.castSucc i)
+  rw [Measure.map_apply (measurable_snoc xs) (MeasurableSet.univ_pi hA), preimage_snoc_pi]
+  split_ifs with hxs
   · rw [Set.indicator_of_mem hxs]
-    congr 1
-    ext x
-    simp only [Set.mem_preimage, Set.mem_univ_pi, Fin.forall_fin_succ', Fin.snoc_castSucc,
-      Fin.snoc_last]
-    simp only [Set.mem_univ_pi] at hxs
-    exact ⟨fun h ↦ h.2, fun h ↦ ⟨hxs, h⟩⟩
-  · rw [Set.indicator_of_notMem hxs]
-    convert measure_empty (μ := polyaUrnPredictive α H xs)
-    ext x
-    simp only [Set.mem_preimage, Set.mem_univ_pi, Fin.forall_fin_succ', Fin.snoc_castSucc,
-      Set.mem_empty_iff_false, iff_false, not_and]
-    simp only [Set.mem_univ_pi] at hxs
-    exact fun h ↦ absurd h hxs
+  · rw [Set.indicator_of_notMem hxs, measure_empty]
 
 /-- The predictive law does not depend on the order of the previous draws. -/
 theorem polyaUrnPredictive_comp_perm (α : ℝ) (H : Measure X) {n : ℕ} (xs : Fin n → X)
@@ -269,12 +274,6 @@ private theorem setLIntegral_polyaUrnPredictive_snoc_comm (α : ℝ) (H : Measur
       Measure.restrict_apply hC]
   rw [key hB hC, key hC hB, mul_comm (M C), Set.inter_comm]
 
-omit [MeasurableSpace X] in
-private theorem snoc_mem_pi_iff {n : ℕ} (xs : Fin n → X) (x : X) (A : Fin (n + 1) → Set X) :
-    Fin.snoc (α := fun _ ↦ X) xs x ∈ Set.univ.pi A ↔
-      xs ∈ (Set.univ.pi fun i ↦ A (Fin.castSucc i)) ∧ x ∈ A (Fin.last n) := by
-  simp only [Set.mem_univ_pi, Fin.forall_fin_succ', Fin.snoc_castSucc, Fin.snoc_last]
-
 /-- The probability of a box for `n + 2` draws, as an integral over the first `n` draws of the
 two-step predictive integral. -/
 private theorem blackwellMacQueen_add_two_pi (α : ℝ) (H : Measure X) [SFinite H] {n : ℕ}
@@ -296,16 +295,11 @@ private theorem blackwellMacQueen_add_two_pi (α : ℝ) (H : Measure X) [SFinite
     Measure.lintegral_bind hk.aemeasurable (hf.indicator hpi).aemeasurable]
   refine lintegral_congr fun xs ↦ ?_
   rw [lintegral_map (hf.indicator hpi) (measurable_snoc xs)]
-  by_cases hxs : xs ∈ Set.univ.pi fun i ↦ A (Fin.castSucc (Fin.castSucc i))
-  · rw [Set.indicator_of_mem hxs, ← lintegral_indicator (hA _)]
-    refine lintegral_congr fun x ↦ ?_
-    by_cases hx : x ∈ A (Fin.castSucc (Fin.last n))
-    · rw [Set.indicator_of_mem ((snoc_mem_pi_iff xs x _).2 ⟨hxs, hx⟩), Set.indicator_of_mem hx]
-    · rw [Set.indicator_of_notMem (fun h ↦ hx ((snoc_mem_pi_iff xs x _).1 h).2),
-        Set.indicator_of_notMem hx]
-  · rw [Set.indicator_of_notMem hxs]
-    refine (lintegral_congr fun x ↦ ?_).trans (lintegral_zero)
-    rw [Set.indicator_of_notMem (fun h ↦ hxs ((snoc_mem_pi_iff xs x _).1 h).1)]
+  simp_rw [← Set.indicator_comp_right (fun x ↦ Fin.snoc (α := fun _ ↦ X) xs x), preimage_snoc_pi]
+  split_ifs with hxs
+  · rw [Set.indicator_of_mem hxs, lintegral_indicator (hA _)]
+    rfl
+  · rw [Set.indicator_of_notMem hxs, Set.indicator_empty, lintegral_zero]
 
 /-- Swapping the last two draws preserves the urn law. -/
 private theorem map_swap_last_blackwellMacQueen {α : ℝ} (hα : 0 < α) (H : Measure X)

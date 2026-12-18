@@ -58,9 +58,11 @@ variable {ι V : Type*} [DecidableEq ι] [DecidableEq V] [Fintype V] [Fintype ι
 
 /-! ## A. Backbones and rerouting -/
 
+omit [DecidableEq ι] in
 lemma ahd_backbone_exists (ends : ι → Sym2 V) (m : Finset ι) {o x y : V}
     (hall : aie_allConn ends m o x y) (hox : o ≠ x) (hxy : x ≠ y) :
     (∃ P ⊆ m, sources ends P = {o, x}) ∧ (∃ Q ⊆ m, sources ends Q = {x, y}) := by
+  classical
   obtain ⟨hxy', _hoy', hox'⟩ := hall
   exact ⟨exists_conn_set ends m hox' hox, exists_conn_set ends m hxy' hxy⟩
 

@@ -7,7 +7,6 @@ Noetherian ring of Krull dimension at most one and not a field (so of dimension 
 whose maximal ideal the maximal ideal of `R` maps (`R'` dominates `R`), and which is essentially
 of finite type over `R`.
 
-This is the Stacks project, Lemma 10.119.1 (Tag 00P8): "Let `R` be a local Noetherian domain
-with fraction field `K`. Assume `R` is not a field. Then there exist `R ⊂ R' ⊂ K` with `R'` local
-Noetherian of dimension `1`, `R → R'` a local ring map, i.e., `R'` dominates `R`, and `R → R'`
-essentially of finite type."
+This is the Stacks project, Lemma 10.119.1 (Tag 00P8), which, for a local Noetherian domain `R`
+that is not a field, with fraction field `K`, gives a local Noetherian ring `R'` of dimension one
+with `R ⊂ R' ⊂ K` that dominates `R` and is essentially of finite type over `R`.

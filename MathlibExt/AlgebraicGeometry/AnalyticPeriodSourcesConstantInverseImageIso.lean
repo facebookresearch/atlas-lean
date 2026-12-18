@@ -93,7 +93,7 @@ private theorem constantInverseMap_isIso
   rw [he]
   exact e.bijective
 
-private theorem etaleInclusion_op_initial (p : ℕ) [Fact p.Prime] (X : AnalyticAdicSpace p) :
+private theorem etaleInclusion_op_initial (p : ℕ) (X : AnalyticAdicSpace p) :
     (AnalyticProEtaleCoefficientSources.etaleInclusion p X).op.Initial := by
   let Y := ObjectProperty.lift (IsProEtaleObject p X) yoneda
     (fun U ↦ ⟨etalePresentation p X U.unop⟩)
@@ -131,6 +131,7 @@ variable [HasSheafify (AnalyticDiamondEtaleSites.analyticEtaleTopology p X) Comm
   [((etaleInclusion p X).sheafPushforwardContinuous CommRingCat.{1}
     (AnalyticDiamondEtaleSites.analyticEtaleTopology p X) (proTopology p X P)).IsRightAdjoint]
 
+omit [Fact p.Prime] in
 /-- The native constant inverse-image map; its construction already lives in MathlibExt. -/
 public theorem constantInverseImageIso
     (hNoeth : AnalyticProObjectSites.IsLocallyNoetherian p X) (R : Type) [CommRing R] :
