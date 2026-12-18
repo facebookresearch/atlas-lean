@@ -38,7 +38,6 @@ $(1-\operatorname{Stab}_{-r}(f))/2$ equals $(1+\operatorname{Stab}_r(o))/2$ minu
 $\operatorname{Stab}_r(e)/2$, a nonnegative correction. The odd part is bounded by one,
 has zero mean, and at every coordinate its stable influence (the sum of squared coefficients
 containing the coordinate, weighted by $r^{\max\{|S|-1,0\}}$) is no larger than that of $f$.
-For sign-valued $f$ the score is the probability of unequal outputs at correlation $-r$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 edition, Equations (11.37)–(11.38), pp. 366–367, compare the negative-correlation
