@@ -15,3 +15,5 @@ Groups carrying a compatible topology: metrizability, profinite groups and profi
 - [Birkhoff–Kakutani metrization theorem](birkhoff-kakutani-metrization.md)
 - [Locally constant compactly supported functions have uniform stabilizers](exists-is-open-one-mem-forall-mul-eq-of.md)
 - [Topological group](topological-group.md)
+- [Limit of a finite sum](limit-of-a-finite-sum.md)
+- [Limit of a constant multiple](limit-of-a-constant-multiple.md)
