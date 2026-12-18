@@ -19,13 +19,17 @@ Lewis credits Vénéreau and Berson independently with the original construction
 
 ## Proof depends on
 
+
 - In (6)–(9), the triangular derivation $D=y\,\partial/\partial z-2z\,\partial/\partial u$ is locally nilpotent and fixes $p=yu+z^2$, so over $\mathbb C[x,1/x]$ Lewis forms the automorphism $\psi=\exp((p/x)D)$; [Induced map on localizations away from an element](../../../../RingTheory/ideals-and-constructions/localization-away-from-an-element-and-prime-avoi/exists-ring-hom-away-comp-eq.md) describes the extension of substitutions fixing $x$ to that localization.
 - Formula (11) conjugates a composition of two elementary shears by $\psi$; at $m=2$ its first component is $b_2$ and its [Jacobian determinant of a polynomial endomorphism](../jacobian-det.md), taken in $y,z,u$, is $1$.
 - The polynomiality check in the proof of Theorem 5 (also covered by Theorem 13) puts the components back in $R[y,z,u]$, and the overring principle recalled as Theorem 3 then uses invertibility after localization and the unit Jacobian to give invertibility over $R$.
+- [The localized Vénéreau change of variables](localized-venereau-change.md)
+- [The determinant-one localized conjugate for the second Vénéreau polynomial](second-venereau-localized-conjugate.md)
+- [Polynomiality of the second Vénéreau conjugate](second-venereau-conjugate-polynomiality.md)
 
 ## Expansion
 
-Construct the substitution over $\mathbb C[x,1/x]$, show that its components are polynomial over $\mathbb C[x]$, and apply the overring principle to complete $b_2$ to coordinates there.
+Justify the instance of Lewis’s overring principle (Theorem 3) used here: a polynomial self-map over $\mathbb C[x]$ with Jacobian determinant $1$ and a polynomial inverse over $\mathbb C[x,x^{-1}]$ has a polynomial inverse over $\mathbb C[x]$. Apply it to the conjugate above to complete $b_2$ to coordinates over $\mathbb C[x]$.
 
 ## Related results
 
