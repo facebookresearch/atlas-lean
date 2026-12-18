@@ -2,7 +2,7 @@
 
 Glutamine synthetase adds ammonia to glutamate to make glutamine, using ATP.
 
-**Setting.** The reaction is written as the IUBMB enzyme list prints it under EC 6.3.1.2, with the hydrogen ions and charges printed there.
+**Setting.** The reaction is written exactly as the IUBMB enzyme list prints it under EC 6.3.1.2.
 
 **Statement.** The reaction of glutamine synthetase (EC 6.3.1.2) is ATP $+$ L-glutamate $+$ $\mathrm{NH_3}$ $=$ ADP $+$ phosphate $+$ L-glutamine.
 
@@ -13,7 +13,7 @@ The page does not cover regulation, the types of the enzyme, or the reverse reac
 
 ## Context
 
-The IUBMB entry for EC 6.3.1.2 states, in its comments, that glutamine synthetase, which catalyses the incorporation of ammonium into glutamate, is a key enzyme of nitrogen metabolism found in all domains of life.
+According to the comments of the IUBMB entry for EC 6.3.1.2, the enzyme occurs across all three domains of life and plays a central role in nitrogen metabolism by fixing ammonium onto glutamate.
 
 ## Sources
 
