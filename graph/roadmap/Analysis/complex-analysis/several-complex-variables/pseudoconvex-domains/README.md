@@ -1,7 +1,17 @@
 # Pseudoconvex domains
 
+- [Boundary locality and the Levi criterion](boundary-locality-and-the-levi-criterion/README.md)
 - [Forstnerič's question on pseudoconvex domains homotopic to the 2-sphere](pseudoconvex-domain-homotopy-sphere-exis.md)
 - [Gompf's pseudoconvex domains homotopy equivalent to the 2-sphere](pseudoconvex-domain-homotopy-sphere-exis-2.md)
 - [Fatou–Bieberbach domains](is-fatou-bieberbach-domain.md)
 - [Pseudoconvex domains](is-pseudoconvex-domain.md)
+- [Geometrically convex domains are domains of holomorphy](geometrically-convex-domains-are-domains-of-holomorphy.md)
 - [Bounded-iterate Fatou set of a self-map of ℂ²](fatou-set.md)
+
+## Explicit coordinates for the ball
+
+- [The unit sphere in Lewy hypersurface coordinates](the-unit-sphere-in-lewy-hypersurface-coordinates.md)
+
+## Holomorphic extension from slices
+
+- [Holomorphic extension from an off-center ball section](holomorphic-extension-from-an-off-center-ball-section.md)
