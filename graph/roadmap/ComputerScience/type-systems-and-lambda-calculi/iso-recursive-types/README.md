@@ -14,3 +14,4 @@
 - [Call-by-value reduction with fold and unfold](step.md)
 - [Progress for iso-recursive types](progress.md)
 - [Iso-recursive types: a closed term of every type that never terminates](iso-recursive-types-a-closed-term-of-every-type/README.md)
+- [Call-by-value termination for iso-recursive types](cbv-termination-for-iso-recursive-types.md)
