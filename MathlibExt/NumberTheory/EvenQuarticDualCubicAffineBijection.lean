@@ -20,12 +20,13 @@ namespace MetaMathlibExt
 
 /-- **The even quartic is a rational affine chart of the dual cubic.**
 For rational $a,b$ with $b(a^2-4b)\ne0$, put $x=2m^2+2n+a$ and $y=2mx$.
-These formulas identify $n^2=m^4+am^2+b$ with the affine points of
-$y^2=x(x^2-2ax+a^2-4b)$ having $x\ne0$. The inverse takes $m=y/(2x)$ and
-$n=(x-a)/2-m^2$.
+These formulas give a bijection from the rational solutions $(n,m)$ of $n^2=m^4+am^2+b$ onto
+the rational solutions $(x,y)$ of $y^2=x(x^2-2ax+a^2-4b)$ with $x\ne0$. The inverse takes
+$m=y/(2x)$ and $n=(x-a)/2-m^2$.
 
 Source: F. Lemmermeyer, [*Elliptic Curves*, Lecture 23](http://www.fen.bilkent.edu.tr/~franz/ta/ta23.pdf),
-§2, Proposition 2, p. 3. -/
+§2, Proposition 2, p. 3. The source states this for integers $a,b$ (equation (1)); the extension
+to rational $a,b$, by the same computation, is derived here. -/
 public theorem even_quartic_dual_cubic_affine_bijection (a b : ℚ) (h : b * (a ^ 2 - 4 * b) ≠ 0) :
     let T := {p : ℚ × ℚ // p.1 ^ 2 = p.2 ^ 4 + a * p.2 ^ 2 + b}
     let C := {p : ℚ × ℚ // p.2 ^ 2 = p.1 * (p.1 ^ 2 - 2 * a * p.1 + a ^ 2 - 4 * b) ∧ p.1 ≠ 0}
