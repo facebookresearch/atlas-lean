@@ -19,13 +19,16 @@ The infimum ranges over all nonnegative measurable $L^p$ controls for which $|u(
 
 ## Proof depends on
 
+
 - [Haar measure](../../../MeasureTheory/haar-measure/is-haar-measure.md): for each fixed displacement, translating the null set of a control preserves nullity and translating the control preserves its Lebesgue norm.
 - [Triangle inequality for the $L^p$ seminorm](../../../MeasureTheory/lp-spaces/triangle-inequality-for-lp-seminorms/e-lp-norm-add-le.md): bound the norm of the translated difference of the function by the displacement length times the sum of the two control norms; the difference-quotient criterion then bounds the Sobolev norm for every admissible control.
-
-## Expansion
-
-Supply the maximal-function control and its strong bound for the upper estimate (Theorems 5.37 and 5.3(2)), and the integrated difference-quotient criterion (Theorem 2.32) before taking the infimum for the lower estimate.
+- [The maximal gradient supplies a Sobolev two-point control](sobolev-maximal-gradient-estimate.md)
+- [Strong $L^p$ bound for centered maximal averages](../../harmonic-analysis/real-variable-methods/level-set-bounds-for-centered-maximal-averages/strong-lp-bound-for-centered-maximal-averages.md)
+- [Bounded coordinate difference quotients give whole-space Sobolev membership](whole-space-difference-quotient-criterion.md)
 
 ## Sources
 
+
 - Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§5.4, Theorem 5.41, p. 145 and proof on p. 146](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=148). For the first-order norm convention and its equivalent alternatives see Remark 1.9(2)–(3), p. 5.
+- Juha Kinnunen, Sobolev Spaces, Department of Mathematics, Aalto University, 2026 edition, https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf, §5.1, Theorem 5.3(2), p. 122.
+
