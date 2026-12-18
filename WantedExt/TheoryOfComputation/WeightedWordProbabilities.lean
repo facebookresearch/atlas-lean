@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Probability.WordValues
 public import Mathlib.RingTheory.Algebraic.Defs
+public import CSLibExt.TheoryOfComputation.WeightedWordProbabilitiesSumNegativePartLtTop
 
 /-!
 # Weighted word values under Markov sources
@@ -40,11 +41,6 @@ theorem_wanted stopping_probability (M : StoppingSource α S) : IsProbabilityMea
 /-- Such a stopping time has a finite mean, even without a positive one-step chance
 of stopping from the initial state. -/
 theorem_wanted expectedLength_lt_top (M : StoppingSource α S) : M.expectedLength < ⊤
-
-/-- Under a terminating source the negative part of the finite-word value has finite expectation:
-$\int \max(-\mathrm{sumValue}(w), 0)\,d\mu(w) < \infty$ for the word law $\mu$. -/
-theorem_wanted sum_negativePart_lt_top (A : WeightedNFA α Q) (M : StoppingSource α S) :
-    (∫⁻ w, (-(A.sumValue w)).toENNReal ∂M.wordLaw) < ⊤
 
 /-- Remark 1: the expected sum is $\top$ if and only if some word of positive first-hit mass is
 rejected by the underlying NFA. -/
