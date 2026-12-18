@@ -386,7 +386,7 @@ any positive cohomological degree. On the category of nonnegative chain complexe
 generated free abelian groups, integral cohomology in that degree is not naturally isomorphic
 to any contravariant functor of the graded integral homology groups with their induced maps.
 In particular the Hom and Ext summands in the universal coefficient splitting cannot give
-such a natural decomposition, even though the sequence splits on individual complexes.
+such a natural decomposition.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §3.1, Theorem 3.2 and its discussion, pp. 195–196, for the split sequence and
