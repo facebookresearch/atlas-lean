@@ -26,3 +26,5 @@ Resolution of singularities and principalization of ideals in characteristic zer
 - [Seshadri constants of points in the plane](seshadri-constants-of-points-in-the-plane/README.md)
 - [Logarithmic Kodaira additivity for negative fibers](negative-fiber-log-kodaira-additivity.md)
 - [Eventual maximal multipoint Seshadri constants on surfaces](eventual-maximal-seshadri-constants.md)
+- [K-stability of Fano varieties](k-stability/README.md)
+- [Singularities of pairs and the minimal model program](singularities-of-pairs/README.md)

@@ -1,0 +1,3 @@
+# Singularities of pairs and the minimal model program
+
+Discrepancies and klt, log canonical, dlt and plt pairs, adjunction and the different, multiplier ideals on normal varieties and log canonical thresholds, rational and Du Bois singularities, Nash blowups, Grauert–Riemenschneider vanishing, conductors and gluing involutions of demi-normal schemes, the characteristic-p theory of Frobenius trace maps, test ideals and F-adjunction, and the minimal model program: the Mori cone, the cone, contraction and flip theorems in absolute and relative form, dlt models, pl-flips and restricted algebras, and reflexive powers of relative canonical sheaves with Kollár's condition in families.
