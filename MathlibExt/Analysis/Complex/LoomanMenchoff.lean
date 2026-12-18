@@ -701,6 +701,21 @@ private theorem looman_rectBoundary_split_y {f : ℂ → ℂ} (hf : Continuous f
       funext t
       ring
 
+/-- For continuous `f`, `loomanRectBoundary f A B C D` is the boundary integral of `f` over
+the rectangle with corners `A + C * I` and `B + D * I`, written in the form used by Mathlib's
+Cauchy–Goursat theorem for rectangles. -/
+private theorem looman_rectBoundary_eq_rectIntegral {f : ℂ → ℂ} (hf : Continuous f)
+    (A B C D : ℝ) :
+    loomanRectBoundary f A B C D =
+      (((∫ x : ℝ in A..B, f (x + C * Complex.I)) - ∫ x : ℝ in A..B, f (x + D * Complex.I)) +
+          Complex.I • ∫ y : ℝ in C..D, f (B + y * Complex.I)) -
+        Complex.I • ∫ y : ℝ in C..D, f (A + y * Complex.I) := by
+  unfold loomanRectBoundary loomanPoint
+  rw [intervalIntegral.integral_sub, intervalIntegral.integral_sub]
+  · simp only [smul_eq_mul]
+    ring
+  all_goals exact Continuous.intervalIntegrable (by fun_prop) _ _
+
 private theorem looman_rectBoundary_eq_zero_of_differentiableOn
     {f : ℂ → ℂ} {A B C D : ℝ} (hAB : A ≤ B) (hCD : C ≤ D)
     (hcont : Continuous f)
@@ -716,28 +731,8 @@ private theorem looman_rectBoundary_eq_zero_of_differentiableOn
         rw [loomanPoint]
         exact (Complex.re_add_im z).symm]
       exact (hdiff z.re hzre z.im hzim).differentiableWithinAt)
-  have hh₁ : IntervalIntegrable (fun x : ℝ ↦ f (loomanPoint x C)) volume A B :=
-    (show Continuous (fun x : ℝ ↦ f (loomanPoint x C)) by
-      unfold loomanPoint
-      fun_prop).intervalIntegrable _ _
-  have hh₂ : IntervalIntegrable (fun x : ℝ ↦ f (loomanPoint x D)) volume A B :=
-    (show Continuous (fun x : ℝ ↦ f (loomanPoint x D)) by
-      unfold loomanPoint
-      fun_prop).intervalIntegrable _ _
-  have hv₁ : IntervalIntegrable (fun y : ℝ ↦ f (loomanPoint B y)) volume C D :=
-    (show Continuous (fun y : ℝ ↦ f (loomanPoint B y)) by
-      unfold loomanPoint
-      fun_prop).intervalIntegrable _ _
-  have hv₂ : IntervalIntegrable (fun y : ℝ ↦ f (loomanPoint A y)) volume C D :=
-    (show Continuous (fun y : ℝ ↦ f (loomanPoint A y)) by
-      unfold loomanPoint
-      fun_prop).intervalIntegrable _ _
-  rw [loomanRectBoundary, intervalIntegral.integral_sub hh₁ hh₂,
-    intervalIntegral.integral_sub hv₁ hv₂]
-  have h' := h
-  simp [loomanPoint, smul_eq_mul] at h'
-  simp only [loomanPoint]
-  linear_combination h'
+  rw [looman_rectBoundary_eq_rectIntegral hcont]
+  simpa [loomanPoint] using h
 
 private theorem looman_rectBoundary_eq_hull
     {f : ℂ → ℂ} {F : Set (ℝ × ℝ)} {A B C D a b c d : ℝ}
@@ -786,83 +781,48 @@ private theorem looman_rectBoundary_eq_hull
       (looman_rectBoundary_split_y hcont).symm
     _ = loomanRectBoundary f a b c d := by rw [htop, add_zero]
 
+/-- For continuous `f`, `a ≤ b`, `c ≤ d` and a real-linear functional `L : ℂ →L[ℝ] ℝ`,
+`L (loomanRectBoundary f a b c d)` is minus the integral over `Icc a b` of
+`L (f (x + d * I)) - L (f (x + c * I))` plus the integral over `Icc c d` of
+`L (I * (f (b + y * I) - f (a + y * I)))`. -/
+private theorem looman_rectBoundary_map_eq {f : ℂ → ℂ} (hf : Continuous f)
+    {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) (L : ℂ →L[ℝ] ℝ) :
+    L (loomanRectBoundary f a b c d) =
+      -(∫ x in Icc a b, L (f (loomanPoint x d)) - L (f (loomanPoint x c))) +
+        ∫ y in Icc c d, L (Complex.I * (f (loomanPoint b y) - f (loomanPoint a y))) := by
+  have hh : IntervalIntegrable
+      (fun x : ℝ ↦ f (loomanPoint x c) - f (loomanPoint x d)) volume a b :=
+    Continuous.intervalIntegrable (by unfold loomanPoint; fun_prop) _ _
+  have hv : IntervalIntegrable
+      (fun y : ℝ ↦ Complex.I * (f (loomanPoint b y) - f (loomanPoint a y))) volume c d :=
+    Continuous.intervalIntegrable (by unfold loomanPoint; fun_prop) _ _
+  rw [loomanRectBoundary, ← intervalIntegral.integral_const_mul, map_add,
+    ← L.intervalIntegral_comp_comm hh, ← L.intervalIntegral_comp_comm hv,
+    intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hcd,
+    ← integral_Icc_eq_integral_Ioc, ← integral_Icc_eq_integral_Ioc,
+    ← MeasureTheory.integral_neg]
+  congr 1
+  apply setIntegral_congr_fun measurableSet_Icc
+  intro x hx
+  simp
+
 private theorem looman_rectBoundary_re_eq {f : ℂ → ℂ} (hf : Continuous f)
     {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
     (loomanRectBoundary f a b c d).re =
       -(∫ x in Icc a b, (f (loomanPoint x d)).re - (f (loomanPoint x c)).re) -
         ∫ y in Icc c d, (f (loomanPoint b y)).im - (f (loomanPoint a y)).im := by
-  have hh : IntervalIntegrable
-      (fun x : ℝ ↦ f (loomanPoint x c) - f (loomanPoint x d)) volume a b :=
-    (show Continuous (fun x : ℝ ↦
-      f (loomanPoint x c) - f (loomanPoint x d)) by
-        unfold loomanPoint
-        fun_prop).intervalIntegrable _ _
-  have hv : IntervalIntegrable
-      (fun y : ℝ ↦ f (loomanPoint b y) - f (loomanPoint a y)) volume c d :=
-    (show Continuous (fun y : ℝ ↦
-      f (loomanPoint b y) - f (loomanPoint a y)) by
-        unfold loomanPoint
-        fun_prop).intervalIntegrable _ _
-  have hh_re : (∫ x in a..b,
-      f (loomanPoint x c) - f (loomanPoint x d)).re =
-      ∫ x in a..b, (f (loomanPoint x c) - f (loomanPoint x d)).re := by
-    symm
-    simpa using intervalIntegral.intervalIntegral_re hh
-  have hv_im : (∫ y in c..d,
-      f (loomanPoint b y) - f (loomanPoint a y)).im =
-      ∫ y in c..d, (f (loomanPoint b y) - f (loomanPoint a y)).im := by
-    symm
-    simpa using intervalIntegral.intervalIntegral_im hv
-  rw [loomanRectBoundary]
-  rw [Complex.add_re, Complex.mul_re, Complex.I_re, Complex.I_im, zero_mul, one_mul,
-    zero_sub, hh_re, hv_im]
-  rw [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hcd,
-    ← integral_Icc_eq_integral_Ioc, ← integral_Icc_eq_integral_Ioc]
-  apply congrArg₂ Sub.sub
-  · rw [← MeasureTheory.integral_neg]
-    apply setIntegral_congr_fun measurableSet_Icc
-    intro x hx
-    simp
-  · rfl
+  have h := looman_rectBoundary_map_eq hf hab hcd Complex.reCLM
+  simp only [Complex.reCLM_apply, Complex.I_mul_re, Complex.sub_im,
+    MeasureTheory.integral_neg] at h
+  rwa [← sub_eq_add_neg] at h
 
 private theorem looman_rectBoundary_im_eq {f : ℂ → ℂ} (hf : Continuous f)
     {a b c d : ℝ} (hab : a ≤ b) (hcd : c ≤ d) :
     (loomanRectBoundary f a b c d).im =
       -(∫ x in Icc a b, (f (loomanPoint x d)).im - (f (loomanPoint x c)).im) +
         ∫ y in Icc c d, (f (loomanPoint b y)).re - (f (loomanPoint a y)).re := by
-  have hh : IntervalIntegrable
-      (fun x : ℝ ↦ f (loomanPoint x c) - f (loomanPoint x d)) volume a b :=
-    (show Continuous (fun x : ℝ ↦
-      f (loomanPoint x c) - f (loomanPoint x d)) by
-        unfold loomanPoint
-        fun_prop).intervalIntegrable _ _
-  have hv : IntervalIntegrable
-      (fun y : ℝ ↦ f (loomanPoint b y) - f (loomanPoint a y)) volume c d :=
-    (show Continuous (fun y : ℝ ↦
-      f (loomanPoint b y) - f (loomanPoint a y)) by
-        unfold loomanPoint
-        fun_prop).intervalIntegrable _ _
-  have hh_im : (∫ x in a..b,
-      f (loomanPoint x c) - f (loomanPoint x d)).im =
-      ∫ x in a..b, (f (loomanPoint x c) - f (loomanPoint x d)).im := by
-    symm
-    simpa using intervalIntegral.intervalIntegral_im hh
-  have hv_re : (∫ y in c..d,
-      f (loomanPoint b y) - f (loomanPoint a y)).re =
-      ∫ y in c..d, (f (loomanPoint b y) - f (loomanPoint a y)).re := by
-    symm
-    simpa using intervalIntegral.intervalIntegral_re hv
-  rw [loomanRectBoundary]
-  rw [Complex.add_im, Complex.mul_im, Complex.I_re, Complex.I_im, zero_mul, one_mul,
-    zero_add, hh_im, hv_re]
-  rw [intervalIntegral.integral_of_le hab, intervalIntegral.integral_of_le hcd,
-    ← integral_Icc_eq_integral_Ioc, ← integral_Icc_eq_integral_Ioc]
-  apply congrArg₂ Add.add
-  · rw [← MeasureTheory.integral_neg]
-    apply setIntegral_congr_fun measurableSet_Icc
-    intro x hx
-    simp
-  · rfl
+  have h := looman_rectBoundary_map_eq hf hab hcd Complex.imCLM
+  simpa only [Complex.imCLM_apply, Complex.I_mul_im, Complex.sub_re] using h
 
 private theorem looman_exists_coordinate_hull {F : Set (ℝ × ℝ)} {A B C D : ℝ}
     (hFcompact : IsCompact F) (hFne : F.Nonempty)
@@ -1047,125 +1007,13 @@ private noncomputable def loomanBoundary_boxAdditive (f : ℂ → ℂ) (hf : Con
   · rw [Box.splitLower_def hx, Box.splitUpper_def hx]
     simp only [Option.elim']
     simp only [Fin.zero_eta, Fin.isValue]
-    have hh₁ : IntervalIntegrable
-        (fun t : ℝ ↦ f (loomanBoxPoint t (J.lower 1)) -
-          f (loomanBoxPoint t (J.upper 1))) volume (J.lower 0) x :=
-      (show Continuous (fun t : ℝ ↦ f (loomanBoxPoint t (J.lower 1)) -
-        f (loomanBoxPoint t (J.upper 1))) by
-          unfold loomanBoxPoint
-          fun_prop).intervalIntegrable _ _
-    have hh₂ : IntervalIntegrable
-        (fun t : ℝ ↦ f (loomanBoxPoint t (J.lower 1)) -
-          f (loomanBoxPoint t (J.upper 1))) volume x (J.upper 0) :=
-      (show Continuous (fun t : ℝ ↦ f (loomanBoxPoint t (J.lower 1)) -
-        f (loomanBoxPoint t (J.upper 1))) by
-          unfold loomanBoxPoint
-          fun_prop).intervalIntegrable _ _
-    have hv₁ : IntervalIntegrable
-        (fun y : ℝ ↦ f (loomanBoxPoint x y) -
-          f (loomanBoxPoint (J.lower 0) y)) volume (J.lower 1) (J.upper 1) :=
-      (show Continuous (fun y : ℝ ↦ f (loomanBoxPoint x y) -
-        f (loomanBoxPoint (J.lower 0) y)) by
-          unfold loomanBoxPoint
-          fun_prop).intervalIntegrable _ _
-    have hv₂ : IntervalIntegrable
-        (fun y : ℝ ↦ f (loomanBoxPoint (J.upper 0) y) -
-          f (loomanBoxPoint x y)) volume (J.lower 1) (J.upper 1) :=
-      (show Continuous (fun y : ℝ ↦ f (loomanBoxPoint (J.upper 0) y) -
-        f (loomanBoxPoint x y)) by
-          unfold loomanBoxPoint
-          fun_prop).intervalIntegrable _ _
-    calc
-      ((∫ t in J.lower 0..x,
-            f (loomanBoxPoint t (J.lower 1)) - f (loomanBoxPoint t (J.upper 1))) +
-          Complex.I * ∫ y in J.lower 1..J.upper 1,
-            f (loomanBoxPoint x y) - f (loomanBoxPoint (J.lower 0) y)) +
-        ((∫ t in x..J.upper 0,
-            f (loomanBoxPoint t (J.lower 1)) - f (loomanBoxPoint t (J.upper 1))) +
-          Complex.I * ∫ y in J.lower 1..J.upper 1,
-            f (loomanBoxPoint (J.upper 0) y) - f (loomanBoxPoint x y)) =
-        ((∫ t in J.lower 0..x,
-            f (loomanBoxPoint t (J.lower 1)) - f (loomanBoxPoint t (J.upper 1))) +
-          ∫ t in x..J.upper 0,
-            f (loomanBoxPoint t (J.lower 1)) - f (loomanBoxPoint t (J.upper 1))) +
-          Complex.I * ((∫ y in J.lower 1..J.upper 1,
-            f (loomanBoxPoint x y) - f (loomanBoxPoint (J.lower 0) y)) +
-            ∫ y in J.lower 1..J.upper 1,
-              f (loomanBoxPoint (J.upper 0) y) - f (loomanBoxPoint x y)) := by ring
-      _ = (∫ t in J.lower 0..J.upper 0,
-            f (loomanBoxPoint t (J.lower 1)) - f (loomanBoxPoint t (J.upper 1))) +
-          Complex.I * ((∫ y in J.lower 1..J.upper 1,
-            f (loomanBoxPoint x y) - f (loomanBoxPoint (J.lower 0) y)) +
-            ∫ y in J.lower 1..J.upper 1,
-              f (loomanBoxPoint (J.upper 0) y) - f (loomanBoxPoint x y)) := by
-        rw [intervalIntegral.integral_add_adjacent_intervals hh₁ hh₂]
-      _ = _ := by
-        rw [← intervalIntegral.integral_add hv₁ hv₂]
-        congr 2
-        apply intervalIntegral.integral_congr
-        intro y _
-        ring
+    exact looman_rectBoundary_split_x (A := J.lower 0) (x := x) (B := J.upper 0)
+      (C := J.lower 1) (D := J.upper 1) hf
   · rw [Box.splitLower_def hx, Box.splitUpper_def hx]
     simp only [Option.elim']
     simp only [Fin.mk_one, Fin.isValue]
-    have hh₁ : IntervalIntegrable
-        (fun t : ℝ ↦ f (loomanBoxPoint t (J.lower 1)) - f (loomanBoxPoint t x))
-        volume (J.lower 0) (J.upper 0) :=
-      (show Continuous (fun t : ℝ ↦
-        f (loomanBoxPoint t (J.lower 1)) - f (loomanBoxPoint t x)) by
-          unfold loomanBoxPoint
-          fun_prop).intervalIntegrable _ _
-    have hh₂ : IntervalIntegrable
-        (fun t : ℝ ↦ f (loomanBoxPoint t x) - f (loomanBoxPoint t (J.upper 1)))
-        volume (J.lower 0) (J.upper 0) :=
-      (show Continuous (fun t : ℝ ↦
-        f (loomanBoxPoint t x) - f (loomanBoxPoint t (J.upper 1))) by
-          unfold loomanBoxPoint
-          fun_prop).intervalIntegrable _ _
-    have hv₁ : IntervalIntegrable
-        (fun y : ℝ ↦ f (loomanBoxPoint (J.upper 0) y) -
-          f (loomanBoxPoint (J.lower 0) y)) volume (J.lower 1) x :=
-      (show Continuous (fun y : ℝ ↦ f (loomanBoxPoint (J.upper 0) y) -
-        f (loomanBoxPoint (J.lower 0) y)) by
-          unfold loomanBoxPoint
-          fun_prop).intervalIntegrable _ _
-    have hv₂ : IntervalIntegrable
-        (fun y : ℝ ↦ f (loomanBoxPoint (J.upper 0) y) -
-          f (loomanBoxPoint (J.lower 0) y)) volume x (J.upper 1) :=
-      (show Continuous (fun y : ℝ ↦ f (loomanBoxPoint (J.upper 0) y) -
-        f (loomanBoxPoint (J.lower 0) y)) by
-          unfold loomanBoxPoint
-          fun_prop).intervalIntegrable _ _
-    calc
-      ((∫ t in J.lower 0..J.upper 0,
-            f (loomanBoxPoint t (J.lower 1)) - f (loomanBoxPoint t x)) +
-          Complex.I * ∫ y in J.lower 1..x,
-            f (loomanBoxPoint (J.upper 0) y) - f (loomanBoxPoint (J.lower 0) y)) +
-        ((∫ t in J.lower 0..J.upper 0,
-            f (loomanBoxPoint t x) - f (loomanBoxPoint t (J.upper 1))) +
-          Complex.I * ∫ y in x..J.upper 1,
-            f (loomanBoxPoint (J.upper 0) y) - f (loomanBoxPoint (J.lower 0) y)) =
-          ((∫ t in J.lower 0..J.upper 0,
-            f (loomanBoxPoint t (J.lower 1)) - f (loomanBoxPoint t x)) +
-            ∫ t in J.lower 0..J.upper 0,
-              f (loomanBoxPoint t x) - f (loomanBoxPoint t (J.upper 1))) +
-          Complex.I * ((∫ y in J.lower 1..x,
-            f (loomanBoxPoint (J.upper 0) y) - f (loomanBoxPoint (J.lower 0) y)) +
-            ∫ y in x..J.upper 1,
-              f (loomanBoxPoint (J.upper 0) y) - f (loomanBoxPoint (J.lower 0) y)) := by
-        ring
-      _ = ((∫ t in J.lower 0..J.upper 0,
-            f (loomanBoxPoint t (J.lower 1)) - f (loomanBoxPoint t x)) +
-            ∫ t in J.lower 0..J.upper 0,
-              f (loomanBoxPoint t x) - f (loomanBoxPoint t (J.upper 1))) +
-          Complex.I * ∫ y in J.lower 1..J.upper 1,
-            f (loomanBoxPoint (J.upper 0) y) - f (loomanBoxPoint (J.lower 0) y) := by
-        rw [intervalIntegral.integral_add_adjacent_intervals hv₁ hv₂]
-      _ = _ := by
-        rw [← intervalIntegral.integral_add hh₁ hh₂]
-        congr 2
-        funext t
-        ring
+    exact looman_rectBoundary_split_y (A := J.lower 0) (B := J.upper 0)
+      (C := J.lower 1) (y := x) (D := J.upper 1) hf
 
 private theorem looman_boxAdditive_eq_zero
     {ι E : Type*} [Fintype ι]
@@ -1359,31 +1207,7 @@ private theorem looman_differentiableOn_Ioo_of_rectBoundary_eq_zero
           min_eq_right hy, max_eq_left hy] using h0
       rw [looman_rectBoundary_swap_x, looman_rectBoundary_swap_y]
       simpa using h0'
-  have hh₁ : IntervalIntegrable
-      (fun x : ℝ ↦ f (loomanPoint x z.im)) volume z.re w.re :=
-    (show Continuous (fun x : ℝ ↦ f (loomanPoint x z.im)) by
-      unfold loomanPoint
-      fun_prop).intervalIntegrable _ _
-  have hh₂ : IntervalIntegrable
-      (fun x : ℝ ↦ f (loomanPoint x w.im)) volume z.re w.re :=
-    (show Continuous (fun x : ℝ ↦ f (loomanPoint x w.im)) by
-      unfold loomanPoint
-      fun_prop).intervalIntegrable _ _
-  have hv₁ : IntervalIntegrable
-      (fun y : ℝ ↦ f (loomanPoint w.re y)) volume z.im w.im :=
-    (show Continuous (fun y : ℝ ↦ f (loomanPoint w.re y)) by
-      unfold loomanPoint
-      fun_prop).intervalIntegrable _ _
-  have hv₂ : IntervalIntegrable
-      (fun y : ℝ ↦ f (loomanPoint z.re y)) volume z.im w.im :=
-    (show Continuous (fun y : ℝ ↦ f (loomanPoint z.re y)) by
-      unfold loomanPoint
-      fun_prop).intervalIntegrable _ _
-  rw [loomanRectBoundary, intervalIntegral.integral_sub hh₁ hh₂,
-    intervalIntegral.integral_sub hv₁ hv₂] at horiented
-  simp only [loomanPoint] at horiented
-  simp only [smul_eq_mul]
-  linear_combination horiented
+  rwa [looman_rectBoundary_eq_rectIntegral hcont] at horiented
 
 private def loomanHolomorphicNeighborhood (s : Set ℂ) (f : ℂ → ℂ) : Set ℂ :=
   {z | ∃ t, IsOpen t ∧ z ∈ t ∧ t ⊆ s ∧ DifferentiableOn ℂ f t}

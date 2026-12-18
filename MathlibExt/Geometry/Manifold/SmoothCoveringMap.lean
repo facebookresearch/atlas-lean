@@ -211,6 +211,13 @@ theorem isManifold_pullbackChartedSpace [IsManifold I n M] (hπ : IsLocalHomeomo
   refine hbase.congr_mono (fun w hw => ?_) (fun w hw => ⟨(key _ hw.1).2, hw.2⟩)
   simp only [Function.comp_apply, (key _ hw.1).1]
 
+/-- For the charted space structure pulled back along a local homeomorphism `π : X → M`, the chart
+at `z` sends `w` to the chart of `M` at `π z` applied to `π w`. -/
+private theorem pullbackChartedSpace_chartAt_apply (hπ : IsLocalHomeomorph π) (z w : X) :
+    @chartAt H _ X _ hπ.pullbackChartedSpace z w = chartAt H (π z) (π w) := by
+  rw [pullbackChartedSpace_chartAt, OpenPartialHomeomorph.coe_trans, Function.comp_apply,
+    hπ.localInverseAt_symm]
+
 /-- Let `π : X → M` be a local homeomorphism into a `C^n` manifold `M`. Then `π` is a `C^n` local
 diffeomorphism for the charted space structure on `X` pulled back along `π`. -/
 theorem isLocalDiffeomorph_pullbackChartedSpace [IsManifold I n M] (hπ : IsLocalHomeomorph π) :
@@ -221,24 +228,17 @@ theorem isLocalDiffeomorph_pullbackChartedSpace [IsManifold I n M] (hπ : IsLoca
   -- smoothness of `π`: locally `π = φ⁻¹ ∘ (chart of X)` for a chart `φ` of `M`
   have hsmooth : ContMDiff I I n π := by
     intro z
-    set c := chartAt H z
-    have hc : c = (hπ.localInverseAt z).symm ≫ₕ chartAt H (π z) := rfl
-    have hz : z ∈ c.source := mem_chart_source H z
-    have h1 : ContMDiffAt I I n c z := (contMDiffOn_chart z hz).contMDiffAt
-      (c.open_source.mem_nhds hz)
-    have hcz : c z ∈ (chartAt H (π z)).target := by
-      rw [hc, OpenPartialHomeomorph.coe_trans, Function.comp_apply]
-      exact (chartAt H (π z)).map_source (by
-        rw [hπ.localInverseAt_symm]; exact mem_chart_source H (π z))
-    have h2 : ContMDiffAt I I n (chartAt H (π z)).symm (c z) :=
-      (contMDiffOn_chart_symm (c z) hcz).contMDiffAt
-        ((chartAt H (π z)).open_target.mem_nhds hcz)
-    refine (h2.comp z h1).congr_of_eventuallyEq ?_
-    filter_upwards [c.open_source.mem_nhds hz] with w hw
-    rw [hc, OpenPartialHomeomorph.trans_source] at hw
-    simp only [Function.comp_apply, hc, OpenPartialHomeomorph.coe_trans]
-    rw [hπ.localInverseAt_symm] at hw ⊢
-    exact ((chartAt H (π z)).left_inv hw.2).symm
+    have hcz : chartAt H z z ∈ (chartAt H (π z)).target := by
+      rw [hπ.pullbackChartedSpace_chartAt_apply]
+      exact (chartAt H (π z)).map_source (mem_chart_source H (π z))
+    have hChart : ContMDiffAt I I n (chartAt H z) z :=
+      contMDiffAt_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas z) (mem_chart_source H z)
+    have hChartSymm : ContMDiffAt I I n (chartAt H (π z)).symm (chartAt H z z) :=
+      contMDiffAt_symm_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas (π z)) hcz
+    refine (hChartSymm.comp z hChart).congr_of_eventuallyEq ?_
+    filter_upwards [hπ.continuous.continuousAt.preimage_mem_nhds
+      ((chartAt H (π z)).open_source.mem_nhds (mem_chart_source H (π z)))] with w hw
+    rw [Function.comp_apply, hπ.pullbackChartedSpace_chartAt_apply, (chartAt H (π z)).left_inv hw]
   intro x
   set e := hπ.localInverseAt x
   -- smoothness of the local inverse: locally it is `c⁻¹ ∘ φ` for charts `c` of `X`, `φ` of `M`
@@ -246,39 +246,23 @@ theorem isLocalDiffeomorph_pullbackChartedSpace [IsManifold I n M] (hπ : IsLoca
     intro q hq
     set z := e q
     have hπz : π z = q := hπ.apply_localInverseAt_of_mem hq
-    set c := chartAt H z
-    have hc : c = (hπ.localInverseAt z).symm ≫ₕ chartAt H (π z) := rfl
-    have hq' : q ∈ (chartAt H q).source := mem_chart_source H q
-    have h1 : ContMDiffAt I I n (chartAt H q) q :=
-      (contMDiffOn_chart q hq').contMDiffAt ((chartAt H q).open_source.mem_nhds hq')
-    have hzc : z ∈ c.source := mem_chart_source H z
-    have hcz : c z = chartAt H q q := by
-      rw [hc, OpenPartialHomeomorph.coe_trans, Function.comp_apply, hπ.localInverseAt_symm, hπz]
-    have h2 : ContMDiffAt I I n c.symm (chartAt H q q) := by
-      rw [← hcz]
-      exact (contMDiffOn_chart_symm (c z) (c.map_source hzc)).contMDiffAt
-        (c.open_target.mem_nhds (c.map_source hzc))
-    refine (h2.comp q h1).contMDiffWithinAt.congr_of_eventuallyEq ?_ ?_
-    · -- the two local inverses agree near `q`
-      have hez : e q ∈ (hπ.localInverseAt z).target := hπ.self_mem_localInverseAt_target
-      have hcont : ContinuousAt e q := e.continuousOn.continuousAt (e.open_source.mem_nhds hq)
-      filter_upwards [nhdsWithin_le_nhds (hcont.preimage_mem_nhds
-        ((hπ.localInverseAt z).open_target.mem_nhds hez)),
-        nhdsWithin_le_nhds (e.open_source.mem_nhds hq),
-        nhdsWithin_le_nhds ((chartAt H q).open_source.mem_nhds hq')] with w hw hws hwq
-      have hπw : π (e w) = w := hπ.apply_localInverseAt_of_mem hws
-      simp only [Function.comp_apply, hc, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
-        OpenPartialHomeomorph.coe_trans, OpenPartialHomeomorph.symm_symm, hπz]
-      rw [(chartAt H q).left_inv hwq]
-      have hr := (hπ.localInverseAt z).right_inv hw
-      rw [hπ.localInverseAt_symm, hπw] at hr
-      exact hr.symm
-    · simp only [Function.comp_apply, hc, OpenPartialHomeomorph.trans_symm_eq_symm_trans_symm,
-        OpenPartialHomeomorph.coe_trans, OpenPartialHomeomorph.symm_symm, hπz]
-      rw [(chartAt H q).left_inv hq']
-      calc e q = z := rfl
-        _ = hπ.localInverseAt z (π z) := (hπ.localInverseAt_apply_self).symm
-        _ = hπ.localInverseAt z q := by rw [hπz]
+    have hz : z ∈ (chartAt H z).source := mem_chart_source H z
+    have hcq : chartAt H q q = chartAt H z z := by
+      rw [hπ.pullbackChartedSpace_chartAt_apply, hπz]
+    have h2 : ContMDiffAt I I n (chartAt H z).symm (chartAt H q q) := hcq ▸
+      contMDiffAt_symm_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas z)
+        ((chartAt H z).map_source hz)
+    have hChart : ContMDiffAt I I n (chartAt H q) q :=
+      contMDiffAt_of_mem_maximalAtlas (IsManifold.chart_mem_maximalAtlas q) (mem_chart_source H q)
+    refine ((h2.comp q hChart).congr_of_eventuallyEq ?_).contMDiffWithinAt
+    -- near `q`, `e` takes values in the chart at `z`, where `c⁻¹ ∘ φ ∘ π` is the identity
+    have hcont : ContinuousAt e q := e.continuousOn.continuousAt (e.open_source.mem_nhds hq)
+    filter_upwards [hcont.preimage_mem_nhds ((chartAt H z).open_source.mem_nhds hz),
+      e.open_source.mem_nhds hq] with w hwz hw
+    have hπw : π (e w) = w := hπ.apply_localInverseAt_of_mem hw
+    calc e w = (chartAt H z).symm (chartAt H z (e w)) := ((chartAt H z).left_inv hwz).symm
+      _ = (chartAt H z).symm (chartAt H q w) := by
+        rw [hπ.pullbackChartedSpace_chartAt_apply, hπz, hπw]
   let Φ : PartialDiffeomorph I I X M n :=
     { toPartialEquiv := e.symm.toPartialEquiv
       open_source := e.open_target

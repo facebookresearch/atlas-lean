@@ -71,6 +71,7 @@ variable {G : Type*} [AddGroup G] [TopologicalSpace G] [IsTopologicalAddGroup G]
   [LocallyCompactSpace G] [SecondCountableTopology G] [MeasurableSpace G] [BorelSpace G]
 variable {Y : Type*} [MeasurableSpace Y]
 
+omit [LocallyCompactSpace G] [SecondCountableTopology G] in
 private theorem slice_isAddLeftInvariant (ρ : Measure (G × Y)) (B : Set Y)
     (hB : MeasurableSet B)
     (hinv : ∀ a : G, ρ.map (fun p : G × Y => (a + p.1, p.2)) = ρ) :
@@ -87,6 +88,7 @@ private theorem slice_isAddLeftInvariant (ρ : Measure (G × Y)) (B : Set Y)
   convert h using 2
   first | rfl | (ext ⟨x, y⟩; simp [Set.mem_prod, Set.mem_preimage])
 
+omit [LocallyCompactSpace G] [SecondCountableTopology G] in
 private theorem slice_isFiniteMeasureOnCompacts (ρ : Measure (G × Y)) (B : Set Y)
     (hBfin : ∀ K : Set G, IsCompact K → ρ (K ×ˢ B) < ⊤) :
     IsFiniteMeasureOnCompacts (slice ρ B) := by
