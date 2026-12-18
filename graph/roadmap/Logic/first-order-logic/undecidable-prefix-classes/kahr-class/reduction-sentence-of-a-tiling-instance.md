@@ -8,7 +8,7 @@ $$
 \psi_P = \forall x\, \exists u\, \forall y\; \varphi_P(x, u, y),
 $$
 
-where the quantifier-free formula $\varphi_P(x, u, y)$ is the conjunction of the three formulas
+where the [quantifier-free](../../automated-deduction/is-quantifier-free.md) formula $\varphi_P(x, u, y)$ is the conjunction of the three formulas
 
 $$
 \bigwedge_{\substack{d, d' \in T \\ d \neq d'}} \neg\bigl(R_d(x, y) \wedge R_{d'}(x, y)\bigr), \qquad
@@ -28,6 +28,7 @@ Börger, Grädel and Gurevich give, for a domino system $\mathcal D = (D, H, V)$
 
 - [The quadrant tiling problem](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-problem.md)
 - [Prefix-vocabulary classes](../prefix-vocabulary-classes.md)
+- [Quantifier-free formulas](../../automated-deduction/is-quantifier-free.md)
 
 ## Proof depends on
 

@@ -8,7 +8,7 @@ The page assumes the coding of formulas of [Conservative reductions](conservativ
 
 ## Remarks
 
-Börger, Grädel and Gurevich define a conservative reduction class as a formula class to which every first-order formula is mapped by a single conservative reduction (Definition 2.1.35, p. 37). Their Exercise 2.1.7 (p. 24) asks to show that the formulae of the pure predicate calculus form a reduction class by eliminating function symbols and equality; the page therefore counts formulae with function symbols and equality among the first-order formulae of that definition. The page adds the coding of formulas.
+The source's claims beyond the statement above. Börger, Grädel and Gurevich define a conservative reduction class as a formula class to which every first-order formula is mapped by a single conservative reduction (Definition 2.1.35, p. 37), and their Exercise 2.1.7 (p. 24) asks to show that the formulae of the pure predicate calculus form a reduction class by eliminating function symbols and equality. The page adds the coding of formulas.
 
 ## Depends on
 

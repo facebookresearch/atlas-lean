@@ -2,7 +2,7 @@
 
 For a $\forall\exists\forall$ sentence without equality and function symbols, satisfiability is equivalent to satisfiability over the natural numbers with the existential witness fixed as the successor.
 
-Let $M(x, u, y)$ be a quantifier-free first-order formula without equality, constants and other function symbols, in which no variable other than $x$, $u$ and $y$ occurs. Then the sentence
+Let $M(x, u, y)$ be a [quantifier-free](../../automated-deduction/is-quantifier-free.md) first-order formula without equality, constants and other function symbols, in which no variable other than $x$, $u$ and $y$ occurs. Then the sentence
 
 $$
 \forall x\, \exists u\, \forall y\; M(x, u, y)
@@ -12,11 +12,11 @@ is satisfiable if and only if there is a structure with universe $\mathbb N$, in
 
 ## Remarks
 
-Kahr, Moore and Wang state the result as Lemma 1 (p. 368): a formula $\forall x\, \exists u\, \forall y\, Mxuy$, with $M$ quantifier-free and without equality and function symbols, is satisfiable exactly when $\forall x\, \forall y\, Mxx'y$, with $x'$ read as $x + 1$, is satisfiable over the natural numbers. They introduce it as a corollary of the fundamental theorem of logic that suffices for their aims (p. 368). Börger, Grädel and Gurevich prove that a formula and its Skolem normal form have models over exactly the same domains (Theorem 2.1.8, p. 25), and that, for a quantifier-free formula without equality, its universal closure has a model exactly when it has a canonical model, whose universe consists of the terms built from the constants and function symbols of the formula, a new constant being added when there is none (Definition 2.1.10, p. 26, and Theorem 2.1.12, p. 27). The page reads the source's formula as having no variables other than $x$, $u$ and $y$.
+The source's claims beyond the statement above. Kahr, Moore and Wang state the result as Lemma 1 (p. 368): a formula $\forall x\, \exists u\, \forall y\, Mxuy$, with $M$ quantifier-free and without equality and function symbols, is satisfiable exactly when $\forall x\, \forall y\, Mxx'y$, with $x'$ read as $x + 1$, is satisfiable over the natural numbers. They introduce it as a corollary of the fundamental theorem of logic that suffices for their aims (p. 368). Börger, Grädel and Gurevich prove that a formula and its Skolem normal form have models over exactly the same domains (Theorem 2.1.8, p. 25), and that, for a quantifier-free formula without equality, its universal closure has a model exactly when it has a canonical model, whose universe consists of the terms built from the constants and function symbols of the formula, a new constant being added when there is none (Definition 2.1.10, p. 26, and Theorem 2.1.12, p. 27). The page adds that no variable other than $x$, $u$ and $y$ occurs in $M$.
 
 ## Depends on
 
-None.
+- [Quantifier-free formulas](../../automated-deduction/is-quantifier-free.md)
 
 ## Proof depends on
 

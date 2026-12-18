@@ -2,7 +2,7 @@
 
 Satisfiability is undecidable for prenex sentences with prefix ∀∃∀ whose only symbols are binary relation symbols, without equality.
 
-**Theorem (Kahr, Moore and Wang).** The [prefix-vocabulary class](../prefix-vocabulary-classes.md) $[\forall\exists\forall, (0, \omega), (0)]$ is undecidable: no multi-stack machine [decides](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) which sentences $\forall x\, \exists u\, \forall y\, \varphi$ are satisfiable, where $\varphi$ is quantifier-free and built from any number of binary relation symbols, with no relation symbols of other arities, no equality, and no constants or other function symbols.
+**Theorem (Kahr, Moore and Wang).** The [prefix-vocabulary class](../prefix-vocabulary-classes.md) $[\forall\exists\forall, (0, \omega), (0)]$ is undecidable: no multi-stack machine [decides](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) which sentences $\forall x\, \exists u\, \forall y\, \varphi$ are satisfiable, where $\varphi$ is [quantifier-free](../../automated-deduction/is-quantifier-free.md) and built from any number of binary relation symbols, with no relation symbols of other arities, no equality, and no constants or other function symbols.
 
 The page assumes that the variables are $v_0, v_1, v_2, \dots$, that the relation symbols of each arity are indexed by natural numbers, and that sentences are coded by natural numbers through a coding computable in both directions: the code of a sentence is computable from the sentence, and from a number one can compute whether it codes a sentence and, if it does, which.
 
@@ -13,6 +13,7 @@ The source's claims beyond the statement above. Kahr, Moore and Wang call a $\fo
 ## Depends on
 
 - [Prefix-vocabulary classes](../prefix-vocabulary-classes.md)
+- [Quantifier-free formulas](../../automated-deduction/is-quantifier-free.md)
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on

@@ -2,18 +2,19 @@
 
 $\forall\exists\forall$ sentences over binary relation symbols can be translated, computably, into $\forall\exists\forall$ sentences over monadic relation symbols and a single binary relation symbol, preserving satisfiability and finite satisfiability.
 
-There is a [conservative reduction](conservative-reductions.md) from the [prefix-vocabulary class](../prefix-vocabulary-classes.md) $[\forall\exists\forall, (0, \omega), (0)]$ to the class $[\forall\exists\forall, (\omega, 1), (0)]$: a function $g$, computed on codes by a multi-stack machine, that sends each sentence $\psi = \forall x\, \exists u\, \forall y\, \alpha$, with $\alpha$ quantifier-free and built from binary relation symbols only, to a sentence $g(\psi) = \forall x\, \exists u\, \forall y\, \beta$, with $\beta$ quantifier-free and built from monadic relation symbols and at most one binary relation symbol, both without equality, constants and other function symbols, such that $\psi$ is satisfiable if and only if $g(\psi)$ is satisfiable, and $\psi$ is finitely satisfiable if and only if $g(\psi)$ is finitely satisfiable.
+There is a [conservative reduction](conservative-reductions.md) from the [prefix-vocabulary class](../prefix-vocabulary-classes.md) $[\forall\exists\forall, (0, \omega), (0)]$ to the class $[\forall\exists\forall, (\omega, 1), (0)]$: a function $g$, computed on codes by a multi-stack machine, that sends each sentence $\psi = \forall x\, \exists u\, \forall y\, \alpha$, with $\alpha$ [quantifier-free](../../automated-deduction/is-quantifier-free.md) and built from binary relation symbols only, to a sentence $g(\psi) = \forall x\, \exists u\, \forall y\, \beta$, with $\beta$ quantifier-free and built from monadic relation symbols and at most one binary relation symbol, both without equality, constants and other function symbols, such that $\psi$ is satisfiable if and only if $g(\psi)$ is satisfiable, and $\psi$ is finitely satisfiable if and only if $g(\psi)$ is finitely satisfiable.
 
 The page assumes the coding of formulas of [Conservative reductions](conservative-reductions.md).
 
 ## Remarks
 
-Börger, Grädel and Gurevich state the theorem as Theorem 3.1.14 (p. 98) and prove it in Section 3.1.3 (pp. 98–108), where they note that it yields Kahr's theorem together with the reduction of Section 3.1.2 (p. 98). The page adds the coding of formulas.
+The source's claims beyond the statement above. Börger, Grädel and Gurevich state the theorem as Theorem 3.1.14 (p. 98) and prove it in Section 3.1.3 (pp. 98–108); they note that, with the reduction of Section 3.1.2, it gives Kahr's theorem (p. 98), which [The Kahr class is a conservative reduction class](kahr-class-is-a-conservative-reduction-class.md) states. The page adds the coding of formulas.
 
 ## Depends on
 
 - [Conservative reductions](conservative-reductions.md)
 - [Prefix-vocabulary classes](../prefix-vocabulary-classes.md)
+- [Quantifier-free formulas](../../automated-deduction/is-quantifier-free.md)
 
 ## Proof depends on
 
