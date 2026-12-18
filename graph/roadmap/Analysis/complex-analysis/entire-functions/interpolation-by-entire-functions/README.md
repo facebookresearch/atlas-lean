@@ -5,3 +5,4 @@
 - [Erdős Problem 226 on entire functions preserving the rationals](nonlinear-entire-rational-iff.md)
 - [A transcendental entire function preserving rationality on the real line](nonlinear-entire-rational-iff-holds.md)
 - [Entire functions with prescribed zero multiplicities](prescribed-zero-multiplicities.md)
+- [Entire interpolation on the coordinate axes and the diagonal](entire-interpolation-on-the-coordinate-axes-and-the-diagonal.md)
