@@ -29,10 +29,11 @@ A certificate lists, for each task `t` in order, a starting time `s(t)` and a li
 that marks, among all tasks, those running at time `s(t)`. The check `check i T` asks that the
 instance is well formed, that each task starts inside one of its permissible intervals, and that
 the marks of each task `j` cover every task `t` with `s(t) ≤ s(j) < s(t) + l` while marking at
-most `m` tasks. Checking the starting times suffices: at any time `u`, the running task with the
-latest start `s(j)` is still running when every other task running at `u` is, so at most as many
-tasks run at `u` as at `s(j)` (`card_le_of_starts`). Starting times are only compared, never
-enumerated, so the certificate stays short when the intervals are long.
+most `m` tasks. Checking the starting times suffices: a task running at a time `u` starts no
+later than the latest start `s(j)` of a task running at `u` and ends after `u ≥ s(j)`, so it is
+running at `s(j)`, and no more tasks run at `u` than at `s(j)` (`card_le_of_starts`). Starting
+times are only compared, never enumerated, so the certificate stays short when the intervals are
+long.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed feasible instance,
   and a well-formed instance with feasible starting times `s` passes the certificate of `s`,
@@ -40,11 +41,19 @@ enumerated, so the certificate stays short when the intervals are long.
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
   it to `check`. Two private pieces of glue complete those loops: the comparison of a sum of two
-  binary naturals with a third (`polyAddLe`), a carry scan that the membership proofs of other
-  scheduling and packing problems with additive constraints need as well, and a finite-state scan
-  that keeps the `true` entries of an encoded list of Booleans (`trues`).
+  binary naturals with a third (`polyAddLe`), a carry scan that other membership proofs with
+  additive constraints need too, and a finite-state scan that keeps the `true` entries of an
+  encoded list of Booleans (`trues`).
 * `multipleChoiceSchedulingWithinIntervals_mem_NP`: MULTIPLE CHOICE SCHEDULING WITHIN INTERVALS
   belongs to NP.
+
+## Implementation notes
+
+`bitsVal_eq`, `cmp_bit`, `polyBit` and `bitsVal_normalizeNat` are adapted from the private
+declarations of the same names in
+`CSLibExt/Computability/Complexity/PolynomialEncoding/FrameLoop.lean`, and
+`decodeNat_eq_of_decode` and `size_decodeNat_le` from those of
+`CSLibExt/Complexity/NPComplete/ConjunctiveBooleanQueryMemNP.lean`.
 -/
 
 @[expose] public section
@@ -63,7 +72,8 @@ open MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat)
 The comparison of `a + b` with `c` reads the three numbers least significant bit first, adds the
 bits of `a` and `b` to a carry, and compares each sum bit with the bit of `c`, as the private
 comparison step `stepC` of `CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop`
-compares two numbers. Other membership proofs with additive constraints need the same check. -/
+compares two numbers. Other membership proofs with additive constraints need the same check; it
+stays private here. -/
 
 private theorem bitsVal_eq (a : List Bool) :
     bitsVal a = (a.headD false).toNat + 2 * bitsVal a.tail := by
