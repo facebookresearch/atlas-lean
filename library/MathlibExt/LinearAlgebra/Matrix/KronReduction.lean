@@ -28,8 +28,9 @@ passes to every row index of a nonzero entry of that column, hence along every c
 
 For a real Z-matrix (nonpositive off-diagonal entries) with nonnegative column sums, Gershgorin's
 circle theorem, applied to the transpose, places every complex eigenvalue in a closed disc that
-lies in the closed right half-plane and meets the imaginary axis only at `0`. If the matrix is
-nonsingular, every eigenvalue therefore has positive real part: it is a nonsingular M-matrix.
+lies in the closed right half-plane and has no point on the imaginary axis other than `0`. If the
+matrix is nonsingular, every eigenvalue therefore has positive real part: it is a nonsingular
+M-matrix.
 
 A real Z-matrix `L` with zero column sums is a *column Laplacian*: reading `L b a < 0` as an
 edge `a → b`, it is the Laplacian of a weighted directed graph, as in linear compartmental
@@ -174,13 +175,13 @@ theorem IsZMatrix.isNonsingularMMatrix_of_sum_col_nonneg {A : Matrix ι ι ℝ} 
   have him0 : μ.im = 0 := by nlinarith
   exact hμ0 (Complex.ext hre0 him0)
 
-/-- **Weakly chained diagonally dominant Z-matrices are nonsingular M-matrices.** Let $A$ be a
-real square matrix indexed by a finite type $\iota$, with nonpositive off-diagonal entries
-($A_{ij} \le 0$ for $i \ne j$) and nonnegative column sums ($\sum_i A_{ij} \ge 0$ for every
-$j$). Suppose that from every $k \in \iota$ a chain $k = k_0, k_1, \dots, k_m = j$ ($m \ge 0$)
-with $A_{k_{l+1} k_l} < 0$ for every $l < m$ leads to an index $j$ with positive column sum
-$\sum_i A_{ij} > 0$. Then $A$ is a nonsingular M-matrix: every complex eigenvalue of $A$ has
-positive real part.
+/-- **Weakly chained Z-matrices with nonnegative column sums are nonsingular M-matrices.** Let
+$A$ be a real square matrix indexed by a finite type $\iota$, with nonpositive off-diagonal
+entries ($A_{ij} \le 0$ for $i \ne j$) and nonnegative column sums ($\sum_i A_{ij} \ge 0$ for
+every $j$). Suppose that from every $k \in \iota$ a chain $k = k_0, k_1, \dots, k_m = j$
+($m \ge 0$) with $A_{k_{l+1} k_l} < 0$ for every $l < m$ leads to an index $j$ with positive
+column sum $\sum_i A_{ij} > 0$. Then $A$ is a nonsingular M-matrix: every complex eigenvalue of
+$A$ has positive real part.
 
 Source: derived here. -/
 theorem IsZMatrix.isNonsingularMMatrix_of_reach {A : Matrix ι ι ℝ} (hA : A.IsZMatrix)
