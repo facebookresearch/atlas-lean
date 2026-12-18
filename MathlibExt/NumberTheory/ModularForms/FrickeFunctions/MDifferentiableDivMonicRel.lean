@@ -52,105 +52,10 @@ open Real
 open UpperHalfPlane
 open Polynomial
 open Real.Polynomial
-open scoped Topology Manifold MatrixGroups
+open scoped Manifold MatrixGroups
 
 namespace Aux
 open Aux
-
-section ValuationEngine
-
-private theorem le_meromorphicOrderAt_sum {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    {ι : Type*} (s : Finset ι) {f : ι → 𝕜 → 𝕜} {x : 𝕜}
-    (hf : ∀ i ∈ s, MeromorphicAt (f i) x) (m : WithTop ℤ)
-    (hm : ∀ i ∈ s, m ≤ meromorphicOrderAt (f i) x) :
-    m ≤ meromorphicOrderAt (∑ i ∈ s, f i) x := by
-  classical
-  induction s using Finset.induction with
-  | empty => simp
-  | insert a s ha ih =>
-    rw [Finset.sum_insert ha]
-    calc m ≤ min (meromorphicOrderAt (f a) x) (meromorphicOrderAt (∑ i ∈ s, f i) x) := by
-            refine le_min (hm a (Finset.mem_insert_self a s)) ?_
-            exact ih (fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-              (fun i hi ↦ hm i (Finset.mem_insert_of_mem hi))
-      _ ≤ meromorphicOrderAt (f a + ∑ i ∈ s, f i) x := by
-            apply meromorphicOrderAt_add (hf a (Finset.mem_insert_self a s))
-            exact MeromorphicAt.sum (fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
-
-private theorem meromorphicOrderAt_le_of_monicRel {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    {F G : 𝕜 → 𝕜} {c : ℕ → 𝕜 → 𝕜} {n : ℕ} {τ : 𝕜}
-    (hF : AnalyticAt 𝕜 F τ) (hG : AnalyticAt 𝕜 G τ)
-    (hGord : meromorphicOrderAt G τ ≠ ⊤) (hc : ∀ k < n, AnalyticAt 𝕜 (c k) τ)
-    (hrel : F ^ n + (∑ k ∈ Finset.range n, c k * G ^ (n - k) * F ^ k) =ᶠ[𝓝 τ] 0) :
-    meromorphicOrderAt G τ ≤ meromorphicOrderAt F τ := by
-  by_contra hlt
-  rw [not_le] at hlt
-  lift meromorphicOrderAt G τ to ℤ using hGord with m hm
-  have hFord : meromorphicOrderAt F τ ≠ ⊤ := hlt.ne_top
-  lift meromorphicOrderAt F τ to ℤ using hFord with r hr
-  have hrm : r < m := WithTop.coe_lt_coe.mp hlt
-  set S := ∑ k ∈ Finset.range n, c k * G ^ (n - k) * F ^ k with hS
-  have hMerS : ∀ k ∈ Finset.range n, MeromorphicAt (c k * G ^ (n - k) * F ^ k) τ := by
-    intro k hk
-    exact (((hc k (Finset.mem_range.mp hk)).mul ((hG.pow _))).mul (hF.pow _)).meromorphicAt
-  have hsum_ord : (↑(n * r) + 1 : WithTop ℤ) ≤ meromorphicOrderAt S τ := by
-    refine le_meromorphicOrderAt_sum _ hMerS _ ?_
-    intro k hk
-    have hk' : k < n := Finset.mem_range.mp hk
-    have hterm : meromorphicOrderAt (c k * G ^ (n - k) * F ^ k) τ
-        = meromorphicOrderAt (c k) τ + ((n - k : ℕ) * meromorphicOrderAt G τ
-            + k * meromorphicOrderAt F τ) := by
-      rw [meromorphicOrderAt_mul (((hc k hk').mul (hG.pow (n - k))).meromorphicAt)
-            ((hF.pow k).meromorphicAt),
-          meromorphicOrderAt_mul (hc k hk').meromorphicAt ((hG.pow (n - k)).meromorphicAt),
-          meromorphicOrderAt_pow hG.meromorphicAt (n := n - k),
-          meromorphicOrderAt_pow hF.meromorphicAt (n := k), add_assoc]
-    rw [hterm, ← hm, ← hr]
-    have hc_ord : (0 : WithTop ℤ) ≤ meromorphicOrderAt (c k) τ :=
-      (hc k hk').meromorphicOrderAt_nonneg
-    have hnk : ((n - k : ℕ) : ℤ) = (n : ℤ) - k := by omega
-    have key : (↑(n * r) + 1 : WithTop ℤ)
-        ≤ (↑(n - k : ℕ) : WithTop ℤ) * ↑m + ↑k * ↑r := by
-      rw [show ((n - k : ℕ) : WithTop ℤ) = (((n - k : ℕ) : ℤ) : WithTop ℤ) by push_cast; rfl,
-          show ((k : ℕ) : WithTop ℤ) = (((k : ℕ) : ℤ) : WithTop ℤ) by push_cast; rfl,
-          ← WithTop.coe_mul, ← WithTop.coe_mul, ← WithTop.coe_add,
-          ← WithTop.coe_one, ← WithTop.coe_add, WithTop.coe_le_coe, hnk]
-      have h1 : (1 : ℤ) ≤ (n : ℤ) - k := by omega
-      nlinarith [h1, hrm]
-    calc (↑(n * r) + 1 : WithTop ℤ)
-        ≤ (↑(n - k : ℕ) : WithTop ℤ) * ↑m + ↑k * ↑r := key
-      _ = 0 + ((↑(n - k : ℕ) : WithTop ℤ) * ↑m + ↑k * ↑r) := (zero_add _).symm
-      _ ≤ meromorphicOrderAt (c k) τ + ((↑(n - k : ℕ) : WithTop ℤ) * ↑m + ↑k * ↑r) := by
-          gcongr
-  have hFn_ord : meromorphicOrderAt (F ^ n) τ = (↑(n * r) : WithTop ℤ) := by
-    rw [meromorphicOrderAt_pow hF.meromorphicAt, ← hr]; push_cast; ring_nf
-  have hlt2 : meromorphicOrderAt (F ^ n) τ < meromorphicOrderAt S τ := by
-    rw [hFn_ord]
-    refine lt_of_lt_of_le ?_ hsum_ord
-    exact_mod_cast lt_add_one (n * r)
-  have heq : meromorphicOrderAt (F ^ n + S) τ = meromorphicOrderAt (F ^ n) τ :=
-    meromorphicOrderAt_add_eq_left_of_lt
-      (MeromorphicAt.sum (fun i hi ↦ hMerS i hi)) hlt2
-  have hzero : (F ^ n + S) =ᶠ[𝓝[≠] τ] 0 :=
-    hrel.filter_mono nhdsWithin_le_nhds
-  have htop : meromorphicOrderAt (F ^ n + S) τ = ⊤ := by
-    rw [meromorphicOrderAt_eq_top_iff]; exact hzero
-  rw [heq, hFn_ord] at htop
-  exact WithTop.coe_ne_top htop
-
-open WithTop.LinearOrderedAddCommGroup in
-private theorem meromorphicOrderAt_div_nonneg_of_monicRel {𝕜 : Type*} [NontriviallyNormedField 𝕜]
-    {F G : 𝕜 → 𝕜} {c : ℕ → 𝕜 → 𝕜} {n : ℕ} {τ : 𝕜}
-    (hF : AnalyticAt 𝕜 F τ) (hG : AnalyticAt 𝕜 G τ)
-    (hGord : meromorphicOrderAt G τ ≠ ⊤) (hc : ∀ k < n, AnalyticAt 𝕜 (c k) τ)
-    (hrel : F ^ n + (∑ k ∈ Finset.range n, c k * G ^ (n - k) * F ^ k) =ᶠ[𝓝 τ] 0) :
-    0 ≤ meromorphicOrderAt (F / G) τ := by
-  have hle := meromorphicOrderAt_le_of_monicRel hF hG hGord hc hrel
-  rw [meromorphicOrderAt_div hF.meromorphicAt hG.meromorphicAt,
-      ← LinearOrderedAddCommGroupWithTop.sub_self_eq_zero_of_ne_top hGord]
-  exact (LinearOrderedAddCommGroupWithTop.sub_le_sub_iff_left_of_ne_top hGord).mpr hle
-
-end ValuationEngine
 
 section HBridge
 
