@@ -53,11 +53,11 @@ from Theorem 2.11 instead.
 
 For $c \in S(U)$, Corollary 2.2 settles the prime powers of $c$ coprime to $P - Q - 1$. The odd
 primes dividing $P - 2$ (for $Q = 1$) are settled by Theorem 2.19, the odd primes dividing $P$ (for
-$Q = -1$) by Lemma 2.1, and the prime $2$ by Theorems 2.14 to 2.18, as in the source. For $Q = 1$ and $n > 1$, a prime factor of
-$6(P^2 - 4)$ dividing the least element $c$ of $S(U)$ divisible by $n$ comes from the least prime
-factor $p$ of $c$: otherwise the rank of appearance of $p$ divides both $c$ and $p \mp 1$, and its
-least prime factor is a prime factor of $c$ smaller than $p$. The source argues through
-Theorem 4.1 instead.
+$Q = -1$) by Lemma 2.1, and the prime $2$ by Theorems 2.14 to 2.18, as in the source. For $Q = 1$
+and $n > 1$, a prime factor of $6(P^2 - 4)$ dividing the least element $c$ of $S(U)$ divisible by
+$n$ comes from the least prime factor $p$ of $c$: otherwise the rank of appearance of $p$ divides
+both $c$ and $p \mp 1$, and its least prime factor is a prime factor of $c$ smaller than $p$. The
+source argues through Theorem 4.1 instead.
 
 ## References
 
