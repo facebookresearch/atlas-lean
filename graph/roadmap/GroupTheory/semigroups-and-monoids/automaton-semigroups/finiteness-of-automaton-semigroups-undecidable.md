@@ -19,11 +19,12 @@ The automaton, with its alphabet and number of states, is the input. The source 
 
 ## Proof depends on
 
+- [Mealy automaton of a tile set](mealy-automaton-of-a-tile-set.md)
+- [A valid tiling makes the powers of the error state pairwise distinct](valid-tiling-gives-distinct-error-state-powers.md)
+- [Untileable tile sets give finite automaton semigroups](untileable-tile-sets-give-finite-automaton-semigroups.md)
+- [With no valid tiling, a power of the error state is the sink state](untileable-error-state-power-is-sink.md)
+- [Compactness criterion for Wang tilings](../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
 - [The tiling problem for NW-deterministic tile sets is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-for-nw-deterministic-tile-sets.md)
-
-## Expansion
-
-A finite tile set $T$ is NW-deterministic if each tile is determined by its north and west colors. From such a $T$ the source builds a Mealy automaton $\mathcal{A}_T$ whose states and letters are the tiles together with a new symbol $\bot$. It is a reset automaton: the transition goes to the letter just read, $\delta(x, y) = y$, so the new state does not depend on the old one; the output $\sigma(s, t)$ of state $s$ on letter $t$ is the tile $r$ whose north color is the south color of $t$ and whose west color is the east color of $s$, and $\bot$ when no such tile exists or $s$ or $t$ is $\bot$ (Definition 3.8). A valid tiling of $\mathbb{Z}^2$ yields arbitrarily long products of states acting differently, so $\langle \mathcal{A}_T \rangle_+$ is infinite (Lemma 3.11). Conversely, if $\mathbb{Z}^2$ has no valid tiling, then by compactness some $n \times n$ square cannot be tiled, and the source bounds the size of $\langle \mathcal{A}_T \rangle_+$ in terms of $n$, so it is finite (Lemma 3.12). Kari's theorem that the tiling problem is undecidable for NW-deterministic tile sets then gives clause 1. For clause 2 a state $c$ outputting only $\bot$ is added, and $\sigma_\bot^n = \sigma_c$ for some $n$ exactly when there is no valid tiling. A complete expansion also links the compactness theorem for Wang tilings (a valid tiling of $\mathbb{Z}^2$ exists if and only if every finite square can be tiled, Theorem 3.2 of the source).
 
 ## Sources
 
