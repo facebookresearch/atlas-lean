@@ -1,9 +1,9 @@
 # Localization does not increase projective dimension or global dimension
 
-Let $R$ be a [ring](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md). Let $M$ be an $R$-[module](../../../Algebra/modules/module.md). Let $S \subset R$ be a multiplicative subset. Let $n$ be an integer. Let $S^{-1}R$ be the [localization](../../../Algebra/modules/module-localization.md) of $R$ with respect to $S$ and $S^{-1}M$ the localization of $M$ with respect to $S$.
+Fix a [commutative ring](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md) $R$, a multiplicatively closed subset $S \subseteq R$, an $R$-[module](../../../Algebra/modules/module.md) $M$ and an integer $n$, and write $S^{-1}R$ and $S^{-1}M$ for the [localizations](../../../Algebra/modules/module-localization.md) of $R$ and of $M$ at $S$.
 
-1. If $M$ has [projective dimension](../../syzygies-and-resolutions/projective-and-global-dimension/projective-dimension.md) $\leq n$, then $S^{-1}M$ has projective dimension $\leq n$ over $S^{-1}R$.
-2. If $R$ has finite [global dimension](../../syzygies-and-resolutions/projective-and-global-dimension/global-dimension.md) $\leq n$, then $S^{-1}R$ has finite global dimension $\leq n$.
+1. Passing to $S^{-1}$ keeps a bound on [projective dimension](../../syzygies-and-resolutions/projective-and-global-dimension/projective-dimension.md): when $M$ has projective dimension at most $n$ over $R$, the $S^{-1}R$-module $S^{-1}M$ has projective dimension at most $n$ over $S^{-1}R$.
+2. The same holds for [global dimension](../../syzygies-and-resolutions/projective-and-global-dimension/global-dimension.md): when the global dimension of $R$ is finite and at most $n$, the global dimension of $S^{-1}R$ is finite and at most $n$.
 
 ## Depends on
 
@@ -15,7 +15,8 @@ Let $R$ be a [ring](../../../Algebra/rings-and-fields/commutative-ring-with-iden
 
 ## Proof depends on
 
-None.
+- Localization is exact
+- Localization of a projective module is projective
 
 ## Expansion
 
