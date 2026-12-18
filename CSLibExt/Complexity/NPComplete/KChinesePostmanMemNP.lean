@@ -19,6 +19,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameMap
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Combinatorics.Pigeonhole
 
@@ -32,6 +33,11 @@ namespace MetaMathlibExt.Complexity.NPComplete.KChinesePostman
 
 open MetaMathlibExt BitstringEncoding Computability ComplexityTheory
 open ChinesePostmanMixedGraphs (Step stepEnds stepLength)
+open Cslib.Complexity.PolynomialEncoding Cslib.Complexity.PolynomialEncoding.FrameLoop
+open Cslib.Complexity.PolynomialEncoding.StreamScan Cslib.Complexity.PolynomialEncoding.FrameMap
+open Cslib.Complexity.FramedCNF (normalizeNat)
+open Cslib.Complexity.Karp.SSVerify (ssCheck pick)
+open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### Short closed walks -/
 
@@ -607,5 +613,316 @@ private theorem check_complete {i : KChinesePostmanInstance} (hwf : WellFormed i
   refine ⟨?_, List.all_eq_true.mpr fun _ _ => rfl⟩
   simp only [Bool.not_eq_true', decide_eq_false_iff_not, not_lt]
   omega
+
+/-! ### The check on raw bit strings -/
+
+-- The first component of a step or of an index pair, read on its encoding.
+private def flagRaw (p : List Bool) : Bool := (firstFrame p).headD false
+
+-- The direction of a step, read on its encoding.
+private def dirRaw (st : List Bool) : Bool := (afterFrame (afterFrame st)).headD false
+
+-- The edge a step names, read on the edge list `E` and the step `st`.
+private def edgeRaw (E st : List Bool) : List Bool := frameAt (firstFrame (afterFrame st)) E
+
+private def startRaw (E st : List Bool) : List Bool :=
+  if dirRaw st then firstFrame (edgeRaw E st) else firstFrame (afterFrame (edgeRaw E st))
+
+private def endRaw (E st : List Bool) : List Bool :=
+  if dirRaw st then firstFrame (afterFrame (edgeRaw E st)) else firstFrame (edgeRaw E st)
+
+-- An edge, read on `delimit N ++ e`.
+private def edgeOkRaw (N e : List Bool) : Bool :=
+  decide (decodeNat (firstFrame e) < decodeNat N) &&
+    decide (decodeNat (firstFrame (afterFrame e)) < decodeNat N)
+
+-- A step, read on `delimit E ++ st`.
+private def stepOkRaw (E st : List Bool) : Bool :=
+  !flagRaw st && frameLt (firstFrame (afterFrame st)) E
+
+-- A step `a` after a step `b`, read on `delimit (delimit E ++ S) ++ delimit a ++ b`.
+private def linkOkRaw (c a b : List Bool) : Bool :=
+  if flagRaw a then
+    flagRaw b || decide (decodeNat (endRaw (firstFrame c) b) = decodeNat (afterFrame c))
+  else if flagRaw b then
+    decide (decodeNat (startRaw (firstFrame c) a) = decodeNat (afterFrame c))
+  else decide (decodeNat (endRaw (firstFrame c) b) = decodeNat (startRaw (firstFrame c) a))
+
+-- The length `l` given for a step `st`, read on `delimit E ++ delimit st ++ l`.
+private def lenOkRaw (E st l : List Bool) : Bool :=
+  decide (decodeNat l = decodeNat (afterFrame (afterFrame (edgeRaw E st))))
+
+-- The scan that makes a binary payload canonical: copy it, and end it with `true` if it ends
+-- with `false`.
+private def natStep : Option Bool → Bool → Option Bool × List Bool := fun _ b => (some b, [b])
+
+private def natFinish : Option Bool → List Bool
+  | some false => [true]
+  | _ => []
+
+-- As many `true` bits as `y` has bits.
+private def ones (y : List Bool) : List Bool :=
+  scan (fun (_ : Unit) _ => ((), [true])) (fun _ => []) () y
+
+-- The SUBSET-SUM encoding of the bound `K` and the numbers `lens` and `slack`, made canonical.
+private def sumRaw (K lens slack : List Bool) : List Bool :=
+  delimit (normalizeNat K) ++ (frameMap natStep natFinish none lens ++ delimit (normalizeNat slack))
+
+-- The lengths `lens` and the slack sum to the bound `K`.
+private def sumOkRaw (K lens slack : List Bool) : Bool :=
+  ssCheck (sumRaw K lens slack) (ones (sumRaw K lens slack))
+
+private def markRaw : List Bool := bitEncode mark
+
+-- A walk `w`, read on `delimit (delimit E ++ (delimit S ++ K)) ++ w`.
+private def walkOkRaw (c w : List Bool) : Bool :=
+  allF stepOkRaw (firstFrame c) (firstFrame w) &&
+    all2 linkOkRaw (delimit (firstFrame c) ++ firstFrame (afterFrame c))
+      (firstFrame w ++ delimit markRaw) (delimit markRaw ++ firstFrame w) &&
+    all2 lenOkRaw (firstFrame c) (firstFrame w) (firstFrame (afterFrame w)) &&
+    sumOkRaw (afterFrame (afterFrame c)) (firstFrame (afterFrame w)) (afterFrame (afterFrame w))
+
+private def indexMarkRaw : List Bool := bitEncode ((true, 0) : Bool × ℕ)
+
+-- An index pair `j`, read on `delimit E ++ j`.
+private def indexOkRaw (E j : List Bool) : Bool := !flagRaw j && frameLt (afterFrame j) E
+
+-- An index pair `a` after an index pair `b`, read on `delimit c ++ delimit a ++ b`.
+private def increasingRaw (_c a b : List Bool) : Bool :=
+  flagRaw a || flagRaw b || decide (decodeNat (afterFrame b) < decodeNat (afterFrame a))
+
+-- The step `st` traverses the edge of the index pair `j`, read on `delimit j ++ st`.
+private def hitsRaw (j st : List Bool) : Bool :=
+  decide (decodeNat (firstFrame (afterFrame st)) = decodeNat (afterFrame j))
+
+-- Some step of the walk `w` traverses the edge of `j`, read on `delimit j ++ w`.
+private def walkHitsRaw (j w : List Bool) : Bool := anyF hitsRaw j (firstFrame w)
+
+-- Some walk of `W` traverses the edge of `j`, read on `delimit W ++ j`.
+private def coveredRaw (W j : List Bool) : Bool := anyF walkHitsRaw j W
+
+private def trueRaw (_c _a _b : List Bool) : Bool := true
+
+-- The index pairs `J` against the edges `E` and the walks `W`.
+private def coverOkRaw (E W J : List Bool) : Bool :=
+  all2 trueRaw [] E J && allF indexOkRaw E J &&
+    all2 increasingRaw [] (J ++ delimit indexMarkRaw) (delimit indexMarkRaw ++ J) &&
+    allF coveredRaw W J
+
+-- The check on a raw instance `x` and a raw certificate `w`.
+private def checkRaw (x w : List Bool) : Bool :=
+  allF edgeOkRaw (firstFrame x) (firstFrame (afterFrame x)) &&
+    decide (decodeNat (firstFrame (afterFrame (afterFrame x))) < decodeNat (firstFrame x)) &&
+    !(firstFrame (afterFrame (afterFrame (afterFrame x)))).isEmpty &&
+    !(afterFrame (afterFrame (afterFrame (afterFrame x)))).isEmpty &&
+    !frameLt (firstFrame (afterFrame (afterFrame (afterFrame x)))) (firstFrame w) &&
+    allF walkOkRaw (delimit (firstFrame (afterFrame x)) ++
+      (delimit (firstFrame (afterFrame (afterFrame x))) ++
+        afterFrame (afterFrame (afterFrame (afterFrame x))))) (firstFrame w) &&
+    coverOkRaw (firstFrame (afterFrame x)) (firstFrame w) (afterFrame w)
+
+-- The verifier: the instance and the certificate decode, and the check passes.
+private def verify (q : List Bool × List Bool) : Bool :=
+  (bitDecode (α := KChinesePostmanInstance) q.1).isSome &&
+    (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
+
+/-! ### The raw check reads the decoded instance -/
+
+private theorem decodeNat_of_decode {p : List Bool} {n : ℕ} (h : bitDecode (α := ℕ) p = some n) :
+    decodeNat p = n :=
+  Option.some.inj h
+
+private theorem isEmpty_eq (p : List Bool) : p.isEmpty = !decide (0 < decodeNat p) := by
+  cases p with
+  | nil => rfl
+  | cons b p =>
+    have : decodeNat (b :: p) ≠ 0 := fun h => by simpa using (decodeNat_eq_zero_iff _).mp h
+    simp only [List.isEmpty_cons, Nat.pos_iff_ne_zero, ne_eq, this, not_false_eq_true,
+      decide_true, Bool.not_true]
+
+-- A raw list that decodes is the frames of payloads that decode to its elements.
+private theorem frames_of_decode {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
+    (h : bitDecode r = some as) :
+    ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
+      List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
+  change (undelimitBlocks r).bind (List.mapM bitDecode) = some as at h
+  obtain ⟨ps, hps, hm⟩ := Option.bind_eq_some_iff.mp h
+  exact ⟨ps, blocks_decode_sound hps, List.mapM_eq_some_iff_forall₂.mp hm⟩
+
+private theorem decode_frames {α : Type} [BitstringEncoding α] (ps : List (List Bool)) :
+    bitDecode (α := List α) (ps.map delimit).flatten = ps.mapM bitDecode := by
+  change (undelimitBlocks _).bind (List.mapM bitDecode) = _
+  rw [undelimitBlocks_flatten_delimit]
+  rfl
+
+private theorem decode_append_frame {α : Type} [BitstringEncoding α] {r p : List Bool}
+    {as : List α} {a : α} (hr : bitDecode r = some as) (hp : bitDecode p = some a) :
+    bitDecode (α := List α) (r ++ delimit p) = some (as ++ [a]) := by
+  obtain ⟨ps, rfl, hf⟩ := frames_of_decode hr
+  have he : (ps.map delimit).flatten ++ delimit p = ((ps ++ [p]).map delimit).flatten := by simp
+  rw [he, decode_frames, List.mapM_eq_some_iff_forall₂]
+  exact List.rel_append hf (List.Forall₂.cons hp List.Forall₂.nil)
+
+private theorem decode_cons_frame {α : Type} [BitstringEncoding α] {r p : List Bool}
+    {as : List α} {a : α} (hr : bitDecode r = some as) (hp : bitDecode p = some a) :
+    bitDecode (α := List α) (delimit p ++ r) = some (a :: as) := by
+  rw [decode_list_delimit, hp, hr]
+  rfl
+
+-- Past the last frame, `frameAt` gives the empty payload.
+private theorem frameAt_of_le {α : Type} [BitstringEncoding α] {x : List Bool} {as : List α}
+    (h : bitDecode (α := List α) x = some as) {j : List Bool} (hj : as.length ≤ decodeNat j) :
+    frameAt j x = [] := by
+  change (undelimitBlocks x).bind (List.mapM bitDecode) = some as at h
+  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp h
+  have hl := (List.mapM_eq_some_iff_forall₂.mp hm).length_eq
+  simp only [frameAt, hb]
+  exact List.getD_eq_default _ _ (by omega)
+
+-- The fields of the edge at a binary index, `(0, 0, 0)` past the end of the list.
+private theorem edge_fields {E : List Bool} {es : List (ℕ × ℕ × ℕ)} (hE : bitDecode E = some es)
+    (j : List Bool) :
+    decodeNat (firstFrame (frameAt j E)) = (es.getD (decodeNat j) (0, 0, 0)).1 ∧
+      decodeNat (firstFrame (afterFrame (frameAt j E))) = (es.getD (decodeNat j) (0, 0, 0)).2.1 ∧
+      decodeNat (afterFrame (afterFrame (frameAt j E))) =
+        (es.getD (decodeNat j) (0, 0, 0)).2.2 := by
+  by_cases hj : decodeNat j < es.length
+  · have he := frameAt_decode hE hj
+    rw [List.getD_eq_getElem _ _ hj]
+    generalize es[decodeNat j] = e at he
+    obtain ⟨u, v, l⟩ := e
+    obtain ⟨hu, hvl⟩ := decode_pair_fields he
+    obtain ⟨hv, hl⟩ := decode_pair_fields hvl
+    exact ⟨decodeNat_of_decode hu, decodeNat_of_decode hv, decodeNat_of_decode hl⟩
+  · rw [frameAt_of_le hE (by omega), List.getD_eq_default _ _ (by omega)]
+    exact ⟨rfl, rfl, rfl⟩
+
+private theorem step_fields {st : List Bool} {a : Step} (h : bitDecode st = some a) :
+    flagRaw st = a.1 ∧ decodeNat (firstFrame (afterFrame st)) = a.2.1 ∧ dirRaw st = a.2.2 := by
+  obtain ⟨b, j, d⟩ := a
+  obtain ⟨hb, hjd⟩ := decode_pair_fields h
+  obtain ⟨hj, hd⟩ := decode_pair_fields hjd
+  simp only [flagRaw, dirRaw, bool_eq_of_decode hb, bool_eq_of_decode hd, List.headD_cons,
+    decodeNat_of_decode hj, and_self]
+
+private theorem ends_raw {i : KChinesePostmanInstance} {E st : List Bool}
+    (hE : bitDecode E = some i.2.1) {a : Step} (h : bitDecode st = some a) :
+    decodeNat (startRaw E st) = (ends i a).1 ∧ decodeNat (endRaw E st) = (ends i a).2 := by
+  obtain ⟨-, hj, hd⟩ := step_fields h
+  obtain ⟨hu, hv, -⟩ := edge_fields hE (firstFrame (afterFrame st))
+  simp only [startRaw, endRaw, edgeRaw, hd, ends, edgeAt, ← hj]
+  cases a.2.2 <;> simp [hu, hv]
+
+private theorem edgeOkRaw_eq (N e : List Bool) {x : ℕ × ℕ × ℕ} (he : bitDecode e = some x) :
+    edgeOkRaw N e = (decide (x.1 < decodeNat N) && decide (x.2.1 < decodeNat N)) := by
+  obtain ⟨u, v, l⟩ := x
+  obtain ⟨hu, hvl⟩ := decode_pair_fields he
+  obtain ⟨hv, -⟩ := decode_pair_fields hvl
+  simp only [edgeOkRaw, decodeNat_of_decode hu, decodeNat_of_decode hv]
+
+private theorem stepOkRaw_eq {i : KChinesePostmanInstance} {E st : List Bool}
+    (hE : bitDecode E = some i.2.1) {a : Step} (h : bitDecode st = some a) :
+    stepOkRaw E st = stepOk i a := by
+  obtain ⟨hf, hj, -⟩ := step_fields h
+  simp only [stepOkRaw, stepOk, hf, frameLt_decode hE, hj]
+
+private theorem linkOkRaw_eq {i : KChinesePostmanInstance} {E S a b : List Bool}
+    (hE : bitDecode E = some i.2.1) (hS : decodeNat S = i.2.2.1) {sa sb : Step}
+    (ha : bitDecode a = some sa) (hb : bitDecode b = some sb) :
+    linkOkRaw (delimit E ++ S) a b = linkOk i sa sb := by
+  obtain ⟨hfa, -, -⟩ := step_fields ha
+  obtain ⟨hfb, -, -⟩ := step_fields hb
+  obtain ⟨hsa, -⟩ := ends_raw hE ha
+  obtain ⟨-, heb⟩ := ends_raw hE hb
+  simp only [linkOkRaw, linkOk, firstFrame_delimit, afterFrame_delimit, hfa, hfb, hsa, heb, hS]
+
+private theorem lenOkRaw_eq {i : KChinesePostmanInstance} {E st l : List Bool}
+    (hE : bitDecode E = some i.2.1) {a : Step} {n : ℕ} (ha : bitDecode st = some a)
+    (hl : bitDecode (α := ℕ) l = some n) :
+    lenOkRaw E st l = decide (n = (edgeAt i a.2.1).2.2) := by
+  obtain ⟨-, hj, -⟩ := step_fields ha
+  obtain ⟨-, -, hlen⟩ := edge_fields hE (firstFrame (afterFrame st))
+  rw [lenOkRaw, edgeRaw, hlen, hj, decodeNat_of_decode hl]
+  rfl
+
+private theorem scan_nat_aux : ∀ (q : Option Bool) (p : List Bool),
+    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q)
+  | q, [] => by simp [scan]
+  | q, b :: p => by
+    rw [scan, natStep]
+    simp only [List.cons_append, List.nil_append, scan_nat_aux (some b) p]
+    cases p with
+    | nil => rfl
+    | cons c p =>
+      cases h : (c :: p).getLast? with
+      | none => simp at h
+      | some x => simp [h]
+
+private theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
+  rw [scan_nat_aux, normalizeNat]
+  cases h : p.getLast? with
+  | none => simp [natFinish]
+  | some c => cases c <;> simp [natFinish]
+
+private theorem ones_eq : ∀ y : List Bool, ones y = y.map fun _ => true
+  | [] => rfl
+  | b :: y => by
+    have h := ones_eq y
+    simp only [ones] at h ⊢
+    rw [scan, List.map_cons, h]
+    rfl
+
+private theorem pick_all : ∀ (as : List ℕ) (w : List Bool), as.length ≤ w.length →
+    (∀ b ∈ w, b = true) → pick as w = as
+  | [], _, _, _ => rfl
+  | a :: as, [], h, _ => by simp at h
+  | a :: as, b :: w, h, hw => by
+    have hb : b = true := hw b List.mem_cons_self
+    subst hb
+    simp only [pick, List.headD_cons, ↓reduceIte, List.tail_cons]
+    rw [pick_all as w (by simpa using h) fun c hc => hw c (List.mem_cons_of_mem _ hc)]
+
+private theorem length_flatMap_ge (as : List ℕ) :
+    as.length ≤ (as.flatMap fun a => delimit (encodeNat a)).length := by
+  induction as with
+  | nil => simp
+  | cons a as ih =>
+    simp only [List.flatMap_cons, List.length_append, length_delimit, List.length_cons]
+    omega
+
+private theorem sumOkRaw_eq {K lens slack : List Bool} {ls : List ℕ}
+    (hl : bitDecode (α := List ℕ) lens = some ls) :
+    sumOkRaw K lens slack = decide (ls.sum + decodeNat slack = decodeNat K) := by
+  obtain ⟨ps, rfl, hf⟩ := frames_of_decode hl
+  have hmap : frameMap natStep natFinish none (ps.map delimit).flatten =
+      ls.flatMap fun a => delimit (encodeNat a) := by
+    rw [frameMap_frames]
+    clear hl
+    induction hf with
+    | nil => rfl
+    | cons hp _ ih =>
+      simp only [scan_nat, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode] at ih ⊢
+      simp only [List.map_cons, List.flatten_cons, List.flatMap_cons, ih, decodeNat_of_decode hp]
+  have hraw : sumRaw K (ps.map delimit).flatten slack =
+      Cslib.Complexity.Karp.encodeSS (ls ++ [decodeNat slack]) (decodeNat K) := by
+    simp only [sumRaw, hmap, Cslib.Complexity.Karp.encodeSS, List.flatMap_append,
+      List.flatMap_cons, List.flatMap_nil, List.append_nil,
+      Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
+  have hpick : pick (ls ++ [decodeNat slack]) (ones (Cslib.Complexity.Karp.encodeSS
+      (ls ++ [decodeNat slack]) (decodeNat K))) = ls ++ [decodeNat slack] := by
+    refine pick_all _ _ ?_ fun b hb => ?_
+    · rw [ones_eq, List.length_map]
+      simp only [Cslib.Complexity.Karp.encodeSS, List.length_append]
+      have := length_flatMap_ge (ls ++ [decodeNat slack])
+      simp only [List.length_append] at this
+      omega
+    · rw [ones_eq] at hb
+      obtain ⟨_, -, rfl⟩ := List.mem_map.mp hb
+      rfl
+  rw [sumOkRaw, hraw]
+  have := Cslib.Complexity.Karp.SSVerify.ssCheck_encode (ls ++ [decodeNat slack]) (decodeNat K)
+    (ones (Cslib.Complexity.Karp.encodeSS (ls ++ [decodeNat slack]) (decodeNat K)))
+  rw [hpick, List.sum_append, List.sum_singleton] at this
+  rw [Bool.eq_iff_iff, this, decide_eq_true_iff]
 
 end MetaMathlibExt.Complexity.NPComplete.KChinesePostman
