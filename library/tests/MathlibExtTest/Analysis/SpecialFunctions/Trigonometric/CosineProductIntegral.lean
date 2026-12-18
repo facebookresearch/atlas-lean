@@ -23,15 +23,25 @@ namespace MathlibExtTest.Analysis.SpecialFunctions.Trigonometric.CosineProductIn
 
 open Real MetaMathlibExt
 
-/-- The constant `cos (0 θ) = 1` integrates to the length of the period. -/
+/-- The constant `cos (0 θ) = 1` integrates to the length of the period: for the one-entry list
+`[0]`, both sets of positions balance. -/
 example : ∫ θ in (0 : ℝ)..2 * π, cos (((0 : ℤ) : ℝ) * θ) = 2 * π := by
-  rw [integral_cos_intCast_mul]
+  have h := integral_prod_map_cos_intCast_mul [0]
+  rw [show ([0] : List ℤ).sublists.countP (fun s => 2 * s.sum = ([0] : List ℤ).sum) = 2 by
+    decide] at h
+  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
+  rw [h]
   norm_num
 
-/-- A nonzero frequency, negative included, integrates to `0` over a full period. -/
+/-- A nonzero frequency, negative included, integrates to `0` over a full period: for the
+one-entry list `[-3]`, no set of positions balances. -/
 example : ∫ θ in (0 : ℝ)..2 * π, cos (((-3 : ℤ) : ℝ) * θ) = 0 := by
-  rw [integral_cos_intCast_mul]
-  norm_num
+  have h := integral_prod_map_cos_intCast_mul [-3]
+  rw [show ([-3] : List ℤ).sublists.countP (fun s => 2 * s.sum = ([-3] : List ℤ).sum) = 0 by
+    decide] at h
+  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one] at h
+  rw [h]
+  simp
 
 /-- With a repeated entry, both positions count: `cos x · cos x = (1 + cos (2x)) / 2`. -/
 example (x : ℝ) : ([x, x].map cos).prod = (1 + cos (2 * x)) / 2 := by

@@ -20,8 +20,8 @@ For real numbers $x_1, \dots, x_n$, the product $\cos x_1 \cdots \cos x_n$ is th
 the $2^n$ sets $S \subseteq \{1, \dots, n\}$, of
 $\cos(\sum_{j \in S} x_j - \sum_{j \notin S} x_j)$ (`prod_map_cos_eq_sum_sublists`), by induction
 on $n$ from $2 \cos x \cos y = \cos(x - y) + \cos(x + y)$. Over a full period, $\cos(k\theta)$
-integrates to $2\pi$ for the integer $k = 0$ and to $0$ for every other integer $k$
-(`integral_cos_intCast_mul`). So for integers $a_1, \dots, a_n$, the integral of
+integrates to $2\pi$ for the integer $k = 0$ and to $0$ for every other integer $k$. So for
+integers $a_1, \dots, a_n$, the integral of
 $\prod_j \cos(a_j\theta)$ over $[0, 2\pi]$ is $2\pi \cdot 2^{-n}$ times the number of sets $S$
 with $\sum_{j \in S} a_j = \sum_{j \notin S} a_j$ (`integral_prod_map_cos_intCast_mul`), and it is
 nonzero exactly when such a set exists (`integral_prod_map_cos_intCast_mul_ne_zero_iff`).
@@ -37,11 +37,10 @@ namespace MetaMathlibExt
 
 open Real
 
-/-- **Integral of $\cos(k\theta)$ over a full period.** For every integer $k$, the integral
-$\int_0^{2\pi} \cos(k\theta)\,d\theta$ equals $2\pi$ if $k = 0$ and $0$ otherwise.
-
-Source: derived here. -/
-theorem integral_cos_intCast_mul (k : ℤ) :
+-- The integral of `cos (k θ)` over a full period: `2π` for `k = 0` and `0` for every other
+-- integer `k`. It is a case of `CableTimeDependent.integral_cosMode_mul_cosMode` in `Domains`,
+-- which `MathlibExt` cannot import.
+private theorem integral_cos_intCast_mul (k : ℤ) :
     ∫ θ in (0 : ℝ)..2 * π, cos ((k : ℝ) * θ) = if k = 0 then 2 * π else 0 := by
   split_ifs with hk
   · simp [hk]
