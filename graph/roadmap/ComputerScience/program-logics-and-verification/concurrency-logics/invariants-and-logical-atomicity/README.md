@@ -15,5 +15,6 @@ World satisfaction, the fancy update modality, invariant access, weakest precond
 - [Masked view shifts in Iris 1.0](iris-1-masked-view-shifts.md)
 - [Masked Hoare triples in Iris 1.0](iris-1-masked-hoare-triples.md)
 - [Timelessness in Iris 1.0](iris-1-timelessness.md)
-- [Logically atomic triples](logically-atomic-triples.md)
+- [Atomic shifts in Iris 1.0](iris-1-atomic-shifts.md)
+- [Logically atomic triples in Iris 1.0](iris-1-logically-atomic-triples.md)
 - [Invariants around logically atomic triples](invariants-around-logically-atomic-triples.md)
