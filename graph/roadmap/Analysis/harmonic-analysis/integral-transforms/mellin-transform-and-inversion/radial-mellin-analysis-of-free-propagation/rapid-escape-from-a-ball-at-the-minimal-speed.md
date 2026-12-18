@@ -17,12 +17,16 @@ Both norms are operator norms; the dilation projection acts first on the input.
 
 ## Proof depends on
 
+
 - [Mellin diagonalization of the dilation generator](mellin-diagonalization-of-the-dilation-generator.md)
 - [Non-stationary phase estimate](../../../../distributions/oscillatory-integrals-and-kernels/non-stationary-phase-estimate.md): apply integration by parts where the radial phase gradient cannot vanish; uniform control of the normalized phase is needed for a uniform operator estimate.
+- [Fourier reflection of the dilation spectrum](fourier-reflection-of-dilations.md)
+- [Uniform radial phase-derivative bound for Perry’s estimate](uniform-radial-phase-derivative.md)
+- [Mellin half-line norm of the energy-localized free kernel](mellin-half-line-kernel-norm.md)
 
 ## Expansion
 
-Attach the Fourier reflection (12.20) and the uniform radial phase-derivative estimate for (12.28), including integration over the Mellin half-line and expanding spatial ball, §12.2, pp. 286–288. The nonstationary-phase step is invoked in that proof; its scalar verification is posed as an exercise in Problem 12.1, p. 288.
+Justify the uniform nonstationary-phase step invoked after (12.28) in §12.2, p. 288: control the higher radial derivatives of the phase after division by $1+t+|\lambda|$, and handle bounded $t$ without losing decay as $\lambda\to-\infty$. Problem 12.1 on p. 288 poses the scalar integration-by-parts argument as an exercise. Square the uniform pointwise bound and integrate it over the Mellin half-line and sphere using the projected-norm identity. Then integrate over the spatial ball $|x|<2at$, accounting for its volume growth, to obtain the operator-norm decay. The sign of the angular term can be reversed by $\omega\mapsto-\omega$ in the spherical integral.
 
 ## Sources
 
