@@ -6,3 +6,4 @@
 - [Principal symbols of Hasse–Schmidt integrals](principal-symbols-of-hasse-schmidt-integrals/README.md)
 - [Locally nilpotent derivations and slices](locally-nilpotent-derivations-and-slices/README.md)
 - [Polynomial base change for integrable derivations](polynomial-base-change-for-integrable-derivations.md)
+- [Brackets of integrable derivations](brackets-of-integrable-derivations/README.md)
