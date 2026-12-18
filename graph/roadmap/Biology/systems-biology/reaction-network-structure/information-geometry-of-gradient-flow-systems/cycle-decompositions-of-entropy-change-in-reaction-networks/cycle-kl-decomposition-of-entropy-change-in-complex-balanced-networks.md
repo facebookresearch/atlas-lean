@@ -34,17 +34,11 @@ shift is nonnegative. Under detailed balance the two rates are equal and opposit
 
 The source's claims beyond the statement above.
 
-> The total time derivatives are decomposed into terms over finitely many cycles, each independently having the same sign, a stronger decomposition than can be obtained from the convexity proofs for increase of relative entropy [76] for general CRNs.
+Smith, Entropy 22 (2020) 1137, Section 5.1.1, after Eq. (55), p. 33: the total time derivatives split into terms, one per cycle, over a finite set of cycles, each of one sign on its own, which goes further than what convexity arguments that relative entropy increases [76] yield for general CRNs.
 
-— Smith, Entropy 22 (2020) 1137, Section 5.1.1, after Eq. (55), p. 33.
+Smith, Entropy 22 (2020) 1137, Section 5.1.2, Eqs. (58)–(59), p. 35: even for complex-balanced CRNs, time-reversal symmetry usually does not hold exactly; the vorticity, defined from the matrices (58) by taking their antisymmetric part, measures how far the CRN is from time-symmetric, and at the fixed point, where $\theta = 0$, it is $YAY^{\mathsf T}$'s antisymmetric part.
 
-> Already for complex-balanced CRNs, exact time reversal is generally broken. […] A measure of the time-asymmetry of the CRN is the vorticity, defined as the antisymmetric part of the matrices (58). […] At the fixed point where $\theta = 0$, the vorticity is the antisymmetric part of the matrix $YAY^{\mathsf T}$.
-
-— Smith, Entropy 22 (2020) 1137, Section 5.1.2, Eqs. (58)–(59), p. 35.
-
-> However, because net current still equals zero for every species, a basis for the currents at any fixed point still exists in balanced hyperflows. If the elements of $Y$ are all integer values (as they are for chemistry or for biological population processes), the basis elements are balanced integer hyperflows [77]. […] Integer hyperflows cannot be used to express $\dot{\underline S}_{\mathrm{eff}}$ as sums of KL divergences with uniform sign, in keeping with the variety of complications that arise for $\dot{\underline S}_{\mathrm{eff}}$ in non-complex-balanced CRNs.
-
-— Smith, Entropy 22 (2020) 1137, Section 5.1.3, p. 35.
+Smith, Entropy 22 (2020) 1137, Section 5.1.3, p. 35: since the net current is still zero for each species, at every fixed point there is still a basis of the currents made of balanced hyperflows, and when every entry of $Y$ is an integer (as for chemistry, or for population processes in biology) the basis consists of balanced integer hyperflows [77]; integer hyperflows, however, do not allow writing $\dot{\underline S}_{\mathrm{eff}}$ as a sum of KL divergences all of one sign, consistent with the many complications that $\dot{\underline S}_{\mathrm{eff}}$ meets in CRNs that are not complex-balanced.
 
 ## Expansion
 
