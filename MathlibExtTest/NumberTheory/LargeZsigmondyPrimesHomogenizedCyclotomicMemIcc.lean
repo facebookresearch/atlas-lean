@@ -41,4 +41,16 @@ example {a b n : ℕ} (hb : 0 < b) (hba : b < a) (hn : 0 < n) :
   have hdiff : (0 : ℤ) < (a : ℤ) - b := sub_pos.mpr (by exact_mod_cast hba)
   exact (pow_pos hdiff _).trans_le (homogenizedCyclotomic_mem_Icc hb hba hn).1
 
+example : homogenizedCyclotomic 0 5 2 = 1 := by
+  have h := homogenizedCyclotomic_mem_Icc_of_le (a := 5) (b := 2) (n := 0) (by decide)
+  exact le_antisymm (by simpa using h.2) (by simpa using h.1)
+
+example : homogenizedCyclotomic 2 5 0 = 5 := by
+  have h := homogenizedCyclotomic_mem_Icc_of_le (a := 5) (b := 0) (n := 2) (by decide)
+  exact le_antisymm (by simpa using h.2) (by simpa using h.1)
+
+example : (0 : ℤ) ≤ homogenizedCyclotomic 2 3 3 ∧
+    homogenizedCyclotomic 2 3 3 ≤ 6 := by
+  simpa using homogenizedCyclotomic_mem_Icc_of_le (a := 3) (b := 3) (n := 2) le_rfl
+
 end MathlibExtTest.NumberTheory.LargeZsigmondyPrimesHomogenizedCyclotomicMemIcc
