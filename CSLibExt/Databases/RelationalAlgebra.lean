@@ -46,6 +46,9 @@ The standard algebraic equivalences used by query optimizers:
 * `Expr.select_comm`, `Expr.select_union`, `Expr.select_diff`, `Expr.project_union`,
   `Expr.select_project`, `Expr.select_join_right`: commutation and distribution laws as query
   rewrites.
+* `project_join_left`, `project_join_right`, `Expr.project_join_left`,
+  `Expr.project_join_right` (**projection pushdown**): before a projection of a join, an operand
+  can be projected onto any set of attributes that keeps its projected and its join attributes.
 
 `Expr` is the syntax of relational algebra queries over named base relations, with its
 evaluation `Expr.eval` on a database and its schema inference `Expr.schema`; `Expr.eval_isOver`
@@ -521,6 +524,59 @@ onto $T$ of $r$ and of $s$: $\pi_T(r \cup s) = \pi_T(r) \cup \pi_T(s)$. -/
 theorem project_union (T : Finset A) (r s : Finset (Tuple A D)) :
     project T (r ∪ s) = project T r ∪ project T s := Finset.image_union _ _
 
+/-- **Projection pushdown into the left operand of a join.** Assume the set of attributes is finite.
+Let $r$ be a relation over a schema $S$ and $s$ a relation over a schema $S'$, that is, finite sets
+of tuples each defined exactly on the attributes of $S$, respectively of $S'$. Let $T$ and $K$ be
+finite sets of attributes such that $K$ contains every attribute of $T$ that lies in $S$ and every
+attribute common to $S$ and $S'$. Then $\pi_T(r \bowtie s) = \pi_T(\pi_K(r) \bowtie s)$, where
+$\pi_T$ is projection onto $T$ and $\bowtie$ is the natural join. Compare Abiteboul, Hull and Vianu,
+*Foundations of Databases*, Section 6.1, Figure 6.2, stated there for the SPC algebra; the
+statement for this algebra is derived here. -/
+theorem project_join_left {S S' K : Finset A} {r s : Finset (Tuple A D)} (hr : IsOver S r)
+    (hs : IsOver S' s) (T : Finset A) (hTK : T ∩ S ⊆ K) (hK : S ∩ S' ⊆ K) :
+    project T (join r s) = project T (join (project K r) s) := by
+  have hmerge : ∀ u ∈ r, ∀ v : Tuple A D,
+      (merge (u.restrict K) v).restrict T = (merge u v).restrict T := by
+    intro u hu v
+    funext a
+    by_cases ha : a ∈ T
+    · by_cases haK : a ∈ K
+      · simp [merge, ha, haK]
+      · have haS : a ∉ S := fun h => haK (hTK (Finset.mem_inter.mpr ⟨ha, h⟩))
+        simp [merge, ha, haK, (hr u hu).eq_none haS]
+    · simp [ha]
+  ext t
+  simp only [project, Finset.mem_image, mem_join]
+  constructor
+  · rintro ⟨_, ⟨u, hu, v, hv, huv, rfl⟩, rfl⟩
+    refine ⟨merge (u.restrict K) v, ⟨u.restrict K, ⟨u, hu, rfl⟩, v, hv, fun a => ?_, rfl⟩,
+      hmerge u hu v⟩
+    by_cases haK : a ∈ K
+    · simpa [haK] using huv a
+    · simp [haK]
+  · rintro ⟨_, ⟨_, ⟨u, hu, rfl⟩, v, hv, huv, rfl⟩, rfl⟩
+    refine ⟨merge u v, ⟨u, hu, v, hv, fun a => ?_, rfl⟩, (hmerge u hu v).symm⟩
+    by_cases haK : a ∈ K
+    · simpa [haK] using huv a
+    · by_cases haS : a ∈ S
+      · have haS' : a ∉ S' := fun h => haK (hK (Finset.mem_inter.mpr ⟨haS, h⟩))
+        exact Or.inr (Or.inl ((hs v hv).eq_none haS'))
+      · exact Or.inl ((hr u hu).eq_none haS)
+
+/-- **Projection pushdown into the right operand of a join.** Assume the set of attributes is
+finite. Let $r$ be a relation over a schema $S$ and $s$ a relation over a schema $S'$, that is,
+finite sets of tuples each defined exactly on the attributes of $S$, respectively of $S'$. Let $T$
+and $K$ be finite sets of attributes such that $K$ contains every attribute of $T$ that lies in $S'$
+and every attribute common to $S$ and $S'$. Then $\pi_T(r \bowtie s) = \pi_T(r \bowtie \pi_K(s))$,
+where $\pi_T$ is projection onto $T$ and $\bowtie$ is the natural join. Compare Abiteboul, Hull and
+Vianu, *Foundations of Databases*, Section 6.1, Figure 6.2, stated there for the SPC algebra; the
+statement for this algebra is derived here. -/
+theorem project_join_right {S S' K : Finset A} {r s : Finset (Tuple A D)} (hr : IsOver S r)
+    (hs : IsOver S' s) (T : Finset A) (hTK : T ∩ S' ⊆ K) (hK : S ∩ S' ⊆ K) :
+    project T (join r s) = project T (join r (project K s)) := by
+  rw [join_comm r s, project_join_left hs hr T hTK (by rw [Finset.inter_comm]; exact hK),
+    join_comm]
+
 /-! ### Queries -/
 
 /-- **Relational algebra queries.** The relational algebra queries over base relations named
@@ -786,6 +842,50 @@ theorem select_join_right {sch : N → Finset A} {e e' : Expr N A D} {S S' : Fin
     by simp [schema, he, he', hc], ?_⟩
   intro db hdb
   exact Databases.select_join_right _ _ (eval_isOver hdb e' he') hc
+
+/-- **Projection pushdown into the left operand of a join, as a query rewrite.** Fix a database
+schema $\mathrm{sch}$ assigning a finite set of attributes to each base relation name. The attribute
+type is finite. Let $e$ and $e'$ be well-formed queries with schemas $S$ and $S'$, let
+$T \subseteq S \cup S'$, and let $K \subseteq S$ contain every attribute of $T$ that lies in $S$ and
+every attribute common to $S$ and $S'$. Then the query $\pi_T(e \bowtie e')$ is equivalent to the
+query $\pi_T(\pi_K(e) \bowtie e')$: both are well-formed with the same schema, and they have equal
+values on every database conforming to $\mathrm{sch}$. Compare Abiteboul, Hull and Vianu,
+*Foundations of Databases*, Section 6.1, Figure 6.2, stated there for the SPC algebra; the
+statement for this algebra is derived here. -/
+theorem project_join_left {sch : N → Finset A} {e e' : Expr N A D} {S S' T K : Finset A}
+    (he : e.schema sch = some S) (he' : e'.schema sch = some S') (hT : T ⊆ S ∪ S')
+    (hKS : K ⊆ S) (hTK : T ∩ S ⊆ K) (hK : S ∩ S' ⊆ K) :
+    Equiv sch (project T (join e e')) (project T (join (project K e) e')) := by
+  have hT' : T ⊆ K ∪ S' := by
+    intro a ha
+    by_cases haS : a ∈ S
+    · exact Finset.mem_union_left _ (hTK (Finset.mem_inter.mpr ⟨ha, haS⟩))
+    · exact Finset.mem_union_right _ ((Finset.mem_union.mp (hT ha)).resolve_left haS)
+  refine ⟨T, by simp [schema, he, he', hT], by simp [schema, he, he', hKS, hT'], ?_⟩
+  intro db hdb
+  exact Databases.project_join_left (eval_isOver hdb e he) (eval_isOver hdb e' he') T hTK hK
+
+/-- **Projection pushdown into the right operand of a join, as a query rewrite.** Fix a database
+schema $\mathrm{sch}$ assigning a finite set of attributes to each base relation name. The attribute
+type is finite. Let $e$ and $e'$ be well-formed queries with schemas $S$ and $S'$, let
+$T \subseteq S \cup S'$, and let $K \subseteq S'$ contain every attribute of $T$ that lies in $S'$
+and every attribute common to $S$ and $S'$. Then the query $\pi_T(e \bowtie e')$ is equivalent to
+the query $\pi_T(e \bowtie \pi_K(e'))$: both are well-formed with the same schema, and they have
+equal values on every database conforming to $\mathrm{sch}$. Compare Abiteboul, Hull and Vianu,
+*Foundations of Databases*, Section 6.1, Figure 6.2, stated there for the SPC algebra; the
+statement for this algebra is derived here. -/
+theorem project_join_right {sch : N → Finset A} {e e' : Expr N A D} {S S' T K : Finset A}
+    (he : e.schema sch = some S) (he' : e'.schema sch = some S') (hT : T ⊆ S ∪ S')
+    (hKS' : K ⊆ S') (hTK : T ∩ S' ⊆ K) (hK : S ∩ S' ⊆ K) :
+    Equiv sch (project T (join e e')) (project T (join e (project K e'))) := by
+  have hT' : T ⊆ S ∪ K := by
+    intro a ha
+    by_cases haS' : a ∈ S'
+    · exact Finset.mem_union_right _ (hTK (Finset.mem_inter.mpr ⟨ha, haS'⟩))
+    · exact Finset.mem_union_left _ ((Finset.mem_union.mp (hT ha)).resolve_right haS')
+  refine ⟨T, by simp [schema, he, he', hT], by simp [schema, he, he', hKS', hT'], ?_⟩
+  intro db hdb
+  exact Databases.project_join_right (eval_isOver hdb e he) (eval_isOver hdb e' he') T hTK hK
 
 end Expr
 
