@@ -10,6 +10,8 @@ This is equality of the two ranges as sets, not only of their closures. Neither 
 
 - [Densely defined Hilbert operators and their adjoints](../../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): domains are part of the operators; the range consists of values on that domain.
 - [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): separability refers to the Hilbert norm topology.
+- [Polar decomposition of a closed densely defined operator](../../spectral-theory/polar-decomposition-of-closed-operators.md): defines the modulus $|T|=(T^*T)^{1/2}$, applied to $T=A^*$.
+- [Closedness of the adjoint, and the closure as the double adjoint](../../symmetric-and-closed-unbounded-operators/adjoint-is-closed-and-closure-is-double-adjoint.md): $A^{**}=A$, so $(A^*)^*A^*=AA^*$.
 
 ## Proof depends on
 
