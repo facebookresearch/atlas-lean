@@ -9,12 +9,13 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.GameTheory.Matching.ResponsiveRuralHospitals
+public import MathlibExt.GameTheory.Matching.StableMatchingDistribLattice
 public import MathlibExt.GameTheory.Matching.TwoSidedMatching
 public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 public import Mathlib.Basic.Real.Basic
+public import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.EquivFin
-import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Pi
 
 /-!
@@ -100,7 +101,7 @@ the pairs $(s, x)$ with $x$ on $s$'s list: $x = \varnothing$, or $x$ is a school
 
 Source: introduced here, for the preference lists and the set of feasible pairs of [F. Bobbio, M.
 Carvalho, A. Lodi, I. Rios and A. Torrico, *Capacity planning in stable matching* (§3.1,
-p. 8)][bobbio2024capacity]. -/
+p. 8)][bobbio2024capacity], where the sets of students and schools are finite. -/
 def feasiblePairs : Set (S × Option C) :=
   {p | ∀ c ∈ p.2, Acceptable (Γ.pref p.1) c}
 
@@ -148,6 +149,23 @@ theorem rank_eq_one_iff [Fintype C] {s : S} {c : C} :
   classical
   simp [rank, Finset.filter_eq_empty_iff]
 
+-- For a school on the student's list, the rank is one more than main's `prefRank` of the school
+-- in the student's preference over the schools and being unassigned. For a school off the list,
+-- `prefRank` also counts being unassigned, which the student prefers to it.
+theorem rank_eq_prefRank_add_one [Fintype C] {s : S} {c : C} [DecidableRel (Γ.pref s).lt]
+    (hc : Acceptable (Γ.pref s) c) :
+    Γ.rank s c = StableMatchingDistribLattice.prefRank (Γ.pref s) (some c) + 1 := by
+  classical
+  unfold rank StableMatchingDistribLattice.prefRank
+  congr 1
+  have hnone : ¬ (Γ.pref s).lt none (some c) := fun h ↦ (Γ.pref s).irrefl _ ((Γ.pref s).trans h hc)
+  rw [← Finset.card_map ⟨some, Option.some_injective C⟩]
+  congr 1
+  ext x
+  cases x with
+  | none => simp [hnone]
+  | some d => simp
+
 /-- **Matching of a school-choice instance.** In a school-choice instance with a finite set $S$ of
 students, schools $C$, a strict preference $\succ_s$ of each student $s$ over
 $C \cup \{\varnothing\}$, where $\varnothing$ is being unassigned, and capacities $q_c$, an
@@ -156,7 +174,8 @@ $q_c$ students assigned to each school $c$ is a matching if it assigns each stud
 of $s$'s list: $\mu(s) = \varnothing$ or $\mu(s) \succ_s \varnothing$.
 
 Source: introduced here, for the matchings of [F. Bobbio, M. Carvalho, A. Lodi, I. Rios and A.
-Torrico, *Capacity planning in stable matching* (§3.1, p. 8)][bobbio2024capacity]. -/
+Torrico, *Capacity planning in stable matching* (§3.1, p. 8)][bobbio2024capacity], where the sets of
+students and schools are finite. -/
 def IsMatching [Fintype S] (μ : Assignment S C Γ.capacity) : Prop :=
   ∀ s, (s, μ.assign s) ∈ Γ.feasiblePairs
 
@@ -172,7 +191,8 @@ $s$'s list, and no student and school block it; a school that blocks a matching 
 then on the student's list.
 
 Source: introduced here, for the stable matchings of [F. Bobbio, M. Carvalho, A. Lodi, I. Rios and
-A. Torrico, *Capacity planning in stable matching* (§3.1, pp. 8–9)][bobbio2024capacity]. -/
+A. Torrico, *Capacity planning in stable matching* (§3.1, pp. 8–9)][bobbio2024capacity], where the
+sets of students and schools are finite and each school ranks only the students who apply to it. -/
 def IsStableMatching [Fintype S] (μ : Assignment S C Γ.capacity) : Prop :=
   Γ.IsMatching μ ∧ ∀ s c, ¬ Blocks Γ.pref (fun c => withSingleLast (Γ.priority c)) μ s c
 
@@ -201,7 +221,8 @@ additional seats at each school $c$, the expanded instance is
 $\Gamma_t = \langle S, C, \succ, q + t\rangle$, with capacity $q_c + t_c$ at each school $c$.
 
 Source: introduced here, for the expanded instances of [F. Bobbio, M. Carvalho, A. Lodi, I. Rios and
-A. Torrico, *Capacity planning in stable matching* (§3.2, p. 9)][bobbio2024capacity]. -/
+A. Torrico, *Capacity planning in stable matching* (§3.2, p. 9)][bobbio2024capacity], where the sets
+of students and schools are finite and each school ranks only the students who apply to it. -/
 def expand (t : C → ℕ) : SchoolChoice S C where
   pref := Γ.pref
   priority := Γ.priority
@@ -232,7 +253,8 @@ leaving $s$ unassigned. The total rank of an assignment $\mu$ of each student $s
 $\mu(s)$ of $C \cup \{\varnothing\}$ is $\sum_{s \in S} r_{s,\mu(s)}$.
 
 Source: introduced here, for the objective of Problem 1 of [F. Bobbio, M. Carvalho, A. Lodi, I. Rios
-and A. Torrico, *Capacity planning in stable matching* (§3.2, p. 9)][bobbio2024capacity]. -/
+and A. Torrico, *Capacity planning in stable matching* (§3.2, p. 9)][bobbio2024capacity], which is
+taken there over the stable matchings of the expanded instances only. -/
 noncomputable def cost [Fintype S] [Fintype C] (penalty : S → ℝ) (μ : S → Option C) : ℝ :=
   ∑ s, (μ s).elim (penalty s) fun c => (Γ.rank s c : ℝ)
 
@@ -247,7 +269,8 @@ $c$ have $c \succ_s \mu(s)$ and either fewer than $q_c + t_c$ students at $c$ or
 some student $s'$ assigned to $c$.
 
 Source: introduced here, for the constraints of Problem 1 of [F. Bobbio, M. Carvalho, A. Lodi, I.
-Rios and A. Torrico, *Capacity planning in stable matching* (§3.2, p. 9)][bobbio2024capacity]. -/
+Rios and A. Torrico, *Capacity planning in stable matching* (§3.2, p. 9)][bobbio2024capacity], where
+each school ranks only the students who apply to it. -/
 def IsFeasibleExpansion [Fintype S] [Fintype C] (B : ℕ) (t : C → ℕ)
     (μ : Assignment S C (Γ.expand t).capacity) : Prop :=
   ∑ c, t c ≤ B ∧ (Γ.expand t).IsStableMatching μ
@@ -263,7 +286,8 @@ $\Gamma_t = \langle S, C, \succ, q + t\rangle$. A pair $(t, \mu)$ is an optimal 
 such a feasible pair and its total rank is at most that of every feasible pair.
 
 Source: introduced here, for Problem 1 of [F. Bobbio, M. Carvalho, A. Lodi, I. Rios and A. Torrico,
-*Capacity planning in stable matching* (§3.2, p. 9)][bobbio2024capacity]. -/
+*Capacity planning in stable matching* (§3.2, p. 9)][bobbio2024capacity], where each school ranks
+only the students who apply to it. -/
 def IsOptimalExpansion [Fintype S] [Fintype C] (B : ℕ) (penalty : S → ℝ) (t : C → ℕ)
     (μ : Assignment S C (Γ.expand t).capacity) : Prop :=
   Γ.IsFeasibleExpansion B t μ ∧ ∀ (t' : C → ℕ) (μ' : Assignment S C (Γ.expand t').capacity),
