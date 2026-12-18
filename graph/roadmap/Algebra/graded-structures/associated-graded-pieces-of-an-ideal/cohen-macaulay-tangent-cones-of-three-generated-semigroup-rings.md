@@ -24,6 +24,8 @@ $$
 
 ## Depends on
 
+- [Field](../../rings-and-fields/field.md) gives the coefficient field $K$.
+- [Numerical semigroup](../../../NumberTheory/not-yet-classified/basic/is-numerical-semigroup.md) gives the notion used for $G$; the condition $\gcd(n_1,n_2,n_3)=1$ makes $G$ one, since its complement in $\mathbb Z_{\ge0}$ is then finite.
 - [Numerical Semigroup Multiplicity](../../../NumberTheory/not-yet-classified/basic/numerical-semigroup-multiplicity.md) gives the least positive exponent, $n_1$ in this case.
 - [Reduction of an ideal](../../../RingTheory/integral-extensions/integral-closure-and-reductions-of-ideals/reduction.md) gives the equality of ideal powers used in $r_Q(\mathfrak m)$; $s_Q(\mathfrak m)$ instead uses inclusion in $Q$ itself.
 - [Adic Associated Graded](../../../RingTheory/not-yet-classified/adic-associated-graded/adic-associated-graded.md) gives the graded ring, and [Cohen–Macaulay local ring](../../../RingTheory/local-rings/depth-and-regular-sequences/cohen-macaulay-local-ring.md) gives the depth criterion at its homogeneous maximal ideal.
