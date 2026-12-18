@@ -17,6 +17,7 @@ Conference on Computational Complexity_, 2010,
 -/
 module
 
+public import CSLibExt.Complexity.KeyTheorems.UniqueGames
 public import MathlibExt.Computability.Complexity
 public import MathlibExt.Computability.BinaryNatEncoding
 
@@ -33,8 +34,9 @@ open MetaMathlibExt.ComplexityTheory
 
 For every `ε, δ > 0` there is a label-set size `n = n(ε, δ)` such that it is
 `NP`-hard to tell unique games whose optimum is at least `1 - ε` apart from
-those whose optimum is at most `δ`. The game, its satisfaction predicate and
-its optimum are `IsUniqueGame`, `ugEdgeSat` / `ugSatCount` and `ugOpt` below;
+those whose optimum is at most `δ`. The game is `IsUniqueGame`, from
+`CSLibExt.Complexity.KeyTheorems.UniqueGames`; its satisfaction predicate and
+its optimum are `ugEdgeSat` / `ugSatCount` and `ugOpt` below;
 the conjecture itself is the proposition `uniqueGamesConjecture`, which is open,
 so it is stated as a definition rather than as a theorem.
 
@@ -43,17 +45,6 @@ random-labelling bound, the necessary `n ≥ 1 / δ`, and the regular undirected
 form) are context for the statement, not part of it: the formal conjecture
 uses the general directed form of Definition 2.4.
 -/
-
-/-- **Unique games.** A unique game with `n` labels on `V` vertices is a list of
-edges, each an ordered pair `(u, v)` of endpoint indices (the graph is
-directed) together with a permutation list `p` of length `n` whose entries are
-below `n`: `p` lists the images `π_e(0), …, π_e(n - 1)` of the bijection
-`π_e : [n] → [n]` on that edge, so being a permutation list (length `n`,
-pairwise distinct entries below `n`) says exactly that `π_e` is a bijection.
-The label set `[n]` is `Fin n`. -/
-def IsUniqueGame (n V : ℕ) (E : List (ℕ × ℕ × List ℕ)) : Prop :=
-  ∀ e ∈ E, e.1 < V ∧ e.2.1 < V ∧ e.2.2.length = n ∧
-    (∀ a ∈ e.2.2, a < n) ∧ e.2.2.Nodup
 
 /-- **Satisfaction of one unique-game edge.** For a labelling `L : Fin V → Fin n`,
 an edge `(u, v, p)` with in-range endpoints and an `n`-element permutation
