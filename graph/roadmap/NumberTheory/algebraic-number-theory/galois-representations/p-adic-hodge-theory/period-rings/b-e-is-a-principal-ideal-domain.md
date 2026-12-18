@@ -19,6 +19,10 @@ so that $\deg_\infty(x) = -v_{\mathrm{dR}}(x)$ for the valuation $v_{\mathrm{dR}
 - [Colmez's Fundamental Lemma](colmez-fundamental-lemma.md) with $h = 2$, $b_1 = t^d x$, $b_2 = t^d y$ in $B_2$, which gives $u_1, u_2 \in U$ with $t^d x\, u_1/t + t^d y\, u_2/t \in \operatorname{Fil}^1 B_{\mathrm{dR}}$, hence $\deg_\infty(x u_1/t + y u_2/t) < d$ with $u_1/t, u_2/t \in B_e$ of degree $\le 1$ (condition (iii) in the strengthened form); the source's proof leaves implicit the nonvanishing of $x u_1/t + y u_2/t$, or the alternative $y = xz$, that (iii) requires
 - the proof of Proposition 7.51 (the generator of a nonzero ideal is an element of minimal degree), which is elementary
 
+## Expansion
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by L. Fargues and J.-M. Fontaine, *Courbes et fibrés vectoriels en théorie de Hodge p-adique*, Astérisque 406 (2018) (locator to be checked).
+
 ## Sources
 
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26), archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>: §7.3.1, Remark 7.29 ((7.29), $\deg_\infty = -v_{\mathrm{dR}}$), p. 171; §7.4.4, Definition 7.50, Proposition 7.51 and proof, Definition 7.52, Theorem 7.53 and proof, pp. 190–191; Remark 7.54, p. 192.
