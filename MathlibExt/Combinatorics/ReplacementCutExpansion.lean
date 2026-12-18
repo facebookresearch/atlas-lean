@@ -33,7 +33,7 @@ variable {V K L : Type*}
 Given an undirected rotation on $V$ with labels $K$ and one on $K$ with labels $L$, the new
 vertices are pairs $(v,k)$. Each label in $L$ takes its cloud step with its cloud return label.
 One additional label follows the outer rotation on $(v,k)$ and returns with that same label.
-Thus the degree is $|L|+1$, not $2|L|$ as in the balanced replacement product.
+Thus the degree is $|L|+1$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.9, p. 125, gives the ordinary product by adjacency. Here the involution retains
@@ -232,7 +232,7 @@ theorem ordinaryReplacement_expands [Fintype V] [Fintype K] [Fintype L] [Nonempt
 /-- **A union of whole clouds preserves the outer cut count exactly.**
 For finite rotations $G,H$ with decidable vertex equality and any outer set $C$, the number of
 outgoing darts from $C\times K$ in the ordinary replacement is exactly the outgoing dart count
-of $C$ in $G$. No internal label crosses and each outer label occurs at exactly one cloud port.
+of $C$ in $G$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.9(4), p. 125, asks for the degree obstruction. The equality for every union of
@@ -253,9 +253,9 @@ theorem ordinaryReplacement_whole_clouds [Fintype V] [Fintype K] [Fintype L]
   rw [out_eq, out_eq, h₁, h₂] at h; exact_mod_cast h
 
 /-- **No half-cut parameter exceeds the one-outer-label fraction.**
-For finite labeled rotations with at least two outer vertices, positive outer degree $|K|$,
-and decidable vertex equality, a whole cloud has size $|K|$ and is an admissible half-cut.
-At most $|K|$ darts leave, so any normalized edge expansion parameter is at most $1/(|L|+1)$.
+For finite labeled rotations with at least two outer vertices, positive outer degree $|K|$ and
+decidable vertex equality, every normalized half-cut edge-expansion parameter of the ordinary
+replacement is at most $1/(|L|+1)$.
 This obstruction does not require either factor to expand or $L$ to be nonempty.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
