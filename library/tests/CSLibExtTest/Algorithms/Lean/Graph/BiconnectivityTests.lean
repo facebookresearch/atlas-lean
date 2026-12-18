@@ -20,6 +20,12 @@ public import Mathlib.Tactic.FinCases
   `(1, 2)` off the stack, then `(0, 1)`.
 * On the path `0 - 1 - 2`, with lists `0: [1]`, `1: [0, 2]` and `2: [1]`, it outputs the two
   components `{(1, 2)}` and `{(0, 1)}`, in this order.
+* On the graph with triangles `0 - 1 - 2 - 0` and `1 - 3 - 4 - 1`, the bridge `0 - 5`, the
+  separate edge `6 - 7` and the isolated vertex `8`, all lists in ascending order, it outputs
+  `{(1, 3), (3, 4), (4, 1)}`, then `{(0, 1), (1, 2), (2, 0)}`, then `{(0, 5)}` and `{(6, 7)}`.
+  The first component is closed at the tree arc `1 → 3` with `LOWPT(3) = NUMBER(1)`, leaving the
+  edges of the first triangle on the stack; the second is closed at `0 → 1`, the root, and
+  empties the stack before the outer loop starts the search from `6`.
 * On two vertices with no edge, the outer loop calls `BICONNECT` on each vertex and the output
   is empty, and so it is on the empty vertex type.
 * `State.closeComponent` stops popping at the first edge whose first vertex is numbered below
@@ -108,6 +114,78 @@ theorem path_isOutput : IsOutput pathGraph path [{(1, 2)}, {(0, 1)}] :=
                 .nil)))
           .nil))
       (.skip (by decide) (.skip (by decide) .nil)),
+    by decide⟩
+
+/-! ### Two blocks sharing a vertex, a bridge, a separate edge and an isolated vertex -/
+
+/-- The edges of `blocks`: the triangles `0 - 1 - 2 - 0` and `1 - 3 - 4 - 1`, the bridge `0 - 5`
+and the edge `6 - 7`; the vertex `8` is isolated. -/
+def blocksEdges : List (ℕ × ℕ) := [(0, 1), (0, 2), (1, 2), (1, 3), (1, 4), (3, 4), (0, 5), (6, 7)]
+
+/-- The graph on `Fin 9` with the edges `blocksEdges`. -/
+def blocksGraph : SimpleGraph (Fin 9) :=
+  SimpleGraph.fromRel fun v w => (v.val, w.val) ∈ blocksEdges
+
+/-- The adjacency lists of `blocksGraph`, each in ascending order: `0: [1, 2, 5]`,
+`1: [0, 2, 3, 4]`, `2: [0, 1]`, `3: [1, 4]`, `4: [1, 3]`, `5: [0]`, `6: [7]`, `7: [6]`, `8: []`. -/
+def blocks : DirectedAdjacency (Fin 9) where
+  vertices := [0, 1, 2, 3, 4, 5, 6, 7, 8]
+  vertices_nodup := by decide
+  vertices_complete := by intro v; fin_cases v <;> simp
+  adjacency v :=
+    ([[1, 2, 5], [0, 2, 3, 4], [0, 1], [1, 4], [1, 3], [0], [7], [6], []] :
+      List (List (Fin 9))).getD v.val []
+
+/-- These lists form an adjacency structure of `blocksGraph`. -/
+theorem blocks_isAdjacencyStructure : IsAdjacencyStructure blocksGraph blocks where
+  nodup := by intro v; fin_cases v <;> decide
+  edge_iff := by
+    intro v w
+    fin_cases v <;> fin_cases w <;> simp [DirectedAdjacency.Edge, blocks, blocksGraph, blocksEdges]
+
+/-- The algorithm outputs `{(1, 3), (3, 4), (4, 1)}`, `{(0, 1), (1, 2), (2, 0)}`, `{(0, 5)}` and
+`{(6, 7)}`, in this order. In `BICONNECT(2, 1)` and `BICONNECT(4, 3)` the entries `0` and `1`
+give the fronds `2 ⇢ 0` and `4 ⇢ 1`. Back in `BICONNECT(1, 0)` after the tree arc `1 → 3`,
+`LOWPT(3) = 2 = NUMBER(1)` closes the first component, which pops `(4, 1)` and `(3, 4)`, then
+`(1, 3)`, and leaves `(2, 0)`, `(1, 2)` and `(0, 1)` on the stack. Back in `BICONNECT(0, 0)`
+after `0 → 1`, the second component pops them all; after `0 → 5` the bridge is a component of its
+own. The outer loop then calls `BICONNECT(6, 0)`, which closes `{(6, 7)}`, and `BICONNECT(8, 0)`,
+which scans an empty list. -/
+theorem blocks_isOutput :
+    IsOutput blocksGraph blocks
+      [{(1, 3), (3, 4), (4, 1)}, {(0, 1), (1, 2), (2, 0)}, {(0, 5)}, {(6, 7)}] :=
+  ⟨blocks_isAdjacencyStructure, _,
+    .call (by decide)
+      (.intro
+        (.tree (by decide)
+          (.intro
+            (.skip (by decide) (by decide)
+              (.tree (by decide)
+                (.intro
+                  (.frond (by decide) (by decide) (by decide)
+                    (.skip (by decide) (by decide) .nil)))
+                (.tree (by decide)
+                  (.intro
+                    (.skip (by decide) (by decide)
+                      (.tree (by decide)
+                        (.intro
+                          (.frond (by decide) (by decide) (by decide)
+                            (.skip (by decide) (by decide) .nil)))
+                        .nil)))
+                  (.skip (by decide) (by decide) .nil)))))
+          (.skip (by decide) (by decide)
+            (.tree (by decide)
+              (.intro (.skip (by decide) (by decide) .nil))
+              .nil))))
+      (.skip (by decide) (.skip (by decide) (.skip (by decide) (.skip (by decide)
+        (.skip (by decide)
+          (.call (by decide)
+            (.intro
+              (.tree (by decide)
+                (.intro (.skip (by decide) (by decide) .nil))
+                .nil))
+            (.skip (by decide)
+              (.call (by decide) (.intro .nil) .nil)))))))),
     by decide⟩
 
 /-! ### Graphs with no edges -/

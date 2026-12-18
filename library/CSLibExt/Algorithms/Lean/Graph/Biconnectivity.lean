@@ -243,8 +243,16 @@ $\mathrm{LOWPT}(v) := \mathrm{NUMBER}(v)$, then takes the vertices $w$ of $A(v)$
 * otherwise it passes over $w$.
 
 The components in $C$ are listed in the order in which they are started; the source calls each
-of them a biconnected component (§3, pp. 151–153) (not read; unverified). The set $V$ may be
-empty, and $G$ may have no edges.
+of them a biconnected component (§3, pp. 151–153) (not read; unverified). In the source, the
+biconnected components of a graph are the subgraphs spanned by the classes of edges that lie on
+a common cycle, so that a bridge forms a component of its own and an isolated vertex lies in no
+component (§3, Lemma 3, p. 150) (not read; unverified). The set $V$ may be empty, and $G$ may
+have no edges.
+
+This definition specifies the output of a run of the algorithm. It states neither that the
+components output are the biconnected components of $G$ nor any bound on the running time, such
+as the source's linear time and space bound (§3, Theorem 7, p. 153, and its proof, p. 154)
+(not read; unverified).
 
 Source: [R. E. Tarjan, *Depth-first search and linear graph algorithms*, SIAM Journal on Computing
 1(2) (1972), 146–160 (§2, Definition 1, p. 147: adjacency structures; §3, the procedure
