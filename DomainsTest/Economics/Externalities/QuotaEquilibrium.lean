@@ -266,7 +266,8 @@ private theorem isQuotaEquilibrium_E : E.IsQuotaEquilibrium xbar ybar pbar := by
         norm_num [profit, E, xbar, ybar, pbar, endow, good, dotProduct, Fin.sum_univ_three,
           Fin.sum_univ_two, Fin.take, hv0] at hlt hv
         linarith
-  · refine ⟨hy j (Set.mem_univ _), fun w hw => ?_⟩
+  · rw [mem_supply]
+    refine ⟨hy j (Set.mem_univ _), fun w hw => ?_⟩
     fin_cases j
     · simp [E, Y] at hw
       simp [hw, ybar]
@@ -346,7 +347,8 @@ example :
       · rintro v ⟨⟨hv0, hv1, hv2⟩, -, hlt⟩ ⟨-, hv⟩
         norm_num [E, endow, good, dotProduct, Fin.sum_univ_three, Fin.sum_univ_two, hv0] at hlt hv
         linarith
-  · refine ⟨hy j (Set.mem_univ _), fun w hw => ?_⟩
+  · rw [mem_supply]
+    refine ⟨hy j (Set.mem_univ _), fun w hw => ?_⟩
     fin_cases j
     · simp [E, Y] at hw
       simp [hw]

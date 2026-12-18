@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Economics.Consumer.BudgetSet
+public import Domains.Economics.Producer.ProductionSet
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.Data.Fin.Tuple.Take
 public import Mathlib.Logic.Equiv.Prod
@@ -392,7 +393,12 @@ Source: introduced here, for the supply sets of
 (§3, p. 366)][anderson2025captrade], which are defined there for prices in the price set
 $\{p \in \mathbb{R}^\ell : \sum_i |p_i| = 1\}$. -/
 def supply (j : J) (p : Fin ℓ → ℝ) : Set (Fin ℓ → ℝ) :=
-  {z | z ∈ E.productionSet j ∧ ∀ w ∈ E.productionSet j, p ⬝ᵥ w ≤ p ⬝ᵥ z}
+  {z | MathlibExt.Economics.Producer.IsProfitMax (E.productionSet j) p z}
+
+-- Membership in a supply set is profit maximization over the production set.
+theorem mem_supply {j : J} {p z : Fin ℓ → ℝ} :
+    z ∈ E.supply j p ↔ MathlibExt.Economics.Producer.IsProfitMax (E.productionSet j) p z :=
+  Iff.rfl
 
 /-- **Quota budget set of an agent of a quota production economy.** In a quota production
 economy with $\ell$ commodities, the first $k$ of them regulated, in which agent $\omega$ has
@@ -535,7 +541,8 @@ theorem supply_eq_setOf_profit (j : J) (p : Fin ℓ → ℝ) :
     E.supply j p = {z | z ∈ E.productionSet j ∧ ∀ w ∈ E.productionSet j,
       E.profit j p w ≤ E.profit j p z} := by
   ext z
-  simp only [supply, profit, Set.mem_ofPred_eq, add_le_add_iff_right]
+  simp only [mem_supply, MathlibExt.Economics.Producer.IsProfitMax, profit, Set.mem_ofPred_eq,
+    add_le_add_iff_right]
 
 -- The compliance region of the associated unregulated economy: the first `k` commodities may be
 -- freely disposed, and every other commodity keeps its compliance set.
