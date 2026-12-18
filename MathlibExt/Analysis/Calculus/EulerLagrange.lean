@@ -130,7 +130,7 @@ private theorem hasDerivAt_action_perturbation {a b : ℝ} {L : ℝ → ℝ → 
     HasDerivAt (fun ε : ℝ => ∫ t in Ioo a b, L t (x t + ε * h t) (deriv x t + ε * deriv h t))
       (∫ t in Ioo a b, fderiv ℝ (fun p : ℝ × ℝ × ℝ => L p.1 p.2.1 p.2.2) (t, x t, deriv x t)
         (0, h t, deriv h t)) 0 := by
-  set L' : ℝ × ℝ × ℝ → ℝ := fun p => L p.1 p.2.1 p.2.2 with hL'
+  set L' : ℝ × ℝ × ℝ → ℝ := fun p => L p.1 p.2.1 p.2.2
   have hL'd : Differentiable ℝ L' := hL.differentiable one_ne_zero
   have hDL : Continuous (fderiv ℝ L') := hL.continuous_fderiv one_ne_zero
   have hdx : Continuous (deriv x) := hx.continuous_deriv le_rfl
@@ -260,9 +260,8 @@ public theorem euler_lagrange_equation
     have hzero : ∀ t ∉ Ioo a b, h t • f t = 0 := fun t ht => by
       rw [image_eq_zero_of_notMem_tsupport fun h' => ht (hhs h'), zero_smul]
     rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hzero, hIoo]
-    simp_rw [hf, smul_eq_mul, mul_sub]
-    rw [intervalIntegral.integral_sub hint1 (by simpa only [mul_comm] using hint3)]
-    simp_rw [mul_comm (h _) (deriv (lagrangianPartialV L x) _)]
+    simp_rw [hf, smul_eq_mul, mul_sub, mul_comm (h _) (deriv (lagrangianPartialV L x) _)]
+    rw [intervalIntegral.integral_sub hint1 hint3]
     linarith
   -- the fundamental lemma of the calculus of variations, and continuity of `f`
   have hae := isOpen_Ioo.ae_eq_zero_of_integral_contDiff_smul_eq_zero (μ := volume)
