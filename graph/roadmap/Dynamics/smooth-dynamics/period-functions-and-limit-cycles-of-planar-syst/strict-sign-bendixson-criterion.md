@@ -17,4 +17,4 @@ If $\partial f/\partial x+\partial g/\partial y$ is strictly positive at every p
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §8.4, system (8.2), p. 374; the everywhere-expanding or everywhere-contracting case stated in the paragraph immediately following Theorem 8.4.2, p. 376, with the multiplier fixed at one as in the theorem's second footnote.
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §8.4, system (8.2), p. 374; the everywhere-expanding or everywhere-contracting case stated in the paragraph immediately following Theorem 8.4.2, p. 376, with the multiplier fixed at one as in the theorem's second footnote. The theorem asks only that $R$ be a simply connected region; the page takes $R$ open.
