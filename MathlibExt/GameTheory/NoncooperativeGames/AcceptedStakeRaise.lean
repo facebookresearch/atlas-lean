@@ -26,14 +26,19 @@ authors' 13 December 2016 edition, Section 6.1, p. 115, compares actions from
 continuation payoffs. The stake and concession protocol are specified here. -/
 def last (x : ℝ) := max x (min 1 (2 * x))
 
-/-- **Transferring a redouble right raises the threshold for doubling now.** Before
-the public update the expected unit payoff is $m$. It moves to $m-d$ or $m+d$ with
-equal probability, with $1/4<d<1/2$ and $0≤m≤1-d$. Waiting keeps the final raise
-right. Compare two accepted opening doubles: one locks the bet, the other gives the
-opponent the final right at two units. With the lock, doubling is strictly better
-than waiting exactly above $(1-d)/3$; with the transfer it is strictly better only
-above $(1+d)/5$. At the thresholds there is a tie. On the open interval between
-them both offers would be strictly accepted, yet the preferred action reverses.
+/-- **Transferring a redouble right raises the threshold for doubling now.** Before the
+public update the owner's expected unit payoff is $m$. It moves to $m-d$ or $m+d$ with equal
+probability, where $1/4<d<1/2$ and $0≤m≤1-d$. Waiting keeps the final raise right. Compare
+waiting with two opening doubles. In each, the opponent may refuse by conceding the standing
+unit. One double locks the bet; the other gives the opponent the final right at two units. The
+thresholds satisfy $0≤(1-d)/3<(1+d)/5≤1-d$. With the lock, doubling is strictly better than
+waiting exactly when $m>(1-d)/3$, and the two tie exactly when $m=(1-d)/3$. With the transfer,
+doubling is strictly better exactly when $m>(1+d)/5$, and the two tie exactly when
+$m=(1+d)/5$. The locked double is strictly better than waiting, and waiting strictly better than
+the transferred double, exactly when $(1-d)/3<m<(1+d)/5$. For such $m$ the opponent strictly
+prefers to accept either double ($2m<1$, and the accepted transfer is worth less than $1$ to the
+owner). There the locked double is worth exactly $d-m$ more to the owner than the transferred
+one.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, motivates comparison of
