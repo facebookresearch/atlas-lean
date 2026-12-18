@@ -18,9 +18,14 @@ to $v$, a tree arc or a frond, but not both.
 - [The procedure DFS and left-first depth-first search](dfs-procedure-and-left-first-search.md),
   for the search having a result, numbering the vertices in the order in which the left-first
   search discovers them and building its tree arcs as that search records parents
+- [Result of the depth-first search from a start vertex](depth-first-search-of-undirected-graph.md),
+  for the scan rules: an edge scanned from $v$ while its other end $w$ is unnumbered becomes the
+  tree arc $v \to w$, and when that edge is scanned from $w$, $v$ is the father of $w$, which the
+  frond rule excludes, so a tree arc gives no frond
 - [Depth-first search discovers every reachable vertex](../../traversal-and-connectivity/depth-first-search/preorder-complete.md),
-  for every vertex being numbered, so that "both v and w are numbered whenever edge (v, w) is
-  inspected"
+  for every vertex being numbered, so that every edge is scanned from both of its ends; an edge
+  that is not a tree arc has both ends numbered whenever it is scanned, since an unnumbered other
+  end would make it a tree arc
 - [In preorder, a DFS parent precedes its child](../../traversal-and-connectivity/depth-first-search/parent-before-child.md),
   for "The arcs v → w run from smaller numbered points to larger numbered points"
 
