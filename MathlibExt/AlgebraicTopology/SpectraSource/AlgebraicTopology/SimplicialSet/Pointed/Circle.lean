@@ -92,6 +92,11 @@ lemma boundary_ι_quotient :
   intro i
   simp [boundary_ι_boundaryCollapse_assoc]
 
+-- The named, opaque quotient map is the leg of the chosen native coequalizer.
+noncomputable def isColimitQuotient : IsColimit (Cofork.ofπ quotient
+    ((δ_quotient 0).trans (δ_quotient 1).symm)) :=
+  coequalizerIsCoequalizer (SSet.stdSimplex.δ 0) (SSet.stdSimplex.δ 1)
+
 /-- Maps from the simplicial circle are determined by their composites with the quotient map. -/
 @[ext]
 lemma hom_ext {X : SSet} {f g : SSet.S1 ⟶ X} (h : quotient ≫ f = quotient ≫ g) : f = g :=
