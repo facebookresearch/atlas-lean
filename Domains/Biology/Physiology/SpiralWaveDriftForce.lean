@@ -7,7 +7,6 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-public import Batteries.Util.ProofWanted
 public import Mathlib.Analysis.Calculus.ContDiff.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
@@ -21,6 +20,26 @@ public import Mathlib.Data.Matrix.Mul
 public import Mathlib.MeasureTheory.Constructions.Pi
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+
+/-!
+# Response-function drift forces for spiral waves
+
+For a rigidly rotating spiral wave of a two-dimensional reaction–diffusion system, with response
+functions normalized against its Goldstone modes, `spiralWaveDriftForces` constructs the drift
+forces of a time-periodic perturbation: the Fourier coefficients `α₀`, `α₁` of the perturbation in
+the co-rotating frame, the forces `F₀ = ⟨W⁽⁰⁾, α₀⟩` and `F₁ = ⟨W⁽¹⁾, α₁⟩`, and
+`F⃗₁ = (Re F₁, Im F₁)`. Each field is the expression that defines it, so the specification holds
+by definition (derived here). The hypotheses describe the setting of the definition: the
+reaction–diffusion system, the rotating wave and its co-rotating equation, the response functions
+with their adjoint equations, normalization and integrability, and the periodic perturbation with
+its integrability. The construction does not need them.
+
+## References
+
+* [I. V. Biktasheva, A. J. Foulkes, D. Barkley and V. N. Biktashev, *Computation of the drift
+  velocity of spiral waves using response functions* (Section II.A, Eqs. (1)–(14), and
+  Section II.B, Eqs. (15)–(17))][biktasheva2010drift]
+-/
 
 @[expose] public section
 
@@ -177,45 +196,56 @@ drift forces at `(R⃗, Φ)`. "Smooth enough" for `U` is rendered as twice conti
 differentiable, covering every derivative stated; the response functions are likewise
 taken twice continuously differentiable so that `L⁺W⁽ⁿ⁾` is defined classically.
 
+The hypotheses carry a leading `_` because the construction does not use them: each field of the
+drift-force data is the Fourier coefficient or pairing that defines it, so the specification holds
+by definition.
+
 Source: I. V. Biktasheva, D. Barkley, V. N. Biktashev and A. J. Foulkes, "Computation of
 the drift velocity of spiral waves using response functions", Physical Review E 81 (2010),
 066202, Section I (the localization assumption) and Section II.A, Eqs. (1)-(5), Eqs. (6)-(14),
 Section II.B, Eqs. (15)-(17) with the evaluation of `α₀`, `α₁`,
 https://doi.org/10.1103/PhysRevE.81.066202. -/
-public def_wanted spiralWaveDriftForces (ℓ : ℕ) (hℓ : 2 ≤ ℓ)
-    (f : SVec ℓ → SVec ℓ) (hfSmooth : ContDiff ℝ (⊤ : ℕ∞) f)
-    (D : Matrix (Fin ℓ) (Fin ℓ) ℝ) (hDsymm : Dᵀ = D)
-    (R : Plane) (Φ ω : ℝ) (hω : 0 < ω)
-    (U : Plane → SVec ℓ) (hUsmooth : ContDiff ℝ 2 U)
+public noncomputable def spiralWaveDriftForces (ℓ : ℕ) (_hℓ : 2 ≤ ℓ)
+    (f : SVec ℓ → SVec ℓ) (_hfSmooth : ContDiff ℝ (⊤ : ℕ∞) f)
+    (D : Matrix (Fin ℓ) (Fin ℓ) ℝ) (_hDsymm : Dᵀ = D)
+    (R : Plane) (Φ ω : ℝ) (_hω : 0 < ω)
+    (U : Plane → SVec ℓ) (_hUsmooth : ContDiff ℝ 2 U)
     (u : Plane → ℝ → SVec ℓ)
-    (hPDE : ∀ r t j, HasDerivAt (fun s => u r s j)
+    (_hPDE : ∀ r t j, HasDerivAt (fun s => u r s j)
       ((f (u r t) + D *ᵥ lapVecReal (fun y => u y t) r) j) t)
-    (hAnsatz : ∀ r t, u r t = U (R + rotVec (ω * t - Φ) (r - R)))
-    (hUeq : ∀ r, f (U r) - ω • angDerivReal U R r + D *ᵥ lapVecReal U r = 0)
+    (_hAnsatz : ∀ r t, u r t = U (R + rotVec (ω * t - Φ) (r - R)))
+    (_hUeq : ∀ r, f (U r) - ω • angDerivReal U R r + D *ᵥ lapVecReal U r = 0)
     (W : Fin 3 → Plane → CVec ℓ)
-    (hWsmooth : ∀ i, ContDiff ℝ 2 (W i))
-    (hWeq : ∀ i r, adjointOp D U f ω R (W i) r =
+    (_hWsmooth : ∀ i, ContDiff ℝ 2 (W i))
+    (_hWeq : ∀ i r, adjointOp D U f ω R (W i) r =
       (-(modeIndex i : ℂ) * Complex.I * (ω : ℂ)) • (W i r))
-    (hWnorm : ∀ j k, innerProd (W j) (goldstone U R k) = if j = k then 1 else 0)
-    (hWconv : ∀ j k, Integrable (pairIntegrand (W j) (goldstone U R k)) volume)
+    (_hWnorm : ∀ j k, innerProd (W j) (goldstone U R k) = if j = k then 1 else 0)
+    (_hWconv : ∀ j k, Integrable (pairIntegrand (W j) (goldstone U R k)) volume)
     (h : SVec ℓ → Plane → ℝ → SVec ℓ)
-    (hPer : ∀ (s : SVec ℓ) (r : Plane) (t : ℝ),
+    (_hPer : ∀ (s : SVec ℓ) (r : Plane) (t : ℝ),
       h s r (t + 2 * Real.pi / ω) = h s r t)
-    (hPhase0 : ∀ (r : Plane) (j : Fin ℓ),
+    (_hPhase0 : ∀ (r : Plane) (j : Fin ℓ),
       Integrable (phaseIntegrand (coRotForm h R Φ ω) U R 0 r j)
         (volume.restrict (Set.Icc 0 (2 * Real.pi))))
-    (hPhase1 : ∀ (r : Plane) (j : Fin ℓ),
+    (_hPhase1 : ∀ (r : Plane) (j : Fin ℓ),
       Integrable (phaseIntegrand (coRotForm h R Φ ω) U R 1 r j)
         (volume.restrict (Set.Icc 0 (2 * Real.pi))))
-    (hAlphaConv0 : Integrable
+    (_hAlphaConv0 : Integrable
       (pairIntegrand (W 0) (fourierCoeff (coRotForm h R Φ ω) U R 0)) volume)
-    (hAlphaConv1 : Integrable
+    (_hAlphaConv1 : Integrable
       (pairIntegrand (W 1) (fourierCoeff (coRotForm h R Φ ω) U R 1)) volume) :
     { out : DriftForceData ℓ //
       out.alpha0 = fourierCoeff (coRotForm h R Φ ω) U R 0 ∧
       out.alpha1 = fourierCoeff (coRotForm h R Φ ω) U R 1 ∧
       out.F0 = innerProd (W 0) out.alpha0 ∧
       out.F1 = innerProd (W 1) out.alpha1 ∧
-      out.vecF1 = ![Complex.re out.F1, Complex.im out.F1] }
+      out.vecF1 = ![Complex.re out.F1, Complex.im out.F1] } :=
+  -- Each field is the expression that defines it.
+  ⟨⟨fourierCoeff (coRotForm h R Φ ω) U R 0, fourierCoeff (coRotForm h R Φ ω) U R 1,
+      innerProd (W 0) (fourierCoeff (coRotForm h R Φ ω) U R 0),
+      innerProd (W 1) (fourierCoeff (coRotForm h R Φ ω) U R 1),
+      ![Complex.re (innerProd (W 1) (fourierCoeff (coRotForm h R Φ ω) U R 1)),
+        Complex.im (innerProd (W 1) (fourierCoeff (coRotForm h R Φ ω) U R 1))]⟩,
+    ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
 
 end WantedExt.Biology.SpiralWaveDriftForceWanted
