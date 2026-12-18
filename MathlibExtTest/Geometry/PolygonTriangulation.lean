@@ -211,7 +211,7 @@ private theorem maximal_zero_two : Maximal (fun E : Set (Fin 4 × Fin 4) =>
       | exact absurd (hpair h02 hd (by decide)) diagonals_cross
       | exact absurd hd'.2.2 (not_openSegment_subset_interior _ _ (by decide))
 
-/-- Points of a triangle in `ℝ × ℝ` with weights in `I`. -/
+/-- The points of a triangle in `ℝ × ℝ` whose barycentric weights lie in `I`. -/
 private theorem mem_setInterior_triangle (I : Set ℝ) (t : Affine.Triangle ℝ (ℝ × ℝ))
     (p : ℝ × ℝ) : p ∈ t.setInterior I ↔ ∃ w : Fin 3 → ℝ, w 0 + w 1 + w 2 = 1 ∧ (∀ i, w i ∈ I) ∧
       w 0 • t.points 0 + w 1 • t.points 1 + w 2 • t.points 2 = p := by
@@ -333,7 +333,7 @@ private theorem notMem_interior_of_eq {q : ℝ × ℝ} (hq : q.2 = q.1) :
 private theorem closure_squareRegion : closure squareRegion = squareRegion :=
   (isClosed_Icc.prod isClosed_Icc).closure_eq
 
-/-- The diagonal from `(0, 0)` to `(1, 1)` consists of the points of the square with `y = x`. -/
+/-- Every point of the square with `y = x` lies on the diagonal from `(0, 0)` to `(1, 1)`. -/
 private theorem mem_chord_zero_two {p : ℝ × ℝ} (hp : p ∈ squareRegion) (hq : p.2 = p.1) :
     p ∈ chord square (0, 2) := by
   obtain ⟨⟨hx0, hx1⟩, -⟩ := hp
@@ -405,8 +405,8 @@ private theorem frontier_triangles :
       · rw [closedInterior_lowerTriangle] at hi
         exact interior_mono inter_subset_right hi
 
-/-- The diagonal from `(0, 0)` to `(1, 1)` and the two triangles on either side of it form a
-triangulation of the square. -/
+/-- The diagonal from `(0, 0)` to `(1, 1)` and the two triangles it separates form a triangulation
+of the square. -/
 example : (diagonalAndTriangulationDefinitions square squareRegion
     isPolygonRegion_square).IsTriangulation {(0, 2)} {lowerTriangle, upperTriangle} := by
   rw [DiagonalAndTriangulationDefinitions.triangulation_iff]
