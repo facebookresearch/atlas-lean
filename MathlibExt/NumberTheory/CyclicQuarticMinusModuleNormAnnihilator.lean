@@ -20,7 +20,8 @@ namespace MetaMathlibExt
 /-- **Two annihilating operators in a cyclic quartic action give a sum-of-squares annihilator.**
 Suppose a cyclic group of order four with generator $\sigma$ acts on an abelian group $M$.
 If $1+\sigma^2$ and $a+b\sigma$ annihilate $M$ for integers $a,b$, then $a^2+b^2$ annihilates
-$M$.
+$M$. The hypotheses that $\sigma$ has order four and generates the group follow the source; the
+proof uses only that $1+\sigma^2$ and $a+b\sigma$ annihilate $M$.
 
 Source: F. Lemmermeyer, [*Reciprocity Laws: From Euler to Eisenstein*, Chapter 11](https://web.archive.org/web/20170922233407id_/http://www.rzuser.uni-heidelberg.de/%7Ehb3/RL11.pdf),
 §11.4, Lemma 11.17, p. 376. -/
