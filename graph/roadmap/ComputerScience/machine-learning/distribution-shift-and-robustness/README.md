@@ -7,6 +7,10 @@ Robustness of learned predictors to input perturbations and to shifts between th
 - [Randomized smoothing: the certified ℓ² radius](randomized-smoothing-the-certified-radius/README.md)
 - [Heavy-tailed robust estimation](heavy-tailed-robust-estimation/README.md)
 - [Domain adaptation: the deterministic population bound](domain-adaptation-deterministic-population-bound/README.md)
+- [Relative ℓ∞ distance between finite probability laws](relative-linf-distance.md)
+- [Lipschitz classifiers for relative ℓ∞ distance](relative-linf-lipschitz-classifier.md)
+- [Linear programming under relative ℓ∞ Lipschitz constraints](relative-linf-fairness-linear-program.md)
+- [Polynomial-size linear programming under total-variation Lipschitz constraints](total-variation-fairness-linear-program.md)
 
 ## Validating a score across sites
 
