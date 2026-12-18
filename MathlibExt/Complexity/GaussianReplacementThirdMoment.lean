@@ -42,8 +42,7 @@ private lemma normal_third : (∫ z : ℝ, |z|^3 ∂gaussianReal 0 1)=2*sqrt (2/
 Let $X$ be a real input with finite third moment on a probability space. Put
 $\sigma=(\mathbb E X^2)^{1/2}$ and let $Z$ be standard Gaussian. The replacement
 $\sigma Z$ has absolute third moment $2\sqrt{2/\pi}\,\sigma^3$, at most
-$2\sqrt{2/\pi}\,\mathbb E|X|^3$. For a centered input this matches its variance,
-including when that variance vanishes.
+$2\sqrt{2/\pi}\,\mathbb E|X|^3$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
 2021 arXiv edition, proof of the Variant Berry–Esseen Theorem, displayed Gaussian replacement
