@@ -31,10 +31,11 @@ $H_1 = \sum_{i=1}^K 1/\Delta_i^2$, in which a term with $\Delta_i = 0$ is $0$.
 
 ## Conventions
 
-The source defines the gaps and $H_1$ for its unique arm of largest mean $i^*$ in the role of $b$.
-The definitions allow any $K \ge 1$ and any arm $b$: then a gap can be $0$, and $1/0$ is read as
-$0$. The mean of an arm is the integral of its reward law, read as $0$ when that law has no finite
-first moment, so that the definitions make no moment assumption.
+The source assumes rewards in $[0, 1]$ and a unique arm $i^*$ of largest mean (Section 2, p. 2),
+and defines the gaps and $H_1$ with $i^*$ in the role of $b$. The definitions allow any reward laws
+on $\mathbb{R}$, any $K \ge 1$ and any arm $b$: then a gap can be $0$, and $1/0$ is read as $0$.
+The mean of an arm is the integral of its reward law, read as $0$ when that law has no finite first
+moment, so that the definitions make no moment assumption.
 
 ## References
 
@@ -60,8 +61,9 @@ $\min_{i \ne b} (\mu^* - \mu_i)$ of the arms other than $b$, and $0$ when $b$ is
 finite first moment.
 
 Source: [J.-Y. Audibert, S. Bubeck and R. Munos, *Best Arm Identification in Multi-Armed Bandits*
-(Section 2, p. 2)][audibert2010best]. The source defines this smallest gap for its unique arm of
-largest mean $i^*$ in the role of $b$; the definition allows any $K \ge 1$ and any arm $b$. -/
+(Section 2, p. 2)][audibert2010best]. The source assumes rewards in $[0, 1]$ and a unique arm $i^*$
+of largest mean, and defines this smallest gap with $i^*$ in the role of $b$; the definition allows
+any reward laws on $\mathbb{R}$, any $K \ge 1$ and any arm $b$. -/
 noncomputable def minGap : ℝ :=
   if h : (univ.erase b).Nonempty then (univ.erase b).inf' h fun i ↦ ν.maxMean - ν.mean i else 0
 
@@ -73,8 +75,9 @@ $\Delta_b = \min_{i \ne b} \Delta_i$, which is $0$ when $b$ is the only arm ($K 
 an arm is the integral of its reward law, read as $0$ when that law has no finite first moment.
 
 Source: [J.-Y. Audibert, S. Bubeck and R. Munos, *Best Arm Identification in Multi-Armed Bandits*
-(Section 2, p. 2)][audibert2010best]. The source defines the gaps for its unique arm of largest
-mean $i^*$ in the role of $b$; the definition allows any $K \ge 1$ and any arm $b$. -/
+(Section 2, p. 2)][audibert2010best]. The source assumes rewards in $[0, 1]$ and a unique arm $i^*$
+of largest mean, and defines the gaps with $i^*$ in the role of $b$; the definition allows any
+reward laws on $\mathbb{R}$, any $K \ge 1$ and any arm $b$. -/
 noncomputable def gap (i : Fin k) : ℝ :=
   if i = b then minGap ν b else ν.maxMean - ν.mean i
 
@@ -92,8 +95,9 @@ in which a term with $\Delta_i = 0$ is read as $0$. The mean of an arm is the in
 reward law, read as $0$ when that law has no finite first moment.
 
 Source: [J.-Y. Audibert, S. Bubeck and R. Munos, *Best Arm Identification in Multi-Armed Bandits*
-(Section 2, pp. 2–3)][audibert2010best]. The source defines the gaps and $H_1$ for its unique arm
-of largest mean $i^*$ in the role of $b$; the definition allows any $K \ge 1$ and any arm $b$. -/
+(Section 2, pp. 2–3)][audibert2010best]. The source assumes rewards in $[0, 1]$ and a unique arm
+$i^*$ of largest mean (p. 2), and defines the gaps and $H_1$ with $i^*$ in the role of $b$; the
+definition allows any reward laws on $\mathbb{R}$, any $K \ge 1$ and any arm $b$. -/
 noncomputable def invSqGapComplexity : ℝ :=
   ∑ i, 1 / gap ν b i ^ 2
 
@@ -178,8 +182,9 @@ and only if $K \ge 2$ and $\mu_i < \mu_b$ for every arm $i \ne b$. The mean of a
 integral of its reward law, read as $0$ when that law has no finite first moment.
 
 Source: [J.-Y. Audibert, S. Bubeck and R. Munos, *Best Arm Identification in Multi-Armed Bandits*
-(Section 2, p. 2)][audibert2010best], which defines the gaps when $b$ is the unique arm of largest
-mean. The equivalence is derived here. -/
+(Section 2, p. 2)][audibert2010best], which assumes rewards in $[0, 1]$ and a unique arm $i^*$ of
+largest mean, and defines the gaps with $i^*$ in the role of $b$. Here the reward laws are any
+probability measures on $\mathbb{R}$, and $b$ is any arm. The equivalence is derived here. -/
 theorem forall_gap_pos_iff :
     (∀ i, 0 < gap ν b i) ↔ 2 ≤ k ∧ ∀ i ≠ b, ν.mean i < ν.mean b := by
   refine ⟨fun h ↦ ?_, fun h ↦ gap_pos ν b h.1 h.2⟩
