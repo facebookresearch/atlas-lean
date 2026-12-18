@@ -245,8 +245,8 @@ theorem stairs2Index_node (l r : PlaneTree α) :
 first subtree $T_1$, with $n_1$ leaves, and the second subtree $T_2$, with $n_2$ leaves, where
 $n_1 \ge n_2$. Then
 
-$$\mathrm{st}_2(T) = \frac{(n_1 - 1)\,\mathrm{st}_2(T_1) + (n_2 - 1)\,\mathrm{st}_2(T_2)
-+ n_2/n_1}{n_1 + n_2 - 1}.$$
+$$\mathrm{st}_2(T) = \frac{(n_1 - 1)\,\mathrm{st}_2(T_1) + (n_2 - 1)\,\mathrm{st}_2(T_2) +
+n_2/n_1}{n_1 + n_2 - 1}.$$
 
 Here a rooted binary tree is a planar drawing with labelled leaves, and $\mathrm{st}_2$ is the
 stairs2 index: $0$ for a single leaf and, for a tree with $m \ge 2$ leaves, $\frac{1}{m - 1}$ times
