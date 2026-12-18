@@ -23,12 +23,12 @@ import Mathlib.Tactic
 namespace Matrix
 
 /-- **Column-supported left ideals and the minimal single-column ideals.**
-In a square matrix algebra over a field, matrices vanishing outside a specified set of
+In a square matrix algebra over a division ring, matrices vanishing outside a specified set of
 columns form a left ideal. For a single column $j$ this left ideal is minimal and nonzero:
 each nonzero matrix in it generates the entire ideal by left multiplication.
 
 Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), version 4.03, Chapter IV, Example 1.11, p. 123. The multiplier constructed in the proof is derived here. -/
-public theorem matrix_column_minimal_left_ideals (k ι : Type*) [Field k] [Fintype ι]
+public theorem matrix_column_minimal_left_ideals (k ι : Type*) [DivisionRing k] [Fintype ι]
     [DecidableEq ι] :
     ∃ L : Set ι → Ideal (Matrix ι ι k),
       (∀ S A, A ∈ L S ↔ ∀ i j, j ∉ S → A i j = 0) ∧
@@ -54,7 +54,7 @@ public theorem matrix_column_minimal_left_ideals (k ι : Type*) [Field k] [Finty
         ext i c; rw [Matrix.mul_apply]; simp only [M,of_apply,ite_mul,zero_mul,Finset.sum_ite_eq',
           Finset.mem_univ,ite_true]
         by_cases hc : c=j
-        · subst c; field_simp
+        · subst c; exact div_mul_cancel₀ _ hr
         · rw [hb r c hc,hA i c hc,mul_zero]
       rw [←eqn]; exact (Ideal.span {B}).mul_mem_left M (Ideal.subset_span (by simp))
     · exact Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hb)
