@@ -348,3 +348,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Square API](square-api/README.md)
 - [Testability](testability/README.md)
 - [Weight](weight/README.md)
+- [Degree Power Bounds](degree-power-bounds/README.md)
