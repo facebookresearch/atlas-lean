@@ -237,9 +237,10 @@ theorem principalLeftTorOneIso_coefficient (a : R) (ha : IsRightRegular a)
             ((ModuleCat.BalancedTensor.groupBifunctor R).obj M) S hS ≫ f) hu
       _ = _ := (Category.assoc _ _ _).symm
   apply (cancel_mono (annihilatorInclusion Rᵐᵒᵖ M' (op a))).1
-  simpa only [Category.assoc, S, hS, α, principalLeftTorOneIso_hom_inclusion,
-    principalLeftTorOneIso_hom_inclusion_assoc, annihilatorInclusion_naturality,
-    projectivePresentationDelta] using hc
+  simp only [Category.assoc, principalLeftTorOneIso_hom_inclusion,
+    principalLeftTorOneIso_hom_inclusion_assoc, annihilatorInclusion_naturality]
+  simp only [S, hS, α, projectivePresentationDelta] at hc
+  simpa only [Category.assoc] using hc
 
 /-- The actual native coefficient transformation retains the original first left-Tor class. -/
 theorem principalLeftTorOneClass_coefficient (a : R) (ha : IsRightRegular a)
@@ -251,13 +252,20 @@ theorem principalLeftTorOneClass_coefficient (a : R) (ha : IsRightRegular a)
   apply (AddCommGrpCat.mono_iff_injective (principalLeftTorOneIso R M' a ha).hom).1
     (by infer_instance)
   rw [principalLeftTorOneClass_read]
-  have h := congrArg (fun f :
-      (((ModuleCat.BalancedTensor.groupBifunctor R).obj M).leftDerived 1).obj
-          (leftQuotient.{u, v} R a) ⟶ annihilatorGroup Rᵐᵒᵖ (op a) M' =>
-        f.hom (principalLeftTorOneClass R M a ha m hm))
-    (principalLeftTorOneIso_coefficient R M a ha g)
-  simpa only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
-    principalLeftTorOneClass_read, annihilatorMap, AddCommGrpCat.hom_ofHom] using h
+  have h := ConcreteCategory.congr_hom (principalLeftTorOneIso_coefficient R M a ha g)
+    (principalLeftTorOneClass R M a ha m hm)
+  change (principalLeftTorOneIso R M' a ha).hom
+      ((NatTrans.leftDerived ((ModuleCat.BalancedTensor.groupBifunctor R).map g) 1).app
+        (leftQuotient.{u, v} R a) (principalLeftTorOneClass R M a ha m hm)) =
+    annihilatorMap Rᵐᵒᵖ (op a) g
+      ((principalLeftTorOneIso R M a ha).hom (principalLeftTorOneClass R M a ha m hm)) at h
+  calc
+    _ = annihilatorMap Rᵐᵒᵖ (op a) g
+        ((principalLeftTorOneIso R M a ha).hom (principalLeftTorOneClass R M a ha m hm)) := h
+    _ = annihilatorMap Rᵐᵒᵖ (op a) g ⟨m, hm⟩ :=
+      congrArg (fun x => annihilatorMap Rᵐᵒᵖ (op a) g x)
+        (principalLeftTorOneClass_read R M a ha m hm)
+    _ = _ := rfl
 
 /-- The actual unit-normalized connecting arrow reads an original annihilator class. -/
 theorem principalLeftTorOneClass_connecting (a : R) (ha : IsRightRegular a)
@@ -267,12 +275,22 @@ theorem principalLeftTorOneClass_connecting (a : R) (ha : IsRightRegular a)
         ((ModuleCat.BalancedTensor.groupBifunctor R).obj M).fromLeftDerivedZero.app
           (leftRegular.{u, v} R) ≫ (regularLeftTensorUnitIso R M).hom)
       (principalLeftTorOneClass R M a ha m hm) = m := by
-  have h := congrArg (fun f :
-      (((ModuleCat.BalancedTensor.groupBifunctor R).obj M).leftDerived 1).obj
-          (leftQuotient.{u, v} R a) ⟶ coefficientGroup Rᵐᵒᵖ M =>
-        f.hom (principalLeftTorOneClass R M a ha m hm))
-    (principalLeftTorOneIso_hom_inclusion R M a ha)
-  simpa only [AddCommGrpCat.hom_comp, AddMonoidHom.comp_apply,
-    principalLeftTorOneClass_read, annihilatorInclusion, AddCommGrpCat.hom_ofHom] using h.symm
+  have h := ConcreteCategory.congr_hom (principalLeftTorOneIso_hom_inclusion R M a ha)
+    (principalLeftTorOneClass R M a ha m hm)
+  change annihilatorInclusion Rᵐᵒᵖ M (op a)
+      ((principalLeftTorOneIso R M a ha).hom (principalLeftTorOneClass R M a ha m hm)) =
+    (LDdelta ((ModuleCat.BalancedTensor.groupBifunctor R).obj M) 0 (leftSequence.{u, v} R a)
+      (leftSequence_shortExact R a ha) ≫
+        ((ModuleCat.BalancedTensor.groupBifunctor R).obj M).fromLeftDerivedZero.app
+          (leftRegular.{u, v} R) ≫ (regularLeftTensorUnitIso R M).hom)
+      (principalLeftTorOneClass R M a ha m hm) at h
+  calc
+    _ = annihilatorInclusion Rᵐᵒᵖ M (op a)
+        ((principalLeftTorOneIso R M a ha).hom (principalLeftTorOneClass R M a ha m hm)) :=
+      h.symm
+    _ = annihilatorInclusion Rᵐᵒᵖ M (op a) ⟨m, hm⟩ :=
+      congrArg (fun x => annihilatorInclusion Rᵐᵒᵖ M (op a) x)
+        (principalLeftTorOneClass_read R M a ha m hm)
+    _ = m := rfl
 
 end ModuleCat.RegularElement

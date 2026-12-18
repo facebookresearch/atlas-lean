@@ -120,22 +120,32 @@ theorem regularTensorRingMap_unit :
   have hS : uS
       (ModuleCat.BalancedTensor.Along.targetMk ℤ N (regularGroundMap f x) n) =
       (regularGroundMap f x).down.unop • (n : N) := by
-    simpa only [uS, regularRightTensorUnitIso, ModuleCat.BalancedTensor.Along.targetMk]
-      using regularTensorUnitHom_mk.{uS, max uR uS v} S N (regularGroundMap f x) n
+    have hs := regularTensorUnitHom_mk.{uS, max uR uS v} S N (regularGroundMap f x) n
+    have hsN := congrArg (fun y : coefficientGroup.{uS, max uR uS v} S N =>
+      (show N from y)) hs
+    change uS
+      (ModuleCat.BalancedTensor.Along.targetMk ℤ N (regularGroundMap f x) n) =
+      (regularGroundMap f x).down.unop • (n : N) at hsN
+    exact hsN
   have hR : uR (ModuleCat.BalancedTensor.Along.sourceMk ℤ f.toIntAlgHom N x n) =
-      x.down.unop • (n : NR) := by
-    simpa only [uR, regularRightTensorUnitIso, ModuleCat.BalancedTensor.Along.sourceMk, NR]
-      using regularTensorUnitHom_mk.{uR, max uR uS v} R NR x n
-  calc
-    _ = uS
-        (ModuleCat.BalancedTensor.Along.targetMk ℤ N (regularGroundMap f x) n) :=
-      congrArg uS
-        (regularTensorRingMap_mk.{uR, uS, v} f N x (n : N))
-    _ = (regularGroundMap f x).down.unop • (n : N) := hS
-    _ = f x.down.unop • (n : N) :=
-      congrArg (fun s : S => s • (n : N)) (regularGroundMap_unop f x)
-    _ = x.down.unop • (n : NR) := rfl
-    _ = _ := hR.symm
+      (show N from x.down.unop • (n : NR)) := by
+    have hr := regularTensorUnitHom_mk.{uR, max uR uS v} R NR x n
+    have hrN := congrArg (fun y : coefficientGroup.{uR, max uR uS v} R NR =>
+      (show N from y)) hr
+    change uR (ModuleCat.BalancedTensor.Along.sourceMk ℤ f.toIntAlgHom N x n) =
+      (show N from x.down.unop • (n : NR)) at hrN
+    exact hrN
+  have hmk : uS
+      ((regularTensorRingMap f N).hom
+        (ModuleCat.BalancedTensor.Along.sourceMk ℤ f.toIntAlgHom N x n)) =
+      uS (ModuleCat.BalancedTensor.Along.targetMk ℤ N (regularGroundMap f x) n) :=
+    congrArg (fun t => uS t) (regularTensorRingMap_mk.{uR, uS, v} f N x (n : N))
+  have hground : (regularGroundMap f x).down.unop • (n : N) =
+      f x.down.unop • (n : N) :=
+    congrArg (fun s : S => s • (n : N)) (regularGroundMap_unop f x)
+  have hrestricted : f x.down.unop • (n : N) =
+      (show N from x.down.unop • (n : NR)) := rfl
+  exact hmk.trans (hS.trans (hground.trans (hrestricted.trans hR.symm)))
 
 theorem regularTensorRingMap_eq_units : regularTensorRingMap f N =
     (regularRightTensorUnitIso.{uR, max uR uS v} R
@@ -180,39 +190,45 @@ theorem regularTensorRingMap_differential (a : R) :
   apply (cancel_mono (regularRightTensorUnitIso.{uS, max uR uS v} S N).hom).1
   let NR := ringMapRestrictedCoefficient f N
   let A := coefficientGroup.{uS, max uR uS v} S N
-  let eR : (rightTensorGroup.{uR, max uR uS v} R NR).obj
-      (ringMapRegularR.{uR, uS, v} (R := R)) ≅ A :=
-    regularRightTensorUnitIso.{uR, max uR uS v} R NR
-  let eS : (rightTensorGroup.{uS, max uR uS v} S N).obj
-      (ringMapRegularS.{uR, uS, v} (S := S)) ≅ A :=
-    regularRightTensorUnitIso.{uS, max uR uS v} S N
-  calc
-    _ = (rightTensorGroup.{uR, max uR uS v} R NR).map
-        (leftMultiplication.{uR, max uR uS v} R a) ≫
-          (regularTensorRingMap f N ≫ eS.hom) := Category.assoc _ _ _
-    _ = (rightTensorGroup.{uR, max uR uS v} R NR).map
-        (leftMultiplication.{uR, max uR uS v} R a) ≫ eR.hom :=
-      congrArg
-        (fun k => (rightTensorGroup.{uR, max uR uS v} R NR).map
-          (leftMultiplication.{uR, max uR uS v} R a) ≫ k)
-        (regularTensorRingMap_unit f N)
-    _ = eR.hom ≫ AddCommGrpCat.ofHom (coefficientAction R a NR) :=
-      regularRightTensorUnitIso_leftMultiplication.{uR, max uR uS v} R NR a
-    _ = eR.hom ≫ AddCommGrpCat.ofHom (coefficientAction S (f a) N) :=
-      congrArg (fun k : N →+ N => eR.hom ≫ AddCommGrpCat.ofHom k)
-        (coefficientAction_restrictScalars f N a)
-    _ = (regularTensorRingMap f N ≫ eS.hom) ≫
-        AddCommGrpCat.ofHom (coefficientAction S (f a) N) :=
-      congrArg (fun k => k ≫ AddCommGrpCat.ofHom (coefficientAction S (f a) N))
-        (regularTensorRingMap_unit f N).symm
-    _ = regularTensorRingMap f N ≫
-        (eS.hom ≫ AddCommGrpCat.ofHom (coefficientAction S (f a) N)) :=
-      Category.assoc _ _ _
-    _ = regularTensorRingMap f N ≫
-        ((rightTensorGroup.{uS, max uR uS v} S N).map
-          (leftMultiplication.{uS, max uR uS v} S (f a)) ≫ eS.hom) :=
-      congrArg (fun k => regularTensorRingMap f N ≫ k)
-        (regularRightTensorUnitIso_leftMultiplication.{uS, max uR uS v} S N (f a)).symm
-    _ = _ := (Category.assoc _ _ _).symm
+  let uS : (rightTensorGroup.{uS, max uR uS v} S N).obj
+      (ringMapRegularS.{uR, uS, v} (S := S)) →+ N :=
+    (regularRightTensorUnitIso.{uS, max uR uS v} S N).hom.hom
+  let uR : (rightTensorGroup.{uR, max uR uS v} R NR).obj
+      (ringMapRegularR.{uR, uS, v} (R := R)) →+ N :=
+    (regularRightTensorUnitIso.{uR, max uR uS v} R NR).hom.hom
+  apply AddCommGrpCat.hom_ext
+  apply AddMonoidHom.ext
+  intro x
+  change uS ((regularTensorRingMap f N).hom
+      (((rightTensorGroup.{uR, max uR uS v} R NR).map
+        (leftMultiplication.{uR, max uR uS v} R a)).hom x)) =
+    uS (((rightTensorGroup.{uS, max uR uS v} S N).map
+      (leftMultiplication.{uS, max uR uS v} S (f a))).hom
+      ((regularTensorRingMap f N).hom x))
+  have hunit (t : (rightTensorGroup.{uR, max uR uS v} R NR).obj
+      (ringMapRegularR.{uR, uS, v} (R := R))) :
+      uS ((regularTensorRingMap f N).hom t) = uR t :=
+    congrArg (fun k : (rightTensorGroup.{uR, max uR uS v} R NR).obj
+      (ringMapRegularR.{uR, uS, v} (R := R)) ⟶ A => (show N from k t))
+      (regularTensorRingMap_unit f N)
+  have hr := ConcreteCategory.congr_hom
+    (regularRightTensorUnitIso_leftMultiplication.{uR, max uR uS v} R NR a) x
+  have hrN := congrArg (fun y : coefficientGroup.{uR, max uR uS v} R NR =>
+    (show N from y)) hr
+  change uR (((rightTensorGroup.{uR, max uR uS v} R NR).map
+      (leftMultiplication.{uR, max uR uS v} R a)).hom x) =
+    coefficientAction R a NR (uR x) at hrN
+  have hs := ConcreteCategory.congr_hom
+    (regularRightTensorUnitIso_leftMultiplication.{uS, max uR uS v} S N (f a))
+    ((regularTensorRingMap f N).hom x)
+  have hsN := congrArg (fun y : coefficientGroup.{uS, max uR uS v} S N =>
+    (show N from y)) hs
+  change uS (((rightTensorGroup.{uS, max uR uS v} S N).map
+      (leftMultiplication.{uS, max uR uS v} S (f a))).hom
+      ((regularTensorRingMap f N).hom x)) =
+    coefficientAction S (f a) N (uS ((regularTensorRingMap f N).hom x)) at hsN
+  exact (hunit _).trans (hrN.trans
+    ((congrArg (fun k : N →+ N => k (uR x)) (coefficientAction_restrictScalars f N a)).trans
+      ((congrArg (coefficientAction S (f a) N) (hunit x).symm).trans hsN.symm)))
 
 end ModuleCat.RegularElement

@@ -100,8 +100,8 @@ local instance principalSequenceMiddleProjective (c : R) :
 
 variable (a b r s : R) (h : s * a = b * r) (ha : IsLeftRegular a) (hb : IsLeftRegular b)
 
-/-- The actual derived map agrees with the cycle map under the native projective-model readers. -/
 include ha hb in
+/-- The actual derived map agrees with the cycle map under the native projective-model readers. -/
 @[reassoc]
 theorem principalRightTorPresentationMap_kernel :
     principalRightTorPresentationMap.{uR, v} R N a b r s h ≫
@@ -110,15 +110,16 @@ theorem principalRightTorPresentationMap_kernel :
       (projectivePresentationFirstDerivedKernelIso (rightTensorGroup.{uR, v} R N)
         (sequence.{uR, v} R a) (sequence_shortExact R a ha)).hom ≫
           principalTensorCyclePresentationMap.{uR, v} R N a b r s h := by
-  simpa only [principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₂,
+  simpa only [principalRightTorPresentationMap, sequence,
+    principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₂,
     principalPresentationMorphism_τ₃, principalTensorCyclePresentationMap] using
     projectivePresentationFirstDerivedKernelIso_naturality (rightTensorGroup.{uR, v} R N)
       (sequence.{uR, v} R a) (sequence_shortExact R a ha)
       (sequence.{uR, v} R b) (sequence_shortExact R b hb)
       (principalPresentationMorphism.{uR, v} R a b r s h)
 
-/-- Naturality retains the original connecting map into the degree-one tensor term. -/
 include ha hb in
+/-- Naturality retains the original connecting map into the degree-one tensor term. -/
 @[reassoc]
 theorem principalRightTorPresentationMap_delta :
     principalRightTorPresentationMap.{uR, v} R N a b r s h ≫
@@ -127,7 +128,8 @@ theorem principalRightTorPresentationMap_delta :
       projectivePresentationDelta (rightTensorGroup.{uR, v} R N)
         (sequence.{uR, v} R a) (sequence_shortExact R a ha) ≫
           (rightTensorGroup.{uR, v} R N).map (leftMultiplication.{uR, v} R r) := by
-  simpa only [principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₃] using
+  simpa only [principalRightTorPresentationMap, sequence,
+    principalPresentationMorphism_τ₁, principalPresentationMorphism_τ₃] using
     projectivePresentationDelta_naturality (rightTensorGroup.{uR, v} R N)
       (sequence.{uR, v} R a) (sequence_shortExact R a ha)
       (sequence.{uR, v} R b) (sequence_shortExact R b hb)
@@ -140,32 +142,43 @@ theorem principalRightTorPresentationMap_annihilator :
         (principalRightTorOneIso.{uR, v} R N b hb).hom =
       (principalRightTorOneIso.{uR, v} R N a ha).hom ≫
         principalAnnihilatorPresentationMap R N a b r s h := by
-  let F := rightTensorGroup.{uR, v} R N
+  let F : ModuleCat.{max uR v} Rᵐᵒᵖ ⥤ AddCommGrpCat.{max uR v} :=
+    rightTensorGroup.{uR, v} R N
   let Sa := sequence.{uR, v} R a
   let Sb := sequence.{uR, v} R b
   let hSa := sequence_shortExact.{uR, v} R a ha
   let hSb := sequence_shortExact.{uR, v} R b hb
-  have hd := principalRightTorPresentationMap_delta.{uR, v} R N a b r s h ha hb
-  have hu := regularRightTensorUnitIso_leftMultiplication.{uR, v} R N r
+  let U := regularRightTensorUnitIso.{uR, v} R N
+  have hd : principalRightTorPresentationMap.{uR, v} R N a b r s h ≫
+      projectivePresentationDelta F Sb hSb =
+      projectivePresentationDelta F Sa hSa ≫ F.map (leftMultiplication.{uR, v} R r) :=
+    principalRightTorPresentationMap_delta.{uR, v} R N a b r s h ha hb
+  have hu : F.map (leftMultiplication.{uR, v} R r) ≫ U.hom =
+      U.hom ≫ AddCommGrpCat.ofHom (coefficientAction R r N) :=
+    regularRightTensorUnitIso_leftMultiplication.{uR, v} R N r
   apply (cancel_mono (annihilatorInclusion R N b)).1
   calc
-    _ = principalRightTorPresentationMap.{uR, v} R N a b r s h ≫
-        (projectivePresentationDelta F Sb hSb ≫ (regularRightTensorUnitIso R N).hom) := by
-      simp only [Category.assoc, principalRightTorOneIso_hom_inclusion,
-        projectivePresentationDelta]
-    _ = projectivePresentationDelta F Sa hSa ≫ F.map (leftMultiplication R r) ≫
-        (regularRightTensorUnitIso R N).hom := by
-      simpa only [Category.assoc] using
-        congrArg (fun t' => t' ≫ (regularRightTensorUnitIso R N).hom) hd
-    _ = projectivePresentationDelta F Sa hSa ≫ (regularRightTensorUnitIso R N).hom ≫
+    (principalRightTorPresentationMap.{uR, v} R N a b r s h ≫
+        (principalRightTorOneIso.{uR, v} R N b hb).hom) ≫ annihilatorInclusion R N b =
+        principalRightTorPresentationMap.{uR, v} R N a b r s h ≫
+          (projectivePresentationDelta F Sb hSb ≫ U.hom) := by
+      simp only [Category.assoc, principalRightTorOneIso_hom_inclusion.{uR, v} R N b hb,
+        projectivePresentationDelta, F, Sb, hSb, U]
+    _ = projectivePresentationDelta F Sa hSa ≫ F.map (leftMultiplication.{uR, v} R r) ≫
+        U.hom := by
+      simpa only [Category.assoc] using congrArg (fun m => m ≫ U.hom) hd
+    _ = projectivePresentationDelta F Sa hSa ≫ U.hom ≫
         AddCommGrpCat.ofHom (coefficientAction R r N) := by
       simpa only [Category.assoc] using
-        congrArg (fun t' => projectivePresentationDelta F Sa hSa ≫ t') hu
-    _ = _ := by
-      simp only [Category.assoc, principalAnnihilatorPresentationMap_inclusion]
-      simpa only [Category.assoc, projectivePresentationDelta] using
-        (congrArg (fun t' => t' ≫ AddCommGrpCat.ofHom (coefficientAction R r N))
+        congrArg (fun m => projectivePresentationDelta F Sa hSa ≫ m) hu
+    _ = ((principalRightTorOneIso.{uR, v} R N a ha).hom ≫ annihilatorInclusion R N a) ≫
+        AddCommGrpCat.ofHom (coefficientAction R r N) := by
+      simpa only [Category.assoc, projectivePresentationDelta, F, Sa, hSa, U] using
+        (congrArg (fun m => m ≫ AddCommGrpCat.ofHom (coefficientAction R r N))
           (principalRightTorOneIso_hom_inclusion.{uR, v} R N a ha)).symm
+    _ = ((principalRightTorOneIso.{uR, v} R N a ha).hom ≫
+        principalAnnihilatorPresentationMap R N a b r s h) ≫ annihilatorInclusion R N b := by
+      simp only [Category.assoc, principalAnnihilatorPresentationMap_inclusion R N a b r s h]
 
 /-- Every original coefficient reader transforms by the degree-one scalar `r`. -/
 theorem principalRightTorPresentationMap_read
@@ -185,12 +198,14 @@ theorem principalRightTorPresentationMap_class (n : N) (hn : a • n = 0) :
         (principalPresentation_smul_zero R N a b r s h n hn) := by
   apply (AddCommGrpCat.mono_iff_injective (principalRightTorOneIso.{uR, v} R N b hb).hom).1
     (by infer_instance)
-  rw [principalRightTorOneClass_read]
+  rw [principalRightTorOneClass_read.{uR, v} R N b hb (r • n)
+    (principalPresentation_smul_zero R N a b r s h n hn)]
   apply Subtype.ext
   change ((principalRightTorOneIso.{uR, v} R N b hb).hom.hom
       (principalRightTorPresentationMap.{uR, v} R N a b r s h
         (principalRightTorOneClass.{uR, v} R N a ha n hn))).val = r • n
-  rw [principalRightTorPresentationMap_read, principalRightTorOneClass_read]
+  rw [principalRightTorPresentationMap_read.{uR, v} R N a b r s h ha hb,
+    principalRightTorOneClass_read.{uR, v} R N a ha n hn]
 
 end Regular
 
@@ -224,14 +239,14 @@ theorem principalRightTorPresentationMapAt_coefficient (a b r s : R)
     (h : s * a = b * r) {M M' : ModuleCat.{w} R} (g : M ⟶ M') :
     let L := ModuleCat.uliftFunctor.{max uR w t, w} R
     (NatTrans.leftDerived
-      ((ModuleCat.BalancedTensor.groupBifunctor R).flip.map (L.map g) :
+      ((ModuleCat.BalancedTensor.groupBifunctor.{uR, max uR w t} R).flip.map (L.map g) :
         rightTensorGroup.{uR, max w t} R (L.obj M) ⟶
           rightTensorGroup.{uR, max w t} R (L.obj M')) 1).app
         (quotient.{uR, max w t} R a) ≫
       principalRightTorPresentationMapAt.{uR, w, t} R a b r s h M' =
     principalRightTorPresentationMapAt.{uR, w, t} R a b r s h M ≫
       (NatTrans.leftDerived
-      ((ModuleCat.BalancedTensor.groupBifunctor R).flip.map (L.map g) :
+      ((ModuleCat.BalancedTensor.groupBifunctor.{uR, max uR w t} R).flip.map (L.map g) :
         rightTensorGroup.{uR, max w t} R (L.obj M) ⟶
           rightTensorGroup.{uR, max w t} R (L.obj M')) 1).app
         (quotient.{uR, max w t} R b) :=
