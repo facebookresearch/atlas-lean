@@ -73,6 +73,9 @@ Algorithms with error analysis: bisection and Newton's method, Euler and Rungeâ€
 - [Output data for a $k$-step method](linear-multistep-data.md)
 - [Certified interval results](real-arithmetic-result.md)
 - [Adjoint formula for an implicitly defined output](adjoint-gradient-eq.md)
+- [Floating-point intervals](floating-point-intervals.md)
+- [Floating-point interval hull](floating-point-interval-hull.md)
+- [Floating-point interval extension](floating-point-interval-extension.md)
 
 ## Related topics
 
