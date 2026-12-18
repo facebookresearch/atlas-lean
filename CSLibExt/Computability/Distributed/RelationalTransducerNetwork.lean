@@ -240,7 +240,8 @@ simple graph on $V$, undirected and without loops, that is connected, so that $V
 any two nodes are joined by a path.
 
 Source: introduced here, for the networks of [T. Ameloot, F. Neven and J. Van den Bussche,
-*Relational transducers for declarative networking* (§3, p. 3)][ameloot2010transducers]. -/
+*Relational transducers for declarative networking* (§3, p. 3)][ameloot2010transducers], which are
+defined there with nodes from an infinite universe of data elements. -/
 structure Network (D : Type v) where
   /-- The nodes. -/
   nodes : Finset D
@@ -259,7 +260,8 @@ $v \in V$ a set $H(v) \subseteq I$ of facts such that $\bigcup_{v \in V} H(v) = 
 may overlap, and some may be empty.
 
 Source: introduced here, for the horizontal partitions of [T. Ameloot, F. Neven and J. Van den
-Bussche, *Relational transducers for declarative networking* (§4, p. 4)][ameloot2010transducers]. -/
+Bussche, *Relational transducers for declarative networking* (§4, p. 4)][ameloot2010transducers],
+which are defined there for instances of the finite input schema. -/
 def IsHorizontalPartition {σ : Type*} {ar : σ → ℕ} (N : Network D) (I : Finset (FactOver ar D))
     (H : N.nodes → Finset (FactOver ar D)) : Prop :=
   (∀ v, H v ⊆ I) ∧ ∀ f ∈ I, ∃ v, f ∈ H v
@@ -437,7 +439,8 @@ the node $v$ of $e_n$ in $C_n$, the fact $\mathrm{Id}(v)$, the facts $\mathrm{Al
 $u \in V$ and the facts that $e_n$ delivers. Output tuples are never retracted.
 
 Source: introduced here, for the output of a run of [T. Ameloot, F. Neven and J. Van den Bussche,
-*Relational transducers for declarative networking* (§3, p. 4)][ameloot2010transducers]. -/
+*Relational transducers for declarative networking* (§3, p. 4)][ameloot2010transducers], which is
+defined there for runs. -/
 def runOutput (T : Transducer S D) (N : Network D)
     (Cs : ωSequence (Config N.nodes (LocalState S D) (FactOver S.msgArity D)))
     (φs : ωSequence (Event N.nodes (FactOver S.msgArity D))) : Set (Fin S.outArity → D) :=
