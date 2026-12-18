@@ -19,9 +19,12 @@ $$\operatorname{PF}(S)=\{F,\ F-n_i+n_\ell,\ \lambda n_k-n_j\}.$$
 ## Depends on
 
 - [Is Numerical Semigroup](../../../../../NumberTheory/not-yet-classified/basic/is-numerical-semigroup.md) means that $S$ is an additive submonoid of the nonnegative integers with finite complement. The four generators are minimal as a set; their number is the embedding dimension.
+- [Gaps](../../../../../NumberTheory/not-yet-classified/basic/gaps.md) gives the set $\mathbb N\setminus S$, in terms of which $F$ and almost symmetry are stated.
 - [Frobenius](../../../../../NumberTheory/not-yet-classified/basic/frobenius.md) gives the greatest gap $F$, and [Is Pseudo Frobenius](../../../../../NumberTheory/not-yet-classified/pseudo-frobenius/is-pseudo-frobenius.md) gives the addition test for a gap. To test a gap, it suffices to add each $n_h$, since these generate $S$.
 - [Almost Symmetric](../../../../../NumberTheory/not-yet-classified/pseudo-frobenius/almost-symmetric.md) gives the gap-reflection condition. In the authors' NG-vector formulation, $S$ is almost symmetric precisely when $(F,F,F,F)$ is an NG-vector; this explains why $i$ exists in the second part (§1, p. 3).
 - The coefficient ring $K$ is a [Field](../../../../../Algebra/rings-and-fields/field.md). The [Canonical module of a Noetherian local ring](../canonical-module.md) describes the local notion at $\mathfrak m$. Here the trace condition is imposed on the positively graded semigroup ring itself; it does not assert that the trace ideal equals $\mathfrak m$.
+- $R$ is a subring of the [polynomial ring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) $K[t]$.
+- The trace ideal is the sum of the images of all $R$-[linear maps](../../../../../Algebra/modules/linear-map.md) $\omega_R\to R$; the image of each is its [range](../../../../../Algebra/modules/range-linear-map.md).
 
 ## Proof depends on
 
