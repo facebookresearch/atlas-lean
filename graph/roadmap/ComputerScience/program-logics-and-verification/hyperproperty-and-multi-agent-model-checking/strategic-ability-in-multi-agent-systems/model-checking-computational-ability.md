@@ -6,9 +6,10 @@ For a coalition $A$, an LTL objective $\varphi$ and a time class $\mathcal C$, t
 
 - Index games by $k=1,2,\ldots$ in binary, allowing repetitions. Represent a singleton by a generator returning the same game at every index.
 - Give the generator by a list of its states, tape alphabet, initial state, halting states, blank symbol, tape roles and transition table. Number states and symbols from zero and list the tapes in order (input, output, then work tapes). Order rows by state and scanned symbols; each row lists that key, the new state, symbols written and head moves (left, stay and right numbered in that order).
-- Encode a formula as a tree of lists: the first entry tags an atom, negation, conjunction, next or strong until, numbered in that order from zero. It is followed by the atom index or the ordered subtrees. List the members of $A$ by increasing index, allowing the empty list.
+- Encode a formula as a tree of lists. The first entry tags an atom, truth $\top$, negation, conjunction, next or strong until, numbered in that order from zero. An atom tag is followed by the atom index, a truth tag by nothing and each other tag by its ordered subtrees. List the members of $A$ by increasing index, allowing the empty list.
+- For the decider, turn the delimited triple into a binary numeral by replacing `0`, `1` and `#` by `00`, `01` and `10`, respectively, and prefixing the result with `1`.
 
-The problem is on valid descriptions: the generator must terminate and present a family with common players and vocabularies, the formula must use the prescribed proposition names and $A$ must be a subset of the players. A decider must halt with the correct answer on every such input. It need not test the promise on the generator.
+The problem is on valid descriptions: the generator must terminate and present a family with common players and vocabularies, the formula must use the prescribed proposition names and $A$ must be a subset of the players. This page uses the promise version of decidability by multi-stack machines. A decider is a multi-stack Turing machine that halts on the binary code of every valid triple and outputs $1$ exactly for yes-instances. Its behaviour on all other inputs is unrestricted.
 
 ## Depends on
 
@@ -16,14 +17,11 @@ The problem is on valid descriptions: the generator must terminate and present a
 - [Uniform computational ability](uniform-computational-ability.md)
 - [Adaptive computational ability](adaptive-computational-ability.md)
 - [Formulas of linear temporal logic](../../../../Logic/temporal-logic/linear-temporal-logic/formula.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 None.
-
-## Related topics
-
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Sources
 

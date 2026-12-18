@@ -1,6 +1,6 @@
 # Undecidability of polynomial-time ability in a single game
 
-Fix the class of polynomial time bounds. Both uniform and adaptive model checking are undecidable even when the model template consists of one finite game, the coalition has two members and the objective is a safety condition. The game varies with the input. Here polynomial time means a bound $c(1+n+i)^d$ for some $c,d\in\mathbb N$, with $n,i$ measured as in the respective ability definition.
+Fix the class of polynomial time bounds. Both uniform and adaptive model checking are undecidable even when the model template consists of one finite game, the coalition has two members and the objective has the form $\mathbf G\,p$ for an atomic proposition $p$. The game varies with the input. Here polynomial time means a bound $c(1+n+i)^d$ for some $c,d\in\mathbb N$, with $n,i$ measured as in the respective ability definition.
 
 ## Remarks
 
