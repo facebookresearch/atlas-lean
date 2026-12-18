@@ -258,7 +258,7 @@ example :
     · exact absurd ht three_trans_pos_2.2.2
     · rw [eval_atom_true]; exact le_rfl
 
--- Threshold boundaries: `> 1/3` fails and `≥ 1/3` holds at `1/3`, plus `> 0` and `≥ 1`.
+-- Threshold boundaries: `> 1/3` vs `≥ 1/3` at `1/3`, strict `> 0` at `0` and `1/3`, and `≥ 1`.
 private def thrGtThird : Threshold := .gt (1 / 3) (by norm_num) (by norm_num)
 private def thrGeThird : Threshold := .ge (1 / 3) (by norm_num) (by norm_num)
 private def thrGtZero : Threshold := .gt 0 (by norm_num) (by norm_num)
@@ -267,14 +267,17 @@ private def thrGeOne : Threshold := .ge 1 (by norm_num) (by norm_num)
 example :
     threeSem.eval (.threshold (.next (.atom true)) thrGtThird) (emptyEnvironment (Fin 3)) 0 = 0 ∧
     threeSem.eval (.threshold (.next (.atom true)) thrGeThird) (emptyEnvironment (Fin 3)) 0 = 1 ∧
+    threeSem.eval (.threshold (.atom true) thrGtZero) (emptyEnvironment (Fin 3)) 0 = 0 ∧
     threeSem.eval (.threshold (.next (.atom true)) thrGtZero) (emptyEnvironment (Fin 3)) 0 = 1 ∧
     threeSem.eval (.threshold (.next (.atom true)) thrGeOne) (emptyEnvironment (Fin 3)) 0 = 0 ∧
     threeSem.eval (.threshold (.atom true) thrGeOne) (emptyEnvironment (Fin 3)) 1 = 1 := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [threeSem.threshold_eq]
     simp [indicator, Threshold.holds, thrGtThird, eval_next_true_zero]
   · rw [threeSem.threshold_eq]
     simp [indicator, Threshold.holds, thrGeThird, eval_next_true_zero]
+  · rw [threeSem.threshold_eq]
+    simp [indicator, Threshold.holds, thrGtZero, eval_atom_true]
   · rw [threeSem.threshold_eq]
     simp [indicator, Threshold.holds, thrGtZero, eval_next_true_zero]
   · rw [threeSem.threshold_eq]

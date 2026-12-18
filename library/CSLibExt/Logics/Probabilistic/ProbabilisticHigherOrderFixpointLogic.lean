@@ -369,18 +369,19 @@ $\tau_1 \to \tau_2$; the semantic domain of $\mathrm{Prop}$ is $S \to [0, 1]$ or
 and the semantic domain of $\tau_1 \to \tau_2$ is the complete lattice of monotone functions from
 the domain of $\tau_1$ to the domain of $\tau_2$, ordered pointwise. This construction yields a
 PHFL semantics on $M$, assigning to every intrinsically well-typed formula $\varphi$ of type
-$\tau$ in context $\Gamma$ a monotone map from environments of $\Gamma$ into the domain of
-$\tau$, such that in every environment $\eta$ and at every state $s \in S$:
+$\tau$ in context $\Gamma$ a monotone map $\eta \mapsto ⟦\varphi⟧_\eta$ from environments of
+$\Gamma$ into the domain of $\tau$, such that in every environment $\eta$ and at every state
+$s \in S$:
 
 * an atom $p$ evaluates to $1$ if $p \in L(s)$ and $0$ otherwise;
 * a typed variable evaluates to its binding in $\eta$;
 * disjunction and conjunction evaluate to pointwise maximum and minimum in $[0, 1]$;
 * a threshold formula $[\varphi]_J$, with $J$ of the form $> r$ ($0 \le r < 1$) or $\ge r$
-  ($0 < r \le 1$) for rational $r$, evaluates to $1$ when the value of $\varphi$ at $s$ satisfies
-  $J$ and $0$ otherwise;
-* $\square\varphi$ and $\lozenge\varphi$ evaluate to the infimum and supremum of the value of
-  $\varphi$ over all $t \in S$ with $P(s, t) > 0$, and $\bigcirc\varphi$ evaluates to
-  $\sum_{t \in S} P(s, t)$ times the value of $\varphi$ at $t$;
+  ($0 < r \le 1$) for rational $r$, evaluates to $1$ when $⟦\varphi⟧_\eta(s)$ satisfies $J$ and
+  $0$ otherwise;
+* $\square\varphi$ and $\lozenge\varphi$ evaluate to the infimum and supremum of
+  $⟦\varphi⟧_\eta(t)$ over all $t \in S$ with $P(s, t) > 0$, and $\bigcirc\varphi$ evaluates to
+  $\sum_{t \in S} P(s, t) \cdot ⟦\varphi⟧_\eta(t)$;
 * $\mu X.\varphi$ and $\nu X.\varphi$ evaluate to the least and greatest fixpoints of the
   monotone map sending $x$ to the value of $\varphi$ under $\eta$ extended by $x$;
 * $\lambda X.\varphi$ evaluates to that monotone map, and $\varphi\,\psi$ evaluates by applying
