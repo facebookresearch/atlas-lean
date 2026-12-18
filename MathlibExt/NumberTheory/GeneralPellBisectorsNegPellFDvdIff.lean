@@ -35,73 +35,20 @@ namespace MetaMathlibExt
 
 namespace negPellF_dvd_iff
 
-/-- An integral solution gives positivity and the norm equation for the fundamental solution. -/
-private theorem fund {d : ℕ} (hd : 1 < d)
-    (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) :
-    0 < negPellFundX d ∧ 0 < negPellFundY d ∧
-      negPellFundX d ^ 2 + 1 = d * negPellFundY d ^ 2 := by
-  obtain ⟨x, y, hxy⟩ := hneg
-  have hy0 : y ≠ 0 := by
-    rintro rfl
-    simp at hxy
-    linarith [sq_nonneg x]
-  have habs : (x.natAbs : ℤ) ^ 2 + 1 = (d : ℤ) * (y.natAbs : ℤ) ^ 2 := by
-    rw [Int.natCast_natAbs, Int.natCast_natAbs, sq_abs, sq_abs]
-    linarith
-  have ⟨hY, hnorm⟩ := negPellFund_spec (d := d)
-    ⟨y.natAbs, Int.natAbs_pos.mpr hy0, x.natAbs, by exact_mod_cast habs⟩
-  have hge : 2 ≤ d * negPellFundY d ^ 2 :=
-    calc 2 = 2 * 1 := by simp
-      _ ≤ d * negPellFundY d ^ 2 := Nat.mul_le_mul (by omega) (Nat.succ_le_of_lt (pow_pos hY _))
-  refine ⟨Nat.pos_of_ne_zero ?_, hY, hnorm⟩
-  intro hX
-  simp [hX] at hnorm
-  omega
-
-/-- Both negative Pell sequences are nonnegative. -/
-private theorem nonneg (d n : ℕ) : 0 ≤ negPellF d n ∧ 0 ≤ negPellG d n := by
-  induction n with
-  | zero => simp [negPellF_zero_negPellG_zero]
-  | succ n ih =>
-    obtain ⟨hF, hG⟩ := negPell_succ d n
-    rw [hF, hG]
-    refine ⟨?_, ?_⟩
-    · exact add_nonneg (mul_nonneg ih.1 (Nat.cast_nonneg _))
-        (mul_nonneg (mul_nonneg (Nat.cast_nonneg _) ih.2) (Nat.cast_nonneg _))
-    · exact add_nonneg (mul_nonneg ih.1 (Nat.cast_nonneg _))
-        (mul_nonneg ih.2 (Nat.cast_nonneg _))
-
-/-- The second coordinates are strictly increasing. -/
-private theorem G_mono {d : ℕ} (hX : 0 < negPellFundX d)
-    (hY : 0 < negPellFundY d) : StrictMono (negPellG d) := by
-  have hpos (n : ℕ) : 0 < negPellF d n ∧ 0 ≤ negPellG d n := by
-    induction n with
-    | zero => simp [negPellF_zero_negPellG_zero]
-    | succ n ih =>
-      rw [(negPell_succ d n).1, (negPell_succ d n).2]
-      obtain ⟨_, _⟩ := ih
-      constructor <;> positivity
-  apply strictMono_nat_of_lt_succ
-  intro n
-  rw [(negPell_succ d n).2]
-  have hX' : (1 : ℤ) ≤ negPellFundX d := by exact_mod_cast hX
-  have hmul := mul_le_mul_of_nonneg_left hX' (hpos n).2
-  rw [mul_one] at hmul
-  exact hmul.trans_lt (lt_add_of_pos_left _ (mul_pos (hpos n).1 (by exact_mod_cast hY)))
 
 /-- The second coordinates are positive past index zero. -/
 private theorem G_ge_one {d : ℕ} (hd : 1 < d)
     (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) {n : ℕ} (hn : 0 < n) :
     1 ≤ negPellG d n := by
-  obtain ⟨hX, hY, -⟩ := fund hd hneg
-  have hlt := (G_mono hX hY) hn
+  obtain ⟨hX, hY, -⟩ := negPellFund_pos_spec hd hneg
+  have hlt := (negPellG_strictMono hX hY) hn
   rw [(negPellF_zero_negPellG_zero d).2] at hlt
   omega
 
 /-- The first coordinates are positive. -/
 private theorem F_ge_one {d : ℕ} (hd : 1 < d)
     (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) (n : ℕ) : 1 ≤ negPellF d n := by
-  have hnn := (nonneg d n).1
+  have hnn := (negPell_nonneg d n).1
   have hnorm := negPell_norm_of_solvable d hneg n
   have hne : negPellF d n ≠ 0 := by
     intro hz
@@ -121,7 +68,7 @@ private theorem F_ge_one {d : ℕ} (hd : 1 < d)
 private theorem F_step {d : ℕ} (hd : 1 < d)
     (hneg : ∃ x y : ℤ, x ^ 2 - d * y ^ 2 = -1) {n : ℕ} (hn : 1 ≤ n) :
     negPellF d n < negPellF d (n + 1) := by
-  obtain ⟨hX, hY, -⟩ := fund hd hneg
+  obtain ⟨hX, hY, -⟩ := negPellFund_pos_spec hd hneg
   obtain ⟨hF, -⟩ := negPell_succ d n
   have hX1 : (1 : ℤ) ≤ negPellFundX d := by exact_mod_cast hX
   have hY1 : (1 : ℤ) ≤ negPellFundY d := by exact_mod_cast hY

@@ -71,6 +71,7 @@ variable {E : Type*} [Countable E]
 ## A. Monotone limits along chains of measures
 -/
 
+omit [Countable E] in
 lemma bddAbove_range_apply (μ : ℕ → ProbabilityMeasure (ConfigSpace E))
     (A : Set (ConfigSpace E)) : BddAbove (Set.range (fun n => (μ n) A)) :=
   ⟨1, by rintro x ⟨n, rfl⟩; exact MeasureTheory.ProbabilityMeasure.apply_le_one _ _⟩
@@ -85,18 +86,22 @@ noncomputable def ivTwoPointInf (μ : ℕ → ProbabilityMeasure (ConfigSpace E)
     (A : Set (ConfigSpace E)) : NNReal :=
   ⨅ n, (μ n) A
 
+omit [Countable E] in
 lemma le_ivTwoPointSup (μ : ℕ → ProbabilityMeasure (ConfigSpace E))
     (A : Set (ConfigSpace E)) (n : ℕ) : (μ n) A ≤ ivTwoPointSup μ A :=
   le_ciSup (bddAbove_range_apply μ A) n
 
+omit [Countable E] in
 lemma ivTwoPointInf_le (μ : ℕ → ProbabilityMeasure (ConfigSpace E))
     (A : Set (ConfigSpace E)) (n : ℕ) : ivTwoPointInf μ A ≤ (μ n) A :=
   ciInf_le (OrderBot.bddBelow _) n
 
+omit [Countable E] in
 lemma ivTwoPointSup_pos (μ : ℕ → ProbabilityMeasure (ConfigSpace E))
     (A : Set (ConfigSpace E)) {n : ℕ} (hn : 0 < (μ n) A) : 0 < ivTwoPointSup μ A :=
   lt_of_lt_of_le hn (le_ivTwoPointSup μ A n)
 
+omit [Countable E] in
 lemma ivTwoPointInf_pos_of_uniform (μ : ℕ → ProbabilityMeasure (ConfigSpace E))
     (A : Set (ConfigSpace E)) {c : NNReal} (hc : 0 < c) (hbound : ∀ n, c ≤ (μ n) A) :
     0 < ivTwoPointInf μ A :=

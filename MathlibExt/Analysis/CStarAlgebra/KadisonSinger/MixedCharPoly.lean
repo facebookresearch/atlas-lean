@@ -403,7 +403,11 @@ private lemma ksAgreeAtZero_one_sub_pderiv_update_sum
       _ = 1 := by rw [hsum]; simp
   rw [hsumC, one_mul]
 
-private lemma ksEval_mixedCharacteristicPolynomial
+/-- The mixed characteristic polynomial of `A : Fin m → Matrix d d ℂ` at `x` comes from
+`mixedDetPolynomial A` by applying `1 - ∂` in each variable `Sum.inr i`, `i : Fin m` (the
+operator `mixedDifferential`), and then evaluating with every `Sum.inl` variable at `x` and every
+`Sum.inr` variable at `0`. -/
+theorem ksEval_mixedCharacteristicPolynomial
     {m : ℕ} {d : Type*} [Fintype d] [DecidableEq d]
     (A : Fin m → Matrix d d ℂ) (x : ℂ) :
     Polynomial.eval x (mixedCharacteristicPolynomial A) =

@@ -32,7 +32,6 @@ trifurcation in the weak sense; so the two counts can differ by the whole line.
 - `bc89_genuine_imp_isTrif` : classical trifurcations are trifurcations
 - `bc89_genuineTrif_open_degree_ge_three` : a classical trifurcation has open degree at least three
 - `bc89_upperLines_not_genuineTrif` : `bc60_upperLines` has no classical trifurcation
-- `bc89_genuineTcount_le_boundary_of_openForest` : a box open forest bounds the classical count
 - `bc89_status` : the statements together
 
 ## iii. Table of contents
@@ -179,11 +178,6 @@ lemma bc89_upperLines_genuine_le_boundary (n : ℕ) :
     bc48_Tcount_classical 2 bc60_upperLines n ≤ boxSV_boundaryCard 2 n := by
   rw [bc89_upperLines_genuineTcount_zero]; exact Nat.zero_le _
 
-lemma bc89_genuineTcount_le_boundary_of_openForest (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
-    (h : bst_BoxOpenForest ω n) :
-    bc48_Tcount_classical d ω n ≤ boxSV_boundaryCard d n :=
-  le_trans (bc89_genuineTcount_le_Tcount ω n) (bst_Tcount_le_boundary_of_boxOpenForest ω n h)
-
 lemma bc89_audit (μ : Measure (ConfigSpace (Sym2 (Site d))))
     [IsProbabilityMeasure μ] (hd : 1 ≤ d) (L : ℕ)
     (herg : IsErgodic (G := Multiplicative (Site d)) μ)
@@ -224,7 +218,9 @@ lemma bc89_status :
   · intro x; exact bc89_upperLines_not_genuineTrif x
   · intro n; exact bc89_upperLines_genuineTcount_zero n
   · intro ω x h; exact bc89_three_open_nbrs_of_genuine ω x h
-  · intro ω n h; exact bc89_genuineTcount_le_boundary_of_openForest ω n h
+  · intro ω n h
+    exact le_trans (bc89_genuineTcount_le_Tcount ω n)
+      (bst_Tcount_le_boundary_of_boxOpenForest ω n h)
   · intro L hL; exact bc61_wholeBox_severs_upperLines hL
 
 end StatMech.Walls

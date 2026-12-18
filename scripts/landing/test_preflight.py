@@ -808,7 +808,7 @@ class CheckCodeTests(unittest.TestCase):
         self.assertFalse(preflight.is_check_code("graph/links/x.jsonl", "100644"))
         for path in ("graph/links/schema.json", "graph/links/_defaults.json", "graph/atlas.json", "graph/roadmap/run.sh"):
             self.assertTrue(preflight.is_check_code(path), path)
-        for path in ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl",
+        for path in ("scripts/taxonomy.json", "scripts/mathgraph-map.jsonl",
                      "blueprint/links/Analysis.jsonl", "blueprint/roadmap/A/README.md",
                      "README.md", "docs/infra/version-bumps.md", "MathlibExt/X.lean", "docs/X.lean",
                      "scripts/card-moves.jsonl", "scripts/card-moves.d/0001.jsonl", "NOTICE", "LICENSE"):
@@ -835,7 +835,7 @@ class CheckCodeTests(unittest.TestCase):
                           f"{d}/limits.jsonl": ["graph/policy"],  # a link under data is no data
                           f"{d}/p.jsonl": ["scripts/check.py"]})  # however it is spelled; a manifest is code
         self.assertIn("one", read)  # the JSONL file, read as JSONL
-        records["scripts/wiki-sync.json"] = ["100644", "blob", "one"]  # the same bytes as a JSON file
+        records["scripts/taxonomy.json"] = ["100644", "blob", "one"]  # the same bytes as a JSON file
         read.clear()
         with self.assertRaises(ValueError):  # read again as what that file is: two documents are no JSON
             data_naming_other_files(records, reader)
@@ -863,7 +863,7 @@ class CheckCodeTests(unittest.TestCase):
         # The wiki's links, in its folder at HEAD: graph/ once it has moved there, blueprint/ before.
         links = "graph/links/" if any(path.startswith("graph/roadmap/") for path in records) else "blueprint/links/"
         churning = [entry for entry in preflight.DATA if entry.startswith(  # the records that churn, as DATA lists them
-            ("scripts/taxonomy.json", "scripts/wiki-sync.json", links))]
+            ("scripts/taxonomy.json", links))]
         hot = [path for path, mode in modes.items() if mode == "100644" and not preflight.is_code_kind(path, mode)
                and any(preflight._layout(path.split("/"), entry.split("/")) for entry in churning)]  # (a shard
         # named package.json is a manifest by its name: code, which a change to it shows by needing a hand check)

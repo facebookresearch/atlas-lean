@@ -137,8 +137,9 @@ theorem isLeastAbsInverse_succ_imp
     isLeastAbsInverse_succ_imp.switchingBounds (by omega) (by exact_mod_cast hn)
       hbez h.2.1 h.2.2⟩
 
--- Propagate the half-open bounds backwards from the final inverse, which is one.
-private theorem switching_bounds {r : ℕ → ℕ} {s : ℕ → ℤ} {N : ℕ}
+/-- **Half-open bounds along Euclidean switching data.** If `(r, s, N)` is Euclidean switching
+data and `i ≤ N`, then `-r_i < 2 s_{i+1} ≤ r_i`. -/
+theorem IsEuclidSwitchSeq.neg_lt_two_mul_and_two_mul_le {r : ℕ → ℕ} {s : ℕ → ℤ} {N : ℕ}
     (hseq : IsEuclidSwitchSeq r s N) {i : ℕ} (hi : i ≤ N) :
     -(r i : ℤ) < 2 * s (i + 1) ∧ 2 * s (i + 1) ≤ (r i : ℤ) := by
   obtain ⟨_, hpos, hdesc, hlast, _, hs, hbez⟩ := hseq
@@ -199,14 +200,14 @@ theorem euclid_bezout_coeffs_leastAbsInverse
     linarith [hmul]
   have hb2 : -((n / Nat.gcd m n : ℕ) : ℤ) < 2 * s 2 ∧
       2 * s 2 ≤ ((n / Nat.gcd m n : ℕ) : ℤ) := by
-    have h := switching_bounds
+    have h := IsEuclidSwitchSeq.neg_lt_two_mul_and_two_mul_le
       (r := r) (s := s) (N := N) ⟨hN, hpos, hdesc, hlast, hdiv, hs, hbez⟩
       (i := 1) hN
     rw [hr1] at h
     exact h
   have hb1 : -((m / Nat.gcd m n : ℕ) : ℤ) < 2 * s 1 ∧
       2 * s 1 ≤ ((m / Nat.gcd m n : ℕ) : ℤ) := by
-    have h := switching_bounds
+    have h := IsEuclidSwitchSeq.neg_lt_two_mul_and_two_mul_le
       (r := r) (s := s) (N := N) ⟨hN, hpos, hdesc, hlast, hdiv, hs, hbez⟩
       (i := 0) (Nat.zero_le N)
     rw [hr0] at h
@@ -234,7 +235,7 @@ theorem abs_lt_of_even_odd
   have hm : (r 0 : ℤ) = 2 * a := by omega
   have hn : (r 1 : ℤ) = 2 * b + 1 := by omega
   obtain ⟨hlo, hhi⟩ : -(r 1 : ℤ) < 2 * s 2 ∧ 2 * s 2 ≤ (r 1 : ℤ) :=
-    switching_bounds hseq (i := 1) hseq.1
+    IsEuclidSwitchSeq.neg_lt_two_mul_and_two_mul_le hseq (i := 1) hseq.1
   have hs : |s 2| ≤ (b : ℤ) := abs_le.mpr (by constructor <;> omega)
   obtain ⟨hN, hpos, hdesc, _, _, _, hswitch⟩ := hseq
   have hr : r 1 < r 0 := hdesc 0 (Nat.zero_le _)
@@ -282,7 +283,7 @@ theorem abs_eq_halves_iff_eq_two_of_odd_even
     omega
   · intro hr
     obtain ⟨hlo, hhi⟩ : -(r 1 : ℤ) < 2 * s 2 ∧ 2 * s 2 ≤ (r 1 : ℤ) :=
-      switching_bounds hseq (i := 1) hN
+      IsEuclidSwitchSeq.neg_lt_two_mul_and_two_mul_le hseq (i := 1) hN
     rw [hr] at hbez hlo hhi
     have hs₂ : s 2 = 1 := by
       by_contra h

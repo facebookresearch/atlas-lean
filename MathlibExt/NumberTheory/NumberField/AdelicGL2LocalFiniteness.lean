@@ -35,8 +35,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.NumberTheory.NumberField.AdeleRing
 public import Mathlib.RingTheory.DedekindDomain.AdicValuation
-import Mathlib.Topology.Algebra.RestrictedProduct.Basic
-import Mathlib.Topology.MetricSpace.Bounded
+import MathlibExt.NumberTheory.NumberField.AdelicCharacter
 
 @[expose] public section
 
@@ -86,117 +85,6 @@ section Proof
 
 variable (F : Type*) [Field F] [NumberField F]
 
-private def integralFiniteAdeles : Set (IsDedekindDomain.FiniteAdeleRing (𝓞 F) F) :=
-  {x | ∀ v : IsDedekindDomain.HeightOneSpectrum (𝓞 F), x v ∈ v.adicCompletionIntegers F}
-
-private theorem zero_mem_integralFiniteAdeles :
-    (0 : IsDedekindDomain.FiniteAdeleRing (𝓞 F) F) ∈ integralFiniteAdeles F :=
-  fun _ => zero_mem _
-
-private theorem isOpen_integralFiniteAdeles : IsOpen (integralFiniteAdeles F) := by
-  haveI : Fact (∀ v : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-      IsOpen (v.adicCompletionIntegers F : Set (v.adicCompletion F))) :=
-    ⟨fun _ => Valued.isOpen_valuationSubring _⟩
-  exact RestrictedProduct.isOpen_forall_mem
-    (fun v : IsDedekindDomain.HeightOneSpectrum (𝓞 F) =>
-      Valued.isOpen_valuationSubring _)
-
-private theorem fst_algebraMap (ξ : F) :
-    (algebraMap F (AdeleRing (𝓞 F) F) ξ).1 = algebraMap F (InfiniteAdeleRing F) ξ :=
-  rfl
-
-private theorem finite_setOf_algebraMap_mem {C : Set (AdeleRing (𝓞 F) F)}
-    (hC : IsCompact C) :
-    {ξ : F | algebraMap F (AdeleRing (𝓞 F) F) ξ ∈ C}.Finite := by
-  classical
-  have hO : IsOpen (integralFiniteAdeles F) := isOpen_integralFiniteAdeles F
-  have hCf : IsCompact (Prod.snd '' C) := hC.image continuous_snd
-  obtain ⟨t, -, hcover⟩ := hCf.elim_nhds_subcover
-    (fun y => (fun z => z - y) ⁻¹' integralFiniteAdeles F) fun y _ =>
-      (hO.preimage (continuous_id.sub continuous_const)).mem_nhds
-        (by simpa only [Set.mem_preimage, Pi.sub_apply, id_eq, sub_self] using
-          zero_mem_integralFiniteAdeles F)
-  have hcont : Continuous (InfiniteAdeleRing.ringEquiv_mixedSpace F) := by
-    change Continuous fun x : InfiniteAdeleRing F =>
-      InfiniteAdeleRing.ringEquiv_mixedSpace F x
-    simp only [NumberField.InfiniteAdeleRing.ringEquiv_mixedSpace_apply]
-    refine Continuous.prodMk ?_ ?_
-    · exact continuous_pi fun ⟨v, hv⟩ =>
-        (InfinitePlace.Completion.isometry_extensionEmbeddingOfIsReal hv).continuous.comp
-          (continuous_apply v)
-    · exact continuous_pi fun ⟨v, hv⟩ =>
-        (InfinitePlace.Completion.isometry_extensionEmbedding (v := v)).continuous.comp
-          (continuous_apply v)
-  have hCinf : IsCompact (InfiniteAdeleRing.ringEquiv_mixedSpace F '' (Prod.fst '' C)) :=
-    (hC.image continuous_fst).image hcont
-  have hD : IsCompact ((fun p : mixedEmbedding.mixedSpace F ×
-      mixedEmbedding.mixedSpace F => p.1 - p.2) ''
-        ((InfiniteAdeleRing.ringEquiv_mixedSpace F '' (Prod.fst '' C)) ×ˢ
-          (InfiniteAdeleRing.ringEquiv_mixedSpace F '' (Prod.fst '' C)))) :=
-    (hCinf.prod hCinf).image (continuous_fst.sub continuous_snd)
-  haveI : DiscreteTopology (mixedEmbedding.integerLattice F).toAddSubgroup :=
-    inferInstanceAs (DiscreteTopology (mixedEmbedding.integerLattice F))
-  have hL : ((fun p : mixedEmbedding.mixedSpace F × mixedEmbedding.mixedSpace F =>
-      p.1 - p.2) ''
-      ((InfiniteAdeleRing.ringEquiv_mixedSpace F '' (Prod.fst '' C)) ×ˢ
-        (InfiniteAdeleRing.ringEquiv_mixedSpace F '' (Prod.fst '' C))) ∩
-      (mixedEmbedding.integerLattice F : Set (mixedEmbedding.mixedSpace F))).Finite := by
-    refine Metric.finite_isBounded_inter_isClosed
-      (isDiscrete_iff_discreteTopology.mpr inferInstance) hD.isBounded ?_
-    rw [← Submodule.coe_toAddSubgroup]
-    exact AddSubgroup.isClosed_of_isDiscrete _
-      (isDiscrete_iff_discreteTopology.mpr inferInstance)
-  have hT : ∀ y : IsDedekindDomain.FiniteAdeleRing (𝓞 F) F,
-      {ξ : F | algebraMap F (AdeleRing (𝓞 F) F) ξ ∈ C ∧
-        (algebraMap F (AdeleRing (𝓞 F) F) ξ).2 - y ∈ integralFiniteAdeles F}.Finite := by
-    intro y
-    rcases Set.eq_empty_or_nonempty {ξ : F | algebraMap F (AdeleRing (𝓞 F) F) ξ ∈ C ∧
-        (algebraMap F (AdeleRing (𝓞 F) F) ξ).2 - y ∈ integralFiniteAdeles F} with
-      h0 | ⟨ξ₀, hξ₀C, hξ₀y⟩
-    · rw [h0]; exact Set.finite_empty
-    refine (hL.preimage (f := fun ξ : F => mixedEmbedding F (ξ - ξ₀)) fun a _ b _ h =>
-      sub_left_inj.1 (mixedEmbedding_injective F h)).subset ?_
-    rintro ξ ⟨hξC, hξy⟩
-    refine ⟨?_, ?_⟩
-    · refine ⟨(InfiniteAdeleRing.ringEquiv_mixedSpace F
-          (algebraMap F (AdeleRing (𝓞 F) F) ξ).1,
-          InfiniteAdeleRing.ringEquiv_mixedSpace F
-          (algebraMap F (AdeleRing (𝓞 F) F) ξ₀).1),
-        ⟨⟨(algebraMap F (AdeleRing (𝓞 F) F) ξ).1, ⟨_, hξC, rfl⟩, rfl⟩,
-          ⟨(algebraMap F (AdeleRing (𝓞 F) F) ξ₀).1, ⟨_, hξ₀C, rfl⟩, rfl⟩⟩, ?_⟩
-      change InfiniteAdeleRing.ringEquiv_mixedSpace F
-          (algebraMap F (AdeleRing (𝓞 F) F) ξ).1
-          - InfiniteAdeleRing.ringEquiv_mixedSpace F
-            (algebraMap F (AdeleRing (𝓞 F) F) ξ₀).1
-        = mixedEmbedding F (ξ - ξ₀)
-      rw [map_sub, fst_algebraMap, fst_algebraMap,
-        ← InfiniteAdeleRing.mixedEmbedding_eq_algebraMap_comp,
-        ← InfiniteAdeleRing.mixedEmbedding_eq_algebraMap_comp]
-    · have h2 : (algebraMap F (AdeleRing (𝓞 F) F) (ξ - ξ₀)).2
-          = (algebraMap F (AdeleRing (𝓞 F) F) ξ).2
-            - (algebraMap F (AdeleRing (𝓞 F) F) ξ₀).2 := by
-        rw [map_sub]; rfl
-      have hdiff : (algebraMap F (AdeleRing (𝓞 F) F) (ξ - ξ₀)).2
-          ∈ integralFiniteAdeles F := by
-        rw [h2, ← sub_sub_sub_cancel_right _ _ y]
-        exact fun v => sub_mem (hξy v) (hξ₀y v)
-      have hval : ∀ v : IsDedekindDomain.HeightOneSpectrum (𝓞 F),
-          v.valuation F (ξ - ξ₀) ≤ 1 := fun v => by
-        have h := (IsDedekindDomain.HeightOneSpectrum.mem_adicCompletionIntegers
-          (𝓞 F) F v).1 (hdiff v)
-        rwa [NumberField.AdeleRing.algebraMap_snd_apply,
-          IsDedekindDomain.HeightOneSpectrum.valuedAdicCompletion_eq_valuation'] at h
-      obtain ⟨o, ho⟩ :=
-        IsDedekindDomain.HeightOneSpectrum.mem_integers_of_valuation_le_one F (ξ - ξ₀) hval
-      change mixedEmbedding F (ξ - ξ₀) ∈
-        (mixedEmbedding.integerLattice F : Set (mixedEmbedding.mixedSpace F))
-      rw [← ho]
-      exact ⟨o, rfl⟩
-  refine (t.finite_toSet.biUnion fun y _ => hT y).subset fun ξ hξ => ?_
-  have h2 : (algebraMap F (AdeleRing (𝓞 F) F) ξ).2 ∈ Prod.snd '' C := ⟨_, hξ, rfl⟩
-  obtain ⟨y, hy, hyO⟩ := Set.mem_iUnion₂.1 (hcover h2)
-  exact Set.mem_iUnion₂.2 ⟨y, hy, hξ, hyO⟩
-
 /-- For a compact set of adelic matrices and fixed adelic `x, y`, only
 finitely many rational `GL(2)` points `γ` satisfy `x⁻¹ * γ * y` in the set. -/
 theorem adelicKernelLocalFiniteness : AdelicKernelLocalFiniteness F := by
@@ -211,7 +99,7 @@ theorem adelicKernelLocalFiniteness : AdelicKernelLocalFiniteness F := by
       (fun g : AdelicGL2 (𝓞 F) F =>
         (g : Matrix (Fin 2) (Fin 2) (AdeleRing (𝓞 F) F)) i j) ''
         ((fun g : AdelicGL2 (𝓞 F) F => x * g * y⁻¹) '' C)}.Finite :=
-    fun i j => finite_setOf_algebraMap_mem F (hE i j)
+    fun i j => NumberField.AdeleRing.finite_setOf_algebraMap_mem_of_isCompact F (hE i j)
   have hfin : {m : Fin 2 → Fin 2 → F | ∀ i, m i ∈ {r : Fin 2 → F | ∀ j, r j ∈
       {ξ : F | algebraMap F (AdeleRing (𝓞 F) F) ξ ∈
         (fun g : AdelicGL2 (𝓞 F) F =>

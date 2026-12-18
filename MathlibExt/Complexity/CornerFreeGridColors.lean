@@ -54,16 +54,17 @@ private lemma fan_or_corner (c r : ℕ) (z : ℕ → ℕ → Fin c) :
            _ ≤ _ := Nat.mul_le_mul_right _ i.isLt
     let rev (b : Fin K) : Fin K := ⟨K-1-b.val,by have := b.isLt; omega⟩
     let localC (b : Fin K) (x y : ℕ) := z (b.val*n+x) ((rev b).val*n+y)
+    -- A corner of the local coloring of block `b` is a corner of `z` on the big grid.
+    have lift_corner (b : Fin K) : Corner (localC b) n → Corner z (side c (r+1)) := by
+      rintro ⟨x,y,d,hd,hx,hy,h1,h2⟩; refine ⟨b.val*n+x,(rev b).val*n+y,d,hd,?_,?_,?_,?_⟩
+      · simpa [size,Nat.add_assoc] using step b ⟨x+d,hx⟩
+      · simpa [size,Nat.add_assoc] using step (rev b) ⟨y+d,hy⟩
+      · simpa [localC,Nat.add_assoc] using h1
+      · simpa [localC,Nat.add_assoc] using h2
     by_cases h : Corner z (side c (r+1))
     · exact Or.inl h
-    have localP (b : Fin K) : ∃ p : Pattern c r n, Fan (localC b) p := by
-      rcases ih (localC b) with ⟨x,y,d,hd,hx,hy,h1,h2⟩|yes
-      · apply False.elim (h ?_); refine ⟨b.val*n+x,(rev b).val*n+y,d,hd,?_,?_,?_,?_⟩
-        · simpa [size,Nat.add_assoc] using step b ⟨x+d,hx⟩
-        · simpa [size,Nat.add_assoc] using step (rev b) ⟨y+d,hy⟩
-        · simpa [localC,Nat.add_assoc] using h1
-        · simpa [localC,Nat.add_assoc] using h2
-      · exact yes
+    have localP (b : Fin K) : ∃ p : Pattern c r n, Fan (localC b) p :=
+      (ih (localC b)).resolve_left (fun hc => h (lift_corner b hc))
     choose pat ok using localP
     have number : Fintype.card (Pattern c r n) < Fintype.card (Fin K) := by
       simp [Pattern,K]; ring_nf; omega
@@ -90,13 +91,9 @@ private lemma fan_or_corner (c r : ℕ) (z : ℕ → ℕ → Fin c) :
       have := step hi ⟨x.val+u,hu⟩; rw [← xx] at this; omega
     let delta : Fin (r+1) → Fin (K*n) := Fin.cons ⟨D,by simpa using nd 0 (by simp)⟩
       (fun i => ⟨D+(d i).val,nd _ (arms i).2.1⟩)
-    have fresh (i) : v ≠ col i := by
-      intro hv; apply h
-      refine ⟨lo.val*n+x.val,(rev lo).val*n+y.val,(d i).val,(arms i).1,?_,?_,?_,?_⟩
-      · simpa [size,Nat.add_assoc] using step lo ⟨_,(arms i).2.1⟩
-      · simpa [size,Nat.add_assoc] using step (rev lo) ⟨_,(arms i).2.2.1⟩
-      · simpa [localC,Nat.add_assoc] using center.trans (hv.trans (arms i).2.2.2.1.symm)
-      · simpa [localC,Nat.add_assoc] using center.trans (hv.trans (arms i).2.2.2.2.symm)
+    have fresh (i) : v ≠ col i := fun hv => h (lift_corner lo ⟨x,y,d i,(arms i).1,(arms i).2.1,
+      (arms i).2.2.1,center.trans (hv.trans (arms i).2.2.2.1.symm),
+      center.trans (hv.trans (arms i).2.2.2.2.symm)⟩)
     refine Or.inr ⟨(X,Y,delta,Fin.cons v col,z X Y),?_,rfl,?_⟩
     · intro i j; refine Fin.cases ?_ (fun i => ?_) i <;> refine Fin.cases ?_ (fun j => ?_) j
       · simp

@@ -1078,6 +1078,68 @@ private lemma mwSubSub_ne {K : Type*} [Field K] (x a b : K) (hab : a ≠ b) :
     _ = x - (x - b) := by rw [h']
     _ = b := by ring
 
+/-- Let `x ≠ e`, where `e` is zero or has `v`-adic order zero. If `x ≠ 0` has negative order,
+then `x - e` has the same order as `x`. If `x` is zero or has nonnegative order, then `x - e`
+has nonnegative order. -/
+private lemma mwOrd_sub_root {R K : Type*} [CommRing R]
+    [IsDedekindDomain R] [Field K] [Algebra R K] [IsFractionRing R K]
+    (v : IsDedekindDomain.HeightOneSpectrum R) (x e : K) (hxe : x ≠ e)
+    (he : ∀ he : e ≠ 0, mwOrd v (Units.mk0 e he) = 0) :
+    (∀ hx : x ≠ 0, mwOrd v (Units.mk0 x hx) < 0 →
+        mwOrd v (Units.mk0 (x - e) (sub_ne_zero.mpr hxe)) = mwOrd v (Units.mk0 x hx)) ∧
+      ((∀ hx : x ≠ 0, 0 ≤ mwOrd v (Units.mk0 x hx)) →
+        0 ≤ mwOrd v (Units.mk0 (x - e) (sub_ne_zero.mpr hxe))) := by
+  constructor
+  · intro hx hneg
+    by_cases he0 : e = 0
+    · subst e
+      apply mwOrd_mk0_congr
+      ring
+    · exact mwOrd_sub_eq_left v x e hx he0 (sub_ne_zero.mpr hxe)
+        (by simpa only [he he0] using hneg)
+  · intro hxnonneg
+    by_cases hx : x = 0
+    · subst x
+      have he0 : e ≠ 0 := fun h => hxe h.symm
+      rw [mwOrd_mk0_congr v (sub_ne_zero.mpr hxe) (neg_ne_zero.mpr he0) (zero_sub e),
+        mwOrd_neg v e he0, he he0]
+    · by_cases he0 : e = 0
+      · subst e
+        simpa only [sub_zero] using hxnonneg hx
+      · by_cases hxord : mwOrd v (Units.mk0 x hx) = 0
+        · rw [← hxord]
+          exact mwOrd_le_sub v x e hx he0 (sub_ne_zero.mpr hxe) (by
+            rw [hxord, he he0])
+        · have := hxnonneg hx
+          rw [mwOrd_sub_eq_right v x e hx he0 (sub_ne_zero.mpr hxe) (by
+            rw [he he0]; omega), he he0]
+
+/-- If `a ≠ b` and `a - b` has `v`-adic order zero, then for `x ≠ a` and `x ≠ b` the
+elements `x - a` and `x - b` do not both have positive `v`-adic order. -/
+private lemma mwOrd_sub_not_both_pos {R K : Type*} [CommRing R]
+    [IsDedekindDomain R] [Field K] [Algebra R K] [IsFractionRing R K]
+    (v : IsDedekindDomain.HeightOneSpectrum R) (x a b : K)
+    (hxa : x ≠ a) (hxb : x ≠ b) (hab : a ≠ b)
+    (habv : mwOrd v (Units.mk0 (a - b) (sub_ne_zero.mpr hab)) = 0) :
+    ¬(0 < mwOrd v (Units.mk0 (x - a) (sub_ne_zero.mpr hxa)) ∧
+      0 < mwOrd v (Units.mk0 (x - b) (sub_ne_zero.mpr hxb))) := by
+  have hord1 : mwOrd v (1 : Kˣ) = 0 := by simp [mwOrd]
+  have hval_lt : ∀ (y : K) (hy : y ≠ 0), 0 < mwOrd v (Units.mk0 y hy) →
+      v.valuation K y < 1 := by
+    intro y hy hpos
+    have hle : mwOrd v (Units.mk0 y hy) ≤ mwOrd v (1 : Kˣ) ↔
+        v.valuation K ((1 : Kˣ) : K) ≤ v.valuation K (Units.mk0 y hy : K) := by
+      rw [mwOrd_le_iff_valuation_le, ← WithZero.coe_le_coe, v.valuationOfNeZero_eq,
+        v.valuationOfNeZero_eq]
+    rw [hord1] at hle
+    simpa using lt_of_not_ge (mt hle.mpr (not_le.mpr hpos))
+  have hab1 : v.valuation K (a - b) = 1 := by
+    simpa using (mwOrd_eq_iff_valuation_eq v _ 1).mp (habv.trans hord1.symm)
+  rintro ⟨hpa, hpb⟩
+  have hlt := (v.valuation K).map_sub_lt (hval_lt (x - b) _ hpb) (hval_lt (x - a) _ hpa)
+  rw [sub_sub_sub_cancel_left b a x, hab1] at hlt
+  exact lt_irrefl 1 hlt
+
 private lemma mwGoodPrime_even {R K : Type*} [CommRing R]
     [IsDedekindDomain R] [Field K] [Algebra R K] [IsFractionRing R K]
     (v : IsDedekindDomain.HeightOneSpectrum R)
@@ -1108,227 +1170,53 @@ private lemma mwGoodPrime_even {R K : Type*} [CommRing R]
   have hord := congrArg (mwOrd v) hunit
   rw [mwOrd_pow, mwOrd_mul, mwOrd_mul] at hord
   norm_num at hord
-  by_cases hx0 : x = 0
-  · have hd₁ : mwOrd v d₁ = 0 := by
-      dsimp only [d₁]
-      by_cases he₁0 : e₁ = 0
-      · exact (hx₁ (hx0.trans he₁0.symm)).elim
-      · calc
-          mwOrd v (Units.mk0 (x - e₁) (sub_ne_zero.mpr hx₁)) =
-              mwOrd v (Units.mk0 (-e₁) (neg_ne_zero.mpr he₁0)) := by
-            apply mwOrd_mk0_congr
-            rw [hx0]
-            ring
-          _ = mwOrd v (Units.mk0 e₁ he₁0) := mwOrd_neg v e₁ he₁0
-          _ = 0 := he₁ he₁0
-    have hd₂ : mwOrd v d₂ = 0 := by
-      dsimp only [d₂]
-      by_cases he₂0 : e₂ = 0
-      · exact (hx₂ (hx0.trans he₂0.symm)).elim
-      · calc
-          mwOrd v (Units.mk0 (x - e₂) (sub_ne_zero.mpr hx₂)) =
-              mwOrd v (Units.mk0 (-e₂) (neg_ne_zero.mpr he₂0)) := by
-            apply mwOrd_mk0_congr
-            rw [hx0]
-            ring
-          _ = mwOrd v (Units.mk0 e₂ he₂0) := mwOrd_neg v e₂ he₂0
-          _ = 0 := he₂ he₂0
-    have hd₃ : mwOrd v d₃ = 0 := by
-      dsimp only [d₃]
-      by_cases he₃0 : e₃ = 0
-      · exact (hx₃ (hx0.trans he₃0.symm)).elim
-      · calc
-          mwOrd v (Units.mk0 (x - e₃) (sub_ne_zero.mpr hx₃)) =
-              mwOrd v (Units.mk0 (-e₃) (neg_ne_zero.mpr he₃0)) := by
-            apply mwOrd_mk0_congr
-            rw [hx0]
-            ring
-          _ = mwOrd v (Units.mk0 e₃ he₃0) := mwOrd_neg v e₃ he₃0
-          _ = 0 := he₃ he₃0
-    rw [hd₁, hd₂, hd₃]
-    simp
-  · let ux : Kˣ := Units.mk0 x hx0
-    by_cases hneg : mwOrd v ux < 0
-    · have hd₁ : mwOrd v d₁ = mwOrd v ux := by
-        dsimp only [d₁, ux]
-        by_cases he₁0 : e₁ = 0
-        · subst e₁
-          apply mwOrd_mk0_congr
-          ring
-        · exact mwOrd_sub_eq_left v x e₁ hx0 he₁0 (sub_ne_zero.mpr hx₁)
-            (by simpa only [he₁ he₁0] using hneg)
-      have hd₂ : mwOrd v d₂ = mwOrd v ux := by
-        dsimp only [d₂, ux]
-        by_cases he₂0 : e₂ = 0
-        · subst e₂
-          apply mwOrd_mk0_congr
-          ring
-        · exact mwOrd_sub_eq_left v x e₂ hx0 he₂0 (sub_ne_zero.mpr hx₂)
-            (by simpa only [he₂ he₂0] using hneg)
-      have hd₃ : mwOrd v d₃ = mwOrd v ux := by
-        dsimp only [d₃, ux]
-        by_cases he₃0 : e₃ = 0
-        · subst e₃
-          apply mwOrd_mk0_congr
-          ring
-        · exact mwOrd_sub_eq_left v x e₃ hx0 he₃0 (sub_ne_zero.mpr hx₃)
-            (by simpa only [he₃ he₃0] using hneg)
-      rw [hd₁, hd₂, hd₃] at hord ⊢
-      constructor <;> omega
-    · have hxnonneg : 0 ≤ mwOrd v ux := le_of_not_gt hneg
-      change 0 ≤ mwOrd v (Units.mk0 x hx0) at hxnonneg
-      have hd₁ : 0 ≤ mwOrd v d₁ := by
-        dsimp only [d₁]
-        by_cases he₁0 : e₁ = 0
-        · subst e₁
-          simpa only [sub_zero] using hxnonneg
-        · by_cases hxord : mwOrd v (Units.mk0 x hx0) = 0
-          · rw [← hxord]
-            exact mwOrd_le_sub v x e₁ hx0 he₁0 (sub_ne_zero.mpr hx₁) (by
-              rw [hxord, he₁ he₁0])
-          · rw [mwOrd_sub_eq_right v x e₁ hx0 he₁0 (sub_ne_zero.mpr hx₁) (by
-              rw [he₁ he₁0]; omega), he₁ he₁0]
-      have hd₂ : 0 ≤ mwOrd v d₂ := by
-        dsimp only [d₂]
-        by_cases he₂0 : e₂ = 0
-        · subst e₂
-          simpa only [sub_zero] using hxnonneg
-        · by_cases hxord : mwOrd v (Units.mk0 x hx0) = 0
-          · rw [← hxord]
-            exact mwOrd_le_sub v x e₂ hx0 he₂0 (sub_ne_zero.mpr hx₂) (by
-              rw [hxord, he₂ he₂0])
-          · rw [mwOrd_sub_eq_right v x e₂ hx0 he₂0 (sub_ne_zero.mpr hx₂) (by
-              rw [he₂ he₂0]; omega), he₂ he₂0]
-      have hd₃ : 0 ≤ mwOrd v d₃ := by
-        dsimp only [d₃]
-        by_cases he₃0 : e₃ = 0
-        · subst e₃
-          simpa only [sub_zero] using hxnonneg
-        · by_cases hxord : mwOrd v (Units.mk0 x hx0) = 0
-          · rw [← hxord]
-            exact mwOrd_le_sub v x e₃ hx0 he₃0 (sub_ne_zero.mpr hx₃) (by
-              rw [hxord, he₃ he₃0])
-          · rw [mwOrd_sub_eq_right v x e₃ hx0 he₃0 (sub_ne_zero.mpr hx₃) (by
-              rw [he₃ he₃0]; omega), he₃ he₃0]
-      have hdiff₁₂ : mwOrd v (Units.mk0 ((x - e₁) - (x - e₂))
-          (mwSubSub_ne x e₁ e₂ h₁₂)) = 0 := by
-        calc
-          _ = mwOrd v (Units.mk0 (-(e₁ - e₂)) (neg_ne_zero.mpr (sub_ne_zero.mpr h₁₂))) := by
-            apply mwOrd_mk0_congr
-            ring
-          _ = mwOrd v (Units.mk0 (e₁ - e₂) (sub_ne_zero.mpr h₁₂)) :=
-            mwOrd_neg v _ (sub_ne_zero.mpr h₁₂)
-          _ = 0 := h₁₂v
-      have hdiff₁₃ : mwOrd v (Units.mk0 ((x - e₁) - (x - e₃))
-          (mwSubSub_ne x e₁ e₃ h₁₃)) = 0 := by
-        calc
-          _ = mwOrd v (Units.mk0 (-(e₁ - e₃)) (neg_ne_zero.mpr (sub_ne_zero.mpr h₁₃))) := by
-            apply mwOrd_mk0_congr
-            ring
-          _ = mwOrd v (Units.mk0 (e₁ - e₃) (sub_ne_zero.mpr h₁₃)) :=
-            mwOrd_neg v _ (sub_ne_zero.mpr h₁₃)
-          _ = 0 := h₁₃v
-      have hdiff₂₃ : mwOrd v (Units.mk0 ((x - e₂) - (x - e₃))
-          (mwSubSub_ne x e₂ e₃ h₂₃)) = 0 := by
-        calc
-          _ = mwOrd v (Units.mk0 (-(e₂ - e₃)) (neg_ne_zero.mpr (sub_ne_zero.mpr h₂₃))) := by
-            apply mwOrd_mk0_congr
-            ring
-          _ = mwOrd v (Units.mk0 (e₂ - e₃) (sub_ne_zero.mpr h₂₃)) :=
-            mwOrd_neg v _ (sub_ne_zero.mpr h₂₃)
-          _ = 0 := h₂₃v
-      have hn₁₂ : ¬(0 < mwOrd v d₁ ∧ 0 < mwOrd v d₂) := by
-        rintro ⟨hp₁, hp₂⟩
-        rcases le_total (mwOrd v d₁) (mwOrd v d₂) with hle | hle
-        · have := mwOrd_le_sub v (x - e₁) (x - e₂) (sub_ne_zero.mpr hx₁)
-              (sub_ne_zero.mpr hx₂) (mwSubSub_ne x e₁ e₂ h₁₂) hle
-          rw [hdiff₁₂] at this
-          change mwOrd v d₁ ≤ 0 at this
-          omega
-        · have hs := mwOrd_le_sub v (x - e₂) (x - e₁) (sub_ne_zero.mpr hx₂)
-              (sub_ne_zero.mpr hx₁) (mwSubSub_ne x e₂ e₁ h₁₂.symm) hle
-          have hnegdiff : mwOrd v (Units.mk0 ((x - e₂) - (x - e₁))
-              (mwSubSub_ne x e₂ e₁ h₁₂.symm)) = 0 := by
-            calc
-              _ = mwOrd v (Units.mk0 (-((x - e₁) - (x - e₂)))
-                  (neg_ne_zero.mpr (mwSubSub_ne x e₁ e₂ h₁₂))) := by
-                apply mwOrd_mk0_congr
-                ring
-              _ = _ := mwOrd_neg v _ (mwSubSub_ne x e₁ e₂ h₁₂)
-              _ = 0 := hdiff₁₂
-          rw [hnegdiff] at hs
-          change mwOrd v d₂ ≤ 0 at hs
-          omega
-      have hn₁₃ : ¬(0 < mwOrd v d₁ ∧ 0 < mwOrd v d₃) := by
-        rintro ⟨hp₁, hp₃⟩
-        rcases le_total (mwOrd v d₁) (mwOrd v d₃) with hle | hle
-        · have := mwOrd_le_sub v (x - e₁) (x - e₃) (sub_ne_zero.mpr hx₁)
-              (sub_ne_zero.mpr hx₃) (mwSubSub_ne x e₁ e₃ h₁₃) hle
-          rw [hdiff₁₃] at this
-          change mwOrd v d₁ ≤ 0 at this
-          omega
-        · have hs := mwOrd_le_sub v (x - e₃) (x - e₁) (sub_ne_zero.mpr hx₃)
-              (sub_ne_zero.mpr hx₁) (mwSubSub_ne x e₃ e₁ h₁₃.symm) hle
-          have hnegdiff : mwOrd v (Units.mk0 ((x - e₃) - (x - e₁))
-              (mwSubSub_ne x e₃ e₁ h₁₃.symm)) = 0 := by
-            calc
-              _ = mwOrd v (Units.mk0 (-((x - e₁) - (x - e₃)))
-                  (neg_ne_zero.mpr (mwSubSub_ne x e₁ e₃ h₁₃))) := by
-                apply mwOrd_mk0_congr
-                ring
-              _ = _ := mwOrd_neg v _ (mwSubSub_ne x e₁ e₃ h₁₃)
-              _ = 0 := hdiff₁₃
-          rw [hnegdiff] at hs
-          change mwOrd v d₃ ≤ 0 at hs
-          omega
-      have hn₂₃ : ¬(0 < mwOrd v d₂ ∧ 0 < mwOrd v d₃) := by
-        rintro ⟨hp₂, hp₃⟩
-        rcases le_total (mwOrd v d₂) (mwOrd v d₃) with hle | hle
-        · have := mwOrd_le_sub v (x - e₂) (x - e₃) (sub_ne_zero.mpr hx₂)
-              (sub_ne_zero.mpr hx₃) (mwSubSub_ne x e₂ e₃ h₂₃) hle
-          rw [hdiff₂₃] at this
-          change mwOrd v d₂ ≤ 0 at this
-          omega
-        · have hs := mwOrd_le_sub v (x - e₃) (x - e₂) (sub_ne_zero.mpr hx₃)
-              (sub_ne_zero.mpr hx₂) (mwSubSub_ne x e₃ e₂ h₂₃.symm) hle
-          have hnegdiff : mwOrd v (Units.mk0 ((x - e₃) - (x - e₂))
-              (mwSubSub_ne x e₃ e₂ h₂₃.symm)) = 0 := by
-            calc
-              _ = mwOrd v (Units.mk0 (-((x - e₂) - (x - e₃)))
-                  (neg_ne_zero.mpr (mwSubSub_ne x e₂ e₃ h₂₃))) := by
-                apply mwOrd_mk0_congr
-                ring
-              _ = _ := mwOrd_neg v _ (mwSubSub_ne x e₂ e₃ h₂₃)
-              _ = 0 := hdiff₂₃
-          rw [hnegdiff] at hs
-          change mwOrd v d₃ ≤ 0 at hs
-          omega
-      constructor
-      · by_cases hzero : mwOrd v d₁ = 0
+  by_cases hneg : ∃ hx0 : x ≠ 0, mwOrd v (Units.mk0 x hx0) < 0
+  · obtain ⟨hx0, hneg⟩ := hneg
+    have hd₁ : mwOrd v d₁ = mwOrd v (Units.mk0 x hx0) :=
+      (mwOrd_sub_root v x e₁ hx₁ he₁).1 hx0 hneg
+    have hd₂ : mwOrd v d₂ = mwOrd v (Units.mk0 x hx0) :=
+      (mwOrd_sub_root v x e₂ hx₂ he₂).1 hx0 hneg
+    have hd₃ : mwOrd v d₃ = mwOrd v (Units.mk0 x hx0) :=
+      (mwOrd_sub_root v x e₃ hx₃ he₃).1 hx0 hneg
+    rw [hd₁, hd₂, hd₃] at hord ⊢
+    constructor <;> omega
+  · have hxnonneg : ∀ hx0 : x ≠ 0, 0 ≤ mwOrd v (Units.mk0 x hx0) :=
+      fun hx0 => le_of_not_gt fun h => hneg ⟨hx0, h⟩
+    have hd₁ : 0 ≤ mwOrd v d₁ := (mwOrd_sub_root v x e₁ hx₁ he₁).2 hxnonneg
+    have hd₂ : 0 ≤ mwOrd v d₂ := (mwOrd_sub_root v x e₂ hx₂ he₂).2 hxnonneg
+    have hd₃ : 0 ≤ mwOrd v d₃ := (mwOrd_sub_root v x e₃ hx₃ he₃).2 hxnonneg
+    have hn₁₂ : ¬(0 < mwOrd v d₁ ∧ 0 < mwOrd v d₂) :=
+      mwOrd_sub_not_both_pos v x e₁ e₂ hx₁ hx₂ h₁₂ h₁₂v
+    have hn₁₃ : ¬(0 < mwOrd v d₁ ∧ 0 < mwOrd v d₃) :=
+      mwOrd_sub_not_both_pos v x e₁ e₃ hx₁ hx₃ h₁₃ h₁₃v
+    have hn₂₃ : ¬(0 < mwOrd v d₂ ∧ 0 < mwOrd v d₃) :=
+      mwOrd_sub_not_both_pos v x e₂ e₃ hx₂ hx₃ h₂₃ h₂₃v
+    constructor
+    · by_cases hzero : mwOrd v d₁ = 0
+      · rw [hzero]
+        exact dvd_zero 2
+      · have hd₂z : mwOrd v d₂ = 0 := by omega
+        have hd₃z : mwOrd v d₃ = 0 := by omega
+        refine ⟨mwOrd v (Units.mk0 z hz), ?_⟩
+        rw [hd₂z, hd₃z, add_zero] at hord
+        simpa only [add_zero, d₁] using hord.symm
+    · constructor
+      · by_cases hzero : mwOrd v d₂ = 0
         · rw [hzero]
           exact dvd_zero 2
-        · have hd₂z : mwOrd v d₂ = 0 := by omega
+        · have hd₁z : mwOrd v d₁ = 0 := by omega
           have hd₃z : mwOrd v d₃ = 0 := by omega
           refine ⟨mwOrd v (Units.mk0 z hz), ?_⟩
-          rw [hd₂z, hd₃z, add_zero] at hord
-          simpa only [add_zero, d₁] using hord.symm
-      · constructor
-        · by_cases hzero : mwOrd v d₂ = 0
-          · rw [hzero]
-            exact dvd_zero 2
-          · have hd₁z : mwOrd v d₁ = 0 := by omega
-            have hd₃z : mwOrd v d₃ = 0 := by omega
-            refine ⟨mwOrd v (Units.mk0 z hz), ?_⟩
-            rw [hd₁z, hd₃z, zero_add, add_zero] at hord
-            exact hord.symm
-        · by_cases hzero : mwOrd v d₃ = 0
-          · rw [hzero]
-            exact dvd_zero 2
-          · have hd₁z : mwOrd v d₁ = 0 := by omega
-            have hd₂z : mwOrd v d₂ = 0 := by omega
-            refine ⟨mwOrd v (Units.mk0 z hz), ?_⟩
-            rw [hd₁z, hd₂z, zero_add] at hord
-            simpa only [zero_add, d₃] using hord.symm
+          rw [hd₁z, hd₃z, zero_add, add_zero] at hord
+          exact hord.symm
+      · by_cases hzero : mwOrd v d₃ = 0
+        · rw [hzero]
+          exact dvd_zero 2
+        · have hd₁z : mwOrd v d₁ = 0 := by omega
+          have hd₂z : mwOrd v d₂ = 0 := by omega
+          refine ⟨mwOrd v (Units.mk0 z hz), ?_⟩
+          rw [hd₁z, hd₂z, zero_add] at hord
+          simpa only [zero_add, d₃] using hord.symm
 
 private lemma mwValuationMod_two_eq_one_of_dvd {R K : Type*} [CommRing R]
     [IsDedekindDomain R] [Field K] [Algebra R K] [IsFractionRing R K]

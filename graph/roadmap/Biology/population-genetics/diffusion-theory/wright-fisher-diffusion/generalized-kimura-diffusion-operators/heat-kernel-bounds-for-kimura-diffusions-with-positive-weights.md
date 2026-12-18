@@ -1,6 +1,6 @@
 # Heat-kernel bounds for Kimura diffusions with positive weights
 
-Let $L$ be a generalized Kimura diffusion operator with smooth coefficients on a compact manifold with corners $P$, with weighted measure $\mu_L$ and intrinsic metric $\rho_i$ as in the [Harnack inequality](parabolic-harnack-inequality-for-generalized-kimura-diffusions.md), and suppose the weights of $L$ are positive along every boundary component.
+Let $L$ be a generalized Kimura diffusion operator with smooth coefficients on a compact manifold with corners $P$, with weighted measure $\mu_L$ and intrinsic metric $\rho_i$ as in the [metric and Hölder estimates](parabolic-harnack-inequality-for-generalized-kimura-diffusions.md), and suppose the weights of $L$ are positive along every boundary component.
 
 **Theorem (Epstein–Mazzeo, Theorem 5.1).** If $u$ is a weak solution of $(\partial_t - L)u = 0$ with $u(\cdot,0) = f \in L^2(P; d\mu_L)$, then $u \in C^\infty(P \times (0,\infty))$.
 
@@ -14,7 +14,7 @@ When the weights are constant along the boundary and $L$ is defined by a globall
 
 ## Depends on
 
-- [Parabolic Harnack inequality for generalized Kimura diffusions](parabolic-harnack-inequality-for-generalized-kimura-diffusions.md)
+- [Metric and Hölder estimates for generalized Kimura diffusions](parabolic-harnack-inequality-for-generalized-kimura-diffusions.md)
 
 ## Expansion
 

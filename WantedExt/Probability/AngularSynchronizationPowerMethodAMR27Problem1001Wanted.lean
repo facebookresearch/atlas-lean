@@ -6,32 +6,26 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-/-
+module
+
+public import Batteries.Util.ProofWanted
+public import MathlibExt.Probability.AngularSynchronizationShared
+
+/-!
 # Angular synchronization by the projected power method (Bandeira, Open Problem 10.1)
 
 Bandeira, Ten Lectures and Forty-Two Open Problems, Open Problem 10.1: in the model `C = z z* + σ
 W`, does the projected power method `x ↦ ((C x)_k / |(C x)_k|)_k` converge with high probability to
 the optimal solution of angular synchronization, `max x* C x` over `|x_k| = 1`, when the Gaussian
 noise is small enough (for which values of `σ`)?
--/
 
-module
-
-public import Batteries.Util.ProofWanted
-public import WantedExt.Probability.AngularSynchronizationShared
-
-@[expose] public section
-
-namespace MathlibExt.Probability.AngularSynchronizationPowerMethodAMR27Problem1001Wanted
-
-/-!
 Source: A. S. Bandeira, Ten Lectures and Forty-Two Open Problems in the Mathematics of Data Science
 (2015-2016), Section 10.2, Open Problem 10.1,
 https://afonsobandeira.wordpress.com/2015/12/09/42l10psynchronization/. UnsolvedMath record
 UM-02801001 (`AMR-027-1001`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 The noise model, problem (P) and uniqueness up to a global phase are those of
-`WantedExt/Probability/AngularSynchronizationShared.lean` (Zhong-Boumal, Section 1). The method is
+`MathlibExt/Probability/AngularSynchronizationShared.lean` (Zhong-Boumal, Section 1). The method is
 Algorithm 1 of Zhong and Boumal (generalized power method without shift), which is Bandeira's
 Algorithm 10.1 started at a leading eigenvector: `x₀` is a leading eigenvector of `C` with `‖x₀‖₂ =
 √n` (for Hermitian `C`, a maximizer of `x* C x` on the sphere `‖x‖₂² = n`), and `x_{t+1} = P(C x_t)`
@@ -42,6 +36,10 @@ noise sequence `0 ≤ σ_n ≤ c √(n / log n)` and all signals `z_n`: the oute
 event tends to `0`. Bandeira's 'small enough noise' (in the notes: 'for which values of σ') is fixed
 at the scale of Zhong and Boumal.
 -/
+
+@[expose] public section
+
+namespace MathlibExt.Probability.AngularSynchronizationPowerMethodAMR27Problem1001Wanted
 
 open MeasureTheory Matrix Complex Filter Topology
 open MathlibExt.Probability.AngularSynchronizationShared

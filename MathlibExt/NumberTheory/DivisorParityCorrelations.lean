@@ -81,7 +81,7 @@ private lemma mem_supp {l : List ℕ} {n p : ℕ} (h : p ∈ supp l n) : ∃ b �
 private def modulus (H : ℕ) (l : List ℕ) (n : ℕ) := H.factorial * (l.map (n+·)).prod
 
 private lemma small_support {l : List ℕ} {H b n m p : ℕ} (hb : b ∉ l) (hH : ∀ h ∈ b::l, h ≤ H)
-    (hn : 0 < n) (_hm : 0 < m) (heq : supp (b::l) n = supp (b::l) m)
+    (hn : 0 < n) (heq : supp (b::l) n = supp (b::l) m)
     (hp : p.Prime) (hd : p ∣ n + b) : p ∣ modulus H (b::l) m := by
   by_cases hsmall : p ≤ H
   · exact dvd_mul_of_dvd_left (Nat.dvd_factorial hp.pos hsmall) _
@@ -174,7 +174,7 @@ private lemma collision_bound (b H : ℕ) (l : List ℕ) (hb : b ∉ l) (hH : �
       have hpv := Nat.dvd_of_mem_primeFactors hp
       have hpn : p ∣ n + b := hrep ▸ dvd_mul_of_dvd_right hpv _
       exact Nat.mem_primeFactors.mpr ⟨Nat.prime_of_mem_primeFactors hp,
-        small_support hb hH hnp (mem_Ioc.mp hm).1 he (Nat.prime_of_mem_primeFactors hp) hpn,hM.ne'⟩
+        small_support hb hH hnp he (Nat.prime_of_mem_primeFactors hp) hpn,hM.ne'⟩
     · simp only [id_eq,Nat.prod_primeFactors_of_squarefree hsq,hrep]; omega
   refine (card_le_card hsub).trans (card_image_le.trans ?_)
   simp only [card_product,Nat.card_Icc,Nat.add_sub_cancel,card_powerset]

@@ -329,8 +329,8 @@ lemma triProd_le_mem {L : List (ℝ × ℝ)} (hL : Valid L) {a : ℝ × ℝ} (ha
   have hs0 := triProd_nonneg hvs x
   have ht := triProd_le_one hvt x
   have ht0 := triProd_nonneg hvt x
-  obtain ⟨h1, h2, h3⟩ := hL a ha
-  have hr := triRefuse_nonneg (p := x) h1 h2 h3
+  obtain ⟨_, h2, h3⟩ := hL a ha
+  have hr := triRefuse_nonneg (v := a.1) (p := x) h2 h3
   calc triProd s x * (triRefuse a.1 a.2 x * triProd t x) ≤ 1 * (triRefuse a.1 a.2 x * 1) :=
         mul_le_mul hs (mul_le_mul_of_nonneg_left ht hr) (by positivity) zero_le_one
     _ = triRefuse a.1 a.2 x := by ring

@@ -252,7 +252,7 @@ instance (κ : S → Measure S) (ν : Measure S) [IsProbabilityMeasure ν] :
   infer_instance
 
 -- The initial state of the jump–hold chain has law `ν`.
-theorem law_map_fst (κ : S → Measure S) (ν : Measure S) [IsProbabilityMeasure ν] :
+theorem law_map_fst (κ : S → Measure S) (ν : Measure S) :
     (law κ ν).map Prod.fst = ν := by
   simp [law]
 

@@ -25,6 +25,7 @@ public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Complexity.Karp.Partition
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.MultiprocessorSchedulingDefs
+public import CSLibExt.Complexity.NPComplete.MultiprocessorScheduling
 
 @[expose] public section
 
@@ -46,15 +47,12 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`).
+The module states the polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed` from
+PARTITION (`MetaMathlibExt.Complexity.NPComplete.Partition.partitionDec`), one of the two halves of
+NP-completeness described in `WantedExt/README.md`. The theorem `multiprocessorScheduling_mem_NP`,
+membership in `Cslib.Complexity.NP`, is proved in the module `MultiprocessorScheduling` of
+`CSLibExt.Complexity.NPComplete`.
 -/
-
-/-- **MULTIPROCESSOR SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded
-certificate checkable in polynomial time. -/
-public theorem_wanted multiprocessorScheduling_mem_NP :
-    multiprocessorSchedulingDec ∈ Cslib.Complexity.NP
 
 /-- **PARTITION reduces to MULTIPROCESSOR SCHEDULING.** The reduction is polynomial-time and
 preserves the decision on every bit string.
