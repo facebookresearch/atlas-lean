@@ -6,6 +6,7 @@ Let $U\subseteq\mathbb C$ be a domain and $(a_j)_{j\ge1}$ a sequence of distinct
 
 - [Is Plane Domain](../../../not-yet-classified/hayman-problem694-source-formulation/is-plane-domain.md): $U$ is open and connected.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): every point of $U$ has a disc in $U$ containing no point of $A$ other than possibly its center.
+- [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): the function is complex differentiable at every point of the open set $U\setminus A$.
 - [Essential isolated singularity](is-essential-isolated-singularity-at.md): at each prescribed point the function has neither a finite limit nor modulus tending to infinity.
 
 ## Proof depends on
