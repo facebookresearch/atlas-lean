@@ -24,6 +24,7 @@ public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesIsSignatureCarmic
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesInfinitePrimaryFiveCarmichaelOfPrimeKTuples
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesPrimaryFiveCarmichaelPairsOfPrimeKTuples
 public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesPrimaryThirteenCarmichaelPairsOfPrimeKTuples
+public import MathlibExt.NumberTheory.AbsoluteLucasPseudoprimesIsUniversalLinearDFormChernick
 
 namespace MetaMathlibExt
 
@@ -82,27 +83,6 @@ Definition 4. -/
 theorem not_isSignatureCarmichael_four (σ : List ℤ) : ¬ IsSignatureCarmichael σ 4 := by
   rintro ⟨h, -⟩
   exact absurd h (by decide)
-
-/-- **Universal $D$-forms.** Let $D$ be an integer, $\sigma$ a list of integers, and
-$f(x) = (a_1 x + b_1) \cdots (a_k x + b_k)$ a product of linear factors with integer coefficients.
-Then $f$ is a universal $D$-form with respect to $\sigma$ when: every factor has $a_i \ne 0$ and
-$\gcd(a_i, b_i) = 1$; for every prime $\ell$ there is an integer $x$ with $\ell \nmid f(x)$; and
-for every integer $x$ at which every factor $a_i x + b_i$ is a positive prime, the product $f(x)$
-is $D$-Carmichael and the Jacobi symbols $\left(\frac{D}{p}\right)$, for $p$ running through the
-prime factors of $f(x)$ in increasing order and counted with multiplicity, form the list $\sigma$.
-
-Here $x$ ranges over all integers rather than $x \ge 0$, since forms such as $p + D x$ are
-used with $D < 0$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Section 1 (definition of a universal `D`-form). -/
-def IsUniversalLinearDForm (D : ℤ) (σ : List ℤ) (l : List (ℤ × ℤ)) : Prop :=
-  (∀ ab ∈ l, ab.1 ≠ 0 ∧ Int.gcd ab.1 ab.2 = 1) ∧
-    (∀ ℓ : ℕ, ℓ.Prime → ∃ x : ℤ, ¬ (ℓ : ℤ) ∣ (l.map fun ab => ab.1 * (x : ℤ) + ab.2).prod) ∧
-    ∀ x : ℤ, (∀ ab ∈ l, 0 < ab.1 * x + ab.2 ∧ (ab.1 * x + ab.2).natAbs.Prime) →
-      IsDCarmichael D (l.map fun ab => (ab.1 * x + ab.2).natAbs).prod ∧
-        ((l.map fun ab => (ab.1 * x + ab.2).natAbs).prod.primeFactorsList.map
-          fun p => jacobiSym D p) = σ
 
 /-- **$x(x+1)$ is never a universal form.** For every integer $D$ and every finite sequence
 $\sigma$ of integers, the product of the linear factors $x$ and $x + 1$ is not a universal
@@ -167,31 +147,6 @@ public theorem_wanted twoFactor_isDCarmichael {D : ℤ}
           n.primeFactorsList.map (fun r => jacobiSym D r) = [-1, 1]}.Infinite) ∧
     ∀ n : ℕ, (IsDCarmichael 5 n ∧ n.primeFactorsList.length = 2) ↔
       ∃ x : ℕ, 1 ≤ x ∧ (10 * x + 7).Prime ∧ (10 * x + 9).Prime ∧ n = (10 * x + 7) * (10 * x + 9)
-
-/-- **Chernick-type universal forms for three prime factors.** Let $D$ be an integer and let
-$3 < p_1 < p_2 < p_3$ be primes such that $p_1 p_2 p_3$ is $D$-Carmichael, and write
-$\varepsilon_i = \left(\frac{D}{p_i}\right)$ for the Jacobi symbols. Let $g$ be the greatest common
-divisor of $p_1 - \varepsilon_1$, $p_2 - \varepsilon_2$ and $p_3 - \varepsilon_3$, and let
-$c_1, c_2, c_3$ be pairwise coprime integers with $g c_i = p_i - \varepsilon_i$ for each $i$. Then
-$$(D c_1^2 c_2 c_3 x + p_1)(D c_1 c_2^2 c_3 x + p_2)(D c_1 c_2 c_3^2 x + p_3)$$
-is a universal $D$-form with respect to the signature
-$(\varepsilon_1, \varepsilon_2, \varepsilon_3)$.
-
-Being $D$-Carmichael includes the condition $D \equiv 0$ or $1 \pmod 4$.
-
-Source: Christian Ballot, *On Absolute Lucas Pseudoprimes*, INTEGERS 26 (2026), Article A102,
-Theorem 5 (`integers-2026-A102-thm-5`). -/
-public theorem_wanted isUniversalLinearDForm_chernick {D : ℤ} {p₁ p₂ p₃ : ℕ}
-    (h₁ : p₁.Prime) (h₂ : p₂.Prime) (h₃ : p₃.Prime) (h3 : 3 < p₁)
-    (h12 : p₁ < p₂) (h23 : p₂ < p₃) (hC : IsDCarmichael D (p₁ * p₂ * p₃))
-    {g c₁ c₂ c₃ : ℤ}
-    (hg : g = Int.gcd (Int.gcd (p₁ - jacobiSym D p₁) (p₂ - jacobiSym D p₂))
-      (p₃ - jacobiSym D p₃))
-    (hc₁ : g * c₁ = p₁ - jacobiSym D p₁) (hc₂ : g * c₂ = p₂ - jacobiSym D p₂)
-    (hc₃ : g * c₃ = p₃ - jacobiSym D p₃)
-    (hc₁₂ : IsCoprime c₁ c₂) (hc₁₃ : IsCoprime c₁ c₃) (hc₂₃ : IsCoprime c₂ c₃) :
-    IsUniversalLinearDForm D [jacobiSym D p₁, jacobiSym D p₂, jacobiSym D p₃]
-      [(D * c₁ ^ 2 * c₂ * c₃, p₁), (D * c₁ * c₂ ^ 2 * c₃, p₂), (D * c₁ * c₂ * c₃ ^ 2, p₃)]
 
 /-- **Universal $5$- and $13$-forms from prime quadruples.** Assume the prime
 $k$-tuples conjecture (the paper's Conjecture 1) in the following form: for every finite list
