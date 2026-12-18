@@ -45,17 +45,6 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-/-- **Adding a point to the right of a pattern.** Let $P \subseteq \mathbb{R}^2$ and let
-$(x_0, y_0) \in P$ be such that every point of $P$ has $x$-coordinate at most $x_0$. Then
-$\operatorname{opx}(n, P \cup \{(x_0 + c, y_0)\}) \le \operatorname{opx}(n, P) + cn$ for all real
-numbers $c > 0$ and $n > 0$.
-
-Source: Jesse Geneson, *Continuous Turán Numbers*, INTEGERS 24 (2024), Article A1, Corollary 2.10
-(`integers-2024-A1-cor-2-10`). -/
-public theorem_wanted opx_insert_point_le {P : Set (ℝ × ℝ)} {x₀ y₀ c n : ℝ} (hmem : (x₀, y₀) ∈ P)
-    (hright : ∀ p ∈ P, p.1 ≤ x₀) (hc : 0 < c) (hn : 0 < n) :
-    opx n (insert (x₀ + c, y₀) P) ≤ opx n P + c * n
-
 /-- **Open patterns have quadratic continuous Turán number.** For every nonempty open set
 $P \subseteq \mathbb{R}^2$, $\operatorname{opx}(n, P) = \Theta(n^2)$ as the real number $n$ tends
 to infinity.
