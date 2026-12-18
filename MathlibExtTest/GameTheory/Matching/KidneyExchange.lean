@@ -34,9 +34,10 @@ of size 2 and `[a₂, b₁, b₂]` an exchange of size 3, and they share `a₂`.
   `a` can match both of its pairs on its own, while the allocation matches only `a₂` among them.
 * The allocation `{[a₁, a₂]}` is individually rational for every size limit, since the
   compatibility graph of hospital `b`'s pool has no exchange.
-* The pairs `a₂`, `b₁` and `b₂` matched by `{[a₂, b₁, b₂]}` are covered by vertex-disjoint cycles of
-  lengths between `2` and `3`, and with size limit `2` they are not: a cycle of length `2` through
-  `b₁` would need an edge back from `b₂` to `b₁`.
+* The set of pairs `a₂`, `b₁` and `b₂` matched by `{[a₂, b₁, b₂]}` is the vertex set of a family
+  of vertex-disjoint cycles of lengths between `2` and `3`, but of no family of vertex-disjoint
+  cycles of length `2`: a cycle of length `2` through `b₁` would need an edge back from `b₂` to
+  `b₁`.
 -/
 
 namespace MathlibExtTest.GameTheory.Matching.KidneyExchange

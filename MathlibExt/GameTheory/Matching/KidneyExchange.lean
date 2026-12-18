@@ -50,9 +50,9 @@ patient–donor pair is an element `(p, d)` of `P × D`.
 
 * `IsKEfficient.isKMaximal`: every `k`-efficient allocation is `k`-maximal.
 * `isPackable_iff_exists_isAllocation`: a finite set of vertices is the set of vertices on the
-  exchanges of an allocation whose exchanges have size at most `k` exactly when vertex-disjoint
-  cycles of lengths between `2` and `k` cover it, in the successor-permutation form of
-  `MathlibExt.Combinatorics.CyclePacking.IsPackable`.
+  exchanges of an allocation whose exchanges have size at most `k` exactly when it is the vertex
+  set of a family of vertex-disjoint cycles of lengths between `2` and `k`, in the
+  successor-permutation form of `MathlibExt.Combinatorics.CyclePacking.IsPackable`.
 
 ## Implementation notes
 
@@ -67,7 +67,7 @@ never lie in one allocation, since they share their vertices. The closing edge f
 to the first is written with indices taken modulo the length; `isExchange_iff_chain` restates the
 edge condition with `Cycle.Chain`. `MathlibExt.Combinatorics.CyclePacking` records vertex-disjoint
 cycles of bounded length as a successor permutation instead, and
-`isPackable_iff_exists_isAllocation` shows that both descriptions cover the same vertex sets.
+`isPackable_iff_exists_isAllocation` shows that both describe the same vertex sets.
 
 The definitions take any size limit `k : ℕ`; below `2`, the only allocation within the limit is
 empty. The source fixes `k > 0`, takes each patient and each donor to belong to a single pair, and
@@ -95,9 +95,10 @@ $v_1, \dots, v_l$ of $l \ge 2$ distinct vertices of $G$ in which $v_i$ has an ed
 $v_{i+1}$ for every $i < l$, and $v_l$ has an edge of $G$ to $v_1$. Its size is $l$, the length of
 the list.
 
-Source: [I. Ashlagi and A. E. Roth, *Free riding and participation in large scale, multi-hospital
-kidney exchange* (§2.1, p. 822)][ashlagi2014freeriding], where the graph is the compatibility graph
-of an exchange pool. -/
+Source: introduced here, for the exchanges of [I. Ashlagi and A. E. Roth, *Free riding and
+participation in large scale, multi-hospital kidney exchange*
+(§2.1, p. 822)][ashlagi2014freeriding], which are defined there in the compatibility graph of an
+exchange pool. -/
 def IsExchange (G : Digraph α) (c : List α) : Prop :=
   2 ≤ c.length ∧ c.Nodup ∧ ∀ i (hi : i < c.length),
     G.Adj c[i] (c[(i + 1) % c.length]'(Nat.mod_lt _ (Nat.zero_lt_of_lt hi)))
@@ -107,9 +108,10 @@ set $M$ of exchanges of $G$ such that no vertex lies on two different exchanges 
 of $G$ is a list $v_1, \dots, v_l$ of $l \ge 2$ distinct vertices in which $v_i$ has an edge of $G$
 to $v_{i+1}$ for every $i < l$, and $v_l$ has an edge of $G$ to $v_1$.
 
-Source: [I. Ashlagi and A. E. Roth, *Free riding and participation in large scale, multi-hospital
-kidney exchange* (§2.1, p. 822)][ashlagi2014freeriding], where the graph is the compatibility graph
-of an exchange pool. -/
+Source: introduced here, for the allocations of [I. Ashlagi and A. E. Roth, *Free riding and
+participation in large scale, multi-hospital kidney exchange*
+(§2.1, p. 822)][ashlagi2014freeriding], which are defined there in the compatibility graph of an
+exchange pool. -/
 def IsAllocation (G : Digraph α) (M : Finset (List α)) : Prop :=
   (∀ c ∈ M, IsExchange G c) ∧ ∀ c ∈ M, ∀ c' ∈ M, c ≠ c' → ∀ v ∈ c, v ∉ c'
 
@@ -148,9 +150,10 @@ theorem IsAllocation.mono {G G' : Digraph α} (hG : G ≤ G') {M : Finset (List 
 to which patients, a finite set $V$ of patient–donor pairs $(p, d)$ is an exchange pool when the
 donor of each pair of $V$ is incompatible with the patient of that pair.
 
-Source: [I. Ashlagi and A. E. Roth, *Free riding and participation in large scale, multi-hospital
-kidney exchange* (§2.1, p. 822)][ashlagi2014freeriding], which also takes each patient and each
-donor to belong to a single pair. -/
+Source: introduced here, for the exchange pools of [I. Ashlagi and A. E. Roth, *Free riding and
+participation in large scale, multi-hospital kidney exchange*
+(§2.1, p. 822)][ashlagi2014freeriding], in which each patient and each donor belong to a single
+pair. -/
 def IsExchangePool (compatible : D → P → Prop) (V : Finset (P × D)) : Prop :=
   ∀ v ∈ V, ¬ compatible v.2 v.1
 
@@ -164,9 +167,10 @@ the compatibility graph $D(V)$ is the directed graph on patient–donor pairs wi
 to $v$ exactly when $u$ and $v$ are distinct pairs of $V$ and the donor of $u$ is compatible with
 the patient of $v$; pairs outside $V$ have no edges.
 
-Source: [I. Ashlagi and A. E. Roth, *Free riding and participation in large scale, multi-hospital
-kidney exchange* (§2.1, p. 822)][ashlagi2014freeriding], where $V$ is an exchange pool and the
-vertices of $D(V)$ are the pairs of $V$. -/
+Source: introduced here, for the compatibility graph $D(V)$ of [I. Ashlagi and A. E. Roth, *Free
+riding and participation in large scale, multi-hospital kidney exchange*
+(§2.1, p. 822)][ashlagi2014freeriding], which is defined there for an exchange pool $V$, with the
+pairs of $V$ as its vertices. -/
 def compatibilityGraph (compatible : D → P → Prop) (V : Finset (P × D)) : Digraph (P × D) where
   Adj u v := u ∈ V ∧ v ∈ V ∧ u ≠ v ∧ compatible u.2 v.1
 
@@ -217,9 +221,10 @@ natural number $k$, the size limit, an allocation $M$ in $V$ whose exchanges all
 $k$ is $k$-efficient if no allocation $M'$ in $V$ whose exchanges all have size at most $k$ has
 $|M'(V)| > |M(V)|$.
 
-Source: [I. Ashlagi and A. E. Roth, *Free riding and participation in large scale, multi-hospital
-kidney exchange* (§2.1, p. 823)][ashlagi2014freeriding], where $V$ is an exchange pool and the size
-limit is $k > 0$. -/
+Source: introduced here, for the $k$-efficient allocations of [I. Ashlagi and A. E. Roth, *Free
+riding and participation in large scale, multi-hospital kidney exchange*
+(§2.1, pp. 822–823)][ashlagi2014freeriding], which are defined there for an exchange pool $V$ and a
+size limit $k > 0$. -/
 def IsKEfficient [DecidableEq P] [DecidableEq D] (compatible : D → P → Prop)
     (V : Finset (P × D)) (k : ℕ) (M : Finset (List (P × D))) : Prop :=
   IsAllocation (compatibilityGraph compatible V) M ∧ (∀ c ∈ M, c.length ≤ k) ∧
@@ -237,9 +242,10 @@ natural number $k$, the size limit, an allocation $M$ in $V$ whose exchanges all
 $k$ is $k$-maximal if no allocation $M'$ in $V$ whose exchanges all have size at most $k$ has
 $M'(V) \supsetneq M(V)$.
 
-Source: [I. Ashlagi and A. E. Roth, *Free riding and participation in large scale, multi-hospital
-kidney exchange* (§2.1, p. 823)][ashlagi2014freeriding], where $V$ is an exchange pool and the size
-limit is $k > 0$. -/
+Source: introduced here, for the $k$-maximal allocations of [I. Ashlagi and A. E. Roth, *Free riding
+and participation in large scale, multi-hospital kidney exchange*
+(§2.1, pp. 822–823)][ashlagi2014freeriding], which are defined there for an exchange pool $V$ and a
+size limit $k > 0$. -/
 def IsKMaximal [DecidableEq P] [DecidableEq D] (compatible : D → P → Prop)
     (V : Finset (P × D)) (k : ℕ) (M : Finset (List (P × D))) : Prop :=
   IsAllocation (compatibilityGraph compatible V) M ∧ (∀ c ∈ M, c.length ≤ k) ∧
@@ -271,9 +277,10 @@ theorem IsKEfficient.isKMaximal [DecidableEq P] [DecidableEq D] {compatible : D 
 hospital $h$ a pool $V_h$, a finite set of patient–donor pairs $(p, d)$, the pools of distinct
 hospitals being disjoint.
 
-Source: [I. Ashlagi and A. E. Roth, *Free riding and participation in large scale, multi-hospital
-kidney exchange* (§2.1, p. 823)][ashlagi2014freeriding], with finitely many hospitals whose pools
-consist of pairs whose donor is incompatible with their patient. -/
+Source: introduced here, for the kidney exchange programs of [I. Ashlagi and A. E. Roth, *Free
+riding and participation in large scale, multi-hospital kidney exchange*
+(§2.1, p. 823)][ashlagi2014freeriding], which are defined there with finitely many hospitals, the
+pool of each consisting of pairs whose donor is incompatible with their patient. -/
 structure KidneyExchangeProgram (H P D : Type*) where
   /-- The pool of each hospital: a finite set of patient–donor pairs. -/
   pool : H → Finset (P × D)
@@ -304,10 +311,11 @@ of $M$. For a natural number $k$, the size limit, an allocation $M$ in $V$ is in
 if no hospital $h$ has an allocation $M_h$ in its own pool $V_h$ whose exchanges all have size at
 most $k$ and $|M_h(V_h)| > |M(V_h)|$.
 
-Source: [I. Ashlagi and A. E. Roth, *Free riding and participation in large scale, multi-hospital
-kidney exchange* (§2.2, p. 823)][ashlagi2014freeriding], with finitely many hospitals whose pools
-consist of pairs whose donor is incompatible with their patient, and every exchange of size at most
-a fixed $k > 0$. -/
+Source: introduced here, for the individually rational allocations of [I. Ashlagi and
+A. E. Roth, *Free riding and participation in large scale, multi-hospital kidney exchange*
+(§§2.1–2.2, pp. 822–823)][ashlagi2014freeriding], which are defined there for finitely many
+hospitals whose pools consist of pairs whose donor is incompatible with their patient, every
+exchange having size at most a fixed $k > 0$. -/
 def IsIndividuallyRational [Fintype H] [DecidableEq P] [DecidableEq D]
     (X : KidneyExchangeProgram H P D) (compatible : D → P → Prop) (k : ℕ)
     (M : Finset (List (P × D))) : Prop :=
