@@ -11,7 +11,6 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBounds
 public import CSLibExt.Complexity.Algebraic.StrassenCircuit
-public import Mathlib.Algebra.CharP.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
@@ -24,11 +23,10 @@ node costs one, and constants, input references and output references are free.
 The output-cost lower bound `2 ≤ ω` is proved upstream as
 `two_le_squareMatrixMultiplicationCircuitExponent`.
 
-The catalogue rows are stated for every field; the invariance row below and the
-bridge row in `CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBounds`
-are stated for infinite fields. Transfers from approximate or border-rank
-algorithms, recursive tensor constructions, division elimination and
-characteristic invariance are not proved here.
+The catalogue rows are stated for every field; the bridge and characteristic-invariance
+rows, proved in `CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBounds`, are stated
+for infinite fields. Transfers from approximate or border-rank algorithms, recursive tensor
+constructions and division elimination are not proved here.
 The final sharpness proposition records the catalogue comment that `2` is
 conjectured sharp; it is a definition, not an asserted theorem.
 -/
@@ -41,7 +39,7 @@ namespace Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted
 
 open Cslib.Complexity.Algebraic
 
-universe u v
+universe u
 
 /-- **Conjecture that the square exponent is two.** The proposition that for every field $F$,
 the square matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model equals $2$.
@@ -250,17 +248,5 @@ theorem_wanted dupontEisenbergerEtAl2026Upper :
     ∀ (F : Type u) [Field F],
       squareMatrixMultiplicationCircuitExponent F ≤
         ENNReal.ofReal ((2371177 : ℝ) / 1000000)
-
-/-- **The square exponent depends only on the characteristic.** If two infinite fields $F$ and $K$
-have the same characteristic, then the square matrix multiplication exponents of $F$ and $K$ in the
-arithmetic-circuit model are equal.
-
-Source: C15a additional comments and [S1981]: the exponent depends only on
-the field characteristic. This circuit-model transfer is not proved. -/
-theorem_wanted characteristicInvariance :
-    ∀ (F : Type u) (K : Type v) [Field F] [Field K] [Infinite F] [Infinite K],
-      ringChar F = ringChar K →
-      squareMatrixMultiplicationCircuitExponent F =
-        squareMatrixMultiplicationCircuitExponent K
 
 end Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted

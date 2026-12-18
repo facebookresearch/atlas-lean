@@ -12,12 +12,17 @@ public import CSLibExt.Complexity.Algebraic.RectangularCircuitExponent
 import CSLibExt.Complexity.Algebraic.DualMatrixMultiplicationBoundsRectangularOperationRankBridge
 
 /-!
-# The square operation/rank bridge
+# The square operation/rank bridge and characteristic invariance
 
 Over every infinite field, `squareOperationRankBridge` identifies the square circuit exponent
 `squareMatrixMultiplicationCircuitExponent` with the tensor-rank exponent
 `MatrixMultiplicationExponent.matrixMultiplicationExponent`, the equivalence surveyed in
 [B2013] (Bläser, *Fast matrix multiplication*, 2013).
+
+`characteristicInvariance` shows that the square circuit exponent of an infinite field depends
+only on its characteristic ([S1981]: Schönhage, *Partial and total matrix multiplication*,
+SIAM J. Comput. 10(3), 434–455, 1981). It is the aspect-one case of the rectangular invariance
+`DualMatrixMultiplicationBoundsWanted.characteristicInvariance`.
 
 The square circuit exponent is the rectangular circuit exponent at aspect `1`, so the
 rectangular bridge `rectangularOperationRankBridge` at aspect `1` equates it with the
@@ -34,7 +39,7 @@ namespace Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted
 
 open Cslib.Complexity.Algebraic MatrixMultiplicationExponent
 
-universe u
+universe u v
 
 /-- The rectangular rank exponent at aspect `1` equals the square rank exponent. -/
 private theorem rectangularMatrixMultiplicationExponent_one (F : Type u) [Field F] :
@@ -70,5 +75,20 @@ theorem squareOperationRankBridge :
   rw [squareMatrixMultiplicationCircuitExponent_def,
     DualMatrixMultiplicationBoundsWanted.rectangularOperationRankBridge F 1 zero_le_one,
     rectangularMatrixMultiplicationExponent_one]
+
+/-- **The square exponent depends only on the characteristic.** If two infinite fields $F$ and $K$
+have the same characteristic, then the square matrix multiplication exponents of $F$ and $K$ in the
+arithmetic-circuit model are equal.
+
+Source: C15a additional comments and [S1981]: the exponent depends only on
+the field characteristic. -/
+theorem characteristicInvariance :
+    ∀ (F : Type u) (K : Type v) [Field F] [Field K] [Infinite F] [Infinite K],
+      ringChar F = ringChar K →
+      squareMatrixMultiplicationCircuitExponent F =
+        squareMatrixMultiplicationCircuitExponent K := by
+  intro F K _ _ _ _ h
+  rw [squareMatrixMultiplicationCircuitExponent_def, squareMatrixMultiplicationCircuitExponent_def]
+  exact DualMatrixMultiplicationBoundsWanted.characteristicInvariance F K h 1 zero_le_one
 
 end Cslib.Complexity.Algebraic.SquareMatrixMultiplicationBoundsWanted
