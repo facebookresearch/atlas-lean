@@ -196,7 +196,7 @@ theorem uCertificate_top (n : ℕ) : uCertificate n (n + 1) = 0 :=
   uCertificate_eq_zero_of_gt (Nat.lt_succ_self n)
 
 /-- uCertificate-certificate at `k = 0` (with `Uₙ(₋₁) := 0`). -/
-theorem uCertificate_zero {n : ℕ} (_hn : 1 ≤ n) :
+theorem uCertificate_zero {n : ℕ} :
     uCertificate n 0 = ((n : ℝ) + 1) ^ 3 * binomialSummand (n + 1) 0 - recurrenceCoeff n * binomialSummand n 0
       + (n : ℝ) ^ 3 * binomialSummand (n - 1) 0 := by
   have l1 : binomialSummand (n + 1) 0 = 1 := binomialSummand_zero (n + 1)
@@ -267,7 +267,7 @@ private theorem choose_top_step1 {n : ℕ} (hn : 1 ≤ n) :
   · linear_combination h
   · exact absurd h hne
 
-private theorem choose_top_step2 {n : ℕ} (_hn : 1 ≤ n) :
+private theorem choose_top_step2 {n : ℕ} :
     ((((2 * n + 1).choose (n + 1) : ℕ)) : ℝ)
       = ((((2 * n).choose n : ℕ)) : ℝ) * (2 * (n : ℝ) + 1) / ((n : ℝ) + 1) := by
   have hne : (n : ℝ) + 1 ≠ 0 := by
@@ -291,7 +291,7 @@ theorem choose_top_ratio {n : ℕ} (hn : 1 ≤ n) :
     have hnn : (0 : ℝ) ≤ (n : ℝ) := Nat.cast_nonneg n
     have hpos : (0 : ℝ) < (n : ℝ) + 1 := by linarith
     exact ne_of_gt hpos
-  rw [choose_top_step1 hn, choose_top_step2 hn]
+  rw [choose_top_step1 hn, choose_top_step2]
   field_simp
 
 /-- uCertificate-certificate at the top boundary `k = n+1`. -/
@@ -370,7 +370,8 @@ theorem a_recurrence_aux {n : ℕ} (hn : 1 ≤ n) :
       subst e2
       exact (uCertificate_sub_at_top hn).symm
   have h0 : (((n : ℝ) + 1) ^ 3 * binomialSummand (n + 1) 0 - recurrenceCoeff n * binomialSummand n 0
-      + (n : ℝ) ^ 3 * binomialSummand (n - 1) 0) = uCertificate n 0 := (uCertificate_zero hn).symm
+      + (n : ℝ) ^ 3 * binomialSummand (n - 1) 0) = uCertificate n 0 :=
+    (uCertificate_zero (n := n)).symm
   have hcongr : ∑ j ∈ Finset.range (n + 1),
         (((n : ℝ) + 1) ^ 3 * binomialSummand (n + 1) (j + 1) - recurrenceCoeff n * binomialSummand n (j + 1)
           + (n : ℝ) ^ 3 * binomialSummand (n - 1) (j + 1))

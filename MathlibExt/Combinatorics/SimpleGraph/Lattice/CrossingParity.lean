@@ -75,6 +75,11 @@ theorem crossCount_reverse (S : Set (Site 2)) {x y : Site 2}
   classical
   rw [crossCount, crossCount, SimpleGraph.Walk.edges_reverse, List.countP_reverse]
 
+/-- An edge `s(x, y)` is not a boundary edge of `S` iff `x` and `y` lie on the same side of `S`. -/
+private theorem not_bdEdge_mk (S : Set (Site 2)) (x y : Site 2) :
+    ¬ bdEdge S s(x, y) ↔ (x ∈ S ↔ y ∈ S) := by
+  rw [bdEdge_mk, ← xor_iff_iff_not, not_xor]
+
 theorem crossCount_parity (S : Set (Site 2)) {x y : Site 2}
     (w : (hypercubicLattice 2).Walk x y) :
     Even (crossCount S w) ↔ (x ∈ S ↔ y ∈ S) := by
@@ -82,15 +87,14 @@ theorem crossCount_parity (S : Set (Site 2)) {x y : Site 2}
   induction w with
   | nil => simp [crossCount]
   | @cons a b c hab p ih =>
-    rw [crossCount, SimpleGraph.Walk.edges_cons, List.countP_cons]
-    rw [crossCount] at ih
+    rw [crossCount_cons]
     by_cases hbd : bdEdge S s(a, b)
-    · rw [ite_eq_left (by simp [hbd]), Nat.even_add_one, ih]
-      rw [bdEdge_mk] at hbd
-      by_cases ha : a ∈ S <;> by_cases hb : b ∈ S <;> by_cases hc : c ∈ S <;> simp_all
-    · rw [ite_eq_right (by simp [hbd]), add_zero, ih]
-      rw [bdEdge_mk] at hbd
-      by_cases ha : a ∈ S <;> by_cases hb : b ∈ S <;> by_cases hc : c ∈ S <;> simp_all
+    · rw [ite_eq_left hbd, add_comm, Nat.even_add_one, ih]
+      have hab_side := (bdEdge_mk S a b).mp hbd
+      tauto
+    · rw [ite_eq_right hbd, zero_add, ih]
+      have hab_side := (not_bdEdge_mk S a b).mp hbd
+      tauto
 
 theorem crossCount_parity_eq_of_sameEndpoints (S : Set (Site 2)) {x y : Site 2}
     (w₁ w₂ : (hypercubicLattice 2).Walk x y) :
@@ -150,11 +154,7 @@ theorem latticeMinusBarrier_sameSide (S : Set (Site 2)) {x y : Site 2}
   induction w with
   | nil => exact Iff.rfl
   | @cons a b c hab p ih =>
-    have hnb : ¬ bdEdge S s(a, b) := hab.2
-    rw [bdEdge_mk] at hnb
-    have hab_side : (a ∈ S ↔ b ∈ S) := by
-      by_cases ha : a ∈ S <;> by_cases hb : b ∈ S <;> simp_all
-    exact hab_side.trans ih
+    exact ((not_bdEdge_mk S a b).mp hab.2).trans ih
 
 theorem not_reachable_latticeMinusBarrier (S : Set (Site 2)) {x y : Site 2}
     (hx : x ∈ S) (hy : y ∉ S) :

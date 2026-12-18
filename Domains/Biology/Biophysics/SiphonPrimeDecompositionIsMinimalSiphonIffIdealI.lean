@@ -118,6 +118,14 @@ private theorem exists_minimalPrime_varSet_subset {S ρ : Type*} [Fintype S]
       refine ⟨s, Finset.mem_univ s, ?_⟩
       rw [hu0 s hsu]
       exact zero_pow hpos.ne'
+  have hone : ∀ y : S → ℕ, (∀ s ∈ U, y s = 0) → φ (mono y) = 1 := by
+    intro y hy
+    rw [hmono]
+    apply Finset.prod_eq_one
+    intro s _
+    by_cases hsu : s ∈ U
+    · rw [hu0 s hsu, hy s hsu, pow_zero]
+    · rw [hu1 s hsu, one_pow]
   have hIP : idealI N ⊔ prodIdeal ≤ RingHom.ker φ := by
     rw [sup_le_iff]
     constructor
@@ -127,24 +135,10 @@ private theorem exists_minimalPrime_varSet_subset {S ρ : Type*} [Fintype S]
       rw [RingHom.mem_ker, map_mul, map_sub]
       by_cases hsrc : ∃ s ∈ U, 0 < N.src r s
       · rw [(hzero _).mpr hsrc, zero_mul]
-      · have e1 : φ (mono (N.src r)) = 1 := by
-          rw [hmono]
-          apply Finset.prod_eq_one
-          intro s _
-          by_cases hsu : s ∈ U
-          · have hz : N.src r s = 0 :=
-              Nat.eq_zero_of_not_pos fun h => hsrc ⟨s, hsu, h⟩
-            rw [hu0 s hsu, hz, pow_zero]
-          · rw [hu1 s hsu, one_pow]
-        have e2 : φ (mono (N.prod r)) = 1 := by
-          rw [hmono]
-          apply Finset.prod_eq_one
-          intro s _
-          by_cases hsu : s ∈ U
-          · have hz : N.prod r s = 0 :=
-              Nat.eq_zero_of_not_pos fun h => hsrc (hclosed r ⟨s, hsu, h⟩)
-            rw [hu0 s hsu, hz, pow_zero]
-          · rw [hu1 s hsu, one_pow]
+      · have e1 : φ (mono (N.src r)) = 1 :=
+          hone _ fun s hsu => Nat.eq_zero_of_not_pos fun h => hsrc ⟨s, hsu, h⟩
+        have e2 : φ (mono (N.prod r)) = 1 :=
+          hone _ fun s hsu => Nat.eq_zero_of_not_pos fun h => hsrc (hclosed r ⟨s, hsu, h⟩)
         rw [e1, e2, sub_self, mul_zero]
     · rw [prodIdeal, Ideal.span_singleton_le_iff_mem, RingHom.mem_ker, map_prod]
       obtain ⟨i, hi⟩ := hne

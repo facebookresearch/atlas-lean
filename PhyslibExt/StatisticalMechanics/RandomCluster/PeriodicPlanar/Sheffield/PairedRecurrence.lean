@@ -3494,7 +3494,7 @@ noncomputable def transitionD1
 omit [Countable V] [Countable W] in
 lemma primalAdjacent_transitionCoordinates
     {E : PeriodicPlaneEmbedding P} {Edual : PeriodicPlaneEmbedding Pdual}
-    {mu : Measure (ConfigSpace (Sym2 V))} [IsProbabilityMeasure mu]
+    {mu : Measure (ConfigSpace (Sym2 V))}
     {muDual : Measure (ConfigSpace (Sym2 W))}
     {p pDual : Nat -> Real}
     {family : forall n,
@@ -6615,9 +6615,7 @@ lemma PeriodicPlanarDualPair.carriedCrossNestedArrays_succ_false
 
 /-! ## M. Branch selection along subsequences -/
 
-omit [DecidableEq V] [Countable V] in
 lemma asymmetricComplementaryEndpointLimits_false
-    (mu : Measure (ConfigSpace (Sym2 V))) [IsProbabilityMeasure mu]
     (H V dualV dualH : Nat -> Real)
     (hH0 : forall n, 0 <= H n) (hV0 : forall n, 0 <= V n)
     (hHdual : forall n, H n + dualV n <= 1)

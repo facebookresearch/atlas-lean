@@ -25,3 +25,11 @@ The symmetric group of a set as a group: support, cycles and cycle decomposition
 - [The symmetric group on n letters has order n!](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Fintype/Perm.lean#L155 "Fintype.card_perm")
 
 - [Permutations preserving a function](permutations-preserving-a-function/README.md)
+
+- [Permutations extending finite embeddings](embedding-extension/README.md)
+
+- [Even permutations fixing a set restrict into alternating groups](inactive-permutation/README.md)
+
+- [Permutations supported on one summand](sum/README.md)
+
+- [Via Embedding](via-embedding-hom-swap.md)

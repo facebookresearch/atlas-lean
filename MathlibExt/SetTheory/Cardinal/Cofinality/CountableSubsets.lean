@@ -32,11 +32,8 @@ open Set Order
   approximations and Löwenheim–Skolem theorems", Annals of, Mathematical Logic 11 (1977), 57–103.
   2. notMem_closurePoints_empty — $\emptyset$ is never a closure point of any finitary $F$ (since
   $F(\emptyset)$ would have to belong to it). Source: direct observation, original to this
-  formalization. 3. countable_iUnion_countable — a countable union of countable sets is countable.
-  Source: Mathlib, Set.countable_iUnion, Mathlib/Data/Set/Countable.lean:214: theorem
-  countable_iUnion {t : ι → Set α} [Countable ι] (ht : ∀ i, (t i).Countable). 4.
-  isClubOmega_countableSubsets — $[\alpha]^\omega$ is itself a club, so clubs exist and
-  stationarity is not vacuous. Source: direct observation, original to this formalization.
+  formalization. 3. isClubOmega_countableSubsets — $[\alpha]^\omega$ is itself a club, so clubs
+  exist and stationarity is not vacuous. Source: direct observation, original to this formalization.
   Background: T. Jech, Set Theory, 3rd ed., Springer, 2003, Chapter 8 (Stationary Sets). 5.
   not_isStationaryOmega_empty — $\emptyset$ is never stationary in $[\alpha]^\omega$. Source:
   direct observation, original to this formalization; one-line corollary of item 4. 6.
@@ -166,11 +163,6 @@ theorem closurePointsSeq_const.{u} {α : Type u} (F : Finset α → α) :
 theorem notMem_closurePoints_empty.{u} {α : Type u} (F : Finset α → α) :
     (∅ : Set α) ∉ ClosurePoints F :=
   fun h => h.2 ∅ (by simp)
-
-@[deprecated "Use `Set.countable_iUnion`." (since := "2026-11-12")]
-theorem countable_iUnion_countable.{u} {α : Type u} (f : ℕ → Set α)
-    (hf : ∀ n, (f n).Countable) : (⋃ n, f n).Countable :=
-  Set.countable_iUnion hf
 
 theorem isClubOmega_countableSubsets.{u} (α : Type u) :
     IsClubOmega (CountableSubsets α) where

@@ -115,12 +115,11 @@ private theorem mem_dilate_of_nonnegative_coordinates {n : ℕ} (q : Fin n → �
 
 private theorem sum_quotients_le (q : List ℕ) (b : ℕ) :
     (q.map fun a => a * b / (1 + q.sum)).sum ≤ b := by
-  have hsum : ∑ i : Fin q.length, q.get i = q.sum := by
-    rw [← List.sum_ofFn, List.ofFn_get]
+  have hsum : ∑ i : Fin q.length, q.get i = q.sum :=
+    Fin.sum_univ_getElem q
   have hfloor : (∑ i : Fin q.length, q.get i * b / (1 + q.sum)) =
-      (q.map fun a => a * b / (1 + q.sum)).sum := by
-    conv_rhs => rw [← List.ofFn_get q, List.map_ofFn, List.sum_ofFn]
-    simp only [List.ofFn_get, Function.comp_apply]
+      (q.map fun a => a * b / (1 + q.sum)).sum :=
+    Fin.sum_univ_fun_getElem q fun a => a * b / (1 + q.sum)
   have hmul : (1 + q.sum) * (q.map fun a => a * b / (1 + q.sum)).sum ≤
       q.sum * b := by
     rw [← hfloor, Finset.mul_sum, ← hsum, Finset.sum_mul]
@@ -150,12 +149,10 @@ private theorem residuePoint_height (q : List ℕ) (b : ℕ)
     (weightStatistic q b + ∑ j, k j : ℕ) - (∑ i, residuePoint q b k i : ℤ) =
       ((1 + q.sum : ℕ) : ℤ) * k 0 + b := by
   have hsum : ∑ i : Fin q.length, (q.get i : ℤ) = q.sum := by
-    norm_cast
-    rw [← List.sum_ofFn, List.ofFn_get]
+    exact_mod_cast Fin.sum_univ_getElem q
   have hfloor : ∑ i : Fin q.length, (q.get i * b / (1 + q.sum) : ℕ) =
-      (q.map fun a => a * b / (1 + q.sum)).sum := by
-    conv_rhs => rw [← List.ofFn_get q, List.map_ofFn, List.sum_ofFn]
-    simp only [List.ofFn_get, Function.comp_apply]
+      (q.map fun a => a * b / (1 + q.sum)).sum :=
+    Fin.sum_univ_fun_getElem q fun a => a * b / (1 + q.sum)
   simp only [residuePoint, weightStatistic, Nat.cast_add, Nat.cast_sub (sum_quotients_le q b),
     Fin.sum_univ_succ, Finset.sum_sub_distrib, ← Finset.sum_mul, hsum,
     ← Nat.cast_sum, hfloor]
@@ -172,12 +169,10 @@ private theorem residuePoint_mem (q : List ℕ) (hq : ∀ a ∈ q, 1 ≤ a) (b :
     simpa only [Nat.cast_add, Nat.cast_one] using
       add_pos_of_pos_of_nonneg zero_lt_one hsum_nonneg
   have hsum : ∑ i : Fin q.length, (q.get i : ℝ) = q.sum := by
-    norm_cast
-    rw [← List.sum_ofFn, List.ofFn_get]
+    exact_mod_cast Fin.sum_univ_getElem q
   have hfloor : ∑ i : Fin q.length, (q.get i * b / (1 + q.sum) : ℕ) =
-      (q.map fun a => a * b / (1 + q.sum)).sum := by
-    conv_rhs => rw [← List.ofFn_get q, List.map_ofFn, List.sum_ofFn]
-    simp only [List.ofFn_get, Function.comp_apply]
+      (q.map fun a => a * b / (1 + q.sum)).sum :=
+    Fin.sum_univ_fun_getElem q fun a => a * b / (1 + q.sum)
   let c : Fin (q.length + 1) → ℝ := Fin.cons
     ((k 0 : ℝ) + (b : ℝ) / (1 + q.sum : ℕ))
     (fun i => (k i.succ : ℝ) + (q.get i : ℝ) * b / (1 + q.sum : ℕ) -
@@ -221,8 +216,7 @@ private theorem residuePoint_surjective (q : List ℕ) (t : ℕ) (x : Fin q.leng
   let N := 1 + q.sum
   have hN : (0 : ℝ) < N := by dsimp [N]; positivity
   have hsum : ∑ i : Fin q.length, (q.get i : ℝ) = q.sum := by
-    norm_cast
-    rw [← List.sum_ofFn, List.ofFn_get]
+    exact_mod_cast Fin.sum_univ_getElem q
   have hheight : (N : ℝ) * c 0 = (t : ℝ) - ∑ i, (x i : ℝ) := by
     have hh := coordinates_height q.get t x c hs hcoord
     simpa [N, hsum] using hh

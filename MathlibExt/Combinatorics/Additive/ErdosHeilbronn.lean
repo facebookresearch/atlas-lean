@@ -153,6 +153,19 @@ private theorem choose_sub_ne_zero {p : ℕ} [Fact p.Prime] (k : ℕ) (hk : 2 * 
   rw [Nat.Prime.dvd_factorial hpP] at hfac
   omega
 
+/-- Over a nontrivial commutative ring, the linear form `x₀ + x₁` has total degree at most `1`. -/
+private theorem totalDegree_X_add_X_le {R : Type*} [CommRing R] [Nontrivial R] :
+    (X 0 + X 1 : MvPolynomial (Fin 2) R).totalDegree ≤ 1 :=
+  (totalDegree_add _ _).trans (by simp [totalDegree_X])
+
+/-- Over a nontrivial commutative ring, multiplying a polynomial `F` in `x₀, x₁` by `x₁ - x₀`
+raises its total degree by at most `1`. -/
+private theorem totalDegree_X_sub_X_mul_le {R : Type*} [CommRing R] [Nontrivial R]
+    (F : MvPolynomial (Fin 2) R) : ((X 1 - X 0) * F).totalDegree ≤ F.totalDegree + 1 := by
+  have h1 : (X 1 - X 0 : MvPolynomial (Fin 2) R).totalDegree ≤ 1 :=
+    (totalDegree_sub _ _).trans (by simp [totalDegree_X])
+  exact (totalDegree_mul _ _).trans (by omega)
+
 /-- **Erdős–Heilbronn conjecture (Dias da Silva–Hamidoune theorem).** If `p` is a prime and `A` a
 nonempty subset of `ℤ_p`, then the restricted sumset `2^∧ A = {a + a' : a, a' ∈ A, a ≠ a'}`
 (`MetaMathlibExt.restrictedSumset 2 A`) satisfies `|2^∧ A| ≥ min(p, 2|A| - 3)` (N. Alon,
@@ -235,10 +248,8 @@ theorem min_le_card_restrictedSumset {p : ℕ} (hp : p.Prime) {A : Finset (ZMod 
       refine (totalDegree_finsetSum _ _).trans (Finset.sup_le fun i hi => ?_)
       rw [Finset.mem_range] at hi
       refine (totalDegree_smul_le _ _).trans ((totalDegree_pow _ _).trans ?_)
-      have : (X 0 + X 1 : MvPolynomial (Fin 2) (ZMod p)).totalDegree ≤ 1 :=
-        (totalDegree_add _ _).trans (by simp [totalDegree_X])
       calc i * (X 0 + X 1 : MvPolynomial (Fin 2) (ZMod p)).totalDegree ≤ i * 1 :=
-            Nat.mul_le_mul_left _ this
+            Nat.mul_le_mul_left _ totalDegree_X_add_X_le
         _ ≤ h.natDegree := by omega
     have hzero : ((X 1 - X 0) *
         Polynomial.aeval (X 0 + X 1 : MvPolynomial (Fin 2) (ZMod p)) h).coeff t = 0 := by
@@ -257,16 +268,9 @@ theorem min_le_card_restrictedSumset {p : ℕ} (hp : p.Prime) {A : Finset (ZMod 
         rw [Polynomial.degree_eq_natDegree hgmon.ne_zero, hgdeg] at hdeg
         exact (Polynomial.natDegree_lt_iff_degree_lt h0).2 hdeg
       apply coeff_eq_zero_of_totalDegree_lt
-      have h1 : (X 1 - X 0 : MvPolynomial (Fin 2) (ZMod p)).totalDegree ≤ 1 :=
-        (totalDegree_sub _ _).trans (by simp [totalDegree_X])
       have : t.degree = ∑ i ∈ t.support, t i := rfl
       rw [← this, htdeg]
-      calc ((X 1 - X 0) *
-            Polynomial.aeval (X 0 + X 1 : MvPolynomial (Fin 2) (ZMod p)) h).totalDegree
-          ≤ (X 1 - X 0 : MvPolynomial (Fin 2) (ZMod p)).totalDegree +
-            (Polynomial.aeval (X 0 + X 1 : MvPolynomial (Fin 2) (ZMod p)) h).totalDegree :=
-            totalDegree_mul _ _
-        _ < m + 1 := by omega
+      exact (totalDegree_X_sub_X_mul_le _).trans_lt (by omega)
     rw [hQ, haeval, mul_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hzero, add_zero]
     exact coeff_main (R := ZMod p) n hB2
   have hcoeff_ne : Q.coeff t ≠ 0 := by
@@ -276,21 +280,15 @@ theorem min_le_card_restrictedSumset {p : ℕ} (hp : p.Prime) {A : Finset (ZMod 
   have htot : Q.totalDegree = t.degree := by
     refine le_antisymm ?_ ?_
     · rw [htdeg, hQ]
-      refine (totalDegree_mul _ _).trans ?_
-      have h1 : (X 1 - X 0 : MvPolynomial (Fin 2) (ZMod p)).totalDegree ≤ 1 :=
-        (totalDegree_sub _ _).trans (by simp [totalDegree_X])
       have h2 : (∏ c ∈ C,
           (X 0 + X 1 - MvPolynomial.C c : MvPolynomial (Fin 2) (ZMod p))).totalDegree ≤ m := by
         refine (totalDegree_finsetProd _ _).trans ?_
         calc ∑ c ∈ C, (X 0 + X 1 - MvPolynomial.C c : MvPolynomial (Fin 2) (ZMod p)).totalDegree
             ≤ ∑ _c ∈ C, 1 := Finset.sum_le_sum fun c _ =>
-              (totalDegree_sub _ _).trans (max_le ((totalDegree_add _ _).trans
-                (by simp [totalDegree_X])) (by simp [totalDegree_C]))
+              (totalDegree_sub _ _).trans (max_le totalDegree_X_add_X_le (by simp [totalDegree_C]))
           _ = m := by simp [hCcard]
-      omega
-    · have : t.degree = ∑ i ∈ t.support, t i := rfl
-      rw [this]
-      exact le_totalDegree (mem_support_iff.2 hcoeff_ne)
+      exact (totalDegree_X_sub_X_mul_le _).trans (by omega)
+    · exact le_totalDegree (mem_support_iff.2 hcoeff_ne)
   obtain ⟨s, hs, hne⟩ := combinatorial_nullstellensatz_exists_eval_nonzero Q t hcoeff_ne htot S
     (fun i => by
       fin_cases i

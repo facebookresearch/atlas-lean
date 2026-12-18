@@ -93,6 +93,12 @@ private theorem val_inv_eq_one_sub_single {τ : GL (Fin n) R} {i j : Fin n} {r :
       = 1 - single i j r * single i j r := by rw [hτ]; noncomm_ring
     _ = 1 := by rw [h0, sub_zero]
 
+/-- In a ring, if `A B = 1` then `A (1 + E) B (1 - E) - 1 = A E B - E - A (E B E)`. -/
+private theorem commutator_sub_one_expand {M : Type*} [Ring M] (A B E : M) (h : A * B = 1) :
+    A * (1 + E) * B * (1 - E) - 1 = A * E * B - E - A * (E * B * E) := by
+  calc _ = A * B + A * E * B - A * B * E - A * E * B * E - 1 := by noncomm_ring
+    _ = _ := by rw [h]; noncomm_ring
+
 /-- The trace formula `tr ([c, τ] - 1) = -s² (c⁻¹)ₗₖ cₗₖ` for `τ = 1 + s eₖₗ` with `k ≠ l`. -/
 private theorem trace_commutator_sub_one (c τ : GL (Fin n) R) {k l : Fin n} {s : R}
     (hkl : k ≠ l) (hτ : (τ : Matrix (Fin n) (Fin n) R) = 1 + single k l s) :
@@ -107,14 +113,9 @@ private theorem trace_commutator_sub_one (c τ : GL (Fin n) R) {k l : Fin n} {s 
   simp only [Units.val_mul, hτ, hτ']
   generalize (c : Matrix (Fin n) (Fin n) R) = A at hAB hBA ⊢
   generalize ((c⁻¹ : GL (Fin n) R) : Matrix (Fin n) (Fin n) R) = B at hAB hBA ⊢
-  have key : A * (1 + single k l s) * B * (1 - single k l s) - 1 =
-      A * single k l s * B - single k l s - A * (single k l s * B * single k l s) := by
-    calc _ = A * B + A * single k l s * B - A * B * single k l s
-          - A * single k l s * B * single k l s - 1 := by noncomm_ring
-      _ = _ := by rw [hAB]; noncomm_ring
-  rw [key, single_mul_mul_single, trace_sub, trace_sub, trace_mul_single,
-    trace_single_eq_of_ne _ _ _ hkl, trace_mul_comm, ← Matrix.mul_assoc, hBA, Matrix.one_mul,
-    trace_single_eq_of_ne _ _ _ hkl]
+  rw [commutator_sub_one_expand A B (single k l s) hAB, single_mul_mul_single, trace_sub,
+    trace_sub, trace_mul_single, trace_single_eq_of_ne _ _ _ hkl, trace_mul_comm,
+    ← Matrix.mul_assoc, hBA, Matrix.one_mul, trace_single_eq_of_ne _ _ _ hkl]
   simp only [MulOpposite.smul_eq_mul_unop, MulOpposite.unop_op]
   ring
 
@@ -141,12 +142,8 @@ private theorem commutator_apply (S S' : Matrix (Fin n) (Fin n) R) (hS : S * S' 
     (S * (1 + single i j r) * S' * (1 - single i j r)) l k =
       S l i * r * S' j k -
         if k = j then (if l = i then r else 0) + S l i * (r * S' j i * r) else 0 := by
-  have h1 : S * (1 + single i j r) * S' * (1 - single i j r) =
-      1 + S * single i j r * S' - single i j r - S * (single i j r * S' * single i j r) := by
-    calc _ = S * S' + S * single i j r * S' - S * S' * single i j r
-          - S * single i j r * S' * single i j r := by noncomm_ring
-      _ = _ := by rw [hS]; noncomm_ring
-  rw [h1, single_mul_mul_single]
+  rw [eq_add_of_sub_eq' (commutator_sub_one_expand S S' (single i j r) hS),
+    single_mul_mul_single]
   simp only [Matrix.sub_apply, Matrix.add_apply, one_apply_ne' hkl, mul_single_mul_apply_eq,
     mul_single_apply_eq_ite, single_apply]
   by_cases hkj : k = j

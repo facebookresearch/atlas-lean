@@ -1,6 +1,7 @@
 # Permutation polynomials
 
 - [Permutation polynomial over a finite field](is-permutation-polynomial.md)
+- [Polynomial functions over finite fields](polynomial-functions-over-finite-fields/README.md)
 - [Polynomial complete to level $k$](is-kcomplete.md)
 - [Unfolded form of $k$-completeness](is-kcomplete-iff.md)
 - [Completeness at a lower level](is-kcomplete-mono.md)
