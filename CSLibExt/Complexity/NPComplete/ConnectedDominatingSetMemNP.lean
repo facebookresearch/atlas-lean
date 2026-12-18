@@ -17,6 +17,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
+import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
 import Mathlib.Combinatorics.SimpleGraph.Metric
 import Mathlib.Combinatorics.SimpleGraph.Paths
 
@@ -104,21 +105,16 @@ private theorem joins_iff {E : List (ℕ × ℕ)} {a b : ℕ} :
     · exact ⟨_, h, Or.inl ⟨rfl, rfl⟩⟩
     · exact ⟨_, h, Or.inr ⟨rfl, rfl⟩⟩
 
-private theorem adj_iff {i : ConnectedDominatingSetInstance} {u v : Fin i.1} :
-    (Graph i).Adj u v ↔ u ≠ v ∧ ((u.val, v.val) ∈ i.2.1 ∨ (v.val, u.val) ∈ i.2.1) :=
-  Iff.rfl
-
 private theorem adj_of_joins {i : ConnectedDominatingSetInstance} (hw : WellFormed i)
     {u v : Fin i.1} (h : joins i.2.1 u v = true) : (Graph i).Adj u v := by
-  rw [adj_iff]
-  refine ⟨fun huv => ?_, joins_iff.mp h⟩
+  refine (SimpleGraph.fromRel_adj _ _ _).mpr ⟨fun huv => ?_, joins_iff.mp h⟩
   rcases joins_iff.mp h with he | he
   · exact (hw.2 _ he).2.2.1 (congrArg Fin.val huv)
   · exact (hw.2 _ he).2.2.1 (congrArg Fin.val huv.symm)
 
 private theorem joins_of_adj {i : ConnectedDominatingSetInstance} {u v : Fin i.1}
     (h : (Graph i).Adj u v) : joins i.2.1 u v = true :=
-  joins_iff.mpr (adj_iff.mp h).2
+  joins_iff.mpr ((SimpleGraph.fromRel_adj _ _ _).mp h).2
 
 /-- The zip test of `increasing` says that `vs` followed by `n` increases. -/
 private theorem zip_iff_pairwise (n : ℕ) : ∀ vs : List ℕ,
@@ -247,17 +243,6 @@ private theorem check_sound {i : ConnectedDominatingSetInstance} {c : Witness}
 
 /-! ### The check on decoded instances is complete -/
 
-/-- In a connected graph, a vertex `u ≠ w` has a neighbor closer to `w`. -/
-private theorem exists_adj_dist_lt {V : Type*} {G : SimpleGraph V} (hG : G.Connected) {u w : V}
-    (h : u ≠ w) : ∃ t, G.Adj u t ∧ G.dist t w < G.dist u w := by
-  obtain ⟨p, hp⟩ := hG.exists_walk_length_eq_dist u w
-  cases p with
-  | nil => exact absurd rfl h
-  | cons hadj q =>
-    refine ⟨_, hadj, (SimpleGraph.dist_le q).trans_lt ?_⟩
-    rw [← hp, SimpleGraph.Walk.length_cons]
-    omega
-
 /-- The numbers below `n`, followed by `n`, increase. -/
 private theorem increasing_range {n : ℕ} (hn : 0 < n) : increasing n (List.range n) = true := by
   simp only [increasing, Bool.and_eq_true, decide_eq_true_eq]
@@ -290,21 +275,21 @@ private theorem check_complete {i : ConnectedDominatingSetInstance}
   have : Nonempty (Fin n) := ⟨r⟩
   have hSn : S.card ≤ n := by simpa using S.card_le_univ
   let root : ↥(↑S : Set (Fin n)) := ⟨r, hrS⟩
-  -- Depths are distances to the root inside `S`; parents are closer to the root.
+  -- Depths are distances from the root inside `S`; parents are closer to the root.
   let depth : Fin n → ℕ := fun v =>
-    if hv : v ∈ S then ((Graph (n, E, K)).induce (↑S : Set (Fin n))).dist ⟨v, hv⟩ root else 0
+    if hv : v ∈ S then ((Graph (n, E, K)).induce (↑S : Set (Fin n))).dist root ⟨v, hv⟩ else 0
   have hdepth : ∀ v (hv : v ∈ S),
-      depth v = ((Graph (n, E, K)).induce (↑S : Set (Fin n))).dist ⟨v, hv⟩ root :=
+      depth v = ((Graph (n, E, K)).induce (↑S : Set (Fin n))).dist root ⟨v, hv⟩ :=
     fun v hv => by simp only [depth, hv, dite_true]
   have hdepth0 : ∀ v (hv : v ∈ S), depth v = 0 → v = r := by
     intro v hv h0
     rw [hdepth v hv, hconn.dist_eq_zero_iff] at h0
-    exact congrArg Subtype.val h0
+    exact (congrArg Subtype.val h0).symm
   have hdepth_lt : ∀ v, depth v < n := by
     intro v
     by_cases hv : v ∈ S
     · rw [hdepth v hv]
-      obtain ⟨p, hp⟩ := hconn.exists_walk_length_eq_dist ⟨v, hv⟩ root
+      obtain ⟨p, hp⟩ := hconn.exists_walk_length_eq_dist root ⟨v, hv⟩
       have h₁ := (p.isPath_of_length_eq_dist hp).length_lt_natCard
       rw [Nat.card_coe_set_eq, Set.ncard_coe_finset] at h₁
       omega
@@ -314,11 +299,11 @@ private theorem check_complete {i : ConnectedDominatingSetInstance}
       (v ∈ S → v ≠ r → (Graph (n, E, K)).Adj t v ∧ depth t < depth v) := by
     intro v
     by_cases hc : v ∈ S ∧ v ≠ r
-    · obtain ⟨t, ht, hlt⟩ := exists_adj_dist_lt hconn (u := ⟨v, hc.1⟩) (w := root)
+    · obtain ⟨t, ht, hd⟩ := SimpleGraph.exists_parent hconn (s := root) (v := ⟨v, hc.1⟩)
         (fun h => hc.2 (congrArg Subtype.val h))
       refine ⟨t.1, t.2, fun _ _ => ⟨(SimpleGraph.induce_adj.mp ht).symm, ?_⟩⟩
       rw [hdepth _ t.2, hdepth _ hc.1]
-      exact hlt
+      exact Nat.lt_of_succ_le hd.le
     · exact ⟨r, hrS, fun hv hvr => absurd ⟨hv, hvr⟩ hc⟩
   choose pa hpaS hpaOk using hpar
   have hdomEx : ∀ v : Fin n, ∃ u, u ∈ S ∧ (u = v ∨ (Graph (n, E, K)).Adj u v) := by
@@ -411,11 +396,11 @@ private theorem le_of_feasible {i : ConnectedDominatingSetInstance}
       intro u
       constructor
       · intro h
-        rcases (adj_iff.mp h).2 with he | he
+        rcases ((SimpleGraph.fromRel_adj _ _ _).mp h).2 with he | he
         · exact hv (hon _ _ he).2
         · exact hv (hon _ _ he).1
       · intro h
-        rcases (adj_iff.mp h).2 with he | he
+        rcases ((SimpleGraph.fromRel_adj _ _ _).mp h).2 with he | he
         · exact hv (hon _ _ he).1
         · exact hv (hon _ _ he).2
     have hvS : v ∈ S := by
@@ -430,7 +415,7 @@ private theorem le_of_feasible {i : ConnectedDominatingSetInstance}
       rcases hdom w with h | ⟨u, hu, huw⟩
       · exact ⟨w, h, hwv⟩
       · exact ⟨u, hu, fun h => (hiso w).2 (h ▸ huw)⟩
-    obtain ⟨t, ht, -⟩ := exists_adj_dist_lt hconn (u := ⟨v, hvS⟩) (w := ⟨x, hxS⟩)
+    obtain ⟨t, ht, -⟩ := SimpleGraph.exists_parent hconn (s := ⟨x, hxS⟩) (v := ⟨v, hvS⟩)
       (fun h => hxv (congrArg Subtype.val h).symm)
     exact (hiso t.1).2 (SimpleGraph.induce_adj.mp ht)
   have hsub : Finset.range n ⊆ (E.map Prod.fst ++ E.map Prod.snd).toFinset := by
