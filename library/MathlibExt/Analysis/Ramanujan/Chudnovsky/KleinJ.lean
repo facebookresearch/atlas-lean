@@ -11,6 +11,7 @@ public import Mathlib.NumberTheory.ModularForms.RamanujanFormula
 public import Mathlib.NumberTheory.ModularForms.LevelOne.GradedRing
 public import Mathlib.NumberTheory.ModularForms.EisensteinSeries.E2.Transform
 public import MathlibExt.Analysis.Ramanujan.Chudnovsky.Schwarzian
+public import MathlibExt.NumberTheory.ModularForms.LevelNAlgebra
 
 import Mathlib.NumberTheory.ModularForms.Discriminant
 
@@ -33,8 +34,12 @@ open scoped Real Topology Manifold MatrixGroups CongruenceSubgroup
 
 noncomputable section
 
-/-- The upper half-plane as a subset of `ℂ`. -/
+/-- **The upper half-plane in $\mathbb C$.** The set of $z \in \mathbb C$ with
+$\operatorname{Im} z > 0$; it is Mathlib's `UpperHalfPlane.upperHalfPlaneSet` (`upperSet_eq`). -/
 def upperSet : Set ℂ := {z | 0 < z.im}
+
+/-- **`upperSet` is Mathlib's upper half-plane set.** -/
+theorem upperSet_eq : upperSet = UpperHalfPlane.upperHalfPlaneSet := rfl
 
 /-- `E₄` as a function on `ℂ`. -/
 def E4c : ℂ → ℂ := (⇑ModularForm.E₄) ∘ UpperHalfPlane.ofComplex
@@ -48,8 +53,15 @@ def E2c : ℂ → ℂ := EisensteinSeries.E2 ∘ UpperHalfPlane.ofComplex
 /-- `Δ` as a function on `ℂ`. -/
 def Deltac : ℂ → ℂ := ModularForm.discriminant ∘ UpperHalfPlane.ofComplex
 
-/-- **Klein's invariant.** $j(z) = E_4(z)^3/\Delta(z)$ on the upper half-plane. -/
+/-- **Klein's invariant.** $j(z) = E_4(z)^3/\Delta(z)$ on the upper half-plane, extended to
+$\mathbb C$ through `UpperHalfPlane.ofComplex`. On the upper half-plane it is `WLight.jFunction`
+(`kleinJ_eq_jFunction`). -/
 def kleinJ (z : ℂ) : ℂ := E4c z ^ 3 / Deltac z
+
+/-- **Klein's invariant is `jFunction`.** For $\tau$ in the upper half-plane,
+$j(\tau) = E_4(\tau)^3/\Delta(\tau)$ is the value of `WLight.jFunction` at $\tau$. -/
+theorem kleinJ_eq_jFunction (τ : UpperHalfPlane) : kleinJ τ = WLight.jFunction τ := by
+  simp [kleinJ, E4c, Deltac, WLight.jFunction_apply, UpperHalfPlane.ofComplex_apply]
 
 /-! ### Auxiliary facts -/
 
@@ -156,7 +168,8 @@ theorem differentiableOn_kleinJ : DifferentiableOn ℂ kleinJ upperSet :=
 
 /-! ### Modularity -/
 
-/-- **Modularity of $E_4$.** -/
+/-- **Modularity of $E_4$.** For $ad - bc = 1$ and $z$ in the upper half-plane,
+$E_4((az+b)/(cz+d)) = (cz+d)^4 E_4(z)$. -/
 theorem E4c_moebius (a b c d : ℤ) (h : a * d - b * c = 1) {z : ℂ} (hz : 0 < z.im) :
     E4c ((a * z + b) / (c * z + d)) = (c * z + d) ^ 4 * E4c z := by
   have : SlashInvariantFormClass (ModularForm 𝒮ℒ 4) Γ(1) 4 :=
@@ -166,7 +179,8 @@ theorem E4c_moebius (a b c d : ℤ) (h : a * d - b * c = 1) {z : ℂ} (hz : 0 < 
   rw [denom_slMat, ← ofComplex_moebius a b c d h hz, ← E4c_apply hz] at key
   exact_mod_cast key
 
-/-- **Modularity of $E_6$.** -/
+/-- **Modularity of $E_6$.** For $ad - bc = 1$ and $z$ in the upper half-plane,
+$E_6((az+b)/(cz+d)) = (cz+d)^6 E_6(z)$. -/
 theorem E6c_moebius (a b c d : ℤ) (h : a * d - b * c = 1) {z : ℂ} (hz : 0 < z.im) :
     E6c ((a * z + b) / (c * z + d)) = (c * z + d) ^ 6 * E6c z := by
   have : SlashInvariantFormClass (ModularForm 𝒮ℒ 6) Γ(1) 6 :=
@@ -221,7 +235,8 @@ theorem kleinJ_moebius (a b c d : ℤ) (h : a * d - b * c = 1) {z : ℂ} (hz : 0
 
 /-! ### Ramanujan's formulas in the variable `z` -/
 
-/-- **Ramanujan's formula for $E_2$ in the variable $z$.** -/
+/-- **Ramanujan's formula for $E_2$ in the variable $z$.** On the upper half-plane,
+$E_2' = \frac{2\pi i}{12}(E_2^2 - E_4)$. -/
 theorem hasDerivAt_E2c {z : ℂ} (hz : 0 < z.im) :
     HasDerivAt E2c (2 * π * I / 12 * (E2c z ^ 2 - E4c z)) z := by
   refine (hasDerivAt_comp_ofComplex E2_mdifferentiable hz).congr_deriv ?_
@@ -229,7 +244,8 @@ theorem hasDerivAt_E2c {z : ℂ} (hz : 0 < z.im) :
   simp only [Pi.smul_apply, Pi.sub_apply, Pi.pow_apply, smul_eq_mul]
   ring
 
-/-- **Ramanujan's formula for $E_4$ in the variable $z$.** -/
+/-- **Ramanujan's formula for $E_4$ in the variable $z$.** On the upper half-plane,
+$E_4' = \frac{2\pi i}{3}(E_2 E_4 - E_6)$. -/
 theorem hasDerivAt_E4c {z : ℂ} (hz : 0 < z.im) :
     HasDerivAt E4c (2 * π * I / 3 * (E2c z * E4c z - E6c z)) z := by
   refine (hasDerivAt_comp_ofComplex (ModularFormClass.holo ModularForm.E₄) hz).congr_deriv ?_
@@ -237,7 +253,8 @@ theorem hasDerivAt_E4c {z : ℂ} (hz : 0 < z.im) :
   simp only [Pi.smul_apply, Pi.sub_apply, Pi.mul_apply, smul_eq_mul]
   ring
 
-/-- **Ramanujan's formula for $E_6$ in the variable $z$.** -/
+/-- **Ramanujan's formula for $E_6$ in the variable $z$.** On the upper half-plane,
+$E_6' = \frac{2\pi i}{2}(E_2 E_6 - E_4^2)$. -/
 theorem hasDerivAt_E6c {z : ℂ} (hz : 0 < z.im) :
     HasDerivAt E6c (2 * π * I / 2 * (E2c z * E6c z - E4c z ^ 2)) z := by
   refine (hasDerivAt_comp_ofComplex (ModularFormClass.holo ModularForm.E₆) hz).congr_deriv ?_

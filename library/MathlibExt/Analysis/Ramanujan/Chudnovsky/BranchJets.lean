@@ -602,8 +602,8 @@ private theorem branch_main :
 end BranchJets
 
 /-- **The 2-jet of the degree-41 correspondence at the fixed point.** There is $\hat J$ analytic
-at $J_0$ with $j(41 z) = \hat J(j(z))$ near $\tau^*$, $\hat J'(J_0) = 41/\tau'^2$ and
-$\hat J''(J_0) = $ `jhat2`. -/
+at $J_0$ with $j(41 z) = \hat J(j(z))$ near $\tau^*$, $\hat J'(J_0) = 41/\tau'^2$, and
+$\hat J''(J_0)$ equals `jhat2`. -/
 theorem exists_kleinJ_branch :
     ∃ Jh : ℂ → ℂ, AnalyticAt ℂ Jh J0 ∧ (∀ᶠ z in 𝓝 tauStar, kleinJ (41 * z) = Jh (kleinJ z)) ∧
       deriv Jh J0 = 41 / tauP ^ 2 ∧ deriv (deriv Jh) J0 = jhat2 :=

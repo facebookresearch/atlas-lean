@@ -39,7 +39,8 @@ noncomputable section
 /-- Weber's rational map $R(w) = (w^{12} - 16)^3/w^{12}$, so that $j = R(\mathfrak f^2)$. -/
 def weberR (w : ℂ) : ℂ := (w ^ 12 - 16) ^ 3 / w ^ 12
 
-/-- **Weber's identity in the coordinate $\mathfrak f^2$.** -/
+/-- **Weber's identity in the coordinate $\mathfrak f^2$.** For $z$ in the upper half-plane,
+$j(z) = R(\mathfrak f(z)^2)$ with $R(w) = (w^{12} - 16)^3/w^{12}$. -/
 theorem kleinJ_eq_weberR {z : ℂ} (hz : 0 < z.im) : kleinJ z = weberR (weberF z ^ 2) := by
   have h0 : weberF z ^ 24 ≠ 0 := pow_ne_zero _ (weberF_ne_zero hz)
   rw [weberR, ← pow_mul, show 2 * 12 = 24 by norm_num, eq_div_iff h0, ← weber_identity hz]

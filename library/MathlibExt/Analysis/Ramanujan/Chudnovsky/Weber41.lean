@@ -31,7 +31,11 @@ namespace MathlibExt.Analysis.Ramanujan.Chudnovsky
 
 open MathlibExt.Analysis.Ramanujan.ReciprocalPi1103
 
-/-- Sutherland's table of the Weber modular polynomial of level 41, entries `(c, i, j)`, `i ≥ j`. -/
+/-- **The Weber modular polynomial of level 41.** Entries `(c, i, j)` with `i ≥ j`, standing for
+$c(X^iY^j + X^jY^i)$ ($cX^iY^i$ when $i = j$), as listed in A. V. Sutherland's public tables of
+Weber modular polynomials, https://math.mit.edu/~drew/WeberModPolys.html. The proofs do not assume
+the table is correct: `P41_weberF_sq` proves that the polynomial built from it vanishes at
+$(\mathfrak f(z)^2, \mathfrak f(41 z)^2)$. -/
 def phi41Table : List (ℤ × ℕ × ℕ) := [
   (1, 42, 0), (41, 41, 17), (-1, 41, 41), (943, 40, 10), (123, 40, 34), (574, 39, 3),
   (-4059, 39, 27), (40713, 38, 20), (-155554, 37, 13), (574, 37, 37), (72939, 36, 6),
