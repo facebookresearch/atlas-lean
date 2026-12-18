@@ -16,6 +16,8 @@ Groups given by presentations: the presented group and its universal property, s
 - [Coxeter matrix, Coxeter group and Coxeter system](coxeter-system.md)
 - [Generators of a Coxeter group are distinct involutions and their products have the prescribed orders](orders-of-generators-in-a-coxeter-group.md)
 - [Todd–Coxeter coset enumeration](todd-coxeter-coset-enumeration.md)
+- [Complete pointed coset table](complete-coset-table.md)
+- [The three-coset Todd–Coxeter example](three-label-todd-coxeter-table.md)
 
 ## Related topics
 
