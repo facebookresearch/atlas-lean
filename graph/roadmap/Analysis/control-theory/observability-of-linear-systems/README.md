@@ -7,6 +7,7 @@
 - [A planar observation of the free wave determines the even part of its initial velocity](planar-wave-observations-determine-the-even-velocity.md)
 - [Recovering circle heat data from late intensity samples](recovering-circle-heat-data-from-late-intensity-samples.md)
 
+- [Recovering diffusivity with a rotating circle thermometer](recovering-diffusivity-with-a-rotating-circle-thermometer.md)
 - [Observer error convergence and observer pole assignment](observer-error-convergence-and-observer-pole-assignment.md)
 - [Hamiltonian recovery from rank-one loss records](hamiltonian-recovery-from-rank-one-loss-records.md)
 - [Observer-based stabilization: the separation principle](observer-based-stabilization-separation-principle.md)
