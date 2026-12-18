@@ -13,8 +13,14 @@ A run reads the previous list and GitHub's GraphQL API with GITHUB_TOKEN, within
 requests by last update, newest first, down to the previous `indexed_through` less OVERLAP, with a few cheap fields,
 and reads in full: those updated since their row was read, unless the only change is a stage label this workflow
 wrote (LABEL_ACTOR); those whose required checks were pending (`pending`), as a finished check does not change a
-pull request's update time; and the rows least recently read (`verified_at`), so that every row is read again about
-daily. Closed pull requests leave the list; those merged into main since the job list's commit stay in `merged`.
+pull request's update time; the rows least recently read (`verified_at`), so that every row is read again about
+daily; and, out of what MAX_REFRESH leaves, at most CATCH_UP more in that order: rows that claim nothing, were opened
+(`created`) less than CATCH_UP_AGE ago and were read at or before the job list was built (its `built_at`, if it has
+its offset, is no earlier than its commit and no later than this run's clock; else no row is read so), as a claim
+line may name an id that only a later job list lists. The selected row has no claim to lose; a stalled holder can be
+taken over sooner under existing policy. A row that claims something, an older one, and one that a run still on the
+previous job list read after this one was built (before it was published) get a newly listed id at their daily read.
+Closed pull requests leave the list; those merged into main since the job list's commit stay in `merged`.
 Without a previous list, or with --full, a pass reads every open pull request by creation, FULL_PAGES pages a run,
 resuming from the header's `cursor` (null once the pass is done). Every run recomputes every stage, as lapses and
 cut.json (the release asset) move without GitHub noticing. When nothing changed, it writes nothing.
@@ -119,6 +125,8 @@ PAGE = 50  # pull requests per listing (LIGHT)
 HEAVY = 10
 FULL_PAGES = 100  # pages of a full pass per run: 1,000 pull requests, about 100 points
 MAX_REFRESH = 2000  # rows read again per run at most, about 200 points
+CATCH_UP = 100  # of those, recent rows that claim nothing read again per run at most, about 10 points
+CATCH_UP_AGE = timedelta(days=3)  # how recent: opened (`created`) less than this long ago
 LOGIN = re.compile(r"[A-Za-z0-9][A-Za-z0-9-]{0,38}(?:\[bot\])?")
 OID = re.compile(r"[0-9a-f]{40}")
 CURSOR = re.compile(r"[A-Za-z0-9+/=:_-]{1,200}")
@@ -279,6 +287,16 @@ def load_tasks(tasks: object) -> tuple[dict, set[str], set[str]]:
     except ValueError:
         raise Failure(f"the task list is not {TASKS_SCHEMA}") from None
     return tasks, {task["id"] for task in tasks["tasks"]}, {node["id"] for node in tasks["nodes"]}
+
+
+def built_at(tasks: dict, now: datetime) -> datetime | None:
+    """When the job list was built, if it says so with its offset, no earlier than its commit and no later than *now*;
+    else None."""
+    try:
+        built = moment(tasks["built_at"])
+        return built if built.tzinfo is not None and moment(tasks["commit_date"]) <= built <= now else None
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return None
 
 
 def claims_of(body: object, task_ids: set[str], node_ids: set[str], cap: int | None) -> dict:
@@ -744,7 +762,17 @@ def index(api, tasks_json: object, previous: object, cut_json: object, legacy_js
     # And the rows least recently read, enough of them that every row is read again about daily (80 runs a day).
     stale = sorted((row["verified_at"], number) for number, row in rows.items()
                    if number not in reread and number not in wanted)
-    wanted += [number for _, number in stale[:min(MAX_REFRESH, len(rows) // 80 + 1)]]
+    daily = [number for _, number in stale[:min(MAX_REFRESH, len(rows) // 80 + 1)]]
+    # And, out of what MAX_REFRESH leaves, CATCH_UP at most of the next rows in that order (least recently read, then
+    # number, none already read or wanted) that claim nothing, were opened less than CATCH_UP_AGE ago and were read
+    # at or before the job list was built: a claim line may name an id that only a later job list lists, and no text
+    # is kept to match it again. The selected row has no claim to lose; a stalled holder can be taken over sooner
+    # under existing policy.
+    built = built_at(tasks[0], now)
+    unclaimed = [] if built is None else [
+        number for read, number in stale[len(daily):] if moment(read) <= built and not claimed_ids(rows[number])
+        and now - moment(rows[number]["created"]) < CATCH_UP_AGE]
+    wanted += daily + unclaimed[:min(CATCH_UP, MAX_REFRESH - len(daily))]
     for node in details(api, wanted):
         take(node)
     cut = load_cut(cut_json)

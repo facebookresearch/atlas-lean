@@ -16,7 +16,7 @@ For a smooth parametrization $z=\gamma(t)$ on $[a,b]$, the oriented contour inte
 ## Proof depends on
 
 - [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md): the reverse triangle bound gives $|z^2-1|\ge3$ on this arc.
-- [Length of a $C^1$ curve](../../../../real-functions/multivariable-calculus/length-of-a-curve/curve-length-eq-integral-norm-deriv.md): the arc has length $\pi$.
+- [Length of a $C^1$ curve](../../../../real-functions/multivariable-calculus/integration-in-several-variables/length-of-a-curve/curve-length-eq-integral-norm-deriv.md): the arc has length $\pi$.
 - [ML estimate for contour integrals](../norm-contour-integral-le.md): on the unit parameter interval the constant speed is $\pi$ and the integrand has modulus at most $1/3$.
 
 ## Sources

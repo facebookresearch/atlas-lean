@@ -17,6 +17,7 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Misc
 public import MathlibExt.NumberTheory.JacobiAgreementChineseRemainder
 public import MathlibExt.NumberTheory.JacobiAgreementUnitsLift
 public import MathlibExt.NumberTheory.JacobiKernelLift
+public import MathlibExt.NumberTheory.UnitWeightedZeroSumConstants
 public import MathlibExt.NumberTheory.UnitWeightedZeroSumPrimePower
 public import MathlibExt.NumberTheory.WeightedZeroSumCoprimeLift
 public import MathlibExt.NumberTheory.QuadraticResidueWeightedZeroSumConstants
@@ -84,22 +85,6 @@ local notation "unitSet" n:max => {x : ZMod n | IsUnit x}
 set_option quotPrecheck false in
 /-- `U(n)²`, the squares of units of `ℤ_n`. -/
 local notation "unitSqSet" n:max => {x : ZMod n | ∃ y : ZMod n, IsUnit y ∧ y ^ 2 = x}
-
-
-/-- **Unit-weighted zero-sum constants of $\mathbb{Z}_n$.** Let $n$ be a positive integer, let
-$U(n)$ be the set of units of $\mathbb{Z}_n = \mathbb{Z}/n\mathbb{Z}$, and let $\Omega(n)$ be the
-number of prime factors of $n$ counted with multiplicity. Then $D_{U(n)}(n) = \Omega(n) + 1$ and
-$C_{U(n)}(n) = 2^{\Omega(n)}$. Here $D_{U(n)}(n)$ is the least positive integer $k$ such that
-every sequence $(x_1, \dots, x_k)$ in $\mathbb{Z}_n$ has a nonempty set $I$ of indices and units
-$a_i \in U(n)$ for $i \in I$ with $\sum_{i \in I} a_i x_i = 0$, and $C_{U(n)}(n)$ is defined in
-the same way with $I$ restricted to a block $\{s, s+1, \dots, t\}$ of consecutive indices.
-
-Source: Santanu Mondal, Krishnendu Paul and Shameek Paul, *Zero-Sum Constants Related to
-the Jacobi Symbol*, Journal of Integer Sequences 27 (2024), Article 24.1.7, Theorem 4
-(`jis-2024-24.1.7-thm-4`). -/
-public theorem_wanted unit_weighted_zero_sum_constants (n : ℕ) (hn : 0 < n) :
-    IsLeast (davenportSet n (unitSet n)) (Ω n + 1) ∧
-      IsLeast (consecutiveSet n (unitSet n)) (2 ^ Ω n)
 
 
 /-- **Product lower bound for the consecutive weighted zero-sum constant.** For a natural number

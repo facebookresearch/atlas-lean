@@ -19,7 +19,7 @@ the native sheaf-module operations. The input certificates are only
 line landing and preservation of sections by fixed native coherence
 maps. Their constructors are separate from parabolic equivalence.
 
-Source: Borne–Vistoli arXiv:1001.0466v2, Definition3.1.
+Source: Borne–Vistoli arXiv:1001.0466v2, Examples 2.5(a).
 -/
 
 set_option backward.isDefEq.respectTransparency false

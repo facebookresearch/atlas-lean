@@ -35,3 +35,7 @@
 ## Convergence sets of power series
 
 - [Two geometric series with different convergence sets in two complex variables](absolute-convergence-sets-of-two-bivariate-geometric-series.md)
+
+## Complexified defining equations
+
+- [The Segre germ of a factored real hypersurface](the-segre-germ-of-a-factored-real-hypersurface.md)
