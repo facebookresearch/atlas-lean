@@ -45,13 +45,13 @@ open Set Real
 open Domains.Chemistry.Thermodynamics.RegularSolutionIntercalation
 open scoped ContDiff
 
-/-- **Open-circuit voltage of a regular-solution intercalation electrode.** For a reference
-voltage $V_0$, a charge $e$, an interaction energy $\Omega$, a Boltzmann constant $k_B$, a
-temperature $T$ and a filling fraction $x$, all real, the voltage is $V(x) = V_0 - \mu(x)/e$,
-where $\mu(x) = \Omega (1 - 2x) + k_B T \log(x/(1-x))$ is the relative chemical potential of the
-regular-solution host. Divisions by zero are read as $0$, $\log 0$ as $0$ and $\log t$ as
-$\log |t|$ for $t < 0$, so the formula is defined for all real arguments; the physical setting is
-$e > 0$, $k_B > 0$, $T > 0$ and $0 < x < 1$.
+/-- **Open-circuit voltage of a regular-solution intercalation electrode.** For real numbers
+$V_0$ (a reference voltage), $e$ (the charge of the inserted ion), $\Omega$ (the interaction
+energy), $k_B$ (Boltzmann's constant), $T$ (the temperature) and $x$ (the filling fraction), the
+voltage is $V(x) = V_0 - \mu(x)/e$, where $\mu(x) = \Omega (1 - 2x) + k_B T \log(x/(1-x))$ is the
+relative chemical potential of the regular-solution host. Divisions by zero are read as $0$,
+$\log 0$ as $0$ and $\log t$ as $\log |t|$ for $t < 0$, so the formula is defined for all real
+arguments; the physical setting is $e > 0$, $k_B > 0$, $T > 0$ and $0 < x < 1$.
 
 Source: [MIT Student and M. Z. Bazant, *Lecture 11: Reconstitution electrodes*, 10.626
 Electrochemical Energy Systems (Eqs. (2) and (4))][bazant2011reconstitution], for the regular
@@ -77,7 +77,7 @@ that $\mu(x) = k_B T \log(x/(1-x))$. Then:
 Source: [MIT Student and M. Z. Bazant, *Ideal solution model, linear sweep voltammetry*, 10.626
 Electrochemical Energy Systems, Lecture 14 (p. 2)][bazant2014idealsolution] gives the formula of
 item 1 and the $\tanh$ form of the inverse in item 6, for the ideal solution model with the
-activities of the other reactants equal to $1$; the other items are derived here. -/
+activities of the other reactants equal to $1$; the rest is derived here. -/
 theorem idealLatticeGas_openCircuitVoltage {V₀ e k_B T : ℝ} (he : 0 < e) (hk : 0 < k_B)
     (hT : 0 < T) :
     (∀ x ∈ Ioo (0 : ℝ) 1,
@@ -105,7 +105,6 @@ theorem idealLatticeGas_openCircuitVoltage {V₀ e k_B T : ℝ} (he : 0 < e) (hk
     linarith
   -- On `(0, 1)` the Fermi function undoes the voltage, through the ideal activity `x/(1-x)`.
   have hleft : LeftInvOn f V (Ioo 0 1) := fun x hx ↦ by
-    have h1 : 0 < 1 - x := sub_pos.mpr hx.2
     have hexp : exp (e * (V x - V₀) / (k_B * T)) = (1 - x) / x := by
       have h := ideal_activity hkT hx
       have harg : e * (V x - V₀) / (k_B * T) = -(chemPot 0 k_B T x / (k_B * T)) := by
@@ -149,7 +148,6 @@ theorem idealLatticeGas_openCircuitVoltage {V₀ e k_B T : ℝ} (he : 0 < e) (hk
   · simp only [hV, openCircuitVoltage, chemPot_half, zero_div, sub_zero]
   · rw [show e * (W - V₀) / (2 * k_B * T) = e * (W - V₀) / (k_B * T) / 2 by ring, tanh_half_eq,
       exp_neg]
-    have hE := exp_pos (e * (W - V₀) / (k_B * T))
     field_simp
     ring
   · simp only [hV, openCircuitVoltage, chemPot_one_sub]
