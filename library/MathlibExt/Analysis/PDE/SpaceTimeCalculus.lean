@@ -11,7 +11,8 @@ module
 public import Mathlib.Analysis.Calculus.ContDiff.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
-import Mathlib.Analysis.Calculus.Deriv.Prod
+import MathlibExt.Analysis.PDE.LocalColeHopf
+import Mathlib.Analysis.Calculus.FDeriv.Prod
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Tactic.NormNum
 
@@ -32,73 +33,63 @@ open scoped ContDiff Topology Interval
 namespace MathlibExt.Analysis.PDE.SpaceTimeCalculus
 
 /-- If `u` is jointly `C^n` on `ℝ × ℝ` with `n ≠ 0`, then every time slice `u t` has the
-derivative `deriv (u t) x` at every point `x`. -/
+derivative `deriv (u t) x` at every point `x`. This is `ColeHopf.OnInterval.space_derivative`
+with both open sets equal to `Set.univ`. -/
 theorem hasDerivAt_slice_x {u : ℝ → ℝ → ℝ} {n : ℕ∞ω}
     (hu : ContDiff ℝ n (Function.uncurry u)) (hn : n ≠ 0) (t x : ℝ) :
-    HasDerivAt (u t) (deriv (u t) x) x := by
-  exact ((hu.differentiable hn).comp
-    ((differentiable_const t).prodMk differentiable_id) x).hasDerivAt
+    HasDerivAt (u t) (deriv (u t) x) x :=
+  ColeHopf.OnInterval.space_derivative isOpen_univ isOpen_univ hu.contDiffOn hn t x
+    (mem_univ t) (mem_univ x)
 
 /-- If `u` is jointly `C^n` on `ℝ × ℝ` with `n ≠ 0`, then every space slice `s ↦ u s x` has the
-derivative `deriv (fun s => u s x) t` at every time `t`. -/
+derivative `deriv (fun s => u s x) t` at every time `t`. This is
+`ColeHopf.OnInterval.time_derivative` with both open sets equal to `Set.univ`. -/
 theorem hasDerivAt_slice_t {u : ℝ → ℝ → ℝ} {n : ℕ∞ω}
     (hu : ContDiff ℝ n (Function.uncurry u)) (hn : n ≠ 0) (t x : ℝ) :
-    HasDerivAt (fun s => u s x) (deriv (fun s => u s x) t) t := by
-  exact ((hu.differentiable hn).comp
-    (differentiable_id.prodMk (differentiable_const x)) t).hasDerivAt
+    HasDerivAt (fun s => u s x) (deriv (fun s => u s x) t) t :=
+  ColeHopf.OnInterval.time_derivative isOpen_univ isOpen_univ hu.contDiffOn hn t x
+    (mem_univ t) (mem_univ x)
 
 /-- If `u` is jointly `C^n` on `ℝ × ℝ`, `n ≠ 0` and `m + 1 ≤ n`, then the spatial partial
-derivative `(t, x) ↦ deriv (u t) x` is jointly `C^m`. -/
+derivative `(t, x) ↦ deriv (u t) x` is jointly `C^m`. This is
+`ColeHopf.OnInterval.contDiffOn_spaceDeriv` with both open sets equal to `Set.univ`. -/
 theorem contDiff_dx {u : ℝ → ℝ → ℝ} {m n : ℕ∞ω}
     (hu : ContDiff ℝ n (Function.uncurry u)) (hn : n ≠ 0) (hm : m + 1 ≤ n) :
     ContDiff ℝ m (Function.uncurry (fun t x => deriv (u t) x)) := by
-  have heq : Function.uncurry (fun t x => deriv (u t) x) =
-      (fun p => fderiv ℝ (Function.uncurry u) p (0, 1)) := by
-    funext p
-    have h := (hu.differentiable hn p).hasFDerivAt.comp_hasDerivAt p.2
-      ((hasDerivAt_const p.2 p.1).prodMk (hasDerivAt_id' p.2))
-    exact h.deriv
-  rw [heq]
-  exact (hu.fderiv_right hm).clm_apply contDiff_const
+  simpa only [univ_prod_univ, contDiffOn_univ] using
+    ColeHopf.OnInterval.contDiffOn_spaceDeriv isOpen_univ isOpen_univ hu.contDiffOn hn hm
 
 /-- If `u` is jointly `C^n` on `ℝ × ℝ`, `n ≠ 0` and `m + 1 ≤ n`, then the time partial
-derivative `(t, x) ↦ deriv (fun s => u s x) t` is jointly `C^m`. -/
+derivative `(t, x) ↦ deriv (fun s => u s x) t` is jointly `C^m`. This is
+`ColeHopf.OnInterval.contDiffOn_timeDeriv` with both open sets equal to `Set.univ`. -/
 theorem contDiff_dt {u : ℝ → ℝ → ℝ} {m n : ℕ∞ω}
     (hu : ContDiff ℝ n (Function.uncurry u)) (hn : n ≠ 0) (hm : m + 1 ≤ n) :
     ContDiff ℝ m (Function.uncurry (fun t x => deriv (fun s => u s x) t)) := by
-  have heq : Function.uncurry (fun t x => deriv (fun s => u s x) t) =
-      (fun p => fderiv ℝ (Function.uncurry u) p (1, 0)) := by
-    funext p
-    have h := (hu.differentiable hn p).hasFDerivAt.comp_hasDerivAt p.1
-      ((hasDerivAt_id' p.1).prodMk (hasDerivAt_const p.1 p.2))
-    exact h.deriv
-  rw [heq]
-  exact (hu.fderiv_right hm).clm_apply contDiff_const
+  simpa only [univ_prod_univ, contDiffOn_univ] using
+    ColeHopf.OnInterval.contDiffOn_timeDeriv isOpen_univ isOpen_univ hu.contDiffOn hn hm
 
 /-- **Differentiation under the integral sign in time.** If `u` is jointly `C²` on `ℝ × ℝ`, then
 `s ↦ ∫ y in a..b, u s y` has the derivative `∫ y in a..b, deriv (fun s => u s y) t` at every
-time `t`. -/
+time `t`. This is the one-variable form of Mathlib's
+`intervalIntegral.hasFDerivAt_integral_of_contDiffOn`, applied to the neighborhood `Set.univ`
+of `t`. -/
 theorem hasDerivAt_integral_time {u : ℝ → ℝ → ℝ}
     (hu : ContDiff ℝ 2 (Function.uncurry u)) (a b t : ℝ) :
     HasDerivAt (fun s => ∫ y in a..b, u s y)
       (∫ y in a..b, deriv (fun s => u s y) t) t := by
-  have hdt := (contDiff_dt hu (by norm_num) (m := 1) (by norm_num)).continuous
-  have hK : IsCompact (Metric.closedBall t 1 ×ˢ uIcc a b) :=
-    (isCompact_closedBall t 1).prod isCompact_uIcc
-  obtain ⟨M, hM⟩ := hK.exists_bound_of_continuousOn hdt.continuousOn
-  refine (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (F := u) (F' := fun s y => deriv (fun r => u r y) s)
-    (bound := fun _ => M) (s := Metric.ball t 1)
-    (Metric.ball_mem_nhds t (by norm_num)) ?_ ?_ ?_ ?_ ?_ ?_).2
-  · filter_upwards with s
-    exact (hu.continuous.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
-  · exact (hu.continuous.comp (continuous_const.prodMk continuous_id)).intervalIntegrable a b
-  · exact (hdt.comp (continuous_const.prodMk continuous_id)).aestronglyMeasurable
-  · filter_upwards with y hy s hs
-    exact hM (s, y) ⟨Metric.ball_subset_closedBall hs, uIoc_subset_uIcc hy⟩
-  · exact continuous_const.intervalIntegrable a b
-  · filter_upwards with y _ s _
-    exact hasDerivAt_slice_t hu (by norm_num) s y
+  have hc : Continuous fun y => fderiv ℝ (fun s => u s y) t := by
+    have heq : (fun y => fderiv ℝ (fun s => u s y) t) = fun y =>
+        (fderiv ℝ (Function.uncurry u) (t, y)).comp (ContinuousLinearMap.inl ℝ ℝ ℝ) := by
+      funext y
+      have h1 : HasFDerivAt (fun s : ℝ => (s, y)) (ContinuousLinearMap.inl ℝ ℝ ℝ) t :=
+        hasFDerivAt_prodMk_left t y
+      exact ((hu.differentiable (by norm_num) (t, y)).hasFDerivAt.comp t h1).fderiv
+    rw [heq]
+    exact ((hu.continuous_fderiv (by norm_num)).comp
+      (continuous_const.prodMk continuous_id)).clm_comp continuous_const
+  have h := (intervalIntegral.hasFDerivAt_integral_of_contDiffOn (μ := volume) (x₀ := t)
+    Filter.univ_mem ((hu.of_le (by norm_num)).contDiffOn (s := univ ×ˢ uIcc a b))).hasDerivAt
+  rwa [ContinuousLinearMap.intervalIntegral_apply (hc.intervalIntegrable (μ := volume) a b)] at h
 
 /-- For a positive `C¹` function `f`, the oriented interval integral of the logarithmic derivative
 `deriv f / f` from `a` to `b` is `log (f b) - log (f a)`. -/
