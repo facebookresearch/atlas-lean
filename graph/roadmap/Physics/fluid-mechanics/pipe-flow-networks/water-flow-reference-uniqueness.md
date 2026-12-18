@@ -18,7 +18,7 @@ If the steady water equations are feasible, exactly one pair of arc flows and no
 ## Proof depends on
 
 - [Flow order agrees with head-drop order on an admissible arc](pipe-and-pump-drop-order.md)
-- Equal flows give equal head drops on every arc, so connectedness and the fixed reference head give equal heads.
+- [Left kernel of the oriented incidence matrix](../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/vec-mul-oriented-incidence-eq-zero-iff.md), for constancy of the head difference when the drops agree.
 - The matrix transpose pairing (`Matrix.dotProduct_transpose_mulVec` in Mathlib).
 
 ## Sources

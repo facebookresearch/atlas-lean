@@ -11,10 +11,12 @@ $$
 ## Depends on
 
 - [Steady water flow with prescribed pump settings and reservoir data](supplied-head-equations.md)
+- [Signed head drop for a pipe, running pump or lossy bypass](pipe-and-pump-head-drop.md)
 
 ## Proof depends on
 
 - [Flow order agrees with head-drop order on an admissible arc](pipe-and-pump-drop-order.md)
+- [Left kernel of the oriented incidence matrix](../../../GraphTheory/algebraic-graph-theory/part-01/oriented-incidence-matrices/vec-mul-oriented-incidence-eq-zero-iff.md), for constancy of the head difference when the drops agree.
 
 ## Sources
 
