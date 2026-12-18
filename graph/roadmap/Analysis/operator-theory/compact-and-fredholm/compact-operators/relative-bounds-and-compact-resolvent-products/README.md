@@ -13,3 +13,5 @@ These pages cover relative operator bounds, tests using resolvents, and compactn
 - [Transfer of a left resolvent product under a relatively bounded perturbation](ordered-resolvent-product-transfer.md)
 - [Closedness of a full-domain resolvent product](closedness-of-a-full-domain-resolvent-product.md)
 - [First resolvent identity with a left operator factor](first-resolvent-identity-with-a-left-operator-factor.md)
+- [Compact right composition upgrades strong convergence](../../finite-rank-approximation-of-compact-operators/strong-convergence-after-a-compact-factor/compact-right-composition-upgrades-strong-convergence.md)
+- [A compact left factor gives norm convergence for a strongly null normal sequence](compact-left-factor-for-normal-null-limits.md)
