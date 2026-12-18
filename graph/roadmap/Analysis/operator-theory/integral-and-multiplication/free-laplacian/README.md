@@ -4,6 +4,7 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 
 - [Fourier multiplier on its maximal $L^2$ domain](fourier-multiplier-on-its-maximal-domain.md)
 - [Fourier realization of the negative Laplacian](fourier-realization-of-the-negative-laplacian.md)
+- [Relative operator bound from unit-cell square masses](relative-operator-bound-from-unit-cell-square-masses.md)
 - [Self-adjointness of the free Laplacian](self-adjointness-of-the-free-laplacian.md)
 - [Smooth compactly supported functions are a core for the free Laplacian](test-functions-are-a-core-for-the-free-laplacian.md)
 - [Convolution kernel of a square-integrable Fourier symbol](kernel-of-a-square-integrable-fourier-multiplier.md)
@@ -16,3 +17,4 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 - [Hankel kernel for functions of the free Laplacian](hankel-kernel-for-functions-of-the-free-laplacian.md)
 - [Absolutely continuous spectrum of the free Laplacian](absolutely-continuous-spectrum-of-the-free-laplacian.md)
 - [Decay of unitary evolution under bounded relatively compact observations](decay-under-relatively-compact-observations.md)
+- [Large-time position probability from initial momentum](large-time-position-probability-from-initial-momentum.md)
