@@ -46,7 +46,7 @@ when there is none, as for $Q() \mathrel{:-} Q()$, it is empty and $q$ returns t
 
 - [Datalog queries are equivalent to infinitary unions of conjunctive queries](homomorphism-preservation-and-containment/datalog-queries-are-equivalent-to-infinitary-ucqs.md)
 - [Datalog queries are preserved under homomorphisms](homomorphism-preservation-and-containment/datalog-queries-are-preserved-under-homomorphisms.md)
-- [Positive relational algebra = unions of conjunctive queries = positive existential calculus](../relational-calculus/positive-relational-algebra-unions-of-conjunctive-queries-po.md)
+- [Positive existential calculus equals unions of conjunctive queries and SPJRU](../relational-calculus/positive-existential-calculus-equals-unions-of-conjunctive-queries.md)
 
 ## Sources
 
