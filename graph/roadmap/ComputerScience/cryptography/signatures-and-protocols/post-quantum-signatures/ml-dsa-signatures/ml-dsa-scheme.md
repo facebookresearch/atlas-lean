@@ -8,7 +8,8 @@ ML-DSA (CRYSTALS-Dilithium) works over $R_q = \mathbb{Z}_q[X]/(X^{256} + 1)$ wit
 - [Power2Round, Decompose, HighBits and LowBits](ml-dsa-decompositions.md)
 - [MakeHint and UseHint](ml-dsa-hints.md)
 - [Decision Module-LWE](../../../public-key/lattice-and-code-based-cryptography/lattice-problems/decision-module-lwe.md)
-- [The negacyclic ring $\mathbb{Z}_q[X]/(X^n+1)$](../../../public-key/lattice-and-code-based-cryptography/lattice-problems/negacyclic-ring.md)
+- [The negacyclic ring](../../../public-key/lattice-and-code-based-cryptography/negacyclic-ring.md)
+- [Coefficient vectors in the negacyclic ring](../../../public-key/lattice-and-code-based-cryptography/mk-sum-monomial-eq-iff.md)
 - [Signature scheme](../../../security-games/generic-security-games/sig-scheme.md)
 
 ## Sources

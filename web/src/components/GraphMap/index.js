@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useHistory, useLocation } from '@docusaurus/router';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import { useThemeConfig } from '@docusaurus/theme-common';
 import Footer from '@theme/Footer';
 import clsx from 'clsx';
 import snapshot from '@atlas/map-pin';
@@ -21,16 +22,16 @@ import styles from './styles.module.css';
 
 export const TITLE = 'The Graph of all Maths';
 const encode = (id) => id.split('/').map(encodeURIComponent).join('/');
-const DEFAULTS = { edges: false, bands: false };
+const DEFAULTS = { edges: false, bands: false, syllabus: false };
 // Each Display option's name in the address.
-const PARAMS = { edges: 'edges', bands: 'progress' };
+const PARAMS = { edges: 'edges', bands: 'progress', syllabus: 'syllabus' };
 
 // The Display options in the address, after the place: edges=on, progress=on (the defaults, off, are left out).
 function readDisplay(hash) {
   const query = hash.includes('?') ? hash.slice(hash.indexOf('?') + 1) : hash.replace(/^#/, '');
   const params = new URLSearchParams(query);
   const on = (key) => (params.get(PARAMS[key]) ? params.get(PARAMS[key]) !== 'off' : DEFAULTS[key]);
-  return { edges: on('edges'), bands: on('bands') };
+  return { edges: on('edges'), bands: on('bands'), syllabus: on('syllabus') };
 }
 const displayParams = (display) =>
   Object.entries(display).filter(([key, on]) => on !== DEFAULTS[key]).map(([key, on]) => `${PARAMS[key]}=${on ? 'on' : 'off'}`).join('&');
@@ -69,6 +70,8 @@ export default function GraphMap() {
   const [left, setLeft] = useState(false);
   const [right, setRight] = useState(false);
   const [about, setAbout] = useState(false);
+  // A build without a footer has no sheet to open it in.
+  const footer = Boolean(useThemeConfig().footer);
   const [tall, setTall] = useState(false);
   // What the panels cover, for the map's fits (read when it fits), and the history entry an open phone sheet adds.
   const openRef = useRef({ left: false, right: false });
@@ -87,7 +90,7 @@ export default function GraphMap() {
         : new URL(`${wiki}${encode(id)}${siteConfig.trailingSlash ? '/' : ''}`, window.location.href).href;
     const githubHref = (id) => `${repo}/blob/${snapshot.commit}/${snapshot.pages_root}/${encode(id)}.md`;
 
-    // The map fills the window below the navbar and the announcement bar.
+    // The map fills the window below the navbar.
     const fit = () => {
       const top = frame.current.getBoundingClientRect().top + window.scrollY;
       frame.current.style.setProperty('--graph-top', `${Math.round(top)}px`);
@@ -118,6 +121,7 @@ export default function GraphMap() {
       if (gone) return;
       controls = mountGraphMap(container, {
         base: new URL(data, document.baseURI).href,
+        split: snapshot.split || {},
         wikiHref,
         githubHref,
         hashRoute: hashRouter ? pathname : null,
@@ -282,7 +286,7 @@ export default function GraphMap() {
   return (
     <div ref={frame} className={clsx(styles.frame, left && styles.leftOpen, right && styles.rightOpen, tall && styles.sheetTall)}>
       <div ref={box} className={styles.map} />
-      <Bar map={map} canUp={Boolean(view?.canUp)} searchRef={searchRef} about={about} onAbout={toggleAbout} />
+      <Bar map={map} canUp={Boolean(view?.canUp)} searchRef={searchRef} about={about} onAbout={footer ? toggleAbout : null} />
       <Panel
         side="left"
         label="Navigation"
