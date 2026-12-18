@@ -12,7 +12,9 @@ Fix $0<\alpha\le1$. If $C(x)=\sup_{0<y\le1} y^{1-\alpha}\operatorname{Im}F(x+iy)
 
 ## Depends on
 
-- [Holomorphic function](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): the function is holomorphic in the open upper half-plane and has nonnegative imaginary part there.
+- [Herglotz–Nevanlinna functions on the upper half-plane](../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/imaginary-axis-growth-and-representing-measures/herglotz-nevanlinna-functions.md): the class of functions $F$ the statement is about.
+- [Real-line representing data of a Herglotz–Nevanlinna function](../../complex-analysis/geometric-function-theory/holomorphic-self-maps-of-the-upper-half-plane/imaginary-axis-growth-and-representing-measures/representing-data-on-the-real-line.md): the data $(a,b,\mu)$ and the representation of $F$ on the upper half-plane.
+- [Holomorphic function](../../complex-analysis/cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): the function is holomorphic in the open upper half-plane and has positive imaginary part there.
 - [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md): the representing measure is defined on the Borel sets of the real line, in particular on closed and half-open intervals.
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the two terms of the compensated complex kernel are integrated together.
 - [Hölder continuity on a set](../../partial-differential-equations/singularity-formation-for-the-euler-equations/holder-on.md): the Hölder constant for the cumulative mass function is allowed to depend on the compact interval.
