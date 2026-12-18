@@ -323,20 +323,20 @@ private lemma bestUnique (i : I) (y : V) (hy : starts y) (rel : related (model i
 /-- **Extremal monomial heights of diagonal plane cubics.** Consider the curves
 $aX^3+bY^3+cZ^3=0$ with positive cube-free integral coefficients supported on
 $S=\{2,3,5,7,11,13\}$. For each $p\in S$ require the three coefficient valuations to be
-$0,1,2$ in some order. Give a rational diagonal equation the height $\max(|a|,|b|,|c|)$
-after primitive integral normalization. Minimize this height under permutations, nonzero
-rational rescalings of the three variables and multiplication of the equation by a nonzero
-rational scalar.
+$0,1,2$ in some order; call these curves starting cubics. Give a rational diagonal equation
+the height $\max(|a|,|b|,|c|)$ after primitive integral normalization. Minimize this height
+under permutations, nonzero rational rescalings of the three variables and multiplication of
+the equation by a nonzero rational scalar.
 
 Up to permutation there are 7,776 starting cubics and 32 equivalence classes. In every class
-the minimum is attained by exactly one positive cube-free model up to permutation. The 32
-minima take 22 distinct values. The smallest is 31,850 and belongs only to the class of
+exactly one starting cubic, up to permutation, attains the minimum. The 32 minima take 22
+distinct values. The smallest is 31,850 and belongs only to the class of
 $27885X^3+30492Y^3+31850Z^3=0$. The largest is 59,150 and belongs only to the class of
 $8580X^3+53361Y^3+59150Z^3=0$. Only monomial transformations are allowed here; this is not a
 minimum under arbitrary projective linear changes, or an assertion about the order of a
 torsor.
 
-Source: J. E. Cremona and B. Mazur, [Visualizing elements in the Shafarevich-Tate group](https://swc-math.github.io/aws/1999/99MazurCremonaV.pdf#page=3), §2, pp. 2–3, the height problem for plane cubics and the discussion of diagonal cubics. The authors ask about unrestricted projective height versus conductor. The six-prime monomial extremum is a separate finite problem, not their conjectural bound.
+Source: J. E. Cremona and B. Mazur, [Visualizing elements in the Shafarevich-Tate group](https://swc-math.github.io/aws/1999/99MazurCremonaV.pdf#page=3), 1999 Arizona Winter School materials, §2, pp. 2–3, the height problem for plane cubics and the discussion of diagonal cubics. The authors ask about unrestricted projective height versus conductor. The six-prime monomial extremum is a separate finite problem, not the bound asked for in the problem they pose in §2.
 -/
 public theorem minimal_monomial_heights_for_six_prime_diagonal_plane_cubics :
     let S : Fin 6 → ℕ := ![2, 3, 5, 7, 11, 13]
