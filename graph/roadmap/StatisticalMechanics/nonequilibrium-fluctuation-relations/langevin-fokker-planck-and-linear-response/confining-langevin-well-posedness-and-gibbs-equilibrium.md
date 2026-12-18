@@ -31,11 +31,13 @@ as invariant for the underdamped process. For the quadratic potential $U(q)=\fra
 
 ## Proof depends on
 
+
 - [Global strong solutions of multidimensional Itô SDEs under local monotonicity and coercivity](../../../Probability/stochastic-calculus/stochastic-differential-equations/multidimensional-ito-sde-global-strong-solution-local-monotonicity.md)
+- [The phase-space Gibbs flux is divergence-free](kramers-gibbs-stationary-flux.md)
 
 ## Expansion
 
-A complete expansion needs two further source-backed results. First, it needs a Lyapunov nonexplosion theorem for locally Lipschitz multidimensional SDEs that applies to confining overdamped and underdamped Langevin potentials beyond the coercivity and global-Lipschitz special cases above. Second, it needs the invariant-density criterion for a degenerate Kramers–Fokker–Planck operator, including the direct verification of the phase-space Gibbs density. These are separate pages; the second must not use the scalar-diffusion Fokker–Planck operator as its proof prerequisite.
+Two separate source-backed results remain. First, give a Lyapunov nonexplosion theorem for locally Lipschitz multidimensional SDEs and verify explicit hypotheses for both confining overdamped and underdamped Langevin equations beyond the coercivity and global-Lipschitz cases. Second, give the invariant-density criterion for the degenerate Kramers–Fokker–Planck operator, with hypotheses under which the normalized stationary density is invariant under the Markov evolution. The [phase-space Gibbs flux identity](kramers-gibbs-stationary-flux.md) verifies the stationary equation; it does not establish that criterion. The criterion must not use the scalar-diffusion Fokker–Planck operator as a proof prerequisite.
 
 ## Sources
 
