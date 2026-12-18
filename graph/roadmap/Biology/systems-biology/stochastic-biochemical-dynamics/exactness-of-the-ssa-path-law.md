@@ -10,22 +10,23 @@ of states.
 
 ## Expansion
 
-This node states a precise result.
-
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: Stochastic chemical reaction networks (mass-action CTMC semantics).
-- Statement prerequisite: Holding times, jump chain and path law up to explosion of a continuous-time Markov chain on a countable state space.
+State the holding-time and embedded jump-chain construction for a continuous-time Markov chain on a countable state space, including absorption when the exit rate is zero and the law of the piecewise-constant path before the accumulation time of jumps. Connect the reaction-firing law to that construction by summing rates over channels with the same distinct successor and showing that discarding firings that leave the state unchanged preserves the state path law. Use the resulting state-jump law to justify equality of the simulated and CTMC path laws up to explosion, and on each finite horizon in the nonexplosive case.
 
 ## Depends on
+
 
 - [Gillespie direct method (stochastic simulation algorithm)](gillespie-direct-method.md)
 - [Stochastic mass-action propensity](../stochastic-mass-action-metabolic-control-and-flu/propensity.md)
 - [State after one reaction firing](../stochastic-mass-action-metabolic-control-and-flu/fire.md)
+- [Gillespie propensities and the mass-action Markov chain of a reaction network](remaining-clauses-of-stochastic-chemical-reaction-networks.md)
 
 ## Related topics
 
 - [Jump matrix of a rate matrix](../../../Probability/markov-chains/finite-continuous-time-markov-chains/finite-continuous-time-markov-chains-as-path-pro/ctmc-jump-matrix.md)
+
+## Proof depends on
+
+- [Joint density of the next reaction time and channel](next-reaction-joint-density.md)
 
 ## Sources
 
