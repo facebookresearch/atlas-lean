@@ -21,7 +21,7 @@ None.
 
 ## Expansion
 
-Martínez-Ranero, Utreras and Videla (Section 2, proof of Lemma 6, p. 3 of arXiv:1809.04670v1) apply this unit-index bound for the finite layers $L_n = K_n(i)$ without proof, citing a theorem of H. Hasse in L. C. Washington, *Introduction to Cyclotomic Fields*, 2nd ed., Graduate Texts in Mathematics 83, Springer-Verlag, New York, 1997, Theorem 4.12 (not read; unverified). A good expansion breaks down Hasse's unit-index theorem from that source and specializes it to $L_n/K_n$.
+Martínez-Ranero, Utreras and Videla (Section 2, proof of Lemma 6, p. 3 of arXiv:1809.04670v1) apply this unit-index bound for the finite layers $L_n = K_n(i)$ without proof, citing a theorem of H. Hasse in L. C. Washington, *Introduction to Cyclotomic Fields*, 2nd ed., Graduate Texts in Mathematics 83, Springer-Verlag, New York, 1997, Theorem 4.12 (not read; unverified). The general CM-field unit-index bound is proved in pinned Mathlib as `NumberField.IsCMField.indexRealUnits_eq_one_or_two` (`Mathlib/NumberTheory/NumberField/CMField.lean`, line 372), so a good expansion can focus on showing that $L_n$ is a CM-field with maximal real subfield $K_n$ and applying that result.
 
 ## Sources
 

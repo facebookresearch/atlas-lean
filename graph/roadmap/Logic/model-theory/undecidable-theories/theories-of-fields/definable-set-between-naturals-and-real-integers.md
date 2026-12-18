@@ -13,6 +13,7 @@ Fix an algebraic closure $\mathbb{Q}^{\mathrm{alg}}$ of $\mathbb{Q}$, let $K = \
 
 ## Proof depends on
 
+- [The group of roots of unity of the compositum of all quadratic fields is finite](roots-of-unity-of-quadratic-compositum-finite.md)
 - [Units of the quadratic compositum have 2N-th powers in the real quadratic compositum](unit-powers-in-quadratic-compositum-are-real.md)
 - [Hilbert–Waring theorem](../../../../NumberTheory/quadratic-forms-sums-of-squares/waring-figurate/hilbert-waring.md)
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)

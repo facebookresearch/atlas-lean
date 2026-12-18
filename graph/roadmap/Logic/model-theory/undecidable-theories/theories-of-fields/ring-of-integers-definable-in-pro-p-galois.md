@@ -9,6 +9,7 @@ Fix an algebraic closure $\mathbb{Q}^{\mathrm{alg}}$ of $\mathbb{Q}$, let $F \su
 - [Integral closure of ℤ in a field and the ring of integers of a number field](../../../../NumberTheory/algebraic-number-theory/number-fields-embeddings/ring-of-integers.md)
 - [Normal field extension](../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/normal-field-extension.md)
 - [Separable extension](../../../../FieldTheory/extensions-and-closure/separable-extension.md)
+- [Pro-$p$ group](../../../../GroupTheory/profinite-and-topological-groups/free-pro-p-groups/is-pro-p.md)
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md)
 - [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
 
