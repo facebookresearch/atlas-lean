@@ -41,6 +41,8 @@ filtration induced from $B_{\mathrm{dR}} \otimes_K D_K$, and $G_K$ acting on the
   Proposition B2 and Remark 8.55 (the first proof of Proposition B2 is by P. Colmez and J.-M. Fontaine,
   "Construction des représentations p-adiques semi-stables", Invent. Math. 140 (2000), 1–43); Chapter 9 (the
   proofs).
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   develops filtered $\varphi$-modules in `Formalism.WeaklyAdmissibleFiltrations`.

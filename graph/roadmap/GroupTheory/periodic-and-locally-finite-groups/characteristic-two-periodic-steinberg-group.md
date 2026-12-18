@@ -4,7 +4,7 @@ This is the statement that there exists a unital ring $R$ with an $\mathbb F_2$-
 
 Ol'shanskii and Sapir (2003) write that "Probably the most famous problem in that series is the problem about finding a finitely presented infinite torsion group", among questions about finitely presented groups with unusual properties. A proof of the statement here has been claimed in an OpenAI preprint, "An infinite finitely presented periodic group" (23 September 2026, Theorem 1.1, second sentence). The source is a preprint; no published version is listed. This statement contains that of [An infinite finitely presented periodic group, as a statement](infinite-finitely-presented-periodic-group.md), whose page records the finitely presented Burnside question.
 
-The cited formal development of the statement here has been checked independently by the maintainers (all checks passed).
+The cited formal development of the statement here has been checked independently by the maintainers on 9 December 2026 (all checks passed).
 
 ## Sources
 

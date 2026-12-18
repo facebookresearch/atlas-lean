@@ -25,3 +25,8 @@
 - [Sphere Positive H0 Iso](sphere-positive-h0-iso.md)
 - [Sphere Positive H0 Iso hom naturality coefficient](sphere-positive-h0-iso-hom-naturality-co.md)
 - [Sphere Positive H0 Coefficient Nat Iso](sphere-positive-h0-coefficient-nat-iso.md)
+
+## Homology in marked seam and core coordinates
+
+- [Relations among the marked homology classes of the folded bands](edge-class-zero.md)
+- [Top cycles on the double have no further boundary relations](face-classes.md)
