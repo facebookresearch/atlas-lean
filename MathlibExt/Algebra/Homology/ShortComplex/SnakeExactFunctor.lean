@@ -43,7 +43,7 @@ local instance exactFunctor_preservesEpimorphisms : H.PreservesEpimorphisms :=
   CategoryTheory.preservesEpimorphisms_of_preservesColimitsOfShape H
 
 local instance exactFunctor_preservesHomology : H.PreservesHomology :=
-  ((Functor.exact_tfae H).out 4 3).mp ⟨inferInstance, inferInstance⟩
+  Functor.preservesHomology_of_preservesMonos_and_cokernels H
 
 /-- Map the ORIGINAL native Snake certificates using actual finite exactness. -/
 def mapExact (S : SnakeInput C) : SnakeInput D where
@@ -72,14 +72,20 @@ def mapExact (S : SnakeInput C) : SnakeInput D where
       rw [← H.map_comp, S.w₁₃_τ₃, H.map_zero]
   h₀ := by
     apply ShortComplex.isLimitOfIsLimitπ
-    · exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₁ S.h₀τ₁
-    · exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₂ S.h₀τ₂
-    · exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₃ S.h₀τ₃
+    · refine (KernelFork.isLimitMapConeEquiv _ π₁).symm ?_
+      exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₁ S.h₀τ₁
+    · refine (KernelFork.isLimitMapConeEquiv _ π₂).symm ?_
+      exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₂ S.h₀τ₂
+    · refine (KernelFork.isLimitMapConeEquiv _ π₃).symm ?_
+      exact isLimitForkMapOfIsLimit' H S.w₀₂_τ₃ S.h₀τ₃
   h₃ := by
     apply ShortComplex.isColimitOfIsColimitπ
-    · exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₁ S.h₃τ₁
-    · exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₂ S.h₃τ₂
-    · exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₃ S.h₃τ₃
+    · refine (CokernelCofork.isColimitMapCoconeEquiv _ π₁).symm ?_
+      exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₁ S.h₃τ₁
+    · refine (CokernelCofork.isColimitMapCoconeEquiv _ π₂).symm ?_
+      exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₂ S.h₃τ₂
+    · refine (CokernelCofork.isColimitMapCoconeEquiv _ π₃).symm ?_
+      exact isColimitCoforkMapOfIsColimit' H S.w₁₃_τ₃ S.h₃τ₃
   L₁_exact := S.L₁_exact.map H
   epi_L₁_g := by change Epi (H.map S.L₁.g); infer_instance
   L₂_exact := S.L₂_exact.map H
@@ -102,11 +108,9 @@ theorem mapExact_δ (S : SnakeInput C) : H.map S.δ = (mapExact H S).δ := by
   have hδ := (mapExact H S).δ_eq
     (H.map (pullback.snd S.L₁.g S.v₀₁.τ₃))
     (H.map (pullback.fst S.L₁.g S.v₀₁.τ₃)) (H.map S.φ₁) h₂ h₁
-  calc
-    H.map (pullback.snd S.L₁.g S.v₀₁.τ₃) ≫ H.map S.δ =
-        H.map (pullback.snd S.L₁.g S.v₀₁.τ₃ ≫ S.δ) := (H.map_comp _ _).symm
-    _ = H.map (S.φ₁ ≫ S.v₂₃.τ₁) := congrArg H.map S.snd_δ
-    _ = H.map S.φ₁ ≫ H.map S.v₂₃.τ₁ := H.map_comp _ _
-    _ = H.map (pullback.snd S.L₁.g S.v₀₁.τ₃) ≫ (mapExact H S).δ := hδ.symm
+  change H.map (pullback.snd S.L₁.g S.v₀₁.τ₃) ≫ (mapExact H S).δ =
+    H.map S.φ₁ ≫ H.map S.v₂₃.τ₁ at hδ
+  exact ((H.map_comp (pullback.snd S.L₁.g S.v₀₁.τ₃) S.δ).symm.trans
+    (congrArg H.map S.snd_δ)).trans ((H.map_comp S.φ₁ S.v₂₃.τ₁).trans hδ.symm)
 
 end CategoryTheory.ShortComplex.SnakeInput

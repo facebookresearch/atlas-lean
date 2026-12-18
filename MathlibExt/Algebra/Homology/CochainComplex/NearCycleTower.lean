@@ -122,18 +122,19 @@ def map (p q : ℤ) (r s : ℕ) (hpq : p ≤ q)
     nearCycles F q s n ⟶ nearCycles F p r n :=
   kernel.map (nearCycleTest F q s n) (nearCycleTest F p r n)
     ((inclusion F p q hpq).f n) (quotientMap F p q r s hpq hcut (n + 1)) (by
+      have hpr : p ≤ p + (r : ℤ) := by omega
       calc
         nearCycleTest F q s n ≫ quotientMap F p q r s hpq hcut (n + 1) =
             (F.obj (op q)).d n (n + 1) ≫
               ((inclusion F p q hpq).f (n + 1) ≫
-                cokernel.π ((inclusion F p (p + (r : ℤ)) (by omega)).f (n + 1))) := by
+                cokernel.π ((inclusion F p (p + (r : ℤ)) hpr).f (n + 1))) := by
           simp only [nearCycleTest, Category.assoc, quotientMap_π]
         _ = ((F.obj (op q)).d n (n + 1) ≫
             (inclusion F p q hpq).f (n + 1)) ≫
-              cokernel.π ((inclusion F p (p + (r : ℤ)) (by omega)).f (n + 1)) :=
+              cokernel.π ((inclusion F p (p + (r : ℤ)) hpr).f (n + 1)) :=
           (Category.assoc _ _ _).symm
         _ = ((inclusion F p q hpq).f n ≫ (F.obj (op p)).d n (n + 1)) ≫
-            cokernel.π ((inclusion F p (p + (r : ℤ)) (by omega)).f (n + 1)) := by
+            cokernel.π ((inclusion F p (p + (r : ℤ)) hpr).f (n + 1)) := by
           rw [← (inclusion F p q hpq).comm n (n + 1)]
         _ = (inclusion F p q hpq).f n ≫ nearCycleTest F p r n := by
           simp only [nearCycleTest, Category.assoc])
@@ -196,10 +197,10 @@ def towerMap (p q : ℤ) (hpq : p ≤ q) (n : ℤ) : tower F q n ⟶ tower F p n
   app i := map F p q i.unop i.unop hpq (by omega) n
   naturality i j f := by
     apply (cancel_mono (ι F p j.unop n)).1
-    change map F q q j.unop i.unop le_rfl (by have h := leOfHom f.unop; omega) n ≫
-        map F p q j.unop j.unop hpq (by omega) n ≫ ι F p j.unop n =
-      map F p q i.unop i.unop hpq (by omega) n ≫
-        map F p p j.unop i.unop le_rfl (by have h := leOfHom f.unop; omega) n ≫
+    change (map F q q j.unop i.unop le_rfl (by have h := leOfHom f.unop; omega) n ≫
+        map F p q j.unop j.unop hpq (by omega) n) ≫ ι F p j.unop n =
+      (map F p q i.unop i.unop hpq (by omega) n ≫
+        map F p p j.unop i.unop le_rfl (by have h := leOfHom f.unop; omega) n) ≫
           ι F p j.unop n
     simp only [Category.assoc, map_ι_assoc, map_ι, inclusion_self,
       HomologicalComplex.id_f, Category.comp_id, Category.id_comp]

@@ -11,6 +11,7 @@ module
 public import MathlibExt.CategoryTheory.Limits.Shapes.SequentialRoosLimitComparison
 public import MathlibExt.CategoryTheory.Limits.Shapes.ModuleRoosEventuallyEpimorphic
 public import Mathlib.Algebra.Homology.ShortComplex.Basic
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 
 /-!
 # The original Roos short complex as a coefficient-natural functor
@@ -74,9 +75,13 @@ theorem sequentialLimitShortComplexMap_comp {A B E : ℕᵒᵖ ⥤ C}
 /-- All actual original Roos short complexes form a native functor of towers. -/
 def sequentialLimitShortComplexFunctor : (ℕᵒᵖ ⥤ C) ⥤ ShortComplex C where
   obj := sequentialLimitShortComplex
-  map := sequentialLimitShortComplexMap
+  map {A B} α := sequentialLimitShortComplexMap (C := C) α
   map_id := sequentialLimitShortComplexMap_id
-  map_comp := sequentialLimitShortComplexMap_comp
+  map_comp := by
+    intro A B E f g
+    change sequentialLimitShortComplexMap (C := C) (f ≫ g) =
+      sequentialLimitShortComplexMap (C := C) f ≫ sequentialLimitShortComplexMap (C := C) g
+    exact sequentialLimitShortComplexMap_comp (C := C) f g
 
 namespace SequentialRoos
 

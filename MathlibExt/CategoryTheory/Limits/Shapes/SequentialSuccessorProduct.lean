@@ -90,7 +90,10 @@ theorem sequentialSuccessorDrop_π (n : ℕ) :
     sequentialSuccessorDrop A ≫
       Pi.π (fun k : ℕ => (sequentialSuccessorTower A).obj (op k)) n =
         Pi.π (fun k : ℕ => A.obj (op k)) (n + 1) := by
-  simp only [sequentialSuccessorDrop, Pi.lift_comp_π]
+  change Pi.lift (fun k : ℕ => Pi.π (fun j : ℕ => A.obj (op j)) (k + 1)) ≫
+      Pi.π (fun k : ℕ => A.obj (op (k + 1))) n =
+    Pi.π (fun j : ℕ => A.obj (op j)) (n + 1)
+  exact Pi.lift_comp_π _ n
 
 /-- Merge an original first coordinate and an arbitrary successor-product map. -/
 def sequentialSuccessorMerge {W : C} (a : W ⟶ A.obj (op 0))
@@ -103,14 +106,14 @@ def sequentialSuccessorMerge {W : C} (a : W ⟶ A.obj (op 0))
 theorem sequentialSuccessorMerge_head {W : C} (a : W ⟶ A.obj (op 0))
     (b : W ⟶ sequentialProduct (sequentialSuccessorTower A)) :
     sequentialSuccessorMerge A a b ≫ sequentialHeadProjection A = a := by
-  simp only [sequentialSuccessorMerge, sequentialHeadProjection, Pi.lift_comp_π]
+  simp only [sequentialSuccessorMerge, sequentialHeadProjection, Pi.lift_comp_π] <;> rfl
 
 @[reassoc (attr := simp)]
 theorem sequentialSuccessorMerge_π {W : C} (a : W ⟶ A.obj (op 0))
     (b : W ⟶ sequentialProduct (sequentialSuccessorTower A)) (n : ℕ) :
     sequentialSuccessorMerge A a b ≫ Pi.π (fun k : ℕ => A.obj (op k)) (n + 1) =
       b ≫ Pi.π (fun k : ℕ => (sequentialSuccessorTower A).obj (op k)) n := by
-  simp only [sequentialSuccessorMerge, Pi.lift_comp_π]
+  simp only [sequentialSuccessorMerge, Pi.lift_comp_π] <;> rfl
 
 @[reassoc (attr := simp)]
 theorem sequentialSuccessorMerge_drop {W : C} (a : W ⟶ A.obj (op 0))
@@ -118,7 +121,8 @@ theorem sequentialSuccessorMerge_drop {W : C} (a : W ⟶ A.obj (op 0))
     sequentialSuccessorMerge A a b ≫ sequentialSuccessorDrop A = b := by
   apply Pi.hom_ext
   intro n
-  simp only [Category.assoc, sequentialSuccessorDrop_π, sequentialSuccessorMerge_π]
+  rw [Category.assoc, sequentialSuccessorDrop_π]
+  exact sequentialSuccessorMerge_π A a b n
 
 theorem sequentialSuccessorMerge_unique {W : C} (a : W ⟶ A.obj (op 0))
     (b : W ⟶ sequentialProduct (sequentialSuccessorTower A))
@@ -130,8 +134,11 @@ theorem sequentialSuccessorMerge_unique {W : C} (a : W ⟶ A.obj (op 0))
   cases n with
   | zero => simpa only [sequentialHeadProjection, sequentialSuccessorMerge_head] using hhead
   | succ n =>
-      rw [sequentialSuccessorMerge_π, ← sequentialSuccessorDrop_π,
-        ← Category.assoc, hdrop]
+      have h := congrArg
+        (fun f : W ⟶ sequentialProduct (sequentialSuccessorTower A) =>
+          f ≫ Pi.π (fun k : ℕ => (sequentialSuccessorTower A).obj (op k)) n) hdrop
+      erw [Category.assoc, sequentialSuccessorDrop_π] at h
+      exact h.trans (sequentialSuccessorMerge_π A a b n).symm
 
 /-- The original product is limiting over its first object and successor product. -/
 def sequentialSuccessorSplitFan :
@@ -156,16 +163,18 @@ def sequentialSuccessorProductIso
     cases n with
     | zero =>
         simpa only [sequentialHeadProjection, Category.assoc,
-          sequentialSuccessorMerge_head, prod.lift_fst, Category.id_comp]
+          sequentialSuccessorMerge_head, prod.lift_fst, Category.id_comp] <;> rfl
     | succ n =>
-        simp only [Category.assoc, sequentialSuccessorMerge_π,
-          prod.lift_snd_assoc, sequentialSuccessorDrop_π, Category.id_comp]
+        simp only [Category.assoc, sequentialSuccessorMerge_π, Category.id_comp]
+        exact (prod.lift_snd_assoc (sequentialHeadProjection A) (sequentialSuccessorDrop A)
+          (Pi.π (fun k : ℕ => (sequentialSuccessorTower A).obj (op k)) n)).trans
+            (sequentialSuccessorDrop_π A n)
   inv_hom_id := by
     apply prod.hom_ext
     · simp only [Category.assoc, prod.lift_fst, sequentialSuccessorMerge_head,
-        Category.id_comp]
+        Category.id_comp] <;> rfl
     · simp only [Category.assoc, prod.lift_snd, sequentialSuccessorMerge_drop,
-        Category.id_comp]
+        Category.id_comp] <;> rfl
 
 end Products
 
@@ -191,6 +200,7 @@ theorem sequentialHeadInclusion_head :
 theorem sequentialHeadInclusion_π (n : ℕ) :
     sequentialHeadInclusion A ≫ Pi.π (fun k : ℕ => A.obj (op k)) (n + 1) = 0 := by
   simp only [sequentialHeadInclusion, sequentialSuccessorMerge_π, zero_comp]
+  rfl
 
 @[reassoc (attr := simp)]
 theorem sequentialSuccessorSection_head :
@@ -202,6 +212,7 @@ theorem sequentialSuccessorSection_π (n : ℕ) :
     sequentialSuccessorSection A ≫ Pi.π (fun k : ℕ => A.obj (op k)) (n + 1) =
       Pi.π (fun k : ℕ => (sequentialSuccessorTower A).obj (op k)) n := by
   simp only [sequentialSuccessorSection, sequentialSuccessorMerge_π, Category.id_comp]
+  rfl
 
 @[reassoc (attr := simp)]
 theorem sequentialSuccessorSection_drop :
@@ -218,11 +229,11 @@ theorem sequentialSuccessorSplit_identity :
   | zero =>
       simpa only [Preadditive.add_comp, Category.assoc, sequentialHeadProjection,
         sequentialSuccessorSection_head, sequentialHeadInclusion_head,
-        comp_zero, Category.comp_id, Category.id_comp, zero_add]
+        comp_zero, Category.comp_id, Category.id_comp, zero_add] <;> rfl
   | succ n =>
       simp only [Preadditive.add_comp, Category.assoc, sequentialSuccessorSection_π,
-        sequentialSuccessorDrop_π, sequentialHeadInclusion_π, comp_zero,
-        add_zero, Category.id_comp]
+        sequentialHeadInclusion_π, comp_zero, add_zero, Category.id_comp]
+      exact sequentialSuccessorDrop_π A n
 
 /-- Dropping the first coordinate commutes with the original Roos difference. -/
 theorem sequentialSuccessorDrop_difference :
@@ -230,8 +241,14 @@ theorem sequentialSuccessorDrop_difference :
       sequentialSuccessorDrop A ≫ sequentialDifference (sequentialSuccessorTower A) := by
   apply Pi.hom_ext
   intro n
-  simp only [Category.assoc, sequentialSuccessorDrop_π, sequentialDifference_π,
-    Preadditive.comp_sub, sequentialSuccessorDrop_π_assoc, sequentialSuccessorTower_step]
+  have hA := sequentialDifference_π A (n + 1)
+  have hS := sequentialDifference_π (sequentialSuccessorTower A) n
+  rw [sequentialSuccessorTower_step] at hS
+  have hdrop := sequentialSuccessorDrop_π A n
+  have hstep := sequentialSuccessorDrop_π_assoc A (n + 1)
+    (A.map ((homOfLE (Nat.le_succ (n + 1))).op))
+  simp only [Category.assoc, hdrop, hA, hS, Preadditive.comp_sub, hstep]
+  erw [hA, hstep] <;> rfl
 
 /-- The Roos difference is the identity on the actual first-coordinate inclusion. -/
 theorem sequentialHeadInclusion_difference :
@@ -242,10 +259,12 @@ theorem sequentialHeadInclusion_difference :
   | zero =>
       simpa only [Category.assoc, sequentialDifference_π, Preadditive.comp_sub,
         sequentialHeadProjection, sequentialHeadInclusion_head,
-        sequentialHeadInclusion_π, sequentialHeadInclusion_π_assoc, zero_comp, sub_zero]
+        sequentialHeadInclusion_π, sequentialHeadInclusion_π_assoc,
+        zero_comp, sub_zero] <;> rfl
   | succ n =>
       simp only [Category.assoc, sequentialDifference_π, Preadditive.comp_sub,
-        sequentialHeadInclusion_π, sequentialHeadInclusion_π_assoc, zero_comp, sub_self]
+        sequentialHeadInclusion_π, sequentialHeadInclusion_π_assoc,
+        zero_comp, sub_self] <;> rfl
 
 abbrev sequentialSuccessorBoundary :
     sequentialProduct (sequentialSuccessorTower A) ⟶ A.obj (op 0) :=
@@ -261,16 +280,30 @@ theorem sequentialSuccessorSection_difference :
   intro n
   cases n with
   | zero =>
-      simp only [Preadditive.add_comp, Category.assoc, sequentialDifference_π,
-        Preadditive.comp_sub, sequentialHeadProjection, sequentialSuccessorSection_head,
-        sequentialSuccessorSection_π, sequentialSuccessorSection_π_assoc,
-        sequentialHeadInclusion_head,
-        sequentialSuccessorBoundary, Category.comp_id, comp_zero,
-        zero_sub, neg_add_cancel]
+      have hA := sequentialDifference_π A 0
+      have hzero : sequentialSuccessorSection A ≫
+          Pi.π (fun k : ℕ => A.obj (op k)) 0 = 0 :=
+        sequentialSuccessorSection_head A
+      have hhead : sequentialHeadInclusion A ≫
+          Pi.π (fun k : ℕ => A.obj (op k)) 0 = 𝟙 _ :=
+        sequentialHeadInclusion_head A
+      have hstep : sequentialSuccessorSection A ≫
+          Pi.π (fun k : ℕ => A.obj (op k)) 1 ≫
+            A.map ((homOfLE (Nat.le_succ 0)).op) = sequentialSuccessorBoundary A :=
+        sequentialSuccessorSection_π_assoc A 0 (A.map ((homOfLE (Nat.le_succ 0)).op))
+      simp only [Preadditive.add_comp, Category.assoc, hA, Preadditive.comp_sub,
+        hzero, hhead, hstep, Category.comp_id, comp_zero, zero_sub, neg_add_cancel]
   | succ n =>
-      simp only [Preadditive.add_comp, Category.assoc, sequentialDifference_π,
-        Preadditive.comp_sub, sequentialSuccessorSection_π, sequentialSuccessorSection_π_assoc,
-        sequentialHeadInclusion_π, comp_zero, add_zero, sequentialSuccessorTower_step]
+      have hA := sequentialDifference_π A (n + 1)
+      have hS := sequentialDifference_π (sequentialSuccessorTower A) n
+      rw [sequentialSuccessorTower_step] at hS
+      have hsection := sequentialSuccessorSection_π A n
+      have hhead := sequentialHeadInclusion_π A n
+      have hstep := sequentialSuccessorSection_π_assoc A (n + 1)
+        (A.map ((homOfLE (Nat.le_succ (n + 1))).op))
+      simp only [Preadditive.add_comp, Category.assoc, hA, Preadditive.comp_sub,
+        hsection, hhead, hstep, comp_zero, add_zero, hS]
+      erw [hS] <;> rfl
 
 /-- The original coefficient maps commute with dropping the first coordinate. -/
 theorem sequentialSuccessorDrop_naturality {B : ℕᵒᵖ ⥤ C} (α : A ⟶ B) :
@@ -278,8 +311,12 @@ theorem sequentialSuccessorDrop_naturality {B : ℕᵒᵖ ⥤ C} (α : A ⟶ B) 
       sequentialSuccessorDrop A ≫ sequentialProductMap (sequentialSuccessorMap α) := by
   apply Pi.hom_ext
   intro n
-  simp only [Category.assoc, sequentialSuccessorDrop_π,
-    sequentialProductMap_π, sequentialSuccessorDrop_π_assoc, sequentialSuccessorMap_app]
+  have hB := sequentialSuccessorDrop_π B n
+  have hmap := sequentialProductMap_π α (n + 1)
+  have hmapS := sequentialProductMap_π (sequentialSuccessorMap α) n
+  have hdrop := sequentialSuccessorDrop_π_assoc A n (α.app (op (n + 1)))
+  simp only [Category.assoc, hB, hmap, hmapS, sequentialSuccessorMap_app, hdrop]
+  erw [hmap, hdrop] <;> rfl
 
 end Difference
 

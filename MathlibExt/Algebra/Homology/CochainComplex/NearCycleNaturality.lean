@@ -58,13 +58,16 @@ def coefficientMap (τ : F ⟶ G) (p : ℤ) (r : ℕ) (n : ℤ) :
         nearCycleTest F p r n ≫ coefficientQuotientMap τ p r (n + 1) =
             (F.obj (op p)).d n (n + 1) ≫
               ((τ.app (op p)).f (n + 1) ≫
-                cokernel.π ((inclusion G p (p + (r : ℤ)) (by omega)).f (n + 1))) := by
+                cokernel.π ((inclusion G p (p + (r : ℤ))
+              (le_add_of_nonneg_right (Int.natCast_nonneg r))).f (n + 1))) := by
           simp only [nearCycleTest, Category.assoc, coefficientQuotientMap_π]
         _ = ((F.obj (op p)).d n (n + 1) ≫ (τ.app (op p)).f (n + 1)) ≫
-            cokernel.π ((inclusion G p (p + (r : ℤ)) (by omega)).f (n + 1)) :=
+            cokernel.π ((inclusion G p (p + (r : ℤ))
+              (le_add_of_nonneg_right (Int.natCast_nonneg r))).f (n + 1)) :=
           (Category.assoc _ _ _).symm
         _ = ((τ.app (op p)).f n ≫ (G.obj (op p)).d n (n + 1)) ≫
-            cokernel.π ((inclusion G p (p + (r : ℤ)) (by omega)).f (n + 1)) := by
+            cokernel.π ((inclusion G p (p + (r : ℤ))
+              (le_add_of_nonneg_right (Int.natCast_nonneg r))).f (n + 1)) := by
           rw [← (τ.app (op p)).comm n (n + 1)]
         _ = (τ.app (op p)).f n ≫ nearCycleTest G p r n := by
           simp only [nearCycleTest, Category.assoc])
@@ -94,10 +97,10 @@ def towerCoefficientMap (τ : F ⟶ G) (p n : ℤ) : tower F p n ⟶ tower G p n
   app i := coefficientMap τ p i.unop n
   naturality i j f := by
     apply (cancel_mono (ι G p j.unop n)).1
-    change map F p p j.unop i.unop le_rfl (by have h := leOfHom f.unop; omega) n ≫
-        coefficientMap τ p j.unop n ≫ ι G p j.unop n =
-      coefficientMap τ p i.unop n ≫
-        map G p p j.unop i.unop le_rfl (by have h := leOfHom f.unop; omega) n ≫
+    change (map F p p j.unop i.unop le_rfl (by have h := leOfHom f.unop; omega) n ≫
+        coefficientMap τ p j.unop n) ≫ ι G p j.unop n =
+      (coefficientMap τ p i.unop n ≫
+        map G p p j.unop i.unop le_rfl (by have h := leOfHom f.unop; omega) n) ≫
           ι G p j.unop n
     simp only [Category.assoc, map_ι_assoc, map_ι, coefficientMap_ι_assoc,
       coefficientMap_ι, inclusion_self, HomologicalComplex.id_f,
@@ -122,10 +125,10 @@ theorem towerMap_coefficient (τ : F ⟶ G) (p q : ℤ) (hpq : p ≤ q) (n : ℤ
       towerCoefficientMap τ q n ≫ towerMap G p q hpq n := by
   ext i
   apply (cancel_mono (ι G p i.unop n)).1
-  change map F p q i.unop i.unop hpq (by omega) n ≫
-      coefficientMap τ p i.unop n ≫ ι G p i.unop n =
-    coefficientMap τ q i.unop n ≫
-      map G p q i.unop i.unop hpq (by omega) n ≫ ι G p i.unop n
+  change (map F p q i.unop i.unop hpq (by omega) n ≫
+      coefficientMap τ p i.unop n) ≫ ι G p i.unop n =
+    (coefficientMap τ q i.unop n ≫
+      map G p q i.unop i.unop hpq (by omega) n) ≫ ι G p i.unop n
   simp only [Category.assoc, map_ι_assoc, map_ι,
     coefficientMap_ι_assoc, coefficientMap_ι]
   simpa only [inclusion, HomologicalComplex.comp_f, Category.assoc] using
