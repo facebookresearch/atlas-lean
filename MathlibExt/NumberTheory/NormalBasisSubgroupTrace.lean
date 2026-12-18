@@ -28,9 +28,13 @@ namespace IntermediateField
 
 open Classical in
 /-- **Subgroup traces of a normal element generate the corresponding fixed fields.**
-Let the Galois conjugates of $a$ be a normal basis. The sum of its $H$-conjugates
-has stabilizer exactly $H$ and generates the fixed field. For normal $H$ its conjugates,
-indexed by the quotient group, form a normal basis of this field. No group order is inverted.
+Let $L/K$ be a finite Galois extension with Galois group $G$, and let $a \in L$ be a normal
+element: the conjugates $g(a)$, $g \in G$, form a basis of $L$ over $K$. Let $H$ be any
+subgroup of $G$ and let $x = \sum_{h \in H} h(a)$. Then an element $g \in G$ fixes $x$ if and only
+if $g \in H$, and $K(x)$ equals the fixed field of $H$. If moreover $H$ is normal, the fixed
+field of $H$ has a basis over $K$ indexed by the cosets $G/H$ whose vector at the coset of $g$
+is $g(x)$. The theorem is stated for the sum $\sum_{h \in H} h(a)$ itself, not in terms of
+`Algebra.trace`.
 
 Source: Keith Conrad, [*Linear independence of characters*](https://kconrad.math.uconn.edu/blurbs/galoistheory/linearchar.pdf), Theorem 3.8, p. 5. -/
 public theorem normal_basis_subgroup_trace_fixed_field {K L : Type*} [Field K] [Field L]
