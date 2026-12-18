@@ -73,6 +73,43 @@ example :
       uniformOfFintype (Fin 0 → ({0} : Finset (Fin 3)) → ZMod 5) :=
   map_uniformOfFintype_jointView_eq params3 {0} (by decide) 0 Fin.elim0
 
+-- Two nodes at the points `1` and `2`: the Lagrange weights at zero are `2` and `-1`, so
+-- reconstruction returns `2 * σ₀ - σ₁` for every pair of values, which fixes both signs and
+-- the order of the nodes.
+example (σ : ↥(Finset.univ : Finset (Fin 2)) → ZMod 5) :
+    reconstruct params2 Finset.univ σ =
+      2 * σ ⟨0, Finset.mem_univ _⟩ - σ ⟨1, Finset.mem_univ _⟩ := by
+  rw [reconstruct_eq_sum,
+    ← (Equiv.subtypeUnivEquiv (fun x : Fin 2 => Finset.mem_univ x)).symm.sum_comp,
+    Fin.sum_univ_two]
+  have e0 : (Finset.univ : Finset (Fin 2)).erase 0 = {1} := by decide
+  have e1 : (Finset.univ : Finset (Fin 2)).erase 1 = {0} := by decide
+  have w0 : params2.point 1 / (params2.point 1 - params2.point 0) = 2 := by decide +kernel
+  have w1 : params2.point 0 / (params2.point 0 - params2.point 1) = -1 := by decide +kernel
+  simp only [Equiv.subtypeUnivEquiv_symm_apply, e0, e1, Finset.prod_singleton, w0, w1]
+  ring
+
+-- The empty coalition: its view is the uniform law on the single empty family, and its
+-- reconstruction is the empty sum.
+example (z : ZMod 5) :
+    viewDistOf (uniformOfFintype (Randomness params3)) (share params3) ∅ z =
+      uniformOfFintype ((∅ : Finset (Fin 3)) → ZMod 5) :=
+  viewDistOf_uniformOfFintype_eq params3 ∅ (by decide) z
+
+example (σ : (∅ : Finset (Fin 3)) → ZMod 5) : reconstruct params3 ∅ σ = 0 := by
+  rw [reconstruct_eq_sum]
+  simp
+
+-- Two secrets shared with independent randomness, seen by a coalition of exactly `t = 1`
+-- party: the joint view is uniform on the `5 ^ 2 = 25` matrices, for every pair of secrets.
+example (a b : ZMod 5) (v : Fin 2 → ({0} : Finset (Fin 3)) → ZMod 5) :
+    ((uniformOfFintype (Fin 2 → Randomness params3)).map
+        (fun R => fun k (i : ({0} : Finset (Fin 3))) => share params3 (R k) (![a, b] k) i)) v =
+      (25 : ENNReal)⁻¹ := by
+  rw [map_uniformOfFintype_jointView_eq params3 {0} (by decide) 2 ![a, b],
+    Cslib.Probability.PMF.uniformOfFintype_apply]
+  simp
+
 /--
 info: 'Cslib.Crypto.Protocols.SecretSharing.Shamir.shamir_sharing_properties' depends on axioms: [propext,
  Classical.choice,

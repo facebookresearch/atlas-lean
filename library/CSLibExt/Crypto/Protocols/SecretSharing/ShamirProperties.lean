@@ -9,7 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Cslib.Crypto.Protocols.SecretSharing.Shamir
-public import CSLibExt.Crypto.Protocols.BGW.ShareAlgebra
+import CSLibExt.Crypto.Protocols.BGW.ShareAlgebra
 public import Mathlib.LinearAlgebra.Lagrange
 
 /-!
