@@ -31,13 +31,16 @@ private lemma continuous_beta_integrable {a b : ℝ} (ha : 0 < a) (hb : 0 < b)
 Observe the success count $k$ in $n>0$ independent Bernoulli trials. Under squared loss,
 $(k+\sqrt n/2)/(n+\sqrt n)$ has risk $1/[4(1+\sqrt n)^2]$ at every success probability,
 including zero and one. Every real deterministic function of the observed count has at least
-this risk somewhere on $[0,1]$. The symmetric beta prior with both shapes $\sqrt n/2$ makes
-the displayed rule Bayes: no competing count estimate has smaller integrated risk.
+this risk somewhere on $[0,1]$, and its integrated risk against the symmetric beta prior
+with both shapes $\sqrt n/2$ is at least $1/[4(1+\sqrt n)^2]$, so this rule is Bayes for that
+prior among real functions of the count.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part VI, Exercise VI.7(e,f), (VI.13), p. 663, asks for the constant-risk
-shrinkage rule and a matching minimax lower bound using a beta prior. The count-experiment
-formulation and integrated comparison over deterministic estimators are proved here.
+of August 16, 2024, Part VI, Exercise VI.7, p. 663: part (e) for the constant-risk rule (VI.13)
+and its risk, and part (f) for its Bayes optimality under the Beta$(\sqrt n/2,\sqrt n/2)$ prior
+and the resulting exact minimax risk $1/[4(1+\sqrt n)^2]$. The statement is restricted to
+deterministic estimators that are functions of the success count (the sufficient statistic of
+the hint); the source's minimax risk ranges over all estimators of the sample.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem beta_equalizer_minimax (n : ℕ) (hn : 0 < n) :
     let a := √(n:ℝ) / 2
