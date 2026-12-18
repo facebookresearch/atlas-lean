@@ -53,6 +53,7 @@ The middle monomials in both quadratic bases are unscaled.
 ## Depends on
 
 - [Invariant polynomial of a matrix group](../../finiteness-of-rings-of-invariants/is-invariant.md) gives the meaning of invariance for the image of this tensor action in $\mathrm{GL}_{16}(\mathbb C)$.
+- [Algebraically independent family](../../../../FieldTheory/transcendental-extensions/transcendence-bases-and-transcendence-degree/algebraically-independent-family.md) gives the meaning of algebraic independence over $\mathbb C$ for $H,L,M,D_{xt}$, viewed in the fraction field of $\mathbb C[V]$.
 - Luque–Thibon, (1), (3)–(7) and (12)–(14), pp. 1–2, specify the coordinates, the two flattening determinants and the determinant of the biquadratic coefficient matrix.
 
 ## Proof depends on
