@@ -27,7 +27,8 @@ open Module
 /-- **The ideal of the integer-conductor order needs as many generators as the field degree.**
 For a number field of degree $n\ge3$ and an integer $c\ge2$, form $O=\mathbb Z+c\mathcal O_K$.
 The $O$-ideal $c\mathcal O_K$ has $n$ generators, and any finite generating family for
-it has at least $n$ members. The integer $c$ need not be prime.
+it has at least $n$ members. The integer $c$ need not be prime. The proof does not use
+$n\ge3$; the hypothesis is kept because the source states the example only for $n\ge3$.
 
 Source: Keith Conrad, [*Ideal factorization*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/idealfactor.pdf), Example 8.4, pp. 22–23. -/
 public theorem conductor_ideal_minimum_generator_count (K : Type*) [Field K] [NumberField K]
