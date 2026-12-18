@@ -124,14 +124,20 @@ private theorem highDown {a b : ℝ} (an : 0 ≤ a) (ab : a < b) (cap : b ≤ 3 
   nlinarith only [congrArg (fun t : ℝ => x * t) sa, congrArg (fun t : ℝ => y * t) sb,
     mul_pos (sub_pos.mpr lt) factor]
 
-/-- **The minimax toll balances delay at a route closure and at the slowest bypass.**
-A flat toll $3a^2$, $a≥0$, is posted before $u∈[0,1]$ is known. Travelers on used
-routes minimize their own time plus toll. The efficient first-route flow is $u$;
-the equilibrium uses the square root of the positive part of $3(u^2-a^2)$. For
-$0≤a≤1$ the largest extra physical delay occurs at $u=a$ or $u=1$. The unique
-least-worst toll is $3z^2$ where $1/2<z<3/4$ balances the two losses. The first
-binding state is strictly inside the range of bypass delays. Guarantees compare
-against every feasible split, not just against a fixed illustrative rerouting.
+/-- **The least-worst flat toll for a bypass of uncertain delay.**
+Two units of traffic split as $x$ on the first route, with time $x^2$ per user, and $2-x$ on a
+bypass with time $3u^2$ per user in a state $u\in[0,1]$; the total physical delay is
+$x^3+(2-x)\cdot3u^2$. A flat toll $3a^2$, $a\ge0$, is charged on the first route and posted
+before $u$ is known. Call $x$ an equilibrium if $0\le x\le2$, $x^2+3a^2\le3u^2$ when $x>0$, and
+$3u^2\le x^2+3a^2$ when $x<2$. For $a\ge0$ and $u\in[0,1]$, the equilibrium first-route flow is
+unique and equals the square root of the positive part of $3(u^2-a^2)$. For $u\in[0,1]$, every
+split $0\le x\le2$ has total delay at least that of $x=u$, with equality only at $x=u$, so the
+efficient first-route flow is $u$. Call $e$ a guarantee for $a$ if, for every $u\in[0,1]$,
+every equilibrium $x$ and every split $0\le y\le2$, the total delay at $x$ exceeds that at $y$ by
+at most $e$. For $0\le a\le1$, $e$ is a guarantee for $a$ exactly when
+$e\ge\max\bigl(2a^3,\,2-3a^2\sqrt{3(1-a^2)}\bigr)$. There is $z$ with $1/2<z<3/4$ and
+$2z^3=2-3z^2\sqrt{3(1-z^2)}$ such that, among all $a\ge0$, $2z^3$ is a guarantee only for $a=z$,
+and $e$ is a guarantee for some $a\ge0$ exactly when $e\ge2z^3$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Lemma 8.1.7, p. 152, gives an equilibrium flow
