@@ -58,10 +58,11 @@ Lebesgue density. Signal and noise are each independent of `A`; for each coordin
 in either vector is unchanged across dimensions where it occurs. No independence between
 signal and noise or among the coordinates of either is required.
 
-Both penalties are finite (hence proper), continuous and convex. The loss acts on residuals in
-`m n` dimensions and attains minimum zero. On every ball of radius `c √n` with `c > 0`, all
-its subgradients have norm at most `C √n` for some `C > 0` depending on `c` but not on `n`.
-This reads the loss dimension from the residual in (2) and the normalization uniformly in `n`.
+Loss and regularizer are finite (hence proper), continuous and convex. The loss acts on
+residuals in `m n` dimensions and attains minimum zero. For each `c > 0` there is a `C > 0`
+independent of `n` such that all loss subgradients at points of norm at most `c √n` have
+norm at most `C √n`. This takes the loss dimension from the residual in (2) and reads the
+normalization uniformly in `n`.
 
 Source: [C. Thrampoulidis, E. Abbasi and B. Hassibi, *Precise Error Analysis of Regularized
 M-estimators in High-dimensions*
@@ -197,7 +198,7 @@ that radius with the other fixed and nonnegative. Both conditions apply at the c
 
 Source: [C. Thrampoulidis, E. Abbasi and B. Hassibi, *Precise Error Analysis of Regularized
 M-estimators in High-dimensions*
-(§3.2, (3) and remark (iii), p. 7)][thrampoulidis2016precise]. -/
+(§2.2, pp. 5–6; §3.2, (3) and remark (iii), p. 7)][thrampoulidis2016precise]. -/
 def IsScalarObjective (δ lam : ℝ) (L F : ℝ → ℝ → ℝ) (D : ℝ → ℝ → ℝ → ℝ → EReal) : Prop :=
   0 < δ ∧ 0 < lam ∧ ∀ t u : ℝ, 0 < t → 0 < u →
     (∀ α β : ℝ, 0 < α → 0 < β → D α t β u =
