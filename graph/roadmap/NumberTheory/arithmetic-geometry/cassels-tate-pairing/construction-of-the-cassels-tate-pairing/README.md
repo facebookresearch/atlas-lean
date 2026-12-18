@@ -14,3 +14,6 @@ the choices.
 - [The Cassels–Tate pairing does not depend on the choices](independence-of-the-choices-in-the-cassels-tate-pairing.md)
 - [The Cassels–Tate pairing does not depend on m](independence-of-m-in-the-cassels-tate-pairing.md)
 - [The Cassels–Tate pairing is biadditive](biadditivity-of-the-cassels-tate-pairing.md)
+- [Albanese kernel of degree-zero cycles](albanese-kernel-of-zero-cycles.md)
+- [Fiber restriction of a product divisor along a zero-cycle](fiber-divisor-along-zero-cycle.md)
+- [Evaluation of a product divisor on two cycles](product-divisor-cycle-evaluation.md)
