@@ -41,9 +41,12 @@ $a\pm(2/5)(v-a)$. After any finite sequence of such steps, its fourth moment is 
 the initial fourth moment. The same coordinate may be selected repeatedly.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1), May
-2021 arXiv edition, Lemma 10.43, equation (10.20), and Theorem 10.44, pp. 303–304. The book
-gives the single-variable constant $2/5$ and an inequality averaged over sign randomization. The
-bound for each fixed sequence of signed steps, including repeated coordinates, is proved here. -/
+2021 arXiv edition, Lemma 10.43, equation (10.20), and Theorem 10.44, pp. 303–304. The proof
+of Theorem 10.44 shows the bound for every fixed sign vector, applying each coordinate once,
+through the one-coordinate contraction (10.21)–(10.22) and Lemma 10.43 with $c_4 = 2/5$. The
+book allows any finite probability space; only the uniform distribution on a finite alphabet is
+treated here. The extension to an arbitrary finite sequence of steps, with coordinates in any
+order and possibly repeated, is derived here. -/
 theorem signed_resampling_fourth_moment {n : ℕ} {A : Type*} [Fintype A] [Nonempty A]
     (f : (Fin n → A) → ℝ) (steps : List (Fin n × Bool)) :
     let step := fun (g : (Fin n → A) → ℝ) (s : Fin n × Bool) (x : Fin n → A) =>
