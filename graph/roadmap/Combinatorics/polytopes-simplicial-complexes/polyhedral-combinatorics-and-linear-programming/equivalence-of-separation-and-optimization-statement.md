@@ -19,6 +19,7 @@ A complete expansion breaks this umbrella theorem into the following modular sub
 ## Depends on
 
 - [Well-described polyhedra and separation/optimization oracles](well-described-polyhedra-and-oracles.md)
+- [The separation and optimization problems for a convex body](separation-and-optimization-problems.md)
 
 ## Proof depends on
 
@@ -26,8 +27,14 @@ A complete expansion breaks this umbrella theorem into the following modular sub
 - [Vertices of standard-form polyhedra have small denominators](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/vertices-of-standard-form-polyhedra-have-small-denominators.md)
 - [Near-optimal points round to optimal vertices](../../../Geometry/convex-geometry/linear-and-integer-optimization/polynomial-time-linear-programming/near-optimal-points-round-to-optimal-vertices.md)
 - [Polarity of separation and optimization](polarity-of-separation-and-optimization.md)
+- [Separation and optimization are polynomially equivalent for convex bodies](separation-optimization-equivalence-for-convex-bodies.md)
+- [Strong separation and optimization for a solvable class of rational polytopes](strong-problems-for-rational-polytopes.md)
+
+## Remarks
+
+The two pages from the 1981 paper listed above cover only part of what this statement asserts. Theorem (3.1), p. 177, is about classes of convex bodies, which carry a known ball and are therefore bounded and full-dimensional, and Theorem (3.8), p. 180, is about full-dimensional rational polytopes. A well-described polyhedron may be unbounded or lower-dimensional, and the paper shows on pp. 179-180 that the weak optimization problem cannot be solved from a strong separation oracle without the ball, so those two theorems do not by themselves give the statement above, which is the form of the book's §6.4, Theorem (6.4.9).
 
 ## Sources
 
-- M. Grötschel, L. Lovász, and A. Schrijver, *Geometric Algorithms and Combinatorial Optimization*, 2nd corrected ed., Algorithms and Combinatorics 2, Springer, 1993, §6.4, Theorem (6.4.9), <https://doi.org/10.1007/978-3-642-78240-4>
-- M. Grötschel, L. Lovász, and A. Schrijver, "The ellipsoid method and its consequences in combinatorial optimization", *Combinatorica* 1(2) (1981), 169–197, <https://doi.org/10.1007/BF02579273>
+- M. Grotschel, L. Lovasz and A. Schrijver, "The ellipsoid method and its consequences in combinatorial optimization", *Combinatorica* 1 (1981), 169-197, <https://doi.org/10.1007/BF02579273>, read in the published version as deposited in an institutional repository; locators are the journal's printed pagination: Theorem (3.1), p. 177, and Theorem (3.8), p. 180.
+- M. Grotschel, L. Lovasz and A. Schrijver, *Geometric Algorithms and Combinatorial Optimization*, 2nd corrected ed., Springer, 1993, §6.4, Theorem (6.4.9), <https://doi.org/10.1007/978-3-642-78240-4>. (Not consulted: no readable copy was reachable.)
