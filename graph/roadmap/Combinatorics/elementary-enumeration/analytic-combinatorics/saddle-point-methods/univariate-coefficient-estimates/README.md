@@ -24,3 +24,7 @@ Contour estimates near saddle points, admissibility and Gaussian mass profiles, 
 - [Gaussian central window for large-power coefficients](large-power-central-window.md)
 - [Large-power saddle radius and height near the mean](central-saddle-radius-and-height.md)
 - [One outgoing ray at a double saddle](cubic-saddle-on-ray.md)
+- [Quadratic Gaussian integral on an oriented segment](oriented-quadratic-segment.md)
+- [Uniform quadratic approximation on a straight saddle segment](central-quadratic-approximation.md)
+- [Gaussian mass on an expanding scaled interval](scaled-gaussian-window.md)
+- [Negligible contour tails preserve the central asymptotic](negligible-contour-tail-reduction.md)
