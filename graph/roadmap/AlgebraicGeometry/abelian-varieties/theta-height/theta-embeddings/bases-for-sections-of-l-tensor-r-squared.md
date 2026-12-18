@@ -12,16 +12,11 @@ is an isomorphism of $K$-vector spaces.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links: Mumford's theorem that
-$\Gamma(A, L^{\otimes r^2})$ is an irreducible representation of the theta group of $L^{\otimes
-r^2}$, through which the group $K(L^{\otimes r^2})$ of the points $x$ of $A$ whose translation $t_x$
-by $x$ satisfies $t_x^* L^{\otimes r^2} \cong L^{\otimes r^2}$, here equal to $A_{r^2}(K)$, acts
-projectively (Mumford, *On the equations defining abelian varieties* I, Invent. Math. 1 (1966), and
-S. David and P. Philippon, *Minorations des hauteurs normalisées des sous-variétés de variétés
-abéliennes II*, Comment. Math. Helv. 77 (2002), 639–700, as cited by Pazuki, p. 8); the dimension of
-the spaces of sections, from the Riemann–Roch and vanishing theorems of
-[line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md); and the invariance
-of the image of $\varphi$ (Pazuki, proof of Proposition 2.5, p. 8).
+The [image-invariance lemma](good-choice-image-invariance.md) supplies the invariance step in the proof of Proposition 2.5. Specialize Riemann–Roch and vanishing from the existing line-bundle proof dependency to obtain $\dim_K\Gamma(A,L)=1$ and $\dim_K\Gamma(A,L^{\otimes r^2})=r^{2g}$, the dimensions recorded by Pazuki in §2.3.2, p. 8.
+
+For the injectivity asserted there, pullback along the surjective isogeny $[r]$ preserves nonzero sections, and the subsequent operations $j$, $t_x^*$, and $i_x$ are isomorphisms on the corresponding section spaces. Thus each $\varphi_x$ is injective; taking a nonzero section in a single summand indexed by a representative in the nonempty set $\Gamma$ shows that $\operatorname{im}\varphi\ne 0$. The count used at the end of §2.3.2, p. 8, is $\#\Gamma=\#(A_{r^2}(K)/A_r(K))=r^{4g}/r^{2g}=r^{2g}$: in characteristic zero the geometric $n$-torsion has $n^{2g}$ points, and the rationality hypothesis on the $r^2$-torsion covers both $n=r$ and $n=r^2$. Since $\Gamma(A,L)$ is one-dimensional, the source of $\varphi$ therefore has dimension $r^{2g}$.
+
+The remaining representation-theoretic input is Mumford’s theorem that the theta group of $M=L^{\otimes r^2}$ acts irreducibly on $\Gamma(A,M)$, together with the induced projective action of $K(M)=\{x\in A(K):t_x^*M\cong M\}$ and the identification $K(M)=A_{r^2}(K)$. Pazuki invokes Mumford and David–Philippon in the proof of Proposition 2.5, p. 8. With that input, the nonzero invariant image is the entire target, so $\varphi$ is surjective and hence an isomorphism by equality of dimensions.
 
 ## Depends on
 
@@ -29,8 +24,10 @@ of the image of $\varphi$ (Pazuki, proof of Proposition 2.5, p. 8).
 
 ## Proof depends on
 
+
 - [Line bundles on abelian varieties](../../line-bundles-on-abelian-varieties.md)
 - [Theorem of the cube, theorem of the square and the seesaw principle](../../theorem-of-the-cube.md)
+- [The image of the good-choice map is invariant under torsion translations](good-choice-image-invariance.md)
 
 ## Sources
 
