@@ -80,7 +80,7 @@ example :
         x = (v ⬝ᵥ ((!![3] : Matrix (Fin 1) (Fin 1) ℝ)ᵀ * vecMulVec ![1] ![1] * !![3]) *ᵥ v) /
           ∫ ω, v ⬝ᵥ ((sign ω)ᵀ * vecMulVec ![1] ![1] * sign ω) *ᵥ v ∂μ} 9 := by
   have h := (isGreatest_readout_noise_ratio !![3] ![1] (fun _ _ => MemLp.of_discrete)
-    integral_sign (s := 1) (fun i j => covariance_sign i j i j)
+    integral_sign (σ := 1) (fun i j => by rw [one_pow]; exact covariance_sign i j i j)
     (fun i j k l hne => absurd (by simp [Subsingleton.elim i k, Subsingleton.elim j l]) hne)).2
   convert h using 1
   norm_num [secondMomentMatrix, Matrix.mul_apply, dotProduct, mulVec, Function.swap, vecHead]
