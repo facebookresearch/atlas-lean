@@ -24,7 +24,7 @@ $$\mathcal{R}_0 = \frac{S_v^* a m (f_r f_q)^7}{\beta(1 - f_q f_r)} \cdot \frac{a
 
 **Theorem (global stability of the DFE).** With $\zeta = \mu_h/(\mu_h + \mu_d)$, the disease-free equilibrium is globally asymptotically stable in $\Omega$ when $\mathcal{R}_0 < \zeta$.
 
-**Theorem (endemic equilibria).** There are numbers $\mathcal{R}_-, \mathcal{R}_c, \mathcal{R}_+$ such that the model has a unique endemic equilibrium if $\mathcal{R}_0 > 1$; a unique endemic equilibrium if $\mathcal{R}_0 = 1$ and $\mathcal{R}_c < 1$; two endemic equilibria if $\mathcal{R}_c < \mathcal{R}_0 < \min(1, \mathcal{R}_-)$ or $\max(\mathcal{R}_c, \mathcal{R}_+) < \mathcal{R}_0 < 1$; and none otherwise. Two endemic equilibria below $\mathcal{R}_0 = 1$ signal a backward bifurcation, so pushing $\mathcal{R}_0$ just below one need not eliminate malaria.
+**Theorem (endemic equilibria).** There are numbers $\mathcal{R}_-, \mathcal{R}_c, \mathcal{R}_+$ such that the model has a unique endemic equilibrium if $\mathcal{R}_0 > 1$; a unique endemic equilibrium if $\mathcal{R}_0 = 1$ and $\mathcal{R}_c < 1$; two endemic equilibria if $\mathcal{R}_c < \mathcal{R}_0 < \min(1, \mathcal{R}_-)$ or $\max(\mathcal{R}_c, \mathcal{R}_+) < \mathcal{R}_0 < 1$; exactly one if $\mathcal{R}_c < \mathcal{R}_0 = \mathcal{R}_+ < 1$ (a double root, a case the source's Theorem 2.4 omits from its list); and none otherwise. Two endemic equilibria below $\mathcal{R}_0 = 1$ signal a backward bifurcation, so pushing $\mathcal{R}_0$ just below one need not eliminate malaria.
 
 ## Expansion
 

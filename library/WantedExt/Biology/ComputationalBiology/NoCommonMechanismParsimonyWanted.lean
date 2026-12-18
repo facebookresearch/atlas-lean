@@ -1,0 +1,131 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# Maximum likelihood under no common mechanism equals maximum parsimony
+
+A phylogenetic tree (Tuffley and Steel 1997) is a tree with no vertex of degree two
+whose leaves (degree one) carry distinct labels from the taxon set `X`, every leaf labelled; for
+a rooted tree the root, and only the root, may have degree two, and it may be a leaf. An `r`-state
+character is a map `χ : X → S` with `|S| = r ≥ 2`; an extension `χ̂` is a state at every vertex
+agreeing with `χ` at the leaves; its changing number `ch(χ̂)` counts the edges whose endpoints get
+different states, and the length `l(χ, T)` is the least changing number of an extension.
+
+In the fully symmetric model the root state is uniform, a net change across an edge `e`
+has probability `p_e`, with each of the other `r - 1` states then equally likely, changes on
+different edges are independent, and `0 ≤ p_e ≤ (r - 1) / r` (the endpoints are included for
+compactness). So
+`P[χ̂ | T, p] = (1 / r) ∏_{e unchanged} (1 - p_e) ∏_{e changed} p_e / (r - 1)` and
+`P[χ | T, p] = ∑_{χ̂ extends χ} P[χ̂ | T, p]`. The value does not depend on the root (stationarity
+and reversibility), so the same formula serves unrooted and rooted trees. Under *no common
+mechanism* each character has its own parameter vector over the whole box, and characters are
+independent, so the likelihood of `χ₁, …, χ_k` is `∏ᵢ P[χᵢ | T, pᵢ]`.
+
+Recorded: the single-character maximum for unrooted trees
+(`max_p P[χ | T, p] = r ^ (-(l(χ, T) + 1))` for one character); its rooted case is proved in
+`Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbRooted`,
+which also defines the rooted trees and the single-character model used here; the joint maximum
+(which is `r ^ (-(l(X, T) + k))`, `l(X, T)` the total length); the tree comparison (over any
+finite family of candidate trees, the maximum-likelihood trees under no common mechanism are
+exactly the maximum-parsimony trees); and
+the root-state comparison (at every root vertex, leaves included, the maximum-likelihood and
+maximum-parsimony estimates of the root state agree).
+
+The trees have their own carriers (`UnrootedPhyloTree` here, `RootedPhyloTree` in the
+rooted-case module): the shared phylogenetic-tree predicate with the degree condition is not yet
+in the repository.
+The parsimony module `CSLibExt.Bioinformatics.Phylogenetics.Parsimony` concerns rooted strictly
+binary trees.
+
+Sources: C. Tuffley and M. Steel, "Links between maximum likelihood and maximum parsimony under a
+simple model of site substitution", Bulletin of Mathematical Biology 59 (1997) 581–607,
+doi:10.1007/BF02459467.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyRootStates
+public import Domains.Biology.ComputationalBiology.NoCommonMechanismParsimonyIsGreatestCharProbRooted
+
+@[expose] public section
+
+namespace WantedExt.Biology.ComputationalBiology.NoCommonMechanismParsimonyWanted
+
+/-- An **unrooted phylogenetic tree** on the taxa `X`: a finite tree whose leaves (degree-one
+vertices) are exactly the labelled vertices, distinct taxa getting distinct leaves, and whose
+other vertices have degree at least three. -/
+structure UnrootedPhyloTree (X : Type) : Type 1 where
+  /-- The vertex type. -/
+  V : Type
+  /-- The vertex type is finite. -/
+  [fintype : Fintype V]
+  /-- The tree. -/
+  G : SimpleGraph V
+  /-- Adjacency is decidable (so that degrees are defined). -/
+  [decRel : DecidableRel G.Adj]
+  /-- `G` is a tree. -/
+  isTree : G.IsTree
+  /-- The leaf of each taxon. -/
+  label : X → V
+  /-- Distinct taxa have distinct leaves. -/
+  label_injective : Function.Injective label
+  /-- The leaves are exactly the labelled vertices. -/
+  degree_eq_one_iff : ∀ v, G.degree v = 1 ↔ v ∈ Set.range label
+  /-- Every unlabelled vertex has degree at least three. -/
+  three_le_degree : ∀ v ∉ Set.range label, 3 ≤ G.degree v
+
+attribute [instance] UnrootedPhyloTree.fintype UnrootedPhyloTree.decRel
+
+variable {X S : Type} [Fintype S]
+
+open Classical in
+/-- The set of joint likelihoods of `k` characters on `T` under no common mechanism: one
+parameter vector per character, each in the box. -/
+def ncmLikelihoods {k : ℕ} (T : UnrootedPhyloTree X) (χ : Fin k → X → S) : Set ℝ :=
+  {L | ∃ p : Fin k → Sym2 T.V → ℝ, (∀ i, InBox (S := S) T.G (p i)) ∧
+    L = ∏ i, charProb T.G T.label (p i) (χ i)}
+
+open Classical in
+/-- The total length (parsimony score) `l(X, T) = ∑ᵢ l(χᵢ, T)`. -/
+noncomputable def totalLength {k : ℕ} (T : UnrootedPhyloTree X) (χ : Fin k → X → S) : ℕ :=
+  ∑ i, charLength T.G T.label (χ i)
+
+/-- **Single-character maximum, unrooted** (Tuffley and Steel 1997): for an `r`-state character
+`χ` (`r ≥ 2`) on an unrooted phylogenetic tree `T`, the maximum of `P[χ | T, p]` over the
+parameter box is `r ^ (-(l(χ, T) + 1))`.
+
+Source: Tuffley and Steel (1997). -/
+public theorem_wanted isGreatest_charProb_unrooted (hS : 2 ≤ Fintype.card S)
+    (T : UnrootedPhyloTree X) (χ : X → S) :
+    IsGreatest {P | ∃ p, InBox (S := S) T.G p ∧ P = charProb T.G T.label p χ}
+      (((Fintype.card S : ℝ) ^ (charLength T.G T.label χ + 1))⁻¹)
+
+/-- **The joint maximum under no common mechanism** (Tuffley and Steel 1997): for
+`k` characters on an unrooted phylogenetic tree `T`, the largest joint likelihood with one
+parameter vector per character is `r ^ (-(l(X, T) + k))`.
+
+Source: Tuffley and Steel (1997). -/
+public theorem_wanted isGreatest_ncmLikelihoods (hS : 2 ≤ Fintype.card S) {k : ℕ}
+    (T : UnrootedPhyloTree X) (χ : Fin k → X → S) :
+    IsGreatest (ncmLikelihoods T χ) (((Fintype.card S : ℝ) ^ (totalLength T χ + k))⁻¹)
+
+/-- **Maximum-likelihood trees are the maximum-parsimony trees** (Tuffley and Steel 1997): for any
+finite family `F` of candidate unrooted phylogenetic trees and characters `χ₁, …, χ_k`, a tree of
+the family maximizes the likelihood under no common mechanism exactly when it minimizes the
+parsimony score: maximum likelihood and maximum parsimony choose the same tree or trees.
+
+Source: Tuffley and Steel (1997). -/
+public theorem_wanted ncm_ml_iff_mp (hS : 2 ≤ Fintype.card S) {m k : ℕ}
+    (F : Fin m → UnrootedPhyloTree X) (χ : Fin k → X → S) (j : Fin m) :
+    (∀ j', sSup (ncmLikelihoods (F j') χ) ≤ sSup (ncmLikelihoods (F j) χ)) ↔
+      ∀ j', totalLength (F j) χ ≤ totalLength (F j') χ
+
+end WantedExt.Biology.ComputationalBiology.NoCommonMechanismParsimonyWanted

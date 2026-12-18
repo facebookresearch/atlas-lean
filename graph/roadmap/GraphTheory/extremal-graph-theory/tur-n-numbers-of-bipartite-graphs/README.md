@@ -19,7 +19,7 @@
 - [Resolution of Erdős Problem 926](extremal-number-three-halves-holds.md)
 - [Quantitative counterexample for two-degenerate bipartite graphs](exists-two-degenerate-extremal-lower-bou.md)
 - [Pair-layer graphs](pair-layer-graphs.md)
-- [Extremal lower bound for pair-layer graphs along Hamming sampling orders](sampled-hamming-hosts-excluding-pair-layer-graphs.md)
+- [Hamming sampling for pair-layer graphs](hamming-sampling/README.md)
 - [Extremal lower bounds between sampled orders](extremal-lower-bounds-between-sampled-orders.md)
 - [Every vertex above layer zero has two parents](card-parents.md)
 - [Layer sizes of the pair-layer construction](card-succ.md)

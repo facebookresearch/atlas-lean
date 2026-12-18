@@ -16,5 +16,5 @@ Take one quantified witness and convert its strict natural inequality to the neg
 
 ## Sources
 
-- [Comparator statement: `OAI.HadwigerCounterexample.not_hadwiger_conjecture`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HadwigerCounterexample.lean#L49-L53)
+- [Claimed statement: `OAI.HadwigerCounterexample.not_hadwiger_conjecture`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/HadwigerCounterexample.lean#L49-L53)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/157.md)
