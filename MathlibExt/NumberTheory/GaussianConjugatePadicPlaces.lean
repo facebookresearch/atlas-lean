@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
 public import Mathlib.NumberTheory.Padics.RingHoms
 public import Mathlib.Algebra.Polynomial.SpecificDegree
 public import Mathlib.FieldTheory.Minpoly.IsConjRoot
+public import MathlibExt.Analysis.Normed.Field.SpectralNormAlgEquiv
 import Mathlib.Tactic
 
 /-!
@@ -19,7 +20,7 @@ import Mathlib.Tactic
 
 ## References
 
-* Keith Conrad, *Ostrowski for number fields*, §3.
+* Keith Conrad, *Ostrowski for number fields*, §4.
 -/
 
 open Polynomial
@@ -39,12 +40,14 @@ private lemma noRoot {p : ℕ} [Fact p.Prime] (small : p = 2 ∨ p = 3) (x : ℚ
     exact guard3 _ (by simpa using E)
 
 /-- **Conjugate Gaussian embeddings agree in norm at two and three but differ at five.**
-In a normal algebraic normed extension of the $p$-adics containing $t^2=-1$, replacing $t$
-by $-t$ does not change any Gaussian norm for $p=2,3$. For $p=5$, the norms of $2+t$ and
-$2-t$ are $1$ and $1/5$ in some order. Thus the same rational Gaussian element separates
-the two pullbacks at five.
+Let $p$ be a prime and $L$ a normed field with an ultrametric norm which is a normed algebra over
+$\mathbb{Q}_p$ and a normal extension of $\mathbb{Q}_p$; so the norm of $L$ extends the standard
+$p$-adic norm of $\mathbb{Q}_p$ (with $\|p\| = 1/p$), not a rescaled one. Let $t \in L$ satisfy
+$t^2 = -1$. If $p = 2$ or $p = 3$, then $\|a + bt\| = \|a - bt\|$ for all $a, b \in \mathbb{Q}_p$.
+If $p = 5$, then either $\|2 + t\| = 1$ and $\|2 - t\| = 1/5$, or $\|2 + t\| = 1/5$ and
+$\|2 - t\| = 1$.
 
-Source: Keith Conrad, [*Ostrowski for number fields*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/ostrowskinumbfield.pdf), §3, p. 6, immediately before Theorem 4.1. The explicit witness and its values are derived here. -/
+Source: Keith Conrad, [*Ostrowski for number fields*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/ostrowskinumbfield.pdf), §4, p. 6, before Theorem 4.1. The extension to coefficients in $\mathbb{Q}_p$ and the explicit calculation with $2 \pm t$ are derived here. -/
 public theorem gaussian_conjugate_padic_absolute_values_two_three_five (p : ℕ) [Fact p.Prime]
     {L : Type*} [NormedField L] [NormedAlgebra ℚ_[p] L] [IsUltrametricDist L] [Normal ℚ_[p] L]
     (t : L) (ht : t ^ 2 = -1) :
@@ -67,12 +70,8 @@ public theorem gaussian_conjugate_padic_absolute_values_two_three_five (p : ℕ)
     have eq : σ z = algebraMap ℚ_[p] L a-algebraMap ℚ_[p] L b*t := by
       have S : σ t= -t := by rw [map_neg] at hσ; exact neg_eq_iff_eq_neg.mp hσ
       simp [z,S,sub_eq_add_neg]
-    have conj := isConjRoot_of_algEquiv z σ
     change ‖z‖= _
-    rw [←eq,NormedAlgebra.norm_eq_spectralNorm ℚ_[p],NormedAlgebra.norm_eq_spectralNorm ℚ_[p],
-      spectralNorm.spectralNorm_eq_norm_coeff_zero_rpow,
-      spectralNorm.spectralNorm_eq_norm_coeff_zero_rpow,
-      show minpoly ℚ_[p] z=minpoly ℚ_[p] (σ z) from conj]
+    rw [←eq,NormedAlgebra.norm_algEquiv]
   · rintro rfl
     have normC (j : ℕ) : ‖(j:L)‖=‖(j:ℚ_[5])‖ := by
       rw [←map_natCast (algebraMap ℚ_[5] L),norm_algebraMap']
