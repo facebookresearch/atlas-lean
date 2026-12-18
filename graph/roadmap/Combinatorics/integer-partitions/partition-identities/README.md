@@ -2,6 +2,7 @@
 
 Theorems equating counts of two classes of partitions: Euler, MacMahon, Andrews, Andrews–Lewis, Rogers–Ramanujan, Stanley and Elder theorems, polarized and 2-distant partitions, colored Euler-type identities and Merca's sums of different parts.
 
+- [Glaisher's partition theorem](glaisher-s-partition-theorem/README.md)
 - [Alder-type inequalities for fixed perimeter partitions](alder-type-inequalities-for-fixed-perimeter-part/README.md)
 - [Colored partitions and Euler-type identities](colored-partitions-and-euler-type-identities/README.md)
 - [MacMahon's partition theorem](macmahon-s-partition-theorem/README.md)
