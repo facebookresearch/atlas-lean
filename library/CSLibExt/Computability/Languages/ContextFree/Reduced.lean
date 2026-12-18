@@ -104,12 +104,6 @@ theorem mem_nullableDeletions_cons_terminal {a : T}
       nullableDeletions g (Symbol.terminal a :: u) :=
   Finset.mem_image.mpr ⟨α₀, h, rfl⟩
 
-theorem mem_nullableDeletions_cons_nonterminal_keep {A : g.NT}
-    {u α₀ : List (Symbol T g.NT)} (h : α₀ ∈ nullableDeletions g u) :
-    Symbol.nonterminal A :: α₀ ∈
-      nullableDeletions g (Symbol.nonterminal A :: u) :=
-  Finset.mem_union_left _ (Finset.mem_image.mpr ⟨α₀, h, rfl⟩)
-
 theorem mem_nullableDeletions_cons_nonterminal_delete {A : g.NT}
     (hA : Nullable g A) {u α₀ : List (Symbol T g.NT)}
     (h : α₀ ∈ nullableDeletions g u) :
@@ -250,7 +244,7 @@ theorem yields_epsGrammar_of_yields :
       rw [hw₁, List.nil_append]
       exact hYα
     · exact ⟨Symbol.nonterminal r.input :: α',
-        mem_nullableDeletions_cons_nonterminal_keep hα',
+        Finset.mem_union_left _ (Finset.mem_image.mpr ⟨α', hα', rfl⟩),
         Yields.nonterminal (mem_epsGrammar_rules hr hβ hβ0) hYβ hYα,
         fun hcon => (List.cons_ne_nil _ _ hcon).elim⟩
 
