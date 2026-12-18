@@ -19,7 +19,43 @@ import Mathlib.Tactic.LinearCombination
 /-!
 # Short end blocks of base phi expansions
 
-WORK IN PROGRESS
+The base phi expansion of a natural number `N` is its expansion `N = ∑ dᵢ φ ^ i` with digits `0`
+and `1` and no two adjacent digits `1`. The numbers whose expansion has a given short block of
+digits around the radix point are generalized Beatty sets `V(p, q, r)`, the integers
+`p ⌊nφ⌋ + qn + r` with `n ≥ 1`, or `V₀(p, q, r)`, the same with `n ≥ 0`:
+
+* `basePhi_short_end_blocks`: the blocks `1`, `10`, `00·0` and `00·1` at positions `0` and
+  `1, 0` and `1, 0, -1` (Theorem 6 of the paper, which cites it from earlier work);
+* `basePhi_short_end_blocks_zero`: the end blocks of length at most three ending in `0`
+  (Proposition 2 of the paper).
+
+The definition `beattySet₀` of `V₀(p, q, r)` lives here so that these proved statements can use it.
+
+## Implementation notes
+
+The proofs are not the paper's. Split an expansion `S` of `N` into its positive part `u` (the
+positions `≥ 0`) and its negative part `v = N - u`. Then `u = a + bφ` for natural numbers `a`, `b`,
+with conjugate `a + bψ`, `ψ = 1 - φ`. With `c = N - a - b`, the numbers `t = aφ - b` (the
+conjugate of `u`, times `φ`) and `s = cφ - b` (`v` times `φ`) carry the digits:
+
+* sums of `ψ ^ i` over positions `≥ k` with no two adjacent digits `1` (`psi_sum_bounds`) put `t`
+  in `(-φ, φ + 1)`, and in `(1, φ + 1)`, `(-φ, 1 - φ)`, `(1 - φ, 2 - φ)` or `(2 - φ, 1)` when the
+  digits at positions `2, 1, 0` end in `1`, `10`, `000` or `100`;
+* sums of `φ ^ i` over the negative positions (`phi_sum_bounds`) put `s` in `[0, φ)`, with
+  `s ≥ 1` exactly when position `-1` carries a digit `1`.
+
+The points `(t, s)` allowed by these bounds, with `t > 1` forcing `s < 1`, form a fundamental
+domain of the lattice they live in, so two triples with the same `N` in it are equal
+(`window_unique`). An occurrence set is thus a set of lattice points in a strip, which a change of
+variables built from `⌊nφ⌋ ≤ nφ < ⌊nφ⌋ + 1` matches with a generalized Beatty set. A term of a
+Beatty set gives a triple in the window, and since every `N` has an expansion (Bergman's theorem,
+proved here by normalizing finite sets of positions), `window_unique` makes it the triple of that
+expansion.
+
+## References
+
+* F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24 (2024), Article A24
+  (arXiv:2305.08349), Theorem 6 and Proposition 2.
 -/
 
 open scoped goldenRatio
@@ -249,10 +285,11 @@ private theorem exists_bergman_same_value (n : ℕ) : ∀ S : Finset ℤ, S.card
     ← Finset.add_sum_erase (S.erase i) _ h1]
   have hφ0 : φ ≠ 0 := Real.goldenRatio_ne_zero
   have : φ ^ (i + 1) = φ ^ i + φ ^ (i - 1) := by
-    rw [show i + 1 = (i - 1) + 2 by ring, show i = (i - 1) + 1 by ring, zpow_add₀ hφ0,
-      zpow_add₀ hφ0]
-    simp only [zpow_ofNat]
-    rw [goldenRatio_sq']
+    have e1 : φ ^ (i + 1) = φ ^ (i - 1) * φ ^ (2 : ℕ) := by
+      rw [← zpow_natCast, ← zpow_add₀ hφ0]; congr 1; push_cast; ring
+    have e2 : φ ^ i = φ ^ (i - 1) * φ ^ (1 : ℕ) := by
+      rw [← zpow_natCast, ← zpow_add₀ hφ0]; congr 1; push_cast; ring
+    rw [e1, e2, goldenRatio_sq', pow_one]
     ring
   rw [this]
   ring
@@ -710,13 +747,13 @@ private theorem conv_zzo_fwd {a b c : ℤ} (ha : 0 ≤ a) (ht1 : 1 - φ < a * φ
 private theorem conv_zzo_bwd {n : ℕ} (hn : 1 ≤ n) :
     let a : ℤ := ⌊(n : ℝ) * φ⌋; let b : ℤ := ⌊(n : ℝ) * φ⌋ + n; let c : ℤ := ⌊(n : ℝ) * φ⌋ + 1
     a + b + c = generalizedBeatty 3 1 1 n ∧ 1 - φ < a * φ - b ∧ a * φ - b < 1 ∧
-      1 ≤ c * φ - b ∧ c * φ - b < φ := by
+      1 ≤ c * φ - b ∧ c * φ - b < φ ∧ a * φ - b < 0 := by
   intro a b c
   obtain ⟨h1, h2⟩ := floor_mul_spec n
   have h0 := floor_mul_lt hn
   have hφ := goldenRatio_bounds
   have h3 := goldenRatio_sq'
-  refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_⟩ <;>
+  refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_, ?_⟩ <;>
     simp only [a, b, c] <;> push_cast <;> nlinarith
 
 /- The expansion of `N` read off from any triple in the window: it is the triple of the
@@ -819,7 +856,7 @@ public theorem basePhi_short_end_blocks (N : ℕ) (hN : 1 ≤ N) :
     rw [hsum]
     exact conv_zzo_fwd ha (d1' h.2.1 h.1) (d0' h.2.1) (dm h.2.2) hs2
   · rintro ⟨n, hn1, hn⟩
-    obtain ⟨e, t1, t2, s1, s2⟩ := conv_zzo_bwd hn1
+    obtain ⟨e, t1, t2, s1, s2, -⟩ := conv_zzo_bwd hn1
     obtain ⟨S, hS, d0, d0', d1, d1', -, -, dm, dm'⟩ := window_of_triple (N := N)
       (by rw [hn, ← e]) (by linarith) (by linarith) (by linarith) s2 (fun h => by linarith)
     refine ⟨S, hS, ?_⟩
@@ -829,6 +866,285 @@ public theorem basePhi_short_end_blocks (N : ℕ) (hN : 1 ≤ N) :
       by_contra h
       linarith [dm' h]
     simpa [HasDigitBlock] using ⟨h1, h0, hm⟩
+
+/- `R₀`, forward: `t ∈ (-φ, 1)` gives a term of `V(-1, 3, 0)`, at `n = a + b`. -/
+private theorem conv_zero_fwd {a b c : ℤ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hN : 1 ≤ a + b + c)
+    (ht1 : -φ < a * φ - b) (ht2 : a * φ - b < 1) (hs1 : 0 ≤ c * φ - b) (hs2 : c * φ - b < φ) :
+    a + b + c ∈ beattySet (-1) 3 0 := by
+  have hφ := goldenRatio_bounds
+  have h3 := goldenRatio_sq'
+  -- `c - a ∈ {0, 1}`
+  have hca1 : -1 < c - a := by
+    have : (-1 : ℝ) < ((c - a : ℤ) : ℝ) := by push_cast; nlinarith
+    exact_mod_cast this
+  have hca2 : c - a < 2 := by
+    have : ((c - a : ℤ) : ℝ) < 2 := by push_cast; nlinarith
+    exact_mod_cast this
+  have hab : 1 ≤ a + b := by
+    by_contra h
+    have ha0 : a = 0 := by omega
+    have hb0 : b = 0 := by omega
+    subst ha0 hb0
+    have : (c : ℝ) < 1 := by push_cast at hs2; nlinarith
+    have : c < 1 := by exact_mod_cast this
+    omega
+  have hfl : ⌊(((a + b).toNat : ℕ) : ℝ) * φ⌋ = 2 * a + 2 * b - c := by
+    rw [Int.floor_eq_iff]
+    have : (((a + b).toNat : ℕ) : ℝ) = a + b := by
+      exact_mod_cast Int.toNat_of_nonneg (by omega : 0 ≤ a + b)
+    rw [this]
+    rcases (show c - a = 0 ∨ c - a = 1 by omega) with h | h
+    · have hc : (c : ℝ) = a := by exact_mod_cast (show c = a by omega)
+      push_cast
+      rw [hc] at hs1 hs2 ⊢
+      constructor <;> nlinarith
+    · have hc : (c : ℝ) = a + 1 := by exact_mod_cast (show c = a + 1 by omega)
+      push_cast
+      rw [hc] at hs1 hs2 ⊢
+      constructor <;> nlinarith
+  refine ⟨(a + b).toNat, by omega, ?_⟩
+  simp only [generalizedBeatty, hfl, Int.toNat_of_nonneg (by omega : 0 ≤ a + b)]
+  ring
+
+/- `R₀`, backward: a triple for a term of `V(-1, 3, 0)`, split by the fractional part of `nφ`
+against `2 - φ = φ⁻²`. -/
+private theorem conv_zero_bwd {n : ℕ} (hn : 1 ≤ n) :
+    ∃ a b c : ℤ, a + b + c = generalizedBeatty (-1) 3 0 n ∧ -φ < a * φ - b ∧
+      a * φ - b < 1 ∧ 0 ≤ c * φ - b ∧ c * φ - b < φ := by
+  obtain ⟨h1, h2⟩ := floor_mul_spec n
+  have h0 := floor_mul_lt hn
+  have hφ := goldenRatio_bounds
+  have h3 := goldenRatio_sq'
+  set m := ⌊(n : ℝ) * φ⌋
+  have hne : (n : ℝ) * φ - m ≠ 2 - φ := by
+    intro h
+    have hirr := Real.goldenRatio_irrational.intCast_mul (m := (n + 1 : ℤ)) (by omega)
+    exact hirr.ne_int (m + 2) (by push_cast; linarith)
+  rcases lt_or_gt_of_ne hne with hf | hf
+  · refine ⟨2 * n - m, m - n, 2 * n - m, by simp only [generalizedBeatty, m]; ring, ?_, ?_, ?_,
+      ?_⟩ <;> push_cast <;> nlinarith
+  · refine ⟨2 * n - m - 1, m - n + 1, 2 * n - m, by simp only [generalizedBeatty, m]; ring, ?_, ?_,
+      ?_, ?_⟩ <;> push_cast <;> nlinarith
+
+/- `R₀₀₀.₀`, forward: `t ∈ (1 - φ, 2 - φ)` and `s ∈ [0, 1)` give a term of `V₀(4, 3, 0)`, at
+`n = 2a - b`. -/
+private theorem conv_zzzz_fwd {a b c : ℤ} (ha : 0 ≤ a) (ht1 : 1 - φ < a * φ - b)
+    (ht2 : a * φ - b < 2 - φ) (hs1 : 0 ≤ c * φ - b) (hs2 : c * φ - b < 1) :
+    a + b + c ∈ beattySet₀ 4 3 0 := by
+  have hφ := goldenRatio_bounds
+  have h3 := goldenRatio_sq'
+  have ha' : (0 : ℝ) ≤ a := by exact_mod_cast ha
+  have hca : c - a = 0 := int_eq_zero_of_bounds (by push_cast; nlinarith) (by push_cast; nlinarith)
+  have hc : (c : ℝ) = a := by exact_mod_cast (show c = a by omega)
+  rw [hc] at hs1 hs2
+  have hn : 0 ≤ 2 * a - b := by
+    have : (0 : ℝ) ≤ ((2 * a - b : ℤ) : ℝ) := by push_cast; nlinarith
+    exact_mod_cast this
+  have hfl : ⌊(((2 * a - b).toNat : ℕ) : ℝ) * φ⌋ = b - a := by
+    rw [Int.floor_eq_iff]
+    have : (((2 * a - b).toNat : ℕ) : ℝ) = ((2 * a - b : ℤ) : ℝ) := by
+      exact_mod_cast Int.toNat_of_nonneg hn
+    rw [this]
+    push_cast
+    constructor <;> nlinarith
+  refine ⟨(2 * a - b).toNat, ?_⟩
+  simp only [generalizedBeatty, hfl, Int.toNat_of_nonneg hn]
+  omega
+
+private theorem conv_zzzz_bwd (n : ℕ) :
+    let a : ℤ := ⌊(n : ℝ) * φ⌋ + n; let b : ℤ := 2 * ⌊(n : ℝ) * φ⌋ + n
+    let c : ℤ := ⌊(n : ℝ) * φ⌋ + n
+    a + b + c = generalizedBeatty 4 3 0 n ∧ 1 - φ < a * φ - b ∧ a * φ - b < 2 - φ ∧
+      0 ≤ c * φ - b ∧ c * φ - b < 1 := by
+  intro a b c
+  obtain ⟨h1, h2⟩ := floor_mul_spec n
+  have hφ := goldenRatio_bounds
+  have h3 := goldenRatio_sq'
+  refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_⟩ <;>
+    simp only [a, b, c] <;> push_cast <;> nlinarith
+
+/- `R₁₀₀`, forward: `t ∈ (2 - φ, 1)` gives a term of `V(3, 1, -1)`, at `n = b - a + 1`. -/
+private theorem conv_ozz_fwd {a b c : ℤ} (ha : 0 ≤ a) (ht1 : 2 - φ < a * φ - b)
+    (ht2 : a * φ - b < 1) (hs1 : 0 ≤ c * φ - b) (hs2 : c * φ - b < φ) :
+    a + b + c ∈ beattySet 3 1 (-1) := by
+  have hφ := goldenRatio_bounds
+  have h3 := goldenRatio_sq'
+  have ha' : (0 : ℝ) ≤ a := by exact_mod_cast ha
+  have hca : c - a = 0 := int_eq_zero_of_bounds (by push_cast; nlinarith) (by push_cast; nlinarith)
+  have hk1 : (a : ℝ) < ((b - a + 1 : ℤ) : ℝ) * φ := by push_cast; nlinarith
+  have hk2 : ((b - a + 1 : ℤ) : ℝ) * φ < a + 1 := by push_cast; nlinarith
+  have hk : 0 < b - a + 1 := by
+    by_contra hk
+    have : ((b - a + 1 : ℤ) : ℝ) ≤ 0 := by exact_mod_cast not_lt.mp hk
+    nlinarith
+  have hfl : ⌊(((b - a + 1).toNat : ℕ) : ℝ) * φ⌋ = a := by
+    rw [Int.floor_eq_iff]
+    have : (((b - a + 1).toNat : ℕ) : ℝ) = ((b - a + 1 : ℤ) : ℝ) := by
+      exact_mod_cast Int.toNat_of_nonneg hk.le
+    rw [this]
+    constructor <;> linarith
+  refine ⟨(b - a + 1).toNat, by omega, ?_⟩
+  simp only [generalizedBeatty, hfl, Int.toNat_of_nonneg hk.le]
+  omega
+
+private theorem conv_ozz_bwd {n : ℕ} (hn : 1 ≤ n) :
+    let a : ℤ := ⌊(n : ℝ) * φ⌋; let b : ℤ := ⌊(n : ℝ) * φ⌋ + n - 1; let c : ℤ := ⌊(n : ℝ) * φ⌋
+    a + b + c = generalizedBeatty 3 1 (-1) n ∧ 2 - φ < a * φ - b ∧ a * φ - b < 1 ∧
+      0 ≤ c * φ - b ∧ c * φ - b < 1 := by
+  intro a b c
+  obtain ⟨h1, h2⟩ := floor_mul_spec n
+  have h0 := floor_mul_lt hn
+  have hφ := goldenRatio_bounds
+  have h3 := goldenRatio_sq'
+  refine ⟨by simp only [generalizedBeatty, a, b, c]; ring, ?_, ?_, ?_, ?_⟩ <;>
+    simp only [a, b, c] <;> push_cast <;> nlinarith
+
+/- Two base phi expansions of the same number are equal. -/
+private theorem expansion_unique {N : ℕ} {S S' : Finset ℤ} (hS : IsBasePhiExpansion N S)
+    (hS' : IsBasePhiExpansion N S') : S = S' :=
+  (IsBasePhiExpansion.iff_eq_of_bergman_value hS'.1 hS'.2).mp hS
+
+/- A term of `V₀(1, 2, 0)` or of `V₀(4, 3, 0)` has an expansion with digit `0` at position `-1`,
+and a term of `V(3, 1, 1)` one with digit `1` there; so no number is a term of both. -/
+private theorem neg_one_not_mem_of_mem {x : ℤ} {N : ℕ} (hx : x = N)
+    (h : x ∈ beattySet₀ 1 2 0 ∨ x ∈ beattySet₀ 4 3 0) :
+    ∃ S, IsBasePhiExpansion N S ∧ (-1 : ℤ) ∉ S := by
+  have hφ := goldenRatio_bounds
+  rcases h with ⟨n, hn⟩ | ⟨n, hn⟩
+  · obtain ⟨e, t1, t2, s1, s2⟩ := conv_zzz_bwd n
+    obtain ⟨S, hS, -, -, -, -, -, -, dm, -⟩ := window_of_triple (N := N)
+      (by rw [← hx, ← hn, ← e]) (by linarith) (by linarith) s1 (by linarith)
+      (fun h => by linarith)
+    exact ⟨S, hS, fun h => by linarith [dm h]⟩
+  · obtain ⟨e, t1, t2, s1, s2⟩ := conv_zzzz_bwd n
+    obtain ⟨S, hS, -, -, -, -, -, -, dm, -⟩ := window_of_triple (N := N)
+      (by rw [← hx, ← hn, ← e]) (by linarith) (by linarith) s1 (by linarith)
+      (fun h => by linarith)
+    exact ⟨S, hS, fun h => by linarith [dm h]⟩
+
+private theorem neg_one_mem_of_mem {x : ℤ} {N : ℕ} (hx : x = N) (h : x ∈ beattySet 3 1 1) :
+    ∃ S, IsBasePhiExpansion N S ∧ (-1 : ℤ) ∈ S := by
+  have hφ := goldenRatio_bounds
+  obtain ⟨n, hn1, hn⟩ := h
+  obtain ⟨e, t1, t2, s1, s2, -⟩ := conv_zzo_bwd hn1
+  obtain ⟨S, hS, -, -, -, -, -, -, -, dm'⟩ := window_of_triple (N := N)
+    (by rw [← hx, hn, ← e]) (by linarith) (by linarith) (by linarith) s2 (fun h => by linarith)
+  exact ⟨S, hS, by by_contra h; linarith [dm' h]⟩
+
+private theorem disjoint_beattySet_three_one_one {x : ℤ}
+    (h0 : x ∈ beattySet₀ 1 2 0 ∨ x ∈ beattySet₀ 4 3 0) (h1 : x ∈ beattySet 3 1 1) : False := by
+  have hx : 0 ≤ x := by
+    obtain ⟨n, -, rfl⟩ := h1
+    have : (0 : ℤ) ≤ ⌊(n : ℝ) * φ⌋ := Int.floor_nonneg.mpr (by positivity)
+    simp only [generalizedBeatty]
+    omega
+  obtain ⟨S, hS, hm⟩ := neg_one_not_mem_of_mem (Int.toNat_of_nonneg hx).symm h0
+  obtain ⟨S', hS', hm'⟩ := neg_one_mem_of_mem (Int.toNat_of_nonneg hx).symm h1
+  exact hm (expansion_unique hS hS' ▸ hm')
+
+set_option linter.unusedVariables false in
+/-- **End blocks of length at most three ending in $0$.** Let $\varphi$ be the golden ratio.
+For integers $p, q, r$ let $V(p, q, r) = \{p \lfloor n\varphi \rfloor + qn + r : n \ge 1\}$ and
+$V_0(p, q, r) = \{p \lfloor n\varphi \rfloor + qn + r : n \ge 0\}$. For a word $w$ of length $\ell$
+let $R_w$ be the set of natural numbers having a base phi expansion whose digits
+$d_{\ell-1} \cdots d_0$ at positions $\ell - 1, \dots, 0$ spell $w$. Then for every natural number
+$N \ge 1$: $N \in R_0$ if and only if $N \in V(-1, 3, 0)$; $N \in R_{00}$ if and only if
+$N \in V_0(1, 2, 0) \cup V(3, 1, 1)$; $N \in R_{10}$ if and only if $N \in V(1, 2, -1)$;
+$N \in R_{010}$ if and only if $N \in V(1, 2, -1)$; $N \in R_{000}$ if and only if
+$N \in V_0(4, 3, 0) \cup V(3, 1, 1)$; and $N \in R_{100}$ if and only if $N \in V(3, 1, -1)$.
+Moreover $V_0(1, 2, 0)$ and $V_0(4, 3, 0)$ are each disjoint from $V(3, 1, 1)$.
+
+Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
+(2024), Article A24, Proposition 2 (`integers-2024-A24-prop-2`). -/
+@[nolint unusedArguments]
+public theorem basePhi_short_end_blocks_zero (N : ℕ) (hN : 1 ≤ N) :
+    (N ∈ basePhiOccurrences 0 [0] ↔ (N : ℤ) ∈ beattySet (-1) 3 0) ∧
+    (N ∈ basePhiOccurrences 1 [0, 0] ↔ (N : ℤ) ∈ beattySet₀ 1 2 0 ∪ beattySet 3 1 1) ∧
+    (N ∈ basePhiOccurrences 1 [1, 0] ↔ (N : ℤ) ∈ beattySet 1 2 (-1)) ∧
+    (N ∈ basePhiOccurrences 2 [0, 1, 0] ↔ (N : ℤ) ∈ beattySet 1 2 (-1)) ∧
+    (N ∈ basePhiOccurrences 2 [0, 0, 0] ↔ (N : ℤ) ∈ beattySet₀ 4 3 0 ∪ beattySet 3 1 1) ∧
+    (N ∈ basePhiOccurrences 2 [1, 0, 0] ↔ (N : ℤ) ∈ beattySet 3 1 (-1)) ∧
+    Disjoint (beattySet₀ 1 2 0) (beattySet 3 1 1) ∧ Disjoint (beattySet₀ 4 3 0) (beattySet 3 1 1)
+    := by
+  obtain ⟨-, T10, T000, T001⟩ := basePhi_short_end_blocks N hN
+  have hφ := goldenRatio_bounds
+  have hN' : (1 : ℤ) ≤ N := by exact_mod_cast hN
+  refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩, T10, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ⟨?_, ?_⟩,
+    Set.disjoint_left.mpr fun x h0 h1 => disjoint_beattySet_three_one_one (Or.inl h0) h1,
+    Set.disjoint_left.mpr fun x h0 h1 => disjoint_beattySet_three_one_one (Or.inr h0) h1⟩
+  · rintro ⟨S, hS, hblk⟩
+    obtain ⟨a, b, c, ha, hb, hsum, ht1, -, hs1, hs2, -, d0', -⟩ := window hS
+    have h0 : (0 : ℤ) ∉ S := by simpa [HasDigitBlock] using hblk
+    rw [hsum] at hN' ⊢
+    exact conv_zero_fwd ha hb hN' ht1 (d0' h0) hs1 hs2
+  · rintro ⟨n, hn1, hn⟩
+    obtain ⟨a, b, c, e, t1, t2, s1, s2⟩ := conv_zero_bwd hn1
+    obtain ⟨S, hS, d0, -⟩ := window_of_triple (N := N) (by rw [hn, ← e]) t1 (by linarith) s1 s2
+      (fun h => by linarith)
+    refine ⟨S, hS, ?_⟩
+    have h0 : (0 : ℤ) ∉ S := fun h => by linarith [d0 h]
+    simpa [HasDigitBlock] using h0
+  · rintro ⟨S, hS, hblk⟩
+    have h : (1 : ℤ) ∉ S ∧ (0 : ℤ) ∉ S := by simpa [HasDigitBlock] using hblk
+    by_cases hm : (-1 : ℤ) ∈ S
+    · exact Or.inr (T001.mp ⟨S, hS, by simpa [HasDigitBlock] using ⟨h.1, h.2, hm⟩⟩)
+    · exact Or.inl (T000.mp ⟨S, hS, by simpa [HasDigitBlock] using ⟨h.1, h.2, hm⟩⟩)
+  · rintro (h | h)
+    · obtain ⟨S, hS, hblk⟩ := T000.mpr h
+      have h' : (1 : ℤ) ∉ S ∧ (0 : ℤ) ∉ S ∧ (-1 : ℤ) ∉ S := by simpa [HasDigitBlock] using hblk
+      exact ⟨S, hS, by simpa [HasDigitBlock] using ⟨h'.1, h'.2.1⟩⟩
+    · obtain ⟨S, hS, hblk⟩ := T001.mpr h
+      have h' : (1 : ℤ) ∉ S ∧ (0 : ℤ) ∉ S ∧ (-1 : ℤ) ∈ S := by simpa [HasDigitBlock] using hblk
+      exact ⟨S, hS, by simpa [HasDigitBlock] using ⟨h'.1, h'.2.1⟩⟩
+  · rintro ⟨S, hS, hblk⟩
+    have h : (2 : ℤ) ∉ S ∧ (1 : ℤ) ∈ S ∧ (0 : ℤ) ∉ S := by simpa [HasDigitBlock] using hblk
+    exact T10.mp ⟨S, hS, by simpa [HasDigitBlock] using ⟨h.2.1, h.2.2⟩⟩
+  · intro hx
+    obtain ⟨S, hS, hblk⟩ := T10.mpr hx
+    have h : (1 : ℤ) ∈ S ∧ (0 : ℤ) ∉ S := by simpa [HasDigitBlock] using hblk
+    have h2 : (2 : ℤ) ∉ S := fun h2 => hS.1 1 h.1 (by simpa using h2)
+    exact ⟨S, hS, by simpa [HasDigitBlock] using ⟨h2, h.1, h.2⟩⟩
+  · rintro ⟨S, hS, hblk⟩
+    have h : (2 : ℤ) ∉ S ∧ (1 : ℤ) ∉ S ∧ (0 : ℤ) ∉ S := by simpa [HasDigitBlock] using hblk
+    by_cases hm : (-1 : ℤ) ∈ S
+    · exact Or.inr (T001.mp ⟨S, hS, by simpa [HasDigitBlock] using ⟨h.2.1, h.2.2, hm⟩⟩)
+    · obtain ⟨a, b, c, ha, -, hsum, -, -, hs1, -, -, -, -, d1', -, d2', -, dm'⟩ := window hS
+      left
+      rw [hsum]
+      exact conv_zzzz_fwd ha (d1' h.2.2 h.2.1) (d2' h.2.2 h.2.1 h.1) hs1 (dm' hm)
+  · rintro (⟨n, hn⟩ | ⟨n, hn1, hn⟩)
+    · obtain ⟨e, t1, t2, s1, s2⟩ := conv_zzzz_bwd n
+      obtain ⟨S, hS, d0, -, d1, -, d2, -⟩ := window_of_triple (N := N) (by rw [← hn, ← e])
+        (by linarith) (by linarith) s1 (by linarith) (fun h => by linarith)
+      refine ⟨S, hS, ?_⟩
+      have h0 : (0 : ℤ) ∉ S := fun h => by linarith [d0 h]
+      have h1 : (1 : ℤ) ∉ S := fun h => by linarith [d1 h0 h]
+      have h2 : (2 : ℤ) ∉ S := fun h => by linarith [d2 h0 h1 h]
+      simpa [HasDigitBlock] using ⟨h2, h1, h0⟩
+    · obtain ⟨e, t1, t2, s1, s2, t3⟩ := conv_zzo_bwd hn1
+      obtain ⟨S, hS, d0, -, d1, -, d2, -⟩ := window_of_triple (N := N) (by rw [hn, ← e])
+        (by linarith) (by linarith) (by linarith) s2 (fun h => by linarith)
+      refine ⟨S, hS, ?_⟩
+      have h0 : (0 : ℤ) ∉ S := fun h => by linarith [d0 h]
+      have h1 : (1 : ℤ) ∉ S := fun h => by linarith [d1 h0 h]
+      have h2 : (2 : ℤ) ∉ S := fun h => by linarith [d2 h0 h1 h]
+      simpa [HasDigitBlock] using ⟨h2, h1, h0⟩
+  · rintro ⟨S, hS, hblk⟩
+    have h : (2 : ℤ) ∈ S ∧ (1 : ℤ) ∉ S ∧ (0 : ℤ) ∉ S := by simpa [HasDigitBlock] using hblk
+    obtain ⟨a, b, c, ha, -, hsum, -, -, hs1, hs2, -, d0', -, -, d2, -⟩ := window hS
+    rw [hsum]
+    exact conv_ozz_fwd ha (d2 h.2.2 h.2.1 h.1) (d0' h.2.2) hs1 hs2
+  · rintro ⟨n, hn1, hn⟩
+    obtain ⟨e, t1, t2, s1, s2⟩ := conv_ozz_bwd hn1
+    obtain ⟨S, hS, d0, -, d1, -, -, d2', -⟩ := window_of_triple (N := N) (by rw [hn, ← e])
+      (by linarith) (by linarith) s1 (by linarith) (fun h => by linarith)
+    refine ⟨S, hS, ?_⟩
+    have h0 : (0 : ℤ) ∉ S := fun h => by linarith [d0 h]
+    have h1 : (1 : ℤ) ∉ S := fun h => by linarith [d1 h0 h]
+    have h2 : (2 : ℤ) ∈ S := by
+      by_contra h
+      linarith [d2' h0 h1 h]
+    simpa [HasDigitBlock] using ⟨h2, h1, h0⟩
 
 end
 
