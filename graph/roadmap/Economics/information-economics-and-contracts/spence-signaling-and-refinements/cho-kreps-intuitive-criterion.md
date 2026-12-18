@@ -1,6 +1,6 @@
 # Cho–Kreps Intuitive Criterion for signaling games
 
-The Cho–Kreps Intuitive Criterion refines perfect Bayesian equilibrium in the two-type Spence signaling game by requiring off-path beliefs to assign zero probability to any worker type for whom a deviating education level is strictly dominated by its equilibrium payoff.
+The Cho–Kreps Intuitive Criterion refines perfect Bayesian equilibrium in the two-type Spence signaling game by rejecting an equilibrium whenever some off-path signal leaves at least one non-equilibrium-dominated type and some surviving type strictly gains under every competitive wage supported on the surviving types.
 
 Let $(e^*, w^*, \mu)$ be a [perfect Bayesian equilibrium](perfect-bayesian-equilibrium-of-signaling-game.md) of a two-type [Spence job-market signaling game](spence-job-market-signaling-game.md) with type space $\Theta = \{\theta_L, \theta_H\}$ and equilibrium payoffs $u^*(\theta) = w^*(e^*(\theta)) - c(e^*(\theta), \theta)$ for $\theta \in \Theta$. Because competitive wages induced by any belief $\nu \in \Delta(\Theta)$ lie in $[\theta_L, \theta_H]$ with upper bound $\theta_H$, for any off-path education signal $e' \notin \{e^*(\theta_L), e^*(\theta_H)\}$ define the set of **equilibrium-dominated** types:
 

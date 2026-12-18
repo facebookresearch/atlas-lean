@@ -1,6 +1,6 @@
 # Non-existence of pooling equilibrium in Rothschild–Stiglitz insurance
 
-In the Rothschild–Stiglitz competitive insurance economy, no competitive equilibrium can pool low-risk and high-risk buyers on the same contract, because single-crossing guarantees a profitable cream-skimming deviation attracting only low-risk buyers.
+In the Rothschild–Stiglitz competitive insurance economy, no competitive equilibrium can pool low-risk and high-risk buyers on the same contract: zero insurance is broken by small profitable-entry coverage, and any nonzero break-even pooling contract is broken by a single-crossing cream-skimming contract attracting only low-risk buyers.
 
 Let $(W, d, u, p_L, p_H, \lambda)$ be a [Rothschild–Stiglitz insurance economy](rothschild-stiglitz-insurance-economy.md) with $0 < p_L < p_H < 1$ and $\lambda \in (0, 1)$.
 
