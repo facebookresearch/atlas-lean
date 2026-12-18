@@ -7,18 +7,18 @@ collects the remaining clauses.
 
 ## Expansion
 
-A sound expansion has separate pages for:
-
-1. the definition of a Zeno execution for the selected hybrid-automaton model;
-2. a finite-horizon jump-count bound under a dwell-time hypothesis $\tau_D > 0$, with the counting
-   convention fixed: if every two consecutive jumps are separated by at least $\tau_D$, then for every
-   $T \ge 0$ the number of jumps in $[0,T]$ is at most $\lfloor T/\tau_D \rfloor + 1$ when a jump at time $0$ is counted;
-3. the statement form for safety theorems over a horizon $[0,T]$: they quantify over executions with
-   finitely many jumps on $[0,T]$, or assume a dwell-time hypothesis.
+1. Give the finite-horizon jump-count bound: if consecutive jumps are separated by at least $\tau_D>0$, then for every real $T\ge 0$ there are at most $\lfloor T/\tau_D\rfloor+1$ jumps in $[0,T]$, counting a jump at time $0$ if present.
+2. State the quantification for safety over $[0,T]$: quantify over executions with finitely many jumps in that interval, or impose a positive dwell-time hypothesis ensuring that finiteness.
 
 ## Depends on
 
+
 - [Hybrid automata and their executions](hybrid-automata-and-their-executions.md)
+- [Zeno execution](executions-with-half-open-domains/zeno-execution.md)
+
+## Proof depends on
+
+- [A dwell-time bound rules out Zeno executions](executions-with-half-open-domains/a-dwell-time-bound-rules-out-zeno-executions.md)
 
 ## Sources
 
