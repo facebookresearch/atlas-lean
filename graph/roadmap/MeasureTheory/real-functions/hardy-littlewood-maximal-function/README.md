@@ -5,3 +5,4 @@
 - [Open superlevel sets of centered maximal averages](open-superlevel-sets-of-centered-maximal-averages.md)
 - [A boundary gap for centered maximal averages of a ball indicator](boundary-gap-for-maximal-averages-of-a-ball-indicator.md)
 - [Centered maximal averages for Radon measures](centered-maximal-averages-for-radon-measures/README.md)
+- [Centered maximal averages of radial powers](centered-maximal-averages-of-radial-powers/README.md)
