@@ -41,3 +41,15 @@ Single-individual haplotyping phases the heterozygous sites of one diploid genom
 - [Weight of a matching of $B^\varepsilon$](matching-weight.md)
 - [Components of a contracted matching](contracted-components.md)
 - [Diploid paths and the size of the diploid path graph](diploid-path-graph-spec.md)
+
+## Max-sum haplotyping
+
+- [Separator](separator.md)
+- [Mem separator iff](mem-separator-iff.md)
+- [Observation scope at site](observation-scope-at-site.md)
+- [Prefix Score](prefix-score.md)
+- [Anchored Message](anchored-message.md)
+- [Is Greatest prefix Score](is-greatest-prefix-score.md)
+- [Likelihood values at anchor](likelihood-values-at-anchor.md)
+- [Anchored Message root](anchored-message-root.md)
+- [Eq root iff is MEC](eq-root-iff-is-mec.md)
