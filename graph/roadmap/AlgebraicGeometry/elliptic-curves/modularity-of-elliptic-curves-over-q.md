@@ -24,21 +24,21 @@ are integers.
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- newforms and Atkin–Lehner theory, and the Eichler–Shimura construction of $E_f$ (Darmon, §§2.3 and 2.5);
-- the $\ell$-adic representations attached to $E$ and to $f$;
-- the modularity lifting theorems of Wiles and Taylor–Wiles for semistable curves, proved with Taylor–Wiles patching,
-  and their extensions by Diamond, Conrad–Diamond–Taylor and Breuil–Conrad–Diamond–Taylor, which give $f$ with
-  $L(E, s) = L(f, s)$ (Darmon, Remark 2.13 and the paragraph after Remark 2.14);
-- Faltings' isogeny theorem, which turns the equality of $L$-functions into the isogeny $E \to E_f$.
+- The definitions of the old and new subspaces and normalized newforms are linked. The remaining Atkin–Lehner steps are multiplicity one and the decomposition of the new subspace into one-dimensional Hecke eigenspaces (Darmon, §2.3, Lemma 2.7, Theorem 2.8, and Corollary 2.9).
+- The existing Shimura link gives the abelian-variety construction that yields $E_f$ in dimension one. The Eichler–Shimura proof of $L(E_f,s)=L(f,s)$ remains, including the good-prime congruence relation, the level–conductor identification, and the Euler factors at primes dividing the level (Darmon, §2.5, Theorem 2.10 and its proof).
+- The existing eigenform representation link gives the $f$-side $\ell$-adic representations. The construction of the $\ell$-adic representation of $E$ and its relation to the local Euler factors of $E$ remain (Darmon, §2.6, after Remark 2.14).
+- The Taylor–Wiles patching datum is linked, but the modularity-lifting theorems and their use in obtaining $L(E,s)=L(f,s)$ at the conductor level remain: Wiles and Taylor–Wiles for semistable curves, followed by the extensions of Diamond, Conrad–Diamond–Taylor, and Breuil–Conrad–Diamond–Taylor for the general case (Darmon, §2.6, Remark 2.13 and the paragraph after Remark 2.14).
+- The application of Faltings’ isogeny theorem to pass from $L(E,s)=L(E_f,s)$ to an isogeny $E\to E_f$ over $\mathbb Q$ remains (Darmon, §2.6, after Remark 2.14).
 
 ## Depends on
+
 
 - [Isogeny of abelian schemes](../abelian-varieties/gaudron-r-mond-isogeny-estimate/is-isogeny.md), for the isogeny over $\mathbb{Q}$ from $E$ to $E_f$
 - [Shimura's abelian variety attached to a weight-two eigenform](../../NumberTheory/modular-forms-q-series/modular-forms/shimura-abelian-variety-of-an-eigenform.md), for $E_f$
 - [Hecke TLin](../../NumberTheory/not-yet-classified/hecke-operator/hecke-tlin-2.md), for the Hecke operators $T_p$, $p \nmid N$, on cusp forms of weight $2$ for $\Gamma_0(N)$, of which $f$ is an eigenvector
 - [Hecke ULin](../../NumberTheory/not-yet-classified/hecke-operator/hecke-ulin-2.md), for the Hecke operators $U_p$, $p \mid N$, on the same space, of which $f$ is an eigenvector
+- [The new subspace of weight-two cusp forms](weight-two-new-subspace.md)
+- [Normalized newforms of weight two](weight-two-normalized-newform.md)
 
 ## Proof depends on
 
