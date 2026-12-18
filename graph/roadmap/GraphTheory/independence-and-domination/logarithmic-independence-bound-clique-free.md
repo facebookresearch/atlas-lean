@@ -22,7 +22,7 @@ Keep the vertices of degree at most $2d$ in the original graph. At least $n/2$ r
 
 ## Sources
 
-- [Comparator statement: `OAI.CliqueFreeLog.logarithmic_independence_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CliqueFreeLog.lean#L11-L18)
+- [Claimed statement: `OAI.CliqueFreeLog.logarithmic_independence_bound`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CliqueFreeLog.lean#L11-L18)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/184.md)
 - [*A logarithmic independence bound for clique-free graphs*, Theorem 1.1](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-Logarithmic-Independence-Bound-for-Clique-Free-Graphs-September-25-2026/build/sections/introduction.tex#L14-L21), and [Proposition 6.1 and the degree truncation](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/A-Logarithmic-Independence-Bound-for-Clique-Free-Graphs-September-25-2026/build/sections/closure.tex#L13-L27).
 - [Optimizer triangle-mass estimate](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/CliqueFree/IndependentSet.lean#L20-L26); [maximum-degree estimate](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/CliqueFree/MaxDegree.lean#L69-L85); [average-degree reduction](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/CliqueFree/Main.lean#L22-L82).
