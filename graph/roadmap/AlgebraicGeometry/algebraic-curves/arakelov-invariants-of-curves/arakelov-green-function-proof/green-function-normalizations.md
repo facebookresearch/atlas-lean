@@ -1,7 +1,7 @@
 # Two normalizations of the Arakelov–Green function
 
 Let $X$ be a compact connected Riemann surface of positive genus with Arakelov $(1,1)$-form
-$\mu$, let $G$ be the function of [Arakelov's theorem](arakelov-s-theorem.md), and let
+$\mu$, let $G$ be the function of [Arakelov's theorem](normalized-arakelov-green-function.md), and let
 $\mathrm{gr}_\mu \colon (X \times X) \setminus \Delta \to \mathbb{R}$ be the Green function for
 $\mu$ in Bruin's sense: smooth, with a logarithmic singularity along the diagonal, and such that
 for fixed $w$, in the sense of distributions, $\frac{1}{2\pi} \, d * d \, \mathrm{gr}_\mu(z, w) =
@@ -20,11 +20,11 @@ $\exp(\mathrm{gr}_\mu)$, gives the equality.
 
 ## Depends on
 
-- [Arakelov's theorem on the Green function](arakelov-s-theorem.md)
+- [Arakelov's theorem on the Green function](normalized-arakelov-green-function.md)
 
 ## Proof depends on
 
-- [Arakelov's theorem on the Green function](arakelov-s-theorem.md), for the uniqueness
+- [Arakelov's theorem on the Green function](normalized-arakelov-green-function.md), for the uniqueness
 
 ## Sources
 
