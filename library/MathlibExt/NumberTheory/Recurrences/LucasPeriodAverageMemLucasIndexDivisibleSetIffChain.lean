@@ -140,10 +140,11 @@ private theorem lift (params : LucasSequenceParams) {ℓ s r : ℕ} (hs : 1 ≤ 
     intro i j
     rw [Matrix.sub_apply, Matrix.smul_apply, lucasCompanion_pow, smul_eq_mul, Matrix.one_apply]
     push_cast
-    fin_cases i <;> fin_cases j <;> simp
-    all_goals first
-      | exact h'
-      | exact h'.mul_left _
+    fin_cases i <;> fin_cases j
+    · simp
+    · simpa using h'.mul_left params.q
+    · simpa using h'
+    · simpa using h'.mul_left params.p
   have h10 := pow_sub_smul_one_dvd hs _ _ hAY 1 0
   rw [← pow_mul, lucasCompanion_pow, smul_pow, one_pow, Matrix.sub_apply, Matrix.smul_apply,
     Matrix.one_apply_ne (by decide), smul_zero, sub_zero] at h10
