@@ -24,6 +24,8 @@ Its union bound runs over $N k^2$ events, whereas the model has $N^2 k^2$ transi
 ## Depends on
 
 - [Fixed-sum stochastic game](fixed-sum-stochastic-game.md)
+- [Finite-horizon maximin policies in stochastic games](finite-horizon-maximin-policies.md)
+- [Induced game of unknown entries](induced-game-of-unknown-entries.md)
 
 ## Proof depends on
 
@@ -33,13 +35,6 @@ None.
 
 *How it behaves.* The optimistic payoff of the fictitious state makes unvisited entries attractive, so an optimal policy of the model either earns near-optimal reward on the known part of the game or reaches an unknown entry with noticeable probability; this is the implicit explore or exploit property. The model has $N k^2$ entries, each learned after $K_1$ visits, which bounds the number of exploration phases. An unknown $T$ is handled by running the algorithm with $T = 1, 2, \dots$ in turn; the computation then eventually becomes exponential in the true mixing time, as it does for E3. Analyses of discounted MDPs use the same algorithm with a fixed visit threshold $m$, an admissible optimistic initial value instead of $R_{\max}$, and empirical rewards.
 
-*What an expansion contains.* The step "compute an optimal $T$-step policy" presupposes that a finite-horizon fixed-sum stochastic game has a $T$-step maximin value from each state and an agent policy attaining it. A sound expansion adds:
-
-1. a page stating that for a fixed-sum stochastic game with finitely many states and actions and every $T \ge 1$, backward induction over the $T$ stages, solving at each stage and state the matrix game of stage payoffs plus continuation values, yields an agent policy (history-dependent through the time step, mixed at each stage) maximizing $\min_\rho U_M(s, \pi, \rho, T)$ from every state $s$; its stage step is [von Neumann's minimax theorem](../../../../algebraic-and-numerical-algorithms/linear-programs-as-symmetric-zero-sum-games/minimax-theorem-over-ordered-fields.md);
-2. a page for the induced game $M_L$ of a set $L$ of unknown entries, defined above, so that the algorithm and the [Implicit Explore or Exploit Lemma](implicit-explore-or-exploit-lemma.md) share it.
-
-With these pages listed under the dependency sections, the algorithm page no longer needs to be held.
-
 ## Sources
 
-- R. I. Brafman and M. Tennenholtz, "R-max – A General Polynomial Time Algorithm for Near-Optimal Reinforcement Learning", *Journal of Machine Learning Research* 3 (2002), 213–231, [www.jmlr.org](https://www.jmlr.org/papers/volume3/brafman02a/brafman02a.pdf): Section 2.2 (the agent's observations and knowledge of $R_{\max}$, p. 217), Section 3 (algorithm, p. 219), Definition 5 (induced game, p. 222) and the discussion of unknown mixing times (p. 227).
+- R. I. Brafman and M. Tennenholtz, "R-max – A General Polynomial Time Algorithm for Near-Optimal Reinforcement Learning", *Journal of Machine Learning Research* 3 (2002), 213–231, [www.jmlr.org](https://www.jmlr.org/papers/volume3/brafman02a/brafman02a.pdf): Section 2.2 (the agent's observations and knowledge of $R_{\max}$, p. 217), Section 3 (algorithm, p. 219), Definition 5 and the policy for the induced game (pp. 222–223), the visit threshold (pp. 225–226) and the discussion of unknown mixing times (p. 227).

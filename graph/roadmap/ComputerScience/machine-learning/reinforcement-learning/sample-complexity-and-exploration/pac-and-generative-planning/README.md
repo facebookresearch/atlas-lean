@@ -11,6 +11,8 @@ Sample-efficient exploration in unknown MDPs (explicit and implicit explore-or-e
 - [Explicit Explore or Exploit algorithm](explicit-explore-or-exploit-algorithm.md)
 - [E3 attains near-optimal return in polynomial time](e3-polynomial-time-near-optimality.md)
 - [Fixed-sum stochastic game](fixed-sum-stochastic-game.md)
+- [Finite-horizon maximin policies in stochastic games](finite-horizon-maximin-policies.md)
+- [Induced game of unknown entries](induced-game-of-unknown-entries.md)
 - [R-max algorithm](r-max-algorithm.md)
 - [Simulation lemma for T-step average returns](simulation-lemma-for-t-step-average-returns.md)
 - [Implicit Explore or Exploit Lemma](implicit-explore-or-exploit-lemma.md)
