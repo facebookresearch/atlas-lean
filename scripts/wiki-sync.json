@@ -122917,6 +122917,8 @@
 "MathlibExt.GameTheory.IsSymmetricZeroSumSolution": "3d37056ee6fe3d77",
 "MathlibExt.GameTheory.IsSymmetricZeroSumSolution.isSaddlePointOn": "d7f55fb525604317",
 "MathlibExt.GameTheory.IsUnilateralStep": "2306ef4c36553342",
+"MathlibExt.GameTheory.JobAdjustmentBand.consistent": "bbbe249a70b1a83b",
+"MathlibExt.GameTheory.JobAdjustmentBand.thresholds": "567e084c03c62219",
 "MathlibExt.GameTheory.LMSR.cost_sub_eq_of_logScoreClaim": "e25874a0ef5576ba",
 "MathlibExt.GameTheory.LMSR.deriv_update_lmsrCost": "291d6e67570a9663",
 "MathlibExt.GameTheory.LMSR.expectedTradeProfit_lt": "b3da0d3cad7ec92b",
