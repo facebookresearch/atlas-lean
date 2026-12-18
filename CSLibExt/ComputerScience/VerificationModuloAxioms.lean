@@ -228,8 +228,9 @@ just before the assume.
 
 Source: introduced here, for the verification of coherent programs modulo axioms of
 [U. Mathur, P. Madhusudan and M. Viswanathan, *What's Decidable About Program Verification Modulo
-Axioms?* (§3.4, Definition 1, p. 9, and §4.2, Definitions 2 and 3, pp. 11–12)][mathur2019modulo],
-which is studied there for a fixed finite set of variables (§3.1, p. 6). -/
+Axioms?* (§§3.3–3.4, Definition 1, pp. 8–9, and §4.2, Definitions 2 and 3,
+pp. 11–12)][mathur2019modulo], which is studied there for a fixed finite set of variables (§3.1,
+p. 6). -/
 def coherentVerificationModulo {V : Type v} (S : Signature.{u, v} V) (R : Nat → Type u)
     (A : (relationalLanguage S R).Theory) :
     { verifies : {s : RelationalProgram S R // ProgramCoherentModulo.{u, v, w} S R A s} →
