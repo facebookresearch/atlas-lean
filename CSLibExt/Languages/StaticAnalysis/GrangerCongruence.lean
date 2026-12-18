@@ -24,6 +24,8 @@ This makes equality extensional rather than equality of a chosen pair of paramet
 
 * [A. Miné, *Tutorial on Static Inference of Numeric Invariants by Abstract Interpretation*
   (2017, author's PDF, §4.8, pp. 93–94)][mine2017tutorial].
+* Miné attributes the domain to [P. Granger, *Static analysis of arithmetical congruences*
+  (Int. J. Comput. Math. 30, 1989, §§2–3)][granger1989congruences] (not read; unverified).
 -/
 
 @[expose] public section
@@ -64,7 +66,7 @@ lemma eq_residue_of_mem {s : AffineSubspace ℤ ℤ} (hb : b ∈ s) : ∃ a, s =
 /-- `aℤ + b` is contained in `mℤ + r` exactly when `m` divides both `a` and `b - r`.
 
 Source: [A. Miné, *Tutorial on Static Inference of Numeric Invariants by Abstract Interpretation*
-(2017, author's PDF, §4.8, p. 93)][mine2017tutorial]. -/
+(2017, author's PDF, §4.8, pp. 93–94)][mine2017tutorial]. -/
 lemma residue_le_iff : residue a b ≤ residue m r ↔ m ∣ a ∧ (m : ℤ) ∣ b - r := by
   constructor
   · intro h
@@ -165,7 +167,9 @@ the empty set to bottom; for any `b ∈ S` it returns the class of `b` modulo th
 absolute pairwise differences in `S`, characterized by its divisors even for infinite sets.
 
 Source: [A. Miné, *Tutorial on Static Inference of Numeric Invariants by Abstract Interpretation*
-(2017, author's PDF, §4.8, (4.15) and pp. 93–94)][mine2017tutorial], crediting Granger.
+(2017, author's PDF, §4.8, (4.15) and pp. 93–94)][mine2017tutorial]. Miné attributes the
+domain to [P. Granger, *Static analysis of arithmetical congruences*
+(Int. J. Comput. Math. 30, 1989, §§2–3)][granger1989congruences] (not read; unverified).
 The insertion after identifying equal carriers and the pairwise gcd formula are derived here. -/
 noncomputable def grangerCongruenceDomain :
     { α : Set ℤ →o AffineSubspace ℤ ℤ //
