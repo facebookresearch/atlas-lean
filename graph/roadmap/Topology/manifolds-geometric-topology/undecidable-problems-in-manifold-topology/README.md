@@ -14,3 +14,7 @@ Homeomorphism and recognition problems for triangulated manifolds, immersibility
 - [Isomorphism problems for simply connected Liouville domains and contact manifolds are algorithmically unsolvable](liouville-and-contact-isomorphism-undecidable.md)
 - [Triangulations of an unrecognizable manifold are not connected within a computable number of moves](no-computably-ergodic-moves-for-triangulations.md)
 - [The number of triangulations of an algorithmically unrecognizable 4-manifold is not computable](number-of-triangulations-is-not-computable.md)
+- [Skeleton of a finite simplicial complex](simplicial-complex-skeleton.md)
+- [Piecewise-linear embedding into Euclidean space](pl-embedding-in-euclidean-space.md)
+- [Paths avoiding a top simplex can be rerouted through the skeleton](skeleton-minus-simplex-boundary-connected.md)
+- [The codimension-one skeleton of a PL sphere embeds in Euclidean space](pl-sphere-skeleton-embeds.md)
