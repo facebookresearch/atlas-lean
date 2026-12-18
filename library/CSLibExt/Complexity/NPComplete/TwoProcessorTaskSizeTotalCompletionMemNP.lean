@@ -101,7 +101,7 @@ private theorem fits_of_startTimes {tasks : List (ℕ × ℕ)} {s : Fin tasks.le
     omega
 
 /-- At most two tasks have total size at most `2` when they have size at most `2`, are numbered
-`a` or `b` counting from `1`, and have size `1` unless `a = b`. -/
+`a` or `b` counting from `1`, and have size less than `2` unless `a = b`. -/
 private theorem sum_le_two_of_covered {n : ℕ} (z : Fin n → ℕ) (R : Finset (Fin n)) (a b : ℕ)
     (hz : ∀ k ∈ R, z k ≤ 2) (hR : ∀ k ∈ R, (k.1 + 1 = a ∨ k.1 + 1 = b) ∧ (a = b ∨ z k < 2)) :
     ∑ k ∈ R, z k ≤ 2 := by
@@ -178,8 +178,10 @@ private def chainOk (K : ℕ) : ℕ → ℕ → Certificate → Bool
   | k, q, e :: es => (decide (k + 1 = e.1) && decide (q + e.2.2.1 = e.2.2.2.1)) &&
       chainOk K e.1 e.2.2.2.1 es
 
-/-- A task `(p, z)` with entry `f` that runs at the start time of the entry `e` has the number `a`
-or `b` of `e`, and size `1` unless `a = b`. -/
+/-- The check that the entry `e` covers a task `(p, z)` with entry `f`: if the start time of `e`
+lies in the interval `[s, c)` that `f` records, from its start time `s` to its completion time `c`,
+then the number of `f` is one of the two numbers `a`, `b` of `e`, and `z < 2` unless `a = b`. Size
+exactly `1` follows only together with the lower bound `1 ≤ z` that `sizeOk` checks. -/
 private def coveredOk (e : Entry) (t : ℕ × ℕ) (f : Entry) : Bool :=
   !(!decide (e.2.1 < f.2.1) && decide (e.2.1 < f.2.2.1)) ||
     ((decide (f.1 = e.2.2.2.2.1) || decide (f.1 = e.2.2.2.2.2)) &&
