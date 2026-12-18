@@ -7,3 +7,4 @@ These pages cover the fourth-order spatial eigenproblem for a beam hinged at bot
 - [Spatial eigenvalues and eigenfunctions of a hinged unit beam](hinged-spatial-eigenpairs.md)
 - [Sine-series displacement of a hinged beam released from rest](released-beam-displacement-series.md)
 - [Hinged beam released from a parabolic deflection](parabolic-initial-deflection.md)
+- [Sine coefficients of the parabolic initial deflection](parabolic-sine-coefficients.md)
