@@ -1,0 +1,22 @@
+# Ramified primes by class modulo 8 (Definition 9)
+
+The primes ramified in the quaternion algebras behind $R^{\lbrack k\rbrack}_p$, by the class of $p$ modulo 8. Source: Koenigsmann, Ann. of Math. 183 (2016), 73–93, read in arXiv:1011.3424v2, Section 2, Step 2, Definition 9 and the computations of the sets $\Delta$ in the proof of Proposition 10. The numbering was not compared with the journal's: the journal's PDF is encrypted and could not be read.
+
+- [Odd Valuation Primes](odd-valuation-primes.md)
+- [Odd Valuation Primes Mod](odd-valuation-primes-mod.md)
+- [Mem odd Valuation Primes Mod](mem-odd-valuation-primes-mod.md)
+- [Mod Eight Two Adic](mod-eight-two-adic.md)
+- [$\Delta_{3,3} = \{2, 3\}$](quaternion-ramified-primes-three-three.md)
+- [$\Delta_{2,5} = \{2, 5\}$](quaternion-ramified-primes-two-five.md)
+- [Proposition 10(a), the Hilbert-symbol input](quaternion-ramified-primes-three-three-i.md)
+- [Proposition 10(b), $k = 3$: odd primes](quaternion-ramified-primes-mod-eight-thr-2.md)
+- [Proposition 10(b), $k = 3$: the prime 2](two-not-mem-quaternion-ramified-primes-m.md)
+- [Proposition 10(b), $k = 3$](quaternion-ramified-primes-mod-eight-thr.md)
+- [Proposition 10(b), $k = 5$: odd primes](quaternion-ramified-primes-mod-eight-fiv-2.md)
+- [Proposition 10(b), $k = 5$: the prime 2](two-not-mem-quaternion-ramified-primes-m-2.md)
+- [Proposition 10(b), $k = 5$](quaternion-ramified-primes-mod-eight-fiv.md)
+- [Proposition 10(b), $k = 7$: odd primes](quaternion-ramified-primes-mod-eight-sev-2.md)
+- [Proposition 10(b), $k = 7$: the prime 2](two-not-mem-quaternion-ramified-primes-m-3.md)
+- [Proposition 10(b), $k = 7$](quaternion-ramified-primes-mod-eight-sev.md)
+- [Proposition 10(c): the prime 2](two-not-mem-quaternion-ramified-primes-n.md)
+- [Proposition 10(c), the case of primes](quaternion-ramified-primes-neg-two-mul-i.md)
