@@ -12,4 +12,5 @@ Determinant expansions and identities, determinants of special products and expo
 - [A nonsingular member of a matrix pencil over an infinite domain](exists-det-sum-smul-ne-zero.md)
 - [Minors and cofactors](minors-and-cofactors/README.md)
 - [Symmetry criterion for matrices indexed by a product](symmetry-of-matrices-indexed-by-a-product/README.md)
+- [Cayley–Hamilton identity for $2 \times 2$ matrices](mul-self-eq-trace-smul-sub-det-smul-one.md)
 - [Determinant-one elements of GL₂(ℤ/3ℤ) are the identity or commutators](eq-one-or-eq-commutator-of-det-eq-one.md)
