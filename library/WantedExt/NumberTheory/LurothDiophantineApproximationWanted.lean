@@ -113,22 +113,6 @@ public theorem half_two_two_mem_lurothTripleSet : ((1 / 2 : ℚ), 2, 2) ∈ luro
   refine ⟨1, ⟨one_pos, le_rfl⟩, 0, ?_⟩
   simp [lurothConvergent, lurothDenominator, lurothDigitSeq_one]
 
-/-- **Tan–Zhou theorem (Lüroth analogue of Khintchine's theorem).** Let $\psi$ be a non-increasing
-function from the natural numbers (including $0$) to $(0, 1]$ that is not identically $1$, that
-is, $\psi(q) < 1$ for some $q$, and let $L(\psi)$ be the set of Lüroth $\psi$-well approximable
-numbers. If the series $\sum_{q \ge 1} -\psi(q) \log \psi(q) / q$ converges, then $L(\psi)$ has
-Lebesgue measure $0$; if it diverges, then $L(\psi)$ has Lebesgue measure $1$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Theorem 4 (Tan and
-Zhou). -/
-public theorem_wanted volume_lurothWellApproximableSet (ψ : ℕ → ℝ)
-    (hψ0 : ∀ q, 0 < ψ q) (hψ1 : ∀ q, ψ q ≤ 1) (hψne : ∃ q, ψ q < 1) (hψ : Antitone ψ) :
-    (Summable (fun q : ℕ => -ψ q * Real.log (ψ q) / q) →
-        volume (lurothWellApproximableSet ψ) = 0) ∧
-      (¬ Summable (fun q : ℕ => -ψ q * Real.log (ψ q) / q) →
-        volume (lurothWellApproximableSet ψ) = 1)
-
 /-- **Cao–Wu–Zhang theorem.** For $x \in (0, 1]$ let $P_n(x)/Q_n(x)$ be the $n$-th Lüroth
 convergent of $x$, with Lüroth denominator $Q_n(x)$. For a real number $\tau \ge 1$ let $L(\tau)$
 be the set of $x \in (0, 1]$ such that $|x - P_n(x)/Q_n(x)| < Q_n(x)^{-\tau}/Q_n(x)$ for
