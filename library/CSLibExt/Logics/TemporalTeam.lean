@@ -167,7 +167,6 @@ def AgreesUpTo (τ σ : Clock Occ) (i : ℕ) : Prop :=
   ∀ j, j ≤ i → ∀ o, τ j o = σ j o
 
 /-- **Clock restriction.** Restrict a clock `τ` to the subteam of occurrences in `S : Set Occ`.
-Restricting a tef may yield a stuttering tef rather than a tef.
 
 Source: [J. O. Gutsfeld, A. Meier, C. Ohrem and J. Virtema, *Temporal Team Semantics Revisited*
 (§3.1; §3.2)][gutsfeld2024temporalteamv3]. -/
@@ -175,8 +174,7 @@ def restrict (τ : Clock Occ) (S : Set Occ) : Clock S :=
   fun i o => τ i o.1
 
 /-- **Canonical initial synchronous clock.** The clock advancing every occurrence in lockstep with
-global time, $\tau(i, o) = i$. When `Occ` is nonempty, this is the unique initial synchronous tef
-for `Occ`.
+global time, $\tau(i, o) = i$.
 
 Source: [J. O. Gutsfeld, A. Meier, C. Ohrem and J. Virtema, *Temporal Team Semantics Revisited*
 (§3.1, Definition 3.1; §3.2)][gutsfeld2024temporalteamv3]. -/
@@ -207,7 +205,10 @@ theorem synchronous_isSynchronousTef [Nonempty Occ] : (synchronous Occ).IsSynchr
     fun _ _ => le_rfl⟩, fun _ _ _ => rfl⟩
 
 /-- **Uniqueness of the initial synchronous tef.** Any initial synchronous tef equals the
-canonical lockstep clock `Clock.synchronous`. -/
+canonical lockstep clock `Clock.synchronous`.
+
+Source: [J. O. Gutsfeld, A. Meier, C. Ohrem and J. Virtema, *Temporal Team Semantics Revisited*
+(§3.2)][gutsfeld2024temporalteamv3]. -/
 theorem eq_synchronous_of_isSynchronousTef_isInitial {τ : Clock Occ}
     (hsync : τ.IsSynchronousTef) (hinit : τ.IsInitial) : τ = synchronous Occ := by
   funext i o
@@ -222,7 +223,10 @@ theorem eq_synchronous_of_isSynchronousTef_isInitial {τ : Clock Occ}
     omega
 
 /-- **Uniqueness of the initial tef on a singleton team.** On a unique occurrence type, every
-initial tef advances in lockstep with global time. -/
+initial tef advances in lockstep with global time.
+
+Source: [J. O. Gutsfeld, A. Meier, C. Ohrem and J. Virtema, *Temporal Team Semantics Revisited*
+(§3.5)][gutsfeld2024temporalteamv3]. -/
 theorem eq_synchronous_of_unique [Unique Occ] {τ : Clock Occ}
     (htef : τ.IsTef) (hinit : τ.IsInitial) : τ = synchronous Occ :=
   eq_synchronous_of_isSynchronousTef_isInitial
@@ -380,12 +384,7 @@ theorem IsTeamCTL.isTeamCTLStar {allowBoolOr : Bool} {φ : Formula Atom}
 `Cslib.LTL.Formula`, translating both split and Boolean disjunction to classical disjunction,
 weak until $[\varphi\,\mathsf{W}\,\psi]$ to $(\mathsf{G}\,\varphi) \vee (\varphi\,\mathsf{U}\,
 \psi)$, and erasing any tef quantifiers. The translation, with weak until as
-$\mathsf{G}\,\varphi \vee (\varphi\,\mathsf{U}\,\psi)$, is derived here. On singleton teams, this
-translation preserves satisfaction for all TeamLTL (and TeamLTL($\vee_{\mathrm{B}}$)) formulas
-(`Satisfies.singleton_iff_ltl`).
-
-Source: [J. O. Gutsfeld, A. Meier, C. Ohrem and J. Virtema, *Temporal Team Semantics Revisited*
-(§3.5, Proposition 3.5, for singleton satisfaction preservation)][gutsfeld2024temporalteamv3]. -/
+$\mathsf{G}\,\varphi \vee (\varphi\,\mathsf{U}\,\psi)$, is derived here. -/
 def toLTL : Formula Atom → LTL.Formula Atom
   | .atom a => .atom a
   | .negAtom a => .not (.atom a)
@@ -676,9 +675,8 @@ def SatisfiesForall {Atom : Type u} {Occ : Type v} (T : Team Atom Occ) (φ : For
   ∀ τ : Clock Occ, τ.IsTef → τ.IsInitial → Satisfies φ T τ 0
 
 /-- **Synchronous team satisfaction ($T \models_s \varphi$).** Evaluates `φ` at time `0` under the
-canonical lockstep clock `Clock.synchronous Occ`. On every nonempty team this agrees with
-evaluation under the unique initial synchronous tef (`SatisfiesSync.iff_exists_synchronousTef`);
-on an empty team it evaluates under the empty clock so that all TeamLTL formulas hold vacuously.
+canonical lockstep clock `Clock.synchronous Occ`. On an empty team this evaluates directly under
+the empty lockstep clock rather than quantifying over strictly monotone tefs.
 
 Source: [J. O. Gutsfeld, A. Meier, C. Ohrem and J. Virtema, *Temporal Team Semantics Revisited*
 (§3.2)][gutsfeld2024temporalteamv3]. -/
@@ -712,6 +710,11 @@ def TeamSatisfies {Atom : Type u} {Occ : Type v} (mode : SatisfactionMode)
   | .universal => SatisfiesForall T φ
   | .synchronous => SatisfiesSync T φ
 
+/-- **Synchronous team satisfaction via an initial synchronous tef.** On every nonempty team,
+`SatisfiesSync` agrees with evaluation at time `0` under an initial synchronous tef.
+
+Source: [J. O. Gutsfeld, A. Meier, C. Ohrem and J. Virtema, *Temporal Team Semantics Revisited*
+(§3.2)][gutsfeld2024temporalteamv3]. -/
 theorem SatisfiesSync.iff_exists_synchronousTef {Atom : Type u} {Occ : Type v} [Nonempty Occ]
     (T : Team Atom Occ) (φ : Formula Atom) :
     SatisfiesSync T φ ↔
