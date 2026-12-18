@@ -303,8 +303,8 @@ public theorem minimizerPos_eq {n t : ℕ} (ord : (Fin t → α) → ℝ) (s : F
 private theorem tmer_firstWindow {w k t : ℕ} (c : Fin (w + k) → α) (x : ℕ) (h : x + t ≤ w + k - 1) :
     tmer (firstWindow c) t x h = tmer c t x (by omega) := rfl
 
-/-- The `t`-mer of the second window of a context `c` at `x` is the `t`-mer of `c` at
-`x + 1`. -/
+/-- For `x + 1 + t ≤ w + k`, the `t`-mer of the second window of a context `c` at `x` is the
+`t`-mer of `c` at `x + 1`. -/
 public theorem tmer_secondWindow {w k t : ℕ} (c : Fin (w + k) → α) (x : ℕ)
     (h : x + 1 + t ≤ w + k) :
     tmer (secondWindow c) t x (by omega) = tmer c t (x + 1) h := by
@@ -321,8 +321,9 @@ private def ctxEmb {w k m : ℕ} (i : ℕ) (hi : i < m) : Fin (w + k) ↪ Fin (m
   ⟨fun j => ⟨i + j, by have := j.2; omega⟩, fun a b h => by
     simp only [Fin.mk.injEq] at h; exact Fin.ext (by omega)⟩
 
-/-- The probability `uniformProb n P` of a predicate `P` on uniformly random strings of
-length `n` is the average over those strings of the indicator of `P`. -/
+/-- `uniformProb n P` equals the finite average of the indicator of `P` over all length-`n`
+strings. Both sides are zero if there are no such strings; otherwise this is the uniform
+probability of `P`. -/
 public theorem uniformProb_eq_expect [Fintype α] (n : ℕ) (P : (Fin n → α) → Prop)
     [DecidablePred P] : uniformProb n P = 𝔼 c : Fin n → α, (if P c then (1 : ℝ) else 0) := by
   rw [uniformProb, Finset.expect_eq_sum_div_card, Finset.card_univ, Finset.sum_boole,
