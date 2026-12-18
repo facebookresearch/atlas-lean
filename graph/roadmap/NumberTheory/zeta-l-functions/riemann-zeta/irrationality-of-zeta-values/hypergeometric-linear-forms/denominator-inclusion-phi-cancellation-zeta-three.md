@@ -83,7 +83,7 @@ $2\mathbb{Z}\zeta(3)+\mathbb{Z} = \{2u\zeta(3)+v:u,v\in\mathbb{Z}\}$.
 - Prove that $H(\mathbf{c}'n) = \frac{\Pi(\mathbf{c}'n)}{\Pi(\mathbf{c}n)}\,H(\mathbf{c}n)$ for every $\mathbf{c}'\in\mathcal{M}$ ([Rhin–Viola permutation group for $\zeta(3)$ via Bailey's transformation](rhin-viola-zeta-three-permutation-group.md)).
 - Prove that $D_{m_1n}^2D_{m_2n}\Phi_n^{-1}H(\mathbf{c}n) \in 2\mathbb{Z}_{(p)}\zeta(3)+\mathbb{Z}_{(p)}$, where $\mathbb{Z}_{(p)}$ is the ring of rationals with denominator prime to $p$, for every prime $p\le\sqrt{m_0n}$ and every prime $p>m_3n$, since $\operatorname{ord}_p\Phi_n = 0$ for those primes (Zudilin, 2004, Section 5, proof of Lemma 10, p. 267).
 - Prove that for every prime $p$ with $\sqrt{m_0n}<p\le m_3n$ and every $\mathbf{c}'\in\mathcal{M}$, $\operatorname{ord}_p(D_{m_1(\mathbf{c}')n}^2D_{m_2(\mathbf{c}')n}) \le 3 = \operatorname{ord}_p(D_{m_1n}^2D_{m_2n})$ (stated without proof in Zudilin, 2004, Section 5, proof of Lemma 10, p. 267).
-- Prove that $D_{m_1n}^2D_{m_2n}\Phi_n^{-1}H(\mathbf{c}n) \in 2\mathbb{Z}_{(p)}\zeta(3)+\mathbb{Z}_{(p)}$ for every prime $p$ with $\sqrt{m_0n}<p\le m_3n$, from the preceding steps applied to a matrix $\mathbf{c}'\in\mathcal{M}$ attaining $\nu_p$, and hence the inclusion of the statement (stated without proof in Zudilin, 2004, Section 5, proof of Lemma 10, p. 267).
+- Prove that $D_{m_1n}^2D_{m_2n}\Phi_n^{-1}H(\mathbf{c}n) \in 2\mathbb{Z}_{(p)}\zeta(3)+\mathbb{Z}_{(p)}$ for every prime $p$ with $\sqrt{m_0n}<p\le m_3n$, from the preceding steps applied to a matrix $\mathbf{c}'\in\mathcal{M}$ attaining $\nu_p$ (Zudilin, 2004, Section 5, proof of Lemma 10, p. 267).
 
 ## Sources
 
