@@ -15,13 +15,17 @@ namespace SignedWiring
 
 variable {I A J : Type*}
 
-/-- Permute the wires of a packet and apply a fixed flip on each output. -/
+/-- The packet that the device given by a permutation $g$ of the wires and a flip pattern $f$
+outputs on a packet $w$: output wire $i$ carries $w(g(i))$, inverted exactly when $f(i)$ is
+true. -/
 @[expose] public def act (g : Equiv.Perm I) (f w : I → Bool) (i : I) : Bool := w (g i) ^^ f i
 
 /-- A wire signature records which probes change its bit relative to the reference packet. -/
 @[expose] public def sig (z : I → Bool) (p : A → I → Bool) (i : I) (a : A) : Bool := p a i ^^ z i
 
-/-- Agreement on the pilots and reference forces agreement on every future packet. -/
+/-- Take any two devices. Each routes input wire $g(i)$ to output wire $i$ for a permutation $g$,
+then inverts the outputs in a fixed set. If their outputs agree on the reference packet $z$ and
+on every pilot $u_a$, they also agree on every future packet $w_j$. -/
 @[expose] public def controls (z : I → Bool) (u : A → I → Bool) (w : J → I → Bool) : Prop :=
   ∀ (g h : Equiv.Perm I) (f k : I → Bool), act g f z = act h k z →
     (∀ a, act g f (u a) = act h k (u a)) → ∀ j, act g f (w j) = act h k (w j)
