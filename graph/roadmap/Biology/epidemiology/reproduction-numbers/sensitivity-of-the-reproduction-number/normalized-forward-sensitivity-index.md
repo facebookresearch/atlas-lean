@@ -1,41 +1,41 @@
 # Normalized forward sensitivity index
 
-**Definition.** Let $Q(\theta) > 0$ be a differentiable function of a positive parameter $\theta$ (typically $Q = R_0$ of an epidemic model and $\theta$ a transmission, recovery or mortality rate). The normalized forward sensitivity index (elasticity) of $Q$ with respect to $\theta$ is
+**Setting.** Parameters are real numbers, and a quantity $Q$ is a real function of one real parameter $\theta$, or of a family $\theta = (\theta_k)_{k \in \iota}$ of parameters. "Differentiable at $\theta$" means differentiable at that single point. As in Lean, the derivative of a function at a point where it is not differentiable is taken to be $0$ and $x/0 = 0$; every statement below assumes positivity and differentiability where it differentiates, so neither convention enters.
 
-$$\Upsilon^Q_\theta = \frac{\partial Q}{\partial \theta}\cdot \frac{\theta}{Q} = \frac{\partial \log Q}{\partial \log \theta}.$$
+**Definition.** The normalized forward sensitivity index (elasticity) of $Q$ at $\theta$ is $\theta$ times the logarithmic derivative of $Q$ at $\theta$,
 
-To first order, a $1\%$ increase in $\theta$ changes $Q$ by $\Upsilon^Q_\theta\,\%$.
+$$\Upsilon^Q_\theta = \theta\,\frac{Q'(\theta)}{Q(\theta)}.$$
 
-**Proposition.**
-1. *(Products of powers.)* If $Q = c \prod_k \theta_k^{p_k}$ with $c$ independent of the $\theta_k$, then $\Upsilon^Q_{\theta_k} = p_k$.
-2. *(Chain and sum rules.)* $\Upsilon^{Q_1 Q_2}_\theta = \Upsilon^{Q_1}_\theta + \Upsilon^{Q_2}_\theta$, $\Upsilon^{Q^p}_\theta = p\,\Upsilon^{Q}_\theta$, and for $Q = Q_1 + Q_2$ with $Q_i > 0$, $\Upsilon^Q_\theta = \frac{Q_1}{Q}\Upsilon^{Q_1}_\theta + \frac{Q_2}{Q}\Upsilon^{Q_2}_\theta$.
-3. *(Maxima.)* If $Q = \max\{Q_1, Q_2\}$ and $Q_1 > Q_2$ near $\theta$, then $\Upsilon^Q_\theta = \Upsilon^{Q_1}_\theta$.
-4. *(Scale invariance.)* The index does not depend on the units of $\theta$ or $Q$, and if $Q$ depends on $\theta$ only through a dimensionless group the indices of the parameters in that group are proportional to their exponents in it.
+For a quantity $Q$ of a family $\theta = (\theta_k)_{k \in \iota}$ of parameters, its index in the coordinate $k$ is the index at $\theta_k$ of the function $t \mapsto Q(\theta \text{ with } \theta_k \text{ replaced by } t)$, all other parameters held fixed. A *power product* of the parameters in a finite set $s \subseteq \iota$ is $P(\theta) = c \prod_{k \in s} \theta_k^{\,p_k}$ with a real coefficient $c$ that does not depend on the parameters and real exponents $p_k$, so a power product of positive parameters is positive only when its coefficient is.
 
-**Example (vector-borne co-infection).** In a malaria–visceral-leishmaniasis co-infection model with mosquito and sandfly vectors and an animal reservoir, the next-generation spectral radius is $R_0 = \max\{R_m, R_l\}$, the larger of the two single-disease numbers, with the Ross–Macdonald form
+**Theorem.** The following hold.
 
-$$R_m = \sqrt{\frac{a_m^2\, b_m\, c_m\, m}{\mu_{v_m}(\gamma_1 + \delta_1 + \mu_h)}},$$
+1. *(Definition and first-order response.)* If $\theta > 0$, $Q(\theta) > 0$ and $Q$ is differentiable at $\theta$, then
 
-($a_m$ biting rate, $b_m, c_m$ transmission probabilities, $m$ vector-to-host ratio, $\mu_{v_m}$ vector mortality, $\gamma_1 + \delta_1 + \mu_h$ host exit rate). When $R_m > R_l$ the indices are $\Upsilon_{a_m} = 1$, $\Upsilon_{b_m} = \Upsilon_{c_m} = \tfrac12$, $\Upsilon_{\mu_{v_m}} = -\tfrac12$ and $\Upsilon_{\gamma_1} = -\tfrac12\,\gamma_1/(\gamma_1 + \delta_1 + \mu_h)$.
+    $$\Upsilon^Q_\theta = \frac{Q'(\theta)\,\theta}{Q(\theta)} = \frac{d}{du}\log Q(e^u)\Big|_{u = \log\theta},$$
 
-**Example (SIQ model).** For an SIQ COVID-19 model with $R_0=\dfrac{\Lambda\gamma(d_0+\mu+\sigma)}{d_0\big[(d_0+k)(d_0+\mu+\sigma)+\eta(d_0+\mu)\big]}$, rule 1 gives $\Upsilon^{R_0}_\Lambda=\Upsilon^{R_0}_\gamma=1$, and the product and power rules give
+    and $\dfrac{Q(\theta(1+\varepsilon)) - Q(\theta)}{Q(\theta)} - \Upsilon^Q_\theta\,\varepsilon = o(\varepsilon)$ as $\varepsilon \to 0$: to first order, a relative increase $\varepsilon$ of $\theta$ changes $Q$ by the relative amount $\Upsilon^Q_\theta\,\varepsilon$.
+2. *(Products of powers.)* If $\theta_k > 0$ for $k \in s$ and $P(\theta) > 0$ for the power product $P$ above, then the index of $P$ in the coordinate $k$ is $p_k$ for every $k \in s$.
+3. *(Products.)* If $\theta > 0$, $Q_1(\theta), Q_2(\theta) > 0$ and both are differentiable at $\theta$, then $\Upsilon^{Q_1 Q_2}_\theta = \Upsilon^{Q_1}_\theta + \Upsilon^{Q_2}_\theta$.
+4. *(Real powers.)* If $\theta > 0$, $Q(\theta) > 0$, $Q$ is differentiable at $\theta$ and $p$ is real, then $\Upsilon^{Q^p}_\theta = p\,\Upsilon^{Q}_\theta$.
+5. *(Sums.)* Under the hypotheses of 3, $\Upsilon^{Q_1 + Q_2}_\theta = \dfrac{Q_1(\theta)}{Q_1(\theta) + Q_2(\theta)}\,\Upsilon^{Q_1}_\theta + \dfrac{Q_2(\theta)}{Q_1(\theta) + Q_2(\theta)}\,\Upsilon^{Q_2}_\theta$.
+6. *(Maxima.)* If $\theta > 0$, $Q_1(\theta) > 0$, $Q_1$ is differentiable at $\theta$ and $Q_2(t) < Q_1(t)$ for all $t$ in a neighbourhood of $\theta$, then $\Upsilon^{\max\{Q_1, Q_2\}}_\theta = \Upsilon^{Q_1}_\theta$; no differentiability of $Q_2$ is assumed.
+7. *(Units.)* If $\theta > 0$, $Q(\theta) > 0$, $Q$ is differentiable at $\theta$ and $a, b > 0$, then the index of $t \mapsto b\,Q(t/a)$ at $a\theta$ equals $\Upsilon^Q_\theta$: the index does not depend on the units of the parameter or of the quantity.
+8. *(Dimensionless groups.)* If $\theta_k > 0$ for $k \in s$, $P(\theta) > 0$, $F(P(\theta)) > 0$ and $F$ is differentiable at $P(\theta)$, then for every $k \in s$ the index of $\theta \mapsto F(P(\theta))$ in the coordinate $k$ is $p_k\,\Upsilon^{F}_{P(\theta)}$: when a quantity depends on the parameters only through a power product, the indices of the parameters in it are proportional to their exponents, with the common factor $\Upsilon^{F}_{P(\theta)}$.
 
-$$
-\Upsilon^{R_0}_\sigma=\frac{\sigma}{d_0+\mu+\sigma}-\frac{\sigma(d_0+k)}{(d_0+k)(d_0+\mu+\sigma)+\eta(d_0+\mu)}=\frac{\sigma\,\eta(d_0+\mu)}{(d_0+\mu+\sigma)\big[(d_0+k)(d_0+\mu+\sigma)+\eta(d_0+\mu)\big]}>0 ,
-$$
+## Remarks
 
-so a higher rate of return from quarantine to the infected class raises $R_0$, while $\Upsilon^{R_0}_\eta<0$.
+The source's claims beyond the statement above.
 
-## Depends on
-
-- [Basic reproduction number of the next-generation matrix](../next-generation-matrix-and-the-basic-reproductio/r0.md)
-
-## Expansion
-
-All rules follow from $\Upsilon^Q_\theta = d\log Q / d\log\theta$: logarithms turn products and powers into sums and multiples, the sum rule is the derivative of $\log(Q_1 + Q_2)$, and a strict maximum coincides with one branch on a neighbourhood. For the co-infection example, the infected subsystem decouples at the disease-free equilibrium into a malaria block and a leishmaniasis block, so the next-generation matrix is block diagonal and its spectral radius is the larger block radius; the square root reflects the two-step host–vector–host cycle. The index is local: it describes the effect of small changes at a baseline parameter set and can change sign or ranking elsewhere in parameter space, and $R_0 < 1$ need not suffice for elimination when the model has a backward bifurcation, as this co-infection model can. Parameters with the largest $|\Upsilon^{R_0}_\theta|$ are the most effective control targets, since equal relative changes in them move $R_0$ the most toward the threshold $1$; for interactions between parameters, global methods such as partial rank correlation are used.
+- Agusto and ELmojtaba, Section 2: "and hence $R_0 = \max\{R_m, R_l\}$, where $R_m, R_l$ are the reproduction numbers of malaria and leishmaniasis, respectively."
+- Agusto and ELmojtaba, Section 2, Theorem 2.2: "If the bifurcation quantity $a$ is positive, then the system (1) undergoes a backward bifurcation which occurs at $R_0 = 1$. (i.e. $R_0 < 1$ is not sufficient for the eradication of the diseases.)"
+- Agusto and ELmojtaba, Section 3: "Following [13, 14] we used the normalized forward sensitivity index also called elasticity, as it is the backbone of nearly all other sensitivity analysis techniques [15] and are computationally efficient [14]."
+- Agusto and ELmojtaba, Section 3, after Table 4: "It is very clear from Table 4, $a_m$ and $a_l$, the biting rate has the highest sensitivity index (s index = 1), which indicates that any increase (decrease) by $k$ % in $a_m$ or $a_l$ will be followed by an immediate increase (decrease) by $k$ % in $R'$. The immediate conclusion is that at the disease-free equilibrium the most effective control strategy is the vector control. The second highest sensitivity index (s index = 0.5) is associated with $b_m$, $b_l$, $c_m$ and $c_l$, the progression rate of the malaria and leishmaniasis in hosts and vectors, respectively."
+- Agusto and ELmojtaba, Section 3, after Table 4: "Death rate of vectors has a sensitivity index of −0.5 which suggests that any increase by $k$ % in $\mu_{v_m}$ or $\mu_{v_l}$ will be accompanied by a decrease of $k/2$ % in $R_0$, and vice versa, which supports our claim that vector control is the most effective control strategy."
+- Din, Li, Khan and Zaman, Section 5.1: "To find these indices, we use the formula $Z_\Pi = \frac{\Pi}{R_0}\frac{\partial R_0}{\partial \Pi}$, which was used by many authors". Their Eq. (20), at the parameter values given there, prints "$Z_\gamma = \frac{\gamma}{R_0}\frac{\partial R_0}{\partial \gamma} = \dots = 1$" and "$Z_\eta = \frac{\eta}{R_0}\frac{\partial R_0}{\partial \eta} = \dots = -0.7509$".
 
 ## Sources
 
-- F. B. Agusto and I. M. ELmojtaba, "Optimal control and cost-effective analysis of malaria/visceral leishmaniasis co-infection", PLoS ONE 12 (2017), e0171102, Section 2 (basic reproduction number, Theorems 2.1–2.2) and Section 3 (Eq. (2), Table 4), <https://doi.org/10.1371/journal.pone.0171102>, PMCID: PMC5293207.
-- N. Chitnis, J. M. Hyman and J. M. Cushing, "Determining important parameters in the spread of malaria through the sensitivity analysis of a mathematical model", Bulletin of Mathematical Biology 70 (2008), 1272–1296, <https://doi.org/10.1007/s11538-008-9299-0>.
-- A. Din, Y. Li, T. Khan, G. Zaman, "Mathematical analysis of spread and control of the novel corona virus (COVID-19) in China", Chaos, Solitons & Fractals 141 (2020) 110286, Section 5.1, <https://doi.org/10.1016/j.chaos.2020.110286> (PMC7510499).
+- F. B. Agusto and I. M. ELmojtaba, "Optimal control and cost-effective analysis of malaria/visceral leishmaniasis co-infection", PLoS ONE 12 (2017), e0171102, Section 2 (including Theorem 2.2) and Section 3, Eq. (2) and Table 4, <https://doi.org/10.1371/journal.pone.0171102>, PMCID: PMC5293207.
+- N. Chitnis, J. M. Hyman and J. M. Cushing, "Determining important parameters in the spread of malaria through the sensitivity analysis of a mathematical model", Bulletin of Mathematical Biology 70 (2008), 1272–1296, <https://doi.org/10.1007/s11538-008-9299-0> (not read).
+- A. Din, Y. Li, T. Khan, G. Zaman, "Mathematical analysis of spread and control of the novel corona virus (COVID-19) in China", Chaos, Solitons & Fractals 141 (2020) 110286, Section 5.1, <https://doi.org/10.1016/j.chaos.2020.110286> (PMC7510499), which applies the same index to the basic reproductive number.
