@@ -305,12 +305,13 @@ Source: Liu and Tang, [Definition 2.2, p. 4](https://arxiv.org/pdf/2411.18972v2#
 private def firstPalette (x y : ℕ) : Finset (Fin (x + 1 + (y + 1))) := (univ : Finset (Fin
     (x + 1))).map (Fin.castAddEmb (y + 1))
 
-/-- **Two-palette measurement from chromatic coefficients.** Give the first palette `x+1`
-colors and the second `y+1`. Sum precisely the profiles using the first palette on `s`
-vertices. Every color multiplicity lies between zero and the supplied vertex count `n`.
-The input is a table of chromatic coefficients, not the tree or any of its subsets.
+/-- **Two-palette sample of a coefficient table.** For any table `F` (a natural number
+`F k m` for each palette size `k` and profile `m : Fin k → ℕ`) and natural numbers `n`, `s`,
+`x`, `y`, `sample F n s x y` is the sum of `F (x+y+2) m` over the profiles
+`m : Fin (x+y+2) → ℕ` with every `m i ≤ n` and `m 0 + ⋯ + m x = s`. The first palette is the
+colors `0, …, x`, the second the colors `x+1, …, x+y+1`.
 
-Source: Liu and Tang, [§2.3, Prop. 2.4, pp. 4–5](https://arxiv.org/pdf/2411.18972v2#page=4); finite two-palette specialization of the coloring profiles. -/
+Source: Liu and Tang, [§2.3, Prop. 2.4, pp. 4–5](https://arxiv.org/pdf/2411.18972v2#page=4); the two-palette sum is derived here. -/
 @[expose] public def sample (F : (k : ℕ) → (Fin k → ℕ) → ℕ) (n s x y : ℕ) := ∑ m : Fin (x + 1 +
     (y + 1)) → Fin (n + 1), if (∑ i ∈ (univ : Finset (Fin (x + 1))).map (Fin.castAddEmb (y + 1)),
       (m i).val) = s then F _ (fun i => (m i).val) else 0
@@ -380,10 +381,14 @@ private lemma extract_moment {I : Type*} [Fintype I] (n k : ℕ) (a : I → ℕ)
     · intro i _; simp [P, Polynomial.eval_finsetSum]
   unfold extract; rw [← eq]; simp [P, Polynomial.coeff_monomial, Finsupp.single_apply]
 
-/-- **Finite reconstruction from a chromatic profile table.** For cardinality `n` and
-subset size `s`, normalize the two-palette samples and interpolate at the distinct points
-`i/(i+1)` in each coordinate. The resulting rational coefficient uses only `(s+1)(n−s+1)`
-samples. No graph is an input of this formula; for `s ≤ n` no palette exceeds `n+2` colors.
+/-- **Finite reconstruction formula from a coefficient table.** For any table `F` (a natural
+number `F k m` for each palette size `k` and profile `m : Fin k → ℕ`), a cardinality `n`, a
+subset size `s` and exponents `a`, `b`, put
+`v(x, y) = sample F n s x y / ((x+1)^s (y+1)^(n−s))`, where `n − s` is truncated subtraction
+(`0` when `s > n`). For each `y`, let `c(y)` be the coefficient of degree `a` of the polynomial
+of degree at most `s` that takes the value `v(x, y)` at `x/(x+1)` for `x = 0, …, s`. Then
+`decode F n s a b` is the coefficient of degree `b` of the polynomial of degree at most `n − s`
+that takes the value `c(y)` at `y/(y+1)` for `y = 0, …, n − s`.
 
 Source: Liu and Tang, [Prop. 2.4, pp. 4–5](https://arxiv.org/pdf/2411.18972v2#page=4); finite interpolation readout derived here instead of a power-sum expansion. -/
 @[expose] public noncomputable def decode (F : (k : ℕ) → (Fin k → ℕ) → ℕ) (n s a b : ℕ) : ℚ :=
@@ -398,11 +403,13 @@ private lemma extract_congr (n k : ℕ) {f g : ℕ → ℚ} (h : ∀ i, i ≤ n 
     (Lagrange.interpolate_eq_of_values_eq_on (s := range (n + 1)) (v := ratio) f g
       (fun i hi => h i (Nat.le_of_lt_succ (mem_range.mp hi))))
 
-/-- **Finite palette bound for reconstruction.** On subsets of a possible size `s ≤ n`,
-the decoder cannot distinguish two coefficient tables that agree through `n+2` colors.
-In particular the formula does not require access to infinitely many color profiles.
+/-- **Finite palette bound for reconstruction.** Let `s ≤ n` be natural numbers and let `F`, `D`
+be two tables (a natural number for each palette size `k` and profile `m : Fin k → ℕ`) with
+`F k m = D k m` for every `k ≤ n+2` and every profile `m : Fin k → ℕ`. Then
+`decode F n s a b = decode D n s a b` for all natural numbers `a`, `b`. In particular the
+formula reads the table only at palettes of at most `n+2` colors.
 
-Source: Liu and Tang, [§2.3, Prop. 2.4, pp. 4–5](https://arxiv.org/pdf/2411.18972v2#page=4); finite query bound from the two interpolation degrees. -/
+Source: Liu and Tang, [§2.3, Prop. 2.4, pp. 4–5](https://arxiv.org/pdf/2411.18972v2#page=4); the palette bound is derived here. -/
 public theorem decode_congr {F D : (k : ℕ) → (Fin k → ℕ) → ℕ} {n s : ℕ} (hs : s ≤ n)
     (agree : ∀ k, k ≤ n + 2 → ∀ m, F k m = D k m) (a b : ℕ) :
     decode F n s a b = decode D n s a b := by
@@ -412,9 +419,11 @@ public theorem decode_congr {F D : (k : ℕ) → (Fin k → ℕ) → ℕ} {n s :
     rw [agree (x + 1 + (y + 1)) (by omega)]
   rw [sampleEq]
 
-/-- **Correctness of the chromatic decoder.** Feeding a forest's coloring profiles to
-the graph-independent finite formula returns the exact number of subsets with the stated
-size and induced-edge counts on the two sides. Its value is thus a nonnegative integer.
+/-- **Correctness of the chromatic decoder.** For a finite forest `G` with `n` vertices and
+natural numbers `s`, `a`, `b`, feeding the chromatic profile counts of `G` and `n` to the
+graph-independent formula `decode` returns `subsetCount G s a b`, the number of `s`-vertex
+subsets inducing `a` edges whose complements induce `b` edges. Its value is thus a
+nonnegative integer.
 
 Source: Liu and Tang, [Definition 2.2 and Prop. 2.4, p. 4](https://arxiv.org/pdf/2411.18972v2#page=4); explicit coefficient reconstruction. -/
 public theorem decode_eq [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -512,12 +521,12 @@ private lemma forest_edges_eq [Fintype V] [Fintype W] {G : SimpleGraph V} {H :
   have diff := (Nat.pow_right_injective (by decide : 1 < 1 + 1)) cnt; have card := same_order same
   have a := edge_cap G g; have b := edge_cap H h; omega
 
-/-- **Equality of generalized degree polynomials, coefficient by coefficient.** The
-chromatic profile counts determine the full array of sizes, internal edges and boundary
-edges for a forest. In particular they determine this invariant for every finite tree,
-without using a converse distinguishing claim.
+/-- **Equality of generalized degree polynomials, coefficient by coefficient.** For two
+finite forests `G` and `H` with the same chromatic symmetric function and all natural numbers
+`s`, `d`, `a`, `degreeCoeff G s d a = degreeCoeff H s d a`: the two forests have equally many
+vertex subsets of size `s` with `d` boundary edges and `a` internal edges.
 
-Source: Liu and Tang, [Prop. 2.4, p. 4](https://arxiv.org/pdf/2411.18972v2#page=4), coefficient consequence, extending the tree result of Aliste-Prieto et al. -/
+Source: Liu and Tang, [Prop. 2.4, p. 4](https://arxiv.org/pdf/2411.18972v2#page=4), coefficient consequence, extending the tree result of Aliste-Prieto et al. (not read; unverified) -/
 public theorem degreeCoeff_eq [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
     {G : SimpleGraph V} {H : SimpleGraph W} [DecidableRel G.Adj] [DecidableRel H.Adj]
     (g : G.IsAcyclic) (h : H.IsAcyclic) (same : SameChromaticSymmetricFunction G H) (s d a : ℕ) :
@@ -560,9 +569,9 @@ private lemma singleton_coeff [Fintype V] [DecidableEq V] (G :
     simp [singleton_stats G v]
   · simp
 
-/-- **Degree multiplicities of a forest.** Equal chromatic symmetric functions force the
-same number of vertices of each degree, including degree zero. A singleton has no internal
-edge and its boundary edges are exactly its incident edges.
+/-- **Degree multiplicities of a forest.** For two finite forests `G` and `H` with the same
+chromatic symmetric function and every natural number `d`, `G` and `H` have equally many
+vertices of degree `d`, including degree zero.
 
 Source: Liu and Tang, [§2.3, p. 4](https://arxiv.org/pdf/2411.18972v2#page=4), singleton coefficients. -/
 public theorem degree_counts_eq [Fintype V] [Fintype W] {G : SimpleGraph V} {H :
@@ -570,19 +579,22 @@ public theorem degree_counts_eq [Fintype V] [Fintype W] {G : SimpleGraph V} {H :
       (same : SameChromaticSymmetricFunction G H) (d : ℕ) : (univ.filter (fun v => G.degree v =
         d)).card = (univ.filter (fun w => H.degree w = d)).card := by
   classical
+  -- A singleton has no internal edge, and its boundary edges are exactly its incident edges.
   simpa only [← singleton_coeff] using degreeCoeff_eq g h same 1 d 0
 
-/-- **Connected induced subtrees by size and boundary.** Among nonempty vertex subsets of
-size `s+1`, having `s` internal edges is equivalent to inducing a tree. Thus the boundary
-histogram of the actual connected induced subtrees is a chromatic invariant.
+/-- **Connected induced subtrees by size and boundary.** For a finite forest `G` and natural
+numbers `s`, `d`, the generalized degree coefficient `degreeCoeff G (s+1) d s` (the number of
+vertex subsets of size `s+1` with `d` boundary edges and `s` internal edges) equals the number
+of vertex subsets of size `s+1` with `d` boundary edges that induce a tree.
 
-Source: Liu and Tang, [§2.3, Definition 2.2, pp. 3–4](https://arxiv.org/pdf/2411.18972v2#page=4); connected-subtree extraction from the internal-edge index. -/
+Source: Liu and Tang, [§2.3, Definition 2.2, pp. 3–4](https://arxiv.org/pdf/2411.18972v2#page=4); the subtree count is derived here. -/
 public theorem subtree_coeff [Fintype V] [DecidableEq V] (G :
     SimpleGraph V) [DecidableRel G.Adj] (g : G.IsAcyclic) (s d : ℕ) : degreeCoeff G (s + 1) d s =
       Nat.card {S : Finset V // S.card = s + 1 ∧ boundary G S = d ∧
         (G.induce (S : Set V)).IsTree} := by
   classical
   let A := {S : Finset V // S.card = s + 1}
+  -- In a forest, a subset of size `s+1` induces a tree exactly when it has `s` internal edges.
   have eq (S : A) : (G.induce (S.val : Set V)).IsTree ↔ inside G S.val = s := by
     let J := G.induce (S.val : Set V)
     have ac := g.induce (S.val : Set V)
