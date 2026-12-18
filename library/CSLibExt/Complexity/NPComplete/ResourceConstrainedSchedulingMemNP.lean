@@ -18,6 +18,7 @@ import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
+import CSLibExt.Computability.Complexity.PolynomialEncoding.ListParts
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.List.Sort
@@ -105,9 +106,7 @@ private def stepOk (e e' : Entry) : Bool :=
     decide (e.1 < e'.1) && startsAtZero e'.2.2
 
 /-- Each entry follows the one before it. -/
-private def chainOk : Certificate → Bool
-  | e :: e' :: C => stepOk e e' && chainOk (e' :: C)
-  | _ => true
+private def chainOk (C : Certificate) : Bool := decide (C.IsChain fun e e' => stepOk e e' = true)
 
 /-- The first entry starts from loads `0`. -/
 private def headOk (C : Certificate) : Bool :=
@@ -243,19 +242,9 @@ private theorem load_eq_zero (rows : List (List ℕ)) {L : Certificate} {u : ℕ
     List.filter_eq_nil_iff.2 fun e he => by simpa using h e he
   simp [load, this]
 
-private theorem chainOk_tail {e : Entry} : ∀ {L : Certificate}, chainOk (e :: L) = true →
-    chainOk L = true
-  | [], _ => rfl
-  | _ :: _, h => by
-    simp only [chainOk, Bool.and_eq_true] at h
-    exact h.2
-
-private theorem stepOk_of_chainOk {e e' : Entry} : ∀ {A B : Certificate},
-    chainOk (A ++ e :: e' :: B) = true → stepOk e e' = true
-  | [], _, h => by
-    simp only [List.nil_append, chainOk, Bool.and_eq_true] at h
-    exact h.1
-  | _ :: A, _, h => stepOk_of_chainOk (A := A) (chainOk_tail (L := A ++ e :: e' :: _) h)
+private theorem chainOk_cons_cons (e e' : Entry) (C : Certificate) :
+    chainOk (e :: e' :: C) = (stepOk e e' && chainOk (e' :: C)) := by
+  simp [chainOk, List.isChain_cons_cons]
 
 /-- The slots of a chain do not decrease, and entries of the same slot list increasing tasks. -/
 private def Before (e e' : Entry) : Prop := e.1 < e'.1 ∨ (e.1 = e'.1 ∧ e.2.1 < e'.2.1)
@@ -269,23 +258,10 @@ private theorem before_of_stepOk {e e' : Entry} (h : stepOk e e' = true) : Befor
   unfold Before
   omega
 
-private theorem forall_before_of_chainOk : ∀ {e : Entry} {L : Certificate},
-    chainOk (e :: L) = true → ∀ x ∈ L, Before e x
-  | _, [], _ => by simp
-  | e, y :: L, h => by
-    simp only [chainOk, Bool.and_eq_true] at h
-    have hy := before_of_stepOk h.1
-    have ih := forall_before_of_chainOk h.2
-    intro x hx
-    rcases List.mem_cons.1 hx with rfl | hx
-    · exact hy
-    · exact before_trans hy (ih x hx)
-
-private theorem pairwise_before_of_chainOk : ∀ {L : Certificate}, chainOk L = true →
-    L.Pairwise Before
-  | [], _ => List.Pairwise.nil
-  | _ :: _, h => List.Pairwise.cons (forall_before_of_chainOk h)
-    (pairwise_before_of_chainOk (chainOk_tail h))
+private theorem pairwise_before_of_chainOk {L : Certificate} (h : chainOk L = true) :
+    L.Pairwise Before := by
+  have : Trans Before Before Before := ⟨before_trans⟩
+  exact ((of_decide_eq_true h).imp fun _ _ => before_of_stepOk).pairwise
 
 /-- **The running load.** The load after an entry is the total requirement of the entries of its
 slot up to it. -/
@@ -307,7 +283,9 @@ private theorem postAt_eq_load {rows : List (List ℕ)} {C : Certificate}
   | append_singleton A a ih =>
     intro e B hC
     have hC' : C = A ++ a :: e :: B := by rw [hC]; simp
-    have hstep : stepOk a e = true := stepOk_of_chainOk (hC' ▸ hchain)
+    have hc : (A ++ a :: e :: B).IsChain fun e e' => stepOk e e' = true :=
+      of_decide_eq_true (hC' ▸ hchain)
+    have hstep : stepOk a e = true := (List.isChain_append_cons_cons.1 hc).2.1
     have ha := ih a (e :: B) hC'
     have he := addsUp_spec (hadd e (by rw [hC]; simp)) k
     rw [load_append, load_singleton, ← he]
@@ -361,12 +339,6 @@ private theorem load_le {i : ResourceConstrainedSchedulingInstance} {C : Certifi
   · rw [load_eq_zero i.2.2.2.1 (fun e he heu => h ⟨e, he, heu⟩) k]
     exact Nat.zero_le _
 
-private theorem sum_filter_map_eq {α : Type} (p : α → Bool) (f : α → ℕ) :
-    ∀ L : List α, ((L.filter p).map f).sum = (L.map fun x => if p x then f x else 0).sum
-  | [] => rfl
-  | x :: L => by
-    by_cases hx : p x <;> simp [hx, sum_filter_map_eq p f L]
-
 /-- **Loads as sums over the running tasks.** When the tasks of the entries are `0, …, n - 1` in
 some order and each entry is in the slot `σ` gives its task, the total requirement of the entries
 in the slot `u` is the sum over the tasks running at `u`. -/
@@ -400,8 +372,8 @@ private theorem sum_running_eq_load (i : ResourceConstrainedSchedulingInstance) 
         refine congrArg List.sum (List.map_congr_left fun e he => ?_)
         simp [σ', hmem e he, hσ e he (hmem e he)]
     _ = load i.2.2.2.1 C u k := by
-        rw [← sum_filter_map_eq]
-        rfl
+        rw [List.sum_map_ite]
+        simp [load, f]
 
 /-! #### Soundness -/
 
@@ -570,13 +542,12 @@ private theorem headOk_entriesOf (rows : List (List ℕ)) (slot : ℕ → ℕ) (
 private def Follows (slot : ℕ → ℕ) (a b : ℕ) : Prop :=
   (slot a = slot b ∧ a < b) ∨ slot a < slot b
 
-
 private theorem chainOk_entriesOf (rows : List (List ℕ)) (slot : ℕ → ℕ) (L : ℕ) :
     ∀ (prev : Option (ℕ × List ℕ)) (ts : List ℕ), (∀ t ∈ ts, (extRow rows t).length = L) →
       (∀ v post, prev = some (v, post) → post.length = L) → ts.IsChain (Follows slot) →
       chainOk (entriesOf rows slot prev ts) = true
-  | _, [], _, _, _ => rfl
-  | _, [_], _, _, _ => rfl
+  | _, [], _, _, _ => by simp [entriesOf, chainOk]
+  | _, [_], _, _, _ => by simp [entriesOf, chainOk]
   | prev, a :: b :: ts, hts, hprev, hchain => by
     have hρa := hts a (by simp)
     have hρb := hts b (by simp)
@@ -593,7 +564,7 @@ private theorem chainOk_entriesOf (rows : List (List ℕ)) (slot : ℕ → ℕ) 
     have hrest := chainOk_entriesOf rows slot L _ (b :: ts)
       (fun t ht => hts t (List.mem_cons_of_mem _ ht)) hnext (List.isChain_cons_cons.1 hchain).2
     simp only [entriesOf] at hrest ⊢
-    simp only [chainOk, Bool.and_eq_true]
+    rw [chainOk_cons_cons, Bool.and_eq_true]
     refine ⟨?_, hrest⟩
     have hab := (List.isChain_cons_cons.1 hchain).1
     simp only [stepOk, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq]
@@ -903,17 +874,6 @@ private theorem blocks_of_decode {α : Type} [BitstringEncoding α] {x : List Bo
   exact ⟨bs, Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb,
     List.mapM_eq_some_iff_forall₂.mp hm⟩
 
-private theorem decode_cons {α : Type} [BitstringEncoding α] {p r : List Bool} {a : α}
-    {l : List α} (hp : bitDecode (α := α) p = some a) (hr : bitDecode (α := List α) r = some l) :
-    bitDecode (α := List α) (delimit p ++ r) = some (a :: l) := by
-  change (undelimitBlocks r).bind (List.mapM bitDecode) = some l at hr
-  obtain ⟨bs, hb, hm⟩ := Option.bind_eq_some_iff.mp hr
-  have hr' := Cslib.Complexity.PolynomialEncoding.blocks_decode_sound hb
-  change (undelimitBlocks (delimit p ++ r)).bind (List.mapM bitDecode) = some (a :: l)
-  rw [hr', show delimit p ++ (bs.map delimit).flatten = ((p :: bs).map delimit).flatten by simp,
-    undelimitBlocks_flatten_delimit]
-  simp [List.mapM_cons, hp, hm]
-
 private theorem ne_nil_of_decode_entry {p : List Bool} {e : Entry}
     (h : bitDecode (α := Entry) p = some e) : p ≠ [] := by
   rintro rfl
@@ -953,10 +913,12 @@ private theorem entryRaw_eq {rowsw Dw mw Bw e : List Bool} {rows : List (List �
     simp only [hj] at hrow
     have hext : bitDecode (α := List ℕ) (delimit [true] ++
         frameAt (firstFrame (afterFrame e)) rowsw) = some (extRow rows t) := by
-      rw [extRow, List.getD_eq_getElem _ _ htn]
-      exact decode_cons (by rfl) hrow
-    have hbounds : bitDecode (α := List ℕ) (delimit mw ++ Bw) = some (m :: B) :=
-      decode_cons hm hB
+      rw [extRow, List.getD_eq_getElem _ _ htn,
+        Cslib.Complexity.PolynomialEncoding.decode_list_delimit, hrow]
+      rfl
+    have hbounds : bitDecode (α := List ℕ) (delimit mw ++ Bw) = some (m :: B) := by
+      rw [Cslib.Complexity.PolynomialEncoding.decode_list_delimit, hm, hB]
+      rfl
     rw [all2_decode hQ hext (fun q ρ a b hq hρ => by
         obtain ⟨hq₁, hq₂⟩ := decode_pair_fields hq
         rw [addRaw, decodeNat_eq_of_decode hq₁, decodeNat_eq_of_decode hq₂,
@@ -1013,8 +975,8 @@ private theorem consec_eq_chainOk : ∀ {b : List Bool} {e : Entry} {bs : List (
     have hb'' : bitDecode (α := Entry) b' = some e' := hb'
     have hne : b.isEmpty = false := by simpa using ne_nil_of_decode_entry hb
     have hne' : b'.isEmpty = false := by simpa using ne_nil_of_decode_entry hb''
-    simp only [consec, chainOk]
-    rw [consec_eq_chainOk hb'' hbs]
+    simp only [consec]
+    rw [chainOk_cons_cons, consec_eq_chainOk hb'' hbs]
     simp [chainStepRaw, hne, hne', stepPairRaw_eq hb hb'']
 
 private theorem chainRaw_eq {w : List Bool} {C : Certificate} (hw : bitDecode w = some C) :
