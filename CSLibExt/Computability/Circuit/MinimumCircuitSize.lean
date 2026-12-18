@@ -44,11 +44,13 @@ gap version from those gate counts.
 
 ## Implementation notes
 
-The gate counts are CSLib's circuit complexity on a support (`Cslib.Circuits.complexityOn`) under
-`Boolean.interpretation`. CSLib proves the De Morgan basis complete with the Lupanov construction,
-so every Boolean function has a circuit and the least gate count is attained, on all inputs and
-on every support. The truth-table bijection precomposes with the inverse of `lexInput n`, which is
-a bijection because coordinate `j` of `lexInput n i` is bit `n - 1 - j` of `i`.
+The gate counts are CSLib's circuit complexities `Cslib.Circuits.complexityOn` and
+`Cslib.Circuits.complexity` of the one-output function `single f` under `Boolean.interpretation`.
+CSLib proves the De Morgan basis complete with the Lupanov construction, so every Boolean function
+has a circuit and the least gate count is attained, on all inputs and on every support. The
+truth-table bijection sends `f` to `f ∘ lexInput n`. It is a bijection because `lexInput n` is
+one: coordinate `j` of `lexInput n i` is bit `n - 1 - j` of `i`, and two numbers below `2 ^ n`
+that agree in the bits `0, …, n - 1` are equal.
 -/
 
 @[expose] public section
