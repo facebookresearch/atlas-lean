@@ -27,10 +27,6 @@ $$
 - [Exponential decay bound for a Hurwitz matrix exponential](exponential-decay-bound-for-hurwitz-matrix-exponential.md)
 - [Exponential decay of linear systems under small bounded perturbations](exponential-decay-under-small-bounded-perturbations.md)
 
-## Expansion
-
-- Prove that in Floquet's factorization $\Pi(t, s) = P(t, t_0) \exp((t - s) Q(t_0)) P(s, t_0)^{-1}$, both $P(\cdot, t_0)$ and $P(\cdot, t_0)^{-1}$ are bounded on $\mathbb R$ (used without proof in Teschl, 2013, Section 3.7, before Corollary 3.22, p. 99).
-
 ## Sources
 
 - G. Teschl, *Ordinary Differential Equations and Dynamical Systems*, Graduate Studies in
