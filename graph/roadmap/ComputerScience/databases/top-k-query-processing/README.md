@@ -16,6 +16,8 @@
 - [Intersect Postings Tests](intersect-postings-tests.md)
 - [Inverted index and sorted postings intersection](inverted-index-and-sorted-postings-intersection.md)
 - [Gap coding with prefix codes is lossless](gap-coding-with-prefix-codes-is-lossless.md)
+- [Document identifier gaps](document-identifier-gaps.md)
+- [Elias gamma code](elias-gamma-code.md)
 
 ## Subtopics
 

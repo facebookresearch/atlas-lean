@@ -5,27 +5,22 @@ compression codes.
 
 ## Expansion
 
-A sound expansion has separate pages for:
-
-1. **Construction.** Sort-based (BSBI), single-pass in-memory (SPIMI) and multiway-merge construction all
-   produce the inverted index of the definition.
-2. **Gap transform.** For a strictly increasing list of positive document identifiers, the gaps (the first
-   identifier, then successive differences, all positive) determine the list by prefix sums.
-3. **Prefix codes.** Variable-byte, Elias gamma and Golomb–Rice codes with parameter $b \ge 1$ are prefix-free
-   on positive integers, so concatenations decode uniquely; the gamma code of $x \ge 1$ has
-   $2\lfloor \log_2 x \rfloor + 1$ bits.
-4. **Optimality.** For the geometric distribution $\Pr(x) = (1-p)^{x-1} p$ on $x \ge 1$, with $0 < p < 1$,
-   the Golomb code with parameter $b = \lceil \log(2-p) / (-\log(1-p)) \rceil$ has the least expected codeword
-   length among all prefix codes on the positive integers (Gallager and Van Voorhis); other parameters need
-   not.
-
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
-
-- Statement prerequisite: Inverted index and postings-merge correctness.
+1. **Construction.** Prove that blocked sort-based indexing (BSBI), single-pass in-memory indexing (SPIMI), and multiway-merge construction each produce the inverted index of the linked definition. Correctness of merging postings lists remains a separate prerequisite; strict ordering of the lists does not establish merge correctness.
+2. **Gap transform.** For a finite strictly increasing list of positive integer document identifiers, prove that every gap is positive and that the prefix sums recover the original list. The strict-order lemma supplies the ordering hypothesis for postings lists whose identifiers are positive.
+3. **Prefix codes.** Prove prefix-freeness on the positive integers and unique decoding of finite concatenations for variable-byte, Elias gamma, and Golomb codes with integer parameter $b\ge 1$, including the Rice specialization. Prove that the Elias gamma codeword for each positive integer $x$ has $2\lfloor\log_2 x\rfloor+1$ bits.
+4. **Optimality.** For $\Pr(X=x)=p(1-p)^{x-1}$ on positive integers $x$ with $0<p<1$, establish the Gallager–Van Voorhis result that the Golomb code with parameter $b=\lceil\log(2-p)/(-\log(1-p))\rceil$ minimizes expected codeword length among all prefix codes on the positive integers. Other parameters need not minimize that length.
 
 ## Depends on
 
+
 - [Prefix-free code](../../../InformationTheory/source-coding/prefix-codes/is-prefix-free.md)
+- [Inverted index](boolean-retrieval-and-inverted-indexes/build-index.md)
+- [Document identifier gaps](document-identifier-gaps.md)
+- [Elias gamma code](elias-gamma-code.md)
+
+## Proof depends on
+
+- [Postings are strictly increasing](boolean-retrieval-and-inverted-indexes/postings-pairwise-lt.md)
 
 ## Sources
 
