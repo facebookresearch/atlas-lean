@@ -10,7 +10,7 @@
 
 ## Proof depends on
 
-None.
+- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md) (undecidability of halting with both counters initially zero)
 
 ## Remarks
 
@@ -21,10 +21,14 @@ The source's claims beyond the statement above. Guillou, Sangnier and Sznajder (
 
 ## Expansion
 
-It remains to check whether the proof cited for undecidability covers repeated firing of the designated broadcast by one process under these reception rules. The undecidable problem used in that reduction still needs a link.
+The reduction from two-counter halting still needs three steps for this formulation of RepCover:
+
+- Initialize the simulation from a finite population entirely in the protocol's initial state.
+- Simulate the machine by broadcasts with mandatory reception, without rendezvous steps.
+- Prove that the machine halts if and only if some such population has an infinite execution in which one fixed process takes the designated broadcast infinitely often. The existence of an arbitrary infinite execution is not the target condition.
 
 ## Sources
 
 - Lucie Guillou, Arnaud Sangnier and Nathalie Sznajder, [*Wait-Only Broadcast Protocols Are Easier to Verify*](https://doi.org/10.4230/LIPIcs.MFCS.2025.53), MFCS 2025, LIPIcs 345, pp. 53:1–53:17, §1 (state coverability and liveness), §2 (RepCover and Theorem 2.3, including the attribution immediately after it), §5 (Theorems 5.2 and 5.4 for Wait-Only protocols).
-- The same authors, [*Wait-Only Broadcast Protocols are Easier to Verify*](https://arxiv.org/abs/2506.22144v1), arXiv:2506.22144v1 (2025), §1, §2.2 (Repeated Coverability and Theorem 2.4 with its attribution), abstract and §5 (Wait-Only bounds).
+- The same authors, [*Wait-Only Broadcast Protocols are Easier to Verify*](https://arxiv.org/abs/2506.22144v1), arXiv:2506.22144v1 (2025), §1, §2.2 (Repeated Coverability and Theorem 2.4 with its attribution), abstract and §5 (Wait-Only bounds). Appendix A, pp. 18–19, gives the two-counter halting problem and a broadcast simulation for synchronization, not a proof for RepCover.
 - Javier Esparza, Alain Finkel and Richard Mayr, [*On the Verification of Broadcast Protocols*](https://doi.org/10.1109/LICS.1999.782630), LICS 1999, pp. 352–359, Theorem 5.1 as cited by Guillou, Sangnier and Sznajder (not read; unverified).

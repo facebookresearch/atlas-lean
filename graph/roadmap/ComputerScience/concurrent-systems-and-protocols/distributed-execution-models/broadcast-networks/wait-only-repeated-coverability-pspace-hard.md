@@ -13,10 +13,12 @@ Restrict repeated coverability of a broadcast transition to Wait-Only protocols 
 
 - [Encoded DFA](../../../../TheoryOfComputation/decision-procedures/encoded-finite-automata/encoded-dfa.md)
 - [Language of an encoded DFA](../../../../TheoryOfComputation/decision-procedures/encoded-finite-automata/language.md)
+- PSPACE-hardness of intersection nonemptiness for a nonempty input list of complete deterministic finite automata over one alphabet, each with exactly one accepting state.
+- [From DFA intersection nonemptiness to Wait-Only repeated coverability](dfa-intersection-to-wait-only-repeated-coverability.md)
 
 ## Expansion
 
-The proof still needs the hardness of deciding whether a list of complete deterministic finite automata over a common alphabet, each with one accepting state, accepts a common word. It also needs the reduction from that problem to repeated coverability.
+The source problem still needs its hardness proof with both completeness of the transition tables and the single accepting state restriction. The reduction must preserve the answer in both directions and run in polynomial time in the total size of the list, with the number of automata part of the input.
 
 ## Sources
 
