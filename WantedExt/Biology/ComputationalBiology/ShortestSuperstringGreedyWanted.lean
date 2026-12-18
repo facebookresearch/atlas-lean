@@ -25,12 +25,12 @@ string of `S` as a contiguous substring, and `OPT(S)` is the length of a shortes
 * TGREEDY runs MGREEDY and then merges the strings of `T` by GREEDY. Theorem 11: its output has
   length at most `3 OPT(S)`.
 
-This module states the bounds of GREEDY and TGREEDY (`greedy_le_four_opt`,
-`tgreedy_le_three_opt`) and defines the runs of GREEDY (`GreedyReaches`). The bound of MGREEDY is
-proved as `mgreedy_le_four_opt` in
-`CSLibExt.Biology.ComputationalBiology.ShortestSuperstringMGreedy`, and the other definitions that
-these statements use, the runs of MGREEDY (`MGreedyReaches`) included, are in
-`CSLibExt.Biology.ComputationalBiology.ShortestSuperstringGreedyDefs`.
+This module states the bound of GREEDY (`greedy_le_four_opt`). The bounds of MGREEDY and TGREEDY
+are proved as `mgreedy_le_four_opt` in
+`CSLibExt.Biology.ComputationalBiology.ShortestSuperstringMGreedy` and as `tgreedy_le_three_opt` in
+`CSLibExt.Biology.ComputationalBiology.ShortestSuperstringTGreedy`, and the definitions that these
+statements use, the runs of GREEDY (`GreedyReaches`) and of MGREEDY (`MGreedyReaches`) included,
+are in `CSLibExt.Biology.ComputationalBiology.ShortestSuperstringGreedyDefs`.
 
 Every run with any tie-breaking is covered: the runs are relations (`GreedyReaches`,
 `MGreedyReaches`), and the theorems hold for every result they relate to `S`, MGREEDY's for every
@@ -53,17 +53,6 @@ namespace WantedExt.Biology.ComputationalBiology.ShortestSuperstringGreedyWanted
 
 variable {α : Type*} [DecidableEq α]
 
-/-- `GreedyReaches L r`: some run of **GREEDY** on the list `L` ends with the single string `r`.
-At each step a pair of distinct positions `i ≠ j` with maximum overlap among all such pairs is
-merged, ties broken arbitrarily. -/
-inductive GreedyReaches : List (List α) → List α → Prop
-  | single (s : List α) : GreedyReaches [s] s
-  | step (L : List (List α)) (i j : Fin L.length) (hij : i ≠ j)
-      (hmax : ∀ i' j' : Fin L.length, i' ≠ j' →
-        overlap (L.get i') (L.get j') ≤ overlap (L.get i) (L.get j))
-      (r : List α) (h : GreedyReaches (mergeStr (L.get i) (L.get j) :: eraseTwo L i j) r) :
-      GreedyReaches L r
-
 /-- **GREEDY is a 4-approximation** (Blum, Jiang, Li, Tromp and Yannakakis 1994, Theorem 12):
 for a nonempty, substring-free list `S` of strings without repetition, every result `r` of a run
 of GREEDY on `S` is a common superstring of `S` of length at most `4 OPT(S)`.
@@ -72,16 +61,5 @@ Source: Blum, Jiang, Li, Tromp and Yannakakis (1994), Theorem 12. -/
 public theorem_wanted greedy_le_four_opt (S : List (List α)) (hne : S ≠ []) (hnd : S.Nodup)
     (hfree : SubstringFree S) (r : List α) (hr : GreedyReaches S r) :
     IsSuperstring r S ∧ r.length ≤ 4 * optLength S
-
-/-- **TGREEDY is a 3-approximation** (Blum, Jiang, Li, Tromp and Yannakakis 1994, Theorem 11): for
-a nonempty, substring-free list `S` without repetition, for every run of MGREEDY from `S` with an
-empty finished list that ends with the finished list `T`, and every result `r` of a run of GREEDY
-on `T`, `r` is a common superstring of `S` of length at most `3 OPT(S)`.
-
-Source: Blum, Jiang, Li, Tromp and Yannakakis (1994), Theorem 11. -/
-public theorem_wanted tgreedy_le_three_opt (S : List (List α)) (hne : S ≠ []) (hnd : S.Nodup)
-    (hfree : SubstringFree S) (T : List (List α)) (hT : MGreedyReaches S [] T) (r : List α)
-    (hr : GreedyReaches T r) :
-    IsSuperstring r S ∧ r.length ≤ 3 * optLength S
 
 end WantedExt.Biology.ComputationalBiology.ShortestSuperstringGreedyWanted
