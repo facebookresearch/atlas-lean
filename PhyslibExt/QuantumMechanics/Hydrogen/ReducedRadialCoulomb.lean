@@ -47,7 +47,8 @@ representatives themselves. The graph identity below verifies single-valuedness 
 ## iv. References
 
 * [G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to Schrödinger
-  Operators* (2nd ed., §10.4, pp. 265–267, (10.45), (10.48)–(10.51), (10.58))][teschl2014quantum]
+  Operators* (2nd ed., §10.4, pp. 265–267, (10.45), (10.48)–(10.51),
+  (10.58))][teschl2014mathematical]
 -/
 
 @[expose] public section
@@ -69,7 +70,7 @@ local notation "ℋ" => Lp ℂ 2 μ₊
 Only values at positive radii are used in the half-line problem.
 
 Source: [G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to
-Schrödinger Operators* (2nd ed., §10.4, pp. 265–266, (10.45), (10.49))][teschl2014quantum]. -/
+Schrödinger Operators* (2nd ed., §10.4, pp. 265–266, (10.45), (10.49))][teschl2014mathematical]. -/
 def reducedRadialProfile (R : ℝ → ℂ) (r : ℝ) : ℂ := r * R r
 
 /-- Graph of the reduced radial Coulomb expression for positive coupling `γ` and orbital
@@ -81,7 +82,7 @@ as `r` tends to zero from the right.
 
 Source: [G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to
 Schrödinger Operators* (2nd ed., §10.4, pp. 266–267, (10.50)–(10.51), Theorem 10.9,
-(10.58); §2.7, p. 95, (2.117))][teschl2014quantum]. -/
+(10.58); §2.7, p. 95, (2.117))][teschl2014mathematical]. -/
 def radialCoulombGraph (γ : {x : ℝ // 0 < x}) (ℓ : ℕ) : Submodule ℂ (ℋ × ℋ) where
   carrier := {x | ∃ u v w : ℝ → ℂ, x.1 =ᵐ[μ₊] u ∧
     (∀ a b, 0 < a → a < b → AbsolutelyContinuousOnInterval u a b ∧
@@ -137,7 +138,7 @@ continuous representatives of `u` and `u'`, square integrability of the result, 
 
 Source: [G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to
 Schrödinger Operators* (2nd ed., §10.4, pp. 265–267, (10.45), (10.48)–(10.51), Theorem 10.9,
-(10.58); §2.7, p. 95, (2.117))][teschl2014quantum]. -/
+(10.58); §2.7, p. 95, (2.117))][teschl2014mathematical]. -/
 def reducedRadialCoulombOperator (γ : {x : ℝ // 0 < x}) (ℓ : ℕ) : ℋ →ₗ.[ℂ] ℋ :=
   (radialCoulombGraph γ ℓ).toLinearPMap
 
@@ -145,7 +146,7 @@ def reducedRadialCoulombOperator (γ : {x : ℝ // 0 < x}) (ℓ : ℕ) : ℋ →
 determines a unique output class independently of the representatives.
 
 Source: [G. Teschl, *Mathematical Methods in Quantum Mechanics: With Applications to
-Schrödinger Operators* (2nd ed., §10.4, p. 266, (10.50)–(10.51))][teschl2014quantum]
+Schrödinger Operators* (2nd ed., §10.4, p. 266, (10.50)–(10.51))][teschl2014mathematical]
 for the domain and action; the graph identity is derived here. -/
 lemma reducedRadialCoulombOperator_graph (γ : {x : ℝ // 0 < x}) (ℓ : ℕ) :
     (reducedRadialCoulombOperator γ ℓ).graph = radialCoulombGraph γ ℓ := by
