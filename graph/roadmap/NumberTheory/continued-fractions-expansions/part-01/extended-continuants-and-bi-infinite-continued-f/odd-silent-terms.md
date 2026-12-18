@@ -1,6 +1,6 @@
 # Terms of a $\sigma$-silent sequence for odd $\sigma \ge 5$
 
-Let $\sigma \ge 5$ be an odd
+Let $\sigma$ be an odd
 integer, let $x, y, z : \mathbb{Z} \to \mathbb{Z}$ be bi-infinite integer sequences, and write
 $K_a(x)_b$ for the extended continuant of order $a$ with start index $b$. Suppose that for every
 natural number $i$, $K_i(x)_0 = K_i(y)_0$, $K_{i-1}(x)_1 = K_{i-1}(y)_1$,
@@ -15,4 +15,4 @@ The paper states the second formula as a quotient for $x_{-\sigma+2}$; here it i
 
 ## Sources
 
-- Dixon J. Jones, *Extended Continuants and Bi-infinite Periodic Continued Fractions*, INTEGERS 26 (2026), Article A73, Theorem 7.
+- Dixon J. Jones, *Extended Continuants and Bi-infinite Periodic Continued Fractions*, INTEGERS 26 (2026), Article A73, Theorem 7, stated there for odd $\sigma \ge 5$; the other odd $\sigma$ are derived here.

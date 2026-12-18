@@ -255,8 +255,7 @@ private theorem oddSilent_boundary (x z : ℤ → ℤ) (σ : ℤ) (hσ : Odd σ)
     linear_combination LH1 + (z 0) * LH2 - B2 + (x (-σ + 2)) * P3
   exact ⟨P2, P3, P4⟩
 
-set_option linter.unusedVariables false in
-/-- **Terms of a $\sigma$-silent sequence for odd $\sigma \ge 5$.** Let $\sigma \ge 5$ be an odd
+/-- **Terms of a $\sigma$-silent sequence for odd $\sigma$.** Let $\sigma$ be an odd
 integer, let $x, y, z : \mathbb{Z} \to \mathbb{Z}$ be bi-infinite integer sequences, and write
 $K_a(x)_b$ for the extended continuant of order $a$ with start index $b$. Suppose that for every
 natural number $i$, $K_i(x)_0 = K_i(y)_0$, $K_{i-1}(x)_1 = K_{i-1}(y)_1$,
@@ -270,8 +269,9 @@ $n \ge \sigma + 1$.
 The paper states the second formula as a quotient for $x_{-\sigma+2}$; here it is multiplied out.
 
 Source: Dixon J. Jones, *Extended Continuants and Bi-infinite Periodic Continued Fractions*,
-INTEGERS 26 (2026), Article A73, Theorem 7. -/
-public theorem oddSilent_terms (x y z : ℤ → ℤ) (σ : ℤ) (hσ : Odd σ) (h5 : 5 ≤ σ)
+INTEGERS 26 (2026), Article A73, Theorem 7,
+stated there for odd $\sigma \ge 5$; the other odd $\sigma$ are derived here. -/
+public theorem oddSilent_terms (x y z : ℤ → ℤ) (σ : ℤ) (hσ : Odd σ)
     (heast : ∀ i : ℕ, extendedContinuant x i 0 = extendedContinuant y i 0 ∧
       extendedContinuant x ((i : ℤ) - 1) 1 = extendedContinuant y ((i : ℤ) - 1) 1)
     (hwest : ∀ i : ℕ, extendedContinuant x (-(i : ℤ) - σ - 1) 0 = extendedContinuant z i 0 ∧

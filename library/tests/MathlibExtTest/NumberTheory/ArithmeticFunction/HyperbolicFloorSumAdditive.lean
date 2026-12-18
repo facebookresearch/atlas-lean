@@ -36,7 +36,7 @@ example (P : Polynomial ℝ)
     simpa [Real.norm_of_nonneg (Real.rpow_nonneg (by norm_num : (0 : ℝ) ≤ 2) _)] using
       Real.one_le_rpow (by norm_num : (1 : ℝ) ≤ 2) (by positivity : 0 ≤ (n : ℝ) / 2)
   have h := hyperbolic_floor_sum_asymptotic_additive 2 le_rfl P (by simpa using hP)
-    (fun _ => -1) (by norm_num) hg
+    (fun _ => -1) hg
   simpa [sum_range_succ, negOmega, moment, sub_eq_add_neg] using h
 
 end MetaMathlibExt.HyperbolicFloorSumAdditiveTest
