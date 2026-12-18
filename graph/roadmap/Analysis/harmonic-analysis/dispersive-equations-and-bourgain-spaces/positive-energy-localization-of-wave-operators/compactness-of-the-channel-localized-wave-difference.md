@@ -18,14 +18,17 @@ is compact. In particular, it takes weakly null sequences to sequences convergin
 
 ## Proof depends on
 
+
 - [Weakly convergent sequences are norm-bounded](../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/bdd-above-norm-range-of-forall-tendsto.md): the input sequence is norm bounded, so one integrable scalar majorant works for the sequence.
 - [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): apply dominated convergence to the norms in the time integral after regularization, not directly to an unbounded operator-valued integrand.
 - [Compact operators send weakly null sequences to norm null sequences](../../../operator-theory/compact-and-fredholm/complete-continuity-of-compact-operators/tendsto-apply-of-is-compact-operator-of-2.md): at any common nonreal $z$, $R_H(z)VR_{H_0}(z)=R_{H_0}(z)-R_H(z)$ is compact. At fixed time apply it to the weakly null sequence $e^{-isH_0}(H_0-zI)f(H_0)P_\pm\psi_n$; the operator acting on $\psi_n$ is bounded. This uses compactness to obtain norm convergence, not the converse.
 - [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
+- [Second resolvent formula on a common domain](second-resolvent-formula.md)
+- [Compactness from norm convergence on weakly null sequences](compactness-from-weak-null-sequences.md)
 
 ## Expansion
 
-Attach the Duhamel identity (12.13) on the matching time ray, the integrable majorant (12.32) from the short-range tail and Perry’s estimate, the compact resolvent difference of Lemma 12.8, the converse weak-null compactness criterion of Lemma 6.9(iii)⇒(i), and the removal of the auxiliary resolvent by intertwining (12.8), as used in Lemma 12.10.
+Attach the Duhamel identity (12.13) on the matching time ray and the integrable majorant (12.32) obtained from the short-range tail bound and Perry’s estimate. Establish compactness of the resolvent difference under the stated short-range hypotheses as used in Lemma 12.8; the second resolvent formula identifies the difference but does not establish its compactness. Attach the removal of the auxiliary resolvent using the intertwining identity (12.8) in the proof of Lemma 12.10.
 
 ## Sources
 
