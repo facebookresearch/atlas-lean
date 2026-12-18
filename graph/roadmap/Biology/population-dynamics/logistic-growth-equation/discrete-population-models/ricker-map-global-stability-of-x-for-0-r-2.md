@@ -4,9 +4,19 @@ Let $f(x) = x e^{r(1 - x)}$ on $(0, \infty)$ with $r > 0$; its positive fixed po
 
 ## Expansion
 
-1. The Ricker map on $(0, \infty)$, its fixed point and the local stability condition $|1 - r| \le 1$ (with the neutral case $r = 2$ handled by the global argument).
-2. The enveloping lemma (Cull, Walsh and Wherry 2008, Theorem 3, p. 31, in a more general form): for a continuous $f$ with a unique positive fixed point, $f(x) > x$ below and $f(x) < x$ above it, and an envelope $h$ of the stated kind with $h \circ h = \mathrm{id}$, every orbit converges to the fixed point.
-3. The verification that $h(x) = 2 - x$ envelopes the Ricker map exactly when $r \le 2$, including the behaviour for $x \ge 2$.
+1. Justify the local-stability condition from the multiplier: local contraction for $0<r<2$ and repulsion for $r>2$. Treat the neutral multiplier at $r=2$ by the global argument rather than by linearization.
+2. Supply the proof of the continuous, single-valued case of the Enveloping Theorem (Theorem 3, p. 31). State the interval self-map hypotheses, the strict inequalities on both sides of the unique fixed point, the conditions excluding limiting contact away from it, and the self-inverse property of the envelope.
+3. Prove the converse that the reflection bounds fail for $r>2$. For $0<r\le 2$, the strict bounds already include $x\ge 2$, where $2-x$ is nonpositive. To apply the involution on $(0,2)$, show that this interval is forward invariant and that every orbit starting at $x_0\ge 2$ eventually enters it.
+
+## Depends on
+
+- [The Ricker map](ricker-map.md)
+
+## Proof depends on
+
+- [Unique positive fixed point of the Ricker map](ricker-positive-fixed-point.md)
+- [Multiplier at the Ricker fixed point](ricker-fixed-point-multiplier.md)
+- [Reflection bounds for the Ricker map when 0 < r ≤ 2](ricker-reflection-bounds.md)
 
 ## Sources
 
