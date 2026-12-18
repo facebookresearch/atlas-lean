@@ -24,7 +24,34 @@ import Mathlib.Tactic.Linarith
 /-!
 # DOMINATING SET is in NP
 
-MODULE_DOC_PLACEHOLDER
+A certificate for an instance `(n, E, K)` gives every edge `(u, v)` of `E`, in order, a pair
+`(a, b)`: the colors of `u` and `v`. In the intended certificate a vertex of the dominating set
+`S` has itself as color, and a vertex outside `S` has a neighbor in `S` as color. The check
+`Verification.ok` asks that there are as many color pairs as edges; that every edge has distinct
+endpoints below `n`, gives `v` the color `v` when it gives `u` the color `v`, and gives `u` the
+color `u` when it gives `v` the color `u`; that every two edges are neither equal nor reversed
+and give equal endpoints equal colors (the check `GraphColoring.Verification.allPairs` of the
+GRAPH COLORING verifier); and that `n ≤ K + T`, where `T` counts the links, the edges at which an
+endpoint has the other endpoint as color. The vertex count and the bound are only compared, never
+unrolled, so the certificate stays small when `n` is large and most vertices are isolated.
+
+* `Verification.sound` and `Verification.complete`: a passing certificate gives a well-formed
+  instance and a dominating set of at most `K` vertices (the vertices below `n` that are not the
+  linked endpoint of a link), and a well-formed instance with such a set has a passing
+  certificate whose colors are endpoints of edges.
+* `Verification.dominatingSetDec_iff`: DOMINATING SET accepts `x` exactly when some witness of
+  length at most `15 (|x| + 1)²` passes `Verification.dsCheck`, the check on bit strings.
+* `Verification.Top.prog`: a multi-stack Turing machine that decodes the instance and the
+  witness as the GRAPH COLORING verifier does and runs the check phase `Verification.Check.prog`,
+  which counts the links in binary on the stack holding `K`; `Verification.Top.full_run` bounds
+  its running time.
+* `dominatingSet_mem_NP`: DOMINATING SET is in NP.
+
+The machine reuses the stacks, bit-stack primitives, register files, list recursions and decoding
+embeddings of `CSLibExt.Complexity.NPComplete.GraphColoring.Membership`. Its check phase adapts
+that module's check phase (the tests on one record, the counter and the final comparison are
+new), and its increment `Verification.incr` follows the private increment of
+`CSLibExt.Complexity.NPComplete.FlowShopScheduling.Membership`.
 -/
 
 @[expose] public section
@@ -32,7 +59,28 @@ MODULE_DOC_PLACEHOLDER
 /-!
 ## DOMINATING SET: a sparse certificate check
 
-SPEC_DOC_PLACEHOLDER
+A certificate for an instance `(n, E, K)` gives the `j`-th edge `(u, v)` of `E` the colors
+`(a, b)` of its endpoints. Writing `r = (u, v, a, b)` for the records, the check `ok` asks that
+there are as many color pairs as edges; that every record has `u, v < n` and `u ≠ v`, gives `v`
+the color `v` when it gives `u` the color `v`, and gives `u` the color `u` when it gives `v` the
+color `u` (`single`); that every two records at different positions satisfy
+`GraphColoring.Verification.pairOk` (they are not the same edge, not reversed edges, and equal
+endpoints get equal colors); and that `n ≤ K + T`, where `T` counts the link records, those with
+`a = v` or `b = u` (`link`).
+
+* `sound`: a passing certificate gives a well-formed instance and a dominating set of at most
+  `K` vertices, the vertices below `n` other than the linked endpoints (`linked`) of the link
+  records. A linked endpoint has the other endpoint of its record as color, and that vertex has
+  itself as color, so it is not a linked endpoint; distinct link records have distinct linked
+  endpoints.
+* `complete`: a well-formed instance with a dominating set `S` of at most `K` vertices has a
+  passing certificate, in which a vertex of `S` has itself as color and a vertex outside `S` a
+  neighbor in `S`. Every vertex outside `S` is the linked endpoint of the record of the edge to
+  that neighbor, so `T` is at least `n - |S|`.
+* `dominatingSetDec_iff`: DOMINATING SET accepts `x` exactly when some witness of length at most
+  `15 (|x| + 1)²` passes `dsCheck`, the check on decoded bit strings.
+* `dominatingSetDec_mem_NP_of_isPolyTime`: membership in NP follows from polynomial-time
+  computability of `dsCheck`.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
@@ -236,7 +284,7 @@ theorem sound {n K : ℕ} {es cs : List (ℕ × ℕ)} (h : ok n K es cs = true) 
       obtain ⟨r, hr, -, rfl⟩ := (hmem x).1 hx
       exact hlt r hr
     refine ⟨Finset.univ.filter fun v : Fin n => v.val ∉ F, ?_, fun v => ?_⟩
-    · show (Finset.univ.filter fun v : Fin n => v.val ∉ F).card ≤ K
+    · change (Finset.univ.filter fun v : Fin n => v.val ∉ F).card ≤ K
       rw [card_filter_not_mem hFn, hFc]
       omega
     · by_cases hv : v.val ∈ F
@@ -591,7 +639,8 @@ theorem incr_run {self back : Λ} {c t : K} (hp : M self = incr c t self back) (
 theorem incr_full {self back next : Λ} {c t : K} (hp : M self = incr c t self back)
     (hb : M back = moveAll t c back next) (hct : c ≠ t) {p : List Bool} {S : Stk K}
     (hc : S c = p) (ht : S t = []) (v : Bool) :
-    ∃ v', RunLe M (2 * p.length + 4) ⟨some self, v, S⟩ ⟨some next, v', update S c (incrBits p)⟩ := by
+    ∃ v', RunLe M (2 * p.length + 4) ⟨some self, v, S⟩
+      ⟨some next, v', update S c (incrBits p)⟩ := by
   obtain ⟨v₁, S₁, r₁, h₁, h₂, h₃⟩ := incr_run hp hct p v S hc
   obtain ⟨v₂, r₂⟩ := moveAll_run hb hct.symm v₁ S₁
   have he : update (update S₁ t []) c ((S₁ t).reverse ++ S₁ c) = update S c (incrBits p) := by
@@ -612,7 +661,15 @@ end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
 /-!
 ## The check phase of the DOMINATING SET verifier
 
-CHECK_DOC_PLACEHOLDER
+A component on the stacks `GraphColoring.Verification.Check.K` of the GRAPH COLORING check phase.
+It starts with the canonical encodings `N` of `n` and `Kc` of `K`, and the canonical list
+encodings `U`, `V`, `A`, `B` of the first endpoints, second endpoints, first colors and second
+colors. It repeatedly takes the top record off `U, V, A, B` into the holding stacks
+`HU, HV, HA, HB`, tests it alone (`single`), adds one to `Kc` in binary when it is a link record
+(`incr`), and tests it against every later record (`pairOk`), moving the later records onto the
+temporary stacks `TU, TV, TA, TB` and back. When the records run out, it accepts exactly when
+`Kc` is not below `N`. The comparisons use the scratch stacks `S1`, `S2`, and the increment uses
+`S1`.
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
@@ -620,7 +677,8 @@ namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
 open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.BitstringEncoding
 open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification
   (Stk moveAll mvBlk eqHB eqRaw ltRaw)
-open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (K F src hold tmp TL Kind)
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check
+  (K F src hold tmp TL Kind)
 
 /-- The test sites. -/
 inductive Site | lu | lv | nuv | av | bv | bu | au
@@ -1541,3 +1599,527 @@ theorem check_run (n K : ℕ) (us vs as bs : List ℕ) (hl₁ : us.length = vs.l
   exact hmono.trans (Nat.le_add_right _ _)
 
 end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Check
+
+/-!
+## The DOMINATING SET verifier machine
+
+The verifier component decodes `x` (the canonical encoding of `n × E × K`) with the existing pair
+splitter, Nat normalizer and Nat-pair list projector, decodes the witness `w` (a list of color
+pairs) with the projector, and runs the check phase `Check.prog` on the canonical results. Its
+stacks and embeddings are those of the GRAPH COLORING verifier
+(`GraphColoring.Verification.Top`).
+-/
+
+namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Top
+
+open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.TM2Embedding
+open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolynomialEncoding Cslib.Complexity.FramedCNF
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Top
+  (TK s1E s2E n1E n2E itE wiE ckE tst)
+
+/-- The labels: the six decoding phases, the check phase, and the outcomes. -/
+inductive TL | s1 (l : PairSplit.Lab) | n1 (l : NormalizeMachine.Lab) | s2 (l : PairSplit.Lab)
+  | it (l : ListNatPair.Lab) | n2 (l : NormalizeMachine.Lab) | wi (l : ListNatPair.Lab)
+  | ck (l : Check.Lab) | yes | no
+  deriving DecidableEq
+
+/-- Every label is named by a small sum type. -/
+def tlOf : (PairSplit.Lab ⊕ NormalizeMachine.Lab ⊕ PairSplit.Lab ⊕ ListNatPair.Lab ⊕
+    NormalizeMachine.Lab ⊕ ListNatPair.Lab ⊕ Check.Lab ⊕ Bool) → TL
+  | .inl l => .s1 l
+  | .inr (.inl l) => .n1 l
+  | .inr (.inr (.inl l)) => .s2 l
+  | .inr (.inr (.inr (.inl l))) => .it l
+  | .inr (.inr (.inr (.inr (.inl l)))) => .n2 l
+  | .inr (.inr (.inr (.inr (.inr (.inl l))))) => .wi l
+  | .inr (.inr (.inr (.inr (.inr (.inr (.inl l)))))) => .ck l
+  | .inr (.inr (.inr (.inr (.inr (.inr (.inr b)))))) => if b then .yes else .no
+
+instance : Fintype TL :=
+  Fintype.ofSurjective tlOf fun l => by
+    cases l with
+    | s1 l => exact ⟨.inl l, rfl⟩
+    | n1 l => exact ⟨.inr (.inl l), rfl⟩
+    | s2 l => exact ⟨.inr (.inr (.inl l)), rfl⟩
+    | it l => exact ⟨.inr (.inr (.inr (.inl l))), rfl⟩
+    | n2 l => exact ⟨.inr (.inr (.inr (.inr (.inl l)))), rfl⟩
+    | wi l => exact ⟨.inr (.inr (.inr (.inr (.inr (.inl l))))), rfl⟩
+    | ck l => exact ⟨.inr (.inr (.inr (.inr (.inr (.inr (.inl l)))))), rfl⟩
+    | yes => exact ⟨.inr (.inr (.inr (.inr (.inr (.inr (.inr true)))))), rfl⟩
+    | no => exact ⟨.inr (.inr (.inr (.inr (.inr (.inr (.inr false)))))), rfl⟩
+
+/-! ### Label maps and the program -/
+
+/-- The labels of the first split, which goes on to the first normalization. -/
+def s1L : PairSplit.Lab → TL | .good => .n1 (.read none) | .bad => .no | l => .s1 l
+/-- The labels of the first normalization, which goes on to the second split. -/
+def n1L : NormalizeMachine.Lab → TL | .done => .s2 .read | l => .n1 l
+/-- The labels of the second split, which goes on to the edge projection. -/
+def s2L : PairSplit.Lab → TL | .good => .it .loop | .bad => .no | l => .s2 l
+/-- The labels of the edge projection, which goes on to the second normalization. -/
+def itL : ListNatPair.Lab → TL | .good => .n2 (.read none) | .bad => .no | l => .it l
+/-- The labels of the second normalization, which goes on to the color projection. -/
+def n2L : NormalizeMachine.Lab → TL | .done => .wi .loop | l => .n2 l
+/-- The labels of the color projection, which goes on to the check phase. -/
+def wiL : ListNatPair.Lab → TL | .good => .ck .oh | .bad => .no | l => .wi l
+/-- The labels of the check phase, whose outcomes are the verifier's. -/
+def ckL : Check.Lab → TL | .yes => .yes | .no => .no | l => .ck l
+
+/-- The verifier program. -/
+def prog : TL → TM2.Stmt (fun _ : TK => Bool) TL Bool
+  | .s1 l => mapS s1E s1L (PairSplit.prog l)
+  | .n1 l => mapS n1E n1L (NormalizeMachine.prog l)
+  | .s2 l => mapS s2E s2L (PairSplit.prog l)
+  | .it l => mapS itE itL (ListNatPair.prog l)
+  | .n2 l => mapS n2E n2L (NormalizeMachine.prog l)
+  | .wi l => mapS wiE wiL (ListNatPair.prog l)
+  | .ck l => mapS ckE ckL (Check.prog l)
+  | .yes | .no => .halt
+
+theorem embeds_s1 : Embeds s1E s1L PairSplit.prog prog := by
+  intro l; cases l with
+  | read | copy => exact Or.inl rfl
+  | good | bad => exact Or.inr rfl
+
+theorem embeds_s2 : Embeds s2E s2L PairSplit.prog prog := by
+  intro l; cases l with
+  | read | copy => exact Or.inl rfl
+  | good | bad => exact Or.inr rfl
+
+theorem embeds_n1 : Embeds n1E n1L NormalizeMachine.prog prog := by
+  intro l; cases l with
+  | read _ | copy => exact Or.inl rfl
+  | done => exact Or.inr rfl
+
+theorem embeds_n2 : Embeds n2E n2L NormalizeMachine.prog prog := by
+  intro l; cases l with
+  | read _ | copy => exact Or.inl rfl
+  | done => exact Or.inr rfl
+
+theorem embeds_it : Embeds itE itL ListNatPair.prog prog := by
+  intro l; cases l with
+  | loop | block | back | pair _ | emit _ | finish _ => exact Or.inl rfl
+  | good | bad => exact Or.inr rfl
+
+theorem embeds_wi : Embeds wiE wiL ListNatPair.prog prog := by
+  intro l; cases l with
+  | loop | block | back | pair _ | emit _ | finish _ => exact Or.inl rfl
+  | good | bad => exact Or.inr rfl
+
+theorem embeds_ck : Embeds ckE ckL Check.prog prog := by
+  intro l; cases l with
+  | yes | no => exact Or.inr rfl
+  | _ => exact Or.inl rfl
+
+end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Top
+
+/-!
+## Runs of the DOMINATING SET verifier machine: the phases
+-/
+
+namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Top
+
+open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.TM2Embedding
+open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolynomialEncoding Cslib.Complexity.FramedCNF
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Top
+  (TK s1E s2E n1E n2E itE wiE ckE tst)
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (wt initRegs checkBound)
+
+local notation "CK" => MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K
+
+theorem s1_good (p r w : List Bool) (C : CK → List Bool) (v : Bool) :
+    ∃ v', RunLe prog ((delimit p ++ r).length + 1)
+      ⟨some (.s1 .read), v, tst (delimit p ++ r) w [] [] C⟩
+      ⟨some (.n1 (.read none)), v', tst r w p [] C⟩ := by
+  obtain ⟨v', T, hr, hf, ha⟩ := PairSplit.run_embedded s1E s1L embeds_s1 (delimit p ++ r) v
+    (tst (delimit p ++ r) w [] [] C) (by intro k; cases k <;> simp [s1E, PairSplit.st, tst])
+  have hu : undelimit (delimit p ++ r) = some (p, r) := undelimit_delimit p r
+  have ha := ha p r hu
+  rw [hu] at hr
+  have he : T = tst r w p [] C := by
+    funext k
+    cases k with
+    | X => simpa [s1E, PairSplit.st, tst] using ha .input
+    | P1 => simpa [s1E, PairSplit.st, tst] using ha .left
+    | SC => simpa [s1E, PairSplit.st, tst] using ha .scratch
+    | _ => exact hf _ (by intro j; cases j <;> simp [s1E])
+  exact ⟨v', he ▸ hr⟩
+
+theorem s1_bad {x : List Bool} (h : undelimit x = none) (w : List Bool) (C : CK → List Bool)
+    (v : Bool) : ∃ v' T, RunLe prog (x.length + 1) ⟨some (.s1 .read), v, tst x w [] [] C⟩
+      ⟨some .no, v', T⟩ := by
+  obtain ⟨v', T, hr, -, -⟩ := PairSplit.run_embedded s1E s1L embeds_s1 x v
+    (tst x w [] [] C) (by intro k; cases k <;> simp [s1E, PairSplit.st, tst])
+  rw [h] at hr
+  exact ⟨v', T, hr⟩
+
+theorem s2_good (p r w : List Bool) (C : CK → List Bool) (v : Bool) :
+    ∃ v', RunLe prog ((delimit p ++ r).length + 1)
+      ⟨some (.s2 .read), v, tst (delimit p ++ r) w [] [] C⟩
+      ⟨some (.it .loop), v', tst r w [] p C⟩ := by
+  obtain ⟨v', T, hr, hf, ha⟩ := PairSplit.run_embedded s2E s2L embeds_s2 (delimit p ++ r) v
+    (tst (delimit p ++ r) w [] [] C) (by intro k; cases k <;> simp [s2E, PairSplit.st, tst])
+  have hu : undelimit (delimit p ++ r) = some (p, r) := undelimit_delimit p r
+  have ha := ha p r hu
+  rw [hu] at hr
+  have he : T = tst r w [] p C := by
+    funext k
+    cases k with
+    | X => simpa [s2E, PairSplit.st, tst] using ha .input
+    | P2 => simpa [s2E, PairSplit.st, tst] using ha .left
+    | SC => simpa [s2E, PairSplit.st, tst] using ha .scratch
+    | _ => exact hf _ (by intro j; cases j <;> simp [s2E])
+  exact ⟨v', he ▸ hr⟩
+
+theorem s2_bad {x : List Bool} (h : undelimit x = none) (w : List Bool) (C : CK → List Bool)
+    (v : Bool) : ∃ v' T, RunLe prog (x.length + 1) ⟨some (.s2 .read), v, tst x w [] [] C⟩
+      ⟨some .no, v', T⟩ := by
+  obtain ⟨v', T, hr, -, -⟩ := PairSplit.run_embedded s2E s2L embeds_s2 x v
+    (tst x w [] [] C) (by intro k; cases k <;> simp [s2E, PairSplit.st, tst])
+  rw [h] at hr
+  exact ⟨v', T, hr⟩
+
+theorem n1_run (p r w : List Bool) (C : CK → List Bool) (v : Bool) :
+    ∃ v', RunLe prog (2 * p.length + 3) ⟨some (.n1 (.read none)), v, tst r w p [] C⟩
+      ⟨some (.s2 .read), v', tst r w [] [] (update C .N (normalizeNat p ++ C .N))⟩ := by
+  obtain ⟨v', hr⟩ := normalizeNat_run_frame p (C .N) v
+  obtain ⟨T, ht, ha, hf⟩ := runLe_embed n1L embeds_n1 hr (S' := tst r w p [] C)
+    (by intro k; cases k <;> simp [n1E, NormalizeMachine.st, tst])
+  have he : T = tst r w [] [] (update C .N (normalizeNat p ++ C .N)) := by
+    funext k
+    cases k with
+    | P1 => simpa [n1E, NormalizeMachine.st, tst] using ha .input
+    | BF => simpa [n1E, NormalizeMachine.st, tst] using ha .buffer
+    | C k =>
+      by_cases hk : k = .N
+      · subst hk; simpa [n1E, NormalizeMachine.st, tst] using ha .output
+      · rw [hf _ (by intro j; cases j <;> simp [n1E, Ne.symm hk])]
+        simp [tst, hk]
+    | _ => exact hf _ (by intro j; cases j <;> simp [n1E])
+  exact ⟨v', he ▸ ht⟩
+
+theorem n2_run (r w : List Bool) (C : CK → List Bool) (v : Bool) :
+    ∃ v', RunLe prog (2 * r.length + 3) ⟨some (.n2 (.read none)), v, tst r w [] [] C⟩
+      ⟨some (.wi .loop), v', tst [] w [] [] (update C .Kc (normalizeNat r ++ C .Kc))⟩ := by
+  obtain ⟨v', hr⟩ := normalizeNat_run_frame r (C .Kc) v
+  obtain ⟨T, ht, ha, hf⟩ := runLe_embed n2L embeds_n2 hr (S' := tst r w [] [] C)
+    (by intro k; cases k <;> simp [n2E, NormalizeMachine.st, tst])
+  have he : T = tst [] w [] [] (update C .Kc (normalizeNat r ++ C .Kc)) := by
+    funext k
+    cases k with
+    | X => simpa [n2E, NormalizeMachine.st, tst] using ha .input
+    | BF => simpa [n2E, NormalizeMachine.st, tst] using ha .buffer
+    | C k =>
+      by_cases hk : k = .Kc
+      · subst hk; simpa [n2E, NormalizeMachine.st, tst] using ha .output
+      · rw [hf _ (by intro j; cases j <;> simp [n2E, Ne.symm hk])]
+        simp [tst, hk]
+    | _ => exact hf _ (by intro j; cases j <;> simp [n2E])
+  exact ⟨v', he ▸ ht⟩
+
+theorem it_run (p r w : List Bool) (C : CK → List Bool) (hU : C .U = []) (hV : C .V = [])
+    (v : Bool) : ∃ v' T, RunLe prog (16 * p.length + 3) ⟨some (.it .loop), v, tst r w [] p C⟩
+      ⟨some (itL (if (bitDecode (α := List (ℕ × ℕ)) p).isSome then .good else .bad)), v', T⟩ ∧
+      ∀ es : List (ℕ × ℕ), bitDecode p = some es →
+        T = tst r w [] [] (update (update C .U (bitEncode (es.map Prod.fst))) .V
+          (bitEncode (es.map Prod.snd))) := by
+  obtain ⟨v', T, hr, hf, ha⟩ := ListNatPair.run_embedded itE itL embeds_it p v (tst r w [] p C)
+    (by
+      intro k
+      rcases k with _ | b | b | k
+      · simp [itE, ListNatPair.st, tst]
+      · simp [itE, ListNatPair.st, tst]
+      · cases b <;> simp [itE, ListNatPair.st, tst, hU, hV]
+      · rcases k with k | _ | _ | _ <;> (try cases k) <;>
+          simp [itE, ListNatPair.st, NatPair.st, tst])
+  refine ⟨v', T, hr, fun es hes => ?_⟩
+  have ha := ha es hes
+  funext k
+  cases k with
+  | P2 => simpa [itE, ListNatPair.st, tst] using ha .input
+  | LA b => simpa [itE, ListNatPair.st, tst] using ha (.acc b)
+  | NP k =>
+    have := ha (.pair k)
+    rcases k with k | _ | _ | _ <;> (try cases k) <;>
+      simpa [itE, ListNatPair.st, NatPair.st, PairSplit.st, tst] using this
+  | C k =>
+    by_cases h₁ : k = .U
+    · subst h₁; simpa [itE, ListNatPair.st, tst] using ha (.output false)
+    · by_cases h₂ : k = .V
+      · subst h₂; simpa [itE, ListNatPair.st, tst] using ha (.output true)
+      · rw [hf _ (by
+          intro j
+          rcases j with _ | b | b | j <;> (try cases b) <;> simp [itE, Ne.symm h₁, Ne.symm h₂])]
+        simp [tst, h₁, h₂]
+  | _ => exact hf _ (by intro j; rcases j with _ | b | b | j <;> (try cases b) <;> simp [itE])
+
+theorem wi_run (w : List Bool) (C : CK → List Bool) (hA : C .A = []) (hB : C .B = [])
+    (v : Bool) : ∃ v' T, RunLe prog (16 * w.length + 3) ⟨some (.wi .loop), v, tst [] w [] [] C⟩
+      ⟨some (wiL (if (bitDecode (α := List (ℕ × ℕ)) w).isSome then .good else .bad)), v', T⟩ ∧
+      ∀ cs : List (ℕ × ℕ), bitDecode w = some cs →
+        T = tst [] [] [] [] (update (update C .A (bitEncode (cs.map Prod.fst))) .B
+          (bitEncode (cs.map Prod.snd))) := by
+  obtain ⟨v', T, hr, hf, ha⟩ := ListNatPair.run_embedded wiE wiL embeds_wi w v (tst [] w [] [] C)
+    (by
+      intro k
+      rcases k with _ | b | b | k
+      · simp [wiE, ListNatPair.st, tst]
+      · simp [wiE, ListNatPair.st, tst]
+      · cases b <;> simp [wiE, ListNatPair.st, tst, hA, hB]
+      · rcases k with k | _ | _ | _ <;> (try cases k) <;>
+          simp [wiE, ListNatPair.st, NatPair.st, tst])
+  refine ⟨v', T, hr, fun cs hcs => ?_⟩
+  have ha := ha cs hcs
+  funext k
+  cases k with
+  | W => simpa [wiE, ListNatPair.st, tst] using ha .input
+  | LA b => simpa [wiE, ListNatPair.st, tst] using ha (.acc b)
+  | NP k =>
+    have := ha (.pair k)
+    rcases k with k | _ | _ | _ <;> (try cases k) <;>
+      simpa [wiE, ListNatPair.st, NatPair.st, PairSplit.st, tst] using this
+  | C k =>
+    by_cases h₁ : k = .A
+    · subst h₁; simpa [wiE, ListNatPair.st, tst] using ha (.output false)
+    · by_cases h₂ : k = .B
+      · subst h₂; simpa [wiE, ListNatPair.st, tst] using ha (.output true)
+      · rw [hf _ (by
+          intro j
+          rcases j with _ | b | b | j <;> (try cases b) <;> simp [wiE, Ne.symm h₁, Ne.symm h₂])]
+        simp [tst, h₁, h₂]
+  | _ => exact hf _ (by intro j; rcases j with _ | b | b | j <;> (try cases b) <;> simp [wiE])
+
+theorem ck_run (n K : ℕ) (us vs as bs : List ℕ) (hl₁ : us.length = vs.length)
+    (hl₂ : as.length = bs.length) (v : Bool) :
+    ∃ v' T, RunLe prog (checkBound (wt us vs as bs + (Computability.encodeNat K).length))
+      ⟨some (.ck .oh), v, tst [] [] [] [] (initRegs n K us vs as bs).stk⟩
+      ⟨some (if checkP n K us vs as bs then .yes else .no), v', T⟩ := by
+  obtain ⟨v', S', hr⟩ := Check.check_run n K us vs as bs hl₁ hl₂ v
+  obtain ⟨T, ht, -, -⟩ := runLe_embed ckL embeds_ck hr
+    (S' := tst [] [] [] [] (initRegs n K us vs as bs).stk) (by intro k; simp [ckE, tst])
+  refine ⟨v', T, ?_⟩
+  cases h : checkP n K us vs as bs <;> rw [h] at ht <;> exact ht
+
+end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Top
+
+/-!
+## DOMINATING SET is in NP
+
+`full_run`: the verifier machine, started on `x` and `w`, reaches `yes` exactly when
+`dsCheck x w`, within a polynomial number of steps. The generic verifier host turns it into
+polynomial-time computability of `dsCheck` (`isPolyTime_dsCheck`), and the certificate
+characterization gives `dominatingSet_mem_NP`.
+-/
+
+namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Top
+
+open Turing Function MetaMathlibExt.TM2Program MetaMathlibExt.TM2Embedding
+open MetaMathlibExt.BitstringEncoding Cslib.Complexity.PolynomialEncoding Cslib.Complexity.FramedCNF
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Top
+  (TK tst decode_pair_none decode_nat checkBound_mono)
+open MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check (wt initRegs checkBound)
+
+private theorem decode_delimit_append {α β : Type} [BitstringEncoding α] [BitstringEncoding β]
+    (p r : List Bool) :
+    bitDecode (α := α × β) (delimit p ++ r) =
+      (bitDecode (α := α) p).bind fun a => (bitDecode (α := β) r).map fun b => (a, b) := by
+  change (match undelimit (delimit p ++ r) with
+    | none => none
+    | some (p, r) => match bitDecode (α := α) p, bitDecode (α := β) r with
+      | some a, some b => some (a, b)
+      | _, _ => none) = _
+  rw [undelimit_delimit]
+  dsimp only
+  cases bitDecode (α := α) p <;> cases bitDecode (α := β) r <;> rfl
+
+/-- The step bound of the verifier. -/
+noncomputable def bound : Polynomial ℕ :=
+  Polynomial.C 40 * Polynomial.X + Polynomial.C 22 +
+    (Polynomial.C 5 * Polynomial.X + 2) *
+      (Polynomial.C 200 * (Polynomial.C 5 * Polynomial.X + 2) * (Polynomial.C 5 * Polynomial.X + 2))
+
+theorem eval_bound (n : ℕ) : bound.eval n = 40 * n + 20 + checkBound (5 * n + 1) := by
+  simp [bound, checkBound]
+  ring
+
+theorem full_run (x w : List Bool) :
+    ∃ v S', RunLe prog (bound.eval (x.length + w.length))
+      ⟨some (.s1 .read), false, update (update (fun _ => []) TK.X (x.map id)) TK.W (w.map id)⟩
+      ⟨some (if dsCheck x w then .yes else .no), v, S'⟩ := by
+  have h0 : update (update (fun _ => ([] : List Bool)) TK.X (x.map id)) TK.W (w.map id) =
+      tst x w [] [] (fun _ => []) := by
+    funext k; cases k <;> simp [tst]
+  rw [h0, eval_bound]
+  have hmono : ∀ W, W ≤ 5 * (x.length + w.length) + 1 →
+      checkBound W ≤ checkBound (5 * (x.length + w.length) + 1) :=
+    fun W h => checkBound_mono h
+  have hno : ∀ {B : ℕ} {v : Bool} {T : TK → List Bool}, dsCheck x w = false →
+      B ≤ 40 * (x.length + w.length) + 20 →
+      RunLe prog B ⟨some (.s1 .read), false, tst x w [] [] (fun _ => [])⟩ ⟨some .no, v, T⟩ →
+      ∃ v S', RunLe prog (40 * (x.length + w.length) + 20 +
+          checkBound (5 * (x.length + w.length) + 1))
+        ⟨some (.s1 .read), false, tst x w [] [] (fun _ => [])⟩
+        ⟨some (if dsCheck x w then .yes else .no), v, S'⟩ := by
+    intro B v T hg hB hr
+    refine ⟨v, T, ?_⟩
+    rw [hg]
+    exact hr.mono (by omega)
+  cases hux : undelimit x with
+  | none =>
+    obtain ⟨v₁, T, r₁⟩ := s1_bad hux w (fun _ => []) false
+    exact hno (by simp [dsCheck, decode_pair_none hux]) (by omega) r₁
+  | some pr =>
+    obtain ⟨p, r⟩ := pr
+    have hx := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).1 hux
+    have hlx : x.length = 2 * p.length + 1 + r.length := by
+      rw [hx, List.length_append, length_delimit]
+    obtain ⟨v₁, r₁⟩ := s1_good p r w (fun _ => []) false
+    rw [← hx] at r₁
+    obtain ⟨v₂, r₂⟩ := n1_run p r w (fun _ => []) v₁
+    cases hur : undelimit r with
+    | none =>
+      obtain ⟨v₃, T, r₃⟩ := s2_bad hur w _ v₂
+      refine hno (by simp [dsCheck, hx, decode_delimit_append, decode_nat,
+        decode_pair_none hur]) ?_ ((r₁.trans r₂).trans r₃)
+      omega
+    | some pr₂ =>
+      obtain ⟨p₂, r₂'⟩ := pr₂
+      have hr := (Cslib.CookLevin.undelimit_eq_some_iff _ _ _).1 hur
+      have hlr : r.length = 2 * p₂.length + 1 + r₂'.length := by
+        rw [hr, List.length_append, length_delimit]
+      obtain ⟨v₃, r₃⟩ := s2_good p₂ r₂' w _ v₂
+      rw [← hr] at r₃
+      obtain ⟨v₄, T₄, r₄, h₄⟩ := it_run p₂ r₂' w
+        (update (fun _ => ([] : List Bool))
+          MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.N
+          (normalizeNat p ++ [])) (by simp) (by simp) v₃
+      cases hp₂ : bitDecode (α := List (ℕ × ℕ)) p₂ with
+      | none =>
+        rw [hp₂] at r₄
+        refine hno (by simp [dsCheck, hx, hr, decode_delimit_append, decode_nat, hp₂]) ?_
+          (((r₁.trans r₂).trans r₃).trans r₄)
+        omega
+      | some es =>
+        rw [hp₂] at r₄
+        rw [h₄ es hp₂] at r₄
+        obtain ⟨v₅, r₅⟩ := n2_run r₂' w _ v₄
+        obtain ⟨v₆, T₆, r₆, h₆⟩ := wi_run w
+          (update (update (update (update (fun _ => ([] : List Bool))
+            MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.N
+            (normalizeNat p ++ []))
+            MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.U
+            (bitEncode (es.map Prod.fst)))
+            MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.V
+            (bitEncode (es.map Prod.snd)))
+            MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.Kc
+            (normalizeNat r₂' ++ update (update (update (fun _ => ([] : List Bool))
+              MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.N
+              (normalizeNat p ++ []))
+              MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.U
+              (bitEncode (es.map Prod.fst)))
+              MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.V
+              (bitEncode (es.map Prod.snd))
+              MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.Kc))
+          (by simp) (by simp) v₅
+        cases hw : bitDecode (α := List (ℕ × ℕ)) w with
+        | none =>
+          rw [hw] at r₆
+          refine hno (by simp [dsCheck, hw]) ?_
+            (((((r₁.trans r₂).trans r₃).trans r₄).trans r₅).trans r₆)
+          omega
+        | some cs =>
+          rw [hw] at r₆
+          rw [h₆ cs hw] at r₆
+          have hl₁ : (es.map Prod.fst).length = (es.map Prod.snd).length := by simp
+          have hl₂ : (cs.map Prod.fst).length = (cs.map Prod.snd).length := by simp
+          obtain ⟨v₇, T₇, r₇⟩ := ck_run (Computability.decodeNat p) (Computability.decodeNat r₂')
+            (es.map Prod.fst) (es.map Prod.snd) (cs.map Prod.fst) (cs.map Prod.snd) hl₁ hl₂ v₆
+          have hC : update (update (update (update (update (update (fun _ => ([] : List Bool))
+              MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.N
+              (normalizeNat p ++ []))
+              MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.U
+              (bitEncode (es.map Prod.fst)))
+              MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.V
+              (bitEncode (es.map Prod.snd)))
+              MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.Kc
+              (normalizeNat r₂' ++ update (update (update (fun _ => ([] : List Bool))
+                MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.N
+                (normalizeNat p ++ []))
+                MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.U
+                (bitEncode (es.map Prod.fst)))
+                MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.V
+                (bitEncode (es.map Prod.snd))
+                MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.Kc))
+              MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.A
+              (bitEncode (cs.map Prod.fst)))
+              MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.K.B
+              (bitEncode (cs.map Prod.snd)) =
+              (initRegs (Computability.decodeNat p) (Computability.decodeNat r₂')
+                (es.map Prod.fst) (es.map Prod.snd) (cs.map Prod.fst)
+                (cs.map Prod.snd)).stk := by
+            funext k
+            cases k <;> simp [initRegs,
+              MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Check.Regs.stk,
+              normalizeNat_eq_encode_decode]
+          rw [hC] at r₆
+          have hg : dsCheck x w = checkP (Computability.decodeNat p)
+              (Computability.decodeNat r₂') (es.map Prod.fst) (es.map Prod.snd)
+              (cs.map Prod.fst) (cs.map Prod.snd) := by
+            rw [checkP_eq_ok]
+            simp [dsCheck, hx, hr, decode_delimit_append, decode_nat, hp₂, hw]
+          rw [hg]
+          refine ⟨v₇, T₇, ((((((r₁.trans r₂).trans r₃).trans r₄).trans r₅).trans r₆).trans
+            r₇).mono ?_⟩
+          have hpe := ListNatPair.projection_length_le hp₂
+          have hpw := ListNatPair.projection_length_le hw
+          have hK : (Computability.encodeNat (Computability.decodeNat r₂')).length ≤
+              r₂'.length + 1 := by
+            rw [← normalizeNat_eq_encode_decode]
+            exact length_normalizeNat_le r₂'
+          have hwt := hmono (wt (es.map Prod.fst) (es.map Prod.snd) (cs.map Prod.fst)
+            (cs.map Prod.snd) + (Computability.encodeNat (Computability.decodeNat r₂')).length)
+            (by simp only [wt]; omega)
+          omega
+
+end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification.Top
+
+/-!
+## DOMINATING SET is in NP: the host and the theorem
+-/
+
+namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
+
+/-- The verifier as a host component. -/
+noncomputable abbrev comp : Cslib.Complexity.Host.Comp where
+  K := MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Top.TK
+  Γ := fun _ => Bool
+  finΓ := fun _ => inferInstance
+  L := Top.TL
+  prog := Top.prog
+  ks := (Finset.univ :
+    Finset MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Top.TK).toList
+  ks_nodup := Finset.nodup_toList _
+  mem_ks k := Finset.mem_toList.2 (Finset.mem_univ k)
+
+/-- The certificate check is computable in polynomial time. -/
+theorem isPolyTime_dsCheck :
+    MetaMathlibExt.ComplexityTheory.IsPolyTime fun q : List Bool × List Bool =>
+      dsCheck q.1 q.2 :=
+  Cslib.Complexity.Host.isPolyTime_verifier (c := comp)
+    (cX := MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Top.TK.X)
+    (cW := MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.Top.TK.W)
+    (gX := id) (gW := id) (start := Top.TL.s1 .read) (yes := Top.TL.yes) (no := Top.TL.no)
+    dsCheck Top.bound
+    (by decide) (by decide) rfl rfl Top.full_run
+
+end MetaMathlibExt.Complexity.NPComplete.DominatingSet.Verification
+
+namespace MetaMathlibExt.Complexity.NPComplete.DominatingSet
+
+/-- **DOMINATING SET belongs to NP.** A yes-instance has a polynomially bounded certificate
+checkable in polynomial time. -/
+public theorem dominatingSet_mem_NP :
+    dominatingSetDec ∈ Cslib.Complexity.NP :=
+  Verification.dominatingSetDec_mem_NP_of_isPolyTime Verification.isPolyTime_dsCheck
+
+end MetaMathlibExt.Complexity.NPComplete.DominatingSet
