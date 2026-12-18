@@ -14,6 +14,7 @@ The two families index products by finite multisets of curves:
 ## Depends on
 
 - Musiker–Schiffler–Williams, §§2.3–2.4 (arXiv v2, pp. 9–12), for bordered marked surfaces, isotopy of arcs, intersection numbers and multicurves.
+- [Manifold With Boundary](../../../Biology/systems-biology/chemical-reaction-network-theory/manifold-with-boundary.md), for the surface $S$, its boundary components and its interior (dimension 2).
 - [Homotopy of continuous maps](../../../Topology/algebraic-topology/homotopy-theory/homotopy.md), for the condition that an essential loop is not homotopic to a constant loop.
 - [Multiset construction for unlabelled classes](../../../Combinatorics/elementary-enumeration/analytic-combinatorics/symbolic-methods-and-marked-parameters/ordinary-symbolic-method/multiset-construction.md), for recording each component with its multiplicity rather than ordering the components.
 
