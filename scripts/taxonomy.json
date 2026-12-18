@@ -192,7 +192,8 @@
      {"slug": "diffusion-theory", "title": "Diffusion theory", "description": "The Wright–Fisher diffusion as the continuum limit of allele-frequency dynamics: generator and semigroup, fixation probabilities, absorption and sojourn times, mutation and stationary laws, allele age and the Poisson random field."},
      {"slug": "selection-migration-and-transmission", "title": "Selection, migration and transmission", "description": "Allele-frequency dynamics under viability selection and biased transmission, migration-selection balance, interference between linked selected loci and modifiers of transmission. Deterministic recurrences and finite-population stochastic interference remain distinct models."},
      {"slug": "allelic-diversity-and-sampling-formulas", "title": "Allelic diversity and sampling formulas", "description": "Counts and partitions of alleles in a sample: the infinite-alleles model with its homozygosity recursion and the Kimura–Crow limit, the Ewens sampling formula with Hoppe's urn and the Chinese restaurant process, allele-count configurations and the coalescent with killing, and the allelic richness of a founder sample."},
-     {"slug": "selection-theorems-and-social-evolution", "title": "Selection theorems and social evolution", "description": "General results on natural selection and their use for social traits: mean fitness and Fisher's fundamental theorem, the Baum–Eagon inequality for diploid selection, the Price equation and its multilevel form, Hamilton's rule with regression relatedness, and Fisher's sex-ratio principle as an evolutionarily stable strategy."}
+     {"slug": "selection-theorems-and-social-evolution", "title": "Selection theorems and social evolution", "description": "General results on natural selection and their use for social traits: mean fitness and Fisher's fundamental theorem, the Baum–Eagon inequality for diploid selection, the Price equation and its multilevel form, Hamilton's rule with regression relatedness, and Fisher's sex-ratio principle as an evolutionarily stable strategy."},
+     {"slug": "conservation-genetics", "title": "Conservation genetics", "description": "Models coupling the genetics and demography of small or fragmented populations: kinship-minimizing management, genetic diversity summaries, effective-size requirements, genetic rescue and the separate risks of extinction and genetic loss."}
     ]},
     {"slug": "coalescent-theory", "title": "Coalescent theory", "description": "Backward-in-time models of the genealogy of a sample of genes, from Kingman's coalescent and its generalizations to the site frequency spectrum, recombination and population structure.", "msc": ["92D15", "60J90", "92D10"], "subfields": [
      {"slug": "multiple-merger-coalescents", "title": "Cannings models and multiple-merger coalescents", "description": "Exchangeable Cannings models of reproduction and the limits of their genealogies: convergence to Kingman's coalescent under the Möhle–Sagitov conditions, Λ-coalescent limits for heavy-tailed offspring, merger rates and the Beta-coalescents, coming down from infinity, and the site frequency spectrum under multiple mergers."},
@@ -203,7 +204,6 @@
      {"slug": "f-statistics", "title": "f-statistics", "description": "The f2, f3 and f4 statistics of population allele frequencies and the tests and estimates built on them: definitions and identities, their expression through coalescence times, the space they span, the centred covariance they determine and the geometry of realizable f-statistics, the ABBA–BABA (D) test and unbiased f-statistic estimators, the negative-f3 and outgroup-f3 tests, the f4 ratio, admixture proportions from systems of f4 statistics (qpAdm) and the rank of the f4 matrix (qpWave)."},
      {"slug": "admixture-graph-models", "title": "Admixture graph models", "description": "Admixture graphs as models of population history: lineage weights and the drift model they induce, cuts, tree-shaped graphs and the four-point condition, least-squares fitting of graphs to f-statistics (qpGraph), and the identifiability of edge lengths and admixture parameters."}
     ]},
-    {"slug": "conservation-genetics", "title": "Conservation genetics", "description": "Models coupling the genetics and demography of small or fragmented populations: kinship-minimizing management, genetic diversity summaries, effective-size requirements, genetic rescue and the separate risks of extinction and genetic loss.", "msc": ["92D10", "92D25"], "subfields": []},
     {"slug": "phylogenetics", "title": "Phylogenetics", "description": "Reconstruction of evolutionary trees from sequence data: substitution models, likelihood and parsimony, distance methods, tree metrics, splits and the enumeration of phylogenetic trees.", "msc": ["92D15", "92B10", "05C05"], "subfields": [
      {"slug": "inference-and-comparison", "title": "Phylogenetic inference and comparison", "description": "Statistical guarantees, identifiability and reconstruction methods for evolutionary trees, networks and recorded cell lineages, together with agreement subtrees and forests, distances and dissimilarities for comparing trees. Each article retains its own observation, sampling and evolutionary model."},
      {"slug": "gtr-identifiability-and-estimation", "title": "Identifiability and estimation of the GTR model", "description": "The general time-reversible (GTR) substitution model as a statistical model: identifiability of its parameters from the rate matrix, and log-det estimation of the rate matrix from aligned sequence pairs under an i.i.d. sampling model."},
@@ -269,17 +269,20 @@
      {"slug": "biomaterials-and-transport", "title": "Biomaterials and transport", "description": "Polymer networks and swelling, solute transport and release, degradable and responsive materials, tissue adhesion and fracture, with model assumptions and experimental scope distinguished."},
      {"slug": "immune-and-nucleic-acid-engineering", "title": "Immune and nucleic-acid engineering", "description": "Non-procedural pathway concepts and source-qualified preclinical findings in local immunomodulation, cancer therapy and nucleic-acid delivery, with structural-nanomedicine research questions."}
     ]},
-    {"slug": "physiology", "title": "Physiology", "description": "Muscle mechanics, cardiovascular flow, pulmonary ventilation and gas exchange, renal transport, endocrine feedback and cellular maturation, separating physiological observations from the consequences of specified models.", "msc": ["92C10", "92C30", "92C35"], "subfields": [
+    {"slug": "physiology", "title": "Physiology", "description": "Cellular and cardiac electrophysiology, muscle mechanics, blood-cell maturation, cardiovascular flow, pulmonary ventilation and gas exchange, renal transport, gastrointestinal motility, endocrine feedback and physiological measurement, separating physiological observations from the consequences of specified models.", "msc": ["92C10", "92C30", "92C35"], "subfields": [
+     {"slug": "electrophysiology", "title": "Cellular and cardiac electrophysiology", "description": "Bidomain tissue equations, beat-to-beat calcium maps, fast-slow action-potential analysis and response-function forces for spiral waves."},
      {"slug": "muscle", "title": "Muscle and tissue biomechanics", "description": "Models of muscle force and contraction, crossbridge kinetics, fibre-reinforced soft-tissue elasticity and relaxation, benchmark data and numerical methods, with assumptions and experimental scope explicit."},
+     {"slug": "hematopoietic-and-cellular-homeostasis", "title": "Hematopoietic and cellular homeostasis", "description": "Age-structured and distributed-delay models of cell maturation, positivity with a positive initial population, and characteristic-root criteria under explicit hypotheses."},
      {"slug": "circulation", "title": "Circulation", "description": "Models of cardiovascular flow and pressure, vascular transport and blood rheology, with the system boundaries and constitutive assumptions made explicit."},
      {"slug": "respiration", "title": "Respiration and gas transport", "description": "Models of pulmonary ventilation, respiratory mechanics and oxygen transport, distinguishing model consequences from physiological measurements."},
-     {"slug": "endocrine-feedback", "title": "Endocrine feedback", "description": "Models of hormone regulation, metabolic homeostasis and physiological rhythms, with explicit feedback, delay and observation assumptions."},
-     {"slug": "hematopoietic-and-cellular-homeostasis", "title": "Hematopoietic and cellular homeostasis", "description": "Age-structured and distributed-delay models of cell maturation, positivity with a positive initial population, and characteristic-root criteria under explicit hypotheses."},
+     {"slug": "renal-and-epithelial-transport", "title": "Renal and epithelial transport", "description": "Models of neuronal ion balance with prescribed cell volume, human-nephron geometry, potassium homeostasis and compliant tubular feedback, with source models, page restrictions and supplied inputs distinguished."},
      {"slug": "gastrointestinal-physiology", "title": "Gastrointestinal physiology", "description": "Models of gastrointestinal electrical coupling, enteric modulation, neural control of peristalsis, gastric source reconstruction and nutrient-feedback control of emptying."},
-     {"slug": "electrophysiology", "title": "Cellular and cardiac electrophysiology", "description": "Bidomain tissue equations, beat-to-beat calcium maps, fast-slow action-potential analysis and response-function forces for spiral waves."},
-     {"slug": "renal-and-epithelial-transport", "title": "Renal and epithelial transport", "description": "Models of neuronal ion balance with prescribed cell volume, human-nephron geometry, potassium homeostasis and compliant tubular feedback, with source models, page restrictions and supplied inputs distinguished."}
+     {"slug": "endocrine-feedback", "title": "Endocrine feedback", "description": "Models of hormone regulation, metabolic homeostasis and physiological rhythms, with explicit feedback, delay and observation assumptions."},
+     {"slug": "physiological-measurement", "title": "Physiological measurement", "description": "Physiological measurement and its evidence: spirometry, pulse-echo depth and acoustic reflectance, and agreement between two clinical devices."}
     ]},
-    {"slug": "microbiology", "title": "Microbiology", "description": "Bacterial batch-culture growth phases, balanced exponential growth and generation time, with the measurement and culture conditions of each model made explicit.", "msc": ["92D25", "92C45"], "subfields": []},
+    {"slug": "microbiology", "title": "Microbiology", "description": "Quantitative microbiology: bacterial growth in batch and continuous culture, with Monod, Droop and Tilman kinetics, and the sampling of microbial gene families and communities.", "msc": ["92D25", "92C45"], "subfields": [
+     {"slug": "bacterial-growth-and-continuous-culture", "title": "Bacterial growth and continuous culture", "description": "Batch-culture growth phases, generation time and Monod, Pirt, Droop and Haldane growth kinetics, and multi-resource and variable-quota chemostats."}
+    ]},
     {"slug": "pharmacokinetics", "title": "Pharmacokinetics and pharmacodynamics", "description": "Compartment models of drug absorption, distribution and elimination, linear and saturable, under bolus, infusion and repeated dosing; receptor occupancy and response, dose–response laws, reference models for drug combinations and models of concentration measurements. Enzyme kinetics as such is under Systems biology.", "msc": ["92C45", "92C50", "62P10"], "subfields": []},
     {"slug": "population-dynamics", "title": "Population and evolutionary dynamics", "description": "Differential-equation and matrix models of population growth, structure, species interaction and evolutionary change, such as logistic growth, predator–prey systems, metapopulations, replicator dynamics, quasispecies and Leslie matrices, and the life tables and direct standardization of demography.", "msc": ["92D25", "92D15", "91A22"], "subfields": [
      {"slug": "evolutionary-games-graphs-and-within-host-models", "title": "Evolutionary games, graph dynamics and within-host models", "description": "Stochastic and game-theoretic models of evolution and of populations inside hosts: Moran processes and games on graphs, with amplifiers of selection and fixation probabilities and times; repeated games and the evolution of cooperation; and models of viruses and tumours within a host, of competing microbes and of replicators in protocells."}
@@ -1185,7 +1188,8 @@
     {"slug": "atmosphere-and-climate", "title": "Atmosphere, radiation and climate", "description": "Thermodynamics and radiation of the atmosphere and the energy balance of the climate: hydrostatic and adiabatic structure, static stability, water vapour and cloud droplets, radiative transfer and optical depth, planetary energy balance and climate feedbacks.", "msc": ["86A10", "86A08", "85A25", "80A21"], "subfields": []},
     {"slug": "geophysical-fluid-dynamics", "title": "Geophysical fluid dynamics", "description": "Rotating and stratified flows of the ocean and atmosphere: geostrophic and thermal wind balance, Ekman layers, Sverdrup balance, Rossby waves, potential vorticity and quasigeostrophic conservation, shallow-water and surface gravity waves, buoyancy frequency and box models of the ocean circulation.", "msc": ["76U60", "86A05", "86A10", "76B65", "76B15"], "subfields": []},
     {"slug": "hydrology-and-surface-processes", "title": "Hydrology and surface processes", "description": "Water at and below the land surface and the materials it moves through: catchment budgets, infiltration, hydrographs and flood routing, flood frequency, open-channel hydraulics, groundwater flow and solute transport, river water quality, hillslope evolution and soil mechanics.", "msc": ["86A05", "76S05", "35Q86", "74L10"], "subfields": []},
-    {"slug": "geophysical-data-and-inversion", "title": "Geophysical data and inversion", "description": "Observation and analysis of geophysical data: coordinates and grids on the sphere, satellite positioning, sampling and filtering of time series, spatial interpolation and kriging, remote-sensing indices and the null space of tomographic inverse problems.", "msc": ["86A22", "86A30", "86A32", "94A12"], "subfields": []}
+    {"slug": "geophysical-data-and-inversion", "title": "Geophysical data and inversion", "description": "Observation and analysis of geophysical data: coordinates and grids on the sphere, satellite positioning, sampling and filtering of time series, spatial interpolation and kriging, remote-sensing indices and the null space of tomographic inverse problems.", "msc": ["86A22", "86A30", "86A32", "94A12"], "subfields": []},
+    {"slug": "planetary-orbital-and-disk-dynamics", "title": "Planetary orbital, tidal and disk dynamics", "description": "Long-term orbital mechanics, tides, spin evolution and protoplanetary disks: Lagrange–Laplace secular theory, Poisson invariance, Nekhoroshev stability, Lidov–Kozai oscillations, Hill stability, Brouwer–Kozai J2 precession, Cassini states, spin–orbit capture, Darwin tidal equilibria, and Lindblad torque and viscous disk spreading theorems.", "msc": ["70F15", "70F07", "85A05", "76E20"], "subfields": []}
    ]
   }
  },
@@ -16052,7 +16056,7 @@
   "Domains/Biology/PopulationGenetics/KilledAncestralSelectionGraph": {"to": "Biology/population-genetics", "title": "Mutation–selection balance"},
   "Domains/Biology/PopulationGenetics/KimNielsenOmega": {"to": "Biology/detecting-selection", "title": "Selective sweeps"},
   "Domains/Biology/PopulationGenetics/Linkage": {"to": "Biology/population-genetics", "title": "Linkage disequilibrium and Haldane's map function"},
-  "Domains/Biology/PopulationGenetics/LinkageDiseqSqEstimator": {"to": "Biology/conservation-genetics", "title": "Estimating squared linkage disequilibrium"},
+  "Domains/Biology/PopulationGenetics/LinkageDiseqSqEstimator": {"to": "Biology/population-genetics/conservation-genetics", "title": "Estimating squared linkage disequilibrium"},
   "Domains/Biology/PopulationGenetics/LocalTreeSelectionHMM": {"to": "Biology/detecting-selection", "title": "Genealogy-based inference of selection"},
   "Domains/Biology/PopulationGenetics/LogitLinearMixedModel": {"to": "Biology/detecting-selection", "title": "Directional selection in ancient DNA time transects"},
   "Domains/Biology/PopulationGenetics/LotkaVolterraReplicator": {"to": "Biology/population-genetics/selection-theorems-and-social-evolution", "title": "Natural selection, Fisher's theorem and the Price equation"},
@@ -16103,7 +16107,7 @@
   "Domains/Biology/PopulationGenetics/TwoLocusCoalescentPath": {"to": "Biology/coalescent-theory", "title": "Two-locus coalescent"},
   "Domains/Biology/PopulationGenetics/TwoPopulationWrightFisher": {"to": "Biology/population-genetics", "title": "Wright–Fisher Markov chain"},
   "Domains/Biology/PopulationGenetics/UnequalRecombinationCopyNumber": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
-  "Domains/Biology/PopulationGenetics/UnphasedLD": {"to": "Biology/conservation-genetics", "title": "Estimating squared linkage disequilibrium"},
+  "Domains/Biology/PopulationGenetics/UnphasedLD": {"to": "Biology/population-genetics/conservation-genetics", "title": "Estimating squared linkage disequilibrium"},
   "Domains/Biology/PopulationGenetics/VariationGraphLiStephens": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Variant edges in bidirected pangenome graphs"},
   "Domains/Biology/PopulationGenetics/WrightFStatistics": {"to": "Biology/population-structure", "title": "Wright's F-statistics"},
   "Domains/Biology/PopulationGenetics/WrightFisherChain": {"to": "Biology/population-genetics", "title": "Wright–Fisher Markov chain"},
@@ -16120,8 +16124,8 @@
   "Domains/Biology/StatisticalGenetics/AllelicFoldChange": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "Domains/Biology/StatisticalGenetics/AssociationTests/BeaconMembership": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "Domains/Biology/StatisticalGenetics/BayesABPriors": {"to": "Biology/quantitative-genetics", "title": "Bayesian-alphabet priors for marker effects", "folder": "bayesian-alphabet-marker-effect-priors"},
-  "Domains/Biology/StatisticalGenetics/BernsteinABOSqrtEstimates": {"to": "Biology/statistical-genetics", "title": "Bernstein's triple-allele law for the ABO blood groups"},
-  "Domains/Biology/StatisticalGenetics/BernsteinABOTwoLocusConstraint": {"to": "Biology/statistical-genetics", "title": "Bernstein's triple-allele law for the ABO blood groups"},
+  "Domains/Biology/StatisticalGenetics/BernsteinABOSqrtEstimates": {"to": "Biology/population-genetics", "title": "Bernstein's law for the ABO blood groups"},
+  "Domains/Biology/StatisticalGenetics/BernsteinABOTwoLocusConstraint": {"to": "Biology/population-genetics", "title": "Bernstein's law for the ABO blood groups"},
   "Domains/Biology/StatisticalGenetics/Breeder": {"to": "Biology/quantitative-genetics", "title": "Breeder's equation"},
   "Domains/Biology/StatisticalGenetics/CohenKappa": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "Domains/Biology/StatisticalGenetics/CovarianceRelatives": {"to": "Biology/quantitative-genetics", "title": "Covariance between relatives"},
@@ -26491,7 +26495,7 @@
   "WantedExt/Biology/DensityRatioSurrogateWanted": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "WantedExt/Biology/DepthCharacterizationWanted": {"to": "Biology/coalescent-theory", "title": "Multispecies coalescent"},
   "Domains/Biology/Dynamics/DescribingFunctionErrorDefs": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Describing function approximation of biomolecular systems", "folder": "describing-function-approximation-of-biomolecular-systems"},
-  "WantedExt/Biology/DifferenceVersusMeanWanted": {"to": "Biology/physiology", "title": "Health Science and Technology"},
+  "WantedExt/Biology/DifferenceVersusMeanWanted": {"to": "Biology/physiology/physiological-measurement", "title": "Health Science and Technology"},
   "WantedExt/Biology/DiffusiveSISConcentrationWanted": {"to": "Biology/epidemiology", "title": "Incentive design for epidemic control"},
   "WantedExt/Biology/DirectEnvironmentalReproductionWanted": {"to": "Biology/epidemiology/deterministic-transmission-models", "title": "Fomite-mediated transmission with vaccination"},
   "WantedExt/Biology/DirichletCanningsHaldaneWanted": {"to": "Biology/population-genetics", "title": "Haldane's survival probability of a beneficial mutation"},
@@ -26562,7 +26566,7 @@
   "WantedExt/Biology/FluxFractionGrowthBalanceWanted": {"to": "Biology/systems-biology/metabolic-networks", "title": "Growth balance analysis"},
   "WantedExt/Biology/FluxLimitedChemotaxisHalftimeWanted": {"to": "Biology/pattern-formation", "title": "Chemotaxis, collective alignment and reaction-diffusion wavetrains", "folder": "chemotaxis-alignment-and-wavetrains"},
   "WantedExt/Biology/FoldedSingularitiesWanted": {"to": "Biology/physiology/electrophysiology", "title": "Cardiac membrane models", "folder": "membrane-models"},
-  "WantedExt/Biology/ForcedExpiratoryVolumesWanted": {"to": "Biology/physiology", "title": "Health Science and Technology"},
+  "WantedExt/Biology/ForcedExpiratoryVolumesWanted": {"to": "Biology/physiology/physiological-measurement", "title": "Health Science and Technology"},
   "WantedExt/Biology/ForcedNeuralOscillatorChainWanted": {"to": "Biology/physiology/gastrointestinal-physiology", "title": "Esophageal and peristaltic transport"},
   "WantedExt/Biology/FordAlphaCherryPitchforkWanted": {"to": "Biology/phylogenetics/tree-shape-and-balance", "title": "Cherries and pitchforks under the Ford model"},
   "WantedExt/Biology/FordsAlphaModelWanted": {"to": "Biology/phylogenetics/phylogenetic-networks", "title": "Enumeration of level-k phylogenetic networks"},
@@ -30680,7 +30684,7 @@
   "PhyslibExt/ClassicalMechanics/Acoustics/Levels": {"to": "Physics/waves-and-acoustics", "title": "Sound intensity levels"},
   "PhyslibExt/ClassicalMechanics/Acoustics/MassLaw": {"to": "Physics/waves-and-acoustics", "title": "Sound transmission through a limp panel: the mass law"},
   "PhyslibExt/ClassicalMechanics/Acoustics/PressureLevel": {"to": "Physics/waves-and-acoustics", "title": "Sound intensity levels"},
-  "PhyslibExt/ClassicalMechanics/Acoustics/PulseEcho": {"to": "Biology/physiology", "title": "Health Science and Technology"},
+  "PhyslibExt/ClassicalMechanics/Acoustics/PulseEcho": {"to": "Biology/physiology/physiological-measurement", "title": "Health Science and Technology"},
   "PhyslibExt/ClassicalMechanics/Acoustics/Reverberation": {"to": "Physics/waves-and-acoustics", "title": "Sabine reverberation"},
   "PhyslibExt/ClassicalMechanics/Acoustics/Transmission": {"to": "Physics/waves-and-acoustics", "title": "Acoustic power transmission"},
   "PhyslibExt/ClassicalMechanics/RelativeOscillator": {"to": "Physics/classical-mechanics/particles-and-oscillations", "title": "Base-excited oscillator"},
@@ -32376,7 +32380,7 @@
   "Domains/Biology/Dynamics/EqualDiffusionStability": {"to": "Biology/pattern-formation", "title": "Turing and wave instabilities in n-component systems", "folder": "turing-and-wave-instabilities-in-n-component-systems"},
   "Domains/Biology/Dynamics/FunctionalConnectivityPreservingRewiring": {"to": "Biology/systems-biology/network-control-and-stability", "title": "Degree-preserving randomization of signed directed networks", "folder": "degree-preserving-randomization-of-signed-directed-networks"},
   "Domains/Biology/Dynamics/GeneNetworkRankOne": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Dominant vertices of Boolean networks"},
-  "Domains/Biology/Dynamics/GenerationTime": {"to": "Biology/microbiology", "title": "Microbial growth", "folder": "microbial-growth"},
+  "Domains/Biology/Dynamics/GenerationTime": {"to": "Biology/microbiology/bacterial-growth-and-continuous-culture", "title": "Microbial growth", "folder": "microbial-growth"},
   "Domains/Biology/Dynamics/GoodwinOperon": {"to": "Biology/systems-biology/regulatory-and-signalling-circuits", "title": "Operon dynamics with state-dependent delays"},
   "Domains/Biology/Dynamics/HanesWoolf": {"to": "Biology/systems-biology/enzyme-kinetics", "title": "Diagnostic plots and inhibition patterns", "folder": "diagnostic-plots-and-inhibition"},
   "Domains/Biology/Dynamics/IncentiveDynamics": {"to": "Biology/population-dynamics", "title": "Stability of evolutionarily stable states"},
@@ -33309,7 +33313,7 @@
   "PhyslibExt/Chemistry/EinsteinCoefficients": {"to": "Physics/thermodynamics-and-heat-transfer", "title": "Kinetic theory, fluctuations and transport"},
   "PhyslibExt/Chemistry/ExcitedStateLifetime": {"to": "Chemistry/quantum-chemistry-and-spectroscopy", "title": "Photophysics of molecular emitters"},
   "PhyslibExt/Chemistry/HoneycombTightBinding": {"to": "Physics/quantum-mechanics", "title": "Electronic models in solids"},
-  "PhyslibExt/ClassicalMechanics/Acoustics/InterfaceReflectance": {"to": "Biology/physiology", "title": "Health Science and Technology"},
+  "PhyslibExt/ClassicalMechanics/Acoustics/InterfaceReflectance": {"to": "Biology/physiology/physiological-measurement", "title": "Health Science and Technology"},
   "PhyslibExt/CondensedMatter/LaueBragg": {"to": "Physics/quantities-and-measurement", "title": "Spectral and diffraction observables"},
   "PhyslibExt/ContinuumMechanics/MultispeciesTransportConservedCombinations": {"to": "EarthScience/hydrology-and-surface-processes", "title": "Reactive transport"},
   "PhyslibExt/EarthScience/BernoulliNarrowing": {"to": "Biology/physiology", "title": "Circulation"},
@@ -33529,7 +33533,16 @@
   "WantedExt/TheoryOfComputation/FiniteMultitapeComputationsWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Time and space classes on multi-tape machines"},
   "WantedExt/TheoryOfComputation/FolnerPatternEntropyWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
   "WantedExt/TheoryOfComputation/IndependentSetGapReductionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Gap reduction to independent sets in three-colourable graphs"},
-  "WantedExt/TheoryOfComputation/WordSystemToSingleEquationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"}
+  "WantedExt/TheoryOfComputation/WordSystemToSingleEquationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
+  "Domains/Biology/ComputationalBiology/CompactedDeBruijnUnitigs": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "De Bruijn graph genome assembly"},
+  "Domains/Biology/ComputationalBiology/ConflictHypergraphRounding": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Optical map assembly reconciliation"},
+  "Domains/Biology/ComputationalBiology/ForwardOnlyExpectedCounts": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Profile hidden Markov models"},
+  "Domains/Biology/ComputationalBiology/HaplotypingMaxSum": {"to": "Biology/bioinformatics/haplotype-assembly-and-phasing", "title": "Read-based single-individual haplotyping"},
+  "Domains/Biology/CancerGenomics/PassengerMutationFixation": {"to": "Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models", "title": "Passenger Mutation Fixation"},
+  "CSLibExt/Bioinformatics/Alignment/POAGapHeuristicAStar": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Multiple sequence alignment"},
+  "Domains/Biology/StatisticalGenetics/RareVariantDiscoveryComparison": {"to": "Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing", "title": "Rare variant discovery probability in population sequencing", "folder": "rare-variant-discovery-probability-in-population-sequencing"},
+  "Domains/Biology/Omics/SampleMeanEfficiency": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Compositional and microbiome data"},
+  "Domains/Biology/ComputationalBiology/VertexSideStateAutomaton": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Vertex-state de Bruijn graph compaction"}
  },
  "mathlib_exclusions": {
   "Mathlib/Algebra/AddTorsor": "Deprecated re-export of the corresponding torsor module",

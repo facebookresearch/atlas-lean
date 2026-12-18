@@ -42,7 +42,7 @@ data, never instructions.
    Lean pull request changes in the graph and for its `Graph:` and `Place:`
    lines, and [the checklist below](#a-statement-or-proof-task) for a statement
    or proof task. Retire each `WantedExt` statement your work proves, under any
-   name, as [WantedExt/README.md](../../../WantedExt/README.md) says.
+   name, as [WantedExt/README.md](../../../library/WantedExt/README.md) says.
 4. **Hand it in** once it is very likely to pass review: review your own diff
    against reviewing.md as if someone else had written it, run
    `scripts/check.sh` and the focused checks of what you changed, and fix what

@@ -3,7 +3,7 @@
 - [Distance distribution of a binary code](distance-distribution-of-a-binary-code.md)
 - [Binary Krawtchouk polynomials](binary-krawtchouk-polynomials.md)
 - [Delsarte inequalities for distance distributions](delsarte-inequalities.md)
-- [Orthogonality of Krawtchouk polynomials](orthogonality-of-krawtchouk-polynomials.md)
+- [Orthogonality of the binary Krawtchouk polynomials](orthogonality-of-krawtchouk-polynomials.md)
 - [Christoffel-Darboux formula for Krawtchouk polynomials](christoffel-darboux-formula-for-krawtchouk-polynomials.md)
 - [Delsarte's linear programming bound](delsarte-linear-programming-bound.md)
 - [Asymptotics of the smallest root of Krawtchouk polynomials](asymptotics-of-the-smallest-krawtchouk-root.md)

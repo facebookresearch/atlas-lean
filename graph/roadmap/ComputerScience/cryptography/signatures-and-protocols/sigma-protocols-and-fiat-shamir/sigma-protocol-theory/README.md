@@ -3,7 +3,6 @@
 - [Efficient special soundness, efficient special HVZK and computational special HVZK](efficient-sigma-protocol-notions.md)
 - [Generic guessing impersonation against Sigma protocols](sigma-guessing-attack.md)
 - [Statistically Sound](statistically-sound.md)
-- [Language reductions transfer the security properties of Sigma protocols](reduce-language-security.md)
 - [Language reductions transfer soundness of Sigma protocols](sigma-language-reductions.md)
 - [The generic linear Sigma protocol](generic-linear-sigma-protocol.md)
 - [AND, OR and parallel composition preserve efficient extraction and simulation](sigma-composition-preserves-efficiency.md)

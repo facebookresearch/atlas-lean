@@ -15,6 +15,7 @@ Harmonic and subharmonic functions in the plane and in R^n, the maximum principl
 - [Perron method and harmonic measure](perron-method-and-harmonic-measure/README.md)
 - [Poisson integral formula on a disc](poisson-integral-formula-on-a-disc/README.md)
 - [Regularity of harmonic functions](regularity-of-harmonic-functions/README.md)
+- [Spherical means of coordinate products](spherical-means-of-coordinate-products/README.md)
 - [Subharmonic functions](subharmonic-functions/README.md)
 - [Biharmonic Fourier modes in a disk](biharmonic-fourier-modes-in-a-disk/README.md)
 - [A harmonic function vanishing on a set of positive measure is zero](eq-zero-of-harmonic-on-nhd-of-vanishing.md)

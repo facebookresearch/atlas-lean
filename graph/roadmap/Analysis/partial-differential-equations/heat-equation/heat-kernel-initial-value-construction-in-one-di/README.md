@@ -8,3 +8,5 @@
 - [Heat Solution const](heat-solution-const.md)
 - [Time derivative of the time-scaled heat solution](heat-solution-has-deriv-at-time-scaled.md)
 - [Initial trace of the time-scaled heat solution](heat-solution-tendsto-zero-scaled.md)
+- [Heat flow from translated step profiles](heat-flow-from-translated-step-profiles/README.md)
+- [Boundary forcing for half-line heat flow](boundary-forcing-for-half-line-heat-flow/README.md)

@@ -91,7 +91,7 @@ merged. Each removal restarts every build behind it. The checks, in order:
 7. The code behind the required checks: every file that is not data (see is_check_code). A pull
    request that changes one, or this script, needs a maintainer's hand check: the checks may run or
    read it, and its runs used its own copy. The content listed in DATA (the taxonomy,
-   the wiki and mathgraph maps, the card-move ledger, the blueprint's pages and links),
+   the mathgraph map, the card-move ledger, the blueprint's pages and links),
    documentation and Lean modules are data: the merge group checks them with the rest, so a
    change to them, by the pull request, on main or in the queue, counts for neither. Nothing is
    traced, and anything unlisted counts as code: it fails closed.
@@ -237,36 +237,37 @@ MAX_ALTERNATIVES = 31  # distinct queues without the blockers of left-out entrie
 MAX_ADMISSION_MERGES = 40000
 MAX_BLOB_BYTES = 8 << 20  # the largest Lean file in the libraries is about 0.4 MB
 # What a simulated merge downloads for git alone to merge, which preflight never reads: graph data files
-# that both sides change, such as a 9.3 MB scripts/wiki-sync.json or a links file, are larger than what it
-# parses. A bound on downloads: a blob the clone already has is merged whatever its size.
+# that both sides change, such as a links file, may be larger than what it parses. A bound on downloads:
+# a blob the clone already has is merged whatever its size.
 MAX_MERGE_BLOB_BYTES = 64 << 20
 MAX_FILES_READ = 20000  # library files whose declarations one change set may need
 MAX_BLOBS_BYTES = 512 << 20
 # The libraries that CI's declaration-collision check imports together (scripts/checks/list_v2_modules.sh).
 # Test modules are built one by one, so two of them may declare the same name.
 LIBRARIES = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
-LEAN_PATHSPEC = tuple(f":(glob){library}/**/*.lean" for library in LIBRARIES)  # every module, however nested
+# Their sources are under library/ (lakefile.toml's srcDir).
+LEAN_PATHSPEC = tuple(f":(glob)library/{library}/**/*.lean" for library in LIBRARIES)  # every module, however nested
 ZERO_OID = "0" * 40
 EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 # Modules that about 1,900 other modules import: a change to one's interface rebuilds them in every
 # merge group behind it (measured 23 November 2026).
 HUB_MODULES = (
-    "MathlibExt/Computability/Complexity.lean",
-    "MathlibExt/Computability/BinaryNatEncoding.lean",
-    "CSLibExt/Computability/CookLevin.lean",
-    "CSLibExt/Computability/Complexity/Defs.lean",
-    "CSLibExt/Logics/Propositional/CNF/Basic.lean",
+    "library/MathlibExt/Computability/Complexity.lean",
+    "library/MathlibExt/Computability/BinaryNatEncoding.lean",
+    "library/CSLibExt/Computability/CookLevin.lean",
+    "library/CSLibExt/Computability/Complexity/Defs.lean",
+    "library/CSLibExt/Logics/Propositional/CNF/Basic.lean",
 )
 # Path prefixes of modules that take five minutes or more to build on a CI runner, or that ci.yml
 # builds one at a time for memory ("Build memory-heavy modules one at a time").
 HEAVY_MODULES = (
-    "MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes",
-    "MathlibExt/Combinatorics/Words/TernaryAbelianCubeFreeLowerBound",
-    "MathlibExtTest/Combinatorics/InfiniteWord/CrochemoreSquarefreeCriterion",
-    "MathlibExtTest/Combinatorics/TensorNetwork/Grid",
-    "MathlibExt/NumberTheory/PrimeInterval/Breusch/Grid",
-    "PhyslibExt/CondensedMatter/IsingModel/Sharpness/ClusterLowerBound",
-    "MathlibExt/NumberTheory/Digits/HappySixMin",
+    "library/MathlibExt/Combinatorics/Enumerative/Nontrivial1234_3412Classes",
+    "library/MathlibExt/Combinatorics/Words/TernaryAbelianCubeFreeLowerBound",
+    "library/tests/MathlibExtTest/Combinatorics/InfiniteWord/CrochemoreSquarefreeCriterion",
+    "library/tests/MathlibExtTest/Combinatorics/TensorNetwork/Grid",
+    "library/MathlibExt/NumberTheory/PrimeInterval/Breusch/Grid",
+    "library/PhyslibExt/CondensedMatter/IsingModel/Sharpness/ClusterLowerBound",
+    "library/MathlibExt/NumberTheory/Digits/HappySixMin",
 )
 
 
@@ -921,10 +922,10 @@ def workflow_jobs(git: "Git", commit: str) -> tuple[dict[str, set[str]], set[str
     return jobs, unreadable
 
 
-DATA = ("scripts/taxonomy.json", "scripts/wiki-sync.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
+DATA = ("scripts/taxonomy.json", "scripts/mathgraph-map.jsonl", "scripts/card-moves.jsonl",
         "scripts/card-moves.d/*.jsonl", "blueprint/links/*.jsonl", "graph/links/*.jsonl", "NOTICE", "LICENSE")
 """The content that the checks read, by path (`*` within a directory, `**` across any): the topic
-taxonomy, the wiki map, the mathgraph map, the card-move ledger and its fragments, the wiki's
+taxonomy, the mathgraph map, the card-move ledger and its fragments, the wiki's
 links (in blueprint/ or, since the move, graph/), and the attribution notice and licence. Proofs and graph changes
 edit them, and main changes
 some of them with almost every merge. The blueprint's area map (atlas.json) and task priorities are settings that scripts
@@ -2818,7 +2819,8 @@ def placed_declarations(changes: list[tuple[str, str, str]], texts: dict[str, st
 
 
 def is_library_lean(path: str) -> bool:
-    return path.endswith(".lean") and path.split("/", 1)[0] in LIBRARIES
+    parts = path.split("/")
+    return path.endswith(".lean") and parts[:1] == ["library"] and len(parts) > 2 and parts[1] in LIBRARIES
 
 
 def head_changes(git: Git, main: str, heads: list[str], lean: bool = True) -> dict[str, list[tuple[str, str, str]]]:
@@ -3087,7 +3089,8 @@ def main_names(git: Git, main: str, since: str) -> tuple[dict[str, list[tuple[st
     when a file cannot be read, or when a library path is a symbolic link or a submodule, whose declarations the
     index would miss: the duplicate check then fails, closed."""
     files = {}
-    for record in git.out("ls-tree", "-r", "-z", main, "--", *LIBRARIES).split("\0"):
+    roots = [f"library/{library}" for library in LIBRARIES]
+    for record in git.out("ls-tree", "-r", "-z", main, "--", *roots).split("\0"):
         meta, _, path = record.partition("\t")
         if not path:
             continue

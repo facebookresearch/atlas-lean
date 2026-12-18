@@ -28,4 +28,4 @@ By the quotient rule, $\bar m' = \sum_i P_i' (m_i - \bar m) / |P|$. Substituting
 
 ## Sources
 
-- W. F. Basener, J. C. Sanford, "The fundamental theorem of natural selection with mutations", Journal of Mathematical Biology 76 (2018) 1589–1622, Section 3 (Equations (3.1)–(3.9), Theorem 2, analytic solutions), <https://doi.org/10.1007/s00285-017-1190-x> (PMC5906570).
+- W. F. Basener, J. C. Sanford, "The fundamental theorem of natural selection with mutations", Journal of Mathematical Biology 76 (2018) 1589–1622, Section 3 (Equations (3.1)–(3.9), Theorem 2) and Section 4 (analytic solutions), <https://doi.org/10.1007/s00285-017-1190-x> (PMC5906570).

@@ -8,3 +8,5 @@
 - [Bessel function of the second kind at integer order](integer-order-second-kind.md)
 - [General solution of Bessel’s equation at integer order](integer-order-general-solution.md)
 - [Order-zero Bessel equation with a scaled argument](scaled-order-zero-equation.md)
+- [Energy-normalized free radial solutions](energy-normalized-free-radial-solutions/README.md)
+- [Separated radial modes in a finite cylinder](separated-radial-modes-in-a-finite-cylinder/README.md)

@@ -16,3 +16,5 @@ The pages here define function elements, direct continuation, continuation along
 - [Global extension of a continuable function element](global-extension-of-a-function-element.md)
 - [A common polydisc that reaches the boundary from a holomorphic hull](a-common-polydisc-that-reaches-the-boundary-from-a-holomorphic-hull.md)
 - [Fitting a Hartogs figure inside the negative Levi model](fitting-a-hartogs-figure-inside-the-negative-levi-model.md)
+- [Continuation to every point can fail on a specified path](continuation-to-every-point-can-fail-on-a-specified-path.md)
+- [A ball of holomorphic agreement touching the boundary](a-ball-of-holomorphic-agreement-touching-the-boundary.md)

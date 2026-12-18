@@ -1,5 +1,6 @@
 # Riemann mapping theorem
 
+- [Square roots and extremal disc maps](square-roots-and-extremal-disc-maps/README.md)
 - [Riemann mapping theorem](riemann-mapping-normalized.md)
 - [Exterior winding characterizes simply connected plane domains](exterior-winding-characterizes-simply-connected-plane-domains.md)
 - [Open unit disc](unit-disk.md)

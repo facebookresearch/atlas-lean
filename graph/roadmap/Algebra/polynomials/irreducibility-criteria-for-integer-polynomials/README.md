@@ -5,3 +5,4 @@
 - [Density of shifted Eisenstein polynomials](density-of-shifted-eisenstein-polynomials/README.md)
 - [Truncated binomial expansions](truncated-binomial-expansions/README.md)
 - [Dumas irreducibility criterion](irreducible-of-dumas-padic-criterion.md)
+- [Negative-parameter Laguerre polynomials](negative-parameter-laguerre-polynomials/README.md)
