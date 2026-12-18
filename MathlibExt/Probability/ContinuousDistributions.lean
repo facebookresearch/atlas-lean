@@ -608,39 +608,36 @@ private lemma two_mul_sq_rpow_nat_add_half {a : ℝ} (ha : 0 < a) (k : ℕ) :
   rw [rpow_add (by positivity), rpow_natCast, ← sqrt_eq_rpow, sqrt_mul (by norm_num),
     sqrt_sq ha.le]
 
+/-- For `0 < a` and `k : ℕ`, the `2 * k`-th moment of the Maxwell speed density on `(0, ∞)` is
+`(2 * k + 1)‼ * a ^ (2 * k)`. -/
+private lemma integral_pow_two_mul_mul_maxwellSpeedPDF {a : ℝ} (ha : 0 < a) (k : ℕ) :
+    ∫ v in Ioi 0, v ^ (2 * k) * maxwellSpeedPDF a v =
+      (2 * k + 1).doubleFactorial * a ^ (2 * k) := by
+  have hfun : ∀ v : ℝ, v ^ (2 * k) * maxwellSpeedPDF a v =
+      √(2 / π) / a ^ 3 * (v ^ ((2 * k + 2 : ℕ) : ℝ) * Real.exp (-v ^ 2 / (2 * a ^ 2))) := by
+    intro v
+    rw [maxwellSpeedPDF, rpow_natCast]
+    ring
+  simp only [hfun, integral_const_mul]
+  rw [integral_rpow_mul_exp_neg_sq_div ha.ne' (neg_one_lt_zero.trans_le (Nat.cast_nonneg _)),
+    show (((2 * k + 2 : ℕ) : ℝ) + 1) / 2 = ((k + 1 : ℕ) : ℝ) + 1 / 2 by push_cast; ring,
+    two_mul_sq_rpow_nat_add_half ha, Nat.cast_add, Nat.cast_one, Real.Gamma_nat_add_one_add_half k,
+    sqrt_div' 2 pi_pos.le]
+  field_simp
+  rw [sq_sqrt zero_le_two]
+  ring
+
 /-- **Normalization of the Maxwell speed density**: `∫ v in (0, ∞), maxwellSpeedPDF a v = 1` for
 `0 < a`, from Mathlib's Gamma-function integral and `Γ(3/2) = √π / 2`. -/
 lemma integral_maxwellSpeedPDF {a : ℝ} (ha : 0 < a) :
     ∫ v in Ioi 0, maxwellSpeedPDF a v = 1 := by
-  have hfun : ∀ v : ℝ, maxwellSpeedPDF a v =
-      √(2 / π) / a ^ 3 * (v ^ (2 : ℝ) * Real.exp (-v ^ 2 / (2 * a ^ 2))) := by
-    intro v
-    rw [maxwellSpeedPDF, rpow_two]
-    ring
-  simp_rw [hfun]
-  rw [integral_const_mul, integral_rpow_mul_exp_neg_sq_div ha.ne' (by norm_num),
-    show ((2 : ℝ) + 1) / 2 = ((1 : ℕ) : ℝ) + 1 / 2 by norm_num, Gamma_nat_add_half,
-    two_mul_sq_rpow_nat_add_half ha, sqrt_div' 2 pi_pos.le]
-  have hpi : √π ≠ 0 := (sqrt_pos.2 pi_pos).ne'
-  field_simp
-  norm_num [Nat.doubleFactorial]
+  simpa using integral_pow_two_mul_mul_maxwellSpeedPDF ha 0
 
 /-- **Second moment of the Maxwell speed density**: `∫ v in (0, ∞), v ^ 2 maxwellSpeedPDF a v =
 3 a ^ 2` for `0 < a`, that is `(1/2) m ⟨v ^ 2⟩ = (3/2) k_B T`. From the same Gamma-function
 integral and `Γ(5/2) = 3 √π / 4`. -/
 lemma integral_sq_mul_maxwellSpeedPDF {a : ℝ} (ha : 0 < a) :
     ∫ v in Ioi 0, v ^ 2 * maxwellSpeedPDF a v = 3 * a ^ 2 := by
-  have hfun : ∀ v : ℝ, v ^ 2 * maxwellSpeedPDF a v =
-      √(2 / π) / a ^ 3 * (v ^ (4 : ℝ) * Real.exp (-v ^ 2 / (2 * a ^ 2))) := by
-    intro v
-    rw [maxwellSpeedPDF, show (4 : ℝ) = ((4 : ℕ) : ℝ) by norm_num, rpow_natCast]
-    ring
-  simp_rw [hfun]
-  rw [integral_const_mul, integral_rpow_mul_exp_neg_sq_div ha.ne' (by norm_num),
-    show ((4 : ℝ) + 1) / 2 = ((2 : ℕ) : ℝ) + 1 / 2 by norm_num, Gamma_nat_add_half,
-    two_mul_sq_rpow_nat_add_half ha, sqrt_div' 2 pi_pos.le]
-  have hpi : √π ≠ 0 := (sqrt_pos.2 pi_pos).ne'
-  field_simp
-  norm_num [Nat.doubleFactorial]
+  simpa [Nat.doubleFactorial] using integral_pow_two_mul_mul_maxwellSpeedPDF ha 1
 
 end MathlibExt.Probability.ContinuousDistributions

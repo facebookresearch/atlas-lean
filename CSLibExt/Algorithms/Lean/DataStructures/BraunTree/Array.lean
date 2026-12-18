@@ -149,7 +149,7 @@ satisfies `1 ≤ n / 2 ≤ numNodes l`, so it is in range for the left
 child. -/
 theorem div2_in_bounds_even {l r : BinaryTree α} {x : α} {n : ℕ}
     (h : braun (Node l x r))
-    (hn : 1 ≤ n) (hn2 : n ≤ numNodes (Node l x r)) (_hn1 : n ≠ 1) (hpar : n % 2 = 0) :
+    (hn : 1 ≤ n) (hn2 : n ≤ numNodes (Node l x r)) (hpar : n % 2 = 0) :
     1 ≤ n / 2 ∧ n / 2 ≤ numNodes l := by
   obtain ⟨hsz, -, -⟩ := braun_node.mp h
   have h1 : numNodes (Node l x r) = numNodes l + numNodes r + 1 := rfl
@@ -175,7 +175,7 @@ theorem size_update1 {t : BinaryTree α} (h : braun t) {n : ℕ} (hn : 1 ≤ n) 
     by_cases hn1 : n = 1
     · subst hn1; simp [update1, numNodes]
     · by_cases hpar : n % 2 = 0
-      · have hd := div2_in_bounds_even h hn hn2 hn1 hpar
+      · have hd := div2_in_bounds_even h hn hn2 hpar
         have h1 := ihl hbl (n := n / 2) hd.1 hd.2
         have e : update1 x n (Node l a r)
             = Node (update1 x (n / 2) l) a r := by simp [update1, hn1, hpar]
@@ -198,7 +198,7 @@ theorem braun_update1 {t : BinaryTree α} (h : braun t) {n : ℕ} (hn : 1 ≤ n)
       rw [show update1 x 1 (Node l a r) = Node l x r from by simp [update1]]
       exact braun_node.mpr ⟨hsz, hbl, hbr⟩
     · by_cases hpar : n % 2 = 0
-      · have hd := div2_in_bounds_even h hn hn2 hn1 hpar
+      · have hd := div2_in_bounds_even h hn hn2 hpar
         have hsz' : numNodes (update1 x (n / 2) l) = numNodes l :=
           size_update1 hbl hd.1 hd.2 x
         have hb' : braun (update1 x (n / 2) l) := ihl hbl (n := n / 2) hd.1 hd.2
@@ -328,7 +328,7 @@ theorem lookup1_update1 {t : BinaryTree α} (h : braun t) {n : ℕ} (hn : 1 ≤ 
           show update1 x 1 (Node l a r) = Node l x r from by simp [update1]]
         by_cases hmp : m % 2 = 0 <;> simp [lookup1, hm1, hmp]
     · by_cases hnp : n % 2 = 0
-      · have hd := div2_in_bounds_even h hn hn2 hn1 hnp
+      · have hd := div2_in_bounds_even h hn hn2 hnp
         by_cases hm1 : m = 1
         · subst hm1
           have e1 : update1 x n (Node l a r)
@@ -783,7 +783,7 @@ theorem lookup1_zero (t : BinaryTree α) : lookup1 0 t = none := by
     rw [e]; exact ihl
 
 /-- Even indices descend to the left child. -/
-theorem lookup1_even {j : ℕ} (_hj : 1 ≤ j) {l r : BinaryTree α} {x : α} :
+theorem lookup1_even {j : ℕ} {l r : BinaryTree α} {x : α} :
     lookup1 (2 * j) (Node l x r) = lookup1 j l := by
   have h1 : 2 * j ≠ 1 := by omega
   have h2 : (2 * j) % 2 = 0 := by omega
@@ -859,7 +859,7 @@ theorem braun_iff_indices {t : BinaryTree α} :
             have h2j : (2 * j) ∈ Set.Icc 1 M := by
               rw [← hM]
               simp only [braun_indices, Set.mem_ofPred_eq]
-              rw [lookup1_even hj0]
+              rw [lookup1_even]
               exact hj
             simp only [Set.mem_Icc] at h2j
             exact ⟨hj0, by omega⟩
@@ -869,7 +869,7 @@ theorem braun_iff_indices {t : BinaryTree α} :
               constructor <;> omega
             rw [← hM] at h2j
             simp only [braun_indices, Set.mem_ofPred_eq] at h2j
-            rw [lookup1_even hj1] at h2j
+            rw [lookup1_even] at h2j
             exact h2j
         have hright : braun_indices r = Set.Icc 1 ((M - 1) / 2) := by
           ext j

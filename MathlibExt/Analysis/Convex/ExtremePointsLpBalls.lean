@@ -85,40 +85,31 @@ private theorem eq_of_norm_combo_eq_one {a b : 𝕜} {u v : ℝ} (hu : 0 < u) (h
   rw [h] at hlt
   exact lt_irrefl 1 hlt
 
+/-- In a real seminormed space `E`, if a convex combination `u • a + v • b` (with `0 < u`,
+`0 < v`, `u + v = 1`) of two vectors of norm at most `1` has norm `1`, then both vectors
+have norm `1`. -/
+private theorem norm_eq_one_of_norm_combo_eq_one' {E : Type*} [SeminormedAddCommGroup E]
+    [NormedSpace ℝ E] {a b : E} {u v : ℝ} (hu : 0 < u) (hv : 0 < v) (huv : u + v = 1)
+    (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1) (h : ‖u • a + v • b‖ = 1) : ‖a‖ = 1 ∧ ‖b‖ = 1 := by
+  have hint : interior (Metric.closedBall (0 : E) 1) = Metric.ball 0 1 :=
+    interior_closedBall 0 one_ne_zero
+  have hnot : u • a + v • b ∉ interior (Metric.closedBall (0 : E) 1) := by
+    rw [hint, mem_ball_zero_iff, h]
+    exact lt_irrefl 1
+  constructor
+  · refine le_antisymm ha (not_lt.mp fun hlt => hnot ?_)
+    exact (convex_closedBall (0 : E) 1).combo_interior_self_mem_interior
+      (by rwa [hint, mem_ball_zero_iff]) (mem_closedBall_zero_iff.mpr hb) hu hv.le huv
+  · refine le_antisymm hb (not_lt.mp fun hlt => hnot ?_)
+    exact (convex_closedBall (0 : E) 1).combo_self_interior_mem_interior
+      (mem_closedBall_zero_iff.mpr ha) (by rwa [hint, mem_ball_zero_iff]) hu.le hv huv
+
 /-- If a convex combination of two vectors of norm at most `1` has norm `1`,
 then both vectors have norm `1`. -/
 private theorem norm_eq_one_of_norm_combo_eq_one {a b : 𝕜} {u v : ℝ} (hu : 0 < u)
     (hv : 0 < v) (huv : u + v = 1) (ha : ‖a‖ ≤ 1) (hb : ‖b‖ ≤ 1)
-    (h : ‖u • a + v • b‖ = 1) : ‖a‖ = 1 ∧ ‖b‖ = 1 := by
-  have hle : ‖u • a + v • b‖ ≤ u * ‖a‖ + v * ‖b‖ := by
-    calc ‖u • a + v • b‖ ≤ ‖u • a‖ + ‖v • b‖ := norm_add_le _ _
-      _ = u * ‖a‖ + v * ‖b‖ := by
-        rw [norm_smul, norm_smul, Real.norm_of_nonneg hu.le, Real.norm_of_nonneg hv.le]
-  have hle2 : u * ‖a‖ + v * ‖b‖ ≤ 1 := by
-    calc u * ‖a‖ + v * ‖b‖ ≤ u * 1 + v * 1 :=
-          add_le_add (mul_le_mul_of_nonneg_left ha hu.le)
-            (mul_le_mul_of_nonneg_left hb hv.le)
-      _ = 1 := by rw [mul_one, mul_one, huv]
-  have hEq : u * ‖a‖ + v * ‖b‖ = 1 := by linarith
-  constructor
-  · by_contra hne
-    have hlt : ‖a‖ < 1 := lt_of_le_of_ne ha hne
-    have h2 : u * ‖a‖ < u := by
-      calc u * ‖a‖ < u * 1 := mul_lt_mul_of_pos_left hlt hu
-        _ = u := mul_one u
-    have h3 : v * ‖b‖ ≤ v := by
-      calc v * ‖b‖ ≤ v * 1 := mul_le_mul_of_nonneg_left hb hv.le
-        _ = v := mul_one v
-    linarith
-  · by_contra hne
-    have hlt : ‖b‖ < 1 := lt_of_le_of_ne hb hne
-    have h2 : v * ‖b‖ < v := by
-      calc v * ‖b‖ < v * 1 := mul_lt_mul_of_pos_left hlt hv
-        _ = v := mul_one v
-    have h3 : u * ‖a‖ ≤ u := by
-      calc u * ‖a‖ ≤ u * 1 := mul_le_mul_of_nonneg_left ha hu.le
-        _ = u := mul_one u
-    linarith
+    (h : ‖u • a + v • b‖ = 1) : ‖a‖ = 1 ∧ ‖b‖ = 1 :=
+  norm_eq_one_of_norm_combo_eq_one' hu hv huv ha hb h
 
 /-- The extreme points of the closed unit ball of `PiLp ∞ (fun _ : ι => 𝕜)`
 are exactly the vectors all of whose coordinates have norm `1`. If some
@@ -318,42 +309,27 @@ theorem extremePoints_closedBall_piLp_one :
       have hδj : δ < ‖x j‖ := by
         rw [hδ_def]
         linarith [min_le_right ‖x i₀‖ ‖x j‖, norm_pos_iff.mpr hj]
-      set u_i : 𝕜 := (‖x i₀‖⁻¹ : ℝ) • x i₀ with hu_i_def
-      set u_j : 𝕜 := (‖x j‖⁻¹ : ℝ) • x j with hu_j_def
-      have hui : ‖x i₀‖ • u_i = x i₀ := by
-        rw [hu_i_def, smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hi₀), one_smul]
-      have huj : ‖x j‖ • u_j = x j := by
-        rw [hu_j_def, smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hj), one_smul]
-      have hnorm_ui : ‖u_i‖ = 1 := by
-        rw [hu_i_def, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg _)),
-          inv_mul_cancel₀ (norm_ne_zero_iff.mpr hi₀)]
-      have hnorm_uj : ‖u_j‖ = 1 := by
-        rw [hu_j_def, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr (norm_nonneg _)),
-          inv_mul_cancel₀ (norm_ne_zero_iff.mpr hj)]
+      have hphase : ∀ k, x k ≠ 0 → SameRay ℝ (x k) (δ • (‖x k‖⁻¹ : ℝ) • x k) ∧
+          ‖δ • (‖x k‖⁻¹ : ℝ) • x k‖ = δ := fun k hk =>
+        ⟨(SameRay.sameRay_nonneg_smul_right (x k)
+            (inv_nonneg.mpr (norm_nonneg _))).nonneg_smul_right hδpos.le,
+          by rw [norm_smul_of_nonneg hδpos.le,
+            norm_smul_of_nonneg (inv_nonneg.mpr (norm_nonneg _)),
+            inv_mul_cancel₀ (norm_ne_zero_iff.mpr hk), mul_one]⟩
+      obtain ⟨hray_i, hnorm_δui⟩ := hphase i₀ hi₀
+      obtain ⟨hray_j, hnorm_δuj⟩ := hphase j hj
+      set u_i : 𝕜 := (‖x i₀‖⁻¹ : ℝ) • x i₀
+      set u_j : 𝕜 := (‖x j‖⁻¹ : ℝ) • x j
       set d : PiLp 1 fun _ : ι => 𝕜 :=
         PiLp.single 1 i₀ (δ • u_i) - PiLp.single 1 j (δ • u_j) with hd_def
-      have hci : x i₀ + δ • u_i = (‖x i₀‖ + δ) • u_i := by
-        conv_rhs => rw [add_smul]
-        rw [hui]
-      have hcj : x j - δ • u_j = (‖x j‖ - δ) • u_j := by
-        conv_rhs => rw [sub_smul]
-        rw [huj]
-      have hmi : x i₀ - δ • u_i = (‖x i₀‖ - δ) • u_i := by
-        conv_rhs => rw [sub_smul]
-        rw [hui]
-      have hmj : x j + δ • u_j = (‖x j‖ + δ) • u_j := by
-        conv_rhs => rw [add_smul]
-        rw [huj]
       have hnorm_ci : ‖x i₀ + δ • u_i‖ = ‖x i₀‖ + δ := by
-        rw [hci, norm_smul, Real.norm_of_nonneg (add_nonneg (norm_nonneg _) hδpos.le),
-          hnorm_ui, mul_one]
+        rw [hray_i.norm_add, hnorm_δui]
       have hnorm_cj : ‖x j - δ • u_j‖ = ‖x j‖ - δ := by
-        rw [hcj, norm_smul, Real.norm_of_nonneg (by linarith), hnorm_uj, mul_one]
+        rw [hray_j.norm_sub, hnorm_δuj, abs_of_nonneg (by linarith)]
       have hnorm_mi : ‖x i₀ - δ • u_i‖ = ‖x i₀‖ - δ := by
-        rw [hmi, norm_smul, Real.norm_of_nonneg (by linarith), hnorm_ui, mul_one]
+        rw [hray_i.norm_sub, hnorm_δui, abs_of_nonneg (by linarith)]
       have hnorm_mj : ‖x j + δ • u_j‖ = ‖x j‖ + δ := by
-        rw [hmj, norm_smul, Real.norm_of_nonneg (add_nonneg (norm_nonneg _) hδpos.le),
-          hnorm_uj, mul_one]
+        rw [hray_j.norm_add, hnorm_δuj]
       have hnorm_pd : ‖x + d‖ = 1 := by
         rw [hd_def, norm_add_single_sub_single (Ne.symm hji) x (δ • u_i) (δ • u_j), hnorm_ci,
           hnorm_cj, hnorm1]
@@ -376,11 +352,9 @@ theorem extremePoints_closedBall_piLp_one :
         rw [hd_def, PiLp.sub_apply, PiLp.single_eq_same,
           PiLp.single_eq_of_ne' (β := fun _ : ι => 𝕜) 1 hji (δ • u_j), sub_zero]
       have hne0 : δ • u_i ≠ 0 := by
-        have hnorm : ‖δ • u_i‖ = δ := by
-          rw [norm_smul, Real.norm_of_nonneg hδpos.le, hnorm_ui, mul_one]
         intro hzero
-        rw [hzero, norm_zero] at hnorm
-        exact (ne_of_gt hδpos) hnorm.symm
+        rw [hzero, norm_zero] at hnorm_δui
+        exact (ne_of_gt hδpos) hnorm_δui.symm
       have hcontra : δ • u_i = 0 := by
         rw [← hdi, hd0]
         exact PiLp.zero_apply (fun _ : ι => 𝕜) i₀
@@ -411,40 +385,9 @@ theorem extremePoints_closedBall_piLp_one :
       have hznorm : ‖z‖ ≤ 1 := by
         rw [Metric.mem_closedBall, dist_zero_right] at hz
         exact hz
-      have hnorm1 : ‖y‖ = 1 ∧ ‖z‖ = 1 := by
-        have hsum : ‖a • y + b • z‖ = 1 := by
-          rw [hxyz, PiLp.norm_single]
-          exact hc
-        have hle : ‖a • y + b • z‖ ≤ a * ‖y‖ + b * ‖z‖ := by
-          calc ‖a • y + b • z‖ ≤ ‖a • y‖ + ‖b • z‖ := norm_add_le _ _
-            _ = a * ‖y‖ + b * ‖z‖ := by
-              rw [norm_smul, norm_smul, Real.norm_of_nonneg ha.le,
-                Real.norm_of_nonneg hb.le]
-        have hle2 : a * ‖y‖ + b * ‖z‖ ≤ 1 := by
-          calc a * ‖y‖ + b * ‖z‖ ≤ a * 1 + b * 1 :=
-                add_le_add (mul_le_mul_of_nonneg_left hynorm ha.le)
-                  (mul_le_mul_of_nonneg_left hznorm hb.le)
-            _ = 1 := by rw [mul_one, mul_one, hab]
-        have hEq : a * ‖y‖ + b * ‖z‖ = 1 := by linarith
-        constructor
-        · by_contra hne
-          have hlt : ‖y‖ < 1 := lt_of_le_of_ne hynorm hne
-          have h2 : a * ‖y‖ < a := by
-            calc a * ‖y‖ < a * 1 := mul_lt_mul_of_pos_left hlt ha
-              _ = a := mul_one a
-          have h3 : b * ‖z‖ ≤ b := by
-            calc b * ‖z‖ ≤ b * 1 := mul_le_mul_of_nonneg_left hznorm hb.le
-              _ = b := mul_one b
-          linarith
-        · by_contra hne
-          have hlt : ‖z‖ < 1 := lt_of_le_of_ne hznorm hne
-          have h2 : b * ‖z‖ < b := by
-            calc b * ‖z‖ < b * 1 := mul_lt_mul_of_pos_left hlt hb
-              _ = b := mul_one b
-          have h3 : a * ‖y‖ ≤ a := by
-            calc a * ‖y‖ ≤ a * 1 := mul_le_mul_of_nonneg_left hynorm ha.le
-              _ = a := mul_one a
-          linarith
+      have hnorm1 : ‖y‖ = 1 ∧ ‖z‖ = 1 :=
+        norm_eq_one_of_norm_combo_eq_one' ha hb hab hynorm hznorm
+          (by rw [hxyz, PiLp.norm_single]; exact hc)
       obtain ⟨hy1, hz1⟩ := hnorm1
       have hcoordEq : ∀ k, ‖a • y k + b • z k‖ = a * ‖y k‖ + b * ‖z k‖ := by
         have hle : ∀ k ∈ Finset.univ,

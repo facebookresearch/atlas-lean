@@ -49,7 +49,7 @@ noncomputable def neumannSeries {E : Type*} [NormedAddCommGroup E] [NormedSpace 
 
 /-- Auxiliary bound: iterates of a bounded operator satisfy `‖T ^ k‖ ≤ c ^ k`. -/
 private theorem norm_iterate_le_pow {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] (T : E →L[ℝ] E) (c : ℝ) (hT : ‖T‖ ≤ c)
+    [NormedSpace ℝ E] (T : E →L[ℝ] E) (c : ℝ) (hT : ‖T‖ ≤ c)
     (k : ℕ) : ‖T ^ k‖ ≤ c ^ k := by
   have hc0 : 0 ≤ c := le_trans (norm_nonneg T) hT
   induction k with

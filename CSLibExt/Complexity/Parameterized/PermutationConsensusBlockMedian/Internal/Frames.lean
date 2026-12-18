@@ -248,30 +248,12 @@ lemma bitDecode_of_frames {α : Type} [BitstringEncoding α] {n : ℕ}
   rw [undelimitBlocks_flatten_delimit]
   rfl
 
-private lemma option_mapM_length {α β : Type} (f : α → Option β)
-    {xs : List α} {ys : List β} (h : xs.mapM f = some ys) : ys.length = xs.length := by
-  induction xs generalizing ys with
-  | nil =>
-    have h' : ([] : List β) = ys := Option.some.inj h
-    simp [← h']
-  | cons x xs ih =>
-    simp only [List.mapM_cons, bind, Option.bind] at h
-    cases hfx : f x with
-    | none => simp [hfx] at h
-    | some b =>
-      cases hxs : xs.mapM f with
-      | none => simp [hfx, hxs] at h
-      | some ys' =>
-        have hy : b :: ys' = ys := by simpa [hfx, hxs] using h
-        subst ys
-        simp [ih hxs]
-
 lemma frames_of_bitDecode {α : Type} [BitstringEncoding α] {buf : List Bool} {xs : List α}
     (h : bitDecode buf = some xs) :
     ∃ fs, decode xs.length buf = some fs ∧ fs.mapM bitDecode = some xs := by
   change (undelimitBlocks buf).bind (List.mapM bitDecode) = some xs at h
   obtain ⟨fs, hp, hf⟩ := Option.bind_eq_some_iff.mp h
-  exact ⟨fs, decode_iff.mpr ⟨(option_mapM_length _ hf).symm, blocks_decode_sound hp⟩, hf⟩
+  exact ⟨fs, decode_iff.mpr ⟨(length_eq_of_mapM_eq_some _ hf).symm, blocks_decode_sound hp⟩, hf⟩
 
 lemma frame_size_le {n : ℕ} {buf : List Bool} {fs : List (List Bool)}
     (h : decode n buf = some fs) : ∀ p ∈ fs, p.length ≤ buf.length := by

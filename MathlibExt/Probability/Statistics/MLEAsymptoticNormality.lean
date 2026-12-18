@@ -144,6 +144,33 @@ theorem integral_score_sq {ν : Measure 𝓧} {p : ℝ → 𝓧 → ℝ} {θ : �
   have := (hp_pos x).ne'
   field_simp
 
+/-- **Central limit theorem for a transform of an i.i.d. sequence.** Let `P` and `P'` be
+probability measures on `Ω` and `Ω'`, respectively. If `X 0, X 1, …` are independent under `P`
+with common law `μ`, and `g` is measurable with `∫ g dμ = 0` and `g²` integrable for `μ`, then
+`n^{-1/2} ∑_{i<n} g (X i)` converges in distribution to any `Y` whose law under `P'` is
+`N(0, ∫ g² dμ)`. -/
+private theorem tendstoInDistribution_inv_sqrt_mul_sum_comp {μ : Measure 𝓧} {X : ℕ → Ω → 𝓧}
+    (hX_law : ∀ i, HasLaw (X i) μ P) (hX_indep : iIndepFun X P)
+    {g : 𝓧 → ℝ} (hg_meas : Measurable g) (hg_sq : Integrable (fun x => g x ^ 2) μ)
+    (hg_mean : ∫ x, g x ∂μ = 0)
+    {Y : Ω' → ℝ} (hY : HasLaw Y (gaussianReal 0 (∫ x, g x ^ 2 ∂μ).toNNReal) P') :
+    TendstoInDistribution (fun (n : ℕ) ω => (√n)⁻¹ * ∑ i ∈ Finset.range n, g (X i ω)) atTop Y
+      (fun _ => P) P' := by
+  set Z : ℕ → Ω → ℝ := fun i => g ∘ X i
+  have hmean : P[Z 0] = 0 := by
+    rw [← hg_mean]; exact (hX_law 0).integral_comp hg_meas.aestronglyMeasurable
+  have hL2 : MemLp (Z 0) 2 P := (hX_law 0).memLp_comp
+    ((memLp_two_iff_integrable_sq hg_meas.aestronglyMeasurable).2 hg_sq)
+  have hsq : P[fun ω => Z 0 ω ^ 2] = ∫ x, g x ^ 2 ∂μ :=
+    (hX_law 0).integral_comp (f := fun x => g x ^ 2) (hg_meas.pow_const 2).aestronglyMeasurable
+  have hvar : Var[Z 0; P] = ∫ x, g x ^ 2 ∂μ := by
+    rw [variance_of_integral_eq_zero hL2.aemeasurable hmean]; exact hsq
+  have h := tendstoInDistribution_inv_sqrt_mul_sum_sub (P := P) (X := Z) (Y := Y)
+    (by rwa [hvar]) hL2 (hX_indep.comp (fun _ => g) (fun _ => hg_meas))
+    (fun i => ((hX_law i).identDistrib (hX_law 0)).comp hg_meas)
+  have hmean' : ∫ ω, g (X 0 ω) ∂P = 0 := hmean
+  simpa [hmean', Z] using h
+
 /-- **Central limit theorem for the score.** For i.i.d. observations with law `p θ₀ ν`, a
 positive density family differentiable in `θ` at `θ₀`, a measurable score with mean zero and
 `∫ score² d(p θ₀ ν) < ∞`, the normalized score `n^{-1/2} ∑_{i<n} score p θ₀ (X i)` converges in
@@ -161,29 +188,8 @@ theorem tendstoInDistribution_score {ν : Measure 𝓧} {p : ℝ → 𝓧 → �
     TendstoInDistribution
       (fun (n : ℕ) ω => (√n)⁻¹ * ∑ i ∈ Finset.range n, score p θ₀ (X i ω)) atTop Y
       (fun _ => P) P' := by
-  have : IsProbabilityMeasure (lawOf ν p θ₀) :=
-    (hX_law 0).isProbabilityMeasure_iff.1 inferInstance
-  set Z : ℕ → Ω → ℝ := fun i => score p θ₀ ∘ X i
-  have hident : ∀ i, IdentDistrib (Z i) (Z 0) P P := fun i =>
-    (⟨(hX_law i).aemeasurable, (hX_law 0).aemeasurable,
-      (hX_law i).map_eq.trans (hX_law 0).map_eq.symm⟩ : IdentDistrib (X i) (X 0) P P).comp
-      hs_meas
-  have hmean : P[Z 0] = 0 := by
-    rw [← hs_mean]; exact (hX_law 0).integral_comp hs_meas.aestronglyMeasurable
-  have hsq : P[fun ω => Z 0 ω ^ 2] = fisherInformation ν p θ₀ := by
-    rw [← integral_score_sq hp_pos hp_meas hp_diff]
-    exact (hX_law 0).integral_comp (f := fun x => score p θ₀ x ^ 2)
-      (hs_meas.pow_const 2).aestronglyMeasurable
-  have hL2 : MemLp (Z 0) 2 P := by
-    have h1 : MemLp (score p θ₀) 2 (lawOf ν p θ₀) :=
-      (memLp_two_iff_integrable_sq hs_meas.aestronglyMeasurable).2 hs_sq
-    exact (hX_law 0).memLp_comp h1
-  have hvar : Var[Z 0; P] = fisherInformation ν p θ₀ := by
-    rw [variance_of_integral_eq_zero hL2.aemeasurable hmean]; exact hsq
-  have h := tendstoInDistribution_inv_sqrt_mul_sum_sub (P := P) (X := Z) (Y := Y)
-    (by rwa [hvar]) hL2 (hX_indep.comp (fun _ => score p θ₀) (fun _ => hs_meas)) hident
-  have hmean' : ∫ ω, score p θ₀ (X 0 ω) ∂P = 0 := hmean
-  simpa [hmean', Z] using h
+  refine tendstoInDistribution_inv_sqrt_mul_sum_comp hX_law hX_indep hs_meas hs_sq hs_mean ?_
+  rwa [integral_score_sq hp_pos hp_meas hp_diff]
 
 open Set in
 /-- If `f` and `deriv f` are differentiable on `ball θ₀ δ` and `|deriv (deriv f)| ≤ m` there, then
@@ -277,43 +283,25 @@ theorem tendstoInDistribution_sqrt_mul_sub_of_estimatingEquation
   have hη_meas : ∀ n, AEMeasurable (η n) P := fun n =>
     (continuous_abs.measurable.comp_aemeasurable ((hB_meas n).sub_const _)).add
       ((continuous_abs.measurable.comp_aemeasurable ((hθ_meas n).sub_const _)).mul (hMb_meas n))
-  -- identically distributed transforms
-  have hident : ∀ (g : 𝓧 → ℝ), Measurable g → ∀ i,
-      IdentDistrib (g ∘ X i) (g ∘ X 0) P P := fun g hg i =>
-    (⟨hXm i, hXm 0, (hX_law i).map_eq.trans (hX_law 0).map_eq.symm⟩ :
-      IdentDistrib (X i) (X 0) P P).comp hg
   have hslln : ∀ (g : 𝓧 → ℝ), Measurable g → Integrable g μX →
       ∀ᵐ ω ∂P, Tendsto (fun n : ℕ => (∑ i ∈ Finset.range n, g (X i ω)) / n) atTop
         (𝓝 (∫ x, g x ∂μX)) := fun g hg hgi => by
     have h := strong_law_ae_real (fun i => g ∘ X i) ((hX_law 0).integrable_comp hgi)
-      (fun i j hij => (hX_indep.comp (fun _ => g) (fun _ => hg)).indepFun hij) (hident g hg)
+      (fun i j hij => (hX_indep.comp (fun _ => g) (fun _ => hg)).indepFun hij)
+      (fun i => ((hX_law i).identDistrib (hX_law 0)).comp hg)
     rwa [(hX_law 0).integral_comp hg.aestronglyMeasurable] at h
   -- CLT for `A`
   have hvar_nonneg : 0 ≤ (∫ x, ψ θ₀ x ^ 2 ∂μX) / (∫ x, ψ' x ∂μX) ^ 2 :=
     div_nonneg (integral_nonneg fun x => sq_nonneg _) (sq_nonneg _)
   have hA : TendstoInDistribution A atTop (fun ω => J * Y ω) (fun _ => P) P' := by
-    set Z : ℕ → Ω → ℝ := fun i => ψ θ₀ ∘ X i
-    have hmean : P[Z 0] = 0 := by
-      rw [← hψ_mean]; exact (hX_law 0).integral_comp hψ_meas.aestronglyMeasurable
-    have hL2 : MemLp (Z 0) 2 P := (hX_law 0).memLp_comp
-      ((memLp_two_iff_integrable_sq hψ_meas.aestronglyMeasurable).2 hψ_sq)
-    have hsq : P[fun ω => Z 0 ω ^ 2] = ∫ x, ψ θ₀ x ^ 2 ∂μX :=
-      (hX_law 0).integral_comp (f := fun x => ψ θ₀ x ^ 2)
-        (hψ_meas.pow_const 2).aestronglyMeasurable
-    have hvar : Var[Z 0; P] = ∫ x, ψ θ₀ x ^ 2 ∂μX := by
-      rw [variance_of_integral_eq_zero hL2.aemeasurable hmean]; exact hsq
-    have hJY : HasLaw (fun ω => J * Y ω) (gaussianReal 0 Var[Z 0; P].toNNReal) P' := by
-      have h := gaussianReal_const_mul hY J
-      rw [mul_zero] at h
-      convert h using 2
-      ext
-      simp only [NNReal.coe_mul, NNReal.coe_mk, Real.coe_toNNReal _ hvar_nonneg, hvar,
-        Real.coe_toNNReal _ (integral_nonneg fun x => sq_nonneg (ψ θ₀ x)), hJ_def, neg_sq]
-      field_simp
-    have h := tendstoInDistribution_inv_sqrt_mul_sum_sub hJY hL2
-      (hX_indep.comp (fun _ => ψ θ₀) (fun _ => hψ_meas)) (hident _ hψ_meas)
-    have hmean' : ∫ ω, ψ θ₀ (X 0 ω) ∂P = 0 := hmean
-    simpa [hmean', Z] using h
+    refine tendstoInDistribution_inv_sqrt_mul_sum_comp hX_law hX_indep hψ_meas hψ_sq hψ_mean ?_
+    have h := gaussianReal_const_mul hY J
+    rw [mul_zero] at h
+    convert h using 2
+    ext
+    simp only [NNReal.coe_mul, NNReal.coe_mk, Real.coe_toNNReal _ hvar_nonneg,
+      Real.coe_toNNReal _ (integral_nonneg fun x => sq_nonneg (ψ θ₀ x)), hJ_def, neg_sq]
+    field_simp
   -- laws of large numbers
   have hB : TendstoInMeasure P B atTop (fun _ => J) := by
     refine tendstoInMeasure_of_tendsto_ae (fun n => (hB_meas n).aestronglyMeasurable) ?_
