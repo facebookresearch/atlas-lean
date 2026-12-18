@@ -23,6 +23,7 @@ The proof follows that of the [$\Sigma^0_1$-hardness theorem](unary-expansions-o
 - Prove that $S$-labelled Cartesian frames with domain $\mathbb R^n$ are defined among the expansions $(\mathbb R^n, \beta, P, p_0, p_x, p_y)$ by a first-order sentence computable from $S$ (stated without proof in Kuusisto, Meyers and Virtema, 2013, Lemma 4.12).
 - Prove that a uniform interpretation $I$ of a class $\mathcal A$ in a class $\mathcal C$ satisfies, for every first-order sentence $\varphi$ of the vocabulary of $\mathcal A$: some structure of $\mathcal A$ satisfies $\varphi$ if and only if some structure of $\mathcal C$ satisfies $I(\varphi)$ (stated without proof in Kuusisto, Meyers and Virtema, 2013, Lemma 2.1).
 - Prove that $(t, T)$ is a positive instance of the recurrent tiling problem if and only if some expansion of $(\mathbb R^n, \beta)$ to the vocabulary $\{\beta, P, p_0, p_x, p_y\}$ satisfies $\varphi^T_{\mathrm{Cf}} \wedge K(\varphi_{(t, T)})$, where $\varphi^T_{\mathrm{Cf}}$ is the sentence defining the $T$-labelled Cartesian frames and $K$ is the interpretation of labelled recurrence grids in labelled Cartesian frames (stated without proof in Kuusisto, Meyers and Virtema, 2013, proof of Theorem 4.16).
+- Find a source for the last step: replacing $p_0$, $p_x$ and $p_y$ by existentially quantified variables and negating the result reduces the complement of the recurrent tiling problem to the first-order theory of the unary expansion class of $(\mathbb R^n, \beta)$.
 
 ## Sources
 
