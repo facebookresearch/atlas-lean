@@ -135,8 +135,10 @@ convex upper sets on a set $X \subseteq \mathbb{R}^\ell$ when the set $\{y \in X
 convex for every $x \in X$; an own-consumption preference $(X, \succ)$ with this property is
 called convex.
 
-Source: [R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
-(§3, p. 363)][anderson2025captrade]. -/
+Source: introduced here, for the convex own-consumption preferences of
+[R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
+(§3, p. 363)][anderson2025captrade], where convexity is defined only for own-consumption
+preferences. -/
 def IsConvexPreference (X : Set (Fin ℓ → ℝ)) (prefers : (Fin ℓ → ℝ) → (Fin ℓ → ℝ) → Prop) :
     Prop :=
   ∀ x ∈ X, Convex ℝ {y | y ∈ X ∧ prefers y x}
@@ -180,8 +182,14 @@ that gives agent $\omega$ the bundle $a$ and every other agent $i$ the bundle $x
 consumption set $X_\omega$ does not vary, the preference map is given by the relations
 $\succ_{x, y, \omega, p}$.
 
-Source: [R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
-(§3, Definition 3.2(iv)–(v), p. 364)][anderson2025captrade]. -/
+Source: introduced here, for the preference maps of
+[R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
+(§3, Definition 3.2(iv)–(v), p. 364)][anderson2025captrade], which are defined there only for
+the consumption $x(i) \in X_i$ of every other agent $i$, production profiles $y$ with $y(j)$ in
+firm $j$'s production set for every firm $j$, and prices in the price set
+$\{p \in \mathbb{R}^\ell : \sum_i |p_i| = 1\}$, and for global preferences that compare only
+triples of allocations in the consumption sets, production profiles in the production sets and
+prices in that price set. -/
 def prefMap {Ω J : Type*} [DecidableEq Ω] (X : Ω → Set (Fin ℓ → ℝ))
     (globalPref : Ω → (Ω → Fin ℓ → ℝ) × (J → Fin ℓ → ℝ) × (Fin ℓ → ℝ) →
       (Ω → Fin ℓ → ℝ) × (J → Fin ℓ → ℝ) × (Fin ℓ → ℝ) → Prop)
@@ -215,9 +223,9 @@ the first $k \le \ell$ (the regulated commodities) are net emissions of pollutan
    $b \succ a$). The preference map is continuous for closed convergence: at every point $d$ of
    its domain, with $N(d')$ the set of pairs $(a, b) \in X_\omega \times X_\omega$ such that
    $a$ is not strictly preferred to $b$ at $d'$, every point of $N(d)$ has each of its
-   neighbourhoods met by $N(d')$
-   for all $d'$ of the domain near $d$, and every pair whose every neighbourhood is met by $N(d')$
-   for points $d'$ of the domain arbitrarily close to $d$ lies in $N(d)$;
+   neighbourhoods met by $N(d')$ for all $d'$ of the domain near $d$, and every pair whose every
+   neighbourhood is met by $N(d')$ for points $d'$ of the domain arbitrarily close to $d$ lies in
+   $N(d)$;
 4. shares $\theta_{\omega j} \ge 0$ with $\sum_{\omega} \theta_{\omega j} = 1$ for each firm $j$;
    the shares of the government firm are the government's choice;
 5. endowments $e(\omega) \in \mathbb{R}^\ell_{\ge 0}$;
@@ -367,8 +375,10 @@ $m^{(j)} \in \mathbb{R}^k$ of its emission quota, the profit of firm $j$ with pr
 $z \in \mathbb{R}^\ell$ at prices $p \in \mathbb{R}^\ell$ is
 $p \cdot z + \mathrm{proj}_k(p) \cdot m^{(j)}$, where $\mathrm{proj}_k(p) = (p_1, \dots, p_k)$.
 
-Source: [R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
-(§3, p. 366)][anderson2025captrade]. -/
+Source: introduced here, for the profits of
+[R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
+(§3, p. 366)][anderson2025captrade], which are defined there for prices in the price set
+$\{p \in \mathbb{R}^\ell : \sum_i |p_i| = 1\}$ and production plans in the firm's production set. -/
 def profit (j : J) (p z : Fin ℓ → ℝ) : ℝ :=
   p ⬝ᵥ z + Fin.take k E.regulated_le p ⬝ᵥ E.quota j
 
@@ -377,8 +387,10 @@ which firm $j$ has production set $Y_j \subseteq \mathbb{R}^\ell$, the supply se
 prices $p \in \mathbb{R}^\ell$ is $S_j(p) = \arg\max_{z \in Y_j} p \cdot z$, the set of
 $z \in Y_j$ with $p \cdot w \le p \cdot z$ for every $w \in Y_j$.
 
-Source: [R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
-(§3, p. 366)][anderson2025captrade]. -/
+Source: introduced here, for the supply sets of
+[R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
+(§3, p. 366)][anderson2025captrade], which are defined there for prices in the price set
+$\{p \in \mathbb{R}^\ell : \sum_i |p_i| = 1\}$. -/
 def supply (j : J) (p : Fin ℓ → ℝ) : Set (Fin ℓ → ℝ) :=
   {z | z ∈ E.productionSet j ∧ ∀ w ∈ E.productionSet j, p ⬝ᵥ w ≤ p ⬝ᵥ z}
 
@@ -393,8 +405,11 @@ $$B_\omega(y, p) = \Big\{ z \in X_\omega : p \cdot z \le p \cdot e(\omega) + \su
 
 where $\mathrm{proj}_k(p) = (p_1, \dots, p_k)$.
 
-Source: [R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
-(§3, p. 365)][anderson2025captrade]. -/
+Source: introduced here, for the quota budget sets of
+[R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
+(§3, p. 365)][anderson2025captrade], which are defined there for prices in the price set
+$\{p \in \mathbb{R}^\ell : \sum_i |p_i| = 1\}$ and production profiles with $y(j)$ in firm $j$'s
+production set for every firm $j$. -/
 def budget (ω : Ω) (y : J → Fin ℓ → ℝ) (p : Fin ℓ → ℝ) : Set (Fin ℓ → ℝ) :=
   MathlibExt.Economics.Consumer.budgetSet (E.consumptionSet ω) p
     (p ⬝ᵥ E.endowment ω + ∑ j, E.share ω j * E.profit j p (y j))
@@ -409,8 +424,12 @@ set $X_\omega$ and that agent $\omega$'s global preference ranks $(x_{+\omega}(a
 above $(x_{+\omega}(b), y, p)$, where $x_{+\omega}(a)$ is $x$ with agent $\omega$'s bundle
 replaced by $a$.
 
-Source: [R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
-(§3, p. 366)][anderson2025captrade]. -/
+Source: introduced here, for the quota demand sets of
+[R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
+(§3, p. 366)][anderson2025captrade], which are defined there for allocations with
+$x(i) \in X_i$ for every agent $i$, where $X_i$ is agent $i$'s consumption set, production
+profiles with $y(j)$ in firm $j$'s production set for every firm $j$, and prices in the price set
+$\{p \in \mathbb{R}^\ell : \sum_i |p_i| = 1\}$. -/
 def demand (ω : Ω) (x : Ω → Fin ℓ → ℝ) (y : J → Fin ℓ → ℝ) (p : Fin ℓ → ℝ) :
     Set (Fin ℓ → ℝ) :=
   {z | z ∈ E.budget ω y p ∧
