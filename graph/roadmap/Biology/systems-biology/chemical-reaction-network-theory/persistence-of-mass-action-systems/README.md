@@ -9,3 +9,7 @@ Criteria under which no species of a mass-action system tends to zero: endotacti
 - [Siphon Persistence](siphon-persistence/README.md)
 - [Strongly Endotactic Permanence](strongly-endotactic-permanence/README.md)
 - [Low Dimensional Persistence](low-dimensional-persistence/README.md)
+- [Stoichiometric relevance of a siphon](stoichiometric-siphon-relevance.md)
+- [Facet ideal of the conservation cone](conservation-cone-facet-ideal.md)
+- [Vertex-support ideal of compatibility polyhedra](compatibility-vertex-support-ideal.md)
+- [Ideal saturation in the coordinate-boundary ring](siphon-ideal-saturation.md)

@@ -4,11 +4,16 @@ For a chemical reaction network $G$ with complexes $y_1, \dots, y_n$ on species 
 
 ## Depends on
 
+
 - [Siphon criterion for persistence](persistence-of-mass-action-systems/siphon-persistence/is-persistent-of-siphon.md)
 - [Ideal I](persistence-of-mass-action-systems/siphons-and-binomial-primary-decomposition/siphon-prime-decomposition/ideal-i.md)
 - [Ideal J](persistence-of-mass-action-systems/siphons-and-binomial-primary-decomposition/siphon-prime-decomposition/ideal-j.md)
 - [Ideal M](persistence-of-mass-action-systems/siphons-and-binomial-primary-decomposition/siphon-prime-decomposition/ideal-m.md)
 - [Is Minimal Siphon](persistence-of-mass-action-systems/siphons-and-binomial-primary-decomposition/siphon-prime-decomposition/is-minimal-siphon.md)
+- [Stoichiometric relevance of a siphon](persistence-of-mass-action-systems/stoichiometric-siphon-relevance.md)
+- [Facet ideal of the conservation cone](persistence-of-mass-action-systems/conservation-cone-facet-ideal.md)
+- [Vertex-support ideal of compatibility polyhedra](persistence-of-mass-action-systems/compatibility-vertex-support-ideal.md)
+- [Ideal saturation in the coordinate-boundary ring](persistence-of-mass-action-systems/siphon-ideal-saturation.md)
 
 ## Proof depends on
 
@@ -18,9 +23,9 @@ For a chemical reaction network $G$ with complexes $y_1, \dots, y_n$ on species 
 
 ## Expansion
 
-1. Definitions: relevant, $c^{(0)}$-relevant and $\Omega$-relevant siphons, and the saturation ideals of the source.
-2. Theorem 3.2: the nine saturation ideals and the three notions of relevance, with the row hypotheses (every network for $T_G$, each connected component strongly connected for $J_G$, $G$ strongly connected for $M_G$).
-3. The consequence for persistence via the [Siphon criterion for persistence](persistence-of-mass-action-systems/siphon-persistence/is-persistent-of-siphon.md), and the algorithm of the source.
+1. Establish Theorem 3.2 for all nine saturation instances. Show which minimal primes survive saturation and why the inclusion-minimal sets of their species variables give precisely the minimal siphons of the specified relevance. Justify the facet test for $B$, the vertex-support test for $B_{c^{(0)}}$, and the passage to the sum over $c^{(0)}\in\Omega$ for $B_\Omega$. Use $T_G$ for arbitrary networks, $J_G$ when every connected component of the underlying undirected graph is strongly connected as a directed graph, and $M_G$ when the whole reaction graph is strongly connected. In each row, saturate by the images in $R$ of $B$, $B_{c^{(0)}}$, and $B_\Omega$ to obtain the columns for relevance, $c^{(0)}$-relevance, and $\Omega$-relevance, respectively.
+2. Establish the equivalence between $\operatorname{Sat}(T_G,B)=R$, absence of relevant siphons, and the existence, for each siphon, of a nonzero nonnegative conservation relation supported inside it (Lemma 3.4 and Theorem 3.5). Derive the absence of boundary steady states in compatibility classes of positive initial conditions, and apply the existing siphon criterion for persistence under its hypotheses.
+3. Justify Algorithm 3.6: compute $B$ as the radical of the largest monomial ideal contained in the sum of the stoichiometric lattice ideal and the product ideal. Compute $B_{c^{(0)}}$ as the Alexander dual of the radical of the largest monomial ideal contained in the $c^{(0)}$-weight initial ideal of the conservation lattice ideal. When the compatibility polyhedron is simple, justify taking the radical of that initial ideal directly before Alexander duality.
 
 ## Sources
 
