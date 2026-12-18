@@ -127,7 +127,6 @@ theorem sign_spec (h t : I → ℝ) (A : List (I → ℝ)) (y : I → ℝ) :
         (by linarith : potential h t cs (y - c) ≤ potential h t (c :: cs) y)
 
 /-- **Row energy.** Sum the squares of the coefficients of a single row over all columns.
-It is zero precisely for a row of zeros.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.2.3, p. 22, states an additive tail for bounded averages. The squared row norm is the scale in
