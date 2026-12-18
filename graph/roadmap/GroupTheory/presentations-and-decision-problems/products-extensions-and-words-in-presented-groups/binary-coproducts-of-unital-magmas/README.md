@@ -4,9 +4,11 @@ Let $A$ and $B$ be sets with binary multiplications and two-sided identities. Th
 
 ## Idea
 
-Use tagged letters so an element from the left factor is distinguishable from one from the right.
+Think of evaluating a word in a third monoid. Read each letter using the map for the factor it came from, then multiply the answers in word order. This evaluation respects the identifications made in the coproduct.
+
+Source: Mathlib, [Monoid.Coprod.liftEquiv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/Coprod/Basic.lean#L457 "Monoid.Coprod.liftEquiv").
 
 ## Statements
 
 - [Multiplying words from two unital factors](two-factor-words.md) — `Monoid.Coprod`.
-- [Maps out of a binary coproduct](pair-of-homomorphisms.md)
+- [Maps out of a binary coproduct](pair-of-homomorphisms.md) — gives the mapping property of the coproduct by interpreting its words in a target monoid.
