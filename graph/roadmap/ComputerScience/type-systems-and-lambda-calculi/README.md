@@ -41,5 +41,6 @@ Typed lambda calculi and type inference: the simply typed lambda calculus (synta
 - [Syntax with binders](syntax-with-binders/README.md)
 - [Curry–Howard correspondence for implicational logic](curry-howard-correspondence-for-implicational-logic.md)
 - [Typed terms give natural-deduction derivations](typed-terms-give-natural-deduction-derivations.md)
-- [Uniqueness of normal forms in System F](uniqueness-of-normal-forms-in-system-f.md)
+- [Confluence of full reduction in System F](confluence-of-full-reduction-in-system-f.md)
+- [Uniqueness of normal forms in System F](system-f-unique-normal-forms.md)
 - [Partial Combinatory Algebras and Kleene's Models](partial-combinatory-algebras/README.md)
