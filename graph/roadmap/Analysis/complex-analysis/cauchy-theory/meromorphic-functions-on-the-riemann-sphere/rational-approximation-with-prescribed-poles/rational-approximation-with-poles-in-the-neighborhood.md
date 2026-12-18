@@ -21,7 +21,7 @@ Let $f$ be holomorphic on an open set $U\subseteq\mathbb C$, and $K\subset U$ co
 
 ## Expansion
 
-Prove the combination over the paths of $\Gamma$ with integer multiplicities, the division by $2\pi i$, and the scaling from the per-path $\le\varepsilon$ bound to the stated $<\varepsilon$ bound (proof of Lemma 9.2.1, pp. 209–210).
+- Prove that if $f(z)=\frac1{2\pi i}\int_\Gamma\frac{f(\zeta)}{\zeta-z}\,d\zeta$ for $z\in K$, and the Cauchy integral over each path of $\Gamma$ is approximated uniformly on $K$ by its Riemann sums, then for every $\varepsilon>0$ some rational function with poles only on $\Gamma$ is within $\varepsilon$ of $f$ on $K$ (Lebl, 2026, §9.2, proof of Lemma 9.2.1, pp. 209–210).
 
 ## Sources
 
