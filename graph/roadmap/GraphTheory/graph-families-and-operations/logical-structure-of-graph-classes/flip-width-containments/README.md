@@ -1,6 +1,10 @@
 # Flip-width containments
 
 The radius determines what flip-width measures. At radius one, excluding a fixed biclique recovers bounded degeneracy; at every fixed finite radius, the same exclusion recovers bounded expansion. At infinite radius the comparison is with clique-width, even for dense graphs.
+- [A bounded-part flip separates the sides at a rank-decomposition node](rank-decomposition-branch-flip.md)
+- [A high cut-rank forces a crossing edge after a flip](high-cut-rank-survives-flips.md)
+- [Large well-linked sets give infinite-radius hideouts](well-linked-set-gives-hideout.md)
+- [A hideout gives a lower bound on flip-width](hideout-lower-bounds-flip-width.md)
 
 ## Sparse classes
 
