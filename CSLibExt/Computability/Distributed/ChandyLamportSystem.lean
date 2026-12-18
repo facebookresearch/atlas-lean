@@ -15,7 +15,8 @@ public import Cslib.Foundations.Semantics.LTS.Execution
 
 The model of distributed systems of Chandy and Lamport. Processes `P`, with states in `Q`,
 exchange messages in `M` along reliable FIFO channels `C`, each leading from its source process to
-its target process; several channels may lead from one process to another.
+its target process; several channels may lead from one process to another, and a channel may lead
+from a process to itself.
 
 * `Event`: an event of a process changes the state of the process and at most one channel: it
   sends a message along a channel, or receives one along a channel.
@@ -120,9 +121,10 @@ end GlobalState
 
 /-- **FIFO systems.** A distributed system with reliable FIFO channels is given by its processes,
 its channels, each leading from a source process to a target process (several channels may lead
-from one process to another), an initial state for each process, and a set of events, in which
-every event that sends a message along a channel occurs in the channel's source, and every event
-that receives a message along a channel occurs in the channel's target.
+from one process to another, and a channel may lead from a process to itself), an initial state
+for each process, and a set of events, in which every event that sends a message along a channel
+occurs in the channel's source, and every event that receives a message along a channel occurs in
+the channel's target.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
 distributed systems* (§2)][chandy1985snapshots], which is stated there for finitely many
