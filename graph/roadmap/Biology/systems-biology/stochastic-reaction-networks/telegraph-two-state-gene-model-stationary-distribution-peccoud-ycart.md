@@ -8,12 +8,24 @@ The same source describes the mRNA count as a Poisson variable whose parameter i
 
 ## Expansion
 
-1. The model: the continuous-time Markov chain on (gene state, mRNA count) and its master equation.
-2. The generating-function equations for the two gene states and their reduction to Kummer's equation, with the solution regular at $z = 1$ and $G(1) = 1$.
-3. The Poisson–Beta mixture from the integral representation of ${}_1F_1$.
-4. The mean, variance and Fano factor, and the bimodal regime of slow switching discussed in the source, as corollaries.
+1. Justify regularity of the stationary generating function at $z=1$ and show how $G(1)=1$ selects the normalized regular Kummer solution. Handle $v_0=0$ separately, since the change of variable degenerates in that case.
+2. Use the integral representation of ${}_1F_1$ to identify the stationary law as a Poisson mixture with a scaled Beta mean, including the point mass at zero when $v_0=0$.
+3. Derive the stationary mean, variance, and Fano factor, with the Fano factor defined only when the mean is positive. Give precise conditions for the slow-switching bimodality discussed in the source, distinguishing the plotted examples from a general criterion for two modes of the count distribution.
+
+## Depends on
+
+- [The two-state transcription chain](telegraph-transcription-chain.md)
+
+## Proof depends on
+
+- [Master equation for the two-state transcription chain](telegraph-master-equation.md)
+- [State-resolved generating-function equations for the transcription chain](telegraph-state-generating-equations.md)
+- [Reduction of the stationary transcription equation to Kummer’s equation](telegraph-stationary-kummer-reduction.md)
 
 ## Sources
 
+
 - S. Iyer-Biswas, F. Hayot and C. Jayaprakash, Stochasticity of gene products from transcriptional pulsing, Phys. Rev. E 79 (2009), 031911, Eqs. (4), (9) and (10). <https://arxiv.org/abs/0711.1141>
 - Original result: J. Peccoud and B. Ycart, Markovian modeling of gene-product synthesis, Theor. Popul. Biol. 48 (1995), 222–234. <https://doi.org/10.1006/tpbi.1995.1027> The stationary generating function follows Iyer-Biswas, Hayot and Jayaprakash, Eq. (10).
+- S. Iyer-Biswas, F. Hayot and C. Jayaprakash, "Stochasticity of gene products from transcriptional pulsing," Phys. Rev. E 79 (2009), 031911; arXiv:0711.1141v1, Supplementary Section A, Eqs. (1)–(7) and the scalar reduction preceding Eq. (10), pp. 1–2.
+
