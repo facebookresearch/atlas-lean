@@ -2,13 +2,13 @@
 
 Bodies that move in a smooth gravitational potential, with none created or removed, carry their phase-space density along their orbits: the density obeys a transport equation along the [Hamiltonian flow](../../classical-mechanics/hamiltonian-and-lagrangian-mechanics/hamiltonian-vector-field.md).
 
-Let $\Phi(\vec x, t)$ be a twice continuously differentiable potential on $\mathbb R^3$, and let every body move by $\dot{\vec x} = \vec v$ and $\dot{\vec v} = -\nabla\Phi(\vec x, t)$. Let $f(\vec x, \vec v, t) \ge 0$ be a continuously differentiable phase-space density of the bodies: the number of bodies in a region $\mathcal V$ of phase space at time $t$ is proportional to $\int_{\mathcal V} f\,\mathrm d\vec x\,\mathrm d\vec v$, and no body is created or removed. Then
+Let $\Phi(\vec x, t)$ be a potential on $\mathbb R^3 \times \mathbb R$, twice continuously differentiable in $(\vec x, t)$, and let every body move by $\dot{\vec x} = \vec v$ and $\dot{\vec v} = -\nabla\Phi(\vec x, t)$. Let $f(\vec x, \vec v, t) \ge 0$ be a continuously differentiable phase-space density of the bodies: the number of bodies in a region $\mathcal V$ of phase space at time $t$ is proportional to $\int_{\mathcal V} f\,\mathrm d\vec x\,\mathrm d\vec v$, and no body is created or removed. Then
 
 $$
 \frac{\partial f}{\partial t} + \vec v\cdot\frac{\partial f}{\partial \vec x} - \frac{\partial \Phi}{\partial \vec x}\cdot\frac{\partial f}{\partial \vec v} = 0.
 $$
 
-The same equation holds in canonical coordinates $(\vec q, \vec p)$ obtained from $(\vec x, \vec v)$ by a twice continuously differentiable canonical transformation that does not depend on time, with Hamiltonian $H(\vec q, \vec p, t)$ equal to $\tfrac12|\vec v|^2 + \Phi(\vec x, t)$ written in $(\vec q, \vec p)$; there the density takes the same values as in $(\vec x, \vec v)$, and
+The same equation holds in canonical coordinates $(\vec q, \vec p)$ obtained from $(\vec x, \vec v)$ by a twice continuously differentiable canonical transformation, defined on an open set of phase space, that does not depend on time, with Hamiltonian $H(\vec q, \vec p, t)$ equal to $\tfrac12|\vec v|^2 + \Phi(\vec x, t)$ written in $(\vec q, \vec p)$; there the density takes the same values as in $(\vec x, \vec v)$, and
 
 $$
 \frac{\partial f}{\partial t} + \frac{\partial H}{\partial \vec p}\cdot\frac{\partial f}{\partial \vec q} - \frac{\partial H}{\partial \vec q}\cdot\frac{\partial f}{\partial \vec p} = 0.
@@ -21,7 +21,6 @@ $$
 ## Proof depends on
 
 - The divergence theorem
-- Canonical transformations that do not depend on time have Jacobian determinant of absolute value $1$
 - [Jacobian matrix](../../../Analysis/real-functions/multivariable-calculus/jacobian-matrix/jacobian-matrix.md)
 - [Change of variables on an injective differentiable image](../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md)
 - [Liouville's theorem for Hamiltonian flows](../../classical-mechanics/hamiltonian-and-lagrangian-mechanics/liouville-theorem-for-hamiltonian-flows.md)
