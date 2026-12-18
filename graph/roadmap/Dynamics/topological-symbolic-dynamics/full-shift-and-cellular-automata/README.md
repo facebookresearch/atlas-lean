@@ -10,3 +10,6 @@
 - [Joint periodic growth rate](joint-periodic-growth-rate.md)
 - [Whether finitely many automorphisms of a full shift generate a given infinite abelian group is undecidable](abelian-group-generated-by-automorphisms.md)
 - [Whether two automorphisms of a full shift generate a free group of rank two is undecidable](free-group-generated-by-two-automorphisms.md)
+- [Chip balance for lattice sandpile topplings](lattice-sandpile-toppling-balance.md)
+- [Least-action comparison for lattice sandpiles](lattice-sandpile-least-action.md)
+- [Discrete obstacle formula for the point-source sandpile odometer](point-source-sandpile-discrete-obstacle.md)
