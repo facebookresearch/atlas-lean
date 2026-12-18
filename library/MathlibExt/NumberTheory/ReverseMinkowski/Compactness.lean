@@ -318,7 +318,7 @@ theorem exists_basis_norm_le_of_isStable (L : Submodule ℤ E) [DiscreteTopology
     have h1 := ZLattice.firstMinimum_pow_mul_lastMinimum_le L
     rw [hcov, mul_one] at h1
     have h2 : 1 ≤ ZLattice.firstMinimum L ^ (finrank ℝ E - 1) := one_le_pow₀ hlam
-    have h3 := ZLattice.lastMinimum_nonneg L
+    have h3 : 0 ≤ ZLattice.lastMinimum L := Real.sInf_nonneg fun r hr ↦ hr.1.le
     nlinarith
   -- short linearly independent vectors
   obtain ⟨r, hr0, hrspan⟩ := ZLattice.exists_span_norm_le_eq_top L
