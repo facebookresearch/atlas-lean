@@ -41,32 +41,12 @@ public import MathlibExt.Probability.Distributions.Gumbel
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Domains.Biology.Epidemiology.SISLogisticExtinctionTimeTendstoMeanExtinctionTime
+public import Domains.Biology.Epidemiology.SISLogisticExtinctionTimeTendstoExtinctionTimeGumbel
 
 @[expose] public section
 
 namespace WantedExt.Biology.Epidemiology.SISLogisticExtinctionTimeWanted
 
 open MeasureTheory ProbabilityTheory Filter Topology
-
-/-- **Gumbel limit of the extinction time.** Brightwell, House and Luczak (2018), Theorem 1.1 and
-Eq. (1.4): let `λ(N)` and `μ(N)` be bounded away from `0` and `∞`, with `(μ - λ) √N → ∞`, and
-let the initial states `x₀(N) ∈ {0, …, N}` be deterministic with `x₀(N) (μ - λ) → ∞`. Then for
-every real `w`, the probability that `(μ - λ) T_N - centring` is at most `w` tends to
-`exp (-exp (-w))`, the standard Gumbel distribution function `ProbabilityTheory.gumbelCDF 0 1 w`:
-the centred and scaled extinction time converges in distribution to the standard Gumbel law.
-(`hQ` records that each `sisRateMatrix` is a rate matrix, which holds since the rates are
-nonnegative.)
-
-Source: Brightwell, House and Luczak (2018), Theorem 1.1. -/
-theorem_wanted tendsto_extinctionTime_gumbel (lam mu : ℕ → ℝ) (x₀ : (N : ℕ) → Fin (N + 1))
-    (hQ : ∀ N, IsRateMatrix (sisRateMatrix N (lam N) (mu N)))
-    (hbdd : ∃ c C : ℝ, 0 < c ∧ ∀ᶠ N in atTop,
-      c ≤ lam N ∧ lam N ≤ C ∧ c ≤ mu N ∧ mu N ≤ C)
-    (hgap : Tendsto (fun N : ℕ => (mu N - lam N) * Real.sqrt N) atTop atTop)
-    (hinit : Tendsto (fun N : ℕ => ((x₀ N : ℕ) : ℝ) * (mu N - lam N)) atTop atTop)
-    (w : ℝ) :
-    Tendsto (fun N : ℕ => (ctmcInputMeasure (hQ N)).real
-      {ω | (mu N - lam N) * (extinctionTime N (lam N) (mu N) (x₀ N) ω).toReal
-          - centring N (lam N) (mu N) (x₀ N) ≤ w}) atTop (𝓝 (ProbabilityTheory.gumbelCDF 0 1 w))
 
 end WantedExt.Biology.Epidemiology.SISLogisticExtinctionTimeWanted
