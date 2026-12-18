@@ -1,4 +1,4 @@
-# The origin is a lattice point
+# Zero belongs to every submodule
 
-For every $d \in \mathbb{N}$, the origin of $\mathbb{R}^d$
-lies in the standard integer lattice $\mathbb{Z}^d$.
+Let $R$ be a semiring, $M$ a left $R$-module, and $p$ an $R$-submodule of $M$. Then the zero
+element $0 \in M$ belongs to $p$.

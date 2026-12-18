@@ -289,7 +289,7 @@ private lemma PeriodicGraph.finiteWitnessInfiniteEvent_measurableSet_isIncreasin
   rw [← P.iInter_finiteWitnessBoundaryApprox S Q N hS]
   exact ⟨MeasurableSet.iInter fun k =>
     (P.finiteWitnessBoundaryApprox_isClopen S Q hQcl (N + k)).2.measurableSet,
-    isIncreasing_iInter fun k => P.finiteWitnessBoundaryApprox_isIncreasing S Q hQinc (N + k)⟩
+    isUpperSet_iInter fun k => P.finiteWitnessBoundaryApprox_isIncreasing S Q hQinc (N + k)⟩
 
 lemma PeriodicGraph.freeBufferedInfiniteVolume_fkg_finiteWitnessInfinite
     (P : PeriodicGraph V) {p q : Real}
