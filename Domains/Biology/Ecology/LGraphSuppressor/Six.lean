@@ -358,214 +358,145 @@ theorem lGraphSixNum_full (r : ℝ) : lGraphSixNum r 2 1 2 1 = lGraphSixDen r :=
 private theorem lumpedCut_lGraphSix_0_0_0_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 0 0 0 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_0_0_1, lGraphSixNum_eq_0_0_1_1, lGraphSixNum_eq_0_1_0_1,
-    lGraphSixNum_zero, lGraphSixNum_0_0_0_1, lGraphSixNum_0_0_1_1, lGraphSixNum_0_1_0_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_0_0_1,
+    lGraphSixNum_eq_0_0_1_1, lGraphSixNum_eq_0_1_0_1, lGraphSixNum_zero, lGraphSixNum_0_0_0_1,
+    lGraphSixNum_0_0_1_1, lGraphSixNum_0_1_0_1]
 
 private theorem lumpedCut_lGraphSix_0_0_1_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 0 0 1 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_0_1_0, lGraphSixNum_eq_0_0_1_1, lGraphSixNum_eq_0_0_2_0,
-    lGraphSixNum_eq_1_0_1_0, lGraphSixNum_zero, lGraphSixNum_0_0_1_0, lGraphSixNum_0_0_1_1,
-    lGraphSixNum_0_0_2_0, lGraphSixNum_1_0_1_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_0_1_0,
+    lGraphSixNum_eq_0_0_1_1, lGraphSixNum_eq_0_0_2_0, lGraphSixNum_eq_1_0_1_0, lGraphSixNum_zero,
+    lGraphSixNum_0_0_1_0, lGraphSixNum_0_0_1_1, lGraphSixNum_0_0_2_0, lGraphSixNum_1_0_1_0]
 
 private theorem lumpedCut_lGraphSix_0_0_1_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 0 0 1 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_0_0_1, lGraphSixNum_eq_0_0_1_0, lGraphSixNum_eq_0_0_1_1,
-    lGraphSixNum_eq_0_0_2_1, lGraphSixNum_eq_0_1_1_1, lGraphSixNum_eq_1_0_1_1, lGraphSixNum_0_0_0_1,
-    lGraphSixNum_0_0_1_0, lGraphSixNum_0_0_1_1, lGraphSixNum_0_0_2_1, lGraphSixNum_0_1_1_1,
-    lGraphSixNum_1_0_1_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_0_0_1,
+    lGraphSixNum_eq_0_0_1_0, lGraphSixNum_eq_0_0_1_1, lGraphSixNum_eq_0_0_2_1,
+    lGraphSixNum_eq_0_1_1_1, lGraphSixNum_eq_1_0_1_1, lGraphSixNum_0_0_0_1, lGraphSixNum_0_0_1_0,
+    lGraphSixNum_0_0_1_1, lGraphSixNum_0_0_2_1, lGraphSixNum_0_1_1_1, lGraphSixNum_1_0_1_1]
 
 private theorem lumpedCut_lGraphSix_0_0_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 0 0 2 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero, sub_self,
-    lGraphSixNum_eq_0_0_1_0, lGraphSixNum_eq_0_0_2_0, lGraphSixNum_eq_0_0_2_1,
-    lGraphSixNum_eq_1_0_2_0, lGraphSixNum_0_0_1_0, lGraphSixNum_0_0_2_0, lGraphSixNum_0_0_2_1,
-    lGraphSixNum_1_0_2_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, zero_add, sub_zero, lGraphSixNum_eq_0_0_1_0,
+    lGraphSixNum_eq_0_0_2_0, lGraphSixNum_eq_0_0_2_1, lGraphSixNum_eq_1_0_2_0, lGraphSixNum_0_0_1_0,
+    lGraphSixNum_0_0_2_0, lGraphSixNum_0_0_2_1, lGraphSixNum_1_0_2_0]
 
 private theorem lumpedCut_lGraphSix_0_0_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 0 0 2 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_0_1_1, lGraphSixNum_eq_0_0_2_0, lGraphSixNum_eq_0_0_2_1,
-    lGraphSixNum_eq_0_1_2_1, lGraphSixNum_eq_1_0_2_1, lGraphSixNum_0_0_1_1, lGraphSixNum_0_0_2_0,
-    lGraphSixNum_0_0_2_1, lGraphSixNum_0_1_2_1, lGraphSixNum_1_0_2_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_0_1_1,
+    lGraphSixNum_eq_0_0_2_0, lGraphSixNum_eq_0_0_2_1, lGraphSixNum_eq_0_1_2_1,
+    lGraphSixNum_eq_1_0_2_1, lGraphSixNum_0_0_1_1, lGraphSixNum_0_0_2_0, lGraphSixNum_0_0_2_1,
+    lGraphSixNum_0_1_2_1, lGraphSixNum_1_0_2_1]
 
 private theorem lumpedCut_lGraphSix_0_1_0_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 0 1 0 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_0_0_1, lGraphSixNum_eq_0_1_0_1, lGraphSixNum_eq_0_1_1_1,
-    lGraphSixNum_0_0_0_1, lGraphSixNum_0_1_0_1, lGraphSixNum_0_1_1_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_0_0_1,
+    lGraphSixNum_eq_0_1_0_1, lGraphSixNum_eq_0_1_1_1, lGraphSixNum_0_0_0_1, lGraphSixNum_0_1_0_1,
+    lGraphSixNum_0_1_1_1]
 
 private theorem lumpedCut_lGraphSix_0_1_1_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 0 1 1 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_0_0_1, lGraphSixNum_eq_0_0_1_0, lGraphSixNum_eq_0_1_1_0,
-    lGraphSixNum_eq_0_1_1_1, lGraphSixNum_eq_0_1_2_0, lGraphSixNum_eq_1_0_1_1, lGraphSixNum_0_0_0_1,
-    lGraphSixNum_0_0_1_0, lGraphSixNum_0_1_1_0, lGraphSixNum_0_1_1_1, lGraphSixNum_0_1_2_0,
-    lGraphSixNum_1_0_1_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_0_0_1,
+    lGraphSixNum_eq_0_0_1_0, lGraphSixNum_eq_0_1_1_0, lGraphSixNum_eq_0_1_1_1,
+    lGraphSixNum_eq_0_1_2_0, lGraphSixNum_eq_1_0_1_1, lGraphSixNum_0_0_0_1, lGraphSixNum_0_0_1_0,
+    lGraphSixNum_0_1_1_0, lGraphSixNum_0_1_1_1, lGraphSixNum_0_1_2_0, lGraphSixNum_1_0_1_1]
 
 private theorem lumpedCut_lGraphSix_0_1_1_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 0 1 1 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_0_1_1, lGraphSixNum_eq_0_1_0_1, lGraphSixNum_eq_0_1_1_0,
-    lGraphSixNum_eq_0_1_1_1, lGraphSixNum_eq_0_1_2_1, lGraphSixNum_eq_1_1_1_1, lGraphSixNum_0_0_1_1,
-    lGraphSixNum_0_1_0_1, lGraphSixNum_0_1_1_0, lGraphSixNum_0_1_1_1, lGraphSixNum_0_1_2_1,
-    lGraphSixNum_1_1_1_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_0_1_1,
+    lGraphSixNum_eq_0_1_0_1, lGraphSixNum_eq_0_1_1_0, lGraphSixNum_eq_0_1_1_1,
+    lGraphSixNum_eq_0_1_2_1, lGraphSixNum_eq_1_1_1_1, lGraphSixNum_0_0_1_1, lGraphSixNum_0_1_0_1,
+    lGraphSixNum_0_1_1_0, lGraphSixNum_0_1_1_1, lGraphSixNum_0_1_2_1, lGraphSixNum_1_1_1_1]
 
 private theorem lumpedCut_lGraphSix_0_1_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 0 1 2 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_0_2_0, lGraphSixNum_eq_0_1_1_0, lGraphSixNum_eq_0_1_2_0,
-    lGraphSixNum_eq_0_1_2_1, lGraphSixNum_eq_1_1_2_0, lGraphSixNum_0_0_2_0, lGraphSixNum_0_1_1_0,
-    lGraphSixNum_0_1_2_0, lGraphSixNum_0_1_2_1, lGraphSixNum_1_1_2_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_0_2_0,
+    lGraphSixNum_eq_0_1_1_0, lGraphSixNum_eq_0_1_2_0, lGraphSixNum_eq_0_1_2_1,
+    lGraphSixNum_eq_1_1_2_0, lGraphSixNum_0_0_2_0, lGraphSixNum_0_1_1_0, lGraphSixNum_0_1_2_0,
+    lGraphSixNum_0_1_2_1, lGraphSixNum_1_1_2_0]
 
 private theorem lumpedCut_lGraphSix_0_1_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 0 1 2 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_0_2_1, lGraphSixNum_eq_0_1_1_1, lGraphSixNum_eq_0_1_2_1,
-    lGraphSixNum_eq_1_1_2_1, lGraphSixNum_0_0_2_1, lGraphSixNum_0_1_1_1, lGraphSixNum_0_1_2_1,
-    lGraphSixNum_1_1_2_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_0_2_1,
+    lGraphSixNum_eq_0_1_1_1, lGraphSixNum_eq_0_1_2_1, lGraphSixNum_eq_1_1_2_1, lGraphSixNum_0_0_2_1,
+    lGraphSixNum_0_1_1_1, lGraphSixNum_0_1_2_1, lGraphSixNum_1_1_2_1]
 
 private theorem lumpedCut_lGraphSix_1_0_1_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 1 0 1 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_0_1_0, lGraphSixNum_eq_1_0_1_0, lGraphSixNum_eq_1_0_1_1,
-    lGraphSixNum_eq_1_0_2_0, lGraphSixNum_0_0_1_0, lGraphSixNum_1_0_1_0, lGraphSixNum_1_0_1_1,
-    lGraphSixNum_1_0_2_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_0_1_0,
+    lGraphSixNum_eq_1_0_1_0, lGraphSixNum_eq_1_0_1_1, lGraphSixNum_eq_1_0_2_0, lGraphSixNum_0_0_1_0,
+    lGraphSixNum_1_0_1_0, lGraphSixNum_1_0_1_1, lGraphSixNum_1_0_2_0]
 
 private theorem lumpedCut_lGraphSix_1_0_1_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 1 0 1 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_0_1_1, lGraphSixNum_eq_0_1_1_0, lGraphSixNum_eq_1_0_1_0,
-    lGraphSixNum_eq_1_0_1_1, lGraphSixNum_eq_1_0_2_1, lGraphSixNum_eq_1_1_1_1,
-    lGraphSixNum_eq_1_1_2_0, lGraphSixNum_0_0_1_1, lGraphSixNum_0_1_1_0, lGraphSixNum_1_0_1_0,
-    lGraphSixNum_1_0_1_1, lGraphSixNum_1_0_2_1, lGraphSixNum_1_1_1_1, lGraphSixNum_1_1_2_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_0_1_1,
+    lGraphSixNum_eq_0_1_1_0, lGraphSixNum_eq_1_0_1_0, lGraphSixNum_eq_1_0_1_1,
+    lGraphSixNum_eq_1_0_2_1, lGraphSixNum_eq_1_1_1_1, lGraphSixNum_eq_1_1_2_0, lGraphSixNum_0_0_1_1,
+    lGraphSixNum_0_1_1_0, lGraphSixNum_1_0_1_0, lGraphSixNum_1_0_1_1, lGraphSixNum_1_0_2_1,
+    lGraphSixNum_1_1_1_1, lGraphSixNum_1_1_2_0]
 
 private theorem lumpedCut_lGraphSix_1_0_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 1 0 2 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_0_2_0, lGraphSixNum_eq_1_0_1_0, lGraphSixNum_eq_1_0_2_0,
-    lGraphSixNum_eq_1_0_2_1, lGraphSixNum_eq_1_1_2_0, lGraphSixNum_eq_2_0_2_0, lGraphSixNum_0_0_2_0,
-    lGraphSixNum_1_0_1_0, lGraphSixNum_1_0_2_0, lGraphSixNum_1_0_2_1, lGraphSixNum_1_1_2_0,
-    lGraphSixNum_2_0_2_0]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_0_2_0,
+    lGraphSixNum_eq_1_0_1_0, lGraphSixNum_eq_1_0_2_0, lGraphSixNum_eq_1_0_2_1,
+    lGraphSixNum_eq_1_1_2_0, lGraphSixNum_eq_2_0_2_0, lGraphSixNum_0_0_2_0, lGraphSixNum_1_0_1_0,
+    lGraphSixNum_1_0_2_0, lGraphSixNum_1_0_2_1, lGraphSixNum_1_1_2_0, lGraphSixNum_2_0_2_0]
 
 private theorem lumpedCut_lGraphSix_1_0_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 1 0 2 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_0_2_1, lGraphSixNum_eq_1_0_1_1, lGraphSixNum_eq_1_0_2_0,
-    lGraphSixNum_eq_1_0_2_1, lGraphSixNum_eq_1_1_2_1, lGraphSixNum_eq_2_0_2_1, lGraphSixNum_0_0_2_1,
-    lGraphSixNum_1_0_1_1, lGraphSixNum_1_0_2_0, lGraphSixNum_1_0_2_1, lGraphSixNum_1_1_2_1,
-    lGraphSixNum_2_0_2_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_0_2_1,
+    lGraphSixNum_eq_1_0_1_1, lGraphSixNum_eq_1_0_2_0, lGraphSixNum_eq_1_0_2_1,
+    lGraphSixNum_eq_1_1_2_1, lGraphSixNum_eq_2_0_2_1, lGraphSixNum_0_0_2_1, lGraphSixNum_1_0_1_1,
+    lGraphSixNum_1_0_2_0, lGraphSixNum_1_0_2_1, lGraphSixNum_1_1_2_1, lGraphSixNum_2_0_2_1]
 
 private theorem lumpedCut_lGraphSix_1_1_1_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 1 1 1 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, add_zero, sub_self, lGraphSixNum_eq_0_1_1_1,
-    lGraphSixNum_eq_1_0_1_1, lGraphSixNum_eq_1_1_1_1, lGraphSixNum_eq_1_1_2_1, lGraphSixNum_0_1_1_1,
-    lGraphSixNum_1_0_1_1, lGraphSixNum_1_1_1_1, lGraphSixNum_1_1_2_1]
-  ring
+  lgraph_cut_simp [Nat.cast_one, lGraphSixNum_eq_0_1_1_1, lGraphSixNum_eq_1_0_1_1,
+    lGraphSixNum_eq_1_1_1_1, lGraphSixNum_eq_1_1_2_1, lGraphSixNum_0_1_1_1, lGraphSixNum_1_0_1_1,
+    lGraphSixNum_1_1_1_1, lGraphSixNum_1_1_2_1]
 
 private theorem lumpedCut_lGraphSix_1_1_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 1 1 2 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_0_1_2_0, lGraphSixNum_eq_1_0_1_1, lGraphSixNum_eq_1_0_2_0,
-    lGraphSixNum_eq_1_1_2_0, lGraphSixNum_eq_1_1_2_1, lGraphSixNum_eq_2_0_2_1, lGraphSixNum_0_1_2_0,
-    lGraphSixNum_1_0_1_1, lGraphSixNum_1_0_2_0, lGraphSixNum_1_1_2_0, lGraphSixNum_1_1_2_1,
-    lGraphSixNum_2_0_2_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_0_1_2_0,
+    lGraphSixNum_eq_1_0_1_1, lGraphSixNum_eq_1_0_2_0, lGraphSixNum_eq_1_1_2_0,
+    lGraphSixNum_eq_1_1_2_1, lGraphSixNum_eq_2_0_2_1, lGraphSixNum_0_1_2_0, lGraphSixNum_1_0_1_1,
+    lGraphSixNum_1_0_2_0, lGraphSixNum_1_1_2_0, lGraphSixNum_1_1_2_1, lGraphSixNum_2_0_2_1]
 
 private theorem lumpedCut_lGraphSix_1_1_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 1 1 2 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, add_zero, sub_self, lGraphSixNum_eq_0_1_2_1,
-    lGraphSixNum_eq_1_0_2_1, lGraphSixNum_eq_1_1_1_1, lGraphSixNum_eq_1_1_2_1, lGraphSixNum_full,
-    lGraphSixNum_0_1_2_1, lGraphSixNum_1_0_2_1, lGraphSixNum_1_1_1_1, lGraphSixNum_1_1_2_1,
-    lGraphSixDen]
-  ring
+  lgraph_cut_simp [Nat.cast_one, lGraphSixNum_eq_0_1_2_1, lGraphSixNum_eq_1_0_2_1,
+    lGraphSixNum_eq_1_1_1_1, lGraphSixNum_eq_1_1_2_1, lGraphSixNum_full, lGraphSixNum_0_1_2_1,
+    lGraphSixNum_1_0_2_1, lGraphSixNum_1_1_1_1, lGraphSixNum_1_1_2_1, lGraphSixDen]
 
 private theorem lumpedCut_lGraphSix_2_0_2_0 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 2 0 2 0) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero, sub_self,
-    lGraphSixNum_eq_1_0_2_0, lGraphSixNum_eq_2_0_2_0, lGraphSixNum_eq_2_0_2_1, lGraphSixNum_1_0_2_0,
-    lGraphSixNum_2_0_2_0, lGraphSixNum_2_0_2_1]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, zero_add, sub_zero, lGraphSixNum_eq_1_0_2_0,
+    lGraphSixNum_eq_2_0_2_0, lGraphSixNum_eq_2_0_2_1, lGraphSixNum_1_0_2_0, lGraphSixNum_2_0_2_0,
+    lGraphSixNum_2_0_2_1]
 
 private theorem lumpedCut_lGraphSix_2_0_2_1 (r : ℝ) :
     lumpedCut lGraphClassAdj (lGraphClassSize 2) (lGraphClassDegree 2) (fun _ => r)
       (fun _ => 1) (lGraphPsi (lGraphSixNum r)) (lGraphState 2 0 2 1) = 0 := by
-  rw [lumpedCut_lGraphState]
-  simp (config := { decide := true }) only [lGraphSym, Nat.reduceAdd, Nat.reduceSub, Nat.cast_ofNat,
-    Nat.cast_zero, Nat.cast_one, ↓reduceIte, zero_mul, mul_zero, zero_add, add_zero, sub_zero,
-    sub_self, lGraphSixNum_eq_1_0_2_1, lGraphSixNum_eq_2_0_2_0, lGraphSixNum_eq_2_0_2_1,
-    lGraphSixNum_full, lGraphSixNum_1_0_2_1, lGraphSixNum_2_0_2_0, lGraphSixNum_2_0_2_1,
-    lGraphSixDen]
-  ring
+  lgraph_cut_simp [Nat.cast_zero, Nat.cast_one, zero_add, sub_zero, lGraphSixNum_eq_1_0_2_1,
+    lGraphSixNum_eq_2_0_2_0, lGraphSixNum_eq_2_0_2_1, lGraphSixNum_full, lGraphSixNum_1_0_2_1,
+    lGraphSixNum_2_0_2_0, lGraphSixNum_2_0_2_1, lGraphSixDen]
 
 theorem lumpedCut_lGraphSix (r : ℝ) : ∀ k₀ ≤ 2, ∀ b₀ ≤ 1, ∀ k₁ ≤ 2, ∀ b₁ ≤ 1,
     k₀ < k₁ ∨ (k₀ = k₁ ∧ b₀ ≤ b₁) → ¬(k₀ = 0 ∧ b₀ = 0 ∧ k₁ = 0 ∧ b₁ = 0) →
