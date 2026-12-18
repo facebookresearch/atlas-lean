@@ -9,6 +9,7 @@ For $p$-stable $\nu$ with symmetric unimodal density $f$, $p_w(\delta) = \int_0^
 ## Depends on
 
 - [p-stable locality-sensitive hash family](p-stable-lsh-family.md)
+- [Approximate near-neighbour problem](approximate-near-neighbor-problem.md)
 
 ## Proof depends on
 

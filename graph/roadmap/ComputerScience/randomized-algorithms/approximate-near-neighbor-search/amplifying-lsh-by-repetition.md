@@ -9,6 +9,7 @@ The copies use independent seeds, so the failure events are independent, and eac
 ## Depends on
 
 - [Locality-sensitive hashing index with L tables and a stopping rule](lsh-index.md)
+- [Approximate near-neighbour problem](approximate-near-neighbor-problem.md)
 
 ## Proof depends on
 
