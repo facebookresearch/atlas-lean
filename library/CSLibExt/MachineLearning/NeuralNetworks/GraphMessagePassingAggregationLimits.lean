@@ -1032,7 +1032,7 @@ theorem graphEmbedding_eq_of_isCommonDistributionEquitable
         simp only [Function.comp_apply]
         rw [← e1, ← e2]
       have hD := map_eq_of_map_eq_cross (s := Finset.univ.val)
-        (t := Finset.univ.val) hmulti hA hB hC
+        (t := Finset.univ.val) hmulti hA
       simp only [nodeFeatures] at hA hB hC hD ⊢
       exact ⟨hA, hB, hC, hD⟩
     | succ k ih =>
@@ -1104,7 +1104,7 @@ theorem graphEmbedding_eq_of_isCommonDistributionEquitable
           have hcon := map_eq_of_map_eq_cross (s :=
               (H.neighborFinset w).card • (G.neighborFinset v).val)
             (t := (G.neighborFinset v).card • (H.neighborFinset w).val)
-            hmulti ihA ihB ihC
+            hmulti ihA
           rw [Multiset.map_nsmul, Multiset.map_nsmul] at hcon
           exact hcon
       have hB : ∀ v₁ v₂, cG v₁ = cG v₂ →
@@ -1244,7 +1244,7 @@ theorem graphEmbedding_eq_of_isCommonDistributionEquitable
           rw [Multiset.map_nsmul, Multiset.map_nsmul] at hcon
           exact hcon
       have hD := map_eq_of_map_eq_cross (s := Finset.univ.val)
-        (t := Finset.univ.val) hmulti hA hB hC
+        (t := Finset.univ.val) hmulti hA
       exact ⟨hA, hB, hC, hD⟩
   obtain ⟨_, _, _, hD⟩ := hall depth le_rfl
   simp only [graphEmbedding]
@@ -1637,7 +1637,7 @@ theorem graphEmbedding_eq_of_isCommonSupportEquitable
         simp only [Function.comp_apply]
         rw [← e1, ← e2]
       have hD := map_eq_of_map_eq_cross (s := Finset.univ.val)
-        (t := Finset.univ.val) hmulti hA hB hC
+        (t := Finset.univ.val) hmulti hA
       simp only [nodeFeatures] at hA hB hC hD ⊢
       exact ⟨hA, hB, hC, hD⟩
     | succ k ih =>
@@ -1752,7 +1752,7 @@ theorem graphEmbedding_eq_of_isCommonSupportEquitable
           rw [← hNeq]
           exact Multiset.mem_map.mpr ⟨u', hu', rfl⟩
       have hD := map_eq_of_map_eq_cross (s := Finset.univ.val)
-        (t := Finset.univ.val) hmulti hA hB hC
+        (t := Finset.univ.val) hmulti hA
       exact ⟨hA, hB, hC, hD⟩
   obtain ⟨_, _, _, hD⟩ := hall depth le_rfl
   simp only [graphEmbedding]
