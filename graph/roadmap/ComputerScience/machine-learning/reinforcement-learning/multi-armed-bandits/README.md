@@ -14,6 +14,7 @@
 - [Mean of a stack entry](integral-stack-apply.md)
 - [Independence of the first entries of a stack](i-indep-fun-stack-fin.md)
 - [UCB(δ)](ucb/README.md)
+- [UCB-V and KL-UCB](ucb-v-and-kl-ucb/README.md)
 - [Anytime regret bound for UCB1](anytime-regret-bound-for-ucb1.md)
 - [Optimistic optimization](optimistic-optimization/README.md)
 - [Regret of Exp3 for adversarial bandits](regret-of-exp3-for-adversarial-bandits.md)

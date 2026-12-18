@@ -2,4 +2,4 @@
 
 Multi-type birth–death models of tumour growth in which mutation probabilities scale as negative powers of the population-size parameter.
 
-- [Mutant subpopulation sizes in supercritical branching populations under power-law mutation rates](mutant-subpopulation-sizes-in-supercritical-branching-under-power-law-mutation-rates.md)
+- [First-order sizes of the mutant subpopulations](mutant-subpopulation-sizes-in-supercritical-branching-under-power-law-mutation-rates.md)
