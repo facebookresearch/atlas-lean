@@ -20,3 +20,4 @@
 - [Occupation-time formula for the Wright–Fisher diffusion with selection](occupation-time-formula-under-selection.md)
 - [Feynman–Kac formula with killing for the Wright–Fisher diffusion](feynman-kac-formula-with-killing.md)
 - [Additive path functionals](additive-path-functionals/README.md)
+- [Constant neutral sojourn density below the observed frequency](neutral-sojourn-profile-below.md)
