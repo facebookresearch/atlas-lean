@@ -24,7 +24,8 @@ ladder epoch `τ₊`, and (defective) ladder-height law `g j = P(τ₊ < ∞, S_
 
 This is the identity that `tendsto_exp_mul_maxTail_scoreWalk` (in `ScoreLadder`) takes as its
 hypothesis `hcramer`; `tendsto_exp_mul_maxTail_scoreWalk_of_mgf` discharges it, so the
-Cramér–Lundberg / Karlin–Dembo tail limit follows from the root `θ` of `𝔼 e^{θ X} = 1`.
+Cramér–Lundberg / Karlin–Dembo tail limit follows from the root `θ` of `𝔼 e^{θ X} = 1`, together
+with the limit's remaining hypotheses: aperiodic ladder support and a finite tilted ladder mean.
 `hasSum_ladderLaw_mul_exp_of_integral_neg` states the identity under the usual negative-drift
 hypothesis `𝔼 X < 0`, which implies nondegeneracy.
 
@@ -335,8 +336,11 @@ theorem hasSum_ladderLaw_mul_exp {P : Measure Ω} {X : ℕ → Ω → ℤ}
   convert hsum using 2 with k
   rw [ladderLaw, ENNReal.toReal_mul, ENNReal.toReal_ofReal (Real.exp_pos _).le]
 
-/-- **Ladder Cramér identity under negative drift.** If `θ > 0` solves `𝔼 e^{θ X} = 1` and
-`𝔼 X < 0`, then `∑ j, g j e^{θ j} = 1`; negative drift rules out `X = 0` almost surely. -/
+/-- **Ladder Cramér identity under negative drift.** Let `X 0, X 1, …` be measurable i.i.d.
+integer scores on a measure space (their independence makes it a probability space), with first
+strict ascending ladder epoch `τ₊` and defective ladder-height law
+`g j = P(τ₊ < ∞, S_{τ₊} = j)` (`ladderLaw`). If `θ > 0` solves `𝔼 e^{θ X} = 1` and `𝔼 X < 0`,
+then `∑ j, g j e^{θ j} = 1`; negative drift rules out `X = 0` almost surely. -/
 theorem hasSum_ladderLaw_mul_exp_of_integral_neg {P : Measure Ω}
     {X : ℕ → Ω → ℤ} (hmeas : ∀ i, Measurable (X i)) (hind : iIndepFun X P)
     (hid : ∀ i, IdentDistrib (X i) (X 0) P P) {θ : ℝ} (hθ : 0 < θ)
