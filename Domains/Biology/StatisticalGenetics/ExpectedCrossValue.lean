@@ -11,6 +11,7 @@ module
 public import Mathlib.Probability.HasLaw
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Topology.UnitInterval
+import CSLibExt.MachineLearning.Sequence.HiddenMarkov
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 import MathlibExt.Probability.MarkovChain.InhomogeneousForwardBackward
@@ -53,9 +54,6 @@ parents' genotype matrices.
   probability that $g^3$ carries only desirable alleles is the predicted cross value.
 * `expectedCrossValue_eq` (Remark 1) and `expectedCrossValue_half` (Theorem 1): the closed forms
   of the expected cross value.
-* `inheritanceDist_ne_zero_coord`: $\varphi_i(r)$ is the probability that $J_i \ne J_0$, that is,
-  of an odd number of switches before locus $i$; `integral_crossGamete_apply`: the mean of one
-  allele of $g^3$, from which `expectedCrossValue_eq` follows by summing over the loci.
 
 ## Implementation notes
 
@@ -76,6 +74,10 @@ parents' genotype matrices.
 * `expectedCrossValue` integrates against the product of three copies of $\mathcal I(r, \alpha_0)$;
   `crossValues_of_iIndepFun` identifies it with the mean for any triple of
   independent random vectors with that law, as the source defines it.
+* Two auxiliary theorems: `inheritanceDist_ne_zero_coord`, that $\varphi_i(r)$ is the probability
+  that $J_i \ne J_0$, that is, of an odd number of switches before locus $i$; and
+  `integral_crossGamete_apply`, the mean of one allele of $g^3$, from which
+  `expectedCrossValue_eq` follows by summing over the loci.
 
 ## References
 
@@ -127,10 +129,12 @@ theorem gamete_apply_eq (L : GenotypeMatrix N) (J : Fin N → Fin 2) (i : Fin N)
   fin_cases a <;> simp
 
 /-- **Gamete of the child of a cross.** For parents with genotype matrices $L^1, L^2$ over $N$
-loci and inheritance vectors $J^1, J^2, J^3 \in \{0, 1\}^N$, the child has the genotype matrix
-$[g^1, g^2]$ whose columns are the parents' gametes $g^1 = \mathrm{gam}(L^1, J^1)$ and
-$g^2 = \mathrm{gam}(L^2, J^2)$, and its gamete is $g^3 = \mathrm{gam}([g^1, g^2], J^3)$: at each
-locus $i$, $g^3_i = g^1_i$ when $J^3_i = 0$ and $g^3_i = g^2_i$ when $J^3_i = 1$.
+loci and inheritance vectors $J^1, J^2, J^3 \in \{0, 1\}^N$, write $\mathrm{gam}(L, J)$ for the
+gamete of a genotype matrix $L$ under an inheritance vector $J$, whose entry at locus $i$ is
+$L_{i, J_i}$. The child has the genotype matrix $[g^1, g^2]$ whose columns are the parents'
+gametes $g^1 = \mathrm{gam}(L^1, J^1)$ and $g^2 = \mathrm{gam}(L^2, J^2)$, and its gamete is
+$g^3 = \mathrm{gam}([g^1, g^2], J^3)$: at each locus $i$, $g^3_i = g^1_i$ when $J^3_i = 0$ and
+$g^3_i = g^2_i$ when $J^3_i = 1$.
 
 Source: [Ahadi, Balasundaram, Borrero and Chen, *Development and optimization of expected cross
 value for mate selection problems* (after Definition 3, (11))][ahadi2024development], which
@@ -177,12 +181,6 @@ private theorem wt_nonneg {r : Fin n → ℝ} {α₀ : ℝ} (hr₀ : ∀ k, 0 �
   refine mul_nonneg ?_ (Finset.prod_nonneg fun k _ => ?_)
   · split_ifs <;> linarith
   · split_ifs <;> linarith [hr₀ k, hr₁ k]
-
-/-- A sum over `Fin (n + 2) → Fin 2` splits off the last coordinate. -/
-private theorem sum_snoc {M : Type*} [AddCommMonoid M] (F : (Fin (n + 2) → Fin 2) → M) :
-    ∑ j, F j = ∑ j : Fin (n + 1) → Fin 2, ∑ b : Fin 2, F (Fin.snoc j b) := by
-  rw [← (Fin.snocEquiv fun _ => Fin 2).sum_comp, Fintype.sum_prod_type, Finset.sum_comm]
-  rfl
 
 /-- The weight of a vector extended by one locus: the weight of the shorter vector times the
 switching weight of the last step. -/
@@ -279,7 +277,7 @@ private theorem sum_wt_mul_snoc (r : Fin (n + 1) → ℝ) (α₀ : ℝ)
     ∑ j : Fin (n + 2) → Fin 2, wt r α₀ j * H (Fin.init j) (j (Fin.last (n + 1))) =
       ∑ j, wt (fun k => r k.castSucc) α₀ j * ∑ b : Fin 2,
         (if b = j (Fin.last n) then 1 - r (Fin.last n) else r (Fin.last n)) * H j b := by
-  rw [sum_snoc]
+  rw [Cslib.MachineLearning.Sequence.HiddenMarkov.sum_snoc]
   refine Finset.sum_congr rfl fun j _ => ?_
   simp only [wt_snoc, Fin.init_snoc, Fin.snoc_last, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
@@ -427,7 +425,9 @@ private theorem sum_wt_ne_zero_coord : ∀ {n : ℕ} (r : Fin n → ℝ) (α₀ 
 /-- **The inheritance distribution meets its defining conditions.** Let $J$ be a random vector
 with values in $\{0, 1\}^{n+1}$, indexed by the loci $0, \dots, n$, whose law under a measure $P$
 is the inheritance distribution $\mathcal I(r, \alpha_0)$ for $r \in [0, 1]^n$ and
-$\alpha_0 \in [0, 1]$. Then $P(J_0 = 0) = \alpha_0$ and $P(J_0 = 1) = 1 - \alpha_0$, and for every
+$\alpha_0 \in [0, 1]$: the law of the two-state Markov chain on $\{0, 1\}$, along the loci, that
+starts at $0$ with probability $\alpha_0$ and switches value from locus $k$ to locus $k + 1$ with
+probability $r_k$. Then $P(J_0 = 0) = \alpha_0$ and $P(J_0 = 1) = 1 - \alpha_0$, and for every
 $k < n$, $P(J_{k+1} = J_k) = 1 - r_k$ and $P(J_{k+1} = 1 - J_k) = r_k$.
 
 Source: [Ahadi, Balasundaram, Borrero and Chen, *Development and optimization of expected cross
@@ -465,13 +465,16 @@ theorem inheritanceDist_spec {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measur
 /-- **Marginal transmission probabilities (Proposition 1).** Let $J$ be a random vector with values
 in $\{0, 1\}^{n+1}$, indexed by the loci $0, \dots, n$, whose law under a measure $P$ is the
 inheritance distribution $\mathcal I(r, \alpha_0)$ for $r \in [0, 1]^n$ and $\alpha_0 \in [0, 1]$,
+the law of the two-state Markov chain on $\{0, 1\}$, along the loci, that starts at $0$ with
+probability $\alpha_0$ and switches value from locus $k$ to locus $k + 1$ with probability $r_k$,
 and let $\varphi_0(r) = 0$ and $\varphi_{k+1}(r) = r_k + (1 - 2 r_k)\varphi_k(r)$ for $k < n$.
 Then for every locus $i$, $P(J_i = 0) = \alpha_0 + (1 - 2\alpha_0)\varphi_i(r)$ and
 $P(J_i = 1) = 1 - \alpha_0 + (2\alpha_0 - 1)\varphi_i(r)$.
 
 Source: [Ahadi, Balasundaram, Borrero and Chen, *Development and optimization of expected cross
 value for mate selection problems* (Proposition 1, (7a), (7b))][ahadi2024development], which is
-stated there for $r \in [0, 0.5]^{N-1}$ and loci numbered from $1$. -/
+stated there for $J \sim \mathcal I(r, \alpha_0)$ as its Definition 2 defines it, for
+$r \in [0, 0.5]^{N-1}$ and loci numbered from $1$. -/
 theorem inheritanceDist_marginal {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {r : Fin n → I} {α₀ : I} {J : Ω → Fin (n + 1) → Fin 2}
     (hJ : HasLaw J (inheritanceDist r α₀).toMeasure P) (i : Fin (n + 1)) :
@@ -499,13 +502,16 @@ theorem inheritanceDist_ne_zero_coord {Ω : Type*} {mΩ : MeasurableSpace Ω} {P
 
 /-- **Unbiased segregation (Corollary 1).** Let $J$ be a random vector with values in
 $\{0, 1\}^{n+1}$, indexed by the loci $0, \dots, n$, whose law under a measure $P$ is the
-inheritance distribution $\mathcal I(r, 1/2)$ for any $r \in [0, 1]^n$. Then for every locus $i$,
+inheritance distribution $\mathcal I(r, 1/2)$ for any $r \in [0, 1]^n$: the law of the two-state
+Markov chain on $\{0, 1\}$, along the loci, that starts at $0$ with probability $1/2$ and switches
+value from locus $k$ to locus $k + 1$ with probability $r_k$. Then for every locus $i$,
 $P(J_i = 0) = P(J_i = 1) = 1/2$, and the mean of $J_i$, read as a real number, is
 $\mathbb E[J_i] = 1/2$.
 
 Source: [Ahadi, Balasundaram, Borrero and Chen, *Development and optimization of expected cross
 value for mate selection problems* (Corollary 1, (8), (9))][ahadi2024development], which is
-stated there assuming Mendel's second law and $\alpha_0 = 0.5$, for $r \in [0, 0.5]^{N-1}$. -/
+stated there assuming Mendel's second law and $\alpha_0 = 0.5$, for $J \sim \mathcal I(r, \alpha_0)$
+as its Definition 2 defines it and $r \in [0, 0.5]^{N-1}$. -/
 theorem inheritanceDist_marginal_half {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
     {r : Fin n → I} {α₀ : I} (hα₀ : (α₀ : ℝ) = 1 / 2) {J : Ω → Fin (n + 1) → Fin 2}
     (hJ : HasLaw J (inheritanceDist r α₀).toMeasure P) (i : Fin (n + 1)) :
@@ -526,8 +532,12 @@ theorem inheritanceDist_marginal_half {Ω : Type*} {mΩ : MeasurableSpace Ω} {P
 frequencies $r \in [0, 1]^n$ and $\alpha_0 \in [0, 1]$, let $(J^1, J^2, J^3)$ have the product law
 of three copies of the inheritance distribution $\mathcal I(r, \alpha_0)$ on
 $(\{0, 1\}^{n+1})^3$, the joint law of three independent random vectors with law
-$\mathcal I(r, \alpha_0)$. Let $g^1 = \mathrm{gam}(L^1, J^1)$ and $g^2 = \mathrm{gam}(L^2, J^2)$ be
-the parents' gametes, $[g^1, g^2]$ the genotype matrix of their child, and
+$\mathcal I(r, \alpha_0)$, which is the law of the two-state Markov chain on $\{0, 1\}$, along the
+loci, that starts at $0$ with probability $\alpha_0$ and switches value from locus $k$ to locus
+$k + 1$ with probability $r_k$. Write $\mathrm{gam}(L, J)$ for the gamete of a genotype matrix $L$
+under an inheritance vector $J$, whose entry at locus $i$ is $L_{i, J_i}$. Let
+$g^1 = \mathrm{gam}(L^1, J^1)$ and $g^2 = \mathrm{gam}(L^2, J^2)$ be the parents' gametes,
+$[g^1, g^2]$ the genotype matrix of their child, with columns $g^1$ and $g^2$, and
 $g^3 = \mathrm{gam}([g^1, g^2], J^3)$ the child's gamete. The expected cross value
 $\mathrm{ECV}(L^1, L^2, r, \alpha_0)$ is the expected number $\mathbb E \sum_{i=0}^{n} g^3_i$ of
 desirable alleles in $g^3$.
@@ -543,10 +553,15 @@ noncomputable def expectedCrossValue (L₁ L₂ : GenotypeMatrix (n + 1)) (r : F
 /-- **Predicted cross value.** For genotype matrices $L^1, L^2$ over $n + 1$ loci, recombination
 frequencies $r \in [0, 1]^n$ and $\alpha_0 \in [0, 1]$, let $(J^1, J^2, J^3)$ have the product law
 of three copies of the inheritance distribution $\mathcal I(r, \alpha_0)$ on
-$(\{0, 1\}^{n+1})^3$, and let $g^3 = \mathrm{gam}([g^1, g^2], J^3)$ be the gamete of the child of
-the cross, where $g^1 = \mathrm{gam}(L^1, J^1)$ and $g^2 = \mathrm{gam}(L^2, J^2)$. The predicted
-cross value $\mathrm{PCV}(L^1, L^2, r, \alpha_0)$ is the probability that every allele of $g^3$ is
-desirable: $g^3_i = 1$ for every locus $i$.
+$(\{0, 1\}^{n+1})^3$, the joint law of three independent random vectors with law
+$\mathcal I(r, \alpha_0)$, which is the law of the two-state Markov chain on $\{0, 1\}$, along the
+loci, that starts at $0$ with probability $\alpha_0$ and switches value from locus $k$ to locus
+$k + 1$ with probability $r_k$. Write $\mathrm{gam}(L, J)$ for the gamete of a genotype matrix $L$
+under an inheritance vector $J$, whose entry at locus $i$ is $L_{i, J_i}$, and let
+$g^3 = \mathrm{gam}([g^1, g^2], J^3)$ be the gamete of the child of the cross, where
+$g^1 = \mathrm{gam}(L^1, J^1)$, $g^2 = \mathrm{gam}(L^2, J^2)$, and $[g^1, g^2]$ is the genotype
+matrix with columns $g^1$ and $g^2$. The predicted cross value $\mathrm{PCV}(L^1, L^2, r, \alpha_0)$
+is the probability that every allele of $g^3$ is desirable: $g^3_i = 1$ for every locus $i$.
 
 Source: introduced here, for the predicted cross value of [Ahadi, Balasundaram, Borrero and Chen,
 *Development and optimization of expected cross value for mate selection problems* (Definition 5,
@@ -557,12 +572,19 @@ noncomputable def predictedCrossValue (L₁ L₂ : GenotypeMatrix (n + 1)) (r : 
     {J | ∀ i, crossGamete L₁ L₂ (J 0) (J 1) (J 2) i = 1}
 
 /-- **Cross values of independent inheritance vectors.** Let $J^1, J^2, J^3$ be independent random
-vectors with values in $\{0, 1\}^{n+1}$, each with law $\mathcal I(r, \alpha_0)$ under a measure
-$P$, for $r \in [0, 1]^n$ and $\alpha_0 \in [0, 1]$. For genotype matrices $L^1, L^2$ over $n + 1$
-loci, let $g^1 = \mathrm{gam}(L^1, J^1)$, $g^2 = \mathrm{gam}(L^2, J^2)$ and
-$g^3 = \mathrm{gam}([g^1, g^2], J^3)$. Then the mean of $\sum_{i=0}^{n} g^3_i$ under $P$ is the
-expected cross value $\mathrm{ECV}(L^1, L^2, r, \alpha_0)$, and the probability under $P$ that
-$g^3_i = 1$ for every locus $i$ is the predicted cross value $\mathrm{PCV}(L^1, L^2, r, \alpha_0)$.
+vectors with values in $\{0, 1\}^{n+1}$, indexed by the loci $0, \dots, n$, each with law
+$\mathcal I(r, \alpha_0)$ under a measure $P$, for $r \in [0, 1]^n$ and $\alpha_0 \in [0, 1]$: the
+inheritance distribution, the law of the two-state Markov chain on $\{0, 1\}$, along the loci,
+that starts at $0$ with probability $\alpha_0$ and switches value from locus $k$ to locus $k + 1$
+with probability $r_k$. For genotype matrices $L^1, L^2$ over these loci, write
+$\mathrm{gam}(L, J)$ for the gamete of a genotype matrix $L$ under an inheritance vector $J$, whose
+entry at locus $i$ is $L_{i, J_i}$, and let $g^1 = \mathrm{gam}(L^1, J^1)$,
+$g^2 = \mathrm{gam}(L^2, J^2)$ and $g^3 = \mathrm{gam}([g^1, g^2], J^3)$, where $[g^1, g^2]$ is the
+genotype matrix with columns $g^1$ and $g^2$. Then the mean of $\sum_{i=0}^{n} g^3_i$ under $P$ is
+the expected cross value $\mathrm{ECV}(L^1, L^2, r, \alpha_0)$, the same mean when
+$(J^1, J^2, J^3)$ has the product law of three copies of $\mathcal I(r, \alpha_0)$, and the
+probability under $P$ that $g^3_i = 1$ for every locus $i$ is the predicted cross value
+$\mathrm{PCV}(L^1, L^2, r, \alpha_0)$, the same probability under that product law.
 
 Source: [Ahadi, Balasundaram, Borrero and Chen, *Development and optimization of expected cross
 value for mate selection problems* (Definitions 4 to 6, (12) to (14))][ahadi2024development],
@@ -645,10 +667,14 @@ theorem integral_crossGamete_apply (L₁ L₂ : GenotypeMatrix (n + 1)) (r : Fin
 loci $0, \dots, n$, with entries read as the real numbers $0$ and $1$, recombination frequencies
 $r \in [0, 1]^n$ and $\alpha_0 \in [0, 1]$, let $\varphi_0(r) = 0$,
 $\varphi_{k+1}(r) = r_k + (1 - 2 r_k)\varphi_k(r)$ for $k < n$, and
-$q_i = 1 - \alpha_0 + (2\alpha_0 - 1)\varphi_i(r)$. The expected cross value, the expected number
-of desirable alleles in the gamete $g^3 = \mathrm{gam}([\mathrm{gam}(L^1, J^1),
-\mathrm{gam}(L^2, J^2)], J^3)$ for independent $J^1, J^2, J^3$ with law $\mathcal I(r, \alpha_0)$,
-is
+$q_i = 1 - \alpha_0 + (2\alpha_0 - 1)\varphi_i(r)$. Write $\mathrm{gam}(L, J)$ for the gamete of a
+genotype matrix $L$ under an inheritance vector $J$, whose entry at locus $i$ is $L_{i, J_i}$, and
+$[g^1, g^2]$ for the genotype matrix with columns $g^1$ and $g^2$. The expected cross value, the
+expected number of desirable alleles in the gamete
+$g^3 = \mathrm{gam}([\mathrm{gam}(L^1, J^1), \mathrm{gam}(L^2, J^2)], J^3)$ for independent
+$J^1, J^2, J^3$ with law $\mathcal I(r, \alpha_0)$, the law of the two-state Markov chain on
+$\{0, 1\}$, along the loci, that starts at $0$ with probability $\alpha_0$ and switches value from
+locus $k$ to locus $k + 1$ with probability $r_k$, is
 
 $$\mathrm{ECV}(L^1, L^2, r, \alpha_0) = \sum_{i=0}^{n} \Big[L^1_{i,0} +
 q_i\big(L^1_{i,1} - 2L^1_{i,0} + L^2_{i,0}\big) +
@@ -656,6 +682,7 @@ q_i^2\big(L^2_{i,1} + L^1_{i,0} - L^1_{i,1} - L^2_{i,0}\big)\Big].$$
 
 Source: [Ahadi, Balasundaram, Borrero and Chen, *Development and optimization of expected cross
 value for mate selection problems* (Remark 1)][ahadi2024development], which is stated there for
+inheritance vectors with law $\mathcal I(r, \alpha_0)$ as its Definition 2 defines it, for
 $r \in [0, 0.5]^{N-1}$, with the loci and the columns numbered from $1$. -/
 theorem expectedCrossValue_eq (L₁ L₂ : GenotypeMatrix (n + 1)) (r : Fin n → I) (α₀ : I) :
     expectedCrossValue L₁ L₂ r α₀ = ∑ i, ((L₁ i 0 : ℝ) +
@@ -670,16 +697,22 @@ theorem expectedCrossValue_eq (L₁ L₂ : GenotypeMatrix (n + 1)) (r : Fin n �
 
 /-- **Expected cross value under unbiased segregation (Theorem 1).** For genotype matrices
 $L^1, L^2$ over loci $0, \dots, n$, with entries read as the real numbers $0$ and $1$, and any
-recombination frequencies $r \in [0, 1]^n$, the expected cross value at $\alpha_0 = 1/2$, the
-expected number of desirable alleles in the gamete $g^3 = \mathrm{gam}([\mathrm{gam}(L^1, J^1),
-\mathrm{gam}(L^2, J^2)], J^3)$ for independent $J^1, J^2, J^3$ with law $\mathcal I(r, 1/2)$, is
+recombination frequencies $r \in [0, 1]^n$, write $\mathrm{gam}(L, J)$ for the gamete of a genotype
+matrix $L$ under an inheritance vector $J$, whose entry at locus $i$ is $L_{i, J_i}$, and
+$[g^1, g^2]$ for the genotype matrix with columns $g^1$ and $g^2$. The expected cross value at
+$\alpha_0 = 1/2$, the expected number of desirable alleles in the gamete
+$g^3 = \mathrm{gam}([\mathrm{gam}(L^1, J^1), \mathrm{gam}(L^2, J^2)], J^3)$ for independent
+$J^1, J^2, J^3$ with law $\mathcal I(r, 1/2)$, the law of the two-state Markov chain on
+$\{0, 1\}$, along the loci, that starts at $0$ with probability $1/2$ and switches value from
+locus $k$ to locus $k + 1$ with probability $r_k$, is
 
 $$\mathrm{ECV}(L^1, L^2, r, 1/2) = \frac14 \sum_{i=0}^{n} \big(L^1_{i,0} + L^1_{i,1} +
 L^2_{i,0} + L^2_{i,1}\big).$$
 
 Source: [Ahadi, Balasundaram, Borrero and Chen, *Development and optimization of expected cross
 value for mate selection problems* (Theorem 1, (15))][ahadi2024development], which is stated
-there assuming Mendel's second law and $\alpha_0 = 0.5$, for $r \in [0, 0.5]^{N-1}$. -/
+there assuming Mendel's second law and $\alpha_0 = 0.5$, for inheritance vectors with law
+$\mathcal I(r, \alpha_0)$ as its Definition 2 defines it and $r \in [0, 0.5]^{N-1}$. -/
 theorem expectedCrossValue_half (L₁ L₂ : GenotypeMatrix (n + 1)) (r : Fin n → I) {α₀ : I}
     (hα₀ : (α₀ : ℝ) = 1 / 2) :
     expectedCrossValue L₁ L₂ r α₀ =
