@@ -20,7 +20,8 @@ so that the mean of each arm is the point it pays.
   $1/2$, the gap of the reference arm being that of the second arm, all positive, and $H_1 = 36$.
 * Two arms paying $1/4$ and $3/4$: with the better arm as reference, $H_1 = 2/(1/2)^2 = 8$; with
   the worse arm as reference, both gaps are $0$ and $H_1 = 0$.
-* Two arms paying $-1$ and $2$: no range is assumed for the rewards, and $H_1 = 2/9$.
+* Two arms paying $-1$ and $2$, with the arm paying $2$ as reference: no range is assumed for the
+  rewards, and $H_1 = 2/9$. With the arm paying $-1$ as reference, $H_1$ would be $0$.
 * Ties and a single arm: two arms with equal means, or one arm, have a zero gap and $H_1 = 0$, so
   that the gaps are not all positive.
 -/
@@ -128,7 +129,8 @@ example : ¬ ∀ i, 0 < gap two 0 i := by
   simp [mean_dirac] at this
   norm_num at this
 
-/-- No range is assumed for the rewards: two arms paying `-1` and `2` have `H₁ = 2/9`. -/
+/-- No range is assumed for the rewards: two arms paying `-1` and `2`, with the arm paying `2` as
+reference, have `H₁ = 2/9`. With the arm paying `-1` as reference, `H₁` would be `0`. -/
 example : invSqGapComplexity (diracBandit ![-1, 2]) 1 = 2 / 9 := by
   rw [invSqGapComplexity_fin_two _ fun i ↦ ?_, mean_dirac, mean_dirac]
   · norm_num
