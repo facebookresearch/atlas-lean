@@ -48,6 +48,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.ComputationalBiology.PhylogeneticTreeSpaceDefs
 public import MathlibExt.Geometry.CATZeroSpaceSharedDefs
+public import Domains.Biology.ComputationalBiology.PhylogeneticTreeSpaceExistsConvexCentroidFn
 
 @[expose] public section
 
@@ -84,16 +85,6 @@ public theorem_wanted treeSpace_geodesic_unique (n : ℕ) (a b : TreeSpace n)
 section Centroid
 
 variable {X : Type*} [MetricSpace X]
-
-/-- **Centroids in CAT(0) spaces** (Billera, Holmes and Vogtmann 2001, Theorem 4.1): in a complete
-CAT(0) space, iterated-midpoint centroids exist for every finite family of at least two points,
-and the centroid function is convex:
-`d(c(Y), c(Y')) ≤ (1 / |Y|) ∑ᵢ d(yᵢ, y'ᵢ)`.
-
-Source: Billera, Holmes and Vogtmann (2001), Theorem 4.1. -/
-public theorem_wanted exists_convex_centroidFn [CompleteSpace X] (hX : IsCATZero X) (n : ℕ) :
-    ∃ c : (Fin (n + 2) → X) → X, IsCentroidFn n c ∧
-      ∀ Y Y' : Fin (n + 2) → X, dist (c Y) (c Y') ≤ (∑ i, dist (Y i) (Y' i)) / (n + 2)
 
 end Centroid
 
