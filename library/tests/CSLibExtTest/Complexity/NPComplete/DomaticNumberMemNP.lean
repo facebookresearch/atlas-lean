@@ -13,9 +13,9 @@ import CSLibExt.Complexity.NPComplete.DomaticNumberMemNP
 /-!
 # DOMATIC NUMBER NP membership tests
 
-The tests extract the verifier that NP membership provides and check that it accepts a short
-witness for an edge with bound `2` and for three isolated vertices with bound `1`, and that it
-accepts no witness for two isolated vertices with bound `2`.
+The tests extract the verifier that NP membership provides and check that it accepts a witness
+within the polynomial bound for an edge with bound `2` and for three isolated vertices with bound
+`1`, and that it accepts no witness within that bound for two isolated vertices with bound `2`.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.DomaticNumberMemNP

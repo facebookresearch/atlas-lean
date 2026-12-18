@@ -23,18 +23,20 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 For a well-formed instance `(n, E, K)`, the domatic number is at least `K ≥ 1` exactly when some
 map `c : Fin n → Fin K` has every block `c⁻¹(j)` dominating: merging the blocks `c⁻¹(j)` with
 `j ≥ K - 1` into one keeps every block dominating (`feasible_iff`). Every well-formed instance with
-`K = 1` is a yes-instance. With `K ≥ 2` every vertex has a neighbour, so `n ≤ 2 |E|`
-(`exists_adj_of_two_le`, `le_two_mul_length`), and a certificate `(R, C, D)` can list the vertices:
+`K = 1` is a yes-instance. With `K ≥ 2` every vertex of a yes-instance has a neighbour, so
+`n ≤ 2 |E|` (`exists_adj_of_two_le`, `le_two_mul_length`), and a certificate `(R, C, D)` can list
+the vertices:
 
-* the labels `R = (0, …, n - 1)`, checked as `n` increasing numbers below `n`; they stand for the
-  vertices and the colors, which the loops over frames of
-  `Cslib.Complexity.PolynomialEncoding.FrameLoop` do not index;
+* the labels `R = (0, …, n - 1)`, checked as a nonempty list of `n` numbers, each below the next
+  one and the last one below `n`; they stand for the vertices and the colors, which the loops over
+  frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` do not index;
 * the colors `C = (c₀, …, c_{n-1})`, each below `K`;
-* for each vertex `v`, a list `D_v` of `n` vertices whose `j`-th entry, for `j < K`, has color `j`
-  and is `v` or a neighbour of `v`.
+* for each vertex `v`, a list `D_v` of `n` entries whose `j`-th entry, for `j < K`, is a vertex of
+  color `j` that is `v` or a neighbour of `v`; the entries for `j ≥ K` are not checked.
 
-`check_sound` and `exists_check` relate the check on decoded data to maps with dominating blocks;
-the certificate of `exists_check` has at most `4 (n + 1)³` bits (`length_encode_le`).
+`check_sound` (when `K ≤ n`) and `exists_check` (when `n ≥ 1`) relate the check on decoded data to
+maps with dominating blocks; when `K ≤ n`, the certificate of `exists_check` has at most
+`4 (n + 1)³` bits (`length_encode_le`).
 
 The verifier `verify` reads the witness as one frame followed by the certificate. The frame is a
 certificate of the GRAPH COLORING verifier `GraphColoring.Verification.gcCheck` for the instance
@@ -95,7 +97,8 @@ private theorem exists_adj_of_two_le {n K : ℕ} {G : SimpleGraph (Fin n)} (hK :
   · exact absurd h hj
   · exact ⟨u, hadj⟩
 
--- When every vertex has a neighbour, every vertex is an endpoint of a listed edge.
+-- When every vertex has a neighbour, every vertex is an endpoint of a listed edge, so
+-- `n ≤ 2 |E|`.
 private theorem le_two_mul_length {n : ℕ} {E : List (ℕ × ℕ)}
     (h : ∀ v, ∃ u, (Cslib.Complexity.Karp.edgeGraph n E).Adj u v) : n ≤ 2 * E.length := by
   classical
@@ -121,7 +124,7 @@ private theorem le_two_mul_length {n : ℕ} {E : List (ℕ × ℕ)}
 
 /-! ### The check on decoded instances -/
 
-/-- The certificate `(R, C, D)` for an instance `(n, E, K)` with `K ≥ 2`: the labels
+/-- The certificate `(R, C, D)` for an instance `(n, E, K)` with `2 ≤ K ≤ n`: the labels
 `R = (0, …, n - 1)` of the vertices and of the colors, the colors `C = (c₀, …, c_{n-1})` of the
 vertices, and for each vertex `v` the list `D_v` (the `v`-th entry of `D`) whose `j`-th entry, for
 `j < K`, is a vertex of color `j` that is `v` or a neighbour of `v`. -/
@@ -131,29 +134,32 @@ private abbrev Certificate := List ℕ × List ℕ × List (List ℕ)
 private def listed (E : List (ℕ × ℕ)) (u v : ℕ) : Bool :=
   E.any fun e => decide (e.1 = u) && decide (e.2 = v) || decide (e.1 = v) && decide (e.2 = u)
 
-/-- The entry `u` for the color `j` of the vertex `v`: for `j < K`, `u` is a vertex of color `j`
-equal or adjacent to `v`. -/
+/-- The entry `u` for the color `j` of the vertex `v`: for `j < K`, `u` is below the length of
+`C`, has color `C_u = j`, and is `v` or listed with `v` in `E`; for `j ≥ K` every entry passes. -/
 private def entryOk (E : List (ℕ × ℕ)) (C : List ℕ) (K v j u : ℕ) : Bool :=
   !decide (j < K) ||
     decide (u < C.length) && decide (C.getD u 0 = j) && (decide (u = v) || listed E u v)
 
-/-- The entries `D_v` of the vertex `v`, one for each color label of `R`. -/
+/-- The entries `D_v` of the vertex `v`: one for each label of `R`, each passing `entryOk` with
+that label as its color. -/
 private def vertexOk (E : List (ℕ × ℕ)) (C R : List ℕ) (K v : ℕ) (Dv : List ℕ) : Bool :=
   decide (R.length = Dv.length) && (R.zip Dv).all fun p => entryOk E C K v p.1 p.2
 
-/-- The labels `R` are `n` increasing numbers below `n`. -/
+/-- The labels `R` form a nonempty list of `n` numbers, each below the next one and the last one
+below `n`. -/
 private def labelsOk (n : ℕ) (R : List ℕ) : Bool :=
   decide (R.length = n) &&
     (decide (R.length = (R.tail ++ [n]).length) &&
       (R.zip (R.tail ++ [n])).all fun p => decide (p.1 < p.2))
 
-/-- The check of a certificate against a decoded instance with `K ≥ 2`. -/
+/-- The check of a certificate against a decoded instance, used when `2 ≤ K ≤ n`. -/
 private def check (i : DomaticNumberInstance) (w : Certificate) : Bool :=
   labelsOk i.1 w.1 && decide (w.2.1.length = i.1) && w.2.1.all (fun c => decide (c < i.2.2)) &&
     (decide (w.1.length = w.2.2.length) &&
       (w.1.zip w.2.2).all fun p => vertexOk i.2.1 w.2.1 w.1 i.2.2 p.1 p.2)
 
--- A list whose entries, each followed by the next one and the last by `m`, increase.
+-- A nonempty list in which each entry is below the next one and the last one is below `m` is
+-- increasing once `m` is appended.
 private theorem pairwise_append_of_shift : ∀ (R : List ℕ) (m : ℕ), R ≠ [] →
     (R.zip (R.tail ++ [m])).all (fun p => decide (p.1 < p.2)) = true →
       (R ++ [m]).Pairwise (· < ·)
@@ -187,7 +193,8 @@ private theorem mem_of_labelsOk {n : ℕ} {R : List ℕ} (h : labelsOk n R = tru
   have heq := Finset.eq_of_subset_of_card_le hsub (by rw [hcard, Finset.card_range])
   exact List.mem_toFinset.mp (heq ▸ Finset.mem_range.mpr hv)
 
-/-- **Soundness.** A passing certificate gives a map into `Fin K` with dominating blocks. -/
+/-- **Soundness.** When `K ≤ n`, a passing certificate gives a map into `Fin K` with dominating
+blocks. -/
 private theorem check_sound {i : DomaticNumberInstance} {w : Certificate} (hKn : i.2.2 ≤ i.1)
     (h : check i w = true) :
     ∃ c : Fin i.1 → Fin i.2.2, ∀ j, (Graph i).IsDominating {v | c v = j} := by
@@ -236,8 +243,8 @@ private theorem check_sound {i : DomaticNumberInstance} {w : Certificate} (hKn :
     · right
       simpa [← h₁, ← h₂] using he
 
-/-- **Completeness.** A map into `Fin K` with dominating blocks gives a passing certificate, with
-`R = (0, …, n - 1)`, colors below `K`, and `n` lists of `n` vertices. -/
+/-- **Completeness.** For `n ≥ 1`, a map into `Fin K` with dominating blocks gives a passing
+certificate, with `R = (0, …, n - 1)`, `n` colors below `K`, and `n` lists of `n` vertices. -/
 private theorem exists_check {i : DomaticNumberInstance} (hn : 0 < i.1)
     {c : Fin i.1 → Fin i.2.2} (hc : ∀ j, (Graph i).IsDominating {v | c v = j}) :
     ∃ w : Certificate, check i w = true ∧ w.1 = List.range i.1 ∧ w.2.1.length = i.1 ∧
@@ -349,8 +356,8 @@ private def entryRaw (c j u : List Bool) : Bool :=
 private def vertexRaw (c v Dv : List Bool) : Bool :=
   all2 entryRaw (delimit v ++ c) (afterFrame (afterFrame (afterFrame c))) Dv
 
-/-- The labels `R`, read against the vertex count `N`: there are `N` of them, each below the next
-one and the last one below `N`. -/
+/-- The labels `R`, read against the vertex count `N`: a nonempty list of `N` labels, each below
+the next one and the last one below `N`. -/
 private def labelsRaw (N R : List Bool) : Bool :=
   frameCountEq N R &&
     all2 (fun _ a b => decide (decodeNat a < decodeNat b)) [] R (afterFrame R ++ delimit N)
@@ -554,7 +561,7 @@ private theorem graphColoringDec_iff_wellFormed {y : List Bool} {n : ℕ} {E : L
       (GraphColoring.Graph (n, E, n)).colorable_of_fintype
   simp only [GraphColoring.graphColoringDec, hy, decide_eq_true_eq, and_iff_left hc]
 
--- The certificate of `exists_check` has at most `4 (n + 1)³` bits.
+-- When `K ≤ n`, the certificate of `exists_check` has at most `4 (n + 1)³` bits.
 private theorem length_encode_le {w : Certificate} {n K : ℕ} (hKn : K ≤ n)
     (hR : w.1 = List.range n) (hC : w.2.1.length = n) (hCK : ∀ x ∈ w.2.1, x < K)
     (hD : w.2.2.length = n) (hDl : ∀ l ∈ w.2.2, l.length = n ∧ ∀ u ∈ l, u < n) :
