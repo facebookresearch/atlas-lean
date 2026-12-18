@@ -1,6 +1,6 @@
 # Zero capacity of an exceptional set for scaled local averages
 
-Take $1<p<\infty$ and $f\in L^p(\mathbb R^n)$. For the open ball $B(x,r)$ of Lebesgue volume $|B(x,r)|$, set
+Let $n\ge1$ be an integer. Take $1<p<\infty$ and $f\in L^p(\mathbb R^n)$. For the open ball $B(x,r)$ of Lebesgue volume $|B(x,r)|$, set
 
 $$
 E=\left\{x\in\mathbb R^n:\limsup_{r\downarrow0}
@@ -29,16 +29,13 @@ over real $v\in W^{1,p}(\mathbb R^n)$ with $v\ge1$ Lebesgue-almost everywhere on
 - [Almost everywhere](../../../measures/measures-and-countable-additivity/measures/ae.md)
 - [Topological space](../../../../Topology/topological-spaces/topological-space.md)
 - [The space $L^p$ of a measure](../../../lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
+- [Inhomogeneous Sobolev capacity](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/sobolev-capacity/inhomogeneous-sobolev-capacity.md)
 
 ## Proof depends on
 
-- [Lebesgue differentiation theorem for doubling measures](../lebesgue-differentiation-theorem/ae-tendsto-average.md): ordinary differentiation of the integrable function $|f|^p$ first gives Lebesgue nullity.
-- [Countable subadditivity of a measure](../../../measures/measures-and-countable-additivity/measures/measure-i-union-le.md): countable subadditivity, applied to the Sobolev capacity once its outer-measure property is established, combines exceptional sets for positive thresholds.
-
-## Expansion
-
-Supply the disjoint-ball selection with fivefold dilates, the Sobolev capacity bound on small balls and its outer-measure property, and the absolute-continuity estimate for the integral used in Lemma 4.30 (pp. 110–111).
+- [Zero capacity at a fixed positive threshold for scaled averages](capacity-at-a-fixed-scaled-average-threshold.md): use the positive thresholds $1/j$ for integers $j\ge1$.
+- [Sobolev capacity is an outer measure](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/sobolev-capacity/sobolev-capacity-is-an-outer-measure.md)
 
 ## Sources
 
-- Juha Kinnunen, *Sobolev Spaces* (Aalto University, 2026), [§4.4, Lemma 4.30 and proof, pp. 110–111](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=113); [§4.1, Definition 4.1, p. 92](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=95), [Theorem 4.4, pp. 94–95](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=97) and [§4.2, Lemma 4.11, p. 99](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=102).
+- Juha Kinnunen, *Sobolev Spaces*, Aalto University, 2026 (PDF of 20 September 2026), [§4.4, Lemma 4.30 and proof, pp. 110–111](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=113); [§4.1, Definition 4.1, p. 92](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=95), [Theorem 4.4, pp. 94–95](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=97) and [§4.2, Lemma 4.11, p. 99](https://math.aalto.fi/~jkkinnun/files/sobolev_spaces.pdf#page=102).
