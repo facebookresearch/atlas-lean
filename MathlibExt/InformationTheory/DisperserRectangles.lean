@@ -21,7 +21,7 @@ import Mathlib.Tactic.Positivity
 # Dispersers, trapped rows and empty rectangles
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.2.2, Proposition 6.20, p. 182, and §5.3.3, Proposition 5.33, pp. 154–155: dispersion is
+§6.2.2, Proposition 6.20, p. 182, and §5.3, Proposition 5.33, pp. 154–155: dispersion is
 coverage by neighborhoods and expansion has a full-agreement list test. Here these give an exact
 integer rectangle threshold and an attained minimum support for finite capped laws. -/
 
@@ -49,7 +49,7 @@ def Source [Fintype X] (K : ℕ) (p : X → ℝ) : Prop :=
 alphabet, collect all endpoints reached from a given left set, without counting repetitions.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.3.3, Proposition 5.33 and proof, pp. 154–155: N(S) is the set of reached right vertices; here
+§5.3, Proposition 5.33 and proof, pp. 154–155: N(S) is the set of reached right vertices; here
 it is the union over all rows in S and all labels, ignoring multiplicity. -/
 def neighbors [Fintype D] [DecidableEq Y] (f : X → D → Y) (S : Finset X) : Finset Y :=
   (S ×ˢ univ).image fun z ↦ f z.1 z.2
@@ -163,7 +163,7 @@ theorem support_iff [Fintype X] [Fintype D] [Nonempty D] [Fintype Y] [DecidableE
 collect those left vertices for which every seed label leads into $T$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.3.3, Proposition 5.33 and proof, pp. 154–155: the proof uses the list of rows with all
+§5.3, Proposition 5.33 and proof, pp. 154–155: the proof uses the list of rows with all
 neighbors in T⊆[M]; here T ranges over the output alphabet, not seed–output pairs. -/
 def trapped [Fintype X] [Fintype D] [DecidableEq Y] (f : X → D → Y) (T : Finset Y) : Finset X :=
   univ.filter fun x ↦ ∀ d, f x d ∈ T
@@ -181,7 +181,7 @@ exactly when every right set of size *strictly less* than $B$ traps *strictly fe
 rows. This criterion tests right vertices, not pairs of seed labels and right vertices.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.3.3, Proposition 5.33, pp. 154–155: following its proof with T⊆[M], rather than the
+§5.3, Proposition 5.33, pp. 154–155: following its proof with T⊆[M], rather than the
 seed–output type in its statement, this gives the full-agreement iff with strict thresholds
 |T|<B and list size <K. -/
 theorem trapped_iff [Fintype X] [Fintype D] [DecidableEq Y] (f : X → D → Y) (K : ℕ) (B : ℝ) :
@@ -203,7 +203,7 @@ right vertices contains an edge, where $M=|Y|$. The extra one matters: exactly
 $\lfloor\varepsilon M\rfloor$ missing vertices are allowed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§5.3.3, Proposition 5.33, pp. 154–155, and §6.2.2, Proposition 6.20, p. 182: from their list and
+§5.3, Proposition 5.33, pp. 154–155, and §6.2.2, Proposition 6.20, p. 182: from their list and
 coverage conditions we derive the forbidden empty rectangle with K rows and exactly floor(εM)+1
 actual outputs. Equality at floor(εM) missing vertices is allowed. -/
 theorem rectangles [Fintype X] [Fintype D] [Nonempty D] [Fintype Y] [DecidableEq Y]
