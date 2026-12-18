@@ -37,6 +37,13 @@ example : frameAt [false] xs = [] ∧ frameLt [false] xs = true := by decide
 example : frameCountEq (encodeNat 3) xs = true ∧ frameCountEq (encodeNat 2) xs = false := by
   decide
 
+example : frameSub (encodeNat 5) xs = encodeNat 2 ∧ frameSub (encodeNat 2) xs = [] := by
+  decide
+
+-- Noncanonical payload `[false]` (value 2) minus 1 frame gives `1`; malformed framing gives `[]`.
+example : frameSub [false] (delimit []) = encodeNat 1 ∧ frameSub (encodeNat 5) [true] = [] := by
+  decide
+
 example : allF (fun _ x => !x.isEmpty) [] xs = false ∧ anyF (fun _ x => x == [true]) [] xs :=
   by decide
 
@@ -59,3 +66,6 @@ example : IsPolyTime fun s : List Bool =>
 
 example : IsPolyTime fun s : List Bool => frameAt (firstFrame s) (afterFrame s) :=
   polyFrameAt polyFirstFrame polyAfterFrame
+
+example : IsPolyTime fun s : List Bool => frameSub (firstFrame s) (afterFrame s) :=
+  polyFrameSub polyFirstFrame polyAfterFrame
