@@ -28,7 +28,7 @@ Formalize the finite-ring permutation test and the resulting count in Al-Ezeh–
 
 - [Exact first-order evaluation at a square-zero increment](https://github.com/facebookresearch/atlas-lean/blob/86a493501a39fe130054f2ceb467f8e79288ed8c/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/hasse-derivatives-and-taylor-expansion/evaluating-polynomials-at-nilpotent-increments/square-zero-increment.md)
 - [A dual number has zero scalar coefficient exactly when the infinitesimal divides it](https://github.com/facebookresearch/atlas-lean/blob/1c23c151221c626587a0d8ae3e69de270de5f3df/graph/roadmap/RingTheory/commutative-rings/nilpotent-augmentations-of-dual-numbers/the-augmentation-ideal-of-the-dual-numbers/zero-scalar-coefficient.md)
-- [Permutation polynomial over a finite field](../../../../FieldTheory/finite-fields/permutation-polynomials/is-permutation-polynomial.md)
+- [Permutation polynomial over a finite field](../../../../FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/is-permutation-polynomial.md)
 
 ## Sources
 
