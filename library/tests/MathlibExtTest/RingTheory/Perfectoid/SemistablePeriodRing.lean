@@ -29,7 +29,7 @@ example : bCris p ≤ bMax p := bCris_le_bMax p
 
 -- `t = log [ε]` and `1/t` lie in `B_cris`, and `log [p̃]` lies in `B_st`.
 example : algebraMap 𝔹⁺ 𝔹 (logTeichmuller p (untilt_epsilon p)) ∈ bCris p :=
-  bCrisPlus_le_bCris p (algebraMap_mem_bCrisPlus p (logTeichmuller_mem_aCris p _))
+  bCrisPlus_le_bCris p (Algebra.subset_adjoin ⟨_, logTeichmuller_mem_aCris p _, rfl⟩)
 
 example : (algebraMap 𝔹⁺ 𝔹 (logTeichmuller p (untilt_epsilon p)))⁻¹ ∈ bCris p :=
   inv_logTeichmuller_epsilon_mem_bCris p
@@ -49,7 +49,7 @@ example (σ : Gal(PadicAlgCl p/ℚ_[p])) :
     galoisBDeRham p σ (algebraMap 𝔹⁺ 𝔹 (logPTilde p)) - algebraMap 𝔹⁺ 𝔹 (logPTilde p) ∈
       bCris p := by
   rw [galoisBDeRham_algebraMap_logPTilde, add_sub_cancel_left]
-  exact bCrisPlus_le_bCris p (algebraMap_mem_bCrisPlus p (logTeichmuller_mem_aCris p _))
+  exact bCrisPlus_le_bCris p (Algebra.subset_adjoin ⟨_, logTeichmuller_mem_aCris p _, rfl⟩)
 
 -- `B_cris` and `B_st` do not depend on the choice of generators: for instance they are the
 -- same for a unit multiple of `ξ` and for `ε` itself.
