@@ -322,7 +322,10 @@ public theorem flatten_node_append_cons {median : α} :
           rw [flatten_node_cons, flatten_node_cons, ih hlen']
           simp [List.append_assoc]
 
-private theorem pairwise_flatten_of_mem [LT α] {child : BTree α} :
+/-- **Children of a sorted node are sorted.** If the in-order key list `flatten` of a node
+`node keys children` is strictly increasing, then so is the in-order key list of each of its
+children. -/
+public theorem pairwise_flatten_of_mem [LT α] {child : BTree α} :
     ∀ {keys : List α} {children : List (BTree α)},
       child ∈ children →
       (flatten (node keys children : BTree α)).Pairwise (· < ·) →
