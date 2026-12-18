@@ -295,7 +295,7 @@ theorem exists_mul_modEq_one {k a : ℕ} (ha : Odd a) : ∃ a', a * a' ≡ 1 [MO
     exact Nat.Coprime.pow_right _ (Nat.coprime_two_right.2 ha)
   obtain ⟨x, y, hxy⟩ := Nat.isCoprime_iff_coprime.2 hcop
   have hx := (MathlibExt.NumberTheory.ModInverseSwitchingWanted.bezout_coeffs_are_inverses a
-    (4 ^ k) ha.pos (by positivity) hcop x y hxy).1
+    (4 ^ k) x y hxy).1
   refine ⟨(x % ((4 ^ k : ℕ) : ℤ)).toNat, ?_⟩
   rw [← Int.natCast_modEq_iff]
   push_cast
