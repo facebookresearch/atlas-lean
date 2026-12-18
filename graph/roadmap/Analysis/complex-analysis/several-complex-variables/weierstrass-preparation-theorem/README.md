@@ -1,5 +1,6 @@
 # Weierstrass preparation theorem
 
+- [Contour moments and holomorphic motion of slice zeros](slice-zeros-and-contour-moments/README.md)
 - [Tail Proj](tail-proj.md)
 - [Taylor Coeff comp tail Proj](taylor-coeff-comp-tail-proj.md)
 - [Taylor Series eval zero](taylor-series-eval-zero.md)
