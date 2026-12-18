@@ -86,37 +86,30 @@ private theorem termOk_eq_true (n : ℕ) (t : List ℕ) :
   | [a, b] => simp [termOk]
   | a :: b :: c :: t => simp [termOk]
 
--- The product of the indicators of `j ∈ T` over the variables `j` of a term.
-private theorem prod_ite_mem_eq (T t : List ℕ) :
-    (t.map fun j => if j ∈ T then (1 : ZMod 2) else 0).prod = if termIsOne T t then 1 else 0 := by
-  induction t with
-  | nil => simp [termIsOne]
-  | cons j t ih =>
-    rw [List.map_cons, List.prod_cons, ih]
-    by_cases hj : j ∈ T <;> by_cases ht : termIsOne T t = true <;>
-      simp_all [termIsOne]
-
 /-- **The value of a polynomial.** Under an assignment `u` that gives each variable `j` of `P`,
-which is below `n`, the value `1` when `j ∈ T` and `0` otherwise, `P` takes the value in `GF[2]`
-of the number of its terms whose variables all lie in `T`. -/
+which is below `n`, the value `1` when `j ∈ T` and `0` otherwise, a polynomial `P` whose terms
+repeat no variable takes the value in `GF[2]` of the number of its terms whose variables all lie
+in `T`. -/
 private theorem eval_poly {n : ℕ} {u : Fin n → ZMod 2} {T : List ℕ} {P : List (List ℕ)}
-    (hu : ∀ t ∈ P, ∀ j ∈ t, ∃ h : j < n, u ⟨j, h⟩ = if j ∈ T then 1 else 0) :
+    (hu : ∀ t ∈ P, t.Nodup ∧ ∀ j ∈ t, ∃ h : j < n, u ⟨j, h⟩ = if j ∈ T then 1 else 0) :
     MvPolynomial.eval u (poly n P) = (P.map fun t => if termIsOne T t then 1 else 0).sum := by
   simp only [poly, map_list_sum, List.map_map]
   congr 1
   refine List.map_congr_left fun t ht => ?_
+  obtain ⟨hnd, hval⟩ := hu t ht
   simp only [Function.comp_apply, term, map_list_prod, List.map_map]
-  rw [← prod_ite_mem_eq]
-  congr 1
-  refine List.map_congr_left fun j hj => ?_
-  obtain ⟨h, hj'⟩ := hu t ht j hj
-  simp [var, h, hj']
+  rw [List.map_congr_left (g := fun j => if j ∈ T then (1 : ZMod 2) else 0) fun j hj => ?_,
+    ← List.prod_toFinset _ hnd, Finset.prod_boole]
+  · simp [termIsOne]
+  · obtain ⟨h, hj'⟩ := hval j hj
+    simp [var, h, hj']
 
-/-! ### The parity of a bit list
+/-! ### Generic glue
 
-These helpers are generic glue rather than facts about this problem: sibling proofs of membership
-in NP carry the same kind of glue. They stay private, so that one shared lemma can later replace
-them. -/
+Facts about bit lists and raw bit strings that are not specific to this problem: the parity of a
+bit list, read on its raw encoding by a finite-state scan, and two length bounds. Sibling proofs
+of membership in NP carry the same kind of glue; it stays private here, so that one shared lemma
+can later replace each copy. -/
 
 /-- The number of ones of a bit list, read in `GF[2]`, is its parity: the exclusive or of its
 bits. -/
@@ -175,11 +168,29 @@ private theorem polyParityRaw : IsPolyTime parityRaw :=
   polyHead ((Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _).comp
     (Cslib.Complexity.PolynomialEncoding.StreamScan.polyScan _ _ _))
 
+-- A binary payload, canonical or not, decodes to a number with at most one bit more.
+private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+  rw [← BinaryNatEncoding.length_encodeNat,
+    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
+  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
+
+-- The canonical encoding of a list of bit lists spends `6 k + 1` bits on a list of `k` bits.
+private theorem length_bitEncode_bitLists (B : List (List Bool)) :
+    (bitEncode B).length = (B.map fun bs => 6 * bs.length + 1).sum := by
+  induction B with
+  | nil => rfl
+  | cons bs B ih =>
+    change (delimit (bitEncode bs) ++ bitEncode B).length = _
+    simp only [List.length_append, length_delimit, length_bitEncode_bits, ih, List.map_cons,
+      List.sum_cons]
+    omega
+
+/-! ### Soundness and completeness of the check -/
+
 /-- **Soundness.** A passing certificate gives a well-formed instance whose polynomials have a
 common zero. -/
 private theorem check_sound {i : AlgebraicEquationsOverGF2Instance} {c : Certificate}
     (h : check i c = true) : WellFormed i ∧ AlgebraicEquationsOverGF2Feasible i := by
-  classical
   obtain ⟨n, Ps⟩ := i
   obtain ⟨T, B⟩ := c
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
@@ -200,7 +211,9 @@ private theorem check_sound {i : AlgebraicEquationsOverGF2Instance} {c : Certifi
     rw [← List.forall₂_map_left_iff (f := termIsOne T), List.forall₂_eq_eq_eq] at h₂
     exact h₂
   dsimp only
-  rw [eval_poly (T := T) fun t ht j hj => ⟨(hwf _ (List.of_mem_zip hmem).1 t ht).2.2 j hj, rfl⟩]
+  rw [eval_poly (T := T) fun t ht =>
+    ⟨(hwf _ (List.of_mem_zip hmem).1 t ht).2.1,
+      fun j hj => ⟨(hwf _ (List.of_mem_zip hmem).1 t ht).2.2 j hj, rfl⟩⟩]
   have h₃ := sum_ite_eq_foldl_xor bs
   rw [← hbs, List.map_map, hbs, hpar] at h₃
   simpa [Function.comp_def] using h₃
@@ -239,7 +252,7 @@ private theorem check_complete {i : AlgebraicEquationsOverGF2Instance} (hw : Wel
     obtain ⟨t, -, rfl⟩ := List.mem_map.mp hq
     rfl
   · have hval : (P.map fun t => if termIsOne T t then (1 : ZMod 2) else 0).sum = 0 := by
-      rw [← eval_poly (u := u) fun t ht j hj => ?_]
+      rw [← eval_poly (u := u) fun t ht => ⟨(hnd P hP t ht).1, fun j hj => ?_⟩]
       · exact hu P hP
       have hjn := (hnd P hP t ht).2 j hj
       refine ⟨hjn, ?_⟩
@@ -406,21 +419,6 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
-  exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
-
-private theorem length_bitEncode_bitLists (B : List (List Bool)) :
-    (bitEncode B).length = (B.map fun bs => 6 * bs.length + 1).sum := by
-  induction B with
-  | nil => rfl
-  | cons bs B ih =>
-    change (delimit (bitEncode bs) ++ bitEncode B).length = _
-    simp only [List.length_append, length_delimit, length_bitEncode_bits, ih, List.map_cons,
-      List.sum_cons]
-    omega
-
 /-- **The certificate is short.** The certificate of an assignment for a well-formed instance is
 at most `11 (|x| + 1)²` bits long on an encoding `x`. -/
 private theorem length_certificateOf_le_of_decode {x : List Bool}
@@ -481,7 +479,6 @@ private theorem length_certificateOf_le_of_decode {x : List Bool}
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem quadraticEquationsOverGF2_mem_NP :
     quadraticEquationsOverGF2Dec ∈ Cslib.Complexity.NP := by
-  classical
   refine ⟨Polynomial.C 11 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
   cases hx : bitDecode (α := AlgebraicEquationsOverGF2Instance) x with
   | none =>
