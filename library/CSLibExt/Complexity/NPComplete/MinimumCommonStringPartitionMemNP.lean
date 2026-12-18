@@ -32,15 +32,22 @@ to the block of `P` at its index. Then `τ` is a permutation of the indices of `
 permutation of `P`, and the concatenations `A` and `B` are permutations of each other.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance with a
-  common partition of at most `K` blocks, and a common partition without empty blocks passes,
-  with the index list of a bijection between the positions of its blocks. Its encoding has at
-  most `10 (|x| + 1)²` bits on an encoding `x` (`length_certificateOf_le`).
+  common partition of at most `K` blocks, and a common partition of at most `K` blocks passes,
+  with the index list of a bijection between the positions of its blocks. For a common partition
+  without empty blocks, the certificate is at most `10 (|x| + 1)²` bits long on an encoding `x`
+  (`length_certificateOf_le`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop`, the frame-multiplicity check
   `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on the indices made canonical
   first, and the removal of one level of frames (`polyVerify`); `checkRaw_eq` relates it to
   `check`.
 * `minimumCommonStringPartition_mem_NP`: MINIMUM COMMON STRING PARTITION belongs to NP.
+
+`natStep`, `natFinish`, `scan_nat_aux`, `scan_nat` and `unframeBits_frames` are copied from the
+private helpers of the same names in `CSLibExt.Complexity.NPComplete.KAnonymityMemNP`, and
+`verify`, `decodeNat_eq_of_decode`, `verify_of_decode_none_left` and
+`verify_of_decode_none_right` from those in
+`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 -/
 
 @[expose] public section
@@ -72,6 +79,8 @@ private theorem zip_getElem_mem {X Y : Type} {l₁ : List X} {l₂ : List Y} {k 
   have h := List.getElem_mem hk
   rwa [List.getElem_zip] at h
 
+-- The public `Cslib.Complexity.Karp.EmitClique.map_getD_range`, restated here: its module, the
+-- emitter machine of the reduction from SAT to CLIQUE, would add 27 modules to the imports.
 private theorem map_getD_range {X : Type} (l : List X) (d : X) :
     (List.range l.length).map (fun t => l.getD t d) = l := by
   apply List.ext_getElem (by simp)
@@ -117,8 +126,8 @@ private theorem check_sound {i : MinimumCommonStringPartitionInstance} {c : Cert
   rw [← hA, ← hB]
   exact hQP.flatten.symm
 
-/-- The certificate of a common partition `⟨P, Q⟩`: the index list of a bijection between the
-positions of the blocks of `Q` and of `P` that keeps each block. -/
+/-- The certificate of a common partition `⟨P, Q⟩`: its blocks `P` and `Q`, and the index list of
+a bijection between the positions of the blocks of `Q` and of `P` that keeps each block. -/
 private def certificateOf (P Q : List (List ℕ)) (h : Q.Perm P) : Certificate :=
   (P, Q, List.ofFn fun k : Fin Q.length => (h.idxBij k : ℕ))
 
@@ -403,10 +412,6 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
-private theorem bitEncode_list_eq {α : Type} [BitstringEncoding α] (l : List α) :
-    bitEncode l = ((l.map bitEncode).map delimit).flatten :=
-  rfl
-
 -- The encoding of a list of lists of natural numbers frames the encodings of its lists, which
 -- together encode their concatenation.
 private theorem length_bitEncode_blocks (L : List (List ℕ)) :
@@ -414,10 +419,9 @@ private theorem length_bitEncode_blocks (L : List (List ℕ)) :
   induction L with
   | nil => rfl
   | cons l L ih =>
-    have h₁ : bitEncode (l :: L) = delimit (bitEncode l) ++ bitEncode L := rfl
     have h₂ : bitEncode (l ++ L.flatten) = bitEncode l ++ bitEncode L.flatten := by
-      simp only [bitEncode_list_eq, List.map_append, List.flatten_append]
-    rw [h₁, List.flatten_cons, h₂]
+      simp only [Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap, List.flatMap_append]
+    rw [Cslib.Complexity.DenseSAT.Converter.bitEncode_cons, List.flatten_cons, h₂]
     simp only [List.length_append, length_delimit, ih, List.length_cons]
     ring
 
