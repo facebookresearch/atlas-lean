@@ -145,15 +145,15 @@ theorem central_deriv_equal {F D ka t : ℝ} :
       F * ka * depotAmount D ka t - ka * centralAmountEqual F D ka t :=
   central_hasDerivAt_equal.deriv
 
-/-- **Distinct-rate nonnegativity.** For `F ≥ 0`, `D ≥ 0`, `ka > 0`, `k ≥ 0` with `ka ≠ k`, and
+/-- **Distinct-rate nonnegativity.** For `F ≥ 0`, `D ≥ 0`, `ka > 0`, `k` with `ka ≠ k`, and
 `t ≥ 0`, the central amount is nonnegative. -/
 theorem central_nonneg {F D ka k t : ℝ} (hF : 0 ≤ F) (hD : 0 ≤ D)
-    (hka : 0 < ka) (hk : 0 ≤ k) (ht : 0 ≤ t) (h : ka ≠ k) :
+    (hka : 0 < ka) (ht : 0 ≤ t) (h : ka ≠ k) :
     0 ≤ centralAmount F D ka k t := by
   have hC : 0 ≤ F * D * ka := mul_nonneg (mul_nonneg hF hD) hka.le
   show 0 ≤ F * D * ka * (Real.exp (-k * t) - Real.exp (-ka * t)) / (ka - k)
   exact MathlibExt.Biology.Biophysics.CompartmentKinetics.DecayExpansion.decay_expansion_nonneg
-    hC hka.le hk ht h
+    hC ht h
 
 /-- **Equal-rate nonnegativity.** For `F ≥ 0`, `D ≥ 0`, `ka ≥ 0` and `t ≥ 0`, the equal-rate central
 amount is nonnegative. -/
@@ -163,7 +163,7 @@ theorem centralEqual_nonneg {F D ka t : ℝ} (hF : 0 ≤ F) (hD : 0 ≤ D)
   have hC : 0 ≤ F * D * ka := mul_nonneg (mul_nonneg hF hD) hka
   show 0 ≤ F * D * ka * t * Real.exp (-ka * t)
   exact MathlibExt.Biology.Biophysics.CompartmentKinetics.DecayExpansion.decay_equal_rate_nonneg
-    hC hka ht
+    hC ht
 
 /-- The depot amount as the canonical bolus amount. -/
 lemma depotAmount_eq_amount (D ka t : ℝ) :

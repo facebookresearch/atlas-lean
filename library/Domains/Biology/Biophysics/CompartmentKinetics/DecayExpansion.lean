@@ -14,9 +14,9 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 /-!
 # Two-exponential decay expansion
 
-Difference-of-exponentials components at distinct nonnegative
-rates, and the equal-rate limit form `A t exp (-ka t)`, are
-nonnegative on `t >= 0` for nonnegative amplitude: the slower
+Difference-of-exponentials components at distinct real rates, and the
+equal-rate limit form `A t exp (-ka t)` for any real rate `ka`, are
+nonnegative on `t >= 0` for nonnegative amplitude `A >= 0`: the slower
 exponential dominates.
 -/
 
@@ -26,14 +26,13 @@ open Real
 
 namespace MathlibExt.Biology.Biophysics.CompartmentKinetics.DecayExpansion
 
-set_option linter.unusedVariables false in
 /-- **Eigen-decay expansion at distinct rates.** At distinct rates
 `ka ≠ ke`, any solution component of the form
 `A (exp (-ke * t) - exp (-ka * t)) / (ka - ke)` is nonnegative on
-`t ≥ 0` whenever `A ≥ 0` and `ka, ke ≥ 0`: the slower exponential
-dominates the faster one. -/
+`t ≥ 0` whenever `A ≥ 0`: the slower exponential dominates the faster
+one. -/
 lemma decay_expansion_nonneg {A ka ke t : ℝ} (hA : 0 ≤ A)
-    (hka : 0 ≤ ka) (hke : 0 ≤ ke) (ht : 0 ≤ t) (hne : ka ≠ ke) :
+    (ht : 0 ≤ t) (hne : ka ≠ ke) :
     0 ≤ A * (Real.exp (-ke * t) - Real.exp (-ka * t)) / (ka - ke) := by
   rcases lt_or_gt_of_ne hne with h | h
   · have hkt : ka * t ≤ ke * t := mul_le_mul_of_nonneg_right (le_of_lt h) ht
@@ -59,10 +58,10 @@ lemma decay_expansion_nonneg {A ka ke t : ℝ} (hA : 0 ≤ A)
     have hden : 0 ≤ ka - ke := sub_nonneg.mpr (le_of_lt h)
     exact div_nonneg hAnum hden
 
-/-- **Equal-rate limit form.** For `A ≥ 0` and `ka ≥ 0`, at equal rates the component is
+/-- **Equal-rate limit form.** For `A ≥ 0`, at equal rates the component is
 `A * t * exp (-ka * t) ≥ 0` on `t ≥ 0`. -/
 lemma decay_equal_rate_nonneg {A ka t : ℝ} (hA : 0 ≤ A)
-    (hka : 0 ≤ ka) (ht : 0 ≤ t) :
+    (ht : 0 ≤ t) :
     0 ≤ A * t * Real.exp (-ka * t) := by
   exact mul_nonneg (mul_nonneg hA ht) (Real.exp_nonneg _)
 
