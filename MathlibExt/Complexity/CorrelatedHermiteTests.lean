@@ -111,8 +111,9 @@ The same expectation results when the noise is applied to the other test instead
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Proposition 11.31, p. 338, with the normalized polynomials of Definition
-11.29. The independent innovation and iterated-integral representation of the joint expectation
-are used here. -/
+11.29, for the two pairings. The pointwise identity, that averaging $h_k(y)$ at a fixed $x$ gives
+$r^kh_k(x)$, is derived here. The independent innovation and iterated-integral representation
+of the joint expectation are used here. -/
 theorem correlated_hermite_tests (r : Set.Icc (-1 : ℝ) 1) (j k : ℕ) :
     let h := fun (i : ℕ) (x : ℝ) => (aeval x (hermite i)) / sqrt (i.factorial : ℝ)
     let U := fun (f : ℝ → ℝ) (x : ℝ) => ∫ z, f (r*x+sqrt (1-(r:ℝ)^2)*z) ∂gaussianReal 0 1
