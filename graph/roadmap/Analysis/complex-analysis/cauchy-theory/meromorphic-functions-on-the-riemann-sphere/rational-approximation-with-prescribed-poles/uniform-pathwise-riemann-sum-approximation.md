@@ -15,14 +15,14 @@ $$\left|\int_\gamma\frac{f(\zeta)}{\zeta-z}\,d\zeta-S(z)\right|\le\varepsilon\qu
 
 ## Proof depends on
 
-None.
+- [Integral of a derivative on an ordered interval](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
 ## Expansion
 
 Write $F(z,t)=\frac{f(\gamma(t))}{\gamma(t)-z}$ for $z\in K$ and $t\in[0,1]$.
 
 - Prove that there is $\delta>0$ with $|F(z,t)\gamma'(t)-F(z,\tau)\gamma'(t)|<\varepsilon$ for all $z\in K$ and all $t,\tau\in[0,1]$ with $|t-\tau|<\delta$ (Lebl, 2026, §9.2, proof of Lemma 9.2.1, p. 210).
-- Prove that if $t_j-t_{j-1}<\delta$, then $\left|\int_{t_{j-1}}^{t_j}F(z,t)\gamma'(t)\,dt-F(z,t_j)\bigl(\gamma(t_j)-\gamma(t_{j-1})\bigr)\right|\le\varepsilon(t_j-t_{j-1})$ for every $z\in K$ (Lebl, 2026, §9.2, proof of Lemma 9.2.1, p. 210).
+- Prove that if $t_j-t_{j-1}<\delta$, then $\left|\int_{t_{j-1}}^{t_j}F(z,t)\gamma'(t)\,dt-F(z,t_j)\bigl(\gamma(t_j)-\gamma(t_{j-1})\bigr)\right|\le\varepsilon(t_j-t_{j-1})$ for every $z\in K$, writing $\gamma(t_j)-\gamma(t_{j-1})=\int_{t_{j-1}}^{t_j}\gamma'(t)\,dt$ by the [integral of a derivative](../../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md) on each $C^1$ piece of $\gamma$ in $[t_{j-1},t_j]$ (Lebl, 2026, §9.2, proof of Lemma 9.2.1, p. 210).
 
 ## Sources
 

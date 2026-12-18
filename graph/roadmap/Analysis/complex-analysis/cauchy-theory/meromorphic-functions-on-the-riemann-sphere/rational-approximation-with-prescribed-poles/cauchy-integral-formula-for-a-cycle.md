@@ -27,6 +27,7 @@ Write $g(\zeta,z)=\frac{f(\zeta)-f(z)}{\zeta-z}$ for $\zeta\ne z$ and $g(z,z)=f'
 - Prove that if $z\in U\setminus\Gamma$ and $n(\Gamma;z)=0$, then $\int_\Gamma g(\zeta,z)\,d\zeta=\int_\Gamma\frac{f(\zeta)}{\zeta-z}\,d\zeta$ (Lebl, 2026, §4.2, proof of Theorem 4.2.2, p. 97).
 - Prove that the set of $z\in\mathbb C\setminus\Gamma$ with $n(\Gamma;z)=0$ is open and contains the unbounded component of $\mathbb C\setminus\Gamma$ (Lebl, 2026, §4.2, proof of Theorem 4.2.2, p. 97, with Proposition 4.1.3).
 - Prove that if $|f|\le M$ on the paths of $\Gamma$ and $\ell$ is the total length of $\Gamma$, then $\left|\int_\Gamma\frac{f(\zeta)}{\zeta-z}\,d\zeta\right|\le\frac{M\ell}{d(z,\Gamma)}$ for every $z\notin\Gamma$ (Lebl, 2026, §4.2, proof of Theorem 4.2.2, p. 97).
+- Prove that an entire function $h$ with $h(z)\to0$ as $|z|\to\infty$ is identically zero (Lebl, 2026, §4.2, proof of Theorem 4.2.2, pp. 97–98, with Theorem 3.3.10).
 
 ## Sources
 
