@@ -139,18 +139,11 @@ lemma ceil_eq_add_relRoundingError_mul (j : Fin n) (h : a j ≠ 0) :
   rw [relRoundingError, div_mul_cancel₀ _ h]
   ring
 
-lemma relRoundingError_nonneg (j : Fin n) (h : 0 < a j) : 0 ≤ relRoundingError b a j :=
-  div_nonneg (sub_nonneg.2 (Int.le_ceil _)) h.le
-
 lemma relRoundingError_lt_one_div (j : Fin n) (h : 0 < a j) : relRoundingError b a j < 1 / a j :=
   div_lt_div_of_pos_right (by linarith [Int.ceil_lt_add_one (b * a j)]) h
 
-lemma relRoundingError_le_maxRelRoundingError (j : Fin n) :
-    relRoundingError b a j ≤ maxRelRoundingError b a :=
-  le_ciSup (Finite.bddAbove_range _) j
-
 lemma maxRelRoundingError_nonneg (ha : ∀ j, 0 < a j) : 0 ≤ maxRelRoundingError b a :=
-  Real.iSup_nonneg fun j => relRoundingError_nonneg j (ha j)
+  Real.iSup_nonneg fun j => div_nonneg (sub_nonneg.2 (Int.le_ceil _)) (ha j).le
 
 lemma exists_relRoundingError_eq_maxRelRoundingError (hn : 0 < n) :
     ∃ j, relRoundingError b a j = maxRelRoundingError b a :=
@@ -172,8 +165,9 @@ lemma sum_ceil_le_mul_sum (ha : ∀ j, 0 < a j) (c : Fin n → ℕ) :
   refine sum_le_sum fun j _ => ?_
   rw [ceil_eq_add_relRoundingError_mul j (ha j).ne', ← mul_assoc]
   refine mul_le_mul_of_nonneg_right ?_ (Nat.cast_nonneg _)
-  have := mul_le_mul_of_nonneg_right
-    (relRoundingError_le_maxRelRoundingError (b := b) (a := a) j) (ha j).le
+  have : relRoundingError b a j * a j ≤ maxRelRoundingError b a * a j :=
+    mul_le_mul_of_nonneg_right
+      (le_ciSup (f := relRoundingError b a) (Finite.bddAbove_range _) j) (ha j).le
   rw [add_mul]
   linarith
 
@@ -252,7 +246,7 @@ lemma relRoundingError_chnopsMass :
 
 lemma maxRelRoundingError_chnopsMass :
     maxRelRoundingError (10 ^ 5) chnopsMass = relRoundingError (10 ^ 5) chnopsMass 0 := by
-  refine le_antisymm (ciSup_le fun j => ?_) (relRoundingError_le_maxRelRoundingError 0)
+  refine le_antisymm (ciSup_le fun j => ?_) (le_ciSup (Finite.bddAbove_range _) (0 : Fin 6))
   rw [relRoundingError_chnopsMass]
   fin_cases j <;> norm_num
 
@@ -326,7 +320,8 @@ theorem roundingCorrectedDecomposition_spec {a : Fin n → ℝ} (ha : ∀ j, 0 <
           #(Icc ⌈(10 ^ 5 : ℝ) * l'⌉ ⌈(10 ^ 5 : ℝ) * 1000⌉) = 492) := by
   have hΔ0 : 0 ≤ maxRelRoundingError b a := maxRelRoundingError_nonneg ha
   have ha' : ∀ j, 0 < ⌈b * a j⌉ := fun j => Int.ceil_pos.2 (mul_pos hb (ha j))
-  refine ⟨fun j => ⟨ha' j, relRoundingError_nonneg j (ha j), relRoundingError_lt_one_div j (ha j)⟩,
+  refine ⟨fun j => ⟨ha' j, div_nonneg (sub_nonneg.2 (Int.le_ceil _)) (ha j).le,
+      relRoundingError_lt_one_div j (ha j)⟩,
     fun c hc => ⟨ceil_mul_le_sum_ceil hb.le hc, sum_ceil_le_floor ha hb.le hc⟩,
     fun m c => mem_intDecompositions ha', fun c => ?_, fun hn => ?_, ?_, ?_, ?_⟩
   · -- Enumerating and filtering returns exactly the decompositions.
