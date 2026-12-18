@@ -2,9 +2,9 @@
 
 This node covers the Falkner–Skan boundary-value problem
 
-$$f''' + ff'' + \beta\big(1 - f'^2\big) = 0 \quad \text{on } [0, \infty), \qquad f(0) = f'(0) = 0, \qquad \lim_{\eta \to \infty} f'(\eta) = 1,$$
+$$f''' + ff'' + \beta\big(1 - f'^2\big) = 0 \quad (\eta > 0), \qquad f(0) = f'(0) = 0, \qquad \lim_{\eta \to \infty} f'(\eta) = 1,$$
 
-for $-\frac12 < \beta < 0$. Its targets are a critical value of $\beta$ for this family, the attached solutions above it and the solutions with reversed flow next to the wall, each stated for a class of solutions that the expansion fixes, since the answers depend on that class. Positive $\beta$, and Brighi and Hoernel's statement that no convex solution exists for $\beta \le -\frac12$, are on [Existence and uniqueness of the convex Falkner–Skan solution for a favourable pressure gradient](convex-falkner-skan-solution-for-a-favourable-pressure-gradient.md).
+for $-\frac12 < \beta < 0$, with the equation imposed for $\eta > 0$ and the wall data separately, as Wang and Gao do (p. 539). An expansion that asks for $f \in C^3([0, \infty))$, as the convex page does, states that convention; the equation then also holds at $\eta = 0$ by continuity. Its targets are a critical value of $\beta$ for this family, the attached solutions above it and the solutions with reversed flow next to the wall, each stated for a class of solutions that the expansion fixes, since the answers depend on that class. Positive $\beta$, and Brighi and Hoernel's statement that no convex solution exists for $\beta \le -\frac12$, are on [Existence and uniqueness of the convex Falkner–Skan solution for a favourable pressure gradient](convex-falkner-skan-solution-for-a-favourable-pressure-gradient.md).
 
 ## Context
 
