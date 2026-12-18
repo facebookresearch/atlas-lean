@@ -1,6 +1,6 @@
 # The zero set of a component factor is the closure of its sheets
 
-In a product polydisc $B\times D\subset\mathbb C^{n-1}\times\mathbb C$, consider a pure codimension-one analytic set $X$ in the Weierstrass coordinates of the local equation theorem. Let $E=\{b\in B:\Delta(b)=0\}$ be the discriminant set, where $\Delta$ is holomorphic and not identically zero. Choose a connected component $C$ of $X\cap((B\setminus E)\times D)$. Over $B\setminus E$, form the monic polynomial in $w$ whose roots are the distinct values of $w$ on the sheets of $C$ over $b$, each taken once. Let $F(b,w)$ be this polynomial with its coefficients extended holomorphically to $B$.
+Let $X$ be a pure codimension-one analytic subset of a polydisc $B\times D\subset\mathbb C^{n-1}\times\mathbb C$ centred at the origin (of dimension $n-1$ at each of its points). Let $P(b,w)$ be a Weierstrass polynomial in $w$ with coefficients holomorphic on $B$ that vanishes on $X$, such that for every $b\in B$ all zeros of $P(b,\cdot)$ lie in $D$. Assume the discriminant $\Delta$ of $P$ in $w$, a holomorphic function on $B$, is not identically zero, and let $E=\{b\in B:\Delta(b)=0\}$ be the discriminant set of $P$. Choose a connected component $C$ of $X\cap((B\setminus E)\times D)$. Over $B\setminus E$, form the monic polynomial in $w$ whose roots are the distinct values of $w$ on the sheets of $C$ over $b$, each taken once. Let $F(b,w)$ be this polynomial with its coefficients extended holomorphically to $B$.
 
 Then
 
@@ -10,6 +10,7 @@ The closure is taken only inside $B\times D$. Roots may coincide in a fiber over
 
 ## Depends on
 
+- [Is Weierstrass Polynomial](../several-complex-variables/weierstrass-preparation-theorem/is-weierstrass-polynomial.md): the polynomial $P$ that fixes $E$ and $D$ is monic in $w$ with lower coefficients vanishing at the base origin.
 - [Zero Set](../several-complex-variables/analytic-nullstellensatz/zero-set.md): the analytic set is locally the common zero set of holomorphic equations; here a representative in the product neighborhood is fixed.
 - [Connected space](../../../Topology/general-topology/connectedness/connected-space.md): a component is a maximal connected subset in the subspace topology.
 - [Polynomials in one variable over a semiring](../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): the polynomial in the fiber variable is a product of linear factors; its coefficients, not a choice of ordering of the sheets, extend over the exceptional set.
