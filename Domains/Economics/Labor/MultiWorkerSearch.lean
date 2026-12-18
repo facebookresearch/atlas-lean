@@ -59,12 +59,15 @@ The value equations, the bargaining condition and optimal vacancy posting are re
 employment level $n > 0$ and productivity $z > 0$, and the firm's value is right-continuous at
 $n = 0$, so that $J(0, t; z)$ in the free-entry condition is the value of an entrant. The
 conditions on the density are required for $F$-almost every productivity, the productivities
-that entrants draw, and the equation for the density for almost every $n > 0$, as the source
-restricts attention to firm size distributions that are twice continuously differentiable in
-$n$ off a null set (§3.1, p. 591). The source writes the entry of new firms as a term
-$e(t) f(z) j(n)$ in (13), with $j$ the indicator of $n = 0$; here $g$ is a density against
-$dn\, dF(z)$, as in (9), (14) and (15), and entry is the limit $e(t)$ of the flow of firms across
-size $n$ as $n \to 0^+$.
+that entrants draw. Its evolution is the balance of firms between any two sizes
+$0 < n_1 \le n_2$, the integral form of (13) that its derivation in footnote 9 (p. 592) rests on:
+the measure of firms with sizes in $[n_1, n_2]$ changes by the flow of firms across $n_1$, less
+the flow across $n_2$, less the firms destroyed. Unlike the equation (13) at almost every size,
+this lets no firms appear or vanish at interior sizes, and unlike the equation at every size, it
+allows a flow that is not differentiable at some sizes.
+The source writes the entry of new firms as a term $e(t) f(z) j(n)$ in (13), with $j$ the
+indicator of $n = 0$; here $g$ is a density against $dn\, dF(z)$, as in (9), (14) and (15), and
+entry is the limit $e(t)$ of the flow of firms across size $n$ as $n \to 0^+$.
 
 The integrals of the equilibrium conditions are required to exist, and a dynamic equilibrium has
 $u(t) > 0$ and $\bar v(t) > 0$, where $\theta(t) = \bar v(t)/u(t)$ and
@@ -104,7 +107,8 @@ Source: introduced here, for the model of [D. Acemoglu and W. B. Hawkins, *Searc
 multi-worker firms* (§2, pp. 587–589)][acemoglu2014multiworker], in which risk-neutral workers,
 of total measure one, and many risk-neutral firms discount at rate $r \ge 0$ in continuous time,
 entrants draw a productivity $z > 0$ from $F$ that they keep for life, start with no workers and
-meet unemployed workers through vacancies, and the primitives satisfy (1) and (3). -/
+meet unemployed workers through vacancies, and the primitives satisfy the conditions
+`Economy.Assumptions` records, (1) and (3) among them. -/
 structure Economy where
   /-- The discount rate $r$. -/
   r : ℝ
@@ -193,7 +197,8 @@ standing assumptions when:
 Source: introduced here, for the assumptions of [D. Acemoglu and W. B. Hawkins, *Search with
 multi-worker firms* (§2, pp. 587–589, (1) and (3))][acemoglu2014multiworker], where entrants draw
 productivities $z > 0$ from $F$ and $M$ has constant returns to scale and decreasing returns to
-scale in each argument. -/
+scale in each argument; the condition $0 < \varphi < 1$ on the bargaining weight is added here,
+as the source states (2) for a weight $\varphi$ without a range. -/
 structure Assumptions : Prop where
   r_nonneg : 0 ≤ E.r
   isProbabilityMeasure_F : IsProbabilityMeasure E.F
@@ -365,20 +370,20 @@ time $t \ge 0$:
 2. the unemployed worker's value equation holds, as `UnemployedValueEquation` states;
 3. free entry: $z \mapsto J(0, t; z)$ is $F$-integrable, $\int J(0, t; z)\, dF(z) \le k$, and
    equality holds whenever $e(t) > 0$;
-4. $e(t) \ge 0$, and for $F$-almost every $z$: for almost every $n > 0$, $g(n, t; z) \ge 0$, the
-   functions $\tau \mapsto g(n, \tau; z)$ and $m \mapsto \Phi(m, t; z)$ are differentiable at $t$
-   and $n$, with derivatives $g_t(n, t; z)$ and $\Phi_n(n, t; z)$, where
-   $\Phi(m, t; z) = (q(\theta(t))\, v(m, t; z) - s m)\, g(m, t; z)$, and
-
-   $$g_t(n, t; z) = -\Phi_n(n, t; z) - \delta\, g(n, t; z),$$
-
-   and entry is at $n = 0$ at rate $e(t)$: $\Phi(n, t; z) \to e(t)$ as $n \to 0^+$;
+4. $e(t) \ge 0$, and for $F$-almost every $z$, with
+   $\Phi(n, t; z) = (q(\theta(t))\, v(n, t; z) - s n)\, g(n, t; z)$ the flow of firms across size
+   $n$: $g(n, t; z) \ge 0$ for every $n > 0$; for all $0 < n_1 \le n_2$, the function
+   $n \mapsto g(n, \tau; z)$ is integrable on $[n_1, n_2]$ for every $\tau$ near $t$, and
+   $\tau \mapsto \int_{[n_1, n_2]} g(n, \tau; z)\, dn$ has derivative
+   $\Phi(n_1, t; z) - \Phi(n_2, t; z) - \delta \int_{[n_1, n_2]} g(n, t; z)\, dn$ at $t$; and entry
+   is at $n = 0$ at rate $e(t)$: $\Phi(n, t; z) \to e(t)$ as $n \to 0^+$;
 5. tightness is consistent: with $u(t) = 1 - \int\!\!\int n\, g(n, t; z)\, dn\, dF(z)$ and
    $\bar v(t) = \int\!\!\int v(n, t; z)\, g(n, t; z)\, dn\, dF(z)$, the integrals over $n > 0$
    existing, $u(t) > 0$, $\bar v(t) > 0$ and $\theta(t) = \bar v(t)/u(t)$.
 
 Source: introduced here, for the dynamic equilibrium of [D. Acemoglu and W. B. Hawkins, *Search
-with multi-worker firms* (§3.1, (12)–(15) and Definition 1, pp. 591–593)][acemoglu2014multiworker],
+with multi-worker firms* (§3.1, (12)–(15), footnote 9 and Definition 1,
+pp. 591–593)][acemoglu2014multiworker],
 which also records the cumulative firm size distribution $G$ with density $g$ and the measure
 $x(t) = \int\!\!\int g\, dn\, dF(z)$ of active firms. -/
 def IsDynamicEquilibrium (A : Allocation) : Prop :=
@@ -390,11 +395,11 @@ def IsDynamicEquilibrium (A : Allocation) : Prop :=
     (Integrable (fun z => A.J 0 t z) E.F ∧ ∫ z, A.J 0 t z ∂E.F ≤ E.k ∧
       (0 < A.e t → ∫ z, A.J 0 t z ∂E.F = E.k)) ∧
     0 ≤ A.e t ∧
-    (∀ᵐ z ∂E.F, (∀ᵐ n ∂volume.restrict (Ioi 0), 0 ≤ A.g n t z ∧
-        DifferentiableAt ℝ (fun τ => A.g n τ z) t ∧
-        DifferentiableAt ℝ (fun m => E.sizeFlow A m t z) n ∧
-        deriv (fun τ => A.g n τ z) t =
-          -deriv (fun m => E.sizeFlow A m t z) n - E.δ * A.g n t z) ∧
+    (∀ᵐ z ∂E.F, (∀ n, 0 < n → 0 ≤ A.g n t z) ∧
+      (∀ n₁ n₂, 0 < n₁ → n₁ ≤ n₂ →
+        (∀ᶠ τ in 𝓝 t, IntegrableOn (fun n => A.g n τ z) (Icc n₁ n₂)) ∧
+        HasDerivAt (fun τ => ∫ n in Icc n₁ n₂, A.g n τ z)
+          (E.sizeFlow A n₁ t z - E.sizeFlow A n₂ t z - E.δ * ∫ n in Icc n₁ n₂, A.g n t z) t) ∧
       Tendsto (fun n => E.sizeFlow A n t z) (𝓝[>] 0) (𝓝 (A.e t))) ∧
     (Integrable (fun p : ℝ × ℝ => p.1 * A.g p.1 t p.2) E.firmMeasure ∧
       0 < 1 - ∫ p, p.1 * A.g p.1 t p.2 ∂E.firmMeasure ∧
