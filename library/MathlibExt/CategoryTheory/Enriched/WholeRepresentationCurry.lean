@@ -79,14 +79,4 @@ theorem toEnrichedFunctor_obj (X : WholeRepresentation V C) (x : C) :
 theorem toEnrichedFunctor_map (X : WholeRepresentation V C) (x y : C) :
     X.toEnrichedFunctor.map x y = MonoidalClosed.curry (X.action x y) := rfl
 
-/-- Every complete uncurried action is recovered from the transposed functor. -/
-theorem of_to_action (X : WholeRepresentation V C) (x y : C) :
-    (ofEnrichedFunctor X.toEnrichedFunctor).action x y = X.action x y :=
-  MonoidalClosed.uncurry_curry _
-
-/-- Every complete original enriched Hom map is recovered by curry after uncurry. -/
-theorem to_of_map (F : EnrichedFunctor V C V) (x y : C) :
-    (ofEnrichedFunctor F).toEnrichedFunctor.map x y = F.map x y :=
-  MonoidalClosed.curry_uncurry _
-
 end CategoryTheory.WholeRepresentation

@@ -6,7 +6,7 @@
 - [Universal](universal.md)
 - [Shared Parameter](shared-parameter.md)
 - [Map Extension](map-extension.md)
-- [Epsilon mul epsilon0](epsilon-mul-epsilon0.md)
+- [Product of two module elements in a trivial square-zero extension is zero](epsilon-mul-epsilon0.md)
 - [Mapped epsilon mul epsilon0](mapped-epsilon-mul-epsilon0.md)
 - [Lift](lift.md)
 - [Product Cochains](product-cochains.md)

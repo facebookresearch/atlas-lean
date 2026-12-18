@@ -62,7 +62,11 @@ private noncomputable def toRationalFunctions (C : Scheme.{u}) [IsIntegral C] :
 private theorem app_comp_functionFieldSectionsIso (U : C.Opens) [Nonempty U] :
     (fromSpecFunctionField C).app U ≫ (functionFieldSectionsIso U).hom =
       C.germToFunctionField U := by
-  rw [fromSpecFunctionField_app, functionFieldSectionsIso]
+  have happ : (fromSpecFunctionField C).app U =
+      C.germToFunctionField U ≫ (Scheme.ΓSpecIso C.functionField).inv ≫
+        (Spec C.functionField).presheaf.map (homOfLE le_top).op :=
+    Scheme.fromSpecStalk_app (genericPoint_mem U)
+  rw [happ, functionFieldSectionsIso]
   simp only [Iso.trans_hom, Iso.symm_hom, Functor.mapIso_inv, Category.assoc]
   rw [← Functor.map_comp_assoc,
     Subsingleton.elim ((homOfLE le_top).op ≫
