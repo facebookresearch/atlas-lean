@@ -304,25 +304,6 @@ public theorem_wanted lucasU_sum_two_mul_prime_pow_dvd (params : LucasSequencePa
     ∀ m i : ℕ, 1 ≤ m → 1 ≤ i →
       (ℓ : ℤ) ^ i ∣ ∑ k ∈ Finset.Icc 1 (2 * m * ℓ ^ i), lucasU params k
 
-/-- **Multiples of $6$ in the average set when $P \equiv 1$ and $Q \equiv 1$.** Let $(P, Q)$ be a
-nondegenerate Lucas pair with Lucas sequence $U$, period set $S(U)$ and average set $S'(U)$. Let
-$n \ge 1$ be divisible by $6$, and suppose that $P \equiv 1$ and $Q \equiv 1 \pmod{\ell}$ for
-every prime $\ell$ dividing $n$. Then $n$ is the least element of $S'(U)$ divisible by $n$ and the
-least element of $S(U)$ divisible by $n$, and $n$ divides $w_1 + \dots + w_n$ for every integer
-sequence $w$ with $w_{j+2} = P w_{j+1} - Q w_j$ for all $j$.
-
-In the paper's notation $a = P$ and $b = -Q$, and the hypotheses read $a \equiv 1$ and
-$b \equiv -1 \pmod{\operatorname{rad}(n)}$.
-
-Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
-Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.21
-(`integers-2024-A36-thm-2-21`). -/
-public theorem_wanted isLeast_lucasAverageSet_of_six_dvd (params : LucasSequenceParams)
-    (hnd : IsNondegenerateLucasPair params.p params.q) (n : ℕ) (hn : 0 < n) (h6 : 6 ∣ n)
-    (hcong : ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ n → params.p ≡ 1 [ZMOD ℓ] ∧ -params.q ≡ -1 [ZMOD ℓ]) :
-    IsLeast {x | n ∣ x ∧ x ∈ lucasAverageSet params} n ∧
-    IsLeast {x | n ∣ x ∧ x ∈ lucasPeriodSet params} n ∧ lucasAllAveragesIntegral params n
-
 /-- **The period orbit of $1$ closes at step $0$.** For every Lucas sequence $U = U(P, Q)$, let
 $\pi_U(m)$ be the period of $U$ modulo $m$ and $\pi_U^i$ its $i$-th iterate, with
 $\pi_U^0(n) = n$. Then the period orbit of $1$ closes at step $0$: $1$ is coprime to $Q$ and
