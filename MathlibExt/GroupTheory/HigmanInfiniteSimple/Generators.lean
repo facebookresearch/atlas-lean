@@ -83,10 +83,11 @@ theorem swapFun_involutive {a b : List Bool} (h : Incomp a b) :
 
 open Classical in
 /-- **Swapping two cones of Cantor space.** For finite binary words $a$ and $b$ neither of which is
-a prefix of the other, the permutation of the Cantor space $\{0,1\}^{\mathbb N}$ that maps $aq$ to
-$bq$ and $bq$ to $aq$ for every sequence $q$, and fixes every sequence beginning with neither $a$
-nor $b$; here $wq$ is the word $w$ followed by the sequence $q$. When one of $a$ and $b$ is a prefix
-of the other, it is the identity permutation.
+a prefix of the other, the permutation of the Cantor space $\{0,1\}^{\mathbb N}$ of infinite binary
+sequences (with $0$ for false and $1$ for true) that maps $aq$ to $bq$ and $bq$ to $aq$ for every
+sequence $q$, and fixes every sequence beginning with neither $a$ nor $b$; here $wq$ is the word $w$
+followed by the sequence $q$. When one of $a$ and $b$ is a prefix of the other, it is the identity
+permutation.
 
 Source: derived here. -/
 noncomputable def swapCones (a b : List Bool) : Equiv.Perm Cantor :=
@@ -211,9 +212,9 @@ private theorem cantor_cases (p : Cantor) : ∃ a b r, p = cons a (cons b r) :=
     funext n
     rcases n with _ | _ | n <;> rfl⟩
 
-/-- **The generator $x_0$.** The permutation of the Cantor space $\{0,1\}^{\mathbb N}$ that maps
-$00q$ to $0q$, $01q$ to $10q$ and $1q$ to $11q$ for every sequence $q$, where $wq$ is the word $w$
-followed by $q$.
+/-- **The generator $x_0$.** The permutation of the Cantor space $\{0,1\}^{\mathbb N}$ of infinite
+binary sequences (with $0$ for false and $1$ for true) that maps $00q$ to $0q$, $01q$ to $10q$ and
+$1q$ to $11q$ for every sequence $q$, where $wq$ is the word $w$ followed by $q$.
 
 Source: derived here. It is the inverse of the generator $A$ of Thompson's group $F$ in [J. W.
 Cannon, W. J. Floyd and W. R. Parry, *Introductory notes on Richard Thompson's groups*
@@ -251,16 +252,17 @@ theorem x0_mem : x0 ∈ V := by
 
 /-! ### The model generators -/
 
-/-- **The generator $t_0$.** The permutation of the Cantor space $\{0,1\}^{\mathbb N}$ that
-exchanges $0q$ and $10q$ for every sequence $q$ and fixes every sequence beginning with $11$, where
-$wq$ is the word $w$ followed by $q$.
+/-- **The generator $t_0$.** The permutation of the Cantor space $\{0,1\}^{\mathbb N}$ of infinite
+binary sequences (with $0$ for false and $1$ for true) that exchanges $0q$ and $10q$ for every
+sequence $q$ and fixes every sequence beginning with $11$, where $wq$ is the word $w$ followed by
+$q$.
 
 Source: derived here. -/
 noncomputable def t0 : Equiv.Perm Cantor := swapCones [false] [true, false]
 
-/-- **The generator $u_0$.** The permutation of the Cantor space $\{0,1\}^{\mathbb N}$ that
-exchanges $0q$ and $1q$ for every sequence $q$, that is, that changes the first term of every
-sequence.
+/-- **The generator $u_0$.** The permutation of the Cantor space $\{0,1\}^{\mathbb N}$ of infinite
+binary sequences (with $0$ for false and $1$ for true) that exchanges $0q$ and $1q$ for every
+sequence $q$, that is, that changes the first term of every sequence.
 
 Source: derived here. -/
 noncomputable def u0 : Equiv.Perm Cantor := swapCones [false] [true]
