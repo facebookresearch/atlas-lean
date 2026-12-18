@@ -50,7 +50,7 @@ example : snellEnvelope 𝒢 μ (fun n _ => ((n : ℝ))) 1 0 = fun _ => 1 := by
 /-- With rewards `G n = n` and horizon `1`, the first meeting time is `1`, not `0`: stopping at
 once is not optimal (a non-vacuity probe of (1.1.8) and (1.1.12)). -/
 example (ω : Ω) : snellStoppingTime 𝒢 μ (fun n _ => ((n : ℝ))) 1 ω = 1 := by
-  have hle := snellStoppingTime_le (𝒢 := 𝒢) (μ := μ) (G := fun n _ => ((n : ℝ))) (N := 1) ω
+  have hle : snellStoppingTime 𝒢 μ (fun n _ => ((n : ℝ))) 1 ω ≤ 1 := hittingBtwn_le ω
   have hne : snellStoppingTime 𝒢 μ (fun n _ => ((n : ℝ))) 1 ω ≠ 0 := by
     intro h0
     have h := snellEnvelope_snellStoppingTime (𝒢 := 𝒢) (μ := μ) (G := fun n _ => ((n : ℝ)))

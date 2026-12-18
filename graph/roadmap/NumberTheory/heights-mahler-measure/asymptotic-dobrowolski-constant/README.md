@@ -10,7 +10,7 @@
 - [Coefficients are exactly the reals below the constant](is-asymptotic-dobrowolski-coefficient-if.md)
 - [Strict form of asymptotic Dobrowolski coefficients](is-asymptotic-dobrowolski-coefficient-if-2.md)
 - [The asymptotic Dobrowolski constant is nonnegative](asymptotic-dobrowolski-constant-nonneg.md)
-- [Trivial upper bound for the asymptotic Dobrowolski constant](asymptotic-dobrowolski-constant-le-top.md)
+- [Every element is at most the top element](asymptotic-dobrowolski-constant-le-top.md)
 - [Dobrowolski's lower bound for the asymptotic Dobrowolski constant](dobrowolski-one-le-asymptotic-constant.md)
 - [Cantor–Straus lower bound for the asymptotic Dobrowolski constant](cantor-straus-two-le-asymptotic-constant.md)
 - [Louboutin's lower bound for the asymptotic Dobrowolski constant](louboutin-nine-fourths-le-asymptotic-con.md)

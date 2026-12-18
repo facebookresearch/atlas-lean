@@ -20,7 +20,7 @@ A gain $G_n$ is observed in sequence, and one must decide when to stop, using on
 - [The Snell envelope dominates every conditional stopped reward](cond-exp-stopped-value-le-snell-envelope.md): conditional form of the upper bound
 - [Every bounded stopping time earns at most the expected envelope at time zero](integral-stopped-value-le-integral-snell.md): lemma used in the proof of the main statement
 - [First time the Snell envelope meets the reward](snell-stopping-time.md): definition used in the main statement
-- [The first meeting time is at most the horizon](snell-stopping-time-le.md): basic property of the first meeting time
+- [A hitting time on a bounded interval does not exceed the upper endpoint](snell-stopping-time-le.md): basic property of hitting times
 - [The first meeting time is a stopping time](is-stopping-time-snell-stopping-time.md): basic property: it is a stopping time
 - [At the first meeting time the envelope equals the reward](snell-envelope-snell-stopping-time.md): lemma used in the proof
 - [Before the first meeting time the envelope exceeds the reward](snell-envelope-ne-of-lt-snell-stopping-t.md): lemma used in the proof

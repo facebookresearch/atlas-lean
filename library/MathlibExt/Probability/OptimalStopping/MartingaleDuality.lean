@@ -154,7 +154,8 @@ theorem snellEnvelope_martingale_duality [IsFiniteMeasure μ] (hG : StronglyAdap
   refine ⟨fun M hM => ?_, ?_⟩
   · set τ : Ω → WithTop ℕ := fun ω => (snellStoppingTime 𝒢 μ G N ω : WithTop ℕ)
     have hτ : IsStoppingTime 𝒢 τ := isStoppingTime_snellStoppingTime hG
-    have hbdd : ∀ ω, τ ω ≤ N := fun ω => WithTop.coe_le_coe.2 (snellStoppingTime_le ω)
+    have hbdd : ∀ ω, τ ω ≤ N := fun ω =>
+      WithTop.coe_le_coe.2 (show snellStoppingTime 𝒢 μ G N ω ≤ N from hittingBtwn_le ω)
     have hMint := hM.integrable
     -- Bounded optional stopping for the supermartingale `M` at `τ`.
     have hopt : ∫ ω, stoppedValue M τ ω ∂μ ≤ ∫ ω, M 0 ω ∂μ := by
@@ -168,7 +169,7 @@ theorem snellEnvelope_martingale_duality [IsFiniteMeasure μ] (hG : StronglyAdap
         (Finset.range (N + 1)).sup' Finset.nonempty_range_add_one (fun t => G t ω - M t ω) :=
       fun ω => by
         have hk : snellStoppingTime 𝒢 μ G N ω ∈ Finset.range (N + 1) :=
-          Finset.mem_range.2 (Nat.lt_succ_of_le (snellStoppingTime_le ω))
+          Finset.mem_range.2 (Nat.lt_succ_of_le (hittingBtwn_le ω))
         have h := Finset.le_sup' (fun t => G t ω - M t ω) hk
         have hk' : (τ ω).untopA = snellStoppingTime 𝒢 μ G N ω := by
           simp only [τ, WithTop.untopA, Nat.cast_withTop, WithTop.untopD_coe]
@@ -198,9 +199,9 @@ theorem snellEnvelope_martingale_duality [IsFiniteMeasure μ] (hG : StronglyAdap
       linarith
     · set k := snellStoppingTime 𝒢 μ G N ω
       have hk : k ∈ Finset.range (N + 1) :=
-        Finset.mem_range.2 (Nat.lt_succ_of_le (snellStoppingTime_le ω))
+        Finset.mem_range.2 (Nat.lt_succ_of_le (hittingBtwn_le ω))
       have h := (snellEnvelope_sub_sum_le (𝒢 := 𝒢) (μ := μ) (G := G) ω k
-        (snellStoppingTime_le ω)).2 le_rfl
+        (hittingBtwn_le ω)).2 le_rfl
       have hGS := snellEnvelope_snellStoppingTime (𝒢 := 𝒢) (μ := μ) (G := G) (N := N) ω
       refine le_trans (le_of_eq ?_) (Finset.le_sup' (fun t => G t ω - Mstar t ω) hk)
       simp only [Mstar, S, Finset.sum_apply, Pi.sub_apply]
