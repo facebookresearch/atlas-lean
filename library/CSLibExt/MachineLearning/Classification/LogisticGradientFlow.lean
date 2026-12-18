@@ -73,8 +73,18 @@ defined at all real times; only `t ≥ 0` is the gradient flow of the source.
   the one with `risk`. The statements keep the source's formula.
 * The derivative of softplus is `Cslib.MachineLearning.LogisticSVM.hasDerivAt_log_one_add_exp`,
   also stated as `Real.hasDerivAt_softplus` and
-  `MathlibExt.Probability.Statistics.GLM.hasDerivAt_log_one_add_exp`. The Hessian bounds use
-  `MathlibExt.Probability.Statistics.GLM.sigmoid_mul_one_sub_pos`; the bound
+  `MathlibExt.Probability.Statistics.GLM.hasDerivAt_log_one_add_exp`. Mathlib's
+  `Real.hasDerivAt_sigmoid` and `Real.deriv_sigmoid` give `σ' = σ (1 - σ)` for the logistic
+  function `σ`, which is `ℓ''`.
+* `main` states the gradient and the Hessian of the loss through the log-likelihood of
+  `MathlibExt.Probability.Statistics.GLM`: the score `hasFDerivAt_logisticLogLik` and
+  `hasGradientAt_logisticLogLik`; the Hessian `hasFDerivAt_logisticScore`, `-Xᵀ W X` with
+  `Wᵢ = σ(ηᵢ) (1 - σ(ηᵢ))`, with `logisticCumulant_glmHessian`; and its quadratic form along a
+  line, `deriv2_logisticLogLik_line`. For Boolean labels, `Cslib.MachineLearning.LogisticRegression`
+  has the gradient of the risk, `hasGradientAt_risk`, and `hasDerivAt_logLoss` for the log-loss.
+  The bounds
+  `0 ≤ ⟪∇²L(w) u, u⟫ ≤ ⟪Xᵀ X u, u⟫ / 4` of `inner_fderiv_gradient_logisticNLL_bounds` are new.
+  They use `MathlibExt.Probability.Statistics.GLM.sigmoid_mul_one_sub_pos`; the bound
   `σ(t) (1 - σ(t)) ≤ 1/4` is private in `MathlibExt.Probability.Statistics.LogisticRegression`, so
   it is proved again here.
 * `main` defines no gradient flow of a function on `ℝ^d`;
