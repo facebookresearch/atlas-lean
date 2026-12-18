@@ -25,8 +25,10 @@ import Mathlib.Tactic.Ring
 Lemmas shared by the proofs of the cyclic sum formulas for multiple zeta values and for
 multiple zeta-star values: rotations of a list of exponents, a partial fraction identity, the
 harmonic tail weight, products over `Fin.cons`, the telescoping series
-`∑ m, 1 / ((A + 1 + m) * (A + 1 + m - c)) = 1 / c * ∑ d ∈ Finset.range c, 1 / (A - d)`, and
-the decomposition of a list of positive integers at its leading ones.
+`∑ m, 1 / ((A + 1 + m) * (A + 1 + m - c)) = 1 / c * ∑ d ∈ Finset.range c, 1 / (A - d)` for
+natural numbers `1 ≤ c ≤ A`, with truncated subtraction in `ℕ`
+(`tsum_inv_mul_inv_sub_eq_inv_mul_sum`), and the decomposition of a list of positive integers at
+its leading ones.
 -/
 
 @[expose] public section
@@ -113,27 +115,15 @@ noncomputable def harmTail (x y : ℕ) : ℝ≥0∞ :=
   ∑ c ∈ Finset.range y, (((x - c : ℕ) : ℝ≥0∞))⁻¹
 
 /-- All entries of `Fin.cons y n'` are positive if and only if `y` and all entries of `n'`
-are. -/
+are. This is `Fin.le_cons` for the constant tuple `1`, since `0 < t` is `1 ≤ t` for natural
+numbers. -/
 lemma pos_cons_iff (n y : ℕ) (n' : Fin n → ℕ) :
-    (∀ a : Fin (n + 1), 0 < Fin.cons (α := fun _ => ℕ) y n' a) ↔ (0 < y ∧ ∀ a, 0 < n' a) := by
-  constructor
-  · intro h
-    refine ⟨?_, ?_⟩
-    · have h2 := h 0
-      rwa [Fin.cons_zero] at h2
-    · intro a
-      have h2 := h a.succ
-      rwa [Fin.cons_succ] at h2
-  · intro h a
-    obtain ⟨hy0, hp'⟩ := h
-    rcases Fin.eq_zero_or_eq_succ a with rfl | ⟨i, rfl⟩
-    · rw [Fin.cons_zero]
-      exact hy0
-    · rw [Fin.cons_succ]
-      exact hp' i
+    (∀ a : Fin (n + 1), 0 < Fin.cons (α := fun _ => ℕ) y n' a) ↔ (0 < y ∧ ∀ a, 0 < n' a) :=
+  Fin.le_cons (α := fun _ => ℕ) (q := fun _ => 1) (x := y) (p := n')
 
 /-- In `ℝ≥0∞`, the product of `((Fin.cons y n' a) ^ (h :: tl).get a)⁻¹` over `a` is
-`(y ^ h)⁻¹` times the product of `(n' a' ^ tl.get a')⁻¹` over `a'`. -/
+`(y ^ h)⁻¹` times the product of `(n' a' ^ tl.get a')⁻¹` over `a'`: `Fin.prod_univ_succ`
+splits off the factor at `0`. -/
 lemma prod_cons_split (h : ℕ) (tl : List ℕ) (y : ℕ) (n' : Fin tl.length → ℕ) :
     (∏ a : Fin (tl.length + 1), ((Fin.cons (α := fun _ => ℕ) y n' a : ℝ≥0∞) ^ (h :: tl).get a)⁻¹)
     = ((y : ℝ≥0∞) ^ h)⁻¹ * ∏ a', ((n' a' : ℝ≥0∞) ^ tl.get a')⁻¹ := by
@@ -158,7 +148,7 @@ private lemma tele_inv_sub (y : ℝ) (c : ℕ) :
     ring
 
 /-- For `1 ≤ c ≤ A`, the partial sums of `1 / ((A + 1 + m) * (A + 1 + m - c))` over `m < N`
-are `1 / c` times `∑ d ∈ Finset.range c, 1 / (A - d)` minus
+are `1 / c` times the difference of the two sums `∑ d ∈ Finset.range c, 1 / (A - d)` and
 `∑ d ∈ Finset.range c, 1 / (A + N - d)`, with truncated subtraction in `ℕ`. -/
 private lemma N6_partial (c A : ℕ) (hc : 1 ≤ c) (hca : c ≤ A) (N : ℕ) :
     ∑ m ∈ Finset.range N, ((A + 1 + m : ℝ))⁻¹ * ((((A + 1 + m - c : ℕ)) : ℝ))⁻¹

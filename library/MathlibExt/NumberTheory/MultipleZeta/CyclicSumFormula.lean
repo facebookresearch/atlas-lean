@@ -363,7 +363,7 @@ private lemma tsum_Ioo_swap (F : ℕ → ℕ → ℝ≥0∞) :
       tsum_zero]
 
 -- N5 transfer to ℝ≥0∞ via `toReal` injectivity from `partial_fraction_real`.
--- Note: sign corrected from `-` to `+` (see `partial_fraction_real` comment above).
+-- Note: sign corrected from `-` to `+`.
 private lemma partial_fraction_cyclic (x c L : ℕ) (hc : 1 ≤ c) (hcx : c < x) (hL : 1 ≤ L) :
     ((x : ℝ≥0∞) ^ L)⁻¹ * (((x - c : ℕ) : ℝ≥0∞))⁻¹
       + ∑ i ∈ Finset.Icc 1 (L - 1),
