@@ -4,11 +4,15 @@ Let $M,N$ be commutative monoids, $S$ a submonoid of $M$, and $f:M\to N$ a local
 
 ## Idea
 
-To evaluate at a fraction, apply the original map separately to its numerator and denominator. Only the denominator image needs to be inverted.
+One can specify the map on all of $N$ without assigning values to individual fractions: once $g$ sends denominators to units, there is exactly one homomorphism $j:N\to P$ with $j\circ f=g$.
 
-Source: [Mathlib, `Submonoid.LocalizationMap.lift`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Maps.lean#L83 "Submonoid.LocalizationMap.lift").
+Sources:
+
+- [Mathlib, `Submonoid.LocalizationMap.lift`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Maps.lean#L83 "Submonoid.LocalizationMap.lift").
+- [Mathlib, `Submonoid.LocalizationMap.lift_comp`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Maps.lean#L181 "Submonoid.LocalizationMap.lift_comp").
+- [Mathlib, `Submonoid.LocalizationMap.lift_unique`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/MonoidLocalization/Maps.lean#L188 "Submonoid.LocalizationMap.lift_unique").
 
 ## Statements
 
 - [Extending a map to fractions](extending-a-map-to-fractions.md)
-- [Uniqueness of the extension to fractions](uniqueness-of-the-extension-to-fractions.md)
+- [Uniqueness of the extension to fractions](uniqueness-of-the-extension-to-fractions.md) — This characterizes the constructed extension as the only homomorphism $j$ on the localization satisfying $j(f(a))=g(a)$ for every $a\in M$.

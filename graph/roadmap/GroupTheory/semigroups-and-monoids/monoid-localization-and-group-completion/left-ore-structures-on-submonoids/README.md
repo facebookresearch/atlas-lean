@@ -4,14 +4,17 @@ Let $S$ be a submonoid of a monoid $R$. A left Ore structure on $S$ requires tha
 
 ## Idea
 
-The denominator multiplier stays in the submonoid. The corresponding numerator multiplier can be anywhere in the ambient monoid, and the order of multiplication matters.
+In a commutative monoid one may take $t=s$ and $v=r$, since $sr=rs$. Left Ore data supply a replacement for this exchange when the order of the factors matters.
 
-Source: [Mathlib, `OreLocalization.OreSet`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/OreLocalization/OreSet.lean#L50 "OreLocalization.OreSet").
+Sources:
+
+- [Mathlib, `OreLocalization.OreSet`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/OreLocalization/OreSet.lean#L50 "OreLocalization.OreSet").
+- [Mathlib, `OreLocalization.oreSetComm`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/OreLocalization/OreSet.lean#L119 "OreLocalization.oreSetComm").
 
 ## Statements
 
 - [Left Ore data for a submonoid](left-ore-data-for-a-submonoid.md)
-- [Equality of left fractions for a monoid action](equality-of-left-fractions-for-a-monoid-action.md)
+- [Equality of left fractions for a monoid action](equality-of-left-fractions-for-a-monoid-action.md) — This shows how the Ore data are used to compare fractions: one left multiplier from $S$ and one from $R$ must make both numerators and both denominators agree.
 
 ## In Mathlib
 
