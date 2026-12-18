@@ -108,12 +108,15 @@ private lemma unitHom_spec {p : ℕ} [Fact p.Prime] (a : ℚ_[p]ˣ) (u : ℤ_[p]
   congrArg Prod.fst (uniq a u t h).symm
 
 /-- **The local prime-power cyclotomic exponent and its unit kernel.**
-Write $a=u p^t$ in $\mathbb Q_p^\times$ with $u\in\mathbb Z_p^\times$. At conductor
-$p^{r+1}$ the cyclotomic exponent is the inverse of the reduction of $u$. This map is
-surjective; its kernel has arbitrary valuation and unit part congruent to one. The
-corresponding field automorphism raises each root of unity of this order to that exponent.
+Every $a\in\mathbb Q_p^\times$ is $a=u p^t$ for a unique pair of $u\in\mathbb Z_p^\times$ and
+$t\in\mathbb Z$. Let $n=p^{r+1}$. There is a surjective homomorphism
+$\Phi:\mathbb Q_p^\times\to(\mathbb Z/n)^\times$ sending $a$ to the inverse of the reduction of
+$u$ modulo $n$, and $a$ lies in its kernel exactly when $u\equiv1\pmod{p^{r+1}}$. For every
+$n$-th cyclotomic extension $L$ of $\mathbb Q_p$ there is a surjective homomorphism from
+$\mathbb Q_p^\times$ onto the group of $\mathbb Q_p$-automorphisms of $L$ whose value at $a$
+raises each $n$-th root of unity in $L$ to the power $\Phi(a)$.
 
-Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03, Chapter I, Example 3.13(b), p. 44, with the inverse-unit normalization. -/
+Source: J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03, Chapter I, Example 3.13(b), p. 44, with the inverse-unit normalization. The source shows that this map is the local Artin map; that identification is not formalized here. -/
 public theorem prime_power_cyclotomic_local_unit_kernel (p r : ℕ) [Fact p.Prime] :
     let n := p^(r+1)
     let R := Units.map (PadicInt.toZModPow (p := p) (r+1)).toMonoidHom
