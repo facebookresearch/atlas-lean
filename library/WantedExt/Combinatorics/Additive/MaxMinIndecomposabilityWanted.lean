@@ -45,21 +45,6 @@ namespace MetaMathlibExt
 
 open Pointwise Filter Topology
 
-/-- **Almost all max-min polynomials are indecomposable.** Fix an integer $b \ge 2$. For each
-$n$, among the polynomials of degree $n$ with coefficients in $\mathcal{B}_b = \{0, \dots, b - 1\}$,
-that is, coefficient strings $(a_0, \dots, a_n)$ with $a_n \ne 0$, the proportion of those that
-are indecomposable over the max-min semiring tends to $1$ as $n \to \infty$.
-
-Source: Baily, Dell, Fleischmann, Jackson, Pesikoff, Miller and Reifenberg, *Indecomposability
-Over the Max-Min Semiring*, Journal of Integer Sequences 28 (2025), Article 25.2.7, Theorem 11
-(`jis-2025-25.2.7-thm-11`). -/
-public theorem_wanted maxMin_indecomposable_density {b : ℕ} (hb : 2 ≤ b) :
-    Tendsto (fun n : ℕ =>
-      ({a : Fin (n + 1) → Fin b | digitSeq a n ≠ 0 ∧ IsMaxMinIndecomposable (digitSeq a)}.ncard
-          : ℝ) /
-        ({a : Fin (n + 1) → Fin b | digitSeq a n ≠ 0}.ncard : ℝ))
-      atTop (𝓝 1)
-
 /-- **Monotone digit maps are lunar homomorphisms.** Let $d : \mathbb{N} \to \mathbb{N}$ be
 nondecreasing, and for a coefficient sequence $f : \mathbb{N} \to \mathbb{N}$ write $d(f)$ for the
 sequence $k \mapsto d(f_k)$. Write $f \oplus g$ for the pointwise maximum and $f \otimes g$ for the
