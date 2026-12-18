@@ -37,12 +37,14 @@ namespace Cslib.Algorithms.Lean.CellProbe
 
 universe u
 
-/-- Cell-probe memory with `cells` addresses and word width `width` is the total map
+/-- **Cell-probe memory.**
+Cell-probe memory with `cells` addresses and word width `width` is the total map
 `Fin cells → BitVec width`. Each address has exactly one word; addresses need not fit in a
 word. With zero cells there are no addresses, and with zero width there is one possible word. -/
 abbrev Memory (cells width : Nat) := Fin cells → BitVec width
 
-/-- A deterministic cell-probe program has `cells` addresses, word width `width` and result type
+/-- **Deterministic cell-probe programs.**
+A deterministic cell-probe program has `cells` addresses, word width `width` and result type
 `α`. It is a finite tree with three node forms:
 
 - A return leaf holds a value of type `α` and accesses no cells.
@@ -58,7 +60,8 @@ inductive Program (cells width : Nat) (α : Type u) where
   /-- Replace a cell's word, then continue without observing its previous contents. -/
   | write (address : Fin cells) (value : BitVec width) (next : Program cells width α)
 
-/-- A cell-probe execution result contains the value of type `α` at the reached return leaf, the
+/-- **Cell-probe execution results.**
+A cell-probe execution result contains the value of type `α` at the reached return leaf, the
 final memory (still a map `Fin cells → BitVec width`), and a natural-number count of read and
 write occurrences on the execution path, including repeated probes. -/
 structure RunResult (cells width : Nat) (α : Type u) where

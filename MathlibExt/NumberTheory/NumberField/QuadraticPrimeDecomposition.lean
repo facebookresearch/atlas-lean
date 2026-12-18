@@ -13,7 +13,10 @@ public import MathlibExt.NumberTheory.DirichletCharacter.Quadratic
 public import Mathlib.NumberTheory.KummerDedekind
 public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
 public import Mathlib.NumberTheory.RamificationInertia.Galois
+public import Mathlib.RingTheory.DedekindDomain.Different
 import Mathlib.Algebra.Polynomial.SpecificDegree
+import MathlibExt.NumberTheory.NumberField.QuadraticRingOfIntegers
+import MathlibExt.RingTheory.DedekindDomain.ElementDifferent
 
 @[expose] public section
 
@@ -34,6 +37,11 @@ Let `K` be a number field of degree `2` over `ℚ` whose ring of integers
   `NumberField.quadraticPrimeDecomposition_inert`: the three shapes of `p𝒪_K` according to
   the value `0`, `1` or `-1` of `(D/p)`; in the split case `p𝒪_K = 𝔭𝔮`, the factor `𝔮` is
   the image of `𝔭` under the nontrivial automorphism of `K`.
+
+## References
+
+* K. Conrad, [*The Different Ideal*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/different.pdf),
+  Example 4.4, equation (4.1), p. 9.
 
 The proof applies Mathlib's Kummer–Dedekind theorem
 (`KummerDedekind.normalizedFactors_ideal_map_eq_normalizedFactors_min_poly_mk_map`), whose
@@ -551,6 +559,56 @@ theorem quadraticPrimeDecomposition_inert (hK : Module.finrank ℚ K = 2)
     rw [hP]
     exact ⟨isPrime_of_mem (I := Ideal.span {(p : integralClosure ℤ K)}) (by simp [hF]), hN⟩
   · exact absurd ((quadraticSplittingSign_eq_zero_iff hK hp).mpr ⟨P, hF⟩) (by rw [h]; decide)
+
+/-- **Different of a quadratic number field.** Let $K=\mathbb Q(\sqrt d)$ for a squarefree
+integer $d\ne1$. The different ideal in its ring of integers is $(\sqrt d)$ if $d\equiv1\pmod4$,
+and $(2\sqrt d)$ otherwise.
+
+Source: K. Conrad, [*The Different Ideal*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/different.pdf),
+Example 4.4, equation (4.1), p. 9. -/
+theorem differentIdeal_quadratic (hK : Module.finrank ℚ K = 2) {d : ℤ} (hd : Squarefree d)
+    (hd1 : d ≠ 1) {θ : integralClosure ℤ K} (hθ : θ ^ 2 = d) :
+    differentIdeal ℤ (integralClosure ℤ K) =
+      Ideal.span {if d % 4 = 1 then θ else 2 * θ} := by
+  let w : K := if d % 4 = 1 then (1 + (θ : K)) / 2 else θ
+  have hs : (θ : K) ^ 2 = d := congrArg Subtype.val hθ
+  have hw : w ∈ integralClosure ℤ K := (mem_integralClosure_iff_of_sq_eq hK hs hd hd1 w).mpr
+    ⟨0, 1, by simp [w]⟩
+  let ω : integralClosure ℤ K := ⟨w, hw⟩
+  have hgen : Algebra.adjoin ℤ {ω} = ⊤ := by
+    apply top_unique
+    intro x _
+    obtain ⟨a, b, he⟩ := (mem_integralClosure_iff_of_sq_eq hK hs hd hd1 _).mp x.2
+    have he' : x = (a : integralClosure ℤ K) + b * ω := Subtype.ext he
+    rw [he']
+    exact Subalgebra.add_mem _ (Subalgebra.intCast_mem _ a)
+      (Subalgebra.mul_mem _ (Subalgebra.intCast_mem _ b) (Algebra.self_mem_adjoin_singleton ℤ ω))
+  rw [differentIdeal_eq_span_derivative_of_adjoin_eq_top ℤ ℚ K ω hgen]
+  congr 1
+  apply congrArg Set.singleton
+  by_cases h : d % 4 = 1
+  · obtain ⟨k, hk⟩ : ∃ k : ℤ, d = 4*k+1 := ⟨d/4, by omega⟩
+    have hs' : (θ : K) ^ 2 = 4 * k + 1 := by rw [hs, hk]; push_cast; ring
+    have hroot : ω ^ 2 + (-1 : ℤ) • ω + (-k) • 1 = 0 := by
+      apply Subtype.ext
+      simp only [zsmul_eq_mul, mul_one]
+      push_cast
+      change w ^ 2 + -1 * w + -(k : K) = 0
+      simp only [w, h, ite_true]
+      linear_combination hs' / 4
+    rw [minpoly_eq hK hgen hroot]
+    norm_num [h]
+    rw [show aeval ω (2 : ℤ[X]) = 2 from map_ofNat _ 2]
+    apply Subtype.ext
+    push_cast
+    change 2 * w + -1 = (θ : K)
+    simp [w, h]; ring
+  · have hroot : ω ^ 2 + (0 : ℤ) • ω + (-d) • 1 = 0 := by
+      have hwθ : ω = θ := Subtype.ext (by simp [ω, w, h])
+      simp [hwθ, hθ, zsmul_eq_mul]
+    rw [minpoly_eq hK hgen hroot]
+    norm_num [h, ω, w]
+    exact Or.inl (map_ofNat _ 2)
 
 end NumberField
 

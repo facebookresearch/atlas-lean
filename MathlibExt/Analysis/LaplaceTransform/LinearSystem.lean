@@ -120,7 +120,7 @@ private theorem jordanShift_pow_eq_zero (d : ℕ) :
   exact h d i j (by have := j.isLt; omega)
 
 private theorem exists_damped_exp_bound_of_pow_eq_zero {R : Type*} [NormedRing R]
-    [NormedAlgebra ℝ R] [CompleteSpace R] (N : R) {d : ℕ} (hN : N ^ d = 0)
+    [NormedAlgebra ℝ R] (N : R) {d : ℕ} (hN : N ^ d = 0)
     {b : ℝ} (hb : 0 < b) :
     ∃ C : ℝ, 0 ≤ C ∧ ∀ t : ℝ, 0 ≤ t →
       Real.exp (-b * t) * ‖NormedSpace.exp (t • N)‖ ≤ C := by

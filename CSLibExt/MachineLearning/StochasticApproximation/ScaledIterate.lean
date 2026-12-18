@@ -490,7 +490,7 @@ theorem box_invariant [Finite ι] {F : (ι → ℝ) → ι → ℝ} {α w : ι �
 weight `vᵢ`, if `|R| ≤ ε`
 and `|xᵢ / vᵢ - g R| ≤ g`, then `|xᵢ| ≤ vᵢ (1 + ε) g`. The all-later-times application is in the
 main theorem below. -/
-theorem abs_le_of_box_invariant [Finite ι] {x : ℕ → Ω → ι → ℝ} {v : ι → ℝ} {g R ε : ℝ}
+theorem abs_le_of_box_invariant {x : ℕ → Ω → ι → ℝ} {v : ι → ℝ} {g R ε : ℝ}
     (hv : ∀ i, 0 < v i) (hg : 0 < g) {ω : Ω} {t i} (hR : |R| ≤ ε)
     (h : |x t ω i / v i - g * R| ≤ g) : |x t ω i| ≤ v i * ((1 + ε) * g) := by
   exact sa_s3_abs_le (hv i) hg hR h

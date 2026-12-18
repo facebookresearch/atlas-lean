@@ -200,6 +200,16 @@ theorem family_le_familySeed (seed : Supports (P := P) chi) :
   exact (le_indexedUnion chi (fun j => (A j).supports d) hI i).trans
     (le_union_right chi _ _)
 
+omit [LocallySmall.{w} C] [HasBinaryCoproducts C] in
+/-- If `x ≫ m` and `y ≫ ((L e).map h₁).right` agree after postcomposing with
+`((L e).map h₂).right`, then
+`x ≫ (m ≫ ((L e).map h₂).right) = y ≫ ((L e).map (h₁.trans h₂)).right`. -/
+private theorem comp_extend_eq {e : D} {U V W : LowerSet (P e)} {h₁ : U ≤ V} {h₂ : V ≤ W}
+    {X Y : C} {x : X ⟶ Y} {m : Y ⟶ ((L e).obj V).right} {y : X ⟶ ((L e).obj U).right}
+    (h : (x ≫ m) ≫ ((L e).map h₂).right = (y ≫ ((L e).map h₁).right) ≫ ((L e).map h₂).right) :
+    x ≫ (m ≫ ((L e).map h₂).right) = y ≫ ((L e).map (h₁.trans h₂)).right := by
+  rw [← Category.assoc, h, Category.assoc, ← Under.comp_right, (L e).map_comp]
+
 include hArrow good hI in
 /-- Capture all action squares in a single original target support per component.
 
@@ -259,14 +269,7 @@ theorem existsPreservingExtension {B E : Supports (P := P) chi}
     intro i b
     exact (hEq (i, b)).2.2
   choose Q hEQ hEq using h
-  refine ⟨Q, hEQ, ?_⟩
-  intro i d e g
-  change ((L d).map (hA i d)).right ≫
-      (a.map g ≫ ((L e).map (hEQ e)).right) = _
-  have hh := hEq e i (Over.mk g)
-  simp only [Over.mk_left, Over.mk_hom] at hh
-  rw [← Category.assoc, hh]
-  rw [Category.assoc, ← Under.comp_right, (L e).map_comp]
+  exact ⟨Q, hEQ, fun i d e g => comp_extend_eq theta L (hEq e i (Over.mk g))⟩
 
 omit [LocallySmall.{w} C] [HasBinaryCoproducts C] in
 /-- Extending a target preserves every previously forced whole action square. -/
@@ -277,14 +280,23 @@ theorem preserves_extend {B E Q : Supports (P := P) chi}
     Preserves theta L chi A (fun d => (hBE d).trans (hEQ d)) hA
       (a.extend theta L hEQ) := by
   intro i d e g
-  change ((L d).map (hA i d)).right ≫
-      (a.map g ≫ ((L e).map (hEQ e)).right) = _
-  rw [← Category.assoc, ha i d e g, Category.assoc, ← Under.comp_right, (L e).map_comp]
+  exact comp_extend_eq theta L (by rw [ha i d e g])
 
 /-- An actual unital captured stage, now preserving the given family. -/
 structure PreservingUnitalStage (B : Supports (P := P) chi)
     (hA : Contains theta L chi A B) extends UnitalStage theta L chi B where
   preserves : Preserves theta L chi A le hA factors
+
+omit [Fact chi.IsRegular] [LocallySmall.{w} C] [HasBinaryCoproducts C] in
+/-- If the identity factors of `a` are the inclusions along `hBE`, then the identity factors
+of `a.extend theta L hEQ` are the inclusions along the composite `hBE` then `hEQ`. -/
+private theorem unit_extend {B E Q : Supports (P := P) chi}
+    (hBE : ∀ d, B d ≤ E d) (hEQ : ∀ d, E d ≤ Q d) (a : Factors theta L chi B E)
+    (unit : ∀ d, a.map (𝟙 d) = inclusion theta L hBE d) (d : D) :
+    (a.extend theta L hEQ).map (𝟙 d) = inclusion theta L (fun d => (hBE d).trans (hEQ d)) d := by
+  change a.map (𝟙 d) ≫ ((L d).map (hEQ d)).right = _
+  rw [unit]
+  exact congrArg Under.Hom.right ((L d).map_comp (hBE d) (hEQ d))
 
 include hArrow good hI in
 theorem nonemptyPreservingUnitalStage (B : Supports (P := P) chi)
@@ -297,12 +309,8 @@ theorem nonemptyPreservingUnitalStage (B : Supports (P := P) chi)
     target := Q
     le := fun d => (S.le d).trans (hEQ d)
     factors := S.factors.extend theta L hEQ
-    unit := ?_
+    unit := unit_extend theta L chi S.le hEQ S.factors S.unit
     preserves := hQ }⟩
-  intro d
-  change S.factors.map (𝟙 d) ≫ ((L d).map (hEQ d)).right = _
-  rw [S.unit]
-  exact congrArg Under.Hom.right ((L d).map_comp (S.le d) (hEQ d))
 
 /-- The original refined stage with an additional simultaneous family constraint. -/
 structure PreservingRefinedStage (Bprev Bnow : Supports (P := P) chi)
@@ -324,25 +332,10 @@ theorem nonemptyPreservingRefinedStage
     target := Q
     le := fun d => (S.le d).trans (hEQ d)
     factors := S.factors.extend theta L hEQ
-    unit := ?_
-    ladder := ?_
-    composition := ?_
+    unit := unit_extend theta L chi S.le hEQ S.factors S.unit
+    ladder := fun g => (comp_extend_eq theta L (by rw [S.ladder g])).symm
+    composition := fun g h => comp_extend_eq theta L (by rw [S.composition g h])
     preserves := hQ }⟩
-  · intro d
-    change S.factors.map (𝟙 d) ≫ ((L d).map (hEQ d)).right = _
-    rw [S.unit]
-    exact congrArg Under.Hom.right ((L d).map_comp (S.le d) (hEQ d))
-  · intro d e g
-    change old.map g ≫ ((L e).map ((S.le e).trans (hEQ e))).right =
-      ((L d).map (hPrev d)).right ≫
-        (S.factors.map g ≫ ((L e).map (hEQ e)).right)
-    rw [← (L e).map_comp (S.le e) (hEQ e), Under.comp_right,
-      ← Category.assoc, S.ladder g]
-    exact Category.assoc _ _ _
-  · intro d m e g h
-    change old.map g ≫ (S.factors.map h ≫ ((L e).map (hEQ e)).right) = _
-    rw [← Category.assoc, S.composition g h, Category.assoc, ← Under.comp_right,
-      (L e).map_comp (S.le e) (hEQ e)]
 
 end PreservingFactors
 
@@ -461,9 +454,9 @@ def extensionInclusion (seed : Supports (P := P) chi) (i : I) :
     change ((L d).map (h0 i d)).right ≫
       ((stageLeg theta L chi hUncountable K d 0).right ≫
         action theta L chi hUncountable K g) = _
-    rw [action_fac theta L chi hUncountable K g 0, ← Category.assoc,
-      hP i d e g, Category.assoc, ← Under.comp_right, (L e).map_comp]
-    rfl
+    rw [action_fac theta L chi hUncountable K g 0]
+    exact preserves_extend theta L chi A (K.le 0)
+      (fun d => stage_le_union theta L chi hUncountable K d 1) h0 (K.factors 0) hP i d e g
 
 include hArrow good hI hUncountable in
 /-- A genuinely bounded family has one larger slice and actual inclusion arrows. -/

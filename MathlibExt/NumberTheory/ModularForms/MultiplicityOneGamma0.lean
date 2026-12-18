@@ -43,7 +43,7 @@ namespace CuspForm
 variable {N : ℕ} {k : ℤ}
 
 -- An eigenform of the `T_ℓ`, `ℓ ∤ N`, with `a₁ = 0` has `a_n = 0` for every `n` prime to `N`.
-private lemma qCoeff_eq_zero_of_coprime [NeZero N] {g : CuspForm (Gamma0 N) k} (c : ℕ → ℂ)
+private lemma qCoeff_eq_zero_of_coprime {g : CuspForm (Gamma0 N) k} (c : ℕ → ℂ)
     (hg : ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N), heckeTLin k hℓ hℓN g = c ℓ • g)
     (h1 : qCoeff ⇑g 1 = 0) (n : ℕ) (hn : n.Coprime N) : qCoeff ⇑g n = 0 := by
   have key : ∀ (ℓ : ℕ) (hℓ : ℓ.Prime) (hℓN : ¬ ℓ ∣ N) (m : ℕ), qCoeff ⇑g (m * ℓ) +

@@ -220,7 +220,7 @@ lemma ons_KWmatPhase_det_eq_A_mul_bucket
   ring
 
 lemma ons_phaseBucketSeries_eq_geometric
-    {L : ℕ} [NeZero L] [Fact (2 < L)]
+    {L : ℕ} [NeZero L]
     (x omega : ℂ) (a b : Fin 2) (e : ons_Dart L)
     (hsum : Summable fun s =>
       ‖ons_firstReturnWeight (ons_KWmatPhase L x omega
@@ -244,7 +244,7 @@ lemma ons_phaseBucketSeries_eq_geometric
       e (ons_dartRev L e) her hsum hsmall
 
 lemma ons_summable_phaseBucketE_firstReturn
-    {L : ℕ} [NeZero L] [Fact (2 < L)]
+    {L : ℕ} [NeZero L]
     (x omega : ℂ) (a b : Fin 2) (e : ons_Dart L)
     (hsum : Summable fun s =>
       ‖ons_firstReturnWeight (ons_KWmatPhase L x omega
@@ -264,7 +264,7 @@ lemma ons_summable_phaseBucketE_firstReturn
       e (ons_dartRev L e) her hsum hsmall
 
 lemma ons_hlam_spinPhase_firstReturn
-    {L : ℕ} [NeZero L] [Fact (2 < L)]
+    {L : ℕ} [NeZero L]
     (x omega : ℂ) (a b : Fin 2) (e : ons_Dart L)
     (hsum : Summable fun s =>
       ‖ons_firstReturnWeight (ons_KWmatPhase L x omega
@@ -418,7 +418,7 @@ lemma ons_spinWalkRoot_factor_firstReturn_small
   ring
 
 lemma ons_summable_phaseBucketN_Sherman_small
-    (L : ℕ) [NeZero L] [Fact (2 < L)]
+    (L : ℕ) [NeZero L]
     {x : ℝ} (hx : x ∈ Set.Ioo (0 : ℝ) (ons_ShermanRadius L))
     (a b : Fin 2) (e : ons_Dart L) :
     Summable fun n : ℕ =>

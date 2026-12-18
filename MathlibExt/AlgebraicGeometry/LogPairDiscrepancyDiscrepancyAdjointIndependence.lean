@@ -147,7 +147,7 @@ private theorem not_mem_localization (R S K : Type*) [CommRing R] [CommRing S]
     ← IsScalarTower.algebraMap_apply R S K] at heq
   exact s.property (h s ⟨r, heq⟩)
 
-private theorem denominator_principal (R S K : Type*) [CommRing R] [IsDomain R]
+private theorem denominator_principal (R S K : Type*) [CommRing R]
     [CommRing S] [IsDomain S] [IsNoetherianRing S] [IsLocalRing S] [IsIntegrallyClosed S]
     [Field K] [Algebra R S] [Algebra R K] [Algebra S K] [IsScalarTower R S K]
     [IsFractionRing R K] [IsFractionRing S K] (P : Ideal R) [P.IsPrime] [IsLocalization.AtPrime S P]
@@ -177,8 +177,8 @@ private theorem denominator_principal (R S K : Type*) [CommRing R] [IsDomain R]
     _ = algebraMap R K b := by rw [haeq, hb]
     _ = algebraMap S K (IsLocalization.mk' S b s) * algebraMap R K s := hbeq.symm
 
-private theorem exists_denominator_prime (R K : Type*) [CommRing R] [IsDomain R]
-    [IsNoetherianRing R] [Field K] [Algebra R K] [IsFractionRing R K]
+private theorem exists_denominator_prime (R K : Type*) [CommRing R]
+    [IsNoetherianRing R] [Field K] [Algebra R K]
     (f : K) (hf : ¬∃ a : R, algebraMap R K a = f) :
     ∃ P : Ideal R, P.IsPrime ∧ ∃ z : K,
       (∀ r : R, r ∈ P ↔ ∃ a : R, z * algebraMap R K r = algebraMap R K a) ∧

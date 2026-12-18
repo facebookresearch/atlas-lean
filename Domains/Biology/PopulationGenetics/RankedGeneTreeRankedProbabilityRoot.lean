@@ -67,27 +67,23 @@ private theorem exists_subset_mem_le {n : ℕ} (h : RankedHistory n) {i r : ℕ}
 then single steps. -/
 private theorem exists_mem_cover {n : ℕ} (h : RankedHistory n) {t : ℕ} (ht : t < n)
     (x : Fin n) : ∃ Z ∈ (partitionsOf h).getD t ∅, x ∈ Z := by
-  revert ht
-  induction t with
-  | zero =>
-    intro _
-    refine ⟨{x}, ?_, Finset.mem_singleton_self x⟩
+  have hsing : {x} ∈ (partitionsOf h).getD 0 ∅ := by
     rw [partitionsOf_getD_zero]
     exact Finset.mem_image.mpr ⟨x, Finset.mem_univ x, rfl⟩
-  | succ t ih =>
-    intro ht
-    obtain ⟨Z, hZ, hxZ⟩ := ih (by omega)
-    obtain ⟨Z', hZ', hsub⟩ := exists_subset_mem_succ h ht Z hZ
-    exact ⟨Z', hZ', hsub hxZ⟩
+  obtain ⟨Z, hZ, hsub⟩ := exists_subset_mem_le h (Nat.zero_le t) ht {x} hsing
+  exact ⟨Z, hZ, hsub (Finset.mem_singleton_self x)⟩
+
+/-- For `k < n`, the blocks of partition `k` are exactly the members of the lineage list
+after `k` mergers. -/
+private theorem mem_getD_partitionsOf_iff {n : ℕ} (h : RankedHistory n) {k : ℕ} (hk : k < n)
+    (W : Finset (Fin n)) : W ∈ (partitionsOf h).getD k ∅ ↔ W ∈ blocksAfter h k := by
+  rw [partitionsOf_getD h hk, List.mem_toFinset]
 
 /-- Every leaf lies in some block of the lineage list after `r` mergers when `r < n`. -/
 private theorem exists_mem_blocksAfter_cover {n : ℕ} (h : RankedHistory n) {r : ℕ}
     (hr : r < n) (x : Fin n) : ∃ Z ∈ blocksAfter h r, x ∈ Z := by
   obtain ⟨Z, hZ, hxZ⟩ := exists_mem_cover h hr x
-  have hEq : (partitionsOf h).getD r ∅ = (blocksAfter h r).toFinset := by
-    simp [partitionsOf, blocksOf, hr]
-  rw [hEq] at hZ
-  exact ⟨Z, List.mem_toFinset.mp hZ, hxZ⟩
+  exact ⟨Z, (mem_getD_partitionsOf_iff h hr Z).mp hZ, hxZ⟩
 
 /-- Each block of the lineage list after `i` mergers lies in a block of the list after `r`
 mergers when `i ≤ r` and `r < n`. -/
@@ -95,17 +91,9 @@ private theorem refine_blocksAfter {n : ℕ} (h : RankedHistory n) {i r : ℕ} (
     (hr : r < n) (W : Finset (Fin n)) (hW : W ∈ blocksAfter h i) :
     ∃ Z ∈ blocksAfter h r, W ⊆ Z := by
   have hi : i < n := by omega
-  have hEq : (partitionsOf h).getD i ∅ = (blocksAfter h i).toFinset := by
-    simp [partitionsOf, blocksOf, hi]
-  have hWi : W ∈ (partitionsOf h).getD i ∅ := by
-    rw [hEq]
-    exact List.mem_toFinset.mpr hW
-  obtain ⟨Z, hZ, hsub⟩ := exists_subset_mem_le h hir hr W hWi
-  refine ⟨Z, ?_, hsub⟩
-  have hEq : (partitionsOf h).getD r ∅ = (blocksAfter h r).toFinset := by
-    simp [partitionsOf, blocksOf, hr]
-  rw [hEq] at hZ
-  exact List.mem_toFinset.mp hZ
+  obtain ⟨Z, hZ, hsub⟩ :=
+    exists_subset_mem_le h hir hr W ((mem_getD_partitionsOf_iff h hi W).mpr hW)
+  exact ⟨Z, (mem_getD_partitionsOf_iff h hr Z).mp hZ, hsub⟩
 
 /-- Lineage compatibility passes from a finer population list to a coarser one covering it:
 if every block of `P` lies in a block of `Q` and the length-`a` prefix fits `P`, then it
@@ -127,11 +115,7 @@ private theorem fits_blocksAfter_zero {n : ℕ} (G h : RankedHistory n) {r : ℕ
   simp only [fits, List.all_eq_true]
   intro B hB
   have h0 : 0 < n := by omega
-  have hEq : (partitionsOf G).getD 0 ∅ = (blocksAfter G 0).toFinset := by
-    simp [partitionsOf, blocksOf, h0]
-  have hB0 : B ∈ (partitionsOf G).getD 0 ∅ := by
-    rw [hEq]
-    exact List.mem_toFinset.mpr hB
+  have hB0 : B ∈ (partitionsOf G).getD 0 ∅ := (mem_getD_partitionsOf_iff G h0 B).mpr hB
   rw [partitionsOf_getD_zero] at hB0
   obtain ⟨x, -, hfx⟩ := Finset.mem_image.mp hB0
   have hBx : B = {x} := hfx.symm

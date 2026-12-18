@@ -246,17 +246,13 @@ theorem stepMap_congr {r K τ a : ℝ} {ψ x y : ℝ → ℝ} (hxy : ∀ s ≤ a
   rw [uIcc_of_le ht0.le] at hs
   rw [hxy (s - τ) (by linarith [hs.2])]
 
-theorem stepIter_succ_eq {r K τ : ℝ} {ψ : ℝ → ℝ} (n : ℕ) :
-    stepIter r K τ ψ (n + 1) = stepMap r K τ ψ (stepIter r K τ ψ n) :=
-  Function.iterate_succ_apply' _ _ _
-
 theorem stepIter_succ_agree {r K τ : ℝ} {ψ : ℝ → ℝ} (n : ℕ) :
     ∀ s ≤ n * τ, stepIter r K τ ψ (n + 1) s = stepIter r K τ ψ n s := by
   induction n with
   | zero =>
     intro s hs
     rw [Nat.cast_zero, zero_mul] at hs
-    rw [stepIter_succ_eq, stepMap_of_le hs]
+    rw [stepIter, Function.iterate_succ_apply', stepMap_of_le hs]
     rfl
   | succ n ih =>
     intro s hs
@@ -264,8 +260,8 @@ theorem stepIter_succ_agree {r K τ : ℝ} {ψ : ℝ → ℝ} (n : ℕ) :
       have := hs
       push_cast at this
       linarith
-    rw [stepIter_succ_eq (n + 1)]
-    conv_rhs => rw [stepIter_succ_eq n]
+    rw [stepIter, Function.iterate_succ_apply']
+    conv_rhs => rw [stepIter, Function.iterate_succ_apply']
     exact stepMap_congr (a := n * τ) ih hs'
 
 theorem stepIter_agree_of_le {r K τ : ℝ} (hτ : 0 ≤ τ) {ψ : ℝ → ℝ} {n m : ℕ} (hnm : n ≤ m) :
@@ -298,7 +294,7 @@ theorem continuous_stepIter {r K τ : ℝ} {ψ : ℝ → ℝ} (hψ : Continuous 
     Continuous (stepIter r K τ ψ n) := by
   induction n with
   | zero => exact hψ
-  | succ n ih => rw [stepIter_succ_eq]; exact continuous_stepMap hψ ih
+  | succ n ih => rw [stepIter, Function.iterate_succ_apply']; exact continuous_stepMap hψ ih
 
 theorem continuous_historyExt {τ : ℝ} (hτ : 0 ≤ τ) {φ : ℝ → ℝ}
     (hφ : ContinuousOn φ (Icc (-τ) 0)) : Continuous (historyExt τ φ) :=
@@ -328,7 +324,10 @@ theorem stepMap_solution {r K τ : ℝ} (hτ : 0 < τ) {φ : ℝ → ℝ} :
   rw [div_le_iff₀ hτ] at hn
   have h1 : ∀ s ≤ n * τ, solution r K τ φ s = stepIter r K τ (historyExt τ φ) n s :=
     fun s hs => solution_eq_stepIter hτ hs
-  rw [stepMap_congr h1 (by linarith : t ≤ n * τ + τ), ← stepIter_succ_eq,
+  rw [stepMap_congr h1 (by linarith : t ≤ n * τ + τ),
+    show stepMap r K τ (historyExt τ φ) (stepIter r K τ (historyExt τ φ) n) t =
+      stepIter r K τ (historyExt τ φ) (n + 1) t from
+      congrFun (Function.iterate_succ_apply' _ n _).symm t,
     solution_eq_stepIter hτ (by push_cast; linarith : t ≤ ((n + 1 : ℕ) : ℝ) * τ)]
 
 /-- **Global existence** (method of steps): for `τ > 0` and a history continuous on `[-τ, 0]`,

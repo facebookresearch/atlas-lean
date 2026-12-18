@@ -234,7 +234,7 @@ from `ν [t, ∞)` by more than `ε > 0` with probability at most `2 exp(-2 I ε
 have atoms. This bounds sampling error, not the rejection probability at a random threshold. -/
 theorem rawUpperTail_deviation {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     [IsProbabilityMeasure μ] (hI : 0 < I) {X : Fin I → Ω → ℝ} (ν : Measure ℝ)
-    [IsProbabilityMeasure ν] (hlaw : ∀ i, HasLaw (X i) ν μ) (hi : iIndepFun X μ)
+    (hlaw : ∀ i, HasLaw (X i) ν μ) (hi : iIndepFun X μ)
     (t ε : ℝ) (hε : 0 < ε) :
     μ {ω | ε < |rawUpperTail hI t (fun i => X i ω) - (ν (Set.Ici t)).toReal|} ≤
       ENNReal.ofReal (2 * Real.exp (-2 * (I : ℝ) * ε ^ 2)) := by

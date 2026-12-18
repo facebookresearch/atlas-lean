@@ -139,16 +139,12 @@ section Epoch
 
 variable {x : ℕ → ℝ}
 
-theorem descLadderEpoch_spec (h : HasDescLadder x) :
-    0 < descLadderEpoch x ∧ ∑ i ∈ range (descLadderEpoch x), x i < 0 :=
-  Nat.sInf_mem (s := {k | 0 < k ∧ ∑ i ∈ range k, x i < 0}) h
-
 theorem descLadderEpoch_pos (h : HasDescLadder x) : 0 < descLadderEpoch x :=
-  (descLadderEpoch_spec h).1
+  (Nat.sInf_mem (s := {k | 0 < k ∧ ∑ i ∈ range k, x i < 0}) h).1
 
 theorem sum_range_descLadderEpoch_neg (h : HasDescLadder x) :
     ∑ i ∈ range (descLadderEpoch x), x i < 0 :=
-  (descLadderEpoch_spec h).2
+  (Nat.sInf_mem (s := {k | 0 < k ∧ ∑ i ∈ range k, x i < 0}) h).2
 
 /-- Before the first descending ladder epoch the walk stays `≥ 0`. -/
 theorem sum_range_nonneg_of_lt_descLadderEpoch {j : ℕ} (hj : j < descLadderEpoch x) :
