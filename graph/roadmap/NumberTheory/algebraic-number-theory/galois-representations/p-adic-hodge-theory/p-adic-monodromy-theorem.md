@@ -1,9 +1,11 @@
 # p-adic monodromy theorem
 
-Let $K$ be a finite extension of $\mathbb{Q}_p$. A $p$-adic representation of $G_K$ is de Rham if and only if it
-is potentially semistable: for every de Rham representation $V$ there is a finite extension $K'/K$ in $\bar K$
-such that $V|_{G_{K'}}$ is semistable. (The converse, that potentially semistable representations are de Rham,
-is elementary.)
+Let $K$ be a $p$-adic field in the sense of Fontaine–Ouyang, a complete discretely valued field of
+characteristic $0$ whose residue field $k$ is perfect of characteristic $p$, which is a finite totally ramified
+extension of $K_0 = W(k)[1/p]$ (for instance a finite extension of $\mathbb{Q}_p$). A $p$-adic representation
+of $G_K$ is de Rham if and only if it is potentially semistable: for every de Rham representation $V$ there is
+a finite extension $K'/K$ in $\bar K$ such that $V|_{G_{K'}}$ is semistable. (The converse, that potentially
+semistable representations are de Rham, is elementary.)
 
 ## Depends on
 
@@ -17,13 +19,21 @@ is elementary.)
 ## Sources
 
 - L. Berger, "Représentations p-adiques et équations différentielles", Invent. Math. 148 (2002), 219–284,
-  author's version <https://perso.ens-lyon.fr/laurent.berger/articles/article02.pdf>: Théorème 0.7 ("Si $V$ est
-  une représentation de de Rham, alors $V$ est potentiellement semi-stable"), deduced in the introduction from
+  author's version <https://perso.ens-lyon.fr/laurent.berger/articles/article02.pdf>: Théorème 0.7 (every de Rham
+  representation is potentially semistable), deduced in the introduction from
   the quasi-unipotence of $N_{\mathrm{dR}}(V)$ proved by André, Kedlaya and Mebkhout; it is Corollaire 5.22 of the
-  paper.
+  paper. There $K$ is a finite totally ramified extension of $W(k)[1/p]$ for a perfect field $k$ of characteristic
+  $p$ (§0.1).
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version),
+  <https://math.stanford.edu/~conrad/papers/notes.pdf>: Theorem 9.3.5, p. 148 (a $p$-adic representation $V$ of
+  $G_K$ is de Rham if and only if it is potentially semistable, that is, semistable as a
+  $G_{K'}$-representation for some finite extension $K'/K$), attributed there to Berger and to
+  André–Kedlaya–Mebkhout; §4.2, p. 50 ($K = \mathcal{O}_K[1/p]$ is a finite extension of $K_0 = W(k)[1/p]$ of
+  degree $e$, totally ramified because the residue fields coincide).
 - J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
-  §8.3.1, Theorem A and Remark 8.50 (the $p$-adic monodromy conjecture, first proved by Berger).
+  §8.3.1, Theorem A and Remark 8.50 (the $p$-adic monodromy conjecture, first proved by Berger), for $K$ a
+  $p$-adic field as in the standing assumption from Chapter 4 on (Preface; §1.1, Definition 1.16).
 - Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
   79c751e0b0a5ea3bbfc20198c852fa85f28661e6
   (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
