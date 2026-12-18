@@ -331,7 +331,7 @@ is exponential with rate `Q`, its law is independent of `J`, and the probability
 and `J = j` is `(q j / Q) * exp (-(Q * t))` for every `t ≥ 0`. The two-clock case is used in
 K. Sigman, *Continuous-Time Markov Chains*, §1.5, for birth and death processes. -/
 public theorem competing_exponential_clocks {Ω : Type*} [MeasurableSpace Ω]
-    {μ : Measure Ω} [IsProbabilityMeasure μ] {n : ℕ} {X : Fin (n + 1) → Ω → ℝ}
+    {μ : Measure Ω} {n : ℕ} {X : Fin (n + 1) → Ω → ℝ}
     (q : Fin (n + 1) → ℝ) (hq : ∀ i, 0 < q i) (hX : ∀ i, Measurable (X i))
     (hlaw : ∀ i, HasLaw (X i) (expMeasure (q i)) μ) (hind : iIndepFun X μ) :
     let T (ω : Ω) := Finset.univ.inf' Finset.univ_nonempty (fun i => X i ω)
@@ -343,6 +343,8 @@ public theorem competing_exponential_clocks {Ω : Type*} [MeasurableSpace Ω]
         μ.real (T ⁻¹' Ioi t ∩ J ⁻¹' {j}) =
           (q j / ∑ i, q i) * Real.exp (-((∑ i, q i) * t)) := by
   classical
+  -- Mutual independence forces `μ` to be a probability measure.
+  have : IsProbabilityMeasure μ := hind.isProbabilityMeasure
   let Q := ∑ i, q i
   have hQ : 0 < Q := Finset.sum_pos (fun i _ => hq i) Finset.univ_nonempty
   let law := expMeasure Q
