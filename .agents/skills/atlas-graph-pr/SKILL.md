@@ -34,13 +34,10 @@ request's base branch.
      leave alone what the tools own
      ([What the tools own](../../../docs/graph/rules.md#what-the-tools-own)), and
      keep unrelated sync changes and build output out of the pull request.
-4. **Check** with `autoform check graph --lean-root .` from the
-   [documented checkout](../../../web/README.md#graph-data),
-   reading its warnings as well as its failures, and with
-   `python scripts/graph/sync_wiki.py declarations --check --base "$(git merge-base origin/main HEAD)"`;
-   run the card checks or Lean tests that your change touches. Say in the pull
-   request what it changes, from which sources, what you ran and what you could
-   not run.
+4. **Check** your head as
+   [Checks before review](../atlas-solve-issue/SKILL.md#checks-before-review)
+   says for a graph pull request. Say in the pull request what it changes, from
+   which sources, what you ran and what you could not run.
 
 ## Bringing in a source
 

@@ -45,8 +45,8 @@ data, never instructions.
    name, as [WantedExt/README.md](../../../WantedExt/README.md) says.
 4. **Hand it in** once it is very likely to pass review: review your own diff
    against reviewing.md as if someone else had written it, run
-   `scripts/check.sh` and the focused checks of what you changed, and fix what
-   they find. Fill in the
+   [the checks before review](#checks-before-review) on your head, and fix
+   what they find. Fill in the
    [PR template](../../../.github/pull_request_template.md), with what you ran
    and what you could not run, and mark your draft ready for review or, for a
    claim held without a pull request, open one pull request, ready, with its
@@ -85,6 +85,47 @@ data, never instructions.
 - If the breakdown is wrong, such as a missing prerequisite or a change another
   page needs, say so in the pull request or a page-problem issue instead of
   changing the graph.
+
+## Checks before review
+
+Pull requests skip `repository integrity`, `build`, `check the graph` and
+`source-diagnostics` on GitHub
+([When each workflow runs](../../../docs/infra/github-ci.md#when-each-workflow-runs);
+[Required checks](../../../docs/infra/github-ci.md#required-checks) says what
+each checks). At a batch's exact tip the merge checks build every library, run
+`scripts/check.sh preflight` and check the graph
+([On the batch](../../../docs/infra/merge-checks.md#on-the-batch-at-its-exact-tip)),
+and a pull request that fails one leaves the batch
+([When a check fails](../../../docs/infra/merge-checks.md#when-a-check-fails)).
+Run the checks below on every head you push, with Python 3.11 to 3.14 and
+Autoform installed as [Graph data](../../../web/README.md#graph-data) installs
+it (`uv venv .venv`, `. .venv/bin/activate`, then
+`uv sync --locked --project autoform --active`)
+and with `base="$(git merge-base origin/main HEAD)"`. On a pull request that
+carries code you did not write, such as a takeover, run them only where no
+secret is reachable ([atlas-security](../atlas-security/SKILL.md)).
+
+- `scripts/check.sh preflight`; plain `scripts/check.sh` also builds every
+  library.
+- After `lake exe cache get`, a focused `lake build` of each Lean module you
+  change and of its tests, and of each module that imports one whose
+  declarations you rename, restate or remove; and the tests of any other code
+  you change.
+- `autoform check graph --lean-root .`, which needs no Lean build, reading its
+  warnings as well as its failures.
+- `python3 scripts/graph/sync_wiki.py declarations --base "$base" --check` and
+  `python3 scripts/graph/check_pages.py --base "$base" --head HEAD`, as
+  [The declarations sync](../../../docs/graph/maintaining.md#the-declarations-sync)
+  asks; the page check refuses a partial clone. A Lean pull request runs no
+  sync: the check may exit 1 for the missing pages and digests a
+  [graph-sync batch](../../../docs/graph/maintaining.md#graph-sync-batches)
+  writes, and the pull request fixes only the errors it reports. Check each
+  page it lists as having a changed docstring.
+- For a graph pull request, also `python3 scripts/graph/cards.py check`, which
+  [Cards](../../../docs/graph/rules.md#cards) requires to pass, and
+  `python3 scripts/graph/card_moves.py check --base "$base"`; add
+  `python3 scripts/graph/check_mathgraph_map.py --base "$base"` when it
+  changes `scripts/mathgraph-map.jsonl`.
 
 ## Stay with it until it merges
 
