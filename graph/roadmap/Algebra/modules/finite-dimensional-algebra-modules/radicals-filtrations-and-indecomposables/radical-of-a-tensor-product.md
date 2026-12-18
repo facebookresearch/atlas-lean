@@ -16,10 +16,10 @@ Let $A$ and $B$ be [finite-dimensional](../../../../LinearAlgebra/bases-and-dime
 
 ## Expansion
 
-- Prove that the tensor product of two finite-dimensional semisimple algebras over an algebraically closed field is semisimple (stated without proof in Etingof et al., §3.10, proof of Theorem 3.10.2, p. 60).
+- Prove that the tensor product of two finite-dimensional semisimple algebras over an algebraically closed field is semisimple (stated without proof in Etingof et al., 2024, §3.10, proof of Theorem 3.10.2, p. 60).
 
 ## Sources
 
-Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59, §3.10, proof of Theorem 3.10.2, pp. 59–60.
+Source: P. Etingof et al., [*Introduction to representation theory*](https://math.mit.edu/~etingof/reprbook.pdf), Student Mathematical Library 59 (2011), online edition of 2024, §3.10, proof of Theorem 3.10.2, pp. 59–60.
 
 Version read: the authors' online edition at the link above (PDF of 3 June 2024), SHA-256 ff004d17471bbd344f6c33e6fb9964d49affbf5f111d65167935d7087ece1443.
