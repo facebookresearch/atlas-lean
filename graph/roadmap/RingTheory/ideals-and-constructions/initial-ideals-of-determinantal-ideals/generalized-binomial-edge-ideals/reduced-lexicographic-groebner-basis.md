@@ -31,14 +31,16 @@ The row on $y$ comes first in the superscript of the minor. With this sign conve
 
 ## Proof depends on
 
-- Rauh, proof of Theorem 2, Step 1 (v1, p. 3), uses induction on path length to express each candidate in the edge-generated ideal.
+- Rauh, proof of Theorem 2, Step 1 (v1, p. 3), uses induction on path length for membership of each candidate in the edge ideal. For the reverse inclusion, use [admissible paths](admissible-path.md) of one edge and the [endpoint row order](strictly-antitone-row-labels.md) to recover every edge minor.
 - [Buchberger's criterion](../../gr-bner-bases/is-groebner-basis-of-s-polynomial.md) and Rauh’s Lemma 3 (v1, pp. 2–3) give the reduction step for the S-pairs. Step 2 tracks the row and vertex multidegrees during reduction (v1, pp. 3–4).
-- [Admissible paths for generalized binomial edge ideals](admissible-path.md), [Antitone row labels along a walk](antitone-row-labels.md) and [Strictly antitone row labels in the path formula](strictly-antitone-row-labels.md), for the vertex and row comparisons in Step 3 (v1, p. 4).
+- [Admissible paths for generalized binomial edge ideals](admissible-path.md), [Antitone row labels along a path](antitone-row-labels.md) and [Strictly antitone row labels in the path formula](strictly-antitone-row-labels.md), for the vertex and row comparisons in Step 3 (v1, p. 4).
 - [Reading a row label at a vertex of an admissible path](row-at-a-visited-vertex.md), for comparing the row labels on the two paths at a shared vertex.
 
 ## Expansion
 
-Separate membership, reduction of S-pairs and reducedness as in the three steps of Rauh’s proof. In the last step compare both the vertices and their row labels, since a variable is indexed by one of each.
+1. Establish equality of the two ideals before applying Buchberger’s criterion. Prove membership of the candidates in $I_G$ and the reverse inclusion using the one-edge candidates with endpoint labels $j,i$ for each generator $f_{xy}^{ij}$ with $i<j$ and $x<y$.
+2. For S-pair reduction, track the row and vertex multidegrees. For a monomial $M$, work in the graph induced by the vertices $v$ for which some $p_{a,v}$ divides $M$. Among connected inverted pairs $x<y$ with $p_{a,x}p_{b,y}\mid M$ and $a<b$, minimize the graph distance and take a shortest path between the chosen vertices. A contiguous segment of a given walk need not suffice: a chord can shorten it. Choose internal rows from factors of $M$. Verify admissibility, strict antitonicity after swapping the endpoint rows, and divisibility of $M$ by the candidate’s leading monomial. Handle the case of no inversion using the multidegrees.
+3. For reducedness compare both the vertices and their row labels, since a variable is indexed by one of each.
 
 ## Related results
 
@@ -46,4 +48,4 @@ Separate membership, reduction of S-pairs and reducedness as in the three steps 
 
 ## Sources
 
-- J. Rauh, [*Generalized binomial edge ideals*](https://doi.org/10.1016/j.aam.2012.08.009), *Advances in Applied Mathematics* **50** (2013), no. 3, 409–414. Locators refer to [arXiv:1210.7960v1](https://arxiv.org/pdf/1210.7960v1): generalized edge ideal on p. 1; lexicographic order, Definition 1, path monomial and Theorem 2 on p. 2; proof on pp. 3–4.
+- J. Rauh, [*Generalized binomial edge ideals*](https://doi.org/10.1016/j.aam.2012.08.009), *Advances in Applied Mathematics* **50** (2013), no. 3, 409–414 (not read; unverified). Locators refer to [arXiv:1210.7960v1](https://arxiv.org/pdf/1210.7960v1): generalized edge ideal on p. 1; lexicographic order, Definition 1, path monomial and Theorem 2 on p. 2; proof on pp. 3–4.

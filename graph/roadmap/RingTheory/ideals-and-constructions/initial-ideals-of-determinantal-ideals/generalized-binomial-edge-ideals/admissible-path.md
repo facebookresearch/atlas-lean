@@ -23,4 +23,5 @@ None; this is a definition.
 
 ## Sources
 
+- F. Chaudhry and R. Irfan, [*On the generalized binomial edge ideals of generalized block graphs*](https://imar.ro/journals/Mathematical_Reports/Pdfs/2020/3_4/16.pdf), *Mathematical Reports* **22** (72) (2020), nos. 3–4, 381–394, §2, graph convention on p. 382 and Definition 2.1, pp. 383–384, for the endpoint order, distinctness, interior vertices and proper-subset test. The vertices are numbered in their given order.
 - J. Rauh, [*Generalized binomial edge ideals*](https://arxiv.org/pdf/1210.7960v1), arXiv:1210.7960v1 (30 October 2012), §1, p. 1, for the finite vertex set; §2, p. 2, for the order and Definition 1(i)–(iii). [Journal version](https://doi.org/10.1016/j.aam.2012.08.009), *Advances in Applied Mathematics* **50** (2013), no. 3, 409–414 (not read; unverified).
