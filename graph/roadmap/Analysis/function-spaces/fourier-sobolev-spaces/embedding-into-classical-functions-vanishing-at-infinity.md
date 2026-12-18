@@ -15,7 +15,7 @@ $$
 
 ## Proof depends on
 
-- [Integrability of negative powers of $1+\|x\|^2$](integrability-of-negative-bracket-powers.md)
+- [Integrability of $(1+\|x\|^2)^{-r/2}$ for $r$ above the dimension](integrability-of-negative-bracket-powers.md)
 - [Classical derivatives from integrable Fourier moments](classical-derivatives-from-integrable-fourier-moments.md)
 - [Cauchy–Schwarz inequality in an inner product space](../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 
