@@ -130,7 +130,6 @@ public theorem_wanted zeckendorf_variation_density_exists_moments (r : ℕ) :
       (∀ k : ℕ, Summable fun d : ℤ => |(d : ℝ)| ^ k * μ d) ∧
       ∑' d : ℤ, (d : ℝ) * μ d = 0
 
-
 /-! ### The Zeckendorf-adic odometer -/
 
 /-- **Zeckendorf digit sequence of zero.** The Zeckendorf digit sequence of $0$ is the zero
@@ -282,34 +281,6 @@ public theorem_wanted zeckMarkovPath_law (μ : Measure (ℕ → Bool)) [IsProbab
     (hunif : ∀ j, ν.map (U j) = volume.restrict (Set.Icc (0 : ℝ) 1)) :
     ν.map (fun ω => zeckMarkovPath fun j => U j ω) = μ
 
-/-- **Ergodic averages of the variation for functions of polynomial growth.** Let $\mathbb{X}$ be
-the set of Zeckendorf-adic integers, $T$ the Zeckendorf odometer, and $\mathbb{P}$ a
-$T$-invariant probability measure on binary sequences with $\mathbb{P}(\mathbb{X}^c) = 0$. Let
-$s(n)$ be the number of terms in the Zeckendorf representation of $n \in \mathbb{N}$, let
-$r \ge 1$, and let $\Delta^{(r)}$ and $\Delta_k^{(r)}$ be the variation and the truncated
-variation on binary sequences. Let $f : \mathbb{Z} \to \mathbb{C}$ and let $\alpha \ge 1$ and
-$C > 0$ be reals with $|f(n)| \le C|n|^\alpha + |f(0)|$ for all $n \in \mathbb{Z}$. Then
-$f \circ \Delta^{(r)}$ is $\mathbb{P}$-integrable,
-$$\frac{1}{N} \sum_{n=0}^{N-1} f\bigl(s(n + r) - s(n)\bigr)
-\to \int f \circ \Delta^{(r)}\,d\mathbb{P}$$
-as $N \to \infty$, and
-$\int f \circ \Delta_k^{(r)}\,d\mathbb{P} \to \int f \circ \Delta^{(r)}\,d\mathbb{P}$
-as $k \to \infty$.
-
-Source: Yohan Hosten, *On the Variation of the Sum of Digits in the Zeckendorf Representation:
-An Algorithm to Compute the Distribution and Mixing Properties*, Journal of Integer Sequences 27
-(2024), Article 24.3.2, Proposition 23 (`jis-2024-24.3.2-prop-23`). -/
-public theorem_wanted zeckAdicVariation_ergodic_average_of_growth (μ : Measure (ℕ → Bool))
-    [IsProbabilityMeasure μ] (hX : μ zeckAdicᶜ = 0) (hT : MeasurePreserving zeckOdometer μ μ)
-    {r : ℕ} (hr : 1 ≤ r) (f : ℤ → ℂ) {α C : ℝ} (hα : 1 ≤ α) (hC : 0 < C)
-    (hf : ∀ n : ℤ, ‖f n‖ ≤ C * |(n : ℝ)| ^ α + ‖f 0‖) :
-    Integrable (fun x => f (zeckAdicVariation r x)) μ ∧
-      Filter.Tendsto (fun N : ℕ => (N : ℂ)⁻¹ * ∑ n ∈ Finset.range N,
-          f (((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length))
-        Filter.atTop (nhds (∫ x, f (zeckAdicVariation r x) ∂μ)) ∧
-      Filter.Tendsto (fun k => ∫ x, f (zeckAdicTruncVariation r k x) ∂μ) Filter.atTop
-        (nhds (∫ x, f (zeckAdicVariation r x) ∂μ))
-
 /-- **Ergodic theorem for the Zeckendorf digit-sum variation.** Let $\mu$ be a probability
 measure on the digit sequences $x : \mathbb{N} \to \{0, 1\}$ that gives the complement of the
 Zeckendorf-adic integers $\mathbb{X}$ measure zero and is preserved by the odometer $T$. Let
@@ -328,7 +299,6 @@ public theorem_wanted zeckAdicVariation_ergodic_average (μ : Measure (ℕ → B
     Filter.Tendsto (fun N : ℕ => (N : ℂ)⁻¹ * ∑ n ∈ Finset.range N,
         f (((Nat.zeckendorf (n + r)).length : ℤ) - (Nat.zeckendorf n).length))
       Filter.atTop (nhds (∫ x, f (zeckAdicVariation r x) ∂μ))
-
 
 /-! ### Rokhlin towers and new-information zones -/
 
