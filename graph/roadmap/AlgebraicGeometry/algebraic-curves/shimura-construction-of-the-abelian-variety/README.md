@@ -22,3 +22,7 @@ by it, its nontriviality, multiplicity one with the dimension $[K : \mathbb{Q}]$
 - [Holomorphic $1$-forms of an abelian variety over $\mathbb{Q}$ with an action of a number field](number-field-action-on-holomorphic-one-forms.md)
 - [Multiplicity one and the dimension of Shimura's quotient](multiplicity-one-and-the-dimension.md)
 - [Uniqueness of Shimura's quotient](uniqueness-of-the-quotient.md)
+- [When Shimura’s subvariety is the whole Jacobian, the common kernel on forms vanishes](common-kernel-of-hecke-pullbacks.md)
+- [The Hecke module identification transports vanishing to the algebra](transport-to-hecke-annihilator.md)
+- [The Hecke ideal kills the last nonzero radical layer of the first component](last-radical-layer-in-annihilator.md)
+- [The coefficient field acts faithfully on a positive-dimensional quotient](field-action-on-nonzero-quotient.md)
