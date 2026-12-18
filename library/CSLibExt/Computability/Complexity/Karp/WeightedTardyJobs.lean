@@ -707,6 +707,20 @@ private theorem transform_encodeSS (as : List ℕ) (t : ℕ) (h : as ≠ [] ∨ 
   rw [ite_eq_right hn]
   rfl
 
+/-- **Writing jobs with a common due date in polynomial time.** There is a polynomial-time
+bit-string map taking the canonical encoding of a natural number `t` paired with a nonempty
+list of natural numbers `as` to the encoding of the jobs `(a, t, a)` for `a` in `as`, in order,
+paired with bound `t`. -/
+public theorem exists_polyTime_commonDueDate :
+    ∃ f : List Bool → List Bool, ComplexityTheory.IsPolyTime f ∧
+      ∀ (as : List ℕ) (t : ℕ), as ≠ [] →
+        f (bitEncode (t, as)) = bitEncode (as.map (fun a => (a, t, a)), t) := by
+  refine ⟨transform, transform_poly, fun as t h => ?_⟩
+  have he : bitEncode (t, as) = encodeSS as t := by
+    change delimit (encodeNat t) ++ ((as.map encodeNat).map delimit).flatten = _
+    simp only [encodeSS, List.flatMap_def, List.map_map, Function.comp_def]
+  rw [he, transform_encodeSS as t (.inl h)]
+
 private theorem transform_noSS : transform noSS = [] := by decide
 
 private theorem reduce_correct (x : List Bool) :
