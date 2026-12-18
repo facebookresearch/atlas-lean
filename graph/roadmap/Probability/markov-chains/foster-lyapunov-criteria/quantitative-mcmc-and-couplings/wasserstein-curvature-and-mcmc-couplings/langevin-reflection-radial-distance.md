@@ -24,18 +24,22 @@ If for each pair of distinct points the drift satisfies $\langle x-y,\nabla U(x)
 
 ## Depends on
 
+
 - [Multidimensional Brownian motion](../../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Reflection coupling of overdamped Langevin diffusions](langevin-reflection-coupling.md)
 
 ## Proof depends on
+
 
 - [Multidimensional Itô formula and covariation](../../../../stochastic-calculus/it-s-formula/multidimensional-ito-formula-and-covariation.md)
 - [Itô's formula for a function of the reflection-coupled distance](langevin-reflection-distance-ito-formula.md), for the drift bound with a $C^1$ function.
 - [Lévy's characterisation of Brownian motion](../../../../stochastic-calculus/it-s-formula/is-brownian-real-of-martingale-sq-sub.md), for the one-dimensional Brownian motion $W$.
 - [Lévy's characterization of multidimensional Brownian motion](../../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/levy-characterization-of-brownian-motion.md), for the Brownian motion that drives the second diffusion.
+- [Brownian driver of the second Langevin marginal](langevin-reflection-brownian-driver.md)
 
 ## Expansion
 
-- Add a page, with its source, for the existence of the reflection coupling: a diffusion on $\mathbb R^{2d}$ (Eberle (2)–(3); its coefficient is discontinuous on the diagonal) whose first marginal solves the Langevin equation with respect to $B$ and whose second marginal solves it with respect to $\check B_t=\int_0^t(I_d-2\mathbf 1_{\{s<\tau\}}e_se_s^{\mathsf T})\,dB_s$, a Brownian motion by Lévy's characterization.
+- Supply a source-backed proof that, for every distinct initial pair under the stated Langevin hypotheses, the reflection-coupling equations admit a global realization as a diffusion on $\mathbb R^{2d}$, despite the discontinuity of the joint diffusion coefficient on the diagonal. The equations specify the first marginal driven by $B$, and the Brownian-driver lemma verifies the second marginal once the joint process exists.
 
 ## Sources
 
