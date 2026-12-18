@@ -29,4 +29,4 @@ The accuracy and cost of these algorithms are analysed in three steps. [Perturba
 - [Special matrices](special-matrices/README.md)
 - [Affine spaces](affine-spaces/README.md)
 - [Projective spaces](projective-spaces/README.md)
-- [Not yet classified](not-yet-classified/README.md)
+- [Unsorted yet](not-yet-classified/README.md)
