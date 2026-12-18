@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.Probability.RecordAges
-import all MathlibExt.Probability.Distributions.PoissonBinomialEventCount
 import MathlibExt.Analysis.SpecialFunctions.DickmanDeBruijnExistsUnique
 import MathlibExt.Probability.Distributions.GaussianCdf
 import Mathlib.Probability.Independence.InfinitePi
@@ -27,8 +26,12 @@ namespace MathlibExtTest.Probability.RecordAges
 private lemma length_eq_record_count {Ω : Type*} (X : ℕ → Ω → ℝ) (n : ℕ) (ω : Ω) :
     (upperRecordAges X n ω).length = {i : Fin n | ω ∈ upperRecord X i.val}.ncard := by
   classical
-  rw [ncard_eq_sum_indicator (E := fun i : Fin n ↦ upperRecord X i.val),
-    Fin.sum_univ_eq_sum_range (fun k ↦ (upperRecord X k).indicator (1 : Ω → ℕ) ω)]
+  have hcount : {i : Fin n | ω ∈ upperRecord X i.val}.ncard =
+      ∑ i : Fin n, (upperRecord X i.val).indicator (1 : Ω → ℕ) ω := by
+    rw [Set.ncard_eq_toFinset_card', Set.toFinset_ofPred, card_filter]
+    simp [Set.indicator_apply]
+  rw [hcount, Fin.sum_univ_eq_sum_range (fun k ↦ (upperRecord X k).indicator (1 : Ω → ℕ) ω)]
+  clear hcount
   induction n with
   | zero => simp [upperRecordAges]
   | succ n ih =>
@@ -56,6 +59,37 @@ example : P.real {ω | upperRecordAges X 6 ω = [3, 2, 1]} = 1 / 18 ∧
     simp [Fin.prod_univ_succ, List.drop] at h; norm_num at h; exact h
   · have h := upperRecordAges_joint law ind cdf_cont [1, 2, 3] (by decide)
     simp [Fin.prod_univ_succ, List.drop] at h; norm_num at h; exact h
+
+-- Deletion at horizon zero: the list is the single age $a+1$ with probability $1/(a+1)$.
+example (a : ℕ) : P.real {ω | upperRecordAges X (a + 1) ω = [a + 1]} = 1 / (a + 1) := by
+  have h := upperRecordAges_delete_latest law ind cdf_cont 0 a (· = [])
+  have e₁ : {ω | ∃ l, upperRecordAges X (0 + a + 1) ω = (a + 1) :: l ∧ l = []} =
+      {ω | upperRecordAges X (a + 1) ω = [a + 1]} := by ext; simp
+  have e₂ : {ω | upperRecordAges X 0 ω = []} = Set.univ := by ext; simp [upperRecordAges]
+  rw [e₁, e₂, probReal_univ] at h; rw [h]; push_cast; ring
+
+-- Finite cutoff: with three observations no age exceeds two with probability 2/3.
+example : P.real {ω | ∀ a ∈ upperRecordAges X 3 ω, a ≤ 2} = 2 / 3 := by
+  let S := {ω | ∃ l, upperRecordAges X (0 + 2 + 1) ω = (2 + 1) :: l ∧ True}
+  have hS : S = (upperRecord X 1)ᶜ ∩ (upperRecord X 2)ᶜ := by
+    ext ω
+    have h0 : ω ∈ upperRecord X 0 := by simp [upperRecord]
+    by_cases h1 : ω ∈ upperRecord X 1 <;> by_cases h2 : ω ∈ upperRecord X 2 <;>
+      simp [S, upperRecordAges, h0, h1, h2]
+  have he : {ω | ∀ a ∈ upperRecordAges X 3 ω, a ≤ 2} = Sᶜ := by
+    ext ω
+    have h0 : ω ∈ upperRecord X 0 := by simp [upperRecord]
+    by_cases h1 : ω ∈ upperRecord X 1 <;> by_cases h2 : ω ∈ upperRecord X 2 <;>
+      simp [S, upperRecordAges, h0, h1, h2]
+  have hm (k : ℕ) : MeasurableSet (upperRecord X k) :=
+    measurableSet_upperRecord (fun i ↦ (law i).measurable) k
+  have hp : P.real S = 1 / 3 := by
+    have h := upperRecordAges_delete_latest law ind cdf_cont 0 2 (fun _ ↦ True)
+    simp only [Set.ofPred_true, probReal_univ] at h
+    rw [h]; norm_num
+  rw [he, measureReal_compl (by rw [hS]; exact (hm 1).compl.inter (hm 2).compl), probReal_univ,
+    hp]
+  norm_num
 
 private lemma at_two {ρ : ℝ → ℝ} (h : Real.IsDickmanDeBruijn ρ) : ρ 2 = 1 - Real.log 2 := by
   let f (x : ℝ) := ρ x + Real.log x

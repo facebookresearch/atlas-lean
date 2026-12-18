@@ -9,12 +9,12 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.RecordTimes
-import all MathlibExt.Probability.RecordTimes
 public import MathlibExt.Analysis.SpecialFunctions.DickmanDeBruijn
 import Mathlib.Probability.Independence.ZeroOne
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
-import all MathlibExt.Analysis.SpecialFunctions.DickmanDeBruijnExistsUnique
+import MathlibExt.Analysis.SpecialFunctions.DickmanDeBruijnExistsUnique
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+import Mathlib.Analysis.SumIntegralComparisons
 import Mathlib.Tactic
 
 /-!
@@ -256,8 +256,6 @@ variable {ρ : ℝ → ℝ}
 
 -- Extend by the value at zero, rather than using the discontinuous zero extension at the origin.
 private abbrev rfun (ρ : ℝ → ℝ) (x : ℝ) := ρ (max x 0)
-private lemma rcont (h : Real.IsDickmanDeBruijn ρ) : Continuous (rfun ρ) :=
-  h.continuousOn_Ici.comp_continuous (continuous_id.max continuous_const) (fun x ↦ le_max_right x 0)
 
 private lemma rmono (h : Real.IsDickmanDeBruijn ρ) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
     ρ y ≤ ρ x := by
@@ -268,9 +266,10 @@ private lemma rmono (h : Real.IsDickmanDeBruijn ρ) {x y : ℝ} (hx : 0 ≤ x) (
       (h.continuousOn_Ici.mono (Set.Ici_subset_Ici.mpr zero_le_one))
     · rw [interior_Ici]; exact fun z hz ↦ (h.differentiableAt_of_one_lt hz).differentiableWithinAt
     · rw [interior_Ici]; intro z hz
-      rw [(h.hasDerivAt_of_one_lt hz).deriv]
-      exact neg_nonpos.mpr (div_nonneg (h.nonneg_of_nonneg (by linarith [show 1 < z from hz]))
-        (zero_le_one.trans (le_of_lt hz)))
+      have hz1 : 1 < z := hz
+      have hd := h.delay_eq hz1
+      have hr := h.nonneg_of_nonneg (show 0 ≤ z - 1 by linarith)
+      by_contra hpos; have := lt_of_not_ge hpos; nlinarith
   exact hanti (le_of_not_ge hx1) ((le_of_not_ge hx1).trans hxy) hxy
 
 private lemma integral_eq (h : Real.IsDickmanDeBruijn ρ) {u : ℝ} (hu : 1 ≤ u) :
@@ -279,11 +278,9 @@ private lemma integral_eq (h : Real.IsDickmanDeBruijn ρ) {u : ℝ} (hu : 1 ≤ 
     _ = ∫ t in u - 1..u, ρ t := by
       apply intervalIntegral.integral_congr; rw [Set.uIcc_of_le (by linarith)]
       intro x hx; exact congrArg ρ (max_eq_left ((sub_nonneg.mpr hu).trans hx.1))
-    _ = _ := by
-      rw [Real.dick_unique ρ Real.dickRho h Real.dickRho_spec]
-      exact (Real.dickRho_avg hu).symm
+    _ = _ := h.integral_sub_one_eq_mul hu
 
--- Left and right rectangle sums bracket the same moving-window integral. In the right sum
+-- Left and right endpoint sums bracket the same moving-window integral. In the right sum
 -- the last endpoint term cancels; this explains the shifts by one in the upper bound.
 private lemma rectangles (h : Real.IsDickmanDeBruijn ρ) (m n b : ℕ) (hm : m ≤ n) (hb : 0 < b) :
     let t (j : ℕ) := (j : ℝ) / b
@@ -291,29 +288,19 @@ private lemma rectangles (h : Real.IsDickmanDeBruijn ρ) (m n b : ℕ) (hm : m �
     (∑ j ∈ Finset.Ico m n, ρ (t (j + 1))) ≤ V ∧ V ≤ ∑ j ∈ Finset.Ico m n, ρ (t j) := by
   intro t V
   have hb' : 0 < (b : ℝ) := by exact_mod_cast hb
-  have hpos (k) : 0 ≤ t k := div_nonneg (Nat.cast_nonneg _) hb'.le
-  have hstep (k) : t (k + 1) - t k = (b : ℝ)⁻¹ := by dsimp [t]; push_cast; ring
-  have hcell (j : ℕ) :
-      (ρ (t (j + 1)) / b ≤ ∫ x in t j..t (j + 1), rfun ρ x) ∧
-      (∫ x in t j..t (j + 1), rfun ρ x) ≤ ρ (t j) / b := by
-    have hab : t j ≤ t (j + 1) := by linarith [hstep j, inv_pos.2 hb']
-    have hr (x) (hx : x ∈ Set.Icc (t j) (t (j + 1))) : rfun ρ x = ρ x := by
-      simp [rfun, max_eq_left ((hpos j).trans hx.1)]
-    have h₁ := intervalIntegral.integral_mono_on (μ := volume) hab
-      (f := fun _ ↦ ρ (t (j + 1))) intervalIntegrable_const ((rcont h).intervalIntegrable ..)
-      (fun x hx ↦ (hr x hx).symm ▸ rmono h ((hpos j).trans hx.1) hx.2)
-    have h₂ := intervalIntegral.integral_mono_on (μ := volume) hab ((rcont h).intervalIntegrable ..)
-      (g := fun _ ↦ ρ (t j)) intervalIntegrable_const
-        (fun x hx ↦ (hr x hx).symm ▸ rmono h (hpos j) hx.1)
-    simpa only [intervalIntegral.integral_const, hstep, smul_eq_mul, div_eq_inv_mul]
-      using And.intro h₁ h₂
-  have h₁ := Finset.sum_le_sum (s := Finset.Ico m n) (fun j _ ↦ (hcell j).1)
-  have h₂ := Finset.sum_le_sum (s := Finset.Ico m n) (fun j _ ↦ (hcell j).2)
-  have hsum := intervalIntegral.sum_integral_adjacent_intervals_Ico (μ := volume) (a := t) hm
-    (fun k _ ↦ (rcont h).intervalIntegrable (t k) (t (k + 1)))
-  rw [← Finset.sum_div, hsum] at h₁; rw [← Finset.sum_div, hsum] at h₂
-  exact ⟨by simpa only [V, mul_comm (b : ℝ)] using (div_le_iff₀ hb').1 h₁,
-    by simpa only [V, mul_comm (b : ℝ)] using (le_div_iff₀ hb').1 h₂⟩
+  have hanti : AntitoneOn (fun x : ℝ ↦ ρ (x / b)) (Set.Icc (m : ℝ) n) :=
+    fun x hx y _ hxy ↦ rmono h (div_nonneg ((Nat.cast_nonneg m).trans hx.1) hb'.le)
+      (div_le_div_of_nonneg_right hxy hb'.le)
+  have hV : V = ∫ x in (m : ℝ)..n, ρ (x / b) := by
+    rw [intervalIntegral.integral_comp_div (fun x ↦ ρ x) hb'.ne', smul_eq_mul]
+    change (b : ℝ) * ∫ x in t m..t n, rfun ρ x = _
+    congr 1; apply intervalIntegral.integral_congr
+    intro x hx
+    have hmn : t m ≤ t n := div_le_div_of_nonneg_right (by exact_mod_cast hm) hb'.le
+    rw [Set.uIcc_of_le hmn] at hx
+    exact congrArg ρ (max_eq_left ((div_nonneg (Nat.cast_nonneg m) hb'.le).trans hx.1))
+  rw [hV]
+  exact ⟨AntitoneOn.sum_le_integral_Ico hm hanti, AntitoneOn.integral_le_sum_Ico hm hanti⟩
 end Quadrature
 
 /-- **Finite Dickman bounds for the longest record age.**

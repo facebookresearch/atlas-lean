@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.SpecialFunctions.DickmanDeBruijn
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Algebra.Order.Star.Real
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.Calculus.MeanValue
@@ -678,6 +679,16 @@ Proves `Wanted` entry `existsUnique_isDickmanDeBruijn`.
 theorem existsUnique_isDickmanDeBruijn :
     ∃! ρ : ℝ → ℝ, IsDickmanDeBruijn ρ := by
   exact ⟨dickRho, dickRho_spec, fun σ hσ => dick_unique σ dickRho hσ dickRho_spec⟩
+
+/--
+**Moving-window identity for Dickman–de Bruijn functions.** If $\rho : \mathbb{R} \to \mathbb{R}$
+is a Dickman–de Bruijn function and $u \ge 1$ is real, then
+$\int_{u-1}^{u} \rho(t)\,dt = u \rho(u)$.
+-/
+theorem IsDickmanDeBruijn.integral_sub_one_eq_mul {ρ : ℝ → ℝ} (h : IsDickmanDeBruijn ρ) {u : ℝ}
+    (hu : 1 ≤ u) : ∫ t in u - 1..u, ρ t = u * ρ u := by
+  rw [dick_unique ρ dickRho h dickRho_spec]
+  exact (dickRho_avg hu).symm
 
 end Real
 end
