@@ -63,14 +63,14 @@ variable {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableR
 ## A. Lattice operations on fibres
 -/
 
-omit [DecidableRel G.Adj] in
+omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 lemma agreesOff_inf {F : Finset (Sym2 V)} {ψ a b : ConfigSpace (Sym2 V)}
     (ha : AgreesOff F ψ a) (hb : AgreesOff F ψ b) : AgreesOff F ψ (a ⊓ b) := by
   intro e he
   change (a e && b e) = ψ e
   rw [ha e he, hb e he]; cases ψ e <;> rfl
 
-omit [DecidableRel G.Adj] in
+omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 lemma agreesOff_sup {F : Finset (Sym2 V)} {ψ a b : ConfigSpace (Sym2 V)}
     (ha : AgreesOff F ψ a) (hb : AgreesOff F ψ b) : AgreesOff F ψ (a ⊔ b) := by
   intro e he

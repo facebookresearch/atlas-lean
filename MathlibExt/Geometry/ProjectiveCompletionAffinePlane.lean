@@ -218,7 +218,7 @@ private theorem completion_join {A LA : Type*} [Membership A LA] [AffinePlane A 
       exact ⟨some l, hl.2, hl.1⟩
     | inr T => exact ⟨none, trivial, trivial⟩
 
-private theorem completion_meet {A LA : Type*} [Membership A LA] [AffinePlane A LA]
+private theorem completion_meet {A LA : Type*} [Membership A LA]
     (l k : CompletionLine LA) (h : l ≠ k) :
     ∃ P : CompletionPoint A LA, P ∈ l ∧ P ∈ k := by
   classical

@@ -212,9 +212,7 @@ theorem spectralPushforwardDegree (P : SplitSpectralCover C L n)
   have hs := congrArg (fun z : ℤ ↦ z * degree C.hom L P.line) (twice_sum_fin_indices n)
   nlinarith
 
-theorem spectralPushforwardRankDegree [IsAlgClosed k] [CharZero k] [IsProper C.hom]
-    [SmoothOfRelativeDimension 1 C.hom] [GeometricallyIrreducible C.hom]
-    (P : SplitSpectralCover C L n) (_hn : 0 < n)
+theorem spectralPushforwardRankDegree (P : SplitSpectralCover C L n)
     (I : SpectralCohomologyInputs P) (M : P.S.left.Modules) (J : SpectralLineInputs P M) :
     IsVectorBundle (spectralPushforward P M) n ∧
       2 * bundleDegree C.hom (spectralPushforward P M) n (spectralPushforwardRank P M J) =

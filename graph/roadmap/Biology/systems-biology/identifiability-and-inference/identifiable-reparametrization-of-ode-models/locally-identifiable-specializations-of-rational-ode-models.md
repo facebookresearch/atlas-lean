@@ -10,7 +10,7 @@ with $\bar f,\bar g$ rational. Its **input-output (IO) equations** generate the 
 1. every entry of $\widetilde\alpha$ is locally IO-identifiable, and
 2. $\Sigma(\widetilde\alpha)$ (the same equations with $\bar\alpha$ replaced by $\widetilde\alpha$) has the same IO equations as $\Sigma(\bar\alpha)$.
 
-So $\Sigma(\widetilde\alpha)$ is a locally identifiable reparametrization of the same shape: the same monomials in the new state variables. If moreover the IO equations $E_1,\dots,E_m$ satisfy $\sum_i\operatorname{ord}_{\bar y}E_i=n=\dim\bar x$ (equivalently, all states are locally observable when the parameters are known), then the new states are algebraic functions of $\bar x$ and $\bar\alpha$, giving an explicit state transformation.
+So $\Sigma(\widetilde\alpha)$ is a locally identifiable reparametrization of the same shape: the same monomials in the new state variables. If moreover a characteristic set $E_1,\dots,E_m$ of the IO ideal with respect to an orderly ranking satisfies $\sum_i\operatorname{ord}_{\bar y}E_i=n=\dim\bar x$ (equivalently, all states are locally observable when the parameters are known), then the new states are algebraic functions of $\bar x$ and $\bar\alpha$, giving an explicit state transformation. With an elimination ranking the sum can reach $n$ for a model with an unobservable state, and the conclusion then fails for that state.
 
 ## Expansion
 
