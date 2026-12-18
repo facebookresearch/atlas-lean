@@ -29,9 +29,8 @@ namespace MetaMathlibExt
 
 open Polynomial
 
-set_option linter.unusedVariables false in
 /-- **Unique integer coordinates of powers of $u + v^{1/N}$.** Let $N$ be a natural number with
-at least two distinct prime divisors, let $u, v$ be coprime positive integers such that
+at least two distinct prime divisors, let $u, v$ be natural numbers such that
 $x^N - v$ is irreducible over $\mathbb{Q}$, and let $\theta = v^{1/N}$ be the positive real
 $N$-th root of $v$. Then for every natural number $n$ there is exactly one tuple of integers
 $(a_0, \dots, a_{N-1})$ with $(u + \theta)^n = \sum_{i=0}^{N-1} a_i \theta^i$.
@@ -40,8 +39,7 @@ Source: John Ferdinands and Timothy Ferdinands, *Greatest Common Divisors and Lu
 Theorem*, Journal of Integer Sequences 28 (2025), Article 25.2.2, Lemma 3
 (`jis-2025-25.2.2-lem-3`). -/
 public theorem existsUnique_radical_expansion_coeffs {N u v : ℕ}
-    (hN : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≠ q ∧ p ∣ N ∧ q ∣ N) (hu : 0 < u) (hv : 0 < v)
-    (huv : u.Coprime v)
+    (hN : ∃ p q : ℕ, p.Prime ∧ q.Prime ∧ p ≠ q ∧ p ∣ N ∧ q ∣ N)
     (hirr : Irreducible (Polynomial.X ^ N - Polynomial.C (v : ℚ))) (n : ℕ) :
     ∃! a : Fin N → ℤ, ((u : ℝ) + (v : ℝ) ^ (1 / (N : ℝ))) ^ n =
       ∑ i : Fin N, (a i : ℝ) * ((v : ℝ) ^ (1 / (N : ℝ))) ^ (i : ℕ) := by

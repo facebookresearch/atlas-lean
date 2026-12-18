@@ -44,8 +44,7 @@ example (n : ℕ) :
     ∃! a : Fin 6 → ℤ, (((1 : ℕ) : ℝ) + ((2 : ℕ) : ℝ) ^ (1 / ((6 : ℕ) : ℝ))) ^ n =
       ∑ i : Fin 6, (a i : ℝ) * (((2 : ℕ) : ℝ) ^ (1 / ((6 : ℕ) : ℝ))) ^ (i : ℕ) :=
   existsUnique_radical_expansion_coeffs ⟨2, 3, Nat.prime_two, Nat.prime_three, by decide,
-    by decide, by decide⟩ (by decide) (by decide) (by decide)
-    (by simpa using irreducible_X_pow_six_sub_two) n
+    by decide, by decide⟩ (by simpa using irreducible_X_pow_six_sub_two) n
 
 -- Uniqueness: the only integer coordinates of `1 + 2 ^ (1 / 6)` are `(1, 1, 0, 0, 0, 0)`.
 example (a : Fin 6 → ℤ)
@@ -53,8 +52,8 @@ example (a : Fin 6 → ℤ)
       ∑ i : Fin 6, (a i : ℝ) * ((2 : ℝ) ^ (1 / 6 : ℝ)) ^ (i : ℕ)) :
     a = ![1, 1, 0, 0, 0, 0] := by
   have h := existsUnique_radical_expansion_coeffs (N := 6) (u := 1) (v := 2)
-    ⟨2, 3, Nat.prime_two, Nat.prime_three, by decide, by decide, by decide⟩ (by decide)
-    (by decide) (by decide) (by simpa using irreducible_X_pow_six_sub_two) 1
+    ⟨2, 3, Nat.prime_two, Nat.prime_three, by decide, by decide, by decide⟩
+    (by simpa using irreducible_X_pow_six_sub_two) 1
   refine h.unique (by simpa using ha) ?_
   simp [Fin.sum_univ_succ]
 
