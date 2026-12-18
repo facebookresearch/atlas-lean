@@ -38,9 +38,11 @@ size times any one of its column sums equals the input-alphabet size times
 its mass in any one row. These identities apply also to zero-mass orbits.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, §19.4, first implication in (19.23), p. 385, explains the decomposition
-of an input-symmetric channel into blocks indexed by output orbits. The permutations and
-block mass identity are exhibited here; a block need not have positive probability.
+of August 16, 2024, §19.4, justification of the first implication in (19.23), p. 385: each
+subchannel from the inputs to one output orbit is input- and output-symmetric, so by (19.18)
+and the definition of a Gallager-symmetric channel, p. 383 (not read; unverified), its rows,
+and its columns, are permutations of one another. The two orbit-mass identities are derived
+here. A block need not have positive probability.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem channel_output_orbit_partition
     (G : Type*) {X Y : Type*} [Group G] [Fintype X] [Finite Y]
