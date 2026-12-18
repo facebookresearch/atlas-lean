@@ -6,3 +6,4 @@
 - [Abel–Ruffini theorem](abel-ruffini.md)
 - [Solvable extensions ↔ solvable groups](solvable-iff-solvable-by-rad.md)
 - [Galois groups of cubic and quartic polynomials](cubic-and-quartic-galois-groups/README.md)
+- [Dynatomic specializations](dynatomic-specializations/README.md)
