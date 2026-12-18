@@ -33,10 +33,10 @@ alone are left to the GRAPH COLORING check
 `MetaMathlibExt.Complexity.NPComplete.GraphColoring.Verification.gcCheck`, run on the instance
 `(n, E, n)` with the edge list itself as the list of color pairs (`ok_self`).
 
-* `check_sound`, `check_complete`: a passing certificate, on an edge list that the GRAPH COLORING
-  check accepts, gives a well-formed feasible instance, and a well-formed feasible instance has a
-  passing certificate, of at most `300 (|x| + 1)³` bits on an encoding `x`
-  (`length_certificate_le`).
+* `check_sound`, `check_complete`: a passing certificate, on an edge list that is well formed in
+  the sense of GRAPH COLORING (as the GRAPH COLORING check ensures), gives a well-formed feasible
+  instance, and a well-formed feasible instance has a passing certificate, of at most
+  `300 (|x| + 1)³` bits on an encoding `x` (`length_certificate_le`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
   it to `check`.
@@ -294,8 +294,8 @@ private theorem check_sound {i : DegreeBoundedConnectedSubgraphInstance} {C : Ce
     classical
     exact degree_le v hL (fun e he hev => hcov e he (by rwa [hrv]))
 
-/-- In an edge list without repeated edges, reversed edges or loops, the edges at `u` are at most
-as many as the neighbors of `u`. -/
+/-- In an edge list with endpoints below `n` and without repeated edges, reversed edges or loops,
+the edges at `u` are at most as many as the neighbors of `u`. -/
 private theorem length_filter_le_degree {n : ℕ} {es : List (ℕ × ℕ)} (hnd : es.Nodup)
     (hes : ∀ e ∈ es, e.1 < n ∧ e.2 < n ∧ e.1 ≠ e.2 ∧ (e.2, e.1) ∉ es) (u : Fin n)
     [Fintype ((edgeGraph n es).neighborSet u)] :
