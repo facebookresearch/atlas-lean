@@ -7,4 +7,4 @@ Its dimension exceeds that of $C$ by one.
 
 ## Sources
 
-- V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §7.6, Exercise 7.3(2), p. 151, which asks that the code of part 1 be linear when $C$ is; the statement above, over any field, goes beyond the exercise.
+- [V. Guruswami, A. Rudra and M. Sudan, *Essential Coding Theory* (26 August 2025, §7.6, Exercise 7.3(2), p. 151)](<https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf>). The exercise asks for a linear extension of dimension $k+1$ over $\mathbb{F}_q$; the statement over an arbitrary field is derived here.
