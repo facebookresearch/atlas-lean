@@ -26,11 +26,14 @@ Neither the attribute type nor the value type needs to be finite.
 * `BagRelation.union` adds multiplicities on a common schema.
 * `BagRelation.rename` transports multiplicities along a permutation of the attributes.
 * `BagRelation.ofFinset` embeds a finite set relation by assigning multiplicity one to its members.
+* `BagRelation.dedup` eliminates duplicates: it caps every multiplicity at one.
 
 ## References
 
 * T. J. Green, G. Karvounarakis and V. Tannen, *Provenance semirings*, PODS 2007, §3,
   Definition 3.2 and Proposition 3.3, specialized to the semiring of natural numbers.
+* P. Guagliardo and L. Libkin, *A formal semantics of SQL queries, its validation, and
+  applications*, PVLDB 11(1) (2017), §3, for the multiplicity of duplicate elimination.
 -/
 
 @[expose] public section
@@ -204,6 +207,65 @@ theorem support_ofFinset (r : Finset (Tuple A D)) (hr : IsOver S r) :
     exact (mem_support_ofFinset r hr u).mp hu
   · intro ht
     exact ⟨⟨t, hr t ht⟩, (mem_support_ofFinset r hr _).mpr ht, rfl⟩
+
+section Dedup
+
+/-- **Duplicate elimination on bags.** For a bag relation $r$ over the schema $S$, the duplicate
+elimination $\varepsilon(r)$ is the bag relation over $S$ that gives every tuple $t$ the
+multiplicity $\min(r(t), 1)$: each tuple of $r$ is kept once, and every other tuple keeps
+multiplicity zero. Compare Guagliardo and Libkin, *A formal semantics of SQL queries, its
+validation, and applications*, Section 3. -/
+noncomputable def dedup (r : BagRelation D S) : BagRelation D S :=
+  Finsupp.mapRange (fun n => min n 1) (Nat.zero_min 1) r
+
+@[simp] theorem dedup_apply (r : BagRelation D S) (t : Tuple.Over D S) :
+    dedup r t = min (r t) 1 := by
+  simp [dedup]
+
+-- Duplicate elimination keeps exactly the tuples of the bag.
+theorem support_dedup (r : BagRelation D S) : (dedup r).support = r.support := by
+  ext t
+  simp [Finsupp.mem_support_iff]
+
+/-- **Duplicate elimination is idempotent.** For every bag relation $r$,
+$\varepsilon(\varepsilon(r)) = \varepsilon(r)$, where $\varepsilon$ is duplicate elimination. -/
+theorem dedup_dedup (r : BagRelation D S) : dedup (dedup r) = dedup r := by
+  ext t
+  simp only [dedup_apply, Nat.min_assoc, Nat.min_self]
+
+/-- **Duplicate elimination absorbs a self-union.** For every bag relation $r$,
+$\varepsilon(r \uplus r) = \varepsilon(r)$, where $\uplus$ is bag union, which adds
+multiplicities, and $\varepsilon$ is duplicate elimination. -/
+theorem dedup_union_self (r : BagRelation D S) : dedup (union r r) = dedup r := by
+  ext t
+  simp only [dedup_apply, union_apply]
+  rcases Nat.eq_zero_or_pos (r t) with h | h
+  · simp [h]
+  · rw [Nat.min_eq_right (by omega : 1 ≤ r t + r t), Nat.min_eq_right (by omega : 1 ≤ r t)]
+
+-- A set relation, embedded with multiplicity one, is unchanged by duplicate elimination.
+theorem dedup_ofFinset (r : Finset (Tuple A D)) (hr : IsOver S r) :
+    dedup (ofFinset r hr) = ofFinset r hr := by
+  classical
+  ext t
+  by_cases h : t.val ∈ r <;> simp [h]
+
+section Selection
+
+variable [DecidableEq A] [DecidableEq D]
+
+/-- **Duplicate elimination commutes with selection.** For every bag relation $r$ over the schema
+$S$ and every condition $c$ on attributes of $S$,
+$\varepsilon(\sigma_c(r)) = \sigma_c(\varepsilon(r))$, where $\sigma_c$ is selection by $c$ and
+$\varepsilon$ is duplicate elimination. -/
+theorem dedup_select (c : Cond A D) (hc : c.attrs ⊆ S) (r : BagRelation D S) :
+    dedup (select c hc r) = select c hc (dedup r) := by
+  ext t
+  by_cases h : c.eval t.val = true <;> simp [h]
+
+end Selection
+
+end Dedup
 
 end BagRelation
 

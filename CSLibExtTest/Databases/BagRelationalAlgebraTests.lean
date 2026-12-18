@@ -126,4 +126,67 @@ example : BagRelation.ofFinset {(leftTuple 2).val} set_isOver (leftTuple 3) = 0 
   have h : (leftTuple 3).val ≠ (leftTuple 2).val := fun h => left_disagree (Subtype.ext h)
   simp [h]
 
+/-! ### Duplicate elimination -/
+
+-- Statement pins.
+example {A D : Type*} {S : Finset A} (r : BagRelation D S) (t : Tuple.Over D S) :
+    BagRelation.dedup r t = min (r t) 1 :=
+  BagRelation.dedup_apply r t
+
+example {A D : Type*} {S : Finset A} (r : BagRelation D S) :
+    (BagRelation.dedup r).support = r.support :=
+  BagRelation.support_dedup r
+
+example {A D : Type*} {S : Finset A} (r : BagRelation D S) :
+    BagRelation.dedup (BagRelation.dedup r) = BagRelation.dedup r :=
+  BagRelation.dedup_dedup r
+
+example {A D : Type*} {S : Finset A} (r : BagRelation D S) :
+    BagRelation.dedup (BagRelation.union r r) = BagRelation.dedup r :=
+  BagRelation.dedup_union_self r
+
+example {A D : Type*} {S : Finset A} (r : Finset (Tuple A D)) (hr : IsOver S r) :
+    BagRelation.dedup (BagRelation.ofFinset r hr) = BagRelation.ofFinset r hr :=
+  BagRelation.dedup_ofFinset r hr
+
+example {A D : Type*} [DecidableEq A] [DecidableEq D] {S : Finset A} (c : Cond A D)
+    (hc : c.attrs ⊆ S) (r : BagRelation D S) :
+    BagRelation.dedup (BagRelation.select c hc r) =
+      BagRelation.select c hc (BagRelation.dedup r) :=
+  BagRelation.dedup_select c hc r
+
+-- A multiplicity of seven becomes one, and a tuple outside the bag stays at zero.
+example : BagRelation.dedup rightBag (rightTuple 2) = 1 := by
+  simp [rightBag]
+
+example : BagRelation.dedup rightBag (rightTuple 3) = 0 := by
+  simp [rightBag, Finsupp.single_eq_of_ne, right_disagree]
+
+-- A self-union doubles the count to fourteen; duplicate elimination brings it back to one.
+example : BagRelation.union rightBag rightBag (rightTuple 2) = 14 := by
+  simp [rightBag]
+
+example : BagRelation.dedup (BagRelation.union rightBag rightBag) (rightTuple 2) = 1 := by
+  rw [BagRelation.dedup_union_self]
+  simp [rightBag]
+
+-- Duplicate elimination does not distribute over union: the union of two deduplicated copies
+-- counts the tuple twice.
+example : BagRelation.dedup (BagRelation.union rightBag rightBag) ≠
+    BagRelation.union (BagRelation.dedup rightBag) (BagRelation.dedup rightBag) := by
+  intro h
+  have h2 := DFunLike.congr_fun h (rightTuple 2)
+  simp [rightBag] at h2
+
+-- Selection keeps the count two of the matching tuple; duplicate elimination makes it one.
+example : BagRelation.dedup (BagRelation.select (Cond.eqConst 1 2) (by decide) leftBag)
+    (leftTuple 2) = 1 := by
+  have hc : (Cond.eqConst (1 : Attr) 2).eval (leftTuple 2).val = true := by decide
+  simp [hc, leftBag, Finsupp.single_eq_of_ne, Ne.symm left_disagree]
+
+-- A set relation already has every multiplicity at most one.
+example :
+    BagRelation.dedup (BagRelation.ofFinset {(leftTuple 2).val} set_isOver) (leftTuple 2) = 1 := by
+  simp
+
 end Cslib.Databases.BagRelationalAlgebraTests
