@@ -18,14 +18,19 @@ Fortuny, Grau, Oller-Marcén and Rúa give the following two cases:
 
 ## Proof depends on
 
+
 - For a prime modulus $p$, Proposition 1 recalls the result of Brawley, Carlitz and Levine that the sum vanishes unless both $p$ and $d$ equal two.
 - For $M_2(\mathbb F_2)$, Proposition 2 uses $A^8=A^2$ to make the sums periodic from exponent two onward, and evaluates the initial sums to obtain the stated exponent classes.
 - Proposition 3 lifts from $p^s$ to $p^{s+1}$ by grouping matrices according to their reduction, and Corollary 1 deduces vanishing at prime powers other than the exceptional prime modulus and size.
 - Lemma 2 counts $(n/m)^{d^2}$ lifts of each matrix modulo a divisor $m$ of $n$, so the [Chinese remainder theorem for pairwise comaximal ideals](../../../../RingTheory/commutative-rings/operations-on-ideals/chinese-remainder-theorem-for-rings.md) combines the prime-power sums entrywise with their multiplicities.
+- [Power sums of two-by-two matrices modulo two](two-by-two-power-sum-mod-two.md)
+- [Lifting a matrix power sum to the next prime power](matrix-power-sum-prime-power-lift.md)
+- [Vanishing of matrix power sums at higher prime powers](matrix-power-sum-prime-power-vanishing.md)
+- [Reduction of a matrix power sum to a divisor](matrix-power-sum-divisor-reduction.md)
 
 ## Expansion
 
-A formal proof still needs the matrix sum for prime moduli, its lift through successive prime powers, and the assembly of those values modulo $n$.
+The missing prime-modulus base case is vanishing for every positive exponent when $(p,d)\ne(2,2)$: Proposition 1, p. 2, of arXiv:1505.08132v1 cites Brawley, Carlitz and Levine, Corollary 3.2. The higher-prime-power vanishing page takes that base case as a hypothesis for these pairs, and the source proof of the lift also uses its first-power instance. Proposition 2 supplies the sum at the exceptional pair $(p,d)=(2,2)$, and vanishing at $2^s$ for $d=2$ and $s\ge 2$ follows from the lift without the general base case. The lift still requires the digit decomposition of Lemma 1: each integer matrix with entries in $\{0,\ldots,p^{s+1}-1\}$ has a unique expression $A+p^sB$ with the entries of $A$ in $\{0,\ldots,p^s-1\}$ and those of $B$ in $\{0,\ldots,p-1\}$. For assembly modulo $n$, Lemma 2 gives the weighted component at each prime-power divisor, and the Chinese remainder theorem combines these components entrywise. In the nonzero case $n/2$ is odd, so the weighted component modulo two is the identity, and all odd prime-power components are zero. Their common representative modulo $n$ is $(n/2)I_2$.
 
 ## Related results
 
