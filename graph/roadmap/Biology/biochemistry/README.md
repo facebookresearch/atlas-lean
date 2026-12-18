@@ -2,6 +2,10 @@
 
 Molecular biochemistry connects amino-acid chemistry, binding, folding and membrane equilibria with metabolism, cellular energy budgets, gene expression, biomaterials, drug delivery and local immune modulation. Mathematical model results are distinguished from empirical findings and research questions, with source-qualified examples from Natalie Artzi and collaborators.
 
+- [Carbohydrate conversions](carbohydrate-conversions/README.md): reactions of single enzymes that act on sugars and related compounds.
+- [Amino acid reactions](amino-acid-reactions/README.md): reactions of single enzymes that act on amino acids.
+- [Degradation and detoxification](degradation-and-detoxification/README.md): reactions of single enzymes that break down or remove compounds.
+
 ## Reading order
 
 The subfields run in course order: protein structure and function, then bioenergetics and carbohydrate metabolism, lipid metabolism, nitrogen metabolism, the integration of metabolism, nutrition, and the storage and expression of genetic information; further topics come last, followed by the research subfields.
