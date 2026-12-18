@@ -514,11 +514,8 @@ theorem transferV_denom_natDegree_le {n m k p : ℕ} (S : LTIStructure n m k p)
   by_cases hn : n = 0
   · subst n
     simp [transferV, Matrix.mulVec]
-  · have hn' : 0 < n := Nat.pos_of_ne_zero hn
-    have hk : 0 < k := Nat.zero_lt_of_lt i.isLt
-    let S' := transferVFreeze S θ
-    have hbound := (transfer_degree_bounds n 1 k 1 hn' hk one_pos S' Set.univ_nonempty 1
-      one_pos (by intro h; omega)).1 (0 : Fin 1 → ℝ) (Set.mem_univ _) i
+  · let S' := transferVFreeze S θ
+    have hbound := (transfer_degree_bounds n 1 k 1 S').1 (0 : Fin 1 → ℝ) (Set.mem_univ _) i
     simpa [S', transferVFreeze, transferV, resolvent] using hbound
 
 /-- Every reduced denominator of the input transfer `W = C(sI - A)⁻¹B` has degree at most the
@@ -532,12 +529,8 @@ theorem transferW_denom_natDegree_le {n m k p : ℕ} (S : LTIStructure n m k p)
   by_cases hn : n = 0
   · subst n
     simp [transferW, Matrix.mul_apply]
-  · have hn' : 0 < n := Nat.pos_of_ne_zero hn
-    have hk : 0 < k := Nat.zero_lt_of_lt i.isLt
-    have hm : 0 < m := Nat.zero_lt_of_lt j.isLt
-    let S' := transferWFreeze S θ
-    have hbound := (transfer_degree_bounds n m k 1 hn' hk one_pos S' Set.univ_nonempty 1
-      one_pos (by intro h; omega)).2.1 (0 : Fin 1 → ℝ) (Set.mem_univ _) i j
+  · let S' := transferWFreeze S θ
+    have hbound := (transfer_degree_bounds n m k 1 S').2.1 (0 : Fin 1 → ℝ) (Set.mem_univ _) i j
     simpa [S', transferWFreeze, transferW, resolvent] using hbound
 
 /-! ### Canonical coefficients -/

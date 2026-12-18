@@ -37,7 +37,7 @@ The result uses the Mathematical Appendix, proof of Proposition 1, equations (A1
 namespace MetaMathlibExt
 
 /-- **Nash sharing with the surplus recursions gives the Stole–Zwiebel wage equation.**
-All quantities are real. Let $\eta,\beta,q\in(0,1)$, $c\ge 0$ and $f\in[0,1]$. The marginal
+All quantities are real, with $\eta < 1$ and $q > 0$. The marginal
 product $M$, expected hiring cost saved $T$ and expected marginal surplus in the freeze region $I$
 are supplied numbers. If $J=M-w-w_n n+\beta(T+I)$, $\Upsilon=b+\beta U'+\beta f\eta c/((1-\eta)q)$,
 $W=w+\beta U'+\beta\eta(T+I)/(1-\eta)$ and $(1-\eta)(W-\Upsilon)=\eta J$, then

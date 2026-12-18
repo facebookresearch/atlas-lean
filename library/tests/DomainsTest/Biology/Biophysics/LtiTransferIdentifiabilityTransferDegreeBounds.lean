@@ -46,8 +46,7 @@ example : ((transferV testStruct (fun _ => 0) 0).denom.natDegree ≤ 2)
     ∧ ((transferW testStruct (fun _ => 0) 0 0).denom.natDegree ≤ 2)
     ∧ ((transferV testStruct (fun _ => 0) 0).num.natDegree ≤ 2 - 1)
     ∧ ((transferW testStruct (fun _ => 0) 0 0).num.natDegree ≤ 2 - 1) := by
-  have h := transfer_degree_bounds 2 1 1 1 (by norm_num) (by norm_num) (by norm_num)
-    testStruct Set.univ_nonempty 1 (by norm_num) (fun hm => absurd hm (by norm_num))
+  have h := transfer_degree_bounds 2 1 1 1 testStruct
   obtain ⟨hVden, hWden, hnum⟩ := h
   have hmem : (fun _ : Fin 1 => (0 : ℝ)) ∈ testStruct.Theta := Set.mem_univ _
   obtain ⟨hVnum, hWnum⟩ := hnum testStruct_compartmental (fun _ => 0) hmem
@@ -73,8 +72,7 @@ theorem testStructNoncomp_not : ¬ IsCompartmental testStructNoncomp := by
 /-- Denominator bounds hold without compartmentality. -/
 example : ((transferV testStructNoncomp (fun _ => 0) 0).denom.natDegree ≤ 2)
     ∧ ((transferW testStructNoncomp (fun _ => 0) 0 0).denom.natDegree ≤ 2) := by
-  have h := transfer_degree_bounds 2 1 1 1 (by norm_num) (by norm_num) (by norm_num)
-    testStructNoncomp Set.univ_nonempty 1 (by norm_num) (fun hm => absurd hm (by norm_num))
+  have h := transfer_degree_bounds 2 1 1 1 testStructNoncomp
   obtain ⟨hVden, hWden, -⟩ := h
   have hmem : (fun _ : Fin 1 => (0 : ℝ)) ∈ testStructNoncomp.Theta := Set.mem_univ _
   exact ⟨hVden _ hmem _, hWden _ hmem _ _⟩
