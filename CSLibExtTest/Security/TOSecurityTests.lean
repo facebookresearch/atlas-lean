@@ -9,7 +9,6 @@ module
 
 public import CSLibExt.Security.TOSecurity
 import Mathlib.Basic.Finite.Prod
-import Mathlib.Tactic.DeriveFintype
 
 /-!
 # Tests for TO-security
@@ -24,9 +23,13 @@ inductive Role
   | writer
   | relay
   | reader
-  deriving Fintype
+  deriving DecidableEq
 
 open Role
+
+instance instFintypeRole : Fintype Role where
+  elems := {writer, relay, reader}
+  complete u := by cases u <;> simp
 
 def path : NoninterferencePolicy Role where
   allows u v := u = v ∨ (u = writer ∧ v = relay) ∨ (u = relay ∧ v = reader)
