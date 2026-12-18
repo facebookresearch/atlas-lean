@@ -47,7 +47,7 @@ A good expansion adds and links pages for Mazur and Rubin's rank result for cycl
 - Prove that for a finite Galois extension $L/\mathbb{Q}$, $\bigcap_{g \in \operatorname{Gal}(L/\mathbb{Q})} \mathcal{O}_{L^{\langle g \rangle}} = \mathbb{Z}$, where $L^{\langle g \rangle}$ is the [fixed field](../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/fixed-field-of-automorphisms.md) of $g$ (stated without proof in Mazur and Rubin, 2010, proof of Theorem 8.1, p. 571).
 - Prove that for a number field $K$ with Galois closure $L$ of $K/\mathbb{Q}$ and each $g \in \operatorname{Gal}(L/\mathbb{Q})$, the ring $\mathcal{O}_{L^{\langle g \rangle}}$ is [Diophantine](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/is-diophantine-set.md) over $\mathcal{O}_L$, by [the cyclic-extension page](integers-diophantine-in-cyclic-extensions-under-2-parity.md) applied to $L/L^{\langle g \rangle}$ (Mazur and Rubin, 2010, proof of Theorem 8.1, p. 571).
 - Prove that $\mathbb{Z}$ is Diophantine over $\mathcal{O}_L$, as the intersection of the finitely many Diophantine sets $\mathcal{O}_{L^{\langle g \rangle}}$ ([Intersections of Diophantine sets are Diophantine](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/inter.md)) (Mazur and Rubin, 2010, proof of Theorem 8.1, p. 571).
-- Prove that $\mathbb{Z}$ is Diophantine over $\mathcal{O}_K$ (Mazur and Rubin, 2010, proof of Theorem 8.1, p. 571).
+- Find a source for the fact that if $K \subseteq L$ are number fields and $\mathbb{Z}$ is Diophantine over $\mathcal{O}_L$, then $\mathbb{Z}$ is Diophantine over $\mathcal{O}_K$.
 
 ## Sources
 

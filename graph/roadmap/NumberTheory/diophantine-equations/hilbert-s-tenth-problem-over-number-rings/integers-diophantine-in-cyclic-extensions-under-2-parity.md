@@ -23,6 +23,8 @@ If Conjecture $\mathrm{ST}_2(F)$ holds for every [subfield](../../../Algebra/rin
 ## Expansion
 
 - Prove that every cyclic extension $L/K$ of number fields is a tower $K = K_0 \subset K_1 \subset \cdots \subset K_n = L$ in which each $K_{i+1}/K_i$ is cyclic of [prime](../../primes-primality/prime-number.md) degree (stated without proof in Mazur and Rubin, 2010, proof of Corollary 8.4, p. 571).
+- Prove that if Conjecture $\mathrm{ST}_2(K_i)$ holds, there is an elliptic curve $E$ over $K_i$ with $\operatorname{rk} E(K_{i+1}) = \operatorname{rk} E(K_i) = 1$ ([Over a cyclic extension of number fields of prime degree some elliptic curve keeps its rank, of rank one under the 2-parity conjecture](cyclic-prime-degree-rank-stability-under-2-parity.md)) (Mazur and Rubin, 2010, proof of Corollary 8.4, p. 571).
+- Prove that $\mathcal{O}_{K_i}$ is Diophantine over $\mathcal{O}_{K_{i+1}}$ for each $i$ ([Hilbert's tenth problem over a ring of integers is undecidable given a rank-one elliptic curve](h10-undecidable-given-a-rank-one-elliptic-curve.md)) (Mazur and Rubin, 2010, proof of Corollary 8.4, p. 571).
 
 ## Sources
 
