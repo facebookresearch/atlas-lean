@@ -35,6 +35,7 @@ namespace MetaMathlibExt.Complexity.NPComplete.DominatingSetPartialGrid.EmitGrid
 open Turing Function MetaMathlibExt MetaMathlibExt.ComplexityTheory
 open MetaMathlibExt.BitstringEncoding MetaMathlibExt.TM2Program MetaMathlibExt.TM2Embedding
 open Cslib.Complexity Cslib.Complexity.Karp Cslib.Complexity.PolynomialEncoding
+open Cslib.Complexity.DenseSAT.Converter (bitEncode_cons)
 open Cslib.Complexity.DensestKSubgraph.Internal
 open Cslib.Complexity.SatVerifier (Sym)
 open Computability (encodeNat)
@@ -372,9 +373,6 @@ def st (x : List Bool) (n m cols cur other kVal : ℕ) (eout nout : List Bool) :
   | .edge k => match k with | .output => eout | _ => []
   | .num k => match k with | .O => nout | _ => []
 
-private theorem bitEncode_cons_edge (e : ℕ × ℕ) (es : List (ℕ × ℕ)) :
-    bitEncode (e :: es) = delimit (bitEncode e) ++ bitEncode es := rfl
-
 private theorem bitEncode_instance_eq (n : ℕ) (es : List (ℕ × ℕ)) (k : ℕ) :
     bitEncode ((n, es, k) : DominatingSetInstance) =
       delimit (encodeNat n) ++ delimit (bitEncode es) ++ encodeNat k := by
@@ -558,7 +556,7 @@ private theorem run_varList (x : List Bool) (n m cols cur other kVal : ℕ)
     obtain ⟨v1, hr1⟩ :=
       run_site (.varList ⟨k, hlt⟩) x n m cols cur other kVal (bitEncode acc) nout v
     simp only [siteUseOther, siteOffsets, siteNext, Bool.false_eq_true, ↓reduceIte] at hr1
-    rw [← bitEncode_cons_edge] at hr1
+    rw [← bitEncode_cons (α := ℕ × ℕ)] at hr1
     have hvalid := varEdges_valid varEdges[k] (List.getElem_mem hlt)
     obtain ⟨v2, hr2⟩ := ih (k + 1) (by omega) (by omega)
       ((cur + varEdges[k].1, cur + varEdges[k].2) :: acc) v1
@@ -601,7 +599,7 @@ private theorem run_tileList (x : List Bool) (n m cols cur other kVal : ℕ)
     obtain ⟨v1, hr1⟩ :=
       run_site (.tileList ⟨k, hlt⟩) x n m cols cur other kVal (bitEncode acc) nout v
     simp only [siteUseOther, siteOffsets, siteNext, Bool.false_eq_true, ↓reduceIte] at hr1
-    rw [← bitEncode_cons_edge] at hr1
+    rw [← bitEncode_cons (α := ℕ × ℕ)] at hr1
     have hvalid := tileAllEdges_valid tileBaseEdges[k]
       (List.mem_append_left _ (List.getElem_mem hlt))
     obtain ⟨v2, hr2⟩ := ih (k + 1) (by omega) (by omega)
@@ -745,12 +743,12 @@ private theorem run_varLoop (x : List Bool) (n m : ℕ) :
     obtain ⟨v2, hpos⟩ := run_site .varPos x n m rem (varBase j) (n * varV + 2 * j * tileV)
       (j * varK) (bitEncode ((shiftEdges (varBase j) varEdges).reverse ++ acc)) [] v1
     simp only [siteUseOther, siteOffsets, siteNext, ↓reduceIte] at hpos
-    rw [← bitEncode_cons_edge] at hpos
+    rw [← bitEncode_cons (α := ℕ × ℕ)] at hpos
     obtain ⟨v3, hneg⟩ := run_site .varNeg x n m rem (varBase j) (n * varV + 2 * j * tileV)
       (j * varK) (bitEncode ((varBase j + vPosOut, n * varV + 2 * j * tileV + tInV) ::
         ((shiftEdges (varBase j) varEdges).reverse ++ acc))) [] v2
     simp only [siteUseOther, siteOffsets, siteNext, ↓reduceIte] at hneg
-    rw [← bitEncode_cons_edge] at hneg
+    rw [← bitEncode_cons (α := ℕ × ℕ)] at hneg
     have hblk : (varBase j + vNegOut, n * varV + 2 * j * tileV + (tileV + tInV)) ::
         (varBase j + vPosOut, n * varV + 2 * j * tileV + tInV) ::
         ((shiftEdges (varBase j) varEdges).reverse ++ acc) = varBlockEdges n j ++ acc := by
@@ -912,7 +910,7 @@ private theorem run_rowLoop (m n i : ℕ) (hi : i < m) :
         obtain ⟨v2, hs⟩ := run_site .tileOr bits.tail n (m - 1 - i) rem tb up kv
           (bitEncode (e0 ++ acc)) [] true
         simp only [siteUseOther, siteOffsets, siteNext, Bool.false_eq_true, ↓reduceIte] at hs
-        rw [← bitEncode_cons_edge] at hs
+        rw [← bitEncode_cons (α := ℕ × ℕ)] at hs
         refine ⟨v2, ((hpop.le le_rfl).trans hs).mono ?_⟩
         dsimp only [B, tileOrEdge, tileV] at htb_le ⊢; omega
     obtain ⟨v2, hOrRun⟩ := hOr
@@ -947,11 +945,11 @@ private theorem run_rowLoop (m n i : ℕ) (hi : i < m) :
         obtain ⟨va, hra⟩ := run_site .tileRight bits.tail n (m - 1 - i) (rem' + 1) tb up kv
           (bitEncode (e1 ++ acc)) [] true
         simp only [siteUseOther, siteOffsets, siteNext, Bool.false_eq_true, ↓reduceIte] at hra
-        rw [← bitEncode_cons_edge] at hra
+        rw [← bitEncode_cons (α := ℕ × ℕ)] at hra
         obtain ⟨vb, hrb⟩ := run_site .tileHoriz bits.tail n (m - 1 - i) (rem' + 1) tb up kv
           (bitEncode ((tb + tileRightEdge.1, tb + tileRightEdge.2) :: (e1 ++ acc))) [] va
         simp only [siteUseOther, siteOffsets, siteNext, Bool.false_eq_true, ↓reduceIte] at hrb
-        rw [← bitEncode_cons_edge] at hrb
+        rw [← bitEncode_cons (α := ℕ × ℕ)] at hrb
         have hcons : (tb + tOutH, tb + (tileV + tInH)) ::
             (tb + tileRightEdge.1, tb + tileRightEdge.2) :: (e1 ++ acc) =
             ((tb + tOutH, tb + tileV + tInH) ::
@@ -985,7 +983,7 @@ private theorem run_rowLoop (m n i : ℕ) (hi : i < m) :
         obtain ⟨v4, hrv⟩ := run_site .tileVert bits.tail n (m - 1 - i) rem tb up kv
           (bitEncode (e2 ++ acc)) [] true
         simp only [siteUseOther, siteOffsets, siteNext, ↓reduceIte] at hrv
-        rw [← bitEncode_cons_edge] at hrv
+        rw [← bitEncode_cons (α := ℕ × ℕ)] at hrv
         have hblk : (tb + tOutV, up + tInV) :: (e2 ++ acc) =
             tileBlockEdges m n i c isOr ++ acc := by
           unfold tileBlockEdges
