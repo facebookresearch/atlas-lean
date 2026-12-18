@@ -8,7 +8,7 @@
 - [A number as a symbol](to-sym.md)
 - [A symbol as a number](sym-val.md)
 - [Symbols of a machine code are read as their values](sym-val-apply.md)
-- [Reading symbols as numbers is injective](sym-val-injective.md)
+- [Coercion from bounded natural numbers to natural numbers is injective](sym-val-injective.md)
 - [The machine of a code on a finite alphabet](fin-machine.md)
 - [The finite-alphabet machine steps as the code's machine](step-fin-machine.md)
 - [The finite-alphabet machine stays within the code's states](supports-fin-machine.md)

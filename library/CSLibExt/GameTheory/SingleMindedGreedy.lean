@@ -718,7 +718,7 @@ theorem winners_pairwise_disjoint :
   open Cslib.Algorithms.Lean.Approximation in
   rw [winners_eq_map_greedyByList, List.pairwise_map]
   exact (GreedySetPacking.foldl_acceptStep (req ∘ order.get) (rankKey req bid ∘ order.get) []
-    _ [] (GreedySetPacking.pairwise_greedyOrder _) (by simp) (by simp) List.Pairwise.nil).1
+    _ [] (List.pairwise_insertionSort _ _) (by simp) (by simp) List.Pairwise.nil).1
 
 omit [DecidableEq ι] in
 theorem winners_nodup (hne : ∀ i ∈ order, (req i).Nonempty) :
@@ -769,7 +769,7 @@ theorem blocker_outranks {i : ι} (hi : i ∈ order) (hrej : i ∉ winners req b
   have hmem : ∀ {j}, j ∈ GreedySetPacking.greedyBy (req ∘ order.get)
       (rankKey req bid ∘ order.get) → order.get j ∈ winners req bid order := fun hj => by
     rw [winners_eq_map_greedyByList]
-    exact List.mem_map_of_mem (GreedySetPacking.mem_greedyBy.mp hj)
+    exact List.mem_map_of_mem (List.mem_toFinset.mp hj)
   rcases GreedySetPacking.greedyBy_charge (req ∘ order.get) (rankKey req bid ∘ order.get) k with
     hk | ⟨w, hw, hd, hkey, hsub⟩
   · exact absurd (hmem hk) hrej
