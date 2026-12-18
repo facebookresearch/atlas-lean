@@ -8,3 +8,7 @@ Identifiability of population size histories from the expected site frequency sp
 - [Folded-spectrum identifiability for piecewise families with growing pieces](folded-sfs-identifiability.md)
 - [Identifiability is not stable estimation](identifiability-is-not-stable-estimation.md)
 - [Bhaskar–Song identifiability theorems with the source's sign-change count](bhaskar-song-identifiability-with-the-source-sign-change-count.md)
+- [Piecewise-constant bottleneck family](piecewise-constant-bottleneck-family.md)
+- [First-coalescence bound for ordered bottleneck histories](bottleneck-first-coalescence-bound.md)
+- [An expected tree-length bound on one-site spectrum divergence](ordered-histories-sfs-kl-bound.md)
+- [One-site spectrum divergence across a bottleneck](bottleneck-sfs-kl-bound.md)

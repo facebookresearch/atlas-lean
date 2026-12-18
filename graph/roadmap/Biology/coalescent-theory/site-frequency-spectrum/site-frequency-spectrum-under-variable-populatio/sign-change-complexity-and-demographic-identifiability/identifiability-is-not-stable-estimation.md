@@ -4,14 +4,23 @@ A demographic model can be identifiable (distinct histories give distinct expect
 
 ## Proof depends on
 
+
 - [Inverse-logarithmic minimax lower bound for SFS-based size-history estimation](../minimax-limits-of-sfs-based-demographic-inference/inverse-logarithmic-minimax-lower-bound-for-sfs-based-size-history-estimation.md)
+- [Bhaskar–Song identifiability theorems with the source's sign-change count](bhaskar-song-identifiability-with-the-source-sign-change-count.md)
+- [One-site spectrum divergence across a bottleneck](bottleneck-sfs-kl-bound.md)
 
 ## Expansion
 
-1. The forward map from piecewise histories to expected spectra, and its injectivity, known for piecewise-constant histories.
-2. A modulus of continuity of the inverse on a compact class of histories, and explicit pairs of histories with close spectra.
-3. Total variation or KL distance between the induced data distributions, and the consequence for the error of any estimator.
-4. The role of regularization or prior information, as a separate statement.
+1. Connect the piecewise-constant forward evaluation to the normalized injectivity statement: for histories with at most $K$ constant pieces, make explicit the sufficient threshold $n\ge 2K$ and the need to fix present size or work modulo simultaneous rescaling of time and size.
+2. Specify a compact class of histories and metrics on histories and spectra, then give a modulus of continuity for the inverse. The two envelope histories supply explicit close spectra in one-site KL, not an inverse modulus on a compact class.
+3. Relate the one-site divergence to the law of $s$ independent sites or of their empirical spectrum, and give the testing-to-estimation argument for a lower bound valid for every estimator. In a packing argument, verify the needed divergence bound for the actual comparisons: the bottleneck KL bound only applies when the two past size ranges are ordered. The linked minimax page records the rate conclusion.
+4. State separately what regularization or prior information adds, under explicit assumptions and with a specified estimation guarantee.
+
+## Depends on
+
+- [Generalized Descartes rule and sign-change complexity of population size families](generalized-descartes-rule-and-sign-change-complexity.md)
+- [Certified evaluation of the expected site frequency spectrum for piecewise-constant population size](../certified-evaluation-of-the-expected-sfs-for-pie.md)
+- [Piecewise-constant bottleneck family](piecewise-constant-bottleneck-family.md)
 
 ## Sources
 
