@@ -16,7 +16,7 @@ Countability of $A$ refers to the whole ring, whereas countability on the $T$ si
 ## Depends on
 
 - [Local ring](../../local-rings-and-residue-fields/local-ring.md) and [Noetherian ring](../../../noetherian-and-artinian-rings/noetherian-ring.md) give the ring conventions. The countability condition on $T$ uses the [Residue field of a local ring](../../local-rings-and-residue-fields/residue-field-local-ring.md).
-- In [Adically complete modules](../../adic-completion/adically-complete-module.md), take the ring as a module over itself and use its maximal ideal: $\widehat A=\varprojlim_{j\ge1} A/\mathfrak n^j$.
+- [The adic completion of a module as compatible residues](../../adic-completion/functoriality-of-adic-completions/completed-module-as-compatible-residues.md) gives $\widehat A$, applied to $A$ as a module over itself with the ideal $\mathfrak n$. [Adically complete modules](../../adic-completion/adically-complete-module.md), for $T$ over itself with its maximal ideal, gives the completeness of $T$.
 - Minimality is among the ideals satisfying [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md). The component dimensions use [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md) and [Krull dimension of a commutative semiring](../../krull-dimension/krull-dimension.md).
 - In the test for $d_1$, invert the elements outside $\mathfrak p$ as in [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md); the resulting ring must be a [Field](../../../../Algebra/rings-and-fields/field.md) for the prime to be grouped with another.
 - Under Definitions 2.1–2.3, excellence of $A$ requires universal catenarity and geometric regularity of its formal fibers: for every prime $P$ of $A$ and finite extension $L/\kappa(P)$, all local rings of $\widehat A\otimes_A L$ must be regular in the sense of [Regular local ring](../../regular-local-rings/regular-local-ring.md).
@@ -25,6 +25,10 @@ Countability of $A$ refers to the whole ring, whereas countability on the $T$ si
 
 - Corollary 4.14 handles dimension zero with $A=T$ and in positive dimension chooses $k$ blocks, leaving every singular minimal prime alone and keeping the quotient dimension constant in each block, then applies Proposition 4.13 to realize the blocks by contraction.
 - Proposition 4.15 uses [Completion of a Noetherian local ring is faithfully flat](../../adic-completion/kernels-of-evaluation-maps-out-of-adic-completio/faithfully-flat-adic-completion-maximal.md) to lift minimal primes, universal catenarity to make the components above each minimal prime of $A$ equidimensional, and the residue-field isomorphism to pass countability to $T/\mathfrak m$.
+
+## Expansion
+
+This node covers Theorem 1.4 of Baily–Loepp and follows its arXiv v1 text. A good expansion first adds the missing prerequisites as pages: excellent local rings, with formal fibers and their geometric regularity (now described only inside the last `## Depends on` item) and universally catenary rings, which have no page. For the proof it needs the construction behind Proposition 4.13 (the intersection-preserving subrings of Sections 3–4) and the formal-catenarity step used in Proposition 4.15, then the two implications as separate pages.
 
 ## Related results
 
