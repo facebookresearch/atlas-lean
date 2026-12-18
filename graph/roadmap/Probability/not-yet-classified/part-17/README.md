@@ -42,7 +42,6 @@
 - [Discrete Jordan Separation False](discrete-jordan-separation-false/README.md)
 - [Discrete Jordan Separation Variant](discrete-jordan-separation-variant/README.md)
 - [Ehrenfest Urn](ehrenfest-urn/README.md)
-- [Empirical Bernoulli KL](empirical-bernoulli-kl/README.md)
 - [Eulerian Hitting Time](eulerian-hitting-time/README.md)
 - [Even Batch Span Folded Inventory](even-batch-span-folded-inventory/README.md)
 - [Exchangeable Quadratic Form](exchangeable-quadratic-form/README.md)
