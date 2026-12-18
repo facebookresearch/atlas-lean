@@ -72,7 +72,6 @@ Epidemic models in which infected individuals are structured by the time since t
 - [Quarantine-route part of R₀ in the age-structured SEQIR model](quarantine-reproduction.md)
 - [Lyapunov functional of the age-structured SEQIR model](lyapunov-functional.md)
 - [Solutions of the age-structured SEQIR model](is-solution-5.md)
-- [Steady states, reproduction number and Lyapunov bound of the age-structured SEQIR model](basic-reproduction-number.md)
 - [Parameters](parameters.md)
 - [Birth rate](birth-rate.md)
 - [Waning speed](waning-speed.md)
