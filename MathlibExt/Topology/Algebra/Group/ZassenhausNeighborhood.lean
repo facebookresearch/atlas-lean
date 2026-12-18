@@ -147,18 +147,20 @@ theorem norm_inv_sub_one_le (u : Rˣ) (hu : ‖(u : R) - 1‖ < 1) :
   rw [le_div_iff₀ (sub_pos.mpr hu)]
   nlinarith
 
+/-- For a unit `u` of a seminormed ring with `‖u - 1‖ ≤ c < 1`, `‖u⁻¹ - 1‖ ≤ c / (1 - c)`. -/
+private lemma norm_inv_sub_one_le_of_norm_sub_one_le (u : Rˣ) {c : ℝ} (hc : c < 1)
+    (hu : ‖(u : R) - 1‖ ≤ c) : ‖(↑u⁻¹ : R) - 1‖ ≤ c / (1 - c) := by
+  exact (norm_inv_sub_one_le u (hu.trans_lt hc)).trans
+    (div_le_div₀ ((norm_nonneg _).trans hu) hu (sub_pos.mpr hc) (sub_le_sub_left hu 1))
+
 private lemma norm_mul_inv_le (u : Rˣ) (x : R) {c : ℝ} (hc : c < 1) (hu : ‖(u : R) - 1‖ ≤ c) :
     ‖x * (↑u⁻¹ : R)‖ ≤ ‖x‖ / (1 - c) := by
-  have hinv := norm_inv_sub_one_le u (hu.trans_lt hc)
-  have hd : 0 < 1 - c := sub_pos.mpr hc
-  have hratio : ‖(u : R) - 1‖ / (1 - ‖(u : R) - 1‖) ≤ c / (1 - c) := by
-    rw [div_le_div_iff₀ (sub_pos.mpr (hu.trans_lt hc)) hd]
-    nlinarith [norm_nonneg ((u : R) - 1)]
+  have hinv := norm_inv_sub_one_le_of_norm_sub_one_le u hc hu
   have hx : x * (↑u⁻¹ : R) = x + x * ((↑u⁻¹ : R) - 1) := by noncomm_ring
   calc ‖x * (↑u⁻¹ : R)‖ ≤ ‖x‖ + ‖x‖ * (c / (1 - c)) := by
         rw [hx]
         exact (norm_add_le _ _).trans (add_le_add le_rfl ((norm_mul_le _ _).trans
-          (mul_le_mul_of_nonneg_left (hinv.trans hratio) (norm_nonneg _))))
+          (mul_le_mul_of_nonneg_left hinv (norm_nonneg _))))
     _ = ‖x‖ / (1 - c) := by field_simp; ring
 
 private lemma commutator_sub_one_eq (u v : Rˣ) :
@@ -237,13 +239,9 @@ theorem isCompact_setOf_norm_sub_one_le {c : ℝ} (hc : c < 1) :
   refine hpre.of_isClosed_subset hclosed fun u (hu : ‖(u : R) - 1‖ ≤ c) ↦ ⟨?_, ?_⟩
   · change (u : R) ∈ Metric.closedBall (1 : R) c
     rwa [Metric.mem_closedBall, dist_eq_norm]
-  · have hinv := norm_inv_sub_one_le u (hu.trans_lt hc)
-    have hratio : ‖(u : R) - 1‖ / (1 - ‖(u : R) - 1‖) ≤ c / (1 - c) := by
-      rw [div_le_div_iff₀ (sub_pos.mpr (hu.trans_lt hc)) (sub_pos.mpr hc)]
-      nlinarith [norm_nonneg ((u : R) - 1)]
-    change (↑u⁻¹ : R) ∈ Metric.closedBall (1 : R) (c / (1 - c))
+  · change (↑u⁻¹ : R) ∈ Metric.closedBall (1 : R) (c / (1 - c))
     rw [Metric.mem_closedBall, dist_eq_norm]
-    exact hinv.trans hratio
+    exact norm_inv_sub_one_le_of_norm_sub_one_le u hc hu
 
 /-- In a proper normed ring, a discrete subgroup `H` of `Rˣ` has only finitely many elements `u`
 with `‖u - 1‖ < c`, for every `c < 1`. -/
