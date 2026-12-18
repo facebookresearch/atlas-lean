@@ -9,3 +9,5 @@ Variants of the SIS, SIR and SAIR models with Caputo fractional time derivatives
 - [Deterministic compartmental models](deterministic-compartmental-models/README.md)
 - [Optimal vaccination in multi-region discrete SIR](optimal-vaccination-in-multi-region-discrete-sir/README.md)
 - [Discrete-time epidemic models as quadratic stochastic operators](discrete-time-epidemic-models-as-quadratic-stochastic-operators/README.md)
+- [Global Stability of Endemic Equilibria](global-stability-of-endemic-equilibria/README.md)
+- [Stochastic Epidemics and Spatial Spread](stochastic-epidemics-and-spatial-spread/README.md)

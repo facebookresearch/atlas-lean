@@ -15,3 +15,4 @@ Population measures of disease and of interventions: infection risk by age, attr
 - [The comorbidity-adjusted YLD of a cause never exceeds its unadjusted YLD](comorbidity-adjusted-yld-le-yld.md)
 - [The expected combined disability under independent draws across causes](integral-combined-disability-of-i-indep.md)
 - [Population Attributable Fraction](population-attributable-fraction/README.md)
+- [Reproduction Numbers and Vaccine Effects](reproduction-numbers-and-vaccine-effects/README.md)

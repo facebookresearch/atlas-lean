@@ -7,3 +7,4 @@ Identity by descent between malaria parasites: expected relatedness of parasite 
 - [Intrahost relatedness of polygenomic infections](intrahost-relatedness-of-polygenomic-infections/README.md)
 - [Relatedness of cotransmitted parasites](relatedness-of-cotransmitted-parasites/README.md)
 - [Transmission trees on a fixed phylogeny](transmission-trees-on-a-fixed-phylogeny/README.md)
+- [Strain Competition and Immuno-Epidemiology](strain-competition-and-immuno-epidemiology/README.md)
