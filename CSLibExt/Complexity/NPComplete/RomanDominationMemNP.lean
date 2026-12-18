@@ -67,8 +67,8 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### Labels of a certificate -/
 
-/-- The certificate: entries `(v, b, u)`, read "`v` has label `2`" when `b` is true, and "`v` has
-label `0`, and its neighbor `u` has label `2`" when `b` is false. -/
+/-- The certificate: entries `(v, b, u)`. An entry with `b` true gives the vertex `v` label `2`; an
+entry with `b` false gives `v` label `0` and names a neighbor `u` of label `2`. -/
 private abbrev Certificate := List (ℕ × Bool × ℕ)
 
 /-- The label of the number `v`: `2` when an entry of label `2` names it, else `0` when an entry
