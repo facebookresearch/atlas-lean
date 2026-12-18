@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/ModelTheory/SquarelikeDiscriminatingGroupKourovka15Problem86Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "aa18b33f2cdf8dc3b34934942fc266d7d6551c33f3543ad718013f201083f60c", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "0ac5276e9ee3cdfd12f2f56b68de7426d7d8106c46717a92c16395b953ea142e"}
-  ]
-}

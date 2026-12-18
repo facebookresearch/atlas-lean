@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Enumerative/CatalanWordsCapacityCatalanMaxEndCapacityDistGenFun.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c8f681c9cf4ed5c23ecce1dc9d02c96bec42329f367d63a07775c9af01d70a4b", "rationale": "Moved `dilateInvertSeries` from WantedExt/Combinatorics/Enumerative/CatalanWordsCapacityWanted.lean when `catalanMaxEndCapacityDist_genFun` was proved, preserving their names, definitions and statements. Also: Reuse the capacity-recurrence lemmas of CatalanCapacityRecurrence.lean instead of copying them, express dilateInvertSeries as a composite of ring homomorphisms for its ring laws, and move constantCoeff_dilateInvertSeries beside the definition, preserving all names and statements. Also: Moved `catalanMaxEndCapacityDist_recurrence` from WantedExt/Combinatorics/Enumerative/CatalanWordsCapacityWanted.lean, proved by the existing private `b_recurrence`, preserving its name, statement and docstring."}
-  ]
-}

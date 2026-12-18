@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Dynamics/SymbolicDynamics/AperiodicConjugacy.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "a2c1d6dea2e413260a4ce2d21632f5709d21889ff5747519e9ddab53e9c1857d", "rationale": "Moved from WantedExt/Dynamics/AMR43Problem1Wanted.lean when the wanted statement was proved, preserving declaration names and statements. Also: The moved docstring keeps ATLAS-side text from WantedExt/Dynamics/AMR43Problem1Wanted.lean that Formal-Math does not have yet (its backport is still owed). Also: proves a repeated argument once (quality pass); no statement or docstring changes. Also: complete the dataset credit (UnsolvedMath, CC BY 4.0) in the source-record comment (Atlas credit completion). Also: give the docstring of `conjecture_refuted` a neutral bold title naming the statement."}
-  ]
-}

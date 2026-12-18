@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/RingTheory/Length/Exact.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "52c93329d1a037d094562ddd419c2bc842792611e8d64908a3c16471ec3057c7", "rationale": "Retain regular-ring length transport, finite middle length from finite ends and the six-term alternating identity. Use the stock Module.length_eq_add_of_exact on the actual range-factorized exact pair for the extended middle-length equality; the natural-range identity reuses Module.exactPair_length_toNat. Preserve all interior exactness, finite endpoint-length and endpoint morphism hypotheses, with the original independent scalar/module worlds. Both exact-length declaration docstrings explicitly retain their commutative-ring base; proofs and signatures are unchanged. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "9a495da20622876d4a72852b4de7e0921e976bc0", "upstream_sha256": "bbd80270024b4a24351f6c66b98083e8fffdd07e4aba53f930440422699020be"}
-  ]
-}

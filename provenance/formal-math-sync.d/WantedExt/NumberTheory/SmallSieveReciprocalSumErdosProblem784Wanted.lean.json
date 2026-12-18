@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/NumberTheory/SmallSieveReciprocalSumErdosProblem784Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "de4b821d22bbfd5430e90eb397cb475060f0981cd3c3e76522055dae080d7886", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "bf749513135824c93d8fbbcb0d13d5708e347f87c984aa8807afc42ed2d7f959"}
-  ]
-}

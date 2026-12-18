@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/SimpleGraph/EdgeIndexedMultigraph.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "c4d7702dcb9f76d50185ad05900111540d7289063b9dead4e1718bca11064959", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #971). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "d310a921e9b72dbb5524f6ac96d4429da5376fcc2ad27e2b157411d38c6cdacf"}
-  ]
-}

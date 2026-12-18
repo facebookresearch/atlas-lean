@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Analysis/FunctionalAnalysis/MuntzSzasz.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "fc4c9b5acaef747720ac898f91feabecd84d96bb44164ce40c86555ac0c47e88", "rationale": "Record the ATLAS-side changes already merged in f828988d6ce57b1156a4e6844b587d96ea4aa039 (Restate functional analysis docstrings flagged by the Atlas wiki audit); the previous published hash predates those changes. Also adapted to the v4.36.0 toolchain bump. Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "4307cfbe2fc9eab7732ccab3ba1c74c3a09510d550926d524b246b722cdba0c8"}
-  ]
-}

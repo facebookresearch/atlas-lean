@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GraphTheory/MonochromaticTriangleUncoveredEdgesErdosProblem639Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "25e68372da88f3a203a5ccf408fb043c3ba7b3b4a72e7144cf254cca001ec784", "rationale": "ATLAS-side docstring edit not in formal-math: the InMonoTriangle docstring says that the test admits x = y. Also: move the definitions and proved bound to MathlibExt and re-export them here. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "caac5b87d7e4c721dc181f49782a692d87ae866662050b9a17cfe047a357e470"}
-  ]
-}
