@@ -23,8 +23,6 @@ open scoped BigOperators
 For every positive input length $n$, clip the sum of the $n$ independent fair signs,
 divided by $\sqrt{6n}$, to the interval $[-1,1]$. Its mean is zero and its variance is at
 least $1/12$, while changing any one input has quadratic influence at most $1/(6n)$.
-Thus the logarithmic influence lower bound for Boolean-valued outputs cannot extend to
-all bounded real outputs of variance bounded below.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 9.20, p. 273, which asks for failure of the KKL conclusion for
