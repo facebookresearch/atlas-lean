@@ -256,20 +256,6 @@ theorem measurable_stackHits (i : Fin k) : ∀ s, Measurable (stackHits i s)
       (((measurable_pi_apply i).comp (measurable_pi_apply s)) (measurableSet_singleton 1))
       measurable_const measurable_const)
 
-/-- **The empirical conversion rate is measurable.** For an arm $i$ and $s\ge0$, the fraction of
-the rewards $x_{0,i},\ldots,x_{s-1,i}$ that equal $1$ (and $0$ for $s=0$) is a measurable
-function of the reward stack $x=(x_{m,j})_{m\ge0,\,0\le j<k}$, for the product of the Borel
-σ-algebras on the stacks and the Borel σ-algebra on $[0,1]$.
-
-Source: A. Garivier and O. Cappé, *The KL-UCB Algorithm for Bounded Stochastic Bandits and
-Beyond*, Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
-§2, p. 362, and Algorithm 1, p. 363.
-The ratio of reward sum to draw count is the empirical conversion rate for binary
-observations. The source does not state this measurability result.
-<https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf> -/
-theorem measurable_stackRate (i : Fin k) (s : ℕ) : Measurable (stackRate i s) :=
-  (measurable_of_countable (fun m ↦ ofCounts m s)).comp (measurable_stackHits i s)
-
 /-- **On binary rewards the empirical conversion rate is the empirical mean.** Let
 $x=(x_{m,j})_{m\ge0,\,0\le j<k}$ be a reward stack of real numbers, $i$ an arm and $s\ge0$ such
 that each of $x_{0,i},\ldots,x_{s-1,i}$ is $0$ or $1$. Then the fraction of them that equal $1$

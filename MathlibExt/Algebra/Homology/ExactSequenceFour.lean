@@ -140,47 +140,18 @@ For the exact five-object sequence, coker(A₀ → A₁) → A₂ → ker(A₃ �
 theorem exactSequenceFourShortComplex_shortExact
     (S : ComposableArrows C 4) (hS : S.Exact) :
     (exactSequenceFourShortComplex S hS).ShortExact := by
-  let f := cokernel.desc (S.map' 0 1) (S.map' 1 2)
-    (hS.toIsComplex.zero 0)
-  let g := kernel.lift (S.map' 3 4) (S.map' 2 3)
-    (hS.toIsComplex.zero 2)
-  have hfg : f ≫ g = 0 := by
-    apply (cancel_epi (cokernel.π (S.map' 0 1))).1
-    apply (cancel_mono (kernel.ι (S.map' 3 4))).1
-    simpa only [f, g, Category.assoc, cokernel.π_desc_assoc, kernel.lift_ι,
-      comp_zero, zero_comp] using hS.toIsComplex.zero 1
-  let T := ShortComplex.mk f g hfg
-  change T.ShortExact
-  have hT : T.Exact := by
+  have hT : (exactSequenceFourShortComplex S hS).Exact := by
     rw [ShortComplex.exact_iff_exact_up_to_refinements]
     intro Z y hy
     have hy23 : y ≫ S.map' 2 3 = 0 := by
-      change y ≫ g = 0 at hy
-      calc
-        y ≫ S.map' 2 3 = y ≫ (g ≫ kernel.ι (S.map' 3 4)) := by
-          dsimp only [g]
-          rw [kernel.lift_ι]
-        _ = (y ≫ g) ≫ kernel.ι (S.map' 3 4) := by
-          rw [Category.assoc]
-        _ = 0 := by rw [hy, zero_comp]
+      rw [← exactSequenceFourShortComplex_g_ι S hS]
+      erw [← Category.assoc, hy, zero_comp]
     obtain ⟨Z', p, hp, x, hx⟩ :=
       (hS.exact' 1 2 3).exact_up_to_refinements y hy23
-    change p ≫ y = x ≫ S.map' 1 2 at hx
     refine ⟨Z', p, hp, x ≫ cokernel.π (S.map' 0 1), ?_⟩
-    calc
-      p ≫ y = x ≫ S.map' 1 2 := hx
-      _ = x ≫ (cokernel.π (S.map' 0 1) ≫ f) := by
-        dsimp only [f]
-        rw [cokernel.π_desc]
-      _ = (x ≫ cokernel.π (S.map' 0 1)) ≫ f := by
-        rw [Category.assoc]
-  have hmono : Mono T.f := by
-    change Mono f
-    exact (hS.exact 0).mono_cokernelDesc
-  have hepi : Epi T.g := by
-    change Epi g
-    exact (hS.exact 2).epi_kernelLift
-  exact ShortComplex.ShortExact.mk' hT hmono hepi
+    simpa using hx
+  exact ShortComplex.ShortExact.mk' hT (hS.exact 0).mono_cokernelDesc
+    (hS.exact 2).epi_kernelLift
 
 end CategoryTheory.ComposableArrows
 

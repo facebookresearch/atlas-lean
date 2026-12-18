@@ -126,7 +126,7 @@ Source: J. Quedenfeld and S. Rahmann, *Variant tolerant read mapping using min-h
 arXiv:1702.01703 (2017), §2.1 (Lemma 1, the min-hash property, and the signature length $s$). -/
 theorem hasLaw_signatureAgreements_binomial [Finite U] [DecidableEq U]
     [MeasurableSpace (Equiv.Perm U)] [MeasurableSingletonClass (Equiv.Perm U)]
-    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {π : Fin s → Ω → Equiv.Perm U} (hindep : iIndepFun π P)
     (hunif : ∀ r, HasLaw (π r) (uniformOn Set.univ) P)
     {Q Q' : Finset U} (hQ : Q.Nonempty) (hQ' : Q'.Nonempty)

@@ -130,16 +130,8 @@ private lemma circular_offset {G : ℕ} (s p : Fin G) :
 private lemma card_translate {G : ℕ} (p : Fin G) (P : Fin G → Prop)
     [DecidablePred P] :
     (Finset.univ.filter fun s => P (s - p)).card = (Finset.univ.filter P).card := by
-  classical
   let : NeZero G := ⟨by have := p.isLt; omega⟩
-  refine Finset.card_bij (fun s _ => s - p) ?_ ?_ ?_
-  · intro s hs
-    simpa using hs
-  · intro s hs t ht h
-    exact sub_left_injective h
-  · intro d hd
-    refine ⟨d + p, ?_, by simp⟩
-    simpa using hd
+  exact Finset.card_equiv (Equiv.subRight p) (by simp)
 
 private lemma card_all_starts {G N : ℕ} (P : Fin G → Prop) [DecidablePred P] :
     (Finset.univ.filter fun starts : Fin N → Fin G => ∀ j, P (starts j)).card =
@@ -182,25 +174,31 @@ private lemma card_closed_window {G V : ℕ} (hV : V + 1 ≤ G) (p : Fin G) :
   simpa only [Nat.lt_succ_iff, Nat.min_eq_right hV] using
     (Fin.card_filter_val_lt (n := G) (m := V + 1))
 
+/-- For decidable predicates `P` and `Q` on `Fin G` with `Q s → P s` for every `s`, the
+number of start tuples `Fin N → Fin G` whose starts all satisfy `P` but not all satisfy `Q`
+is `#{s | P s} ^ N - #{s | Q s} ^ N`. -/
+private lemma card_all_not_all {G N : ℕ} (P Q : Fin G → Prop) [DecidablePred P]
+    [DecidablePred Q] (hQP : ∀ s, Q s → P s) :
+    (Finset.univ.filter fun starts : Fin N → Fin G =>
+      (∀ j, P (starts j)) ∧ ¬ ∀ j, Q (starts j)).card =
+      (Finset.univ.filter P).card ^ N - (Finset.univ.filter Q).card ^ N := by
+  have hs : (Finset.univ.filter fun starts : Fin N → Fin G => ∀ j, Q (starts j)) ⊆
+      Finset.univ.filter fun starts => ∀ j, P (starts j) :=
+    Finset.monotone_filter_right _ fun starts _ h j => hQP _ (h j)
+  rw [← card_all_starts P, ← card_all_starts Q, ← Finset.card_sdiff_of_subset hs,
+    Finset.filter_and_not]
+
 private lemma card_run_end {G N V : ℕ} (hV : V + 1 ≤ G) (p : Fin G) :
     (Finset.univ.filter fun starts : Fin N → Fin G => EndsRun V starts p).card =
       (G - V) ^ N - (G - V - 1) ^ N := by
   classical
   let : NeZero G := ⟨by omega⟩
-  let A := Finset.univ.filter fun starts : Fin N → Fin G =>
-    ∀ j, ¬ (0 < (starts j - p).val ∧ (starts j - p).val ≤ V)
-  let B := Finset.univ.filter fun starts : Fin N → Fin G =>
-    ∀ j, ¬ ((starts j - p).val ≤ V)
-  have hBA : B ⊆ A := by
-    intro starts hs
-    simp only [B, A, Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
-    intro j hj
-    exact hs j hj.2
   have he : (Finset.univ.filter fun starts : Fin N → Fin G => EndsRun V starts p) =
-      A \ B := by
+      Finset.univ.filter fun starts : Fin N → Fin G =>
+        (∀ j, ¬ (0 < (starts j - p).val ∧ (starts j - p).val ≤ V)) ∧
+          ¬ ∀ j, ¬ ((starts j - p).val ≤ V) := by
     ext starts
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sdiff,
-      A, B, EndsRun, circular_offset]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, EndsRun, circular_offset]
     constructor
     · rintro ⟨⟨j, hj⟩, h⟩
       refine ⟨h, ?_⟩
@@ -214,23 +212,10 @@ private lemma card_run_end {G N V : ℕ} (hV : V + 1 ≤ G) (p : Fin G) :
       refine ⟨⟨j, ?_⟩, h⟩
       have heq : starts j - p = 0 := Fin.ext hz
       exact sub_eq_zero.mp heq
-  have hA : A.card = (G - V) ^ N := by
-    dsimp [A]
-    rw [card_all_starts (G := G) (N := N) (fun s : Fin G => ¬ (0 < (s - p).val ∧ (s - p).val ≤ V))]
-    have hc := Finset.card_filter_add_card_filter_not (s := Finset.univ)
-      (fun s : Fin G => 0 < (s - p).val ∧ (s - p).val ≤ V)
-    rw [card_forward_window hV p, Finset.card_univ, Fintype.card_fin] at hc
-    congr 1
-    omega
-  have hB : B.card = (G - V - 1) ^ N := by
-    dsimp [B]
-    rw [card_all_starts (G := G) (N := N) (fun s : Fin G => ¬ ((s - p).val ≤ V))]
-    have hc := Finset.card_filter_add_card_filter_not (s := Finset.univ)
-      (fun s : Fin G => (s - p).val ≤ V)
-    rw [card_closed_window hV p, Finset.card_univ, Fintype.card_fin] at hc
-    congr 1
-    omega
-  rw [he, Finset.card_sdiff, Finset.inter_eq_left.mpr hBA, hA, hB]
+  rw [he, card_all_not_all (fun s : Fin G => ¬ (0 < (s - p).val ∧ (s - p).val ≤ V))
+      (fun s : Fin G => ¬ ((s - p).val ≤ V)) (fun s hs h => hs h.2),
+    Finset.filter_not, Finset.filter_not, Finset.card_univ_sdiff, Finset.card_univ_sdiff,
+    card_forward_window hV p, card_closed_window hV p, Fintype.card_fin, Nat.sub_sub]
 
 /-- **Exact count of run ends**: for `V + 1 ≤ G`, summed over positions, the number of start
 tuples in which a run ends at `p` is `G ((G - V) ^ N - (G - V - 1) ^ N)`. -/
@@ -618,19 +603,12 @@ private lemma card_gap {G N L m : ℕ} (hL : 0 < L) (hm : 0 < m)
       (G - (L + m - 1)) ^ N - (G - (L + m)) ^ N := by
   classical
   let : NeZero G := ⟨by omega⟩
-  let A := Finset.univ.filter fun starts : Fin N → Fin G =>
-    ∀ j, L + m - 1 ≤ (x - starts j).val
-  let B := Finset.univ.filter fun starts : Fin N → Fin G =>
-    ∀ j, L + m - 1 ≤ (x - starts j).val ∧ (x - starts j).val < G - 1
-  have hBA : B ⊆ A := by
-    intro starts hs
-    simp only [B, A, Finset.mem_filter, Finset.mem_univ, true_and] at hs ⊢
-    exact fun j => (hs j).1
   have he : (Finset.univ.filter fun starts : Fin N → Fin G => GapAtLeast L m starts x) =
-      A \ B := by
+      Finset.univ.filter fun starts : Fin N → Fin G =>
+        (∀ j, L + m - 1 ≤ (x - starts j).val) ∧
+          ¬ ∀ j, L + m - 1 ≤ (x - starts j).val ∧ (x - starts j).val < G - 1 := by
     ext starts
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_sdiff,
-      A, B, gap_iff hL hm hLm]
+    simp only [Finset.mem_filter, Finset.mem_univ, true_and, gap_iff hL hm hLm]
     constructor
     · rintro ⟨ha, j, hj⟩
       refine ⟨ha, ?_⟩
@@ -647,36 +625,24 @@ private lemma card_gap {G N L m : ℕ} (hL : 0 < L) (hm : 0 < m)
       (Finset.univ.filter fun s : Fin G => a ≤ (x - s).val ∧ (x - s).val < b).card =
         b - a := by
     calc
-      _ = (Finset.univ.filter fun d : Fin G => a ≤ d.val ∧ d.val < b).card := by
-        refine Finset.card_bij (fun s _ => x - s) ?_ ?_ ?_
-        · intro s hs
-          simpa using hs
-        · intro s hs t ht h
-          exact sub_right_injective h
-        · intro d hd
-          refine ⟨x - d, ?_, by simp⟩
-          simpa using hd
+      _ = (Finset.univ.filter fun d : Fin G => a ≤ d.val ∧ d.val < b).card :=
+        Finset.card_equiv (Equiv.subLeft x) (by simp)
       _ = _ := card_between G a b hb
-  have hA : A.card = (G - (L + m - 1)) ^ N := by
-    dsimp [A]
-    rw [card_all_starts (G := G) (N := N) (fun s : Fin G => L + m - 1 ≤ (x - s).val)]
-    have hc : (Finset.univ.filter fun s : Fin G => L + m - 1 ≤ (x - s).val).card =
-        G - (L + m - 1) := by
-      have he : (Finset.univ.filter fun s : Fin G => L + m - 1 ≤ (x - s).val) =
-          Finset.univ.filter fun s : Fin G =>
-            L + m - 1 ≤ (x - s).val ∧ (x - s).val < G := by
-        ext s
-        simp
-      rw [he, ht _ _ le_rfl]
-    rw [hc]
-  have hB : B.card = (G - (L + m)) ^ N := by
-    dsimp [B]
-    rw [card_all_starts (G := G) (N := N)
-      (fun s : Fin G => L + m - 1 ≤ (x - s).val ∧ (x - s).val < G - 1),
-      ht _ _ (Nat.sub_le _ _)]
-    congr 1
+  have hP : (Finset.univ.filter fun s : Fin G => L + m - 1 ≤ (x - s).val).card =
+      G - (L + m - 1) := by
+    have he : (Finset.univ.filter fun s : Fin G => L + m - 1 ≤ (x - s).val) =
+        Finset.univ.filter fun s : Fin G =>
+          L + m - 1 ≤ (x - s).val ∧ (x - s).val < G := by
+      ext s
+      simp
+    rw [he, ht _ _ le_rfl]
+  have hQ : (Finset.univ.filter fun s : Fin G =>
+      L + m - 1 ≤ (x - s).val ∧ (x - s).val < G - 1).card = G - (L + m) := by
+    rw [ht _ _ (Nat.sub_le _ _)]
     omega
-  rw [he, Finset.card_sdiff_of_subset hBA, hA, hB]
+  rw [he, card_all_not_all (fun s : Fin G => L + m - 1 ≤ (x - s).val)
+      (fun s : Fin G => L + m - 1 ≤ (x - s).val ∧ (x - s).val < G - 1) (fun s hs => hs.1),
+    hP, hQ]
 
 /-- **Exact count of gaps of length at least `m`**: for `0 < L`, `0 < m` and `L + m ≤ G`,
 summed over positions, `G ((G - (L + m - 1)) ^ N - (G - (L + m)) ^ N)`. -/
@@ -752,15 +718,10 @@ theorem linUncovered {G L N : ℕ} (hL : L ≤ G) (x : Fin G) :
     rw [card_linCoveringStarts hL x, Finset.card_univ, Fintype.card_fin] at hc
     dsimp [k]
     omega
-  have he : (Finset.univ.filter fun starts : Fin N → Fin (G - L + 1) =>
-      ∀ j, ¬ ((starts j).val ≤ x.val ∧ x.val < (starts j).val + L)) =
-      Fintype.piFinset (fun _ : Fin N => Finset.univ.filter fun s : Fin (G - L + 1) =>
-        ¬ (s.val ≤ x.val ∧ x.val < s.val + L)) := by
-    ext starts
-    simp
   have hG : ((G - L + 1 : ℕ) : ℝ) ≠ 0 := by
     exact_mod_cast (show G - L + 1 ≠ 0 by omega)
-  rw [normalizedCount, he, Fintype.card_piFinset_const, hc, Nat.cast_pow,
+  rw [normalizedCount, card_all_starts (G := G - L + 1) (N := N)
+      (fun s => ¬ (s.val ≤ x.val ∧ x.val < s.val + L)), hc, Nat.cast_pow,
     Nat.cast_sub hk, ← div_pow]
   congr 1
   dsimp [k]

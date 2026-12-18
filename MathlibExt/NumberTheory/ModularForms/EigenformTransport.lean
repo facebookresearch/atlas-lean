@@ -186,7 +186,7 @@ theorem tensorToForm_injective [NeZero N] [IsDomain O] [IsPrincipalIdealRing O]
     (hφ : ∀ o : O, φ (algebraMap O O' o) = o) (hinj : Function.Injective φ) :
     Function.Injective (tensorToForm O N k ε φ hφ) := by
   classical
-  have := finite_lambdaIntegral (O := O) (N := N) (k := k) (ε := ε)
+  have := Module.Finite.of_injective (coeffMap O N k ε) coeffMap_injective
   have := free_lambdaIntegral (O := O) (N := N) (k := k) (ε := ε)
   let b := Module.Free.chooseBasis O (lambdaIntegral O N k ε)
   let b' := Algebra.TensorProduct.basis O' b

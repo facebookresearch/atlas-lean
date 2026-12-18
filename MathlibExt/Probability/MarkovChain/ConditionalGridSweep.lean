@@ -122,10 +122,6 @@ every line $l$ at that coordinate. For $0 \le z \le 1$ each factor is the probab
 independent line choice. -/
 def weight (G : Grid) (z : ℝ) (ω : Choices G) : ℝ := ∏ j, ∏ l, lineMass (G.width j) z (ω j l)
 
-theorem weight_pos (G : Grid) {z : ℝ} (hz : 0 ≤ z) (hz₁ : z < 1) (ω : Choices G) :
-    0 < weight G z ω :=
-  Finset.prod_pos fun _ _ => Finset.prod_pos fun _ _ => lineMass_pos hz hz₁ _ _
-
 /-- Independent choices on all lines and axes give total mass one. -/
 theorem sum_weight (G : Grid) (z : ℝ) : ∑ ω, weight G z ω = 1 := by
   classical
@@ -168,7 +164,9 @@ theorem probability_pos (hf : H.Feasible) {z : ℝ} (hz : 0 ≤ z) (hz₁ : z < 
     0 < H.probability z := by
   obtain ⟨ω, hω⟩ := hf
   let : Nonempty {ω : Choices G // H.Compatible ω} := ⟨⟨ω, hω⟩⟩
-  exact Finset.sum_pos (fun a _ => weight_pos G hz hz₁ a.val) Finset.univ_nonempty
+  exact Finset.sum_pos
+    (fun _ _ => Finset.prod_pos fun _ _ => Finset.prod_pos fun _ _ => lineMass_pos hz hz₁ _ _)
+    Finset.univ_nonempty
 
 /-- Number of marked paths visiting the specified line just before its coordinate stage. -/
 def visits (j : Fin G.dims) (l : Line G j) : ℕ :=

@@ -15,6 +15,7 @@ public import Mathlib.Analysis.Matrix.Spectrum
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Independence.Basic
 public import MathlibExt.Probability.WignerMatrixReal
+public import MathlibExt.Probability.WignerMatrixConcentration
 
 /-!
 # The two halves of the moment method for Wigner matrices (wanted)
@@ -63,36 +64,5 @@ theorem_wanted tendsto_expected_moment_wignerMatrixReal {Ω : Type*} [Measurable
     (hvar : ∀ i j, i < j → ∫ ω, Z i j ω ^ 2 ∂P = 1) (k : ℕ) :
     Tendsto (fun N : ℕ => ∫ ω, (N : ℝ)⁻¹ * Matrix.trace (wignerMatrixReal Z N ω ^ k) ∂P)
       atTop (𝓝 (∫ x, x ^ k ∂semicircleReal))
-
-/-- **Symmetric matrix of an upper-triangular array**: the real symmetric `N × N` matrix with
-upper-triangular entries `X i j` (`i ≤ j`), as a complex matrix so that Mathlib's spectral theorem
-for Hermitian matrices gives its eigenvalues. -/
-noncomputable def symmetricMatrix {Ω : Type*} {N : ℕ} (X : Fin N → Fin N → Ω → ℝ) (ω : Ω) :
-    Matrix (Fin N) (Fin N) ℂ :=
-  fun i j => ((X (min i j) (max i j) ω : ℝ) : ℂ)
-
-/-- **The symmetric matrix of an array is Hermitian.** -/
-theorem symmetricMatrix_isHermitian {Ω : Type*} {N : ℕ} (X : Fin N → Fin N → Ω → ℝ) (ω : Ω) :
-    (symmetricMatrix X ω).IsHermitian := by
-  ext i j
-  simp [symmetricMatrix, Matrix.conjTranspose_apply, min_comm i j, max_comm i j]
-
-/-- **Concentration of linear spectral statistics** (Anderson, Guionnet and Zeitouni, *An
-Introduction to Random Matrices*, Theorem 2.3.5, inequality (2.3.9); Guionnet and Zeitouni 2000).
-Let the entries `X i j` (`i ≤ j`) of a real symmetric `N × N` random matrix be independent, and let
-the law of each satisfy the logarithmic Sobolev inequality with constant `c / N` in the source's
-normalisation, `Ent(f²) ≤ 2 (c/N) ∫ |f'|²` (this is `SatisfiesLogSobolev` with `α = N / c`). Then
-for every `L`-Lipschitz `f : ℝ → ℝ` and `δ > 0`,
-`P(|tr f(X_N) - 𝔼 tr f(X_N)| ≥ δ N) ≤ 2 exp(-N² δ² / (4 c L²))`,
-where `tr f(X_N) = ∑ᵢ f(λᵢ)` over the eigenvalues. -/
-theorem_wanted concentration_trace_lipschitz {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
-    [IsProbabilityMeasure P] {N : ℕ} (hN : 0 < N) {c : ℝ} (hc : 0 < c)
-    (X : Fin N → Fin N → Ω → ℝ) (hmeas : ∀ i j, i ≤ j → Measurable (X i j))
-    (hindep : iIndepFun (fun p : {p : Fin N × Fin N // p.1 ≤ p.2} => X p.1.1 p.1.2) P)
-    (hLSI : ∀ i j, i ≤ j → SatisfiesLogSobolev (P.map (X i j)) (N / c))
-    {f : ℝ → ℝ} {L : NNReal} (hf : LipschitzWith L f) {δ : ℝ} (hδ : 0 < δ) :
-    P {ω | δ * N ≤ |∑ i, f ((symmetricMatrix_isHermitian X ω).eigenvalues i) -
-        ∫ ω', ∑ i, f ((symmetricMatrix_isHermitian X ω').eigenvalues i) ∂P|} ≤
-      ENNReal.ofReal (2 * Real.exp (-(N : ℝ) ^ 2 * δ ^ 2 / (4 * c * (L : ℝ) ^ 2)))
 
 end MathlibExt.Probability.WignerMatrixMomentsWanted
