@@ -48,23 +48,18 @@ theorem finiteWeightedPowerCombination_eq_of_nat (e : I → ℕ) (v : I → V)
   apply (Module.forall_dual_apply_eq_zero_iff ℚ
     (finiteWeightedPowerCombination e v a - finiteWeightedPowerCombination f w a)).mp
   intro φ
-  let p : Polynomial ℚ := ∑ i : I, monomial (e i) (φ (v i))
-  let q : Polynomial ℚ := ∑ j : J, monomial (f j) (φ (w j))
-  have hpq : p = q := by
-    apply eq_of_infinite_eval_eq
+  let r : Polynomial ℚ := ∑ i : I, monomial (e i) (φ (v i)) - ∑ j : J, monomial (f j) (φ (w j))
+  have eval_difference (x : ℚ) : r.eval x =
+      φ (finiteWeightedPowerCombination e v x - finiteWeightedPowerCombination f w x) := by
+    simp only [r, eval_sub, eval_finsetSum, eval_monomial, finiteWeightedPowerCombination,
+      map_sub, map_sum, map_smul, smul_eq_mul, mul_comm]
+  have hr0 : r = 0 := by
+    apply eq_zero_of_infinite_isRoot
     have hi : Set.Infinite (Set.range (fun m : ℕ => (m : ℚ))) :=
       Set.infinite_range_of_injective Nat.cast_injective
     apply hi.mono
     rintro x ⟨m, rfl⟩
-    have hm := congrArg φ (h m)
-    change p.eval (m : ℚ) = q.eval (m : ℚ)
-    simpa only [p, q, eval_finsetSum, eval_monomial, finiteWeightedPowerCombination,
-      map_sum, map_smul, smul_eq_mul, mul_comm] using hm
-  have ha := congrArg (fun r : Polynomial ℚ => r.eval a) hpq
-  have heq : φ (finiteWeightedPowerCombination e v a) =
-      φ (finiteWeightedPowerCombination f w a) := by
-    simpa only [p, q, eval_finsetSum, eval_monomial, finiteWeightedPowerCombination,
-      map_sum, map_smul, smul_eq_mul, mul_comm] using ha
-  rw [map_sub, heq, sub_self]
+    rw [Set.mem_ofPred_eq, IsRoot.def, eval_difference, h m, sub_self, map_zero]
+  rw [← eval_difference, hr0, eval_zero]
 
 end Polynomial
