@@ -11,6 +11,7 @@ public import Batteries.Util.ProofWanted
 public import Mathlib.Probability.IdentDistrib
 public import Mathlib.Probability.Independence.Basic
 public import Domains.Biology.Ecology.TwoPatchRandomInflation
+public import Domains.Biology.Ecology.TwoPatchRandomInflationTendstoLogDivRandomSwitchingRate
 
 /-!
 # Inflation in the two-patch model with random switching
@@ -63,74 +64,6 @@ namespace WantedExt.Biology.Ecology.TwoPatchRandomInflationWanted
 open MeasureTheory ProbabilityTheory Filter Topology Set
 open Domains.Biology.Ecology.TwoPatchPeriodicInflation (IsTwoPatchSolution)
 open Domains.Biology.Ecology.TwoPatchRandomInflation (logRatioFlow randomSwitchingRate)
-
-open scoped Classical in
-/-- **Switching signal of the two-patch model with random switching times.** For real durations
-`S₀, S₁, …`, with switching times `T₀ = 0` and `Tₙ = S₀ + ⋯ + Sₙ₋₁`, the signal at time `t` is
-`1` if `T₂ⱼ ≤ t < T₂ⱼ₊₁` for some `j ≥ 0`, and `-1` otherwise.
-
-Benaïm, Lobry, Sari and Strickler take independent, identically distributed durations
-`S₁, S₂, …` of a law `μ` on `[0, ∞)` with finite mean and `μ {0} = 0`, `T₀ = 0` and
-`Tₙ = S₁ + ⋯ + Sₙ`, and `u = 1` on `[T₂ₙ, T₂ₙ₊₁)` and `u = -1` on `[T₂ₙ₊₁, T₂ₙ₊₂)`; here the
-durations are indexed from `0`.
-
-Source: Benaïm, Lobry, Sari and Strickler (2023), Section 2.4.1. -/
-noncomputable def durationSignal (S : ℕ → ℝ) (t : ℝ) : ℝ :=
-  if ∃ j : ℕ, ∑ k ∈ Finset.range (2 * j), S k ≤ t ∧ t < ∑ k ∈ Finset.range (2 * j + 1), S k
-  then 1 else -1
-
-/-- **Stationary log-ratio law of the two-patch model with random switching times.** For a
-real `m` and a measure `μ` on `ℝ`, let `a = (1/2) arsinh (1/m)`, with `1 / 0` read as `0`. A
-measure `ν` on `ℝ` is stationary when it is a probability measure, gives measure `0` to the
-complement of `[-a, a]`, and equals the image of `(ν ⊗ μ) ⊗ μ` under
-`((v, s), s') ↦ φ⁻_{s'}(φ⁺_s(v))`, where `φ⁺ = logRatioFlow m 1` and `φ⁻ = logRatioFlow m (-1)`.
-
-Benaïm, Lobry, Sari and Strickler consider, for `m > 0` and durations of a law `μ` on `[0, ∞)`
-with finite mean and `μ {0} = 0`, the limit law `V∞⁻` of the log-ratio after an even number of
-switches, which lies in `[V_m⁻, V_m⁺]` with `V_m^± = ±(1/2) arsinh (1/m)` (their Lemma 2.11 and
-equation (20)).
-
-Source: Benaïm, Lobry, Sari and Strickler (2023), Lemma 2.11 and Appendix H. -/
-def IsStationaryLogRatioLaw (m : ℝ) (μ ν : Measure ℝ) : Prop :=
-  IsProbabilityMeasure ν ∧
-    ν (Icc (-(Real.arsinh (1 / m) / 2)) (Real.arsinh (1 / m) / 2))ᶜ = 0 ∧
-    ν = ((ν.prod μ).prod μ).map fun p => logRatioFlow m (-1) p.2 (logRatioFlow m 1 p.1.2 p.1.1)
-
-/-- **Almost sure growth rate of the two-patch model with random switching times.** Let
-`0 < ε < 1` and `m > 0`, and let the durations `S₀, S₁, …` be independent, identically
-distributed random variables on a probability space, with `S₀ ≥ 0` almost surely, finite mean
-and `P(S₀ = 0) = 0`; let `μ` be the law of `S₀`. Then there is exactly one stationary log-ratio
-law `ν` (`IsStationaryLogRatioLaw m μ ν`, which includes concentration on
-`[-(1/2) arsinh (1/m), (1/2) arsinh (1/m)]`). Moreover, for every initial value with
-`x₁(0) > 0` and `x₂(0) > 0`, almost surely the model with growth rates `u(t) - ε` and
-`-u(t) - ε`, where `u` is the switching signal of the durations (`durationSignal`), has a
-solution with that initial value, and every such solution has
-`(1/t) log x₁(t) → randomSwitchingRate ε m μ ν` and `(1/t) log x₂(t) → randomSwitchingRate ε m μ ν`
-as `t → ∞`.
-
-Benaïm, Lobry, Sari and Strickler take durations `S₁, S₂, …` of a law `μ` on `[0, ∞)` with
-finite mean and `μ {0} = 0`, and state the limit of `U(t) / t` with `U = (1/2) log (x₁ x₂)`
-(their Proposition 2.12).
-
-Source: Benaïm, Lobry, Sari and Strickler (2023), Remark 1, Lemma 2.11, Proposition 2.12 and
-Appendices H and I. -/
-public theorem_wanted tendsto_log_div_randomSwitchingRate {Ω : Type*} [MeasurableSpace Ω]
-    {P : Measure Ω} [IsProbabilityMeasure P] {ε m : ℝ} (hε : 0 < ε) (hε1 : ε < 1) (hm : 0 < m)
-    {S : ℕ → Ω → ℝ} (hS : ∀ n, Measurable (S n)) (hind : iIndepFun S P)
-    (hident : ∀ n, IdentDistrib (S n) (S 0) P P) (hnonneg : ∀ᵐ ω ∂P, 0 ≤ S 0 ω)
-    (hint : Integrable (S 0) P) (hzero : P {ω | S 0 ω = 0} = 0) :
-    ∃ ν : Measure ℝ, IsStationaryLogRatioLaw m (P.map (S 0)) ν ∧
-      (∀ ν' : Measure ℝ, IsStationaryLogRatioLaw m (P.map (S 0)) ν' → ν' = ν) ∧
-      ∀ x₀ : ℝ × ℝ, 0 < x₀.1 → 0 < x₀.2 → ∀ᵐ ω ∂P,
-        (∃ x : ℝ → ℝ × ℝ, IsTwoPatchSolution (fun t => durationSignal (fun n => S n ω) t - ε)
-            (fun t => -durationSignal (fun n => S n ω) t - ε) m x ∧ x 0 = x₀) ∧
-        ∀ x : ℝ → ℝ × ℝ,
-          IsTwoPatchSolution (fun t => durationSignal (fun n => S n ω) t - ε)
-              (fun t => -durationSignal (fun n => S n ω) t - ε) m x → x 0 = x₀ →
-            Tendsto (fun t => Real.log (x t).1 / t) atTop
-                (𝓝 (randomSwitchingRate ε m (P.map (S 0)) ν)) ∧
-              Tendsto (fun t => Real.log (x t).2 / t) atTop
-                (𝓝 (randomSwitchingRate ε m (P.map (S 0)) ν))
 
 /-- **Inflation of the two-patch model under random choices of the growth rates.** Let
 `0 < ε < 1` and `p₁, p₂ ∈ (0, 1)`, and let `z₁ⁿ` and `z₂ⁿ` (`n ≥ 0`) be independent random
