@@ -65,9 +65,9 @@ def bundleValue (p : CommodityPrices S L) (x : CommodityBundle S L) : ℝ :=
   ∑ t, p.val t ⬝ᵥ x t
 
 /-- **Walrasian budget set with durable goods.** With $S$ states at date $1$, $L$ commodities at
-each spot and linear durability maps $F_s$, so that $F_s(x_0)$ is what remains in state $s$ of a
-bundle $x_0$ consumed at date $0$, the Walrasian budget set of a consumer with endowment $e$ at
-commodity prices $p$, positive in every coordinate, is
+each spot and linear durability maps $F_s$, a bundle $x_0$ consumed at date $0$ leaving $F_s(x_0)$
+in state $s$, the Walrasian budget set of a consumer with endowment $e$ at commodity prices $p$,
+positive in every coordinate, is
 
 $$B^W(e, p) = \bigl\{x \ge 0 : p \cdot x \le p \cdot e + p \cdot (0, F(x_0))\bigr\},$$
 
@@ -171,8 +171,11 @@ a plan $(x, \varphi, \psi)$ is in the collateral budget set of a consumer with e
 when it is in the GEI budget set with the promises $A_j$ as securities and its date-$0$ bundle
 covers the required collateral, $x_0 \ge \sum_j \psi_j c_j$.
 
-Source: [J. Geanakoplos and W. R. Zame, *Collateral equilibrium, I: a basic framework*
-(Section 2.9, p. 453)][geanakoplos2014collateral]. -/
+Source: derived here from the observation in [J. Geanakoplos and W. R. Zame, *Collateral
+equilibrium, I: a basic framework* (Section 2.9, p. 453)][geanakoplos2014collateral] that, unlike
+the collateral budget set, the GEI budget set imposes no collateral requirement at date $0$ and has
+each security deliver its promise; the source makes it for economies that meet its standing
+assumptions. -/
 theorem collateralBudgetSet_eq (F : Fin S → (Fin L → ℝ) →ₗ[ℝ] (Fin L → ℝ))
     (A : Fin J → Fin S × CommodityPrices S L → ℝ) (c : Fin J → Fin L → ℝ)
     (e : CommodityBundle S L) (p : CommodityPrices S L) (q : SecurityPrices J)
