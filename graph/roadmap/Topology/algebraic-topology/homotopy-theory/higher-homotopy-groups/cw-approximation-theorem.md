@@ -8,7 +8,7 @@ Build $Z = \bigcup_n Z_n$ and $f_n = f|_{Z_n}$ without choices. $Z_0$ has a $0$-
 
 ## Expansion
 
-A good expansion of this node links each result it uses: Change of basepoint: a path γ from x_0 to x_1 induces an isomorphism π_n(X, x_1) → π_n(X, x_0) that depends only on the homotopy class of γ rel endpoints.
+A good expansion of this node links each result it uses: Weak homotopy equivalence: a map f: X → Y inducing isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for all n ≥ 0 and all basepoints x_0; Every compact subset of a CW complex meets only finitely many cells, and hence lies in a finite subcomplex; A CW pair (X, A) in which every cell of X − A has dimension greater than n is n-connected; Change of basepoint: a path γ from x_0 to x_1 induces an isomorphism π_n(X, x_1) → π_n(X, x_0) that depends only on the homotopy class of γ rel endpoints.
 
 ## Depends on
 
