@@ -19,6 +19,8 @@ import MathlibExt.Analysis.Complex.Rouche
 /-!
 # Hayman Research Problems in Function Theory (2018), Problem 2.28 [AMR-022-2028]
 
+UnsolvedMath record `AMR-022-2028`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
+
 The Jacobi theta function gives the counterexample in
 `exists_bounded_each_value_not_isBoundedValueDistribution` and `conjecture_refuted`. Its
 quasi-periodicity and Rouché's theorem give a bound on the number of preimages of each fixed
@@ -548,7 +550,8 @@ particular, Turán's question has a negative answer even when the three values a
 be finite.
 
 Source: Hayman - Research Problems in Function Theory (2018), Problem 2.28 [AMR-022-2028],
-`https://arxiv.org/abs/1809.07200`, question by P. Turán. -/
+`https://arxiv.org/abs/1809.07200`, question by P. Turán.
+UnsolvedMath record `AMR-022-2028`, dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0. -/
 theorem exists_bounded_each_value_not_isBoundedValueDistribution :
     ∃ f : ℂ → ℂ, MeromorphicOn f Set.univ ∧
       (∀ w : ℂ, ∃ z : ℂ, meromorphicOrderAt (fun t => f t - w) z ≠ ⊤) ∧
@@ -572,13 +575,13 @@ theorem exists_bounded_each_value_not_isBoundedValueDistribution :
     exact ⟨0, fun c s _ => by simp [rootMultSph, hp]⟩
 
 /--
-**Turán's three-value question has a negative answer.** There is a function
+**Negation of Turán's three-value question, as a statement.** There is a function
 $f : \mathbb{C} \to \mathbb{C}$, meromorphic on $\mathbb{C}$, such that for every $w \in \mathbb{C}$
-there is a point at which $f - w$ has finite meromorphic order, together with three distinct
-values $w_1, w_2, w_3$ of the Riemann sphere $\mathbb{C} \cup \{\infty\}$ such that for every real
-$r > 0$ there is a natural number $C$ for which, for each $i$ and every open disc of radius $r$,
-the multiplicities of $w_i$ as a value of $f$ at the points of any finite subset of the disc add
-up to at most $C$; and yet $f$ does not have bounded value distribution.
+there is a point at which $f - w$ has finite meromorphic order, together with three distinct values
+$w_1, w_2, w_3$ of the Riemann sphere $\mathbb{C} \cup \{\infty\}$ such that for every real $r > 0$
+there is a natural number $C$ for which, for each $i$ and every open disc of radius $r$, the
+multiplicities of $w_i$ as a value of $f$ at the points of any finite subset of the disc add up to
+at most $C$; and yet $f$ does not have bounded value distribution.
 
 A. A. Gol'dberg (Izv. Vyssh. Uchebn. Zaved. Mat. 1972) answered Turan's question negatively, as
 recorded in Hayman-Lingham Update 2.28; the Weierstrass sigma-function is another

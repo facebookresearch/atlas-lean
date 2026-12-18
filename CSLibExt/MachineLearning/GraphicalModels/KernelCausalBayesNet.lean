@@ -52,9 +52,10 @@ open Finset Convexity
 
 open MeasureTheory ProbabilityTheory
 
-/-- A kernel causal Bayesian network on nodes `Fin n` in topological order
-(Forré TCI Def 5.15, without input nodes): each node has parents among the
-earlier nodes and a Markov kernel from its parents' values. -/
+/-- **Kernel causal Bayesian network.** A kernel causal Bayesian network on nodes `Fin n` in
+topological order (Forré TCI Def 5.15, without input nodes), node `k` taking values in a standard
+Borel space `Ω k`: each node has parents among the earlier nodes and a Markov kernel from its
+parents' values. -/
 structure KernelCBN (n : ℕ) (Ω : Fin n → Type*) [∀ i, MeasurableSpace (Ω i)]
     [∀ i, StandardBorelSpace (Ω i)] where
   /-- The parents of node `k`, among `0, …, k - 1`. -/
@@ -71,7 +72,9 @@ variable {n : ℕ} {Ω : Fin n → Type*} [∀ i, MeasurableSpace (Ω i)]
 
 instance (k : Fin n) : IsMarkovKernel (c.kernel k) := c.isMarkovKernel k
 
-/-- The values of the parents of `⟨m, h⟩` read off a prefix assignment. -/
+/-- **Parent values read off a prefix assignment.** For a node `⟨m, h⟩` of the network (so
+`h : m < n`) and an assignment `x` of values to the nodes `0, …, m - 1`, the values of the parents
+of `⟨m, h⟩` read off `x`: each parent `j` gets the value `x j`. -/
 def parentValues (m : ℕ) (h : m < n) (x : (i : Fin m) → Ω (Fin.castLE h.le i)) :
     (j : c.pa ⟨m, h⟩) → Ω (Fin.castLE (⟨m, h⟩ : Fin n).2.le j) :=
   fun j => x ⟨j.1.1, j.1.2⟩
@@ -183,7 +186,9 @@ theorem intervene_kernel_of_eq {k : Fin n} (j : Fin n) (hjk : j = k) (a : Ω k) 
   rw [dite_eq_left hjk]
   rfl
 
-/-- Prefix version: under intervention, the marginal at the intervened coordinate is Dirac. -/
+/-- Under the intervention setting node `k` to `a`, for every prefix length `m`
+with `k < m ≤ n`, the marginal of the prefix joint law at the intervened coordinate is the Dirac
+measure at `a`. -/
 theorem map_jointPrefix_intervene (k : Fin n) (a : Ω k) :
     ∀ (m : ℕ) (h : m ≤ n) (hkm : k.1 < m),
     ((c.intervene k a).jointPrefix m h).map (fun x => x ⟨k.1, hkm⟩) = Measure.dirac a
@@ -258,8 +263,8 @@ noncomputable def stdSimplexMeasure (w : StdSimplex ℝ α) : Measure α :=
 /-- The measure of a standard simplex point is a probability measure. -/
 instance (w : StdSimplex ℝ α) : IsProbabilityMeasure (stdSimplexMeasure w) := by
   refine ⟨?_⟩
-  rw [stdSimplexMeasure, Measure.finsetSum_apply]
-  simp_rw [Measure.smul_apply, Measure.dirac_apply_of_mem (Set.mem_univ _),
+  rw [stdSimplexMeasure, sum_apply]
+  simp_rw [smul_apply, Measure.dirac_apply_of_mem (Set.mem_univ _),
     smul_eq_mul, mul_one]
   rw [← ENNReal.ofReal_sum_of_nonneg (fun a _ => w.nonneg a), w.total_of_fintype,
     ENNReal.ofReal_one]
@@ -288,14 +293,18 @@ theorem stdSimplexMeasure_singleton (w : StdSimplex ℝ α) (b : α) :
     · have hmem : a ∉ ({b} : Set α) := by rwa [Set.mem_singleton_iff]
       rw [Measure.dirac_apply _ _, Set.indicator_of_notMem hmem 1]
       simp [h]
-  simp [stdSimplexMeasure, Measure.finsetSum_apply, Measure.smul_apply, hdirac, smul_eq_mul]
+  simp [stdSimplexMeasure, sum_apply, smul_apply, hdirac, smul_eq_mul]
 
 /-- Applying the embedded kernel. -/
 theorem BayesNet.toKernelCBN_kernel_apply (b : BayesNet α n) (k : Fin n)
     (z : (j : (b.toKernelCBN).pa k) → α) :
     (b.toKernelCBN.kernel k) z = stdSimplexMeasure (b.cpt k z) := rfl
 
-/-- The chain conditional of the network at a node is its table. -/
+/-- **Chain conditional of a network at a node is its table.** For a Bayesian network $b$ on the
+nodes $0, \dots, n - 1$ with values in a finite nonempty type $\alpha$, a node $k < n$ and values
+$y = (y_0, \dots, y_{k-1}) \in \alpha^k$ of the earlier nodes, the conditional distribution of node
+$k$ given $y$ in the chain of $b$ is the conditional probability table of $k$ evaluated at the
+values $y_j$ of its parents $j$. -/
 theorem BayesNet.toChain_cond_of_lt (b : BayesNet α n) {k : ℕ} (hk : k < n)
     (y : Fin k → α) :
     b.toChain.cond k y = b.cpt ⟨k, hk⟩ fun j => y j := by

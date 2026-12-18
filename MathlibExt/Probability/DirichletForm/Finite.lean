@@ -283,12 +283,7 @@ theorem unitContraction_le_iff {A : Matrix S S ℝ} (hA : A.IsSymm) :
     · intro x y hxy
       by_contra hpos'
       have hpos : 0 < A x y := lt_of_not_ge hpos'
-      set c : ℝ := A x y / (|A y y| + 1) with hc
-      have hden : 0 < |A y y| + 1 := by positivity
-      have hc0 : 0 < c := div_pos hpos hden
-      have hcA : c * A y y < A x y := by
-        have : c * (|A y y| + 1) = A x y := by rw [hc]; field_simp
-        nlinarith [le_abs_self (A y y), abs_nonneg (A y y)]
+      obtain ⟨c, hc0, hcA⟩ : ∃ c, 0 < c ∧ A y y * c < A x y := exists_pos_mul_lt hpos (A y y)
       have hu := h (Pi.single x 1 - c • Pi.single y 1)
       have hcon : unitContraction (Pi.single x 1 - c • Pi.single y 1) = Pi.single x (1 : ℝ) := by
         funext z
@@ -312,12 +307,8 @@ theorem unitContraction_le_iff {A : Matrix S S ℝ} (hA : A.IsSymm) :
       by_contra hneg'
       have hneg : ∑ y, A x y < 0 := lt_of_not_ge hneg'
       set r := ∑ y, A x y with hr
-      set c : ℝ := -r / (|A x x| + 1) with hc
-      have hden : 0 < |A x x| + 1 := by positivity
-      have hc0 : 0 < c := div_pos (by linarith) hden
-      have hcA : c * A x x < -r := by
-        have : c * (|A x x| + 1) = -r := by rw [hc]; field_simp
-        nlinarith [le_abs_self (A x x), abs_nonneg (A x x)]
+      obtain ⟨c, hc0, hcA⟩ : ∃ c, 0 < c ∧ A x x * c < -r :=
+        exists_pos_mul_lt (neg_pos.mpr hneg) (A x x)
       have hu := h (1 + c • Pi.single x 1)
       have hcon : unitContraction (1 + c • Pi.single x 1) = (1 : S → ℝ) := by
         funext z

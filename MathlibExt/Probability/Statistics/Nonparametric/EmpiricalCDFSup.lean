@@ -25,7 +25,7 @@ open scoped ENNReal
 
 namespace ProbabilityTheory
 
-/-- Finite-sample empirical CDFs are right-continuous step functions. -/
+/-- Finite-sample empirical CDFs are right-continuous. -/
 theorem empCDF_rightContinuous {n : ℕ}
     {Ω : Type*} (X : Fin n → Ω → ℝ) (ω : Ω) (x : ℝ) :
     ContinuousWithinAt (fun t => empCDF (fun i => X i ω) t) (Set.Ici x) x := by
@@ -54,8 +54,8 @@ theorem empCDF_rightContinuous {n : ℕ}
     exact ht i
   simp only [empCDF, hset]
 
-/-- Supremum of a pointwise deviation of two right-continuous functions equals
-its supremum over the rationals. -/
+/-- Supremum of a pointwise deviation of two right-continuous functions, bounded by some `C`,
+equals its supremum over the rationals. -/
 theorem iSup_abs_sub_eq_iSup_rat (f g : ℝ → ℝ)
     (hf : ∀ x, ContinuousWithinAt f (Set.Ici x) x)
     (hg : ∀ x, ContinuousWithinAt g (Set.Ici x) x)
@@ -96,8 +96,8 @@ theorem iSup_abs_sub_eq_iSup_rat (f g : ℝ → ℝ)
   · exact ciSup_le hle
   · exact ciSup_le (fun q => le_ciSup hRng (q : ℝ))
 
-/-- The empirical/theoretical uniform deviation equals its rational
-restriction. -/
+/-- For a right-continuous `F` whose deviation from the empirical CDF is bounded, the
+empirical/theoretical uniform deviation equals its rational restriction. -/
 theorem uniform_deviation_eq_iSup_rat {n : ℕ}
     {Ω : Type*} [MeasurableSpace Ω] (X : Fin n → Ω → ℝ) (ω : Ω) (F : ℝ → ℝ)
     (hF : ∀ x, ContinuousWithinAt F (Set.Ici x) x)

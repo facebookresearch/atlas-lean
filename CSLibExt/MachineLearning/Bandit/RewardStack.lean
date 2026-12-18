@@ -30,6 +30,8 @@ the first `n` rounds.
 * `rewardStackLaw_zero`, `rewardStackLaw_succ`: the recursion that defines the model.
 * `map_stack_apply`, `iIndepFun_stack`: under the law of the stacks, each entry `x s i` has the
   reward law `P_i` of its arm, and the entries are mutually independent.
+* `integral_stack_apply`, `iIndepFun_stack_fin`: each entry `x s i` has the mean of arm `i`, and
+  the first `s` entries of the stack of one arm are mutually independent.
 * `map_fst_rewardStackLaw`: the stacks keep their law, the product of the reward laws, at every
   horizon.
 * `map_take_rewardStackLaw`: restricting the history to its first `m ≤ n` rounds gives the
@@ -80,7 +82,7 @@ section Measurability
 
 /- Reading a stack at a position and an arm is measurable in the stack, the position and the
 arm. -/
-private theorem measurable_stack_apply :
+theorem measurable_stack_apply :
     Measurable (fun p : (ℕ → Fin k → ℝ) × (ℕ × Fin k) ↦ p.1 p.2.1 p.2.2) :=
   measurable_from_prod_countable_left fun q ↦
     (measurable_pi_apply q.2).comp (measurable_pi_apply q.1)
@@ -96,7 +98,7 @@ private theorem measurable_stack_next (t : ℕ) :
 
 /- The step of round `t + 1`: the stacks are kept, and the chosen arm and the next unused entry
 of its stack are appended to the history. -/
-private theorem measurable_step (t : ℕ) :
+theorem measurable_step (t : ℕ) :
     Measurable (fun p : ((ℕ → Fin k → ℝ) × History k t) × Fin k ↦
       (p.1.1, (Fin.snoc p.1.2 (p.2, p.1.1 (pullCount p.2 p.1.2) p.2) : History k (t + 1)))) :=
   measurable_fst.fst.prodMk ((History.measurable_snoc t).comp
@@ -107,19 +109,17 @@ end Measurability
 variable (ν : StochasticBandit k) (π : Policy k)
 
 /-- **Reward-stack model of a stochastic bandit.** Fix a stochastic `k`-armed bandit
-`ν = (P_1, …, P_k)`, a policy `π = (π_t)` and a horizon `n`. Every arm `i` has a stack of rewards
-`X_{1,i}, X_{2,i}, …`, and the random variables `X_{s,i}` (`s ≥ 1`, `1 ≤ i ≤ k`) are mutually
-independent with `X_{s,i} ~ P_i`. At round `t`, given the stacks and the history
-`(A_1, X_1, …, A_{t-1}, X_{t-1})`, the arm `A_t` is drawn from
-`π_t(· | A_1, X_1, …, A_{t-1}, X_{t-1})`, so that it depends on the stacks only through the
-history, and the reward is `X_t = X_{T_{A_t}(t), A_t}`, the next unused entry of the chosen arm's
+`ν = (P_1, …, P_k)`, a policy `π = (π_t)` and a horizon `n`. Every arm `i` has an infinite stack
+of rewards `X_{1,i}, X_{2,i}, …`, and the stacks `(X_{s,i})_{s ≥ 1, 1 ≤ i ≤ k}` are drawn from the
+product law `⨂_{s ≥ 1} ⨂_{i=1}^k P_i`. The rounds are then played in turn: at round `t`, the arm
+`A_t` is drawn from `π_t(· | A_1, X_1, …, A_{t-1}, X_{t-1})`, which reads the history and not the
+stacks, and the reward is `X_t = X_{T_{A_t}(t), A_t}`, the next unused entry of the chosen arm's
 stack, where `T_i(t)` is the number of rounds among `1, …, t` in which arm `i` is chosen.
 `rewardStackLaw ν π n` is the joint law of the stacks and of the history
-`(A_1, X_1, …, A_n, X_n)`; for `n = 0` it is the law of the stacks with the empty history. Only
-the first `n` entries of each stack are read in `n` rounds. In the source, the stacks hold `n`
-entries and each arm `A_t` is a measurable function of `(A_1, X_1, …, A_{t-1}, X_{t-1})`: that
-model is the case of a policy whose kernels are point masses, with each stack cut to its first `n`
-entries. In Lean, positions, arms and rounds are counted from `0`: a stack is
+`(A_1, X_1, …, A_n, X_n)`; for `n = 0` it is the law of the stacks with the empty history. The
+source uses stacks of `n` entries and arms that are measurable functions of the history; here the
+stacks are infinite, so that the same stacks serve every horizon, and the arms are drawn from the
+policy's kernels. In Lean, positions, arms and rounds are counted from `0`: a stack is
 `x : ℕ → Fin k → ℝ`, whose entry `x s a` is `X_{s+1, a+1}`, the coordinate `t : Fin n` of the
 history holds round `t + 1`, `π.kernel t` is `π_{t+1}`, and the reward of round `t + 1`, after a
 history `h` of `t` rounds in which the chosen arm `a` was pulled `pullCount a h` times, is
@@ -164,6 +164,49 @@ theorem iIndepFun_stack :
     (measurable_pi_apply p.2).comp (measurable_pi_apply p.1)]
   simp_rw [map_stack_apply, ← Measure.infinitePi_eq_pi]
   exact Measure.infinitePi_map_curry_symm fun (_ : ℕ) (j : Fin k) ↦ ν.law j
+
+/-- **Mean of a stack entry.** Let $\nu = (P_0, \dots, P_{k-1})$ be a stochastic $k$-armed
+bandit, with reward laws $P_j$ on $\mathbb{R}$, and let $\mu_i = \int y \, dP_i(y)$ be the mean
+of arm $i$ (`StochasticBandit.mean`), a Bochner integral, so that $\mu_i = 0$ when $P_i$ has no
+finite first moment. Under the law $\bigotimes_{s \ge 0} \bigotimes_{j=0}^{k-1} P_j$ of the
+reward stacks $x = (x_{s,j})_{s \ge 0,\ 0 \le j \le k - 1}$, for every position $s \ge 0$ and
+every arm $i$, the Bochner integral of the entry $x_{s,i}$ is $\mu_i$.
+
+Source: A. Garivier and O. Cappé, *The KL-UCB Algorithm for Bounded Stochastic Bandits and
+Beyond*, Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
+Section 2, p. 362 (states that the rewards $(X_{a,t})_{t \ge 1}$ of each action $a$ have the
+common expectation $\mu_a$); the source takes rewards in $[0, 1]$, while here the reward laws
+$P_j$ are any probability measures on $\mathbb{R}$, both sides being $0$ when $P_i$ has no finite
+first moment. The publisher's copy, the version read:
+<https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf> -/
+theorem integral_stack_apply (s : ℕ) (i : Fin k) :
+    ∫ x, x s i ∂(Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) = ν.mean i := by
+  have hm : Measurable fun x : ℕ → Fin k → ℝ ↦ x s i :=
+    (measurable_pi_apply i).comp (measurable_pi_apply s)
+  have h := integral_map (μ := Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law)
+    hm.aemeasurable (f := fun r : ℝ ↦ r) aestronglyMeasurable_id
+  rw [map_stack_apply] at h
+  exact h.symm
+
+/-- **Independence of the first entries of a stack.** Let $\nu = (P_0, \dots, P_{k-1})$ be a
+stochastic $k$-armed bandit, with reward laws $P_j$ on $\mathbb{R}$. Under the law
+$\bigotimes_{s \ge 0} \bigotimes_{j=0}^{k-1} P_j$ of the reward stacks
+$x = (x_{s,j})_{s \ge 0,\ 0 \le j \le k - 1}$, for every $s \ge 0$ and every arm $i$, the first
+$s$ entries $x_{0,i}, \dots, x_{s-1,i}$ of the stack of arm $i$ are mutually independent; for
+$s = 0$ the family is empty.
+
+Source: A. Garivier and O. Cappé, *The KL-UCB Algorithm for Bounded Stochastic Bandits and
+Beyond*, Proceedings of the 24th Annual Conference on Learning Theory, PMLR 19 (2011), 359–376,
+Section 2, p. 362 (states that, for each action $a$, the rewards $(X_{a,t})_{t \ge 1}$ are
+independent); the source states it for the whole sequence of rewards in $[0, 1]$, while here it
+is stated for the first $s$ entries of the stack of arm $i$, and the reward laws $P_j$ are any
+probability measures on $\mathbb{R}$. The publisher's copy, the version read:
+<https://proceedings.mlr.press/v19/garivier11a/garivier11a.pdf> -/
+theorem iIndepFun_stack_fin (s : ℕ) (i : Fin k) :
+    iIndepFun (fun (m : Fin s) (x : ℕ → Fin k → ℝ) ↦ x m i)
+      (Measure.infinitePi fun _ : ℕ ↦ Measure.pi ν.law) :=
+  (iIndepFun_stack ν).precomp (g := fun m : Fin s ↦ ((m : ℕ), i))
+    fun _ _ h ↦ Fin.ext (Prod.mk.inj h).1
 
 end Stacks
 

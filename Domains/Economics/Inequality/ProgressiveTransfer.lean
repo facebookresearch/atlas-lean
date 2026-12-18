@@ -67,37 +67,33 @@ transfers that swap the two incomes' ranks. -/
 def transfer {ι : Type*} [DecidableEq ι] (x : ι → ℝ) (i j : ι) (δ : ℝ) : ι → ℝ :=
   Function.update (Function.update x i (x i + δ)) j (x j - δ)
 
+/-- Let `ι` be a finite type with decidable equality. For distinct `i ≠ j` and any
+`f : ℝ → ℝ`, the transfer `transfer x i j δ` changes the sum `∑ k, f (x k)` only in the terms
+at `i` and `j`: `f (x i) + f (x j)` is replaced by `f (x i + δ) + f (x j - δ)`. -/
+private theorem sum_comp_transfer {ι : Type*} [Fintype ι] [DecidableEq ι] (f : ℝ → ℝ)
+    (x : ι → ℝ) {i j : ι} (hij : i ≠ j) (δ : ℝ) :
+    ∑ k, f (transfer x i j δ k) + (f (x i) + f (x j))
+      = ∑ k, f (x k) + (f (x i + δ) + f (x j - δ)) := by
+  have hi : i ∈ Finset.univ \ {j} := by simpa using hij
+  have hupd : ∑ k, f (transfer x i j δ k)
+      = f (x j - δ) + (f (x i + δ) + ∑ k ∈ (Finset.univ \ {j}) \ {i}, f (x k)) := by
+    change ∑ k, (f ∘ transfer x i j δ) k = _
+    rw [transfer, Function.comp_update, Function.comp_update,
+      Finset.sum_update_of_mem (Finset.mem_univ j), Finset.sum_update_of_mem hi]
+    rfl
+  have hsplit : ∑ k, f (x k)
+      = f (x j) + (f (x i) + ∑ k ∈ (Finset.univ \ {j}) \ {i}, f (x k)) := by
+    rw [Finset.sum_eq_add_sum_sdiff_singleton_of_mem (Finset.mem_univ j),
+      Finset.sum_eq_add_sum_sdiff_singleton_of_mem hi]
+  rw [hupd, hsplit]
+  ring
+
 /-- A transfer between two distinct individuals preserves total (hence mean) income. -/
 theorem sum_transfer {ι : Type*} [Fintype ι] [DecidableEq ι] (x : ι → ℝ) {i j : ι}
     (hij : i ≠ j) (δ : ℝ) :
     ∑ k, transfer x i j δ k = ∑ k, x k := by
-  have htj : transfer x i j δ j = x j - δ := by
-    simp [transfer, Function.update_apply]
-  have hti : transfer x i j δ i = x i + δ := by
-    simp [transfer, Function.update_apply, hij]
-  have hmem : i ∈ Finset.univ.erase j := Finset.mem_erase.mpr ⟨hij, Finset.mem_univ i⟩
-  have e1 : transfer x i j δ j + ∑ k ∈ Finset.univ.erase j, transfer x i j δ k
-      = ∑ k, transfer x i j δ k :=
-    Finset.add_sum_erase _ _ (Finset.mem_univ j)
-  have e2 : transfer x i j δ i + ∑ k ∈ (Finset.univ.erase j).erase i, transfer x i j δ k
-      = ∑ k ∈ Finset.univ.erase j, transfer x i j δ k :=
-    Finset.add_sum_erase _ _ hmem
-  have e3 : x j + ∑ k ∈ Finset.univ.erase j, x k = ∑ k, x k :=
-    Finset.add_sum_erase _ _ (Finset.mem_univ j)
-  have e4 : x i + ∑ k ∈ (Finset.univ.erase j).erase i, x k
-      = ∑ k ∈ Finset.univ.erase j, x k :=
-    Finset.add_sum_erase _ _ hmem
-  have erest : (∑ k ∈ (Finset.univ.erase j).erase i, transfer x i j δ k)
-      = ∑ k ∈ (Finset.univ.erase j).erase i, x k := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [Finset.mem_erase] at hk
-    obtain ⟨hki, hk⟩ := hk
-    rw [Finset.mem_erase] at hk
-    obtain ⟨hkj, -⟩ := hk
-    simp [transfer, Function.update_apply, hki, hkj]
-  rw [htj] at e1
-  rw [hti] at e2
+  have key := sum_comp_transfer id x hij δ
+  simp only [id] at key
   linarith
 
 /-- **Transfers within the income gap reduce separable convex indices.** A transfer of
@@ -109,36 +105,7 @@ theorem separableIndex_transfer_le {ι : Type*} [Fintype ι] [DecidableEq ι] {�
     {s : Set ℝ} (hφ : ConvexOn ℝ s φ) (x : ι → ℝ) {i j : ι} (hij : i ≠ j) {δ : ℝ}
     (hxi : x i ∈ s) (hxj : x j ∈ s) (hδ0 : 0 ≤ δ) (hδ : δ ≤ x j - x i) :
     separableIndex φ (transfer x i j δ) ≤ separableIndex φ x := by
-  have htj : transfer x i j δ j = x j - δ := by
-    simp [transfer, Function.update_apply]
-  have hti : transfer x i j δ i = x i + δ := by
-    simp [transfer, Function.update_apply, hij]
-  have hmem : i ∈ Finset.univ.erase j := Finset.mem_erase.mpr ⟨hij, Finset.mem_univ i⟩
-  have e1 : φ (transfer x i j δ j) + ∑ k ∈ Finset.univ.erase j, φ (transfer x i j δ k)
-      = ∑ k, φ (transfer x i j δ k) :=
-    Finset.add_sum_erase _ (fun k => φ (transfer x i j δ k)) (Finset.mem_univ j)
-  have e2 : φ (transfer x i j δ i)
-        + ∑ k ∈ (Finset.univ.erase j).erase i, φ (transfer x i j δ k)
-      = ∑ k ∈ Finset.univ.erase j, φ (transfer x i j δ k) :=
-    Finset.add_sum_erase _ (fun k => φ (transfer x i j δ k)) hmem
-  have e3 : φ (x j) + ∑ k ∈ Finset.univ.erase j, φ (x k) = ∑ k, φ (x k) :=
-    Finset.add_sum_erase _ (fun k => φ (x k)) (Finset.mem_univ j)
-  have e4 : φ (x i) + ∑ k ∈ (Finset.univ.erase j).erase i, φ (x k)
-      = ∑ k ∈ Finset.univ.erase j, φ (x k) :=
-    Finset.add_sum_erase _ (fun k => φ (x k)) hmem
-  have erest : (∑ k ∈ (Finset.univ.erase j).erase i, φ (transfer x i j δ k))
-      = ∑ k ∈ (Finset.univ.erase j).erase i, φ (x k) := by
-    apply Finset.sum_congr rfl
-    intro k hk
-    rw [Finset.mem_erase] at hk
-    obtain ⟨hki, hk⟩ := hk
-    rw [Finset.mem_erase] at hk
-    obtain ⟨hkj, -⟩ := hk
-    have htk : transfer x i j δ k = x k := by
-      simp [transfer, Function.update_apply, hki, hkj]
-    rw [htk]
-  rw [htj] at e1
-  rw [hti] at e2
+  have key := sum_comp_transfer φ x hij δ
   have h2pt : φ (x i + δ) + φ (x j - δ) ≤ φ (x i) + φ (x j) := by
     by_cases hδeq : δ = 0
     · subst hδeq

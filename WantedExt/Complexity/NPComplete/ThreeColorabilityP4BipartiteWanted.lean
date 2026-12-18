@@ -24,13 +24,9 @@ Barbato and Bezzi (2021).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
-public import Mathlib.Combinatorics.SimpleGraph.Copy
-public import Mathlib.Combinatorics.SimpleGraph.Hasse
-public import Mathlib.Combinatorics.SimpleGraph.Maps
+public import CSLibExt.Complexity.NPComplete.ThreeColorabilityP4BipartiteDefs
 
 @[expose] public section
 
@@ -68,51 +64,23 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`) and edge list. -/
-abbrev ThreeColorabilityP4BipartiteInstance := ℕ × List (ℕ × ℕ)
+/-- **3-COLORABILITY OF P_4-BIPARTITE GRAPHS belongs to NP.** A yes-instance has a polynomially
+bounded certificate checkable in polynomial time. -/
+public theorem_wanted threeColorabilityP4Bipartite_mem_NP :
+    threeColorabilityP4BipartiteDec ∈ Cslib.Complexity.NP
 
-/-- The GRAPH COLORING instance with the same graph and bound `K = 3`. -/
-abbrev withThreeColors (i : ThreeColorabilityP4BipartiteInstance) : GraphColoringInstance :=
-  (i.1, i.2, 3)
+/-- **SAT reduces to 3-COLORABILITY OF P_4-BIPARTITE GRAPHS.** The reduction is polynomial-time
+and preserves the decision on every bit string.
 
-/-- `G` is `P_4`-bipartite: its vertex set splits into a set `A` and the rest `Aᶜ`, each inducing
-a graph with no induced path on four vertices. -/
-def IsP4Bipartite {n : ℕ} (G : SimpleGraph (Fin n)) : Prop :=
-  ∃ A : Set (Fin n), ¬ (SimpleGraph.pathGraph 4).IsIndContained (G.induce A) ∧
-    ¬ (SimpleGraph.pathGraph 4).IsIndContained (G.induce Aᶜ)
-
-/-- Well-formedness of an instance: the edge list describes a simple graph on `Fin n` (GRAPH
-COLORING's well-formedness), and the graph is `P_4`-bipartite. -/
-def WellFormed (i : ThreeColorabilityP4BipartiteInstance) : Prop :=
-  GraphColoring.WellFormed (withThreeColors i) ∧ IsP4Bipartite (Graph (withThreeColors i))
-
-/-- The graph is properly 3-colorable. -/
-def ThreeColorabilityP4BipartiteFeasible (i : ThreeColorabilityP4BipartiteInstance) : Prop :=
-  GraphColoringFeasible (withThreeColors i)
-
-open Classical in
-/-- 3-COLORABILITY OF P_4-BIPARTITE GRAPHS as a decision problem over bitstrings. -/
-noncomputable def threeColorabilityP4BipartiteDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := ThreeColorabilityP4BipartiteInstance) x with
-  | some i => decide (WellFormed i ∧ ThreeColorabilityP4BipartiteFeasible i)
-  | none => false
-
-/-- **3-COLORABILITY OF P_4-BIPARTITE GRAPHS is NP-complete.** Source: Barbato and Bezzi (2021), via
-monopolar graphs; Garey and Johnson (1979), [GT4] (parent problem); ISGCI, class
-"`P_4`-bipartite". -/
-public theorem_wanted threeColorabilityP4Bipartite_npComplete :
-    threeColorabilityP4BipartiteDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L threeColorabilityP4BipartiteDec
+For the underlying NP-hardness result: Barbato and Bezzi (2021), via monopolar graphs; Garey and
+Johnson (1979), [GT4] (parent problem); ISGCI, class "`P_4`-bipartite". -/
+public theorem_wanted satDec_polyManyOneRed_threeColorabilityP4Bipartite :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec threeColorabilityP4BipartiteDec
 
 end MetaMathlibExt.Complexity.NPComplete.ThreeColorabilityP4Bipartite

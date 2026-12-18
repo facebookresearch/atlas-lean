@@ -36,48 +36,23 @@ private theorem aux_prod_ne {z : ℂ} (hz : ∀ n : ℕ, z + (n : ℂ) ≠ 0) (j
 private theorem aux_natA {n : ℕ} (j : ℕ) (hjle : j ≤ n) :
     (Nat.choose (n + 1) j : ℂ) * ((Nat.factorial j : ℂ) * ((n + 1 - j : ℕ) : ℂ)) =
       ((n + 1 : ℕ) : ℂ) * ((Nat.choose n j : ℂ) * (Nat.factorial j : ℂ)) := by
-  have h1 : j ≤ n + 1 := by omega
-  have e1 := Nat.choose_mul_factorial_mul_factorial h1
-  have e2 := Nat.choose_mul_factorial_mul_factorial hjle
-  have hfact : (n + 1 - j).factorial = (n + 1 - j) * (n - j).factorial := by
-    have hsub : n + 1 - j = (n - j) + 1 := by omega
-    rw [hsub, Nat.factorial_succ]
-  have hfact2 : Nat.factorial (n + 1) = (n + 1) * Nat.factorial n :=
-    Nat.factorial_succ n
-  rw [hfact, hfact2] at e1
-  have e1c : ((Nat.choose (n + 1) j : ℂ) * (Nat.factorial j : ℂ)) *
-      ((((n + 1 - j : ℕ)) : ℂ) * ((n - j).factorial : ℂ)) =
-      ((n + 1 : ℕ) : ℂ) * (Nat.factorial n : ℂ) := by
-    exact_mod_cast e1
-  have e2c : ((Nat.choose n j : ℂ) * (Nat.factorial j : ℂ)) *
-      ((n - j).factorial : ℂ) = (Nat.factorial n : ℂ) := by
-    exact_mod_cast e2
-  have hE : ((n - j).factorial : ℂ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero _
-  refine mul_right_cancel₀ hE ?_
-  linear_combination e1c - ((n + 1 : ℕ) : ℂ) * e2c
+  have _ := hjle
+  have h : ((Nat.choose (n + 1) j * (n + 1 - j) : ℕ) : ℂ) =
+      ((Nat.choose n j * (n + 1) : ℕ) : ℂ) :=
+    congrArg Nat.cast (Nat.choose_mul_succ_eq n j).symm
+  rw [Nat.cast_mul, Nat.cast_mul] at h
+  linear_combination (Nat.factorial j : ℂ) * h
 
 private theorem aux_natB {n : ℕ} (i : ℕ) (hile : i ≤ n) :
     (Nat.choose (n + 1) (i + 1) : ℂ) * (Nat.factorial (i + 1) : ℂ) =
       ((n + 1 : ℕ) : ℂ) * ((Nat.choose n i : ℂ) * (Nat.factorial i : ℂ)) := by
-  have h1 : i + 1 ≤ n + 1 := by omega
-  have e1 := Nat.choose_mul_factorial_mul_factorial h1
-  have e2 := Nat.choose_mul_factorial_mul_factorial hile
-  have hsub : n + 1 - (i + 1) = n - i := by omega
-  rw [hsub] at e1
-  have hfact2 : Nat.factorial (n + 1) = (n + 1) * Nat.factorial n :=
-    Nat.factorial_succ n
-  rw [hfact2] at e1
-  have e1c : ((Nat.choose (n + 1) (i + 1) : ℂ) * (Nat.factorial (i + 1) : ℂ)) *
-      ((n - i).factorial : ℂ) = ((n + 1 : ℕ) : ℂ) * (Nat.factorial n : ℂ) := by
-    exact_mod_cast e1
-  have e2c : ((Nat.choose n i : ℂ) * (Nat.factorial i : ℂ)) *
-      ((n - i).factorial : ℂ) = (Nat.factorial n : ℂ) := by
-    exact_mod_cast e2
-  have hE : ((n - i).factorial : ℂ) ≠ 0 := by
-    exact_mod_cast Nat.factorial_ne_zero _
-  refine mul_right_cancel₀ hE ?_
-  linear_combination e1c - ((n + 1 : ℕ) : ℂ) * e2c
+  have _ := hile
+  have h : ((Nat.choose (n + 1) (i + 1) * (i + 1) : ℕ) : ℂ) =
+      (((n + 1) * Nat.choose n i : ℕ) : ℂ) :=
+    congrArg Nat.cast (Nat.add_one_mul_choose_eq n i).symm
+  rw [Nat.factorial_succ]
+  push_cast at h ⊢
+  linear_combination (Nat.factorial i : ℂ) * h
 
 private theorem aux_key {z : ℂ} (hz : ∀ n : ℕ, z + (n : ℂ) ≠ 0) (n : ℕ) :
     ∑ j ∈ Finset.range (n + 1), (-1 : ℂ) ^ j *
@@ -316,10 +291,9 @@ private theorem aux_bridge {z : ℂ} (hz : ∀ n : ℕ, z + (n : ℂ) ≠ 0) (n 
     have hjle : j ≤ n := by
       have hlt : j < n + 1 := Finset.mem_range.mp hj
       omega
-    have e := Nat.choose_mul_factorial_mul_factorial hjle
     have ec : ((Nat.choose n j : ℂ) * (Nat.factorial j : ℂ)) *
         ((n - j).factorial : ℂ) = (Nat.factorial n : ℂ) := by
-      exact_mod_cast e
+      exact_mod_cast Nat.choose_mul_factorial_mul_factorial hjle
     have hPj := aux_prod_ne hz j
     have hE : ((n - j).factorial : ℂ) ≠ 0 := by
       exact_mod_cast Nat.factorial_ne_zero _
@@ -443,14 +417,6 @@ theorem ramanujan_part1_ch3_entry2_corollary1_derivative_series (R : ℝ)
       ring
     rw [hv] at htm
     exact htm
-  have hF : Summable (S ∘ sigmaProdEquiv) :=
-    hSummS.comp_injective sigmaProdEquiv.injective
-  have htot : (∑' q, (S ∘ sigmaProdEquiv) q) = ∑' p, S p :=
-    sigmaProdEquiv.tsum_eq S
-  have hsecond : HasSum (fun k : ℕ => (-1 : ℂ) ^ k * iteratedDeriv k f (1 : ℂ) /
-      (Finset.range (k + 1)).prod (fun i => z + (i : ℂ))) (∑' p, S p) := by
-    rw [← htot]
-    exact HasSum.sigma hF.hasSum hfib2
   have hfun : ∀ (n : ℕ) (j : Fin (n + 1)), (S ∘ diagEquiv) ⟨n, j⟩ =
       (-1 : ℂ) ^ (j.val) / (Finset.range (j.val + 1)).prod (fun i => z + (i : ℂ)) *
         (iteratedDeriv n f (0 : ℂ) / (((n - j.val)).factorial : ℂ)) := by
@@ -497,15 +463,8 @@ theorem ramanujan_part1_ch3_entry2_corollary1_derivative_series (R : ℝ)
       ring
     rw [← hval]
     exact hasSum_fintype _
-  have hD : Summable (S ∘ diagEquiv) :=
-    hSummS.comp_injective diagEquiv.injective
-  have htotD : (∑' q, (S ∘ diagEquiv) q) = ∑' p, S p :=
-    diagEquiv.tsum_eq S
-  have hfirst : HasSum (fun k : ℕ => iteratedDeriv k f (0 : ℂ) /
-      ((z + (k : ℂ)) * (Nat.factorial k : ℂ))) (∑' p, S p) := by
-    rw [← htotD]
-    exact HasSum.sigma hD.hasSum hfib1
-  exact ⟨∑' p, S p, hfirst, hsecond⟩
+  exact ⟨∑' p, S p, HasSum.sigma (diagEquiv.hasSum_iff.mpr hSummS.hasSum) hfib1,
+    HasSum.prod_fiberwise hSummS.hasSum hfib2⟩
 
 end Entry2Corollary1DerivativeSeries
 

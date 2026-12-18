@@ -144,6 +144,15 @@ theorem horadamAB_add_two (a b r s : ℂ) (n : ℕ) :
       a * horadamAB a b r s (n + 1) + b * horadamAB a b r s n :=
   rfl
 
+/-- Raising each exponent by one in a weighted sum: if every index $i \in s$ satisfies $i \le n$,
+then $\sum_{i \in s} w^{n+1-i} g_i = w \sum_{i \in s} w^{n-i} g_i$. -/
+private theorem sum_pow_succ_sub_mul (w : ℂ) (g : ℕ → ℂ) (s : Finset ℕ) (n : ℕ)
+    (hs : ∀ i ∈ s, i ≤ n) :
+    ∑ i ∈ s, w ^ (n + 1 - i) * g i = w * ∑ i ∈ s, w ^ (n - i) * g i := by
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl fun i hi => ?_
+  rw [Nat.succ_sub (hs i hi), pow_succ', mul_assoc]
+
 /-- **Sum of even-indexed (a, b)-Fibonacci numbers weighted by powers of -b.** Let $a, b$ be
 complex numbers and let $(F_n)$ be the $(a, b)$-Fibonacci numbers. Then for every integer
 $n \ge 0$,
@@ -163,19 +172,12 @@ theorem sum_neg_b_pow_fibAB_even_prod (a b : ℂ) (n : ℕ) :
     have h := MetaMathlibExt.horadam_generalized_catalan_identity a b
       (fibAB a b) (fibAB a b) (fibAB a b) hrec hrec hrec
       (fibAB_zero a b) (fibAB_one a b) 1 n (n + 1)
-    rw [Finset.sum_range_succ, Nat.sub_self, pow_zero, one_mul]
-    calc
-      _ = -b * (∑ i ∈ Finset.range (n + 1), (-b) ^ (n - i) * fibAB a b (2 * i)) +
-          fibAB a b (2 * (n + 1)) := by
-        rw [Finset.mul_sum]
-        congr 1
-        apply Finset.sum_congr rfl
-        intro i hi
-        rw [Nat.succ_sub (Finset.mem_range_succ_iff.mp hi), pow_succ', mul_assoc]
-      _ = _ := by
-        rw [ih, two_mul]
-        simpa [Nat.one_add, mul_assoc, mul_comm, mul_left_comm] using
-          (sub_eq_iff_eq_add.mp h).symm
+    rw [Finset.sum_range_succ, Nat.sub_self, pow_zero, one_mul,
+      sum_pow_succ_sub_mul (-b) (fun i => fibAB a b (2 * i)) (Finset.range (n + 1)) n
+        fun i hi => Finset.mem_range_succ_iff.mp hi,
+      ih, two_mul]
+    simpa [Nat.one_add, mul_assoc, mul_comm, mul_left_comm] using
+      (sub_eq_iff_eq_add.mp h).symm
 
 private theorem fibAB_succ_mul_discriminant (a b : ℂ) (k : ℕ) :
     fibAB a b (k + 1) * (a ^ 2 + 4 * b) = lucasAB a b (k + 2) + b * lucasAB a b k := by
@@ -256,6 +258,17 @@ theorem sum_neg_b_pow_fibAB_disc (a b : ℂ)
         rw [lucasAB_zero, neg_pow, pow_succ (-1 : ℂ)]
         ring
 
+/-- **(a, b)-Lucas numbers via (a, b)-Fibonacci numbers.** For all complex numbers $a$ and $b$
+and every natural number $k$, $L^{a,b}_{k+1} = F^{a,b}_{k+2} + b F^{a,b}_k$. -/
+private theorem lucasAB_succ_eq_fibAB_add (a b : ℂ) (k : ℕ) :
+    lucasAB a b (k + 1) = fibAB a b (k + 2) + b * fibAB a b k := by
+  induction k using Nat.twoStepInduction with
+  | zero => simp [fibAB]
+  | one => simp [fibAB, lucasAB]; ring
+  | more k hk hk₁ =>
+    rw [lucasAB_add_two a b (k + 1), hk₁, hk, fibAB_add_two a b (k + 2), fibAB_add_two a b k]
+    ring
+
 /-- **Alternating sums of Pell and Pell–Lucas numbers.** Let $(P_n)$ and $(Q_n)$ be the Pell
 and Pell–Lucas numbers, that is, the $(2, 1)$-Fibonacci and $(2, 1)$-Lucas numbers, viewed as
 complex numbers. Then for every integer $n \ge 0$,
@@ -286,13 +299,7 @@ theorem sum_neg_one_pow_pell (n : ℕ) :
       fibAB_succ_mul_discriminant 2 1 k
   have pellLucas (k : ℕ) : lucasAB 2 1 (k + 1) =
       fibAB 2 1 (k + 2) + fibAB 2 1 k := by
-    induction k using Nat.twoStepInduction with
-    | zero => norm_num [fibAB, lucasAB]
-    | one => norm_num [fibAB, lucasAB]
-    | more k hk hk₁ =>
-      rw [lucasAB_add_two 2 1 (k + 1), hk₁, hk, fibAB_add_two 2 1 (k + 2),
-        fibAB_add_two 2 1 k]
-      ring
+    simpa only [one_mul] using lucasAB_succ_eq_fibAB_add 2 1 k
   induction n with
   | zero => norm_num [fibAB, lucasAB]
   | succ n ih =>
@@ -336,22 +343,16 @@ theorem sum_neg_one_pow_jacobsthal (n : ℕ) :
       (k : ℕ) (m : ℕ) :
       (∑ i ∈ Finset.range (m + 1), (-1 : ℂ) ^ i * 2 ^ (m - i) * f (2 * i + k)) =
         (-1) ^ m * g (2 * m + k) + 2 ^ m * (f k - g k) := by
+    simp only [mul_comm ((-1 : ℂ) ^ _) ((2 : ℂ) ^ _), mul_assoc]
     induction m with
     | zero => simp
     | succ m ih =>
-      rw [Finset.sum_range_succ, Nat.sub_self, pow_zero, mul_one]
-      calc
-        _ = 2 * (∑ i ∈ Finset.range (m + 1), (-1 : ℂ) ^ i * 2 ^ (m - i) * f (2 * i + k)) +
-            (-1 : ℂ) ^ (m + 1) * f (2 * (m + 1) + k) := by
-          rw [Finset.mul_sum]
-          congr 1
-          refine Finset.sum_congr rfl fun i hi => ?_
-          rw [Nat.succ_sub (Finset.mem_range_succ_iff.mp hi), pow_succ]
-          ring
-        _ = _ := by
-          rw [ih, show 2 * (m + 1) + k = 2 * m + k + 2 by omega, h,
-            pow_succ (-1 : ℂ) m, pow_succ (2 : ℂ) m]
-          ring
+      rw [Finset.sum_range_succ, Nat.sub_self, pow_zero, one_mul,
+        sum_pow_succ_sub_mul 2 (fun i => (-1 : ℂ) ^ i * f (2 * i + k)) (Finset.range (m + 1)) m
+          fun i hi => Finset.mem_range_succ_iff.mp hi,
+        ih, show 2 * (m + 1) + k = 2 * m + k + 2 by omega, h,
+        pow_succ (-1 : ℂ) m, pow_succ (2 : ℂ) m]
+      ring
   have jacobsthal (k : ℕ) : fibAB 1 2 (k + 2) =
       lucasAB 1 2 (k + 2 + 1) / 9 + 2 * (lucasAB 1 2 (k + 1) / 9) := by
     rw [← mul_div_assoc, ← add_div]
@@ -359,14 +360,8 @@ theorem sum_neg_one_pow_jacobsthal (n : ℕ) :
     simpa only [show (1 : ℂ) ^ 2 + 4 * 2 = 9 by norm_num] using
       fibAB_succ_mul_discriminant 1 2 (k + 1)
   have jacobsthalLucas (k : ℕ) : lucasAB 1 2 (k + 2) =
-      fibAB 1 2 (k + 2 + 1) + 2 * fibAB 1 2 (k + 1) := by
-    induction k using Nat.twoStepInduction with
-    | zero => norm_num [fibAB, lucasAB]
-    | one => norm_num [fibAB, lucasAB]
-    | more k hk hk₁ =>
-      rw [lucasAB_add_two 1 2 (k + 2), hk₁, hk, fibAB_add_two 1 2 (k + 3),
-        fibAB_add_two 1 2 (k + 1)]
-      ring
+      fibAB 1 2 (k + 2 + 1) + 2 * fibAB 1 2 (k + 1) :=
+    lucasAB_succ_eq_fibAB_add 1 2 (k + 1)
   have evenJ := telescope _ (fun k => lucasAB 1 2 (k + 1) / 9) jacobsthal 0 n
   have oddJ := telescope _ (fun k => lucasAB 1 2 (k + 1) / 9) jacobsthal 1 n
   have evenL := telescope _ (fun k => fibAB 1 2 (k + 1)) jacobsthalLucas 0 n
@@ -402,15 +397,9 @@ theorem sum_c_pow_fibAB (a b c : ℂ) (hc : c ≠ 0)
   induction n, hn using Nat.le_induction with
   | base => simp [fibAB, mul_comm]
   | succ n hn ih =>
-    have hsum : ∑ i ∈ Finset.Icc 1 (n + 1), c ^ (n + 1 - i) * fibAB a b i =
-        c * (∑ i ∈ Finset.Icc 1 n, c ^ (n - i) * fibAB a b i) + fibAB a b (n + 1) := by
-      rw [Finset.sum_Icc_succ_top (hn.trans (Nat.le_succ n)), Nat.sub_self, pow_zero, one_mul,
-        Finset.mul_sum]
-      congr 1
-      apply Finset.sum_congr rfl
-      intro i hi
-      rw [Nat.succ_sub (Finset.mem_Icc.mp hi).2, pow_succ', mul_assoc]
-    rw [hsum, add_mul, mul_assoc, ih, fibAB_add_two, pow_succ c (n + 1)]
+    rw [Finset.sum_Icc_succ_top (hn.trans (Nat.le_succ n)), Nat.sub_self, pow_zero, one_mul,
+      sum_pow_succ_sub_mul c (fibAB a b) (Finset.Icc 1 n) n fun i hi => (Finset.mem_Icc.mp hi).2,
+      add_mul, mul_assoc, ih, fibAB_add_two, pow_succ c (n + 1)]
     ring
 
 end MathlibExt.NumberTheory.Recurrences.ABFibonacciIdentitiesWanted

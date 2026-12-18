@@ -163,25 +163,30 @@ theorem norm_normalize {x : H} (hx : x ≠ 0) :
     inv_mul_cancel₀ (norm_ne_zero_iff.mpr hx)]
 
 omit [CompleteSpace H] in
+/-- **Numerical radius bounds the normalized quadratic form.** Let $T$ be a bounded operator on a
+complex inner product space $H$. For every $x \in H$, $|\langle Tx, x\rangle| / \|x\|^2 \le w(T)$,
+where division by zero is taken to be $0$, so the case $x = 0$ is trivial. -/
+private theorem norm_quadForm_div_le_numericalRadius (T : H →L[ℂ] H) (x : H) :
+    ‖⟪T x, x⟫_ℂ‖ / ‖x‖ ^ 2 ≤ numericalRadius T := by
+  by_cases hx : x = 0
+  · subst hx
+    simp [numericalRadius_nonneg]
+  · calc ‖⟪T x, x⟫_ℂ‖ / ‖x‖ ^ 2
+        = ‖⟪T ((RCLike.ofReal (‖x‖⁻¹) : ℂ) • x),
+            ((RCLike.ofReal (‖x‖⁻¹) : ℂ) • x)⟫_ℂ‖ := by
+          rw [quadForm_scale T, norm_mul, RCLike.norm_ofReal,
+            abs_of_nonneg (inv_nonneg.mpr (sq_nonneg ‖x‖)), div_eq_mul_inv, mul_comm]
+      _ ≤ numericalRadius T := le_numericalRadius (norm_normalize hx)
+
+omit [CompleteSpace H] in
 /-- **Numerical radius bounds the normalized real part of the quadratic form.** Let $T$ be a
 bounded linear operator on a complex inner product space $H$, with numerical radius $w(T)$. For
 every $x \in H$, $|\operatorname{Re} \langle Tx, x\rangle| / \|x\|^2 \le w(T)$, where division by
 zero is taken to be $0$, so the case $x = 0$ is trivial. -/
 theorem abs_re_quadForm_div_le_numericalRadius (T : H →L[ℂ] H) (x : H) :
     |RCLike.re ⟪T x, x⟫_ℂ| / ‖x‖ ^ 2 ≤ numericalRadius T := by
-  by_cases hx : x = 0
-  · subst hx
-    simp [numericalRadius_nonneg]
-  · have h2 : (0 : ℝ) < ‖x‖ ^ 2 := pow_pos (norm_pos_iff.mpr hx) 2
-    calc |RCLike.re ⟪T x, x⟫_ℂ| / ‖x‖ ^ 2
-        = |RCLike.re ⟪T ((RCLike.ofReal (‖x‖⁻¹) : ℂ) • x),
-            ((RCLike.ofReal (‖x‖⁻¹) : ℂ) • x)⟫_ℂ| := by
-          rw [quadForm_scale T, RCLike.re_ofReal_mul, abs_mul,
-            abs_of_pos (inv_pos.mpr h2), div_eq_mul_inv, mul_comm]
-      _ ≤ ‖⟪T ((RCLike.ofReal (‖x‖⁻¹) : ℂ) • x),
-            ((RCLike.ofReal (‖x‖⁻¹) : ℂ) • x)⟫_ℂ‖ :=
-          RCLike.abs_re_le_norm _
-      _ ≤ numericalRadius T := le_numericalRadius (norm_normalize hx)
+  exact (div_le_div_of_nonneg_right (RCLike.abs_re_le_norm _) (sq_nonneg ‖x‖)).trans
+    (norm_quadForm_div_le_numericalRadius T x)
 
 omit [CompleteSpace H] in
 /-- **Numerical radius bounds the normalized imaginary part of the quadratic form.** Let $T$ be
@@ -190,19 +195,8 @@ every $x \in H$, $|\operatorname{Im} \langle Tx, x\rangle| / \|x\|^2 \le w(T)$, 
 zero is taken to be $0$, so the case $x = 0$ is trivial. -/
 theorem abs_im_quadForm_div_le_numericalRadius (T : H →L[ℂ] H) (x : H) :
     |RCLike.im ⟪T x, x⟫_ℂ| / ‖x‖ ^ 2 ≤ numericalRadius T := by
-  by_cases hx : x = 0
-  · subst hx
-    simp [numericalRadius_nonneg]
-  · have h2 : (0 : ℝ) < ‖x‖ ^ 2 := pow_pos (norm_pos_iff.mpr hx) 2
-    calc |RCLike.im ⟪T x, x⟫_ℂ| / ‖x‖ ^ 2
-        = |RCLike.im ⟪T ((RCLike.ofReal (‖x‖⁻¹) : ℂ) • x),
-            ((RCLike.ofReal (‖x‖⁻¹) : ℂ) • x)⟫_ℂ| := by
-          rw [quadForm_scale T, RCLike.im_ofReal_mul, abs_mul,
-            abs_of_pos (inv_pos.mpr h2), div_eq_mul_inv, mul_comm]
-      _ ≤ ‖⟪T ((RCLike.ofReal (‖x‖⁻¹) : ℂ) • x),
-            ((RCLike.ofReal (‖x‖⁻¹) : ℂ) • x)⟫_ℂ‖ :=
-          RCLike.abs_im_le_norm _
-      _ ≤ numericalRadius T := le_numericalRadius (norm_normalize hx)
+  exact (div_le_div_of_nonneg_right (RCLike.abs_im_le_norm _) (sq_nonneg ‖x‖)).trans
+    (norm_quadForm_div_le_numericalRadius T x)
 
 omit [CompleteSpace H] in
 /-- **Numerical radius bounds the Rayleigh quotient.** Let $T$ be a bounded linear operator on a
@@ -294,19 +288,27 @@ theorem cartesian_decomposition (T : H →L[ℂ] H) :
     T = cartesianRealPart T + Complex.I • cartesianImagPart T := by
   exact (realPart_add_I_smul_imaginaryPart T).symm
 
+/-- **Norm bound for a self-adjoint operator.** Let $c \ge 0$ and let $S$ be a self-adjoint
+operator on a complex Hilbert space $H$. If $|\operatorname{Re}\langle Sx,x\rangle| / \|x\|^2 \le c$
+for every $x \in H$ (division by zero being $0$), then $\|S\| \le c$. -/
+private theorem norm_le_of_isSelfAdjoint_of_forall_abs_re_div_le {S : H →L[ℂ] H}
+    (hS : IsSelfAdjoint S) {c : ℝ} (hc : 0 ≤ c)
+    (h : ∀ x : H, |RCLike.re ⟪S x, x⟫_ℂ| / ‖x‖ ^ 2 ≤ c) : ‖S‖ ≤ c := by
+  rw [ContinuousLinearMap.norm_eq_iSup_rayleighQuotient S hS.isSymmetric]
+  refine Real.iSup_le (fun x => ?_) hc
+  rw [ContinuousLinearMap.rayleighQuotient, ContinuousLinearMap.reApplyInnerSelf_apply,
+    abs_div, abs_of_nonneg (sq_nonneg (‖x‖))]
+  exact h x
+
 /-- **Norm of the real part is at most the numerical radius.** Let $T$ be a bounded
 operator on a complex Hilbert space, with adjoint $T^*$, and let $A = (T + T^*)/2$ be its real
 Cartesian part. Then $\|A\| \le w(T)$, where $\|A\|$ is the operator norm of $A$ and $w(T)$ is
 the numerical radius of $T$. -/
 theorem norm_cartesianRealPart_le_numericalRadius (T : H →L[ℂ] H) :
     ‖cartesianRealPart T‖ ≤ numericalRadius T := by
-  rw [ContinuousLinearMap.norm_eq_iSup_rayleighQuotient (cartesianRealPart T)
-    (realPart T).property.isSymmetric]
-  refine Real.iSup_le ?_ (numericalRadius_nonneg T)
-  intro x
-  rw [ContinuousLinearMap.rayleighQuotient, ContinuousLinearMap.reApplyInnerSelf_apply,
-    quadForm_cartesianRealPart, RCLike.ofReal_re, abs_div,
-    abs_of_nonneg (sq_nonneg (‖x‖))]
+  refine norm_le_of_isSelfAdjoint_of_forall_abs_re_div_le (S := cartesianRealPart T)
+    (realPart T).property (numericalRadius_nonneg T) fun x => ?_
+  rw [quadForm_cartesianRealPart, RCLike.ofReal_re]
   exact abs_re_quadForm_div_le_numericalRadius T x
 
 /-- **Norm of the imaginary part is at most the numerical radius.** Let $T$ be a
@@ -315,16 +317,9 @@ its imaginary Cartesian part. Then $\|B\| \le w(T)$, where $\|B\|$ is the operat
 and $w(T)$ is the numerical radius of $T$. -/
 theorem norm_cartesianImagPart_le_numericalRadius (T : H →L[ℂ] H) :
     ‖cartesianImagPart T‖ ≤ numericalRadius T := by
-  rw [ContinuousLinearMap.norm_eq_iSup_rayleighQuotient (cartesianImagPart T)
-    (imaginaryPart T).property.isSymmetric]
-  refine Real.iSup_le ?_ (numericalRadius_nonneg T)
-  intro x
-  rw [ContinuousLinearMap.rayleighQuotient, ContinuousLinearMap.reApplyInnerSelf_apply,
-    quadForm_cartesianImagPart]
-  have h : RCLike.re ((RCLike.ofReal (-(RCLike.im ⟪T x, x⟫_ℂ)) : ℂ))
-      = -RCLike.im ⟪T x, x⟫_ℂ :=
-    RCLike.ofReal_re _
-  rw [h, abs_div, abs_neg, abs_of_nonneg (sq_nonneg (‖x‖))]
+  refine norm_le_of_isSelfAdjoint_of_forall_abs_re_div_le (S := cartesianImagPart T)
+    (imaginaryPart T).property (numericalRadius_nonneg T) fun x => ?_
+  rw [quadForm_cartesianImagPart, RCLike.ofReal_re, abs_neg]
   exact abs_im_quadForm_div_le_numericalRadius T x
 
 /-- **Operator norm at most twice the numerical radius.** For every bounded operator $T$ on a
@@ -347,10 +342,9 @@ on a complex Hilbert space, then its numerical radius equals its operator norm:
 $w(T) = \|T\|$. -/
 theorem numericalRadius_eq_norm_of_isSelfAdjoint {T : H →L[ℂ] H} (hT : IsSelfAdjoint T) :
     numericalRadius T = ‖T‖ := by
-  apply le_antisymm (numericalRadius_le_norm T)
-  rw [ContinuousLinearMap.norm_eq_iSup_rayleighQuotient T hT.isSymmetric]
-  exact Real.iSup_le (fun x => abs_rayleighQuotient_le_numericalRadius T x)
-    (numericalRadius_nonneg T)
+  exact le_antisymm (numericalRadius_le_norm T)
+    (norm_le_of_isSelfAdjoint_of_forall_abs_re_div_le hT (numericalRadius_nonneg T)
+      (abs_re_quadForm_div_le_numericalRadius T))
 
 /-- **The quadratic form of the adjoint has the same modulus.** Let $T$ be a bounded operator
 on a complex Hilbert space $H$, with adjoint $T^*$. For every $x \in H$,

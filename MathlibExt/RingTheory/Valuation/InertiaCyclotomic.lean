@@ -21,7 +21,7 @@ Kummer-character theorem and solution in `Theorems/` and `P2M/Sol/`
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
 Mathlib — https://github.com/leanprover-community/mathlib4
@@ -198,7 +198,6 @@ private theorem exists_mul_eq_of_mem (hp : p.Prime) (hA : A.LiesOverPrime p) (z 
     (heightOneSpectrumBelow A L hp hA).exists_primeCompl_mul_eq_or_mul_eq (K := L) z
   · exact ⟨n, d, d.2, h⟩
   · refine ⟨d, n, ?_, h⟩
-
     have hd : A.valuation (algebraMap L (AlgebraicClosure ℚ) ((d : 𝓞 L) : L)) = 1 :=
       (notMem_primeBelow_iff A L).mp d.2
     rw [notMem_primeBelow_iff A L]
@@ -290,7 +289,6 @@ private theorem dvd_ramificationIdx_of_valuation_pow_eq (hp : p.Prime) (hA : A.L
   set e := Ideal.ramificationIdx' (Ideal.span {(p : ℤ)}) (primeBelow A L) with he
   set w := (heightOneSpectrumBelow A L hp hA).valuation L with hw
   have hequiv := isEquiv_valuation_comap_adicValuation A L hp hA
-
   have hval' : w (z ^ m) = w ((p : L) ^ a) := by
     refine (hequiv.eq_iff).mp ?_
     simp only [Valuation.comap_apply, map_pow, map_natCast]
@@ -303,7 +301,6 @@ private theorem dvd_ramificationIdx_of_valuation_pow_eq (hp : p.Prime) (hA : A.L
     exact WithZero.exp_ne_zero hval'.symm
   rw [← WithZero.exp_log hz0, ← WithZero.exp_nsmul, WithZero.exp_inj, nsmul_eq_mul, nsmul_eq_mul,
     mul_neg] at hval'
-
   have hdvd : (m : ℤ) ∣ (a : ℤ) * (e : ℤ) := by
     rw [← dvd_neg, ← hval']
     exact dvd_mul_right _ _
@@ -852,47 +849,53 @@ private theorem map_restrictNormalHom_inertiaSubgroupIn_eq_top_of_isCyclotomicEx
     Nat.totient_prime hp]
 
 
+/-- Let `n ≠ 0`. If the inertia subgroup at `A` maps onto `Gal(L/ℚ)` for every
+finite-dimensional Galois `n`-th cyclotomic extension `L` of `ℚ` inside
+`AlgebraicClosure ℚ`, then for every unit `a` modulo `n` some element of the
+inertia subgroup sends every `n`-th root of unity `μ` to `μ ^ a`. -/
+private theorem exists_mem_inertiaSubgroupIn_apply_eq_pow_of_map_eq_top {n : ℕ} [NeZero n]
+    (a : (ZMod n)ˣ)
+    (htop : ∀ (L : IntermediateField ℚ (AlgebraicClosure ℚ)) [FiniteDimensional ℚ L]
+      [IsGalois ℚ L] [IsCyclotomicExtension {n} ℚ L],
+      (A.inertiaSubgroupIn ℚ).map (AlgEquiv.restrictNormalHom L) = ⊤) :
+    ∃ σ ∈ A.inertiaSubgroupIn ℚ, ∀ μ : AlgebraicClosure ℚ, μ ^ n = 1 →
+      σ μ = μ ^ (a : ZMod n).val := by
+  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot (AlgebraicClosure ℚ) n
+  let L : IntermediateField ℚ (AlgebraicClosure ℚ) := IntermediateField.adjoin ℚ {ζ}
+  haveI : FiniteDimensional ℚ L :=
+    IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral ζ)
+  haveI : IsCyclotomicExtension {n} ℚ L := hζ.intermediateField_adjoin_isCyclotomicExtension ℚ
+  haveI : IsGalois ℚ L := IsCyclotomicExtension.isGalois {n} ℚ L
+  let ζL := IsCyclotomicExtension.zeta n ℚ L
+  have hζL : IsPrimitiveRoot (algebraMap L (AlgebraicClosure ℚ) ζL) n :=
+    (IsCyclotomicExtension.zeta_spec n ℚ L).map_of_injective
+      (algebraMap L (AlgebraicClosure ℚ)).injective
+
+  have hirr := Polynomial.cyclotomic.irreducible_rat (NeZero.pos n)
+  let τ := (IsCyclotomicExtension.autEquivPow L hirr).symm a
+  have hτζ : τ ζL = ζL ^ (a : ZMod n).val :=
+    IsCyclotomicExtension.autEquivPow_symm_apply_zeta L hirr a
+
+  have hτmem : τ ∈ (A.inertiaSubgroupIn ℚ).map (AlgEquiv.restrictNormalHom L) := by
+    rw [htop L]
+    exact Subgroup.mem_top τ
+  obtain ⟨σ, hσ, hσL⟩ := Subgroup.mem_map.mp hτmem
+  refine ⟨σ, hσ, fun μ hμ => ?_⟩
+  have hσζ : σ (algebraMap L (AlgebraicClosure ℚ) ζL) =
+      (algebraMap L (AlgebraicClosure ℚ) ζL) ^ (a : ZMod n).val := by
+    rw [← algebraMap_restrictNormalHom_apply, hσL, hτζ, map_pow]
+  obtain ⟨i, -, rfl⟩ := hζL.eq_pow_of_pow_eq_one hμ
+  rw [map_pow, hσζ, ← pow_mul, ← pow_mul, mul_comm]
+
+
 private theorem exists_mem_inertiaSubgroupIn_cyclotomic_character (hp : p.Prime)
     (hA : A.LiesOverPrime p)
     (a : (ZMod p)ˣ) :
     ∃ σ ∈ A.inertiaSubgroupIn ℚ, ∀ μ : AlgebraicClosure ℚ, μ ^ p = 1 →
       σ μ = μ ^ (a : ZMod p).val := by
-  haveI : Fact p.Prime := ⟨hp⟩
   haveI : NeZero p := ⟨hp.ne_zero⟩
-
-  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot (AlgebraicClosure ℚ) p
-  let L : IntermediateField ℚ (AlgebraicClosure ℚ) := IntermediateField.adjoin ℚ {ζ}
-  haveI : FiniteDimensional ℚ L :=
-    IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral ζ)
-  haveI : IsCyclotomicExtension {p} ℚ L := hζ.intermediateField_adjoin_isCyclotomicExtension ℚ
-  haveI : IsGalois ℚ L := IsCyclotomicExtension.isGalois {p} ℚ L
-  let ζL : L := ⟨ζ, IntermediateField.mem_adjoin_simple_self ℚ ζ⟩
-  have hζL : IsPrimitiveRoot ζL p :=
-    IsPrimitiveRoot.of_map_of_injective (f := algebraMap L (AlgebraicClosure ℚ)) hζ
-      (algebraMap L (AlgebraicClosure ℚ)).injective
-
-  let χ := hζL.autToPow ℚ
-  have hχ : Function.Bijective χ := by
-    refine (Nat.bijective_iff_injective_and_card χ).mpr ⟨hζL.autToPow_injective ℚ, ?_⟩
-    rw [IsGalois.card_aut_eq_finrank,
-      IsCyclotomicExtension.finrank (K := ℚ) (n := p) L
-        (Polynomial.cyclotomic.irreducible_rat hp.pos),
-      Nat.card_eq_fintype_card, ZMod.card_units_eq_totient]
-  obtain ⟨τ, hτ⟩ := hχ.2 a
-  have hτζ : τ ζL = ζL ^ (a : ZMod p).val := by
-    rw [← hτ]
-    exact (hζL.autToPow_spec ℚ τ).symm
-
-  have hτmem : τ ∈ (A.inertiaSubgroupIn ℚ).map (AlgEquiv.restrictNormalHom L) := by
-    rw [map_restrictNormalHom_inertiaSubgroupIn_eq_top_of_isCyclotomicExtension A L hp hA]
-    exact Subgroup.mem_top τ
-  obtain ⟨σ, hσ, hσL⟩ := Subgroup.mem_map.mp hτmem
-  refine ⟨σ, hσ, fun μ hμ => ?_⟩
-  have hσζ : σ ζ = ζ ^ (a : ZMod p).val := by
-    change σ (algebraMap L (AlgebraicClosure ℚ) ζL) = (algebraMap L (AlgebraicClosure ℚ) ζL) ^ _
-    rw [← algebraMap_restrictNormalHom_apply, hσL, hτζ, map_pow]
-  obtain ⟨i, -, rfl⟩ := hζ.eq_pow_of_pow_eq_one hμ
-  rw [map_pow, hσζ, ← pow_mul, ← pow_mul, mul_comm]
+  exact exists_mem_inertiaSubgroupIn_apply_eq_pow_of_map_eq_top A a fun L =>
+    map_restrictNormalHom_inertiaSubgroupIn_eq_top_of_isCyclotomicExtension A L hp hA
 
 end Cyclotomic
 
@@ -968,23 +971,16 @@ private theorem exists_mem_inertiaSubgroupIn_prime_pow_character
     rw [one_pow]
     exact map_one _
   haveI : NeZero (p ^ k) := ⟨(pow_pos hp.pos k).ne'⟩
-  obtain ⟨ζ, hζ⟩ := HasEnoughRootsOfUnity.exists_primitiveRoot (AlgebraicClosure ℚ) (p ^ k)
-  let L : IntermediateField ℚ (AlgebraicClosure ℚ) := IntermediateField.adjoin ℚ {ζ}
-  haveI : FiniteDimensional ℚ L :=
-    IntermediateField.adjoin.finiteDimensional (Algebra.IsIntegral.isIntegral ζ)
-  haveI : IsCyclotomicExtension {p ^ k} ℚ L :=
-    hζ.intermediateField_adjoin_isCyclotomicExtension ℚ
-  haveI : IsGalois ℚ L := IsCyclotomicExtension.isGalois {p ^ k} ℚ L
-  let ζL : L := ⟨ζ, IntermediateField.mem_adjoin_simple_self ℚ ζ⟩
-  have hζL : IsPrimitiveRoot ζL (p ^ k) :=
-    IsPrimitiveRoot.of_map_of_injective (f := algebraMap L (AlgebraicClosure ℚ)) hζ
+  refine exists_mem_inertiaSubgroupIn_apply_eq_pow_of_map_eq_top A a ?_
+  intro L _ _ _
+  let ζL := IsCyclotomicExtension.zeta (p ^ k) ℚ L
+  have hζ : IsPrimitiveRoot (algebraMap L (AlgebraicClosure ℚ) ζL) (p ^ k) :=
+    (IsCyclotomicExtension.zeta_spec (p ^ k) ℚ L).map_of_injective
       (algebraMap L (AlgebraicClosure ℚ)).injective
   have hval : A.valuation (algebraMap L (AlgebraicClosure ℚ) (1 - ζL)) ^
         Nat.totient (p ^ k) =
       A.valuation ((p : ℕ) : AlgebraicClosure ℚ) ^ 1 := by
-    have hmap : algebraMap L (AlgebraicClosure ℚ) (1 - ζL) = 1 - ζ := by
-      rw [map_sub, map_one]; rfl
-    rw [hmap, pow_one, valuation_one_sub_pow_totient_eq A hp hk hζ]
+    rw [map_sub, map_one, pow_one, valuation_one_sub_pow_totient_eq A hp hk hζ]
   have hdvd : Nat.totient (p ^ k) ∣
       Nat.card ((A.inertiaSubgroupIn ℚ).map (AlgEquiv.restrictNormalHom L)) :=
     dvd_card_map_restrictNormalHom_inertiaSubgroupIn A L hp hA (1 - ζL)
@@ -993,34 +989,11 @@ private theorem exists_mem_inertiaSubgroupIn_prime_pow_character
     rw [IsGalois.card_aut_eq_finrank,
       IsCyclotomicExtension.finrank (K := ℚ) (n := p ^ k) L
         (Polynomial.cyclotomic.irreducible_rat (pow_pos hp.pos k))]
-  have himtop : (A.inertiaSubgroupIn ℚ).map (AlgEquiv.restrictNormalHom L) = ⊤ := by
-    refine Subgroup.eq_top_of_card_eq _ ?_
-    have hdvd' := Subgroup.card_subgroup_dvd_card
-      ((A.inertiaSubgroupIn ℚ).map (AlgEquiv.restrictNormalHom L))
-    rw [hGcard] at hdvd' ⊢
-    exact Nat.dvd_antisymm hdvd' hdvd
-  let χ := hζL.autToPow ℚ
-  have hχ : Function.Bijective χ := by
-    refine (Nat.bijective_iff_injective_and_card χ).mpr ⟨hζL.autToPow_injective ℚ, ?_⟩
-    rw [IsGalois.card_aut_eq_finrank,
-      IsCyclotomicExtension.finrank (K := ℚ) (n := p ^ k) L
-        (Polynomial.cyclotomic.irreducible_rat (pow_pos hp.pos k)),
-      Nat.card_eq_fintype_card, ZMod.card_units_eq_totient]
-  obtain ⟨τ, hτ⟩ := hχ.2 a
-  have hτζ : τ ζL = ζL ^ (a : ZMod (p ^ k)).val := by
-    rw [← hτ]
-    exact (hζL.autToPow_spec ℚ τ).symm
-  have hτmem : τ ∈ (A.inertiaSubgroupIn ℚ).map (AlgEquiv.restrictNormalHom L) := by
-    rw [himtop]; exact Subgroup.mem_top τ
-  obtain ⟨σ, hσ, hσL⟩ := Subgroup.mem_map.mp hτmem
-  refine ⟨σ, hσ, ?_⟩
-  have hσζ : σ ζ = ζ ^ (a : ZMod (p ^ k)).val := by
-    change σ (algebraMap L (AlgebraicClosure ℚ) ζL) =
-      (algebraMap L (AlgebraicClosure ℚ) ζL) ^ (a : ZMod (p ^ k)).val
-    rw [← algebraMap_restrictNormalHom_apply L σ ζL, hσL, hτζ, map_pow]
-  intro μ hμ
-  obtain ⟨i, -, rfl⟩ := hζ.eq_pow_of_pow_eq_one hμ
-  rw [map_pow, hσζ, ← pow_mul, ← pow_mul, mul_comm]
+  refine Subgroup.eq_top_of_card_eq _ ?_
+  have hdvd' := Subgroup.card_subgroup_dvd_card
+    ((A.inertiaSubgroupIn ℚ).map (AlgEquiv.restrictNormalHom L))
+  rw [hGcard] at hdvd' ⊢
+  exact Nat.dvd_antisymm hdvd' hdvd
 
 end PrimePowerCyclotomic
 
@@ -1103,12 +1076,12 @@ private theorem exists_forall_apply_eq_and_pow_eq_pow {n : ℕ} (hn : 0 < n)
 
 end KummerDescent
 
-/-- Kummer descent along the inertia subgroup: if every inertia element
-fixing a primitive `p ^ N`-th root of unity `ζ` also fixes `w`, and every
-inertia element fixes `w ^ (p ^ N)`, then some `w'` fixed by the whole
-inertia subgroup satisfies `w' ^ (p ^ N) = w ^ (p ^ N)`. The odd prime
-hypothesis supplies an inertia element acting by squaring on roots of
-unity, which forces the Kummer cocycle to be a coboundary. -/
+/-- **Kummer descent along inertia.** Let `p` be an odd prime, `N` a natural number, and `P` a
+valuation subring of the algebraic closure `ℚ̄` of `ℚ` lying over `p` (that is, `p` is a nonunit of
+`P`), with inertia subgroup `I_P` in `Gal(ℚ̄/ℚ)`. Let `ζ ∈ ℚ̄` be a primitive `p ^ N`-th root of
+unity and `w ∈ ℚ̄`. If every element of `I_P` fixing `ζ` also fixes `w`, and every element of `I_P`
+fixes `w ^ (p ^ N)`, then there is `w' ∈ ℚ̄` fixed by all of `I_P` with
+`w' ^ (p ^ N) = w ^ (p ^ N)`. -/
 public theorem exists_inertia_fixed_and_pow_eq_pow_of_isPrimitiveRoot
     (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (N : ℕ)
     (P : ValuationSubring (AlgebraicClosure ℚ)) (hP : P.LiesOverPrime p)
@@ -1118,6 +1091,8 @@ public theorem exists_inertia_fixed_and_pow_eq_pow_of_isPrimitiveRoot
     (hx : ∀ σ ∈ P.inertiaSubgroupIn ℚ, σ (w ^ p ^ N) = w ^ p ^ N) :
     ∃ w' : AlgebraicClosure ℚ, (∀ σ ∈ P.inertiaSubgroupIn ℚ, σ w' = w') ∧
       w' ^ p ^ N = w ^ p ^ N := by
+  -- The odd prime hypothesis supplies an inertia element acting by squaring on the `p ^ N`-th
+  -- roots of unity, which forces the Kummer cocycle to be a coboundary.
   have hn : 0 < p ^ N := pow_pos hp.pos N
   have h2 : Nat.Coprime 2 (p ^ N) :=
     ((Nat.coprime_primes Nat.prime_two hp).mpr (Ne.symm hp2)).pow_right N

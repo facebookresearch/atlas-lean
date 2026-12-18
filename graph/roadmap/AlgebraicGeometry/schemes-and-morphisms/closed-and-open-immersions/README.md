@@ -1,0 +1,16 @@
+# Closed and open immersions
+
+- [Closed immersions preserving the rank over the base are isomorphisms](is-iso-of-is-closed-immersion-of-finrank.md)
+- [Reduced closed subschemes with the same support are isomorphic](exists-iso-hom-comp-eq-of-range-eq.md)
+- [Closed immersions flat over the base of an étale map are open](of-is-closed-immersion-of-flat-comp-of-e.md)
+- [Closed immersions are stable under base change](of-is-pullback.md)
+- [Surjectivity is stable under base change](of-is-pullback-2.md)
+- [Universal closedness descends along surjective closed immersions](of-is-pullback-3.md)
+- [Separatedness descends along surjective closed immersions](of-is-pullback-4.md)
+- [Properness descends along surjective closed immersions](of-is-pullback-5.md)
+- [Finite unions of closed subschemes finite over the base](of-is-closed-immersion-cover.md)
+- [Comap ker subschemeι comp of flat of mono](comap-ker-subscheme-comp-of-flat-of-mono.md)
+- [The generic fibre of the scheme theoretic closure of a closed subscheme of the generic fibre](comap-ker-subscheme-comp-pullback-fst-of.md)
+- [Surjective of is Closed Immersion of topological Krull Dim le](surjective-of-is-closed-immersion-of-top.md)
+- [Is Iso of is Closed Immersion of topological Krull Dim le](is-iso-of-is-closed-immersion-of-topolog.md)
+- [Is Iso of is Closed Immersion of topological Krull Dim eq one](is-iso-of-is-closed-immersion-of-topolog-2.md)

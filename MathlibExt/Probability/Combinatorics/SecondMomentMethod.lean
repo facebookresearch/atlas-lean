@@ -124,15 +124,19 @@ private lemma memLp_count [IsFiniteMeasure μ] (A : ι → Set Ω) (hA : ∀ i, 
   unfold count
   exact memLp_finsetSum Finset.univ (fun i _ => memLp_indicator_one (μ := μ) (A i) (hA i))
 
+/-- For a finite measure, the integral of a finite sum `∑ k, 1_{B k}` of indicators of measurable
+sets is `∑ k, μ.real (B k)`. -/
+private lemma integral_sum_indicator_one [IsFiniteMeasure μ] {κ : Type*} [Fintype κ]
+    (B : κ → Set Ω) (hB : ∀ k, MeasurableSet (B k)) :
+    ∫ ω, ∑ k, (B k).indicator (fun _ => (1 : ℝ)) ω ∂μ = ∑ k, μ.real (B k) := by
+  rw [integral_finsetSum (μ := μ) Finset.univ
+    (fun k _ => (integrable_const (1 : ℝ)).indicator (hB k))]
+  exact Finset.sum_congr rfl (fun k _ => integral_indicator_one (hB k))
+
 private lemma integral_count [IsProbabilityMeasure μ] (A : ι → Set Ω)
     (hA : ∀ i, MeasurableSet (A i)) :
     ∫ ω, count A ω ∂μ = expectedCount μ A := by
-  unfold count expectedCount
-  rw [integral_finsetSum]
-  · refine Finset.sum_congr rfl (fun i _ => ?_)
-    exact integral_indicator_one (hA i)
-  · intro i _
-    exact (integrable_const (1 : ℝ)).indicator (hA i)
+  simpa only [count, expectedCount] using integral_sum_indicator_one (μ := μ) A hA
 
 private lemma count_sq (A : ι → Set Ω) :
     (count A) ^ 2 = fun ω => ∑ i, ∑ j, (A i ∩ A j).indicator (fun _ => (1 : ℝ)) ω := by
@@ -146,15 +150,9 @@ private lemma integral_count_sq [IsFiniteMeasure μ] (A : ι → Set Ω)
     (hA : ∀ i, MeasurableSet (A i)) :
     μ[(count A) ^ 2] = ∑ i, ∑ j, μ.real (A i ∩ A j) := by
   rw [count_sq]
-  rw [integral_finsetSum]
-  · refine Finset.sum_congr rfl (fun i _ => ?_)
-    rw [integral_finsetSum]
-    · exact Finset.sum_congr rfl (fun j _ => integral_indicator_one ((hA i).inter (hA j)))
-    · intro j _
-      exact (integrable_const (1 : ℝ)).indicator ((hA i).inter (hA j))
-  · intro i _
-    exact integrable_finsetSum _ (fun j _ =>
-      (integrable_const (1 : ℝ)).indicator ((hA i).inter (hA j)))
+  simp_rw [← Fintype.sum_prod_type']
+  exact integral_sum_indicator_one (fun p : ι × ι => A p.1 ∩ A p.2)
+    (fun p => (hA p.1).inter (hA p.2))
 
 /-- **Variance of a count of events with a dependency graph.** Let `G` be a graph on the index
 set such that `P(Aᵢ ∩ Aⱼ) = P(Aᵢ) P(Aⱼ)` whenever `i ≠ j` are not adjacent. Then the count

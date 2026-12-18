@@ -658,7 +658,9 @@ theorem bounds_of_dikin_lt_one {E : Type*} [NormedAddCommGroup E] [NormedSpace �
   have hw0_lt1' : iteratedDeriv 2 (fun t : ℝ => F (x + t • h)) 0 < 1 := by
     rw [← hw0_eq]
     exact hw0_lt1
-  have hx_h : y ∈ Q := mem_of_dikin_lt_one hF_copy hx (by rw [hab]; exact hw0_lt1')
+  have hx_h : y ∈ Q :=
+    MathlibExt.Analysis.Convex.SelfConcordant.mem_of_dikin_lt_one hF_copy hx
+      (by rw [hab]; exact hw0_lt1')
   have hx_h' : x + h ∈ Q := by simpa [y] using hx_h
   have hIcc : Icc (0 : ℝ) 1 ⊆ U := by
     intro t ht

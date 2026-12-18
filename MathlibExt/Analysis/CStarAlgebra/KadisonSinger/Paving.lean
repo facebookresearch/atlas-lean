@@ -404,10 +404,8 @@ private lemma ksCompression_le_smul_projection {n r : ℕ}
   have hXleNorm : X ≤ (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) ‖X‖ :=
     IsSelfAdjoint.le_algebraMap_norm_self X (IsSelfAdjoint.of_nonneg hX0)
   have hmap : (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) ‖X‖ ≤
-      (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) a := by
-    simp only [Algebra.algebraMap_eq_smul_one]
-    exact smul_le_smul_of_nonneg_right hnorm
-      (show 0 ≤ (1 : Matrix (Fin n) (Fin n) ℂ) from zero_le_one)
+      (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) a :=
+    algebraMap_mono _ hnorm
   have hc := hQself.conjugate_le_conjugate (hXleNorm.trans hmap)
   change X ≤ a • Q
   calc
@@ -696,19 +694,23 @@ private theorem ksPositive_half_paving_order
   intro j
   exact ksCompression_le_smul_projection B hB0 c j _ (hc j)
 
-private theorem ksHermitian_paving_of_mss
+/-- **Paving one side of a Hermitian matrix.** Assume the finite-support
+Marcus–Spielman–Srivastava bound holds, let $r > 0$, and let $A$ be a Hermitian complex
+$n \times n$ matrix with zero diagonal and operator norm $\|A\| \le 1$. Then there is a coloring
+$c$ with $r$ colors such that $P_j A P_j \le (2(1/\sqrt{r} + \sqrt{1/2})^2 - 1) P_j$ for every
+color $j$, where $P_j$ is the diagonal projection onto the indices of color $j$. It is obtained
+by paving the positive matrix $\frac12(1 + A)$. -/
+private theorem ksHermitian_half_paving_order
     (hMSS : FiniteMSSBound.{0}) {n r : ℕ} (hr : 0 < r)
     (A : Matrix (Fin n) (Fin n) ℂ) (hA : A.IsHermitian)
     (hdiagA : ∀ i, A i i = 0) (hnormA : ‖A‖ ≤ 1) :
-    ∃ c : Fin n → Fin (r * r), ∀ j,
-      ‖ksPavingProj c j * A * ksPavingProj c j‖ ≤
-        2 * (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2 - 1 := by
+    ∃ c : Fin n → Fin r, ∀ j,
+      ksPavingProj c j * A * ksPavingProj c j ≤
+        (2 * (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2 - 1) • ksPavingProj c j := by
   have hAself : IsSelfAdjoint A := hA.isSelfAdjoint
   have hmap : (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) ‖A‖ ≤
-      (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) 1 := by
-    simp only [Algebra.algebraMap_eq_smul_one]
-    exact smul_le_smul_of_nonneg_right hnormA
-      (show 0 ≤ (1 : Matrix (Fin n) (Fin n) ℂ) from zero_le_one)
+      (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) 1 :=
+    algebraMap_mono _ hnormA
   have hAle : A ≤ 1 := by
     calc
       A ≤ (algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) ‖A‖ :=
@@ -721,14 +723,13 @@ private theorem ksHermitian_paving_of_mss
           -(algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) 1 := by simp
       _ ≤ -(algebraMap ℝ (Matrix (Fin n) (Fin n) ℂ)) ‖A‖ := neg_le_neg hmap
       _ ≤ A := IsSelfAdjoint.neg_algebraMap_norm_le_self A hAself
-  let Bp : Matrix (Fin n) (Fin n) ℂ := (1 / 2 : ℝ) • (1 + A)
-  let Bm : Matrix (Fin n) (Fin n) ℂ := (1 / 2 : ℝ) • (1 - A)
-  have hBp0 : 0 ≤ Bp := by
+  let B : Matrix (Fin n) (Fin n) ℂ := (1 / 2 : ℝ) • (1 + A)
+  have hB0 : 0 ≤ B := by
     have hsum : 0 ≤ (1 : Matrix (Fin n) (Fin n) ℂ) + A := by
       have hs := add_le_add_left hnegOneLe 1
       simpa [add_comm] using hs
     exact smul_nonneg (by norm_num) hsum
-  have hBp1 : Bp ≤ 1 := by
+  have hB1 : B ≤ 1 := by
     have hs : (1 : Matrix (Fin n) (Fin n) ℂ) + A ≤ 1 + 1 :=
       by simpa [add_comm] using add_le_add_left hAle 1
     change (1 / 2 : ℝ) • ((1 : Matrix (Fin n) (Fin n) ℂ) + A) ≤ 1
@@ -737,83 +738,61 @@ private theorem ksHermitian_paving_of_mss
           (1 / 2 : ℝ) • ((1 : Matrix (Fin n) (Fin n) ℂ) + 1) :=
         smul_le_smul_of_nonneg_left hs (by norm_num)
       _ = 1 := by module
-  have hBm0 : 0 ≤ Bm := by
-    exact smul_nonneg (by norm_num) (sub_nonneg.mpr hAle)
-  have hBm1 : Bm ≤ 1 := by
-    have hnegA : -A ≤ (1 : Matrix (Fin n) (Fin n) ℂ) := by
-      simpa using neg_le_neg hnegOneLe
-    have hs : (1 : Matrix (Fin n) (Fin n) ℂ) - A ≤ 1 + 1 := by
-      simpa [sub_eq_add_neg] using add_le_add_left hnegA 1
-    change (1 / 2 : ℝ) • ((1 : Matrix (Fin n) (Fin n) ℂ) - A) ≤ 1
+  have hBdiag : ∀ i, B i i = (((1 / 2 : ℝ) : ℂ)) := by
+    intro i
+    simp [B, hdiagA i]
+  obtain ⟨c, hc⟩ := ksPositive_half_paving_order hMSS hr B hB0 hB1 hBdiag
+  refine ⟨c, ?_⟩
+  intro j
+  let α : ℝ := (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2
+  let Q := ksPavingProj c j
+  have hQsq : Q * Q = Q := ksPavingProj_sq c j
+  have hId : (2 : ℝ) • B = 1 + A := by
+    simp [B, smul_smul]
+  have hX : Q * A * Q = (2 : ℝ) • (Q * B * Q) - Q := by
+    symm
     calc
-      (1 / 2 : ℝ) • ((1 : Matrix (Fin n) (Fin n) ℂ) - A) ≤
-          (1 / 2 : ℝ) • ((1 : Matrix (Fin n) (Fin n) ℂ) + 1) :=
-        smul_le_smul_of_nonneg_left hs (by norm_num)
-      _ = 1 := by module
-  have hBpdiag : ∀ i, Bp i i = (((1 / 2 : ℝ) : ℂ)) := by
-    intro i
-    simp [Bp, hdiagA i]
-  have hBmdiag : ∀ i, Bm i i = (((1 / 2 : ℝ) : ℂ)) := by
-    intro i
-    simp [Bm, hdiagA i]
-  obtain ⟨cp, hcp⟩ := ksPositive_half_paving_order hMSS hr Bp hBp0 hBp1 hBpdiag
-  obtain ⟨cm, hcm⟩ := ksPositive_half_paving_order hMSS hr Bm hBm0 hBm1 hBmdiag
+      (2 : ℝ) • (Q * B * Q) - Q = Q * ((2 : ℝ) • B) * Q - Q := by
+        simp only [mul_smul_comm, smul_mul_assoc]
+      _ = Q * (1 + A) * Q - Q := by rw [hId]
+      _ = Q * A * Q := by simp [mul_add, add_mul, hQsq]
+  change Q * A * Q ≤ (2 * α - 1) • Q
+  rw [hX]
+  calc
+    (2 : ℝ) • (Q * B * Q) - Q ≤ (2 : ℝ) • (α • Q) - Q :=
+      sub_le_sub_right (smul_le_smul_of_nonneg_left (hc j) (by norm_num)) Q
+    _ = (2 * α - 1) • Q := by
+      simp [smul_smul]
+      module
+
+private theorem ksHermitian_paving_of_mss
+    (hMSS : FiniteMSSBound.{0}) {n r : ℕ} (hr : 0 < r)
+    (A : Matrix (Fin n) (Fin n) ℂ) (hA : A.IsHermitian)
+    (hdiagA : ∀ i, A i i = 0) (hnormA : ‖A‖ ≤ 1) :
+    ∃ c : Fin n → Fin (r * r), ∀ j,
+      ‖ksPavingProj c j * A * ksPavingProj c j‖ ≤
+        2 * (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2 - 1 := by
+  obtain ⟨cp, hcp⟩ := ksHermitian_half_paving_order hMSS hr A hA hdiagA hnormA
+  obtain ⟨cm, hcm⟩ := ksHermitian_half_paving_order hMSS hr (-A) hA.neg
+    (fun i ↦ by simp [hdiagA i]) (by rwa [norm_neg])
   let c : Fin n → Fin (r * r) := fun i ↦ finProdFinEquiv (cp i, cm i)
   refine ⟨c, ?_⟩
   intro j
   let p : Fin r × Fin r := finProdFinEquiv.symm j
-  have hp : ∀ i, c i = j → cp i = p.1 := by
+  have hpairs : ∀ i, c i = j → (cp i, cm i) = p := by
     intro i hi
-    have hpairs : (cp i, cm i) = p := by
-      simpa [c, p] using congrArg finProdFinEquiv.symm hi
-    exact congrArg Prod.fst hpairs
-  have hm : ∀ i, c i = j → cm i = p.2 := by
-    intro i hi
-    have hpairs : (cp i, cm i) = p := by
-      simpa [c, p] using congrArg finProdFinEquiv.symm hi
-    exact congrArg Prod.snd hpairs
+    simpa [c, p] using congrArg finProdFinEquiv.symm hi
   let α : ℝ := (1 / Real.sqrt r + Real.sqrt (1 / 2 : ℝ)) ^ 2
   let β : ℝ := 2 * α - 1
-  have hpBound : ksPavingProj c j * Bp * ksPavingProj c j ≤ α • ksPavingProj c j :=
-    ksRefine_order_bound Bp α c j cp p.1 hp (hcp p.1)
-  have hmBound : ksPavingProj c j * Bm * ksPavingProj c j ≤ α • ksPavingProj c j :=
-    ksRefine_order_bound Bm α c j cm p.2 hm (hcm p.2)
   let Q := ksPavingProj c j
   let X := Q * A * Q
-  have hQsq : Q * Q = Q := ksPavingProj_sq c j
-  have hplusId : (2 : ℝ) • Bp = 1 + A := by
-    simp [Bp, smul_smul]
-  have hminusId : (2 : ℝ) • Bm = 1 - A := by
-    simp [Bm, smul_smul]
-  have hXplus : X = (2 : ℝ) • (Q * Bp * Q) - Q := by
-    symm
-    calc
-      (2 : ℝ) • (Q * Bp * Q) - Q = Q * ((2 : ℝ) • Bp) * Q - Q := by
-        simp only [mul_smul_comm, smul_mul_assoc]
-      _ = Q * (1 + A) * Q - Q := by rw [hplusId]
-      _ = X := by simp [X, mul_add, add_mul, hQsq]
-  have hXminus : -X = (2 : ℝ) • (Q * Bm * Q) - Q := by
-    calc
-      -X = Q * (1 - A) * Q - Q := by simp [X, mul_sub, sub_mul, hQsq]
-      _ = Q * ((2 : ℝ) • Bm) * Q - Q := by rw [hminusId]
-      _ = (2 : ℝ) • (Q * Bm * Q) - Q := by
-        simp only [mul_smul_comm, smul_mul_assoc]
-  have hupper : X ≤ β • Q := by
-    rw [hXplus]
-    calc
-      (2 : ℝ) • (Q * Bp * Q) - Q ≤ (2 : ℝ) • (α • Q) - Q :=
-        sub_le_sub_right (smul_le_smul_of_nonneg_left hpBound (by norm_num)) Q
-      _ = β • Q := by
-        simp [β, smul_smul]
-        module
+  have hupper : X ≤ β • Q :=
+    ksRefine_order_bound A β c j cp p.1
+      (fun i hi ↦ congrArg Prod.fst (hpairs i hi)) (hcp p.1)
   have hnegUpper : -X ≤ β • Q := by
-    rw [hXminus]
-    calc
-      (2 : ℝ) • (Q * Bm * Q) - Q ≤ (2 : ℝ) • (α • Q) - Q :=
-        sub_le_sub_right (smul_le_smul_of_nonneg_left hmBound (by norm_num)) Q
-      _ = β • Q := by
-        simp [β, smul_smul]
-        module
+    have hm := ksRefine_order_bound (-A) β c j cm p.2
+      (fun i hi ↦ congrArg Prod.snd (hpairs i hi)) (hcm p.2)
+    simpa [X, Matrix.mul_neg, Matrix.neg_mul] using hm
   have hbeta : 0 ≤ β := by
     have hx : 0 ≤ 1 / Real.sqrt (r : ℝ) := by positivity
     have hy : 0 ≤ Real.sqrt (1 / 2 : ℝ) := Real.sqrt_nonneg _

@@ -18,48 +18,16 @@ public import Mathlib.NumberTheory.NumberField.Basic
 public import Mathlib.RingTheory.RamificationInertia.Inertia
 public import Mathlib.RingTheory.RamificationInertia.Ramification
 public import MathlibExt.NumberTheory.GeneralizedFruitDiophantine
+public import MathlibExt.NumberTheory.ShortWeierstrassTorsionIntegral
+public import MathlibExt.NumberTheory.SquarefreeArithmeticProgression
 public import MathlibExt.NumberTheory.SquarefreeOneModEight
+public import MathlibExt.NumberTheory.GeneralizedFruitDiophantineTwoUnramifiedDegreeOnePrimesNonemptyIffQuadratic
 
 namespace MetaMathlibExt
 
 @[expose] public section
 
 open NumberField Filter Topology
-
-/-- **Unramified degree-one primes above $2$ in quadratic fields.** Let $t \ne 1$ be a squarefree
-integer, and let $K$ be a number field of degree $2$ over $\mathbb{Q}$ that contains an element
-$\alpha$ with $\alpha^2 = t$, so that $K = \mathbb{Q}(\sqrt{t})$. Then the set $T_K$ of prime
-ideals of the ring of integers $\mathcal{O}_K$ above $2$ with ramification index $1$ and inertia
-degree $1$ is nonempty if and only if $t \equiv 1 \pmod{8}$.
-
-Source: Satyabrat Sahoo and Shanta Laishram, *Generalized Fruit Diophantine Equation over
-Number Fields*, INTEGERS 26 (2026), Article A21, Corollary 1 (`integers-2026-A21-cor-1`). -/
-public theorem_wanted twoUnramifiedDegreeOnePrimes_nonempty_iff_quadratic (t : ℤ)
-    (ht : Squarefree t) (ht1 : t ≠ 1) (K : Type*) [Field K] [NumberField K]
-    (hK : Module.finrank ℚ K = 2) (α : K) (hα : α ^ 2 = t) :
-    (twoUnramifiedDegreeOnePrimes K).Nonempty ↔ t ≡ 1 [ZMOD 8]
-
-/-- **Square-free integers in an arithmetic progression.** Let $r \in \mathbb{Z}$ and let $N \ge 1$
-be an integer such that $s = \gcd(r, N)$ is square-free. Then, as the real number $X \to \infty$,
-the number of square-free integers $t$ with $1 \le t \le X$ and $t \equiv r \pmod N$ is
-asymptotically equivalent to
-$$
-\frac{\varphi(N)}{s \, \varphi(N/s) \, N} \prod_{q \mid N} \left(1 - \frac{1}{q^2}\right)^{-1}
-\frac{6}{\pi^2} X,
-$$
-where $\varphi$ is Euler's totient function and the product runs over the primes $q$ dividing $N$.
-
-Source: Satyabrat Sahoo and Shanta Laishram, *Generalized Fruit Diophantine Equation over
-Number Fields*, INTEGERS 26 (2026), Article A21, Theorem 3 (`integers-2026-A21-thm-3`),
-quoted from their reference [2]. -/
-public theorem_wanted squarefree_count_arithmeticProgression_isEquivalent (r : ℤ) (N : ℕ)
-    (hN : 1 ≤ N) (hs : Squarefree (Int.gcd r N)) :
-    Asymptotics.IsEquivalent atTop
-      (fun X : ℝ =>
-        (((Finset.Icc 1 ⌊X⌋₊).filter (fun t : ℕ => Squarefree t ∧ (t : ℤ) ≡ r [ZMOD N])).card : ℝ))
-      (fun X : ℝ =>
-        (N.totient : ℝ) / (Int.gcd r N * (N / Int.gcd r N).totient * N) *
-          (∏ q ∈ N.primeFactors, (1 - 1 / (q : ℝ) ^ 2)⁻¹) * (6 / Real.pi ^ 2) * X)
 
 /-- **Torsion points of non-prime-power order are integral.** Let $K$ be a number field with ring
 of integers $\mathcal{O}_K$, and let $E$ be a Weierstrass curve with coefficients in
@@ -76,19 +44,6 @@ public theorem_wanted weierstrass_torsion_not_primePow_integral (K : Type*) [Fie
     (hm : 2 ≤ addOrderOf (WeierstrassCurve.Affine.Point.some x y h))
     (hpp : ¬ IsPrimePow (addOrderOf (WeierstrassCurve.Affine.Point.some x y h))) :
     x ∈ Set.range (algebraMap (𝓞 K) K) ∧ y ∈ Set.range (algebraMap (𝓞 K) K)
-
-/-- **Nagell–Lutz integrality.** Let $E : y^2 = x^3 + A x + B$ be an elliptic curve over
-$\mathbb{Q}$ with $A, B \in \mathbb{Z}$. Every point $P = (x, y) \in E(\mathbb{Q})$ of finite order
-$m \ge 2$ has $x, y \in \mathbb{Z}$.
-
-Source: Satyabrat Sahoo and Shanta Laishram, *Generalized Fruit Diophantine Equation over
-Number Fields*, INTEGERS 26 (2026), Article A21, Theorem 6 (`integers-2026-A21-thm-6`),
-quoted from Silverman, *The Arithmetic of Elliptic Curves*. -/
-public theorem_wanted short_weierstrass_torsion_integral (W : WeierstrassCurve ℚ) [W.IsElliptic]
-    (A B : ℤ) (h₁ : W.a₁ = 0) (h₂ : W.a₂ = 0) (h₃ : W.a₃ = 0) (h₄ : W.a₄ = A) (h₆ : W.a₆ = B)
-    (x y : ℚ) (h : W.toAffine.Nonsingular x y)
-    (hm : 2 ≤ addOrderOf (WeierstrassCurve.Affine.Point.some x y h)) :
-    ∃ a b : ℤ, x = a ∧ y = b
 
 /-- **Discriminant of the curve $E_\alpha$.** For every commutative ring $R$ and every
 $\alpha \in R$, the Weierstrass curve $E_\alpha : y^2 - \alpha x y = x^3 - (\alpha^2 + 5)$ over $R$

@@ -22,10 +22,9 @@ pairs of `k` terminals, is NP-hard already for `k = 3`).
 module
 
 public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
-public import MathlibExt.Computability.BinaryNatEncoding
-public import MathlibExt.Computability.Complexity
-public import CSLibExt.Computability.Complexity.Karp.Color
+public import CSLibExt.Complexity.NPComplete.MultiCutDefs
 
 @[expose] public section
 
@@ -50,55 +49,24 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-NP-completeness is stated in the same form as the proved results in
-`CSLibExt.Computability.Complexity.Karp`: membership in
-`MetaMathlibExt.ComplexityTheory.NP`, plus a polynomial-time many-one
-reduction from every language in `NP`
-(`Cslib.CookLevin.PolyManyOneRed`).
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- An instance: vertex count `n` (vertices `0, …, n - 1`), weighted edge list `(u, v, w(e))`,
-the list of source-terminal pairs `S`, and the bound `K`. -/
-abbrev MultiCutInstance := ℕ × List (ℕ × ℕ × ℕ) × List (ℕ × ℕ) × ℕ
+/-- **MULTI-CUT belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
+in polynomial time. -/
+public theorem_wanted multiCut_mem_NP :
+    multiCutDec ∈ Cslib.Complexity.NP
 
-/-- The unweighted graph on `Fin n` of a list of weighted edges. -/
-def Graph (i : MultiCutInstance) (T : List (ℕ × ℕ × ℕ)) : SimpleGraph (Fin i.1) :=
-  Cslib.Complexity.Karp.edgeGraph i.1 (T.map fun e => (e.1, e.2.1))
+/-- **SAT reduces to MULTI-CUT.** The reduction is polynomial-time and preserves the decision on
+every bit string.
 
-/-- Well-formedness of an instance: the edge list has no duplicates, no self-loops, endpoints
-below `n`, and at most one edge per unordered vertex pair; every pair of `S` has both vertices
-below `n`; and `K` is positive. -/
-def WellFormed (i : MultiCutInstance) : Prop :=
-  i.2.1.Nodup ∧
-    (∀ e ∈ i.2.1, e.1 < i.1 ∧ e.2.1 < i.1 ∧ e.1 ≠ e.2.1) ∧
-    (∀ e1 ∈ i.2.1, ∀ e2 ∈ i.2.1,
-      (e1.1 = e2.1 ∧ e1.2.1 = e2.2.1 ∨ e1.1 = e2.2.1 ∧ e1.2.1 = e2.1) → e1 = e2) ∧
-    (∀ p ∈ i.2.2.1, p.1 < i.1 ∧ p.2 < i.1) ∧ 0 < i.2.2.2
-
-/-- A multi-cut of weight at most `K`: a sublist `E'` of the edges, of total weight at most `K`,
-such that after deleting the edges of `E'` from `G` (`SimpleGraph.deleteEdges`) the terminal
-of every pair of `S` is not reachable from its source. -/
-def MultiCutFeasible (i : MultiCutInstance) : Prop :=
-  ∃ C : List (ℕ × ℕ × ℕ), C.Sublist i.2.1 ∧ (C.map fun e => e.2.2).sum ≤ i.2.2.2 ∧
-    ∀ p ∈ i.2.2.1, ∀ hs : p.1 < i.1, ∀ ht : p.2 < i.1,
-      ¬ ((Graph i i.2.1).deleteEdges (Graph i C).edgeSet).Reachable ⟨p.1, hs⟩ ⟨p.2, ht⟩
-
-open Classical in
-/-- MULTI-CUT as a decision problem over bitstrings. -/
-noncomputable def multiCutDec :
-    MetaMathlibExt.ComplexityTheory.DecisionProblem := fun x =>
-  match MetaMathlibExt.BitstringEncoding.bitDecode
-      (α := MultiCutInstance) x with
-  | some i => decide (WellFormed i ∧ MultiCutFeasible i)
-  | none => false
-
-/-- **MULTI-CUT is NP-complete.** Source: Crescenzi and Kann, MINIMUM MULTI-CUT, citing Garg,
+For the underlying NP-hardness result: Crescenzi and Kann, MINIMUM MULTI-CUT, citing Garg,
 Vazirani and Yannakakis (1996); NP-hard already for MULTIWAY CUT with three terminals, Dahlhaus,
 Johnson, Papadimitriou, Seymour and Yannakakis (1994). -/
-public theorem_wanted multiCut_npComplete :
-    multiCutDec ∈ MetaMathlibExt.ComplexityTheory.NP ∧
-      ∀ L : MetaMathlibExt.ComplexityTheory.DecisionProblem,
-        L ∈ MetaMathlibExt.ComplexityTheory.NP →
-          Cslib.CookLevin.PolyManyOneRed L multiCutDec
+public theorem_wanted satDec_polyManyOneRed_multiCut :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec multiCutDec
 
 end MetaMathlibExt.Complexity.NPComplete.MultiCut

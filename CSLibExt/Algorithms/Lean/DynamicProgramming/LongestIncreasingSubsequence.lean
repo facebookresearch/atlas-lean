@@ -215,18 +215,26 @@ def LISTableSpec (l : List α) (t : List (α × ℕ × List α)) : Prop :=
   (∀ y k zs, (y, k, zs) ∈ t → ∃ s, y :: s <:+ l ∧ IsLISCell y s k zs) ∧
     ∀ y s, y :: s <:+ l → ∃ k zs, (y, k, zs) ∈ t ∧ IsLISCell y s k zs
 
-theorem maxAbove_spec (x : α) (t : List (α × ℕ × List α)) :
-    (∀ y k zs, (y, k, zs) ∈ t → x < y → k ≤ (maxAbove x t).ret.1) ∧
-      ((maxAbove x t).ret = (0, []) ∨
-        ∃ y zs, (y, (maxAbove x t).ret.1, zs) ∈ t ∧ x < y ∧ (maxAbove x t).ret.2 = y :: zs) := by
+omit [Preorder α] [DecidableLT α] in
+/-- **Scan for the largest guarded entry.** Let $p$ be a decidable predicate on values and let $f$
+send lists of entries $(y, k, zs)$ to pairs of a natural number and a list, such that $f$ of the
+empty list is $(0, [])$, and $f$ of $(y, k, zs)$ followed by $t$ is $(k, y :: zs)$ when $p(y)$ and
+$(f\,t).1 < k$, and is $f\,t$ otherwise. Then for every list $t$ of entries, every entry
+$(y, k, zs)$ of $t$ with $p(y)$ has $k \le (f\,t).1$, and either $f\,t = (0, [])$ or some entry
+$(y, (f\,t).1, zs)$ of $t$ has $p(y)$ and $(f\,t).2 = y :: zs$. -/
+private theorem maxScan_spec (p : α → Prop) [DecidablePred p]
+    (f : List (α × ℕ × List α) → ℕ × List α) (hnil : f [] = (0, []))
+    (hcons : ∀ y k zs t, f ((y, k, zs) :: t) = if p y ∧ (f t).1 < k then (k, y :: zs) else f t)
+    (t : List (α × ℕ × List α)) :
+    (∀ y k zs, (y, k, zs) ∈ t → p y → k ≤ (f t).1) ∧
+      (f t = (0, []) ∨ ∃ y zs, (y, (f t).1, zs) ∈ t ∧ p y ∧ (f t).2 = y :: zs) := by
   induction t with
-  | nil => simp [maxAbove]
+  | nil => simp [hnil]
   | cons e t ih =>
       obtain ⟨y, k, zs⟩ := e
       obtain ⟨hle, hatt⟩ := ih
-      simp only [maxAbove, ret_bind, ret_pure]
-      set b := (maxAbove x t).ret
-      by_cases hc : x < y ∧ b.1 < k
+      rw [hcons]
+      by_cases hc : p y ∧ (f t).1 < k
       · simp only [hc, and_self, ite_true]
         refine ⟨fun y' k' zs' hmem hx => ?_, Or.inr ⟨y, zs, List.mem_cons_self, hc.1, rfl⟩⟩
         rcases List.mem_cons.1 hmem with h | h
@@ -243,6 +251,22 @@ theorem maxAbove_spec (x : α) (t : List (α × ℕ × List α)) :
           · exact Or.inl h0
           · exact Or.inr ⟨y', zs', List.mem_cons_of_mem _ hy', hx, hw⟩
 
+theorem maxAbove_spec (x : α) (t : List (α × ℕ × List α)) :
+    (∀ y k zs, (y, k, zs) ∈ t → x < y → k ≤ (maxAbove x t).ret.1) ∧
+      ((maxAbove x t).ret = (0, []) ∨
+        ∃ y zs, (y, (maxAbove x t).ret.1, zs) ∈ t ∧ x < y ∧ (maxAbove x t).ret.2 = y :: zs) :=
+  maxScan_spec (fun y => x < y) (fun t => (maxAbove x t).ret) rfl (fun _ _ _ _ => rfl) t
+
+omit [DecidableLT α] in
+/-- **Entries of the LIS table.** If a table $t$ satisfies the invariant of the LIS table for a
+list $l$ over a preorder and $(y, k, zs)$ is an entry of $t$, then the list $y$ followed by $zs$ is
+a subsequence (not necessarily contiguous) of $l$, is strictly increasing, and has length $k$. -/
+private theorem LISTableSpec.entry {l : List α} {t : List (α × ℕ × List α)}
+    (ht : LISTableSpec l t) {y : α} {k : ℕ} {zs : List α} (hmem : (y, k, zs) ∈ t) :
+    y :: zs <+ l ∧ (y :: zs).Pairwise (· < ·) ∧ (y :: zs).length = k := by
+  obtain ⟨s, hs, hzs, hpair, hlen, -⟩ := ht.1 y k zs hmem
+  exact ⟨(List.cons_sublist_cons.2 hzs).trans hs.sublist, hpair, hlen⟩
+
 /-- **The step of the LIS recurrence.** Let $x$ be an element, $rest$ a list, and $t$ a table of
 triples $(y, k, zs)$ that satisfies the invariant of the LIS table for $rest$. Let $(b, w)$ be the
 result of the scan of $t$ for entries above $x$. Then $(b + 1, w)$ is a table cell for $x$ followed
@@ -253,34 +277,27 @@ theorem isLISCell_maxAbove {x : α} {rest : List α} {t : List (α × ℕ × Lis
     (ht : LISTableSpec rest t) :
     IsLISCell x rest ((maxAbove x t).ret.1 + 1) (maxAbove x t).ret.2 := by
   obtain ⟨hle, hatt⟩ := maxAbove_spec x t
-  refine ⟨?_, ?_, ?_, fun zs hzs hpair => ?_⟩
-  · rcases hatt with h0 | ⟨y, zs, hy, -, hw⟩
+  have hb : (maxAbove x t).ret.2 <+ rest ∧ (x :: (maxAbove x t).ret.2).Pairwise (· < ·) ∧
+      (maxAbove x t).ret.2.length = (maxAbove x t).ret.1 := by
+    rcases hatt with h0 | ⟨y, zs, hy, hxy, hw⟩
     · simp [h0]
-    · obtain ⟨s, hs, hzs, -, -, -⟩ := ht.1 y _ zs hy
+    · obtain ⟨hsub, hpair, hlen⟩ := ht.entry hy
       rw [hw]
-      exact (List.cons_sublist_cons.2 hzs).trans hs.sublist
-  · rcases hatt with h0 | ⟨y, zs, hy, hxy, hw⟩
-    · simp [h0]
-    · obtain ⟨s, -, -, hpair, -, -⟩ := ht.1 y _ zs hy
-      rw [hw]
-      refine List.Pairwise.cons (fun z hz => ?_) hpair
+      refine ⟨hsub, List.Pairwise.cons (fun z hz => ?_) hpair, hlen⟩
       rcases List.mem_cons.1 hz with rfl | hz
       · exact hxy
       · exact hxy.trans (List.rel_of_pairwise_cons hpair hz)
-  · rcases hatt with h0 | ⟨y, zs, hy, -, hw⟩
-    · simp [h0]
-    · obtain ⟨s, -, -, -, hlen, -⟩ := ht.1 y _ zs hy
-      rw [hw, List.length_cons, hlen]
-  · match zs, hzs, hpair with
-    | [], _, _ => simp
-    | y :: zs', hzs, hpair =>
-        have hxy : x < y := List.rel_of_pairwise_cons hpair List.mem_cons_self
-        obtain ⟨s, hs, hzs'⟩ := exists_suffix_of_cons_sublist hzs
-        obtain ⟨k, w, hk, -, -, -, hkle⟩ := ht.2 y s hs
-        have := hkle zs' hzs' (List.Pairwise.of_cons hpair)
-        have := hle y k w hk hxy
-        simp only [List.length_cons]
-        omega
+  refine ⟨hb.1, hb.2.1, by rw [hb.2.2], fun zs hzs hpair => ?_⟩
+  match zs, hzs, hpair with
+  | [], _, _ => simp
+  | y :: zs', hzs, hpair =>
+      have hxy : x < y := List.rel_of_pairwise_cons hpair List.mem_cons_self
+      obtain ⟨s, hs, hzs'⟩ := exists_suffix_of_cons_sublist hzs
+      obtain ⟨k, w, hk, -, -, -, hkle⟩ := ht.2 y s hs
+      have := hkle zs' hzs' (List.Pairwise.of_cons hpair)
+      have := hle y k w hk hxy
+      simp only [List.length_cons]
+      omega
 
 theorem lisTable_spec (xs : List α) : LISTableSpec xs (lisTable xs).ret := by
   induction xs with
@@ -307,29 +324,8 @@ theorem maxEntry_spec (t : List (α × ℕ × List α)) :
     (∀ y k zs, (y, k, zs) ∈ t → k ≤ (maxEntry t).ret.1) ∧
       ((maxEntry t).ret = (0, []) ∨
         ∃ y zs, (y, (maxEntry t).ret.1, zs) ∈ t ∧ (maxEntry t).ret.2 = y :: zs) := by
-  induction t with
-  | nil => simp [maxEntry]
-  | cons e t ih =>
-      obtain ⟨y, k, zs⟩ := e
-      obtain ⟨hle, hatt⟩ := ih
-      simp only [maxEntry, ret_bind, ret_pure]
-      set b := (maxEntry t).ret
-      by_cases hc : b.1 < k
-      · simp only [hc, ite_true]
-        refine ⟨fun y' k' zs' hmem => ?_, Or.inr ⟨y, zs, List.mem_cons_self, rfl⟩⟩
-        rcases List.mem_cons.1 hmem with h | h
-        · obtain ⟨rfl, rfl, rfl⟩ := by simpa using h
-          exact le_rfl
-        · exact (hle y' k' zs' h).trans hc.le
-      · simp only [hc, ite_false]
-        refine ⟨fun y' k' zs' hmem => ?_, ?_⟩
-        · rcases List.mem_cons.1 hmem with h | h
-          · obtain ⟨rfl, rfl, rfl⟩ := by simpa using h
-            exact Nat.le_of_not_lt hc
-          · exact hle y' k' zs' h
-        · rcases hatt with h0 | ⟨y', zs', hy', hw⟩
-          · exact Or.inl h0
-          · exact Or.inr ⟨y', zs', List.mem_cons_of_mem _ hy', hw⟩
+  simpa using maxScan_spec (fun _ => True) (fun t => (maxEntry t).ret) rfl
+    (fun _ _ _ _ => by simp [maxEntry]) t
 
 /-- **Correctness of the quadratic LIS program.** For every list $xs$ over a preorder, the list
 returned by the quadratic longest-increasing-subsequence program on $xs$ is a subsequence of $xs$,
@@ -344,29 +340,19 @@ theorem longestIncreasingSubsequence_spec (xs : List α) :
   obtain ⟨hle, hatt⟩ := maxEntry_spec (lisTable xs).ret
   simp only [longestIncreasingSubsequence, ret_bind, ret_pure]
   set b := (maxEntry (lisTable xs).ret).ret
-  have hlen : b.2.length = b.1 := by
+  have hb : b.2 <+ xs ∧ b.2.Pairwise (· < ·) ∧ b.2.length = b.1 := by
     rcases hatt with h0 | ⟨y, zs, hy, hw⟩
     · simp [h0]
-    · obtain ⟨s, -, -, -, hzlen, -⟩ := ht.1 y _ zs hy
-      rw [hw, List.length_cons, hzlen]
-  refine ⟨?_, ?_, fun ys hys hpair => ?_⟩
-  · rcases hatt with h0 | ⟨y, zs, hy, hw⟩
-    · simp [h0]
-    · obtain ⟨s, hs, hzs, -, -, -⟩ := ht.1 y _ zs hy
-      rw [hw]
-      exact (List.cons_sublist_cons.2 hzs).trans hs.sublist
-  · rcases hatt with h0 | ⟨y, zs, hy, hw⟩
-    · simp [h0]
-    · obtain ⟨s, -, -, hpair, -, -⟩ := ht.1 y _ zs hy
-      rw [hw]
-      exact hpair
-  · rw [hlen]
-    match ys, hys, hpair with
-    | [], _, _ => simp
-    | y :: zs, hys, hpair =>
-        obtain ⟨s, hs, hzs⟩ := exists_suffix_of_cons_sublist hys
-        obtain ⟨k, w, hk, -, -, -, hkle⟩ := ht.2 y s hs
-        exact (hkle zs hzs hpair).trans (hle y k w hk)
+    · rw [hw]
+      exact ht.entry hy
+  refine ⟨hb.1, hb.2.1, fun ys hys hpair => ?_⟩
+  rw [hb.2.2]
+  match ys, hys, hpair with
+  | [], _, _ => simp
+  | y :: zs, hys, hpair =>
+      obtain ⟨s, hs, hzs⟩ := exists_suffix_of_cons_sublist hys
+      obtain ⟨k, w, hk, -, -, -, hkle⟩ := ht.2 y s hs
+      exact (hkle zs hzs hpair).trans (hle y k w hk)
 
 theorem longestIncreasingSubsequence_sublist (xs : List α) :
     (longestIncreasingSubsequence xs).ret <+ xs :=

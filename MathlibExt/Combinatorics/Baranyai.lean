@@ -188,6 +188,17 @@ private theorem baranyai_fiberSum {n k L a : ℕ} {U : Finset (Fin n)}
   intro S hS
   rw [hterm S hS, hinner S hS]
 
+/-- For a configuration satisfying `baranyai_Good n k L a U A` with `a * k = n`, the total
+deficiency `k - (A i j).card` over all positions `(i, j)` with `i ∈ s` equals
+`s.card * (n - U.card)`. -/
+private theorem baranyai_deficiency_sum {n k L a : ℕ} {U : Finset (Fin n)}
+    {A : Fin L → Fin a → Finset (Fin n)}
+    (hG : baranyai_Good n k L a U A) (Hak : a * k = n) (s : Finset (Fin L)) :
+    ∑ p ∈ s ×ˢ (Finset.univ : Finset (Fin a)), (k - (A p.1 p.2).card) =
+      s.card * (n - U.card) := by
+  rw [Finset.sum_product, Finset.sum_congr rfl (fun i _ => baranyai_rowSum hG Hak i)]
+  exact Finset.sum_const_nat (fun i _ => rfl)
+
 private theorem baranyai_hall_condition {n k L a : ℕ} {U : Finset (Fin n)}
     {A : Fin L → Fin a → Finset (Fin n)}
     (hG : baranyai_Good n k L a U A) (Hak : a * k = n) (hlt : U.card < n)
@@ -200,17 +211,6 @@ private theorem baranyai_hall_condition {n k L a : ℕ} {U : Finset (Fin n)}
     obtain ⟨h1, _, _, _, _⟩ := hG
     exact h1
   have hd_pos : 0 < n - U.card := Nat.sub_pos_of_lt hlt
-  have h1 : (n - U.card) * s.card =
-      ∑ i ∈ s, ∑ j : Fin a, (k - (A i j).card) := by
-    have hcc : ∑ _i ∈ s, (n - U.card) = s.card * (n - U.card) :=
-      Finset.sum_const_nat (fun i _ => rfl)
-    rw [mul_comm (n - U.card) s.card, ← hcc]
-    apply Finset.sum_congr rfl
-    intro i _
-    exact (baranyai_rowSum hG Hak i).symm
-  have h2 : (∑ i ∈ s, ∑ j : Fin a, (k - (A i j).card)) =
-      ∑ p ∈ s ×ˢ Finset.univ, (k - (A p.1 p.2).card) := by
-    rw [Finset.sum_product]
   have h3 : (∑ p ∈ (s ×ˢ Finset.univ).filter
       (fun p : Fin L × Fin a => (A p.1 p.2).card < k),
         (k - (A p.1 p.2).card)) =
@@ -218,11 +218,6 @@ private theorem baranyai_hall_condition {n k L a : ℕ} {U : Finset (Fin n)}
     apply Finset.sum_filter_of_ne
     intro p _ hne
     omega
-  have h23 : (∑ i ∈ s, ∑ j : Fin a, (k - (A i j).card)) =
-      ∑ p ∈ (s ×ˢ Finset.univ).filter
-        (fun p : Fin L × Fin a => (A p.1 p.2).card < k),
-          (k - (A p.1 p.2).card) :=
-    h2.trans h3.symm
   have hsub : ((s ×ˢ Finset.univ).filter
       (fun p : Fin L × Fin a => (A p.1 p.2).card < k)) ⊆
       Finset.univ.filter (fun p : Fin L × Fin a => A p.1 p.2 ∈ s.biUnion
@@ -269,7 +264,7 @@ private theorem baranyai_hall_condition {n k L a : ℕ} {U : Finset (Fin n)}
       (∑ S ∈ s.biUnion
         (fun i : Fin L => (Finset.univ.image (A i)).filter (fun S => S.card < k)),
         (n - U.card - 1).choose (k - S.card - 1)) := by
-    rw [h1, h23, h5]
+    rw [mul_comm (n - U.card) s.card, ← baranyai_deficiency_sum hG Hak s, ← h3, h5]
     exact h4
   exact Nat.le_of_mul_le_mul_left hle hd_pos
 
@@ -303,29 +298,12 @@ private theorem baranyai_total {n k L a : ℕ} {U : Finset (Fin n)}
     · rw [Finset.mem_powerset]
       exact hG1 p.1 p.2
     · omega
-  have hprod : (∑ p ∈ (Finset.univ : Finset (Fin L × Fin a)),
-      (k - (A p.1 p.2).card)) =
-      ∑ i : Fin L, ∑ j : Fin a, (k - (A i j).card) :=
-    Fintype.sum_prod_type _
-  have hrowsum : (∑ i ∈ (Finset.univ : Finset (Fin L)),
-      ∑ j : Fin a, (k - (A i j).card)) = L * (n - U.card) := by
-    have hcongr : (∑ i ∈ (Finset.univ : Finset (Fin L)),
-        ∑ j : Fin a, (k - (A i j).card)) =
-        ∑ _i ∈ (Finset.univ : Finset (Fin L)), (n - U.card) := by
-      apply Finset.sum_congr rfl
-      intro i _
-      exact baranyai_rowSum hG Hak i
-    rw [hcongr]
-    have h2 : ∑ _i ∈ (Finset.univ : Finset (Fin L)), (n - U.card) =
-        (Finset.univ : Finset (Fin L)).card * (n - U.card) :=
-      Finset.sum_const_nat (fun i _ => rfl)
-    rw [h2, Finset.card_fin]
   have htot : (n - U.card) *
       (∑ S ∈ U.powerset.filter (fun S => S.card < k),
         (n - U.card - 1).choose (k - S.card - 1)) =
       L * (n - U.card) := by
-    rw [hfib, hdrop, hprod]
-    exact hrowsum
+    rw [hfib, hdrop, ← Finset.univ_product_univ, baranyai_deficiency_sum hG Hak,
+      Finset.card_fin]
   have htot2 : (n - U.card) *
       (∑ S ∈ U.powerset.filter (fun S => S.card < k),
         (n - U.card - 1).choose (k - S.card - 1)) =
@@ -559,6 +537,24 @@ private theorem baranyai_extend_struct {n k L a : ℕ} {U : Finset (Fin n)}
       exact hG4 i j
   exact ⟨hsub, hdisj, hbi, hcard⟩
 
+/-- For `J : Fin L → Fin a` and a decidable predicate `P` on positions, the positions
+`(i, j)` with `P i j` and `j = J i` are as many as the rows `i` with `P i (J i)`. -/
+private theorem baranyai_card_graph_filter {L a : ℕ} (J : Fin L → Fin a)
+    (P : Fin L → Fin a → Prop) [∀ i j, Decidable (P i j)] :
+    (Finset.univ.filter (fun p : Fin L × Fin a => P p.1 p.2 ∧ p.2 = J p.1)).card =
+      (Finset.univ.filter (fun i : Fin L => P i (J i))).card := by
+  apply Finset.card_nbij' Prod.fst (fun i => (i, J i))
+  · rintro ⟨i, j⟩ hp
+    obtain ⟨hP, rfl⟩ : P i j ∧ j = J i := by simpa using hp
+    simpa using hP
+  · intro i hi
+    simpa using hi
+  · rintro ⟨i, j⟩ hp
+    obtain ⟨_, rfl⟩ : P i j ∧ j = J i := by simpa using hp
+    rfl
+  · intro i _
+    rfl
+
 private theorem baranyai_extend_cnt_mem {n k L a : ℕ} {U : Finset (Fin n)}
     {A : Fin L → Fin a → Finset (Fin n)} {x : Fin n} {J : Fin L → Fin a}
     (hG : baranyai_Good n k L a U A) (_hlt : U.card < n) (hx : x ∉ U)
@@ -578,10 +574,11 @@ private theorem baranyai_extend_cnt_mem {n k L a : ℕ} {U : Finset (Fin n)}
   have hSk : (T.erase x).card < k := by omega
   have hset : Finset.univ.filter
       (fun p : Fin L × Fin a => baranyai_extend A J x p.1 p.2 = T) =
-      (Finset.univ.filter (fun i : Fin L => A i (J i) = T.erase x)).image
-        (fun i => (i, J i)) := by
-    ext ⟨i, j⟩
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
+      Finset.univ.filter
+        (fun p : Fin L × Fin a => A p.1 p.2 = T.erase x ∧ p.2 = J p.1) := by
+    apply Finset.filter_congr
+    rintro ⟨i, j⟩ _
+    dsimp only
     constructor
     · intro hAT
       by_cases hj : j = J i
@@ -591,30 +588,19 @@ private theorem baranyai_extend_cnt_mem {n k L a : ℕ} {U : Finset (Fin n)}
         have herase : (insert x (A i (J i))).erase x = A i (J i) :=
           Finset.erase_insert hmem
         rw [hAT] at herase
-        refine ⟨i, herase.symm, rfl⟩
+        exact ⟨herase.symm, rfl⟩
       · rw [baranyai_extend_apply_ne hj] at hAT
         have hxA : x ∉ A i j := fun hmem => hx (hG1 i j hmem)
         rw [hAT] at hxA
         exact (hxA hxT).elim
-    · rintro ⟨i', hi', hpair⟩
-      have hfst : i' = i := congrArg Prod.fst hpair
-      have hsnd : J i' = j := congrArg Prod.snd hpair
-      subst hfst
-      subst hsnd
-      rw [baranyai_extend_apply_eq]
-      rw [hi']
+    · rintro ⟨hAi, rfl⟩
+      rw [baranyai_extend_apply_eq, hAi]
       exact Finset.insert_erase hxT
-  have hinj : Function.Injective (fun i : Fin L => (i, J i)) := by
-    intro i i' h
-    exact congrArg Prod.fst h
-  have hcardImg := Finset.card_image_of_injective
-    (Finset.univ.filter (fun i : Fin L => A i (J i) = T.erase x))
-    hinj
   have hJ2 := J2 _ hSU hSk
   have hcnt : baranyai_cnt (baranyai_extend A J x) T =
       (n - U.card - 1).choose (k - (T.erase x).card - 1) := by
     unfold baranyai_cnt
-    rw [hset, hcardImg, hJ2]
+    rw [hset, baranyai_card_graph_filter J (fun i j => A i j = T.erase x), hJ2]
   have hcardU : (insert x U).card = U.card + 1 := Finset.card_insert_of_notMem hx
   have harg1 : n - (insert x U).card = n - U.card - 1 := by
     rw [hcardU, Nat.sub_sub]
@@ -647,24 +633,11 @@ private theorem baranyai_extend_cnt_not_mem {n k L a : ℕ} {U : Finset (Fin n)}
     have h := hG5 T hTU' hkT
     unfold baranyai_cnt at h
     exact h
-  have hFa : (Finset.univ.filter (fun p : Fin L × Fin a => A p.1 p.2 = T)).filter
-      (fun p => p.2 = J p.1) =
-      (Finset.univ.filter (fun i : Fin L => A i (J i) = T)).image
-        (fun i => (i, J i)) := by
-    ext ⟨i, j⟩
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image]
-    constructor
-    · rintro ⟨hAT, hj⟩
-      have hAT' : A i (J i) = T := by
-        rw [← hj]
-        exact hAT
-      exact ⟨i, hAT', by rw [hj]⟩
-    · rintro ⟨i', hi', hpair⟩
-      have hfst : i' = i := congrArg Prod.fst hpair
-      have hsnd : J i' = j := congrArg Prod.snd hpair
-      subst hfst
-      subst hsnd
-      exact ⟨hi', rfl⟩
+  have hFa : ((Finset.univ.filter (fun p : Fin L × Fin a => A p.1 p.2 = T)).filter
+      (fun p => p.2 = J p.1)).card =
+      (Finset.univ.filter (fun i : Fin L => A i (J i) = T)).card := by
+    rw [Finset.filter_filter]
+    exact baranyai_card_graph_filter J (fun i j => A i j = T)
   have hFb : (Finset.univ.filter (fun p : Fin L × Fin a => A p.1 p.2 = T)).filter
       (fun p => ¬ p.2 = J p.1) =
       Finset.univ.filter
@@ -683,15 +656,10 @@ private theorem baranyai_extend_cnt_not_mem {n k L a : ℕ} {U : Finset (Fin n)}
         exact (hxT hmem).elim
       · rw [baranyai_extend_apply_ne hj] at hAT
         exact ⟨hAT, hj⟩
-  have hinj : Function.Injective (fun i : Fin L => (i, J i)) := by
-    intro i i' h
-    exact congrArg Prod.fst h
-  have hcardImg := Finset.card_image_of_injective
-    (Finset.univ.filter (fun i : Fin L => A i (J i) = T)) hinj
   have hsplit := Finset.card_filter_add_card_filter_not
     (s := Finset.univ.filter (fun p : Fin L × Fin a => A p.1 p.2 = T))
     (fun p : Fin L × Fin a => p.2 = J p.1)
-  rw [hFa, hFb, hcardImg, hF] at hsplit
+  rw [hFa, hFb, hF] at hsplit
   have hcardU : (insert x U).card = U.card + 1 := Finset.card_insert_of_notMem hx
   have harg1 : n - (insert x U).card = n - U.card - 1 := by
     rw [hcardU, Nat.sub_sub]

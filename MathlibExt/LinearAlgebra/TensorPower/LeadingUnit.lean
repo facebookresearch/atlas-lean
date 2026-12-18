@@ -16,12 +16,11 @@ public import Mathlib.LinearAlgebra.TensorProduct.Associator
 public import Mathlib.LinearAlgebra.TensorProduct.Map
 
 /-!
-# Native tensor powers and categorical leading-unit coherence
+# Tensor powers and leading-unit tensors
 
-The first native tensor power is identified with a leading-unit tensor by the canonical
-single-factor and tensor-unit equivalences. This coefficient-natural first-power comparison
-is used by the actual categorical representation tensor-power carrier transport; it does not
-introduce a recursive carrier.
+For a module M over a commutative semiring R, the canonical linear equivalence from its first
+tensor power to R⊗M sends the pure tensor indexed by x:Fin(1)→M to 1⊗x(0). It is natural in
+linear coefficient maps. Its inverse sends r⊗m to the one-factor pure tensor with value r•m.
 -/
 
 @[expose] public section
@@ -35,7 +34,8 @@ namespace TensorPower
 
 variable {R : Type u} [CommSemiring R]
 
-/-- The native first tensor power carries the same information as a leading-unit tensor. -/
+/-- For a commutative semiring `R` and an `R`-module `M`, the canonical `R`-linear equivalence
+`TensorPower R 1 M ≃ₗ[R] R ⊗[R] M` sends `PiTensorProduct.tprod R x` to `1 ⊗ₜ[R] x 0`. -/
 def leadingUnitEquiv (M : Type v) [AddCommMonoid M] [Module R M] :
     TensorPower R 1 M ≃ₗ[R] R ⊗[R] M :=
   (PiTensorProduct.subsingletonEquiv (R := R) (s := fun _ : Fin 1 => M) 0) ≪≫ₗ
@@ -48,7 +48,8 @@ theorem leadingUnitEquiv_tprod (M : Type v) [AddCommMonoid M] [Module R M]
       (1 : R) ⊗ₜ[R] x 0 := by
   simp [leadingUnitEquiv]
 
-/-- The native first-power/leading-unit comparison is natural in the coefficient map. -/
+/-- For an `R`-linear map `f : M →ₗ[R] N`, the first-power comparison satisfies
+`e_N ∘ (⨂ f) = (id_R ⊗ f) ∘ e_M`, where `e_M` and `e_N` are the leading-unit equivalences. -/
 theorem leadingUnitEquiv_naturality
     {M : Type v} {N : Type w} [AddCommMonoid M] [Module R M]
     [AddCommMonoid N] [Module R N] (f : M →ₗ[R] N) :

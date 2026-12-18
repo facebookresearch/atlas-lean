@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.Recurrences.FibonacciSumDivisibility
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Data.Nat.Fib.Basic
 public import Mathlib.Data.Nat.Prime.Defs
@@ -18,7 +19,7 @@ import Mathlib.Data.Nat.Prime.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.LinearAlgebra.Matrix.CharP
 import Mathlib.LinearAlgebra.Matrix.Notation
-import Mathlib.NumberTheory.LegendreSymbol.Basic
+public import Mathlib.NumberTheory.LegendreSymbol.Basic
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticReciprocity
 
 /-!
@@ -254,5 +255,74 @@ public theorem sum_fib_mod_prime_eq_and_not_dvd
       rw [h2 hc2] at hmod0
       omega
   exact ⟨h1, h2, h3⟩
+
+private theorem return_dvd_pi {p n : ℕ} (h₀ : (Nat.fib n : ZMod p) = 0)
+    (h₁ : (Nat.fib (n + 1) : ZMod p) = 1) : pisanoPeriod p ∣ n := by
+  have hstep : ∀ k : ℕ, (fun x : ZMod p × ZMod p ↦ (x.2,x.1+x.2))^[k] (0,1) =
+      ((Nat.fib k : ZMod p),(Nat.fib (k+1) : ZMod p)) := by
+    intro k; induction k with
+    | zero => simp
+    | succ k ih => rw [Function.iterate_succ_apply',ih,Nat.fib_add_two,Nat.cast_add]
+  apply Function.IsPeriodicPt.minimalPeriod_dvd
+  change (fun x : ZMod p × ZMod p ↦ (x.2,x.1+x.2))^[n] (0,1) = _
+  rw [hstep,h₀,h₁]
+
+/-- **Fibonacci residue at a prime index.** For every prime $p$, the Fibonacci number $F_p$
+is congruent to the Legendre symbol $(p/5)$ modulo $p$, including $p=2$ and $p=5$.
+
+Source: M. Renault, [*The Fibonacci Sequence Under Various Moduli*](https://webspace.ship.edu/msrenault/fibonacci/FibThesis.html),
+§3.1, Lemma 3.9 and Theorem 3.10; the exceptional prime $5$ is checked directly. -/
+public theorem fib_prime_index_legendre (p : ℕ) (hp : p.Prime) :
+    (Nat.fib p : ZMod p) = (@legendreSym 5 ⟨Nat.prime_five⟩ (p : ℤ) : ZMod p) := by
+  by_cases h : 5 < p
+  · let _ : Fact p.Prime := ⟨hp⟩
+    rw [(fib_key p hp h).1, ← euler5 p, legendre5_flip p h]
+  · have : p = 2 ∨ p = 3 ∨ p = 5 := by
+      have hp₂ := hp.two_le
+      have hne : p ≠ 4 := fun h ↦ (by decide : ¬ Nat.Prime 4) (h ▸ hp)
+      omega
+    rcases this with rfl|rfl|rfl <;> decide
+
+/-- **Prime-modulus Pisano period bounds.** For primes $p$ congruent to $1$ or $4$ modulo $5$,
+the Fibonacci period modulo $p$ divides $p-1$. For primes congruent to $2$ or $3$ modulo $5$,
+it divides $2(p + 1)$.
+
+Source: M. Renault, [*The Fibonacci Sequence Under Various Moduli*](https://webspace.ship.edu/msrenault/fibonacci/FibThesis.html),
+§3.1, Theorems 3.12 and 3.13. -/
+public theorem pisano_prime_residue_bounds (p : ℕ) (hp : p.Prime) :
+    ((p % 5 = 1 ∨ p % 5 = 4) → pisanoPeriod p ∣ p - 1) ∧
+    ((p % 5 = 2 ∨ p % 5 = 3) → pisanoPeriod p ∣ 2 * (p + 1)) := by
+  by_cases h : 5 < p
+  · let _ : Fact p.Prime := ⟨hp⟩
+    obtain ⟨hf,hg⟩ := fib_key p hp h
+    have ht := two_ne_zero_zmod p h
+    constructor
+    · intro hs
+      rw [pow5_eq_one p hp h hs] at hf hg
+      have hg' : (Nat.fib (p + 1) : ZMod p) = 1 := by
+        apply mul_left_cancel₀ ht; linear_combination hg
+      have hr := Nat.fib_add_two (n := p-1)
+      rw [show p-1+2 = p+1 by omega, Nat.sub_add_cancel (by omega)] at hr
+      apply return_dvd_pi
+      · have H := congrArg (Nat.cast : ℕ → ZMod p) hr
+        push_cast at H; rw [hg',hf] at H; linear_combination -H
+      · simpa [Nat.sub_add_cancel (by omega : 1 ≤ p)] using hf
+    · intro hs
+      rw [pow5_eq_neg_one p hp h hs] at hf hg
+      have hz : (Nat.fib (p + 1) : ZMod p) = 0 := by
+        apply mul_left_cancel₀ ht; linear_combination hg
+      have hnext : (Nat.fib (p+2) : ZMod p) = -1 := by rw [Nat.fib_add_two,Nat.cast_add,hf,hz]; ring
+      apply return_dvd_pi
+      · rw [Nat.fib_two_mul,Nat.cast_mul,hz,zero_mul]
+      · rw [Nat.fib_two_mul_add_one,Nat.cast_add,Nat.cast_pow,Nat.cast_pow,hz,hnext]; ring
+  · have H : p = 2 ∨ p = 3 ∨ p = 5 := by
+      have hp₂ := hp.two_le
+      have hne : p ≠ 4 := fun h ↦ (by decide : ¬ Nat.Prime 4) (h ▸ hp)
+      omega
+    rcases H with rfl|rfl|rfl
+    · exact ⟨by decide,fun _ ↦ return_dvd_pi (by decide) (by decide)⟩
+    · exact ⟨by decide,fun _ ↦ return_dvd_pi (by decide) (by decide)⟩
+    · constructor <;> intro hh <;> omega
+
 
 end MathlibExt.NumberTheory.Recurrences.FibonacciSumDivisibilityWanted

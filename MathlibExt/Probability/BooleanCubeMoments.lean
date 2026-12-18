@@ -228,91 +228,27 @@ theorem khintchine_lower (T : ℕ) :
           ring
         rw [h3]
         exact mul_nonneg (sq_nonneg _) (abs_nonneg _))
-    have hCS1 : ((∑ σ : Fin T → Bool,
-          |∑ t : Fin T, BooleanCube.cubeVal (σ t)|
-            * |∑ t : Fin T, BooleanCube.cubeVal (σ t)| ^ 2)) ^ 2
-        ≤ (∑ σ : Fin T → Bool,
-            (|∑ t : Fin T, BooleanCube.cubeVal (σ t)|) ^ 2) *
-          (∑ σ : Fin T → Bool,
-            (|∑ t : Fin T, BooleanCube.cubeVal (σ t)| ^ 2) ^ 2) :=
-      Finset.sum_mul_sq_le_sq_mul_sq _ _ _
     have hM2 : ((∑ σ : Fin T → Bool,
           |∑ t : Fin T, BooleanCube.cubeVal (σ t)| ^ 3)) ^ 2
         ≤ (∑ σ : Fin T → Bool,
             (∑ t : Fin T, BooleanCube.cubeVal (σ t)) ^ 2) *
           (∑ σ : Fin T → Bool,
             (∑ t : Fin T, BooleanCube.cubeVal (σ t)) ^ 4) := by
-      have eL : (∑ σ : Fin T → Bool,
-            |∑ t : Fin T, BooleanCube.cubeVal (σ t)|
-              * |∑ t : Fin T, BooleanCube.cubeVal (σ t)| ^ 2)
-          = ∑ σ : Fin T → Bool,
-            |∑ t : Fin T, BooleanCube.cubeVal (σ t)| ^ 3 :=
-        Finset.sum_congr rfl (fun σ _ => by ring)
-      have eR1 : (∑ σ : Fin T → Bool,
-            (|∑ t : Fin T, BooleanCube.cubeVal (σ t)|) ^ 2)
-          = ∑ σ : Fin T → Bool,
-            (∑ t : Fin T, BooleanCube.cubeVal (σ t)) ^ 2 :=
-        Finset.sum_congr rfl (fun σ _ => sq_abs _)
-      have eR2 : (∑ σ : Fin T → Bool,
-            (|∑ t : Fin T, BooleanCube.cubeVal (σ t)| ^ 2) ^ 2)
-          = ∑ σ : Fin T → Bool,
-            (∑ t : Fin T, BooleanCube.cubeVal (σ t)) ^ 4 :=
-        Finset.sum_congr rfl (fun σ _ => by rw [sq_abs]; ring)
-      rw [eL, eR1, eR2] at hCS1
-      exact hCS1
-    have hCS2 : ((∑ σ : Fin T → Bool,
-          Real.sqrt |∑ t : Fin T, BooleanCube.cubeVal (σ t)|
-          * (|∑ t : Fin T, BooleanCube.cubeVal (σ t)|
-            * Real.sqrt |∑ t : Fin T, BooleanCube.cubeVal (σ t)|))) ^ 2
-        ≤ (∑ σ : Fin T → Bool,
-            (Real.sqrt |∑ t : Fin T, BooleanCube.cubeVal (σ t)|) ^ 2) *
-          (∑ σ : Fin T → Bool,
-            (|∑ t : Fin T, BooleanCube.cubeVal (σ t)|
-              * Real.sqrt |∑ t : Fin T, BooleanCube.cubeVal (σ t)|) ^ 2) :=
-      Finset.sum_mul_sq_le_sq_mul_sq _ _ _
+      -- Cauchy–Schwarz, termwise `(|S| ^ 3) ^ 2 = S ^ 2 * S ^ 4` for `S = ∑ t, cubeVal (σ t)`.
+      refine Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul _ (fun σ _ => sq_nonneg _)
+        (fun σ _ => by positivity) (fun σ _ => le_of_eq ?_)
+      rw [← pow_mul, Even.pow_abs ⟨3, rfl⟩]
+      ring
     have hB2 : ((∑ σ : Fin T → Bool,
           (∑ t : Fin T, BooleanCube.cubeVal (σ t)) ^ 2)) ^ 2
         ≤ (∑ σ : Fin T → Bool, |∑ t : Fin T, BooleanCube.cubeVal (σ t)|) *
           (∑ σ : Fin T → Bool,
             |∑ t : Fin T, BooleanCube.cubeVal (σ t)| ^ 3) := by
-      have eL : (∑ σ : Fin T → Bool,
-            Real.sqrt |∑ t : Fin T, BooleanCube.cubeVal (σ t)|
-            * (|∑ t : Fin T, BooleanCube.cubeVal (σ t)|
-              * Real.sqrt |∑ t : Fin T, BooleanCube.cubeVal (σ t)|))
-          = ∑ σ : Fin T → Bool,
-            (∑ t : Fin T, BooleanCube.cubeVal (σ t)) ^ 2 := by
-        refine Finset.sum_congr rfl (fun σ _ => ?_)
-        have hsq : (Real.sqrt |∑ t : Fin T, BooleanCube.cubeVal (σ t)|) ^ 2
-            = |∑ t : Fin T, BooleanCube.cubeVal (σ t)| :=
-          Real.sq_sqrt (abs_nonneg _)
-        have hss : Real.sqrt |∑ t : Fin T, BooleanCube.cubeVal (σ t)|
-              * (|∑ t : Fin T, BooleanCube.cubeVal (σ t)|
-                * Real.sqrt |∑ t : Fin T, BooleanCube.cubeVal (σ t)|)
-              = |∑ t : Fin T, BooleanCube.cubeVal (σ t)| ^ 2 := by
-          have e : Real.sqrt |∑ t : Fin T, BooleanCube.cubeVal (σ t)|
-                * (|∑ t : Fin T, BooleanCube.cubeVal (σ t)|
-                  * Real.sqrt |∑ t : Fin T, BooleanCube.cubeVal (σ t)|)
-                = |∑ t : Fin T, BooleanCube.cubeVal (σ t)|
-                  * (Real.sqrt |∑ t : Fin T,
-                    BooleanCube.cubeVal (σ t)|) ^ 2 := by ring
-          rw [e, hsq]
-          ring
-        rw [hss]
-        exact sq_abs _
-      have eR1 : (∑ σ : Fin T → Bool,
-            (Real.sqrt |∑ t : Fin T, BooleanCube.cubeVal (σ t)|) ^ 2)
-          = ∑ σ : Fin T → Bool, |∑ t : Fin T, BooleanCube.cubeVal (σ t)| :=
-        Finset.sum_congr rfl (fun σ _ => Real.sq_sqrt (abs_nonneg _))
-      have eR2 : (∑ σ : Fin T → Bool,
-            (|∑ t : Fin T, BooleanCube.cubeVal (σ t)|
-              * Real.sqrt |∑ t : Fin T, BooleanCube.cubeVal (σ t)|) ^ 2)
-          = ∑ σ : Fin T → Bool,
-            |∑ t : Fin T, BooleanCube.cubeVal (σ t)| ^ 3 := by
-        refine Finset.sum_congr rfl (fun σ _ => ?_)
-        rw [mul_pow, Real.sq_sqrt (abs_nonneg _)]
-        ring
-      rw [eL, eR1, eR2] at hCS2
-      exact hCS2
+      -- Cauchy–Schwarz, termwise `(S ^ 2) ^ 2 = |S| * |S| ^ 3`.
+      refine Finset.sum_sq_le_sum_mul_sum_of_sq_le_mul _ (fun σ _ => abs_nonneg _)
+        (fun σ _ => by positivity) (fun σ _ => le_of_eq ?_)
+      rw [← pow_succ', Even.pow_abs ⟨2, rfl⟩]
+      ring
     have hB3 : (∑ σ : Fin T → Bool,
           (∑ t : Fin T, BooleanCube.cubeVal (σ t)) ^ 2) ^ 3
         ≤ (∑ σ : Fin T → Bool, |∑ t : Fin T, BooleanCube.cubeVal (σ t)|) ^ 2

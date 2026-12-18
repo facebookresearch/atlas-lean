@@ -299,6 +299,17 @@ theorem refCount_add_altCount (θ : Params I J K) (k : K) (j : J) :
   rw [← Finset.sum_add_distrib]
   exact Finset.sum_congr rfl fun c _ => by split_ifs <;> simp
 
+/-- For finite types of individuals `I` and populations `K`, fix genotype data `g`, parameters
+`θ : Params I J K`, a locus `j` and a population `k`. If a decidable predicate
+`p : I → Fin 2 → Prop` holds for some individual `i` and copy `c`, then the sum of
+`resp g θ i' j c' k` over the pairs `(i', c')` satisfying `p` is positive. -/
+private theorem sum_sum_ite_resp_pos (θ : Params I J K) (k : K) (j : J)
+    (p : I → Fin 2 → Prop) [∀ i c, Decidable (p i c)] (i : I) (c : Fin 2) (h : p i c) :
+    0 < ∑ i, ∑ c, if p i c then resp g θ i j c k else 0 := by
+  rw [← Fintype.sum_prod_type']
+  exact Finset.sum_pos' (fun x _ => ite_nonneg (resp_pos θ x.1 j x.2 k).le le_rfl)
+    ⟨(i, c), Finset.mem_univ _, by rw [ite_eq_left h]; exact resp_pos θ i j c k⟩
+
 /-- On polymorphic data the expected reference counts are positive. -/
 theorem refCount_pos (hg : Polymorphic g) (θ : Params I J K) (k : K) (j : J) :
     0 < refCount g θ k j := by
@@ -306,14 +317,7 @@ theorem refCount_pos (hg : Polymorphic g) (θ : Params I J K) (k : K) (j : J) :
   have hc : isRef g i j 0 = true := by
     simp only [isRef, Fin.val_zero, decide_eq_true_eq]
     exact Fin.pos_iff_ne_zero.2 hi
-  have hnn : ∀ i' c, 0 ≤ if isRef g i' j c then resp g θ i' j c k else 0 := fun i' c => by
-    split_ifs
-    exacts [(resp_pos θ i' j c k).le, le_rfl]
-  refine lt_of_lt_of_le ?_ (Finset.single_le_sum (fun i' _ => Finset.sum_nonneg
-    fun c _ => hnn i' c) (Finset.mem_univ i))
-  refine lt_of_lt_of_le ?_ (Finset.single_le_sum (fun c _ => hnn i c) (Finset.mem_univ 0))
-  simp only [hc, ↓reduceIte]
-  exact resp_pos θ i j 0 k
+  exact sum_sum_ite_resp_pos θ k j (fun i c => isRef g i j c = true) i 0 hc
 
 /-- On polymorphic data the expected alternative counts are positive. -/
 theorem altCount_pos (hg : Polymorphic g) (θ : Params I J K) (k : K) (j : J) :
@@ -324,14 +328,8 @@ theorem altCount_pos (hg : Polymorphic g) (θ : Params I J K) (k : K) (j : J) :
     have := (g i j).isLt
     have : (g i j).val ≠ 2 := fun h => hi (Fin.ext h)
     omega
-  have hnn : ∀ i' c, 0 ≤ if isRef g i' j c then 0 else resp g θ i' j c k := fun i' c => by
-    split_ifs
-    exacts [le_rfl, (resp_pos θ i' j c k).le]
-  refine lt_of_lt_of_le ?_ (Finset.single_le_sum (fun i' _ => Finset.sum_nonneg
-    fun c _ => hnn i' c) (Finset.mem_univ i))
-  refine lt_of_lt_of_le ?_ (Finset.single_le_sum (fun c _ => hnn i c) (Finset.mem_univ 1))
-  simp only [hc, Bool.false_eq_true, ↓reduceIte]
-  exact resp_pos θ i j 1 k
+  simpa only [altCount, ite_not] using
+    sum_sum_ite_resp_pos (g := g) θ k j (fun i c => ¬isRef g i j c = true) i 1 (by simp [hc])
 
 /-- On polymorphic data the expected population counts are positive. -/
 theorem popCount_pos (hg : Polymorphic g) (θ : Params I J K) (k : K) (j : J) :

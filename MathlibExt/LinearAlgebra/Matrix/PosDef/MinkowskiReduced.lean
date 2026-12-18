@@ -131,7 +131,9 @@ namespace IsMinkowskiReduced
 positive definite `g × g` matrix, reduced in the sense of Minkowski (`Matrix.IsMinkowskiReduced`),
 and `v` greedy successive minima vectors of `Q(x) = ᵗx Y x` on `ℤ^g` (`Matrix.IsGreedyMinima`),
 with `λ_k = Q(v_k)`. Then, for every `k : Fin g`,
+
 $$Y_{k,k} \le (9/4)^{k-1} \lambda_k,$$
+
 with zero-based indices and truncated subtraction, so the factor is `1` for `k = 0, 1`. In
 one-based indices: `y_{11} ≤ λ_1`, `y_{22} ≤ λ_2` and `y_{kk} ≤ (9/4)^(k-2) λ_k` for `k ≥ 2`.
 
@@ -280,7 +282,9 @@ theorem diag_le_succMin (hR : Y.IsMinkowskiReduced) (hY : Y.PosDef) (k : Fin g) 
 /-- **Minkowski's fundamental inequality for reduced forms**, with an explicit constant. Let `Y`
 be a real positive definite `g × g` matrix, reduced in the sense of Minkowski
 (`Matrix.IsMinkowskiReduced`). Then
+
 $$Y_{0,0} Y_{1,1} \cdots Y_{g-1,g-1} \le g^g \, (9/4)^{(g-1)(g-2)/2} \det Y,$$
+
 with a natural-number exponent `(g-1)(g-2)/2 = 0 + 0 + 1 + ⋯ + (g-2)`.
 
 This is the product over `k` of `Y_{k,k} ≤ (9/4)^(k-1) λ_k`

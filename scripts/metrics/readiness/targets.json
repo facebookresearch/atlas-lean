@@ -1,0 +1,1287 @@
+[
+ {
+  "n": 1,
+  "id": "ABLN-SUBTHRESHOLD-UNIFORM-STABILITY-THM1",
+  "title": "Allen–Bolker–Lou–Nevai: unique homogeneous disease-free equilibrium and strict-subthreshold global uniform stability in the fixed-mass class",
+  "kind": "Scoped",
+  "status": "refereed (Discrete and Continuous Dynamical Systems, 2008)",
+  "scope": "Theorem 1 strict subthreshold clause, Lemmas 2.1 and 2.5; fixed proof.",
+  "sources": [
+   {
+    "label": "Theorem 1 strict subthreshold clause",
+    "url": "https://macsphere.mcmaster.ca/bitstream/11375/28932/1/techreport_60.pdf"
+   }
+  ]
+ },
+ {
+  "n": 2,
+  "id": "ADR-STE-CS3-ROMPEL",
+  "title": "Bounded stateful sign-then-encrypt signcryption: insider privacy and new-message authenticity under the fixed assumptions",
+  "kind": "Reconstructed",
+  "status": "refereed (EUROCRYPT 2002 proceedings, 2002); not independently checked",
+  "scope": "Fixed proof notes, “Proposed endpoint”; An–Dodis–Rabin §3 and §4 Thm. 1 is the stateless precursor, not this statement.",
+  "sources": [
+   {
+    "label": "An–Dodis–Rabin §3 and §4 Thm. 1",
+    "url": "https://doi.org/10.1007/3-540-46035-7_6"
+   }
+  ],
+  "scope_public": false
+ },
+ {
+  "n": 3,
+  "id": "AGP-STEANE-THRESHOLD",
+  "title": "Quantum accuracy threshold for the distance-three Steane-code construction",
+  "kind": "Specialist",
+  "status": "refereed (Quantum Information and Computation, 2006)",
+  "scope": "Aliferis–Gottesman–Preskill, Thm. 3, §§7–8; not the excluded fault-tolerant factoring reconstruction.",
+  "sources": [
+   {
+    "label": "Aliferis–Gottesman–Preskill, Thm. 3",
+    "url": "https://arxiv.org/pdf/quant-ph/0504218v3"
+   }
+  ]
+ },
+ {
+  "n": 4,
+  "id": "AKL-PRAM-SPARSEST-CUT-THM9.1-I",
+  "title": "Randomized parallel O(log³ n)-approximation for uniform sparsest cut with polynomial capacity ratio",
+  "kind": "Scoped",
+  "status": "refereed (SODA 2024 proceedings, 2024)",
+  "scope": "Agarwal et al., Thm. 9.1, first bullet, §9.1; no balanced-cut or clustering endpoint.",
+  "sources": [
+   {
+    "label": "Agarwal et al., Thm. 9.1, first bullet",
+    "url": "https://arxiv.org/html/2402.14950v1"
+   }
+  ]
+ },
+ {
+  "n": 5,
+  "id": "AKS",
+  "title": "AKS: unconditional deterministic polynomial-time primality testing",
+  "kind": "Flagship",
+  "status": "refereed (Annals of Mathematics, 2004)",
+  "scope": "Agrawal–Kayal–Saxena, *PRIMES is in P*, Thms. 4.1 and 5.1, correctness and running time.",
+  "sources": [
+   {
+    "label": "Agrawal–Kayal–Saxena, *PRIMES is in P*, Thms. 4.1 and 5.1",
+    "url": "https://www.cse.iitk.ac.in/users/manindra/algebra/primality_v6.pdf"
+   }
+  ]
+ },
+ {
+  "n": 6,
+  "id": "ALA-SMUCRL-REGRET-THM4",
+  "title": "High-probability regret bound for SM-UCRL against the best memoryless policy in a POMDP",
+  "kind": "Specialist",
+  "status": "refereed (COLT 2016 proceedings, PMLR 49, 2016)",
+  "scope": "Azizzadenesheli–Lazaric–Anandkumar, §4 Thm. 4, Appendix D; not regret against an unrestricted history-dependent policy.",
+  "sources": [
+   {
+    "label": "Azizzadenesheli–Lazaric–Anandkumar, §4 Thm. 4",
+    "url": "https://proceedings.mlr.press/v49/azizzadenesheli16a.pdf"
+   }
+  ]
+ },
+ {
+  "n": 7,
+  "id": "ATLAS-MULTIGRADED-HILBERT-SYZYGY",
+  "title": "Multigraded free resolutions over a field: a finitely generated multigraded module over a polynomial ring in finitely many variables has a multigraded free resolution with finite bases that vanishes beyond some index",
+  "kind": "Scoped",
+  "status": "Lean proof (facebookresearch/atlas-lean, exists_finite_multigraded_free_resolution)",
+  "scope": "Atlas, exact multigraded free resolution statement; the number-of-variables bound is used in the construction.",
+  "sources": [
+   {
+    "label": "Atlas, exact multigraded free resolution statement",
+    "url": "https://github.com/facebookresearch/atlas-lean/blob/335319bc339554bc0d1039b95348b740ad59dc83/MathlibExt/RingTheory/GradedAlgebra/MultigradedHilbertSyzygy.lean#L1294-L1312"
+   }
+  ]
+ },
+ {
+  "n": 8,
+  "id": "ADS-FIXED-INTERCEPT-LDSC-REALIZED-HERITABILITY-THM4",
+  "title": "Consistency of fixed-intercept LD Score regression for realized additive SNP heritability under the fixed Gaussian random-effects conditions",
+  "kind": "Scoped",
+  "status": "refereed (Electronic Journal of Statistics, 2026)",
+  "scope": "Azriel–Davenport–Schwartzman v3, Eq. (8), Thm. 4 plus Thm. 1 sufficiency; fixed Gaussian scope. Not fixed-effects or sample-FVE consistency.",
+  "sources": [
+   {
+    "label": "Azriel–Davenport–Schwartzman v3, Eq. (8), Thm. 4 plus Thm. 1 sufficiency",
+    "url": "https://arxiv.org/pdf/2502.11144v3"
+   }
+  ]
+ },
+ {
+  "n": 9,
+  "id": "BARWICK-HAINE-PYK-ENOUGH-POINTS-COR2.4.5",
+  "title": "Barwick–Haine: the pyknotic ∞-topos of spaces has enough points",
+  "kind": "Scoped",
+  "status": "preprint (arXiv 1904.09966v2, 2019-04-30); not independently checked",
+  "scope": "Corollary 2.4.5; site conventions and actual use of higher Deligne completeness.",
+  "sources": [
+   {
+    "label": "Corollary 2.4.5",
+    "url": "https://arxiv.org/pdf/1904.09966v2#page=20"
+   }
+  ]
+ },
+ {
+  "n": 10,
+  "id": "BD2015-L2-DECOUPLING",
+  "title": "Bourgain–Demeter ℓ² decoupling for positively curved compact hypersurfaces",
+  "kind": "Flagship",
+  "status": "refereed (Annals of Mathematics, 2015)",
+  "scope": "Bourgain–Demeter, *The Proof of the ℓ² Decoupling Conjecture*, Thm. 1.1, positive-curvature statement.",
+  "sources": [
+   {
+    "label": "Bourgain–Demeter, *The Proof of the ℓ² Decoupling Conjecture*, Thm. 1.1",
+    "url": "https://arxiv.org/pdf/1403.5335v3"
+   }
+  ]
+ },
+ {
+  "n": 11,
+  "id": "BM-PTOLEMY-DEFECT-Q-MANIFOLD",
+  "title": "The logarithmic Ptolemy defect is Lipschitz on the real Banach–Mazur compactum, and its nonempty strict superlevels at nonnegative thresholds are Hilbert cube manifolds",
+  "kind": "Reconstructed",
+  "status": "preprint (author's page at math.uni.wroc.pl, 2003-11-23); not independently checked",
+  "scope": "Fixed proof notes, “Endpoint”; Osajda Cor. 2 is the punctured-compactum input, not the defect theorem.",
+  "sources": [
+   {
+    "label": "Osajda Cor. 2",
+    "url": "https://www.math.uni.wroc.pl/~dosaj/trav/tpbmc-web.pdf"
+   }
+  ],
+  "scope_public": false
+ },
+ {
+  "n": 12,
+  "id": "BROOKER-ORDINAL-CK-SZLENK-2.6",
+  "title": "Szlenk index of C([0, α]) for an ordinal interval",
+  "kind": "Specialist",
+  "status": "refereed (Journal of Mathematical Analysis and Applications, 2013)",
+  "scope": "Brooker v1, Thm. 2.6, not the general Banach-space isomorphism classification.",
+  "sources": [
+   {
+    "label": "Brooker v1, Thm. 2.6",
+    "url": "https://arxiv.org/html/1210.3696v1"
+   }
+  ]
+ },
+ {
+  "n": 13,
+  "id": "BROWN-MTZ",
+  "title": "Brown’s motivic multiple zeta value basis using only 2s and 3s (hence numerical Hoffman spanning)",
+  "kind": "Flagship",
+  "status": "refereed (Annals of Mathematics, 2012)",
+  "scope": "Brown, *Mixed Tate Motives over ℤ*, Thm. 1.1, §§4 and 7; no numerical linear-independence claim.",
+  "sources": [
+   {
+    "label": "Brown, *Mixed Tate Motives over ℤ*, Thm. 1.1",
+    "url": "https://www.ihes.fr/~brown/MTZ.pdf"
+   }
+  ]
+ },
+ {
+  "n": 14,
+  "id": "BS-KOL31-1",
+  "title": "Pure-point diffraction of the Kolakoski-(3,1) sequence via regular model sets",
+  "kind": "Specialist",
+  "status": "refereed (Canadian Mathematical Bulletin, 2004)",
+  "scope": "Baake–Sing, Thm. 1, §3; not the classical Kolakoski-(1,2) sequence.",
+  "sources": [
+   {
+    "label": "Baake–Sing, Thm. 1",
+    "url": "https://doi.org/10.4153/CMB-2004-018-6"
+   }
+  ]
+ },
+ {
+  "n": 15,
+  "id": "BSST-EQUAL-CAPACITY-DMC-COR1-POS",
+  "title": "Positive equal-capacity discrete memoryless channels simulate one another asymptotically with shared randomness",
+  "kind": "Scoped",
+  "status": "refereed (IEEE Transactions on Information Theory, 2002)",
+  "scope": "Bennett–Shor–Smolin–Thapliyal, §IV Cor. 1 after Thm. 2; classical endpoint, not a quantum reverse Shannon statement.",
+  "sources": [
+   {
+    "label": "Bennett–Shor–Smolin–Thapliyal, §IV Cor. 1 after Thm. 2",
+    "url": "https://arxiv.org/html/quant-ph/0106052v2"
+   }
+  ]
+ },
+ {
+  "n": 16,
+  "id": "CARBONATE-STATIONARY-GIBBS-LIMIT",
+  "title": "Stationary concentrations in the ideal five-species carbonate model converge to the constrained Gibbs minimizer",
+  "kind": "Reconstructed",
+  "status": "refereed (Bulletin of Mathematical Biology, 2010); not independently checked",
+  "scope": "Fixed proof notes, “Exact endpoint”; Anderson–Craciun–Kurtz, Thms. 4.1–4.2 supplies the stationary product form, not this carbonate endpoint.",
+  "sources": [
+   {
+    "label": "Anderson–Craciun–Kurtz, Thms. 4.1–4.2",
+    "url": "https://arxiv.org/html/0803.3042v4"
+   }
+  ],
+  "scope_public": false
+ },
+ {
+  "n": 17,
+  "id": "CFSGComparator.classification",
+  "title": "Classification of finite simple groups at the pinned CFSG comparator statement",
+  "kind": "Flagship",
+  "status": "refereed (completed in Aschbacher–Smith, AMS Mathematical Surveys and Monographs 111–112, 2004)",
+  "scope": "AxiomMath CFSG, `CFSGComparator.classification`; the comparator endpoint, not an individual dependency such as Feit–Thompson.",
+  "sources": [
+   {
+    "label": "AxiomMath CFSG, `CFSGComparator.classification`",
+    "url": "https://github.com/AxiomMath/CFSG/blob/965a0775e82217494217503621b843e1b0e1e337/Comparator/Solution.lean#L10-L13"
+   }
+  ]
+ },
+ {
+  "n": 18,
+  "id": "CFZ-TY-RANDOM-REGULAR-STABILITY",
+  "title": "Sparse Turán stability in uniform simple random regular graphs in the specified spectral-density regime",
+  "kind": "Reconstructed",
+  "status": "refereed (Advances in Mathematics, 2014; The Annals of Probability, 2019); not independently checked",
+  "scope": "Fixed source notes, “Exact endpoint”; combines Conlon–Fox–Zhao Thm. 1.5 and Tikhomirov–Youssef Thm. A, not an optimal-threshold result.",
+  "sources": [
+   {
+    "label": "Conlon–Fox–Zhao Thm. 1.5",
+    "url": "https://arxiv.org/pdf/1204.6645v2"
+   },
+   {
+    "label": "Tikhomirov–Youssef Thm. A",
+    "url": "https://arxiv.org/pdf/1610.01765v2"
+   }
+  ],
+  "scope_public": false
+ },
+ {
+  "n": 19,
+  "id": "CGM-POROUS",
+  "title": "Existence of weak solutions for incompressible immiscible multiphase porous-media flow by a Wasserstein minimizing-movement scheme",
+  "kind": "Specialist",
+  "status": "refereed (Analysis & PDE, 2017)",
+  "scope": "Cancès–Gallouët–Monsaingeon v2, Thm. 1.2, not uniqueness.",
+  "sources": [
+   {
+    "label": "Cancès–Gallouët–Monsaingeon v2, Thm. 1.2",
+    "url": "https://arxiv.org/html/1607.04009v2"
+   }
+  ]
+ },
+ {
+  "n": 20,
+  "id": "COLORED-EULERIAN-HANKEL",
+  "title": "Hankel determinant product for colored Eulerian polynomials",
+  "kind": "Reconstructed",
+  "status": "refereed (Journal of Integer Sequences, 2013; Journal of Algebraic Combinatorics, 2015); not independently checked",
+  "scope": "Fixed notes, Eq. (H); Barry JIS 16 (2013), Cor. 5 at a=m−1, d=m, with Moynihan Thm. 3.6 identifying the sequence.",
+  "sources": [
+   {
+    "label": "Barry JIS 16 (2013), Cor. 5 at a=m−1, d=m",
+    "url": "https://cs.uwaterloo.ca/journals/JIS/VOL16/Barry4/barry271.pdf"
+   },
+   {
+    "label": "Moynihan Thm. 3.6",
+    "url": "https://arxiv.org/pdf/1410.8628v1"
+   }
+  ],
+  "scope_public": false
+ },
+ {
+  "n": 21,
+  "id": "CONCISENESS",
+  "title": "Powers of multilinear commutator words are concise in residually finite groups",
+  "kind": "Specialist",
+  "status": "refereed (Annali della Scuola Normale Superiore di Pisa, Classe di Scienze, 2026)",
+  "scope": "Acciarri–Shumyatsky, Thm. 1.1, proof §6.2; finite word-value set implies a finite verbal subgroup.",
+  "sources": [
+   {
+    "label": "Acciarri–Shumyatsky, Thm. 1.1",
+    "url": "https://journals.sns.it/index.php/annaliscienze/article/download/6414/2923/6073"
+   }
+  ]
+ },
+ {
+  "n": 22,
+  "id": "CONWAY",
+  "title": "Piccirillo’s theorem: the Conway knot is not smoothly slice",
+  "kind": "Flagship",
+  "status": "refereed (Annals of Mathematics, 2020)",
+  "scope": "Piccirillo v1, Thm. 1.5, §4; the smooth category matters.",
+  "sources": [
+   {
+    "label": "Piccirillo v1, Thm. 1.5",
+    "url": "https://arxiv.org/pdf/1808.02923v1"
+   }
+  ]
+ },
+ {
+  "n": 23,
+  "id": "CSG-CONTEXT-FREENESS-UNDECIDABLE",
+  "title": "Undecidability of whether the language of an input context-sensitive grammar is context-free",
+  "kind": "Reconstructed",
+  "status": "book (Addison-Wesley, 1979); not independently checked",
+  "scope": "Fixed proof notes, opening endpoint; Hopcroft–Ullman §8.6 Thm. 8.13(1) is the distinct CFG-complement input.",
+  "sources": [
+   {
+    "label": "Hopcroft–Ullman §8.6 Thm. 8.13(1)",
+    "url": "https://archive.org/details/hopcroft.ullman1979"
+   }
+  ],
+  "scope_public": false
+ },
+ {
+  "n": 24,
+  "id": "CTLSTAR-MU-DG-DAM",
+  "title": "CTL* state formulas translate to the modal μ-calculus over serial Kripke structures",
+  "kind": "Scoped",
+  "status": "refereed (Theoretical Computer Science, 1994)",
+  "scope": "Dam, §10 automata-first alternative, using §§8–9; fixed word compiler, not the stronger ECTL* result.",
+  "sources": [
+   {
+    "label": "Dam, §10 automata-first alternative, using §§8–9",
+    "url": "https://people.irisa.fr/Nicolas.Markey/PDF/Papers/tcs126(1)-Dam.pdf"
+   }
+  ]
+ },
+ {
+  "n": 25,
+  "id": "DE-BRANGES-BIEBERBACH-ACTA154",
+  "title": "Bieberbach’s coefficient conjecture for normalized univalent functions",
+  "kind": "Flagship",
+  "status": "refereed (Acta Mathematica, 1985)",
+  "scope": "de Branges, *Acta Math.* 154 (1985), p. 151 conclusion, via Thms. 2–3.",
+  "sources": [
+   {
+    "label": "de Branges, *Acta Math.* 154 (1985), p. 151 conclusion",
+    "url": "https://archive.ymsc.tsinghua.edu.cn/pacm_download/117/6366-11511_2006_Article_BF02392821.pdf"
+   }
+  ]
+ },
+ {
+  "n": 26,
+  "id": "DEHORNOY-BRAIDS",
+  "title": "Dehornoy’s left-orderability theorem for the ordinary braid groups",
+  "kind": "Specialist",
+  "status": "refereed (Advances in Mathematics, 2006)",
+  "scope": "Dehornoy, Cor. 4.12, restricted to its left-orderability conclusion; no conjugacy result.",
+  "sources": [
+   {
+    "label": "Dehornoy, Cor. 4.12",
+    "url": "https://dehornoy.lmno.cnrs.fr/Papers/Dhe.pdf"
+   }
+  ]
+ },
+ {
+  "n": 27,
+  "id": "DHL-S-ONLINE-APPROVAL-OGCA-EJR",
+  "title": "Online Greedy Cohesive guarantees H(k)-extended justified representation under irrevocable online approval voting",
+  "kind": "Specialist",
+  "status": "refereed (IJCAI 2022 proceedings, 2022)",
+  "scope": "Do–Hervouin–Lang–Skowron v4, §5.2 Thm. 5.2, with a committee budget of k; not online matching.",
+  "sources": [
+   {
+    "label": "Do–Hervouin–Lang–Skowron v4, §5.2 Thm. 5.2",
+    "url": "https://arxiv.org/pdf/2202.06830v4"
+   }
+  ]
+ },
+ {
+  "n": 28,
+  "id": "DINH-SIBONY-GREEN-HYPERSURFACES-THM1.1",
+  "title": "Normalized hypersurface pullbacks under a projective endomorphism converge to its Green current times the hypersurface degree, off the stated exceptional components",
+  "kind": "Specialist",
+  "status": "refereed (Annales Scientifiques de l'École Normale Supérieure, 2008)",
+  "scope": "Dinh–Sibony, Thm. 1.1, pp. 307–308, not point-preimage equidistribution.",
+  "sources": [
+   {
+    "label": "Dinh–Sibony, Thm. 1.1, pp. 307–308",
+    "url": "https://www.numdam.org/item/ASENS_2008_4_41_2_307_0.pdf"
+   }
+  ]
+ },
+ {
+  "n": 29,
+  "id": "DUQUESNE-CONDITIONED-STABLE-CONTOUR-KORTCHEMSKI-3.2",
+  "title": "For critical aperiodic Galton–Watson trees conditioned on size, rescaled height and contour converge jointly to the same stable height excursion (1<θ<2)",
+  "kind": "Scoped",
+  "status": "refereed (Séminaire de Probabilités XLV, Lecture Notes in Mathematics 2078, 2013)",
+  "scope": "Kortchemski v3, Thm. 3.2, the fixed stable specialization of Duquesne’s limit, not a Brownian or metric-tree endpoint.",
+  "sources": [
+   {
+    "label": "Kortchemski v3, Thm. 3.2",
+    "url": "https://arxiv.org/html/1109.4138v3"
+   }
+  ]
+ },
+ {
+  "n": 30,
+  "id": "EISENHART-FIELLER-CHEMICAL-CALIBRATION",
+  "title": "Exact Fieller confidence sets for a single unknown concentration by inverting Gaussian straight-line calibration with replicate responses",
+  "kind": "Reconstructed",
+  "status": "refereed (Statistica Sinica, 2009); not independently checked",
+  "scope": "Fixed dependency ledger, `EISENHART-FIELLER-CHEMICAL-CALIBRATION` rows records the selected contrast, variance and inversion; NIST Dataplot, CALIBRATION, linear method 1 gives the calibration setup and von Luxburg–Franz, §2.2 Thm. 3 the ratio pivot, not the exact chemical-calibration statement.",
+  "sources": [
+   {
+    "label": "NIST Dataplot, CALIBRATION, linear method 1",
+    "url": "https://www.itl.nist.gov/div898/software/dataplot/refman1/auxillar/calibrat.htm"
+   },
+   {
+    "label": "von Luxburg–Franz, §2.2 Thm. 3",
+    "url": "https://www3.stat.sinica.edu.tw/statistica/oldpdf/A19n312.pdf"
+   }
+  ],
+  "scope_public": false
+ },
+ {
+  "n": 31,
+  "id": "ELKEBIR-SATAS-OESPER-RAPHAEL-PPMDP-2",
+  "title": "A complete perfect phylogeny tree generates the observed frequency matrix iff it is a threaded spanning tree of the multi-state ancestry graph satisfying the multi-state sum condition",
+  "kind": "Specialist",
+  "status": "refereed (Cell Systems, 2016)",
+  "scope": "El-Kebir–Satas–Oesper–Raphael v1, Appendix A.4 Def. 3 and Thm. 2, both directions.",
+  "sources": [
+   {
+    "label": "El-Kebir–Satas–Oesper–Raphael v1, Appendix A.4 Def. 3 and Thm. 2",
+    "url": "https://arxiv.org/pdf/1604.02605v1"
+   }
+  ]
+ },
+ {
+  "n": 32,
+  "id": "ERDOS-COVER-FUNCTION-FIELDS",
+  "title": "Nonexistence of bounded-multiplicity covering systems over S-integers of a positive-genus global function field when its constant field is sufficiently large",
+  "kind": "Scoped",
+  "status": "refereed (Journal of Number Theory, 2025)",
+  "scope": "Li–Wang–Wang–Yi v2, Thm. 1.1, positive-genus branch, not the polynomial-ring corollary.",
+  "sources": [
+   {
+    "label": "Li–Wang–Wang–Yi v2, Thm. 1.1",
+    "url": "https://arxiv.org/pdf/2402.03810v2"
+   }
+  ]
+ },
+ {
+  "n": 33,
+  "id": "FAYAD-KHANIN-CIRCLE",
+  "title": "Simultaneous smooth conjugacy of commuting circle diffeomorphisms to rotations under the simultaneous Diophantine condition",
+  "kind": "Specialist",
+  "status": "refereed (Annals of Mathematics, 2009)",
+  "scope": "Fayad–Khanin v1, Thm. 1, §§3–7.",
+  "sources": [
+   {
+    "label": "Fayad–Khanin v1, Thm. 1",
+    "url": "https://arxiv.org/pdf/math/0605214v1"
+   }
+  ]
+ },
+ {
+  "n": 34,
+  "id": "FIBONACCI-POWERS",
+  "title": "The only nonnegative perfect powers in the Fibonacci sequence are 0, 1, 8 and 144",
+  "kind": "Flagship",
+  "status": "refereed (Annals of Mathematics, 2006)",
+  "scope": "Bugeaud–Mignotte–Siksek, Thm. 1, *Ann. Math.* 163 (2006).",
+  "sources": [
+   {
+    "label": "Bugeaud–Mignotte–Siksek, Thm. 1",
+    "url": "https://annals.math.princeton.edu/wp-content/uploads/annals-v163-n3-p05.pdf"
+   }
+  ]
+ },
+ {
+  "n": 35,
+  "id": "FLT",
+  "title": "Fermat’s Last Theorem: no positive integers solve aⁿ+bⁿ=cⁿ for n>2",
+  "kind": "Flagship",
+  "status": "refereed (Annals of Mathematics, 1995)",
+  "scope": "Wiles, Thm. 0.5, p. 448, with Taylor–Wiles and Ribet’s level lowering, §5.",
+  "sources": [
+   {
+    "label": "Wiles, Thm. 0.5, p. 448",
+    "url": "https://sites.math.rutgers.edu/~zeilberg/EM22/AW1995.pdf"
+   },
+   {
+    "label": "Taylor–Wiles",
+    "url": "https://doi.org/10.2307/2118560"
+   },
+   {
+    "label": "Ribet’s level lowering, §5",
+    "url": "https://afst.centre-mersenne.org/article/AFST_1990_5_11_1_116_0.pdf"
+   }
+  ]
+ },
+ {
+  "n": 36,
+  "id": "FERRAGINA-MANZINI-2005-LZ78-PHRASE-OCCURRENCES-THM4.1",
+  "title": "Finding pattern occurrences entirely within LZ78 phrases using Ferragina–Manzini’s compressed index",
+  "kind": "Scoped",
+  "status": "refereed (Journal of the ACM, 2005)",
+  "scope": "Ferragina–Manzini, JACM (2005), §4.1 Thm. 4.1, pp. 565–568; not the full cross-phrase retrieval theorem.",
+  "sources": [
+   {
+    "label": "Ferragina–Manzini, JACM (2005), §4.1 Thm. 4.1, pp. 565–568",
+    "url": "https://www.cs.ucdavis.edu/~gusfield/cs224f11/ferragina2005.pdf"
+   }
+  ]
+ },
+ {
+  "n": 37,
+  "id": "GATED-DELTANET-CHUNK-EQUIV",
+  "title": "Exact forward equivalence of chunked and recurrent Gated DeltaNet: every output and the final state agree",
+  "kind": "Scoped",
+  "status": "refereed (ICLR 2025 proceedings, 2025)",
+  "scope": "Yang et al. v3, Eq. (10) and §3.3, with the corrected decay mask in the fixed derivation; real arithmetic, not floating-point equivalence.",
+  "sources": [
+   {
+    "label": "Yang et al. v3, Eq. (10) and §3.3",
+    "url": "https://arxiv.org/pdf/2412.06464v3"
+   }
+  ]
+ },
+ {
+  "n": 38,
+  "id": "GAUSS-WANTZEL-ALGEBRAIC-ANGLE",
+  "title": "Straightedge-and-compass constructibility of algebraic fractions of a turn: exactly the rational fractions with Gauss–Wantzel denominators",
+  "kind": "Reconstructed",
+  "status": "refereed (Izvestiya Akademii Nauk SSSR, 1934; Journal für die reine und angewandte Mathematik, 1935); not independently checked",
+  "scope": "Fixed proof notes, “Exact scoped endpoint”; the irrational case adds Gelfond–Schneider to classical Gauss–Wantzel.",
+  "sources": [],
+  "scope_public": false
+ },
+ {
+  "n": 39,
+  "id": "GEOMETRIZATION-KLEINER-LOTT",
+  "title": "Perelman’s geometrization theorem for connected closed orientable 3-manifolds",
+  "kind": "Flagship",
+  "status": "refereed (Geometry & Topology, 2008)",
+  "scope": "Kleiner–Lott, *Notes on Perelman’s Papers*, Appendix I, p. 2854, full statement there; not only the thin-part proposition or a virtual Haken result.",
+  "sources": [
+   {
+    "label": "Kleiner–Lott, *Notes on Perelman’s Papers*, Appendix I, p. 2854",
+    "url": "https://math.berkeley.edu/~lott/gt-2008-12-059p.pdf"
+   }
+  ]
+ },
+ {
+  "n": 40,
+  "id": "GERARD-GRELLIER-COMPACT-HANKEL-INVERSE",
+  "title": "Inverse spectral parametrization of compact Hankel operators by singular values and their associated Blaschke products",
+  "kind": "Specialist",
+  "status": "refereed (Astérisque 389, 2017)",
+  "scope": "Gérard–Grellier, *Multiple Singular Values of Hankel Operators*, §1.4 Thm. 2, including the compact, not just finite-rank, setting.",
+  "sources": [
+   {
+    "label": "Gérard–Grellier, *Multiple Singular Values of Hankel Operators*, §1.4 Thm. 2",
+    "url": "https://www.imo.universite-paris-saclay.fr/~patrick.gerard/Hankel_multi_final.pdf"
+   }
+  ]
+ },
+ {
+  "n": 41,
+  "id": "GGRS-MON-XOR",
+  "title": "Monotone XOR-SAT requires exponential-size monotone circuits",
+  "kind": "Scoped",
+  "status": "refereed (ITCS 2019 proceedings, 2019)",
+  "scope": "Göös–Kamath–Robere–Sokolov, ITCS 2019 Thm. 1, §4.2 branch, not a monotone lower bound for parity as a standalone function.",
+  "sources": [
+   {
+    "label": "Göös–Kamath–Robere–Sokolov, ITCS 2019 Thm. 1, §4.2 branch",
+    "url": "https://doi.org/10.4230/LIPIcs.ITCS.2019.38"
+   }
+  ]
+ },
+ {
+  "n": 42,
+  "id": "GKS-RAMANUJAN-MOD25-6.1",
+  "title": "Ramanujan’s partition congruence p(25n+24) ≡ 0 (mod 25), by the 5-core/quotient proof",
+  "kind": "Specialist",
+  "status": "refereed (Inventiones Mathematicae, 1990)",
+  "scope": "Garvan–Kim–Stanton, §6 Eq. (6.1) and Thm. 6, the mod-25 result only.",
+  "sources": [
+   {
+    "label": "Garvan–Kim–Stanton, §6 Eq. (6.1) and Thm. 6",
+    "url": "https://qseries.org/fgarvan/papers/tcore.pdf"
+   }
+  ]
+ },
+ {
+  "n": 43,
+  "id": "GORDON-ABELIAN-PPC-LT2000000-R6",
+  "title": "Gordon: every abelian planar difference set of order 2 ≤ n < 2,000,000 has prime-power order",
+  "kind": "Scoped",
+  "status": "refereed (Electronic Journal of Combinatorics, 1994)",
+  "scope": "Gordon EJC 1 (1994) R6, abstract and §§1–3; fixed proof and finite replay.",
+  "sources": [
+   {
+    "label": "Gordon EJC 1 (1994) R6",
+    "url": "https://doi.org/10.37236/1186"
+   }
+  ]
+ },
+ {
+  "n": 44,
+  "id": "GPS-TRIANGULAR-EXCEPTIONAL-31-36",
+  "title": "Exceptional times of origin percolation in critical triangular-lattice dynamical percolation have Hausdorff dimension 31/36 almost surely",
+  "kind": "Scoped",
+  "status": "refereed (Acta Mathematica, 2010)",
+  "scope": "Garban–Pete–Schramm v4, Thm. 1.4(1), §9, not the square-lattice item or the horizontal-crossing spectral theorem.",
+  "sources": [
+   {
+    "label": "Garban–Pete–Schramm v4, Thm. 1.4(1), §9",
+    "url": "https://arxiv.org/html/0803.3750v4"
+   }
+  ]
+ },
+ {
+  "n": 45,
+  "id": "HAHN-KAPLANSKY-REAL-CLOSED-EMBEDDING",
+  "title": "A real closed ordered field embeds into a real-coefficient Hahn field with its natural value group, preserving the order and valuation",
+  "kind": "Scoped",
+  "status": "refereed (L'Enseignement Mathématique, 1993); not independently checked",
+  "scope": "Fixed notes, opening real-coefficient statement; Poonen, §§3–4 is the Hahn/maximal-immediate input, not the full selected statement.",
+  "sources": [
+   {
+    "label": "Poonen, §§3–4",
+    "url": "https://math.mit.edu/~poonen/papers/amsval.pdf"
+   }
+  ],
+  "scope_public": false
+ },
+ {
+  "n": 46,
+  "id": "HANSEN-LOCAL-ALIGNMENT-3.1",
+  "title": "Poisson approximation for counts of high ungapped local-alignment scores between independent Markov chains, with the corresponding maximum-score law",
+  "kind": "Specialist",
+  "status": "refereed (Annals of Applied Probability, 2006)",
+  "scope": "Hansen, Thm. 3.1, Eqs. (13)–(14), with the lattice correction as stated.",
+  "sources": [
+   {
+    "label": "Hansen, Thm. 3.1, Eqs. (13)–(14)",
+    "url": "https://nrhstat.org/publication/2006-local/2006-local.pdf"
+   }
+  ]
+ },
+ {
+  "n": 47,
+  "id": "HNR-SOKOLOWSKI-DYN-BICONN-THM1-TIME",
+  "title": "Fully dynamic biconnectivity: amortized O(log² n log² log n) updates and worst-case O(log n log² log n) queries",
+  "kind": "Scoped",
+  "status": "refereed (STOC 2025 proceedings, 2025)",
+  "scope": "Holm–Nadara–Rotenberg–Sokołowski v1, Thm. 1, operation/time assertion, including next cut vertex, excluding the separate space assertion.",
+  "sources": [
+   {
+    "label": "Holm–Nadara–Rotenberg–Sokołowski v1, Thm. 1, operation/time assertion",
+    "url": "https://arxiv.org/pdf/2503.21733v1"
+   }
+  ]
+ },
+ {
+  "n": 48,
+  "id": "HS99-INCREMENTAL-L1-KDTREE-FEASIBLE-POTENTIAL",
+  "title": "Incremental Manhattan nearest-neighbor browsing in a median k-d tree, with exact sorted output and a scan-radius guarantee",
+  "kind": "Reconstructed",
+  "status": "refereed (ACM Transactions on Database Systems, 1999); not independently checked",
+  "scope": "Fixed proof notes, “Statement”; Hjaltason–Samet §§4.1–4.2, Fig. 3 and §4.6 is the browsing algorithm input, not the reweighted k-d-tree result.",
+  "sources": [
+   {
+    "label": "Hjaltason–Samet §§4.1–4.2, Fig. 3 and §4.6",
+    "url": "http://www-db.disi.unibo.it/courses/SI-LS/papers/HS99.pdf"
+   }
+  ],
+  "scope_public": false
+ },
+ {
+  "n": 49,
+  "id": "HTZ-NO-DIOPHANTINE-QUINTUPLE-THM1",
+  "title": "No Diophantine quintuple of positive integers exists",
+  "kind": "Flagship",
+  "status": "refereed (Transactions of the American Mathematical Society, 2019)",
+  "scope": "He–Togbé–Ziegler v2, Thm. 1, proof §10; distinct entries, with each pairwise product plus one a square.",
+  "sources": [
+   {
+    "label": "He–Togbé–Ziegler v2, Thm. 1",
+    "url": "https://arxiv.org/html/1610.04020v2"
+   }
+  ]
+ },
+ {
+  "n": 50,
+  "id": "HUH-VIBRONIC-VACUUM-SVD",
+  "title": "Harmonic vibronic transition probabilities from a vibrational vacuum equal photon-number probabilities after a Gaussian optical circuit built using the scaled Duschinsky SVD",
+  "kind": "Scoped",
+  "status": "refereed (Nature Photonics, 2015)",
+  "scope": "Huh et al. v1, §§II.2–III, Eqs. (12)–(20), vacuum endpoint only, not a computational-hardness or finite-temperature result.",
+  "sources": [
+   {
+    "label": "Huh et al. v1, §§II.2–III, Eqs. (12)–(20)",
+    "url": "https://arxiv.org/html/1412.8427v1"
+   }
+  ]
+ },
+ {
+  "n": 51,
+  "id": "ILMZ-NO-INFINITE-GENERATIONS-LEV",
+  "title": "No finite integer set is more-sums-than-differences in every generation",
+  "kind": "Specialist",
+  "status": "refereed (Journal of Number Theory, 2012)",
+  "scope": "Iyer–Lazarev–Miller–Zhang v3, Cor. 1.8(3), with the fixed alternate proof via Lev; not Cor. 1.8(2).",
+  "sources": [
+   {
+    "label": "Iyer–Lazarev–Miller–Zhang v3, Cor. 1.8(3)",
+    "url": "https://arxiv.org/html/1108.4500v3"
+   }
+  ]
+ },
+ {
+  "n": 52,
+  "id": "ISING-PERIODIC-KW-DRT",
+  "title": "Critical temperature of the weighted doubly periodic planar Ising model from the torus Kac–Ward condition",
+  "kind": "Specialist",
+  "status": "refereed (Electronic Journal of Probability, 2013)",
+  "scope": "Cimasoni–Duminil-Copin, Thm. 1.1, with the fixed later FK sharpness substitution; same statement, different decay proof input.",
+  "sources": [
+   {
+    "label": "Cimasoni–Duminil-Copin, Thm. 1.1",
+    "url": "https://www.unige.ch/~cimasoni/temp.pdf"
+   }
+  ]
+ },
+ {
+  "n": 53,
+  "id": "KAVANAGH-POLARIZED-SILL-BARB-ADEQUACY-8.6.22",
+  "title": "Denotational and weak operational barbs agree for ordinary Polarized SILL configurations under the stated typing restrictions",
+  "kind": "Scoped",
+  "status": "thesis (PhD, Carnegie Mellon University, 2021); not independently checked",
+  "scope": "Kavanagh, CMU-CS-21-141, Prop. 8.6.22, assumptions 8.1.7, 8.1.8 and 8.6.6; not general PCF adequacy.",
+  "sources": [
+   {
+    "label": "Kavanagh, CMU-CS-21-141, Prop. 8.6.22",
+    "url": "https://csd.cmu.edu/sites/default/files/phd-thesis/CMU-CS-21-141.pdf"
+   }
+  ]
+ },
+ {
+  "n": 54,
+  "id": "KELLER-LIFSHITZ-SIMPLEX",
+  "title": "A star is the unique largest d-simplex-free uniform set family in the stated range (d≥2, n sufficiently large, d<k≤dn/(d+1))",
+  "kind": "Scoped",
+  "status": "refereed (Advances in Mathematics, 2021)",
+  "scope": "Keller–Lifshitz v5, Thm. 1.9, d≥2, proof §10; not all hypergraph Turán problems.",
+  "sources": [
+   {
+    "label": "Keller–Lifshitz v5, Thm. 1.9, d≥2",
+    "url": "https://arxiv.org/html/1707.02643v5"
+   }
+  ]
+ },
+ {
+  "n": 55,
+  "id": "KEPLER",
+  "title": "Kepler sphere-packing theorem: congruent spheres in three dimensions cannot exceed close-packing density π/√18",
+  "kind": "Flagship",
+  "status": "refereed (Forum of Mathematics, Pi, 2017)",
+  "scope": "Hales et al., Flyspeck v1, §3 ‘The statement’, `the_kepler_conjecture`; not the tame-graph enumeration subtheorem.",
+  "sources": [
+   {
+    "label": "Hales et al., Flyspeck v1, §3 ‘The statement’",
+    "url": "https://arxiv.org/pdf/1501.02155v1"
+   }
+  ]
+ },
+ {
+  "n": 56,
+  "id": "KIM-LEE-BVM",
+  "title": "Bernstein–von Mises limit for the right-censored cumulative hazard and survival curves under suitable neutral-to-the-right priors",
+  "kind": "Specialist",
+  "status": "refereed (Annals of Statistics, 2004)",
+  "scope": "Kim–Lee, Thms. 1–2 and Cor. 1, centered at the classical estimators; no claim for arbitrary priors.",
+  "sources": [
+   {
+    "label": "Kim–Lee, Thms. 1–2 and Cor. 1",
+    "url": "https://arxiv.org/pdf/math/0410083v1"
+   }
+  ]
+ },
+ {
+  "n": 57,
+  "id": "KM-3412-AVOIDING-INVOLUTIONS-TERNARY-LIFT",
+  "title": "Explicit ternary-power generating-function congruences for the number of 3412-avoiding involutions",
+  "kind": "Reconstructed",
+  "status": "preprint (arXiv 1308.2856v1, 2013-08-13); not independently checked",
+  "scope": "Fixed proof notes, “Exact statement”; Krattenthaler–Müller, Thm. 19 and Cor. 21 are the Motzkin antecedents, not the all-3-powers formula as stated here.",
+  "sources": [
+   {
+    "label": "Krattenthaler–Müller, Thm. 19 and Cor. 21",
+    "url": "https://arxiv.org/pdf/1308.2856v1"
+   }
+  ],
+  "scope_public": false
+ },
+ {
+  "n": 58,
+  "id": "KPT-RADO-GRAPH-MINIMAL-FLOW",
+  "title": "The universal minimal flow of the Rado graph’s automorphism group is the space of linear orders on its vertices",
+  "kind": "Scoped",
+  "status": "refereed (Geometric and Functional Analysis, 2005)",
+  "scope": "Kechris–Pestov–Todorčević v4, Thm. 8.1(i), random-graph case; no claim for every Fraïssé structure.",
+  "sources": [
+   {
+    "label": "Kechris–Pestov–Todorčević v4, Thm. 8.1(i), random-graph case",
+    "url": "https://arxiv.org/html/math/0305241v4"
+   }
+  ]
+ },
+ {
+  "n": 59,
+  "id": "LARSEN-RITZERT-OPTIMAL-BOOSTING-THM1",
+  "title": "Optimal sample complexity for boosting in the realizable weak-learning model",
+  "kind": "Specialist",
+  "status": "refereed (NeurIPS 2022 proceedings, 2022)",
+  "scope": "Larsen–Ritzert v4, Thm. 1, proof §3; not a universal agnostic-learning guarantee.",
+  "sources": [
+   {
+    "label": "Larsen–Ritzert v4, Thm. 1",
+    "url": "https://arxiv.org/html/2206.01563v4"
+   }
+  ]
+ },
+ {
+  "n": 60,
+  "id": "LE-MONOCHROMATIC-PRIME-PROGRESSION-COR6-PRINCIPAL-MOBIUS",
+  "title": "Any finite coloring of the primes has monochromatic prime arithmetic progressions with d+1 prime of the same color",
+  "kind": "Specialist",
+  "status": "refereed (Comptes Rendus Mathématique, 2012)",
+  "scope": "Lê, Cor. 6, p. 440, with the fixed principal Möbius calculation; not a bound on d or a dense-clusters theorem.",
+  "sources": [
+   {
+    "label": "Lê, Cor. 6, p. 440",
+    "url": "https://www.numdam.org/item/10.1016/j.crma.2012.04.011.pdf"
+   }
+  ]
+ },
+ {
+  "n": 61,
+  "id": "LYONS1998-ULT-GEOMETRIC",
+  "title": "Lyons’s universal limit theorem for geometric rough paths: well-posed rough differential equations with continuous solution dependence",
+  "kind": "Flagship",
+  "status": "refereed (Revista Matemática Iberoamericana, 1998)",
+  "scope": "Lyons (1998), §4.1 Thm. 4.1.1, p. 298, proof pp. 299–307; not the standalone signature extension theorem.",
+  "sources": [
+   {
+    "label": "Lyons (1998), §4.1 Thm. 4.1.1, p. 298",
+    "url": "https://ems.press/content/serial-article-files/37943"
+   }
+  ]
+ },
+ {
+  "n": 62,
+  "id": "MAINLAND-ISLAND-FV-EXACT-NEUTRALITY",
+  "title": "Exact conditional neutrality test for a frozen mainland–island Fleming–Viot equilibrium, conditioning on the observed number of types",
+  "kind": "Reconstructed",
+  "status": "refereed (Genetical Research, 1996); not independently checked",
+  "scope": "Fixed proof notes, opening endpoint and §§2–3; Slatkin’s mass-ordering rule is an input, not this multi-island fixed-parameter theorem.",
+  "sources": [
+   {
+    "label": "Slatkin’s mass-ordering rule",
+    "url": "https://doi.org/10.1017/S0016672300034236"
+   }
+  ],
+  "scope_public": false
+ },
+ {
+  "n": 63,
+  "id": "MAO-ZHANG-SUN-MODP4-1.2",
+  "title": "Sun’s mod-p⁴ supercongruence for the weighted central-binomial cube sum",
+  "kind": "Specialist",
+  "status": "refereed (The Ramanujan Journal, 2019)",
+  "scope": "Mao–Zhang v5, Thm. 1.2 = Eq. (1.3), proof §3; not Apéry’s irrationality theorem.",
+  "sources": [
+   {
+    "label": "Mao–Zhang v5, Thm. 1.2 = Eq. (1.3)",
+    "url": "https://arxiv.org/pdf/1511.05553v5"
+   }
+  ]
+ },
+ {
+  "n": 64,
+  "id": "MFP-STP-RIDESHARING-THM2",
+  "title": "Spatio-temporal rideshare pricing: subgame-perfect incentives and welfare-optimal equilibrium continuation in the stated complete-information model",
+  "kind": "Specialist",
+  "status": "refereed (Operations Research, 2022)",
+  "scope": "Ma–Fang–Parkes v5, §4.2 Thm. 2, p. 21, proof Appendix B.6; includes the theorem’s budget, core, envy and participation guarantees with their stated scopes.",
+  "sources": [
+   {
+    "label": "Ma–Fang–Parkes v5, §4.2 Thm. 2, p. 21",
+    "url": "https://arxiv.org/pdf/1801.04015v5"
+   }
+  ]
+ },
+ {
+  "n": 65,
+  "id": "MILLER-DIM-HALF",
+  "title": "A sequence of effective Hausdorff dimension 1/2 that computes no sequence of higher effective dimension",
+  "kind": "Specialist",
+  "status": "refereed (Advances in Mathematics, 2011)",
+  "scope": "Miller, §4 Thm. 4.1; computability here is Turing reducibility.",
+  "sources": [
+   {
+    "label": "Miller, §4 Thm. 4.1",
+    "url": "https://people.math.wisc.edu/~jsmiller8/Papers/dimension.pdf"
+   }
+  ]
+ },
+ {
+  "n": 66,
+  "id": "MIP-RE",
+  "title": "MIP*=RE: entangled multiprover interactive proofs characterize the recursively enumerable languages",
+  "kind": "Flagship",
+  "status": "refereed (accepted by Annals of Mathematics, per arXiv 2001.04383v4, 2026-10-16)",
+  "scope": "Ji–Natarajan–Vidick–Wright–Yuen v4, Cor. 12.9, the general-class equality; not just the fixed two-prover one-round comparator formulation.",
+  "sources": [
+   {
+    "label": "Ji–Natarajan–Vidick–Wright–Yuen v4, Cor. 12.9",
+    "url": "https://arxiv.org/html/2001.04383v4"
+   }
+  ]
+ },
+ {
+  "n": 67,
+  "id": "MSQ-HOCAP",
+  "title": "HOCAP verification of Michael–Scott queue enqueue and dequeue specifications",
+  "kind": "Specialist",
+  "status": "thesis (Master's in Computer Science, Aarhus University, 2024); not independently checked",
+  "scope": "June 2024 thesis, §§7.2–7.4 and §8.2; pinned specification proof file, primary `enqueue_spec` and `dequeue_spec` contracts; not a claim about arbitrary queues.",
+  "sources": [
+   {
+    "label": "June 2024 thesis, §§7.2–7.4 and §8.2; pinned specification proof file",
+    "url": "https://github.com/MatteP1/thesis/blob/57738517fea987c5c5ebe361e0888ef8128bcdb9/theories/lockFreeMSQ_hocap_spec.v"
+   }
+  ]
+ },
+ {
+  "n": 68,
+  "id": "MSS-KADISON-SINGER-PURE-STATES",
+  "title": "Kadison–Singer: every pure state of the diagonal algebra in B(ℓ²) has a unique state extension to B(ℓ²)",
+  "kind": "Flagship",
+  "status": "refereed (Annals of Mathematics, 2015)",
+  "scope": "Fixed notes, “Exact Kadison–Singer endpoint”, from Marcus–Spielman–Srivastava Cor. 1.5 by the one-way paving-to-state argument. Cor. 1.5 itself is a partition statement.",
+  "sources": [
+   {
+    "label": "Marcus–Spielman–Srivastava Cor. 1.5",
+    "url": "https://arxiv.org/pdf/1306.3969v4"
+   }
+  ],
+  "scope_public": false
+ },
+ {
+  "n": 69,
+  "id": "NAKANISHI-CLUSTER-DILOG-COMPLEMENT-6.14",
+  "title": "Nakanishi’s complementary Rogers dilogarithm identity for positive cluster Y-variables",
+  "kind": "Scoped",
+  "status": "refereed (Representations of Algebras and Related Topics, EMS Series of Congress Reports, 2011)",
+  "scope": "Nakanishi v5, §6.2 Thm. 6.4, Eq. (6.14), via the reflection of Eq. (6.13); complementary identity only.",
+  "sources": [
+   {
+    "label": "Nakanishi v5, §6.2 Thm. 6.4, Eq. (6.14)",
+    "url": "https://arxiv.org/html/1006.0632v5"
+   }
+  ]
+ },
+ {
+  "n": 70,
+  "id": "NIP-WANG-TALLA-NOBIBON-LEUS-FLOWSHOP2-PATH-THM2",
+  "title": "NP-completeness of the two-machine flow-shop path makespan decision problem",
+  "kind": "Scoped",
+  "status": "refereed (Journal of Combinatorial Optimization, 2015)",
+  "scope": "Nip–Wang–Talla Nobibon–Leus, §3 Thm. 2, first assertion and decision-membership argument, Fig. 2. Strong NP-hardness is the different m≥3 assertion.",
+  "sources": [
+   {
+    "label": "Nip–Wang–Talla Nobibon–Leus, §3 Thm. 2, first assertion and decision-membership argument",
+    "url": "https://arxiv.org/pdf/1309.0081v1"
+   }
+  ]
+ },
+ {
+  "n": 71,
+  "id": "PAPADIMITRIOU-SERIALIZABILITY-THM1",
+  "title": "NP-completeness of deciding semantic serializability of concurrent transaction histories",
+  "kind": "Specialist",
+  "status": "refereed (Journal of the ACM, 1979)",
+  "scope": "Papadimitriou, JACM 26 (1979), §3 Thm. 1, pp. 636–639; the strict database-hardness witness, not conflict serializability or Tulip’s serial-history proof.",
+  "sources": [
+   {
+    "label": "Papadimitriou, JACM 26 (1979), §3 Thm. 1, pp. 636–639",
+    "url": "https://www.cs.purdue.edu/homes/bb/cs542-23Fall/readings/cc/SCDU-Papa-79.pdf"
+   }
+  ]
+ },
+ {
+  "n": 72,
+  "id": "PARISI",
+  "title": "Parisi variational formula for the limiting free energy of mixed p-spin models in Panchenko’s stated setting",
+  "kind": "Flagship",
+  "status": "refereed (The Annals of Probability, 2014)",
+  "scope": "Panchenko v2, Thm. 1, proof §2; not a claim about every spin glass model.",
+  "sources": [
+   {
+    "label": "Panchenko v2, Thm. 1",
+    "url": "https://arxiv.org/pdf/1112.4409v2"
+   }
+  ]
+ },
+ {
+  "n": 73,
+  "id": "POLLACK-PERFECT",
+  "title": "For each base, its perfect repdigits form a finite, effectively computable set",
+  "kind": "Specialist",
+  "status": "refereed (Integers, 2011)",
+  "scope": "Pollack, Thm. 1, proof p. 8; not a classification of all perfect numbers.",
+  "sources": [
+   {
+    "label": "Pollack, Thm. 1",
+    "url": "https://math.colgate.edu/~integers/a15int2009/a15int2009.pdf"
+   }
+  ]
+ },
+ {
+  "n": 74,
+  "id": "RAYMOND-FLUID-BEAM-FEEDBACK-THM10.3",
+  "title": "Local exponential feedback stabilization at any prescribed decay rate for the coupled 2-D fluid–beam model",
+  "kind": "Specialist",
+  "status": "refereed (SIAM Journal on Control and Optimization, 2010)",
+  "scope": "Raymond, Thm. 10.3, p. 5436, proof §12; compatible small initial data, not global stability.",
+  "sources": [
+   {
+    "label": "Raymond, Thm. 10.3, p. 5436",
+    "url": "https://perso.math.univ-toulouse.fr/raymond/files/2013/12/Raymond-SICON10.pdf"
+   }
+  ]
+ },
+ {
+  "n": 75,
+  "id": "RG-4POLYTOPE-REALIZABILITY-9.1.2-I",
+  "title": "Realizability of 4-polytope combinatorial types is polynomial-time equivalent to the existential theory of the reals",
+  "kind": "Scoped",
+  "status": "refereed (Springer Lecture Notes in Mathematics 1643, 1996)",
+  "scope": "Richter-Gebert, Thm. 9.1.2(i), pp. 77–78, the decision assertion, not the whole realization-space universality theorem.",
+  "sources": [
+   {
+    "label": "Richter-Gebert, Thm. 9.1.2(i), pp. 77–78",
+    "url": "https://science-to-touch.com/Articles/jrg/19_RealizationSpaces.pdf"
+   }
+  ]
+ },
+ {
+  "n": 76,
+  "id": "RH",
+  "title": "Riemann hypothesis in Alpöge’s pinned archive: the zeta endpoint follows from Dirichlet L-function nonvanishing for Re(s)>1/2",
+  "kind": "Flagship",
+  "status": "certified (Lean FRO and Mathlib Initiative, joint statement of 2026-11-21, for Alpöge’s Lean library at leanprover-community/riemann-hypothesis@40e56bab026552e089d7afcfeff08d2defb9c005, archive SHA-256 9631b4f020199e580ba86178cb56c6e9b09f690c2369a80dc4334aa93f49c7fc)",
+  "scope": "Alpöge, 20 Nov 2026 announcement and original archive, `Main.lean` → `riemannHypothesis`; verification notes, “Statements”. Archive SHA-256 `9631b4f020199e580ba86178cb56c6e9b09f690c2369a80dc4334aa93f49c7fc`. No general automorphic GRH claim.",
+  "sources": [
+   {
+    "label": "Alpöge, 20 Nov 2026 announcement and original archive",
+    "url": "https://alpo.ge/remark.pdf"
+   },
+   {
+    "label": "verification notes, “Statements”",
+    "url": "https://github.com/leanprover-community/riemann-hypothesis/blob/a771b25435b26f5c58b9954d3a84a3eef0985a6e/verification/NOTES.md#statements"
+   }
+  ],
+  "references": [
+   {
+    "label": "Lean FRO and Mathlib Initiative, Lean verification of the Riemann Hypothesis, joint statement, 21 Nov 2026 (byline as revised on 23 Nov 2026)",
+    "url": "https://github.com/leanprover-community/blog/blob/d01066fd27759b7abae93e1b137090f3b5996a0f/posts/riemann_hypothesis.md"
+   }
+  ],
+  "note": "Alpöge’s announcement (untitled and undated; PDF created 20 November 2026) is unrefereed. In a joint statement of 21 November 2026, the Lean FRO and the Mathlib Initiative write: \"We hereby certify that both the statement and the proof of the Riemann Hypothesis are correct.\" They write that \"the theorem proved in Alpöge’s library is exactly Mathlib’s statement of the Riemann Hypothesis.\" These checks are reported by those sources and were not run here."
+ },
+ {
+  "n": 77,
+  "id": "SHOR",
+  "title": "Shor’s polynomial-time quantum integer factoring algorithm in the noiseless circuit model",
+  "kind": "Flagship",
+  "status": "refereed (SIAM Journal on Computing, 1997)",
+  "scope": "Shor v2, §5 “Factoring”, using the quantum Fourier transform from §4; not the excluded fault-tolerant construction or the discrete-log endpoint.",
+  "sources": [
+   {
+    "label": "Shor v2, §5 “Factoring”",
+    "url": "https://arxiv.org/pdf/quant-ph/9508027v2"
+   }
+  ]
+ },
+ {
+  "n": 78,
+  "id": "SHUFFLE",
+  "title": "Carlsson–Mellit’s compositional shuffle theorem for diagonal harmonics, implying the ordinary shuffle conjecture",
+  "kind": "Flagship",
+  "status": "refereed (Journal of the American Mathematical Society, 2018)",
+  "scope": "Carlsson–Mellit v3, Thm. 7.5, using the involution of Thm. 7.4; ∇eₙ is the ordinary shuffle consequence.",
+  "sources": [
+   {
+    "label": "Carlsson–Mellit v3, Thm. 7.5",
+    "url": "https://arxiv.org/html/1508.06239v3"
+   }
+  ]
+ },
+ {
+  "n": 79,
+  "id": "SHULMAN-STRICT-UNIVALENT-UNIVERSES-11.2",
+  "title": "Grothendieck ∞-toposes admit suitable presentations with strict univalent universes for inaccessible cardinals above a threshold",
+  "kind": "Specialist",
+  "status": "preprint (arXiv 1904.07004v2, 2019-04-26); not independently checked",
+  "scope": "Shulman v2, Thm. 11.2, via Thm. 11.1; the strict universe result, not a claim about all model structures.",
+  "sources": [
+   {
+    "label": "Shulman v2, Thm. 11.2",
+    "url": "https://arxiv.org/pdf/1904.07004v2"
+   }
+  ]
+ },
+ {
+  "n": 80,
+  "id": "SIKSEK-JACOBI-SEVEN-CUBES",
+  "title": "Jacobi’s seven-cubes theorem: exactly 17 positive integers are not sums of at most seven positive cubes",
+  "kind": "Specialist",
+  "status": "refereed (Algebra & Number Theory, 2016)",
+  "scope": "Siksek, Thm. 1, p. 2095; the largest of the 17 exceptions is 454.",
+  "sources": [
+   {
+    "label": "Siksek, Thm. 1, p. 2095",
+    "url": "https://msp.org/ant/2016/10-10/ant-v10-n10-p03-p.pdf"
+   }
+  ]
+ },
+ {
+  "n": 81,
+  "id": "SS-CRIT18",
+  "title": "The critical exponent of a k-automatic sequence is computable from its DFAO and is rational or +∞",
+  "kind": "Specialist",
+  "status": "refereed (International Journal of Foundations of Computer Science, 2012)",
+  "scope": "Schaeffer–Shallit v3, §5 Thm. 18, using §3 for the supremum; fixed digit normalization.",
+  "sources": [
+   {
+    "label": "Schaeffer–Shallit v3, §5 Thm. 18",
+    "url": "https://arxiv.org/pdf/1104.2303v3"
+   }
+  ]
+ },
+ {
+  "n": 82,
+  "id": "STEEL-VAN-WESEP-NS-SATURATION-3.1.3",
+  "title": "Relative consistency of an ω₂-saturated nonstationary ideal on ω₁ together with choice and determinacy in L(ℝ)",
+  "kind": "Specialist",
+  "status": "refereed (Transactions of the American Mathematical Society, 1982)",
+  "scope": "Steel–Van Wesep, Thm. 3.1.3, p. 82, from consistency of ZF + AD + DC + ACℝ; not a CH claim.",
+  "sources": [
+   {
+    "label": "Steel–Van Wesep, Thm. 3.1.3, p. 82",
+    "url": "https://doi.org/10.1090/S0002-9947-1982-0656481-5"
+   }
+  ]
+ },
+ {
+  "n": 83,
+  "id": "SUMFREE",
+  "title": "The number of maximal sum-free subsets of {1,…,n} is 2^((1/4+o(1))n)",
+  "kind": "Specialist",
+  "status": "refereed (Proceedings of the American Mathematical Society, 2015)",
+  "scope": "Balogh–Liu–Sharifzadeh–Treglown, Thm. 1.1, proof §3; maximal, not maximum or the count of all sum-free sets.",
+  "sources": [
+   {
+    "label": "Balogh–Liu–Sharifzadeh–Treglown, Thm. 1.1",
+    "url": "https://web.mat.bham.ac.uk/A.Treglown/sumfreeFINAL.pdf"
+   }
+  ]
+ },
+ {
+  "n": 84,
+  "id": "SURFACE-FIXED-SUBGROUP-COMPRESSION",
+  "title": "The common fixed subgroup of any family of endomorphisms of a surface group is compressed",
+  "kind": "Specialist",
+  "status": "refereed (International Journal of Algebra and Computation, 2015)",
+  "scope": "Wu–Zhang v1, Cor. 3.7, from Thm. 3.6; compression bounds rank in intermediate subgroups, not inertia.",
+  "sources": [
+   {
+    "label": "Wu–Zhang v1, Cor. 3.7",
+    "url": "https://arxiv.org/html/1501.06723v1"
+   }
+  ]
+ },
+ {
+  "n": 85,
+  "id": "TAO-ALMOST-BOUNDED-COLLATZ",
+  "title": "For logarithmically almost all starting integers, the minimum of the Collatz orbit is below any prescribed bound tending to infinity",
+  "kind": "Scoped",
+  "status": "refereed (Forum of Mathematics, Pi, 2022)",
+  "scope": "Tao v7, Thm. 1.3, via the Syracuse Thm. 1.6; not convergence to 1 or a natural-density statement.",
+  "sources": [
+   {
+    "label": "Tao v7, Thm. 1.3",
+    "url": "https://arxiv.org/html/1909.03562v7"
+   }
+  ]
+ },
+ {
+  "n": 86,
+  "id": "WILLIAMS-NEXP-ACC-THR-1.3",
+  "title": "NEXP has no quasipolynomial-size nonuniform ACC circuits composed with threshold gates",
+  "kind": "Specialist",
+  "status": "refereed (Theory of Computing, 2018)",
+  "scope": "Williams, *Theory of Computing* 14(17), Thm. 1.3, with §§2.1 and 2.3; not a lower bound for general TC⁰.",
+  "sources": [
+   {
+    "label": "Williams, *Theory of Computing* 14(17), Thm. 1.3",
+    "url": "https://theoryofcomputing.org/articles/v014a017/v014a017.pdf"
+   }
+  ]
+ },
+ {
+  "n": 87,
+  "id": "WITNESS-MONOMINO-ANTIMONOMINO-7.3",
+  "title": "Solvability of a single-panel Witness grid using only monomino and antimonomino clues is NP-complete",
+  "kind": "Scoped",
+  "status": "refereed (Theoretical Computer Science, 2020)",
+  "scope": "Abel et al., TCS Thm. 7.3 and Figs. 36–37, hardness even with every cell marked; not other clue types.",
+  "sources": [
+   {
+    "label": "Abel et al., TCS Thm. 7.3 and Figs. 36–37",
+    "url": "https://erikdemaine.org/papers/Witness_TCS/paper.pdf"
+   }
+  ]
+ },
+ {
+  "n": 88,
+  "id": "WU-ETAL-TDS-EUCLIDEAN-THM2",
+  "title": "Almost-sure particle consistency of the Euclidean Twisted Diffusion Sampler under the stated Gaussian proposal and boundedness assumptions",
+  "kind": "Scoped",
+  "status": "refereed (NeurIPS 2023 proceedings, 2023)",
+  "scope": "Wu–Trippe–Naesseth–Blei–Cunningham, Appendix A.5 Thm. 2, not a finite-particle exactness guarantee or a manifold theorem.",
+  "sources": [
+   {
+    "label": "Wu–Trippe–Naesseth–Blei–Cunningham, Appendix A.5 Thm. 2",
+    "url": "https://www.cs.columbia.edu/~blei/papers/WuTrippeNaessethBleiCunningham2023.pdf"
+   }
+  ]
+ },
+ {
+  "n": 89,
+  "id": "YFAST-MORIN",
+  "title": "Y-fast trie: O(m log(1+w)) expected total time on any fixed sequence of m operations on w-bit keys, after initialization",
+  "kind": "Scoped",
+  "status": "refereed (Athabasca University Press, OPEL series, 2013)",
+  "scope": "Morin §13.3, Theorem 13.3 running-time part; fixed proof and exact amortized scope.",
+  "sources": [
+   {
+    "label": "Morin §13.3, Theorem 13.3 running-time part",
+    "url": "https://opendatastructures.org/ods-java/13_3_YFastTrie_Doubly_Logar.html"
+   }
+  ]
+ }
+]

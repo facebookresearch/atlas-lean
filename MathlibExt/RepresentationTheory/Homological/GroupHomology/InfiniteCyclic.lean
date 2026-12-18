@@ -31,7 +31,6 @@ to a. No characteristic assumption on k is needed.
 noncomputable section
 
 set_option autoImplicit false
-set_option warningAsError true
 
 universe u
 
@@ -43,9 +42,9 @@ namespace groupHomology
 /-- Let k be a commutative ring, G a group and e:G≅*Multiplicative ℤ
 a chosen orientation of the infinite cyclic group. Coefficients are
 the trivial representation k_triv.
-This is the k-linear isomorphism H₁(G,k_triv)≅k whose
-generator convention sends the chosen positive generator with
-coefficient a to a. -/
+This is a k-linear isomorphism H₁(G,k_triv)≅k. The class supported at
+e⁻¹(Multiplicative.ofAdd(1)) with coefficient a maps to a
+(by `H1IsoOfMulEquivInt_generator`). -/
 noncomputable def H1IsoOfMulEquivInt
     (k G : Type u) [CommRing k] [Group G]
     (e : G ≃* Multiplicative ℤ) :

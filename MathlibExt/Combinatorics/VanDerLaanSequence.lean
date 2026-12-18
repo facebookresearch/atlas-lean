@@ -61,12 +61,8 @@ Its largest value is $k$ and the sum of its two smallest values is $k + k$.
 Source: concept `jis_term_73e55616c68e02e09fa349b5`. -/
 public theorem isVanDerLaanWindow_const_iff {k : ℕ} :
     IsVanDerLaanWindow k k k k ↔ k = 0 := by
-  have hmax : max (max k k) (max k k) = k := by omega
-  have hmin : min (min (k + k) (k + k)) (min (min (k + k) (k + k)) (min (k + k) (k + k)))
-      = k + k := by omega
-  unfold IsVanDerLaanWindow
-  rw [hmax, hmin]
-  constructor <;> intro h <;> omega
+  rw [isVanDerLaanWindow_ordered_iff le_rfl le_rfl le_rfl]
+  omega
 
 /-- **Constant Van der Laan sequences.** For a natural number $k$, the constant sequence
 $s \colon \mathbb{N} \to \mathbb{N}$ with $s(n) = k$ for all $n$ is a Van der Laan sequence if and
@@ -83,10 +79,7 @@ public theorem isVanDerLaan_const_iff {k : ℕ} :
     have h0 : IsVanDerLaanWindow k k k k := h 0
     exact isVanDerLaanWindow_const_iff.mp h0
   · intro hk n
-    subst hk
-    change IsVanDerLaanWindow 0 0 0 0
-    unfold IsVanDerLaanWindow
-    decide
+    exact isVanDerLaanWindow_const_iff.mpr hk
 
 end
 

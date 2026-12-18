@@ -240,6 +240,93 @@ private theorem lt_of_mul_left (a b : ℕ) (hbPos : 0 < b) (ha1 : 1 < a) (N : �
   rw [← hab, mul_comm a b]
   exact lt_mul_of_one_lt_right hbPos ha1
 
+/-- Let $f$ be a real-valued arithmetic function with $0 < f(1)$ and $f(1) = 1$, and let $n$ be a
+natural number. If $L(f)(x) = 0$ for every member $x$ of `n.divisors` (the positive divisors of $n$,
+empty when $n = 0$) that is not a prime power, then
+$\sum_{d \mid n,\ d \text{ prime power}} L(f)(d) \, f(n/d) = f(n) \log n$. -/
+private theorem sum_filter_isPrimePow_eq (f : ArithmeticFunction ℝ) (hf : 0 < f 1)
+    (h1 : f 1 = 1) (n : ℕ)
+    (hv : ∀ x ∈ n.divisors, ¬ IsPrimePow x → rearickLog f hf x = 0) :
+    ∑ d ∈ n.divisors.filter IsPrimePow, rearickLog f hf d * f (n / d) =
+      f n * Real.log (n : ℝ) := by
+  have hsub_eq : ∑ d ∈ n.divisors.filter IsPrimePow, rearickLog f hf d * f (n / d) =
+      ∑ d ∈ n.divisors, rearickLog f hf d * f (n / d) :=
+    Finset.sum_filter_of_ne (fun x hx hne => by
+      by_contra hx_pp
+      exact hne (by rw [hv x hx hx_pp, zero_mul]))
+  rw [hsub_eq]
+  exact (rearickLog_sum_eq f hf h1 n).symm
+
+/-- Let $f$ be a real-valued arithmetic function with $0 < f(1)$ and $f(1) = 1$, and let
+$N = ab$ with $a, b > 1$ coprime. Suppose that $L(f)(x) = 0$ for every $x < N$ that is not a
+prime power, and that $f(xy) = f(x) f(y)$ for all coprime $x, y$ with $xy < N$. Then
+$\sum_{d \mid N,\ d \text{ prime power}} L(f)(d) \, f(N/d) = f(a) f(b) \log N$. -/
+private theorem sum_filter_isPrimePow_eq_of_coprime_mul (f : ArithmeticFunction ℝ)
+    (hf : 0 < f 1) (h1 : f 1 = 1) {a b N : ℕ} (ha1 : 1 < a) (hb1 : 1 < b)
+    (hcop : Nat.Coprime a b) (hab : a * b = N)
+    (hv : ∀ x < N, ¬ IsPrimePow x → rearickLog f hf x = 0)
+    (hmul : ∀ x y, x * y < N → Nat.Coprime x y → f (x * y) = f x * f y) :
+    ∑ d ∈ N.divisors.filter IsPrimePow, rearickLog f hf d * f (N / d) =
+      f a * f b * Real.log (N : ℝ) := by
+  have haPos : 0 < a := lt_trans Nat.zero_lt_one ha1
+  have hbPos : 0 < b := lt_trans Nat.zero_lt_one hb1
+  have haN : a < N := lt_of_mul_right a b haPos hb1 N hab
+  have hbN : b < N := lt_of_mul_left a b hbPos ha1 N hab
+  have hNpos : 0 < N := lt_trans haPos haN
+  have hunion : N.divisors.filter IsPrimePow =
+      (a.divisors.filter IsPrimePow) ∪ (b.divisors.filter IsPrimePow) := by
+    rw [← hab, Nat.mul_divisors_filter_prime_pow hcop, Finset.filter_union]
+  have hdisj := Nat.disjoint_divisors_filter_isPrimePow hcop
+  have hA_eq := sum_filter_isPrimePow_eq f hf h1 a (fun x hx hx_pp =>
+    hv x (lt_of_le_of_lt (Nat.le_of_dvd haPos (Nat.dvd_of_mem_divisors hx)) haN) hx_pp)
+  have hB_eq := sum_filter_isPrimePow_eq f hf h1 b (fun x hx hx_pp =>
+    hv x (lt_of_le_of_lt (Nat.le_of_dvd hbPos (Nat.dvd_of_mem_divisors hx)) hbN) hx_pp)
+  have hA_rw : ∑ d ∈ a.divisors.filter IsPrimePow, rearickLog f hf d * f (N / d) =
+      (f a * Real.log (a : ℝ)) * f b := by
+    have hstep : ∀ d ∈ a.divisors.filter IsPrimePow,
+        rearickLog f hf d * f (N / d) = (rearickLog f hf d * f (a / d)) * f b := by
+      intro d hd
+      have hd_mem : d ∈ a.divisors := Finset.mem_of_mem_filter d hd
+      have hda : d ∣ a := (Nat.mem_divisors.mp hd_mem).1
+      have hd1 : 1 < d := (Finset.mem_filter.mp hd).2.one_lt
+      have hNd : N / d = (a / d) * b := by
+        rw [← hab]
+        exact Nat.mul_div_right_comm hda b
+      have hNd_lt : (a / d) * b < N := hNd ▸ Nat.div_lt_self hNpos hd1
+      have hdiv : (a / d) ∣ a := Nat.div_dvd_of_dvd hda
+      have hcopd : Nat.Coprime (a / d) b :=
+        Nat.Coprime.coprime_dvd_left hdiv hcop
+      have hmultd : f ((a / d) * b) = f (a / d) * f b := hmul (a / d) b hNd_lt hcopd
+      rw [hNd, hmultd]
+      ring
+    rw [Finset.sum_congr rfl hstep, ← Finset.sum_mul, hA_eq]
+  have hB_rw : ∑ d ∈ b.divisors.filter IsPrimePow, rearickLog f hf d * f (N / d) =
+      f a * (f b * Real.log (b : ℝ)) := by
+    have hstep : ∀ d ∈ b.divisors.filter IsPrimePow,
+        rearickLog f hf d * f (N / d) = f a * (rearickLog f hf d * f (b / d)) := by
+      intro d hd
+      have hd_mem : d ∈ b.divisors := Finset.mem_of_mem_filter d hd
+      have hdb : d ∣ b := (Nat.mem_divisors.mp hd_mem).1
+      have hd1 : 1 < d := (Finset.mem_filter.mp hd).2.one_lt
+      have hNd : N / d = a * (b / d) := by
+        rw [← hab]
+        exact Nat.mul_div_assoc a hdb
+      have hNd_lt : a * (b / d) < N := hNd ▸ Nat.div_lt_self hNpos hd1
+      have hdiv : (b / d) ∣ b := Nat.div_dvd_of_dvd hdb
+      have hcopd : Nat.Coprime a (b / d) :=
+        (Nat.Coprime.coprime_dvd_left hdiv hcop.symm).symm
+      have hmultd : f (a * (b / d)) = f a * f (b / d) := hmul a (b / d) hNd_lt hcopd
+      rw [hNd, hmultd]
+      ring
+    rw [Finset.sum_congr rfl hstep, ← Finset.mul_sum, hB_eq]
+  have haNe : (a : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt haPos)
+  have hbNe : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (ne_of_gt hbPos)
+  have hcast : (N : ℝ) = (a : ℝ) * (b : ℝ) := by rw [← hab, Nat.cast_mul]
+  have hlogN : Real.log (N : ℝ) = Real.log (a : ℝ) + Real.log (b : ℝ) := by
+    rw [hcast, Real.log_mul haNe hbNe]
+  rw [hunion, Finset.sum_union hdisj, hA_rw, hB_rw, hlogN]
+  ring
+
 private theorem forward_vanish (f : ArithmeticFunction ℝ) (hf : 0 < f 1)
     (hmult : f.IsMultiplicative) (N : ℕ) (hN : ¬ IsPrimePow N) :
     rearickLog f hf N = 0 := by
@@ -257,12 +344,6 @@ private theorem forward_vanish (f : ArithmeticFunction ℝ) (hf : 0 < f 1)
     · have hNpos : 0 < N := Nat.pos_of_ne_zero hN0
       have hN1lt : 1 < N := by omega
       obtain ⟨a, b, ha1, hb1, hcop, hab⟩ := exists_coprime_mul N hN1lt hNpp
-      have haPos : 0 < a := lt_trans Nat.zero_lt_one ha1
-      have hbPos : 0 < b := lt_trans Nat.zero_lt_one hb1
-      have ha0 : a ≠ 0 := ne_of_gt haPos
-      have hb0 : b ≠ 0 := ne_of_gt hbPos
-      have haN : a < N := lt_of_mul_right a b haPos hb1 N hab
-      have hbN : b < N := lt_of_mul_left a b hbPos ha1 N hab
       have hE := rearickLog_sum_eq f hf h1 N
       have hNmem : N ∈ N.divisors := Nat.mem_divisors_self N hN0
       have hNN : N / N = 1 := Nat.div_self hNpos
@@ -298,97 +379,9 @@ private theorem forward_vanish (f : ArithmeticFunction ℝ) (hf : 0 < f 1)
         have hfilter_eq : ∑ d ∈ N.divisors.filter IsPrimePow, rearickLog f hf d * f (N / d) =
             ∑ d ∈ N.divisors.erase N, rearickLog f hf d * f (N / d) :=
           Finset.sum_subset hsub1 hvan1
-        have hunion : N.divisors.filter IsPrimePow =
-            (a.divisors.filter IsPrimePow) ∪ (b.divisors.filter IsPrimePow) := by
-          have h := pp_divisors_union a b ha0 hb0 hcop
-          rw [hab] at h
-          exact h
-        have hdisj := Nat.disjoint_divisors_filter_isPrimePow hcop
-        have hEa := rearickLog_sum_eq f hf h1 a
-        have hEb := rearickLog_sum_eq f hf h1 b
         have hfab : f N = f a * f b := hab ▸ hmult.2 hcop
-        have haNe : (a : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr ha0
-        have hbNe : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hb0
-        have hcast : (N : ℝ) = (a : ℝ) * (b : ℝ) := by rw [← hab, Nat.cast_mul]
-        have hlogN : Real.log (N : ℝ) = Real.log (a : ℝ) + Real.log (b : ℝ) := by
-          rw [hcast, Real.log_mul haNe hbNe]
-        have hA_eq : ∑ d ∈ a.divisors.filter IsPrimePow, rearickLog f hf d * f (a / d) =
-            f a * Real.log (a : ℝ) := by
-          have hsubA : a.divisors.filter IsPrimePow ⊆ a.divisors := Finset.filter_subset _ _
-          have hvanA : ∀ x ∈ a.divisors, x ∉ a.divisors.filter IsPrimePow →
-              rearickLog f hf x * f (a / x) = 0 := by
-            intro x hx hx_not
-            have hx_pp : ¬ IsPrimePow x := by
-              intro hpp
-              exact hx_not (Finset.mem_filter.mpr ⟨hx, hpp⟩)
-            have hx_dvd : x ∣ a := (Nat.mem_divisors.mp hx).1
-            have hx_le : x ≤ a := Nat.le_of_dvd haPos hx_dvd
-            have hx_lt : x < N := lt_of_le_of_lt hx_le haN
-            have hLx : rearickLog f hf x = 0 := ih x hx_lt hx_pp
-            rw [hLx, zero_mul]
-          have hsub_eq : ∑ d ∈ a.divisors.filter IsPrimePow, rearickLog f hf d * f (a / d) =
-              ∑ d ∈ a.divisors, rearickLog f hf d * f (a / d) :=
-            Finset.sum_subset hsubA hvanA
-          rw [hsub_eq]
-          exact hEa.symm
-        have hB_eq : ∑ d ∈ b.divisors.filter IsPrimePow, rearickLog f hf d * f (b / d) =
-            f b * Real.log (b : ℝ) := by
-          have hsubB : b.divisors.filter IsPrimePow ⊆ b.divisors := Finset.filter_subset _ _
-          have hvanB : ∀ x ∈ b.divisors, x ∉ b.divisors.filter IsPrimePow →
-              rearickLog f hf x * f (b / x) = 0 := by
-            intro x hx hx_not
-            have hx_pp : ¬ IsPrimePow x := by
-              intro hpp
-              exact hx_not (Finset.mem_filter.mpr ⟨hx, hpp⟩)
-            have hx_dvd : x ∣ b := (Nat.mem_divisors.mp hx).1
-            have hx_le : x ≤ b := Nat.le_of_dvd hbPos hx_dvd
-            have hx_lt : x < N := lt_of_le_of_lt hx_le hbN
-            have hLx : rearickLog f hf x = 0 := ih x hx_lt hx_pp
-            rw [hLx, zero_mul]
-          have hsub_eq : ∑ d ∈ b.divisors.filter IsPrimePow, rearickLog f hf d * f (b / d) =
-              ∑ d ∈ b.divisors, rearickLog f hf d * f (b / d) :=
-            Finset.sum_subset hsubB hvanB
-          rw [hsub_eq]
-          exact hEb.symm
-        have hA_rw : ∑ d ∈ a.divisors.filter IsPrimePow, rearickLog f hf d * f (N / d) =
-            (f a * Real.log (a : ℝ)) * f b := by
-          have hstep : ∀ d ∈ a.divisors.filter IsPrimePow,
-              rearickLog f hf d * f (N / d) = (rearickLog f hf d * f (a / d)) * f b := by
-            intro d hd
-            have hd_mem : d ∈ a.divisors := Finset.mem_of_mem_filter d hd
-            have hda : d ∣ a := (Nat.mem_divisors.mp hd_mem).1
-            have hNd : N / d = (a / d) * b := by
-              rw [← hab]
-              exact Nat.mul_div_right_comm hda b
-            have hdiv : (a / d) ∣ a := Nat.div_dvd_of_dvd hda
-            have hcopd : Nat.Coprime (a / d) b :=
-              Nat.Coprime.coprime_dvd_left hdiv hcop
-            have hmultd : f ((a / d) * b) = f (a / d) * f b := hmult.2 hcopd
-            rw [hNd, hmultd]
-            ring
-          rw [Finset.sum_congr rfl hstep, ← Finset.sum_mul, hA_eq]
-        have hB_rw : ∑ d ∈ b.divisors.filter IsPrimePow, rearickLog f hf d * f (N / d) =
-            f a * (f b * Real.log (b : ℝ)) := by
-          have hstep : ∀ d ∈ b.divisors.filter IsPrimePow,
-              rearickLog f hf d * f (N / d) = f a * (rearickLog f hf d * f (b / d)) := by
-            intro d hd
-            have hd_mem : d ∈ b.divisors := Finset.mem_of_mem_filter d hd
-            have hdb : d ∣ b := (Nat.mem_divisors.mp hd_mem).1
-            have hNd : N / d = a * (b / d) := by
-              rw [← hab]
-              exact Nat.mul_div_assoc a hdb
-            have hdiv : (b / d) ∣ b := Nat.div_dvd_of_dvd hdb
-            have hcopd : Nat.Coprime a (b / d) :=
-              (Nat.Coprime.coprime_dvd_left hdiv hcop.symm).symm
-            have hmultd : f (a * (b / d)) = f a * f (b / d) := hmult.2 hcopd
-            rw [hNd, hmultd]
-            ring
-          have hsum : ∑ d ∈ b.divisors.filter IsPrimePow, rearickLog f hf d * f (N / d) =
-              ∑ d ∈ b.divisors.filter IsPrimePow, f a * (rearickLog f hf d * f (b / d)) :=
-            Finset.sum_congr rfl hstep
-          rw [hsum, ← Finset.mul_sum, hB_eq]
-        rw [← hfilter_eq, hunion, Finset.sum_union hdisj, hA_rw, hB_rw, hfab, hlogN]
-        ring
+        rw [← hfilter_eq, sum_filter_isPrimePow_eq_of_coprime_mul f hf h1 ha1 hb1 hcop hab ih
+          (fun x y _ hxy => hmult.2 hxy), hfab]
       rw [hS] at hE
       linarith
 
@@ -421,140 +414,24 @@ private theorem reverse_mult_aux (f : ArithmeticFunction ℝ) (hf : 0 < f 1)
             intro hb0
             rw [hb0, mul_zero] at hab
             exact hN0 hab.symm
-          have haPos : 0 < a := Nat.pos_of_ne_zero ha0
-          have hbPos : 0 < b := Nat.pos_of_ne_zero hb0
           have ha1 : 1 < a := by omega
           have hb1 : 1 < b := by omega
-          have hNpos : 0 < N := Nat.pos_of_ne_zero hN0
           have hN1lt : 1 < N := hab ▸ one_lt_mul (le_of_lt ha1) hb1
           have hNpp : ¬ IsPrimePow N := hab ▸ not_pp_mul a b ha1 hb1 hcop
-          have hE := rearickLog_sum_eq f hf h1 N
-          have hEa := rearickLog_sum_eq f hf h1 a
-          have hEb := rearickLog_sum_eq f hf h1 b
-          have haNe : (a : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr ha0
-          have hbNe : (b : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hb0
           have hNNe : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN0
-          have hcast : (N : ℝ) = (a : ℝ) * (b : ℝ) := by rw [← hab, Nat.cast_mul]
-          have hlogN : Real.log (N : ℝ) = Real.log (a : ℝ) + Real.log (b : ℝ) := by
-            rw [hcast, Real.log_mul haNe hbNe]
           have hNcast1 : (1 : ℝ) < (N : ℝ) := by
             rw [← Nat.cast_one]
             exact Nat.cast_lt.mpr hN1lt
           have hlogPos : 0 < Real.log (N : ℝ) := Real.log_pos hNcast1
           have hlogNe : Real.log (N : ℝ) ≠ 0 := ne_of_gt hlogPos
-          have hAllFilter : ∑ d ∈ N.divisors.filter IsPrimePow, rearickLog f hf d * f (N / d) =
-              ∑ d ∈ N.divisors, rearickLog f hf d * f (N / d) :=
-            Finset.sum_subset (Finset.filter_subset _ _) (by
-              intro x hx hx_not
-              have hx_pp : ¬ IsPrimePow x := by
-                intro hpp
-                exact hx_not (Finset.mem_filter.mpr ⟨hx, hpp⟩)
-              have hLx : rearickLog f hf x = 0 := hL x hx_pp
-              rw [hLx, zero_mul])
-          have hunion : N.divisors.filter IsPrimePow =
-              (a.divisors.filter IsPrimePow) ∪ (b.divisors.filter IsPrimePow) := by
-            have h := pp_divisors_union a b ha0 hb0 hcop
-            rw [hab] at h
-            exact h
-          have hdisj := Nat.disjoint_divisors_filter_isPrimePow hcop
-          have hA_eq : ∑ d ∈ a.divisors.filter IsPrimePow, rearickLog f hf d * f (a / d) =
-              f a * Real.log (a : ℝ) := by
-            have hsubA : a.divisors.filter IsPrimePow ⊆ a.divisors := Finset.filter_subset _ _
-            have hvanA : ∀ x ∈ a.divisors, x ∉ a.divisors.filter IsPrimePow →
-                rearickLog f hf x * f (a / x) = 0 := by
-              intro x hx hx_not
-              have hx_pp : ¬ IsPrimePow x := by
-                intro hpp
-                exact hx_not (Finset.mem_filter.mpr ⟨hx, hpp⟩)
-              have hLx : rearickLog f hf x = 0 := hL x hx_pp
-              rw [hLx, zero_mul]
-            have hsub_eq : ∑ d ∈ a.divisors.filter IsPrimePow, rearickLog f hf d * f (a / d) =
-                ∑ d ∈ a.divisors, rearickLog f hf d * f (a / d) :=
-              Finset.sum_subset hsubA hvanA
-            rw [hsub_eq]
-            exact hEa.symm
-          have hB_eq : ∑ d ∈ b.divisors.filter IsPrimePow, rearickLog f hf d * f (b / d) =
-              f b * Real.log (b : ℝ) := by
-            have hsubB : b.divisors.filter IsPrimePow ⊆ b.divisors := Finset.filter_subset _ _
-            have hvanB : ∀ x ∈ b.divisors, x ∉ b.divisors.filter IsPrimePow →
-                rearickLog f hf x * f (b / x) = 0 := by
-              intro x hx hx_not
-              have hx_pp : ¬ IsPrimePow x := by
-                intro hpp
-                exact hx_not (Finset.mem_filter.mpr ⟨hx, hpp⟩)
-              have hLx : rearickLog f hf x = 0 := hL x hx_pp
-              rw [hLx, zero_mul]
-            have hsub_eq : ∑ d ∈ b.divisors.filter IsPrimePow, rearickLog f hf d * f (b / d) =
-                ∑ d ∈ b.divisors, rearickLog f hf d * f (b / d) :=
-              Finset.sum_subset hsubB hvanB
-            rw [hsub_eq]
-            exact hEb.symm
-          have hA_rw : ∑ d ∈ a.divisors.filter IsPrimePow, rearickLog f hf d * f (N / d) =
-              (f a * Real.log (a : ℝ)) * f b := by
-            have hstep : ∀ d ∈ a.divisors.filter IsPrimePow,
-                rearickLog f hf d * f (N / d) = (rearickLog f hf d * f (a / d)) * f b := by
-              intro d hd
-              have hd_mem : d ∈ a.divisors := Finset.mem_of_mem_filter d hd
-              have hda : d ∣ a := (Nat.mem_divisors.mp hd_mem).1
-              have hd_pos : 0 < d := Nat.pos_of_mem_divisors hd_mem
-              have hd_ne1 : d ≠ 1 := by
-                intro hdeq
-                rw [hdeq] at hd
-                simp only [Finset.mem_filter, Nat.mem_divisors, isUnit_iff_eq_one, IsUnit.dvd,
-                  ne_eq, true_and] at hd
-                exact not_isPrimePow_one hd.2
-              have hd1 : 1 < d := by omega
-              have hNd : N / d = (a / d) * b := by
-                rw [← hab]
-                exact Nat.mul_div_right_comm hda b
-              have hdiv : (a / d) ∣ a := Nat.div_dvd_of_dvd hda
-              have hcopd : Nat.Coprime (a / d) b :=
-                Nat.Coprime.coprime_dvd_left hdiv hcop
-              have hNd_lt : N / d < N := Nat.div_lt_self hNpos hd1
-              have hdivd_pos : 0 < a / d := Nat.div_pos (Nat.le_of_dvd haPos hda) hd_pos
-              have hNd_eq : (a / d) * b = N / d := hNd.symm
-              have hmultd : f (N / d) = f (a / d) * f b :=
-                hNd ▸ ih (N / d) hNd_lt (a / d) b hNd_eq hcopd
-              rw [hmultd]
-              ring
-            rw [Finset.sum_congr rfl hstep, ← Finset.sum_mul, hA_eq]
-          have hB_rw : ∑ d ∈ b.divisors.filter IsPrimePow, rearickLog f hf d * f (N / d) =
-              f a * (f b * Real.log (b : ℝ)) := by
-            have hstep : ∀ d ∈ b.divisors.filter IsPrimePow,
-                rearickLog f hf d * f (N / d) = f a * (rearickLog f hf d * f (b / d)) := by
-              intro d hd
-              have hd_mem : d ∈ b.divisors := Finset.mem_of_mem_filter d hd
-              have hdb : d ∣ b := (Nat.mem_divisors.mp hd_mem).1
-              have hd_pos : 0 < d := Nat.pos_of_mem_divisors hd_mem
-              have hd_ne1 : d ≠ 1 := by
-                intro hdeq
-                rw [hdeq] at hd
-                simp only [Finset.mem_filter, Nat.mem_divisors, isUnit_iff_eq_one, IsUnit.dvd,
-                  ne_eq, true_and] at hd
-                exact not_isPrimePow_one hd.2
-              have hd1 : 1 < d := by omega
-              have hNd : N / d = a * (b / d) := by
-                rw [← hab]
-                exact Nat.mul_div_assoc a hdb
-              have hdiv : (b / d) ∣ b := Nat.div_dvd_of_dvd hdb
-              have hcopd : Nat.Coprime a (b / d) :=
-                (Nat.Coprime.coprime_dvd_left hdiv hcop.symm).symm
-              have hNd_lt : N / d < N := Nat.div_lt_self hNpos hd1
-              have hNd_eq : a * (b / d) = N / d := hNd.symm
-              have hmultd : f (N / d) = f a * f (b / d) :=
-                hNd ▸ ih (N / d) hNd_lt a (b / d) hNd_eq hcopd
-              rw [hmultd]
-              ring
-            have hsum : ∑ d ∈ b.divisors.filter IsPrimePow, rearickLog f hf d * f (N / d) =
-                ∑ d ∈ b.divisors.filter IsPrimePow, f a * (rearickLog f hf d * f (b / d)) :=
-              Finset.sum_congr rfl hstep
-            rw [hsum, ← Finset.mul_sum, hB_eq]
+          have hAllFilter := sum_filter_isPrimePow_eq f hf h1 N (fun x _ hx_pp => hL x hx_pp)
           have hS : ∑ d ∈ N.divisors.filter IsPrimePow, rearickLog f hf d * f (N / d) =
-              (f a * f b) * Real.log (N : ℝ) := by
-            rw [hunion, Finset.sum_union hdisj, hA_rw, hB_rw, hlogN]
-            ring
-          rw [← hAllFilter, hS] at hE
-          exact mul_right_cancel₀ hlogNe hE
+              (f a * f b) * Real.log (N : ℝ) :=
+            sum_filter_isPrimePow_eq_of_coprime_mul f hf h1 ha1 hb1 hcop hab
+              (fun x _ hx_pp => hL x hx_pp)
+              (fun x y hxy_lt hxy => ih (x * y) hxy_lt x y rfl hxy)
+          rw [hAllFilter] at hS
+          exact mul_right_cancel₀ hlogNe hS
 
 /--
 **Rearick's characterization of multiplicative functions.** Let $f$ be a real-valued arithmetic

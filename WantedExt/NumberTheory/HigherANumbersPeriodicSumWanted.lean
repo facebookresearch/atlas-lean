@@ -21,7 +21,12 @@ public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumFloorMulPowModEq
 public import MathlibExt.NumberTheory.HigherANumbersTowerTauAdjacentDigits
 public import MathlibExt.NumberTheory.HigherANumbersDeltaDigitCriterion
+public import MathlibExt.NumberTheory.HigherANumbersLatticeCountSums
 public import MathlibExt.NumberTheory.HigherANumbersBasePDigitPeriod
+public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountPeriodSmallD
+public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent
+public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaEq
+public import MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumFloorDifference
 
 /-!
 # Higher `a`-numbers in `ℤ_p`-towers via lattice points
@@ -35,8 +40,16 @@ only value for which the identity holds at `N = L`.
 The remaining statements follow the paper's Sections 2-4: base-`p` digits of rationals and their
 periods (`basePDigit`, `basePPeriod`, `basePDelay`), the rounding indicator `δ` and its variant
 `δ₀`, sums of floors and of `δ`, and the expansion of the higher `a`-numbers. Statements about
-`a^r(X_n)` use the lattice-point expression of Theorem 1 (`higherANumberLatticeCount`). Statements
-follow the arXiv text (arXiv:2407.13969v3); Theorem 4 follows the journal version.
+`a^r(X_n)` use the lattice-point expression of Theorem 1 (`higherANumberLatticeCount`). The
+theorem `higherANumberLatticeCount_period_small_d` is proved in
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumHigherANumberLatticeCountPeriodSmallD`,
+`sum_higherANumberDelta_by_exponent` in
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaByExponent`,
+`sum_higherANumberDelta_eq` in
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumHigherANumberDeltaEq`, and
+`sum_floor_difference` in
+`MathlibExt.NumberTheory.HigherANumbersPeriodicSumSumFloorDifference`.
+Statements follow the arXiv text (arXiv:2407.13969v3); Theorem 4 follows the journal version.
 -/
 
 open Finset
@@ -80,166 +93,6 @@ Counting Lattice Points*, INTEGERS 26 (2026), Article A78, Lemma 2 (`D_{1/p} = 1
 theorem basePDelay_inv_self (p : ℕ) [Fact p.Prime] : basePDelay p (p : ℚ)⁻¹ = 1 := by
   simp [basePDelay, padicValRat.inv]
 
-/-- **Average repeating digit.** For a natural number $p$ and a rational number $x$, let $D_x$ be
-the delay and $L_x$ the period of the base-$p$ expansion of $x$, and let $[p^k](x)$ be its
-$k$-th base-$p$ digit. The average repeating digit of $x$ is
-$$\bar{x} = \frac{1}{L_x} \sum_{k=D_x+1}^{D_x+L_x} [p^{-k}](x),$$
-with $\bar{x} = 0$ when $L_x = 0$.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78, Definition of `x̄`. -/
-noncomputable def basePDigitAverage (p : ℕ) (x : ℚ) : ℚ :=
-  (∑ k ∈ Icc (basePDelay p x + 1) (basePDelay p x + basePPeriod p x), (basePDigit p x (-k) : ℚ)) /
-    basePPeriod p x
-
-/-- **The constant $\gamma$.** For natural numbers $p$, $d$ and $r$,
-$\gamma = ((p - 1) r + (p + 1))/d$, a rational number (taken to be $0$ when $d = 0$).
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78, Notation 1 (ii). -/
-def towerGamma (p d r : ℕ) : ℚ := (((p : ℚ) - 1) * r + (p + 1)) / d
-
-/-- **Values of $\tau$ and $\gamma$ for $p = 5$, $d = 4$, $r = 2$.** With $\tau = (p + 1)/d$ and
-$\gamma = ((p - 1)r + (p + 1))/d$, taking $p = 5$, $d = 4$ and $r = 2$ gives $\tau = 3/2$ and
-$\gamma = 7/2$.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78, Notation 1 (`p = 5`, `d = 4`,
-`r = 2`). -/
-theorem towerTau_towerGamma_five_four : towerTau 5 4 = 3 / 2 ∧ towerGamma 5 4 2 = 7 / 2 := by
-  constructor <;> norm_num [towerTau, towerGamma]
-
-/-- **The denominator $\tau_D$.** For natural numbers $p$ and $d$, $\tau_D$ is the denominator in
-lowest terms of the rational number $\tau = (p + 1)/d$ (when $d = 0$, $\tau$ is taken to be $0$,
-so $\tau_D = 1$).
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Notation 2 (`τ_D`). -/
-def tauDen (p d : ℕ) : ℕ := (towerTau p d).den
-
-/-- **$\tau_D = 1$ when $d = 1$.** For every natural number $p$, the denominator $\tau_D$ of
-$\tau = (p + 1)/d$ in lowest terms equals $1$ when $d = 1$.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Notation 2 (`τ_D = 1` when `d = 1`). -/
-theorem tauDen_one (p : ℕ) : tauDen p 1 = 1 := by
-  simp only [tauDen, towerTau, Nat.cast_one, div_one]
-  exact_mod_cast Rat.den_natCast (p + 1)
-
-/-- **The variant $\delta_0$ of the rounding indicator.** For natural numbers $p$, $d$ and $i$, with
-$\delta$ the rounding indicator for $p$ and $d$, the value $\delta_0(i)$ is $0$ if $p \mid i$, and
-$\delta(i)$ otherwise.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Definition of `δ₀`. -/
-noncomputable def higherANumberDeltaZero (p d i : ℕ) : ℕ :=
-  if p ∣ i then 0 else higherANumberDelta p d i
-
-/-- **The indicator $\delta_0$ vanishes at $0$.** For all natural numbers $p$ and $d$, the variant
-$\delta_0$ of the rounding indicator for $p$ and $d$ satisfies $\delta_0(0) = 0$.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Definition of `δ₀` (`δ₀(0) = 0`). -/
-theorem higherANumberDeltaZero_zero (p d : ℕ) : higherANumberDeltaZero p d 0 = 0 := by
-  simp [higherANumberDeltaZero]
-
-/-- **The lattice boundary $\mu$.** Let $p$, $d$ and $i$ be natural numbers and let
-$\tau = (p + 1)/d$, taken to be $0$ when $d = 0$. For a rational $x$ and an integer $k$, write
-$[p^k](x)$ for the residue of $\lfloor x/p^k \rfloor$ modulo $p$, the $k$-th base-$p$ digit
-of $x$. Then $\mu(i)$ is $\lfloor \tau i \rfloor$ if the integer-part digit sequence
-$([p^n](\tau i))_{n \ge 0}$ is lexicographically larger than the fractional digit sequence
-$([p^{-1-n}](\tau i))_{n \ge 0}$, that is, the two sequences agree at every index below some
-$m$ and the first is larger at $m$; otherwise $\mu(i) = \lceil \tau i \rceil$.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Definition 1 (`μ`). -/
-noncomputable def towerMu (p d i : ℕ) : ℤ :=
-  open Classical in
-  if SeqLexGt (fun n => basePDigit p (towerTau p d * i) n)
-      (fun n => basePDigit p (towerTau p d * i) (-1 - n)) then ⌊towerTau p d * i⌋
-  else ⌈towerTau p d * i⌉
-
-/-- **$\mu(2) = 3$ for $p = 5$ and $d = 4$.** For $p = 5$ and $d = 4$ the lattice boundary
-$\mu(2)$ equals $3$; here $\tau = (p + 1)/d = 3/2$, so $\tau \cdot 2 = 3$ is an integer and
-its floor and ceiling agree.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Definition 1 (`μ(2) = 3` for `p = 5`, `d = 4`, where `τ · 2 = 3`). -/
-theorem towerMu_five_four_two : towerMu 5 4 2 = 3 := by
-  unfold towerMu
-  split_ifs <;> norm_num [towerTau]
-
-/-- **The lattice-point count of Theorem 1.** For natural numbers $p$, $d$, $r$ and $n$, put
-$\tau = (p + 1)/d$, $\gamma = ((p - 1) r + (p + 1))/d$ and $t_n = \lfloor \gamma^{-1} p^n \rfloor$
-(a floor in $\mathbb{N}$, so $0$ for negative arguments), with the convention that division by
-$0$ gives $0$; thus $\tau = \gamma = 0$ when $d = 0$, and $t_n = 0$ when $\gamma = 0$. For a
-rational $x$ and an integer $k$ let $[p^k](x) = \lfloor x / p^k \rfloor \bmod p$, the base-$p$
-digit of $x$ at $p^k$ when $p \ge 2$ (reduction mod $0$ is the identity). Let $\mu(i)$ be the
-lattice boundary of Definition 1: $\mu(i) = \lfloor \tau i \rfloor$ if the sequence
-$([p^k](\tau i))_{k \ge 0}$ is lexicographically larger than the sequence
-$([p^{-1-k}](\tau i))_{k \ge 0}$, and $\mu(i) = \lceil \tau i \rceil$ otherwise. Let $\Delta_n$
-be the set of pairs of integers $(i, j)$ with $t_n < i \le p^n$, $1 \le j \le p^n - 1$ and
-$\mu(i) \le j$. The lattice-point count is the rational number
-$r (p - 1) t_n (t_n + 1)/(2d) + |\Delta_n|$ (which is $|\Delta_n|$ when $d = 0$).
-
-Theorem 1 (Booher, Cais, Kramer-Miller, Upton) identifies it with the higher $a$-number
-$a^r(X_n)$ of a $\mathbb{Z}_p$-tower with minimal break ratios and ramification invariant
-$d \mid p - 1$. Bounding $i$ by $p^n$ loses nothing when $\tau \ge 1$, since then
-$\mu(i) \ge \lfloor \tau i \rfloor \ge i$.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Definition 2 and Theorem 1. -/
-noncomputable def higherANumberLatticeCount (p d r n : ℕ) : ℚ :=
-  (r : ℚ) * ((p : ℚ) - 1) * ⌊(p : ℚ) ^ n / towerGamma p d r⌋₊ *
-      (⌊(p : ℚ) ^ n / towerGamma p d r⌋₊ + 1) / (2 * d) +
-    (((Icc 1 (p ^ n) ×ˢ Icc 1 (p ^ n - 1)).filter fun ij : ℕ × ℕ =>
-        ⌊(p : ℚ) ^ n / towerGamma p d r⌋₊ < ij.1 ∧ towerMu p d ij.1 ≤ ij.2).card : ℚ)
-
-/-- **The lattice-point count at $p = 3$, $d = 2$, $r = 1$, $n = 0$.** Let
-$\gamma = ((p - 1) r + (p + 1))/d$ and $t_n = \lfloor \gamma^{-1} p^n \rfloor$, and let $\Delta_n$
-be the set of pairs of integers $(i, j)$ with $t_n < i \le p^n$, $1 \le j \le p^n - 1$ and
-$\mu(i) \le j$, where $\mu$ is the lattice boundary of Definition 1. For $p = 3$, $d = 2$,
-$r = 1$ and $n = 0$ the lattice-point count $r (p - 1) t_n (t_n + 1)/(2d) + |\Delta_n|$ of
-Theorem 1 equals $0$: here $\gamma = 3$ and $t_0 = 0$, and $\Delta_0$ is empty because
-$1 \le j \le p^0 - 1 = 0$ is impossible.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Definition 2 (`n = 0`, `p = 3`, `d = 2`, `r = 1`: no lattice points). -/
-theorem higherANumberLatticeCount_three_two_one_zero : higherANumberLatticeCount 3 2 1 0 = 0 := by
-  have h0 : ⌊(1 : ℚ) / 3⌋₊ = 0 := Nat.floor_eq_zero.mpr (by norm_num)
-  have h1 : Icc 1 (3 ^ 0 - 1) = (∅ : Finset ℕ) := by decide
-  norm_num [higherANumberLatticeCount, towerGamma]
-  rw [h0, h1]
-  simp
-
-/-- **The correction term $A_{x^{-1}}$ for sums of floors.** For a natural number $p$, a rational
-$x$ and a natural number $n$, let $x_D$ be the prime-to-$p$ part of the denominator of $x$, write
-$\lbrace t \rbrace = t - \lfloor t \rfloor$ for the fractional part of $t$, and put
-$y = x^{-1} p^n$ (with $y = 0$ when $x = 0$). Define
-$$A_{x^{-1}}(n) = \frac12 \left(-\left(1 - \frac1{x_D}\right) + x (1 - \lbrace y \rbrace)\right)
-\lbrace y \rbrace + \sum_{k=1}^{\lfloor y \rfloor \bmod x_D}
-\left(\lbrace x k \rbrace - \frac12 \left(1 - \frac1{x_D}\right)\right),$$
-where $\lfloor y \rfloor$ is read as $0$ when $y < 0$.
-
-This is the periodic correction term of Proposition 4.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Proposition 4 (`A_{x^{-1}}`). -/
-noncomputable def floorSumCorrection (p : ℕ) (x : ℚ) (n : ℕ) : ℚ :=
-  1 / 2 * (-(1 - 1 / (primeToPDen p x : ℚ)) + x * (1 - Int.fract ((p : ℚ) ^ n / x))) *
-      Int.fract ((p : ℚ) ^ n / x) +
-    ∑ k ∈ Icc 1 (⌊(p : ℚ) ^ n / x⌋₊ % primeToPDen p x),
-      (Int.fract (x * k) - 1 / 2 * (1 - 1 / (primeToPDen p x : ℚ)))
-
 /-- **The correction $A_{x^{-1}}$ vanishes at $x = 1$.** For all natural numbers $p$ and $n$, the
 periodic correction $A_{x^{-1}}(n)$ of Proposition 4 satisfies $A_1(n) = 0$.
 
@@ -254,25 +107,6 @@ theorem floorSumCorrection_one (p n : ℕ) : floorSumCorrection p 1 n = 0 := by
   have hm : ⌊(p : ℚ) ^ n⌋₊ % 1 = 0 := Nat.mod_one _
   simp [hf, hm]
 
-/-- **The correction term $F_y$ for sums of $\delta_0$.** For natural numbers $p$, $d$ and $e$
-and a rational number $y$, let $\delta_0$ be the variant of the rounding indicator for $p$ and
-$d$, let $\tau_D$ be the denominator in lowest terms of $\tau = (p + 1)/d$ (with $\tau = 0$ when
-$d = 0$), and let $m = \lfloor y p^e \rfloor \bmod \tau_D p$, where $\lfloor y p^e \rfloor$ is
-read as $0$ when $y p^e < 0$. Define
-$$F_y(e) = \sum_{k=1}^{m} \left(\delta_0(k) - \frac12 \left(1 - \frac1p\right)
-\left(1 - \frac1{\tau_D}\right)\right),$$
-with the conventions that $1/0 = 0$ and that reduction modulo $0$ is the identity (both matter
-only when $p = 0$).
-
-In Lemma 9 this is used with $y = x^{-1}$, written $F_{x^{-1}}$.
-
-Source: Booher, Hsieh, Rivera, Tran, Upton, and Wu, *Higher a-Numbers in `ℤ_p`-Towers via
-Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Lemma 9 (`F_{x^{-1}}`). -/
-noncomputable def deltaZeroSumCorrection (p d : ℕ) (y : ℚ) (e : ℕ) : ℚ :=
-  ∑ k ∈ Icc 1 (⌊y * (p : ℚ) ^ e⌋₊ % (tauDen p d * p)),
-    ((higherANumberDeltaZero p d k : ℚ) - 1 / 2 * (1 - 1 / (p : ℚ)) * (1 - 1 / (tauDen p d : ℚ)))
-
 /-- **The correction $F_y$ vanishes at $y = 0$.** For all natural numbers $p$, $d$ and $e$, the
 correction $F_y(e)$ of Lemma 9, taken at $y = 0$, is $0$.
 
@@ -281,104 +115,6 @@ Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
 Lemma 9 (`F_0 = 0`). -/
 theorem deltaZeroSumCorrection_zero (p d e : ℕ) : deltaZeroSumCorrection p d 0 e = 0 := by
   simp [deltaZeroSumCorrection]
-
-/-- **Reflection symmetry of the rounding indicator.** Let $p$ be a prime, let $d$ be a natural
-number dividing $p - 1$, let $\tau_D$ be the denominator of $(p + 1)/d$ in lowest terms, and let
-$\delta$ be the rounding indicator for $p$ and $d$. For every natural number $i < \tau_D p$ with
-$p \nmid i$: (i) if $\tau_D \nmid i$, then $\delta(i) + \delta(\tau_D p - i) = 1$; (ii) if
-$\tau_D \mid i$, then $\delta(i) = \delta(\tau_D p - i) = 0$. For every natural number $j < d$
-with $p \nmid j$: (iii) if $\tau_D \nmid j$, then $\delta(j) + \delta(d - j) = 1$; (iv) if
-$\tau_D \mid j$, then $\delta(j) = 0$.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Proposition 1 (`integers-2026-A78-prop-1`). -/
-public theorem_wanted higherANumberDelta_reflection (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) :
-    (∀ i < tauDen p d * p, ¬ p ∣ i → ¬ tauDen p d ∣ i →
-        higherANumberDelta p d i + higherANumberDelta p d (tauDen p d * p - i) = 1) ∧
-      (∀ i < tauDen p d * p, ¬ p ∣ i → tauDen p d ∣ i →
-        higherANumberDelta p d i = 0 ∧ higherANumberDelta p d (tauDen p d * p - i) = 0) ∧
-      (∀ j < d, ¬ p ∣ j → ¬ tauDen p d ∣ j →
-        higherANumberDelta p d j + higherANumberDelta p d (d - j) = 1) ∧
-      (∀ j < d, ¬ p ∣ j → tauDen p d ∣ j → higherANumberDelta p d j = 0)
-
-/-- **Periodicity and reflection of $\delta$ and $\delta_0$.** Let $p$ be a prime and $d$ a divisor
-of $p - 1$, let $\tau_D$ be the denominator of $\tau = (p + 1)/d$ in lowest terms, let $\delta$ be
-the rounding indicator, and let $\delta_0(i)$ be $0$ if $p \mid i$ and $\delta(i)$ otherwise. Then
-for all natural numbers $i$ and $n$: (i) $\delta(p^n i) = \delta(i)$;
-(ii) $\delta_0(i) = \delta_0(i + \tau_D p)$; (iii) if $i \le \tau_D p$, $\tau_D \nmid i$ and
-$p \nmid i$, then $\delta_0(i) + \delta_0(\tau_D p - i) = 1$; (iv) if $i \le \tau_D p$ and
-at least one of $\tau_D \mid i$ and $p \mid i$ holds, then $\delta_0(i) = 0$ and
-$\delta_0(\tau_D p - i) = 0$.
-
-The bound $i \le \tau_D p$ in (iii) and (iv) makes $\tau_D p - i$ the natural number the
-paper means; the paper's positivity of $i$ and $n$ is dropped (the claims hold at $0$).
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Theorem 3 (`integers-2026-A78-thm-3`). -/
-public theorem_wanted higherANumberDelta_periodicity (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) :
-    (∀ i n : ℕ, higherANumberDelta p d (p ^ n * i) = higherANumberDelta p d i) ∧
-      (∀ i : ℕ, higherANumberDeltaZero p d i = higherANumberDeltaZero p d (i + tauDen p d * p)) ∧
-      (∀ i ≤ tauDen p d * p, ¬ tauDen p d ∣ i → ¬ p ∣ i →
-        higherANumberDeltaZero p d i + higherANumberDeltaZero p d (tauDen p d * p - i) = 1) ∧
-      (∀ i ≤ tauDen p d * p, (tauDen p d ∣ i ∨ p ∣ i) →
-        higherANumberDeltaZero p d i = 0 ∧ higherANumberDeltaZero p d (tauDen p d * p - i) = 0)
-
-/-- **Average of the indicator $\delta_0$.** Let $p$ be a prime, let $d$ be a natural number
-dividing $p - 1$, let $\tau_D$ be the denominator of $(p + 1)/d$ in lowest terms, and let
-$\delta_0$ be the variant of the rounding indicator for $p$ and $d$. Then
-$$\frac{1}{\tau_D p} \sum_{i=1}^{\tau_D p} \delta_0(i) =
-\frac{1}{2} \left(1 - \frac{1}{p}\right) \left(1 - \frac{1}{\tau_D}\right).$$
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Proposition 2 (`integers-2026-A78-prop-2`). -/
-public theorem_wanted higherANumberDeltaZero_average (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) :
-    (∑ i ∈ Icc 1 (tauDen p d * p), (higherANumberDeltaZero p d i : ℚ)) / (tauDen p d * p) =
-      1 / 2 * (1 - 1 / (p : ℚ)) * (1 - 1 / (tauDen p d : ℚ))
-
-/-- **Periodicity and average of the fractional parts of $x p^n$.** Let $p$ be a prime and $x$ a
-positive rational. Write $\lbrace t \rbrace$ for the fractional part of $t$, $D_x = -v_p(x)$ for
-the delay and $L_x$ for the period of the base-$p$ expansion of $x$ (the order of $p$ modulo the
-prime-to-$p$ part of the denominator of $x$), and $\bar x$ for the average of its repeating
-base-$p$ digits. Then $\lbrace x p^{n + L_x} \rbrace = \lbrace x p^n \rbrace$ for every integer
-$n \ge D_x$, and
-$$\frac{1}{L_x} \sum_{n = D_x}^{D_x + L_x - 1} \lbrace x p^n \rbrace = \frac{\bar x}{p - 1}.$$
-
-Here $n$ ranges over the integers, since $D_x$ can be negative.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Lemma 6 (`integers-2026-A78-lem-6`). -/
-public theorem_wanted fract_mul_pow_periodic (p : ℕ) [Fact p.Prime] {x : ℚ} (hx : 0 < x) :
-    (∀ n : ℤ, basePDelay p x ≤ n →
-        Int.fract (x * (p : ℚ) ^ (n + basePPeriod p x)) = Int.fract (x * (p : ℚ) ^ n)) ∧
-      (∑ n ∈ Ico (basePDelay p x) (basePDelay p x + basePPeriod p x), Int.fract (x * (p : ℚ) ^ n)) /
-          basePPeriod p x = basePDigitAverage p x / ((p : ℚ) - 1)
-
-/-- **Splitting the sum of $\delta$ by powers of $p$.** Let $p$ be a prime, $d$ a natural number
-dividing $p - 1$, $x \ge 1$ a rational number and $n$ a natural number. With $\tau = (p + 1)/d$,
-let $\delta(i)$ be $0$ if the sequence of base-$p$ digits of $\tau i$ at $p^0, p^1, p^2, \ldots$
-is lexicographically larger than its sequence of digits at $p^{-1}, p^{-2}, \ldots$, and $1$
-otherwise, and let $\delta_0(i)$ be $0$ if $p \mid i$ and $\delta(i)$ otherwise. Then
-$$
-\sum_{i=1}^{\lfloor x^{-1} p^n \rfloor} \delta(i) =
-\sum_{e=0}^{n} \sum_{1 \le i \le \lfloor x^{-1} p^e \rfloor, p \nmid i} \delta(i) =
-\sum_{e=0}^{n} \sum_{i=1}^{\lfloor x^{-1} p^e \rfloor} \delta_0(i).
-$$
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Lemma 8 (`integers-2026-A78-lem-8`). -/
-public theorem_wanted sum_higherANumberDelta_by_exponent (p d : ℕ) [Fact p.Prime]
-    (hd : d ∣ p - 1) {x : ℚ} (hx : 1 ≤ x) (n : ℕ) :
-    ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / x⌋₊, higherANumberDelta p d i =
-        ∑ e ∈ range (n + 1), ∑ i ∈ (Icc 1 ⌊(p : ℚ) ^ e / x⌋₊).filter (fun i => ¬ p ∣ i),
-          higherANumberDelta p d i ∧
-      ∑ e ∈ range (n + 1), ∑ i ∈ (Icc 1 ⌊(p : ℚ) ^ e / x⌋₊).filter (fun i => ¬ p ∣ i),
-          higherANumberDelta p d i =
-        ∑ e ∈ range (n + 1), ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ e / x⌋₊, higherANumberDeltaZero p d i
 
 /-- **Sum of $p^n - \lfloor x i \rfloor$.** Let $p$ be a prime and $x$ a positive rational with
 $v_p(x) \ge 0$. Let $x_D$ be the prime-to-$p$ part of the denominator of $x$, let $D_{x^{-1}}$
@@ -400,81 +136,6 @@ public theorem_wanted sum_pow_sub_floor (p : ℕ) [Fact p.Prime] {x : ℚ} (hx :
           floorSumCorrection p x n) ∧
       ∀ n : ℕ, basePDelay p x⁻¹ ≤ n →
         floorSumCorrection p x (n + basePPeriod p x⁻¹) = floorSumCorrection p x n
-
-/-- **Difference of the floor sums for $\tau$ and $\gamma$.** Let $p$ be a prime, $d$ a natural
-number dividing $p - 1$, and $r$ and $n$ natural numbers. Put $\tau = (p + 1)/d$ and
-$\gamma = ((p - 1) r + (p + 1))/d$, let $\tau_D$ be the denominator of $\tau$ in lowest terms,
-and for a rational $x$ let $A_{x^{-1}}(n)$ be the periodic correction of Proposition 4. Then
-$$
-\sum_{i=1}^{\lfloor \tau^{-1} p^n \rfloor} (p^n - \lfloor \tau i \rfloor) -
-\sum_{i=1}^{\lfloor \gamma^{-1} p^n \rfloor} (p^n - \lfloor \gamma i \rfloor) =
-\tfrac12 (\tau^{-1} - \gamma^{-1}) p^{2n} +
-\tfrac12 (\tau^{-1} - \gamma^{-1})(1 - 1/\tau_D) p^n + (A_{\tau^{-1}}(n) - A_{\gamma^{-1}}(n)).
-$$
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Corollary 3 (`integers-2026-A78-cor-3`). -/
-public theorem_wanted sum_floor_difference (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1) (r n : ℕ) :
-    ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / towerTau p d⌋₊, ((p : ℚ) ^ n - ⌊towerTau p d * i⌋) -
-        ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / towerGamma p d r⌋₊, ((p : ℚ) ^ n - ⌊towerGamma p d r * i⌋) =
-      1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r)⁻¹) * (p : ℚ) ^ (2 * n) +
-        1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r)⁻¹) * (1 - 1 / (tauDen p d : ℚ)) *
-          (p : ℚ) ^ n +
-        (floorSumCorrection p (towerTau p d) n - floorSumCorrection p (towerGamma p d r) n)
-
-/-- **Higher $a$-numbers as sums of floors and of $\delta$.** Let $p$ be a prime, let $d$ be a
-natural number dividing $p - 1$, let $r$ and $n$ be natural numbers, let $\tau = (p + 1)/d$ and
-$\gamma = ((p - 1) r + (p + 1))/d$, let $\delta$ be the rounding indicator for $p$ and $d$, and let
-$A_r(n)$ be the lattice-point count for the $r$-th higher $a$-number at level $n$. Put
-$t_n = \lfloor \gamma^{-1} p^n \rfloor$ and $s_n = \lfloor \tau^{-1} p^n \rfloor$. Then
-$$A_r(n) = \sum_{i=1}^{t_n} (\gamma - \tau) i +
-\sum_{i=t_n+1}^{s_n} (p^n - \lfloor \tau i \rfloor) - \sum_{i=t_n+1}^{s_n} \delta(i)$$
-and
-$$A_r(n) = \left(\sum_{i=1}^{s_n} (p^n - \lfloor \tau i \rfloor) -
-\sum_{i=1}^{t_n} (p^n - \lfloor \gamma i \rfloor)\right) -
-\left(\sum_{i=1}^{s_n} \delta(i) - \sum_{i=1}^{t_n} \delta(i)\right).$$
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Proposition 3 (`integers-2026-A78-prop-3`). -/
-public theorem_wanted higherANumberLatticeCount_eq_sums (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1)
-    (r n : ℕ) :
-    higherANumberLatticeCount p d r n =
-        ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / towerGamma p d r⌋₊, (towerGamma p d r - towerTau p d) * i +
-          ∑ i ∈ Ioc ⌊(p : ℚ) ^ n / towerGamma p d r⌋₊ ⌊(p : ℚ) ^ n / towerTau p d⌋₊,
-            ((p : ℚ) ^ n - ⌊towerTau p d * i⌋) -
-          ∑ i ∈ Ioc ⌊(p : ℚ) ^ n / towerGamma p d r⌋₊ ⌊(p : ℚ) ^ n / towerTau p d⌋₊,
-            (higherANumberDelta p d i : ℚ) ∧
-      higherANumberLatticeCount p d r n =
-        (∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / towerTau p d⌋₊, ((p : ℚ) ^ n - ⌊towerTau p d * i⌋) -
-            ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / towerGamma p d r⌋₊,
-              ((p : ℚ) ^ n - ⌊towerGamma p d r * i⌋)) -
-          (∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / towerTau p d⌋₊, (higherANumberDelta p d i : ℚ) -
-            ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / towerGamma p d r⌋₊, (higherANumberDelta p d i : ℚ))
-
-/-- **Sum of $\delta$ up to $\lfloor p^n/x \rfloor$.** Let $p$ be a prime and $d$ a divisor of
-$p - 1$; let $\delta$ be the rounding indicator, $\tau_D$ the denominator of $\tau = (p + 1)/d$
-in lowest terms, and $F_y(e)$ the $\delta_0$ correction sum of Lemma 9. For every rational
-$x \ge 1$ and every natural number $n$,
-$$\sum_{i=1}^{\lfloor p^n/x \rfloor} \delta(i) =
-\frac{1}{2} \left(1 - \frac{1}{\tau_D}\right) \left(p^n - \frac{1}{p}\right) x^{-1} -
-\frac{1}{2} \left(1 - \frac{1}{p}\right) \left(1 - \frac{1}{\tau_D}\right)
-\sum_{e=0}^{n} \left(x^{-1} p^e - \lfloor x^{-1} p^e \rfloor\right) +
-\sum_{e=0}^{n} F_{x^{-1}}(e).$$
-
-The paper's positivity of $n$ is dropped (the identity holds at $n = 0$).
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Corollary 4 (`integers-2026-A78-cor-4`). -/
-public theorem_wanted sum_higherANumberDelta_eq (p d : ℕ) [Fact p.Prime] (hd : d ∣ p - 1)
-    {x : ℚ} (hx : 1 ≤ x) (n : ℕ) :
-    ∑ i ∈ Icc 1 ⌊(p : ℚ) ^ n / x⌋₊, (higherANumberDelta p d i : ℚ) =
-      1 / 2 * (1 - 1 / (tauDen p d : ℚ)) * ((p : ℚ) ^ n - 1 / p) * x⁻¹ -
-        1 / 2 * (1 - 1 / (p : ℚ)) * (1 - 1 / (tauDen p d : ℚ)) *
-          ∑ e ∈ range (n + 1), Int.fract (x⁻¹ * (p : ℚ) ^ e) +
-        ∑ e ∈ range (n + 1), deltaZeroSumCorrection p d x⁻¹ e
 
 /-- **Eventual periodicity of the $\delta$ sums.** Let $p$ be a prime and $d$ a divisor of
 $p - 1$; let $\delta$ be the rounding indicator, $\tau_D$ the denominator of $\tau = (p + 1)/d$
@@ -638,36 +299,6 @@ public theorem_wanted higherANumberLatticeCount_eq_explicit_linear_add_periodic 
         ν (n + Nat.lcm (basePPeriod p (towerGamma p d r)⁻¹) 2) = ν n) ∧
       ∀ L' : ℕ, 0 < L' → (∀ n : ℕ, basePDelay p (towerGamma p d r)⁻¹ ≤ n → ν (n + L') = ν n) →
         Nat.lcm (basePPeriod p (towerGamma p d r)⁻¹) 2 ∣ 2 * L'
-
-/-- **Period of higher $a$-numbers for $d = 1$ or $d = 2$.** Let $p$ be a prime, let $d$ be $1$
-or $2$ with $d \mid p - 1$, let $r \ge 1$, let $\tau = (p + 1)/d$ and
-$\gamma = ((p - 1) r + (p + 1))/d$, and for each natural number $n$ let $A_r(n)$ be the
-lattice-point count for the $r$-th higher $a$-number at level $n$ and
-$R(n) = A_r(n) - \frac{1}{2} (\tau^{-1} - \gamma^{-1}) p^{2n}$. Let $L$ be the period and $D$ the
-delay of the base-$p$ expansion of $\gamma^{-1}$. Then $R(n + L) = R(n)$ for every natural number
-$n \ge D$, and $L \mid 2L'$ for all natural numbers $L' > 0$ and $N$ such that
-$R(n + L') = R(n)$ for every $n \ge N$.
-
-In particular $R$ has no linear term in $n$, and its minimal eventual period is $L$ when $L$ is
-odd and $L$ or $L/2$ when $L$ is even.
-
-Source: Jeremy Booher, Jack Hsieh, Rakesh Rivera, Vincent Tran, James Upton, and Carol Wu,
-*Higher a-Numbers in `ℤ_p`-Towers via Counting Lattice Points*, INTEGERS 26 (2026), Article A78,
-Corollary 6 (`integers-2026-A78-cor-6`). -/
-public theorem_wanted higherANumberLatticeCount_period_small_d (p d : ℕ) [Fact p.Prime]
-    (hd : d ∣ p - 1) (hd12 : d = 1 ∨ d = 2) (r : ℕ) (hr : 0 < r) :
-    (∀ n : ℕ, basePDelay p (towerGamma p d r)⁻¹ ≤ n →
-        higherANumberLatticeCount p d r (n + basePPeriod p (towerGamma p d r)⁻¹) -
-            1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r)⁻¹) *
-              (p : ℚ) ^ (2 * (n + basePPeriod p (towerGamma p d r)⁻¹)) =
-          higherANumberLatticeCount p d r n -
-            1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r)⁻¹) * (p : ℚ) ^ (2 * n)) ∧
-      ∀ L' N : ℕ, 0 < L' → (∀ n ≥ N,
-          higherANumberLatticeCount p d r (n + L') -
-              1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r)⁻¹) * (p : ℚ) ^ (2 * (n + L')) =
-            higherANumberLatticeCount p d r n -
-              1 / 2 * ((towerTau p d)⁻¹ - (towerGamma p d r)⁻¹) * (p : ℚ) ^ (2 * n)) →
-        basePPeriod p (towerGamma p d r)⁻¹ ∣ 2 * L'
 
 /-- **The lattice-point count for $r = p + 1$.** Let $p$ be a prime and $d$ a natural number
 dividing $p - 1$. Put $\tau = (p + 1)/d$ and $\gamma = ((p - 1)(p + 1) + (p + 1))/d$, the value

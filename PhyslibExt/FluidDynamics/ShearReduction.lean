@@ -571,17 +571,22 @@ lemma singleModeProfile_energy_balance {ρ L : ℝ} (hρ : 0 < ρ) (hL : 0 < L) 
   field_simp
   ring
 
+/-- For `ρ, μ > 0` and `t ≥ 0` the decay factor `exp(-(μ / ρ) (π / L)² t)` of the single-mode
+profile is at most `1`. -/
+private lemma singleModeDecay_le_one {ρ μ L t : ℝ} (hρ : 0 < ρ) (hμ : 0 < μ) (ht : 0 ≤ t) :
+    Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) ≤ 1 := by
+  rw [Real.exp_le_one_iff]
+  have hν : 0 ≤ μ / ρ := (div_pos hμ hρ).le
+  have : 0 ≤ μ / ρ * (Real.pi / L) ^ 2 * t := by positivity
+  linarith
+
 /-- Nonzero kinetic energy: for `ρ, μ, L > 0`, `A ≠ 0` and `t ≥ 0` the single-mode flow has
 positive kinetic energy. -/
 lemma singleModeProfile_energy_pos {ρ μ L A t : ℝ} (hρ : 0 < ρ) (hμ : 0 < μ) (hL : 0 < L)
     (hA : A ≠ 0) (ht : 0 ≤ t) :
     0 < shearKineticEnergy ρ L (singleModeProfile A L (μ / ρ)) t := by
   have hπ : 0 < Real.pi := Real.pi_pos
-  have hν : 0 ≤ μ / ρ := (div_pos hμ hρ).le
-  have hs1 : Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) ≤ 1 := by
-    rw [Real.exp_le_one_iff]
-    have : 0 ≤ μ / ρ * (Real.pi / L) ^ 2 * t := by positivity
-    linarith
+  have hs1 := singleModeDecay_le_one (L := L) hρ hμ ht
   have hs0 := Real.exp_pos (-(μ / ρ) * (Real.pi / L) ^ 2 * t)
   unfold shearKineticEnergy
   apply intervalIntegral.intervalIntegral_pos_of_pos_on _ _ hL
@@ -611,6 +616,17 @@ lemma singleModeProfile_energy_pos {ρ μ L A t : ℝ} (hρ : 0 < ρ) (hμ : 0 <
     rw [sq_abs] at this
     positivity
 
+/-- For `ρ, μ, L > 0`, `A ≠ 0` and `t ≥ 0`, set `s = exp(-(μ / ρ) (π / L)² t)`. Then
+`μ A² s (2 - s) / (2 L)` is positive. -/
+private lemma singleModeProfile_energyDeriv_pos {ρ μ L A t : ℝ} (hρ : 0 < ρ) (hμ : 0 < μ)
+    (hL : 0 < L) (hA : A ≠ 0) (ht : 0 ≤ t) :
+    0 < μ * A ^ 2 * Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) *
+      (2 - Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t)) / (2 * L) := by
+  have hs1 := singleModeDecay_le_one (L := L) hρ hμ ht
+  have h2 : 0 < 2 - Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) := by linarith
+  have hA2 : 0 < A ^ 2 := by positivity
+  positivity
+
 /-- Increasing kinetic energy despite viscous dissipation: for `ρ, μ, L > 0` and `A ≠ 0` the
 kinetic energy of the single-mode flow is strictly increasing on `t ≥ 0`. -/
 lemma singleModeProfile_energy_strictMonoOn {ρ μ L A : ℝ} (hρ : 0 < ρ) (hμ : 0 < μ) (hL : 0 < L)
@@ -625,18 +641,7 @@ lemma singleModeProfile_energy_strictMonoOn {ρ μ L A : ℝ} (hρ : 0 < ρ) (h�
   · intro t ht
     rw [interior_Ici, Set.mem_Ioi] at ht
     rw [(hd t).deriv]
-    have hν : 0 < μ / ρ := div_pos hμ hρ
-    have hs1 : Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) < 1 := by
-      have : 0 < μ / ρ * (Real.pi / L) ^ 2 * t := by
-        have := Real.pi_pos
-        positivity
-      calc Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) < Real.exp 0 :=
-            Real.exp_lt_exp.mpr (by linarith)
-        _ = 1 := Real.exp_zero
-    have hs0 := Real.exp_pos (-(μ / ρ) * (Real.pi / L) ^ 2 * t)
-    have h2 : 0 < 2 - Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) := by linarith
-    have hA2 : 0 < A ^ 2 := by positivity
-    positivity
+    exact singleModeProfile_energyDeriv_pos hρ hμ hL hA ht.le
 
 /-- Dropping the moving-wall term falsely predicts decay: for `ρ, μ, L > 0`, `A ≠ 0` and
 `t ≥ 0` the kinetic energy of the single-mode flow does not have the derivative
@@ -648,19 +653,8 @@ lemma singleModeProfile_no_wall_work {ρ μ L A t : ℝ} (hρ : 0 < ρ) (hμ : 0
   intro h
   obtain ⟨hdiss, -, hK⟩ := singleModeProfile_energy_balance hρ hL A μ t
   have heq := h.unique hK
-  have hs0 := Real.exp_pos (-(μ / ρ) * (Real.pi / L) ^ 2 * t)
-  have hs1 : Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) ≤ 1 := by
-    rw [Real.exp_le_one_iff]
-    have : 0 ≤ μ / ρ * (Real.pi / L) ^ 2 * t := by
-      have := Real.pi_pos
-      have := div_pos hμ hρ
-      positivity
-    linarith
+  have hpos := singleModeProfile_energyDeriv_pos hρ hμ hL hA ht
   have hA2 : 0 < A ^ 2 := by positivity
-  have hpos : 0 < μ * A ^ 2 * Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) *
-      (2 - Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t)) / (2 * L) := by
-    have h2 : 0 < 2 - Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) := by linarith
-    positivity
   have hneg : -μ * (∫ y in (0 : ℝ)..L, deriv (singleModeProfile A L (μ / ρ) t) y ^ 2) < 0 := by
     rw [neg_mul, hdiss]
     have : 0 < μ * A ^ 2 * (1 + Real.exp (-(μ / ρ) * (Real.pi / L) ^ 2 * t) ^ 2 / 2) / L := by

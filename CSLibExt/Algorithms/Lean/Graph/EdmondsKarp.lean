@@ -613,6 +613,30 @@ private theorem chain_true_of_chain {V : Type*} {relation : V → V → Prop}
   exact ⟨chain.isChain.imp fun _ _ _ => trivial, chain.ne_nil,
     chain.head_eq, chain.getLast_eq⟩
 
+private theorem pathBottleneck_pos_of_edges {n : Nat}
+    (capacity : Fin n → Fin n → Nat) (flow : Flow n)
+    (path : List (Fin n)) (nontrivial : pathEdges path ≠ [])
+    (positive : ∀ u v, (u, v) ∈ pathEdges path →
+      0 < residualAmount capacity flow u v) :
+    0 < pathBottleneck capacity flow path := by
+  induction path with
+  | nil => contradiction
+  | cons first rest induction =>
+      cases rest with
+      | nil => contradiction
+      | cons second tail =>
+          cases tail with
+          | nil => exact positive first second (by simp [pathEdges])
+          | cons third remaining =>
+              apply lt_min
+              · exact positive first second (by simp [pathEdges])
+              · apply induction
+                · simp [pathEdges]
+                · intro u v member
+                  apply positive u v
+                  rw [pathEdges_cons, List.mem_cons]
+                  exact Or.inr member
+
 private theorem pathBottleneck_le_of_mem {n : Nat}
     (capacity : Fin n → Fin n → Nat) (flow : Flow n)
     {path : List (Fin n)} {u v : Fin n}
@@ -643,47 +667,12 @@ private theorem pathBottleneck_nonneg_of_edges {n : Nat}
     (positive : ∀ u v, (u, v) ∈ pathEdges path →
       0 < residualAmount capacity flow u v) :
     0 ≤ pathBottleneck capacity flow path := by
-  induction path with
-  | nil => simp [pathBottleneck]
-  | cons first rest induction =>
-      cases rest with
-      | nil => simp [pathBottleneck]
-      | cons second tail =>
-          cases tail with
-          | nil =>
-              exact le_of_lt (positive first second (by simp [pathEdges]))
-          | cons third remaining =>
-              apply le_min
-              · exact le_of_lt (positive first second (by simp [pathEdges]))
-              · apply induction
-                intro u v member
-                apply positive u v
-                rw [pathEdges_cons, List.mem_cons]
-                exact Or.inr member
-
-private theorem pathBottleneck_pos_of_edges {n : Nat}
-    (capacity : Fin n → Fin n → Nat) (flow : Flow n)
-    (path : List (Fin n)) (nontrivial : pathEdges path ≠ [])
-    (positive : ∀ u v, (u, v) ∈ pathEdges path →
-      0 < residualAmount capacity flow u v) :
-    0 < pathBottleneck capacity flow path := by
-  induction path with
-  | nil => contradiction
-  | cons first rest induction =>
-      cases rest with
-      | nil => contradiction
-      | cons second tail =>
-          cases tail with
-          | nil => exact positive first second (by simp [pathEdges])
-          | cons third remaining =>
-              apply lt_min
-              · exact positive first second (by simp [pathEdges])
-              · apply induction
-                · simp [pathEdges]
-                · intro u v member
-                  apply positive u v
-                  rw [pathEdges_cons, List.mem_cons]
-                  exact Or.inr member
+  by_cases nontrivial : pathEdges path = []
+  · rcases path with _ | ⟨_, _ | ⟨_, _⟩⟩
+    · simp [pathBottleneck]
+    · simp [pathBottleneck]
+    · simp [pathEdges] at nontrivial
+  · exact le_of_lt (pathBottleneck_pos_of_edges capacity flow path nontrivial positive)
 
 private theorem pathEdges_ne_nil_of_chain {V : Type*} {relation : V → V → Prop}
     {path : List V} {source sink : V}
@@ -823,6 +812,21 @@ def step {n : Nat} (capacity : Fin n → Fin n → Nat)
   | none => flow
   | some path => augment flow path (pathBottleneck capacity flow path)
 
+/-- Let $c$ be a capacity function and $s \ne t$ vertices. If the breadth-first search finds a
+shortest path $P$ from $s$ to $t$ in the residual graph of a flow $f$, then augmenting $f$ along
+$P$ by the bottleneck of $P$ strictly raises the net flow leaving $s$. -/
+private theorem flowValue_lt_augment_of_shortestPath {n : Nat}
+    (capacity : Fin n → Fin n → Nat) (source sink : Fin n) (source_ne_sink : source ≠ sink)
+    {flow : Flow n} {path : List (Fin n)}
+    (pathResult : shortestPath (residualGraph capacity flow) source sink = some path) :
+    flowValue source flow <
+      flowValue source (augment flow path (pathBottleneck capacity flow path)) := by
+  have pathSpec := (shortestPath_sound pathResult).1
+  rw [flowValue_augment source sink source_ne_sink flow path
+    (pathBottleneck capacity flow path) (chain_true_of_chain pathSpec.1)]
+  have positive := pathBottleneck_pos capacity flow source_ne_sink pathSpec
+  omega
+
 /-- **One augmentation step keeps or strictly raises the flow value.** Let $c$ be a capacity
 function and $s \ne t$ vertices. For every flow $f$, the flow obtained from $f$ by one step of
 bottleneck augmentation either has the same net flow leaving $s$ as $f$, or a strictly larger
@@ -835,13 +839,8 @@ theorem flowValue_step {n : Nat} (capacity : Fin n → Fin n → Nat)
   split
   · exact Or.inl rfl
   · rename_i path pathResult
-    apply Or.inr
-    rw [flowValue_augment source sink source_ne_sink flow path
-      (pathBottleneck capacity flow path)
-      (chain_true_of_chain (shortestPath_sound pathResult).1.1)]
-    have positive := pathBottleneck_pos capacity flow source_ne_sink
-      (shortestPath_sound pathResult).1
-    omega
+    exact Or.inr
+      (flowValue_lt_augment_of_shortestPath capacity source sink source_ne_sink pathResult)
 
 /-- **Augmenting-path iteration with fuel.** Let $c$ be a capacity matrix with natural-number
 entries on the vertices $\{0, \dots, n - 1\}$, let $s$ be a source and $t$ a sink, let $k$ be a fuel
@@ -884,11 +883,8 @@ theorem flowValue_le_run {n : Nat} (capacity : Fin n → Fin n → Nat)
             flowValue source
               (run capacity source sink fuel
                 (augment flow path (pathBottleneck capacity flow path)))
-          have progress := flowValue_augment source sink source_ne_sink flow path
-            (pathBottleneck capacity flow path)
-            (chain_true_of_chain (shortestPath_sound result).1.1)
-          have positive := pathBottleneck_pos capacity flow source_ne_sink
-            (shortestPath_sound result).1
+          have progress :=
+            flowValue_lt_augment_of_shortestPath capacity source sink source_ne_sink result
           have laterProgress := induction
             (augment flow path (pathBottleneck capacity flow path))
           omega
@@ -991,11 +987,8 @@ private theorem run_value_lower_bound_of_final_path {n : Nat}
                 some final at finalPath
           have later := induction
             (augment flow path (pathBottleneck capacity flow path)) finalPath
-          have progress := flowValue_augment source sink source_ne_sink flow path
-            (pathBottleneck capacity flow path)
-            (chain_true_of_chain (shortestPath_sound pathResult).1.1)
-          have positive := pathBottleneck_pos capacity flow source_ne_sink
-            (shortestPath_sound pathResult).1
+          have progress :=
+            flowValue_lt_augment_of_shortestPath capacity source sink source_ne_sink pathResult
           omega
 
 /-- **The flow value is at most the source capacity.** Let $c$ be a capacity function, $s$ and

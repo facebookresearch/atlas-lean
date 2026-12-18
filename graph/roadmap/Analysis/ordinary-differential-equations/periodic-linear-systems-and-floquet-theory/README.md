@@ -1,0 +1,20 @@
+# Periodic linear systems and Floquet theory
+
+Linear systems $\dot x = A(t) x$ with continuous periodic coefficients: the shift invariance of the principal matrix solution, the monodromy matrix and its logarithm, Floquet's factorization into a periodic part and a matrix exponential, Floquet multipliers and exponents, the stability criteria they give, Hill's equation, and perturbations of periodic systems.
+
+- [Existence of matrix logarithms](matrix-logarithm-existence.md)
+- [Shift invariance of the principal matrix solution of a periodic linear system](principal-matrix-solution-of-a-periodic-system-is-shift-invariant.md)
+- [Monodromy matrix, Floquet multipliers and Floquet exponents](monodromy-matrix-floquet-multipliers-and-floquet-exponents.md)
+- [Floquet's theorem](floquet-s-theorem.md)
+- [Real Floquet factorization with twice the period](real-floquet-factorization-with-twice-the-period.md)
+- [Floquet transformation to a constant-coefficient system](floquet-transformation-to-a-constant-coefficient-system.md)
+- [Stability of periodic linear systems from Floquet multipliers](stability-of-periodic-linear-systems-from-floquet-multipliers.md)
+- [Stability of Hill's equation from its discriminant](stability-of-hill-s-equation-from-its-discriminant.md)
+- [Asymptotic stability of periodic linear systems under decaying perturbations](asymptotic-stability-of-periodic-linear-systems-under-decaying-perturbations.md)
+- [Stability of periodic linear systems under integrable perturbations](stability-of-periodic-linear-systems-under-integrable-perturbations.md)
+
+## Related topics
+
+- [Linear systems and fundamental matrices](../linear-systems-and-fundamental-matrices/README.md)
+- [Stability of linear systems](../stability-of-linear-systems/README.md)
+- [Bloch and Floquet band theory](../../../Physics/quantum-mechanics/electronic-models-in-solids/bloch-and-floquet-band-theory/README.md): Floquet monodromy and the discriminant for one-dimensional periodic Schrödinger operators.

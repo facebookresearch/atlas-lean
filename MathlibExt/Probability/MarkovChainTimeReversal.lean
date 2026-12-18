@@ -8,7 +8,9 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 public import Mathlib.LinearAlgebra.Matrix.Stochastic
+public import Mathlib.Probability.ConditionalProbability
 public import MathlibExt.Probability.KolmogorovCycleNecessity
 public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Stationary
 import Mathlib.Tactic.FieldSimp
@@ -24,7 +26,15 @@ the support of `π` is closed under it, and it agrees with `P` on the
 support if and only if detailed balance `π i * P i j = π j * P j i` holds.
 The full-support case and translations into the detailed-balance
 vocabulary of `KolmogorovCycleNecessity` and of the continuous-time
-stationary-distribution API are included.
+stationary-distribution API are included, with the matrix form of the
+stationary distributions of a `StochasticMatrix`
+(`StochasticMatrix.isStationary_iff`, `StochasticMatrix.existsUnique_isStationary_iff`).
+
+When `π` has positive entries, the reversed matrix is `diag(π)⁻¹ Pᵀ diag(π)`, it fixes `π`, and it
+is the conditional law of the earlier of two states with joint law `π a * P a b` given the later
+one. For a vector `π` with nonzero entries and the bilinear form `⟨x, y⟩_π = xᵀ diag(π) y`, an
+inner product when `π` is positive, the adjoint of any real matrix `P` is the matrix with entries
+`π j * P j i / π i`, and the self-adjoint matrices are those in detailed balance with `π`.
 
 ## References
 
@@ -140,9 +150,141 @@ theorem timeReversal_eq_self_iff_isDetailedBalance {ι : Type*} [Fintype ι] [De
 
 end ProbabilityTheory
 
+namespace ProbabilityTheory
+
+open Matrix MeasureTheory
+
+variable {ι : Type*} [Fintype ι] [DecidableEq ι] {π : ι → ℝ}
+
+/-- **The time reversal in matrix form.** Let $P$ be a real matrix on a finite set and let $\pi$
+be a real vector with no zero entries. With $D=\operatorname{diag}(\pi)$, the matrix with entries
+$\pi_jP_{ji}/\pi_i$ equals $D^{-1}P^\top D$.
+
+Source: Keck, Barry, Doeller and Jost (2025), e1013056, §4.2, (43), for stationary chains;
+the identity for arbitrary real matrices and nonzero weights is derived here. -/
+theorem timeReversal_eq_inv_diagonal_mul (hπ : ∀ i, π i ≠ 0) (P : Matrix ι ι ℝ) :
+    Matrix.of (fun i j => π j * P j i / π i) = (diagonal π)⁻¹ * Pᵀ * diagonal π := by
+  have hinv : (diagonal π)⁻¹ = diagonal π⁻¹ := by
+    refine inv_eq_left_inv ?_
+    rw [diagonal_mul_diagonal, ← diagonal_one]
+    exact congrArg diagonal (funext fun i => inv_mul_cancel₀ (hπ i))
+  ext i j
+  rw [hinv, mul_diagonal, diagonal_mul, transpose_apply, of_apply, Pi.inv_apply]
+  ring
+
+omit [DecidableEq ι] in
+/-- **The time reversal fixes its vector.** Let $P$ be a real matrix on a finite set with all row
+sums equal to one, and let $\pi$ be a real row vector with no zero entries. The matrix defined by
+$R_{ij}=\pi_jP_{ji}/\pi_i$ satisfies $\pi R=\pi$.
+
+Source: Keck, Barry, Doeller and Jost (2025), e1013056, §4.2, after (43), for stationary chains;
+the unit-row-sum version with arbitrary nonzero weights is derived here. -/
+theorem vecMul_timeReversal (hπ : ∀ i, π i ≠ 0) {P : Matrix ι ι ℝ} (hP : ∀ i, ∑ j, P i j = 1) :
+    π ᵥ* Matrix.of (fun i j => π j * P j i / π i) = π := by
+  funext j
+  simp only [vecMul, dotProduct, of_apply, mul_div_assoc']
+  rw [Finset.sum_congr rfl fun i _ => mul_div_cancel_left₀ (π j * P j i) (hπ i), ← Finset.mul_sum,
+    hP j, mul_one]
+
+/-- **The time reversal is the adjoint for the weighted bilinear form.** Let $A,P$ be real matrices
+on a finite set and let $\pi$ be a real vector with no zero entries. Set
+$B(x,y)=x^\top\operatorname{diag}(\pi)y$. Then $B(Ax,y)=B(x,Py)$ for all real vectors $x,y$
+if and only if $A_{ij}=\pi_jP_{ji}/\pi_i$ for all $i,j$.
+
+Source: Keck, Barry, Doeller and Jost (2025), e1013056, §4.2, (46)–(47), for stationary chains;
+the characterization for arbitrary real matrices and nonzero weights is derived here. -/
+theorem adjoint_iff_eq_timeReversal (hπ : ∀ i, π i ≠ 0) (A P : Matrix ι ι ℝ) :
+    (∀ x y : ι → ℝ, (A *ᵥ x) ⬝ᵥ (diagonal π *ᵥ y) = x ⬝ᵥ (diagonal π *ᵥ (P *ᵥ y))) ↔
+      A = Matrix.of (fun i j => π j * P j i / π i) := by
+  have key : ∀ (B : Matrix ι ι ℝ) (x y : ι → ℝ),
+      (B *ᵥ x) ⬝ᵥ (diagonal π *ᵥ y) = x ⬝ᵥ ((Bᵀ * diagonal π) *ᵥ y) := fun B x y => by
+    rw [← mulVec_mulVec, dotProduct_mulVec x Bᵀ, vecMul_transpose]
+  simp_rw [key, mulVec_mulVec]
+  constructor
+  · intro h
+    ext i j
+    have hij := h (Pi.single j 1) (Pi.single i 1)
+    simp only [mulVec_single_one, single_one_dotProduct, col_apply, mul_diagonal, diagonal_mul,
+      transpose_apply] at hij
+    rw [of_apply, eq_div_iff (hπ i)]
+    exact hij
+  · rintro rfl x y
+    congr 2
+    ext i j
+    rw [mul_diagonal, diagonal_mul, transpose_apply, of_apply, div_mul_cancel₀ _ (hπ j)]
+
+/-- **Self-adjoint matrices are those in detailed balance.** Let $A$ be a real matrix on a finite
+set, let $\pi$ be a real vector with no zero entries, and set
+$B(x,y)=x^\top\operatorname{diag}(\pi)y$.
+Then $B(Ax,y)=B(x,Ay)$ for all real vectors $x,y$ iff $\pi_iA_{ij}=\pi_jA_{ji}$ for all $i,j$.
+
+Source: derived here from `adjoint_iff_eq_timeReversal`. -/
+theorem selfAdjoint_iff_detailedBalance (hπ : ∀ i, π i ≠ 0) (A : Matrix ι ι ℝ) :
+    (∀ x y : ι → ℝ, (A *ᵥ x) ⬝ᵥ (diagonal π *ᵥ y) = x ⬝ᵥ (diagonal π *ᵥ (A *ᵥ y))) ↔
+      ∀ i j, π i * A i j = π j * A j i := by
+  rw [adjoint_iff_eq_timeReversal hπ, ← Matrix.ext_iff]
+  refine forall_congr' fun i => forall_congr' fun j => ?_
+  rw [of_apply, eq_div_iff (hπ i), mul_comm (A i j)]
+
+omit [DecidableEq ι] in
+/-- **The time reversal is the conditional law of the earlier state.** On a finite set $I$, let
+$\pi$ be a positive real row vector and $P$ a nonnegative real matrix with $\pi P=\pi$. Let $X,Y$
+map a measure space with measure $\mu$ into $I$, with measurable fibres and
+$\mu(X=a,Y=b)=\pi_aP_{ab}$ for all $a,b$. Then $\mu(X=a\mid Y=b)=\pi_aP_{ab}/\pi_b$ for all $a,b$.
+
+Source: Keck, Barry, Doeller and Jost (2025), e1013056, §4.2, (39)–(41), for a chain sampled in
+stationarity; the formula for an arbitrary measure with the stated joint masses is derived here. -/
+theorem cond_preimage_eq_timeReversal (hπ : ∀ i, 0 < π i) {P : Matrix ι ι ℝ}
+    (hP : ∀ i j, 0 ≤ P i j) (hstat : π ᵥ* P = π) {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} {X Y : Ω → ι} (hX : ∀ a, MeasurableSet (X ⁻¹' {a}))
+    (hY : ∀ b, MeasurableSet (Y ⁻¹' {b}))
+    (hlaw : ∀ a b, μ (X ⁻¹' {a} ∩ Y ⁻¹' {b}) = ENNReal.ofReal (π a * P a b)) (a b : ι) :
+    (μ[X ⁻¹' {a} | Y ⁻¹' {b}]).toReal = π a * P a b / π b := by
+  have hsum := sum_measure_preimage_singleton (μ := μ.restrict (Y ⁻¹' {b})) Finset.univ
+    (fun a _ => hX a)
+  simp only [Finset.coe_univ, Set.preimage_univ, Measure.restrict_apply_univ,
+    Measure.restrict_apply (hX _), hlaw] at hsum
+  rw [← ENNReal.ofReal_sum_of_nonneg fun a _ => mul_nonneg (hπ a).le (hP a b),
+    show ∑ a, π a * P a b = π b from congrFun hstat b] at hsum
+  rw [cond_apply (hY b), Set.inter_comm, hlaw, ← hsum, ENNReal.toReal_mul, ENNReal.toReal_inv,
+    ENNReal.toReal_ofReal (hπ b).le, ENNReal.toReal_ofReal (mul_nonneg (hπ a).le (hP a b)),
+    div_eq_inv_mul]
+
+end ProbabilityTheory
+
 namespace StochasticMatrix
 
 open Matrix
+
+/-- **Stationary distributions of a stochastic matrix in matrix form.** For a stochastic matrix
+`P` on the finite state space `{0, 1, …, M}` and a probability distribution `π` on the same states,
+`π` is stationary for `P` (`P.IsStationary π`) if and only if `π.val ᵥ* Matrix.of P.prob = π.val`.
+
+Source: derived here: both say that `∑ i, π(i) P(i, j) = π(j)` for every state `j`. -/
+theorem isStationary_iff {M : ℕ} {P : StochasticMatrix M} {π : Distribution M} :
+    P.IsStationary π ↔ π.val ᵥ* Matrix.of P.prob = π.val :=
+  ⟨fun h => funext fun j => by simpa [vecMul, dotProduct] using h j,
+    fun h j => by simpa [vecMul, dotProduct] using congrFun h j⟩
+
+/-- **Unique stationary distribution of a stochastic matrix in matrix form.** For a stochastic
+matrix `P` on the finite state space `{0, 1, …, M}`, exactly one probability distribution on the
+states is stationary for `P` if and only if exactly one vector `π` on the states has `π ≥ 0`,
+`∑ i, π i = 1` and `π ᵥ* Matrix.of P.prob = π`.
+
+Source: derived here, from `isStationary_iff`, as a `Distribution M` is a vector with these two
+properties and is determined by its values. -/
+theorem existsUnique_isStationary_iff {M : ℕ} {P : StochasticMatrix M} :
+    (∃! π : Distribution M, P.IsStationary π) ↔
+      ∃! π : Fin (M + 1) → ℝ, (∀ i, 0 ≤ π i) ∧ ∑ i, π i = 1 ∧ π ᵥ* Matrix.of P.prob = π := by
+  constructor
+  · rintro ⟨π, hπ, huniq⟩
+    refine ⟨π.val, ⟨π.nonneg, π.sum_one, isStationary_iff.1 hπ⟩, fun w ⟨hw0, hw1, hw⟩ => ?_⟩
+    exact congrArg Distribution.val (huniq ⟨w, hw0, hw1⟩ (isStationary_iff.2 hw))
+  · rintro ⟨π, ⟨hπ0, hπ1, hπ⟩, huniq⟩
+    refine ⟨⟨π, hπ0, hπ1⟩, isStationary_iff.2 hπ, fun w hw => ?_⟩
+    obtain ⟨wv, hw0, hw1⟩ := w
+    obtain rfl : wv = π := huniq wv ⟨hw0, hw1, isStationary_iff.1 hw⟩
+    rfl
 
 /-- Glue: the same statement for the `Fin (M + 1)` API of KolmogorovCycleNecessity.lean
 (`StochasticMatrix`, `Distribution`, `IsStationary`, `DetailedBalance`). -/
@@ -152,8 +294,7 @@ theorem timeReversal_eq_iff_detailedBalance {M : ℕ} (P : StochasticMatrix M)
       P.DetailedBalance π := by
   have hP : Matrix.of P.prob ∈ rowStochastic ℝ (Fin (M + 1)) :=
     mem_rowStochastic_iff_sum.mpr ⟨P.nonneg, P.row_sum⟩
-  have hv : π.val ᵥ* Matrix.of P.prob = π.val := funext fun j => by
-    simpa [vecMul, dotProduct] using hstat j
-  exact (ProbabilityTheory.timeReversal_of_vecMul_eq_self_of_pos hP ⟨hpos, π.sum_one⟩ hv).2
+  exact (ProbabilityTheory.timeReversal_of_vecMul_eq_self_of_pos hP ⟨hpos, π.sum_one⟩
+    (isStationary_iff.1 hstat)).2
 
 end StochasticMatrix

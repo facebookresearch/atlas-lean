@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
+public import MathlibExt.AlgebraicGeometry.IntegralPeriodScalarRestriction
 public import MathlibExt.AlgebraicGeometry.RelativeHigherPeriodAssociation
 /-!
 # Direct canonical integral higher association requests
@@ -29,9 +30,10 @@ The exactness hypotheses (`PullbackSourceUnit`) and normalized derived adjunctio
 inverse-image ring, which are exact; they are requested by
 `RelativeIntegralPeriodComparisonWanted.inverseUnitPullbackExact` and
 `inverseUnitDerivedAdjunction`. No request here assumes the exactness of a `B_dR⁺` or structural
-period scalar extension. The exactness of restriction of scalars and of tensoring with the base
-forms (`ExactCochainUnit`) is requested by `RelativeGaussManinSourcesWanted.originalRestrictionExact`
-and `baseFormsTensorExact`, and by `integralRestrictionExact` below.
+period scalar extension. For the exactness of integral restriction of scalars, see
+`MathlibExt.AlgebraicGeometry.RelativeHigherPeriodAssociation.integralRestrictionExact`.
+`RelativeGaussManinSourcesWanted.originalRestrictionExact` and `baseFormsTensorExact` concern
+restriction for the original coefficients and tensoring with base forms, respectively.
 -/
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 3000000
@@ -57,6 +59,12 @@ open MathlibExt.AlgebraicGeometry.RelativePadicPeriodComparisons
 open MathlibExt.AlgebraicGeometry.RelativeGaussManinSources
 open MathlibExt.CategoryTheory.NativeScalarCompositionSources
 open MathlibExt.AlgebraicGeometry.RelativeHigherPeriodAssociation
+
+@[deprecated MathlibExt.AlgebraicGeometry.RelativeHigherPeriodAssociation.integralRestrictionExact
+  (since := "2026-12-03")]
+alias integralRestrictionExact :=
+  MathlibExt.AlgebraicGeometry.RelativeHigherPeriodAssociation.integralRestrictionExact
+
 variable (p : ℕ) [Fact p.Prime]
 
 variable (K : BaseField p) (B : BaseRealization p K) (X Y : Over B.analytic) (f : X ⟶ Y)
@@ -266,9 +274,7 @@ variable (CLX : CompositionSource (Zhat p X.left PX) SX.absolutePositive SX.naiv
 variable (PD : PeriodComplexType p K B X Y f PX PY SX SY E Q N Ω M D DS FS hp PM PC FC)
 
 variable [PullbackSourceUnit Q.functor SY.naiveStructuralFull (basePeriod p K B X Y f PX PY SY E Q) (periodUnitY p K B X Y f PX PY SY E Q)]
-
   [PullbackSourceUnit Q.functor (Zhat p Y.left PY) (baseZ (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f) (PX := PX) (PY := PY) (E := E) (Q := Q)) (baseZUnit (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f) (PX := PX) (PY := PY) (E := E) (Q := Q))]
-
   [PreservesFiniteLimits (NativeScalarProjectionMaps.scalarY SY.regular SY.naiveStructuralFull SY.scalars.originalToFull)]
   [PreservesFiniteColimits (NativeScalarProjectionMaps.scalarY SY.regular SY.naiveStructuralFull SY.scalars.originalToFull)]
   [PreservesFiniteLimits (NativeScalarProjectionMaps.scalarY (Zhat p Y.left PY) SY.naiveStructuralFull (zFullY (p := p) (K := K) (B := B) (Y := Y) (PY := PY) (SY := SY) (FY := FY) (IY := IY)))]
@@ -334,21 +340,6 @@ local instance originalZRestrictionAdditive :
 
 variable [PreservesFiniteLimits (NativeRestrictionCohomologyMaps.restrictY (Zhat p Y.left PY) (Zhat p Y.left PY) (𝟙 (Zhat p Y.left PY)))]
   [PreservesFiniteColimits (NativeRestrictionCohomologyMaps.restrictY (Zhat p Y.left PY) (Zhat p Y.left PY) (𝟙 (Zhat p Y.left PY)))]
-
-/-- **Restriction of scalars to the inverse image of $\hat{\mathbb{Z}}_p$ is exact.** Let
-$f : X \to Y$ be a proper smooth morphism of smooth, locally Noetherian analytic spaces over the
-base realization $B$ of $K$ (`RelativeScope`), with the given period, base-change, point-projection,
-local-system and relative de Rham data of $f$, the given data `H` associating the integral local
-system $L$ on $X$ with a filtered vector bundle with connection (`BaseData`), and the standing
-technical hypotheses on the sheaf and module categories involved (such as the existence of
-sheafifications, enough injectives, the existence of adjoints and the exactness of module pullbacks
-along units to inverse-image rings). Then restriction of scalars from $\hat{\mathbb{Z}}_p$-modules
-on $X$ to modules over the inverse image $f^{-1}\hat{\mathbb{Z}}_p$ of $\hat{\mathbb{Z}}_p$ on $Y$,
-along the scalar map $f^{-1}\hat{\mathbb{Z}}_p \to \hat{\mathbb{Z}}_p$, is exact in the sense of
-`ExactCochainUnit`: for every bounded-below complex $C^\bullet$, the canonical map from its termwise
-restriction to its right derived restriction is an isomorphism. -/
-public def_wanted integralRestrictionExact (h : RelativeScope p B X Y f) :
-    ExactCochainUnit (NativeRestrictionCohomologyMaps.restrictX (baseZ (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f) (PX := PX) (PY := PY) (E := E) (Q := Q)) (Zhat p X.left PX) (baseZScalar (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f) (PX := PX) (PY := PY) (E := E) (Q := Q) (N := N) (PS := PS)))
 
 variable [ExactCochainUnit (NativeRestrictionCohomologyMaps.restrictX (baseZ (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f) (PX := PX) (PY := PY) (E := E) (Q := Q)) (Zhat p X.left PX) (baseZScalar (p := p) (K := K) (B := B) (X := X) (Y := Y) (f := f) (PX := PX) (PY := PY) (E := E) (Q := Q) (N := N) (PS := PS)))]
 

@@ -209,33 +209,35 @@ private theorem entry9_term_differentiable (x : ℂ) (hx : chapter7Admissible x)
   rw [heq]
   exact e
 
+/-- Uniform tail majorant: if `‖x‖ ≤ J`, `c < 0` and `0 ≤ M`, then the real series
+`∑ₙ M ‖x‖ exp (π M / 2) (n + J + 1 - ‖x‖) ^ (c - 1)` is summable, and its `n`-th term bounds
+`‖chapter7PowerDifferenceTerm w x (n + J)‖` for every `n` and every `w` with `Re w ≤ c` and
+`‖w‖ ≤ M`. -/
+private theorem entry9_tail_majorant (x : ℂ) (J : ℕ) (hJ : ‖x‖ ≤ (J : ℝ)) (c M : ℝ)
+    (hc : c < 0) (hM0 : 0 ≤ M) :
+    Summable (fun n : ℕ => M * ‖x‖ * Real.exp (Real.pi / 2 * M) *
+        Real.rpow ((n : ℝ) + ((J : ℝ) + 1 - ‖x‖)) (c - 1)) ∧
+      ∀ (n : ℕ) (w : ℂ), w.re ≤ c → ‖w‖ ≤ M →
+        ‖chapter7PowerDifferenceTerm w x (n + J)‖ ≤ M * ‖x‖ * Real.exp (Real.pi / 2 * M) *
+          Real.rpow ((n : ℝ) + ((J : ℝ) + 1 - ‖x‖)) (c - 1) := by
+  have ha1 : (1 : ℝ) ≤ (J : ℝ) + 1 - ‖x‖ := by linarith
+  refine ⟨(entry9_majorant_summable ((J : ℝ) + 1 - ‖x‖) c ha1 hc).mul_left _, ?_⟩
+  intro n w hre hnorm
+  have hb := entry9_term_bound x w J (n + J) c M hJ (Nat.le_add_left J n) hre (le_of_lt hc)
+    hnorm hM0
+  have hL : ((((n + J : ℕ)) : ℝ) + 1 - ‖x‖) = (n : ℝ) + ((J : ℝ) + 1 - ‖x‖) := by
+    push_cast
+    ring
+  rw [hL] at hb
+  exact hb
+
 /-- summability at a fixed `r` with `Re r < 0`, by comparison past `J`. -/
 private theorem entry9_summable (x : ℂ) (_hx : chapter7Admissible x) (r : ℂ) (hr : r.re < 0) :
     Summable (chapter7PowerDifferenceTerm r x) := by
   obtain ⟨J, hJ⟩ := exists_nat_ge ‖x‖
-  have hc0 : r.re ≤ 0 := le_of_lt hr
-  have ha1 : (1 : ℝ) ≤ (J : ℝ) + 1 - ‖x‖ := by linarith
-  set a : ℝ := (J : ℝ) + 1 - ‖x‖ with hadef
-  set C : ℝ := ‖r‖ * ‖x‖ * Real.exp (Real.pi / 2 * ‖r‖) with hCdef
-  have hbase : Summable (fun n : ℕ => Real.rpow ((n : ℝ) + a) (r.re - 1)) :=
-    entry9_majorant_summable a r.re ha1 hr
-  have hmajor : Summable (fun n : ℕ => C * Real.rpow ((n : ℝ) + a) (r.re - 1)) :=
-    hbase.mul_left C
-  have htail : Summable (fun n : ℕ => chapter7PowerDifferenceTerm r x (n + J)) := by
-    apply Summable.of_norm_bounded hmajor
-    intro n
-    have hjJ : J ≤ n + J := Nat.le_add_left J n
-    have hb := entry9_term_bound x r J (n + J) r.re ‖r‖ hJ hjJ le_rfl hc0 le_rfl (norm_nonneg r)
-    have hL : ((((n + J : ℕ)) : ℝ) + 1 - ‖x‖) = (n : ℝ) + a := by
-      push_cast
-      rw [hadef]
-      ring
-    have hgoal_eq : chapter7PowerDifferenceTerm r x (n + J) =
-        ((↑(n + J) + 1) ^ r - (↑(n + J) + 1 + x) ^ r) := rfl
-    rw [hgoal_eq] at ⊢
-    rw [hCdef] at ⊢
-    rw [hL] at hb
-    exact hb
+  obtain ⟨hmajor, hbound⟩ := entry9_tail_majorant x J hJ r.re ‖r‖ hr (norm_nonneg r)
+  have htail : Summable (fun n : ℕ => chapter7PowerDifferenceTerm r x (n + J)) :=
+    Summable.of_norm_bounded hmajor (fun n => hbound n r le_rfl le_rfl)
   exact (summable_nat_add_iff J).mp htail
 
 /-- **Convergence and holomorphy of the power-difference series.** Let $x$ be an admissible
@@ -260,13 +262,9 @@ theorem ramanujan_part1_ch7_entry9_bernoulligrowth
   have hRpos : 0 < R := by rw [hRdef]; linarith
   set c : ℝ := r0.re / 2 with hcdef
   have hcneg : c < 0 := by rw [hcdef]; linarith
-  have hc0 : c ≤ 0 := le_of_lt hcneg
   set M : ℝ := ‖r0‖ + R with hMdef
   have hM0 : 0 ≤ M := by rw [hMdef]; linarith [norm_nonneg r0, hRpos]
   obtain ⟨J, hJ⟩ := exists_nat_ge ‖x‖
-  have ha1 : (1 : ℝ) ≤ (J : ℝ) + 1 - ‖x‖ := by linarith
-  set a : ℝ := (J : ℝ) + 1 - ‖x‖ with hadef
-  set C : ℝ := M * ‖x‖ * Real.exp (Real.pi / 2 * M) with hCdef
   set B : Set ℂ := Metric.ball r0 R with hBdef
   have hBopen : IsOpen B := Metric.isOpen_ball
   have hr0B : r0 ∈ B := Metric.mem_ball_self hRpos
@@ -293,31 +291,15 @@ theorem ramanujan_part1_ch7_entry9_bernoulligrowth
     have hle := hball_re w hw
     linarith
   -- uniform majorant
-  have hbase : Summable (fun n : ℕ => Real.rpow ((n : ℝ) + a) (c - 1)) :=
-    entry9_majorant_summable a c ha1 hcneg
-  have hmajor : Summable (fun n : ℕ => C * Real.rpow ((n : ℝ) + a) (c - 1)) :=
-    hbase.mul_left C
+  obtain ⟨hmajor, hbound⟩ := entry9_tail_majorant x J hJ c M hcneg hM0
   -- tail functions
   have hFdiff : ∀ n : ℕ, DifferentiableOn ℂ (fun w => chapter7PowerDifferenceTerm w x (n + J))
       B := by
     intro n
     exact (entry9_term_differentiable x hx (n + J)).differentiableOn
-  have hFbound : ∀ n : ℕ, ∀ w ∈ B,
-      ‖chapter7PowerDifferenceTerm w x (n + J)‖ ≤ C * Real.rpow ((n : ℝ) + a) (c - 1) := by
-    intro n w hw
-    have hjJ : J ≤ n + J := Nat.le_add_left J n
-    have hb := entry9_term_bound x w J (n + J) c M hJ hjJ (hball_re w hw) hc0
-      (hball_norm w hw) hM0
-    have hL : ((((n + J : ℕ)) : ℝ) + 1 - ‖x‖) = (n : ℝ) + a := by
-      push_cast
-      rw [hadef]
-      ring
-    have hgoal_eq : chapter7PowerDifferenceTerm w x (n + J) =
-        ((↑(n + J) + 1) ^ w - (↑(n + J) + 1 + x) ^ w) := rfl
-    rw [hgoal_eq] at ⊢
-    rw [hCdef] at ⊢
-    rw [hL] at hb
-    exact hb
+  have hFbound : ∀ n : ℕ, ∀ w ∈ B, ‖chapter7PowerDifferenceTerm w x (n + J)‖ ≤
+      M * ‖x‖ * Real.exp (Real.pi / 2 * M) * Real.rpow ((n : ℝ) + ((J : ℝ) + 1 - ‖x‖)) (c - 1) :=
+    fun n w hw => hbound n w (hball_re w hw) (hball_norm w hw)
   have htail_diff : DifferentiableOn ℂ (fun w => ∑' n : ℕ, chapter7PowerDifferenceTerm w x (n + J))
       B :=
     Complex.differentiableOn_tsum_of_summable_norm hmajor hFdiff hBopen hFbound

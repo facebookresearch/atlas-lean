@@ -43,7 +43,7 @@ namespace MathlibExt.Combinatorics.VectorBalancingVolumeBoundAIMCombinatoricsPro
 /-!
 Source: AimPL: Hereditary discrepancy and factorization norms, Section 1, Problem 1.5 (Vector
 balancing), http://aimpl.org/hereddiscrep/1/. UnsolvedMath record UM-20000917
-(`AIM-COMBINATORICS-0042`), dataset ulamai/UnsolvedMath v1.8.0.
+(`AIM-COMBINATORICS-0042`), dataset ulamai/UnsolvedMath v1.8.0, CC BY 4.0.
 
 'Up to log d factors' is read as up to a factor `C (log d)^c` with constants `C, c`, for `d ≥ 2` (at
 `d = 1` the factor `log d` vanishes). Norms are definite seminorms on `EuclideanSpace ℝ (Fin d)`;
@@ -149,11 +149,12 @@ private theorem exists_mul_log_rpow_mul_sqrt_lt (K c : ℝ) :
     _ = d := one_mul _
 
 /--
-**Banaszczyk's volume bound is not an upper bound for vector balancing.** There are no real
-constants $C$ and $c$ such that for every natural number $d \ge 2$, all norms $X$ and $Y$ on
-$\mathbb{R}^d$, every natural number $n$ and all vectors $v_1, \dots, v_n \in \mathbb{R}^d$ with
-$X(v_i) \le 1$ for every $i$, there are signs $\varepsilon_1, \dots, \varepsilon_n \in \{1, -1\}$
-such that $Y(\varepsilon_1 v_1 + \dots + \varepsilon_n v_n)$ is at most
+**Negation of Banaszczyk's volume bound as an upper bound for vector balancing, as a statement.**
+There are no real constants $C$ and $c$ such that for every natural number $d \ge 2$, all norms $X$
+and $Y$ on $\mathbb{R}^d$, every natural number $n$ and all vectors
+$v_1, \dots, v_n \in \mathbb{R}^d$ with $X(v_i) \le 1$ for every $i$, there are signs
+$\varepsilon_1, \dots, \varepsilon_n \in \{1, -1\}$ such that
+$Y(\varepsilon_1 v_1 + \dots + \varepsilon_n v_n)$ is at most
 $C (\log d)^c \sqrt{d} \, (\mathrm{vol}(B_X) / \mathrm{vol}(B_Y))^{1/d}$, where
 $B_X = \{x : X(x) \le 1\}$ and $B_Y = \{x : Y(x) \le 1\}$ are the closed unit balls and
 $\mathrm{vol}$ is Lebesgue measure.

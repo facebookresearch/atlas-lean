@@ -1,0 +1,9 @@
+.DS_Store
+.zuliprc
+.venv/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
+*.py[cod]
+dist/
+node_modules/

@@ -85,7 +85,7 @@ private lemma tendsto_integral_norm_zero_of_tendsto_eLpNorm
   rw [Real.dist_eq, sub_zero,
     abs_of_nonneg (integral_nonneg (fun _ => norm_nonneg _))]
   have hstep := hN n hn
-  rw [eLpNorm_one_eq_lintegral_enorm (hint n).aestronglyMeasurable,
+  rw [eLpNorm_one_eq_lintegral_eNorm (hint n).aestronglyMeasurable,
       ← ofReal_integral_norm_eq_lintegral_enorm (hint n)] at hstep
   have hle := (ENNReal.ofReal_le_ofReal_iff (by linarith)).mp hstep
   have : (fun ω : Ω => ‖f n ω - g ω‖) = fun x => ‖(f n - g) x‖ := by
@@ -103,7 +103,7 @@ private lemma tendsto_eLpNorm_of_tendsto_integral_norm_zero
   have heq : (fun n => eLpNorm (f n - g) 1 μ) =
       (fun n => ENNReal.ofReal (∫ ω, ‖f n ω - g ω‖ ∂μ)) := by
     ext n
-    rw [eLpNorm_one_eq_lintegral_enorm (hint n).aestronglyMeasurable,
+    rw [eLpNorm_one_eq_lintegral_eNorm (hint n).aestronglyMeasurable,
       ← ofReal_integral_norm_eq_lintegral_enorm (hint n)]
     congr 1
   rw [heq, show (0 : ℝ≥0∞) = ENNReal.ofReal 0 from by simp]
@@ -215,20 +215,9 @@ theorem Martingale.uniformIntegrable_tfae
       ∃ X_inf, Integrable X_inf μ ∧ ∀ n, X n =ᵐ[μ] μ[X_inf | ℱ n]
     ] := by
   have hsub := hmart.submartingale
-  tfae_have 1 → 2 := by
-    intro hUI
-    have hmeas : ∀ n, AEStronglyMeasurable (X n) μ := hUI.aestronglyMeasurable
-    set X_inf := ℱ.limitProcess X μ
-    have hint_lim : Integrable X_inf μ :=
-      (Filtration.memLp_limitProcess_of_eLpNorm_bdd hmeas hUI.iSup_eLpNorm_lt).integrable le_rfl
-    have hae := hsub.ae_tendsto_limitProcess_of_uniformIntegrable hUI
-    have hL1 := hsub.tendsto_eLpNorm_one_limitProcess hUI
-    exact ⟨X_inf, hint_lim, hae,
-      tendsto_integral_norm_zero_of_tendsto_eLpNorm
-        (fun n => (hsub.integrable n).sub hint_lim) hL1⟩
-  tfae_have 2 → 3 := by
-    rintro ⟨X_inf, hint, _, hL1⟩
-    exact ⟨X_inf, hint, hL1⟩
+  have hsub_tfae := hsub.uniformIntegrable_tfae
+  tfae_have 1 → 2 := (hsub_tfae.out 1 2).mp
+  tfae_have 2 → 3 := (hsub_tfae.out 2 3).mp
   tfae_have 3 → 4 := by
     rintro ⟨X_inf, hint, hL1⟩
     have hint_sub : ∀ n, Integrable (X n - X_inf) μ := fun n =>

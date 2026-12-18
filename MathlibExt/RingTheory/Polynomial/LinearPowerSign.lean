@@ -15,7 +15,7 @@ and
 (https://github.com/anthropics/fermats-last-theorem):
 Compared with the source files at commit
 `6e837e75355538c7f80bab5b956861e86c4eacc2`.
-Copyright (c) 2026 Anthropic, PBC. All rights reserved.
+Copyright 2026 Anthropic, PBC
 Licensed under the Apache License, Version 2.0
 (https://www.apache.org/licenses/LICENSE-2.0).
 The upstream NOTICE also credits:
@@ -39,7 +39,7 @@ open Polynomial
 
 namespace Polynomial
 
-/-- If a rational polynomial becomes, over `ℚ_[ℓ]`, a sign times a power of a
+/-- If a rational polynomial becomes, over `ℚ_[ℓ]`, a sign times a positive integer power of a
 linear factor `X + C r`, and both its leading sign `a` and its constant
 coefficient are `±1`, then the shift `r` itself is `±1` (viewed in `ℚ_[ℓ]`).
 

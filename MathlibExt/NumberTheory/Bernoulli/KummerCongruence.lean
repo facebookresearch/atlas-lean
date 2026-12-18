@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.NumberTheory.Bernoulli
+import MathlibExt.NumberTheory.Bernoulli.SumModPrime
 import Mathlib.Algebra.BigOperators.ModEq
 import Mathlib.NumberTheory.PowModTotient
 import Mathlib.RingTheory.ZMod.UnitsCyclic
@@ -17,7 +18,12 @@ import Mathlib.RingTheory.ZMod.UnitsCyclic
 # Kummer's congruence
 
 This file proves Kummer's congruence for the modified Bernoulli quotients using
-Voronoi's finite-sum congruence and the p-adic norm on `ℚ`.
+Voronoi's finite-sum congruence and the p-adic norm on `ℚ`. It also gives the floor-sum
+congruence at a prime modulus in the first index range.
+
+## References
+
+* [NIST DLMF, §24.10(iii)](https://dlmf.nist.gov/24.10#E7), (24.10.7).
 -/
 
 @[expose] public section
@@ -193,9 +199,7 @@ private theorem kummer_D_dvd (N c k : ℕ) : (N : ℤ) ∣ kummer_D N c k := by
   intro j _
   apply dvd_mul_of_dvd_right
   have hmod := (Nat.mod_modEq (c * j) N).pow (k - 1)
-  have hdvd := hmod.dvd
-  rw [← neg_sub]
-  exact dvd_neg.mpr hdvd
+  exact_mod_cast hmod.symm.dvd
 
 private def kummer_padicBound (p : ℕ) (e : ℤ) (q : ℚ) : Prop :=
   padicNorm p q ≤ (p : ℚ) ^ (-e)
@@ -244,10 +248,10 @@ private theorem kummer_bound_nat_div {p : ℕ} [Fact (Nat.Prime p)] (a d : ℕ) 
     simp [kummer_padicBound]
   · have haq : (a : ℚ) ≠ 0 := by exact_mod_cast ha
     have hdq : (d : ℚ) ≠ 0 := by positivity
-    rw [kummer_padicBound, padicNorm.eq_zpow_of_nonzero (div_ne_zero haq hdq),
+    rw [kummer_padicBound, padicNorm.eq_zpow_of_ne_zero (div_ne_zero haq hdq),
       padicValRat.div haq hdq, padicValRat.of_nat, padicValRat.of_nat]
     apply zpow_le_zpow_right₀ (by exact_mod_cast (Fact.out : Nat.Prime p).one_le)
-    have hv := Nat.padicValNat_le_self (p := p) d
+    have hv := Nat.multiplicity_le_self (p := p) d
     omega
 
 private theorem kummer_bound_p {p : ℕ} [Fact (Nat.Prime p)] :
@@ -581,6 +585,12 @@ private theorem kummer_approximants_modEq {p m n t s c : ℕ} [Fact (Nat.Prime p
     exact hjPow.mul_right (c * j / p ^ s)
   exact hcPow.mul hU
 
+/-- Let `p` be prime and `a`, `b`, and `s` be natural numbers. If `a ≡ b [MOD p ^ s]`, then the
+rational number `(b : ℚ) - a` has `p`-adic norm at most `p ^ (-s)`. -/
+private theorem kummer_bound_of_modEq {p s a b : ℕ} [Fact (Nat.Prime p)]
+    (h : a ≡ b [MOD p ^ s]) : kummer_padicBound p (s : ℤ) ((b : ℚ) - a) := by
+  simpa using kummer_bound_of_pow_dvd (p := p) (s := s) h.dvd
+
 private theorem kummer_approximants_bound {p m n t s c : ℕ} [Fact (Nat.Prime p)]
     (hc : c.Coprime p) (hm : 0 < m) (hn : 0 < n)
     (hcong : m ≡ n [MOD (p - 1) * p ^ t]) :
@@ -588,14 +598,18 @@ private theorem kummer_approximants_bound {p m n t s c : ℕ} [Fact (Nat.Prime p
       ((c : ℚ) ^ (m - 1) * kummer_U p s c m -
         (c : ℚ) ^ (n - 1) * kummer_U p s c n) := by
   have hmod := kummer_approximants_modEq (s := s) hc hm hn hcong
-  have hdvd0 := hmod.dvd
-  have hdvd : (p ^ (t + 1) : ℤ) ∣
-      (c ^ (m - 1) * kummer_U p s c m : ℤ) -
-        (c ^ (n - 1) * kummer_U p s c n : ℤ) := by
-    rw [← neg_sub]
-    exact dvd_neg.mpr hdvd0
-  have hb := kummer_bound_of_pow_dvd (p := p) (s := t + 1) hdvd
-  simpa [Int.cast_sub, Nat.cast_mul, Nat.cast_pow, Nat.cast_add, Nat.cast_one] using hb
+  simpa using kummer_bound_of_modEq hmod.symm
+
+/-- Let `p` be prime, let `c` and `k` be natural numbers with `0 < c`, and suppose `p` does not
+divide the natural number `c ^ k - 1`. If `((c : ℚ) ^ k - 1) * q` has `p`-adic norm at most
+`p ^ (-e)`, then so does `q`. -/
+private theorem kummer_bound_of_unit_mul {p c k : ℕ} {e : ℤ} {q : ℚ} [Fact (Nat.Prime p)]
+    (hcpos : 0 < c) (hunit : ¬p ∣ c ^ k - 1)
+    (h : kummer_padicBound p e (((c : ℚ) ^ k - 1) * q)) : kummer_padicBound p e q := by
+  have hcpow : 1 ≤ c ^ k := Nat.one_le_pow k c hcpos
+  have hunitNorm : padicNorm p ((c : ℚ) ^ k - 1) = 1 := by
+    simpa [Nat.cast_sub hcpow] using (padicNorm.nat_eq_one_iff (p := p) (c ^ k - 1)).2 hunit
+  rwa [kummer_padicBound, padicNorm.mul, hunitNorm, one_mul] at h
 
 private theorem kummer_beta_norm_le_one {p c k X : ℕ} {e : ℤ} [Fact (Nat.Prime p)]
     (hcpos : 0 < c) (hunit : ¬p ∣ c ^ k - 1) (he : 0 ≤ e)
@@ -610,18 +624,12 @@ private theorem kummer_beta_norm_le_one {p c k X : ℕ} {e : ℤ} [Fact (Nat.Pri
         (((c : ℚ) ^ k - 1) * kummer_beta p k - X) + X := by ring
     rw [heq]
     exact kummer_bound_add happrox0 hX
-  have hcpow : 1 ≤ c ^ k := Nat.one_le_pow k c hcpos
-  have hunitNorm : padicNorm p ((c : ℚ) ^ k - 1) = 1 := by
-    simpa [Nat.cast_sub hcpow] using (padicNorm.nat_eq_one_iff (p := p) (c ^ k - 1)).2 hunit
-  rw [kummer_padicBound, neg_zero, zpow_zero, padicNorm.mul, hunitNorm, one_mul] at hprod0
-  exact hprod0
+  simpa [kummer_padicBound] using kummer_bound_of_unit_mul hcpos hunit hprod0
 
 private theorem kummer_power_difference_bound {p m n t c : ℕ} [Fact (Nat.Prime p)]
     (hc : c.Coprime p) (hcong : m ≡ n [MOD (p - 1) * p ^ t]) :
     kummer_padicBound p ((t : ℤ) + 1) ((c : ℚ) ^ n - (c : ℚ) ^ m) := by
-  have hmod := kummer_pow_modEq hc hcong
-  have hb := kummer_bound_of_pow_dvd (p := p) (s := t + 1) hmod.dvd
-  simpa [Int.cast_sub, Nat.cast_pow, Nat.cast_add, Nat.cast_one] using hb
+  simpa using kummer_bound_of_modEq (kummer_pow_modEq hc hcong)
 
 private theorem kummer_beta_difference_bound {p m n t : ℕ} [Fact (Nat.Prime p)]
     (hm_dvd : ¬(p - 1) ∣ m) (hn_dvd : ¬(p - 1) ∣ n)
@@ -675,12 +683,7 @@ private theorem kummer_beta_difference_bound {p m n t : ℕ} [Fact (Nat.Prime p)
           ((c : ℚ) ^ n - (c : ℚ) ^ m) * kummer_beta p n := by ring
     rw [heq]
     exact hsum
-  have hcpow : 1 ≤ c ^ m := Nat.one_le_pow m c hcpos
-  have hunitNorm : padicNorm p ((c : ℚ) ^ m - 1) = 1 := by
-    simpa [Nat.cast_sub hcpow] using
-      (padicNorm.nat_eq_one_iff (p := p) (c ^ m - 1)).2 hmunit
-  rw [kummer_padicBound, padicNorm.mul, hunitNorm, one_mul] at htotal
-  exact htotal
+  exact kummer_bound_of_unit_mul hcpos hmunit htotal
 
 /-- **Kummer's congruence.** Let $p$ be a prime, let $B_j$ denote the $j$-th Bernoulli number,
 with $B_1 = -1/2$, and let $t$ be a natural number. Let $m$ and $n$ be natural numbers, neither
@@ -716,9 +719,77 @@ public theorem kummer_congruence {p m n t : ℕ} [Fact (Nat.Prime p)]
   · exact Or.inl hzero
   · right
     have hne : kummer_beta p m - kummer_beta p n ≠ 0 := sub_ne_zero.mpr hzero
-    rw [kummer_padicBound, padicNorm.eq_zpow_of_nonzero hne] at hbound
+    rw [kummer_padicBound, padicNorm.eq_zpow_of_ne_zero hne] at hbound
     have hpq : (1 : ℚ) < p := by exact_mod_cast (Fact.out : Nat.Prime p).one_lt
     have hexp := (zpow_le_zpow_iff_right₀ hpq).mp hbound
     omega
+
+private lemma voronoi_small_mul {p : ℕ} [Fact p.Prime] {u v : ℚ}
+    (hu : padicNorm p u ≤ 1) (hv : padicNorm p v < 1) : padicNorm p (u * v) < 1 := by
+  rw [padicNorm.mul]; exact (mul_le_mul_of_nonneg_right hu (padicNorm.nonneg _)).trans_lt
+    (by simpa using hv)
+
+private lemma voronoi_error {p k : ℕ} [Fact p.Prime] (hk : 2 ≤ k) (hlt : k < p - 1) :
+    padicNorm p (kummer_E p k) < 1 := by
+  have hp : p.Prime := Fact.out
+  have hunit : padicNorm p ((k : ℚ) + 1) = 1 := by
+    have hd : ¬p ∣ k + 1 := fun h ↦ (Nat.le_of_dvd (by omega) h).not_gt (by omega)
+    simpa using (padicNorm.nat_eq_one_iff (k + 1)).mpr hd
+  obtain ⟨u,hu⟩ := hp.odd_of_ne_two (by omega)
+  apply padicNorm.sum_lt' _ (by decide)
+  intro i hi
+  have hi' : i < k := Finset.mem_range.mp hi
+  have hden := Rat.padicValuation_le_one_iff.mp (padicValuation_bernoulli_le_one
+    (j := i) hu (by omega) (by omega))
+  have hB : padicNorm p (bernoulli i) ≤ 1 := by
+    nth_rw 1 [← (bernoulli i).num_div_den]
+    rw [padicNorm.div,(padicNorm.nat_eq_one_iff _).mpr hden,div_one]; exact padicNorm.of_int _
+  rw [padicNorm.div,hunit,div_one]
+  apply voronoi_small_mul
+  · rw [padicNorm.mul]; exact (mul_le_mul_of_nonneg_right hB (padicNorm.nonneg _)).trans
+      (by simpa using padicNorm.of_nat (p := p) ((k + 1).choose i))
+  · simpa only [Nat.cast_pow] using (padicNorm.nat_lt_one_iff (p ^ (k - i))).mpr
+      (dvd_pow_self p (by omega))
+
+/-- **Voronoi's floor-sum congruence in the first prime range.** Let $p$ be prime, $b$ a
+nonnegative integer coprime to $p$, and $k$ even with $2\le k<p-1$. Write $B_k=N_k/D_k$ in
+lowest terms with $D_k>0$. Then $(b^k-1)N_k$ is congruent modulo $p$ to $k b^{k-1} D_k$
+times the sum of $j^{k-1}\lfloor bj/p\rfloor$ over $0\le j<p$; the term at zero vanishes.
+
+Source: [NIST DLMF, §24.10(iii)](https://dlmf.nist.gov/24.10#E7), (24.10.7),
+specialized to a prime modulus and the stated index range. -/
+public theorem voronoi_bernoulli_prime_congruence {p k b : ℕ} (hp : p.Prime) (hk : 2 ≤ k)
+    (hlt : k < p - 1) (_he : Even k) (hb : b.Coprime p) :
+    ((b : ℤ) ^ k - 1) * (bernoulli k).num ≡
+      (k : ℤ) * (b : ℤ) ^ (k - 1) * (bernoulli k).den *
+        ((∑ j ∈ Finset.range p, j ^ (k - 1) * (b * j / p) : ℕ) : ℤ) [ZMOD p] := by
+  let _ : Fact p.Prime := ⟨hp⟩
+  have hkq : (k : ℚ) ≠ 0 := by positivity
+  have hku : padicNorm p (k : ℚ) = 1 := (padicNorm.nat_eq_one_iff _).mpr
+    (fun h ↦ (Nat.le_of_dvd (by omega) h).not_gt (by omega))
+  have hH : padicNorm p ((kummer_H p b k : ℚ) / ((k : ℚ) * p)) < 1 := by
+    obtain ⟨a,ha⟩ := kummer_H_dvd_sq p b k
+    have H : (kummer_H p b k : ℚ) / ((k : ℚ) * p) = (a / k) * (p : ℚ) := by
+      rw [ha]; push_cast; field_simp
+    rw [H]; apply voronoi_small_mul _ padicNorm.padicNorm_p_lt_one_of_prime
+    rw [padicNorm.div,hku,div_one]; exact padicNorm.of_nat _
+  have hD := (padicNorm.int_lt_one_iff (p := p) _).mpr (kummer_D_dvd p b k)
+  have hC : padicNorm p (((b : ℚ) ^ k - 1) / k) ≤ 1 := by
+    rw [padicNorm.div,hku,div_one]
+    exact_mod_cast (padicNorm.of_int (p := p) ((b : ℤ) ^ k - 1))
+  have hE := voronoi_small_mul hC (voronoi_error hk hlt)
+  have hs : padicNorm p ((((b : ℚ) ^ k - 1) * bernoulli k / k) -
+      (b : ℚ) ^ (k - 1) * kummer_W p b k) < 1 := by
+    rw [kummer_voronoi_identity p b k hp.pos hb (by omega)]
+    exact padicNorm.sub.trans_lt (max_lt (padicNorm.nonarchimedean.trans_lt (max_lt hD hH)) hE)
+  apply Int.ModEq.symm; apply Int.modEq_iff_dvd.mpr
+  apply (padicNorm.int_lt_one_iff _).mp
+  change padicNorm p ((((b : ℤ) ^ k - 1) * (bernoulli k).num -
+    (k : ℤ) * (b : ℤ) ^ (k - 1) * (bernoulli k).den * (kummer_W p b k : ℤ) : ℤ) : ℚ) < 1
+  push_cast
+  have H := voronoi_small_mul (padicNorm.of_nat (p := p) (k * (bernoulli k).den)) hs
+  push_cast at H
+  convert H using 2
+  rw [← (bernoulli k).mul_den_eq_num]; field_simp
 
 end MetaMathlibExt

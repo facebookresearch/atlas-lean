@@ -285,4 +285,49 @@ theorem trace_partialTraceRight_mul [Fintype m] [Fintype n] [DecidableEq n]
     · simp
   rw [hL, hR]
 
+-- The matrix units on the product index are themselves Kronecker products.
+private theorem ext_kronecker {P : Type*} [AddCommMonoid P] [Module 𝕜 P] [Finite m] [Finite n]
+    {f g : Matrix (m × n) (m × n) 𝕜 →ₗ[𝕜] P}
+    (h : ∀ (A : Matrix m m 𝕜) (B : Matrix n n 𝕜), f (A ⊗ₖ B) = g (A ⊗ₖ B)) : f = g := by
+  classical
+  apply Matrix.ext_linearMap
+  rintro ⟨i, j⟩ ⟨i', j'⟩
+  apply LinearMap.ext
+  intro c
+  simpa only [LinearMap.comp_apply, Matrix.singleLinearMap_apply, Matrix.single_kronecker_single,
+    mul_one] using
+    h (Matrix.single i i' c) (Matrix.single j j' 1)
+
+/-- **The product rules characterize both partial traces.** Let $I,J$ be finite index sets and
+let the scalars be real or complex. On square matrices indexed by $I\times J$, the partial
+traces over $I$ and over $J$ are linear maps. The first is the unique linear map sending
+$A\otimes B$ to $\operatorname{tr}(A)B$ for all square matrices $A$ on $I$ and $B$ on $J$;
+the second is uniquely determined by $A\otimes B\mapsto\operatorname{tr}(B)A$.
+Either index set may be empty.
+
+Source: J. Watrous, *The Theory of Quantum Information*, Cambridge University Press, 2018,
+§2.1.3, equations (2.32)–(2.34), p. 68 (https://cs.uwaterloo.ca/~watrous/TQI/TQI.pdf),
+for complex matrices on nonempty finite alphabets. The real and empty-index cases are
+derived here. -/
+theorem partialTrace_unique_of_kronecker [Fintype m] [Fintype n] :
+    (∃ L : Matrix (m × n) (m × n) 𝕜 →ₗ[𝕜] Matrix n n 𝕜, ⇑L = partialTraceLeft ∧
+      ∀ F : Matrix (m × n) (m × n) 𝕜 →ₗ[𝕜] Matrix n n 𝕜,
+        (∀ (A : Matrix m m 𝕜) (B : Matrix n n 𝕜), F (A ⊗ₖ B) = A.trace • B) ↔ F = L) ∧
+    (∃ R : Matrix (m × n) (m × n) 𝕜 →ₗ[𝕜] Matrix m m 𝕜, ⇑R = partialTraceRight ∧
+      ∀ F : Matrix (m × n) (m × n) 𝕜 →ₗ[𝕜] Matrix m m 𝕜,
+        (∀ (A : Matrix m m 𝕜) (B : Matrix n n 𝕜), F (A ⊗ₖ B) = B.trace • A) ↔ F = R) := by
+  constructor
+  · let L : Matrix (m × n) (m × n) 𝕜 →ₗ[𝕜] Matrix n n 𝕜 :=
+      ⟨⟨partialTraceLeft, partialTraceLeft_add⟩, partialTraceLeft_smul⟩
+    refine ⟨L, rfl, fun F ↦ ⟨fun h ↦ ext_kronecker fun A B ↦ ?_, ?_⟩⟩
+    · exact (h A B).trans (partialTraceLeft_kronecker A B).symm
+    · rintro rfl
+      exact partialTraceLeft_kronecker
+  · let R : Matrix (m × n) (m × n) 𝕜 →ₗ[𝕜] Matrix m m 𝕜 :=
+      ⟨⟨partialTraceRight, partialTraceRight_add⟩, partialTraceRight_smul⟩
+    refine ⟨R, rfl, fun F ↦ ⟨fun h ↦ ext_kronecker fun A B ↦ ?_, ?_⟩⟩
+    · exact (h A B).trans (partialTraceRight_kronecker A B).symm
+    · rintro rfl
+      exact partialTraceRight_kronecker
+
 end MathlibExt.LinearAlgebra.Matrix.PartialTrace

@@ -78,8 +78,7 @@ private theorem bddBelow_energies {w : E → ℝ} (hw : 0 ≤ w) (s t : V) :
     BddBelow {q | ∃ x : V → ℝ, x s = 0 ∧ x t = 1 ∧ q = x ⬝ᵥ (laplacian end₁ end₂ w *ᵥ x)} := by
   refine ⟨0, ?_⟩
   rintro q ⟨x, -, -, rfl⟩
-  rw [dotProduct_mulVec_laplacian]
-  exact Finset.sum_nonneg fun e _ => mul_nonneg (hw e) (sq_nonneg _)
+  exact (posSemidef_laplacian end₁ end₂ hw).dotProduct_mulVec_nonneg x
 
 /-- **Effective conductance is nonnegative** for nonnegative weights. -/
 theorem effectiveConductance_nonneg {w : E → ℝ} (hw : 0 ≤ w) (s t : V) :
@@ -88,8 +87,7 @@ theorem effectiveConductance_nonneg {w : E → ℝ} (hw : 0 ≤ w) (s t : V) :
       q = x ⬝ᵥ (laplacian end₁ end₂ w *ᵥ x)}.Nonempty
   · refine le_csInf hne ?_
     rintro q ⟨x, -, -, rfl⟩
-    rw [dotProduct_mulVec_laplacian]
-    exact Finset.sum_nonneg fun e _ => mul_nonneg (hw e) (sq_nonneg _)
+    exact (posSemidef_laplacian end₁ end₂ hw).dotProduct_mulVec_nonneg x
   · rw [Set.not_nonempty_iff_eq_empty] at hne
     rw [effectiveConductance, hne, Real.sInf_empty]
 
@@ -175,8 +173,8 @@ theorem effectiveResistance_eq_sub_of_laplacian_mulVec {w : E → ℝ} (hw : 0 �
   have hvLv : v ⬝ᵥ (L *ᵥ v) = r := by
     rw [hv, dotProduct_sub, dotProduct_single, dotProduct_single, mul_one, mul_one]
   have hr0 : 0 ≤ r := by
-    rw [← hvLv, dotProduct_mulVec_laplacian]
-    exact Finset.sum_nonneg fun e _ => mul_nonneg (hw e) (sq_nonneg _)
+    rw [← hvLv]
+    exact (posSemidef_laplacian end₁ end₂ hw).dotProduct_mulVec_nonneg v
   have hr : 0 < r := by
     refine lt_of_le_of_ne hr0 fun h => ?_
     have hL := laplacian_mulVec_eq_zero_of_energy_eq_zero end₁ end₂ hw (hvLv.trans h.symm)
@@ -207,9 +205,7 @@ theorem effectiveResistance_eq_sub_of_laplacian_mulVec {w : E → ℝ} (hw : 0 �
     have hsym : xs ⬝ᵥ (L *ᵥ y) = y ⬝ᵥ (L *ᵥ xs) := by
       rw [Matrix.dotProduct_mulVec, ← Matrix.mulVec_transpose, laplacian_transpose,
         dotProduct_comm]
-    have hyy : 0 ≤ y ⬝ᵥ (L *ᵥ y) := by
-      rw [dotProduct_mulVec_laplacian]
-      exact Finset.sum_nonneg fun e _ => mul_nonneg (hw e) (sq_nonneg _)
+    have hyy : 0 ≤ y ⬝ᵥ (L *ᵥ y) := (posSemidef_laplacian end₁ end₂ hw).dotProduct_mulVec_nonneg y
     have hx : x = xs + y := by simp [y]
     rw [hx, Matrix.mulVec_add, add_dotProduct, dotProduct_add, dotProduct_add, hsym, hy,
       hEs]

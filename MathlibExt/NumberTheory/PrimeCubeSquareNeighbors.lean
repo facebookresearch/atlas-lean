@@ -67,6 +67,14 @@ private theorem square_mod_three_ne_two (a : ℤ) : a ^ 2 % 3 ≠ 2 := by
 private theorem quadratic_pos (a : ℤ) : 0 < a ^ 2 + a + 1 := by
   nlinarith [sq_nonneg (2 * a + 1)]
 
+/-- No integer square lies strictly between the squares of consecutive integers `m` and
+`m + 1` with `0 ≤ m`. -/
+private theorem not_sq_between {m b : ℤ} (hm : 0 ≤ m) (hlo : m ^ 2 < b ^ 2)
+    (hhi : b ^ 2 < (m + 1) ^ 2) : False := by
+  have hlo' : m.natAbs ^ 2 < b.natAbs ^ 2 := by zify; rwa [sq_abs, sq_abs]
+  have hhi' : b.natAbs ^ 2 < (m.natAbs + 1) ^ 2 := by zify; rwa [sq_abs, abs_of_nonneg hm]
+  exact Nat.not_exists_sq' hlo' hhi' ⟨b.natAbs, rfl⟩
+
 private theorem quadratic_not_square {a : ℤ} (ha : 0 < a ∨ a < -1) :
     ¬ IsSquare (a ^ 2 + a + 1) := by
   suffices h : ∀ n : ℤ, 0 < n → ¬ IsSquare (n ^ 2 + n + 1) by
@@ -75,11 +83,7 @@ private theorem quadratic_not_square {a : ℤ} (ha : 0 < a ∨ a < -1) :
     · convert h (-a - 1) (by omega) using 2
       ring
   rintro n hn ⟨b, hb⟩
-  have hlo : n ^ 2 < |b| ^ 2 := by rw [sq_abs]; nlinarith
-  have hhi : |b| ^ 2 < (n + 1) ^ 2 := by rw [sq_abs]; nlinarith
-  have hl := (sq_lt_sq₀ hn.le (abs_nonneg b)).mp hlo
-  have hh := (sq_lt_sq₀ (abs_nonneg b) (by omega)).mp hhi
-  omega
+  exact not_sq_between (b := b) hn.le (by nlinarith) (by nlinarith)
 
 /-- If the product were a square, twice its nonnegative root would be
 strictly between the sum of the factors minus one and the sum itself. -/
@@ -89,19 +93,9 @@ private theorem close_factors_not_square {a : ℤ} (ha : a ≠ 1) :
   rintro ⟨b, hb⟩
   have hsum : 0 ≤ a ^ 2 + 2 + (a ^ 2 + a + 1) - 1 := by
     linarith [quadratic_pos a, sq_nonneg a]
-  have hroot : (2 * |b|) ^ 2 = 4 * ((a ^ 2 + 2) * (a ^ 2 + a + 1)) := by
-    rw [mul_pow, sq_abs, ← hb]
-    norm_num
-  have hlo : (a ^ 2 + 2 + (a ^ 2 + a + 1) - 1) ^ 2 < (2 * |b|) ^ 2 := by
-    rw [hroot]
-    nlinarith [sq_nonneg (a + 2), sq_nonneg a]
-  have hhi : (2 * |b|) ^ 2 < (a ^ 2 + 2 + (a ^ 2 + a + 1)) ^ 2 := by
-    rw [hroot]
-    nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr ha)]
-  have hnonneg : 0 ≤ 2 * |b| := by positivity
-  have hl := (sq_lt_sq₀ hsum hnonneg).mp hlo
-  have hh := (sq_lt_sq₀ hnonneg (by omega)).mp hhi
-  omega
+  refine not_sq_between (b := 2 * b) hsum ?_ ?_
+  · nlinarith [sq_nonneg (a + 2), sq_nonneg a]
+  · nlinarith [sq_pos_of_ne_zero (sub_ne_zero.mpr ha)]
 
 end not_exists_prime_cube_square_neighbors_of_cube
 

@@ -27,7 +27,9 @@ universe r v w
 namespace PiTensorProduct
 variable (R : Type r) [CommSemiring R]
 
-/-- The ordered last-factor splitting commutes with a family of linear maps. -/
+/-- For linear maps `f_j : V_j →ₗ[R] W_j` over a commutative semiring, the ordered splitting
+`s_V : (⨂ j : Fin (n + 1), V_j) ≃ₗ[R] (⨂ j : Fin n, V_{j.castSucc}) ⊗[R] V_{last n}`
+satisfies `s_W ∘ (⨂ j, f_j) = ((⨂ j : Fin n, f_{j.castSucc}) ⊗ f_{last n}) ∘ s_V`. -/
 theorem finSnocEquiv_naturality (n : ℕ)
     (V : Fin (n + 1) → Type v) (W : Fin (n + 1) → Type w)
     [∀ j, AddCommMonoid (V j)] [∀ j, Module R (V j)]

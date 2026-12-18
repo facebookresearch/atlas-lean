@@ -136,7 +136,8 @@ theorem dedekindSixSquaresA0_A3_small :
     (dedekindSixSquaresA0 3, dedekindSixSquaresA3 3) = (4, 1) ∧
       (dedekindSixSquaresA0 4, dedekindSixSquaresA3 4) = (9, 4) ∧
       (dedekindSixSquaresA0 5, dedekindSixSquaresA3 5) = (21, 14) := by
-  decide +kernel
+  simp only [dedekindSixSquaresA0, dedekindSixSquaresA3, catalan_eq_centralBinom_div]
+  decide
 
 /-- **Second and third six-squares moments over a cubic field of negative discriminant.** Let
 $K$ be a number field of degree $3$ over $\mathbb{Q}$ with negative discriminant. For $n \ge 1$

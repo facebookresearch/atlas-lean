@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Convex.Hull
 public import Mathlib.Combinatorics.SimpleGraph.Matching
 public import Mathlib.Data.Finset.Sym
 public import Mathlib.Basic.Real.Basic
+import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.Convex.KreinMilman
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.Tactic.FieldSimp
@@ -20,10 +21,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Edmonds' matching polytope theorem
+# Edmonds' matching and perfect matching polytope theorems
 
 `matchingPolytope_eq` describes the convex hull of the incidence vectors of matchings by the
 vertex degree and odd-set inequalities, together with nonnegativity.
+`perfectMatchingPolytope_eq` restricts this description to vectors of degree one at every vertex,
+where the odd-set inequalities become lower bounds on the weight of each odd cut.
 
 The proof studies nonnegative edge weights for which every matching has weight at most one.
 At an extreme point of this set, it suffices to identify a degree or odd-set inequality tight on
@@ -87,6 +90,11 @@ private theorem covered_card [DecidableEq V] (h₂ : ∀ e, (ends e).card = 2) {
   rw [covered, card_biUnion hm]
   simp [h₂]
 
+/-- If every `ends e` has two elements, then `ends e = {a, b}` for distinct `a, b ∈ ends e`. -/
+private theorem ends_eq_pair [DecidableEq V] (h₂ : ∀ e, (ends e).card = 2) {e : E} {a b : V}
+    (hab : a ≠ b) (ha : a ∈ ends e) (hb : b ∈ ends e) : ends e = {a, b} :=
+  eq_of_superset_of_card_ge (insert_subset ha (singleton_subset_iff.mpr hb)) (by simp [h₂, hab])
+
 -- A largest set containing the starting vertex and at least |S| − 1 internal edges is closed
 -- under both edge sets. Adding the other endpoint of a crossing edge preserves the count.
 private theorem exists_closed_set [Finite V] [DecidableEq V]
@@ -106,9 +114,6 @@ private theorem exists_closed_set [Finite V] [DecidableEq V]
     intro e he u hue hu z hz
     by_contra hzs
     have huz : u ≠ z := fun h => hzs (h ▸ hu)
-    have hpair : ends e = {u, z} :=
-      (Finset.eq_of_subset_of_card_le (by simpa [insert_subset_iff] using And.intro hue hz :
-        ({u, z} : Finset V) ⊆ ends e) (by simp [h₂, huz])).symm
     let s := insert z S
     have hin (F : Finset E) : inside ends F S ⊆ inside ends F s :=
       fun i hi => mem_filter.mpr ⟨(mem_filter.mp hi).1,
@@ -117,7 +122,7 @@ private theorem exists_closed_set [Finite V] [DecidableEq V]
       apply card_lt_card
       refine Finset.ssubset_iff_subset_ne.mpr ⟨hin M, fun heq => hzs ?_⟩
       have him : e ∈ inside ends M s :=
-        mem_filter.mpr ⟨he, by simp [s, hpair, hu, insert_subset_iff]⟩
+        mem_filter.mpr ⟨he, by simp [s, ends_eq_pair ends h₂ huz hue hz, hu, insert_subset_iff]⟩
       have := (mem_filter.mp (heq.symm ▸ him : e ∈ inside ends M S)).2
       exact this hz
     have hns := card_le_card (hin N)
@@ -282,11 +287,8 @@ private theorem tight_row [Finite V] [DecidableEq V]
     apply mem_filter.mpr ⟨mem_univ _, ?_⟩
     by_cases hab : a = b
     · exact hab ▸ (mem_filter.mp hau).2
-    have hpair : ends f = {a, b} := (eq_of_subset_of_card_le (by
-      simpa [insert_subset_iff] using And.intro ha hb : {a, b} ⊆ ends f)
-        (by simp [h₂, hab])).symm
     exact related_trans ends h₂ hex (mem_filter.mp hau).2
-      (related_endpoints ends hpos (hm.1 hf) hpair)
+      (related_endpoints ends hpos (hm.1 hf) (ends_eq_pair ends h₂ hab ha hb))
   have hmiss {M} (hm : best ends pos w M) : (U \ covered ends M).card ≤ 1 := by
     apply card_le_one.mpr
     intro a ha b hb
@@ -564,6 +566,12 @@ private theorem feasible_convex : Convex ℝ (feasible G) := by
     fun v => sum_le _ _ (hx.2.1 v) (hy.2.1 v),
     fun U hU => sum_le _ _ (hx.2.2 U hU) (hy.2.2 U hU)⟩
 
+omit [Fintype V] [DecidableRel G.Adj] in
+/-- The edges of `M` with both endpoints in `U` are those of `M` whose pair lies in `U.sym2`. -/
+private theorem inside_toFinset (M : Finset G.edgeSet) (U : Finset V) :
+    WeightProof.inside (fun e : G.edgeSet => e.val.toFinset) M U = M.filter (·.val ∈ U.sym2) :=
+  filter_congr fun e _ => by simp [Finset.subset_iff, mem_sym2_iff]
+
 private theorem matching_subset : matchingPolytope G ⊆ feasible G := by
   classical
   apply convexHull_min _ (feasible_convex G)
@@ -590,14 +598,10 @@ private theorem matching_subset : matchingPolytope G ⊆ feasible G := by
       WeightProof.incident_card ends hm v :
       (edges.filter (fun e => v ∈ e.val)).card ≤ 1)
   · intro U _
-    rw [sum_on]
-    have he (e : G.edgeSet) : ends e ⊆ U ↔ e.val ∈ U.sym2 := by
-      simp only [ends, Finset.subset_iff, Sym2.mem_toFinset, mem_sym2_iff]
+    rw [sum_on, ← inside_toFinset]
     have h₂ (e : G.edgeSet) : (ends e).card = 2 :=
       Sym2.card_toFinset_of_not_isDiag _ (G.not_isDiag_of_mem_edgeSet e.property)
-    exact_mod_cast (by simpa only [WeightProof.inside, he] using
-      WeightProof.internal_card ends h₂ hm U :
-      (edges.filter (fun e => e.val ∈ U.sym2)).card ≤ U.card / 2)
+    exact_mod_cast WeightProof.internal_card ends h₂ hm U
 
 omit [Fintype V] [DecidableEq V] [DecidableRel G.Adj] in
 private theorem matching_closed [Finite V] : IsClosed (matchingPolytope G) := by
@@ -662,11 +666,190 @@ theorem matchingPolytope_eq :
     simpa only [ends, Sym2.mem_toFinset] using hx.2.1 v
   have ho (U : Finset V) (hU : Odd U.card) :
       ∑ e ∈ WeightProof.inside ends univ U, x e ≤ (U.card / 2 : ℕ) := by
-    have he (e : G.edgeSet) : ends e ⊆ U ↔ e.val ∈ U.sym2 := by
-      simp only [ends, Finset.subset_iff, Sym2.mem_toFinset, mem_sym2_iff]
-    simpa only [WeightProof.inside, he] using hx.2.2 U hU
+    simpa only [ends, inside_toFinset] using hx.2.2 U hU
   exact WeightProof.mem_of_polar ends x hx.1
     (fun _ hw => WeightProof.polar_bound ends h₂ x hx.1 hd ho hw)
     (matchingPolytope G) (convex_convexHull ℝ _) (matching_closed G) (fun _ => indicator_mem G)
+
+private def incidentWeight (x : G.edgeSet → ℝ) (v : V) : ℝ :=
+  ∑ e ∈ univ.filter (fun e : G.edgeSet => v ∈ (e : Sym2 V)), x e
+
+private theorem incidentWeight_combination {ι : Type} [Fintype ι] (w : ι → ℝ)
+    (z : ι → G.edgeSet → ℝ) (v : V) :
+    incidentWeight G (∑ i, w i • z i) v = ∑ i, w i * incidentWeight G (z i) v := by
+  simp only [incidentWeight, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, mul_sum]
+  rw [sum_comm]
+
+open Classical in
+private theorem incidentWeight_incidence {M : G.Subgraph} (hm : M.IsMatching) (v : V) :
+    incidentWeight G (edgeIncidence G M) v = if v ∈ M.verts then 1 else 0 := by
+  classical
+  unfold incidentWeight
+  by_cases hv : v ∈ M.verts
+  · obtain ⟨u, hu, _⟩ := hm hv
+    let e : G.edgeSet := ⟨s(v, u), M.adj_sub hu⟩
+    have he : e ∈ univ.filter (fun e : G.edgeSet => v ∈ (e : Sym2 V)) :=
+      mem_filter.mpr ⟨mem_univ _, Sym2.mem_mk_left ..⟩
+    have hM : e.val ∈ M.edgeSet := SimpleGraph.Subgraph.mem_edgeSet.mpr hu
+    rw [ite_eq_left hv, sum_eq_single e]
+    · simp [edgeIncidence, hM]
+    · intro f hf hfe
+      have hn : f.val ∉ M.edgeSet := fun h => hfe
+        (eq_of_common_vertex G hm h hM (mem_filter.mp hf).2 (mem_filter.mp he).2)
+      simp [edgeIncidence, hn]
+    · exact fun hn => (hn he).elim
+  · rw [ite_eq_right hv]
+    apply sum_eq_zero
+    intro e he
+    obtain ⟨u, hu⟩ := Sym2.mem_iff_exists.mp (mem_filter.mp he).2
+    have hn : e.val ∉ M.edgeSet := by
+      rw [hu, SimpleGraph.Subgraph.mem_edgeSet]
+      exact fun h => hv (M.edge_vert h)
+    simp [edgeIncidence, hn]
+
+private theorem matching_degrees_le {x : G.edgeSet → ℝ} (hx : x ∈ matchingPolytope G)
+    (v : V) : incidentWeight G x v ≤ 1 := (matching_subset G hx).2.1 v
+
+-- The perfect matching polytope is the face on which every vertex constraint is tight.
+private theorem perfect_eq_saturated : perfectMatchingPolytope G =
+    {x ∈ matchingPolytope G | ∀ v, incidentWeight G x v = 1} := by
+  classical
+  ext x
+  constructor
+  · intro hx
+    have hsub : perfectMatchingPolytope G ⊆ matchingPolytope G :=
+      convexHull_mono (fun _ ⟨M, hM, he⟩ => ⟨M, hM.1, he⟩)
+    obtain ⟨ι, hι, w, z, _, hsum, hz, he⟩ := mem_convexHull_iff_exists_fintype.mp hx
+    let _ := hι
+    refine ⟨hsub hx, fun v => ?_⟩
+    rw [← he, incidentWeight_combination]
+    calc
+      _ = ∑ i, w i := by
+        apply sum_congr rfl
+        intro i _
+        obtain ⟨M, hM, hMi⟩ := hz i
+        rw [hMi, incidentWeight_incidence G hM.1, ite_eq_left (hM.2 v), mul_one]
+      _ = 1 := hsum
+  · rintro ⟨hx, htight⟩
+    obtain ⟨ι, hι, w, z, hw, hsum, hz, he⟩ := mem_convexHull_iff_exists_fintype.mp hx
+    let _ := hι
+    let t := univ.filter (fun i => 0 < w i)
+    have weight_zero (i : ι) (hi : i ∉ t) : w i = 0 :=
+      le_antisymm (le_of_not_gt (fun h => hi (mem_filter.mpr ⟨mem_univ _, h⟩))) (hw i)
+    have htsum : ∑ i ∈ t, w i = 1 := by
+      rw [sum_subset (subset_univ t) (fun i _ hi => weight_zero i hi), hsum]
+    have deg_le (i : ι) (v : V) : incidentWeight G (z i) v ≤ 1 :=
+      matching_degrees_le G (subset_convexHull ℝ _ (hz i)) v
+    have tight (i : ι) (hi : i ∈ t) (v : V) : incidentWeight G (z i) v = 1 := by
+      have hzsum : ∑ j, w j * (1 - incidentWeight G (z j) v) = 0 := by
+        simp only [mul_sub, mul_one, sum_sub_distrib, hsum]
+        rw [← incidentWeight_combination, he, htight v, sub_self]
+      have hnonneg (j : ι) : 0 ≤ w j * (1 - incidentWeight G (z j) v) :=
+        mul_nonneg (hw j) (sub_nonneg.mpr (deg_le j v))
+      have hle := single_le_sum (fun j (_ : j ∈ univ) => hnonneg j) (mem_univ i)
+      rw [hzsum] at hle
+      have hz0 := le_antisymm hle (hnonneg i)
+      exact (sub_eq_zero.mp ((mul_eq_zero.mp hz0).resolve_left
+        (ne_of_gt (mem_filter.mp hi).2))).symm
+    have hm : t.centerMass w z ∈ perfectMatchingPolytope G := by
+      apply t.centerMass_mem_convexHull (fun i _ => hw i) (htsum.symm ▸ zero_lt_one)
+      intro i hi
+      obtain ⟨M, hM, hMi⟩ := hz i
+      refine ⟨M, ⟨hM, fun v => ?_⟩, hMi⟩
+      have hv := tight i hi v
+      rw [hMi, incidentWeight_incidence G hM] at hv
+      by_cases h : v ∈ M.verts
+      · exact h
+      · rw [ite_eq_right h] at hv
+        exact (zero_ne_one hv).elim
+    have hcomb : ∑ i ∈ t, w i • z i = ∑ i, w i • z i := by
+      apply sum_subset (subset_univ t)
+      intro i _ hi
+      rw [weight_zero i hi, zero_smul]
+    rw [Finset.centerMass_eq_of_sum_1 _ _ htsum, hcomb, he] at hm
+    exact hm
+
+private def internalWeight (x : G.edgeSet → ℝ) (U : Finset V) : ℝ :=
+  ∑ e ∈ univ.filter (fun e : G.edgeSet => (e : Sym2 V) ∈ U.sym2), x e
+
+private def cutWeight (x : G.edgeSet → ℝ) (U : Finset V) : ℝ :=
+  ∑ e ∈ univ.filter (fun e : G.edgeSet =>
+    (e : Sym2 V) ∉ U.sym2 ∧ (e : Sym2 V) ∉ (univ \ U).sym2), x e
+
+-- Edges inside the set contribute twice, and crossing edges contribute once.
+private theorem incidentWeight_balance (x : G.edgeSet → ℝ) (U : Finset V) :
+    ∑ v ∈ U, incidentWeight G x v = 2 * internalWeight G x U + cutWeight G x U := by
+  classical
+  calc
+    ∑ v ∈ U, incidentWeight G x v =
+        ∑ e : G.edgeSet, ∑ v ∈ U, if v ∈ (e : Sym2 V) then x e else 0 := by
+      simp only [incidentWeight, sum_filter]
+      rw [sum_comm]
+    _ = ∑ e : G.edgeSet, ((if (e : Sym2 V) ∈ U.sym2 then 2 * x e else 0) +
+        if (e : Sym2 V) ∉ U.sym2 ∧ (e : Sym2 V) ∉ (univ \ U).sym2 then x e else 0) := by
+      apply sum_congr rfl
+      intro e _
+      rcases e with ⟨e, he⟩
+      induction e using Sym2.ind with
+      | _ u v =>
+        let a := x (⟨s(u, v), he⟩ : G.edgeSet)
+        have hne : u ≠ v := G.ne_of_adj (show G.Adj u v from he)
+        have split (z : V) : (if z ∈ s(u, v) then a else 0) =
+            (if z = u then a else 0) + if z = v then a else 0 := by
+          by_cases hu : z = u
+          · subst z
+            simp [Sym2.mem_iff, hne]
+          by_cases hv : z = v
+          · subst z
+            simp [Sym2.mem_iff, hne.symm]
+          · simp [Sym2.mem_iff, hu, hv]
+        change (∑ z ∈ U, if z ∈ s(u, v) then a else 0) = _
+        simp only [split, sum_add_distrib, sum_ite_eq', Finset.mk_mem_sym2_iff,
+          mem_sdiff, mem_univ, true_and]
+        by_cases hu : u ∈ U <;> by_cases hv : v ∈ U <;> simp [hu, hv, a, two_mul]
+    _ = _ := by
+      simp only [internalWeight, cutWeight, sum_filter, sum_add_distrib, mul_sum, mul_ite,
+        mul_zero]
+
+private theorem saturated_balance (x : G.edgeSet → ℝ) (U : Finset V)
+    (h : ∀ v, incidentWeight G x v = 1) :
+    (U.card : ℝ) = 2 * internalWeight G x U + cutWeight G x U := by
+  simpa [h] using incidentWeight_balance G x U
+
+private theorem odd_card_cast {n : ℕ} (h : Odd n) :
+    (n : ℝ) = 2 * ((n / 2 : ℕ) : ℝ) + 1 := by
+  have he : n = 2 * (n / 2) + 1 := by
+    obtain ⟨k, hk⟩ := h
+    omega
+  exact_mod_cast he
+
+/-- **Edmonds' perfect matching polytope theorem.** The perfect matching polytope of a finite graph
+is the set of `x ∈ ℝ^E` with `x ≥ 0`, `x(δ(v)) = 1` for every vertex `v`, and `x(δ(U)) ≥ 1` for
+every vertex set `U` of odd size, where `δ(U)` is the set of edges with exactly one end in `U`
+(Schrijver, *A Course in Combinatorial Optimization*, §5.4, Corollary 5.6a). -/
+theorem perfectMatchingPolytope_eq :
+    perfectMatchingPolytope G =
+      {x | (∀ e, 0 ≤ x e) ∧
+        (∀ v : V, ∑ e ∈ univ.filter (fun e : G.edgeSet => v ∈ (e : Sym2 V)), x e = 1) ∧
+        ∀ U : Finset V, Odd U.card →
+          1 ≤ ∑ e ∈ univ.filter (fun e : G.edgeSet =>
+            (e : Sym2 V) ∉ U.sym2 ∧ (e : Sym2 V) ∉ (univ \ U).sym2), x e} := by
+  classical
+  ext x
+  rw [perfect_eq_saturated]
+  constructor
+  · rintro ⟨hm, hd⟩
+    rw [matchingPolytope_eq] at hm
+    refine ⟨hm.1, hd, fun U hU => ?_⟩
+    change 1 ≤ cutWeight G x U
+    have hinside : internalWeight G x U ≤ ((U.card / 2 : ℕ) : ℝ) := hm.2.2 U hU
+    linarith only [hinside, saturated_balance G x U hd, odd_card_cast hU]
+  · rintro ⟨hn, hd, hcut⟩
+    refine ⟨?_, hd⟩
+    rw [matchingPolytope_eq]
+    refine ⟨hn, fun v => (hd v).le, fun U hU => ?_⟩
+    change internalWeight G x U ≤ ((U.card / 2 : ℕ) : ℝ)
+    have hc : 1 ≤ cutWeight G x U := hcut U hU
+    linarith only [hc, saturated_balance G x U hd, odd_card_cast hU]
 
 end MathlibExt.Combinatorics.MatchingPolytopeWanted
