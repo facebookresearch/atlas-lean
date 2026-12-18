@@ -15,10 +15,14 @@ namespace InformationTheory.KilledAudit
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- Apply a transient transition table to a future reading. -/
+/-- For an arbitrary real table `K` on a finite state set, `step K f i = ∑ j, K i j * f j`:
+the table `K` applied to the vector `f`. -/
 @[expose] public noncomputable def step (K : I → I → ℝ) (f : I → ℝ) (i : I) := ∑ j, K i j * f j
 
-/-- Probability of remaining among transient states after the given number of steps. -/
+/-- For an arbitrary real table `K` on a finite state set, `survive K n` is `K ^ n` applied to
+the all-ones vector: `survive K 0 = 1` and `survive K (n + 1) = step K (survive K n)`. When `K`
+has nonnegative entries and row sums at most 1, `survive K n i` is the probability that the walk
+started at `i` is still among the transient states after `n` steps. -/
 @[expose] public noncomputable def survive (K : I → I → ℝ) : ℕ → I → ℝ
   | 0 => fun _ => 1
   | n+1 => step K (survive K n)
