@@ -32,7 +32,7 @@ consecutive difference as a monomial times the product of the pair. Multiplying 
 identities over the pairs expresses the product of the differences as a monomial times
 the product of all `2 * l` paired generating functions. When there are `2 * l + 1`
 factors, the last generating function is left unchanged. Comparing coefficients gives
-both convolution identities for `l, m ≥ 1` and `n ≥ l * (m + l - 1)`. The four-fold
+both convolution identities for all `l` and `m` and every `n ≥ l * (m + l - 1)`. The four-fold
 specialization of orders 2, 3, 4 and 5 has an explicit linear expression in the four
 sequences for `n ≥ 5`. For `m ≥ 1` and `n ≥ 2 * m + 2`, the four-consecutive-step case is
 written as a sum over the index of the second difference.
@@ -324,12 +324,10 @@ private lemma coeff_compProdSum_diff (l m t : ℕ) :
   intro j k
   simp only [map_sub, coeff_fibStepGF, Int.cast_sub]
 
--- Coefficient comparison gives the result without using the positivity hypotheses.
-set_option linter.unusedVariables false in
 /-- **Convolution of an even number of consecutive Fibonacci step sequences.** Write $F^{(s)}_k$
 for the Fibonacci $s$-step numbers, and write $\sum_{K(r,N)}$ for a sum over all
-$(k_1, \dots, k_r) \in \mathbb{N}^r$ with $k_1 + \dots + k_r = N$. For all natural numbers
-$\ell \ge 1$, $m \ge 1$ and $n \ge \ell(m + \ell - 1)$,
+$(k_1, \dots, k_r) \in \mathbb{N}^r$ with $k_1 + \dots + k_r = N$. For all natural numbers $\ell$,
+$m$, and $n$ with $n \ge \ell(m + \ell - 1)$ (with truncated natural subtraction),
 $$
 \sum_{K(2\ell, n - \ell(m + \ell - 1))} \prod_{j=0}^{2\ell-1} F^{(m+j)}_{k_{j+1}} =
 \sum_{K(\ell, n)} \prod_{j=0}^{\ell-1} \left(F^{(m+2j+1)}_{k_{j+1}} - F^{(m+2j)}_{k_{j+1}}\right).
@@ -337,9 +335,11 @@ $$
 
 Source: Robert Frontczak and Karol Gryszka, "General
 Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 35. -/
-theorem compProdSum_even (l m n : ℕ) (hl : 1 ≤ l)
-    (hm : 1 ≤ m) (hn : l * (m + l - 1) ≤ n) :
+Theorem 35.
+The source assumes $\ell \ge 1$ and $m \ge 1$; the cases $\ell = 0$ and $m = 0$ are derived
+here. -/
+theorem compProdSum_even (l m n : ℕ)
+    (hn : l * (m + l - 1) ≤ n) :
     @compProdSum (2 * l) (fun (j : Fin (2 * l)) k =>
         fibStep (m + j.val) k) (n - l * (m + l - 1)) =
       @compProdSum l (fun (j : Fin l) k =>
@@ -444,7 +444,7 @@ theorem compProdSum_four_consecutive (m n : ℕ)
         (fibStep (m + 3) j - fibStep (m + 2) j) *
           (fibStep (m + 1) (n - j) - fibStep m (n - j)) := by
   have hshift : 2 * (m + 2 - 1) = 2 * m + 2 := by omega
-  have h := compProdSum_even 2 m n (by decide) hm (by rwa [hshift])
+  have h := compProdSum_even 2 m n (by rwa [hshift])
   have hseq : (fun (i : Fin 4) k => fibStep (m + i.val) k) =
       (fun i k => ![fibStep m, fibStep (m + 1), fibStep (m + 2), fibStep (m + 3)] i k) := by
     funext i k
@@ -461,12 +461,10 @@ theorem compProdSum_four_consecutive (m n : ℕ)
   push_cast
   simp only [coeff_mul, Finset.Nat.sum_antidiagonal_eq_sum_range_succ_mk, map_sub, hcoeff]
 
--- As in the even case, the coefficient comparison does not use the positivity hypotheses.
-set_option linter.unusedVariables false in
 /-- **Convolution of an odd number of consecutive Fibonacci step sequences.** Write $F^{(s)}_k$
 for the Fibonacci $s$-step numbers, and write $\sum_{K(r,N)}$ for a sum over all
-$(k_1, \dots, k_r) \in \mathbb{N}^r$ with $k_1 + \dots + k_r = N$. For all natural numbers
-$\ell \ge 1$, $m \ge 1$ and $n \ge \ell(m + \ell - 1)$,
+$(k_1, \dots, k_r) \in \mathbb{N}^r$ with $k_1 + \dots + k_r = N$. For all natural numbers $\ell$,
+$m$, and $n$ with $n \ge \ell(m + \ell - 1)$ (with truncated natural subtraction),
 $$
 \sum_{K(2\ell+1, n - \ell(m + \ell - 1))} \prod_{j=0}^{2\ell} F^{(m+j)}_{k_{j+1}} =
 \sum_{K(\ell+1, n)} F^{(m+2\ell)}_{k_{\ell+1}} \prod_{j=0}^{\ell-1}
@@ -475,9 +473,11 @@ $$
 
 Source: Robert Frontczak and Karol Gryszka, "General
 Convolution Sums Involving Fibonacci `m`-Step Numbers",
-Theorem 35. -/
-theorem compProdSum_odd (l m n : ℕ) (hl : 1 ≤ l)
-    (hm : 1 ≤ m) (hn : l * (m + l - 1) ≤ n) :
+Theorem 35.
+The source assumes $\ell \ge 1$ and $m \ge 1$; the cases $\ell = 0$ and $m = 0$ are derived
+here. -/
+theorem compProdSum_odd (l m n : ℕ)
+    (hn : l * (m + l - 1) ≤ n) :
     @compProdSum (2 * l + 1) (fun (j : Fin (2 * l + 1)) k =>
         fibStep (m + j.val) k) (n - l * (m + l - 1)) =
       @compProdSum (l + 1) (fun (j : Fin (l + 1)) k =>

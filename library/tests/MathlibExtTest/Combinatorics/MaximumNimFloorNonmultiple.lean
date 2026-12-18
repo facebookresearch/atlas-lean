@@ -46,7 +46,7 @@ example : maximumNimGrundy (· / 3) 6 ≠ maximumNimGrundy (· / 3) ((3 - 1) * 6
   rw [maximumNimGrundy_div_eq_of_dvd 3 6 (by decide) (by decide) (by decide),
     maximumNimGrundy_eq_F_of_not_dvd 3 4 (by decide) (by decide)]
   have h : maximumNimGrundy (· / 3) 2 = 0 :=
-    maximumNimGrundy_sub_eq_zero 3 1 (by decide) (by decide) (by decide)
+    maximumNimGrundy_sub_eq_zero 3 1 (by decide) (by decide)
   change 2 ≠ maximumNimGrundy (· / 3) 2
   rw [h]
   decide
