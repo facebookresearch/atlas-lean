@@ -27,12 +27,15 @@ Here $\lceil u\rceil$ is the least integer at least $u$. The right-hand minimum 
 
 ## Proof depends on
 
+
 - For $W=\langle AB\rangle_K$, its stabilizer $H=\{x\in L:xW\subseteq W\}$ is a finite-degree intermediate field; the linear Kneser bound of Hou, Leung and Xiang, recalled as Theorem 3.1, applied to the $H$-spans of $A,B$ (whose product still spans $W$) gives the lower bound because their dimensions over $H$ are at least $\lceil r/[H:K]\rceil$ and $\lceil s/[H:K]\rceil$ (§3, pp. 3–4).
 - Choose an intermediate field $H$ attaining the degree minimum, put $h=[H:K]$, $u=\lceil r/h\rceil$ and $v=\lceil s/h\rceil$, and use Lemma 4.1 and Proposition 4.2 to construct $H$-spaces of dimensions $u,v$ with product-span dimension at most $u+v-1$ by taking powers of a transcendental element or, by [Finitely many algebraic elements generate a finite extension](../finitely-generated-algebraic-extension-is-finite.md) and the [Primitive element theorem for finite separable field extensions](../../primitive-element-theorem.md), of a generator of a sufficiently large finite separable subextension; the module formula in [Tower law for degrees of field extensions](../../../../LinearAlgebra/bases-and-dimension/tower-law.md) multiplies dimensions by $h$ on restriction to $K$, after which shrinking the factors to dimensions $r,s$ gives the upper bound (§4, pp. 4–5).
+- [Saturating the factors by the stabilizer preserves their product span](stabilizer-saturation-product-span.md)
+- [The ceiling-minimum upper bound for product spans](product-span-ceiling-upper-bound.md)
 
 ## Expansion
 
-Formalize the two minima separately, using the stabilizer field for the lower bound and a field realizing the minimum of the ceiling expression for the construction.
+For the lower bound, show that the product-span stabilizer $H$ is an intermediate field of finite degree $h=[H:K]$. Use the product-span identity under saturation to apply the linear Kneser inequality of Hou–Leung–Xiang (Theorem 3.1) to the $H$-spans of the two factors. Show that their dimensions over $H$ are at least $\lceil r/h\rceil$ and $\lceil s/h\rceil$, respectively, and compare the resulting lower bound with the minimum over intermediate-field degrees. The ceiling-minimum upper-bound page covers the construction using a field that realizes the numerical minimum.
 
 ## Related results
 
