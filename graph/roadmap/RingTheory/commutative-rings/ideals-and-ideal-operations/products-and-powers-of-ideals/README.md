@@ -12,6 +12,7 @@
 - [Simultaneous reduction of module elements at comaximal ideals](simultaneous-reduction.md)
 - [The radical of an ideal is the intersection of the prime ideals containing it](radical-intersection-primes.md)
 - [Prescribing the depths of ordinary ideal powers](prescribing-the-depths-of-ordinary-ideal-powers/README.md)
+- [Fitting test for symbolic squares](fitting-test-for-symbolic-squares/README.md)
 - [Frobenius powers and roots of ideals](frobenius-powers-and-roots-of-ideals/README.md)
 - [Reducibility indices of ordinary powers](reducibility-indices-of-ordinary-powers/README.md)
 - [Fiber cones and analytic spread of ideals](fiber-cones-and-analytic-spread/README.md)
