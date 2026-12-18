@@ -26,7 +26,7 @@ for every $\omega \in \Omega_t$ such that $\mathrm{NA}(\mathcal P_t(\omega))$ ho
 - [Fundamental theorem in one-period nondominated markets](../one-period-nondominated-arbitrage-and-superhedging/one-period-fundamental-theorem.md)
 - [Martingale measures with an integrable weight](martingale-measures-with-an-integrable-weight.md)
 - [A probability with bounded density integrating countably many random variables](../one-period-nondominated-arbitrage-and-superhedging/bounded-density-integrating-countably-many-variables.md)
-- [Projection and measurable selection for Suslin sets over the universal σ-algebra](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/projection-and-selection-for-suslin-sets-over-the-universal-sigma-algebra.md)
+- [Projection and measurable selection for Suslin sets over the universal σ-algebra](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/universally-measurable-selection-for-suslin-relations.md)
 - Joint measurability of $(y, \omega) \mapsto \Theta_y(\omega) \wedge m$ in $\mathcal B(\mathbb R^d) \otimes \mathcal U(\Omega_t)$, listed under `## Expansion`.
 
 ## Expansion
