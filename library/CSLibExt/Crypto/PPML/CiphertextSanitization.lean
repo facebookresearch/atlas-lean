@@ -18,8 +18,10 @@ public import MathlibExt.Probability.TotalVariationDistance
 A sanitization algorithm for a public-key encryption scheme is a public randomized map on
 ciphertexts which, for all but a small fraction of generated key pairs, keeps the message of every
 ciphertext that decrypts to one, and sends any two ciphertexts with the same message to nearly the
-same distribution, even for an observer who holds the secret key. Applied to the output of a
-homomorphic evaluation, it hides how that ciphertext was computed (Ducas and Stehlé).
+same distribution, even for an observer who holds the secret key. Applied to the outputs of
+homomorphic evaluations, it hides how they were computed (Ducas and Stehlé): for those key pairs,
+two evaluated ciphertexts that decrypt to the same message have statistically close sanitized
+outputs, while ciphertexts that decrypt to no message are unconstrained.
 
 `IsSanitizer S sanitize` states this for a family `S n` of public-key schemes, indexed by the
 security parameter `n`, and a family `sanitize n pk` of randomized maps on ciphertexts:
@@ -38,8 +40,9 @@ security parameter `n`, and a family `sanitize n pk` of randomized maps on ciphe
 * The two output distributions are compared under the discrete σ-algebra, for which the total
   variation distance of two probability mass functions is their statistical distance (Ducas and
   Stehlé, §2.2).
-* The sanitizing bound is the concrete `2⁻ⁿ`, for each key pair and each security parameter, not
-  an asymptotic indistinguishability of ensembles.
+* The sanitizing bound is the concrete `2⁻ⁿ`, at each security parameter `n` for each fixed key
+  pair in the statistically sanitizing condition's event of probability at least `1 - 2⁻ⁿ`, not an
+  asymptotic indistinguishability of ensembles; key pairs outside that event are unconstrained.
 * Running time is not modeled.
 
 ## References
@@ -77,8 +80,10 @@ $\mathrm{San}_n(pk,c)$ be a probability distribution on ciphertexts. Then $\math
 
 The total variation distance of two distributions $P$ and $Q$ on ciphertexts is
 $\sup_B |P(B) - Q(B)|$ over all sets $B$ of ciphertexts, their statistical distance. The bound
-$2^{-n}$ is concrete, for each key pair and each $n$; it is not an asymptotic
-indistinguishability. Ciphertexts that decrypt to no message are unconstrained.
+$2^{-n}$ is concrete, for each $n$ and each fixed key pair in the statistically sanitizing
+condition's event of probability at least $1-2^{-n}$; it is not an asymptotic
+indistinguishability, and key pairs outside that event are unconstrained. Ciphertexts that decrypt
+to no message are unconstrained.
 
 Source: [L. Ducas and D. Stehlé, *Sanitization of FHE Ciphertexts* (§3,
 Definition 3.1)][ducas2016sanitization], stated there for polynomial-time sanitizers and for
