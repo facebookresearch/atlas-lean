@@ -28,3 +28,5 @@ Logics for proving programs correct: Hoare logic for partial and total correctne
 - [Fault-domain membership on an enumerated state space](in-fault-domain-iff-card-le.md)
 - [LTLModel Checking Wanted](ltl-model-checking-wanted.md)
 - [Expected runtimes of probabilistic programs](probabilistic-program-runtime/README.md)
+- [State-to-state reachability by action matrices](deterministic-interface-reachability.md)
+- [Action-matrix products compute deterministic run endpoints](action-products-compute-run-endpoints.md)
