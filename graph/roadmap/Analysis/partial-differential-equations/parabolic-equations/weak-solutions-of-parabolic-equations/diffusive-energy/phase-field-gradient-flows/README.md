@@ -19,6 +19,10 @@ Energy functionals build on Bochner integration ([`integral_eq`](https://github.
 - [Diffuse stress identity for the Allen–Cahn energy](allen-cahn-diffuse-stress-identity.md)
 - [Gaussian monotonicity identity for diffuse Allen–Cahn energy](allen-cahn-gaussian-monotonicity.md)
 - [Brakke motion of mass measures](brakke-motion-of-mass-measures.md)
+- [Uniform time continuity of the Cahn–Hilliard phase](cahn-hilliard-phase-time-modulus.md)
+- [Subsequential compactness of the Cahn–Hilliard phase](cahn-hilliard-phase-compactness.md)
+- [Diffuse stress identity for the Cahn–Hilliard chemical potential](cahn-hilliard-diffuse-stress-identity.md)
+- [Uniform elliptic bound for the Cahn–Hilliard chemical potential](cahn-hilliard-chemical-potential-bound.md)
 
 ## Related topics
 

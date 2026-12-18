@@ -33,13 +33,21 @@ and $\mu^\varepsilon \to \mu^0$ uniformly on $\overline{\Omega} \times [0, T]$ (
 - [Modica–Mortola sharp-interface Gamma-convergence](modica-mortola-sharp-interface-gamma-convergence.md)
 - [First-order inner equations and the Mullins–Sekerka interface laws](first-order-inner-equations-and-the-mullins-sekerka-laws.md), for the first step of the matched asymptotic expansion
 - [Linearization of the double-well equation at the optimal profile](linearization-at-the-optimal-profile.md), for the spectral bound of the linearized operator across the interface
+- [Subsequential compactness of the Cahn–Hilliard phase](cahn-hilliard-phase-compactness.md)
+- [Diffuse stress identity for the Cahn–Hilliard chemical potential](cahn-hilliard-diffuse-stress-identity.md)
+- [Uniform elliptic bound for the Cahn–Hilliard chemical potential](cahn-hilliard-chemical-potential-bound.md)
 
 ## Expansion
 
-The first-order inner equations, which give the two interface laws, and the one-dimensional spectral gap at the optimal profile have pages of their own. What remains is to add pages, each with its source (Pego 1989; Chen 1994; Alikakos–Bates–Chen 1994; Chen 1996), for: the matched asymptotic expansion to higher order, which gives the approximate solutions and the well-prepared initial data; the spectral lower bound for the linearized Cahn–Hilliard operator; the error estimate for the approximate solution on $[0, T]$; and the global-in-time varifold convergence.
+The first-order inner equations, which give the two interface laws, and the one-dimensional spectral gap at the optimal profile have pages of their own. What remains is to add pages, each with its source, for:
+
+- the matched asymptotic expansion to higher order (Pego 1989; Alikakos–Bates–Chen 1994), which gives the approximate solutions and the well-prepared initial data;
+- the spectral lower bound for the linearized Cahn–Hilliard operator along a diffuse interface (Chen 1994);
+- the error estimate for the approximate solution on $[0, T]$ (Alikakos–Bates–Chen 1994);
+- the global-in-time varifold convergence (Chen 1996, Theorem 2.1). Phase compactness, the diffuse stress identity and the elliptic bound for the chemical potential are linked above. The remaining steps are to extract the weak limits of the chemical potential and of the diffuse measures, to control the positive part of the discrepancy (gradient energy density minus potential energy density), and to define and construct the limiting varifold solution. For that solution, verify the weak transport equation, the first-variation identity and the limiting dissipation inequality without imposing multiplicity one.
 
 ## Sources
 
 - [N. D. Alikakos, P. W. Bates and X. Chen, *Convergence of the Cahn–Hilliard equation to the Hele–Shaw model*, Arch. Ration. Mech. Anal. 128(2) (1994), 165–205](https://doi.org/10.1007/bf00375025), Theorem 2.1.
-- [X. Chen, *Global asymptotic limit of solutions of the Cahn–Hilliard equation*, J. Differential Geom. 44(2) (1996), 262–311](https://doi.org/10.4310/jdg/1214458973), Theorem 1.1.
+- [X. Chen, *Global asymptotic limit of solutions of the Cahn–Hilliard equation*, J. Differential Geom. 44(2) (1996), 262–311](https://doi.org/10.4310/jdg/1214458973), Theorem 1.1, and Section 2.3, Theorem 2.1, p. 271, with its proof in Section 3.5, pp. 282–284.
 - [R. L. Pego, *Front migration in the nonlinear Cahn–Hilliard equation*, Proc. R. Soc. Lond. A 422(1863) (1989), 261–278](https://doi.org/10.1098/rspa.1989.0027), Section 3.
