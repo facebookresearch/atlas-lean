@@ -4,6 +4,7 @@ Discrete valuation rings and general valuation rings, their completions and fini
 
 - [Valuation rings and discrete valuations](discrete-valuation-rings/README.md)
 - [Discrete valuation rings as power series quotients](discrete-valuation-rings-as-power-series-quotien/README.md)
+- [Valuations of rank at most one](rank-one-valuations/README.md)
 - [Discrete valuation rings at height-one primes](discrete-valuation-rings-at-height-one-primes/README.md)
 - [Henselian rings and Hensel's lemma](henselian-rings-and-hensel-s-lemma/README.md)
 - [Henselian pairs and change of ideal](henselian-pairs-and-change-of-ideal/README.md)
