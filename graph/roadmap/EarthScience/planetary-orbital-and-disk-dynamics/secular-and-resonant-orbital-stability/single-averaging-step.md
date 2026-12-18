@@ -39,4 +39,4 @@ $$
 
 ## Sources
 
-- L. Biasco and L. Chierchia, [*On the topology of nearly-integrable Hamiltonians at simple resonances*](https://arxiv.org/pdf/1907.09434v1#page=27), [Nonlinearity 33 (2020)](https://doi.org/10.1088/1361-6544/ab7a01), §3.1, (54), §4, (71), Lemmas 4.3–4.4, in particular (94)–(100) and the generator before (103), pp. 26–27 of the linked manuscript.
+- L. Biasco and L. Chierchia, [*On the topology of nearly-integrable Hamiltonians at simple resonances*](https://arxiv.org/pdf/1907.09434v1#page=27), [Nonlinearity 33 (2020)](https://doi.org/10.1088/1361-6544/ab7a01), §3.1, (54), §4, (71), Lemmas 4.3–4.4, in particular (94)–(100) and the generator before (103), pp. 25–27 of the linked manuscript.

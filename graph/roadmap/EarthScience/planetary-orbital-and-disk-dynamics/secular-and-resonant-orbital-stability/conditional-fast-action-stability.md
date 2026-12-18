@@ -6,7 +6,7 @@ $$
 H(I,\varphi,p,q)=H_0(I)+\mu P(I,\varphi,p,q).
 $$
 
-Assume steepness in the $I$ variables, **not** in all the momenta. The fast-action estimate in Pinzari's Theorem 1.3 is conditional: there are $a,b,C,\mu_0>0$ such that for $0<\mu<\mu_0$, if the slow pair stays in the projection of the phase domain onto the $(p,q)$ coordinates for the whole interval $[0,T_0]$, then
+Assume steepness in the $I$ variables, **not** in all the momenta. Nekhoroshev's estimate for the fast actions, as stated in Theorem 1.3 of Pinzari's paper, is conditional: there are $a,b,C,\mu_0>0$ such that for $0<\mu<\mu_0$, if the slow pair stays in the projection of the phase domain onto the $(p,q)$ coordinates for the whole interval $[0,T_0]$, then
 
 $$
 \|I(t)-I(0)\|\le\tfrac{C}{2}\mu^b\quad(0\le t\le T_0),\qquad
@@ -33,4 +33,6 @@ None.
 
 ## Sources
 
-- G. Pinzari, [*Aspects of the planetary Birkhoff normal form*](https://arxiv.org/pdf/1310.0181v3#page=7), [Regular and Chaotic Dynamics 18 (2013)](https://doi.org/10.1134/S1560354713060178), §1.1, (2)–(4), §1.2(b), Theorem 1.3, (11), footnote 5 and the following discussion, pp. 7–8; Appendix D, Theorem D.1, (96)–(99), pp. 40–41.
+- N. N. Nekhoroshev, [*An exponential estimate of the time of stability of nearly-integrable Hamiltonian systems*](https://doi.org/10.1070/RM1977v032n06ABEH003859), Russian Mathematical Surveys 32 (1977), no. 6, pp. 1–65 (not read; unverified).
+- N. N. Nekhoroshev, *An exponential estimate of the time of stability of nearly-integrable Hamiltonian systems. II*, Trudy Seminara imeni I. G. Petrovskogo 5 (1979), pp. 5–50 (not read; unverified).
+- G. Pinzari, [*Aspects of the planetary Birkhoff normal form*](https://arxiv.org/pdf/1310.0181v3#page=7), [Regular and Chaotic Dynamics 18 (2013)](https://doi.org/10.1134/S1560354713060178). In the linked manuscript see §1.1, (2)–(4), §1.2(b), Theorem 1.3, (11), footnote 5 and the following discussion, pp. 7–8; Appendix D, Theorem D.1, (96)–(99), pp. 40–41. Pinzari attributes the estimate to Nekhoroshev in references [32] and [33].
