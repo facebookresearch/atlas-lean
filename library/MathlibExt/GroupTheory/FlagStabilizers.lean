@@ -9,14 +9,17 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.GroupTheory.Sylow
+public import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 public import Mathlib.LinearAlgebra.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.ToLin
 
 import Mathlib.LinearAlgebra.Dimension.OrzechProperty
 import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import MathlibExt.GroupTheory.UnitriangularSylow
 
 /-!
-# Bases adapted to a complete flag
+# Complete flags: adapted bases and Sylow subgroups
 
 A complete flag of a vector space $W$ of finite dimension $n$ over a field $K$ is a chain of
 subspaces $0 = V_0 \subseteq V_1 \subseteq \cdots \subseteq V_n = W$ with $\dim V_i = i$,
@@ -27,11 +30,20 @@ vectors span $V_i$. In such a basis, the endomorphisms that map every $V_i$ into
 induce the identity on every quotient $V_{i+1} / V_i$ are exactly those whose matrix is upper
 triangular with all diagonal entries equal to $1$.
 
+Over $\mathbb{F}_p$, the invertible such maps form the group $U(F)$ of the flag $F$. The adapted
+basis carries $U(F)$ onto the upper unitriangular matrices, which form a Sylow subgroup of
+$\mathrm{GL}_n(\mathbb{F}_p)$ for $p$ (`Matrix.GeneralLinearGroup.upperUnitriangular_sylow`).
+Conjugating by $g$ moves $U(F)$ to $U(gF)$, and any two Sylow subgroups for $p$ are conjugate, so
+each of them is the group of some complete flag.
+
 ## Main results
 
 * `WantedExt.GroupTheory.FlagStabilizersWanted.adaptedBasis_unitriangular`: over
   $\mathbb{F}_p$, a basis adapted to a complete flag exists, and in it the matrices of these
   endomorphisms are exactly the upper unitriangular ones.
+* `WantedExt.GroupTheory.FlagStabilizersWanted.sylow_eq_flagUnipotent`: the group $U(F)$ of every
+  complete flag $F$ is a Sylow subgroup of $\mathrm{GL}(W)$ for $p$, every such subgroup is one of
+  them, and $U(gF) = g\,U(F)\,g^{-1}$.
 
 ## References
 
@@ -209,5 +221,154 @@ theorem adaptedBasis_unitriangular (p : ℕ) [Fact p.Prime] (W : Type*)
         exact add_mem hx hy
       · rw [map_smul, ← smul_sub]
         exact Submodule.smul_mem _ a hx
+
+
+section SylowHelpers
+
+variable {p : ℕ} [Fact p.Prime] {W : Type*} [AddCommGroup W] [Module (ZMod p) W]
+
+/-- A vector lies in the image of a subspace under an invertible map exactly when its image under
+the inverse lies in the subspace. -/
+private lemma mem_map_units_iff (g : LinearMap.GeneralLinearGroup (ZMod p) W)
+    (S : Submodule (ZMod p) W) (y : W) :
+    y ∈ S.map (g : W →ₗ[ZMod p] W) ↔
+      ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod p) W) : W →ₗ[ZMod p] W) y ∈ S := by
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    rwa [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
+  · intro h
+    refine ⟨_, h, ?_⟩
+    rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+      one_apply_eq_self]
+
+/-- The images of a complete flag under an invertible map form a complete flag. -/
+private lemma isFlag_map (V : Fin (finrank (ZMod p) W + 1) → Submodule (ZMod p) W) (hV : Monotone V)
+    (hdim : ∀ i, finrank (ZMod p) (V i) = i) (g : LinearMap.GeneralLinearGroup (ZMod p) W) :
+    Monotone (fun i => (V i).map (g : W →ₗ[ZMod p] W)) ∧
+      ∀ i, finrank (ZMod p) ((V i).map (g : W →ₗ[ZMod p] W)) = i := by
+  refine ⟨fun i j hij => Submodule.map_mono (hV hij), fun i => ?_⟩
+  rw [← LinearMap.GeneralLinearGroup.generalLinearEquiv_to_linearMap, LinearEquiv.finrank_map_eq,
+    hdim]
+
+/-- The spans of the initial segments of a basis form a complete flag. -/
+private lemma exists_flag [FiniteDimensional (ZMod p) W] :
+    ∃ V : Fin (finrank (ZMod p) W + 1) → Submodule (ZMod p) W,
+      Monotone V ∧ ∀ i, finrank (ZMod p) (V i) = i := by
+  let b := Module.finBasis (ZMod p) W
+  refine ⟨fun i => Submodule.span (ZMod p) (b '' {j | j.val < i.val}), fun i k hik =>
+    Submodule.span_mono (Set.image_mono fun j (hj : j.val < i.val) =>
+      (lt_of_lt_of_le hj hik : j.val < k.val)), fun i => ?_⟩
+  have hli := b.linearIndependent.comp (Subtype.val : {j : Fin (finrank (ZMod p) W) //
+    j.val < i.val} → Fin (finrank (ZMod p) W)) Subtype.val_injective
+  have h := finrank_span_eq_card hli
+  rw [Fintype.card_fin_lt_of_le (Nat.lt_succ_iff.mp i.isLt)] at h
+  change finrank (ZMod p) (Submodule.span (ZMod p) (b '' {j | j.val < i.val})) = i
+  have hrange : b '' {j | j.val < i.val} = Set.range (b ∘ (Subtype.val :
+      {j : Fin (finrank (ZMod p) W) // j.val < i.val} → Fin (finrank (ZMod p) W))) := by
+    ext x
+    constructor
+    · rintro ⟨j, hj, rfl⟩
+      exact ⟨⟨j, hj⟩, rfl⟩
+    · rintro ⟨⟨j, hj⟩, rfl⟩
+      exact ⟨j, hj, rfl⟩
+  rw [hrange, h]
+
+end SylowHelpers
+
+/-- **Sylow $p$-subgroups of $\mathrm{GL}(V)$ from complete flags.** Let $p$ be a prime and $W$ a
+finite-dimensional vector space over $\mathbb{F}_p$ of dimension $n$. For a complete flag
+$F = (V_i)_{0 \le i \le n}$ of $W$ (monotone, with $\dim V_i = i$), let $U(F)$ be the set of
+$g \in \mathrm{GL}(W)$ that map every $V_i$ into itself and induce the identity on every quotient
+$V_i / V_{i-1}$. Then every $U(F)$ is a Sylow $p$-subgroup of $\mathrm{GL}(W)$, every Sylow
+$p$-subgroup is $U(F)$ for some complete flag $F$, and for $g \in \mathrm{GL}(W)$, writing $gF$
+for the flag of images $g(V_i)$, $U(gF) = g\,U(F)\,g^{-1}$.
+
+Source: J. S. Milne, *Group Theory*, v4.01 (2025), Chapter 5, Example 5.10, p. 81, which shows
+that the groups $U(F)$ are Sylow $p$-subgroups, that $U(gF) = g\,U(F)\,g^{-1}$, and that the
+Sylow $p$-subgroups are precisely these groups. -/
+theorem sylow_eq_flagUnipotent (p : ℕ) [Fact p.Prime] (W : Type*)
+    [AddCommGroup W] [Module (ZMod p) W] [FiniteDimensional (ZMod p) W] :
+    let IsFlag : (Fin (finrank (ZMod p) W + 1) → Submodule (ZMod p) W) → Prop :=
+      fun V => Monotone V ∧ ∀ i, finrank (ZMod p) (V i) = i
+    let U : (Fin (finrank (ZMod p) W + 1) → Submodule (ZMod p) W) →
+        Set (LinearMap.GeneralLinearGroup (ZMod p) W) :=
+      fun V => {g | (∀ i, ∀ v ∈ V i, (g : W →ₗ[ZMod p] W) v ∈ V i) ∧
+        ∀ i : Fin (finrank (ZMod p) W), ∀ v ∈ V i.succ,
+          (g : W →ₗ[ZMod p] W) v - v ∈ V i.castSucc}
+    (∀ V, IsFlag V → ∃ P : Sylow p (LinearMap.GeneralLinearGroup (ZMod p) W),
+        (P : Set (LinearMap.GeneralLinearGroup (ZMod p) W)) = U V) ∧
+      (∀ P : Sylow p (LinearMap.GeneralLinearGroup (ZMod p) W), ∃ V, IsFlag V ∧
+        (P : Set (LinearMap.GeneralLinearGroup (ZMod p) W)) = U V) ∧
+      ∀ (g : LinearMap.GeneralLinearGroup (ZMod p) W) V, IsFlag V →
+        U (fun i => (V i).map (g : W →ₗ[ZMod p] W)) = {x | ∃ h ∈ U V, x = g * h * g⁻¹} := by
+  intro IsFlag U
+  have hinv : ∀ (g : LinearMap.GeneralLinearGroup (ZMod p) W) (w : W),
+      ((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod p) W) : W →ₗ[ZMod p] W)
+        ((g : W →ₗ[ZMod p] W) w) = w := fun g w => by
+    rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
+      one_apply_eq_self]
+  have hinv' : ∀ (g : LinearMap.GeneralLinearGroup (ZMod p) W) (w : W),
+      (g : W →ₗ[ZMod p] W)
+        (((g⁻¹ : LinearMap.GeneralLinearGroup (ZMod p) W) : W →ₗ[ZMod p] W) w) = w :=
+    fun g w => by
+      rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
+        one_apply_eq_self]
+  have hconj : ∀ (g : LinearMap.GeneralLinearGroup (ZMod p) W) V, IsFlag V →
+      U (fun i => (V i).map (g : W →ₗ[ZMod p] W)) = {x | ∃ h ∈ U V, x = g * h * g⁻¹} := by
+    intro g V _
+    ext x
+    simp only [U, Set.mem_ofPred_eq, mem_map_units_iff]
+    constructor
+    · rintro ⟨hpres, hquot⟩
+      refine ⟨g⁻¹ * x * g, ⟨fun i v hv => ?_, fun i v hv => ?_⟩, by group⟩
+      · have h := hpres i ((g : W →ₗ[ZMod p] W) v) (by rwa [hinv])
+        simpa only [Units.val_mul, mul_apply_eq_comp] using h
+      · have h := hquot i ((g : W →ₗ[ZMod p] W) v) (by rwa [hinv])
+        rw [map_sub, hinv] at h
+        simpa only [Units.val_mul, mul_apply_eq_comp] using h
+    · rintro ⟨h, ⟨hpres, hquot⟩, rfl⟩
+      refine ⟨fun i v hv => ?_, fun i v hv => ?_⟩
+      · simp only [Units.val_mul, mul_apply_eq_comp, hinv]
+        exact hpres i _ hv
+      · simp only [Units.val_mul, mul_apply_eq_comp, map_sub, hinv]
+        exact hquot i _ hv
+  have : Finite (W →ₗ[ZMod p] W) := Module.finite_of_finite (ZMod p)
+  have hsylow : ∀ V, IsFlag V → ∃ P : Sylow p (LinearMap.GeneralLinearGroup (ZMod p) W),
+      (P : Set (LinearMap.GeneralLinearGroup (ZMod p) W)) = U V := by
+    rintro V ⟨hV, hdim⟩
+    obtain ⟨b, -, hb⟩ := adaptedBasis_unitriangular p W V hV hdim
+    let φ : LinearMap.GeneralLinearGroup (ZMod p) W ≃* GL (Fin (finrank (ZMod p) W)) (ZMod p) :=
+      Units.mapEquiv (LinearMap.toMatrixAlgEquiv b).toMulEquiv
+    let H : Subgroup (LinearMap.GeneralLinearGroup (ZMod p) W) :=
+      (Matrix.GeneralLinearGroup.upperUnitriangular p (finrank (ZMod p) W)).map
+        φ.symm.toMonoidHom
+    obtain ⟨-, hfac, hcardU, -⟩ :=
+      Matrix.GeneralLinearGroup.upperUnitriangular_sylow p (finrank (ZMod p) W)
+    have hcard : Nat.card H =
+        p ^ (Nat.card (LinearMap.GeneralLinearGroup (ZMod p) W)).factorization p := by
+      rw [show Nat.card H = Nat.card ((Matrix.GeneralLinearGroup.upperUnitriangular p
+          (finrank (ZMod p) W)).map φ.symm.toMonoidHom) from rfl,
+        Subgroup.card_map_of_injective (f := φ.symm.toMonoidHom) φ.symm.injective, hcardU,
+        Nat.card_congr φ.toEquiv, hfac]
+    refine ⟨Sylow.ofCard H hcard, ?_⟩
+    ext g
+    change g ∈ H ↔ g ∈ U V
+    rw [Subgroup.mem_map_equiv, MulEquiv.symm_symm,
+      Matrix.GeneralLinearGroup.mem_upperUnitriangular]
+    exact (hb g).symm
+  refine ⟨hsylow, fun P => ?_, hconj⟩
+  obtain ⟨V₀, hV₀⟩ := exists_flag (p := p) (W := W)
+  obtain ⟨P₀, hP₀⟩ := hsylow V₀ hV₀
+  obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq (LinearMap.GeneralLinearGroup (ZMod p) W) P₀ P
+  refine ⟨fun i => (V₀ i).map (g : W →ₗ[ZMod p] W), isFlag_map V₀ hV₀.1 hV₀.2 g, ?_⟩
+  rw [hconj g V₀ hV₀, Sylow.coe_smul, hP₀]
+  ext x
+  simp only [Set.mem_smul_set, MulAut.smul_def, MulAut.conj_apply, Set.mem_ofPred_eq]
+  constructor
+  · rintro ⟨h, hh, rfl⟩
+    exact ⟨h, hh, rfl⟩
+  · rintro ⟨h, hh, rfl⟩
+    exact ⟨h, hh, rfl⟩
 
 end WantedExt.GroupTheory.FlagStabilizersWanted

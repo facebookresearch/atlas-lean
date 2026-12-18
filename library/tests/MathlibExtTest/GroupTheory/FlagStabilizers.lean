@@ -11,11 +11,13 @@ module
 import MathlibExt.GroupTheory.FlagStabilizers
 
 /-!
-# Tests for bases adapted to a complete flag
+# Tests for complete flags: adapted bases and Sylow subgroups
 
 In the basis adapted to a complete flag over $\mathbb{F}_p$: the identity has an upper
 unitriangular matrix, every map with an upper unitriangular matrix preserves the flag, and a
-nonzero scalar other than $1$ does not act as the identity on the successive quotients.
+scalar other than $1$ does not act as the identity on the successive quotients. Every complete
+flag is preserved by some Sylow $p$-subgroup of $\mathrm{GL}(W)$, and every Sylow
+$p$-subgroup preserves some complete flag.
 -/
 
 open Module WantedExt.GroupTheory.FlagStabilizersWanted
@@ -57,3 +59,28 @@ example (p : ℕ) [Fact p.Prime] (W : Type*) [AddCommGroup W] [Module (ZMod p) W
   rw [LinearMap.toMatrix_apply] at hdiag
   simp at hdiag
   exact hc hdiag
+
+-- For every complete flag, some Sylow `p`-subgroup of `GL(W)` consists of automorphisms that map
+-- every term of the flag into itself.
+example (p : ℕ) [Fact p.Prime] (W : Type*) [AddCommGroup W] [Module (ZMod p) W]
+    [FiniteDimensional (ZMod p) W] (V : Fin (finrank (ZMod p) W + 1) → Submodule (ZMod p) W)
+    (hV : Monotone V) (hdim : ∀ i, finrank (ZMod p) (V i) = i) :
+    ∃ P : Sylow p (LinearMap.GeneralLinearGroup (ZMod p) W),
+      ∀ g ∈ P, ∀ i, ∀ v ∈ V i, (g : W →ₗ[ZMod p] W) v ∈ V i := by
+  obtain ⟨P, hP⟩ := (sylow_eq_flagUnipotent p W).1 V ⟨hV, hdim⟩
+  refine ⟨P, fun g hg => ?_⟩
+  have hg' : g ∈ (P : Set (LinearMap.GeneralLinearGroup (ZMod p) W)) := hg
+  rw [hP] at hg'
+  exact hg'.1
+
+-- Every Sylow `p`-subgroup of `GL(W)` maps every term of some complete flag into itself.
+example (p : ℕ) [Fact p.Prime] (W : Type*) [AddCommGroup W] [Module (ZMod p) W]
+    [FiniteDimensional (ZMod p) W] (P : Sylow p (LinearMap.GeneralLinearGroup (ZMod p) W)) :
+    ∃ V : Fin (finrank (ZMod p) W + 1) → Submodule (ZMod p) W,
+      Monotone V ∧ (∀ i, finrank (ZMod p) (V i) = i) ∧
+        ∀ g ∈ P, ∀ i, ∀ v ∈ V i, (g : W →ₗ[ZMod p] W) v ∈ V i := by
+  obtain ⟨V, ⟨hV, hdim⟩, hP⟩ := (sylow_eq_flagUnipotent p W).2.1 P
+  refine ⟨V, hV, hdim, fun g hg => ?_⟩
+  have hg' : g ∈ (P : Set (LinearMap.GeneralLinearGroup (ZMod p) W)) := hg
+  rw [hP] at hg'
+  exact hg'.1
