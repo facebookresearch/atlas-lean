@@ -1,4 +1,4 @@
-# Cycle Class Transport
+# Cycle classes under maps into right-derived functors and Ext
 
 Let `C` be abelian with hom sets and Ext in universe `max(t,s)`,
 and with injective resolutions. Let `F : C → Ab_s` be additive,

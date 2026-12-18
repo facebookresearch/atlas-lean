@@ -1,4 +1,4 @@
-# Composition Naturality
+# Derived functors composed with homology-preserving functors and naturality
 
 For abelian `C`, `D`, `E`, with projective resolutions in `C`,
 additive `F,G : C → D`, homology-preserving additive

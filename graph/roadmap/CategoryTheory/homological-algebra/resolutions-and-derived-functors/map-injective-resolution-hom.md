@@ -1,4 +1,4 @@
-# Map Resolution
+# Mapping injective resolutions by additive functors preserving injectives
 
 For preadditive `C`, `D` with zero objects and homology in `D`, let
 additive `F : C → D` preserve homology and injectives. A resolution
