@@ -10,16 +10,27 @@ The same proposition gives undecidability of freeness for finitely generated sub
 
 ## Depends on
 
+
 - [Group](../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Word](word.md)
+- [Is Free](../../../TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/matrix-mortality-and-freeness/is-free.md)
+- [The freeness problem for semigroups](../../../TheoryOfComputation/undecidable-problems/matrix-and-dynamical-systems/matrix-mortality-and-freeness/the-freeness-problem-for-semigroups.md)
 
 ## Proof depends on
 
+
 - [Some finite Thue system has an undecidable word problem](../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-eqv-gen.md)
+- [Symmetric Post correspondence problem](../free-monoids-and-words/symmetric-post-correspondence.md)
+- [Marked-word generators for a symmetric correspondence instance](../free-monoids-and-words/marked-word-generators-for-symmetric-pcp.md)
+- [A correspondence solution gives two different generator factorizations](../free-monoids-and-words/correspondence-solution-gives-collision.md)
+- [Fixed-length binary coding embeds a free monoid](../free-monoids-and-words/fixed-length-binary-word-embedding.md)
 
 ## Expansion
 
-The source first proves that the symmetric Post correspondence problem is undecidable for every alphabet of size at least $2$, already in a bounded form, where an instance is symmetric if with each pair $(u, v)$ it also contains $(v, u)$ (Proposition 2.1). Floyd's proof of undecidability of the Post correspondence problem reduces the word problem of a semi-Thue system to a Post correspondence instance; starting from a finitely presented semigroup with undecidable word problem, whose relations are symmetric, the instance is almost symmetric, and adding swapped pairs with marker letters makes it symmetric without changing solvability. Symmetric instances make the encoding of Klarner, Birget and Satterfield correct: freeness becomes undecidable in $\{0,1\}^* \times \{0,1,2,3\}^*$, hence in $\{0,1\}^* \times \{0,1\}^*$ by coding four letters as two-letter blocks, and in $F_2 \times F_2$ because $\{0,1\}^*$ is a submonoid of $F_2$. A good expansion links pages for the symmetric Post correspondence problem and the encoding lemmas.
+Proposition 2.1 reduces the word problem of a fixed finitely presented semigroup with undecidable word problem to bounded symmetric Post correspondence. The remaining steps are Floyd's reduction to the almost-symmetric instance, the proof that adjoining the reversals of the two marker pairs preserves solvability, and the bounded undecidability conclusion for every alphabet of size at least two. Keeping the presentation fixed bounds the number of pairs; fixed-length binary coding supplies the alphabet reduction.
+
+The marked-word construction and the forward implication of Lemma 3.2 give two distinct generator factorizations from a correspondence solution. The converse still requires the matching-block argument that extracts a solution from a nontrivial relation using symmetry. Together with bounded symmetric undecidability, that converse gives bounded freeness undecidability in $\{0,1\}^*\times\{0,1,2,3\}^*$, since $k$ input pairs give at most $4k+1$ generators. Two-bit coding embeds the four-letter factor into the binary free monoid. The remaining transfer to $F_2\times F_2$ uses the embedding of the binary free monoid on the two free generators of $F_2$. The matrix-monoid conclusion separately uses the generator-preserving isomorphism of Lemma 3.1. None of these transfers settles the subgroup freeness question.
 
 ## Sources
 
