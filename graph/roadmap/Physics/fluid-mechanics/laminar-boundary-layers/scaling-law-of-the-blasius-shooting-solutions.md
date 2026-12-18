@@ -22,6 +22,7 @@ In particular $h(a) = 1$ exactly when $a = h(1)^{-3/2}$.
 
 - [Global solution of the Blasius shooting problem](global-solution-of-the-blasius-shooting-problem.md)
 - [Monotonicity and limits of the Blasius shooting solution](monotonicity-and-limits-of-the-blasius-shooting-solution.md)
+- [Real power of a real number](../../../Analysis/special-functions/elementary-transcendental-functions/real-powers/rpow.md): the powers $a^{1/3}$, $a^{2/3}$ and $h(1)^{-3/2}$.
 
 ## Proof depends on
 
