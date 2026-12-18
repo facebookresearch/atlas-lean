@@ -231,16 +231,18 @@ function Legend({ syllabus }) {
         ))}
         <li>
           <span className={styles.legendMark}><Arrow cls={styles.sampleLink} /></span>
-          {syllabus ? (
-            <span className={styles.legendText}>A picked part, to what uses it<small>From what is used to what uses it, thicker for more results.</small></span>
-          ) : (
-            <span className={styles.legendText}>Depends on, used by<small>For the selected part: from what is used to what uses it, thicker for more results.</small></span>
-          )}
+          <span className={styles.legendText}>
+            Selection · Edges
+            <small>Arrows point from a prerequisite to what uses it. A selected part shows up to eight neighbours each way. Thicker arrows mean more results in the other part.</small>
+          </span>
         </li>
         {syllabus && (
           <li>
             <span className={styles.legendMark}><Arrow cls={styles.samplePart} /></span>
-            <span className={styles.legendText}>The parts a part uses most, to it<small>Inside an open part laid out by Syllabus: prerequisites above, what uses them below.</small></span>
+            <span className={styles.legendText}>
+              Overview · Syllabus
+              <small>Grey arrows show a few dependencies between parts, even with Edges off. If A → B → C, the overview can omit A → C. A matching blue arrow replaces the grey one.</small>
+            </span>
           </li>
         )}
         <li>
