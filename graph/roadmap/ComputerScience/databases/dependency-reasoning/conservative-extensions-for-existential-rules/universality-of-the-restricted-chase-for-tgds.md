@@ -1,8 +1,8 @@
 # Universality of the restricted chase for tuple-generating dependencies
 
-The result of any fair restricted chase of an instance under a set of tuple-generating dependencies maps homomorphically into every model containing the instance, so certain answers to conjunctive queries on a database are computed by evaluating the query on the chase.
+The result of any fair restricted chase of an instance leaving infinitely many nulls unused, under a set of tuple-generating dependencies, maps homomorphically into every model containing the instance, so certain answers to conjunctive queries on a database are computed by evaluating the query on the chase.
 
-**Lemma.** Let $T$ be a set of [tuple-generating dependencies](conservative-extensions-and-triviality-for-tgds.md) and let $I$ be an instance. For every model $J$ of $T$ with $I \subseteq J$, there exists a homomorphism $h$ from the result $\mathrm{chase}_T(I)$ of any fair restricted chase sequence for $I$ with $T$ to $J$ that is the identity on $\mathrm{adom}(I)$. Any two fair restricted chase results for $I$ with $T$ are homomorphically equivalent, and for every database $D$ and conjunctive query $q(\bar{x})$, a tuple $\bar{c} \in \mathrm{adom}(D)^{|\bar{x}|}$ belongs to $q_T(D)$ if and only if $\bar{c} \in q(\mathrm{chase}_T(D))$.
+**Lemma.** Let $T$ be a set of [tuple-generating dependencies](conservative-extensions-and-triviality-for-tgds.md) and let $I$ be an instance such that $\mathbf{N} \setminus \mathrm{adom}(I)$ is infinite. For every model $J$ of $T$ with $I \subseteq J$, there exists a homomorphism $h$ from the result $\mathrm{chase}_T(I)$ of any fair restricted chase sequence for $I$ with $T$ to $J$ that is the identity on $\mathrm{adom}(I)$. Any two fair restricted chase results for $I$ with $T$ are homomorphically equivalent, and for every database $D$ and conjunctive query $q(\bar{x})$, a tuple $\bar{c} \in \mathrm{adom}(D)^{|\bar{x}|}$ belongs to $q_T(D)$ if and only if $\bar{c} \in q(\mathrm{chase}_T(D))$.
 
 ## Depends on
 
