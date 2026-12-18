@@ -27,7 +27,9 @@ line cuts from $U$, or contains at least two points of $P$.
 * [D. M. Mount, *CMSC 754: Computational Geometry* (Lecture 15, pp. 94–95)][mount2020cmsc754]
 * [D. P. Dobkin, D. Eppstein and D. P. Mitchell, *Computing the Discrepancy with Applications to
   Supersampling Patterns* (Lemma 2, p. 364; Theorem 8, p. 370)][dobkin1996discrepancy]
-* [D. P. Dobkin and D. Eppstein, *Computing the discrepancy* (9th ACM Symposium on Computational
+* [D. P. Dobkin and D. P. Mitchell, *Random-Edge Discrepancy of Supersampling Patterns* (§5,
+  pp. 4–7)][dobkin1993randomedge]
+* [D. P. Dobkin and D. Eppstein, *Computing the Discrepancy* (9th ACM Symposium on Computational
   Geometry, 1993, pp. 47–52) (not read; unverified)][dobkin1993discrepancy]
 -/
 
@@ -62,10 +64,15 @@ Sources:
   principle that the Lemma rests on: for a finite point set in a unit cube of any dimension, the
   volume that a halfspace of maximum discrepancy cuts from the cube is locally maximal or minimal
   among all halfspaces whose boundaries contain the points of the set on its own boundary
-  (Lemma 2); and for a finite set of candidate lines in the plane (Theorem 8). They give the
-  candidate lines through a single point of the set by their slopes, and state no midpoint
-  condition.
-- [D. P. Dobkin and D. Eppstein, *Computing the discrepancy* (9th ACM Symposium on Computational
+  (Lemma 2); and for a finite set of candidate lines in the plane (Theorem 8): the lines through
+  two points of the union of the set with the four corners of the square, and four lines through
+  each point of the set, with slopes given by its coordinates (condition (3) of Theorem 7). They
+  state no midpoint condition.
+- [D. P. Dobkin and D. P. Mitchell, *Random-Edge Discrepancy of Supersampling Patterns* (§5,
+  pp. 4–7; the theorem in dual and in primal form, p. 6)][dobkin1993randomedge], for the same
+  candidate lines in the plane, in an earlier paper whose venue, Graphics Interface '93, the
+  journal paper above names (p. 354). It states no midpoint condition either.
+- [D. P. Dobkin and D. Eppstein, *Computing the Discrepancy* (9th ACM Symposium on Computational
   Geometry, 1993, pp. 47–52) (not read; unverified)][dobkin1993discrepancy], the paper that the
   journal paper above names (p. 375) as the first report of its discrepancy algorithms. -/
 public theorem_wanted halfplaneDiscrepancy_maximizing_line_types (P : Finset (ℝ × ℝ))
