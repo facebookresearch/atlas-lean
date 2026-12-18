@@ -278,7 +278,9 @@ example : maxTVDist (ofDet (id : Bool → Bool)) (ofDet fun _ => false) = 1 := b
   · simpa [h] using tvDist_le_maxTVDist (ofDet id) (ofDet fun _ => false) true
 
 example : maxKLDiv (ofDet (id : Bool → Bool)) (ofDet fun _ => false) = ⊤ := by
-  refine top_le_iff.1 ((top_le_iff.2 ?_).trans (klDiv_le_maxKLDiv _ _ true))
+  refine top_le_iff.1 ((top_le_iff.2 ?_).trans (le_iSup (fun s =>
+    InformationTheory.klDiv (stdSimplexMeasure (ofDet (id : Bool → Bool) s))
+      (stdSimplexMeasure (ofDet (fun _ => false) s))) true))
   rw [klDiv_stdSimplexMeasure]
   split_ifs with h
   · have := h true (by simp [ofDet])

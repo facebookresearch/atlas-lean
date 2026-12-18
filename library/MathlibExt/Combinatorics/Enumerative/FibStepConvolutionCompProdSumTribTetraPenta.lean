@@ -16,7 +16,6 @@ import Mathlib.RingTheory.PowerSeries.NoZeroDivisors
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionFibStepGFMixedTriple
-import MathlibExt.Combinatorics.Enumerative.FibStepConvolutionSumFibStepMulAdd
 
 /-!
 # Triple convolutions with tribonacci and tetranacci factors
