@@ -95,10 +95,6 @@ theorem HasFiniteSupport.sub [AddGroup R] {A B : Matrix.LocallyFinite m n R}
     (hA : HasFiniteSupport A) (hB : HasFiniteSupport B) : HasFiniteSupport (A - B) :=
   hA.add hB.neg
 
-/-- Finite-index coefficient matrices have finite total support. -/
-theorem hasFiniteSupport_of_finite [Zero R] [Finite m] [Finite n]
-    (A : Matrix.LocallyFinite m n R) : HasFiniteSupport A := Set.toFinite _
-
 /-- Multiplication on the right uses only finitely many original rows of the second matrix. -/
 theorem HasFiniteSupport.comp_right [Semiring R] {A : Matrix.LocallyFinite m n R}
     (hA : HasFiniteSupport A) (B : Matrix.LocallyFinite n p R) :

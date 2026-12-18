@@ -1,3 +1,3 @@
-# Has Finite Support of finite
+# Every subset of a finite type is finite
 
-Finite-index coefficient matrices have finite total support.
+Let $\alpha$ be a finite type. Then every subset $s \subseteq \alpha$ is finite.

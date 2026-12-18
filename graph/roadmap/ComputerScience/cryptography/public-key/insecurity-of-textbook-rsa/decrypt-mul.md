@@ -1,4 +1,4 @@
-# RSA decryption is multiplicative
+# Power of a product in a commutative monoid
 
-Textbook RSA decryption is multiplicative: $(c_1 c_2)^d = c_1^d c_2^d$ in $\mathbb{Z}/n$ (Katz and
-Lindell, Section 11.5.1).
+For any elements $a, b$ of a commutative monoid $M$ and any natural number $n$,
+$(ab)^n = a^n b^n$.

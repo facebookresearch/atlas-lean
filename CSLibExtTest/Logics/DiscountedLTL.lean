@@ -83,7 +83,7 @@ example : witnessScore w (fun _ => 1) (fun _ => 1) 1 = half := by
 -- zero at the immediate witness, so the aggregate value is zero, not a later score.
 example : untilScore (fun _ => 1) (fun _ => 0) (fun n => if n = 0 then 0 else 1) = 0 := by
   apply le_antisymm _ (show (⊥ : unitInterval) ≤ _ from bot_le)
-  apply untilScore_le
+  apply iSup_le
   intro n
   cases n with
   | zero =>
@@ -140,7 +140,7 @@ example : delayed.value word 0 = half := by
     change half * (1 : unitInterval) ⊓ ((1 : unitInterval) * 1) = half
     rw [mul_one, mul_one]
     exact inf_eq_left.mpr half.property.2
-  refine le_antisymm (untilScore_le _ _ _ ?_) ?_
+  refine le_antisymm (iSup_le ?_) ?_
   · intro n
     by_cases hn : n = 1
     · subst n
