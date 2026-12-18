@@ -17,10 +17,10 @@ public import Mathlib.Probability.UniformOn
 A design with two periods and two equally likely units, one first treated in the second period
 and one never treated, satisfies all the assumptions of `StaggeredAdoptionDesign`, so they are
 not contradictory, and its no-anticipation and parallel-trends conditions are not vacuous: both
-cohorts have positive probability. Its potential outcomes follow the common trend $t$ (period
-$t$ is the element $t - 1$ of `Fin 2`) plus an effect $1$ from the period of first treatment on,
-so the group-time average treatment effect of the treated cohort is $1$ in the second period and
-$0$ in the first.
+cohorts have positive probability. Its potential outcomes follow a common linear trend plus an
+effect $1$ from the period of first treatment on, so the group-time average treatment effect of
+the treated cohort is $1$ in the second period and $0$ in the first. The first and second periods
+are the elements `0` and `1` of `Fin 2`.
 -/
 
 @[expose] public section
@@ -39,8 +39,8 @@ instance exMeasure_isProbabilityMeasure : IsProbabilityMeasure exMeasure := by
 /-- The unit `true` is treated in the second period; the unit `false` is never treated. -/
 def exTreatment : Fin 2 → Bool → Bool := fun t ω => ω && decide (t = 1)
 
-/-- The potential outcome in period `t` (the element `t - 1` of `Fin 2`) when first treated in
-period `g`: the trend `t` plus `1` once `g ≤ t`. -/
+/-- The potential outcome in the period of index `t : Fin 2` when first treated in the period of
+index `g`: the linear trend `t` plus `1` once `g ≤ t`. -/
 noncomputable def exOutcome : Fin 2 → WithTop (Fin 2) → Bool → ℝ :=
   fun t g _ => ((t : ℕ) : ℝ) + if g ≤ t then 1 else 0
 
