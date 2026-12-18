@@ -19,13 +19,14 @@ namespace MetaMathlibExt
 private lemma same {r s : ℤ} {n : ℕ} (h : (n : ℤ) ∣ s - r) : jacobiSym r n = jacobiSym s n :=
   jacobiSym.mod_left' (Int.modEq_iff_dvd.mpr h).eq
 
-/-- **Three residue symbols are determined by the coordinates of a Gaussian prime.**
-For an odd prime $p=a^2+b^2$ with positive integer coordinates and $a$ odd, the Legendre
-symbol of $a$ is one, the symbol of $b$ equals that of two, and the symbol of $a+b$ equals
-the Jacobi symbol of two modulo $a+b$.
+/-- **Three residue symbols of the positive coordinates of a Gaussian prime.**
+For an odd prime $p=a^2+b^2$ with natural numbers $a,b>0$ and $a$ odd, the Legendre symbol of
+$a$ modulo $p$ is one, the symbol of $b$ equals that of two, and the symbol of $a+b$ equals the
+Jacobi symbol of two modulo $a+b$.
 
 Source: F. Lemmermeyer, [*Algebraic Number Theory*, Fall 2005](http://www.fen.bilkent.edu.tr/~franz/ant/ant1-6.pdf),
-§2.4, Proposition 2.26, p. 23. -/
+§2.4, Proposition 2.26, p. 23. This is the case of that proposition with both coordinates
+positive. -/
 public theorem gaussian_prime_coordinate_legendre_triple (p a b : ℕ) [hp : Fact p.Prime]
     (ho : Odd p) (ha : 0 < a) (hb : 0 < b) (oa : Odd a) (e : p = a ^ 2 + b ^ 2) :
     legendreSym p a = 1 ∧ legendreSym p b = legendreSym p 2 ∧
