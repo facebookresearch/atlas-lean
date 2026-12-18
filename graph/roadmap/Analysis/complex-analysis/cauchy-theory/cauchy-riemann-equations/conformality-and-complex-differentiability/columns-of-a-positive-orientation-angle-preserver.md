@@ -21,6 +21,7 @@ $$
 
 ## Proof depends on
 
+- [Dimension of the orthogonal complement](../../../../hilbert-spaces/orthogonal-complement-dimension.md), for the line perpendicular to $u$ in $\mathbb R^2$, spanned by $(-c,a)^{\mathsf T}$.
 - [Leibniz formula for the determinant](../../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
 
 ## Sources
