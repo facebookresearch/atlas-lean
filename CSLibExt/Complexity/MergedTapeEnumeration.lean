@@ -268,9 +268,9 @@ def Program.Bounded (W : ℕ) : {w m : ℕ} → Program w m → Prop
 
 /-- **Work and frontier bound.** With width at most `W` and `m` nonfinal layers, the evaluator
 writes at most `(m+1)W` state counters and performs at most `mW` branch additions (two successor
-counter reads apiece), plus `m` shared mass doublings. At most `2W` frontier counters coexist,
-so `2W(m+1)` bits suffice for their payloads. Table access and arithmetic here are charged as
-operations; graph construction, recursive control and allocator overhead are excluded.
+counter reads apiece). At most `2W` frontier counters coexist. Table access and arithmetic
+here are charged as operations; graph construction, recursive control and allocator overhead are
+excluded.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.1, Proposition 3.3, p. 52. This width-sensitive bound is derived for the explicit DAG, not for
