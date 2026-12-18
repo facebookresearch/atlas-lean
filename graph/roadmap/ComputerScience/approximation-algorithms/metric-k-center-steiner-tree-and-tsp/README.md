@@ -15,7 +15,6 @@
 - [Radius empty centers](radius-empty-centers.md)
 - [Candidates](candidates.md)
 - [Mem candidates iff](mem-candidates-iff.md)
-- [Optimum](optimum.md)
 - [Optimum eq](optimum-eq.md)
 - [Optimum le radius](optimum-le-radius.md)
 - [Exists optimal centers](exists-optimal-centers.md)
