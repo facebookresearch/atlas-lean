@@ -102,7 +102,8 @@ The interval $[-1/2, 1/2]$ in dimension one already attains $L_K = 1/\sqrt{12}$.
 theorem inv_sqrt_twelve_le_bodySupremum :
     ENNReal.ofReal (1 / Real.sqrt 12) ≤ bodySupremum := by
   rw [← unitIntervalBody_isotropicConstant]
-  exact (bodyIsotropicConstant_le_dimensionSupremum unitIntervalBody).trans
+  exact (le_iSup (fun K : FullDimensionalBody 1 =>
+    ENNReal.ofReal (bodyIsotropicConstant K)) unitIntervalBody).trans
     (dimensionBodySupremum_le_bodySupremum (by decide))
 
 theorem inv_sqrt_twelve_le_entropyIsotropicConstant :

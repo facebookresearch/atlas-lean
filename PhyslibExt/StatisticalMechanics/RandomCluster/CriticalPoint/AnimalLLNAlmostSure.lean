@@ -91,10 +91,6 @@ lemma shiftEnv_measurePreserving (ρ : Measure ℝ) [IsProbabilityMeasure ρ] :
 noncomputable def animalValue (ω : ℤ → ℝ) (n : ℕ) : ℝ :=
   (range (n + 1)).sup' (by simp) (fun a => ∑ i ∈ range a, ω (i : ℤ))
 
-lemma prefix_le_animalValue {ω : ℤ → ℝ} (n : ℕ) {a : ℕ} (ha : a ≤ n) :
-    (∑ i ∈ range a, ω (i : ℤ)) ≤ animalValue ω n :=
-  Finset.le_sup' (fun a => ∑ i ∈ range a, ω (i : ℤ)) (Finset.mem_range.mpr (by omega))
-
 lemma animalValue_le_iff {ω : ℤ → ℝ} {n : ℕ} {c : ℝ} :
     animalValue ω n ≤ c ↔ ∀ a ≤ n, (∑ i ∈ range a, ω (i : ℤ)) ≤ c := by
   unfold animalValue
@@ -103,7 +99,8 @@ lemma animalValue_le_iff {ω : ℤ → ℝ} {n : ℕ} {c : ℝ} :
     fun h a ha => h a (Nat.lt_succ_iff.mp (Finset.mem_range.mp ha))⟩
 
 lemma animalValue_nonneg (ω : ℤ → ℝ) (n : ℕ) : 0 ≤ animalValue ω n := by
-  have := prefix_le_animalValue (ω := ω) n (a := 0) (Nat.zero_le n)
+  have : (∑ i ∈ range 0, ω (i : ℤ)) ≤ animalValue ω n :=
+    Finset.le_sup' (fun a => ∑ i ∈ range a, ω (i : ℤ)) (Finset.mem_range.mpr (by omega))
   simpa using this
 
 lemma animalValue_subadditive (ω : ℤ → ℝ) (m n : ℕ) :
@@ -111,21 +108,24 @@ lemma animalValue_subadditive (ω : ℤ → ℝ) (m n : ℕ) :
   rw [animalValue_le_iff]
   intro a ha
   by_cases hcase : a ≤ m
-  · calc ∑ i ∈ range a, ω (i : ℤ) ≤ animalValue ω m := prefix_le_animalValue m hcase
+  · calc ∑ i ∈ range a, ω (i : ℤ) ≤ animalValue ω m :=
+          Finset.le_sup' (fun a => ∑ i ∈ range a, ω (i : ℤ)) (Finset.mem_range.mpr (by omega))
       _ ≤ animalValue ω m + animalValue (shiftEnv^[m] ω) n := by
           have := animalValue_nonneg (shiftEnv^[m] ω) n; linarith
   · simp only [not_le] at hcase
     obtain ⟨k, rfl⟩ : ∃ k, a = m + k := ⟨a - m, by omega⟩
-    have hk : k ≤ n := by omega
     have hsplit : ∑ i ∈ range (m + k), ω (i : ℤ)
         = (∑ i ∈ range m, ω (i : ℤ)) + ∑ j ∈ range k, ω ((m : ℤ) + j) := by
       rw [Finset.sum_range_add (fun x => ω (x : ℤ)) m k]; simp only [Nat.cast_add]
     rw [hsplit]
-    have h1 : (∑ i ∈ range m, ω (i : ℤ)) ≤ animalValue ω m := prefix_le_animalValue m (le_refl m)
+    have h1 : (∑ i ∈ range m, ω (i : ℤ)) ≤ animalValue ω m :=
+      Finset.le_sup' (fun a => ∑ i ∈ range a, ω (i : ℤ)) (Finset.mem_range.mpr (by omega))
     have h2 : (∑ j ∈ range k, ω ((m : ℤ) + j)) ≤ animalValue (shiftEnv^[m] ω) n := by
       have heq : (∑ j ∈ range k, ω ((m : ℤ) + j)) = ∑ j ∈ range k, (shiftEnv^[m] ω) (j : ℤ) := by
         apply Finset.sum_congr rfl; intro j _; rw [shiftEnv_iterate]; ring_nf
-      rw [heq]; exact prefix_le_animalValue n hk
+      rw [heq]
+      exact Finset.le_sup' (fun a => ∑ i ∈ range a, (shiftEnv^[m] ω) (i : ℤ))
+        (Finset.mem_range.mpr (by omega))
     linarith
 
 lemma animalValue_le_posSum (ω : ℤ → ℝ) (n : ℕ) :

@@ -2,6 +2,7 @@
 
 Analytic estimates for formal power series: geometric majorants, absolute convergence and tails, evaluation of products and inverses, Taylor shifts, and bounds on and divisibility of coefficients.
 
+- [Restricted formal power series](restricted-formal-power-series/README.md)
 - [Absolute convergence and rectangular tails from coefficient majorants](absolute-convergence-and-rectangular-tails-from/README.md)
 - [Evaluation of products and reciprocals under geometric majorants](evaluation-of-products-and-reciprocals-under-geo/README.md)
 - [Geometric majorants of rational multivariate power series](geometric-majorants-of-rational-multivariate-pow/README.md)

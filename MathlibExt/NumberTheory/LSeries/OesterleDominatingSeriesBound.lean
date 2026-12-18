@@ -233,30 +233,40 @@ private theorem norm_kernelIntegrand {d M σ x : ℝ} (hx : 0 < x) (t : ℝ) :
     ofReal_im, I_im, mul_one, sub_self, add_zero]
   ring
 
+/-- For `0 < σ` and every `n : ℕ`, `∫ term b (σ + it) n * kernelIntegrand d M σ 1 t dt` equals
+`2π • (b n * kernel d M σ n)`. -/
+private theorem integral_term_mul_kernelIntegrand {d M σ : ℝ} (hσ : 0 < σ) (b : ℕ → ℂ) (n : ℕ) :
+    ∫ t : ℝ, LSeries.term b ((σ : ℂ) + t * I) n * kernelIntegrand d M σ 1 t =
+      (2 * Real.pi : ℝ) • (b n * kernel d M σ n) := by
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp [kernel_zero d M σ hσ]
+  rw [kernel_eq_integral, mul_smul_comm, smul_smul, mul_one_div_cancel (by positivity), one_smul,
+    ← integral_const_mul]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
+  simp only [kernelIntegrand, LSeries.term_of_ne_zero hn.ne', ofReal_one, one_cpow, mul_one,
+    ofReal_natCast, div_eq_mul_inv, ← cpow_neg]
+  ring
+
+/-- For every `n : ℕ`, `∫ ‖term b (σ + it) n * kernelIntegrand d M σ 1 t‖ dt` equals
+`‖term b σ n‖ * ∫ ‖kernelIntegrand d M σ 1 t‖ dt`. -/
+private theorem integral_norm_term_mul_kernelIntegrand (d M σ : ℝ) (b : ℕ → ℂ) (n : ℕ) :
+    ∫ t : ℝ, ‖LSeries.term b ((σ : ℂ) + t * I) n * kernelIntegrand d M σ 1 t‖ =
+      ‖LSeries.term b σ n‖ * ∫ t, ‖kernelIntegrand d M σ 1 t‖ := by
+  rw [← integral_const_mul]
+  exact integral_congr_ae (Filter.Eventually.of_forall fun t => by simp [LSeries.norm_term_eq])
+
 -- The kernel's size: `‖b n K(n)‖ ≤ C ‖b n n^{-σ}‖`.
 private theorem norm_mul_kernel_le {d M σ : ℝ} (hσ : 1 / 2 < σ)
     (b : ℕ → ℂ) (n : ℕ) :
     ‖b n * kernel d M σ n‖ ≤
       ‖LSeries.term b σ n‖ * ((1 / (2 * Real.pi)) * ∫ t, ‖kernelIntegrand d M σ 1 t‖) := by
-  rcases Nat.eq_zero_or_pos n with rfl | hn
-  · simp [kernel_zero d M σ (by linarith)]
-  have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  rw [norm_mul, LSeries.norm_term_eq, ofReal_re, kernel_eq_integral, norm_smul]
-  simp only [hn.ne', ↓reduceIte]
-  have hI : ‖∫ t, kernelIntegrand d M σ n t‖ ≤
-      (n : ℝ) ^ (-σ) * ∫ t, ‖kernelIntegrand d M σ 1 t‖ := by
-    refine (norm_integral_le_integral_norm _).trans (le_of_eq ?_)
-    rw [← integral_const_mul]
-    exact integral_congr_ae (Filter.Eventually.of_forall fun t => norm_kernelIntegrand hn' t)
-  have h2pi : ‖(1 / (2 * Real.pi) : ℝ)‖ = 1 / (2 * Real.pi) := by
-    rw [Real.norm_of_nonneg (by positivity)]
-  rw [h2pi, Real.rpow_neg hn'.le] at *
-  calc ‖b n‖ * (1 / (2 * Real.pi) * ‖∫ t, kernelIntegrand d M σ n t‖)
-      ≤ ‖b n‖ * (1 / (2 * Real.pi) * ((n : ℝ) ^ σ)⁻¹ * ∫ t, ‖kernelIntegrand d M σ 1 t‖) := by
-        rw [mul_assoc (1 / (2 * Real.pi))]
-        gcongr
-    _ = ‖b n‖ / (n : ℝ) ^ σ * (1 / (2 * Real.pi) * ∫ t, ‖kernelIntegrand d M σ 1 t‖) := by
-        ring
+  -- `2π ‖b n K(n)‖ ≤ ‖term b σ n‖ ∫ ‖kernelIntegrand d M σ 1 t‖`
+  have h := norm_integral_le_integral_norm (μ := volume) fun t : ℝ =>
+    LSeries.term b ((σ : ℂ) + t * I) n * kernelIntegrand d M σ 1 t
+  rw [integral_term_mul_kernelIntegrand (by linarith), integral_norm_term_mul_kernelIntegrand,
+    norm_smul, Real.norm_of_nonneg (by positivity)] at h
+  field_simp
+  linear_combination h
 
 -- Expanding a Dirichlet series under the line integral of the kernel.
 private theorem lineIntegral_eq_tsum {d M σ : ℝ} (hd : 0 < d) (hM : 0 < M) (hσ : 1 / 2 < σ)
@@ -271,17 +281,6 @@ private theorem lineIntegral_eq_tsum {d M σ : ℝ} (hd : 0 < d) (hM : 0 < M) (h
   have hK1 := integrable_kernelIntegrand hd hM one_pos hσ
   have hterm : ∀ (n : ℕ) (t : ℝ), ‖LSeries.term b ((σ : ℂ) + t * I) n‖ = ‖LSeries.term b σ n‖ := by
     intro n t; simp [LSeries.norm_term_eq]
-  have hFn : ∀ n, ∫ t, F n t = (2 * Real.pi : ℝ) • (b n * kernel d M σ n) := by
-    intro n
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp [hF, kernel_zero d M σ (by linarith)]
-    have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-    rw [kernel_eq_integral, mul_smul_comm, smul_smul, mul_one_div_cancel (by positivity), one_smul,
-      ← integral_const_mul]
-    refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
-    simp only [hF, kernelIntegrand, LSeries.term_of_ne_zero hn.ne', ofReal_one, one_cpow, mul_one,
-      ofReal_natCast, div_eq_mul_inv, ← cpow_neg]
-    ring
   have hint : ∀ n, Integrable (F n) := fun n => by
     have : F n = fun t : ℝ => LSeries.term b ((σ : ℂ) + t * I) n * kernelIntegrand d M σ 1 t :=
       rfl
@@ -295,12 +294,8 @@ private theorem lineIntegral_eq_tsum {d M σ : ℝ} (hd : 0 < d) (hM : 0 < M) (h
       · exact continuous_const.cpow (by fun_prop) fun _ => Or.inl (by exact_mod_cast hn)
       · intro t; exact cpow_ne_zero_iff.2 (Or.inl (by exact_mod_cast hn.ne'))
     · exact Filter.Eventually.of_forall fun t => le_of_eq (by rw [this, norm_mul, hterm])
-  have hnorm : ∀ n, ∫ t, ‖F n t‖ = ‖LSeries.term b σ n‖ * ∫ t, ‖kernelIntegrand d M σ 1 t‖ := by
-    intro n
-    rw [← integral_const_mul]
-    exact integral_congr_ae (Filter.Eventually.of_forall fun t => by simp [hF, hterm])
   have hsum : Summable fun n => ∫ t, ‖F n t‖ := by
-    simp only [hnorm]; exact hb.mul_right _
+    simp only [hF, integral_norm_term_mul_kernelIntegrand]; exact hb.mul_right _
   have hswap := integral_tsum_of_summable_integral_norm hint hsum
   have hpt : ∀ t : ℝ, ∑' n, F n t =
       (d : ℂ) ^ ((σ : ℂ) + t * I - 1 / 2) *
@@ -311,7 +306,7 @@ private theorem lineIntegral_eq_tsum {d M σ : ℝ} (hd : 0 < d) (hM : 0 < M) (h
       kernelIntegrand d M σ 1 t from rfl, tsum_mul_right, LSeries]
     simp only [kernelIntegrand, ofReal_one, one_cpow, mul_one]
     ring
-  simp_rw [← hpt, ← hswap, hFn]
+  simp_rw [← hpt, ← hswap, hF, integral_term_mul_kernelIntegrand (σ := σ) (by linarith) b]
   rw [tsum_const_smul'' (2 * Real.pi : ℝ), smul_smul, one_div_mul_cancel (by positivity), one_smul]
 
 end OesterleDominatingSeriesBound
@@ -397,25 +392,21 @@ theorem oesterleIntegral_shift_kernel_nonneg_norm_le {d M : ℝ} (hd : 0 < d) (h
     ring
   rw [hJ, lineIntegral_eq_tsum hd hM hσ _ hφsum]
   set C := (1 / (2 * Real.pi)) * ∫ t, ‖kernelIntegrand d M σ 1 t‖
-  have hKre : ∀ n : ℕ, ‖kernel d M σ n‖ = (kernel d M σ n).re := by
+  have hK0 : ∀ n : ℕ, 0 ≤ kernel d M σ n := by
     intro n
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp [kernel_zero d M σ (by linarith)]
-    have h0 := kernel_nonneg' hd hM (Nat.cast_pos.2 hn) hσ
-    rw [Complex.nonneg_iff] at h0
-    rw [← Complex.re_add_im (kernel d M σ n), ← h0.2]
-    simp [abs_of_nonneg h0.1]
+    exact kernel_nonneg' hd hM (Nat.cast_pos.2 hn) hσ
+  have hKre : ∀ n : ℕ, ‖kernel d M σ n‖ = (kernel d M σ n).re := fun n =>
+    (Complex.re_eq_norm.2 (hK0 n)).symm
   have hsumφK : Summable fun n => (φ n : ℂ) * kernel d M σ n :=
     Summable.of_norm_bounded (hφsum.mul_right C) fun n =>
       norm_mul_kernel_le hσ (fun n => (φ n : ℂ)) n
   have hsumcK : Summable fun n => ‖c n * kernel d M σ n‖ :=
     (hcsum.mul_right C).of_nonneg_of_le (fun _ => norm_nonneg _) fun n =>
       norm_mul_kernel_le hσ c n
-  have hKim : ∀ n : ℕ, (kernel d M σ n).im = 0 := by
-    intro n
-    rcases Nat.eq_zero_or_pos n with rfl | hn
-    · simp [kernel_zero d M σ (by linarith)]
-    exact ((Complex.nonneg_iff.1 (kernel_nonneg' hd hM (Nat.cast_pos.2 hn) hσ)).2).symm
+  have hKim : ∀ n : ℕ, (kernel d M σ n).im = 0 := fun n =>
+    (Complex.nonneg_iff.1 (hK0 n)).2.symm
   rw [Complex.le_def, ofReal_re, ofReal_im, Complex.im_tsum hsumφK]
   refine ⟨?_, by simp [hKim]⟩
   calc ‖∑' n, c n * kernel d M σ n‖ ≤ ∑' n, ‖c n * kernel d M σ n‖ :=

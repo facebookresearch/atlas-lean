@@ -129,15 +129,8 @@ def cycleProjection (z : G.RelativeGenerator) :
       simp only [Category.assoc, Iso.inv_hom_id_assoc]
       rw [← Category.assoc (S.total.lift (cycleBase G L z) (sumSection G L z)),
         S.total.lift_over (cycleBase G L z) (sumSection G L z)]
-      have h := pullback.condition (f := relativeBase G z) (g := L.projection.left)
-      have hL : L.projection.left = L.totalIso.hom ≫ L.total.projection := rfl
-      have h' : pullback.snd (relativeBase G z) L.projection.left ≫
-          (L.totalIso.hom ≫ L.total.projection) =
-          pullback.fst (relativeBase G z) L.projection.left ≫ relativeBase G z :=
-        (congrArg (fun f ↦ pullback.snd (relativeBase G z) L.projection.left ≫ f) hL).symm.trans
-          h.symm
-      simpa only [cycleBase, Category.assoc]
-        using congrArg (fun f ↦ f ≫ X.scheme.hom) h')
+      simpa only [lVector, cycleBase, Category.assoc]
+        using congrArg (fun f ↦ f ≫ X.scheme.hom) (lVector_over G L z))
 
 /-- The geometry fixes every image support and original generic local-ring multiplicity. -/
 structure CycleGeometry (z : G.RelativeGenerator) where
