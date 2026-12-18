@@ -16,3 +16,4 @@ Connects with [A three-fixed-point Hamiltonian counterexample on a projective qu
 - [Twisted complexes and the split-closed derived category of an $A_\infty$-category](twisted-complexes-and-split-closed-derived-category.md)
 - [The Fukaya $A_\infty$-category of a symplectic manifold](fukaya-category-of-a-symplectic-manifold.md)
 - [Homological mirror symmetry for Calabi–Yau manifolds](homological-mirror-symmetry-bridge.md)
+- [Stable disk moduli with boundary incidence constraints](cut-down-stable-disk-moduli.md)
