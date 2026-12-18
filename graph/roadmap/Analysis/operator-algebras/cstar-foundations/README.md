@@ -15,6 +15,7 @@ Hilbert space. The operator realization preserves the original norm.
 ## Statements
 
 - [C-star algebra, not necessarily with an identity element](cstar-algebra.md).
+- [Uniform density of the linear span of Cauchy kernels with accumulating poles](dense-linear-span-of-accumulating-cauchy-kernels.md)
 - [Gelfand–Naimark theorem](c-star-algebra-gelfand-naimark.md). This representation theorem explains how the unital case of the concept is realized by bounded operators, preserving its C-star norm.
 
 ## Sources
