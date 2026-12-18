@@ -1,10 +1,11 @@
 # The span of commutators in a full matrix algebra is the trace-zero subspace
 
-Let $k$ be an [algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md) and $d$ a positive integer. Let $\mathrm{Mat}_d(k)$ be the algebra of $d\times d$ matrices over $k$. Let $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ be the $k$-linear span of the elements $XY-YX$ for $X,Y\in \mathrm{Mat}_d(k)$. Then $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ equals the subspace of matrices in $\mathrm{Mat}_d(k)$ with trace $0$.
+Let $k$ be an [algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md) and $d$ a positive integer. Let $\mathrm{Mat}_d(k)$ be the algebra of $d\times d$ matrices over $k$. Let $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ be the $k$-linear [span](../../../../LinearAlgebra/bases-and-dimension/span.md) of the elements $XY-YX$ for $X,Y\in \mathrm{Mat}_d(k)$. Then $[\mathrm{Mat}_d(k), \mathrm{Mat}_d(k)]$ equals the subspace of matrices in $\mathrm{Mat}_d(k)$ with trace $0$.
 
 ## Depends on
 
 - [Field](../../../rings-and-fields/field.md)
+- [Span of a set of vectors](../../../../LinearAlgebra/bases-and-dimension/span.md)
 - [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md)
 
 ## Proof depends on
