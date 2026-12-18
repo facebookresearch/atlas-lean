@@ -25,6 +25,10 @@ Take signatures and semantic types in $\beta\eta$ normal form and normalize agai
 - [Syntax of ML modules with generative functors](generative-ml-module-syntax.md)
 - [Target typing for ML module elaboration](ml-module-target-typing.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. Rossberg, C. Russo and D. Dreyer, [*F-ing modules*](https://people.mpi-sws.org/~dreyer/papers/f-ing/firstview-journal.pdf), *Journal of Functional Programming* (2014), FirstView: §3, pp. 8 and 12, Fig. 7 (lists and binders); §4, pp. 12–15, Figs. 9–10 (identifiers, signatures, encodings and normalization), p. 17 (functor scope).

@@ -9,6 +9,14 @@ Let $E$, $T$ and $K$ range over expressions, types and kinds of a chosen core la
 
 This is the second-class module language. Functors may take or return functors. They are generative: abstract types introduced by the body are fresh on each application, even with the same argument.
 
+## Depends on
+
+None.
+
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Separate the interface for core syntax with paths from the mutually recursive categories for modules, bindings, signatures and declarations. Keep the identifier restrictions on the primitive forms distinct from the derived forms with general operands.

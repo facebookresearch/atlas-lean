@@ -14,6 +14,10 @@ The [Record types](../../type-systems-and-lambda-calculi/system-f-omega/church-e
 
 - [Kinds of pure Fω](../../type-systems-and-lambda-calculi/system-f-omega/intrinsically-kinded-type-operators-for-pure-f/kind.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Separate raw syntax and substitution, type equivalence, context formation, kinding and term typing. In particular the conversion rule needs $\beta\eta$ equivalence, not just the $\beta$ conversion of the pure calculus.

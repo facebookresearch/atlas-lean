@@ -1,6 +1,6 @@
-# Elaboration of ML modules into F-omega
+# Simultaneous soundness of generative ML elaboration
 
-For the second-class ML module language with generative functors, the typing judgment for a module $M$ assigns a semantic signature $\Xi$ and simultaneously produces an $F_\omega$ term $e$. **Every such term has type $\Xi$ in the target calculus**, under the following hypotheses.
+For the second-class ML module language with generative functors, the elaboration judgments satisfy a joint invariant: they produce well-kinded types, well-typed terms and well-typed coercions in $F_\omega$. In particular, the term produced for a module has its assigned semantic signature as its type (clause 5).
 
 Let $\Gamma$ be a well-formed target context, possibly empty. The core language may refer back to modules through paths. Assume that for every additional core rule, the induction hypotheses for its premises suffice to establish the corresponding conclusion in clauses 1–3 below. This is the core-language hypothesis of the simultaneous induction.
 
@@ -26,6 +26,8 @@ Write $\leadsto$ for elaboration, $\le$ for subtyping with a coercion, and $\Ome
 
     The substitution is simultaneous. For an empty list the witness condition is vacuous and the substitution changes nothing.
 
+In both matching (`U-match`) and type refinement (`S-where-typ`), the notation for substitution in a semantic signature includes taking its $\beta\eta$ normal form afterwards.
+
 ## Depends on
 
 - [Syntax of ML modules with generative functors](generative-ml-module-syntax.md)
@@ -37,8 +39,9 @@ Write $\leadsto$ for elaboration, $\le$ for subtyping with a coercion, and $\Ome
 
 - [Validity of target judgments for ML modules](ml-module-target-validity.md)
 - [Weakening of target judgments for ML modules](ml-module-target-weakening.md)
+- [Kinding under parallel type substitution for ML modules](ml-module-target-type-substitution.md) for the instantiated signature in `U-match` and the refined signature in `S-where-typ`.
 
 ## Sources
 
-- A. Rossberg, C. Russo and D. Dreyer, [*F-ing modules*](https://people.mpi-sws.org/~dreyer/papers/f-ing/firstview-journal.pdf), *Journal of Functional Programming* (2014), FirstView: §1, p. 4 (language fragment), §4, Fig. 8 (judgments), §5, p. 26 (core hypothesis), §5.1, Theorem 5.1(1–7), p. 26 (simultaneous conclusions), and proof, case B-seq, p. 27 (validity and weakening).
+- A. Rossberg, C. Russo and D. Dreyer, [*F-ing modules*](https://people.mpi-sws.org/~dreyer/papers/f-ing/firstview-journal.pdf), *Journal of Functional Programming* (2014), FirstView: §1, p. 4 (language fragment), §3, Lemma 3.9(1), p. 11 (substitution), §4, Fig. 8 (judgments), pp. 14–15 (normalization after substitution), Figs. 11 and 13 (`S-where-typ` and `U-match`), §5, p. 26 (core hypothesis), §5.1, Theorem 5.1(1–7), p. 26 (simultaneous conclusions), and proof, case B-seq, p. 27 (validity and weakening).
 - A. Rossberg, C. V. Russo and D. Dreyer, *F-ing modules*, *Journal of Functional Programming* 24(5), 2014, pp. 529–607 (not read; unverified).

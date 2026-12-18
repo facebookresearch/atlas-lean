@@ -11,6 +11,10 @@ Here $\Omega$ is the kind of term types.
 
 - [Target typing for ML module elaboration](ml-module-target-typing.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. Rossberg, C. Russo and D. Dreyer, [*F-ing modules*](https://people.mpi-sws.org/~dreyer/papers/f-ing/firstview-journal.pdf), *Journal of Functional Programming* (2014), FirstView, §3, Lemma 3.3(1–2), p. 9.

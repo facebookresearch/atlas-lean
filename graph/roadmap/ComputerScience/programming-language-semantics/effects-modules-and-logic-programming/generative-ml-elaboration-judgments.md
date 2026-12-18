@@ -35,6 +35,10 @@ For $(X:S_1)\to S_2$, elaborate $S_1$ to $\exists\bar\alpha.\Sigma$ and $S_2$ un
 - [Target typing for ML module elaboration](ml-module-target-typing.md)
 - [Semantic signatures for generative ML modules](generative-ml-semantic-signatures.md)
 
+## Proof depends on
+
+None.
+
 ## Expansion
 
 Separate the core interface and path rules, signature and declaration elaboration, matching with coercion synthesis, and module and binding elaboration. Keep the recursive premises in one simultaneous rule system.

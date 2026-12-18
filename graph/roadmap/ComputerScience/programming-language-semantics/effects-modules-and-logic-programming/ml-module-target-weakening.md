@@ -11,6 +11,10 @@ For every target type operator $A$, kind $\kappa$ and term $e$:
 
 - [Target typing for ML module elaboration](ml-module-target-typing.md)
 
+## Proof depends on
+
+None.
+
 ## Sources
 
 - A. Rossberg, C. Russo and D. Dreyer, [*F-ing modules*](https://people.mpi-sws.org/~dreyer/papers/f-ing/firstview-journal.pdf), *Journal of Functional Programming* (2014), FirstView, §3, p. 9, paragraph following Fig. 4 (rightmost lookup) and Lemma 3.4(1–2) (weakening). The reading of inclusion above is this page's convention.
