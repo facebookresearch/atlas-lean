@@ -25,8 +25,8 @@ import Mathlib.Data.ZMod.Basic
 /-!
 # Weighted Davenport constant of $\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}$
 
-The main result, `weightedDavenport_zmod_prod_self_of_dvd`, shows that for natural numbers
-$m \mid n$, every weight set $A$ with
+The main result, `weightedDavenport_zmod_prod_self_of_dvd`, shows that for natural numbers $m$
+and $n$ with $m \mid n$, every weight set $A$ with
 $n/m \in A \subseteq \{1, \dots, \lceil n/(m-1) \rceil - 1\}$ has weighted Davenport constant
 $D_A(\mathbb{Z}/n\mathbb{Z} \times \mathbb{Z}/n\mathbb{Z}) = 2m - 1$.
 
