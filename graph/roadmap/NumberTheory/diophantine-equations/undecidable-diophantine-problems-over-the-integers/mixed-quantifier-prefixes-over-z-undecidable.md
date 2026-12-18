@@ -27,13 +27,17 @@ Conventions: undecidability of a prefix passes to every prefix containing it as 
 
 ## Proof depends on
 
+
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
 - [The halting problem is recognizable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
 - [The halting problem is undecidable by multi-stack machines](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Bounded polynomial solvability as a universal sign condition](bounded-polynomial-zeros-via-sign.md)
 
 ## Expansion
 
-For a recursively enumerable set $A \subseteq \mathbb{N}$, Sun constructs representations of $A$, or of its complement, by integer polynomials under each listed prefix: for instance, $A$ has an $\exists^2 \forall \exists^3$-representation over $\mathbb{Z}$, so that $a \in A$ exactly when $\exists x_1 \exists x_2 \forall x_3 \exists x_4 \exists x_5 \exists x_6 \; P(a, x_1, \dots, x_6) = 0$, and the complement of $A$ has a $\forall^2 \exists^4$-representation. The constructions rest on an auxiliary representation theorem for recursively enumerable sets proved in the source, combined with ways of expressing sign conditions and inequalities over $\mathbb{Z}$ by few quantified variables. Taking $A$ recursively enumerable but not recursive, and substituting each fixed $a$, an algorithm for the prefix would decide membership in $A$ (for a representation of the complement, membership in $\bar A$, hence in $A$). A good expansion links pages for the auxiliary representation theorem of Section 2 of the source and for Theorems 1.2–1.4 (proved in Sections 3–5).
+The fixed-base encoding supplies the sign equivalence, the bounds outside which the sign is automatic, and the divisible, size-controlled witnesses for the same polynomial. To obtain the full auxiliary representation of Theorem 2.4, apply the encoding to a Diophantine polynomial for an arbitrary recursively enumerable set. Use the unboundedness of each infinite set of natural-number bases to choose bases large enough for the zero and witness bounds, and exclude the bases $0$ and $1$ by replacing $Q$ with $(b^2-b)(Q+1)-1$.
+
+Theorems 1.2–1.4 in Sections 3–5 still require the sign, inequality, and relation encodings that yield their representations by integer polynomial equations. These include the $\exists^2\forall\exists^3$ representation of a recursively enumerable set $A\subseteq\mathbb N$, the $\forall^2\exists^4$ representation of $\mathbb N\setminus A$, and the remaining representations for the listed bounded and unbounded prefixes. The undecidability reduction takes $A$ to be recursively enumerable but not recursive and substitutes each membership input $a$ into the representing polynomial and, where applicable, the bound polynomials. A decision procedure for the resulting prefix sentences would decide membership in $A$, directly or by negating the answer for its complement.
 
 ## Sources
 
