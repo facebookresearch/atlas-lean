@@ -87,7 +87,7 @@ discipline, not an empirical law.
   back recovers it.
 - `isDimensionless_div_iff` : a ratio is dimensionless exactly when both
   quantities have the same dimension.
-- `logRatio_eq_log_sub_log`, `logRatio_self`, `logRatio_mul_mul`,
+- `logRatio_self`, `logRatio_mul_mul`,
   `logRatio_mul_left`, `logRatio_rescale` : the algebra of logarithms of
   ratios, and their independence of the units.
 - `finrank_ker_add_finrank_range` : rank–nullity for an exponent matrix.
@@ -456,13 +456,6 @@ same dimension is enforced by their type `WithDim d ℝ`. -/
 noncomputable def logRatio {d : Dimension ISQDimensionBase} (x x₀ : WithDim d ℝ)
     (_hx : 0 < x.val) (_hx₀ : 0 < x₀.val) : ℝ :=
   Real.log (x.val / x₀.val)
-
-/-- For positive values of one dimension, the logarithm of their ratio is the difference of the
-logarithms of their numerical values. -/
-lemma logRatio_eq_log_sub_log {d : Dimension ISQDimensionBase} {x x₀ : WithDim d ℝ}
-    (hx : 0 < x.val) (hx₀ : 0 < x₀.val) :
-    logRatio x x₀ hx hx₀ = Real.log x.val - Real.log x₀.val :=
-  Real.log_div hx.ne' hx₀.ne'
 
 /-- For a positive value, the logarithm of the ratio of the value to itself is `0`. -/
 lemma logRatio_self {d : Dimension ISQDimensionBase} {x : WithDim d ℝ} (hx : 0 < x.val) :
