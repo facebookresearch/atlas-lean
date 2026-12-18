@@ -31,3 +31,7 @@ Simple Riemannian manifolds, solenoidal-potential decomposition of symmetric ten
 - [Smooth kernel of the Anosov resolvent sum](anosov-resolvent-smooth-kernel.md)
 - [Finite-time splitting of the forward resolvent finite part](anosov-forward-finite-part-splitting.md)
 - [Tensor normal kernel as a weighted pushforward](xray-tensor-kernel-weighted-pushforward.md)
+- [Raising and lowering parts of the geodesic derivative](geodesic-harmonic-mode-splitting.md)
+- [The geodesic derivative maps a harmonic mode to adjacent degrees](geodesic-derivative-adjacent-degrees.md)
+- [Pestov identity in one fiberwise harmonic degree](pestov-identity-in-harmonic-degree.md)
+- [Vanishing of the raising kernel in nonpositive curvature](raising-kernel-nonpositive-curvature.md)
