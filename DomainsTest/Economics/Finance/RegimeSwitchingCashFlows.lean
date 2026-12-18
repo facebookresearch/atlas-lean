@@ -20,7 +20,7 @@ the aggregate shock, which is the two-state chain with sticky transition kernel;
 at concrete rates, including an absorbing regime; the shocks exist, and with them the abandonment
 value of a model with drift below the riskless rate is a finite expectation; the idiosyncratic
 shock without volatility; the abandonment and liquidation values at `x = 0` and for `α = 1`; and
-the debt structure at concrete values, with the retirement density against the exponential density.
+the debt structure at concrete values, with the retirement density against `exponentialPDFReal`.
 -/
 
 @[expose] public section
@@ -148,8 +148,8 @@ example : ∫ t in Ioi (0 : ℝ), t * exampleDebt.retirementDensity t = 1 / 4 :=
 example : ∫ t in Ioi (0 : ℝ), exampleDebt.retirementDensity t = 1 :=
   exampleDebt.integral_retirementDensity (by norm_num [exampleDebt])
 
-/-- For `t ≥ 0` the retirement density is the exponential density with rate `m`; for `t < 0` the
-formula `m e^{-mt}` is kept, where the exponential density is `0`. -/
+/-- For `t ≥ 0` the retirement density equals Mathlib's `exponentialPDFReal` with rate `m`, here
+`4`; for `t < 0` the formula `m e^{-mt}` is kept, where `exponentialPDFReal` is `0`. -/
 example : exampleDebt.retirementDensity 1 = exponentialPDFReal 4 1 ∧
     exampleDebt.retirementDensity (-1) = 4 * Real.exp 4 ∧ exponentialPDFReal 4 (-1) = 0 := by
   refine ⟨exampleDebt.retirementDensity_eq_exponentialPDFReal zero_le_one, ?_, ?_⟩
