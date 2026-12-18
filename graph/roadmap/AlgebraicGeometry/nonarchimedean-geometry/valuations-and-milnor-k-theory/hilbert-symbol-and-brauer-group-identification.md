@@ -13,7 +13,7 @@ and when $m$ is prime with $a \notin (F^\times)^m$, $(a, b)_\zeta$ is split over
 ## Depends on
 
 - [Galois symbol (norm-residue homomorphism) $K_n^M(F)/m \to H^n(G_F, \mu_m^{\otimes n})$](galois-symbol-and-norm-residue-homomorphism.md)
-- [Hilbert's Theorem 90 for the multiplicative group](../../../FieldTheory/galois-theory/multiplicative-hilbert-s-theorem-90.md)
+- [Hilbert's Theorem 90 for the multiplicative group](../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/multiplicative-hilbert-s-theorem-90.md)
 
 ## Proof depends on
 

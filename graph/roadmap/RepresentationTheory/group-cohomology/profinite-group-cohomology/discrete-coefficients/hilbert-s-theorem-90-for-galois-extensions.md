@@ -19,7 +19,7 @@ for the [cohomology](cohomology-with-discrete-coefficients.md) of $G$.
 - [Cohomology as a direct limit over finite quotients](cohomology-as-a-direct-limit-over-finite-quotients.md),
   which reduces the statement to finite Galois extensions, the open normal subgroups of $G$ being the groups
   $G(L|L')$ of the finite Galois subextensions $L'|K$, with $(L^\times)^{G(L|L')} = L'^\times$
-- [Hilbert's Theorem 90 for the multiplicative group](../../../../FieldTheory/galois-theory/multiplicative-hilbert-s-theorem-90.md),
+- [Hilbert's Theorem 90 for the multiplicative group](../../../../FieldTheory/galois-theory/hilbert-90-and-galois-descent/multiplicative-hilbert-s-theorem-90.md),
   for the finite Galois extensions $L'|K$
 
 ## Sources

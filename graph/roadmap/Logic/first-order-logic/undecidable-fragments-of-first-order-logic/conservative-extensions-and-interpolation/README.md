@@ -4,6 +4,6 @@ Conservative extensions, Σ-entailment and interpolant existence in decidable fr
 
 - [Conservative extensions and Σ-entailment in fragments of first-order logic](conservative-extensions-and-sigma-entailment.md)
 - [Extensions of two-variable or fluted logic with Craig interpolation are undecidable](extensions-of-fo2-or-fluted-logic-with-craig.md)
-- [Interpolant existence for two-variable logic with two equivalence relations is undecidable](interpolant-existence-for-two-variable-logic.md)
+- [Interpolant existence in two-variable logic with two equivalence relations](fo2-with-two-equivalence-relations/README.md)
 - [Conservative extensions are undecidable in fragments containing the three-variable guarded fragment](conservative-extensions-in-guarded-fragment.md)
 - [Conservative extensions are undecidable in fragments containing two-variable logic](conservative-extensions-in-two-variable-logic.md)

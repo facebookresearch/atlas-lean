@@ -28,7 +28,7 @@ The right side uses the periodic extension when the interval crosses an endpoint
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): restricting the convolution integral to the support of the kernel and setting $s=x-t$ gives the displayed interval.
+- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): restricting the convolution integral to the support of the kernel and setting $s=x-t$ gives the displayed interval.
 - [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md): at a continuity point, subtracting $f(x)$ bounds the absolute error by the maximum allowed oscillation on the shrinking interval.
 
 ## Sources
