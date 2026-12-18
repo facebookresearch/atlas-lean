@@ -10,7 +10,7 @@
 - [Soundness and completeness of multi-agent K](soundness-and-completeness-of-multi-agent-k.md)
 - [Theorems of public announcement logic](pal-derivable.md)
 - [Soundness and completeness of public announcement logic](soundness-and-completeness-of-pal.md)
-- [Public announcements with common knowledge do not reduce](public-announcements-with-common-knowledge-do-not-reduce.md)
+- [Public announcements with common knowledge do not reduce](expressivity-with-common-knowledge/README.md)
 - [Formula](formula-3.md)
 - [APALC](apalc.md)
 - [GALC](galc.md)
