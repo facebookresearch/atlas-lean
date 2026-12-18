@@ -15,11 +15,17 @@ So for finitely generated nilpotent groups the two problems are not equivalent.
 
 ## Proof depends on
 
+
 - [Knapsack is undecidable for direct powers of the Heisenberg group](../knapsack-and-exponential-equations/knapsack-undecidable-direct-powers-heisenberg.md)
+- [Effective intersection of a rational subset with a finite-index coset](../subgroup-and-coset-intersection-problems/rational-subset-coset-intersection.md)
 
 ## Expansion
 
-The proof starts from a group $G = N_{2,m} \times \mathbb{Z}^n$ with undecidable rational subset membership problem and $m$ minimal; the source takes its existence from the undecidability of the knapsack problem in large nilpotent groups due to König, Lohrey and Zetzsche (its reference [15]), a knapsack instance being a membership question for the rational subset $\langle g_1 \rangle \cdots \langle g_k \rangle$, and it cites Mishchenko and Treier for $m \le 26$. The source's dimension-gain theorem (Theorem 2.6) reduces each instance of the submonoid membership problem of $G = N_{2,m} \times \mathbb{Z}^n$ to finitely many instances of rational subset membership in subgroups $H$ with smaller Hirsch length of $[H, H]$. Each such subgroup has (Lemma 2.7) a finite-index subgroup isomorphic to $N_{2,k} \times \mathbb{Z}^\ell$ with $k < m$, computable from generators, and rational subset membership there is decidable by minimality of $m$; decidability passes to $H$ through finite-index subgroups (Lemma 1.2 and Proposition 1.1 of the source). A good expansion adds and links pages for Theorem 2.6 and Lemma 2.7 of the source, and for the passage from the knapsack result for direct powers of the Heisenberg group to a group of the form $N_{2,m} \times \mathbb{Z}^n$, which the source does not spell out.
+Choose $G=N_{2,m}\times\mathbb Z^n$ with undecidable rational subset membership and with $m$ minimal. Bodart cites König, Lohrey and Zetzsche for existence and Mishchenko and Treier for the bound $m\le 26$. A knapsack query tests membership in $\{g_1\}^*\cdots\{g_k\}^*$, where $\{g_i\}^*=\{g_i^a:a\in\mathbb Z,\ a\ge0\}$, so it is a rational subset query. The passage from the linked knapsack undecidability theorem for direct powers of the Heisenberg group to an example of the required form remains unexpanded in Bodart’s proof.
+
+The dimension reduction in Theorem 2.6 remains a separate prerequisite. It turns a submonoid membership query into finitely many rational subset queries in a computably presented subgroup $H\le G$. It solves the queries itself when $h([H,H])=h([G,G])$, so only the smaller-Hirsch-length case remains. Lemma 2.7 is another separate prerequisite: from generators of $H$, it computes a finite-index subgroup $H'$ isomorphic to $N_{2,k}\times\mathbb Z^\ell$, with $k\le m$ and $\ell\le\binom{m}{2}-\binom{k}{2}+n$. Its construction gives $[H,H]=[H',H']$, so strictly smaller derived-subgroup Hirsch length forces $k<m$. Minimality of $m$ gives decidability for these smaller-rank groups. The bounds and the ability to compute $k$ and $\ell$ let the reduction select among finitely many algorithms, as explained in Remark 2.9.
+
+The linked coset-intersection lemma supplies the restriction of a rational subset of $H$ to the right coset $H'g$ containing the query element $g$, given the finite coset graph. By Remark 1.3, Todd–Coxeter coset enumeration computes this graph for the automaton’s label set from the finite presentation of $H$ computed in Theorem 2.6 and the generators of $H'$ computed in Lemma 2.7. After right translation by $g^{-1}$, the resulting rational subset is contained in $H'$. The remaining finite-index step uses Proposition 1.1 to convert its automaton over $H$ into one over $H'$, where the translated query can be decided.
 
 ## Sources
 
