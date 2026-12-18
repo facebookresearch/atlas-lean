@@ -46,12 +46,11 @@ def payoff (x y : ℕ+) : ℝ :=
 /-- **Independent mixed payoff over all pairs of positive integers.**
 For arbitrary countably additive probability mass functions $p,q$ on the positive integers,
 the row player's expected payoff is the sum over all pairs $(x,y)$ of the signed payoff
-weighted by the product $p(x)q(y)$. The sum converges absolutely, without a support cutoff.
+weighted by the product $p(x)q(y)$, taken as a `tsum`.
 Column receives the negative of this expectation.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Exercise 2.22, p. 54, poses the game. The countable
-product expectation and its absolute convergence are justified here. -/
+authors' draft of 13 December 2016, Exercise 2.22, p. 54, poses the game. -/
 noncomputable def expected (p q : PMF ℕ+) : ℝ :=
   ∑' z : ℕ+ × ℕ+, (p z.1).toReal * (q z.2).toReal * payoff z.1 z.2
 
@@ -97,7 +96,7 @@ and zero to every other integer.
 
 Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Appendix D, p. 351, reduces Exercise 2.22 to the cycle
-on these three actions. The equal-mass law is constructed here and proved optimal below. -/
+on these three actions. See `optimal_iff`. -/
 noncomputable def optimal : PMF ℕ+ :=
   let s : Finset ℕ+ := {1, 2, 4}
   PMF.ofFinset (fun i => if i ∈ s then 1 / 3 else 0) s
