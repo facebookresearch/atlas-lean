@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Languages.IMP.Coincidence
 public import CSLibExt.Security.InformationFlow.LowEquivalence
 public import Mathlib.Data.List.Forall2
@@ -20,6 +19,15 @@ We use IMP's natural-number variable identifiers, values and expression evaluati
 extend that syntax with level-labelled declassification assignments. Finite terminating traces
 retain their initial memory and the memory after every visible assignment, including assignments
 that leave the value unchanged. Context indices count syntactic holes in left-to-right order.
+
+`robustDeclassification` gives the robustness predicate of Myers, Sabelfeld and Zdancewic on
+high-integrity contexts. It is defined by the formula of its statement, so its law holds by
+`Iff.rfl`.
+
+## References
+
+* [A. C. Myers, A. Sabelfeld and S. Zdancewic, *Enforcing robust declassification and qualified
+  robustness* (§3 and §4, Definitions 2–5 and 7–9)][myers2006robust].
 -/
 
 @[expose] public section
@@ -62,7 +70,7 @@ def writeLevel {C I : Type*} [LE C] [OrderBot C] (A : C × I) : C × I := (⊥, 
 
 /-- A fair attack has no declassification and one common variable level within the attacker's
 read and write capabilities: `C(ℓ) ≤ C(A)` and `I(A) ≤ I(ℓ)`. -/
-def FairAttack {C I : Type*} [Lattice C] [OrderBot C] [Lattice I] [OrderTop I]
+def FairAttack {C I : Type*} [LE C] [LE I]
     (Γ : Nat → C × I) (A : C × I) (a : Cmd) : Prop :=
   ∃ ℓ : C × I, ℓ.1 ≤ A.1 ∧ A.2 ≤ ℓ.2 ∧ AttackAtLevel Γ ℓ a
 
@@ -180,13 +188,21 @@ specifies the missing predicate exactly, rather than postulating robustness as a
 Source: A. C. Myers, A. Sabelfeld and S. Zdancewic, "Enforcing robust declassification and
 qualified robustness", Journal of Computer Security 14(2), 2006, §3 and §4, Definitions 2–5
 and 7–9; <https://www.cse.chalmers.se/~andrei/msz-jcs.pdf>. -/
-def_wanted robustDeclassification {C I : Type*} [Lattice C] [OrderBot C]
+def robustDeclassification {C I : Type*} [Lattice C] [OrderBot C]
     [Lattice I] [OrderTop I] (Γ : Nat → C × I) (A : C × I) :
     { robust : (n : Nat) → Context (C × I) n → Prop //
       ∀ (n : Nat) (c : Context (C × I) n), robust n c ↔
         ∀ (M₁ M₂ : State) (a a' : Fin n → Cmd),
           (∀ i, FairAttack Γ A (a i)) → (∀ i, FairAttack Γ A (a' i)) →
             StrongIndistinguishable Γ (readLevel A) (fill c a, M₁) (fill c a, M₂) →
-              WeakIndistinguishable Γ (readLevel A) (fill c a', M₁) (fill c a', M₂) }
+              WeakIndistinguishable Γ (readLevel A) (fill c a', M₁) (fill c a', M₂) } :=
+  ⟨fun n c => ∀ (M₁ M₂ : State) (a a' : Fin n → Cmd),
+      (∀ i, FairAttack Γ A (a i)) → (∀ i, FairAttack Γ A (a' i)) →
+        StrongIndistinguishable Γ (readLevel A) (fill c a, M₁) (fill c a, M₂) →
+          WeakIndistinguishable Γ (readLevel A) (fill c a', M₁) (fill c a', M₂),
+    fun _ _ => Iff.rfl⟩
+
+-- The statement, `[OrderBot C]` included, is the wanted one, which WantedExt/README.md keeps.
+attribute [nolint unusedArguments] robustDeclassification
 
 end Cslib.Security.InformationFlow.RobustDeclassification
