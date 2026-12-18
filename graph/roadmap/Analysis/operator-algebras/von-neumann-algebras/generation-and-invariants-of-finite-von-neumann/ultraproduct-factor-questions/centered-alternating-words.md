@@ -5,7 +5,7 @@ Let $A_0=A$ and $A_1=B$ be unital von Neumann subalgebras of a tracial von Neuma
 - Choose labels $i_1,\ldots,i_k\in\{0,1\}$ with $i_j\ne i_{j+1}$ for $1\le j<k$.
 - For each $1\le j\le k$, choose $x_j\in A_{i_j}$ with $\tau(x_j)=0$.
 
-These are the **centered alternating words of length $k$**. Either label may come first. The labels alternate even when a letter belongs to both algebras. At length one there is no adjacency condition; the empty word is excluded.
+These are the **centered alternating words of length $k$**. Either label may come first. The labels alternate even when a letter belongs to both algebras. At length one there is no adjacency condition; the empty word is excluded. The length counts the letters of the chosen expression, not of a simplification of the product.
 
 ## Depends on
 

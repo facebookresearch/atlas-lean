@@ -22,6 +22,8 @@ Questions about tracial matrix ultraproducts, existential embeddings, central se
 - [Independence at a fixed word length](exact-length-independence.md)
 - [Independence of unitaries](independence-of-unitaries.md)
 - [Unitary lifts in a tracial ultraproduct](unitary-lifts.md)
+- [Self-adjoint representatives in a tracial ultrapower](lift-self-adjoints-in-ultrapowers.md)
+- [Unitary representatives in a tracial ultrapower](lift-unitaries-in-ultrapowers.md)
 - [Coordinatewise independent lifts](coordinatewise-independent-lifts.md)
 - [Ultraproducts of amplifications of a factor](ultraproducts-of-amplifications.md)
 - [The amplifications that are elementarily equivalent to a factor form a closed subgroup](amplifications-elementarily-equivalent-to-a-factor.md)
