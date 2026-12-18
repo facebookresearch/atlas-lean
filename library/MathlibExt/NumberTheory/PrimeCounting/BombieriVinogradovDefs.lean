@@ -28,8 +28,8 @@ residue-class error is $E(y; q, a) = \left|\psi(y; q, a) - y/\varphi(q)\right|$,
 $\psi(y; q, a)$ is Chebyshev's function in the residue class of $a$ modulo $q$ and $\varphi$ is
 Euler's totient function.
 
-Source: [S. Baier and L. Zhao, *Bombieri-Vinogradov Type Theorem for Sparse Sets of Moduli*
-(§1, (1.1))][baier2006sparsemoduli]. -/
+Source: S. Baier and L. Zhao, *Bombieri-Vinogradov Type Theorem for Sparse Sets
+of Moduli*, arXiv:math/0602116, classical theorem display (1.1). -/
 public noncomputable def bombieriVinogradovResidueError (y q a : ℕ) : ℝ :=
   |Chebyshev.psiResidueClass (a : ZMod q) (y : ℝ) -
     (y : ℝ) / (Nat.totient q : ℝ)|
@@ -39,8 +39,8 @@ open Classical in
 maximum of the residue-class error $E(y; q, a)$ over the natural numbers $a < q$ coprime to $q$,
 and $0$ if there is no such $a$.
 
-Source: [S. Baier and L. Zhao, *Bombieri-Vinogradov Type Theorem for Sparse Sets of Moduli*
-(§1, inner maximum in (1.1))][baier2006sparsemoduli]. -/
+Source: S. Baier and L. Zhao, *Bombieri-Vinogradov Type Theorem for Sparse Sets
+of Moduli*, arXiv:math/0602116, inner maximum of display (1.1). -/
 public noncomputable def bombieriVinogradovMaxResidueError (y q : ℕ) : ℝ :=
   (((Finset.range q).filter fun a => Nat.Coprime a q).image
     fun a => bombieriVinogradovResidueError y q a).max.unbotD 0
@@ -50,8 +50,8 @@ open Classical in
 $E^{\ast\ast}(x; q)$ is the maximum of the maximal residue-class error $E^{\ast}(y; q)$ over the
 natural numbers $y \le x$.
 
-Source: [S. Baier and L. Zhao, *Bombieri-Vinogradov Type Theorem for Sparse Sets of Moduli*
-(§1, maximum over $y \le x$ in (1.1))][baier2006sparsemoduli]. -/
+Source: S. Baier and L. Zhao, *Bombieri-Vinogradov Type Theorem for Sparse Sets
+of Moduli*, arXiv:math/0602116, maximum over `y ≤ x` in display (1.1). -/
 public noncomputable def bombieriVinogradovMaxUpToError (x q : ℕ) : ℝ :=
   ((Finset.range (x + 1)).image
     fun y => bombieriVinogradovMaxResidueError y q).max.unbotD 0
@@ -62,8 +62,10 @@ Bombieri–Vinogradov sum $S(x, A)$ is the sum of the maximal residue-class erro
 $E^{\ast\ast}(x; q)$ up to $x$ over the integers $q$ with $1 \le q \le x$ and
 $q \le \sqrt{x} / (\log x)^{A + 5}$.
 
-Source: [S. Baier and L. Zhao, *Bombieri-Vinogradov Type Theorem for Sparse Sets of Moduli*
-(§1, outer sum in (1.1))][baier2006sparsemoduli]. -/
+When $A > -5$ and $x \ge 3$, the condition $q \le x$ follows from the other one.
+
+Source: S. Baier and L. Zhao, *Bombieri-Vinogradov Type Theorem for Sparse Sets
+of Moduli*, arXiv:math/0602116, outer sum of display (1.1). -/
 public noncomputable def bombieriVinogradovSum (x : ℕ) (A : ℝ) : ℝ :=
   ∑ q ∈ Finset.range (x + 1),
     if 0 < q ∧ (q : ℝ) ≤ Real.sqrt (x : ℝ) / (Real.log (x : ℝ)) ^ (A + 5)
