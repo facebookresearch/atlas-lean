@@ -1,14 +1,14 @@
 # Time-averaged macroscopic deviation for a Hamiltonian without resonances
 
-For a finite-dimensional energy shell whose Hamiltonian has non-degenerate energy gaps, the long-time mean square deviation of the weight $\|P\psi_t\|^2$ of a subspace from its dimension fraction $d/D$ is bounded, for every initial state, by the size of the subspace's off-diagonal and diagonal matrix elements in the energy eigenbasis.
+For a finite-dimensional energy shell whose Hamiltonian has non-degenerate energy gaps, the long-time mean square deviation of the weight $\|P\psi_t\|^2$ of a subspace from a reference value $d/D$ (the dimension fraction when $d = \operatorname{rank} P$) is bounded, for every initial state, by the size of the subspace's off-diagonal and diagonal matrix elements in the energy eigenbasis.
 
-Let $\mathcal H$ be a complex Hilbert space of finite dimension $D \ge 1$ and $H$ a self-adjoint operator on $\mathcal H$ with orthonormal eigenbasis $\varphi_1, \dots, \varphi_D$ and eigenvalues $E_1, \dots, E_D$. Say that $H$ has no resonances if
+Let $\mathcal H$ be a complex Hilbert space of finite dimension $D \ge 1$ and $H$ an operator on $\mathcal H$ with orthonormal eigenbasis $\varphi_1, \dots, \varphi_D$ and real eigenvalues $E_1, \dots, E_D$ (which implies $H$ is self-adjoint). Say that $H$ has no resonances if
 
 $$
 E_\alpha - E_\beta \neq E_{\alpha'} - E_{\beta'} \quad \text{unless } (\alpha = \alpha' \text{ and } \beta = \beta') \text{ or } (\alpha = \beta \text{ and } \alpha' = \beta') .
 $$
 
-Taking $\alpha' = \beta'$ shows that the eigenvalues are then pairwise distinct. Let $P$ be an orthogonal projection on $\mathcal H$ of rank $d$, write $P_{\alpha\beta} = \langle \varphi_\alpha, P \varphi_\beta \rangle$, and let
+Taking $\alpha' = \beta'$ shows that the eigenvalues are then pairwise distinct. Let $P$ be an orthogonal projection on $\mathcal H$ and $d \in \mathbb{N}$ any natural number (for instance $d = \operatorname{rank} P$), write $P_{\alpha\beta} = \langle \varphi_\alpha, P \varphi_\beta \rangle$, and let
 
 $$
 F(H, P) = \max_{\alpha \neq \beta} |P_{\alpha\beta}|^2 + \max_{\alpha} \Big( P_{\alpha\alpha} - \frac{d}{D} \Big)^2 ,

@@ -195,7 +195,7 @@ example : ((Measure.uniformOfFinset (Finset.univ : Finset (Fin 4)))[|{i | testS 
     rw [Measure.real_def, cond_apply hA1meas, Set.inter_comm, ENNReal.toReal_mul, ENNReal.toReal_inv, hA1real, hEA1real]
     norm_num
   have hmain := MathlibExt.ComputerScience.ScoreBinMixture.event_probability_eq_sum_site_weight_mul_rate
-    (Measure.uniformOfFinset (Finset.univ : Finset (Fin 4))) testY testG testS hY hG hS hGfinite hSfinite hSbounds 0 hs ({0, 1} : Finset (Fin 3)) hI
+    (Measure.uniformOfFinset (Finset.univ : Finset (Fin 4))) testY testG testS hY hG hS hGfinite 0 hs ({0, 1} : Finset (Fin 3)) hI
   simp only at hmain
   rw [hmain]
   have hcoe : (∑ g : ↥(({0, 1} : Finset (Fin 3))),

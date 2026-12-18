@@ -1,4 +1,3 @@
 # Doubling the partial pressure doubles the dissolved concentration
 
-For a Henry constant `H > 0`, a partial pressure `p ≥ 0` and the equilibrium concentration
-`c = H p` of Henry's law, the concentration at twice the pressure is `H (2 p) = 2 c`.
+For any real `H`, `p`, and `c` with `c = H * p`, we have `H * (2 * p) = 2 * c` (in the physical Henry's law setting `H > 0` is the Henry constant and `p ≥ 0` is the partial pressure).

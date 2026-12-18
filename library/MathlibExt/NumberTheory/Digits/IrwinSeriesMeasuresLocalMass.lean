@@ -14,12 +14,13 @@ import Mathlib.Tactic
 /-!
 # Local structure of the Irwin measures on open intervals and cylinders
 
-This module proves that, on an open interval just to the right of a point of
-base-$b$ depth $l$, an Irwin measure of index below the digit count of the
-endpoint's prefix vanishes, and an Irwin measure of index at least that count
-scales to the Irwin measure of the affinely rescaled set. It then proves the
-same for the half-open cylinder above such a point, which also contains the
-point itself.
+This module proves that, on an open interval just to the right of a base-$b$
+prefix value $x = n(X)/b^l$ (minimal depth is not required for the open-interval
+statement), an Irwin measure of index below the digit count of the prefix vanishes,
+and an Irwin measure of index at least that count scales to the Irwin measure of
+the affinely rescaled set. It then proves the analogous statements for the half-open
+cylinder above a point of minimal base-$b$ depth $l$, which also contains the point
+itself.
 
 Both results share one argument: once every digit string contributing to a set
 begins with the prefix, dropping the prefix reindexes the contributing strings
@@ -563,12 +564,11 @@ private theorem take_padded_endpoint (b d : ℕ) (hb : 1 < b) (hd : d < b) (x : 
 
 end irwinMeasure_open_local_mass
 
-set_option linter.unusedVariables false in
 /-- **Local structure of the Irwin measures on open intervals.** Let $b > 1$ and $d < b$ be
 natural numbers, and for each natural number $k$ let $\mu_k$ be the Irwin measure of base $b$ and
-digit $d$ with index $k$. Let $x \in [0, 1)$ have base-$b$ depth $l$, that is, $l$ is the least
-natural number such that $b^l x$ is an integer; let $X$ be a string of $l$ base-$b$ digits, read
-most significant digit first, whose value $n(X)$ satisfies $n(X)/b^l = x$; and let $j$ be the
+digit $d$ with index $k$. Let $x \in \mathbb{R}$ and $l \in \mathbb{N}$, and let $X$ be a string
+of $l$ base-$b$ digits, read most significant digit first, whose value $n(X)$ satisfies $n(X)/b^l = x$ (which implies
+$x \in [0, 1)$, without requiring $l$ to be minimal); let $j$ be the
 number of occurrences of $d$ in $X$. Let $l' \ge l$ be a natural number, put $j' = j$ if $d > 0$
 and $j' = j + l' - l$ if $d = 0$, and let $U \subseteq (x, x + b^{-l'})$. Then for every natural
 number $k$: if $k < j'$ then $\mu_k(U) = 0$, and if $k \ge j'$ then, as real numbers,
@@ -580,7 +580,6 @@ Source: Jean-François Burnol,
 Lemma 2. -/
 public theorem irwinMeasure_open_local_mass
     (b d : ℕ) (hb : 1 < b) (hd : d < b) (x : ℝ) (l : ℕ)
-    (hx : x ∈ Set.Ico (0 : ℝ) 1) (hdepth : HasBaseDepth b x l)
     (X : List (Fin b)) (hXlen : X.length = l)
     (hXval : normalizedStringValue b X = x) (j : ℕ)
     (hj : j = X.count ⟨d, hd⟩) (l' : ℕ) (hll' : l ≤ l')
@@ -606,12 +605,12 @@ public theorem irwinMeasure_open_local_mass
       hAval _ hj' k hk U (fun Y _ => hpre Y), ENNReal.toReal_mul,
       ENNReal.toReal_ofReal (zpow_nonneg (Nat.cast_nonneg b) _)]
 
-set_option linter.unusedVariables false in
 /-- **Local structure of the Irwin measures on cylinders.** Let $b > 1$ and $d < b$ be natural
 numbers, and for each natural number $k$ let $\mu_k$ be the Irwin measure of base $b$ and digit
-$d$ with index $k$. Let $x \in [0, 1)$ have base-$b$ depth $l$, that is, $l$ is the least natural
-number such that $b^l x$ is an integer; let $X$ be a string of $l$ base-$b$ digits, read most
-significant digit first, whose value $n(X)$ satisfies $n(X)/b^l = x$; and let $j$ be the number
+$d$ with index $k$. Let $x \in \mathbb{R}$ have base-$b$ depth $l$ (the least natural number such
+that $b^l x$ is an integer), let $X$ be a string of $l$ base-$b$ digits, read most significant
+digit first, whose value $n(X)$ satisfies $n(X)/b^l = x$ (which implies $x \in [0, 1)$), and let
+$j$ be the number
 of occurrences of $d$ in $X$. Then for every $k < j$ the restriction of $\mu_k$ to
 $[x, x + b^{-l})$ is the zero measure, and for every $k \ge j$ and every subset
 $U \subseteq [x, x + b^{-l})$, as real numbers $\mu_k(U) = b^{-l} \mu_{k-j}(b^l U - b^l x)$,
@@ -621,7 +620,7 @@ Source: Jean-François Burnol, *Measures for the
 Summation of Irwin Series*, INTEGERS 26 (2026), Article A11, Proposition 8. -/
 public theorem irwinMeasure_halfOpen_local_mass
     (b d : ℕ) (hb : 1 < b) (hd : d < b) (x : ℝ) (l : ℕ)
-    (hx : x ∈ Set.Ico (0 : ℝ) 1) (hdepth : HasBaseDepth b x l)
+    (hdepth : HasBaseDepth b x l)
     (X : List (Fin b)) (hXlen : X.length = l)
     (hXval : normalizedStringValue b X = x) (j : ℕ)
     (hj : j = X.count ⟨d, hd⟩) :
@@ -653,9 +652,9 @@ public theorem irwinMeasure_halfOpen_local_mass
 
 /-- **Local structure of the Irwin measures on half-open intervals.** Let $b > 1$ and $d < b$ be
 natural numbers, and for each natural number $k$ let $\mu_k$ be the Irwin measure of base $b$ and
-digit $d$ with index $k$. Let $x \in [0, 1)$ have base-$b$ depth $l$, that is, $l$ is the least
-natural number such that $b^l x$ is an integer; let $X$ be a string of $l$ base-$b$ digits, read
-most significant digit first, whose value $n(X)$ satisfies $n(X)/b^l = x$; and let $j$ be the
+digit $d$ with index $k$. Let $x \in \mathbb{R}$ have base-$b$ depth $l$ (the least natural number such that $b^l x$ is an
+integer), let $X$ be a string of $l$ base-$b$ digits, read most significant digit first, whose
+value $n(X)$ satisfies $n(X)/b^l = x$ (which implies $x \in [0, 1)$); and let $j$ be the
 number of occurrences of $d$ in $X$. Let $l' \ge l$ be a natural number, put $j' = j$ if $d > 0$
 and $j' = j + l' - l$ if $d = 0$, and let $k \ge j'$ be a natural number such that, if $d > 0$,
 then $l' = l$ or $j < k$. Then for every set $U \subseteq [x, x + b^{-l'})$, as real numbers,
@@ -671,7 +670,7 @@ Source: Jean-François Burnol,
 Lemma 3. -/
 public theorem irwinMeasure_halfOpen_deeper_local_mass
     (b d : ℕ) (hb : 1 < b) (hd : d < b) (x : ℝ) (l : ℕ)
-    (hx : x ∈ Set.Ico (0 : ℝ) 1) (hdepth : HasBaseDepth b x l)
+    (hdepth : HasBaseDepth b x l)
     (X : List (Fin b)) (hXlen : X.length = l)
     (hXval : normalizedStringValue b X = x) (j : ℕ)
     (hj : j = X.count ⟨d, hd⟩) (l' : ℕ) (hll' : l ≤ l')
@@ -685,7 +684,7 @@ public theorem irwinMeasure_halfOpen_deeper_local_mass
           (affineScaleSet b l' x U)).toReal := by
   rcases hll'.eq_or_lt with heq | hlt
   · subst l'
-    simpa using (irwinMeasure_halfOpen_local_mass b d hb hd x l hx hdepth X hXlen hXval j hj).2
+    simpa using (irwinMeasure_halfOpen_local_mass b d hb hd x l hdepth X hXlen hXval j hj).2
       k (by split_ifs at hk <;> omega) U hU
   let A := X ++ List.replicate (l' - l) (⟨0, Nat.zero_lt_of_lt hb⟩ : Fin b)
   obtain ⟨hAlen, hAval, hj'⟩ :=

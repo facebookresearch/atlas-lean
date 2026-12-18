@@ -2,7 +2,7 @@
 
 At a fixed score, pool with the proportions of sites **among encounters with that score**. The law of total probability is applied inside the bin, not to the population before conditioning.
 
-**Theorem.** Let $Y$ be binary and let the site $G$ and score $S\in[0,1]$ have finite ranges under a probability law $Q$. Fix $s$ with $Q(S=s)>0$. Let $I_s=\{g:Q(G=g,S=s)>0\}$, and for $g\in I_s$ write $w_g(s)=Q(G=g\mid S=s)$ and $r_g(s)=Q(Y=1\mid G=g,S=s)$. Then
+**Theorem.** Let $Y$ be binary (with measurable event $\{Y = 1\}$), let the site $G$ have measurable fibres and finite range, and let $S : \Omega \to \mathbb{R}$ be any measurable real score under a probability law $Q$. Fix $s$ with $Q(S=s)>0$. Let $I_s=\{g:Q(G=g,S=s)>0\}$, and for $g\in I_s$ write $w_g(s)=Q(G=g\mid S=s)$ and $r_g(s)=Q(Y=1\mid G=g,S=s)$. Then
 
 $$
 Q(Y=1\mid S=s)=\sum_{g\in I_s}w_g(s)r_g(s).

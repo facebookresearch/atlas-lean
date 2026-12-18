@@ -2,7 +2,7 @@
 
 Let $b > 1$ and $d < b$ be natural
 numbers, and for each natural number $k$ let $\mu_k$ be the Irwin measure of base $b$ and digit
-$d$ with index $k$. Let $x \in [0, 1)$ have base-$b$ depth $l$, that is, $l$ is the least natural
+$d$ with index $k$. Let $x \in \mathbb{R}$ have base-$b$ depth $l$, that is, $l$ is the least natural
 number such that $b^l x$ is an integer; let $X$ be a string of $l$ base-$b$ digits, read most
 significant digit first, whose value $n(X)$ satisfies $n(X)/b^l = x$; and let $j$ be the number
 of occurrences of $d$ in $X$. Then for every $k < j$ the restriction of $\mu_k$ to
