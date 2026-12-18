@@ -19,8 +19,8 @@ import Mathlib.Logic.Relation
 # Characterization of alternative-based search
 
 A choice process on a type `X` of alternatives records, for every nonempty menu `A ⊆ X` and every
-time `t ≥ 1`, the nonempty set `C.choice A t ⊆ A` of alternatives chosen after contemplating `A`
-for `t` periods (`ChoiceProcess`). An alternative-based search representation `(u, S)` explains
+positive integer time `t`, the nonempty set `C.choice A t ⊆ A` of the options selected from `A` at
+time `t` (`ChoiceProcess`). An alternative-based search representation `(u, S)` explains
 these choices as the maximizers of a utility `u` over search sets `S A t ⊆ A` that grow with `t`
 (`ChoiceProcess.IsABSRepresentation`). Two alternatives chosen from one menu at one time are
 related by `ChoiceProcess.ChosenTogether`, and an alternative chosen from a menu at a later time in
@@ -37,8 +37,8 @@ of a menu at time `t` collects the alternatives chosen from it up to time `t`.
 
 ## References
 
-* A. Caplin and M. Dean, *Search, choice, and revealed preference*, Theoretical Economics 6 (2011),
-  19–48: Definitions 1–3, Lemma 1 and Theorem 1 (pp. 23–25).
+* [A. Caplin and M. Dean, *Search, choice, and revealed preference* (Definitions 1–3, Lemma 1 and
+  Theorem 1, pp. 23–25)][caplin2011search]
 -/
 
 @[expose] public section
@@ -46,12 +46,12 @@ of a menu at time `t` collects the alternatives chosen from it up to time `t`.
 namespace MathlibExt.Economics.Preference.AlternativeBasedSearch
 
 /-- **Choice process.** A choice process $C$ on a type $X$ of alternatives assigns to each
-nonempty menu $A \subseteq X$ and each time $t \ge 1$ a nonempty set $C_A(t) \subseteq A$, the
-alternatives chosen after contemplating $A$ for $t$ periods.
+nonempty menu $A \subseteq X$ and each positive integer time $t$ a nonempty set
+$C_A(t) \subseteq A$: at time $t$, $C_A(t)$ records the options selected from $A$.
 
-Source: introduced here, for the choice processes of A. Caplin and M. Dean, *Search, choice, and
-revealed preference*, Theoretical Economics 6 (2011), 19–48, Definition 1 (p. 23), which are
-stated there for a nonempty finite set of alternatives.
+Source: introduced here, for the choice processes of [A. Caplin and M. Dean, *Search, choice, and
+revealed preference* (Definition 1, p. 23)][caplin2011search], which are stated there for a
+nonempty finite set of alternatives.
 -/
 structure ChoiceProcess (X : Type*) where
   /-- The set chosen from the nonempty menu `A` at time `t`. -/
@@ -71,9 +71,9 @@ $S_A(t) \subseteq A$ for $t \ge 1$ with $S_A(t) \subseteq S_A(t + 1)$, is an alt
 search representation of $C$ if $C_A(t)$ is the set of maximizers of $u$ on $S_A(t)$ for every
 nonempty menu $A$ and every time $t \ge 1$.
 
-Source: introduced here, for the alternative-based search representations of A. Caplin and
-M. Dean, *Search, choice, and revealed preference*, Theoretical Economics 6 (2011), 19–48,
-Definition 2 (p. 23), which are stated there for a nonempty finite set of alternatives.
+Source: introduced here, for the alternative-based search representations of [A. Caplin and
+M. Dean, *Search, choice, and revealed preference* (Definition 2, p. 23)][caplin2011search], which
+are stated there for a nonempty finite set of alternatives.
 -/
 def IsABSRepresentation (C : ChoiceProcess X) (u : X → ℝ)
     (S : {A : Set X // A.Nonempty} → ℕ+ → Set X) : Prop :=
@@ -83,9 +83,9 @@ def IsABSRepresentation (C : ChoiceProcess X) (u : X → ℝ)
 /-- **Alternatives chosen together.** For a choice process $C$ on $X$, the relation $x \sim y$
 holds if $\{x, y\} \subseteq C_A(t)$ for some nonempty menu $A$ and some time $t \ge 1$.
 
-Source: introduced here, for the relation $\sim$ of A. Caplin and M. Dean, *Search, choice, and
-revealed preference*, Theoretical Economics 6 (2011), 19–48, Definition 3 (p. 24), which is
-stated there for a nonempty finite set of alternatives.
+Source: introduced here, for the relation $\sim$ of [A. Caplin and M. Dean, *Search, choice, and
+revealed preference* (Definition 3, p. 24)][caplin2011search], which is stated there for a
+nonempty finite set of alternatives.
 -/
 def ChosenTogether (C : ChoiceProcess X) (x y : X) : Prop :=
   ∃ A t, x ∈ C.choice A t ∧ y ∈ C.choice A t
@@ -94,9 +94,9 @@ def ChosenTogether (C : ChoiceProcess X) (x y : X) : Prop :=
 $x \succ_C y$ holds if, for some nonempty menu $A$ and some times $s, t \ge 1$, $y \in C_A(s)$,
 $x \in C_A(s + t)$ and $y \notin C_A(s + t)$.
 
-Source: introduced here, for the relation $\succ_C$ of A. Caplin and M. Dean, *Search, choice, and
-revealed preference*, Theoretical Economics 6 (2011), 19–48, Definition 3 (pp. 24–25), which is
-stated there for a nonempty finite set of alternatives.
+Source: introduced here, for the relation $\succ_C$ of [A. Caplin and M. Dean, *Search, choice,
+and revealed preference* (Definition 3, pp. 24–25)][caplin2011search], which is stated there for
+a nonempty finite set of alternatives.
 -/
 def Replaces (C : ChoiceProcess X) (x y : X) : Prop :=
   ∃ A s t, y ∈ C.choice A s ∧ x ∈ C.choice A (s + t) ∧ y ∉ C.choice A (s + t)
@@ -107,9 +107,9 @@ end ChoiceProcess
 $x_1, \dots, x_n$ with $x_1 = x_n$ and $x_k \mathrel{(P \cup I)} x_{k+1}$ for all $k < n$ has no
 $k$ with $x_k \mathrel{P} x_{k+1}$.
 
-Source: introduced here, for the only-weak-cycles condition of A. Caplin and M. Dean, *Search,
-choice, and revealed preference*, Theoretical Economics 6 (2011), 19–48, Lemma 1 (p. 25), which
-is stated there for a symmetric relation $I$ on a finite set.
+Source: introduced here, for the only-weak-cycles condition of [A. Caplin and M. Dean, *Search,
+choice, and revealed preference* (Lemma 1, p. 25)][caplin2011search], which is stated there for a
+symmetric relation $I$ on a finite set.
 -/
 def OnlyWeakCycles {X : Type*} (P I : X → X → Prop) : Prop :=
   ∀ (x : X) (l : List X), (x :: l).getLast (List.cons_ne_nil x l) = x →
@@ -260,8 +260,8 @@ $X$ of alternatives has an alternative-based search representation if and only i
 $\succ_C$ and $\sim$ satisfy only weak cycles. The hypothesis that $X$ is nonempty is not used:
 with no alternatives, both sides hold. It is kept because the source states it.
 
-Source: A. Caplin and M. Dean, *Search, choice, and revealed preference*, Theoretical Economics 6
-(2011), 19–48, Theorem 1 (p. 25).
+Source: [A. Caplin and M. Dean, *Search, choice, and revealed preference* (Theorem 1,
+p. 25)][caplin2011search].
 -/
 theorem exists_isABSRepresentation_iff_onlyWeakCycles [Finite X] [_hX : Nonempty X] :
     (∃ u S, C.IsABSRepresentation u S) ↔ OnlyWeakCycles C.Replaces C.ChosenTogether := by
