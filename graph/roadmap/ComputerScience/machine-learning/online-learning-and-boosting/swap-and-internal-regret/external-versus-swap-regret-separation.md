@@ -13,7 +13,8 @@ Use an explicit periodic construction on three actions in which every fixed acti
 
 ## Depends on
 
-- [Regret against a family of modification rules; internal regret](modification-rule-regret-and-internal-regret.md)
+- [External regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret.md)
+- [Swap regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/swap-regret.md)
 - [External regret is at most swap regret](../../../../GameTheory/noncooperative-games/no-regret-dynamics/external-and-swap-regret/external-regret-le-swap-regret.md)
 
 ## Sources

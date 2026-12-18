@@ -9,7 +9,8 @@ The expected score under belief $q$ of report $p$ is $\|q\|^2 - \|p - q\|^2$, un
 ## Depends on
 
 - [Characterization of proper scoring rules](../characterization-of-proper-scoring-rules.md)
-- [Scoring rules and properness for finite outcomes](../remaining-clauses-of-scoring-rules-and-properness.md)
+- [Scoring Rule](../proper-scoring-rules-quadratic-logarithmic-and-l/scoring-rule.md)
+- [Is Strictly Proper](../proper-scoring-rules-quadratic-logarithmic-and-l/is-strictly-proper.md)
 
 ## Sources
 
