@@ -10,7 +10,9 @@ It is the coefficient field $F$, not just $K$, that supplies the Artin–Schreie
 
 ## Depends on
 
-- By [Frobenius on a perfect field is bijective](../../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/perfect-implies-bijective-frobenius.md), each coefficient in $F$ has a square root in $F$; $K$ consists of formal Laurent series with coefficients in $F$ and integer exponents bounded below (`LaurentSeries`).
+- [Perfect field](../../../../FieldTheory/extensions-and-closure/separable-contraction-of-irreducible-polynomials/perfect-field.md): the coefficient field $F$ is perfect.
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md): $F$ has characteristic two.
+- $K$ consists of formal Laurent series with coefficients in $F$ and integer exponents bounded below (`LaurentSeries`).
 - [The Artin–Schreier map](../../../../FieldTheory/galois-theory/additive-hilbert-s-theorem-90/artin-schreier-map.md) in characteristic two sends $u$ to $u^2+u$; [An Artin–Schreier polynomial splits or is irreducible](../../../../FieldTheory/galois-theory/additive-hilbert-s-theorem-90/irreducibility-or-complete-splitting.md) gives a separable quadratic extension of $F$ for $c\notin\wp(F)$, and $L$ adjoins the same constant root to $K$.
 - [Anisotropy is invariant under isometry](../../../../LinearAlgebra/bilinear-and-quadratic-forms/isometries-of-quadratic-forms/anisotropic-iff.md) uses the relevant notions: anisotropy means that only the zero vector has value zero, and an isometry is a linear bijection preserving the quadratic values.
 - Scalar extension leaves the coefficients of a form unchanged and allows vectors over the larger field. For the orthogonal sums here, [Evaluating an orthogonal sum of systems of quadratic forms](../../../../LinearAlgebra/bilinear-and-quadratic-forms/systems-of-quadratic-forms/system-orthogonal-sum-apply.md) with a singleton index gives $(q\perp r)(v,w)=q(v)+r(w)$. In dimension four, hyperbolicity means isometry to the orthogonal sum of two planes $(x,y)\mapsto xy$ (v3, pp. 3–4).
