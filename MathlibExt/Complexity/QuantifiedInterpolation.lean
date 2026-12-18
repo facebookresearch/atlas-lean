@@ -51,8 +51,7 @@ def LineDegree (f : (Fin n → R) → R) (i : Fin n) (d : ℕ) : Prop :=
 
 /-- **Interpolating between the Boolean endpoints of one coordinate.**
 At a point $x$ and a chosen coordinate $i$, take $x_i$ times the value with that coordinate
-set to one, plus $(1-x_i)$ times its value with the coordinate set to zero. This operation
-leaves both endpoints unchanged and has degree at most one in the chosen coordinate.
+set to one, plus $(1-x_i)$ times its value with the coordinate set to zero.
 
 Source: Arora and Barak, 8 January 2007 draft, Remark 8.19, equation (12), p. 161,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This is the displayed coordinate
@@ -77,9 +76,8 @@ private theorem other {f : (Fin n → R) → R} {i j : Fin n} (hne : i ≠ j) {d
   rw [update_comm hne (1 : R) t x, update_comm hne (0 : R) t x]
 
 /-- **Successive interpolation of a list of coordinates.**
-Apply the two-endpoint interpolation operator in the given order. Every coordinate that has
-been processed has degree at most one, even when the starting function was not a polynomial.
-Only the values of the function on the Boolean cube are preserved in general.
+Apply the two-endpoint interpolation operator to each coordinate of the list in turn, starting
+with its first entry; the empty list leaves the function unchanged.
 
 Source: Arora and Barak, 8 January 2007 draft, Remark 8.19, equation (12), p. 161,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source composes the coordinate
@@ -123,8 +121,7 @@ private theorem sweep_cube (is : List (Fin n)) (f : (Fin n → R) → R) (x : Fi
 
 /-- **Arithmetic elimination of one Boolean quantifier.**
 Given coordinate $i$, combine the two endpoint values of a function by multiplication for a
-universal choice and addition for an existential choice. For nonnegative integer values,
-positivity after the operation expresses conjunction or disjunction, respectively.
+universal choice and addition for an existential choice.
 
 Source: Arora and Barak, 8 January 2007 draft, §8.5.3, equation (11), p. 160,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This is one of the summation or product
@@ -206,8 +203,7 @@ Suppose that on Boolean points an integer matrix function is nonnegative and pos
 at the satisfying assignments of a Boolean predicate. For any innermost-first list of existential
 and universal eliminations, with interpolation after each elimination, the resulting integer
 function has the same two properties for the quantified predicate. This does not require the
-integer value to remain zero or one. An arbitrary finite field cannot replace the integers in
-the positivity criterion, since a nonzero count can vanish modulo the characteristic.
+integer value to remain zero or one.
 
 Source: Arora and Barak, 8 January 2007 draft, equation (11), p. 160 and Remark 8.19, p. 161,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source inserts equation (12) into
