@@ -126,17 +126,16 @@ private lemma collect_depth {X Y R : Type*} [Fintype R] (P : PublicCoinProtocol 
 /-- **Majority amplification for public-coin communication.**
 Let a two-party protocol on arbitrary input types use a uniform shared seed from a finite
 nonempty set. Suppose on every input its probability of error for a Boolean target is at
-most $1/2-\gamma$, with $\gamma>0$. For any positive integer $m$ one can run independent
-copies and take a strict majority, breaking ties toward false. The worst-case communication
-is at most $m$ times the original cost. On an input of original error $e$ the new error is
-at most $e(1-e)/(m\gamma^2)$, hence at most $1/(4m\gamma^2)$.
+most $1/2-\gamma$, with $\gamma>0$. Then for every positive integer $m$ there is a protocol
+whose shared seed is an $m$-tuple of seeds of the original kind, drawn uniformly (so its $m$
+coordinates are independent), whose worst-case communication is at most $m$ times the original
+cost, and whose error on every input of original error $e$ is at most $e(1-e)/(m\gamma^2)$,
+which is in turn at most $1/(4m\gamma^2)$.
 
-Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
-T. Roughgarden, [*Communication Complexity (for Algorithm
+Source: T. Roughgarden, [*Communication Complexity (for Algorithm
 Designers)*](https://arxiv.org/abs/1509.06257v1), September 2015, §2.2, pp. 21–22, describes
 majority amplification of constant two-sided success with constant communication overhead. The
-finite repetition bounds, strict majority and tie convention are proved here. -/
+finite repetition bounds are proved here. -/
 theorem public_coin_majority_amplification {X Y R : Type*} [Fintype R] [Nonempty R]
     (P : PublicCoinProtocol X Y R) (f : X → Y → Bool) (γ : ℝ) (hg : 0 < γ)
     (ok : ∀ x y, (P.errorProb f x y : ℝ) ≤ 1 / 2 - γ) (m : ℕ) (hm : 0 < m) :
@@ -144,6 +143,7 @@ theorem public_coin_majority_amplification {X Y R : Type*} [Fintype R] [Nonempty
       let e : ℝ := P.errorProb f x y
       (Q.errorProb f x y : ℝ) ≤ e*(1-e)/(m*γ^2) ∧ e*(1-e)/(m*γ^2) ≤ 1/(4*m*γ^2) := by
   classical
+  -- The witness is the strict majority of the `m` runs, ties going to `false`.
   let Q : PublicCoinProtocol X Y (Fin m → R) := ⟨fun s => collect m (fun i => P.run (s i)) m 0⟩
   refine ⟨Q,Finset.sup_le (fun s _ => collect_depth P m s m 0),?_⟩; intro x y e
   constructor
