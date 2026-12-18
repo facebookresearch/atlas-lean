@@ -12,8 +12,8 @@ public import Domains.Economics.EconomyWithCollateralizedSecurities
 /-!
 # Walrasian and GEI equilibrium with durable goods
 
-In the two-date economy with durable goods of Geanakoplos and Zame, a purchase of goods at date
-$0$ also buys what remains of them in each state at date $1$. This file defines, over the
+In the two-date economy with durable goods of Geanakoplos and Zame, goods bought at date $0$
+still yield, in each state at date $1$, what is left of them. This file defines, over the
 commodities, prices and durability maps of the economy with collateralized securities, the
 Walrasian budget set and Walrasian equilibrium, and the budget set and equilibrium with
 incomplete markets (GEI) when the securities are claims to units of account that depend on the
@@ -73,8 +73,8 @@ $$B^W(e, p) = \bigl\{x \ge 0 : p \cdot x \le p \cdot e + p \cdot (0, F(x_0))\big
 
 where $x$ and $e$ are bundles at the date-$0$ spot and at each state, $x_0$ is the date-$0$ part of
 $x$, $(0, F(x_0))$ is the bundle with nothing at date $0$ and $F_s(x_0)$ in each state $s$, and
-$p \cdot x$ is the value of $x$ at all spots: a date-$0$ purchase conveys the right to what remains
-of it at date $1$.
+$p \cdot x$ is the value of $x$ at all spots: the buyer of a bundle at date $0$ also owns what is
+left of it in each state.
 
 Source: introduced here, for the Walrasian budget set of [J. Geanakoplos and W. R. Zame,
 *Collateral equilibrium, I: a basic framework* (Section 2.8, p. 452)][geanakoplos2014collateral],
