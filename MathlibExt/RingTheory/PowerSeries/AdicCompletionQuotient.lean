@@ -57,18 +57,22 @@ variable {O : Type*} [CommRing O] [IsDomain O] [IsDiscreteValuationRing O]
 private noncomputable def psum (ϖ : O) (n : ℕ) (F : PowerSeries O) : O :=
   ∑ i ∈ Finset.range n, coeff i F * ϖ ^ i
 
+omit [IsDomain O] [IsDiscreteValuationRing O] in
 private theorem psum_eq_eval_trunc (ϖ : O) (n : ℕ) (F : PowerSeries O) :
     psum ϖ n F = Polynomial.eval₂ (RingHom.id O) ϖ (trunc n F) := by
   rw [eval₂_trunc_eq_sum_range]; rfl
 
+omit [IsDomain O] [IsDiscreteValuationRing O] in
 private theorem psum_add (ϖ : O) (n : ℕ) (F G : PowerSeries O) :
     psum ϖ n (F + G) = psum ϖ n F + psum ϖ n G := by
   simp only [psum, map_add, add_mul, Finset.sum_add_distrib]
 
+omit [IsDomain O] [IsDiscreteValuationRing O] in
 private theorem psum_succ (ϖ : O) (n : ℕ) (F : PowerSeries O) :
     psum ϖ (n + 1) F = psum ϖ n F + coeff n F * ϖ ^ n := by
   simp [psum, Finset.sum_range_succ]
 
+omit [IsDomain O] [IsDiscreteValuationRing O] in
 private theorem psum_sub_psum_mem (ϖ : O) {m n : ℕ} (h : n ≤ m) (F : PowerSeries O) :
     psum ϖ m F - psum ϖ n F ∈ Ideal.span {ϖ ^ n} := by
   induction m, h using Nat.le_induction with
@@ -83,17 +87,20 @@ private theorem mk_pow_zero_eq (x y : O) :
       Ideal.Quotient.mk ((IsLocalRing.maximalIdeal O) ^ 0) y := by
   rw [Ideal.Quotient.eq, pow_zero, Ideal.one_eq_top]; exact Submodule.mem_top
 
+omit [IsDomain O] [IsDiscreteValuationRing O] in
 private theorem psum_C (ϖ : O) {n : ℕ} (hn : 1 ≤ n) (o : O) : psum ϖ n (C o) = o := by
   induction n, hn using Nat.le_induction with
   | base => simp [psum, coeff_C]
   | succ m hm ih => rw [psum_succ, ih, coeff_C, ite_eq_right (by omega), zero_mul, add_zero]
 
+omit [IsDomain O] [IsDiscreteValuationRing O] in
 private theorem psum_X (ϖ : O) {n : ℕ} (hn : 2 ≤ n) :
     psum ϖ n (X : PowerSeries O) = ϖ := by
   induction n, hn using Nat.le_induction with
   | base => simp [psum, Finset.sum_range_succ, coeff_X]
   | succ m hm ih => rw [psum_succ, ih, coeff_X, ite_eq_right (by omega), zero_mul, add_zero]
 
+omit [IsDomain O] [IsDiscreteValuationRing O] in
 private theorem psum_mul_sub_mem (ϖ : O) (n : ℕ) (F G : PowerSeries O) :
     psum ϖ n (F * G) - psum ϖ n F * psum ϖ n G ∈ Ideal.span {ϖ ^ n} := by
   rcases Nat.eq_zero_or_pos n with rfl | hn

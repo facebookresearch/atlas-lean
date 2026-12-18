@@ -167,94 +167,43 @@ theorem genericSingSubdivHomULift_naturality {C : Type u} [Category.{v} C]
   intro n
   exact (genericSingSubdivULift_naturality R f n).symm
 
+/-- Let `C` be a preadditive category with coproducts indexed by types in universe `w`.
+Let `u T : T ⟶ C_m(Δⁿ; T)` be a family of `m`-chains on the topological `n`-simplex,
+compatible with the coefficient map of `a : R ⟶ S`. If, for every coefficient object `T`,
+the map `g T : C_n(X; T) ⟶ C_m(X; T)` sends each singular `n`-simplex `σ` of `X` to the
+pushforward of `u T` along `σ`, then `g` commutes with the coefficient maps induced by `a`
+in degrees `n` and `m`. -/
+private theorem desc_chart_naturality_coefficient {C : Type u} [Category.{v} C]
+    [Preadditive C] [HasCoproducts.{w} C] {R S : C} (a : R ⟶ S)
+    (X : TopCat.{w}) (n m : ℕ)
+    (u : ∀ T : C, T ⟶ (sChain (SimplexCategory.toTop.{w}.obj (SimplexCategory.mk n)) T).X m)
+    (hu : u R ≫ (((SSet.chainComplexFunctor C).map a).app
+        (TopCat.toSSet.obj (SimplexCategory.toTop.{w}.obj (SimplexCategory.mk n)))).f m =
+      a ≫ u S)
+    (g : ∀ T : C, (sChain X T).X n ⟶ (sChain X T).X m)
+    (hg : ∀ (T : C) (σ : (TopCat.toSSet.obj X).obj (Opposite.op (SimplexCategory.mk n))),
+      SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := T) σ ≫ g T =
+        u T ≫ (((SSet.chainComplexFunctor C).obj T).map
+          (TopCat.toSSet.map
+            (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))).f m) :
+    g R ≫ (((SSet.chainComplexFunctor C).map a).app (TopCat.toSSet.obj X)).f m =
+      (((SSet.chainComplexFunctor C).map a).app (TopCat.toSSet.obj X)).f n ≫ g S := by
+  apply SSet.chainComplex_hom_ext (X := TopCat.toSSet.obj X) (R := R) (n := n)
+  intro σ
+  rw [reassoc_of% (hg R σ), ← HomologicalComplex.comp_f, NatTrans.naturality,
+    HomologicalComplex.comp_f, reassoc_of% hu, ← hg S σ,
+    reassoc_of% (SSet.ιChainComplex_coefficientMap_f a (TopCat.toSSet.obj X) n σ)]
+
 @[reassoc]
 theorem genericSingSubdivULift_naturality_coefficient {C : Type u} [Category.{v} C]
     [Preadditive C] [HasCoproducts.{w} C] {R S : C} (a : R ⟶ S)
     (X : TopCat.{w}) (n : ℕ) :
     genericSingSubdivULift (C := C) R X n ≫ (((singularChainComplexFunctor C).map a).app X).f n =
       (((singularChainComplexFunctor C).map a).app X).f n ≫
-        genericSingSubdivULift (C := C) S X n := by
-  change genericSingSubdivULift R X n ≫
-      (((SSet.chainComplexFunctor C).map a).app
-          (TopCat.toSSet.obj X)).f n =
-    (((SSet.chainComplexFunctor C).map a).app
-        (TopCat.toSSet.obj X)).f n ≫
-      genericSingSubdivULift S X n
-  apply SSet.chainComplex_hom_ext (X := TopCat.toSSet.obj X) (R := R) (n := n)
-  intro σ
-  calc SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
-      genericSingSubdivULift R X n ≫
-        (((SSet.chainComplexFunctor C).map a).app
-            (TopCat.toSSet.obj X)).f n
-      = (SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
-          genericSingSubdivULift R X n) ≫
-        (((SSet.chainComplexFunctor C).map a).app
-            (TopCat.toSSet.obj X)).f n := by
-        rw [Category.assoc]
-    _ = (univSubdivULift (C := C) R n ≫
-          (((SSet.chainComplexFunctor C).obj R).map
-              (TopCat.toSSet.map
-                (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ)) ).f n) ≫
-        (((SSet.chainComplexFunctor C).map a).app
-            (TopCat.toSSet.obj X)).f n := by
-        rw [genericSingSubdivULift_ι]
-    _ = univSubdivULift (C := C) R n ≫
-        ((((SSet.chainComplexFunctor C).obj R).map
-              (TopCat.toSSet.map
-                (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))).f n ≫
-          (((SSet.chainComplexFunctor C).map a).app
-              (TopCat.toSSet.obj X)).f n) := by
-        rw [Category.assoc]
-    _ = univSubdivULift (C := C) R n ≫
-        ((((SSet.chainComplexFunctor C).map a).app
-              (TopCat.toSSet.obj
-                (SimplexCategory.toTop.{w}.obj (SimplexCategory.mk n)))).f n ≫
-          (((SSet.chainComplexFunctor C).obj S).map
-              (TopCat.toSSet.map
-                (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))).f n) := by
-        have h := ((SSet.chainComplexFunctor C).map a).naturality
-          (TopCat.toSSet.map
-            (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))
-        have h' := congrArg (fun φ => φ.f n) h
-        simp only [HomologicalComplex.comp_f] at h'
-        rw [h']
-    _ = (univSubdivULift (C := C) R n ≫
-          (((SSet.chainComplexFunctor C).map a).app
-              (TopCat.toSSet.obj
-                (SimplexCategory.toTop.{w}.obj (SimplexCategory.mk n)))).f n) ≫
-        (((SSet.chainComplexFunctor C).obj S).map
-            (TopCat.toSSet.map
-              (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))).f n := by
-        rw [Category.assoc]
-    _ = (a ≫ univSubdivULift (C := C) S n) ≫
-        (((SSet.chainComplexFunctor C).obj S).map
-            (TopCat.toSSet.map
-              (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))).f n := by
-        rw [univSubdivULift_naturality_coefficient]
-    _ = a ≫
-        (univSubdivULift (C := C) S n ≫
-          (((SSet.chainComplexFunctor C).obj S).map
-              (TopCat.toSSet.map
-                (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))).f n) := by
-        rw [Category.assoc]
-    _ = a ≫
-        (SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := S) σ ≫
-          genericSingSubdivULift S X n) := by
-        rw [← genericSingSubdivULift_ι]
-    _ = (a ≫
-          SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := S) σ) ≫
-        genericSingSubdivULift S X n := by
-        rw [Category.assoc]
-    _ = (SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
-          (((SSet.chainComplexFunctor C).map a).app
-              (TopCat.toSSet.obj X)).f n) ≫
-        genericSingSubdivULift S X n := by
-        rw [← SSet.ιChainComplex_coefficientMap_f]
-    _ = SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
-        (((SSet.chainComplexFunctor C).map a).app
-            (TopCat.toSSet.obj X)).f n ≫
-          genericSingSubdivULift S X n := by
-        rw [Category.assoc]
+        genericSingSubdivULift (C := C) S X n :=
+  desc_chart_naturality_coefficient a X n n (fun T => univSubdivULift T n)
+    (univSubdivULift_naturality_coefficient a n) (fun T => genericSingSubdivULift T X n)
+    (fun T σ => genericSingSubdivULift_ι T X n σ)
 
 @[reassoc]
 theorem genericSingSubdivHomULift_naturality_coefficient {C : Type u}
@@ -711,88 +660,10 @@ theorem genericSingHomotopyULift_naturality_coefficient
     genericSingHomotopyULift R X n ≫
         (((singularChainComplexFunctor C).map a).app X).f (n + 1) =
       (((singularChainComplexFunctor C).map a).app X).f n ≫
-        genericSingHomotopyULift S X n := by
-  change genericSingHomotopyULift R X n ≫
-      (((SSet.chainComplexFunctor C).map a).app
-          (TopCat.toSSet.obj X)).f (n + 1) =
-    (((SSet.chainComplexFunctor C).map a).app
-        (TopCat.toSSet.obj X)).f n ≫
-      genericSingHomotopyULift S X n
-  apply SSet.chainComplex_hom_ext (X := TopCat.toSSet.obj X) (R := R) (n := n)
-  intro σ
-  calc SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
-      genericSingHomotopyULift R X n ≫
-        (((SSet.chainComplexFunctor C).map a).app
-            (TopCat.toSSet.obj X)).f (n + 1)
-      = (SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
-          genericSingHomotopyULift R X n) ≫
-        (((SSet.chainComplexFunctor C).map a).app
-            (TopCat.toSSet.obj X)).f (n + 1) := by
-        rw [Category.assoc]
-    _ = (univHomotopyULift (C := C) R n ≫
-          (((SSet.chainComplexFunctor C).obj R).map
-              (TopCat.toSSet.map
-                (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))).f (n + 1)) ≫
-        (((SSet.chainComplexFunctor C).map a).app
-            (TopCat.toSSet.obj X)).f (n + 1) := by
-        rw [genericSingHomotopyULift_ι]
-    _ = univHomotopyULift (C := C) R n ≫
-        ((((SSet.chainComplexFunctor C).obj R).map
-              (TopCat.toSSet.map
-                (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))).f (n + 1) ≫
-          (((SSet.chainComplexFunctor C).map a).app
-              (TopCat.toSSet.obj X)).f (n + 1)) := by
-        rw [Category.assoc]
-    _ = univHomotopyULift (C := C) R n ≫
-        ((((SSet.chainComplexFunctor C).map a).app
-              (TopCat.toSSet.obj
-                (SimplexCategory.toTop.{w}.obj (SimplexCategory.mk n)))).f (n + 1) ≫
-          (((SSet.chainComplexFunctor C).obj S).map
-              (TopCat.toSSet.map
-                (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))).f (n + 1)) := by
-        have h := ((SSet.chainComplexFunctor C).map a).naturality
-          (TopCat.toSSet.map
-            (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))
-        have h' := congrArg (fun φ => φ.f (n + 1)) h
-        simp only [HomologicalComplex.comp_f] at h'
-        rw [h']
-    _ = (univHomotopyULift (C := C) R n ≫
-          (((SSet.chainComplexFunctor C).map a).app
-              (TopCat.toSSet.obj
-                (SimplexCategory.toTop.{w}.obj (SimplexCategory.mk n)))).f (n + 1)) ≫
-        (((SSet.chainComplexFunctor C).obj S).map
-            (TopCat.toSSet.map
-              (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))).f (n + 1) := by
-        rw [Category.assoc]
-    _ = (a ≫ univHomotopyULift (C := C) S n) ≫
-        (((SSet.chainComplexFunctor C).obj S).map
-            (TopCat.toSSet.map
-              (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))).f (n + 1) := by
-        rw [univHomotopyULift_naturality_coefficient]
-    _ = a ≫
-        (univHomotopyULift (C := C) S n ≫
-          (((SSet.chainComplexFunctor C).obj S).map
-              (TopCat.toSSet.map
-                (TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ))).f (n + 1)) := by
-        rw [Category.assoc]
-    _ = a ≫
-        (SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := S) σ ≫
-          genericSingHomotopyULift S X n) := by
-        rw [← genericSingHomotopyULift_ι]
-    _ = (a ≫
-          SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := S) σ) ≫
-        genericSingHomotopyULift S X n := by
-        rw [Category.assoc]
-    _ = (SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
-          (((SSet.chainComplexFunctor C).map a).app
-              (TopCat.toSSet.obj X)).f n) ≫
-        genericSingHomotopyULift S X n := by
-        rw [← SSet.ιChainComplex_coefficientMap_f]
-    _ = SSet.ιChainComplex (X := TopCat.toSSet.obj X) (R := R) σ ≫
-        (((SSet.chainComplexFunctor C).map a).app
-            (TopCat.toSSet.obj X)).f n ≫
-          genericSingHomotopyULift S X n := by
-        rw [Category.assoc]
+        genericSingHomotopyULift S X n :=
+  desc_chart_naturality_coefficient a X n (n + 1) (fun T => univHomotopyULift T n)
+    (univHomotopyULift_naturality_coefficient a n) (fun T => genericSingHomotopyULift T X n)
+    (fun T σ => genericSingHomotopyULift_ι T X n σ)
 
 @[reassoc]
 theorem genericSingSubdivHomotopyULift_naturality_coefficient

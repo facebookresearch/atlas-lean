@@ -110,7 +110,7 @@ private theorem LSeriesSummable_idealCount {z : ℂ} (hz : 1 < z.re) :
   simpa only [Complex.ofReal_natCast] using h
 
 private theorem tsum_fiber_const {M : Type*} [AddCommMonoid M] [TopologicalSpace M]
-    [T2Space M] (n : ℕ) (c : M) :
+    (n : ℕ) (c : M) :
     ∑' _I : {I : Ideal (𝓞 K) // Ideal.absNorm I = n}, c = idealCount K n • c := by
   haveI : Fintype {I : Ideal (𝓞 K) // Ideal.absNorm I = n} := Fintype.ofFinite _
   rw [tsum_fintype, Finset.sum_const, Finset.card_univ, idealCount, Nat.card_eq_fintype_card]
