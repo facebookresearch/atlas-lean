@@ -30,19 +30,10 @@ private theorem const_localIntersection :
   refine (((continuousInclusionProperty (fun _ : ℝ => ({0} : Set ℝ))).2 0).1).2 ?_
   exact ⟨Set.univ, isOpen_univ, Set.mem_univ _, 0, by simp⟩
 
-/-- The constant correspondence `ψ x = {0}` on `ℝ` has the continuous inclusion property at
-`0`, with `O = univ` and `F z = {0}`. -/
+/-- Apply the implication at `0` to the constant singleton correspondence on `ℝ`. -/
 private theorem const_continuousInclusion :
-    (continuousInclusionProperty (fun _ : ℝ => ({0} : Set ℝ))).1.2 0 := by
-  refine (((continuousInclusionProperty (fun _ : ℝ => ({0} : Set ℝ))).2 0).2).2 ?_
-  refine ⟨Set.univ, fun _ => {0}, isOpen_univ, Set.mem_univ _, fun _ => Set.singleton_nonempty _,
-    fun _ => subset_rfl, ?_⟩
-  have h : {p : ↥(Set.univ : Set ℝ) × ℝ | p.2 ∈ convexHull ℝ ({0} : Set ℝ)} =
-      Prod.snd ⁻¹' {0} := by
-    ext p
-    simp [convexHull_singleton]
-  rw [h]
-  exact isClosed_singleton.preimage continuous_snd
+    (continuousInclusionProperty (fun _ : ℝ => ({0} : Set ℝ))).1.2 0 :=
+  continuousInclusion_of_localIntersection const_localIntersection
 
 /-- The empty correspondence on `ℝ` has neither property at `0`. -/
 private theorem empty_neither :
