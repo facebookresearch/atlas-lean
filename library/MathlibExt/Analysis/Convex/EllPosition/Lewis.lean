@@ -42,8 +42,8 @@ measure. This file proves:
 
 ## References
 
-* D. R. Lewis, *Ellipsoids defined by Banach ideal norms*, Mathematika 26 (1979) (not read;
-  unverified).
+* D. R. Lewis, *Ellipsoids defined by Banach ideal norms*, Mathematika 26 (1979)
+  (not read; unverified).
 * G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University Press,
   1989, Chapter 3 (not read; unverified).
 -/
@@ -145,8 +145,8 @@ file).
 
 Source: G. Pisier, *The volume of convex bodies and Banach space geometry*, Cambridge University
 Press, 1989, Chapter 3, the $\ell$-norm of an operator from a Euclidean space into a
-normed space, of which this is the case of the normed space $(E, \lVert\cdot\rVert_K)$ (not read;
-unverified). -/
+normed space, of which this is the case of the normed space $(E, \lVert\cdot\rVert_K)$
+(not read; unverified). -/
 noncomputable def ellGauss (K : Set E) (A : E →L[ℝ] E) : ℝ :=
   √(∫ x, gauge K (A x) ^ 2 ∂(stdGaussian E))
 
@@ -363,8 +363,8 @@ $\lVert y\rVert_K = \inf\{t > 0 : y \in tK\}$ is the gauge of $K$. There is a co
 $A$ with $\det A = 1$ such that $\ell(A) \le \ell(B)$ for every continuous linear map $B$ with
 $\det B = 1$.
 
-Source: D. R. Lewis, *Ellipsoids defined by Banach ideal norms*, Mathematika 26 (1979) (not read;
-unverified). -/
+Source: D. R. Lewis, *Ellipsoids defined by Banach ideal norms*, Mathematika 26 (1979)
+(not read; unverified). -/
 theorem exists_det_eq_one_isMin :
     ∃ A : E →L[ℝ] E, A.det = 1 ∧ ∀ B : E →L[ℝ] E, B.det = 1 → ellGauss K A ≤ ellGauss K B := by
   obtain ⟨C, hC, hle⟩ := hK.exists_le_ellGauss
