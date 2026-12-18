@@ -17,13 +17,7 @@ In particular $\int_0^\infty e^{-k|z|}\,J_0(kR)\,\mathrm dk = 1/\sqrt{R^2 + z^2}
 
 ## Proof depends on
 
-- The Abelian theorem for the Laplace transform: if $\int_0^\infty f(x)\,\mathrm dx$ converges as an improper integral, then $\int_0^\infty e^{-sx}f(x)\,\mathrm dx$ tends to it as $s \to 0^+$ (not yet a graph page)
-
-## Expansion
-
-- Prove the formula for the Laplace transform of $J_m(kx)$ (stated without proof in Bovy, 2026, Appendix B, §B.3.5, Equation (B.51)).
-- Prove that taking $m = 0$, transform variable $k$ and $s = |z|$ gives $\int_0^\infty e^{-k|z|}J_0(kR)\,\mathrm dk = 1/\sqrt{R^2 + z^2}$ (stated without proof in Bovy, 2026, §7.3.3.1, after Equation (7.42), citing its Equation (B.51)).
-- Prove that, letting $s \to 0^+$ with $k = 1$, the improper integral $\int_0^\infty J_m(x)\,\mathrm dx$, which converges, equals the limit $1$ (stated without proof in Bovy, 2026, Appendix B, §B.3.5, Equation (B.52)).
+None.
 
 ## Sources
 
