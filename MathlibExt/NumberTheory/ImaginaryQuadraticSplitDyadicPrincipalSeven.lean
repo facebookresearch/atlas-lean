@@ -55,11 +55,12 @@ private lemma coord_norm {K : Type*} [Field K] [NumberField K] (hK : Module.finr
 
 /-- **In this imaginary quadratic family, the dyadic primes are principal exactly at seven.**
 Let $m>0$ be squarefree with $m\equiv7\pmod8$. In the ring of integers of
-$\mathbb Q(\sqrt{-m})$, two splits into two distinct primes. For every prime ideal above two,
-it is principal if and only if $m=7$.
+$\mathbb Q(\sqrt{-m})$, the ideal $(2)$ is the product of two distinct prime ideals, each of
+absolute norm $2$. For every prime ideal above two, it is principal if and only if $m=7$.
 
 Source: F. Lemmermeyer, [*Algebraic Number Theory*](http://www.fen.bilkent.edu.tr/~franz/ant06/ant.pdf),
-§3.3, Proposition 3.10, pp. 41–42. -/
+§3.3, Proposition 3.10, pp. 41–42, for the principality. The splitting of $2$ is derived here
+from the general decomposition law. -/
 public theorem imaginary_quadratic_split_dyadic_principal_seven
     {K : Type*} [Field K] [NumberField K]
     (hK : Module.finrank ℚ K = 2) (m : ℕ) (hs : Squarefree m) (hm : m % 8 = 7)
