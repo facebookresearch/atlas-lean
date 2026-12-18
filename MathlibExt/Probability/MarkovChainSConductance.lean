@@ -10,6 +10,7 @@ module
 
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 public import Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym
+public import Mathlib.Probability.Kernel.Composition.MeasureCompProd
 public import Mathlib.Probability.Kernel.Invariance
 public import MathlibExt.Probability.MarkovChainConductance
 
@@ -60,8 +61,12 @@ every denominator `min (π A) (π Aᶜ) - s` on the index set of `sConductance` 
 finite, so these conventions change none of its terms. The definitions take an arbitrary kernel,
 arbitrary measures, and a cutoff `s` and a constant `M` in `[0, ∞]`; the usual setting (a Markov
 kernel with an invariant probability measure, `s ∈ [0, 1/2)` and a real `M ≥ 1`) enters only as
-hypotheses of the theorems that use it. `IsWarm μ₀ π M` is `μ₀ ≤ M • π`
-(`MeasureTheory.Measure.isWarm_iff_le_smul`).
+hypotheses of the theorems that use it.
+
+For measurable sets the ergodic flow is the mass of `A ×ˢ B` under `π ⊗ₘ P`
+(`ProbabilityTheory.Kernel.ergodicFlow_eq_compProd`), and `ProbabilityTheory.Kernel.IsReversible`
+is its symmetry (`ProbabilityTheory.Kernel.isReversible_iff_ergodicFlow_comm`); `IsWarm μ₀ π M`
+is `μ₀ ≤ M • π` (`MeasureTheory.Measure.isWarm_iff_le_smul`).
 -/
 
 @[expose] public section
@@ -98,7 +103,7 @@ $s$-conductance of $(P, \pi)$ is
 
 $$
 \Phi_s = \inf \left\{ \frac{Q(A, A^c)}{\min(\pi(A), \pi(A^c)) - s} : A \in \mathcal B, \;
-s < \pi(A) < 1 - s \right\} \in [0, \infty],
+s < \pi(A) < 1 - s \right\},
 $$
 
 computed in $[0, \infty]$: a difference $a - b$ with $b \ge a$ is read as $0$, $a / 0 = \infty$
@@ -111,6 +116,18 @@ noncomputable def sConductance (P : Kernel X X) (π : Measure X) (s : ℝ≥0∞
     P.ergodicFlow π A Aᶜ / (min (π A) (π Aᶜ) - s)
 
 variable {P : Kernel X X} {π : Measure X} {A : Set X}
+
+-- For measurable sets, the ergodic flow from `A` to `B` is the mass of `A ×ˢ B` under the joint
+-- law `π ⊗ₘ P` of a state and the next one.
+theorem ergodicFlow_eq_compProd [SFinite π] [IsSFiniteKernel P] {B : Set X}
+    (hA : MeasurableSet A) (hB : MeasurableSet B) : P.ergodicFlow π A B = (π ⊗ₘ P) (A ×ˢ B) :=
+  (Measure.compProd_apply_prod hA hB).symm
+
+-- Reversibility is the symmetry of the ergodic flow between measurable sets.
+theorem isReversible_iff_ergodicFlow_comm :
+    P.IsReversible π ↔ ∀ ⦃A B : Set X⦄, MeasurableSet A → MeasurableSet B →
+      P.ergodicFlow π A B = P.ergodicFlow π B A :=
+  Iff.rfl
 
 -- For a Markov kernel, the flows from a measurable set `A` to `A` and to `Aᶜ` add up to `π A`.
 theorem ergodicFlow_add_ergodicFlow_compl [IsMarkovKernel P] (π : Measure X)
@@ -155,7 +172,7 @@ theorem ergodicFlow_compl_eq_measure_sub_and_measure_sub_eq [IsMarkovKernel P]
 
 -- For a Markov kernel with an invariant measure, the flow out of a measurable set of finite mass
 -- equals the flow into it.
-theorem ergodicFlow_compl_symm [IsMarkovKernel P] (hπ : P.Invariant π) (hA : MeasurableSet A)
+theorem ergodicFlow_compl_comm [IsMarkovKernel P] (hπ : P.Invariant π) (hA : MeasurableSet A)
     (hπA : π A ≠ ∞) : P.ergodicFlow π A Aᶜ = P.ergodicFlow π Aᶜ A :=
   (ergodicFlow_compl_eq_measure_sub_and_measure_sub_eq hπ hA hπA).1.trans
     (ergodicFlow_compl_eq_measure_sub_and_measure_sub_eq hπ hA hπA).2
@@ -208,7 +225,7 @@ theorem sConductance_eq_iInf_le_half [IsMarkovKernel P] [IsProbabilityMeasure π
           P.ergodicFlow π B Bᶜ / (π B - s)
         ≤ P.ergodicFlow π Aᶜ Aᶜᶜ / (π Aᶜ - s) := iInf₂_le Aᶜ ⟨hA.compl, hsc, hc2.le⟩
       _ = P.ergodicFlow π A Aᶜ / (min (π A) (π Aᶜ) - s) := by
-        rw [compl_compl, hminc, ergodicFlow_compl_symm hπ hA (measure_ne_top π A)]
+        rw [compl_compl, hminc, ergodicFlow_compl_comm hπ hA (measure_ne_top π A)]
 
 /-- **The s-conductance at s = 0.** Let $P$ be a Markov kernel on a measurable space
 $(\mathcal X, \mathcal B)$ with an invariant probability measure $\pi$ and let
@@ -262,7 +279,7 @@ private lemma ofReal_conductance_eq (P : Kernel α α) [IsMarkovKernel P] (π : 
 /-- **The 0-conductance of a finite chain through set conductances.** Let $\alpha$ be a finite set
 with a σ-algebra containing every singleton, let $P$ be a Markov kernel on $\alpha$ with an
 invariant probability measure $\pi$, and write $K(x, y) = P(x, \{y\})$ and
-$\pi(x) = \pi(\{x\})$. For $S \subseteq \alpha$ let
+$\pi(x) = \pi(\{x\})$. For $S \subseteq \alpha$ with $\pi(S) > 0$ let
 
 $$
 \Phi(S) = \frac{\sum_{x \in S} \sum_{y \notin S} \pi(x) K(x, y)}{\sum_{x \in S} \pi(x)}
