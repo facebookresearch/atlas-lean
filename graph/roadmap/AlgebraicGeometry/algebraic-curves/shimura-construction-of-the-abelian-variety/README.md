@@ -22,3 +22,4 @@ by it, its nontriviality, multiplicity one with the dimension $[K : \mathbb{Q}]$
 - [Holomorphic $1$-forms of an abelian variety over $\mathbb{Q}$ with an action of a number field](number-field-action-on-holomorphic-one-forms.md)
 - [Multiplicity one and the dimension of Shimura's quotient](multiplicity-one-and-the-dimension.md)
 - [Uniqueness of Shimura's quotient](uniqueness-of-the-quotient.md)
+- [Scalar Hecke action on a Jacobian eigenform line](hecke-scalar-on-jacobian-eigenform-line.md)
