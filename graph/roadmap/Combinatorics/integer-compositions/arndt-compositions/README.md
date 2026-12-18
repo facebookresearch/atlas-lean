@@ -22,6 +22,7 @@
 - [Down/up compositions of 6 with three parts](down-up-composition-count-six-three.md)
 - [Generating function of down/up compositions with an even number of parts](down-up-even-gf.md)
 - [Generating function of down/up compositions with an odd number of parts](down-up-odd-gf.md)
+- [Appending a peak to an even-length down/up composition](down-up-composition-count-append-peak.md)
 - [The auxiliary series $\alpha$ for down/up compositions](arndt-pal-alpha.md)
 - [The auxiliary series $\beta$ for down/up compositions](arndt-pal-beta.md)
 - [Formula for the generating function of even-length down/up compositions](down-up-even-gf-eq.md)

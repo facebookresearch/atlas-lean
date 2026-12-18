@@ -19,5 +19,3 @@
 - [Sylvester–Gallai theorem](sylvester-gallai.md)
 
 - [No proper five-coloring of the unit-distance plane](no-five-coloring.md)
-- [Derivatives of model trigonometry](derivatives-of-model-trigonometry/README.md)
-- [Four-point comparison for curvature bounded below](four-point-comparison-for-curvature-bounded-belo/README.md)
