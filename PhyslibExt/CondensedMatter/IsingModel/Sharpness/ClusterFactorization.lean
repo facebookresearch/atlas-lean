@@ -182,58 +182,55 @@ lemma sources_reEdge_split (S : Finset V) (a b) :
       = sources G (ofEdgeFun G (aFull G S a)) ∆ sources G (ofEdgeFun G (bFull G S b)) := by
   rw [← ofEdgeFun_reEdge_add, sources_add]
 
-lemma incidentFlux_aFull_zero (S : Finset V) (a) {v : V} (hv : v ∉ S) :
-    incidentFlux G (ofEdgeFun G (aFull G S a)) v = 0 := by
+/-- The incident flux at `v` of the extension by zero of `f` vanishes when `f` vanishes on every
+edge of `G` containing `v`. -/
+private lemma incidentFlux_ofEdgeFun_eq_zero (f : ↥G.edgeFinset → ℕ) (v : V)
+    (h : ∀ i : ↥G.edgeFinset, v ∈ (i : Sym2 V) → f i = 0) :
+    incidentFlux G (ofEdgeFun G f) v = 0 := by
   unfold incidentFlux
   apply Finset.sum_eq_zero
   intro e he
   rw [Finset.mem_filter] at he
   obtain ⟨hee, hve⟩ := he
-  rw [SimpleGraph.mem_edgeFinset] at hee
-  unfold ofEdgeFun aFull
-  by_cases h : e ∈ G.edgeFinset
-  · rw [dite_eq_left h]
-    by_cases hi : isIn G S ⟨e, h⟩
-    · exact absurd (hi v hve) hv
-    · rw [dite_eq_right hi]
-  · exact absurd (SimpleGraph.mem_edgeFinset.mpr hee) h
+  unfold ofEdgeFun
+  rw [dite_eq_left hee]
+  exact h ⟨e, hee⟩ hve
 
-lemma sources_aFull_subset (S : Finset V) (a) :
-    sources G (ofEdgeFun G (aFull G S a)) ⊆ S := by
+lemma incidentFlux_aFull_zero (S : Finset V) (a) {v : V} (hv : v ∉ S) :
+    incidentFlux G (ofEdgeFun G (aFull G S a)) v = 0 :=
+  incidentFlux_ofEdgeFun_eq_zero G (aFull G S a) v
+    (fun i hvi => aFull_notIn G S a i (fun hi => hv (hi v hvi)))
+
+/-- A current whose incident flux vanishes at every vertex outside `T` has all its sources in
+`T`. -/
+private lemma sources_subset_of_incidentFlux_eq_zero (n : Current V) (T : Finset V)
+    (h : ∀ v ∉ T, incidentFlux G n v = 0) :
+    sources G n ⊆ T := by
   intro v hv
   rw [mem_sources] at hv
-  by_contra hvS
-  rw [incidentFlux_aFull_zero G S a hvS] at hv
+  by_contra hvT
+  rw [h v hvT] at hv
   exact (Nat.not_odd_iff_even.mpr ⟨0, rfl⟩) hv
+
+lemma sources_aFull_subset (S : Finset V) (a) :
+    sources G (ofEdgeFun G (aFull G S a)) ⊆ S :=
+  sources_subset_of_incidentFlux_eq_zero G (ofEdgeFun G (aFull G S a)) S
+    (fun _ hv => incidentFlux_aFull_zero G S a hv)
 
 lemma incidentFlux_bFull_zero_of_noCross (S : Finset V) (b)
     (hcross : ∀ i : ↥G.edgeFinset, 1 ≤ bFull G S b i → edgeInside Sᶜ (i : Sym2 V))
     {v : V} (hv : v ∈ S) :
     incidentFlux G (ofEdgeFun G (bFull G S b)) v = 0 := by
-  unfold incidentFlux
-  apply Finset.sum_eq_zero
-  intro e he
-  rw [Finset.mem_filter] at he
-  obtain ⟨hee, hve⟩ := he
-  rw [SimpleGraph.mem_edgeFinset] at hee
-  unfold ofEdgeFun
-  by_cases h : e ∈ G.edgeFinset
-  · rw [dite_eq_left h]
-    by_cases hpos : 1 ≤ bFull G S b ⟨e, h⟩
-    · have hvc := (hcross ⟨e, h⟩ hpos) v hve
-      rw [Finset.mem_compl] at hvc; exact absurd hv hvc
-    · omega
-  · exact absurd (SimpleGraph.mem_edgeFinset.mpr hee) h
+  refine incidentFlux_ofEdgeFun_eq_zero G (bFull G S b) v (fun i hvi => ?_)
+  by_contra hpos
+  have hvc := hcross i (Nat.one_le_iff_ne_zero.mpr hpos) v hvi
+  rw [Finset.mem_compl] at hvc; exact absurd hv hvc
 
 lemma sources_bFull_subset_compl (S : Finset V) (b)
     (hcross : ∀ i : ↥G.edgeFinset, 1 ≤ bFull G S b i → edgeInside Sᶜ (i : Sym2 V)) :
-    sources G (ofEdgeFun G (bFull G S b)) ⊆ Sᶜ := by
-  intro v hv
-  rw [mem_sources] at hv
-  rw [Finset.mem_compl]
-  intro hvS
-  rw [incidentFlux_bFull_zero_of_noCross G S b hcross hvS] at hv
-  exact (Nat.not_odd_iff_even.mpr ⟨0, rfl⟩) hv
+    sources G (ofEdgeFun G (bFull G S b)) ⊆ Sᶜ :=
+  sources_subset_of_incidentFlux_eq_zero G (ofEdgeFun G (bFull G S b)) Sᶜ
+    (fun _ hv => incidentFlux_bFull_zero_of_noCross G S b hcross (Finset.notMem_compl.mp hv))
 
 lemma weight_couplingIn_aFull (β : ℝ) (J : Sym2 V → ℝ) (S : Finset V) (a) :
     weight G β (couplingIn J S) (ofEdgeFun G (aFull G S a))
@@ -438,36 +435,22 @@ lemma norm_contextSummand_le (β : ℝ) (J : Sym2 V → ℝ) (S : Finset V) (P :
       ≤ ‖weight G β J (ofEdgeFun G (bFull G S bn.1))‖ * ‖weight G β J (ofEdgeFun G bn.2)‖ :=
   norm_triple_le _ _ _ _ _
 
-set_option maxHeartbeats 4000000 in
--- the proof elaborates large finite sums and `simp` calls over configurations
 lemma summable_contextSummand (β : ℝ) (J : Sym2 V → ℝ) (S : Finset V) (P : Current V → Prop)
     [DecidablePred P] :
     Summable (contextSummand G β J S P) := by
   have hdom : Summable (fun bn : ({i : ↥G.edgeFinset // ¬ isIn G S i} → ℕ) × (↥G.edgeFinset → ℕ) =>
-      ‖weight G β J (ofEdgeFun G (bFull G S bn.1))‖ * ‖weight G β J (ofEdgeFun G bn.2)‖) :=
-    Summable.mul_of_nonneg (summable_norm_weight_bFull G β J S)
-      (summable_norm_weight_ofEdgeFun G β J) (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
-  exact Summable.of_norm (hdom.of_nonneg_of_le (fun _ => norm_nonneg _)
-    (norm_contextSummand_le G β J S P))
+      ‖weight G β J (ofEdgeFun G (bFull G S bn.1))‖ * ‖weight G β J (ofEdgeFun G bn.2)‖) := by
+    simpa only [norm_mul] using
+      (summable_norm_weight_bFull G β J S).mul_norm (summable_norm_weight_ofEdgeFun G β J)
+  exact hdom.of_norm_bounded (norm_contextSummand_le G β J S P)
 
-set_option maxHeartbeats 4000000 in
--- the proof elaborates large finite sums and `simp` calls over configurations
 lemma summable_factor_context (β : ℝ) (J : Sym2 V → ℝ) (S : Finset V) (A : Finset V)
     (P : Current V → Prop) [DecidablePred P] :
     Summable (fun abn : ({i : ↥G.edgeFinset // isIn G S i} → ℕ) ×
         (({i : ↥G.edgeFinset // ¬ isIn G S i} → ℕ) × (↥G.edgeFinset → ℕ)) =>
-      factorSummand G β J S A abn.1 * contextSummand G β J S P abn.2) := by
-  have hfn : Summable (fun a => ‖factorSummand G β J S A a‖) :=
-    (summable_norm_weight_aFull G β J S).of_nonneg_of_le (fun _ => norm_nonneg _)
-      (norm_factorSummand_le G β J S A)
-  have hgn : Summable (fun bn => ‖contextSummand G β J S P bn‖) := by
-    have hdom : Summable (fun bn : ({i : ↥G.edgeFinset // ¬ isIn G S i} → ℕ) × (↥G.edgeFinset → ℕ)
-        =>
-        ‖weight G β J (ofEdgeFun G (bFull G S bn.1))‖ * ‖weight G β J (ofEdgeFun G bn.2)‖) :=
-      Summable.mul_of_nonneg (summable_norm_weight_bFull G β J S)
-        (summable_norm_weight_ofEdgeFun G β J) (fun _ => norm_nonneg _) (fun _ => norm_nonneg _)
-    exact hdom.of_nonneg_of_le (fun _ => norm_nonneg _) (norm_contextSummand_le G β J S P)
-  exact summable_mul_of_summable_norm hfn hgn
+      factorSummand G β J S A abn.1 * contextSummand G β J S P abn.2) :=
+  summable_mul_of_summable_norm (summable_norm_iff.mpr (summable_factorSummand G β J S A))
+    (summable_norm_iff.mpr (summable_contextSummand G β J S P))
 
 open Classical in
 lemma claim2_pairSum_factor (β : ℝ) (J : Sym2 V → ℝ) (S : Finset V) (P : Current V → Prop)
