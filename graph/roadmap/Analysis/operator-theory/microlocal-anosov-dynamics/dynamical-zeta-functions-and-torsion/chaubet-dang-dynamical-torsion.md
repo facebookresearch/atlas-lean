@@ -27,13 +27,13 @@ A complete expansion of these theorems should break down into:
 - [Contact Anosov flow](../anosov-and-contact-flows/contact-anosov-flow.md)
 - [Meromorphic continuation of the Ruelle zeta function](meromorphic-continuation-of-ruelle-zeta-function.md)
 - [Ray–Singer analytic torsion](ray-singer-analytic-torsion.md)
-- [Fried's theorem on Ruelle zeta values and analytic torsion](fried-theorem-hyperbolic-manifolds-and-surfaces.md)
+- [Ruelle value for an acyclic twist on a surface unit tangent bundle](surface-ruelle-value-with-acyclic-twist.md)
 
 ## Proof depends on
 
 - [Meromorphic continuation of the Ruelle zeta function](meromorphic-continuation-of-ruelle-zeta-function.md)
 - [Wavefront set of the meromorphic Anosov resolvent kernel](../pollicott-ruelle-resonances-and-mixing/wavefront-set-of-meromorphic-resolvent.md)
-- [Fried's theorem on Ruelle zeta values and analytic torsion](fried-theorem-hyperbolic-manifolds-and-surfaces.md)
+- [Ruelle value for an acyclic twist on a surface unit tangent bundle](surface-ruelle-value-with-acyclic-twist.md)
 
 ## Sources
 
