@@ -60,10 +60,8 @@ states a deliberately weakened structural hypothesis as
 over every maximum matching) with its immediate conditional counting
 corollaries; see the weakening note at the declaration.
 
-Scope note: the unconditional proof of the structure theorem (factor-critical
-`D`-components, perfect matching on `C`) requires alternating-tree / barrier
-machinery beyond this module and is left as future work; the statements here
-are the machine-checked-correct conditional forms.
+The module `MathlibExt.GraphTheory.GallaiEdmondsStructure` proves the full theorem for
+every maximum matching and derives this weaker predicate.
 -/
 
 variable {V : Type*}
@@ -519,20 +517,16 @@ def gallaiCompOf [Finite V] (G : SimpleGraph V) (d : V) (hd : d ∈ gallaiD G) :
     rw [SimpleGraph.Subgraph.deleteVerts_verts, SimpleGraph.Subgraph.verts_top]
     simpa using hd⟩
 
-/-- The Gallai–Edmonds structural hypothesis (the *conclusion shape* of
-Diestel Theorem 2.2.3 in the 5th edition — Theorem 2.3.1 in the 4th — as a
-predicate): the components of `G[D]` are
-factor-critical, `G[C]` has a perfect matching, and `A` is matched into
-distinct components of `G[D]`.
+/-- **Weak Gallai–Edmonds decomposition.** Let $D,A,C$ be the Gallai–Edmonds partition of a finite
+simple graph $G$. In each component of $G[D]$, deleting any one vertex leaves a graph with a
+perfect matching. There is a perfect matching of $G[C]$, and there is a matching of $G$ that
+pairs each vertex of $A$ with a vertex of $D$, in different components for different vertices
+of $A$. This last matching need not be maximum or extend the matchings in $C$ or the components.
 
-Weakening note: this is deliberately weaker than the full theorem. Diestel
-quantifies over *every maximum matching*; here the `A`-matching is an
-arbitrary matching, not required to be maximum nor to extend the
-component/`C` matchings. The unconditional proof (that every graph satisfies
-this predicate in its full maximum-matching form) requires alternating-tree /
-barrier machinery beyond this module (see the module docstring) and is left
-as future work. The projections and counting corollaries below are the
-machine-checked-correct conditional forms. -/
+Source: D. B. West, *A short proof of the Berge–Tutte Formula and the Gallai–Edmonds Structure
+Theorem*, [Theorem 5(a,b), pp. 3–4](https://dwest.web.illinois.edu/pubs/galledm.pdf#page=3),
+for the stronger statement about every maximum matching. This predicate requires only the stated
+existence properties. -/
 def IsGallaiEdmondsDecomp [Finite V] (G : SimpleGraph V) : Prop :=
   (∀ c : (gallaiGraphD G).ConnectedComponent,
     IsFactorCritical ((gallaiGraphD G).induce c.supp)) ∧
