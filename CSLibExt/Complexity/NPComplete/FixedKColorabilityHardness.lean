@@ -650,6 +650,119 @@ private theorem outer_run (m : ℕ) (g : List Bool) :
     simp only [ob]
     omega
 
+-- The end: write `K = m + 3`, frame the accumulated edge list, and write the vertex count.
+private theorem final_run (m C : ℕ) (acc g : List Bool) (w : Bool) :
+    ∃ w' T, RunLe (aprog m) (4 * acc.length + 720 * C + 410)
+      ⟨some .f1, w, cfg [] C 0 0 [] acc [] g⟩ ⟨some .halt, w', T⟩ ∧
+      T (.ss .O) = delimit (Computability.encodeNat C) ++ delimit acc.reverse ++
+        Computability.encodeNat (m + 3) := by
+  have r₁ := emitR_run (M := aprog m) (self := ALab.f1) (next := .f2) (k := K.ss .O)
+    (ys := Computability.encodeNat (m + 3)) rfl w (cfg [] C 0 0 [] acc [] g)
+  rw [cfg_update_O] at r₁
+  obtain ⟨w₂, S₂, r₂, h2a, h2b, h2f⟩ := moveB_run (M := aprog m) (self := ALab.f2) (next := .f3)
+    (a := K.own .acc) (b := .own .pay) (d := some) (g := id) rfl (by simp) acc acc [] w
+    (cfg [] C 0 0 (Computability.encodeNat (m + 3) ++ []) acc [] g) (by simp [cfg])
+    (by simp [IsBitBlock]) rfl
+  have e₂ : S₂ = cfg [] C 0 0 (Computability.encodeNat (m + 3)) [] acc.reverse g := by
+    apply cfg_ext
+    all_goals first
+      | (intro k hk; rw [h2f _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk)
+      | (simpa [cfg] using h2a)
+      | (simpa [cfg] using h2b)
+      | (rw [h2f _ (by simp) (by simp)]; simp [cfg])
+  subst e₂
+  obtain ⟨S₃, r₃, h3a, h3b, h3f⟩ := emitFrame_run (M := aprog m) (self := ALab.f3) (next := .f4)
+    (a := K.own .pay) (b := .own .acc) (d := some) (g := id) rfl (by simp) id (fun _ => rfl)
+    acc.reverse [] w₂ (cfg [] C 0 0 (Computability.encodeNat (m + 3)) [] acc.reverse g) rfl
+    (by simp [cfg])
+  have e₃ : S₃ = cfg [] C 0 0 (Computability.encodeNat (m + 3)) (delimit acc.reverse).reverse
+      [] g := by
+    apply cfg_ext
+    all_goals first
+      | (intro k hk; rw [h3f _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk)
+      | (simpa [cfg] using h3a)
+      | (simpa [cfg] using h3b)
+      | (rw [h3f _ (by simp) (by simp)]; simp [cfg])
+  subst e₃
+  obtain ⟨w₄, S₄, r₄, h4a, h4b, h4f⟩ := moveB_run (M := aprog m) (self := ALab.f4)
+    (next := .cp1 .fin) (a := K.own .acc) (b := .ss .O) (d := some) (g := id) rfl (by simp)
+    (delimit acc.reverse).reverse (delimit acc.reverse).reverse [] false
+    (cfg [] C 0 0 (Computability.encodeNat (m + 3)) (delimit acc.reverse).reverse [] g)
+    (by simp [cfg]) (by simp [IsBitBlock]) rfl
+  have e₄ : S₄ = cfg [] C 0 0 (delimit acc.reverse ++ Computability.encodeNat (m + 3)) [] []
+      g := by
+    apply cfg_ext
+    all_goals first
+      | (intro k hk; rw [h4f _ (by simp) (by simpa using hk)];
+          exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk)
+      | (simpa [cfg] using h4a)
+      | (simpa [cfg] using h4b)
+      | (rw [h4f _ (by simp) (by simp)]; simp [cfg])
+  subst e₄
+  obtain ⟨w₅, r₅⟩ := site_run m .fin [] C 0 0
+    (delimit acc.reverse ++ Computability.encodeNat (m + 3)) [] g w₄
+  refine ⟨w₅, _, (((r₁.trans r₂).trans r₃).trans r₄).le le_rfl |>.trans r₅ |>.mono ?_, ?_⟩
+  · have : ASite.val .fin C 0 0 = C := rfl
+    simp only [List.length_reverse, length_delimit, this]
+    omega
+  · have : ASite.out .fin C 0 0 = delimit (Computability.encodeNat C) := rfl
+    simp [cfg, this]
+
+-- Phase 2: from the exit of the edge-gadget transducer to the halting label.
+private theorem phase2_run (m C u v : ℕ) (acc g : List Bool) (w : Bool) :
+    ∃ w' T, RunLe (aprog m)
+      (u + v + 4 + ob C m +
+        (4 * (acc.length + (bitEncode (apexEdges C m)).length) + 720 * (C + m) + 410))
+      ⟨some (.old .done), w, cfg [] C u v [] acc [] g⟩ ⟨some .halt, w', T⟩ ∧
+      T (.ss .O) = delimit (Computability.encodeNat (C + m)) ++
+        delimit (acc.reverse ++ bitEncode (apexEdges C m)) ++
+          Computability.encodeNat (m + 3) := by
+  have r₀ : Run (aprog m) 1 ⟨some (.old .done), w, cfg [] C u v [] acc [] g⟩
+      ⟨some .c1, w, cfg [] C u v [] acc [] g⟩ := Run.single (by simp [aprog, TM2.stepAux])
+  obtain ⟨w₁, S₁, r₁, h1a, h1b, h1f⟩ := moveB_run (M := aprog m) (self := ALab.c1) (next := .c2)
+    (a := K.own .uu) (b := .own .gb) (d := some) (g := id) rfl (by simp)
+    (List.replicate u true) (List.replicate u true) [] w (cfg [] C u v [] acc [] g)
+    (by simp [cfg]) (by simp [IsBitBlock]) rfl
+  have e₁ : S₁ = cfg [] C 0 v [] acc [] (List.replicate u true ++ g) := by
+    apply cfg_ext
+    · intro k hk; rw [h1f _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk
+    · rw [h1f _ (by simp) (by simp)]; rfl
+    all_goals first
+      | (simpa [cfg] using h1a)
+      | (simpa [cfg] using h1b)
+      | (rw [h1f _ (by simp) (by simp)]; rfl)
+  subst e₁
+  obtain ⟨w₂, S₂, r₂, h2a, h2b, h2f⟩ := moveB_run (M := aprog m) (self := ALab.c2)
+    (next := .init) (a := K.own .vv) (b := .own .gb) (d := some) (g := id) rfl (by simp)
+    (List.replicate v true) (List.replicate v true) [] w₁
+    (cfg [] C 0 v [] acc [] (List.replicate u true ++ g))
+    (by simp [cfg]) (by simp [IsBitBlock]) rfl
+  have e₂ : S₂ = cfg [] C 0 0 [] acc []
+      (List.replicate v true ++ (List.replicate u true ++ g)) := by
+    apply cfg_ext
+    · intro k hk; rw [h2f _ (by simp) (by simp)]; exact cfg_ss_ne _ _ _ _ _ _ _ _ k hk
+    · rw [h2f _ (by simp) (by simp)]; rfl
+    all_goals first
+      | (simpa [cfg] using h2a)
+      | (simpa [cfg] using h2b)
+      | (rw [h2f _ (by simp) (by simp)]; rfl)
+  subst e₂
+  set g₂ := List.replicate v true ++ (List.replicate u true ++ g)
+  have r₃ : Run (aprog m) 1 ⟨some .init, w₂, cfg [] C 0 0 [] acc [] g₂⟩
+      ⟨some .outer, w₂, cfg [] C m 0 [] acc [] g₂⟩ := by
+    have h := emit_run (M := aprog m) (self := ALab.init) (next := .outer) (k := K.own .uu)
+      (xs := List.replicate m true) rfl w₂ (cfg [] C 0 0 [] acc [] g₂)
+    rwa [show (List.replicate m true).reverse ++ cfg [] C 0 0 [] acc [] g₂ (.own .uu) =
+      List.replicate m true by simp [cfg], cfg_update_uu] at h
+  obtain ⟨w₄, r₄⟩ := outer_run m g₂ m C acc w₂
+  obtain ⟨w₅, T, r₅, hT⟩ := final_run m (C + m) ((bitEncode (apexEdges C m)).reverse ++ acc)
+    g₂ w₄
+  refine ⟨w₅, T, ((((r₀.trans r₁).trans r₂).trans r₃).le le_rfl |>.trans r₄ |>.trans r₅).mono ?_,
+    ?_⟩
+  · simp only [List.length_append, List.length_reverse, List.length_replicate]
+    omega
+  · rw [hT]; simp
+
 end Transducer
 
 end MetaMathlibExt.Complexity.NPComplete.FixedKColorability
