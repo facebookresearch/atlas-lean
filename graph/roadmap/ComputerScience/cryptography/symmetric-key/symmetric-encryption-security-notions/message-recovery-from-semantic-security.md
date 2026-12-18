@@ -1,14 +1,10 @@
 # Semantic security implies security against message recovery
 
-Let a cipher have message space $\{0,1\}^{L}$ and be one-time semantically secure. Then every efficient adversary, given the encryption of a uniform message $m$, outputs $m$ with probability at most $2^{-L} + \mathrm{SSadv}$ for a semantic-security adversary whose running time exceeds that of the recovery adversary by at most the time of sampling two uniform $L$-bit messages and comparing two $L$-bit strings. The hypothesis that all messages have the same length is necessary: for $M = \{0, 00\}$ and the identity cipher every admissible pair is trivial while message recovery succeeds with probability $1/2$ more than guessing.
+Let $S$ be a [private-key encryption scheme](../../security-games/generic-security-games/symm-enc-scheme.md) whose messages are the $L$-bit strings, with any key distribution and possibly randomized encryption, and let $A$ be a [message-recovery adversary](mradversary.md), which maps a ciphertext and its random coins to a guess of the message. In the [message-recovery experiment](mr-exp.md) a uniform message $m$ is encrypted under a key drawn from the key distribution, and $A$ wins when its guess is $m$.
 
-## Proof sketch
-
-The semantic-security adversary submits two independent uniform messages, runs the recovery adversary on the challenge, and outputs $1$ iff it recovers $m_1$. In the experiment with $m_0$ the recovery adversary sees an encryption independent of $m_1$, so it outputs $m_1$ with probability $2^{-L}$.
-
-## Depends on
-
-- [Semantic security with error $\varepsilon$](../../security-games/semantic-security-and-indistinguishability/semantically-secure.md)
+1. The [semantic-security adversary $B$ built from $A$](to-ssadversary.md) draws two independent uniform messages $m_0, m_1$, submits $(m_0, m_1)$ without any encryption query, runs $A$ once on the challenge ciphertext and outputs $1$ exactly when $A$ returns $m_1$; besides that run of $A$, it only samples two uniform $L$-bit messages and compares two $L$-bit strings. Then $A$ wins with probability at most $2^{-L} + \mathrm{SSadv}$, where $\mathrm{SSadv} = |\Pr[W_0] - \Pr[W_1]|$ is the [advantage](../../security-games/games-and-advantages/advantage.md) of $B$ between the [experiments](../../security-games/generic-security-games/cpa-exp.md) $W_0$ and $W_1$ that encrypt $m_0$ and $m_1$.
+2. If $S$ is one-time semantically secure with error $\varepsilon$, that is, its [one-time public-key view](one-time-pke.md), whose encryption draws a fresh key, is [semantically secure with error $\varepsilon$](../../security-games/semantic-security-and-indistinguishability/semantically-secure.md) for the coins of $A$, no a priori information, guesses in $\{0,1\}^L$ and the length function constant equal to $L$, then $A$ wins with probability at most $2^{-L} + \varepsilon$. Semantic security here quantifies over all adversaries, with no bound on their running time.
+3. Both parts need all messages to have the same length. On the message space $M = \{0, 00\}$, with the length of a bit string as length, two messages of equal length are equal. So the identity cipher (one key, ciphertext equal to the message) gives advantage $0$ to every semantic-security adversary that makes no encryption query and submits only pairs of equal length, and its one-time public-key view is semantically secure with error $0$ for that length function, every coin distribution, every type of a priori information and every type of guesses with decidable equality; yet the adversary that outputs the ciphertext recovers the message with probability $1/|M| + 1/2$.
 
 ## Sources
 
