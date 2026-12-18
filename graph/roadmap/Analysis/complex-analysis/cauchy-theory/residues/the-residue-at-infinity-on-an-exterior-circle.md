@@ -18,7 +18,9 @@ This statement does not require the isolated singularities to be poles. The fact
 
 - [Residue of a function at a point](../residue-theorem/residue.md): the residue in the definition is an ordinary residue at the finite point $w=0$.
 - [Complex derivative at a point](../cauchy-riemann-equations/complex-derivative.md): holomorphy is required on the exterior open set, not at the point at infinity.
-- [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): both circle radii are positive; the original integral uses the boundary of the disc centered at zero.
+- [Holomorphic function](../cauchy-riemann-equations/holomorphic-function.md): $f$ is holomorphic on the open set $\{|z|>R\}$, and on $\mathbb C\setminus S$ in the second assertion.
+- [Isolated singularity, removable singularity, pole and essential singularity](../isolated-singularities/isolated-singularity-and-its-types.md): the points of $S$ are isolated singularities of any type.
+- [Complex integral along a piecewise smooth path](../contour-integrals-and-antiderivatives/integral-on-a-piecewise-smooth-plane-path.md): the integral over the counterclockwise circle $|z|=r$.
 
 ## Proof depends on
 
