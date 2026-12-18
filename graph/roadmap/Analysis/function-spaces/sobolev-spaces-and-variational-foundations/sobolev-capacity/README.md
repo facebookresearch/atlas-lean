@@ -9,3 +9,7 @@ These pages cover the first-order inhomogeneous Sobolev capacity, its admissible
 - [Sobolev capacity of increasing unions](capacity-of-increasing-unions.md)
 - [Sobolev capacity of decreasing compact sets](capacity-of-decreasing-compact-sets.md)
 - [Weak gradient bound for finite Sobolev maxima](weak-gradient-bound-for-finite-sobolev-maxima.md)
+- [Weak gradients of Sobolev maxima and minima](sobolev-max-min-weak-gradients.md)
+- [Full Sobolev energy of a maximum and minimum](sobolev-max-min-energy-identity.md)
+- [One-step energy bound for adjoining a capacity test function](running-max-energy-increment.md)
+- [Telescoping energy bound for running maxima of capacity test functions](running-max-telescoping-bound.md)
