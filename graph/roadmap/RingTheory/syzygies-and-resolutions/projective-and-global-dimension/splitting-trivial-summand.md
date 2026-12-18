@@ -16,7 +16,7 @@ whose ranks drop by one in degrees $i$ and $i-1$ and whose maps out of all degre
 
 ## Depends on
 
-- [Commutative ring with identity](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Linear map](../../../Algebra/modules/linear-map.md)
 - [Unit: an element with a two-sided inverse](../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
