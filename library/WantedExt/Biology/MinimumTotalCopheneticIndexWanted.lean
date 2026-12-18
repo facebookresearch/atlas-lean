@@ -25,29 +25,25 @@ solved along the binary expansion of `n`, they give both minima in closed form.
 
 The trees are the rooted tree representatives `RootedTreeRep` of
 `library/Domains/Biology/Phylogenetics/SackinIndex.lean`, restricted to those whose vertices all
-have zero or two children, and the Sackin index is `sackinIndex` there. The library's binary trees
-are of other types: `RootedBinaryTree`, in
-`library/MathlibExt/Combinatorics/Enumerative/RootedBinaryTreeCount.lean`, on which
-`minimum_collessIndex` of this topic is stated, and the binary trees of the clade size
-metaconcept, `IsBinary` and `BinaryTreeShape` on its own rooted trees. Neither carries
-`sackinIndex`, and the library has no binary predicate on `RootedTreeRep`, so the statement says
-on `RootedTreeRep` that every vertex has zero or two children. Two functions elsewhere in the
-library meet `S`: `mergeSortComparisonBound`, in
+have zero or two children, and the Sackin index is `sackinIndex` there; the statement says on
+`RootedTreeRep` itself that every vertex has zero or two children. Binary trees of other types are
+`RootedBinaryTree`, in `library/MathlibExt/Combinatorics/Enumerative/RootedBinaryTreeCount.lean`, on
+which `minimum_collessIndex` of this topic is stated, and the binary trees of the clade size
+metaconcept, `IsBinary` and `BinaryTreeShape` on its own rooted trees; neither carries
+`sackinIndex`. Two functions meet `S`: `mergeSortComparisonBound`, in
 `library/CSLibExt/Algorithms/Lean/Sort/MergeSharpBound.lean`, has the same halving split with
 `n - 1` in place of `n`, so that `S n = mergeSortComparisonBound n + n - 1`, and
-`HuffmanTree.weightedPathLength`, in `library/CSLibExt/Algorithms/Lean/Greedy/Huffman.lean`,
-equals the sum of the leaf depths when every leaf has weight `1`.
+`HuffmanTree.weightedPathLength`, in `library/CSLibExt/Algorithms/Lean/Greedy/Huffman.lean`, equals
+the sum of the leaf depths when every leaf has weight `1`.
 
-No module of the library defines the total cophenetic index, whose value on a tree is also the
-sum of `(κ v).choose 2` over its internal vertices `v` except the root, where `κ v` counts the
+The statement writes the total cophenetic index out on the same representatives as `sackinIndex`,
+finding the vertices above a leaf through graph distances from the root. Its value on a tree is also
+the sum of `(κ v).choose 2` over its internal vertices `v` except the root, where `κ v` counts the
 leaves below `v`. The clade size metaconcept, in
-`library/Domains/Biology/Phylogenetics/CladeSizeMetaconcept.lean`, sums a function of these
-counts over all the internal vertices, the root included, of rooted trees of another type, so it
-gives the index only after subtracting `n.choose 2`; and the lowest common ancestors of the
-library (`IsLowestCommonAncestor` for CSLib's Euler-tour trees, `lcaCluster` for systems of
-clusters) belong to other kinds of trees. The statement therefore spells out the index on the
-same representatives as `sackinIndex`, finding the vertices above a leaf through graph distances
-from the root.
+`library/Domains/Biology/Phylogenetics/CladeSizeMetaconcept.lean`, sums a function of these counts
+over all the internal vertices, the root included, of rooted trees of another type, so it gives the
+index only after subtracting `n.choose 2`. The lowest common ancestors `IsLowestCommonAncestor`, for
+CSLib's Euler-tour trees, and `lcaCluster`, for systems of clusters, belong to other kinds of trees.
 -/
 
 @[expose] public section
@@ -84,6 +80,9 @@ and 8)][coronado2021explicit]. The recurrence for $\Phi_n$ is from [A. Mir, F. R
 L. Rotger, *A new balance index for phylogenetic trees* (§3, Definition 1, and §4, Lemma
 14)][mir2012balance], which the source cites for it, and the closed form of $S_n$ is, in another
 form, [M. Fischer, *Extremal values of the Sackin tree balance index* (§3.1.2, Theorem
+2)][fischer2020sackin]. The sources do not state the values $\Phi_3 = 1$ and $\Phi_{2^k}$ of part 4;
+they are the closed form of part 3 at $n = 3$ and at $n = 2^k$. The value $S_{2^k} = k\,2^k$ is in
+[M. Fischer, *Extremal values of the Sackin tree balance index* (§3.1.2, Theorem
 2)][fischer2020sackin]. -/
 theorem_wanted minimum_total_cophenetic_index
     (IsBinary : RootedTreeRep → Prop)
