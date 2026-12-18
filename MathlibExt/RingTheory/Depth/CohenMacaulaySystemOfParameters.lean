@@ -121,13 +121,8 @@ private lemma weakDepth_le_krullDim_support [Nontrivial M] [Module.Finite R M] :
     | nil => simp
     | cons x l =>
     simp only [Sequence.isWeaklyRegular_cons_iff] at hl
-    have : Nontrivial (QuotSMulTop x M) := by
-      apply Submodule.Quotient.nontrivial_iff.2
-      rw [← Submodule.ideal_span_singleton_smul, ne_comm]
-      apply Submodule.top_ne_ideal_smul_of_le_jacobson_annihilator
-      refine le_trans ?_ (maximalIdeal_le_jacobson _)
-      rw [Ideal.span_le, Set.singleton_subset_iff]
-      exact hl' _ (by simp)
+    have : Nontrivial (QuotSMulTop x M) :=
+      _root_.nontrivial_quotSMulTop_of_mem_maximalIdeal M (hl' x (by simp))
     rw [Module.support_eq_zeroLocus, ← ringKrullDim_quotient] at h
     let f : (R ⧸ annihilator R M) ⧸ Ideal.span {(Ideal.Quotient.mk (annihilator R M)) x} →+*
         R ⧸ annihilator R (QuotSMulTop x M) :=
@@ -240,13 +235,8 @@ private lemma weakDepth_eq_of_linearEquiv {N : Type*} [AddCommGroup N] [Module R
     exact ⟨s, (e.isWeaklyRegular_congr s).mpr hs, hs', rfl⟩
 
 private lemma nontrivial_quotSMulTop_of_mem_maximalIdeal [Module.Finite R M] [Nontrivial M]
-    {x : R} (hx : x ∈ maximalIdeal R) : Nontrivial (QuotSMulTop x M) := by
-  apply Submodule.Quotient.nontrivial_iff.2
-  rw [← Submodule.ideal_span_singleton_smul, ne_comm]
-  apply Submodule.top_ne_ideal_smul_of_le_jacobson_annihilator
-  refine le_trans ?_ (maximalIdeal_le_jacobson _)
-  rw [Ideal.span_le, Set.singleton_subset_iff]
-  exact hx
+    {x : R} (hx : x ∈ maximalIdeal R) : Nontrivial (QuotSMulTop x M) :=
+  _root_.nontrivial_quotSMulTop_of_mem_maximalIdeal M hx
 
 /-- `M ⧸ zM ⧸ x(M ⧸ zM) ≃ M ⧸ (zM + xM)`. -/
 private noncomputable def quotSMulTopQuotSMulTopEquivSup (z x : R) :
@@ -305,25 +295,31 @@ private lemma eq_zero_of_maximalIdeal_smul_eq_zero {M : Type*} [AddCommGroup M] 
 
 variable [IsNoetherianRing R]
 
+omit [IsLocalRing R] in
+/-- If `M` is a module over a Noetherian commutative ring `R`, then an associated prime `p` of
+`M` annihilates some nonzero element of `M`. -/
+private lemma exists_ne_zero_forall_smul_eq_zero_of_isAssociatedPrime {M : Type*}
+    [AddCommGroup M] [Module R M] {p : Ideal R} (hp : IsAssociatedPrime p M) :
+    ∃ y : M, y ≠ 0 ∧ ∀ a ∈ p, a • y = 0 := by
+  obtain ⟨hprime, y, hy⟩ := isAssociatedPrime_iff.mp hp
+  refine ⟨y, ?_, fun a ha => ?_⟩
+  · rintro rfl
+    apply hprime.ne_top
+    rw [hy, Submodule.colon_singleton_zero]
+  · have hay : a ∈ (⊥ : Submodule R M).colon {y} := hy ▸ ha
+    rwa [Submodule.mem_colon_singleton, Submodule.mem_bot] at hay
+
 private lemma not_isAssociatedPrime_maximalIdeal_of_isSMulRegular {M : Type*}
     [AddCommGroup M] [Module R M] {x : R}
     (hx : x ∈ maximalIdeal R) (hxreg : IsSMulRegular M x) :
     ¬ IsAssociatedPrime (maximalIdeal R) M := by
   intro h
-  obtain ⟨hp, y, hyy⟩ := isAssociatedPrime_iff.mp h
-  have hy0 : y ≠ 0 := by
-    rintro rfl
-    apply hp.ne_top
-    rw [hyy, eq_top_iff]
-    intro r _
-    rw [Submodule.mem_colon_singleton, smul_zero]
-    exact Submodule.zero_mem ⊥
+  obtain ⟨y, hy0, hy⟩ := exists_ne_zero_forall_smul_eq_zero_of_isAssociatedPrime h
   apply hy0
   apply hxreg
   change x • y = x • (0 : M)
   rw [smul_zero]
-  have hxy : x ∈ (⊥ : Submodule R M).colon {y} := hyy ▸ hx
-  rwa [Submodule.mem_colon_singleton, Submodule.mem_bot] at hxy
+  exact hy x hx
 
 private lemma not_isAssociatedPrime_maximalIdeal_quotSMulTop (M : Type*) [AddCommGroup M]
     [Module R M] {x : R} (hxreg : IsSMulRegular M x)
@@ -337,19 +333,9 @@ private lemma not_isAssociatedPrime_maximalIdeal_quotSMulTop (M : Type*) [AddCom
         | exact ⟨_, _, rfl⟩
         | (exfalso; simp only [List.length_nil, List.length_cons] at hprlen; omega)
   intro h
-  obtain ⟨hp, y, hyy⟩ := isAssociatedPrime_iff.mp h
-  have hy0 : y ≠ 0 := by
-    rintro rfl
-    apply hp.ne_top
-    rw [hyy, eq_top_iff]
-    intro r _
-    rw [Submodule.mem_colon_singleton, smul_zero]
-    exact Submodule.zero_mem ⊥
-  apply hy0
-  apply eq_zero_of_maximalIdeal_smul_eq_zero hxreg hpr (hpr' y₁ (by simp)) (hpr' y₂ (by simp))
-  intro a ha
-  have hay : a ∈ (⊥ : Submodule R (QuotSMulTop x M)).colon {y} := hyy ▸ ha
-  rwa [Submodule.mem_colon_singleton, Submodule.mem_bot] at hay
+  obtain ⟨y, hy0, hy⟩ := exists_ne_zero_forall_smul_eq_zero_of_isAssociatedPrime h
+  exact hy0 (eq_zero_of_maximalIdeal_smul_eq_zero hxreg hpr (hpr' y₁ (by simp))
+    (hpr' y₂ (by simp)) y hy)
 
 private lemma exists_mem_maximalIdeal_isSMulRegular_isSMulRegular
     (N₁ N₂ : Type*) [AddCommGroup N₁] [Module R N₁] [Module.Finite R N₁]
@@ -530,11 +516,21 @@ section Quotient
 
 variable {R : Type*} [CommRing R] [IsLocalRing R]
 
+/-- Let `R` be a commutative local ring and `I` an ideal of `R` such that `R ⧸ I` is local. If
+every element of `l` lies in the maximal ideal of `R`, then every element of the image of `l` in
+`R ⧸ I` lies in the maximal ideal of `R ⧸ I`. -/
+private lemma forall_mem_maximalIdeal_map_mk (I : Ideal R) [IsLocalRing (R ⧸ I)] {l : List R}
+    (hl : ∀ y ∈ l, y ∈ maximalIdeal R) :
+    ∀ y ∈ l.map (Ideal.Quotient.mk I), y ∈ maximalIdeal (R ⧸ I) := by
+  intro y' hy'
+  obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hy'
+  rw [← IsLocalRing.map_maximalIdeal_of_surjective (Ideal.Quotient.mk I)
+    Ideal.Quotient.mk_surjective]
+  exact Ideal.mem_map_of_mem (Ideal.Quotient.mk I) (hl y hy)
+
 private lemma weakDepth_quotient_eq (I : Ideal R) [IsLocalRing (R ⧸ I)]
     (N : Type*) [AddCommGroup N] [Module R N] [Module (R ⧸ I) N] [IsScalarTower R (R ⧸ I) N] :
     weakDepth (R ⧸ I) N = weakDepth R N := by
-  have hloc : IsLocalHom (Ideal.Quotient.mk I) :=
-    IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective
   have hcomp : (algebraMap R (R ⧸ I)) ∘
       (Function.surjInv (Ideal.Quotient.mk_surjective (I := I))) = id := by
     funext a
@@ -564,11 +560,7 @@ private lemma weakDepth_quotient_eq (I : Ideal R) [IsLocalRing (R ⧸ I)]
         rw [Ideal.Quotient.algebraMap_eq]
       rw [hmk, Sequence.isWeaklyRegular_map_algebraMap_iff (R ⧸ I) N]
       exact hs
-    · intro r hr
-      rw [List.mem_map] at hr
-      obtain ⟨a, ha, rfl⟩ := hr
-      intro hu
-      exact hs' a ha (hloc.map_nonunit a hu)
+    · exact forall_mem_maximalIdeal_map_mk I hs'
 
 private lemma isLocalRing_quotient_span_singleton {x : R} (hx : x ∈ maximalIdeal R) :
     IsLocalRing (R ⧸ Ideal.span {x}) := by
@@ -638,15 +630,7 @@ private lemma exists_forall_smul_eq_zero_notMem_smul_top {M : Type*} [AddCommGro
     [Module R M] [Module.Finite R M] {p : Ideal R} (hp : IsAssociatedPrime p M)
     {x : R} (hx : x ∈ maximalIdeal R) (hxreg : IsSMulRegular M x) :
     ∃ k : M, (∀ a ∈ p, a • k = 0) ∧ k ∉ x • (⊤ : Submodule R M) := by
-  obtain ⟨hp_prime, z, hz⟩ := isAssociatedPrime_iff.mp hp
-  have hz0 : z ≠ 0 := by
-    rintro rfl
-    refine hp_prime.ne_top ?_
-    rw [hz, Submodule.colon_singleton_zero]
-  have hzann : ∀ a ∈ p, a • z = 0 := by
-    intro a ha
-    have haz : a ∈ (⊥ : Submodule R M).colon {z} := hz ▸ ha
-    rwa [Submodule.mem_colon_singleton, Submodule.mem_bot] at haz
+  obtain ⟨z, hz0, hzann⟩ := exists_ne_zero_forall_smul_eq_zero_of_isAssociatedPrime hp
   by_contra hcon
   have hcon' : ∀ k : M, (∀ a ∈ p, a • k = 0) → k ∈ x • (⊤ : Submodule R M) := by
     intro k hk
@@ -767,16 +751,10 @@ private lemma notMem_of_ringKrullDim_quotient_cons_le_zero {x : R} {rest : List 
   intro hxp
   have : IsLocalRing (R ⧸ p) :=
     IsLocalRing.of_surjective' (Ideal.Quotient.mk p) Ideal.Quotient.mk_surjective
-  have : IsLocalHom (Ideal.Quotient.mk p) :=
-    IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective
   set s : Set (R ⧸ p) := {y | y ∈ rest.map (Ideal.Quotient.mk p)} with hs_def
   have hjac : s ⊆ Ring.jacobson (R ⧸ p) := by
     rw [IsLocalRing.ringJacobson_eq_maximalIdeal]
-    rintro y' hy'
-    rw [hs_def, Set.mem_ofPred_eq, List.mem_map] at hy'
-    obtain ⟨y, hy, rfl⟩ := hy'
-    intro hu
-    exact hmem y (List.mem_cons_of_mem x hy) (IsLocalHom.map_nonunit y hu)
+    exact forall_mem_maximalIdeal_map_mk p fun y hy => hmem y (List.mem_cons_of_mem x hy)
   have hcount := ringKrullDim_le_ringKrullDim_quotient_add_encard s hjac
   have hspan : Ideal.span s = Ideal.map (Ideal.Quotient.mk p) (Ideal.ofList rest) := by
     rw [Ideal.map_ofList]
@@ -876,14 +854,10 @@ private lemma isRegular_of_sop_aux (d : ℕ) :
       rfl
     have hlen' : (rest.map (Ideal.Quotient.mk (Ideal.span {x}))).length = n := by
       rw [List.length_map]; exact hrestlen
-    have : IsLocalHom (Ideal.Quotient.mk (Ideal.span {x})) :=
-      IsLocalHom.of_surjective _ Ideal.Quotient.mk_surjective
     have hmem' : ∀ y ∈ rest.map (Ideal.Quotient.mk (Ideal.span {x})),
-        y ∈ maximalIdeal (R ⧸ Ideal.span {x}) := by
-      intro y' hy'
-      obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hy'
-      intro hu
-      exact hmem y (List.mem_cons_of_mem x hy) (IsLocalHom.map_nonunit y hu)
+        y ∈ maximalIdeal (R ⧸ Ideal.span {x}) :=
+      forall_mem_maximalIdeal_map_mk (Ideal.span {x}) fun y hy =>
+        hmem y (List.mem_cons_of_mem x hy)
     have hsop' : ringKrullDim ((R ⧸ Ideal.span {x}) ⧸
         Ideal.ofList (rest.map (Ideal.Quotient.mk (Ideal.span {x})))) = 0 := by
       have hofl : Ideal.ofList (rest.map (Ideal.Quotient.mk (Ideal.span {x}))) =

@@ -89,17 +89,7 @@ instance, from membership with the caller's instance. -/
 private theorem mem_unitaryGroup_classical_of_ambient {n : Type*} [Fintype n]
     [DecidableEq n] (M : Matrix n n ℂ) (hM : M ∈ Matrix.unitaryGroup n ℂ) :
     M ∈ @Matrix.unitaryGroup n (fun a b => Classical.propDecidable (a = b)) _ ℂ _ _ := by
-  have hiff_amb := @Matrix.mem_unitaryGroup_iff n _ _ ℂ _ _ M
-  have hiff_cla := @Matrix.mem_unitaryGroup_iff n
-    (fun a b => Classical.propDecidable (a = b)) _ ℂ _ _ M
-  have hAMB := hiff_amb.mp hM
-  rw [hiff_cla]
-  ext i j
-  have e := congrArg (fun X : Matrix n n ℂ => X i j) hAMB
-  simp only [Matrix.mul_apply] at e ⊢
-  rw [e]
-  simp only [Matrix.one_apply]
-  by_cases h : i = j <;> simp [h]
+  convert hM
 
 /-- Membership in the unitary group with the caller's decidable-equality
 instance, from membership with the classical instance. -/
@@ -107,17 +97,7 @@ private theorem mem_unitaryGroup_ambient_of_classical {n : Type*} [Fintype n]
     [DecidableEq n] (M : Matrix n n ℂ)
     (hM : M ∈ @Matrix.unitaryGroup n (fun a b => Classical.propDecidable (a = b)) _ ℂ _ _) :
     M ∈ Matrix.unitaryGroup n ℂ := by
-  have hiff_amb := @Matrix.mem_unitaryGroup_iff n _ _ ℂ _ _ M
-  have hiff_cla := @Matrix.mem_unitaryGroup_iff n
-    (fun a b => Classical.propDecidable (a = b)) _ ℂ _ _ M
-  have hCLA := hiff_cla.mp hM
-  rw [hiff_amb]
-  ext i j
-  have e := congrArg (fun X : Matrix n n ℂ => X i j) hCLA
-  simp only [Matrix.mul_apply] at e ⊢
-  rw [e]
-  simp only [Matrix.one_apply]
-  by_cases h : i = j <;> simp [h]
+  convert hM
 
 open Classical in
 /-- Isometry facts with the classical decidable-equality instance, from
@@ -150,21 +130,15 @@ theorem traceNorm_eq_max_norm_tr_U {n : Type*} [Fintype n] [DecidableEq n]
   have attain : ∃ U : Matrix.unitaryGroup n ℂ,
       ‖((U : Matrix n n ℂ).conjTranspose * A).trace‖ = A.traceNorm := by
     obtain ⟨U₀, hU₀⟩ := (Matrix.traceNorm_eq_max_re_tr_U A).1
-    have hU₀mem := isometry_of_mem_unitaryGroup_classical U₀.val U₀.2
     have hmem : U₀.val.conjTranspose ∈ Matrix.unitaryGroup n ℂ := by
       have hstar := mem_unitaryGroup_ambient_of_classical _ (star U₀).2
       have hval : (star U₀).val = star (U₀.val) := rfl
       rw [hval, Matrix.star_eq_conjTranspose] at hstar
       exact hstar
-    have hle : ‖(U₀.val * A).trace‖ ≤ A.traceNorm := by
-      calc ‖(U₀.val * A).trace‖
-          ≤ (U₀.val * A).traceNorm := Matrix.abs_trace_le_traceNorm _
-        _ = A.traceNorm := Matrix.traceNorm_isometry_left hU₀mem.1
     refine ⟨⟨U₀.val.conjTranspose, hmem⟩, ?_⟩
     change ‖((U₀.val.conjTranspose).conjTranspose * A).trace‖ = A.traceNorm
-    rw [Matrix.conjTranspose_conjTranspose]
-    apply le_antisymm hle
-    rw [← hU₀]
+    apply le_antisymm (bound ⟨U₀.val.conjTranspose, hmem⟩)
+    rw [Matrix.conjTranspose_conjTranspose, ← hU₀]
     exact Complex.re_le_norm _
   refine ⟨attain, ?_⟩
   intro x hx

@@ -35,7 +35,7 @@ example : 0 < MathlibExt.AlgebraicGeometry.SeshadriConstant.multiplicity
   · simp
 
 example (x : Fin 10 → AffinePoint) : 0 ≤ affineSeshadriConstant x :=
-  affineSeshadriConstant_nonneg x
+  Real.sInf_nonneg (fun _ hr => seshadriRatios_nonneg hr)
 
 example (x : Fin 10 → AffinePoint) : affineSeshadriConstant x ≤ 1 :=
   affineSeshadriConstant_le_one x

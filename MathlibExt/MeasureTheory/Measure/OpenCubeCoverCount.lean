@@ -14,8 +14,8 @@ import Mathlib.Topology.Algebra.Order.Field
 /-!
 # Minimum number of equal open cubes covering a closed rectangle
 
-Strictly open faces matter when a side length is an integral multiple of the prescribed cube
-side. A grid of separated points gives the lower bound even for cubes placed off the grid.
+Strictly open faces matter when a side length is a positive integral multiple of the prescribed
+cube side. A grid of separated points gives the lower bound even for cubes placed off the grid.
 -/
 
 public section
@@ -89,10 +89,11 @@ theorem least_count {a b : ι → ℝ} (hab : a ≤ b) {s : ℝ} (hs : 0 < s) :
 /-- **Optimal total volume tends to the volume of the rectangle.**
 For a finite list of nonnegative side lengths $L_i$, the volume summed over a smallest
 axis-aligned open-cube cover of common side $s$ tends to $\prod_i L_i$ as $s\downarrow 0$.
-The summation counts overlapping parts once for each cube that contains them.
+By `least_count`, such a cover has $\prod_i(\lfloor L_i/s\rfloor+1)$ cubes. The summation counts
+overlapping parts once for each cube that contains them.
 
 Source: Jiří Lebl, [*Basic Analysis II*, v6.3](https://www.jirka.org/ra/), §10.3, Exercise
-10.3.8, p. 115, asks for one nearly optimal cover. The limit over all positive side lengths
+10.3.8, p. 115, asks for one nearly optimal cover. The limit over all positive cube sides
 and use of the minimum cardinality are derived here. -/
 theorem tendsto_optimal_volume (L : ι → ℝ) (hL : ∀ i, 0 ≤ L i) :
     Tendsto (fun s : ℝ => (↑(∏ i, (⌊L i / s⌋₊ + 1)) : ℝ) * s ^ Fintype.card ι)

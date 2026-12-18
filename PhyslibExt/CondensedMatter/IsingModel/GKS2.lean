@@ -55,7 +55,6 @@ open Finset
 
 
 set_option linter.unusedFintypeInType false
-set_option linter.unusedDecidableInType false
 
 namespace StatMech
 
@@ -153,7 +152,7 @@ omit [Fintype V] [DecidableEq V] in
 lemma one_add_spin_nonneg (q : ConfigSpace V) (x : V) : 0 ≤ 1 + spin q x := by
   rcases spin_eq_pm q x with h | h <;> rw [h] <;> norm_num
 
-omit [Fintype V] in
+omit [Fintype V] [DecidableEq V] in
 lemma one_sub_spinProd_nonneg (B : Finset V) (q : ConfigSpace V) :
     0 ≤ 1 - spinProd B q := by
   classical

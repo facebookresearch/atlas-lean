@@ -116,7 +116,7 @@ theorem isc_Sigma_bound (f : ℕ → ℝ → ℝ) (α δ β M : ℝ) (N n : ℕ)
 derivative `f'_n`, `f_n ≥ 0`, `0 < Σ_n ≤ Q` and the differential inequality
 `(n / Σ_n) f_n ≤ f'_n` holds. If `f_n(β - δ) ≤ M`, then `f_n(β - 2δ) ≤ M e^{-n δ / Q}`. -/
 theorem isc_stage2_decay (f f' : ℕ → ℝ → ℝ) (n : ℕ) (δ Q β M : ℝ)
-    (hδ : 0 < δ) (_hQ : 0 < Q)
+    (hδ : 0 < δ)
     (hd : ∀ x ∈ Icc (β - 2 * δ) (β - δ), HasDerivAt (f n) (f' n x) x)
     (hfnn : ∀ x ∈ Icc (β - 2 * δ) (β - δ), 0 ≤ f n x)
     (hSpos : ∀ x ∈ Icc (β - 2 * δ) (β - δ), 0 < Sig f n x)
@@ -192,7 +192,7 @@ theorem isc_subcritical_decay (f f' : ℕ → ℝ → ℝ) (α δ β M : ℝ) (N
       isc_Sig_mono f n hxβ' (fun k => hfmono k hxmem hβ'mem hxβ')
     exact le_trans hmono
       (isc_Sigma_bound f α δ β M N n hMnn hα hδ hfMβ' hstretch_geN)
-  exact isc_stage2_decay f f' n δ Q β M hδ hQpos
+  exact isc_stage2_decay f f' n δ Q β M hδ
     (fun x hx => hd n x (hsub2 hx))
     (fun x hx => hfnn n x (hsub2 hx))
     (fun x hx => hSpos n hn1 x (hsub2 hx))

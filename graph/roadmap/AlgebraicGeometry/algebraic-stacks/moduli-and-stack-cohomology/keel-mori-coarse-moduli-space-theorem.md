@@ -14,6 +14,10 @@ such that:
 2. (**Coarse moduli space over locally Noetherian bases**) When $\mathcal{X}$ is locally of finite presentation over a locally Noetherian base $S$ (Keel–Mori Theorem 1.1; Olsson Theorem 11.1.2), for every algebraically closed field $\Omega$ the induced map $|\mathcal{X}(\Omega)|/{\cong} \to M(\Omega)$ is bijective, so $f \colon \mathcal{X} \to M$ is a **coarse moduli space** (and likewise in the general quasi-separated case by Rydh Theorem 6.12).
 3. (**Separated Deligne–Mumford stacks**) If $\mathcal{X}$ is a separated Deligne–Mumford stack (more generally any separated algebraic stack whose diagonal is finite), then $\mathcal{I}_{\mathcal{X}} \to \mathcal{X}$ is finite as a base change of $\Delta_{\mathcal{X}}$, so the theorem applies directly.
 
+## Expansion
+
+Decompose into: (1) étale-local structure theorem for algebraic stacks with finite inertia (`Tag 0DUE`), covering $\mathcal{X}$ by stabilizer-preserving étale morphisms from well-nigh affine quotient stacks $[U/G]$; (2) construction of uniform categorical moduli spaces for well-nigh affine stacks via finite-group invariant subrings (`Tag 0DUP`, `Tag 0DUR`); (3) descent of étale stabilizer-preserving morphisms between well-nigh affine stacks to étale morphisms of affine moduli spaces (`Tag 0DUQ`); (4) gluing the local affine moduli spaces along an étale equivalence relation to produce the global algebraic space $M$ (`Tag 0DUT`); and (5) verification of geometric-point bijectivity under the Keel–Mori / Rydh hypotheses.
+
 ## Depends on
 
 - [Categorical and coarse moduli spaces of algebraic stacks](categorical-and-coarse-moduli-spaces.md)
@@ -21,6 +25,7 @@ such that:
 - [Algebraic space as an fppf sheaf with étale presentation](../algebraic-spaces/algebraic-space-fppf-sheaf-definition.md)
 - [Two-fiber products of stacks in groupoids](../fibered-categories-and-stacks/two-fiber-products-of-stacks-in-groupoids.md)
 - [Quotient of an étale equivalence relation is an algebraic space](../algebraic-spaces/quotient-of-an-etale-equivalence-relation-is-an-algebraic-space.md)
+- [Is Artin Stack](../../not-yet-classified/general-stack-geometry/is-artin-stack.md)
 
 ## Proof depends on
 

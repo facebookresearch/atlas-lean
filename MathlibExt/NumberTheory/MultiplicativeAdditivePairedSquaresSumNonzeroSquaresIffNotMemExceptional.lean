@@ -353,20 +353,29 @@ private theorem ne_zero_of_three_sq_mod_six {x y z M : ℕ}
     simp [hz] at e2
   exact ⟨nx, ny, nz⟩
 
-private theorem four_times_odd (k : ℕ) (hk : k % 2 = 1) :
-    ∃ a : Fin 4 → ℕ, (∀ i, a i ≠ 0) ∧ ∑ i, a i ^ 2 = 4 * k := by
-  have hk1 : 1 ≤ k := by omega
-  have hN3 : (4 * k - 1) % 8 = 3 := by omega
-  have hNavoid := avoids_legendre_obstruction (4 * k - 1) (Or.inl hN3)
+/-- If `s ≠ 0`, `c ≠ 0`, `M % 8 = 3` or `M % 8 = 6`, and `n = s ^ 2 * M + c ^ 2`, then `n` is a
+sum of four nonzero squares: writing `M = x ^ 2 + y ^ 2 + z ^ 2` by Legendre's three-square
+theorem, `n = (s * x) ^ 2 + (s * y) ^ 2 + (s * z) ^ 2 + c ^ 2`. -/
+private theorem four_of_three_squares_add (M s c n : ℕ) (hs : s ≠ 0) (hc : c ≠ 0)
+    (hM : M % 8 = 3 ∨ M % 8 = 6) (hn : n = s ^ 2 * M + c ^ 2) :
+    ∃ a : Fin 4 → ℕ, (∀ i, a i ≠ 0) ∧ ∑ i, a i ^ 2 = n := by
   obtain ⟨x, y, z, hxyz⟩ :=
-    Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven (4 * k - 1) hNavoid
-  obtain ⟨hx0, hy0, hz0⟩ := ne_zero_of_three_sq_mod_three hxyz hN3
-  have e3 : (1 : ℕ) ^ 2 = 1 := by decide
-  refine fin_of_list [x, y, z, 1] (4 * k) ?_ ?_
-  · simp only [List.mem_cons, List.not_mem_nil, or_false]
-    omega
-  · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil]
-    omega
+    Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven M
+      (avoids_legendre_obstruction M hM)
+  obtain ⟨hx0, hy0, hz0⟩ : x ≠ 0 ∧ y ≠ 0 ∧ z ≠ 0 := by
+    rcases hM with hM3 | hM6
+    · exact ne_zero_of_three_sq_mod_three hxyz hM3
+    · exact ne_zero_of_three_sq_mod_six hxyz hM6
+  refine fin_of_list [s * x, s * y, s * z, c] n ?_ ?_
+  · simp [hs, hx0, hy0, hz0, hc.symm]
+  · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil, mul_pow]
+    rw [hn, ← hxyz]
+    ring
+
+private theorem four_times_odd (k : ℕ) (hk : k % 2 = 1) :
+    ∃ a : Fin 4 → ℕ, (∀ i, a i ≠ 0) ∧ ∑ i, a i ^ 2 = 4 * k :=
+  four_of_three_squares_add (4 * k - 1) 1 1 (4 * k) one_ne_zero one_ne_zero
+    (Or.inl (by omega)) (by norm_num; omega)
 
 private theorem four_small_representation (n : ℕ) (hn : 0 < n) (hb : n ≤ 41)
     (h : n ∉ ({1, 3, 5, 9, 11, 17, 29, 41} : Set ℕ) ∪
@@ -469,206 +478,34 @@ private theorem four_representation (n : ℕ) (hn : 0 < n)
             have h32 : n % 32 < 32 := Nat.mod_lt n (by decide)
             omega
           rcases hn32 with h32 | h32 | h32 | h32
-          · have hM6 : ((n - 9) / 4) % 8 = 6 := by omega
-            have hMavoid := avoids_legendre_obstruction ((n - 9) / 4) (Or.inr hM6)
-            obtain ⟨x, y, z, hxyz⟩ :=
-              Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven ((n - 9) / 4)
-                hMavoid
-            obtain ⟨hx0, hy0, hz0⟩ := ne_zero_of_three_sq_mod_six hxyz hM6
-            have hn_eq : n = 4 * ((n - 9) / 4) + 9 := by omega
-            have e0 : (2 * x) ^ 2 = 4 * x ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e1 : (2 * y) ^ 2 = 4 * y ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e2 : (2 * z) ^ 2 = 4 * z ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e3 : (3 : ℕ) ^ 2 = 9 := by decide
-            refine fin_of_list [2 * x, 2 * y, 2 * z, 3] n ?_ ?_
-            · simp only [List.mem_cons, List.not_mem_nil, or_false]
-              omega
-            · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil]
-              omega
-          · have hM6 : ((n - 49) / 4) % 8 = 6 := by omega
-            have hMavoid := avoids_legendre_obstruction ((n - 49) / 4) (Or.inr hM6)
-            obtain ⟨x, y, z, hxyz⟩ :=
-              Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven ((n - 49) / 4)
-                hMavoid
-            obtain ⟨hx0, hy0, hz0⟩ := ne_zero_of_three_sq_mod_six hxyz hM6
-            have hn_eq : n = 4 * ((n - 49) / 4) + 49 := by omega
-            have e0 : (2 * x) ^ 2 = 4 * x ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e1 : (2 * y) ^ 2 = 4 * y ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e2 : (2 * z) ^ 2 = 4 * z ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e3 : (7 : ℕ) ^ 2 = 49 := by decide
-            refine fin_of_list [2 * x, 2 * y, 2 * z, 7] n ?_ ?_
-            · simp only [List.mem_cons, List.not_mem_nil, or_false]
-              omega
-            · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil]
-              omega
-          · have hM6 : ((n - 25) / 4) % 8 = 6 := by omega
-            have hMavoid := avoids_legendre_obstruction ((n - 25) / 4) (Or.inr hM6)
-            obtain ⟨x, y, z, hxyz⟩ :=
-              Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven ((n - 25) / 4)
-                hMavoid
-            obtain ⟨hx0, hy0, hz0⟩ := ne_zero_of_three_sq_mod_six hxyz hM6
-            have hn_eq : n = 4 * ((n - 25) / 4) + 25 := by omega
-            have e0 : (2 * x) ^ 2 = 4 * x ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e1 : (2 * y) ^ 2 = 4 * y ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e2 : (2 * z) ^ 2 = 4 * z ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e3 : (5 : ℕ) ^ 2 = 25 := by decide
-            refine fin_of_list [2 * x, 2 * y, 2 * z, 5] n ?_ ?_
-            · simp only [List.mem_cons, List.not_mem_nil, or_false]
-              omega
-            · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil]
-              omega
-          · have hM6 : ((n - 1) / 4) % 8 = 6 := by omega
-            have hMavoid := avoids_legendre_obstruction ((n - 1) / 4) (Or.inr hM6)
-            obtain ⟨x, y, z, hxyz⟩ :=
-              Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven ((n - 1) / 4)
-                hMavoid
-            obtain ⟨hx0, hy0, hz0⟩ := ne_zero_of_three_sq_mod_six hxyz hM6
-            have hn_eq : n = 4 * ((n - 1) / 4) + 1 := by omega
-            have e0 : (2 * x) ^ 2 = 4 * x ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e1 : (2 * y) ^ 2 = 4 * y ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e2 : (2 * z) ^ 2 = 4 * z ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e3 : (1 : ℕ) ^ 2 = 1 := by decide
-            refine fin_of_list [2 * x, 2 * y, 2 * z, 1] n ?_ ?_
-            · simp only [List.mem_cons, List.not_mem_nil, or_false]
-              omega
-            · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil]
-              omega
-        · have hN6 : (n - 4) % 8 = 6 := by omega
-          have hNavoid := avoids_legendre_obstruction (n - 4) (Or.inr hN6)
-          obtain ⟨x, y, z, hxyz⟩ :=
-            Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven (n - 4) hNavoid
-          obtain ⟨hx0, hy0, hz0⟩ := ne_zero_of_three_sq_mod_six hxyz hN6
-          have e3 : (2 : ℕ) ^ 2 = 4 := by decide
-          refine fin_of_list [x, y, z, 2] n ?_ ?_
-          · simp only [List.mem_cons, List.not_mem_nil, or_false]
-            omega
-          · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil]
-            omega
-        · have hN3 : (n - 16) % 8 = 3 := by omega
-          have hNavoid := avoids_legendre_obstruction (n - 16) (Or.inl hN3)
-          obtain ⟨x, y, z, hxyz⟩ :=
-            Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven (n - 16) hNavoid
-          obtain ⟨hx0, hy0, hz0⟩ := ne_zero_of_three_sq_mod_three hxyz hN3
-          have e3 : (4 : ℕ) ^ 2 = 16 := by decide
-          refine fin_of_list [x, y, z, 4] n ?_ ?_
-          · simp only [List.mem_cons, List.not_mem_nil, or_false]
-            omega
-          · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil]
-            omega
+          · exact four_of_three_squares_add ((n - 9) / 4) 2 3 n (by decide) (by decide)
+              (Or.inr (by omega)) (by norm_num; omega)
+          · exact four_of_three_squares_add ((n - 49) / 4) 2 7 n (by decide) (by decide)
+              (Or.inr (by omega)) (by norm_num; omega)
+          · exact four_of_three_squares_add ((n - 25) / 4) 2 5 n (by decide) (by decide)
+              (Or.inr (by omega)) (by norm_num; omega)
+          · exact four_of_three_squares_add ((n - 1) / 4) 2 1 n (by decide) (by decide)
+              (Or.inr (by omega)) (by norm_num; omega)
+        · exact four_of_three_squares_add (n - 4) 1 2 n (by decide) (by decide)
+            (Or.inr (by omega)) (by norm_num; omega)
+        · exact four_of_three_squares_add (n - 16) 1 4 n (by decide) (by decide)
+            (Or.inl (by omega)) (by norm_num; omega)
         · have hn32 : n % 32 = 5 ∨ n % 32 = 13 ∨ n % 32 = 21 ∨ n % 32 = 29 := by
             have h32 : n % 32 < 32 := Nat.mod_lt n (by decide)
             omega
           rcases hn32 with h32 | h32 | h32 | h32
-          · have hM3 : ((n - 25) / 4) % 8 = 3 := by omega
-            have hMavoid := avoids_legendre_obstruction ((n - 25) / 4) (Or.inl hM3)
-            obtain ⟨x, y, z, hxyz⟩ :=
-              Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven ((n - 25) / 4)
-                hMavoid
-            obtain ⟨hx0, hy0, hz0⟩ := ne_zero_of_three_sq_mod_three hxyz hM3
-            have hn_eq : n = 4 * ((n - 25) / 4) + 25 := by omega
-            have e0 : (2 * x) ^ 2 = 4 * x ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e1 : (2 * y) ^ 2 = 4 * y ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e2 : (2 * z) ^ 2 = 4 * z ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e3 : (5 : ℕ) ^ 2 = 25 := by decide
-            refine fin_of_list [2 * x, 2 * y, 2 * z, 5] n ?_ ?_
-            · simp only [List.mem_cons, List.not_mem_nil, or_false]
-              omega
-            · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil]
-              omega
-          · have hM3 : ((n - 1) / 4) % 8 = 3 := by omega
-            have hMavoid := avoids_legendre_obstruction ((n - 1) / 4) (Or.inl hM3)
-            obtain ⟨x, y, z, hxyz⟩ :=
-              Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven ((n - 1) / 4)
-                hMavoid
-            obtain ⟨hx0, hy0, hz0⟩ := ne_zero_of_three_sq_mod_three hxyz hM3
-            have hn_eq : n = 4 * ((n - 1) / 4) + 1 := by omega
-            have e0 : (2 * x) ^ 2 = 4 * x ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e1 : (2 * y) ^ 2 = 4 * y ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e2 : (2 * z) ^ 2 = 4 * z ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e3 : (1 : ℕ) ^ 2 = 1 := by decide
-            refine fin_of_list [2 * x, 2 * y, 2 * z, 1] n ?_ ?_
-            · simp only [List.mem_cons, List.not_mem_nil, or_false]
-              omega
-            · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil]
-              omega
-          · have hM3 : ((n - 9) / 4) % 8 = 3 := by omega
-            have hMavoid := avoids_legendre_obstruction ((n - 9) / 4) (Or.inl hM3)
-            obtain ⟨x, y, z, hxyz⟩ :=
-              Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven ((n - 9) / 4)
-                hMavoid
-            obtain ⟨hx0, hy0, hz0⟩ := ne_zero_of_three_sq_mod_three hxyz hM3
-            have hn_eq : n = 4 * ((n - 9) / 4) + 9 := by omega
-            have e0 : (2 * x) ^ 2 = 4 * x ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e1 : (2 * y) ^ 2 = 4 * y ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e2 : (2 * z) ^ 2 = 4 * z ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e3 : (3 : ℕ) ^ 2 = 9 := by decide
-            refine fin_of_list [2 * x, 2 * y, 2 * z, 3] n ?_ ?_
-            · simp only [List.mem_cons, List.not_mem_nil, or_false]
-              omega
-            · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil]
-              omega
-          · have hM3 : ((n - 49) / 4) % 8 = 3 := by omega
-            have hMavoid := avoids_legendre_obstruction ((n - 49) / 4) (Or.inl hM3)
-            obtain ⟨x, y, z, hxyz⟩ :=
-              Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven ((n - 49) / 4)
-                hMavoid
-            obtain ⟨hx0, hy0, hz0⟩ := ne_zero_of_three_sq_mod_three hxyz hM3
-            have hn_eq : n = 4 * ((n - 49) / 4) + 49 := by omega
-            have e0 : (2 * x) ^ 2 = 4 * x ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e1 : (2 * y) ^ 2 = 4 * y ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e2 : (2 * z) ^ 2 = 4 * z ^ 2 := by
-              rw [mul_pow, show (2 : ℕ) ^ 2 = 4 from by decide]
-            have e3 : (7 : ℕ) ^ 2 = 49 := by decide
-            refine fin_of_list [2 * x, 2 * y, 2 * z, 7] n ?_ ?_
-            · simp only [List.mem_cons, List.not_mem_nil, or_false]
-              omega
-            · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil]
-              omega
-        · have hN6 : (n - 16) % 8 = 6 := by omega
-          have hNavoid := avoids_legendre_obstruction (n - 16) (Or.inr hN6)
-          obtain ⟨x, y, z, hxyz⟩ :=
-            Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven (n - 16) hNavoid
-          obtain ⟨hx0, hy0, hz0⟩ := ne_zero_of_three_sq_mod_six hxyz hN6
-          have e3 : (4 : ℕ) ^ 2 = 16 := by decide
-          refine fin_of_list [x, y, z, 4] n ?_ ?_
-          · simp only [List.mem_cons, List.not_mem_nil, or_false]
-            omega
-          · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil]
-            omega
-        · have hN3 : (n - 4) % 8 = 3 := by omega
-          have hNavoid := avoids_legendre_obstruction (n - 4) (Or.inl hN3)
-          obtain ⟨x, y, z, hxyz⟩ :=
-            Nat.exists_three_squares_of_not_four_pow_mul_eight_mul_add_seven (n - 4) hNavoid
-          obtain ⟨hx0, hy0, hz0⟩ := ne_zero_of_three_sq_mod_three hxyz hN3
-          have e3 : (2 : ℕ) ^ 2 = 4 := by decide
-          refine fin_of_list [x, y, z, 2] n ?_ ?_
-          · simp only [List.mem_cons, List.not_mem_nil, or_false]
-            omega
-          · simp only [List.map_cons, List.sum_cons, List.map_nil, List.sum_nil]
-            omega
+          · exact four_of_three_squares_add ((n - 25) / 4) 2 5 n (by decide) (by decide)
+              (Or.inl (by omega)) (by norm_num; omega)
+          · exact four_of_three_squares_add ((n - 1) / 4) 2 1 n (by decide) (by decide)
+              (Or.inl (by omega)) (by norm_num; omega)
+          · exact four_of_three_squares_add ((n - 9) / 4) 2 3 n (by decide) (by decide)
+              (Or.inl (by omega)) (by norm_num; omega)
+          · exact four_of_three_squares_add ((n - 49) / 4) 2 7 n (by decide) (by decide)
+              (Or.inl (by omega)) (by norm_num; omega)
+        · exact four_of_three_squares_add (n - 16) 1 4 n (by decide) (by decide)
+            (Or.inr (by omega)) (by norm_num; omega)
+        · exact four_of_three_squares_add (n - 4) 1 2 n (by decide) (by decide)
+            (Or.inl (by omega)) (by norm_num; omega)
 
 private theorem append_square (m n b : ℕ) (hb : b ≠ 0)
     (h : ∃ a : Fin m → ℕ, (∀ i, a i ≠ 0) ∧ ∑ i, a i ^ 2 = n) :

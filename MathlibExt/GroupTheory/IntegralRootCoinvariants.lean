@@ -78,13 +78,6 @@ def descend {W : Type} [AddCommGroup W] [Module R W]
     change f (ρ g y - y) = 0
     rw [map_sub, inertia, sub_self]))
 
-@[simp] theorem descend_quotientMap {W : Type} [AddCommGroup W] [Module R W]
-    (C : Submodule R N) (ρ : Representation R Γ N) (f : N →ₗ[R] W)
-    (coroot : C ≤ LinearMap.ker f) (inertia : ∀ g x, f (ρ g x) = f x) (x : N) :
-    descend C ρ f coroot inertia (quotientMap C ρ x) = f x := by
-  change (relations C ρ).liftQ f _ ((relations C ρ).mkQ x) = f x
-  exact Submodule.liftQ_apply _ _ _
-
 end General
 
 variable {Γ N : Type} [Group Γ] [AddCommGroup N] [Module ℤ N]

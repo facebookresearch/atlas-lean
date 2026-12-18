@@ -73,62 +73,6 @@ theorem partition3_time (pivot : α) (xs : List α) :
   | cons x xs ih =>
       cases hcmp : cmp x pivot <;> simp [partition3, hcmp, ih, Nat.add_comm]
 
-/-- **Correctness of the stable three-way partition.** Let $p$ be an element of a linearly ordered
-type $\alpha$, let $xs$ be a list over $\alpha$, and let $B$, $E$ and $A$ be the below, equal and
-above lists of the stable three-way partition of $xs$ around $p$. Then the concatenation $B$, $E$,
-$A$ is a permutation of $xs$, every element $x$ of $B$ satisfies $x < p$, every element of $E$
-equals $p$, and every element $x$ of $A$ satisfies $p < x$. -/
-theorem partition3_correct (pivot : α) (xs : List α) :
-    List.Perm
-        ((partition3 pivot xs).ret.below ++
-          (partition3 pivot xs).ret.equal ++
-          (partition3 pivot xs).ret.above)
-        xs ∧
-      (∀ x ∈ (partition3 pivot xs).ret.below, x < pivot) ∧
-      (∀ x ∈ (partition3 pivot xs).ret.equal, x = pivot) ∧
-      ∀ x ∈ (partition3 pivot xs).ret.above, pivot < x := by
-  induction xs with
-  | nil => simp [partition3]
-  | cons x xs ih =>
-      obtain ⟨hperm, hbelow, hequal, habove⟩ := ih
-      cases hcmp : cmp x pivot with
-      | lt =>
-          simp only [partition3, ret_bind, ret_pure, hcmp]
-          have hx : x < pivot := (cmp_eq_lt_iff x pivot).mp hcmp
-          refine ⟨hperm.cons x, ?_, hequal, habove⟩
-          intro y hy
-          rcases List.mem_cons.mp hy with rfl | hy
-          · exact hx
-          · exact hbelow y hy
-      | eq =>
-          simp only [partition3, ret_bind, ret_pure, hcmp]
-          have hx : x = pivot := (cmp_eq_eq_iff x pivot).mp hcmp
-          refine ⟨?_, hbelow, ?_, habove⟩
-          · have hperm' :
-                List.Perm
-                  ((partition3 pivot xs).ret.below ++
-                    ((partition3 pivot xs).ret.equal ++
-                      (partition3 pivot xs).ret.above)) xs := by
-                simpa only [List.append_assoc] using hperm
-            simpa only [List.cons_append, List.append_assoc] using
-              (List.perm_middle (a := x) (l₁ := (partition3 pivot xs).ret.below)
-                (l₂ := (partition3 pivot xs).ret.equal ++
-                  (partition3 pivot xs).ret.above)).trans (hperm'.cons x)
-          · intro y hy
-            rcases List.mem_cons.mp hy with rfl | hy
-            · exact hx
-            · exact hequal y hy
-      | gt =>
-          simp only [partition3, ret_bind, ret_pure, hcmp]
-          have hx : pivot < x := (cmp_eq_gt_iff x pivot).mp hcmp
-          refine ⟨?_, hbelow, hequal, ?_⟩
-          · simpa only [List.append_assoc] using
-              List.perm_middle.trans (hperm.cons x)
-          · intro y hy
-            rcases List.mem_cons.mp hy with rfl | hy
-            · exact hx
-            · exact habove y hy
-
 private theorem partition3_eq_filters (pivot : α) (xs : List α) :
     (partition3 pivot xs).ret.below = xs.filter (fun x => x < pivot) ∧
     (partition3 pivot xs).ret.equal = xs.filter (fun x => x = pivot) ∧
@@ -151,6 +95,32 @@ private theorem partition3_eq_filters (pivot : α) (xs : List α) :
           have hnbelow : ¬x < pivot := not_lt_of_ge hgt.le
           have hne : x ≠ pivot := hgt.ne'
           simp [partition3, hcmp, ihBelow, ihEqual, ihAbove, hgt, hnbelow, hne]
+
+/-- **Correctness of the stable three-way partition.** Let $p$ be an element of a linearly ordered
+type $\alpha$, let $xs$ be a list over $\alpha$, and let $B$, $E$ and $A$ be the below, equal and
+above lists of the stable three-way partition of $xs$ around $p$. Then the concatenation $B$, $E$,
+$A$ is a permutation of $xs$, every element $x$ of $B$ satisfies $x < p$, every element of $E$
+equals $p$, and every element $x$ of $A$ satisfies $p < x$. -/
+theorem partition3_correct (pivot : α) (xs : List α) :
+    List.Perm
+        ((partition3 pivot xs).ret.below ++
+          (partition3 pivot xs).ret.equal ++
+          (partition3 pivot xs).ret.above)
+        xs ∧
+      (∀ x ∈ (partition3 pivot xs).ret.below, x < pivot) ∧
+      (∀ x ∈ (partition3 pivot xs).ret.equal, x = pivot) ∧
+      ∀ x ∈ (partition3 pivot xs).ret.above, pivot < x := by
+  refine ⟨?_, by simp [(partition3_eq_filters pivot xs).1],
+    by simp [(partition3_eq_filters pivot xs).2.1], by simp [(partition3_eq_filters pivot xs).2.2]⟩
+  induction xs with
+  | nil => simp [partition3]
+  | cons x xs ih =>
+      cases hcmp : cmp x pivot <;> simp only [partition3, ret_bind, ret_pure, hcmp]
+      · exact ih.cons x
+      · simpa only [List.cons_append, List.append_assoc] using
+          (List.perm_middle (l₁ := (partition3 pivot xs).ret.below)).trans
+            (by simpa only [List.append_assoc] using ih.cons x)
+      · exact List.perm_middle.trans (ih.cons x)
 
 /-- **The below list of a three-way partition is a filter.** For every element $p$ of a linearly
 ordered type $\alpha$ and every list $xs$ over $\alpha$, the below list of the stable three-way
