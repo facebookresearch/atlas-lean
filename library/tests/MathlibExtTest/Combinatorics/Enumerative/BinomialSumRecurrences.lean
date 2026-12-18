@@ -78,8 +78,7 @@ example (n : ℕ) (hn : 2 ≤ n) :
         5 * shiftingStepSum (j - 1) - 4 * shiftingStepSum (j - 2) := by
     rw [show Finset.Icc 1 2 = {1, 2} by decide]
     simp [δ, Finset.sum_insert, sub_eq_add_neg, neg_mul]
-  refine (binomialStepSum_recurrence_of_window 2 3 1 1 2 (by decide) (by decide) (by decide)
-    (by decide) δ ?_ n hn).trans (hsum n)
+  refine (binomialStepSum_recurrence_of_window 2 3 1 1 2 (by decide) δ ?_ n hn).trans (hsum n)
   intro j hj hcut
   change shiftingStepSum j = ∑ i ∈ Finset.Icc 1 2, δ i * shiftingStepSum (j - i)
   rw [hsum]
@@ -87,8 +86,8 @@ example (n : ℕ) (hn : 2 ≤ n) :
 
 -- At order zero, a zero window starting at `0` is the entire hypothesis, regardless of `δ`.
 example (δ : ℕ → ℤ) (hz : ∀ j ≤ 8, shiftingStepSum j = 0) (n : ℕ) : shiftingStepSum n = 0 := by
-  have h := binomialStepSum_recurrence_of_window 2 3 1 1 0 (by decide) (by decide) (by decide)
-    (by decide) δ (fun j _ hj ↦ by simpa [shiftingStepSum] using hz j hj) n (Nat.zero_le _)
+  have h := binomialStepSum_recurrence_of_window 2 3 1 1 0 (by decide)
+    δ (fun j _ hj ↦ by simpa [shiftingStepSum] using hz j hj) n (Nat.zero_le _)
   simpa [shiftingStepSum] using h
 
 -- Starting one row down gives a nonzero odd-residue sum at time zero. The selected
@@ -99,8 +98,8 @@ example (n : ℕ) (hn : 1 ≤ n) :
         ((2 * j + 1).choose m : ℤ)
     c n = 4 * c (n - 1) := by
   intro c
-  have h := shiftedBinomialStepSum_recurrence_of_window 2 1 2 3 1 1 (by decide) (by decide)
-    (by decide) (by decide) (fun _ ↦ 4) (by intro j hj hcut; interval_cases j <;> decide) n hn
+  have h := shiftedBinomialStepSum_recurrence_of_window 2 1 2 3 1 1 (by decide)
+    (fun _ ↦ 4) (by intro j hj hcut; interval_cases j <;> decide) n hn
   simpa [c] using h
 
 open PowerSeries
@@ -136,17 +135,17 @@ local notation "Xz" => (Polynomial.X : Polynomial ℤ)
 
 -- Pascal's triangle `g = 1 / (1 - x)`, `h = x / (1 - x)` with step `3`: the sums of the binomial
 -- coefficients `C(n, 3j + p)` for `p = 0, 1, 2` share one recurrence.
-example := rationalRiordan_stepSum_linearRecurrence 1 (1 - Xz) 1 (1 - Xz) 1 (by simp) (by simp)
+example := rationalRiordan_stepSum_linearRecurrence 1 (1 - Xz) 1 (1 - Xz) 1 (by simp)
   (by simp) le_rfl 3 (by decide)
 
 -- Step `1` (whole rows), which `riordan_stepSum_coeff` excludes, with `ν = 2`.
 example := rationalRiordan_stepSum_linearRecurrence (1 + Xz) 1 (1 + 2 * Xz) (1 - Xz - Xz ^ 2) 2
-  (by simp) (by simp) (by simp) (by decide) 1 one_pos
+  (by simp) (by simp) (by decide) 1 one_pos
 
 -- For `g = 1` and `h = x` with step `1`, every step sum is `1`, so the coefficients of the
 -- recurrence sum to `1`.
 example : ∃ (r : ℕ) (αs : ℕ → ℤ), ∑ i ∈ Finset.Icc 1 r, αs i = 1 := by
-  obtain ⟨r, αs, H⟩ := rationalRiordan_stepSum_linearRecurrence 1 1 1 1 1 (by simp) (by simp)
+  obtain ⟨r, αs, H⟩ := rationalRiordan_stepSum_linearRecurrence 1 1 1 1 1 (by simp)
     (by simp) le_rfl 1 one_pos
   refine ⟨r, αs, ?_⟩
   have := H 0 one_pos r le_rfl
