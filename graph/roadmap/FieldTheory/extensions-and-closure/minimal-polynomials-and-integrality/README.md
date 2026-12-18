@@ -18,6 +18,8 @@ Related field-extension pages: [Minimal polynomial of an algebraic element](../a
 - [Dividing a minimal polynomial by a root factor](dividing-a-minimal-polynomial-by-a-root-factor/README.md)
 - [Integrality via the coefficients of the minimal polynomial](is-integral-iff-coeff-mem-range.md)
 
+- [Determination of extensions by their minimal polynomials](determination-of-extensions-by-their-minimal-pol/README.md)
+
 ## Integrally closed domains
 
 - [Integrality via equality of minimal polynomials](minpoly-eq-map-iff-is-integral.md)
