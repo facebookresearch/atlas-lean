@@ -73,7 +73,7 @@ theorem step_rdJump : rdJump (fun x : ℝ => if 0 ≤ x then (1 : ℝ) else 0) =
   have hgm : (fun _ : ℝ => (0 : ℝ)) ∈ taylorClass 1 0 (Iic 0) := by
     refine ⟨fun j hj => by omega, fun j hj => by omega, fun x _ => ?_⟩
     simp
-  have h := (rdJump_eq_sub (gp := fun _ => 1) le_rfl hgm fun x => rfl).2
+  have h := rdJump_eq_sub (gp := fun _ => 1) le_rfl hgm fun x => rfl
   simpa using h
 
 /-- A function with no limit from the left at `0` has jump `0`, under the convention that reads

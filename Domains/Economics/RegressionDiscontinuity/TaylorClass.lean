@@ -9,7 +9,6 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Algebra.Polynomial.Degree.Defs
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Calculus.Taylor
 public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Data.EReal.Basic
@@ -46,7 +45,8 @@ remainder of order `p` at `0` bounded by `C * |x| ^ p`.
 
 * `tendsto_of_mem_taylorClass`: for `p ≥ 1`, the Taylor bound forces `g x → g 0` within `X`.
 * `rdJump_eq_sub`: for `f` equal to `gp` on `[0, ∞)` and to `gm ∈ taylorClass p C (Iic 0)` on
-  `(-∞, 0)`, with `p ≥ 1`, `f x → gm 0` as `x ↑ 0` and `Lf = gp 0 - gm 0`.
+  `(-∞, 0)`, with `p ≥ 1`, `Lf = gp 0 - gm 0`; `f x → gm 0` as `x ↑ 0`
+  (`tendsto_nhdsLT_zero_of_eq_ite`).
 * `mem_rdTaylorClass_zero_iff`: `𝓕_{RDT,p}(0)` consists of the piecewise polynomials of degree
   less than `p` on each side of `0`.
 * `hasLaw_linearEstimator`: in the RD model the linear estimator is normal with mean
@@ -68,8 +68,8 @@ remainder of order `p` at `0` bounded by `C * |x| ^ p`.
   continuity of the derivatives near `0`, and is not used.
 * The jump uses `Function.leftLim`, which is `f 0` when `f` has no left limit at `0`, and the
   worst-case and least bias take values in `EReal`, so that unbounded biases give `⊤` and `⊥`.
-* The definitions take any `p : ℕ` and `C : ℝ` and, for the Taylor class, any set `X`; the source
-  uses `p ≥ 1` and the half-lines.
+* The definitions take any `p : ℕ` and `C : ℝ`, and the Taylor class any set `X`; the source
+  takes integers `p ≥ 1` and uses the Taylor class on the two half-lines.
 
 ## References
 
@@ -282,29 +282,30 @@ theorem tendsto_of_mem_taylorClass {p : ℕ} {C : ℝ} {X : Set ℝ} {g : ℝ �
     exact hg.2.2 x hx
   simpa [hT0] using hR.add ((hT.tendsto 0).mono_left nhdsWithin_le_nhds)
 
+theorem tendsto_nhdsLT_zero_of_eq_ite {p : ℕ} {C : ℝ} (hp : 1 ≤ p) {f gp gm : ℝ → ℝ}
+    (hgm : gm ∈ taylorClass p C (Iic 0)) (hf : ∀ x, f x = if 0 ≤ x then gp x else gm x) :
+    Tendsto f (𝓝[<] 0) (𝓝 (gm 0)) := by
+  refine ((tendsto_of_mem_taylorClass hp hgm).mono_left
+    (nhdsWithin_mono _ Iio_subset_Iic_self)).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with x hx
+  rw [hf x, ite_eq_right (not_le.mpr hx)]
+
 /-- **The jump of a function in the regression-discontinuity class.** Let $p \ge 1$ be an
 integer, $C$ a real number, $g_+ : \mathbb R \to \mathbb R$ any function and
 $g_- \in \mathcal F_{T,p}(C; (-\infty, 0])$, the set of functions $g : \mathbb R \to \mathbb R$
 that are $p - 1$ times differentiable at $0$ within $(-\infty, 0]$ and satisfy
 $|g(x) - \sum_{j=0}^{p-1} g^{(j)}(0)\, x^j / j!| \le C|x|^p$ for all $x \le 0$, where $g^{(j)}$ is
 the $j$-th derivative of $g$ within $(-\infty, 0]$ (one-sided at $0$, and read as $0$ where it
-does not exist). Let $f(x) = g_+(x)$ for $x \ge 0$ and $f(x) = g_-(x)$ for $x < 0$. Then
-$f(x) \to g_-(0)$ as $x \uparrow 0$, and the jump of $f$ at $0$,
-$Lf = f(0) - \lim_{x \uparrow 0} f(x)$, equals $g_+(0) - g_-(0)$, whatever the choice of $g_+$ and
-$g_-$.
+does not exist). Let $f(x) = g_+(x)$ for $x \ge 0$ and $f(x) = g_-(x)$ for $x < 0$. Then the jump
+of $f$ at $0$, $Lf = f(0) - \lim_{x \uparrow 0} f(x)$ (the limit read as $f(0)$ when $f$ has no
+limit from the left at $0$), equals $g_+(0) - g_-(0)$, whatever the choice of $g_+$ and $g_-$.
 
 Source: derived here. -/
 theorem rdJump_eq_sub {p : ℕ} {C : ℝ} (hp : 1 ≤ p) {f gp gm : ℝ → ℝ}
     (hgm : gm ∈ taylorClass p C (Iic 0)) (hf : ∀ x, f x = if 0 ≤ x then gp x else gm x) :
-    Tendsto f (𝓝[<] 0) (𝓝 (gm 0)) ∧ rdJump f = gp 0 - gm 0 := by
-  have h1 : Tendsto gm (𝓝[<] 0) (𝓝 (gm 0)) :=
-    (tendsto_of_mem_taylorClass hp hgm).mono_left (nhdsWithin_mono _ Iio_subset_Iic_self)
-  have h2 : Tendsto f (𝓝[<] 0) (𝓝 (gm 0)) := by
-    refine h1.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with x hx
-    rw [hf x, ite_eq_right (not_le.mpr hx)]
-  refine ⟨h2, ?_⟩
-  rw [rdJump, leftLim_eq_of_tendsto h2, hf 0, ite_eq_left le_rfl]
+    rdJump f = gp 0 - gm 0 := by
+  rw [rdJump, leftLim_eq_of_tendsto (tendsto_nhdsLT_zero_of_eq_ite hp hgm hf), hf 0,
+    ite_eq_left le_rfl]
 
 section Polynomial
 
