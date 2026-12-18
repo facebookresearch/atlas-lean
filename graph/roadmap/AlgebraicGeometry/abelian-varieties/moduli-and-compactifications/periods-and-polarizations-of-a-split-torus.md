@@ -18,3 +18,4 @@ None.
 ## Sources
 
 - D. Mumford, "An analytic construction of degenerating abelian varieties over complete rings", *Compositio Math.* 24 (1972), 239–272, <http://www.numdam.org/item?id=CM_1972__24_3_239_0>: the introduction, Section 1, Definitions 1.1 and 1.2.
+- The Stacks project, <https://stacks.math.columbia.edu>, version of 14 July 2026 (commit [`4ac4815`](https://github.com/stacks/stacks-project/commit/4ac4815d5a00dc2eacab7824cf4e4baafe2773ac)): More on Algebra, Tag 07QT, for the definition of an excellent ring; copy read: `more-algebra.tex` at that commit, SHA-256 0106554339e8966fe04411b2ae9f9cd856b165849feef0c7bc37634819064708.
