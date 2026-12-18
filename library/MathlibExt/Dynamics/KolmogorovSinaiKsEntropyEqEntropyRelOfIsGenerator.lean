@@ -17,7 +17,6 @@ public import Mathlib.NumberTheory.Real.Irrational
 public import MathlibExt.Dynamics.KolmogorovSinaiKsEntropyAddCircleRotationEqZero
 
 import Mathlib.MeasureTheory.Measure.MeasuredSets
-import all MathlibExt.Dynamics.KolmogorovSinaiKsEntropyAddCircleRotationEqZero
 
 /-!
 # Sinai's generator theorem

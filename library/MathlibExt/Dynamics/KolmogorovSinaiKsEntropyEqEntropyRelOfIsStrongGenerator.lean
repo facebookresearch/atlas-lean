@@ -20,7 +20,6 @@ import Mathlib.MeasureTheory.Measure.MeasuredSets
 import Mathlib.MeasureTheory.Measure.Trim
 import Mathlib.Topology.Algebra.Order.LiminfLimsup
 import Mathlib.Topology.Instances.ENNReal.Lemmas
-import all MathlibExt.Dynamics.KolmogorovSinaiKsEntropyAddCircleRotationEqZero
 
 /-!
 # Sinai’s generator theorem for noninvertible transformations
