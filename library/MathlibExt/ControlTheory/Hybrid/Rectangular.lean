@@ -67,6 +67,10 @@ finite set $E$ of named edges and real variables $x_1, \dots, x_n$ consists of:
   infinite endpoints: the pre-jump values $\mathrm{Guard}(e)_i$ that enable $e$ and the
   post-jump values $\mathrm{Target}(e)_i$.
 
+Unlike the cited source, which allows open, half-open and closed rate intervals alike
+(not read; unverified), this definition requires closed rate intervals; it also omits the
+source's observation labels (not read; unverified).
+
 Distinct edges may have the same source and target. The products over the variables of these
 intervals are the rectangles of its hybrid automaton
 (`ControlTheory.Hybrid.RectangularAutomaton.toClosedInvariantAutomaton`): the initial regions
