@@ -15,6 +15,7 @@ In particular, if a monomial $m$ belongs to $I+(m_1,\ldots,m_s)$ for monomials $
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md)
+- [Monomial ideals in a polynomial ring](../monomial-ideals/monomial-ideal.md)
 
 ## Proof depends on
 
