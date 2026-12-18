@@ -18,16 +18,21 @@ $$
 
 ## Depends on
 
+
 - [Multidimensional Brownian motion](../../../../stochastic-calculus/construction-and-sample-paths-of-brownian-motion/multidimensional-brownian-motion.md)
+- [Reflection coupling of Langevin diffusions](langevin-diffusion-reflection-coupling.md)
 
 ## Proof depends on
 
+
 - [Multidimensional Itô formula and covariation](../../../../stochastic-calculus/it-s-formula/multidimensional-ito-formula-and-covariation.md), for the equation of $r_t$.
+- [Radial distance of reflection-coupled Langevin diffusions](langevin-reflection-radial-distance.md)
 
 ## Expansion
 
-- Add pages, each with its source, for the Itô–Tanaka formula and the occupation-times formula for continuous real semimartingales, which extend Itô's formula from $C^2$ functions to $C^1$ functions with locally absolutely continuous derivative; the derivation below uses both. Here the distance $r_t$ has quadratic variation $\langle r\rangle_t=8t$ before $\tau$. Add also a page for the existence of a solution of the coupled system, the reflection coupling (Eberle (2)–(3)).
-- A good expansion also proves the case used here from those two formulas. Fix $k$ with $r_0\in(1/k,k)$ and stop at $T_k$; the stopped distance is a continuous semimartingale with values in $[1/k,k]$ and $\langle r\rangle_t=8(t\wedge T_k)$. Let $g\in C^1(\mathbb R)$ equal $f$ on $[1/k,k]$ and have constant derivative on $(-\infty,1/k]$ and on $[k,\infty)$. Then $g'$ is absolutely continuous and of bounded variation, with $g''=f''\mathbf 1_{[1/k,k]}\in L^1$, so $g''(dx)=g''(x)\,dx$, and $g'_-=f'$ on $[1/k,k]$. The Itô–Tanaka formula gives, for $t\le T_k$, $f(r_t)=f(r_0)+\int_0^t f'(r_s)\,dr_s+\frac12\int_{\mathbb R}L^x_t\,g''(x)\,dx$. The map $x\mapsto L^x_t$ is càdlàg and vanishes outside the range of $r$ on $[0,t]$, hence is bounded, so $\int L^x_t\,|g''(x)|\,dx<\infty$. The occupation-time formula for $\min((g'')^{\pm},n)$ and monotone convergence as $n\to\infty$ give $\int_{\mathbb R}L^x_t\,g''(x)\,dx=\int_0^t g''(r_s)\,d\langle r\rangle_s=8\int_0^t f''(r_s)\,ds$. Letting $k\to\infty$, since $T_k\uparrow\tau$, gives the formula above, with $dr_s=2\sqrt2\,dW_s-\langle e_s,\nabla U(X_s)-\nabla U(Y_s)\rangle\,ds$.
+- Establish existence of a solution of the reflection-coupled Langevin system through the first meeting and with coalescence thereafter. The definition specifies the system but does not establish solvability.
+- Supply sourced pages for the Itô–Tanaka formula and the occupation-times formula for continuous real semimartingales, with consistent right-local-time normalization. The proof uses a version of local time that is càdlàg in the level and zero outside the path range up to the time in question.
+- Justify the localized $C^1$ formula from those two results. For integers $k$ with $r_0\in(1/k,k)$, set $T_k=\inf\{t\ge 0:r_t\notin(1/k,k)\}$. The radial equation gives quadratic variation $8(t\wedge T_k)$ for the stopped distance, which takes values in $[1/k,k]$. Extend $f$ from this interval by affine functions matching its endpoint values and slopes. The resulting $g$ is $C^1$, and $g'$ is absolutely continuous and of bounded variation, with distributional derivative $Dg'=h\,dx$, where $h$ is a Borel representative of $f''$ on $[1/k,k]$ and zero off it. On the stopped range the left derivative of $g$ equals $f'$. Itô–Tanaka thus gives the correction $\tfrac12\int_{\mathbb R} L_t^a h(a)\,da$, where $L_t^a$ is the local time of the stopped distance. Its càdlàg dependence on $a$ and compact support make it bounded, so the correction is absolutely integrable. Apply occupation times to the bounded truncations of the positive and negative parts of $h$ separately and use monotone convergence: the integral without the factor $1/2$ is $8\int_0^{t\wedge T_k} f''(r_s)\,ds$. Finally use $T_k\uparrow\tau$ and substitute $dr_s=2\sqrt{2}\,dW_s-\langle e_s,\nabla U(X_s)-\nabla U(Y_s)\rangle\,ds$ before the meeting to obtain the target identity.
 
 ## Sources
 

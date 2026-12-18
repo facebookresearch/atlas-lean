@@ -17,3 +17,4 @@ Wasserstein contraction of Markov kernels, Ollivier–Ricci coarse curvature and
 - [Radial distance of reflection-coupled Langevin diffusions](langevin-reflection-radial-distance.md)
 - [Wasserstein contraction for reflected Langevin diffusions](langevin-diffusion-reflection-contraction.md)
 - [Wasserstein contraction for reflection-coupled Langevin Euler steps](langevin-euler-reflection-contraction.md)
+- [Reflection coupling of Langevin diffusions](langevin-diffusion-reflection-coupling.md)
