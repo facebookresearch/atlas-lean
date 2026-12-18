@@ -33,13 +33,14 @@ everything, and to each other, is `K`-colorable, which carries hardness from `K 
 larger fixed `K`.) The ISGCI database lists recognition of the classes "4-colorable" (gc_1071),
 "5-colorable" (gc_1182) and "6-colorable" (gc_1342) as NP-complete, citing Garey and Johnson.
 
-`K` is fixed, not part of the input: the decision problem is `fixedKColorabilityDec k`, and the
-two theorems hold for every `k ≥ 4`. The instance, the graph and the
-question are those of `GraphColoringDefs` ([GT4]), reused unchanged: vertex count, edge list on
-`Fin n` and number of colors, with `GraphColoring.WellFormed` (a simple edge list),
-`GraphColoring.Graph` and `GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable i.2.2`,
-Mathlib's `SimpleGraph.Colorable`). The restriction adds to well-formedness that the number of
-colors in the instance is the fixed `k`, as in `TriangleFreeKColorabilityWanted`.
+`K` is fixed, not part of the input: the decision problem is `fixedKColorabilityDec k`, and
+`fixedKColorability_mem_NP` and `col3Dec_polyManyOneRed_fixedKColorability` are stated for every
+`k ≥ 4`. The instance, the graph and the question are those of `GraphColoringDefs` ([GT4]),
+reused unchanged: vertex count, edge list on `Fin n` and number of colors, with
+`GraphColoring.WellFormed` (a simple edge list), `GraphColoring.Graph` and
+`GraphColoring.GraphColoringFeasible` (`(Graph i).Colorable i.2.2`, Mathlib's
+`SimpleGraph.Colorable`). The restriction adds to well-formedness that the number of colors in the
+instance is the fixed `k`, as in `TriangleFreeKColorabilityWanted`.
 
 Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
