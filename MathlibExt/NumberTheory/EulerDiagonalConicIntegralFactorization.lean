@@ -18,14 +18,15 @@ namespace MetaMathlibExt
 open MvPolynomial
 
 /-- **A known integral point gives a difference-of-squares factorization on a diagonal conic.**
-Suppose $x^2+ay^2=bz^2$ with $bz\ne0$. For any further integral solution $(u,v,w)$,
-$(bzw-xu-ayv)(bzw+xu+ayv)=a(yu-xv)^2$. Before imposing the conic equation on the second
-point, the difference of the two sides is $bz^2(bW^2-U^2-aV^2)$.
+Let $a,b,x,y,z$ be integers with $x^2+ay^2=bz^2$. For any further integral solution $(u,v,w)$,
+$(bzw-xu-ayv)(bzw+xu+ayv)=a(yu-xv)^2$. Moreover, as an identity of integer polynomials in
+indeterminates $U,V,W$, with $L=xU+ayV$, the difference $(bzW-L)(bzW+L)-a(yU-xV)^2$
+equals $bz^2(bW^2-U^2-aV^2)$.
 
 Source: F. Lemmermeyer, [*Elementary Number Theory*](http://www.fen.bilkent.edu.tr/~franz/nth06/nth.pdf),
-§1.6, Theorem 1.21, p. 14, gives the factored equation. The polynomial residual identity
-is derived here. -/
-public theorem euler_diagonal_conic_integral_factorization (a b x y z : ℤ) (_hz : b * z ≠ 0)
+§1.6, the computation preceding Theorem 1.21, p. 14 (Euler's trick); the polynomial identity is
+that computation before the second point's equation is imposed. -/
+public theorem euler_diagonal_conic_integral_factorization (a b x y z : ℤ)
     (h : x ^ 2 + a * y ^ 2 = b * z ^ 2) :
     let U : MvPolynomial (Fin 3) ℤ := X 0
     let V : MvPolynomial (Fin 3) ℤ := X 1
