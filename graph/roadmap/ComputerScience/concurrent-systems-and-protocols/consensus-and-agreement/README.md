@@ -51,3 +51,5 @@
 - [The suspect-forwarding protocol](forwarding.md)
 - [Runs of suspect forwarding](is-run.md)
 - [The failure detector emulated by suspect forwarding](emulated.md)
+- [Inclusions of failure detector classes](inclusions-of-failure-detector-classes/README.md)
+- [Set inclusions among the Chandra–Toueg failure detector classes](detectors-subset-iff.md)

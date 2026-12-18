@@ -20,7 +20,7 @@ In each case the multiplied equation has a potential near each point of $D$. If 
 
 - [Differential equation for a planar integrating factor](equation-for-a-planar-integrating-factor.md): setting one partial derivative of $u$ to zero gives a scalar linear equation.
 - [Integrating factor for a linear equation](../../../../../Biology/epidemiology/sir-seir-and-sis-models/global-behaviour-of-the-sir-model/eq-mul-exp-integral-of-has-deriv-at.md): the single-coordinate factor solves $u'=Pu$ or $u'=Qu$.
-- [Local exactness of closed `1`-forms](../../../../real-functions/multivariable-calculus/poincar-lemma-for-differential-forms/exists-mem-nhds-forall-has-fderiv-at-of.md): equality of the crossed partials supplies a local potential.
+- [Local exactness of closed `1`-forms](../../../../real-functions/multivariable-calculus/integration-in-several-variables/poincar-lemma-for-differential-forms/exists-mem-nhds-forall-has-fderiv-at-of.md): equality of the crossed partials supplies a local potential.
 
 ## Expansion
 
@@ -28,4 +28,4 @@ Attach the passage from equal crossed partials to a potential on the whole simpl
 
 ## Sources
 
-- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.11, §1.8.2, pp. 68–69, the tests immediately before Example 1.8.6; §1.8.1, Theorem 1.8.1, p. 65, and the paragraph after Example 1.8.4, p. 67 (local and regional potential criteria).
+- Jiří Lebl, [*Notes on Diffy Qs: Differential Equations for Engineers*](https://www.jirka.org/diffyqs/diffyqs.pdf), ed. 6, version 6.12 (December 11, 2026), §1.8.2, pp. 68–69, the tests immediately before Example 1.8.6; §1.8.1, Theorem 1.8.1, p. 65, and the paragraph after Example 1.8.4, p. 67 (local and regional potential criteria; Lebl’s “no holes”, made precise here as simple connectivity).

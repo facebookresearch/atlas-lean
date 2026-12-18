@@ -141,6 +141,47 @@ LIBRARIES = {
                 "Transport": "Economics", "Urban": "Economics"},
     "WantedExt": {"Complexity": "TheoryOfComputation", "Computation": "TheoryOfComputation", "ModelTheory": "Logic"},
 }
+# The libraries' sources live under library/, each in the folder lakefile.toml gives as its srcDir: the libraries
+# above in library/<library>/, their test libraries in library/tests/<library>/. Module names are the same as before
+# that layout, so a module's file is its library's folder followed by the rest of its name, and a path of the earlier
+# layout, <library>/..., names the same module.
+SOURCE_FOLDER = "library"
+
+
+def source_folder(library: str) -> str:
+    """The folder of *library*'s modules, relative to the repository root (lakefile.toml's srcDir, as
+    scripts/check_lake_surface.py requires it)."""
+    return f"{SOURCE_FOLDER}/tests/{library}" if library.endswith("Test") else f"{SOURCE_FOLDER}/{library}"
+
+
+def module_file(module: str | tuple[str, ...]) -> Path:
+    """The file of *module*, given as a path without `.lean` (as scripts/taxonomy.json keys it) or as its name's
+    components, relative to the repository root."""
+    parts = tuple(module.split("/")) if isinstance(module, str) else tuple(module)
+    return Path(source_folder(parts[0]), *parts[1:]).with_suffix(".lean")
+
+
+def library_folder(library: str) -> Path:
+    """The folder of *library*'s modules in the tree at ROOT: source_folder's, or, in a tree from before that layout
+    (an older commit, which a graph batch or a scoped sync reads as ROOT), the library's own name at the top."""
+    folder = ROOT / source_folder(library)
+    return ROOT / library if not folder.is_dir() and (ROOT / library).is_dir() else folder
+
+
+def module_source(module: str | tuple[str, ...]) -> Path:
+    """The file of *module* (as module_file takes it) in the tree at ROOT, in its library's folder there
+    (library_folder)."""
+    parts = tuple(module.split("/")) if isinstance(module, str) else tuple(module)
+    return library_folder(parts[0]).joinpath(*parts[1:]).with_suffix(".lean")
+
+
+def module_parts(path: str | Path) -> tuple[str, ...]:
+    """The components of the module the Lean file *path*, relative to the repository root, holds: the path without
+    `.lean` and without its library's folder above the library (see source_folder)."""
+    parts = Path(path).with_suffix("").parts
+    if parts[:2] == (SOURCE_FOLDER, "tests") and len(parts) > 2:
+        return parts[2:]
+    return parts[1:] if parts[:1] == (SOURCE_FOLDER,) and len(parts) > 1 else parts
 # Declarations inside a `mutual` block are indented; `declaration_lines` takes indented matches only there, or
 # where the Lean index puts a declaration.
 V2_DECLARATION = re.compile(
@@ -190,13 +231,11 @@ class Target:
     depends: list[Target] = field(default_factory=list)
     proof_depends: list[Target] = field(default_factory=list)
     # The statement as the page shows it, when that leaves out a label the docstring opens with (see load_library);
-    # None when it is the description. The description stays the whole statement: the docstring digest reads it.
+    # None when it is the description. The description stays the whole statement, so that an edit of the label alone
+    # is a docstring edit too (sync_wiki.docstring_digest).
     shown: str | None = None
     # The docstring's `Source claims:` paragraphs, each as the page's Remarks section shows it (see docstring_parts).
     remarks: list[str] = field(default_factory=list)
-    # The sources as earlier runs joined each `Sources:` paragraph into one, when that differs from *citations*: the
-    # docstring digest reads them, so that splitting a bulleted list changes no baseline. None when they are the same.
-    digest_citations: list[str] | None = None
 
 
 @dataclass
@@ -1122,8 +1161,6 @@ class DocstringParts(NamedTuple):
     statement: str
     citations: list[str]
     remarks: list[str]
-    # The citations as one per `Sources:` paragraph, joined as earlier runs had them (Target.digest_citations).
-    joined_citations: list[str]
 
 
 def source_items(text: str) -> list[str]:
@@ -1144,7 +1181,7 @@ def source_items(text: str) -> list[str]:
 def docstring_parts(doc: str) -> DocstringParts:
     """Separate the mathematical statement from its citations, from the paragraphs that say what its source claims
     beyond it (`Source claims:`) and from Lean-side notes."""
-    statement, citations, joined, remarks = [], [], [], []
+    statement, citations, remarks = [], [], []
     for paragraph in re.split(r"\n\s*\n", doc):
         if re.match(r"(?i)proves `?wanted`? entr", paragraph.strip()):
             continue
@@ -1155,14 +1192,11 @@ def docstring_parts(doc: str) -> DocstringParts:
         cite = re.search(r"(?m)^Sources?:\s*", paragraph)
         if cite:
             statement.append(paragraph[: cite.start()].strip())
-            citation = " ".join(paragraph[cite.end() :].split())
-            if names_a_work(citation):
-                joined.append(citation)
             citations += [item for item in source_items(paragraph[cite.end() :]) if names_a_work(item)]
         else:
             statement.append(paragraph.strip())
     text = "\n\n".join(part for part in statement if part)
-    return DocstringParts(text, citations, remarks, joined) if text else DocstringParts(doc, [], [], [])
+    return DocstringParts(text, citations, remarks) if text else DocstringParts(doc, [], [])
 
 
 def remark_text(claim: str) -> str:
@@ -1389,7 +1423,7 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
     located = {
         (declaration.path, declaration.line): declaration
         for declaration in index.declarations.values()
-        if declaration.path.parts[:1] == (library,)
+        if module_parts(declaration.path)[:1] == (library,)
     }
     indexed_lines: dict[Path, set[int]] = defaultdict(set)
     declared_in: dict[Path, set[str]] = defaultdict(set)  # each module's declarations, by last name component
@@ -1400,13 +1434,13 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
     summary = {"public": 0, "documented": 0, "instances": 0, "subjects": set(), "unsubjected": [], "unindexed": []}
     named_by_docstring: set[int] = set()
     used_titles: dict[Path, set[str]] = defaultdict(set)
-    for path in sorted((ROOT / library).rglob("*.lean")):
+    for path in sorted(library_folder(library).rglob("*.lean")):
         relative = under(path, ROOT)
         text = path.read_text()
         lines = text.splitlines()
         # Blanking comments and literals writes no word, so a source without the word has none to find.
         has_sorry = "sorry" in text and re.search(r"\bsorry\b", without_comments(text)) is not None
-        module = relative.with_suffix("").parts
+        module = module_parts(relative)
         module_title = module_heading(text)
         placed = placement(module, taxonomy["placements"])
         # The titles the module's own folder can have: its placement's, or its name's.
@@ -1467,7 +1501,7 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
             if bold and " ".join(bold.group("title").split()).rstrip(".") == humanize(short) != name_title(short, lean):
                 # A bold title that only spells out a verdict name ("**Conjecture holds.**") is no title of its own.
                 # The page leaves it out when it is a label of its own, and keeps a sentence that goes on from it
-                # whole; the description keeps the whole statement either way, so its digest does not change.
+                # whole; the description keeps the whole statement either way (Target.shown).
                 rest = label_rest(statement_text, bold)
                 shown_text, bold = statement_text if rest is None else rest, None
             if bold:
@@ -1503,7 +1537,6 @@ def load_library(library: str, index, taxonomy: dict, titles: dict | None = None
                     names=[lean],
                     citations=citations,
                     remarks=[remark_text(claim) for claim in parts.remarks],
-                    digest_citations=None if parts.joined_citations == citations else parts.joined_citations,
                     module=module,
                     module_title=module_title,
                     sections=labels[number],
@@ -1637,7 +1670,7 @@ def directory_pages(targets: list[Target], depth: int) -> list:
         children: list = []
         for name in sorted(node["dirs"]):
             # As in Mathlib, Foo.lean beside Foo/ introduces the directory: its heading titles the page and its articles lead it.
-            umbrella = (ROOT / Path(*at, name)).with_suffix(".lean")
+            umbrella = module_source((*at, name))
             title = page_title(module_heading(umbrella.read_text())) if umbrella.is_file() else None
             own = node["modules"].pop(name, [])
             children.append(chunk(title or topic_title(name), slugify(humanize(name)), own + build(node["dirs"][name], (*at, name)), ranges=False))
@@ -1789,8 +1822,10 @@ def link_v2(targets: list[Target], dependencies: dict) -> None:
 def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None = None) -> None:
     """Paths for a page's children. Siblings that share a slug are numbered, but a
     declaration that stays in its folder keeps its file name (``kept``, by Lean
-    name), so reordering siblings never hands its URL to another, and a folder a
-    placement names keeps its name (Container.named)."""
+    name), so reordering siblings never hands its URL to another, a folder a
+    placement names keeps its name (Container.named), and a folder whose
+    declarations all have their pages in one folder of *directory* keeps that
+    folder's name when its title, and so its slug, changes."""
     node.path = directory / "README.md"
     taken: set[str] = set(RESERVED_SLUGS)
     staying: set[int] = set()
@@ -1804,6 +1839,29 @@ def assign_paths(node: Container, directory: Path, kept: dict[str, Path] | None 
     for child in node.children:
         if isinstance(child, Container) and child.named and child.slug not in taken:
             taken.add(child.slug)
+            staying.add(id(child))
+    # A folder keeps the name it has, as a declaration keeps its file name, when its heading or title gives it
+    # another slug: when every declaration below it that has a page now has it under one folder right in
+    # *directory*. Not when a sibling's own slug is that name (that sibling keeps it), when another sibling's pages
+    # are all there too (neither can tell it was that folder), nor for a pagination part, whose number follows the
+    # layout.
+    slugs = Counter(child.slug for child in node.children)
+    homes: dict[int, str] = {}
+    for child in node.children:
+        if not isinstance(child, Container) or id(child) in staying or re.fullmatch(r"part-\d+", child.slug):
+            continue
+        found = {under(before, directory).parts[0] for target in walk(child) if isinstance(target, Target)
+                 and (before := (kept or {}).get(page_key(target))) is not None and is_under(before, directory)
+                 and len(under(before, directory).parts) > 1}
+        if len(found) == 1:
+            homes[id(child)] = next(iter(found))
+    claimed = Counter(homes.values())
+    for child in node.children:
+        home = homes.get(id(child))
+        if (home is not None and home != child.slug and claimed[home] == 1 and home not in taken and not slugs[home]
+                and not re.fullmatch(r"part-\d+", home)):
+            child.slug = home
+            taken.add(home)
             staying.add(id(child))
     for child in node.children:
         if id(child) not in staying:
@@ -2003,7 +2061,7 @@ def render_coverage(rows: list[tuple[str, str, str]], library_navigation: str = 
 
 
 def render_roadmap_root(taxonomy: dict, subjects: list[str], previous: str | None) -> str:
-    lines = ["# The Graph of all Maths"]
+    lines = ["# The Graph of Mathematics"]
     for region, members in regions(taxonomy, subjects).items():
         lines += ["", f"## {region}", ""]
         lines += [f"- [{taxonomy['subjects'][subject]['title']}]({subject}/README.md)" for subject in members]
@@ -2099,10 +2157,8 @@ def generate(titles: dict | None = None, dependency_file: Path | None = None, re
     dependency edges from ``dependency_file`` (default sources/v2/lean-dependencies.json) when it exists.
     Every article's Target is added to ``rendered`` when given, and each documented declaration the Lean index
     lacks, as `path:line name`, to ``unindexed``; ``index`` is the project's, when already built."""
-    # The archived v1 release is not part of the wiki, and it declares many v2
-    # names again. Autoform selects neither declaration of a name declared twice,
-    # so indexing it would leave those articles unlinked. autoform/'s Lean files are AutoformBot's test fixtures.
-    index = index or index_project(ROOT, exclude_roots=("v1", "autoform"))
+    # autoform/'s Lean files are AutoformBot's test fixtures, not part of the wiki.
+    index = index or index_project(ROOT, exclude_roots=("autoform",))
     files: dict[Path, str] = {}
     # A page keeps the article id it had at its path, which is all the renderers take from the page before.
     ids_at = {path: entry["article_id"] for path, entry in committed_pages().items() if "article_id" in entry}
