@@ -16,7 +16,7 @@ defines a smooth function on $\mathbb R^2$. It satisfies $\partial_t u=\partial_
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Power series of the exponential function](../../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
 - [Real power of a real number](../../../special-functions/elementary-transcendental-functions/real-powers/rpow.md)
-- [Convergence of a series in order](../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Convergence of a series in order](../../../sequences-and-series/convergence/numerical-series/riemann-rearrangement-theorem/ordered-has-sum.md)
 
 ## Proof depends on
 

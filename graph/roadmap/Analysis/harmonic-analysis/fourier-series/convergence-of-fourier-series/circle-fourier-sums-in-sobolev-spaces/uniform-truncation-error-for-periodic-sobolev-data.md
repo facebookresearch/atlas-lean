@@ -9,7 +9,7 @@ $$\|S_N-f\|_\infty\le C_s N^{1/2-s}E_s(f)\qquad (N\ge1).$$
 - [The space $L^p$ of a measure](../../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 - [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
 - [Symmetric Fourier partial sums](../fourier-partial-sum.md)
-- [Extended supremum norm on a set](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Extended supremum norm on a set](../../../../sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/sup-norm-on.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on

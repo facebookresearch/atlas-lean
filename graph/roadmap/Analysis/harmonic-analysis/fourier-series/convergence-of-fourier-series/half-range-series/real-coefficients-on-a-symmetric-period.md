@@ -13,7 +13,7 @@ The constant term is $a_0/2$, the mean over a full period. Writing the series in
 ## Depends on
 
 - [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): the coefficient integrals use ordinary length measure.
-- [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): the finite sums are truncated at a common frequency index $n=N$.
+- [Convergence of a series in order](../../../../sequences-and-series/convergence/numerical-series/riemann-rearrangement-theorem/ordered-has-sum.md): the finite sums are truncated at a common frequency index $n=N$.
 
 ## Related topics
 

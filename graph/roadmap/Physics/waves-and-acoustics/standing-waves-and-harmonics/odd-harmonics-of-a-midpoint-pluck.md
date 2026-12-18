@@ -11,7 +11,7 @@ $$ u(x,t)=\sum_{j=1}^{\infty}\frac{4(-1)^{j+1}}{5(2j-1)^2\pi^2}\sin\!\left(\frac
 ## Depends on
 
 - [Fixed-end string problem with prescribed displacement and velocity](fixed-end-string-problem.md)
-- [Convergence of a series in order](../../../Analysis/sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Convergence of a series in order](../../../Analysis/sequences-and-series/convergence/numerical-series/riemann-rearrangement-theorem/ordered-has-sum.md)
 
 ## Proof depends on
 

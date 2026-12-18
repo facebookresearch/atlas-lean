@@ -31,7 +31,7 @@ None.
 ## Proof depends on
 
 - [The Taylor series of a holomorphic map converges to it](../../../../../Analysis/complex-analysis/several-complex-variables/holomorphic-functions-of-several-variables-are-a/has-fpower-series-on-ball-of-differentia.md): local Taylor expansion of a holomorphic function
-- [Normal convergence implies pointwise absolute convergence](../../../../../Analysis/sequences-and-series/convergence/normal-convergence-of-series-of-functions/summable-norm.md): absolute convergence on a smaller neighborhood
+- [Normal convergence implies pointwise absolute convergence](../../../../../Analysis/sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/summable-norm.md): absolute convergence on a smaller neighborhood
 
 ## Sources
 

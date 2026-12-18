@@ -14,7 +14,7 @@ No multiplicity factor is needed for the image because the map is one-to-one. Fi
 - [Taylor coefficients at the origin](../robertson-s-conjecture-on-odd-univalent-function/hayman-odd-sqrt-coeff.md)
 - [Planar area](../../../../Geometry/discrete-geometry/packings-and-coverings/universal-planar-covers/lebesgue-s-universal-covering-problem/planar-area.md)
 - [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): the complex norm is the modulus.
-- [Convergence of a series in order](../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): the partial sums must have a finite real limit.
+- [Convergence of a series in order](../../../sequences-and-series/convergence/numerical-series/riemann-rearrangement-theorem/ordered-has-sum.md): the partial sums must have a finite real limit.
 
 ## Proof depends on
 

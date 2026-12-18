@@ -16,7 +16,7 @@ For each positive integer $k$ there exists an integer $N$ such that, for every $
 
 - [Zeros of the complex cosine](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/zeros-of-the-complex-cosine.md): the open disc contains the simple zeros indexed by $-k,\dots,k-1$ and its boundary contains none.
 - [Hurwitz’s theorem on zeros in a disc](../normal-families/hurwitz-zero-count.md): compares the cosine Taylor polynomials with cosine on the disc of radius $\pi k$.
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): absolute bounds on every closed disc give uniform convergence on compact sets.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): absolute bounds on every closed disc give uniform convergence on compact sets.
 
 ## Sources
 

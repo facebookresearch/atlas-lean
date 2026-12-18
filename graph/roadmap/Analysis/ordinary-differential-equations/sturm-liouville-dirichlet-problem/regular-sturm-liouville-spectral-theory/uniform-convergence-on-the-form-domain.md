@@ -13,7 +13,7 @@ $$
 - [Quadratic form and form domain of a regular Sturm–Liouville operator](quadratic-form-and-form-domain.md)
 - [Spectral theorem for regular Sturm–Liouville problems](eigenfunction-basis.md)
 - [Rayleigh–Ritz minimum for a regular Sturm–Liouville problem](lowest-eigenvalue-minimum.md)
-- [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Extended supremum norm on a set](../../../sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/sup-norm-on.md)
 - [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md) — uniform convergence
 
 ## Proof depends on

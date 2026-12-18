@@ -14,7 +14,7 @@ Then $\partial_t u(t,x)=\tfrac12\Delta_x u(t,x)+F(t,x)$ for $t>0$ and $x\in\math
 - [Heat convolution](../heat-convolution.md)
 - [Bochner integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Extended supremum norm on a set](../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/sup-norm-on.md)
+- [Extended supremum norm on a set](../../../sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/sup-norm-on.md)
 - [The class $C^{2,1}(\overline{\Omega}\times(0,\infty))$](../../../../Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models/phenotype-structured-models-of-tumour-evolution/part-02/is-c21.md)
 - [Partial derivative](../../../function-spaces/sobolev-embedding-theorem/partial-deriv.md)
 - [Classical time derivative](../../../function-spaces/sobolev-classes-on-space-time-cylinders/time-deriv.md)

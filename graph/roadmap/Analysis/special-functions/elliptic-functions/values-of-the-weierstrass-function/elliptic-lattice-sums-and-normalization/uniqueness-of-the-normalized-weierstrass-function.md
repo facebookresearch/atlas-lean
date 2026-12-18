@@ -25,7 +25,7 @@ The full period lattice is the set of all $w$ for which translation by $w$ leave
 ## Proof depends on
 
 - [The order of a periodic function is periodic](../meromorphic-order-at-add.md): a period must carry the pole at zero to another lattice pole.
-- [Weierstrass M-test: normal convergence implies uniform convergence](../../../../sequences-and-series/convergence/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): on a sufficiently small closed disc about zero there is no other lattice point. The tail of the regularized series is bounded termwise by a constant times $|\lambda|^{-3}$, a summable majorant; the finitely many remaining regular terms are continuous.
+- [Weierstrass M-test: normal convergence implies uniform convergence](../../../../sequences-and-series/convergence/sequences-and-series-of-functions/normal-convergence-of-series-of-functions/tendsto-uniformly-on-tsum-nat.md): on a sufficiently small closed disc about zero there is no other lattice point. The tail of the regularized series is bounded termwise by a constant times $|\lambda|^{-3}$, a summable majorant; the finitely many remaining regular terms are continuous.
 - [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md): the regular part is continuous at zero, where each summand with $\lambda\ne0$ vanishes. Its limit there is zero, not merely finite.
 - [$\wp - c$ is elliptic](../is-elliptic-function-weierstrass-p-sub.md): put $c=0$ to use the periodicity of $\wp_\Lambda$ in translating its local behavior at zero.
 - [$\wp - c$ has a double pole at each lattice point](../meromorphic-order-at-weierstrass-p-sub-o.md): put $c=0$ to obtain the double poles of $\wp_\Lambda$ on the lattice.

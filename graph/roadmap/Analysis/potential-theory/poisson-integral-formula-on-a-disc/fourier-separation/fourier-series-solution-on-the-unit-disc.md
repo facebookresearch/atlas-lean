@@ -13,7 +13,7 @@ $$u(r,\theta)=\frac{a_0}{2}+\sum_{n=1}^{\infty}r^n\bigl(a_n\cos(n\theta)+b_n\sin
 - [Dirichlet boundary data in polar coordinates on the unit disc](boundary-data-in-polar-coordinates.md)
 - [Symmetric Fourier partial sums](../../../harmonic-analysis/fourier-series/convergence-of-fourier-series/fourier-partial-sum.md): each real sine–cosine pair combines the positive and negative frequencies of the same order.
 - [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
-- [Convergence of a series in order](../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): the real modes are summed in increasing $n$.
+- [Convergence of a series in order](../../../sequences-and-series/convergence/numerical-series/riemann-rearrangement-theorem/ordered-has-sum.md): the real modes are summed in increasing $n$.
 
 ## Proof depends on
 

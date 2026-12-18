@@ -19,7 +19,7 @@ The coefficients are $a_n=L^{-1}\int_{-L}^L f(t)\cos(n\pi t/L)\,dt$ for $n\ge0$ 
 - [Is Piecewise Continuous](../../../../../Biology/systems-biology/cell-and-tissue-dynamics/cellular-and-biochemical-dynamics/optimal-enzyme-allocation-in-metabolic-pathways/is-piecewise-continuous.md): use the finite-partition, one-sided-limit condition in one scalar component, after translating the period interval.
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the time variable is real.
 - [Symmetric Fourier partial sums](../../convergence-of-fourier-series/fourier-partial-sum.md): in the real series, each nonzero frequency and its negative form one sine–cosine pair, with the argument rescaled for period $2L$.
-- [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md): sum those pairs in increasing $n$.
+- [Convergence of a series in order](../../../../sequences-and-series/convergence/numerical-series/riemann-rearrangement-theorem/ordered-has-sum.md): sum those pairs in increasing $n$.
 
 ## Proof depends on
 

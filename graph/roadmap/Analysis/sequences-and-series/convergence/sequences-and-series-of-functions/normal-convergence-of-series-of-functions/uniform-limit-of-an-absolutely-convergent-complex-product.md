@@ -4,12 +4,12 @@ On an arbitrary set $X$, take functions $g_j:X\to\mathbb C$ for $j\ge1$. If the 
 
 ## Depends on
 
-- [Uniform convergence as convergence of the supremum errors](../../../not-yet-classified/uniform-norm-convergence/tendsto-uniformly-on-iff-tendsto-sup-nor.md)
+- [Uniform convergence as convergence of the supremum errors](../../../../not-yet-classified/uniform-norm-convergence/tendsto-uniformly-on-iff-tendsto-sup-nor.md)
 
 ## Proof depends on
 
-- [Expansion of a product of affine linear polynomials](../../../../Algebra/polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-eq-sum.md): estimates each complex product tail by the change in the positive partial products.
-- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md): the uniform Cauchy estimate gives a limit.
+- [Expansion of a product of affine linear polynomials](../../../../../Algebra/polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-eq-sum.md): estimates each complex product tail by the change in the positive partial products.
+- [Complete uniform space](../../../../../Topology/uniform-spaces/complete-space.md): the uniform Cauchy estimate gives a limit.
 
 ## Sources
 

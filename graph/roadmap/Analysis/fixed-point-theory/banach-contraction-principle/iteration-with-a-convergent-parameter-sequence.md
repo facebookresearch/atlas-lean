@@ -17,7 +17,7 @@ converges to the fixed point $x(\lambda)$ of the limiting map. No summability or
 ## Proof depends on
 
 - [Continuity from comparison at one fixed point](continuity-from-comparison-at-one-fixed-point.md)
-- [Partial sums of the discounted geometric sum converge](../../sequences-and-series/convergence/discounted-geometric-sums/tendsto-sum-range-discounted-geometric-s.md)
+- [Partial sums of the discounted geometric sum converge](../../sequences-and-series/convergence/numerical-series/discounted-geometric-sums/tendsto-sum-range-discounted-geometric-s.md)
 
 ## Expansion
 

@@ -13,7 +13,7 @@ All three sums are limits of the first $N$ terms as $N\to\infty$: for each posit
 ## Depends on
 
 - [Modulus of a complex number](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/modulus-in-cartesian-coordinates.md)
-- [Convergence of a series in order](../convergence/riemann-rearrangement-theorem/ordered-has-sum.md): the component series use their partial sums in the given order.
+- [Convergence of a series in order](../convergence/numerical-series/riemann-rearrangement-theorem/ordered-has-sum.md): the component series use their partial sums in the given order.
 
 ## Proof depends on
 

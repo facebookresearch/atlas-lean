@@ -11,15 +11,15 @@ The sums and products both involve $|g_n|$. Only the reverse implication assumes
 
 ## Depends on
 
-- [Uniform convergence as convergence of the supremum errors](../../../not-yet-classified/uniform-norm-convergence/tendsto-uniformly-on-iff-tendsto-sup-nor.md)
+- [Uniform convergence as convergence of the supremum errors](../../../../not-yet-classified/uniform-norm-convergence/tendsto-uniformly-on-iff-tendsto-sup-nor.md)
 - [Extended supremum norm on a set](sup-norm-on.md): uniform convergence to a finite-valued function is measured by the supremum norm of the difference; the limit itself need not have finite supremum norm except where boundedness is expressly assumed.
-- [Normed vector space](../../../banach-spaces/normed-spaces/normed-space.md): the norm on the complex numbers is their absolute value.
+- [Normed vector space](../../../../banach-spaces/normed-spaces/normed-space.md): the norm on the complex numbers is their absolute value.
 
 ## Proof depends on
 
-- [Expansion of a product of affine linear polynomials](../../../../Algebra/polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-eq-sum.md): the positive tail product bounds the sum of its first-degree terms.
-- [Exponential bound on products](../../../../Probability/nonparametric-survival/product-integrals-and-the-functional-delta-metho/abs-prod-one-add-le.md): apply the bound to the nonnegative entries $|g_j(x)|$ on the initial block and on the tail separately. If the sum limit is bounded above by $K$, then $Q_N\le e^K$ and $0\le Q_M-Q_N\le e^K(e^{S_M-S_N}-1)$. The last bound tends to zero uniformly as the two indices tend to infinity, by uniform convergence of $S_N$ and continuity of the exponential at zero.
-- [Complete uniform space](../../../../Topology/uniform-spaces/complete-space.md): uniform Cauchy control gives a pointwise limit by completeness of the real or complex numbers. Passing to that limit in the same tail estimate gives uniform convergence.
+- [Expansion of a product of affine linear polynomials](../../../../../Algebra/polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-eq-sum.md): the positive tail product bounds the sum of its first-degree terms.
+- [Exponential bound on products](../../../../../Probability/nonparametric-survival/product-integrals-and-the-functional-delta-metho/abs-prod-one-add-le.md): apply the bound to the nonnegative entries $|g_j(x)|$ on the initial block and on the tail separately. If the sum limit is bounded above by $K$, then $Q_N\le e^K$ and $0\le Q_M-Q_N\le e^K(e^{S_M-S_N}-1)$. The last bound tends to zero uniformly as the two indices tend to infinity, by uniform convergence of $S_N$ and continuity of the exponential at zero.
+- [Complete uniform space](../../../../../Topology/uniform-spaces/complete-space.md): uniform Cauchy control gives a pointwise limit by completeness of the real or complex numbers. Passing to that limit in the same tail estimate gives uniform convergence.
 
 ## Related topics
 

@@ -15,8 +15,8 @@ At a point of continuity both sums have limits, and their sum together with $c_0
 
 - [Integral of a derivative on an ordered interval](../../../real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md): integrate the derivative of the product of the profile and the exponential on each piece separately, taking the endpoint values from inside that piece.
 - [Parseval's identity on the circle](parseval-identity-on-the-circle.md): the piecewise ordinary derivative is square integrable. Its Fourier coefficients divided by the nonzero frequency are absolutely summable by Cauchy–Schwarz.
-- [Dirichlet's test for series](../../../sequences-and-series/convergence/exists-tendsto-sum-range-mul-of-bounded.md): away from the jump location the geometric partial sums are bounded, so division by the positive frequency index gives a convergent series for either choice of phase.
-- [The alternating harmonic series is not absolutely summable](../../../sequences-and-series/convergence/alternating-harmonic-series/not-summable-abs-alternating-harmonic.md): its absolute-value series is the ordinary harmonic series, whose divergence is the input at the jump itself.
+- [Dirichlet's test for series](../../../sequences-and-series/convergence/numerical-series/exists-tendsto-sum-range-mul-of-bounded.md): away from the jump location the geometric partial sums are bounded, so division by the positive frequency index gives a convergent series for either choice of phase.
+- [The alternating harmonic series is not absolutely summable](../../../sequences-and-series/convergence/numerical-series/alternating-harmonic-series/not-summable-abs-alternating-harmonic.md): its absolute-value series is the ordinary harmonic series, whose divergence is the input at the jump itself.
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](dirichlet-pointwise-convergence.md): piecewise continuous differentiability with finite traces gives bounded variation on a period, so the symmetric sums converge to the average of the traces.
 
 ## Sources
