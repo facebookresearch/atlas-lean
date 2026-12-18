@@ -18,8 +18,8 @@ import Mathlib.Tactic
 
 The algebraic part of the proof of Lemma 5.3 of J. Maynard, *Small gaps between primes*
 (arXiv:1311.4600): for `r` in the box with `∏ rᵢ` squarefree and `r_m = 1`,
-`y_r^{(m)} = (∏_{i ≠ m} g(rᵢ) rᵢ / φ(rᵢ)²) ∑_{a ≤ M} y_{r_1, …, a, …, r_k} / φ(a)` up to an error
-at most `k y_max (∏_{i ≠ m} g(rᵢ) rᵢ / φ(rᵢ)²) T σ_D σ^k`, with
+`y_r^{(m)} = (∏_{i ≠ m} sieveG(rᵢ) rᵢ / φ(rᵢ)²) ∑_{a ≤ M} y_{r_1, …, a, …, r_k} / φ(a)` up to
+an error at most `k y_max (∏_{i ≠ m} sieveG(rᵢ) rᵢ / φ(rᵢ)²) T σ_D σ^k`, with
 `T = ∑_{u ≤ M, (u, W) = 1} μ(u)²/φ(u)`, `σ = ∑_{s ≤ M} μ(s)²/φ(s)²` and `σ_D` the part of `σ`
 over `s > 1` with all prime factors above `D`.
 -/
@@ -31,6 +31,59 @@ namespace MathlibExt.NumberTheory.MaynardSieve
 open Finset
 
 variable {k M W : ℕ} {y : (Fin k → ℕ) → ℝ}
+
+/-- `μ(n) n / φ(n)` as a real-valued multiplicative arithmetic function. -/
+private noncomputable def mobIdTotAF : ArithmeticFunction ℝ :=
+  ⟨fun n => ((ArithmeticFunction.moebius n : ℤ) : ℝ) * n / (n.totient : ℝ), by simp⟩
+
+private theorem isMultiplicative_mobIdTotAF : mobIdTotAF.IsMultiplicative := by
+  refine ⟨by simp [mobIdTotAF], fun {m n} h => ?_⟩
+  simp only [mobIdTotAF, ArithmeticFunction.coe_mk,
+    ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime h, Nat.totient_mul h]
+  push_cast
+  simp only [div_eq_mul_inv, mul_inv]
+  ring
+
+/-- `μ(n) / φ(n)` as a real-valued multiplicative arithmetic function. -/
+private noncomputable def mobTotAF : ArithmeticFunction ℝ :=
+  ⟨fun n => ((ArithmeticFunction.moebius n : ℤ) : ℝ) / (n.totient : ℝ), by simp⟩
+
+private theorem isMultiplicative_mobTotAF : mobTotAF.IsMultiplicative := by
+  refine ⟨by simp [mobTotAF], fun {m n} h => ?_⟩
+  simp only [mobTotAF, ArithmeticFunction.coe_mk,
+    ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime h, Nat.totient_mul h]
+  push_cast
+  rw [mul_div_mul_comm]
+
+/-- `∑_{e ∣ n} μ(e) e / φ(e) = μ(n) / φ(n)` for squarefree `n` (Maynard, proof of
+Lemma 5.3). -/
+private theorem sum_divisors_moebius_mul_div_totient {n : ℕ} (hn : Squarefree n) :
+    ∑ e ∈ n.divisors, ((ArithmeticFunction.moebius e : ℤ) : ℝ) * e / (e.totient : ℝ) =
+      ((ArithmeticFunction.moebius n : ℤ) : ℝ) / (n.totient : ℝ) := by
+  have h1 := isMultiplicative_mobIdTotAF.prodPrimeFactors_one_add_of_squarefree hn
+  have h2 : mobTotAF n = ∏ p ∈ n.primeFactors, mobTotAF p := by
+    conv_lhs => rw [← Nat.prod_primeFactors_of_squarefree hn]
+    exact isMultiplicative_mobTotAF.map_prod_of_prime _
+      fun p hp => Nat.prime_of_mem_primeFactors hp
+  change ∑ e ∈ n.divisors, mobIdTotAF e = mobTotAF n
+  rw [← h1, h2]
+  refine prod_congr rfl fun p hp => ?_
+  have hp' := Nat.prime_of_mem_primeFactors hp
+  simp only [mobIdTotAF, mobTotAF, ArithmeticFunction.coe_mk,
+    ArithmeticFunction.moebius_apply_prime hp', Nat.totient_prime hp']
+  have : (1 : ℝ) < p := by exact_mod_cast hp'.one_lt
+  rw [Nat.cast_sub hp'.one_le, Nat.cast_one]
+  have : (p : ℝ) - 1 ≠ 0 := by linarith
+  field_simp
+  ring
+
+/-- `μ(n) n / φ(n)` is multiplicative over coprime pairs. -/
+private theorem moebius_mul_div_totient_mul {a b : ℕ} (h : Nat.Coprime a b) :
+    ((ArithmeticFunction.moebius (a * b) : ℤ) : ℝ) * ((a * b : ℕ) : ℝ) /
+        ((a * b).totient : ℝ) =
+      (((ArithmeticFunction.moebius a : ℤ) : ℝ) * a / (a.totient : ℝ)) *
+        (((ArithmeticFunction.moebius b : ℤ) : ℝ) * b / (b.totient : ℝ)) :=
+  isMultiplicative_mobIdTotAF.map_mul_of_coprime h
 
 /-- `∑_{x ≤ M, r ∣ x ∣ a} μ(x) x / φ(x) = [r ∣ a] (μ(r) r / φ(r)) (μ(a/r) / φ(a/r))` for squarefree
 `a ∈ [1, M]`. -/
@@ -66,10 +119,17 @@ private theorem sum_between_mobIdTot {r a : ℕ} (ha : a ∈ Icc 1 M) (hsq : Squ
       exact hra (hrx.trans hxa)
     rw [hempty, ite_eq_right hra, sum_empty]
 
-/-- Maynard's `y^{(m)}` in terms of `y` (algebraic part of Lemma 5.3): for `r` in the box with
-`∏ rᵢ` squarefree and `r_m = 1`,
-`|y_r^{(m)} - c_r ∑_{a ≤ M} y_{r[m ↦ a]} / φ(a)| ≤ k y_max c_r T σ_D σ^k`, where
-`c_r = ∏_{i ≠ m} g(rᵢ) rᵢ / φ(rᵢ)²`. -/
+/-- Maynard's `y^{(m)}` in terms of `y` (algebraic part of Lemma 5.3). Let `y` be supported
+relative to `M` and `W` (`IsSieveSupported`), let every prime `p ≤ D` divide `W`, and let
+`|y_r| ≤ y_max` for all `r`. Then for `r ∈ sieveBox k M` with `∏ rᵢ` squarefree and `r_m = 1`,
+`|y_r^{(m)} - c_r ∑_{1 ≤ a ≤ M} y_{r[m ↦ a]} / φ(a)| ≤ k y_max c_r T σ_D σ^k`, where
+`y_r^{(m)} = sieveYm M m y r`, `c_r = ∏_{i ≠ m} sieveG(rᵢ) rᵢ / φ(rᵢ)²`,
+`T = sumInvTotientCoprime M W`, `σ_D = sumInvTotientSqTail M D` and `σ = sumInvTotientSq M`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
+(arXiv:1311.4600v3), Lemma 5.3 and its proof, (5.28)–(5.32), with `D` in the role of `D₀`; the
+explicit error bound is derived here, and the product `c_r` is kept rather than replaced by
+`1 + O(D₀⁻¹)`. -/
 theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
     (hD : ∀ p, p.Prime → p ≤ D → p ∣ W) {ymax : ℝ} (hymax : ∀ r, |y r| ≤ ymax) {m : Fin k}
     {r : Fin k → ℕ} (hr : r ∈ sieveBox k M) (hrsq : Squarefree (∏ i, r i)) (hrm : r m = 1) :

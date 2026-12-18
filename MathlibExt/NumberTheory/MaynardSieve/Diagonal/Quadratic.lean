@@ -23,8 +23,9 @@ The common combinatorial core of the proofs of Lemmas 5.1 and 5.2 of J. Maynard,
 one auxiliary variable `t(i, j)` for every pair of indices: on the diagonal `t(i, i)` runs over
 common divisors of `dᵢ, eᵢ` with weight `h` (`h = φ` for `S₁`, `h = g` for `S₂`); off the
 diagonal `t(i, j)` runs over common divisors of `dᵢ, eⱼ` with weight `μ`, which detects
-`(dᵢ, eⱼ) = 1`. This writes the quadratic form as `∑_t W(t) Z(R(t)) Z(C(t))`, where `R(t)` and
-`C(t)` are the row and column lcms of `t` (`sum_sum_mul_prod_sum_divisors_gcd`).
+`(dᵢ, eⱼ) = 1`. This writes the quadratic form as `∑_t w(t) Z(R(t)) Z(C(t))`, where `R(t)` and
+`C(t)` are the row and column lcms of `t` (`sum_sum_mul_prod_sum_divisors_gcd`); in Maynard's
+notation `t(i, i) = uᵢ` and `t(i, j) = s_{i,j}`.
 
 When `Z(r) = Y(r) ∏ μ(rᵢ) / h(rᵢ)` for a supported family `Y`, the diagonal `t` give
 `∑_u Y(u)² / ∏ h(uᵢ)` and the others contribute at most
@@ -41,19 +42,33 @@ open Finset
 variable {k M W : ℕ}
 
 /-- The weight of the auxiliary variable `t(i, j) = x`: `h(x)` on the diagonal, `μ(x)` off
-it. -/
+it.
+
+Source: derived here, after the weights `φ(uᵢ)` of (5.6), `g(uᵢ)` of (5.22) and `μ(s_{i,j})` in the
+proofs of Lemmas 5.1 and 5.2 of J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015)
+383–413 (arXiv:1311.4600v3). -/
 noncomputable def pairWeight (h : ℕ → ℝ) (p : Fin k × Fin k) (x : ℕ) : ℝ :=
   if p.1 = p.2 then h x else ((ArithmeticFunction.moebius x : ℤ) : ℝ)
 
-/-- The row lcm `R(t)ᵢ = lcm_j t(i, j)`. -/
+/-- The row lcm `R(t)ᵢ = lcm_j t(i, j)`.
+
+Source: derived here; for Maynard's variables (`t(i, i) = uᵢ`, `t(i, j) = s_{i,j}`), which he
+restricts to be pairwise coprime, it is his `aᵢ = uᵢ ∏_{j ≠ i} s_{i,j}` of (5.10) in J. Maynard,
+*Small gaps between primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3). -/
 def rowLcm (t : Fin k × Fin k → ℕ) (i : Fin k) : ℕ :=
   univ.lcm fun j => t (i, j)
 
-/-- The column lcm `C(t)ⱼ = lcm_i t(i, j)`. -/
+/-- The column lcm `C(t)ⱼ = lcm_i t(i, j)`.
+
+Source: derived here; for Maynard's variables (`t(i, i) = uᵢ`, `t(i, j) = s_{i,j}`), which he
+restricts to be pairwise coprime, it is his `bⱼ = uⱼ ∏_{i ≠ j} s_{i,j}` of (5.10) in J. Maynard,
+*Small gaps between primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3). -/
 def colLcm (t : Fin k × Fin k → ℕ) (j : Fin k) : ℕ :=
   univ.lcm fun i => t (i, j)
 
-/-- The box of matrices `t : Fin k × Fin k → ℕ` with entries in `[1, M]`. -/
+/-- The box of matrices `t : Fin k × Fin k → ℕ` with entries in `[1, M]`.
+
+Source: derived here. -/
 def pairBox (k M : ℕ) : Finset (Fin k × Fin k → ℕ) :=
   Fintype.piFinset fun _ => Icc 1 M
 
@@ -69,9 +84,15 @@ private theorem dvd_rowLcm (t : Fin k × Fin k → ℕ) (i j : Fin k) : t (i, j)
 private theorem dvd_colLcm (t : Fin k × Fin k → ℕ) (i j : Fin k) : t (i, j) ∣ colLcm t j :=
   Finset.dvd_lcm (mem_univ i)
 
-/-- Expansion of a quadratic form in pairs of tuples over the auxiliary matrix `t`:
+/-- Expansion of a quadratic form in pairs of tuples over the auxiliary matrix `t`: for
+`B ⊆ sieveBox k M`, any `a` and any weights `w`,
 `∑_{d, e ∈ B} a_d a_e ∏_{(i,j)} ∑_{x ∣ (dᵢ, eⱼ)} w_{ij}(x) =
- ∑_t (∏ w_{ij}(t_{ij})) (∑_{d ∈ B, R(t) ∣ d} a_d) (∑_{e ∈ B, C(t) ∣ e} a_e)`. -/
+ ∑_{t ∈ pairBox k M} (∏ w_{ij}(t_{ij})) (∑_{d ∈ B, R(t)ᵢ ∣ dᵢ ∀ i} a_d)
+ (∑_{e ∈ B, C(t)ⱼ ∣ eⱼ ∀ j} a_e)`, with `R = rowLcm` and `C = colLcm`.
+
+Source: derived here; it generalises the expansion (5.4)–(5.6) and the exchange of summations
+leading to (5.10), and their analogues (5.21)–(5.24) for Lemma 5.2, in J. Maynard, *Small gaps
+between primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3). -/
 theorem sum_sum_mul_prod_sum_divisors_gcd (B : Finset (Fin k → ℕ)) (hB : B ⊆ sieveBox k M)
     (a : (Fin k → ℕ) → ℝ) (w : Fin k × Fin k → ℕ → ℝ) :
     ∑ d ∈ B, ∑ e ∈ B, a d * a e * ∏ p, ∑ x ∈ (Nat.gcd (d p.1) (e p.2)).divisors, w p x =
@@ -116,6 +137,24 @@ theorem sum_sum_mul_prod_sum_divisors_gcd (B : Finset (Fin k → ℕ)) (hB : B �
         rw [mul_sum]
         refine sum_congr rfl fun e _ => ?_
         ring
+
+/-- A function multiplicative over coprime pairs is multiplicative over pairwise coprime
+finite products. -/
+private theorem map_prod_of_coprime_mul {ι : Type*} (f : ℕ → ℝ) (h1 : f 1 = 1)
+    (hmul : ∀ a b, Nat.Coprime a b → f (a * b) = f a * f b) (s : Finset ι) (t : ι → ℕ)
+    (hs : (s : Set ι).Pairwise (Function.onFun Nat.Coprime t)) :
+    f (∏ i ∈ s, t i) = ∏ i ∈ s, f (t i) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp [h1]
+  | insert a s ha ih =>
+    rw [prod_insert ha, prod_insert ha]
+    have hs' : (s : Set ι).Pairwise (Function.onFun Nat.Coprime t) :=
+      hs.mono (by simp)
+    have hcop : Nat.Coprime (t a) (∏ i ∈ s, t i) := by
+      refine Nat.Coprime.prod_right fun i hi => ?_
+      exact hs (by simp) (by simp [hi]) (by rintro rfl; exact ha hi)
+    rw [hmul _ _ hcop, ih hs']
 
 /-- The row lcm of a matrix that is `1` off the diagonal is its diagonal. -/
 private theorem rowLcm_of_offDiag_one {t : Fin k × Fin k → ℕ} (ht : ∀ p : Fin k × Fin k, p.1 ≠ p.2 →
@@ -318,13 +357,19 @@ private theorem prod_le_of_offDiag_bounds (I : Finset (Fin k)) (c : Fin k × Fin
     _ = A ^ (k - I.card) * B * S ^ (k ^ 2) := by ring
 
 /-- Generic diagonalisation (the combinatorial core of Maynard's Lemmas 5.1 and 5.2). Let `h`
-be nonnegative, multiplicative over coprime pairs, positive on integers coprime to `W`; let `Y`
-be supported on the box with `∏ rᵢ` squarefree and coprime to `W` and with `rᵢ = 1` for
-`i ∈ I`, with `|Y| ≤ Y_max`; let `Z(r) = Y(r) ∏ μ(rᵢ) / h(rᵢ)`; and let every prime `p ≤ D`
-divide `W`. Then
-`|∑_t W(t) Z(R(t)) Z(C(t)) - ∑_u Y(u)² / ∏ h(uᵢ)| ≤ k² Y_max² T^{k-|I|} σ_D σ^{k²}`, with
-`T = ∑_{x ≤ M, (x, W) = 1} μ(x)²/h(x)`, `σ = ∑_{s ≤ M} μ(s)²/h(s)²` and
-`σ_D = ∑_{2 ≤ s ≤ M, p ∣ s ⇒ p > D} μ(s)²/h(s)²`. -/
+be nonnegative with `h(1) = 1`, multiplicative over coprime pairs and positive on nonzero integers
+coprime to `W`; let `Y(r) ≠ 0` only for `r ∈ sieveBox k M` with `∏ rᵢ` squarefree and coprime
+to `W` and with `rᵢ = 1` for `i ∈ I`, and let `|Y| ≤ Y_max`; let `Z(r) = Y(r) ∏ μ(rᵢ) / h(rᵢ)`;
+and let every prime `p ≤ D` divide `W`. Then
+`|∑_{t ∈ pairBox k M} w(t) Z(R(t)) Z(C(t)) - ∑_{u ∈ sieveBox k M} Y(u)² / ∏ h(uᵢ)|
+ ≤ k² Y_max² T^{k-|I|} σ_D σ^{k²}`,
+where `w(t) = ∏_{(i,j)} pairWeight h (i, j) (t(i, j))`, `R = rowLcm`, `C = colLcm`,
+`T = ∑_{1 ≤ x ≤ M, (x, W) = 1} μ(x)²/h(x)`, `σ = ∑_{1 ≤ s ≤ M} μ(s)²/h(s)²` and
+`σ_D = ∑_{2 ≤ s ≤ M, p ∣ s ⇒ p > D} μ(s)²/h(s)²`.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
+(arXiv:1311.4600v3), proofs of Lemma 5.1, (5.10)–(5.13), and Lemma 5.2, (5.24)–(5.26), with `D` in
+the role of `D₀`; the explicit bound is derived here. -/
 theorem abs_sum_quadratic_sub_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
     (hhmul : ∀ a b, Nat.Coprime a b → h (a * b) = h a * h b)
     (hhpos : ∀ n, n ≠ 0 → Nat.Coprime n W → 0 < h n)
@@ -503,7 +548,12 @@ theorem abs_sum_quadratic_sub_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
 end Generic
 
 /-- Evaluation of the weight product for a pair of tuples: if `∑_{x ∣ (dᵢ, eᵢ)} h(x) = Gᵢ` for
-every `i`, then `∏_{(i,j)} ∑_{x ∣ (dᵢ, eⱼ)} w_{ij}(x) = (∏ Gᵢ) · [(dᵢ, eⱼ) = 1 for all i ≠ j]`. -/
+every `i`, then `∏_{(i,j)} ∑_{x ∣ (dᵢ, eⱼ)} w_{ij}(x) = (∏ Gᵢ) · [(dᵢ, eⱼ) = 1 for all i ≠ j]`,
+where `w_{ij} = pairWeight h (i, j)`.
+
+Source: derived here; off the diagonal it is the detection of `(dᵢ, eⱼ) = 1` by
+`∑_{s ∣ dᵢ, eⱼ} μ(s)` before (5.6) in J. Maynard, *Small gaps between primes*, Ann. of Math. 181
+(2015) 383–413 (arXiv:1311.4600v3). -/
 theorem prod_sum_divisors_gcd_pairWeight (h : ℕ → ℝ) (d e : Fin k → ℕ) (G : Fin k → ℝ)
     (hG : ∀ i, ∑ x ∈ (Nat.gcd (d i) (e i)).divisors, h x = G i) :
     ∏ p : Fin k × Fin k, ∑ x ∈ (Nat.gcd (d p.1) (e p.2)).divisors, pairWeight h p x =
@@ -511,7 +561,11 @@ theorem prod_sum_divisors_gcd_pairWeight (h : ℕ → ℝ) (d e : Fin k → ℕ)
   have hoff : ∀ i j, i ≠ j → ∑ x ∈ (Nat.gcd (d i) (e j)).divisors, pairWeight h (i, j) x =
       if Nat.gcd (d i) (e j) = 1 then 1 else 0 := fun i j hij => by
     simp only [pairWeight, hij, ↓reduceIte]
-    exact sum_divisors_moebius_real _
+    have hμ := congrArg (fun f : ArithmeticFunction ℝ => f (Nat.gcd (d i) (e j)))
+      (ArithmeticFunction.coe_zeta_mul_coe_moebius (R := ℝ))
+    simp only [ArithmeticFunction.coe_zeta_mul_apply, ArithmeticFunction.intCoe_apply,
+      ArithmeticFunction.one_apply] at hμ
+    exact hμ
   rw [Fintype.prod_prod_type]
   by_cases hc : ∀ i j, i ≠ j → Nat.Coprime (d i) (e j)
   · rw [ite_eq_left hc, mul_one]

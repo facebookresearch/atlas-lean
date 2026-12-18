@@ -18,10 +18,11 @@ import Mathlib.Tactic
 # Arithmetic lemmas for Maynard's diagonalisation
 
 Elementary identities used in Section 5 of J. Maynard, *Small gaps between primes*
-(arXiv:1311.4600): the Möbius sum over divisors, multiplicativity of `φ` and of
-`g(n) = ∏_{p ∣ n} (p - 2)` over coprime factors, the identity `∑_{u ∣ n} g(u) = φ(n)` and
-`∑_{e ∣ n} μ(e) e / φ(e) = μ(n) / φ(n)` for squarefree `n`, and the factorisation of sums over
-the box `sieveBox k M` into products of one-variable sums.
+(arXiv:1311.4600): factors of squarefree products, multiplicativity of
+`sieveG n = ∏_{p ∣ n} (p - 2)` over coprime factors, the identities `φ(n) = ∏_{p ∣ n} (p - 1)` and
+`∑_{u ∣ n} sieveG(u) = φ(n)` for squarefree `n`, `φ([a, b]) φ((a, b)) = φ(a) φ(b)` for squarefree
+`a, b`, and the factorisation of sums over the box `sieveBox k M` into products of one-variable
+sums.
 -/
 
 @[expose] public section
@@ -30,17 +31,10 @@ namespace MathlibExt.NumberTheory.MaynardSieve
 
 open Finset
 
-/-- `∑_{d ∣ n} μ(d) = [n = 1]`, over `ℝ`. -/
-theorem sum_divisors_moebius_real (n : ℕ) :
-    ∑ d ∈ n.divisors, ((ArithmeticFunction.moebius d : ℤ) : ℝ) = if n = 1 then 1 else 0 := by
-  have h := congrArg (fun f : ArithmeticFunction ℝ => f n)
-    (ArithmeticFunction.coe_zeta_mul_coe_moebius (R := ℝ))
-  simp only [ArithmeticFunction.coe_zeta_mul_apply, ArithmeticFunction.intCoe_apply,
-    ArithmeticFunction.one_apply] at h
-  exact h
-
 /-- **Factors of a squarefree product are coprime.** If `∏ᵢ dᵢ` is squarefree, then `dᵢ` and `dⱼ`
-are coprime for `i ≠ j`. -/
+are coprime for `i ≠ j`.
+
+Source: derived here. -/
 theorem coprime_apply_of_squarefree_prod {ι : Type*} [Fintype ι] {d : ι → ℕ}
     (hd : Squarefree (∏ i, d i)) {i j : ι} (hij : i ≠ j) : Nat.Coprime (d i) (d j) := by
   classical
@@ -49,38 +43,28 @@ theorem coprime_apply_of_squarefree_prod {ι : Type*} [Fintype ι] {d : ι → �
     exact Finset.prod_dvd_prod_of_subset _ _ _ (Finset.subset_univ _)
   exact Nat.coprime_of_squarefree_mul (hd.squarefree_of_dvd hdvd)
 
-/-- Each factor of a squarefree product is squarefree. -/
+/-- Each factor `rᵢ` of a squarefree product `∏ᵢ rᵢ` is squarefree.
+
+Source: derived here. -/
 theorem squarefree_of_squarefree_prod {k : ℕ} {r : Fin k → ℕ} (h : Squarefree (∏ i, r i))
     (i : Fin k) : Squarefree (r i) :=
   h.squarefree_of_dvd (Finset.dvd_prod_of_mem r (mem_univ i))
 
-/-- A function multiplicative over coprime pairs is multiplicative over pairwise coprime
-finite products. -/
-theorem map_prod_of_coprime_mul {ι : Type*} (f : ℕ → ℝ) (h1 : f 1 = 1)
-    (hmul : ∀ a b, Nat.Coprime a b → f (a * b) = f a * f b) (s : Finset ι) (t : ι → ℕ)
-    (hs : (s : Set ι).Pairwise (Function.onFun Nat.Coprime t)) :
-    f (∏ i ∈ s, t i) = ∏ i ∈ s, f (t i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [h1]
-  | insert a s ha ih =>
-    rw [prod_insert ha, prod_insert ha]
-    have hs' : (s : Set ι).Pairwise (Function.onFun Nat.Coprime t) :=
-      hs.mono (by simp)
-    have hcop : Nat.Coprime (t a) (∏ i ∈ s, t i) := by
-      refine Nat.Coprime.prod_right fun i hi => ?_
-      exact hs (by simp) (by simp [hi]) (by rintro rfl; exact ha hi)
-    rw [hmul _ _ hcop, ih hs']
+/-- `sieveG (a * b) = sieveG a * sieveG b` for coprime `a` and `b`.
 
-/-- `sieveG` is multiplicative over coprime pairs. -/
+Source: derived here. -/
 theorem sieveG_mul {a b : ℕ} (h : Nat.Coprime a b) : sieveG (a * b) = sieveG a * sieveG b := by
   unfold sieveG
   rw [Nat.Coprime.primeFactors_mul h, prod_union h.disjoint_primeFactors]
 
-/-- `sieveG 1 = 1`. -/
+/-- `sieveG 1 = 1`.
+
+Source: derived here. -/
 theorem sieveG_one : sieveG 1 = 1 := by simp [sieveG]
 
-/-- `sieveG n ≥ 0`. -/
+/-- `sieveG n ≥ 0`.
+
+Source: derived here. -/
 theorem sieveG_nonneg (n : ℕ) : 0 ≤ sieveG n := by
   unfold sieveG
   refine prod_nonneg fun p hp => ?_
@@ -88,7 +72,9 @@ theorem sieveG_nonneg (n : ℕ) : 0 ≤ sieveG n := by
   have : (2 : ℝ) ≤ p := by exact_mod_cast this
   linarith
 
-/-- `sieveG n > 0` when `2 ∤ n` (every prime factor is then at least `3`). -/
+/-- `sieveG n > 0` when `2 ∤ n` (every prime factor is then at least `3`).
+
+Source: derived here. -/
 theorem sieveG_pos {n : ℕ} (h : ¬ 2 ∣ n) : 0 < sieveG n := by
   unfold sieveG
   refine prod_pos fun p hp => ?_
@@ -110,7 +96,9 @@ private theorem isMultiplicative_totientAF : totientAF.IsMultiplicative := by
   refine ⟨by simp [totientAF_apply], fun {m n} h => ?_⟩
   simp only [totientAF_apply, Nat.totient_mul h, Nat.cast_mul]
 
-/-- For squarefree `n`, `φ(n) = ∏_{p ∣ n} (p - 1)`. -/
+/-- For squarefree `n`, `φ(n) = ∏_{p ∣ n} (p - 1)`, as real numbers.
+
+Source: derived here. -/
 theorem totient_eq_prod_of_squarefree {n : ℕ} (hn : Squarefree n) :
     (n.totient : ℝ) = ∏ p ∈ n.primeFactors, ((p : ℝ) - 1) := by
   rw [← totientAF_apply, ← Nat.prod_primeFactors_of_squarefree hn,
@@ -120,7 +108,11 @@ theorem totient_eq_prod_of_squarefree {n : ℕ} (hn : Squarefree n) :
   rw [totientAF_apply, Nat.totient_prime (Nat.prime_of_mem_primeFactors hp),
     Nat.cast_sub (Nat.prime_of_mem_primeFactors hp).one_le, Nat.cast_one]
 
-/-- `∑_{u ∣ n} g(u) = φ(n)` for squarefree `n` (Maynard, proof of Lemma 5.2). -/
+/-- `∑_{u ∣ n} sieveG(u) = φ(n)` for squarefree `n`, as real numbers.
+
+Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
+(arXiv:1311.4600v3), proof of Lemma 5.2: together with `totient_lcm_mul_totient_gcd` this gives
+(5.21); the proof is derived here. -/
 theorem sum_divisors_sieveG {n : ℕ} (hn : Squarefree n) :
     ∑ u ∈ n.divisors, sieveG u = (n.totient : ℝ) := by
   have hm := ArithmeticFunction.IsMultiplicative.prodPrimeFactors (fun p : ℕ => (p : ℝ) - 2)
@@ -139,52 +131,9 @@ theorem sum_divisors_sieveG {n : ℕ} (hn : Squarefree n) :
   rw [ArithmeticFunction.prodPrimeFactors_apply (Nat.ne_of_gt (Nat.pos_of_mem_divisors hd))]
   rfl
 
-/-- `μ(n) n / φ(n)` as a real-valued multiplicative arithmetic function. -/
-private noncomputable def mobIdTotAF : ArithmeticFunction ℝ :=
-  ⟨fun n => ((ArithmeticFunction.moebius n : ℤ) : ℝ) * n / (n.totient : ℝ), by simp⟩
+/-- For `r ∣ a` with `a ≠ 0`, `∑_{d ∣ a, r ∣ d} F(d) = ∑_{e ∣ a / r} F(r e)`.
 
-private theorem isMultiplicative_mobIdTotAF : mobIdTotAF.IsMultiplicative := by
-  refine ⟨by simp [mobIdTotAF], fun {m n} h => ?_⟩
-  simp only [mobIdTotAF, ArithmeticFunction.coe_mk,
-    ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime h, Nat.totient_mul h]
-  push_cast
-  simp only [div_eq_mul_inv, mul_inv]
-  ring
-
-/-- `μ(n) / φ(n)` as a real-valued multiplicative arithmetic function. -/
-private noncomputable def mobTotAF : ArithmeticFunction ℝ :=
-  ⟨fun n => ((ArithmeticFunction.moebius n : ℤ) : ℝ) / (n.totient : ℝ), by simp⟩
-
-private theorem isMultiplicative_mobTotAF : mobTotAF.IsMultiplicative := by
-  refine ⟨by simp [mobTotAF], fun {m n} h => ?_⟩
-  simp only [mobTotAF, ArithmeticFunction.coe_mk,
-    ArithmeticFunction.isMultiplicative_moebius.map_mul_of_coprime h, Nat.totient_mul h]
-  push_cast
-  rw [mul_div_mul_comm]
-
-/-- `∑_{e ∣ n} μ(e) e / φ(e) = μ(n) / φ(n)` for squarefree `n` (Maynard, proof of
-Lemma 5.3). -/
-theorem sum_divisors_moebius_mul_div_totient {n : ℕ} (hn : Squarefree n) :
-    ∑ e ∈ n.divisors, ((ArithmeticFunction.moebius e : ℤ) : ℝ) * e / (e.totient : ℝ) =
-      ((ArithmeticFunction.moebius n : ℤ) : ℝ) / (n.totient : ℝ) := by
-  have h1 := isMultiplicative_mobIdTotAF.prodPrimeFactors_one_add_of_squarefree hn
-  have h2 : mobTotAF n = ∏ p ∈ n.primeFactors, mobTotAF p := by
-    conv_lhs => rw [← Nat.prod_primeFactors_of_squarefree hn]
-    exact isMultiplicative_mobTotAF.map_prod_of_prime _
-      fun p hp => Nat.prime_of_mem_primeFactors hp
-  change ∑ e ∈ n.divisors, mobIdTotAF e = mobTotAF n
-  rw [← h1, h2]
-  refine prod_congr rfl fun p hp => ?_
-  have hp' := Nat.prime_of_mem_primeFactors hp
-  simp only [mobIdTotAF, mobTotAF, ArithmeticFunction.coe_mk,
-    ArithmeticFunction.moebius_apply_prime hp', Nat.totient_prime hp']
-  have : (1 : ℝ) < p := by exact_mod_cast hp'.one_lt
-  rw [Nat.cast_sub hp'.one_le, Nat.cast_one]
-  have : (p : ℝ) - 1 ≠ 0 := by linarith
-  field_simp
-  ring
-
-/-- Divisors of `a` that are multiples of `r` are the `r * e` with `e ∣ a / r`. -/
+Source: derived here. -/
 theorem sum_divisors_filter_dvd {β : Type*} [AddCommMonoid β] {r a : ℕ} (hr : r ∣ a)
     (ha : a ≠ 0) (F : ℕ → β) :
     ∑ d ∈ a.divisors with r ∣ d, F d = ∑ e ∈ (a / r).divisors, F (r * e) := by
@@ -217,14 +166,20 @@ private theorem filter_sieveBox_eq {k M : ℕ} (P : Fin k → ℕ → Prop) [∀
   ext r
   simp [sieveBox, Fintype.mem_piFinset, forall_and]
 
-/-- A sum over a coordinatewise-filtered box of a product factorises. -/
+/-- A sum of a product over a coordinatewise-filtered box factorises:
+`∑_{r ∈ sieveBox k M, P i (rᵢ) ∀ i} ∏ᵢ fᵢ(rᵢ) = ∏ᵢ ∑_{x ∈ [1, M], P i x} fᵢ(x)`.
+
+Source: derived here. -/
 theorem sum_filter_sieveBox_prod {k M : ℕ} (P : Fin k → ℕ → Prop) [∀ i, DecidablePred (P i)]
     (f : Fin k → ℕ → ℝ) :
     ∑ r ∈ (sieveBox k M).filter (fun r => ∀ i, P i (r i)), ∏ i, f i (r i) =
       ∏ i, ∑ x ∈ (Icc 1 M).filter (P i), f i x := by
   rw [filter_sieveBox_eq, Finset.prod_univ_sum]
 
-/-- `φ([a, b]) φ((a, b)) = φ(a) φ(b)` for squarefree `a, b`. -/
+/-- `φ([a, b]) φ((a, b)) = φ(a) φ(b)` for squarefree `a, b`.
+
+Source: derived here; with `sum_divisors_sieveG` it gives (5.21) of J. Maynard, *Small gaps between
+primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3). -/
 theorem totient_lcm_mul_totient_gcd {a b : ℕ} (ha : Squarefree a) (hb : Squarefree b) :
     (a.lcm b).totient * (a.gcd b).totient = a.totient * b.totient := by
   have ha0 : a ≠ 0 := ha.ne_zero
@@ -245,13 +200,5 @@ theorem totient_lcm_mul_totient_gcd {a b : ℕ} (ha : Squarefree a) (hb : Square
   rw [hl, Nat.totient_mul (Nat.Coprime.mul_right hga' hgb'), Nat.totient_mul hab']
   conv_rhs => rw [ha', hb', Nat.totient_mul hga', Nat.totient_mul hgb']
   ring
-
-/-- `μ(n) n / φ(n)` is multiplicative over coprime pairs. -/
-theorem moebius_mul_div_totient_mul {a b : ℕ} (h : Nat.Coprime a b) :
-    ((ArithmeticFunction.moebius (a * b) : ℤ) : ℝ) * ((a * b : ℕ) : ℝ) /
-        ((a * b).totient : ℝ) =
-      (((ArithmeticFunction.moebius a : ℤ) : ℝ) * a / (a.totient : ℝ)) *
-        (((ArithmeticFunction.moebius b : ℤ) : ℝ) * b / (b.totient : ℝ)) :=
-  isMultiplicative_mobIdTotAF.map_mul_of_coprime h
 
 end MathlibExt.NumberTheory.MaynardSieve
