@@ -27,7 +27,7 @@ example :
           (Nat.choose 2 n : ℝ) * (∏ i, (bernoulli (jl.2 i).val : ℝ)) *
           (∏ i, ((Nat.fib ((jl.1 i).val + 1) : ℝ) / ((jl.1 i).val + 1 : ℕ))) *
           (3 * Real.sqrt 5 / 2) ^ (2 - n)) = 9 / 4 := by
-  rw [← add_mul_fibBeta_pow_eq_sum 3 2 (by decide) (3 * Real.sqrt 5 / 2)]
+  rw [← add_mul_fibBeta_pow_eq_sum 3 2 (3 * Real.sqrt 5 / 2)]
   unfold fibBeta
   ring
 
@@ -47,9 +47,9 @@ example :
         ((n.factorial : ℝ) / ∏ i, ((j i).val.factorial : ℝ)) *
           ∏ i, genLucasCoeff (j i).val) = 20 := by
   constructor
-  · rw [← two_pow_mul_add_half_pow 2 2 (by decide) 0]
+  · rw [← two_pow_mul_add_half_pow 2 2 0]
     norm_num
-  · rw [← two_sqrt5_pow_mul_add 2 2 (by decide) (Real.sqrt 5)]
+  · rw [← two_sqrt5_pow_mul_add 2 2 (Real.sqrt 5)]
     have hbase : Real.sqrt 5 + ((2 : ℕ) : ℝ) * fibBeta = 1 := by
       unfold fibBeta
       push_cast
