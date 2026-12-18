@@ -6,3 +6,6 @@ These pages distinguish three ways to prove convergence of self-adjoint resolven
 - [Projected core test on varying subspaces](projected-core-test-on-varying-subspaces.md)
 - [Weak resolvent convergence at a nonreal parameter](weak-resolvent-convergence-at-a-nonreal-parameter.md)
 - [Spectral contraction for a scaled coordinate multiplier](spectral-contraction-for-a-scaled-coordinate-multiplier.md)
+- [A self-adjoint resolvent at i is a contraction](self-adjoint-resolvent-at-i.md)
+- [The shifted image of a self-adjoint core is dense](core-image-dense-at-i.md)
+- [Uniformly bounded operators converge strongly if they converge on a dense set](strong-convergence-from-dense-set.md)
