@@ -23,9 +23,9 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 A certificate is a list `L` of natural numbers, read as the part `S₁ = {e : e ∈ L}`. The check
 `check i L` asks that every set of the instance has at most three entries, no repeated entry and
 only entries below `n`, that every entry of `L` is below `n`, and that every set has an entry in
-`L` and an entry outside `L`. A set has at most three entries, so it has no repeated entry exactly
-when its entries at positions `0`, `1` and `2` that exist are pairwise different: three
-comparisons, made with the polynomial-time loops over frames.
+`L` and an entry outside `L`. Once a set is known to have at most three entries, it has no repeated
+entry exactly when those of its entries at positions `0`, `1` and `2` that exist are pairwise
+different, so the verifier tests this with at most three comparisons of entries.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance with the
   splitting part `{e : e ∈ L}`, and a well-formed instance with a splitting part `S₁` passes the
@@ -52,36 +52,15 @@ open SetSplitting (SetSplittingInstance SetSplittingFeasible)
 /-- The certificate: the entries of the part `S₁`. -/
 private abbrev Certificate := List ℕ
 
-/-- The entry `e` is an entry of the certificate `L`. -/
-private def inCert (L : Certificate) (e : ℕ) : Bool :=
-  L.any fun y => decide (e = y)
-
-/-- The entries of a list `s` at positions `0` and `1` differ if `s` has two entries, and both
-differ from the entry at position `2` if `s` has three entries. -/
-private def distinct3 (s : List ℕ) : Bool :=
-  (!decide (1 < s.length) || !decide (s.getD 0 0 = s.getD 1 0)) &&
-    (!decide (2 < s.length) ||
-      (!decide (s.getD 0 0 = s.getD 2 0) && !decide (s.getD 1 0 = s.getD 2 0)))
-
 /-- A set `s` has at most three entries, no repeated entry and only entries below `n`, and it has
 an entry in the certificate `L` and an entry outside it. -/
 private def setOk (n : ℕ) (L : Certificate) (s : List ℕ) : Bool :=
-  !decide (3 < s.length) && distinct3 s && s.all (fun e => decide (e < n)) &&
-    s.any (inCert L) && s.any fun e => !inCert L e
+  !decide (3 < s.length) && decide s.Nodup && s.all (fun e => decide (e < n)) &&
+    s.any L.contains && s.any fun e => !L.contains e
 
 /-- The check of a certificate against a decoded instance. -/
 private def check (i : SetSplittingInstance) (L : Certificate) : Bool :=
   i.2.all (setOk i.1 L) && L.all fun e => decide (e < i.1)
-
-/-- A list of at most three entries passes `distinct3` exactly when it has no repeated entry. -/
-private theorem distinct3_iff {s : List ℕ} (hs : s.length ≤ 3) :
-    distinct3 s = true ↔ s.Nodup := by
-  match s, hs with
-  | [], _ => simp [distinct3]
-  | [_], _ => simp [distinct3]
-  | [a, b], _ => simp [distinct3]
-  | [a, b, c], _ => simp [distinct3]; tauto
-  | _ :: _ :: _ :: _ :: _, hs => simp only [List.length_cons] at hs; omega
 
 /-- **Soundness.** A passing certificate gives a well-formed instance with a splitting part. -/
 private theorem check_sound {i : SetSplittingInstance} {L : Certificate}
@@ -93,11 +72,10 @@ private theorem check_sound {i : SetSplittingInstance} {L : Certificate}
       ∃ e ∈ s, e ∉ L := by
     intro s hsC
     have h := hC s hsC
-    simp only [setOk, inCert, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-      not_lt, List.all_eq_true, decide_eq_true_eq, List.any_eq_true, List.any_eq_false,
-      exists_eq_right'] at h
+    simp only [setOk, Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff, ne_eq,
+      decide_eq_true_eq, not_lt, List.all_eq_true, List.any_eq_true, List.contains_iff_mem] at h
     obtain ⟨⟨⟨⟨hlen, hd⟩, hlt⟩, x, hx, hxL⟩, z, hz, hzL⟩ := h
-    exact ⟨hlen, (distinct3_iff hlen).1 hd, hlt, ⟨x, hx, hxL⟩, z, hz, fun h => hzL z h rfl⟩
+    exact ⟨hlen, hd, hlt, ⟨x, hx, hxL⟩, z, hz, hzL⟩
   refine ⟨⟨fun s hsC => ⟨(hs s hsC).2.1, (hs s hsC).2.2.1⟩, fun s hsC => (hs s hsC).1⟩,
     L.toFinset, fun v hv => hL v (List.mem_toFinset.mp hv), fun s hsC => ?_⟩
   obtain ⟨-, -, -, ⟨x, hx, hxL⟩, y, hy, hyL⟩ := hs s hsC
@@ -124,13 +102,10 @@ private theorem check_complete {i : SetSplittingInstance} (hw : WellFormed i) {S
   obtain ⟨hnd, hlt⟩ := hwf s hsC
   obtain ⟨⟨x, hx, hxS⟩, y, hy, hyS⟩ := hsplit s hsC
   have hl := hlen s hsC
-  simp only [setOk, inCert, Bool.and_eq_true, Bool.not_eq_true', decide_eq_false_iff_not,
-    not_lt, List.all_eq_true, decide_eq_true_eq, List.any_eq_true, List.any_eq_false,
-    exists_eq_right']
-  refine ⟨⟨⟨⟨hl, (distinct3_iff hl).2 hnd⟩, hlt⟩, x, hx,
-    mem_certificateOf.2 ⟨⟨s, hsC, hx⟩, hxS⟩⟩, y, hy, fun z hz hyz => hyS ?_⟩
-  subst hyz
-  exact (mem_certificateOf.1 hz).2
+  simp only [setOk, Bool.and_eq_true, Bool.not_eq_true', Bool.eq_false_iff, ne_eq,
+    decide_eq_true_eq, not_lt, List.all_eq_true, List.any_eq_true, List.contains_iff_mem]
+  exact ⟨⟨⟨⟨hl, hnd⟩, hlt⟩, x, hx, mem_certificateOf.2 ⟨⟨s, hsC, hx⟩, hxS⟩⟩, y, hy,
+    fun h => hyS (mem_certificateOf.1 h).2⟩
 
 /-! ### The check on raw bit strings -/
 
@@ -180,37 +155,43 @@ private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
 
 private theorem inCertRaw_eq {w e : List Bool} {L : Certificate} {v : ℕ}
     (hw : bitDecode w = some L) (he : bitDecode (α := ℕ) e = some v) :
-    inCertRaw w e = inCert L v := by
-  simp only [inCertRaw, inCert]
-  rw [anyF_decode hw]
+    inCertRaw w e = L.contains v := by
+  rw [← List.any_beq, inCertRaw, anyF_decode hw]
   intro b a hb
-  simp only [natEqRaw, decodeNat_eq_of_decode he, decodeNat_eq_of_decode hb]
+  simp only [natEqRaw, Bool.beq_eq_decide_eq, decodeNat_eq_of_decode he,
+    decodeNat_eq_of_decode hb]
 
-private theorem distinct3Raw_eq {s : List Bool} {sl : List ℕ} (hs : bitDecode s = some sl) :
-    distinct3Raw s = distinct3 sl := by
-  have hat : ∀ k, k < sl.length → decodeNat (frameAt (encodeNat k) s) = sl.getD k 0 := by
+/-- On a set of at most three entries, the raw test of distinct entries tests for no repeated
+entry. -/
+private theorem distinct3Raw_eq {s : List Bool} {sl : List ℕ} (hs : bitDecode s = some sl)
+    (hl : sl.length ≤ 3) : distinct3Raw s = decide sl.Nodup := by
+  have hat : ∀ k (hk : k < sl.length), decodeNat (frameAt (encodeNat k) s) = sl[k] := by
     intro k hk
     have h := frameAt_decode hs (j := encodeNat k) (by rwa [decode_encodeNat])
-    rw [decodeNat_eq_of_decode h, List.getD_eq_getElem _ _ hk]
-    simp only [decode_encodeNat]
-  simp only [distinct3Raw, distinct3, frameLt_decode hs, decode_encodeNat]
-  by_cases h1 : 1 < sl.length
-  · by_cases h2 : 2 < sl.length
-    · simp only [natEqRaw, hat 0 (by omega), hat 1 h1, hat 2 h2]
-    · simp only [natEqRaw, hat 0 (by omega), hat 1 h1, h2, decide_false, Bool.not_false,
-        Bool.true_or]
-  · have h2 : ¬2 < sl.length := by omega
-    simp only [h1, h2, decide_false, Bool.not_false, Bool.true_or, Bool.and_self]
+    simpa only [decode_encodeNat] using decodeNat_eq_of_decode h
+  simp only [distinct3Raw, natEqRaw, frameLt_decode hs, decode_encodeNat]
+  rcases sl with _ | ⟨a, _ | ⟨b, _ | ⟨c, _ | ⟨d, t⟩⟩⟩⟩
+  · simp
+  · simp
+  · simp [hat 0 (by simp), hat 1 (by simp)]
+  · rw [Bool.eq_iff_iff]
+    simp [hat 0 (by simp), hat 1 (by simp), hat 2 (by simp)]
+    tauto
+  · simp only [List.length_cons] at hl
+    omega
 
 private theorem setOkRaw_eq (N w s : List Bool) {L : Certificate} {sl : List ℕ}
     (hw : bitDecode w = some L) (hs : bitDecode s = some sl) :
     setOkRaw (delimit N ++ w) s = setOk (decodeNat N) L sl := by
   simp only [setOkRaw, setOk, firstFrame_delimit, afterFrame_delimit, frameLt_decode hs,
-    decode_encodeNat, distinct3Raw_eq hs]
-  rw [allF_decode (Q := fun e => decide (e < decodeNat N)) hs
+    decode_encodeNat]
+  by_cases hl : 3 < sl.length
+  · simp only [hl, decide_true, Bool.not_true, Bool.false_and]
+  rw [distinct3Raw_eq hs (by omega),
+    allF_decode (Q := fun e => decide (e < decodeNat N)) hs
       (fun b a hb => by simp only [ltRaw, decodeNat_eq_of_decode hb]),
-    anyF_decode (Q := inCert L) hs (fun b a hb => inCertRaw_eq hw hb),
-    anyF_decode (Q := fun e => !inCert L e) hs
+    anyF_decode (Q := L.contains) hs (fun b a hb => inCertRaw_eq hw hb),
+    anyF_decode (Q := fun e => !L.contains e) hs
       (fun b a hb => by simp only [notInCertRaw, inCertRaw_eq hw hb])]
 
 /-- On a decoded instance and certificate, the raw check is the check. -/
