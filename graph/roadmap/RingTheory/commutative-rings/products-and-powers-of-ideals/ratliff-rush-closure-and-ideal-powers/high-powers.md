@@ -21,11 +21,12 @@ The closure on the left is taken **after** the ordinary power $I^n$ has been for
 
 ## Proof depends on
 
-- [Ratliff–Rush closure as a union of colons](colon-union.md)
+- [Uniform cancellation of ideal powers in high degrees](uniform-cancellation-of-ideal-powers.md), for all $k\ge1$ once $n$ exceeds a single threshold.
+- [Ordinary powers by submodule multiplication](ordinary-powers-by-submodule-multiplication.md), for the exponents in the colons of $I^n$.
 
 ## Expansion
 
-The missing input is the eventual closedness theorem for the powers of a regular ideal, cited in Remark 1.1. Stabilization of the colon chain for one fixed power alone does not supply this uniform conclusion.
+Identify the colons defining the closure of $I^n$ with the shifted colons at denominator exponents $k=nj$ for $j\ge1$. Use uniform cancellation, not stabilization for a single fixed chain.
 
 ## Related results
 
@@ -33,4 +34,5 @@ The missing input is the eventual closedness theorem for the powers of a regular
 
 ## Sources
 
+- L. J. Ratliff, Jr. and David E. Rush, [*Two Notes on Reductions of Ideals*](https://www.iumj.indiana.edu/IUMJ/FTDLOAD/1978/27/27062/pdf), *Indiana University Mathematics Journal* **27** (1978), 929–934, proof of Theorem 2.1, p. 930, for uniform cancellation; Remark (2.3.2), p. 930, and its proof, pp. 930–931, for eventual closedness.
 - Maria Evelina Rossi and Irena Swanson, [*Notes on the behavior of the Ratliff-Rush filtration*](https://arxiv.org/pdf/math/0209308v1), *Contemporary Mathematics* **331** (2003), 313–328, DOI `10.1090/conm/331/05916`. Locators in arXiv:math/0209308v1: §1, Remark 1.1 and the following discussion, p. 3.

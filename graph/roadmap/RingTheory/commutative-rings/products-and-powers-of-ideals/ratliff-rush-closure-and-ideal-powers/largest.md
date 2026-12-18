@@ -17,10 +17,12 @@ Let $I$ be a regular ideal of a commutative Noetherian ring $R$ with identity. T
 ## Proof depends on
 
 - [The colons of successive ordinary powers stabilize](stable-colon.md)
+- [Uniform cancellation of ideal powers in high degrees](uniform-cancellation-of-ideal-powers.md), with one threshold valid for every denominator exponent.
+- [The product of ideals distributes over the sum](../../operations-on-ideals/product-distributes-over-sum-of-ideals.md), for powers of the sum with a competing ideal.
 
 ## Expansion
 
-The missing proof is the regular-ideal theorem identifying the stable colon with the largest ideal having the same high powers (Ratliff–Rush, Theorem 2.1, as cited by Rossi–Swanson).
+Separate equality of high powers from maximality. For equality, combine the stationary colon with uniform cancellation. For containment of a competing ideal, compare powers of its sum with $I$ to the common high powers, then use the colon test.
 
 ## Related results
 
@@ -28,4 +30,5 @@ The missing proof is the regular-ideal theorem identifying the stable colon with
 
 ## Sources
 
-- Maria Evelina Rossi and Irena Swanson, [*Notes on the behavior of the Ratliff-Rush filtration*](https://arxiv.org/pdf/math/0209308v1), *Contemporary Mathematics* **331** (2003), 313–328, DOI `10.1090/conm/331/05916`. Locators in arXiv:math/0209308v1: introduction, p. 1, characterization for a regular ideal, citing Ratliff–Rush, Theorem 2.1 (not read; unverified); §1, p. 3, preceding Remark 1.1.
+- L. J. Ratliff, Jr. and David E. Rush, [*Two Notes on Reductions of Ideals*](https://www.iumj.indiana.edu/IUMJ/FTDLOAD/1978/27/27062/pdf), *Indiana University Mathematics Journal* **27** (1978), 929–934, Theorem 2.1, p. 929, both the eventual equality of powers and the containment of every competing ideal; proof, pp. 929–930.
+- Maria Evelina Rossi and Irena Swanson, [*Notes on the behavior of the Ratliff-Rush filtration*](https://arxiv.org/pdf/math/0209308v1), *Contemporary Mathematics* **331** (2003), 313–328, DOI `10.1090/conm/331/05916`. Locators in arXiv:math/0209308v1: introduction, p. 1, secondary account of the regular-ideal characterization in Ratliff–Rush, Theorem 2.1; §1, p. 3, preceding Remark 1.1.
