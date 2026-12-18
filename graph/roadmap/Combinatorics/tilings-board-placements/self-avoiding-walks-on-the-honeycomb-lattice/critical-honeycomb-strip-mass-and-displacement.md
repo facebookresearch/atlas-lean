@@ -29,6 +29,6 @@ Separate these prerequisites and the two power comparisons; relate adjacency and
 
 ## Sources
 
-- [Comparator statement: `OAI.CriticalStrip.critical_strip_mass`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CriticalStripMass.lean#L76-L78)
+- [Claimed statement: `OAI.CriticalStrip.critical_strip_mass`](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/CriticalStripMass.lean#L76-L78)
 - [Formalization scope](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/docs/237.md)
 - [Four physical inputs and their application](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/StripMass/SidePaths.lean#L444-L457), [straight and stepped domains in the physical proof](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/StripMass/PhysicalPorts.lean#L552-L557), and [arch-polynomial identity](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Combinatorics/StripMass/NorthMass.lean#L424-L427).

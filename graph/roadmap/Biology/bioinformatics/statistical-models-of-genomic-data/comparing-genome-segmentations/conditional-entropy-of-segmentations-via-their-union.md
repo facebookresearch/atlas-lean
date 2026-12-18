@@ -20,11 +20,7 @@ Consequently $H(P\mid Q)$ and $H(Q\mid P)$ can be computed in $O(k_P+k_Q)$ time.
 
 ## Expansion
 
-Derived here, expanding the source's own proof of Lemma 1; the source obtains $H(P\mid Q)=H(P)$ for a single-segment $Q$ from Lemma 1, but the rest of the derivation of the two examples and the closed form of $D_H$ are not stated by the cited sources:
-
-The non-empty intersections $\bar p_i\cap\bar q_j$ are exactly the segments of $U$, so $-\sum_{i,j}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i,\bar q_j)=H(U)$. Writing $\log\Pr(\bar p_i\mid\bar q_j)=\log\Pr(\bar p_i,\bar q_j)-\log\Pr(\bar q_j)$ and summing over $i$ first gives $H(U)+\sum_j\Pr(\bar q_j)\log\Pr(\bar q_j)=H(U)-H(Q)$. The two extreme examples follow directly from the union formula, since in the first case $U=P$ and in the second $U=Q$. Applying the union formula to both conditional entropies gives $D_H(P,Q)=2H(U)-H(P)-H(Q)$.
-
-(Derived, not stated in the source.) The $O(k_P+k_Q)$ computation merges the two sorted boundary lists to obtain the boundaries of $U$.
+The source's proof of Lemma 1 (Haiminen, Mannila and Terzi, Methods) reads (its mathematics typeset here): $H(P\mid Q)=-\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i\mid\bar q_j)=-\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar p_i,\bar q_j)+\sum_{i=1}^{k_P}\sum_{j=1}^{k_Q}\Pr(\bar p_i,\bar q_j)\log\Pr(\bar q_j)=H(U)+\sum_{j=1}^{k_Q}\log\Pr(\bar q_j)\sum_{i=1}^{k_P}\Pr(\bar p_i,\bar q_j)=H(U)+\sum_{j=1}^{k_Q}\log\Pr(\bar q_j)\Pr(\bar q_j)=H(U)-H(Q)$. The same section states that the algorithm runs in time $O(k_P+k_Q)$, and gives the two extreme examples.
 
 ## Sources
 

@@ -127,4 +127,4 @@ converse follows by dualizing the formula and using determinacy.
 This variant is from M. Hofmann and H. Rueß, [*Certification for μ calculus with winning strategies*](https://arxiv.org/abs/1401.1693v1), arXiv:1401.1693v1: §2, Lemma 1 (p. 3), §3, Theorem 1 (pp. 4–5), and §3.2, Theorem 2 and Corollary 1 (pp. 7–9). The preprint's transition relations are total (§2, p. 3). For semantic duality, see M. Hofmann, C. Neukirchen and H. Rueß, [*Certification for μ-Calculus with Winning Strategies*](https://doi.org/10.1007/978-3-319-32582-8_8), SPIN 2016, §2.1, Lemma 1 (p. 114). See also [positional determinacy for parity games on arbitrary arenas](../../../TheoryOfComputation/omega-automata-and-games/muller-rabin-and-streett-games/parity-games-on-arbitrary-arenas-are-positionally-determined.md).
 
 - [Satisfaction is winning the binder-stack model-checking game](binder-stack-game-iff-satisfaction.md)
-- [Approximants and signatures for the modal μ-calculus](approximants-and-signatures-for-the-modal.md)
+- [Approximants and signatures for the modal μ-calculus](approximants-and-signatures/README.md)

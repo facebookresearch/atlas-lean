@@ -21,29 +21,27 @@ and $\sqrt{\cdot}$ the
 
 ## Remarks
 
-- *Theorem 19.2.* The source states: "Assumption 19.1. The following hold: (a) $1 \le \beta_1 \le \beta_2 \le \dots \le
-  \beta_n$. (b) $\max_{t \in [n]} \sup_{a, b \in \mathcal{A}_t} \langle \theta^*, a - b \rangle \le 1$. (c)
-  $\lVert a \rVert_2 \le L$ for all $a \in \bigcup_{t=1}^n \mathcal{A}_t$. (d) There exists a $\delta \in (0, 1)$ such
-  that with probability $1 - \delta$, for all $t \in [n]$, $\theta^* \in C_t$ where $C_t$ satisfies Eq. (19.7)." and
-  "Theorem 19.2. Under the conditions of Assumption 19.1 with probability $1 - \delta$, the regret of LinUCB satisfies
-  $\hat R_n \le \sqrt{8 n \beta_n \log \frac{\det V_n}{\det V_0}} \le \sqrt{8 d n \beta_n \log \frac{d\lambda +
-  nL^2}{d\lambda}}$." (p. 243). There $\hat R_n$ is the random (pseudo-)regret
-  $\hat R_n = \sum_{t=1}^n \max_{a \in \mathcal{A}_t} \langle \theta^*, a - A_t \rangle$ of Section 19.2 (p. 240), and
-  Eq. (19.7) assumes "that the confidence set $C_t$ is closed" (p. 242). The proof of Theorem 19.2 begins: "By part (d)
-  of Assumption 19.1, it suffices to prove the bound on the event that $\theta^* \in C_t$ for all rounds $t \in [n]$.
-  Let $A^*_t = \operatorname{argmax}_{a \in \mathcal{A}_t} \langle \theta^*, a \rangle$ be an optimal action for round
-  $t$" (p. 244).
+- *Theorem 19.2.* The source's Assumption 19.1 (p. 243) collects four conditions: (a) $1 \le \beta_1 \le \beta_2 \le
+  \dots \le \beta_n$; (b) $\max_{t \in [n]} \sup_{a, b \in \mathcal{A}_t} \langle \theta^*, a - b \rangle \le 1$; (c)
+  $\lVert a \rVert_2 \le L$ for every $a \in \bigcup_{t=1}^n \mathcal{A}_t$; (d) for some $\delta \in (0, 1)$, with
+  probability $1 - \delta$ the parameter $\theta^*$ lies in $C_t$ for every $t \in [n]$, each $C_t$ satisfying Eq.
+  (19.7). Under these conditions its Theorem 19.2 (same page) bounds the regret of LinUCB, with probability $1 - \delta$,
+  by $\hat R_n \le \sqrt{8 n \beta_n \log \frac{\det V_n}{\det V_0}} \le \sqrt{8 d n \beta_n \log \frac{d\lambda +
+  nL^2}{d\lambda}}$. Here $\hat R_n$ is the random (pseudo-)regret $\hat R_n = \sum_{t=1}^n \max_{a \in \mathcal{A}_t}
+  \langle \theta^*, a - A_t \rangle$ of Section 19.2 (p. 240), and Eq. (19.7) takes the confidence set $C_t$ to be
+  closed (p. 242). The proof of Theorem 19.2 (p. 244) first uses part (d) to restrict attention to the event that
+  $\theta^* \in C_t$ in every round $t \in [n]$, and names $A^*_t = \operatorname{argmax}_{a \in \mathcal{A}_t} \langle
+  \theta^*, a \rangle$ an optimal action of round $t$.
 - *How the page extends it.* The page extends Theorem 19.2 of the source, which also takes the confidence sets closed and
   built from the earlier actions and rewards (Eq. (19.7)) and the maximum of $\langle \theta^*, \cdot \rangle$ on each
   $\mathcal{A}_t$ attained, at the optimal actions $A_t^*$ of its proof: here neither is needed, as the proof below uses
   suprema, and the sum uses the supremum over $\mathcal{A}_t$, which is the source's maximum when it is attained.
-- *Choices of the radii.* "Theorem 20.5 in the next chapter shows that $\beta_n$ may be chosen to be
-  $\sqrt{\beta_n} = \sqrt{\lambda}\, m_2 + \sqrt{2 \log(1/\delta) + d \log((d\lambda + n L^2)/(d\lambda))}$, (19.8)
-  where $m_2$ is an upper bound on $\lVert \theta^* \rVert_2$" (p. 243), and "$(\beta_t)_{t=1}^n$ as defined in
-  Eq. (19.8) can be replaced with a data-dependent quantity that is strictly smaller:
-  $\beta_t^{1/2} = m_2 \sqrt{\lambda} + \sqrt{2 \log(1/\delta) + \log(\det(V_{t-1}) / \lambda^d)}$. (19.14)" (Note 3 of
-  Section 19.4, p. 246). Theorem 20.5 is the
-  [confidence ellipsoid of regularized least squares](confidence-ellipsoid-of-regularized-least-squares.md).
+- *Choices of the radii.* The source (p. 243) announces that Theorem 20.5 of its next chapter allows the choice
+  $\sqrt{\beta_n} = \sqrt{\lambda}\, m_2 + \sqrt{2 \log(1/\delta) + d \log((d\lambda + n L^2)/(d\lambda))}$ (19.8), with
+  $m_2$ any upper bound on $\lVert \theta^* \rVert_2$. Note 3 of Section 19.4 (p. 246) adds that the radii of Eq. (19.8)
+  may be traded for a strictly smaller quantity computed from the data,
+  $\beta_t^{1/2} = m_2 \sqrt{\lambda} + \sqrt{2 \log(1/\delta) + \log(\det(V_{t-1}) / \lambda^d)}$ (19.14). Theorem 20.5
+  is the [confidence ellipsoid of regularized least squares](confidence-ellipsoid-of-regularized-least-squares.md).
 
 ## Proof
 
