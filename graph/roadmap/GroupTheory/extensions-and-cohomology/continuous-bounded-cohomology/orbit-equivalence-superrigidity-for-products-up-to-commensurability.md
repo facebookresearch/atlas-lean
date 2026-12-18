@@ -1,6 +1,6 @@
 # Orbit equivalence superrigidity for products up to commensurability
 
-Let $\Gamma_1$ and $\Gamma_2$ be torsion-free countable groups with $H^2_{\mathrm b}(\Gamma_i, \ell^2(\Gamma_i)) \neq 0$, let $\Gamma = \Gamma_1 \times \Gamma_2$, and let $(X, \mu)$ be an essentially free probability measure-preserving $\Gamma$-space that is irreducible: both $\Gamma_1$ and $\Gamma_2$ act ergodically on $X$. Let $(Y,\nu)$ be an essentially free, mildly mixing, probability measure-preserving action of a countable group $\Lambda$, and suppose that the $\Gamma$- and $\Lambda$-actions are orbit equivalent. Then:
+Let $\Gamma_1$ and $\Gamma_2$ be torsion-free countable [groups](../../../GroupTheory/group-basics/group.md) with $H^2_{\mathrm b}(\Gamma_i, \ell^2(\Gamma_i)) \neq 0$, let $\Gamma = \Gamma_1 \times \Gamma_2$, and let $(X, \mu)$ be an essentially free probability measure-preserving $\Gamma$-space that is irreducible: both $\Gamma_1$ and $\Gamma_2$ act ergodically on $X$. Let $(Y,\nu)$ be an essentially free, mildly mixing, probability measure-preserving action of a countable group $\Lambda$, and suppose that the $\Gamma$- and $\Lambda$-actions are orbit equivalent. Then:
 
 1. $\Gamma$ has a finite [index](../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md) [subgroup](../../../GroupTheory/group-basics/subgroup.md) $\Gamma_0$ that maps onto each factor $\Gamma_1$, $\Gamma_2$, and $\Lambda$ has a finite [normal subgroup](../../../GroupTheory/group-basics/normal-subgroup.md) $N$ of order $[\Gamma : \Gamma_0]$ fitting into an exact sequence $1 \to N \to \Lambda \to \Gamma_0 \to 1$; and
 2. up to an [automorphism](../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md) of $\Gamma$, the $\Gamma$-action on $(X,\mu)$ is isomorphic to the $\Gamma$-space induced from the action of $\Gamma_0 \cong \Lambda/N$ on $(N\backslash Y,\nu)$.
@@ -13,6 +13,7 @@ Let $\Gamma_1$ and $\Gamma_2$ be torsion-free countable groups with $H^2_{\mathr
 - [Normal subgroup](../../../GroupTheory/group-basics/normal-subgroup.md)
 - [Index of a subgroup](../../../GroupTheory/group-basics/cosets-index-and-normality/subgroup-index.md)
 - [Automorphism group](../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/automorphism-group.md)
+- [Group](../../../GroupTheory/group-basics/group.md)
 
 ## Proof depends on
 
@@ -22,10 +23,11 @@ Let $\Gamma_1$ and $\Gamma_2$ be torsion-free countable groups with $H^2_{\mathr
 - [Orbit of a point under a group action](../../permutation-groups/group-actions/orbit.md)
 - [Hilbert space](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md)
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [Group](../../../GroupTheory/group-basics/group.md)
 
 ## Expansion
 
-- Define a probability $\Gamma$-space as a standard probability space $(X, \mu)$ with a [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $\mu$-preserving action of a countable group $\Gamma$ that is essentially free, meaning that almost every point has trivial [stabiliser](../../permutation-groups/group-actions/stabilizer-group-action.md) (Monod and Shalom, 2006, the convention before Definition 1.4, p. 826).
+- Define a probability $\Gamma$-space as a standard probability space $(X, \mu)$ with a [measurable](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md) $\mu$-preserving action of a countable [group](../../../GroupTheory/group-basics/group.md) $\Gamma$ that is essentially free, meaning that almost every point has trivial [stabiliser](../../permutation-groups/group-actions/stabilizer-group-action.md) (Monod and Shalom, 2006, the convention before Definition 1.4, p. 826).
 - Define a probability $\Gamma$-space $(X, \mu)$ and a probability $\Lambda$-space $(Y, \nu)$ to be orbit equivalent when there is a measurable isomorphism $F \colon X \to Y$ taking the [orbit](../../permutation-groups/group-actions/orbit.md) $\Gamma x$ onto the orbit $\Lambda F(x)$, that is, $F(\Gamma x) = \Lambda F(x)$, for almost every $x \in X$ (Monod and Shalom, 2006, Definition 1.4, p. 826).
 - Define a measure-preserving action of $\Lambda$ on $(Y, \nu)$ to be mildly mixing when it has no nontrivial recurrent set: if a measurable $A \subseteq Y$ is neither null nor co-null, then $\nu(\lambda_i A \,\triangle\, A)$ does not tend to $0$ along any sequence $(\lambda_i)$ in $\Lambda$ that eventually leaves every finite subset of $\Lambda$ (Monod and Shalom, 2006, Definition 1.8, p. 828).
 - Define, for a countable group $\Gamma$, a subgroup $\Lambda$ of finite index and a probability $\Lambda$-space $(Y,\nu)$, the induced $\Gamma$-space: divide $\Gamma \times Y$ by the $\Lambda$-action $\lambda(\gamma,y)=(\lambda\gamma,\lambda y)$, scale the measure by $1/[\Gamma:\Lambda]$, and let $\Gamma$ act by $\gamma_1(\gamma_2,y)=(\gamma_2\gamma_1^{-1},y)$, which passes to the quotient (Monod and Shalom, 2006, Example 2.13(ii), p. 837).
@@ -37,7 +39,7 @@ Let $\Gamma_1$ and $\Gamma_2$ be torsion-free countable groups with $H^2_{\mathr
 - Prove that the left regular representation of a countable group $\Delta$ on $\ell^2(\Delta)$ is mixing (stated without proof in Monod and Shalom, 2006, §2.2, remark after Definition 2.15, p. 839).
 - Prove that if $(\Sigma, m)$ is a measure equivalence coupling of countable groups $\Gamma$ and $\Lambda$, $\Delta < \Gamma$ is a subgroup and $\Omega = \Sigma \times_\Lambda \check\Sigma$, then mild mixing of the $\Lambda$-action on $\Gamma\backslash\Sigma$ together with ergodicity of the $\Delta$-action on $\Lambda\backslash\Sigma$ makes the $A_i(\Delta)$-action on $A_j(\Gamma)\backslash\Omega$ ergodic for all $i \neq j$ (Monod and Shalom, 2006, Lemma 6.5, p. 864).
 - Prove that every torsion-free countable group in $\mathcal C$ has only infinite conjugacy classes apart from that of the identity (Monod and Shalom, 2006, Proposition 7.11, p. 874).
-- Prove that if every nontrivial conjugacy class of a group $\Gamma$ is infinite, then the Dirac mass at the identity is the only [probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\Gamma$ invariant under conjugation (stated without proof in Monod and Shalom, 2006, Lemma 6.4, p. 864).
+- Prove that if every nontrivial conjugacy class of a [group](../../../GroupTheory/group-basics/group.md) $\Gamma$ is infinite, then the Dirac mass at the identity is the only [probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md) on $\Gamma$ invariant under conjugation (stated without proof in Monod and Shalom, 2006, Lemma 6.4, p. 864).
 - Prove that if $(Z, \zeta)$ is a measure equivalence coupling of countable groups $\Gamma$ and $\Lambda$, $E \subseteq Z$ is a fundamental domain for $\Gamma$, and the associated cocycle $\Lambda \times E \to \Gamma$ is cohomologous to a cocycle taking values essentially in a subgroup $\Gamma_0 < \Gamma$, then $\Gamma_0$ has finite index in $\Gamma$ (Monod and Shalom, 2006, Lemma 6.1, p. 863).
 
 ## Sources
