@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Probability.FinitePartialExchangeability
+import Mathlib.Algebra.Polynomial.Roots
 
 /-!
 # Tests for finite partial exchangeability and counting statistics
@@ -17,9 +18,10 @@ Decompositions into single variables, into one block and into two blocks of one 
 expected widths. The uniform law and the point mass at the all-ones assignment are exchangeable for
 every decomposition into blocks of equal size, while a point mass at an assignment whose two blocks
 differ is not. For two binary variables in two blocks of width one, the numbers given by
-`exchangeableDecomposition_blockCounts` agree with a direct count. A point mass with a constant
-statistic shows that the mixture identity of `partialExchangeability_mixture` needs partial
-exchangeability.
+`exchangeableDecomposition_blockCounts` agree with a direct count, and its polynomial is `X + 1`.
+The sum of the two point masses on `Bool` is twice the uniform law by
+`partialExchangeability_mixture`, and a point mass with a constant statistic shows that the
+mixture identity needs partial exchangeability.
 -/
 
 namespace MathlibExtTest.Probability.FinitePartialExchangeability
@@ -121,12 +123,33 @@ example : (Finset.univ.filter fun x => blockCounts single x = fun _ => 1).card =
 example : (Finset.univ.filter fun x => blockCounts single x = fun _ => 1).card = 2 := by
   decide
 
--- The number of count vectors for two blocks of width one is the value at two of the polynomial
--- given by the theorem.
-example : ∃ p : Polynomial ℚ, p.eval 2 = 3 := by
+-- For blocks of width one, the polynomial given by the theorem takes the value `m + 1` at every
+-- natural number `m`, so it is `X + 1`.
+example : ∃ p : Polynomial ℚ, (∀ m : ℕ,
+    p.eval (m : ℚ) = ((m + 2 ^ 1 - 1).choose (2 ^ 1 - 1) : ℚ)) ∧ p = Polynomial.X + 1 := by
   obtain ⟨p, hp⟩ := (exchangeableDecomposition_blockCounts _ single
     (uniformOn_isExchangeableDecomposition single)).2.2.2.1
-  exact ⟨p, by simpa using hp 2⟩
+  refine ⟨p, hp, Polynomial.eq_of_infinite_eval_eq _ _ ?_⟩
+  refine Set.infinite_of_injective_forall_mem (f := fun m : ℕ => (m : ℚ)) Nat.cast_injective
+    fun m => ?_
+  simp [hp m]
+
+-- The point masses at 0 and 1 on {0, 1} add up to a law that gives each point mass one, so it is
+-- partially exchangeable for a constant statistic, and the mixture identity writes it as twice the
+-- uniform law.
+example : (Measure.dirac true + Measure.dirac false : Measure Bool) =
+    (2 : ENNReal) • uniformOn (Set.univ : Set Bool) := by
+  have hT : Function.FactorsThrough
+      (fun x => (Measure.dirac true + Measure.dirac false : Measure Bool) {x})
+      (fun _ : Bool => ()) := by
+    intro a b _
+    cases a <;> cases b <;> simp [Set.indicator]
+  have hpre : (fun _ : Bool => ()) ⁻¹' {()} = Set.univ := by ext; simp
+  have h := (partialExchangeability_mixture _ _ hT).1
+  rw [Finset.image_const Finset.univ_nonempty, Finset.sum_singleton, hpre] at h
+  rw [h]
+  congr 1
+  simp [one_add_one_eq_two]
 
 -- Partial exchangeability cannot be dropped from the mixture identity: for the point mass at 1 on
 -- {0, 1} and a constant statistic, the mixture is the uniform law, which gives 0 mass 1/2.

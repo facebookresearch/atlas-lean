@@ -12,11 +12,10 @@ public import Mathlib.Probability.UniformOn
 public import Mathlib.Data.Nat.Choose.Multinomial
 public import Mathlib.Algebra.Polynomial.Eval.Defs
 public import Mathlib.Order.Partition.Finpartition
-import MathlibExt.Data.Fintype.FiberTransport
+import MathlibExt.InformationTheory.MethodOfTypes
 import Mathlib.Data.Finsupp.Multiset
 import Mathlib.Data.Sym.Card
-import Mathlib.GroupTheory.Perm.DomMulAct
-import Mathlib.RingTheory.Polynomial.Pochhammer
+import Mathlib.RingTheory.Polynomial.HilbertPoly
 
 /-!
 # Finite partial exchangeability and counting statistics
@@ -28,9 +27,9 @@ sets of `T`, weighted by the masses of the level sets. A decomposition of the va
 has as `decompositionWidth` the largest number of variables in a block. For binary variables
 decomposed into blocks of equal size, `IsExchangeableDecomposition` says that the law is invariant
 under every permutation of the blocks, and `blockCounts` records how many blocks take each
-pattern.
-`exchangeableDecomposition_blockCounts` shows that the block counts are a statistic of partial
-exchangeability, describes and counts their values, and counts the assignments with each value.
+pattern. `exchangeableDecomposition_blockCounts` shows that the block counts are a statistic of
+partial exchangeability, describes and counts their values, and counts the assignments with each
+value.
 
 ## Main definitions
 
@@ -42,8 +41,8 @@ exchangeability, describes and counts their values, and counts the assignments w
 
 * `partialExchangeability_mixture`: a partially exchangeable law is a mixture of uniform laws on
   the level sets of its statistic.
-* `blockPartition_card_and_width`: a decomposition into blocks of equal size has that size as
-  width.
+* `blockPartition_card_and_width`: a decomposition into at least one block, all of the same size,
+  has that size as width.
 * `exchangeableDecomposition_blockCounts`: the block counts of an exchangeable decomposition.
 
 ## Implementation notes
@@ -56,6 +55,9 @@ exchangeability, describes and counts their values, and counts the assignments w
   the `r`-th variable of block `j`. A general decomposition is a `Finpartition` of the variables,
   and `blockPartition e` is the one into the blocks of `e`. A count vector is a function from the
   patterns `Fin w → Bool` to `ℕ`.
+* The counting uses the method of types of `MathlibExt.InformationTheory.MethodOfTypes`: the block
+  counts of an assignment are the letter counts of the type `seqType` of its tuple of block words,
+  so the assignments with given block counts correspond to a type class `typeClass`.
 
 ## References
 
@@ -96,7 +98,7 @@ the sum running over the values $t$ that $T$ attains, and $\mu(S_t) = |S_t|\, \m
 $x \in S_t$.
 
 Source: [M. Niepert and G. Van den Broeck, *Tractability through Exchangeability: A New Perspective
-on Efficient Probabilistic Inference* (Definition 3, Theorem 1 and the paragraph after it,
+on Efficient Probabilistic Inference* (Definition 3, Theorem 1 and the two paragraphs after it,
 p. 3)][niepert2014tractability], where it is stated for a probability distribution of binary
 variables and a statistic with values in a finite set, with the sum over all values of the
 statistic. -/
@@ -151,8 +153,8 @@ def blockPartition [Fintype ι] [DecidableEq ι] (e : ι ≃ Fin k × Fin w) :
   @Finpartition.ofSetoid ι _ _ (Setoid.ker fun i => (e i).1)
     (fun a b => inferInstanceAs (Decidable ((e a).1 = (e b).1)))
 
-/-- **A decomposition into blocks of equal size has that size as width.** Let $X_i$, for $i$ in a
-finite set $I$, be variables, and let
+/-- **Width of a decomposition into blocks of equal size.** Let $X_i$, for $i$ in a finite set $I$,
+be variables, and let
 $e : I \to \{1, \dots, k\} \times \{1, \dots, w\}$ be a bijection with $k \ge 1$, where
 $e(i) = (j, r)$ means that $X_i$ is the $r$-th variable of block $j$. In the decomposition of the
 variables into the blocks $\{i \in I : e(i) \in \{j\} \times \{1, \dots, w\}\}$, every block has
@@ -160,7 +162,7 @@ $w$ variables, and the width of the decomposition is $w$.
 
 Source: [M. Niepert and G. Van den Broeck, *Tractability through Exchangeability: A New Perspective
 on Efficient Probabilistic Inference* (Definition 4 and the remarks after Definition 6,
-p. 4)][niepert2014tractability]. -/
+p. 4)][niepert2014tractability], where it is stated for exchangeable decompositions. -/
 theorem blockPartition_card_and_width [Fintype ι] [DecidableEq ι] (e : ι ≃ Fin k × Fin w)
     (hk : 0 < k) :
     (∀ B ∈ (blockPartition e).parts, B.card = w) ∧ decompositionWidth (blockPartition e) = w := by
@@ -235,118 +237,22 @@ private def blockWords (e : ι ≃ Fin k × Fin w) : (ι → Bool) ≃ (Fin k �
 private lemma blockWords_apply (e : ι ≃ Fin k × Fin w) (x : ι → Bool) (j : Fin k) (r : Fin w) :
     blockWords e x j r = x (e.symm (j, r)) := rfl
 
--- A multiset of `k` elements is the multiset of values of a function on `Fin k`.
-private lemma exists_map_univ_eq {β : Type*} (s : Multiset β) (hs : Multiset.card s = k) :
-    ∃ g : Fin k → β, Multiset.map g Finset.univ.val = s := by
-  subst hs
-  refine ⟨fun j => s.toList.get (j.cast (Multiset.length_toList s).symm), ?_⟩
-  rw [Fin.univ_val_map]
-  conv_rhs => rw [← Multiset.coe_toList s]
-  congr 1
-  exact (List.ofFn_congr (Multiset.length_toList s).symm _).trans (List.ofFn_get _)
+open MathlibExt.InformationTheory.MethodOfTypes (seqType typeClass mem_typeClass count_seqType
+  sum_count exists_seqType_eq exists_perm_of_seqType_eq card_typeClass_mul_prod_factorial)
 
--- The size of a fiber of a function on a finite type is a multiplicity of its multiset of values.
-private lemma card_filter_eq_count {α β : Type*} [Fintype α] [DecidableEq β] (g : α → β) (b : β) :
-    (Finset.univ.filter fun a => g a = b).card = (Multiset.map g Finset.univ.val).count b := by
-  rw [Multiset.count_map, Finset.card_def, Finset.filter_val]
-  exact congrArg Multiset.card (Multiset.filter_congr fun a _ => eq_comm)
-
--- The fiber sizes of a function on `Fin k` with values in a finite type sum to `k`, and every
--- weak composition of `k` is the vector of fiber sizes of such a function.
-private lemma range_fiberCard {β : Type*} [Fintype β] [DecidableEq β] :
-    Set.range (fun (g : Fin k → β) (b : β) => (Finset.univ.filter fun j => g j = b).card) =
-      {c | ∑ b, c b = k} := by
-  ext c
-  constructor
-  · rintro ⟨g, rfl⟩
-    rw [Set.mem_ofPred_eq, ← Finset.card_eq_sum_card_fiberwise (fun j _ => Finset.mem_univ (g j)),
-      Finset.card_univ, Fintype.card_fin]
-  · intro hc
-    set s := (Sym.equivNatSumOfFintype β k).symm ⟨c, hc⟩
-    obtain ⟨g, hg⟩ := exists_map_univ_eq (s : Multiset β) s.2
-    refine ⟨g, funext fun b => ?_⟩
-    have hcount := Sym.coe_equivNatSumOfFintype_apply_apply (α := β) (n := k) s b
-    rw [Equiv.apply_symm_apply] at hcount
-    simp only
-    rw [card_filter_eq_count, hg]
-    exact hcount.symm
-
--- The number of functions on `Fin k` with prescribed fiber sizes is the multinomial coefficient:
--- precomposing one of them with the `k!` permutations of `Fin k` gives each of them exactly as
--- often as the permutations that fix it, `∏ b, (c b)!` of them.
-private lemma card_fiberCard_eq_multinomial {β : Type*} [Fintype β] [DecidableEq β]
-    (c : β → ℕ) (hc : ∑ b, c b = k) :
-    (Finset.univ.filter fun g : Fin k → β =>
-        (fun b => (Finset.univ.filter fun j => g j = b).card) = c).card =
-      Nat.multinomial Finset.univ c := by
-  classical
-  obtain ⟨g₀, hg₀⟩ : c ∈ Set.range
-      (fun (g : Fin k → β) (b : β) => (Finset.univ.filter fun j => g j = b).card) := by
-    rw [range_fiberCard]; exact hc
-  set S := Finset.univ.filter fun g : Fin k → β =>
-    (fun b => (Finset.univ.filter fun j => g j = b).card) = c with hS
-  have hfiber : ∀ b, Fintype.card {j // g₀ j = b} = c b := fun b => by
-    rw [Fintype.card_subtype]; exact congrFun hg₀ b
-  have hmaps : ∀ σ ∈ (Finset.univ : Finset (Equiv.Perm (Fin k))), g₀ ∘ σ ∈ S := by
-    intro σ _
-    rw [hS, Finset.mem_filter, ← hg₀]
-    refine ⟨Finset.mem_univ _, funext fun b => ?_⟩
-    change (Finset.univ.filter fun j => (g₀ ∘ σ) j = b).card =
-      (Finset.univ.filter fun j => g₀ j = b).card
-    rw [← Fintype.card_subtype, ← Fintype.card_subtype]
-    exact Fintype.card_congr (σ.subtypeEquiv fun _ => Iff.rfl)
-  have hstab : ∀ g ∈ S, (Finset.univ.filter fun σ : Equiv.Perm (Fin k) => g₀ ∘ σ = g).card =
-      ∏ b, (c b).factorial := by
-    intro g hg
-    rw [hS, Finset.mem_filter] at hg
-    obtain ⟨p, hp⟩ := Fintype.exists_perm_of_fiber g g₀ fun b => by
-      rw [hfiber, Fintype.card_subtype]; exact congrFun hg.2 b
-    have hgp : g = g₀ ∘ p := funext fun j => (hp j).symm
-    rw [← Finset.prod_congr rfl fun b _ => congrArg Nat.factorial (hfiber b),
-      ← DomMulAct.stabilizer_card, Fintype.card_subtype]
-    refine Finset.card_nbij' (fun σ => σ * p⁻¹) (fun τ => τ * p) ?_ ?_ ?_ ?_
-    · intro σ hσ
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hσ ⊢
-      rw [Equiv.Perm.coe_mul, ← Function.comp_assoc, hσ, hgp, Function.comp_assoc,
-        ← Equiv.Perm.coe_mul, mul_inv_cancel, Equiv.Perm.coe_one, Function.comp_id]
-    · intro τ hτ
-      simp only [Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_ofPred_eq] at hτ ⊢
-      rw [Equiv.Perm.coe_mul, ← Function.comp_assoc, hτ, hgp]
-    · intro σ _
-      simp
-    · intro τ _
-      simp
-  have hcount : (Fintype.card (Fin k)).factorial = S.card * ∏ b, (c b).factorial := by
-    rw [← Fintype.card_perm, ← Finset.card_univ, Finset.card_eq_sum_card_fiberwise hmaps,
-      Finset.sum_congr rfl hstab, Finset.sum_const, smul_eq_mul]
-  have hspec := Nat.multinomial_spec Finset.univ c
-  rw [hc] at hspec
-  rw [Fintype.card_fin] at hcount
-  refine Nat.eq_of_mul_eq_mul_left
-    (Finset.prod_pos (s := Finset.univ) fun b _ => Nat.factorial_pos (c b)) ?_
-  rw [hspec, hcount, mul_comm]
-
--- The binomial coefficient `(n + m).choose m` is a polynomial function of `n`.
-private lemma exists_polynomial_eval_eq_choose (m : ℕ) :
-    ∃ p : Polynomial ℚ, ∀ n : ℕ, p.eval (n : ℚ) = ((n + m).choose m : ℚ) := by
-  refine ⟨Polynomial.C ((m.factorial : ℚ)⁻¹) * (ascPochhammer ℚ m).comp (Polynomial.X + 1),
-    fun n => ?_⟩
-  have h := ascPochhammer_nat_eq_natCast_ascFactorial ℚ (n + 1) m
-  rw [Nat.ascFactorial_eq_factorial_mul_choose] at h
-  simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_comp, Polynomial.eval_add,
-    Polynomial.eval_X, Polynomial.eval_one]
-  rw [show (n : ℚ) + 1 = ((n + 1 : ℕ) : ℚ) by push_cast; ring, h]
-  have hm : (m.factorial : ℚ) ≠ 0 := by exact_mod_cast (Nat.factorial_pos m).ne'
-  push_cast
-  field_simp
+-- The block counts of `x` are the letter counts of the type of its tuple of block words.
+private lemma blockCounts_eq_count (e : ι ≃ Fin k × Fin w) (x : ι → Bool) (b : Fin w → Bool) :
+    blockCounts e x b = (seqType (blockWords e x) : Multiset (Fin w → Bool)).count b := by
+  rw [count_seqType, Fintype.card_subtype]
+  rfl
 
 /-- **Block counts of an exchangeable decomposition.** Let $X_i$, for $i$ in a finite set $I$, be
 binary variables, let $\mu$ be a measure on the assignments $x : I \to \{0, 1\}$, for instance
-their law, and let $e : I \to \{1, \dots, k\} \times \{1, \dots, w\}$ decompose the variables into
-$k$ blocks of $w$ variables, $e(i) = (j, r)$ meaning that $X_i$ is the $r$-th variable of block
-$j$. Suppose that the decomposition is exchangeable for $\mu$: for every permutation $\pi$ of
-$\{1, \dots, k\}$ and every assignment $x$, the assignment under which each block $j$ takes the
-word that block $\pi(j)$ takes under $x$ has the same mass as $x$. Let
+their law, and let $e : I \to \{1, \dots, k\} \times \{1, \dots, w\}$ be a bijection that
+decomposes the variables into $k$ blocks of $w$ variables, $e(i) = (j, r)$ meaning that $X_i$ is
+the $r$-th variable of block $j$. Suppose that the decomposition is exchangeable for $\mu$: for
+every permutation $\pi$ of $\{1, \dots, k\}$ and every assignment $x$, the assignment under which
+each block $j$ takes the word that block $\pi(j)$ takes under $x$ has the same mass as $x$. Let
 $T(x) = (c_b)_{b \in \{0,1\}^w}$ be the block counts of $x$, where $c_b$ is the number of blocks
 $j$ whose word $(x(e^{-1}(j, 1)), \dots, x(e^{-1}(j, w)))$ is $b$. Then:
 
@@ -363,8 +269,8 @@ $j$ whose word $(x(e^{-1}(j, 1)), \dots, x(e^{-1}(j, w)))$ is $b$. Then:
 
 Source: [M. Niepert and G. Van den Broeck, *Tractability through Exchangeability: A New Perspective
 on Efficient Probabilistic Inference* (Definitions 4 and 6, p. 4, and the proof of Theorem 4,
-pp. 4–5)][niepert2014tractability], where the count in 4 is written as a product of binomial
-coefficients; 3 is derived here. -/
+pp. 4–5)][niepert2014tractability], where it is stated for a probability distribution and the
+count in 4 is written as a product of binomial coefficients; 3 is derived here. -/
 theorem exchangeableDecomposition_blockCounts [Fintype ι] [DecidableEq ι] (μ : Measure (ι → Bool))
     (e : ι ≃ Fin k × Fin w) (h : IsExchangeableDecomposition μ e) :
     Function.FactorsThrough (fun x => μ {x}) (blockCounts e) ∧
@@ -374,21 +280,46 @@ theorem exchangeableDecomposition_blockCounts [Fintype ι] [DecidableEq ι] (μ 
         p.eval (m : ℚ) = ((m + 2 ^ w - 1).choose (2 ^ w - 1) : ℚ)) ∧
       ∀ c : (Fin w → Bool) → ℕ, ∑ b, c b = k →
         (Finset.univ.filter fun x => blockCounts e x = c).card = Nat.multinomial Finset.univ c := by
-  have hcomp : blockCounts e = (fun (g : Fin k → Fin w → Bool) (b : Fin w → Bool) =>
-      (Finset.univ.filter fun j => g j = b).card) ∘ blockWords e := rfl
+  have hcount := blockCounts_eq_count e
+  -- the type whose letter counts are a weak composition `c` of `k`
+  have hsym : ∀ (c : (Fin w → Bool) → ℕ) (hc : ∑ b, c b = k) (b : Fin w → Bool),
+      (((Sym.equivNatSumOfFintype (Fin w → Bool) k).symm ⟨c, hc⟩ : Sym (Fin w → Bool) k) :
+        Multiset (Fin w → Bool)).count b = c b := fun c hc b => by
+    have := Sym.coe_equivNatSumOfFintype_apply_apply (α := Fin w → Bool) (n := k)
+      ((Sym.equivNatSumOfFintype (Fin w → Bool) k).symm ⟨c, hc⟩) b
+    rw [Equiv.apply_symm_apply] at this
+    exact this.symm
+  -- the block counts of `x` are the letter counts of `s` exactly when its words have type `s`
+  have hiff : ∀ (s : Sym (Fin w → Bool) k) (x : ι → Bool),
+      blockCounts e x = (fun b => (s : Multiset (Fin w → Bool)).count b) ↔
+        seqType (blockWords e x) = s := fun s x => by
+    constructor
+    · intro h
+      exact Sym.ext (Multiset.ext.2 fun b => by rw [← hcount, h])
+    · rintro rfl
+      exact funext (hcount x)
   have hrange : Set.range (blockCounts e) = {c | ∑ b, c b = k} := by
-    rw [hcomp, (blockWords e).surjective.range_comp, range_fiberCard]
+    ext c
+    constructor
+    · rintro ⟨x, rfl⟩
+      rw [Set.mem_ofPred_eq]
+      simp only [hcount]
+      exact sum_count _
+    · intro hc
+      obtain ⟨g, hg⟩ := exists_seqType_eq ((Sym.equivNatSumOfFintype (Fin w → Bool) k).symm ⟨c, hc⟩)
+      refine ⟨(blockWords e).symm g, funext fun b => ?_⟩
+      rw [hcount, Equiv.apply_symm_apply, hg, hsym c hc b]
   have hpow : 1 ≤ 2 ^ w := Nat.one_le_two_pow
   refine ⟨fun x y hxy => ?_, hrange, ?_, ?_, fun c hc => ?_⟩
-  · obtain ⟨p, hp⟩ := Fintype.exists_perm_of_fiber (blockWords e x) (blockWords e y) fun b => by
-      rw [Fintype.card_subtype, Fintype.card_subtype]; exact congrFun hxy b
-    have hx : x = fun i => y (e.symm (p (e i).1, (e i).2)) := by
+  · obtain ⟨σ, hσ⟩ := exists_perm_of_seqType_eq ((hiff _ x).1 (hxy.trans (funext (hcount y))))
+    have hx : x = fun i => y (e.symm (σ (e i).1, (e i).2)) := by
       funext i
-      have := congrFun (hp (e i).1) (e i).2
-      rw [blockWords_apply, blockWords_apply, Prod.mk.eta, Equiv.symm_apply_apply] at this
+      have := congrFun (congrFun hσ (e i).1) (e i).2
+      rw [Function.comp_apply, blockWords_apply, blockWords_apply, Prod.mk.eta,
+        Equiv.symm_apply_apply] at this
       exact this.symm
     simp only
-    rw [hx, h p y]
+    rw [hx, h σ y]
   · rw [hrange, show Nat.card ↑{c : (Fin w → Bool) → ℕ | ∑ b, c b = k} =
         Nat.card (Sym (Fin w → Bool) k) from
           Nat.card_congr (Sym.equivNatSumOfFintype (Fin w → Bool) k).symm,
@@ -396,9 +327,24 @@ theorem exchangeableDecomposition_blockCounts [Fintype ι] [DecidableEq ι] (μ 
     simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin]
     rw [show 2 ^ w + k - 1 = k + (2 ^ w - 1) by omega,
       show k + 2 ^ w - 1 = k + (2 ^ w - 1) by omega, Nat.choose_symm_add]
-  · obtain ⟨p, hp⟩ := exists_polynomial_eval_eq_choose (2 ^ w - 1)
-    exact ⟨p, fun m => by rw [hp, show m + 2 ^ w - 1 = m + (2 ^ w - 1) by omega]⟩
-  · rw [← card_fiberCard_eq_multinomial c hc]
-    exact Finset.card_equiv (blockWords e) fun x => by simp [hcomp]
+  · refine ⟨Polynomial.preHilbertPoly ℚ (2 ^ w - 1) 0, fun m => ?_⟩
+    rw [Polynomial.preHilbertPoly_eq_choose_add_sub ℚ _ (Nat.zero_le _),
+      show m + 2 ^ w - 1 = m + (2 ^ w - 1) by omega]
+    simp
+  · obtain ⟨s, hs⟩ : ∃ s : Sym (Fin w → Bool) k, ∀ b, (s : Multiset (Fin w → Bool)).count b = c b :=
+      ⟨_, hsym c hc⟩
+    have hcard : (Finset.univ.filter fun x => blockCounts e x = c).card = (typeClass s).card := by
+      refine Finset.card_equiv (blockWords e) fun x => ?_
+      rw [Finset.mem_filter, mem_typeClass, ← hiff s x, show (fun b =>
+        (s : Multiset (Fin w → Bool)).count b) = c from funext hs]
+      simp
+    have key := card_typeClass_mul_prod_factorial s
+    rw [Finset.prod_congr rfl fun b _ => congrArg Nat.factorial (hs b)] at key
+    have hspec := Nat.multinomial_spec Finset.univ c
+    rw [hc] at hspec
+    rw [hcard]
+    refine Nat.eq_of_mul_eq_mul_left
+      (Finset.prod_pos (s := Finset.univ) fun b _ => Nat.factorial_pos (c b)) ?_
+    rw [hspec, mul_comm, key]
 
 end MathlibExt.Probability.FinitePartialExchangeability
