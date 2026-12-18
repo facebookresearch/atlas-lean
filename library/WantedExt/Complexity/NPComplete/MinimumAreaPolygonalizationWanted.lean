@@ -1,0 +1,74 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+/-
+# MINIMUM AREA POLYGONALIZATION is NP-complete
+
+Source:
+S. P. Fekete, "On simple polygonalizations with optimal area", Discrete and Computational
+Geometry 23(1) (2000), 73-110, doi:10.1007/PL00009492.
+-/
+module
+
+public import Batteries.Util.ProofWanted
+public import CSLibExt.Computability.CookLevin
+public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.MinimumAreaPolygonalizationDefs
+
+@[expose] public section
+
+namespace MetaMathlibExt.Complexity.NPComplete.MinimumAreaPolygonalization
+
+open MetaMathlibExt.Complexity.NPComplete.QuadraticProgramming (RatCode ratVal)
+
+/-!
+# MINIMUM AREA POLYGONALIZATION is NP-complete
+
+INSTANCE: a finite set `S` of points in the plane with integer coordinates, and a rational `A`.
+QUESTION: is there a simple polygon with vertex set exactly `S` and area at most `A`?
+
+This is the decision version of Fekete's MIN-AREA ("Given a finite set P of points in the
+Euclidean plane. Among all the simple polygons with vertex set P, find one with minimal
+enclosed area") for points of the integer grid, the setting of Fekete's proof: his Theorem 3.1
+shows that it is NP-complete to decide whether `n` grid points have a simple polygon of area
+`n/2 - 1`, the least possible area by Pick's theorem.
+
+A polygon with vertex set exactly `S = {p₀, …, p_{n-1}}` is given by a cyclic order of the
+points: a permutation `σ` of the indices, visiting `p_{σ 0}, p_{σ 1}, …, p_{σ (n-1)}` and back
+to `p_{σ 0}` (Mathlib's `finRotate` gives the next index). It is simple in the sense of the
+shared `MathlibExt.Geometry.SegmentVisibilityShared.IsSimplePolygon`: at least three vertices,
+nondegenerate edges, and edges (closed segments in the real plane) meeting only at the common
+vertex of consecutive edges. Consecutive edges may be collinear (a straight angle). The enclosed
+area of a simple polygon is `|∑ⱼ (xⱼ yⱼ₊₁ - xⱼ₊₁ yⱼ)| / 2` (the shoelace formula, indices mod
+`n`), which is used as the definition of its area.
+
+Encoding: the instance is decoded from a bitstring with the repository's
+canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
+bitstrings decoding to malformed instances, are no-instances. An integer coordinate is a pair
+`(p, q)` of naturals standing for `p - q`, and `A` is a rational `(p - q) / r` given as
+`((p, q), r)` (`QuadraticProgramming.RatCode`) with `0 < r`.
+
+The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
+in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
+from SAT (`Cslib.CookLevin.satDec`).
+-/
+
+/-- **MINIMUM AREA POLYGONALIZATION belongs to NP.** A yes-instance has a polynomially bounded
+certificate checkable in polynomial time. -/
+public theorem_wanted minimumAreaPolygonalization_mem_NP :
+    minimumAreaPolygonalizationDec ∈ Cslib.Complexity.NP
+
+/-- **SAT reduces to MINIMUM AREA POLYGONALIZATION.** The reduction is polynomial-time and
+preserves the decision on every bit string.
+
+For the underlying NP-hardness result: Fekete (2000), Theorem 3.1. -/
+public theorem_wanted satDec_polyManyOneRed_minimumAreaPolygonalization :
+    Cslib.Complexity.PolyManyOneRed
+      Cslib.CookLevin.satDec minimumAreaPolygonalizationDec
+
+end MetaMathlibExt.Complexity.NPComplete.MinimumAreaPolygonalization

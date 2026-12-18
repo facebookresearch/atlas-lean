@@ -1,0 +1,284 @@
+/-
+Copyright (c) Meta Platforms, Inc. and affiliates.
+All rights reserved.
+
+This source code is licensed under the license found in the
+LICENSE file in the root directory of this source tree.
+-/
+
+module
+
+import Batteries.Util.ProofWanted
+public import Mathlib.Analysis.Convex.Hull
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexCoefficients
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexEhrhart
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexFiniteMultiplicity
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexGeometricFactorization
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexHStar
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDP
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexOneSupported
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexReflexive
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexStabilization
+public import MathlibExt.Geometry.LatticePointEnumerator
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexSupportReflexive
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexMultiplicityBounds
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPEighthThreeSupportedFamilyIsNotIdp
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHStarFactorization
+public import MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPWeightedSimplexHStarFormula
+
+/-!
+# The integer decomposition property and weighted projective space simplices (statements)
+
+Statement-only targets from Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and
+Liam Solus, *The Integer Decomposition Property and Weighted Projective Space Simplices*, for the
+simplices `Δ_(1,q) = conv(e_1, …, e_n, -∑ q_i e_i)`. The theorem
+`two_supported_idp_reflexive_iff_necessary` is proved in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPTwoSupportedIdpReflexiveIffNecessary`,
+`idp_reflexive_floor_characterization` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPIdpReflexiveFloorCharacterization`,
+`almostIDP_hilbertBasis` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHilbertBasis`, where
+`IsConeLatticePoint`, `IsHilbertBasisElement` and `hilbertBasis` are defined,
+`almostIDP_exactly_two_height_two` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPExactlyTwoHeightTwo`,
+`almostIDP_hStar_factorization` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPAlmostIDPHStarFactorization`, and
+`weightedSimplex_hStar_formula` in
+`MathlibExt.Combinatorics.WeightedProjectiveSimplexIDPWeightedSimplexHStarFormula`.
+IDP, reflexivity, the Ehrhart function and the `h*`-polynomial are defined geometrically (not by
+the paper's number-theoretic criteria), so Theorems 1, 4 and 5 relate independent notions.
+-/
+
+namespace MetaMathlibExt
+
+open Filter
+
+@[expose] public section
+
+/-! ## Basic geometric and enumerative definitions -/
+
+/-- **$h^*$-unimodal polytopes.** Let $P \subseteq \mathbb{R}^n$, with coordinates indexed by a
+finite set of size $n$, and let $L_P(t)$ be the number of lattice points of the dilate
+$tP = \{t y : y \in P\}$ (taken to be $0$ if there are infinitely many). Then $P$ is
+$h^*$-unimodal when there is a unimodal polynomial $h \in \mathbb{Z}[z]$ with
+$$\Big(\sum_{t \ge 0} L_P(t)\, z^t\Big) (1 - z)^{n+1} = h(z)$$
+as formal power series, that is, an $h^*$-polynomial of $P$ that is unimodal.
+
+The identity determines $h$, so this says that the $h^*$-polynomial of $P$ exists and is unimodal;
+it is not built from the explicit formula for weighted simplices.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
+A60, Theorem 2. -/
+public def IsHStarUnimodal {ι : Type*} [Fintype ι] (P : Set (ι → ℝ)) : Prop :=
+  ∃ h : Polynomial ℤ, IsHStarPolynomial P h ∧ IsUnimodal h
+
+/-! ## Weight and support notation -/
+
+/-! ## Theorems 1--9 -/
+
+
+/-- **Affine free sum.** For sets $P \subseteq \mathbb{R}^n$ and $Q \subseteq \mathbb{R}^m$ and a
+point $v \in \mathbb{R}^m$, the affine free sum $P *_v Q \subseteq \mathbb{R}^n \times \mathbb{R}^m$
+is the convex hull of $(P \times \{0\}) \cup (\{0\} \times (Q - v))$, where
+$Q - v = \{y - v : y \in Q\}$.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
+A60, Theorem 2. -/
+public def affineFreeSum {n m : ℕ} (P : Set (Fin n → ℝ)) (Q : Set (Fin m → ℝ))
+    (v : Fin m → ℝ) : Set (Sum (Fin n) (Fin m) → ℝ) :=
+  convexHull ℝ
+    (Set.image (fun p => Sum.elim p (fun _ => 0)) P ∪
+      Set.image (fun q => Sum.elim (fun _ => 0) (q - v)) Q)
+
+/-- **Negative weight vertex.** For natural-number weights $q = (q_1, \dots, q_n)$, the negative
+weight vertex is the point $v_0 = -\sum_{i=1}^n q_i e_i$ of $\mathbb{R}^n$, whose $i$th coordinate
+is $-q_i$; here $e_1, \dots, e_n$ is the standard basis of $\mathbb{R}^n$.
+
+The weighted projective simplex with weights $q$ is the convex hull of $e_1, \dots, e_n$ and $v_0$.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
+A60, Theorem 2. -/
+public def negativeWeightVertex {n : ℕ} (q : Fin n → ℕ) : Fin n → ℝ :=
+  fun i => -(q i : ℝ)
+
+/-- **Affine free sums of IDP weighted simplices at the negative weight vertex of a reflexive
+summand are IDP.** Let $q = (q_1, \dots, q_n)$ and $p = (p_1, \dots, p_m)$ be tuples of natural
+numbers, let $\Delta_{(1,q)} \subseteq \mathbb{R}^n$ and $\Delta_{(1,p)} \subseteq \mathbb{R}^m$
+be the weighted projective space simplices of $q$ and $p$, and let $v_0 = -\sum_{i=1}^m p_i e_i$
+be the negative weight vertex of $\Delta_{(1,p)}$, where $e_1, \dots, e_m$ is the standard basis
+of $\mathbb{R}^m$. Let
+$\Delta_{(1,q)} \ast_{v_0} \Delta_{(1,p)} \subseteq \mathbb{R}^n \times \mathbb{R}^m$ be the
+affine free sum, the convex hull of
+$(\Delta_{(1,q)} \times \{0\}) \cup (\{0\} \times (\Delta_{(1,p)} - v_0))$. If $\Delta_{(1,p)}$ is
+reflexive and has the integer decomposition property and $\Delta_{(1,q)}$ has the integer
+decomposition property, then $\Delta_{(1,q)} \ast_{v_0} \Delta_{(1,p)}$ has the integer
+decomposition property.
+
+Lattice points of $\mathbb{R}^n \times \mathbb{R}^m$ are the points of
+$\mathbb{Z}^n \times \mathbb{Z}^m$.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
+A60, Theorem 2. -/
+public theorem_wanted affineFreeSum_idp {n m : ℕ} (q : Fin n → ℕ) (p : Fin m → ℕ)
+    (hpRef : IsReflexive (weightedSimplex p)) (hpIDP : HasIDP (weightedSimplex p))
+    (hqIDP : HasIDP (weightedSimplex q)) :
+    HasIDP (affineFreeSum (weightedSimplex q) (weightedSimplex p)
+      (negativeWeightVertex p))
+
+/-- **Affine free sums of weighted simplices at the negative weight vertex preserve reflexivity,
+IDP and $h^\ast$-unimodality.** Let $q = (q_1, \dots, q_n)$ and $p = (p_1, \dots, p_m)$ be tuples
+of natural numbers, let $\Delta_{(1,q)} \subseteq \mathbb{R}^n$ and
+$\Delta_{(1,p)} \subseteq \mathbb{R}^m$ be the weighted projective space simplices of $q$ and $p$,
+and let $v_0 = -\sum_{i=1}^m p_i e_i$ be the negative weight vertex of $\Delta_{(1,p)}$, where
+$e_1, \dots, e_m$ is the standard basis of $\mathbb{R}^m$. Let
+$\Delta_{(1,q)} \ast_{v_0} \Delta_{(1,p)} \subseteq \mathbb{R}^n \times \mathbb{R}^m$ be the
+affine free sum, the convex hull of
+$(\Delta_{(1,q)} \times \{0\}) \cup (\{0\} \times (\Delta_{(1,p)} - v_0))$. If $\Delta_{(1,q)}$
+and $\Delta_{(1,p)}$ are both reflexive, both have the integer decomposition property and are
+both $h^*$-unimodal, then $\Delta_{(1,q)} \ast_{v_0} \Delta_{(1,p)}$ is reflexive, has the
+integer decomposition property and is $h^*$-unimodal.
+
+Lattice points of $\mathbb{R}^n \times \mathbb{R}^m$ are the points of
+$\mathbb{Z}^n \times \mathbb{Z}^m$.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
+A60, Theorem 2. -/
+public theorem_wanted affineFreeSum_reflexive_idp_hStarUnimodal {n m : ℕ}
+    (q : Fin n → ℕ) (p : Fin m → ℕ)
+    (hqRef : IsReflexive (weightedSimplex q)) (hpRef : IsReflexive (weightedSimplex p))
+    (hqIDP : HasIDP (weightedSimplex q)) (hpIDP : HasIDP (weightedSimplex p))
+    (hqUni : IsHStarUnimodal (weightedSimplex q))
+    (hpUni : IsHStarUnimodal (weightedSimplex p)) :
+    IsReflexive (affineFreeSum (weightedSimplex q) (weightedSimplex p)
+      (negativeWeightVertex p)) ∧
+    HasIDP (affineFreeSum (weightedSimplex q) (weightedSimplex p)
+      (negativeWeightVertex p)) ∧
+    IsHStarUnimodal (affineFreeSum (weightedSimplex q) (weightedSimplex p)
+      (negativeWeightVertex p))
+
+
+/-- **Classification of three-supported vectors satisfying the necessary condition.** For
+$c, k, s \in \mathbb{N}$ and $x \in \mathbb{N}^3$, write $F_c(k, s; x)$ for the support triple of
+case $c$ with parameters $k, s$ in the three-supported classification. Let $r = (r_1, r_2, r_3)$
+and $x = (x_1, x_2, x_3)$ be triples of positive integers with $r_1 < r_2 < r_3$, and suppose that
+$1 + \sum_{i=1}^{3} x_i (r_i \bmod r_j) = r_j$ for every $j$ (the support form of the IDP
+necessary condition). Then either $r = F_c(0, 0; x)$ for some $c \in \{0, \dots, 6\}$, or there
+are integers $k, s \ge 1$ with $x_3 = skx_2 + s - k + 1$ and $r = F_7(k, s; x)$.
+
+Only this direction is stated: the case $c = 7$ with $x = (1, 1, 2)$, $k = 2$, $s = 1$ gives
+$r = (3, 20, 24)$, which fails the necessary condition.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
+A60, Theorem 9. -/
+public theorem_wanted three_supported_classification (r x : Fin 3 → ℕ)
+    (hrpos : ∀ i, 1 ≤ r i) (hxpos : ∀ i, 1 ≤ x i) (hrinc : StrictMono r) :
+    SatisfiesSupportIDPNecessary r x →
+      (∃ c : Fin 7, r = threeSupportFamily c.val 0 0 x) ∨
+      (∃ k s : ℕ, 1 ≤ k ∧ 1 ≤ s ∧ x 2 = s * k * x 1 + s - k + 1 ∧
+        r = threeSupportFamily 7 k s x)
+
+/-- **Cases (i)–(vii) of the three-support family give IDP reflexive simplices.** Let
+$x = (x_1, x_2, x_3)$ be positive integers, and let $r = (r_1, r_2, r_3)$ be the support triple
+of any one of the first seven cases, (i)–(vii), of the three-support family with parameters $x$.
+Let $q = (r_1^{x_1}, r_2^{x_2}, r_3^{x_3})$ be the list in which each $r_i$ is repeated $x_i$
+times. Then the weighted simplex $\Delta_{(1,q)}$, the convex hull of the standard basis vectors
+and $-q$, is reflexive and has the integer decomposition property.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
+A60, Theorem 9. -/
+public theorem_wanted first_seven_three_supported_families_are_idp (x : Fin 3 → ℕ)
+    (hxpos : ∀ i, 1 ≤ x i) (c : Fin 7) :
+    IsReflexive (weightedSimplexList (expandSupport (threeSupportFamily c.val 0 0 x) x)) ∧
+    HasIDP (weightedSimplexList (expandSupport (threeSupportFamily c.val 0 0 x) x))
+
+/-! ## Reflexive stabilizations and Theorems 10--13 -/
+
+/-- **Large reflexive stabilizations of weights at least $2$ with lcm at least $3$ are not
+$h^\ast$-unimodal.** Let $q = (q_1, \dots, q_n)$ be a list of natural numbers with $q_i \ge 2$
+for every $i$ and $\operatorname{lcm}(q) \ge 3$. For $m \in \mathbb{N}$ let
+$\operatorname{rs}(q, m)$ be the $m$th reflexive stabilization of $q$, let
+$\Delta_{(1,\operatorname{rs}(q,m))}$ be its weighted projective space simplex, and let
+$h_m \in \mathbb{Z}[z]$ be the $h^\ast$ formula of $\operatorname{rs}(q, m)$. Then for all
+sufficiently large $m$, the simplex $\Delta_{(1,\operatorname{rs}(q,m))}$ is not
+$h^\ast$-unimodal, and the coefficient of $z^k$ in $h_m$ is $1$ or $2$ for every $k$ with
+$0 \le k \le \deg h_m$.
+
+The hypothesis $\operatorname{lcm}(q) \ge 3$ is the journal version's. The arXiv version omits
+it, and then $q = (2)$ is a counterexample: its stabilizations have $h^\ast$-vector
+$(1, \dots, 1, 2, 1, \dots, 1)$, which is unimodal.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article
+A60, Theorem 11. -/
+public theorem_wanted stabilization_eventually_not_unimodal_coefficients_one_or_two
+    (q : List ℕ) (hq : ∀ a ∈ q, 2 ≤ a) (hlcm : 3 ≤ weightLcm q) :
+    ∀ᶠ m in atTop,
+      ¬IsHStarUnimodal (weightedSimplexList (reflexiveStabilizationAt q m)) ∧
+      ∀ k : ℕ, k ≤ (hStarFormula (reflexiveStabilizationAt q m)).natDegree →
+        (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 1 ∨
+          (hStarFormula (reflexiveStabilizationAt q m)).coeff k = 2
+
+/-- **Example of support expansion.** Expanding the support values $r = (1, 3)$ with
+multiplicities $x = (2, 1)$, that is, taking $2$ copies of $1$ followed by $1$ copy of $3$,
+gives the list $(1, 1, 3)$; in the notation $(r_1^{x_1}, r_2^{x_2})$ for this expansion,
+$(1^2, 3^1) = (1, 1, 3)$.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article A60,
+Section 2 (notation `(r_1^{x_1}, …, r_d^{x_d})`). -/
+public theorem expandSupport_example : expandSupport ![1, 3] ![2, 1] = [1, 1, 3] := by
+  decide
+
+/-- **Least common multiple of the weights $(2, 2, 3)$.** The least common multiple of the list
+$(2, 2, 3)$ is $\operatorname{lcm}(2, 2, 3) = 6$.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article A60,
+Section 2. -/
+public theorem weightLcm_example : weightLcm [2, 2, 3] = 6 := by
+  decide
+
+/-- **The $h^*$ formula for the weights $(2,2,3)$.** For $q = (2, 2, 3)$ the $h^*$ formula
+$\sum_{b=0}^{7} z^{w(q,b)}$, with weight statistic
+$w(q,b) = b - \lfloor 2b/8 \rfloor - \lfloor 2b/8 \rfloor - \lfloor 3b/8 \rfloor$, equals the
+integer polynomial $1 + 2z + 4z^2 + z^3$.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article A60,
+example after Theorem 5. -/
+public theorem hStarFormula_two_two_three :
+    hStarFormula [2, 2, 3] =
+      1 + 2 * Polynomial.X + 4 * Polynomial.X ^ 2 + Polynomial.X ^ 3 := by
+  have h : ∀ b, weightStatistic [2, 2, 3] b = b - (2 * b / 8 + (2 * b / 8 + 3 * b / 8)) := by
+    intro b; simp [weightStatistic]
+  rw [hStarFormula, show ([2, 2, 3] : List ℕ).sum + 1 = 8 from rfl]
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, h]
+  norm_num
+  ring
+
+/-- **The almost-IDP weight vector for $n = 1$.** The weight vector
+$q(n) = (1^{2n-1}, 3n, 10n, 15n)$ of Theorem 13, where $1^{2n-1}$ denotes $2n-1$ entries
+equal to $1$, taken at $n = 1$ and listed in coordinate order, is $(1, 3, 10, 15)$.
+
+Source: Benjamin Braun, Robert Davis, Derek Hanely, Morgan Lane, and Liam Solus, *The Integer
+Decomposition Property and Weighted Projective Space Simplices*, INTEGERS 24 (2024), Article A60,
+Theorem 13. -/
+public theorem almostIDPWeights_one : List.ofFn (almostIDPWeights 1) = [1, 3, 10, 15] := by
+  decide
+
+end
+
+end MetaMathlibExt

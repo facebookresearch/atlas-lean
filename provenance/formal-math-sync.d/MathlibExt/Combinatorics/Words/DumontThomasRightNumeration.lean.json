@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/Combinatorics/Words/DumontThomasRightNumeration.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "4dba65b14da8802d4bce267bd1ce4fde6be5df170eff77c97c1c15b819698ed3", "rationale": "Prove Dumont–Thomas numeration for right-infinite fixed points, moving the theorem from WantedExt/Combinatorics/Words/DumontThomasNumerationWanted.lean with its statement and docstring unchanged. Also: Reuse the existing iterate_succ_right and iterate_prefix lemmas from PalindromicRecurrentOutsideP. Also: Import and use the public substitution-iterate lemmas from PureMorphicWord instead of depending on private lemmas from PalindromicRecurrentOutsideP. Also: Prove and move `dumontThomas_numeration_rightPeriodic` from WantedExt/Combinatorics/Words/DumontThomasNumerationWanted.lean; share the existing fixed-point prefix-expansion argument. Also: Prove the unique admissible expansion of a proper prefix by reusing finite-prefix decomposition and weighted-length uniqueness."}
-  ]
-}
