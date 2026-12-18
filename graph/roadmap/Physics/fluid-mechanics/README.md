@@ -9,9 +9,8 @@ Hydrostatics and elementary fluid dynamics: hydrostatic pressure and buoyancy, B
 - [Compressible flow and shock waves](compressible-flow-and-shock-waves/README.md)
 - [Pipe and channel flow](pipe-and-channel-flow/README.md)
 - [Low-Reynolds-number flow](low-reynolds-number-flow/README.md)
-- [Flow in porous media](flow-in-porous-media/README.md)
+- [Porous media](porous-media/README.md)
 - [Reynolds transport theorem](reynolds-transport-theorem/README.md)
-- [Two-phase flow in porous media](two-phase-flow-in-porous-media/README.md)
 
 - [Effective incompressible transport](effective-incompressible-transport/README.md)
 - [Ensemble-averaged momentum: the exact mean momentum equation](ensemble-averaged-momentum-the-exact-mean-moment/README.md)
