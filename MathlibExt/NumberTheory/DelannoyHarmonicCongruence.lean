@@ -349,7 +349,7 @@ private theorem finiteLog_symm (p : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p) :
         ring
       _ = X * B * 0 := by rw [show B ^ p = 1 - X ^ p from one_sub_X_pow p]; dsimp [B]; ring
   have hd : (L.comp B).derivative = L.derivative := by
-    rw [derivative_comp, show B.derivative = -1 by simp [B], neg_one_mul]
+    rw [derivative_comp_one_sub_X]
     linear_combination -hsum
   have hL : L.natDegree < p := (finiteLog_natDegree_le p).trans_lt (by omega)
   have hLB : (L.comp B).natDegree < p := natDegree_comp_le.trans_lt (by
@@ -389,7 +389,7 @@ private theorem finiteLog_square (p : ℕ) [Fact p.Prime] (hp5 : 5 ≤ p)
     have hc : B * D.derivative.comp B = L := by
       simpa only [mul_comp, X_comp, show L.comp B = L from finiteLog_symm p hp5] using h
     change B * (D.comp B).derivative = -L
-    rw [derivative_comp, show B.derivative = -1 by simp [B], neg_one_mul, mul_neg, hc]
+    rw [derivative_comp_one_sub_X, mul_neg, hc]
   have hgeom : X * B * L.derivative = X - X ^ p := by
     have hp : p - 1 + 1 = p := by omega
     rw [mul_assoc, show B * L.derivative = 1 - X ^ (p - 1) from
@@ -455,6 +455,14 @@ private theorem binomialQuotient_spec (p : ℕ) (hp : p.Prime) {j : ℕ} (hj : j
     binomialQuotient p j * (j + 1) * p = (binomialQuotient p j * p) * (j + 1) := by ring
     _ = (p - 1).choose j * p := by rw [hq, hchoose]
 
+/-- `Nat.choose_succ_right_eq` for `n = p - 1`, cast into a commutative ring: for `j < p`,
+$\binom{p-1}{j+1}(j+1) = \binom{p-1}{j}(p - (j+1))$. -/
+private theorem cast_choose_pred_succ {R : Type*} [CommRing R] (p : ℕ) {j : ℕ} (hj : j < p) :
+    (((p - 1).choose (j + 1) : ℕ) : R) * ((j + 1 : ℕ) : R) =
+      (((p - 1).choose j : ℕ) : R) * ((p : R) - ((j + 1 : ℕ) : R)) := by
+  rw [← Nat.cast_sub (by omega : j + 1 ≤ p), show p - (j + 1) = p - 1 - j by omega,
+    ← Nat.cast_mul, ← Nat.cast_mul, Nat.choose_succ_right_eq]
+
 private theorem choose_pred_mod (p : ℕ) (hp : p.Prime) {j : ℕ} (hj : j ≤ p - 1) :
     (((p - 1).choose j : ℕ) : ZMod p) = (-1 : ZMod p) ^ j := by
   let : Fact p.Prime := ⟨hp⟩
@@ -464,17 +472,8 @@ private theorem choose_pred_mod (p : ℕ) (hp : p.Prime) {j : ℕ} (hj : j ≤ p
     have hn : ((j + 1 : ℕ) : ZMod p) ≠ 0 := by
       rw [ne_eq, ZMod.natCast_eq_zero_iff]
       exact not_dvd_succ_of_lt_pred (by omega)
-    have hc := congrArg (fun a : ℕ => (a : ZMod p)) (Nat.choose_succ_right_eq (p - 1) j)
-    simp only [Nat.cast_mul] at hc
-    have hsum : ((p - 1 - j : ℕ) : ZMod p) + ((j + 1 : ℕ) : ZMod p) = 0 := by
-      rw [← Nat.cast_add, show (p - 1 - j) + (j + 1) = p by omega, ZMod.natCast_self]
-    have hs : ((p - 1 - j : ℕ) : ZMod p) = -((j + 1 : ℕ) : ZMod p) := by
-      calc
-        _ = ((p - 1 - j : ℕ) : ZMod p) + ((j + 1 : ℕ) : ZMod p) -
-            ((j + 1 : ℕ) : ZMod p) := by ring
-        _ = _ := by rw [hsum, zero_sub]
     apply mul_right_cancel₀ hn
-    rw [hc, hs, ih (by omega), pow_succ]
+    rw [cast_choose_pred_succ p (by omega), ZMod.natCast_self, ih (by omega), pow_succ]
     ring
 
 /-- **Signed binomial quotient modulo a prime.** For a prime $p$ and $j < p-1$,
@@ -642,14 +641,10 @@ private theorem choose_pred_mod_sq (p : ℕ) (hp : p.Prime) {j : ℕ} (hj : j �
     have hu : IsUnit b :=
       (ZMod.isUnit_natCast_iff_not_dvd_pow hp (by decide)).2 (not_dvd_succ_of_lt_pred (by omega))
     have hb : b * b⁻¹ = 1 := ZMod.mul_inv_of_unit b hu
-    have hc := congrArg (fun a : ℕ => (a : ZMod (p ^ 2))) (Nat.choose_succ_right_eq (p - 1) j)
-    simp only [Nat.cast_mul] at hc
-    have hs : ((p - 1 - j : ℕ) : ZMod (p ^ 2)) = p - b := by
-      have h : p - 1 - j + (j + 1) = p := by omega
-      rw [eq_sub_iff_add_eq, ← Nat.cast_add, h]
     apply hu.mul_right_cancel
-    dsimp only [b] at hs hb ⊢
-    rw [hc, hs, ih (by omega), harmonicMod_succ, pow_succ (-1 : ZMod (p ^ 2)) j]
+    dsimp only [b] at hb ⊢
+    rw [cast_choose_pred_succ p (by omega), ih (by omega), harmonicMod_succ,
+      pow_succ (-1 : ZMod (p ^ 2)) j]
     linear_combination -((-1 : ZMod (p ^ 2)) ^ j * harmonicMod (p ^ 2) j) * hz -
       (-1 : ZMod (p ^ 2)) ^ j * p * hb
 

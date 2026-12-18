@@ -351,132 +351,47 @@ private theorem tb_odd_succ (j i : ℕ) :
   have h : (2 * j + 1) / 2 = j := by omega
   simp [Nat.testBit_succ, h]
 
+/-- Shifting out bit zero: `valid n k` holds iff `n` has bit zero whenever `k` does, `k` has
+bit one whenever it has bit zero and `n` has bit one, and `valid (n / 2) (k / 2)` holds. -/
+private theorem valid_iff_div_two (n k : ℕ) :
+    valid n k ↔ (k.testBit 0 → n.testBit 0) ∧
+      (k.testBit 0 → (n / 2).testBit 0 → (k / 2).testBit 0) ∧ valid (n / 2) (k / 2) := by
+  unfold valid
+  -- split both quantifiers into `i = 0` and `i + 1`, then shift bit `i + 1` down to `x / 2`
+  rw [← Nat.and_forall_add_one (p := fun i => k.testBit i → n.testBit i),
+    ← Nat.and_forall_add_one (p := fun i => k.testBit i → n.testBit i.succ → k.testBit i.succ)]
+  simp only [Nat.testBit_succ]
+  tauto
+
 /-- Suffix-closed submasks of an even number are exactly doubled submasks of its half. -/
 private theorem valid_even_iff (t k : ℕ) :
     valid (2 * t) k ↔ ∃ j, k = 2 * j ∧ valid t j := by
+  have ht : 2 * t / 2 = t := by omega
+  rw [valid_iff_div_two, ht]
   constructor
-  · intro h
-    obtain ⟨hsub, hup⟩ := h
-    have hk0 : k.testBit 0 = false := by
-      cases hk0 : k.testBit 0
-      · rfl
-      · have htrue := hsub 0 hk0
-        simp at htrue
+  · rintro ⟨hk0, -, hv⟩
     have hmod : k % 2 = 0 := by
-      have hne : k % 2 ≠ 1 := by
-        intro hcon
-        rw [Nat.testBit_zero, hcon] at hk0
-        simp at hk0
+      simp [Nat.testBit_zero] at hk0
       omega
-    refine ⟨k / 2, by omega, ?_, ?_⟩
-    · intro i hi
-      have hi' : k.testBit (i.succ) := by simpa [Nat.testBit_succ] using hi
-      have hn' := hsub _ hi'
-      simpa [tb_even_succ] using hn'
-    · intro i hi hn1
-      have hi' : k.testBit (i.succ) := by simpa [Nat.testBit_succ] using hi
-      have hn1' : (2 * t).testBit ((i.succ).succ) := by simpa [tb_even_succ] using hn1
-      have hk' := hup _ hi' hn1'
-      rw [← Nat.testBit_succ]
-      exact hk'
-  · rintro ⟨j, rfl, hsub, hup⟩
-    refine ⟨?_, ?_⟩
-    · intro i hi
-      cases i with
-      | zero => simp at hi
-      | succ i =>
-        have hi' : j.testBit i := by simpa [tb_even_succ] using hi
-        have hn' := hsub _ hi'
-        simpa [tb_even_succ] using hn'
-    · intro i hi hn1
-      cases i with
-      | zero => simp at hi
-      | succ i =>
-        have hi' : j.testBit i := by simpa [tb_even_succ] using hi
-        have hn1' : t.testBit (i.succ) := by simpa [tb_even_succ] using hn1
-        have hk' := hup _ hi' hn1'
-        simpa [tb_even_succ] using hk'
+    exact ⟨k / 2, by omega, hv⟩
+  · rintro ⟨j, rfl, hv⟩
+    have hj : 2 * j / 2 = j := by omega
+    simpa [tb_even_zero, hj] using hv
 
 /-- Even suffix-closed submasks of an odd number are doubled submasks of its half. -/
 private theorem valid_odd_even_iff (t j : ℕ) :
     valid (2 * t + 1) (2 * j) ↔ valid t j := by
-  constructor
-  · intro h
-    obtain ⟨hsub, hup⟩ := h
-    refine ⟨?_, ?_⟩
-    · intro i hi
-      have hi' : (2 * j).testBit (i.succ) := by simpa [tb_even_succ] using hi
-      have hn' := hsub _ hi'
-      simpa [tb_odd_succ] using hn'
-    · intro i hi hn1
-      have hi' : (2 * j).testBit (i.succ) := by simpa [tb_even_succ] using hi
-      have hn1' : (2 * t + 1).testBit ((i.succ).succ) := by
-        simpa [tb_odd_succ] using hn1
-      have hk' := hup _ hi' hn1'
-      simpa [tb_even_succ] using hk'
-  · intro h
-    obtain ⟨hsub, hup⟩ := h
-    refine ⟨?_, ?_⟩
-    · intro i hi
-      cases i with
-      | zero => simp at hi
-      | succ i =>
-        have hi' : j.testBit i := by simpa [tb_even_succ] using hi
-        have hn' := hsub _ hi'
-        simpa [tb_odd_succ] using hn'
-    · intro i hi hn1
-      cases i with
-      | zero => simp at hi
-      | succ i =>
-        have hi' : j.testBit i := by simpa [tb_even_succ] using hi
-        have hn1' : t.testBit (i.succ) := by simpa [tb_odd_succ] using hn1
-        have hk' := hup _ hi' hn1'
-        simpa [tb_even_succ] using hk'
+  have ht : (2 * t + 1) / 2 = t := by omega
+  have hj : 2 * j / 2 = j := by omega
+  simp [valid_iff_div_two (2 * t + 1), ht, hj]
 
 /-- Odd suffix-closed submasks of an odd number are doubled submasks of its half that
 additionally choose bit zero whenever the half has it. -/
 private theorem valid_odd_odd_iff (t j : ℕ) :
     valid (2 * t + 1) (2 * j + 1) ↔ valid t j ∧ (t.testBit 0 → j.testBit 0) := by
-  constructor
-  · intro h
-    obtain ⟨hsub, hup⟩ := h
-    have h0 : t.testBit 0 → j.testBit 0 := by
-      intro ht0
-      have h2j1 : (2 * j + 1).testBit 0 := by rw [tb_odd_zero]
-      have h2t1 : (2 * t + 1).testBit (Nat.succ 0) := by simpa [tb_odd_succ] using ht0
-      have hk := hup 0 h2j1 h2t1
-      simpa [tb_odd_succ] using hk
-    refine ⟨⟨?_, ?_⟩, h0⟩
-    · intro i hi
-      have hi' : (2 * j + 1).testBit (i.succ) := by simpa [tb_odd_succ] using hi
-      have hn' := hsub _ hi'
-      simpa [tb_odd_succ] using hn'
-    · intro i hi hn1
-      have hi' : (2 * j + 1).testBit (i.succ) := by simpa [tb_odd_succ] using hi
-      have hn1' : (2 * t + 1).testBit ((i.succ).succ) := by
-        simpa [tb_odd_succ] using hn1
-      have hk' := hup _ hi' hn1'
-      simpa [tb_odd_succ] using hk'
-  · rintro ⟨⟨hsub, hup⟩, h0⟩
-    refine ⟨?_, ?_⟩
-    · intro i hi
-      cases i with
-      | zero => rw [tb_odd_zero t]
-      | succ i =>
-        have hi' : j.testBit i := by simpa [tb_odd_succ] using hi
-        have hn' := hsub _ hi'
-        simpa [tb_odd_succ] using hn'
-    · intro i hi hn1
-      cases i with
-      | zero =>
-        have ht0 : t.testBit 0 := by simpa [tb_odd_succ] using hn1
-        have hj0 := h0 ht0
-        simpa [tb_odd_succ] using hj0
-      | succ i =>
-        have hi' : j.testBit i := by simpa [tb_odd_succ] using hi
-        have hn1' : t.testBit (i.succ) := by simpa [tb_odd_succ] using hn1
-        have hk' := hup _ hi' hn1'
-        simpa [tb_odd_succ] using hk'
+  have ht : (2 * t + 1) / 2 = t := by omega
+  have hj : (2 * j + 1) / 2 = j := by omega
+  simp [valid_iff_div_two (2 * t + 1), ht, hj, and_comm]
 
 private theorem inj_two_mul : Function.Injective (fun j : ℕ => 2 * j) := by
   intro a b h

@@ -30,6 +30,12 @@ namespace MetaMathlibExt
 
 namespace IsCompatibleSemiprimePair
 
+/-- A prime `r` with `15 ≤ r` has the form `r = 2 * a + 15` for some natural number `a`. -/
+private theorem exists_eq_two_mul_add_fifteen {r : ℕ} (hr : r.Prime) (h : 15 ≤ r) :
+    ∃ a : ℕ, r = 2 * a + 15 := by
+  obtain ⟨k, hk⟩ := hr.odd_of_ne_two (by omega)
+  exact ⟨k - 7, by omega⟩
+
 -- If `p = 5`, the compatibility equations give `(r - 15) * (s - 15) = 188` over `ℤ`.
 -- Both factors negative forces `r, s < 15` and a product below `188`; opposite signs
 -- force a nonpositive product. Above `15`, `r` and `s` are odd, so halving the factors
@@ -65,41 +71,16 @@ private theorem left_ne_five {p q r s : ℕ} (h : IsCompatibleSemiprimePair p q 
         mul_nonpos_of_nonneg_of_nonpos (by linarith) (by linarith)
       linarith
     · push Not at hrl hsl
-      have hrne : (15 : ℤ) ≠ r := by
-        intro heq
-        rw [← heq] at hfac
-        norm_num at hfac
-      have hr15 : (15 : ℤ) < r := lt_of_le_of_ne hrl hrne
-      have hsne : (15 : ℤ) ≠ s := by
-        intro heq
-        rw [← heq] at hfac
-        norm_num at hfac
-      have hs15 : (15 : ℤ) < s := lt_of_le_of_ne hsl hsne
-      have hr15N : 15 < r := by exact_mod_cast hr15
-      have hs15N : 15 < s := by exact_mod_cast hs15
-      obtain ⟨rk, hrk⟩ := hr.odd_of_ne_two (by omega)
-      obtain ⟨sk, hsk⟩ := hs.odd_of_ne_two (by omega)
-      have hreven : (r : ℤ) - 15 = 2 * ((rk : ℤ) - 7) := by
-        have hrZ : (r : ℤ) = 2 * rk + 1 := by exact_mod_cast hrk
-        linarith
-      have hseven : (s : ℤ) - 15 = 2 * ((sk : ℤ) - 7) := by
-        have hsZ : (s : ℤ) = 2 * sk + 1 := by exact_mod_cast hsk
-        linarith
-      rw [hreven, hseven] at hfac
-      have hab : ((rk : ℤ) - 7) * ((sk : ℤ) - 7) = 47 := by
-        have h4 : 4 * (((rk : ℤ) - 7) * ((sk : ℤ) - 7)) = 188 := by
-          linear_combination hfac
-        linarith
-      have hrk8 : 8 ≤ rk := by omega
-      have hsk8 : 8 ≤ sk := by omega
-      have e1 : ((rk - 7 : ℕ) : ℤ) = (rk : ℤ) - 7 := by omega
-      have e2 : ((sk - 7 : ℕ) : ℤ) = (sk : ℤ) - 7 := by omega
-      have habN : (rk - 7) * (sk - 7) = 47 := by
-        have hcast : (((rk - 7) * (sk - 7) : ℕ) : ℤ) = 47 := by
-          rw [Nat.cast_mul, e1, e2]
-          exact hab
-        exact_mod_cast hcast
-      have hdvd : (rk - 7) ∣ 47 := ⟨sk - 7, habN.symm⟩
+      obtain ⟨a, hra⟩ := exists_eq_two_mul_add_fifteen hr (by exact_mod_cast hrl)
+      obtain ⟨b, hsb⟩ := exists_eq_two_mul_add_fifteen hs (by exact_mod_cast hsl)
+      have habN : a * b = 47 := by
+        have hab : (a : ℤ) * b = 47 := by
+          rw [hra, hsb] at hfac
+          push_cast at hfac
+          have h4 : 4 * ((a : ℤ) * b) = 188 := by linear_combination hfac
+          linarith
+        exact_mod_cast hab
+      have hdvd : a ∣ 47 := ⟨b, habN.symm⟩
       have h47 : Nat.Prime 47 := by norm_num
       rw [Nat.dvd_prime h47] at hdvd
       have hqeq : q = 2 * (r + s) - 5 := by omega
@@ -135,6 +116,10 @@ private theorem right_ne_five {p q r s : ℕ} (h : IsCompatibleSemiprimePair p q
     mul_pos (by linarith) (by linarith)
   linarith
 
+/-- A prime `n` other than `5` is not divisible by `5`, that is, `n % 5 ≠ 0`. -/
+private theorem mod_five_ne_zero {n : ℕ} (hn : n.Prime) (h5 : n ≠ 5) : n % 5 ≠ 0 := fun hz =>
+  h5 ((hn.dvd_iff_eq (by decide)).mp (Nat.dvd_of_mod_eq_zero hz))
+
 /-- **Compatible semiprimes modulo 5.** Let $p, q, r, s$ be primes with $2(r + s) = p + q$ and
 $2rs = 3pq + 1$, so that the semiprimes $pq$ and $rs$ are compatible. Then one of $p, q$ is
 congruent to $1$ and the other to $4$ modulo $5$, and likewise one of $r, s$ is congruent to $1$
@@ -152,14 +137,10 @@ theorem mod_five {p q r s : ℕ}
   have hq5 : q ≠ 5 := left_ne_five ⟨hq, hp, hr, hs, by omega, by linear_combination hprod⟩
   have hr5 : r ≠ 5 := right_ne_five ⟨hp, hq, hr, hs, hsum, hprod⟩
   have hs5 : s ≠ 5 := right_ne_five ⟨hp, hq, hs, hr, by omega, by linear_combination hprod⟩
-  have hp0 : p % 5 ≠ 0 := fun hz =>
-    hp5 ((hp.dvd_iff_eq (by decide)).mp (Nat.dvd_of_mod_eq_zero hz))
-  have hq0 : q % 5 ≠ 0 := fun hz =>
-    hq5 ((hq.dvd_iff_eq (by decide)).mp (Nat.dvd_of_mod_eq_zero hz))
-  have hr0 : r % 5 ≠ 0 := fun hz =>
-    hr5 ((hr.dvd_iff_eq (by decide)).mp (Nat.dvd_of_mod_eq_zero hz))
-  have hs0 : s % 5 ≠ 0 := fun hz =>
-    hs5 ((hs.dvd_iff_eq (by decide)).mp (Nat.dvd_of_mod_eq_zero hz))
+  have hp0 : p % 5 ≠ 0 := mod_five_ne_zero hp hp5
+  have hq0 : q % 5 ≠ 0 := mod_five_ne_zero hq hq5
+  have hr0 : r % 5 ≠ 0 := mod_five_ne_zero hr hr5
+  have hs0 : s % 5 ≠ 0 := mod_five_ne_zero hs hs5
   have hpres : p % 5 = 1 ∨ p % 5 = 2 ∨ p % 5 = 3 ∨ p % 5 = 4 := by omega
   have hqres : q % 5 = 1 ∨ q % 5 = 2 ∨ q % 5 = 3 ∨ q % 5 = 4 := by omega
   have hrres : r % 5 = 1 ∨ r % 5 = 2 ∨ r % 5 = 3 ∨ r % 5 = 4 := by omega
