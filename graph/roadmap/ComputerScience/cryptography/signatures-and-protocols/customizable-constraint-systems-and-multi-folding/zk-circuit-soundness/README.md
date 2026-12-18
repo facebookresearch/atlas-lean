@@ -1,0 +1,25 @@
+# Formal Verification of Zero-Knowledge Arithmetic Circuits
+
+Relational witness semantics, completeness, soundness, and determinism of R1CS and Plonkish circuits, under-constrained and over-constrained gadget analysis (binary checks, division/IsZero, bit-decomposition and lookup range checks, non-native field arithmetic), Plookup/LogUp soundness, and algebraic Fiat–Shamir transcript security.
+
+- [Relational semantics of an arithmetic constraint system](arithmetic-constraint-system-semantics.md)
+- [Completeness, soundness, and determinism of ZK arithmetic circuits](circuit-completeness-soundness-determinism.md)
+- [Determinism plus completeness implies functional circuit soundness](under-constrained-vs-over-constrained-witness-separation.md)
+- [Plonkish custom gates and permutation copy constraints](plonkish-custom-gate-and-copy-constraints.md)
+- [Soundness of the quadratic binary-check gadget over an integral domain](binary-check-gadget-soundness-over-prime-field.md)
+- [Failure of the quadratic binary-check gadget over the composite ring Z/6Z](binary-check-failure-over-composite-ring-z6.md)
+- [Soundness of multiplicative inverse versus under-constrained division and IsZero gadgets](under-constrained-inverse-and-iszero-gadget.md)
+- [Malicious non-binary witness when omitting booleanity in 2-bit decomposition](unconstrained-two-bit-decomposition-witness.md)
+- [Soundness and completeness of the k-bit decomposition range-check gadget](soundness-of-bit-decomposition-range-check.md)
+- [Soundness of the bounded LessThan comparison gadget over a prime field](field-comparison-and-less-than-gadget-soundness.md)
+- [Multi-limb representation for non-native field arithmetic in ZK circuits](non-native-field-arithmetic-limb-encoding.md)
+- [Soundness of CRT and schoolbook non-native modular multiplication gadgets](non-native-multiplication-gadget-soundness.md)
+- [Soundness of the Plookup sorted-difference lookup argument](plookup-lookup-argument-soundness.md)
+- [LogUp logarithmic-derivative lookup argument and characteristic overflow](logup-logarithmic-derivative-lookup-soundness.md)
+- [Soundness of chunked lookup-table range checks](lookup-based-range-check-soundness.md)
+- [Algebraic Fiat–Shamir transcript model for multi-round proof systems](fiat-shamir-transcript-algebraic-soundness.md)
+- [Weak Fiat–Shamir (Frozen Heart) forgery attacks on algebraic proofs](frozen-heart-weak-fiat-shamir-attack.md)
+- [Round-by-round soundness of multi-round Fiat–Shamir transcripts](state-restoration-soundness-of-algebraic-iops.md)
+- [Soundness of random linear combination batching of circuit constraints](schwartz-zippel-gate-batching-soundness.md)
+- [Symbolic and SMT uniqueness verification for arithmetic circuits](symbolic-and-smt-uniqueness-verification.md)
+- [Compositional soundness of hierarchical ZK circuit compilers and gadget libraries](compositional-zk-circuit-verification-framework.md)
