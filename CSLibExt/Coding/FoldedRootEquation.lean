@@ -13,9 +13,13 @@ public import CSLibExt.Coding.ReedSolomon
 /-!
 # Number of roots of the affine folded polynomial equation
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§17.3.2, Lemma 17.3.4, equation (17.8), pp. 357–359, points to the $q^{s-1}$ list bound in
-folded Reed–Solomon decoding; the root-count form under local power distinctness is proved here.
+Source: V. Guruswami, A. Rudra and M. Sudan,
+[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.3.2, Lemma 17.3.4, equation (17.8), pp. 357–359, states and
+proves this bound for $\gamma$ a generator of $\mathbb F_q$ with $k\le q-1$. Its proof uses the
+generator only to make $1,\gamma,\dots,\gamma^{k-1}$ distinct, which is the hypothesis here. The
+explicit nondegeneracy hypothesis ($a\ne 0$ or some $A_j\ne 0$) and the case $s=0$ are derived
+here.
 -/
 
 public section
@@ -69,10 +73,13 @@ all zero together with $a$. A candidate vector $v\in F^k$ specifies the polynomi
 $f(X)=\sum_{i<k}v_iX^i$. The number of candidates satisfying the polynomial identity
 $a(X)+\sum_{j<s} A_j(X) f(\gamma^j X)=0$ is at most $q^{\max\{s-1,0\}}$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§17.3.2, Lemma 17.3.4, equation (17.8), pp. 357–359, points to the $q^{s-1}$ list bound in
-folded Reed–Solomon decoding; the version assuming only distinct $\gamma^i$ for $i<k$, with
-natural-subtraction endpoints, is proved here. -/
+Source: V. Guruswami, A. Rudra and M. Sudan,
+[*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
+version of August 26, 2025, §17.3.2, Lemma 17.3.4, equation (17.8), pp. 357–359, states and
+proves this bound for $\gamma$ a generator of $\mathbb F_q$ with $k\le q-1$. Its proof uses the
+generator only to make $1,\gamma,\dots,\gamma^{k-1}$ distinct, which is the hypothesis here. The
+explicit nondegeneracy hypothesis ($a\ne 0$ or some $A_j\ne 0$) and the case $s=0$ are derived
+here. -/
 theorem card_rootEquation_le [Finite F] (γ : F)
     (hγ : Function.Injective (fun i : Fin k ↦ γ ^ i.val))
     (a : F[X]) (A : Fin s → F[X]) (hA : a ≠ 0 ∨ ∃ j, A j ≠ 0) :
