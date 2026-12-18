@@ -43,6 +43,13 @@ enumerated, so the certificate stays short when `n` is large.
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
   it to `check`.
 * `cubicSubgraph_mem_NP`: CUBIC SUBGRAPH belongs to NP.
+
+The scaffolding of the verifier, a check on decoded instances read on raw bit strings through
+`allF_decode` and `anyF_decode`, its polynomial-time proof `polyVerify` through
+`MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw`, and the bound on the length of the
+certificate, is adapted from `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`. Checking
+an instance with GRAPH COLORING's certificate check through a transducer on raw bit strings follows
+`CSLibExt.Complexity.NPComplete.CutCoverCutCoverMemNP`.
 -/
 
 @[expose] public section
