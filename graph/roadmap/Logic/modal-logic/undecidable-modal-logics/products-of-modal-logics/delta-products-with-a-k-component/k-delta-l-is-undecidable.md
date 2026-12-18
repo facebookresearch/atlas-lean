@@ -1,6 +1,6 @@
 # K ×δ L is undecidable for every Kripke complete logic L with an ω-fan among its frames
 
-Let $L$ be a unimodal logic in the language with $\Diamond_v$ that is Kripke complete and such that some $\omega$-fan is a frame for $L$. Then the [δ-product](../delta-products-of-modal-logics.md) $\mathbf K \times^\delta L$ is undecidable: no multi-stack machine [decides](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given the code of a formula $\varphi$, whether $\varphi \in \mathbf K \times^\delta L$.
+Let $L$ be a unimodal logic in the language with $\Diamond_v$ that is Kripke complete and such that some $\omega$-fan is a frame for $L$. Then the [δ-product](../delta-products-of-modal-logics.md) $\mathbf K \times^\delta L$ is undecidable: no multi-stack machine [decides](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), given the code of a formula $\varphi$, whether $\varphi \in \mathbf K \times^\delta L$.
 
 Here $\mathbf K$ is the [modal logic K](../../../normal-modal-logics/k.md), which by [its soundness and completeness](../../../soundness-and-completeness-of-normal-modal-logic/derivable-k-iff.md) is the set of unimodal formulas valid in every frame, so that $\mathbf K \times^\delta L$ is the set of formulas valid in every δ-product $\mathfrak F_h \times^\delta \mathfrak F$ of a unimodal frame $\mathfrak F_h$ and a frame $\mathfrak F$ for $L$. The page assumes that the propositional variables are $P_0, P_1, \dots$, and that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula.
 
@@ -13,18 +13,18 @@ The source's claims beyond the statement above. The source notes that a variant 
 - [Delta-products of modal logics](../delta-products-of-modal-logics.md)
 - [Extra axioms of the modal logic K](../../../normal-modal-logics/k.md)
 - [Soundness and completeness of K](../../../soundness-and-completeness-of-normal-modal-logic/derivable-k-iff.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The non-termination problem for counter machines](counter-machine-non-termination.md)
-- [Two-counter machines are universal](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
+- [Two-counter machines are universal](../../../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-counter-machines-are-universal.md)
 - [Grid generation in δ-products](grid-generation-in-delta-products.md)
 - [A model of the grid and run formulas yields lossy and insertion-error runs along one instruction sequence](run-emulation-in-delta-product-models.md)
 - [A reliable run along an instruction sequence exists if and only if lossy and insertion-error runs along it exist](faulty-approximation-of-reliable-runs.md)
 - [An infinite reliable run gives a model of the grid and run formulas on the δ-product of the spy-point successor frame with any ω-fan](soundness-of-the-run-formula.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-- [Decidability by multi-stack machines is closed under complement](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability by multi-stack machines is closed under complement](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/not.md)
 
 ## Sources
 

@@ -10,12 +10,12 @@ The source attributes the high undecidability to asynchronicity. Model checking 
 
 - [Temporal team logics with time evaluation functions](temporal-team-logics-with-time-evaluation.md)
 - [Kripke structures with initial states](../kripke-structures-with-initial-states.md)
-- [Analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Analytical hierarchy](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/recurring-computations-of-two-counter-machines.md)
 
 ## Expansion
 

@@ -11,7 +11,7 @@ Conventions: each property is considered separately, and the input is an arbitra
 - [Solvable word problem](../../word-problem-for-groups/word-problem-solvable.md)
 - [Group](../../../group-basics/group.md)
 - [Abelian group](../../../group-basics/abelian-group.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

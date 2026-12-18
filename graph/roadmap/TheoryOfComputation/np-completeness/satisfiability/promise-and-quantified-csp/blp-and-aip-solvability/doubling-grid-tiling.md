@@ -4,7 +4,7 @@ The super-grid $\Gamma^+$ has universe $\{1,2,\ldots\}^3$ and a unary relation m
 
 ## Depends on
 
-- [Decidability by a machine](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by a machine](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Finite relational templates and the homomorphism problem CSP(A)](../../finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
 
 ## Proof depends on

@@ -21,14 +21,14 @@ The source draws from the preceding lemma that $\vdash_{\omega K\mathbb{C}}$ fai
 - [Many-valued modal formula](../modal-many-valued-logics/modal-formula.md)
 - [Safe many-valued Kripke model](../modal-many-valued-logics/safe-kripke-model.md)
 - [Global consequence in many-valued Kripke models](../modal-many-valued-logics/global-consequence.md)
-- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
 - [Global non-consequence over finite models is recursively enumerable when propositional consequence is decidable](finite-model-nonconsequence-re.md)
 - [Global modal many-valued consequence is undecidable](../modal-many-valued-logics/global-consequence-undecidable.md)
 - [The standard MV-algebra and the standard product algebra are weakly saturated and not contractive](standard-algebras-weakly-saturated.md)
-- [Post's theorem for multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-tm2-recognizable-and-t.md)
+- [Post's theorem for multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable-iff-tm2-recognizable-and-t.md)
 
 ## Sources
 

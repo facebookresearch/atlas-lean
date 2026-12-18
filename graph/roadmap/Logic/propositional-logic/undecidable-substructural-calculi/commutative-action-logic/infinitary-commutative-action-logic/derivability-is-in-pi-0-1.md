@@ -4,14 +4,14 @@ The set of sequents derivable in $\mathbf{CommACT}_\omega$ belongs to the arithm
 
 Fix a coding of the sequents of [$\mathbf{CommACT}_\omega$](../infinitary-commutative-action-logic-calculus.md) by natural numbers, computable in both directions.
 
-**Theorem (Kuznetsov).** The predicate "$n$ codes a sequent derivable in $\mathbf{CommACT}_\omega$" is in the [arithmetical class $\Pi_1$](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md).
+**Theorem (Kuznetsov).** The predicate "$n$ codes a sequent derivable in $\mathbf{CommACT}_\omega$" is in the [arithmetical class $\Pi_1$](../../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md).
 
 The page assumes the coding of sequents, a bijection with $\mathbb{N}$ computable in both directions with the variables indexed by $\mathbb{N}$.
 
 ## Depends on
 
 - [The infinitary calculus CommACTω](../infinitary-commutative-action-logic-calculus.md)
-- [The arithmetical class $\Pi_n$](../../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [The arithmetical class $\Pi_n$](../../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 
 ## Proof depends on
 

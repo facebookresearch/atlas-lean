@@ -1,6 +1,6 @@
 # Representability of finite simple relation algebras is undecidable
 
-No algorithm decides, for every finite simple relation algebra, whether it is representable: there is no function $f : \mathbb{N} \to \mathbb{N}$ computed by a multi-stack machine, in the sense of [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), such that, for every finite simple relation algebra $\mathfrak{A}$ whose universe is $\{0, \dots, m - 1\}$ for some $m \ge 1$, $f(\ulcorner \mathfrak{A} \urcorner) = 1$ if and only if $\mathfrak{A}$ is representable.
+No algorithm decides, for every finite simple relation algebra, whether it is representable: there is no function $f : \mathbb{N} \to \mathbb{N}$ computed by a multi-stack machine, in the sense of [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), such that, for every finite simple relation algebra $\mathfrak{A}$ whose universe is $\{0, \dots, m - 1\}$ for some $m \ge 1$, $f(\ulcorner \mathfrak{A} \urcorner) = 1$ if and only if $\mathfrak{A}$ is representable.
 
 Here relation algebras, simplicity and representability are as on [Relation algebras, simple relation algebras and their representations](relation-algebras.md). The page assumes that such an algebra is given by the tables of its operations, coded by a natural number $\ulcorner \mathfrak{A} \urcorner$ through a fixed computable coding.
 
@@ -13,12 +13,12 @@ Theorem 8 of Hirsch and Hodkinson: whether a given finite relation algebra can b
 ## Depends on
 
 - [Relation algebras, simple relation algebras and their representations](relation-algebras.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The tiling problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

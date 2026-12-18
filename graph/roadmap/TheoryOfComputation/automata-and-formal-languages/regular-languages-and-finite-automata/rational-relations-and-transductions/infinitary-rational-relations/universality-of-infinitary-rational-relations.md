@@ -4,7 +4,7 @@ For relations between infinite words accepted by Büchi transducers, universalit
 
 Let $(\mathcal T_z)_{z\in\mathbb N}$ be an effective enumeration of the Büchi transducers (two-tape Büchi automata) over the alphabet $\Omega'=\{a,b,E,A,B,F,0,C\}$ on both tapes, defining [infinitary rational relations](infinitary-rational-relations-and-omega-rational.md) $R(\mathcal T_z)\subseteq\Omega'^\omega\times\Omega'^\omega$.
 
-**Theorem.** The following sets are $\Pi^1_2$-complete, with respect to the [analytical hierarchy](../../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md):
+**Theorem.** The following sets are $\Pi^1_2$-complete, with respect to the [analytical hierarchy](../../../../models-of-computation-and-computability/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md):
 1. (universality) $\{z: R(\mathcal T_z)=\Omega'^\omega\times\Omega'^\omega\}$;
 2. (cofiniteness) $\{z: R(\mathcal T_z)\text{ has finite complement}\}$;
 3. (inclusion) $\{(y,z): R(\mathcal T_y)\subseteq R(\mathcal T_z)\}$;
@@ -15,7 +15,7 @@ The source also shows (Theorem 4.7) that deciding whether $R(\mathcal T_z)$ is s
 ## Depends on
 
 - [Infinitary rational relations and ω-rational functions](infinitary-rational-relations-and-omega-rational.md)
-- [Analytical hierarchy](../../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [Analytical hierarchy](../../../../models-of-computation-and-computability/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 
 ## Proof depends on
 

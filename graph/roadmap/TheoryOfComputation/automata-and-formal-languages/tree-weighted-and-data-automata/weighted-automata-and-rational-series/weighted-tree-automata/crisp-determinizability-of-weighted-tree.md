@@ -16,7 +16,7 @@ crisp-deterministic wta with the same run semantics).
 ## Depends on
 
 - [Weighted tree automata over strong bimonoids](weighted-tree-automata-over-strong-bimonoids.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

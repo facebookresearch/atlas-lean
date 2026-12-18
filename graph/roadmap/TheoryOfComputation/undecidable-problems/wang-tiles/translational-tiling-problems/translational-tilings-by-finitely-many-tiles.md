@@ -34,7 +34,7 @@ Statement prerequisites:
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 - [Periodic tiling set](../../../../Combinatorics/tilings-board-placements/periodic-tiling-conjecture/is-periodic-tiling-set.md)
 - [Polycube](../../../../Combinatorics/tilings-board-placements/fixed-polycubes/is-polycube-cells.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Sources
 

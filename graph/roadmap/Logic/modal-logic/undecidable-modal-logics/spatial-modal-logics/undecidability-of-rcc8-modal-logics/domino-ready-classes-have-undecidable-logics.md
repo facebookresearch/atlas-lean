@@ -1,6 +1,6 @@
 # The logic of a class of region structures with a domino-ready member is undecidable
 
-Let $\mathcal{S} \subseteq \mathcal{RS}$ be a class of [general region structures](general-region-structures.md) of which some member is [domino ready](domino-ready-region-structures.md). Then the logic $L_{\mathrm{RCC8}}(\mathcal{S})$ of the [modal logics of topological relations](../modal-logics-of-topological-relations.md) is undecidable: membership of a formula of $\mathcal{L}_{\mathrm{RCC8}}$ in $L_{\mathrm{RCC8}}(\mathcal{S})$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+Let $\mathcal{S} \subseteq \mathcal{RS}$ be a class of [general region structures](general-region-structures.md) of which some member is [domino ready](domino-ready-region-structures.md). Then the logic $L_{\mathrm{RCC8}}(\mathcal{S})$ of the [modal logics of topological relations](../modal-logics-of-topological-relations.md) is undecidable: membership of a formula of $\mathcal{L}_{\mathrm{RCC8}}$ in $L_{\mathrm{RCC8}}(\mathcal{S})$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 The page assumes that the formulas of $\mathcal{L}_{\mathrm{RCC8}}$, over the variables $p_1, p_2, \dots$, are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula.
 
@@ -15,7 +15,7 @@ The source's claims beyond the statement above. Region structures whose regions 
 - [General region structures](general-region-structures.md)
 - [Domino-ready region structures](domino-ready-region-structures.md)
 - [Modal logics of topological relations](../modal-logics-of-topological-relations.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -23,9 +23,9 @@ The source's claims beyond the statement above. Region structures whose regions 
 - [A satisfiable reduction formula gives a tiling of the quadrant](satisfiable-reduction-formula-gives-tiling.md)
 - [A tiling of the quadrant makes the reduction formula satisfiable on a domino-ready structure](domino-ready-structures-satisfy-reduction-formula.md)
 - [Quadrant tiling is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
-- [Decidability by multi-stack machines is closed under complement](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability by multi-stack machines is closed under complement](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/not.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

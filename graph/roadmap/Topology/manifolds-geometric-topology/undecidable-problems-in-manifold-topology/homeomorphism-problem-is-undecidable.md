@@ -15,7 +15,7 @@ Conventions: the theorem is about a fixed dimension, with both manifolds part of
 - [Closed manifold, not required to be connected](../closed-topological-manifold.md)
 - [R-orientation of a topological manifold](../../algebraic-topology/orientation-duality/homological-orientation.md)
 - [Homeomorphism](../../topological-spaces/homeomorphism.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

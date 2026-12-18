@@ -1,6 +1,6 @@
 # MS₁ satisfiability is undecidable over every class of spaces with the triangle inequality that contains the Euclidean plane
 
-Let $\mathcal{K}$ be a class of [distance spaces](../../distance-space.md) $(W, d)$ that satisfy the triangle inequality $d(x, z) \leq d(x, y) + d(y, z)$ for all $x, y, z \in W$, and suppose that $\mathcal{K}$ contains the Euclidean plane $(\mathbb{R}^2, d_2)$, with $d_2(x, y) = \sqrt{(x_1 - y_1)^2 + (x_2 - y_2)^2}$. Call a formula of the [fragment MS₁ with natural-number parameters](ms1-fragment.md), an $\mathcal{MS}_1[\mathbb{N}]$ formula, *satisfiable in* $\mathcal{K}$ when it is [true](../../holds-2-2.md) in some [model](../../model-2.md) whose distance space belongs to $\mathcal{K}$. Then satisfiability in $\mathcal{K}$ is undecidable: whether an $\mathcal{MS}_1[\mathbb{N}]$ formula is satisfiable in $\mathcal{K}$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+Let $\mathcal{K}$ be a class of [distance spaces](../../distance-space.md) $(W, d)$ that satisfy the triangle inequality $d(x, z) \leq d(x, y) + d(y, z)$ for all $x, y, z \in W$, and suppose that $\mathcal{K}$ contains the Euclidean plane $(\mathbb{R}^2, d_2)$, with $d_2(x, y) = \sqrt{(x_1 - y_1)^2 + (x_2 - y_2)^2}$. Call a formula of the [fragment MS₁ with natural-number parameters](ms1-fragment.md), an $\mathcal{MS}_1[\mathbb{N}]$ formula, *satisfiable in* $\mathcal{K}$ when it is [true](../../holds-2-2.md) in some [model](../../model-2.md) whose distance space belongs to $\mathcal{K}$. Then satisfiability in $\mathcal{K}$ is undecidable: whether an $\mathcal{MS}_1[\mathbb{N}]$ formula is satisfiable in $\mathcal{K}$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 The page assumes that the $\mathcal{MS}_1[\mathbb{N}]$ formulas, over the variables $p_1, p_2, \dots$, are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes an $\mathcal{MS}_1[\mathbb{N}]$ formula and, if it does, the formula. The page assumes, as the page on [distance spaces](../../distance-space.md) does, that a distance space has a nonempty set of points, so that $\mathcal{K}$ is a class of nonempty spaces.
 
@@ -14,7 +14,7 @@ The source's Theorem 3.1 (p. 272) asserts, for every class $\mathcal{K} \subsete
 - [Distance Space](../../distance-space.md)
 - [Model](../../model-2.md)
 - [Holds](../../holds-2-2.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -24,8 +24,8 @@ The source's Theorem 3.1 (p. 272) asserts, for every class $\mathcal{K} \subsete
 - [The tiling problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 - [Compactness criterion for Wang tilings](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
 - [Restriction of a plane tiling](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/restrict.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

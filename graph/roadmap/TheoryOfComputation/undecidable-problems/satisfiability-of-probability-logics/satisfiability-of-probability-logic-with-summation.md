@@ -15,7 +15,7 @@ Over $\mathcal{M}_{\mathrm{fin}}$, the class defined above (in each model every 
 - [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Finite recursive structural causal model](../../../ComputerScience/machine-learning/probabilistic-graphical-models/structural-causal-models-and-counterfactuals/finite-scm.md)
 - [Intervention on a set of nodes in a structural causal model with node-wise noise](../../../ComputerScience/machine-learning/probabilistic-graphical-models/structural-causal-models-and-counterfactuals/do-set-2.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

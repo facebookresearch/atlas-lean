@@ -11,7 +11,7 @@ Source: Lysenok, Myasnikov and Ushakov, *The Conjugacy Problem in the Grigorchuk
 - [Value of a word in the generators](../finite-state-automorphisms-of-rooted-trees/algorithmic-questions/word-value.md)
 - [Conjugation by a group element](../../../../GroupTheory/automorphisms/inner-automorphisms-and-characteristic-subgroups/conjugation-homomorphism-to-the-automorphism-group.md)
 - [Solvable conjugacy problem for a quotient of a free group](../../../../GroupTheory/presentations-and-decision-problems/decision-problems-in-free-abelianized-extensions/conjugacy-problem-solvable.md)
-- [Decidability of a predicate (qualitative, not a time bound)](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability of a predicate (qualitative, not a time bound)](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

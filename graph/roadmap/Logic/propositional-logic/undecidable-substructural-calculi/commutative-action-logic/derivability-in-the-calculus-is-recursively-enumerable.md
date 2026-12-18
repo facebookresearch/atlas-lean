@@ -2,14 +2,14 @@
 
 The set of sequents derivable in the finitary calculus $\mathbf{CommACT}$ is recursively enumerable.
 
-Fix a coding of the sequents of [$\mathbf{CommACT}$](commutative-action-logic-calculus.md) by natural numbers, computable in both directions. Then the predicate "the sequent coded by $n$ is derivable in $\mathbf{CommACT}$" is [recognizable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md).
+Fix a coding of the sequents of [$\mathbf{CommACT}$](commutative-action-logic-calculus.md) by natural numbers, computable in both directions. Then the predicate "the sequent coded by $n$ is derivable in $\mathbf{CommACT}$" is [recognizable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md).
 
 The page assumes the coding: a bijection between sequents and $\mathbb{N}$ computable in both directions, with the variables $\mathrm{Var}$ indexed by $\mathbb{N}$.
 
 ## Depends on
 
 - [The calculus CommACT](commutative-action-logic-calculus.md)
-- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 

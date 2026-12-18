@@ -10,7 +10,7 @@ An example is the semiring $(\mathcal{P}(\Sigma^*), \cup, \cdot, \emptyset, \{\v
 
 - [Synchronizing matrices over a semiring](synchronizing-matrices-over-a-semiring.md)
 - [Semirings and formal power series on a free monoid](../part-01/semirings-and-formal-power-series.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

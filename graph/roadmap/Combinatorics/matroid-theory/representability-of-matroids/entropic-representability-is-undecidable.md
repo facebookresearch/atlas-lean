@@ -2,7 +2,7 @@
 
 No algorithm decides whether a given finite matroid is entropic, that is, whether its rank function is a positive multiple of the joint entropy function of some discrete random variables; nor whether it is almost multilinear, approximately representable by subspace arrangements.
 
-Let $M$ range over finite matroids, given by their rank functions, with [entropic matroids](entropic-matroids.md) and [almost multilinear matroids](almost-multilinear-matroids.md) as defined on their pages; undecidable means not [decidable](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) on these finite encodings.
+Let $M$ range over finite matroids, given by their rank functions, with [entropic matroids](entropic-matroids.md) and [almost multilinear matroids](almost-multilinear-matroids.md) as defined on their pages; undecidable means not [decidable](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md) on these finite encodings.
 
 **Theorem (Kühne and Yashfe).**
 
@@ -16,7 +16,7 @@ Entropic matroids are exactly the secret sharing matroids of Brickell and Davenp
 - [Matroids](matroids-given-by-rank-functions.md)
 - [Entropic matroids](entropic-matroids.md)
 - [Almost multilinear matroids](almost-multilinear-matroids.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

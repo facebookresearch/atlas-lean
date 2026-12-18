@@ -15,7 +15,7 @@ With one counter the first problem is decidable: it is decidable, given $k$ and 
 - [Slender languages](slender-languages.md)
 - [Is KSlender](../is-kslender.md)
 - [Is Letter Bounded](../is-letter-bounded.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

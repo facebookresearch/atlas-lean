@@ -11,7 +11,7 @@ Corollary 10 of the source (p. 15): with conjunction read by a t-norm that $q$-s
 ## Depends on
 
 - [Fuzzy description logic with residuated implication](fuzzy-dl-with-residuated-implication.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -19,7 +19,7 @@ Corollary 10 of the source (p. 15): with conjunction read by a t-norm that $q$-s
 - [The branch ontology of a Post correspondence instance has a strongly witnessed model if and only if it has a finite model](branch-ontology-finite-models.md)
 - [The Post correspondence problem is undecidable over the binary alphabet](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/not-tm2-decidable-pcp-bool.md)
 - [An injective word homomorphism preserves and reflects PCP solvability](../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/pcp-map-iff.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

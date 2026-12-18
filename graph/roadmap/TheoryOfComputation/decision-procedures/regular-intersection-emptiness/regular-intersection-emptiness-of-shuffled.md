@@ -13,7 +13,7 @@ Section 5 of the source works over a binary alphabet; a larger alphabet changes 
 - [The regular intersection emptiness problem](the-regular-intersection-emptiness-problem.md)
 - [Language denoted by a regular expression](../../automata-and-formal-languages/regular-languages-and-finite-automata/kleene-s-theorem/is-regex-denoted.md)
 
-- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

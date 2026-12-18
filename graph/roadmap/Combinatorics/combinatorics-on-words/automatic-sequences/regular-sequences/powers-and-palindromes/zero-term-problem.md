@@ -10,7 +10,7 @@ Hilbert’s tenth problem asks whether an integer polynomial has a zero in nonne
 
 - [$k$-regular sequence](../is-kregular-sequence.md)
 - [Linear representations of regular sequences](../has-klinear-representation-2.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -6,7 +6,7 @@ The page assumes that control states are natural numbers, so that a counter mach
 
 ## Remarks
 
-The source's claims beyond the statement above. The thesis lists the problem as $\Sigma^1_1$-complete, without a proof, citing R. Alur and T. A. Henzinger, *A really temporal logic*, *Journal of the ACM* 41(1):181–204, 1994, doi:10.1145/174644.174651 (its reference [5]) (Section 8.1, p. 106). Their Lemma 8 states that the existence of a recurring computation is $\Sigma^1_1$-hard to decide for nondeterministic 2-counter machines (p. 199, read in a scanned copy of the journal version and checked against the authors' typeset copy), for the machines of [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md).
+The source's claims beyond the statement above. The thesis lists the problem as $\Sigma^1_1$-complete, without a proof, citing R. Alur and T. A. Henzinger, *A really temporal logic*, *Journal of the ACM* 41(1):181–204, 1994, doi:10.1145/174644.174651 (its reference [5]) (Section 8.1, p. 106). Their Lemma 8 states that the existence of a recurring computation is $\Sigma^1_1$-hard to decide for nondeterministic 2-counter machines (p. 199, read in a scanned copy of the journal version and checked against the authors' typeset copy), for the machines of [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/recurring-computations-of-two-counter-machines.md).
 
 The thesis fixes no coding of counter machines; the page adds the assumption on the states and the coding.
 

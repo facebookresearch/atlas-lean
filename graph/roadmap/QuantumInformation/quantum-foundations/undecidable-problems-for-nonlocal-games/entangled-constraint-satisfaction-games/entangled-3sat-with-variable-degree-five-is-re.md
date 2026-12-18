@@ -10,7 +10,7 @@ The instances are given explicitly; the source proves the result in this direct 
 
 - [Constraint system games and entangled constraint satisfaction problems](constraint-system-games-and-entangled-csps.md)
 - [Entangled strategies and the entangled value of a game](../../../../TheoryOfComputation/randomized-and-quantum-complexity/interactive-proofs/entangled-nonlocal-games/entangled-strategies-and-entangled-value.md)
-- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [CNF formula](../../../../Logic/propositional-logic/conjunctive-normal-form/cnf.md)
 
 ## Proof depends on

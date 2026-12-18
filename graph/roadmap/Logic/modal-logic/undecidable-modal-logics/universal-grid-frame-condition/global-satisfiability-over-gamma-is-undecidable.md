@@ -1,6 +1,6 @@
 # Global satisfiability over the frames satisfying Γ is undecidable
 
-Let $\Gamma$ be the [degree-guarded grid sentence](degree-guarded-grid-sentence.md). The [global satisfiability problem](../global-satisfiability-over-elementary-frames.md) $\mathcal K_\Gamma$-SAT for unimodal formulas is undecidable: no multi-stack machine [decides](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given the code of a [unimodal formula](../../kripke-semantics/formula.md) $\varphi$, whether there is a [Kripke model](../../kripke-semantics/kripke-model.md) $(W, R, V)$ with $W$ nonempty and $(W, R)$ [satisfying](../../standard-translation-of-modal-logic/frame-models.md) $\Gamma$ in which $\varphi$ [holds at every world](../../kripke-semantics/valid.md). Here $\Gamma$ is fixed and the formula $\varphi$ is the input.
+Let $\Gamma$ be the [degree-guarded grid sentence](degree-guarded-grid-sentence.md). The [global satisfiability problem](../global-satisfiability-over-elementary-frames.md) $\mathcal K_\Gamma$-SAT for unimodal formulas is undecidable: no multi-stack machine [decides](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), given the code of a [unimodal formula](../../kripke-semantics/formula.md) $\varphi$, whether there is a [Kripke model](../../kripke-semantics/kripke-model.md) $(W, R, V)$ with $W$ nonempty and $(W, R)$ [satisfying](../../standard-translation-of-modal-logic/frame-models.md) $\Gamma$ in which $\varphi$ [holds at every world](../../kripke-semantics/valid.md). Here $\Gamma$ is fixed and the formula $\varphi$ is the input.
 
 The page assumes that the propositional variables are $p_0, p_1, \ldots$, and that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula.
 
@@ -17,13 +17,13 @@ The source's claims beyond the statement above. Theorem 5 of Michaliszyn, Otop a
 - [Frame Models](../../standard-translation-of-modal-logic/frame-models.md)
 - [Global validity in a Kripke model](../../kripke-semantics/valid.md)
 - [Modal formulas](../../kripke-semantics/formula.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [A domino system tiles ℕ × ℕ exactly when τ and its domino formula are globally satisfiable over Γ](quadrant-tilings-and-global-models-over-gamma.md)
 - [Quadrant tiling is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

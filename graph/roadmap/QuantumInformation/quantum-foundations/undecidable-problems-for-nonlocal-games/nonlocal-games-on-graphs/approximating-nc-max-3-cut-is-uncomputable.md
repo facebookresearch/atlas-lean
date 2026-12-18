@@ -13,7 +13,7 @@ The identity $\operatorname{NC\text{-}Max\text{-}3\text{-}Cut}(G) = |E|\, \omega
 ## Depends on
 
 - [Non-commutative Max-3-Cut of a graph](non-commutative-max-3-cut.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

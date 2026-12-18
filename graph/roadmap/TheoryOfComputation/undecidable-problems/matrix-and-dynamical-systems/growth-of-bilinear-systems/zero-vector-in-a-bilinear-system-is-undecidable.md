@@ -9,7 +9,7 @@ This answers a question of Rosenfeld.
 ## Depends on
 
 - [Bilinear systems and their growth rate](bilinear-systems-and-their-growth-rate.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

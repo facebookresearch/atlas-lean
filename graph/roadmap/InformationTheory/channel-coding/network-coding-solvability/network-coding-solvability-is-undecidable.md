@@ -17,7 +17,7 @@ The source also proves that for every fixed $c \ge 2$ it is undecidable, given a
 ## Depends on
 
 - [Directed multigraph](../../../Biology/bioinformatics/walks-and-path-covers-in-assembly-graphs/omnitigs-and-safe-walks-in-genome-assembly/multigraph.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

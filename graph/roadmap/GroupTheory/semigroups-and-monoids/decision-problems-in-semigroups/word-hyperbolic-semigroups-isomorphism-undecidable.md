@@ -9,7 +9,7 @@ The same encoding shows that no algorithm takes an interpreted word-hyperbolic s
 ## Depends on
 
 - [Multiplication-preserving maps and group homomorphisms](../group-homomorphism.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Context-free languages](../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 
 ## Proof depends on

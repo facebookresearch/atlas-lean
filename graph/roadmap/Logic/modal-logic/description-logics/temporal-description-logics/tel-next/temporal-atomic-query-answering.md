@@ -4,7 +4,7 @@
 
 In *combined complexity* the size of an input is $|\mathcal T| + |\mathcal A| + |A(a, n)|$. In *data complexity* the TBox is fixed: for a fixed TBox $\mathcal T$, the problem is to decide, given a temporal ABox $\mathcal A$ and a fact $A(a, n)$, whether $(\mathcal T, \mathcal A) \models A(a, n)$.
 
-The page assumes that the names of each kind (individual names, concept names, rigid role names and local role names) are indexed by the natural numbers, with the rigid concept names, where they are used, forming a decidable set of indices. It assumes that an input is written as a bitstring in which each name is given by its kind and the binary numeral of its index and each integer by its sign and its absolute value in unary, and that these bitstrings are coded by natural numbers in the standard way. A set of inputs is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
+The page assumes that the names of each kind (individual names, concept names, rigid role names and local role names) are indexed by the natural numbers, with the rigid concept names, where they are used, forming a decidable set of indices. It assumes that an input is written as a bitstring in which each name is given by its kind and the binary numeral of its index and each integer by its sign and its absolute value in unary, and that these bitstrings are coded by natural numbers in the standard way. A set of inputs is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
 
 ## Remarks
 
@@ -17,7 +17,7 @@ The source's claims beyond the statement above. Remark 29 (p. 7) explains that n
 - [Models and entailment in TEL◯](tel-next-entailment.md)
 - [The future fragment of TEL◯](future-fragment.md)
 - [TEL◯ with rigid concept names](rigid-concept-names.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Sources
 

@@ -28,14 +28,14 @@ quantities depend on the reference machine $U$; when it matters it is written as
 
 A function $f : \mathcal{X}^* \to \mathbb{R}$ is *$\Sigma^0_n$-computable* ($\Pi^0_n$-, $\Delta^0_n$-computable) if the set
 $\{(x, q) : f(x) > q\}$, with $q$ ranging over the rationals, is in the class $\Sigma^0_n$ ($\Pi^0_n$, $\Delta^0_n$) of the
-[arithmetical hierarchy](../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md). *Lower semicomputable* means
+[arithmetical hierarchy](../../models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md). *Lower semicomputable* means
 $\Sigma^0_1$-computable, and *limit computable* means $\Delta^0_2$-computable. $M$ is lower semicomputable and not computable.
 
 ## Depends on
 
-- [The arithmetical class Σₙ](../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
-- [The class Δₙ of the arithmetical hierarchy](../../degrees-and-hierarchies/arithmetical-hierarchy/is-delta.md)
-- [Recognizability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [The arithmetical class Σₙ](../../models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [The class Δₙ of the arithmetical hierarchy](../../models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-delta.md)
+- [Recognizability by multi-stack machines](../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 

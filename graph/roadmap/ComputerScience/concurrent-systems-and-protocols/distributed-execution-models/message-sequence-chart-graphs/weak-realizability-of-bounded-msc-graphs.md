@@ -10,7 +10,7 @@ The graph is the input. For a finite set of MSCs weak realizability is coNP-comp
 
 - [MSC graphs](msc-graphs.md)
 - [Weak closure and weak realizability of sets of MSCs](weak-closure-and-weak-realizability.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

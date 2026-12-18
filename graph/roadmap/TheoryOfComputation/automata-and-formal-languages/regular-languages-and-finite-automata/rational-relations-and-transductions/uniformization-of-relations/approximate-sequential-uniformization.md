@@ -19,7 +19,7 @@ The exact version, whether a rational relation has a sequential uniformizer, is 
 - [Rational relations and transducers](../part-01/rational-relations-and-transducers.md)
 - [Sequential and subsequential functions](../part-01/sequential-and-subsequential-functions.md)
 - [Edit distance under general letter costs](../../../../../ComputerScience/string-algorithms/edit-distance-with-general-costs/general-cost-edit-distance.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -7,7 +7,7 @@ Satisfiability of local first-order logic over data structures with two data val
 ## Depends on
 
 - [Local first-order logic with data](../local-first-order-logic-with-data.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -16,7 +16,7 @@ Satisfiability of local first-order logic over data structures with two data val
 - [The grid data structure on a torus of even side](grid-data-structure.md)
 - [The grid formulas recover the torus grid from the grid data structure](grid-formulas-recover-the-torus-grid.md)
 - [The square-torus domino problem is undecidable](../../../../modal-logic/undecidable-modal-logics/elementary-modal-logics/square-torus-domino-problem-is-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

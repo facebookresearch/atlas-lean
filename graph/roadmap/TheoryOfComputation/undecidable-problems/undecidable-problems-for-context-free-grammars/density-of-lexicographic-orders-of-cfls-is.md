@@ -12,7 +12,7 @@ The source derives that there is no algorithm that decides, for a context-free g
 
 - [Context-free languages](../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
 - [Dense linear order without endpoints](../../../Order/ordered-sets/is-dense-linear-order-without-endpoints.md)
-- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

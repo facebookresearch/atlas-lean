@@ -6,7 +6,7 @@ $$
 \mathbf{L}(W, R) \subseteq L \subseteq \mathbf{L}_c(W, R),
 $$
 
-where $\mathbf{L}(W, R)$ and $\mathbf{L}_c(W, R)$ are the [logics of the frame](../first-order-modal-logics-of-linear-frames.md) $\langle W, R \rangle$ with expanding and with constant domains. Rybakov and Shkatov state (Theorem 5.2, p. 20) that the set of formulas $\varphi$ of the [two-variable language with one monadic and one proposition letter](two-variable-language-with-one-monadic-and-one-proposition-letter.md) that are satisfiable for $L$, that is, with $\neg\varphi \notin L$, is $\Pi^0_1$-hard: every set of natural numbers in the class [$\Pi_1$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md) is many-one reducible to it, that is, reduces to it by a total computable function; and that hence the set of formulas of that language that belong to $L$ is $\Sigma^0_1$-hard: every set of natural numbers in the class [$\Sigma_1$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md) is many-one reducible to it. Their printed proof has a gap at the elimination of the binary letter, which the source prints only for $\langle \mathbb{N}, \leq \rangle$, in the proof of Lemma 3.2 (p. 12): that proof does not cover the element of Lemma 3.1's model that bears no tile (p. 10), and the model of Lemma 5.1 has the same element (p. 20).
+where $\mathbf{L}(W, R)$ and $\mathbf{L}_c(W, R)$ are the [logics of the frame](../first-order-modal-logics-of-linear-frames.md) $\langle W, R \rangle$ with expanding and with constant domains. Rybakov and Shkatov state (Theorem 5.2, p. 20) that the set of formulas $\varphi$ of the [two-variable language with one monadic and one proposition letter](two-variable-language-with-one-monadic-and-one-proposition-letter.md) that are satisfiable for $L$, that is, with $\neg\varphi \notin L$, is $\Pi^0_1$-hard: every set of natural numbers in the class [$\Pi_1$](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md) is many-one reducible to it, that is, reduces to it by a total computable function; and that hence the set of formulas of that language that belong to $L$ is $\Sigma^0_1$-hard: every set of natural numbers in the class [$\Sigma_1$](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md) is many-one reducible to it. Their printed proof has a gap at the elimination of the binary letter, which the source prints only for $\langle \mathbb{N}, \leq \rangle$, in the proof of Lemma 3.2 (p. 12): that proof does not cover the element of Lemma 3.1's model that bears no tile (p. 10), and the model of Lemma 5.1 has the same element (p. 20).
 
 ## Remarks
 
@@ -16,8 +16,8 @@ The source's claims beyond the statement above. The source defines normal predic
 
 - [First-order modal logics of single Kripke frames](../first-order-modal-logics-of-linear-frames.md)
 - [The two-variable language with one monadic and one proposition letter](two-variable-language-with-one-monadic-and-one-proposition-letter.md)
-- [The arithmetical class $\Pi_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [The arithmetical class $\Pi_n$](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
 
 ## Expansion
 

@@ -15,16 +15,16 @@ tilings. The theorem assumes only that $X$ is nonempty and has finite local comp
 ## Depends on
 
 - [Geometric tilings and the domino problem on a set of tilings](geometric-tilings-and-the-domino-problem-on-a-se.md)
-- [The arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [The arithmetical class $\Sigma_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The arithmetical class $\Pi_n$](../../../models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [The arithmetical class $\Sigma_n$](../../../models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The tiling problem is undecidable](../the-tiling-problem-is-undecidable.md)
-- [Halting is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
-- [Every recognizable predicate many-one reduces to the halting set](../../../degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
-- [Σ₁ is the class of recursively enumerable predicates](../../../degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
+- [Halting is undecidable](../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Every recognizable predicate many-one reduces to the halting set](../../../models-of-computation-and-computability/degrees-and-hierarchies/completeness-of-the-halting-set/many-one-reducible-halting-set.md)
+- [Σ₁ is the class of recursively enumerable predicates](../../../models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/sigma-one-eq-re.md)
 
 ## Expansion
 

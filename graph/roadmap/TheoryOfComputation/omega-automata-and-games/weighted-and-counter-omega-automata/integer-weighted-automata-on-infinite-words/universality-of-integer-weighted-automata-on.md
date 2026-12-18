@@ -14,7 +14,7 @@ Item 2 is the complement of item 1. The source's Corollary 3 states it without t
 - [Integer weighted automata on infinite words](integer-weighted-automata-on-infinite-words.md)
 - [Universality](is-universal.md)
 - [Reverse acceptance](reverse-language.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

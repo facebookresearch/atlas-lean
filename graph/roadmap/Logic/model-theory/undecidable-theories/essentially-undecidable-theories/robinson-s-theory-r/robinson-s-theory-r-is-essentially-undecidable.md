@@ -1,6 +1,6 @@
 # Robinson's theory R is essentially undecidable
 
-[Robinson's theory R](robinson-s-theory-r.md) is [essentially undecidable](../essentially-undecidable-theory.md): every consistent extension of $\mathsf R$ in the [language of arithmetic](../../../../first-order-logic/peano-arithmetic-and-robinson-s-q/arithmetic-language.md) is undecidable, that is, the set of codes of its theorems is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+[Robinson's theory R](robinson-s-theory-r.md) is [essentially undecidable](../essentially-undecidable-theory.md): every consistent extension of $\mathsf R$ in the [language of arithmetic](../../../../first-order-logic/peano-arithmetic-and-robinson-s-q/arithmetic-language.md) is undecidable, that is, the set of codes of its theorems is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 The page assumes that the terms and formulas of the language of arithmetic are coded by natural numbers through a coding computable in both directions: the code of a term or formula is computable from it, and from a number one can compute whether it codes a term or a formula and, if it does, which one; and that the code of the [numeral](../../../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md) $\underline n$ is a computable function of $n$.
 
@@ -14,7 +14,7 @@ The source's claims beyond the statement above. Kurahashi and Visser credit Tars
 - [Essentially undecidable theory](../essentially-undecidable-theory.md)
 - [Language of arithmetic](../../../../first-order-logic/peano-arithmetic-and-robinson-s-q/arithmetic-language.md)
 - [Numerals](../../../../first-order-logic/peano-arithmetic-and-robinson-s-q/numeral.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Consistent set of formulas](../../../../first-order-logic/g-del-s-completeness-theorem/consistent.md)
 
 ## Proof depends on
@@ -22,8 +22,8 @@ The source's claims beyond the statement above. Kurahashi and Visser credit Tars
 - [Every total recursive function is represented in Robinson's theory R](recursive-functions-are-represented-in-r.md)
 - [A decidable predicate is represented when its characteristic function is](predicate-represented-through-its-characteristic-function.md)
 - [A theory that represents every recursive set of naturals is essentially undecidable](representing-every-recursive-set-gives-essential-undecidability.md)
-- [Multi-stack decidable predicates are exactly the computable predicates](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
-- [A set is decidable iff its characteristic function is partial recursive](../../../../../TheoryOfComputation/degrees-and-hierarchies/turing-reducibility/computable-pred-iff-partrec-char-fun.md)
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
+- [A set is decidable iff its characteristic function is partial recursive](../../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/turing-reducibility/computable-pred-iff-partrec-char-fun.md)
 
 ## Sources
 

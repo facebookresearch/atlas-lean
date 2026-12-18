@@ -6,7 +6,7 @@ $$
 g(\ulcorner \mathcal R \urcorner) = 1 \iff \mathcal R \text{ is confluent}.
 $$
 
-Here terminating and confluent are meant as on [Logically constrained term rewriting system](../logically-constrained-term-rewriting-system.md), confluence being that $t \leftarrow^* s \to^* u$ implies $t \to^* v \leftarrow^* u$ for some term $v$, and a function computed by a multi-stack machine is meant as on [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md). The value of $g$ on codes of other systems is not constrained.
+Here terminating and confluent are meant as on [Logically constrained term rewriting system](../logically-constrained-term-rewriting-system.md), confluence being that $t \leftarrow^* s \to^* u$ implies $t \to^* v \leftarrow^* u$ for some term $v$, and a function computed by a multi-stack machine is meant as on [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md). The value of $g$ on codes of other systems is not constrained.
 
 ## Remarks
 
@@ -17,7 +17,7 @@ The source asserts that confluence and local confluence of terminating LCTRSs ar
 - [The LCTRS of a binary Post correspondence instance](lctrs-of-a-binary-pcp-instance.md)
 - [Logically constrained term rewriting system](../logically-constrained-term-rewriting-system.md)
 - [Confluence of a relation](../../confluence-of-a-relation.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

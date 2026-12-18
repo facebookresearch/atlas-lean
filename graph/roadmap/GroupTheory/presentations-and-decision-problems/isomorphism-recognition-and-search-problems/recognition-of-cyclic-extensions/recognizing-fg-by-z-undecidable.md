@@ -13,7 +13,7 @@ Hence membership in the families of finitely presented-by-$\mathbb{Z}$ and of fi
 - [Quotient group by a normal subgroup](../../../group-basics/quotient-group.md)
 - [Abelian group](../../../group-basics/abelian-group.md)
 - [First Betti number of a group](../../../free-groups/automorphisms-of-free-groups/finite-index-subgroups-of-automorphism-groups-of/first-betti-rank.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

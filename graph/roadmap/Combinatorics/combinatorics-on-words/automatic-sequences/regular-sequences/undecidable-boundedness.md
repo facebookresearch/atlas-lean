@@ -6,7 +6,7 @@ Let $k\ge 2$ be fixed, and let $S$ be a ring with $\mathbb Q\subseteq S\subseteq
 
 - [Regular sequences over a ring](k-regular-sequences-over-a-ring.md)
 - [Bounded sequences](../../../../Analysis/sequences-and-series/summability/permanent-summability-methods/is-bounded.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

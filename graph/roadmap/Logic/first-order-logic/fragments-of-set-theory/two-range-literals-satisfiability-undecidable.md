@@ -2,7 +2,7 @@
 
 **Theorem (Cantone and Longo).** The satisfiability problem for normalized $\forall^{\pi}_{0,2}$-conjunctions extended with two range literals is undecidable: no algorithm decides, for a formula $\varphi \wedge x_1 \subseteq \mathrm{range}(f_1) \wedge x_2 \subseteq \mathrm{range}(f_2)$ with $\varphi$ a [normalized $\forall^{\pi}_{0,2}$-conjunction](normalized-conjunction.md) and $x_1, x_2$ set variables and $f_1, f_2$ map variables, not necessarily distinct, whether some [pair-aware interpretation](pair-aware-interpretation.md) $I$ satisfies $\varphi$ and $I x_i \subseteq I(\mathrm{range}(f_i))$ for $i = 1, 2$, where $I(\mathrm{range}(f)) = \{v : \pi^I(u, v) \in I f \text{ for some } u\}$.
 
-The page assumes that the set variables are $s_0, s_1, s_2, \ldots$ and the map variables are $m_0, m_1, m_2, \ldots$, and that these formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes such a formula and, if it does, the formula. Undecidable means that the predicate "$\psi$ is satisfiable" on these formulas $\psi$ is not [decidable by a multi-stack machine](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+The page assumes that the set variables are $s_0, s_1, s_2, \ldots$ and the map variables are $m_0, m_1, m_2, \ldots$, and that these formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes such a formula and, if it does, the formula. Undecidable means that the predicate "$\psi$ is satisfiable" on these formulas $\psi$ is not [decidable by a multi-stack machine](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -12,13 +12,13 @@ The source's claims beyond the statement above. The statement is the case $x \su
 
 - [Normalized $\forall^{\pi}_{0,2}$-conjunctions](normalized-conjunction.md)
 - [Pair-aware interpretations of set and map variables](pair-aware-interpretation.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Domain literals can be replaced by range literals of inverse maps](domain-literals-via-range-literals.md)
 - [Satisfiability of normalized $\forall^{\pi}_{0,2}$-conjunctions with two domain literals is undecidable](two-domain-literals-satisfiability-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

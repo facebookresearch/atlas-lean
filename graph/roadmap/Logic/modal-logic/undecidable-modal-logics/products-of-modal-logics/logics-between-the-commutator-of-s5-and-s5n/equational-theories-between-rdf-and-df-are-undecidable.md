@@ -8,7 +8,7 @@ $$
 
 where $\mathrm{Df}_n$ is the class of $n$-dimensional [diagonal-free cylindric algebras](diagonal-free-cylindric-algebras.md) and $\mathrm{RDf}_n$ the class of [representable](representable-diagonal-free-cylindric-algebras.md) ones. Then the *equational theory* of $\mathcal{V}$, the set of equations $s \approx t$ between terms built from the variables $v_0, v_1, \dots$ with $+$, $\cdot$, $-$, $0$, $1$ and $c_0, \dots, c_{n-1}$ that hold in every member of $\mathcal{V}$, is undecidable.
 
-Here an equation holds in an algebra when its two sides take the same value under every assignment of elements of the algebra to the variables. The page assumes that terms are coded by natural numbers through a Gödel numbering under which the operation symbols are computable on codes and the set of codes is decidable, and that equations are coded by the codes of their pairs of sides under a computable pairing of natural numbers; a set of equations is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
+Here an equation holds in an algebra when its two sides take the same value under every assignment of elements of the algebra to the variables. The page assumes that terms are coded by natural numbers through a Gödel numbering under which the operation symbols are computable on codes and the set of codes is decidable, and that equations are coded by the codes of their pairs of sides under a computable pairing of natural numbers; a set of equations is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
 
 ## Remarks
 
@@ -19,7 +19,7 @@ The source's claims beyond the statement above. Maddux's theorem covers every va
 - [Diagonal-free cylindric algebras](diagonal-free-cylindric-algebras.md)
 - [Representable diagonal-free cylindric algebras](representable-diagonal-free-cylindric-algebras.md)
 - [Varieties of algebras](../../../../../Algebra/algebraic-identities/undecidable-properties-of-finite-algebras/varieties-of-algebras.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -27,7 +27,7 @@ The source's claims beyond the statement above. Maddux's theorem covers every va
 - [Derivability using the associative law is truth in all semigroups](derivability-is-truth-in-all-semigroups.md)
 - [If a semigroup equation is derivable from finitely many others, Maddux’s equation holds in every diagonal-free cylindric algebra](derivable-equations-give-df-identities.md)
 - [If an assignment into a semigroup satisfies finitely many semigroup equations but not another, Maddux’s equation fails in a full set algebra](underivable-equations-fail-in-set-algebras.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

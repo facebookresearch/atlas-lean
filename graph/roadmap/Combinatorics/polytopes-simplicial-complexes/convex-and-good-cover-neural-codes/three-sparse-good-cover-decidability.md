@@ -11,7 +11,7 @@ Enumerate the nonempty intersections of maximal codewords and discard those inte
 - [Sparse neural codes](sparse-neural-codes.md)
 - [Locally good neural codes](locally-good-codes.md)
 - [Convex and good-cover neural codes](convex-and-good-cover-codes.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

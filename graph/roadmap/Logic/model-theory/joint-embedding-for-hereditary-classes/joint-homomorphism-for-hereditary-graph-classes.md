@@ -9,7 +9,7 @@ Graphs are in the language with the edge relation only. In a language with relat
 ## Depends on
 
 - [Joint homomorphism property](joint-homomorphism-property.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

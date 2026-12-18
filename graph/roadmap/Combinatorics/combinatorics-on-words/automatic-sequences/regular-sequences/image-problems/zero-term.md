@@ -6,7 +6,7 @@ Fix an integer $k\ge 2$. Given a finite representation of a $k$-regular sequence
 
 - [$k$-regular integer sequences](../is-kregular-sequence.md)
 - [Linear representations of regular sequences](../has-klinear-representation-2.md)
-- [Decidability by a Turing machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by a Turing machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

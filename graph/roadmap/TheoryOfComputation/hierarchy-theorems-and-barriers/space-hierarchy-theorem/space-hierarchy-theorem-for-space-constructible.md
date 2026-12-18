@@ -8,7 +8,7 @@ If $f$ and $g$ are space-constructible, $g(n) \ge \log n$ and $f(n) = o(g(n))$, 
 
 ## Proof depends on
 
-- [Parametrized s-m-n theorem](../../computability/exists-computable-code.md)
+- [Parametrized s-m-n theorem](../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/exists-computable-code.md)
 
 ## Expansion
 

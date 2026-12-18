@@ -10,7 +10,7 @@ Here the turn restrictions concern the synchronizing word, not the automaton: a 
 
 - [Synchronizing automata and reset words](synchronizing-automata-and-reset-words.md)
 - [Deterministic pushdown automaton](../../context-free-grammars-and-parsing/deterministic-context-free-languages/is-deterministic.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -11,7 +11,7 @@ The proof uses no input signals; the full version read remarks that satisfiabili
 ## Depends on
 
 - [Temporal stream logic modulo theories](temporal-stream-logic-modulo-theories.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

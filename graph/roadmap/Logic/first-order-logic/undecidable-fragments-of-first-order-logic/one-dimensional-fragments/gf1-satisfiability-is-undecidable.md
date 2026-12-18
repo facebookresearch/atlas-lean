@@ -2,7 +2,7 @@
 
 Dropping the uniformity condition from the uniform one-dimensional fragment of first-order logic gives a fragment with an undecidable satisfiability problem.
 
-**Theorem (Hella and Kuusisto).** The [satisfiability problem](satisfiability-problem-of-gf1.md) $\mathrm{Sat}(\mathrm{GF}_1) \subseteq \mathbb N$ of the [general one-dimensional fragment](general-one-dimensional-fragment.md) $\mathrm{GF}_1$, the set of codes of the sentences of $\mathrm{GF}_1$ over the vocabulary $\mathcal T$ that are true in some structure with a nonempty domain, is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md): no multi-stack machine decides, given the code of a sentence of $\mathrm{GF}_1$ over $\mathcal T$, whether the sentence is satisfiable.
+**Theorem (Hella and Kuusisto).** The [satisfiability problem](satisfiability-problem-of-gf1.md) $\mathrm{Sat}(\mathrm{GF}_1) \subseteq \mathbb N$ of the [general one-dimensional fragment](general-one-dimensional-fragment.md) $\mathrm{GF}_1$, the set of codes of the sentences of $\mathrm{GF}_1$ over the vocabulary $\mathcal T$ that are true in some structure with a nonempty domain, is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md): no multi-stack machine decides, given the code of a sentence of $\mathrm{GF}_1$ over $\mathcal T$, whether the sentence is satisfiable.
 
 ## Remarks
 
@@ -14,7 +14,7 @@ The source's claims beyond the statement above. In the uniform one-dimensional f
 
 - [The satisfiability problem of the general one-dimensional fragment](satisfiability-problem-of-gf1.md)
 - [General one-dimensional fragment of first-order logic](general-one-dimensional-fragment.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -23,8 +23,8 @@ The source's claims beyond the statement above. In the uniform one-dimensional f
 - [The tiling problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 - [Compactness criterion for Wang tilings](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
 - [Restriction of a plane tiling](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/restrict.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Sources
 

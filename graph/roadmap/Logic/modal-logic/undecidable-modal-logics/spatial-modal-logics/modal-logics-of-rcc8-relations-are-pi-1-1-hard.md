@@ -9,7 +9,7 @@ By contrast, the logics of substructures of these concrete region structures are
 ## Depends on
 
 - [Modal logics of topological relations](modal-logics-of-topological-relations.md)
-- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 

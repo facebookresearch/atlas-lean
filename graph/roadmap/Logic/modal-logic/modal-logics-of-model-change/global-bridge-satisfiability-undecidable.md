@@ -10,14 +10,14 @@ then stays at the current world.
 
 - [Relation-changing modal logics](relation-changing-modal-logics.md)
 - [Kripke model](../kripke-semantics/kripke-model.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Monomodal memory logic satisfiability is undecidable](monomodal-memory-satisfiability-undecidable.md)
 - [Every memory-logic formula has an equivalent formula in proper normal form](memory-logic-proper-normal-form-equivalent.md)
 - [Memory satisfiability reduces to global bridge satisfiability](global-bridge-satisfiability-undecidable-proof/memory-satisfiability-reduces-to-global-bridge-satisfiability.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Remarks
 

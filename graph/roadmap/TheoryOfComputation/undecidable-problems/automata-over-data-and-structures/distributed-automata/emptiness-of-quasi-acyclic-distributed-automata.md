@@ -12,7 +12,7 @@ different construction; it also gives a second proof that general emptiness is u
 ## Depends on
 
 - [Distributed automata](distributed-automata.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

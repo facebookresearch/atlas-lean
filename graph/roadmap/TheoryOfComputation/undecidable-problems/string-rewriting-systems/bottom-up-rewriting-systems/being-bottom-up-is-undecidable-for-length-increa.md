@@ -10,7 +10,7 @@ The bound $k$ is fixed and the system is the input. The source shows that $\math
 ## Depends on
 
 - [Bottom-up semi-Thue systems](bottom-up-semi-thue-systems.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

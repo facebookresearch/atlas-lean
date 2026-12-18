@@ -19,12 +19,12 @@ equivalence stay undecidable on arbitrary languages and become decidable for let
 
 - [Multi-head finite automata](multi-head-finite-automata.md)
 - [Context-free languages](../../../automata-and-formal-languages/context-free-grammars-and-parsing/context-free-grammars/context-free-languages.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Recognizability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Recognizability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
-- [The halting problem is not co-recognizable by multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
+- [The halting problem is not co-recognizable by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-co-recognizable-halting.md)
 
 ## Expansion
 

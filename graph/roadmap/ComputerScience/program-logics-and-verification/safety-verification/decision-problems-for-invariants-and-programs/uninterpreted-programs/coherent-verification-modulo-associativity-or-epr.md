@@ -12,7 +12,7 @@ In part 1 the axiom set is fixed and even a single coherent execution cannot be 
 ## Depends on
 
 - [Verification of uninterpreted programs modulo axioms](verification-modulo-axioms.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

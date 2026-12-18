@@ -9,7 +9,7 @@ Both results continue to hold for sentences in the intersection of the fluted fr
 ## Depends on
 
 - [Fluted fragment](fluted-fragment.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

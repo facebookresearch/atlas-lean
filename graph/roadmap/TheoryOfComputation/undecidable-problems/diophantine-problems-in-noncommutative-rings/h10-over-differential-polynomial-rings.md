@@ -14,7 +14,7 @@ The source notes that $K[\partial]$ is sometimes called a Weyl algebra; the clas
 
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Ring with identity](../../../Algebra/rings-and-fields/ring-with-identity.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

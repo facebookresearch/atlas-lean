@@ -4,7 +4,7 @@ Let $\mathcal{L}_{\mathrm{ring}} = \{+, \cdot, 0, 1\}$ be the language of rings:
 
 **Theorem (Gödel).** $\operatorname{Th}(\mathcal{N})$ is undecidable: no algorithm decides, for every $\mathcal{L}_{\mathrm{ring}}$-sentence $\alpha$, whether $\mathcal{N} \models \alpha$.
 
-The page assumes that $\mathcal{L}_{\mathrm{ring}}$-sentences are coded by natural numbers through a coding computable in both directions: the code of a sentence is computable from the sentence, and from a number one can compute whether it codes a sentence and, if it does, the sentence. Undecidable means that the set of codes of the sentences in $\operatorname{Th}(\mathcal{N})$ is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+The page assumes that $\mathcal{L}_{\mathrm{ring}}$-sentences are coded by natural numbers through a coding computable in both directions: the code of a sentence is computable from the sentence, and from a number one can compute whether it codes a sentence and, if it does, the sentence. Undecidable means that the set of codes of the sentences in $\operatorname{Th}(\mathcal{N})$ is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -13,7 +13,7 @@ The source states the theorem as Theorem 1.1, credited to Gödel and called a we
 ## Depends on
 
 - [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -11,7 +11,7 @@ set admits no valid tiling exactly when some square admits no valid tiling.
 
 ## Proof depends on
 
-- [Halting is undecidable](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

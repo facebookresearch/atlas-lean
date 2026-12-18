@@ -1,6 +1,6 @@
 # Two-variable quantified modal logics with constant domains are undecidable if a frame for $L$ has a point with infinitely many successors
 
-Let $L$ be a propositional modal logic, whose members are [modal formulas](../kripke-semantics/formula.md), and call a [Kripke frame](../kripke-semantics/kripke-model.md) $(W, R)$ a *frame for $L$* when every formula of $L$ is valid on it, that is, [globally valid](../kripke-semantics/valid.md) in every model on $(W, R)$. Suppose that some frame $(W, R)$ for $L$ contains a point with infinitely many successors: there are a point $w \in W$ and an infinite set $V \subseteq W$ such that $wRv$ for every $v \in V$. Let $\mathbf{Q}^cL$ be the set of formulas of the [quantified modal language](quantified-modal-logic-ql.md) that belong to the [constant-domain logic $\mathbf{L}_c(W', R')$](first-order-modal-logics-of-linear-frames.md) of every frame $(W', R')$ for $L$: the formulas true at every world, under every assignment into the domain, of every model on every predicate frame over $(W', R')$ whose worlds all have one and the same nonempty domain. Then the two-variable fragment of $\mathbf{Q}^cL$ is undecidable: the set of formulas of $\mathbf{Q}^cL$ whose individual variables, free or bound, are among $x$ and $y$ is not [decidable](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+Let $L$ be a propositional modal logic, whose members are [modal formulas](../kripke-semantics/formula.md), and call a [Kripke frame](../kripke-semantics/kripke-model.md) $(W, R)$ a *frame for $L$* when every formula of $L$ is valid on it, that is, [globally valid](../kripke-semantics/valid.md) in every model on $(W, R)$. Suppose that some frame $(W, R)$ for $L$ contains a point with infinitely many successors: there are a point $w \in W$ and an infinite set $V \subseteq W$ such that $wRv$ for every $v \in V$. Let $\mathbf{Q}^cL$ be the set of formulas of the [quantified modal language](quantified-modal-logic-ql.md) that belong to the [constant-domain logic $\mathbf{L}_c(W', R')$](first-order-modal-logics-of-linear-frames.md) of every frame $(W', R')$ for $L$: the formulas true at every world, under every assignment into the domain, of every model on every predicate frame over $(W', R')$ whose worlds all have one and the same nonempty domain. Then the two-variable fragment of $\mathbf{Q}^cL$ is undecidable: the set of formulas of $\mathbf{Q}^cL$ whose individual variables, free or bound, are among $x$ and $y$ is not [decidable](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 The formulas are built from predicate letters of any arity applied to individual variables, with $\wedge$, $\neg$, $\Box$ and $\forall$; they contain no constants, function symbols or equality. The page assumes that $x$ and $y$ are two fixed distinct individual variables, and that formulas are coded by natural numbers by a coding computable in both directions.
 
@@ -19,7 +19,7 @@ The source's claims beyond the statement above. The source credits Gabbay and Sh
 - [Kripke model](../kripke-semantics/kripke-model.md)
 - [Global validity in a Kripke model](../kripke-semantics/valid.md)
 - [Modal formulas](../kripke-semantics/formula.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -27,8 +27,8 @@ The source's claims beyond the statement above. The source credits Gabbay and Sh
 - [Quadrant tiling is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
 - [The tiling problem is undecidable](../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 - [Compactness criterion for Wang tilings](../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-- [Decidability by multi-stack machines is closed under complement](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability by multi-stack machines is closed under complement](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/not.md)
 - [Two-variable quantified modal logics with expanding domains are undecidable](two-variable-quantified-modal-logics-with.md)
 
 ## Sources

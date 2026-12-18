@@ -15,7 +15,7 @@ By contrast, the variety of distributive residuated lattices with unit has a dec
 ## Depends on
 
 - [The sequent calculus LBI](../../proof-theory/bunched-implications-foundations/sequent-calculus-lbi.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

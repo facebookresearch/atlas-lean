@@ -7,7 +7,7 @@ Finite satisfiability is undecidable for two-variable logic with counting over f
 1. the set of finitely satisfiable sentences of $L_*$ is not decidable; and
 2. the set of finitely satisfiable sentences of $L_2$ is not decidable.
 
-The page assumes that the unary predicate symbols are taken from a fixed set $\{U_0, U_1, \dots\}$ and the further binary predicate symbols from a fixed set $\{R_0, R_1, \dots\}$, one for each natural number, and that sentences are coded by natural numbers through a standard Gödel numbering, primitive recursive in both directions. A set of sentences is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+The page assumes that the unary predicate symbols are taken from a fixed set $\{U_0, U_1, \dots\}$ and the further binary predicate symbols from a fixed set $\{R_0, R_1, \dots\}$, one for each natural number, and that sentences are coded by natural numbers through a standard Gödel numbering, primitive recursive in both directions. A set of sentences is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -21,13 +21,13 @@ The source's claims beyond the statement above. Its abstract (p. 1) says that fi
 
 - [Two-variable logic and its counting extension](two-variable-logic-and-its-counting-extension.md)
 - [Strict total order](../../../../Order/ordered-sets/strict-total-orders/strict-total-order.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Finite satisfiability of FO² with two linear orders and their successors is undecidable](finite-satisfiability-of-fo2-with-two-orders-and-successors.md)
 - [Finite satisfiability of C² with two linear orders and their successors reduces to C² with two linear orders](c2-with-two-successors-reduces-to-two-orders.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

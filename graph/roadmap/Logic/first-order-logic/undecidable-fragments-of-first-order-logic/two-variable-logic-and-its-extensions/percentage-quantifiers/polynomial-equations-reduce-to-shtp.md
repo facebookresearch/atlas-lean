@@ -8,7 +8,7 @@ $$
 \exists\, (a_1, \dots, a_n) \in \mathbb{N}^n \;\; f(a_1, \dots, a_n) = 0 \quad\text{if and only if}\quad \varepsilon_f \text{ has a solution over } \mathbb N,
 $$
 
-and some [multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) computes the code of $\varepsilon_f$ from the code of $f$.
+and some [multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md) computes the code of $\varepsilon_f$ from the code of $f$.
 
 The page assumes that a polynomial is given by an [input of Hilbert's tenth problem](../../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/h10-input.md), its number $n$ of unknowns and its list of terms, each a list of exponents with the code of an integer coefficient, under a fixed bijection between $\mathbb Z$ and $\mathbb N$ computable in both directions, and that such inputs and the inputs of SHTP are coded by natural numbers through codings computable in both directions, as on the SHTP page.
 
@@ -20,7 +20,7 @@ The statement is the reduction sketched in Section 3.1 of the source, just befor
 
 - [The simpler Hilbert's tenth problem SHTP](simpler-hilbert-s-tenth-problem.md)
 - [Inputs of Hilbert's tenth problem](../../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/h10-input.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

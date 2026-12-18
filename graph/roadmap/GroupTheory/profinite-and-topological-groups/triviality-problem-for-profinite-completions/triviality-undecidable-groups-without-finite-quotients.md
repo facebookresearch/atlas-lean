@@ -9,7 +9,7 @@ More precisely (Theorem 3.1), there are a finite set $X$ and a recursive sequenc
 ## Depends on
 
 - [Group](../../group-basics/group.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Eilenberg–MacLane space](../../../Topology/algebraic-topology/homotopy-theory/is-eilenberg-maclane-space.md)
 
 ## Proof depends on

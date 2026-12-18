@@ -5,16 +5,16 @@
 ## Depends on
 
 - [Lambek calculi extended by Buszkowski rules](buszkowski-rule-extensions.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Buszkowski rule extensions describe recursively enumerable languages](recursively-enumerable-languages.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 
-The source applies the language representation theorem to an undecidable recursively enumerable language and uses no left division in the construction. The mapping-reduction step uses the decidability transfer linked above. The remaining prerequisite is a page stating that an undecidable recursively enumerable language over a finite alphabet exists with the empty word excluded. The existing [recognizability](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md) and [undecidability](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md) results for fixed-input halting are stated for partial recursive codes.
+The source applies the language representation theorem to an undecidable recursively enumerable language and uses no left division in the construction. The mapping-reduction step uses the decidability transfer linked above. The remaining prerequisite is a page stating that an undecidable recursively enumerable language over a finite alphabet exists with the empty word excluded. The existing [recognizability](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md) and [undecidability](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md) results for fixed-input halting are stated for partial recursive codes.
 
 ## Sources
 

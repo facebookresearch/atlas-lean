@@ -2,7 +2,7 @@
 
 No algorithm decides, given a formula of the [modal logic of stepwise removal](../modal-logic-of-stepwise-removal.md) with the two relation indices $u$ and $r$, whether it is true at some point of some relational model $(W, R_u, R_r, V)$: the set of satisfiable formulas of this language is undecidable.
 
-The page assumes that the proposition letters are $p_0, p_1, \dots$, one for each natural number, and that formulas are coded by natural numbers through a Gödel numbering that is computable in both directions: the code of $p_i$ is computable from $i$; the code of a formula is computable from the codes of its parts; and from a number one can compute whether it codes a formula, which of $\bot$, $\neg$, $\vee$, $\Diamond_u$, $\Diamond_r$ and $\langle - \cdot \rangle \cdot$ forms it, or which letter it is, and the codes of its parts. A set of formulas is *decidable* when the set of their codes is [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
+The page assumes that the proposition letters are $p_0, p_1, \dots$, one for each natural number, and that formulas are coded by natural numbers through a Gödel numbering that is computable in both directions: the code of $p_i$ is computable from $i$; the code of a formula is computable from the codes of its parts; and from a number one can compute whether it codes a formula, which of $\bot$, $\neg$, $\vee$, $\Diamond_u$, $\Diamond_r$ and $\langle - \cdot \rangle \cdot$ forms it, or which letter it is, and the codes of its parts. A set of formulas is *decidable* when the set of their codes is [decidable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
 
 ## Remarks
 
@@ -13,7 +13,7 @@ The source's claims beyond the statement above. The source remarks that standard
 - [Modal logic of stepwise removal](../modal-logic-of-stepwise-removal.md)
 - [Formula](../formula-2.md)
 - [Relational models with indexed accessibility relations](../rel-model.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -21,7 +21,7 @@ The source's claims beyond the statement above. The source remarks that standard
 - [The tiling problem is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 - [Restriction of a plane tiling](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/restrict.md)
 - [Compactness criterion for Wang tilings](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

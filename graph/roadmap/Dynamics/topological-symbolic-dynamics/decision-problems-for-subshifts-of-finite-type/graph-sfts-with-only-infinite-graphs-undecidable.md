@@ -9,14 +9,14 @@ Let graph subshifts of finite type, $\mathbb{Z}^2$-NN constraints, strongly peri
 
 **Theorem (Arrighi–Durbec–Guillon).**
 
-1. Given a finite list of $\mathbb{Z}^2$-NN constraints, it is undecidable which of the two cases above holds for the graph SFT they define (Theorem 2 of the source). Hence the problem whether a graph SFT contains only infinite graphs, and the problem whether all graphs of a graph SFT have the same support, are both undecidable, even for graph SFTs defined by $\mathbb{Z}^2$-NN constraints (Corollary 1); every property that separates the two cases is [$\Sigma^0_1$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)-hard.
+1. Given a finite list of $\mathbb{Z}^2$-NN constraints, it is undecidable which of the two cases above holds for the graph SFT they define (Theorem 2 of the source). Hence the problem whether a graph SFT contains only infinite graphs, and the problem whether all graphs of a graph SFT have the same support, are both undecidable, even for graph SFTs defined by $\mathbb{Z}^2$-NN constraints (Corollary 1); every property that separates the two cases is [$\Sigma^0_1$](../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)-hard.
 2. There is a finite presentation of a group $\Gamma$ such that the problem whether a given word $u$ represents a cycle from the origin back to itself in every graph of the Cayley SFT $\mathcal{Z}^\Gamma_{\{0\}}$ is undecidable, and indeed $\Sigma^0_1$-complete (Theorem 3).
 
 ## Depends on
 
 - [Graph subshifts of finite type](graph-subshifts-of-finite-type.md)
-- [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The arithmetical class $\Sigma_n$](../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

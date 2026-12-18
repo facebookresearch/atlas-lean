@@ -2,7 +2,7 @@
 
 **Theorem (Nakamura).** The set of valid formulas of [Nakamura's system L](system-l.md) is undecidable: no algorithm decides, for a formula of $L$, whether it is valid.
 
-The page assumes that formulas of $L$ are coded by natural numbers through a Gödel numbering under which the code of each propositional variable is computable from its letter and index, the operations $X$, $Y$, $Z$, $\exists_x$, $\exists_y$, $\exists_z$, $\Diamond$, $\neg$ and $\vee$ are computable on codes, the letter and index of a variable and the main operation and immediate subformulas of a formula are computable from its code, and the set of codes is decidable. A set of formulas is decidable when the set of codes of its members is [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and undecidable otherwise.
+The page assumes that formulas of $L$ are coded by natural numbers through a Gödel numbering under which the code of each propositional variable is computable from its letter and index, the operations $X$, $Y$, $Z$, $\exists_x$, $\exists_y$, $\exists_z$, $\Diamond$, $\neg$ and $\vee$ are computable on codes, the letter and index of a variable and the main operation and immediate subformulas of a formula are computable from its code, and the set of codes is decidable. A set of formulas is decidable when the set of codes of its members is [decidable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), and undecidable otherwise.
 
 ## Remarks
 
@@ -14,7 +14,7 @@ The page adds the coding of formulas; the source does not fix one.
 
 - [Nakamura's infinitely many-valued system L](system-l.md)
 - Valid formulas of Nakamura's system L
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -22,7 +22,7 @@ The page adds the coding of formulas; the source does not fix one.
 - [A Surányi reduction form whose translation is valid in L is universally valid](validity-in-l-implies-universal-validity.md)
 - The translation into L of a universally valid Surányi reduction form is valid
 - [Validity of first-order sentences is undecidable](../../../../TheoryOfComputation/undecidable-problems/church-s-theorem/validity-of-first-order-sentences-is-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

@@ -20,7 +20,7 @@ Conventions: $B$ is fixed and the complex and class are the input; for each fixe
 - [R-orientation of a topological manifold](../../algebraic-topology/orientation-duality/homological-orientation.md)
 - [Fundamental class of a closed R-oriented manifold](../../algebraic-topology/orientation-duality/fundamental-class.md)
 - [Continuous map between topological spaces](../../topological-spaces/continuous-map.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -14,7 +14,7 @@ The library also defines [validity over a class of nonempty frames](https://gith
 
 - [Quantified modal logic $\mathbf{Q}L$](quantified-modal-logic-ql.md) (the predicate syntax, not derivability in that calculus)
 - [Kripke model](../kripke-semantics/kripke-model.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -18,7 +18,7 @@ Every SFT is sofic and every sofic subshift is effective. A vector $p \in \mathb
 
 ## Depends on
 
-- [Recognizability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Recognizability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
@@ -32,8 +32,8 @@ Callard and Hellouin de Menibus, Definition 1, item 2: a configuration $x \in \S
 
 ## Related topics
 
-- [Subshifts over monoids and groups](../../../equivalence-of-models/cellular-automata/group-foundations/subshifts-on-groups.md)
-- [Every subshift is determined by its forbidden patterns](../../../equivalence-of-models/cellular-automata/group-foundations/subshifts-and-forbidden-patterns.md)
+- [Subshifts over monoids and groups](../../../models-of-computation-and-computability/ram-and-alternative-models/cellular-automata/group-foundations/subshifts-on-groups.md)
+- [Every subshift is determined by its forbidden patterns](../../../models-of-computation-and-computability/ram-and-alternative-models/cellular-automata/group-foundations/subshifts-and-forbidden-patterns.md)
 - [Subshifts of finite type on a finitely generated group](../../../../Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/subshifts-of-finite-type-on-groups.md)
 - [Sofic subshifts on a finitely generated group](../../../../Dynamics/topological-symbolic-dynamics/decision-problems-for-subshifts-of-finite-type/sofic-subshifts-on-groups.md)
 

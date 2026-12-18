@@ -30,7 +30,7 @@ problem is undecidable, even for non-guessing automata (Bojańczyk); universalit
 - [Least finite support of an element](../../../../ComputerScience/programming-language-semantics/nominal-sets/supp.md)
 - [Equivariant elements of a nominal set](../../../../ComputerScience/programming-language-semantics/nominal-sets/is-equivariant.md)
 - [Group of finitely supported permutations](../../../../ComputerScience/programming-language-semantics/nominal-sets/fin-perm.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

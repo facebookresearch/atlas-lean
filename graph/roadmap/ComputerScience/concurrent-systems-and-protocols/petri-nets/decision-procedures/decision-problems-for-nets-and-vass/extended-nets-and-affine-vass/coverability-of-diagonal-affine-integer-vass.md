@@ -14,7 +14,7 @@ Clause 1 is due to J. Reichert (PhD thesis, 2015); Haase and Halfon repeat his a
 ## Depends on
 
 - [Vector addition systems](../../../vector-addition-systems.md)
-- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

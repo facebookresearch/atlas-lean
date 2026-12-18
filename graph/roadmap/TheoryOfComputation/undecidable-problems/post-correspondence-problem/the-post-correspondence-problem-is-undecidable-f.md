@@ -20,11 +20,11 @@ Rozenberg), and the source leaves the cases of three and four pairs open.
 ## Depends on
 
 - [The Post correspondence problem](pcp.md)
-- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The halting problem for binary tag systems is undecidable](../../equivalence-of-models/tag-systems/the-halting-problem-for-binary-tag-systems-is-un.md)
+- [The halting problem for binary tag systems is undecidable](../../models-of-computation-and-computability/ram-and-alternative-models/tag-systems/the-halting-problem-for-binary-tag-systems-is-un.md)
 
 ## Expansion
 

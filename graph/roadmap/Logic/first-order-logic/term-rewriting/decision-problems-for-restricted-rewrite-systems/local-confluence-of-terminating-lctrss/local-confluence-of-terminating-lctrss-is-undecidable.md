@@ -8,7 +8,7 @@ $$
 g(\ulcorner \mathcal R \urcorner) = 1 \iff \mathcal R \text{ is locally confluent}.
 $$
 
-Here terminating and locally confluent are meant as on [Logically constrained term rewriting system](../logically-constrained-term-rewriting-system.md), and a function computed by a multi-stack machine is meant as on [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md). The value of $g$ on codes of other systems is not constrained.
+Here terminating and locally confluent are meant as on [Logically constrained term rewriting system](../logically-constrained-term-rewriting-system.md), and a function computed by a multi-stack machine is meant as on [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md). The value of $g$ on codes of other systems is not constrained.
 
 ## Remarks
 
@@ -23,13 +23,13 @@ The source states Theorem 1 for terminating LCTRSs without fixing a signature or
 - [The LCTRS of a binary Post correspondence instance](lctrs-of-a-binary-pcp-instance.md)
 - [Logically constrained term rewriting system](../logically-constrained-term-rewriting-system.md)
 - [Confluence of a relation](../../confluence-of-a-relation.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The LCTRS of a binary Post correspondence instance is terminating](termination-of-the-lctrs-of-a-binary-pcp-instance.md)
 - [The LCTRS of a binary Post correspondence instance is locally confluent if and only if the instance has no solution](local-confluence-of-the-lctrs-of-a-binary-pcp-instance.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

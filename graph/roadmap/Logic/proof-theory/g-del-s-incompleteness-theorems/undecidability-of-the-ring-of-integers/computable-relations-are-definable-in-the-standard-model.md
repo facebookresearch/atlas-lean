@@ -4,7 +4,7 @@ Let $\mathcal{L}_A$ be the language of arithmetic: a constant symbol $0$, a one-
 
 **Theorem.** Every computable relation $R \subseteq \mathbb{N}^k$ is definable in $\mathfrak{N}$.
 
-The page reads a computable relation as a relation on $\mathbb{N}^k$ that is [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+The page reads a computable relation as a relation on $\mathbb{N}^k$ that is [decidable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -14,7 +14,7 @@ Koenigsmann's survey uses the result for functions in the language of rings $\{+
 
 ## Depends on
 
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -4,7 +4,7 @@
 
 Here $\mathcal{SSCC}$ is the extension of [ALCSCC](the-description-logic-alcscc.md) by transitivity axioms. An $\mathcal{SSCC}$ TBox $\mathcal T$ consists of finitely many concept inclusions $C \sqsubseteq D$ between $\mathcal{ALCSCC}$ concepts and finitely many transitivity axioms $\mathrm{trans}(r)$, with $r$ a role name; a role name $r$ is *transitive* in $\mathcal T$ if $\mathrm{trans}(r) \in \mathcal T$. A model of $\mathcal T$ is a finitely branching interpretation $\mathcal I$ with $C^{\mathcal I} \subseteq D^{\mathcal I}$ for every inclusion $C \sqsubseteq D$ in $\mathcal T$ and $r^{\mathcal I}$ transitive for every $\mathrm{trans}(r) \in \mathcal T$, and $\mathcal T$ is *consistent* when it admits a model. A numerical constraint is a constraint $e = e'$, $e < e'$ or $n \mid e$ of QFBAPA occurring in a successor restriction of $\mathcal T$, where $e, e'$ are Presburger expressions $n_0 + n_1 t_1 + \cdots + n_k t_k$ with each $t_i$ a cardinality $|s_i|$ of a set term; its integer constants are the numbers $n_0, \ldots, n_k$ of its expressions and the divisor $n$, and it contains a role name $r$ if $r$ occurs in it.
 
-The page assumes that concept names and role names are taken from two fixed countably infinite sets, $\{A_0, A_1, \ldots\}$ and $\{r_0, r_1, \ldots\}$, and that TBoxes are coded by natural numbers through a coding computable in both directions: the code of a TBox is computable from the TBox, and from a number one can compute whether it codes a TBox and, if it does, the TBox. Undecidable means that the predicate "$\mathcal T$ is consistent" is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), on the set of all $\mathcal{SSCC}$ TBoxes and on its subset of TBoxes whose numerical constraints contain no transitive role and no integer constant other than $0$ and $1$.
+The page assumes that concept names and role names are taken from two fixed countably infinite sets, $\{A_0, A_1, \ldots\}$ and $\{r_0, r_1, \ldots\}$, and that TBoxes are coded by natural numbers through a coding computable in both directions: the code of a TBox is computable from the TBox, and from a number one can compute whether it codes a TBox and, if it does, the TBox. Undecidable means that the predicate "$\mathcal T$ is consistent" is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), on the set of all $\mathcal{SSCC}$ TBoxes and on its subset of TBoxes whose numerical constraints contain no transitive role and no integer constant other than $0$ and $1$.
 
 ## Remarks
 
@@ -14,13 +14,13 @@ The source's claims beyond the statement above. The source derives the theorem f
 
 - [The description logic ALCSCC](the-description-logic-alcscc.md)
 - [Set Term](set-term.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [A quadrant tiling instance has a solution iff its SSCC TBox is consistent](quadrant-tiling-iff-sscc-tbox-consistent.md)
 - [Quadrant tiling is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

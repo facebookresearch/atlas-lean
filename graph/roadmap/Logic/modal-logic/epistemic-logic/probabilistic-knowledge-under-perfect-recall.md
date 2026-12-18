@@ -12,7 +12,7 @@ This contrasts with decidable cases for temporal operators of finite reach under
 
 - [Discrete-time Markov chains](../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md)
 - [View-based knowledge interpretations](knowledge-in-distributed-systems/view-based-knowledge-interpretations.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

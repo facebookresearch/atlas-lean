@@ -9,7 +9,7 @@ A good expansion adds pages for the source's quadrant interpretation in the affi
 ## Depends on
 
 - [Relaxation algorithms and the templates they solve](relaxation-solvability.md)
-- [Decidability by a machine](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by a machine](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

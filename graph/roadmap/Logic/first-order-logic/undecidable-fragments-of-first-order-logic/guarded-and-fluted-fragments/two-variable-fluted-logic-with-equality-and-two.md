@@ -9,7 +9,7 @@ Both problems remain undecidable for sentences that also lie in the guarded frag
 ## Depends on
 
 - [Fluted fragment](fluted-fragment.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -13,7 +13,7 @@ For general PFA, emptiness is the classical undecidable [emptiness problem for p
 
 - [Probabilistic automata and cut-point languages](../part-01/probabilistic-automata-and-cut-point-languages.md)
 - [Stochastic matrix](../../../../../Probability/markov-chains/kolmogorov-s-criterion-for-reversibility/stochastic-matrix.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

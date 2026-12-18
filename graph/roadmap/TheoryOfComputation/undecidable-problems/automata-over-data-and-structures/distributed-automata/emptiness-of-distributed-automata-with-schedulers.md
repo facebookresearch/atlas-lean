@@ -14,11 +14,11 @@ Since distributed automata are closed under intersection (Lemma 3 of the source)
 - [Membership in a class of distributed automata](in-class.md)
 - [Accepted Language](accepted-language.md)
 - [Distributed automata with schedulers collapse into seven classes of distinct expressive power](dist-auto-seven-classes.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [The halting problem is undecidable for multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [The halting problem is undecidable for multi-stack machines](../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

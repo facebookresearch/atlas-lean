@@ -9,13 +9,13 @@ The proof in Section 3 reduces [root satisfiability with a transitive rigid role
 - [Concepts of branching-time ALC and EL](ctl-dl-concept.md)
 - [Temporal interpretations for branching-time ALC](ctl-dl-interpretation.md)
 - [TBox semantics and root satisfiability](ctl-dl-tbox.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Satisfiability with one transitive rigid role is undecidable](ctl-alc-transitive-role-undecidable.md)
 - [A general TBox can simulate a transitive rigid role](ctl-alc-transitivity-tbox-reduction.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

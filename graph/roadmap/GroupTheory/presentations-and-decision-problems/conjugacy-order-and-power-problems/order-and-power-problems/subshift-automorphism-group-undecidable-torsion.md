@@ -8,7 +8,7 @@ Let $A$ be a finite alphabet and $\sigma$ the shift on $A^{\mathbb{Z}}$. A subsh
 
 - [Order problem and torsion problem of a finitely generated group](order-problem.md)
 - [Group](../../../group-basics/group.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Full shift space](../../../../Dynamics/topological-symbolic-dynamics/full-shift-and-cellular-automata/full-shift-space.md)
 - [Unit shift](../../../../Dynamics/topological-symbolic-dynamics/full-shift-and-cellular-automata/unit-shift.md)
 - [Homeomorphism](../../../../Topology/topological-spaces/homeomorphism.md)

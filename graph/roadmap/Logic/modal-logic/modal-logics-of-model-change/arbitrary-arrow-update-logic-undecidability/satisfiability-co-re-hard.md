@@ -1,6 +1,6 @@
 # Satisfiability of arbitrary arrow update logic is co-r.e.-hard
 
-Let $A$ be a finite set of at least six agents and $P = \{p_0, p_1, \dots\}$ a countably infinite set of propositional variables, and encode the formulas of [arbitrary arrow update logic](../arrow-update-logic-and-arbitrary-arrow-update.md) AAUL over $P$ and $A$ as natural numbers by a primitive recursive encoding with primitive recursive decoding. Then the set of satisfiable formulas of AAUL, those true at some state of some model, is co-r.e.-hard: for every predicate $X$ on $\mathbb N$ that is [co-recognizable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md), there is a computable function $f$ from $\mathbb N$ to the formulas of AAUL such that, for every $n \in \mathbb N$, $X(n)$ holds if and only if $f(n)$ is satisfiable.
+Let $A$ be a finite set of at least six agents and $P = \{p_0, p_1, \dots\}$ a countably infinite set of propositional variables, and encode the formulas of [arbitrary arrow update logic](../arrow-update-logic-and-arbitrary-arrow-update.md) AAUL over $P$ and $A$ as natural numbers by a primitive recursive encoding with primitive recursive decoding. Then the set of satisfiable formulas of AAUL, those true at some state of some model, is co-r.e.-hard: for every predicate $X$ on $\mathbb N$ that is [co-recognizable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-co-recognizable.md), there is a computable function $f$ from $\mathbb N$ to the formulas of AAUL such that, for every $n \in \mathbb N$, $X(n)$ holds if and only if $f(n)$ is satisfiable.
 
 The page assumes the encoding of formulas, and reads co-r.e.-hardness as hardness under many-one reductions.
 
@@ -11,8 +11,8 @@ The source's claims beyond the statement above. The source's propositional varia
 ## Depends on
 
 - [Arrow update logic and arbitrary arrow update logic](../arrow-update-logic-and-arbitrary-arrow-update.md)
-- [Co-recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Co-recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-co-recognizable.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Proof depends on
 

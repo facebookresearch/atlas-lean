@@ -7,7 +7,7 @@
 - [Arbitrary, group and coalition announcement logics](quantified-public-announcement-logics.md)
 - [Epistemic models](model.md)
 - [Is S5](is-s5.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

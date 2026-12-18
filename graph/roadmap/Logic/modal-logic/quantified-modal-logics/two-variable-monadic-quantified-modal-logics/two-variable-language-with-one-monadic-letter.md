@@ -1,6 +1,6 @@
 # The two-variable language with a single monadic predicate letter
 
-Fix two distinct individual variables $x$ and $y$ and a monadic predicate letter $P$ of the [quantified modal language](../quantified-modal-logic-ql.md). The *two-variable language with a single monadic predicate letter* is the set of formulas built from the atomic formulas $P(x)$ and $P(y)$ with $\wedge$, $\neg$, $\Box$, $\forall x$ and $\forall y$, with $\vee$, $\to$, $\exists$ and $\Diamond$ defined as usual; it has no other predicate letter, no constants, no function symbols and no equality. Formulas are identified with natural numbers through a computable coding. A set $L$ of formulas of the quantified modal language is *undecidable in this language* when the set of formulas of the language that belong to $L$ is not [decidable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+Fix two distinct individual variables $x$ and $y$ and a monadic predicate letter $P$ of the [quantified modal language](../quantified-modal-logic-ql.md). The *two-variable language with a single monadic predicate letter* is the set of formulas built from the atomic formulas $P(x)$ and $P(y)$ with $\wedge$, $\neg$, $\Box$, $\forall x$ and $\forall y$, with $\vee$, $\to$, $\exists$ and $\Diamond$ defined as usual; it has no other predicate letter, no constants, no function symbols and no equality. Formulas are identified with natural numbers through a computable coding. A set $L$ of formulas of the quantified modal language is *undecidable in this language* when the set of formulas of the language that belong to $L$ is not [decidable](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -9,7 +9,7 @@ The source's quantified modal language has countably many individual variables, 
 ## Depends on
 
 - [Quantified modal logic $\mathbf{Q}L$](../quantified-modal-logic-ql.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Sources
 

@@ -11,11 +11,11 @@ The input alphabet is part of the instance; the reduction uses inputs over $\{0,
 - [Blind alternating finite automata](blind-alternating-finite-automata.md)
 - [Emptiness of a BAFA](is-empty.md)
 - [BAFA acceptance with a certificate](accepts-with-certificate.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Acceptance is undecidable](../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-accepts.md)
+- [Acceptance is undecidable](../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-accepts.md)
 
 ## Expansion
 

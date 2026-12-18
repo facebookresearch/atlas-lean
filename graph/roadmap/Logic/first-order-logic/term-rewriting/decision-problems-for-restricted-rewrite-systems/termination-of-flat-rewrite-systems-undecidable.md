@@ -4,7 +4,7 @@ Whether a finite flat term rewriting system, one whose rules have both sides of 
 
 **Theorem (Barguñó, Godoy, Huntingford and Tiwari).** For a finite signature $\Sigma$, let $T(\Sigma, X)$ be the set of terms over $\Sigma$ and the set $X = \{x_0, x_1, \dots\}$ of variables. A finite [term rewriting system](../../automated-deduction/term-rewriting-systems.md) $R$ over $\Sigma$ is *terminating* if its rewrite relation $\to_R$ on $T(\Sigma, X)$ is [terminating](../abstract-reduction-system.md): there is no infinite sequence $s_0 \to_R s_1 \to_R s_2 \to_R \cdots$ of terms of $T(\Sigma, X)$. Then the set of pairs $(\Sigma, R)$ of a finite signature $\Sigma$ and a finite [flat term rewriting system](flat-term-rewriting-system.md) $R$ over $\Sigma$ such that $R$ is terminating is not decidable (Theorem 8.2 of the source).
 
-The page assumes that the variables are $x_0, x_1, \dots$, one for each natural number, that the function symbols of every signature are taken from a fixed set $\{g_0, g_1, \dots\}$, one for each natural number, and that the pairs $(\Sigma, R)$, with $\Sigma$ given by its symbols and their arities, are coded by natural numbers through a coding computable in both directions: the code of a pair is computable from the pair, and from a number one can compute whether it codes a pair and, if it does, the pair. A set of pairs is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+The page assumes that the variables are $x_0, x_1, \dots$, one for each natural number, that the function symbols of every signature are taken from a fixed set $\{g_0, g_1, \dots\}$, one for each natural number, and that the pairs $(\Sigma, R)$, with $\Sigma$ given by its symbols and their arities, are coded by natural numbers through a coding computable in both directions: the code of a pair is computable from the pair, and from a number one can compute whether it codes a pair and, if it does, the pair. A set of pairs is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -19,7 +19,7 @@ The source's claims beyond the statement above. "In this section, we show that i
 - [Flat term rewriting system](flat-term-rewriting-system.md)
 - [Term rewriting systems](../../automated-deduction/term-rewriting-systems.md)
 - [Abstract reduction system](../abstract-reduction-system.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

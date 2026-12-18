@@ -1,6 +1,6 @@
 # Modal unification encodes Minsky configuration reachability
 
-Let $P$ be a [deterministic two-register Minsky program](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md) and $\mathfrak a$ a configuration such that no algorithm decides, given $\mathfrak b\in\mathbb N^3$, whether $P:\mathfrak a\to\mathfrak b$; Wolter and Zakharyaschev fix such a pair in §2. Let $\psi(\mathfrak b)$ be the [modal formula for the target configuration](minsky-reachability-modal-formula.md). If $L$ is a normal modal logic with the universal modality and $\mathbf K_u\subseteq L\subseteq\mathbf{K4}_u$, then for each $\mathfrak b\in\mathbb N^3$,
+Let $P$ be a [deterministic two-register Minsky program](../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-register-minsky-programs-and-reachability.md) and $\mathfrak a$ a configuration such that no algorithm decides, given $\mathfrak b\in\mathbb N^3$, whether $P:\mathfrak a\to\mathfrak b$; Wolter and Zakharyaschev fix such a pair in §2. Let $\psi(\mathfrak b)$ be the [modal formula for the target configuration](minsky-reachability-modal-formula.md). If $L$ is a normal modal logic with the universal modality and $\mathbf K_u\subseteq L\subseteq\mathbf{K4}_u$, then for each $\mathfrak b\in\mathbb N^3$,
 
 $$
 P:\mathfrak a\to\mathfrak b \quad\Longleftrightarrow\quad \psi(\mathfrak b)\text{ is unifiable in }L.
@@ -8,8 +8,8 @@ $$
 
 ## Depends on
 
-- [Two-register Minsky programs and finite-run reachability](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-register-minsky-programs-and-reachability.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Two-register Minsky programs and finite-run reachability](../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-register-minsky-programs-and-reachability.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [The modal formula encoding a Minsky reachability query](minsky-reachability-modal-formula.md)
 - [Normal modal logics with the universal modality](normal-modal-logics-with-the-universal-modality.md)
 - [Unification problem for a modal logic](unification-problem-for-a-modal-logic.md)

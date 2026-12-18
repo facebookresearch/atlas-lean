@@ -21,7 +21,7 @@ The source shows in Section 3.1.2 that each solution of $\varepsilon$ correspond
 - [The simpler Hilbert's tenth problem SHTP](../simpler-hilbert-s-tenth-problem.md)
 - [The reduction sentence of an input of SHTP](reduction-sentence-of-an-input-of-shtp.md)
 - [Two-variable logic with global percentage quantifiers](../two-variable-logic-with-global-percentage-quantifiers.md)
-- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

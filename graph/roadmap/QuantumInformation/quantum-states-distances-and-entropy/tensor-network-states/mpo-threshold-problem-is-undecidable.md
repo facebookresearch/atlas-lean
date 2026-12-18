@@ -13,7 +13,7 @@ The bounded problem is the following: given the instance and a system size $n$, 
 ## Depends on
 
 - [Translation-invariant matrix product operators with open boundary conditions](translation-invariant-matrix-product-operators.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

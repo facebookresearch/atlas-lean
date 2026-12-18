@@ -7,7 +7,7 @@ Here $T$ is a set of tile types: $O^{\mathbb T}$ specifies which tiles may appea
 ## Depends on
 
 - [The quadrant tiling problem](../../../../undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-problem.md)
-- [Decidability by a machine](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by a machine](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Finite relational templates and the homomorphism problem CSP(A)](../../finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
 
 ## Proof depends on

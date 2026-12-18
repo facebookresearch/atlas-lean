@@ -6,7 +6,7 @@ Here a *concrete domain* $\mathcal D = (D, P_1^{\mathcal D}, P_2^{\mathcal D}, \
 
 A [finite interpretation](finite-interpretation.md) $\mathcal I$ has a finite nonempty domain $\Delta^{\mathcal I}$, sets $A^{\mathcal I} \subseteq \Delta^{\mathcal I}$ and relations $r^{\mathcal I} \subseteq \Delta^{\mathcal I} \times \Delta^{\mathcal I}$ for concept and role names; here it comes together with a partial function $f^{\mathcal I}$ from $\Delta^{\mathcal I}$ to $D$ for each feature name $f$. A feature role $\gamma = P(\alpha_1, \ldots, \alpha_k)$ denotes the relation $\gamma^{\mathcal I}$ that contains $(d, e)$ exactly when the values $c_i = f_i^{\mathcal I}(d)$ for $\alpha_i = f_i$ and $c_i = f_i^{\mathcal I}(e)$ for $\alpha_i = \mathit{next}\,f_i$ are all defined and $(c_1, \ldots, c_k) \in P^{\mathcal D}$. An element $d$ belongs to $\mathrm{sat}(\mathit{con})^{\mathcal I}$ when $\mathit{con}$ holds under the assignment that maps the universe $\mathcal U$ to $\Delta^{\mathcal I}$, each concept $C$ to $C^{\mathcal I}$, each role name $r$ to $r^{\mathcal I}(d) = \{e : (d, e) \in r^{\mathcal I}\}$ and each feature role $\gamma$ to $\gamma^{\mathcal I}(d) = \{e : (d, e) \in \gamma^{\mathcal I}\}$; $\neg$, $\sqcap$ and $\sqcup$ denote complement in $\Delta^{\mathcal I}$, intersection and union. A *TBox* is a finite collection of concept inclusions $C \sqsubseteq E$ between such concepts; a *model* of it is a finite interpretation with $C^{\mathcal I} \subseteq E^{\mathcal I}$ for each of its inclusions, and it is *consistent* when a model of it exists.
 
-The page assumes that $\mathcal D$ is fixed, that concept, role and feature names are taken from three fixed countably infinite sets $\{A_0, A_1, \ldots\}$, $\{r_0, r_1, \ldots\}$ and $\{f_0, f_1, \ldots\}$, and that TBoxes, written with these names and the predicates $P_1, P_2, \ldots$ of $\mathcal D$, are coded by natural numbers through a coding computable in both directions: the code of a TBox is computable from the TBox, and from a number one can compute whether it codes a TBox and, if it does, the TBox. Undecidable means that the predicate "$\mathcal T$ is consistent" on TBoxes is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+The page assumes that $\mathcal D$ is fixed, that concept, role and feature names are taken from three fixed countably infinite sets $\{A_0, A_1, \ldots\}$, $\{r_0, r_1, \ldots\}$ and $\{f_0, f_1, \ldots\}$, and that TBoxes, written with these names and the predicates $P_1, P_2, \ldots$ of $\mathcal D$, are coded by natural numbers through a coding computable in both directions: the code of a TBox is computable from the TBox, and from a number one can compute whether it codes a TBox and, if it does, the TBox. Undecidable means that the predicate "$\mathcal T$ is consistent" on TBoxes is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -17,15 +17,15 @@ The source's claims beyond the statement above. The source describes $\mathcal{A
 - [The description logic ALCSCC](the-description-logic-alcscc.md)
 - [The description logic ALCSCC++ with global and local cardinality constraints](alcscc-with-global-and-local-cardinality.md)
 - [Finite Interpretation](finite-interpretation.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Two sat-equivalences force a role to be the product of two concept extensions](role-forced-to-product-of-concept-extensions.md)
 - [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-n-with-nine-unknowns.md)
 - [Davis–Putnam–Robinson–Matiyasevich theorem](../../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/dprm-theorem.md)
-- [Some multi-stack machine has an undecidable halting set](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Some multi-stack machine has an undecidable halting set](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/exists-not-tm2-decidable-tm2-halts-on.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

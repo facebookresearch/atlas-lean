@@ -10,7 +10,7 @@ Use the [fixed labelled ground-rule family](labelled-ground-rule-family-for-rigi
 
 - [Fixed labelled ground-rule family](labelled-ground-rule-family-for-rigid-reachability.md)
 - [Rigid reachability problems](rigid-reachability-problems.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

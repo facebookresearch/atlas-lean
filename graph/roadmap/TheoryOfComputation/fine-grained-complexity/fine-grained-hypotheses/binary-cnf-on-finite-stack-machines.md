@@ -6,7 +6,7 @@ On $n$ variables a literal is a pair $(i,b)$, $0\le i<n$, with $b$ the value tha
 
 ## Depends on
 
-- [Finite-alphabet TM2 with binary input and output](../../turing-machines/multi-tape-and-multi-stack/finite-alphabet-tm2-binary-abi.md)
+- [Finite-alphabet TM2 with binary input and output](../../models-of-computation-and-computability/turing-machines/multi-tape-turing-machines/finite-alphabet-tm2-binary-abi.md)
 
 ## Expansion
 

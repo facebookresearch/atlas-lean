@@ -20,7 +20,7 @@ In contrast, for a given automaton $A$ and a rational threshold $\lambda$, it is
 
 - [One-way quantum finite automata](one-way-quantum-finite-automata.md)
 - [Orthogonal projection](../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

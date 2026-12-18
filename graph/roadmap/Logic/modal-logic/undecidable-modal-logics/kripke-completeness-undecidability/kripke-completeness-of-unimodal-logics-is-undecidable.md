@@ -1,6 +1,6 @@
 # Kripke completeness of single-axiom normal unimodal logics is undecidable
 
-Let $\mathcal L_1$ be the set of formulas of [normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md) in the signature $\{1\}$, with the one box $\Box_1$, and write $\mathbf K_1 \oplus \{\beta\}$ for the least normal modal logic in this signature that contains $\beta \in \mathcal L_1$. No multi-stack machine [decides](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given the code of a formula $\beta \in \mathcal L_1$, whether $\mathbf K_1 \oplus \{\beta\}$ is [Kripke complete](kripke-completeness-of-polymodal-logics.md).
+Let $\mathcal L_1$ be the set of formulas of [normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md) in the signature $\{1\}$, with the one box $\Box_1$, and write $\mathbf K_1 \oplus \{\beta\}$ for the least normal modal logic in this signature that contains $\beta \in \mathcal L_1$. No multi-stack machine [decides](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), given the code of a formula $\beta \in \mathcal L_1$, whether $\mathbf K_1 \oplus \{\beta\}$ is [Kripke complete](kripke-completeness-of-polymodal-logics.md).
 
 The page assumes that formulas are coded by natural numbers through a Gödel numbering under which the connectives and modalities are computable on codes and the set of codes is decidable.
 
@@ -14,16 +14,16 @@ The page adds the coding of formulas and the reading of decidability through mul
 
 - [Normal polymodal logic](../completeness-undecidability/normal-polymodal-logic.md)
 - [Kripke completeness of a finitely axiomatized normal polymodal logic](kripke-completeness-of-polymodal-logics.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Every recursively enumerable set reduces to Kripke completeness of single-axiom normal unimodal logics](kripke-completeness-is-universal-for-one-modality.md)
-- [The halting problem is recognizable by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
-- [The halting problem is undecidable by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
-- [Recognizability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [The halting problem is recognizable by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
+- [The halting problem is undecidable by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md)
+- [Recognizability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

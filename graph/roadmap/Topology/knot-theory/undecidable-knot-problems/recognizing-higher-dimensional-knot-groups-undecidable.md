@@ -12,7 +12,7 @@ Conventions: the input is promised to present a group in $\mathcal{A}$. The case
 
 - [Closed manifold, not required to be connected](../../manifolds-geometric-topology/closed-topological-manifold.md)
 - [R-orientation of a topological manifold](../../algebraic-topology/orientation-duality/homological-orientation.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Knot group](../knot-groups/knot-group.md)
 
 ## Proof depends on

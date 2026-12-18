@@ -1,6 +1,6 @@
 # Atomic query answering in future TEL◯ with rigid concept names is undecidable
 
-There is no algorithm that decides, given a TBox $\mathcal T$ of the [future fragment](future-fragment.md) of TEL◯ extended with [rigid concept names](rigid-concept-names.md), a [temporal ABox](temporal-abox.md) $\mathcal A$ and a fact $A(a, n)$, whether every [model](tel-next-entailment.md) of $(\mathcal T, \mathcal A)$ that respects the rigid concept names is a model of $A(a, n)$: [temporal atomic query answering](temporal-atomic-query-answering.md) with these TBoxes is undecidable in combined complexity. With inputs coded as on that page, the set of codes of the inputs for which the entailment holds is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+There is no algorithm that decides, given a TBox $\mathcal T$ of the [future fragment](future-fragment.md) of TEL◯ extended with [rigid concept names](rigid-concept-names.md), a [temporal ABox](temporal-abox.md) $\mathcal A$ and a fact $A(a, n)$, whether every [model](tel-next-entailment.md) of $(\mathcal T, \mathcal A)$ that respects the rigid concept names is a model of $A(a, n)$: [temporal atomic query answering](temporal-atomic-query-answering.md) with these TBoxes is undecidable in combined complexity. With inputs coded as on that page, the set of codes of the inputs for which the entailment holds is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -13,14 +13,14 @@ The source's claims beyond the statement above. Theorem 26 of the source (Sectio
 - [Temporal ABoxes](temporal-abox.md)
 - [Models and entailment in TEL◯](tel-next-entailment.md)
 - [Temporal atomic query answering](temporal-atomic-query-answering.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [From unary conjunctive grammars to future TEL◯-TBoxes](unary-conjunctive-grammar-to-future-tbox.md)
 - [Entailment in TEL◯ coincides with derivability](entailment-iff-derivable.md)
 - [Equivalence to a fixed language, finiteness and regularity of unary conjunctive grammars are undecidable](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/conjunctive-grammars-over-a-unary-alphabet/decision-problems-for-unary-conjunctive-grammars.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

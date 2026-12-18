@@ -14,7 +14,7 @@ The decidability of the universal theory of infinite free lattices is proved in 
 
 - [Free lattices](free-lattices.md)
 - [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

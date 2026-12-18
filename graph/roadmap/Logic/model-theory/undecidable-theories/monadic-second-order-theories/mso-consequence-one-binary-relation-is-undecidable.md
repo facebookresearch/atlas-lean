@@ -5,7 +5,7 @@ For sentences $\varphi,\psi$ of $\mathrm{MSO}(r)$, there is no algorithm decidin
 ## Depends on
 
 - [Monadic second-order logic with one binary relation](monadic-second-order-logic-one-binary-relation.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

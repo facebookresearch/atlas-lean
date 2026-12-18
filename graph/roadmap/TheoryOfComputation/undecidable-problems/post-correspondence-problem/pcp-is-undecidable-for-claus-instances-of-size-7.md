@@ -20,7 +20,7 @@ The *restricted problem* for a Claus instance asks whether it has a solution $b_
 
 - [The Post correspondence problem](pcp.md)
 - [Derivations in a string rewriting system](../string-rewriting-systems/derives.md)
-- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

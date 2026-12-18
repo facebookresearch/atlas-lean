@@ -34,7 +34,7 @@ Theorem 7.2 of the source lists the third case without a rank condition; the pos
 - [Field](../../../Algebra/rings-and-fields/field.md)
 - [Density of a set](../../additive-number-theory/natural-and-logarithmic-density/has-density.md)
 - [Mordell–Weil rank of an elliptic curve](../../arithmetic-geometry/mordell-weil-rank-of-an-elliptic-curve.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -4,7 +4,7 @@ Whether one constant-free Datalog query is contained in another is undecidable, 
 
 **Theorem (Shmueli; ten Cate and Segoufin).** For a finite relational vocabulary $\sigma$ and [constant-free Datalog queries](datalog-queries-on-arbitrary-structures.md) $q_1 = (\Pi_1, R_1)$ and $q_2 = (\Pi_2, R_2)$ over $\sigma$ whose output relations $R_1$ and $R_2$ have the same arity, $q_1$ is *contained in $q_2$ on a class $K$ of structures* when $q_1(\mathcal A) \subseteq q_2(\mathcal A)$ for every $\sigma$-structure $\mathcal A$ in $K$. Then the set of triples $(\sigma, q_1, q_2)$ such that $q_1$ is contained in $q_2$ on the class of finite structures is not decidable, and the set of triples $(\sigma, q_1, q_2)$ such that $q_1$ is contained in $q_2$ on the class of all structures is not decidable.
 
-The page assumes that the variables are $x_0, x_1, \dots$, that relation symbols are taken from a fixed set containing infinitely many symbols of each arity, and that the triples $(\sigma, q_1, q_2)$ are coded by natural numbers through a coding computable in both directions: the code of a triple is computable from the triple, and from a number one can compute whether it codes a triple and, if it does, the triple. A set of triples is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+The page assumes that the variables are $x_0, x_1, \dots$, that relation symbols are taken from a fixed set containing infinitely many symbols of each arity, and that the triples $(\sigma, q_1, q_2)$ are coded by natural numbers through a coding computable in both directions: the code of a triple is computable from the triple, and from a number one can compute whether it codes a triple and, if it does, the triple. A set of triples is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -15,7 +15,7 @@ The source fixes no set of variables, supply of relation symbols or coding of in
 ## Depends on
 
 - [Constant-free Datalog queries on arbitrary structures](datalog-queries-on-arbitrary-structures.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -14,7 +14,7 @@ By contrast the plain μ-calculus is decidable on $P$-transitive graphs (Corolla
 
 - [Formulas of the modal μ-calculus](mu-formula.md)
 - [Satisfaction in the modal μ-calculus](sat.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

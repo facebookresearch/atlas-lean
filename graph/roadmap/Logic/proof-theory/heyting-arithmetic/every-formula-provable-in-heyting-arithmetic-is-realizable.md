@@ -16,7 +16,7 @@ Sørensen and Urzyczyn's Definition 11.5.1 defines realizability for closed form
 
 - [Realizer of the axiom scheme A → B → A](realizer-of-the-first-implicational-axiom-scheme.md)
 - [Realizer of the axiom scheme (A → B → C) → (A → B) → A → C](realizer-of-the-second-implicational-axiom-scheme.md)
-- [Parametrized s-m-n theorem](../../../TheoryOfComputation/computability/exists-computable-code.md): indices of partial recursive functions computed from parameters, which the source obtains from Kleene's $S^m_n$ functions
+- [Parametrized s-m-n theorem](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/exists-computable-code.md): indices of partial recursive functions computed from parameters, which the source obtains from Kleene's $S^m_n$ functions
 
 ## Expansion
 

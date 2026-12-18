@@ -5,7 +5,7 @@ Fix an integer $m\ge 2$ and the modal signature $I=\{1,\ldots,m\}$. No algorithm
 ## Depends on
 
 - [Normal polymodal logic](normal-polymodal-logic.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

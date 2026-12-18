@@ -13,9 +13,9 @@ Since $W'$ is not computable from $W$, for an HTP-complete $W$ the set $HTP(R_W)
 ## Depends on
 
 - [Hilbert's tenth problem over a ring](../../../TheoryOfComputation/undecidable-problems/diophantine-sets-and-hilbert-s-tenth-problem/hilbert-s-tenth-problem-over-a-ring.md)
-- [Turing degree of a predicate](../../../TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md)
-- [The Turing jump](../../../TheoryOfComputation/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/jump.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Turing degree of a predicate](../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/turing-degree-of.md)
+- [The Turing jump](../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/turing-degrees-and-the-turing-jump/jump.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

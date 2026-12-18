@@ -9,7 +9,7 @@ By contrast, model checking finite Markov chains is decidable for the full $\mu^
 ## Depends on
 
 - [Probabilistic higher-order fixpoint logic](probabilistic-higher-order-fixpoint-logic.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

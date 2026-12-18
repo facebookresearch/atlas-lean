@@ -9,7 +9,7 @@ The finite models of a universal sentence in a finite relational signature form 
 ## Depends on
 
 - [Joint embedding property](joint-embedding-property.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

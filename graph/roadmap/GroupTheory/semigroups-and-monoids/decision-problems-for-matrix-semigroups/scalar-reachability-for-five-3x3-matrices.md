@@ -11,7 +11,7 @@ The previous bound was seven matrices, which also follows from the zero-in-the-c
 ## Depends on
 
 - [Scalar reachability problem for matrix semigroups](scalar-reachability-problem.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

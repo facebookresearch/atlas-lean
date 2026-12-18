@@ -27,7 +27,7 @@ Statement prerequisites:
 - [Finitely supported pushdown automata](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/finitely-supported.md)
 - [Initial configuration of a pushdown automaton](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/init-config.md)
 - [Multi-step computation of a pushdown automaton](../../../../TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/derives.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 Proof prerequisites:
 

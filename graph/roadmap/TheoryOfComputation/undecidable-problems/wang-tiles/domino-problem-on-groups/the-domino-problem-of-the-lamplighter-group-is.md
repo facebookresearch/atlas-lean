@@ -9,8 +9,8 @@ Let $\mathcal L=(\mathbb Z/2)\wr\mathbb Z$ be the lamplighter group. For the [do
 - [Group](../../../../GroupTheory/group-basics/group.md)
 - [Lamplighter group](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/lamplighter.md)
 - [Domino problem of a finitely generated group](../../../../Geometry/geometric-group-theory/domino-problem-on-groups/domino-problem-of-a-group.md)
-- [The arithmetical class $\Pi_n$](../../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The arithmetical class $\Pi_n$](../../../models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

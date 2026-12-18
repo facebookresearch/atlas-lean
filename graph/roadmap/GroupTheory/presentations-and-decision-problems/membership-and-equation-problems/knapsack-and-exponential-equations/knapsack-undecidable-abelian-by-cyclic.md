@@ -11,7 +11,7 @@ By contrast, coset intersection is decidable in all finitely generated abelian-b
 - [Knapsack problem for a finitely generated group](knapsack-problem-for-a-group.md)
 - [Group](../../../group-basics/group.md)
 - [Abelian group](../../../group-basics/abelian-group.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

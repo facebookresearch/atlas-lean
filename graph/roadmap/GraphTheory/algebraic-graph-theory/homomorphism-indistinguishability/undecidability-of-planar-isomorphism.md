@@ -9,7 +9,7 @@ Keep the input pair $G,H$ unchanged. By the equivalence of quantum commuting and
 ## Depends on
 
 - [Planar isomorphism of graphs](planar-isomorphism.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

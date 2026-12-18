@@ -12,7 +12,7 @@ A naive search finds a completion when one exists, so the developable finite per
 
 - [Group](../../group-basics/group.md)
 - [Action of a monoid or a group on a set](../group-actions/group-action.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

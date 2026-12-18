@@ -20,7 +20,7 @@ The source motivates the theorem by results of additive combinatorics, such as c
 ## Depends on
 
 - [Abelian group](../../../GroupTheory/group-basics/abelian-group.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

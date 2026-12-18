@@ -13,7 +13,7 @@ In the theorem the cone $\mathcal{P}_{\mathrm{coeff}}$ coincides with the polyno
 ## Depends on
 
 - [Ring with identity](../../../Algebra/rings-and-fields/ring-with-identity.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

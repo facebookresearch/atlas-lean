@@ -5,7 +5,7 @@ There is no algorithm deciding, given a finite tile set and horizontal and verti
 ## Depends on
 
 - [The quadrant tiling problem](quadrant-tiling-problem.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

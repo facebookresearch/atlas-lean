@@ -25,7 +25,7 @@ valid tilings but no computable one.
 - [Wang tilings of finitely generated groups and the domino problem](wang-tilings-of-finitely-generated-groups-and-th.md)
 - [Group](../../../../GroupTheory/group-basics/group.md)
 - [One-relator group](../../../../GroupTheory/presentations-and-decision-problems/coherence-of-one-relator-groups/one-relator-group.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

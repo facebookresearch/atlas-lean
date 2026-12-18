@@ -20,7 +20,7 @@ for LimAvg-automata it gives approximation algorithms in exponential time instea
 ## Depends on
 
 - [Weighted automata evaluated over Markov chains](weighted-automata-evaluated-over-markov-chains.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

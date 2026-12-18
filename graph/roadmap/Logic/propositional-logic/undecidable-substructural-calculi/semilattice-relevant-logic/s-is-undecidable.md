@@ -2,7 +2,7 @@
 
 Let $\mathcal{L}$ be the set of formulas built from the propositional letters by $\wedge$, $\vee$ and $\to$, and let $\mathsf{S} \subseteq \mathcal{L}$ be the [semilattice logic](../positive-relevant-logics-and-routley-meyer-frames.md), the set of formulas valid on every semilattice frame. Then $\mathsf{S}$ is not decidable.
 
-The page assumes that the propositional letters are $p_0, p_1, \dots$, one for each natural number, and that formulas of $\mathcal{L}$ are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set of formulas is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+The page assumes that the propositional letters are $p_0, p_1, \dots$, one for each natural number, and that formulas of $\mathcal{L}$ are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. A set of formulas is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -11,7 +11,7 @@ Theorem 6.2 of the source (p. 24): $\mathsf{S}$ is undecidable, which it draws f
 ## Depends on
 
 - [Positive relevant logics and Routley–Meyer frames](../positive-relevant-logics-and-routley-meyer-frames.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

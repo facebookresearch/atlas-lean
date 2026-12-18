@@ -8,7 +8,7 @@ If $F$ halts on every positive input, start the canonical trajectory at an arbit
 
 - [The canonical collection of a Fractran program](fractran-type-canonical-collection.md)
 - [Additive systems for a commutative monoid](additive-systems-for-a-commutative-monoid.md)
-- [Fractran programs](../../../TheoryOfComputation/computability/generalized-collatz-problem/fractran-programs.md)
+- [Fractran programs](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/generalized-collatz-problem/fractran-programs.md)
 
 ## Proof depends on
 

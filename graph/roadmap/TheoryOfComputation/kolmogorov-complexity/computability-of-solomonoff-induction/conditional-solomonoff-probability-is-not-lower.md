@@ -17,9 +17,9 @@ The source also shows that $M(xy \mid x)$ is limit computable, so it lies in $\D
 ## Depends on
 
 - [Solomonoff's prior and the measure mixture](solomonoff-s-prior-and-the-measure-mixture.md)
-- [Recognizability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
-- [The arithmetical class $\Sigma_n$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
-- [The class Δₙ of the arithmetical hierarchy](../../degrees-and-hierarchies/arithmetical-hierarchy/is-delta.md)
+- [Recognizability by multi-stack machines](../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [The arithmetical class $\Sigma_n$](../../models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [The class Δₙ of the arithmetical hierarchy](../../models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-delta.md)
 
 ## Proof depends on
 

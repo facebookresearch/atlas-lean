@@ -15,7 +15,7 @@ Conventions: the source does not fix how a Liouville domain or a contact manifol
 ## Depends on
 
 - [Closed manifold, not required to be connected](../closed-topological-manifold.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

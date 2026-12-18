@@ -9,7 +9,7 @@ Consider the following classes of [dynamic topological structures with a homeomo
 
 For each of these classes $\mathcal{K}$, and for every $n$ in items 2 and 4, the [dynamic topological logic](dynamic-topological-logics.md) $\mathsf{Log}_\omega\mathcal{K}$, the set of formulas true at every point of every dynamic topological model with $\omega$ iterations based on a structure in $\mathcal{K}$, is not recursively enumerable.
 
-The page assumes that the propositional variables are $p_0, p_1, \dots$, one for each natural number. The page assumes that formulas are coded by natural numbers through a Gödel numbering that is computable in both directions: the code of $p_i$ is computable from $i$; the code of a formula is computable from the codes of its immediate subformulas; and from a number one can compute whether it codes a formula, which variable, connective or operator forms the formula, and the codes of its immediate subformulas; a set of formulas is *recursively enumerable* when the set of codes of its members is [recognizable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md).
+The page assumes that the propositional variables are $p_0, p_1, \dots$, one for each natural number. The page assumes that formulas are coded by natural numbers through a Gödel numbering that is computable in both directions: the code of $p_i$ is computable from $i$; the code of a formula is computable from the codes of its immediate subformulas; and from a number one can compute whether it codes a formula, which variable, connective or operator forms the formula, and the codes of its immediate subformulas; a set of formulas is *recursively enumerable* when the set of codes of its members is [recognizable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md).
 
 ## Remarks
 
@@ -23,13 +23,13 @@ The source's proof (p. 12).
 - [Dynamic topological logics of a class of structures](dynamic-topological-logics.md)
 - [Topological space](../../../../../Topology/topological-spaces/topological-space.md)
 - [Homeomorphism](../../../../../Topology/topological-spaces/homeomorphism.md)
-- [Recognizability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Recognizability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
 - [Finite iteration unsatisfiability of temporal normal forms over all structures with a homeomorphism is not recursively enumerable](temporal-normal-forms-unsatisfiable-not-re.md)
 - [The finite iteration dynamic topological logics of all spaces, ℝⁿ, Aleksandrov spaces and unit n-balls (n ≥ 2) with homeomorphisms coincide and are not recursively enumerable](finite-iteration-logics-are-not-recursively-enumerable.md)
-- [Recognizability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
+- [Recognizability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
 
 ## Sources
 

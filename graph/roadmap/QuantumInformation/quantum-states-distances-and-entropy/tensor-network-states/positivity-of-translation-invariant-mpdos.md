@@ -16,7 +16,7 @@ In particular no algorithm decides, given $A_1, \dots, A_7$, whether $\rho_A^L \
 ## Depends on
 
 - [Periodic diagonal matrix product density operators](periodic-diagonal-matrix-product-density-operators.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

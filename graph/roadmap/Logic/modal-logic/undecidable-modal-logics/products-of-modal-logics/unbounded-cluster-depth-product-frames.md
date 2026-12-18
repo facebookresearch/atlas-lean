@@ -6,7 +6,7 @@ Let $L$ be a normal bimodal logic determined by a class of Kripke frames, and su
 
 - [Products, commutators and cluster-depth](products-and-commutators-of-modal-logics.md)
 - [Extra axioms of K4](../../soundness-and-completeness-of-normal-modal-logic/k4.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -14,8 +14,8 @@ Let $L$ be a normal bimodal logic determined by a class of Kripke frames, and su
 - [Bimodal chessboards](bimodal-chessboards.md).
 - [Undecidability with an infinite chessboard frame](infinite-chessboard-modal-undecidability.md).
 - [Diagonal enumeration of the quadrant grid](diagonal-enumeration-of-the-quadrant-grid.md).
-- [Recognizability and recursive enumerability](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md).
-- [Post's theorem for multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-tm2-recognizable-and-t.md).
+- [Recognizability and recursive enumerability](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable-iff-re-pred.md).
+- [Post's theorem for multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable-iff-tm2-recognizable-and-t.md).
 
 ## Expansion
 

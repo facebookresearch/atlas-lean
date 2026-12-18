@@ -24,7 +24,7 @@ The number of matrices in item 3 was later reduced to eight in [the identity pro
 ## Depends on
 
 - [Group](../../../../GroupTheory/group-basics/group.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

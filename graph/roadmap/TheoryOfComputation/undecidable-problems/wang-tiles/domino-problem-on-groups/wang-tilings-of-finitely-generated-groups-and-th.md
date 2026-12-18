@@ -31,7 +31,7 @@ and a finitely presented group with undecidable word problem has an undecidable 
 
 - [Group](../../../../GroupTheory/group-basics/group.md)
 - [Domino problem of a finitely generated group](../../../../Geometry/geometric-group-theory/domino-problem-on-groups/domino-problem-of-a-group.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

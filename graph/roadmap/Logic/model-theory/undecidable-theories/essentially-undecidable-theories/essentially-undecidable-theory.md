@@ -1,6 +1,6 @@
 # Essentially undecidable theory
 
-Let $L$ be a first-order language. A *theory* in $L$ is a set $T$ of sentences of $L$, and its *theorems* are the sentences of $L$ that $T$ [proves](../../../first-order-logic/first-order-natural-deduction/provable.md). A theory $S$ in $L$ is an *extension* of $T$ when every theorem of $T$ is a theorem of $S$. A theory is [consistent](../../../first-order-logic/g-del-s-completeness-theorem/consistent.md) when it does not prove $\bot$; it is *decidable* when the set of codes of its theorems is [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise. A theory $T$ in $L$ is *essentially undecidable* when every consistent extension of $T$ in $L$ is undecidable.
+Let $L$ be a first-order language. A *theory* in $L$ is a set $T$ of sentences of $L$, and its *theorems* are the sentences of $L$ that $T$ [proves](../../../first-order-logic/first-order-natural-deduction/provable.md). A theory $S$ in $L$ is an *extension* of $T$ when every theorem of $T$ is a theorem of $S$. A theory is [consistent](../../../first-order-logic/g-del-s-completeness-theorem/consistent.md) when it does not prove $\bot$; it is *decidable* when the set of codes of its theorems is [decidable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise. A theory $T$ in $L$ is *essentially undecidable* when every consistent extension of $T$ in $L$ is undecidable.
 
 The page assumes that the sentences of $L$ are coded by natural numbers through a coding computable in both directions: the code of a sentence is computable from the sentence, and from a number one can compute whether it codes a sentence and, if it does, the sentence.
 
@@ -12,7 +12,7 @@ The source's claims beyond the statement above. Murwanashyaka, Pakhomov and Viss
 
 - [Provability from a set of formulas](../../../first-order-logic/first-order-natural-deduction/provable.md)
 - [Consistent set of formulas](../../../first-order-logic/g-del-s-completeness-theorem/consistent.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

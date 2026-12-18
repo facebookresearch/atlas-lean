@@ -1,6 +1,6 @@
 # Satisfiability of $T^{\mathcal{R}}_{X}\textit{DL-Lite}^{\mathcal{N}}_{bool}$ knowledge bases is undecidable
 
-There is no algorithm that [decides](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given a [knowledge base](temporal-dl-lite-knowledge-bases.md) $\mathcal{K}$ in [$T^{\mathcal{R}}_{X}\textit{DL-Lite}^{\mathcal{N}}_{bool}$](temporalised-roles-with-next-time.md), whether $\mathcal{K}$ is satisfiable.
+There is no algorithm that [decides](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), given a [knowledge base](temporal-dl-lite-knowledge-bases.md) $\mathcal{K}$ in [$T^{\mathcal{R}}_{X}\textit{DL-Lite}^{\mathcal{N}}_{bool}$](temporalised-roles-with-next-time.md), whether $\mathcal{K}$ is satisfiable.
 
 ## Remarks
 
@@ -10,13 +10,13 @@ Theorem 5 of the source (p. 247): no algorithm decides satisfiability of $T^{\ma
 
 - [The temporal description logic $T^{\mathcal{R}}_{X}\textit{DL-Lite}^{\mathcal{N}}_{bool}$ with temporalised roles](temporalised-roles-with-next-time.md)
 - [Knowledge bases of temporal DL-Lite and their satisfiability](temporal-dl-lite-knowledge-bases.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The tiling problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 - [Compactness criterion for Wang tilings](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

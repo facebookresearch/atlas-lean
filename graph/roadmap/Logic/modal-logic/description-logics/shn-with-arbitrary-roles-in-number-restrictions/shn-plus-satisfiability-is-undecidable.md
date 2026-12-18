@@ -1,6 +1,6 @@
 # Satisfiability of SHN⁺ concepts with respect to terminologies and role hierarchies is undecidable
 
-With the concept names, the role names and the coding of [SHN⁺ satisfiability](shn-plus-satisfiability.md), the set of codes of the triples $(C, \mathcal{R}, \mathcal{T})$ of an [SHN⁺ concept](shn-plus-concepts.md) $C$, a [role hierarchy](role-hierarchies.md) $\mathcal{R}$ and a [terminology](shn-plus-terminologies.md) $\mathcal{T}$ such that $C$ is satisfiable with respect to $\mathcal{T}$ and $\mathcal{R}$ is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+With the concept names, the role names and the coding of [SHN⁺ satisfiability](shn-plus-satisfiability.md), the set of codes of the triples $(C, \mathcal{R}, \mathcal{T})$ of an [SHN⁺ concept](shn-plus-concepts.md) $C$, a [role hierarchy](role-hierarchies.md) $\mathcal{R}$ and a [terminology](shn-plus-terminologies.md) $\mathcal{T}$ such that $C$ is satisfiable with respect to $\mathcal{T}$ and $\mathcal{R}$ is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -14,13 +14,13 @@ The source's claims beyond the statement above. The same sentence adds that Lemm
 - [SHN⁺ and SHN concepts](shn-plus-concepts.md)
 - [Role hierarchies and the sub-role relation of SHN](role-hierarchies.md)
 - [Terminologies of SHN⁺ concepts](shn-plus-terminologies.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Quadrant tiling is undecidable](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/quadrant-tiling-is-undecidable.md)
 - [The domino problem reduces to SHN⁺ satisfiability with respect to terminologies and role hierarchies](domino-problem-reduces-to-shn-plus-satisfiability.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

@@ -14,13 +14,13 @@ adding an edge to a spy world and an edge back.
 
 - [Relation-changing modal logics](relation-changing-modal-logics.md)
 - [Kripke model](../kripke-semantics/kripke-model.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Monomodal memory logic satisfiability is undecidable](monomodal-memory-satisfiability-undecidable.md)
 - [Memory satisfiability reduces to local bridge satisfiability](memory-to-local-bridge.md)
-- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

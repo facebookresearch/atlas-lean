@@ -12,9 +12,9 @@ The non-commutative counterparts, action logic and infinitary action logic, have
 ## Depends on
 
 - [Action logic and infinitary action logic](../action-logic-and-infinitary-action-logic.md)
-- [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
-- [The arithmetical class $\Pi_n$](../../../../TheoryOfComputation/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [The arithmetical class $\Sigma_n$](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-sigma.md)
+- [The arithmetical class $\Pi_n$](../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Commutative action lattices](commutative-action-lattice.md)
 - [Star-continuous action lattices](star-continuous-action-lattice.md)
 - [The infinitary calculus CommACTω](infinitary-commutative-action-logic-calculus.md)
@@ -22,13 +22,13 @@ The non-commutative counterparts, action logic and infinitary action logic, have
 
 ## Proof depends on
 
-- [Myhill's characterization of creative sets](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/myhill-s-characterization-of-creative-sets.md)
+- [Myhill's characterization of creative sets](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/myhill-s-characterization-of-creative-sets.md)
 - [Soundness and completeness of CommACTω for star-continuous commutative action lattices](soundness-and-completeness-of-the-infinitary-calculus.md)
 - [Soundness and completeness of CommACT for commutative action lattices](soundness-and-completeness-of-the-calculus.md)
 - [Derivability in CommACTω is in Π⁰₁](infinitary-commutative-action-logic/derivability-is-in-pi-0-1.md)
 - [Infinite runs and derivability in CommACTω](infinitary-commutative-action-logic/infinite-runs-and-derivability.md)
 - [Derivability in CommACT is recursively enumerable](derivability-in-the-calculus-is-recursively-enumerable.md)
-- [Recognizability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
+- [Recognizability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
 - [Circular runs and halting of 3-counter machines are effectively inseparable](circular-runs-and-halting-are-effectively-inseparable.md)
 - [A recursively enumerable set between two effectively inseparable sets is Σ⁰₁-complete](re-set-between-effectively-inseparable-sets-is-sigma-0-1-complete.md)
 

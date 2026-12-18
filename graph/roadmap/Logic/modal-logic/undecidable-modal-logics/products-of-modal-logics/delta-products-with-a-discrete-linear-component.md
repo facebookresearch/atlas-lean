@@ -9,11 +9,11 @@ Here a frame $(W, R)$ is *modally discrete* if there are no points $x_0, x_1, \d
 ## Depends on
 
 - [Delta-products of modal logics](delta-products-of-modal-logics.md)
-- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
-- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md)
+- [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/recurring-computations-of-two-counter-machines.md)
 - [δ-products with a linear component are undecidable](delta-products-with-a-linear-component-are.md)
 
 ## Expansion

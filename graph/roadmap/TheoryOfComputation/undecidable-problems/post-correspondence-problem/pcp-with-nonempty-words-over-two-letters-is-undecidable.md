@@ -1,6 +1,6 @@
 # The Post correspondence problem over two letters with nonempty words is undecidable
 
-Let $a$ and $b$ be two distinct letters. The page assumes that the finite lists of [dominoes](domino.md) over $\{a, b\}$ are coded by natural numbers through a coding computable in both directions: the code of a list is computable from the list, and from a number one can compute whether it codes a list and, if it does, the list. Then the set of codes of the finite lists $P$ of dominoes over $\{a, b\}$ that have [nonempty words](nonempty-words.md) and are [solvable instances of the Post correspondence problem](pcp.md), that is, have a [PCP solution](is-solution.md), is not [decidable by a multi-stack machine](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+Let $a$ and $b$ be two distinct letters. The page assumes that the finite lists of [dominoes](domino.md) over $\{a, b\}$ are coded by natural numbers through a coding computable in both directions: the code of a list is computable from the list, and from a number one can compute whether it codes a list and, if it does, the list. Then the set of codes of the finite lists $P$ of dominoes over $\{a, b\}$ that have [nonempty words](nonempty-words.md) and are [solvable instances of the Post correspondence problem](pcp.md), that is, have a [PCP solution](is-solution.md), is not [decidable by a multi-stack machine](../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -14,7 +14,7 @@ Rudolph states the result for the same instances, his PCP instances being finite
 - [Instances with nonempty words](nonempty-words.md)
 - [PCP solution](is-solution.md)
 - [The Post correspondence problem](pcp.md)
-- [Decidability by multi-stack machines](../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Expansion
 

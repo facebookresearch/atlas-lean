@@ -1,6 +1,6 @@
 # Sets of two-variable formulas that contain $\mathbf{QInt}(2)$ and are true in all infinite fans are undecidable
 
-Let $\Sigma$ be any set of [two-variable formulas](two-variable-fragment-qint-2.md) that contains $\mathbf{QInt}(2)$ and whose formulas are all true in every [infinite fan](infinite-fan.md), where a formula $\varphi$ is *true* in a [Kripke model](../../kripke-models-for-iqc.md) $(W, \leq, \{\mathcal{A}_w\}_{w \in W})$ when $w, \vec{a} \Vdash \varphi$ for every $w \in W$ and every vector $\vec{a}$ of elements of the domain of $\mathcal{A}_w$ assigned to the free variables of $\varphi$. Then $\Sigma$ is undecidable: the predicate on $\mathbb{N}$ that holds of $n$ exactly when $n$ codes a formula in $\Sigma$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+Let $\Sigma$ be any set of [two-variable formulas](two-variable-fragment-qint-2.md) that contains $\mathbf{QInt}(2)$ and whose formulas are all true in every [infinite fan](infinite-fan.md), where a formula $\varphi$ is *true* in a [Kripke model](../../kripke-models-for-iqc.md) $(W, \leq, \{\mathcal{A}_w\}_{w \in W})$ when $w, \vec{a} \Vdash \varphi$ for every $w \in W$ and every vector $\vec{a}$ of elements of the domain of $\mathcal{A}_w$ assigned to the free variables of $\varphi$. Then $\Sigma$ is undecidable: the predicate on $\mathbb{N}$ that holds of $n$ exactly when $n$ codes a formula in $\Sigma$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 The page assumes that the formulas of the language of [$\mathbf{QInt}$](../quantified-intuitionistic-logic-qint.md) are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula.
 
@@ -14,7 +14,7 @@ The source states this result after the proof of Theorem 1 and notes that this p
 - [Infinite fans](infinite-fan.md)
 - [Kripke models for intuitionistic first-order logic](../../kripke-models-for-iqc.md)
 - [Quantified intuitionistic logic $\mathbf{QInt}$](../quantified-intuitionistic-logic-qint.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -24,8 +24,8 @@ The source states this result after the proof of Theorem 1 and notes that this p
 - [The tiling problem is undecidable](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/the-tiling-problem-is-undecidable.md)
 - [Compactness criterion for Wang tilings](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/exists-valid-iff-squares.md)
 - [Restriction of a plane tiling](../../../../../TheoryOfComputation/undecidable-problems/wang-tiles/restrict.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
-- [Decidability by multi-stack machines is closed under complement](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability by multi-stack machines is closed under complement](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/not.md)
 
 ## Sources
 

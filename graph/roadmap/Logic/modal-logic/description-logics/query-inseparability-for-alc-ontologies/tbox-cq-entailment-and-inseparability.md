@@ -2,7 +2,7 @@
 
 Let $\mathcal{Q}$ be one of CQ and rCQ.
 
-1. There is no algorithm that [decides](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given an [$\mathcal{EL}$ TBox](el-concepts-and-tboxes.md) $\mathcal{T}_1$, an $\mathcal{ALC}$ TBox $\mathcal{T}_2$ and a pair $\Theta = (\Sigma_1, \Sigma_2)$ of [signatures](conjunctive-queries-and-certain-answers.md), whether $\mathcal{T}_1$ [$\Theta$-$\mathcal{Q}$ entails](query-entailment-between-tboxes.md) $\mathcal{T}_2$.
+1. There is no algorithm that [decides](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), given an [$\mathcal{EL}$ TBox](el-concepts-and-tboxes.md) $\mathcal{T}_1$, an $\mathcal{ALC}$ TBox $\mathcal{T}_2$ and a pair $\Theta = (\Sigma_1, \Sigma_2)$ of [signatures](conjunctive-queries-and-certain-answers.md), whether $\mathcal{T}_1$ [$\Theta$-$\mathcal{Q}$ entails](query-entailment-between-tboxes.md) $\mathcal{T}_2$.
 2. There is no algorithm that decides, given an $\mathcal{EL}$ TBox $\mathcal{T}_1$, an $\mathcal{ALC}$ TBox $\mathcal{T}_2$ and a pair $\Theta = (\Sigma_1, \Sigma_2)$ of signatures, whether $\mathcal{T}_1$ and $\mathcal{T}_2$ are [$\Theta$-$\mathcal{Q}$ inseparable](query-entailment-between-tboxes.md).
 3. For $\mathcal{Q} = \mathrm{CQ}$, items 1 and 2 hold also with the inputs restricted to pairs $\Theta = (\Sigma_1, \Sigma_2)$ with $\Sigma_1 = \Sigma_2$, and also for [full ABox signatures](query-entailment-between-tboxes.md): no algorithm decides, given $\mathcal{T}_1$, $\mathcal{T}_2$ as above and a signature $\Sigma_2$, whether $\mathcal{T}_1$ full ABox signature $\Sigma_2$-CQ entails $\mathcal{T}_2$, and none decides whether they are full ABox signature $\Sigma_2$-CQ inseparable.
 
@@ -15,7 +15,7 @@ Theorem 43 of the source (p. 29) has three parts. (i) For $\mathcal{Q} \in \{CQ,
 - [EL concepts and TBoxes](el-concepts-and-tboxes.md)
 - [Conjunctive queries and certain answers over knowledge bases](conjunctive-queries-and-certain-answers.md)
 - [CQ and rCQ entailment and inseparability between TBoxes](query-entailment-between-tboxes.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -24,7 +24,7 @@ Theorem 43 of the source (p. 29) has three parts. (i) For $\mathcal{Q} \in \{CQ,
 - [Σ-rCQ entailment and inseparability between EL and ALC KBs are undecidable](rooted-cq-entailment-and-inseparability.md)
 - [Full signature CQ and rCQ entailment and inseparability between EL and ALC KBs are undecidable](full-signature-cq-entailment-and-inseparability.md)
 - [The rectangle tiling problem](rectangle-tiling-problem.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

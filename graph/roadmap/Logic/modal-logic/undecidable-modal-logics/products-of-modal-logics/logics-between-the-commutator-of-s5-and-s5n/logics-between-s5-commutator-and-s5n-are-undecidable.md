@@ -8,7 +8,7 @@ $$
 
 where $[\mathbf{S5}, \dots, \mathbf{S5}]$ is the commutator of $n$ copies of $\mathbf{S5}$ and $\mathbf{S5}^n$ the product of $n$ copies of $\mathbf{S5}$, the logic of the products of $n$ equivalence frames, as on [Products and commutators of modal logics](../products-and-commutators-of-modal-logics.md). Then $L$ is undecidable.
 
-Here $\mathbf{S5}$ is the normal modal logic with the [extra axioms of S5](../../../normal-modal-logics/s5.md), and the boxes are indexed from $0$ as in the sources. The page assumes that the propositional variables are $p_0, p_1, \dots$, one for each natural number, and that formulas are coded by natural numbers through a Gödel numbering under which the connectives and modalities are computable on codes and the set of codes is decidable; a set of formulas is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
+Here $\mathbf{S5}$ is the normal modal logic with the [extra axioms of S5](../../../normal-modal-logics/s5.md), and the boxes are indexed from $0$ as in the sources. The page assumes that the propositional variables are $p_0, p_1, \dots$, one for each natural number, and that formulas are coded by natural numbers through a Gödel numbering under which the connectives and modalities are computable on codes and the set of codes is decidable; a set of formulas is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
 
 ## Remarks
 
@@ -21,7 +21,7 @@ The source's claims beyond the statement above. Kurucz states, as Theorem 43, th
 - [Product Logic](../../product-logic.md)
 - [Normal polymodal logic](../../completeness-undecidability/normal-polymodal-logic.md)
 - [Extra axioms of S5](../../../normal-modal-logics/s5.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -29,7 +29,7 @@ The source's claims beyond the statement above. Kurucz states, as Theorem 43, th
 - [The algebras that validate the commutator of n copies of S5 are the diagonal-free cylindric algebras](algebras-of-the-commutator-of-s5.md)
 - [The algebras that validate S5ⁿ are the representable diagonal-free cylindric algebras](algebras-of-s5n.md)
 - [Every normal polymodal logic is complete with respect to Boolean algebras with operators](../../completeness-undecidability/normal-polymodal-logics-are-algebraically-complete.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

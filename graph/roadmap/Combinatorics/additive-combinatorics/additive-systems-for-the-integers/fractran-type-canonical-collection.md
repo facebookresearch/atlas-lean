@@ -1,6 +1,6 @@
 # The canonical collection of a Fractran program
 
-Let $F=(F_1,\ldots,F_m)$ be a nonempty [Fractran program](../../../TheoryOfComputation/computability/generalized-collatz-problem/fractran-programs.md). For $n>0$, let $f_F(n)=nF_j$ for the first fraction giving an integer, and let $f_F(n)=0$ if none does. At $0$ the program halts immediately; set $f_F(0)=0$. Thus a positive input halts exactly when its iterates under $f_F$ reach $0$.
+Let $F=(F_1,\ldots,F_m)$ be a nonempty [Fractran program](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/generalized-collatz-problem/fractran-programs.md). For $n>0$, let $f_F(n)=nF_j$ for the first fraction giving an integer, and let $f_F(n)=0$ if none does. At $0$ the program halts immediately; set $f_F(0)=0$. Thus a positive input halts exactly when its iterates under $f_F$ reach $0$.
 
 Set $b=1+\lceil\max_j F_j\rceil$ and $b_i=b^{i+1}$ for $i\ge0$. At place $i$, prescribe a value for each residue $0\le r<b_i$:
 
@@ -15,7 +15,7 @@ The **Fractran-type canonical collection** $\mathcal A_F$ uses the digit sets $T
 
 ## Depends on
 
-- [Fractran programs](../../../TheoryOfComputation/computability/generalized-collatz-problem/fractran-programs.md)
+- [Fractran programs](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/generalized-collatz-problem/fractran-programs.md)
 - [Canonical collections for the integers](canonical-collections-for-the-integers.md)
 
 ## Proof depends on

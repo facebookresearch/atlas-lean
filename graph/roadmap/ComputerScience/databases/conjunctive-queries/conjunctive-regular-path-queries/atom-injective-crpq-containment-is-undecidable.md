@@ -7,7 +7,7 @@ Deciding whether one conjunctive regular path query is contained in another when
 ## Depends on
 
 - [Conjunctive regular path queries under injective semantics](crpqs-under-injective-semantics.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

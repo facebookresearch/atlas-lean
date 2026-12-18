@@ -17,8 +17,8 @@ Examples are all partitions $\mathcal P$, the pair partitions (every block of si
 ## Depends on
 
 - [Partition of a set into nonempty pairwise disjoint blocks](../../../SetTheory/sets-functions-relations/set-partition.md)
-- [Enumerating a predicate](../../../TheoryOfComputation/computability/enumerators/enumerates.md)
-- [Recognizability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Enumerating a predicate](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/enumerators/enumerates.md)
+- [Recognizability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 

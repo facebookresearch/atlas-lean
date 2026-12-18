@@ -4,7 +4,7 @@ Let $\mathsf A$ be a class of weakly saturated $\mathrm{FL}_{ew}$-chains with no
 
 ## Depends on
 
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Classes with no uniform contraction bound](unbounded-noncontractivity.md)
 - [Global consequence in many-valued Kripke models](global-consequence.md)
 - [Kripke model](../../kripke-semantics/kripke-model.md)

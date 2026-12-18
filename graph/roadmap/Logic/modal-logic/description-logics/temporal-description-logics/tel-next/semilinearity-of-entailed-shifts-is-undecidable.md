@@ -8,7 +8,7 @@ $$
 
 is a [semilinear](semilinear-sets-of-integer-vectors.md) subset of $\mathbb Z$.
 
-The page assumes that the triples $(\mathcal T, A, B)$ are written as bitstrings and coded by natural numbers as the inputs of [temporal atomic query answering](temporal-atomic-query-answering.md) are; the set of codes of the triples for which this set is semilinear is then not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+The page assumes that the triples $(\mathcal T, A, B)$ are written as bitstrings and coded by natural numbers as the inputs of [temporal atomic query answering](temporal-atomic-query-answering.md) are; the set of codes of the triples for which this set is semilinear is then not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -20,13 +20,13 @@ The source's claims beyond the statement above. The source does not say how the 
 - [Models and entailment in TEL◯](tel-next-entailment.md)
 - [Linear and semilinear sets of integer vectors](semilinear-sets-of-integer-vectors.md)
 - [Temporal atomic query answering](temporal-atomic-query-answering.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [From unary conjunctive grammars to future TEL◯-TBoxes](unary-conjunctive-grammar-to-future-tbox.md)
 - [Equivalence to a fixed language, finiteness and regularity of unary conjunctive grammars are undecidable](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/conjunctive-grammars-over-a-unary-alphabet/decision-problems-for-unary-conjunctive-grammars.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Parikh image of a language](../../../../../TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions/parikh-images-and-semilinear-sets/parikh-image.md)
 
 ## Expansion

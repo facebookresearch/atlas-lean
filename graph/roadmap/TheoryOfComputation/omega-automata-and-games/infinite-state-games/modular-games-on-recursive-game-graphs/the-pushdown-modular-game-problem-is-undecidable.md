@@ -15,7 +15,7 @@ problem is decidable, and [EXPTIME](../../../complexity-classes/time-and-space-c
 - [Modular games on recursive game graphs](modular-games-on-recursive-game-graphs.md)
 - [Pushdown automaton](../../../automata-and-formal-languages/context-free-grammars-and-parsing/pushdown-automata/pda.md)
 - [Visibly pushdown automata and visibly pushdown languages](../../../automata-and-formal-languages/context-free-closure-pumping-and-extensions/visibly-pushdown-languages/visibly-pushdown-automata.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

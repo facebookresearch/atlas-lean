@@ -15,7 +15,7 @@ Conventions: groups of machines and their generators are as in the linked defini
 
 - [Groups of reversible Turing machines](groups-of-reversible-turing-machines.md)
 - [Order problem and torsion problem of a finitely generated group](../order-and-power-problems/order-problem.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

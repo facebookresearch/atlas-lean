@@ -20,8 +20,8 @@ $\{(x, q) : \overline{M}_{\mathrm{norm}}(x) > q\}$ is in neither $\Sigma^0_2$ no
 ## Depends on
 
 - [Solomonoff's prior and the measure mixture](solomonoff-s-prior-and-the-measure-mixture.md)
-- [The class Δₙ of the arithmetical hierarchy](../../degrees-and-hierarchies/arithmetical-hierarchy/is-delta.md)
-- [The arithmetical class $\Pi_n$](../../degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
+- [The class Δₙ of the arithmetical hierarchy](../../models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-delta.md)
+- [The arithmetical class $\Pi_n$](../../models-of-computation-and-computability/degrees-and-hierarchies/arithmetical-hierarchy/is-pi.md)
 
 ## Proof depends on
 

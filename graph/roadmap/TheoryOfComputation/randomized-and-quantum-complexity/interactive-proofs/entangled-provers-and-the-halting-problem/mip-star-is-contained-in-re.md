@@ -12,7 +12,7 @@ Given $z$, enumerate all dimensions $d$ and all strategies with algebraic (or ra
 
 ## Proof depends on
 
-- [The halting problem is recognizable by multi-stack machines](../../../computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
+- [The halting problem is recognizable by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md)
 
 ## Sources
 

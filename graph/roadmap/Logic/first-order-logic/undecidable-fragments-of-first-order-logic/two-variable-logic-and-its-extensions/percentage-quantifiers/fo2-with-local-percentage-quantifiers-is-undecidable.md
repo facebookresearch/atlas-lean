@@ -2,7 +2,7 @@
 
 Finite satisfiability of two-variable first-order logic with local percentage quantifiers, which count the successors of an element along a binary relation, is undecidable.
 
-**Corollary (Bednarczyk, Orłowska, Pacanowska and Tan).** The finite satisfiability problem for [two-variable logic with local percentage quantifiers](two-variable-logic-with-local-percentage-quantifiers.md) $\mathrm{FO}^2_{\mathrm{loc}\%}$ is undecidable: the predicate "$\varphi$ is finitely satisfiable" on the formulas $\varphi$ of $\mathrm{FO}^2_{\mathrm{loc}\%}$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+**Corollary (Bednarczyk, Orłowska, Pacanowska and Tan).** The finite satisfiability problem for [two-variable logic with local percentage quantifiers](two-variable-logic-with-local-percentage-quantifiers.md) $\mathrm{FO}^2_{\mathrm{loc}\%}$ is undecidable: the predicate "$\varphi$ is finitely satisfiable" on the formulas $\varphi$ of $\mathrm{FO}^2_{\mathrm{loc}\%}$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 The page assumes that the signature has unary predicate symbols $P_0, P_1, \dots$ and binary predicate symbols $Q_0, Q_1, \dots$, with equality, that a rational number $q$ is given by a pair of integers, and that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula.
 
@@ -15,15 +15,15 @@ The source's claims beyond the statement above. The full version, an unrefereed 
 ## Depends on
 
 - [Two-variable logic with local percentage quantifiers](two-variable-logic-with-local-percentage-quantifiers.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The simpler Hilbert's tenth problem SHTP is undecidable](simpler-hilbert-s-tenth-problem-is-undecidable.md)
 - [An input of SHTP has a solution exactly when its reduction sentence has a finite model](reduction-from-shtp/solvable-iff-reduction-sentence-finitely-satisfiable.md)
 - [The local translation of the reduction sentence has a finite model exactly when the reduction sentence does](reduction-from-shtp/local-translation-of-the-reduction-sentence.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

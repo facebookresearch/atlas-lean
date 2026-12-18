@@ -8,7 +8,7 @@ $$
 \psi^\varepsilon := \forall x\, \forall y\, U(x, y) \wedge \varphi^{\varepsilon, U}_{\mathrm{red}} .
 $$
 
-Then $\psi^\varepsilon$ is a formula of [two-variable logic with local percentage quantifiers](../two-variable-logic-with-local-percentage-quantifiers.md), $\psi^\varepsilon$ is finitely satisfiable if and only if $\varphi^\varepsilon_{\mathrm{red}}$ is finitely satisfiable, each in the sense of its logic, and a [multi-stack machine](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) computes the code of $\psi^\varepsilon$ from the code of $\varphi^\varepsilon_{\mathrm{red}}$.
+Then $\psi^\varepsilon$ is a formula of [two-variable logic with local percentage quantifiers](../two-variable-logic-with-local-percentage-quantifiers.md), $\psi^\varepsilon$ is finitely satisfiable if and only if $\varphi^\varepsilon_{\mathrm{red}}$ is finitely satisfiable, each in the sense of its logic, and a [multi-stack machine](../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md) computes the code of $\psi^\varepsilon$ from the code of $\varphi^\varepsilon_{\mathrm{red}}$.
 
 The page assumes that the formulas of both logics are written over the signature with unary predicate symbols $P_0, P_1, \dots$ and binary predicate symbols $Q_0, Q_1, \dots$, that $U$ is the first binary symbol not occurring in $\varphi^\varepsilon_{\mathrm{red}}$, and that formulas are coded by natural numbers through codings computable in both directions.
 
@@ -21,7 +21,7 @@ The statement is the transformation that the source describes just before Coroll
 - [The reduction sentence of an input of SHTP](reduction-sentence-of-an-input-of-shtp.md)
 - [Two-variable logic with global percentage quantifiers](../two-variable-logic-with-global-percentage-quantifiers.md)
 - [Two-variable logic with local percentage quantifiers](../two-variable-logic-with-local-percentage-quantifiers.md)
-- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

@@ -2,7 +2,7 @@
 
 Finite satisfiability becomes undecidable when the guarded fragment, already with three variables, is extended by local percentage quantifiers, which count the successors of an element along a binary relation.
 
-**Theorem (Bednarczyk, Orłowska, Pacanowska and Tan).** The finite satisfiability problem for the [guarded fragment with local percentage quantifiers](guarded-fragment-with-local-percentage-quantifiers.md) $\mathrm{GF}_{\mathrm{loc}\%}$ is undecidable, and so is the finite satisfiability problem for its three-variable fragment $\mathrm{GF}^3_{\mathrm{loc}\%}$: the predicate "$\varphi$ is finitely satisfiable" on the sentences $\varphi$ of $\mathrm{GF}^3_{\mathrm{loc}\%}$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and neither is it on the sentences of $\mathrm{GF}_{\mathrm{loc}\%}$.
+**Theorem (Bednarczyk, Orłowska, Pacanowska and Tan).** The finite satisfiability problem for the [guarded fragment with local percentage quantifiers](guarded-fragment-with-local-percentage-quantifiers.md) $\mathrm{GF}_{\mathrm{loc}\%}$ is undecidable, and so is the finite satisfiability problem for its three-variable fragment $\mathrm{GF}^3_{\mathrm{loc}\%}$: the predicate "$\varphi$ is finitely satisfiable" on the sentences $\varphi$ of $\mathrm{GF}^3_{\mathrm{loc}\%}$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), and neither is it on the sentences of $\mathrm{GF}_{\mathrm{loc}\%}$.
 
 The page assumes a relational signature with countably many relation symbols of each arity, ternary ones included, with equality, that a rational number $q$ is given by a pair of integers, and that sentences are coded by natural numbers through a coding computable in both directions.
 
@@ -15,15 +15,15 @@ The source's claims beyond the statement above. Its proof technique does not car
 ## Depends on
 
 - [Guarded fragment with local percentage quantifiers](guarded-fragment-with-local-percentage-quantifiers.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The three-variable guarded fragment with one functional relation is undecidable](../../guarded-and-fluted-fragments/three-variable-guarded-fragment-with-one.md)
 - [The functionality sentence forces its relation F to be a partial function](functionality-sentence-forces-a-partial-function.md)
 - [In a structure with at least two elements, every partial function extends to a model of the functionality sentence](partial-functions-extend-to-models-of-the-functionality-sentence.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

@@ -2,7 +2,7 @@
 
 There are $k, m \in \mathbb{N}$ and terms $p_0, \dots, p_m, q_0, \dots, q_m \in T_k$ such that the set of pairs $(r, s) \in T_k \times T_k$ for which $r \approx s$ is derivable from $p_0 \approx q_0, \dots, p_m \approx q_m$ using the associative law, as on [Derivability of semigroup equations using the associative law](derivability-of-semigroup-equations.md), is undecidable.
 
-The page assumes that pairs of terms of $T_k$ are coded by natural numbers through a coding computable in both directions: the code of a pair is computable from the pair, and from a number one can compute whether it codes a pair and, if it does, the pair. A set of pairs is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
+The page assumes that pairs of terms of $T_k$ are coded by natural numbers through a coding computable in both directions: the code of a pair is computable from the pair, and from a number one can compute whether it codes a pair and, if it does, the pair. A set of pairs is *decidable* when the set of codes of its members is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), and *undecidable* otherwise.
 
 ## Remarks
 
@@ -11,7 +11,7 @@ The source's claims beyond the statement above. Maddux recalls the well-known un
 ## Depends on
 
 - [Derivability of semigroup equations using the associative law](derivability-of-semigroup-equations.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -19,7 +19,7 @@ None.
 
 ## Expansion
 
-Neither source read proves the statement: Maddux cites Davis, *Computability and Unsolvability* (McGraw-Hill, 1958), p. 98, and Poonen credits E. L. Post, *Recursive unsolvability of a problem of Thue* (*J. Symbolic Logic* 12, 1947, pp. 1–11), and A. A. Markov (*Doklady Akad. Nauk SSSR* 58, 1947, and 77, 1951) and says that one proof goes through the undecidable word problem of semi-Thue systems and, ultimately, the halting problem. A good expansion adds a page for such a proof, on a settled source read in full, and lists it under `## Proof depends on`, with [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md) for the final step. Leads: [Some finite Thue system has an undecidable word problem](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-eqv-gen.md), proved in Lean for words and rules that may be empty, with its step [A single-tape machine halts iff its start word is Thue equivalent to the halting word](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/tm0-halts-on-iff-eqv-gen.md); the semigroup form needs a Thue system with [nonempty sides](../../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/nonempty-rules.md) and nonempty words. A further lead is G. S. Tseitin's seven-relation semigroup with undecidable word problem (*Trudy Mat. Inst. Steklov.* 52, 1958), for which #31031 proposes a page.
+Neither source read proves the statement: Maddux cites Davis, *Computability and Unsolvability* (McGraw-Hill, 1958), p. 98, and Poonen credits E. L. Post, *Recursive unsolvability of a problem of Thue* (*J. Symbolic Logic* 12, 1947, pp. 1–11), and A. A. Markov (*Doklady Akad. Nauk SSSR* 58, 1947, and 77, 1951) and says that one proof goes through the undecidable word problem of semi-Thue systems and, ultimately, the halting problem. A good expansion adds a page for such a proof, on a settled source read in full, and lists it under `## Proof depends on`, with [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md) for the final step. Leads: [Some finite Thue system has an undecidable word problem](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-eqv-gen.md), proved in Lean for words and rules that may be empty, with its step [A single-tape machine halts iff its start word is Thue equivalent to the halting word](../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/tm0-halts-on-iff-eqv-gen.md); the semigroup form needs a Thue system with [nonempty sides](../../../../../TheoryOfComputation/undecidable-problems/string-rewriting-systems/nonempty-rules.md) and nonempty words. A further lead is G. S. Tseitin's seven-relation semigroup with undecidable word problem (*Trudy Mat. Inst. Steklov.* 52, 1958), for which #31031 proposes a page.
 
 ## Sources
 

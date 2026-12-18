@@ -4,14 +4,14 @@ Whether a sequent with no negative occurrence of the Kleene star is derivable in
 
 Call an occurrence of a subformula in a sequent of [$\mathbf{CommACT}_\omega$](../infinitary-commutative-action-logic-calculus.md) *positive* or *negative* as follows: the succedent is a positive occurrence and each formula of the antecedent a negative one; in an occurrence of $A \multimap B$, the occurrence of $A$ has the opposite sign and that of $B$ the same sign; in an occurrence of $A \cdot B$, $A \vee B$, $A \wedge B$ or $A^*$, the occurrences of $A$ and $B$ have the same sign. Fix a coding of sequents by natural numbers, computable in both directions.
 
-**Lemma (Kuznetsov).** The predicate "$n$ codes a sequent that has no negative occurrence of a formula of the form $A^*$ and is derivable in $\mathbf{CommACT}_\omega$" is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+**Lemma (Kuznetsov).** The predicate "$n$ codes a sequent that has no negative occurrence of a formula of the form $A^*$ and is derivable in $\mathbf{CommACT}_\omega$" is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 The page assumes the coding of sequents, a bijection with $\mathbb{N}$ computable in both directions with the variables indexed by $\mathbb{N}$, and the reading of "negative occurrence" above.
 
 ## Depends on
 
 - [The infinitary calculus CommACTω](../infinitary-commutative-action-logic-calculus.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

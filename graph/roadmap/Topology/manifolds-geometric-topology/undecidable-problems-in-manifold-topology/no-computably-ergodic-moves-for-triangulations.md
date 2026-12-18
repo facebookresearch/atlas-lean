@@ -12,7 +12,7 @@ Consequently, for an ergodic finite set of moves on the triangulations of a comp
 
 - [Finite abstract simplicial complex](../../../Combinatorics/polytopes-simplicial-complexes/rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
 - [Algorithmic recognition problem for a manifold](recognition-problem-for-a-manifold.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Compact space](../../topological-spaces/compact-space.md)
 
 ## Proof depends on

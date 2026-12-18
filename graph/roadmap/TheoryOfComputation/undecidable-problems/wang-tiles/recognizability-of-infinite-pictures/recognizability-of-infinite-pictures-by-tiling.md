@@ -8,12 +8,12 @@ For languages of infinite two-dimensional pictures recognized by Büchi tiling s
 2. $\{z : L_B(T_z) = \Sigma^{\omega,\omega}\}$ is $\Pi^1_2$-complete (Theorem 5.9), and inclusion and equivalence of such languages are $\Pi^1_2$-complete (Theorem 5.10);
 3. $\{z : L_B(T_z)$ is E-recognizable$\}$ and $\{z : L_B(T_z)$ is A-recognizable$\}$ are $\Pi^1_2$-complete (Theorem 5.11).
 
-Hence these problems lie at the first and second levels of the [analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md), far beyond the halting problem. Whether a Büchi-recognizable picture language is Büchi-recognized, or Muller-recognized, by a deterministic tiling system is also $\Pi^1_2$-complete (Theorem 5.13).
+Hence these problems lie at the first and second levels of the [analytical hierarchy](../../../models-of-computation-and-computability/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md), far beyond the halting problem. Whether a Büchi-recognizable picture language is Büchi-recognized, or Muller-recognized, by a deterministic tiling system is also $\Pi^1_2$-complete (Theorem 5.13).
 
 ## Depends on
 
-- [Analytical hierarchy](../../../degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Analytical hierarchy](../../../models-of-computation-and-computability/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

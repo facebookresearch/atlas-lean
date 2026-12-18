@@ -14,7 +14,7 @@ Both results are in Section 3 of the source. By contrast, realizability is PSPAC
 
 - [HyperLTL](../hyperltl.md)
 - [Realizability of HyperQPTL formulas](../hyperqptl/realizability-of-hyperqptl-formulas.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

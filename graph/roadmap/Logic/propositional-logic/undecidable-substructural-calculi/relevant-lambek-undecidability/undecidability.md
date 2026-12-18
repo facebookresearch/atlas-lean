@@ -9,14 +9,14 @@ Fix the finite rule set $\mathcal R_0$ giving an undecidable extension. The inte
 ## Depends on
 
 - [Lambek calculus with a relevant modality](../lambek-calculus-with-a-relevant-modality.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [A fixed Buszkowski rule extension has undecidable derivability](fixed-extension-undecidability.md)
 - [Internalizing Buszkowski rules with a relevant modality](internalizing-buszkowski-rules.md)
-- [Multi-stack decidable predicates are exactly the computable predicates](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
-- [Searching a computable list with a computable test is computable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/computable-list-any.md)
+- [Multi-stack decidable predicates are exactly the computable predicates](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
+- [Searching a computable list with a computable test is computable](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/computable-list-any.md)
 
 ## Sources
 

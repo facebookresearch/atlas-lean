@@ -9,7 +9,7 @@ Let $\mathcal L=(\mathbb Z/2)\wr\mathbb Z$, let $\mathcal S=(\mathbb Z/2)^{(\mat
 - [Group](../../../../GroupTheory/group-basics/group.md)
 - [Lamplighter group](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/lamplighter.md)
 - [Wang tilings of finitely generated groups and the domino problem](wang-tilings-of-finitely-generated-groups-and-th.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

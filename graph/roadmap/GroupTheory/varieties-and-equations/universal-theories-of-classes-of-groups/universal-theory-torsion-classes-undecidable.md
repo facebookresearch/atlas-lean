@@ -10,7 +10,7 @@ Theorem 1.2 is a corollary of a more general statement: if a class $\mathcal{C}$
 
 - [Free Burnside groups](../../periodic-and-locally-finite-groups/free-burnside-groups/free-burnside-group.md)
 - [Group](../../group-basics/group.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Varieties of groups](../axiomatizable-classes-of-groups/is-variety.md)
 - [The first-order language of groups](../../../Logic/model-theory/first-order-language-of-groups/group-language.md)
 - [Complete theory of a first-order structure](../../../Logic/first-order-logic/theory-of-structure.md)

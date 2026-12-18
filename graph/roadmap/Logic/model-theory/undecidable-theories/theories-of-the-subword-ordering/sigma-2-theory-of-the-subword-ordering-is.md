@@ -13,7 +13,7 @@ In particular the $\mathrm{FO}^3$ theory of the basic logic is undecidable, wher
 ## Depends on
 
 - [First-order logic of the subword ordering](first-order-logic-of-the-subword-ordering.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

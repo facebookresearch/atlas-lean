@@ -1,6 +1,6 @@
 # A theory that represents every recursive set of naturals is essentially undecidable
 
-Let $L$ be a first-order language, let $T$ be a [theory](../essentially-undecidable-theory.md) in $L$, and let $\sigma = (t_n)_{n \in \mathbb N}$ be a [sequence of numerals](sequence-of-numerals-of-a-theory.md) of $T$ whose code $\ulcorner t_n \urcorner$ is a computable function of $n$. If every set $P \subseteq \mathbb N$ that is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md) is [represented](predicate-represented-in-a-theory.md) in $T$ with respect to $\sigma$, then $T$ is [essentially undecidable](../essentially-undecidable-theory.md): every consistent extension of $T$ in $L$ is undecidable.
+Let $L$ be a first-order language, let $T$ be a [theory](../essentially-undecidable-theory.md) in $L$, and let $\sigma = (t_n)_{n \in \mathbb N}$ be a [sequence of numerals](sequence-of-numerals-of-a-theory.md) of $T$ whose code $\ulcorner t_n \urcorner$ is a computable function of $n$. If every set $P \subseteq \mathbb N$ that is [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md) is [represented](predicate-represented-in-a-theory.md) in $T$ with respect to $\sigma$, then $T$ is [essentially undecidable](../essentially-undecidable-theory.md): every consistent extension of $T$ in $L$ is undecidable.
 
 The page assumes that the terms and formulas of $L$ are coded by natural numbers, $\ulcorner e \urcorner$ being the code of $e$, through a coding computable in both directions: the code of a term or formula is computable from it, and from a number one can compute whether it codes a term or a formula and, if it does, which one.
 
@@ -13,7 +13,7 @@ The source's claims beyond the statement above. The source states the result as 
 - [Essentially undecidable theory](../essentially-undecidable-theory.md)
 - [Sequence of numerals of a theory](sequence-of-numerals-of-a-theory.md)
 - [Predicate represented in a theory](predicate-represented-in-a-theory.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Consistent set of formulas](../../../../first-order-logic/g-del-s-completeness-theorem/consistent.md)
 
 ## Proof depends on

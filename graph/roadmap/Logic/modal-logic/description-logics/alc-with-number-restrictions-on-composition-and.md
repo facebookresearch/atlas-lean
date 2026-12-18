@@ -18,7 +18,7 @@ On the other side of the boundary, concept satisfiability is decidable for $\mat
 
 - [Concept](../alc-description-logic/concept.md)
 - [Interpretation](../alc-description-logic/interpretation.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

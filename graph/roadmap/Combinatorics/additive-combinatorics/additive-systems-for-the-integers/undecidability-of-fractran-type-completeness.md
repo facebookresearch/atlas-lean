@@ -8,12 +8,12 @@ Such an algorithm would decide uniform Fractran halting on positive inputs. On t
 
 - [The canonical collection of a Fractran program](fractran-type-canonical-collection.md)
 - [Additive systems for a commutative monoid](additive-systems-for-a-commutative-monoid.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Completeness is equivalent to uniform Fractran halting](completeness-iff-uniform-fractran-halting.md)
-- [Uniform halting of Fractran programs is Π⁰₂-complete](../../../TheoryOfComputation/computability/generalized-collatz-problem/uniform-halting-of-fractran-programs-is-pi02.md)
+- [Uniform halting of Fractran programs is Π⁰₂-complete](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/generalized-collatz-problem/uniform-halting-of-fractran-programs-is-pi02.md)
 
 ## Sources
 

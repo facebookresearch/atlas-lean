@@ -2,7 +2,7 @@
 
 No multi-stack machine decides whether an input of SHTP, a finite system of equations $u = 1$, $u = v + w$ and $u = v \cdot w$ in pairwise distinct variables, has a solution in the natural numbers.
 
-Let $\mathbb N = \{0, 1, 2, \dots\}$. The predicate *$\varepsilon$ has a solution over $\mathbb N$* on the inputs $\varepsilon$ of [SHTP](simpler-hilbert-s-tenth-problem.md) is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+Let $\mathbb N = \{0, 1, 2, \dots\}$. The predicate *$\varepsilon$ has a solution over $\mathbb N$* on the inputs $\varepsilon$ of [SHTP](simpler-hilbert-s-tenth-problem.md) is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 The page assumes that inputs are coded by natural numbers through a coding computable in both directions, as on the SHTP page.
 
@@ -13,14 +13,14 @@ The statement is the remark that ends the reduction paragraph of Section 3.1 of 
 ## Depends on
 
 - [The simpler Hilbert's tenth problem SHTP](simpler-hilbert-s-tenth-problem.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Every polynomial equation reduces to an input of SHTP with the same solvability over ℕ](polynomial-equations-reduce-to-shtp.md)
 - [Hilbert's tenth problem over the natural numbers is undecidable with nine unknowns](../../../../../NumberTheory/diophantine-equations/undecidable-diophantine-problems-over-the-integers/h10-over-n-with-nine-unknowns.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

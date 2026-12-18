@@ -10,7 +10,7 @@ By contrast, location synchronizability over $\mathbb{N}$ is in $\mathbf{PSPACE}
 
 - [Synchronizing matrices over a semiring](synchronizing-matrices-over-a-semiring.md)
 - [Semirings and formal power series on a free monoid](../part-01/semirings-and-formal-power-series.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
@@ -19,7 +19,7 @@ By contrast, location synchronizability over $\mathbb{N}$ is in $\mathbf{PSPACE}
 - [MPCP is undecidable](../../../../undecidable-problems/post-correspondence-problem/exists-not-tm2-decidable-mpcp.md)
 - [The unary code of an injective indexing is uniquely decodable](../../../../undecidable-problems/post-correspondence-problem/unary-hom-injective.md)
 - [The nonempty-words test is primitive recursive](../../../../undecidable-problems/post-correspondence-problem/primrec-nonempty-words-b.md)
-- [Decidability transfers along mapping reductions](../../../../computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

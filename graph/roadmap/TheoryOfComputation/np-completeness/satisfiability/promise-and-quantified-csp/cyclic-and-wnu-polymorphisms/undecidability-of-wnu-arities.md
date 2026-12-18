@@ -10,12 +10,12 @@ Given a finite promise template $(\mathbb A,\mathbb B)$ with $|A|\le 3$, let $W$
 ## Depends on
 
 - [Weak near-unanimity polymorphisms](weak-near-unanimity-polymorphism.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Two tiling reductions to polymorphism existence](tiling-reductions.md)
-- [Halting is undecidable](../../../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Sources
 

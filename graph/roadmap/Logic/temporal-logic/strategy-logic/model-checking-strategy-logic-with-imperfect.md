@@ -9,7 +9,7 @@ The source isolates *hierarchical instances*, in which the observations attached
 ## Depends on
 
 - [Strategy logic with imperfect information](strategy-logic-with-imperfect-information.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

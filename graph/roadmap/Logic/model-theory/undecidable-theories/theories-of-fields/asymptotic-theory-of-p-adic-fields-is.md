@@ -14,7 +14,7 @@ By contrast, each finite extension of $\mathbb{Q}_p$, with a suitable cross-sect
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [The field of p-adic numbers](../../../../NumberTheory/p-adic-numbers/p-adic-numbers.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

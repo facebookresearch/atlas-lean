@@ -19,7 +19,7 @@ Separate the machine-to-tiling encodings (Appendices A.1 and A.3) from the finit
 
 - [Cyclic polymorphisms](cyclic-polymorphism.md)
 - [Weak near-unanimity polymorphisms](weak-near-unanimity-polymorphism.md)
-- [Halting of a computation](../../../../computability/halting-problem-and-rice-s-theorem/halts.md)
+- [Halting of a computation](../../../../models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/halts.md)
 
 ## Proof depends on
 

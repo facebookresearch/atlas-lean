@@ -1004,58 +1004,360 @@
    "title": "Theory of Computation",
    "description": "The mathematical study of what can be computed and at what cost: machine models, computability and undecidability, automata and formal languages, and computational complexity.",
    "fields": [
-    {"slug": "turing-machines", "title": "Turing machines", "description": "Definitions, semantics and programming of Turing machines (single-tape, multi-tape and multi-stack), simulations between tape models, and universal machines with their machine codes. Results showing that a model computes exactly the recursive functions go to Equivalence of models of computation.", "msc": ["68Q04", "03D10"], "subfields": [
-     {"slug": "single-tape", "title": "Single-tape Turing machines", "description": "Single-tape machines: configurations, steps, halting, composition of machines, tape views, state restriction, and translation of multi-stack machines to one tape (simulation and its halting behaviour, not its time cost)."},
-     {"slug": "multi-tape-and-multi-stack", "title": "Multi-tape and multi-stack machines", "description": "Multi-tape and multi-stack (TM2) machines and their program library: bit primitives, cleanup, composition, stack embeddings and generic host machines that run component machines, and state relabelling."},
-     {"slug": "universal-machines", "title": "Universal Turing machines", "description": "Codes for machines, clocked evaluators and universal machines, completeness of codes, and the cost of universal simulation. Diagonalization against time-bounded codes goes to Hierarchy theorems."}
-    ]},
-    {"slug": "equivalence-of-models", "title": "Equivalence of models of computation", "description": "Register (URM), counter and RAM machines, and theorems that Turing machines and other models compute exactly the partial recursive functions or decide and recognize exactly the recursive and r.e. predicates (Church–Turing equivalences).", "msc": ["03D10", "68Q04", "03D20"], "subfields": []},
-    {"slug": "computability", "title": "Computability and undecidability", "description": "Recursive and recursively enumerable predicates and their closure properties, the halting problem, Rice's and Rice–Shapiro theorems, the recursion and s-m-n theorems, enumerators, index sets such as totality, finiteness and minimal programs, and Busy Beaver functions.", "msc": ["03D20", "03D25", "03D80"], "subfields": []},
-    {"slug": "degrees-and-hierarchies", "title": "Degrees of unsolvability and the arithmetical hierarchy", "description": "Turing and many-one reducibility, Turing degrees and the jump, recursive isomorphism (Myhill), productive, creative, simple and immune sets, r.e.-completeness, and the arithmetical hierarchy.", "msc": ["03D28", "03D30", "03D55"], "subfields": []},
-    {"slug": "undecidable-problems", "title": "Undecidable problems", "description": "Specific undecidable problems and the reductions proving them undecidable: the Post correspondence problem and its variants, string rewriting, undecidable questions about context-free grammars (ambiguity, intersection, universality, regularity), and emptiness of linear bounded automata.", "msc": ["03D35", "03D40", "68Q42"], "subfields": []},
-    {"slug": "decision-procedures", "title": "Decision procedures for automata, grammars and strings", "description": "Algorithms deciding questions about finite automata, regular expressions and context-free grammars given as data: emptiness, membership, universality, equivalence, and computable grammar reduction, together with the encodings of automata and grammars they operate on; and satisfiability of string constraints (word equations with regular membership and length bounds).", "msc": ["68Q45", "03D05"], "subfields": []},
-    {"slug": "automata-and-formal-languages", "title": "Automata and formal languages", "description": "Finite automata and regular languages, minimization and algebraic language theory, context-free and context-sensitive grammars and pushdown automata, automata on infinite words and infinite games, decision procedures for automata and word equations, and tree, weighted and data automata.", "msc": ["68Q45", "68Q42", "03D05", "20M35", "91A43"], "subfields": [
-     {"slug": "regular-languages-and-finite-automata", "title": "Regular languages and finite automata", "description": "Deterministic, nondeterministic, epsilon and two-way finite automata, transducers, regular expressions, Kleene's theorem, pumping, star height, closure properties, synchronizing automata and state complexity."},
-     {"slug": "automaton-minimization-and-algebraic-theory", "title": "Automaton minimization and algebraic language theory", "description": "Myhill–Nerode equivalence, minimal automata, minimization algorithms (Moore, Hopcroft, Brzozowski), separating words, syntactic and transition monoids, Green's relations, profinite distance and varieties of regular languages."},
-     {"slug": "context-free-grammars-and-parsing", "title": "Context-free grammars, parsing and pushdown automata", "description": "Context-free grammars, Chomsky and Greibach normal forms, ambiguity, parsing algorithms (CYK, Earley, LL, LR), pushdown automata, deterministic context-free languages and grammar–PDA equivalence."},
-     {"slug": "context-free-closure-pumping-and-extensions", "title": "Context-free closure, pumping and grammar extensions", "description": "Closure and non-closure properties of context-free languages, pumping and Ogden's lemmas, Parikh's theorem, Chomsky–Schützenberger, visibly pushdown languages, conjunctive, probabilistic, categorial and hypergrammars."},
-     {"slug": "context-sensitive-and-chomsky-hierarchy", "title": "Context-sensitive languages and the Chomsky hierarchy", "description": "Context-sensitive grammars, linear bounded automata, mildly context-sensitive grammars and the Chomsky hierarchy."},
-     {"slug": "tree-weighted-and-data-automata", "title": "Tree, weighted and data automata", "description": "Weighted automata and rational series, register automata on data words, forest algebras, polyregular functions, pomset automata, two-dimensional automata and logic over finite words."}
-    ]},
-    {"slug": "omega-automata-and-games", "title": "Automata on infinite words and infinite games", "description": "Büchi, generalized Büchi, parity, Rabin, Streett and Muller automata on infinite words, their emptiness and conversions, and parity games with attractors and traps.", "msc": ["68Q45", "03D05", "91A43"], "subfields": []},
-    {"slug": "computational-complexity", "title": "Computational complexity", "description": "Computational resource bounds, complexity classes, reductions and completeness.", "subfields": [
-     {"slug": "reductions-and-completeness", "title": "Reductions and completeness", "description": "Reductions and complete problems for NP and other complexity classes.", "subfields": []}
-    ]},
-    {"slug": "complexity-classes", "title": "Complexity classes", "description": "Definitions of time and space complexity on machine models (P, NP, PSPACE, EXP, L, NL, the polynomial hierarchy, FPT and W[1]), polynomial-time encodings and reductions, simulation overheads, Blum measures, and inclusions and collapses among deterministic and nondeterministic classes (Savitch, Immerman–Szelepcsényi, Karp–Lipton, Ladner, Mahaney). Randomized, counting, circuit and quantum classes have their own fields.", "msc": ["68Q15", "03D15"], "subfields": []},
-    {"slug": "hierarchy-theorems-and-barriers", "title": "Hierarchy theorems and proof barriers", "description": "Time and space hierarchy theorems and diagonalization against time-bounded machines, separations such as P ≠ EXP, and barriers to separating classes: relativization (Baker–Gill–Solovay, oracle separations), natural proofs and algebrization.", "msc": ["68Q15", "03D15"], "subfields": []},
-    {"slug": "randomized-and-quantum-complexity", "title": "Randomized, interactive and quantum complexity", "description": "Probabilistic classes (RP, BPP), Arthur–Merlin and interactive proofs (AM, MA, IP = PSPACE, graph (non)isomorphism), BPP versus nonuniform and alternating classes, randomized reductions (Valiant–Vazirani), and quantum classes BQP and QMA.", "msc": ["68Q10", "68Q12", "68Q87"], "subfields": []},
-    {"slug": "counting-complexity", "title": "Counting complexity", "description": "#P and PP: #P-completeness (counting SAT, permanent), PP-completeness, Toda's theorem, threshold languages, and approximate counting algorithms and schemes (Stockmeyer, Karp–Luby, Jerrum–Sinclair–Vigoda).", "msc": ["68Q15", "68Q17"], "subfields": []},
-    {"slug": "pseudorandomness-and-one-way-functions", "title": "Pseudorandomness and one-way functions", "description": "Complexity-theoretic foundations of cryptography and derandomization: one-way functions, hardcore predicates (Goldreich–Levin), hardness amplification (Yao's XOR lemma), hardness-versus-randomness generators (Nisan–Wigderson), and Impagliazzo's five worlds.", "msc": ["68Q87", "94A60", "68Q15"], "subfields": []},
-    {"slug": "communication-complexity", "title": "Communication complexity", "description": "Yao's two-party model: deterministic protocols as trees, the rectangle lemma, fooling-set and rank lower bounds, the deterministic complexity of equality, the log-rank conjecture, and randomized protocols with public or private coins (Newman's theorem). Yao's minimax principle for randomized algorithms in general goes to Randomized, interactive and quantum complexity.", "msc": ["68Q11", "68Q17"], "subfields": []},
-    {"slug": "circuit-complexity", "title": "Boolean circuit complexity", "description": "Boolean circuits as a model of computation, including arithmetic circuits built from gates (adders, two's complement), parallel classes AC0, NC1 and NC, and circuit lower bounds (parity and majority not in AC0, Smolensky, Razborov's monotone bound, Shannon counting, Williams).", "msc": ["68Q06", "94C11"], "subfields": []},
-    {"slug": "algebraic-complexity", "title": "Algebraic complexity", "description": "Arithmetic circuits over a field and the complexity of algebraic problems: matrix multiplication exponents (square, rectangular, dual) and their bounds, tensor rank, and the bit complexity of integer multiplication.", "msc": ["68Q25", "68W30", "68Q06"], "subfields": []},
-    {"slug": "descriptive-complexity", "title": "Descriptive complexity", "description": "Logical characterizations of complexity classes on finite structures: Fagin's theorem, Immerman–Vardi (least fixed point and P), and transitive closure logic and NL.", "msc": ["68Q19", "03C13"], "subfields": []},
-    {"slug": "kolmogorov-complexity", "title": "Kolmogorov complexity", "description": "Algorithmic information content of individual strings: universal description methods, incompressible strings, non-computability and upper semicomputability of Kolmogorov complexity.", "msc": ["68Q30"], "subfields": []},
-    {"slug": "np-completeness", "title": "NP-completeness", "description": "The Cook–Levin theorem and NP-completeness of specific decision problems, by the problem's domain; includes both machine-level Karp reductions and stated NP-completeness results.", "msc": ["68Q17", "68Q25", "90C27"], "subfields": [
-     {"slug": "cook-levin", "title": "Cook–Levin theorem", "description": "The Cook–Levin theorem and its machinery: SAT verifiers, dense and binary CNF encodings and converters between them, tableau formulas and the generator machines that emit them."},
-     {"slug": "satisfiability", "title": "Satisfiability and constraint satisfaction", "description": "Variants of SAT and CSP: 3SAT and the SAT-to-3SAT reduction, bounded-occurrence, monotone, not-all-equal and 1-in-3 SAT, MAX-SAT, MAX-2SAT, MIN-ONES, circuit SAT, binary CSP and betweenness."},
-     {"slug": "graph-covering-and-domination", "title": "Cliques, covers and domination in graphs", "description": "Clique, independent set, vertex cover, domination variants, feedback vertex and arc sets, odd cycle transversal, bicliques, densest subgraph, induced matching and minimum fill-in."},
-     {"slug": "graph-coloring-and-partitioning", "title": "Graph coloring, cuts and layouts", "description": "Vertex, edge, list and precoloring-extension coloring, achromatic number, graph homomorphism, maximum and k-cuts, bisection, multiway cut, partition into triangles or paths, bandwidth, linear arrangement and linear ordering."},
-     {"slug": "paths-cycles-and-subgraphs", "title": "Paths, cycles, trees and subgraph problems", "description": "Hamiltonian paths and cycles, longest paths and cycles, disjoint paths and path covers, constrained spanning and Steiner trees, minimum equivalent digraph, traveling salesperson and vehicle routing, and (induced) subgraph isomorphism."},
-     {"slug": "network-design-and-routing", "title": "Network design, spanning trees and routing", "description": "Constrained spanning trees and forests (bounded diameter, bounded components, capacities, few branch vertices, shortest total path length), tree spanners, Steiner trees on restricted graph classes, single-sink edge installation, connectivity and diameter augmentation, superconcentrators, phylogenetic tree construction, and arc, rural and stacker-crane postman, bus and delivery routing. The classical spanning tree, Steiner tree, traveling salesperson and vehicle routing problems on general graphs are under Paths, cycles, trees and subgraph problems."},
-     {"slug": "code-generation", "title": "Code generation and register allocation", "description": "Optimal code generation: parallel assignments, address expressions, unfixed variable locations, and expression evaluation with unlimited registers, with and without commutativity."},
-     {"slug": "routing-and-shortest-paths", "title": "Shortest paths and two-layer routing", "description": "Shortest paths and circuits with negative lengths, shortest paths avoiding forbidden pairs of vertices, weight-constrained shortest paths, and two-layer channel and multiple-module wire routing."},
-     {"slug": "subgraphs-minors-and-embeddings", "title": "Subgraphs, minors and embeddings", "description": "Subgraph isomorphism for forests and outerplanar graphs, subgraphs with prescribed degree sequences, transitive and uniconnected subgraphs, tree minors, and unit-length tree embeddings in the grid."},
-     {"slug": "number-and-packing-problems", "title": "Number partitioning, knapsack and packing", "description": "Subset sum, subset product, partition, 3-partition, multiway partition, knapsack variants, bin and strip packing, numerical 3-dimensional matching and 0-1 integer programming."},
-     {"slug": "set-systems-and-location", "title": "Set systems, assignment and location", "description": "3-dimensional matching, exact cover, set cover, set packing, set splitting, maximum coverage, minimum test set, generalized and quadratic assignment, facility location, k-center and k-median."},
-     {"slug": "databases-and-concurrency", "title": "Databases, concurrency control and protection", "description": "Relational database design and querying (keys, prime attributes, normal forms, covers of functional dependencies, evaluation, containment and folding of conjunctive queries, index selection, anonymization), concurrency control (serializability of histories, locking policies, deadlock) and safety of protection systems."},
-     {"slug": "scheduling", "title": "Scheduling problems", "description": "Single-machine, parallel-machine, flow-shop, precedence-constrained and resource-constrained scheduling with deadlines, tardiness or weighted completion objectives."},
-     {"slug": "strings-and-puzzles", "title": "Strings, puzzles and Latin squares", "description": "String problems (closest string, longest common subsequence, shortest common supersequence) and puzzles (Sudoku, Nonogram, Akari, Minesweeper, Latin square completion)."}
-    ]},
-    {"slug": "pcp-and-inapproximability", "title": "Probabilistically checkable proofs and inapproximability", "description": "The PCP theorem and Dinur's gap amplification, optimization classes (NPO, APX, MAXSNP), and hardness of approximation results such as Håstad's MAX-3SAT bound and the absence of a PTAS for MAX-CUT.", "msc": ["68Q17", "68W25"], "subfields": []},
-    {"slug": "completeness-other-classes", "title": "Completeness for other complexity classes", "description": "Problems complete for classes other than NP: P (circuit value), NL (s-t connectivity), coNP (UNSAT), PSPACE (TQBF, Geography), levels of the polynomial hierarchy (QSAT_k), EXP, NEXP and EXPSPACE (succinct problems, regular expressions with squaring).", "msc": ["68Q17", "68Q15"], "subfields": []},
-    {"slug": "polynomial-time-problems", "title": "Problems solvable in polynomial time", "description": "Proofs or statements that specific problems lie in P or L: graph reachability (PATH) with its marking machine, undirected connectivity in L, 2-SAT, primality, matching, maximum flow, linear programming, integer programming in fixed dimension, and hypergraph matching and cut questions.", "msc": ["68Q25", "68Q17"], "subfields": []},
-    {"slug": "fine-grained-complexity", "title": "Fine-grained and exponential-time complexity", "description": "Exact running times of hard problems beyond the polynomial/non-polynomial divide: exponential, subexponential and quasipolynomial algorithms for NP-hard or NP-intermediate problems, such as the tensor-network 2^o(n)-time algorithm for 3-SAT and Babai's quasipolynomial-time graph isomorphism theorem, and the exponential time hypothesis.", "msc": ["68Q25", "68W40"], "subfields": []}
+    {
+     "slug": "models-of-computation-and-computability",
+     "title": "Models of computation and computability",
+     "description": "Turing machines, register and counter machines, cellular automata and other models of computation, computability theory, degrees of unsolvability and hierarchies, and computable analysis.",
+     "msc": [
+      "03D10",
+      "03D20",
+      "03D25",
+      "03D28",
+      "03D30",
+      "03D55",
+      "68Q04"
+     ],
+     "subfields": [
+      {
+       "slug": "turing-machines",
+       "title": "Turing machines",
+       "description": "Single-tape, multi-tape and multi-stack Turing machines, composition, tape simulations and clocked universal Turing machines."
+      },
+      {
+       "slug": "ram-and-alternative-models",
+       "title": "RAM, register and alternative models",
+       "description": "Unlimited register machines, counter and random-access machines, cellular automata, tag systems, untyped lambda calculus and Church–Turing equivalences."
+      },
+      {
+       "slug": "computability-theory",
+       "title": "Computability theory",
+       "description": "Decidable and recursively enumerable predicates, the halting problem, Rice and Rice–Shapiro theorems, Kleene's recursion theorem, enumerators, Busy Beaver functions and index sets."
+      },
+      {
+       "slug": "degrees-and-hierarchies",
+       "title": "Degrees of unsolvability and hierarchies",
+       "description": "Many-one and Turing reducibility, Turing degrees and the jump, Friedberg–Muchnik, productive, creative, simple and immune sets, Myhill isomorphism, arithmetical and analytical hierarchies and Weihrauch reducibility."
+      },
+      {
+       "slug": "computable-analysis-and-real-computation",
+       "title": "Computable analysis and real computation",
+       "description": "Blum–Shub–Smale real machines, real halting problems, computable curves, computable distributions and computable winning strategies."
+      }
+     ]
+    },
+    {
+     "slug": "undecidable-problems",
+     "title": "Undecidable problems",
+     "description": "Specific undecidable problems and the reductions proving them undecidable: the Post correspondence problem and its variants, string rewriting, undecidable questions about context-free grammars (ambiguity, intersection, universality, regularity), and emptiness of linear bounded automata.",
+     "msc": [
+      "03D35",
+      "03D40",
+      "68Q42"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "decision-procedures",
+     "title": "Decision procedures for automata, grammars and strings",
+     "description": "Algorithms deciding questions about finite automata, regular expressions and context-free grammars given as data: emptiness, membership, universality, equivalence, and computable grammar reduction, together with the encodings of automata and grammars they operate on; and satisfiability of string constraints (word equations with regular membership and length bounds).",
+     "msc": [
+      "68Q45",
+      "03D05"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "automata-and-formal-languages",
+     "title": "Automata and formal languages",
+     "description": "Finite automata and regular languages, minimization and algebraic language theory, context-free and context-sensitive grammars and pushdown automata, automata on infinite words and infinite games, decision procedures for automata and word equations, and tree, weighted and data automata.",
+     "msc": [
+      "68Q45",
+      "68Q42",
+      "03D05",
+      "20M35",
+      "91A43"
+     ],
+     "subfields": [
+      {
+       "slug": "regular-languages-and-finite-automata",
+       "title": "Regular languages and finite automata",
+       "description": "Deterministic, nondeterministic, epsilon and two-way finite automata, transducers, regular expressions, Kleene's theorem, pumping, star height, closure properties, synchronizing automata and state complexity."
+      },
+      {
+       "slug": "automaton-minimization-and-algebraic-theory",
+       "title": "Automaton minimization and algebraic language theory",
+       "description": "Myhill–Nerode equivalence, minimal automata, minimization algorithms (Moore, Hopcroft, Brzozowski), separating words, syntactic and transition monoids, Green's relations, profinite distance and varieties of regular languages."
+      },
+      {
+       "slug": "context-free-grammars-and-parsing",
+       "title": "Context-free grammars, parsing and pushdown automata",
+       "description": "Context-free grammars, Chomsky and Greibach normal forms, ambiguity, parsing algorithms (CYK, Earley, LL, LR), pushdown automata, deterministic context-free languages and grammar–PDA equivalence."
+      },
+      {
+       "slug": "context-free-closure-pumping-and-extensions",
+       "title": "Context-free closure, pumping and grammar extensions",
+       "description": "Closure and non-closure properties of context-free languages, pumping and Ogden's lemmas, Parikh's theorem, Chomsky–Schützenberger, visibly pushdown languages, conjunctive, probabilistic, categorial and hypergrammars."
+      },
+      {
+       "slug": "context-sensitive-and-chomsky-hierarchy",
+       "title": "Context-sensitive languages and the Chomsky hierarchy",
+       "description": "Context-sensitive grammars, linear bounded automata, mildly context-sensitive grammars and the Chomsky hierarchy."
+      },
+      {
+       "slug": "tree-weighted-and-data-automata",
+       "title": "Tree, weighted and data automata",
+       "description": "Weighted automata and rational series, register automata on data words, forest algebras, polyregular functions, pomset automata, two-dimensional automata and logic over finite words."
+      }
+     ]
+    },
+    {
+     "slug": "omega-automata-and-games",
+     "title": "Automata on infinite words and infinite games",
+     "description": "Büchi, generalized Büchi, parity, Rabin, Streett and Muller automata on infinite words, their emptiness and conversions, and parity games with attractors and traps.",
+     "msc": [
+      "68Q45",
+      "03D05",
+      "91A43"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "computational-complexity",
+     "title": "Computational complexity",
+     "description": "Computational resource bounds, complexity classes, reductions and completeness.",
+     "subfields": [
+      {
+       "slug": "reductions-and-completeness",
+       "title": "Reductions and completeness",
+       "description": "Reductions and complete problems for NP and other complexity classes.",
+       "subfields": []
+      }
+     ]
+    },
+    {
+     "slug": "complexity-classes",
+     "title": "Complexity classes",
+     "description": "Definitions of time and space complexity on machine models (P, NP, PSPACE, EXP, L, NL, the polynomial hierarchy, FPT and W[1]), polynomial-time encodings and reductions, simulation overheads, Blum measures, and inclusions and collapses among deterministic and nondeterministic classes (Savitch, Immerman–Szelepcsényi, Karp–Lipton, Ladner, Mahaney). Randomized, counting, circuit and quantum classes have their own fields.",
+     "msc": [
+      "68Q15",
+      "03D15"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "hierarchy-theorems-and-barriers",
+     "title": "Hierarchy theorems and proof barriers",
+     "description": "Time and space hierarchy theorems and diagonalization against time-bounded machines, separations such as P ≠ EXP, and barriers to separating classes: relativization (Baker–Gill–Solovay, oracle separations), natural proofs and algebrization.",
+     "msc": [
+      "68Q15",
+      "03D15"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "randomized-and-quantum-complexity",
+     "title": "Randomized, interactive and quantum complexity",
+     "description": "Probabilistic classes (RP, BPP), Arthur–Merlin and interactive proofs (AM, MA, IP = PSPACE, graph (non)isomorphism), BPP versus nonuniform and alternating classes, randomized reductions (Valiant–Vazirani), and quantum classes BQP and QMA.",
+     "msc": [
+      "68Q10",
+      "68Q12",
+      "68Q87"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "counting-complexity",
+     "title": "Counting complexity",
+     "description": "#P and PP: #P-completeness (counting SAT, permanent), PP-completeness, Toda's theorem, threshold languages, and approximate counting algorithms and schemes (Stockmeyer, Karp–Luby, Jerrum–Sinclair–Vigoda).",
+     "msc": [
+      "68Q15",
+      "68Q17"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "pseudorandomness-and-one-way-functions",
+     "title": "Pseudorandomness and one-way functions",
+     "description": "Complexity-theoretic foundations of cryptography and derandomization: one-way functions, hardcore predicates (Goldreich–Levin), hardness amplification (Yao's XOR lemma), hardness-versus-randomness generators (Nisan–Wigderson), and Impagliazzo's five worlds.",
+     "msc": [
+      "68Q87",
+      "94A60",
+      "68Q15"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "communication-complexity",
+     "title": "Communication complexity",
+     "description": "Yao's two-party model: deterministic protocols as trees, the rectangle lemma, fooling-set and rank lower bounds, the deterministic complexity of equality, the log-rank conjecture, and randomized protocols with public or private coins (Newman's theorem). Yao's minimax principle for randomized algorithms in general goes to Randomized, interactive and quantum complexity.",
+     "msc": [
+      "68Q11",
+      "68Q17"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "circuit-complexity",
+     "title": "Boolean circuit complexity",
+     "description": "Boolean circuits as a model of computation, including arithmetic circuits built from gates (adders, two's complement), parallel classes AC0, NC1 and NC, and circuit lower bounds (parity and majority not in AC0, Smolensky, Razborov's monotone bound, Shannon counting, Williams).",
+     "msc": [
+      "68Q06",
+      "94C11"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "algebraic-complexity",
+     "title": "Algebraic complexity",
+     "description": "Arithmetic circuits over a field and the complexity of algebraic problems: matrix multiplication exponents (square, rectangular, dual) and their bounds, tensor rank, and the bit complexity of integer multiplication.",
+     "msc": [
+      "68Q25",
+      "68W30",
+      "68Q06"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "descriptive-complexity",
+     "title": "Descriptive complexity",
+     "description": "Logical characterizations of complexity classes on finite structures: Fagin's theorem, Immerman–Vardi (least fixed point and P), and transitive closure logic and NL.",
+     "msc": [
+      "68Q19",
+      "03C13"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "kolmogorov-complexity",
+     "title": "Kolmogorov complexity",
+     "description": "Algorithmic information content of individual strings: universal description methods, incompressible strings, non-computability and upper semicomputability of Kolmogorov complexity.",
+     "msc": [
+      "68Q30"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "np-completeness",
+     "title": "NP-completeness",
+     "description": "The Cook–Levin theorem and NP-completeness of specific decision problems, by the problem's domain; includes both machine-level Karp reductions and stated NP-completeness results.",
+     "msc": [
+      "68Q17",
+      "68Q25",
+      "90C27"
+     ],
+     "subfields": [
+      {
+       "slug": "cook-levin",
+       "title": "Cook–Levin theorem",
+       "description": "The Cook–Levin theorem and its machinery: SAT verifiers, dense and binary CNF encodings and converters between them, tableau formulas and the generator machines that emit them."
+      },
+      {
+       "slug": "satisfiability",
+       "title": "Satisfiability and constraint satisfaction",
+       "description": "Variants of SAT and CSP: 3SAT and the SAT-to-3SAT reduction, bounded-occurrence, monotone, not-all-equal and 1-in-3 SAT, MAX-SAT, MAX-2SAT, MIN-ONES, circuit SAT, binary CSP and betweenness."
+      },
+      {
+       "slug": "graph-covering-and-domination",
+       "title": "Cliques, covers and domination in graphs",
+       "description": "Clique, independent set, vertex cover, domination variants, feedback vertex and arc sets, odd cycle transversal, bicliques, densest subgraph, induced matching and minimum fill-in."
+      },
+      {
+       "slug": "graph-coloring-and-partitioning",
+       "title": "Graph coloring, cuts and layouts",
+       "description": "Vertex, edge, list and precoloring-extension coloring, achromatic number, graph homomorphism, maximum and k-cuts, bisection, multiway cut, partition into triangles or paths, bandwidth, linear arrangement and linear ordering."
+      },
+      {
+       "slug": "paths-cycles-and-subgraphs",
+       "title": "Paths, cycles, trees and subgraph problems",
+       "description": "Hamiltonian paths and cycles, longest paths and cycles, disjoint paths and path covers, constrained spanning and Steiner trees, minimum equivalent digraph, traveling salesperson and vehicle routing, and (induced) subgraph isomorphism."
+      },
+      {
+       "slug": "network-design-and-routing",
+       "title": "Network design, spanning trees and routing",
+       "description": "Constrained spanning trees and forests (bounded diameter, bounded components, capacities, few branch vertices, shortest total path length), tree spanners, Steiner trees on restricted graph classes, single-sink edge installation, connectivity and diameter augmentation, superconcentrators, phylogenetic tree construction, and arc, rural and stacker-crane postman, bus and delivery routing. The classical spanning tree, Steiner tree, traveling salesperson and vehicle routing problems on general graphs are under Paths, cycles, trees and subgraph problems."
+      },
+      {
+       "slug": "code-generation",
+       "title": "Code generation and register allocation",
+       "description": "Optimal code generation: parallel assignments, address expressions, unfixed variable locations, and expression evaluation with unlimited registers, with and without commutativity."
+      },
+      {
+       "slug": "routing-and-shortest-paths",
+       "title": "Shortest paths and two-layer routing",
+       "description": "Shortest paths and circuits with negative lengths, shortest paths avoiding forbidden pairs of vertices, weight-constrained shortest paths, and two-layer channel and multiple-module wire routing."
+      },
+      {
+       "slug": "subgraphs-minors-and-embeddings",
+       "title": "Subgraphs, minors and embeddings",
+       "description": "Subgraph isomorphism for forests and outerplanar graphs, subgraphs with prescribed degree sequences, transitive and uniconnected subgraphs, tree minors, and unit-length tree embeddings in the grid."
+      },
+      {
+       "slug": "number-and-packing-problems",
+       "title": "Number partitioning, knapsack and packing",
+       "description": "Subset sum, subset product, partition, 3-partition, multiway partition, knapsack variants, bin and strip packing, numerical 3-dimensional matching and 0-1 integer programming."
+      },
+      {
+       "slug": "set-systems-and-location",
+       "title": "Set systems, assignment and location",
+       "description": "3-dimensional matching, exact cover, set cover, set packing, set splitting, maximum coverage, minimum test set, generalized and quadratic assignment, facility location, k-center and k-median."
+      },
+      {
+       "slug": "databases-and-concurrency",
+       "title": "Databases, concurrency control and protection",
+       "description": "Relational database design and querying (keys, prime attributes, normal forms, covers of functional dependencies, evaluation, containment and folding of conjunctive queries, index selection, anonymization), concurrency control (serializability of histories, locking policies, deadlock) and safety of protection systems."
+      },
+      {
+       "slug": "scheduling",
+       "title": "Scheduling problems",
+       "description": "Single-machine, parallel-machine, flow-shop, precedence-constrained and resource-constrained scheduling with deadlines, tardiness or weighted completion objectives."
+      },
+      {
+       "slug": "strings-and-puzzles",
+       "title": "Strings, puzzles and Latin squares",
+       "description": "String problems (closest string, longest common subsequence, shortest common supersequence) and puzzles (Sudoku, Nonogram, Akari, Minesweeper, Latin square completion)."
+      }
+     ]
+    },
+    {
+     "slug": "pcp-and-inapproximability",
+     "title": "Probabilistically checkable proofs and inapproximability",
+     "description": "The PCP theorem and Dinur's gap amplification, optimization classes (NPO, APX, MAXSNP), and hardness of approximation results such as Håstad's MAX-3SAT bound and the absence of a PTAS for MAX-CUT.",
+     "msc": [
+      "68Q17",
+      "68W25"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "completeness-other-classes",
+     "title": "Completeness for other complexity classes",
+     "description": "Problems complete for classes other than NP: P (circuit value), NL (s-t connectivity), coNP (UNSAT), PSPACE (TQBF, Geography), levels of the polynomial hierarchy (QSAT_k), EXP, NEXP and EXPSPACE (succinct problems, regular expressions with squaring).",
+     "msc": [
+      "68Q17",
+      "68Q15"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "polynomial-time-problems",
+     "title": "Problems solvable in polynomial time",
+     "description": "Proofs or statements that specific problems lie in P or L: graph reachability (PATH) with its marking machine, undirected connectivity in L, 2-SAT, primality, matching, maximum flow, linear programming, integer programming in fixed dimension, and hypergraph matching and cut questions.",
+     "msc": [
+      "68Q25",
+      "68Q17"
+     ],
+     "subfields": []
+    },
+    {
+     "slug": "fine-grained-complexity",
+     "title": "Fine-grained and exponential-time complexity",
+     "description": "Exact running times of hard problems beyond the polynomial/non-polynomial divide: exponential, subexponential and quasipolynomial algorithms for NP-hard or NP-intermediate problems, such as the tensor-network 2^o(n)-time algorithm for 3-SAT and Babai's quasipolynomial-time graph isomorphism theorem, and the exponential time hypothesis.",
+     "msc": [
+      "68Q25",
+      "68W40"
+     ],
+     "subfields": []
+    }
    ]
   },
   "Topology": {
@@ -1247,6 +1549,7 @@
   "CSLibExt/Computability/OneTapeMachine": {"to": "TheoryOfComputation/complexity-classes", "title": "Polynomial time on single-tape machines"},
   "CSLibExt/Computability/RandomAccess": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Worst-Case and Meta-Complexity Characterizations of One-Way Functions", "folder": "worst-case-characterizations-of-one-way-functions"},
   "CSLibExt/Computability/WLIdentification": {"to": "TheoryOfComputation/complexity-classes", "title": "Weisfeiler–Leman complexity"},
+  "CSLibExt/Computability/Weihrauch/RepresentedSpace": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Weihrauch reducibility"},
   "CSLibExt/Databases/BagRelationalAlgebra": {"to": "ComputerScience/databases", "title": "Bags and nulls"},
   "CSLibExt/Foundations/Control/Monad/Free/Handlers": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Effect-handling lambda calculus"},
   "CSLibExt/Languages/ContextualEquivalence": {"to": "ComputerScience/programming-language-semantics", "title": "PCF and computational adequacy"},
@@ -1443,11 +1746,10 @@
   "MathlibExt/Analysis/StrangSecondLemma": {"to": "Analysis/numerical-analysis", "title": "Higher-dimensional finite element methods"},
   "MathlibExt/Analysis/WeightedChiSquare": {"to": "Probability/characteristic-functions", "title": "Characteristic function of a weighted chi-square mixture"},
   "CSLibExt/TheoryOfComputation/CooperNormalization": {"to": "TheoryOfComputation/decision-procedures", "title": "Cooper normalization"},
-  "CSLibExt/TheoryOfComputation/CounterMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of counter machines"},
-  "CSLibExt/TheoryOfComputation/CounterMachineHalting": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Counter machines"},
+  "CSLibExt/TheoryOfComputation/CounterMachineEquivalence": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Counter machines"},
+  "CSLibExt/TheoryOfComputation/CounterMachineHalting": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Counter machines"},
   "CSLibExt/TheoryOfComputation/FOLHerbrand": {"to": "Logic/first-order-logic", "title": "Automated deduction"},
   "CSLibExt/TheoryOfComputation/FreeProfiniteMonoid": {"to": "TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory", "title": "Profinite distance on words"},
-  "CSLibExt/TheoryOfComputation/HierarchyStrictness": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Strictness of the arithmetical hierarchy"},
   "CSLibExt/TheoryOfComputation/MultiTapeInfiniteWords": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "CSLibExt/TheoryOfComputation/PartialObservationPlayLaw": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Imperfect-information and multiplayer games"},
   "CSLibExt/TheoryOfComputation/SetCoverSmallPartitionGadget": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
@@ -2712,22 +3014,23 @@
   "WantedExt/TheoryOfComputation/AbelianSandpileWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
   "WantedExt/TheoryOfComputation/AckermannReductionWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
   "WantedExt/TheoryOfComputation/AlternatingProjectionsWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
+  "WantedExt/TheoryOfComputation/ArrayInsertionPSystemEmptinessWanted": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "P systems with array insertion"},
   "MathlibExt/TheoryOfComputation/AlternatingQuantumFiniteAutomata": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
-  "WantedExt/TheoryOfComputation/ArrayInsertionPSystemEmptinessWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "P systems with array insertion"},
   "WantedExt/TheoryOfComputation/BellantoniCookWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "The classes P, NP and coNP"},
   "WantedExt/TheoryOfComputation/BennettGillWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Proof Complexity Bounds and Barrier Frontiers", "folder": "proof-complexity-and-barrier-frontiers"},
   "WantedExt/TheoryOfComputation/BinPackingApproximationWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Approximation hardness of classical problems"},
   "WantedExt/TheoryOfComputation/BilinearSystemsWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
   "WantedExt/TheoryOfComputation/BitBlastingWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Satisfiability modulo theories"},
+  "WantedExt/TheoryOfComputation/BlockOfOnesWanted": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Busy beaver"},
   "CSLibExt/Computability/Automata/BlindAlternatingFiniteAutomataDefs": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
-  "WantedExt/TheoryOfComputation/BlockOfOnesWanted": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
   "WantedExt/TheoryOfComputation/BlumUnion": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "The McCreight–Meyer union theorem"},
   "WantedExt/TheoryOfComputation/BooleanGapTwoCSPWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
   "WantedExt/TheoryOfComputation/BorodinWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Interactive proofs"},
   "WantedExt/TheoryOfComputation/BottomUpRegisterAutomataWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Automata over data and structures"},
   "WantedExt/TheoryOfComputation/BuchiArithmeticDecidabilityWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Decidability of Büchi arithmetic"},
   "WantedExt/TheoryOfComputation/BuchiComplementLowerBoundWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Lower bounds for complementing Büchi automata"},
-  "WantedExt/TheoryOfComputation/BusyBeaverComputabilityWanted": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
+  "WantedExt/TheoryOfComputation/BusyBeaverComputabilityWanted": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Busy beaver"},
+  "WantedExt/TheoryOfComputation/BusyBeaverWanted": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Busy beaver"},
   "WantedExt/TheoryOfComputation/CheckingStackCountersWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "CSLibExt/Logics/FirstOrder/GodelNumbering": {"to": "TheoryOfComputation/undecidable-problems", "title": "Church's theorem"},
   "WantedExt/TheoryOfComputation/ChurchUndecidabilityWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Church's theorem"},
@@ -2760,8 +3063,9 @@
   "WantedExt/TheoryOfComputation/FOPlusMonotoneWanted": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Positive first-order definability"},
   "WantedExt/TheoryOfComputation/FischerRabinRealAdditionWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Presburger arithmetic and real addition"},
   "WantedExt/TheoryOfComputation/FischerRabinWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Presburger arithmetic and real addition"},
-  "WantedExt/TheoryOfComputation/FriedbergMuchnik": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Friedberg–Muchnik theorem"},
-  "WantedExt/TheoryOfComputation/FullShiftEntropyWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
+  "WantedExt/TheoryOfComputation/FolnerPatternEntropyWanted": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Cellular automata"},
+  "WantedExt/TheoryOfComputation/FriedbergMuchnik": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Turing degrees and the Turing jump"},
+  "WantedExt/TheoryOfComputation/FullShiftEntropyWanted": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Cellular automata"},
   "WantedExt/TheoryOfComputation/GGMTreeEvaluationWanted": {"to": "TheoryOfComputation/circuit-complexity", "title": "Near-Maximum Circuit Lower Bounds for Symmetric Exponential Time"},
   "WantedExt/TheoryOfComputation/GameTheoreticWitnessingWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Meta-complexity barriers and unprovability"},
   "WantedExt/TheoryOfComputation/GapHammingWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Streaming, Sketching, and Sublinear Complexity"},
@@ -2780,7 +3084,7 @@
   "WantedExt/TheoryOfComputation/InfinitaryRationalWanted": {"to": "TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata", "title": "Rational relations and transductions"},
   "WantedExt/TheoryOfComputation/InherentAmbiguityWanted": {"to": "TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing", "title": "Ambiguity of context-free grammars"},
   "WantedExt/TheoryOfComputation/LabellingMapInversionWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Learning versus pseudorandomness"},
-  "WantedExt/TheoryOfComputation/LambdaCalculusEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Untyped lambda calculus"},
+  "WantedExt/TheoryOfComputation/LambdaCalculusEquivalence": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Untyped lambda calculus"},
   "WantedExt/TheoryOfComputation/LocalTestConstraintGraphWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
   "WantedExt/TheoryOfComputation/LocallySamplableDistributionsWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Worst-Case and Meta-Complexity Characterizations of One-Way Functions", "folder": "worst-case-characterizations-of-one-way-functions"},
   "WantedExt/TheoryOfComputation/LocalTestWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
@@ -2792,8 +3096,8 @@
   "WantedExt/TheoryOfComputation/MSOOverWordsWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Logic and tree automata"},
   "WantedExt/TheoryOfComputation/MaxProductCKYWanted": {"to": "TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions", "title": "Probabilistic context-free grammars"},
   "WantedExt/TheoryOfComputation/McNaughtonWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Rabin and Streett automata"},
-  "WantedExt/TheoryOfComputation/MultiTapeBridge": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Computable predicates are decidable by multi-tape machines"},
-  "WantedExt/TheoryOfComputation/MultiTapeRecognizableBridge": {"to": "TheoryOfComputation/equivalence-of-models", "title": "R.e. predicates are recognizable by multi-tape machines"},
+  "WantedExt/TheoryOfComputation/MultiTapeBridge": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Multi-tape machines decide only recursive predicates"},
+  "WantedExt/TheoryOfComputation/MultiTapeRecognizableBridge": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Multi-tape machines decide only recursive predicates"},
   "WantedExt/TheoryOfComputation/NisanGeneratorWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Space-Bounded and Small-Bias Generators"},
   "WantedExt/TheoryOfComputation/NisanWigdersonDesignWanted": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Derandomization"},
   "WantedExt/TheoryOfComputation/OmegaRealizabilityWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
@@ -2802,13 +3106,13 @@
   "WantedExt/TheoryOfComputation/OneWayQuantumFiniteAutomataWanted": {"to": "TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata", "title": "Quantum finite automata"},
   "WantedExt/TheoryOfComputation/ParallelRepetitionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Two-Prover Games and Parallel Repetition"},
   "WantedExt/TheoryOfComputation/ParameterizedInapproximabilityHypothesisWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Parameterized complexity"},
-  "WantedExt/TheoryOfComputation/PartrecToURM": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Partial recursive functions are URM-computable"},
+  "WantedExt/TheoryOfComputation/PartrecToURM": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Unlimited register machines"},
   "WantedExt/TheoryOfComputation/PatternLanguageInclusionWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Words, morphisms and patterns"},
   "WantedExt/TheoryOfComputation/PerfectSoundnessIPSubsetNPWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "PCP Verifiers and Local Tests"},
   "WantedExt/TheoryOfComputation/PolymorphismsWanted": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Finite-Domain CSP Dichotomy"},
   "WantedExt/TheoryOfComputation/PolynomialCalculusCircuitLowerBoundsWanted": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Meta-complexity barriers and unprovability"},
   "WantedExt/TheoryOfComputation/PomsetLanguagesWanted": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Pomset automata"},
-  "WantedExt/TheoryOfComputation/PostJumpCharacterisation": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Post's theorem on the jump"},
+  "WantedExt/TheoryOfComputation/PostJumpCharacterisation": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Turing degrees and the Turing jump"},
   "WantedExt/TheoryOfComputation/PresburgerDecidabilityWanted": {"to": "Logic/first-order-logic", "title": "Decidability of Presburger arithmetic"},
   "WantedExt/TheoryOfComputation/PresburgerProofLengthWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Presburger arithmetic and real addition"},
   "WantedExt/TheoryOfComputation/PresburgerQuantifierEliminationWanted": {"to": "Logic/first-order-logic", "title": "Quantifier elimination for Presburger arithmetic"},
@@ -2818,7 +3122,7 @@
   "WantedExt/TheoryOfComputation/QCMAWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "WantedExt/TheoryOfComputation/QuadrantTilingWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Wang tiles"},
   "WantedExt/TheoryOfComputation/QuantumFiniteAutomatonWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
-  "WantedExt/TheoryOfComputation/RAMMachineEquivalence": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of RAM machines"},
+  "WantedExt/TheoryOfComputation/RAMMachineEquivalence": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Random-access machines"},
   "WantedExt/TheoryOfComputation/RangeAvoidanceWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance"},
   "WantedExt/TheoryOfComputation/ReactiveSynthesisWanted": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Reactive synthesis"},
   "WantedExt/TheoryOfComputation/RealtimeA1CAWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
@@ -2840,9 +3144,9 @@
   "WantedExt/TheoryOfComputation/SmallSetExpansionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "SDP Optimality and Approximation Resistance"},
   "WantedExt/TheoryOfComputation/StrassenAsymptoticSpectrumWanted": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Laser Method and Tensor Barriers"},
   "WantedExt/TheoryOfComputation/SubwordHistoryWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Words, morphisms and patterns"},
-  "WantedExt/TheoryOfComputation/SupInterpretationWanted": {"to": "TheoryOfComputation/computability", "title": "Recursive upper bounds of partial recursive functions", "folder": "recursive-upper-bounds-of-partial-functions"},
+  "WantedExt/TheoryOfComputation/SupInterpretationWanted": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Recursive upper bounds of partial recursive functions", "folder": "recursive-upper-bounds-of-partial-functions"},
   "WantedExt/TheoryOfComputation/TalagrandVarianceWanted": {"to": "TheoryOfComputation/communication-complexity", "title": "Query and communication measures"},
-  "WantedExt/TheoryOfComputation/ThreeCounterSimulationWanted": {"to": "TheoryOfComputation/turing-machines/universal-machines", "title": "Post Tag Systems, Bi-Tag Systems and Counter-Machine Universality", "folder": "tag-and-counter-universality"},
+  "WantedExt/TheoryOfComputation/ThreeCounterSimulationWanted": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Post Tag Systems, Bi-Tag Systems and Counter-Machine Universality", "folder": "tag-and-counter-universality"},
   "WantedExt/TheoryOfComputation/ThreeXorToExactThreeCNFWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "The Long Code and Håstad's Optimal Inapproximability"},
   "WantedExt/TheoryOfComputation/TranslationalTilingsWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Wang tiles"},
   "WantedExt/TheoryOfComputation/TrapdoorClawFreeWanted": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
@@ -4778,6 +5082,8 @@
   "CSLibExt/Computability/Automata/Register/Guessing": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Register automata on data words"},
   "CSLibExt/Computability/Automata/Register/GuessingRepeatedLetter": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Register automata on data words"},
   "CSLibExt/Computability/Automata/Register/HierarchicalDiagonalCollapse": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Register automata on data words"},
+  "CSLibExt/Computability/Automata/Register/HierarchicalEqualityAtoms": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Computation with atoms"},
+  "CSLibExt/Computability/Automata/Register/HierarchicalEqualityDeterminization": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Computation with atoms"},
   "CSLibExt/Computability/Automata/Transducers/AutomatonSemigroup": {"to": "GroupTheory/semigroups-and-monoids", "title": "Automaton semigroups"},
   "CSLibExt/Computability/Automata/Transducers/AutomatonWordProblem": {"to": "GroupTheory/semigroups-and-monoids", "title": "Word problem for automaton actions"},
   "CSLibExt/Computability/Automata/Transducers/CharacterizationSet": {"to": "ComputerScience/program-logics-and-verification", "title": "Testing and runtime verification"},
@@ -4795,11 +5101,11 @@
   "CSLibExt/Computability/Automata/TwoWayNA/TwoWayDFA": {"to": "TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata", "title": "Two-way finite automata"},
   "CSLibExt/Computability/Automata/VisiblyPushdown": {"to": "TheoryOfComputation/automata-and-formal-languages/context-free-closure-pumping-and-extensions", "title": "Visibly pushdown languages"},
   "CSLibExt/Computability/Automata/WeightedRuns": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Weighted automata and rational series"},
-  "CSLibExt/Computability/BusyBeaver": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
-  "CSLibExt/Computability/BusyBeaverOnesFour": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
-  "CSLibExt/Computability/BusyBeaverOnesThree": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
-  "CSLibExt/Computability/BusyBeaverStepsFour": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
-  "CSLibExt/Computability/BusyBeaverStepsThree": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
+  "CSLibExt/Computability/BusyBeaver": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Busy beaver"},
+  "CSLibExt/Computability/BusyBeaverOnesFour": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Busy beaver"},
+  "CSLibExt/Computability/BusyBeaverOnesThree": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Busy beaver"},
+  "CSLibExt/Computability/BusyBeaverStepsFour": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Busy beaver"},
+  "CSLibExt/Computability/BusyBeaverStepsThree": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Busy beaver"},
   "CSLibExt/Computability/Circuit/Arithmetic/CarryLookahead": {"to": "TheoryOfComputation/circuit-complexity", "title": "Kogge–Stone adder"},
   "CSLibExt/Computability/Circuit/Arithmetic/RippleCarry": {"to": "TheoryOfComputation/circuit-complexity", "title": "Ripple-carry adder"},
   "CSLibExt/Computability/Circuit/Arithmetic/TwosComplement": {"to": "TheoryOfComputation/circuit-complexity", "title": "Two's complement subtraction and overflow"},
@@ -4820,9 +5126,9 @@
   "CSLibExt/Computability/Complexity/DensestKSubgraph": {"to": "TheoryOfComputation/np-completeness/graph-covering-and-domination", "title": "Densest k-subgraph"},
   "CSLibExt/Computability/Complexity/DensestKSubgraph/Defs": {"to": "TheoryOfComputation/np-completeness/graph-covering-and-domination", "title": "Densest k-subgraph"},
   "CSLibExt/Computability/Complexity/EncodingConverters": {"to": "TheoryOfComputation/np-completeness/cook-levin", "title": "Conversions between bit-string encodings"},
+  "CSLibExt/Computability/Complexity/FiniteAlphabetTM2": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Multi-tape Turing machines"},
   "CSLibExt/Computability/Complexity/FramedCNF": {"to": "TheoryOfComputation/np-completeness/cook-levin", "title": "Conversions between bit-string encodings"},
-  "CSLibExt/Computability/Complexity/FiniteAlphabetTM2": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Time-bounded computation by multi-stack machines"},
-  "CSLibExt/Computability/Complexity/Host": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Simulating component machines in a host machine"},
+  "CSLibExt/Computability/Complexity/Host": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Simulating component machines in a host machine"},
   "CSLibExt/Computability/Complexity/Karp/BinPacking": {"to": "TheoryOfComputation/np-completeness/number-and-packing-problems", "title": "Bin packing"},
   "CSLibExt/Computability/Complexity/Karp/BinaryCspEmit": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Binary constraint satisfaction"},
   "CSLibExt/Computability/Complexity/Karp/BinaryCspVerify": {"to": "TheoryOfComputation/np-completeness/satisfiability", "title": "Binary constraint satisfaction"},
@@ -4926,27 +5232,27 @@
   "CSLibExt/Computability/Complexity/SpaceInclusions": {"to": "TheoryOfComputation/complexity-classes", "title": "Containments between time and space classes"},
   "CSLibExt/Computability/Complexity/YaoXOR": {"to": "TheoryOfComputation/pseudorandomness-and-one-way-functions", "title": "Yao's XOR lemma"},
   "CSLibExt/Computability/CookLevin": {"to": "TheoryOfComputation/np-completeness/cook-levin", "title": "Binary encoding of CNF formulas"},
-  "CSLibExt/Computability/Decidability/AnalyticalHierarchy": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Analytical hierarchy"},
-  "CSLibExt/Computability/Decidability/ArithmeticalHierarchy": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Arithmetical hierarchy"},
-  "CSLibExt/Computability/Decidability/Basic": {"to": "TheoryOfComputation/computability", "title": "Decidable and recognizable predicates"},
+  "CSLibExt/Computability/Decidability/AnalyticalHierarchy": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Analytical hierarchy"},
+  "CSLibExt/Computability/Decidability/ArithmeticalHierarchy": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Arithmetical hierarchy"},
+  "CSLibExt/Computability/Decidability/Basic": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Decidable and recognizable predicates"},
   "CSLibExt/Computability/Decidability/Blum": {"to": "TheoryOfComputation/complexity-classes", "title": "Blum complexity measures"},
   "CSLibExt/Computability/Decidability/CFGRecognizability": {"to": "TheoryOfComputation/undecidable-problems", "title": "Undecidable problems for context-free grammars"},
   "CSLibExt/Computability/Decidability/CFGRegularity": {"to": "TheoryOfComputation/undecidable-problems", "title": "Regularity problem for context-free languages"},
   "CSLibExt/Computability/Decidability/CFGUndecidable": {"to": "TheoryOfComputation/undecidable-problems", "title": "Intersection problem for context-free languages"},
-  "CSLibExt/Computability/Decidability/ChurchTuring": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Unlimited register machines"},
-  "CSLibExt/Computability/Decidability/Closure": {"to": "TheoryOfComputation/computability", "title": "Decidable and recognizable predicates"},
+  "CSLibExt/Computability/Decidability/ChurchTuring": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Unlimited register machines"},
+  "CSLibExt/Computability/Decidability/Closure": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Decidable and recognizable predicates"},
   "CSLibExt/Computability/Decidability/ContextFree": {"to": "TheoryOfComputation/decision-procedures", "title": "Emptiness of context-free grammars"},
   "CSLibExt/Computability/Decidability/ContextFreeRegular": {"to": "TheoryOfComputation/decision-procedures", "title": "Emptiness of context-free and regular intersections"},
-  "CSLibExt/Computability/Decidability/CounterMachines": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Counter machines"},
-  "CSLibExt/Computability/Decidability/Degrees": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Turing degrees and the Turing jump"},
-  "CSLibExt/Computability/Decidability/Enumerators": {"to": "TheoryOfComputation/computability", "title": "Enumerators"},
-  "CSLibExt/Computability/Decidability/Finiteness": {"to": "TheoryOfComputation/computability", "title": "Finiteness problem for programs"},
+  "CSLibExt/Computability/Decidability/CounterMachines": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Counter machines"},
+  "CSLibExt/Computability/Decidability/Degrees": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Turing degrees and the Turing jump"},
+  "CSLibExt/Computability/Decidability/Enumerators": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Enumerators"},
+  "CSLibExt/Computability/Decidability/Finiteness": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Finiteness problem for programs"},
   "CSLibExt/Computability/Decidability/GroupDominoProblem": {"to": "Geometry/geometric-group-theory", "title": "Domino problem on groups"},
   "CSLibExt/Computability/Decidability/GroupOrderProblem": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Conjugacy, order and power problems"},
   "CSLibExt/Computability/Decidability/GroupPowerProblem": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Conjugacy, order and power problems"},
   "CSLibExt/Computability/Decidability/GroupSubsetMembership": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Membership and equation problems"},
   "CSLibExt/Computability/Decidability/HilbertTenthOverRing": {"to": "TheoryOfComputation/undecidable-problems", "title": "Diophantine sets and Hilbert's tenth problem"},
-  "CSLibExt/Computability/Decidability/ImmuneExistence": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Existence of immune sets"},
+  "CSLibExt/Computability/Decidability/ImmuneExistence": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Productive, creative, simple and immune sets"},
   "CSLibExt/Computability/Decidability/InfinitePCP": {"to": "TheoryOfComputation/undecidable-problems", "title": "Post correspondence problem"},
   "CSLibExt/Computability/Decidability/InverseSemigroupPresentation": {"to": "GroupTheory/semigroups-and-monoids", "title": "Decision problems in semigroups"},
   "CSLibExt/Computability/Decidability/MatrixExponentialProblem": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
@@ -4954,9 +5260,9 @@
   "CSLibExt/Computability/Decidability/MatrixScalarReachability": {"to": "GroupTheory/semigroups-and-monoids", "title": "Decision problems for matrix semigroups"},
   "CSLibExt/Computability/Decidability/MatrixSemigroupMembership": {"to": "GroupTheory/semigroups-and-monoids", "title": "Decision problems for matrix semigroups"},
   "CSLibExt/Computability/Decidability/MatrixVectorReachability": {"to": "GroupTheory/semigroups-and-monoids", "title": "Decision problems for matrix semigroups"},
-  "CSLibExt/Computability/Decidability/Minimal": {"to": "TheoryOfComputation/computability", "title": "Minimal programs"},
+  "CSLibExt/Computability/Decidability/Minimal": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Minimal programs"},
   "CSLibExt/Computability/Decidability/MultiHeadAutomaton": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
-  "CSLibExt/Computability/Decidability/Myhill": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Recursive isomorphism and 1-equivalence"},
+  "CSLibExt/Computability/Decidability/Myhill": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Recursive isomorphism and 1-equivalence"},
   "CSLibExt/Computability/Decidability/OneCounterAutomaton": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
   "CSLibExt/Computability/Decidability/OrthantRandomWalk": {"to": "TheoryOfComputation/undecidable-problems", "title": "Matrix and dynamical systems"},
   "CSLibExt/Computability/Decidability/PCP": {"to": "TheoryOfComputation/undecidable-problems", "title": "Post correspondence problem"},
@@ -4968,27 +5274,27 @@
   "CSLibExt/Computability/Decidability/PCPUniversality": {"to": "TheoryOfComputation/undecidable-problems", "title": "Universality problem for context-free grammars"},
   "CSLibExt/Computability/Decidability/PD0L": {"to": "TheoryOfComputation/undecidable-problems", "title": "Words, morphisms and patterns"},
   "CSLibExt/Computability/Decidability/PrimrecList": {"to": "TheoryOfComputation/decision-procedures", "title": "Primitive recursive list operations"},
-  "CSLibExt/Computability/Decidability/RAMMachines": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Random-access machines"},
-  "CSLibExt/Computability/Decidability/REComplete": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Completeness of the halting set"},
-  "CSLibExt/Computability/Decidability/RecursionTheorem": {"to": "TheoryOfComputation/computability", "title": "Kleene's recursion theorem"},
-  "CSLibExt/Computability/Decidability/Reductions": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
+  "CSLibExt/Computability/Decidability/RAMMachines": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Random-access machines"},
+  "CSLibExt/Computability/Decidability/REComplete": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Completeness of the halting set"},
+  "CSLibExt/Computability/Decidability/RecursionTheorem": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Kleene's recursion theorem"},
+  "CSLibExt/Computability/Decidability/Reductions": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Halting problem and Rice's theorem"},
   "CSLibExt/Computability/Decidability/Regular": {"to": "TheoryOfComputation/decision-procedures", "title": "Decision procedures for finite automata"},
   "CSLibExt/Computability/Decidability/RegularExpression": {"to": "TheoryOfComputation/decision-procedures", "title": "Decision procedures for regular expressions"},
   "CSLibExt/Computability/Decidability/RegularExpressionEquiv": {"to": "TheoryOfComputation/decision-procedures", "title": "Decision procedures for regular expressions"},
-  "CSLibExt/Computability/Decidability/RiceApplications": {"to": "TheoryOfComputation/computability", "title": "Emptiness and equivalence problems for programs"},
-  "CSLibExt/Computability/Decidability/RiceShapiro": {"to": "TheoryOfComputation/computability", "title": "Rice–Shapiro theorem"},
+  "CSLibExt/Computability/Decidability/RiceApplications": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Emptiness and equivalence problems for programs"},
+  "CSLibExt/Computability/Decidability/RiceShapiro": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Rice–Shapiro theorem"},
   "CSLibExt/Computability/Decidability/SetAutomaton": {"to": "TheoryOfComputation/undecidable-problems", "title": "Extended finite automata"},
-  "CSLibExt/Computability/Decidability/SimpleExistence": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
-  "CSLibExt/Computability/Decidability/SpecialSets": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Productive, creative, simple and immune sets"},
+  "CSLibExt/Computability/Decidability/SimpleExistence": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Halting problem and Rice's theorem"},
+  "CSLibExt/Computability/Decidability/SpecialSets": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Productive, creative, simple and immune sets"},
   "CSLibExt/Computability/Decidability/StringRewriting": {"to": "TheoryOfComputation/undecidable-problems", "title": "String rewriting systems"},
   "CSLibExt/Computability/Decidability/SubmonoidMembership": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Membership and equation problems"},
-  "CSLibExt/Computability/Decidability/TM0Halting": {"to": "TheoryOfComputation/computability", "title": "Halting problem for single-tape Turing machines"},
-  "CSLibExt/Computability/Decidability/Totality": {"to": "TheoryOfComputation/computability", "title": "Totality problem for programs"},
-  "CSLibExt/Computability/Decidability/TuringReducible": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Turing reducibility"},
-  "CSLibExt/Computability/Decidability/URMBridge": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Unlimited register machines"},
-  "CSLibExt/Computability/Decidability/Undecidable": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
+  "CSLibExt/Computability/Decidability/TM0Halting": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Halting problem for single-tape Turing machines"},
+  "CSLibExt/Computability/Decidability/Totality": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Totality problem for programs"},
+  "CSLibExt/Computability/Decidability/TuringReducible": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Turing reducibility"},
+  "CSLibExt/Computability/Decidability/URMBridge": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Unlimited register machines"},
+  "CSLibExt/Computability/Decidability/Undecidable": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Halting problem and Rice's theorem"},
   "CSLibExt/Computability/Decidability/WangTiles": {"to": "TheoryOfComputation/undecidable-problems", "title": "Wang tiles"},
-  "CSLibExt/Computability/Decidability/WinningStrategies": {"to": "TheoryOfComputation/computability", "title": "Computable winning strategies"},
+  "CSLibExt/Computability/Decidability/WinningStrategies": {"to": "TheoryOfComputation/models-of-computation-and-computability/computable-analysis-and-real-computation", "title": "Computable winning strategies"},
   "CSLibExt/Computability/Distributed/AnonymousRing": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Leader election on anonymous rings"},
   "CSLibExt/Computability/Distributed/AsyncMessagePassing": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "CSLibExt/Computability/Distributed/Byzantine/Agreement": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Byzantine agreement"},
@@ -5155,41 +5461,45 @@
   "CSLibExt/Computability/Languages/Substitution": {"to": "TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata", "title": "Closure properties of regular languages"},
   "CSLibExt/Computability/Languages/TopPlus": {"to": "TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata", "title": "Regular expressions and their languages"},
   "CSLibExt/Computability/Languages/TreeAdjoiningGrammar": {"to": "TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy", "title": "Mildly context-sensitive grammars"},
-  "CSLibExt/Computability/Machines/BlumShubSmale": {"to": "TheoryOfComputation/computability", "title": "Blum-Shub-Smale machine execution"},
-  "CSLibExt/Computability/Machines/CellularAutomaton": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
+  "CSLibExt/Computability/Machines/BlumShubSmale": {"to": "TheoryOfComputation/models-of-computation-and-computability/computable-analysis-and-real-computation", "title": "Blum-Shub-Smale machine execution"},
+  "CSLibExt/Computability/Machines/CellularAutomaton": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Cellular automata"},
+  "CSLibExt/Computability/Machines/DenseChoice": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Counter machines"},
   "CSLibExt/Computability/Machines/MECWordRAM": {"to": "Biology/bioinformatics/haplotype-assembly-and-phasing", "title": "Read-based single-individual haplotyping"},
   "CSLibExt/Computability/Machines/RealExpRAM": {"to": "TheoryOfComputation/algebraic-complexity", "title": "Real arithmetic machines"},
-  "CSLibExt/Computability/Machines/Turing/MultiTape/Basic": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Multi-tape Turing machines"},
-  "CSLibExt/Computability/Machines/Turing/MultiTape/Bridge": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Multi-tape machines decide only recursive predicates"},
-  "CSLibExt/Computability/Machines/Turing/MultiTape/Code": {"to": "TheoryOfComputation/turing-machines/universal-machines", "title": "Codes for multi-tape Turing machines"},
-  "CSLibExt/Computability/Machines/Turing/MultiTape/CodeCompleteness": {"to": "TheoryOfComputation/turing-machines/universal-machines", "title": "Codes for multi-tape Turing machines"},
+  "CSLibExt/Computability/Machines/TagSystem": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Tag systems"},
+  "CSLibExt/Computability/Machines/Turing/MultiTape/Basic": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Multi-tape Turing machines"},
+  "CSLibExt/Computability/Machines/Turing/MultiTape/Bridge": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Multi-tape machines decide only recursive predicates"},
+  "CSLibExt/Computability/Machines/Turing/MultiTape/Code": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Codes for multi-tape Turing machines"},
+  "CSLibExt/Computability/Machines/Turing/MultiTape/CodeCompleteness": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Codes for multi-tape Turing machines"},
   "CSLibExt/Computability/Machines/Turing/MultiTape/RandomTape": {"to": "ComputerScience/cryptography/security-games", "title": "Asymptotic security"},
-  "CSLibExt/Computability/Machines/Turing/MultiTape/Relabel": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Multi-tape Turing machines"},
+  "CSLibExt/Computability/Machines/Turing/MultiTape/Relabel": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Multi-tape Turing machines"},
   "CSLibExt/Computability/Machines/Turing/MultiTape/TimeFromSpace": {"to": "TheoryOfComputation/complexity-classes", "title": "Containments between time and space classes"},
   "CSLibExt/Computability/Machines/Turing/MultiTape/TimeSpace": {"to": "TheoryOfComputation/complexity-classes", "title": "Time and space classes on multi-tape machines"},
-  "CSLibExt/Computability/Machines/Turing/SingleTape/Bridge": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Single-tape machines decide the recursive predicates"},
-  "CSLibExt/Computability/Machines/Turing/SingleTape/Classes": {"to": "TheoryOfComputation/turing-machines/single-tape", "title": "Single-tape Turing machines"},
-  "CSLibExt/Computability/Machines/Turing/SingleTape/Comp": {"to": "TheoryOfComputation/turing-machines/single-tape", "title": "Single-tape Turing machines"},
+  "CSLibExt/Computability/Machines/Turing/SingleTape/Bridge": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Single-tape machines decide the recursive predicates"},
+  "CSLibExt/Computability/Machines/Turing/SingleTape/Canonical": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Canonical one-cell outputs after a marked single-tape simulation"},
+  "CSLibExt/Computability/Machines/Turing/SingleTape/Classes": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Decidable and recognizable predicates on single-tape Turing machines"},
+  "CSLibExt/Computability/Machines/Turing/SingleTape/Comp": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Running two single-tape machines one after the other"},
   "CSLibExt/Computability/Machines/Turing/SingleTape/Fence": {"to": "TheoryOfComputation/undecidable-problems", "title": "Emptiness problem for linear bounded automata"},
-  "CSLibExt/Computability/Machines/Turing/SingleTape/Nondeterministic": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Nondeterministic Turing machines"},
-  "CSLibExt/Computability/Machines/Turing/SingleTape/OfRecursive": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Single-tape machines decide the recursive predicates"},
-  "CSLibExt/Computability/Machines/Turing/SingleTape/OfTM0": {"to": "TheoryOfComputation/turing-machines/single-tape", "title": "Equivalent tape representations"},
+  "CSLibExt/Computability/Machines/Turing/SingleTape/Nondeterministic": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Nondeterministic Turing machines"},
+  "CSLibExt/Computability/Machines/Turing/SingleTape/OfRecursive": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Single-tape machines decide the recursive predicates"},
+  "CSLibExt/Computability/Machines/Turing/SingleTape/OfTM0": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Equivalent tape representations"},
   "CSLibExt/Computability/Machines/Turing/SingleTape/PolyTime": {"to": "TheoryOfComputation/complexity-classes", "title": "Polynomial time on single-tape machines"},
   "CSLibExt/Computability/Machines/Turing/SingleTape/SpaceBounded": {"to": "TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy", "title": "Linear bounded automata"},
   "CSLibExt/Computability/Machines/Turing/SingleTape/TM2Time": {"to": "TheoryOfComputation/complexity-classes", "title": "Quadratic overhead of single-tape simulation"},
-  "CSLibExt/Computability/Machines/Turing/SingleTape/TapeView": {"to": "TheoryOfComputation/turing-machines/single-tape", "title": "Equivalent tape representations"},
-  "CSLibExt/Computability/Machines/Turing/SingleTape/ToRecursive": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Single-tape machines decide the recursive predicates"},
-  "CSLibExt/Computability/Machines/Turing/TimeBoundVerification": {"to": "TheoryOfComputation/computability", "title": "Verifying running time bounds"},
-  "CSLibExt/Computability/Machines/Turing/Universal/Clocked": {"to": "TheoryOfComputation/turing-machines/universal-machines", "title": "Clocked universal Turing machine"},
-  "CSLibExt/Computability/Machines/Turing/Universal/Code": {"to": "TheoryOfComputation/turing-machines/universal-machines", "title": "Codes for single-tape Turing machines"},
+  "CSLibExt/Computability/Machines/Turing/SingleTape/TapeView": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Equivalent tape representations"},
+  "CSLibExt/Computability/Machines/Turing/SingleTape/ToRecursive": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Single-tape machines decide the recursive predicates"},
+  "CSLibExt/Computability/Machines/Turing/TimeBoundVerification": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Verifying running time bounds"},
+  "CSLibExt/Computability/Machines/Turing/Universal/Clocked": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Clocked universal Turing machine"},
+  "CSLibExt/Computability/Machines/Turing/Universal/Code": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Codes for single-tape Turing machines"},
+  "CSLibExt/Computability/Machines/Turing/Universal/CodeTimeCanonical": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Code time classes in canonical single-tape decision time"},
+  "CSLibExt/Computability/Machines/Turing/Universal/CodeTimeSingleTape": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Codes on CSLib's single-tape machines"},
   "CSLibExt/Computability/Machines/Turing/Universal/DiagonalDecider": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Time hierarchy theorem"},
   "CSLibExt/Computability/Machines/Turing/Universal/Diagonalization": {"to": "TheoryOfComputation/hierarchy-theorems-and-barriers", "title": "Time hierarchy theorem"},
-  "CSLibExt/Computability/Machines/Turing/Universal/PolyTime": {"to": "TheoryOfComputation/turing-machines/universal-machines", "title": "Clocked universal Turing machine"},
+  "CSLibExt/Computability/Machines/Turing/Universal/PolyTime": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Clocked universal Turing machine"},
   "CSLibExt/Computability/SatTimeM": {"to": "TheoryOfComputation/np-completeness/cook-levin", "title": "Polynomial-time verifier for SAT"},
   "CSLibExt/Computability/TimeMComplexity": {"to": "TheoryOfComputation/complexity-classes", "title": "Polynomial time in a cost-annotated programming model"},
   "CSLibExt/Computability/TuringMachine/ReversibleTuringMachineGroup": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Conjugacy, order and power problems"},
   "CSLibExt/Computability/UninterpretedPrograms": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
-  "CSLibExt/Computability/Weihrauch/RepresentedSpace": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Weihrauch reducibility"},
   "CSLibExt/ComputerScience/AcyclicDatabaseSchemas": {"to": "ComputerScience/databases", "title": "Join processing"},
   "CSLibExt/ComputerScience/AsyncPrograms": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Shared-memory objects"},
   "CSLibExt/ComputerScience/DifferentialPrivacy": {"to": "ComputerScience/cryptography", "title": "Differential privacy"},
@@ -5446,6 +5756,7 @@
   "CSLibExt/Foundations/Nominal/OrbitFinite": {"to": "ComputerScience/programming-language-semantics", "title": "Nominal sets"},
   "CSLibExt/Foundations/Relation/HWellFounded": {"to": "ComputerScience/program-logics-and-verification", "title": "Safety verification"},
   "CSLibExt/Foundations/Relation/OutputReachability": {"to": "TheoryOfComputation/complexity-classes", "title": "Time- and resource-bounded runs of abstract machines"},
+  "CSLibExt/Foundations/Relation/RunSteps": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Deterministic state transition systems"},
   "CSLibExt/Foundations/RelationAlgebra/Tests": {"to": "ComputerScience/program-logics-and-verification", "title": "Kleene algebra with tests"},
   "CSLibExt/Foundations/Semantics/CacheCoherence": {"to": "ComputerScience/computer-systems", "title": "Memory models and coherence"},
   "CSLibExt/Foundations/Semantics/IOAutomaton": {"to": "ComputerScience/process-calculi", "title": "Input/output automata"},
@@ -9798,33 +10109,33 @@
   "Mathlib/Combinatorics/Tiling/Tile": {"to": "Combinatorics/tilings-board-placements", "title": "Tiles and prototiles"},
   "Mathlib/Combinatorics/Young/SemistandardTableau": {"to": "Combinatorics/symmetric-functions-q-analogues", "title": "Semistandard Young tableaux"},
   "Mathlib/Combinatorics/Young/YoungDiagram": {"to": "Combinatorics/integer-partitions/young-diagrams-statistics", "title": "Young diagrams and partitions"},
-  "Mathlib/Computability/Ackermann": {"to": "TheoryOfComputation/computability", "title": "The Ackermann function"},
+  "Mathlib/Computability/Ackermann": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "The Ackermann function"},
   "Mathlib/Computability/AkraBazzi": {"to": "Analysis/asymptotic-analysis", "title": "Akra–Bazzi theorem"},
   "Mathlib/Computability/ContextFreeGrammar": {"to": "TheoryOfComputation/automata-and-formal-languages/context-free-grammars-and-parsing", "title": "Context-free grammars"},
   "Mathlib/Computability/DFA": {"to": "TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata", "title": "Deterministic finite automata"},
-  "Mathlib/Computability/Encoding": {"to": "TheoryOfComputation/computability", "title": "Finite-alphabet encodings"},
+  "Mathlib/Computability/Encoding": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Finite-alphabet encodings"},
   "Mathlib/Computability/EpsilonNFA": {"to": "TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata", "title": "Nondeterministic finite automata"},
-  "Mathlib/Computability/Halting": {"to": "TheoryOfComputation/computability", "title": "Halting problem and Rice's theorem"},
+  "Mathlib/Computability/Halting": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Halting problem and Rice's theorem"},
   "Mathlib/Computability/Language": {"to": "TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata", "title": "Algebra of formal languages"},
   "Mathlib/Computability/MyhillNerode": {"to": "TheoryOfComputation/automata-and-formal-languages/automaton-minimization-and-algebraic-theory", "title": "Myhill–Nerode theorem"},
   "Mathlib/Computability/NFA": {"to": "TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata", "title": "Nondeterministic finite automata"},
-  "Mathlib/Computability/Partrec": {"to": "TheoryOfComputation/computability", "title": "Partial recursive functions"},
-  "Mathlib/Computability/PartrecBasis": {"to": "TheoryOfComputation/computability", "title": "Partial recursive functions"},
-  "Mathlib/Computability/PartrecCode": {"to": "TheoryOfComputation/computability", "title": "Kleene's recursion theorem"},
-  "Mathlib/Computability/Primrec/Basic": {"to": "TheoryOfComputation/computability", "title": "Primitive recursive functions"},
+  "Mathlib/Computability/Partrec": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Partial recursive functions"},
+  "Mathlib/Computability/PartrecBasis": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Partial recursive functions"},
+  "Mathlib/Computability/PartrecCode": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Kleene's recursion theorem"},
+  "Mathlib/Computability/Primrec/Basic": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Primitive recursive functions"},
   "Mathlib/Computability/Primrec/List": {"to": "TheoryOfComputation/decision-procedures", "title": "Primitive recursive list operations"},
-  "Mathlib/Computability/RE": {"to": "TheoryOfComputation/computability", "title": "Decidable and recognizable predicates"},
-  "Mathlib/Computability/RecursiveIn": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Turing reducibility"},
-  "Mathlib/Computability/Reduce": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Many-one and one-one reducibility"},
+  "Mathlib/Computability/RE": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Decidable and recognizable predicates"},
+  "Mathlib/Computability/RecursiveIn": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Turing reducibility"},
+  "Mathlib/Computability/Reduce": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Many-one and one-one reducibility"},
   "Mathlib/Computability/RegularExpressions": {"to": "TheoryOfComputation/automata-and-formal-languages/regular-languages-and-finite-automata", "title": "Regular expressions and their languages"},
-  "Mathlib/Computability/StateTransition": {"to": "TheoryOfComputation/turing-machines", "title": "Deterministic state transition systems"},
-  "Mathlib/Computability/TuringDegree": {"to": "TheoryOfComputation/degrees-and-hierarchies", "title": "Turing degrees and the Turing jump"},
-  "Mathlib/Computability/TuringMachine/Computable": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Time-bounded computation by multi-stack machines"},
-  "Mathlib/Computability/TuringMachine/Config": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of Turing machines and recursive functions"},
-  "Mathlib/Computability/TuringMachine/PostTuringMachine": {"to": "TheoryOfComputation/turing-machines/single-tape", "title": "Single-tape Turing machines"},
-  "Mathlib/Computability/TuringMachine/StackTuringMachine": {"to": "TheoryOfComputation/turing-machines/single-tape", "title": "Simulating multi-stack machines on a single tape"},
-  "Mathlib/Computability/TuringMachine/Tape": {"to": "TheoryOfComputation/turing-machines/single-tape", "title": "Turing machine tapes"},
-  "Mathlib/Computability/TuringMachine/ToPartrec": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of Turing machines and recursive functions"},
+  "Mathlib/Computability/StateTransition": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Deterministic state transition systems"},
+  "Mathlib/Computability/TuringDegree": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Turing degrees and the Turing jump"},
+  "Mathlib/Computability/TuringMachine/Computable": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Time-bounded computation by multi-stack machines"},
+  "Mathlib/Computability/TuringMachine/Config": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Equivalence of Turing machines and recursive functions"},
+  "Mathlib/Computability/TuringMachine/PostTuringMachine": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Single-tape Turing machines"},
+  "Mathlib/Computability/TuringMachine/StackTuringMachine": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Simulating multi-stack machines on a single tape"},
+  "Mathlib/Computability/TuringMachine/Tape": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Turing machine tapes"},
+  "Mathlib/Computability/TuringMachine/ToPartrec": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Equivalence of Turing machines and recursive functions"},
   "Mathlib/Condensed/AB": {"to": "CategoryTheory/condensed-mathematics", "title": "Grothendieck exactness axioms for condensed modules"},
   "Mathlib/Condensed/Basic": {"to": "CategoryTheory/condensed-mathematics", "title": "Condensed objects and presentations on equivalent sites"},
   "Mathlib/Condensed/Discrete/Basic": {"to": "CategoryTheory/condensed-mathematics", "title": "Discrete condensed sets"},
@@ -18905,23 +19216,24 @@
   "MathlibExt/Computability/ComputableSubfield": {"to": "Algebra/polynomials", "title": "Difference equations in sequences"},
   "MathlibExt/Computability/EndOfMeteredLine": {"to": "TheoryOfComputation/complexity-classes", "title": "TFNP hierarchies and range avoidance"},
   "MathlibExt/Computability/EndOfTheLine": {"to": "TheoryOfComputation/completeness-other-classes", "title": "PPAD and the END-OF-THE-LINE problem"},
-  "MathlibExt/Computability/PartrecCode": {"to": "TheoryOfComputation/computability", "title": "S-m-n theorem"},
-  "MathlibExt/Computability/RE": {"to": "TheoryOfComputation/computability", "title": "Decidable and recognizable predicates"},
-  "MathlibExt/Computability/RiceTheorem": {"to": "TheoryOfComputation/computability", "title": "Rice's theorem for acceptable numberings"},
+  "MathlibExt/Computability/PartrecCode": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Decidable and recognizable predicates"},
+  "MathlibExt/Computability/RE": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Decidable and recognizable predicates"},
+  "MathlibExt/Computability/RiceTheorem": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Rice's theorem for acceptable numberings"},
   "MathlibExt/Computability/SemialgebraicInstance": {"to": "TheoryOfComputation/completeness-other-classes", "title": "Semialgebraic motion planning"},
-  "MathlibExt/Computability/TuringMachine/BitOps": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Programming multi-stack machines"},
-  "MathlibExt/Computability/TuringMachine/Cleanup": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Programming multi-stack machines"},
-  "MathlibExt/Computability/TuringMachine/Composition": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Composition of multi-stack machines"},
-  "MathlibExt/Computability/TuringMachine/ExactStackEmbedding": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Programming multi-stack machines"},
-  "MathlibExt/Computability/TuringMachine/Program": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Programming multi-stack machines"},
-  "MathlibExt/Computability/TuringMachine/Recursive/Equiv": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of Turing machines and recursive functions"},
-  "MathlibExt/Computability/TuringMachine/Recursive/Halts": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of Turing machines and recursive functions"},
-  "MathlibExt/Computability/TuringMachine/Recursive/OfTM2": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of Turing machines and recursive functions"},
-  "MathlibExt/Computability/TuringMachine/Recursive/ToTM2": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of Turing machines and recursive functions"},
-  "MathlibExt/Computability/TuringMachine/StackEmbedding": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Programming multi-stack machines"},
-  "MathlibExt/Computability/TuringMachine/Translation/TM0Restrict": {"to": "TheoryOfComputation/turing-machines/single-tape", "title": "Single-tape Turing machines"},
-  "MathlibExt/Computability/TuringMachine/Translation/TM2ToTM0": {"to": "TheoryOfComputation/turing-machines/single-tape", "title": "Simulating multi-stack machines on a single tape"},
-  "MathlibExt/Computability/TuringRecursive": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Equivalence of Turing machines and recursive functions"},
+  "MathlibExt/Computability/TuringMachine/BitOps": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Programming multi-stack machines"},
+  "MathlibExt/Computability/TuringMachine/Cleanup": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Programming multi-stack machines"},
+  "MathlibExt/Computability/TuringMachine/Composition": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Composition of multi-stack machines"},
+  "MathlibExt/Computability/TuringMachine/ExactStackEmbedding": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Programming multi-stack machines"},
+  "MathlibExt/Computability/TuringMachine/Iteration": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Composition of multi-stack machines"},
+  "MathlibExt/Computability/TuringMachine/Program": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Programming multi-stack machines"},
+  "MathlibExt/Computability/TuringMachine/Recursive/Equiv": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Equivalence of Turing machines and recursive functions"},
+  "MathlibExt/Computability/TuringMachine/Recursive/Halts": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Equivalence of Turing machines and recursive functions"},
+  "MathlibExt/Computability/TuringMachine/Recursive/OfTM2": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Equivalence of Turing machines and recursive functions"},
+  "MathlibExt/Computability/TuringMachine/Recursive/ToTM2": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Equivalence of Turing machines and recursive functions"},
+  "MathlibExt/Computability/TuringMachine/StackEmbedding": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Programming multi-stack machines"},
+  "MathlibExt/Computability/TuringMachine/Translation/TM0Restrict": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Restricting a single-tape machine to a supporting set of states"},
+  "MathlibExt/Computability/TuringMachine/Translation/TM2ToTM0": {"to": "TheoryOfComputation/models-of-computation-and-computability/turing-machines", "title": "Simulating multi-stack machines on a single tape"},
+  "MathlibExt/Computability/TuringRecursive": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Equivalence of Turing machines and recursive functions"},
   "MathlibExt/Computability/YaoMinimax": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Yao's minimax principle"},
   "MathlibExt/ComputerScience/AnscombeQuartet": {"to": "ComputerScience/computer-systems", "title": "Human computer interaction"},
   "MathlibExt/ComputerScience/IndexPairs": {"to": "ComputerScience/data-structures/hashing", "title": "Open Addressing Without Reordering"},
@@ -19071,8 +19383,8 @@
   "MathlibExt/Dynamics/ScottishBook116b": {"to": "Probability/random-walks", "title": "Random products in compact groups"},
   "MathlibExt/Dynamics/StableUnstableManifolds": {"to": "Dynamics/smooth-dynamics", "title": "Stable manifold theorem"},
   "MathlibExt/Dynamics/SymbolicDynamics/AperiodicConjugacy": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Conjugacy of aperiodic parts of shifts"},
-  "MathlibExt/Dynamics/SymbolicDynamics/CellularAutomatonOnSubshifts": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
-  "MathlibExt/Dynamics/SymbolicDynamics/FolnerPatternEntropy": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
+  "MathlibExt/Dynamics/SymbolicDynamics/CellularAutomatonOnSubshifts": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Cellular automata"},
+  "MathlibExt/Dynamics/SymbolicDynamics/FolnerPatternEntropy": {"to": "TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models", "title": "Cellular automata"},
   "MathlibExt/Dynamics/SymbolicDynamics/FullShift": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Full shift and cellular automata"},
   "MathlibExt/Dynamics/SymbolicDynamics/SFTPresentation": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Decision problems for subshifts of finite type"},
   "MathlibExt/Dynamics/TopologicalEntropy/Compact": {"to": "Dynamics/topological-symbolic-dynamics", "title": "Topological entropy"},
@@ -30171,10 +30483,7 @@
   "CSLibExt/Computability/Games/RewriteGame": {"to": "GameTheory/combinatorial-games", "title": "Undecidable outcome problems"},
   "CSLibExt/Computability/Games/VASSMarkov": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Infinite-state games"},
   "CSLibExt/Computability/Games/ZielonkaSolver": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity game algorithms"},
-  "CSLibExt/Computability/GeneralizedCollatz": {"to": "TheoryOfComputation/computability", "title": "Generalized Collatz problem"},
-  "CSLibExt/Computability/Machines/Turing/SingleTape/Canonical": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Canonical one-cell outputs after a marked single-tape simulation"},
-  "CSLibExt/Computability/Machines/Turing/Universal/CodeTimeCanonical": {"to": "TheoryOfComputation/turing-machines/universal-machines", "title": "Code time classes in canonical single-tape decision time"},
-  "CSLibExt/Computability/Machines/Turing/Universal/CodeTimeSingleTape": {"to": "TheoryOfComputation/turing-machines/universal-machines", "title": "Codes on CSLib's single-tape machines"},
+  "CSLibExt/Computability/GeneralizedCollatz": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Generalized Collatz problem"},
   "CSLibExt/MachineLearning/GraphicalModels/CrossWorldCounterfactual": {"to": "ComputerScience/machine-learning/probabilistic-graphical-models", "title": "Structural causal models and counterfactuals"},
   "CSLibExt/Computability/Complexity/QMA/BlockEigenbasis": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Bounded-error quantum polynomial time (BQP)"},
   "CSLibExt/Computability/Complexity/QMA/BoundedDegreeLocalHamiltonian": {"to": "TheoryOfComputation/randomized-and-quantum-complexity", "title": "Local Hamiltonian problem"},
@@ -30813,7 +31122,6 @@
   "WantedExt/StatisticalMechanics/FreeIsingCylinderLawWanted": {"to": "StatisticalMechanics/gibbs-states-and-phase-transitions", "title": "The free Ising cylinder law on a regular tree"},
   "WantedExt/StatisticalMechanics/KahaneGaussianInterpolationWanted": {"to": "StatisticalMechanics/spin-glasses", "title": "Gaussian comparison inequalities and the Convex Gaussian Min-Max Theorem", "folder": "gaussian-comparison-and-cgmt"},
   "WantedExt/Statistics/OptimalCircleEmbeddingWanted": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Allelic imbalance overdispersion"},
-  "WantedExt/TheoryOfComputation/BusyBeaverWanted": {"to": "TheoryOfComputation/computability", "title": "Busy beaver"},
   "WantedExt/TheoryOfComputation/CSGToLBA": {"to": "TheoryOfComputation/automata-and-formal-languages/context-sensitive-and-chomsky-hierarchy", "title": "Linear bounded automata"},
   "WantedExt/TheoryOfComputation/CoCStrongNormalizationWanted": {"to": "ComputerScience/type-systems-and-lambda-calculi", "title": "Calculus of constructions"},
   "WantedExt/TheoryOfComputation/CombinatorialSubstitutionWanted": {"to": "TheoryOfComputation/undecidable-problems", "title": "Wang tiles"},
@@ -32043,8 +32351,6 @@
   "CSLibExt/Complexity/Parameterized/PermutationConsensusBlockMedian/Internal/Verifier": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Median and closest permutation problems"},
   "CSLibExt/Complexity/Parameterized/PermutationConsensusBlockMedian/Internal/VerifierSpec": {"to": "Biology/bioinformatics/genome-rearrangements", "title": "Median and closest permutation problems"},
   "CSLibExt/Computability/Automata/Alternating/FiniteWord": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Alternating automata"},
-  "CSLibExt/Computability/Automata/Register/HierarchicalEqualityAtoms": {"to": "TheoryOfComputation/computability", "title": "Computation with atoms"},
-  "CSLibExt/Computability/Automata/Register/HierarchicalEqualityDeterminization": {"to": "TheoryOfComputation/computability", "title": "Computation with atoms"},
   "CSLibExt/Computability/Automata/Register/HomogeneousSynthesis": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Register automata on data words"},
   "CSLibExt/Computability/Automata/Register/InclusionReduction": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Register automata on data words"},
   "CSLibExt/Computability/Automata/Register/InclusionReductionBasic": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Register automata on data words"},
@@ -32053,9 +32359,9 @@
   "CSLibExt/Computability/Automata/Register/MyhillNerode": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Register automata on data words"},
   "CSLibExt/Computability/Automata/Register/NestedEqualityAtoms": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Register automata on data words"},
   "CSLibExt/Computability/Automata/Register/NestedEqualityComplexity": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Register automata on data words"},
-  "CSLibExt/Computability/Automata/Register/NestedEqualityDecision": {"to": "TheoryOfComputation/computability", "title": "Computation with atoms"},
-  "CSLibExt/Computability/Automata/Register/NestedEqualityDeterminization": {"to": "TheoryOfComputation/computability", "title": "Computation with atoms"},
-  "CSLibExt/Computability/Automata/Register/NestedEqualitySplits": {"to": "TheoryOfComputation/computability", "title": "Computation with atoms"},
+  "CSLibExt/Computability/Automata/Register/NestedEqualityDecision": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Computation with atoms"},
+  "CSLibExt/Computability/Automata/Register/NestedEqualityDeterminization": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Computation with atoms"},
+  "CSLibExt/Computability/Automata/Register/NestedEqualitySplits": {"to": "TheoryOfComputation/models-of-computation-and-computability/computability-theory", "title": "Computation with atoms"},
   "CSLibExt/Computability/Automata/Register/NestedEqualitySynthesis": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Register automata on data words"},
   "CSLibExt/Computability/Automata/Register/NominalAlphabet": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Register automata on data words"},
   "CSLibExt/Computability/Automata/Register/OneRegisterWQO": {"to": "TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata", "title": "Register automata on data words"},
@@ -32080,8 +32386,6 @@
   "CSLibExt/Computability/Distributed/LossyChannelSystems": {"to": "ComputerScience/concurrent-systems-and-protocols", "title": "Distributed execution models"},
   "CSLibExt/Computability/Games/QuasipolynomialUniversalTree": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity game algorithms"},
   "CSLibExt/Computability/Games/TreeProgressMeasure": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Parity game algorithms"},
-  "CSLibExt/Computability/Machines/DenseChoice": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Counter machines"},
-  "CSLibExt/Computability/Machines/TagSystem": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Tag systems"},
   "CSLibExt/ComputerScience/AggregateSignatureBinding": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lamport signature"},
   "CSLibExt/ComputerScience/AjtaiRelaxedBinding": {"to": "ComputerScience/cryptography/signatures-and-protocols", "title": "Lattice-Based Folding Schemes"},
   "CSLibExt/ComputerScience/AutomataTraceInclusion": {"to": "ComputerScience/program-logics-and-verification", "title": "Completeness of simulation methods"},
@@ -32136,7 +32440,6 @@
   "CSLibExt/Foundations/Nominal/SplitExamplesFiniteSets": {"to": "ComputerScience/programming-language-semantics", "title": "Nominal sets"},
   "CSLibExt/Foundations/Nominal/SplitExamplesRationals": {"to": "ComputerScience/programming-language-semantics", "title": "Nominal sets"},
   "CSLibExt/Foundations/Nominal/Splits": {"to": "ComputerScience/programming-language-semantics", "title": "Nominal sets"},
-  "CSLibExt/Foundations/Relation/RunSteps": {"to": "TheoryOfComputation/turing-machines", "title": "Deterministic state transition systems"},
   "CSLibExt/GroupTheory/RationalSubsetMembershipProblem": {"to": "GroupTheory/presentations-and-decision-problems", "title": "Membership and equation problems"},
   "CSLibExt/InformationTheory/MacWilliamsIdentity": {"to": "InformationTheory/error-correcting-codes", "title": "MacWilliams identity"},
   "CSLibExt/InformationTheory/TwoComplementFIR": {"to": "InformationTheory/signal-processing", "title": "Fixed-point FIR filters"},
@@ -32277,6 +32580,7 @@
   "CSLibExt/QuantumInformation/SymplecticGramSchmidt": {"to": "QuantumInformation/quantum-error-correction", "title": "Stabilizer formalism"},
   "CSLibExt/QuantumInformation/ToricCodeChecks": {"to": "QuantumInformation/quantum-error-correction", "title": "Topological codes"},
   "CSLibExt/TheoryOfComputation/GridRegularity": {"to": "TheoryOfComputation/fine-grained-complexity", "title": "Weaker Fine-Grained Hypotheses and Combinatorial Matrix Multiplication", "folder": "real-hypotheses-and-combinatorial-matrix-multiplication"},
+  "CSLibExt/TheoryOfComputation/HierarchyStrictness": {"to": "TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies", "title": "Arithmetical hierarchy"},
   "CSLibExt/TheoryOfComputation/HilbertTenthOverRingHilbertTenthDecidableAlgebraicCongr": {"to": "TheoryOfComputation/undecidable-problems", "title": "Diophantine sets and Hilbert's tenth problem"},
   "CSLibExt/TheoryOfComputation/HilbertTenthOverRingHilbertTenthDecidableCongr": {"to": "TheoryOfComputation/undecidable-problems", "title": "Diophantine sets and Hilbert's tenth problem"},
   "CSLibExt/TheoryOfComputation/PartialObservationStochasticGames": {"to": "TheoryOfComputation/omega-automata-and-games", "title": "Imperfect-information and multiplayer games"},
@@ -32884,7 +33188,6 @@
   "MathlibExt/Combinatorics/WythoffTerminalPositionsWythoffTerminalThreeMorphic": {"to": "GameTheory/combinatorial-games", "title": "Wythoff's game"},
   "MathlibExt/Combinatorics/WythoffTerminalPositionsWythoffTerminalTwoMorphic": {"to": "GameTheory/combinatorial-games", "title": "Wythoff's game"},
   "MathlibExt/Complexity/HomomorphismTest": {"to": "ComputerScience/randomized-algorithms", "title": "Property testing of graphs and functions"},
-  "MathlibExt/Computability/TuringMachine/Iteration": {"to": "TheoryOfComputation/turing-machines/multi-tape-and-multi-stack", "title": "Composition of multi-stack machines"},
   "MathlibExt/ComputerScience/CatoniLogLaplace": {"to": "ComputerScience/machine-learning/generalization-bounds-and-concentration", "title": "PAC-Bayes bounds"},
   "MathlibExt/ComputerScience/DiscreteGaussian": {"to": "ComputerScience/cryptography/public-key", "title": "Lattice- and Code-Based Cryptography"},
   "MathlibExt/ComputerScience/EllipticCurveDiscreteLog": {"to": "ComputerScience/cryptography/public-key", "title": "Elliptic-curve cryptography"},
@@ -33531,7 +33834,6 @@
   "WantedExt/SetTheory/MeasurableNormalMeasureWanted": {"to": "SetTheory/large-cardinals", "title": "Measures and ultrapowers"},
   "WantedExt/StatisticalMechanics/DisorderedElasticManifoldHamiltonianWanted": {"to": "StatisticalMechanics/disordered-elastic-systems-and-rfim", "title": "Disordered elastic interfaces and the Imry–Ma argument", "folder": "elastic-interfaces-and-imry-ma"},
   "WantedExt/TheoryOfComputation/FiniteMultitapeComputationsWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Time and space classes on multi-tape machines"},
-  "WantedExt/TheoryOfComputation/FolnerPatternEntropyWanted": {"to": "TheoryOfComputation/equivalence-of-models", "title": "Cellular automata"},
   "WantedExt/TheoryOfComputation/IndependentSetGapReductionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Gap reduction to independent sets in three-colourable graphs"},
   "WantedExt/TheoryOfComputation/WordSystemToSingleEquationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
   "Domains/Biology/ComputationalBiology/CompactedDeBruijnUnitigs": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "De Bruijn graph genome assembly"},

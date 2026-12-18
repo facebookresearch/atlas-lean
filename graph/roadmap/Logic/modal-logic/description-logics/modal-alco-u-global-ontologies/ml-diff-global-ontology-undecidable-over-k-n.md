@@ -2,7 +2,7 @@
 
 For every $n \geq 1$, satisfiability of [$\mathcal{ML}^n_{\mathrm{Diff}}$-concepts](ml-diff-concepts.md) under global ontology over the class of all frames $(W, R_1, \ldots, R_n)$, with constant domains, is undecidable: no multi-stack machine decides, given an $\mathcal{ML}^n_{\mathrm{Diff}}$-concept $C$ and an $\mathcal{ML}^n_{\mathrm{Diff}}$-ontology $\mathcal O$, whether $C$ is satisfied under $\mathcal O$ in some interpretation with constant domains based on a frame $(W, R_1, \ldots, R_n)$.
 
-The page assumes that the concept names are indexed by the natural numbers, that a pair $(C, \mathcal O)$ is written as a bitstring in which each concept name is given by the binary numeral of its index, and that these bitstrings are coded by natural numbers in the standard way; undecidable means that the set of codes of the pairs with answer yes is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md).
+The page assumes that the concept names are indexed by the natural numbers, that a pair $(C, \mathcal O)$ is written as a bitstring in which each concept name is given by the binary numeral of its index, and that these bitstrings are coded by natural numbers in the standard way; undecidable means that the set of codes of the pairs with answer yes is not [decidable by a multi-stack machine](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md).
 
 ## Remarks
 
@@ -11,12 +11,12 @@ The source states, in one sentence, that the undecidability of concept satisfiab
 ## Depends on
 
 - [Concepts of the one-variable modal logic with the elsewhere quantifier](ml-diff-concepts.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Two-counter machines are universal](../../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/counter-machines/two-counter-machines-are-universal.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

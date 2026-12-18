@@ -20,14 +20,14 @@ The source's Corollary 4.10 says that $\vdash_{K\Pi}$ is not axiomatizable, and 
 - [Many-valued modal formula](../modal-many-valued-logics/modal-formula.md)
 - [Safe many-valued Kripke model](../modal-many-valued-logics/safe-kripke-model.md)
 - [Global consequence in many-valued Kripke models](../modal-many-valued-logics/global-consequence.md)
-- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
 - [Post correspondence reduces to global modal nonconsequence](../modal-many-valued-logics/pcp-global-nonentailment.md)
 - [The standard MV-algebra and the standard product algebra are weakly saturated and not contractive](standard-algebras-weakly-saturated.md)
 - [The complement of PCP is not recognizable](../../../../TheoryOfComputation/undecidable-problems/undecidable-problems-for-context-free-grammars/exists-not-tm2-recognizable-not-pcp.md)
-- [Recognizability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
+- [Recognizability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
 
 ## Sources
 

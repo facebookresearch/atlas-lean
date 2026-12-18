@@ -7,14 +7,14 @@ Fix either $\mathrm{CTL}_{\mathcal{ALC}}^{\mathsf{EF},\mathsf{AG}}$ or its stric
 - [Concepts of branching-time ALC and EL](ctl-dl-concept.md)
 - [Temporal interpretations for branching-time ALC](ctl-dl-interpretation.md)
 - [TBox semantics and root satisfiability](ctl-dl-tbox.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [Undecidability with unbounded cluster-depth in product frames](../../undecidable-modal-logics/products-of-modal-logics/unbounded-cluster-depth-product-frames.md)
 - [EF means reachability](../../../temporal-logic/computation-tree-logic/exists-finally-iff-reachable.md)
 - [AG means universal reachability](../../../temporal-logic/computation-tree-logic/forall-globally-iff-reachable.md)
-- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion
 

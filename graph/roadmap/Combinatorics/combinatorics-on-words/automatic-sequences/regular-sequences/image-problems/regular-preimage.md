@@ -12,7 +12,7 @@ is regular, that is, recognized by a deterministic finite automaton. The standar
 
 - [$k$-regular integer sequences](../is-kregular-sequence.md)
 - [Linear representations of regular sequences](../has-klinear-representation-2.md)
-- [Decidability by a Turing machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by a Turing machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Recognizability in base $k$](../../../../../NumberTheory/digits-numeration/numeration-automatic/cobham-s-theorems-on-recognizable-sets/is-base-recognizable.md)
 
 ## Proof depends on

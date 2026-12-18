@@ -18,7 +18,7 @@ For [3-sparse codes](three-sparse-good-cover-decidability.md), Proposition 4.4 g
 - [Sparse neural codes](sparse-neural-codes.md)
 - [Convex and good-cover neural codes](convex-and-good-cover-codes.md)
 - [Locally good neural codes](locally-good-codes.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

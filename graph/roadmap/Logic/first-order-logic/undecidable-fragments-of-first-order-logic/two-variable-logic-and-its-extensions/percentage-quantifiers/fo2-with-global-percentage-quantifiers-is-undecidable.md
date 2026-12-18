@@ -2,7 +2,7 @@
 
 Finite satisfiability of two-variable first-order logic with global percentage quantifiers is undecidable, already for the formulas whose only percentage quantifier is $\exists^{=50\%}$, which says that exactly half of the elements satisfy a formula.
 
-**Theorem (Bednarczyk, Orłowska, Pacanowska and Tan).** The finite satisfiability problem for [two-variable logic with global percentage quantifiers](two-variable-logic-with-global-percentage-quantifiers.md) $\mathrm{FO}^2_{\mathrm{gl}\%}$ is undecidable, and it stays undecidable when $\exists^{=50\%}$ is the only percentage quantifier permitted: the predicate "$\varphi$ is finitely satisfiable" on the formulas $\varphi$ of $\mathrm{FO}^2_{\mathrm{gl}\%}$ in which every percentage quantifier is $\exists^{=50\%}$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), and neither is that predicate on all formulas of $\mathrm{FO}^2_{\mathrm{gl}\%}$.
+**Theorem (Bednarczyk, Orłowska, Pacanowska and Tan).** The finite satisfiability problem for [two-variable logic with global percentage quantifiers](two-variable-logic-with-global-percentage-quantifiers.md) $\mathrm{FO}^2_{\mathrm{gl}\%}$ is undecidable, and it stays undecidable when $\exists^{=50\%}$ is the only percentage quantifier permitted: the predicate "$\varphi$ is finitely satisfiable" on the formulas $\varphi$ of $\mathrm{FO}^2_{\mathrm{gl}\%}$ in which every percentage quantifier is $\exists^{=50\%}$ is not [decidable by a multi-stack machine](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), and neither is that predicate on all formulas of $\mathrm{FO}^2_{\mathrm{gl}\%}$.
 
 The page assumes that the signature has unary predicate symbols $P_0, P_1, \dots$ and binary predicate symbols $Q_0, Q_1, \dots$, with equality, that a rational number $q$ is given by a pair of integers, and that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula.
 
@@ -15,14 +15,14 @@ The source's claims beyond the statement above. The results strengthen the earli
 ## Depends on
 
 - [Two-variable logic with global percentage quantifiers](two-variable-logic-with-global-percentage-quantifiers.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
 - [The simpler Hilbert's tenth problem SHTP is undecidable](simpler-hilbert-s-tenth-problem-is-undecidable.md)
 - [An input of SHTP has a solution exactly when its reduction sentence has a finite model](reduction-from-shtp/solvable-iff-reduction-sentence-finitely-satisfiable.md)
-- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
-- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Mapping reductions are computed by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
+- [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 

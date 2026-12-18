@@ -1,6 +1,6 @@
 # K ×δ S5 is undecidable
 
-The [δ-product](../delta-products-of-modal-logics.md) $\mathbf K \times^\delta \mathbf{S5}$ is undecidable: no multi-stack machine [decides](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md), given the code of a formula $\varphi$, whether $\varphi \in \mathbf K \times^\delta \mathbf{S5}$.
+The [δ-product](../delta-products-of-modal-logics.md) $\mathbf K \times^\delta \mathbf{S5}$ is undecidable: no multi-stack machine [decides](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md), given the code of a formula $\varphi$, whether $\varphi \in \mathbf K \times^\delta \mathbf{S5}$.
 
 Here $\mathbf K$ is the [modal logic K](../../../normal-modal-logics/k.md), which by [its soundness and completeness](../../../soundness-and-completeness-of-normal-modal-logic/derivable-k-iff.md) is the set of unimodal formulas valid in every frame, and $\mathbf{S5}$ is the normal modal logic with the [extra axioms of S5](../../../normal-modal-logics/s5.md), in the language with $\Diamond_v$. The page assumes that the propositional variables are $P_0, P_1, \dots$, and that formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula.
 
@@ -14,7 +14,7 @@ The source's claims beyond the statement above. The source contrasts the result 
 - [Extra axioms of the modal logic K](../../../normal-modal-logics/k.md)
 - [Soundness and completeness of K](../../../soundness-and-completeness-of-normal-modal-logic/derivable-k-iff.md)
 - [Extra axioms of S5](../../../normal-modal-logics/s5.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

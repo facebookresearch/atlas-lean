@@ -11,7 +11,7 @@ Given an instance $f$ of the zero-term problem, form the nondecreasing sequence 
 - [Integer powers and squares in a sequence](power-factor.md)
 - [$k$-regular sequence](../is-kregular-sequence.md)
 - [Linear representations of regular sequences](../has-klinear-representation-2.md)
-- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

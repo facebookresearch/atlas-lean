@@ -1,6 +1,6 @@
 # Satisfiability over products of ω with difference frames is in Σ¹₁
 
-Whether a bimodal formula is $\{\langle\omega, <\rangle\} \times \mathcal C_{\mathrm{diff}}$-satisfiable, that is, true at some point of some model whose frame is the [product](../products-of-linear-orders-and-difference-frames.md) of the natural numbers $\langle\omega, <\rangle$ with a difference frame $\langle W, \neq\rangle$, is a decision problem in the [analytical class $\Sigma^1_1$](../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md).
+Whether a bimodal formula is $\{\langle\omega, <\rangle\} \times \mathcal C_{\mathrm{diff}}$-satisfiable, that is, true at some point of some model whose frame is the [product](../products-of-linear-orders-and-difference-frames.md) of the natural numbers $\langle\omega, <\rangle$ with a difference frame $\langle W, \neq\rangle$, is a decision problem in the [analytical class $\Sigma^1_1$](../../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/analytical-hierarchy/analytical-class-sigma-1-1.md).
 
 The page assumes that the propositional variables are $P_0, P_1, \dots$, and that bimodal formulas are coded by natural numbers through a coding computable in both directions: the code of a formula is computable from the formula, and from a number one can compute whether it codes a formula and, if it does, the formula. The decision problem is the predicate on $\mathbb N$ that holds at $m$ exactly when $m$ codes a formula that is $\{\langle\omega, <\rangle\} \times \mathcal C_{\mathrm{diff}}$-satisfiable.
 
@@ -11,7 +11,7 @@ The source's claims beyond the statement above. Hampson and Kurucz give the uppe
 ## Depends on
 
 - [Products of linear orders and difference frames](../products-of-linear-orders-and-difference-frames.md)
-- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-class-sigma-1-1.md)
+- [The analytical class Σ¹₁ and Σ¹₁-hardness under many-one reductions](../../../../../TheoryOfComputation/models-of-computation-and-computability/degrees-and-hierarchies/analytical-hierarchy/analytical-class-sigma-1-1.md)
 
 ## Proof depends on
 

@@ -7,7 +7,7 @@ For the modal language of a fixed finite signature, write $\Sigma\models_{\mathc
 - [Normal polymodal logic](normal-polymodal-logic.md)
 - [Modal validity in a Boolean algebra with operators](bao-validity.md)
 - [Completely additive Boolean algebra with operators](completely-additive-bao.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

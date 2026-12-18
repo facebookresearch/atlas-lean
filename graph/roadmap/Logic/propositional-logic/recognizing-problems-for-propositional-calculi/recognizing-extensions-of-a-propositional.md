@@ -12,11 +12,11 @@ The source states clause 1 for every fixed calculus; for the calculus with no ax
 ## Depends on
 
 - [Propositional calculi with modus ponens and substitution](propositional-calculi-with-modus-ponens-and.md)
-- [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-- [Tag systems emulate Turing machines](../../../TheoryOfComputation/equivalence-of-models/tag-systems/tag-systems-emulate-turing-machines.md)
+- [Tag systems emulate Turing machines](../../../TheoryOfComputation/models-of-computation-and-computability/ram-and-alternative-models/tag-systems/tag-systems-emulate-turing-machines.md)
 
 ## Expansion
 

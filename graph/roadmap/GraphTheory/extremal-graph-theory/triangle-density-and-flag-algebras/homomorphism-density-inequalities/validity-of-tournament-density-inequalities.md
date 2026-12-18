@@ -20,7 +20,7 @@ The source states the theorem with real coefficients $c_1, \dots, c_k$. A machin
 ## Depends on
 
 - [Tournament](../../../directed-graphs/tournaments-and-score-sequences/is-tournament.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

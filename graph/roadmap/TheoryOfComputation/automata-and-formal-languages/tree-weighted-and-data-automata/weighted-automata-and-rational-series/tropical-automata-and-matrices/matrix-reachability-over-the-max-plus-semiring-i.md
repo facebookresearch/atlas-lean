@@ -21,7 +21,7 @@ the natural numbers, all three reachability problems are decidable.
 
 - [Weighted automata over a semiring](../part-01/weighted-automata-over-a-semiring.md)
 - [Semirings and formal power series on a free monoid](../part-01/semirings-and-formal-power-series.md)
-- [Decidability by multi-stack machines](../../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

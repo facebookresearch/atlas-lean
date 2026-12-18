@@ -9,7 +9,7 @@ The undecidability holds for the basic version of the problem (real matrices, no
 ## Depends on
 
 - [The matrix-exponential problem](the-matrix-exponential-problem.md)
-- [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

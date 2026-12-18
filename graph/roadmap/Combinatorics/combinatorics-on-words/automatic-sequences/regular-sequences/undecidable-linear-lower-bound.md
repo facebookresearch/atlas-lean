@@ -7,7 +7,7 @@ The input is finite: an integer linear representation, or equivalently a finite 
 ## Depends on
 
 - [Regular integer sequences](is-kregular-sequence.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 

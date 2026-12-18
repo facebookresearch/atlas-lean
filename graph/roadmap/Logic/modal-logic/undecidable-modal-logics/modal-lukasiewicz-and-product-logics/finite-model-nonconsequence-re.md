@@ -20,8 +20,8 @@ The source's Lemma 4.3 says that, for a class $\mathbb{A}$ of residuated lattice
 - [Many-valued modal formula](../modal-many-valued-logics/modal-formula.md)
 - [Safe many-valued Kripke model](../modal-many-valued-logics/safe-kripke-model.md)
 - [Global consequence in many-valued Kripke models](../modal-many-valued-logics/global-consequence.md)
-- [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
-- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
+- [Decidability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Recognizability by multi-stack machines](../../../../TheoryOfComputation/models-of-computation-and-computability/computability-theory/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
 
