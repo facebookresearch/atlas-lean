@@ -83,7 +83,7 @@ private lemma nowhere_open [SecondCountableTopology X] [PseudoMetrizableSpace X]
 
 /-- **The kernel has no nonempty relatively open σ-compact part.**
 
-In a second-countable metrizable space, even after passing to the closed kernel itself,
+In a second-countable pseudometrizable space, even after passing to the closed kernel itself,
 every nonempty relatively open set there fails to be σ-compact, and every compact
 subset has empty relative interior.
 
@@ -101,7 +101,7 @@ theorem nowhere (X : Type*) [TopologicalSpace X] [SecondCountableTopology X]
 
 /-- **The kernel localizes to open subspaces.**
 
-For an open subspace of a metrizable space, a point belongs to its intrinsic kernel
+For an open subspace of a pseudometrizable space, a point belongs to its intrinsic kernel
 exactly when it belongs to the kernel of the ambient space. The subspace need not be
 closed or itself complete.
 
