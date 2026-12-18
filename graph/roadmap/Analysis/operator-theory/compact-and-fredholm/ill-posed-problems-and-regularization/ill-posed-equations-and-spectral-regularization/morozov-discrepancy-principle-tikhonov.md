@@ -27,14 +27,14 @@ $$
 ## Depends on
 
 - [Linear regularization method and parameter choice rule](linear-regularization-method.md)
-- [Existence and uniqueness of the Tikhonov minimizer](../../../../convex-analysis-and-variations/tikhonov-regularization/exists-unique-tikhonov-minimizer.md)
-- [Solvability of the Tikhonov normal equations](../../../../convex-analysis-and-variations/tikhonov-regularization/exists-tikhonov-normal-equations.md)
+- [Existence and uniqueness of the Tikhonov minimizer](../../../../convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/exists-unique-tikhonov-minimizer.md)
+- [Solvability of the Tikhonov normal equations](../../../../convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/exists-tikhonov-normal-equations.md)
 
 ## Proof depends on
 
-- [Solvability of the Tikhonov normal equations](../../../../convex-analysis-and-variations/tikhonov-regularization/exists-tikhonov-normal-equations.md)
-- [Tikhonov normal operator is invertible](../../../../convex-analysis-and-variations/tikhonov-regularization/is-unit-tikhonov-operator.md)
-- [Tikhonov solutions tend to zero as the parameter grows](../../../../convex-analysis-and-variations/tikhonov-regularization/tendsto-tikhonov-solution-zero.md)
+- [Solvability of the Tikhonov normal equations](../../../../convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/exists-tikhonov-normal-equations.md)
+- [Tikhonov normal operator is invertible](../../../../convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/is-unit-tikhonov-operator.md)
+- [Tikhonov solutions tend to zero as the parameter grows](../../../../convex-analysis-and-variations/projections-regularization-and-variational-inequalities/tikhonov-regularization/tendsto-tikhonov-solution-zero.md)
 - [Spectral theorem for bounded self-adjoint operators, multiplication form](../../../spectral-theory/spectral-theorem-for-bounded-self-adjoint-operat/bounded-self-adjoint-spectral-multiplica.md)
 
 ## Sources
