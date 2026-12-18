@@ -18,13 +18,18 @@ In particular, if $|B|=p^n$ and $n+2\le p$, the two orders agree for every eleme
 
 ## Proof depends on
 
+
 - With $\lambda_a(b)=a\cdot b-a$, Proposition 2.4 embeds the multiplicative group in the [Holomorph of a group](../../../../GroupTheory/automorphisms/automorphism-groups/elementary-examples-and-holomorphs/holomorph-of-a-group.md) for the additive law by $a\mapsto(a,\lambda_a)$, expressing the brace powers through additive automorphisms (p. 5).
 - Lemma 2.5.1 gives multiplicative order $p$ for each nonzero element of the additive $p$-torsion subbrace, and Lemma 2.5.2 uses unipotence modulo $p$ to control powers of $\lambda_a-1$ in higher layers (pp. 5–6).
 - The expansion of $a^p$ and the filtration by powers of $\lambda_a-1$ show that taking a multiplicative $p$th power lowers additive order from $p^{i+1}$ to exactly $p^i$ for $i\ge1$, yielding equality of the orders by induction and, in the abelian case, identical cyclic factor types from the counts of elements killed by each $p^i$ (pp. 6–7).
+- [Embedding the multiplicative group of a left brace into the additive holomorph](left-brace-holomorph-embedding.md)
+- [Nonzero elements of an elementary abelian left brace have multiplicative order p](elementary-abelian-brace-orders.md)
+- [Divisibility of a power of an automorphism minus the identity](p-power-automorphism-divisibility.md)
+- [A multiplicative pth power lowers additive order by a factor of p](pth-power-drops-additive-order.md)
 
 ## Expansion
 
-Formalize the two group structures on a common carrier, the comparison of their exact-order layers, and the isomorphism conclusion with its additional commutativity hypothesis.
+Use the existing skew-brace structure for the two laws on one carrier, with commutative addition and a common identity. For the order-$p$ layer, show that the elements killed by additive multiplication by $p$ form a subbrace whose additive group has dimension $m$ over $\mathbb Z/p\mathbb Z$, so the elementary abelian lemma applies. Use the exact order-drop lemma to inductively include each additive exact-order layer in its multiplicative counterpart, then use the two partitions of the carrier, including the common order-one layer, to obtain equality. Under the additional hypothesis that multiplication is commutative, recover the cyclic factor multiplicities of both groups from the counts of elements killed by each $p^j$ for integers $j\ge 0$, and deduce a group isomorphism without identifying it with the identity map. For the cardinality-bound corollary, use $m\le n$ when $|B|=p^n>1$ and handle the trivial brace separately.
 
 ## Related results
 
