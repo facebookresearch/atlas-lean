@@ -23,11 +23,14 @@ First let $A$ be finite. The product $P = \prod_\alpha S^n_\alpha$ is a CW compl
 - [Topological space](../../../topological-spaces/topological-space.md)
 - [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Compact subset](../../../compactness/compact-subsets/compact-subset.md)
+- [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
+- [Product topology](../../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
+- [Coinduced topology and the quotient topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
 
 ## Expansion
 
 - Define the free abelian group on a set $A$ as the [abelian group](../../../../GroupTheory/group-basics/abelian-group.md) $\bigoplus_{\alpha \in A} \mathbb Z$ of finite formal integer linear combinations of elements of $A$, which form a basis (used without definition in Hatcher, 2002, Section 4.2, Example 4.26, p. 363).
-- Define the wedge sum $\bigvee_{\alpha \in A} (X_\alpha, x_\alpha)$ of a family of pointed [topological spaces](../../../topological-spaces/topological-space.md) as the quotient of their disjoint union $\bigsqcup_{\alpha \in A} X_\alpha$ obtained by identifying all basepoints $x_\alpha$ to a single wedge point $x_0$ (used without definition in Hatcher, 2002, Section 4.2, Example 4.26, p. 363).
+- Define the wedge sum $\bigvee_{\alpha \in A} (X_\alpha, x_\alpha)$ of a family of pointed [topological spaces](../../../topological-spaces/topological-space.md) as the [quotient](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md) of their disjoint union $\bigsqcup_{\alpha \in A} X_\alpha$ obtained by identifying all basepoints $x_\alpha$ to a single wedge point $x_0$ (used without definition in Hatcher, 2002, Section 4.2, Example 4.26, p. 363).
 - Define the unit $n$-sphere $S^n = \{x \in \mathbb{R}^{n+1} : \|x\| = 1\}$ with the [subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md) (used without definition in Hatcher, 2002, Section 4.2, Example 4.26, p. 363).
 - Prove that a finite product of finite [CW complexes](../cw-complex.md) equipped with the [product topology](../../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md) carries the product CW structure whose cells are the products of one cell from each factor (Hatcher, 2002, Appendix, Theorem A.6, p. 523).
 - Prove that every [compact subset](../../../compactness/compact-subsets/compact-subset.md) of a [CW complex](../cw-complex.md) is contained in a finite [subcomplex](../cw-subcomplex.md) (Hatcher, 2002, Appendix, Proposition A.1, p. 520).
