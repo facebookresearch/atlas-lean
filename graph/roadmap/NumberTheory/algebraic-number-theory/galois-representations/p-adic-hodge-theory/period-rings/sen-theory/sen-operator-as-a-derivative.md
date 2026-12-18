@@ -18,6 +18,7 @@ Thus $\Gamma$ commutes with $\Theta$ on $W_\infty$, and $G$ commutes with $\Thet
 
 ## Sources
 
-- J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
+- O. Brinon and B. Conrad, *CMI summer school notes on p-adic Hodge theory* (preliminary version, June 24, 2009), <https://math.stanford.edu/~conrad/papers/notes.pdf>: §15.1, the formula (15.1.2) of Theorem 15.1.7 (p. 261), and $\log(U_\gamma) = \log(\psi(\gamma)) \cdot \Theta_{\mathrm{Sen}, D}$ with the limit formula (15.1.3) (p. 263). Brinon–Conrad normalize the operator by $\log\psi(\gamma)$ for the character $\psi$ that cuts out $K_\infty$ ((15.1.2), (15.1.3)); theirs is the operator here divided by the nonzero constant $\log\psi(\gamma)$, with $\gamma$ the fixed generator of $\Gamma$ (derived here), the kind of constant rescaling they note after (15.1.3) when $\psi$ changes.
+- For comparison, J.-M. Fontaine and Y. Ouyang, *Theory of p-adic Galois Representations*, book draft (PDF of 2022-05-26),
   archived at <http://web.archive.org/web/20261014003209/http://staff.ustc.edu.cn/~yiouyang/galoisrep.pdf>:
   §4.3.4, Corollary 4.34 ((4.18), written for $\sigma \in \Gamma$, where $\sigma = 1$ must be excluded since $\log 1 = 0$, and "Thus Γ commutes with Θ on W∞, and G commutes with Θ on W"), deduced there from (4.17), p. 103.

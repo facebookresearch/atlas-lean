@@ -44,3 +44,7 @@ Typed lambda calculi and type inference: the simply typed lambda calculus (synta
 - [Confluence of full reduction in System F](confluence-of-full-reduction-in-system-f.md)
 - [Uniqueness of normal forms in System F](system-f-unique-normal-forms.md)
 - [Partial Combinatory Algebras and Kleene's Models](partial-combinatory-algebras/README.md)
+- [From labeled implicational derivations to typed terms](labeled-derivation-to-term.md)
+- [From typed terms to labeled implicational derivations](term-to-labeled-derivation.md)
+- [The labeled implicational translations are mutually inverse](labeled-translations-are-inverse.md)
+- [Implication-detour contraction corresponds to beta contraction](implication-detours-and-beta.md)
