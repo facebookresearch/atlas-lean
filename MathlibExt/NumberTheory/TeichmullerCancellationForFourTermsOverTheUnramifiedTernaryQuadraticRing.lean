@@ -335,12 +335,11 @@ with $i^2=-1$, let $v(3)=1$, and write $[x]$ for the Teichmüller lift of $x\in\
 to the integers of $K$, with $[0]=0$. On $\mathbf P^3(\mathbf F_9)$ consider the valuation
 of
 $$[x]+2[y]+3[z]+21[w].$$
-Scaling the four coordinates by a common nonzero element does not change this valuation.
+For every $a\in\mathbf F_9$, $[ax]+2[ay]+3[az]+21[aw]=[a]\,([x]+2[y]+3[z]+21[w])$; the
+valuation is taken at the representative of each point whose first nonzero coordinate is $1$.
 
 Exactly $729,81,8,1$ projective points have valuation $0,1,2,3$, respectively. The unique
-point with valuation three is $(1:1:1:1)$. The only exact zero is $(1:1:-1:0)$. In
-particular congruence to zero modulo $81$ forces an exact zero; modulo $27$ this implication
-fails.
+point with valuation three is $(1:1:1:1)$. The only exact zero is $(1:1:-1:0)$.
 
 Source: José Felipe Voloch, [The Brill-Segre formula and the abc conjecture](https://swc-math.github.io/aws/1998/98VolochLN.pdf#page=4), p. 4, the local theorem on linear forms in Teichmüller representatives. The coefficients, exact bound and projective counts are derived here.
 -/
