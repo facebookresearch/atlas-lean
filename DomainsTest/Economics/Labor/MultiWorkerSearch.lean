@@ -446,7 +446,7 @@ theorem linearAllocation_isDynamicEquilibrium :
       norm_num
     refine ⟨?_, ?_, fun _ => ?_⟩
     · change Integrable (fun z => linearAllocation.J 0 t z) (Measure.dirac (1 : ℝ))
-      exact integrable_dirac enorm_lt_top
+      exact integrable_dirac eNorm_lt_top
     · rw [hJ0]
       norm_num [linearEconomy]
     · rw [hJ0]
