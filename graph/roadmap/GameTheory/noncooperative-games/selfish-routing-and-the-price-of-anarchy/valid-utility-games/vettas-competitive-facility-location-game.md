@@ -4,7 +4,7 @@ Providers $i$ choose locations $s_i$ from finite sets; clients $j$ have reservat
 
 ## Depends on
 
-- [Valid and basic utility games](valid-and-basic-utility-games.md)
+- [Utility game data](utility-game-data.md)
 
 ## Sources
 

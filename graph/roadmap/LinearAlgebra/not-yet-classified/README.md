@@ -54,6 +54,8 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Hermitian Flags](standard-matrices.md)
 - [Totally unimodular systems have integer solutions](exists-int-vec.md)
 - [Plastic Work](plastic-work/README.md)
+- [PMatrix](pmatrix/README.md)
+- [PMatrix Univalence](pmatrix-univalence/README.md)
 - [Rado Replacement](rado-replacement/README.md)
 - [Rank Distance Diagonalizable](rank-distance-diagonalizable/README.md)
 - [Rank Metric Stability](rank-metric-stability/README.md)
@@ -154,3 +156,4 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Sturm's eigenvalue count from the leading minors of a tridiagonal matrix](sturm-count-eigenvalues-gt.md)
 - [A scalar shift is nilpotent if every nonzero vector is a generalized eigenvector](exists-is-nilpotent-sub-smul-one-of-fora.md)
 - [Two pure tensors do not suffice when both factors have dimension greater than two](exists-ne-tmul-add-tmul.md)
+- [Spectral radius of a rank-one matrix](spectral-radius-vec-mul-vec.md)
