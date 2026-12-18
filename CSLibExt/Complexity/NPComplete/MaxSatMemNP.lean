@@ -35,7 +35,8 @@ certificate stays short when `n` is large.
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
   it to `check`. The finite-state scan `trueMarks` writes one empty frame for each bit `true` of
-  `M`, so that comparing `K` with the number of frames counts them.
+  `M`; with one more empty frame appended, `frameLt` tests whether `K` is below their number, that
+  is, whether `K` is at most the number of bits `true`.
 * `maxSat_mem_NP`: MAXIMUM SATISFIABILITY belongs to NP.
 -/
 
@@ -60,7 +61,7 @@ private abbrev Certificate := List ℕ × List Bool
 private def literalHolds (T : List ℕ) (l : ℕ × Bool) : Bool :=
   (T.any fun v => decide (v = l.1)) == l.2
 
-/-- A clause with mark `m` is unmarked, or has a literal that holds. -/
+/-- A clause with mark `m` passes when `m` is false or one of its literals holds. -/
 private def markedOk (T : List ℕ) (c : CNFClause) (m : Bool) : Bool :=
   !m || c.any (literalHolds T)
 
@@ -184,8 +185,8 @@ private def literalHoldsRaw (T l : List Bool) : Bool :=
 private def markedOkRaw (T c m : List Bool) : Bool :=
   !(m.headD false) || anyF literalHoldsRaw T c
 
-/-- One empty frame for each frame of payload `true`: on the encoding of a list of bits, one empty
-frame for each bit `true`. -/
+/-- One empty frame for each complete frame whose last payload bit is `true`: on the encoding of a
+list of bits, one empty frame for each bit `true`. -/
 private def trueMarks : List Bool → List Bool :=
   blocks [] (fun _ => []) fun last => if last = some true then delimit [] else []
 
@@ -202,15 +203,11 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
-private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
-    (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
-  Option.some.inj h
-
 private theorem literalOkRaw_eq (N l : List Bool) {lit : ℕ × Bool}
     (hl : bitDecode l = some lit) : literalOkRaw N l = decide (lit.1 < decodeNat N) := by
   obtain ⟨x, b⟩ := lit
   obtain ⟨hx, -⟩ := decode_pair_fields hl
-  simp only [literalOkRaw, decodeNat_eq_of_decode hx]
+  simp only [literalOkRaw, Option.some.inj hx]
 
 private theorem literalHoldsRaw_eq (Tw l : List Bool) {T : List ℕ} {lit : ℕ × Bool}
     (hT : bitDecode Tw = some T) (hl : bitDecode l = some lit) :
@@ -219,7 +216,7 @@ private theorem literalHoldsRaw_eq (Tw l : List Bool) {T : List ℕ} {lit : ℕ 
   obtain ⟨hx, hb⟩ := decode_pair_fields hl
   simp only [literalHoldsRaw, literalHolds, bool_eq_of_decode hb, List.headD_cons]
   rw [anyF_decode hT (Q := fun v => decide (v = x)) fun t v ht => by
-    simp only [entryEqRaw, decodeNat_eq_of_decode ht, decodeNat_eq_of_decode hx]]
+    simp only [entryEqRaw, Option.some.inj ht, Option.some.inj hx]]
 
 private theorem markedOkRaw_eq (Tw c m : List Bool) {T : List ℕ} {cl : CNFClause} {b : Bool}
     (hT : bitDecode Tw = some T) (hc : bitDecode c = some cl) (hm : bitDecode m = some b) :
@@ -282,7 +279,7 @@ private theorem checkRaw_eq {x w : List Bool} {i : MaxSatInstance} {c : Certific
   rw [allF_decode hF fun c cl hc => by
       rw [clauseOkRaw, allF_decode hc fun l lit hl => literalOkRaw_eq _ l hl],
     all2_decode hF hM fun c m cl b hc hm => markedOkRaw_eq _ c m hT hc hm,
-    frameLt_trueMarks hM, decodeNat_eq_of_decode hN, decodeNat_eq_of_decode hK]
+    frameLt_trueMarks hM, Option.some.inj hN, Option.some.inj hK]
 
 private theorem verify_of_decode {x w : List Bool} {i : MaxSatInstance} {c : Certificate}
     (hx : bitDecode x = some i) (hw : bitDecode w = some c) : verify (x, w) = check i c := by
