@@ -40,15 +40,15 @@ check `check i C` asks that
 * `F` has at most `k` entries, all below `N`, and `A` has `N` entries, each `A_c` an entry of `F`
   with `d(c, A_c) ≤ B`.
 
-Rows, entries and sums are compared position by position, and no vertex is ever addressed by its
-index, so each test is a loop over the frames of the raw encodings
-(`Cslib.Complexity.PolynomialEncoding.FrameLoop`). The SUBSET-SUM verifier
-`Cslib.Complexity.Karp.SSVerify.ssCheck` checks the sums, with the mask that selects both
-summands.
+The tests compare rows, entries and sums position by position; only the distance from a vertex to
+its center is read at an index, the center's. So each test is a loop over the frames of the raw
+encodings (`Cslib.Complexity.PolynomialEncoding.FrameLoop`), and the SUBSET-SUM verifier
+`Cslib.Complexity.Karp.SSVerify.ssCheck`, with the mask that selects both summands, checks the
+sums.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed, feasible instance,
   and a well-formed, feasible instance passes the certificate of a feasible solution, which has
-  at most `12 (|x| + 1)⁴` bits on an encoding `x` (`length_certificateOf_le`).
+  at most `12 (|x| + 1)⁴` bits on an encoding `x` (`length_certificate_le`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
   it to `check`.
@@ -66,8 +66,9 @@ open KCenter (KCenterInstance KCenterFeasible)
 
 /-! ### Lists read position by position -/
 
--- Membership proofs of other problems carry glue of this kind privately; it is kept private here
--- too, so that the maintainers can fold the copies into shared lemmas later.
+-- Membership proofs of other problems carry private glue of this kind (lists read position by
+-- position, decoded binary payloads, lengths of encodings); it is kept private here too, so that
+-- the maintainers can fold the copies into shared lemmas later.
 
 -- `all` over a list, read position by position.
 private theorem all_iff_getD {α : Type} {l : List α} (d : α) (f : α → Bool) :
