@@ -10,6 +10,7 @@ module
 
 public import CSLibExt.Databases.RelationalAlgebra
 public import Mathlib.Data.Finsupp.Basic
+public import Mathlib.Data.Finset.Card
 
 /-!
 # Positive algebra of K-relations
@@ -196,6 +197,33 @@ theorem restrictions_mem_of_mem_join (r : KRelation D K S) (s : KRelation D K T)
   rw [join_apply] at h
   exact ⟨Finsupp.mem_support_iff.mpr (left_ne_zero_of_mul h),
     Finsupp.mem_support_iff.mpr (right_ne_zero_of_mul h)⟩
+
+open scoped Classical in
+/-- Over a commutative semiring, suppose that any two supported left tuples agreeing on every
+shared attribute are equal. Then the support of the natural join of the left relation with the
+right relation has at most as many tuples as the right support. Compare Silberschatz, Korth
+and Sudarshan, *Database System Concepts*, 7th ed., Chapter 16 slides, slide 16.46; this bound
+for K-relation supports is derived here. -/
+theorem card_support_join_le_of_leftKey (r : KRelation D K S) (s : KRelation D K T)
+    (hkey : ∀ x ∈ r.support, ∀ y ∈ r.support, (∀ a ∈ S ∩ T, x.val a = y.val a) → x = y) :
+    ((positiveAlgebra A D K).join r s).support.card ≤ s.support.card := by
+  classical
+  let left : Rows(D, S ∪ T) → Rows(D, S) :=
+    onSubheading (Finset.subset_union_left (s₂ := T))
+  let right : Rows(D, S ∪ T) → Rows(D, T) :=
+    onSubheading (Finset.subset_union_right (s₁ := S))
+  apply Finset.card_le_card_of_injOn right
+  · intro u hu
+    exact (restrictions_mem_of_mem_join r s hu).2
+  · intro u hu v hv heq
+    have hl : left u = left v := by
+      apply hkey (left u) (restrictions_mem_of_mem_join r s hu).1
+        (left v) (restrictions_mem_of_mem_join r s hv).1
+      intro a ha
+      obtain ⟨haS, haT⟩ := Finset.mem_inter.mp ha
+      have hval := congrArg (fun q : Rows(D, T) => q.val a) heq
+      simpa [left, right, onSubheading, haS, haT] using hval
+    exact (restrictions_injective (D := D) (S := S) (T := T)) (Prod.ext hl heq)
 
 /-- A bijective renaming maps the input support exactly onto the output support. -/
 theorem support_rename (e : S ≃ T) (r : KRelation D K S) :
