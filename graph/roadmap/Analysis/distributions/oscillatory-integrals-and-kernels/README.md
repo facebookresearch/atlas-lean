@@ -10,3 +10,4 @@ Compactly supported distributions, the Paley–Wiener–Schwartz and Schwartz ke
 - [Phase functions and oscillatory integrals](phase-function-and-oscillatory-integral.md)
 - [Regularization and singular support of oscillatory integrals](oscillatory-integral-regularization-and-sing-supp.md)
 - [Tensor product of distributions](tensor-product-of-distributions.md)
+- [Differentiating the diagonal kernel](differentiating-the-diagonal-kernel/README.md)

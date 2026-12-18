@@ -106,7 +106,7 @@ public theorem binary_grammar_termination_probability {p : ℝ} (hp0 : 0 ≤ p)
     terminationByDepth_eq_biUnion, pairwiseDisjoint_treeCylinder_cgTrees,
     law_terminationByDepth hp0 hp1, ?_, cgTotal_succ p (1 - p),
     measurableSet_terminationByDepth, monotone_terminationByDepth,
-    measurableSet_eventualTermination, tendsto_law_terminationByDepth hp0 hp1,
+    MeasurableSet.iUnion measurableSet_terminationByDepth, tendsto_law_terminationByDepth hp0 hp1,
     isLeast_law_eventualTermination hp0 hp1, law_eventualTermination_of_le hp0 hp1,
     law_eventualTermination_of_gt hp0 hp1, ?_⟩
   · intro t

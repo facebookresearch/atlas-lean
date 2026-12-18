@@ -105,6 +105,31 @@ private theorem hasDerivAt_sum (A : ℝ → ℝ) (S₀ R C T : ℝ)
   have hsum := hE.fun_add hV
   simpa only [hval] using hsum
 
+/-- For positive period `T`, nonzero resistance `R` and compliance `C`, and an amplitude function
+`A` differentiable at `T`, breathing power along `A` has derivative `A T * R * S₀^2 * G(T)` at `T`,
+since it agrees near `T` with the elastic-plus-viscous sum. -/
+private theorem hasDerivAt_ventilationPower (A : ℝ → ℝ) (S₀ R C T : ℝ) (hT : 0 < T)
+    (hR : R ≠ 0) (hC : C ≠ 0) (hA : HasDerivAt A (deriv A T) T) :
+    HasDerivAt (fun t => ventilationPower (A t) t S₀ R C)
+      (A T * R * S₀ ^ 2 * stationarityFunction A R C T) T := by
+  have heq : Filter.EventuallyEq (nhds T) (fun t => ventilationPower (A t) t S₀ R C)
+      (fun t => (A t) ^ 2 * S₀ ^ 2 * t / (2 * Real.pi ^ 2 * C) +
+        R * (A t) ^ 2 * S₀ ^ 2 / 2) := by
+    filter_upwards [Ioi_mem_nhds hT] with t ht
+    exact power_eq_sum _ _ _ _ _ (ne_of_gt ht) hC
+  exact (hasDerivAt_sum A S₀ R C T hR hC hA).congr_of_eventuallyEq heq
+
+/-- For positive period `T`, nonzero amplitude `A T`, tracheal area `S₀`, resistance `R` and
+compliance `C`, and an amplitude function `A` differentiable at `T`, the derivative of breathing
+power along `A` vanishes at `T` exactly when the stationarity function `G(T)` does. -/
+private theorem deriv_ventilationPower_eq_zero_iff (A : ℝ → ℝ) (S₀ R C T : ℝ) (hT : 0 < T)
+    (hAT : A T ≠ 0) (hS₀ : S₀ ≠ 0) (hR : R ≠ 0) (hC : C ≠ 0)
+    (hA : HasDerivAt A (deriv A T) T) :
+    deriv (fun t => ventilationPower (A t) t S₀ R C) T = 0 ↔
+      stationarityFunction A R C T = 0 := by
+  have hfac : A T * R * S₀ ^ 2 ≠ 0 := mul_ne_zero (mul_ne_zero hAT hR) (pow_ne_zero 2 hS₀)
+  rw [(hasDerivAt_ventilationPower A S₀ R C T hT hR hC hA).deriv, mul_eq_zero_iff_left hfac]
+
 /-- **Stationarity at fixed oxygen uptake.** For positive tracheal area, resistance and
 compliance, and a positive amplitude function differentiable on an open interval of positive
 periods, breathing power is the sum of elastic power (with passive expiration) and viscous
@@ -154,26 +179,8 @@ public theorem ventilationPower_stationarity (A : ℝ → ℝ) (a b S₀ R C : �
       (A T) ^ 2 * S₀ ^ 2 * T / (2 * Real.pi ^ 2 * C) +
         R * (A T) ^ 2 * S₀ ^ 2 / 2 :=
     power_eq_sum _ _ _ _ _ hTne hCne
-  have hsum : HasDerivAt (fun t => (A t) ^ 2 * S₀ ^ 2 * t / (2 * Real.pi ^ 2 * C) +
-      R * (A t) ^ 2 * S₀ ^ 2 / 2)
-      (A T * R * S₀ ^ 2 * stationarityFunction A R C T) T :=
-    hasDerivAt_sum _ _ _ _ _ hRne hCne hAderiv
-  have heq : Filter.EventuallyEq (nhds T) (fun t => ventilationPower (A t) t S₀ R C)
-      (fun t => (A t) ^ 2 * S₀ ^ 2 * t / (2 * Real.pi ^ 2 * C) +
-        R * (A t) ^ 2 * S₀ ^ 2 / 2) := by
-    filter_upwards [hnhds] with t ht
-    obtain ⟨htlo, _⟩ := ht
-    exact power_eq_sum _ _ _ _ _ (ne_of_gt (lt_of_le_of_lt ha htlo)) hCne
-  have h2 : HasDerivAt (fun t => ventilationPower (A t) t S₀ R C)
-      (A T * R * S₀ ^ 2 * stationarityFunction A R C T) T :=
-    hsum.congr_of_eventuallyEq heq
-  have hder : deriv (fun t => ventilationPower (A t) t S₀ R C) T =
-      A T * R * S₀ ^ 2 * stationarityFunction A R C T := h2.deriv
-  have hfac : A T * R * S₀ ^ 2 ≠ 0 :=
-    mul_ne_zero (mul_ne_zero hATne hRne) (pow_ne_zero 2 hSne)
-  refine ⟨hpow, h2, ?_, ?_⟩
-  · rw [hder, mul_eq_zero]
-    exact ⟨fun h => h.resolve_left hfac, fun h => Or.inr h⟩
+  refine ⟨hpow, hasDerivAt_ventilationPower A S₀ R C T hTpos hRne hCne hAderiv,
+    deriv_ventilationPower_eq_zero_iff A S₀ R C T hTpos hATne hSne hRne hCne hAderiv, ?_⟩
   · intro R' C' hR' hC' hRC
     have hR'ne : R' ≠ 0 := ne_of_gt hR'
     have hC'ne : C' ≠ 0 := ne_of_gt hC'
@@ -188,32 +195,8 @@ public theorem ventilationPower_stationarity (A : ℝ → ℝ) (a b S₀ R C : �
     have hG : stationarityFunction A R' C' T = stationarityFunction A R C T := by
       unfold stationarityFunction
       rw [e1, e2]
-    have hsum' : HasDerivAt (fun t => (A t) ^ 2 * S₀ ^ 2 * t / (2 * Real.pi ^ 2 * C') +
-        R' * (A t) ^ 2 * S₀ ^ 2 / 2)
-        (A T * R' * S₀ ^ 2 * stationarityFunction A R' C' T) T :=
-      hasDerivAt_sum _ _ _ _ _ hR'ne hC'ne hAderiv
-    have heq' : Filter.EventuallyEq (nhds T) (fun t => ventilationPower (A t) t S₀ R' C')
-        (fun t => (A t) ^ 2 * S₀ ^ 2 * t / (2 * Real.pi ^ 2 * C') +
-          R' * (A t) ^ 2 * S₀ ^ 2 / 2) := by
-      filter_upwards [hnhds] with t ht
-      obtain ⟨htlo, _⟩ := ht
-      exact power_eq_sum _ _ _ _ _ (ne_of_gt (lt_of_le_of_lt ha htlo)) hC'ne
-    have h2' : HasDerivAt (fun t => ventilationPower (A t) t S₀ R' C')
-        (A T * R' * S₀ ^ 2 * stationarityFunction A R' C' T) T :=
-      hsum'.congr_of_eventuallyEq heq'
-    have hder' : deriv (fun t => ventilationPower (A t) t S₀ R' C') T =
-        A T * R' * S₀ ^ 2 * stationarityFunction A R' C' T := h2'.deriv
-    have hfac' : A T * R' * S₀ ^ 2 ≠ 0 :=
-      mul_ne_zero (mul_ne_zero hATne hR'ne) (pow_ne_zero 2 hSne)
-    have liff : A T * R' * S₀ ^ 2 * stationarityFunction A R C T = 0 ↔
-        stationarityFunction A R C T = 0 := by
-      rw [mul_eq_zero]
-      exact ⟨fun h => h.resolve_left hfac', fun h => Or.inr h⟩
-    have riff : A T * R * S₀ ^ 2 * stationarityFunction A R C T = 0 ↔
-        stationarityFunction A R C T = 0 := by
-      rw [mul_eq_zero]
-      exact ⟨fun h => h.resolve_left hfac, fun h => Or.inr h⟩
     refine ⟨hG, ?_⟩
-    rw [hder', hder, hG, liff, riff]
+    rw [deriv_ventilationPower_eq_zero_iff A S₀ R' C' T hTpos hATne hSne hR'ne hC'ne hAderiv,
+      deriv_ventilationPower_eq_zero_iff A S₀ R C T hTpos hATne hSne hRne hCne hAderiv, hG]
 
 end WantedExt.Biology.VentilationPowerStationarityWanted

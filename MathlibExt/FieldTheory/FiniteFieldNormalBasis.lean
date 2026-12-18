@@ -39,7 +39,7 @@ Source: Darij Grinberg and Peter Mao, *Necklaces over a Group with Identity Prod
 Journal of Integer Sequences 29 (2026), Article 26.4.6, Theorem 27
 (`jis-2026-26.4.6-thm-27`). -/
 public theorem exists_normalBasis_finiteField (F K : Type*)
-    [Field F] [Fintype F] [Field K] [Fintype K] [Algebra F K] :
+    [Field F] [Field K] [Fintype K] [Algebra F K] :
     ∃ β : K, LinearIndependent F (fun σ : K ≃ₐ[F] K => σ β) :=
   exists_linearIndependent_algEquiv_apply F K
 

@@ -10,13 +10,13 @@ In the setting of the [observed-data density](copula-dependent-censoring-observe
 
 ## Remarks
 
-The source's claims beyond the statement above. The quotations and result numbers below are from Czado and Van Keilegom, arXiv:2104.06872v1.
+The source's claims beyond the statement above. The statements and result numbers below are from Czado and Van Keilegom, arXiv:2104.06872v1.
 
-- Theorem 3.1, from (C1) and (C2): "Then, model (2.1)-(2.3) is identified." Its proof in the Appendix ends: "Hence, since the copula is unique, it follows that $\theta_1 = \theta_2$." The source does not establish identification of the copula parameter without a condition distinguishing parameter values.
-- Theorem 3.2: "Condition (C1) is satisfied for the families of log-normal, log-Student-t, Weibull, and log-logistic densities." The source does not establish (C1) for the log-Student-$t$ family with unrestricted log-location.
-- Lemma 3.1: "Suppose the generator $\psi$ is differentiable on $(0, 1)$. If $\lim_{v\to 1} \psi'(v) \in (-\infty, 0)$, then $\lim_{t\to\infty} h_{T|C,\theta}(F_{T,\theta_T}(t)|F_{C,\theta_C}(t)) = 1$."
-- Theorem 3.3: "Condition (C2) is satisfied for (i) the Frank copula, independently of the marginal distributions and the size of the parameter space $\Theta \times \Theta_T \times \Theta_C$. (ii) the Gumbel copula if $\lim_{t\to 0} \log F_{T,\theta_T}(t)/\log F_{C,\theta_C}(t) \in (0, \infty)$ for all $(\theta_T, \theta_C) \in \Theta_T \times \Theta_C$."
-- Theorem 3.4 (Clayton copula), stated after Eq. (3.2): "Suppose that (C1) holds, that $\Theta_T \times \Theta_C$ is such that $\lim_{t\to 0} F_{T,\theta_T}(t)/F_{C,\theta_C}(t)$ is either 0 or $+\infty$ for all $\theta_T \in \Theta_T$ and $\theta_C \in \Theta_C$, and that the copula $C_\theta$ is a Clayton copula with $\theta > 0$. Then, model (2.1)-(2.3) is identified."
+- Theorem 3.1, from (C1) and (C2): identifiability holds for (2.1)-(2.3); its proof in the Appendix ends by deducing $\theta_1 = \theta_2$ from the uniqueness of the copula. The source does not establish identification of the copula parameter without a condition distinguishing parameter values.
+- Theorem 3.2: the log-normal, log-Student-t, Weibull and log-logistic families of densities satisfy (C1). The source does not establish (C1) for the log-Student-$t$ family with unrestricted log-location.
+- Lemma 3.1: for a generator $\psi$ differentiable on $(0, 1)$ with $\lim_{v\to 1} \psi'(v) \in (-\infty, 0)$, $\lim_{t\to\infty} h_{T|C,\theta}(F_{T,\theta_T}(t)|F_{C,\theta_C}(t)) = 1$.
+- Theorem 3.3: (C2) holds (i) for the Frank copula, whatever the margins and however large the parameter space $\Theta \times \Theta_T \times \Theta_C$, and (ii) for the Gumbel copula when $\lim_{t\to 0} \log F_{T,\theta_T}(t)/\log F_{C,\theta_C}(t) \in (0, \infty)$ for every $(\theta_T, \theta_C) \in \Theta_T \times \Theta_C$.
+- Theorem 3.4 (Clayton copula), stated after Eq. (3.2): under (C1), if $\lim_{t\to 0} F_{T,\theta_T}(t)/F_{C,\theta_C}(t)$ is $0$ or $+\infty$ for every $\theta_T \in \Theta_T$ and $\theta_C \in \Theta_C$, and $C_\theta$ belongs to the Clayton family with $\theta > 0$, then identifiability holds for (2.1)-(2.3).
 
 ## Sources
 

@@ -6,7 +6,7 @@ The page assumes that the language with two individual variables, a single binar
 
 ## Remarks
 
-The source states: "**Corollary 6.3.** *Logic $\mathbf{QLC.cd}$ is $\Sigma^0_1$-complete in the language with two individual variables, a single binary predicate letter, and infinitely many unary predicate letters.*" (p. 13), after Theorem 6.2, which it introduces with "Next, let us observe that we can expand the construction on some extentions of $\mathbf{QLC}$, in particular, defined by classes of linear c-augmented frames." (p. 13). The source does not define $\Sigma^0_1$-completeness and fixes neither the letters of the language nor a coding of its formulas; the page adds the language $\mathcal{L}_2$, the coding and the reading of completeness above.
+The source's Corollary 6.3 (p. 13): $\mathbf{QLC.cd}$ is $\Sigma^0_1$-complete in the source's two-variable language, with one binary letter and an infinite supply of unary letters (the page's $\mathcal{L}_2$). It comes after Theorem 6.2, which the source opens by remarking that its construction carries over to some extensions of $\mathbf{QLC}$, notably those given by classes of linear c-augmented frames (p. 13). The source does not define $\Sigma^0_1$-completeness and fixes neither the letters of the language nor a coding of its formulas; the page adds the language $\mathcal{L}_2$, the coding and the reading of completeness above.
 
 ## Depends on
 

@@ -396,7 +396,7 @@ private theorem processEdge_time (n : Nat)
   simp only [TimeM.time_bind]
   split <;> simp_all
 
-private theorem card_components_sup_edge_of_reachable {V : Type*} [Finite V]
+private theorem card_components_sup_edge_of_reachable {V : Type*}
     (G : SimpleGraph V) (x y : V) (hxy : G.Reachable x y) :
     Nat.card (G ⊔ SimpleGraph.edge x y).ConnectedComponent =
       Nat.card G.ConnectedComponent := by

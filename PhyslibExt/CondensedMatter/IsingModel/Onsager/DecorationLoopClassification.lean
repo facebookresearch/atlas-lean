@@ -751,7 +751,7 @@ lemma ons_decSquarefreeLoop_length_unique
   omega
 
 lemma ons_walkOriginalEdges_eq_of_edges_toFinset_eq
-    {L : ℕ} [Fact (2 < L)] {u v : ons_Dart L}
+    {L : ℕ} {u v : ons_Dart L}
     (p : (ons_decGraph L).Walk u u)
     (q : (ons_decGraph L).Walk v v)
     (hedges : p.edges.toFinset = q.edges.toFinset) :

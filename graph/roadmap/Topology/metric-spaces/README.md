@@ -7,6 +7,7 @@ Metric, pseudometric and extended metric spaces: balls, boundedness and diameter
 - [Ultrametric distance](is-ultrametric-dist.md)
 - [The distance to a set is 1-Lipschitz](distance-to-a-set.md)
 - [The distance to a nonempty set vanishes exactly on its closure](distance-to-a-set-vanishes-exactly-on-the-closure.md)
+- [A thickening of a compact set stays inside an open set containing it](compact-set-thickening-in-an-open-set.md)
 - [Dilations and similarities](dilations-and-similarities/README.md)
 - [Distances between orbits](distances-between-orbits/README.md)
 - [Lipschitz maps](lipschitz-maps/README.md)

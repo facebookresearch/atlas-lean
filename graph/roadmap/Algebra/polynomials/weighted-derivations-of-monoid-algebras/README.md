@@ -2,5 +2,6 @@
 
 - [Weighted derivation of an additive monoid algebra](weighted-derivation.md)
 - [Coefficients of a weighted derivation](coeff-weighted-derivation.md)
+- [Demazure roots without saturation](demazure-roots-without-saturation/README.md)
 - [Weighted derivation of a basis term](weighted-derivation-single.md)
 - [Weighted derivation with zero weight](weighted-derivation-zero.md)

@@ -97,33 +97,29 @@ lemma extendActive_inf (ω η : ConfigSpace G.edgeSet) :
   funext e
   by_cases he : e ∈ G.edgeSet <;> simp [extendActive, he]
 
+/-- For an edge `e` of `G`, setting `e` in `ω` to the value `b` and then extending agrees with
+  extending `ω` and then setting `e` to `b`. -/
+private lemma extendActive_update (e : G.edgeSet) (b : Bool) (ω : ConfigSpace G.edgeSet) :
+    extendActive G (Function.update ω e b) = Function.update (extendActive G ω) e.1 b := by
+  have hext : ∀ η : ConfigSpace G.edgeSet,
+      extendActive G η = Function.extend Subtype.val η (fun _ => false) := by
+    intro η
+    funext a
+    by_cases hG : a ∈ G.edgeSet
+    · rw [Function.extend_val_apply hG]
+      simp [extendActive, hG]
+    · rw [Function.extend_val_apply' hG]
+      simp [extendActive, hG]
+  rw [hext, hext]
+  exact Subtype.val_injective.extend_update ω (fun _ => false) e b
+
 lemma extendActive_setOpen (e : G.edgeSet) (ω : ConfigSpace G.edgeSet) :
-    extendActive G (setOpen e ω) = setOpen e.1 (extendActive G ω) := by
-  funext a
-  by_cases ha : a = e.1
-  · subst a
-    simp [extendActive, e.2]
-  · by_cases hG : a ∈ G.edgeSet
-    · have hne : (⟨a, hG⟩ : G.edgeSet) ≠ e := by
-        intro h
-        exact ha (congrArg Subtype.val h)
-      rw [setOpen_of_ne ha]
-      simp [extendActive, hG, setOpen_of_ne hne]
-    · simp [extendActive, hG, setOpen_of_ne ha]
+    extendActive G (setOpen e ω) = setOpen e.1 (extendActive G ω) :=
+  extendActive_update G e true ω
 
 lemma extendActive_setClosed (e : G.edgeSet) (ω : ConfigSpace G.edgeSet) :
-    extendActive G (setClosed e ω) = setClosed e.1 (extendActive G ω) := by
-  funext a
-  by_cases ha : a = e.1
-  · subst a
-    simp [extendActive, e.2]
-  · by_cases hG : a ∈ G.edgeSet
-    · have hne : (⟨a, hG⟩ : G.edgeSet) ≠ e := by
-        intro h
-        exact ha (congrArg Subtype.val h)
-      rw [setClosed_of_ne ha]
-      simp [extendActive, hG, setClosed_of_ne hne]
-    · simp [extendActive, hG, setClosed_of_ne ha]
+    extendActive G (setClosed e ω) = setClosed e.1 (extendActive G ω) :=
+  extendActive_update G e false ω
 
 /-! ## B. The active measure -/
 
@@ -222,38 +218,37 @@ lemma activeProb_FKGLatticeCondition {pf : Sym2 V → ℝ}
 
 /-! ## D. Single-edge comparison and open marginals -/
 
-lemma edgeProductW_setOpen (pf : Sym2 V → ℝ) (e : G.edgeSet)
-    (ω : ConfigSpace (Sym2 V)) :
-    edgeProductW G pf (setOpen e.1 ω) =
-      (∏ a ∈ G.edgeFinset.erase e.1, (if ω a then pf a else 1 - pf a)) * pf e.1 := by
+/-- For an edge `e` of `G`, if `ω'` agrees with `ω` off `e`, then the edge product of `ω'` is the
+  product of the factors of `ω` over the other edges of `G`, times the factor of `ω'` at `e`. -/
+private lemma edgeProductW_eq_of_eq_off (pf : Sym2 V → ℝ) (e : G.edgeSet)
+    {ω ω' : ConfigSpace (Sym2 V)} (hagree : ∀ a ≠ e.1, ω' a = ω a) :
+    edgeProductW G pf ω' =
+      (∏ a ∈ G.edgeFinset.erase e.1, (if ω a then pf a else 1 - pf a)) *
+        (if ω' e.1 then pf e.1 else 1 - pf e.1) := by
   unfold edgeProductW
   have he : e.1 ∈ G.edgeFinset := by
     rw [SimpleGraph.mem_edgeFinset]
     exact e.2
-  rw [← Finset.prod_erase_mul _ _ he]
-  congr 1
-  · apply Finset.prod_congr rfl
-    intro a ha
-    rw [setOpen_of_ne]
-    exact (Finset.mem_erase.mp ha).1
-  · simp [setOpen_self]
+  have hfac : (fun a => if ω' a then pf a else 1 - pf a) =
+      Function.update (fun a => if ω a then pf a else 1 - pf a) e.1
+        (if ω' e.1 then pf e.1 else 1 - pf e.1) :=
+    Function.eq_update_iff.mpr ⟨rfl, fun a ha => by rw [hagree a ha]⟩
+  rw [hfac, Finset.prod_update_of_mem he, Finset.sdiff_singleton_eq_erase, mul_comm]
+
+lemma edgeProductW_setOpen (pf : Sym2 V → ℝ) (e : G.edgeSet)
+    (ω : ConfigSpace (Sym2 V)) :
+    edgeProductW G pf (setOpen e.1 ω) =
+      (∏ a ∈ G.edgeFinset.erase e.1, (if ω a then pf a else 1 - pf a)) * pf e.1 := by
+  rw [edgeProductW_eq_of_eq_off G pf e (fun a ha => setOpen_of_ne ha ω)]
+  simp [setOpen_self]
 
 lemma edgeProductW_setClosed (pf : Sym2 V → ℝ) (e : G.edgeSet)
     (ω : ConfigSpace (Sym2 V)) :
     edgeProductW G pf (setClosed e.1 ω) =
       (∏ a ∈ G.edgeFinset.erase e.1, (if ω a then pf a else 1 - pf a)) *
         (1 - pf e.1) := by
-  unfold edgeProductW
-  have he : e.1 ∈ G.edgeFinset := by
-    rw [SimpleGraph.mem_edgeFinset]
-    exact e.2
-  rw [← Finset.prod_erase_mul _ _ he]
-  congr 1
-  · apply Finset.prod_congr rfl
-    intro a ha
-    rw [setClosed_of_ne]
-    exact (Finset.mem_erase.mp ha).1
-  · simp [setClosed_self]
+  rw [edgeProductW_eq_of_eq_off G pf e (fun a ha => setClosed_of_ne ha ω)]
+  simp [setClosed_self]
 
 lemma activeWeight_open_closed_comparison {pf : Sym2 V → ℝ}
     (hpf : ∀ e, 0 < pf e) (hpf1 : ∀ e, pf e < 1)
@@ -298,26 +293,14 @@ lemma openMarginal_eq_closedFiber (μ : ConfigSpace E → ℝ) (e : E) :
     simp [setOpen]
   · intro ω hω
     simp only [Finset.mem_filter] at hω
-    funext x
-    by_cases hx : x = e
-    · subst hx
-      simp [hω.2]
-    · simp [setOpen_of_ne hx, setClosed_of_ne hx]
+    simp [setOpen, setClosed, hω.2]
   · intro ψ hψ
     simp only [Finset.mem_filter] at hψ
-    funext x
-    by_cases hx : x = e
-    · subst hx
-      simp [hψ.2]
-    · simp [setOpen_of_ne hx, setClosed_of_ne hx]
+    simp [setOpen, setClosed, hψ.2]
   · intro ω hω
     simp only [Finset.mem_filter] at hω
     congr 1
-    funext x
-    by_cases hx : x = e
-    · subst hx
-      simp [hω.2]
-    · simp [setOpen_of_ne hx, setClosed_of_ne hx]
+    simp [setOpen, setClosed, hω.2]
 
 lemma activeClosedFiber_pairMass_eq_one (μ : ConfigSpace E → ℝ)
     (hμ1 : ∑ ω, μ ω = 1) (e : E) :
@@ -331,11 +314,7 @@ lemma activeClosedFiber_pairMass_eq_one (μ : ConfigSpace E → ℝ)
     intro ψ hψ
     simp only [Finset.mem_filter] at hψ
     congr 1
-    funext x
-    by_cases hx : x = e
-    · subst hx
-      simp [hψ.2]
-    · simp [setClosed_of_ne hx]
+    simp [setClosed, hψ.2]
   rw [hclosed]
   unfold openMarginal
   rw [show Finset.univ.filter (fun ω : ConfigSpace E => ω e = false) =

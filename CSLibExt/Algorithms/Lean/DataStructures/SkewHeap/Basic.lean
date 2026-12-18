@@ -293,6 +293,26 @@ theorem mset_merge (t1 t2 : Tree α) :
 theorem set_merge (t1 t2 : Tree α) : toSet (merge t1 t2) = toSet t1 ∪ toSet t2 := by
   simp [toSet_eq, mset_merge, msetToSet_add]
 
+/-- If `heap (.node l a r)`, `heap m`, `toSet m = toSet t ∪ toSet r`,
+and `a ≤ x` for every `x ∈ toSet t`, then `heap (.node l a m)`: the
+root `a` stays below the tree `m` that replaces `r` in place. -/
+private theorem heap_node_replace_right_of_toSet_eq {l r m t : Tree α} {a : α}
+    (h : heap (.node l a r)) (hm : heap m) (hs : toSet m = toSet t ∪ toSet r)
+    (ht : ∀ x ∈ toSet t, a ≤ x) : heap (.node l a m) := by
+  rw [heap_node, hs, Set.forall_mem_union]
+  exact ⟨h.1, hm, h.2.2.1, ⟨ht, h.2.2.2⟩⟩
+
+/-- If `heap (.node l a r)`, `heap m`, `toSet m = toSet t ∪ toSet r`,
+and `a ≤ x` for every `x ∈ toSet t`, then `heap (.node m a l)`: the
+root `a` stays below the tree `m` that replaces `r` and is swapped to
+the left. -/
+private theorem heap_node_swap_of_toSet_eq {l r m t : Tree α} {a : α}
+    (h : heap (.node l a r)) (hm : heap m) (hs : toSet m = toSet t ∪ toSet r)
+    (ht : ∀ x ∈ toSet t, a ≤ x) : heap (.node m a l) := by
+  obtain ⟨hl, hm', hl_ge, hm_ge⟩ :=
+    heap_node.mp (heap_node_replace_right_of_toSet_eq h hm hs ht)
+  exact heap_node.mpr ⟨hm', hl, hm_ge, hl_ge⟩
+
 /-- If `heap t1` and `heap t2`, then `heap (merge t1 t2)`.
 (T. Nipkow, "Skew Heap", AFP 2014, `Skew_Heap.thy`, `heap_merge`.) -/
 theorem heap_merge {t1 t2 : Tree α} (h1 : heap t1) (h2 : heap t2) :
@@ -301,30 +321,13 @@ theorem heap_merge {t1 t2 : Tree α} (h1 : heap t1) (h2 : heap t2) :
   | case1 t => simpa [merge] using h2
   | case2 t ht => simpa [merge_leaf_right] using h1
   | case3 l1 a1 r1 l2 a2 r2 h ih =>
-    have h1' := (heap_node).mp h1
-    have hmerge : heap (merge (.node l2 a2 r2) r1) := ih h2 h1'.2.1
-    rw [show merge (.node l1 a1 r1) (.node l2 a2 r2) =
-      .node (merge (.node l2 a2 r2) r1) a1 l1 by simp [merge, h]]
-    rw [heap_node]
-    refine ⟨hmerge, h1'.1, ?_, h1'.2.2.1⟩
-    intro x hx
-    rw [set_merge] at hx
-    rcases hx with hx | hx
-    · exact le_trans h (heap_all_ge h2 x hx)
-    · exact h1'.2.2.2 x hx
+    rw [merge_node_node, ite_eq_left h]
+    exact heap_node_swap_of_toSet_eq h1 (ih h2 h1.2.1) (set_merge _ _)
+      fun x hx => le_trans h (heap_all_ge h2 x hx)
   | case4 l1 a1 r1 l2 a2 r2 h ih =>
-    have h1' := (heap_node).mp h1
-    have h2' := (heap_node).mp h2
-    have hmerge : heap (merge (.node l1 a1 r1) r2) := ih h1 h2'.2.1
-    rw [show merge (.node l1 a1 r1) (.node l2 a2 r2) =
-      .node (merge (.node l1 a1 r1) r2) a2 l2 by simp [merge, h]]
-    rw [heap_node]
-    refine ⟨hmerge, h2'.1, ?_, h2'.2.2.1⟩
-    intro x hx
-    rw [set_merge] at hx
-    rcases hx with hx | hx
-    · exact le_trans (le_of_lt (lt_of_not_ge h)) (heap_all_ge h1 x hx)
-    · exact h2'.2.2.2 x hx
+    rw [merge_node_node, ite_eq_right h]
+    exact heap_node_swap_of_toSet_eq h2 (ih h1 h2.2.1) (set_merge _ _)
+      fun x hx => le_trans (le_of_lt (lt_of_not_ge h)) (heap_all_ge h1 x hx)
 
 /-- A merge operation on trees over a linearly ordered type, with two
 proof fields: for all trees `t1` and `t2`,
@@ -511,53 +514,21 @@ theorem heap_merge2 {t1 t2 : Tree α} (h1 : heap t1) (h2 : heap t2) :
   induction t1, t2 using merge2.induct with
   | case1 => simp only [merge2]; exact heap_leaf
   | case2 l2 a2 r2 ih =>
-    have h2' := (heap_node).mp h2
-    have hmerge : heap (merge2 r2 .leaf) := ih h2'.2.1 heap_leaf
-    rw [show merge2 (Tree.leaf : Tree α) (.node l2 a2 r2) =
-      .node (merge2 r2 .leaf) a2 l2 by simp [merge2]]
-    rw [heap_node]
-    refine ⟨hmerge, h2'.1, ?_, h2'.2.2.1⟩
-    intro x hx
-    rw [set_merge2] at hx
-    rcases hx with hx | hx
-    · exact heap_all_ge h2 x (by simp [toSet_node, hx])
-    · simp at hx
+    rw [merge2]
+    exact heap_node_swap_of_toSet_eq (t := .leaf) h2 (ih h2.2.1 heap_leaf)
+      (by simp [set_merge2]) (by simp)
   | case3 l1 a1 r1 ih =>
-    have h1' := (heap_node).mp h1
-    have hmerge : heap (merge2 r1 .leaf) := ih h1'.2.1 heap_leaf
-    rw [show merge2 (.node l1 a1 r1) (Tree.leaf : Tree α) =
-      .node (merge2 r1 .leaf) a1 l1 by simp [merge2]]
-    rw [heap_node]
-    refine ⟨hmerge, h1'.1, ?_, h1'.2.2.1⟩
-    intro x hx
-    rw [set_merge2] at hx
-    rcases hx with hx | hx
-    · exact heap_all_ge h1 x (by simp [toSet_node, hx])
-    · simp at hx
+    rw [merge2]
+    exact heap_node_swap_of_toSet_eq (t := .leaf) h1 (ih h1.2.1 heap_leaf)
+      (by simp [set_merge2]) (by simp)
   | case4 l1 a1 r1 l2 a2 r2 h ih =>
-    have h1' := (heap_node).mp h1
-    have hmerge : heap (merge2 (.node l2 a2 r2) r1) := ih h2 h1'.2.1
-    rw [show merge2 (.node l1 a1 r1) (.node l2 a2 r2) =
-      .node (merge2 (.node l2 a2 r2) r1) a1 l1 by simp [merge2, h]]
-    rw [heap_node]
-    refine ⟨hmerge, h1'.1, ?_, h1'.2.2.1⟩
-    intro x hx
-    rw [set_merge2] at hx
-    rcases hx with hx | hx
-    · exact le_trans h (heap_all_ge h2 x hx)
-    · exact h1'.2.2.2 x hx
+    rw [merge2, ite_eq_left h]
+    exact heap_node_swap_of_toSet_eq h1 (ih h2 h1.2.1) (set_merge2 _ _)
+      fun x hx => le_trans h (heap_all_ge h2 x hx)
   | case5 l1 a1 r1 l2 a2 r2 h ih =>
-    have h2' := (heap_node).mp h2
-    have hmerge : heap (merge2 (.node l1 a1 r1) r2) := ih h1 h2'.2.1
-    rw [show merge2 (.node l1 a1 r1) (.node l2 a2 r2) =
-      .node (merge2 (.node l1 a1 r1) r2) a2 l2 by simp [merge2, h]]
-    rw [heap_node]
-    refine ⟨hmerge, h2'.1, ?_, h2'.2.2.1⟩
-    intro x hx
-    rw [set_merge2] at hx
-    rcases hx with hx | hx
-    · exact le_trans (le_of_lt (lt_of_not_ge h)) (heap_all_ge h1 x hx)
-    · exact h2'.2.2.2 x hx
+    rw [merge2, ite_eq_right h]
+    exact heap_node_swap_of_toSet_eq h2 (ih h1 h2.2.1) (set_merge2 _ _)
+      fun x hx => le_trans (le_of_lt (lt_of_not_ge h)) (heap_all_ge h1 x hx)
 
 /- ## The naive merge (§14.1) -/
 
@@ -632,29 +603,14 @@ theorem heap_naiveMerge {t1 t2 : Tree α} (h1 : heap t1) (h2 : heap t2) :
   | case1 t => simpa [naiveMerge] using h2
   | case2 t ht => simpa [naiveMerge_leaf_right] using h1
   | case3 l1 a1 r1 l2 a2 r2 h ih =>
-    have h1' := (heap_node).mp h1
-    have hmerge : heap (naiveMerge r1 (.node l2 a2 r2)) := ih h1'.2.1 h2
-    rw [show naiveMerge (.node l1 a1 r1) (.node l2 a2 r2) =
-      .node l1 a1 (naiveMerge r1 (.node l2 a2 r2)) by simp [naiveMerge, h]]
-    rw [heap_node]
-    refine ⟨h1'.1, hmerge, h1'.2.2.1, ?_⟩
-    intro x hx
-    rw [set_naiveMerge] at hx
-    rcases hx with hx | hx
-    · exact h1'.2.2.2 x hx
-    · exact le_trans h (heap_all_ge h2 x hx)
+    rw [naiveMerge_node_node, ite_eq_left h]
+    exact heap_node_replace_right_of_toSet_eq h1 (ih h1.2.1 h2)
+      (by rw [set_naiveMerge, Set.union_comm])
+      fun x hx => le_trans h (heap_all_ge h2 x hx)
   | case4 l1 a1 r1 l2 a2 r2 h ih =>
-    have h2' := (heap_node).mp h2
-    have hmerge : heap (naiveMerge (.node l1 a1 r1) r2) := ih h1 h2'.2.1
-    rw [show naiveMerge (.node l1 a1 r1) (.node l2 a2 r2) =
-      .node l2 a2 (naiveMerge (.node l1 a1 r1) r2) by simp [naiveMerge, h]]
-    rw [heap_node]
-    refine ⟨h2'.1, hmerge, h2'.2.2.1, ?_⟩
-    intro x hx
-    rw [set_naiveMerge] at hx
-    rcases hx with hx | hx
-    · exact le_trans (le_of_lt (lt_of_not_ge h)) (heap_all_ge h1 x hx)
-    · exact h2'.2.2.2 x hx
+    rw [naiveMerge_node_node, ite_eq_right h]
+    exact heap_node_replace_right_of_toSet_eq h2 (ih h1 h2.2.1) (set_naiveMerge _ _)
+      fun x hx => le_trans (le_of_lt (lt_of_not_ge h)) (heap_all_ge h1 x hx)
 
 
 end SkewHeap

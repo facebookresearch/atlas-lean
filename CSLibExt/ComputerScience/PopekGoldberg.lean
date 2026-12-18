@@ -655,74 +655,33 @@ private def emuTrap (q w : Nat) (hq : 2 ≤ q)
 
 /-- Why true: `hClassify` makes every innocuous routine definitionally `[i]`. -/
 private theorem pgb_direct_gap_efficiency (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
-    (hRoom : 6 ≤ q)
     (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
     (MemTrap : Instr → MachineState q w → Prop)
-    (encodePSW : PSW q → Fin w) (decodePSW : Fin w → PSW q)
-    (entryPSW : PSW q)
-    (cA cR cFlag cWin : Fin q)
-    (hCells : cWin = pickWindow q hRoom cA cR ∧
-      cFlag = pickFlag q hRoom cA cR)
-    (hDistinct : cFlag.val ≠ 0 ∧ cFlag.val ≠ 1 ∧ cWin.val ≠ 0 ∧
-      cWin.val ≠ 1 ∧ cFlag ≠ cWin ∧ cFlag ≠ cA ∧ cFlag ≠ cR ∧
-      cWin ≠ cA ∧ cWin ≠ cR)
     (classify : Instr → Bool)
     (hClassify : ∀ (i : Instr),
       Innocuous q w hq hw Instr step MemTrap i → classify i = false)
     (copyBefore copyAfter : Instr → List Instr)
     (copyDispBefore copyDispAfter allocator retSeq : List Instr)
-    (hCodec : ∀ p, decodePSW (encodePSW p) = p)
-    (hTrap : TrapCellDiscipline q w hq hw Instr step MemTrap encodePSW decodePSW)
-    (hLocal : StepLocality q w hq hw Instr step MemTrap encodePSW decodePSW)
     : Efficiency q w hq hw Instr step MemTrap
         (mkControl Instr classify copyBefore copyAfter copyDispBefore
           copyDispAfter allocator retSeq) := by
   intro i hi
   have hc := hClassify i hi
-  have _ := entryPSW
-  have _ := hCells
-  have _ := hDistinct
-  have _ := hCodec
-  have _ := hTrap
-  have _ := hLocal
   simp only [mkControl, mkRoutine, hc]
 
 /-- Why true: `hCodec` and `hDistinct` replay guest PSW, pc, bound, cell0. -/
 private theorem pgb_direct_gap_injective (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
-    (hRoom : 6 ≤ q)
-    (Instr : Type)
-    (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
-    (MemTrap : Instr → MachineState q w → Prop)
     (encodePSW : PSW q → Fin w) (decodePSW : Fin w → PSW q)
     (entryPSW : PSW q)
     (cA cR cFlag cWin : Fin q)
-    (hCells : cWin = pickWindow q hRoom cA cR ∧
-      cFlag = pickFlag q hRoom cA cR)
     (hDistinct : cFlag.val ≠ 0 ∧ cFlag.val ≠ 1 ∧ cWin.val ≠ 0 ∧
       cWin.val ≠ 1 ∧ cFlag ≠ cWin ∧ cFlag ≠ cA ∧ cFlag ≠ cR ∧
       cWin ≠ cA ∧ cWin ≠ cR)
-    (classify : Instr → Bool)
-    (hClassify : ∀ (i : Instr),
-      Innocuous q w hq hw Instr step MemTrap i → classify i = false)
-    (copyBefore copyAfter : Instr → List Instr)
-    (copyDispBefore copyDispAfter allocator retSeq : List Instr)
     (hCodec : ∀ p, decodePSW (encodePSW p) = p)
-    (hTrap : TrapCellDiscipline q w hq hw Instr step MemTrap encodePSW decodePSW)
-    (hLocal : StepLocality q w hq hw Instr step MemTrap encodePSW decodePSW)
     : Function.Injective
         (mkToHost q w hw hq entryPSW encodePSW cFlag cWin) := by
   intro t1 t2 hEq
-  have _ := hCells
-  have _ := hClassify
-  have _ := copyBefore
-  have _ := copyAfter
-  have _ := copyDispBefore
-  have _ := copyDispAfter
-  have _ := allocator
-  have _ := retSeq
-  have _ := hTrap
-  have _ := hLocal
   obtain ⟨s1, h1⟩ := t1
   obtain ⟨s2, h2⟩ := t2
   have hWNe : cWin ≠ cFlag := Ne.symm hDistinct.2.2.2.2.1
@@ -1216,12 +1175,6 @@ private theorem pgb_direct_gap_commute (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     (hDistinct : cFlag.val ≠ 0 ∧ cFlag.val ≠ 1 ∧ cWin.val ≠ 0 ∧
       cWin.val ≠ 1 ∧ cFlag ≠ cWin ∧ cFlag ≠ cA ∧ cFlag ≠ cR ∧
       cWin ≠ cA ∧ cWin ≠ cR)
-    (classify : Instr → Bool)
-    (hClassify : ∀ (i : Instr),
-      Innocuous q w hq hw Instr step MemTrap i → classify i = false)
-    (copyBefore copyAfter : Instr → List Instr)
-    (copyDispBefore copyDispAfter allocator retSeq : List Instr)
-    (hCodec : ∀ p, decodePSW (encodePSW p) = p)
     (hTrap : TrapCellDiscipline q w hq hw Instr step MemTrap encodePSW decodePSW)
     (hLocal : StepLocality q w hq hw Instr step MemTrap encodePSW decodePSW)
     : ∀ (i : Instr), Innocuous q w hq hw Instr step MemTrap i →
@@ -1241,15 +1194,6 @@ private theorem pgb_direct_gap_commute (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
             (RunSeq Instr step [i] (mkToHost q w hw hq entryPSW encodePSW
               cFlag cWin ⟨s, h⟩)).store ⟨1, by omega⟩ := by
   intro i hi s h h' hnt
-  have _ := classify
-  have _ := hClassify
-  have _ := copyBefore
-  have _ := copyAfter
-  have _ := copyDispBefore
-  have _ := copyDispAfter
-  have _ := allocator
-  have _ := retSeq
-  have _ := hCodec
   have hH : ¬MemTrap i (mkToHost q w hw hq entryPSW encodePSW cFlag cWin ⟨s, h⟩) :=
     pgb_comm_gap_notrap q w hq hw hRoom Instr step MemTrap encodePSW decodePSW
       entryPSW cA cR cFlag cWin hCells hDistinct hTrap i s h hnt
@@ -1309,14 +1253,12 @@ private theorem gapDirect (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
             ⟨step i s, h'⟩).store ⟨1, by omega⟩ =
             (RunSeq Instr step [i] (mkToHost q w hw hq entryPSW encodePSW
               cFlag cWin ⟨s, h⟩)).store ⟨1, by omega⟩ := by
-  exact ⟨pgb_direct_gap_efficiency q w hq hw hRoom Instr step MemTrap encodePSW decodePSW entryPSW
-    cA cR cFlag cWin hCells hDistinct classify hClassify copyBefore copyAfter copyDispBefore
-    copyDispAfter allocator retSeq hCodec hTrap hLocal, pgb_direct_gap_injective q w hq hw hRoom
-    Instr step MemTrap encodePSW decodePSW entryPSW cA cR cFlag cWin hCells hDistinct classify
-    hClassify copyBefore copyAfter copyDispBefore copyDispAfter allocator retSeq hCodec hTrap
-    hLocal, pgb_direct_gap_commute q w hq hw hRoom Instr step MemTrap encodePSW decodePSW entryPSW
-    cA cR cFlag cWin hCells hDistinct classify hClassify copyBefore copyAfter copyDispBefore
-    copyDispAfter allocator retSeq hCodec hTrap hLocal⟩
+  exact ⟨pgb_direct_gap_efficiency q w hq hw Instr step MemTrap classify hClassify copyBefore
+    copyAfter copyDispBefore copyDispAfter allocator retSeq,
+    pgb_direct_gap_injective q w hq hw encodePSW decodePSW entryPSW cA cR cFlag cWin hDistinct
+      hCodec,
+    pgb_direct_gap_commute q w hq hw hRoom Instr step MemTrap encodePSW decodePSW entryPSW
+      cA cR cFlag cWin hCells hDistinct hTrap hLocal⟩
 
 /-- Why true: trap discipline mode/relocation invariance carries trap to host. -/
 private theorem pgb_trap_gap_mem (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
@@ -1448,8 +1390,6 @@ private theorem pgb_trap_gap_dispatch (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
           ⟨Function.update s.store cR (encodePSW p), s.psw⟩).store =
           Function.update s.store cR (encodePSW p))
     (hEntryMode : entryPSW.mode = .supervisor)
-    (hEntryRel : (entryPSW.rel.reloc : Nat) = 0)
-    (hEntryBound : (entryPSW.rel.bound : Nat) = q - 1)
     (hEntryLand : (∀ p, decodePSW (encodePSW p) = p) →
       ∀ (i : Instr) (s : MachineState q w),
         s.store ⟨1, by omega⟩ = encodePSW entryPSW →
@@ -1509,11 +1449,8 @@ private theorem pgb_trap_gap_dispatch (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
         (RunSeq Instr step dFlag s).psw.rel = s.psw.rel ∧
         (RunSeq Instr step dFlag s).psw.mode = .supervisor ∧
         ProperPrefixesSupervisor Instr step dFlag s)
-    (classify : Instr → Bool)
-    (copyBefore copyAfter : Instr → List Instr)
     (hCodec : ∀ p, decodePSW (encodePSW p) = p)
     (hTrap : TrapCellDiscipline q w hq hw Instr step MemTrap encodePSW decodePSW)
-    (hLocal : StepLocality q w hq hw Instr step MemTrap encodePSW decodePSW)
     : ∀ (i : Instr) (s : MachineState q w)
         (h : WindowSupported q w hw 1 s)
         (h' : WindowSupported q w hw 1 (step i s)),
@@ -1536,12 +1473,6 @@ private theorem pgb_trap_gap_dispatch (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   intro i s h h' hTrapS
   have _ := hRoom
   have _ := hCells
-  have _ := hEntryRel
-  have _ := hEntryBound
-  have _ := classify
-  have _ := copyBefore
-  have _ := copyAfter
-  have _ := hLocal
   have hF0 := hDistinct.1
   have hF1 := hDistinct.2.1
   have hW0 := hDistinct.2.2.1
@@ -1863,15 +1794,11 @@ private theorem pgb_trap_gap_dispatch (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
 
 /-- Dispatcher trap entry via shared entry landing and prefix discipline. -/
 private theorem pgb_trap_gap_entry (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
-    (hRoom : 6 ≤ q)
     (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
-    (MemTrap : Instr → MachineState q w → Prop)
     (encodePSW : PSW q → Fin w) (decodePSW : Fin w → PSW q)
     (entryPSW : PSW q)
     (cA cR cFlag cWin : Fin q)
-    (hCells : cWin = pickWindow q hRoom cA cR ∧
-      cFlag = pickFlag q hRoom cA cR)
     (hDistinct : cFlag.val ≠ 0 ∧ cFlag.val ≠ 1 ∧ cWin.val ≠ 0 ∧
       cWin.val ≠ 1 ∧ cFlag ≠ cWin ∧ cFlag ≠ cA ∧ cFlag ≠ cR ∧
       cWin ≠ cA ∧ cWin ≠ cR)
@@ -1903,8 +1830,6 @@ private theorem pgb_trap_gap_entry (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
           ⟨Function.update s.store cR (encodePSW p), s.psw⟩).store =
           Function.update s.store cR (encodePSW p))
     (hEntryMode : entryPSW.mode = .supervisor)
-    (hEntryRel : (entryPSW.rel.reloc : Nat) = 0)
-    (hEntryBound : (entryPSW.rel.bound : Nat) = q - 1)
     (hEntryLand : (∀ p, decodePSW (encodePSW p) = p) →
       ∀ (i : Instr) (s : MachineState q w),
         s.store ⟨1, by omega⟩ = encodePSW entryPSW →
@@ -1967,20 +1892,12 @@ private theorem pgb_trap_gap_entry (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     (classify : Instr → Bool)
     (copyBefore copyAfter : Instr → List Instr)
     (hCodec : ∀ p, decodePSW (encodePSW p) = p)
-    (hTrap : TrapCellDiscipline q w hq hw Instr step MemTrap encodePSW decodePSW)
-    (hLocal : StepLocality q w hq hw Instr step MemTrap encodePSW decodePSW)
     : DispatcherTrapEntry q w hq Instr step encodePSW decodePSW entryPSW
         (mkControl Instr classify copyBefore copyAfter copyDispBefore
           copyDispAfter allocator retSeq) := by
-  have _ := hRoom
-  have _ := hCells
-  have _ := hEntryRel
-  have _ := hEntryBound
   have _ := classify
   have _ := copyBefore
   have _ := copyAfter
-  have _ := hTrap
-  have _ := hLocal
   have hAppend : ∀ (a b : List Instr) (t : MachineState q w),
       RunSeq Instr step (a ++ b) t =
         RunSeq Instr step b (RunSeq Instr step a t) := by
@@ -2178,8 +2095,6 @@ private theorem gapTrap (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
           ⟨Function.update s.store cR (encodePSW p), s.psw⟩).store =
           Function.update s.store cR (encodePSW p))
     (hEntryMode : entryPSW.mode = .supervisor)
-    (hEntryRel : (entryPSW.rel.reloc : Nat) = 0)
-    (hEntryBound : (entryPSW.rel.bound : Nat) = q - 1)
     (hEntryLand : (∀ p, decodePSW (encodePSW p) = p) →
       ∀ (i : Instr) (s : MachineState q w),
         s.store ⟨1, by omega⟩ = encodePSW entryPSW →
@@ -2243,7 +2158,6 @@ private theorem gapTrap (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     (copyBefore copyAfter : Instr → List Instr)
     (hCodec : ∀ p, decodePSW (encodePSW p) = p)
     (hTrap : TrapCellDiscipline q w hq hw Instr step MemTrap encodePSW decodePSW)
-    (hLocal : StepLocality q w hq hw Instr step MemTrap encodePSW decodePSW)
     : (∀ (i : Instr) (s : MachineState q w)
         (h : WindowSupported q w hw 1 s),
         MemTrap i s →
@@ -2275,14 +2189,14 @@ private theorem gapTrap (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
       entryPSW cA cR cFlag cWin hDistinct hTrap
   · exact pgb_trap_gap_dispatch q w hq hw hRoom Instr step MemTrap encodePSW
       decodePSW entryPSW cA cR cFlag cWin hCells hDistinct allocator
-      encodeReloc hAllocSpec retSeq hRetSpec hEntryMode hEntryRel hEntryBound
+      encodeReloc hAllocSpec retSeq hRetSpec hEntryMode
       hEntryLand dA dWin dR dFlag copyDispBefore copyDispAfter hCompD hDA
-      hDWin hDR hDFlag classify copyBefore copyAfter hCodec hTrap hLocal
-  · exact pgb_trap_gap_entry q w hq hw hRoom Instr step MemTrap encodePSW
-      decodePSW entryPSW cA cR cFlag cWin hCells hDistinct allocator
-      encodeReloc hAllocSpec retSeq hRetSpec hEntryMode hEntryRel hEntryBound
+      hDWin hDR hDFlag hCodec hTrap
+  · exact pgb_trap_gap_entry q w hq hw Instr step encodePSW
+      decodePSW entryPSW cA cR cFlag cWin hDistinct allocator
+      encodeReloc hAllocSpec retSeq hRetSpec hEntryMode
       hEntryLand dA dWin dR dFlag copyDispBefore copyDispAfter hCompD hDA
-      hDWin hDR hDFlag classify copyBefore copyAfter hCodec hTrap hLocal
+      hDWin hDR hDFlag classify copyBefore copyAfter hCodec
 
 /-- Scratch cell choice: `cA` when it differs from `cR`, else the first of
     `5`, `4`, `3`, `2` differing from `cFlag`, `cWin`, and `cA`. -/
@@ -2395,15 +2309,12 @@ private theorem pgb_sens4_gap_commute (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
           ⟨Function.update s.store cR (encodePSW p), s.psw⟩).store =
           Function.update s.store cR (encodePSW p))
     (hEntryMode : entryPSW.mode = .supervisor)
-    (hEntryRel : (entryPSW.rel.reloc : Nat) = 0)
-    (hEntryBound : (entryPSW.rel.bound : Nat) = q - 1)
     (hEntryLand : (∀ p, decodePSW (encodePSW p) = p) →
       ∀ (i : Instr) (s : MachineState q w),
         s.store ⟨1, by omega⟩ = encodePSW entryPSW →
         TrapsAt q w hq Instr step encodePSW decodePSW i s →
         (step i s).psw = entryPSW)
     (cS : Fin q)
-    (hScratchEq : cS = pickScratch q hRoom cA cR cFlag cWin)
     (hScratchDistinct : cS.val ≠ 0 ∧ cS.val ≠ 1 ∧ cS ≠ cFlag ∧
       cS ≠ cWin ∧ cS ≠ cR)
     (sWin wWin wR wFlag wA copyBefore copyAfter : Instr → List Instr)
@@ -2480,10 +2391,8 @@ private theorem pgb_sens4_gap_commute (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
     (classify : Instr → Bool)
     (hClassifySens : ∀ (i : Instr),
       ¬Innocuous q w hq hw Instr step MemTrap i → classify i = true)
-    (copyDispBefore copyDispAfter : List Instr)
     (hCodec : ∀ p, decodePSW (encodePSW p) = p)
     (hTrap : TrapCellDiscipline q w hq hw Instr step MemTrap encodePSW decodePSW)
-    (hLocal : StepLocality q w hq hw Instr step MemTrap encodePSW decodePSW)
     (hSensSubsetPriv : ∀ (i : Instr),
       Sensitive q w hq hw Instr step MemTrap i →
         Privileged q w hq Instr step MemTrap encodePSW decodePSW i)
@@ -2507,11 +2416,6 @@ private theorem pgb_sens4_gap_commute (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
               allocator retSeq (classify i)) (mkToHost q w hw hq entryPSW
               encodePSW cFlag cWin ⟨s, h⟩)).store ⟨1, by omega⟩) := by
   intro i hNotInn s h h' hnt
-  have _ := hLocal
-  have _ := copyDispBefore
-  have _ := copyDispAfter
-  have _ := hEntryRel
-  have _ := hEntryBound
   have hClass := hClassifySens i hNotInn
   have hSens : Sensitive q w hq hw Instr step MemTrap i :=
     Classical.byContradiction (fun hNS => hNotInn hNS)
@@ -2878,9 +2782,6 @@ private theorem pgb_sens4_gap_commute (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   · have hNe : cA ≠ cR := hEq
     have hCase := hCompR.2 hNe i
     obtain ⟨hCB, hCA⟩ := hCase
-    have _ : cS = cA := by
-      rw [hScratchEq]
-      simp only [pickScratch, ite_eq_right hNe]
     set s4 : MachineState q w := RunSeq Instr step (wR i) s3
     obtain ⟨hWROut, hWRFrame, hWRRel, hWRMode, _⟩ :=
       (hWR i).2 s3 hS3Mode hS3Rel
@@ -3072,15 +2973,11 @@ private theorem pgb_sens4_gap_commute (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
 /-- Sensitive-path supervisor-execution subgap: routine prefixes stay in
     supervisor mode from a trap landing on the shared entry. -/
 private theorem pgb_sens4_gap_supexec (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
-    (hRoom : 6 ≤ q)
     (Instr : Type)
     (step : ∀ {q : Nat}, Instr → MachineState q w → MachineState q w)
-    (MemTrap : Instr → MachineState q w → Prop)
     (encodePSW : PSW q → Fin w) (decodePSW : Fin w → PSW q)
     (entryPSW : PSW q)
     (cA cR cFlag cWin : Fin q)
-    (hCells : cWin = pickWindow q hRoom cA cR ∧
-      cFlag = pickFlag q hRoom cA cR)
     (hDistinct : cFlag.val ≠ 0 ∧ cFlag.val ≠ 1 ∧ cWin.val ≠ 0 ∧
       cWin.val ≠ 1 ∧ cFlag ≠ cWin ∧ cFlag ≠ cA ∧ cFlag ≠ cR ∧
       cWin ≠ cA ∧ cWin ≠ cR)
@@ -3112,17 +3009,12 @@ private theorem pgb_sens4_gap_supexec (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
           ⟨Function.update s.store cR (encodePSW p), s.psw⟩).store =
           Function.update s.store cR (encodePSW p))
     (hEntryMode : entryPSW.mode = .supervisor)
-    (hEntryRel : (entryPSW.rel.reloc : Nat) = 0)
-    (hEntryBound : (entryPSW.rel.bound : Nat) = q - 1)
     (hEntryLand : (∀ p, decodePSW (encodePSW p) = p) →
       ∀ (i : Instr) (s : MachineState q w),
         s.store ⟨1, by omega⟩ = encodePSW entryPSW →
         TrapsAt q w hq Instr step encodePSW decodePSW i s →
         (step i s).psw = entryPSW)
     (cS : Fin q)
-    (hScratchEq : cS = pickScratch q hRoom cA cR cFlag cWin)
-    (hScratchDistinct : cS.val ≠ 0 ∧ cS.val ≠ 1 ∧ cS ≠ cFlag ∧
-      cS ≠ cWin ∧ cS ≠ cR)
     (sWin wWin wR wFlag wA copyBefore copyAfter : Instr → List Instr)
     (hCompR : (cA = cR → ∀ (i : Instr),
         copyBefore i = sWin i ++ wWin i ++ wA i ∧
@@ -3195,8 +3087,6 @@ private theorem pgb_sens4_gap_supexec (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
         (RunSeq Instr step (wA i) s).psw.mode = .supervisor ∧
         ProperPrefixesSupervisor Instr step (wA i) s)
     (classify : Instr → Bool)
-    (hClassifySens : ∀ (i : Instr),
-      ¬Innocuous q w hq hw Instr step MemTrap i → classify i = true)
     (dA dWin dR dFlag copyDispBefore copyDispAfter : List Instr)
     (hCompD : copyDispBefore = dA ++ dWin ∧ copyDispAfter = dR ++ dFlag)
     (hDA : dA ≠ [] ∧
@@ -3252,24 +3142,9 @@ private theorem pgb_sens4_gap_supexec (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
         (RunSeq Instr step dFlag s).psw.mode = .supervisor ∧
         ProperPrefixesSupervisor Instr step dFlag s)
     (hCodec : ∀ p, decodePSW (encodePSW p) = p)
-    (hTrap : TrapCellDiscipline q w hq hw Instr step MemTrap encodePSW decodePSW)
-    (hLocal : StepLocality q w hq hw Instr step MemTrap encodePSW decodePSW)
-    (hSensSubsetPriv : ∀ (i : Instr),
-      Sensitive q w hq hw Instr step MemTrap i →
-        Privileged q w hq Instr step MemTrap encodePSW decodePSW i)
     : SupervisorExecution q w hq Instr step encodePSW decodePSW entryPSW
         (mkControl Instr classify copyBefore copyAfter copyDispBefore
           copyDispAfter allocator retSeq) := by
-  have _ := hRoom
-  have _ := hCells
-  have _ := hEntryRel
-  have _ := hEntryBound
-  have _ := hScratchEq
-  have _ := hScratchDistinct
-  have _ := hClassifySens
-  have _ := hTrap
-  have _ := hLocal
-  have _ := hSensSubsetPriv
   have hAppend : ∀ (a b : List Instr) (t : MachineState q w),
       RunSeq Instr step (a ++ b) t =
         RunSeq Instr step b (RunSeq Instr step a t) := by
@@ -3614,15 +3489,12 @@ private theorem gapSensitive (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
           ⟨Function.update s.store cR (encodePSW p), s.psw⟩).store =
           Function.update s.store cR (encodePSW p))
     (hEntryMode : entryPSW.mode = .supervisor)
-    (hEntryRel : (entryPSW.rel.reloc : Nat) = 0)
-    (hEntryBound : (entryPSW.rel.bound : Nat) = q - 1)
     (hEntryLand : (∀ p, decodePSW (encodePSW p) = p) →
       ∀ (i : Instr) (s : MachineState q w),
         s.store ⟨1, by omega⟩ = encodePSW entryPSW →
         TrapsAt q w hq Instr step encodePSW decodePSW i s →
         (step i s).psw = entryPSW)
     (cS : Fin q)
-    (hScratchEq : cS = pickScratch q hRoom cA cR cFlag cWin)
     (hScratchDistinct : cS.val ≠ 0 ∧ cS.val ≠ 1 ∧ cS ≠ cFlag ∧
       cS ≠ cWin ∧ cS ≠ cR)
     (sWin wWin wR wFlag wA copyBefore copyAfter : Instr → List Instr)
@@ -3755,7 +3627,6 @@ private theorem gapSensitive (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
         ProperPrefixesSupervisor Instr step dFlag s)
     (hCodec : ∀ p, decodePSW (encodePSW p) = p)
     (hTrap : TrapCellDiscipline q w hq hw Instr step MemTrap encodePSW decodePSW)
-    (hLocal : StepLocality q w hq hw Instr step MemTrap encodePSW decodePSW)
     (hSensSubsetPriv : ∀ (i : Instr),
       Sensitive q w hq hw Instr step MemTrap i →
         Privileged q w hq Instr step MemTrap encodePSW decodePSW i)
@@ -3787,9 +3658,9 @@ private theorem gapSensitive (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
   refine ⟨?_, ?_, ?_⟩
   · exact pgb_sens4_gap_commute q w hq hw hRoom Instr step MemTrap encodePSW decodePSW entryPSW cA
       cR cFlag cWin hCells hDistinct allocator encodeReloc hAllocSpec retSeq hRetSpec hEntryMode
-      hEntryRel hEntryBound hEntryLand cS hScratchEq hScratchDistinct sWin wWin wR wFlag wA
-      copyBefore copyAfter hCompR hSWin hWWin hWR hWFlag hWA classify hClassifySens copyDispBefore
-      copyDispAfter hCodec hTrap hLocal hSensSubsetPriv
+      hEntryLand cS hScratchDistinct sWin wWin wR wFlag wA
+      copyBefore copyAfter hCompR hSWin hWWin hWR hWFlag hWA classify hClassifySens
+      hCodec hTrap hSensSubsetPriv
   · refine ⟨hAllocSpec.1, fun i hSens s hMode => ?_⟩
     have hNotInn : ¬Innocuous q w hq hw Instr step MemTrap i :=
       fun h => h (Or.inl hSens)
@@ -3810,12 +3681,11 @@ private theorem gapSensitive (q w : Nat) (hq : 2 ≤ q) (hw : 0 < w)
       obtain ⟨hTrapU, _⟩ := hSensSubsetPriv i hSens' sSup s rfl hMode rfl
         rfl rfl hMemSup hMem
       exact ⟨hTrapU, [i] ++ copyBefore i, copyAfter i ++ retSeq, hRout⟩
-  · exact pgb_sens4_gap_supexec q w hq hw hRoom Instr step MemTrap encodePSW decodePSW entryPSW cA
-      cR cFlag cWin hCells hDistinct allocator encodeReloc hAllocSpec retSeq hRetSpec hEntryMode
-      hEntryRel hEntryBound hEntryLand cS hScratchEq hScratchDistinct sWin wWin wR wFlag wA
-      copyBefore copyAfter hCompR hSWin hWWin hWR hWFlag hWA classify hClassifySens dA dWin dR
-      dFlag copyDispBefore copyDispAfter hCompD hDA hDWin hDR hDFlag hCodec hTrap hLocal
-      hSensSubsetPriv
+  · exact pgb_sens4_gap_supexec q w hq hw Instr step encodePSW decodePSW entryPSW cA
+      cR cFlag cWin hDistinct allocator encodeReloc hAllocSpec retSeq hRetSpec hEntryMode
+      hEntryLand cS sWin wWin wR wFlag wA
+      copyBefore copyAfter hCompR hSWin hWWin hWR hWFlag hWA classify dA dWin dR
+      dFlag copyDispBefore copyDispAfter hCompD hDA hDWin hDR hDFlag hCodec
 
 /-- Restricted sufficiency construction: when sensitive instructions are
 privileged, the PSW codec is lawful (`hCodec`), every memory trap has the
@@ -3843,7 +3713,7 @@ theorem popek_goldberg_window_construction (q w : Nat) (hq : 2 ≤ q) (hw : 0 < 
       Sensitive q w hq hw Instr step MemTrap i →
         Privileged q w hq Instr step MemTrap encodePSW decodePSW i)
     : ExistsWindowVMM q w hq hw Instr step MemTrap encodePSW decodePSW := by
-  obtain ⟨entryPSW, hEntryMode, hEntryRel, hEntryBound, hEntryLand,
+  obtain ⟨entryPSW, hEntryMode, _, _, hEntryLand,
     hTable⟩ := hDispTable
   obtain ⟨allocator, cA, encodeReloc, hAllocNe, hcA0, hcA1, hAllocPre,
     hAllocBody⟩ := hAlloc
@@ -3917,7 +3787,7 @@ theorem popek_goldberg_window_construction (q w : Nat) (hq : 2 ≤ q) (hw : 0 < 
       cWin.val ≠ 1 ∧ cFlag ≠ cWin ∧ cFlag ≠ cA ∧ cFlag ≠ cR ∧
       cWin ≠ cA ∧ cWin ≠ cR :=
     ⟨hFlag0, hFlag1, hWin0, hWin1, hFlagW, hFlagA, hFlagR, hWinA, hWinR⟩
-  set cS := pickScratch q hRoom cA cR cFlag cWin with hScratchEq
+  set cS := pickScratch q hRoom cA cR cFlag cWin
   have hScratchDistinct : cS.val ≠ 0 ∧ cS.val ≠ 1 ∧ cS ≠ cFlag ∧
       cS ≠ cWin ∧ cS ≠ cR :=
     pickScratch_distinct q hRoom cA cR cFlag cWin hcA0 hcA1 hDistinct
@@ -3999,17 +3869,17 @@ theorem popek_goldberg_window_construction (q w : Nat) (hq : 2 ≤ q) (hw : 0 < 
     gapTrap q w hq hw hRoom Instr step MemTrap encodePSW decodePSW
       entryPSW cA cR cFlag cWin hCells hDistinct allocator encodeReloc
       ⟨hAllocNe, hcA0, hcA1, hAllocPre, hAllocBody⟩ retSeq
-      ⟨hRetNe, hcR0, hcR1, hRetPre, hRetBody⟩ hEntryMode hEntryRel
-      hEntryBound hEntryLand dA dWin dR dFlag copyDispBefore copyDispAfter
+      ⟨hRetNe, hcR0, hcR1, hRetPre, hRetBody⟩ hEntryMode
+      hEntryLand dA dWin dR dFlag copyDispBefore copyDispAfter
       hCompD hDA hDWin hDR hDFlag classify copyBefore copyAfter hCodec
-      hTrap hLocal
+      hTrap
   obtain ⟨hCommSens, hResCtrl, hSupExec⟩ :=
     gapSensitive q w hq hw hRoom Instr step MemTrap encodePSW decodePSW entryPSW cA cR cFlag cWin
       hCells hDistinct allocator encodeReloc ⟨hAllocNe, hcA0, hcA1, hAllocPre, hAllocBody⟩ retSeq
-      ⟨hRetNe, hcR0, hcR1, hRetPre, hRetBody⟩ hEntryMode hEntryRel hEntryBound hEntryLand cS
-      hScratchEq hScratchDistinct sWin wWin wR wFlag wA copyBefore copyAfter hCompR hSWin hWWin hWR
+      ⟨hRetNe, hcR0, hcR1, hRetPre, hRetBody⟩ hEntryMode hEntryLand cS
+      hScratchDistinct sWin wWin wR wFlag wA copyBefore copyAfter hCompR hSWin hWWin hWR
       hWFlag hWA classify hClassifySens dA dWin dR dFlag copyDispBefore copyDispAfter hCompD hDA
-      hDWin hDR hDFlag hCodec hTrap hLocal hSensSubsetPriv
+      hDWin hDR hDFlag hCodec hTrap hSensSubsetPriv
   have h1F : (⟨1, by omega⟩ : Fin q) ≠ cFlag :=
     Fin.ne_of_val_ne (Ne.symm hFlag1)
   have h1W : (⟨1, by omega⟩ : Fin q) ≠ cWin :=
@@ -4044,4 +3914,3 @@ theorem popek_goldberg_window_construction (q w : Nat) (hq : 2 ≤ q) (hw : 0 < 
     hEquiv, hSupExec, hDispEntry⟩
 
 end PopekGoldberg
-

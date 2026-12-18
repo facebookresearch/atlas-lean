@@ -464,16 +464,25 @@ private lemma posRegret_le (hM : ∀ i s, |cost i s| ≤ M) {t : ℕ}
   rw [div_le_iff₀ (by positivity)]
   linarith [le_abs_self (condRegret cost h i j k)]
 
+omit [Fintype ι] [DecidableEq ι] [∀ i, DecidableEq (S i)] in
+/-- Let `|cost i s| ≤ M` for all players `i` and profiles `s`, let player `i` have finitely
+many actions, and let `2 M (|Sᵢ| − 1) < μ`. Then, given a profile `s`, `0 ≤ M`,
+`1 ≤ |Sᵢ|` (as natural numbers) and `0 < μ`. -/
+private lemma regretMatching_bounds_of_profile (hM : ∀ i s, |cost i s| ≤ M) {i : ι}
+    (hμ : 2 * M * ((Fintype.card (S i) : ℝ) - 1) < μ) (s : ∀ i, S i) :
+    0 ≤ M ∧ 1 ≤ Fintype.card (S i) ∧ 0 < μ := by
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM i s)
+  have hcard : 1 ≤ Fintype.card (S i) := Fintype.card_pos_iff.mpr ⟨s i⟩
+  have hcard' : (1 : ℝ) ≤ Fintype.card (S i) := Nat.one_le_cast.mpr hcard
+  exact ⟨hM0, hcard, lt_of_le_of_lt (by nlinarith) hμ⟩
+
 omit [Fintype ι] in
 /-- Regret matching is a lazy stochastic matrix. -/
 private lemma rmMatrix_mem_rowStochastic (hM : ∀ i s, |cost i s| ≤ M) {i : ι}
     (hμ : 2 * M * ((Fintype.card (S i) : ℝ) - 1) < μ) {t : ℕ} (h : Fin (t + 1) → ∀ i, S i) :
     rmMatrix cost μ h i ∈ rowStochastic ℝ (S i) ∧
       ∀ j, 1 - 2 * M * ((Fintype.card (S i) : ℝ) - 1) / μ ≤ rmMatrix cost μ h i j j := by
-  have hM0 : 0 ≤ M := by linarith [abs_nonneg (cost i (h 0)), hM i (h 0)]
-  have hcard : 1 ≤ Fintype.card (S i) := Fintype.card_pos_iff.2 ⟨h 0 i⟩
-  have hcard' : (1 : ℝ) ≤ Fintype.card (S i) := by exact_mod_cast hcard
-  have hμ0 : 0 < μ := lt_of_le_of_lt (by positivity) hμ
+  obtain ⟨-, hcard, hμ0⟩ := regretMatching_bounds_of_profile hM hμ (h 0)
   have hlt : 2 * M * ((Fintype.card (S i) : ℝ) - 1) / μ < 1 := by
     rwa [div_lt_one hμ0]
   have hdiag : ∀ j, 1 - 2 * M * ((Fintype.card (S i) : ℝ) - 1) / μ ≤ rmMatrix cost μ h i j j := by
@@ -587,10 +596,7 @@ private lemma regretPotential_le (hM : ∀ i s, |cost i s| ≤ M) {i : ι}
     regretPotential cost i (fun τ : Fin (t + 1) => x τ) ≤
       (t + 1) * (Fintype.card (S i) ^ 2 * (2 * M) ^ 2) + 2 * μ * ∑ τ ∈ range t,
         ((τ : ℝ) + 1) * drift cost μ i (fun k : Fin (τ + 1) => x k) (x (τ + 1)) := by
-  have hM0 : 0 ≤ M := by linarith [abs_nonneg (cost i (x 0)), hM i (x 0)]
-  have hcard : (1 : ℝ) ≤ Fintype.card (S i) := by
-    exact_mod_cast Fintype.card_pos_iff.2 ⟨x 0 i⟩
-  have hμ0 : 0 < μ := lt_of_le_of_lt (by nlinarith) hμ
+  obtain ⟨hM0, -, hμ0⟩ := regretMatching_bounds_of_profile hM hμ (x 0)
   induction t with
   | zero =>
     simp only [range_zero, sum_empty, mul_zero, add_zero, CharP.cast_eq_zero, zero_add, one_mul]
@@ -667,9 +673,8 @@ private lemma abs_rmMatrix_succ_sub_le (hM : ∀ i s, |cost i s| ≤ M) (hμ0 : 
     |rmMatrix cost μ (fun τ : Fin (t + 2) => x τ) i j k -
         rmMatrix cost μ (fun τ : Fin (t + 1) => x τ) i j k| ≤
       Fintype.card (S i) * (4 * M / μ) / (t + 2) := by
-  have hM0 : 0 ≤ M := by linarith [abs_nonneg (cost i (x 0)), hM i (x 0)]
-  have hcard : (1 : ℝ) ≤ Fintype.card (S i) := by
-    exact_mod_cast Fintype.card_pos_iff.2 ⟨x 0 i⟩
+  have hM0 : 0 ≤ M := (abs_nonneg _).trans (hM i (x 0))
+  have hcard : (1 : ℝ) ≤ Fintype.card (S i) := Nat.one_le_cast.mpr (Fintype.card_pos_iff.mpr ⟨j⟩)
   have hR : ∀ l, |max (condRegret cost (fun τ : Fin (t + 2) => x τ) i j l / ((t + 1 : ℕ) + 1)) 0 -
       max (condRegret cost (fun τ : Fin (t + 1) => x τ) i j l / (t + 1)) 0| ≤ 4 * M / (t + 2) := by
     intro l
@@ -821,10 +826,7 @@ private lemma regretPotential_div_le (hM : ∀ i s, |cost i s| ≤ M)
             (poissonCorr (cost i) i v (rmMatrix cost μ fun k : Fin (τ + 1) => x k) (x τ) -
               poissonCorr (cost i) i v (rmMatrix cost μ fun k : Fin (τ + 1) => x k) (x (τ + 1)))) /
             ((t : ℝ) + 1) ^ 2 + M / (q * Real.sqrt (v + 1))) := by
-  have hM0 : 0 ≤ M := by linarith [abs_nonneg (cost i (x 0)), hM i (x 0)]
-  have hcard : (1 : ℝ) ≤ Fintype.card (S i) := by
-    exact_mod_cast Fintype.card_pos_iff.2 ⟨x 0 i⟩
-  have hμ0 : 0 < μ := lt_of_le_of_lt (by nlinarith) (hμ i)
+  obtain ⟨hM0, -, hμ0⟩ := regretMatching_bounds_of_profile hM (hμ i) (x 0)
   set A : ℕ → ∀ i, Matrix (S i) (S i) ℝ := fun τ => rmMatrix cost μ fun k : Fin (τ + 1) => x k
   have hA : ∀ τ i', A τ i' ∈ rowStochastic ℝ (S i') := fun τ i' =>
     (rmMatrix_mem_rowStochastic hM (hμ i') _).1
@@ -885,10 +887,7 @@ private lemma tendsto_telescope (hM : ∀ i s, |cost i s| ≤ M)
         (poissonCorr (cost i) i v (rmMatrix cost μ fun k : Fin (τ + 1) => x k) (x τ) -
           poissonCorr (cost i) i v (rmMatrix cost μ fun k : Fin (τ + 1) => x k) (x (τ + 1)))) /
         ((t : ℝ) + 1) ^ 2) atTop (𝓝 0) := by
-  have hM0 : 0 ≤ M := by linarith [abs_nonneg (cost i (x 0)), hM i (x 0)]
-  have hμ0 : 0 < μ := lt_of_le_of_lt (by
-    have : (1 : ℝ) ≤ Fintype.card (S i) := by exact_mod_cast Fintype.card_pos_iff.2 ⟨x 0 i⟩
-    nlinarith) (hμ i)
+  obtain ⟨hM0, -, hμ0⟩ := regretMatching_bounds_of_profile hM (hμ i) (x 0)
   set a : ℕ → (∀ i, S i → S i → ℝ) := fun τ i' j k =>
     rmMatrix cost μ (fun k : Fin (τ + 1) => x k) i' j k
   set F : (∀ i, S i → S i → ℝ) → (∀ i, S i) → ℝ :=
@@ -1071,10 +1070,7 @@ private lemma ae_eventually_condRegret_le {Ω : Type*} [MeasurableSpace Ω] {P :
   filter_upwards [ae_all_iff.2 (ae_tendsto_martingale hM hμ X hX hlaw i)] with ω hmart
   intro δ hδ
   set x : ℕ → ∀ i, S i := fun t => X t ω
-  have hM0 : 0 ≤ M := by linarith [abs_nonneg (cost i (x 0)), hM i (x 0)]
-  have hcard : (1 : ℝ) ≤ Fintype.card (S i) := by
-    exact_mod_cast Fintype.card_pos_iff.2 ⟨x 0 i⟩
-  have hμ0 : 0 < μ := lt_of_le_of_lt (by nlinarith) (hμ i)
+  obtain ⟨hM0, -, hμ0⟩ := regretMatching_bounds_of_profile hM (hμ i) (x 0)
   set q := min (1 - 2 * M * ((Fintype.card (S i) : ℝ) - 1) / μ) (1 / 2)
   have hq0 : 0 < q := lt_min (by rw [sub_pos, div_lt_one hμ0]; exact hμ i) (by norm_num)
   have hq1 : q < 1 := (min_le_right _ _).trans_lt (by norm_num)
