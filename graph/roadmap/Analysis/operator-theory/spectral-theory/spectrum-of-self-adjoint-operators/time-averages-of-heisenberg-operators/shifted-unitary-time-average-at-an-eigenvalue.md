@@ -22,7 +22,7 @@ in the Hilbert norm. The average acts on each vector separately; this does not a
 
 ## Related topics
 
-- [Mean ergodic theorem for measure-preserving flows](../../../../../Dynamics/ergodic-theory/von-neumann-mean-ergodic-theorem/mean-ergodic-theorem-for-measure-preserving-flows.md): this averages a Koopman flow toward its invariant observables. Here the fixed vectors of the shifted unitary group are exactly the whole $\lambda$-eigenspace.
+- [Mean ergodic theorem for measure-preserving flows](../../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/von-neumann-mean-ergodic-theorem/mean-ergodic-theorem-for-measure-preserving-flows.md): this averages a Koopman flow toward its invariant observables. Here the fixed vectors of the shifted unitary group are exactly the whole $\lambda$-eigenspace.
 
 ## Sources
 

@@ -22,7 +22,7 @@ Examples: stochastic Ricker and Beverton–Holt models fall under the first theo
 
 ## Proof depends on
 
-- [Strong law of large numbers from the ergodic theorem](../../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
+- [Strong law of large numbers from the ergodic theorem](../../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
 
 ## Expansion
 
