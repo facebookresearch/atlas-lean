@@ -167,33 +167,29 @@ private theorem partialIm_eq {f : UpperHalfPlane → ℂ} {F : ℂ → ℂ}
     partialIm f z = fderiv ℝ F z Complex.I := by
   rw [partialIm, (ext_eventuallyEq hF z).fderiv_eq]
 
+/-- If `g : ℝ → ℝ` has derivative `g'` at `Im w`, then the real derivative at `w` of
+`u ↦ g (Im u)`, viewed in `ℂ`, sends `v` to `g' * Im v`. -/
+private theorem fderiv_ofReal_comp_im_apply {g : ℝ → ℝ} {g' : ℝ} {w : ℂ}
+    (hg : HasDerivAt g g' w.im) (v : ℂ) :
+    fderiv ℝ (fun u : ℂ => ((g u.im : ℝ) : ℂ)) w v = ((g' * v.im : ℝ) : ℂ) := by
+  have h : HasFDerivAt (fun u : ℂ => ((g u.im : ℝ) : ℂ))
+      (Complex.ofRealCLM.comp (g' • Complex.imCLM)) w :=
+    Complex.ofRealCLM.comp_hasFDerivAt (hg.comp_hasFDerivAt w Complex.imCLM.hasFDerivAt)
+  simp [h.fderiv]
+
 private theorem fderiv_im_sq_apply (w v : ℂ) :
     fderiv ℝ (fun u : ℂ => ((u.im ^ 2 : ℝ) : ℂ)) w v =
       ((2 * w.im * v.im : ℝ) : ℂ) := by
-  have h1 : HasFDerivAt (fun u : ℂ => u.im) Complex.imCLM w :=
-    Complex.imCLM.hasFDerivAt
-  have h2 : HasFDerivAt (fun r : ℝ => r ^ 2)
-      ((2 * w.im) • ContinuousLinearMap.id ℝ ℝ) w.im := by
-    simpa using (hasFDerivAt_pow (𝕜 := ℝ) (𝔸 := ℝ) (x := w.im) 2)
-  have h4 := Complex.ofRealCLM.hasFDerivAt.comp w (h2.comp w h1)
-  rw [show (fun u : ℂ => ((u.im ^ 2 : ℝ) : ℂ)) =
-      Complex.ofRealCLM ∘ (fun r : ℝ => r ^ 2) ∘ Complex.im from rfl,
-    h4.fderiv]
-  simp [mul_comm]
+  have hg : HasDerivAt (fun r : ℝ => r ^ 2) (2 * w.im) w.im := by
+    simpa using hasDerivAt_pow 2 w.im
+  exact fderiv_ofReal_comp_im_apply hg v
 
 private theorem fderiv_two_im_apply (w v : ℂ) :
     fderiv ℝ (fun u : ℂ => ((2 * u.im : ℝ) : ℂ)) w v =
       ((2 * v.im : ℝ) : ℂ) := by
-  have h1 : HasFDerivAt (fun u : ℂ => u.im) Complex.imCLM w :=
-    Complex.imCLM.hasFDerivAt
-  have h2 : HasFDerivAt (fun r : ℝ => 2 * r)
-      ((2 : ℝ) • ContinuousLinearMap.id ℝ ℝ) w.im :=
-    (hasFDerivAt_id w.im).const_mul 2
-  have h4 := Complex.ofRealCLM.hasFDerivAt.comp w (h2.comp w h1)
-  rw [show (fun u : ℂ => ((2 * u.im : ℝ) : ℂ)) =
-      Complex.ofRealCLM ∘ (fun r : ℝ => 2 * r) ∘ Complex.im from rfl,
-    h4.fderiv]
-  simp
+  have hg : HasDerivAt (fun r : ℝ => 2 * r) 2 w.im := by
+    simpa using (hasDerivAt_id w.im).const_mul (2 : ℝ)
+  exact fderiv_ofReal_comp_im_apply hg v
 
 /-- **Hyperbolic Laplacian of the squared imaginary part.** Let $f$ be the function on the upper
 half plane given by $f(u) = (\operatorname{Im} u)^2$, viewed as a complex number. Then for
