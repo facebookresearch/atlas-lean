@@ -9,6 +9,7 @@
 - [Isolated singularities of planar harmonic functions](isolated-harmonic-singularities/README.md)
 - [Circle averages of harmonic functions on an annulus](exists-circle-average-eq-mul-log-add.md)
 - [Linear combinations of harmonic functions are harmonic](laplacian-linear-combination-eq-zero.md)
+- [Harmonic Dirichlet modes in a sector](harmonic-dirichlet-modes-in-a-sector/README.md)
 - [Boundary measures and bounded harmonic functions on the disk](poisson-boundary-measures.md)
 - [Neumann data on a half-strip must annihilate a transverse zero mode](neumann-data-must-annihilate-a-transverse-zero-mode.md)
 - [Harmonic lift on a slit disk](harmonic-lift-on-a-slit-disk/README.md)
