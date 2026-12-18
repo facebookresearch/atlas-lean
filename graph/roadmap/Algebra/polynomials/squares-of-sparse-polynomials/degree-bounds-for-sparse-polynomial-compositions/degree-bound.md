@@ -8,12 +8,14 @@ $$
 
 ## Depends on
 
-- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), here over $k$, for the finitely supported coefficients. The composition substitutes $h(x)$ for the variable in $g$.
+- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), here over $k$, for the finitely supported coefficients.
+- [Substitution of one univariate polynomial into another](../../univariate-polynomial-arithmetic/functional-decomposition-of-polynomials/composition.md), for $g(h(x))$.
+- [Field](../../../rings-and-fields/field.md), for $k$.
 - [Field theory reading route](../../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), under Prerequisites, for characteristic zero.
 
 ## Proof depends on
 
-- Zannier works over an algebraic closure without loss of generality (p. 159). The reductions at the start of §3 (pp. 161–162) remove common powers of the variable from the inner polynomial and reduce to an indecomposable inner polynomial.
+- Zannier works over an algebraic closure without loss of generality (p. 159). The reductions at the start of §3 (pp. 161–162) reduce to an inner polynomial that is not a polynomial in $x^n$ for any $n>1$, then to an indecomposable one.
 - Zannier, Lemmas 1–2 and the corollary to Lemma 1 (pp. 159–160), for the multiplicity bound of Hajós, its affine-symmetry consequence, and the bound on the least positive exponent of a composite.
 - Zannier, Lemma 3 (pp. 160–161), for a distinct conjugate $y$ of $x$ over $k(h(x))$, its degree and genus bounds and the common simple poles of $x$ and $y$. [Elements of least positive height generate their intermediate field](../../../../FieldTheory/transcendental-extensions/luroth-and-rational-function-fields/minimum-height.md) supplies the Lüroth generator for the field intersection in §3 (pp. 162–163).
 - Zannier, Lemma 4 (p. 161), the function-field bound deduced there from Brownawell–Masser: §3 applies it to a minimal vanishing subsum of $f(x)-f(y)$ containing the term of largest degree in $x$. The estimates on the zeros, poles and genus give the degree inequality on pp. 163–164.
