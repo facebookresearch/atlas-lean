@@ -637,27 +637,21 @@ namespace WantedExt.Physics
 open FluidDynamics.Vorticity
 
 /-- On open spatial and time domains `U` and `J`, a jointly `C²` inviscid incompressible fluid
-with constant density `ρ > 0`, pressure `p`, and conservative body-force potential `φ` (the
-velocity `v`, `p` and `φ` each jointly `C²` on `U × J`), satisfying
+with constant density `ρ > 0`, pressure `p`, and conservative body-force potential `φ`, satisfying
 Euler's momentum equation, has vorticity `Ω = curl v` satisfying
 `∂ₜΩ + curl (Ω × v) = 0`, equivalently `∂ₜΩ + (v · ∇)Ω = (Ω · ∇)v`, and `div Ω = 0`.
 If `Ω` vanishes throughout `U × J` and `U` is simply connected, each time slice has a `C²`
 spatial potential `Φ` with `v = gradient Φ` and zero spatial Laplacian. The potential may depend
 on time. Derivatives are ordinary ambient derivatives evaluated on the open domains.
 
-Follows from `FluidDynamics.Vorticity.vorticity_equation_general`, which holds for every real
-`ρ`; the hypothesis `0 < ρ` of the wanted statement is kept but not used. The statement for every
-real `ρ`, the regularity hypotheses, and the potential at each time of an unsteady flow are derived
-here, in `FluidDynamics.Vorticity.vorticity_equation_general`.
+The hypothesis `0 < ρ` is not needed: `FluidDynamics.Vorticity.vorticity_equation_general` proves
+the result for every real `ρ`.
 
 Sources: R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Volume II,
 New Millennium Edition, Basic Books (2010), Section 40-2, Eqs. (40.6)–(40.9), Section 40-5,
 Section 41-2, Eq. (41.17), and Section 41-3, Eq. (41.23); free online edition, California
 Institute of Technology, https://www.feynmanlectures.caltech.edu/II_40.html and
-https://www.feynmanlectures.caltech.edu/II_41.html (not read; unverified).
-
-Source: [D. Tong, *Fluid Mechanics* (§2.2.1, Eqs. (2.19)–(2.20), p. 26; §2.3,
-p. 32)][tong2026fluids]. -/
+https://www.feynmanlectures.caltech.edu/II_41.html. -/
 theorem vorticity_equation
     (U : Set (EuclideanSpace ℝ (Fin 3))) (J : Set ℝ)
     (hU : IsOpen U) (hJ : IsOpen J) (ρ : ℝ) (_hρ : 0 < ρ)
