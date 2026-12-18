@@ -23,7 +23,8 @@ The second definition is well typed because Σ-COMP gives $\Gamma,x:A,y:B\vdash\
 
 ## Proof depends on
 
-None.
+- [Admissibility of weakening in intensional type theory](admissibility-of-weakening-in-intensional-type-theory.md)
+- [Admissibility of substitution in intensional type theory](admissibility-of-substitution-in-intensional-type-theory.md)
 
 ## Sources
 
