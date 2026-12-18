@@ -8,6 +8,8 @@ For $f\in G$, its pullback is the linear operator $f^*$ on $\mathbb C[X,Y]$ defi
 
 ## Depends on
 
+- [Regular functions](../../polynomial-maps-between-affine-spaces/regular-function.md): an element of $G$ and its inverse are regular functions from $\mathbb C^2$ to $\mathbb C^2$.
+- [Composition of regular functions](../../polynomial-maps-between-affine-spaces/comp.md), for the conjugate $h\circ f\circ h^{-1}$, for a polynomial inverse (composition is the identity both ways) and for $f^*(r)=r\circ f$.
 - [Orbit of a point under a group action](../../../../GroupTheory/permutation-groups/group-actions/orbit.md) gives the conjugacy class when $G$ acts on itself by conjugation.
 - [Zariski Closure](../../../../AlgebraicGeometry/not-yet-classified/affine-tangent/zariski-closure.md) gives closure in the affine coefficient space; equip each $G_{\le m}$ with the [Subspace topology](../../../../Topology/topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md), so the class is closed in $G$ precisely when its intersection with each stage is a [Closed set](../../../../Topology/topological-spaces/open-and-closed-sets/closed-set.md) there.
 - Apply [Eigenvector of a linear map](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/has-eigenvector.md) to $f^*$: semisimplicity requires a [Linearly independent family](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md) of eigenvectors that spans $\mathbb C[X,Y]$, so every polynomial is a finite linear combination of members of that family.
