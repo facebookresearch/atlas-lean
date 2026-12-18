@@ -31,3 +31,4 @@
 - [Rational roots at the square-substitution parameters](square-substitution-zero-parameter-roots.md) — Identifies the only parameter and root for which the original quadratic splits.
 - [Irreducibility with consecutive coefficients](irreducibility-with-consecutive-coefficients/README.md)
 - [Newton polygon tests at several primes](multi-prime-newton-polygon-tests/README.md)
+- [Quadratic iterates reducible at every prime](quadratic-iterates-reducible-at-every-prime/README.md)
