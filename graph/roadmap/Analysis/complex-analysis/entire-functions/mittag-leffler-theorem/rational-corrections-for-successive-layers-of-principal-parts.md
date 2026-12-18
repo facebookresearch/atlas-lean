@@ -17,7 +17,8 @@ Then $\sum_{n\ge1}(h_n-R_n)$ converges uniformly absolutely on compact subsets o
 - [Interior of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/interior-of-subset.md): each compact stage lies in the interior of the next.
 - [Chordal distance on the Riemann sphere](../../../../Dynamics/complex-dynamics/fatou-components-of-rational-maps/chordal-dist.md): the components and allowed poles of the corrections are taken in the Riemann sphere, including infinity.
 - [Rational Functions](../../../../AlgebraicGeometry/not-yet-classified/regular-singular-connections/rational-functions.md): the corrections are rational functions on the sphere, holomorphic throughout the given open set.
-- [Meromorphic functions in the unit disc](../../geometric-function-theory/collingwood-s-problem-on-asymptotic-values/is-meromorphic-in-disc.md): meromorphicity is local on discs around the prescribed poles.
+- [Meromorphic function on a region](../../cauchy-theory/isolated-singularities/meromorphic-function-on-a-region.md): meromorphy is local, so it applies on each component of the open set $U$.
+- [Isolated singularity, removable singularity, pole and essential singularity](../../cauchy-theory/isolated-singularities/isolated-singularity-and-its-types.md): for the poles of the extension and its principal part at each $p$.
 
 ## Proof depends on
 
