@@ -19,8 +19,9 @@ admissible for a collateral equilibrium when it is socially feasible, each sale 
 backed by its collateral, and each plan meets the budget constraint of every state at date $1$ at
 the equilibrium commodity prices, deliveries on securities being the lesser of the promise and the
 value of the collateral. The plans of a collateral equilibrium are Pareto undominated among the
-admissible families: changes of securities and trades that leave date-$1$ prices unchanged cannot
-make every consumer at least as well off and some consumer better off.
+admissible families: no admissible reallocation of consumption and of holdings in the given
+securities, evaluated at the equilibrium commodity prices, makes every consumer at least as well
+off and some consumer better off.
 
 ## Main definitions
 
