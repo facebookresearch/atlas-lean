@@ -14,12 +14,25 @@ For $\alpha = 1$, $\Lambda$ is the uniform measure and the chain is the Bolthaus
 
 ## Depends on
 
+
 - [The Λ-coalescent rate matrix on partitions of a finite sample](../../coalescents/the-coalescent-rate-matrix-on-partitions-of-a-fi.md)
 - [Closed form of the Beta-coalescent rates](merger-rate-beta-lambda.md)
+- [The Beta-coalescent measure on the unit interval](beta-lambda.md)
 
 ## Related topics
 
 - [Path laws of the Λ-coalescent on a finite sample are consistent under restriction](../../coalescents/path-laws-of-the-coalescent-on-a-finite-sample-a.md)
+
+## Proof depends on
+
+- [Total merger rate of a finite Λ-coalescent](finite-lambda-total-merger-rate.md)
+- [Path laws of the Λ-coalescent on a finite sample are consistent under restriction](../../coalescents/path-laws-of-the-coalescent-on-a-finite-sample-a.md)
+- [The α = 1 Beta-coalescent measure is the uniform measure](beta-lambda-one.md)
+- [At α = 1 the Beta-coalescent rates are the uniform rates](merger-rate-beta-lambda-one.md)
+
+## Expansion
+
+Show that the finite partition generator is invariant under relabeling the sample and is strongly lumpable by block count: for every pair of block counts, the aggregate rate into the destination count depends only on the source count. Derive the embedded block-count jump probabilities by dividing the aggregate rates by the positive total exit rate for each block count of at least two. Evaluate both merger rates from three blocks, their total exit rate, and the two resulting jump probabilities.
 
 ## Sources
 
