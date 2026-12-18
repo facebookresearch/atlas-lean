@@ -26,15 +26,18 @@ In particular reachability for $\vdash_{\mathrm{st}}$-typable finitary PCF with 
 
 ## Depends on
 
+
 - [Decidability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Syntax of finitary PCF with effect handlers](../operational-semantics-and-program-equivalence/finitary-pcf-handler-syntax.md)
+- [Small-step reduction for finitary PCF with deep handlers](../operational-semantics-and-program-equivalence/finitary-pcf-handler-reduction.md)
+- [Simple typing for finitary PCF with effect handlers](../operational-semantics-and-program-equivalence/finitary-pcf-handler-simple-typing.md)
+- [Finite reachability in an operational semantics](../operational-semantics-and-program-equivalence/operational-semantics-over-labelled-transition-s/steps.md)
 
 ## Proof depends on
 
+
 - [Two-counter machines are universal](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-
-## Expansion
-
-A program in $\mathit{MM}^n$ implements an $(n+1)$-state two-register Minsky machine: the recursive function $f_j$ is state $j$, $f_0$ the initial one; each $c^{i',j}_{\mathit{inc}}$ increments register $r_{i'}$, held in the variable $x_{i'}$ as a function that performs the operation $\mathit{succ}$, and goes to state $j$; each $c^{i',j,m}_{\mathit{dec}}$ checks $r_{i'}$ by running $x_{i'}$ under a handler, going to state $j$ if the register is $0$ and otherwise decrementing it and going to state $m$; the halting instruction is the target $()$ of a decrement. The program returns $\mathtt{true}$ exactly when the machine halts. A good expansion adds a page that defines finitary PCF with effect handlers and its type system $\vdash_{\mathrm{st}}$, and a lemma stating that a program of $\mathit{MM}^n$ returns $\mathtt{true}$ exactly when its machine halts (Appendix G of the source). The construction adapts a proof of Kobayashi for finitary PCF with exceptions ([reachability with exceptions](reachability-with-exceptions-is-undecidable.md), stated for [Boolean PCF](boolean-pcf-and-its-reachability-problem.md), whose reachability target is $\mathtt{fail}$ rather than $\mathtt{return\ true}$).
+- [The effect-handler encoding returns true exactly on machine halting](../operational-semantics-and-program-equivalence/pcf-handler-minsky-simulation.md)
 
 ## Sources
 
