@@ -34,8 +34,7 @@ $\Phi(x) = e^x + x + \log\left(1 + \frac{x - 1}{e^x} + \frac{x - 2.1}{e^{2x}}\ri
 Then $\Phi(x) \ge e^x + x$ for every real $x \ge 1.246$.
 
 Source: C. Axler, *New estimates for the $n$th prime number*, arXiv:1706.03651v2 (2018),
-Section 6, the definition of $\Phi$ and Lemma 6.3, which states the bound for $x \ge 1.25$;
-the threshold $1.246$ is derived here. -/
+Section 6, the definition of $\Phi$ and Lemma 6.3; the threshold $1.246$ is derived here. -/
 theorem axler_phi_ge_exp_add (x : ℝ) (hx : 1.246 ≤ x) :
     Real.exp x + x ≤
       Real.exp x + x + Real.log (1 + (x - 1) / Real.exp x + (x - 2.1) / Real.exp (2 * x)) := by
