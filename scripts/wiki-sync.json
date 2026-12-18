@@ -147284,6 +147284,7 @@
 "MathlibExt.Probability.gaussianFamily": "9b4eba61f7f47e3f",
 "MathlibExt.Probability.generatorPseudoInv": "c65225590d2aafc5",
 "MathlibExt.Probability.generator_archimedeanCopula": "2a1e0032ab1e1f43",
+"MathlibExt.Probability.harmonic_star_merge_inverse": "98349e7aac6a66ac",
 "MathlibExt.Probability.hasDerivAt_dotProduct_stationary": "2760a46f573e8818",
 "MathlibExt.Probability.hasDerivWithinAt_archimedeanCopula": "dc49aa9bfb7aed0d",
 "MathlibExt.Probability.hasLaw_distribTransform": "6e5e0044c3653594",
