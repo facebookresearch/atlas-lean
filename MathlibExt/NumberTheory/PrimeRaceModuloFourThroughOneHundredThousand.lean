@@ -1456,12 +1456,15 @@ open ElkiesRace Finset
 For each integer $2\le x\le100000$, subtract the number of primes $p\le x$ congruent to 1
 modulo 4 from the number congruent to 3. The only negative values are $-1$ at 26861 and 26862.
 The maximum, 47, occurs exactly for $50723\le x\le50740$. Of all cutoffs, 99928 favor the
-class of 3, 69 are ties in eleven intervals, and two favor the class of 1. At 100000 the two
-prime counts are 4808 and 4783. Elkies discusses these two prime counting functions;
-the finite sign changes, ties and extrema are derived here.
+class of 3, 69 are ties, and two favor the class of 1. The difference is 0 exactly for $x=2$
+and for $x$ in $[5,6]$, $[17,18]$, $[41,42]$, $[461,462]$, $[26833,26838]$, $[26849,26860]$,
+$[26863,26878]$, $[26881,26890]$, $[26893,26902]$ and $[26921,26926]$: 69 cutoffs in eleven
+intervals. At 100000 there are 4808 primes congruent to 3 modulo 4 and 4783 congruent to 1.
 
 Source: Noam Elkies, *Primes in arithmetic progressions: Dirichlet characters and L-functions*,
-[pp. 1–2](https://people.math.harvard.edu/~elkies/M229.20/dirichlet.pdf#page=2). -/
+[pp. 1–2](https://people.math.harvard.edu/~elkies/M229.20/dirichlet.pdf#page=2). Elkies
+discusses these two prime counting functions; the sign changes, ties, extrema, counts at
+100000 and tallies up to 100000 are derived here. -/
 public theorem the_prime_race_modulo_four_through_one_hundred_thousand :
     (∀ n : ℕ, 2 ≤ n → n ≤ 100000 → -1 ≤ lead n ∧ lead n ≤ 47 ∧
       (lead n < 0 ↔ 26861 ≤ n ∧ n ≤ 26862) ∧ (lead n = 0 ↔ tied n) ∧
