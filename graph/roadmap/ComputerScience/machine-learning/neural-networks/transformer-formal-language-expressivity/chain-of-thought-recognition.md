@@ -7,6 +7,27 @@ a decision. Here $t:\mathbb N\to\mathbb N$ counts intermediate tokens.
 The precision budget is at most $c\log(n+t(n))$ bits for a fixed constant
 $c$ in the asymptotic regime. The vocabulary contains an accept symbol $1$.
 
+For both directions of the simulation, this page imposes the following
+uniformity convention, not an assertion that §2 specifies such a clock.
+Put $N=n+t(n)+2$. One fixed deterministic multi-tape machine on unary
+$n$ must output the exact count $t(n)$ and a positive even precision
+$p(n)\le c\log_2 N$ in binary, within $O(N\log^a N)$ time for some
+fixed $a\ge 0$ and $O(\log N)$ work space. The precision stays fixed
+throughout the run. Neither quantity is supplied as advice.
+
+Use a reserved beginning marker followed by $x$, with $n=|x|$ excluding
+that marker. For the next-token map $f$ at this precision and marked word
+$u$, this page tests $f(R_f(t(n),u))=1$. The answer is not fed back:
+zero intermediate steps give the first prediction, and the empty word
+still supplies the marker. All component maps, including parameter
+representation, rounding and classifier ties, must be uniform in $p$.
+For these simulation targets require deterministic algorithms using
+$O(\log N)$ space and $O(\log^b N)$ time per fixed-arity primitive for a
+fixed $b\ge 1$. For a row of $r>0$ terms require a sequential-tape
+algorithm taking $O(r\log^b N)$ time and a log-space evaluation with
+read-only access to the terms. These are separate resource requirements,
+not consequences of the bit width.
+
 ## Expansion
 
 1. Specify the next-token map $f$ in the causal recurrence. Fix the heads,
@@ -20,13 +41,10 @@ $c$ in the asymptotic regime. The vocabulary contains an accept symbol $1$.
    over all maximizing positions. Reconcile the key index in the score
    in Appendix A.3 with the two positions in Definition 2. Specify rounding,
    normalization at constant inputs, and how the classifier selects a token.
-   For the simulations in §3 use projected pre-norm before the sublayers,
-   accounting for the use of multi-pre-norm via Proposition 1.
-3. Reconcile the word-valued extension in §2 with the single-token decision.
-   The reading to check against §§3 and 4 is acceptance when
-   $f(R_f(t(n),x))=1$, with no feedback at $t(n)=0$. Specify the initial
-   prefix for empty input, precision at small lengths and how the end of
-   intermediate generation is determined without advice about $n$.
+   Use projected pre-norm for the lower bounds in §3.
+3. Compare the marked-input decision convention above with the word-valued
+   extension of §2 and the output steps of §§3 and 4. Distinguish an exact
+   count computed by the clock from an upper bound on the length of a run.
 
 ## Depends on
 
@@ -36,6 +54,8 @@ $c$ in the asymptotic regime. The vocabulary contains an accept symbol $1$.
 - [Multi-pre-norm](multi-pre-norm.md)
 - [Softmax](../../attention-and-low-rank-adaptation/softmax-attention-basics/softmax.md)
 - [Transformer layers, numeric regimes and decoding conventions](../../transformers-and-language-models/transformer-layers-numeric-regimes-and-decoding-conventions.md)
+- [Time-bounded multi-tape machine](../../../../TheoryOfComputation/complexity-classes/time-and-space-classes-on-multi-tape-machines/time-bounded-by.md)
+- [Space-bounded multi-tape machine](../../../../TheoryOfComputation/complexity-classes/time-and-space-classes-on-multi-tape-machines/space-bounded-by.md)
 
 ## Background
 

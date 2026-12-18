@@ -17,10 +17,14 @@ strict masking and replacing the marker by detection of position zero.
    Distinguish state tokens from input letters and the marker.
 2. Verify the indexing in the proof: the intermediate sequence runs from
    $q_0$ through the state $q_n$ after all letters, and the next prediction
-   tests $q_n\in F$. Include $n=0$ and the first empty attention row.
-3. Establish selection of each input letter using the two normalized
-   position features in §3.2, including the feedforward selection and the
-   effect of finite precision on the maximizing scores.
+   tests $q_n\in F$. Use the recognition clock with $t(n)=n+1$ and one
+   precision $p(n)$ for the run, including $n=0$ and the first empty row.
+3. Supply the missing proof prerequisites for §3.2. The selector must
+   preserve the signed coordinates of the chosen position hash despite
+   the rectified linear unit (ReLU) clipping negative entries. Verify
+   the resulting score margins against all competing positions after
+   rounding at $p(n)$, and justify the simulation of multi-pre-norm by
+   projected pre-norm at that precision.
 
 ## Depends on
 
@@ -30,6 +34,8 @@ strict masking and replacing the marker by detection of position zero.
 ## Proof depends on
 
 - [Multi-pre-norm](multi-pre-norm.md)
+- [Simulating multi-pre-norm with projected pre-norm](multi-pre-norm-simulation.md)
+- [Rectified linear unit](../iterated-tent-map-as-a-feedforward-relu-network/relu.md)
 - [Layer-norm hash of two real numbers](layer-norm-hash.md)
 - [Equality test by the inner product of layer-norm hashes](layer-norm-hash-equality.md)
 

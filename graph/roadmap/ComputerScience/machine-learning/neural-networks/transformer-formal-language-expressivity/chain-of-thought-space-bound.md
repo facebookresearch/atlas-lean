@@ -15,21 +15,25 @@ restricted to the strict causal, saturated, projected pre-norm construction.
 
 ## Expansion
 
-1. State the replay loop of the proof of Theorem 4 for a given number $k$
-   of intermediate tokens: a buffer of the $k$ generated tokens, one
-   next-token call at a time on the prefix of length $n+k$, its work space
-   cleared after each call. Verify the uniform simulation of one
-   next-token call on the growing prefix, including the mask, the value maps and the precision used by
-   that call. Check the space bound on each primitive from the 2023
-   paper's Definition 6, not just the bit width of its output. Match the
-   decoder to the logspace-uniform threshold-circuit simulation cited in §4.
-2. Account for stopping in the same space as the replay buffer. Match the
-   finite vocabulary, input encoding and final decision to binary language
-   recognition. Separate the general bound from its logarithmic case.
+1. Use the recognition clock to compute the exact count $t(n)$ and fixed
+   precision $p(n)$ in $O(\log N)$ work space, where $N=n+t(n)+2$.
+   After $j$ intermediate tokens, $0\le j\le t(n)$, the prefix has length
+   $1+n+j$ including the marker. Store only the generated tokens and
+   counters in addition to the read-only input and the space for one
+   call. Reuse that space, stopping at the decision after $t(n)$ tokens.
+2. Verify $O(\log N)$ space per call, including parameter generation,
+   comparison, maximum and tie count, and sums truncated once. Match the
+   mask, value maps, and run-wide rather than prefix-dependent precision
+   to the single-pass simulation cited in §4. Check the space bound on
+   primitives in the 2023 paper's Definition 6, not just output width.
+3. Match the finite vocabulary, input encoding and final decision to binary
+   language recognition. Separate the general bound from its logarithmic case.
 
 ## Depends on
 
 - [Log-precision decoding with intermediate tokens](chain-of-thought-recognition.md)
+- [One step of a causal decoder from its component maps](causal-decoder-recurrence.md)
+- [Space-bounded multi-tape machine](../../../../TheoryOfComputation/complexity-classes/time-and-space-classes-on-multi-tape-machines/space-bounded-by.md)
 - [Deterministic space classes on multi-tape machines](../../../../TheoryOfComputation/complexity-classes/time-and-space-classes-on-multi-tape-machines/dspace.md)
 - [Deterministic logarithmic space](../../../../TheoryOfComputation/complexity-classes/time-and-space-complexity-classes/log-space.md)
 

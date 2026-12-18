@@ -14,16 +14,29 @@ lower bounds (§1.1).
 
 ## Expansion
 
-1. Specify the binary input and decision encoding, the step counter and
-   the time to determine when the decoder should answer.
-2. Justify the cost per pair in the scan of stored keys and values for
-   every permitted operation, including the chosen precision and sum.
-   Relate the factors in $\log(n+t(n))$ in §4 to the logarithms of $n$
-   in §1.1, stating the growth assumptions on $t$ that this needs.
+1. Use the recognition clock and its fixed precision $p(n)$, with
+   $N=n+t(n)+2$. Charge its $O(N\log^a N)$ time for a fixed exponent
+   $a\ge 0$ from the clock specification, including count and precision
+   computation. Retain the same precision for cached keys
+   and values at all prefix lengths.
+2. Require uniform $O(\log^b N)$ time per fixed-arity operation for some
+   constant $b$, including parameter generation, embeddings, score and
+   value maps, comparisons, products, division, exponentiation where used,
+   normalization, activation and classification. Verify these costs for
+   the chosen arithmetic, including rounding and exceptional cases.
+3. For a row of length $r>0$, establish $O(r\log^b N)$ time on sequential
+   tapes, including the maximum and tie count for saturated attention or
+   the normalization sum for ordinary attention. Account for each iterated
+   sum of weighted values with a single final truncation (TACL 2023,
+   Definition 15), not a rounded running sum. Handle empty rows separately.
+   For polynomial budgets verify the total with the $\log n$ factors
+   of §1.1. For faster growth keep track of $\log N$ explicitly unless
+   a bound by a fixed power of $\log n$ is established.
 
 ## Depends on
 
 - [Log-precision decoding with intermediate tokens](chain-of-thought-recognition.md)
+- [One step of a causal decoder from its component maps](causal-decoder-recurrence.md)
 - [Deterministic time classes on multi-tape machines](../../../../TheoryOfComputation/complexity-classes/time-and-space-classes-on-multi-tape-machines/dtime.md)
 - [Time-bounded multi-tape machine](../../../../TheoryOfComputation/complexity-classes/time-and-space-classes-on-multi-tape-machines/time-bounded-by.md)
 

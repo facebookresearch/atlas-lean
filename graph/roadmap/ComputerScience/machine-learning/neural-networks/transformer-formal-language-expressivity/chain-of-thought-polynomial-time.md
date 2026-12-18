@@ -9,16 +9,18 @@ $$
 
 where $n$ is input length and $\mathsf P$ is polynomial time on
 deterministic multi-tape machines. The decoder budgets are $t(n)=O(n^c)$
-for some positive integer $c$. The
-common architecture for both directions has log precision, projected
-pre-norm and saturated attention under a strict causal mask.
+for some positive integer $c$. In both directions use the recognition
+clock for the exact count and precision, with no length advice. The
+common architecture has log precision, projected pre-norm and saturated
+attention under a strict causal mask.
 
 ## Expansion
 
 Match the time simulation of Theorem 3 and the reverse simulation of
-Corollary 2.1 on a single uniform decision model. Fix the same binary
-language encoding, marker convention and rule for determining the number
-of intermediate tokens in both directions.
+Corollary 2.1 on binary words with a beginning marker and a separate
+answer token. Verify the arithmetic costs for the upper bound and exhibit
+an admissible clock and precision for the lower bound, including runs
+that halt before the chosen polynomial count.
 
 ## Depends on
 

@@ -16,6 +16,7 @@ Formal-language and circuit-complexity characterizations of fixed-depth transfor
 - [Multi-pre-norm](multi-pre-norm.md)
 - [One step of a causal decoder from its component maps](causal-decoder-recurrence.md)
 - [Log-precision decoding with intermediate tokens](chain-of-thought-recognition.md)
+- [Simulating multi-pre-norm with projected pre-norm](multi-pre-norm-simulation.md)
 - [Space bound for chain-of-thought recognition](chain-of-thought-space-bound.md)
 - [Time bound for chain-of-thought recognition](chain-of-thought-time-bound.md)
 - [Layer-norm hash of two real numbers](layer-norm-hash.md)

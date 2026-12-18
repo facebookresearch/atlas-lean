@@ -11,21 +11,29 @@ allows detection of position zero in place of the marker.
 
 ## Expansion
 
-1. Define the transition-record tokens of the proof of Theorem 2, elements
-   of $Q\times\Gamma^{k+1}\times\{0,\pm1\}^{k+2}$ recording the state
+1. Use the recognition clock for the exact count $t(n)$ and the run-wide
+   precision $p(n)$. For $k$ work tapes, state set $Q$ with initial state
+   $q_0$ and tape alphabet $\Gamma$ with blank $b$, define the transition
+   records of Theorem 2 as elements of
+   $Q\times\Gamma^{k+1}\times\{0,\pm1\}^{k+2}$ recording the state
    entered, the symbols written and the head moves, with initial record
    $\langle q_0,b^{k+1},0^{k+2}\rangle$ (§3.3 and Appendix B).
-   Align the marked input with Appendix B: the machine starts all heads at
-   zero, with the first input symbol at zero and blanks outside the word
-   and on the other tapes. Resolve the length convention for $M(x)$ and
-   specify how to handle early halting, including zero transitions.
-2. Reconstruct head positions from the transition tokens. Establish both
-   input lookup (Appendix D, Lemma 4, for in-range positions) and blank
-   detection, then retrieval of the most recent write to a work or output
-   cell (Appendix E, Lemmas 6 and 7). Check the tie-breaking term of
-   Appendix E, with the score gap of Lemma 8, against competing scores at
-   different positions and at log precision.
-3. Recover the output from the final output head to the right, stopping
+   Align the marked input with Appendix B: all heads start at zero,
+   the input word starts at zero, and the remaining cells are blank.
+   Resolve the length convention for $M(x)$ and justify padding to the
+   clock count in case of early halting, including zero transitions.
+2. Reconstruct head positions from the transition records. Establish
+   in-range lookup (Appendix D, Lemma 4) and supply a separate blank test
+   for positions outside the input. Address the failure of the backward
+   direction of Lemma 3 when a non-input key matches the query.
+3. For each work or output tape, key a write by the head position **before**
+   the recorded move and query at the position to be read. Prove retrieval
+   of the latest earlier write or a blank for an unwritten cell. Bound the
+   score gap against every competing index, using the tie-breaking term
+   at each candidate's own index, not the query index (Appendix E,
+   Lemmas 6 to 10). Verify that all required comparisons survive rounding
+   at $p(n)$ and the simulation of multi-pre-norm by projected pre-norm.
+4. Recover the output from the final output head to the right, stopping
    before the first blank. Separate the binary decision case of Corollary
    2.1, $\mathsf{TIME}(t(n))\subseteq\mathsf{CoT}(t(n))$, from the
    transduction. On binary inputs the machine's first output symbol is
@@ -42,6 +50,7 @@ allows detection of position zero in place of the marker.
 ## Proof depends on
 
 - [Multi-pre-norm](multi-pre-norm.md)
+- [Simulating multi-pre-norm with projected pre-norm](multi-pre-norm-simulation.md)
 - [Layer-norm hash of two real numbers](layer-norm-hash.md)
 - [Positive rescaling in a layer-norm hash](layer-norm-hash-scaling.md)
 - [Equality test by the inner product of layer-norm hashes](layer-norm-hash-equality.md)
