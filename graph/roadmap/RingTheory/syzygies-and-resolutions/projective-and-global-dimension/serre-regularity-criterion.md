@@ -35,6 +35,8 @@ global dimension is computed on cyclic modules, it is at most $d$.
 - [Lower bound on the projective dimension of the residue field](projective-dimension-residue-field-lower-bound.md)
 - [Projective dimension of the residue field is at most the dimension](projective-dimension-residue-field-le-dimension.md)
 - [Finite free resolutions over a regular local ring](regular-local-finite-free-resolution.md)
+- [Dimension theorem for Noetherian local rings](../../local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/dimension-theorem.md)
+- [Nakayama's lemma for maps onto a finite module](../../local-rings/nakayama-surjectivity-criterion.md)
 
 ## Sources
 
