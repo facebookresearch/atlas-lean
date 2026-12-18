@@ -43,7 +43,7 @@ amplitude and zero wavenumber are allowed.
 
 - `PhyslibExt.Electromagnetism.ElectrostaticsAndLinearWaves.planeWave`, the
   plane-wave model.
-- `HasDerivAt.cos` / `HasDerivAt.sin` in
+- `deriv_cos` / `deriv_sin` (chain rule for `cos` and `sin`) in
   `Mathlib/Analysis/SpecialFunctions/Trigonometric/Deriv.lean` (Mathlib).
 
 ## A. First and second derivatives of the travelling wave
@@ -63,16 +63,8 @@ theorem wave_first_deriv_time (A k c x t : ℝ) :
     deriv (fun t' => planeWave A k (c * k) x t') t =
       A * (-Real.sin (k * x - c * k * t)) * (-(c * k)) := by
   unfold planeWave
-  have hlin : HasDerivAt (fun t' : ℝ => k * x - c * k * t') (-(c * k)) t := by
-    have h1 : HasDerivAt (fun t' : ℝ => t') 1 t := hasDerivAt_id' t
-    have h2 := h1.const_mul (c * k)
-    have h3 := h2.const_sub (k * x)
-    simpa using h3
-  have hcos := hlin.cos
-  have hmul := hcos.const_mul A
-  have h : deriv (fun t' : ℝ => A * Real.cos (k * x - c * k * t')) t =
-      A * (-Real.sin (k * x - c * k * t) * (-(c * k))) := hmul.deriv
-  linear_combination h
+  simp (disch := fun_prop) [deriv_cos]
+  ring
 
 /-- First space derivative of the travelling wave `planeWave A k (c * k)`.
 The wave travels towards increasing `x` at speed `c` for `c > 0` and
@@ -82,16 +74,8 @@ theorem wave_first_deriv_space (A k c x t : ℝ) :
     deriv (fun x' => planeWave A k (c * k) x' t) x =
       A * (-Real.sin (k * x - c * k * t)) * k := by
   unfold planeWave
-  have hlin : HasDerivAt (fun x' : ℝ => k * x' - c * k * t) k x := by
-    have h1 : HasDerivAt (fun x' : ℝ => x') 1 x := hasDerivAt_id' x
-    have h2 := h1.const_mul k
-    have h3 := h2.sub_const (c * k * t)
-    simpa using h3
-  have hcos := hlin.cos
-  have hmul := hcos.const_mul A
-  have h : deriv (fun x' : ℝ => A * Real.cos (k * x' - c * k * t)) x =
-      A * (-Real.sin (k * x - c * k * t) * k) := hmul.deriv
-  linear_combination h
+  simp (disch := fun_prop) [deriv_cos]
+  ring
 
 /-- Second time derivative of the travelling wave
 `u(t, x) = planeWave A k (c * k) x t = A cos (k x - c k t)` at fixed `x`.
@@ -101,26 +85,10 @@ for all real inputs. -/
 theorem wave_second_deriv_time (A k c x t : ℝ) :
     deriv (fun t => deriv (fun t' => planeWave A k (c * k) x t') t) t =
       -(c * k) ^ 2 * planeWave A k (c * k) x t := by
+  simp_rw [wave_first_deriv_time]
   unfold planeWave
-  have h1 : ∀ s : ℝ, deriv (fun t' => A * Real.cos (k * x - c * k * t')) s =
-      A * (-Real.sin (k * x - c * k * s)) * (-(c * k)) :=
-    fun s => wave_first_deriv_time A k c x s
-  have hfun : (fun t => deriv (fun t' => A * Real.cos (k * x - c * k * t')) t) =
-      (fun t => A * (-Real.sin (k * x - c * k * t)) * (-(c * k))) := funext h1
-  rw [hfun]
-  have hlin : HasDerivAt (fun t' : ℝ => k * x - c * k * t') (-(c * k)) t := by
-    have g1 : HasDerivAt (fun t' : ℝ => t') 1 t := hasDerivAt_id' t
-    have g2 := g1.const_mul (c * k)
-    have g3 := g2.const_sub (k * x)
-    simpa using g3
-  have hsin := hlin.sin
-  have hneg := hsin.neg
-  have hmul := hneg.const_mul A
-  have hmc := hmul.mul_const (-(c * k))
-  have h : deriv (fun t => A * (-Real.sin (k * x - c * k * t)) * (-(c * k))) t =
-      (A * (-(Real.cos (k * x - c * k * t) * (-(c * k))))) * (-(c * k)) :=
-    hmc.deriv
-  linear_combination h
+  simp (disch := fun_prop) [deriv_sin]
+  ring
 
 /-- Second space derivative of the travelling wave
 `u(t, x) = planeWave A k (c * k) x t = A cos (k x - c k t)` at fixed `t`.
@@ -130,25 +98,10 @@ for all real inputs. -/
 theorem wave_second_deriv_space (A k c x t : ℝ) :
     deriv (fun x => deriv (fun x' => planeWave A k (c * k) x' t) x) x =
       -(k ^ 2) * planeWave A k (c * k) x t := by
+  simp_rw [wave_first_deriv_space]
   unfold planeWave
-  have h1 : ∀ s : ℝ, deriv (fun x' => A * Real.cos (k * x' - c * k * t)) s =
-      A * (-Real.sin (k * s - c * k * t)) * k :=
-    fun s => wave_first_deriv_space A k c s t
-  have hfun : (fun x => deriv (fun x' => A * Real.cos (k * x' - c * k * t)) x) =
-      (fun x => A * (-Real.sin (k * x - c * k * t)) * k) := funext h1
-  rw [hfun]
-  have hlin : HasDerivAt (fun x' : ℝ => k * x' - c * k * t) k x := by
-    have g1 : HasDerivAt (fun x' : ℝ => x') 1 x := hasDerivAt_id' x
-    have g2 := g1.const_mul k
-    have g3 := g2.sub_const (c * k * t)
-    simpa using g3
-  have hsin := hlin.sin
-  have hneg := hsin.neg
-  have hmul := hneg.const_mul A
-  have hmc := hmul.mul_const k
-  have h : deriv (fun x => A * (-Real.sin (k * x - c * k * t)) * k) x =
-      (A * (-(Real.cos (k * x - c * k * t) * k))) * k := hmc.deriv
-  linear_combination h
+  simp (disch := fun_prop) [deriv_sin]
+  ring
 
 /-- The travelling wave `u(t, x) = planeWave A k (c * k) x t = A cos (k x - c k t)`
 solves the wave equation `u_tt = c² u_xx`: the second time derivative equals

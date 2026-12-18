@@ -70,16 +70,20 @@ private theorem evaluates_X : Evaluates (X : ℂ⟦X⟧) id := by
   simpa +contextual [coeff_X, ite_mul] using
     hasSum_ite_eq (1 : ℕ) (Function.Periodic.qParam 1 (τ : ℂ))
 
+/-- If `‖q‖ < 1` and `k ≠ 0`, then `‖q ^ k‖ < 1`. -/
+private theorem norm_pow_lt_one_of_ne_zero {q : ℂ} (hq : ‖q‖ < 1) {k : ℕ} (hk : k ≠ 0) :
+    ‖q ^ k‖ < 1 := by
+  rw [norm_pow]
+  exact pow_lt_one₀ (norm_nonneg _) hq hk
+
 private theorem evaluates_euler (k : ℕ) (hk : k ≠ 0) :
     Evaluates (map (Int.castRingHom ℂ) (qEulerProduct k))
       (fun q ↦ eulerFunction (q ^ k)) := by
   rw [qEulerProduct_eq_expand k hk]
   intro τ
   let q := Function.Periodic.qParam 1 (τ : ℂ)
-  have hq : ‖q ^ k‖ < 1 := by
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _)
-      (Function.Periodic.norm_qParam_lt_one one_pos τ.im_pos) hk
+  have hq : ‖q ^ k‖ < 1 :=
+    norm_pow_lt_one_of_ne_zero (Function.Periodic.norm_qParam_lt_one one_pos τ.im_pos) hk
   have inj : Function.Injective (k * ·) := mul_right_injective₀ hk
   apply (inj.hasSum_iff ?_).mp
   · refine (hasSum_eulerFunction_pentagonalSeries hq).congr_fun fun n ↦ ?_
@@ -117,8 +121,8 @@ private theorem euler_nonzero {q : ℂ} (hq : ‖q‖ < 1) : eulerFunction q ≠
   apply tprod_one_add_ne_zero_of_summable
   · intro n he
     have hp : q ^ (n + 1) = 1 := by linear_combination -he
-    have ht := pow_lt_one₀ (norm_nonneg q) hq (Nat.succ_ne_zero n)
-    rw [← norm_pow, hp, norm_one] at ht
+    have ht := norm_pow_lt_one_of_ne_zero hq (Nat.succ_ne_zero n)
+    rw [hp, norm_one] at ht
     exact lt_irrefl _ ht
   · simpa [pow_succ, norm_mul, norm_pow] using
       (summable_geometric_of_lt_one (norm_nonneg q) hq).mul_right ‖q‖
@@ -153,16 +157,12 @@ private theorem product_dissection_cleared :
   have hp (k : ℕ) (hk : k ≠ 0) :
       QPochhammer.qPochhammerInfRaw (q ^ k) (q ^ k) = eulerFunction (q ^ k) := by
     rw [QPochhammer.qPochhammerInfRaw_eq_tprod,
-      eulerFunction_eq_tprod (by
-        rw [norm_pow]
-        exact pow_lt_one₀ (norm_nonneg _) hq hk)]
+      eulerFunction_eq_tprod (norm_pow_lt_one_of_ne_zero hq hk)]
     congr 1
     funext m
     rw [← pow_succ']
-  have hn (k : ℕ) (hk : k ≠ 0) : eulerFunction (q ^ k) ≠ 0 := by
-    apply euler_nonzero
-    rw [norm_pow]
-    exact pow_lt_one₀ (norm_nonneg _) hq hk
+  have hn (k : ℕ) (hk : k ≠ 0) : eulerFunction (q ^ k) ≠ 0 :=
+    euler_nonzero (norm_pow_lt_one_of_ne_zero hq hk)
   have hp1 : QPochhammer.qPochhammerInfRaw q q = eulerFunction q := by
     simpa only [pow_one] using hp 1 (by decide)
   rw [hp1, hp 2 (by decide), hp 3 (by decide),
@@ -232,11 +232,7 @@ private theorem product_coeff_progression (r n j : ℕ) (hj : j = 1 ∨ j = 2) :
   induction r with
   | zero => simpa [mul_comm 3 j] using product_coeff_nine_four_seven n j hj
   | succ r ih =>
-    have hsum : (∑ i ∈ Finset.range (r + 2), 9 ^ i) =
-        9 * (∑ i ∈ Finset.range (r + 1), 9 ^ i) + 1 := by
-      rw [Finset.sum_range_succ', Finset.mul_sum]
-      simp [pow_succ', add_comm]
-    rw [hsum]
+    rw [geom_sum_succ]
     have he : 9 ^ (r + 1 + 1) * n +
         (9 * (∑ i ∈ Finset.range (r + 1), 9 ^ i) + 1) + 3 * j * 9 ^ (r + 1) =
         9 * (9 ^ (r + 1) * n + ∑ i ∈ Finset.range (r + 1), 9 ^ i +
@@ -342,14 +338,10 @@ private theorem count_progression (r n j : ℕ) (hj : j = 1 ∨ j = 2) :
     have h := Int.modEq_iff_dvd.mp (count_mod_four k)
     rw [product_coeff_progression r n j hj] at h
     omega
-  have hsum : (∑ i ∈ Finset.range (r + 1), 9 ^ i) =
-      9 * (∑ i ∈ Finset.range r, 9 ^ i) + 1 := by
-    rw [Finset.sum_range_succ', Finset.mul_sum]
-    simp [pow_succ', add_comm]
   have hk : k = 3 * (3 * 9 ^ r * n +
       3 * (∑ i ∈ Finset.range r, 9 ^ i) + j * 9 ^ r) + 1 := by
     dsimp [k]
-    rw [hsum, pow_succ]
+    rw [geom_sum_succ, pow_succ]
     ring
   have hthree : 3 ∣ regularTripartitionCount 2 k := by
     rw [hk]

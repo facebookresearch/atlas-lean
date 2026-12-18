@@ -187,7 +187,7 @@ and 7, which give the distribution function of a maximum of independent variable
 `map_abs_laplaceMeasure` and the distribution function of a maximum of independent random
 variables. -/
 theorem measureReal_iSup_abs_le {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {n : ℕ} {X : Fin n → Ω → ℝ} (hb : 0 < b) (hn : 0 < n)
+    {n : ℕ} {X : Fin n → Ω → ℝ} (hb : 0 < b) (hn : 0 < n)
     (hX : ∀ i, HasLaw (X i) (laplaceMeasure 0 b) P) (hind : iIndepFun X P) {x : ℝ} (hx : 0 ≤ x) :
     P.real {ω | ⨆ i, |X i ω| ≤ x} = (1 - Real.exp (-x / b)) ^ n := by
   have : Nonempty (Fin n) := Fin.pos_iff_nonempty.1 hn

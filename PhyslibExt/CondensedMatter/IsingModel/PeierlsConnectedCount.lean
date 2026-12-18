@@ -86,7 +86,7 @@ private lemma pcl_sum_comp_le_sum_image_mul {α : Type*} (S : Finset α) (len : 
   rw [nsmul_eq_mul]
   exact mul_le_mul_of_nonneg_right (hcount ℓ) (hf ℓ)
 
-lemma pcl_clusterSum_le_lengthSum {α : Type*} [DecidableEq α] (S : Finset α) (len : α → ℕ)
+lemma pcl_clusterSum_le_lengthSum {α : Type*} (S : Finset α) (len : α → ℕ)
     (c : ℝ) (hc : 0 ≤ c) (count : ℕ → ℝ)
     (hcount : ∀ ℓ, ((S.filter (fun K => len K = ℓ)).card : ℝ) ≤ count ℓ) :
     ∑ K ∈ S, c ^ (len K) ≤ ∑ ℓ ∈ S.image len, count ℓ * c ^ ℓ :=

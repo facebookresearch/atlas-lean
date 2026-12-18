@@ -123,24 +123,44 @@ private theorem antigen_of_equilibrium {n : ℕ} (p : Params n) (e : State n)
   exact (uptake_eq_loss p i hrho hdB (hK i) e.2).mp
     (sub_eq_zero.mp ((mul_eq_zero.mp h).resolve_right hi.ne'))
 
+/-- Componentwise derivatives of a forward solution at a time `t ≥ 0`, within `[0, ∞)`:
+`B_i' = (uptake_i(A) - d_B) B_i` for every clone `i`, and
+`A' = S_A - d_A A - ∑ i, γ_i uptake_i(A) B_i`. -/
+private theorem IsSolution.hasDerivWithinAt {n : ℕ} {p : Params n} {z : ℝ → State n}
+    (hz : IsSolution p z) {t : ℝ} (ht : 0 ≤ t) :
+    (∀ i, HasDerivWithinAt (fun t => (z t).1 i)
+      ((uptake p (z t).2 i - p.dB) * (z t).1 i) (Set.Ici 0) t) ∧
+    HasDerivWithinAt (fun t => (z t).2)
+      (p.SA - p.dA * (z t).2 - ∑ i, p.gamma i * uptake p (z t).2 i * (z t).1 i)
+      (Set.Ici 0) t :=
+  ⟨fun i => by
+    simpa [field] using hasDerivWithinAt_pi.mp
+      (hz t ht).hasFDerivWithinAt.fst.hasDerivWithinAt i,
+    by simpa [field] using (hz t ht).hasFDerivWithinAt.snd.hasDerivWithinAt⟩
+
+/-- Barrier principle on `[0, ∞)`: if `f` has derivative `f' x` within `[0, ∞)` at every
+`x ≥ 0`, `f 0 ≤ c`, and `f' x < 0` at every `x ≥ 0` with `f x = c`, then `f t ≤ c` for every
+`t ≥ 0`. -/
+private theorem forward_barrier_le {f f' : ℝ → ℝ} {c : ℝ}
+    (hd : ∀ x, 0 ≤ x → HasDerivWithinAt f (f' x) (Set.Ici 0) x) (h0 : f 0 ≤ c)
+    (hbar : ∀ x, 0 ≤ x → f x = c → f' x < 0) : ∀ t, 0 ≤ t → f t ≤ c := by
+  intro t ht
+  exact image_le_of_deriv_right_lt_deriv_boundary
+    (fun x hx => (hd x hx.1).continuousWithinAt.mono (fun _ hy => hy.1))
+    (fun x hx => (hd x hx.1).mono (fun _ hy => hx.1.trans hy))
+    (B := fun _ => c) (B' := fun _ => 0) h0 (fun x => hasDerivAt_const x c)
+    (fun x hx he => hbar x hx.1 he) ⟨ht, le_rfl⟩
+
 private theorem solution_antigen_pos {n : ℕ} (p : Params n) (z : ℝ → State n)
     (hz : IsSolution p z) (hSA : 0 < p.SA) (hA : 0 < (z 0).2) :
     ∀ t, 0 ≤ t → 0 < (z t).2 := by
-  have ha : ∀ t, 0 ≤ t → HasDerivWithinAt (fun t => (z t).2)
-      (field p (z t)).2 (Set.Ici 0) t :=
-    fun t ht => by simpa using (hz t ht).hasFDerivWithinAt.snd.hasDerivWithinAt
   have hnonneg : ∀ t, 0 ≤ t → 0 ≤ (z t).2 := by
     intro t ht
-    have hf : ContinuousOn (fun t => -(z t).2) (Set.Icc 0 t) :=
-      hz.continuousOn.snd.neg.mono (fun _ h => h.1)
-    have hb := image_le_of_deriv_right_lt_deriv_boundary hf
-      (fun x hx => (ha x hx.1).neg.mono (fun _ hy => hx.1.trans hy))
-      (B := fun _ => 0) (B' := fun _ => 0) (by linarith)
-      (fun x => hasDerivAt_const x 0) (fun x _ he => ?_)
-      (show t ∈ Set.Icc 0 t from ⟨ht, le_rfl⟩)
+    have hb := forward_barrier_le (f := fun t => -(z t).2) (c := 0)
+      (fun x hx => (hz.hasDerivWithinAt hx).2.neg) (by linarith) (fun x _ he => ?_) t ht
     · linarith
     · have he : (z x).2 = 0 := neg_eq_zero.mp he
-      simpa [field, uptake, he] using neg_neg_of_pos hSA
+      simpa [uptake, he] using neg_neg_of_pos hSA
   intro t ht
   by_cases h0 : t = 0
   · simpa [h0] using hA
@@ -150,33 +170,22 @@ private theorem solution_antigen_pos {n : ℕ} (p : Params n) (z : ℝ → State
   have hmin : IsLocalMin (fun t => (z t).2) t := by
     filter_upwards [Ici_mem_nhds htpos] with s hs
     simpa [← he] using hnonneg s hs
-  have hd := hmin.hasDerivAt_eq_zero ((ha t ht).hasDerivAt (Ici_mem_nhds htpos))
+  have hd := hmin.hasDerivAt_eq_zero
+    ((hz.hasDerivWithinAt ht).2.hasDerivAt (Ici_mem_nhds htpos))
   have hAzero : (z t).2 = 0 := he.symm
-  exact hSA.ne' (by simpa [field, uptake, hAzero] using hd)
+  exact hSA.ne' (by simpa [uptake, hAzero] using hd)
 
 private theorem solution_clones_pos {n : ℕ} (p : Params n) (z : ℝ → State n)
     (hz : IsSolution p z) (hrho : 0 < p.rhomax) (hK : ∀ i, 0 < p.K i)
     (hA : ∀ t, 0 ≤ t → 0 < (z t).2) (hB : ∀ i, 0 < (z 0).1 i) :
     ∀ t, 0 ≤ t → ∀ i, 0 < (z t).1 i := by
-  have hb : ∀ t, 0 ≤ t → ∀ i, HasDerivWithinAt (fun t => (z t).1 i)
-      ((uptake p (z t).2 i - p.dB) * (z t).1 i) (Set.Ici 0) t :=
-    fun t ht i => by
-      simpa [field] using hasDerivWithinAt_pi.mp
-        (hz t ht).hasFDerivWithinAt.fst.hasDerivWithinAt i
   intro t ht i
-  have hc : ContinuousOn (fun x => (z x).1 i) (Set.Ici 0) :=
-    fun x hx => (hb x hx i).continuousWithinAt
-  have hf : ContinuousOn (fun t => -(z t).1 i * Real.exp (p.dB * t)) (Set.Icc 0 t) :=
-    (hc.neg.mul
-      (Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn).mono
-      (fun _ h => h.1)
-  have hd : ∀ x ∈ Set.Ico 0 t, HasDerivWithinAt
+  have hd : ∀ x, 0 ≤ x → HasDerivWithinAt
       (fun t => -(z t).1 i * Real.exp (p.dB * t))
-      (uptake p (z x).2 i * (-(z x).1 i * Real.exp (p.dB * x))) (Set.Ici x) x := by
+      (uptake p (z x).2 i * (-(z x).1 i * Real.exp (p.dB * x))) (Set.Ici 0) x := by
     intro x hx
-    convert ((hb x hx.1 i).neg.mul
-      (((hasDerivAt_id x).const_mul p.dB).exp.hasDerivWithinAt)).mono
-      (show Set.Ici x ⊆ Set.Ici 0 from fun _ hy => hx.1.trans hy) using 1
+    convert ((hz.hasDerivWithinAt hx).1 i).neg.mul
+      (((hasDerivAt_id x).const_mul p.dB).exp.hasDerivWithinAt) using 1
     · ext y
       simp only [Pi.mul_apply, Pi.neg_apply, id_eq]
     · simp only [Pi.neg_apply, id_eq]
@@ -185,17 +194,14 @@ private theorem solution_clones_pos {n : ℕ} (p : Params n) (z : ℝ → State 
     intro x hx
     exact div_pos (mul_pos (mul_pos hrho (hK i)) (hA x hx))
       (add_pos_of_pos_of_nonneg zero_lt_one (mul_pos (hK i) (hA x hx)).le)
-  have bound := image_le_of_deriv_right_lt_deriv_boundary hf hd
-    (B := fun _ => -(z 0).1 i) (B' := fun _ => 0) (by simp)
-    (fun x => hasDerivAt_const x _) (fun x hx he => ?_)
-    (show t ∈ Set.Icc 0 t from ⟨ht, le_rfl⟩)
+  have bound := forward_barrier_le hd (c := -(z 0).1 i) (by simp) (fun x hx he => ?_) t ht
   · have hprod : 0 < (z t).1 i * Real.exp (p.dB * t) := by linarith [hB i]
     exact (mul_pos_iff.mp hprod).resolve_right (by
       intro h
       exact (Real.exp_pos _).not_gt h.2)
       |>.1
   · rw [he]
-    exact mul_neg_of_pos_of_neg (hu x hx.1) (neg_neg_of_pos (hB i))
+    exact mul_neg_of_pos_of_neg (hu x hx) (neg_neg_of_pos (hB i))
 
 private theorem solution_mass_bound {n : ℕ} (p : Params n) (z : ℝ → State n)
     (hz : IsSolution p z) (hSA : 0 < p.SA) (hdB : 0 < p.dB) (hdA : 0 < p.dA)
@@ -218,13 +224,7 @@ private theorem solution_mass_bound {n : ℕ} (p : Params n) (z : ℝ → State 
   have hd : ∀ t, 0 ≤ t → HasDerivWithinAt W
       (p.SA - p.dA * (z t).2 - p.dB * ∑ i, p.gamma i * (z t).1 i) (Set.Ici 0) t := by
     intro t ht
-    have ha : HasDerivWithinAt (fun t => (z t).2) (field p (z t)).2 (Set.Ici 0) t := by
-      simpa using (hz t ht).hasFDerivWithinAt.snd.hasDerivWithinAt
-    have hb : ∀ i, HasDerivWithinAt (fun t => (z t).1 i)
-        ((uptake p (z t).2 i - p.dB) * (z t).1 i) (Set.Ici 0) t := by
-      intro i
-      simpa [field] using hasDerivWithinAt_pi.mp
-        (hz t ht).hasFDerivWithinAt.fst.hasDerivWithinAt i
+    obtain ⟨hb, ha⟩ := hz.hasDerivWithinAt ht
     have hs : (∑ i, p.gamma i * ((uptake p (z t).2 i - p.dB) * (z t).1 i)) =
         (∑ i, p.gamma i * uptake p (z t).2 i * (z t).1 i) -
           p.dB * ∑ i, p.gamma i * (z t).1 i := by
@@ -233,22 +233,15 @@ private theorem solution_mass_bound {n : ℕ} (p : Params n) (z : ℝ → State 
       intro i _
       ring
     exact (ha.add (HasDerivWithinAt.fun_sum fun i _ => (hb i).const_mul (p.gamma i))).congr_deriv
-      (by dsimp [field]; rw [hs]; ring)
-  refine ⟨M, hM, ?_⟩
-  intro t ht
-  exact image_le_of_deriv_right_lt_deriv_boundary
-    (fun x hx => (hd x hx.1).continuousWithinAt.mono (fun _ hy => hy.1))
-    (fun x hx => (hd x hx.1).mono (fun _ hy => hx.1.trans hy))
-    (B := fun _ => M) (B' := fun _ => 0) hMW (fun x => hasDerivAt_const x M)
-    (fun x hx he => by
-      have ha := mul_le_mul_of_nonneg_right (min_le_left p.dA p.dB) (hA x hx.1).le
-      have hb := mul_le_mul_of_nonneg_right (min_le_right p.dA p.dB) (hsum x hx.1)
-      change W x = M at he
-      dsimp [W] at he
-      change p.SA - p.dA * (z x).2 - p.dB * ∑ i, p.gamma i * (z x).1 i < 0
-      dsimp [m] at hMS
-      nlinarith)
-    (show t ∈ Set.Icc 0 t from ⟨ht, le_rfl⟩)
+      (by rw [hs]; ring)
+  refine ⟨M, hM, forward_barrier_le hd hMW (fun x hx he => ?_)⟩
+  have ha := mul_le_mul_of_nonneg_right (min_le_left p.dA p.dB) (hA x hx).le
+  have hb := mul_le_mul_of_nonneg_right (min_le_right p.dA p.dB) (hsum x hx)
+  change W x = M at he
+  dsimp [W] at he
+  change p.SA - p.dA * (z x).2 - p.dB * ∑ i, p.gamma i * (z x).1 i < 0
+  dsimp [m] at hMS
+  nlinarith
 
 private theorem solution_antigen_lower {n : ℕ} (p : Params n) (z : ℝ → State n)
     (hz : IsSolution p z) (hrho : 0 < p.rhomax) (hSA : 0 < p.SA) (hdA : 0 < p.dA)
@@ -279,25 +272,14 @@ private theorem solution_antigen_lower {n : ℕ} (p : Params n) (z : ℝ → Sta
     nlinarith [h₁, h₂]
   refine ⟨a, ha, ?_⟩
   intro t ht
-  have hd : ∀ x, 0 ≤ x → HasDerivWithinAt (fun t => -(z t).2)
-      (-(field p (z x)).2) (Set.Ici 0) x := by
-    intro x hx
-    have hp : HasDerivWithinAt (fun t => (z t).2) (field p (z x)).2 (Set.Ici 0) x := by
-      simpa using (hz x hx).hasFDerivWithinAt.snd.hasDerivWithinAt
-    exact hp.neg
-  have h := image_le_of_deriv_right_lt_deriv_boundary
-    (hz.continuousOn.snd.neg.mono (fun _ hx => hx.1))
-    (fun x hx => (hd x hx.1).mono (fun _ hy => hx.1.trans hy))
-    (B := fun _ => -a) (B' := fun _ => 0) (neg_le_neg (min_le_left _ _))
-    (fun x => hasDerivAt_const x _) (fun x hx he => ?_)
-    (show t ∈ Set.Icc 0 t from ⟨ht, le_rfl⟩)
+  have h := forward_barrier_le (f := fun t => -(z t).2) (c := -a)
+    (fun x hx => (hz.hasDerivWithinAt hx).2.neg) (neg_le_neg (min_le_left _ _))
+    (fun x hx he => ?_) t ht
   · change -(z t).2 ≤ -a at h
     linarith
   · have he : (z x).2 = a := neg_inj.mp he
-    have hc := hcons x hx.1
-    rw [he] at hc
-    dsimp [field]
-    rw [he]
+    have hc := hcons x hx
+    rw [he] at hc ⊢
     dsimp [C] at haC
     linarith
 
@@ -345,11 +327,7 @@ private theorem solution_clone_extinct {n : ℕ} (p : Params n) (z : ℝ → Sta
   have hderiv : ∀ t, 0 ≤ t → HasDerivWithinAt R
       ((uptake p (z t).2 i - uptake p (z t).2 j + c) * R t) (Set.Ici 0) t := by
     intro t ht
-    have hb : ∀ k, HasDerivWithinAt (fun t => (z t).1 k)
-        ((uptake p (z t).2 k - p.dB) * (z t).1 k) (Set.Ici 0) t := by
-      intro k
-      simpa [field] using hasDerivWithinAt_pi.mp
-        (hz t ht).hasFDerivWithinAt.fst.hasDerivWithinAt k
+    have hb := (hz.hasDerivWithinAt ht).1
     have hq : HasDerivWithinAt q
         ((uptake p (z t).2 i - uptake p (z t).2 j) * q t) (Set.Ici 0) t := by
       exact ((hb i).div (hb j) (hB t ht j).ne').congr_deriv (by
@@ -360,20 +338,14 @@ private theorem solution_clone_extinct {n : ℕ} (p : Params n) (z : ℝ → Sta
       simp [R, Pi.mul_apply]
     · dsimp [R]
       ring
-  have hbound : ∀ t, 0 ≤ t → R t ≤ R 0 := by
-    intro t ht
-    exact image_le_of_deriv_right_lt_deriv_boundary
-      (fun x hx => (hderiv x hx.1).continuousWithinAt.mono (fun _ hy => hy.1))
-      (fun x hx => (hderiv x hx.1).mono (fun _ hy => hx.1.trans hy))
-      (B := fun _ => R 0) (B' := fun _ => 0) le_rfl (fun x => hasDerivAt_const x _)
-      (fun x hx he => by
-        have h := hgap (z x).2 (hAl x hx.1) (hAu x hx.1)
-        have hn : uptake p (z x).2 i - uptake p (z x).2 j + c < 0 := by
-          dsimp [c]
-          linarith
-        rw [he]
-        exact mul_neg_of_neg_of_pos hn hR0)
-      (show t ∈ Set.Icc 0 t from ⟨ht, le_rfl⟩)
+  have hbound : ∀ t, 0 ≤ t → R t ≤ R 0 :=
+    forward_barrier_le hderiv le_rfl (fun x hx he => by
+      have h := hgap (z x).2 (hAl x hx) (hAu x hx)
+      have hn : uptake p (z x).2 i - uptake p (z x).2 j + c < 0 := by
+        dsimp [c]
+        linarith
+      rw [he]
+      exact mul_neg_of_neg_of_pos hn hR0)
   have hdecay : Tendsto (fun t => R 0 * Real.exp (-(c * t)) * N) atTop (𝓝 0) := by
     simpa using ((Real.tendsto_exp_neg_atTop_nhds_zero.comp
       (tendsto_id.const_mul_atTop hc)).const_mul (R 0)).mul_const N

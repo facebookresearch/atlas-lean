@@ -368,15 +368,13 @@ theorem primrec_eqBound : Primrec₂ (eqBound (α := α)) :=
 with decidable equality and a fixed enumeration of its letters, the equivalence test, as a function
 of two encoded regular expressions, is primitive recursive. -/
 theorem primrec_eqB [DecidableEq α] [FinEnum α] : Primrec₂ (eqB (α := α)) :=
-  primrec_list_all
-    (primrec_list_all
+  Primrec.list_all (Primrec.list_range.comp primrec_eqBound)
+    (Primrec.list_all (EncodedDFA.primrec_wordsOfLength.comp Primrec.snd)
       (Primrec.beq.comp₂
         (primrec_memB.comp₂ (Primrec.fst.comp₂ (Primrec.fst.comp₂ Primrec₂.left))
           Primrec₂.right)
         (primrec_memB.comp₂ (Primrec.snd.comp₂ (Primrec.fst.comp₂ Primrec₂.left))
-          Primrec₂.right))
-      (EncodedDFA.primrec_wordsOfLength.comp Primrec.snd)).to₂
-    (Primrec.list_range.comp primrec_eqBound)
+          Primrec₂.right))).to₂
 
 /-- **EQ_REX is decidable.** Let $\alpha$ be a finite alphabet with a primitive recursive
 encoding. Then equivalence of encoded regular expressions over $\alpha$ is decidable by a

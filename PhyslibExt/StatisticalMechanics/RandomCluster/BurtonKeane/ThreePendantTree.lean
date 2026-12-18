@@ -73,8 +73,7 @@ private lemma tpt_degree_eq_one_of_le {V : Type*} [Fintype V]
     (tpt_degree_pos_of_reachable_ne H hr hxy)
 
 -- The instance binder is kept so that existing callers and the statement are unchanged.
-set_option linter.unusedDecidableInType false in
-lemma three_pendant_vertices_have_tripod {V : Type*} [Fintype V] [DecidableEq V]
+lemma three_pendant_vertices_have_tripod {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (hG : G.Connected)
     (p : Fin 3 → V) (hpinj : Function.Injective p)
     (hpdeg : ∀ i, G.degree (p i) = 1) :

@@ -85,10 +85,6 @@ theorem secondWongSeq_le_succ (A : V →ₗ[R] W) (B : Submodule R (V →ₗ[R] 
   | succ j ih =>
     exact Submodule.map₂_le_map₂_right (Submodule.comap_mono ih)
 
-theorem secondWongSeq_monotone (A : V →ₗ[R] W) (B : Submodule R (V →ₗ[R] W)) :
-    Monotone (secondWongSeq A B) :=
-  monotone_nat_of_le_succ (secondWongSeq_le_succ A B)
-
 /-- **Monotonicity in the space of maps.**
 
 Let R be a commutative semiring, V,W R-modules, A : V → W an R-linear map and B an R-submodule
@@ -210,7 +206,7 @@ theorem secondWongSeq_eq_limit (A : V →ₗ[K] W) (B : Submodule K (V →ₗ[K]
 theorem secondWongSeq_le_limit (A : V →ₗ[K] W) (B : Submodule K (V →ₗ[K] W)) (j : ℕ) :
     secondWongSeq A B j ≤ secondWongLimit A B := by
   rcases le_total j (Module.finrank K W) with hj | hj
-  · exact secondWongSeq_monotone A B hj
+  · exact monotone_nat_of_le_succ (secondWongSeq_le_succ A B) hj
   · exact (secondWongSeq_eq_limit A B hj).le
 
 /-- **The stable Wong subspace is a fixed point.**

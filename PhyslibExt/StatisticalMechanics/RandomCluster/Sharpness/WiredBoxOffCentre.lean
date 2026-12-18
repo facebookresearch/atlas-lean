@@ -549,8 +549,7 @@ lemma outerInnerConn_subset_transShell
 
 open Classical in
 lemma wiredOuterInnerConn_le_theta_strict_of_domain
-    (d n k : Nat) (x : Site d) (_hx : x ∈ box d n)
-    (_hk1 : 1 <= k) (_hkn : 2 * k < n)
+    (d n k : Nat) (x : Site d)
     (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta)
     (hsub : fvs_transBox d (2 * k) x ⊆ box d (2 * n))
     (hdom :
@@ -788,7 +787,7 @@ lemma wiredOuterInnerConn_le_theta_strict
       _ = WiredBoxLocalized.wiredOuterInnerTheta d q beta k := by
           simpa [p] using htheta.symm
   exact wiredOuterInnerConn_le_theta_strict_of_domain
-    d n k x hx hk1 hkn q beta hq hbeta hsub (by simpa [p] using hdomTheta)
+    d n k x q beta hq hbeta hsub (by simpa [p] using hdomTheta)
 
 lemma wiredOuterInner_strictTranslationComparison
     (d n : Nat) (q beta : Real) (hq : 1 <= q) (hbeta : 0 < beta) :
@@ -1023,7 +1022,7 @@ lemma wired_outer_inner_differential_sharp_uniform
   simpa [G, C, J, mu, f] using hmain
 
 lemma wired_outer_inner_one_sub_lower
-    (d n : Nat) (_hn : 1 <= n) (q beta beta0 : Real)
+    (d n : Nat) (q beta beta0 : Real)
     (hq : 1 <= q) (hbeta : 0 < beta) (hbeta0 : beta <= beta0) :
     (ActiveEdgeDifferential.incidentEdges
         (WiredBoxDifferential.boxActiveEndU d (2 * n))
@@ -1153,7 +1152,7 @@ lemma wired_outer_inner_differential_inequality
     exact Finset.prod_pos fun e he => Real.exp_pos _
   have hgap : kappa <= 1 - theta := by
     simpa [kappa, theta, mu] using
-      wired_outer_inner_one_sub_lower d n hn q beta beta0
+      wired_outer_inner_one_sub_lower d n q beta beta0
         hq hbeta hbeta0
   have hlog' : cR * (theta * (1 - theta) / D) <=
       deriv (fun b => activeBCMean (boxGraph d (2 * n))
@@ -1207,7 +1206,7 @@ lemma wired_outer_inner_differential_uniform
     exact Finset.prod_pos fun e he => Real.exp_pos _
   have hgap : kappa <= 1 - theta := by
     simpa [kappa, theta, mu] using
-      wired_outer_inner_one_sub_lower d n hn q beta beta0
+      wired_outer_inner_one_sub_lower d n q beta beta0
         hq hbeta hbeta0
   have hlog' : (1 : Real) * (theta * (1 - theta) / D) <=
       deriv (fun b => activeBCMean (boxGraph d (2 * n))

@@ -81,15 +81,6 @@ instance instPathConnectedSpacePathComponentSubspace (c : ZerothHomotopy X) :
       h ▸ isPathConnected_pathComponent
     exact isPathConnected_iff_pathConnectedSpace.mp hc
 
-/-- **A map from a path-connected space stays in one path component.** For a
-continuous map $f \colon D \to X$ from a path-connected space $D$ and points
-$a, b \in D$, the points $f(a)$ and $f(b)$ lie in the same path component of
-$X$. -/
-lemma zerothHomotopy_mk_eq_of_pathConnectedSpace {D : Type*} [TopologicalSpace D]
-    [PathConnectedSpace D] (f : C(D, X)) (a b : D) :
-    ZerothHomotopy.mk (f a) = ZerothHomotopy.mk (f b) :=
-  ZerothHomotopy.sound ((PathConnectedSpace.somePath a b).map f.continuous)
-
 /-- **Singular simplices split over path components.** For a topological space
 $X$, the singular simplicial set of $X$ is the coproduct of the singular
 simplicial sets of the path components of $X$, with the maps induced by their
@@ -136,7 +127,7 @@ noncomputable def toSSetPathComponentCofanIsColimit :
     let τ : C(D, X) := EX y
     let c : ZerothHomotopy X := ZerothHomotopy.mk (τ d₀)
     let σ : C(D, pathComponentSubspace X c) :=
-      ⟨fun d => ⟨τ d, zerothHomotopy_mk_eq_of_pathConnectedSpace X τ d d₀⟩,
+      ⟨fun d => ⟨τ d, ZerothHomotopy.sound ((PathConnectedSpace.somePath d d₀).map τ.continuous)⟩,
         τ.continuous.subtype_mk _⟩
     refine ⟨⟨c, (E c).symm σ⟩, EX.injective ?_⟩
     change EX ((toSSet.map (pathComponentι X c)).app n ((E c).symm σ)) = τ
