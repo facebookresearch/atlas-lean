@@ -97,7 +97,7 @@ The root Lake package is organized into the following libraries:
 | [`PhyslibExtTest/`](PhyslibExtTest/README.md) | Tests and diagnostics for `PhyslibExt` |
 | [`Domains/`](Domains/README.md) | Proved domain models: [biology](Domains/Biology/), [economics and finance](Domains/Economics/), [operations research](Domains/OperationsResearch/), [materials science](Domains/MaterialsScience/), [chemistry](Domains/Chemistry/), [transport](Domains/Transport/), and [urban planning](Domains/Urban/) |
 | [`DomainsTest/`](DomainsTest/README.md) | Tests and diagnostics for domain models |
-| [`WantedExt/`](WantedExt/README.md) | WantedExt holds target statements: established results awaiting Lean proofs, and open problems. |
+| [`WantedExt/`](WantedExt/README.md) | States targets without proving or assuming them: known results awaiting Lean proofs and open problems |
 
 To use Atlas-Lean from your own Lean project, see [Using Atlas-Lean](docs/using-atlas-lean.md).
 
