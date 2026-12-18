@@ -24,6 +24,7 @@ The source's claims beyond the statement above. Lemma 4 (pp. 219–221) asks for
 ## Depends on
 
 - [Markov decision process](../../../../../heuristic-search-and-planning/value-iteration/mdp.md)
+- [T-step discounted return of a policy in a Markov decision process](../../truncated-discounted-value.md)
 
 ## Proof depends on
 

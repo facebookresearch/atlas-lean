@@ -27,6 +27,7 @@ The source's claims beyond the statement above. Theorem 3 (Main Theorem, p. 217)
 - [Probability measure](../../../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 - [Expected value of a random variable](../../../../../../Probability/foundations/laws-of-random-variables-and-identical-distribut/expectation/expectation-random-variable.md)
 - [Independence of σ-fields, random variables and events](../../../../../../Probability/foundations/independent-events-and-random-variables/independence/independence-sigma-fields.md)
+- [T-step discounted return of a policy in a Markov decision process](../../truncated-discounted-value.md)
 
 ## Proof depends on
 
