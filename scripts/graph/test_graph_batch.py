@@ -1741,6 +1741,28 @@ class LibraryMoveReads(unittest.TestCase):
             "MathlibExt/A/Pure.lean", "library/MathlibExt/A/Pure.lean", "library/MathlibExt/README.md",
             "library/tests/MathlibExt/README.md"])
 
+    def test_a_module_s_title_is_read_where_the_commit_has_its_file(self) -> None:
+        # A batch made before the move and verified after it reads a title-less `Place:` module's heading where that
+        # commit's lakefile.toml puts the library: at the top before the move, under library/ after it.
+        lakefile = '[[lean_lib]]\nname = "MathlibExt"\n{}\n[[lean_lib]]\nname = "MathlibExtTest"\n{}\n'
+        self.write("lakefile.toml", lakefile.format("", ""))
+        self.write("MathlibExt/A/Titled.lean", "/-!\n# A titled module\n\nText.\n-/\n")
+        old = self.commit("titled, before the move")
+        (self.root / "library/tests").mkdir(parents=True)
+        self.git("mv", "MathlibExt", "library/MathlibExt")
+        self.git("mv", "MathlibExtTest", "library/tests/MathlibExtTest")
+        self.write("lakefile.toml", lakefile.format('srcDir = "library"', 'srcDir = "library/tests"'))
+        new = self.commit("after the move")
+        for head in (old, new):
+            with self.subTest(head=head):
+                self.assertEqual(batch.default_title(head, "MathlibExt/A/Titled"), "A titled module")
+        self.assertEqual(batch.library_folders(old), {"MathlibExt": "MathlibExt", "MathlibExtTest": "MathlibExtTest"})
+        self.assertEqual(batch.library_folders(new), {"MathlibExt": "library/MathlibExt",
+                                                      "MathlibExtTest": "library/tests/MathlibExtTest"})
+        # A commit with no lakefile.toml it can read is read in the checkout's layout, as before.
+        self.assertEqual(batch.library_folders(self.base), {})
+        self.assertEqual(batch.default_title(self.base, "MathlibExt/A/Pure"), batch.wiki.topic_title("Pure"))
+
 
 @unittest.skipUnless(shutil.which("git"), "git is not installed")
 class GraphFolderReads(unittest.TestCase):
