@@ -19,7 +19,7 @@ Define the occurrence-indexed total game and positional/history strategy bridge 
 
 ## Related topics
 
-- [Polynomial-time solvability of mean-payoff games](polynomial-time-solvability-of-mean-payoff-games.md) asks for a stronger running-time guarantee.
+- [The worst-case polynomial-time winning-region question](smoothed-mean-payoff-games/worst-case-winning-region.md) asks for a stronger running-time guarantee.
 
 ## Sources
 
