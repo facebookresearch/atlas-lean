@@ -29,13 +29,15 @@ With $Y(x,s)$ denoting the time transform, the first calculation gives $Y_x=-(s+
 
 ## Proof depends on
 
+
 - [The exponential path solves the linear growth equation](../../../ordinary-differential-equations/maximal-solutions-and-global-existence/exponential-growth-path/exp-growth-path-has-deriv-at.md): at each fixed $s>0$ the spatial transform equation has exponential rate $-(s+1)$.
 - [Directional derivative from the gradient](../../../real-functions/multivariable-calculus/gradient/has-deriv-at-line-of-has-fderiv-at.md): the derivative on the line segment uses the direction $(1,-1)$ in $(x,t)$ coordinates.
 - [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): applies with interior differentiability and continuous endpoint values.
+- [One-sided Laplace transform of a delayed signal](laplace-transform-of-a-time-delay.md)
 
 ## Expansion
 
-Attach the one-sided delay identity used to invert the transformed sine signal in Example 6.5.2: equation (6.1) of §6.2.3, p. 302. A nonnegative time delay multiplies the transform by $e^{-as}$, not by $e^{as}$. Also attach the sine transform $\mathcal L[\sin t](s)=1/(s^2+1)$ for $s>0$ (Table 6.1, p. 295).
+Attach a directly proved evaluation of the one-sided Laplace transform of $t\mapsto\sin t$ at each real $s>0$, with value $1/(s^2+1)$. Table 6.1, p. 295, lists the formula; Exercise 6.1.1 asks for its verification.
 
 ## Sources
 
