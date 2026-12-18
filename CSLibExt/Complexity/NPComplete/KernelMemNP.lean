@@ -268,8 +268,8 @@ normalized, repeat; `countCheck` decides that. Sibling membership proofs use the
 
 /-- One step of the scan that normalizes the two binary numbers of an arc. The first component of
 the state is `some false` before a marker bit of the first number, `some true` before one of its
-payload bits and `none` in the second number; the second component records that the last payload
-bit read was `false`. -/
+payload bits and `none` in the second number; the second component records whether the last
+payload bit read of the current number was `false`. -/
 private def arcStep : Option Bool × Bool → Bool → (Option Bool × Bool) × List Bool
   | (some false, z), true => ((some true, z), [])
   | (some false, z), false => ((none, false), (if z then [true, true] else []) ++ [false])
