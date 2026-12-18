@@ -49,9 +49,6 @@ words over $T'$, the bound is the maximum of the lengths $|\varphi(a)|$ over all
 def bound : ℕ :=
   Finset.univ.sup fun a => (φ a).length
 
-theorem length_le_bound (a : T) : (φ a).length ≤ bound φ :=
-  Finset.le_sup (f := fun a => (φ a).length) (Finset.mem_univ a)
-
 /-- **States of the homomorphic-image ε-NFA.** Let $T$ be a finite alphabet, let $\varphi$ map
 letters of $T$ to words over $T'$, let $\sigma$ be a set (the states of a DFA), and let $N$ be the
 maximum of the lengths $|\varphi(a)|$ over $a \in T$. The states of the ε-NFA form the disjoint
@@ -66,7 +63,9 @@ a state $q$ of $M$, a letter $a$ and a natural number $i$, the state reached aft
 $i$ (counted from $0$) of $\varphi(a)$ from $q$ is the intermediate state $(q, a, i + 1)$ of the
 ε-NFA if $i + 1 < |\varphi(a)|$, and the state $\delta(q, a)$ of $M$ otherwise. -/
 def advance (q : σ) (a : T) (i : ℕ) : State φ σ :=
-  if h : i + 1 < (φ a).length then .inr (q, a, ⟨i + 1, lt_of_lt_of_le h (length_le_bound φ a)⟩)
+  if h : i + 1 < (φ a).length then
+    .inr (q, a, ⟨i + 1, lt_of_lt_of_le h
+      (Finset.le_sup (f := fun a => (φ a).length) (Finset.mem_univ a))⟩)
   else .inl (M.step q a)
 
 /-- **The ε-NFA for the homomorphic image.** Let $M$ be a DFA over a finite alphabet $T$ with start
