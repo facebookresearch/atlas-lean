@@ -1,8 +1,9 @@
 # Middepth stratification with eddy compensation in the Southern Ocean
 
-Consider the reduced scaling equations of Nikurashin and Vallis for a basin
-spanning the equator and opening onto a southern circumpolar channel. The
-wind-driven balance here retains the eddy return flow.
+Nikurashin and Vallis model the zonal means of circulation and stratification
+beneath the main thermocline. Their basin spans the equator and opens onto a
+southern circumpolar channel where no topographic barrier blocks the flow.
+The reduced wind-driven balance here retains the eddy return flow.
 
 Let $L_x>0$ be the basin's east–west span and $l_s>0$ the north–south width
 of the channel. Use a reference density $\rho_0>0$, characteristic eastward
@@ -42,4 +43,4 @@ None.
 
 ## Sources
 
-- M. Nikurashin and G. Vallis, [*A Theory of the Interhemispheric Meridional Overturning Circulation and Associated Stratification*](https://gkvallis.github.io/papers/Nikurashin_Vallis12.pdf), Journal of Physical Oceanography 42 (2012), 1652–1667, §3, p. 1657, equations (3.2)–(3.4), and p. 1659, text after (3.9); §4a, pp. 1660–1661, equations (4.1)–(4.3), (4.8)–(4.9) and the parameter expression in (4.10).
+- M. Nikurashin and G. Vallis, [*A Theory of the Interhemispheric Meridional Overturning Circulation and Associated Stratification*](https://gkvallis.github.io/papers/Nikurashin_Vallis12.pdf), Journal of Physical Oceanography 42 (2012), 1652–1667, §3, pp. 1656–1657, opening and channel formulation, equations (3.1)–(3.4), and p. 1659, text after (3.9); §4a, pp. 1660–1661, equations (4.1)–(4.3), (4.8)–(4.9) and the parameter expression in (4.10).
