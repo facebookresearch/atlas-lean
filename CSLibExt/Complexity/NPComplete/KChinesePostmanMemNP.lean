@@ -1010,4 +1010,122 @@ private theorem verify_of_decode_none_right {w : List Bool}
     (hw : bitDecode (α := Certificate) w = none) (x : List Bool) : verify (x, w) = false := by
   simp [verify, hw]
 
+/-! ### The verifier is polynomial-time -/
+
+private theorem polyFlag {g : List Bool → List Bool} (hg : IsPolyTime g) :
+    IsPolyTime fun s => flagRaw (g s) :=
+  polyHead (hg.comp polyFirstFrame)
+
+private theorem polyDir {g : List Bool → List Bool} (hg : IsPolyTime g) :
+    IsPolyTime fun s => dirRaw (g s) :=
+  polyHead ((hg.comp polyAfterFrame).comp polyAfterFrame)
+
+private theorem polyEdge {e st : List Bool → List Bool} (he : IsPolyTime e)
+    (hst : IsPolyTime st) : IsPolyTime fun s => edgeRaw (e s) (st s) :=
+  polyFrameAt ((hst.comp polyAfterFrame).comp polyFirstFrame) he
+
+private theorem polyStart {e st : List Bool → List Bool} (he : IsPolyTime e)
+    (hst : IsPolyTime st) : IsPolyTime fun s => startRaw (e s) (st s) :=
+  polyIte (polyDir hst) ((polyEdge he hst).comp polyFirstFrame)
+    (((polyEdge he hst).comp polyAfterFrame).comp polyFirstFrame)
+
+private theorem polyEnd {e st : List Bool → List Bool} (he : IsPolyTime e)
+    (hst : IsPolyTime st) : IsPolyTime fun s => endRaw (e s) (st s) :=
+  polyIte (polyDir hst) (((polyEdge he hst).comp polyAfterFrame).comp polyFirstFrame)
+    ((polyEdge he hst).comp polyFirstFrame)
+
+private theorem polyTrue : IsPolyTime fun _ : List Bool => true :=
+  (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []).comp polyIsEmpty
+
+private theorem polySumOk {K lens slack : List Bool → List Bool} (hK : IsPolyTime K)
+    (hl : IsPolyTime lens) (hs : IsPolyTime slack) :
+    IsPolyTime fun s => sumOkRaw (K s) (lens s) (slack s) := by
+  have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
+  have hsum : IsPolyTime fun s => sumRaw (K s) (lens s) (slack s) :=
+    polyAppend ((hK.comp hn).comp polyDelimit)
+      (polyAppend (hl.comp (polyFrameMap natStep natFinish none)) ((hs.comp hn).comp polyDelimit))
+  exact (polyPair hsum (hsum.comp (polyScan _ _ _))).comp Cslib.Complexity.Karp.isPolyTime_ssCheck
+
+private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
+    (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
+  have hF := polyFirstFrame
+  have hA := polyAfterFrame
+  have hEdge : IsPolyTime fun s => edgeOkRaw (firstFrame s) (afterFrame s) :=
+    combine Bool.and (polyNatLt (hA.comp hF) hF) (polyNatLt ((hA.comp hA).comp hF) hF)
+  have hStep : IsPolyTime fun s => stepOkRaw (firstFrame s) (afterFrame s) :=
+    combine Bool.and (polyNotB (polyFlag hA)) (polyFrameLt ((hA.comp hA).comp hF) hF)
+  have ha := hA.comp hF
+  have hb := hA.comp hA
+  have hcE := hF.comp hF
+  have hcS := hF.comp hA
+  have hLink : IsPolyTime fun s =>
+      linkOkRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
+    polyIteB (polyFlag ha) (combine Bool.or (polyFlag hb) (polyNatEq (polyEnd hcE hb) hcS))
+      (polyIteB (polyFlag hb) (polyNatEq (polyStart hcE ha) hcS)
+        (polyNatEq (polyEnd hcE hb) (polyStart hcE ha)))
+  have hLen : IsPolyTime fun s =>
+      lenOkRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
+    polyNatEq hb ((((polyEdge hF ha).comp hA).comp hA))
+  have hMark := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst (delimit markRaw)
+  have hWalk : IsPolyTime fun s => walkOkRaw (firstFrame s) (afterFrame s) :=
+    combine Bool.and (combine Bool.and (combine Bool.and
+      (polyAllF hStep (hF.comp hF) (hA.comp hF))
+      (polyAll2 hLink (polyPack (hF.comp hF) ((hF.comp hA).comp hF))
+        (polyAppend (hA.comp hF) hMark) (polyAppend hMark (hA.comp hF))))
+      (polyAll2 hLen (hF.comp hF) (hA.comp hF) ((hA.comp hA).comp hF)))
+      (polySumOk ((hF.comp hA).comp hA) ((hA.comp hA).comp hF) ((hA.comp hA).comp hA))
+  have hIndex : IsPolyTime fun s => indexOkRaw (firstFrame s) (afterFrame s) :=
+    combine Bool.and (polyNotB (polyFlag hA)) (polyFrameLt (hA.comp hA) hF)
+  have hInc : IsPolyTime fun s =>
+      increasingRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
+    combine Bool.or (combine Bool.or (polyFlag ha) (polyFlag hb)) (polyNatLt (hb.comp hA) (ha.comp hA))
+  have hHits : IsPolyTime fun s => hitsRaw (firstFrame s) (afterFrame s) :=
+    polyNatEq ((hA.comp hA).comp hF) (hF.comp hA)
+  have hWalkHits : IsPolyTime fun s => walkHitsRaw (firstFrame s) (afterFrame s) :=
+    polyAnyF hHits hF (hA.comp hF)
+  have hCovered : IsPolyTime fun s => coveredRaw (firstFrame s) (afterFrame s) :=
+    polyAnyF hWalkHits hA hF
+  have hIMark := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst (delimit indexMarkRaw)
+  have hNil := MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst ([] : List Bool)
+  have hCover {E Wr J : List Bool → List Bool} (hE : IsPolyTime E) (hWr : IsPolyTime Wr)
+      (hJ : IsPolyTime J) : IsPolyTime fun s => coverOkRaw (E s) (Wr s) (J s) :=
+    combine Bool.and (combine Bool.and (combine Bool.and
+      (polyAll2 (P := trueRaw) polyTrue hNil hE hJ) (polyAllF hIndex hE hJ))
+      (polyAll2 hInc hNil (polyAppend hJ hIMark) (polyAppend hIMark hJ)))
+      (polyAllF hCovered hWr hJ)
+  have hN := hX.comp hF
+  have hE := (hX.comp hA).comp hF
+  have hS := ((hX.comp hA).comp hA).comp hF
+  have hk := (((hX.comp hA).comp hA).comp hA).comp hF
+  have hK := (((hX.comp hA).comp hA).comp hA).comp hA
+  exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
+    (combine Bool.and (polyAllF hEdge hN hE) (polyNatLt hS hN))
+    (polyNotB (hk.comp polyIsEmpty))) (polyNotB (hK.comp polyIsEmpty)))
+    (polyNotB (polyFrameLt hk (hW.comp hF))))
+    (polyAllF hWalk (polyPack hE (polyPack hS hK)) (hW.comp hF)))
+    (hCover hE (hW.comp hF) (hW.comp hA))
+
+private theorem polyVerify : IsPolyTime verify := by
+  have hu : IsPolyTime unframeBits := polyBlocks _ _ _
+  have hX := polyFirstFrame.comp hu
+  have hW := polyAfterFrame.comp hu
+  have hinst : PolyDecodable KChinesePostmanInstance :=
+    polyDecodable_prod polyDecodable_nat (polyDecodable_prod
+      (polyDecodable_list (polyDecodable_prod polyDecodable_nat
+        (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
+      (polyDecodable_prod polyDecodable_nat
+        (polyDecodable_prod polyDecodable_nat polyDecodable_nat)))
+  have hcert : PolyDecodable Certificate :=
+    polyDecodable_prod (polyDecodable_list (polyDecodable_prod
+      (polyDecodable_list (polyDecodable_prod polyDecodable_bool
+        (polyDecodable_prod polyDecodable_nat polyDecodable_bool)))
+      (polyDecodable_prod (polyDecodable_list polyDecodable_nat) polyDecodable_nat)))
+      (polyDecodable_list (polyDecodable_prod polyDecodable_bool polyDecodable_nat))
+  have h := combine Bool.and (combine Bool.and (hinst _ hX) (hcert _ hW)) (polyCheckRaw hX hW)
+  refine MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyFromRaw h fun q => ?_
+  obtain ⟨x, w⟩ := q
+  have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
+  simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit, unframeBits_encode,
+    verify]
+
 end MetaMathlibExt.Complexity.NPComplete.KChinesePostman
