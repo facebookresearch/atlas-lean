@@ -167,7 +167,7 @@ private theorem const_tail_iff {q k p i : ℕ} {L : Fin (q + 2) → Fin (k + 1)}
     have key : ∀ d, d ≤ q - (p + 1) → latticeEntry L (q - d) = i := by
       intro d
       induction d with
-      | zero => intro _; simpa using hq
+      | zero => exact fun _ => by simpa using hq
       | succ d ih =>
         intro hd
         have h1 := ih (by omega)
@@ -258,7 +258,7 @@ private theorem card_filter_const_tail {p q h k : ℕ} (hpq : p + 1 ≤ q) (hhk 
     · rw [latticeEntry_extendConst _ _ (by omega), ite_eq_left (by omega), h0]
     · have hj0 := latticeEntry_le M j
       rw [latticeEntry_extendConst _ _ (by omega), latticeEntry_extendConst _ _ (by omega)]
-      split_ifs with h1 h2 h3 h4 h5 <;> first | exact hstep j (by omega) | omega
+      split_ifs <;> first | exact hstep j (by omega) | omega
     · rw [latticeEntry_extendConst _ _ (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
     · rw [latticeEntry_extendConst _ _ (by omega)]
       by_cases h1 : j ≤ p + 1
@@ -272,7 +272,7 @@ private theorem card_filter_const_tail {p q h k : ℕ} (hpq : p + 1 ≤ q) (hhk 
     intro j hj
     rw [latticeEntry_extendConst _ _ hj]
     split_ifs with h1 h2
-    · rw [latticeEntry_capPrefix _ (by omega)]
+    · rw [latticeEntry_capPrefix _ (by omega : j < p + 2)]
       exact min_eq_left ((latticeEntry_mono hL (by omega : j ≤ q) (by omega)).trans
         (hconst q (by omega) le_rfl).le)
     · exact (hconst j (by omega) h2).symm
