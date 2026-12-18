@@ -24,14 +24,14 @@ subject to the restriction that no identifier occurs more than once in a bunch. 
 
 The two combinations ";" and "," do not distribute over each other.
 
-*Typing judgements* have the form $\Gamma \vdash M : A$, where terms $M$ are built from identifiers $x$, additive abstraction $\alpha x . M$, additive application $M @ N$, multiplicative abstraction $\lambda x . M$ and multiplicative application $M N$. Every rule below carries the implicit side condition that all contexts formed are valid bunches (no repeated identifier). The typing rules are:
+*Typing judgements* have the form $\Gamma \vdash M : A$, where terms $M$ are built from identifiers $x$, additive abstraction $\alpha x . M$, additive application $M @ N$, multiplicative abstraction $\lambda x . M$ and multiplicative application $M N$, considered up to $\alpha$-equivalence (renaming of bound identifiers under $\alpha x . (-)$ and $\lambda x . (-)$). Every rule below carries the implicit side condition that all contexts formed are valid bunches (no repeated identifier). The typing rules are:
 
 Identity and structure:
 
 - ($\mathrm{Id}$) $x : A \vdash x : A$;
 - ($\equiv$) from $\Gamma \vdash M : A$ infer $\Delta \vdash M : A$, where $\Delta \equiv \Gamma$;
 - ($\mathrm{W}$) from $\Gamma(\Delta) \vdash M : A$ infer $\Gamma(\Delta ; \Delta') \vdash M : A$;
-- ($\mathrm{C}$) from $\Gamma(\Delta ; \Delta') \vdash M : A$ infer $\Gamma(\Delta) \vdash M[i(\Delta)/i(\Delta')] : A$, where $\Delta \cong \Delta'$ and $M[i(\Delta)/i(\Delta')]$ replaces each identifier in $i(\Delta')$ by the identifier at the same index in $i(\Delta)$.
+- ($\mathrm{C}$) from $\Gamma(\Delta ; \Delta') \vdash M : A$ infer $\Gamma(\Delta) \vdash M[i(\Delta)/i(\Delta')] : A$, where $\Delta \cong \Delta'$ and $M[i(\Delta)/i(\Delta')]$ denotes the simultaneous capture-avoiding substitution that replaces every free occurrence of each identifier in $i(\Delta')$ by the identifier at the same index in $i(\Delta)$, $\alpha$-renaming intervening bound identifiers ($\alpha$- and $\lambda$-binders) in $M$ as needed to avoid capture.
 
 Functions:
 
