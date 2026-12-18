@@ -98,7 +98,7 @@ at most $\lambda$ on real zero-sum vectors. For a nonempty set $S$ of density $\
 the expansion ratio $|N(S)|/|S|$ is at least $d^2/(\alpha d^2+(1-\alpha)\lambda^2)$.
 This bounds the open neighborhood itself, even if it is disjoint from $S$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(1), p. 229 (open-neighborhood strengthening). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(1), p. 229 (stated there for $|N(S)\cup S|$; the open-neighborhood form is derived here). -/
 theorem open_ratio {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {d : ℕ} (hd : 0 < d) (hr : G.IsRegularOfDegree d) {L : ℝ}
     (hL : IsSpectralBound (G.adjMatrix ℝ) L) (S : Finset V) (hS : S.Nonempty) :
@@ -158,7 +158,7 @@ normalized adjacency $A/d$ on zero-sum vectors, as in `IsSpectralExpander`. For 
 vertex set of density $\alpha$, the open-neighborhood expansion is at least
 $1/(\alpha+(1-\alpha)\rho^2)$. This uses $d\rho$, not $\rho$, as the adjacency norm bound.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(1), p. 229 (normalized parameter convention). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(1), p. 229 (stated there for $|N(S)\cup S|$ with the unnormalized $\lambda$; the open-neighborhood form and the normalized parameter $\rho=\lambda/d$ are derived here). -/
 theorem normalized_open_ratio {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {d : ℕ} (hd : 0 < d) {ρ : ℝ} (h : IsSpectralExpander G d ρ)
     (S : Finset V) (hS : S.Nonempty) :
@@ -244,7 +244,7 @@ Suppose a finite simple graph is $d$-regular with $d>0$ and has unnormalized mea
 $0\le\lambda\le2\sqrt{d-1}$. For $\gamma>0$ and nonempty $S$ of density at most
 $(4+16\gamma)/d^2$, the open neighborhood has size at least $(d/4-\gamma)|S|$.
 
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(2), p. 229 (additive-slack conclusion with a smaller sufficient density than the printed one). -/
+Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025, §11.7, Exercise 11.10(2), p. 229 (stated there for $|N(S)\cup S|$ with a density cutoff $\alpha_0\ge\Omega(\gamma/d)$; the open-neighborhood bound at the cutoff $(4+16\gamma)/d^2$ is derived here). -/
 theorem ramanujan_add_slack {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     [DecidableRel G.Adj] {d : ℕ} (hd : 0 < d) (hr : G.IsRegularOfDegree d) {L γ : ℝ}
     (hL : IsSpectralBound (G.adjMatrix ℝ) L) (hL0 : 0 ≤ L) (hRam : L ≤ 2 * √((d : ℝ) - 1))
