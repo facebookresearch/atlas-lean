@@ -8,7 +8,6 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.EulerLotka
 public import Mathlib.MeasureTheory.Measure.WithDensity
 public import Mathlib.Topology.Algebra.InfiniteSum.Ring
@@ -18,6 +17,17 @@ public import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
 Case reproduction is the forward average of instantaneous reproduction under
 separable infectiousness and a normalized generation-time distribution.
+
+## Main results
+
+* `caseReproduction_eq_forwardAverage`: for a separable renewal kernel `β t τ = Φ t * w τ` with a
+  normalized generation-time density `w`, the instantaneous reproduction number is `Φ`, it equals
+  incidence divided by total infectivity, case reproduction is its forward `w`-weighted average,
+  and under exponential growth both equal the Euler–Lotka reproduction number; the binned
+  analogues hold for incidence reported in integer bins.
+
+The proof observes that normalization of `w` makes the instantaneous reproduction number equal to
+`Φ`, and that the renewal equation then reads `I t = Φ t * totalInfectivity I w t`.
 -/
 
 @[expose] public section
@@ -78,6 +88,7 @@ discretised generation time distribution sum to 1. -/
 noncomputable def binnedTotalInfectivity (I : ℤ → ℝ) (w : ℕ → ℝ) (t : ℤ) : ℝ :=
   ∑' j : ℕ, I (t - (j + 1 : ℕ)) * w (j + 1)
 
+set_option linter.unusedVariables false in
 /-- **Case reproduction as a smoothed instantaneous reproduction number.**
 In the renewal model without susceptible depletion, suppose the nonnegative
 infectiousness kernel is separable as `β t τ = Φ t * w τ`, where `w` is a
@@ -102,7 +113,7 @@ https://doi.org/10.1371/journal.pone.0000758; J. Wallinga and M. Lipsitch,
 *How generation intervals shape the relationship between growth rates and
 reproductive numbers*, Proceedings of the Royal Society B (2007), equation (2.9),
 https://doi.org/10.1098/rspb.2006.3754. -/
-theorem_wanted caseReproduction_eq_forwardAverage :
+public theorem caseReproduction_eq_forwardAverage :
     (∀ (I Φ w : ℝ → ℝ) (β : ℝ → ℝ → ℝ)
       (hI : ∀ t, 0 ≤ I t)
       (hβ : ∀ t τ, 0 ≤ τ → 0 ≤ β t τ)
@@ -146,5 +157,93 @@ theorem_wanted caseReproduction_eq_forwardAverage :
         binnedCaseReproduction β t =
           ∑' j : ℕ, w (j + 1) * I (t + (j + 1 : ℕ)) /
             binnedTotalInfectivity I w (t + (j + 1 : ℕ))))
+    := by
+  refine ⟨?_, ?_⟩
+  · intro I Φ w β _ _ hw hw_integrable hw_mass hsep _ _ hrenewal
+    have hR : ∀ t, instantaneousReproduction β t = Φ t := fun t => by
+      rw [instantaneousReproduction,
+        setIntegral_congr_fun measurableSet_Ici (fun τ hτ => hsep t τ hτ), integral_const_mul,
+        hw_mass, mul_one]
+    have hI_eq : ∀ t, I t = Φ t * totalInfectivity I w t := fun t => by
+      rw [hrenewal t, totalInfectivity, ← integral_const_mul]
+      refine setIntegral_congr_fun measurableSet_Ici (fun τ hτ => ?_)
+      simp only [hsep t τ hτ]
+      ring
+    have h2 : ∀ t, 0 < totalInfectivity I w t →
+        instantaneousReproduction β t = I t / totalInfectivity I w t := fun t hT => by
+      rw [hR, eq_div_iff hT.ne']
+      exact (hI_eq t).symm
+    have h3 : ∀ t, caseReproduction β t =
+        ∫ τ in Ici (0 : ℝ), instantaneousReproduction β (t + τ) * w τ := fun t => by
+      rw [caseReproduction]
+      refine setIntegral_congr_fun measurableSet_Ici (fun τ hτ => ?_)
+      simp only [hR, hsep _ τ hτ]
+    refine ⟨fun t τ hτ => by rw [hR, hsep t τ hτ], h2, h3, ?_⟩
+    intro r hI0 hexp hmoment
+    set M := ∫ τ in Ici (0 : ℝ), Real.exp (-r * τ) * w τ with hM_def
+    have hnn : 0 ≤ᵐ[volume.restrict (Ici (0 : ℝ))] fun τ => Real.exp (-r * τ) * w τ :=
+      (ae_restrict_iff' measurableSet_Ici).2
+        (Filter.Eventually.of_forall fun τ hτ => mul_nonneg (Real.exp_pos _).le (hw τ hτ))
+    have hMpos : 0 < M := by
+      refine lt_of_le_of_ne (integral_nonneg_of_ae hnn) (fun h0 => ?_)
+      have hz := (setIntegral_eq_zero_iff_of_nonneg_ae hnn hmoment).1 h0.symm
+      have hw0 : ∫ τ in Ici (0 : ℝ), w τ = 0 := by
+        refine integral_eq_zero_of_ae ?_
+        filter_upwards [hz] with τ hτ
+        simpa [(Real.exp_pos _).ne'] using hτ
+      rw [hw_mass] at hw0
+      exact one_ne_zero hw0
+    have hT : ∀ t, totalInfectivity I w t = I 0 * Real.exp (r * t) * M := fun t => by
+      rw [totalInfectivity, hM_def, ← integral_const_mul]
+      refine setIntegral_congr_fun measurableSet_Ici (fun τ _ => ?_)
+      rw [hexp (t - τ), show r * (t - τ) = r * t + -r * τ by ring, Real.exp_add]
+      ring
+    have hRc : ∀ t, instantaneousReproduction β t = 1 / M := fun t => by
+      have hTpos : 0 < totalInfectivity I w t := by
+        rw [hT t]
+        exact mul_pos (mul_pos hI0 (Real.exp_pos _)) hMpos
+      have hI0' := hI0.ne'
+      have hM' := hMpos.ne'
+      have he := (Real.exp_pos (r * t)).ne'
+      rw [h2 t hTpos, hT t, hexp t]
+      field_simp
+    have hCase : ∀ t, caseReproduction β t = 1 / M := fun t => by
+      rw [h3 t]
+      simp_rw [hRc]
+      rw [integral_const_mul, hw_mass, mul_one]
+    have hmgf : ProbabilityTheory.mgf id (generationIntervalMeasure w) (-r) = M := by
+      rw [ProbabilityTheory.mgf, generationIntervalMeasure,
+        integral_withDensity_eq_integral_toReal_smul₀ (f := fun τ => ENNReal.ofReal (w τ))
+          (ENNReal.measurable_ofReal.comp_aemeasurable hw_integrable.aemeasurable)
+          (Filter.Eventually.of_forall fun _ => ENNReal.ofReal_lt_top)]
+      refine setIntegral_congr_fun measurableSet_Ici (fun τ hτ => ?_)
+      simp only [id, smul_eq_mul, ENNReal.toReal_ofReal (hw τ hτ)]
+      ring
+    intro t
+    refine ⟨by rw [hRc, hCase], hCase t, ?_⟩
+    rw [MathlibExt.Biology.Epidemiology.EulerLotka.reproductionNumber, hmgf, hCase t, one_div]
+  · intro I Φ w β _ _ _ _ hw_mass hsep _ _ hrenewal
+    have hR : ∀ t, binnedInstantaneousReproduction β t = Φ t := fun t => by
+      rw [binnedInstantaneousReproduction,
+        tsum_congr (fun j => hsep t (j + 1) (Nat.le_add_left 1 j)), tsum_mul_left, hw_mass,
+        mul_one]
+    have hI_eq : ∀ t, I t = Φ t * binnedTotalInfectivity I w t := fun t => by
+      rw [hrenewal t, binnedTotalInfectivity, ← tsum_mul_left]
+      refine tsum_congr fun j => ?_
+      rw [hsep t (j + 1) (Nat.le_add_left 1 j)]
+      ring
+    have h1 : ∀ t, 0 < binnedTotalInfectivity I w t →
+        binnedInstantaneousReproduction β t = I t / binnedTotalInfectivity I w t := fun t hT => by
+      rw [hR, eq_div_iff hT.ne']
+      exact (hI_eq t).symm
+    have h2 : ∀ t, binnedCaseReproduction β t =
+        ∑' j : ℕ, w (j + 1) * binnedInstantaneousReproduction β (t + (j + 1 : ℕ)) := fun t => by
+      rw [binnedCaseReproduction]
+      refine tsum_congr fun j => ?_
+      rw [hsep _ _ (Nat.le_add_left 1 j), hR, mul_comm]
+    refine ⟨h1, h2, fun t hpos => ?_⟩
+    rw [h2 t]
+    refine tsum_congr fun j => ?_
+    rw [h1 _ (hpos j), mul_div_assoc]
 
 end WantedExt.Biology.Epidemiology
