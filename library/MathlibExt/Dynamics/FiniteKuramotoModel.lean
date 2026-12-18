@@ -47,12 +47,14 @@ https://doi.org/10.1007/BFb0013365.
 Source: S. H. Strogatz, "From Kuramoto to Crawford: exploring the
 onset of synchronization in populations of coupled oscillators", Physica D 143 (2000), no. 1–4,
 1–20, Section 2, Equation (2.1), https://doi.org/10.1016/S0167-2789%2800%2900094-4. -/
-public theorem kuramotoField_contDiff (N : ℕ) (_hN : 2 ≤ N) (omega : Fin N → ℝ)
-    (K : ℝ) (_hK : 0 ≤ K) :
+public theorem kuramotoField_contDiff (N : ℕ) (hN : 2 ≤ N) (omega : Fin N → ℝ)
+    (K : ℝ) (hK : 0 ≤ K) :
     ContDiff ℝ ∞ (kuramotoField N omega K) ∧
       ∃ F : (Fin N → Real.Angle) → (Fin N → ℝ),
         (∀ θ : Fin N → ℝ, F (fun i => ↑(θ i)) = kuramotoField N omega K θ) ∧
           ContDiff ℝ ∞ (fun θ : Fin N → ℝ => F (fun i => ↑(θ i))) := by
+  have _ := hN
+  have _ := hK
   have hsmooth : ContDiff ℝ ∞ (kuramotoField N omega K) := by
     rw [contDiff_pi]
     intro i
