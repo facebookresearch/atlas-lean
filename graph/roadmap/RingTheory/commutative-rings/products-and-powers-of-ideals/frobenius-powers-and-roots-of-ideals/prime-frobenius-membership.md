@@ -22,9 +22,9 @@ Here $J^{[p]}$ is the [Frobenius power](bracket-power.md) of $J$. The quantifier
 
 ## Expansion
 
-- Prove that an ideal of $R$ is the [contraction of its extension](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md) along a faithfully flat ring map $R\to S$ (used without proof in Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, §2, notation, p. 3).
-- Prove that extension of scalars along the Frobenius map carries $R/J$ to $R/J^{[p]}$, that is, $R\otimes_{R,F}R/J\cong R/J^{[p]}$ as $R$-modules (stated without proof in Blickle, Mustață and Smith, 2007, arXiv:math/0607660v2, §2, notation, p. 3).
+- Find a source for: an ideal of $R$ is the [contraction of its extension](../../prime-ideals-and-radicals/extension-and-contraction-of-ideals.md) along a faithfully flat ring map $R\to S$.
+- Prove that extension of scalars along the Frobenius map carries $R/J$ to $R/J^{[p]}$, that is, $R\otimes_{R,F}R/J\cong R/J^{[p]}$ as $R$-modules (stated without proof in Blickle, Mustață and Smith, 2008, §2, p. 44).
 
 ## Sources
 
-- M. Blickle, M. Mustață and K. E. Smith, *Discreteness and rationality of F-thresholds*, [arXiv:math/0607660v2](https://arxiv.org/pdf/math/0607660v2) (2007), read, §2, notation, p. 3; published as Michigan Math. J. 57 (2008), 43–61.
+- M. Blickle, M. Mustață and K. E. Smith, *Discreteness and rationality of F-thresholds*, Michigan Math. J. 57 (2008), 43–61, read in the publisher's PDF, <https://projecteuclid.org/journalArticle/Download?urlId=10.1307%2Fmmj%2F1220879396> (SHA-256 a543ef98468c3fb63ff1debed02b1411924b83b92d03040958890124bc6df1b0, fetched 18 December 2026), §2, p. 44.
