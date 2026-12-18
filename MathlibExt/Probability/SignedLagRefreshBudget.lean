@@ -19,6 +19,9 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan bounds contraction under powers of a regular
 walk. The universal obstruction and reversible realization from signed lag powers are local.
+
+In `obstruction`, neither a stationary starting law nor a reversible competitor is required, and
+cancellation at odd lags cannot increase the admissible common refresh mass.
 -/
 
 @[expose] public section
@@ -28,15 +31,13 @@ open Finset
 
 private def op {S : Type*} [Fintype S] (K : S → S → ℝ) (f : S → ℝ) (i : S) := ∑ j,K i j*f j
 
-/-- **Even-lag correlations bound the hidden walk's common refresh probability.**
-A finite hidden transition table dominates the same nonnegative destination masses in
-all rows, totaling $1-a$ with $0≤a≤1$. A score of magnitude at most one has mean zero
-under a specified starting probability law. Its product with the score after $2n$
-steps has mean equal, at every such lag, to a specified finite sum of positive weights
-times signed rates to power $2n$. Every rate has magnitude at most $a$. The algebra also
-    permits signed common lower bounds. Neither a
-stationary starting law nor a reversible competitor is required. Cancellation at odd
-lags cannot increase the admissible common refresh mass.
+/-- **Even-lag correlations bound the common refresh mass of a hidden table.**
+Let $K$ be a finite real matrix whose rows sum to one, and $d$ a vector with
+$d_j ≤ K_{ij}$ for all $i, j$ and $\sum_j d_j = 1-a$; no sign condition is
+imposed on $K$, $d$ or $a$. Let $p$ be a probability vector and $f$ a function
+with $|f| ≤ 1$ and $\sum_i p_i f_i = 0$. If finitely many weights $w_j > 0$ and
+reals $r_j$ satisfy $\sum_i p_i f_i (K^{2n} f)_i = \sum_j w_j r_j^{2n}$ for every
+$n$, then $|r_j| ≤ a$ for every $j$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37. Vadhan bounds regular-walk contraction at
