@@ -15,6 +15,7 @@ import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.FramedCNF.Normalize
 import CSLibExt.Computability.Complexity.FramedCNF.NormalizeMachine
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
+import CSLibExt.Computability.Complexity.PairEncodingConverter
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
 import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
@@ -279,14 +280,6 @@ private theorem checkRaw_eq {x w : List Bool} {i : KFacilityLocationInstance} {c
 
 /-! ### The sum of the bounds -/
 
--- The canonical encoding of a list of naturals lists the self-delimited binary codes of its
--- entries. Other membership proofs carry the same private glue (and `main` has it only as
--- private or module-private copies); it could become one shared public lemma.
-private theorem bitEncode_list_nat (bs : List ℕ) :
-    bitEncode bs = bs.flatMap fun a => delimit (encodeNat a) := by
-  change ((bs.map encodeNat).map delimit).flatten = _
-  simp [List.flatMap_def, Function.comp_def]
-
 -- One mask bit per entry of a list of naturals, read on the self-delimited codes of its entries.
 private theorem marks_codes (bs : List ℕ) :
     Cslib.Complexity.PolynomialEncoding.StreamScan.marks [true]
@@ -307,7 +300,9 @@ private theorem sumRaw_sound {Kw Bw : List Bool} {bs : List ℕ} (hB : bitDecode
     have hu := congrArg undelimit hd
     rw [undelimit_delimit, undelimit_delimit, Option.some.injEq, Prod.mk.injEq] at hu
     obtain ⟨ht, hBw⟩ := hu
-    rw [← hBw, ← bitEncode_list_nat, bitDecode_bitEncode, Option.some.injEq] at hB
+    rw [← hBw, ← (show bitEncode as = as.flatMap fun a => delimit (encodeNat a) from
+      Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap as), bitDecode_bitEncode,
+      Option.some.injEq] at hB
     subst hB
     rw [← hBw, marks_codes, Cslib.Complexity.SSVerifierSum.pick_all _ _ le_rfl, beq_iff_eq] at h
     rw [h, ← decode_encodeNat t, ht, Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode,
@@ -317,11 +312,13 @@ private theorem sumRaw_sound {Kw Bw : List Bool} {bs : List ℕ} (hB : bitDecode
 /-- Canonically encoded bounds that sum to the decoded `K` pass the SUBSET SUM check. -/
 private theorem sumRaw_encode (Kw : List Bool) {bs : List ℕ} (h : bs.sum = decodeNat Kw) :
     sumRaw Kw (bitEncode bs) = true := by
+  have hb : bitEncode bs = bs.flatMap fun a => delimit (encodeNat a) :=
+    Cslib.Complexity.DenseSAT.Converter.bitEncode_eq_flatMap bs
   have he : delimit (Cslib.Complexity.FramedCNF.normalizeNat Kw) ++ bitEncode bs =
       Cslib.Complexity.Karp.encodeSS bs (decodeNat Kw) := by
-    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, bitEncode_list_nat,
+    rw [Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, hb,
       Cslib.Complexity.Karp.encodeSS]
-  rw [sumRaw, he, bitEncode_list_nat, marks_codes, Cslib.Complexity.Karp.SSVerify.ssCheck_encode,
+  rw [sumRaw, he, hb, marks_codes, Cslib.Complexity.Karp.SSVerify.ssCheck_encode,
     Cslib.Complexity.SSVerifierSum.pick_all _ _ le_rfl, h]
 
 /-! ### The verifier is polynomial-time -/
