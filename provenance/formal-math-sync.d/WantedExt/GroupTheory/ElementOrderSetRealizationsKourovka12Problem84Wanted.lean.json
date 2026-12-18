@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/ElementOrderSetRealizationsKourovka12Problem84Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "343aea62066ed0642c8824867e35886fa4335cfd1964530da5a42a021504738f", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #981). Also adapted to the Lean, Mathlib, CSLib and Physlib v4.36.0 API changes (toolchain bump); formal-math needs the same changes when it moves to v4.36.0. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_commit": "71eaab210befd21bb114b6ed5b2cec1a6051cb40", "upstream_sha256": "bb05e244697eb39302917fd37e276cfd15746f6b7d92bcaa5524b4d89874a33f"}
-  ]
-}

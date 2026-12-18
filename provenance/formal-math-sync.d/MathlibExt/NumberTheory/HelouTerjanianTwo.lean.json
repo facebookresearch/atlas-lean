@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/HelouTerjanianTwo.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "eb4010a71de0954cf675856d30067a02c5e486c70e09dc0139c66ef4c1ce4198", "rationale": "Moved the two-adic binomial congruence from WantedExt/NumberTheory/RealizableCombinatorialSequencesWanted.lean when it was proved, preserving its name, statement and docstring. Also: proves a repeated argument once (quality pass); no statement or docstring changes."}
-  ]
-}

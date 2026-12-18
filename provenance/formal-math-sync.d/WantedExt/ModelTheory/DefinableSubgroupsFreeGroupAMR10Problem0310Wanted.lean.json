@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/ModelTheory/DefinableSubgroupsFreeGroupAMR10Problem0310Wanted.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "600d4d956b3f548b8e09bc34055782b5ee7e295b95c50aea914190ee9afbe5f9", "rationale": "Add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "02a3e96e498a107c29b3bf657977f43494af1d378319e1ca82bdea94f1f71217"}
-  ]
-}

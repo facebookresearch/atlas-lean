@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/ConstantTermLinearRepresentationComplete.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "1cb2a98b77942b7a642ed367783b4fb21e0b22571acc8bbadd84468374588dde", "rationale": "Moved from WantedExt/NumberTheory/ConstantTermLinearRepresentationWanted.lean and proved all 4 theorem_wanted statements preserving exact names, statements, definitions, and docstrings."}
-  ]
-}

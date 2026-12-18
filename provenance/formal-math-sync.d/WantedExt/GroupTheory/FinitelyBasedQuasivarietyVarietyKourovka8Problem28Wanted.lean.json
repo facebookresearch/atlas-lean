@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "WantedExt/GroupTheory/FinitelyBasedQuasivarietyVarietyKourovka8Problem28Wanted.lean", "backport": "not-needed", "disposition": "diverged", "published_sha256": "b17ccc491c530eae3c211e68b1aa1e07d7174ccf1fcfd803ad46b08b704c60e3", "rationale": "Update the import and the source path for the group laws. Also: Import the quasi-identity definitions from their proved module. Correct the module docstring's path to the same quasi-identity definitions. Also: add the CC BY 4.0 licence to the UnsolvedMath credit (Atlas credit completion)", "upstream_sha256": "f063181d19e5542bbb5679a7ae66a463d3b0e02a624e89114759fd7d542eec7b"}
-  ]
-}

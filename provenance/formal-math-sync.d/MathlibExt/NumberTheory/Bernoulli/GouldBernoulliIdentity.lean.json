@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/Bernoulli/GouldBernoulliIdentity.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "303b07d11487729e81bc3d16b38def0fc933a360863360c57564e836b9400825", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #972). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_commit": "988e72d9ac7c7c934cf527113ce7fd33d641db33", "upstream_sha256": "be828ce6233a1c5aadd0add6585a0320cde0404d40f2924e4253d11c4eacb0e8"}
-  ]
-}
