@@ -19,7 +19,9 @@ scale equation is solved by the constant scale `σ = 2 / log (2 / (log₂ 3 - 1)
 discharges every hypothesis of `exists_unique_localScale_and_fuzzyGraph` on this instance and
 checks each of its conclusions: directed weights in `[0, 1]`, symmetry of the fuzzy graph, and
 the weight-`1` edge. It also evaluates the weights directly: `0` off the neighbour sets, `1` at
-nearest neighbours, and the interior value `(log₂ 3 - 1) / 2` beyond.
+nearest neighbours, and the interior value `(log₂ 3 - 1) / 2` beyond. Through
+`localScale_properties_and_fuzzyGraph_bounds` it checks that this scale is the only positive
+solution and that a fuzzy weight dominates both directed weights.
 
 Source: E. K. Lee et al., "Non-linear dimensionality reduction on extracellular waveforms
 reveals cell type diversity in premotor cortex", eLife 10 (2021), e67490,
@@ -341,5 +343,20 @@ example : fuzzyGraph testX testNbrs testHpos testSig 0 2
     = 1 - (1 - (Real.logb 2 ((3:ℕ):ℝ) - 1) / 2) * (1 - (Real.logb 2 ((3:ℕ):ℝ) - 1) / 2) := by
   simp only [fuzzyGraph, symMatrix, Matrix.of_apply]
   rw [hA02, hA20]
+
+example (p : Fin 4) (τ : ℝ) (hτ : 0 < τ)
+    (h : scaleSum testX testNbrs p (testHpos p) τ = Real.logb 2 ((3 : ℕ) : ℝ)) :
+    τ = testSig p := by
+  obtain ⟨σ, _, hσu⟩ := (localScale_properties_and_fuzzyGraph_bounds testX testNbrs 3 hcardT
+    testHpos testHcount).2.2.2.2.1 p
+  exact (hσu τ ⟨hτ, h⟩).trans (hσu (testSig p) (testHσ p)).symm
+
+example : max (dirMatrix testX testNbrs testHpos testSig 0 2)
+    (dirMatrix testX testNbrs testHpos testSig 2 0) ≤
+      fuzzyGraph testX testNbrs testHpos testSig 0 2 :=
+  ((localScale_properties_and_fuzzyGraph_bounds testX testNbrs 3 hcardT testHpos
+    testHcount).2.2.2.2.2 testSig testHσ).2 0 2
+
+#print axioms localScale_properties_and_fuzzyGraph_bounds
 
 end DomainsTest.Biology.FuzzyKnnSpikeGraphExistsUniqueLocalScaleAndFuzzyGraph
