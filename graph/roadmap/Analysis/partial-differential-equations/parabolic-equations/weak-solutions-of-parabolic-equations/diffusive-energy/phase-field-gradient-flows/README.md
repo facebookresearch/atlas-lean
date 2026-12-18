@@ -15,6 +15,10 @@ Energy functionals build on Bochner integration ([`integral_eq`](https://github.
 - [Linearization of the double-well equation at the optimal profile](linearization-at-the-optimal-profile.md)
 - [First-order inner equations and the Mullins–Sekerka interface laws](first-order-inner-equations-and-the-mullins-sekerka-laws.md)
 - [Sharp-interface Mullins–Sekerka limit of the Cahn–Hilliard equation](cahn-hilliard-sharp-interface-mullins-sekerka-limit.md)
+- [Allen–Cahn discrepancy measure](allen-cahn-discrepancy-measure.md)
+- [Diffuse stress identity for the Allen–Cahn energy](allen-cahn-diffuse-stress-identity.md)
+- [Gaussian monotonicity identity for diffuse Allen–Cahn energy](allen-cahn-gaussian-monotonicity.md)
+- [Brakke motion of mass measures](brakke-motion-of-mass-measures.md)
 
 ## Related topics
 
