@@ -30,6 +30,10 @@ projections are `joinProjections` from `NormalForms`.
 * `MVD.holdsIn_of_holdsIn_fd`: a functional dependency `X → Y` implies `X ↠ Y` (rule FMVD1).
   `MVD.holdsIn_of_rhs_subset` and `MVD.holdsIn_of_union_eq`: the trivial multivalued
   dependencies; `MVD.holdsIn_compl`: complementation (rule MVD0).
+* `MVD.holdsIn_augment`: augmentation (rule MVD2), `X ↠ Y` gives `X ∪ Z ↠ Y ∪ Z`.
+  `MVD.holdsIn_trans`: transitivity (rule MVD3), `X ↠ Y` and `Y ↠ Z` give `X ↠ Z \ Y`.
+  They prove the soundness of these two rules of Abiteboul–Hull–Vianu, Section 8.3.
+* `FD.holdsIn_interaction`: interaction (rule FMVD2), `X ↠ Y` and `X ∪ Y → Z` give `X → Z \ Y`.
 * `ImpliesFD`, `ImpliesJD`: logical implication by a set of functional and join dependencies,
   relative to the relations over `U` with values in `D`. `IsFourthNF`: fourth normal form
   (Definition 11.2.2, with the nontriviality condition `X ∪ Y ≠ U` for multivalued
@@ -278,6 +282,24 @@ theorem MVD.holdsIn_of_holdsIn_fd {U X Y : Finset A} {r : Finset (Tuple A D)} (h
   · exact (hagree a haX).symm
   · exact (h t ht u hu hagree a haY).symm
 
+/-- **Interaction** (rule FMVD2). Let $r$ be a relation over $U$ and $X, Y \subseteq U$. If
+$X \twoheadrightarrow Y$ holds in $r$ over $U$ and the functional dependency $X \cup Y \to Z$
+holds in $r$, then so does $X \to Z \setminus Y$. -/
+theorem FD.holdsIn_interaction {U X Y Z : Finset A} {r : Finset (Tuple A D)} (hr : IsOver U r)
+    (hX : X ⊆ U) (hY : Y ⊆ U) (h₁ : MVD.HoldsIn U ⟨X, Y⟩ r)
+    (h₂ : FD.HoldsIn ⟨X ∪ Y, Z⟩ (↑r : Set (Tuple A D))) :
+    FD.HoldsIn ⟨X, Z \ Y⟩ (↑r : Set (Tuple A D)) := by
+  rw [MVD.holdsIn_iff_exchange hr hX hY] at h₁
+  intro t ht u hu hagree a ha
+  have ha' : a ∈ Z \ Y := ha
+  obtain ⟨haZ, haY⟩ := Finset.mem_sdiff.mp ha'
+  -- `w` agrees with `t` on `X ∪ Y` and with `u` on `U \ Y`.
+  obtain ⟨w, hw, hwt, hwu⟩ := h₁ t ht u hu hagree
+  by_cases haU : a ∈ U
+  · rw [← hwu a (Finset.mem_sdiff.mpr ⟨haU, haY⟩)]
+    exact (h₂ w hw t ht hwt a haZ).symm
+  · rw [(hr t ht).eq_none haU, (hr u hu).eq_none haU]
+
 /-- **Trivial multivalued dependencies, right side in the left side** (rule MVD1). If
 $Y \subseteq X \subseteq U$, then $X \twoheadrightarrow Y$ holds over $U$ in every relation over
 $U$. -/
@@ -311,6 +333,61 @@ theorem MVD.holdsIn_compl {U X Y : Finset A} {r : Finset (Tuple A D)} (hY : Y �
     MVD.HoldsIn U ⟨X, Y⟩ r ↔ MVD.HoldsIn U ⟨X, U \ Y⟩ r := by
   have hU : U \ (U \ Y) = Y := Finset.sdiff_sdiff_eq_self hY
   rw [mvd_holdsIn_eq_join, mvd_holdsIn_eq_join, hU, join_comm]
+
+/-- **Augmentation** (rule MVD2). Let $r$ be a relation over $U$ and $X, Y, Z \subseteq U$. If
+$X \twoheadrightarrow Y$ holds in $r$ over $U$, then so does
+$X \cup Z \twoheadrightarrow Y \cup Z$. -/
+theorem MVD.holdsIn_augment {U X Y Z : Finset A} {r : Finset (Tuple A D)} (hr : IsOver U r)
+    (hX : X ⊆ U) (hY : Y ⊆ U) (hZ : Z ⊆ U) (h : MVD.HoldsIn U ⟨X, Y⟩ r) :
+    MVD.HoldsIn U ⟨X ∪ Z, Y ∪ Z⟩ r := by
+  rw [MVD.holdsIn_iff_exchange hr hX hY] at h
+  rw [MVD.holdsIn_iff_exchange hr (Finset.union_subset hX hZ) (Finset.union_subset hY hZ)]
+  intro t ht u hu hagree
+  obtain ⟨w, hw, hwt, hwu⟩ := h t ht u hu fun a ha => hagree a (Finset.mem_union_left _ ha)
+  refine ⟨w, hw, fun a ha => ?_, fun a ha => ?_⟩
+  · by_cases haY : a ∈ Y
+    · exact hwt a (Finset.mem_union_right _ haY)
+    · have haXZ : a ∈ X ∨ a ∈ Z := by
+        simp only [Finset.mem_union] at ha
+        tauto
+      rcases haXZ with haX | haZ
+      · exact hwt a (Finset.mem_union_left _ haX)
+      · rw [hwu a (Finset.mem_sdiff.mpr ⟨hZ haZ, haY⟩)]
+        exact (hagree a (Finset.mem_union_right _ haZ)).symm
+  · obtain ⟨haU, haYZ⟩ := Finset.mem_sdiff.mp ha
+    exact hwu a (Finset.mem_sdiff.mpr ⟨haU, fun haY => haYZ (Finset.mem_union_left _ haY)⟩)
+
+/-- **Transitivity** (rule MVD3). Let $r$ be a relation over $U$ and $X, Y, Z \subseteq U$. If
+$X \twoheadrightarrow Y$ and $Y \twoheadrightarrow Z$ hold in $r$ over $U$, then so does
+$X \twoheadrightarrow Z \setminus Y$. -/
+theorem MVD.holdsIn_trans {U X Y Z : Finset A} {r : Finset (Tuple A D)} (hr : IsOver U r)
+    (hX : X ⊆ U) (hY : Y ⊆ U) (hZ : Z ⊆ U) (h₁ : MVD.HoldsIn U ⟨X, Y⟩ r)
+    (h₂ : MVD.HoldsIn U ⟨Y, Z⟩ r) : MVD.HoldsIn U ⟨X, Z \ Y⟩ r := by
+  rw [MVD.holdsIn_iff_exchange hr hX hY] at h₁
+  rw [MVD.holdsIn_iff_exchange hr hY hZ] at h₂
+  rw [MVD.holdsIn_iff_exchange hr hX (Finset.sdiff_subset.trans hZ)]
+  intro t ht u hu hagree
+  -- `v` agrees with `u` on `X ∪ Y` and with `t` on `U \ Y`.
+  obtain ⟨v, hv, hvu, hvt⟩ := h₁ u hu t ht fun a ha => (hagree a ha).symm
+  -- `w` agrees with `v` on `Y ∪ Z` and with `u` on `U \ Z`.
+  obtain ⟨w, hw, hwv, hwu⟩ := h₂ v hv u hu fun a ha => hvu a (Finset.mem_union_right _ ha)
+  refine ⟨w, hw, fun a ha => ?_, fun a ha => ?_⟩
+  · rcases Finset.mem_union.mp ha with haX | haZY
+    · by_cases haYZ : a ∈ Y ∪ Z
+      · rw [hwv a haYZ, hvu a (Finset.mem_union_left _ haX)]
+        exact (hagree a haX).symm
+      · have haZ : a ∉ Z := fun h => haYZ (Finset.mem_union_right _ h)
+        rw [hwu a (Finset.mem_sdiff.mpr ⟨hX haX, haZ⟩)]
+        exact (hagree a haX).symm
+    · obtain ⟨haZ, haY⟩ := Finset.mem_sdiff.mp haZY
+      rw [hwv a (Finset.mem_union_right _ haZ)]
+      exact hvt a (Finset.mem_sdiff.mpr ⟨hZ haZ, haY⟩)
+  · obtain ⟨haU, haZY⟩ := Finset.mem_sdiff.mp ha
+    by_cases haY : a ∈ Y
+    · rw [hwv a (Finset.mem_union_left _ haY)]
+      exact hvu a (Finset.mem_union_right _ haY)
+    · have haZ : a ∉ Z := fun h => haZY (Finset.mem_sdiff.mpr ⟨h, haY⟩)
+      exact hwu a (Finset.mem_sdiff.mpr ⟨haU, haZ⟩)
 
 /-! ### Implication and normal forms -/
 
