@@ -111,11 +111,8 @@ theorem basePullbackMap_fst (f : S' ⟶ S) {e₁ e₂ : FramedSquareZeroExtensio
 @[simp]
 theorem basePullbackMapRelative_id (f : S' ⟶ S) (e : FramedSquareZeroExtension S M) :
     basePullbackMapRelative f (RelativeHom.id e) = RelativeHom.id (e.basePullback f) := by
-  apply RelativeHom.ext
-  apply CommAlgCat.hom_ext
-  apply AlgHom.ext
-  intro x
-  apply e.basePullback_ext f <;> rfl
+  apply basePullbackRelativeHom_ext e f _
+  rfl
 
 /-- Relative pullback maps compose with the native restricted coefficient maps. -/
 theorem basePullbackMapRelative_comp (f : S' ⟶ S)
@@ -125,31 +122,22 @@ theorem basePullbackMapRelative_comp (f : S' ⟶ S)
     (r : RelativeHom φ e₁ e₂) (s : RelativeHom ψ e₂ e₃) :
     basePullbackMapRelative f (r.comp s) =
       (basePullbackMapRelative f r).comp (basePullbackMapRelative f s) := by
-  apply RelativeHom.ext
-  apply CommAlgCat.hom_ext
-  apply AlgHom.ext
-  intro x
-  apply e₃.basePullback_ext f <;> rfl
+  apply basePullbackRelativeHom_ext e₃ f _
+  rfl
 
 /-- Pullback retains the identity framed extension map. -/
 @[simp]
 theorem basePullbackMap_id (f : S' ⟶ S) (e : FramedSquareZeroExtension S M) :
     basePullbackMap f (Hom.id e) = Hom.id (e.basePullback f) := by
-  apply Hom.ext
-  apply CommAlgCat.hom_ext
-  apply AlgHom.ext
-  intro x
-  apply e.basePullback_ext f <;> rfl
+  apply basePullbackFramedHom_ext e f
+  rfl
 
 /-- Pullback of framed extension maps respects composition. -/
 theorem basePullbackMap_comp (f : S' ⟶ S) {e₁ e₂ e₃ : FramedSquareZeroExtension S M}
     (h : Hom e₁ e₂) (i : Hom e₂ e₃) :
     basePullbackMap f (h.comp i) = (basePullbackMap f h).comp (basePullbackMap f i) := by
-  apply Hom.ext
-  apply CommAlgCat.hom_ext
-  apply AlgHom.ext
-  intro x
-  apply e₃.basePullback_ext f <;> rfl
+  apply basePullbackFramedHom_ext e₃ f
+  rfl
 
 /-- Base pullback is a functor to extensions with restricted coefficients. -/
 def basePullbackFunctor (f : S' ⟶ S) :
@@ -201,13 +189,8 @@ def basePullbackIdentityIso (e : FramedSquareZeroExtension S M) :
   hom := basePullbackIdentityHom e
   inv := basePullbackIdentityInv e
   hom_inv_id := by
-    apply Hom.ext
-    apply CommAlgCat.hom_ext
-    apply AlgHom.ext
-    intro x
-    apply e.basePullback_ext (𝟙 S)
-    · rfl
-    · exact x.property
+    apply basePullbackFramedHom_ext e (𝟙 S)
+    rfl
   inv_hom_id := by
     apply Hom.ext
     apply CommAlgCat.hom_ext
@@ -286,21 +269,14 @@ def basePullbackCompositionIso (e : FramedSquareZeroExtension S M)
   hom := basePullbackCompositionHom e f g
   inv := basePullbackCompositionInv e f g
   hom_inv_id := by
-    apply Hom.ext
-    apply CommAlgCat.hom_ext
-    apply AlgHom.ext
-    intro x
-    apply (e.basePullback f).basePullback_ext g
-    · apply e.basePullback_ext f
-      · rfl
-      · exact x.property.symm
+    apply basePullbackFramedHom_ext (e.basePullback f) g
+    apply e.basePullbackHom_ext f
     · rfl
+    · -- The reconstructed $S'$ coordinate $g(t)$ agrees by the outer pullback square.
+      exact ((e.basePullback f).basePullback_comm g).symm
   inv_hom_id := by
-    apply Hom.ext
-    apply CommAlgCat.hom_ext
-    apply AlgHom.ext
-    intro x
-    apply e.basePullback_ext (g ≫ f) <;> rfl
+    apply basePullbackFramedHom_ext e (g ≫ f)
+    rfl
 
 /-- The composition comparison flattens the actual two-stage compatible pair. -/
 @[simp]
@@ -322,14 +298,6 @@ theorem basePullbackComposition_naturality (f : S' ⟶ S) (g : S'' ⟶ S')
     (basePullbackMap g (basePullbackMap f h)).hom ≫
       (basePullbackCompositionHom e₂ f g).hom =
         (basePullbackCompositionHom e₁ f g).hom ≫ (basePullbackMap (g ≫ f) h).hom := by
-  apply e₂.basePullbackHom_ext (g ≫ f)
-  · apply CommAlgCat.hom_ext
-    apply AlgHom.ext
-    intro x
-    rfl
-  · apply CommAlgCat.hom_ext
-    apply AlgHom.ext
-    intro x
-    rfl
+  apply e₂.basePullbackHom_ext (g ≫ f) <;> rfl
 
 end CommAlgCat.FramedSquareZeroExtension

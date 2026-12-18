@@ -369,16 +369,12 @@ private theorem qs_genericSpecialization_comp_genericMap
 private noncomputable def qsResidueMonicMap
     (R : Type*) [CommRing R] [IsLocalRing R] :
     Localization (qsMonicSubmonoid R) →+*
-      Localization (qsMonicSubmonoid (IsLocalRing.ResidueField R)) := by
-  let f := Polynomial.mapRingHom (IsLocalRing.residue R)
-  have hsub : (qsMonicSubmonoid R).map f =
-      qsMonicSubmonoid (IsLocalRing.ResidueField R) :=
-    qs_map_monicSubmonoid_eq _ IsLocalRing.residue_surjective
-  let _ : IsLocalization ((qsMonicSubmonoid R).map f)
-      (Localization (qsMonicSubmonoid (IsLocalRing.ResidueField R))) := by
-    rw [hsub]
-    infer_instance
-  exact IsLocalization.map _ f (qsMonicSubmonoid R).le_comap_map
+      Localization (qsMonicSubmonoid (IsLocalRing.ResidueField R)) :=
+  IsLocalization.map (M := qsMonicSubmonoid R)
+    (T := qsMonicSubmonoid (IsLocalRing.ResidueField R)) _
+    (Polynomial.mapRingHom (IsLocalRing.residue R))
+    (show qsMonicSubmonoid R ≤ (qsMonicSubmonoid _).comap _ from
+      fun _ hp ↦ Polynomial.Monic.map (IsLocalRing.residue R) hp)
 
 private theorem qsResidueMonicMap_algebraMap
     (R : Type*) [CommRing R] [IsLocalRing R] (p : Polynomial R) :
@@ -387,19 +383,8 @@ private theorem qsResidueMonicMap_algebraMap
       algebraMap (Polynomial (IsLocalRing.ResidueField R))
         (Localization (qsMonicSubmonoid (IsLocalRing.ResidueField R)))
         (p.map (IsLocalRing.residue R)) := by
-  let f := Polynomial.mapRingHom (IsLocalRing.residue R)
-  have hsub : (qsMonicSubmonoid R).map f =
-      qsMonicSubmonoid (IsLocalRing.ResidueField R) :=
-    qs_map_monicSubmonoid_eq _ IsLocalRing.residue_surjective
-  let _ : IsLocalization ((qsMonicSubmonoid R).map f)
-      (Localization (qsMonicSubmonoid (IsLocalRing.ResidueField R))) := by
-    rw [hsub]
-    infer_instance
-  change (IsLocalization.map
-    (Localization (qsMonicSubmonoid (IsLocalRing.ResidueField R))) f
-      (qsMonicSubmonoid R).le_comap_map)
-        (algebraMap (Polynomial R) (Localization (qsMonicSubmonoid R)) p) = _
-  exact IsLocalization.map_eq _ _
+  unfold qsResidueMonicMap
+  exact IsLocalization.map_eq _ p
 
 private theorem qsResidueMonicMap_mk
     (R : Type*) [CommRing R] [IsLocalRing R]
@@ -409,17 +394,7 @@ private theorem qsResidueMonicMap_mk
         (⟨(s : Polynomial R).map (IsLocalRing.residue R),
           s.property.map (IsLocalRing.residue R)⟩ :
           qsMonicSubmonoid (IsLocalRing.ResidueField R)) := by
-  let f := Polynomial.mapRingHom (IsLocalRing.residue R)
-  have hsub : (qsMonicSubmonoid R).map f =
-      qsMonicSubmonoid (IsLocalRing.ResidueField R) :=
-    qs_map_monicSubmonoid_eq _ IsLocalRing.residue_surjective
-  let _ : IsLocalization ((qsMonicSubmonoid R).map f)
-      (Localization (qsMonicSubmonoid (IsLocalRing.ResidueField R))) := by
-    rw [hsub]
-    infer_instance
-  change (IsLocalization.map
-    (Localization (qsMonicSubmonoid (IsLocalRing.ResidueField R))) f
-      (qsMonicSubmonoid R).le_comap_map) (Localization.mk p s) = _
+  unfold qsResidueMonicMap
   rw [Localization.mk_eq_mk', IsLocalization.map_mk', Localization.mk_eq_mk']
   rfl
 
@@ -835,6 +810,20 @@ private theorem qs_quotient_finite_of_monic_smul_mem
   rw [hdiff]
   exact N.neg_mem (hN D)
 
+/-- Matrix form of `qsResidueMonicMap_algebraMap`: for a commutative local ring `R` with
+residue field `k` and a matrix `G` over `R[X]`, mapping `G` entrywise into the monic
+localization of `R[X]` and then applying `qsResidueMonicMap` agrees with reducing `G` mod the
+maximal ideal and then mapping it entrywise into the monic localization of `k[X]`. -/
+private theorem qsResidueMonicMap_matrix_algebraMap
+    (R : Type*) [CommRing R] [IsLocalRing R] {ι κ : Type*}
+    (G : Matrix ι κ (Polynomial R)) :
+    (G.map (algebraMap (Polynomial R) (Localization (qsMonicSubmonoid R)))).map
+        (qsResidueMonicMap R) =
+      (G.map (Polynomial.mapRingHom (IsLocalRing.residue R))).map
+        (algebraMap (Polynomial (IsLocalRing.ResidueField R))
+          (Localization (qsMonicSubmonoid (IsLocalRing.ResidueField R)))) :=
+  Matrix.ext fun i j ↦ qsResidueMonicMap_algebraMap R (G i j)
+
 private theorem qs_horrocks_range_sup_maximal_eq_top
     (R : Type*) [CommRing R] [IsLocalRing R]
     {ι κ : Type*} [Fintype ι] [Fintype κ] [DecidableEq κ]
@@ -871,26 +860,20 @@ private theorem qs_horrocks_range_sup_maximal_eq_top
       _ = 1 := Matrix.map_one q q.map_zero q.map_one
   apply top_unique
   intro G _
-  have hGcompat : (G.map alg).map q = (G.map bar).map ak := by
-    apply Matrix.ext
-    intro i j
-    exact qsResidueMonicMap_algebraMap R (G i j)
   have hGB : (G.map alg * B).map q = (G.map bar * D).map ak := by
     calc
       (G.map alg * B).map q = (G.map alg).map q * B.map q := Matrix.map_mul ..
-      _ = (G.map bar).map ak * D.map ak := by rw [hGcompat, hBD]
+      _ = (G.map bar).map ak * D.map ak := by
+        rw [qsResidueMonicMap_matrix_algebraMap R G, hBD]
       _ = (G.map bar * D).map ak := (Matrix.map_mul ..).symm
   let F := qsMatrixPolynomialPart R (G.map alg * B)
   have hFbar : F.map bar = G.map bar * D :=
     qsMatrixPolynomialPart_map_residue R (G.map alg * B) (G.map bar * D) hGB
-  have hFcompat : (F.map alg).map q = (F.map bar).map ak := by
-    apply Matrix.ext
-    intro i j
-    exact qsResidueMonicMap_algebraMap R (F i j)
   have hFA : (F.map alg * A).map q = (G.map bar).map ak := by
     calc
       (F.map alg * A).map q = (F.map alg).map q * A.map q := Matrix.map_mul ..
-      _ = (F.map bar).map ak * C.map ak := by rw [hFcompat, hAC]
+      _ = (F.map bar).map ak * C.map ak := by
+        rw [qsResidueMonicMap_matrix_algebraMap R F, hAC]
       _ = (G.map bar * D).map ak * C.map ak := by rw [hFbar]
       _ = (G.map bar).map ak * (D.map ak * C.map ak) := by
         rw [Matrix.map_mul, Matrix.mul_assoc]
@@ -1697,7 +1680,6 @@ private theorem qs_residue_equiv_one_same_rank
   obtain ⟨n, hn⟩ := qs_residue_equiv_one R E hE
   let k := IsLocalRing.ResidueField R
   let K := Localization (qsMonicSubmonoid k)
-  let Q := Localization (qsMonicSubmonoid R)
   let _ : IsFractionRing (Polynomial k) K :=
     qs_monicLocalization_isFractionRing k
   let _ : Field K := IsFractionRing.toField (Polynomial k)
@@ -1705,14 +1687,7 @@ private theorem qs_residue_equiv_one_same_rank
   have hmK := hQ.map (qsResidueMonicMap R)
   rw [Matrix.map_one (algebraMap (Polynomial k) K) (map_zero _) (map_one _)] at hnK
   rw [Matrix.map_one (qsResidueMonicMap R) (map_zero _) (map_one _)] at hmK
-  have hcompat :
-      (E.map (algebraMap (Polynomial R) Q)).map (qsResidueMonicMap R) =
-        (E.map (Polynomial.mapRingHom (IsLocalRing.residue R))).map
-          (algebraMap (Polynomial k) K) := by
-    apply Matrix.ext
-    intro i j
-    exact qsResidueMonicMap_algebraMap R (E i j)
-  rw [hcompat] at hmK
+  rw [qsResidueMonicMap_matrix_algebraMap R E] at hmK
   have hone : qsMatrixEquiv (1 : Matrix (Fin n) (Fin n) K)
       (1 : Matrix (Fin m) (Fin m) K) :=
     hnK.symm.trans hmK (by simp) (by simp)
@@ -1762,17 +1737,12 @@ private theorem qs_horrocks_adjusted_factors
   let BK := B.map q
   let CK := C.map ak
   let DK := D.map ak
-  have hcompat :
-      (E.map (algebraMap (Polynomial R) Q)).map q =
-        (E.map (Polynomial.mapRingHom (IsLocalRing.residue R))).map ak := by
-    apply Matrix.ext
-    intro i j
-    exact qsResidueMonicMap_algebraMap R (E i j)
   have hABK : AK * BK = CK * DK := by
     calc
       AK * BK = (A * B).map q := by simp only [AK, BK, Matrix.map_mul]
       _ = (E.map (algebraMap (Polynomial R) Q)).map q := by rw [hAB]
-      _ = (E.map (Polynomial.mapRingHom (IsLocalRing.residue R))).map ak := hcompat
+      _ = (E.map (Polynomial.mapRingHom (IsLocalRing.residue R))).map ak :=
+        qsResidueMonicMap_matrix_algebraMap R E
       _ = (C * D).map ak := by rw [hCD]
       _ = CK * DK := by simp only [CK, DK, Matrix.map_mul]
   have hBAK : BK * AK = 1 := by
@@ -1906,15 +1876,12 @@ private theorem qs_horrocks_local
       _ = FQ * E.map alg := by rw [hAB]
       _ = B₀.map alg := by simp only [B₀, FQ, Matrix.map_mul]
   obtain ⟨C, hAC⟩ := hA
-  have hFcompat : FQ.map q = (F.map bar).map ak := by
-    apply Matrix.ext
-    intro i j
-    exact qsResidueMonicMap_algebraMap R (F i j)
   have hHC : H.map q = (F.map bar * C).map ak := by
     calc
       H.map q = FQ.map q * A.map q := by
         simp only [H, Matrix.map_mul]
-      _ = (F.map bar).map ak * C.map ak := by rw [hFcompat, hAC]
+      _ = (F.map bar).map ak * C.map ak := by
+        rw [qsResidueMonicMap_matrix_algebraMap R F, hAC]
       _ = (F.map bar * C).map ak := (Matrix.map_mul ..).symm
   have hFC : F.map bar * C = 1 := by
     have hp := qsMatrixPolynomialPart_map_residue R H (F.map bar * C) hHC
@@ -1939,14 +1906,10 @@ private theorem qs_horrocks_local
       _ = C.map ak * (1 : Matrix (Fin m) (Fin m) K) := by
         rw [hAC, hHinvq]
       _ = C.map ak := Matrix.mul_one _
-  have hB₀compat : (B₀.map alg).map q = (B₀.map bar).map ak := by
-    apply Matrix.ext
-    intro i j
-    exact qsResidueMonicMap_algebraMap R (B₀ i j)
   have hB₂res : qsResiduePolynomialMatrix R B₂ := by
     refine ⟨B₀.map bar, ?_⟩
     rw [hB₂]
-    exact hB₀compat
+    exact qsResidueMonicMap_matrix_algebraMap R B₀
   obtain ⟨C₂, hB₂C₂⟩ := hB₂res
   obtain ⟨D₂, hA₂D₂⟩ := hA₂res
   have htransinv : A₂.transpose * B₂.transpose = 1 := by

@@ -164,7 +164,7 @@ theorem admissibleControls_subset_enlargedControls {φ₀ : E 2 → ℝ} {r₁ �
     {Rmin Rmax : ℝ → E 2 → ℝ} (hr₁ : 0 < r₁) (hδ₀ : 0 < δ₀) (hr₀ : 0 ≤ massBudget M φ₀ δ₀) :
     admissibleControls M φ₀ r₁ δ₀ Rmin Rmax ⊆ enlargedControls M φ₀ r₁ δ₀ := by
   rintro R ⟨hU, hinf, hnorm, hL1, -⟩
-  have hΩ := M.Ω.volume_carrier_toReal_pos
+  have hΩ := ENNReal.toReal_pos M.Ω.volume_carrier_pos.ne' M.Ω.volume_carrier_lt_top.ne
   refine ⟨hU, hinf, hnorm.trans_lt ?_, hL1.trans_lt ?_⟩
   · exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).2 (by linarith)
   · exact (ENNReal.ofReal_lt_ofReal_iff (by positivity)).2 (by nlinarith)
@@ -231,7 +231,7 @@ theorem meanConstraint_of_mem_enlarged {φ₀ : E 2 → ℝ} {r₁ δ₀ : ℝ} 
     memLp_one_iff_integrable.1 (hL1.trans_le le_top)
   intro t ht
   have hb := abs_integral_spatialMean_le M hint ht
-  have hΩ := M.Ω.volume_carrier_toReal_pos
+  have hΩ := ENNReal.toReal_pos M.Ω.volume_carrier_pos.ne' M.Ω.volume_carrier_lt_top.ne
   have hlt := ENNReal.toReal_lt_of_lt_ofReal hL1
   have hc : 0 ≤ (volume M.Ω.carrier).toReal⁻¹ := inv_nonneg.2 hΩ.le
   have key : (volume M.Ω.carrier).toReal⁻¹ *
@@ -263,7 +263,7 @@ theorem meanConstraint_of_mem_admissible {φ₀ : E 2 → ℝ} {r₁ δ₀ : ℝ
     memLp_one_iff_integrable.1 (hL1.trans_lt ENNReal.ofReal_lt_top)
   intro t ht
   have hb := abs_integral_spatialMean_le M hint ht
-  have hΩ := M.Ω.volume_carrier_toReal_pos
+  have hΩ := ENNReal.toReal_pos M.Ω.volume_carrier_pos.ne' M.Ω.volume_carrier_lt_top.ne
   have hle := ENNReal.toReal_le_of_le_ofReal hr₀ hL1
   have hc : 0 ≤ (volume M.Ω.carrier).toReal⁻¹ := inv_nonneg.2 hΩ.le
   have key : (volume M.Ω.carrier).toReal⁻¹ * massBudget M φ₀ δ₀ =

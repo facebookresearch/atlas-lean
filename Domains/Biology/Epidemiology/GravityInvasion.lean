@@ -190,7 +190,15 @@ public theorem partialLikelihood_baseline_free
     rw [hsum]
     unfold intensity
     exact mul_div_mul_left _ _ hb_ne
-  refine ⟨hcancel θ, ?_, ?_, ?_, rfl, rfl, ?_⟩
+  have hLogLikelihoodBaselineFree : logPartialLikelihood t population d distance baseline =
+      baselineFreeLogLikelihood t population d distance := by
+    funext θ'
+    unfold logPartialLikelihood baselineFreeLogLikelihood
+    apply Finset.sum_congr rfl
+    intro j _
+    congr 1
+    exact hcancel θ' j j (mem_riskSet t j)
+  refine ⟨hcancel θ, ?_, congrFun hLogLikelihoodBaselineFree θ, ?_, rfl, rfl, ?_⟩
   · intro j hnorm hpos
     have hw_nonneg : ∀ k ∈ riskSet t j,
         0 ≤ invasionWeight t population d distance θ j k := by
@@ -242,22 +250,9 @@ public theorem partialLikelihood_baseline_free
       rw [h]
       exact div_self (ne_of_gt hpos)
     exact ⟨hmem, hsum_one⟩
-  · unfold logPartialLikelihood baselineFreeLogLikelihood
-    apply Finset.sum_congr rfl
-    intro j _
-    congr 1
-    exact hcancel θ j j (mem_riskSet t j)
-  · have hfun : logPartialLikelihood t population d distance baseline =
-        baselineFreeLogLikelihood t population d distance := by
-      funext θ'
-      unfold logPartialLikelihood baselineFreeLogLikelihood
-      apply Finset.sum_congr rfl
-      intro j _
-      congr 1
-      exact hcancel θ' j j (mem_riskSet t j)
-    intro estimate
+  · intro estimate
     unfold IsEstimate
-    rw [hfun]
+    rw [hLogLikelihoodBaselineFree]
   · intro hγ
     have hr : connectivityExponent true θ.gamma ≤ 0 := by
       unfold connectivityExponent

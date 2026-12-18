@@ -20,5 +20,6 @@ Squarefree, k-free, k-full and powerful, smooth and rough numbers, highly compos
 - [Weakly prime-additive numbers](weakly-prime-additive-numbers/README.md)
 - [Abs card hfree sub le](abs-card-hfree-sub-le.md)
 - [Average number of prime factors of h-free integers](average-card-factors-over-h-free.md)
+- [Hardy–Ramanujan relative normal order](hardy-ramanujan-relative-normal-order.md)
 - [Consecutive polynomial family](is-consecutive-polynomial-family.md)
 - [Natural numbers with the same prime divisors](same-prime-support.md)

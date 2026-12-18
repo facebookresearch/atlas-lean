@@ -21,6 +21,7 @@ $8$. The rank-two Laurent phenomenon for all $b, c > 0$ is part of [Seed mutatio
 phenomenon](../seed-mutation-and-the-laurent-phenomenon/README.md).
 
 - [Rank-two exchange recurrence](rank-two-seq.md)
+- [Positivity and tame type](positivity-and-tame-type/README.md)
 - [Exchange relation of the rank-two recurrence](rank-two-seq-mul-add-two.md)
 - [Positivity of the rank-two recurrence](rank-two-seq-pos.md)
 - [Exchange matrix of $\mathcal{A}(b, c)$](rank-two-matrix.md)

@@ -223,112 +223,6 @@ private theorem succSome_of_notmem {α : Type u} [LinearOrder α] {x y : α} {xs
             have hy' : y = a := le_antisymm hya (le_of_lt hay)
             simp [hy']
 
-private theorem succNone_of_mem {α : Type u} [LinearOrder α] {x : α} {xs : List α}
-    (hxs : List.Pairwise (· < ·) xs) (hx : x ∈ xs) :
-    xs[((xs.filter (· < x)).length) + 1]? = none ↔ ∀ y ∈ xs, y ≤ x := by
-  induction xs with
-  | nil => simp at hx
-  | cons a as ih =>
-      rw [List.pairwise_cons] at hxs
-      rcases hxs with ⟨ha, has⟩
-      rw [List.mem_cons] at hx
-      rcases hx with rfl | hx
-      · -- The queried key is the head.
-        have hflt : (x :: as).filter (· < x) = [] := by
-          have h1 : ¬ x < x := lt_irrefl x
-          have h2 : (x :: as).filter (· < x) = as.filter (· < x) := by simp [h1]
-          rw [h2]
-          exact filter_lt_nil_of_forall_gt ha
-        have hlen : (((x :: as).filter (· < x)).length) = 0 := by simp [hflt]
-        rw [hlen]
-        clear ih
-        revert ha has
-        cases as with
-        | nil =>
-            intro has ha
-            have hnil : (x :: ([] : List α))[0 + 1]? = none := rfl
-            rw [hnil]
-            constructor
-            · intro _ y hy
-              rw [List.mem_cons] at hy
-              simp at hy
-              rw [hy]
-            · intro _
-              rfl
-        | cons b bs =>
-            intro has ha
-            have hcons : (x :: b :: bs)[0 + 1]? = some b := rfl
-            rw [hcons]
-            constructor
-            · intro h
-              simp at h
-            · intro hmin
-              have hab : x < b := ha b (by simp)
-              have hba : b ≤ x := hmin b (by simp)
-              exact absurd hba (not_le_of_gt hab)
-      · -- The queried key is in the tail: strip the head.
-        have hax : a < x := ha x hx
-        have hlen : (((a :: as).filter (· < x)).length)
-            = ((as.filter (· < x)).length) + 1 := by simp [hax]
-        simp only [hlen, List.getElem?_cons_succ, ih has hx]
-        constructor
-        · intro hmin y hy
-          rw [List.mem_cons] at hy
-          rcases hy with rfl | hy
-          · exact le_of_lt hax
-          · exact hmin y hy
-        · intro hmin y hy
-          exact hmin y (List.mem_cons.mpr (Or.inr hy))
-
-private theorem succNone_of_notmem {α : Type u} [LinearOrder α] {x : α} {xs : List α}
-    (hxs : List.Pairwise (· < ·) xs) (hx : x ∉ xs) :
-    xs[((xs.filter (· < x)).length)]? = none ↔ ∀ y ∈ xs, y ≤ x := by
-  induction xs with
-  | nil =>
-      have hnil : (([] : List α).filter (· < x)).length = 0 := by simp
-      simp only [hnil]
-      have hget : ([] : List α)[0]? = none := rfl
-      rw [hget]
-      constructor
-      · intro _ y hy
-        simp at hy
-      · intro _
-        rfl
-  | cons a as ih =>
-      rw [List.pairwise_cons] at hxs
-      rcases hxs with ⟨ha, has⟩
-      have hxne : x ≠ a := fun h => hx (by simp [h])
-      have hxas : x ∉ as := fun h => hx (by simp [h])
-      rcases lt_trichotomy a x with hax | hax | hax
-      · -- The head is below the queried key: strip it.
-        have hlen : (((a :: as).filter (· < x)).length)
-            = ((as.filter (· < x)).length) + 1 := by simp [hax]
-        simp only [hlen, List.getElem?_cons_succ, ih has hxas]
-        constructor
-        · intro hmin y hy
-          rw [List.mem_cons] at hy
-          rcases hy with rfl | hy
-          · exact le_of_lt hax
-          · exact hmin y hy
-        · intro hmin y hy
-          exact hmin y (List.mem_cons.mpr (Or.inr hy))
-      · exact (hxne hax.symm).elim
-      · -- The head is above the queried key: a successor exists.
-        have hall : ∀ b ∈ as, x < b := fun b hb => lt_trans hax (ha b hb)
-        have hflt : (a :: as).filter (· < x) = [] := by
-          have h1 : ¬ a < x := not_lt_of_gt hax
-          have h2 : (a :: as).filter (· < x) = as.filter (· < x) := by simp [h1]
-          rw [h2]
-          exact filter_lt_nil_of_forall_gt hall
-        have hlen : (((a :: as).filter (· < x)).length) = 0 := by simp [hflt]
-        simp only [hlen, List.getElem?_cons_zero]
-        constructor
-        · intro h
-          simp at h
-        · intro hmin
-          have hax' : a ≤ x := hmin a (by simp)
-          exact absurd hax' (not_le_of_gt hax)
-
 public theorem successor_eq_some_iff {α : Type u} [LinearOrder α] {x y : α}
     {tree : BinaryTree α} (hTree : Ordered tree) :
     successor x tree = some y ↔
@@ -365,26 +259,29 @@ public theorem successor_eq_some_iff {α : Type u} [LinearOrder α] {x y : α}
 public theorem successor_eq_none_iff {α : Type u} [LinearOrder α] {x : α}
     {tree : BinaryTree α} (hTree : Ordered tree) :
     successor x tree = none ↔ ∀ y ∈ tree, y ≤ x := by
-  have hord := ordered_inorder hTree
-  by_cases hx : x ∈ tree
-  · have hsucc : successor x tree = select tree (rank x tree + 1) := by
-      simp [successor, hx]
-    rw [hsucc, select_eq_getElem?_inorder, rank_eq_count_inorder,
-      succNone_of_mem hord (mem_inorder.mpr hx)]
-    constructor
-    · intro hmin y hy
-      exact hmin y (mem_inorder.mpr hy)
-    · intro hmin y hy
-      exact hmin y (mem_inorder.mp hy)
-  · have hsucc : successor x tree = select tree (rank x tree) := by
-      simp [successor, hx]
-    rw [hsucc, select_eq_getElem?_inorder, rank_eq_count_inorder,
-      succNone_of_notmem hord (mt mem_inorder.mp hx)]
-    constructor
-    · intro hmin y hy
-      exact hmin y (mem_inorder.mpr hy)
-    · intro hmin y hy
-      exact hmin y (mem_inorder.mp hy)
+  rw [Option.eq_none_iff_forall_ne_some]
+  simp only [ne_eq, successor_eq_some_iff hTree]
+  constructor
+  · intro h y hy
+    by_contra hxy
+    have hsorted := (ordered_inorder hTree).sublist
+      (List.filter_sublist (p := fun z => decide (x < z)))
+    cases hl : (inorder tree).filter (fun z => x < z) with
+    | nil =>
+      have hmem : y ∈ (inorder tree).filter (fun z => x < z) :=
+        List.mem_filter.mpr ⟨mem_inorder.mpr hy, decide_eq_true (not_le.mp hxy)⟩
+      rw [hl] at hmem
+      simp at hmem
+    | cons m ms =>
+      have hmem : ∀ z, z ∈ m :: ms ↔ z ∈ inorder tree ∧ x < z := by
+        intro z
+        rw [← hl, List.mem_filter, decide_eq_true_iff]
+      rw [hl] at hsorted
+      obtain ⟨hm, hxm⟩ := (hmem m).mp List.mem_cons_self
+      exact h m ⟨mem_inorder.mp hm, hxm, fun z hz hxz =>
+        head_le_of_pairwise hsorted ((hmem z).mpr ⟨mem_inorder.mpr hz, hxz⟩)⟩
+  · rintro h y ⟨hy, hxy, -⟩
+    exact absurd (h y hy) (not_le.mpr hxy)
 
 /-- **Predecessor in a binary search tree.** For a linearly ordered type `α`, a
 key `x` and a binary tree `t`, the predecessor of `x` in `t` is the last entry
@@ -501,22 +398,6 @@ private theorem predSome_of_pos {α : Type u} [LinearOrder α] {x y : α} {xs : 
         have hlen0 : (((a :: as).filter (· < x)).length) = 0 := by simp [hnil]
         omega
 
-private theorem predNone_of_pos {α : Type u} [LinearOrder α] {x : α} {xs : List α}
-    (hxs : List.Pairwise (· < ·) xs) (hpos : 0 < ((xs.filter (· < x)).length)) :
-    xs[((xs.filter (· < x)).length) - 1]? = none ↔ ∀ y ∈ xs, x ≤ y := by
-  have hlt : ((xs.filter (· < x)).length) - 1 < xs.length := by
-    have hle := List.length_filter_le (· < x) xs
-    omega
-  have hsome := List.getElem?_eq_getElem hlt
-  have hw := (predSome_of_pos hxs hpos).mp hsome
-  rcases hw with ⟨hmem, hwlt, -⟩
-  constructor
-  · intro hnone
-    rw [hsome] at hnone
-    simp at hnone
-  · intro hall
-    exact absurd (hall _ hmem) (not_le_of_gt hwlt)
-
 public theorem predecessor_eq_some_iff {α : Type u} [LinearOrder α] {x y : α}
     {tree : BinaryTree α} (hTree : Ordered tree) :
     predecessor x tree = some y ↔
@@ -555,31 +436,31 @@ public theorem predecessor_eq_some_iff {α : Type u} [LinearOrder α] {x y : α}
 public theorem predecessor_eq_none_iff {α : Type u} [LinearOrder α] {x : α}
     {tree : BinaryTree α} (hTree : Ordered tree) :
     predecessor x tree = none ↔ ∀ y ∈ tree, x ≤ y := by
-  have hord := ordered_inorder hTree
-  by_cases hpos : 0 < rank x tree
-  · have hpred : predecessor x tree = select tree (rank x tree - 1) := by
-      simp [predecessor, hpos]
-    have hpos' : 0 < (((inorder tree).filter (· < x)).length) := by
-      rw [← rank_eq_count_inorder]
-      exact hpos
-    rw [hpred, select_eq_getElem?_inorder, rank_eq_count_inorder,
-      predNone_of_pos hord hpos']
-    constructor
-    · intro hall y hy
-      exact hall y (mem_inorder.mpr hy)
-    · intro hall y hy
-      exact hall y (mem_inorder.mp hy)
-  · have hpred : predecessor x tree = none := by
-      simp [predecessor, hpos]
-    have hzero : (((inorder tree).filter (· < x)).length) = 0 := by
-      rw [← rank_eq_count_inorder]
-      omega
-    rw [hpred]
-    constructor
-    · intro _ y hy
-      exact le_of_filter_length_eq_zero hzero (mem_inorder.mpr hy)
-    · intro _
-      rfl
+  rw [Option.eq_none_iff_forall_ne_some]
+  simp only [ne_eq, predecessor_eq_some_iff hTree]
+  constructor
+  · intro h y hy
+    by_contra hxy
+    have hsorted := List.pairwise_reverse.mpr ((ordered_inorder hTree).sublist
+      (List.filter_sublist (p := fun z => decide (z < x))))
+    cases hl : ((inorder tree).filter (fun z => z < x)).reverse with
+    | nil =>
+      have hmem : y ∈ ((inorder tree).filter (fun z => z < x)).reverse := List.mem_reverse.mpr
+        (List.mem_filter.mpr ⟨mem_inorder.mpr hy, decide_eq_true (not_le.mp hxy)⟩)
+      rw [hl] at hmem
+      simp at hmem
+    | cons m ms =>
+      have hmem : ∀ z, z ∈ m :: ms ↔ z ∈ inorder tree ∧ z < x := by
+        intro z
+        rw [← hl, List.mem_reverse, List.mem_filter, decide_eq_true_iff]
+      rw [hl, List.pairwise_cons] at hsorted
+      obtain ⟨hm, hmx⟩ := (hmem m).mp List.mem_cons_self
+      refine h m ⟨mem_inorder.mp hm, hmx, fun z hz hzx => ?_⟩
+      rcases List.mem_cons.mp ((hmem z).mpr ⟨mem_inorder.mpr hz, hzx⟩) with rfl | hz'
+      · exact le_rfl
+      · exact le_of_lt (hsorted.1 z hz')
+  · rintro h y ⟨hy, hyx, -⟩
+    exact absurd (h y hy) (not_le.mpr hyx)
 
 end BinarySearchTree
 end Cslib.Algorithms.Lean

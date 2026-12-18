@@ -175,6 +175,8 @@ variable {V W : Type*} [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W]
 
 -/
 
+omit [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W] [DecidableRel G.Adj]
+  [DecidableRel H.Adj] in
 lemma fsm_edgeSet_sum :
     (G ⊕g H).edgeSet =
       (Sym2.map Sum.inl '' G.edgeSet) ∪ (Sym2.map Sum.inr '' H.edgeSet) := by
@@ -239,12 +241,6 @@ lemma fsm_edgeFinset_sum :
       (∃ z ∈ G.edgeSet, Sym2.map Sum.inl z = e) ∨ (∃ z ∈ H.edgeSet, Sym2.map Sum.inr z = e) := by
     rw [fsm_edgeSet_sum]; simp [Set.mem_image]
   rw [he]
-
-lemma fsm_map_inl_injective : Function.Injective (Sym2.map (Sum.inl : V → V ⊕ W)) :=
-  Sym2.map.injective Sum.inl_injective
-
-lemma fsm_map_inr_injective : Function.Injective (Sym2.map (Sum.inr : W → V ⊕ W)) :=
-  Sym2.map.injective Sum.inr_injective
 
 lemma fsm_images_disjoint :
     Disjoint (G.edgeFinset.image (Sym2.map (Sum.inl : V → V ⊕ W)))
@@ -328,11 +324,13 @@ lemma fsm_edgeProduct_combine (p : ℝ) (σ : Sym2 V → Bool) (τ : Sym2 W → 
   unfold edgeProduct
   rw [fsm_edgeFinset_sum, Finset.prod_union (fsm_images_disjoint G H)]
   congr 1
-  · rw [Finset.prod_image (fun x _ y _ h => fsm_map_inl_injective h)]
+  · rw [Finset.prod_image (fun _ _ _ _ h => Sym2.map.injective Sum.inl_injective h)]
     exact Finset.prod_congr rfl fun e _ => by rw [fsm_combine_map_inl]
-  · rw [Finset.prod_image (fun x _ y _ h => fsm_map_inr_injective h)]
+  · rw [Finset.prod_image (fun _ _ _ _ h => Sym2.map.injective Sum.inr_injective h)]
     exact Finset.prod_congr rfl fun e _ => by rw [fsm_combine_map_inr]
 
+omit [Fintype V] [Fintype W] [DecidableEq V] [DecidableEq W] [DecidableRel G.Adj]
+  [DecidableRel H.Adj] in
 lemma fsm_openSub_combine (σ : Sym2 V → Bool) (τ : Sym2 W → Bool) :
     openSub (G ⊕g H) (fsm_combine σ τ) = (openSub G σ) ⊕g (openSub H τ) := by
   ext x y
@@ -435,6 +433,7 @@ lemma fsm_numClusters_iso (φ : G ≃g H) (ω : Sym2 W → Bool) :
   unfold numClusters
   exact Fintype.card_congr (SimpleGraph.Iso.connectedComponentEquiv (fsm_openSubIso G H φ ω))
 
+omit [DecidableEq V] in
 lemma fsm_edgeProduct_iso (φ : G ≃g H) (p : ℝ) (ω : Sym2 W → Bool) :
     edgeProduct G p (fun e => ω (Sym2.map φ.toEquiv e)) = edgeProduct H p ω := by
   classical

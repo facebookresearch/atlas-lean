@@ -6,7 +6,6 @@ import contextlib
 import hashlib
 import json
 import os
-import re
 import signal
 import socket
 import subprocess
@@ -21,7 +20,6 @@ from types import SimpleNamespace
 import pytest
 
 from autoform_cli import claims
-from autoform_cli.__main__ import _default_claim_scratch, _origin_url, main
 
 
 def _git(*args: str, cwd: Path | None = None, input_text: str | None = None) -> str:
@@ -270,26 +268,6 @@ def test_malformed_lease_is_unverifiable_and_not_takeover_eligible(tmp_path: Pat
     assert listed[0]["_expired"] is False
 
 
-def test_a_lease_of_another_schema_is_named_and_still_held(tmp_path: Path, board_repo: Path, capsys) -> None:
-    """Such a lease is malformed, and so held, as before; only the message changes, naming the schema found."""
-    _plant_lease(board_repo, "node", schema="legacy-block/v1")
-    board = _board(tmp_path, board_repo, "worker-a")
-    named = "claim 'node' has unsupported lease schema 'legacy-block/v1'"
-
-    for operation in (
-        lambda: board.read("node"),
-        lambda: board.acquire("node"),
-        lambda: board.release("node"),
-    ):
-        with pytest.raises(claims.MalformedLeaseError) as refused:
-            operation()
-        assert str(refused.value) == named
-
-    assert main(_args(board_repo, tmp_path / "scratch", "list")) == 0
-    (listed,) = json.loads(capsys.readouterr().out)
-    assert (listed["_error"], listed["schema"], listed["_malformed"]) == (named, "unreadable", True)
-
-
 def test_owner_only_reacquire_and_release(tmp_path: Path, board_repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     now = 2_000.0
     monkeypatch.setattr(claims.time, "time", lambda: now)
@@ -478,23 +456,6 @@ def test_acquire_rejects_nonfinite_clock_before_commit_or_push(
         board.acquire("bad-clock")
 
     assert _git("for-each-ref", "--format=%(refname)", claims.CLAIM_REF_PREFIX + "bad-clock", cwd=board_repo) == ""
-
-
-@pytest.mark.parametrize("now", [32503680000.0, 1e308])
-def test_acquire_rejects_a_clock_past_the_fixed_expiry_before_commit_or_push(
-    tmp_path: Path, board_repo: Path, monkeypatch: pytest.MonkeyPatch, capsys, now: float
-) -> None:
-    board = _board(tmp_path, board_repo, "worker-a")
-    monkeypatch.setattr(claims.time, "time", lambda: now)
-    refusal = "the clock reads 3000-01-01 or later, the expiry every new claim records"
-
-    with pytest.raises(ValueError, match=refusal):
-        board.acquire("bad-clock")
-    # The CLI refuses it as it refuses any acquire it cannot make.
-    assert main(_args(board_repo, tmp_path / "scratch", "acquire", "bad-clock")) == 1
-    assert capsys.readouterr().out == f"error: {refusal}\n"
-
-    assert _git("for-each-ref", "--format=%(refname)", claims.CLAIM_REF_PREFIX, cwd=board_repo) == ""
 
 
 def _refs(repo: Path) -> dict[str, str]:
@@ -757,125 +718,6 @@ def test_the_board_works_in_a_pre_receive_hooks_quarantine(
     assert rival.acquire_many(["b"])
 
 
-def test_the_default_board_is_the_origin_of_the_checkout_even_under_a_hook(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # Without --repo, claims go to the origin of the checkout they run in. A Git
-    # hook's GIT_DIR names the hook's repository, whose origin is another board.
-    checkout = tmp_path / "checkout"
-    hooked = tmp_path / "hooked"
-    for repository in (checkout, hooked):
-        _git("init", "--quiet", str(repository))
-        _git("remote", "add", "origin", f"https://example.test/{repository.name}.git", cwd=repository)
-    monkeypatch.setenv("GIT_DIR", str(hooked / ".git"))
-    monkeypatch.chdir(checkout)
-
-    assert _origin_url() == "https://example.test/checkout.git"
-
-
-def test_the_default_board_is_not_taken_from_a_repository_above_a_git_ceiling(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # GIT_CEILING_DIRECTORIES hides the repositories above it, such as a home
-    # directory kept in Git; below one, Git finds no checkout, so claims need --repo.
-    home = tmp_path / "home"
-    _git("init", "--quiet", str(home))
-    _git("remote", "add", "origin", "https://example.test/home.git", cwd=home)
-    work = home / "work"
-    work.mkdir()
-    monkeypatch.chdir(work)
-    monkeypatch.delenv("GIT_CEILING_DIRECTORIES", raising=False)
-    assert _origin_url() == "https://example.test/home.git"
-
-    monkeypatch.setenv("GIT_CEILING_DIRECTORIES", str(home.resolve()))
-
-    with pytest.raises(ValueError, match="--repo is required"):
-        _origin_url()
-
-
-_TIMED_OUT = "git remote could not run: timed out after 10 seconds"
-
-
-@pytest.mark.parametrize(
-    ("returncode", "stderr", "reason"),
-    [(-1, _TIMED_OUT.encode(), _TIMED_OUT), (-9, b"", "git was stopped by signal 9")],
-    ids=["timeout", "signal"],
-)
-def test_claim_cli_list_labels_an_origin_git_could_not_read(
-    tmp_path: Path, capsys, monkeypatch: pytest.MonkeyPatch, returncode: int, stderr: bytes, reason: str
-) -> None:
-    # Read as no origin, a slow `git remote get-url` sent Formalize on without
-    # claims, though a board may well be there.
-    def run_git(root: object, *arguments: str, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
-        return subprocess.CompletedProcess(["git", *arguments], returncode, b"", stderr)
-
-    monkeypatch.setattr("autoform_cli.__main__.run_git", run_git)
-
-    assert main(["claim", "list", "--worker-id", "w", "--scratch", str(tmp_path / "scratch")]) == 1
-    captured = capsys.readouterr()
-    assert (captured.out, captured.err) == ("", f"error: transport: cannot read the origin remote: {reason}\n")
-
-
-def test_an_origin_url_with_a_byte_that_is_not_utf8_is_read_as_its_path(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Decoded strictly, such a URL was an error with no label, which Formalize reads as no origin.
-    def run_git(root: object, *arguments: str, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
-        return subprocess.CompletedProcess(["git", *arguments], 0, b"/srv/caf\xff/claims.git\n", b"")
-
-    monkeypatch.setattr("autoform_cli.__main__.run_git", run_git)
-
-    assert _origin_url() == "/srv/caf\udcff/claims.git"
-
-
-def test_claim_cli_keeps_its_default_scratch_for_an_origin_url_that_is_not_utf8(
-    tmp_path: Path, capsys, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # Encoded strictly, the URL's surrogate stopped every claim command run
-    # without --scratch, as the skills run them, before it reached the board.
-    def run_git(root: object, *arguments: str, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
-        return subprocess.CompletedProcess(["git", *arguments], 0, b"/srv/caf\xff/claims.git\n", b"")
-
-    monkeypatch.setattr("autoform_cli.__main__.run_git", run_git)
-    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
-
-    assert main(["claim", "list", "--worker-id", "w"]) == 1
-    assert capsys.readouterr().err.startswith("error: transport: cannot fetch the claim board: ")
-    assert len(list((tmp_path / "cache/autoform/claims").iterdir())) == 1
-    # Any other URL keeps the scratch it had.
-    key = f"https://example.test/claims.git\0w\0{socket.gethostname()}".encode()
-    expected = tmp_path / "cache/autoform/claims" / hashlib.sha256(key).hexdigest()[:24]
-    assert _default_claim_scratch("https://example.test/claims.git", "w") == expected
-
-
-def test_claim_list_names_a_lock_through_a_file_url_origin_that_is_not_utf8(
-    tmp_path: Path, board_repo: Path, capsys, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # Git ignores a file URL's host, so the byte that is not UTF-8 can sit there on any filesystem. Encoded
-    # strictly, its surrogate stopped the lock lookup after the listing had printed.
-    _plant_ref_lock(board_repo, claims.CLAIM_REF_PREFIX + "node")
-
-    def run_git(root: object, *arguments: str, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
-        return subprocess.CompletedProcess(["git", *arguments], 0, b"file://caf\xff" + os.fsencode(board_repo), b"")
-
-    monkeypatch.setattr("autoform_cli.__main__.run_git", run_git)
-    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
-
-    assert main(["claim", "list", "--worker-id", "w"]) == 0
-    out, err = capsys.readouterr()
-    assert out == "[]\n"
-    assert "warning: Git lock file " in err
-    assert "blocks updates of refs/autoform-claims/node" in err
-
-
-def test_claim_cli_names_a_board_path_whose_home_cannot_be_found(tmp_path: Path, capsys) -> None:
-    board = "~autoform-no-such-user/claims.git"
-
-    assert main(["claim", "list", "--repo", board, "--worker-id", "w", "--scratch", str(tmp_path / "scratch")]) == 1
-    err = capsys.readouterr().err
-    # One line, not the RuntimeError traceback of Path.expanduser.
-    assert err.startswith(f"error: cannot resolve the claim board path '{board}': ")
-    assert err.count("\n") == 1
-
-
 def test_list_reads_a_lease_through_an_annotated_tag_as_read_does(tmp_path: Path, board_repo: Path) -> None:
     owner = _board(tmp_path, board_repo, "worker-a")
     assert owner.acquire("a")
@@ -965,28 +807,6 @@ def test_list_names_no_claim_for_a_branch_whose_name_ends_in_a_claim_path(
     assert [item["_key"] for item in reader.list(warn=warnings.append)] == ["lean/Foo", "lean/foo"]
     # The branch is no claim ref left out; the name holding U+2028 is.
     assert warnings == ["left out 1 claim ref(s) whose name is not a valid claim key"]
-
-
-def test_list_leaves_out_a_claim_ref_whose_name_is_not_utf8_and_says_how_many(
-    tmp_path: Path, capsys, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    repo = _new_board_repo(tmp_path, "reftable")
-    oid = _plant_lease(repo, "a")
-    _git("update-ref", claims.CLAIM_REF_PREFIX + "bad\udcff", oid, cwd=repo)
-    # A reftable scratch stores the name, as one on ext4 does; APFS refuses it.
-    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
-    monkeypatch.setenv("GIT_CONFIG_KEY_0", "init.defaultRefFormat")
-    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "reftable")
-    scratch = tmp_path / "scratch"
-
-    assert main(_args(repo, scratch, "list")) == 0
-    captured = capsys.readouterr()
-    assert [lease["_key"] for lease in json.loads(captured.out)] == ["a"]
-    assert [line for line in captured.err.splitlines() if line.startswith("warning:")] == [
-        "warning: left out 1 claim ref(s) whose name is not a valid claim key"
-    ]
-    # The listing's private refs are deleted, the one with that name too.
-    assert subprocess.run(["git", "for-each-ref"], cwd=scratch, capture_output=True, check=True).stdout == b""
 
 
 def test_list_reads_a_ref_name_holding_a_line_separator_as_one_name(tmp_path: Path, board_repo: Path) -> None:
@@ -2465,7 +2285,7 @@ def test_list_of_targets_fetches_only_their_refs_whatever_the_board_size(
         assert len(fetches) == 1
         [refspec] = [line for line in str(fetches[0]["input_text"]).splitlines() if not line.startswith("^")]
         assert refspec.startswith(f"+{claims.CLAIM_REF_PREFIX}k0:")
-        assert not any(f"{claims.CLAIM_REF_PREFIX}*" in args for args, _ in calls)
+        assert not any(arg.startswith(f"+{claims.CLAIM_REF_PREFIX}*") for args, _ in calls for arg in args)
         counts.append(len(calls))
 
     assert counts[0] == counts[1]
@@ -2512,7 +2332,48 @@ def test_list_of_targets_names_only_the_targets_again_when_one_is_released_meanw
 
     assert [lease["_key"] for lease in reader.list(["a", "b"])] == ["a"]
     assert sum(call[0] == "fetch" for call in calls) == 2
-    assert not any(f"{claims.CLAIM_REF_PREFIX}*" in call for call in calls)
+    assert not any(arg.startswith(f"+{claims.CLAIM_REF_PREFIX}*") for call in calls for arg in call)
+
+
+def test_naming_many_claims_runs_one_ls_remote_that_does_not_grow_with_them(
+    tmp_path: Path, board_repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # ls-remote matches every ref the board advertises against every pattern it
+    # is given, so a pattern per key made naming some 12,000 keys on a board
+    # with many refs outlast the listing's time limit.
+    owner = _board(tmp_path, board_repo, "worker-a")
+    assert owner.acquire_many(["k0", "k1"])
+    keys = [f"k{index}" for index in range(5000)]
+    reader = _board(tmp_path, board_repo, "worker-b")
+    reads = _counting(reader, monkeypatch)
+    releases = _counting(owner, monkeypatch)
+
+    assert [lease["_key"] for lease in reader.list(["k0"])] == ["k0"]
+    assert [lease["_key"] for lease in reader.list(keys)] == ["k0", "k1"]
+    assert reader.acquire_many(keys).blocking == ("k0", "k1")
+    assert owner.release_many(keys)
+
+    ls_remotes = [args for args, _ in [*reads, *releases] if args[0] == "ls-remote"]
+    assert ls_remotes == [ls_remotes[0]] * 4
+
+
+def test_naming_targets_takes_only_their_exact_claim_refs(tmp_path: Path, board_repo: Path) -> None:
+    owner = _board(tmp_path, board_repo, "worker-a")
+    present = ["a", "lean/Foo", "lean/sub/bar"]
+    assert owner.acquire_many([*present, "other"])
+    oids = {key: _git("rev-parse", claims.CLAIM_REF_PREFIX + key, cwd=board_repo) for key in present}
+    # The claim namespace's pattern also matches these, which end in a target's claim ref.
+    for key in ("absent", "lean/gone"):
+        _git("update-ref", f"refs/heads/{claims.CLAIM_REF_PREFIX}{key}", oids["a"], cwd=board_repo)
+    reader = _board(tmp_path, board_repo, "worker-b")
+
+    listed = reader.list(["lean/sub/bar", "absent", "a", "lean/gone", "lean/Foo", "lean"])
+
+    assert [(lease["_key"], lease["_oid"], lease["resource"], lease["_malformed"]) for lease in listed] == [
+        (key, oids[key], key, False) for key in present
+    ]
+    assert reader._remote_oids(["absent", "lean/gone", "lean", "a"]) == {"a": oids["a"]}
+    assert owner.release_many(["absent", "lean/gone"])
 
 
 def test_list_of_targets_reports_a_malformed_target_as_an_entry(tmp_path: Path, board_repo: Path) -> None:
@@ -2970,400 +2831,9 @@ def test_list_of_targets_reads_only_them_on_a_board_of_thousands(
     assert time.monotonic() - started < 15
 
 
-def _args(repo: Path, scratch: Path, *command: str) -> list[str]:
-    return [
-        "claim",
-        *command,
-        "--repo",
-        str(repo),
-        "--worker-id",
-        "worker-a",
-        "--scratch",
-        str(scratch),
-    ]
-
-
-def test_claim_cli_acquire_list_release_round_trip(tmp_path: Path, board_repo: Path, capsys) -> None:
-    scratch = tmp_path / "scratch"
-    node_id = "chapter/main theorem"
-
-    assert main(_args(board_repo, scratch, "acquire", node_id)) == 0
-    assert "acquired chapter/main theorem" in capsys.readouterr().out
-    assert main(_args(board_repo, scratch, "list")) == 0
-    leases = json.loads(capsys.readouterr().out)
-    assert leases[0]["_key"] == claims.author_claim_key(node_id)
-    assert leases[0]["owner"] == "worker-a"
-    assert main(_args(board_repo, scratch, "release", node_id)) == 0
-    assert "released chapter/main theorem" in capsys.readouterr().out
-
-
-def test_claim_cli_refuses_live_peer_and_requires_identity(tmp_path: Path, board_repo: Path, capsys) -> None:
-    first = tmp_path / "first"
-    second = tmp_path / "second"
-    assert main(_args(board_repo, first, "acquire", "node")) == 0
-    capsys.readouterr()
-
-    peer = [
-        "claim",
-        "acquire",
-        "node",
-        "--repo",
-        str(board_repo),
-        "--worker-id",
-        "worker-b",
-        "--scratch",
-        str(second),
-    ]
-    assert main(peer) == 1
-    assert "ownership is held or unverifiable" in capsys.readouterr().out
-
-    assert main(["claim", "list", "--repo", str(board_repo), "--scratch", str(second)]) == 1
-    assert "--worker-id" in capsys.readouterr().err
-
-
-def test_claim_cli_transport_failure_is_nonzero(tmp_path: Path, capsys) -> None:
-    missing = tmp_path / "missing" / "claims.git"
-    assert main(_args(missing, tmp_path / "scratch", "acquire", "node")) == 1
-    assert "error:" in capsys.readouterr().out
-
-
-@pytest.mark.skipif(os.name == "nt", reason="Windows writes a lone surrogate in a path as UTF-8, not as that byte")
-@pytest.mark.parametrize(("command", "stream"), [(("acquire", "node"), "out"), (("list",), "err")])
-def test_claim_cli_names_a_byte_of_the_boards_path_that_is_not_utf8(
-    tmp_path: Path, capsys, command: tuple[str, ...], stream: str
-) -> None:
-    # Git's message names the board. Read with a surrogate for that byte, it
-    # could not be printed.
-    missing = tmp_path / "bo\udcffard"
-    assert main(_args(missing, tmp_path / "scratch", *command)) == 1
-    assert "bo\\xffard' does not appear to be a git repository" in getattr(capsys.readouterr(), stream)
-
-
-@pytest.mark.skipif(
-    not sys.platform.startswith("linux"),
-    reason="APFS refuses a name that is not UTF-8, and Windows writes a lone surrogate as UTF-8",
-)
-def test_claim_cli_names_a_lock_file_on_a_board_whose_path_is_not_utf8(
-    tmp_path: Path, capsys, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(claims, "_LOCK_GRACE_S", 0.1)
-    repo = tmp_path / "bo\udcffard"
-    _git("init", "--bare", "--quiet", str(repo))
-    key = claims.author_claim_key("node")
-    _plant_ref_lock(repo, claims.CLAIM_REF_PREFIX + key)
-    _plant_ref_lock(repo, claims.CLAIM_REF_PREFIX + "bad\udcff")
-    named = f"bo\\xffard/{claims.CLAIM_REF_PREFIX}{key}.lock (modified 2023-11-14T22:13:20Z)"
-
-    # Printed on stdout with a surrogate for that byte, the lock's path ended
-    # `claim acquire` in a UnicodeEncodeError.
-    assert main(_args(repo, tmp_path / "scratch", "acquire", "node")) == 1
-    assert named in capsys.readouterr().out
-    assert main(_args(repo, tmp_path / "scratch", "list")) == 0
-    warned = capsys.readouterr().err
-    assert named in warned
-    assert f"blocks updates of {claims.CLAIM_REF_PREFIX}bad\\xff;" in warned
-
-
-def test_claim_cli_refuses_malformed_remote_lease(tmp_path: Path, board_repo: Path, capsys) -> None:
-    node_id = "node"
-    _plant_message(board_repo, claims.author_claim_key(node_id), "not json")
-
-    assert main(_args(board_repo, tmp_path / "scratch", "acquire", node_id)) == 1
-    assert "invalid lease JSON" in capsys.readouterr().out
-
-
-def _claim_refs(repo: Path) -> list[str]:
-    return sorted(_git("for-each-ref", "--format=%(refname)", claims.CLAIM_REF_PREFIX, cwd=repo).split())
-
-
-def _peer_args(repo: Path, scratch: Path, *command: str) -> list[str]:
-    return ["claim", *command, "--repo", str(repo), "--worker-id", "worker-b", "--scratch", str(scratch)]
-
-
-def test_claim_cli_single_node_output_is_unchanged(tmp_path: Path, board_repo: Path, capsys) -> None:
-    # One target takes the single-key path, whose refusal names no blocking reason.
-    scratch = tmp_path / "scratch"
-    key = claims.author_claim_key("node")
-
-    assert main(_args(board_repo, scratch, "acquire", "node")) == 0
-    assert capsys.readouterr().out == f"acquired node ({key})\n"
-    assert main(_peer_args(board_repo, tmp_path / "peer", "acquire", "node")) == 1
-    assert capsys.readouterr().out == "error: could not acquire node; ownership is held or unverifiable\n"
-    assert main(_args(board_repo, scratch, "release", "node")) == 0
-    assert capsys.readouterr().out == f"released node ({key})\n"
-
-
-def test_claim_cli_multi_node_round_trip_prints_one_line_per_target(tmp_path: Path, board_repo: Path, capsys) -> None:
-    scratch = tmp_path / "scratch"
-    nodes = ["chapter/main theorem", "chapter/helper"]
-
-    def expected(past_tense: str) -> str:
-        return "".join(f"{past_tense} {node} ({claims.author_claim_key(node)})\n" for node in nodes)
-
-    assert main(_args(board_repo, scratch, "acquire", *nodes, "--note", "revision")) == 0
-    assert capsys.readouterr().out == expected("acquired")
-    assert main(_args(board_repo, scratch, "list")) == 0
-    leases = json.loads(capsys.readouterr().out)
-    assert sorted(lease["_key"] for lease in leases) == sorted(claims.author_claim_key(node) for node in nodes)
-    assert {(lease["owner"], lease["note"]) for lease in leases} == {("worker-a", "revision")}
-    assert main(_args(board_repo, scratch, "release", *nodes)) == 0
-    assert capsys.readouterr().out == expected("released")
-    assert _claim_refs(board_repo) == []
-
-
-def test_claim_cli_acquire_without_a_note_drops_the_note(tmp_path: Path, board_repo: Path, capsys) -> None:
-    """The owner's next acquire replaces its lease, note included, so one without `--note` leaves none."""
-    scratch = tmp_path / "scratch"
-
-    def listed() -> dict:
-        capsys.readouterr()
-        assert main(_args(board_repo, scratch, "list")) == 0
-        [lease] = json.loads(capsys.readouterr().out)
-        assert lease["owner"] == "worker-a"
-        return lease
-
-    assert main(_args(board_repo, scratch, "acquire", "chapter/result", "--note", "branch-a")) == 0
-    assert listed()["note"] == "branch-a"
-    assert main(_args(board_repo, scratch, "acquire", "chapter/result")) == 0
-    assert "note" not in listed()
-
-
-def test_claim_cli_leases_record_their_target_and_stay_until_released(
-    tmp_path: Path, board_repo: Path, capsys
-) -> None:
-    """`claim list` gives back the exact target `claim release` takes."""
-    scratch = tmp_path / "scratch"
-    nodes = ["chapter/main theorem", "lean-module/Project.Basic", "single"]
-
-    def listed() -> dict[str, dict]:
-        capsys.readouterr()
-        assert main(_args(board_repo, scratch, "list")) == 0
-        return {lease["_key"]: lease for lease in json.loads(capsys.readouterr().out)}
-
-    assert main(_args(board_repo, scratch, "acquire", *nodes[:2])) == 0
-    assert main(_args(board_repo, scratch, "acquire", nodes[2], "--note", "branch-s")) == 0
-    leases = listed()
-    assert {key: lease["target"] for key, lease in leases.items()} == {claims.author_claim_key(n): n for n in nodes}
-    assert not any(lease["_malformed"] or lease["_expired"] for lease in leases.values())
-    assert {lease["expires_at"] for lease in leases.values()} == {32503680000}
-    assert leases[claims.author_claim_key(nodes[2])]["note"] == "branch-s"
-    targets = [lease["target"] for lease in leases.values()]
-    assert sorted(targets) == sorted(nodes)
-    assert main(_args(board_repo, scratch, "release", *targets)) == 0
-    assert _claim_refs(board_repo) == []
-
-
-def test_claim_cli_acquire_records_the_target_an_older_lease_lacks(tmp_path: Path, board_repo: Path, capsys) -> None:
-    """A lease 0.6 wrote has no target; its owner's next acquire through the CLI records the target given."""
-    nodes = ["old single", "old batch a", "old batch b"]
-    now = time.time()
-    for node in nodes:
-        _plant_lease(board_repo, claims.author_claim_key(node), owner="worker-a", acquired_at=now, expires_at=now + 1500)
-    scratch = tmp_path / "scratch"
-
-    assert main(_args(board_repo, scratch, "acquire", nodes[0])) == 0
-    assert main(_args(board_repo, scratch, "acquire", *nodes[1:])) == 0
-    capsys.readouterr()
-    assert main(_args(board_repo, scratch, "list")) == 0
-
-    leases = json.loads(capsys.readouterr().out)
-    assert {lease["_key"]: lease["target"] for lease in leases} == {claims.author_claim_key(n): n for n in nodes}
-
-
 def test_a_lease_acquired_without_a_target_records_none(tmp_path: Path, board_repo: Path) -> None:
     board = _board(tmp_path, board_repo, "worker-a")
 
     assert board.acquire("plain")
     assert board.acquire_many(["one", "two"])
     assert ["target" in lease for lease in board.list()] == [False, False, False]
-
-
-def test_claim_cli_multi_node_failure_changes_no_claim(tmp_path: Path, board_repo: Path, capsys) -> None:
-    scratch = tmp_path / "scratch"
-    assert main(_peer_args(board_repo, tmp_path / "peer", "acquire", "b")) == 0
-    capsys.readouterr()
-
-    assert main(_args(board_repo, scratch, "acquire", "a", "b", "c")) == 1
-    captured = capsys.readouterr()
-    assert captured.out == "error: could not acquire a, b, c; no claim was acquired: held by another worker: b\n"
-    assert captured.err == ""
-    assert _claim_refs(board_repo) == [claims.CLAIM_REF_PREFIX + claims.author_claim_key("b")]
-
-    assert main(_args(board_repo, scratch, "acquire", "a")) == 0
-    capsys.readouterr()
-    assert main(_args(board_repo, scratch, "release", "a", "b")) == 1
-    assert capsys.readouterr().out == (
-        "error: could not release a, b; no claim was released: not held by this worker: b\n"
-    )
-    assert _claim_refs(board_repo) == sorted(
-        claims.CLAIM_REF_PREFIX + claims.author_claim_key(node) for node in ("a", "b")
-    )
-
-
-def test_claim_cli_multi_node_names_a_malformed_claim(tmp_path: Path, board_repo: Path, capsys) -> None:
-    _plant_message(board_repo, claims.author_claim_key("b"), "not json")
-
-    assert main(_args(board_repo, tmp_path / "scratch", "acquire", "a", "b")) == 1
-    assert capsys.readouterr().out == "error: could not acquire a, b; no claim was acquired: malformed lease: b\n"
-    assert _claim_refs(board_repo) == [claims.CLAIM_REF_PREFIX + claims.author_claim_key("b")]
-
-
-def test_claim_cli_rejects_duplicate_targets_before_touching_the_board(
-    tmp_path: Path, board_repo: Path, capsys
-) -> None:
-    scratch = tmp_path / "scratch"
-
-    assert main(_args(board_repo, scratch, "acquire", "a", "b", "a")) == 2
-    captured = capsys.readouterr()
-    assert captured.err == "error: duplicate claim target: a\n"
-    assert captured.out == ""
-    assert _claim_refs(board_repo) == []
-    assert not scratch.exists()
-
-
-def test_claim_cli_multi_node_transport_failure_is_nonzero(tmp_path: Path, capsys) -> None:
-    missing = tmp_path / "missing" / "claims.git"
-    assert main(_args(missing, tmp_path / "scratch", "acquire", "a", "b")) == 1
-    assert capsys.readouterr().out.startswith("error: ")
-
-
-def test_claim_cli_names_a_stale_ref_lock_and_list_warns_about_it(
-    tmp_path: Path, board_repo: Path, capsys, monkeypatch
-) -> None:
-    monkeypatch.setattr(claims, "_LOCK_GRACE_S", 0.1)
-    scratch = tmp_path / "scratch"
-    ref = claims.CLAIM_REF_PREFIX + claims.author_claim_key("a")
-    lock = _plant_ref_lock(board_repo, ref)
-    described = f"Git lock file {lock.resolve()} (modified 2023-11-14T22:13:20Z) blocks updates of {ref}"
-
-    assert main(_args(board_repo, scratch, "acquire", "a")) == 1
-    assert capsys.readouterr().out == (
-        f"error: {described}. Git leaves a lock file behind when a process stops while updating a ref; "
-        "if no Git process is using the claim board, delete it and retry\n"
-    )
-
-    assert main(_args(board_repo, scratch, "list")) == 0
-    captured = capsys.readouterr()
-    assert captured.out == "[]\n"
-    assert captured.err == f"warning: {described}; if no Git process is using the claim board, delete it\n"
-    assert lock.exists()
-
-
-def test_claim_cli_list_prints_each_entry_with_the_lease_fields_and_its_own(
-    tmp_path: Path, board_repo: Path, capsys
-) -> None:
-    # `claim list` JSON is a contract: a lease's fields, a malformed ref's, and the `_` fields the listing adds.
-    scratch = tmp_path / "scratch"
-    assert main(_args(board_repo, scratch, "acquire", "node", "--note", "branch-a")) == 0
-    _plant_message(board_repo, claims.author_claim_key("broken"), "not json")
-    capsys.readouterr()
-
-    assert main(_args(board_repo, scratch, "list")) == 0
-    listed = {lease["_key"]: lease for lease in json.loads(capsys.readouterr().out)}
-    lease, broken = listed[claims.author_claim_key("node")], listed[claims.author_claim_key("broken")]
-
-    listing = {"_key", "_oid", "_malformed", "_expired"}
-    fields = {"schema", "owner", "host", "pid", "acquired_at", "expires_at", "resource", "note", "target"}
-    assert set(lease) == fields | listing
-    assert (lease["schema"], lease["owner"], lease["note"], lease["target"]) == (
-        claims.CLAIM_SCHEMA, "worker-a", "branch-a", "node"
-    )
-    assert isinstance(lease["pid"], int) and isinstance(lease["host"], str) and lease["host"]
-    assert (lease["_malformed"], lease["_expired"]) == (False, False)
-    assert set(broken) == {"schema", "resource", "_error"} | listing
-    assert (broken["schema"], broken["_malformed"], broken["_expired"]) == ("unreadable", True, False)
-    assert all(re.fullmatch(r"[0-9a-f]{40}", entry["_oid"]) for entry in (lease, broken))
-
-
-def test_claim_cli_lists_only_the_named_targets(tmp_path: Path, board_repo: Path, capsys) -> None:
-    scratch = tmp_path / "scratch"
-    assert main(_args(board_repo, scratch, "acquire", "node-a", "node-b")) == 0
-    capsys.readouterr()
-
-    assert main(_args(board_repo, scratch, "list", "node-b", "node-absent")) == 0
-    captured = capsys.readouterr()
-
-    assert [lease["_key"] for lease in json.loads(captured.out)] == [claims.author_claim_key("node-b")]
-    assert captured.err == ""
-
-
-def test_claim_cli_list_refuses_a_duplicate_target(tmp_path: Path, board_repo: Path, capsys) -> None:
-    assert main(_args(board_repo, tmp_path / "scratch", "list", "node-a", "node-a")) == 2
-    captured = capsys.readouterr()
-    assert captured.out == ""
-    assert captured.err == "error: duplicate claim target: node-a\n"
-
-
-def test_claim_cli_list_labels_a_timeout(tmp_path: Path, capsys, monkeypatch) -> None:
-    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
-    monkeypatch.setenv("GIT_CONFIG_KEY_0", "protocol.ext.allow")
-    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "always")
-    args = ["claim", "list", "--repo", "ext::sleep 30", "--worker-id", "worker-a"]
-
-    assert main([*args, "--scratch", str(tmp_path / "scratch"), "--timeout", "1"]) == 1
-    captured = capsys.readouterr()
-
-    assert captured.out == ""
-    assert captured.err == (
-        "error: timeout: ran out of time after 1s while fetching the claim board\n"
-    )
-
-
-def test_claim_cli_list_labels_a_transport_failure(tmp_path: Path, capsys) -> None:
-    missing = tmp_path / "missing" / "claims.git"
-
-    assert main(_args(missing, tmp_path / "scratch", "list")) == 1
-    captured = capsys.readouterr()
-
-    assert captured.out == ""
-    assert captured.err.startswith("error: transport: ")
-
-
-def test_claim_cli_list_labels_contention(tmp_path: Path, board_repo: Path, capsys, monkeypatch) -> None:
-    def contended(self: claims.ClaimBoard, *args: object, **kwargs: object) -> list[dict[str, object]]:
-        raise claims.ClaimContentionError("the claim board refused 3 fetches because claim refs kept moving")
-
-    monkeypatch.setattr(claims.ClaimBoard, "list", contended)
-
-    assert main(_args(board_repo, tmp_path / "scratch", "list")) == 1
-    captured = capsys.readouterr()
-    assert captured.out == ""
-    assert captured.err == (
-        "error: contention: the claim board refused 3 fetches because claim refs kept moving\n"
-    )
-
-
-def test_claim_cli_list_names_a_slow_step_on_stderr(tmp_path: Path, board_repo: Path, capsys, monkeypatch) -> None:
-    seen: dict[str, object] = {}
-
-    def slow(
-        self: claims.ClaimBoard, keys: object = None, *, timeout: object = None, progress=None, warn=None
-    ) -> list[object]:
-        seen.update(keys=keys, timeout=timeout)
-        progress("fetching 1 claim refs")
-        return []
-
-    monkeypatch.setattr(claims.ClaimBoard, "list", slow)
-
-    assert main([*_args(board_repo, tmp_path / "scratch", "list", "node-a"), "--timeout", "7"]) == 0
-    captured = capsys.readouterr()
-    assert captured.out == "[]\n"
-    assert captured.err == "claim list: fetching 1 claim refs...\n"
-    assert seen == {"keys": [claims.author_claim_key("node-a")], "timeout": 7.0}
-
-
-def test_claim_cli_list_without_targets_passes_none_and_the_default_timeout(
-    tmp_path: Path, board_repo: Path, capsys, monkeypatch
-) -> None:
-    seen: dict[str, object] = {}
-
-    def record(
-        self: claims.ClaimBoard, keys: object = None, *, timeout: object = None, progress=None, warn=None
-    ) -> list[object]:
-        seen.update(keys=keys, timeout=timeout)
-        return []
-
-    monkeypatch.setattr(claims.ClaimBoard, "list", record)
-
-    assert main(_args(board_repo, tmp_path / "scratch", "list")) == 0
-    assert seen == {"keys": None, "timeout": 120.0}

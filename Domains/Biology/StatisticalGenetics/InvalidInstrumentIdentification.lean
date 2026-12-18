@@ -151,6 +151,15 @@ public theorem identification_iff_consistent {L : ℕ}
     rw [hm, hi]
     simp only [funext_iff, Pi.add_apply, Pi.smul_apply, smul_eq_mul, mul_comm, eq_comm]
   have hsol : Admissible γ Γ U (α, β) := ⟨(hreduce α β).mp hmoment, hs⟩
+  -- Compare the direct effects and causal coefficient of two admissible solutions.
+  have hdirect_eq_iff_coefficient_eq (θ : (Fin L → ℝ) × ℝ)
+      (hθ : Admissible γ Γ U θ) : θ.1 = α ↔ θ.2 = β := by
+    have hpoint (j : Fin L) : θ.1 j = α j ↔ θ.2 = β :=
+      (eq_iff_eq_of_add_eq_add ((hθ.1 j).symm.trans (hsol.1 j))).trans
+        (mul_right_inj' (hγ j))
+    let j₀ : Fin L := ⟨0, hUpos.trans hUL⟩
+    exact ⟨fun ha => (hpoint j₀).mp (congrFun ha j₀),
+      fun hb => funext fun j => (hpoint j).mpr hb⟩
   have hconsistent :
       (∃! θ : (Fin L → ℝ) × ℝ, Admissible γ Γ U θ) ↔
         ∀ (C C' : Finset (Fin L)) (q q' : ℝ),
@@ -168,11 +177,7 @@ public theorem identification_iff_consistent {L : ℕ}
       obtain ⟨C, hC⟩ := candidate_of_admissible γ Γ U hγ hUL θ hθ
       obtain ⟨C', hC'⟩ := candidate_of_admissible γ Γ U hγ hUL (α, β) hsol
       have hb : θ.2 = β := hc C C' θ.2 β hC hC'
-      refine Prod.ext ?_ hb
-      funext j
-      apply add_right_cancel (b := γ j * β)
-      rw [← hsol.1 j, ← hb]
-      exact (hθ.1 j).symm
+      exact Prod.ext ((hdirect_eq_iff_coefficient_eq θ hθ).mpr hb) hb
   refine ⟨hreduce, hconsistent, ?_, ?_⟩
   · intro hmajority
     apply hconsistent.mpr
@@ -189,19 +194,6 @@ public theorem identification_iff_consistent {L : ℕ}
     obtain ⟨j, hj⟩ := hinter
     exact (hC.2 j (Finset.mem_inter.mp hj).1).symm.trans
       (hC'.2 j (Finset.mem_inter.mp hj).2)
-  · constructor
-    · intro hb θ hθ
-      funext j
-      apply add_right_cancel (b := γ j * β)
-      rw [← hsol.1 j, ← hb θ hθ]
-      exact (hθ.1 j).symm
-    · intro ha θ hθ
-      have hL : 0 < L := lt_of_lt_of_le Nat.zero_lt_one (hUpos.trans hUL)
-      let j : Fin L := ⟨0, hL⟩
-      have heq : γ j * θ.2 = γ j * β := by
-        apply add_left_cancel (a := α j)
-        rw [← hsol.1 j, ← ha θ hθ]
-        exact (hθ.1 j).symm
-      exact mul_left_cancel₀ (hγ j) heq
+  · exact forall₂_congr fun θ hθ => (hdirect_eq_iff_coefficient_eq θ hθ).symm
 
 end WantedExt.Biology.InvalidInstrumentIdentificationWanted

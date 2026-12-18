@@ -27,7 +27,7 @@ noncomputable def normalizedBoundary {n : ℕ} (p : TangentPolygon ℝ n) : Tang
 
 /-- Scan edge directions, retaining the index of the least angle. Each iteration reserves
 20 elementary operations for the angular comparison, list access and index increment. -/
-noncomputable def scanFirstEdge (i : ℕ) (best : ℕ × (ℝ × ℝ)) :
+@[expose] noncomputable def scanFirstEdge (i : ℕ) (best : ℕ × (ℝ × ℝ)) :
     List (ℝ × ℝ) → TimeM ℕ (ℕ × (ℝ × ℝ)) := by
   classical
   exact fun es => match es with
@@ -37,7 +37,7 @@ noncomputable def scanFirstEdge (i : ℕ) (best : ℕ × (ℝ × ℝ)) :
       scanFirstEdge (i + 1) (if Earlier e best.2 then (i, e) else best) es
 
 /-- Find the starting edge by one scan, rather than sorting a cyclic boundary. -/
-noncomputable def firstEdgeIndex (es : List (ℝ × ℝ)) : TimeM ℕ ℕ :=
+@[expose] noncomputable def firstEdgeIndex (es : List (ℝ × ℝ)) : TimeM ℕ ℕ :=
   match es with
   | [] => ⟨0, 1⟩
   | e :: es => do
@@ -59,7 +59,7 @@ The budgets count angular tests, vector arithmetic, list operations and both out
 Emit one vertex per step until the fuel runs out or both edge lists are empty. For complete
 polygon boundaries and sufficient fuel, the final point is the starting point and is not
 repeated. -/
-noncomputable def walkMergedEdges : ℕ → (ℝ × ℝ) → List (ℝ × ℝ) → List (ℝ × ℝ) →
+@[expose] noncomputable def walkMergedEdges : ℕ → (ℝ × ℝ) → List (ℝ × ℝ) → List (ℝ × ℝ) →
     TimeM ℕ (List (ℝ × ℝ)) := by
   classical
   exact fun fuel z as bs => match fuel, as, bs with
