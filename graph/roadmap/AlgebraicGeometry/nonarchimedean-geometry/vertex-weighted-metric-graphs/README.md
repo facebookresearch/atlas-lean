@@ -13,3 +13,7 @@ Abstract vertex-weighted metric graphs: finite connected edge-weighted multigrap
 - [Vertex Weighted Graph](vertex-weighted-graph.md)
 - [Total Genus](total-genus.md)
 - [Metric Graph Construction](metric-graph-construction.md)
+- [Linear equivalence of divisors on a compact metric graph](metric-graph-divisor-equivalence.md)
+- [A divisor from a vertex order has no effective representative](vertex-order-divisor-obstruction.md)
+- [Harmonic 1-forms on a compact metric graph](metric-graph-harmonic-one-forms.md)
+- [Integral cycles give the period lattice of a compact metric graph](metric-graph-period-lattice.md)
