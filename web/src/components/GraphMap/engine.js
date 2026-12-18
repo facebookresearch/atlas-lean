@@ -226,6 +226,10 @@ export default function createGraphMap(host, options) {
     // The opened part's opening, for the new packing.
     if (state.opened && part(state.opened) && part(state.opened).box) openedAt = opening(part(state.opened));
   }
+  function regionBoxes() {
+    var root = part(ROOT);
+    return JSON.stringify([root.box].concat(root.kids.map(function (id) { return part(id).box; })));
+  }
   // A part's children and its own results, once both its box and its file are known.
   function packChildren(record) {
     if (record && record.data) linksFromOwn(record);
@@ -463,17 +467,15 @@ export default function createGraphMap(host, options) {
   }
   function inBox(b, at) { return at[0] >= b.x && at[0] <= b.x + b.w && at[1] >= b.y && at[1] <= b.y + b.h; }
   function distance(b, at) { return Math.hypot(Math.max(b.x - at[0], 0, at[0] - b.x - b.w), Math.max(b.y - at[1], 0, at[1] - b.y - b.h)); }
-  // The zoom the whole graph opens at (fitProject).
-  function projectK(r, box) { return Math.min(r.w / box.w, r.h / box.h) / 1.02; }
+  // A world packed taller than its stage (many regions on a narrow screen) opens at full width, top-aligned, and pans
+  // down. One packed for a stage of another shape, as after a pane drag, fits whole.
+  function tallWorld(r, box) { return box.h > stageSize.h && box.h / box.w > r.h / r.w * 1.05; }
+  // The zoom the whole graph opens at.
+  function projectK(r, box) { return (tallWorld(r, box) ? r.w / box.w : Math.min(r.w / box.w, r.h / box.h)) / 1.02; }
   function fitProject(instant) {
     var r = visible(), box = part(ROOT).box, k = projectK(r, box);
-    var target = framed({x: box.x + box.w / 2, y: box.y + box.h / 2, k: k}, r);
-    // A world packed taller than its stage (many regions on a narrow screen) opens at full width, top-aligned, and pans
-    // down. One packed for a stage of another shape, as after a pane drag, fits whole.
-    if (box.h > stageSize.h && box.h / box.w > r.h / r.w * 1.05) {
-      k = r.w / box.w / 1.02;
-      target = framed({x: box.x + box.w / 2, y: box.y + r.h / 2 / k, k: k}, r);
-    }
+    var target = tallWorld(r, box) ? framed({x: box.x + box.w / 2, y: box.y + r.h / 2 / k, k: k}, r) :
+      framed({x: box.x + box.w / 2, y: box.y + box.h / 2, k: k}, r);
     // An instant fit replaces a flight under way, whose end was worked out for the stage as it was.
     if (instant) { if (flight) { cancelAnimationFrame(flight.frame); flight = null; } camera = target; schedule(); }
     else flyTo(target);
@@ -1043,9 +1045,10 @@ export default function createGraphMap(host, options) {
   // flowing dots: those stay on the picked part's arrows.
   function drawPartRoutes(record, arrowed) {
     // The slack keeps them at the part's fit, where opening it lands, whatever the rounding.
-    // The regions' links also show at the whole graph's opening, which the bar and panels can put below zoom 1, the
-    // zoom they were spaced at: their strokes may then run up to a pixel closer.
-    var from = record.id === ROOT ? Math.min(record.routeZoom, projectK(visible(), record.box)) : record.routeZoom;
+    // The regions' links also show at the whole graph's opening, which the bar and panels can put a little below the
+    // zoom they were spaced at, down to 0.85 of it (their lanes then run at most 15% closer); lower, they wait.
+    var from = record.id === ROOT ?
+      Math.min(record.routeZoom, Math.max(projectK(visible(), record.box), 0.85 * record.routeZoom)) : record.routeZoom;
     if (state.selected || camera.k * (1 + 1e-9) < from) return;
     var picked = state.picked, own = picked || (state.opened && viewPart() === part(state.opened) ? state.opened : null);
     function titleOf(id) { var p = part(id); return plain(p ? p.summary.title : id); }
@@ -2376,8 +2379,13 @@ export default function createGraphMap(host, options) {
       var repack = "syllabus" in next && Boolean(next.syllabus) !== Boolean(display.syllabus);
       display = Object.assign({}, display, next);
       applyDisplay();
-      // Syllabus lays the open parts' children out again (layers or strips), where the camera is.
-      if (repack && stageSize && part(ROOT) && part(ROOT).box) packRoot();
+      // Syllabus lays the open parts' children out again (layers or strips), where the camera is. It can move the regions
+      // themselves and change the world's height: then the whole graph is fitted again.
+      if (repack && stageSize && part(ROOT) && part(ROOT).box) {
+        var before = regionBoxes();
+        packRoot();
+        if (regionBoxes() !== before) fitProject(true);
+      }
       schedule();
     },
     focus: function () { canvas.focus({preventScroll: true}); },
