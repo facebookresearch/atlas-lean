@@ -171,13 +171,14 @@ def TendstoClosed {ι : Type*} (X : ι → Set (Fin ℓ → ℝ))
 with consumption sets $X_\omega \subseteq \mathbb{R}^\ell$, let $J$ be a set of firms, and let each
 agent $\omega$ have a global preference $\succ_\omega$, a binary relation on triples $(x, y, p)$ of
 an allocation $x = (x(\omega))_{\omega \in \Omega}$, a production profile $y = (y(j))_{j \in J}$ and
-a price vector $p$, with bundles, production plans and prices in $\mathbb{R}^\ell$. Given the
-consumption $x = (x(i))_{i \neq \omega}$ of the other agents, a production profile $y$ and prices
-$p$, agent $\omega$'s induced relation $\succ_{x, y, \omega, p}$ is defined by
-$a \succ_{x, y, \omega, p} b$ if and only if $a \in X_\omega$, $b \in X_\omega$ and
-$(x_{+\omega}(a), y, p) \succ_\omega (x_{+\omega}(b), y, p)$, where $x_{+\omega}(a)$ is the
-allocation that gives agent $\omega$ the bundle $a$ and every other agent $i$ the bundle $x(i)$.
-The preference map of agent $\omega$ sends $(x, y, p)$ to $(X_\omega, \succ_{x, y, \omega, p})$.
+a price vector $p$, with bundles, production plans and prices in $\mathbb{R}^\ell$. The
+preference map of agent $\omega$ sends the consumption $x = (x(i))_{i \neq \omega}$ of the other
+agents, a production profile $y$ and prices $p$ to the pair $(X_\omega, \succ_{x, y, \omega, p})$,
+where $a \succ_{x, y, \omega, p} b$ if and only if $a \in X_\omega$, $b \in X_\omega$ and
+$(x_{+\omega}(a), y, p) \succ_\omega (x_{+\omega}(b), y, p)$, with $x_{+\omega}(a)$ the allocation
+that gives agent $\omega$ the bundle $a$ and every other agent $i$ the bundle $x(i)$. As the
+consumption set $X_\omega$ does not vary, the preference map is given by the relations
+$\succ_{x, y, \omega, p}$.
 
 Source: [R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
 (§3, Definition 3.2(iv)–(v), p. 364)][anderson2025captrade]. -/
@@ -212,8 +213,9 @@ the first $k \le \ell$ (the regulated commodities) are net emissions of pollutan
    relation is continuous (a strict comparison $a \succ b$ of bundles of $X_\omega$ persists for
    all bundles of $X_\omega$ near $a$ and near $b$), irreflexive and acyclic ($a \succ b$ excludes
    $b \succ a$). The preference map is continuous for closed convergence: at every point $d$ of
-   its domain, with $N(d')$ the set of pairs $(a, b) \in X_\omega \times X_\omega$ that are not
-   strictly ranked at $d'$, every point of $N(d)$ has each of its neighbourhoods met by $N(d')$
+   its domain, with $N(d')$ the set of pairs $(a, b) \in X_\omega \times X_\omega$ such that
+   $a$ is not strictly preferred to $b$ at $d'$, every point of $N(d)$ has each of its
+   neighbourhoods met by $N(d')$
    for all $d'$ of the domain near $d$, and every pair whose every neighbourhood is met by $N(d')$
    for points $d'$ of the domain arbitrarily close to $d$ lies in $N(d)$;
 4. shares $\theta_{\omega j} \ge 0$ with $\sum_{\omega} \theta_{\omega j} = 1$ for each firm $j$;
@@ -420,8 +422,8 @@ $\Delta = \{p \in \mathbb{R}^\ell : \sum_i |p_i| = 1\}$, a $Z(m)$-compliant quot
 triple $(\bar x, \bar y, \bar p)$ with $\bar x(\omega) \in X_\omega$ for every agent,
 $\bar y(j) \in Y_j$ for every firm and $\bar p \in \Delta$, such that
 
-- every agent's consumption is in her quota demand set: $\bar x(\omega) \in
-  D_\omega(\bar x, \bar y, \bar p)$;
+- every agent's consumption lies in the agent's quota demand set:
+  $\bar x(\omega) \in D_\omega(\bar x, \bar y, \bar p)$;
 - every firm maximizes profit: $\bar y(j) \in S_j(\bar p)$;
 - the excess demand lies in the quota-compliance region:
   $\sum_\omega \bar x(\omega) - \sum_\omega e(\omega) - \sum_j \bar y(j) \in Z(m)$.
@@ -490,10 +492,13 @@ def unregulated : QuotaProductionEconomy ℓ 0 Ω J where
 economy with agents $\Omega$, firms $J$ and endowments $e(\omega)$, in which the first $k$ of the
 $\ell$ commodities are regulated and firm $j$ holds the negative $m^{(j)}$ of its emission quota,
 let $(\bar x, \bar y, \bar p)$ be a quota equilibrium. Then the regulated coordinates of the total
-net emissions $\sum_j \bar y(j) + \sum_\omega e(\omega) - \sum_\omega \bar x(\omega)$ add up to the
-total quota: $\mathrm{proj}_k\big(\sum_j \bar y(j) + \sum_\omega e(\omega) -
-\sum_\omega \bar x(\omega)\big) = \sum_j \big(-m^{(j)}\big)$, where
-$\mathrm{proj}_k(v) = (v_1, \dots, v_k)$.
+net emissions $\sum_j \bar y(j) + \sum_\omega e(\omega) - \sum_\omega \bar x(\omega)$ equal the
+total quota $\sum_j \big(-m^{(j)}\big)$:
+
+$$\mathrm{proj}_k\Big(\sum_j \bar y(j) + \sum_\omega e(\omega) - \sum_\omega \bar x(\omega)\Big) =
+\sum_j \big(-m^{(j)}\big),$$
+
+where $\mathrm{proj}_k(v) = (v_1, \dots, v_k)$.
 
 Source: [R. M. Anderson and H. Duanmu, *Cap-and-Trade and Carbon Tax Meet Arrow–Debreu*
 (§3, after Definition 3.5, p. 366)][anderson2025captrade]. -/
