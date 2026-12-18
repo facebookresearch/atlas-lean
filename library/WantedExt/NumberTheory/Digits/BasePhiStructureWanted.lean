@@ -20,6 +20,7 @@ public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoEndBlockOn
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiShortEndBlocks
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStructure
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiLucasBorderCodes
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNegativePartsSurject
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoBlockOneZerosDot
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStructureLucasIntervals
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiPropagationPrinciple
@@ -286,19 +287,6 @@ public theorem_wanted basePhi_end_blocks_one_lucasWythoff :
         (N : ℤ) ∈ beattySet (lucasNumber (2 * m + 2)) (lucasNumber (2 * m + 1))
           (1 - (lucasNumber (2 * m + 1) : ℤ)))
 
-/-- **Every even-length Zeckendorf word ending in $1$ is a negative part.** Let $n \ge 1$ and let
-$T$ be a finite set of integers with $T \subseteq [-2n, -1]$ and $-2n \in T$ that contains no
-two consecutive integers. Then there are a natural number $N$ and a base phi expansion $S$ of $N$
-(the set of positions of its digits $1$) with $\{i \in S : i < 0\} = T$. In words, every
-Zeckendorf word of even length $2n \ge 2$ ending in $1$ is the negative part $\beta^-(N)$ of
-some $N$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Theorem 9 (`integers-2024-A24-thm-9`). -/
-public theorem_wanted basePhi_negative_parts_surject (n : ℕ) (hn : 1 ≤ n) (T : Finset ℤ)
-    (hT : T ⊆ Finset.Icc (-(2 * n : ℤ)) (-1)) (hlast : -(2 * n : ℤ) ∈ T)
-    (hB : IsBergmanExpansion T) :
-    ∃ N S, IsBasePhiExpansion N S ∧ S.filter (· < 0) = T
 
 /-- **Recursive structure of the negative parts of base phi expansions.** Let $n \ge 1$, let $L_k$
 be the Lucas numbers, and for $j \ge 0$ let $\Lambda_{2j}$ be the set of natural numbers in
