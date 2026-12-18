@@ -17,7 +17,8 @@ Here $\oplus$ places the two matrices on the diagonal with zero off-diagonal blo
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) supplies $R[t]$; the leading coefficient of each of the two moduli is $1$.
 - [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md) applied to $(h)$ gives the module on which the multiplication acts. Division by monic $h$ yields a unique representative of degree less than $d$ (`Polynomial.div_modByMonic_unique`; v1, Theorem 2.3 and §2.3, pp. 4–5).
 - [Smith normal form with a divisibility chain](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/smith-normal-form/exists-smith-normal-form-dvd-chain.md) describes the diagonal shape in the principal ideal domain case; here it is the elementary divisor domain hypothesis that supplies this form, with each diagonal entry dividing the next, by invertible row and column operations (v1, §§1–2.1, pp. 1–4).
-- In $\mathrm{GL}_n(R)$ the determinant is a unit of $R$ (`Matrix.isUnit_iff_isUnit_det`), so each side of the equivalence allows an independent invertible basis change (v1, §2.1, pp. 3–4).
+- [Domain: a nontrivial ring in which nonzero elements can be cancelled](../../../../Algebra/rings-and-fields/domain.md) supplies the integral domain hypothesis on $R$.
+- In $\mathrm{GL}_n(R)$ the determinant is a [unit](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md) of $R$ (`Matrix.isUnit_iff_isUnit_det`), so each side of the equivalence allows an independent invertible basis change (v1, §2.1, pp. 3–4).
 
 ## Proof depends on
 
