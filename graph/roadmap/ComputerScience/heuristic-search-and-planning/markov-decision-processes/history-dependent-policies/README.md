@@ -7,3 +7,4 @@ Histories of a finite Markov decision process, the randomized policies that choo
 - [Law to Real apply succ](law-to-real-apply-succ.md)
 - [Law apply eq zero of not legal](law-apply-eq-zero-of-not-legal.md)
 - [Summable abs discounted Reward](summable-abs-discounted-reward.md)
+- [Communicating Markov decision process](communicating-mdp.md)
