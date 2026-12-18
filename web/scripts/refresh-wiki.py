@@ -504,7 +504,8 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument(
         "--outline-depth",
         type=int,
-        help="include only the folders down to this depth, outside --full (default: every folder)",
+        help="include only the folders down to this depth, outside --full (default: every folder); "
+        "without --full every folder is in the scope, so it changes nothing",
     )
     ap.add_argument(
         "--public",
