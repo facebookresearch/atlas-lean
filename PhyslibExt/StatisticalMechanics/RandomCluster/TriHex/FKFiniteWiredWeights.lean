@@ -127,20 +127,10 @@ lemma triHexPlanarFiniteTriangle_localOddsProduct
       ∏ e : (triHexPlanarFiniteTriangleGraph n).edgeSet,
         if omega e then y else 1 := by
   rw [triangleFKGlobalLocalOdds_eq_directionProduct]
-  calc
-    (∏ a : TriHexPlanarFiniteCell n × Fin 3,
-        if triHexLocalDirection
-            (triHexPlanarFiniteTriangleConfigEquiv n omega a.1) a.2 then
-          triHexDirectionOdds y y y a.2 else 1) =
-      ∏ a : TriHexPlanarFiniteCell n × Fin 3,
-        if omega (triHexPlanarFiniteTriangleEdgeEquiv n a) then y else 1 := by
-          apply Fintype.prod_congr
-          rintro ⟨z, i⟩
-          fin_cases i <;> rfl
-    _ = ∏ e : (triHexPlanarFiniteTriangleGraph n).edgeSet,
-        if omega e then y else 1 := by
-      simpa using (triHexPlanarFiniteTriangleEdgeEquiv n).prod_comp
-        (fun e => if omega e then y else 1)
+  refine Fintype.prod_equiv (triHexPlanarFiniteTriangleEdgeEquiv n) _ _ ?_
+  rintro ⟨z, i⟩
+  rw [triHexPlanarFiniteTriangleConfigEquiv_direction]
+  simp [triHexDirectionOdds, Matrix.vec_single_eq_const, Matrix.vecCons_const]
 
 lemma triHexPlanarFiniteTriangle_edgeProduct
     (n : Nat) {p y : Real} (hodds : p = (1 - p) * y)
@@ -188,14 +178,9 @@ lemma triHexPlanarFiniteTriangle_wiredActiveZ_eq
             (triHexPlanarFiniteBoundary n)) := by
   classical
   unfold wiredActiveZ triangleFKGlobalConfigSum
-  rw [← (triHexPlanarFiniteTriangleConfigEquiv n).symm.sum_comp
-    (fun omega => wiredActiveWeight (triHexPlanarFiniteTriangleGraph n)
-      (triHexPlanarFiniteBoundary n) p q omega)]
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro config _
-  rw [triHexPlanarFiniteTriangle_wiredActiveWeight_eq n hodds]
-  rw [(triHexPlanarFiniteTriangleConfigEquiv n).apply_symm_apply config]
+  exact Fintype.sum_equiv (triHexPlanarFiniteTriangleConfigEquiv n) _ _
+    (triHexPlanarFiniteTriangle_wiredActiveWeight_eq n hodds)
 
 /-- The indicator that the root terminal is joined by open edges of the finite triangle graph to a
 boundary terminal. -/
@@ -248,17 +233,10 @@ lemma triHexPlanarFiniteTriangle_wiredActiveNumer_boundary_eq
                 (triHexPlanarFiniteRootCell n) 0) sector) := by
   classical
   unfold wiredActiveNumer triangleFKGlobalConfigSum
-  rw [← (triHexPlanarFiniteTriangleConfigEquiv n).symm.sum_comp
-    (fun omega => triHexPlanarFiniteTriangleBoundaryReachIndicator n omega *
-      wiredActiveWeight (triHexPlanarFiniteTriangleGraph n)
-        (triHexPlanarFiniteBoundary n) p q omega)]
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro config _
-  rw [triHexPlanarFiniteTriangle_wiredActiveWeight_eq n hodds]
-  rw [← triHexPlanarFiniteTriangle_sectorBoundaryObservable_eq_indicator
-    n ((triHexPlanarFiniteTriangleConfigEquiv n).symm config)]
-  rw [(triHexPlanarFiniteTriangleConfigEquiv n).apply_symm_apply config]
+  refine Fintype.sum_equiv (triHexPlanarFiniteTriangleConfigEquiv n) _ _ (fun omega => ?_)
+  rw [triHexPlanarFiniteTriangle_wiredActiveWeight_eq n hodds,
+    ← triHexPlanarFiniteTriangle_sectorBoundaryObservable_eq_indicator n omega]
   ring
 
 lemma triHexPlanarFiniteTriangle_wiredActiveRatio_eq
@@ -306,20 +284,10 @@ lemma triHexPlanarFiniteStar_localOddsProduct
   rw [starFKGlobalLocalOdds_eq_isolated_mul_directionProduct,
     triHexPlanarFiniteStar_isolatedCenterFactor_product]
   congr 1
-  calc
-    (∏ a : TriHexPlanarFiniteCell n × Fin 3,
-        if triHexLocalDirection
-            (triHexPlanarFiniteStarConfigEquiv n omega a.1) a.2 then
-          triHexDirectionOdds y y y a.2 else 1) =
-      ∏ a : TriHexPlanarFiniteCell n × Fin 3,
-        if omega (triHexPlanarFiniteStarEdgeEquiv n a) then y else 1 := by
-          apply Fintype.prod_congr
-          rintro ⟨z, i⟩
-          fin_cases i <;> rfl
-    _ = ∏ e : (triHexPlanarFiniteStarGraph n).edgeSet,
-        if omega e then y else 1 := by
-      simpa using (triHexPlanarFiniteStarEdgeEquiv n).prod_comp
-        (fun e => if omega e then y else 1)
+  refine Fintype.prod_equiv (triHexPlanarFiniteStarEdgeEquiv n) _ _ ?_
+  rintro ⟨z, i⟩
+  rw [triHexPlanarFiniteStarConfigEquiv_direction]
+  simp [triHexDirectionOdds, Matrix.vec_single_eq_const, Matrix.vecCons_const]
 
 lemma triHexPlanarFiniteStar_edgeProduct
     (n : Nat) {p y : Real} (hodds : p = (1 - p) * y)
@@ -367,14 +335,9 @@ lemma triHexPlanarFiniteStar_wiredActiveZ_eq
             (triHexPlanarFiniteBoundary n)) := by
   classical
   unfold wiredActiveZ starFKGlobalConfigSum
-  rw [← (triHexPlanarFiniteStarConfigEquiv n).symm.sum_comp
-    (fun omega => wiredActiveWeight (triHexPlanarFiniteStarGraph n)
-      (triHexPlanarFiniteStarBoundary n) p q omega)]
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro config _
-  rw [triHexPlanarFiniteStar_wiredActiveWeight_eq n hodds]
-  rw [(triHexPlanarFiniteStarConfigEquiv n).apply_symm_apply config]
+  exact Fintype.sum_equiv (triHexPlanarFiniteStarConfigEquiv n) _ _
+    (triHexPlanarFiniteStar_wiredActiveWeight_eq n hodds)
 
 /-- The indicator that the root terminal is joined by open edges of the finite star graph to a
 boundary terminal. -/
@@ -427,17 +390,10 @@ lemma triHexPlanarFiniteStar_wiredActiveNumer_boundary_eq
                 (triHexPlanarFiniteRootCell n) 0) sector) := by
   classical
   unfold wiredActiveNumer starFKGlobalConfigSum
-  rw [← (triHexPlanarFiniteStarConfigEquiv n).symm.sum_comp
-    (fun omega => triHexPlanarFiniteStarBoundaryReachIndicator n omega *
-      wiredActiveWeight (triHexPlanarFiniteStarGraph n)
-        (triHexPlanarFiniteStarBoundary n) p q omega)]
   rw [Finset.mul_sum]
-  apply Finset.sum_congr rfl
-  intro config _
-  rw [triHexPlanarFiniteStar_wiredActiveWeight_eq n hodds]
-  rw [← triHexPlanarFiniteStar_sectorBoundaryObservable_eq_indicator
-    n ((triHexPlanarFiniteStarConfigEquiv n).symm config)]
-  rw [(triHexPlanarFiniteStarConfigEquiv n).apply_symm_apply config]
+  refine Fintype.sum_equiv (triHexPlanarFiniteStarConfigEquiv n) _ _ (fun omega => ?_)
+  rw [triHexPlanarFiniteStar_wiredActiveWeight_eq n hodds,
+    ← triHexPlanarFiniteStar_sectorBoundaryObservable_eq_indicator n omega]
   ring
 
 lemma triHexPlanarFiniteStar_wiredActiveRatio_eq
