@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.MachineLearning.Bandit.TreeSearch
-import all CSLibExtTest.MachineLearning.Bandit.RegretDecompositionTests
+import CSLibExtTest.MachineLearning.Bandit.CanonicalModelTests
 
 /-!
 # Bandit tree search tests
@@ -31,7 +31,6 @@ namespace CSLibExtTest.MachineLearning.Bandit.TreeSearch
 
 open MeasureTheory ProbabilityTheory Finset Cslib.MachineLearning.Bandit
   Cslib.MachineLearning.Bandit.TreeSearch Cslib.MachineLearning.Bandit.TreeSearch.Node
-open CSLibExtTest.MachineLearning.Bandit.RegretDecomposition
 
 /-! ## The binary tree of depth 2 -/
 
@@ -152,10 +151,15 @@ example (ν : StochasticBandit (2 ^ 2)) (n : ℕ) (t : Fin n) : ∃ π : Policy 
 /-- Point-mass rewards `0.2`, `0.5`, `0.9` and `0.4` at the leaves `0`, `1`, `2` and `3`. -/
 noncomputable def ν : StochasticBandit (2 ^ 2) := diracBandit ![0.2, 0.5, 0.9, 0.4]
 
+theorem mean_ν (i : Fin (2 ^ 2)) : ν.mean i = ![0.2, 0.5, 0.9, 0.4] i := by
+  simp [StochasticBandit.mean, ν, diracBandit]
+
+theorem hasFiniteMeans_ν : ν.HasFiniteMeans := fun _ ↦ integrable_dirac (by simp)
+
 theorem maxMean_ν : ν.maxMean = 0.9 := by
   refine le_antisymm (sup'_le _ _ fun i _ ↦ ?_) ?_
-  · fin_cases i <;> norm_num [ν, diracBandit_mean]
-  · simpa [ν, diracBandit_mean] using ν.mean_le_maxMean 2
+  · fin_cases i <;> norm_num [mean_ν]
+  · simpa [mean_ν] using ν.mean_le_maxMean 2
 
 /-- The value of the left child of the root is `max(0.2, 0.5) = 0.5`, so its gap is `0.4`. -/
 example : nodeGap ν left = 0.4 := by
@@ -164,22 +168,22 @@ example : nodeGap ν left = 0.4 := by
     refine le_antisymm (sup'_le _ _ fun j hj ↦ ?_) ?_
     · rw [show leaves left = {0, 1} by decide] at hj
       rcases mem_insert.1 hj with rfl | hj
-      · norm_num [ν, diracBandit_mean]
-      · rw [mem_singleton.1 hj]; norm_num [ν, diracBandit_mean]
-    · calc (0.5 : ℝ) = ν.mean 1 := by simp [ν, diracBandit_mean]
+      · norm_num [mean_ν]
+      · rw [mem_singleton.1 hj]; norm_num [mean_ν]
+    · calc (0.5 : ℝ) = ν.mean 1 := by simp [mean_ν]
         _ ≤ _ := le_sup' ν.mean (show (1 : Fin (2 ^ 2)) ∈ leaves left by decide)
   rw [this]
   norm_num
 
 /-- The right child of the root has the optimal leaf `2` below it: its gap is `0`. -/
 example : nodeGap ν right = 0 :=
-  (nodeGap_eq_zero_iff ν right).2 ⟨2, by decide, by rw [maxMean_ν]; simp [ν, diracBandit_mean]⟩
+  (nodeGap_eq_zero_iff ν right).2 ⟨2, by decide, by rw [maxMean_ν]; simp [mean_ν]⟩
 
 /-- The pseudo-regret of the history above, by round: `0 + 0.5 + 0`. -/
 example : pseudoRegret ν hist = 0.5 := by
   rw [pseudoRegret_eq_sum_nodeGap, Fin.sum_univ_three]
   simp only [nodeGap_leaf, maxMean_ν, hist]
-  norm_num [ν, diracBandit_mean]
+  norm_num [mean_ν]
 
 /-- The same, by leaf: leaf `2` is played twice with gap `0` and leaf `3` once with gap `0.5`. -/
 example : pseudoRegret ν hist = 0.5 := by
@@ -189,12 +193,12 @@ example : pseudoRegret ν hist = 0.5 := by
   simp only [visitCount_leaf, nodeGap_leaf, maxMean_ν,
     show pullCount 0 hist = 0 by decide, show pullCount 1 hist = 0 by decide,
     show pullCount 2 hist = 2 by decide, show pullCount 3 hist = 1 by decide]
-  norm_num [ν, diracBandit_mean]
+  norm_num [mean_ν]
 
 /-- The expected pseudo-regret in the reward-stack model is the regret, for every policy. -/
 example (π : Policy (2 ^ 2)) (n : ℕ) :
     ∫ p, pseudoRegret ν p.2 ∂rewardStackLaw ν π n = regret ν π n :=
-  integral_pseudoRegret_eq_regret ν π (diracBandit_hasFiniteMeans _) n
+  integral_pseudoRegret_eq_regret ν π hasFiniteMeans_ν n
 
 /-! ## A ternary tree -/
 

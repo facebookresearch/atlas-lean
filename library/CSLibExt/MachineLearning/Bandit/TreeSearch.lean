@@ -48,8 +48,9 @@ the case $K = 2$.
 * For measurable bounds, a bandit tree search exists, with deterministic tie-breaking; in the
   reward-stack model with a bandit tree search, every round plays an allowed leaf almost surely.
 * $\bar R_n = \sum_{t=1}^n \Delta_{I_t} = \sum_j n_j(n) \Delta_j$, the sum running over the
-  leaves; and in the reward-stack model its expectation is the regret
-  $n \mu^* - \mathbb{E}\big[\sum_{t=1}^n X_t\big]$ of the policy.
+  leaves; and, when all leaf reward laws have finite first moments, its expectation in the
+  reward-stack model is the regret $n \mu^* - \mathbb{E}\big[\sum_{t=1}^n X_t\big]$ of the
+  policy.
 
 ## Conventions
 
