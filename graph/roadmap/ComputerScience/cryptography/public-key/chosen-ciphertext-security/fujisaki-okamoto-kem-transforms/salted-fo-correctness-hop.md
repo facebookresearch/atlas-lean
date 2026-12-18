@@ -15,7 +15,8 @@ The two handlers agree as long as every cached honest encryption decrypts to its
 ## Depends on
 
 - [The KEM transforms $U^{\perp}$ and $U^{\not\perp}$ and the Fujisaki–Okamoto KEMs](transforms-u-and-fo-kems.md)
-- [Public-key encryption with explicit coins, $\delta$-correctness and $\gamma$-spreadness](pke-with-explicit-coins.md)
+- [Public-key encryption with explicit coins](pke-with-explicit-coins.md)
+- [Correctness by counting failing coins](../delta-correct-iff-coin-count.md)
 
 ## Proof depends on
 
