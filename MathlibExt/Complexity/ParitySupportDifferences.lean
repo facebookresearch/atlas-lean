@@ -35,9 +35,7 @@ private lemma multiply_char {n : ℕ} (A B : Finset (Fin n)) (x : BoolCube n) :
 Let $F$ be the nonzero Fourier support of any sign labeling of the uniform $n$-bit cube.
 For distinct $S,T$ in $F$, two further distinct members $U,V$ of $F$, both outside
 $\{S,T\}$, satisfy $U\mathbin\triangle V=S\mathbin\triangle T$. Here the triangle denotes
-symmetric difference of coordinate sets. Thus a proposed list of nonzero parities that has
-a uniquely represented nonempty pair difference cannot be the exact spectrum of a Boolean
-sign oracle. In particular the support cannot have cardinality two or three.
+symmetric difference of coordinate sets.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 edition, Theorem 1.1, p. 22, gives the Fourier expansion. Exercise 3.32(c), p. 89,
