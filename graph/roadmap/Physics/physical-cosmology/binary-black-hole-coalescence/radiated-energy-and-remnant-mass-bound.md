@@ -26,9 +26,11 @@ The bounds are far from attained in practice: numerical evolutions of quasi-circ
 
 ## Depends on
 
+
 - [Kerr metric in Boyer–Lindquist coordinates](../rotating-black-holes/kerr-metric-boyer-lindquist.md): the final Kerr black hole of hypothesis (H2) and its spin
 - [Horizons and extremality of the Kerr metric](../rotating-black-holes/kerr-horizons-and-extremality.md): the outer horizon $r_+$ and the range $|a| \le M$, which give $\chi_f \in [0, 1]$ and the horizon whose area enters (H2) and (H3)
 - [Christodoulou irreducible mass of a Kerr black hole](../rotating-black-holes/kerr-irreducible-mass.md): the Kerr horizon area $A = 8\pi M r_+ = 8\pi M^2(1 + \sqrt{1 - \chi^2})$ quoted in (H2)
+- [Bondi news in Bondi gauge](bondi-gauge-news.md)
 
 ## Proof depends on
 
@@ -36,7 +38,11 @@ The bounds are far from attained in practice: numerical evolutions of quasi-circ
 
 ## Expansion
 
-This node is to be broken down. Given (H1) to (H3) the proof is short: part 1 integrates (H1); part 2 uses $\sqrt{1 - \chi_f^2} \le 1$; part 3 combines part 2 with $\sqrt{m_1^2 + m_2^2} \ge (m_1 + m_2)/\sqrt2$; part 4 uses $1 + \sqrt{1 - \chi_j^2} \ge 1$ and the same mean inequality. The pages a good expansion adds are the hypotheses themselves: the Bondi–Sachs asymptotic expansion and the definition of the Bondi mass and news, the mass-loss formula, and Hawking's area theorem (with its assumptions of the null energy condition and of a regular future null infinity). The Kerr area formula used in (H2) and part 4 is part of the [irreducible-mass page](../rotating-black-holes/kerr-irreducible-mass.md); that page does not prove the Bondi or area-increase assumptions. The [numerical-relativity coalescence problem](numerical-relativity-coalescence-problem.md) computes $E_{\mathrm{rad}}$ and $M_f$ for given initial data. When the final hole is nonspinning the area bound reduces to the merger bound already stated with the [Bekenstein–Hawking entropy](../black-holes/bekenstein-hawking-entropy-and-the-first-law.md).
+The radial-coefficient and news definitions give the first-order Bondi–Sachs notation and fix the normalization of $N$. The remaining asymptotic steps are to develop the vacuum expansion through the order that determines the mass aspect, define the Bondi mass on a cut, and derive (H1) with flux coefficient $1/(4\pi)$ in this news convention. For (H3), state and prove Hawking’s event-horizon area theorem with the null energy condition, regular future null infinity, and the global predictability hypotheses needed for the area comparison.
+
+Given (H1)–(H3), part 1 integrates (H1) and uses the finite early and late mass limits. Part 2 combines the area comparison with $\sqrt{1-\chi_f^2}\le1$. Part 3 uses the nonspinning area formula and $\sqrt{m_1^2+m_2^2}\ge(m_1+m_2)/\sqrt2$, with equality exactly at equal masses. Part 4 uses $1+\sqrt{1-\chi_j^2}\ge1$ and the same mean inequality. The existing Kerr irreducible-mass page supplies the area formula in (H2) and for the initial Kerr holes in part 4; it does not establish (H1) or (H3).
+
+The [numerical-relativity coalescence problem](numerical-relativity-coalescence-problem.md) concerns computing $E_{\mathrm{rad}}$ and $M_f$ from specified initial data. For a nonspinning remnant, the area bound reduces to the merger bound in the Bekenstein–Hawking entropy and first-law page.
 
 ## Sources
 
