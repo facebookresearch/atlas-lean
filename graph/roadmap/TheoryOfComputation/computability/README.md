@@ -2,6 +2,10 @@
 
 Recursive and recursively enumerable predicates and their closure properties, the halting problem, Rice's and Rice–Shapiro theorems, the recursion and s-m-n theorems, enumerators, index sets such as totality, finiteness and minimal programs, and Busy Beaver functions.
 
+- [Encodings by finite words](encodings-by-finite-words/README.md)
+- [Partial recursive functions](partial-recursive-functions/README.md)
+- [Primitive recursive functions](primitive-recursive-functions/README.md)
+- [The Ackermann function](the-ackermann-function/README.md)
 - [Parametrized s-m-n theorem](exists-computable-code.md)
 - [Blum-Shub-Smale machine execution](blum-shub-smale-machine-execution/README.md)
 - [Busy beaver](busy-beaver/README.md)

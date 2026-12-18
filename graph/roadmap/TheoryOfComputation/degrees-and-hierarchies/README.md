@@ -2,6 +2,7 @@
 
 Turing and many-one reducibility, Turing degrees and the jump, recursive isomorphism (Myhill), productive, creative, simple and immune sets, r.e.-completeness, and the arithmetical hierarchy.
 
+- [Many-one reducibility](many-one-reducibility/README.md)
 - [Productive, creative, simple and immune sets](productive-creative-simple-and-immune-sets/README.md)
 - [Recursive isomorphism and 1-equivalence](recursive-isomorphism-and-1-equivalence/README.md)
 - [Turing reducibility](turing-reducibility/README.md)

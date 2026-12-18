@@ -8,6 +8,10 @@ whose states are the sets of states of a nondeterministic automaton accepts the 
 is used, for example, in the closure of regular languages under homomorphic images and in the
 equivalence test for regular expressions.
 
+- [Formal languages](formal-languages/README.md)
+- [Deterministic finite automata](deterministic-finite-automata/README.md)
+- [Automata with epsilon transitions](automata-with-epsilon-transitions/README.md)
+- [Nondeterministic finite automata](nondeterministic-finite-automata/README.md)
 - [Closure properties and automaton constructions](closure-properties-and-constructions/README.md)
 - [Decision problems for finite automata](decision-problems-for-finite-automata/README.md)
 - [CSLib nondeterministic automata and Mathlib NFAs](cslib-nondeterministic-automata-and-mathlib-nfas/README.md)

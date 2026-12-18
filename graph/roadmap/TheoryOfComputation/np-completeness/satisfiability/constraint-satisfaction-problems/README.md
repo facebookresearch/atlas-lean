@@ -2,6 +2,7 @@
 
 Constraint satisfaction: binary, finite-domain, promise and quantified CSPs, the dichotomy theorem with absorption and Zhuk's algorithm, betweenness and cyclic ordering. Boolean satisfiability of formulas is in the neighbouring subfield.
 
+- [Valued constraint satisfaction problems](valued-constraint-satisfaction-problems/README.md)
 - [Betweenness](betweenness/README.md)
 - [Binary constraint satisfaction](binary-constraint-satisfaction/README.md)
 - [Cyclic ordering](cyclic-ordering/README.md)
