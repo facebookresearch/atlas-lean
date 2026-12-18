@@ -23,7 +23,7 @@ $$
 
 ## Proof depends on
 
-- [Persistence and the sheaf condition for BI forcing](locality-of-bi-forcing.md)
+None.
 
 ## Sources
 

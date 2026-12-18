@@ -19,8 +19,8 @@ where $\models_{\mathcal G}$ denotes forcing in $\mathcal G$.
 ## Proof depends on
 
 - [Persistence and the sheaf condition for BI forcing](locality-of-bi-forcing.md)
-- [Replacing a bunch by its formula in LBI](lbi-bunch-as-formula.md)
-- [Soundness and completeness of BI for BI-algebras](soundness-and-completeness-for-bi-algebras.md)
+- [Replacing a bunch by its formula in LBI](lbi-bunch-as-formula.md): the conversion for a denumerably infinite alphabet.
+- [Soundness and completeness of BI for BI-algebras](soundness-and-completeness-for-bi-algebras.md): for finite alphabets, including the empty alphabet, use its bunch clause for $\Gamma\vdash A$ and its single-formula clause for $\Phi_\Gamma\vdash A$.
 - [Forcing on equivalence classes of BI formulas](grothendieck-bi-term-forcing.md)
 
 ## Sources
