@@ -531,7 +531,8 @@ theorem GridParams.capacity : ∑ i, gridCap U us δ ζ m i ≤ 1 := by
     have hQ0 : 0 ≤ alaeiQ a - alaeiQ b := by
       rw [alaeiQ_sub ha hle]
       exact intervalIntegral.integral_nonneg hle fun x hx =>
-        (alaeiDensity_pos (lt_of_lt_of_le ha hx.1)).le
+        (div_pos (neg_pos.2 (alaeiDeriv_neg (lt_of_lt_of_le ha hx.1)))
+          (by linarith [lt_of_lt_of_le ha hx.1])).le
     -- `b / a ≤ 1 + ζ`
     have hba : b ≤ (1 + ζ) * a := by rw [hab]; nlinarith [H.mesh_le, H.h_pos]
     rw [div_le_iff₀ (by linarith)]

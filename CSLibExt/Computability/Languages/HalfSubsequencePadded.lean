@@ -24,10 +24,10 @@ open scoped Computability
 /-- **A ternary language of padded blocks.** On the alphabet $\{0,1,2\}$, each word consists
 of zero or more copies of $022$ followed by zero or more copies of $1$.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 4,
-Exercise 6(w), printed p. 19 (PDF p. 78),
-<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the half-length
-operation only. The padded language is the example studied here. -/
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 4,
+Exercise 6(w), p. 19 of Lecture 4 (PDF p. 78),
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for background
+on the half-length operation. The padded language itself is defined here. -/
 def paddedBlockLanguage : Language (Fin 3) := ({[0, 2, 2]} : Language (Fin 3))∗ * ({[1]})∗
 
 private abbrev blocks (k : ℕ) : List (Fin 3) := (replicate k [0, 2, 2]).flatten
@@ -57,8 +57,8 @@ private theorem block_stats (i : ℕ) :
 $0^m1^n$ can be selected in order from a word of $(022)^*1^*$ of length $2(m+n)$ exactly when
 $m\le n$. Selection may skip arbitrary positions.
 
-Source: Jeff Erickson, *Models of Computation*, Spring 2018 (December 28, 2018), Lecture 4,
-Exercise 6(w), printed p. 19 (PDF p. 78),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 4,
+Exercise 6(w), p. 19 of Lecture 4 (PDF p. 78),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>, for the definition
 of the operation only. The stated equivalence concerns the padded example. -/
 theorem mem_halfSubseq_paddedBlock_runs (m n : ℕ) :
@@ -100,8 +100,8 @@ private theorem nonregular_of_run_slice {L : Language (Fin 3)}
 $E=(022)^*1^*$ and let $H$ comprise the ordered subsequences $w$ of words $y\in E$ satisfying
 $|y|=2|w|$. The source $E$ is regular; neither $H\cap 0^*1^*$ nor $H$ is regular.
 
-Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 4, Exercise 6(w), pp.
-18–19 (PDF pp. 77–78),
+Source: Jeff Erickson, *Models of Computation*, 28 December 2018, Lecture 4,
+Exercise 6(w), p. 19 of Lecture 4 (PDF p. 78),
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>.
 The exercise asks for regularity under the half-length subsequence operation. The padded ternary
 source and the proof that its image is not regular are given here; they disprove that proposed

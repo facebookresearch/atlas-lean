@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import MathlibExt.NumberTheory.ContinuedFractions.LagrangePeriodic
 public import Mathlib.Algebra.ContinuedFractions.Computation.Basic
 public import Mathlib.Data.EReal.Basic
 public import Mathlib.NumberTheory.Divisors
@@ -485,6 +486,94 @@ private theorem map_rat_mul_punctured (g : ℕ) (hg : g ≠ 0) (ξ : ℝ) :
   rw [← e.map_punctured_nhds_eq]
   conv_rhs => rw [← map_comap_of_surjective hsurj (comap ((↑) : ℚ → ℝ) (map e (𝓝[≠] ξ)))]
   rw [comap_comap, hcast, ← comap_comap, comap_map e.injective]
+
+
+/-- **Badly approximable real numbers.** A real $x$ is badly approximable over the rationals
+if some $c>0$ satisfies $c\le q^2|x-p/q|$ for every reduced rational $p/q$ with $q>0$.
+
+Source: R. Hines, [*Badly approximable numbers over imaginary quadratic fields*](https://math.colorado.edu/~rohi1040/research/nearest_int.pdf),
+introduction, pp. 1–2, classical real case. -/
+public def BadlyApproximable (x : ℝ) : Prop :=
+  ∃ c : ℝ, 0 < c ∧ ∀ r : ℚ, c ≤ (r.den : ℝ)^2 * |(r : ℝ) - x|
+
+section BadlyApproximableDigits
+
+open convergent_quality_and_lagrange_limsup GenContFract
+
+private lemma rev_le_one {x : ℝ} (hx : Irrational x) (n : ℕ) :
+    revFn (fun i ↦ ⌊cq x i⌋) (n+1) ≤ 1 := by
+  cases n with
+  | zero => rw [revFn_one]; norm_num
+  | succ n =>
+    rw [revFn_succ]
+    have h : (1 : ℝ) ≤ (⌊cq x (n+1)⌋ : ℝ) := by
+      exact_mod_cast floor_cq_ge_one hx (by omega : 1 ≤ n+1)
+    have h₁ := rev_nonneg hx (n+1)
+    apply (div_le_iff₀ (by linarith)).mpr; linarith
+
+/-- **Bad approximation is equivalent to bounded partial quotients.** For an irrational real
+$x$, a uniform positive quadratic lower bound for rational approximation holds if and only
+if all regular continued-fraction partial quotients after the integer part are bounded above.
+
+Source: R. Hines, [*Badly approximable numbers over imaginary quadratic fields*](https://math.colorado.edu/~rohi1040/research/nearest_int.pdf),
+introduction, pp. 1–2, classical real equivalence. -/
+public theorem badlyApproximable_iff_bounded_partialQuotients {x : ℝ} (hx : Irrational x) :
+    BadlyApproximable x ↔ ∃ M : ℝ, ∀ j : ℕ, ∀ b : ℝ,
+      (GenContFract.of x).partDens.get? j = some b → b ≤ M := by
+  have hscore (r : ℚ) : 0 < (r.den : ℝ)^2 * |(r:ℝ)-x| :=
+    mul_pos (by positivity) (abs_pos.mpr (sub_ne_zero.mpr (hx.ne_rat r).symm))
+  constructor
+  · rintro ⟨c,hc,H⟩; refine ⟨1/c,?_⟩; intro j b hb
+    have hden := partDen_eq_s_b (s_eq hx j); rw [hb] at hden
+    have he := quality_convergent hx j
+    have hle : quality x (x.convergent j) ≤ 1/c := one_div_le_one_div_of_le hc (H _)
+    rw [he] at hle
+    have hb' := Option.some.inj hden; dsimp at hb'
+    linarith [rev_nonneg hx (j+1), Int.fract_nonneg (cq x (j+1))]
+  · rintro ⟨M,hM⟩
+    have hM₀ : 1 ≤ M := by
+      have ha := hM 0 _ (partDen_eq_s_b (s_eq hx 0)); dsimp at ha
+      have h₁ : (1 : ℝ) ≤ ⌊cq x 1⌋ := by exact_mod_cast floor_cq_ge_one hx (by decide : 1 ≤ 1)
+      exact h₁.trans ha
+    refine ⟨1/(M+2),by positivity,?_⟩; intro r
+    have hle : quality x r ≤ M+2 := by
+      by_cases H : quality x r ≤ 2
+      · linarith
+      obtain ⟨j,rfl⟩ := Real.exists_rat_eq_convergent
+        ((lt_quality_iff hx zero_lt_two _).mp (lt_of_not_ge H))
+      have hb := hM j _ (partDen_eq_s_b (s_eq hx j)); dsimp at hb
+      rw [quality_convergent hx]; linarith [rev_le_one hx j, Int.fract_lt_one (cq x (j+1))]
+    apply (div_le_iff₀ (by positivity : 0 < M+2)).mpr
+    have H := (div_le_iff₀ (hscore r)).mp hle; linarith
+
+/-- **Quadratic irrational numbers are badly approximable.** Every real algebraic number
+of degree two over the rationals admits a positive constant $c$ such that
+$|x-p/q|\ge c/q^2$ for every reduced fraction.
+
+Source: R. Hines, [*Badly approximable numbers over imaginary quadratic fields*](https://math.colorado.edu/~rohi1040/research/nearest_int.pdf),
+introduction, pp. 1–2, classical real quadratic examples. -/
+public theorem IsRealQuadraticIrrational.badlyApproximable {x : ℝ}
+    (h : IsRealQuadraticIrrational x) :
+    BadlyApproximable x := by
+  obtain ⟨hnt,per⟩ := continuedFractionEventuallyPeriodic_of_isRealQuadraticIrrational x h
+  have hx : Irrational x := fun ⟨r,hr⟩ ↦ hnt ((terminates_iff_rat x).mpr ⟨r,hr.symm⟩)
+  apply (badlyApproximable_iff_bounded_partialQuotients hx).mpr
+  obtain ⟨p,N,hp,H⟩ := per
+  let f j := ((GenContFract.of x).partDens.get? j).getD 0
+  obtain ⟨M,hM⟩ := ((Finset.range (N+p)).finite_toSet.image f).bddAbove
+  refine ⟨M,?_⟩
+  have hle (j : ℕ) : f j ≤ M := by
+    induction j using Nat.strong_induction_on with
+    | ind j ih =>
+      by_cases hj : j < N+p
+      · exact hM ⟨j,Finset.mem_range.mpr hj,rfl⟩
+      · have hrep := H (j-p) (by omega)
+        rw [Nat.sub_add_cancel (by omega)] at hrep
+        have h' : f j = f (j-p) := congrArg (fun u ↦ u.getD 0) hrep
+        exact h'.trans_le (ih _ (by omega))
+  intro j b hb; simpa only [f,hb,Option.getD_some] using hle j
+
+end BadlyApproximableDigits
 
 -- Count the cancellation in the reduced fraction before comparing the scores.
 private theorem lagrange_score_mul {ξ : ℝ} (hξ : Irrational ξ) (q : ℚ) {g : ℕ} (hg : 0 < g) :

@@ -436,7 +436,7 @@ variable {M' M : FullLattice 𝒪 K} (d : DeligneDatum (K := K) π B)
 private theorem not_mem_smul_top_of_bijective {P Q : Type} [AddCommGroup P] [Module B P]
     [AddCommGroup Q]
     [Module B Q]
-    [Module.Invertible B P] [Module.Invertible B Q] (f : P →ₗ[B] Q) (x : PrimeSpectrum B)
+    [Module.Invertible B P] (f : P →ₗ[B] Q) (x : PrimeSpectrum B)
     (hf : Function.Bijective (LocalizedModule.map x.asIdeal.primeCompl f)) (t : P)
     (ht : t ∉ x.asIdeal • (⊤ : Submodule B P)) : f t ∉ x.asIdeal • (⊤ : Submodule B Q) := by
   intro hft

@@ -650,18 +650,20 @@ lemma cylinder_eq_boxRestrict_preimage_extend
 
 /-! ## E. Bounds on full cylinders -/
 
-/-- For a measurable cylinder `C` and an edge `e`, there exist a box size `N`, an edge `eb` of
-`Λ_N` and an event `T` of `Λ_N` such that, writing `ω|_{Λ_N}` for the restriction to `Λ_N`,
-`C = {ω | ω|_{Λ_N} ∈ T}`, `{ω | ω^e ∈ C} = {ω | (ω|_{Λ_N})^{eb} ∈ T}` and
-`{ω | ω_e ∈ C} = {ω | (ω|_{Λ_N})_{eb} ∈ T}`, where `ω^e` (resp. `ω_e`) is `ω` with `e` forced
-open (resp. closed). -/
-private lemma exists_box_event_of_measurableCylinder
+/-- A bound `c · μ(ω ↦ force e ω ∈ S) ≤ μ(S)` on box events, for every box and box edge, gives
+the same bound on all measurable cylinders, when restricting to a box commutes with `force`. -/
+private lemma real_preimage_cylinder_bound_of_box
+    (μ : Measure (ConfigSpace (Sym2 (Site d)))) (c : ℝ)
+    (force : Sym2 (Site d) → ConfigSpace (Sym2 (Site d)) → ConfigSpace (Sym2 (Site d)))
+    (forceBox : ∀ N : ℕ, Sym2 (boxVerts d N) → ConfigSpace (Sym2 (boxVerts d N)) →
+      ConfigSpace (Sym2 (boxVerts d N)))
+    (hforce : ∀ (N : ℕ) (eb : Sym2 (boxVerts d N)) (omega : ConfigSpace (Sym2 (Site d))),
+      boxRestrict d N (force (edgeIncl d N eb) omega) = forceBox N eb (boxRestrict d N omega))
+    (hbox : ∀ (N : ℕ) (eb : Sym2 (boxVerts d N)) (S : Set (ConfigSpace (Sym2 (boxVerts d N)))),
+      c * μ.real (boxRestrict d N ⁻¹' (forceBox N eb ⁻¹' S)) ≤ μ.real (boxRestrict d N ⁻¹' S))
     (e : Sym2 (Site d)) (C : Set (ConfigSpace (Sym2 (Site d))))
     (hC : C ∈ measurableCylinders (fun _ : Sym2 (Site d) => Bool)) :
-    ∃ (N : ℕ) (eb : Sym2 (boxVerts d N)) (T : Set (ConfigSpace (Sym2 (boxVerts d N)))),
-      C = boxRestrict d N ⁻¹' T ∧
-      setOpen e ⁻¹' C = boxRestrict d N ⁻¹' (setOpen eb ⁻¹' T) ∧
-      setClosed e ⁻¹' C = boxRestrict d N ⁻¹' (setClosed eb ⁻¹' T) := by
+    c * μ.real (force e ⁻¹' C) ≤ μ.real C := by
   rw [mem_measurableCylinders] at hC
   obtain ⟨s, S, _, rfl⟩ := hC
   obtain ⟨N, t, hst⟩ := cdc_finset_in_box (insert e s)
@@ -679,19 +681,16 @@ private lemma exists_box_event_of_measurableCylinder
   let T := extendEdge d N ⁻¹' cylinder s S
   have hCeq : cylinder s S = boxRestrict d N ⁻¹' T :=
     cylinder_eq_boxRestrict_preimage_extend N s S hsrange
-  refine ⟨N, eb, T, hCeq, ?_, ?_⟩
-  · ext omega
+  have hpre : force e ⁻¹' cylinder s S =
+      boxRestrict d N ⁻¹' (forceBox N eb ⁻¹' T) := by
+    ext omega
     simp only [Set.mem_preimage]
     rw [hCeq]
-    change boxRestrict d N (setOpen e omega) ∈ T ↔
-      setOpen eb (boxRestrict d N omega) ∈ T
-    rw [← hebe, boxRestrict_setOpen]
-  · ext omega
-    simp only [Set.mem_preimage]
-    rw [hCeq]
-    change boxRestrict d N (setClosed e omega) ∈ T ↔
-      setClosed eb (boxRestrict d N omega) ∈ T
-    rw [← hebe, boxRestrict_setClosed]
+    change boxRestrict d N (force e omega) ∈ T ↔
+      forceBox N eb (boxRestrict d N omega) ∈ T
+    rw [← hebe, hforce]
+  rw [hpre, hCeq]
+  exact hbox N eb T
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for opening any edge under the wired infinite-volume
 measure `φ`, on all measurable cylinders: for every edge `e` and every measurable cylinder `C`,
@@ -703,10 +702,9 @@ lemma wiredInfinite_singleOpen_fullCylinder_bound
     cFE p q *
         (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
           (setOpen e ⁻¹' C) ≤
-      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real C := by
-  obtain ⟨N, eb, T, hCeq, hopen, -⟩ := exists_box_event_of_measurableCylinder e C hC
-  rw [hopen, hCeq]
-  exact wiredInfinite_singleOpen_cylinder_bound N hp hp1 hq eb T
+      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real C :=
+  real_preimage_cylinder_bound_of_box _ _ setOpen (fun _ => setOpen) boxRestrict_setOpen
+    (fun N eb S => wiredInfinite_singleOpen_cylinder_bound N hp hp1 hq eb S) e C hC
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for opening any edge under the free infinite-volume
 measure `φ`, on all measurable cylinders: for every edge `e` and every measurable cylinder `C`,
@@ -718,10 +716,9 @@ lemma freeInfinite_singleOpen_fullCylinder_bound
     cFE p q *
         (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
           (setOpen e ⁻¹' C) ≤
-      (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real C := by
-  obtain ⟨N, eb, T, hCeq, hopen, -⟩ := exists_box_event_of_measurableCylinder e C hC
-  rw [hopen, hCeq]
-  exact freeInfinite_singleOpen_cylinder_bound N hp hp1 hq eb T
+      (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real C :=
+  real_preimage_cylinder_bound_of_box _ _ setOpen (fun _ => setOpen) boxRestrict_setOpen
+    (fun N eb S => freeInfinite_singleOpen_cylinder_bound N hp hp1 hq eb S) e C hC
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for closing any edge under the wired infinite-volume
 measure `φ`, on all measurable cylinders: for every edge `e` and every measurable cylinder `C`,
@@ -733,10 +730,9 @@ lemma wiredInfinite_singleClosed_fullCylinder_bound
     cFE p q *
         (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
           (setClosed e ⁻¹' C) ≤
-      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real C := by
-  obtain ⟨N, eb, T, hCeq, -, hclosed⟩ := exists_box_event_of_measurableCylinder e C hC
-  rw [hclosed, hCeq]
-  exact wiredInfinite_singleClosed_cylinder_bound N hp hp1 hq eb T
+      (wiredInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real C :=
+  real_preimage_cylinder_bound_of_box _ _ setClosed (fun _ => setClosed) boxRestrict_setClosed
+    (fun N eb S => wiredInfinite_singleClosed_cylinder_bound N hp hp1 hq eb S) e C hC
 
 /-- For `0 < p < 1` and `q ≥ 1`, finite energy for closing any edge under the free infinite-volume
 measure `φ`, on all measurable cylinders: for every edge `e` and every measurable cylinder `C`,
@@ -748,10 +744,9 @@ lemma freeInfinite_singleClosed_fullCylinder_bound
     cFE p q *
         (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real
           (setClosed e ⁻¹' C) ≤
-      (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real C := by
-  obtain ⟨N, eb, T, hCeq, -, hclosed⟩ := exists_box_event_of_measurableCylinder e C hC
-  rw [hclosed, hCeq]
-  exact freeInfinite_singleClosed_cylinder_bound N hp hp1 hq eb T
+      (freeInfiniteVolume d hp hp1 (zero_lt_one.trans_le hq) : Measure _).real C :=
+  real_preimage_cylinder_bound_of_box _ _ setClosed (fun _ => setClosed) boxRestrict_setClosed
+    (fun N eb S => freeInfinite_singleClosed_cylinder_bound N hp hp1 hq eb S) e C hC
 
 /-! ## F. From cylinders to measurable events -/
 

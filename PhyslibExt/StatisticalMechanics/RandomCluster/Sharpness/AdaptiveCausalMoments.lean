@@ -163,7 +163,7 @@ lemma flipTripleProb_left_marginal_extendDecisionTreeTriple
               rw [iho (insert q F) (Function.update driver q true)
                 (Function.update leftSeed q true) t (Function.update known q true)
                 (R.erase q) hchild]
-              have hchain := condMass_chain_step mu hpos F right q hqF
+              have hchain := condMass_chain_step mu hpos F right q
               rw [condProbBit_eq_closed_or_one_sub mu hpos F right q] at hchain
               simp only [flipBaseProb, hzq, ite_false, bitWeight]
               rw [← add_mul]
@@ -298,7 +298,7 @@ lemma flipCrossTripleProb_right_marginal_extendDecisionTreeTriple
               rw [iho (insert q F) (Function.update driver q true)
                 (Function.update rightSeed q true) t (Function.update known q true)
                 (R.erase q) hchild]
-              have hchain := condMass_chain_step mu hpos F left q hqF
+              have hchain := condMass_chain_step mu hpos F left q
               rw [condProbBit_eq_closed_or_one_sub mu hpos F left q] at hchain
               simp only [flipBaseProb, hzq, ite_false, bitWeight]
               rw [← add_mul]
@@ -407,7 +407,7 @@ lemma flipCrossTripleProb_left_marginal_extendDecisionTreeTriple
               rw [iho (insert q F) (Function.update driver q true)
                 (Function.update leftSeed q true) t (Function.update known q true)
                 (R.erase q) hchild]
-              have hchain := condMass_chain_step mu hpos F right q hqF
+              have hchain := condMass_chain_step mu hpos F right q
               rw [condProbBit_eq_closed_or_one_sub mu hpos F right q] at hchain
               simp only [flipBaseProb, hzq, ite_false, bitWeight]
               rw [← add_mul]

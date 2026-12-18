@@ -387,7 +387,7 @@ private lemma bucket_comparisons_measurable (n : ℕ) (i : ℕ) :
     at hcomp
   simpa only [hlist] using hcomp
 
-private lemma actual_time_filter_eq {n : ℕ} (_hn : 0 < n) (ω : Fin n → ℝ)
+private lemma actual_time_filter_eq {n : ℕ} (ω : Fin n → ℝ)
     (hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1) :
     (bucketSort (Array.ofFn ω) hx).time = 5 * n +
       ∑ i : Fin n, (TimeM.insertionSort
@@ -442,20 +442,13 @@ private lemma actual_time_measurable (n : ℕ) :
           else 0) := by
       funext ω
       by_cases hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1
-      · simp only [dite_eq_left hx, ite_eq_left hx, actual_time_filter_eq hn ω hx]
+      · simp only [dite_eq_left hx, ite_eq_left hx, actual_time_filter_eq ω hx]
       · simp only [dite_eq_right hx, ite_eq_right hx]
     rw [hfun]
     exact Measurable.ite (input_valid_measurable n) hc measurable_const
   · have hn0 : n = 0 := by omega
     subst n
-    have harray (ω : Fin 0 → ℝ) : Array.ofFn ω = #[] :=
-      Array.size_eq_zero_iff.mp (by simp)
-    simp only [harray, bucketSort_empty, TimeM.time_pure, Nat.cast_zero]
-    have hfun : (fun ω : Fin 0 → ℝ =>
-        if hx : ∀ x ∈ (#[] : Array ℝ).toList, x ∈ Ico 0 1 then (0 : ℝ) else 0) =
-        (fun _ : Fin 0 → ℝ => (0 : ℝ)) := by funext ω; split <;> rfl
-    rw [hfun]
-    exact measurable_const
+    exact Subsingleton.measurable
 
 private lemma insertion_comparisons_twice (xs : List ℝ) :
     2 * ((TimeM.insertionSort xs).time : ℝ) ≤ (xs.length : ℝ) ^ 2 - xs.length := by
@@ -471,7 +464,7 @@ private lemma insertion_comparisons_twice (xs : List ℝ) :
     rw [Nat.cast_sub hp, Nat.cast_one] at hreal
     nlinarith
 
-private lemma actual_time_valid_bounds {n : ℕ} (hn : 0 < n) (ω : Fin n → ℝ)
+private lemma actual_time_valid_bounds {n : ℕ} (ω : Fin n → ℝ)
     (hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1) :
     5 * (n : ℝ) ≤ (bucketSort (Array.ofFn ω) hx).time ∧
       2 * ((bucketSort (Array.ofFn ω) hx).time : ℝ) ≤ 10 * n +
@@ -492,7 +485,7 @@ private lemma actual_time_valid_bounds {n : ℕ} (hn : 0 < n) (ω : Fin n → �
     simpa only [List.length_reverse, ← List.countP_eq_length_filter, Array.toList_ofFn] using
       insertion_comparisons_twice
         ((List.ofFn ω).filter (fun x => decide (Nat.floor ((n : ℝ) * x) = i.val))).reverse
-  rw [actual_time_filter_eq hn ω hx]
+  rw [actual_time_filter_eq ω hx]
   push_cast
   constructor
   · exact le_add_of_nonneg_right (Finset.sum_nonneg (fun i _ => Nat.cast_nonneg _))
@@ -515,7 +508,7 @@ private lemma actual_time_zero (ω : Fin 0 → ℝ) :
   split <;> rfl
 
 open Classical in
-private lemma actual_time_le_squares {n : ℕ} (hn : 0 < n) (ω : Fin n → ℝ) :
+private lemma actual_time_le_squares {n : ℕ} (ω : Fin n → ℝ) :
     (if hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1 then
       ((bucketSort (Array.ofFn ω) hx).time : ℝ) else 0) ≤ 5 * n +
       ∑ i : Fin n, ((Array.ofFn ω).toList.countP
@@ -525,7 +518,7 @@ private lemma actual_time_le_squares {n : ℕ} (hn : 0 < n) (ω : Fin n → ℝ)
     Finset.sum_nonneg (fun i _ => sq_nonneg _)
   by_cases hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1
   · simp only [dite_eq_left hx]
-    have hb := (actual_time_valid_bounds hn ω hx).2
+    have hb := (actual_time_valid_bounds ω hx).2
     have hd : ∑ i : Fin n, (((Array.ofFn ω).toList.countP
         (fun x => decide (Nat.floor ((n : ℝ) * x) = i.val)) : ℝ) ^ 2 -
         ((Array.ofFn ω).toList.countP
@@ -552,7 +545,7 @@ private lemma actual_time_integrable (n : ℕ) :
       (integrable_const (5 * (n : ℝ))).add
         (integrable_finsetSum Finset.univ (fun i _ => (occupancy_memLp i).integrable_sq))
     exact hg.mono_nonneg (actual_time_measurable n).aestronglyMeasurable
-      (ae_of_all _ actual_time_nonneg) (ae_of_all _ (actual_time_le_squares hn))
+      (ae_of_all _ actual_time_nonneg) (ae_of_all _ actual_time_le_squares)
   · have hn0 : n = 0 := by omega
     subst n
     simp_rw [actual_time_zero]
@@ -630,7 +623,7 @@ private lemma actual_time_expected_bounds {n : ℕ} (hn : 0 < n) :
       (fun ω => if hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1 then
         ((bucketSort (Array.ofFn ω) hx).time : ℝ) else 0) := by
     filter_upwards [valid_array_ae n] with ω hx
-    simpa only [dite_eq_left hx] using (actual_time_valid_bounds hn ω hx).1
+    simpa only [dite_eq_left hx] using (actual_time_valid_bounds ω hx).1
   have hu : (fun ω : Fin n → ℝ => 2 *
       (if hx : ∀ x ∈ (Array.ofFn ω).toList, x ∈ Ico 0 1 then
         ((bucketSort (Array.ofFn ω) hx).time : ℝ) else 0)) ≤ᵐ[
@@ -640,7 +633,7 @@ private lemma actual_time_expected_bounds {n : ℕ} (hn : 0 < n) :
         ((Array.ofFn ω).toList.countP
           (fun x => decide (Nat.floor ((n : ℝ) * x) = i.val)) : ℝ))) := by
     filter_upwards [valid_array_ae n] with ω hx
-    simpa only [dite_eq_left hx] using (actual_time_valid_bounds hn ω hx).2
+    simpa only [dite_eq_left hx] using (actual_time_valid_bounds ω hx).2
   constructor
   · have h := integral_mono_ae (integrable_const (5 * (n : ℝ))) (actual_time_integrable n) hl
     simpa using h
