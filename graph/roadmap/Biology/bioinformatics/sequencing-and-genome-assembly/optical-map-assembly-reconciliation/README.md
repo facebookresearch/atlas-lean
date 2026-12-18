@@ -8,3 +8,11 @@
 - [Is Optimal Fractional Cover](is-optimal-fractional-cover.md)
 - [Threshold Set](threshold-set.md)
 - [Greedy Prune](greedy-prune.md)
+
+## Conflict hypergraph rounding
+
+- [Conflict Edges](conflict-edges.md)
+- [Card conflict Edge](card-conflict-edge.md)
+- [Rounding Chain](rounding-chain.md)
+- [Alignment Conflict Rounding](alignment-conflict-rounding.md)
+- [Four tight after pruning](four-tight-after-pruning.md)
