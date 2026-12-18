@@ -13,6 +13,7 @@ public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.Topology.UnitInterval
 import Mathlib.MeasureTheory.Integral.Pi
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
+import MathlibExt.Probability.MarkovChain.InhomogeneousForwardBackward
 
 /-!
 # Inheritance distribution and the expected cross value
@@ -64,6 +65,11 @@ parents' genotype matrices.
   initial and switching probabilities, and `inheritanceDist_spec` shows that it meets them.
 * The source takes $r \in [0, 0.5]^{N-1}$; here $r \in [0, 1]^n$, the range on which the
   switching probabilities make sense.
+* The mass of a vector under `inheritanceDist` is the path weight
+  (`MathlibExt.Probability.InhomogeneousPathSums.pathWeight`) of the time-inhomogeneous chain on
+  $\{0, 1\}$ with initial weights $\alpha_0, 1 - \alpha_0$ and step weights $1 - r_k$ for staying
+  and $r_k$ for switching; the marginals of Proposition 1 come from its forward–backward
+  decomposition (`sum_ite_pathWeight_mul`).
 * `expectedCrossValue` integrates against the product of three copies of $\mathcal I(r, \alpha_0)$;
   `crossValues_of_iIndepFun` identifies it with the mean for any triple of
   independent random vectors with that law, as the source defines it.
@@ -76,7 +82,7 @@ parents' genotype matrices.
 
 @[expose] public section
 
-open MeasureTheory ProbabilityTheory unitInterval
+open MeasureTheory ProbabilityTheory unitInterval MathlibExt.Probability.InhomogeneousPathSums
 open scoped ENNReal
 
 namespace Domains.Biology.StatisticalGenetics.ExpectedCrossValue
@@ -138,13 +144,33 @@ theorem crossGamete_apply (L₁ L₂ : GenotypeMatrix N) (J₁ J₂ J₃ : Fin N
 
 /-! ### The inheritance distribution -/
 
+/-! The weight of an inheritance vector is the path weight of a time-inhomogeneous chain on
+`Fin 2`, with initial weights `α₀`, `1 - α₀` and, at step `t`, weight `1 - r_t` for staying and
+`r_t` for switching. The steps after the last locus, which no weight uses, stay with weight `1`. -/
+
+/-- The recombination frequencies, extended by `0` past the last locus. -/
+private noncomputable def extendR (r : Fin n → ℝ) (t : ℕ) : ℝ :=
+  if h : t < n then r ⟨t, h⟩ else 0
+
+/-- The initial weights `α₀` of `0` and `1 - α₀` of `1`. -/
+private noncomputable def initW (α₀ : ℝ) (a : Fin 2) : ℝ := if a = 0 then α₀ else 1 - α₀
+
+/-- The weights of the step from locus `t` to locus `t + 1`. -/
+private noncomputable def stepW (r : Fin n → ℝ) (t : ℕ) (a b : Fin 2) : ℝ :=
+  if b = a then 1 - extendR r t else extendR r t
+
 /-- The weight of an inheritance vector for arbitrary real parameters. -/
 private noncomputable def wt (r : Fin n → ℝ) (α₀ : ℝ) (j : Fin (n + 1) → Fin 2) : ℝ :=
-  (if j 0 = 0 then α₀ else 1 - α₀) * ∏ k : Fin n, if j k.succ = j k.castSucc then 1 - r k else r k
+  pathWeight (initW α₀) (stepW r) n j
+
+private theorem wt_apply (r : Fin n → ℝ) (α₀ : ℝ) (j : Fin (n + 1) → Fin 2) :
+    wt r α₀ j = (if j 0 = 0 then α₀ else 1 - α₀) *
+      ∏ k : Fin n, if j k.succ = j k.castSucc then 1 - r k else r k := by
+  simp only [wt, pathWeight, initW, stepW, extendR, Fin.is_lt, ↓reduceDIte, Fin.eta]
 
 private theorem wt_nonneg {r : Fin n → ℝ} {α₀ : ℝ} (hr₀ : ∀ k, 0 ≤ r k) (hr₁ : ∀ k, r k ≤ 1)
     (hα₀ : 0 ≤ α₀) (hα₁ : α₀ ≤ 1) (j : Fin (n + 1) → Fin 2) : 0 ≤ wt r α₀ j := by
-  unfold wt
+  rw [wt_apply]
   refine mul_nonneg ?_ (Finset.prod_nonneg fun k _ => ?_)
   · split_ifs <;> linarith
   · split_ifs <;> linarith [hr₀ k, hr₁ k]
@@ -160,23 +186,31 @@ switching weight of the last step. -/
 private theorem wt_snoc (r : Fin (n + 1) → ℝ) (α₀ : ℝ) (j : Fin (n + 1) → Fin 2) (b : Fin 2) :
     wt r α₀ (Fin.snoc j b : Fin (n + 2) → Fin 2) = wt (fun k => r k.castSucc) α₀ j *
       (if b = j (Fin.last n) then 1 - r (Fin.last n) else r (Fin.last n)) := by
-  unfold wt
-  rw [Fin.prod_univ_castSucc, ← Fin.castSucc_zero, Fin.snoc_castSucc, mul_assoc]
+  rw [wt_apply, wt_apply, Fin.prod_univ_castSucc, ← Fin.castSucc_zero, Fin.snoc_castSucc, mul_assoc]
   simp only [Fin.snoc_castSucc, Fin.succ_castSucc, Fin.succ_last, Fin.snoc_last]
 
 private theorem sum_switch (ρ : ℝ) (a : Fin 2) :
     ∑ b : Fin 2, (if b = a then 1 - ρ else ρ) = 1 := by
   fin_cases a <;> simp [Fin.sum_univ_two]
 
+private theorem sum_stepW (r : Fin n → ℝ) (t : ℕ) (a : Fin 2) : ∑ b, stepW r t a b = 1 :=
+  sum_switch _ a
+
+/-- The forward vector of the chain sums to `1` at every step. -/
+private theorem sum_forwardVec (r : Fin n → ℝ) (α₀ : ℝ) :
+    ∀ t : ℕ, ∑ s, forwardVec (initW α₀) (stepW r) t s = 1
+  | 0 => by simp [forwardVec, initW, Fin.sum_univ_two]
+  | t + 1 => by
+    simp only [forwardVec]
+    rw [Finset.sum_comm]
+    simp_rw [← Finset.mul_sum, sum_stepW, mul_one]
+    exact sum_forwardVec r α₀ t
+
 /-- The weights sum to `1`, whatever the real parameters. -/
-private theorem sum_wt : ∀ {n : ℕ} (r : Fin n → ℝ) (α₀ : ℝ), ∑ j, wt r α₀ j = 1
-  | 0, r, α₀ => by
-    rw [← (Equiv.funUnique (Fin 1) (Fin 2)).symm.sum_comp]
-    simp [wt, Fin.sum_univ_two]
-  | n + 1, r, α₀ => by
-    rw [sum_snoc]
-    simp_rw [wt_snoc, ← Finset.mul_sum, sum_switch, mul_one]
-    exact sum_wt _ _
+private theorem sum_wt (r : Fin n → ℝ) (α₀ : ℝ) : ∑ j, wt r α₀ j = 1 := by
+  have h := sum_pathWeight_mul (initW α₀) (stepW r) n fun _ => (1 : ℝ)
+  simp only [mul_one] at h
+  exact h.trans (sum_forwardVec r α₀ n)
 
 /-- **Inheritance distribution.** For $n + 1$ loci $0, \dots, n$, recombination frequencies
 $r = (r_0, \dots, r_{n-1}) \in [0, 1]^n$ and $\alpha_0 \in [0, 1]$, the inheritance distribution
@@ -200,7 +234,7 @@ loci numbered from $1$. -/
 noncomputable def inheritanceDist (r : Fin n → I) (α₀ : I) : PMF (Fin (n + 1) → Fin 2) :=
   PMF.ofFintype (fun j => ENNReal.ofReal ((if j 0 = 0 then (α₀ : ℝ) else 1 - α₀) *
       ∏ k : Fin n, if j k.succ = j k.castSucc then 1 - (r k : ℝ) else r k)) (by
-    change ∑ j, ENNReal.ofReal (wt (fun k => (r k : ℝ)) α₀ j) = 1
+    simp_rw [← wt_apply (fun k => (r k : ℝ)) (α₀ : ℝ)]
     rw [← ENNReal.ofReal_sum_of_nonneg fun j _ =>
         wt_nonneg (fun k => nonneg (r k)) (fun k => le_one (r k)) (nonneg α₀) (le_one α₀) j,
       sum_wt, ENNReal.ofReal_one])
@@ -210,8 +244,9 @@ theorem inheritanceDist_apply (r : Fin n → I) (α₀ : I) (j : Fin (n + 1) →
       ∏ k : Fin n, if j k.succ = j k.castSucc then 1 - (r k : ℝ) else r k) := rfl
 
 private theorem toReal_inheritanceDist (r : Fin n → I) (α₀ : I) (j : Fin (n + 1) → Fin 2) :
-    (inheritanceDist r α₀ j).toReal = wt (fun k => (r k : ℝ)) α₀ j :=
-  ENNReal.toReal_ofReal
+    (inheritanceDist r α₀ j).toReal = wt (fun k => (r k : ℝ)) α₀ j := by
+  rw [inheritanceDist_apply, ← wt_apply]
+  exact ENNReal.toReal_ofReal
     (wt_nonneg (fun k => nonneg (r k)) (fun k => le_one (r k)) (nonneg α₀) (le_one α₀) j)
 
 private theorem integral_inheritanceDist (r : Fin n → I) (α₀ : I)
@@ -235,29 +270,7 @@ private theorem measureReal_inheritanceDist (r : Fin n → I) (α₀ : I)
 
 /-! ### Marginals of the weights -/
 
-/-- Summing out the last locus leaves the weights of the shorter chain. -/
-private theorem sum_wt_mul_init (r : Fin (n + 1) → ℝ) (α₀ : ℝ)
-    (F : (Fin (n + 1) → Fin 2) → ℝ) :
-    ∑ j : Fin (n + 2) → Fin 2, wt r α₀ j * F (Fin.init j) =
-      ∑ j, wt (fun k => r k.castSucc) α₀ j * F j := by
-  rw [sum_snoc]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  simp only [wt_snoc, Fin.init_snoc]
-  rw [← Finset.sum_mul, ← Finset.mul_sum, sum_switch, mul_one]
-
 /-- The last step of the chain, given the shorter chain. -/
-private theorem sum_wt_mul_last (r : Fin (n + 1) → ℝ) (α₀ : ℝ) (G : Fin 2 → Fin 2 → ℝ) :
-    ∑ j : Fin (n + 2) → Fin 2, wt r α₀ j * G (j (Fin.last n).castSucc) (j (Fin.last (n + 1))) =
-      ∑ j, wt (fun k => r k.castSucc) α₀ j * ∑ b : Fin 2,
-        (if b = j (Fin.last n) then 1 - r (Fin.last n) else r (Fin.last n)) *
-          G (j (Fin.last n)) b := by
-  rw [sum_snoc]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  simp only [wt_snoc, Fin.snoc_castSucc, Fin.snoc_last, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun b _ => ?_
-  ring
-
-/-- The last step of the chain, given the whole shorter chain. -/
 private theorem sum_wt_mul_snoc (r : Fin (n + 1) → ℝ) (α₀ : ℝ)
     (H : (Fin (n + 1) → Fin 2) → Fin 2 → ℝ) :
     ∑ j : Fin (n + 2) → Fin 2, wt r α₀ j * H (Fin.init j) (j (Fin.last (n + 1))) =
@@ -268,6 +281,14 @@ private theorem sum_wt_mul_snoc (r : Fin (n + 1) → ℝ) (α₀ : ℝ)
   simp only [wt_snoc, Fin.init_snoc, Fin.snoc_last, Finset.mul_sum]
   refine Finset.sum_congr rfl fun b _ => ?_
   ring
+
+/-- Summing out the last locus leaves the weights of the shorter chain. -/
+private theorem sum_wt_mul_init (r : Fin (n + 1) → ℝ) (α₀ : ℝ)
+    (F : (Fin (n + 1) → Fin 2) → ℝ) :
+    ∑ j : Fin (n + 2) → Fin 2, wt r α₀ j * F (Fin.init j) =
+      ∑ j, wt (fun k => r k.castSucc) α₀ j * F j := by
+  refine (sum_wt_mul_snoc r α₀ fun j _ => F j).trans (Finset.sum_congr rfl fun j _ => ?_)
+  rw [← Finset.sum_mul, sum_switch, one_mul]
 
 /-! ### The recursion `φ` -/
 
@@ -302,38 +323,44 @@ theorem phi_castSucc (r : Fin (n + 1) → ℝ) (i : Fin (n + 1)) :
 
 /-! ### Marginal transmission probabilities -/
 
+/-- With terminal weight `1`, the backward vector of the chain is `1`. -/
+private theorem backwardVec_one (r : Fin n → ℝ) :
+    ∀ (m t : ℕ) (s : Fin 2), backwardVec (stepW r) (fun _ => (1 : ℝ)) m t s = 1
+  | 0, _, _ => rfl
+  | m + 1, t, s => by
+    simp only [backwardVec, backwardVec_one r m (t + 1), mul_one, sum_stepW]
+
+/-- The forward vector of the chain at `0` follows the recursion `φ`. -/
+private theorem forwardVec_zero (r : Fin n → ℝ) (α₀ : ℝ) :
+    ∀ (t : ℕ) (ht : t < n + 1),
+      forwardVec (initW α₀) (stepW r) t 0 = α₀ + (1 - 2 * α₀) * phi r ⟨t, ht⟩
+  | 0, _ => by simp [forwardVec, initW, phi_zero]
+  | t + 1, ht => by
+    have htn : t < n := by omega
+    have hsum := sum_forwardVec r α₀ t
+    rw [Fin.sum_univ_two] at hsum
+    have hφ := phi_succ r ⟨t, htn⟩
+    rw [show (⟨t, htn⟩ : Fin n).succ = ⟨t + 1, ht⟩ from rfl,
+      show (⟨t, htn⟩ : Fin n).castSucc = ⟨t, by omega⟩ from rfl] at hφ
+    simp only [forwardVec, Fin.sum_univ_two, stepW, extendR, htn, ↓reduceDIte]
+    rw [forwardVec_zero r α₀ t (by omega), hφ]
+    have h1 : forwardVec (initW α₀) (stepW r) t 1 =
+        1 - (α₀ + (1 - 2 * α₀) * phi r ⟨t, by omega⟩) := by
+      rw [← forwardVec_zero r α₀ t (by omega)]
+      linarith
+    rw [h1]
+    simp
+    ring
+
 /-- The weight of the event `J_i = 0`. -/
-private theorem sum_wt_eq_zero : ∀ {n : ℕ} (r : Fin n → ℝ) (α₀ : ℝ) (i : Fin (n + 1)),
-    ∑ j, wt r α₀ j * (if j i = 0 then 1 else 0) = α₀ + (1 - 2 * α₀) * phi r i
-  | 0, r, α₀, i => by
-    obtain rfl : i = 0 := Fin.fin_one_eq_zero i
-    rw [← (Equiv.funUnique (Fin 1) (Fin 2)).symm.sum_comp]
-    simp [wt]
-  | n + 1, r, α₀, i => by
-    induction i using Fin.lastCases with
-    | last =>
-      have h := sum_wt_mul_last r α₀ fun _ b => if b = 0 then 1 else 0
-      rw [h]
-      have hstep : ∀ a : Fin 2, ∑ b : Fin 2, (if b = a then 1 - r (Fin.last n) else
-          r (Fin.last n)) * (if b = 0 then 1 else 0) =
-          r (Fin.last n) + (1 - 2 * r (Fin.last n)) * (if a = 0 then 1 else 0) := by
-        intro a
-        fin_cases a
-        · simp
-          ring
-        · simp
-      simp_rw [hstep, mul_add, Finset.sum_add_distrib, ← Finset.sum_mul, sum_wt, one_mul]
-      have hsum : ∑ x : Fin (n + 1) → Fin 2, wt (fun k => r k.castSucc) α₀ x *
-          ((1 - 2 * r (Fin.last n)) * (if x (Fin.last n) = 0 then 1 else 0)) =
-          (1 - 2 * r (Fin.last n)) * ∑ x, wt (fun k => r k.castSucc) α₀ x *
-            (if x (Fin.last n) = 0 then 1 else 0) := by
-        rw [Finset.mul_sum]
-        exact Finset.sum_congr rfl fun x _ => by ring
-      rw [hsum, sum_wt_eq_zero, ← Fin.succ_last, phi_succ, phi_castSucc]
-      ring
-    | cast i =>
-      rw [phi_castSucc, ← sum_wt_eq_zero]
-      exact sum_wt_mul_init r α₀ fun j => if j i = 0 then 1 else 0
+private theorem sum_wt_eq_zero (r : Fin n → ℝ) (α₀ : ℝ) (i : Fin (n + 1)) :
+    ∑ j, wt r α₀ j * (if j i = 0 then 1 else 0) = α₀ + (1 - 2 * α₀) * phi r i := by
+  have h := sum_ite_pathWeight_mul (initW α₀) (stepW r) (fun _ => (1 : ℝ))
+    (Nat.lt_succ_iff.mp i.isLt) 0
+  rw [backwardVec_one, mul_one, forwardVec_zero r α₀ i i.isLt, Fin.eta] at h
+  rw [← h]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  simp [wt]
 
 /-- The weighted mean of a function of one coordinate. -/
 private theorem sum_wt_mul_apply (r : Fin n → ℝ) (α₀ : ℝ) (i : Fin (n + 1)) (f : Fin 2 → ℝ) :
@@ -354,9 +381,9 @@ private theorem sum_wt_eq_switch : ∀ {n : ℕ} (r : Fin n → ℝ) (α₀ : �
   | n + 1, r, α₀, k => by
     induction k using Fin.lastCases with
     | last =>
-      have h := sum_wt_mul_last r α₀ fun a b => if b = a then 1 else 0
-      simp only [Fin.succ_last] at h ⊢
-      rw [h]
+      have h := sum_wt_mul_snoc r α₀ fun j b => if b = j (Fin.last n) then 1 else 0
+      rw [show ∑ j : Fin (n + 2) → Fin 2, wt r α₀ j *
+          (if j (Fin.last n).succ = j (Fin.last n).castSucc then 1 else 0) = _ from h]
       have hstep : ∀ a : Fin 2, ∑ b : Fin 2, (if b = a then 1 - r (Fin.last n) else
           r (Fin.last n)) * (if b = a then 1 else 0) = 1 - r (Fin.last n) := by
         intro a; fin_cases a <;> simp
@@ -620,9 +647,9 @@ of desirable alleles in the gamete $g^3 = \mathrm{gam}([\mathrm{gam}(L^1, J^1),
 \mathrm{gam}(L^2, J^2)], J^3)$ for independent $J^1, J^2, J^3$ with law $\mathcal I(r, \alpha_0)$,
 is
 
-$$\mathrm{ECV}(L^1, L^2, r, \alpha_0) = \sum_{i=0}^{n} \Big[L^1_{i,0}
-+ q_i\big(L^1_{i,1} - 2L^1_{i,0} + L^2_{i,0}\big)
-+ q_i^2\big(L^2_{i,1} + L^1_{i,0} - L^1_{i,1} - L^2_{i,0}\big)\Big].$$
+$$\mathrm{ECV}(L^1, L^2, r, \alpha_0) = \sum_{i=0}^{n} \Big[L^1_{i,0} +
+q_i\big(L^1_{i,1} - 2L^1_{i,0} + L^2_{i,0}\big) +
+q_i^2\big(L^2_{i,1} + L^1_{i,0} - L^1_{i,1} - L^2_{i,0}\big)\Big].$$
 
 Source: [Ahadi, Balasundaram, Borrero and Chen, *Development and optimization of expected cross
 value for mate selection problems* (Remark 1)][ahadi2024development], which is stated there for
@@ -644,8 +671,8 @@ recombination frequencies $r \in [0, 1]^n$, the expected cross value at $\alpha_
 expected number of desirable alleles in the gamete $g^3 = \mathrm{gam}([\mathrm{gam}(L^1, J^1),
 \mathrm{gam}(L^2, J^2)], J^3)$ for independent $J^1, J^2, J^3$ with law $\mathcal I(r, 1/2)$, is
 
-$$\mathrm{ECV}(L^1, L^2, r, 1/2) = \frac14 \sum_{i=0}^{n} \big(L^1_{i,0} + L^1_{i,1} + L^2_{i,0}
-+ L^2_{i,1}\big).$$
+$$\mathrm{ECV}(L^1, L^2, r, 1/2) = \frac14 \sum_{i=0}^{n} \big(L^1_{i,0} + L^1_{i,1} +
+L^2_{i,0} + L^2_{i,1}\big).$$
 
 Source: [Ahadi, Balasundaram, Borrero and Chen, *Development and optimization of expected cross
 value for mate selection problems* (Theorem 1, (15))][ahadi2024development], which is stated
