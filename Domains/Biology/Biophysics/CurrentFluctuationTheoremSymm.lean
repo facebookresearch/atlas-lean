@@ -24,12 +24,14 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Topology.UniformSpace.Matrix
+import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Semigroup
 
 /-!
 # The fluctuation theorem for currents along Schnakenberg cycles
 
 This module proves Andrieux and Gaspard's (2007) fluctuation theorem for chord currents in a finite
-reversible Markov jump process with spanning tree $T$ and oriented chords $l \in \iota$:
+Markov jump process in which a jump is allowed iff its reverse is, with spanning tree $T$ and
+oriented chords $l \in \iota$:
 
 1. For every real tilt vector $\lambda \in \mathbb{R}^\iota$, the scaled cumulant generating
    function
@@ -242,19 +244,6 @@ private lemma tendsto_div_of_subadditive_continuous {f : ℝ → ℝ} {c : ℝ}
   rw [Real.dist_eq, abs_lt]
   exact ⟨by linarith, by linarith⟩
 
-private lemma entry_nonneg_pow {B : Matrix Ω Ω ℝ} (hB : ∀ i j, 0 ≤ B i j) :
-    ∀ k : ℕ, ∀ i j, 0 ≤ (B ^ k) i j := by
-  intro k
-  induction k with
-  | zero =>
-    intro i j
-    simp only [pow_zero, Matrix.one_apply]
-    split_ifs <;> norm_num
-  | succ k ih =>
-    intro i j
-    rw [pow_succ, Matrix.mul_apply]
-    exact Finset.sum_nonneg fun u _ => mul_nonneg (ih i u) (hB u j)
-
 private lemma entry_pos_pow_of_walk {G : SimpleGraph Ω} {B : Matrix Ω Ω ℝ}
     (hB : ∀ i j, 0 ≤ B i j) (hBadj : ∀ u v, G.Adj u v → 0 < B v u)
     {u v : Ω} (p : G.Walk u v) : 0 < (B ^ p.length) v u := by
@@ -266,7 +255,8 @@ private lemma entry_pos_pow_of_walk {G : SimpleGraph Ω} {B : Matrix Ω Ω ℝ}
     rw [SimpleGraph.Walk.length_cons, pow_succ, Matrix.mul_apply]
     refine lt_of_lt_of_le (mul_pos ih (hBadj a b hadj)) ?_
     exact Finset.single_le_sum (f := fun w => (B ^ p'.length) c w * B w a)
-      (fun w _ => mul_nonneg (entry_nonneg_pow hB p'.length c w) (hB w a)) (Finset.mem_univ b)
+      (fun w _ => mul_nonneg (Matrix.pow_apply_nonneg hB p'.length c w) (hB w a))
+      (Finset.mem_univ b)
 
 open scoped Matrix.Norms.Operator in
 private lemma exp_entry_eq_tsum (X : Matrix Ω Ω ℝ) (i j : Ω) :
@@ -290,13 +280,6 @@ private lemma continuous_exp_smul_entry (A : Matrix Ω Ω ℝ) (i j : Ω) :
   exact ev.continuous.comp
     (NormedSpace.exp_continuous.comp (continuous_id.smul continuous_const))
 
-private lemma exp_nonneg_of_nonneg {B : Matrix Ω Ω ℝ} (hB : ∀ i j, 0 ≤ B i j)
-    {t : ℝ} (ht : 0 ≤ t) (i j : Ω) : 0 ≤ NormedSpace.exp (t • B) i j := by
-  rw [exp_entry_eq_tsum]
-  refine tsum_nonneg fun k => ?_
-  rw [smul_pow, Matrix.smul_apply, smul_eq_mul]
-  exact mul_nonneg (by positivity) (mul_nonneg (pow_nonneg ht k) (entry_nonneg_pow hB k i j))
-
 open scoped Matrix.Norms.Operator in
 private lemma exp_entry_ge_term {B : Matrix Ω Ω ℝ} (hB : ∀ i j, 0 ≤ B i j)
     {t : ℝ} (ht : 0 ≤ t) (k : ℕ) (i j : Ω) :
@@ -311,34 +294,9 @@ private lemma exp_entry_ge_term {B : Matrix Ω Ω ℝ} (hB : ∀ i j, 0 ≤ B i 
     simpa [hev_apply, smul_eq_mul] using h1
   have hle := hsum.le_tsum k fun m _ => by
     rw [smul_pow, Matrix.smul_apply, smul_eq_mul]
-    exact mul_nonneg (by positivity) (mul_nonneg (pow_nonneg ht m) (entry_nonneg_pow hB m i j))
+    exact mul_nonneg (by positivity)
+      (mul_nonneg (pow_nonneg ht m) (Matrix.pow_apply_nonneg hB m i j))
   simpa [smul_pow, Matrix.smul_apply, smul_eq_mul] using hle
-
-private lemma exp_smul_one_eq (a : ℝ) :
-    NormedSpace.exp (a • (1 : Matrix Ω Ω ℝ)) = Real.exp a • (1 : Matrix Ω Ω ℝ) := by
-  ext i j
-  rw [exp_entry_eq_tsum]
-  simp only [smul_pow, one_pow, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul]
-  by_cases hij : i = j
-  · subst hij
-    simp only [↓reduceIte, mul_one]
-    rw [Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum_div]
-    congr 1
-    ext k
-    ring
-  · simp [hij]
-
-private lemma exp_shift_eq (A : Matrix Ω Ω ℝ) (c t : ℝ) :
-    NormedSpace.exp (t • A) =
-      Real.exp (-c * t) • NormedSpace.exp (t • (A + c • (1 : Matrix Ω Ω ℝ))) := by
-  have hsplit : t • A = (-c * t) • (1 : Matrix Ω Ω ℝ) + t • (A + c • (1 : Matrix Ω Ω ℝ)) := by
-    rw [smul_add, smul_smul]
-    ext i j
-    simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-    ring
-  have hcomm : Commute ((-c * t) • (1 : Matrix Ω Ω ℝ)) (t • (A + c • (1 : Matrix Ω Ω ℝ))) := by
-    simp [Commute, SemiconjBy]
-  rw [hsplit, Matrix.exp_add_of_commute _ _ hcomm, exp_smul_one_eq, smul_mul_assoc, one_mul]
 
 private lemma exp_tilted_properties (M : SchnakenbergNetwork Ω ι) (hM : M.Valid) (lam : ι → ℝ) :
     (∀ t : ℝ, 0 ≤ t → ∀ i j, 0 ≤ NormedSpace.exp (t • M.tilted lam) i j) ∧
@@ -346,6 +304,10 @@ private lemma exp_tilted_properties (M : SchnakenbergNetwork Ω ι) (hM : M.Vali
     ∃ c : ℝ, 0 < c ∧
       ∀ t : ℝ, 0 ≤ t → ∀ i, Real.exp (-c * t) ≤ NormedSpace.exp (t • M.tilted lam) i i := by
   let A := M.tilted lam
+  have hA_off : ∀ i j, i ≠ j → 0 ≤ A i j := by
+    intro i j hij
+    simp only [A, SchnakenbergNetwork.tilted, hij, ↓reduceIte]
+    exact mul_nonneg (hM.nonneg j i) (Real.exp_nonneg _)
   let c : ℝ := (∑ i : Ω, ∑ j : Ω, |A i j|) + 1
   have hcpos : 0 < c := by positivity
   let B : Matrix Ω Ω ℝ := A + c • 1
@@ -364,8 +326,8 @@ private lemma exp_tilted_properties (M : SchnakenbergNetwork Ω ι) (hM : M.Vali
             (fun a _ => Finset.sum_nonneg fun b _ => abs_nonneg _) (Finset.mem_univ i)
         linarith
       linarith [neg_abs_le (A i i)]
-    · simp only [hij, ↓reduceIte, mul_zero, add_zero, A, SchnakenbergNetwork.tilted]
-      exact mul_nonneg (hM.nonneg j i) (Real.exp_nonneg _)
+    · simp only [hij, ↓reduceIte, mul_zero, add_zero]
+      exact hA_off i j hij
   have hB_adj : ∀ u v, M.T.Adj u v → 0 < B v u := by
     intro u v hadj
     have hne : v ≠ u := hadj.ne.symm
@@ -375,10 +337,11 @@ private lemma exp_tilted_properties (M : SchnakenbergNetwork Ω ι) (hM : M.Vali
     exact mul_pos (hM.tree_pos u v hadj) (Real.exp_pos _)
   refine ⟨?_, ?_, c, hcpos, ?_⟩
   · intro t ht i j
-    rw [exp_shift_eq A c t, Matrix.smul_apply, smul_eq_mul]
-    exact mul_nonneg (Real.exp_nonneg _) (exp_nonneg_of_nonneg hB_nonneg ht i j)
+    exact ProbabilityTheory.ctmcTransition_nonneg_of_offDiag_nonneg hA_off ht i j
   · intro t ht i j
-    rw [exp_shift_eq A c t, Matrix.smul_apply, smul_eq_mul]
+    have hunif := ProbabilityTheory.ctmcTransition_eq_exp_smul_uniformized A c t
+    change 0 < ProbabilityTheory.ctmcTransition A t i j
+    rw [hunif, Matrix.smul_apply, smul_eq_mul]
     obtain ⟨p⟩ := hM.isTree.1 j i
     have hpow : 0 < (B ^ p.length) i j := entry_pos_pow_of_walk hB_nonneg hB_adj p
     have hge := exp_entry_ge_term hB_nonneg ht.le p.length i j
@@ -386,11 +349,12 @@ private lemma exp_tilted_properties (M : SchnakenbergNetwork Ω ι) (hM : M.Vali
       positivity
     exact mul_pos (Real.exp_pos _) (lt_of_lt_of_le hterm hge)
   · intro t ht i
-    rw [exp_shift_eq A c t, Matrix.smul_apply, smul_eq_mul]
-    have hge := exp_entry_ge_term hB_nonneg ht 0 i i
-    simp only [Nat.factorial_zero, Nat.cast_one, inv_one, pow_zero, Matrix.one_apply_eq,
-      mul_one] at hge
-    nlinarith [Real.exp_pos (-c * t)]
+    have hunif := ProbabilityTheory.ctmcTransition_eq_exp_smul_uniformized A c t
+    change Real.exp (-c * t) ≤ ProbabilityTheory.ctmcTransition A t i i
+    rw [hunif, Matrix.smul_apply, smul_eq_mul, neg_mul]
+    have hge : 1 ≤ ProbabilityTheory.ctmcTransition (A + c • 1) t i i := by
+      simpa [ProbabilityTheory.ctmcTransition, B] using exp_entry_ge_term hB_nonneg ht 0 i i
+    nlinarith [Real.exp_pos (-(c * t))]
 
 private lemma exp_conj_diag (D : Ω → ℝ) (hD : ∀ ω, D ω ≠ 0) (X : Matrix Ω Ω ℝ) :
     NormedSpace.exp (Matrix.diagonal (fun ω => (D ω)⁻¹) * X * Matrix.diagonal D) =
