@@ -11,6 +11,17 @@ module
 public import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
 
+/-!
+# Two ordered cutoffs identify a shared minimum-or-maximum reporting mode
+
+Motivation (not formalized here): group four independent draws from one ordered law into two
+pairs, and let an independent common coin choose the smaller member of each pair with
+probability $(1+z)/2$, otherwise the larger. If $x$ is the cumulative mass at a cutoff, the
+probability that the first report is at most the cutoff, and the probability that both reports
+are, form the pair $R(x, z)$ of `shared_extreme_mode_pair_inverse`. The theorem then says that
+readings at two cutoffs identify both masses and the coin bias, while one cutoff does not.
+-/
+
 namespace InformationTheory
 
 private noncomputable def pairExtreme (p u : ℝ) : ℝ × ℝ :=
@@ -43,17 +54,17 @@ private theorem folded_stretch {p q P Q t k : ℝ} (p0 : 0 < p) (q1 : q < 1)
     (sub_pos.mpr order).ne'
 
 /-- **Two ordered cutoffs identify a shared minimum-or-maximum reporting mode.**
-Group four independent draws from one ordered law into two pairs. An independent common coin
-chooses the smaller member of each pair with probability $(1+u)/2$, otherwise the larger.
-At each cutoff observe the probability that the first report is below it and the probability
-that both reports are below it. Two models whose cumulative masses strictly increase between
-the cutoffs, with all masses strictly interior and $-1<u<1$ in each model, agree on these four
-readings exactly when both cumulative masses and the mode bias agree. One cutoff can fail even
-with two different interior masses and two nonzero mode biases.
+For real $x$ and $z$ put $w = (1+z)/2$ and
+
+$$R(x, z) = \bigl(w(1-(1-x)^2) + (1-w)x^2,\ w(1-(1-x)^2)^2 + (1-w)x^4\bigr).$$
+
+If $0 < p < q < 1$, $0 < P < Q < 1$, $|u| < 1$ and $|v| < 1$, then $R(p, u) = R(P, v)$
+and $R(q, u) = R(Q, v)$ hold if and only if $p = P$, $q = Q$ and $u = v$. At a single
+cutoff two different fits can agree: $R(2/5, 5/12) = R(3/5, -5/12)$.
 
 Source: Polyanskiy and Wu, *Information Theory: From Coding to Learning*, author edition of
 16 August 2024, Exercise I.19, p. 178, for order statistics of independent observations.
-Proved here: identification from paired reports under a common, unobserved choice of extreme.
+Proved here: the identification of $p$, $q$ and $u$ from the values of $R$ at two cutoffs.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem shared_extreme_mode_pair_inverse {p q P Q u v : ℝ}
     (p0 : 0 < p) (pq : p < q) (q1 : q < 1) (P0 : 0 < P) (PQ : P < Q) (Q1 : Q < 1)
