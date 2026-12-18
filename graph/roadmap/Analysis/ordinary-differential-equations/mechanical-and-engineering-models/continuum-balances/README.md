@@ -8,6 +8,7 @@
 
 ## B.2. Divergence-form diffusion with variable diffusivity
 
+- [Diffusivity and reaction from two traveling fronts](diffusivity-and-reaction-from-two-traveling-fronts.md)
 - [Product rule for the diffusion term](deriv-mul-deriv.md)
 - [Stationary current through periodic two-height barriers](stationary-current-through-periodic-two-height-barriers.md)
 - [The term `D' ∂ₓu` cannot be dropped](deriv-id-mul-deriv-sq.md)
