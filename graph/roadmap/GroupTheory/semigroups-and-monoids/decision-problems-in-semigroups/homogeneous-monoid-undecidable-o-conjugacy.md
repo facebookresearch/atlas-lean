@@ -16,10 +16,19 @@ Homogeneous monoids have no zero, so for them $o$-conjugacy coincides with $c$-c
 ## Proof depends on
 
 - [The halting problem for single-tape machines is undecidable](../../../TheoryOfComputation/computability/halting-problem-for-single-tape-turing-machines/exists-not-tm2-decidable-tm0-halts-on.md)
+- [The Cain–Malheiro rewriting system is locally confluent](cain-malheiro-rewriting-system-locally-confluent.md)
+- [The Cain–Malheiro rewriting system is noetherian](cain-malheiro-rewriting-system-noetherian.md)
+- [Acceptance is equivalent to o-conjugacy in the homogeneous monoid construction](homogeneous-monoid-acceptance-iff-o-conjugacy.md)
+- [Computation and rewriting in the homogeneous monoid construction](homogeneous-monoid-computation-and-rewriting.md)
+- [One-step computation and rewriting in the homogeneous monoid construction](homogeneous-monoid-one-step-computation-and-rewriting.md)
+- [The two-letter encoding embeds the homogeneous monoid into a multihomogeneous monoid](homogeneous-monoid-two-letter-multihomogeneous-embedding.md)
+- [The Cain–Malheiro rewriting system](cain-malheiro-rewriting-system.md)
 
 ## Expansion
 
-The proof takes a deterministic Turing machine with undecidable halting problem and builds a finite complete rewriting system with homogeneous rules that simulates its computation, so that the machine halts on an input $w$ exactly when the element representing the initial configuration on $w$ is $o$-conjugate to the element representing a fixed halting configuration. For the multihomogeneous case, the homogeneous monoid $M = \langle a_1, \dots, a_n \mid R \rangle$ is re-encoded over the two letters $x, y$ by $a_i \mapsto x^2 y^i x y^{n-i+1}$; the image presentation is multihomogeneous and the encoding embeds $M$ in the new monoid, which carries over the undecidability. By contrast, the source shows that $o$-conjugacy is decidable in the sylvester monoid and, with known results, in several other homogeneous monoids.
+- Prove that for a finitely presented homogeneous monoid $M$ and the [two-letter encoding](homogeneous-monoid-two-letter-multihomogeneous-embedding.md) $\phi:M\to N$, all elements $p,q\in M$ satisfy $p\sim_o q$ in $M$ if and only if $\phi(p)\sim_o\phi(q)$ in $N$ (Cain and Malheiro, Section 4.3, proof of Theorem 4.8).
+- Prove that every deterministic Turing machine can be replaced by a deterministic Turing machine that halts on the same inputs, whose transitions either write without moving or move without writing, which has no transition from its unique halting state, and which preserves its stored initial tape contents, erases all other tape symbols, and moves the head to the left of the nonblank tape contents before halting (used without proof in Cain and Malheiro, Section 4.2, proof of Theorem 4.1).
+- Prove that the presentation $\langle A\mid R\rangle$ of the [Cain–Malheiro rewriting system](cain-malheiro-rewriting-system.md) is a finite homogeneous presentation (stated without proof in Cain and Malheiro, Section 4.2, proof of Theorem 4.1).
 
 ## Sources
 
