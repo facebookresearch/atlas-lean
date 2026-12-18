@@ -386,6 +386,7 @@ variable (C) in
 private theorem maximalIdeal_ne_bot : maximalIdeal C ≠ ⊥ :=
   IsDiscreteValuationRing.not_a_field C
 
+omit [IsDiscreteValuationRing C] in
 private theorem isTorsionFree (hinj : Function.Injective (algebraMap C D₁)) : Module.IsTorsionFree C D₁ := by
   rw [Module.isTorsionFree_iff_smul_eq_zero]
   intro r c hrc
@@ -398,6 +399,7 @@ private noncomputable def toOver (B : ValuationSubring κ) (h : ∀ x : D₁, al
     D₁ →+* B :=
   (algebraMap D₁ κ).codRestrict B h
 
+omit [IsDedekindDomain D₁] [IsFractionRing D₁ κ] in
 @[simp] private theorem coe_toOver (B : ValuationSubring κ) (h : ∀ x : D₁, algebraMap D₁ κ x ∈ B)
     (s : D₁) : ((toOver B h s : B) : κ) = algebraMap D₁ κ s := rfl
 

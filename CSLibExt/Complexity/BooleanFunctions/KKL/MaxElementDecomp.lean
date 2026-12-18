@@ -200,9 +200,7 @@ theorem mxd_dampFiber_pos [Nonempty ι] {p ρ : ℝ} (hρ : 0 < ρ)
   · exact ⟨S, hS, by have : 0 < (ρ ^ S.card) ^ 2 := by positivity
                      exact mul_pos this hSpos⟩
 
-theorem mxd_logSum_var [Nonempty ι] {p ρ : ℝ} (hρ : 0 < ρ) (φ : ConfigSpace ι → Bool)
-    (_hpos : 0 < ∑ e ∈ univ.filter (fun e : ι => 0 < mxd_fiberWeight p φ e),
-      mxd_fiberWeight p φ e) :
+theorem mxd_logSum_var [Nonempty ι] {p ρ : ℝ} (hρ : 0 < ρ) (φ : ConfigSpace ι → Bool) :
     (∑ e ∈ univ.filter (fun e : ι => 0 < mxd_fiberWeight p φ e), mxd_fiberWeight p φ e)
         * Real.log
             ((∑ e ∈ univ.filter (fun e : ι => 0 < mxd_fiberWeight p φ e), mxd_fiberWeight p φ e)
@@ -278,7 +276,7 @@ theorem mxd_logSum_gain [Nonempty ι] {p ρ q : ℝ} (hp0 : 0 < p) (hp1 : p < 1)
     have hσ2 : 0 < (ptn_sigma p) ^ 2 := pow_pos (ptn_sigma_pos hp0 hp1) 2
     have hδpow : 0 < δ ^ (2 / q - 1) := Real.rpow_pos_of_pos hδ0 _
     positivity
-  have hgain := mxd_logSum_var hρ φ (by rw [← hVtd]; exact hVtpos)
+  have hgain := mxd_logSum_var (p := p) hρ φ
   have hmono : Real.log (V / K) ≤ Real.log (Vt / D) := by
     rw [hVtV]
     apply Real.log_le_log (by positivity)

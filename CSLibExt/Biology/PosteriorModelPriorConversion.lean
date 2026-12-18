@@ -75,6 +75,19 @@ private theorem posterior_odds
   have hjne : π j * L j ≠ 0 := ne_of_gt (mul_pos (hπ j) (hL j))
   field_simp
 
+/-- On a finite type, suppose all prior masses `π k` and likelihoods `L k` are
+positive, the normalizing sum `∑ k, π k * L k` is positive, and
+`P k = π k * L k / ∑ l, π l * L l` for every `k`. For any `i` and `j`, posterior odds
+divided by prior odds equal `L i / L j`. -/
+private theorem bayes_factor_single
+    {ι : Type*} [Fintype ι] {π L P : ι → ℝ}
+    (hπ : ∀ i, 0 < π i) (hL : ∀ i, 0 < L i)
+    (hP : ∀ i, P i = π i * L i / ∑ k, π k * L k)
+    (hS : 0 < ∑ k, π k * L k) (i j : ι) :
+    (P i / P j) / (π i / π j) = L i / L j := by
+  rw [posterior_odds hπ hL hP hS i j, mul_div_mul_comm (π i) (L i) (π j) (L j),
+    mul_div_cancel_left₀ (L i / L j) (div_pos (hπ i) (hπ j)).ne']
+
 /-- Posterior odds under the new prior: from the new prior odds and the likelihood
 ratios, hence from the change in prior odds and the old posterior odds. Needs both
 priors, the likelihoods and both normalizing sums to be positive. -/
@@ -86,21 +99,14 @@ private theorem odds_convert
     (hS : 0 < ∑ k, π k * L k) (hS' : 0 < ∑ k, π' k * L k) (i j : ι) :
     P' i / P' j = (π' i / π' j) * (L i / L j) ∧
       P' i / P' j = (π' i / π' j) * (π j / π i) * (P i / P j) := by
-  have h1 : P' i / P' j = (π' i * L i) / (π' j * L j) :=
-    posterior_odds hπ' hL hP' hS' i j
-  have h2 : P i / P j = (π i * L i) / (π j * L j) :=
-    posterior_odds hπ hL hP hS i j
+  have h1 : P' i / P' j = (π' i / π' j) * (L i / L j) := by
+    rw [← bayes_factor_single hπ' hL hP' hS' i j,
+      mul_div_cancel₀ (P' i / P' j) (div_pos (hπ' i) (hπ' j)).ne']
   have hπine : π i ≠ 0 := ne_of_gt (hπ i)
   have hπjne : π j ≠ 0 := ne_of_gt (hπ j)
-  have hπjne' : π' j ≠ 0 := ne_of_gt (hπ' j)
-  have hLj : L j ≠ 0 := ne_of_gt (hL j)
-  have hPP : π' j * L j ≠ 0 := mul_ne_zero hπjne' hLj
-  have hQQ : π j * L j ≠ 0 := mul_ne_zero hπjne hLj
-  refine ⟨?_, ?_⟩
-  · rw [h1]
-    field_simp
-  · rw [h1, h2]
-    field_simp
+  refine ⟨h1, ?_⟩
+  rw [h1, ← bayes_factor_single hπ hL hP hS i j]
+  field_simp
 
 /-- The new posterior reweights the old one by `π' / π` and normalizes. Each
 reweighted mass equals the new unnormalized mass divided by the old normalizing sum,
@@ -147,23 +153,20 @@ private theorem bayes_factor
     (hP' : ∀ i, P' i = π' i * L i / ∑ k, π' k * L k)
     (hS : 0 < ∑ k, π k * L k) (hS' : 0 < ∑ k, π' k * L k) (i j : ι) :
     (P i / P j) / (π i / π j) = L i / L j ∧
-      (P' i / P' j) / (π' i / π' j) = L i / L j := by
-  have h1 : P i / P j = (π i * L i) / (π j * L j) :=
-    posterior_odds hπ hL hP hS i j
-  have h2 : P' i / P' j = (π' i * L i) / (π' j * L j) :=
-    posterior_odds hπ' hL hP' hS' i j
-  have hπine : π i ≠ 0 := ne_of_gt (hπ i)
-  have hπjne : π j ≠ 0 := ne_of_gt (hπ j)
-  have hπine' : π' i ≠ 0 := ne_of_gt (hπ' i)
-  have hπjne' : π' j ≠ 0 := ne_of_gt (hπ' j)
-  have hLj : L j ≠ 0 := ne_of_gt (hL j)
-  have hQQ : π j * L j ≠ 0 := mul_ne_zero hπjne hLj
-  have hPP : π' j * L j ≠ 0 := mul_ne_zero hπjne' hLj
-  refine ⟨?_, ?_⟩
-  · rw [h1]
-    field_simp
-  · rw [h2]
-    field_simp
+      (P' i / P' j) / (π' i / π' j) = L i / L j :=
+  ⟨bayes_factor_single hπ hL hP hS i j, bayes_factor_single hπ' hL hP' hS' i j⟩
+
+/-- For a finite measure `μ` on a finite nonempty measurable space giving every
+point positive mass, and positive reals `L i`: the real masses `(μ {i}).toReal` are
+positive, and so is the normalizing sum `∑ k, (μ {k}).toReal * L k`. -/
+private theorem prior_toReal_pos
+    {ι : Type*} [Fintype ι] [Nonempty ι] [MeasurableSpace ι]
+    (μ : Measure ι) [IsFiniteMeasure μ] {L : ι → ℝ}
+    (hμ : ∀ i, 0 < μ {i}) (hL : ∀ i, 0 < L i) :
+    (∀ i, 0 < (μ {i}).toReal) ∧ 0 < ∑ k, (μ {k}).toReal * L k := by
+  have hπr : ∀ i, 0 < (μ {i}).toReal := fun i ↦
+    ENNReal.toReal_pos (ne_of_gt (hμ i)) (MeasureTheory.measure_ne_top μ _)
+  exact ⟨hπr, Finset.sum_pos (fun i _ ↦ mul_pos (hπr i) (hL i)) Finset.univ_nonempty⟩
 
 /-- **Converting posterior model probabilities between priors.** Let `ι` be a finite nonempty
 type of models and `𝓧` a type of observations, both measurable spaces with measurable
@@ -211,24 +214,12 @@ public theorem posterior_model_prior_conversion
     (∀ i j, (P i / P j) / (π i / π j) = L i / L j ∧
       (P' i / P' j) / (π' i / π' j) = L i / L j)
     := by
-  have hπr : ∀ i, 0 < (μ {i}).toReal := fun i ↦
-    ENNReal.toReal_pos (ne_of_gt (hμ i)) (MeasureTheory.measure_ne_top μ _)
-  have hπr' : ∀ i, 0 < (μ' {i}).toReal := fun i ↦
-    ENNReal.toReal_pos (ne_of_gt (hμ' i)) (MeasureTheory.measure_ne_top μ' _)
   have hLr : ∀ i, 0 < (κ i {x}).toReal := fun i ↦
     ENNReal.toReal_pos (ne_of_gt (hL i).1) (ne_of_lt (hL i).2)
-  have hP : ∀ i, (Cslib.MachineLearning.Bayesian.bayesPosterior κ μ x {i}).toReal
-      = (μ {i}).toReal * (κ i {x}).toReal
-        / ∑ k, (μ {k}).toReal * (κ k {x}).toReal :=
-    fun i ↦ bayesPosterior_toReal_singleton κ μ x hL i
-  have hP' : ∀ i, (Cslib.MachineLearning.Bayesian.bayesPosterior κ μ' x {i}).toReal
-      = (μ' {i}).toReal * (κ i {x}).toReal
-        / ∑ k, (μ' {k}).toReal * (κ k {x}).toReal :=
-    fun i ↦ bayesPosterior_toReal_singleton κ μ' x hL i
-  have hS : 0 < ∑ k, (μ {k}).toReal * (κ k {x}).toReal :=
-    Finset.sum_pos (fun i _ ↦ mul_pos (hπr i) (hLr i)) Finset.univ_nonempty
-  have hS' : 0 < ∑ k, (μ' {k}).toReal * (κ k {x}).toReal :=
-    Finset.sum_pos (fun i _ ↦ mul_pos (hπr' i) (hLr i)) Finset.univ_nonempty
+  obtain ⟨hπr, hS⟩ := prior_toReal_pos μ hμ hLr
+  obtain ⟨hπr', hS'⟩ := prior_toReal_pos μ' hμ' hLr
+  have hP := bayesPosterior_toReal_singleton κ μ x hL
+  have hP' := bayesPosterior_toReal_singleton κ μ' x hL
   exact ⟨hP, hP', fun i j ↦ odds_convert hπr hπr' hLr hP hP' hS hS' i j,
     fun i ↦ reweight hπr hP hP' hS hS' i,
     sum_posterior_eq_one hP hS,

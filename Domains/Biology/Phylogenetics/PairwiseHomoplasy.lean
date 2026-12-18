@@ -226,6 +226,16 @@ private theorem card_insert_le_ite {s : Finset S} {a b : S} (hb : b ∈ s) :
   · have := Finset.card_insert_le a s
     omega
 
+/-- For finsets `A` and `B` over a type with decidable equality, the cardinality of
+`insert p (A ∪ B)` plus one is at most the sum of the two separate cardinalities of `insert p A`
+and `insert p B`, since both of those contain `p`. -/
+private theorem card_insert_union_add_one_le {α : Type*} [DecidableEq α] (p : α)
+    (A B : Finset α) : (insert p (A ∪ B)).card + 1 ≤ (insert p A).card + (insert p B).card := by
+  have hu := Finset.card_union_add_card_inter (insert p A) (insert p B)
+  have hi : 1 ≤ (insert p A ∩ insert p B).card := Finset.card_pos.2 ⟨p, by simp⟩
+  rw [Finset.insert_union_distrib]
+  omega
+
 /-- At most one more state than changes: a tree with `c` changing edges carries at most `c + 1`
 states. -/
 private theorem card_vstates_le : ∀ (t : PlaneTree (Fin N)) (a : S)
@@ -236,14 +246,8 @@ private theorem card_vstates_le : ∀ (t : PlaneTree (Fin N)) (a : S)
     have hr := card_vstates_le r z.2.1 z.2.2
     have h1 := card_insert_le_ite (a := a) (self_mem_vstates l z.1.1 z.1.2)
     have h2 := card_insert_le_ite (a := a) (self_mem_vstates r z.2.1 z.2.2)
-    have hu := Finset.card_union_add_card_inter (insert a (vstates l z.1.1 z.1.2))
-      (insert a (vstates r z.2.1 z.2.2))
-    have hi : 1 ≤ (insert a (vstates l z.1.1 z.1.2) ∩ insert a (vstates r z.2.1 z.2.2)).card :=
-      Finset.card_pos.2 ⟨a, by simp⟩
-    change (insert a (vstates l z.1.1 z.1.2 ∪ vstates r z.2.1 z.2.2)).card ≤
-      ((if a = z.1.1 then 0 else 1) + chg l z.1.1 z.1.2) +
-        ((if a = z.2.1 then 0 else 1) + chg r z.2.1 z.2.2) + 1
-    rw [Finset.insert_union_distrib]
+    have h3 := card_insert_union_add_one_le a (vstates l z.1.1 z.1.2) (vstates r z.2.1 z.2.2)
+    simp only [vstates, chg]
     omega
 
 /-- A labeling that agrees with `σ` gives every leaf its observed state. -/
@@ -299,18 +303,9 @@ private theorem card_vpairs_le : ∀ (t : PlaneTree (Fin N)) (a : S)
     have hr := card_vpairs_le r x.2.1 x.2.2 y.2.1 y.2.2
     have h1 := card_insert_pair_le (a := a) (b := b) (self_mem_vpairs l x.1.1 x.1.2 y.1.1 y.1.2)
     have h2 := card_insert_pair_le (a := a) (b := b) (self_mem_vpairs r x.2.1 x.2.2 y.2.1 y.2.2)
-    have hu := Finset.card_union_add_card_inter (insert (a, b) (vpairs l x.1.1 x.1.2 y.1.1 y.1.2))
-      (insert (a, b) (vpairs r x.2.1 x.2.2 y.2.1 y.2.2))
-    have hi : 1 ≤ (insert (a, b) (vpairs l x.1.1 x.1.2 y.1.1 y.1.2) ∩
-        insert (a, b) (vpairs r x.2.1 x.2.2 y.2.1 y.2.2)).card :=
-      Finset.card_pos.2 ⟨(a, b), by simp⟩
-    change (insert (a, b)
-        (vpairs l x.1.1 x.1.2 y.1.1 y.1.2 ∪ vpairs r x.2.1 x.2.2 y.2.1 y.2.2)).card ≤
-      (((if a = x.1.1 then 0 else 1) + chg l x.1.1 x.1.2) +
-        ((if a = x.2.1 then 0 else 1) + chg r x.2.1 x.2.2)) +
-      (((if b = y.1.1 then 0 else 1) + chg l y.1.1 y.1.2) +
-        ((if b = y.2.1 then 0 else 1) + chg r y.2.1 y.2.2)) + 1
-    rw [Finset.insert_union_distrib]
+    have h3 := card_insert_union_add_one_le (a, b) (vpairs l x.1.1 x.1.2 y.1.1 y.1.2)
+      (vpairs r x.2.1 x.2.2 y.2.1 y.2.2)
+    simp only [vpairs, chg]
     omega
 
 /-- Two labelings that agree with `σ` and `ψ` give every leaf its pair of observed states. -/

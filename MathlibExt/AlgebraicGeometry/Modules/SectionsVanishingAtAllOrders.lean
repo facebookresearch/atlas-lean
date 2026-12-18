@@ -71,6 +71,7 @@ theorem germ_smul (E : X.Modules) (x : X) (U : X.Opens) (hx : x ∈ U) (a : Γ(X
   PresheafOfModules.germ_smul (R := X.presheaf) E.val x U hx a m
 
 /-- Two sections of a sheaf of modules with the same germs at every point are equal. -/
+@[deprecated "Use `TopCat.Presheaf.section_ext`." (since := "2026-12-15")]
 theorem section_ext (E : X.Modules) {U : X.Opens} (s t : Γ(E, U))
     (h : ∀ x (hx : x ∈ U), E.presheaf.germ U x hx s = E.presheaf.germ U x hx t) : s = t :=
   TopCat.Presheaf.section_ext (⟨E.presheaf, E.isSheaf⟩ : TopCat.Sheaf Ab.{u} X) U s t h
@@ -103,7 +104,8 @@ theorem eq_zero_of_germ_eq_zero [IsIntegral X] {E : X.Modules} {r : ℕ} (hE : I
   obtain ⟨W₀, hxW₀, iU, _iV, hW₀⟩ :=
     E.presheaf.germ_eq x hx hx s 0 (by rw [h, map_zero])
   rw [map_zero] at hW₀
-  refine section_ext E s 0 fun y hy => ?_
+  refine TopCat.Presheaf.section_ext (⟨E.presheaf, E.isSheaf⟩ : TopCat.Sheaf Ab.{u} X)
+    U s 0 fun y hy => ?_
   rw [map_zero]
   obtain ⟨V, hyV, e, he⟩ := hE.exists_basis y
   obtain ⟨b, hb⟩ := he (U ⊓ V) inf_le_right

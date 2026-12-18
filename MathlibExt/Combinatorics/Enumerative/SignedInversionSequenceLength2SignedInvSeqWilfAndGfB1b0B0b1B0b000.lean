@@ -70,14 +70,19 @@ private theorem form₁_iff {n : ℕ} (e : Fin n → ℕ × Bool) :
 
 private abbrev Word₁ (n : ℕ) := {e : Fin n → ℕ × Bool // Form₁ e}
 
-private instance (n : ℕ) : Finite (Word₁ n) := by
-  apply Finite.of_injective (fun (w : Word₁ n) (i : Fin n) =>
-    ((⟨(w.val i).1, Nat.lt_succ_of_le (w.property.bound i)⟩ : Fin (i.val + 1)),
+/-- The words `e : Fin n → ℕ × Bool` satisfying a predicate `P` form a finite type whenever
+every such word obeys the bound `(e i).1 ≤ i` for all positions `i`. -/
+private theorem finite_of_bound {n : ℕ} (P : (Fin n → ℕ × Bool) → Prop)
+    (hP : ∀ e, P e → ∀ i, (e i).1 ≤ i) : Finite {e // P e} := by
+  apply Finite.of_injective (fun (w : {e // P e}) (i : Fin n) =>
+    ((⟨(w.val i).1, Nat.lt_succ_of_le (hP w.val w.property i)⟩ : Fin (i.val + 1)),
       (w.val i).2))
   intro u v h
   apply Subtype.ext
   funext i
   exact Prod.ext (congrArg (fun w => (w i).1.val) h) (congrArg (fun w => (w i).2) h)
+
+private instance (n : ℕ) : Finite (Word₁ n) := finite_of_bound _ fun _ h => h.bound
 
 private def HasBar₁ {n : ℕ} (w : Word₁ n) : Prop := ∃ i, (w.val i).2 = true
 
@@ -308,6 +313,22 @@ private structure Form₂ {n : ℕ} (e : Fin n → ℕ × Bool) : Prop where
   plain : ∀ i, (e i).2 = false → (e i).1 = 0
   bars : ∀ i j, (e i).2 = true → (e j).2 = true → (e i).1 = (e j).1
 
+/-- Let `e : Fin n → ℕ × Bool` satisfy `(e i).1 ≤ i` for all `i`, and suppose every plain
+letter `e j` is at most `(e i).1` for each earlier position `i < j`. Then every plain letter
+of `e` is `0`. -/
+private theorem plain_zero_of_le_first {n : ℕ} (e : Fin n → ℕ × Bool)
+    (hb : ∀ i, (e i).1 ≤ i)
+    (h : ∀ i j : Fin n, i < j → (e j).2 = false → (e j).1 ≤ (e i).1) :
+    ∀ j, (e j).2 = false → (e j).1 = 0 := by
+  intro j hj
+  cases n with
+  | zero => exact j.elim0
+  | succ n =>
+    have hz : (e 0).1 = 0 := Nat.le_zero.mp (hb 0)
+    by_cases he : j = 0
+    · simpa [he] using hz
+    · exact Nat.le_zero.mp ((h 0 j (Fin.pos_iff_ne_zero.mpr he) hj).trans hz.le)
+
 private theorem form₂_iff {n : ℕ} (e : Fin n → ℕ × Bool) :
     Form₂ e ↔ (∀ i, (e i).1 ≤ i) ∧ ∀ p ∈ B₂, ¬ SignedInvSeqContains e p := by
   have pair (i j : Fin n) :
@@ -325,15 +346,7 @@ private theorem form₂_iff {n : ℕ} (e : Fin n → ℕ × Bool) :
   · rintro ⟨hb, ha⟩
     have hp (i j : Fin n) (hij : i < j) :=
       (pair i j).mp fun hm => ha _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
-    refine ⟨hb, ?_, ?_⟩
-    · intro j hj
-      cases n with
-      | zero => exact j.elim0
-      | succ n =>
-        have hz : (e 0).1 = 0 := Nat.le_zero.mp (hb 0)
-        by_cases he : j = 0
-        · simpa [he] using hz
-        · exact Nat.le_zero.mp (((hp 0 j (Fin.pos_iff_ne_zero.mpr he)).1 hj).trans hz.le)
+    refine ⟨hb, plain_zero_of_le_first e hb fun i j hij => (hp i j hij).1, ?_⟩
     · intro i j hi hj
       rcases lt_trichotomy i j with hij | hij | hij
       · exact (hp i j hij).2 hi hj
@@ -342,14 +355,7 @@ private theorem form₂_iff {n : ℕ} (e : Fin n → ℕ × Bool) :
 
 private abbrev Word₂ (n : ℕ) := {e : Fin n → ℕ × Bool // Form₂ e}
 
-private instance (n : ℕ) : Finite (Word₂ n) := by
-  apply Finite.of_injective (fun (w : Word₂ n) (i : Fin n) =>
-    ((⟨(w.val i).1, Nat.lt_succ_of_le (w.property.bound i)⟩ : Fin (i.val + 1)),
-      (w.val i).2))
-  intro u v h
-  apply Subtype.ext
-  funext i
-  exact Prod.ext (congrArg (fun w => (w i).1.val) h) (congrArg (fun w => (w i).2) h)
+private instance (n : ℕ) : Finite (Word₂ n) := finite_of_bound _ fun _ h => h.bound
 
 private def HasBar₂ {n : ℕ} (w : Word₂ n) : Prop := ∃ i, (w.val i).2 = true
 
@@ -877,14 +883,7 @@ private theorem form₃_iff {n : ℕ} (e : Fin n → ℕ × Bool) :
   · rintro ⟨hb, ha⟩
     have hp (i j : Fin n) (hij : i < j) :=
       (pair i j).mp fun hm => ha _ hm ⟨i, j, hij, rfl, rfl, rfl⟩
-    have hz (j : Fin n) (hj : (e j).2 = false) : (e j).1 = 0 := by
-      cases n with
-      | zero => exact j.elim0
-      | succ n =>
-        have h0 : (e 0).1 = 0 := Nat.le_zero.mp (hb 0)
-        by_cases he : j = 0
-        · simpa [he] using h0
-        · exact Nat.le_zero.mp (((hp 0 j (Fin.pos_iff_ne_zero.mpr he)).1 hj).trans h0.le)
+    have hz := plain_zero_of_le_first e hb fun i j hij => (hp i j hij).1
     refine ⟨hb, hz, ?_, ?_⟩
     · intro i j hij hi hj
       rcases hij.eq_or_lt with he | hlt
@@ -895,14 +894,7 @@ private theorem form₃_iff {n : ℕ} (e : Fin n → ℕ × Bool) :
 
 private abbrev Word₃ (n : ℕ) := {e : Fin n → ℕ × Bool // Form₃ e}
 
-private instance (n : ℕ) : Finite (Word₃ n) := by
-  apply Finite.of_injective (fun (w : Word₃ n) (i : Fin n) =>
-    ((⟨(w.val i).1, Nat.lt_succ_of_le (w.property.bound i)⟩ : Fin (i.val + 1)),
-      (w.val i).2))
-  intro u v h
-  apply Subtype.ext
-  funext i
-  exact Prod.ext (congrArg (fun w => (w i).1.val) h) (congrArg (fun w => (w i).2) h)
+private instance (n : ℕ) : Finite (Word₃ n) := finite_of_bound _ fun _ h => h.bound
 
 private abbrev Tail₃ (k m : ℕ) := {a : Fin m → Fin (k + 1) // Antitone a}
 

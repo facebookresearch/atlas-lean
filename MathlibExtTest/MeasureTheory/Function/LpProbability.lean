@@ -29,6 +29,6 @@ example (f : Lp ℝ 2 (Measure.dirac (0 : ℝ))) :
 
 example (f : Lp ℝ 2 (Measure.dirac (0 : ℝ))) :
     (lpInclusion (q := 1) (by norm_num) f : ℝ → ℝ) =ᵐ[Measure.dirac (0 : ℝ)] f :=
-  coeFn_lpInclusion _ f
+  MemLp.coeFn_toLp ((Lp.memLp f).mono_exponent (by norm_num))
 
 end MathlibExtTest.MeasureTheory.LpProbability

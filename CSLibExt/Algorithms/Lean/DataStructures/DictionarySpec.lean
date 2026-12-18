@@ -41,9 +41,13 @@ universe u v w
 namespace Cslib.Algorithms.Lean
 namespace DictionarySpec
 
-/-- A finite ordered-set implementation over a linear order, refined by a
-`Finset` abstraction: every operation updates the abstraction exactly as
-the corresponding `Finset` operation, on states satisfying the invariant. -/
+/-- **Ordered Set Spec.**
+A finite ordered-set implementation over a linearly ordered key type: states with an empty state,
+insertion, deletion, a membership predicate, a validity invariant and an abstraction to finite sets
+of keys, such that the empty state is valid and abstracts to $\emptyset$; insertion and deletion
+preserve validity; on a valid state, inserting $x$ abstracts to the abstraction with $x$ added and
+deleting $x$ to the abstraction with $x$ removed; and on a valid state, membership of $x$ is
+equivalent to $x$ lying in the abstraction. -/
 public structure OrderedSetSpec (α : Type u) [LinearOrder α] (S : Type v) where
   /-- The empty state. -/
   empty : S
@@ -67,14 +71,18 @@ public structure OrderedSetSpec (α : Type u) [LinearOrder α] (S : Type v) wher
     toFinset (delete x s) = (toFinset s).erase x
   mem_iff_toFinset : ∀ (x : α) {s : S}, inv s → (mem x s ↔ x ∈ toFinset s)
 
-/-- An inserted key is a member. -/
+/-- **Mem insert self.**
+For an ordered-set specification and a representation satisfying its invariant, an inserted key is a
+member. -/
 public theorem OrderedSetSpec.mem_insert_self {α : Type u} [LinearOrder α]
     {S : Type v} (spec : OrderedSetSpec α S) (x : α) {s : S}
     (hs : spec.inv s) : spec.mem x (spec.insert x s) := by
   rw [spec.mem_iff_toFinset x (spec.inv_insert x hs), spec.toFinset_insert x hs]
   exact Finset.mem_insert_self x _
 
-/-- A deleted key is not a member. -/
+/-- **Not mem delete self.**
+For an ordered-set specification and a representation satisfying its invariant, a deleted key is not
+a member. -/
 public theorem OrderedSetSpec.not_mem_delete_self {α : Type u} [LinearOrder α]
     {S : Type v} (spec : OrderedSetSpec α S) (x : α) {s : S}
     (hs : spec.inv s) : ¬ spec.mem x (spec.delete x s) := by
@@ -125,10 +133,13 @@ public theorem FiniteMapSpec.lookup_erase_self {α : Type u} [DecidableEq α]
   rw [spec.lookup_eq_toFinmap x (spec.inv_erase x hs),
     spec.toFinmap_erase x hs, Finmap.lookup_erase]
 
-/-- An approximate-membership implementation: a state represents a finite
-set of inserted elements through a relation, insertion extends the
-represented set, and represented elements are always reported present
-(no false negatives). There is intentionally no converse law. -/
+/-- **Approx Membership Spec.**
+An approximate-membership implementation: states with an empty state, insertion, a possibly
+over-approximating membership test, and a relation "the state $f$ represents the finite set $S$",
+such that the empty state represents $\emptyset$; if $f$ represents $S$, then inserting $x$ into $f$
+gives a state that represents $S \cup \{x\}$; and if $f$ represents $S$ and $x \in S$, the test
+reports $x$ present (no false negatives). There is no converse law: the test may report elements
+that were never inserted, and a state may represent more than one set. -/
 public structure ApproxMembershipSpec (α : Type u) [DecidableEq α] (F : Type v) where
   /-- The empty state, before any insertion. -/
   empty : F
@@ -152,9 +163,11 @@ public theorem ApproxMembershipSpec.mayContain_insert_self {α : Type u}
     spec.mayContain x (spec.insert x f) := by
   exact spec.no_false_negative x (spec.represents_insert x hf) (Finset.mem_insert_self x s)
 
-/-- Binary search trees refine the finite ordered-set record, with the
-inorder traversal as the finite-set abstraction. Deletion is the deletion
-of `BinarySearchTree.Delete`. -/
+/-- **Binary search trees as ordered sets.**
+Binary search trees over a linear order implement the finite ordered-set specification, with
+the in-order traversal as the abstraction to a finite set: membership, insertion and deletion
+on trees satisfying the search-tree invariant correspond to membership, insertion and deletion
+of the represented finite set. -/
 public def bstSpec (α : Type u) [LinearOrder α] :
     OrderedSetSpec α (BinaryTree α) where
   empty := .nil
@@ -208,10 +221,10 @@ private theorem foldl_mayContain_of_mem {α : Type u} {m : Nat} (x : α)
         (BloomFilter.mayContain_insert_self b x)
     · exact ih _ hmem
 
-/-- Bloom filters with a fixed list of hash functions instantiate
-approximate membership: a filter represents a finite set `s` when some list
-with set of entries `s` yields the filter by insertions from the empty filter.
-A filter does not determine a unique history or represented set. -/
+/-- **Bloom Spec.**
+Bloom filters with a fixed list of hash functions instantiate approximate membership: a filter
+represents a finite set $S$ when there exists a list with set of entries $S$ whose insertions,
+starting from the empty filter, yield the filter. -/
 public def bloomSpec {α : Type u} [DecidableEq α] {m : Nat} (hashes : List (α → Fin m)) :
     ApproxMembershipSpec α (BloomFilter α m) where
   empty := BloomFilter.empty hashes
