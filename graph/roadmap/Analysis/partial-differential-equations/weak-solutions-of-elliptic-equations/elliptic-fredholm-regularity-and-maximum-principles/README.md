@@ -17,6 +17,7 @@ Linear and nonlinear second-order uniformly elliptic PDEs: Gårding's energy ine
 - [Caccioppoli energy inequality for divergence-form elliptic equations](caccioppoli-inequality-for-divergence-elliptic.md)
 - [De Giorgi–Nash–Moser interior Hölder regularity](de-giorgi-nash-moser-holder-regularity.md)
 - [Variational existence and uniqueness for the Dirichlet p-Laplacian](p-laplacian-variational-existence-and-uniqueness.md)
+- [Boundary data for classical harmonic functions](boundary-data-for-classical-harmonic-functions/README.md)
 
 ## Sources
 
