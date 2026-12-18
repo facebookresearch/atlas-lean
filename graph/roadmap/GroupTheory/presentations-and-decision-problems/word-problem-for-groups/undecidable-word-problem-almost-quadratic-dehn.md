@@ -11,14 +11,17 @@ By Theorem 1.1 of the source, there exists a finitely presented group $G$ with u
 - [Solvable word problem](word-problem-solvable.md)
 - [Group](../../group-basics/group.md)
 - [Decidability by multi-stack machines](../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
+- [Almost quadratic function](almost-quadratic-function.md)
 
 ## Proof depends on
 
 - [Halting is undecidable](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [A non-recursive language with infinitely many good numbers](sparse-recognizer-good-numbers.md)
+- [Immunity of almost quadratic lengths](immune-almost-quadratic-lengths.md)
 
 ## Expansion
 
-A finitely presented group has undecidable word problem exactly when its Dehn function is not bounded by a recursive function, so the Dehn function of $G$ exceeds every recursive function infinitely often while staying below $Cb^2$ on $B$. The set $B$ cannot be recursively enumerable, and contains no infinite recursively enumerable subset: an enumeration of an infinite part of $B$ would bound the area of diagrams and solve the word problem. Almost quadratic is the smallest possible growth here, since a Dehn function that is $o(n^2)$ on an infinite set forces the group to be hyperbolic, with linear Dehn function. The construction uses $S$-machines simulating a Turing machine that recognizes a recursively enumerable, non-recursive set whose good lengths form a very sparse immune set, the machine of Sapir's appendix (Theorem 14.1); a variant gives a finitely presented multiple HNN extension of a free group with undecidable conjugacy problem whose Dehn function is below $Cn^2$ on an infinite set and below $Cn^3$ everywhere (Theorem 1.3). As a corollary, $G$ has both simply connected and non-simply connected asymptotic cones (Corollary 1.2).
+- Prove that a finitely presented group has decidable word problem if and only if its Dehn function is bounded above by a recursive function (used without proof in Olshanskii, arXiv:1104.1476v1, §1, citing Gersten and Birget–Rips–Sapir).
 
 ## Sources
 
