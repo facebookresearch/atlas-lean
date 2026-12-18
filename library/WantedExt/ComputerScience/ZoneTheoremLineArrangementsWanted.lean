@@ -58,9 +58,10 @@ Sources:
 - [D. M. Mount, *CMSC 754: Computational Geometry* (Lecture 14: the standing assumptions that no
   three lines pass through a common point and no two are parallel, p. 87; the zone of a line
   outside $L$, and the Zone Theorem with its bound $6n$ on the edges of the faces of the zone,
-  added up over these faces, p. 89, with its proof, pp. 89–90)][mount2020cmsc754]. Derived here:
-  the edges of a face are taken to be the edges of $\mathcal A(L)$ contained in its boundary, and
-  the count is taken in $\mathbb N \cup \{\infty\}$.
+  added up over these faces, p. 89, with its proof, pp. 89–90)][mount2020cmsc754]. The statement
+  takes the edges of a face to be the edges of $\mathcal A(L)$ contained in its boundary, and counts
+  them in $\mathbb N \cup \{\infty\}$; Mount uses the edges of a face without defining them, and
+  treats every count as a natural number.
 - [D. Halperin and M. Sharir, *Arrangements*, Chapter 28 of *Handbook of Discrete and
   Computational Geometry*, 3rd ed. (§28.4.1) (not read; unverified)][halperin2017arrangements],
   for an upper bound on the complexity of a line's zone that grows linearly with the number of
