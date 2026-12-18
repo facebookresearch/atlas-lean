@@ -12,19 +12,17 @@ $$\sigma_{t_1, \dots, t_n}^+ \le \sum_{i=1}^n \mu(A_i)\, (\delta_{t_i} \otimes \
 
 ## Proof depends on
 
-- [Spreading a positive variation over nearby fibers](spreading-a-positive-variation-over-nearby-fibers.md)
 - [Moving support points of a positive variation](moving-support-points-of-a-positive-variation.md)
-- [Positive variations near a finitely supported positive variation](positive-variations-near-a-finitely-supported-variation.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Expansion
 
-- Prove that for each support point $r_k = (x_i, b)$ of $\sigma^+$ and fixed rational half-open interval $B_k \ni b$ with $\pi_{t_i}(B_k) > 0$ on $A_i$, the conditional mass $t_i \mapsto \pi_{t_i}(B_k)$ is Borel-measurable on $A_i$ (not covered in Beiglböck and Juillet, 2016, Appendix B.3, p. 67).
-- Prove that the conditional mean $t_i \mapsto \pi_{t_i}(B_k)^{-1} \int_{B_k} y\, d\pi_{t_i}(y)$ is Borel-measurable on $A_i$ (not covered in Beiglböck and Juillet, 2016, Appendix B.3, p. 67).
-- Prove that for every Borel set $B \subseteq \mathbb R$, $t_i \mapsto \pi_{t_i}(B_k)^{-1} \pi_{t_i}(B \cap B_k)$ is Borel-measurable on $A_i$ (not covered in Beiglböck and Juillet, 2016, Appendix B.3, p. 67).
-- Prove that the finite sequence of bridge variations moving each positive support point vertically from $(t_i, b)$ to $(t_i, \tilde y_k(t_i))$ while preserving vanishing marginals and conditional barycenters can be chosen as a Borel-measurable function of $(t_1, \dots, t_n) \in A_1 \times \dots \times A_n$ (not covered in Beiglböck and Juillet, 2016, Appendix B.3, pp. 66–67).
-- Prove that the positive scaling factor $w(t_1, \dots, t_n) > 0$ ensuring $w\,\sigma_d^+ \le \sum_{i=1}^n \mu(A_i)\, (\delta_{t_i} \otimes \pi_{t_i})$ can be chosen as a Borel-measurable function of $(t_1, \dots, t_n) \in A_1 \times \dots \times A_n$ (not covered in Beiglböck and Juillet, 2016, Appendix B.3, p. 67).
+- Find a source for the Borel measurability on $A_i$ of the conditional mass $t_i \mapsto \pi_{t_i}(B_k)$ for each fixed rational half-open interval $B_k$ with $\pi_{t_i}(B_k) > 0$.
+- Find a source for the Borel measurability on $A_i$ of the conditional mean $t_i \mapsto \pi_{t_i}(B_k)^{-1} \int_{B_k} y\, d\pi_{t_i}(y)$.
+- Find a source for the Borel measurability on $A_i$ of $t_i \mapsto \pi_{t_i}(B_k)^{-1} \pi_{t_i}(B \cap B_k)$ for every Borel set $B \subseteq \mathbb{R}$.
+- Find a source for the Borel-measurable choice in $(t_1, \dots, t_n) \in A_1 \times \dots \times A_n$ of the finite sequence of bridge variations moving each positive support point vertically from $(t_i, b)$ to $(t_i, \tilde y_k(t_i))$ while preserving vanishing marginals and conditional barycenters.
+- Find a source for the Borel-measurable choice in $(t_1, \dots, t_n) \in A_1 \times \dots \times A_n$ of the positive scaling factor $w(t_1, \dots, t_n) > 0$ ensuring $w\,\sigma_d^+ \le \sum_{i=1}^n \mu(A_i)\, (\delta_{t_i} \otimes \pi_{t_i})$.
 
 ## Sources
 
-- M. Beiglböck and N. Juillet, "On a problem of optimal transport under marginal martingale constraints", *The Annals of Probability* 44(1):42–106, 2016, <https://doi.org/10.1214/14-AOP966>: Appendix B.2, Proposition B.6 and Lemma B.7, pp. 63–64, and Appendix B.3, proof of Proposition B.6, pp. 66–67.
+- M. Beiglböck and N. Juillet, "On a problem of optimal transport under marginal martingale constraints", *The Annals of Probability* 44(1):42–106, 2016, <https://doi.org/10.1214/14-AOP966> (read in [arXiv:1208.1509v2](https://arxiv.org/pdf/1208.1509v2.pdf), PDF SHA-256 `267f2c5fbb1f40baced51c17f17dd74c06d2951a35c0302e2b9666ae3295bf0a`): Appendix B.2, Proposition B.6 and Lemma B.7, pp. 63–64, and Appendix B.3, proof of Proposition B.6, pp. 66–67.

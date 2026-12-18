@@ -9,11 +9,11 @@ is a positive [variation](variations-of-martingale-transport-plans.md) with $\ti
 ## Depends on
 
 - [Spreading a positive variation over nearby fibers](spreading-a-positive-variation-over-nearby-fibers.md)
+- [Variations of martingale transport plans](variations-of-martingale-transport-plans.md)
 
 ## Proof depends on
 
 - [Spreading a positive variation over nearby fibers](spreading-a-positive-variation-over-nearby-fibers.md)
-- [Variations of martingale transport plans](variations-of-martingale-transport-plans.md)
 - [Measurable selection of spread variations](measurable-selection-of-spread-variations.md)
 - [Positive part and cost linearity of averaged variations](positive-part-of-averaged-signed-measures.md)
 

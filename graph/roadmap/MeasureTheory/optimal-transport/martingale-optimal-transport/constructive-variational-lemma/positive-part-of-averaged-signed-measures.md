@@ -19,14 +19,11 @@ None.
 
 ## Expansion
 
-- Define the finite nonnegative Borel measure $\nu^+(E) = \int_\Omega \sigma_\omega^+(E)\, d\rho(\omega)$ on $\mathbb R^2$ (used without proof in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
-- Define the finite nonnegative Borel measure $\nu^-(E) = \int_\Omega \sigma_\omega^-(E)\, d\rho(\omega)$ on $\mathbb R^2$ (used without proof in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
-- Prove that $\tilde\sigma = \nu^+ - \nu^-$ as finite signed Borel measures on $\mathbb R^2$ (used without proof in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
-- Prove that whenever a finite signed Borel measure $\tilde\sigma$ equals $\nu^+ - \nu^-$ for finite nonnegative Borel measures $\nu^+$ and $\nu^-$, its Jordan positive part satisfies $\tilde\sigma^+ \le \nu^+$ (used without proof in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
-- Prove that both marginals of $\tilde\sigma$ vanish whenever both marginals of every $\sigma_\omega$ vanish (Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
-- Prove that the second marginal of $|\tilde\sigma|$ has finite first moment under $\int_\Omega \int_{\mathbb R^2} |y|\, d|\sigma_\omega|(x, y)\, d\rho(\omega) < \infty$ (Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
+- Find a source for defining the finite nonnegative Borel measures $\nu^+(E) = \int_\Omega \sigma_\omega^+(E)\, d\rho(\omega)$ and $\nu^-(E) = \int_\Omega \sigma_\omega^-(E)\, d\rho(\omega)$ on $\mathbb{R}^2$, verifying $\tilde\sigma = \nu^+ - \nu^-$, and deducing the Jordan positive-part bound $\tilde\sigma^+ \le \nu^+$.
+- Prove that both marginals of $\tilde\sigma$ vanish whenever both marginals of every $\sigma_\omega$ vanish (stated without proof in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
+- Prove that the second marginal of $|\tilde\sigma|$ has finite first moment under $\int_\Omega \int_{\mathbb{R}^2} |y|\, d|\sigma_\omega|(x, y)\, d\rho(\omega) < \infty$ (stated without proof in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
 - Prove that a disintegration of $\tilde\sigma$ with respect to the first marginal of $|\tilde\sigma|$ has equal positive and negative conditional means almost everywhere whenever every $\sigma_\omega$ has this property (stated without proof in Beiglböck and Juillet, 2016, Appendix B.2, proof of Lemma B.7, p. 63).
 
 ## Sources
 
-- M. Beiglböck and N. Juillet, "On a problem of optimal transport under marginal martingale constraints", *The Annals of Probability* 44(1):42–106, 2016, <https://doi.org/10.1214/14-AOP966>: Appendix B.2, proof of Lemma B.7 (p. 63).
+- M. Beiglböck and N. Juillet, "On a problem of optimal transport under marginal martingale constraints", *The Annals of Probability* 44(1):42–106, 2016, <https://doi.org/10.1214/14-AOP966> (read in [arXiv:1208.1509v2](https://arxiv.org/pdf/1208.1509v2.pdf), PDF SHA-256 `267f2c5fbb1f40baced51c17f17dd74c06d2951a35c0302e2b9666ae3295bf0a`): Appendix B.2, proof of Lemma B.7 (p. 63).
