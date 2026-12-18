@@ -8,17 +8,35 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Batteries.Util.ProofWanted
 public import CSLibExt.Security.SymbolicProtocols.BAN
+public import Mathlib.Order.SetNotation
 
 /-!
-# The BAN logic of authentication
+# The BAN logic of authentication, with freshness through secret combinations
 
-A specification of BAN syntax, logical postulates and protocol analysis, with the construction
-of the least derivability relation deferred.
+`Postulates privateKeyOf d` says that a set `d` of BAN formulas
+(`Cslib.Security.SymbolicProtocols.BAN.Formula`) is closed under replacement by an equivalent
+formula (`Formula.SynEquiv`) and under the BAN postulates listed in its docstring. Besides the
+rules of `Cslib.Security.SymbolicProtocols.BAN.Derives`, they pass freshness of a formula to every
+secret combination that has it as payload or as secret.
+
+A `Logic privateKeyOf` bundles a derivability operator, which sends each set of hypotheses to the
+least postulate-closed set containing it, with protocol analysis: analysis succeeds when every
+requested final belief is derivable from the initial beliefs and the observations of idealized
+messages received so far (`AnalysisContext`, `IdealizedMessages`).
+
+`banLogic` constructs it. The formulas derivable from `Γ` form the intersection of all
+postulate-closed sets containing `Γ`; this intersection contains `Γ`, is postulate-closed by
+`Postulates.sInter`, and lies inside every postulate-closed set containing `Γ`.
+
+## Main definitions and results
+
+* `Postulates`, `AnalysisContext`, `IdealizedMessages`, `Logic`: the specification.
+* `Postulates.sInter`: an intersection of postulate-closed sets is postulate-closed.
+* `banLogic`: the least postulate-closed derivability, with its protocol analysis.
 -/
 
-public section
+@[expose] public section
 
 namespace Cslib.Security.SymbolicProtocols.BANWanted
 
@@ -129,6 +147,68 @@ structure Logic {Principal : Type u} {Key : Type v} {Atom : Type w} (privateKeyO
       ∀ (p : Principal) (x : Formula Principal Key Atom), (p, x) ∈ goals →
         (.believes p x) ∈ derives (AnalysisContext initial received)
 
+variable {Principal : Type u} {Key : Type v} {Atom : Type w}
+
+/-- **Intersections of sets closed under the BAN postulates.** Fix a map sending each public key
+to its matching private key, and let $S$ be a family of sets of BAN formulas, each closed under
+replacement by an equivalent formula and under the BAN postulates for that map. Then their
+intersection $\bigcap S$ is closed under them too; when $S$ is empty, $\bigcap S$ is the set of
+all formulas.
+
+Source: derived here. -/
+theorem Postulates.sInter {privateKeyOf : Key → Key} {S : Set (Set (Formula Principal Key Atom))}
+    (hS : ∀ d ∈ S, Postulates privateKeyOf d) : Postulates privateKeyOf (⋂₀ S) where
+  congr x y hxy hx := Set.mem_sInter.2 fun d hd =>
+    (hS d hd).congr x y hxy (Set.mem_sInter.1 hx d hd)
+  messageMeaningSharedKey p q r x k hk hx hr := Set.mem_sInter.2 fun d hd =>
+    (hS d hd).messageMeaningSharedKey p q r x k (Set.mem_sInter.1 hk d hd)
+      (Set.mem_sInter.1 hx d hd) hr
+  messageMeaningPublicKey p q r x k hk hx hr := Set.mem_sInter.2 fun d hd =>
+    (hS d hd).messageMeaningPublicKey p q r x k (Set.mem_sInter.1 hk d hd)
+      (Set.mem_sInter.1 hx d hd) hr
+  messageMeaningSharedSecret p q x y hy hx := Set.mem_sInter.2 fun d hd =>
+    (hS d hd).messageMeaningSharedSecret p q x y (Set.mem_sInter.1 hy d hd)
+      (Set.mem_sInter.1 hx d hd)
+  nonceVerification p q x hf hs hc := Set.mem_sInter.2 fun d hd =>
+    (hS d hd).nonceVerification p q x (Set.mem_sInter.1 hf d hd) (Set.mem_sInter.1 hs d hd) hc
+  jurisdiction p q x hc hb := Set.mem_sInter.2 fun d hd =>
+    (hS d hd).jurisdiction p q x (Set.mem_sInter.1 hc d hd) (Set.mem_sInter.1 hb d hd)
+  seesConj p x y h :=
+    ⟨Set.mem_sInter.2 fun d hd => ((hS d hd).seesConj p x y (Set.mem_sInter.1 h d hd)).1,
+      Set.mem_sInter.2 fun d hd => ((hS d hd).seesConj p x y (Set.mem_sInter.1 h d hd)).2⟩
+  seesCombined p x y h := Set.mem_sInter.2 fun d hd =>
+    (hS d hd).seesCombined p x y (Set.mem_sInter.1 h d hd)
+  seesSharedKey p q r x k hk hx hr := Set.mem_sInter.2 fun d hd =>
+    (hS d hd).seesSharedKey p q r x k (Set.mem_sInter.1 hk d hd) (Set.mem_sInter.1 hx d hd) hr
+  seesOwnPublicKey p r x k hk hx hr := Set.mem_sInter.2 fun d hd =>
+    (hS d hd).seesOwnPublicKey p r x k (Set.mem_sInter.1 hk d hd) (Set.mem_sInter.1 hx d hd) hr
+  seesInverseKey p q r x k hk hx hr := Set.mem_sInter.2 fun d hd =>
+    (hS d hd).seesInverseKey p q r x k (Set.mem_sInter.1 hk d hd) (Set.mem_sInter.1 hx d hd) hr
+  freshConj p x y h :=
+    ⟨Set.mem_sInter.2 fun d hd => ((hS d hd).freshConj p x y (Set.mem_sInter.1 h d hd)).1,
+      Set.mem_sInter.2 fun d hd => ((hS d hd).freshConj p x y (Set.mem_sInter.1 h d hd)).2⟩
+  freshEncryptFrom p r x k h := Set.mem_sInter.2 fun d hd =>
+    (hS d hd).freshEncryptFrom p r x k (Set.mem_sInter.1 h d hd)
+  freshCombined p x y h :=
+    ⟨Set.mem_sInter.2 fun d hd => ((hS d hd).freshCombined p x y (Set.mem_sInter.1 h d hd)).1,
+      Set.mem_sInter.2 fun d hd => ((hS d hd).freshCombined p x y (Set.mem_sInter.1 h d hd)).2⟩
+  believesConj p x y hx hy := Set.mem_sInter.2 fun d hd =>
+    (hS d hd).believesConj p x y (Set.mem_sInter.1 hx d hd) (Set.mem_sInter.1 hy d hd)
+  believesConjParts p x y h :=
+    ⟨Set.mem_sInter.2 fun d hd => ((hS d hd).believesConjParts p x y (Set.mem_sInter.1 h d hd)).1,
+      Set.mem_sInter.2 fun d hd =>
+        ((hS d hd).believesConjParts p x y (Set.mem_sInter.1 h d hd)).2⟩
+  believesBelievesConjParts p q x y h :=
+    ⟨Set.mem_sInter.2 fun d hd =>
+        ((hS d hd).believesBelievesConjParts p q x y (Set.mem_sInter.1 h d hd)).1,
+      Set.mem_sInter.2 fun d hd =>
+        ((hS d hd).believesBelievesConjParts p q x y (Set.mem_sInter.1 h d hd)).2⟩
+  believesOnceSaidConjParts p q x y h :=
+    ⟨Set.mem_sInter.2 fun d hd =>
+        ((hS d hd).believesOnceSaidConjParts p q x y (Set.mem_sInter.1 h d hd)).1,
+      Set.mem_sInter.2 fun d hd =>
+        ((hS d hd).believesOnceSaidConjParts p q x y (Set.mem_sInter.1 h d hd)).2⟩
+
 /-- **BAN analysis with freshness from either input of a secret combination.**
 Construct the many-sorted logic `Logic` on `Formula`, up to `Formula.SynEquiv`, with the
 message-meaning rules for shared keys, public keys and secrets, cleartext nonce verification,
@@ -146,7 +226,16 @@ https://doi.org/10.1145/77648.77649. The non-self-origin convention is applied t
 message-meaning rules and all decryption rules; the nonce side condition excludes encryption at
 every depth. Conjunction rules and ciphertext freshness are also explicit in the authors' SRC
 Research Report 39, revised February 22, 1990, "Logical postulates", pp. 7–8. -/
-def_wanted banLogic (Principal : Type u) (Key : Type v) (Atom : Type w) (privateKeyOf : Key → Key) :
-    Logic (Principal := Principal) (Atom := Atom) privateKeyOf
+def banLogic (Principal : Type u) (Key : Type v) (Atom : Type w) (privateKeyOf : Key → Key) :
+    Logic (Principal := Principal) (Atom := Atom) privateKeyOf where
+  -- The formulas derivable from `Γ`: those in every postulate-closed set containing `Γ`.
+  derives Γ := ⋂₀ {d | Γ ⊆ d ∧ Postulates privateKeyOf d}
+  hypotheses _ _ hf := Set.mem_sInter.2 fun _ hd => hd.1 hf
+  postulates _ := Postulates.sInter fun _ hd => hd.2
+  least _ Δ hΓΔ hΔ _ hf := Set.mem_sInter.1 hf Δ ⟨hΓΔ, hΔ⟩
+  analyses initial received goals :=
+    ∀ (p : Principal) (x : Formula Principal Key Atom), (p, x) ∈ goals →
+      (.believes p x) ∈ ⋂₀ {d | AnalysisContext initial received ⊆ d ∧ Postulates privateKeyOf d}
+  analyses_iff _ _ _ := Iff.rfl
 
 end Cslib.Security.SymbolicProtocols.BANWanted
