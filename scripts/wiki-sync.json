@@ -140562,6 +140562,8 @@
 "MathlibExt.Probability.DirichletFormWanted.isQuasiRegular_of_isRegular": "528c38c69fabbded",
 "MathlibExt.Probability.DirichletFormWanted.tendsto_brownian_approximatingForm": "dc81968c34f6a3fd",
 "MathlibExt.Probability.DirichletFormWanted.unitContractionOperates_iff_resolvent": "7f9dba5d586fe928",
+"MathlibExt.Probability.DiscountedHitClockGauge.fits": "2c7dd3ef3d899c49",
+"MathlibExt.Probability.DiscountedHitClockGauge.gauge": "f3cab64e46257302",
 "MathlibExt.Probability.DiscreteLogConcaveSelfConvolutionOWR14298808Problem013Wanted.IsLogConcaveFunction": "2e284cef924d1ff4",
 "MathlibExt.Probability.DiscreteLogConcaveSelfConvolutionOWR14298808Problem013Wanted.IsLogConcaveRestriction": "350bf462ffebd2e3",
 "MathlibExt.Probability.DiscreteLogConcaveSelfConvolutionOWR14298808Problem013Wanted.IsProbabilityMassFunction": "41039ad368ac3ddf",
