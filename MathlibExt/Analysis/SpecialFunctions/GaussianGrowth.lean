@@ -123,6 +123,16 @@ theorem HasExpGrowth.affine_bound {f : ℝ → ℝ} (hg : HasExpGrowth f)
 
 namespace GaussianMoments
 
+/-- Pointwise form of `gaussianMoment_damped`: for every `y`, moving the factor
+`exp (-a * y ^ 2)` from the Gaussian weight with parameter `p` onto the datum `f` turns the
+moment integrand at `p` into the moment integrand at `(p.1 - a, p.2)`. -/
+private theorem gaussianMoment_integrand_damped (f : ℝ → ℝ) (n : ℕ) (a : ℝ) (p : ℝ × ℝ)
+    (y : ℝ) : y ^ n * exp (-p.1 * y ^ 2 + p.2 * y) * f y =
+      y ^ n * exp (-(p.1 - a) * y ^ 2 + p.2 * y) * (exp (-a * y ^ 2) * f y) := by
+  have he : -p.1 * y ^ 2 + p.2 * y = (-(p.1 - a) * y ^ 2 + p.2 * y) + -a * y ^ 2 := by ring
+  rw [he, exp_add]
+  ring
+
 /-- Damping the datum by `exp (-a * y ^ 2)` shifts the Gaussian parameter by `a`: for
 `f : ℝ → ℝ`, `n : ℕ`, `a : ℝ` and `p : ℝ × ℝ`, multiplying `f y` by `exp (-a * y ^ 2)` leaves
 the moment unchanged when the parameter changes from `(p.1, p.2)` to `(p.1 - a, p.2)`:
@@ -134,34 +144,19 @@ theorem gaussianMoment_damped (f : ℝ → ℝ) (n : ℕ) (a : ℝ) (p : ℝ × 
       gaussianMoment (fun y => exp (-a * y ^ 2) * f y) n (p.1 - a, p.2) := by
   apply integral_congr_ae
   filter_upwards with y
-  have he : exp (-p.1 * y ^ 2 + p.2 * y) =
-      exp (-(p.1 - a) * y ^ 2 + p.2 * y) * exp (-a * y ^ 2) := by
-    rw [← exp_add]
-    congr 1
-    ring
-  change y ^ n * exp (-p.1 * y ^ 2 + p.2 * y) * f y = _
-  rw [he]
-  ring
+  exact gaussianMoment_integrand_damped f n a p y
 
 /-- Polynomial Gaussian moments are integrable for exponentially growing measurable data. -/
 theorem integrable_gaussianMoment_of_exp_growth {f : ℝ → ℝ} (hf : AEStronglyMeasurable f)
     (hg : HasExpGrowth f) (n : ℕ) {p : ℝ × ℝ} (hp : 0 < p.1) :
     Integrable (fun y => y ^ n * exp (-p.1 * y ^ 2 + p.2 * y) * f y) := by
   let g := fun y => exp (-(p.1 / 2) * y ^ 2) * f y
-  have hm : AEStronglyMeasurable g := (by fun_prop : Continuous
-    (fun y : ℝ => exp (-(p.1 / 2) * y ^ 2))).aestronglyMeasurable.mul hf
+  have hm : AEStronglyMeasurable g := by fun_prop
   have hi := integrable_gaussianMoment hm (hg.gaussian_damped_bounded (by positivity)) n
     (p := (p.1 - p.1 / 2, p.2)) (by dsimp; linarith)
   convert hi using 1
   funext y
-  dsimp [g]
-  have he : exp (-p.1 * y ^ 2 + p.2 * y) =
-      exp (-(p.1 - p.1 / 2) * y ^ 2 + p.2 * y) * exp (-(p.1 / 2) * y ^ 2) := by
-    rw [← exp_add]
-    congr 1
-    ring
-  rw [he]
-  ring
+  exact gaussianMoment_integrand_damped f n (p.1 / 2) p y
 
 /-- Joint moment derivatives retain the same recurrence for exponential growth. -/
 theorem gaussianMoment_hasFDerivAt_of_exp_growth {f : ℝ → ℝ} (hf : AEStronglyMeasurable f)
@@ -171,8 +166,7 @@ theorem gaussianMoment_hasFDerivAt_of_exp_growth {f : ℝ → ℝ} (hf : AEStron
         gaussianMoment f (n + 1) p • ContinuousLinearMap.snd ℝ ℝ ℝ) p := by
   let a := p.1 / 2
   let g := fun y => exp (-a * y ^ 2) * f y
-  have hm : AEStronglyMeasurable g := (by fun_prop : Continuous
-    (fun y : ℝ => exp (-a * y ^ 2))).aestronglyMeasurable.mul hf
+  have hm : AEStronglyMeasurable g := by fun_prop
   have hs : HasFDerivAt (fun q : ℝ × ℝ => (q.1 - a, q.2))
       ((ContinuousLinearMap.fst ℝ ℝ ℝ).prod (ContinuousLinearMap.snd ℝ ℝ ℝ)) p := by
     simpa using! ((hasFDerivAt_fst (𝕜 := ℝ) (p := p)).sub_const a).prodMk
@@ -192,8 +186,7 @@ theorem gaussianMoment_contDiffOn_of_exp_growth {f : ℝ → ℝ} (hf : AEStrong
   intro p hp
   let a := p.1 / 2
   let g := fun y => exp (-a * y ^ 2) * f y
-  have hm : AEStronglyMeasurable g := (by fun_prop : Continuous
-    (fun y : ℝ => exp (-a * y ^ 2))).aestronglyMeasurable.mul hf
+  have hm : AEStronglyMeasurable g := by fun_prop
   have ha : 0 < a := half_pos hp.1
   have hpa : 0 < p.1 - a := by dsimp [a]; linarith [show 0 < p.1 from hp.1]
   have hc : ContDiffAt ℝ ∞ (gaussianMoment g n) (p.1 - a, p.2) :=

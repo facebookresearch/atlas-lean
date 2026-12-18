@@ -154,6 +154,11 @@ private theorem eval_payoffPoly (d : ℕ) (a : ℕ → ℝ) (t : ℝ) :
   rw [payoffPoly, eval_finsetSum]
   exact sum_congr rfl fun k _ => by rw [eval_mul, eval_C, eval_pow, eval_X]
 
+/-- For a real `t` with `1 + t ≠ 0`, `1 - t / (1 + t) = 1 / (1 + t)`. -/
+private theorem one_sub_div_one_add {t : ℝ} (h : 1 + t ≠ 0) :
+    1 - t / (1 + t) = 1 / (1 + t) := by
+  rw [one_sub_div h, add_sub_cancel_right]
+
 -- With `x = t / (1 + t)`, the average payoff is the payoff polynomial over `(1 + t)^{d-1}`.
 private theorem payoffAvg_div (d : ℕ) (hd : 1 ≤ d) (a : ℕ → ℝ) {t : ℝ} (ht : 0 < t) :
     payoffAvg d a (t / (1 + t)) =
@@ -164,12 +169,9 @@ private theorem payoffAvg_div (d : ℕ) (hd : 1 ≤ d) (a : ℕ → ℝ) {t : �
   have hk' : k ≤ d - 1 := by
     have := mem_range.1 hk
     omega
-  have hx : (1 : ℝ) - t / (1 + t) = 1 / (1 + t) := by
-    rw [eq_div_iff (ne_of_gt h1), sub_mul, div_mul_cancel₀ _ (ne_of_gt h1)]
-    ring
   have hsplit : (1 + t) ^ (d - 1) = (1 + t) ^ k * (1 + t) ^ (d - 1 - k) := by
     rw [← pow_add, Nat.add_sub_cancel' hk']
-  rw [hx, div_pow, div_pow, one_pow, hsplit]
+  rw [one_sub_div_one_add h1.ne', div_pow, div_pow, one_pow, hsplit]
   field_simp
 
 -- The coefficients of the payoff polynomial.
@@ -288,10 +290,7 @@ theorem replicatorMutatorField_eq_zero_iff (d : ℕ) (hd : 1 ≤ d) (q : ℝ) (a
       rw [← pow_add]
       congr 1
       omega
-    have h1 : (1 : ℝ) - t / (1 + t) = 1 / (1 + t) := by
-      rw [eq_div_iff (ne_of_gt h1t), sub_mul, div_mul_cancel₀ _ (ne_of_gt h1t)]
-      ring
-    rw [h1, hsucc]
+    rw [one_sub_div_one_add h1t.ne', hsucc]
     field_simp
     ring
   rw [hkey, div_eq_zero_iff]
@@ -345,10 +344,7 @@ theorem encard_equilibria (d : ℕ) (hd : 1 ≤ d) (q : ℝ) (a b : ℕ → ℝ)
       have hx0 : (0 : ℝ) < t / (1 + t) := by positivity
       have hx1 : t / (1 + t) < 1 := by rw [div_lt_one h1t]; linarith
       have hsub : t / (1 + t) / (1 - t / (1 + t)) = t := by
-        rw [show (1 : ℝ) - t / (1 + t) = 1 / (1 + t) by
-          rw [eq_div_iff (ne_of_gt h1t), sub_mul, div_mul_cancel₀ _ (ne_of_gt h1t)]
-          ring]
-        rw [div_div_eq_mul_div, div_one, div_mul_cancel₀ _ (ne_of_gt h1t)]
+        rw [one_sub_div_one_add h1t.ne', div_div_div_cancel_right₀ h1t.ne', div_one]
       refine ⟨t / (1 + t), ⟨⟨hx0, hx1⟩, ?_⟩, hsub⟩
       refine (replicatorMutatorField_eq_zero_iff d hd q a b hx0 hx1).2 ?_
       rw [hsub]

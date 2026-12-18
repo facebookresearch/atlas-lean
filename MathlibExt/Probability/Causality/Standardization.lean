@@ -80,6 +80,23 @@ theorem integral_eq_sum_preimage {Ω 𝒳 : Type*} [MeasurableSpace Ω] {μ : Me
     Set.disjoint_left.2 fun ω h1 h2 => hxy (h1.symm.trans h2)
   rw [← setIntegral_univ, ← hU, integral_iUnion_fintype hA hdisj (fun x => hYi.integrableOn)]
 
+/-- For a finite measure `μ`, sets `A` and `S`, and a constant `c` that is nonzero whenever
+`μ A ≠ 0`: if `μ.real S = c * μ.real A` and `∫ ω in S, f ω ∂μ = c * ∫ ω in A, f ω ∂μ`, then
+`μ.real A * ∫ ω, f ω ∂μ[|S] = ∫ ω in A, f ω ∂μ`. -/
+private theorem measureReal_mul_integral_cond_eq {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} [IsFiniteMeasure μ] {A S : Set Ω} {f : Ω → ℝ} {c : ℝ}
+    (hc : μ A ≠ 0 → c ≠ 0) (hmeas : μ.real S = c * μ.real A)
+    (hint : ∫ ω in S, f ω ∂μ = c * ∫ ω in A, f ω ∂μ) :
+    μ.real A * ∫ ω, f ω ∂μ[|S] = ∫ ω in A, f ω ∂μ := by
+  by_cases hA0 : μ.real A = 0
+  · have hμA0 : μ A = 0 := (measureReal_eq_zero_iff).1 hA0
+    rw [hA0, zero_mul, Measure.restrict_eq_zero.2 hμA0]
+    simp
+  · have hμA : μ A ≠ 0 := fun hcon => hA0 ((measureReal_eq_zero_iff).2 hcon)
+    have hc0 : c ≠ 0 := hc hμA
+    rw [integral_cond_eq_inv_mul, hint, hmeas]
+    field_simp
+
 /-- Per-cell standardization identity, treated arm. -/
 theorem per_cell_treated {Ω 𝒳 : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} [IsProbabilityMeasure μ] [MeasurableSpace 𝒳]
@@ -90,30 +107,13 @@ theorem per_cell_treated {Ω 𝒳 : Type*} [MeasurableSpace Ω]
       ∫ ω in X ⁻¹' {x}, Y₁ ω ∂μ := by
   have hA : MeasurableSet (X ⁻¹' {x}) := hX (measurableSet_singleton x)
   have hS : MeasurableSet (T ∩ X ⁻¹' {x}) := hT.inter hA
-  by_cases hA0 : μ.real (X ⁻¹' {x}) = 0
-  · have hμA0 : μ (X ⁻¹' {x}) = 0 := (measureReal_eq_zero_iff).1 hA0
-    rw [hA0, zero_mul, Measure.restrict_eq_zero.2 hμA0]
-    simp
-  · have hμA : μ (X ⁻¹' {x}) ≠ 0 := fun hcon => hA0 ((measureReal_eq_zero_iff).2 hcon)
-    obtain ⟨hpos, -⟩ := h.2 x hμA
-    have he : propensity μ T X x ≠ 0 := ne_of_gt hpos
-    have h_int : ∫ ω in T ∩ X ⁻¹' {x}, Y₁ ω ∂μ =
-        propensity μ T X x * ∫ ω in X ⁻¹' {x}, Y₁ ω ∂μ :=
-      setIntegral_inter_eq_propensity_mul hY₁ h.1 x
-    have h_meas : μ.real (T ∩ X ⁻¹' {x}) =
-        propensity μ T X x * μ.real (X ⁻¹' {x}) :=
-      measureReal_inter_preimage_eq_propensity_mul x
-    have h_obs : (observed T Y₀ Y₁) =ᵐ[μ[|T ∩ X ⁻¹' {x}]] Y₁ := by
-      filter_upwards [ae_cond_mem hS] with ω hω
-      exact observed_eq_on_treated T Y₀ Y₁ hω.1
-    rw [integral_congr_ae h_obs, integral_cond_eq_inv_mul, h_int, h_meas]
-    have hprod : propensity μ T X x * μ.real (X ⁻¹' {x}) ≠ 0 := mul_ne_zero he hA0
-    have hring : μ.real (X ⁻¹' {x}) * ((propensity μ T X x * μ.real (X ⁻¹' {x}))⁻¹ *
-        (propensity μ T X x * ∫ ω in X ⁻¹' {x}, Y₁ ω ∂μ)) =
-        ((propensity μ T X x * μ.real (X ⁻¹' {x}))⁻¹ *
-          (propensity μ T X x * μ.real (X ⁻¹' {x}))) * ∫ ω in X ⁻¹' {x}, Y₁ ω ∂μ := by
-      ring
-    rw [hring, inv_mul_cancel₀ hprod, one_mul]
+  have h_obs : (observed T Y₀ Y₁) =ᵐ[μ[|T ∩ X ⁻¹' {x}]] Y₁ := by
+    filter_upwards [ae_cond_mem hS] with ω hω
+    exact observed_eq_on_treated T Y₀ Y₁ hω.1
+  rw [integral_congr_ae h_obs]
+  exact measureReal_mul_integral_cond_eq (c := propensity μ T X x)
+    (fun hμA => (h.2 x hμA).1.ne') (measureReal_inter_preimage_eq_propensity_mul x)
+    (setIntegral_inter_eq_propensity_mul hY₁ h.1 x)
 
 /-- Per-cell standardization identity, control arm. -/
 theorem per_cell_control {Ω 𝒳 : Type*} [MeasurableSpace Ω]
@@ -125,60 +125,47 @@ theorem per_cell_control {Ω 𝒳 : Type*} [MeasurableSpace Ω]
       ∫ ω in X ⁻¹' {x}, Y₀ ω ∂μ := by
   have hA : MeasurableSet (X ⁻¹' {x}) := hX (measurableSet_singleton x)
   have hSc : MeasurableSet (Tᶜ ∩ X ⁻¹' {x}) := hT.compl.inter hA
-  by_cases hA0 : μ.real (X ⁻¹' {x}) = 0
-  · have hμA0 : μ (X ⁻¹' {x}) = 0 := (measureReal_eq_zero_iff).1 hA0
-    rw [hA0, zero_mul, Measure.restrict_eq_zero.2 hμA0]
-    simp
-  · have hμA : μ (X ⁻¹' {x}) ≠ 0 := fun hcon => hA0 ((measureReal_eq_zero_iff).2 hcon)
-    obtain ⟨-, hlt⟩ := h.2 x hμA
-    have h1e : (1 - propensity μ T X x) ≠ 0 := ne_of_gt (sub_pos.2 hlt)
-    have hc : Tᶜ ∩ X ⁻¹' {x} = X ⁻¹' {x} \ T := by ext ω; simp [and_comm]
-    have hsplit : ∫ ω in X ⁻¹' {x} ∩ T, Y₀ ω ∂μ + ∫ ω in X ⁻¹' {x} \ T, Y₀ ω ∂μ =
-        ∫ ω in X ⁻¹' {x}, Y₀ ω ∂μ :=
-      integral_inter_add_sdiff hT hY₀i.integrableOn
-    have h_int_T : ∫ ω in T ∩ X ⁻¹' {x}, Y₀ ω ∂μ =
-        propensity μ T X x * ∫ ω in X ⁻¹' {x}, Y₀ ω ∂μ :=
-      setIntegral_inter_eq_propensity_mul hY₀ h.1 x
-    rw [Set.inter_comm (X ⁻¹' {x}) T] at hsplit
-    rw [h_int_T] at hsplit
-    have h_int_C : ∫ ω in Tᶜ ∩ X ⁻¹' {x}, Y₀ ω ∂μ =
-        (1 - propensity μ T X x) * ∫ ω in X ⁻¹' {x}, Y₀ ω ∂μ := by
-      rw [hc]
-      linear_combination hsplit
-    have h_meas_T : μ.real (T ∩ X ⁻¹' {x}) =
-        propensity μ T X x * μ.real (X ⁻¹' {x}) :=
-      measureReal_inter_preimage_eq_propensity_mul x
-    have h_union : (T ∩ X ⁻¹' {x}) ∪ (Tᶜ ∩ X ⁻¹' {x}) = X ⁻¹' {x} := by
-      ext ω
-      simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_compl_iff, Set.mem_preimage,
-        Set.mem_singleton_iff]
-      by_cases h : ω ∈ T <;> simp [h]
-    have h_disj : Disjoint (T ∩ X ⁻¹' {x}) (Tᶜ ∩ X ⁻¹' {x}) :=
-      Set.disjoint_left.2 fun ω h1 h2 => h2.1 h1.1
-    have h_real_add : μ.real (X ⁻¹' {x}) =
-        μ.real (T ∩ X ⁻¹' {x}) + μ.real (Tᶜ ∩ X ⁻¹' {x}) := by
-      have hru : μ.real ((T ∩ X ⁻¹' {x}) ∪ (Tᶜ ∩ X ⁻¹' {x})) =
-          μ.real (T ∩ X ⁻¹' {x}) + μ.real (Tᶜ ∩ X ⁻¹' {x}) :=
-        measureReal_union h_disj hSc
-      rw [h_union] at hru
-      exact hru
-    have h_meas_C : μ.real (Tᶜ ∩ X ⁻¹' {x}) =
-        (1 - propensity μ T X x) * μ.real (X ⁻¹' {x}) := by
-      have h1 := h_real_add
-      rw [h_meas_T] at h1
-      linear_combination -h1
-    have h_obs : (observed T Y₀ Y₁) =ᵐ[μ[|Tᶜ ∩ X ⁻¹' {x}]] Y₀ := by
-      filter_upwards [ae_cond_mem hSc] with ω hω
-      exact observed_eq_on_control T Y₀ Y₁ hω.1
-    rw [integral_congr_ae h_obs, integral_cond_eq_inv_mul, h_int_C, h_meas_C]
-    have hprod : (1 - propensity μ T X x) * μ.real (X ⁻¹' {x}) ≠ 0 :=
-      mul_ne_zero h1e hA0
-    have hring : μ.real (X ⁻¹' {x}) * (((1 - propensity μ T X x) * μ.real (X ⁻¹' {x}))⁻¹ *
-        ((1 - propensity μ T X x) * ∫ ω in X ⁻¹' {x}, Y₀ ω ∂μ)) =
-        (((1 - propensity μ T X x) * μ.real (X ⁻¹' {x}))⁻¹ *
-          ((1 - propensity μ T X x) * μ.real (X ⁻¹' {x}))) * ∫ ω in X ⁻¹' {x}, Y₀ ω ∂μ := by
-      ring
-    rw [hring, inv_mul_cancel₀ hprod, one_mul]
+  have hc : Tᶜ ∩ X ⁻¹' {x} = X ⁻¹' {x} \ T := by ext ω; simp [and_comm]
+  have hsplit : ∫ ω in X ⁻¹' {x} ∩ T, Y₀ ω ∂μ + ∫ ω in X ⁻¹' {x} \ T, Y₀ ω ∂μ =
+      ∫ ω in X ⁻¹' {x}, Y₀ ω ∂μ :=
+    integral_inter_add_sdiff hT hY₀i.integrableOn
+  have h_int_T : ∫ ω in T ∩ X ⁻¹' {x}, Y₀ ω ∂μ =
+      propensity μ T X x * ∫ ω in X ⁻¹' {x}, Y₀ ω ∂μ :=
+    setIntegral_inter_eq_propensity_mul hY₀ h.1 x
+  rw [Set.inter_comm (X ⁻¹' {x}) T] at hsplit
+  rw [h_int_T] at hsplit
+  have h_int_C : ∫ ω in Tᶜ ∩ X ⁻¹' {x}, Y₀ ω ∂μ =
+      (1 - propensity μ T X x) * ∫ ω in X ⁻¹' {x}, Y₀ ω ∂μ := by
+    rw [hc]
+    linear_combination hsplit
+  have h_meas_T : μ.real (T ∩ X ⁻¹' {x}) =
+      propensity μ T X x * μ.real (X ⁻¹' {x}) :=
+    measureReal_inter_preimage_eq_propensity_mul x
+  have h_union : (T ∩ X ⁻¹' {x}) ∪ (Tᶜ ∩ X ⁻¹' {x}) = X ⁻¹' {x} := by
+    ext ω
+    simp only [Set.mem_union, Set.mem_inter_iff, Set.mem_compl_iff, Set.mem_preimage,
+      Set.mem_singleton_iff]
+    by_cases h : ω ∈ T <;> simp [h]
+  have h_disj : Disjoint (T ∩ X ⁻¹' {x}) (Tᶜ ∩ X ⁻¹' {x}) :=
+    Set.disjoint_left.2 fun ω h1 h2 => h2.1 h1.1
+  have h_real_add : μ.real (X ⁻¹' {x}) =
+      μ.real (T ∩ X ⁻¹' {x}) + μ.real (Tᶜ ∩ X ⁻¹' {x}) := by
+    have hru : μ.real ((T ∩ X ⁻¹' {x}) ∪ (Tᶜ ∩ X ⁻¹' {x})) =
+        μ.real (T ∩ X ⁻¹' {x}) + μ.real (Tᶜ ∩ X ⁻¹' {x}) :=
+      measureReal_union h_disj hSc
+    rw [h_union] at hru
+    exact hru
+  have h_meas_C : μ.real (Tᶜ ∩ X ⁻¹' {x}) =
+      (1 - propensity μ T X x) * μ.real (X ⁻¹' {x}) := by
+    have h1 := h_real_add
+    rw [h_meas_T] at h1
+    linear_combination -h1
+  have h_obs : (observed T Y₀ Y₁) =ᵐ[μ[|Tᶜ ∩ X ⁻¹' {x}]] Y₀ := by
+    filter_upwards [ae_cond_mem hSc] with ω hω
+    exact observed_eq_on_control T Y₀ Y₁ hω.1
+  rw [integral_congr_ae h_obs]
+  exact measureReal_mul_integral_cond_eq (c := 1 - propensity μ T X x)
+    (fun hμA => (sub_pos.2 (h.2 x hμA).2).ne') h_meas_C h_int_C
 
 
 /-- **Standardization, treated arm** (the g-formula for a finite covariate): under conditional

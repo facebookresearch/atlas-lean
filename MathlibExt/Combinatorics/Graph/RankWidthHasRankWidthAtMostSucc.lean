@@ -93,12 +93,8 @@ private theorem hierarchy_singleton {V : Type*} [Fintype V] (G : SimpleGraph V)
   let e : Leaves .tip ≃ ↥({v} : Set V) := Equiv.ofUnique _ _
   refine Or.inr ⟨.tip, e, fun i => ?_⟩
   have himage : (fun x => (e x).val) '' part .tip i = {v} := by
-    ext x
-    constructor
-    · rintro ⟨y, _, rfl⟩
-      exact (e y).property
-    · intro hx
-      exact ⟨e.symm ⟨x, hx⟩, Set.mem_univ _, congrArg Subtype.val (e.apply_symm_apply _)⟩
+    change (Subtype.val ∘ e) '' Set.univ = {v}
+    rw [Set.image_univ, EquivLike.range_comp, Subtype.range_val]
   rw [himage]
   exact (cutRank_le_separator G {v} {v} (fun _ hx _ _ _ => Or.inl hx)).trans
     (by simpa using hk)
@@ -117,12 +113,8 @@ private theorem hierarchy_union {V : Type*} [Fintype V] {G : SimpleGraph V} {k :
   refine Or.inr ⟨.fork a b, ef, ?_⟩
   rintro ((u | i) | j)
   · have himage : (fun x => (ef x).val) '' part (.fork a b) (.inl (.inl u)) = S ∪ U := by
-      ext x
-      constructor
-      · rintro ⟨y, _, rfl⟩
-        exact (ef y).property
-      · intro hx
-        exact ⟨ef.symm ⟨x, hx⟩, Set.mem_univ _, congrArg Subtype.val (ef.apply_symm_apply _)⟩
+      change (Subtype.val ∘ ef) '' Set.univ = S ∪ U
+      rw [Set.image_univ, EquivLike.range_comp, Subtype.range_val]
     simpa only [himage] using hcut
   · have himage : (fun x => (ef x).val) '' part (.fork a b) (.inl (.inr i)) =
         (fun x => (e x).val) '' part a i := by
@@ -141,27 +133,27 @@ private def Branch {A : Type*} (T : SimpleGraph A) (c t : A) : Set A :=
 private def ConstOff {A : Type*} (T : SimpleGraph A) (t : A) (U : Set A) : Prop :=
   ∀ u v, T.Adj u v → u ≠ t → v ≠ t → (u ∈ U ↔ v ∈ U)
 
-private theorem constOff_branch_right {A : Type*} (T : SimpleGraph A) (c t : A) :
-    ConstOff T t (Branch T c t) := by
-  intro u v huv hut hvt
+/-- `Branch T c t` is constant along every edge of `T` avoiding `x`, where `x` is one of the
+endpoints `c`, `t` of the deleted edge `s(c, t)`. -/
+private theorem constOff_branch {A : Type*} (T : SimpleGraph A) (c t x : A)
+    (hx : x = c ∨ x = t) : ConstOff T x (Branch T c t) := by
+  intro u v huv hux hvx
   have he : s(u, v) ≠ s(c, t) := by
     intro h
-    rcases Sym2.eq_iff.mp h with ⟨_, rfl⟩ | ⟨rfl, _⟩
-    · exact hvt rfl
-    · exact hut rfl
+    have hmem : x ∈ s(u, v) := h ▸ Sym2.mem_iff.mpr hx
+    exact (Sym2.mem_iff.mp hmem).elim hux.symm hvx.symm
   have hadj : (T.deleteEdges {s(c, t)}).Adj u v := deleteEdges_adj.mpr ⟨huv, he⟩
-  exact ⟨fun h => h.trans hadj.reachable, fun h => h.trans hadj.symm.reachable⟩
+  change (T.deleteEdges {s(c, t)}).Reachable c u ↔ (T.deleteEdges {s(c, t)}).Reachable c v
+  rw [← ConnectedComponent.eq, ← ConnectedComponent.eq,
+    ConnectedComponent.connectedComponentMk_eq_of_adj hadj]
+
+private theorem constOff_branch_right {A : Type*} (T : SimpleGraph A) (c t : A) :
+    ConstOff T t (Branch T c t) :=
+  constOff_branch T c t t (Or.inr rfl)
 
 private theorem constOff_branch_left {A : Type*} (T : SimpleGraph A) (c t : A) :
-    ConstOff T c (Branch T c t) := by
-  intro u v huv huc hvc
-  have he : s(u, v) ≠ s(c, t) := by
-    intro h
-    rcases Sym2.eq_iff.mp h with ⟨rfl, _⟩ | ⟨_, rfl⟩
-    · exact huc rfl
-    · exact hvc rfl
-  have hadj : (T.deleteEdges {s(c, t)}).Adj u v := deleteEdges_adj.mpr ⟨huv, he⟩
-  exact ⟨fun h => h.trans hadj.reachable, fun h => h.trans hadj.symm.reachable⟩
+    ConstOff T c (Branch T c t) :=
+  constOff_branch T c t c (Or.inl rfl)
 
 private theorem walk_mem_iff_constOff {A : Type*} {T : SimpleGraph A} {t : A} {U : Set A}
     (hU : ConstOff T t U) {u v : A} (p : T.Walk u v)

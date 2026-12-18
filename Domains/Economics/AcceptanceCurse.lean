@@ -185,24 +185,23 @@ private theorem signalDensity_integrableOn {y : ℝ} (hy : y ∈ P.types) {A : S
   ((Population.signalDensity_continuousOn_fst P hy).integrableOn_compact
     (Population.signals_compact P)).mono_set hA
 
+/-- For thresholds `w ≤ w'` in the signal interval `P.signals` and a type `y ∈ P.types`, the tail
+above `w` is the tail above `w'` plus the probability that the signal lies in `[w, w')`. -/
+private theorem tail_split {w w' y : ℝ} (hw : w ∈ P.signals) (hww' : w ≤ w')
+    (hw' : w' ∈ P.signals) (hy : y ∈ P.types) :
+    tail P w y = tail P w' y + ∫ r in Ico w w', P.signalDensity r y := by
+  have hunion : Icc w P.signalUpper = Icc w' P.signalUpper ∪ Ico w w' :=
+    ((union_comm _ _).trans (Set.Ico_union_Icc_eq_Icc hww' hw'.2)).symm
+  have hdisj : Disjoint (Icc w' P.signalUpper) (Ico w w') :=
+    Set.disjoint_left.2 fun r h1 h2 => (not_lt.2 h1.1) h2.2
+  rw [tail, hunion, setIntegral_union hdisj measurableSet_Ico
+    (signalDensity_integrableOn P hy fun r hr => ⟨hw'.1.trans hr.1, hr.2⟩)
+    (signalDensity_integrableOn P hy fun r hr => ⟨hw.1.trans hr.1, hr.2.le.trans hw'.2⟩)]
+  rfl
+
 private theorem tail_add {w y : ℝ} (hw : w ∈ P.signals) (hy : y ∈ P.types) :
     tail P w y + ∫ r in Ico P.signalLower w, P.signalDensity r y = 1 := by
-  have hunion : Icc w P.signalUpper ∪ Ico P.signalLower w = P.signals := by
-    ext r
-    simp only [mem_union, mem_Icc, mem_Ico, Population.signals]
-    constructor
-    · rintro (h | h)
-      · exact ⟨hw.1.trans h.1, h.2⟩
-      · exact ⟨h.1, h.2.le.trans hw.2⟩
-    · intro h
-      by_cases hr : w ≤ r
-      · exact Or.inl ⟨hr, h.2⟩
-      · exact Or.inr ⟨h.1, lt_of_not_ge hr⟩
-  have hdisj : Disjoint (Icc w P.signalUpper) (Ico P.signalLower w) :=
-    Set.disjoint_left.2 fun r h1 h2 => (not_lt.2 h1.1) h2.2
-  rw [tail, ← setIntegral_union hdisj measurableSet_Ico
-    (signalDensity_integrableOn P hy fun r hr => ⟨hw.1.trans hr.1, hr.2⟩)
-    (signalDensity_integrableOn P hy fun r hr => ⟨hr.1, hr.2.le.trans hw.2⟩), hunion]
+  rw [← tail_split P ⟨le_rfl, P.signal_lt.le⟩ hw.1 hw hy]
   exact P.signal_integral y hy
 
 -- First-order dominance: the tail above `w` grows with the type.
@@ -234,32 +233,12 @@ private theorem tail_nonneg {w y : ℝ} (hw : P.signalLower ≤ w) (hy : y ∈ P
 private theorem tail_logspm {w w' y y' : ℝ} (hw : w ∈ P.signals) (hww' : w ≤ w')
     (hw' : w' ∈ P.signals) (hy : y ∈ P.types) (hy' : y' ∈ P.types) (hyy' : y ≤ y') :
     tail P w' y * tail P w y' ≤ tail P w' y' * tail P w y := by
-  have hsplit : ∀ y ∈ P.types,
-      tail P w y = tail P w' y + ∫ r in Ico w w', P.signalDensity r y := by
-    intro y hy
-    have hunion : Icc w P.signalUpper = Icc w' P.signalUpper ∪ Ico w w' := by
-      ext r
-      simp only [mem_union, mem_Icc, mem_Ico]
-      constructor
-      · rintro ⟨h1, h2⟩
-        by_cases hr : w' ≤ r
-        · exact Or.inl ⟨hr, h2⟩
-        · exact Or.inr ⟨h1, lt_of_not_ge hr⟩
-      · rintro (h | h)
-        · exact ⟨hww'.trans h.1, h.2⟩
-        · exact ⟨h.1, h.2.le.trans hw'.2⟩
-    have hdisj : Disjoint (Icc w' P.signalUpper) (Ico w w') :=
-      Set.disjoint_left.2 fun r h1 h2 => (not_lt.2 h1.1) h2.2
-    rw [tail, hunion, setIntegral_union hdisj measurableSet_Ico
-      (signalDensity_integrableOn P hy fun r hr => ⟨hw'.1.trans hr.1, hr.2⟩)
-      (signalDensity_integrableOn P hy fun r hr => ⟨hw.1.trans hr.1, hr.2.le.trans hw'.2⟩)]
-    rfl
   have h := Population.mlr_setIntegral P measurableSet_Icc measurableSet_Ico
     (A := Icc w' P.signalUpper) (C := Ico w w')
     (fun r hr => ⟨hw'.1.trans hr.1, hr.2⟩) (fun r hr => ⟨hw.1.trans hr.1, hr.2.le.trans hw'.2⟩)
     (fun a ha c hc => hc.2.le.trans ha.1) hy hy' hyy'
   change tail P w' y * _ ≤ tail P w' y' * _ at h
-  rw [hsplit y hy, hsplit y' hy']
+  rw [tail_split P hw hww' hw' hy, tail_split P hw hww' hw' hy']
   nlinarith [h]
 
 end Tail
@@ -431,6 +410,57 @@ private theorem acceptanceProbability_mono (hW : IsReservationProfile p.women p.
 private theorem div_one_sub_continuous (β : ℝ) : Continuous fun x : ℝ => x / (1 - β) :=
   continuous_id.div_const _
 
+/-- Let `β = p.discount < 1`, `k x = p.women.posterior x θ` and
+`a x = partnerAcceptance p.men W x y`, for a signal `θ ∈ p.women.signals` and a man's type
+`y ∈ p.men.types`. If `u * k` and `x ↦ x / (1 - β) * (u x * k x)` are integrable on
+`p.women.types` and `u s * a t ≤ u t * a s` for all `s < t` in `p.women.types`, then
+`acceptedPayoff θ y * ∫ u k ≤ (∫ x / (1 - β) * (u x * k x)) * acceptanceProbability θ y`, with
+both integrals over `x ∈ p.women.types`. -/
+private theorem acceptedPayoff_mul_integral_le {θ y : ℝ} (hθ : θ ∈ p.women.signals)
+    (hy : y ∈ p.men.types) {u : ℝ → ℝ}
+    (hu : IntegrableOn (fun x => u x * p.women.posterior x θ) p.women.types)
+    (hfu : IntegrableOn (fun x => x / (1 - p.discount) * (u x * p.women.posterior x θ))
+      p.women.types)
+    (hua : ∀ s ∈ p.women.types, ∀ t ∈ p.women.types, s < t →
+      u s * partnerAcceptance p.men W t y ≤ u t * partnerAcceptance p.men W s y) :
+    acceptedPayoff p.women p.men p.discount W θ y *
+        ∫ x in p.women.types, u x * p.women.posterior x θ ≤
+      (∫ x in p.women.types, x / (1 - p.discount) * (u x * p.women.posterior x θ)) *
+        acceptanceProbability p.women p.men W θ y := by
+  set β := p.discount
+  set k := fun x => p.women.posterior x θ
+  set P := fun y x => partnerAcceptance p.men W x y
+  have hβ : 0 < 1 - β := by linarith [p.discount_lt_one]
+  have h := identity_le (a := p.women.typeLower) (b := p.women.typeUpper)
+    (f := fun x => x / (1 - β)) (g := fun x => u x * k x) (h := fun x => P y x * k x)
+    (z := fun _ => 1) ((div_one_sub_continuous β).integrableOn_Icc) hu
+    (integrableOn_acceptance' _ _ W hy hθ) (integrableOn_const measure_Icc_lt_top.ne) hfu
+    (integrableOn_acceptance _ _ W hy hθ (c := fun _ => 1) continuousOn_const)
+    (integrableOn_acceptance _ _ W hy hθ (div_one_sub_continuous β).continuousOn)
+    (hu.congr_fun (fun x _ => (mul_one _).symm) measurableSet_Icc) ?_
+  · have e1 : ∫ x in Icc p.women.typeLower p.women.typeUpper, (fun _ => (1 : ℝ)) x * (P y x * k x)
+        = acceptanceProbability p.women p.men W θ y := by
+      simp only [one_mul]
+      rfl
+    have e2 : ∫ x in Icc p.women.typeLower p.women.typeUpper, u x * k x * (fun _ => (1 : ℝ)) x
+        = ∫ x in p.women.types, u x * k x := by
+      simp only [mul_one]
+      rfl
+    rw [e1, e2] at h
+    exact h
+  · intro s hs t ht hst
+    have hks := (Population.posterior_pos p.women hs hθ).le
+    have hkt := (Population.posterior_pos p.women ht hθ).le
+    refine mul_nonneg_of_nonpos_of_nonpos ?_ ?_
+    · have : s / (1 - β) ≤ t / (1 - β) := div_le_div_of_nonneg_right hst.le hβ.le
+      simp only [mul_one]
+      linarith
+    · have : u s * k s * (P y t * k t) - u t * k t * (P y s * k s) =
+          (k s * k t) * (u s * P y t - u t * P y s) := by ring
+      rw [this]
+      exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hks hkt)
+        (by simp only [P]; linarith [hua s hs t ht hst])
+
 -- Item 2, monotonicity: the payoff given acceptance grows with the man's type.
 private theorem acceptedPayoff_mul_le (hW : IsReservationProfile p.women p.men W ωhat)
     (hmono : MonotoneOn ωhat p.women.types) {θ y y' : ℝ} (hθ : θ ∈ p.women.signals)
@@ -439,45 +469,14 @@ private theorem acceptedPayoff_mul_le (hW : IsReservationProfile p.women p.men W
         acceptanceProbability p.women p.men W θ y' ≤
       acceptedPayoff p.women p.men p.discount W θ y' *
         acceptanceProbability p.women p.men W θ y := by
-  set β := p.discount
-  set k := fun x => p.women.posterior x θ
-  set P := fun y x => partnerAcceptance p.men W x y
-  have hβ : 0 < 1 - β := by linarith [p.discount_lt_one]
-  have h := identity_le (a := p.women.typeLower) (b := p.women.typeUpper)
-    (f := fun x => x / (1 - β)) (g := fun x => P y' x * k x) (h := fun x => P y x * k x)
-    (z := fun _ => 1) ((div_one_sub_continuous β).integrableOn_Icc)
-    (integrableOn_acceptance' _ _ W hy' hθ) (integrableOn_acceptance' _ _ W hy hθ)
-    (integrableOn_const measure_Icc_lt_top.ne)
-    (integrableOn_acceptance _ _ W hy' hθ (div_one_sub_continuous β).continuousOn)
-    (integrableOn_acceptance _ _ W hy hθ (c := fun _ => 1) continuousOn_const)
-    (integrableOn_acceptance _ _ W hy hθ (div_one_sub_continuous β).continuousOn)
-    ((integrableOn_acceptance' _ _ W hy' hθ).congr_fun (fun x _ => (mul_one _).symm)
-      measurableSet_Icc) ?_
-  · have e1 : ∫ x in Icc p.women.typeLower p.women.typeUpper, (fun _ => (1 : ℝ)) x * (P y x * k x)
-        = acceptanceProbability p.women p.men W θ y := by
-      simp only [one_mul]
-      rfl
-    have e2 : ∫ x in Icc p.women.typeLower p.women.typeUpper, P y' x * k x * (fun _ => (1 : ℝ)) x
-        = acceptanceProbability p.women p.men W θ y' := by
-      simp only [mul_one]
-      rfl
-    rw [e1, e2] at h
-    exact h
-  · intro s hs t ht hst
-    have hlog := tail_logspm p.men (hW s hs).1 (hmono hs ht hst.le) (hW t ht).1 hy hy' hyy'
-    rw [← partnerAcceptance_eq_tail hW hs, ← partnerAcceptance_eq_tail hW hs,
-      ← partnerAcceptance_eq_tail hW ht, ← partnerAcceptance_eq_tail hW ht] at hlog
-    have hks := (Population.posterior_pos p.women hs hθ).le
-    have hkt := (Population.posterior_pos p.women ht hθ).le
-    refine mul_nonneg_of_nonpos_of_nonpos ?_ ?_
-    · have : s / (1 - β) ≤ t / (1 - β) := div_le_div_of_nonneg_right hst.le hβ.le
-      simp only [mul_one]
-      linarith
-    · have hkk : 0 ≤ k s * k t := mul_nonneg hks hkt
-      have : P y' s * k s * (P y t * k t) - P y' t * k t * (P y s * k s) =
-          (k s * k t) * (P y t * P y' s - P y' t * P y s) := by ring
-      rw [this]
-      exact mul_nonpos_of_nonneg_of_nonpos hkk (by simp only [P]; linarith)
+  refine acceptedPayoff_mul_integral_le hθ hy (u := fun x => partnerAcceptance p.men W x y')
+    (integrableOn_acceptance' _ _ W hy' hθ)
+    (integrableOn_acceptance _ _ W hy' hθ (div_one_sub_continuous p.discount).continuousOn)
+    fun s hs t ht hst => ?_
+  have hlog := tail_logspm p.men (hW s hs).1 (hmono hs ht hst.le) (hW t ht).1 hy hy' hyy'
+  rw [← partnerAcceptance_eq_tail hW hs, ← partnerAcceptance_eq_tail hW hs,
+    ← partnerAcceptance_eq_tail hW ht, ← partnerAcceptance_eq_tail hW ht] at hlog
+  linarith
 
 -- Item 2, the bound: the payoff given acceptance is at most the expected discounted type.
 private theorem acceptedPayoff_le (hW : IsReservationProfile p.women p.men W ωhat)
@@ -486,45 +485,19 @@ private theorem acceptedPayoff_le (hW : IsReservationProfile p.women p.men W ωh
     acceptedPayoff p.women p.men p.discount W θ y ≤
       (∫ x in p.women.types, x / (1 - p.discount) * p.women.posterior x θ) *
         acceptanceProbability p.women p.men W θ y := by
-  set β := p.discount
-  set k := fun x => p.women.posterior x θ
-  set P := fun y x => partnerAcceptance p.men W x y
-  have hβ : 0 < 1 - β := by linarith [p.discount_lt_one]
-  have h := identity_le (a := p.women.typeLower) (b := p.women.typeUpper)
-    (f := fun x => x / (1 - β)) (g := k) (h := fun x => P y x * k x)
-    (z := fun _ => 1) ((div_one_sub_continuous β).integrableOn_Icc)
-    (Population.posterior_integrableOn p.women hθ) (integrableOn_acceptance' _ _ W hy hθ)
-    (integrableOn_const measure_Icc_lt_top.ne)
-    (((div_one_sub_continuous β).continuousOn.mul
+  have hfk : IntegrableOn (fun x => x / (1 - p.discount) * p.women.posterior x θ)
+      p.women.types :=
+    ((div_one_sub_continuous p.discount).continuousOn.mul
       (Population.posterior_continuousOn p.women hθ)).integrableOn_compact
-        (Population.types_compact p.women))
-    (integrableOn_acceptance _ _ W hy hθ (c := fun _ => 1) continuousOn_const)
-    (integrableOn_acceptance _ _ W hy hθ (div_one_sub_continuous β).continuousOn)
-    ((Population.posterior_integrableOn p.women hθ).congr_fun (fun x _ => (mul_one _).symm)
-      measurableSet_Icc) ?_
-  · have e1 : ∫ x in Icc p.women.typeLower p.women.typeUpper, (fun _ => (1 : ℝ)) x * (P y x * k x)
-        = acceptanceProbability p.women p.men W θ y := by
+        (Population.types_compact p.women)
+  have h := acceptedPayoff_mul_integral_le hθ hy (u := fun _ => 1)
+    (by simpa only [one_mul] using Population.posterior_integrableOn p.women hθ)
+    (by simpa only [one_mul] using hfk)
+    fun s hs t ht hst => by
       simp only [one_mul]
-      rfl
-    have e2 : ∫ x in Icc p.women.typeLower p.women.typeUpper, k x * (fun _ => (1 : ℝ)) x = 1 := by
-      simp only [mul_one]
-      exact Population.integral_posterior p.women hθ
-    rw [e1, e2, mul_one] at h
-    exact h
-  · intro s hs t ht hst
-    have hanti : P y t ≤ P y s := by
-      simp only [P]
       rw [partnerAcceptance_eq_tail hW hs, partnerAcceptance_eq_tail hW ht]
       exact tail_anti_left p.men (hW s hs).1.1 (hmono hs ht hst.le) hy
-    have hks := (Population.posterior_pos p.women hs hθ).le
-    have hkt := (Population.posterior_pos p.women ht hθ).le
-    refine mul_nonneg_of_nonpos_of_nonpos ?_ ?_
-    · have : s / (1 - β) ≤ t / (1 - β) := div_le_div_of_nonneg_right hst.le hβ.le
-      simp only [mul_one]
-      linarith
-    · have : k s * (P y t * k t) - k t * (P y s * k s) = (k s * k t) * (P y t - P y s) := by ring
-      rw [this]
-      exact mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hks hkt) (by linarith)
+  simpa only [one_mul, Population.integral_posterior p.women hθ, mul_one] using h
 
 -- Item 2 for the marriage payoff itself: monotonicity in the man's type.
 private theorem marriagePayoff_mono (hW : IsReservationProfile p.women p.men W ωhat)
