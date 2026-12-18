@@ -55,6 +55,8 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Hermitian Flags](standard-matrices.md)
 - [Totally unimodular systems have integer solutions](exists-int-vec.md)
 - [Plastic Work](plastic-work/README.md)
+- [PMatrix](pmatrix/README.md)
+- [PMatrix Univalence](pmatrix-univalence/README.md)
 - [Rado Replacement](rado-replacement/README.md)
 - [Rank Distance Diagonalizable](rank-distance-diagonalizable/README.md)
 - [Rank Metric Stability](rank-metric-stability/README.md)

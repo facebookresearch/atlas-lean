@@ -17,7 +17,7 @@ nonzero on $\operatorname{Re}(s) \ge k$.
 - [Raising the level by $z \mapsto dz$](level-raise.md)
 - [Level Raise apply](level-raise-apply.md)
 - [The old forms of $S_k(N, \varepsilon)$](old-submodule.md)
-- [Level Raise mem old Submodule](level-raise-mem-old-submodule.md)
+- [Generating set is contained in its submodule span](level-raise-mem-old-submodule.md)
 - [The Petersson inner product on cusp forms on $\Gamma_1(N)$](petersson-gamma1.md)
 - [The new subspace of type $(k, \varepsilon)$](mem-new-subspace.md)
 - [Primitive forms of type (k, ε) on Γ₀(N)](primitive-forms-of-type-k-epsilon.md)

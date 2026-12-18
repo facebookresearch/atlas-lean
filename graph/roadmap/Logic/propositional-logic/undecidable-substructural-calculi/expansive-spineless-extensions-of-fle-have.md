@@ -13,7 +13,7 @@ Equivalently, theoremhood in the extension of $\mathsf{FL_e}$ by the correspondi
 
 ## Proof depends on
 
-- [Commutative residuated lattices with spineless equations have undecidable word problem](spineless-extensions-of-crl-have-undecidable.md)
+- [Commutative residuated lattices with spineless equations have undecidable word problem](spineless-crl-word-problem/spineless-word-problem.md)
 
 ## Expansion
 

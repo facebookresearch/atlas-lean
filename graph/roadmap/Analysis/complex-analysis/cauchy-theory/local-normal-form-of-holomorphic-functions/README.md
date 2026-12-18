@@ -1,7 +1,9 @@
 # Local normal form of holomorphic functions
 
 - [Local normal form](exists-eq-add-pow-of-analytic-order-at-e.md)
+- [Curves on which the real part vanishes near a zero of finite order](curves-on-which-the-real-part-vanishes-near-a-zero-of-finite-order.md)
 - [Local normal form, nonconstant case](exists-eq-add-pow.md)
+- [Constant finite valence gives a holomorphic covering map](constant-finite-valence-gives-a-holomorphic-cover.md)
 - [Local normal form at a zero, meromorphic order](exists-eq-pow-of-meromorphic-order-at-eq.md)
 - [Factorization at a zero of a holomorphic function](factorization-at-a-holomorphic-zero.md)
 - [Multiplicity from the first nonzero Taylor coefficient](multiplicity-from-the-first-nonzero-coefficient.md)
@@ -13,3 +15,5 @@
 - [Maximum-modulus theorem at a local maximum](maximum-modulus-at-a-local-maximum.md)
 - [Boundary maximum of the modulus on a bounded region](boundary-maximum-of-the-modulus.md)
 - [Minimum-modulus theorem at a local minimum](minimum-modulus-at-a-local-minimum.md)
+- [Order of vanishing as a local factorisation](analytic-order-eq-nat-cast.md)
+- [Order of a meromorphic function as a local factorisation](meromorphic-order-eq-int-iff.md)

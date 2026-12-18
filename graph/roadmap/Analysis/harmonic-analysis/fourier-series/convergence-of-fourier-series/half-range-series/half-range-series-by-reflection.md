@@ -21,7 +21,7 @@ For either reflection $F$, these partial sums converge to $F(t)$ at a continuity
 ## Proof depends on
 
 - [Integral of an odd function over a symmetric interval](../../../../complex-analysis/cauchy-theory/contour-integrals-over-rectangles/odd-integral-eq-zero.md): the unwanted coefficients integrate an odd product.
-- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): reflection carries the negative half of the integral to the positive half with absolute Jacobian one; for an even product the contributions add.
+- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): reflection carries the negative half of the integral to the positive half with absolute Jacobian one; for an even product the contributions add.
 
 ## Expansion
 

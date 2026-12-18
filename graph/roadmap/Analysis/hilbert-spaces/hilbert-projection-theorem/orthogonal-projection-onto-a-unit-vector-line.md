@@ -1,16 +1,12 @@
 # Orthogonal projection onto the line of a unit vector
 
-Let $u$ be a vector of norm $1$ in a Hilbert space $H$. With the inner product linear in its second argument, the orthogonal projection $P_u$ onto the line of scalar multiples of $u$ satisfies
+Let $\mathbb{K}$ be $\mathbb{R}$ or $\mathbb{C}$ and let $E$ be an inner product space over $\mathbb{K}$, with the inner product linear in its second argument. For a vector $u \in E$ of norm $1$, the orthogonal projection $P_u$ of $E$ onto the line $\mathbb{K}u$ of scalar multiples of $u$, viewed as an operator on $E$, satisfies
 
 $$
-P_u x = \langle u,x\rangle u \qquad (x\in H).
+P_u x = \langle u,x\rangle u \qquad (x\in E).
 $$
 
-## Depends on
-
-- [Hilbert space](../inner-product-spaces-and-their-completions/hilbert-space.md)
-- [Submodule](../../../Algebra/modules/submodule.md)
-- [Orthogonal projection](../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md)
+The space $E$ need not be complete: the line is finite-dimensional, so the orthogonal projection onto it exists. In particular the formula holds in every Hilbert space.
 
 ## Sources
 

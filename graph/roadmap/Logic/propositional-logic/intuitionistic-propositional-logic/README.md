@@ -24,4 +24,4 @@ Natural deduction for intuitionistic propositional logic and its two semantics: 
 - [Heyting algebra valuations are represented by Kripke models](heyting-algebras-embed-into-kripke-models.md)
 - [Kripke completeness of intuitionistic propositional logic](kripke-completeness-of-ipc.md)
 - [Disjunction property of intuitionistic propositional logic](disjunction-property-of-ipc.md)
-- [Finite rooted trees suffice for intuitionistic propositional logic](finite-rooted-trees-suffice-for-ipc.md)
+- [Finite and tree models of intuitionistic propositional logic](finite-and-tree-models-of-ipc/README.md)

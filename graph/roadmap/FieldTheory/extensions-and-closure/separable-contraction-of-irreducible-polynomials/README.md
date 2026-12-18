@@ -1,5 +1,6 @@
 # Separable contraction of irreducible polynomials
 
+- [Separable degree of a polynomial](separable-degree-of-a-polynomial/README.md)
 - [Irreducible polynomials are expansions of separable irreducibles](exists-irreducible-separable-expand-eq.md)
 - [The separable irreducible underlying an irreducible polynomial is unique](unique-irreducible-separable-expand-eq.md)
 - [Irreducible polynomials are uniquely expansions of separable irreducibles](exists-unique-irreducible-separable-expa.md)
@@ -15,6 +16,7 @@
 In characteristic zero every field is perfect. In characteristic $p>0$, perfection is equivalent to surjectivity of the Frobenius map $x\mapsto x^p$; the map is already injective on a field (K. Conrad, [*Perfect Fields*](https://kconrad.math.uconn.edu/blurbs/galoistheory/perfect.pdf), PDF of 11 August 2025, Theorem 2 and proof of Corollary 3, p. 1).
 
 - [Perfect field](perfect-field.md)
+- [Perfect closures](perfect-closures/README.md)
 - [A bijective Frobenius implies perfection](bijective-frobenius-implies-perfection.md)
 - [Frobenius on a perfect field is bijective](perfect-implies-bijective-frobenius.md)
 - [Perfection of finite fields](finite-fields-are-perfect.md)

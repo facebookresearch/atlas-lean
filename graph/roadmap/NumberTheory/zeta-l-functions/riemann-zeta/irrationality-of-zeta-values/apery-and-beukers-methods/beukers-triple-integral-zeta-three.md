@@ -17,6 +17,7 @@ Consequently, $0 < 2(b_n \zeta(3) - a_n) \le 2(\sqrt{2} - 1)^{4n} \zeta(3)$ and 
 
 ## Proof depends on
 
+- [Rodrigues’ formula without factorial denominators](../../../../../Algebra/orthogonal-polynomials/shifted-legendre-polynomials/integral-rodrigues-formula.md)
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
 - [Shifted Legendre polynomials](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/shifted-legendre-polynomials.md)
 - [A](../../../../not-yet-classified/sequences/a.md)
