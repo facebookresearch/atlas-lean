@@ -33,3 +33,5 @@ Wasserstein contraction of Markov kernels, Ollivier–Ricci coarse curvature and
 - [Concave distance transform for HMC contraction](hmc-concave-distance-transform.md) — defines the metric with a decreasing slope at short distances and a constant positive slope thereafter.
 - [Global mean distance drift of reflection-coupled Euler steps](euler-global-mean-distance-drift.md)
 - [Mean distance drift at large separation for reflection-coupled Euler steps](euler-large-separation-distance-drift.md)
+- [Reflection coupling of overdamped Langevin diffusions](langevin-reflection-coupling.md)
+- [Brownian driver of the second Langevin marginal](langevin-reflection-brownian-driver.md)
