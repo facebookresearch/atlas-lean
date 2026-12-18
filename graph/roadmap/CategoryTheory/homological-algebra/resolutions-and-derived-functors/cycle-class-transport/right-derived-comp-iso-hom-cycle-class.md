@@ -1,4 +1,4 @@
-# Cycle Class Transport
+# Cycle classes under maps into right-derived functors and Ext
 
 Let `C` be abelian with injective resolutions, `F : C → Ab_s`,
 `P : C → Ab_max(t,s)` additive, `U_t : Ab_s → Ab_max(t,s)` the

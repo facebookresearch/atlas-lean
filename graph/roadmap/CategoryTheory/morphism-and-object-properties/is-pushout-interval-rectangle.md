@@ -1,4 +1,4 @@
-# Stage Interval Rectangle
+# Pushout rectangles in the stages of the Waldhausen S-construction
 
 For `i ≤ j ≤ k ≤ l`, the square
 
