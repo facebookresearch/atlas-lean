@@ -123,3 +123,24 @@ example :
   simpa only [sub_self, dotProduct_zero] using
     prod_conditionalLikelihood_eq (fun _ : Fin 1 => 0) (fun _ : Fin 1 => 1)
       (fun _ _ _ => Real.log 7)
+
+-- For discordant counts (2, 1), evaluate the conditional log-likelihood at slope 0 and at
+-- slope log 2, independently of the maximizer theorem.
+example : pairedConditionalLogLik 2 1 0 < pairedConditionalLogLik 2 1 (Real.log 2) := by
+  calc
+    _ = Real.log ((1 / 2) ^ 3) := by
+      rw [pairedConditionalLogLik, Real.exp_zero, Real.log_pow]
+      norm_num
+      ring
+    _ < Real.log ((2 / 3) ^ 2 * (1 / 3)) := Real.log_lt_log (by norm_num) (by norm_num)
+    _ = _ := by
+      rw [pairedConditionalLogLik, Real.exp_log (by norm_num : (0 : ℝ) < 2),
+        Real.log_mul (by norm_num) (by norm_num), Real.log_pow]
+      norm_num
+
+-- Client example: for discordant counts (2, 1) the maximizer is log 2, so slope 0 scores
+-- strictly lower.
+example : pairedConditionalLogLik 2 1 0 < pairedConditionalLogLik 2 1 (Real.log 2) := by
+  have h := pairedConditionalLogLik_max (n₁₀ := 2) (n₀₁ := 1) (by decide) (by decide) 0
+  rw [show ((2 : ℕ) : ℝ) / ((1 : ℕ) : ℝ) = 2 by norm_num] at h
+  exact lt_of_le_of_ne h.1 fun heq => (Real.log_pos one_lt_two).ne (h.2.mp heq)
