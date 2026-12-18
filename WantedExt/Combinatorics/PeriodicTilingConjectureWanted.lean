@@ -36,6 +36,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Mathlib.Algebra.Module.ZLattice.Basic
+public import MathlibExt.Combinatorics.Tiling.PeriodicTilingSet
 
 @[expose] public section
 
@@ -62,12 +63,6 @@ $F, A \subseteq G$. Then $F$ tiles $G$ with tiling set $A$ if the map $A \times 
 $(a, f) \mapsto a + f$, is a bijection; equivalently, every element of $G$ lies in $a + F$ for
 exactly one $a \in A$. -/
 abbrev IsTiling (F A : Set G) : Prop := AddSubgroup.IsComplement A F
-
-/-- **Periodic tiling set.** A subset $A$ of an abelian group $G$ is periodic if there exist a
-subgroup $H$ of $G$ of finite index and a finite set $S \subseteq G$ such that $A = S + H$, that
-is, $A$ is the union of finitely many cosets of $H$. -/
-def IsPeriodicTilingSet (A : Set G) : Prop :=
-  ∃ H : AddSubgroup G, H.FiniteIndex ∧ ∃ s : Finset G, A = s + H
 
 /-- **Aperiodic tiling equation.** Let $G$ be an abelian group. A set $F \subseteq G$ forms an
 aperiodic tiling equation if $F$ tiles $G$ with some tiling set $A \subseteq G$, and no tiling
