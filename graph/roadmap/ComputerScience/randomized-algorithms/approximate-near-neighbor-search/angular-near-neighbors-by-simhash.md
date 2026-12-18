@@ -9,6 +9,8 @@ The hyperplane orthogonal to $g$ separates $x$ and $y$ exactly when $g$ falls in
 ## Depends on
 
 - [Locality-sensitive hashing index with L tables and a stopping rule](lsh-index.md)
+- [Approximate near-neighbour problem](approximate-near-neighbor-problem.md)
+- [Locality-sensitive hash families](../locality-sensitive-hashing/locality-sensitive-hash-families.md)
 
 ## Proof depends on
 

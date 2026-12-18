@@ -15,6 +15,8 @@ A failure means either the near point collides with $q$ in no table, which has p
 ## Depends on
 
 - [Locality-sensitive hashing index with L tables and a stopping rule](lsh-index.md)
+- [Approximate near-neighbour problem](approximate-near-neighbor-problem.md)
+- [Locality-sensitive hash families](../locality-sensitive-hashing/locality-sensitive-hash-families.md)
 
 ## Proof depends on
 
