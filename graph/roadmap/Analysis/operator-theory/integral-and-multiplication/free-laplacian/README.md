@@ -12,6 +12,7 @@ The Fourier transform represents the negative Laplacian on Euclidean space by mu
 - [Two momentum branches over each positive free energy](two-momentum-branches-over-each-positive-free-energy.md)
 - [Self-adjointness of the free Laplacian](self-adjointness-of-the-free-laplacian.md)
 - [Smooth compactly supported functions are a core for the free Laplacian](test-functions-are-a-core-for-the-free-laplacian.md)
+- [Schwartz functions vanishing at zero are dense but not a core for the line Laplacian](schwartz-functions-vanishing-at-zero-are-not-a-core.md)
 - [Convolution kernel of a square-integrable Fourier symbol](kernel-of-a-square-integrable-fourier-multiplier.md)
 - [Compactness of products of multiplication and Fourier multipliers](products-of-position-and-fourier-multipliers.md)
 - [Quadratic-phase formula for free evolution](quadratic-phase-formula-for-free-evolution.md)
