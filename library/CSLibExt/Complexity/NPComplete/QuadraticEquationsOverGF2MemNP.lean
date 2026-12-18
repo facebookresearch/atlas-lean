@@ -168,6 +168,8 @@ private theorem polyParityRaw : IsPolyTime parityRaw :=
   polyHead ((Cslib.Complexity.PolynomialEncoding.StreamScan.polyBlocks _ _ _).comp
     (Cslib.Complexity.PolynomialEncoding.StreamScan.polyScan _ _ _))
 
+-- Copied from the private `size_decodeNat_le` of
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 -- A binary payload, canonical or not, decodes to a number with at most one bit more.
 private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
@@ -298,6 +300,8 @@ private def checkRaw (x w : List Bool) : Bool :=
   allF (allF termOkRaw) (firstFrame x) (afterFrame x) &&
     all2 bitsOkRaw (firstFrame w) (afterFrame x) (afterFrame w)
 
+-- Adapted from the private `verify` of
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 /-- **The verifier.** The instance and the certificate decode, and the check passes. -/
 private def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := AlgebraicEquationsOverGF2Instance) q.1).isSome &&
@@ -353,6 +357,8 @@ private theorem checkRaw_eq {x w : List Bool} {i : AlgebraicEquationsOverGF2Inst
     all2_decode hPs hB fun P b Pl bs hP hb => bitsOkRaw_eq _ P b hT hP hb,
     Option.some.inj hN]
 
+-- This lemma and the next two are adapted from the private lemmas of the same names in
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 private theorem verify_of_decode {x w : List Bool} {i : AlgebraicEquationsOverGF2Instance}
     {c : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some c) :
     verify (x, w) = check i c := by
@@ -369,6 +375,8 @@ private theorem verify_of_decode_none_right {w : List Bool}
 
 /-! ### The verifier is polynomial-time -/
 
+-- Built like the private `polyCheckRaw` of
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame
@@ -398,6 +406,8 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   exact combine Bool.and (polyAllF (P := allF termOkRaw) hPoly (hX.comp hF) (hX.comp hA))
     (polyAll2 hBits (hW.comp hF) (hX.comp hA) (hW.comp hA))
 
+-- Adapted from the private `polyVerify` of
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 /-- **The verifier is polynomial-time.** -/
 private theorem polyVerify : IsPolyTime verify := by
   have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
@@ -419,6 +429,8 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
+-- The final estimate follows the private lemma of the same name in
+-- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
 /-- **The certificate is short.** The certificate of an assignment for a well-formed instance is
 at most `11 (|x| + 1)²` bits long on an encoding `x`. -/
 private theorem length_certificateOf_le_of_decode {x : List Bool}
@@ -479,6 +491,8 @@ private theorem length_certificateOf_le_of_decode {x : List Bool}
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem quadraticEquationsOverGF2_mem_NP :
     quadraticEquationsOverGF2Dec ∈ Cslib.Complexity.NP := by
+  -- Adapted from the proof of `conjunctiveBooleanQuery_mem_NP` in
+  -- `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`.
   refine ⟨Polynomial.C 11 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
   cases hx : bitDecode (α := AlgebraicEquationsOverGF2Instance) x with
   | none =>
