@@ -585,7 +585,7 @@ example (x y : ℍ[R, c₁, c₂]) :
 
 /-- A quaternion with a right inverse has a unit reduced norm. -/
 example (x y : ℍ[R, c₁, c₂]) (h : x * y = 1) : IsUnit (nrd x) :=
-  isUnit_of_mul_eq_one _ (nrd y) (by rw [← nrd_mul, h, nrd_one])
+  IsUnit.of_mul_eq_one (nrd y) (by rw [← nrd_mul, h, nrd_one])
 
 end ReducedNormMultiplicative
 
