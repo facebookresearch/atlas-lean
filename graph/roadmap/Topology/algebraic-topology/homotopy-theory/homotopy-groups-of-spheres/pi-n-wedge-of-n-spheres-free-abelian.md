@@ -11,6 +11,10 @@ First let $A$ be finite. The product $P = \prod_\alpha S^n_\alpha$ is a CW compl
 - [Homotopy group π_n(X, x_0), n ≥ 1: the homotopy classes of maps (I^n, ∂I^n) → (X, x_0), with the sum given by concatenation in the first coordinate](../higher-homotopy-groups/homotopy-group.md)
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
+- [Topological space](../../../topological-spaces/topological-space.md)
+- [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
+- [Coinduced topology and the quotient topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
+- [Wedge Summand](../../../not-yet-classified/based-cwcomplex/wedge-summand.md)
 
 ## Proof depends on
 
@@ -22,16 +26,12 @@ First let $A$ be finite. The product $P = \prod_\alpha S^n_\alpha$ is a CW compl
 - [Subcomplex of a CW complex: a closed subspace that is a union of cells; a CW pair $(X, A)$](../cw-subcomplex.md)
 - [Homotopy groups of a product of spaces](homotopy-group-of-product.md)
 - [The $n$-th homotopy group of the $n$-sphere is infinite cyclic](pi-n-sphere-isomorphic-to-integers.md)
-- [Topological space](../../../topological-spaces/topological-space.md)
-- [Subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md)
 - [Compact subset](../../../compactness/compact-subsets/compact-subset.md)
 - [Product topology](../../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md)
-- [Coinduced topology and the quotient topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md)
-- [Wedge Summand](../../../not-yet-classified/based-cwcomplex/wedge-summand.md)
 
 ## Expansion
 
-- Define the wedge sum $\bigvee_{\alpha \in A} (X_\alpha, x_\alpha)$ of a family of pointed [topological spaces](../../../topological-spaces/topological-space.md) as the [quotient](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md) of their disjoint union $\bigsqcup_{\alpha \in A} X_\alpha$ obtained by identifying all basepoints $x_\alpha$ to a single wedge point $x_0$, with main's convention (see [Wedge Summand](../../../not-yet-classified/based-cwcomplex/wedge-summand.md)) that for empty $A$ the wedge sum is the one-point space $\{x_0\}$ (Hatcher, 2002, Chapter 0, p. 10).
+- Define the wedge sum $\bigvee_{\alpha \in A} (X_\alpha, x_\alpha)$ of a family of pointed [topological spaces](../../../topological-spaces/topological-space.md) as the [quotient](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/quotient-topology.md) of their disjoint union $\bigsqcup_{\alpha \in A} X_\alpha$ obtained by identifying all basepoints $x_\alpha$ to a single wedge point $x_0$ (Hatcher, 2002, Chapter 0, p. 10), with main's convention (see [Wedge Summand](../../../not-yet-classified/based-cwcomplex/wedge-summand.md)) that for empty $A$, which Hatcher does not discuss, the wedge sum is the one-point space $\{x_0\}$.
 - Define the unit $n$-sphere $S^n = \{x \in \mathbb{R}^{n+1} : \|x\| = 1\}$ with the [subspace topology](../../../topological-spaces/lattice-of-topologies-and-induced-topologies/subspace-topology.md) (Hatcher, 2002, Standard Notations, p. xii).
 - Prove that a finite product of finite [CW complexes](../cw-complex.md) equipped with the [product topology](../../../topological-spaces/subspace-quotient-and-dependent-product-topologi/product-topology.md) carries the product CW structure whose cells are the products of one cell from each factor (Hatcher, 2002, Appendix, Theorem A.6, p. 524).
 - Prove that every [compact subset](../../../compactness/compact-subsets/compact-subset.md) of a [CW complex](../cw-complex.md) is contained in a finite [subcomplex](../cw-subcomplex.md) (Hatcher, 2002, Appendix, Proposition A.1, p. 520).
