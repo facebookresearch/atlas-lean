@@ -16,8 +16,10 @@ A solution on an interval $[0, T)$, where $0 < T \le \infty$, is a three times d
 2. For every $\eta \ge 0$,
 
     $$
-    f_a''(\eta) = a \exp\Big(-\frac12 \int_0^\eta f_a(s)\,ds\Big).
+    f_a''(\eta) = a \exp\Big(-\frac12 \int_0^\eta f_a(s)\,ds\Big),
     $$
+
+    where $\int_0^\eta$ is the interval integral for Lebesgue measure.
 
 3. For every $\eta > 0$,
 
@@ -27,12 +29,13 @@ A solution on an interval $[0, T)$, where $0 < T \le \infty$, is a three times d
 
 ## Depends on
 
-None.
+- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md): the integral in item 2, for Lebesgue measure.
 
 ## Proof depends on
 
 - [Picard–Lindelöf theorem with an explicit existence interval](../../../Analysis/ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md): local existence and uniqueness for the first-order system satisfied by $(f, f', f'')$, whose right-hand side is polynomial.
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): the bounds of item 3 keep $(f_a, f_a', f_a'')$ in a compact set over every bounded time interval, so the maximal solution is defined on all of $[0, \infty)$.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): for the first-order system in $(f, f', f'')$, whose right-hand side is defined on all of $\mathbb{R} \times \mathbb{R}^3$. If the maximal solution had a finite right endpoint $T$, the bounds of item 3, which hold on its interval, would keep $(\eta, f_a(\eta), f_a'(\eta), f_a''(\eta))$ for $0 \le \eta < T$ in the closed bounded box $[0, T] \times [0, \frac12 aT^2] \times [0, aT] \times [0, a]$ of $\mathbb{R}^4$, contradicting the theorem's exit from this compact set; so the maximal solution is defined on all of $[0, \infty)$.
+- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../Topology/metric-spaces/heine-borel.md): that box is compact.
 - [Derivative of an interval integral at the upper endpoint](../../../Analysis/real-functions/integration/derivative-of-an-interval-integral-at-the-upper-endpoint.md): the derivative of $\eta \mapsto \frac12 \int_0^\eta f_a$, which is $\frac12 f_a(\eta)$; at the origin, where $f_a$ is defined only on the right, in its one-sided form (`intervalIntegral.integral_hasDerivWithinAt_right` in Mathlib).
 - [Chain rule for derivatives of functions of one variable over normed fields](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): the derivative of $E(\eta) = \exp\big(\frac12 \int_0^\eta f_a\big)$, which is $\frac12 f_a(\eta) E(\eta)$, the real exponential being its own derivative (`Real.hasDerivAt_exp` in Mathlib); at the origin in its form for derivatives within $[0, \infty)$ (`HasDerivWithinAt.comp`).
 - [Derivative of a product of functions with values in a normed algebra](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-of-a-product-in-a-normed-algebra.md): $f_a'' E$ has derivative $\big(f_a''' + \frac12 f_a f_a''\big) E = 0$ (at the origin within $[0, \infty)$, `HasDerivWithinAt.mul` in Mathlib).
