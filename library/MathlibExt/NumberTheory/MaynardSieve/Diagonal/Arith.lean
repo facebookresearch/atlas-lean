@@ -17,12 +17,16 @@ import Mathlib.Tactic
 /-!
 # Arithmetic lemmas for Maynard's diagonalisation
 
-Elementary identities used in Section 5 of J. Maynard, *Small gaps between primes*
-(arXiv:1311.4600): factors of squarefree products, multiplicativity of
-`sieveG n = ∏_{p ∣ n} (p - 2)` over coprime factors, the identities `φ(n) = ∏_{p ∣ n} (p - 1)` and
-`∑_{u ∣ n} sieveG(u) = φ(n)` for squarefree `n`, `φ([a, b]) φ((a, b)) = φ(a) φ(b)` for squarefree
-`a, b`, and the factorisation of sums over the box `sieveBox k M` into products of one-variable
+Elementary identities used in Section 5 of Maynard's paper on small gaps between primes:
+factors of squarefree products, multiplicativity of `sieveG n = ∏_{p ∣ n} (p - 2)` over coprime
+factors, the identities `φ(n) = ∏_{p ∣ n} (p - 1)` and `∑_{u ∣ n} sieveG(u) = φ(n)` for squarefree
+`n`, `φ([a, b]) φ((a, b)) = φ(a) φ(b)` for squarefree `a, b`, divisor sums restricted to multiples
+of `r`, and the factorisation of sums over the box `sieveBox k M` into products of one-variable
 sums.
+
+## References
+
+* [J. Maynard, *Small gaps between primes* (Section 5)][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -86,33 +90,31 @@ theorem sieveG_pos {n : ℕ} (h : ¬ 2 ∣ n) : 0 < sieveG n := by
   have : (3 : ℝ) ≤ p := by exact_mod_cast this
   linarith
 
-/-- `φ` as a real-valued multiplicative arithmetic function. -/
-private noncomputable def totientAF : ArithmeticFunction ℝ :=
-  ⟨fun n => (n.totient : ℝ), by simp⟩
+/-- Euler's `φ` as an arithmetic function. -/
+private def totientArith : ArithmeticFunction ℕ :=
+  ⟨Nat.totient, Nat.totient_zero⟩
 
-private theorem totientAF_apply (n : ℕ) : totientAF n = (n.totient : ℝ) := rfl
-
-private theorem isMultiplicative_totientAF : totientAF.IsMultiplicative := by
-  refine ⟨by simp [totientAF_apply], fun {m n} h => ?_⟩
-  simp only [totientAF_apply, Nat.totient_mul h, Nat.cast_mul]
+private theorem isMultiplicative_totientArith : totientArith.IsMultiplicative :=
+  ⟨Nat.totient_one, @Nat.totient_mul⟩
 
 /-- For squarefree `n`, `φ(n) = ∏_{p ∣ n} (p - 1)`, as real numbers.
 
 Source: derived here. -/
 theorem totient_eq_prod_of_squarefree {n : ℕ} (hn : Squarefree n) :
     (n.totient : ℝ) = ∏ p ∈ n.primeFactors, ((p : ℝ) - 1) := by
-  rw [← totientAF_apply, ← Nat.prod_primeFactors_of_squarefree hn,
-    isMultiplicative_totientAF.map_prod_of_prime _ fun p hp => Nat.prime_of_mem_primeFactors hp,
-    Nat.prod_primeFactors_of_squarefree hn]
+  have h := isMultiplicative_totientArith.map_prod_of_prime n.primeFactors
+    fun p hp => Nat.prime_of_mem_primeFactors hp
+  rw [Nat.prod_primeFactors_of_squarefree hn] at h
+  change n.totient = ∏ p ∈ n.primeFactors, p.totient at h
+  rw [h, Nat.cast_prod]
   refine prod_congr rfl fun p hp => ?_
-  rw [totientAF_apply, Nat.totient_prime (Nat.prime_of_mem_primeFactors hp),
+  rw [Nat.totient_prime (Nat.prime_of_mem_primeFactors hp),
     Nat.cast_sub (Nat.prime_of_mem_primeFactors hp).one_le, Nat.cast_one]
 
 /-- `∑_{u ∣ n} sieveG(u) = φ(n)` for squarefree `n`, as real numbers.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), proof of Lemma 5.2: together with `totient_lcm_mul_totient_gcd` this gives
-(5.21); the proof is derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (proof of Lemma 5.2)][maynard2015smallgaps]:
+together with `totient_lcm_mul_totient_gcd` this gives (5.21); the proof is derived here. -/
 theorem sum_divisors_sieveG {n : ℕ} (hn : Squarefree n) :
     ∑ u ∈ n.divisors, sieveG u = (n.totient : ℝ) := by
   have hm := ArithmeticFunction.IsMultiplicative.prodPrimeFactors (fun p : ℕ => (p : ℝ) - 2)
@@ -159,6 +161,21 @@ theorem sum_divisors_filter_dvd {β : Type*} [AddCommMonoid β] {r a : ℕ} (hr 
   intro x _ y _ h
   exact Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hr0) h
 
+/-- For `a ∈ [1, M]`, the `x ∈ [1, M]` with `r ∣ x ∣ a` are the divisors of `a` that are multiples
+of `r`.
+
+Source: derived here. -/
+theorem filter_Icc_dvd_dvd_eq {M r a : ℕ} (ha : a ∈ Icc 1 M) :
+    (Icc 1 M).filter (fun x => r ∣ x ∧ x ∣ a) = a.divisors.filter (r ∣ ·) := by
+  rw [mem_Icc] at ha
+  ext x
+  simp only [mem_filter, mem_Icc, Nat.mem_divisors]
+  constructor
+  · rintro ⟨-, h1, h2⟩; exact ⟨⟨h2, by omega⟩, h1⟩
+  · rintro ⟨⟨h2, -⟩, h1⟩
+    exact ⟨⟨Nat.pos_of_dvd_of_pos h2 (by omega), (Nat.le_of_dvd (by omega) h2).trans ha.2⟩,
+      h1, h2⟩
+
 /-- Filtering the box by a coordinatewise condition gives a box of filtered intervals. -/
 private theorem filter_sieveBox_eq {k M : ℕ} (P : Fin k → ℕ → Prop) [∀ i, DecidablePred (P i)] :
     (sieveBox k M).filter (fun r => ∀ i, P i (r i)) =
@@ -178,27 +195,10 @@ theorem sum_filter_sieveBox_prod {k M : ℕ} (P : Fin k → ℕ → Prop) [∀ i
 
 /-- `φ([a, b]) φ((a, b)) = φ(a) φ(b)` for squarefree `a, b`.
 
-Source: derived here; with `sum_divisors_sieveG` it gives (5.21) of J. Maynard, *Small gaps between
-primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3). -/
-theorem totient_lcm_mul_totient_gcd {a b : ℕ} (ha : Squarefree a) (hb : Squarefree b) :
-    (a.lcm b).totient * (a.gcd b).totient = a.totient * b.totient := by
-  have ha0 : a ≠ 0 := ha.ne_zero
-  have hg : 0 < a.gcd b := Nat.gcd_pos_of_pos_left _ (Nat.pos_of_ne_zero ha0)
-  set g := a.gcd b with hgdef
-  set a' := a / g
-  set b' := b / g
-  have ha' : a = g * a' := (Nat.mul_div_cancel' (Nat.gcd_dvd_left a b)).symm
-  have hb' : b = g * b' := (Nat.mul_div_cancel' (Nat.gcd_dvd_right a b)).symm
-  have hab' : Nat.Coprime a' b' := Nat.coprime_div_gcd_div_gcd hg
-  have hga' : Nat.Coprime g a' := Nat.coprime_of_squarefree_mul (ha' ▸ ha)
-  have hgb' : Nat.Coprime g b' := Nat.coprime_of_squarefree_mul (hb' ▸ hb)
-  have hl : a.lcm b = g * (a' * b') := by
-    apply Nat.eq_of_mul_eq_mul_left hg
-    rw [Nat.gcd_mul_lcm]
-    conv_lhs => rw [ha', hb']
-    ring
-  rw [hl, Nat.totient_mul (Nat.Coprime.mul_right hga' hgb'), Nat.totient_mul hab']
-  conv_rhs => rw [ha', hb', Nat.totient_mul hga', Nat.totient_mul hgb']
-  ring
+Source: derived here, from the multiplicativity of `φ`; with `sum_divisors_sieveG` it gives
+[J. Maynard, *Small gaps between primes* (proof of Lemma 5.2, (5.21))][maynard2015smallgaps]. -/
+theorem totient_lcm_mul_totient_gcd {a b : ℕ} (_ha : Squarefree a) (_hb : Squarefree b) :
+    (a.lcm b).totient * (a.gcd b).totient = a.totient * b.totient :=
+  isMultiplicative_totientArith.lcm_apply_mul_gcd_apply
 
 end MathlibExt.NumberTheory.MaynardSieve

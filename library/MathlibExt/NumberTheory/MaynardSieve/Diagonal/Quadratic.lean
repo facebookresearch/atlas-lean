@@ -18,8 +18,8 @@ import Mathlib.Tactic
 /-!
 # A generic diagonalisation of Maynard's quadratic forms
 
-The common combinatorial core of the proofs of Lemmas 5.1 and 5.2 of J. Maynard,
-*Small gaps between primes* (arXiv:1311.4600). A pair `(d, e)` of `k`-tuples is expanded with
+The common combinatorial core of the proofs of Lemmas 5.1 and 5.2 of Maynard's paper on small
+gaps between primes. A pair `(d, e)` of `k`-tuples is expanded with
 one auxiliary variable `t(i, j)` for every pair of indices: on the diagonal `t(i, i)` runs over
 common divisors of `dᵢ, eᵢ` with weight `h` (`h = φ` for `S₁`, `h = g` for `S₂`); off the
 diagonal `t(i, j)` runs over common divisors of `dᵢ, eⱼ` with weight `μ`, which detects
@@ -31,6 +31,10 @@ When `Z(r) = Y(r) ∏ μ(rᵢ) / h(rᵢ)` for a supported family `Y`, the diagon
 `∑_u Y(u)² / ∏ h(uᵢ)` and the others contribute at most
 `k² Y_max² T^{k - |I|} σ_D σ^{k²}` (`abs_sum_quadratic_sub_le`), where `I` is a set of indices
 on which `Y` is supported at `1`.
+
+## References
+
+* [J. Maynard, *Small gaps between primes* (Lemmas 5.1 and 5.2)][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -44,25 +48,24 @@ variable {k M W : ℕ}
 /-- The weight of the auxiliary variable `t(i, j) = x`: `h(x)` on the diagonal, `μ(x)` off
 it.
 
-Source: derived here, after the weights `φ(uᵢ)` of (5.6), `g(uᵢ)` of (5.22) and `μ(s_{i,j})` in the
-proofs of Lemmas 5.1 and 5.2 of J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015)
-383–413 (arXiv:1311.4600v3). -/
+Source: derived here, after the weights `φ(uᵢ)` of (5.6), `g(uᵢ)` of (5.22) and `μ(s_{i,j})` in
+[J. Maynard, *Small gaps between primes* (proofs of Lemmas 5.1 and 5.2)][maynard2015smallgaps]. -/
 noncomputable def pairWeight (h : ℕ → ℝ) (p : Fin k × Fin k) (x : ℕ) : ℝ :=
   if p.1 = p.2 then h x else ((ArithmeticFunction.moebius x : ℤ) : ℝ)
 
 /-- The row lcm `R(t)ᵢ = lcm_j t(i, j)`.
 
 Source: derived here; for Maynard's variables (`t(i, i) = uᵢ`, `t(i, j) = s_{i,j}`), which he
-restricts to be pairwise coprime, it is his `aᵢ = uᵢ ∏_{j ≠ i} s_{i,j}` of (5.10) in J. Maynard,
-*Small gaps between primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3). -/
+restricts to be pairwise coprime, it is his `aᵢ = uᵢ ∏_{j ≠ i} s_{i,j}` of
+[J. Maynard, *Small gaps between primes* (Section 5, (5.10))][maynard2015smallgaps]. -/
 def rowLcm (t : Fin k × Fin k → ℕ) (i : Fin k) : ℕ :=
   univ.lcm fun j => t (i, j)
 
 /-- The column lcm `C(t)ⱼ = lcm_i t(i, j)`.
 
 Source: derived here; for Maynard's variables (`t(i, i) = uᵢ`, `t(i, j) = s_{i,j}`), which he
-restricts to be pairwise coprime, it is his `bⱼ = uⱼ ∏_{i ≠ j} s_{i,j}` of (5.10) in J. Maynard,
-*Small gaps between primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3). -/
+restricts to be pairwise coprime, it is his `bⱼ = uⱼ ∏_{i ≠ j} s_{i,j}` of
+[J. Maynard, *Small gaps between primes* (Section 5, (5.10))][maynard2015smallgaps]. -/
 def colLcm (t : Fin k × Fin k → ℕ) (j : Fin k) : ℕ :=
   univ.lcm fun i => t (i, j)
 
@@ -91,8 +94,8 @@ private theorem dvd_colLcm (t : Fin k × Fin k → ℕ) (i j : Fin k) : t (i, j)
  (∑_{e ∈ B, C(t)ⱼ ∣ eⱼ ∀ j} a_e)`, with `R = rowLcm` and `C = colLcm`.
 
 Source: derived here; it generalises the expansion (5.4)–(5.6) and the exchange of summations
-leading to (5.10), and their analogues (5.21)–(5.24) for Lemma 5.2, in J. Maynard, *Small gaps
-between primes*, Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3). -/
+leading to (5.10), and their analogues (5.21)–(5.24) for Lemma 5.2, in
+[J. Maynard, *Small gaps between primes* (Section 5)][maynard2015smallgaps]. -/
 theorem sum_sum_mul_prod_sum_divisors_gcd (B : Finset (Fin k → ℕ)) (hB : B ⊆ sieveBox k M)
     (a : (Fin k → ℕ) → ℝ) (w : Fin k × Fin k → ℕ → ℝ) :
     ∑ d ∈ B, ∑ e ∈ B, a d * a e * ∏ p, ∑ x ∈ (Nat.gcd (d p.1) (e p.2)).divisors, w p x =
@@ -139,22 +142,21 @@ theorem sum_sum_mul_prod_sum_divisors_gcd (B : Finset (Fin k → ℕ)) (hB : B �
         ring
 
 /-- A function multiplicative over coprime pairs is multiplicative over pairwise coprime
-finite products. -/
+finite products of nonzero factors (Mathlib's `ArithmeticFunction.IsMultiplicative.map_prod`
+applied to `f` with its value at `0` replaced by `0`). -/
 private theorem map_prod_of_coprime_mul {ι : Type*} (f : ℕ → ℝ) (h1 : f 1 = 1)
     (hmul : ∀ a b, Nat.Coprime a b → f (a * b) = f a * f b) (s : Finset ι) (t : ι → ℕ)
-    (hs : (s : Set ι).Pairwise (Function.onFun Nat.Coprime t)) :
+    (ht : ∀ i, t i ≠ 0) (hs : (s : Set ι).Pairwise (Function.onFun Nat.Coprime t)) :
     f (∏ i ∈ s, t i) = ∏ i ∈ s, f (t i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp [h1]
-  | insert a s ha ih =>
-    rw [prod_insert ha, prod_insert ha]
-    have hs' : (s : Set ι).Pairwise (Function.onFun Nat.Coprime t) :=
-      hs.mono (by simp)
-    have hcop : Nat.Coprime (t a) (∏ i ∈ s, t i) := by
-      refine Nat.Coprime.prod_right fun i hi => ?_
-      exact hs (by simp) (by simp [hi]) (by rintro rfl; exact ha hi)
-    rw [hmul _ _ hcop, ih hs']
+  let F : ArithmeticFunction ℝ := ⟨fun n => if n = 0 then 0 else f n, by simp⟩
+  have hF : F.IsMultiplicative := by
+    refine ⟨by simp [F, h1], fun {m n} hmn => ?_⟩
+    rcases eq_or_ne m 0 with rfl | hm
+    · simp [F]
+    rcases eq_or_ne n 0 with rfl | hn
+    · simp [F]
+    simp [F, hm, hn, hmul m n hmn]
+  simpa [F, ht, Finset.prod_eq_zero_iff] using hF.map_prod t s hs
 
 /-- The row lcm of a matrix that is `1` off the diagonal is its diagonal. -/
 private theorem rowLcm_of_offDiag_one {t : Fin k × Fin k → ℕ} (ht : ∀ p : Fin k × Fin k, p.1 ≠ p.2 →
@@ -221,11 +223,12 @@ private theorem abs_quadratic_term_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
   obtain ⟨-, hRsq, hRcop, hRI⟩ := hYsupp _ hYR
   obtain ⟨-, hCsq, hCcop, -⟩ := hYsupp _ hYC
   have ht1 : ∀ p, 1 ≤ t p := fun p => (mem_pairBox.1 ht p).1
+  have ht0 : ∀ p, t p ≠ 0 := fun p => by have := ht1 p; omega
   have hsq : ∀ p : Fin k × Fin k, Squarefree (t p) := fun p =>
     (squarefree_of_squarefree_prod hRsq p.1).squarefree_of_dvd (dvd_rowLcm t p.1 p.2)
   have hcop : ∀ p : Fin k × Fin k, Nat.Coprime (t p) W := fun p =>
     (Nat.coprime_fintype_prod_left_iff.mp hRcop p.1).coprime_dvd_left (dvd_rowLcm t p.1 p.2)
-  have hpos : ∀ p, 0 < h (t p) := fun p => hhpos _ (by have := ht1 p; omega) (hcop p)
+  have hpos : ∀ p, 0 < h (t p) := fun p => hhpos _ (ht0 p) (hcop p)
   have hrow : ∀ i, ((univ : Finset (Fin k)) : Set (Fin k)).Pairwise
       (Function.onFun Nat.Coprime fun j => t (i, j)) := fun i j _ j' _ hjj' =>
     ((coprime_apply_of_squarefree_prod hCsq hjj').coprime_dvd_left
@@ -236,10 +239,10 @@ private theorem abs_quadratic_term_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
       (dvd_rowLcm t i j)).coprime_dvd_right (dvd_rowLcm t i' j)
   have hhR : ∀ i, h (rowLcm t i) = ∏ j, h (t (i, j)) := fun i => by
     rw [rowLcm, Finset.lcm_eq_prod (hrow i)]
-    exact map_prod_of_coprime_mul h hh1 hhmul _ _ (hrow i)
+    exact map_prod_of_coprime_mul h hh1 hhmul _ _ (fun j => ht0 (i, j)) (hrow i)
   have hhC : ∀ j, h (colLcm t j) = ∏ i, h (t (i, j)) := fun j => by
     rw [colLcm, Finset.lcm_eq_prod (hcol j)]
-    exact map_prod_of_coprime_mul h hh1 hhmul _ _ (hcol j)
+    exact map_prod_of_coprime_mul h hh1 hhmul _ _ (fun i => ht0 (i, j)) (hcol j)
   -- bound for `|Z|`
   have hZbound : ∀ r : Fin k → ℕ, (∀ i, 0 < h (r i)) →
       |Z r| ≤ Ymax * ∏ i, (h (r i))⁻¹ := fun r hr => by
@@ -367,9 +370,9 @@ where `w(t) = ∏_{(i,j)} pairWeight h (i, j) (t(i, j))`, `R = rowLcm`, `C = col
 `T = ∑_{1 ≤ x ≤ M, (x, W) = 1} μ(x)²/h(x)`, `σ = ∑_{1 ≤ s ≤ M} μ(s)²/h(s)²` and
 `σ_D = ∑_{2 ≤ s ≤ M, p ∣ s ⇒ p > D} μ(s)²/h(s)²`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), proofs of Lemma 5.1, (5.10)–(5.13), and Lemma 5.2, (5.24)–(5.26), with `D` in
-the role of `D₀`; the explicit bound is derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (proofs of Lemma 5.1, (5.10)–(5.13), and
+Lemma 5.2, (5.24)–(5.26))][maynard2015smallgaps], with `D` in the role of `D₀`; the explicit bound
+is derived here. -/
 theorem abs_sum_quadratic_sub_le (hh0 : ∀ n, 0 ≤ h n) (hh1 : h 1 = 1)
     (hhmul : ∀ a b, Nat.Coprime a b → h (a * b) = h a * h b)
     (hhpos : ∀ n, n ≠ 0 → Nat.Coprime n W → 0 < h n)
@@ -552,8 +555,8 @@ every `i`, then `∏_{(i,j)} ∑_{x ∣ (dᵢ, eⱼ)} w_{ij}(x) = (∏ Gᵢ) · 
 where `w_{ij} = pairWeight h (i, j)`.
 
 Source: derived here; off the diagonal it is the detection of `(dᵢ, eⱼ) = 1` by
-`∑_{s ∣ dᵢ, eⱼ} μ(s)` before (5.6) in J. Maynard, *Small gaps between primes*, Ann. of Math. 181
-(2015) 383–413 (arXiv:1311.4600v3). -/
+`∑_{s ∣ dᵢ, eⱼ} μ(s)` before (5.6) in
+[J. Maynard, *Small gaps between primes* (Section 5)][maynard2015smallgaps]. -/
 theorem prod_sum_divisors_gcd_pairWeight (h : ℕ → ℝ) (d e : Fin k → ℕ) (G : Fin k → ℝ)
     (hG : ∀ i, ∑ x ∈ (Nat.gcd (d i) (e i)).divisors, h x = G i) :
     ∏ p : Fin k × Fin k, ∑ x ∈ (Nat.gcd (d p.1) (e p.2)).divisors, pairWeight h p x =

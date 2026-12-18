@@ -33,7 +33,8 @@ namespace MathlibExtTest.NumberTheory.MaynardSmallGapsSieve
 open Finset MathlibExt.NumberTheory.MaynardSieve
 
 -- `sieveG` is the product over the distinct prime factors, so it agrees with Maynard's
--- completely multiplicative `g` only on squarefree arguments: `g(25) = 9`.
+-- completely multiplicative `g` on squarefree arguments; elsewhere the two may differ
+-- (`g(25) = 9`) or agree (`g(9) = 1`).
 example : sieveG 15 = 3 := by
   rw [sieveG, show (15 : ℕ) = 3 * 5 by rfl, Nat.primeFactors_mul (by norm_num) (by norm_num),
     Nat.prime_three.primeFactors, Nat.prime_five.primeFactors]
@@ -42,6 +43,28 @@ example : sieveG 15 = 3 := by
 example : sieveG 25 = 3 := by
   rw [sieveG, show (25 : ℕ) = 5 ^ 2 by rfl, Nat.primeFactors_prime_pow (by norm_num) Nat.prime_five]
   norm_num
+
+example : sieveG 9 = 1 := by
+  rw [sieveG, show (9 : ℕ) = 3 ^ 2 by rfl, Nat.primeFactors_prime_pow (by norm_num) Nat.prime_three]
+  norm_num
+
+-- Even arguments: `sieveG 2 = 0`, and Lean's `x / 0 = 0` makes even terms of the `sieveG` sums
+-- vanish.
+example : sieveG 2 = 0 := by
+  rw [sieveG, Nat.prime_two.primeFactors]
+  norm_num
+
+example : sumInvGSq 2 = 1 := by
+  rw [sumInvGSq, show Icc 1 2 = {1, 2} by decide]
+  simp [sieveG, Nat.prime_two.primeFactors]
+
+example : sumInvGSqTail 2 1 = 0 := by
+  rw [sumInvGSqTail, Finset.sum_filter, show Icc 2 2 = {2} by decide]
+  simp [sieveG, Nat.prime_two.primeFactors]
+
+example : sumInvGCoprime 2 1 = 1 := by
+  rw [sumInvGCoprime, show ({u ∈ Icc 1 2 | Nat.Coprime u 1} : Finset ℕ) = {1, 2} by decide]
+  simp [sieveG, Nat.prime_two.primeFactors]
 
 example : (sieveBox 2 3).card = 9 := by
   simp [sieveBox, Fintype.card_piFinset]

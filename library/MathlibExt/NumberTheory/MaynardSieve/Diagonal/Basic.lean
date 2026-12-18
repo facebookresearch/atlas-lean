@@ -15,8 +15,8 @@ import Mathlib.Tactic
 /-!
 # Maynard's sieve weights: support, inversion and size
 
-For a supported family `y` (see `IsSieveSupported`) we prove, following Section 5 of
-J. Maynard, *Small gaps between primes* (arXiv:1311.4600):
+For a supported family `y` (see `IsSieveSupported`) we prove, following Section 5 of Maynard's
+paper on small gaps between primes:
 
 * `sieveLambda_support`, `sieveYm_support`: the weights `λ_d` and `y_r^{(m)}` inherit the
   support of `y` (and `y_r^{(m)} ≠ 0` forces `r_m = 1`);
@@ -25,6 +25,10 @@ J. Maynard, *Small gaps between primes* (arXiv:1311.4600):
 * `abs_sieveLambda_le_mul_sumInvTotient_pow`: the size bound
   `|λ_d| ≤ y_max (∏ dᵢ / φ(dᵢ)) T^k` with `T = ∑_{u ≤ M} μ(u)² / φ(u)` (the algebraic part of
   the bound for `λ_max` ending in (5.9)).
+
+## References
+
+* [J. Maynard, *Small gaps between primes* (Section 5)][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -45,9 +49,9 @@ theorem mem_sieveBox {r : Fin k → ℕ} : r ∈ sieveBox k M ↔ ∀ i, 1 ≤ r
 `sieveLambda M y d ≠ 0`, then `d ∈ sieveBox k M`, and `∏ dᵢ` is squarefree, coprime to `W` and
 at most `M`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), Section 5: the support of `λ_d` required at the start of the section, which
-(5.8) gives for supported `y`; the proof is derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (Section 5)][maynard2015smallgaps]: the support of
+`λ_d` required at the start of the section, which (5.8) gives for supported `y`; the proof is
+derived here. -/
 theorem sieveLambda_support (hy : IsSieveSupported M W y) {d : Fin k → ℕ}
     (h : sieveLambda M y d ≠ 0) :
     d ∈ sieveBox k M ∧ Squarefree (∏ i, d i) ∧ Nat.Coprime (∏ i, d i) W ∧ ∏ i, d i ≤ M := by
@@ -70,8 +74,8 @@ theorem sieveLambda_support (hy : IsSieveSupported M W y) {d : Fin k → ℕ}
 `∑_{d ∈ sieveBox k M, rᵢ ∣ dᵢ ∀ i, d_m = 1} λ_d / ∏ᵢ φ(dᵢ)` of Maynard's `y_r^{(m)}` is nonzero,
 then `r ∈ sieveBox k M`, `∏ rᵢ` is squarefree, coprime to `W` and at most `M`, and `r_m = 1`.
 
-Source: derived here; compare the remark after (5.23) of J. Maynard, *Small gaps between primes*,
-Ann. of Math. 181 (2015) 383–413 (arXiv:1311.4600v3). -/
+Source: derived here; compare
+[J. Maynard, *Small gaps between primes* (Section 5, after (5.23))][maynard2015smallgaps]. -/
 theorem sieveYm_sum_support (hy : IsSieveSupported M W y) {m : Fin k} {r : Fin k → ℕ}
     (h : ∑ d ∈ sieveBox k M with (∀ i, r i ∣ d i) ∧ d m = 1,
       sieveLambda M y d / ∏ i, ((d i).totient : ℝ) ≠ 0) :
@@ -95,9 +99,8 @@ theorem sieveYm_sum_support (hy : IsSieveSupported M W y) {m : Fin k} {r : Fin k
 `sieveYm M m y r ≠ 0`, then `r ∈ sieveBox k M`, `∏ rᵢ` is squarefree, coprime to `W` and at most
 `M`, and `r_m = 1`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), the remark after (5.23) that `y_r^{(m)} = 0` unless `r_m = 1`; the rest is
-derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (Section 5, after (5.23))][maynard2015smallgaps],
+the remark that `y_r^{(m)} = 0` unless `r_m = 1`; the rest is derived here. -/
 theorem sieveYm_support (hy : IsSieveSupported M W y) {m : Fin k} {r : Fin k → ℕ}
     (h : sieveYm M m y r ≠ 0) :
     r ∈ sieveBox k M ∧ Squarefree (∏ i, r i) ∧ Nat.Coprime (∏ i, r i) W ∧ ∏ i, r i ≤ M ∧
@@ -108,17 +111,9 @@ theorem sieveYm_support (hy : IsSieveSupported M W y) {m : Fin k} {r : Fin k →
 private theorem sum_moebius_between {r a : ℕ} (ha : a ∈ Icc 1 M) (hsq : Squarefree a) :
     ∑ x ∈ (Icc 1 M).filter (fun x => r ∣ x ∧ x ∣ a), ((ArithmeticFunction.moebius x : ℤ) : ℝ) =
       if r = a then ((ArithmeticFunction.moebius r : ℤ) : ℝ) else 0 := by
+  rw [filter_Icc_dvd_dvd_eq ha]
   rw [mem_Icc] at ha
   have ha0 : a ≠ 0 := by omega
-  have hset : (Icc 1 M).filter (fun x => r ∣ x ∧ x ∣ a) = a.divisors.filter (r ∣ ·) := by
-    ext x
-    simp only [mem_filter, mem_Icc, Nat.mem_divisors]
-    constructor
-    · rintro ⟨-, h1, h2⟩; exact ⟨⟨h2, ha0⟩, h1⟩
-    · rintro ⟨⟨h2, -⟩, h1⟩
-      exact ⟨⟨Nat.pos_of_dvd_of_pos h2 (by omega), (Nat.le_of_dvd (by omega) h2).trans ha.2⟩,
-        h1, h2⟩
-  rw [hset]
   by_cases hra : r ∣ a
   · rw [sum_divisors_filter_dvd hra ha0]
     have hcop : Nat.Coprime r (a / r) := by
@@ -159,9 +154,9 @@ private theorem sum_moebius_between {r a : ℕ} (ha : a ∈ Icc 1 M) (hsq : Squa
 `∑_{d ∈ sieveBox k M, rᵢ ∣ dᵢ ∀ i} λ_d / ∏ dᵢ = y_r ∏ᵢ μ(rᵢ) / φ(rᵢ)`,
 where `λ_d = sieveLambda M y d`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), (5.7) and (5.8): Maynard defines `y` from `λ` by (5.7) and inverts it in (5.8);
-here `λ` is defined from `y` by (5.8) and (5.7) is derived. -/
+Source: [J. Maynard, *Small gaps between primes* (Section 5, (5.7), (5.8))][maynard2015smallgaps]:
+Maynard defines `y` from `λ` by (5.7) and inverts it in (5.8); here `λ` is defined from `y` by (5.8)
+and (5.7) is derived. -/
 theorem sum_sieveLambda_div_prod (hy : IsSieveSupported M W y) (r : Fin k → ℕ) :
     ∑ d ∈ sieveBox k M with ∀ i, r i ∣ d i, sieveLambda M y d / ∏ i, (d i : ℝ) =
       y r * ∏ i, ((ArithmeticFunction.moebius (r i) : ℤ) : ℝ) / ((r i).totient : ℝ) := by
@@ -330,9 +325,8 @@ private theorem abs_sieveLambda_le (hy : IsSieveSupported M W y) {ymax : ℝ}
 for all `r`, then `|λ_d| ≤ y_max (∏ᵢ dᵢ / φ(dᵢ)) (∑_{1 ≤ u ≤ M} μ(u)² / φ(u))^k`, where
 `λ_d = sieveLambda M y d`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), Section 5, the bound for `λ_max` ending in (5.9); this coordinatewise form is
-derived here. -/
+Source: [J. Maynard, *Small gaps between primes* (Section 5, (5.9))][maynard2015smallgaps], the
+bound for `λ_max` ending in (5.9); this coordinatewise form is derived here. -/
 theorem abs_sieveLambda_le_mul_sumInvTotient_pow (hy : IsSieveSupported M W y) {ymax : ℝ}
     (hymax : ∀ r, |y r| ≤ ymax)
     (d : Fin k → ℕ) :

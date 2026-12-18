@@ -16,12 +16,16 @@ import Mathlib.Tactic
 /-!
 # Maynard's `y^{(m)}` in terms of `y`
 
-The algebraic part of the proof of Lemma 5.3 of J. Maynard, *Small gaps between primes*
-(arXiv:1311.4600): for `r` in the box with `∏ rᵢ` squarefree and `r_m = 1`,
+The algebraic part of the proof of Lemma 5.3 of Maynard's paper on small gaps between primes:
+for `r` in the box with `∏ rᵢ` squarefree and `r_m = 1`,
 `y_r^{(m)} = (∏_{i ≠ m} sieveG(rᵢ) rᵢ / φ(rᵢ)²) ∑_{a ≤ M} y_{r_1, …, a, …, r_k} / φ(a)` up to
 an error at most `k y_max (∏_{i ≠ m} sieveG(rᵢ) rᵢ / φ(rᵢ)²) T σ_D σ^k`, with
 `T = ∑_{u ≤ M, (u, W) = 1} μ(u)²/φ(u)`, `σ = ∑_{s ≤ M} μ(s)²/φ(s)²` and `σ_D` the part of `σ`
 over `s > 1` with all prime factors above `D`.
+
+## References
+
+* [J. Maynard, *Small gaps between primes* (Lemma 5.3)][maynard2015smallgaps]
 -/
 
 @[expose] public section
@@ -55,8 +59,7 @@ private theorem isMultiplicative_mobTotAF : mobTotAF.IsMultiplicative := by
   push_cast
   rw [mul_div_mul_comm]
 
-/-- `∑_{e ∣ n} μ(e) e / φ(e) = μ(n) / φ(n)` for squarefree `n` (Maynard, proof of
-Lemma 5.3). -/
+/-- `∑_{e ∣ n} μ(e) e / φ(e) = μ(n) / φ(n)` for squarefree `n`. -/
 private theorem sum_divisors_moebius_mul_div_totient {n : ℕ} (hn : Squarefree n) :
     ∑ e ∈ n.divisors, ((ArithmeticFunction.moebius e : ℤ) : ℝ) * e / (e.totient : ℝ) =
       ((ArithmeticFunction.moebius n : ℤ) : ℝ) / (n.totient : ℝ) := by
@@ -92,17 +95,9 @@ private theorem sum_between_mobIdTot {r a : ℕ} (ha : a ∈ Icc 1 M) (hsq : Squ
         ((ArithmeticFunction.moebius x : ℤ) : ℝ) * x / (x.totient : ℝ) =
       if r ∣ a then (((ArithmeticFunction.moebius r : ℤ) : ℝ) * r / (r.totient : ℝ)) *
         (((ArithmeticFunction.moebius (a / r) : ℤ) : ℝ) / ((a / r).totient : ℝ)) else 0 := by
+  rw [filter_Icc_dvd_dvd_eq ha]
   rw [mem_Icc] at ha
   have ha0 : a ≠ 0 := by omega
-  have hset : (Icc 1 M).filter (fun x => r ∣ x ∧ x ∣ a) = a.divisors.filter (r ∣ ·) := by
-    ext x
-    simp only [mem_filter, mem_Icc, Nat.mem_divisors]
-    constructor
-    · rintro ⟨-, h1, h2⟩; exact ⟨⟨h2, ha0⟩, h1⟩
-    · rintro ⟨⟨h2, -⟩, h1⟩
-      exact ⟨⟨Nat.pos_of_dvd_of_pos h2 (by omega), (Nat.le_of_dvd (by omega) h2).trans ha.2⟩,
-        h1, h2⟩
-  rw [hset]
   by_cases hra : r ∣ a
   · rw [ite_eq_left hra, sum_divisors_filter_dvd hra ha0]
     have hcop : Nat.Coprime r (a / r) := by
@@ -126,10 +121,9 @@ relative to `M` and `W` (`IsSieveSupported`), let every prime `p ≤ D` divide `
 `y_r^{(m)} = sieveYm M m y r`, `c_r = ∏_{i ≠ m} sieveG(rᵢ) rᵢ / φ(rᵢ)²`,
 `T = sumInvTotientCoprime M W`, `σ_D = sumInvTotientSqTail M D` and `σ = sumInvTotientSq M`.
 
-Source: J. Maynard, *Small gaps between primes*, Ann. of Math. 181 (2015) 383–413
-(arXiv:1311.4600v3), Lemma 5.3 and its proof, (5.28)–(5.32), with `D` in the role of `D₀`; the
-explicit error bound is derived here, and the product `c_r` is kept rather than replaced by
-`1 + O(D₀⁻¹)`. -/
+Source: [J. Maynard, *Small gaps between primes* (Lemma 5.3 and its proof,
+(5.28)–(5.32))][maynard2015smallgaps], with `D` in the role of `D₀`; the explicit error bound is
+derived here, and the product `c_r` is kept rather than replaced by `1 + O(D₀⁻¹)`. -/
 theorem abs_sieveYm_sub_le (hy : IsSieveSupported M W y) {D : ℕ}
     (hD : ∀ p, p.Prime → p ≤ D → p ∣ W) {ymax : ℝ} (hymax : ∀ r, |y r| ≤ ymax) {m : Fin k}
     {r : Fin k → ℕ} (hr : r ∈ sieveBox k M) (hrsq : Squarefree (∏ i, r i)) (hrm : r m = 1) :
