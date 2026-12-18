@@ -33,10 +33,11 @@ arc `(u, v)` with indices `(j₁, j₂)`, `u` is listed in `T` or the arc of `A`
 enumerated, so the certificate stays short when `n` is large.
 
 * `check_sound`, `check_complete`: a passing certificate gives a well-formed instance with a
-  kernel, the vertices that `T` lists together with the vertices on no arc; and a kernel `S` of a
-  well-formed instance passes the certificate of the arc endpoints in `S`, with the index of the
-  first arc from each endpoint outside `S` into `S` (`certificateOf`), which has at most
-  `11 (|x| + 1)²` bits on an encoding `x` (`length_certificateOf_le_of_decode`).
+  kernel, the vertices below `n` that `T` lists together with the vertices on no arc; and a kernel
+  `S` of a well-formed instance passes the certificate that lists the arc endpoints in `S` and
+  gives, for both endpoints of each arc, the index of the first arc from that endpoint into `S`
+  (`certificateOf`), which has at most `11 (|x| + 1)²` bits on an encoding `x`
+  (`length_certificateOf_le_of_decode`).
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop` (`polyVerify`); `checkRaw_eq` relates
   it to `check`. Repeated arcs are found by the frame-multiplicity check
@@ -104,7 +105,6 @@ private theorem listed_iff (T : List ℕ) (v : ℕ) : listed T v = true ↔ v �
 /-- **Soundness.** A passing certificate gives a well-formed instance with a kernel. -/
 private theorem check_sound {i : KernelInstance} {C : Certificate} (h : check i C = true) :
     WellFormed i ∧ KernelFeasible i := by
-  classical
   obtain ⟨n, A⟩ := i
   obtain ⟨T, W⟩ := C
   simp only [check, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at h
@@ -117,21 +117,21 @@ private theorem check_sound {i : KernelInstance} {C : Certificate} (h : check i 
     exact ⟨this.1.1, this.1.2, this.2⟩
   refine ⟨⟨hnd, hok'⟩, ?_⟩
   -- The kernel: the vertices that `T` lists and the vertices on no arc.
-  refine ⟨Finset.univ.filter fun v : Fin n => (v : ℕ) ∈ T ∨ ∀ a ∈ A, a.1 ≠ v ∧ a.2 ≠ v,
-    fun u hu v hv huv => ?_, fun u hu => ?_⟩
+  set S : Finset (Fin n) :=
+    Finset.univ.filter fun v : Fin n => (v : ℕ) ∈ T ∨ ∀ a ∈ A, a.1 ≠ v ∧ a.2 ≠ v with hS
+  refine ⟨S, fun u hu v hv huv => ?_, fun u hu => ?_⟩
   · change ((u : ℕ), (v : ℕ)) ∈ A at huv
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
+    simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and] at hu hv
     have hu' : (u : ℕ) ∈ T := hu.resolve_right fun h => (h _ huv).1 rfl
     have hv' : (v : ℕ) ∈ T := hv.resolve_right fun h => (h _ huv).2 rfl
     have h1 := (listed_iff T u).mpr hu'
     have h2 := (listed_iff T v).mpr hv'
     have := hind _ huv
     simp [arcIndep, h1, h2] at this
-  · simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_or, not_forall] at hu
+  · simp only [hS, Finset.mem_filter, Finset.mem_univ, true_and, not_or, not_forall] at hu
     obtain ⟨huT, a, ha, hau⟩ := hu
-    have key : ∀ j, absorbed A T u j = true →
-        ∃ v ∈ Finset.univ.filter fun v : Fin n => (v : ℕ) ∈ T ∨ ∀ a ∈ A, a.1 ≠ v ∧ a.2 ≠ v,
-          (Graph (n, A)).Adj u v := by
+    -- An index that passes `absorbed` for `u` names an arc from `u` into `S`.
+    have key : ∀ j, absorbed A T u j = true → ∃ v ∈ S, (Graph (n, A)).Adj u v := by
       intro j hj
       simp only [absorbed, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, listed_iff]
         at hj
@@ -139,7 +139,7 @@ private theorem check_sound {i : KernelInstance} {C : Certificate} (h : check i 
       · exact absurd hj huT
       · rw [List.getD_eq_getElem _ _ hjl] at hj1 hj2
         have hmem := List.getElem_mem hjl
-        refine ⟨⟨A[j].2, (hok' _ hmem).2.1⟩, by simp [hj2], ?_⟩
+        refine ⟨⟨A[j].2, (hok' _ hmem).2.1⟩, by simp [hS, hj2], ?_⟩
         change ((u : ℕ), A[j].2) ∈ A
         rw [← hj1]
         exact hmem
@@ -170,14 +170,7 @@ private def certificateOf (A : List (ℕ × ℕ)) (p : ℕ → Bool) : Certifica
 
 private theorem mem_endpoints {A : List (ℕ × ℕ)} {v : ℕ} :
     v ∈ A.flatMap (fun a => [a.1, a.2]) ↔ ∃ a ∈ A, a.1 = v ∨ a.2 = v := by
-  simp only [List.mem_flatMap, List.mem_cons, List.not_mem_nil, or_false]
-  constructor
-  · rintro ⟨a, ha, h | h⟩
-    · exact ⟨a, ha, Or.inl h.symm⟩
-    · exact ⟨a, ha, Or.inr h.symm⟩
-  · rintro ⟨a, ha, h | h⟩
-    · exact ⟨a, ha, Or.inl h.symm⟩
-    · exact ⟨a, ha, Or.inr h.symm⟩
+  simp [eq_comm]
 
 /-- **Completeness.** A kernel of a well-formed instance passes the certificate of its arc
 endpoints. -/
@@ -186,7 +179,6 @@ private theorem check_complete {n : ℕ} {A : List (ℕ × ℕ)} (hw : WellForme
     (hS₂ : ∀ u ∉ S, ∃ v ∈ S, (Graph (n, A)).Adj u v) :
     check (n, A) (certificateOf A fun v => decide (∃ h : v < n, (⟨v, h⟩ : Fin n) ∈ S)) =
       true := by
-  classical
   obtain ⟨hnd, hok⟩ := hw
   set p : ℕ → Bool := fun v => decide (∃ h : v < n, (⟨v, h⟩ : Fin n) ∈ S) with hp
   -- On an arc endpoint, `T` lists exactly the vertices of `S`.
@@ -271,8 +263,8 @@ private def arcAbsorbedRaw (c a jj : List Bool) : Bool :=
 /-! ### Repeated arcs
 
 The arcs of a decoded instance repeat exactly when their frames, with both binary numbers
-normalized, repeat; `countCheck` decides that. Sibling membership proofs that check a list of pairs
-of numbers for repetitions use the same glue. -/
+normalized, repeat; `countCheck` decides that. Sibling membership proofs use the same glue, such as
+`CSLibExt.Complexity.NPComplete.KAnonymityMemNP` for the rows of its table. -/
 
 /-- One step of the scan that normalizes the two binary numbers of an arc. The first component of
 the state is `some false` before a marker bit of the first number, `some true` before one of its
@@ -378,8 +370,8 @@ private theorem countCheck_frames (L : List (List Bool)) :
 
 private theorem nodupRaw_eq {x : List Bool} {A : List (ℕ × ℕ)} (h : bitDecode x = some A) :
     countCheck false (canonArcs x) [true, true] = decide A.Nodup := by
-  have hinj : Function.Injective (bitEncode (α := ℕ × ℕ)) := fun a b hab =>
-    Option.some.inj (by rw [← bitDecode_bitEncode a, hab, bitDecode_bitEncode])
+  have hinj : Function.Injective (bitEncode (α := ℕ × ℕ)) :=
+    Computability.Encoding.encode_injective _
   rw [canonArcs_eq h, countCheck_frames]
   simp only [List.nodup_map_iff hinj]
 
@@ -590,7 +582,6 @@ private theorem length_certificateOf_le_of_decode {x : List Bool} {n : ℕ} {A :
 polynomial time. -/
 public theorem kernel_mem_NP :
     kernelDec ∈ Cslib.Complexity.NP := by
-  classical
   refine ⟨Polynomial.C 11 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
   cases hx : bitDecode (α := KernelInstance) x with
   | none =>
