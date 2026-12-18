@@ -15,6 +15,10 @@ Combinatorial sorting diameters of classical permutation Cayley graphs: prefix r
 - [Structure and exact order of the $3 \times 3 \times 3$ Rubik's cube group](rubiks-cube-group-structure-and-order.md)
 - [Diameter of the $3 \times 3 \times 3$ Rubik's cube group in the half-turn metric](rubiks-cube-half-turn-diameter.md)
 - [Asymptotic $\Theta(n^2 / \log n)$ diameter of the $n \times n \times n$ Rubik's cube](generalized-rubiks-cube-diameter.md)
+- [Quarter-turn model of the generalized Rubik’s cube](rubiks-cube-quarter-turn-model.md)
+- [Localized three-cycles on a Rubik’s cube cluster](rubiks-cube-local-three-cycles.md)
+- [Even permutations can be realized within one interior cube cluster](rubiks-cube-local-even-permutations.md)
+- [Exponential count of reachable Rubik’s cube colorings](rubiks-cube-reachable-color-count.md)
 
 ## Related topics
 
