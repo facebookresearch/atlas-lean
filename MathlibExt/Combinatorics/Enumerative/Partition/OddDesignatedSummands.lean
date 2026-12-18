@@ -331,29 +331,33 @@ private lemma Bounds.scale {e : ℤ → ℕ} (he : Bounds e) {k : ℕ} (hk : 0 <
 
 private noncomputable def theta (k : ℕ) : S := ∑' z : ℤ, X ^ (k * sq z)
 
+/-- A family of powers `X ^ g i` is summable when each exponent `d` equals `g i` for only
+finitely many indices `i`. -/
+private lemma summable_X_pow_of_finite_fibres {ι : Type*} (g : ι → ℕ)
+    (h : ∀ d, {i | g i = d}.Finite) : Summable (fun i ↦ (X : S) ^ g i) := by
+  refine (WithPiTopology.summable_iff_summable_coeff _).mpr fun d ↦
+    summable_of_hasFiniteSupport ((h d).subset ?_)
+  intro i hi
+  by_contra hn
+  exact hi (by simp [coeff_X_pow, Ne.symm hn])
+
 private lemma theta_sum {k : ℕ} (hk : 0 < k) :
     HasSum (fun z : ℤ ↦ (X : S) ^ (k * sq z)) (theta k) := by
   apply Summable.hasSum
-  refine (WithPiTopology.summable_iff_summable_coeff _).mpr fun d ↦
-    summable_of_hasFiniteSupport ((Set.finite_Icc (-(d : ℤ)) d).subset ?_)
-  intro z hz
-  have h := (bounds_sq.scale hk) z
-  have hd : d = k * sq z := by
-    by_contra hn
-    exact hz (by simp [coeff_X_pow, hn])
-  simpa only [hd, Set.mem_Icc] using h
+  refine summable_X_pow_of_finite_fibres (fun z ↦ k * sq z) fun d ↦
+    (Set.finite_Icc (-(d : ℤ)) d).subset ?_
+  rintro z rfl
+  exact (bounds_sq.scale hk) z
 
 private lemma pair_sum {e f : ℤ → ℕ} {a b : S} (he : Bounds e) (hf : Bounds f)
     (ha : HasSum (fun z : ℤ ↦ (X : S) ^ e z) a) (hb : HasSum (fun z : ℤ ↦ (X : S) ^ f z) b) :
     HasSum (fun p : ℤ × ℤ ↦ (X : S) ^ (e p.1 + f p.2)) (a * b) := by
   simp_rw [pow_add]
   apply ha.mul hb
-  refine (WithPiTopology.summable_iff_summable_coeff _).mpr fun d ↦ summable_of_hasFiniteSupport
-    (((Set.finite_Icc (-(d : ℤ)) d).prod (Set.finite_Icc (-(d : ℤ)) d)).subset ?_)
-  rintro ⟨x, y⟩ h
-  have hd : d = e x + f y := by
-    by_contra hn
-    exact h (by simp [← pow_add, coeff_X_pow, hn])
+  simp_rw [← pow_add]
+  refine summable_X_pow_of_finite_fibres (fun p ↦ e p.1 + f p.2) fun d ↦
+    ((Set.finite_Icc (-(d : ℤ)) d).prod (Set.finite_Icc (-(d : ℤ)) d)).subset ?_
+  rintro ⟨x, y⟩ (rfl : e x + f y = d)
   have hx := he x
   have hy := hf y
   change (_ ≤ x ∧ x ≤ _) ∧ (_ ≤ y ∧ y ≤ _)
@@ -463,41 +467,32 @@ private def parityEquiv : (ℤ × ℤ) ⊕ (ℤ × ℤ) ≃ ℤ × ℤ where
     dsimp
     split_ifs <;> dsimp <;> rw [fold_unfold _ _ (by omega)] <;> exact Prod.ext (by omega) (by omega)
 
+/-- If `x + 3y + 1 = s` and `x - y = d`, then `2 (tri x + 3 tri y) + 1 = s² + 3 d²`, where
+`tri z = 2z² + z`. -/
+private lemma tri_add_three_tri (x y s d : ℤ) (hs : x + 3 * y + 1 = s) (hd : x - y = d) :
+    2 * ((tri x : ℤ) + 3 * tri y) + 1 = s ^ 2 + 3 * d ^ 2 := by
+  rw [cast_tri, cast_tri, ← hs, ← hd]
+  ring
+
 private lemma even_weight (a z : ℤ) :
     let p := parityEquiv (.inl (a, z))
     tri p.1 + 3 * tri p.2 = 6 * sq a + 4 * tri z := by
-  dsimp only
-  generalize hxy : parityEquiv (.inl (a, z)) = p
-  obtain ⟨x, y⟩ := p
+  intro p
   have hp := fold_parity a z
-  have hx := congrArg Prod.fst hxy
-  have hy := congrArg Prod.snd hxy
-  dsimp [parityEquiv] at hx hy
-  have hs : 2 * foldTri a z = x + 3 * y := by omega
-  have hd : 2 * a = x - y := by omega
-  apply Int.ofNat_inj.mp
-  push_cast
-  rw [cast_tri, cast_tri, cast_sq]
-  have hw := fold_weight a z
-  nlinarith only [hw, congrArg (· ^ 2) hs, congrArg (· ^ 2) hd, hs]
+  have h := tri_add_three_tri p.1 p.2 (2 * foldTri a z + 1) (2 * a)
+    (by dsimp [p, parityEquiv]; omega) (by dsimp [p, parityEquiv]; omega)
+  zify [cast_sq]
+  linarith [fold_weight a z]
 
 private lemma odd_weight (a z : ℤ) :
     let p := parityEquiv (.inr (a, z))
     tri p.1 + 3 * tri p.2 = 1 + (2 * sq a + 12 * tri z) := by
-  dsimp only
-  generalize hxy : parityEquiv (.inr (a, z)) = p
-  obtain ⟨x, y⟩ := p
+  intro p
   have hp := fold_parity (a + 1) z
-  have hx := congrArg Prod.fst hxy
-  have hy := congrArg Prod.snd hxy
-  dsimp [parityEquiv] at hx hy
-  have hs : 2 * a = x + 3 * y + 1 := by omega
-  have hd : 2 * foldTri (a + 1) z = x - y - 1 := by omega
-  apply Int.ofNat_inj.mp
-  push_cast
-  rw [cast_tri, cast_tri, cast_sq]
-  have hw := fold_weight (a + 1) z
-  nlinarith only [hw, congrArg (· ^ 2) hs, congrArg (· ^ 2) hd, hd]
+  have h := tri_add_three_tri p.1 p.2 (2 * a) (2 * foldTri (a + 1) z + 1)
+    (by dsimp [p, parityEquiv]; omega) (by dsimp [p, parityEquiv]; omega)
+  zify [cast_sq]
+  linarith [fold_weight (a + 1) z]
 
 private lemma dissection :
     F 1 ^ 3 * F 3 ^ 3 = theta 6 * F 4 ^ 3 + X * (theta 2 * F 12 ^ 3) := by

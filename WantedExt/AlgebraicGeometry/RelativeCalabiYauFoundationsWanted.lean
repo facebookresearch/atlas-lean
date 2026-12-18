@@ -57,10 +57,6 @@ def_wanted dg_category_hochschild_trace (k : Type u) [Field k] (C : DGCat k) : T
 /-- Construct the actual Connes mixed map on that same all-object bar total. -/
 def_wanted dg_category_mixed_trace (k : Type u) [Field k] (C : DGCat k) : TraceMixedModel C
 
-/-- Assemble the full source [[u]] completed product, retaining every coefficient and differential. -/
-def_wanted dg_category_negative_trace (k : Type u) [Field k] (C : DGCat k)
-    (M : TraceMixedModel C) : NegativeTraceModel M
-
 /-- A DG functor induces the fixed trace map on every actual bar tensor. -/
 def_wanted dg_category_trace_map (k : Type u) [Field k] (C D : DGCat k) (f : C ⟶ D)
     (M : TraceMixedModel C) (N : TraceMixedModel D) : TraceMapModel f M N
@@ -70,10 +66,6 @@ def_wanted dg_category_negative_trace_map (k : Type u) [Field k] (C D : DGCat k)
     (f : C ⟶ D) (M : TraceMixedModel C) (N : TraceMixedModel D)
     (F : TraceMapModel f M N) (P : NegativeTraceModel M) (Q : NegativeTraceModel N) :
   NegativeTraceMapModel F P Q
-
-/-- The source forgetful cochain map is the fixed u^0 coefficient projection. -/
-def_wanted dg_category_negative_projection (k : Type u) [Field k] (C : DGCat k)
-    (M : TraceMixedModel C) (N : NegativeTraceModel M) : NegativeProjectionModel N
 
 /-- Assemble the actual trace/product maps as a coherent coefficient functor. -/
 def_wanted dg_category_negative_trace_system (k : Type u) [Field k] : NegativeTraceSystem k
@@ -167,9 +159,6 @@ def_wanted dg_module_diagram_projective_replacement (k : Type u) [Field k]
 
 /-- Construct the actual coherent source DG frames used by Morita mapping-space tests. -/
 def_wanted dg_category_frame_system (k : Type u) [Field k] : DGFrameSystem k
-
-/-- The source coproduct has its exact object set, fully faithful inclusions and zero cross Hom. -/
-def_wanted dg_category_coproduct (k : Type u) [Field k] (A B : DGCat k) : DGCoproductModel A B
 
 /-- The combined DG functor is fixed on both actual coproduct inclusions. -/
 def_wanted dg_category_coproduct_functor (k : Type u) [Field k] (A B X : DGCat k)

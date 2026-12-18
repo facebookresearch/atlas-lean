@@ -94,6 +94,14 @@ private theorem filter_eq_erase (r : ℕ) (hr : 2 ≤ r) (h1 : r - 1 < r) :
 private theorem one_sub_inv_eq (x : ℚ) (hx : x ≠ 0) : 1 - 1 / x = (x - 1) / x := by
   rw [eq_div_iff hx, sub_mul, div_mul_cancel₀ _ hx, one_mul]
 
+/-- If the natural numbers `a i` are nonzero for `i ∈ s`, then in `ℚ` the product over `s` of
+`1 - 1 / a i` equals `(∏ i ∈ s, (a i - 1)) / ∏ i ∈ s, a i`. -/
+private theorem prod_one_sub_inv_eq_div {ι : Type*} (s : Finset ι) (a : ι → ℕ)
+    (ha : ∀ i ∈ s, a i ≠ 0) :
+    ∏ i ∈ s, (1 - 1 / (a i : ℚ)) = (∏ i ∈ s, ((a i : ℚ) - 1)) / ∏ i ∈ s, (a i : ℚ) := by
+  rw [← Finset.prod_div_distrib]
+  exact Finset.prod_congr rfl fun i hi => one_sub_inv_eq _ (by exact_mod_cast ha i hi)
+
 /-- **Bound on unitary Lehmer factorizations.** Let $k$ be an integer and let $x_1, \dots, x_r$ be
 natural numbers. If the spoof factorization $x_1 \cdots x_r$ with every exponent $1$ is a spoof
 $k$-Lehmer factorization (a unitary $k$-Lehmer factorization), then its spoof evaluation
@@ -151,16 +159,12 @@ public theorem spoofEval_le_of_isSpoofLehmer_spoofOfBases (k : ℤ) (x : Multise
       omega
     have hEfin : (∏ i : Fin l.length, ((l.get i : ℕ) : ℤ)) =
         spoofEval (spoofOfBases x) := by
-      have hmap : (fun i : Fin l.length => ((l.get i : ℕ) : ℤ)) =
-          ((fun a : ℕ => (a : ℤ)) ∘ l.get) := rfl
-      rw [eval_spoofOfBases, ← List.prod_ofFn, hmap, ← List.map_ofFn, List.ofFn_get,
-        ← Multiset.prod_coe, ← Multiset.map_coe, hcoe]
+      rw [eval_spoofOfBases, ← hcoe, Multiset.map_coe, Multiset.prod_coe]
+      exact Fin.prod_univ_fun_getElem l (fun a : ℕ => (a : ℤ))
     have hPfin : (∏ i : Fin l.length, ((l.get i : ℤ) - 1)) =
         spoofTotient (spoofOfBases x) := by
-      have hmap : (fun i : Fin l.length => ((l.get i : ℤ) - 1)) =
-          ((fun a : ℕ => ((a : ℤ) - 1)) ∘ l.get) := rfl
-      rw [totient_spoofOfBases, ← List.prod_ofFn, hmap, ← List.map_ofFn, List.ofFn_get,
-        ← Multiset.prod_coe, ← Multiset.map_coe, hcoe]
+      rw [totient_spoofOfBases, ← hcoe, Multiset.map_coe, Multiset.prod_coe]
+      exact Fin.prod_univ_fun_getElem l (fun a : ℕ => (a : ℤ) - 1)
     have heq : k * (∏ i : Fin l.length, ((l.get i : ℤ) - 1)) =
         (∏ i : Fin l.length, ((l.get i : ℕ) : ℤ)) - 1 := by
       rw [hEfin, hPfin]
@@ -170,17 +174,22 @@ public theorem spoofEval_le_of_isSpoofLehmer_spoofOfBases (k : ℤ) (x : Multise
       intro i _
       have h2 : (2 : ℤ) ≤ ((l.get i : ℕ) : ℤ) := by exact_mod_cast hf2 i
       linarith
-    have hEnat2 : (2 : ℕ) ≤ ∏ i : Fin l.length, l.get i := by
-      have h0 : (0 : ℕ) < l.length := by omega
-      calc (2 : ℕ) ≤ l.get ⟨0, h0⟩ := hf2 _
-        _ ≤ ∏ i : Fin l.length, l.get i :=
-          Finset.single_le_prod (fun i _ => by have h2 := hf2 i; omega)
-            (Finset.mem_univ _)
+    -- The bases other than the last one in sorted order.
+    set S : Finset (Fin l.length) :=
+      Finset.univ.filter (fun j => j.val + 1 < l.length) with hS
+    have h0S : (⟨0, by omega⟩ : Fin l.length) ∈ S :=
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, by change (0 : ℕ) + 1 < l.length; omega⟩
+    -- A product of the bases over a nonempty set of indices is at least `2`.
+    have htwo : ∀ s : Finset (Fin l.length), s.Nonempty →
+        (2 : ℤ) ≤ ∏ i ∈ s, ((l.get i : ℕ) : ℤ) := by
+      rintro s ⟨j, hj⟩
+      rw [← Nat.cast_prod]
+      have hle : (2 : ℕ) ≤ ∏ i ∈ s, l.get i :=
+        le_trans (hf2 j)
+          (Finset.single_le_prod (fun i _ => by have h2 := hf2 i; omega) hj)
+      exact_mod_cast hle
     have hEgt1 : (1 : ℤ) < ∏ i : Fin l.length, ((l.get i : ℕ) : ℤ) := by
-      have hcast : (∏ i : Fin l.length, ((l.get i : ℕ) : ℤ)) =
-          ((∏ i : Fin l.length, l.get i : ℕ) : ℤ) := (Nat.cast_prod _ _).symm
-      rw [hcast]
-      exact_mod_cast (by omega : (1 : ℕ) < ∏ i : Fin l.length, l.get i)
+      linarith [htwo Finset.univ ⟨_, Finset.mem_univ ⟨0, by omega⟩⟩]
     have hkpos : (0 : ℤ) < k := by
       have hmul : (0 : ℤ) < k * ∏ i : Fin l.length, ((l.get i : ℤ) - 1) := by
         rw [heq]
@@ -193,41 +202,13 @@ public theorem spoofEval_le_of_isSpoofLehmer_spoofOfBases (k : ℤ) (x : Multise
     have hkbQ : (b : ℚ) = (k : ℚ) := by
       rw [← hkb, Int.cast_natCast]
     have hkQpos : (0 : ℚ) < (k : ℚ) := by exact_mod_cast hkpos
-    have hfilter : Finset.univ.filter (fun j : Fin l.length => j.val + 1 < l.length)
-        = Finset.univ.erase (⟨l.length - 1, h1len⟩ : Fin l.length) :=
-      filter_eq_erase l.length hrlen h1len
-    have hsplitE : (∏ i : Fin l.length, ((l.get i : ℕ) : ℤ)) =
-        (∏ i ∈ Finset.univ.filter (fun j : Fin l.length => j.val + 1 < l.length),
-          ((l.get i : ℕ) : ℤ)) * ((l.get ⟨l.length - 1, h1len⟩ : ℕ) : ℤ) := by
-      rw [hfilter]
+    -- Splitting off the factor of the last base.
+    have hsplit : ∀ f : Fin l.length → ℤ,
+        ∏ i, f i = (∏ i ∈ S, f i) * f ⟨l.length - 1, h1len⟩ := by
+      intro f
+      rw [hS, filter_eq_erase l.length hrlen h1len]
       exact (Finset.prod_erase_mul _ _ (Finset.mem_univ _)).symm
-    have hsplitP : (∏ i : Fin l.length, ((l.get i : ℤ) - 1)) =
-        (∏ i ∈ Finset.univ.filter (fun j : Fin l.length => j.val + 1 < l.length),
-          ((l.get i : ℤ) - 1)) *
-          ((((l.get ⟨l.length - 1, h1len⟩ : ℕ) : ℤ)) - 1) := by
-      rw [hfilter]
-      exact (Finset.prod_erase_mul _ _ (Finset.mem_univ _)).symm
-    have hE'2 : (2 : ℤ) ≤ ∏ i ∈ Finset.univ.filter
-        (fun j : Fin l.length => j.val + 1 < l.length), ((l.get i : ℕ) : ℤ) := by
-      have hcast : (∏ i ∈ Finset.univ.filter
-            (fun j : Fin l.length => j.val + 1 < l.length), ((l.get i : ℕ) : ℤ)) =
-          ((∏ i ∈ Finset.univ.filter (fun j : Fin l.length => j.val + 1 < l.length),
-            l.get i : ℕ) : ℤ) := (Nat.cast_prod _ _).symm
-      rw [hcast]
-      have hne : (Finset.univ.filter
-          (fun j : Fin l.length => j.val + 1 < l.length)).Nonempty :=
-        ⟨⟨0, by omega⟩, Finset.mem_filter.mpr
-          ⟨Finset.mem_univ _, by change (0 : ℕ) + 1 < l.length; omega⟩⟩
-      obtain ⟨j, hj⟩ := hne
-      have hle : (2 : ℕ) ≤ ∏ i ∈ Finset.univ.filter
-          (fun j : Fin l.length => j.val + 1 < l.length), l.get i :=
-        le_trans (hf2 j)
-          (Finset.single_le_prod (fun i _ => by have h2 := hf2 i; omega) hj)
-      exact_mod_cast hle
-    have hkey : (∏ i ∈ Finset.univ.filter (fun j : Fin l.length => j.val + 1 < l.length),
-          ((l.get i : ℕ) : ℤ)) <
-        k * (∏ i ∈ Finset.univ.filter (fun j : Fin l.length => j.val + 1 < l.length),
-          ((l.get i : ℤ) - 1)) := by
+    have hkey : (∏ i ∈ S, ((l.get i : ℕ) : ℤ)) < k * (∏ i ∈ S, ((l.get i : ℤ) - 1)) := by
       by_contra hcon
       have hle := le_of_not_gt hcon
       have hy2 : (2 : ℤ) ≤ ((l.get ⟨l.length - 1, h1len⟩ : ℕ) : ℤ) := by
@@ -235,55 +216,29 @@ public theorem spoofEval_le_of_isSpoofLehmer_spoofOfBases (k : ℤ) (x : Multise
       have hmul := mul_le_mul_of_nonneg_right hle (show (0 : ℤ) ≤
         (((l.get ⟨l.length - 1, h1len⟩ : ℕ) : ℤ) - 1) by linarith)
       have h := heq
-      rw [hsplitE, hsplitP] at h
-      linarith [hmul, h, hE'2]
-    have hfactorQ : ∀ j : Fin l.length, (1 - 1 / (l.get j : ℚ)) =
-        (((l.get j : ℕ) : ℚ) - 1) / ((l.get j : ℕ) : ℚ) := by
+      rw [hsplit (fun i => ((l.get i : ℕ) : ℤ)), hsplit (fun i => ((l.get i : ℤ) - 1))] at h
+      linarith [hmul, h, htwo S ⟨_, h0S⟩]
+    have hne0 : ∀ j : Fin l.length, l.get j ≠ 0 := by
       intro j
-      apply one_sub_inv_eq
       have h2 := hf2 j
-      exact_mod_cast (by omega : l.get j ≠ 0)
-    have hlowprod : (∏ j : Fin l.length, (1 - 1 / (l.get j : ℚ))) =
-        (∏ j : Fin l.length, (((l.get j : ℕ) : ℚ) - 1)) /
-          (∏ j : Fin l.length, ((l.get j : ℕ) : ℚ)) := by
-      rw [← Finset.prod_div_distrib]
-      exact Finset.prod_congr rfl (fun j _ => hfactorQ j)
-    have hprod' : (∏ j ∈ Finset.univ.filter
-          (fun j : Fin l.length => j.val + 1 < l.length), (1 - 1 / (l.get j : ℚ))) =
-        (∏ j ∈ Finset.univ.filter (fun j : Fin l.length => j.val + 1 < l.length),
-          (((l.get j : ℕ) : ℚ) - 1)) /
-          (∏ j ∈ Finset.univ.filter (fun j : Fin l.length => j.val + 1 < l.length),
-            ((l.get j : ℕ) : ℚ)) := by
-      rw [← Finset.prod_div_distrib]
-      exact Finset.prod_congr rfl (fun j _ => hfactorQ j)
-    have hElow_pos : (0 : ℚ) < ∏ j : Fin l.length, ((l.get j : ℕ) : ℚ) := by
+      omega
+    have hQpos : ∀ s : Finset (Fin l.length), (0 : ℚ) < ∏ j ∈ s, ((l.get j : ℕ) : ℚ) := by
+      intro s
       apply Finset.prod_pos
       intro j _
-      have h2 := hf2 j
-      exact_mod_cast (by omega : 0 < l.get j)
-    have hE'Qpos : (0 : ℚ) < ∏ j ∈ Finset.univ.filter
-        (fun j : Fin l.length => j.val + 1 < l.length), ((l.get j : ℕ) : ℚ) := by
-      apply Finset.prod_pos
-      intro j _
-      have h2 := hf2 j
-      exact_mod_cast (by omega : 0 < l.get j)
+      exact_mod_cast Nat.pos_of_ne_zero (hne0 j)
     have heqQ : (k : ℚ) * (∏ j : Fin l.length, (((l.get j : ℕ) : ℚ) - 1)) =
         (∏ j : Fin l.length, ((l.get j : ℕ) : ℚ)) - 1 := by
       exact_mod_cast heq
-    have hkeyQ : (∏ j ∈ Finset.univ.filter
-          (fun j : Fin l.length => j.val + 1 < l.length), ((l.get j : ℕ) : ℚ)) <
-        (k : ℚ) * (∏ j ∈ Finset.univ.filter
-          (fun j : Fin l.length => j.val + 1 < l.length),
-          (((l.get j : ℕ) : ℚ) - 1)) := by
+    have hkeyQ : (∏ j ∈ S, ((l.get j : ℕ) : ℚ)) <
+        (k : ℚ) * (∏ j ∈ S, (((l.get j : ℕ) : ℚ) - 1)) := by
       exact_mod_cast hkey
     have hlow : (∏ j : Fin l.length, (1 - 1 / (l.get j : ℚ))) ≤ (1 : ℚ) / (b : ℚ) := by
-      rw [hlowprod, hkbQ]
-      exact (div_le_div_iff₀ hElow_pos hkQpos).mpr (by linarith [heqQ])
-    have hup : (1 : ℚ) / (b : ℚ) <
-        ∏ j ∈ Finset.univ.filter (fun j : Fin l.length => j.val + 1 < l.length),
-          (1 - 1 / (l.get j : ℚ)) := by
-      rw [hprod', hkbQ]
-      exact (div_lt_div_iff₀ hkQpos hE'Qpos).mpr (by linarith [hkeyQ])
+      rw [prod_one_sub_inv_eq_div Finset.univ l.get (fun j _ => hne0 j), hkbQ]
+      exact (div_le_div_iff₀ (hQpos Finset.univ) hkQpos).mpr (by linarith [heqQ])
+    have hup : (1 : ℚ) / (b : ℚ) < ∏ j ∈ S, (1 - 1 / (l.get j : ℚ)) := by
+      rw [prod_one_sub_inv_eq_div S l.get (fun j _ => hne0 j), hkbQ]
+      exact (div_lt_div_iff₀ hkQpos (hQpos S)).mpr (by linarith [hkeyQ])
     have hn := nielsen_prod_one_sub_inv_bound l.length 1 b l.get hmono hf1
       (by simpa using hlow) (by simpa using hup)
     have hcast : spoofEval (spoofOfBases x) =
