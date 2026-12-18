@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Dynamics.QuasispeciesLongGenome
+public import Domains.Biology.Dynamics.QuasispeciesLongGenomeEigenInfiniteBasins
 
 /-!
 # Long-genome limit of Eigen's quasispecies model: basins of the infinite system
@@ -47,50 +48,6 @@ namespace WantedExt.Biology.Dynamics.QuasispeciesLongGenomeWanted
 
 open Domains.Biology.Dynamics.QuasispeciesLongGenome Filter Topology
 open scoped lp
-
-/-- **Basin condition of the infinite quasispecies system.** For fitnesses `f : ℕ → ℝ`, a real
-`a`, a sequence `y₀ : ℕ → ℝ` and an index `i`, let `I(f)` be the set of `j` with
-`f(j) e^{-a} > 1` and `f(m) < f(j)` for all `m > j`, and let `i⁻` be the largest element of
-`I(f)` smaller than `i`, or `-1` if there is none. The condition is that `y₀ₖ = 0` for every
-`k ≤ i⁻` and `y₀ₘ > 0` for some `m` with `i⁻ < m ≤ i`.
-
-Dalmau (2017), Theorem 3.1, uses this condition for `i = i_h ∈ I(f) = {i₁ < ⋯ < i_N}`, where
-`i⁻ = i_{h-1}` with the convention `i₀ = -1`, for `a > 0` and fitnesses satisfying
-Assumption (B): `f(0) > f(k) > 0` for `k ≥ 1` and `f(k) → 1`.
-
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
-(2017), Theorem 3.1. -/
-def InBasin (f : ℕ → ℝ) (a : ℝ) (y₀ : ℕ → ℝ) (i : ℕ) : Prop :=
-  (∀ j ∈ recordSet f a, j < i → ∀ k ≤ j, y₀ k = 0) ∧
-    ∃ m ≤ i, 0 < y₀ m ∧ ∀ j ∈ recordSet f a, j < i → j < m
-
-/-- **Basins of attraction of the infinite quasispecies system.** Let `a > 0`, let `f : ℕ → ℝ` be
-positive fitnesses with `f(k) < f(0)` for `k ≥ 1` and `f(k) → 1`, and let `I(f)` be the set of `i`
-with `f(i) e^{-a} > 1` and `f(j) < f(i)` for all `j > i`. For every `i ∈ I(f)` let `ρⁱ` be a
-stationary probability vector of the infinite class system with `ρⁱ₀ = ⋯ = ρⁱ_{i-1} = 0 < ρⁱᵢ`,
-and let `i⁻` be the largest element of `I(f)` smaller than `i`, or `-1` if there is none. Let `y`
-solve the infinite class system with `y(0)` having nonnegative entries summing to one. Then, for
-every `i ∈ I(f)`, `yₖ(t) → ρⁱₖ` as `t → ∞` for every `k` iff `yₖ(0) = 0` for every `k ≤ i⁻` and
-`yₘ(0) > 0` for some `m` with `i⁻ < m ≤ i`; in that case `∑ₖ |yₖ(t) - ρⁱₖ| → 0`. If moreover
-`f(i) e^{-a} ≠ 1` for every `i` with `f(j) < f(i)` for all `j > i`, and `y(0)` satisfies that
-condition for no `i ∈ I(f)`, then `yₖ(t) → 0` for every `k`.
-
-Dalmau (2017), Theorem 3.1, states the last clause without the condition on `f(i) e^{-a}`; the
-condition corrects it.
-
-Source: J. Dalmau, *Asymptotic behavior of Eigen's quasispecies model*, arXiv:1704.07280v1
-(2017), Theorem 3.1. -/
-theorem_wanted eigen_infinite_basins {f : ℕ → ℝ} {a : ℝ} (ha : 0 < a) (hf0 : ∀ k, 0 < f k)
-    (hmax : ∀ k, 0 < k → f k < f 0) (hlim : Tendsto f atTop (𝓝 1)) {ρ : ℕ → ℕ → ℝ}
-    (hρ : ∀ i ∈ recordSet f a, IsStationaryProb f a (ρ i) ∧ (∀ k < i, ρ i k = 0) ∧ 0 < ρ i i)
-    {y : ℝ → ℓ¹(ℕ, ℝ)} (hy : IsInfiniteSolution f a y) (hy0 : ∀ k, 0 ≤ y 0 k)
-    (hy1 : ∑' k, y 0 k = 1) :
-    (∀ i ∈ recordSet f a,
-      ((∀ k, Tendsto (fun t => y t k) atTop (𝓝 (ρ i k))) ↔ InBasin f a (y 0) i) ∧
-      (InBasin f a (y 0) i → Tendsto (fun t => ∑' k, |y t k - ρ i k|) atTop (𝓝 0))) ∧
-    ((∀ i, (∀ j, i < j → f j < f i) → f i * Real.exp (-a) ≠ 1) →
-      (∀ i ∈ recordSet f a, ¬ InBasin f a (y 0) i) →
-      ∀ k, Tendsto (fun t => y t k) atTop (𝓝 0))
 
 /-- **Basins of attraction of the infinite deterministic Moran quasispecies model.** Let `a > 0`,
 let `f : ℕ → ℝ` be positive fitnesses with `f(k) < f(0)` for `k ≥ 1` and `f(k) → 1`, and let
