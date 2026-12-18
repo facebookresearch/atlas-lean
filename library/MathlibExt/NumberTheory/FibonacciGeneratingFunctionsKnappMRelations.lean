@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 namespace MetaMathlibExt
 
 -- This is the parameter-one case of the denominator argument in `SecondOrderMValue`.
-private theorem knappDen_ne_zero {p q : ℤ} (hpq : (p, q) ≠ (0, 0)) :
+public theorem knappDen_ne_zero {p q : ℤ} (hpq : (p, q) ≠ (0, 0)) :
     q ^ 2 - p * q - p ^ 2 ≠ 0 := by
   have hg : 0 < Int.gcd p q := Int.gcd_pos_iff.mpr (by grind)
   obtain ⟨g, u, v, hgpos, huv, rfl, rfl⟩ := Int.exists_gcd_one' hg
