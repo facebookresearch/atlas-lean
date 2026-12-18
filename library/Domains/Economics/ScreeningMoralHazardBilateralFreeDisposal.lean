@@ -138,10 +138,10 @@ Let `m` be a mechanism $(w, e)$ every contract of which satisfies bilateral free
 $w^\theta$ and the principal's net output $x - w^\theta$ are nondecreasing. Suppose that no type
 exerts high effort, or that some type $\theta^*$ with $e(\theta^*) = 1$ has
 $\theta \succeq \theta^*$ for every type $\theta$ with $e(\theta) = 1$. Then there is a contract
-$\bar w$ satisfying bilateral free disposal such that offering $\bar w$ to every type, with type
-$\theta$ exerting high effort exactly when $\sum_i \Delta p^\theta_i \bar w_i \ge \Delta c^\theta$,
-is a mechanism, so that $\bar w$ satisfies limited liability and each type's effort is optimal
-under $\bar w$, and the principal gets at least as much from every type:
+$\bar w$ satisfying limited liability and bilateral free disposal such that offering $\bar w$ to
+every type, with type $\theta$ exerting high effort exactly when
+$\sum_i \Delta p^\theta_i \bar w_i \ge \Delta c^\theta$, is a mechanism, so that each type's
+effort is optimal under $\bar w$, and the principal gets at least as much from every type:
 $u^\theta_{\bar e(\theta)}(\bar w) \ge u^\theta_{e(\theta)}(w^\theta)$ for every $\theta$, where $u$
 is the principal's payoff (`Model.principalPayoff`).
 
@@ -177,7 +177,7 @@ theorem bilateral_free_disposal_single_contract_dominance [TopologicalSpace Θ]
     (hbfd : ∀ θ, Monotone (m.contract θ) ∧ Monotone fun i => M.output i - m.contract θ i)
     (hleast : (∀ θ, m.effort θ = false) ∨
       ∃ θs, m.effort θs = true ∧ ∀ θ, m.effort θ = true → r θ θs) :
-    ∃ w : Fin N → ℝ, (Monotone w ∧ Monotone fun i => M.output i - w i) ∧
+    ∃ w : Fin N → ℝ, (∀ i, 0 ≤ w i) ∧ (Monotone w ∧ Monotone fun i => M.output i - w i) ∧
       ∃ m' : Mechanism M, m'.OffersSingleContract w ∧
         (∀ θ, m'.effort θ = true ↔
           M.cost θ true - M.cost θ false ≤ paymentGain M.prob θ true false w) ∧
@@ -187,8 +187,8 @@ theorem bilateral_free_disposal_single_contract_dominance [TopologicalSpace Θ]
   rcases hleast with hnone | ⟨θs, hθs, hleast⟩
   · -- No type works: the zero contract.
     have hnet : Monotone fun i => M.output i - (0 : Fin N → ℝ) i := by simpa using hx
-    refine ⟨0, ⟨monotone_const, hnet⟩, singleContract M 0 fun _ => le_rfl, fun _ => rfl,
-      fun _ => decide_eq_true_iff, fun θ => ?_⟩
+    refine ⟨0, fun _ => le_rfl, ⟨monotone_const, hnet⟩, singleContract M 0 fun _ => le_rfl,
+      fun _ => rfl, fun _ => decide_eq_true_iff, fun θ => ?_⟩
     refine principalPayoff_le_singleContract M hrise m 0 (fun _ => le_rfl) hnet (fun θ => ?_)
       (fun θ h => absurd (h.symm.trans (hnone θ)) (by decide)) θ
     simp only [Pi.zero_apply, mul_zero, sum_const_zero]
@@ -248,7 +248,7 @@ theorem bilateral_free_disposal_single_contract_dominance [TopologicalSpace Θ]
         sum_le_sum fun i _ => mul_le_mul_of_nonneg_left
           (mul_le_of_le_one_left (m.limitedLiability θs i) hα1) (M.prob_nonneg _ _ _)
       linarith
-    exact ⟨w, ⟨hw, hnet⟩, singleContract M w hw0, fun _ => rfl, fun _ => decide_eq_true_iff,
+    exact ⟨w, hw0, ⟨hw, hnet⟩, singleContract M w hw0, fun _ => rfl, fun _ => decide_eq_true_iff,
       principalPayoff_le_singleContract M hrise m w hw0 hnet hpay hwork⟩
 
 end Domains.Economics.ScreeningMoralHazardBilateralFreeDisposal

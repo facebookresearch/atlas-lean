@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Economics.ScreeningMoralHazardBilateralFreeDisposal
+public import DomainsTest.Economics.ScreeningMoralHazard
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Data.Fin.VecNotation
 import Mathlib.Tactic.FinCases
@@ -36,6 +37,7 @@ import Mathlib.Topology.Compactness.Compact
 
 open Finset Domains.Economics.ScreeningMoralHazard
   Domains.Economics.ScreeningMoralHazardBilateralFreeDisposal
+open DomainsTest.Economics.ScreeningMoralHazard (bonus)
 
 namespace DomainsTest.Economics.ScreeningMoralHazardBilateralFreeDisposal
 
@@ -59,9 +61,6 @@ noncomputable def twoTypeModel : Model Bool Bool 2 where
   continuous_cost _ := continuous_of_discreteTopology
   exists_cost_nonpos _ := ⟨false, by simp⟩
 
-/-- The contract that pays `1/2` on success. -/
-noncomputable def bonus : Fin 2 → ℝ := ![0, 1 / 2]
-
 /-- The contract `bonus` with high effort for both types, a mechanism. -/
 noncomputable def bonusMechanism : Mechanism twoTypeModel where
   contract _ := bonus
@@ -82,7 +81,7 @@ theorem monotone_fin_two {g : Fin 2 → ℝ} (h : g 0 ≤ g 1) : Monotone g := b
 example : ∃ w : Fin 2 → ℝ, (Monotone w ∧ Monotone fun i => twoTypeModel.output i - w i) ∧
     ∃ m' : Mechanism twoTypeModel, m'.OffersSingleContract w ∧
       ∀ θ, 3 / 8 ≤ twoTypeModel.principalPayoff θ (m'.effort θ) w := by
-  obtain ⟨w, hw, m', hsingle, -, hdom⟩ :=
+  obtain ⟨w, -, hw, m', hsingle, -, hdom⟩ :=
     bilateral_free_disposal_single_contract_dominance twoTypeModel
       (fun θ θ' => θ' ≤ θ) (fun θ θ' => le_total θ' θ) (fun _ _ _ h h' => h'.trans h)
       (fun _ => ⟨isClosed_discrete _, isClosed_discrete _⟩)
@@ -175,12 +174,13 @@ private theorem not_exists_single_contract :
 -- out, shows that assumption 3 fails.
 example : ¬ ∀ θ (g : Fin 2 → ℝ), Monotone g → 0 ≤ paymentGain fallModel.prob θ true false g := by
   intro hrise
-  exact not_exists_single_contract <|
+  obtain ⟨w, -, hw⟩ :=
     bilateral_free_disposal_single_contract_dominance fallModel (fun _ _ => True)
       (fun _ _ => Or.inl trivial) (fun _ _ _ _ _ => trivial)
       (fun _ => ⟨isClosed_discrete _, isClosed_discrete _⟩) (fun _ _ _ _ _ => le_rfl)
       (fun _ _ _ => le_rfl) hrise zeroLow
       (fun _ => ⟨monotone_const, monotone_fin_two (by norm_num [zeroLow, fallModel])⟩)
       (Or.inl fun _ => rfl)
+  exact not_exists_single_contract ⟨w, hw⟩
 
 end DomainsTest.Economics.ScreeningMoralHazardBilateralFreeDisposal
