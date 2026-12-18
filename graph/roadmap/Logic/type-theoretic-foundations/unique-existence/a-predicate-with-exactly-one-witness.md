@@ -1,6 +1,6 @@
 # A predicate with exactly one witness
 
-For a predicate $P$ on a type $A$, unique existence means there is an $x$ in $A$ satisfying $P$ such that every $y$ satisfying $P$ equals $x$.
+For a predicate $P$ on a sort $A$, unique existence means there is an $x$ in $A$ satisfying $P$ such that every $y$ satisfying $P$ equals $x$.
 
 ## Sources
 
