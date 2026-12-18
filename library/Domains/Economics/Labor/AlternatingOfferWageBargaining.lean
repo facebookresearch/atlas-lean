@@ -18,8 +18,8 @@ Shimer's market equilibrium of the on-the-job search economy in which wages are 
 worker and a firm who meet set the wage of their match by an alternating-offer game with a risk of
 breakdown, whose payoffs are the economy's values of employment, unemployment and filled jobs
 given its wage distribution. An assignment of wages to firms is a market equilibrium if every
-firm's wage is approximately the agreed wage of a subgame perfect equilibrium of that game when
-breakdown is unlikely.
+firm's wage is approximately the agreed wage of a subgame perfect equilibrium of that game whenever
+breakdown is unlikely enough.
 
 ## Main definitions
 
@@ -37,13 +37,14 @@ pair of strategies after a history follow the first accepted proposal: if it is 
 negotiations break down before it with probability `1 - (1 - δ)^K`; if none is accepted, the
 payoffs are those of breakdown, which then happens with probability one when `δ > 0`. A profile is
 subgame perfect when, after every history, before the proposal and before the response to every
-offer, it is a Nash equilibrium (main's `MathlibExt.GameTheory.StrategicGame.IsNash`) of the
-strategic form of the game from there, as for main's finite extensive-form games
-(`ExtensiveFormGame.IsSubgamePerfect`); main's game trees are finite and so cannot carry this game,
-which has an infinite horizon and a continuum of offers.
+offer, it is a Nash equilibrium (`MathlibExt.GameTheory.StrategicGame.IsNash`) of the strategic
+form of the game from there, as `ExtensiveFormGame.IsSubgamePerfect` defines subgame perfection for
+extensive-form games. Those games are inductive trees, so every play is finite, and
+`ExtensiveFormGame.IsSubgamePerfect` needs finite action sets; they cannot carry this game, which
+has an infinite horizon and a continuum of offers.
 
 The values `E`, `U` and `J` are those that
-`Domains.Economics.Labor.OnTheJobSearch.onTheJobSearchValues` constructs for the wage law of the
+`WantedExt.Economics.OnTheJobSearchWanted.onTheJobSearchValues` constructs for the wage law of the
 assignment, the push-forward of normalized Lebesgue measure on the firms `[0, v]`.
 
 ## References
@@ -204,16 +205,25 @@ theorem isSubgamePerfect_iff {E : ℝ → ℝ} {U : ℝ} {J : ℝ → ℝ} {δ :
 def AgreesOn (f : FirmStrategy) (g : WorkerStrategy) (w : ℝ) : Prop :=
   ∃ n, AcceptedAt f g [] n ∧ (∀ m < n, ¬ AcceptedAt f g [] m) ∧ proposal f g (play f g [] n) = w
 
--- For every `ε > 0` and every firm `j ∈ [0, v]` there is `δ ∈ (0, 1)` for which the game with
--- payoffs `E`, `U` and `J` has a subgame perfect equilibrium agreeing on a wage within `ε` of
--- `W j`.
+-- For every `ε > 0` and every firm `j ∈ [0, v]` there is `δ₀ > 0` such that for every
+-- `δ ∈ (0, δ₀)` the game with payoffs `E`, `U` and `J` and breakdown probability `δ` has a subgame
+-- perfect equilibrium agreeing on a wage within `ε` of `W j`.
 def IsMarketEquilibriumGiven (v : ℝ) (W : ℝ → ℝ) (E : ℝ → ℝ) (U : ℝ) (J : ℝ → ℝ) : Prop :=
-  ∀ ε > 0, ∀ j ∈ Icc 0 v, ∃ δ, 0 < δ ∧ δ < 1 ∧ ∃ (f : FirmStrategy) (g : WorkerStrategy),
-    IsSubgamePerfect E U J δ f g ∧ ∃ w, AgreesOn f g w ∧ |w - W j| < ε
+  ∀ ε > 0, ∀ j ∈ Icc 0 v, ∃ δ₀ > 0, ∀ δ, 0 < δ → δ < δ₀ →
+    ∃ (f : FirmStrategy) (g : WorkerStrategy),
+      IsSubgamePerfect E U J δ f g ∧ ∃ w, AgreesOn f g w ∧ |w - W j| < ε
 
 -- The law of the wages of the firms `j ∈ [0, v]`, drawn uniformly.
 noncomputable def wageLaw (v : ℝ) (W : ℝ → ℝ) : Measure ℝ :=
   (ProbabilityTheory.cond volume (Icc 0 v)).map W
+
+-- For `v > 0` the law of the wages is a probability measure.
+theorem isProbabilityMeasure_wageLaw {v : ℝ} (hv : 0 < v) (W : ℝ → ℝ) :
+    IsProbabilityMeasure (wageLaw v W) := by
+  have : IsProbabilityMeasure (ProbabilityTheory.cond volume (Icc 0 v)) :=
+    ProbabilityTheory.cond_isProbabilityMeasure_of_finite (by simp [hv]) (by simp)
+  unfold wageLaw
+  infer_instance
 
 -- The docstring of `IsMarketEquilibrium` describes these declarations.
 attribute [nolint docBlame] FirmStrategy FirmStrategy.offer FirmStrategy.accept WorkerStrategy
@@ -222,11 +232,12 @@ attribute [nolint docBlame] FirmStrategy FirmStrategy.offer FirmStrategy.accept 
   AgreesOn IsMarketEquilibriumGiven wageLaw
 
 /-- **Market equilibrium with alternating-offer wage bargaining.** In the on-the-job search economy
-with discount rate $r > 0$, separation rate $s \ge 0$, contact rate $\lambda \ge 0$, output $x$,
-unemployment income $z$ and firms $j \in [0, v]$, let $W(j)$ be the wage of firm $j$, let $\mu$,
-the law of $W$ under normalized Lebesgue measure on $[0, v]$, be a probability law giving no mass
-outside $[w_{\min}, w_{\max}]$, let $F$ be its distribution function, and let $E$, $U$ and $J$ be
-the values of employment, unemployment and filled jobs given $F$ that `onTheJobSearchValues`
+with firms $j \in [0, v]$, discount rate $r$, separation rate $s$ and contact rate $\lambda$, where
+$v, r, s, \lambda > 0$, and with unemployment income $z$ below output $x$, let $W(j)$ be the wage of
+firm $j$, measurable in $j$; let $\mu$, the law of $W$ under normalized Lebesgue measure on
+$[0, v]$, give no mass outside $[w_{\min}, w_{\max}]$, where $w_{\min} \le w_{\max}$; let $F$ be its
+distribution function; and let $E$, $U$ and $J$ be the values of employment, unemployment and
+filled jobs given $F$ that `WantedExt.Economics.OnTheJobSearchWanted.onTheJobSearchValues`
 constructs, which satisfy the economy's value equations; a worker who meets a new firm while
 employed chooses between employers with no recall and bargains anew with a new employer, and keeps
 her wage if she stays.
@@ -243,23 +254,21 @@ A strategy of a player specifies an action, an offer or an acceptance or rejecti
 history of offers and responses, and a *subgame perfect equilibrium* is a pair of strategies such
 that after every history each player's continuation strategy maximizes that player's expected
 payoff given the other's. The assignment $W$ is a *market equilibrium* if for every
-$\varepsilon > 0$ and every firm $j \in [0, v]$ there is $\delta \in (0, 1)$ such that the game
-with breakdown probability $\delta$ has a subgame perfect equilibrium in which a wage is agreed,
-within $\varepsilon$ of $W(j)$.
+$\varepsilon > 0$ and every firm $j \in [0, v]$ there is $\delta_0 > 0$ such that for every
+$\delta \in (0, \delta_0)$ the game with breakdown probability $\delta$ has a subgame perfect
+equilibrium in which a wage is agreed, within $\varepsilon$ of $W(j)$.
 
-Source: introduced here, for the market equilibrium of [R. Shimer, *On-the-job search and
-strategic bargaining* (§2.2, pp. 815–817)][shimer2006onthejob], which is defined there for an
-economy with $r, s, \lambda > 0$, $z < x$ and firms indexed by $[0, v]$, whose wage distribution
-has a support $[\underline w, \bar w]$ (§2.1, p. 814); the expected payoffs of the game are written
+Source: [R. Shimer, *On-the-job search and strategic bargaining*
+(§2.2, pp. 815–817)][shimer2006onthejob], for the economy of §2.1 (p. 814), whose wage
+distribution has a support $[\underline w, \bar w]$; the expected payoffs of the game are written
 here. -/
-def IsMarketEquilibrium (v r s lam x z wMin wMax : ℝ) (hr : 0 < r) (hs : 0 ≤ s) (hlam : 0 ≤ lam)
-    (W : ℝ → ℝ) [IsProbabilityMeasure (wageLaw v W)]
+def IsMarketEquilibrium (v r s lam x z wMin wMax : ℝ) (hv : 0 < v) (hr : 0 < r) (hs : 0 < s)
+    (hlam : 0 < lam) (hz : z < x) (hBounds : wMin ≤ wMax) (W : ℝ → ℝ) (hW : Measurable W)
     (hSupport : wageLaw v W (Icc wMin wMax)ᶜ = 0) : Prop :=
-  IsMarketEquilibriumGiven v W
-    (OnTheJobSearch.onTheJobSearchValues r s lam x z wMin wMax hr hs hlam (wageLaw v W) hSupport).1
-    (OnTheJobSearch.onTheJobSearchValues r s lam x z wMin wMax hr hs hlam (wageLaw v W)
-      hSupport).2.1
-    (OnTheJobSearch.onTheJobSearchValues r s lam x z wMin wMax hr hs hlam (wageLaw v W)
-      hSupport).2.2.1
+  haveI := isProbabilityMeasure_wageLaw hv W
+  let V := WantedExt.Economics.OnTheJobSearchWanted.onTheJobSearchValues v r s lam x z wMin wMax
+    hv hr hs hlam hz hBounds W hW (wageLaw v W) rfl hSupport (ProbabilityTheory.cdf (wageLaw v W))
+    rfl
+  IsMarketEquilibriumGiven v W V.1 V.2.1 V.2.2.1
 
 end Domains.Economics.Labor.AlternatingOfferWageBargaining
