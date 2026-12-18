@@ -23,10 +23,12 @@ The tests decide:
   single-value domain `d = 1` with a parent; negative threshold with zero-probability evidence
   (accepted) vs zero threshold with zero-probability evidence (rejected);
 * malformed instances: zero domain, zero threshold denominator, non-topological parent `j ≥ k`,
-  duplicate parents, wrong row count, duplicate row keys, non-unit distribution sum, zero
-  distribution denominator, duplicate evidence variables, out-of-range evidence;
+  duplicate parents, nonempty CPT missing a required row (wrong row count), duplicate row keys,
+  non-unit distribution sum, zero distribution denominator, duplicate evidence variables,
+  out-of-range evidence;
 * undecodable bit strings (`[]`, `[true]`);
-* extraction of the polynomial-time NP verifier from `mostProbableExplanation_mem_NP`.
+* the concrete verifier `Verification.verify`: `[0, 1]` accepted and `[1, 0]` rejected on
+  `chainYes`, a CPT missing a row rejected; extraction of the NP verifier.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MostProbableExplanationMemNP
@@ -336,6 +338,14 @@ example : mostProbableExplanationDec
     (enc (1, [([], [([], [(1, 1)])]), ([0, 0], [([0, 0], [(1, 1)])])], [], ((0, 0), 1))) = false :=
   rejects_malformed _ fun h => absurd (h.2.1 1 (by decide)).1 (by decide)
 
+/-- Nonempty CPT on node `1` with parent `0` and domain `{0, 1}` missing the row for `X₀ = 1`
+(has `1` row instead of `2 ^ 1 = 2`). -/
+private abbrev missingRowInst : MostProbableExplanationInstance :=
+  (2, [([], [([], [(1, 1), (0, 1)])]), ([0], [([0], [(1, 1), (0, 1)])])], [], ((0, 0), 1))
+
+example : mostProbableExplanationDec (enc missingRowInst) = false :=
+  rejects_malformed _ fun h => absurd (h.2.1 1 (by decide)).2.2.2.1 (by decide)
+
 /-- Duplicate row keys are rejected. -/
 example : mostProbableExplanationDec
     (enc (2, [([], [([], [(1, 1), (0, 1)])]),
@@ -381,7 +391,36 @@ example : mostProbableExplanationDec [true] = false := by
   have h : bitDecode (α := MostProbableExplanationInstance) [true] = none := rfl
   simp [mostProbableExplanationDec, h]
 
-/-! ### NP verifier extraction -/
+/-! ### Concrete NP verifier tests and existential extraction -/
+
+/-- On `bChain`, both `(0, 1)` and `(1, 0)` have joint probability `3 / 8 > 1 / 3`. -/
+private theorem bChain_joint_both_above_threshold :
+    bChain.joint (fun k => if k = 0 then 0 else 1) = 3 / 8 ∧
+      bChain.joint (fun k => if k = 0 then 1 else 0) = 3 / 8 ∧ threshold chainYes < 3 / 8 := by
+  refine ⟨?_, ?_, ?_⟩ <;>
+    simp only [BayesNet.joint_eq_prod, Fin.prod_univ_two, bChain, mkSimplex2, threshold] <;>
+    norm_num
+
+/-- On `chainYes`, `Verification.verify` accepts `[0, 1]` (evidence `X₁ = 1` holds). -/
+example : Verification.verify (enc chainYes, bitEncode ([0, 1] : List ℕ)) = true := by
+  rw [Verification.verify_of_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+  decide
+
+/-- On `chainYes`, `[1, 0]` has the same joint probability `3 / 8` but violates evidence
+`X₁ = 1`, so `Verification.verify` rejects it. -/
+example : Verification.verify (enc chainYes, bitEncode ([1, 0] : List ℕ)) = false := by
+  rw [Verification.verify_of_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+  decide
+
+/-- On `chainNo` (threshold `3 / 8`), `Verification.verify` rejects `[0, 1]`. -/
+example : Verification.verify (enc chainNo, bitEncode ([0, 1] : List ℕ)) = false := by
+  rw [Verification.verify_of_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+  decide
+
+/-- `Verification.verify` rejects a nonempty CPT missing a required row. -/
+example : Verification.verify (enc missingRowInst, bitEncode ([0, 0] : List ℕ)) = false := by
+  rw [Verification.verify_of_decode (bitDecode_bitEncode _) (bitDecode_bitEncode _)]
+  decide
 
 example : ∃ (p : Polynomial ℕ) (R : List Bool × List Bool → Bool),
     MetaMathlibExt.ComplexityTheory.IsPolyTime R ∧

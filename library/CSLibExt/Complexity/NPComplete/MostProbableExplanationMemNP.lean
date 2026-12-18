@@ -62,7 +62,7 @@ raw-verifier assembly follows `CSLibExt.Complexity.NPComplete.ConjunctiveBoolean
   MOST PROBABLE EXPLANATION (D-MPE) in Bayesian networks belongs to NP.
 -/
 
-@[expose] public section
+public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MostProbableExplanation
 
@@ -76,11 +76,13 @@ open MetaMathlibExt.TM2Recursive (bitsVal bitsVal_encodeNat encodeNat_eq_cons)
 
 /-! ### The check on decoded instances -/
 
-/-- The certificate: a value in `{0, …, d - 1}` for each node of the network. -/
-private abbrev Certificate := List ℕ
+namespace Verification
 
-/-- Accumulate `S / D = 1 + ∑ aⱼ / bⱼ` in exact natural-number arithmetic. -/
-private def sumSD : List (ℕ × ℕ) → ℕ × ℕ → ℕ × ℕ
+-- The certificate: a value in `{0, …, d - 1}` for each node of the network.
+abbrev Certificate := List ℕ
+
+-- Accumulate `S / D = 1 + ∑ aⱼ / bⱼ` in exact natural-number arithmetic.
+@[expose] def sumSD : List (ℕ × ℕ) → ℕ × ℕ → ℕ × ℕ
   | [], p => p
   | q :: qs, (S, D) => sumSD qs (S * q.2 + q.1 * D, D * q.2)
 
@@ -104,7 +106,7 @@ private theorem sumSD_spec : ∀ (θ : List (ℕ × ℕ)) (S D : ℕ), 0 < D →
     push_cast
     ring
 
-private def isDistBool (d : ℕ) (θ : List (ℕ × ℕ)) : Bool :=
+@[expose] def isDistBool (d : ℕ) (θ : List (ℕ × ℕ)) : Bool :=
   decide (θ.length = d) &&
     θ.all (fun q => decide (0 < q.2) && decide (q.1 ≤ q.2)) &&
     let p := sumSD θ (1, 1)
@@ -136,8 +138,8 @@ private theorem isDistBool_eq_true (d : ℕ) (θ : List (ℕ × ℕ)) :
       linarith
     exact Nat.cast_injective hrat
 
-/-- Pairwise distinctness with respect to an equality test `eq`. -/
-private def nodupBool {α : Type} (eq : α → α → Bool) : List α → Bool
+-- Pairwise distinctness with respect to an equality test `eq`.
+@[expose] def nodupBool {α : Type} (eq : α → α → Bool) : List α → Bool
   | [] => true
   | a :: l => l.all (fun b => !eq a b) && nodupBool eq l
 
@@ -155,8 +157,8 @@ private theorem nodupBool_eq_true {α β : Type} [DecidableEq β] (f : α → β
     · rintro ⟨h1, h2⟩
       exact ⟨fun b hb hfa => h1 ⟨b, hb, hfa.symm⟩, h2⟩
 
-/-- Compute `acc * d ^ ps.length` if it is at most `L`, and `0` otherwise. -/
-private def powCap (d L : ℕ) : List ℕ → ℕ → ℕ
+-- Compute `acc * d ^ ps.length` if it is at most `L`, and `0` otherwise.
+@[expose] def powCap (d L : ℕ) : List ℕ → ℕ → ℕ
   | [], acc => acc
   | _ :: ps, acc =>
     let prod := acc * d
@@ -198,7 +200,7 @@ private theorem powCap_eq_iff (d L : ℕ) (hd : 0 < d) (ps : List ℕ) :
     have hp : 0 < d ^ ps.length := Nat.pow_pos hd
     simp [hp.ne]
 
-private def isNodeBool (d k : ℕ) (v : Node) : Bool :=
+@[expose] def isNodeBool (d k : ℕ) (v : Node) : Bool :=
   nodupBool (fun a b => decide (a = b)) v.1 &&
     v.1.all (fun j => decide (j < k)) &&
     nodupBool (fun r₁ r₂ => decide (r₁.1 = r₂.1)) v.2 &&
@@ -224,7 +226,7 @@ private theorem isNodeBool_eq_true {d k : ℕ} (hd : 0 < d) (v : Node) :
     exact ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, hpos⟩, hcap⟩,
       fun row hrow => ⟨⟨(h5 row hrow).1, (h5 row hrow).2.1⟩, (h5 row hrow).2.2⟩⟩
 
-private def nodesOkBool (d : ℕ) : ℕ → List Node → Bool
+@[expose] def nodesOkBool (d : ℕ) : ℕ → List Node → Bool
   | _, [] => true
   | k, v :: vs => isNodeBool d k v && nodesOkBool d (k + 1) vs
 
@@ -247,7 +249,7 @@ private theorem nodesOkBool_eq_true (d : ℕ) (hd : 0 < d) :
       have := h (j + 1) (Nat.succ_lt_succ hj)
       simpa [Nat.add_assoc, Nat.add_comm 1 j] using this
 
-private def rowMatches (xs parents : List ℕ) (row : List ℕ × List (ℕ × ℕ)) : Bool :=
+@[expose] def rowMatches (xs parents : List ℕ) (row : List ℕ × List (ℕ × ℕ)) : Bool :=
   decide (parents.length = row.1.length) &&
     (parents.zip row.1).all fun p => decide (xs.getD p.1 0 = p.2)
 
@@ -270,7 +272,7 @@ private theorem rowMatches_eq_true_iff (xs parents : List ℕ) (row : List ℕ �
     simp only [List.getElem_zip, List.getElem_map] at hget
     rw [← hget]
 
-private def findRow (xs parents : List ℕ) :
+@[expose] def findRow (xs parents : List ℕ) :
     List (List ℕ × List (ℕ × ℕ)) → List ℕ × List (ℕ × ℕ)
   | [] => ([], [])
   | r :: rs => if rowMatches xs parents r then r else findRow xs parents rs
@@ -293,7 +295,7 @@ private theorem findRow_spec_aux (xs parents : List ℕ) :
       obtain ⟨h1, h2⟩ := findRow_spec_aux xs parents rs hex'
       exact ⟨List.mem_cons_of_mem _ h1, h2⟩
 
-private def jointProd (xs : List ℕ) : List Node → List ℕ → ℕ × ℕ → ℕ × ℕ
+@[expose] def jointProd (xs : List ℕ) : List Node → List ℕ → ℕ × ℕ → ℕ × ℕ
   | [], _, p => p
   | _, [], p => p
   | v :: vs, xk :: xks, (A, B) =>
@@ -301,7 +303,7 @@ private def jointProd (xs : List ℕ) : List Node → List ℕ → ℕ × ℕ �
     let frac := row.2.getD xk (0, 0)
     jointProd xs vs xks (A * frac.1, B * frac.2)
 
-private def check (i : MostProbableExplanationInstance) (xs : Certificate) : Bool :=
+@[expose] def check (i : MostProbableExplanationInstance) (xs : Certificate) : Bool :=
   decide (0 < i.1) &&
     nodesOkBool i.1 0 i.2.1 &&
     nodupBool (fun e₁ e₂ => decide (e₁.1 = e₂.1)) i.2.2.1 &&
@@ -312,6 +314,10 @@ private def check (i : MostProbableExplanationInstance) (xs : Certificate) : Boo
     i.2.2.1.all (fun e => decide (xs.getD e.1 0 = e.2)) &&
     let ab := jointProd xs i.2.1 xs (1, 1)
     decide (i.2.2.2.1.1 * ab.2 < ab.1 * i.2.2.2.2 + i.2.2.2.1.2 * ab.2)
+
+end Verification
+
+open Verification
 
 /-! ### Equivalence with Bayesian-network feasibility -/
 
@@ -2436,14 +2442,14 @@ private theorem checkRaw_eq {x w : List Bool} {i : MostProbableExplanationInstan
   · have hpref := Bool.eq_false_iff.mpr hpre
     simp [hpref]
 
-private def verify (q : List Bool × List Bool) : Bool :=
+def Verification.verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := MostProbableExplanationInstance) q.1).isSome &&
     (bitDecode (α := Certificate) q.2).isSome && checkRaw q.1 q.2
 
-private theorem verify_of_decode {x w : List Bool} {i : MostProbableExplanationInstance}
+theorem Verification.verify_of_decode {x w : List Bool} {i : MostProbableExplanationInstance}
     {xs : Certificate} (hx : bitDecode x = some i) (hw : bitDecode w = some xs) :
-    verify (x, w) = check i xs := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
+    Verification.verify (x, w) = check i xs := by
+  simp [Verification.verify, hx, hw, checkRaw_eq hx hw]
 
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
@@ -2477,7 +2483,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and h1 h2) h3) h4) h5)
     h6) h7) h8) h9
 
-private theorem polyVerify : IsPolyTime verify := by
+theorem Verification.polyVerify : IsPolyTime Verification.verify := by
   have hu : IsPolyTime unframeBits := polyBlocks _ _ _
   have hX := polyFirstFrame.comp hu
   have hW := polyAfterFrame.comp hu
@@ -2495,7 +2501,7 @@ private theorem polyVerify : IsPolyTime verify := by
   obtain ⟨x, w⟩ := q
   have he : bitEncode (x, w) = delimit (bitEncode x) ++ bitEncode w := rfl
   simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
-    unframeBits_encode, verify]
+    unframeBits_encode, Verification.verify]
 
 /-! ### The certificate is short -/
 
@@ -2526,10 +2532,11 @@ polynomially bounded certificate checkable in polynomial time. -/
 public theorem mostProbableExplanation_mem_NP :
     mostProbableExplanationDec ∈ Cslib.Complexity.NP := by
   classical
-  refine ⟨Polynomial.C 3 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
+  refine ⟨Polynomial.C 3 * (Polynomial.X + 1) ^ 2, Verification.verify, Verification.polyVerify,
+    fun x => ?_⟩
   cases hx : bitDecode (α := MostProbableExplanationInstance) x with
   | none =>
-    simp [mostProbableExplanationDec, hx, verify]
+    simp [mostProbableExplanationDec, hx, Verification.verify]
   | some i =>
     simp only [mostProbableExplanationDec, hx, decide_eq_true_eq]
     constructor
@@ -2537,13 +2544,13 @@ public theorem mostProbableExplanation_mem_NP :
       obtain ⟨xs, hlen, hB, hchk⟩ := check_complete hw hf
       refine ⟨bitEncode xs, ?_, ?_⟩
       · simpa using length_cert_le_of_decode hx hlen hB
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
+      · rw [Verification.verify_of_decode hx (bitDecode_bitEncode _)]
         exact hchk
     · rintro ⟨w, -, hv⟩
       cases hw : bitDecode (α := Certificate) w with
-      | none => simp [verify, hw] at hv
+      | none => simp [Verification.verify, hw] at hv
       | some xs =>
-        rw [verify_of_decode hx hw] at hv
+        rw [Verification.verify_of_decode hx hw] at hv
         exact check_sound hv
 
 end MetaMathlibExt.Complexity.NPComplete.MostProbableExplanation
