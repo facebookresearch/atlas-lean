@@ -36,11 +36,10 @@ def account : BinaryTree Unit → ℕ × ℕ
 /-- **Minimum books that force a loss split into consecutive Fibonacci sizes.**
 With one unit charged for abstention and two for a mistaken prediction, the least
 number of possible terminal histories forcing loss at least $k$ is $F_{k+2}$,
-for every nonnegative integer $k$. For a minimum book forcing $k+2$, the smaller
+for every nonnegative integer $k$, where $F_n$ is the $n$-th Fibonacci number,
+$F_0 = 0$, $F_1 = 1$. For a minimum book forcing $k+2$, the smaller
 and larger branches must have $F_{k+2}$ and $F_{k+3}$ histories, respectively,
 and these branches themselves force $k$ and $k+1$ in the corresponding order.
-Thus allowing the forecaster to buy repeated abstentions changes the size and
-structure of the smallest loss-forcing contests, not just the action at one fork.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 18.1, p. 312, supplies the sequential
