@@ -27,6 +27,11 @@ are virtual structures.
 
 ## Main statements
 
+* `MetaMathlibExt.eq_add_mul_of_map_two_mul_sub`: for every $n$, a map $f$ of
+  $\mathbb{Z}/n\mathbb{Z}$ with $f(2x - y) = 2f(x) - f(y)$ is the affine map
+  $x \mapsto f(0) + (f(1) - f(0)) x$.
+* `MetaMathlibExt.isUnit_of_surjective_affine`: a surjective affine map $x \mapsto c + w x$ of a
+  commutative ring has a unit slope $w$.
 * `MetaMathlibExt.dihedral_virtualRackIso_iff`: for every natural number $n$, the virtual racks
   $(R_n, T_{a,u})$ and $(R_n, T_{b,v})$ are isomorphic if and only if $u = v$ and
   $b = y a + (1 - u) x$ for some $x$ and some unit $y$. Ta's Proposition 21, for $n > 0$, is
@@ -93,9 +98,13 @@ private theorem dihedralAffinePerm_act (n : ℕ) (a : ZMod n) (u : (ZMod n)ˣ) :
   change a + (u : ZMod n) * (2 * x - y) = 2 * (a + (u : ZMod n) * x) - (a + (u : ZMod n) * y)
   ring
 
-/-- For every `n`, a map `f` of `ZMod n` with `f (2x - y) = 2 f(x) - f(y)` is affine:
-`f x = f 0 + (f 1 - f 0) x`. -/
-private theorem eq_add_mul_of_map_two_mul_sub {n : ℕ} (f : ZMod n → ZMod n)
+/-- **Maps of $\mathbb{Z}/n\mathbb{Z}$ that preserve $2x - y$ are affine.** For every natural
+number $n$ and every map $f$ from $\mathbb{Z}/n\mathbb{Z}$ (the integers when $n = 0$) to itself
+with $f(2x - y) = 2f(x) - f(y)$ for all $x, y \in \mathbb{Z}/n\mathbb{Z}$, every
+$x \in \mathbb{Z}/n\mathbb{Z}$ satisfies $f(x) = f(0) + (f(1) - f(0)) x$.
+
+Source: derived here. -/
+theorem eq_add_mul_of_map_two_mul_sub {n : ℕ} (f : ZMod n → ZMod n)
     (hf : ∀ x y, f (2 * x - y) = 2 * f x - f y) (x : ZMod n) :
     f x = f 0 + (f 1 - f 0) * x := by
   have key : ∀ k : ℕ, f k = f 0 + (f 1 - f 0) * k ∧ f (k + 1) = f 0 + (f 1 - f 0) * (k + 1) := by
@@ -124,9 +133,12 @@ private theorem eq_add_mul_of_map_two_mul_sub {n : ℕ} (f : ZMod n → ZMod n)
   have h := hint (x.cast : ℤ)
   rwa [ZMod.intCast_zmod_cast] at h
 
-/-- An affine map `x ↦ c + w x` of `ZMod n` whose range contains `c + 1`, such as a surjective
-one, has a unit slope `w`. -/
-private theorem isUnit_of_surjective_affine {n : ℕ} (f : ZMod n → ZMod n) (c w : ZMod n)
+/-- **A surjective affine map has a unit slope.** For every commutative ring $R$ and all
+$c, w \in R$, if a map $f$ from $R$ to itself satisfies $f(x) = c + w x$ for every $x \in R$ and
+takes the value $c + 1$, as every surjective map does, then $w$ is a unit of $R$.
+
+Source: derived here. -/
+theorem isUnit_of_surjective_affine {R : Type*} [CommRing R] (f : R → R) (c w : R)
     (hf : ∀ x, f x = c + w * x) (hs : c + 1 ∈ Set.range f) : IsUnit w := by
   obtain ⟨x, hx⟩ := hs
   rw [hf] at hx
