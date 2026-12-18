@@ -15,7 +15,7 @@ Let $R$ and $R'$ be [commutative rings with identity](../../../Algebra/rings-and
 
 ## Expansion
 
-- Define a ring homomorphism $\varphi\colon R\to R'$ between commutative rings with identity as a map that preserves sums, products and $1$ (Altman and Kleiman, (1.1), p. 1).
+- Define a ring homomorphism $\varphi\colon R\to R'$ between commutative rings with identity as a map that preserves sums, products and $1$ (Altman and Kleiman, 2013, (1.1), p. 1).
 
 ## Sources
 
