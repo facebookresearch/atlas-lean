@@ -91,3 +91,4 @@
 - [Stopping of successive elimination on reward stacks](is-stopped-se-run.md)
 - [When successive elimination on reward stacks has stopped](is-stopped-se-run-iff.md)
 - [Pull counts of successive elimination at the stop](pull-count-se-run-samples-through-of-car.md)
+- [Mannor–Tsitsiklis lower bound for best-arm exploration](best-arm-exploration-lower-bound.md)

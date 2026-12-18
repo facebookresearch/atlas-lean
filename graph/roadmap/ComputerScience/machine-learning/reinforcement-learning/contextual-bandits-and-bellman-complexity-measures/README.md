@@ -14,3 +14,5 @@
 - [Contextual bandits with online regression oracles](contextual-bandit-regression-oracle.md)
 - [Sample-efficient reinforcement learning under low Bellman eluder dimension](golf-bellman-eluder-regret.md)
 - [Optimal contextual bandits from online regression oracles](squarecb-regression-oracle-reduction.md)
+- [EXP4: bandits with expert advice](exp4-bandits-with-expert-advice.md)
+- [Taming the monster: oracle-efficient optimal contextual bandits](oracle-efficient-optimal-contextual-bandits.md)

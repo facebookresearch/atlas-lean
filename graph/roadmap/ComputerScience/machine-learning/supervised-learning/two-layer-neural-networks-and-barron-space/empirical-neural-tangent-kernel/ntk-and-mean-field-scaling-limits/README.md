@@ -19,6 +19,8 @@ Infinite-width scaling limits for neural network training: the deterministic inf
 - [Mean-field Wasserstein gradient-flow PDE for two-layer networks](mean-field-wasserstein-gradient-flow-pde.md)
 - [Propagation of chaos for mean-field SGD on two-layer networks](mean-field-propagation-of-chaos.md)
 - [Global convergence of mean-field Wasserstein gradient flow](mean-field-global-convergence.md)
+- [Gradient descent finds global minima of deep neural networks](gradient-descent-global-minima-deep-networks.md)
+- [Fine-grained optimization and generalization of overparameterized two-layer networks](fine-grained-ntk-generalization.md)
 
 ## Related topics
 

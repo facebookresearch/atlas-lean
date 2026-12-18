@@ -19,6 +19,9 @@ The lemma's page and the pages on the model, LinUCB, its regret and the confiden
 - [The LinUCB policy](linucb.md)
 - [Regret of LinUCB when the confidence sets contain the parameter](regret-of-linucb-on-the-confidence-event.md)
 - [Confidence ellipsoid of regularized least squares](confidence-ellipsoid-of-regularized-least-squares.md)
+- [Regret in combinatorial online optimization](regret-combinatorial-online-optimization.md)
+- [Bandit linear optimization via self-concordant barriers](bandit-linear-optimization-self-concordant.md)
+- [Gaussian process bandit optimization: GP-UCB regret via information gain](gp-ucb-information-gain-regret.md)
 
 ## Related topics
 

@@ -9,6 +9,10 @@ Convergence and landscape geometry for nonconvex objectives: the Polyak–Łojas
 - [Gradient descent avoids strict saddle points almost surely](gradient-descent-avoids-strict-saddles.md)
 - [Perturbed gradient descent escapes strict saddles in polylog dimension](perturbed-gradient-descent-escapes-saddles.md)
 - [Local PL condition for overparameterized nonlinear systems](overparameterized-nonlinear-least-squares-pl.md)
+- [Low-rank matrix completion by alternating minimization](alternating-minimization-matrix-completion.md)
+- [Matrix completion has no spurious local minimum](matrix-completion-no-spurious-local-minima.md)
+- [Lower bounds for non-convex stochastic optimization](lower-bound-nonconvex-stochastic-optimization.md)
+- [Lower bounds for finding stationary points of smooth functions](lower-bounds-finding-stationary-points.md)
 
 ## Related topics
 

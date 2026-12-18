@@ -16,6 +16,8 @@ Surrogate losses $\varphi$ that replace the 0-1 loss in convex risk minimization
 - [Reflection of the conditional risk](cond-risk-one-sub.md)
 - [Symmetry of the optimal risks](opt-risk-one-sub.md)
 - [Symmetry of the wrong-sign risks](wrong-sign-risk-one-sub.md)
+- [Consistency of multiclass classification methods](multiclass-surrogate-consistency.md)
+- [Statistical behavior and consistency of classification via convex risk minimization](convex-surrogate-excess-risk-bounds.md)
 
 ## Related topics
 

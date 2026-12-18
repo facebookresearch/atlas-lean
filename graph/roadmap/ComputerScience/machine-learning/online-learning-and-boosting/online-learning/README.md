@@ -10,3 +10,4 @@
 - [Measure Real risk average gt le](measure-real-risk-average-gt-le.md)
 - [Measure Real risk average gt le zero one](measure-real-risk-average-gt-le-zero-one.md)
 - [Measure Real risk ogd average gt le](measure-real-risk-ogd-average-gt-le.md)
+- [Minimax online learning and sequential complexities](minimax-and-sequential-complexities/README.md)

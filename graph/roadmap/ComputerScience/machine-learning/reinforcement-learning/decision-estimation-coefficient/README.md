@@ -13,3 +13,4 @@
 - [Constrained DEC gives tight expected-regret bounds with improper reference models](constrained-dec-tight-bounds.md)
 - [The DEC of the convex hull is bounded by the information ratio](dec-bounded-by-information-ratio.md)
 - [Regret of a fixed decision](regret-const.md)
+- [Classification of finite partial-monitoring games](partial-monitoring-classification.md)

@@ -13,3 +13,5 @@
 - [Margin generalization bounds for AdaBoost independent of the number of rounds](adaboost-uniform-margin-generalization-bound.md)
 - [Localized Rademacher complexities and fast rates](localized-rademacher-and-fast-rates/README.md)
 - [Small-ball method and minimax aggregation](small-ball-and-aggregation/README.md)
+- [Rademacher complexity of linear prediction via strong convexity](strong-convexity-rademacher-linear-prediction.md)
+- [Smoothness, low noise and fast rates (optimistic rates)](smoothness-low-noise-optimistic-rates.md)

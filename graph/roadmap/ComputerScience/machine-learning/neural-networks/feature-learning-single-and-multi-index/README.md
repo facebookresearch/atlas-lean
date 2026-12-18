@@ -21,3 +21,4 @@ Feature learning beyond fixed kernels in high-dimensional single- and multi-inde
 - [Gaussian equivalence and large-step feature learning after one gradient step](one-step-gd-lazy-vs-feature-learning-phase-transition.md)
 - [Fixed-kernel lower bound for high-dimensional spherical targets](fixed-kernel-lower-bound-for-single-index-models.md)
 - [Multi-index representation learning separates gradient-trained networks from fixed kernels](representation-learning-quadratic-multi-index-separation.md)
+- [Reliably learning the ReLU in polynomial time](reliably-learning-the-relu.md)

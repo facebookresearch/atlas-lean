@@ -27,3 +27,4 @@ With different penalties for the two errors, compare [the risks of the two decis
 
 - [Confusion Count](confusion-count.md)
 - [Error and cost from confusion counts](error-and-cost-from-confusion-counts.md)
+- [Fast learning rates for plug-in classifiers](fast-rates-plug-in-classifiers.md)

@@ -10,3 +10,4 @@ expectation, which bounds its regret.
 - [Pull-count bound for UCB(δ)](pull-count-bound-for-ucb.md)
 - [Regret bound for UCB](regret-bound-for-ucb.md)
 - [Gap-free regret bound for UCB](gap-free-regret-bound-for-ucb.md)
+- [MOSS: minimax-optimal stochastic bandits](moss-minimax-optimal-bandits.md)

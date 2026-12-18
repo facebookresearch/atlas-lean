@@ -14,6 +14,9 @@ Structure in unlabelled data: k-means, single-linkage hierarchical clustering, a
 - [Successive projection algorithm](successive-projection-algorithm/README.md)
 - [Lloyd assignment stabilization under an explicit tie rule](lloyd-assignment-stabilization-under-an-explicit-tie-rule.md)
 - [Lloyd cost is eventually constant](lloyd-cost-is-eventually-constant.md)
+- [Distribution learning and density estimation](distribution-learning-and-density-estimation/README.md)
+- [Learning Gaussian mixtures](learning-gaussian-mixtures/README.md)
+- [Spectral and tensor methods for latent variable models](spectral-and-tensor-methods/README.md)
 
 ## Related topics
 

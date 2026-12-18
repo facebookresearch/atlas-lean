@@ -5,6 +5,7 @@ Kearns and Valiant's weak PAC learnability, accuracy only slightly better than r
 - [Weak PAC learnability](is-weak-paclearnable.md)
 - [PAC learnability implies weak PAC learnability](to-is-weak-paclearnable.md)
 - [Weak learnability implies PAC learnability](is-paclearnable-realizable-family.md)
+- [Boosting algorithms and limits](boosting-algorithms-and-limits/README.md)
 
 ## Related topics
 

@@ -8,6 +8,7 @@ Random features replace a shift-invariant kernel $k(x, y) = k(x - y)$ by an expl
 - [Random Fourier features are unbiased](integral-fourier-feature-mul.md)
 - [Averaging $D$ random Fourier features is unbiased](integral-avg-fourier-feature-mul.md)
 - [Concentration of random Fourier features at a pair of points](measure-real-abs-avg-fourier-feature-mul.md)
+- [Generalization properties of learning with random features](random-features-generalization.md)
 
 ## Related topics
 
