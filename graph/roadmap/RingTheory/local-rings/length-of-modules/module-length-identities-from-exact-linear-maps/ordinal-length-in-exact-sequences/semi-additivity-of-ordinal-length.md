@@ -25,13 +25,19 @@ The left addition concatenates well-orders, with the order for $Q$ first. On the
 
 ## Proof depends on
 
+
 - By the [First isomorphism theorem for modules](../../../../../Algebra/modules/first-isomorphism-theorem-modules.md), $M/i(N)\cong Q$; the submodules containing $i(N)$ correspond to those of $Q$, and those inside $i(N)$ to those of $N$, so Lemma 2.5 applied to these two consecutive intervals gives the lower bound (v1, pp. 4–6).
 - With $N$ identified with its image in $M$, the map $H\mapsto(H\cap N,\pi(H))$ strictly preserves the reverse-inclusion order, so Theorem 2.8 bounds the rank by that in the product order (v1, pp. 5–6).
 - Theorem 12.2 computes that product rank by the natural sum; when the sequence splits, pairs of submodules also embed back by taking their direct sum inside $M$, giving equality on the right (v1, pp. 6, 27).
+- [Rank bound for consecutive suborders](rank-bound-for-consecutive-suborders.md)
+- [Rank bound for strictly increasing maps](rank-bound-for-strictly-increasing-maps.md)
+- [Ordinal rank in a product order](ordinal-rank-in-product-orders.md)
 
 ## Expansion
 
-Formalize the two ordinal bounds and the split case of Theorem 3.1 using the rank of the zero submodule.
+- **Lower bound.** Identify the submodules containing $i(N)$ with the submodules of $Q$ via the quotient, and the submodules contained in $i(N)$ with those of $N$ via $i$. In reverse inclusion these are consecutive intervals. Apply the consecutive-suborder rank bound at $0_M$, using the ranks of $0_Q$ and $0_N$ in the two interval identifications. The quotient rank is the left summand in ordinary ordinal addition.
+- **Upper bound.** Verify that $H\mapsto(i^{-1}(H),\pi(H))$ strictly preserves order from the reverse-inclusion submodule order of $M$ to the coordinatewise product of the reverse-inclusion submodule orders of $N$ and $Q$. It sends $M$ to the least pair $(N,Q)$ and $0_M$ to $(0_N,0_Q)$. Apply rank comparison and then the pointwise product formula at that zero pair.
+- **Split case.** For an $R$-linear section $s:Q\to M$ of $\pi$, verify that $(A,B)\mapsto i(A)+s(B)$ strictly preserves order from the same product back to the submodule order of $M$. This map sends $(N,Q)$ to $M$ and $(0_N,0_Q)$ to $0_M$. Use rank comparison and the product formula to obtain the reverse of the upper bound.
 
 ## Sources
 
