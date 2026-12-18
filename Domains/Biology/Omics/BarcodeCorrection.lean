@@ -125,7 +125,7 @@ noncomputable def substitutionLikelihood (e : Fin L → ℝ) (c b : Fin L → α
 
 omit [Fintype α] in
 /-- **Whitelisted barcodes at Hamming distance one.** Let $W$ be a finite set of words of length
-$L$ over a finite alphabet (the whitelist) and $b$ a word of length $L$ (the observed barcode). The
+$L$ over an alphabet (the whitelist) and $b$ a word of length $L$ (the observed barcode). The
 candidates for $b$ are the words of $W$ that differ from $b$ at exactly one position,
 $C(b) = \{c \in W : d_H(b, c) = 1\}$, where the Hamming distance $d_H(b, c)$ is the number of
 positions $i$ with $b_i \ne c_i$.
@@ -317,7 +317,7 @@ theorem barcodePosterior_nonneg {W : Finset (Fin L → α)} {π : (Fin L → α)
   · exact hπ c (mem_barcodeCandidates.1 hc).1
   · exact le_rfl
 
-theorem barcodePosterior_eq_zero_of_not_mem (W : Finset (Fin L → α)) (π : (Fin L → α) → ℝ)
+theorem barcodePosterior_eq_zero_of_notMem (W : Finset (Fin L → α)) (π : (Fin L → α) → ℝ)
     (e : Fin L → ℝ) {b c : Fin L → α} (hc : c ∉ barcodeCandidates W b) :
     barcodePosterior W π e b c = 0 :=
   finitePosterior_eq_zero_of_mul_eq_zero (by simp [hc])
@@ -327,7 +327,7 @@ theorem sum_barcodePosterior (W : Finset (Fin L → α)) (π : (Fin L → α) �
     (h : ∑ c' ∈ barcodeCandidates W b, π c' * substitutionLikelihood e c' b ≠ 0) :
     ∑ c ∈ barcodeCandidates W b, barcodePosterior W π e b c = 1 := by
   rw [Fintype.sum_subset fun c hc => by_contra fun hc' =>
-    hc (barcodePosterior_eq_zero_of_not_mem W π e hc')]
+    hc (barcodePosterior_eq_zero_of_notMem W π e hc')]
   refine sum_finitePosterior ?_
   unfold finiteEvidence
   simp only [ite_mul, zero_mul]
