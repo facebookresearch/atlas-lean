@@ -19,6 +19,7 @@ The sum runs over the edges at $p$. Widths of the same size still contribute wit
 
 ## Depends on
 
+- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), here over $\mathbb Z$ and $\mathbb Q$, for the coefficients, degree and factors of $f$.
 - [Prime number](../../../../NumberTheory/primes-primality/prime-number.md) and [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-order-integer-additive.md), for the primes and the coefficient valuations.
 - [Convex hull of a finite planar point set](../../../../ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md), for the lower boundary; collinear coefficient points give one edge here. Bonciocat, §2 (v2, pp. 20–21), distinguishes a whole edge from the segments between consecutive lattice points on it.
 - [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md), applied in the polynomial ring over $\mathbb Q$.

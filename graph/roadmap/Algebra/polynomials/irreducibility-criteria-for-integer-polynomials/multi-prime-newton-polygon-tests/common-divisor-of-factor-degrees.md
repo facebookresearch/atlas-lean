@@ -18,7 +18,9 @@ In particular, $\gcd(n/d_{p_1},\ldots,n/d_{p_k})=1$ is sufficient for irreducibi
 
 ## Depends on
 
-- [Irreducibility when no factor degree survives every prime](disjoint-sets-of-factor-degrees.md), for the coefficient valuations, lower Newton polygon and primitive widths with multiplicity. Its empty-intersection hypothesis is not required here.
+- [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md), here over $\mathbb Z$ and $\mathbb Q$, for the coefficients, degree and factors of $f$.
+- [Prime number](../../../../NumberTheory/primes-primality/prime-number.md) and [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-order-integer-additive.md), for the primes and the coefficient valuations.
+- [Convex hull of a finite planar point set](../../../../ComputerScience/computational-geometry/convex-hull-algorithms/convex-hull-of-a-finite-planar-point-set.md), for the lower Newton polygon; collinear coefficient points, including the case of only two points, give one edge here.
 - [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md), applied to $\mathbb Q[X]$.
 
 ## Proof depends on
@@ -29,6 +31,10 @@ In particular, $\gcd(n/d_{p_1},\ldots,n/d_{p_k})=1$ is sufficient for irreducibi
 ## Expansion
 
 Take the least common multiple of the per-prime divisors. When it equals $n$, a nonconstant factor must have the full degree, so no factorization into two positive-degree polynomials is possible.
+
+## Related results
+
+- [Irreducibility when no factor degree survives every prime](disjoint-sets-of-factor-degrees.md) uses the same primitive widths with multiplicity; its empty-intersection hypothesis is not required here.
 
 ## Sources
 
