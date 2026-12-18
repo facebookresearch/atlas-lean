@@ -16,7 +16,7 @@ open MathlibExt.Algebra.PermutationPolynomialsWanted
 
 -- The coefficient of degree two survives, but 19 is one modulo nine.
 example (c : ZMod 3) : ∑ n ∈ Icc (1 : ℕ) 19, (n : ZMod 3) ^ 2 * c ^ n = c := by
-  have h := (finiteField_sum_eval_mul_pow_eq_id_iff (ZMod 3) 3 1 (by decide) (by decide)
+  have h := (finiteField_sum_eval_mul_pow_eq_id_iff (ZMod 3) 3 1 (by decide)
     (by simp) (by decide) 19 (by decide) (by decide) (X ^ 2)).mpr
     ⟨by simp, Or.inl (by decide)⟩ c
   simpa using h
@@ -24,7 +24,7 @@ example (c : ZMod 3) : ∑ n ∈ Icc (1 : ℕ) 19, (n : ZMod 3) ^ 2 * c ^ n = c 
 -- With the same polynomial and k = 7 the converse detects the nonzero coefficient.
 example : ¬∀ c : ZMod 3, ∑ n ∈ Icc (1 : ℕ) 7, (n : ZMod 3) ^ 2 * c ^ n = c := by
   intro hall
-  have h := (finiteField_sum_eval_mul_pow_eq_id_iff (ZMod 3) 3 1 (by decide) (by decide)
+  have h := (finiteField_sum_eval_mul_pow_eq_id_iff (ZMod 3) 3 1 (by decide)
     (by simp) (by decide) 7 (by decide) (by decide) (X ^ 2)).mp (by simpa using hall)
   simpa [coeff_X_pow] using h.2
 
@@ -35,5 +35,5 @@ example (c : GaloisField 2 2) : ∑ n ∈ Icc (1 : ℕ) 7, c ^ n = c := by
   have hcard : Fintype.card (GaloisField 2 2) = 2 ^ 2 := by
     rw [← Nat.card_eq_fintype_card, GaloisField.card 2 2 (by decide)]
   have h := (finiteField_sum_eval_mul_pow_eq_id_iff (GaloisField 2 2) 2 2 (by decide)
-    (by decide) hcard (by decide) 7 (by decide) (by decide) 1).mpr ⟨by simp, Or.inr (by simp)⟩ c
+    hcard (by decide) 7 (by decide) (by decide) 1).mpr ⟨by simp, Or.inr (by simp)⟩ c
   simpa using h

@@ -21,7 +21,7 @@ example : latticeParallelogram (1, 0) (0, 1) ∩ latticePoints = {0, (1, 0), (0,
       change (GenContFract.of ((2 : ℚ) / 1)).s.get? 0 = none
       exact Option.isNone_iff_eq_none.mp (by decide +kernel), fun _ _ => Nat.zero_le _⟩
   have h := (convergentVec_parallelogram_latticePoints (a := 1) (n := 2) (i := -2)
-    (by decide) (by decide) hm (by decide) (by decide)).1
+    (by decide) hm (by decide) (by decide)).1
   norm_num [convergentVec, Prod.mk_add_mk] at h ⊢
   exact h
 
@@ -47,6 +47,6 @@ example : ∃ s t : ℤ, ((-4 : ℝ), (7 : ℝ)) = (s : ℝ) • ((1, 2) : ℝ �
     rw [show g.dens 2 = 3 by decide +kernel, show g.nums 2 = 5 by decide +kernel]
     norm_num
   have h := (convergentVec_parallelogram_latticePoints (a := 6) (n := 10) (i := 1)
-    (by decide) (by decide) hm (by decide) (by decide)).2
+    (by decide) hm (by decide) (by decide)).2
     ((-4 : ℝ), (7 : ℝ)) ⟨(-4, 7), by norm_num⟩
   simpa only [Nat.cast_ofNat, show (1 : ℤ) + 1 = 2 by decide, hv₁, hv₂] using h
