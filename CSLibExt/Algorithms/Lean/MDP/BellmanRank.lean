@@ -51,7 +51,13 @@ component `f_{h+1}` of a family `(f_1, …, f_H)`. Each value function `f` comes
 * The process is a `ContextualDecisionProcess`: the next reward and context depend only on the
   current context and action, laws of contexts are probability mass functions, and every reward
   lies in `[0, 1]`. The source lets the next reward and context depend on the whole history and
-  notes that the history can be taken as the context.
+  notes that the history can be taken as the context. The step law `stepLaw` draws the reward and
+  the next context independently, where the source draws them from one joint law; the Bellman error
+  depends only on the two marginals.
+* The definitions assume, as those of `CSLibExt.Algorithms.Lean.MDP.WitnessRank` that take
+  expectations over contexts do, that the singletons of `X` are measurable: then every bounded
+  function of the context is integrable for a probability mass function, with the expected sum as
+  its integral, whatever else the σ-algebra holds.
 * The policy `π_f` of each value function is an argument: the source takes the greedy policy
   `π_f(x) = argmax_a f(x, a)`, whose ties it leaves open. No definition here needs `π_f` to be
   greedy.
@@ -84,10 +90,11 @@ namespace ContextualDecisionProcess
 variable {X A : Type*} {H : ℕ} {level : X → Fin (H + 1)} [MeasurableSpace X]
 
 /-- **Average Bellman error of a value function in a contextual decision process.** Let $M$ be a
-model of a contextual decision process with horizon $H$: contexts $\mathcal{X}$ partitioned into
-levels $\mathcal{X}_1, \dots, \mathcal{X}_{H+1}$, actions $\mathcal{A}$, an initial law $P_0$
-on $\mathcal{X}_1$ and transition laws $P_{x,a}$ from each level but the last to the next, all
-probability mass functions, and reward laws $R(x, a)$ on $[0, 1]$. Let
+model of a contextual decision process with horizon $H$: contexts $\mathcal{X}$, whose singletons
+are measurable, partitioned into levels $\mathcal{X}_1, \dots, \mathcal{X}_{H+1}$, actions
+$\mathcal{A}$, an initial law $P_0$ on $\mathcal{X}_1$ and transition laws $P_{x,a}$ from each
+level but the last to the next, all probability mass functions, and reward laws $R(x, a)$ on
+$[0, 1]$. Let
 $f : \mathcal{X} \times \mathcal{A} \to \mathbb{R}$ be a value function, let
 $\pi, \pi' : \mathcal{X} \to \mathcal{A}$ be deterministic policies and $h \in \mathbb{N}$. At
 step $h$, with roll-in policy $\pi$, the average Bellman error of $f$ is
@@ -109,14 +116,16 @@ Decision Processes with Low Bellman Rank are PAC-Learnable*
 stated there, with step $h$ numbered $h + 1$, for a function with values in $[0, 1]$ that
 vanishes on the contexts $x_{H+1}$, its greedy policy $\pi'$ and a process whose next reward and
 context may depend on the whole history (Definition 1). -/
-noncomputable def bellmanError (M : ContextualDecisionProcess X A level) (f : X → A → ℝ)
-    (π π' : X → A) (h : ℕ) : ℝ :=
+@[nolint unusedArguments]
+noncomputable def bellmanError [MeasurableSingletonClass X]
+    (M : ContextualDecisionProcess X A level) (f : X → A → ℝ) (π π' : X → A) (h : ℕ) : ℝ :=
   ∫ x, (f x (π' x) -
       ∫ z, (z.1 + if h + 1 < H then f z.2 (π' z.2) else 0) ∂M.stepLaw x (π' x))
     ∂(M.contextLaw π h).toMeasure
 
 /-- **Bellman error matrix of a class of value functions.** Let $M$ be a model of a contextual
-decision process on contexts $\mathcal{X}$ and actions $\mathcal{A}$, let $\mathcal{F}$ be a set
+decision process on contexts $\mathcal{X}$, whose singletons are measurable, and actions
+$\mathcal{A}$, let $\mathcal{F}$ be a set
 of value functions $f : \mathcal{X} \times \mathcal{A} \to \mathbb{R}$, each value function $f$
 with a policy $\pi_f$, any deterministic policy given as an argument (the source takes the greedy
 policy of $f$), and $h \in \mathbb{N}$. The Bellman error matrix at step $h$ is the real matrix
@@ -130,16 +139,17 @@ Decision Processes with Low Bellman Rank are PAC-Learnable*
 stated there for a finite class, the greedy policies $\pi_f$ and each level $h \in [H]$,
 numbered $h + 1$ here, with $\mathcal{E}(f, \pi_{f'}, h)$ in row $f$ and column $f'$: the
 transpose of the matrix here. -/
-noncomputable def bellmanErrorMatrix (M : ContextualDecisionProcess X A level)
-    (pol : (X → A → ℝ) → X → A) (𝓕 : Set (X → A → ℝ)) (h : ℕ) : Matrix 𝓕 𝓕 ℝ :=
+noncomputable def bellmanErrorMatrix [MeasurableSingletonClass X]
+    (M : ContextualDecisionProcess X A level) (pol : (X → A → ℝ) → X → A) (𝓕 : Set (X → A → ℝ))
+    (h : ℕ) : Matrix 𝓕 𝓕 ℝ :=
   fun f' f => M.bellmanError f (pol f') (pol f) h
 
 /-- **Bellman factorization of a contextual decision process and a class of value functions.**
-Let $M$ be a model of a contextual decision process with horizon $H$ on contexts $\mathcal{X}$
-and actions $\mathcal{A}$, let $\mathcal{F}$ be a set of value functions
-$f : \mathcal{X} \times \mathcal{A} \to \mathbb{R}$, each value function $f$ with a policy
-$\pi_f$, any deterministic policy given as an argument (the source takes the greedy policy of
-$f$), let $k \in \mathbb{N}$ and $\zeta \in \mathbb{R}$. The process and $\mathcal{F}$ admit a
+Let $M$ be a model of a contextual decision process with horizon $H$ on contexts $\mathcal{X}$,
+whose singletons are measurable, and actions $\mathcal{A}$, let $\mathcal{F}$ be a set of value
+functions $f : \mathcal{X} \times \mathcal{A} \to \mathbb{R}$, each value function $f$ with a
+policy $\pi_f$, any deterministic policy given as an argument (the source takes the greedy policy
+of $f$), let $k \in \mathbb{N}$ and $\zeta \in \mathbb{R}$. The process and $\mathcal{F}$ admit a
 Bellman factorization with $k$ coordinates and norm parameter $\zeta$ if for every step $h < H$
 there are $\nu_h, \xi_h : \mathcal{F} \to \mathbb{R}^k$ with
 $$
@@ -157,14 +167,15 @@ Decision Processes with Low Bellman Rank are PAC-Learnable*
 (Definition 5, Eq. (3))][jiang2016contextual],
 stated there, with $k$ called the Bellman rank and steps $h \in [H]$ numbered $h + 1$ here, for
 $\mathcal{F}$ a set of functions with values in $[0, 1]$ and the greedy policies $\pi_f$. -/
-def HasBellmanFactorization (M : ContextualDecisionProcess X A level)
-    (pol : (X → A → ℝ) → X → A) (𝓕 : Set (X → A → ℝ)) (k : ℕ) (ζ : ℝ) : Prop :=
+def HasBellmanFactorization [MeasurableSingletonClass X]
+    (M : ContextualDecisionProcess X A level) (pol : (X → A → ℝ) → X → A) (𝓕 : Set (X → A → ℝ))
+    (k : ℕ) (ζ : ℝ) : Prop :=
   ∀ h < H, ∃ (U V : Matrix 𝓕 (Fin k) ℝ), M.bellmanErrorMatrix pol 𝓕 h = U * Vᵀ ∧
     ∀ f' f, ‖WithLp.toLp 2 (U f')‖ * ‖WithLp.toLp 2 (V f)‖ ≤ ζ
 
 /-- **Bellman rank of a contextual decision process and a class of value functions.** Let $M$ be
-a model of a contextual decision process with horizon $H$ on contexts $\mathcal{X}$ and actions
-$\mathcal{A}$, let $\mathcal{F}$ be a set of value functions
+a model of a contextual decision process with horizon $H$ on contexts $\mathcal{X}$, whose
+singletons are measurable, and actions $\mathcal{A}$, let $\mathcal{F}$ be a set of value functions
 $f : \mathcal{X} \times \mathcal{A} \to \mathbb{R}$, each value function $f$ with a policy
 $\pi_f$, any deterministic policy given as an argument (the source takes the greedy policy of
 $f$), and $\zeta \in \mathbb{R}$. The Bellman rank with norm parameter $\zeta$ is the least
@@ -182,14 +193,15 @@ Decision Processes with Low Bellman Rank are PAC-Learnable*
 stated there as a Bellman factorization with Bellman rank $k$, for $\mathcal{F}$ a set of
 functions with values in $[0, 1]$ and the greedy policies $\pi_f$; the least such $k$ is taken
 here. -/
-noncomputable def bellmanRank (M : ContextualDecisionProcess X A level)
-    (pol : (X → A → ℝ) → X → A) (𝓕 : Set (X → A → ℝ)) (ζ : ℝ) : ℕ∞ :=
+noncomputable def bellmanRank [MeasurableSingletonClass X]
+    (M : ContextualDecisionProcess X A level) (pol : (X → A → ℝ) → X → A) (𝓕 : Set (X → A → ℝ))
+    (ζ : ℝ) : ℕ∞ :=
   ⨅ (k : ℕ) (_ : M.HasBellmanFactorization pol 𝓕 k ζ), (k : ℕ∞)
 
 section Lemmas
 
-variable (M : ContextualDecisionProcess X A level) (pol : (X → A → ℝ) → X → A)
-  (𝓕 : Set (X → A → ℝ)) (ζ : ℝ)
+variable [MeasurableSingletonClass X] (M : ContextualDecisionProcess X A level)
+  (pol : (X → A → ℝ) → X → A) (𝓕 : Set (X → A → ℝ)) (ζ : ℝ)
 
 -- Every Bellman factorization bounds the Bellman rank by its number of coordinates.
 theorem bellmanRank_le {k : ℕ} (hk : M.HasBellmanFactorization pol 𝓕 k ζ) :
@@ -217,8 +229,8 @@ private theorem exists_factorization_of_le {m n : Type*} {B : Matrix m n ℝ} {�
     exact hUV i j
 
 /-- **Bellman rank as the supremum of the bounded-norm factorization ranks over the steps.** Let
-$M$ be a model of a contextual decision process with horizon $H$ on contexts $\mathcal{X}$ and
-actions $\mathcal{A}$, let $\mathcal{F}$ be a set of value functions
+$M$ be a model of a contextual decision process with horizon $H$ on contexts $\mathcal{X}$, whose
+singletons are measurable, and actions $\mathcal{A}$, let $\mathcal{F}$ be a set of value functions
 $f : \mathcal{X} \times \mathcal{A} \to \mathbb{R}$, each value function $f$ with a policy
 $\pi_f$, any deterministic policy given as an argument, and $\zeta \in \mathbb{R}$. For a step
 $h$, let $\rho_h \in \mathbb{N} \cup \{\infty\}$ be the least $k$ for which the Bellman error
@@ -262,7 +274,7 @@ theorem bellmanRank_of_horizon_eq_zero (hH : H = 0) : M.bellmanRank pol 𝓕 ζ 
 
 -- Before the last step, the average Bellman error in `M⋆` of the optimal action value `Q_{M'}`
 -- of a model `M'` is the model-based average Bellman error `avgBellmanError` of `M'`.
-theorem bellmanError_optActionValue [MeasurableSingletonClass X]
+theorem bellmanError_optActionValue
     (Mstar M' : ContextualDecisionProcess X A level) (π π' : X → A) {h : ℕ} (hh : h + 1 < H) :
     Mstar.bellmanError M'.optActionValue π π' h = avgBellmanError Mstar π π' M' h := by
   simp only [bellmanError, avgBellmanError, hh, ↓reduceIte]
