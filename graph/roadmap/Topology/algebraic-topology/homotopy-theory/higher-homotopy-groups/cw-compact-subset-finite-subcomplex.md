@@ -15,4 +15,4 @@ Let $X$ be a [CW complex](../cw-complex.md) and let $C \subseteq X$ be a [compac
 
 ## Sources
 
-- Allen Hatcher, *Algebraic Topology*, author's online edition (PDF dated 26 October 2022, incorporating the 2015 reprinting; SHA-256 bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618; read from the Internet Archive capture of 25 November 2022, <http://web.archive.org/web/20221125092331/https://pi.math.cornell.edu/~hatcher/AT/AT.pdf>), Appendix, Proposition A.1, p. 520.
+- Allen Hatcher, *Algebraic Topology*, author's online edition (PDF dated 26 October 2022, incorporating the 2015 reprinting; SHA-256 bebb3032bf9021b956da3bd070eb6c67dc662cf849be9cdf6679f677560e5618), Appendix, Proposition A.1, p. 520.
