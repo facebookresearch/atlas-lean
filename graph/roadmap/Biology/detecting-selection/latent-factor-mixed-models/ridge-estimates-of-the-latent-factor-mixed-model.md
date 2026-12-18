@@ -20,7 +20,7 @@ where $\operatorname{svd}_K$ is the best rank-$K$ approximation in Frobenius nor
 
 ## Depends on
 
-- [Real singular value decomposition](../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
+- [Real singular value decomposition](../../../LinearAlgebra/matrix-decompositions/singular-value-and-polar-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
 - [Truncated singular value decomposition](../../../Probability/linear-models-multivariate/principal-component-analysis/trunc-svd.md)
 
 ## Proof depends on

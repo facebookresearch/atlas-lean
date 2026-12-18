@@ -16,13 +16,13 @@ Given an $\mathrm{MQ}(\mathbb{F}_q)$ instance in variables $x_1, \dots, x_n$, in
 
 - [The MinRank problem over a finite field](minrank-problem.md)
 - [NP-hardness of the Multivariate Quadratic problem over finite fields](mq-np-hardness-over-finite-fields.md)
-- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
 ## Proof depends on
 
 - [The MinRank problem over a finite field](minrank-problem.md)
 - [NP-hardness of the Multivariate Quadratic problem over finite fields](mq-np-hardness-over-finite-fields.md)
-- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
 ## Sources
 

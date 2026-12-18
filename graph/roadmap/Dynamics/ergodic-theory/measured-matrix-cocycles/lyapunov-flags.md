@@ -15,7 +15,7 @@ Suppose $T$ preserves a probability on $X$, $d\ge1$, and $M:X\to GL_d(\mathbb R)
 ## Depends on
 
 - [Norm growth of measured products](norm-growth.md)
-- [Real singular value decomposition](../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
+- [Real singular value decomposition](../../../LinearAlgebra/matrix-decompositions/singular-value-and-polar-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/real-singular-value-decomposition.md)
 
 ## Proof depends on
 

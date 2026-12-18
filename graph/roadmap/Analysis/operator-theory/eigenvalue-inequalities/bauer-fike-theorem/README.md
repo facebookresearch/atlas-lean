@@ -13,4 +13,4 @@ Bauer and Fike (1960) localise the eigenvalues of a perturbed matrix: if $\mu$ i
 ## Related topics
 
 - [Weyl's eigenvalue inequalities](../weyl-s-eigenvalue-inequalities/README.md): for Hermitian matrices each eigenvalue, in decreasing order, moves by at most $\|E\|$.
-- [Perturbation theory for linear systems](../../../../LinearAlgebra/matrix-decompositions/perturbation-theory-for-linear-systems/README.md): the same invertibility-under-perturbation argument, applied to linear systems.
+- [Perturbation theory for linear systems](../../../../LinearAlgebra/matrix-decompositions/conditioning-and-perturbation-theory/perturbation-theory-for-linear-systems/README.md): the same invertibility-under-perturbation argument, applied to linear systems.

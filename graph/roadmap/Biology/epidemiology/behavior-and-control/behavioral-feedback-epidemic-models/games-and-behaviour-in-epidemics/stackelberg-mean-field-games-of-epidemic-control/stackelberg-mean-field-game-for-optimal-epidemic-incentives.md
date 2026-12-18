@@ -51,7 +51,7 @@ where $f(t,X_{t-},\hat\alpha_t,\hat\pi_t)$ is the running cost above under the r
 
 ## Depends on
 
-- [Pseudoinverse of a linear map](../../../../../../LinearAlgebra/matrix-decompositions/pseudoinverse/moore-penrose-pseudoinverse.md)
+- [Pseudoinverse of a linear map](../../../../../../LinearAlgebra/matrix-decompositions/orthogonalization-and-least-squares/pseudoinverse/moore-penrose-pseudoinverse.md)
 
 ## Expansion
 

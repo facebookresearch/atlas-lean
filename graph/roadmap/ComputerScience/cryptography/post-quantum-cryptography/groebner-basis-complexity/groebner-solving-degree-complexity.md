@@ -38,7 +38,7 @@ At each degree $1 \le d \le D$, the homogeneous Macaulay matrix $\mathcal{M}_d(F
 - [Lazard's equivalence between Macaulay reduction and Gröbner bases](lazard-macaulay-groebner-equivalence.md)
 - [Faugère's F5 signature criterion and zero-reduction avoidance](f5-signature-criterion.md)
 - [Degree of regularity of a semi-regular sequence via Hilbert series](degree-of-regularity-hilbert-series-formula.md)
-- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
 ## Sources
 

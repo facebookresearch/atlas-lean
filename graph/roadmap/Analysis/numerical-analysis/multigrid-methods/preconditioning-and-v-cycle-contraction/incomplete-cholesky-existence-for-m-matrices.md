@@ -11,13 +11,13 @@ In particular, zero-fill incomplete Cholesky $\mathrm{IC}(0)$ never breaks down 
 
 ## Depends on
 
-- [Existence and uniqueness of the Cholesky factorization](../../../../LinearAlgebra/matrix-decompositions/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md)
+- [Existence and uniqueness of the Cholesky factorization](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md)
 - [A Z-matrix is a nonsingular M-matrix if and only if its inverse is nonnegative](../../stationary-iterative-methods/regular-splittings-and-m-matrices/z-matrix-is-a-nonsingular-m-matrix-iff-its-inverse-is-nonnegative.md)
 - [Convergence of regular splittings](../../stationary-iterative-methods/regular-splittings-and-m-matrices/regular-splitting-convergence.md)
 
 ## Proof depends on
 
-- [Existence and uniqueness of the Cholesky factorization](../../../../LinearAlgebra/matrix-decompositions/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md)
+- [Existence and uniqueness of the Cholesky factorization](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/cholesky-factorization/existence-and-uniqueness-of-the-cholesky-factorization.md)
 - [A Z-matrix is a nonsingular M-matrix if and only if its inverse is nonnegative](../../stationary-iterative-methods/regular-splittings-and-m-matrices/z-matrix-is-a-nonsingular-m-matrix-iff-its-inverse-is-nonnegative.md)
 - [Convergence of regular splittings](../../stationary-iterative-methods/regular-splittings-and-m-matrices/regular-splitting-convergence.md)
 

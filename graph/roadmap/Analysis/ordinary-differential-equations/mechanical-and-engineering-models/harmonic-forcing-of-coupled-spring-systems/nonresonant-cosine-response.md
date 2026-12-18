@@ -16,7 +16,7 @@ where $I$ is the identity matrix of the same size as $A$.
 
 - [For m, k > 0, A cos(ωt) solves the oscillator with energy k A² / 2](../../../../Physics/classical-mechanics/particles-and-oscillations/harmonic-oscillators-equilibrium-and-spring-netw/oscillator-explicit-solution.md): the second derivative of each trial coordinate is $-\omega^2$ times that coordinate.
 - [Eigenvalues are the roots of the characteristic polynomial](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/characteristic-polynomials-and-the-cayley-hamilt/characteristic-polynomial/has-eigenvalue-iff-is-root-charpoly.md): the shift is nonsingular away from an eigenvalue.
-- [Solution of a square system with invertible matrix](../../../../LinearAlgebra/matrix-decompositions/unique-solutions-of-square-linear-systems/mul-vec-eq-iff-inv-mul-vec.md): substitution gives the amplitude equation $(A+\omega^2 I)c=-F$.
+- [Solution of a square system with invertible matrix](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/unique-solutions-of-square-linear-systems/mul-vec-eq-iff-inv-mul-vec.md): substitution gives the amplitude equation $(A+\omega^2 I)c=-F$.
 
 ## Sources
 

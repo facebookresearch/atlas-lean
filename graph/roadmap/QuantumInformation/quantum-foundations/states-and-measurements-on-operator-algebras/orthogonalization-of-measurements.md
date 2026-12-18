@@ -20,7 +20,7 @@ Diagonalize each effect and select $|\iota|$ eigenpairs of largest weight $\lamb
 ## Proof depends on
 
 - [The orthogonalization estimate from a dilation](orthogonalization-estimate.md)
-- [Polar decomposition of a complex square matrix](../../../LinearAlgebra/matrix-decompositions/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md)
+- [Polar decomposition of a complex square matrix](../../../LinearAlgebra/matrix-decompositions/singular-value-and-polar-decompositions/polar-decomposition/polar-decomposition-theorem/exists-unitary-group-pos-semidef.md)
 
 ## Sources
 

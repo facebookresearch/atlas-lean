@@ -18,14 +18,14 @@ Because $0 < \mu \le \|A\|_2$, the factor $(1 - \mu^2 / \|A\|_2^2)^{1/2} < 1$ gu
 
 ## Depends on
 
-- [GMRES iterate](../../../../LinearAlgebra/matrix-decompositions/gmres/is-gmresiterate.md)
-- [The GMRES polynomial bound](../../../../LinearAlgebra/matrix-decompositions/gmres/rss-le-of-is-gmresiterate.md)
-- [Krylov subspace](../../../../LinearAlgebra/matrix-decompositions/conjugate-gradient-method/krylov.md)
+- [GMRES iterate](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/is-gmresiterate.md)
+- [The GMRES polynomial bound](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/rss-le-of-is-gmresiterate.md)
+- [Krylov subspace](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/conjugate-gradient-method/krylov.md)
 
 ## Proof depends on
 
 - [Convergence of the minimal residual iteration](minimal-residual-iteration-converges.md)
-- [The GMRES polynomial bound](../../../../LinearAlgebra/matrix-decompositions/gmres/rss-le-of-is-gmresiterate.md)
+- [The GMRES polynomial bound](../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/rss-le-of-is-gmresiterate.md)
 
 ## Sources
 

@@ -19,4 +19,8 @@ Vector spaces and modules, linear maps and their invariants such as trace, dual 
 - [A linear form vanishing on the common kernel of finitely many linear forms lies in their span](form-vanishing-on-common-kernel-lies-in-span.md)
 - [Exactness of 0 → ℤ → ℤ → ℤ/ℓ → 0](integral-coefficient-sequence-exact.md)
 - [T-invariant subspace of a linear operator T on a vector space V, and the restriction T_W](invariant-subspace.md)
+- [Sum Comp Family](exists-eq-sum-comp-iff.md)
+- [Kernels, cokernels and exact sequences of linear maps](kernels-cokernels-and-exact-sequences-of-linear/README.md)
+- [Complements and direct-sum decompositions](complements-and-direct-sum-decompositions/README.md)
+- [Trace Zero Endomorphism Kernel](exists-ne-zero-map-eq-zero-of-trace-eq-z.md)
 - [Trace of a linear map](trace-of-a-linear-map/README.md)

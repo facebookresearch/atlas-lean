@@ -13,7 +13,7 @@ Strong-constraint four-dimensional variational (4D-Var) data assimilation, exact
 
 ## Related topics
 
-- [Variational data assimilation (3D-Var)](../../../LinearAlgebra/matrix-decompositions/variational-data-assimilation-3d-var/README.md): static quadratic cost, normal equations, and Woodbury identity.
+- [Variational data assimilation (3D-Var)](../../../LinearAlgebra/matrix-decompositions/orthogonalization-and-least-squares/variational-data-assimilation-3d-var/README.md): static quadratic cost, normal equations, and Woodbury identity.
 - [Data assimilation](../../../Probability/statistical-estimation/data-assimilation/README.md): 3D-Var unique minimizer and bootstrap particle-filter convergence.
 - [Finite-horizon adjoint via augmented-state backpropagation](../../../ComputerScience/machine-learning/neural-networks/finite-horizon-adjoint-via-augmented-state-backp/README.md): discrete-time backward adjoint recursion.
 - [Kalman filter](../../../ComputerScience/machine-learning/probabilistic-graphical-models/kalman-filter/README.md): exact linear-Gaussian sequential filtering and full-history posterior.

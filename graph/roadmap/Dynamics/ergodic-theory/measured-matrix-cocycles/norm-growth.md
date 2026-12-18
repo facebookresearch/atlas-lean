@@ -18,7 +18,7 @@ Let $T$ preserve a probability $\mu$, and let $M$ be a measurable family of squa
 - [Extended logarithm of the product norm](../../../Biology/population-dynamics/matrix-population-models/log-norm-product.md)
 - [Almost-sure norm rate for measured real matrices](../../../Biology/population-dynamics/matrix-population-models/furstenberg-kesten.md)
 - [The shift preserves product law](../mixing/measure-preserving-shift.md)
-- [Largest singular value and operator norm](../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md)
+- [Largest singular value and operator norm](../../../LinearAlgebra/matrix-decompositions/singular-value-and-polar-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md)
 
 ## Proof depends on
 

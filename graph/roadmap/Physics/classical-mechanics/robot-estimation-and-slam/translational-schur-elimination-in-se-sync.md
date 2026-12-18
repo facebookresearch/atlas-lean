@@ -25,12 +25,12 @@ $$
 ## Depends on
 
 - [Pose-graph synchronization QCQP under Langevin and Gaussian noise](chordal-and-langevin-pose-graph-synchronization-qcqp.md)
-- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/pseudoinverse/moore-penrose-pseudoinverse.md)
+- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/orthogonalization-and-least-squares/pseudoinverse/moore-penrose-pseudoinverse.md)
 
 ## Proof depends on
 
 - [Pose-graph synchronization QCQP under Langevin and Gaussian noise](chordal-and-langevin-pose-graph-synchronization-qcqp.md)
-- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/pseudoinverse/moore-penrose-pseudoinverse.md)
+- [Pseudoinverse of a linear map](../../../LinearAlgebra/matrix-decompositions/orthogonalization-and-least-squares/pseudoinverse/moore-penrose-pseudoinverse.md)
 
 ## Sources
 

@@ -10,7 +10,7 @@ The source's claims beyond the statement above. The source calls two systems wit
 
 ## Proof depends on
 
-- [Invertible row operations preserve the null space](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/ker-mul-vec-lin-mul-left-is-unit.md)
+- [Invertible row operations preserve the null space](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/ker-mul-vec-lin-mul-left-is-unit.md)
 
 ## Sources
 

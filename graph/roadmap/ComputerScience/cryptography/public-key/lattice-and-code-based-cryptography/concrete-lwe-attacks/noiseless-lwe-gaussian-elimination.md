@@ -15,14 +15,14 @@ Over the field $\mathbb{F}_q$, reduced row echelon form exists and preserves the
 - [Search LWE advantage](../../hardness-assumptions/lwe-search-advantage.md)
 - [Decision LWE advantage](../../hardness-assumptions/lwe-advantage.md)
 - [Single-bit Regev LWE decryption over a general modulus](../regev-and-dual-regev-encryption/regev-single-bit-general-modulus-correctness.md)
-- [Existence of the reduced row echelon form](../../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
 ## Proof depends on
 
 - [Search LWE advantage](../../hardness-assumptions/lwe-search-advantage.md)
 - [Decision LWE advantage](../../hardness-assumptions/lwe-advantage.md)
 - [Single-bit Regev LWE decryption over a general modulus](../regev-and-dual-regev-encryption/regev-single-bit-general-modulus-correctness.md)
-- [Existence of the reduced row echelon form](../../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
 ## Sources
 

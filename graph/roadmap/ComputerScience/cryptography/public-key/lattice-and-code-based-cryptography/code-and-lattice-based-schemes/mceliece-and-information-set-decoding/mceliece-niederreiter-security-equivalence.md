@@ -24,7 +24,7 @@ For (1), given $(H', s = H' e^{\mathsf T})$, compute a random basis $G' \in \mat
 - [McEliece public-key encryption scheme](mceliece-public-key-encryption.md)
 - [Niederreiter dual code-based cryptosystem](niederreiter-cryptosystem.md)
 - [Dual of the code with a given parity-check matrix](../../../../../../InformationTheory/error-correcting-codes/linear-codes/dual-of-parity-check.md)
-- [Existence of the reduced row echelon form](../../../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
 ## Sources
 

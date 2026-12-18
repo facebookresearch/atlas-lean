@@ -27,7 +27,7 @@ note that $2a - (k - 1)\beta \ge 2a - (N - 1)\beta > 0$ for all $1 \le k \le N$ 
 
 - [Chi-square distribution](../../../distributions/continuous/chi-square-distribution/chi-square-measure.md)
 - [General one-dimensional beta-ensemble with confining potential](general-one-dimensional-beta-ensemble.md)
-- [A Householder reflection maps a vector to a multiple of the first unit vector](../../../../LinearAlgebra/matrix-decompositions/qr-factorization/householder-reflection-maps-a-vector-to-a-multiple-of-e1.md)
+- [A Householder reflection maps a vector to a multiple of the first unit vector](../../../../LinearAlgebra/matrix-decompositions/orthogonalization-and-least-squares/qr-factorization/householder-reflection-maps-a-vector-to-a-multiple-of-e1.md)
 
 ## Sources
 

@@ -19,14 +19,14 @@ Because columns of $\mathcal{M}_d(F)$ are ordered strictly decreasing under $\pr
 - [Macaulay matrix of a polynomial system](macaulay-matrix.md)
 - [Gröbner basis](../../../../RingTheory/ideals-and-constructions/gr-bner-bases/is-groebner-basis.md)
 - [Initial ideal for a monomial order](../../../../RingTheory/ideals-and-constructions/initial-ideals-of-determinantal-ideals/initial-ideal.md)
-- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
 ## Proof depends on
 
 - [Macaulay matrix of a polynomial system](macaulay-matrix.md)
 - [Gröbner basis](../../../../RingTheory/ideals-and-constructions/gr-bner-bases/is-groebner-basis.md)
 - [Initial ideal for a monomial order](../../../../RingTheory/ideals-and-constructions/initial-ideals-of-determinantal-ideals/initial-ideal.md)
-- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 - [Buchberger's criterion](../../../../RingTheory/ideals-and-constructions/gr-bner-bases/is-groebner-basis-of-s-polynomial.md)
 
 ## Sources

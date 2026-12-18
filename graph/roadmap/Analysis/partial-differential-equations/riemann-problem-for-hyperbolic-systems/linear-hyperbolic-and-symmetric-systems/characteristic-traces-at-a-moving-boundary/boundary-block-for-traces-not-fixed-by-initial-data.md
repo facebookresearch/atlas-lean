@@ -9,7 +9,7 @@ On the wall $x=\mu t$ of the domain $t>0$, $x>\mu t$, order the components of a 
 ## Proof depends on
 
 - [Initial and wall data for separated characteristics](initial-and-wall-data-for-separated-characteristics.md)
-- [Solution of a square system with invertible matrix](../../../../../LinearAlgebra/matrix-decompositions/unique-solutions-of-square-linear-systems/mul-vec-eq-iff-inv-mul-vec.md): apply the square-system result to the unknown block after subtracting the known trace contribution.
+- [Solution of a square system with invertible matrix](../../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/unique-solutions-of-square-linear-systems/mul-vec-eq-iff-inv-mul-vec.md): apply the square-system result to the unknown block after subtracting the known trace contribution.
 
 ## Sources
 

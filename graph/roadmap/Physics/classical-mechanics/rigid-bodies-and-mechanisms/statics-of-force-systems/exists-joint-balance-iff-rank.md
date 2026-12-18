@@ -8,4 +8,4 @@ of member forces and reactions in
 with it if and only if the
 [equilibrium matrix](../../../elasticity-and-structures/truss-equilibrium-load-envelopes-and-load-infere/equilibrium-matrix.md)
 `A` and the augmented matrix `(A | f)` have the same rank, by the
-[Rouché–Capelli theorem](../../../../LinearAlgebra/matrix-decompositions/rouche-capelli-theorem/rouche-capelli.md).
+[Rouché–Capelli theorem](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/rouche-capelli-theorem/rouche-capelli.md).

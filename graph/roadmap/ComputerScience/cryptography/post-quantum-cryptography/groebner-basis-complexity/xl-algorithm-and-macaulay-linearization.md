@@ -15,7 +15,7 @@ In the comparison of Ars, Faugère, Imai, Kawazoe, and Sugita (2004), XL at degr
 ## Depends on
 
 - [Macaulay matrix of a polynomial system](macaulay-matrix.md)
-- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
+- [Existence of the reduced row echelon form](../../../../LinearAlgebra/matrix-decompositions/linear-systems-and-gaussian-elimination/gaussian-elimination-and-row-echelon-form/exists-is-reduced-row-echelon-row-equiva.md)
 
 ## Proof depends on
 
