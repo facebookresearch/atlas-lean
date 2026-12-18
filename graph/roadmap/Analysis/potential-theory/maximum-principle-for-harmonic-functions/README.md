@@ -17,6 +17,7 @@ the real part of a holomorphic one and applying the maximum modulus principle. T
 mean-value property in dimension $n$, Harnack's inequality and the strong maximum principle in
 every dimension are stated as well.
 
+- [Sharp disc comparison and monotone limits of harmonic functions](sharp-disc-comparison-and-monotone-limits/README.md)
 - [Second derivative along a line](iterated-fderiv-two-apply-eq-deriv-deriv.md)
 - [Nonpositive second derivatives at a local maximum](iterated-fderiv-two-nonpos-of-is-local-m.md)
 - [The Laplacian is nonpositive at an interior maximum](laplacian-nonpos-of-is-local-max.md)
