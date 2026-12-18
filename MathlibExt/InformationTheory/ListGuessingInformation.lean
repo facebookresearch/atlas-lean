@@ -175,8 +175,10 @@ theorem adaptive [Fintype X] [Fintype S] [Fintype Y] [DecidableEq Y] (k : ℕ) (
     · rw [(seq_spec _).1, length_toList, size_best]; exact min_le_left ..
     · simp only [hit, (seq_spec _).2, toList_toFinset, value]
 
-/-- **Garble the observed row.** A kernel on observations, independent of the hidden column
-conditional on the input row, produces a coarser joint table by mixing the parent rows.
+/-- **Garble the observed row.** For a real table $v$ on $X\times Y$ and a real kernel $g$ on
+$X\times Z$, the garbled table on $Z\times Y$ has entry $\sum_x g(x,z)\,v(x,y)$, a mix of the
+parent rows. For a nonnegative kernel whose rows sum to one, this is the joint table obtained by
+passing the observation through that channel independently of the hidden symbol.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.7(3), p. 206, asks about forgetting side information. This definition allows arbitrary
@@ -236,9 +238,12 @@ private lemma single_best [Fintype Y] [Nonempty Y] (r : Y → ℝ) :
     ∃ a : Y, best 1 r = {a} := by
   apply card_eq_one.mp; rw [size_best, min_eq_left Fintype.card_pos]
 
-/-- **Average min-entropy from conditional peaks.** Weight each row's largest conditional atom
-by the marginal probability of that observation, and take minus the binary logarithm of the
-sum. A null row contributes zero, with division by zero interpreted as zero.
+/-- **Average min-entropy from conditional peaks.** For a finite real table $v$, let
+$m_x=\sum_y v(x,y)$ be the mass of row $x$. Weight the largest entry of the row $v(x,\cdot)/m_x$
+by $m_x$, sum over rows, and take minus the binary logarithm of the sum. Division by zero is read
+as zero, so a null row contributes zero. For a nonnegative table of total mass one, this is the
+average min-entropy $H_\infty(Y\mid X)$ of the source; for a general table it is minus the binary
+logarithm of the mass-weighted row peaks.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.7, p. 206, defines average conditional min-entropy using the expectation of the largest
@@ -286,11 +291,12 @@ theorem guessing_identity [Fintype X] [Fintype Y] [Nonempty Y] (v : X → Y → 
     · simpa using dominates (hv x) {other x} (k := 1) (by simp)
 
 /-- **Tail and support bounds for guessing.**
-For a finite joint table, if total list success is at most $a$, the mass of observations on which
-conditional list success exceeds $a/e$ is at most $e$ for $a,e>0$. If each joint atom is at most
-$b$, success is at most $|\mathrm{Supp}(X)|\ell b$. For one guess, $a=2^{-k}$ gives the tail
-threshold $2^{-(k-\log_2(1/e))}$; the support factor costs at most $\log_2|\mathrm{Supp}(X)|$
-bits relative to joint min-entropy. Neither estimate charges null rows. The tail event is written
+For a finite nonnegative joint table, if total list success is at most $a$, the mass of
+observations on which conditional list success exceeds $a/e$ is at most $e$ for $a,e>0$. If each
+joint atom is at most $b\ge0$, success is at most $|\mathrm{Supp}(X)|\,k\,b$ for the list
+budget $k$. For one guess and a table of total mass one, $a=2^{-t}$ gives the tail threshold
+$2^{-(t-\log_2(1/e))}$, and the support factor costs at most $\log_2|\mathrm{Supp}(X)|$ bits
+relative to joint min-entropy. Neither estimate charges null rows. The tail event is written
 in joint masses to avoid conditioning on such rows.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
