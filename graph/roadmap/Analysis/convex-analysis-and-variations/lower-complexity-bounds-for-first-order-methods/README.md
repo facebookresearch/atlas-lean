@@ -4,6 +4,10 @@ How fast can any method that only queries gradients minimise a smooth convex fun
 
 - [Lower complexity bound for smooth convex minimisation](exists-lower-bound-smooth-convex.md)
 - [Lower complexity bound for smooth strongly convex minimisation](exists-lower-bound-strongly-convex.md)
+- [Origin-started span-restricted query rule](origin-started-span-restriction.md)
+- [Best-query output using value queries](best-query-output-with-values.md)
+- [Least-index reply map for the max-quadratic witness](least-index-subgradient-oracle.md)
+- [The least-index reply is a subgradient](least-index-reply-is-subgradient.md)
 
 ## The worst function
 
