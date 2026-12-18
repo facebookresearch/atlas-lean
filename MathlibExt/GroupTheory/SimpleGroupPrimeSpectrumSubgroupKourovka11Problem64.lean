@@ -603,7 +603,7 @@ private def hyperbolicPairOfNontrivial [Nontrivial V] (hnd : B.Nondegenerate) :
   let ⟨v, hv⟩ := Classical.indefiniteDescription _ (exists_pairing_eq_one hnd hu)
   ⟨(u, v), hv⟩
 
-private lemma card_pair_fiber [Finite K] [Finite V] [Module.Finite K V]
+private lemma card_pair_fiber [Module.Finite K V]
     (hnd : B.Nondegenerate) (u : {x : V // x ≠ 0}) :
     Nat.card {v : V // B u.val v = 1} = Nat.card K ^ (Module.finrank K V - 1) := by
   obtain ⟨v, hv⟩ := exists_pairing_eq_one hnd u.property
@@ -620,7 +620,7 @@ private lemma card_pair_fiber [Finite K] [Finite V] [Module.Finite K V]
     _ = Nat.card ((B u.val).ker) := Nat.card_congr e.symm
     _ = _ := by rw [Module.natCard_eq_pow_finrank (K := K)]; congr 1; omega
 
-private lemma card_hyperbolicPair [Finite K] [Finite V] [Module.Finite K V]
+private lemma card_hyperbolicPair [Finite V] [Module.Finite K V]
     (hnd : B.Nondegenerate) :
     Nat.card (HyperbolicPair B) =
       (Nat.card K ^ Module.finrank K V - 1) * Nat.card K ^ (Module.finrank K V - 1) := by
@@ -642,7 +642,7 @@ private lemma card_hyperbolicPair [Finite K] [Finite V] [Module.Finite K V]
     Fintype.card_subtype_compl (fun x : V => x = 0)]
   exact congrArg (Fintype.card V - ·) (Fintype.card_ofSubsingleton ⟨0, rfl⟩)
 
-private lemma card_sp_step [Finite K] [Finite V] [Module.Finite K V]
+private lemma card_sp_step
     (hB : B.IsAlt) (hnd : B.Nondegenerate) (p : HyperbolicPair B) :
     Nat.card (sp B) = Nat.card (HyperbolicPair B) * Nat.card (stabilizer (sp B) p) := by
   have := hyperbolicPair_transitive hB hnd
@@ -656,7 +656,7 @@ private lemma finrank_pair_complement [Module.Finite K V] (hB : B.IsAlt) (p : Hy
   have h := (pairSplit hB p).finrank_eq
   simpa [Module.finrank_prod, add_comm] using h
 
-private lemma card_sp_two [Finite K] [Finite V] [Module.Finite K V]
+private lemma card_sp_two [Finite V] [Module.Finite K V]
     (hB : B.IsAlt) (hnd : B.Nondegenerate) (hd : Module.finrank K V = 2) :
     Nat.card (sp B) = (Nat.card K ^ 2 - 1) * Nat.card K := by
   have : Nontrivial V := (Module.finrank_pos_iff (R := K) (M := V)).mp (by omega)
@@ -673,7 +673,7 @@ private lemma card_sp_two [Finite K] [Finite V] [Module.Finite K V]
 
 /- Count the orbit of a hyperbolic pair and embed its stabilizer in the isometry group
 of the two-dimensional orthogonal complement. -/
-private lemma card_sp_four_bounds [Finite K] [Finite V] [Module.Finite K V]
+private lemma card_sp_four_bounds [Finite V] [Module.Finite K V]
     (hB : B.IsAlt) (hnd : B.Nondegenerate) (hd : Module.finrank K V = 4) :
     (Nat.card K ^ 4 - 1) * Nat.card K ^ 3 ≤ Nat.card (sp B) ∧
     Nat.card (sp B) ∣ ((Nat.card K ^ 4 - 1) * Nat.card K ^ 3) *
@@ -772,7 +772,7 @@ private lemma seven_not_dvd_subgroup_order {q : ℕ} (hq : 1 < q)
     Nat.cast_pow, Nat.cast_pow, Nat.cast_one, hmod]
   decide
 
-private lemma nonalternating_of_order {G : Type*} [Group G] [Finite G]
+private lemma nonalternating_of_order {G : Type*} [Group G]
     (hlarge : 720 < Nat.card G) (hseven : ¬ 7 ∣ Nat.card G) (n : ℕ) :
     IsEmpty (G ≃* alternatingGroup (Fin n)) := by
   constructor

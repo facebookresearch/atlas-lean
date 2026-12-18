@@ -209,85 +209,55 @@ theorem wad_edge_incident_cases {K : Finset Cell} {e : Sym2 Vtx} (he : e ∈ reg
     simp only [Sym2.mem_iff, Prod.mk.injEq] at hv <;>
     obtain (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) := hv <;> simp
 
-theorem wad_incidentR_mem (K : Finset Cell) (v : Vtx) :
-    incidentEdgeR v ∈ regEdges K ↔ (v ∈ K ∨ (v.1, v.2 - 1) ∈ K) := by
-  obtain ⟨x, y⟩ := v
-  unfold regEdges incidentEdgeR
-  rw [mem_biUnion]
-  constructor
-  · rintro ⟨c, hc, hce⟩; obtain ⟨a, b⟩ := c
+/-- Membership of an axis-parallel lattice edge in the region `K`: the horizontal edge from
+`(x, y)` to `(x + 1, y)` is an edge of `K` exactly when `(x, y)` or `(x, y - 1)` lies in `K`, and
+the vertical edge from `(x, y)` to `(x, y + 1)` is an edge of `K` exactly when `(x - 1, y)` or
+`(x, y)` lies in `K`. -/
+private theorem wad_axisEdge_mem (K : Finset Cell) (x y : ℤ) :
+    (s((x, y), (x + 1, y)) ∈ regEdges K ↔ ((x, y) ∈ K ∨ (x, y - 1) ∈ K)) ∧
+    (s((x, y), (x, y + 1)) ∈ regEdges K ↔ ((x - 1, y) ∈ K ∨ (x, y) ∈ K)) := by
+  unfold regEdges
+  simp only [mem_biUnion]
+  refine ⟨⟨?fwdH, ?bwdH⟩, ⟨?fwdV, ?bwdV⟩⟩
+  case fwdH | fwdV =>
+    rintro ⟨⟨a, b⟩, hc, hce⟩
     unfold cellEdges at hce
     simp only [mem_insert, mem_singleton, Sym2.eq_iff, Prod.mk.injEq] at hce
-    have hcell : ((a : ℤ) = x ∧ b = y) ∨ ((a : ℤ) = x ∧ b = y - 1) := by
-      rcases hce with h | h | h | h <;> omega
-    rcases hcell with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact Or.inl hc
-    · exact Or.inr (by simpa using hc)
-  · rintro (h | h)
-    · refine ⟨(x, y), h, ?_⟩; unfold cellEdges
-      simp
-    · refine ⟨(x, y - 1), h, ?_⟩; unfold cellEdges
-      simp
+    -- `omega` pins the cell `(a, b)` to one of the two candidates in the goal.
+    rcases hce with h | h | h | h <;>
+      first
+      | (left; convert hc using 2 <;> omega)
+      | (right; convert hc using 2 <;> omega)
+  case bwdH =>
+    rintro (h | h)
+    · exact ⟨(x, y), h, by unfold cellEdges; simp⟩
+    · exact ⟨(x, y - 1), h, by unfold cellEdges; simp⟩
+  case bwdV =>
+    rintro (h | h)
+    · exact ⟨(x - 1, y), h, by unfold cellEdges; simp⟩
+    · exact ⟨(x, y), h, by unfold cellEdges; simp⟩
+
+theorem wad_incidentR_mem (K : Finset Cell) (v : Vtx) :
+    incidentEdgeR v ∈ regEdges K ↔ (v ∈ K ∨ (v.1, v.2 - 1) ∈ K) :=
+  (wad_axisEdge_mem K v.1 v.2).1
 
 theorem wad_incidentL_mem (K : Finset Cell) (v : Vtx) :
     incidentEdgeL v ∈ regEdges K ↔ ((v.1 - 1, v.2) ∈ K ∨ (v.1 - 1, v.2 - 1) ∈ K) := by
-  obtain ⟨x, y⟩ := v
-  unfold regEdges incidentEdgeL
-  rw [mem_biUnion]
-  constructor
-  · rintro ⟨c, hc, hce⟩; obtain ⟨a, b⟩ := c
-    unfold cellEdges at hce
-    simp only [mem_insert, mem_singleton, Sym2.eq_iff, Prod.mk.injEq] at hce
-    have hcell : ((a : ℤ) = x - 1 ∧ b = y) ∨ ((a : ℤ) = x - 1 ∧ b = y - 1) := by
-      rcases hce with h | h | h | h <;> omega
-    rcases hcell with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact Or.inl (by simpa using hc)
-    · exact Or.inr (by simpa using hc)
-  · rintro (h | h)
-    · refine ⟨(x - 1, y), h, ?_⟩; unfold cellEdges
-      simp
-    · refine ⟨(x - 1, y - 1), h, ?_⟩; unfold cellEdges
-      simp
+  have hL : incidentEdgeL v = s((v.1 - 1, v.2), (v.1 - 1 + 1, v.2)) := by
+    rw [incidentEdgeL, Sym2.eq_swap, sub_add_cancel]
+  rw [hL]
+  exact (wad_axisEdge_mem K (v.1 - 1) v.2).1
 
 theorem wad_incidentU_mem (K : Finset Cell) (v : Vtx) :
-    incidentEdgeU v ∈ regEdges K ↔ ((v.1 - 1, v.2) ∈ K ∨ v ∈ K) := by
-  obtain ⟨x, y⟩ := v
-  unfold regEdges incidentEdgeU
-  rw [mem_biUnion]
-  constructor
-  · rintro ⟨c, hc, hce⟩; obtain ⟨a, b⟩ := c
-    unfold cellEdges at hce
-    simp only [mem_insert, mem_singleton, Sym2.eq_iff, Prod.mk.injEq] at hce
-    have hcell : ((a : ℤ) = x - 1 ∧ b = y) ∨ ((a : ℤ) = x ∧ b = y) := by
-      rcases hce with h | h | h | h <;> omega
-    rcases hcell with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact Or.inl (by simpa using hc)
-    · exact Or.inr hc
-  · rintro (h | h)
-    · refine ⟨(x - 1, y), h, ?_⟩; unfold cellEdges
-      simp
-    · refine ⟨(x, y), h, ?_⟩; unfold cellEdges
-      simp
+    incidentEdgeU v ∈ regEdges K ↔ ((v.1 - 1, v.2) ∈ K ∨ v ∈ K) :=
+  (wad_axisEdge_mem K v.1 v.2).2
 
 theorem wad_incidentD_mem (K : Finset Cell) (v : Vtx) :
     incidentEdgeD v ∈ regEdges K ↔ ((v.1 - 1, v.2 - 1) ∈ K ∨ (v.1, v.2 - 1) ∈ K) := by
-  obtain ⟨x, y⟩ := v
-  unfold regEdges incidentEdgeD
-  rw [mem_biUnion]
-  constructor
-  · rintro ⟨c, hc, hce⟩; obtain ⟨a, b⟩ := c
-    unfold cellEdges at hce
-    simp only [mem_insert, mem_singleton, Sym2.eq_iff, Prod.mk.injEq] at hce
-    have hcell : ((a : ℤ) = x - 1 ∧ b = y - 1) ∨ ((a : ℤ) = x ∧ b = y - 1) := by
-      rcases hce with h | h | h | h <;> omega
-    rcases hcell with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · exact Or.inl (by simpa using hc)
-    · exact Or.inr (by simpa using hc)
-  · rintro (h | h)
-    · refine ⟨(x - 1, y - 1), h, ?_⟩; unfold cellEdges
-      simp
-    · refine ⟨(x, y - 1), h, ?_⟩; unfold cellEdges
-      simp
+  have hD : incidentEdgeD v = s((v.1, v.2 - 1), (v.1, v.2 - 1 + 1)) := by
+    rw [incidentEdgeD, Sym2.eq_swap, sub_add_cancel]
+  rw [hD]
+  exact (wad_axisEdge_mem K v.1 (v.2 - 1)).2
 
 theorem wad_v_mem_incident (v : Vtx) :
     v ∈ incidentEdgeR v ∧ v ∈ incidentEdgeL v ∧ v ∈ incidentEdgeU v ∧ v ∈ incidentEdgeD v := by

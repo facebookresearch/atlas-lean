@@ -735,26 +735,27 @@ section Top
 
 variable {L : Layout}
 
-theorem kb_le {T H t k : ℕ} (ht : t ≤ T) (hk : k < L.KK) :
+/-- For $t \le T$ and $k \le K$, the offset $tW + A + kHg$ immediately after the label/state
+block and the first $k$ stack blocks of row $t$ is at most the total number of variables
+$(T + 1)W$, where $W = A + KHg$ is the row width. -/
+private theorem stackStart_le {T H t k : ℕ} (ht : t ≤ T) (hk : k ≤ L.KK) :
     k * (H * L.g) + (t * L.rowW H + L.A) ≤ L.numVars T H := by
   unfold Layout.numVars Layout.rowW
-  have h2 : k * (H * L.g) + H * L.g ≤ L.KK * (H * L.g) := by
-    rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right _ hk
+  have h2 : k * (H * L.g) ≤ L.KK * (H * L.g) := Nat.mul_le_mul_right _ hk
   have h3 : (t + 1) * (L.A + L.KK * (H * L.g)) ≤ (T + 1) * (L.A + L.KK * (H * L.g)) :=
     Nat.mul_le_mul_right _ (by omega)
   rw [Nat.succ_mul] at h3
   omega
 
+theorem kb_le {T H t k : ℕ} (ht : t ≤ T) (hk : k < L.KK) :
+    k * (H * L.g) + (t * L.rowW H + L.A) ≤ L.numVars T H :=
+  stackStart_le ht hk.le
+
 theorem base_le {T H t k j : ℕ} (ht : t ≤ T) (hk : k < L.KK) (hj : j < H) :
     j * L.g + (k * (H * L.g) + (t * L.rowW H + L.A)) + L.g ≤ L.numVars T H := by
-  unfold Layout.numVars Layout.rowW
-  have h1 : j * L.g + L.g ≤ H * L.g := by
-    rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right _ hj
-  have h2 : k * (H * L.g) + H * L.g ≤ L.KK * (H * L.g) := by
-    rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right _ hk
-  have h3 : (t + 1) * (L.A + L.KK * (H * L.g)) ≤ (T + 1) * (L.A + L.KK * (H * L.g)) :=
-    Nat.mul_le_mul_right _ (by omega)
-  rw [Nat.succ_mul] at h3
+  have h1 : (j + 1) * L.g ≤ H * L.g := Nat.mul_le_mul_right _ hj
+  have h2 := stackStart_le (H := H) (k := k + 1) ht hk
+  rw [Nat.succ_mul] at h1 h2
   omega
 
 theorem base_eq (H t k j : ℕ) :
@@ -826,8 +827,6 @@ theorem kbody_run {T H t k : ℕ} (ht : t ≤ T) (hk : k < L.KK) (F : CK → ℕ
   refine (drainS (M := prog L) (self := .kEnd) (next := .kHead) (x := .KB) rfl _ _ _).bud ?_
   refine Bud.fin ?_ ?_
   · have h1 := kb_le (H := H) ht hk
-    have h2 : t * L.rowW H ≤ L.numVars T H := by
-      unfold Layout.numVars; exact Nat.mul_le_mul_right _ (by omega)
     have h3 := Nat.mul_le_mul_right (2 * (H * L.g) + 3) hk.le
     simp only [update_self, ne_eq, reduceCtorEq, not_false_eq_true, update_of_ne, hKc, hHG, hTW,
       hKB]
@@ -887,8 +886,7 @@ theorem tbody_run {T H t : ℕ} (ht : t ≤ T) (F : CK → ℕ) (hF : Rest F)
   refine (drainS (M := prog L) (self := .tEnd) (next := .tHead) (x := .TW) rfl _ _ _).bud ?_
   refine Bud.fin ?_ ?_
   · have h1 := Nat.mul_le_mul_right (2 * L.rowW H + 3) ht
-    have h2 : t * L.rowW H ≤ L.numVars T H := by
-      unfold Layout.numVars; exact Nat.mul_le_mul_right _ (by omega)
+    have h2 := stackStart_le (H := H) (k := 0) ht (Nat.zero_le L.KK)
     simp only [update_self, hTn, hWc]
     unfold tBodyB
     omega

@@ -355,40 +355,17 @@ private lemma charFun_eq_of_support_eq_univ
   have hzero : (∫ ω, ‖MeasureTheory.charFun μ (-ω) - MeasureTheory.charFun ν (-ω)‖ ^ 2 ∂Λ) = 0 := by
     rw [← norm_meanEmbedding_sub_sq Λ hk μ ν, h, sub_self]
     simp
-  have hsupp0 : Λ (Function.support fun ω : EuclideanSpace ℝ (Fin d) =>
-      ‖MeasureTheory.charFun μ (-ω) - MeasureTheory.charFun ν (-ω)‖ ^ 2) = 0 := by
-    by_contra hne
-    have hpos : 0 < Λ (Function.support fun ω : EuclideanSpace ℝ (Fin d) =>
-        ‖MeasureTheory.charFun μ (-ω) - MeasureTheory.charFun ν (-ω)‖ ^ 2) := by
-      rw [pos_iff_ne_zero]
-      exact hne
-    have hlt := (MeasureTheory.integral_pos_iff_support_of_nonneg
-      (fun ω => sq_nonneg _) hfi).mpr hpos
-    rw [hzero] at hlt
-    exact lt_irrefl _ hlt
+  -- full support means every nonempty open set has positive `Λ`-measure
+  have hΛpos : Λ.IsOpenPosMeasure := ⟨fun U hU ⟨ω, hω⟩ =>
+    ((MeasureTheory.Measure.mem_support_iff_forall ω).mp (hsupp ▸ Set.mem_univ ω) U
+      (hU.mem_nhds hω)).ne'⟩
   ext t
   rw [← neg_neg t]
   have hD : MeasureTheory.charFun μ (-(-t)) - MeasureTheory.charFun ν (-(-t)) = 0 := by
     by_contra hD
-    have hmem : (-t) ∈ Function.support fun ω : EuclideanSpace ℝ (Fin d) =>
-        ‖MeasureTheory.charFun μ (-ω) - MeasureTheory.charFun ν (-ω)‖ ^ 2 := by
-      simp only [Function.mem_support, ne_eq]
-      exact pow_ne_zero 2 (norm_ne_zero_iff.mpr hD)
-    have hopen : IsOpen (Function.support fun ω : EuclideanSpace ℝ (Fin d) =>
-        ‖MeasureTheory.charFun μ (-ω) - MeasureTheory.charFun ν (-ω)‖ ^ 2) := by
-      have heq : (Function.support fun ω : EuclideanSpace ℝ (Fin d) =>
-          ‖MeasureTheory.charFun μ (-ω) - MeasureTheory.charFun ν (-ω)‖ ^ 2) =
-          (fun ω : EuclideanSpace ℝ (Fin d) =>
-            ‖MeasureTheory.charFun μ (-ω) - MeasureTheory.charFun ν (-ω)‖ ^ 2) ⁻¹' {0}ᶜ := by
-        ext ω
-        simp [Function.mem_support]
-      rw [heq]
-      exact isOpen_compl_singleton.preimage hcontf
-    have hmemsupp : (-t) ∈ Λ.support := by rw [hsupp]; trivial
-    have hpos : 0 < Λ (Function.support fun ω : EuclideanSpace ℝ (Fin d) =>
-        ‖MeasureTheory.charFun μ (-ω) - MeasureTheory.charFun ν (-ω)‖ ^ 2) :=
-      (MeasureTheory.Measure.mem_support_iff_forall (-t)).mp hmemsupp _ (hopen.mem_nhds hmem)
-    rw [hsupp0] at hpos
+    have hpos := MeasureTheory.integral_pos_of_integrable_nonneg_ne_zero (μ := Λ) (x := -t)
+      hcontf hfi (fun ω => sq_nonneg _) (pow_ne_zero 2 (norm_ne_zero_iff.mpr hD))
+    rw [hzero] at hpos
     exact lt_irrefl _ hpos
   rw [neg_neg] at hD
   simpa only [neg_neg] using sub_eq_zero.mp hD
@@ -1198,21 +1175,9 @@ private lemma not_isCharacteristic_of_support_ne_univ
       nlinarith [hφnn x, h1]
   have hψpos : 0 < ∫ x, s x0 * (φ x * s x)
       ∂(volume : Measure (EuclideanSpace ℝ (Fin d))) := by
-    apply (MeasureTheory.integral_pos_iff_support_of_nonneg
-      (fun x => hψnn x) hψint).mpr
-    have hopen : IsOpen (Function.support fun x => s x0 * (φ x * s x)) := by
-      have heq : (Function.support fun x => s x0 * (φ x * s x)) =
-          (fun x => s x0 * (φ x * s x)) ⁻¹' {0}ᶜ := by
-        ext x
-        simp [Function.mem_support]
-      rw [heq]
-      exact isOpen_compl_singleton.preimage (continuous_const.mul (hφcont.mul hscont))
-    have hmem : x0 ∈ Function.support fun x => s x0 * (φ x * s x) := by
-      simp only [Function.mem_support, ne_eq]
-      rw [hφone]
-      simp [hx0]
-    exact MeasureTheory.Measure.measure_pos_of_mem_nhds
-      (μ := (volume : Measure (EuclideanSpace ℝ (Fin d)))) (hopen.mem_nhds hmem)
+    refine MeasureTheory.integral_pos_of_integrable_nonneg_ne_zero (x := x0)
+      (continuous_const.mul (hφcont.mul hscont)) hψint hψnn ?_
+    simp [hφone, hx0]
   have hφs_ne : (∫ x, φ x * s x ∂(volume : Measure (EuclideanSpace ℝ (Fin d)))) ≠ 0 := by
     intro hcon
     have hψeq : (∫ x, s x0 * (φ x * s x)
