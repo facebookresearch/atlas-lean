@@ -30,9 +30,9 @@ that the indices name arcs, that each arc of the walk ends where the next one st
 one where the first one starts, that the lengths are those of the arcs, that every required pair
 is the pair of an arc of the walk, and that the lengths sum to at most the bound. For the
 condition that no two arcs have the same pair, it writes the canonical code of the pair of each arc
-and applies the multiplicity check `countCheck`; it
-reads the sum of the lengths off the PARTITION to SUBSET-SUM map
-`MetaMathlibExt.Complexity.NPComplete.Partition.reduceToSubsetSum`.
+(the raw input may write a number in more than one way) and applies the multiplicity check
+`Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck`; it reads the sum of the lengths off
+the PARTITION to SUBSET-SUM map `MetaMathlibExt.Complexity.NPComplete.Partition.reduceToSubsetSum`.
 
 * `exists_short_qualifies`: a qualifying walk can be shortened to one with at most `|A| (k + 1)`
   arcs, where `|A|` is the number of arcs and `k` the number of distinct required pairs. If some
@@ -171,8 +171,8 @@ private theorem qualifies_cut {i : DirectedRuralPostmanInstance} {a b c : List �
   · simp only [List.map_append, List.map_cons, List.sum_append, List.sum_cons] at hsum ⊢
     omega
 
--- A qualifying walk can be shortened to one with at most `|A| (k + 1)` steps, where `|A|` is the
--- number of arcs and `k` the number of distinct required pairs.
+-- A qualifying walk can be shortened to one with at most `|A| (k + 1)` arcs, where `|A|` is the
+-- number of arcs of the instance and `k` the number of distinct required pairs.
 private theorem exists_short_qualifies {i : DirectedRuralPostmanInstance} :
     ∀ (n : ℕ) (w : List ℕ), w.length ≤ n → Qualifies i w →
       ∃ w', Qualifies i w' ∧ w'.length ≤ i.2.1.length * (i.2.2.1.toFinset.card + 1)
@@ -325,10 +325,8 @@ private theorem scan_pairStep_arc {p : List Bool} {e : ℕ × ℕ × ℕ} (h : b
   obtain ⟨V, L, rfl, hV, -⟩ := decoded_pair_parts hr
   rw [scan_pairStep_first, scan_pairStep_second]
   change _ = delimit (encodeNat u) ++ encodeNat v
-  rw [← decodeNat_eq_of_decode hU, ← decodeNat_eq_of_decode hV,
-    ← normalizeNat_eq_encode_decode,
-    ← normalizeNat_eq_encode_decode, normalizeNat_eq, normalizeNat_eq,
-    delimit_append]
+  rw [← decodeNat_eq_of_decode hU, ← decodeNat_eq_of_decode hV, ← normalizeNat_eq_encode_decode,
+    ← normalizeNat_eq_encode_decode, normalizeNat_eq, normalizeNat_eq, delimit_append]
   simp
 
 /-- The frames of the canonical codes of the pairs of the arcs, read on a raw arc list. -/
@@ -349,8 +347,8 @@ private theorem pairCodes_eq {A : List Bool} {arcs : List (ℕ × ℕ × ℕ)}
 -- On the frames of the codes of the pairs of a list of arcs, the multiplicity check with a
 -- counter of length `2` says that no two arcs have the same pair.
 private theorem countCheck_pairs (arcs : List (ℕ × ℕ × ℕ)) :
-    countCheck false
-        ((arcs.map fun a => bitEncode (a.1, a.2.1)).map delimit).flatten [true, true] =
+    countCheck false ((arcs.map fun a => bitEncode (a.1, a.2.1)).map delimit).flatten
+        [true, true] =
       decide (arcs.map fun a => (a.1, a.2.1)).Nodup := by
   have hm : (arcs.map fun a => bitEncode (a.1, a.2.1)) =
       (arcs.map fun a => (a.1, a.2.1)).map bitEncode := by
@@ -359,8 +357,7 @@ private theorem countCheck_pairs (arcs : List (ℕ × ℕ × ℕ)) :
     simpa using congrArg (bitDecode (α := ℕ × ℕ)) hxy
   rw [hm]
   generalize (arcs.map fun a => (a.1, a.2.1)) = ps
-  rw [countCheck,
-    undelimitBlocks_flatten_delimit]
+  rw [countCheck, undelimitBlocks_flatten_delimit]
   simp only [List.all_map, Function.comp_def, List.count_map_of_injective _ _ hinj]
   rw [Bool.eq_iff_iff, List.all_eq_true, decide_eq_true_iff, List.nodup_iff_count_le_one]
   constructor
@@ -378,8 +375,10 @@ private theorem countCheck_pairs (arcs : List (ℕ × ℕ × ℕ)) :
 
 /-! ### Sums -/
 
-/-- The binary sum of a raw list of natural numbers: the target that the PARTITION to SUBSET-SUM
-map writes. The VETO manipulation membership map reads sums the same way. -/
+-- The VETO manipulation membership map (`VetoManipulationMembershipMap`) computes its sums the
+-- same way, in a private helper.
+/-- The binary sum of a raw list of natural numbers, read off the target that the PARTITION to
+SUBSET-SUM map writes. -/
 private def sumRaw (y : List Bool) : List Bool :=
   field true false (MetaMathlibExt.Complexity.NPComplete.Partition.reduceToSubsetSum y)
 
@@ -430,8 +429,7 @@ private def coverRaw (c r : List Bool) : Bool :=
 /-- Well-formedness, read on a raw instance `x`. -/
 private def instOkRaw (x : List Bool) : Bool :=
   !(firstFrame x).isEmpty && allF arcOkRaw (firstFrame x) (firstFrame (afterFrame x)) &&
-    countCheck false
-      (pairCodes (firstFrame (afterFrame x))) [true, true] &&
+    countCheck false (pairCodes (firstFrame (afterFrame x))) [true, true] &&
     allF pairOkRaw (firstFrame (afterFrame x)) (firstFrame (afterFrame (afterFrame x))) &&
     !(afterFrame (afterFrame (afterFrame x))).isEmpty
 
@@ -716,8 +714,7 @@ private theorem polyVerify : IsPolyTime verify := by
 /-! ### The certificate is short -/
 
 private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
-  rw [← BinaryNatEncoding.length_encodeNat,
-    ← normalizeNat_eq_encode_decode]
+  rw [← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
   exact length_normalizeNat_le p
 
 -- The length of every arc of a decoded instance has at most `|x|` binary digits.
@@ -743,14 +740,13 @@ private theorem size_length_le {x : List Bool} {i : DirectedRuralPostmanInstance
   omega
 
 /-- **The certificate is short.** The certificate of a qualifying walk with at most
-`|A| (k + 1)` steps is at most `7 (|x| + 1)³` bits long on an encoding `x`. -/
+`|A| (k + 1)` arcs is at most `7 (|x| + 1)³` bits long on an encoding `x` of the instance. -/
 private theorem length_certificate_le {x : List Bool} {i : DirectedRuralPostmanInstance}
     (hx : bitDecode x = some i) {walk : List ℕ} (hq : Qualifies i walk)
     (hlen : walk.length ≤ i.2.1.length * (i.2.2.1.toFinset.card + 1)) :
     (bitEncode (walk, walk.map fun j => (arc i j).2.2)).length ≤ 7 * (x.length + 1) ^ 3 := by
   obtain ⟨n, arcs, req, B⟩ := i
-  have hL : arcs.length ≤ x.length :=
-    decoded_middle_list_length_le hx
+  have hL : arcs.length ≤ x.length := decoded_middle_list_length_le hx
   have hk : req.toFinset.card ≤ x.length := by
     obtain ⟨Np, r₁, rfl, -, hr₁⟩ := decoded_pair_parts hx
     obtain ⟨Ap, r₂, rfl, -, hr₂⟩ := decoded_pair_parts hr₁
