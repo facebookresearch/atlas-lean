@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import Domains.Biology.Omics.BarcodeCorrection
+import Domains.Biology.Immunology.HLAReadLikelihood
 import Mathlib.Tactic.NormNum
 
 open Finset
@@ -20,8 +21,8 @@ open Domains.Biology.Omics.BarcodeCorrection
 
 /-! ### The error model -/
 
--- Reading `AG` when the true barcode is `AC`, with error probabilities `1/10` and `1/100`: the first
--- base is read correctly (`9/10`) and the second is read as one given other letter
+-- Reading `AG` when the true barcode is `AC`, with error probabilities `1/10` and `1/100`: the
+-- first base is read correctly (`9/10`) and the second is read as one given other letter
 -- (`(1/100) / 3`), so `P(AG | AC) = 3/1000`.
 example : substitutionLikelihood (α := Fin 4) ![1 / 10, 1 / 100] ![0, 1] ![0, 2] = 3 / 1000 := by
   norm_num [substitutionLikelihood, Fin.prod_univ_two]
@@ -30,6 +31,13 @@ example : substitutionLikelihood (α := Fin 4) ![1 / 10, 1 / 100] ![0, 1] ![0, 2
 -- summed over all words need not be `1`: the hypothesis `|α| ≥ 2` of the normalization is needed.
 example : ∑ b, substitutionLikelihood (α := Fin 1) ![1 / 2] ![0] b = 1 / 2 := by
   norm_num [substitutionLikelihood]
+
+-- For the DNA letters and Phred qualities, the likelihood is the read-end likelihood used for HLA
+-- allele typing: the product over positions of the single-base emission probabilities.
+example {L : ℕ} (Q : Fin L → ℝ≥0) (c b : Fin L → Fin 4) :
+    substitutionLikelihood (fun i => phredErrorProb (Q i)) c b =
+      Domains.Biology.Immunology.HLAReadLikelihood.ReadEnd.likelihood ⟨L, b, Q⟩ c :=
+  substitutionLikelihood_eq_prod_alleleCallProb Q c b
 
 /-! ### Candidates -/
 
