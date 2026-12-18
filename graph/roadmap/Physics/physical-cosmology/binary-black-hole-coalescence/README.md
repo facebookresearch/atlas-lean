@@ -22,3 +22,5 @@ The inspiral, merger and ringdown of two black holes: the chirp mass and the lea
 - [Chirp Mass recover](chirp-mass-recover.md)
 - [Exists components of chirp Mass](exists-components-of-chirp-mass.md)
 - [Chirp Mass not identifying](chirp-mass-not-identifying.md)
+- [First-order radial coefficients of the Bondi–Sachs metric](bondi-sachs-radial-coefficients.md)
+- [Bondi news in Bondi gauge](bondi-gauge-news.md)
