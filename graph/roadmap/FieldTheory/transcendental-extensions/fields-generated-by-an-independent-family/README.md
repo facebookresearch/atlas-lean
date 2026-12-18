@@ -8,7 +8,7 @@ The isomorphism evaluates a fraction of polynomials rather than just a polynomia
 
 ## Statements
 
-- [Evaluation identifies the rational function field with the generated field](fraction-field-equivalence.md)
+- [Evaluation identifies the rational function field with the generated field](fraction-field-equivalence.md) — `AlgebraicIndependent.aevalEquivField`.
 
 ## In Mathlib
 

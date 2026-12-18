@@ -8,4 +8,4 @@ The coefficients in a putative linear relation come from the base field; each de
 
 ## Statements
 
-- [Linear independence of shifted reciprocals](reciprocal-family.md)
+- [Linear independence of shifted reciprocals](reciprocal-family.md) — `Transcendental.linearIndependent_sub_inv`.

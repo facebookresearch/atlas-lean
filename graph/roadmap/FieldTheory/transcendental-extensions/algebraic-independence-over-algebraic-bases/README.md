@@ -10,7 +10,7 @@ Related reading: [Algebraically independent family](../transcendence-bases-and-t
 
 ## Statements
 
-- [Algebraic independence persists up an algebraic coefficient tower](algebraic-coefficient-tower.md)
+- [Algebraic independence persists up an algebraic coefficient tower](algebraic-coefficient-tower.md) — `AlgebraicIndependent.extendScalars`.
 - [Independence over the relative algebraic closure](relative-algebraic-closure.md) — takes the intermediate field to consist of the elements algebraic over the base.
 - [Testing algebraic independence on either side of an integral coefficient extension](integral-coefficient-tower.md) — gives an equivalence for an integral tower with faithful base action.
 - [An algebraic coefficient extension preserves and reflects transcendence bases](bases-under-algebraic-coefficient-extension.md) — compares not only independence but the basis property in both directions under a faithful action.

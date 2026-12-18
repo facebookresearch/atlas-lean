@@ -8,7 +8,7 @@ Only the selected entries can appear in a polynomial relation for the restricted
 
 ## Statements
 
-- [Testing independence on a subfamily](independence-on-indices.md)
+- [Testing independence on a subfamily](independence-on-indices.md) — `AlgebraicIndepOn`.
 
 ## In Mathlib
 
