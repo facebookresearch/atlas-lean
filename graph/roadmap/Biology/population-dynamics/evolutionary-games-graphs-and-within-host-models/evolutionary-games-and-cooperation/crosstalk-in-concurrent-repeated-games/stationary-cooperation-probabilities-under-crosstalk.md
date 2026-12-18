@@ -11,36 +11,30 @@ each player acts with probability $1 - \gamma$ on the state held towards the cur
 with probability $\gamma$ on the state updated in its own previous round, against whoever that
 co-player was.
 
-Let $y_{ij}^t$ be the probability that player $i$ is in state $C$ towards player $j$ at time $t$,
-and $y_i^t$ the probability that $i$ is in state $C$ towards its previous co-player. Then
+Let $y_{ij}^t$ be the probability that player $i$ is in state $C$ towards player $j$ at time $t$, and $y_i^t$ the probability that $i$ is in state $C$ towards its previous co-player. Then, by the [crosstalk recursion](../crosstalk-step.md),
 
 $$y_{ij}^{t+1} = (1 - w_{ij})\,y_{ij}^t
  + (1-\gamma)\,w_{ij}\bigl(y_{ji}^t p_i + (1 - y_{ji}^t) q_i\bigr)
  + \gamma\,w_{ij}\bigl(y_{j}^t p_i + (1 - y_{j}^t) q_i\bigr).$$
 
-Assume every player takes part in some interaction, $\bar w_i > 0$ for all $i$, so that
-$w_{ik}/\bar w_i$ is defined. In a steady state, $y_{ij}^{t+1} = y_{ij}^t =: y_{ij}$ and
-$y_i = \sum_{k=1}^N (w_{ik}/\bar w_i)\, y_{ik}$. For every ordered pair $(i,j)$ with $w_{ij} > 0$,
-subtracting $(1 - w_{ij})\,y_{ij}$ and dividing by $w_{ij}$ shows that the stationary cooperation
-probabilities solve the inhomogeneous linear system
+For states $y = (y_{ij})$ write $\bar y_i = \sum_{k=1}^N (w_{ik}/\bar w_i)\, y_{ik}$ for the [average state](../average-state.md) of player $i$, read as $0$ when $\bar w_i = 0$. Call $y$ a **steady state** when it is a fixed point of the recursion with $y_i^t = \bar y_i$ for every $i$.
 
-$$y_{ij} - (1-\gamma)(p_i - q_i)\,y_{ji} - \gamma\,(p_i - q_i)\,y_j = q_i
-\qquad (i \ne j,\ w_{ij} > 0).$$
+**Theorem.** Let the weights be real with $w_{ij} = w_{ji} \ge 0$ and $w_{ii} = 0$, and let $\gamma$, $p_i$, $q_i$ be real; nothing else is assumed (neither $\sum_{i<j} w_{ij} = 1$, nor $\bar w_i > 0$, nor $p_i, q_i, \gamma \in [0,1]$). Then:
 
-There is one equation for each ordered pair that meets with positive probability, $N(N-1)$ in
-total exactly when all $w_{ij} > 0$ for $i \ne j$ (for example the complete graph). If
-$w_{ij} = 0$, the recursion reads $y_{ij}^{t+1} = y_{ij}^t$: the state of $i$ towards $j$ never
-changes, every value of $y_{ij}$ is stationary, and that pair contributes no equation. Such
-$y_{ij}$ also never enter the system: $y_i$ weights $y_{ik}$ by $w_{ik}$, and the equation for
-$(j,i)$ is absent as well because $w_{ji} = w_{ij} = 0$.
+1. $y$ is a steady state if and only if it [solves the inhomogeneous linear system](../solves-crosstalk-system.md)
 
-The source states that "the Eqs. (2) represent a system of $N(N-1)$ linear equations in the
-unknowns $y_{ij}$ with $i \ne j$", while its own examples (such as the cycle) set $w_{ij} = 0$ for
-non-neighbours. Its Eq. (2) is obtained from Eq. (1) by dividing by $w_{ij}$, which is valid only
-when $w_{ij} > 0$, and its definition of $y_i$ divides by $\bar w_i$; this page therefore adds the
-requirements $w_{ij} > 0$ for each equation and $\bar w_i > 0$ for each player.
+    $$y_{ij} - (1-\gamma)(p_i - q_i)\,y_{ji} - \gamma\,(p_i - q_i)\,\bar y_j = q_i
+    \qquad (i \ne j,\ w_{ij} > 0),$$
+
+    one equation for each ordered pair that meets with positive probability;
+2. if $w_{ij} = 0$, the recursion leaves $y_{ij}$ unchanged, whatever the states and the previous co-player states;
+3. two states that agree at every pair with $w_{ij} \ne 0$ are both steady states or neither: every value of an entry $y_{ij}$ with $w_{ij} = 0$ is stationary;
+4. two such states both solve the system or neither: such entries never enter it;
+5. the system has $N(N-1)$ equations exactly when $w_{ij} > 0$ for all $i \ne j$ (for example the complete graph).
 
 ## Remarks
+
+The source's claims beyond the statement above. The source states that "the Eqs. (2) represent a system of $N(N-1)$ linear equations in the unknowns $y_{ij}$ with $i \ne j$" (Methods, "Analytical derivation of steady-state payoffs").
 
 At $\gamma = 0$ the system decouples into independent pairs and reproduces standard direct
 reciprocity, where $y_{ij}$ depends only on the pair $(i,j)$. For $\gamma > 0$ every game is
@@ -53,4 +47,4 @@ without damping, whereas generous Tit-for-Tat ($p = 1$, $0 < q < 1$) contracts i
 - J. G. Reiter, C. Hilbe, D. G. Rand, K. Chatterjee, M. A. Nowak, "Crosstalk in concurrent repeated
   games impedes direct reciprocity and requires stronger levels of forgiveness",
   Nature Communications 9 (2018) 555, Methods, "Analytical derivation of steady-state payoffs", Eqs. (1) and (2),
-  <https://doi.org/10.1038/s41467-017-02721-8> (PMC5803203).
+  <https://doi.org/10.1038/s41467-017-02721-8> (PMC5803203): item 1 is the source's passage from Eq. (1) to Eq. (2), for the pairs with $w_{ij} > 0$; items 2 to 5 are derived here.
