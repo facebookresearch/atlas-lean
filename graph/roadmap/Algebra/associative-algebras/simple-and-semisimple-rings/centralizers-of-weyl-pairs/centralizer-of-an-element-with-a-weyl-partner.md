@@ -10,6 +10,9 @@ In other words, $R$ commutes with $P$ precisely when $R=f(P)$ for some ordinary 
 
 ## Depends on
 
+- [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md): the field $k$ has characteristic zero.
+- [Polynomials in one variable over a semiring](../../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md): $k[T]$, and evaluation of $f\in k[T]$ at $P$.
+- [Ring with identity](../../../rings-and-fields/ring-with-identity.md): the unital ring structure of $W$.
 - [Weyl algebra of polynomial differential operators](../../weyl-algebra.md) describes the multiplication and differentiation generators in the complex case; here the presentation above defines $W$ over any characteristic-zero [Field](../../../rings-and-fields/field.md).
 - The centralizer is taken in $W$, not in a larger endomorphism algebra. In subalgebra notation the two sides are the centralizer of the singleton $\{P\}$ (`Subalgebra.centralizer`) and the subalgebra it generates (`Algebra.adjoin`).
 
