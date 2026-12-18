@@ -59,13 +59,11 @@ namespace MetaMathlibExt
 
 @[expose] public section
 
-
 /-! ### Super pseudoprimes and examples from Section 3
 
 The super pseudoprime predicate (generalising Definition 3.13 of the source), the rank of
 appearance and the other pseudoprime notions are imported from `MathlibExt`; this section keeps
 only the examples and the remaining wanted statements. -/
-
 
 /-- **$9$ is a Lucas pseudoprime for $(P, Q) = (1, 5)$.** The number $9$ is a Lucas pseudoprime
 with parameters $P = 1$ and $Q = 5$.
@@ -81,7 +79,6 @@ public theorem isLucasPseudoprime_one_five_nine :
   refine ⟨by decide, by norm_num, by norm_num, by decide, ?_⟩
   simp only [lucasPseudoprimeIndex, hj]
   decide
-
 
 /-- **9 is an Euler–Lucas pseudoprime for P = 1, Q = 5.** For the Lucas sequences $U$ and $V$
 with parameters $P = 1$ and $Q = 5$, the number $9$ is an Euler–Lucas pseudoprime.
@@ -167,7 +164,6 @@ public theorem_wanted isStrongLucasPseudoprime_iff_padicValNat_two_eq
     (IsStrongLucasPseudoprime L N ↔ ∀ p ∈ N.primeFactors, ∀ q ∈ N.primeFactors,
       padicValNat 2 (lucasRankOfAppearance L p) = padicValNat 2 (lucasRankOfAppearance L q))
 
-
 /-- **Carmichael's primitive divisor theorem.** Let $P$ and $Q$ be coprime integers forming a
 nondegenerate Lucas pair with discriminant $D = P^2 - 4Q > 0$, and let $(U_n)$ be the Lucas
 sequence $U(P, Q)$. Then for every $n \ge 1$ with $n \notin \{1, 2, 6, 12\}$, the term $U_n$ has
@@ -217,24 +213,6 @@ public theorem_wanted infinite_frobenius_pseudoprimes_modEq
     (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hQ : L.q = 1 ∨ L.q = -1)
     (a b : ℕ) (ha : 0 < a) (hb : 0 < b) (hab : Nat.Coprime a b) :
     {N : ℕ | N ≡ b [MOD a] ∧ IsLucasFrobeniusPseudoprime L N}.Infinite
-
-
-/-- **Composite terms $|U_p|$ are super strong Lucas pseudoprimes.** Let $P, Q$ be integers with
-$\gcd(P, Q) = 1$ such that the Lucas pair $(P, Q)$ is nondegenerate, let $U_n$ be the Lucas
-sequence of $(P, Q)$ and let $D = P^2 - 4Q$. Let $p \ge 5$ be a prime with $\gcd(p, PQD) = 1$
-such that $|U_p|$ is composite. Then $|U_p|$ is a super strong Lucas pseudoprime with parameters
-$P, Q$, and if $Q = \pm 1$ it is also a super Frobenius pseudoprime with parameters $P, Q$.
-
-Source: Lawrence Somer and Michal Křížek, *On Lucas and Frobenius Pseudoprimes*,
-INTEGERS 25 (2025), Article A107, Theorem 5.1, first two sentences
-(`integers-2025-A107-thm-5-1`). -/
-public theorem_wanted isSuperPseudoprime_natAbs_lucasU_prime
-    (L : LucasSequenceParams) (hL : IsNondegenerateLucasPair L.p L.q) (hcop : Int.gcd L.p L.q = 1)
-    (p : ℕ) (hp : p.Prime) (hp5 : 5 ≤ p) (hpD : Int.gcd p (L.p * L.q * (L.p ^ 2 - 4 * L.q)) = 1)
-    (h1 : 1 < (lucasU L p).natAbs) (hc : ¬ (lucasU L p).natAbs.Prime) :
-    IsSuperPseudoprime L (IsStrongLucasPseudoprime L) (lucasU L p).natAbs ∧
-      (L.q = 1 ∨ L.q = -1 →
-        IsSuperPseudoprime L (IsLucasFrobeniusPseudoprime L) (lucasU L p).natAbs)
 
 /-- **Compositeness criteria for $|U_p|$.** Let $P$ and $Q$ be coprime integers such that the
 Lucas pair $(P, Q)$ is nondegenerate, let $U_n$ be the Lucas sequence $U(P, Q)$, let
