@@ -154,7 +154,9 @@ Source: [V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco, V. S
 G. Bagler, J.-M. Schwartz and D. L. Robertson, *Network controllability analysis of intracellular
 signalling reveals viruses are actively controlling molecular systems* (Methods, classification
 of nodes by their impact on the size of a minimum dominating set, and Propositions 1 and
-2)][ravindran2019network]. -/
+2)][ravindran2019network], whose proofs of Propositions 1 and 2 use the class as here; its
+classification paragraph writes the inequality the other way round, $N_D > N_D'$ for an
+indispensable node, where $N_D'$ is the size after the deletion. -/
 def IsIndispensableNode (E : Fin (n + 1) → Fin (n + 1) → Prop) (v : Fin (n + 1)) : Prop :=
   dominationNumber E < dominationNumber (deleteNode E v)
 
@@ -170,7 +172,9 @@ Source: [V. Ravindran, J. C. Nacher, T. Akutsu, M. Ishitsuka, A. Osadcenco, V. S
 G. Bagler, J.-M. Schwartz and D. L. Robertson, *Network controllability analysis of intracellular
 signalling reveals viruses are actively controlling molecular systems* (Methods, classification
 of nodes by their impact on the size of a minimum dominating set, and Propositions 1 and
-2)][ravindran2019network]. -/
+2)][ravindran2019network], whose proofs of Propositions 1 and 2 use the class as here; its
+classification paragraph writes the inequality the other way round, $N_D < N_D'$ for a
+dispensable node, where $N_D'$ is the size after the deletion. -/
 def IsDispensableNode (E : Fin (n + 1) → Fin (n + 1) → Prop) (v : Fin (n + 1)) : Prop :=
   dominationNumber (deleteNode E v) < dominationNumber E
 
