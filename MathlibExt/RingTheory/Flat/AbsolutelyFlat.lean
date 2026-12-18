@@ -48,8 +48,7 @@ universe u v
 
 /-- **Absolutely flat commutative ring.** For a commutative ring $R$, absolute flatness asks that
 every $R$-module $M$ be flat: tensoring over $R$ with $M$ preserves injective linear maps. The
-modules quantified over are those in the universe of $R$; by `IsAbsolutelyFlat.flat`, modules in
-every universe are then flat.
+modules quantified over are those in the universe of $R$.
 
 Source: [The Stacks project authors, *The Stacks Project* (Tag 092B, Definition 15.106.1, for a
 ring)][stacks-project]; [A. Altman and S. Kleiman, *A Term of Commutative Algebra* (Exercise
