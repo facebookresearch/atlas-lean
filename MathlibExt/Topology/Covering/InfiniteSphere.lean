@@ -74,8 +74,7 @@ Euclidean topology.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=14),
 online edition, Chapter 0, pp. 5, 7, for the weak topology and the real sphere filtration;
-§1.B, Example 1B.4, p. 88, for the complex coordinate model. Its nonempty finite stages
-correspond to odd-dimensional real spheres. -/
+§1.B, Example 1B.4, p. 88, for the complex coordinate model. -/
 @[no_expose] public instance instTopologicalSpace : TopologicalSpace (InfiniteCoordinateSphere K) :=
   ⨆ n, TopologicalSpace.coinduced (inc (K := K) n) inferInstance
 
@@ -94,8 +93,9 @@ private lemma cont_val : Continuous (InfiniteCoordinateSphere.val (K := K)) :=
 Distinct unit vectors have disjoint neighbourhoods in the weak union of the finite spheres.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=16),
-online edition, Chapter 0, p. 7, for the real sphere model. Hausdorff separation for both
-coordinate models is derived here. -/
+online edition, Chapter 0, p. 7, for the cell structure of the real sphere model; Appendix,
+Proposition A.3, p. 522 (not read; unverified), for the Hausdorff property of cell complexes;
+§1.B, Example 1B.4, p. 88, for the complex coordinate model. -/
 public instance instT2Space : T2Space (InfiniteCoordinateSphere K) :=
   T2Space.of_injective_continuous (fun _ _ ↦ InfiniteCoordinateSphere.ext) cont_val
 
@@ -334,9 +334,9 @@ The unit sphere in the first $n$ coordinates embeds as a closed subspace. Its im
 exactly of the unit vectors whose coordinates with indices $j\ge n$ are zero.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf#page=16),
-online edition, Chapter 0, p. 7, for the exhaustion by equatorial spheres; §1.B,
-Examples 1B.3–1B.4, p. 88, for the coordinate models. The closed-embedding formulation is
-derived here. -/
+online edition, Chapter 0, p. 7, for the exhaustion by equatorial spheres as closed
+subcomplexes; §1.B, Examples 1B.3–1B.4, p. 88, for the coordinate models. The coordinate
+description of the image and the complex model of the closed stages are derived here. -/
 public theorem stage_closedEmbedding_and_range (n : ℕ) : IsClosedEmbedding (stage (K := K) n) ∧
     ∀ x : InfiniteCoordinateSphere K, x ∈ range (stage n) ↔ ∀ i, n ≤ i → x.val i = 0 := by
   constructor
@@ -480,8 +480,8 @@ online edition, §1.B, Example 1B.4, p. 88. -/
 @[expose] public def lensProjection (m : ℕ) [NeZero m] : C(InfiniteCoordinateSphere ℂ, Lens m) :=
   ⟨Quotient.mk _, continuous_quotient_mk'⟩
 
-/-- **The contractible cyclic cover of an infinite lens space.**
-For $m>0$, the orbit projection from the contractible infinite complex sphere is a covering
+/-- **The cyclic cover of an infinite lens space.**
+For $m>0$, the orbit projection from the infinite complex sphere is a covering
 map for the cyclic scalar action. Each fibre has $m$ points and at every basepoint the
 fundamental group is isomorphic to $\mathbb Z/m$.
 
@@ -523,8 +523,8 @@ private lemma card_signs : Nat.card (unitScalars ℝ) = 2 := by
   change (sphere (0 : ℝ) 1).ncard = 2
   rw [Real.sphere_eq_pair _ zero_le_one, Set.ncard_pair (by norm_num)]
 
-/-- **The contractible double cover of infinite real projective space.**
-The orbit projection from the contractible infinite real sphere is a covering map for the
+/-- **The double cover of infinite real projective space.**
+The orbit projection from the infinite real sphere is a covering map for the
 sign action. Its fibres have exactly two points, and at every basepoint the fundamental
 group is isomorphic to $\mathbb Z/2$.
 
