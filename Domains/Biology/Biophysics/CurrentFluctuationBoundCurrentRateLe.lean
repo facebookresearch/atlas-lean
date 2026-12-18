@@ -23,7 +23,8 @@ nonnegative rates, positive reverse rates, irreducibility, a positive normalized
 density, and nonzero stationary current on every edge, the contracted current rate is bounded by
 the sum of quadratic edge costs. The proof uses concavity of the inverse hyperbolic sine,
 rescaling by positive traffic, sign symmetry, the force identity, and the stationary density in
-the infimum.
+the infimum. The force identity also gives the edge entropy production
+`j^π F = 2 j^π arsinh (j^π / a^π)` (`meanCurrent_mul_force`).
 
 Sources: T. R. Gingrich, J. M. Horowitz, N. Perunov and J. L. England, "Dissipation bounds all
 steady-state current fluctuations", Phys. Rev. Lett. 116 (2016) 120601, Eqs. (3), (8)–(12)
@@ -262,5 +263,28 @@ public theorem currentRate_le (r : Fin N → Fin N → ℝ) (π : Fin N → ℝ)
       rw [currentRate, ite_eq_left hj]
       exact iInf_le_of_le π (iInf_le_of_le ⟨h.π_pos, h.sum_π⟩ le_rfl)
     _ ≤ _ := ENNReal.ofReal_le_ofReal hlevel
+
+/-- **Edge entropy production** (Gingrich et al. 2016, after Eq. (12)). In the setting
+`Setting r π` (an ergodic chain, its stationary law `π`, and a nonzero stationary current on every
+edge of positive rate), on every edge of positive rate, `r(y, z) > 0`, the stationary current and
+the force satisfy
+`j^π(y, z) F(y, z) = 2 j^π(y, z) arsinh (j^π(y, z) / a^π(y, z))`: the source's
+`σ^π = 2 j^π arcsinh (j^π / a^π)` for the steady state. `Setting` gives `r(z, y) > 0`
+(`r_symm_pos`) and `π(y), π(z) > 0` (`π_pos`).
+
+Source: Gingrich, Horowitz, Perunov and England (2016), text after Eq. (12), in the setting of
+p. 1. -/
+public theorem meanCurrent_mul_force (r : Fin N → Fin N → ℝ) (π : Fin N → ℝ) (h : Setting r π)
+    (y z : Fin N) (hyz : 0 < r y z) :
+    meanCurrent r π y z * force r π y z =
+      2 * meanCurrent r π y z * Real.arsinh (meanCurrent r π y z / traffic r π y z) := by
+  have hu : 0 < π y * r y z := mul_pos (h.π_pos _) hyz
+  have hv : 0 < π z * r z y := mul_pos (h.π_pos _) (h.r_symm_pos _ _ hyz)
+  have ht : traffic r π y z = 2 * Real.sqrt ((π y * r y z) * (π z * r z y)) := by
+    unfold traffic
+    congr 2
+    ring
+  rw [force, meanCurrent, ht, log_force _ _ hu hv]
+  ring
 
 end WantedExt.Biology.Biophysics.CurrentFluctuationBoundWanted

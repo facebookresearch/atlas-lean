@@ -114,4 +114,10 @@ example : currentRate rates (fun _ _ => (1 : ℝ)) = ⊤ := by
     norm_num at hdiag
   rw [currentRate, ite_eq_right hnc]
 
+-- The edge entropy production identity on the edge from `0` to `1` of the cycle.
+example : meanCurrent rates density 0 1 * force rates density 0 1 =
+    2 * meanCurrent rates density 0 1 *
+      Real.arsinh (meanCurrent rates density 0 1 / traffic rates density 0 1) :=
+  meanCurrent_mul_force rates density cycle_setting 0 1 (by norm_num [rates])
+
 end DomainsTest.Biology.Biophysics.CurrentFluctuationBoundCurrentRateLe
