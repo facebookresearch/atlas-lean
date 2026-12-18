@@ -8,6 +8,7 @@ that converges for every $z\ne p$ and has infinitely many nonzero coefficients. 
 
 ## Depends on
 
+- [Holomorphic function](../../cauchy-theory/cauchy-riemann-equations/holomorphic-function.md): holomorphy on $U\setminus S$ and holomorphic extension across each $p$.
 - [Laurent expansion on an annulus](../../cauchy-theory/laurent-expansion.md): the principal part consists of the strictly negative powers in the Laurent series centered at $p$.
 - [Essential isolated singularity](../../cauchy-theory/great-picard-theorem/is-essential-isolated-singularity-at.md): an infinite principal part with infinitely many nonzero coefficients gives an essential singularity, not a pole.
 - [Open ball in a pseudometric space](../../../../Topology/metric-spaces/metric-open-ball.md): each point of $U$ has a disc contained in $U$ with no point of $S$ other than possibly its center.
