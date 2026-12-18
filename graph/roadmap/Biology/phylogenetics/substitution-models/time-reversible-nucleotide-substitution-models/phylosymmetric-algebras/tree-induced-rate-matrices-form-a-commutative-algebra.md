@@ -1,28 +1,16 @@
 # Tree-induced rate matrices form a commutative algebra
 
-**Construction.** Let $\mathcal T$ be a rooted tree whose $n$ leaves are the character states (e.g. amino acids), and assign a rate $\omega(u)$ to each non-leaf vertex $u$. The rate of change between states $x\ne y$ is the rate at their most recent common ancestor, $\omega(\mathrm{mrca}(x,y))$. For a rate value $\alpha=\omega(u)$, the **$\alpha$-mrca graph** $G_\alpha$ has an edge $\{x,y\}$ iff $\omega(\mathrm{mrca}(x,y))=\alpha$; it is a complete multipartite graph on the leaves below $u$ (one part per child of $u$) plus isolated vertices. Set
+**Construction.** Let $\mathcal T$ be a rooted tree whose $n$ leaves are the character states (e.g. amino acids), given by its clusters, the sets of leaves below its vertices, and assign a rate $\omega(u)$ to each non-leaf vertex $u$, with different rates at different non-leaf vertices. The rate of change between states $x\ne y$ in the [rate matrix of the model](../model-rate-matrix.md) is the rate at their [most recent common ancestor](../mrca.md), $\omega(\mathrm{mrca}(x,y))$. For a rate value $\alpha$, the [**$\alpha$-mrca graph**](../rate-graph.md) $G_\alpha$ has an edge $\{x,y\}$ iff $x\ne y$ and $\omega(\mathrm{mrca}(x,y))=\alpha$. Set
 
 $$Q_\alpha=-L(G_\alpha)=A(G_\alpha)-D(G_\alpha),$$
 
-minus the graph Laplacian, so the rate matrix of the model is $Q=\sum_\alpha\alpha Q_\alpha$. The **phylosymmetric algebra** is $\mathcal Q_{\mathcal T}=\operatorname{span}_{\mathbb R}\{Q_\alpha\}$. Hierarchies on $X$ (equivalently rooted trees) are in bijection with such tree-induced graph sets.
+[minus the graph Laplacian](../rate-matrix.md). The [**phylosymmetric algebra**](../phylosymmetric-algebra.md) is $\mathcal Q_{\mathcal T}=\operatorname{span}_{\mathbb R}\{Q_\alpha\}$, over the rates $\alpha$ of the non-leaf vertices.
 
-**Theorem (products).** Let $u,v$ be non-leaf vertices with rates $\alpha,\beta$, let $T^\alpha$ be the subtree at $u$ and $|T|$ its number of leaves.
+**Theorem.** $\mathcal Q_{\mathcal T}$ is a commutative matrix algebra: for all $A,B\in\mathcal Q_{\mathcal T}$, the product $AB$ lies in $\mathcal Q_{\mathcal T}$ and $AB=BA$. This holds for every rooted tree with distinct rates at its non-leaf vertices, binary or not.
 
-*(1)* If $v$ is a descendant of $u$ and $T^\alpha_\beta$ is the subtree at the child of $u$ that is an ancestor of $v$, then
+## Remarks
 
-$$Q_\alpha Q_\beta=\big(|T^\alpha_\beta|-|T^\alpha|\big)Q_\beta=Q_\beta Q_\alpha.$$
-
-*(2)* If $u$ and $v$ are incomparable, then $Q_\alpha Q_\beta=0$.
-
-*(3)* $(Q_\alpha^2)_{ii}=d_i(d_i+1)$, $(Q_\alpha^2)_{ij}=-|T^\alpha|$ if $i,j$ lie in different parts of $G_\alpha$, and $(Q_\alpha^2)_{ij}=d_i$ if $i\ne j$ lie in the same part, where $d_i$ is the degree of $i$ in $G_\alpha$.
-
-Consequently, for a binary tree with distinct rates, $\mathcal Q_{\mathcal T}$ is a commutative matrix algebra; the transition matrices $e^{tQ}$ then lie in $I+\mathcal Q_{\mathcal T}$ and can be written in closed form without numerical matrix exponentials.
-
-**Theorem (equal rates).** Setting $\alpha=\beta$ for two internal vertices $u,v$ keeps the matrix set closed under multiplication if and only if $u$ is the parent of $v$ (or vice versa), or $u,v$ are siblings with the same number of leaf descendants.
-
-## Expansion
-
-Since $Q_\alpha$ is symmetric, products are computed by counting walks in the union of the two mrca graphs: an edge of $G_\beta$ inside one child subtree of $u$ followed by an edge of $G_\alpha$ leaving that subtree, minus degree corrections, which collapses to a multiple of $Q_\beta$. Incomparable vertices have mrca graphs on disjoint leaf sets, so their Laplacians multiply to zero. Symmetric matrices whose product is symmetric commute, which gives commutativity. Merging a parent and child rate is the same as contracting the edge between them, which yields another tree and hence another phylosymmetric algebra; sibling merges stay closed only when the two subtrees have equal size, because only then does the product formula produce a multiple of the merged generator.
+For a non-leaf vertex $u$ with rate $\alpha$, the graph $G_\alpha$ is [complete multipartite on the leaves below $u$](../rate-graph-adj-iff-mem-children.md), with one part per child of $u$, plus isolated vertices.
 
 ## Sources
 
