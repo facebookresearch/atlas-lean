@@ -16,6 +16,19 @@ The source's claims beyond the statement above. The source states the theorem fo
 
 - [Boxed iteration as a while loop](boxed-iteration-as-a-while-loop.md)
 - [Recursively Inseparable](../../../model-theory/undecidable-theories/recursively-inseparable.md)
+- [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Recognizability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-of-many-one-reducible.md)
+- [Post's theorem for multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-tm2-recognizable-and-t.md)
+
+## Expansion
+
+The source's proof (p. 7) also uses results that no page states:
+
+- Tiling Fact 2 (p. 3): the finite tile sets with a periodic tiling of $\mathbb{Z} \times \mathbb{Z}$ are recursively inseparable from those with no tiling of the quadrant, which the source cites as E. Börger, E. Grädel and Y. Gurevich, *The Classical Decision Problem*, Springer, 1997, Theorem 3.1.7 (not read; unverified);
+- for each tile set, the conjunction of the grid and tiling conjuncts from the proof of Theorem 4.1 is satisfiable only if the tiles tile the quadrant, and is satisfiable in a finite model when they have a periodic tiling of $\mathbb{Z} \times \mathbb{Z}$ (p. 7);
+- the formulas satisfiable in some finite model form a recursively enumerable set, by a search through finite models (p. 7).
+
+Leads: [Wang tiles and valid tilings](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/wang-tiles-and-valid-tilings.md) and [Pointwise periods](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/is-doubly-periodic-iff.md) treat periodic tilings of the plane by Wang tiles.
 
 ## Sources
 

@@ -12,6 +12,16 @@ Consider the following problem. An instance is a [quadrant tiling instance](../.
 
 - [Analytical hierarchy](../../../../TheoryOfComputation/degrees-and-hierarchies/analytical-hierarchy/analytical-hierarchy.md)
 
+## Expansion
+
+The source sketches its proof of Tiling Fact 1 (pp. 3–4) with steps that no page states:
+
+- the $\Sigma^1_1$-completeness of the question whether some run of a nondeterministic Turing machine from the blank tape returns to its initial state infinitely often, which the source credits to D. Harel, *Journal of the ACM* 33 (1986), 224–248, p. 233 (not read; unverified);
+- the reduction of that question to the problem above: in an encoding of Turing machines by tiles adapted from R. Robinson, *Inventiones Mathematicae* 12 (1971), 177–209 (not read; unverified), the action tiles of a step into the initial state become neon, the other tiles apart from initial and action tiles get neon copies, and the horizontal constraints let neon tiles sit only beside neon tiles, so that each neon row records one return to the initial state and a tiling has infinitely many neon rows exactly when it has neon tiles at infinitely many diagonal positions (p. 4);
+- membership of the problem in $\Sigma^1_1$, which the source asserts without detail (p. 4).
+
+Leads: [The recurring tiling problem for the quadrant is Σ¹₁-complete](../../../../TheoryOfComputation/undecidable-problems/wang-tiles/quadrant-tiling/recurring-quadrant-tiling-is-sigma-1-1-complete.md) states a related problem, a designated Wang tile occurring infinitely often in the first column, and names the same machine problem among the steps it still needs; [Recurring computations of two-counter machines are Σ¹₁-hard](../../../../TheoryOfComputation/equivalence-of-models/counter-machines/recurring-computations-of-two-counter-machines.md) refers to it as well.
+
 ## Sources
 
 - R. Goldblatt and M. Jackson, "Well-structured program equivalence is highly undecidable", *ACM Transactions on Computational Logic* 13(3), Article 26, 2012, doi:[10.1145/2287718.2287726](https://doi.org/10.1145/2287718.2287726); read as [arXiv:1103.1433v1](https://arxiv.org/abs/1103.1433v1), whose page numbers are used: Section 3, pp. 3–4 (tile sets and their tilings of the quadrant, and Tiling Fact 1 with the source's proof sketch, which reduces to it the question whether some run of a nondeterministic Turing machine from the blank tape comes back to its initial state infinitely often; the source credits the $\Sigma^1_1$-completeness of that question to D. Harel, *Effective transformations on infinite trees with applications to high undecidability, dominoes and fairness*, *Journal of the ACM* 33 (1986), 224–248, p. 233 (not read; unverified)).
