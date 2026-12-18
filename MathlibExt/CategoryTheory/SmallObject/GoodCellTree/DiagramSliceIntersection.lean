@@ -74,6 +74,28 @@ private theorem restrictedLeg (d : D) (U : LowerSet (A.supports d)) :
   exact hc.trans ((Category.comp_id _).trans h)
 
 
+/-- For a pointwise cell-tree presentation `theta` with lower-set colimit data `L`
+and an original slice `A`, let `chi` be regular and let `U` be a `chi`-bounded slice
+of the presentation and lower-set data restricted to `A`. For each `g : d ⟶ e`,
+composing `U.map g` with the lifted-support inclusion into `A.supports e` equals
+composing the lifted-support inclusion into `A.supports d` with `A.map g`. -/
+private theorem restrictedSlice_map_comp_lift (chi : Cardinal.{w}) [Fact chi.IsRegular]
+    (U : DiagramSliceExtensions.Slice (restrictedPresentation theta L A)
+      (restrictedLowerData theta L A) chi) {d e : D} (g : d ⟶ e) :
+    U.map g ≫ ((L e).map
+        (OriginalLowerSubtreeChoices.lift_le (A.supports e) (U.supports e).1)).right =
+      ((L d).map
+        (OriginalLowerSubtreeChoices.lift_le (A.supports d) (U.supports d).1)).right ≫
+        A.map g := by
+  have h := U.map_endpoint g
+  change U.map g ≫ DiagramActionCapture.leg (restrictedPresentation theta L A)
+      (restrictedLowerData theta L A) e (U.supports e).1 =
+    DiagramActionCapture.leg (restrictedPresentation theta L A)
+      (restrictedLowerData theta L A) d (U.supports d).1 ≫ A.map g at h
+  rw [restrictedLeg theta L A e (U.supports e).1,
+    restrictedLeg theta L A d (U.supports d).1] at h
+  exact h
+
 -- The same original points and action functions turn a bounded restricted slice
 -- into a bounded original slice; only the original label carrier is lifted.
 private noncomputable def liftSlice (chi : Cardinal.{w}) [Fact chi.IsRegular]
@@ -100,15 +122,7 @@ private noncomputable def liftSlice (chi : Cardinal.{w}) [Fact chi.IsRegular]
     let m : ((L d).obj (OriginalLowerSubtreeChoices.lift (A.supports d) (U.supports d).1)).right ⟶
         ((L e).obj (OriginalLowerSubtreeChoices.lift
           (A.supports e) (U.supports e).1)).right := U.map g
-    have hu : m ≫ ((L e).map he).right = ((L d).map hd).right ≫ A.map g := by
-      have h := U.map_endpoint g
-      change U.map g ≫ DiagramActionCapture.leg (restrictedPresentation theta L A)
-          (restrictedLowerData theta L A) e (U.supports e).1 =
-        DiagramActionCapture.leg (restrictedPresentation theta L A)
-          (restrictedLowerData theta L A) d (U.supports d).1 ≫ A.map g at h
-      rw [restrictedLeg theta L A e (U.supports e).1,
-        restrictedLeg theta L A d (U.supports d).1] at h
-      exact h
+    have hu := restrictedSlice_map_comp_lift theta L A chi U g
     change m ≫ DiagramActionCapture.leg theta L e
         (OriginalLowerSubtreeChoices.lift (A.supports e) (U.supports e).1) =
       DiagramActionCapture.leg theta L d
@@ -143,15 +157,7 @@ private noncomputable def liftedInclusion (chi : Cardinal.{w}) [Fact chi.IsRegul
       (restrictedLowerData theta L A) chi) :
     OriginalSlice.Inclusion (OriginalSlice.ofBounded chi (liftSlice theta L A chi U)) A where
   le d := OriginalLowerSubtreeChoices.lift_le (A.supports d) (U.supports d).1
-  naturality {d e} g := by
-    have h := U.map_endpoint g
-    change U.map g ≫ DiagramActionCapture.leg (restrictedPresentation theta L A)
-        (restrictedLowerData theta L A) e (U.supports e).1 =
-      DiagramActionCapture.leg (restrictedPresentation theta L A)
-        (restrictedLowerData theta L A) d (U.supports d).1 ≫ A.map g at h
-    rw [restrictedLeg theta L A e (U.supports e).1,
-      restrictedLeg theta L A d (U.supports d).1] at h
-    exact h.symm
+  naturality g := (restrictedSlice_map_comp_lift theta L A chi U g).symm
 
 -- Each actual restricted inclusion becomes the same original lifted-support map.
 private noncomputable def liftSliceMap (chi : Cardinal.{w}) [Fact chi.IsRegular]
@@ -277,22 +283,11 @@ private noncomputable def chainUnionIntoOriginal (chi : Cardinal.{w}) [Fact chi.
       (DiagramActionRefinement.stageLeg theta L chi hUncountable K d n).right
     let le : ((L e).obj ((S n).supports e).1).right ⟶ ((L e).obj (B.supports e).1).right :=
       (DiagramActionRefinement.stageLeg theta L chi hUncountable K e n).right
-    have hd : ld ≫ ((L d).map (hBA d)).right = ((L d).map ((q n).le d)).right := by
-      change ((L d).map
-        (DiagramActionRefinement.stage_le_union theta L chi hUncountable K d n)).right ≫
-        ((L d).map (hBA d)).right = _
-      have h := congrArg Under.Hom.right ((L d).map_comp
-        (DiagramActionRefinement.stage_le_union theta L chi hUncountable K d n) (hBA d))
-      change ld ≫ ((L d).map (hBA d)).right = ((L d).map ((q n).le d)).right at h
-      exact h
-    have he : le ≫ ((L e).map (hBA e)).right = ((L e).map ((q n).le e)).right := by
-      change ((L e).map
-        (DiagramActionRefinement.stage_le_union theta L chi hUncountable K e n)).right ≫
-        ((L e).map (hBA e)).right = _
-      have h := congrArg Under.Hom.right ((L e).map_comp
-        (DiagramActionRefinement.stage_le_union theta L chi hUncountable K e n) (hBA e))
-      change le ≫ ((L e).map (hBA e)).right = ((L e).map ((q n).le e)).right at h
-      exact h
+    have hstage (x : D) :
+        (DiagramActionRefinement.stageLeg theta L chi hUncountable K x n).right ≫
+          ((L x).map (hBA x)).right = ((L x).map ((q n).le x)).right :=
+      congrArg Under.Hom.right ((L x).map_comp
+        (DiagramActionRefinement.stage_le_union theta L chi hUncountable K x n) (hBA x))
     have hn : ld ≫ B.map g = (S n).map g ≫ le :=
       (chainUnionStage theta L chi hUncountable hArrow S p n).naturality g
     change ld ≫ (((L d).map (hBA d)).right ≫ A.map g) =
@@ -301,12 +296,12 @@ private noncomputable def chainUnionIntoOriginal (chi : Cardinal.{w}) [Fact chi.
         (S n).map g ≫ ((L e).map ((q n).le e)).right := (q n).naturality g
     have hl : ld ≫ (((L d).map (hBA d)).right ≫ A.map g) =
         (S n).map g ≫ ((L e).map ((q n).le e)).right :=
-      (Category.assoc _ _ _).symm.trans ((congrArg (fun z => z ≫ A.map g) hd).trans hq)
+      (Category.assoc _ _ _).symm.trans ((congrArg (fun z => z ≫ A.map g) (hstage d)).trans hq)
     have hr : ld ≫ (B.map g ≫ ((L e).map (hBA e)).right) =
         (S n).map g ≫ ((L e).map ((q n).le e)).right :=
       (Category.assoc _ _ _).symm.trans
         ((congrArg (fun z => z ≫ ((L e).map (hBA e)).right) hn).trans
-          ((Category.assoc _ _ _).trans (congrArg (fun z => (S n).map g ≫ z) he)))
+          ((Category.assoc _ _ _).trans (congrArg (fun z => (S n).map g ≫ z) (hstage e))))
     exact hl.trans hr.symm
   exact congrArg Under.Hom.right h
 

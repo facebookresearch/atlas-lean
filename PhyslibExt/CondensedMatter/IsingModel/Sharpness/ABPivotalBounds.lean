@@ -98,7 +98,7 @@ lemma pivotalProb_connEvent_le {p : ℝ≥0} (hp : p ≤ 1)
     (isIncreasing_connEvent G A u {y}) (isIncreasing_connEvent G A x B)
     (sab_pivotal_subset_firstExit G A u B x y hu hx hy)
 
-lemma deriv_prob_connEvent_le_sum {p : ℝ≥0} (_hp : p ≤ 1)
+lemma deriv_prob_connEvent_le_sum {p : ℝ≥0}
     (G : SimpleGraph V) (A : Set V) (u : V) (B : Set V) (bnd : Sym2 V → ℝ)
     (hbnd : ∀ e, pivotalProb (p : ℝ) (connEvent G A u B) e ≤ bnd e) :
     deriv (fun q => prob q (connEvent G A u B)) (p : ℝ) ≤ ∑ e, bnd e := by

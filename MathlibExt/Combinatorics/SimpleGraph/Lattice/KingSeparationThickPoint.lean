@@ -140,7 +140,7 @@ theorem kns_escape_axials_onSupport {a : Site 2} (Vc : (hypercubicLattice 2).Wal
 /-- At a least escape site `q`, the south-west corner `(q 0 - 1, q 1 - 1)` lies on the walk or
 outside the interior. -/
 theorem kns_lexBelow_diag_corner {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
-    {T : Set (Site 2)} (hsat : ksc_KingSaturated Vc T) (_hTsub : T ⊆ jil_offSupportInterior Vc)
+    {T : Set (Site 2)} (hsat : ksc_KingSaturated Vc T)
     {q : Site 2} (hqI : q ∈ jil_offSupportInterior Vc) (hqnT : q ∉ T)
     (M : ℤ) (hmin : ∀ z ∈ jil_offSupportInterior Vc, z ∉ T →
         rlc_lexMeasure M q ≤ rlc_lexMeasure M z)
@@ -156,7 +156,7 @@ theorem kns_lexBelow_diag_corner {a : Site 2} (Vc : (hypercubicLattice 2).Walk a
 /-- At a least escape site `q`, the south-east corner `(q 0 + 1, q 1 - 1)` lies on the walk or
 outside the interior. -/
 theorem kns_lexBelow_diag_corner_SE {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
-    {T : Set (Site 2)} (hsat : ksc_KingSaturated Vc T) (_hTsub : T ⊆ jil_offSupportInterior Vc)
+    {T : Set (Site 2)} (hsat : ksc_KingSaturated Vc T)
     {q : Site 2} (hqI : q ∈ jil_offSupportInterior Vc) (hqnT : q ∉ T)
     (M : ℤ) (hmin : ∀ z ∈ jil_offSupportInterior Vc, z ∉ T →
         rlc_lexMeasure M q ≤ rlc_lexMeasure M z)

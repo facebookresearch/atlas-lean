@@ -56,7 +56,7 @@ noncomputable def tutteDeficiency {V : Type*} [Finite V] (G : SimpleGraph V) : �
 
 /-- The top subgraph has as many odd connected components as the graph itself, through the
 canonical isomorphism, which preserves the vertex count of each component. -/
-private theorem oddComponents_ncard_top_coe {V : Type*} [Finite V] (G : SimpleGraph V) :
+private theorem oddComponents_ncard_top_coe {V : Type*} (G : SimpleGraph V) :
     ((⊤ : G.Subgraph).coe.oddComponents.ncard = G.oddComponents.ncard) := by
   let e : (⊤ : G.Subgraph).coe.ConnectedComponent ≃ G.ConnectedComponent :=
     SimpleGraph.Subgraph.topIso.connectedComponentEquiv
