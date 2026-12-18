@@ -10,3 +10,4 @@
 - [General points on the product of two projective lines](general-points-on-the-biprojective-line/README.md)
 - [A universal Gröbner basis for the rational points of projective space](fermat-binomials-for-projective-rational-points.md)
 - [Symbolic powers of plane star configurations](symbolic-powers-of-plane-star-configurations/README.md)
+- [Symbolic cube of the dual Hesse point ideal](symbolic-cube-of-the-dual-hesse-point-ideal/README.md)
