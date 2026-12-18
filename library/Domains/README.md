@@ -16,7 +16,7 @@ Add subjects here rather than adding a Lake library for each field.
 need a generic result, extract it into the appropriate foundation; put the
 domain-specific corollary here. Deferred results over these models belong in
 `WantedExt`; never import `WantedExt` or tests here. Tests go in
-[`DomainsTest`](../DomainsTest/).
+[`DomainsTest`](../tests/DomainsTest/).
 
 ## Updating an open pull request
 
