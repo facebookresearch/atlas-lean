@@ -63,6 +63,8 @@ private lemma bound {K : Type*} [NormedField K] [CompleteSpace K] [IsUltrametric
 Let $K$ be a complete non-Archimedean normed field and $f$ an irreducible polynomial over $K$
 with nonzero constant and leading coefficients. Its Gauss norm at radius one, the maximum
 norm of its coefficients, is the larger of the constant and leading coefficient norms.
+The hypothesis that the constant coefficient is nonzero is kept because the source assumes it;
+the proof does not use it.
 
 Source: P. L. Clark, [*Algebraic Number Theory II*](https://web.archive.org/web/20211114060904id_/http://alpha.math.uga.edu/~pete/8410FULL.pdf),
 Theorem 1.78 (Hensel–Kürschák), p. 55, states the endpoint formula. -/
