@@ -9,6 +9,7 @@ The convex hull here is the ordinary convex hull in $\mathbb R$, not its closure
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md): the operator-domain condition makes the vector expectation on the left meaningful, including for unbounded $A$.
+- [Arbitrary-Hilbert spectral resolution and measurable calculus](../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): $P_A$ is the unique projection-valued measure on $\mathbb R$ with $A=\int t\,dP_A(t)$.
 - [Projection-valued measures on a Hilbert space](../spectral-theory/projection-valued-measures.md): the spectral projections multiply by intersection. The scalar measure of a unit vector has total mass one, and the range condition says that this mass is carried by $S$.
 
 ## Proof depends on
