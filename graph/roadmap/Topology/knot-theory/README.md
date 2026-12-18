@@ -13,3 +13,8 @@ Embeddings of circles in three-space up to ambient isotopy: knot and link diagra
 - [Existence of a chiral knot](exists-chiral-knot.md)
 - [Oesper's determinant formula for three-strand weaving knots](oesper-weaving-three-determinant.md)
 - [Undecidable knot problems](undecidable-knot-problems/README.md)
+- [Combinatorial link polynomials](combinatorial-link-polynomials/README.md)
+- [Khovanov homology](khovanov-homology/README.md)
+- [Bar-Natan cobordisms and functoriality](bar-natan-cobordisms/README.md)
+- [Lee deformation and Rasmussen's s-invariant](lee-deformation-and-rasmussen-invariant/README.md)
+- [Four-ball slice genus and categorified knot applications](slice-genus-and-categorified-applications/README.md)
