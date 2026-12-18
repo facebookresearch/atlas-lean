@@ -13,7 +13,6 @@ Draw an arc from $\alpha$ to $\beta$ exactly when $e_{\alpha\beta}=1$. After dis
 
 ## Depends on
 
-- [Orbit-finite systems of linear inequalities](orbit-finite-systems-of-linear-inequalities.md)
 - [Directed paths](../../../GraphTheory/directed-graphs/connectivity-of-directed-graphs/is-directed-path.md)
 - [Directed cycle of a digraph](../../../GraphTheory/directed-graphs/erd-s-p-sa-property-for-directed-cycles/is-directed-cycle.md)
 
