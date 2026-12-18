@@ -8,15 +8,22 @@ For populations in a spatial continuum the limits are stochastic partial differe
 
 ## Depends on
 
+
 - [Diffusion approximation for a population of finitely many demes](finite-deme-diffusion.md)
 - [Which weighted frequency migration conserves](conservation-under-migration.md)
+- [Time-integrated environmental noise](time-integrated-environmental-noise.md)
 
 ## Expansion
 
-1. The structured diffusion with migration rates scaled by $\lambda$.
-2. Convergence of $\bar x$ as $\lambda \to \infty$ to the one-dimensional diffusion with averaged coefficients, and the collapse of the differences between demes.
-3. The effective size and selection coefficient of the island model in this limit.
-4. Continuum limits: the one-dimensional stochastic equation with genetic-drift and environmental noise, and the higher-dimensional limit in which only the genetic-drift noise disappears. Removing both noise terms leaves the reaction–diffusion equation with the sign-changing cubic reaction $s^2w(1 - w)(1 - 2w)$, not the logistic Fisher–KPP equation; any comparison with Fisher–KPP travelling waves is a separate statement.
+1. Define the finite-deme diffusion with migration rates multiplied by $\lambda$ and the other coefficients held fixed.
+2. Prove that, as $\lambda\to\infty$, the stationary-weighted frequency converges to the one-dimensional diffusion with the averaged drift and quadratic-variation rate, and that the differences between deme frequencies vanish. Specify the convergence mode and account for unequal initial deme frequencies.
+3. Derive the effective population size and effective genic selection coefficient for Wright's island model in this limit, including the invariance of their product.
+4. Prove tightness and identify the subsequential limits of the rescaled, locally averaged spatial process. In dimension one, identify each limit as a weak solution driven by independent genetic-drift and environmental noises; distinguish this identification from uniqueness, which the source establishes only for the special case in which both noises are space-time white. In dimensions $d\ge2$, establish uniqueness and convergence and identify the weak SPDE, in which the genetic-drift noise disappears while the environmental noise, Laplacian, and cubic reaction remain. The linked martingale formulation specifies the drift and variance but does not prove these convergence and representation results. Record separately that deleting both noise terms in the normalized equation gives the deterministic reaction–diffusion equation with reaction $s^2w(1-w)(1-2w)$, which changes sign at $w=1/2$ when $s\ne0$ and is not the logistic Fisher–KPP reaction. Any comparison with Fisher–KPP travelling waves is a separate statement.
+
+## Proof depends on
+
+- [Test-function error from local ball averaging](local-average-test-function-error.md)
+- [Martingale formulation of the spatial limit with fluctuating selection](spatial-limit-martingale-problem.md)
 
 ## Sources
 

@@ -5,6 +5,10 @@
 - [Equilibrium correlation of gene frequencies in the one-dimensional stepping-stone model](one-dimensional-stepping-stone-correlation.md)
 - [Identity by descent in the one-dimensional stepping-stone model](one-dimensional-stepping-stone-identity-by-descent.md)
 - [Strong-migration reductions and spatial limits](strong-migration-reductions-and-spatial-limits.md)
+- [Test-function error from local ball averaging](local-average-test-function-error.md)
+- [Environmental covariance kernel](environmental-covariance-kernel.md)
+- [Time-integrated environmental noise](time-integrated-environmental-noise.md)
+- [Martingale formulation of the spatial limit with fluctuating selection](spatial-limit-martingale-problem.md)
 
 ## Stepping-stone models in two and three dimensions
 
