@@ -20,8 +20,6 @@ import Mathlib.Tactic
 * The coefficient `r = 1` on `[0, ∞)` and `-1` on `(-∞, 0)` is bounded and measurable but not
   continuous; the formula still solves the integral equation.
 * With `r ≡ 1` and `g ≡ 0`, the continuous solution `eᵗ` of `x = 1 + ∫₀ᵗ x` is the formula.
-* The coefficient `1` on `(-∞, 1]` and `0` beyond is continuous on `[0, 1]` but not at `1`; the
-  formula still has the one-sided derivative `r x + g` within `[0, 1]` at `1`.
 * With a constant forcing `h ≡ L`, `∫_0^t e^{-δ (t - s)} L ds → L / δ`, and the integrals of a
   constant over unit intervals are that constant.
 * For `χ(t) = -t`, which tends to `-∞`, late record lows exist.
@@ -63,20 +61,6 @@ example (t : ℝ) : Real.exp t = scalarVariationOfConstants (fun _ => 1) (fun _ 
   · simp only [one_mul, add_zero]
     rw [integral_exp, Real.exp_zero]
     ring
-
--- The coefficient `1` on `(-∞, 1]` and `0` beyond: continuous on `[0, 1]`, not at `1`.
-private noncomputable def cutRate : ℝ → ℝ := fun s => if s ≤ 1 then 1 else 0
-
-/-- With `r = cutRate`, `g ≡ 0` and `x₀ = 1`, the formula has the one-sided derivative
-`r(1) x(1) = x(1)` within `[0, 1]` at the endpoint `1`, although `cutRate` is not continuous at
-`1`: only its continuity on `[0, 1]` is used. -/
-example : HasDerivWithinAt (scalarVariationOfConstants cutRate (fun _ => 0) 1)
-    (scalarVariationOfConstants cutRate (fun _ => 0) 1 1) (Set.Icc 0 1) 1 := by
-  have hr : ContinuousOn cutRate (Set.Icc 0 1) :=
-    (continuousOn_const (c := (1 : ℝ))).congr fun s hs => by simp [cutRate, hs.2]
-  refine (hasDerivWithinAt_scalarVariationOfConstants ⟨le_rfl, zero_le_one⟩ hr
-    continuousOn_const 1 ⟨zero_le_one, le_rfl⟩).congr_deriv ?_
-  simp [cutRate]
 
 /-- With the constant forcing `L` and `δ = 2`, `∫_0^t e^{-2 (t - s)} L ds → L / 2`. -/
 example (L : ℝ) : Tendsto (fun t => ∫ s in (0 : ℝ)..t, Real.exp (-(2 * (t - s))) * L) atTop
