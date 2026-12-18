@@ -64,7 +64,9 @@ private theorem yes_accepted : unionOfConjunctiveQueriesContainmentDec (bitEncod
   · exact matched_of_hom he id (by unfold Hom toCQ; decide) D σ hs
 
 -- Adapted from the private `edge_loop_infeasible` of the tests
--- `UnionOfConjunctiveQueriesContainmentDefs.lean`.
+-- `UnionOfConjunctiveQueriesContainmentDefs.lean`, as are the fixtures `loopQ` and `edgeQ` (copied
+-- from the private fixtures of the same names there) and the malformed-instance example below
+-- (from the malformed example there).
 /-- On the database `R = {(0, 1)}`, `R(x, y)` has the answer `0` and `R(x, x)` has none. -/
 private theorem no_rejected : unionOfConjunctiveQueriesContainmentDec (bitEncode no) = false := by
   classical

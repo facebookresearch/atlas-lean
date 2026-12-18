@@ -47,12 +47,21 @@ maps the head of `Q'` onto the head of `Q` and every body atom of `Q'` to a body
 
 The development follows the private one of
 `CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`. `pairEqRaw`, `consistentRaw`,
-`decodeNat_eq_of_decode` and `size_decodeNat_le` are copied from the private declarations of the
-same names there. `verify` and its decoding lemmas, `polyVerify`, `mem_zip_map_self`,
+`decodeNat_eq_of_decode`, `size_decodeNat_le` and `verify_of_decode_none_right` are copied from the
+private declarations of the same names there. `verify` and its other decoding lemmas,
+`polyCheckRaw` (whose `hPair` and `hCons` steps are copied), `polyVerify`, `mem_zip_map_self`,
 `length_bitEncode_list_le` (from `length_encode_pairs_le`), `consistent` and its raw reading (from
-`certificateOk`), `listedRaw` (from the variable case of `termTakesRaw`) and the proof of
+`certificateOk`), `listed` and `listedRaw` (from the variable case of `termTakes` and
+`termTakesRaw`), `mapsOnto` (from `argsTake`) and the proof of
 `unionOfConjunctiveQueriesContainment_mem_NP` (from that of `conjunctiveBooleanQuery_mem_NP`) are
 adapted from the declarations of the same role there.
+
+`decodeNat_eq_of_decode`, `size_decodeNat_le`, `sum_size_le_of_decode`,
+`length_bitEncode_list_le`, `mem_zip_map_self` and the reading of a consistent list of pairs
+(`listed`, `consistent`, `valueOf`, `valueOf_eq`, `map_valueOf` and the raw `pairEqRaw`,
+`listedRaw`, `consistentRaw` and `consistentRowRaw`) are glue that sibling membership proofs need
+as well; it is kept private here so that maintainers can fold the copies into one shared lemma
+later.
 -/
 
 @[expose] public section
@@ -88,6 +97,7 @@ private abbrev Disjunct := List ℕ × List (ℕ × List ℕ)
 `(v, w)`, each sending the variable `v` of the `j`-th query of `U₂` to `w`. -/
 private abbrev Certificate := List (ℕ × List (ℕ × ℕ))
 
+-- Adapted from the variable case of the private `termTakes` of `ConjunctiveBooleanQueryMemNP.lean`.
 /-- The pair `(v, u)` is listed in `H`. -/
 private def listed (H : List (ℕ × ℕ)) (v u : ℕ) : Bool :=
   H.any fun p => decide (p.1 = v) && decide (p.2 = u)
@@ -97,6 +107,7 @@ private def listed (H : List (ℕ × ℕ)) (v u : ℕ) : Bool :=
 private def consistent (H : List (ℕ × ℕ)) : Bool :=
   H.all fun p => H.all fun q => !decide (p.1 = q.1) || decide (p.2 = q.2)
 
+-- Adapted from the private `argsTake` of `ConjunctiveBooleanQueryMemNP.lean`.
 /-- `H` maps the tuple `vs` onto the tuple `us`, position by position. -/
 private def mapsOnto (H : List (ℕ × ℕ)) (vs us : List ℕ) : Bool :=
   decide (vs.length = us.length) && (vs.zip us).all fun p => listed H p.1 p.2
@@ -630,8 +641,8 @@ private theorem checkRaw_eq {x w : List Bool} {i : UnionOfConjunctiveQueriesCont
     allF_decode h₂ fun _ _ hq => rangeRaw_eq [] hq,
     all2_decode h₁ hw fun _ _ _ _ hq ht => itemRaw_eq h₂ hq ht]
 
--- Adapted, with the two lemmas below, from the private lemmas of the same names in
--- `ConjunctiveBooleanQueryMemNP.lean`.
+-- Adapted, with `verify_of_decode_none_left` below, from the private lemmas of the same names in
+-- `ConjunctiveBooleanQueryMemNP.lean`; `verify_of_decode_none_right` is copied from there.
 private theorem verify_of_decode {x w : List Bool}
     {i : UnionOfConjunctiveQueriesContainmentInstance} {T : Certificate}
     (hx : bitDecode x = some i) (hw : bitDecode w = some T) : verify (x, w) = check i T := by
@@ -648,6 +659,8 @@ private theorem verify_of_decode_none_right {w : List Bool}
 
 /-! ### The verifier is polynomial-time -/
 
+-- Adapted from the private `polyCheckRaw` of `ConjunctiveBooleanQueryMemNP.lean`, whose `hPair` and
+-- `hCons` steps are copied.
 private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (hW : IsPolyTime W) : IsPolyTime fun s => checkRaw (X s) (W s) := by
   have hF := polyFirstFrame
