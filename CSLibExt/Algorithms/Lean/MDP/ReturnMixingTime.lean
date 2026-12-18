@@ -11,8 +11,10 @@ module
 public import CSLibExt.Algorithms.Lean.MDP.BellmanResidualBound
 public import CSLibExt.Algorithms.Lean.MDP.EpsilonHorizon
 public import CSLibExt.Algorithms.Lean.MDP.HistoryPolicyStationary
-public import MathlibExt.Probability.MarkovChain.CesaroLimit
 public import Mathlib.Data.ENat.Lattice
+
+import MathlibExt.Probability.ConvexDistanceFinite
+import MathlibExt.Probability.MarkovChain.CesaroLimit
 
 /-!
 # The ε-return mixing time of a stationary policy
@@ -267,17 +269,11 @@ private theorem pathReward_cons (π : S → A) (i j : S) {T : ℕ} (q : Fin T �
       M.reward i (π i) + pathReward M π j q := by
   simp [pathReward, Fin.sum_univ_succ]
 
--- A sum over the tuples `Fin (T + 1) → S`, split along their first entry.
-private theorem sum_fun_fin_succ {T : ℕ} (f : (Fin (T + 1) → S) → ℝ) :
-    ∑ q, f q = ∑ j : S, ∑ q : Fin T → S, f (Fin.cons j q) := by
-  rw [← (Fin.consEquiv fun _ : Fin (T + 1) => S).sum_comp, Fintype.sum_prod_type]
-  rfl
-
 private theorem sum_pathWeight (hM : M.Stochastic) (π : S → A) :
     ∀ (T : ℕ) (i : S), ∑ q : Fin T → S, pathWeight M π i q = 1
   | 0, i => by simp [pathWeight]
   | T + 1, i => by
-    rw [sum_fun_fin_succ]
+    rw [MathlibExt.Probability.ConvexDistance.sum_fin_succ_pi]
     simp_rw [pathWeight_cons, ← Finset.mul_sum, sum_pathWeight hM π T, mul_one]
     exact hM.2 i (π i)
 
@@ -286,7 +282,7 @@ private theorem sum_pathWeight_mul_pathReward [DecidableEq S] (hM : M.Stochastic
       ∑ k ∈ Finset.range T, (transitionMatrix M π ^ k *ᵥ fun s => M.reward s (π s)) i
   | 0, i => by simp [pathReward]
   | T + 1, i => by
-    rw [sum_fun_fin_succ, Finset.sum_range_succ']
+    rw [MathlibExt.Probability.ConvexDistance.sum_fin_succ_pi, Finset.sum_range_succ']
     simp_rw [pathWeight_cons, pathReward_cons, pow_succ', ← mulVec_mulVec]
     have hstep : ∀ j : S, ∑ q : Fin T → S,
         M.prob i (π i) j * pathWeight M π j q * (M.reward i (π i) + pathReward M π j q) =
