@@ -1,5 +1,0 @@
-{
-  "rows": [
-    {"path": "MathlibExt/NumberTheory/PrimeCounting/PrimePrimeRatio.lean", "backport": "pending", "disposition": "diverged", "published_sha256": "42965e7b0dadbc0fdf70d3c5038d0cb034cabb41a4d6d4270281da54b4133c40", "rationale": "Restate docstrings to match the Lean statements (Atlas wiki audit, #973). Also: the n-th prime asymptotic helper is public as nth_prime_isEquivalent_mul_log, with public imports for its statement, so that other modules can use it (#10314). Also: proves a repeated argument once (quality pass); no statement or docstring changes.", "upstream_sha256": "7579f921eaafccf46e8497f5a2a676133cac345539ff9f82a222481bf067af0a"}
-  ]
-}
