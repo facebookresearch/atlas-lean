@@ -7,6 +7,8 @@ Over a fixed database schema $\mathbf{R}$ with countably infinite attribute set 
 3. SPCU algebra queries;
 4. SPJRU algebra queries.
 
+The empty query $q_\emptyset$ separates nonempty equality-free unions from these languages: every nonempty union of equality-free rule-based conjunctive queries (that is, a nonempty equality-free nonrecursive Datalog program in single-head normal form) is satisfiable and cannot express $q_\emptyset$, so it captures only the satisfiable queries of SPCU, SPJRU and nonrecursive Datalog. By contrast, a contradictory equality rule (such as $\mathrm{ans}(a, \dots, a) \leftarrow a = b$ for distinct $a, b \in \mathbf{dom}$) and a multi-rule equality-free nonrecursive Datalog program (such as $T(a) \leftarrow$ together with $\mathrm{ans}(a, \dots, a) \leftarrow T(b)$) both define $q_\emptyset$. Accordingly, transforming an arbitrary single-target nonrecursive Datalog query into single-head normal form (Exercise 4.24) requires either permitting equality atoms or allowing the empty set of rules for $q_\emptyset$.
+
 ## Depends on
 
 - [Positive relational algebras: SPC, SPJR, SPCU and SPJRU](positive-relational-algebras-spc-spjr-spcu-spjru.md)
@@ -19,6 +21,7 @@ Over a fixed database schema $\mathbf{R}$ with countably infinite attribute set 
 - [Equivalence of the SPC and SPJR algebras](equivalence-of-spc-and-spjr-algebras.md)
 - [Closure of conjunctive queries under composition](closure-of-conjunctive-queries-under-composition.md)
 - [Elimination of equality in satisfiable conjunctive queries](elimination-of-equality-in-satisfiable-conjunctive-queries.md)
+- [Rule-based conjunctive queries without equality are satisfiable](satisfiability-of-rule-based-conjunctive-queries.md)
 
 ## Sources
 

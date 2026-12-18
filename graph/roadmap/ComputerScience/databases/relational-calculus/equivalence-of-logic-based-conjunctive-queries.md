@@ -6,7 +6,7 @@ Over a fixed database schema $\mathbf{R}$ with countably infinite attribute set 
 2. tableau queries without equality;
 3. conjunctive calculus queries without equality (with the empty conjunction $\top$ permitted for zero-body constant queries).
 
-In addition, every conjunctive calculus query is equivalent to a conjunctive calculus query in normal form.
+Furthermore, renaming bound variables and pulling existential quantifiers outward rewrites any conjunctive calculus formula, preserving query equivalence, into a prenex existential block over a finite conjunction of relational atoms (with the empty conjunction $\top$ when no relational atom occurs).
 
 ## Depends on
 

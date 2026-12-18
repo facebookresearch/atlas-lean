@@ -7,6 +7,8 @@ Over a fixed database schema $\mathbf{R}$ with countably infinite attribute set 
 3. the SPCU algebra;
 4. the SPJRU algebra.
 
+Without equality atoms, every nonempty union of equality-free rule-based conjunctive queries is satisfiable and therefore captures only the satisfiable queries in these languages; expressing the empty query $q_\emptyset$ in single-head normal form requires either equality atoms or allowing the empty union.
+
 ## Depends on
 
 - [Positive relational algebras: SPC, SPJR, SPCU and SPJRU](positive-relational-algebras-spc-spjr-spcu-spjru.md)
@@ -19,6 +21,7 @@ Over a fixed database schema $\mathbf{R}$ with countably infinite attribute set 
 - [Domain independence and safe-range form of positive existential calculus queries](domain-independence-of-positive-existential-formulas.md)
 - [Equivalence of SPJRU, SPCU, nonrecursive Datalog and unions of conjunctive queries](equivalence-of-spjru-spcu-and-nonrecursive-datalog.md)
 - [Equivalence of conjunctive query languages without union](equivalence-of-conjunctive-query-languages.md)
+- [Rule-based conjunctive queries without equality are satisfiable](satisfiability-of-rule-based-conjunctive-queries.md)
 
 ## Sources
 

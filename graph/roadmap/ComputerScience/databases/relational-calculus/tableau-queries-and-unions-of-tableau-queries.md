@@ -6,13 +6,13 @@ A tableau query over $\mathbf{R}$ is a pair $(T, u)$, where $T$ is a tableau ove
 
 $$(T, u)(I) = \{\nu(u) \mid \nu \text{ is an embedding of } T \text{ into } I\}.$$
 
-A tableau query with equality adjoins a finite set of equality atoms $e = e'$ ($e, e' \in \mathbf{var} \cup \mathbf{dom}$) to a tableau query $(T, u)$ (so every variable occurring in $u$ still occurs in $T$), restricting to valuations that also satisfy every equality atom, with range restriction requiring every variable in the query to be equated to a constant or to a variable occurring in $T$.
+A tableau query with equality over $\mathbf{R}$ adjoins a finite set $E$ of equality atoms $e = e'$ ($e, e' \in \mathbf{var} \cup \mathbf{dom}$) to a tableau query $(T, u)$ (retaining the summary condition that every variable occurring in $u$ occurs in $T$), subject to range restriction: every variable occurring in $T$ or $E$ is related, under the reflexive, symmetric and transitive closure of $E$, to a constant or to a variable occurring in $T$. Its answer on a finite instance $I$ over $\mathbf{R}$ is the set of tuples $\nu(u)$ over all valuations $\nu : \mathrm{var}(T) \cup \mathrm{var}(E) \to \mathbf{dom}$ (extended as the identity on $\mathbf{dom}$) such that $\nu(T) \subseteq I$ and $\nu(e) = \nu(e')$ for every $(e = e') \in E$.
 
 A union of tableau queries over $\mathbf{R}$ is a pair $(\{T_1, \dots, T_n\}, u)$ where $n \ge 1$, $u$ is a single shared summary tuple, and $(T_i, u)$ is a tableau query over $\mathbf{R}$ for every $i \in \{1, \dots, n\}$. Its answer on a finite instance $I$ over $\mathbf{R}$ is
 
 $$(\{T_1, \dots, T_n\}, u)(I) = \bigcup_{i=1}^n (T_i, u)(I).$$
 
-Equality is incorporated into a union of tableau queries by allowing each component tableau query $(T_i, u)$ to carry equality atoms.
+Equality is incorporated into a union of tableau queries by allowing each component tableau query $(T_i, u)$ to carry a finite set $E_i$ of equality atoms as above (with every variable of $u$ still occurring in every $T_i$).
 
 ## Depends on
 
