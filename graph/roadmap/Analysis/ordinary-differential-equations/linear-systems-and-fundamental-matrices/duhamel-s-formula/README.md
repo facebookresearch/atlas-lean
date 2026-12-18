@@ -1,5 +1,7 @@
 # Duhamel's formula
 
+- [Eigenbasis reduction for forced first-order systems](forced-eigenbasis/README.md)
+
 - [Forward uniqueness of the Duhamel solution](forward-duhamel-eq-on.md)
 - [Exponential inputs to planar systems](exponential-inputs-to-planar-systems/README.md)
 - [The range of the interval Laplacian with three endpoint conditions](range-of-the-overdetermined-interval-laplacian.md)
