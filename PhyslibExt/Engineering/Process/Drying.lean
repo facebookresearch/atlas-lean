@@ -84,6 +84,19 @@ for `X ≥ 0`, where `0 ≤ w < 1`. With the convention `x / 0 = 0` its value at
 noncomputable def wetOfDry (X : ℝ) : ℝ :=
   X / (1 + X)
 
+/-- The two basis maps are inverse on `w < 1`. The hypothesis excludes
+`w = 1`, where `dryOfWet 1 = 0` by the convention `x / 0 = 0` and the
+composite is `0`. -/
+lemma wetOfDry_dryOfWet {w : ℝ} (h1 : w < 1) :
+    wetOfDry (dryOfWet w) = w := by
+  have hne : (1 : ℝ) - w ≠ 0 := ne_of_gt (by linarith)
+  have h2 : (1 : ℝ) + w / (1 - w) = 1 / (1 - w) := by
+    field_simp
+    ring
+  unfold wetOfDry dryOfWet
+  rw [h2]
+  field_simp
+
 /-- The wet basis is nonnegative for `mw ≥ 0` and `ms > 0`. -/
 lemma wetBasis_nonneg {mw ms : ℝ} (hmw : 0 ≤ mw) (hms : 0 < ms) :
     0 ≤ wetBasis mw ms := by
@@ -124,27 +137,7 @@ this fails: the wet basis is `1`, while `x / 0 = 0` makes the dry basis `0`
 and `X / (1 + X) = 0`. -/
 lemma wetBasis_dryBasis_inv {mw ms : ℝ} (hms : 0 < ms) (hmw : 0 ≤ mw) :
     wetBasis mw ms = wetOfDry (dryBasis mw ms) := by
-  have hms' : ms ≠ 0 := ne_of_gt hms
-  have hsum : mw + ms ≠ 0 := ne_of_gt (by linarith)
-  have h1 : (1 : ℝ) + mw / ms = (mw + ms) / ms := by
-    field_simp
-    ring
-  unfold wetBasis wetOfDry dryBasis
-  rw [h1]
-  field_simp
-
-/-- The two basis maps are inverse on `w < 1`. The hypothesis excludes
-`w = 1`, where `dryOfWet 1 = 0` by the convention `x / 0 = 0` and the
-composite is `0`. -/
-lemma wetOfDry_dryOfWet {w : ℝ} (h1 : w < 1) :
-    wetOfDry (dryOfWet w) = w := by
-  have hne : (1 : ℝ) - w ≠ 0 := ne_of_gt (by linarith)
-  have h2 : (1 : ℝ) + w / (1 - w) = 1 / (1 - w) := by
-    field_simp
-    ring
-  unfold wetOfDry dryOfWet
-  rw [h2]
-  field_simp
+  rw [dryBasis_of_wetBasis hms hmw, wetOfDry_dryOfWet (wetBasis_lt_one hmw hms)]
 
 /-- The two basis maps are inverse on nonnegative dry basis. -/
 lemma dryOfWet_wetOfDry {X : ℝ} (hX : 0 ≤ X) :
@@ -164,20 +157,12 @@ lemma dryOfWet_unbounded (M : ℝ) :
     ∃ w : ℝ, 0 ≤ w ∧ w < 1 ∧ M < dryOfWet w := by
   set N : ℝ := |M| + 1 with hN
   have hNpos : 0 < N := by rw [hN]; positivity
-  refine ⟨N / (N + 1), ?_, ?_, ?_⟩
+  refine ⟨wetOfDry N, ?_, ?_, ?_⟩
   · exact div_nonneg (le_of_lt hNpos) (by linarith)
-  · rw [div_lt_one (by linarith : (0 : ℝ) < N + 1)]
+  · rw [wetOfDry, div_lt_one (by linarith : (0 : ℝ) < 1 + N)]
     linarith
   · have hM : M < N := lt_of_le_of_lt (le_abs_self M) (by linarith)
-    have hcomp : dryOfWet (N / (N + 1)) = N := by
-      have hne : N + 1 ≠ 0 := ne_of_gt (by linarith)
-      have h1 : (1 : ℝ) - N / (N + 1) = 1 / (N + 1) := by
-        field_simp
-        ring
-      unfold dryOfWet
-      rw [h1]
-      field_simp
-    rw [hcomp]
+    rw [dryOfWet_wetOfDry (le_of_lt hNpos)]
     exact hM
 
 /-- **Endpoint divergence.** The dry basis tends to infinity as the wet

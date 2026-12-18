@@ -363,7 +363,7 @@ theorem pullCount_klRun_le [NeZero k] (x : ℕ → Fin k → ℝ) (a i : Fin k) 
       ∑ s ∈ Ico 1 n, if stackRate a s x < θ then
         Real.exp (s * (binaryRelativeEntropy (stackRate a s x) θ).toReal) else 0 :=
   pullCount_detRun_le_of_index (fun _ h ↦ klArm h) x a i hηθ hθ1 klIndex
-    (fun _ _ _ _ h ↦ le_klIndex_of h)
+    (fun _ _ _ _ h ↦ le_sSup h)
     (fun _ _ s b hrq h ↦
       (le_sSup_mul_binaryRelativeEntropy_le_iff (ENNReal.natCast_ne_top s) hrq).1 h)
     (fun r hr ↦ binaryRelativeEntropy_antitoneOn_left θ (Set.mem_Iic.2 (hr.trans hηθ.le))

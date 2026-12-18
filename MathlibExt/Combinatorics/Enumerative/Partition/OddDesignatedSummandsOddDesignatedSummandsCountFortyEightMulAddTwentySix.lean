@@ -65,27 +65,25 @@ private theorem odd_series_mod_four :
   apply hu.mul_left_cancel
   linear_combination hg
 
+private theorem coeff_even_split (U V : S₄) (n : ℕ) :
+    coeff (2 * n) (σ U + X * σ V) = coeff n U := by
+  rw [map_add, coeff_expand_mul, ← pow_one (X : S₄), coeff_X_pow_mul']
+  split_ifs with hn
+  · rw [coeff_expand_of_not_dvd _ _ _ (by omega), add_zero]
+  · exact add_zero _
+
+private theorem coeff_odd_split (U V : S₄) (n : ℕ) :
+    coeff (2 * n + 1) (σ U + X * σ V) = coeff n V := by
+  rw [map_add, coeff_expand_of_not_dvd _ _ _ (by omega), coeff_succ_X_mul,
+    coeff_expand_mul, zero_add]
+
 private theorem counting_series_split : G = σ (G ^ 2) + X * σ (𝔉 6 ^ 2) := by
-  have hSplit : PowerSeries.mk oddDesignatedSummandsCount =
-      expand 2 two_ne_zero (PowerSeries.mk (fun n => oddDesignatedSummandsCount (2 * n))) +
-        X * expand 2 two_ne_zero
-          (PowerSeries.mk (fun n => oddDesignatedSummandsCount (2 * n + 1))) := by
-    ext n
-    simp only [map_add]
-    by_cases hn : 2 ∣ n
-    · obtain ⟨j, rfl⟩ := hn
-      rw [coeff_expand_mul, ← pow_one (X : ℤ⟦X⟧), coeff_X_pow_mul']
-      split_ifs with hj
-      · rw [coeff_expand_of_not_dvd _ _ _ (by omega)]
-        simp
-      · simp
-    · obtain ⟨j, rfl⟩ : ∃ j, n = 2 * j + 1 := ⟨n / 2, by omega⟩
-      rw [coeff_expand_of_not_dvd _ _ _ (by omega), coeff_succ_X_mul,
-        coeff_expand_mul]
-      simp
-  have h := congrArg red hSplit
-  simpa only [map_add, map_mul, map_X, map_expand, even_series_eq_square, map_pow,
-    odd_series_mod_four] using h
+  ext n
+  obtain ⟨j, rfl | rfl⟩ := Nat.even_or_odd' n
+  · rw [coeff_even_split, ← map_pow, ← even_series_eq_square]
+    simp [coeff_map]
+  · rw [coeff_odd_split, ← odd_series_mod_four]
+    simp [coeff_map]
 
 private theorem twice_square (U : S₄) : 2 * U ^ 2 = σ (2 * U) := by
   let r : ZMod 4 →+* ZMod 2 := ZMod.castHom (by decide) (ZMod 2)
@@ -98,18 +96,6 @@ private theorem twice_square (U : S₄) : 2 * U ^ 2 = σ (2 * U) := by
   ext n
   simp only [coeff_ofNat_mul]
   exact hs _ _ (by simpa only [coeff_map] using congrArg (coeff n) h)
-
-private theorem coeff_even_split (U V : S₄) (n : ℕ) :
-    coeff (2 * n) (σ U + X * σ V) = coeff n U := by
-  rw [map_add, coeff_expand_mul, ← pow_one (X : S₄), coeff_X_pow_mul']
-  split_ifs with hn
-  · rw [coeff_expand_of_not_dvd _ _ _ (by omega), add_zero]
-  · exact add_zero _
-
-private theorem coeff_odd_split (U V : S₄) (n : ℕ) :
-    coeff (2 * n + 1) (σ U + X * σ V) = coeff n V := by
-  rw [map_add, coeff_expand_of_not_dvd _ _ _ (by omega), coeff_succ_X_mul,
-    coeff_expand_mul, zero_add]
 
 private theorem coeff_six_mul_add_three (n : ℕ) : coeff (6 * n + 3) (G * 𝔉 6) = 0 := by
   rw [coeff_mul]

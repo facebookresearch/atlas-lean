@@ -1,20 +1,19 @@
 # Limit-preserving categories fibered in groupoids
 
-Let $S$ be a scheme and let $\mathcal{X}$ be a category fibered in groupoids over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$. For an $S$-scheme $V$, write $\mathcal{X}_V$ for the fiber category over $V$.
+Fix a base scheme $S$ and a category fibered in groupoids $\mathcal{X}$ over $(\mathrm{Sch}/S)_{\mathrm{fppf}}$, writing $\mathcal{X}_V$ for its fiber category over an $S$-scheme $V$.
 
-The category $\mathcal{X}$ is *limit preserving* if, for every directed inverse system $(T_i)$ of affine schemes over $S$ with affine limit $T=\varprojlim_i T_i$, the canonical functor
+We call $\mathcal{X}$ *limit preserving* when, whenever an affine $S$-scheme $T = \varprojlim_i T_i$ is presented as the limit of a directed inverse system $(T_i)$ of affine $S$-schemes, the induced functor from the filtered colimit of fiber categories
 
 $$
-\varinjlim_i \mathcal{X}_{T_i}
-\longrightarrow
-\mathcal{X}_T
+\varinjlim_i \mathcal{X}_{T_i} \longrightarrow \mathcal{X}_T
 $$
 
-is an equivalence of categories.
+is an [equivalence of categories](../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md).
 
 ## Depends on
 
 - [Characterization of categories fibered in groupoids](../fibered-categories-and-stacks/category-fibered-in-groupoids-characterization.md)
+- [Equivalence of categories](../../../CategoryTheory/categories-and-functors/equivalence-of-categories.md)
 
 ## Proof depends on
 

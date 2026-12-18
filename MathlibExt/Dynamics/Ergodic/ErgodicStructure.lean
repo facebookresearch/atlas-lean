@@ -122,7 +122,7 @@ theorem ergodic_iff_invariantsTrivial [IsProbabilityMeasure μ] :
     exact Ergodic.of_preimage_eq hmp (invariantsTrivial_iff_preErgodic.mp htriv)
 
 /-- Classical pre-ergodicity holds iff every invariant-measurable real function is a.e. constant. -/
-theorem preErgodic_iff_forall_invariant_ae_const [IsProbabilityMeasure μ] :
+theorem preErgodic_iff_forall_invariant_ae_const :
     (∀ ⦃s : Set α⦄, MeasurableSet s → T ⁻¹' s = s → EventuallyEmptyOrUniv s (ae μ)) ↔
       ∀ g : α → ℝ, Measurable[MeasurableSpace.invariants T] g → ∃ c, g =ᵐ[μ] fun _ => c := by
   constructor

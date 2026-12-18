@@ -576,7 +576,7 @@ theorem measure_epochEnd_three_lt_pos (K : KingmanTimes μ n) {a c : ℝ} (ha : 
 /-- **A genuine bottleneck strictly shortens the oldest epoch on average**: for `a ≥ 0`,
 `d > 0` and `0 < f < 1`, with `μ` a probability measure, every `K.T k` measurable and `n ≥ 2`,
 `E T^b_2 < 1 = 1 / C(2,2)`. -/
-theorem integral_bottleneckTimes_two_lt [IsProbabilityMeasure μ] (ha : 0 ≤ a) (hd : 0 < d)
+theorem integral_bottleneckTimes_two_lt (ha : 0 ≤ a) (hd : 0 < d)
     (hf : 0 < f) (hf1 : f < 1) (hT : ∀ k, Measurable (K.T k)) (hn : 2 ≤ n) :
     μ[bottleneckTimes K a d f 2] < (((2 : ℕ).choose 2 : ℕ) : ℝ)⁻¹ := by
   have hk : 2 ∈ Icc 2 n := mem_Icc.2 ⟨le_rfl, hn⟩

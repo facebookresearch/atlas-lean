@@ -51,39 +51,31 @@ namespace HopfComulAntipodeAux
 
 variable {R : Type u} [CommSemiring R] {A : Type v} [Semiring A] [HopfAlgebra R A]
 
+/-- Let `R` be a commutative semiring, `A` a semiring with a Hopf algebra structure over `R`
+and antipode `S`, and `B` a semiring with an `R`-algebra structure. For any `R`-algebra
+homomorphism `f : A →ₐ[R] B`, the convolution product of `f ∘ S` and `f` is `1`. -/
+private theorem toConv_algHom_comp_antipode_mul_toConv_algHom {B : Type*} [Semiring B]
+    [Algebra R B] (f : A →ₐ[R] B) :
+    WithConv.toConv (f.toLinearMap ∘ₗ HopfAlgebra.antipode R) * WithConv.toConv f.toLinearMap
+      = (1 : WithConv (A →ₗ[R] B)) := by
+  rw [← map_one (f.convPostcomp (C := A)), ← LinearMap.antipode_mul_id, map_mul]
+  rfl
+
 private theorem toConv_includeLeft_comp_antipode_mul_toConv_includeLeft :
     WithConv.toConv ((Algebra.TensorProduct.includeLeft : A →ₐ[R] A ⊗[R] A).toLinearMap ∘ₗ
           HopfAlgebra.antipode R)
         * WithConv.toConv
           (Algebra.TensorProduct.includeLeft : A →ₐ[R] A ⊗[R] A).toLinearMap
-      = (1 : WithConv (A →ₗ[R] A ⊗[R] A)) := by
-  refine WithConv.ext (LinearMap.ext fun a => ?_)
-  simp only [LinearMap.convMul_def, LinearMap.convOne_def, WithConv.ofConv_toConv,
-    LinearMap.comp_apply, Algebra.linearMap_apply]
-  rw [← (Coalgebra.Repr.arbitrary R a).eq]
-  simp only [map_sum, TensorProduct.map_tmul, LinearMap.mul'_apply, LinearMap.comp_apply,
-    AlgHom.toLinearMap_apply, Algebra.TensorProduct.includeLeft_apply,
-    Algebra.TensorProduct.tmul_mul_tmul, mul_one]
-  rw [Algebra.TensorProduct.algebraMap_apply,
-    ← HopfAlgebra.sum_antipode_mul_eq_algebraMap_counit (Coalgebra.Repr.arbitrary R a)]
-  exact (TensorProduct.sum_tmul _ _ _).symm
+      = (1 : WithConv (A →ₗ[R] A ⊗[R] A)) :=
+  toConv_algHom_comp_antipode_mul_toConv_algHom Algebra.TensorProduct.includeLeft
 
 private theorem toConv_includeRight_comp_antipode_mul_toConv_includeRight :
     WithConv.toConv ((Algebra.TensorProduct.includeRight : A →ₐ[R] A ⊗[R] A).toLinearMap ∘ₗ
           HopfAlgebra.antipode R)
         * WithConv.toConv
           (Algebra.TensorProduct.includeRight : A →ₐ[R] A ⊗[R] A).toLinearMap
-      = (1 : WithConv (A →ₗ[R] A ⊗[R] A)) := by
-  refine WithConv.ext (LinearMap.ext fun a => ?_)
-  simp only [LinearMap.convMul_def, LinearMap.convOne_def, WithConv.ofConv_toConv,
-    LinearMap.comp_apply, Algebra.linearMap_apply]
-  rw [← (Coalgebra.Repr.arbitrary R a).eq]
-  simp only [map_sum, TensorProduct.map_tmul, LinearMap.mul'_apply, LinearMap.comp_apply,
-    AlgHom.toLinearMap_apply, Algebra.TensorProduct.includeRight_apply,
-    Algebra.TensorProduct.tmul_mul_tmul, one_mul]
-  rw [Algebra.TensorProduct.algebraMap_apply',
-    ← HopfAlgebra.sum_antipode_mul_eq_algebraMap_counit (Coalgebra.Repr.arbitrary R a)]
-  exact (TensorProduct.tmul_sum _ _ _).symm
+      = (1 : WithConv (A →ₗ[R] A ⊗[R] A)) :=
+  toConv_algHom_comp_antipode_mul_toConv_algHom Algebra.TensorProduct.includeRight
 
 private theorem toConv_includeLeft_mul_toConv_includeRight :
     WithConv.toConv (Algebra.TensorProduct.includeLeft : A →ₐ[R] A ⊗[R] A).toLinearMap

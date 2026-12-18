@@ -143,6 +143,13 @@ private lemma exists_perm_comp_castLE {m : ℕ} (e : Fin m ↪ Fin N) (h : m ≤
   rw [this, hF]
   simp
 
+/-- Reindexing the parent maps by a bijection `e` that preserves the law does not change a
+sum weighted by the masses `(law f).toReal`. -/
+private lemma sum_law_equiv (e : (Fin N → Fin N) ≃ (Fin N → Fin N))
+    (h : ∀ f, M.law (e f) = M.law f) (F : (Fin N → Fin N) → ℝ) :
+    ∑ f, (M.law f).toReal * F (e f) = ∑ f, (M.law f).toReal * F f :=
+  Fintype.sum_equiv e _ _ fun f => by rw [h]
+
 /-- **Exchangeability of samples.** The event `E` for the parents of the children
 `e 0, …, e (m - 1)` (any `m` distinct children) has probability `sampleProb E`. -/
 theorem sum_law_comp_emb {m : ℕ} (e : Fin m ↪ Fin N) (E : (Fin m → Fin N) → Prop)
@@ -154,10 +161,8 @@ theorem sum_law_comp_emb {m : ℕ} (e : Fin m ↪ Fin N) (E : (Fin m → Fin N) 
   have he : ∀ f : Fin N → Fin N, f ∘ e = (f ∘ τ) ∘ Fin.castLE hmN := fun f => by
     funext i; simp [hτ]
   simp_rw [he]
-  refine Fintype.sum_equiv (Equiv.arrowCongr τ.symm (Equiv.refl _)) _ _ fun f => ?_
-  change _ = (M.law (f ∘ τ)).toReal * _
-  rw [M.law_comp_perm τ f]
-  rfl
+  exact M.sum_law_equiv (Equiv.arrowCongr τ.symm (Equiv.refl _)) (M.law_comp_perm τ)
+    fun f => if E (f ∘ Fin.castLE hmN) then 1 else 0
 
 /-- Events for a subsample: for `b ≤ N`, the event `E` for the parents of the lineages
 `u 0, …, u (m - 1)` of a sample of `b` has probability `sampleProb E`. -/
@@ -229,23 +234,13 @@ theorem expect_nonneg {F : (Fin N → Fin N) → ℝ} (h : ∀ f, 0 ≤ F f) : 0
 
 /-- Relabeling the children does not change expectations. -/
 theorem expect_comp_perm (σ : Equiv.Perm (Fin N)) (F : (Fin N → Fin N) → ℝ) :
-    M.expect (fun f => F (f ∘ σ)) = M.expect F := by
-  let e : (Fin N → Fin N) ≃ (Fin N → Fin N) :=
-    { toFun := fun f => f ∘ σ
-      invFun := fun f => f ∘ σ.symm
-      left_inv := fun f => by funext; simp
-      right_inv := fun f => by funext; simp }
-  exact Fintype.sum_equiv e _ _ fun f => by simp [e, M.law_comp_perm]
+    M.expect (fun f => F (f ∘ σ)) = M.expect F :=
+  M.sum_law_equiv (Equiv.arrowCongr σ.symm (Equiv.refl _)) (M.law_comp_perm σ) F
 
 /-- Relabeling the parents does not change expectations. -/
 theorem expect_perm_comp (σ : Equiv.Perm (Fin N)) (F : (Fin N → Fin N) → ℝ) :
-    M.expect (fun f => F (σ ∘ f)) = M.expect F := by
-  let e : (Fin N → Fin N) ≃ (Fin N → Fin N) :=
-    { toFun := fun f => σ ∘ f
-      invFun := fun f => σ.symm ∘ f
-      left_inv := fun f => by funext; simp
-      right_inv := fun f => by funext; simp }
-  exact Fintype.sum_equiv e _ _ fun f => by simp [e, M.law_perm_comp]
+    M.expect (fun f => F (σ ∘ f)) = M.expect F :=
+  M.sum_law_equiv (Equiv.arrowCongr (Equiv.refl _) σ) (M.law_perm_comp σ) F
 
 /-- **Exchangeable offspring numbers**: the offspring vector `(ν_1, …, ν_N)` has the same law
 as `(ν_{σ 1}, …, ν_{σ N})` for every permutation `σ`. -/

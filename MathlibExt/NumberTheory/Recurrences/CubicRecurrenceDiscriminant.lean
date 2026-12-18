@@ -109,33 +109,11 @@ private theorem newtonP_eq_sum (S : Type*) [CommRing S] (z₁ z₂ z₃ a b c : 
       rw [h1, h2] at hsq
       linear_combination hsq
     | (j + 3) =>
-      have key1 : z₁ ^ 3 - (z₁ + z₂ + z₃) * z₁ ^ 2
-          + (z₁ * z₂ + z₂ * z₃ + z₃ * z₁) * z₁ - z₁ * z₂ * z₃ = 0 := by ring
-      rw [h1, h2, h3] at key1
-      have hz1 : z₁ ^ 3 = a * z₁ ^ 2 - b * z₁ + c := by linear_combination key1
-      have key2 : z₂ ^ 3 - (z₁ + z₂ + z₃) * z₂ ^ 2
-          + (z₁ * z₂ + z₂ * z₃ + z₃ * z₁) * z₂ - z₁ * z₂ * z₃ = 0 := by ring
-      rw [h1, h2, h3] at key2
-      have hz2 : z₂ ^ 3 = a * z₂ ^ 2 - b * z₂ + c := by linear_combination key2
-      have key3 : z₃ ^ 3 - (z₁ + z₂ + z₃) * z₃ ^ 2
-          + (z₁ * z₂ + z₂ * z₃ + z₃ * z₁) * z₃ - z₁ * z₂ * z₃ = 0 := by ring
-      rw [h1, h2, h3] at key3
-      have hz3 : z₃ ^ 3 = a * z₃ ^ 2 - b * z₃ + c := by linear_combination key3
-      have e1 : z₁ ^ (j + 3) = a * z₁ ^ (j + 2) - b * z₁ ^ (j + 1) + c * z₁ ^ j := by
-        calc z₁ ^ (j + 3) = z₁ ^ j * z₁ ^ 3 := by ring
-          _ = z₁ ^ j * (a * z₁ ^ 2 - b * z₁ + c) := by rw [hz1]
-          _ = a * z₁ ^ (j + 2) - b * z₁ ^ (j + 1) + c * z₁ ^ j := by ring
-      have e2 : z₂ ^ (j + 3) = a * z₂ ^ (j + 2) - b * z₂ ^ (j + 1) + c * z₂ ^ j := by
-        calc z₂ ^ (j + 3) = z₂ ^ j * z₂ ^ 3 := by ring
-          _ = z₂ ^ j * (a * z₂ ^ 2 - b * z₂ + c) := by rw [hz2]
-          _ = a * z₂ ^ (j + 2) - b * z₂ ^ (j + 1) + c * z₂ ^ j := by ring
-      have e3 : z₃ ^ (j + 3) = a * z₃ ^ (j + 2) - b * z₃ ^ (j + 1) + c * z₃ ^ j := by
-        calc z₃ ^ (j + 3) = z₃ ^ j * z₃ ^ 3 := by ring
-          _ = z₃ ^ j * (a * z₃ ^ 2 - b * z₃ + c) := by rw [hz3]
-          _ = a * z₃ ^ (j + 2) - b * z₃ ^ (j + 1) + c * z₃ ^ j := by ring
       simp only [newtonP]
       rw [ih (j+2) (by omega), ih (j+1) (by omega), ih j (by omega)]
-      linear_combination -e1 - e2 - e3
+      -- each `zᵢ ^ (j + 3) - a zᵢ ^ (j + 2) + b zᵢ ^ (j + 1) - c zᵢ ^ j` vanishes by Vieta
+      linear_combination -(z₁ ^ (j + 2) + z₂ ^ (j + 2) + z₃ ^ (j + 2)) * h1
+        + (z₁ ^ (j + 1) + z₂ ^ (j + 1) + z₃ ^ (j + 1)) * h2 - (z₁ ^ j + z₂ ^ j + z₃ ^ j) * h3
 
 private noncomputable def newtonQ (S : Type*) [CommRing S] (x y r : S) : ℕ → S
   | 0 => 0
@@ -337,144 +315,6 @@ private theorem beta_integral (R : ℤ) (γ : ℂ) (hγ : γ ≠ 0)
     linear_combination -((R : ℂ) ^ 2 * hγinv)
   exact quad_integral _ _ _ hρ ((isIntegral_intCast R).pow 2) heval
 
-private theorem diff_identity (g₁ g₂ g₃ R : ℂ) (k : ℕ)
-    (hprod : g₁ * g₂ * g₃ = 1) :
-    (R * g₁⁻¹) ^ k + (R * g₂⁻¹) ^ k + (R * g₃⁻¹) ^ k
-      - ((R * g₁) ^ k + (R * g₂) ^ k + (R * g₃) ^ k)
-      = R ^ k * ((1 - g₁ ^ k) * (1 - g₂ ^ k) * (1 - g₃ ^ k)) := by
-  have hpk : g₁ ^ k * g₂ ^ k * g₃ ^ k = 1 := by
-    rw [← mul_pow, ← mul_pow, hprod, one_pow]
-  have e1 : (g₁ ^ k)⁻¹ = g₂ ^ k * g₃ ^ k := by
-    apply inv_eq_of_mul_eq_one_right
-    calc g₁ ^ k * (g₂ ^ k * g₃ ^ k) = g₁ ^ k * g₂ ^ k * g₃ ^ k := by ring
-      _ = 1 := hpk
-  have e2 : (g₂ ^ k)⁻¹ = g₃ ^ k * g₁ ^ k := by
-    apply inv_eq_of_mul_eq_one_right
-    calc g₂ ^ k * (g₃ ^ k * g₁ ^ k) = g₁ ^ k * g₂ ^ k * g₃ ^ k := by ring
-      _ = 1 := hpk
-  have e3 : (g₃ ^ k)⁻¹ = g₁ ^ k * g₂ ^ k := by
-    apply inv_eq_of_mul_eq_one_right
-    calc g₃ ^ k * (g₁ ^ k * g₂ ^ k) = g₁ ^ k * g₂ ^ k * g₃ ^ k := by ring
-      _ = 1 := hpk
-  have r1 : (R * g₁⁻¹) ^ k = R ^ k * (g₁ ^ k)⁻¹ := by rw [mul_pow, inv_pow]
-  have r2 : (R * g₂⁻¹) ^ k = R ^ k * (g₂ ^ k)⁻¹ := by rw [mul_pow, inv_pow]
-  have r3 : (R * g₃⁻¹) ^ k = R ^ k * (g₃ ^ k)⁻¹ := by rw [mul_pow, inv_pow]
-  have s1 : (R * g₁) ^ k = R ^ k * g₁ ^ k := by rw [mul_pow]
-  have s2 : (R * g₂) ^ k = R ^ k * g₂ ^ k := by rw [mul_pow]
-  have s3 : (R * g₃) ^ k = R ^ k * g₃ ^ k := by rw [mul_pow]
-  rw [r1, r2, r3, s1, s2, s3, e1, e2, e3]
-  have hexpand : (1 - g₁ ^ k) * (1 - g₂ ^ k) * (1 - g₃ ^ k)
-      = 1 - (g₁ ^ k + g₂ ^ k + g₃ ^ k)
-        + (g₁ ^ k * g₂ ^ k + g₂ ^ k * g₃ ^ k + g₃ ^ k * g₁ ^ k)
-        - g₁ ^ k * g₂ ^ k * g₃ ^ k := by ring
-  rw [hexpand, hpk]
-  ring
-
-private theorem sum_identity (g₁ g₂ g₃ R : ℂ) (k : ℕ)
-    (hprod : g₁ * g₂ * g₃ = 1) (Wk : ℤ)
-    (hW : ((Wk : ℤ) : ℂ) = R ^ k * ((1 + g₁ ^ k) * (1 + g₂ ^ k) * (1 + g₃ ^ k) - 2)) :
-    (R * g₁) ^ k + (R * g₂) ^ k + (R * g₃) ^ k
-      + ((R * g₁⁻¹) ^ k + (R * g₂⁻¹) ^ k + (R * g₃⁻¹) ^ k)
-      = ((Wk : ℤ) : ℂ) := by
-  have hpk : g₁ ^ k * g₂ ^ k * g₃ ^ k = 1 := by
-    rw [← mul_pow, ← mul_pow, hprod, one_pow]
-  have e1 : (g₁ ^ k)⁻¹ = g₂ ^ k * g₃ ^ k := by
-    apply inv_eq_of_mul_eq_one_right
-    calc g₁ ^ k * (g₂ ^ k * g₃ ^ k) = g₁ ^ k * g₂ ^ k * g₃ ^ k := by ring
-      _ = 1 := hpk
-  have e2 : (g₂ ^ k)⁻¹ = g₃ ^ k * g₁ ^ k := by
-    apply inv_eq_of_mul_eq_one_right
-    calc g₂ ^ k * (g₃ ^ k * g₁ ^ k) = g₁ ^ k * g₂ ^ k * g₃ ^ k := by ring
-      _ = 1 := hpk
-  have e3 : (g₃ ^ k)⁻¹ = g₁ ^ k * g₂ ^ k := by
-    apply inv_eq_of_mul_eq_one_right
-    calc g₃ ^ k * (g₁ ^ k * g₂ ^ k) = g₁ ^ k * g₂ ^ k * g₃ ^ k := by ring
-      _ = 1 := hpk
-  have r1 : (R * g₁⁻¹) ^ k = R ^ k * (g₁ ^ k)⁻¹ := by rw [mul_pow, inv_pow]
-  have r2 : (R * g₂⁻¹) ^ k = R ^ k * (g₂ ^ k)⁻¹ := by rw [mul_pow, inv_pow]
-  have r3 : (R * g₃⁻¹) ^ k = R ^ k * (g₃ ^ k)⁻¹ := by rw [mul_pow, inv_pow]
-  have s1 : (R * g₁) ^ k = R ^ k * g₁ ^ k := by rw [mul_pow]
-  have s2 : (R * g₂) ^ k = R ^ k * g₂ ^ k := by rw [mul_pow]
-  have s3 : (R * g₃) ^ k = R ^ k * g₃ ^ k := by rw [mul_pow]
-  rw [r1, r2, r3, s1, s2, s3, e1, e2, e3, hW]
-  have hexpand : (1 + g₁ ^ k) * (1 + g₂ ^ k) * (1 + g₃ ^ k)
-      = 1 + (g₁ ^ k + g₂ ^ k + g₃ ^ k)
-        + (g₁ ^ k * g₂ ^ k + g₂ ^ k * g₃ ^ k + g₃ ^ k * g₁ ^ k)
-        + g₁ ^ k * g₂ ^ k * g₃ ^ k := by ring
-  rw [hexpand, hpk]
-  ring
-
-private theorem pairs_identity (g₁ g₂ g₃ R : ℂ) (n : ℕ)
-    (hprod : g₁ * g₂ * g₃ = 1) :
-    (R * g₁) ^ n * (R * g₂) ^ n + (R * g₂) ^ n * (R * g₃) ^ n + (R * g₃) ^ n * (R * g₁) ^ n
-      = R ^ n * ((R * g₁⁻¹) ^ n + (R * g₂⁻¹) ^ n + (R * g₃⁻¹) ^ n) := by
-  have hpk : g₁ ^ n * g₂ ^ n * g₃ ^ n = 1 := by
-    rw [← mul_pow, ← mul_pow, hprod, one_pow]
-  have e12 : g₁ ^ n * g₂ ^ n = (g₃ ^ n)⁻¹ := by
-    apply eq_inv_of_mul_eq_one_left
-    calc g₁ ^ n * g₂ ^ n * g₃ ^ n = g₁ ^ n * g₂ ^ n * g₃ ^ n := by ring
-      _ = 1 := hpk
-  have e23 : g₂ ^ n * g₃ ^ n = (g₁ ^ n)⁻¹ := by
-    apply eq_inv_of_mul_eq_one_left
-    calc g₂ ^ n * g₃ ^ n * g₁ ^ n = g₁ ^ n * g₂ ^ n * g₃ ^ n := by ring
-      _ = 1 := hpk
-  have e31 : g₃ ^ n * g₁ ^ n = (g₂ ^ n)⁻¹ := by
-    apply eq_inv_of_mul_eq_one_left
-    calc g₃ ^ n * g₁ ^ n * g₂ ^ n = g₁ ^ n * g₂ ^ n * g₃ ^ n := by ring
-      _ = 1 := hpk
-  have s12 : (R * g₁) ^ n * (R * g₂) ^ n = R ^ n * R ^ n * (g₁ ^ n * g₂ ^ n) := by
-    rw [mul_pow, mul_pow]; ring
-  have s23 : (R * g₂) ^ n * (R * g₃) ^ n = R ^ n * R ^ n * (g₂ ^ n * g₃ ^ n) := by
-    rw [mul_pow, mul_pow]; ring
-  have s31 : (R * g₃) ^ n * (R * g₁) ^ n = R ^ n * R ^ n * (g₃ ^ n * g₁ ^ n) := by
-    rw [mul_pow, mul_pow]; ring
-  have t1 : (R * g₁⁻¹) ^ n = R ^ n * (g₁ ^ n)⁻¹ := by rw [mul_pow, inv_pow]
-  have t2 : (R * g₂⁻¹) ^ n = R ^ n * (g₂ ^ n)⁻¹ := by rw [mul_pow, inv_pow]
-  have t3 : (R * g₃⁻¹) ^ n = R ^ n * (g₃ ^ n)⁻¹ := by rw [mul_pow, inv_pow]
-  rw [s12, s23, s31, t1, t2, t3, e12, e23, e31]
-  ring
-
-private theorem triple_identity (g₁ g₂ g₃ R : ℂ) (n : ℕ)
-    (hprod : g₁ * g₂ * g₃ = 1) :
-    (R * g₁) ^ n * ((R * g₂) ^ n * (R * g₃) ^ n) = ((R ^ n) ^ 3) := by
-  have hpk : g₁ ^ n * g₂ ^ n * g₃ ^ n = 1 := by
-    rw [← mul_pow, ← mul_pow, hprod, one_pow]
-  have s1 : (R * g₁) ^ n = R ^ n * g₁ ^ n := by rw [mul_pow]
-  have s2 : (R * g₂) ^ n = R ^ n * g₂ ^ n := by rw [mul_pow]
-  have s3 : (R * g₃) ^ n = R ^ n * g₃ ^ n := by rw [mul_pow]
-  rw [s1, s2, s3]
-  linear_combination (R ^ n) ^ 3 * hpk
-
-private theorem int_dvd_of_complex (d : ℕ) (z : ℤ) (q : ℂ)
-    (hqInt : IsIntegral ℤ q) (hdiv : ((z : ℤ) : ℂ) = ((d : ℕ) : ℂ) * q) :
-    (d : ℤ) ∣ z := by
-  by_cases hd : d = 0
-  · subst hd
-    simp only [Nat.cast_zero, zero_mul] at hdiv
-    have hzz : ((z : ℤ) : ℂ) = ((0 : ℤ) : ℂ) := by simpa using hdiv
-    have hz : z = 0 := Int.cast_injective hzz
-    subst hz
-    exact dvd_refl 0
-  · have hdC : ((d : ℕ) : ℂ) ≠ 0 := by
-      rw [Nat.cast_ne_zero]
-      exact hd
-    have hqeq : q = ((z : ℤ) : ℂ) / ((d : ℕ) : ℂ) := by
-      rw [hdiv]
-      field_simp
-    have hcast : ((((z : ℚ) / (d : ℚ)) : ℚ) : ℂ) = ((z : ℤ) : ℂ) / ((d : ℕ) : ℂ) := by
-      push_cast
-      ring
-    have hqrat : q ∈ Set.range (Rat.cast : ℚ → ℂ) := by
-      refine ⟨(z : ℚ) / (d : ℚ), ?_⟩
-      rw [hqeq, hcast]
-    obtain ⟨k, hk⟩ := hqInt.mem_range_ratCast_iff.mp hqrat
-    have hzk : ((z : ℤ) : ℂ) = ((((d : ℤ) * k : ℤ)) : ℂ) := by
-      rw [hdiv, ← hk]
-      push_cast
-      ring
-    have hzz : z = (d : ℤ) * k := Int.cast_injective hzk
-    exact ⟨k, hzz⟩
-
 private theorem int_dvd_of_complex_int (d z : ℤ) (q : ℂ)
     (hqInt : IsIntegral ℤ q) (hdiv : ((z : ℤ) : ℂ) = ((d : ℤ) : ℂ) * q) :
     d ∣ z := by
@@ -503,6 +343,60 @@ private theorem int_dvd_of_complex_int (d z : ℤ) (q : ℂ)
       ring
     have hzz : z = d * k := Int.cast_injective hzk
     exact ⟨k, hzz⟩
+
+/-- If $g_1g_2g_3 = 1$, then $g_1^kg_2^kg_3^k = 1$, and for each $i$ the power $(Rg_i^{-1})^k$
+equals $R^k$ times the product of the $k$-th powers of the other two $g_j$. -/
+private theorem mul_inv_pow_of_prod_eq_one (g₁ g₂ g₃ R : ℂ) (k : ℕ)
+    (hprod : g₁ * g₂ * g₃ = 1) :
+    g₁ ^ k * g₂ ^ k * g₃ ^ k = 1 ∧
+      (R * g₁⁻¹) ^ k = R ^ k * (g₂ ^ k * g₃ ^ k) ∧
+      (R * g₂⁻¹) ^ k = R ^ k * (g₃ ^ k * g₁ ^ k) ∧
+      (R * g₃⁻¹) ^ k = R ^ k * (g₁ ^ k * g₂ ^ k) := by
+  have e1 : g₁⁻¹ = g₂ * g₃ := inv_eq_of_mul_eq_one_right (by rw [← mul_assoc, hprod])
+  have e2 : g₂⁻¹ = g₃ * g₁ := inv_eq_of_mul_eq_one_right (by rw [← hprod]; ring)
+  have e3 : g₃⁻¹ = g₁ * g₂ := inv_eq_of_mul_eq_one_right (by rw [← hprod]; ring)
+  refine ⟨by rw [← mul_pow, ← mul_pow, hprod, one_pow], ?_, ?_, ?_⟩
+  · rw [e1, mul_pow, mul_pow]
+  · rw [e2, mul_pow, mul_pow]
+  · rw [e3, mul_pow, mul_pow]
+
+private theorem diff_identity (g₁ g₂ g₃ R : ℂ) (k : ℕ)
+    (hprod : g₁ * g₂ * g₃ = 1) :
+    (R * g₁⁻¹) ^ k + (R * g₂⁻¹) ^ k + (R * g₃⁻¹) ^ k
+      - ((R * g₁) ^ k + (R * g₂) ^ k + (R * g₃) ^ k)
+      = R ^ k * ((1 - g₁ ^ k) * (1 - g₂ ^ k) * (1 - g₃ ^ k)) := by
+  obtain ⟨hpk, r1, r2, r3⟩ := mul_inv_pow_of_prod_eq_one g₁ g₂ g₃ R k hprod
+  rw [r1, r2, r3]
+  linear_combination R ^ k * hpk
+
+private theorem sum_identity (g₁ g₂ g₃ R : ℂ) (k : ℕ)
+    (hprod : g₁ * g₂ * g₃ = 1) (Wk : ℤ)
+    (hW : ((Wk : ℤ) : ℂ) = R ^ k * ((1 + g₁ ^ k) * (1 + g₂ ^ k) * (1 + g₃ ^ k) - 2)) :
+    (R * g₁) ^ k + (R * g₂) ^ k + (R * g₃) ^ k
+      + ((R * g₁⁻¹) ^ k + (R * g₂⁻¹) ^ k + (R * g₃⁻¹) ^ k)
+      = ((Wk : ℤ) : ℂ) := by
+  obtain ⟨hpk, r1, r2, r3⟩ := mul_inv_pow_of_prod_eq_one g₁ g₂ g₃ R k hprod
+  rw [r1, r2, r3, hW]
+  linear_combination -R ^ k * hpk
+
+private theorem pairs_identity (g₁ g₂ g₃ R : ℂ) (n : ℕ)
+    (hprod : g₁ * g₂ * g₃ = 1) :
+    (R * g₁) ^ n * (R * g₂) ^ n + (R * g₂) ^ n * (R * g₃) ^ n + (R * g₃) ^ n * (R * g₁) ^ n
+      = R ^ n * ((R * g₁⁻¹) ^ n + (R * g₂⁻¹) ^ n + (R * g₃⁻¹) ^ n) := by
+  obtain ⟨-, r1, r2, r3⟩ := mul_inv_pow_of_prod_eq_one g₁ g₂ g₃ R n hprod
+  rw [r1, r2, r3]
+  ring
+
+private theorem triple_identity (g₁ g₂ g₃ R : ℂ) (n : ℕ)
+    (hprod : g₁ * g₂ * g₃ = 1) :
+    (R * g₁) ^ n * ((R * g₂) ^ n * (R * g₃) ^ n) = ((R ^ n) ^ 3) := by
+  obtain ⟨hpk, -⟩ := mul_inv_pow_of_prod_eq_one g₁ g₂ g₃ R n hprod
+  linear_combination (R ^ n) ^ 3 * hpk
+
+private theorem int_dvd_of_complex (d : ℕ) (z : ℤ) (q : ℂ)
+    (hqInt : IsIntegral ℤ q) (hdiv : ((z : ℤ) : ℂ) = ((d : ℕ) : ℂ) * q) :
+    (d : ℤ) ∣ z :=
+  int_dvd_of_complex_int (d : ℤ) z q hqInt (by rw [Int.cast_natCast, hdiv])
 
 private theorem double_newtonP (S : Type*) [CommRing S] (X rr : S)
     (h1 : 2 * X = 6 * rr) (m : ℕ) :
@@ -771,39 +665,19 @@ theorem cubicRecurrenceDiscriminant_dvd_mul
           = ((R : ℂ) * γ₁) ^ (n * k) + ((R : ℂ) * γ₂) ^ (n * k)
             + ((R : ℂ) * γ₃) ^ (n * k) := by
       intro k
-      have h := newtonP_eq_sum ℂ (((R : ℂ) * γ₁) ^ n)
+      rw [pow_mul, pow_mul, pow_mul]
+      exact newtonP_eq_sum ℂ (((R : ℂ) * γ₁) ^ n)
         (((R : ℂ) * γ₂) ^ n) (((R : ℂ) * γ₃) ^ n) x (rr * y) (rr ^ 3)
         h1x h2x h3x k
-      have e1 : ((((R : ℂ) * γ₁) ^ n) ^ k)
-          = ((R : ℂ) * γ₁) ^ (n * k) := by
-        rw [pow_mul]
-      have e2 : ((((R : ℂ) * γ₂) ^ n) ^ k)
-          = ((R : ℂ) * γ₂) ^ (n * k) := by
-        rw [pow_mul]
-      have e3 : ((((R : ℂ) * γ₃) ^ n) ^ k)
-          = ((R : ℂ) * γ₃) ^ (n * k) := by
-        rw [pow_mul]
-      rw [e1, e2, e3] at h
-      exact h
     have hPy : ∀ k : ℕ,
         newtonP ℂ y (rr * x) (rr ^ 3) k
           = ((R : ℂ) * γ₁⁻¹) ^ (n * k) + ((R : ℂ) * γ₂⁻¹) ^ (n * k)
             + ((R : ℂ) * γ₃⁻¹) ^ (n * k) := by
       intro k
-      have h := newtonP_eq_sum ℂ (((R : ℂ) * γ₁⁻¹) ^ n)
+      rw [pow_mul, pow_mul, pow_mul]
+      exact newtonP_eq_sum ℂ (((R : ℂ) * γ₁⁻¹) ^ n)
         (((R : ℂ) * γ₂⁻¹) ^ n) (((R : ℂ) * γ₃⁻¹) ^ n) y (rr * x)
         (rr ^ 3) h1y h2y h3y k
-      have e1 : ((((R : ℂ) * γ₁⁻¹) ^ n) ^ k)
-          = ((R : ℂ) * γ₁⁻¹) ^ (n * k) := by
-        rw [pow_mul]
-      have e2 : ((((R : ℂ) * γ₂⁻¹) ^ n) ^ k)
-          = ((R : ℂ) * γ₂⁻¹) ^ (n * k) := by
-        rw [pow_mul]
-      have e3 : ((((R : ℂ) * γ₃⁻¹) ^ n) ^ k)
-          = ((R : ℂ) * γ₃⁻¹) ^ (n * k) := by
-        rw [pow_mul]
-      rw [e1, e2, e3] at h
-      exact h
     have hdiff_eq : ∀ k : ℕ, 1 ≤ k →
         ((((R : ℂ) * γ₁⁻¹) ^ k + ((R : ℂ) * γ₂⁻¹) ^ k
             + ((R : ℂ) * γ₃⁻¹) ^ k)
