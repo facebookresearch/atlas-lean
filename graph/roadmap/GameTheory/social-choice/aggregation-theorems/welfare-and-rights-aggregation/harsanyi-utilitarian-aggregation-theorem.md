@@ -15,7 +15,7 @@ Moreover:
 
 ## Remarks
 
-Harsanyi (1955) states the affine representation under Pareto indifference. Fishburn (1984) and Border (1985) give proofs of that representation, Border's by a separating hyperplane argument. Parts 1 and 2 are parts of Weymark (1991, Theorem 8), where the hypotheses are called semistrong Pareto and strong Pareto. d'Aspremont and Mongin (2008, Section 7.1) also state that strong Pareto makes all weights positive.
+Harsanyi (1955) assumes von Neumann–Morgenstern-type postulates for social and individual preferences (Postulates a and b, p. 312) and Pareto indifference (Postulate c, p. 312). He normalizes the social welfare function $W$ to vanish when every individual utility vanishes (p. 313) and concludes that $W=\sum_i a_iU_i$ (Theorem V, p. 314); this is the representation above with $b=0$. In footnote 12 (p. 314) he notes that a further postulate is needed to exclude negative weights. Fishburn (1984) (not read; unverified) and Border (1985) (not read; unverified) give proofs of the representation, Border's by a separating hyperplane argument. Parts 1 and 2 are parts of Weymark (1991, Theorem 8) (not read; unverified), where the hypotheses are called semistrong Pareto and strong Pareto. d'Aspremont and Mongin (2008, Section 7.1) (not read; unverified) also state that strong Pareto makes all weights positive.
 
 ## Expansion
 
@@ -33,8 +33,8 @@ Harsanyi (1955) states the affine representation under Pareto indifference. Fish
 
 ## Sources
 
-- John C. Harsanyi, "Cardinal Welfare, Individualistic Ethics, and Interpersonal Comparisons of Utility", *Journal of Political Economy* 63(4):309–321, 1955, [doi:10.1086/257678](https://doi.org/10.1086/257678), for the affine representation under Pareto indifference.
-- Peter C. Fishburn, "On Harsanyi's utilitarian cardinal welfare theorem", *Theory and Decision* 17:21–28, 1984.
-- Kim C. Border, "More on Harsanyi's utilitarian cardinal welfare theorem", *Social Choice and Welfare* 1:279–281, 1985, [doi:10.1007/bf00649263](https://doi.org/10.1007/bf00649263), proof of the affine representation by a separating hyperplane argument.
-- John A. Weymark, "A reconsideration of the Harsanyi–Sen debate on utilitarianism", in J. Elster and J. E. Roemer (eds.), *Interpersonal Comparisons of Well-Being*, Cambridge University Press, 1991, Chapter 8, Theorem 8, parts (b) and (c), for parts 1 and 2.
-- Claude d'Aspremont and Philippe Mongin, "A welfarist version of Harsanyi's aggregation theorem", in M. Fleurbaey, M. Salles and J. A. Weymark (eds.), *Justice, Political Liberalism, and Utilitarianism: Themes from Harsanyi and Rawls*, Cambridge University Press, 2008, Chapter 7, Section 7.1, pp. 184–185, for positive weights under strong Pareto.
+- [John C. Harsanyi, *Cardinal Welfare, Individualistic Ethics, and Interpersonal Comparisons of Utility*, *Journal of Political Economy* 63(4):309–321, 1955](https://doi.org/10.1086/257678): Postulates a, b and c (p. 312), the zero normalization and Theorems I–IV (pp. 313–314), Theorem V and footnote 12 (p. 314).
+- Peter C. Fishburn, *On Harsanyi's utilitarian cardinal welfare theorem*, *Theory and Decision* 17:21–28, 1984 (not read; unverified).
+- Kim C. Border, *More on Harsanyi's utilitarian cardinal welfare theorem*, *Social Choice and Welfare* 1:279–281, 1985, [doi:10.1007/bf00649263](https://doi.org/10.1007/bf00649263), proof of the affine representation by a separating hyperplane argument (not read; unverified).
+- John A. Weymark, *A reconsideration of the Harsanyi–Sen debate on utilitarianism*, in J. Elster and J. E. Roemer (eds.), *Interpersonal Comparisons of Well-Being*, Cambridge University Press, 1991, Chapter 8, Theorem 8, parts (b) and (c), for parts 1 and 2 (not read; unverified).
+- Claude d'Aspremont and Philippe Mongin, *A welfarist version of Harsanyi's aggregation theorem*, in M. Fleurbaey, M. Salles and J. A. Weymark (eds.), *Justice, Political Liberalism, and Utilitarianism: Themes from Harsanyi and Rawls*, Cambridge University Press, 2008, Chapter 7, Section 7.1, pp. 184–185, for positive weights under strong Pareto (not read; unverified).

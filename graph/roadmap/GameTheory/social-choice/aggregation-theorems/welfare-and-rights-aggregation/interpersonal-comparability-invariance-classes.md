@@ -6,7 +6,10 @@ Let $N=\{1,\dots,n\}$ and let $F$ be a social welfare functional on a domain $\m
 - *cardinal non-comparability* (CNC) if it is $\Phi$-invariant for $\Phi$ the set of $n$-tuples with $\varphi_i(t)=a_i+b_i t$, $a_i\in\mathbb{R}$ and $b_i>0$;
 - *ordinal level comparability* (OLC) if it is $\Phi$-invariant for $\Phi$ the set of $n$-tuples with $\varphi_1=\dots=\varphi_n$ an arbitrary strictly increasing function;
 - *cardinal unit comparability* (CUC) if it is $\Phi$-invariant for $\Phi$ the set of $n$-tuples with $\varphi_i(t)=a_i+b t$, $a_i\in\mathbb{R}$ and a common $b>0$;
-- *cardinal full comparability* (CFC) if it is $\Phi$-invariant for $\Phi$ the set of $n$-tuples with $\varphi_i(t)=a+b t$, a common $a\in\mathbb{R}$ and a common $b>0$.
+- *cardinal full comparability* (CFC) if it is $\Phi$-invariant for $\Phi$ the set of $n$-tuples with $\varphi_i(t)=a+b t$, a common $a\in\mathbb{R}$ and a common $b>0$;
+- *common changes of origin* if it is $\Phi$-invariant for $\Phi$ the set of $n$-tuples with $\varphi_i(t)=a+t$ and a common $a\in\mathbb{R}$.
+
+Each of CUC and CFC contains the common changes of origin, so invariance under CUC or CFC implies invariance under common changes of origin.
 
 ## Depends on
 
@@ -14,5 +17,6 @@ Let $N=\{1,\dots,n\}$ and let $F$ be a social welfare functional on a domain $\m
 
 ## Sources
 
-- Claude d'Aspremont and Louis Gevers, "Equity and the Informational Basis of Collective Choice", *The Review of Economic Studies* 44(2):199–209, 1977, [doi:10.2307/2297061](https://doi.org/10.2307/2297061).
-- Kevin W. S. Roberts, "Interpersonal Comparability and Social Choice Theory", *The Review of Economic Studies* 47(2):421–439, 1980, [doi:10.2307/2297002](https://doi.org/10.2307/2297002), which sets out these comparability conditions.
+- [Claude d'Aspremont and Louis Gevers, *Social welfare functionals and interpersonal comparability*, in K. J. Arrow, A. K. Sen and K. Suzumura (eds.), *Handbook of Social Choice and Welfare* 1, Elsevier, 2002, Chapter 10](https://www.di.ens.fr/~aspremon/Claude/PDFs/dAsp02a.pdf), Section 3.2: $\mathrm{Inv}(\phi_i(U_i))$, $\mathrm{Inv}(\phi(U_i))$, $\mathrm{Inv}(a_i+bU_i)$, $\mathrm{Inv}(a+bU_i)$ and $\mathrm{Inv}(a+U_i)$ (invariance with respect to common changes of origin).
+- Claude d'Aspremont and Louis Gevers, *Equity and the Informational Basis of Collective Choice*, *The Review of Economic Studies* 44(2):199–209, 1977, [doi:10.2307/2297061](https://doi.org/10.2307/2297061) (not read; unverified).
+- Kevin W. S. Roberts, *Interpersonal Comparability and Social Choice Theory*, *The Review of Economic Studies* 47(2):421–439, 1980, [doi:10.2307/2297002](https://doi.org/10.2307/2297002), which sets out these comparability conditions (not read; unverified).

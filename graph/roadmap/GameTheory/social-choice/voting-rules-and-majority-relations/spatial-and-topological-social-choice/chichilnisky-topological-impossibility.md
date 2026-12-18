@@ -4,7 +4,7 @@ Let $m\ge 2$ and $n\ge 2$. There is no aggregation rule $F\colon(S^{m-1})^n\to S
 
 ## Remarks
 
-Lauwers (2000, Section 1) notes that this impossibility for linear preferences on $\mathbb{R}^{\ell}$, represented by points of the sphere $S^{\ell-1}$, already appears in Chichilnisky's early work, including Chichilnisky (1980). Lauwers (2000, Section 4) treats linear preferences and proves the relation between degrees of maps on the sphere that the expansion uses.
+Lauwers (2000, Section 1) (not read; unverified) notes that this impossibility for linear preferences on $\mathbb{R}^{\ell}$, represented by points of the sphere $S^{\ell-1}$, already appears in Chichilnisky's early work, including Chichilnisky (1980). Lauwers (2000, Section 4) (not read; unverified) treats linear preferences and proves the relation between degrees of maps on the sphere that the expansion uses.
 
 ## Expansion
 
@@ -19,5 +19,5 @@ Lauwers (2000, Section 1) notes that this impossibility for linear preferences o
 
 ## Sources
 
-- Graciela Chichilnisky, "Social choice and the topology of spaces of preferences", *Advances in Mathematics* 37(2):165–176, 1980, [doi:10.1016/0001-8708(80)90032-8](https://doi.org/10.1016/0001-8708(80)90032-8).
-- Luc Lauwers, "Topological social choice", *Mathematical Social Sciences* 40(1):1–39, 2000, [doi:10.1016/s0165-4896(99)00036-0](https://doi.org/10.1016/s0165-4896(99)00036-0), Sections 1 and 4.
+- Graciela Chichilnisky, *Social choice and the topology of spaces of preferences*, *Advances in Mathematics* 37(2):165–176, 1980, [doi:10.1016/0001-8708(80)90032-8](https://doi.org/10.1016/0001-8708(80)90032-8) (not read; unverified).
+- Luc Lauwers, *Topological social choice*, *Mathematical Social Sciences* 40(1):1–39, 2000, [doi:10.1016/s0165-4896(99)00036-0](https://doi.org/10.1016/s0165-4896(99)00036-0), Sections 1 and 4 (not read; unverified).

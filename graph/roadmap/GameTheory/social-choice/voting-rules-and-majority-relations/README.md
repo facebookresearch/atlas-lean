@@ -12,4 +12,3 @@ Scoring rules and the Borda, Kemeny and Dodgson scores, Condorcet winners and Co
 - [Single-peakedness and Borda](single-peakedness-and-borda/README.md)
 - [Spatial and topological social choice](spatial-and-topological-social-choice/README.md)
 - [Voting rules](voting-rules/README.md)
-

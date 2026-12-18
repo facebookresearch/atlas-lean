@@ -12,5 +12,5 @@ None beyond Euclidean space, its inner product and the product topology.
 
 ## Sources
 
-- Graciela Chichilnisky, "Social choice and the topology of spaces of preferences", *Advances in Mathematics* 37(2):165–176, 1980, [doi:10.1016/0001-8708(80)90032-8](https://doi.org/10.1016/0001-8708(80)90032-8).
-- Luc Lauwers, "Topological social choice", *Mathematical Social Sciences* 40(1):1–39, 2000, [doi:10.1016/s0165-4896(99)00036-0](https://doi.org/10.1016/s0165-4896(99)00036-0), Sections 1 and 2.
+- Graciela Chichilnisky, *Social choice and the topology of spaces of preferences*, *Advances in Mathematics* 37(2):165–176, 1980, [doi:10.1016/0001-8708(80)90032-8](https://doi.org/10.1016/0001-8708(80)90032-8) (not read; unverified).
+- Luc Lauwers, *Topological social choice*, *Mathematical Social Sciences* 40(1):1–39, 2000, [doi:10.1016/s0165-4896(99)00036-0](https://doi.org/10.1016/s0165-4896(99)00036-0), Sections 1 and 2 (not read; unverified).

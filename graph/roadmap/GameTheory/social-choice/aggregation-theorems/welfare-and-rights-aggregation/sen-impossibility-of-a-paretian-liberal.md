@@ -4,7 +4,7 @@ Let $N=\{1,\dots,n\}$ with $n\ge 2$, and let $X$ be a set of alternatives with $
 
 ## Remarks
 
-This is Theorem II of Sen (1970, p. 154). It strengthens Theorem I there (p. 153), whose liberalism condition gives every individual a pair of alternatives over which that individual is decisive.
+This is Theorem II of Sen (1970, Section II, p. 154). It strengthens Theorem I there (p. 153), whose liberalism condition (Condition L) gives every individual a pair of alternatives over which that individual is decisive. Sen's proof exhibits, for each case, a set of three or four alternatives with no best element (p. 154).
 
 ## Expansion
 
@@ -14,7 +14,7 @@ Suppose $f$ is such a social decision function, with individual $j$ decisive ove
 2. The pairs share exactly one alternative; after relabeling, $j$ is decisive over $\{x,y\}$ and $k$ over $\{y,z\}$ with $x,y,z$ distinct. Let $j$ rank $z\,P_j\,x\,P_j\,y$, let $k$ rank $y\,P_k\,z\,P_k\,x$, and let every other individual rank $z$ above $x$. Decisiveness gives $x\,P^f\,y$ and $y\,P^f\,z$, and since everyone prefers $z$ to $x$, the weak Pareto principle gives $z\,P^f\,x$. This is a strict social cycle on $\{x,y,z\}$.
 3. The pairs are disjoint, with $x,y,z,w$ distinct. Let $j$ rank $w\,P_j\,x\,P_j\,y\,P_j\,z$, let $k$ rank $y\,P_k\,z\,P_k\,w\,P_k\,x$, and let every other individual rank $w$ above $x$ and $y$ above $z$. Decisiveness gives $x\,P^f\,y$ and $z\,P^f\,w$, while the weak Pareto principle gives $w\,P^f\,x$ and $y\,P^f\,z$. Hence $x\,P^f\,y\,P^f\,z\,P^f\,w\,P^f\,x$, a strict social cycle.
 
-In every case the strict part of the social relation fails to be acyclic, a contradiction.
+In every case the alternatives in the cycle form a finite nonempty set $S$ in which every element is strictly beaten by another element of $S$, so $S$ has no best element for $R^f$. This contradicts the requirement that $R^f$ generate a choice function.
 
 ## Depends on
 
@@ -22,4 +22,4 @@ In every case the strict part of the social relation fails to be acyclic, a cont
 
 ## Sources
 
-- Amartya Sen, "The Impossibility of a Paretian Liberal", *Journal of Political Economy* 78(1):152–157, 1970, [doi:10.1086/259614](https://doi.org/10.1086/259614), Theorem II and its proof (Section II, p. 154 onward).
+- [Amartya Sen, *The Impossibility of a Paretian Liberal*, *Journal of Political Economy* 78(1):152–157, 1970](https://doi.org/10.1086/259614), Section II: Definition 3 (pp. 152–153), Theorem II and its proof (p. 154).

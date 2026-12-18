@@ -16,5 +16,5 @@ Since every $F(R)$ is nonempty, a mechanism that Nash implements $F$ has a Nash 
 
 ## Sources
 
-- Eric Maskin, "Nash Equilibrium and Welfare Optimality", *The Review of Economic Studies* 66(1):23–38, 1999, [doi:10.1111/1467-937x.00076](https://doi.org/10.1111/1467-937x.00076).
-- Eric S. Maskin, "Mechanism Design: How to Implement Social Goals", *American Economic Review* 98(3):567–576, 2008, [doi:10.1257/aer.98.3.567](https://doi.org/10.1257/aer.98.3.567).
+- Eric Maskin, *Nash Equilibrium and Welfare Optimality*, *The Review of Economic Studies* 66(1):23–38, 1999, [doi:10.1111/1467-937x.00076](https://doi.org/10.1111/1467-937x.00076) (not read; unverified).
+- Eric S. Maskin, *Mechanism Design: How to Implement Social Goals*, *American Economic Review* 98(3):567–576, 2008, [doi:10.1257/aer.98.3.567](https://doi.org/10.1257/aer.98.3.567) (not read; unverified).

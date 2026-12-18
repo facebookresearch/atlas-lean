@@ -8,7 +8,6 @@ Let $N=\{1,\dots,n\}$ be a finite set of individuals and $X$ a set of alternativ
 - *weak Pareto* if $u_i(x)>u_i(y)$ for every $i\in N$ implies $x\,P_u\,y$, for all $u\in\mathcal{D}$ and $x,y\in X$;
 - *strong Pareto* if, for all $u\in\mathcal{D}$ and $x,y\in X$, $u_i(x)\ge u_i(y)$ for every $i\in N$ implies $x\,R_u\,y$, and if moreover $u_j(x)>u_j(y)$ for some $j\in N$, then $x\,P_u\,y$;
 - *anonymity* if $R_{u^\sigma}=R_u$ for every permutation $\sigma$ of $N$ and every $u\in\mathcal{D}$ with $u^\sigma\in\mathcal{D}$, where $u^\sigma_i=u_{\sigma(i)}$;
-- *continuity* (for $\mathcal{D}=\mathcal{U}$) if, for every $u\in\mathcal{U}$ and distinct $x,y\in X$, the sets $\{v\in\mathbb{R}^N : x\,R_{u[x\mapsto v]}\,y\}$ and $\{v\in\mathbb{R}^N : y\,R_{u[x\mapsto v]}\,x\}$ are closed in $\mathbb{R}^N$, where $u[x\mapsto v]$ agrees with $u$ except that its value at $x$ is $v$;
 - *Hammond equity* if, for all $u\in\mathcal{D}$, $x,y\in X$ and distinct $j,k\in N$ with $u_i(x)=u_i(y)$ for all $i\notin\{j,k\}$ and $u_k(y)<u_k(x)<u_j(x)<u_j(y)$, we have $x\,R_u\,y$.
 
 ## Depends on
@@ -17,6 +16,7 @@ None beyond orderings and real-valued functions.
 
 ## Sources
 
-- Claude d'Aspremont and Louis Gevers, "Equity and the Informational Basis of Collective Choice", *The Review of Economic Studies* 44(2):199–209, 1977, [doi:10.2307/2297061](https://doi.org/10.2307/2297061).
-- Kevin W. S. Roberts, "Interpersonal Comparability and Social Choice Theory", *The Review of Economic Studies* 47(2):421–439, 1980, [doi:10.2307/2297002](https://doi.org/10.2307/2297002).
-- Peter J. Hammond, "Equity, Arrow's Conditions, and Rawls' Difference Principle", *Econometrica* 44(4):793–804, 1976, for the equity condition.
+- [Claude d'Aspremont and Louis Gevers, *Social welfare functionals and interpersonal comparability*, in K. J. Arrow, A. K. Sen and K. Suzumura (eds.), *Handbook of Social Choice and Welfare* 1, Elsevier, 2002, Chapter 10](https://www.di.ens.fr/~aspremon/Claude/PDFs/dAsp02a.pdf), Section 2.1 (social welfare functionals), Section 3.3 (Binary independence, Pareto indifference), Section 3.4 (Weak Pareto and Strong Pareto), Section 3.5 (Anonymity and Hammond's equity principle).
+- Claude d'Aspremont and Louis Gevers, *Equity and the Informational Basis of Collective Choice*, *The Review of Economic Studies* 44(2):199–209, 1977, [doi:10.2307/2297061](https://doi.org/10.2307/2297061), the welfarist framework (not read; unverified).
+- Kevin W. S. Roberts, *Interpersonal Comparability and Social Choice Theory*, *The Review of Economic Studies* 47(2):421–439, 1980, [doi:10.2307/2297002](https://doi.org/10.2307/2297002) (not read; unverified).
+- Peter J. Hammond, *Equity, Arrow's Conditions, and Rawls' Difference Principle*, *Econometrica* 44(4):793–804, 1976, [doi:10.2307/1913445](https://doi.org/10.2307/1913445), for the equity condition (not read; unverified).

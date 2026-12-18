@@ -12,5 +12,5 @@ None beyond Euclidean space and its norm.
 
 ## Sources
 
-- Richard D. McKelvey, "Intransitivities in multidimensional voting models and some implications for agenda control", *Journal of Economic Theory* 12(3):472–482, 1976, [doi:10.1016/0022-0531(76)90040-5](https://doi.org/10.1016/0022-0531(76)90040-5).
-- Charles R. Plott, "A Notion of Equilibrium and Its Possibility Under Majority Rule", *The American Economic Review* 57(4):787–806, 1967, p. 790.
+- Richard D. McKelvey, *Intransitivities in multidimensional voting models and some implications for agenda control*, *Journal of Economic Theory* 12(3):472–482, 1976, [doi:10.1016/0022-0531(76)90040-5](https://doi.org/10.1016/0022-0531(76)90040-5) (not read; unverified).
+- [Charles R. Plott, *A Notion of Equilibrium and Its Possibility Under Majority Rule*, *The American Economic Review* 57(4):787–806, 1967](https://authors.library.caltech.edu/records/rzmbm-kft47/files/a_notion_of_equilibrium.pdf), Section II (p. 790): an odd number of decision makers, and indifferent voters do not vote for a motion.

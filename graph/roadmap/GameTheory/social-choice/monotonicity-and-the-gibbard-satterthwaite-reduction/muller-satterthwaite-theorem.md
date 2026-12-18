@@ -21,4 +21,4 @@ Let $A$ be a finite set of alternatives with $\lvert A\rvert\ge 3$, let $N=\{1,\
 
 ## Sources
 
-- Eitan Muller and Mark A. Satterthwaite, "The equivalence of strong positive association and strategy-proofness", *Journal of Economic Theory* 14(2):412–418, 1977, [doi:10.1016/0022-0531(77)90140-5](https://doi.org/10.1016/0022-0531(77)90140-5).
+- Eitan Muller and Mark A. Satterthwaite, *The equivalence of strong positive association and strategy-proofness*, *Journal of Economic Theory* 14(2):412–418, 1977, [doi:10.1016/0022-0531(77)90140-5](https://doi.org/10.1016/0022-0531(77)90140-5), for the theorem (not read; unverified).

@@ -1,6 +1,6 @@
 # Mechanism design
 
-Mechanism design studies how to choose the rules of a game, with or without money, so that self-interested agents with private information reach a desired outcome in equilibrium: the revelation principle, incentive compatibility and Myerson's characterization of single-parameter mechanisms, revenue equivalence and optimal auctions, Vickrey–Clarke–Groves mechanisms, impossibility results for bilateral trade, and Nash implementation of social choice correspondences.
+Mechanism design studies how to choose the rules of a game, with or without money, so that self-interested agents with private information reach a desired outcome in equilibrium: the revelation principle, incentive compatibility and Myerson's characterization of single-parameter mechanisms, revenue equivalence and optimal auctions, Vickrey–Clarke–Groves mechanisms, impossibility results for bilateral trade, and [Nash implementation](../social-choice/monotonicity-and-the-gibbard-satterthwaite-reduction/nash-implementation/README.md) of social choice correspondences.
 
 The [revelation principle](revelation-principle/README.md) reduces the design problem to direct mechanisms in which truthful reporting is an equilibrium, in dominant strategies or in the Bayesian sense. With quasi-linear utilities and one-dimensional private values, [Myerson's lemma](myerson-s-lemma-and-revenue-equivalence/README.md) characterizes incentive compatibility: the allocation must be monotone, and the payments are then determined by the envelope formula up to the utility of the lowest type, which gives revenue equivalence. Integrating the payment formula against the value distribution expresses expected revenue as expected *virtual surplus*, which reduces [optimal auction design](optimal-auctions-and-virtual-valuations/README.md) to maximizing virtual valuations pointwise; for one bidder whose virtual valuation changes sign once, a posted price at the sign change is optimal. For welfare rather than revenue, [Vickrey–Clarke–Groves mechanisms](vickrey-clarke-groves-mechanisms/README.md) make truthful reporting a dominant strategy in every quasi-linear environment, and the [Myerson–Satterthwaite theorem](myerson-satterthwaite.md) shows that no Bayesian incentive-compatible, individually rational mechanism trades efficiently between a buyer and a seller with overlapping value ranges.
 
@@ -23,7 +23,6 @@ A fourteen-week course on information elicitation runs through five folders of t
 - [Facility Location without Money](facility-location-without-money/README.md)
 - [Indirect Mechanisms and Ex-Post Implementation](indirect-mechanisms-and-ex-post-implementation/README.md)
 - [Ironing and Optimal Auctions for Irregular Distributions](ironing-and-irregular-distributions/README.md)
-- [Nash implementation](nash-implementation/README.md)
 - [Online Mechanism Design](online-mechanism-design/README.md)
 - [Prior-Free Digital Goods and Position Auctions](prior-free-and-position-auctions/README.md)
 - [Single-Parameter Auctions](single-parameter-auctions/README.md)
@@ -81,4 +80,3 @@ These are teaching links. Only the prerequisites in each page's dependency secti
 - [Simple versus optimal mechanisms](simple-versus-optimal-mechanisms/README.md)
 
 - [Unit-demand item pricing](unit-demand-item-pricing/README.md)
-

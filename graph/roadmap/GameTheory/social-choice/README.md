@@ -12,7 +12,6 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [Condorcet's jury theorem](condorcet-s-jury-theorem/README.md)
 - [Election control](election-control/README.md)
 - [Gibbard–Satterthwaite theorem](gibbard-satterthwaite-theorem/README.md)
-- [Random dictatorship](random-dictatorship/README.md)
 - [Manipulating an election](manipulating-an-election/README.md)
 - [May's theorem and independence of the conditions](may-s-theorem-and-independence-of-the-conditions/README.md)
 
@@ -45,4 +44,3 @@ For a semester course with worked problems, start with [Social choice and rank a
 - [Maximum size of Condorcet domains](maximum-size-of-condorcet-domains.md)
 
 - [Existence of complete EFX allocations](existence-of-complete-efx-allocations.md)
-

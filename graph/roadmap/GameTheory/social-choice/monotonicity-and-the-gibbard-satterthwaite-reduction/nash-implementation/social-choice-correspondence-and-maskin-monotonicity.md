@@ -10,7 +10,7 @@ The correspondence $F$ satisfies *no veto power* if, for every $R\in\mathcal{D}$
 
 ## Remarks
 
-A social choice function $f\colon\mathcal{D}\to A$ is identified with the correspondence $R\mapsto\{f(R)\}$. On profiles of linear orders, these are the [Social choice functions](../../social-choice/gibbard-satterthwaite-theorem/social-choice-function.md), and for them Maskin monotonicity of $R\mapsto\{f(R)\}$ corresponds to the condition in [Maskin monotonicity and single-voter monotonicity](../../social-choice/monotonicity-and-the-gibbard-satterthwaite-reduction/maskin-monotonicity-and-single-voter-monotonicity.md). This page extends those strict-profile notions to orderings with indifference and to set-valued rules.
+A social choice function $f\colon\mathcal{D}\to A$ is identified with the correspondence $R\mapsto\{f(R)\}$. On profiles of linear orders, these are the [Social choice functions](../../gibbard-satterthwaite-theorem/social-choice-function.md), and for them Maskin monotonicity of $R\mapsto\{f(R)\}$ corresponds to the condition in [Maskin monotonicity and single-voter monotonicity](../maskin-monotonicity-and-single-voter-monotonicity.md). This page extends those strict-profile notions to orderings with indifference and to set-valued rules.
 
 ## Depends on
 
@@ -18,5 +18,5 @@ None beyond orderings.
 
 ## Sources
 
-- Eric Maskin, "Nash Equilibrium and Welfare Optimality", *The Review of Economic Studies* 66(1):23–38, 1999, [doi:10.1111/1467-937x.00076](https://doi.org/10.1111/1467-937x.00076).
-- Eric S. Maskin, "Mechanism Design: How to Implement Social Goals", *American Economic Review* 98(3):567–576, 2008, [doi:10.1257/aer.98.3.567](https://doi.org/10.1257/aer.98.3.567).
+- Eric Maskin, *Nash Equilibrium and Welfare Optimality*, *The Review of Economic Studies* 66(1):23–38, 1999, [doi:10.1111/1467-937x.00076](https://doi.org/10.1111/1467-937x.00076) (not read; unverified).
+- Eric S. Maskin, *Mechanism Design: How to Implement Social Goals*, *American Economic Review* 98(3):567–576, 2008, [doi:10.1257/aer.98.3.567](https://doi.org/10.1257/aer.98.3.567) (not read; unverified).

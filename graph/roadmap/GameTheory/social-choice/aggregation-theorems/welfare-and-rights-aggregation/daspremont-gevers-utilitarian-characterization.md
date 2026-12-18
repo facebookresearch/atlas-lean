@@ -21,4 +21,5 @@ Let $N=\{1,\dots,n\}$ with $n\ge 2$, let $X$ be a set of alternatives with $\lve
 
 ## Sources
 
-- Claude d'Aspremont and Louis Gevers, "Equity and the Informational Basis of Collective Choice", *The Review of Economic Studies* 44(2):199–209, 1977, [doi:10.2307/2297061](https://doi.org/10.2307/2297061).
+- [Claude d'Aspremont and Louis Gevers, *Social welfare functionals and interpersonal comparability*, in K. J. Arrow, A. K. Sen and K. Suzumura (eds.), *Handbook of Social Choice and Welfare* 1, Elsevier, 2002, Chapter 10](https://www.di.ens.fr/~aspremon/Claude/PDFs/dAsp02a.pdf), Section 3.3, Theorem 3.7 (welfarism), Section 3.4 (Strong Pareto implies Pareto indifference) and Section 4.1, Theorem 4.4 (*pure utilitarianism*: an SWO is purely utilitarian iff it satisfies Weak Pareto$^{\ast}$, Anonymity$^{\ast}$ and $\mathrm{Inv}^{\ast}(a_i+bu_i)$, by Milnor's argument). The theorem is stated for orderings of $\mathbb{R}^N$; its transfer to functionals uses formal welfarism (steps 1–2).
+- Claude d'Aspremont and Louis Gevers, *Equity and the Informational Basis of Collective Choice*, *The Review of Economic Studies* 44(2):199–209, 1977, [doi:10.2307/2297061](https://doi.org/10.2307/2297061) (not read; unverified).
