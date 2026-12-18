@@ -105,8 +105,7 @@ public theorem interval (a : (ZMod p)ˣ) (b : ZMod p) {T : Finset (ZMod p)} {x :
         h _ (mem_insert_of_mem (mem_image_of_mem _ (mem_erase.mpr ⟨he, hy⟩)))
 
 /-- **Exact conditional minimum probability.** At fixed nonzero slope $a$, exactly
-$g_a(T,x)$ of the $p$ offsets choose $x∈T$. Thus its conditional probability is $g_a(T,x)/p$;
-a singleton is chosen for all offsets, even when $p=2$.
+$g_a(T,x)$ of the $p$ offsets choose $x∈T$. Thus its conditional probability is $g_a(T,x)/p$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Construction 3.23, p. 65, allows uniform offsets. The gap count at each fixed unit slope
@@ -176,8 +175,8 @@ public theorem collision (A B : Finset (ZMod p)) (hA : A.Nonempty) (hB : B.Nonem
 
 /-- **Deviation from Jaccard.** For nonempty subsets $A,B$ of the prime field, the
 collision probability minus $|A∩B|/|A∪B|$ is the sum over their common keys of individual
-biases: the slope-averaged gap probability minus $1/|A∪B|$. Thus a genuinely uniform
-winner on the union gives Jaccard, whereas pairwise uniform ranks alone need not.
+biases: the slope-averaged gap probability minus $1/|A∪B|$. In particular, the deviation
+is zero exactly when these biases sum to zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Proposition 3.24, p. 65, gives a pair law, not uniform minima. This identity separates
@@ -283,10 +282,9 @@ public theorem middle (m : ℕ) (hp : p = 2 * m + 1) :
   simp only [Nat.add_sub_cancel, Nat.cast_mul, Nat.cast_add, Nat.cast_one, Nat.cast_ofNat]
   field_simp; ring
 
-/-- **Strictly below Jaccard at every prime larger than three.** In $\mathbb F_p$ use
-$A=\{-1,0\}$ and $B=\{0,1\}$. Their Jaccard similarity is one third, but their affine
-minhash agreement probability is $(p+1)/(4p)<1/3$. Each ordered pair of distinct input
-keys still has the uniform ordered noncollision law.
+/-- **Strictly below Jaccard at every prime larger than three.** In $\mathbb F_p$ with $p>3$
+use $A=\{-1,0\}$ and $B=\{0,1\}$. Their affine minhash agreement probability is
+$(p+1)/(4p)$, and this is strictly less than their Jaccard similarity $|A∩B|/|A∪B|$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Proposition 3.24, p. 65, analyzes two fixed inputs, not ordered minima. This family of
