@@ -192,7 +192,8 @@
      {"slug": "diffusion-theory", "title": "Diffusion theory", "description": "The Wright–Fisher diffusion as the continuum limit of allele-frequency dynamics: generator and semigroup, fixation probabilities, absorption and sojourn times, mutation and stationary laws, allele age and the Poisson random field."},
      {"slug": "selection-migration-and-transmission", "title": "Selection, migration and transmission", "description": "Allele-frequency dynamics under viability selection and biased transmission, migration-selection balance, interference between linked selected loci and modifiers of transmission. Deterministic recurrences and finite-population stochastic interference remain distinct models."},
      {"slug": "allelic-diversity-and-sampling-formulas", "title": "Allelic diversity and sampling formulas", "description": "Counts and partitions of alleles in a sample: the infinite-alleles model with its homozygosity recursion and the Kimura–Crow limit, the Ewens sampling formula with Hoppe's urn and the Chinese restaurant process, allele-count configurations and the coalescent with killing, and the allelic richness of a founder sample."},
-     {"slug": "selection-theorems-and-social-evolution", "title": "Selection theorems and social evolution", "description": "General results on natural selection and their use for social traits: mean fitness and Fisher's fundamental theorem, the Baum–Eagon inequality for diploid selection, the Price equation and its multilevel form, Hamilton's rule with regression relatedness, and Fisher's sex-ratio principle as an evolutionarily stable strategy."}
+     {"slug": "selection-theorems-and-social-evolution", "title": "Selection theorems and social evolution", "description": "General results on natural selection and their use for social traits: mean fitness and Fisher's fundamental theorem, the Baum–Eagon inequality for diploid selection, the Price equation and its multilevel form, Hamilton's rule with regression relatedness, and Fisher's sex-ratio principle as an evolutionarily stable strategy."},
+     {"slug": "conservation-genetics", "title": "Conservation genetics", "description": "Models coupling the genetics and demography of small or fragmented populations: kinship-minimizing management, genetic diversity summaries, effective-size requirements, genetic rescue and the separate risks of extinction and genetic loss."}
     ]},
     {"slug": "coalescent-theory", "title": "Coalescent theory", "description": "Backward-in-time models of the genealogy of a sample of genes, from Kingman's coalescent and its generalizations to the site frequency spectrum, recombination and population structure.", "msc": ["92D15", "60J90", "92D10"], "subfields": [
      {"slug": "multiple-merger-coalescents", "title": "Cannings models and multiple-merger coalescents", "description": "Exchangeable Cannings models of reproduction and the limits of their genealogies: convergence to Kingman's coalescent under the Möhle–Sagitov conditions, Λ-coalescent limits for heavy-tailed offspring, merger rates and the Beta-coalescents, coming down from infinity, and the site frequency spectrum under multiple mergers."},
@@ -203,7 +204,6 @@
      {"slug": "f-statistics", "title": "f-statistics", "description": "The f2, f3 and f4 statistics of population allele frequencies and the tests and estimates built on them: definitions and identities, their expression through coalescence times, the space they span, the centred covariance they determine and the geometry of realizable f-statistics, the ABBA–BABA (D) test and unbiased f-statistic estimators, the negative-f3 and outgroup-f3 tests, the f4 ratio, admixture proportions from systems of f4 statistics (qpAdm) and the rank of the f4 matrix (qpWave)."},
      {"slug": "admixture-graph-models", "title": "Admixture graph models", "description": "Admixture graphs as models of population history: lineage weights and the drift model they induce, cuts, tree-shaped graphs and the four-point condition, least-squares fitting of graphs to f-statistics (qpGraph), and the identifiability of edge lengths and admixture parameters."}
     ]},
-    {"slug": "conservation-genetics", "title": "Conservation genetics", "description": "Models coupling the genetics and demography of small or fragmented populations: kinship-minimizing management, genetic diversity summaries, effective-size requirements, genetic rescue and the separate risks of extinction and genetic loss.", "msc": ["92D10", "92D25"], "subfields": []},
     {"slug": "phylogenetics", "title": "Phylogenetics", "description": "Reconstruction of evolutionary trees from sequence data: substitution models, likelihood and parsimony, distance methods, tree metrics, splits and the enumeration of phylogenetic trees.", "msc": ["92D15", "92B10", "05C05"], "subfields": [
      {"slug": "inference-and-comparison", "title": "Phylogenetic inference and comparison", "description": "Statistical guarantees, identifiability and reconstruction methods for evolutionary trees, networks and recorded cell lineages, together with agreement subtrees and forests, distances and dissimilarities for comparing trees. Each article retains its own observation, sampling and evolutionary model."},
      {"slug": "gtr-identifiability-and-estimation", "title": "Identifiability and estimation of the GTR model", "description": "The general time-reversible (GTR) substitution model as a statistical model: identifiability of its parameters from the rate matrix, and log-det estimation of the rate matrix from aligned sequence pairs under an i.i.d. sampling model."},
@@ -568,8 +568,8 @@
      {"slug": "solid-and-spherical", "title": "Solid and spherical geometry", "description": "Solid angles and convex polyhedra in space, and geometry on the sphere.", "subfields": [{"slug": "spherical-geometry", "title": "Geometry on the sphere", "description": "Start with spherical distance and the isometries of the sphere. The later articles treat spherical triangles, their trigonometry and area, and distances under stereographic projection."}]},
      {"slug": "isometries-and-symmetry", "title": "Isometries and crystallographic groups", "description": "Distance-preserving maps of Euclidean space, their classification, and discrete symmetry groups such as wallpaper and space groups.", "subfields": [{"slug": "discrete-symmetry", "title": "Discrete groups and crystallography", "description": "Begin with discrete groups of Euclidean isometries and their planar examples. The later articles treat translation lattices, the Bieberbach theorems and the role of point groups in crystal elasticity."}]}
     ]},
-    {"slug": "polygon-geometry", "title": "Polygon geometry", "description": "Polygons in affine and Euclidean spaces: quadrilaterals, cyclic polygons and figures erected on polygon sides.", "msc": ["51M04", "52B05"], "subfields": [
-     {"slug": "polygons", "title": "Polygons and quadrilaterals", "description": "Theorems about quadrilaterals, cyclic polygons and squares erected on polygon sides."}
+    {"slug": "polygon-geometry", "title": "Polygon geometry", "description": "Polygons described by cyclically indexed vertices, the geometry of quadrilaterals, and reflected paths in polygonal rooms.", "msc": ["51M04", "52B05"], "subfields": [
+     {"slug": "polygons", "title": "Euclidean polygon geometry", "description": "Metric and affine identities for quadrilaterals in Euclidean spaces, circle and square constructions, and reflection in planar polygonal rooms. The last topic allows any number of sides at least three.", "msc": ["51M04"]}
     ]},
     {"slug": "convex-geometry", "title": "Convex geometry", "description": "Convex sets and convex bodies in Euclidean space: Helly-type and Radon-type theorems, partitions, sections, valuations and linear optimization over polyhedra.", "msc": ["52A20", "52A35", "52A21", "52A40", "90C05"], "subfields": [
      {"slug": "convex-spaces", "title": "Convex spaces", "description": "Convex spaces, which admit finite weighted averages whose weights form a standard simplex."},
@@ -16367,7 +16367,7 @@
   "Domains/Biology/PopulationGenetics/KilledAncestralSelectionGraph": {"to": "Biology/population-genetics", "title": "Mutation–selection balance"},
   "Domains/Biology/PopulationGenetics/KimNielsenOmega": {"to": "Biology/detecting-selection", "title": "Selective sweeps"},
   "Domains/Biology/PopulationGenetics/Linkage": {"to": "Biology/population-genetics", "title": "Linkage disequilibrium and Haldane's map function"},
-  "Domains/Biology/PopulationGenetics/LinkageDiseqSqEstimator": {"to": "Biology/conservation-genetics", "title": "Estimating squared linkage disequilibrium"},
+  "Domains/Biology/PopulationGenetics/LinkageDiseqSqEstimator": {"to": "Biology/population-genetics/conservation-genetics", "title": "Estimating squared linkage disequilibrium"},
   "Domains/Biology/PopulationGenetics/LocalTreeSelectionHMM": {"to": "Biology/detecting-selection", "title": "Genealogy-based inference of selection"},
   "Domains/Biology/PopulationGenetics/LogitLinearMixedModel": {"to": "Biology/detecting-selection", "title": "Directional selection in ancient DNA time transects"},
   "Domains/Biology/PopulationGenetics/LotkaVolterraReplicator": {"to": "Biology/population-genetics/selection-theorems-and-social-evolution", "title": "Natural selection, Fisher's theorem and the Price equation"},
@@ -16418,7 +16418,7 @@
   "Domains/Biology/PopulationGenetics/TwoLocusCoalescentPath": {"to": "Biology/coalescent-theory", "title": "Two-locus coalescent"},
   "Domains/Biology/PopulationGenetics/TwoPopulationWrightFisher": {"to": "Biology/population-genetics", "title": "Wright–Fisher Markov chain"},
   "Domains/Biology/PopulationGenetics/UnequalRecombinationCopyNumber": {"to": "Biology/molecular-evolution", "title": "Origination–fixation dynamics"},
-  "Domains/Biology/PopulationGenetics/UnphasedLD": {"to": "Biology/conservation-genetics", "title": "Estimating squared linkage disequilibrium"},
+  "Domains/Biology/PopulationGenetics/UnphasedLD": {"to": "Biology/population-genetics/conservation-genetics", "title": "Estimating squared linkage disequilibrium"},
   "Domains/Biology/PopulationGenetics/VariationGraphLiStephens": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Variant edges in bidirected pangenome graphs"},
   "Domains/Biology/PopulationGenetics/WrightFStatistics": {"to": "Biology/population-structure", "title": "Wright's F-statistics"},
   "Domains/Biology/PopulationGenetics/WrightFisherChain": {"to": "Biology/population-genetics", "title": "Wright–Fisher Markov chain"},
@@ -16435,8 +16435,8 @@
   "Domains/Biology/StatisticalGenetics/AllelicFoldChange": {"to": "Biology/statistical-genetics/association-tests", "title": "Bayesian rare-variant detection"},
   "Domains/Biology/StatisticalGenetics/AssociationTests/BeaconMembership": {"to": "Biology/statistical-genetics/association-tests", "title": "Convex bounding for two-locus epistasis screens"},
   "Domains/Biology/StatisticalGenetics/BayesABPriors": {"to": "Biology/quantitative-genetics", "title": "Bayesian-alphabet priors for marker effects", "folder": "bayesian-alphabet-marker-effect-priors"},
-  "Domains/Biology/StatisticalGenetics/BernsteinABOSqrtEstimates": {"to": "Biology/statistical-genetics", "title": "Bernstein's triple-allele law for the ABO blood groups"},
-  "Domains/Biology/StatisticalGenetics/BernsteinABOTwoLocusConstraint": {"to": "Biology/statistical-genetics", "title": "Bernstein's triple-allele law for the ABO blood groups"},
+  "Domains/Biology/StatisticalGenetics/BernsteinABOSqrtEstimates": {"to": "Biology/population-genetics", "title": "Bernstein's law for the ABO blood groups"},
+  "Domains/Biology/StatisticalGenetics/BernsteinABOTwoLocusConstraint": {"to": "Biology/population-genetics", "title": "Bernstein's law for the ABO blood groups"},
   "Domains/Biology/StatisticalGenetics/Breeder": {"to": "Biology/quantitative-genetics", "title": "Breeder's equation"},
   "Domains/Biology/StatisticalGenetics/CohenKappa": {"to": "Biology/epidemiology", "title": "Sensitivity, specificity and predictive values"},
   "Domains/Biology/StatisticalGenetics/CovarianceRelatives": {"to": "Biology/quantitative-genetics", "title": "Covariance between relatives"},
@@ -20179,7 +20179,7 @@
   "MathlibExt/Geometry/Euclidean/BorsukNumber": {"to": "Geometry/discrete-geometry", "title": "Borsuk's conjecture"},
   "MathlibExt/Geometry/Euclidean/BrahmaguptaArea": {"to": "Geometry/polygon-geometry/polygons", "title": "Brahmagupta's formula"},
   "MathlibExt/Geometry/Euclidean/BrahmaguptaOrthodiagonal": {"to": "Geometry/polygon-geometry/polygons", "title": "Cyclic quadrilaterals"},
-  "MathlibExt/Geometry/Euclidean/Bretschneider": {"to": "Geometry/polygon-geometry/polygons", "title": "Polygons and quadrilaterals"},
+  "MathlibExt/Geometry/Euclidean/Bretschneider": {"to": "Geometry/polygon-geometry/polygons", "title": "Euclidean polygon geometry"},
   "MathlibExt/Geometry/Euclidean/BrocardPoint": {"to": "Geometry/euclidean-geometry/triangle-geometry/cevians-and-pedal-triangles", "title": "Cevians and isogonal conjugates"},
   "MathlibExt/Geometry/Euclidean/CarnotInradius": {"to": "Geometry/euclidean-geometry/triangle-geometry/triangle-circles", "title": "Signed distances and Carnot’s inradius–circumradius theorem", "folder": "carnot-s-theorem"},
   "MathlibExt/Geometry/Euclidean/CaseyTheorem": {"to": "Geometry/euclidean-geometry/circles-and-conics", "title": "Casey's theorem"},
@@ -33835,7 +33835,16 @@
   "WantedExt/StatisticalMechanics/DisorderedElasticManifoldHamiltonianWanted": {"to": "StatisticalMechanics/disordered-elastic-systems-and-rfim", "title": "Disordered elastic interfaces and the Imry–Ma argument", "folder": "elastic-interfaces-and-imry-ma"},
   "WantedExt/TheoryOfComputation/FiniteMultitapeComputationsWanted": {"to": "TheoryOfComputation/complexity-classes", "title": "Time and space classes on multi-tape machines"},
   "WantedExt/TheoryOfComputation/IndependentSetGapReductionWanted": {"to": "TheoryOfComputation/pcp-and-inapproximability", "title": "Gap reduction to independent sets in three-colourable graphs"},
-  "WantedExt/TheoryOfComputation/WordSystemToSingleEquationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"}
+  "WantedExt/TheoryOfComputation/WordSystemToSingleEquationWanted": {"to": "TheoryOfComputation/decision-procedures", "title": "Word equation algorithms"},
+  "Domains/Biology/ComputationalBiology/CompactedDeBruijnUnitigs": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "De Bruijn graph genome assembly"},
+  "Domains/Biology/ComputationalBiology/ConflictHypergraphRounding": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Optical map assembly reconciliation"},
+  "Domains/Biology/ComputationalBiology/ForwardOnlyExpectedCounts": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Profile hidden Markov models"},
+  "Domains/Biology/ComputationalBiology/HaplotypingMaxSum": {"to": "Biology/bioinformatics/haplotype-assembly-and-phasing", "title": "Read-based single-individual haplotyping"},
+  "Domains/Biology/CancerGenomics/PassengerMutationFixation": {"to": "Biology/cancer-genomics/branching-and-phenotype-structured-tumour-models", "title": "Passenger Mutation Fixation"},
+  "CSLibExt/Bioinformatics/Alignment/POAGapHeuristicAStar": {"to": "Biology/bioinformatics/sequence-alignment", "title": "Multiple sequence alignment"},
+  "Domains/Biology/StatisticalGenetics/RareVariantDiscoveryComparison": {"to": "Biology/bioinformatics/coverage-error-and-sampling-models-of-sequencing", "title": "Rare variant discovery probability in population sequencing", "folder": "rare-variant-discovery-probability-in-population-sequencing"},
+  "Domains/Biology/Omics/SampleMeanEfficiency": {"to": "Biology/bioinformatics/statistical-models-of-genomic-data", "title": "Compositional and microbiome data"},
+  "Domains/Biology/ComputationalBiology/VertexSideStateAutomaton": {"to": "Biology/bioinformatics/sequencing-and-genome-assembly", "title": "Vertex-state de Bruijn graph compaction"}
  },
  "mathlib_exclusions": {
   "Mathlib/Algebra/AddTorsor": "Deprecated re-export of the corresponding torsor module",
