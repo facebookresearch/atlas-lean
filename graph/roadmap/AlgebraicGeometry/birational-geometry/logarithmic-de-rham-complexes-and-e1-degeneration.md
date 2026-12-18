@@ -71,13 +71,16 @@ theorems.
 
 ## Proof depends on
 
+- [Logarithmic connections on cyclic covers](../hodge-theory/logarithmic-de-rham-complexes-and-cyclic-covers/logarithmic-connections-on-cyclic-covers.md),
+  for the connection of Theorem 3.2 a), with residue $\alpha_j / N$ along $D_j$
+- [E₁-degeneration for the eigensheaves of cyclic covers](../hodge-theory/logarithmic-de-rham-complexes-and-cyclic-covers/e1-degeneration-for-cyclic-cover-eigensheaves.md),
+  for the $E_1$-degeneration of Theorem 3.2 c)
+- [Vanishing for restriction maps](../hodge-theory/logarithmic-de-rham-complexes-and-cyclic-covers/vanishing-for-restriction-maps.md),
+  for Lemma 4.2 with Variant 4.3, and Lemma 4.4
 - [Standard results of coherent cohomology on projective varieties](standard-results-of-coherent-cohomology.md),
   for Serre vanishing, Serre duality and GAGA
-- [Resolution of singularities of quasi-projective varieties](resolution-of-singularities/resolution-of-singularities-of-quasi-projective-varieties.md),
-  for the desingularizations of cyclic covers in the proof of Claim 5.13
-- [Principalization of ideal sheaves in characteristic zero](resolution-of-singularities/principalization-of-ideal-sheaves.md), to
-  make the pull-back of the branch divisor a normal crossing divisor on such a desingularization, in the
-  same proof
+- [Eigensheaves of cyclic covers under proper birational morphisms](../hodge-theory/logarithmic-de-rham-complexes-and-cyclic-covers/eigensheaves-under-proper-birational-morphisms.md),
+  for Claim 5.13 and the behaviour of the sheaves involved under blowing up
 
 ## Sources
 
