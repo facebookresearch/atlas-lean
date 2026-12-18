@@ -81,14 +81,15 @@ variable {M : ℕ} {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 let $(f, g)$ be an $M$-code from $\mathcal X$ to $\mathcal Y$, with messages
 $[M] = \{0, \dots, M - 1\}$ and error symbol $e$, and let $P_{Y \mid X}$ be a kernel from
 $\mathcal X$ to $\mathcal Y$, the channel. The joint law of the message $W$, the channel input
-$X$, the channel output $Y$ and the decoded message $\hat W$ is the measure on
-$[M] \times \mathcal X \times \mathcal Y \times ([M] \cup \{e\})$ of the chain
-$W \to X \to Y \to \hat W$:
-$W$ has the uniform law on $[M]$, which is the zero measure when $M = 0$; given $W = m$, the input
-$X$ has law $f(\cdot \mid m)$; given $X = x$, the output $Y$ has law $P_{Y \mid X}(\cdot \mid x)$;
-and given $Y = y$, the decoded message $\hat W$ has law $g(\cdot \mid y)$. That is, it is the
-composition-product of the uniform law on $[M]$ with $f$, then with $P_{Y \mid X}$ and then with
-$g$, where a composition-product with a kernel that is not s-finite is taken to be $0$.
+$X$, the channel output $Y$ and the decoded message $\hat W$ is a measure on
+$[M] \times \mathcal X \times \mathcal Y \times ([M] \cup \{e\})$. For every kernel $P_{Y \mid X}$
+it is the composition-product of the uniform measure on $[M]$ (the zero measure when $M = 0$) with
+$f$, then with $P_{Y \mid X}$ and then with $g$; this is $0$ when $P_{Y \mid X}$ is not s-finite,
+and for a kernel that is not a Markov kernel it need not be a probability measure (it is $0$ for
+the zero kernel). When $P_{Y \mid X}$ is a Markov kernel and $M \ge 1$, it is the law of the chain
+$W \to X \to Y \to \hat W$: $W$ is uniform on $[M]$; given $W = m$, the input $X$ has law
+$f(\cdot \mid m)$; given $X = x$, the output $Y$ has law $P_{Y \mid X}(\cdot \mid x)$; and given
+$Y = y$, the decoded message $\hat W$ has law $g(\cdot \mid y)$.
 
 Source: introduced here for every natural number $M$ and every kernel $P_{Y \mid X}$, as the joint
 law of [Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning* (§17.1, (17.1),

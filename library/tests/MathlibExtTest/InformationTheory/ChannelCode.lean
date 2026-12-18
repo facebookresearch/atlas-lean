@@ -17,7 +17,8 @@ The examples check, for `InformationTheory.ChannelCode` and its joint law:
 * the message is uniform on $[M]$ under the joint law, for a Markov channel;
 * for a deterministic code with codewords $c_m = f(m)$ and decoding regions $D_m = g^{-1}(m)$,
   the probability that $W = m$ and $\hat W = m$ is $P_{Y \mid X}(D_m \mid c_m) / M$;
-* with no messages, the joint law is the zero measure.
+* with no messages, the joint law is the zero measure;
+* for the zero kernel, which is s-finite but not a Markov kernel, the joint law is the zero measure.
 -/
 
 open MeasureTheory ProbabilityTheory _root_.InformationTheory
@@ -73,5 +74,10 @@ example (P : Kernel X Y) [IsMarkovKernel P] (f : Fin M → X) (g : Y → Fin M �
 /-- With no messages, the joint law is the zero measure. -/
 example (c : ChannelCode 0 X Y) (P : Kernel X Y) : c.jointLaw P = 0 :=
   Subsingleton.elim _ _
+
+/-- For the zero kernel, which is s-finite but not a Markov kernel, the joint law is the zero
+measure, so it is not a probability measure even when $M \ge 1$. -/
+example (c : ChannelCode M X Y) : c.jointLaw 0 = 0 := by
+  simp [ChannelCode.jointLaw]
 
 end MathlibExtTest.InformationTheory.ChannelCode
