@@ -14,6 +14,12 @@ import Mathlib.Data.List.ModifyLast
 /-!
 # The Landen connection formula for multiple polylogarithms
 
+This module proves `multiplePolylog_landen_connection` for the ordinary multiple polylogarithm
+`multiplePolylog`, defined by `multiplePolylogCoeffRev`, and its depth-one coefficient formula
+`coeff_multiplePolylog_singleton`. The corresponding non-strict formula
+`coeff_multiplePolylogStar_singleton` and `hoffmanDual_small_values` are proved in
+`MathlibExt.NumberTheory.KamanoLandenPolyBernoulliMultiPolyBernoulliStarDuality`.
+
 The classical change of variable transforms the two integration factors `1` and `P = X/(1-X)`
 into `1 + P` and `-P`. In a composition, each old cut is therefore mandatory and contributes
 a sign, while each new cut is optional. We track these choices by the proper partial sums.
