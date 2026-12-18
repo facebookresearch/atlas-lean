@@ -216,6 +216,162 @@ theorem Yields.eq_enter_of_notMem_of_mem {op : PrimOp R N} {Q Q' : Configuration
     obtain ⟨hs, ho⟩ := Q'.mem_of_mem_matrix hQ'
     exact absurd (hkeep s hs o ho ▸ hQ') hQ
 
+/-- **The effect of entering a right.** Write $S$, $O$ and $P$ for the subjects, the objects and
+the access matrix of a configuration $Q$, so that $P[x, y]$ is the set of rights of $x$ to $y$,
+and $S'$, $O'$ and $P'$ for those of a configuration $Q'$. If the primitive operation enter $r$
+into $(s, o)$ turns $Q$ into $Q'$, then $S' = S$ and $O' = O$, and for all names $x$ and $y$ and
+every right $r'$, $r' \in P'[x, y]$ if and only if $(x, y, r') = (s, o, r)$ or
+$r' \in P[x, y]$. -/
+theorem mem_matrix_of_enter {r : R} {s o : N} {Q Q' : Configuration R N}
+    (h : (enter r s o).Yields Q Q') :
+    Q'.subjects = Q.subjects ∧ Q'.objects = Q.objects ∧
+      ∀ x y r', r' ∈ Q'.matrix x y ↔ (x = s ∧ y = o ∧ r' = r) ∨ r' ∈ Q.matrix x y := by
+  obtain ⟨-, -, hS, hO, hc, hr⟩ := h
+  refine ⟨hS, hO, fun x y r' ↦ ?_⟩
+  by_cases hxy : x = s ∧ y = o
+  · obtain ⟨rfl, rfl⟩ := hxy
+    rw [hc, Set.mem_insert_iff]
+    simp only [true_and]
+  · rw [hr x y fun h ↦ hxy (Prod.mk.inj h)]
+    exact ⟨Or.inr, fun h ↦ h.resolve_left fun h' ↦ hxy ⟨h'.1, h'.2.1⟩⟩
+
+/-- **The effect of deleting a right.** Write $S$, $O$ and $P$ for the subjects, the objects and
+the access matrix of a configuration $Q$, so that $P[x, y]$ is the set of rights of $x$ to $y$,
+and $S'$, $O'$ and $P'$ for those of a configuration $Q'$. If the primitive operation delete $r$
+from $(s, o)$ turns $Q$ into $Q'$, then $S' = S$ and $O' = O$, and for all names $x$ and $y$ and
+every right $r'$, $r' \in P'[x, y]$ if and only if $(x, y, r') \ne (s, o, r)$ and
+$r' \in P[x, y]$. -/
+theorem mem_matrix_of_delete {r : R} {s o : N} {Q Q' : Configuration R N}
+    (h : (delete r s o).Yields Q Q') :
+    Q'.subjects = Q.subjects ∧ Q'.objects = Q.objects ∧
+      ∀ x y r', r' ∈ Q'.matrix x y ↔ ¬(x = s ∧ y = o ∧ r' = r) ∧ r' ∈ Q.matrix x y := by
+  obtain ⟨-, -, hS, hO, hc, hr⟩ := h
+  refine ⟨hS, hO, fun x y r' ↦ ?_⟩
+  by_cases hxy : x = s ∧ y = o
+  · obtain ⟨rfl, rfl⟩ := hxy
+    rw [hc, Set.mem_sdiff, Set.mem_singleton_iff]
+    simp only [true_and]
+    exact and_comm
+  · rw [hr x y fun h ↦ hxy (Prod.mk.inj h)]
+    exact ⟨fun h ↦ ⟨fun h' ↦ hxy ⟨h'.1, h'.2.1⟩, h⟩, And.right⟩
+
+/-- **The effect of creating a subject.** Write $S$, $O$ and $P$ for the subjects, the objects and
+the access matrix of a configuration $Q$, so that $P[x, y]$ is the set of rights of $x$ to $y$,
+and $S'$, $O'$ and $P'$ for those of a configuration $Q'$. If the primitive operation create
+subject $s$ turns $Q$ into $Q'$, then $s \notin O$, $S' = S \cup \{s\}$ and $O' = O \cup \{s\}$,
+and for all names $x$ and $y$ and every right $r'$, $r' \in P'[x, y]$ if and only if
+$r' \in P[x, y]$. -/
+theorem mem_matrix_of_createSubject {s : N} {Q Q' : Configuration R N}
+    (h : (createSubject s : PrimOp R N).Yields Q Q') :
+    s ∉ Q.objects ∧ Q'.subjects = insert s Q.subjects ∧ Q'.objects = insert s Q.objects ∧
+      ∀ x y r', r' ∈ Q'.matrix x y ↔ r' ∈ Q.matrix x y := by
+  obtain ⟨hs, hS, hO, hkeep, hrow, hcol⟩ := h
+  refine ⟨hs, hS, hO, fun x y r' ↦ ⟨fun hr' ↦ ?_, fun hr' ↦ ?_⟩⟩
+  · obtain ⟨hx, hy⟩ := Q'.mem_of_mem_matrix hr'
+    by_cases hxs : x = s
+    · subst hxs
+      rw [hrow y hy] at hr'
+      exact absurd hr' (Set.notMem_empty _)
+    by_cases hys : y = s
+    · subst hys
+      rw [hcol x hx] at hr'
+      exact absurd hr' (Set.notMem_empty _)
+    rw [hS, Set.mem_insert_iff] at hx
+    rw [hO, Set.mem_insert_iff] at hy
+    rwa [hkeep x (hx.resolve_left hxs) y (hy.resolve_left hys)] at hr'
+  · obtain ⟨hx, hy⟩ := Q.mem_of_mem_matrix hr'
+    rwa [hkeep x hx y hy]
+
+/-- **The effect of destroying a subject.** Write $S$, $O$ and $P$ for the subjects, the objects
+and the access matrix of a configuration $Q$, so that $P[x, y]$ is the set of rights of $x$ to
+$y$, and $S'$, $O'$ and $P'$ for those of a configuration $Q'$. If the primitive operation destroy
+subject $s$ turns $Q$ into $Q'$, then $S' = S \setminus \{s\}$ and $O' = O \setminus \{s\}$, and
+for all names $x$ and $y$ and every right $r'$, $r' \in P'[x, y]$ if and only if $x \ne s$,
+$y \ne s$ and $r' \in P[x, y]$. -/
+theorem mem_matrix_of_destroySubject {s : N} {Q Q' : Configuration R N}
+    (h : (destroySubject s : PrimOp R N).Yields Q Q') :
+    Q'.subjects = Q.subjects \ {s} ∧ Q'.objects = Q.objects \ {s} ∧
+      ∀ x y r', r' ∈ Q'.matrix x y ↔ x ≠ s ∧ y ≠ s ∧ r' ∈ Q.matrix x y := by
+  obtain ⟨-, hS, hO, hkeep⟩ := h
+  refine ⟨hS, hO, fun x y r' ↦ ⟨fun hr' ↦ ?_, fun ⟨hxs, hys, hr'⟩ ↦ ?_⟩⟩
+  · obtain ⟨hx, hy⟩ := Q'.mem_of_mem_matrix hr'
+    have hx' := hx
+    have hy' := hy
+    rw [hS] at hx'
+    rw [hO] at hy'
+    exact ⟨hx'.2, hy'.2, hkeep x hx y hy ▸ hr'⟩
+  · obtain ⟨hx, hy⟩ := Q.mem_of_mem_matrix hr'
+    have hx' : x ∈ Q'.subjects := by rw [hS]; exact ⟨hx, hxs⟩
+    have hy' : y ∈ Q'.objects := by rw [hO]; exact ⟨hy, hys⟩
+    rwa [hkeep x hx' y hy']
+
+/-- **Entering a right runs on any subject and object.** If $s$ is a subject and $o$ an object of
+the configuration $Q$, then the primitive operation enter $r$ into $(s, o)$ turns $Q$ into some
+configuration. -/
+theorem exists_yields_enter (r : R) {s o : N} (Q : Configuration R N) (hs : s ∈ Q.subjects)
+    (ho : o ∈ Q.objects) : ∃ Q', (enter r s o).Yields Q Q' := by
+  classical
+  refine ⟨{ Q with
+    matrix := fun s₁ o₁ ↦ if s₁ = s ∧ o₁ = o then insert r (Q.matrix s o) else Q.matrix s₁ o₁
+    mem_of_mem_matrix := fun {s₁ o₁ r₁} hr ↦ ?_ }, hs, ho, rfl, rfl, by simp,
+    fun s₁ o₁ hso ↦ ?_⟩
+  · by_cases h : s₁ = s ∧ o₁ = o
+    · obtain ⟨rfl, rfl⟩ := h
+      exact ⟨hs, ho⟩
+    · rw [ite_eq_right h] at hr
+      exact Q.mem_of_mem_matrix hr
+  · have h : ¬(s₁ = s ∧ o₁ = o) := fun h ↦ hso (by rw [h.1, h.2])
+    simp only [ite_eq_right h]
+
+/-- **Deleting a right runs on any subject and object.** If $s$ is a subject and $o$ an object of
+the configuration $Q$, then the primitive operation delete $r$ from $(s, o)$ turns $Q$ into some
+configuration. -/
+theorem exists_yields_delete (r : R) {s o : N} (Q : Configuration R N) (hs : s ∈ Q.subjects)
+    (ho : o ∈ Q.objects) : ∃ Q', (delete r s o).Yields Q Q' := by
+  classical
+  refine ⟨{ Q with
+    matrix := fun s₁ o₁ ↦ if s₁ = s ∧ o₁ = o then Q.matrix s o \ {r} else Q.matrix s₁ o₁
+    mem_of_mem_matrix := fun {s₁ o₁ r₁} hr ↦ ?_ }, hs, ho, rfl, rfl, by simp,
+    fun s₁ o₁ hso ↦ ?_⟩
+  · by_cases h : s₁ = s ∧ o₁ = o
+    · obtain ⟨rfl, rfl⟩ := h
+      exact ⟨hs, ho⟩
+    · rw [ite_eq_right h] at hr
+      exact Q.mem_of_mem_matrix hr
+  · have h : ¬(s₁ = s ∧ o₁ = o) := fun h ↦ hso (by rw [h.1, h.2])
+    simp only [ite_eq_right h]
+
+/-- **Creating a subject runs on any fresh name.** If $s$ is not an object of the configuration
+$Q$, then the primitive operation create subject $s$ turns $Q$ into some configuration. -/
+theorem exists_yields_createSubject {s : N} (Q : Configuration R N) (hs : s ∉ Q.objects) :
+    ∃ Q', (createSubject s : PrimOp R N).Yields Q Q' := by
+  have hsS : s ∉ Q.subjects := fun h ↦ hs (Q.subjects_subset_objects h)
+  refine ⟨⟨insert s Q.subjects, insert s Q.objects, Q.objects_finite.insert s,
+    Set.insert_subset_insert Q.subjects_subset_objects, Q.matrix, fun hr ↦ ?_⟩,
+    hs, rfl, rfl, fun _ _ _ _ ↦ rfl, fun o₁ _ ↦ ?_, fun s₁ _ ↦ ?_⟩
+  · exact ⟨Set.mem_insert_of_mem _ (Q.mem_of_mem_matrix hr).1,
+      Set.mem_insert_of_mem _ (Q.mem_of_mem_matrix hr).2⟩
+  · exact Set.eq_empty_of_forall_notMem fun _ hr ↦ hsS (Q.mem_of_mem_matrix hr).1
+  · exact Set.eq_empty_of_forall_notMem fun _ hr ↦ hs (Q.mem_of_mem_matrix hr).2
+
+/-- **Destroying a subject runs on any subject.** If $s$ is a subject of the configuration $Q$,
+then the primitive operation destroy subject $s$ turns $Q$ into some configuration. -/
+theorem exists_yields_destroySubject {s : N} (Q : Configuration R N) (hs : s ∈ Q.subjects) :
+    ∃ Q', (destroySubject s : PrimOp R N).Yields Q Q' := by
+  classical
+  refine ⟨⟨Q.subjects \ {s}, Q.objects \ {s}, Q.objects_finite.sdiff,
+    Set.sdiff_subset_sdiff_left Q.subjects_subset_objects,
+    fun s₁ o₁ ↦ if s₁ = s ∨ o₁ = s then ∅ else Q.matrix s₁ o₁, fun {s₁ o₁ r₁} hr ↦ ?_⟩,
+    hs, rfl, rfl, fun s₁ hs₁ o₁ ho₁ ↦ ?_⟩
+  · by_cases h : s₁ = s ∨ o₁ = s
+    · rw [ite_eq_left h] at hr
+      exact absurd hr (Set.notMem_empty _)
+    · rw [ite_eq_right h] at hr
+      rw [not_or] at h
+      exact ⟨⟨(Q.mem_of_mem_matrix hr).1, h.1⟩, ⟨(Q.mem_of_mem_matrix hr).2, h.2⟩⟩
+  · have h : ¬(s₁ = s ∨ o₁ = s) := fun h ↦ h.elim hs₁.2 ho₁.2
+    simp only [ite_eq_right h]
+
 end PrimOp
 
 /-- **Commands of a protection system.** A command `α(X₁, …, X_k)` of a protection system with
