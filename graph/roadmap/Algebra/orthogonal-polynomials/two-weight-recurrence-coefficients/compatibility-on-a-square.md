@@ -26,6 +26,7 @@ $$
 
 ## Depends on
 
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md) defines the moments of the two weights and the integrals in the orthogonality conditions.
 - [Moment determinants for two-weight recurrence coefficients](moment-determinants.md) specifies the normality assumption and coefficient conventions and identifies the nonzero denominators in the two ratio identities.
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) and Van Assche, (1.6) and (2.4)–(2.5) (v1, pp. 3, 6), for type II orthogonality and the two recurrences at each index.
 

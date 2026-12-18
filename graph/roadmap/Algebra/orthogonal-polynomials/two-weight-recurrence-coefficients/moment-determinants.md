@@ -28,6 +28,7 @@ $$
 
 ## Depends on
 
+- [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md) defines the moments $\nu^{(j)}_t$ and the integrals in the orthogonality conditions.
 - [Polynomials in one variable over a semiring](../../polynomials/univariate-polynomial-arithmetic/polynomial-ring.md), for the monic type II polynomials with the two sets of orthogonality conditions in (1.6) (v1, p. 3).
 - [Finite Hankel matrix](../../../LinearAlgebra/special-matrices/hankel-matrices/hankel-fin.md) gives the moment entry rule $\nu_{i+j}$ used in each rectangular column block of (2.10), and the [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md) defines $\tau_{n,m}$ for the full square matrix.
 - Van Assche, (1.5)–(1.6) and Theorem 2.1, (2.4)–(2.5) (v1, pp. 2–3, 6), for normality, the choice of recurrence coefficients and the boundary conventions.
