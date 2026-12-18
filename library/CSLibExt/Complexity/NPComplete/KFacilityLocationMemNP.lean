@@ -388,7 +388,7 @@ private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.len
 
 /-- Every entry of a decoded matrix has binary size at most one more than the matrix's raw
 payload. -/
-private theorem size_entry_le {Rw : List Bool} {rows : List (List ℕ)}
+theorem size_entry_le {Rw : List Bool} {rows : List (List ℕ)}
     (hR : bitDecode Rw = some rows) {row : List ℕ} (hrow : row ∈ rows) {e : ℕ} (he : e ∈ row) :
     e.size ≤ Rw.length + 1 := by
   have hinner : ∀ (q : List Bool) (r : List ℕ), bitDecode q = some r →
