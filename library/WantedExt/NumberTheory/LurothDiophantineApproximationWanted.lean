@@ -161,22 +161,6 @@ public theorem_wanted dimH_hausdorffMeasure_lurothWellApproximableSet_rpow (τ :
         ENNReal.ofReal (1 / (1 + τ)) ∧
       (0 < τ → μH[1 / (1 + τ)] (lurothWellApproximableSet (fun q => ((q : ℝ) ^ τ)⁻¹)) = ∞)
 
-/-- **Dimension bounds for Lüroth well approximable sets.** Let $\psi$ be a function from the
-natural numbers to $(0, 1]$. Let $L(\psi)$ be the set of $x \in (0, 1]$ such that
-$|x - P_n(x)/Q_n(x)| < \psi(Q_n(x))/Q_n(x)$ for infinitely many $n$, where $P_n(x)/Q_n(x)$ is the
-$n$-th Lüroth convergent of $x$ and $Q_n(x)$ its Lüroth denominator. Let
-$\tau_\psi = \liminf_{q \to \infty} (-\log \psi(q) / \log q)$ and
-$\bar\tau_\psi = \limsup_{q \to \infty} (-\log \psi(q) / \log q)$, taken in $[0, \infty]$, be the
-lower and upper orders at infinity of $1/\psi$. Then
-$1/(1 + \bar\tau_\psi) \le \dim_H L(\psi) \le 1/(1 + \tau_\psi)$, where $1/\infty = 0$.
-
-Source: Ying Wai Lee, *Lüroth Expansions in Diophantine Approximation: Metric
-Properties and Conjectures*, INTEGERS 26 (2026), Article A45, Theorem 7. -/
-public theorem_wanted dimH_lurothWellApproximableSet_bounds (ψ : ℕ → ℝ)
-    (hψ0 : ∀ q, 0 < ψ q) (hψ1 : ∀ q, ψ q ≤ 1) :
-    (1 + upperOrderAtInfinity ψ)⁻¹ ≤ dimH (lurothWellApproximableSet ψ) ∧
-      dimH (lurothWellApproximableSet ψ) ≤ (1 + lowerOrderAtInfinity ψ)⁻¹
-
 /-- **Dimension bounds for Lüroth well approximable sets via denominators.** Let $\psi$ be a
 function from the natural numbers to $(0, 1]$. Let $L(\psi)$ be the set of $x \in (0, 1]$ such
 that $|x - P_n(x)/Q_n(x)| < \psi(Q_n(x))/Q_n(x)$ for infinitely many $n$, where $P_n(x)/Q_n(x)$
