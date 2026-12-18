@@ -88,6 +88,15 @@ example :
 
 /-! ### A diagonal positive semidefinite matrix -/
 
+private theorem diag_posSemidef : (diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ).PosSemidef :=
+  PosSemidef.diagonal fun c => by fin_cases c <;> norm_num
+
+example : (diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ) =
+    (1 * diagonal fun c => Real.sqrt (![2, 3] c)) *
+      (1 * diagonal fun c => Real.sqrt (![2, 3] c))ᵀ :=
+  ((posSemidef_eq_integral_secondMomentMatrix diag_posSemidef).2 1 ![2, 3] (by simp)
+    (by simp)).2.1
+
 /-- The uniform probability on four outcomes. -/
 private noncomputable def ν : Measure (Fin 4) := (4 : ENNReal)⁻¹ • Measure.count
 
@@ -108,19 +117,10 @@ private theorem covariance_signs (j a b) :
   fin_cases a <;> fin_cases b <;>
     norm_num [covariance, ν, integral_smul_measure, integral_count, signs, Fin.sum_univ_four]
 
-private theorem diag_posSemidef : (diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ).PosSemidef :=
-  PosSemidef.diagonal fun c => by fin_cases c <;> norm_num
-
-example : (diagonal ![2, 3] : Matrix (Fin 2) (Fin 2) ℝ) =
-    (1 * diagonal fun c => Real.sqrt (![2, 3] c)) *
-      (1 * diagonal fun c => Real.sqrt (![2, 3] c))ᵀ :=
-  ((posSemidef_eq_integral_secondMomentMatrix diag_posSemidef (fun _ _ => MemLp.of_discrete)
-    integral_signs covariance_signs).2 1 ![2, 3] (by simp) (by simp)).2.1
-
 example : ∫ ω, secondMomentMatrix ((1 * diagonal fun c => Real.sqrt (![2, 3] c)) * signs ω)
     1 1 ∂ν = 3 := by
-  rw [((posSemidef_eq_integral_secondMomentMatrix diag_posSemidef (fun _ _ => MemLp.of_discrete)
-    integral_signs covariance_signs).2 1 ![2, 3] (by simp) (by simp)).2.2]
+  rw [((posSemidef_eq_integral_secondMomentMatrix diag_posSemidef).2 1 ![2, 3] (by simp)
+    (by simp)).2.2 (fun _ _ => MemLp.of_discrete) integral_signs covariance_signs]
   simp
 
 end DomainsTest.Biology.Neuroscience.SecondMomentDecoding
