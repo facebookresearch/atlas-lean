@@ -2,7 +2,9 @@
 
 Let $n \ge 1$ and let $H_0 = -\Delta$ on $H^2(\mathbb R^n) \subset L^2(\mathbb R^n)$ be the [self-adjoint](self-adjointness-of-the-free-laplacian.md) negative Laplacian with its [spectral resolution](../../spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md). For every $\psi \in L^2(\mathbb R^n)$, the scalar spectral measure $\mu_\psi$ of $H_0$ is purely [absolutely continuous](../../spectral-theory/spectrum-of-self-adjoint-operators/spectral-subspaces-of-the-three-measure-types.md) with respect to [Lebesgue measure](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md) on $\mathbb R$ and has density
 
-$$d\mu_\psi(\lambda) = \chi_{[0, \infty)}(\lambda)\, \frac{1}{2} \lambda^{n/2 - 1} \left(\int_{S^{n-1}} |\widehat\psi(\sqrt{\lambda}\, \omega)|^2\, d^{n-1}\omega\right) d\lambda.$$
+$$d\mu_\psi(\lambda) = \chi_{[0, \infty)}(\lambda)\, \frac{1}{2} \lambda^{n/2 - 1} \left(\int_{S^{n-1}} |\widehat\psi(\sqrt{\lambda}\, \omega)|^2\, d^{n-1}\omega\right) d\lambda,$$
+
+where $d^{n-1}\omega$ is surface measure on $S^{n-1}$ (counting measure on $\{\pm1\}$ when $n=1$).
 
 In particular, the spectrum of $H_0$ is purely absolutely continuous and equals $[0, \infty)$: $\sigma(H_0) = \sigma_{\mathrm{ac}}(H_0) = [0, \infty)$ and $\sigma_{\mathrm{sc}}(H_0) = \sigma_{\mathrm{pp}}(H_0) = \emptyset$.
 

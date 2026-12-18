@@ -18,7 +18,7 @@ $$
 
 - [Compactness of products of multiplication and Fourier multipliers](products-of-position-and-fourier-multipliers.md)
 - [Absolutely continuous spectrum of the free Laplacian](absolutely-continuous-spectrum-of-the-free-laplacian.md)
-- [Decay of unitary evolution under bounded relatively compact observations](decay-under-relatively-compact-observations.md)
+- [Decay of the absolutely continuous part of unitary evolution under bounded relatively compact observations](decay-under-relatively-compact-observations.md)
 - [Measurable function](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/measurable.md)
 - [Compact operators as a closed star ideal](../../../not-yet-classified/calkin/compact-endomorphism-closed-star-ideal.md)
 
