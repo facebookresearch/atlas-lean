@@ -7,3 +7,5 @@ These pages cover polynomial operators on distinct Hilbert tensor factors, their
 - [Spectral image formula for a tensor polynomial](spectral-image-formula-for-a-tensor-polynomial.md)
 - [Spectrum of the closed tensor product of two factors](spectrum-of-the-closed-tensor-product-of-two-factors.md)
 - [Spectrum of the closed tensor sum of two factors](spectrum-of-the-closed-tensor-sum-of-two-factors.md)
+- [Spectrum of a coordinate multiplier](spectrum-of-a-coordinate-multiplier.md)
+- [Inverse multiplier outside the closed polynomial image](tensor-polynomial-inverse-multiplier.md)

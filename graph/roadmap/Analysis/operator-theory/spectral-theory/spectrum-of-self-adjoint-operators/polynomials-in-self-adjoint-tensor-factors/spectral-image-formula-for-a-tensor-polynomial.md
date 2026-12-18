@@ -17,13 +17,17 @@ The closure on the right is ordinary closure in $\mathbb R$. For a closed operat
 
 ## Proof depends on
 
+
 - [Self-adjoint closure of a real tensor polynomial](self-adjoint-closure-of-a-real-tensor-polynomial.md)
 - [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../../separable-unbounded-spectral-multiplication.md)
 - [Spectral integration against a projection-valued measure](../../spectral-integration-against-a-pvm.md): use spectral localization near the chosen factor spectral values to control powers on the approximate eigenvectors.
+- [Inverse multiplier outside the closed polynomial image](tensor-polynomial-inverse-multiplier.md)
 
 ## Expansion
 
-Attach the Weyl-sequence argument and the bounded inverse multiplier outside the closed image in Theorem 4.17, p. 143. One way to justify passage to polynomial powers is to choose each factor vector in a shrinking spectral interval about its own spectral value; that localization is an additional detail, not a construction written out there.
+Establish that each polynomial value at a tuple of factor spectral points belongs to the spectrum by constructing a tensor-product Weyl sequence on the common power domain; then use closedness of the spectrum to include the closure of those values. Justify convergence of the residual for every monomial, not just the first-power residuals in the factors. One route is to choose unit factor vectors in the ranges of spectral projections onto shrinking intervals about the respective spectral points and prove convergence of the residuals for all powers through the degree of the polynomial. The proof of Theorem 4.17 asserts the Weyl-sequence step without giving this localization construction.
+
+For the opposite inclusion, decompose each factor into a possibly uncountable orthogonal sum of cyclic reducing subspaces and identify the closed tensor polynomial with the direct sum of the maximal multiplication operators on the resulting product-measure blocks. Show that each cyclic measure in factor $j$ is supported on $\sigma(A_j)$. For a real $z$ outside the closed polynomial image, separation gives a single lower bound $\varepsilon>0$ for $|P(x)-z|$ on the product of the full factor spectra, hence almost everywhere on every block. Use the block inverse multipliers, each bounded in norm by $1/\varepsilon$, to obtain a bounded direct-sum inverse, verifying that its range lies in the domain of the closed tensor polynomial.
 
 ## Sources
 
