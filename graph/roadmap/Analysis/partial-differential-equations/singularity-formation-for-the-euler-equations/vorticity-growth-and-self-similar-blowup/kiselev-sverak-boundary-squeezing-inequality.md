@@ -41,9 +41,9 @@ $$
 
 ## Expansion
 
-- Prove that on any interval where $0 < a(t) < b(t) < 1$, the moving bounds satisfy $\frac{d}{dt}(\log a(t) - \log b(t)) \le \frac{1}{2\pi}(\log a(t) - \log b(t)) + 2C$ (Kiselev and Šverák, 2014, arXiv:1310.4799v5, Section 4, proof of Theorem 1.1, p. 11).
+- Prove that on any interval where $0 < a(t) < b(t) < 1$, the moving bounds satisfy $\frac{d}{dt}(\log a(t) - \log b(t)) \le \frac{1}{2\pi}(\log a(t) - \log b(t)) + 2C$ (Kiselev and Šverák, 2014, Section 4, proof of Theorem 1.1, (4.13), p. 1217).
 
 ## Sources
 
 - A. Kiselev and V. Šverák, *Small scale creation for solutions of the incompressible two-dimensional Euler equation*, Ann. of Math. (2) 180(3) (2014), 1205–1220, Section 4, Proof of Theorem 1.1, lower and upper envelope estimates, logarithmic differential inequalities, and the final Gronwall estimate, [DOI:10.4007/annals.2014.180.3.9](https://doi.org/10.4007/annals.2014.180.3.9).
-- arXiv:1310.4799v5 (2014), read; published as A. Kiselev and V. Šverák, "Small scale creation for solutions of the incompressible two-dimensional Euler equation", *Annals of Mathematics* (2) 180(3) (2014), 1205–1220, doi:10.4007/annals.2014.180.3.9.
+- Read in the published version (*Annals of Mathematics* 180 (2014), 1205–1220, the journal's PDF); step locators are its printed pages.
