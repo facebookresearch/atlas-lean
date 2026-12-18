@@ -1,0 +1,45 @@
+# When every indecomposable module has finite length
+
+Let $R$ be a commutative ring with identity, and take unital $R$-modules. A module is indecomposable if it is nonzero and is not a direct sum of two nonzero submodules. For a maximal ideal $P$ write $R_P=(R\setminus P)^{-1}R$.
+
+The following conditions are equivalent:
+
+1. Every indecomposable $R$-module has finite composition length.
+2. For each maximal ideal $P$, the ideals of $R_P$ satisfy the descending chain condition and are totally ordered by inclusion.
+
+The local condition says that $R_P$ is an Artinian **chain ring**. Couchot calls a ring whose ideals are totally ordered a *valuation ring*; in this convention it may have zero divisors. The first condition quantifies over all indecomposables, not just finitely generated ones, and does not specify a common length bound.
+
+## Depends on
+
+- [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [Module over a semiring](../../../../Algebra/modules/module.md)
+- [Indecomposable modules](../../../../GroupTheory/group-rings/projective-modules-over-group-rings/is-indecomposable.md)
+- [Length of a module](../../graduate-commutative-algebra/filtrations-and-hilbert-functions/module-length.md)
+- [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../commutative-rings/maximal-ideal-field.md)
+- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../../ideals-and-constructions/localization-of-ideals-and-submodules/localization-prime-correspondence.md), for localization at $R\setminus P$ and extension of $P$ to $R_P$.
+- [Local ring](../../local-rings-and-residue-fields/local-ring.md)
+- [Artinian ring](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/artinian-ring.md)
+
+## Proof depends on
+
+- [Support of a module](../../../modules/module-support.md), for the maximal ideals in the support of a module.
+- [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md), for passage from an indecomposable module to its localization.
+- [A module has finite length iff it is both Artinian and Noetherian](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/finite-length-iff-artinian-noetherian.md), for the chain conditions implied by finite length.
+- [Finitely generated module](../../../modules/finitely-generated-module.md)
+- [Injective hull of a module](../../graduate-commutative-algebra/local-cohomology-and-duality/injective-hull.md), applied to the simple module $R/P$.
+- [Simple module over a ring](../../../../Algebra/modules/simple-module.md)
+
+In Theorem 3.4 Couchot uses Proposition 3.2 to pass from the local chain-ring condition to a single localization for each indecomposable. The proof then invokes Griffith’s Theorem 4.3. In the other direction, Couchot passes through finite generation, uses the injective hull of $R/P$ and Vámos’s results to obtain Artinianness of $R_P$, and uses Lemma 3.3 or Griffith’s Theorem 2.3 to obtain the ordering of its ideals.
+
+## Expansion
+
+Formalize the equivalence of (1) and (8) in Couchot, arXiv:math/0510068v2, Theorem 3.4 (p. 6). Express the local condition with ideals rather than a valuation-domain structure.
+
+## Related results
+
+- [Artinian rings and modules](../../../noetherian-and-artinian-rings/artinian-rings-and-modules/README.md)
+
+## Sources
+
+- François Couchot, [*Indecomposable Modules and Gelfand Rings*](https://doi.org/10.1080/00927870601041615), *Communications in Algebra* **35** (2007), 231–241. Locators in the author’s [arXiv:math/0510068v2](https://arxiv.org/pdf/math/0510068v2): conventions on rings and modules, p. 1; §2 for uniserial rings, p. 3; §3, Proposition 3.2, pp. 4–5, Lemma 3.3, pp. 5–6, and Theorem 3.4, clauses (1) and (8), p. 6. P. Griffith, *On the decomposition of modules and generalized left uniserial rings*, Theorems 2.3 and 4.3, and P. Vámos, *The dual of the notion of “finitely generated”*, Proposition 3 and Theorem 3, as invoked in Couchot’s proof on p. 6.

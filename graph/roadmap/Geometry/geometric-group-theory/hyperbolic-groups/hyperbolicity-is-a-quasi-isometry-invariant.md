@@ -6,7 +6,7 @@ Let $G$ and $H$ be finitely generated groups with finite generating sets $S$ and
 
 - [Word-hyperbolic groups](is-hyperbolic.md)
 - [Quasi-isometric embedding](../../../Geometry/metric-geometry/coarse-geometry/quasi-isometries/is-quasi-isometric-embedding.md)
-- [Quasi-isometric finitely generated groups](../word-metrics-and-quasi-isometries/quasi-isometric-finitely-generated-groups.md)
+- [Quasi-isometric finitely generated groups](../actions-and-coarse-geometry/quasi-isometric-groups/quasi-isometric-finitely-generated-groups.md)
 - [Finitely generated group](../../../GroupTheory/presentations-and-decision-problems/finite-generation-and-presentation/generators-and-relations/finitely-generated-group.md)
 
 ## Proof depends on
