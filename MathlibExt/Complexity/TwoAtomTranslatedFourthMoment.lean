@@ -26,8 +26,9 @@ after adding one. All moments here are about zero, not the moving mean.
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 9.1, p. 270, which asks for a b-reasonable variable whose
 translate by one fails a prescribed larger bound B. The exact maximum raw fourth-to-squared-
-second moment ratio over all translates of a two-atom variable and its attaining translates are
-proved here. This concerns raw moments, not central kurtosis. -/
+second moment ratio over all translates of a two-atom variable, and the fact that a translate
+sending one atom to zero attains it, are derived here. This concerns raw moments, not central
+kurtosis. -/
 theorem two_atom_translated_fourth_moment :
     let R := fun (p a b : ℝ) => (p*a^4+(1-p)*b^4)/(p*a^2+(1-p)*b^2)^2
     (∀ p ∈ Set.Ioo (0 : ℝ) 1, ∀ x y : ℝ, x ≠ y →
