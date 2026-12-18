@@ -261,12 +261,10 @@ private theorem not_injective (D : Type) [DivisionRing D] (f : Grp →* Dˣ) :
   have hone : F 1 = 1 := by simp [hF]
   -- The central involution goes to `-1`.
   have hZ : F elemZ = -1 := by
-    have h₁ : (F elemZ - 1) * (F elemZ + 1) = 0 := by
-      rw [show (F elemZ - 1) * (F elemZ + 1) = F elemZ * F elemZ - 1 by noncomm_ring,
-        ← hmul, elemZ_mul_elemZ, hone, sub_self]
-    rcases mul_eq_zero.1 h₁ with h | h
-    · exact absurd (hinj _ _ (by rw [hone]; exact sub_eq_zero.1 h)) elemZ_ne_one
-    · exact eq_neg_of_add_eq_zero_left h
+    have h₁ : F elemZ * F elemZ = 1 := by rw [← hmul, elemZ_mul_elemZ, hone]
+    rcases mul_self_eq_one_iff.1 h₁ with h | h
+    · exact absurd (hinj _ _ (by rw [hone]; exact h)) elemZ_ne_one
+    · exact h
   -- The element of order three goes to a root of `C² + C + 1`.
   have hC : F elemC * F elemC + F elemC + 1 = 0 := by
     have h₁ : (F elemC - 1) * (F elemC * F elemC + F elemC + 1) = 0 := by
@@ -286,12 +284,7 @@ private theorem not_injective (D : Type) [DivisionRing D] (f : Grp →* Dˣ) :
     calc F elemC * -1 + F elemI + F elemI * -1 + F elemC * F elemC * -1
         = -(F elemC * F elemC + F elemC + 1) + 1 := by noncomm_ring
       _ = 1 := by rw [hC, neg_zero, zero_add]
-  have hX₁ : X = 1 ∨ X = -1 := by
-    have h₁ : (X - 1) * (X + 1) = 0 := by
-      rw [show (X - 1) * (X + 1) = X * X - 1 by noncomm_ring, hX₂, sub_self]
-    rcases mul_eq_zero.1 h₁ with h | h
-    · exact Or.inl (sub_eq_zero.1 h)
-    · exact Or.inr (eq_neg_of_add_eq_zero_left h)
+  have hX₁ : X = 1 ∨ X = -1 := mul_self_eq_one_iff.1 hX₂
   -- Hence the images of `elemG` and `elemH` commute, but `elemG` and `elemH` do not.
   have hcomm : F elemG * F elemH = F elemH * F elemG := by
     have hG : F elemG = X - F elemH := by rw [hX]; abel

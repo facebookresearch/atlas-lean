@@ -62,6 +62,15 @@ private lemma natLog_add_one_mul_log_two_le {ℓ r : ℕ} (hℓ : 1 ≤ ℓ) (hr
   have h4 : Real.log 2 ≤ Real.log ((ℓ : ℝ) * r) := Real.log_le_log two_pos h2'
   nlinarith
 
+/-- For reals `a, c, d, r, y` with `0 ≤ c`, `0 ≤ r` and `d = 2 c`, if `a log 2 ≤ 2 y` then
+`c r a ≤ (d / log 2) r y`. -/
+private lemma mul_le_div_log_two_mul_of_mul_log_two_le {a c d r y : ℝ} (hc : 0 ≤ c)
+    (hcd : 2 * c = d) (hr : 0 ≤ r) (h : a * Real.log 2 ≤ 2 * y) :
+    c * r * a ≤ d / Real.log 2 * r * y := by
+  rw [← hcd, show 2 * c / Real.log 2 * r * y = c * r * (2 * y) / Real.log 2 by ring,
+    le_div_iff₀ (Real.log_pos one_lt_two)]
+  nlinarith [mul_le_mul_of_nonneg_left h (mul_nonneg hc hr)]
+
 namespace SetFamily
 
 /-- **Spread families contain many pairwise disjoint members, with an absolute constant.** There
@@ -92,12 +101,8 @@ public theorem exists_const_pairwiseDisjoint_of_isRelSpread :
     simp
   push Not at h11
   refine exists_pairwiseDisjoint_of_isRelSpread hF hne hℓ hs (hκ.trans' ?_)
-  have hkey := natLog_add_one_mul_log_two_le hℓ1 hr h11
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  have hr' : (0 : ℝ) ≤ r := by positivity
-  rw [show 128 / Real.log 2 * r * Real.log (ℓ * r) = 128 * r * Real.log (ℓ * r) / Real.log 2 by
-    ring, le_div_iff₀ hl2]
-  nlinarith
+  exact mul_le_div_log_two_mul_of_mul_log_two_le (c := 64) (d := 128) (by norm_num) (by norm_num)
+    (Nat.cast_nonneg r) (natLog_add_one_mul_log_two_le hℓ1 hr h11)
 
 end SetFamily
 
@@ -131,15 +136,11 @@ public theorem exists_const_isDeltaSystem_of_log_mul_pow_lt_card :
     exact ⟨{a}, singleton_subset_iff.2 ha, card_singleton a, ∅, by simp⟩
   push Not at h11
   refine exists_isDeltaSystem_of_log_pow_lt_card r ℓ F (fun A hA => (hF A hA).le) ?_
-  have hkey := natLog_add_one_mul_log_two_le hℓ hr h11
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  have hr' : (0 : ℝ) ≤ r := by positivity
   have hbase : ((128 * r * (Nat.log 2 ℓ + 1) : ℕ) : ℝ) ≤
       256 / Real.log 2 * r * Real.log (ℓ * r) := by
-    rw [show 256 / Real.log 2 * r * Real.log (ℓ * r) = 256 * r * Real.log (ℓ * r) / Real.log 2
-      by ring, le_div_iff₀ hl2]
     push_cast
-    nlinarith
+    exact mul_le_div_log_two_mul_of_mul_log_two_le (by norm_num) (by norm_num)
+      (Nat.cast_nonneg r) (natLog_add_one_mul_log_two_le hℓ hr h11)
   have := (pow_le_pow_left₀ (by positivity) hbase ℓ).trans_lt hcard
   exact_mod_cast this
 
@@ -156,19 +157,14 @@ public theorem exists_const_isDeltaSystem_of_log_pow_le_card :
         ∃ S ⊆ F, #S = r ∧ IsDeltaSystem S := by
   refine ⟨512 / Real.log 2, fun {α} _ r ℓ hr hℓ F hF hcard => ?_⟩
   refine exists_isDeltaSystem_of_log_pow_lt_card r ℓ F (fun A hA => (hF A hA).le) ?_
-  have hl2 : 0 < Real.log 2 := Real.log_pos one_lt_two
-  have hℓ' : (2 : ℝ) ≤ ℓ := by exact_mod_cast hℓ
-  have hr' : (2 : ℝ) ≤ r := by exact_mod_cast hr
-  have h1 : (Nat.log 2 ℓ : ℝ) * Real.log 2 ≤ Real.log ℓ := by
-    have := Real.natLog_le_logb ℓ 2
-    rw [Real.logb, Nat.cast_ofNat, le_div_iff₀ hl2] at this
-    exact_mod_cast this
-  have h4 : Real.log 2 ≤ Real.log ℓ := Real.log_le_log two_pos hℓ'
+  have hkey : ((Nat.log 2 ℓ : ℝ) + 1) * Real.log 2 ≤ 2 * Real.log ℓ := by
+    simpa using natLog_add_one_mul_log_two_le (r := 1) (by omega) le_rfl (by omega)
   have hbase : ((128 * r * (Nat.log 2 ℓ + 1) : ℕ) : ℝ) < 512 / Real.log 2 * r * Real.log ℓ := by
-    rw [show 512 / Real.log 2 * r * Real.log ℓ = 512 * r * Real.log ℓ / Real.log 2 by ring,
-      lt_div_iff₀ hl2]
     push_cast
-    nlinarith
+    calc 128 * (r : ℝ) * (Nat.log 2 ℓ + 1) < 256 * r * (Nat.log 2 ℓ + 1) := by gcongr; norm_num
+      _ ≤ 512 / Real.log 2 * r * Real.log ℓ :=
+        mul_le_div_log_two_mul_of_mul_log_two_le (by norm_num) (by norm_num) (Nat.cast_nonneg r)
+          hkey
   have := (pow_lt_pow_left₀ hbase (by positivity) (by omega : ℓ ≠ 0)).trans_le hcard
   exact_mod_cast this
 
