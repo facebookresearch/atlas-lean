@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Batteries.Util.ProofWanted
-public import WantedExt.ComputerScience.MonotonePolygonsWanted
+public import CSLibExt.Algorithms.Lean.Geometry.MonotonePolygonDefinitions
 public import WantedExt.ComputerScience.PolygonTriangulationWanted
 
 /-!
