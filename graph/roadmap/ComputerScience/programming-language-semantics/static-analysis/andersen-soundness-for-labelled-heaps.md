@@ -1,8 +1,20 @@
 # Soundness of Andersen's analysis for labelled allocation sites
 
-Consider a program whose normalized pointer operations are $x := \&y$, $x := y$, $x := {*}y$, ${*}x := y$ and allocations $x := \mathtt{malloc}()$, where $x$ and $y$ are variables. The intended analysis uses the least solution of Andersen's inclusion constraints, with one summary vertex per allocation site: it treats an allocation $x := \mathtt{malloc}()$ at site $i$ as $x := \&m_i$, where the summary vertex $m_i$, the abstract cell of site $i$ in those constraints, stands for every cell allocated at site $i$. It is flow-insensitive and context-insensitive: there is one points-to set per vertex, independent of program point and calling context.
+Fix an intraprocedural pointer assignment problem $(X,A)$ with variables $X$. The normalized assignments in $A$ have the forms $x := \&y$, $x := y$, $x := {*}y$, ${*}x := y$ and $x := \mathtt{malloc}_i()$, with $x,y \in X$. Each allocation site has its own label $i$, retained on every execution of that assignment.
 
-The target theorem is coverage of every realizable pointer by these sets. In particular, if a variable or heap cell $u$ holds the address of a cell allocated at site $i$ in any reachable state, the points-to set of the vertex representing $u$ must contain the summary vertex for $i$.
+The target concerns defined finite traces of assignments from $A$, starting with the exact graph $(X,\varnothing)$. Write $s(u)=v$ for an edge from $u$ to $v$ in the current graph. A missing outgoing edge makes the corresponding read undefined. Each step overwrites just the destination's outgoing edge, adding it if absent. All reads use the same pre-state, even when locations alias. If any required read is undefined, there is no step.
+
+- Address taking, copying and loading set the target of $x$ to $y$, $s(y)$ and $s(s(y))$, respectively.
+- A store ${*}x := y$ sets the target of $s(x)$ to $s(y)$.
+- Allocation adds a fresh cell with no outgoing edge, records its site $i$ and makes $x$ point to it.
+
+The abstraction $\alpha$ fixes each variable and sends every cell allocated at site $i$ to the same token $m_i$. These tokens are distinct from variables and from one another for different sites. Let $\mathrm{pt}$ be the least solution of Andersen's inclusion constraints for $A$, treating $x := \mathtt{malloc}_i()$ as $x := \&m_i$. There is one points-to set per abstract vertex, independent of program point or calling context.
+
+The soundness target is the following invariant for every edge $u \to v$ in every graph reached by such a trace, including the initial graph:
+
+$$\alpha(v) \in \mathrm{pt}(\alpha(u)).$$
+
+It does not require every abstract edge to be realizable.
 
 ## Depends on
 
@@ -18,12 +30,13 @@ The target theorem is coverage of every realizable pointer by these sets. In par
 
 ## Expansion
 
-- Specify the concrete steps for the normalized operations, including fresh allocation, initialization and the treatment of undefined reads.
-- State the soundness theorem for those steps and the least solution, with a source proving coverage for both variables and heap cells.
+- Give the site-labelled step relation and the abstraction above as separate definitions with a settling source.
+- State the invariant with a source proving it for defined traces with fresh allocation.
 
 ## Sources
 
-- S. Blackshear, B.-Y. E. Chang, S. Sankaranarayanan and M. Sridharan, [*The Flow-Insensitive Precision of Andersen's Analysis in Practice*](https://plv.colorado.edu/bec/papers/sas11-ptaprecision.pdf), SAS 2011, author copy, §2, PDF pp. 3–4 (Definition 1, the four rules and the translation of an allocation), and §§3.1–3.2, PDF p. 8 (calling contexts and allocation sites).
+- S. Blackshear, B.-Y. E. Chang, S. Sankaranarayanan and M. Sridharan, [*The Flow-Insensitive Precision of Andersen's Analysis in Practice*](https://plv.colorado.edu/bec/papers/sas11-ptaprecision.pdf), SAS 2011, author copy, §2, PDF pp. 3–4 (exact graphs, the initial graph and traces in Definition 1, the four rules and the translation of an allocation), §3.1, PDF pp. 5–6 (simultaneous premises), and §§3.1–3.2, PDF p. 8 (calling contexts and allocation sites).
+- S. Blackshear, B.-Y. E. Chang, S. Sankaranarayanan and M. Sridharan, [*The Flow-Insensitive Precision of Andersen's Analysis in Practice*](https://plv.colorado.edu/bec/papers/CU-CS-1083-11-ptaprecision.pdf), University of Colorado Boulder technical report CU-CS-1083-11, 2011, Appendix A.1, Definitions 3–4, p. 23 (PDF p. 25). This companion report details the intended steps, including missing edges and fresh cells, but does not settle the soundness target.
 - A. A. Mathiasen and A. Pavlogiannis, [*The Fine-Grained and Parallel Complexity of Andersen's Pointer Analysis*](https://arxiv.org/pdf/2006.01491v3), arXiv:2006.01491v3, §2.1, Table 1 and p. 1:5 (the four constraints and their least solution, not the concrete heap semantics). Published in *Proceedings of the ACM on Programming Languages* 5, POPL, 2021, [doi:10.1145/3434315](https://doi.org/10.1145/3434315) (not read; unverified).
 - Background on the analysis: A. Møller and M. I. Schwartzbach, [*Static Program Analysis*](https://cs.au.dk/~amoeller/spa/), Aarhus University lecture notes, 2022 (not read; unverified).
 - Original attribution: L. O. Andersen, *Program Analysis and Specialization for the C Programming Language*, PhD thesis, University of Copenhagen, 1994 (not read; unverified).
