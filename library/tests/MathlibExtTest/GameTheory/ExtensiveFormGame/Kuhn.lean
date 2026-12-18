@@ -290,7 +290,7 @@ theorem absentMinded_no_mixed_equivalent (μ : MixedStrategy Act ()) (π : ∀ i
   rw [bind_pureDistribution_update_apply, behaviorDistribution_update_apply,
     absentMinded_trace_disagree] at h'
   have hz : seqMass μ [⟨false, true⟩, ⟨false, false⟩] = 0 := by
-    rw [seqMass_eq_tsum]
+    rw [seqMass, PMF.toOuterMeasure_apply]
     refine tsum_eq_zero_iff.2 fun s => Set.indicator_of_notMem (fun hs => ?_) _
     have h₁ := hs ⟨false, true⟩ (by simp)
     have h₂ := hs ⟨false, false⟩ (by simp)

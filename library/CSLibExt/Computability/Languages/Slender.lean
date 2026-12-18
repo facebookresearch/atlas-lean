@@ -99,10 +99,6 @@ theorem countAtLength_mono {L M : Language α} (h : L ≤ M) (n : ℕ) :
     countAtLength L n ≤ countAtLength M n :=
   Set.encard_le_encard fun _ hw => ⟨h hw.1, hw.2⟩
 
-/-- Each length fiber of a `k`-slender language is finite, even for an infinite alphabet. -/
-theorem IsKSlender.finite_fiber {L : Language α} {k : ℕ} (h : IsKSlender L k) (n : ℕ) :
-    (lengthFiber L n).Finite := Set.finite_of_encard_le_coe (h.2 n)
-
 /-- Thinness means that any two words of the same length belonging to the language are equal. -/
 theorem isThin_iff {L : Language α} :
     IsThin L ↔ ∀ u v : List α, u ∈ L → v ∈ L → u.length = v.length → u = v := by

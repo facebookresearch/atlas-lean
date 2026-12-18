@@ -67,13 +67,7 @@ private theorem genFun_eq :
 
 private theorem hasProd_euler (k : ℕ) (hk : 0 < k) :
     HasProd (fun i : ℕ => (1 : ℤ⟦X⟧) - (X ^ (i + 1)) ^ k) (𝔣 k) := by
-  suffices Multipliable (fun i : ℕ => (1 : ℤ⟦X⟧) - X ^ (k * (i + 1))) by
-    simpa [qEulerProduct, ← pow_mul, mul_comm] using this.hasProd
-  simp_rw [sub_eq_add_neg]
-  apply WithPiTopology.multipliable_one_add_of_tendsto_order_atTop_nhds_top
-  simp only [order_neg, order_X_pow]
-  exact ENat.tendsto_natCast_nhds_top.comp <| Filter.tendsto_atTop_mono
-    (fun i => Nat.le_mul_of_pos_left (i + 1) hk) (Filter.tendsto_add_atTop_nat 1)
+  simpa [← pow_mul, mul_comm] using hasProd_qEulerProduct k hk.ne'
 
 -- The factor for a part of size i + 1 is geometric, with its linear term
 -- removed exactly when the part is odd.

@@ -26,7 +26,6 @@ when `β̃_c > 0`.
 
 - `bc_le_tildeBc_ising` : `β_c ≤ β̃_c` from positivity above `β̃_c`
 - `tildeBc_le_bc_ising` : `β̃_c ≤ β_c` from vanishing below `β̃_c`
-- `bc_eq_ising` : `β_c = β̃_c`
 - `bc_eq_ising_of_meanfield` : `β_c = β̃_c` from the mean-field bound
 
 ## iii. Table of contents
@@ -88,14 +87,6 @@ lemma tildeBc_le_bc_ising
   rw [hz] at hβ
   exact lt_irrefl 0 hβ.2
 
-lemma bc_eq_ising
-    (hbdd : BddBelow (positiveMagnetizationSet d))
-    (hne : (positiveMagnetizationSet d).Nonempty)
-    (hpos : ∀ β, tildeBetaCIsing d < β → 0 < magnetization d β)
-    (hzero : ∀ β, 0 ≤ β → β < tildeBetaCIsing d → magnetization d β = 0) :
-    betaC d = tildeBetaCIsing d :=
-  le_antisymm (bc_le_tildeBc_ising hbdd hpos) (tildeBc_le_bc_ising hne hzero)
-
 /-! ## B. Positivity from the mean-field bound -/
 
 lemma posMag_of_meanfield_sqrt (htc_pos : 0 < tildeBetaCIsing d)
@@ -142,7 +133,7 @@ lemma bc_eq_ising_of_items
   have hne : (positiveMagnetizationSet d).Nonempty := by
     refine ⟨tildeBetaCIsing d + 1, ?_⟩
     exact ⟨by linarith [tildeBetaCIsing_nonneg (d := d)], hpos _ (by linarith)⟩
-  exact bc_eq_ising hbdd hne hpos hzero
+  exact le_antisymm (bc_le_tildeBc_ising hbdd hpos) (tildeBc_le_bc_ising hne hzero)
 
 lemma bc_eq_ising_of_meanfield (htc_pos : 0 < tildeBetaCIsing d)
     (hbdd : BddBelow (positiveMagnetizationSet d))
@@ -151,7 +142,8 @@ lemma bc_eq_ising_of_meanfield (htc_pos : 0 < tildeBetaCIsing d)
       Real.sqrt (1 - (tildeBetaCIsing d / β) ^ 2) ≤ magnetization d β)
     (hzero : ∀ β, 0 ≤ β → β < tildeBetaCIsing d → magnetization d β = 0) :
     betaC d = tildeBetaCIsing d :=
-  bc_eq_ising hbdd hne (posMag_of_meanfield_sqrt htc_pos hsqrt) hzero
+  le_antisymm (bc_le_tildeBc_ising hbdd (posMag_of_meanfield_sqrt htc_pos hsqrt))
+    (tildeBc_le_bc_ising hne hzero)
 
 end Sharpness
 
