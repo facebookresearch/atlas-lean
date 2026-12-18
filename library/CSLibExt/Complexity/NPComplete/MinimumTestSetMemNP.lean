@@ -87,7 +87,6 @@ test at each position of `J` below `|C|`. -/
 private theorem exists_sublist (C : List (List ℕ)) (J : List ℕ) :
     ∃ T : List (List ℕ), T.Sublist C ∧ T.length ≤ J.length ∧
       ∀ j ∈ J, (hj : j < C.length) → C[j] ∈ T := by
-  classical
   let I := (List.finRange C.length).filter fun k : Fin C.length => decide ((k : ℕ) ∈ J)
   refine ⟨I.map C.get, ?_, ?_, ?_⟩
   · have h := (List.filter_sublist (p := fun k : Fin C.length => decide ((k : ℕ) ∈ J))
@@ -418,7 +417,6 @@ private theorem polyVerify : IsPolyTime verify := by
 -- the number of test entries.
 private theorem le_length_flatten_add_one {i : MinimumTestSetInstance}
     (hf : MinimumTestSetFeasible i) : i.1 ≤ i.2.1.flatten.length + 1 := by
-  classical
   obtain ⟨n, C, K⟩ := i
   obtain ⟨T, hT, -, hsep⟩ := hf
   have hout : ((Finset.range n).filter fun a => a ∉ C.flatten).card ≤ 1 := by
@@ -470,7 +468,6 @@ private theorem length_certificate_le {x : List Bool} {i : MinimumTestSetInstanc
 checkable in polynomial time. -/
 public theorem minimumTestSet_mem_NP :
     minimumTestSetDec ∈ Cslib.Complexity.NP := by
-  classical
   refine ⟨Polynomial.C 7 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
   cases hx : bitDecode (α := MinimumTestSetInstance) x with
   | none =>
