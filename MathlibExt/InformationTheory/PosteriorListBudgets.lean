@@ -149,8 +149,7 @@ theorem upper {X Y : Type*} [Fintype X] [Fintype Y] (p u : X × Y → ℝ)
 finite and nonempty and the joint law normalized and nonnegative. For each real budget from
 zero to the number of messages, some nonnegative posterior threshold $t$ and tie probability
 $s\in[0,1]$ attain the budget exactly. This list achieves the upper bound at $t$, so no other
-random list of that mean size or less improves its success. One Bernoulli choice for all
-ties at an observation suffices; ties need not be sampled independently.
+random list of that mean size or less improves its success.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.5, Problem 5.3, p. 160, asks about unique random-error decoding under distance and rate
@@ -219,8 +218,7 @@ private lemma slack {X Y : Type*} [Fintype X] [Fintype Y] (p u : X × Y → ℝ)
 policy has feasible inclusion probabilities and mean size at most $B$. At a fixed price
 $t≥0$, it meets the linear upper bound exactly if and only if unused budget has zero price,
 all entries with $p(x,y)>t p_Y(y)$ are included with probability one, and all entries below
-that threshold are excluded. Equal-scoring entries are unrestricted by this test. When $t$
-is the optimal price this describes all optimal policies, not only the common-coin mixture.
+that threshold are excluded. Equal-scoring entries are unrestricted by this test.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1, Proposition 5.5(2), p. 134, tests list cardinality at each word. The price-based equality
