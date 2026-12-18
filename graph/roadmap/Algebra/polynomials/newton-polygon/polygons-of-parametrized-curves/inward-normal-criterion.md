@@ -12,7 +12,8 @@ With equality of polygons understood up to this translation:
 ## Depends on
 
 - [Lattice polygon](../../../../Geometry/discrete-geometry/part-01/pick-s-theorem/lat-poly.md) supplies the integer vertices; convexity and positive area give the two-dimensional polygons in the theorem.
-- [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md) describes algebraic closedness; here $K$ itself is assumed algebraically closed.
+- [Algebraically closed field](../../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/algebraically-closed-field.md) specifies the hypothesis on $K$.
+- [Irreducible elements in a monoid](../../../../Algebra/divisibility-and-gcd/irreducible-elements.md), read in the multiplicative monoid of the domain $K[x^{\pm1},y^{\pm1}]$, gives the irreducible Laurent equation for $C_\rho$.
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md) gives $K[t]$, whereas [Laurent polynomials](../../../../AlgebraicGeometry/varieties-and-projective-geometry/tropical-varieties/laurent-poly.md) gives $K[t,t^{-1}]$ for one variable and the coordinate ring $K[x^{\pm1},y^{\pm1}]$ of the torus for two.
 - [Zariski Closure](../../../../AlgebraicGeometry/not-yet-classified/affine-tangent/zariski-closure.md) gives closure by vanishing equations, taken here in the torus rather than in the whole affine plane.
 - [Newton polygon of a finite set of exponents](../../../../AlgebraicGeometry/varieties-and-projective-geometry/bernstein-s-theorem-on-sparse-polynomial-systems/newton-polygon.md) allows the integer exponents of a Laurent equation, extending the [Newton polygon](../newton-polygon.md) for ordinary bivariate polynomials.
