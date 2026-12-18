@@ -22,17 +22,16 @@ open scoped Topology
 private lemma positiveS {k : ℕ} (hk : 0 < k) : 0 < stirlingSeq k := by
   dsimp [stirlingSeq]; positivity
 
-/-- **The maximal Gaussian radial density tends to the reciprocal square root of pi.**
-In dimension $n+1$, substituting the maximizing radius $\sqrt n$ into the radial density
-leaves $\sqrt2\,(n/2)^{n/2}e^{-n/2}/\Gamma((n+1)/2)$. Along all natural dimensions this
-quantity tends to $1/\sqrt\pi$. The displayed expression fixes the normalization; the
-claim concerns peak height, not the dependence on radius or dimension monotonicity.
+/-- **An explicit Gamma-ratio sequence tends to $1/\sqrt\pi$.**
+As $n\to\infty$ along the natural numbers, the quantity
+$\sqrt2\,(n/2)^{n/2}e^{-n/2}/\Gamma((n+1)/2)$ tends to $1/\sqrt\pi$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 11.17(c), p. 373, referring to formula (11.46) on p. 372, which
-asks for monotonicity and the limit of the maximal Gaussian ball surface area. The large-
-dimension limit of the explicit peak formula is proved here; the geometric surface-area
-characterization and monotonicity between all successive dimensions are not claimed. -/
+May 2021 arXiv edition, Exercise 11.17(c), p. 373, referring to formula (11.46) on p. 372.
+This is the limit part of Exercise 11.17(c). In that exercise this expression is $S(n+1)$, the
+value of the Gaussian surface area (11.46) of the radius-$r$ ball in $\mathbb R^{n+1}$ at its
+maximizing radius $r=\sqrt n$. That identification, its maximality and the monotonicity of $S$
+are not formalized here. -/
 theorem gaussian_radial_peak_limit :
     Tendsto (fun n : ℕ => sqrt 2*((n:ℝ)/2)^((n:ℝ)/2)*exp (-(n:ℝ)/2)/Gamma (((n:ℝ)+1)/2))
       atTop (𝓝 (1/sqrt π)) := by
