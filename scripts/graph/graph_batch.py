@@ -166,6 +166,7 @@ import subprocess
 import sys
 import tempfile
 import textwrap
+import tomllib
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -495,11 +496,37 @@ def tree_files(commit: str, *paths: str) -> set[str]:
     return {os.fsdecode(path) for path in listing.split(b"\0") if path}
 
 
-def changed_between(older: str, newer: str) -> list[str]:
+def relocated(old: str, new: str) -> bool:
+    """Whether renaming *old* to *new* is the move of a library's folder under library/ (lakefile.toml's srcDir): from
+    the library's folder at the top to its folder there, the rest of the path the same. A module keeps its name."""
+    library, _, rest = old.partition("/")
+    return library in wiki.LIBRARIES and bool(rest) and new == f"{wiki.source_folder(library)}/{rest}"
+
+
+def changed_between(older: str, newer: str, relocations: bool = True) -> list[str]:
     """The files that differ between *older* and *newer*, both read in the checkout's folder (seen): the move from
-    blueprint/ to graph/ changes none."""
-    return sorted(os.fsdecode(path) for path in git("diff", "--name-only", "--no-renames", "-z", seen(older),
-                                                    seen(newer), "--").split(b"\0") if path)
+    blueprint/ to graph/ changes none. Unless *relocations* is false, the move of the libraries' folders under
+    library/ changes none either: a file it only relocates (relocated), its content the same, is no change to what
+    the Lean holds. Any other rename is a change of both of its paths, and so is every rename without *relocations*,
+    which a check of the files a commit may change takes."""
+    if not relocations:
+        return sorted(os.fsdecode(path) for path in git("diff", "--name-only", "--no-renames", "-z", seen(older),
+                                                        seen(newer), "--").split(b"\0") if path)
+    fields = [os.fsdecode(field) for field in git("diff", "--name-status", "--find-renames=100%", "-z", seen(older),
+                                                  seen(newer), "--").split(b"\0")]
+    changed: set[str] = set()
+    at = 0
+    while at < len(fields) and fields[at]:
+        status = fields[at]
+        if status[:1] in ("R", "C"):
+            old, new = fields[at + 1], fields[at + 2]
+            at += 3
+            if not (status[:1] == "R" and relocated(old, new)):
+                changed.update((old, new) if status[:1] == "R" else (new,))
+        else:
+            changed.add(fields[at + 1])
+            at += 2
+    return sorted(changed)
 
 
 def batch_path(path: str) -> bool:
@@ -510,9 +537,8 @@ def batch_path(path: str) -> bool:
 
 def library_module(path: str) -> str | None:
     """The module a Lean file of one of the five libraries is, as scripts/taxonomy.json keys it, or None."""
-    if path.endswith(".lean") and path.split("/", 1)[0] in wiki.LIBRARIES and "/" in path:
-        return path.removesuffix(".lean")
-    return None
+    parts = wiki.module_parts(path) if path.endswith(".lean") else ()
+    return "/".join(parts) if len(parts) > 1 and parts[0] in wiki.LIBRARIES else None
 
 
 def trailer_block(message: str) -> list[str]:
@@ -576,7 +602,8 @@ def batch_of(commit: str, head: str) -> tuple[str, str] | None:
         return None
     if base not in mainline(head) or through not in mainline(head) or not is_ancestor(base, through):
         return None
-    changed = changed_between(through, commit)
+    # Every path the commit changes, a file it only moves included (relocations=False).
+    changed = changed_between(through, commit, relocations=False)
     if not changed or not all(batch_path(path) or path == RETIRED_PATH and holds_retired(through, commit)
                               and before_retirement(through) for path in changed):
         return None
@@ -1343,7 +1370,7 @@ def parse_place(value: str) -> tuple[str, str, str | None]:
         raise ValueError("it is not `<module> -> <field>` or `<module> -> <field> | <topic>`")
     module, to, title = match.group("module", "to", "title")
     if not MODULE.fullmatch(module) or module.split("/", 1)[0] not in wiki.LIBRARIES:
-        raise ValueError("it names no module of the five libraries, as a path without `.lean`")
+        raise ValueError("it names no module of the five libraries, as a path without `library/` and `.lean`")
     if title is not None and (len(title) > TITLE_LIMIT or not title.isprintable() or UNSAFE & set(title)
                               or "://" in title):
         raise ValueError(f"its topic is not one line of at most {TITLE_LIMIT} printable characters free of "
@@ -1356,11 +1383,40 @@ def parse_place(value: str) -> tuple[str, str, str | None]:
 
 def default_title(head: str, module: str) -> str:
     """The topic title of a module a `Place:` line names without one: its docstring's `# ` heading, as a page title,
-    else its name, as generate_wiki titles a module's page, or, for a name that says nothing (GENERIC), its folder's."""
-    text = (blob(head, f"{module}.lean") or b"").decode("utf-8", "replace")
+    else its name, as generate_wiki titles a module's page, or, for a name that says nothing (GENERIC), its folder's.
+    The module's file is read where *head* has it (library_folders): at the top in a commit from before the libraries
+    moved under library/, as a batch made then and verified after the move needs."""
+    library, *rest = module.split("/")
+    place = library_folders(head).get(library) or wiki.source_folder(library)
+    text = (blob(head, Path(place, *rest).with_suffix(".lean").as_posix()) or b"").decode("utf-8", "replace")
     *folder, name = module.split("/")
     return (wiki.page_title(wiki.module_heading(text))
             or wiki.topic_title(folder[-1] if name in GENERIC and len(folder) > 1 else name))
+
+
+# The libraries' folders library_folders read, by repository and commit: only for a commit named by its full id.
+_LIBRARY_FOLDERS: dict[tuple[str, str], dict[str, str]] = {}
+
+
+def library_folders(commit: str) -> dict[str, str]:
+    """Each library's folder at *commit*, by its name, as that commit's lakefile.toml gives it: its srcDir followed by
+    its name (library/<library>, or library/tests/<library> for a test library), or its name alone at the top in a
+    commit from before that layout, which has no srcDir. Empty for a commit whose lakefile.toml cannot be read."""
+    key = (str(wiki.ROOT), commit)
+    if key in _LIBRARY_FOLDERS:
+        return _LIBRARY_FOLDERS[key]
+    try:
+        lakefile = tomllib.loads((blob(commit, "lakefile.toml") or b"").decode("utf-8"))
+    except (UnicodeDecodeError, tomllib.TOMLDecodeError):
+        lakefile = {}
+    libraries = lakefile.get("lean_lib", [])
+    found = {library["name"]: Path(library.get("srcDir", "."), library["name"]).as_posix()
+             for library in (libraries if isinstance(libraries, list) else [])
+             if isinstance(library, dict) and isinstance(library.get("name"), str)
+             and isinstance(library.get("srcDir", "."), str)}
+    if re.fullmatch(r"[0-9a-f]{40}|[0-9a-f]{64}", commit):
+        _LIBRARY_FOLDERS[key] = found
+    return found
 
 
 def fields_of(taxonomy: dict) -> set[str]:
@@ -1587,7 +1643,9 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
     files, old_files = tree_files(head), tree_files(base)
     modules = {module for path in files if (module := library_module(path))}
     old_modules = {module for path in old_files if (module := library_module(path))}
-    folders = {"/".join(path.split("/")[:end]) for path in files for end in range(1, path.count("/") + 1)}
+    # Folders as scripts/taxonomy.json names them, from the module path of each file (wiki.module_parts): a folder of
+    # library/<library>/... is the library's folder <library>/..., in a commit from before that layout too.
+    folders = {"/".join(parts[:end]) for path in files for parts in [wiki.module_parts(path)] for end in range(1, len(parts))}
     plan = PlacementPlan()
 
     @functools.cache
@@ -1614,7 +1672,7 @@ def placement_plan(base: str, head: str, bodies: dict[int, str], indexes=None) -
                 before = old_index.declarations.get(name)
                 if before is None:
                     continue
-                source = before.path.with_suffix("").as_posix()
+                source = "/".join(wiki.module_parts(before.path))
                 spot = placement_of(source, placements) or placement_of(source, old_placements)
                 spots.add((spot["to"], spot["title"]) if spot else None)
                 sources.add(source)
@@ -2359,7 +2417,8 @@ def keyed_targets(commit: str, paths: set[str], taxonomy: dict, index=None) -> d
         index = index if index is not None else index_project(root, exclude_roots=sync.EXCLUDED)
         with sync.relocated(root=root):
             for library in wiki.LIBRARIES:
-                if not (root / library).is_dir():
+                # library/<library>, or the library's own folder in a commit from before that layout.
+                if not wiki.library_folder(library).is_dir():
                     continue
                 for target in wiki.load_library(library, index, taxonomy)[0]:
                     if key := sync.declaration_key(target):
@@ -2560,15 +2619,17 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
         (topic_of), as a merge may add others anywhere: each judged where it was when it replaced that declaration, as
         a candidate is where the merge that added it put it, whatever later merges do with it. Only those are followed.
         With them, whether all of them were in the page's topic then."""
-        # Each declaration followed, with the library file that holds it then.
-        followed = {gone: "/".join(added[number][gone].module) + ".lean"}
+        # Each declaration followed, with the module that holds it then: modules, not files, as a module keeps its
+        # name when the libraries' folders move (library_module), and a merge may predate that move.
+        followed = {gone: "/".join(added[number][gone].module)}
         found: set[str] = set()
         elsewhere: set[str] = set()
         later = [commit for merged, commit in merges][[merged for merged, _ in merges].index(number) + 1:]
         for commit in later:
             if commit not in changes:
                 changes[commit] = set(changed_between(f"{commit}^1", commit))
-            if not set(followed.values()) & changes[commit]:
+            changed_modules = {module for path in changes[commit] if (module := library_module(path))}
+            if not set(followed.values()) & changed_modules:
                 continue
             if commit not in reads:
                 files = {path for path in changes[commit] if library_module(path)}
@@ -2576,11 +2637,11 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
             after, before = reads[commit]
             new = {key: target for key, (target, old) in after.items()
                    if not old and (key not in before or before[key][1])}
-            for key, path in list(followed.items()):
-                if path not in changes[commit] or key not in before or before[key][1]:
+            for key, module in list(followed.items()):
+                if module not in changed_modules or key not in before or before[key][1]:
                     continue
                 if key in after and not after[key][1]:
-                    followed[key] = "/".join(after[key][0].module) + ".lean"
+                    followed[key] = "/".join(after[key][0].module)
                     continue
                 del followed[key]
                 # A name that comes back, as when a rename is reverted, is followed again. Only a declaration of the
@@ -2592,7 +2653,7 @@ def link_plan(base: str, head: str, bodies: dict[int, str], taxonomy: dict, inde
                     if inside or topic_of(target) == topic_of(before[key][0]):
                         found.add(successor)
                         (elsewhere.add if not inside else elsewhere.discard)(successor)
-                        followed[successor] = "/".join(target.module) + ".lean"
+                        followed[successor] = "/".join(target.module)
         at_head = keyed_targets(head, {index.declarations[key].path.as_posix() for key in found
                                        if key in index.declarations}, taxonomy, index)
         at_base = keyed_targets(base, {old_index.declarations[key].path.as_posix() for key in found
