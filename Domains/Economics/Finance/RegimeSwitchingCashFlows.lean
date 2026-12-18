@@ -13,6 +13,7 @@ public import MathlibExt.Probability.Process.ContinuousTimeMarkovChain.Path
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
 import Mathlib.Probability.Independence.Basic
 import Mathlib.Probability.Moments.Basic
+import MathlibExt.Analysis.ODE.ExponentialGrowth
 import MathlibExt.Probability.BrownianMotionExistence
 import MathlibExt.Probability.Distributions.ExponentialMoments
 import MathlibExt.Probability.OrnsteinUhlenbeck
@@ -47,18 +48,22 @@ and that the two are independent.
 * `Model.abandonmentValue`, `Model.liquidationValue`: $A_i(x)$ and $\alpha_i A_i(x)$.
 * `exitTime`: the time at which the chain started in a regime first jumps.
 * `Debt`, `Debt.outstandingFraction`, `Debt.retirementDensity`: the debt structure
-  $(c, m, p)$, the fraction $e^{-mt}$ of an issue still outstanding at time $t$ and the density
-  $m e^{-mt}$ of the retirement time.
+  $(c, m, p)$ and the values $e^{-mt}$ and $m e^{-mt}$, which for $t \ge 0$ are the fraction of
+  an issue still outstanding at time $t$ (for $m \ge 0$) and the density at $t$ of the time at
+  which a unit of debt is retired (for $m > 0$).
 
 ## Main results
 
 * `IsShocks.measureReal_lt_exitTime`: $P(\ell_i > t) = e^{-\lambda_i t}$ for $t \ge 0$.
 * `Model.indepFun_idiosyncraticShock_aggregateShock`: the two shocks are independent.
-* `Model.integrable_discountedProfit`: for $\mu < r$ the discounted after-tax profit is integrable
-  on $(0, \infty) \times \Omega$, so the abandonment value is a finite expectation.
+* `Model.integrable_discountedProfit`: for shocks of the model with
+  $(t, \omega) \mapsto W_t(\omega)$ jointly measurable and for $\mu < r$, the discounted after-tax
+  profit is integrable on $(0, \infty) \times \Omega$, so the abandonment value is a finite
+  expectation.
 * `Debt.eq_outstandingFraction`, `Debt.hasDerivAt_outstandingFraction`,
-  `Debt.integral_mul_retirementDensity`: a fraction retired at rate $m$ is $e^{-mt}$, the
-  retirement density is its rate of decrease, and the average maturity is $1/m$.
+  `Debt.integral_mul_retirementDensity`: the fraction still outstanding of an issue retired at
+  rate $m$ is $e^{-mt}$, the retirement density is its rate of decrease, and for $m > 0$ the
+  average maturity is $1/m$.
 * `Debt.principal_mul_outstandingFraction_add_integral`: replacing retired debt keeps the
   principal at $p$.
 * `exists_isShocks`: the shocks exist, with measurable coordinates and continuous paths.
@@ -67,7 +72,9 @@ Further API: `Model.integral_idiosyncraticShock` ($E[x_t] = x e^{\mu t}$),
 `Model.hasLaw_log_idiosyncraticShock` ($\log(x_t / x)$ is Gaussian with mean
 $(\mu - \sigma^2/2) t$ and variance $\sigma^2 t$), `Model.ae_idiosyncraticShock_zero` and
 `Model.ae_aggregateShock_zero` (the shocks start at $x$ and $y_i$ almost surely),
-`Model.abandonmentValue_mul` and `Model.abandonmentValue_nonneg`.
+`Model.abandonmentValue_mul`, `Model.abandonmentValue_nonneg` and
+`Debt.retirementDensity_eq_exponentialPDFReal` (for $t \ge 0$ the retirement density is the
+exponential density with rate $m$).
 
 ## Implementation notes
 
@@ -87,6 +94,9 @@ $(\mu - \sigma^2/2) t$ and variance $\sigma^2 t$), `Model.ae_idiosyncraticShock_
   uses it. That both shocks are observed by all agents, and the shareholders' default policy, are
   not formalized: the definitions here do not depend on them.
 * Integrals are Bochner integrals, read as `0` for integrands that are not integrable.
+* The two results on the outstanding fraction are those of the exponential path of
+  `MathlibExt.Analysis.ODE.ExponentialGrowth` (`expGrowthPath_hasDerivAt`,
+  `eq_expGrowthPath_of_hasDerivAt`) with initial value $1$ and rate $-m$.
 
 ## References
 
@@ -196,8 +206,8 @@ process
 
 $$x_t(\omega) = x \exp\bigl((\mu - \sigma^2/2)\, t + \sigma W_t(\omega)\bigr), \qquad t \ge 0,$$
 
-the closed form of the geometric Brownian motion with drift $\mu$ and volatility $\sigma$, driven by
-$W$ and started at $x$.
+the closed form of the geometric Brownian motion with drift $\mu$ and volatility $\sigma$ driven by
+$W$, which starts at $x_0 = x$ when $W_0 = 0$.
 
 Source: introduced here, for the idiosyncratic shock of [D. Hackbarth, J. Miao and E. Morellec,
 *Capital structure, credit risk, and macroeconomic conditions* (§2.1, (2))][hackbarth2006capital],
@@ -229,9 +239,11 @@ volatility $\sigma$, values $y_0$, $y_1$ and rates $\lambda_0$, $\lambda_1$, a r
 $\Omega$, a map $\xi$ from $\Omega$ to step sequences $(f_n, E_n)_{n \ge 0}$ (each $f_n$ a map of
 the regimes $\{0, 1\}$ to themselves and $E_n$ real), a regime $i$ and a real $x$, the process
 $f(x_t, y_t) = x_t\, y_t$, $t \ge 0$, where $x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ is
-the idiosyncratic shock started at $x$ and $y_t = y_{X_t}$ is the aggregate shock, $X_t$ being the
-regime at time $t$ of the two-state chain started in regime $i$ and driven by $\xi$, which jumps
-from its $n$-th regime $Y_n$ to $f_n(Y_n)$ after the holding time $E_n / \lambda_{Y_n}$.
+the idiosyncratic shock and $y_t = y_{X_t}$ is the aggregate shock, $X_t$ being the regime at time
+$t$ of the two-state chain started in regime $i$ and driven by $\xi$: it moves from its $n$-th
+regime $Y_n$ to $f_n(Y_n)$ after the holding time $E_n / \lambda_{Y_n}$ (infinite when
+$\lambda_{Y_n} = 0$ and $0$ when this ratio is negative), and $X_t$ is a fixed regime, depending on
+neither $i$, the rates nor $\omega$, when $t$ is at or after every jump time.
 
 Source: introduced here, for the operating profit of [D. Hackbarth, J. Miao and E. Morellec,
 *Capital structure, credit risk, and macroeconomic conditions* (§2.1, (1))][hackbarth2006capital].
@@ -250,14 +262,15 @@ $$
 A_i(x) = \int_\Omega \int_0^\infty e^{-rt}\,(1 - \tau)\, x_t(\omega)\, y_t(\omega)\,dt\,dP(\omega),
 $$
 
-where $x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ is the idiosyncratic shock started at $x$
-and $y_t = y_{X_t}$ is the aggregate shock, $X_t$ being the regime at time $t$ of the two-state
-chain started in regime $i$ and driven by $\xi$, which jumps from its $n$-th regime $Y_n$ to
-$f_n(Y_n)$ after the holding time $E_n / \lambda_{Y_n}$. The after-tax operating profit is
-$(1 - \tau)\, x_t y_t$ whatever its sign (full loss offsets). For a probability measure $P$,
-$A_i(x)$ is the expected discounted after-tax operating profit when the shocks start from $x$ and
-from regime $i$. Both integrals are Bochner integrals, read as $0$ when the integrand is not
-integrable.
+where $x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ is the idiosyncratic shock and
+$y_t = y_{X_t}$ is the aggregate shock, $X_t$ being the regime at time $t$ of the two-state chain
+started in regime $i$ and driven by $\xi$: it moves from its $n$-th regime $Y_n$ to $f_n(Y_n)$ after
+the holding time $E_n / \lambda_{Y_n}$ (infinite when $\lambda_{Y_n} = 0$ and $0$ when this ratio is
+negative), and $X_t$ is a fixed regime, depending on neither $i$, the rates nor $\omega$, when $t$
+is at or after every jump time. The after-tax operating profit is $(1 - \tau)\, x_t y_t$ whatever
+its sign (full loss offsets). For a probability measure $P$, $A_i(x)$ is the expected discounted
+after-tax operating profit. Both integrals are Bochner integrals, read as $0$ when the integrand is
+not integrable.
 
 Source: introduced here, for the abandonment value of [D. Hackbarth, J. Miao and E. Morellec,
 *Capital structure, credit risk, and macroeconomic conditions* (§3.1.1, (4))][hackbarth2006capital],
@@ -278,10 +291,12 @@ the regimes $\{0, 1\}$ to themselves and $E_n$ real), a regime $i$ and a real $x
 $\alpha_i A_i(x)$ for which the firm is liquidated in default, where
 $A_i(x) = \int_\Omega \int_0^\infty e^{-rt}(1 - \tau)\, x_t y_t\,dt\,dP$ is the abandonment value
 (Bochner integrals, read as $0$ when the integrand is not integrable), with
-$x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ the idiosyncratic shock started at $x$ and
-$y_t = y_{X_t}$ the aggregate shock, $X_t$ being the regime at time $t$ of the two-state chain
-started in regime $i$ and driven by $\xi$, which jumps from its $n$-th regime $Y_n$ to $f_n(Y_n)$
-after the holding time $E_n / \lambda_{Y_n}$.
+$x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ the idiosyncratic shock and $y_t = y_{X_t}$ the
+aggregate shock, $X_t$ being the regime at time $t$ of the two-state chain started in regime $i$ and
+driven by $\xi$: it moves from its $n$-th regime $Y_n$ to $f_n(Y_n)$ after the holding time
+$E_n / \lambda_{Y_n}$ (infinite when $\lambda_{Y_n} = 0$ and $0$ when this ratio is negative), and
+$X_t$ is a fixed regime, depending on neither $i$, the rates nor $\omega$, when $t$ is at or after
+every jump time.
 
 Source: introduced here, for the liquidation value of [D. Hackbarth, J. Miao and E. Morellec,
 *Capital structure, credit risk, and macroeconomic conditions* (§2.1)][hackbarth2006capital], which
@@ -435,17 +450,6 @@ theorem hasLaw_log_idiosyncraticShock {P : Measure Ω} {W : ℝ≥0 → Ω → �
   refine h.congr (Filter.Eventually.of_forall fun ω ↦ ?_)
   simp [idiosyncraticShock, hx]
 
--- The exponential moment `E[exp (σ W_t)] = exp (t σ² / 2)` of a pre-Brownian motion.
-private lemma integral_exp_mul_eval {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
-    (hW : IsPreBrownianReal W P) (σ : ℝ) (t : ℝ≥0) :
-    ∫ ω, Real.exp (σ * W t ω) ∂P = Real.exp (t * σ ^ 2 / 2) := by
-  have h1 := (hW.hasLaw_eval t).integral_comp (f := fun y ↦ Real.exp (σ * y)) (by fun_prop)
-  have h2 := congrFun (mgf_id_gaussianReal (μ := 0) (v := t)) σ
-  simp only [mgf, id] at h2
-  simp only [Function.comp_def] at h1
-  rw [h1, h2]
-  ring_nf
-
 private lemma integrable_exp_mul_eval {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
     (hW : IsPreBrownianReal W P) (σ : ℝ) (t : ℝ≥0) :
     Integrable (fun ω ↦ Real.exp (σ * W t ω)) P :=
@@ -461,8 +465,10 @@ theorem integral_idiosyncraticShock {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ
     intro ω
     simp only [idiosyncraticShock, Real.exp_add]
     ring
+  have hmgf := mgf_gaussianReal (hW.hasLaw_eval t) M.σ
+  simp only [mgf] at hmgf
   simp_rw [hsplit]
-  rw [integral_const_mul, integral_exp_mul_eval hW M.σ t, mul_assoc, ← Real.exp_add]
+  rw [integral_const_mul, hmgf, mul_assoc, ← Real.exp_add]
   ring_nf
 
 /-! ### The aggregate shock -/
@@ -494,16 +500,21 @@ theorem ae_aggregateShock_zero {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
 /-- **Independence of the two shocks of the regime-switching cash-flow model.** Let $(W, \xi)$ be
 shocks of the model, with drift $\mu$, volatility $\sigma$, values $y_0$, $y_1$ and rates
 $\lambda_0$, $\lambda_1$, under $P$: $W$ is a standard Brownian motion,
-$\lambda_0, \lambda_1 \ge 0$, the steps $\xi = (f_n, E_n)_{n \ge 0}$ have the law of the steps of
-the two-state chain, and $W$ is independent of $\xi$. Then for every real $x$ and regime $i$, the
-idiosyncratic shock $(x_t)_{t \ge 0}$, $x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$, is
-independent of the aggregate shock $(y_t)_{t \ge 0}$, $y_t = y_{X_t}$, $X_t$ being the regime at
-time $t$ of the two-state chain started in regime $i$ and driven by $\xi$, which jumps from its
-$n$-th regime $Y_n$ to $f_n(Y_n)$ after the holding time $E_n / \lambda_{Y_n}$, as random elements
-of the space of real functions on $[0, \infty)$.
+$\lambda_0, \lambda_1 \ge 0$, the steps $\xi = (f_n, E_n)_{n \ge 0}$ are independent and identically
+distributed with $E_n$ exponential with rate $1$ and independent of $f_n$ (and $f_n(i)$ almost
+surely the other regime when $\lambda_i \ne 0$ and almost surely $i$ when $\lambda_i = 0$), and $W$
+is independent of $\xi$. Then for every real $x$ and regime $i$, the idiosyncratic shock
+$(x_t)_{t \ge 0}$, $x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$, is independent of the
+aggregate shock $(y_t)_{t \ge 0}$, $y_t = y_{X_t}$, as random elements of the space of real
+functions on $[0, \infty)$. Here $X_t$ is the regime at time $t$ of the two-state chain started in
+regime $i$ and driven by $\xi$: it moves from its $n$-th regime $Y_n$ to $f_n(Y_n)$ after the
+holding time $E_n / \lambda_{Y_n}$ (infinite when $\lambda_{Y_n} = 0$ and $0$ when this ratio is
+negative), and $X_t$ is a fixed regime, depending on neither $i$, the rates nor $\omega$, when $t$
+is at or after every jump time.
 
-Source: [D. Hackbarth, J. Miao and E. Morellec, *Capital structure, credit risk, and macroeconomic
-conditions* (§2.1)][hackbarth2006capital], where the independence of the two shocks is assumed. -/
+Source: derived here, for the independence of the two shocks that [D. Hackbarth, J. Miao and
+E. Morellec, *Capital structure, credit risk, and macroeconomic conditions*
+(§2.1)][hackbarth2006capital] assumes. -/
 theorem indepFun_idiosyncraticShock_aggregateShock {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
     {ξ : Ω → ℕ → (Fin 2 → Fin 2) × ℝ} (hS : IsShocks P W ξ M.rate) (x : ℝ) (i : Fin 2) :
     IndepFun (fun ω t ↦ M.idiosyncraticShock W x t ω) (fun ω t ↦ M.aggregateShock ξ i t ω) P :=
@@ -535,17 +546,20 @@ theorem abandonmentValue_nonneg (P : Measure Ω) (W : ℝ≥0 → Ω → ℝ)
       (mul_nonneg (mul_nonneg hx (Real.exp_pos _).le) (hy _)))
 
 /-- **Finite abandonment value in the regime-switching cash-flow model.** Let $(W, \xi)$ be shocks
-of the model under $P$ ($W$ a standard Brownian motion, nonnegative rates $\lambda_0$, $\lambda_1$,
-steps $\xi = (f_n, E_n)_{n \ge 0}$ with the law of the steps of the two-state chain, $W$ independent
-of $\xi$), with $(t, \omega) \mapsto W_t(\omega)$ jointly measurable, and let the drift $\mu$ be
-below the riskless rate $r$. Then for every regime $i$ and real $x$, the discounted after-tax
-operating profit $(t, \omega) \mapsto e^{-rt}(1 - \tau)\, x_t(\omega)\, y_t(\omega)$, with tax rate
-$\tau$, is integrable on $(0, \infty) \times \Omega$ for the product of Lebesgue measure and $P$,
-where $x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ is the idiosyncratic shock started at $x$,
-$\sigma$ being the volatility, and $y_t = y_{X_t}$ the aggregate shock with values $y_0$, $y_1$,
-$X_t$ being the regime at time $t$ of the two-state chain started in regime $i$ and driven by
-$\xi$, which jumps from its $n$-th regime $Y_n$ to $f_n(Y_n)$ after the holding time
-$E_n / \lambda_{Y_n}$.
+of the model under $P$: $W$ a standard Brownian motion, rates $\lambda_0, \lambda_1 \ge 0$, steps
+$\xi = (f_n, E_n)_{n \ge 0}$ independent and identically distributed with $E_n$ exponential with
+rate $1$ and independent of $f_n$ (and $f_n(i)$ almost surely the other regime when
+$\lambda_i \ne 0$ and almost surely $i$ when $\lambda_i = 0$), and $W$ independent of $\xi$. Let
+$(t, \omega) \mapsto W_t(\omega)$ be jointly measurable, and let the drift $\mu$ be below the
+riskless rate $r$. Then for every regime $i$ and real $x$, the discounted after-tax operating profit
+$(t, \omega) \mapsto e^{-rt}(1 - \tau)\, x_t(\omega)\, y_t(\omega)$, with tax rate $\tau$, is
+integrable on $(0, \infty) \times \Omega$ for the product of Lebesgue measure and $P$, where
+$x_t = x \exp((\mu - \sigma^2/2)\, t + \sigma W_t)$ is the idiosyncratic shock, $\sigma$ being the
+volatility, and $y_t = y_{X_t}$ the aggregate shock with values $y_0$, $y_1$. Here $X_t$ is the
+regime at time $t$ of the two-state chain started in regime $i$ and driven by $\xi$: it moves from
+its $n$-th regime $Y_n$ to $f_n(Y_n)$ after the holding time $E_n / \lambda_{Y_n}$ (infinite when
+$\lambda_{Y_n} = 0$ and $0$ when this ratio is negative), and $X_t$ is a fixed regime, depending on
+neither $i$, the rates nor $\omega$, when $t$ is at or after every jump time.
 
 Source: derived here, for the abandonment value of [D. Hackbarth, J. Miao and E. Morellec,
 *Capital structure, credit risk, and macroeconomic conditions* (§3.1.1, (4))][hackbarth2006capital],
@@ -580,8 +594,9 @@ theorem integrable_discountedProfit {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ
           Real.exp (M.σ * W t.toNNReal ω) := fun ω ↦
       Real.norm_of_nonneg (by positivity)
     simp_rw [habs]
-    rw [integral_const_mul, integral_exp_mul_eval hB M.σ t.toNNReal,
-      Real.coe_toNNReal t ht', mul_assoc C, ← Real.exp_add]
+    have hmgf := mgf_gaussianReal (hB.hasLaw_eval t.toNNReal) M.σ
+    simp only [mgf] at hmgf
+    rw [integral_const_mul, hmgf, Real.coe_toNNReal t ht', mul_assoc C, ← Real.exp_add]
     congr 2
     ring
   have hF : AEStronglyMeasurable (fun p : ℝ × Ω ↦ Real.exp (-(M.r * p.1)) *
@@ -639,8 +654,8 @@ end Model
 
 /-- **Finite-maturity debt in the regime-switching cash-flow model.** A debt structure is a triple
 $(c, m, p)$: a total coupon $c$ paid per unit of time, a retirement rate $m$ and a principal $p$.
-The firm retires principal continuously at the rate $m p$ and replaces it with new debt of the same
-coupon, principal and seniority; all three are arbitrary real numbers.
+Principal is retired continuously at the rate $m p$ and refinanced by issuing debt on the same
+terms (coupon, principal and seniority); all three numbers are arbitrary reals.
 
 Source: introduced here, for the debt structure of [D. Hackbarth, J. Miao and E. Morellec,
 *Capital structure, credit risk, and macroeconomic conditions* (§2.1)][hackbarth2006capital]. -/
@@ -657,7 +672,8 @@ namespace Debt
 variable (D : Debt)
 
 /-- **Outstanding fraction of a debt issue.** For a debt structure with retirement rate $m$ and a
-real $t$, the fraction $e^{-mt}$ of an issue still outstanding a time $t$ after it is issued.
+real $t$, the value $e^{-mt}$. For $m \ge 0$ and $t \ge 0$ it is the fraction of an issue still
+outstanding a time $t$ after it is issued, when principal is retired at the rate $m$.
 
 Source: introduced here, for the debt structure of [D. Hackbarth, J. Miao and E. Morellec,
 *Capital structure, credit risk, and macroeconomic conditions* (§2.1)][hackbarth2006capital]. -/
@@ -665,7 +681,8 @@ noncomputable def outstandingFraction (t : ℝ) : ℝ :=
   Real.exp (-(D.retirementRate * t))
 
 /-- **Density of the retirement time of debt.** For a debt structure with retirement rate $m$ and a
-real $t$, the value $m e^{-mt}$ of the density of the time at which a unit of debt is retired.
+real $t$, the value $m e^{-mt}$. For $m > 0$ and $t \ge 0$ it is the density at $t$ of the time at
+which a unit of debt is retired, an exponential time with rate $m$.
 
 Source: introduced here, for the debt structure of [D. Hackbarth, J. Miao and E. Morellec,
 *Capital structure, credit risk, and macroeconomic conditions* (§2.1)][hackbarth2006capital]. -/
@@ -678,45 +695,45 @@ theorem outstandingFraction_zero : D.outstandingFraction 0 = 1 := by
 theorem retirementDensity_eq (t : ℝ) :
     D.retirementDensity t = D.retirementRate * D.outstandingFraction t := rfl
 
+-- For `t ≥ 0` the retirement density is the exponential density with rate `m`.
+theorem retirementDensity_eq_exponentialPDFReal {t : ℝ} (ht : 0 ≤ t) :
+    D.retirementDensity t = exponentialPDFReal D.retirementRate t := by
+  simp [retirementDensity, exponentialPDFReal, gammaPDFReal, ht]
+
 /-- **Rate of decrease of the outstanding fraction of debt.** For a debt structure with retirement
-rate $m$ and every real $t$, the outstanding fraction $F(t) = e^{-mt}$ has derivative
-$F'(t) = -m e^{-mt}$, minus the retirement density at $t$.
+rate $m$ and every real $t$, the function $F(t) = e^{-mt}$ (the outstanding fraction) has
+derivative $F'(t) = -m e^{-mt}$, the negative of the value $m e^{-mt}$ of the retirement density at
+$t$.
 
 Source: derived here, for the debt structure of [D. Hackbarth, J. Miao and E. Morellec, *Capital
 structure, credit risk, and macroeconomic conditions* (§2.1)][hackbarth2006capital]. -/
 theorem hasDerivAt_outstandingFraction (t : ℝ) :
     HasDerivAt D.outstandingFraction (-D.retirementDensity t) t := by
-  have h : HasDerivAt (fun t ↦ Real.exp (-(D.retirementRate * t)))
-      (Real.exp (-(D.retirementRate * t)) * -(D.retirementRate * 1)) t :=
-    ((hasDerivAt_id t).const_mul D.retirementRate).neg.exp
-  rw [mul_one] at h
-  unfold outstandingFraction
+  have heq : MathlibExt.Analysis.ODE.ExponentialGrowth.expGrowthPath 1 (-D.retirementRate) =
+      D.outstandingFraction := by
+    ext s
+    simp [MathlibExt.Analysis.ODE.ExponentialGrowth.expGrowthPath, outstandingFraction, neg_mul]
+  have h := MathlibExt.Analysis.ODE.ExponentialGrowth.expGrowthPath_hasDerivAt 1
+    (-D.retirementRate) t
+  rw [heq] at h
   convert h using 1
-  simp only [retirementDensity]
+  rw [retirementDensity_eq]
   ring
 
 /-- **Debt retired at a constant rate.** For a debt structure with retirement rate $m$, let
 $F : \mathbb R \to \mathbb R$ satisfy $F(0) = 1$ and $F'(t) = -m F(t)$ for every real $t$. Then
-$F(t) = e^{-mt}$ for every real $t$: the fraction of an issue retired at the rate $m$ is the
-outstanding fraction.
+$F(t) = e^{-mt}$ for every real $t$: the fraction still outstanding of an issue retired at the rate
+$m$ is $e^{-mt}$.
 
 Source: derived here, for the debt structure of [D. Hackbarth, J. Miao and E. Morellec, *Capital
 structure, credit risk, and macroeconomic conditions* (§2.1)][hackbarth2006capital]. -/
 theorem eq_outstandingFraction {F : ℝ → ℝ} (h0 : F 0 = 1)
     (hF : ∀ t, HasDerivAt F (-(D.retirementRate * F t)) t) (t : ℝ) :
     F t = D.outstandingFraction t := by
-  set m := D.retirementRate
-  have hG : ∀ s, HasDerivAt (fun s ↦ F s * Real.exp (m * s)) 0 s := by
-    intro s
-    have h1 : HasDerivAt (fun s ↦ Real.exp (m * s)) (Real.exp (m * s) * m) s := by
-      simpa using ((hasDerivAt_id s).const_mul m).exp
-    convert (hF s).mul h1 using 1
-    ring
-  have hconst : F t * Real.exp (m * t) = F 0 * Real.exp (m * 0) :=
-    is_const_of_deriv_eq_zero (fun s ↦ (hG s).differentiableAt) (fun s ↦ (hG s).deriv) t 0
-  rw [h0, mul_zero, Real.exp_zero, mul_one] at hconst
-  rw [outstandingFraction, Real.exp_neg]
-  exact eq_inv_of_mul_eq_one_left hconst
+  have h := MathlibExt.Analysis.ODE.ExponentialGrowth.eq_expGrowthPath_of_hasDerivAt
+    (r := -D.retirementRate) (fun s ↦ by simpa [neg_mul] using hF s) t
+  simpa [MathlibExt.Analysis.ODE.ExponentialGrowth.expGrowthPath, h0, outstandingFraction,
+    neg_mul] using h
 
 -- For `m > 0` the retirement density integrates to `1` over `(0, ∞)`.
 theorem integral_retirementDensity (hm : 0 < D.retirementRate) :
