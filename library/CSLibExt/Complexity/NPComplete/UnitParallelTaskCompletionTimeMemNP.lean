@@ -64,16 +64,6 @@ open MetaMathlibExt.Complexity.KeyTheorems.PHCollapse (polyConst)
 
 /-! ### Binary addition on raw bit strings -/
 
-private theorem polyRawId : IsPolyTime (fun x : List Bool => x) :=
-  ⟨Turing.idComputableInPolyTime bitEncode⟩
-
--- A Boolean written as a one-bit string.
-private theorem polyBitOf {g : List Bool → Bool} (hg : IsPolyTime g) :
-    IsPolyTime fun x => [g x] := by
-  have h := polyIte hg (polyConst [true]) (polyConst [false])
-  convert h using 2 with x
-  cases g x <;> rfl
-
 -- One step of the ripple-carry adder, on the state `delimit u ++ delimit p ++ delimit o ++ [c]`:
 -- the bits of the two summands still to add (least significant bit first), the sum bits so far
 -- and the carry. Unless both summands are used up and the carry is clear, it appends the sum bit
@@ -182,9 +172,9 @@ private theorem polyAddStep : IsPolyTime addStep := by
   have hbit := combine Bool.xor (combine Bool.xor hx hy) hc
   have hcar := combine Bool.or (combine Bool.and hx hy) (combine Bool.and hc
     (combine Bool.xor hx hy))
-  have hout := polyIte hcond ho (polyAppend ho (polyBitOf hbit))
+  have hout := polyIte hcond ho (polyAppend ho (hbit.comp isPolyTime_singleton))
   have h := polyPack (hF.comp polyTail) (polyPack (hp.comp polyTail)
-    (polyPack hout (polyBitOf hcar)))
+    (polyPack hout (hcar.comp isPolyTime_singleton)))
   convert h using 2 with s
   simp only [addStep, carry, Function.comp_apply]
 
@@ -303,16 +293,17 @@ private theorem polyLoadStep : IsPolyTime loadStep := by
   simp only [loadStep, Function.comp_apply]
   split_ifs <;> simp_all
 
--- The load at the time `t`, read on `delimit t ++ delimit Q ++ S`.
+-- The load at the time `t`, read on the initial state `delimit [] ++ delimit t ++ delimit Q ++ S`
+-- of the loop.
 private def loadRaw (s : List Bool) : List Bool :=
-  firstFrame (loadStep^[(bitEncode (delimit [] ++ s)).length + 1] (delimit [] ++ s))
+  firstFrame (loadStep^[(bitEncode s).length + 1] s)
 
 private theorem polyLoadRaw : IsPolyTime loadRaw := by
   have h := IsPolyTime.iterate polyLoadStep 21 (fun s => by
     rw [length_bitEncode_bits, length_bitEncode_bits]
     have := length_loadStep s
     omega)
-  exact ((polyPack (polyConst []) polyRawId).comp h).comp polyFirstFrame
+  exact h.comp polyFirstFrame
 
 -- One step of the total completion time loop, on the state `delimit a ++ S`: the sum so far and
 -- the raw list of start times still to read. It adds the next start time, normalized, plus one;
@@ -369,21 +360,23 @@ private theorem polyTotalStep : IsPolyTime totalStep := by
   have hA := polyAfterFrame
   have hadd := (polyPack hF (polyPack ((hA.comp hF).comp
     Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat)
-    (polyPack (polyConst []) (polyBitOf (polyNotB (hA.comp polyIsEmpty)))))).comp polyAddOut
+    (polyPack (polyConst [])
+      ((polyNotB (hA.comp polyIsEmpty)).comp isPolyTime_singleton)))).comp polyAddOut
   have h := polyPack hadd (hA.comp hA)
   convert h using 2 with s
   simp only [totalStep, Function.comp_apply]
 
--- The total completion time `∑ⱼ (sⱼ + 1)`, read on the raw list `S` of start times.
-private def totalRaw (S : List Bool) : List Bool :=
-  firstFrame (totalStep^[(bitEncode (delimit [] ++ S)).length + 1] (delimit [] ++ S))
+-- The total completion time `∑ⱼ (sⱼ + 1)`, read on the initial state `delimit [] ++ S` of the
+-- loop, for the raw list `S` of start times.
+private def totalRaw (s : List Bool) : List Bool :=
+  firstFrame (totalStep^[(bitEncode s).length + 1] s)
 
 private theorem polyTotalRaw : IsPolyTime totalRaw := by
   have h := IsPolyTime.iterate polyTotalStep 15 (fun s => by
     rw [length_bitEncode_bits, length_bitEncode_bits]
     have := length_totalStep s
     omega)
-  exact ((polyPack (polyConst []) polyRawId).comp h).comp polyFirstFrame
+  exact h.comp polyFirstFrame
 
 -- A raw list of natural numbers is the list of the frames of its entries.
 private theorem frames_of_decode {x : List Bool} {as : List ℕ}
@@ -396,7 +389,8 @@ private theorem frames_of_decode {x : List Bool} {as : List ℕ}
 private theorem loadRaw_eq {T Q S : List Bool} {qs ss : List ℕ}
     (hQ : bitDecode (α := List ℕ) Q = some qs) (hS : bitDecode (α := List ℕ) S = some ss)
     (hl : qs.length = ss.length) :
-    loadRaw (delimit T ++ (delimit Q ++ S)) = encodeNat (load (decodeNat T) qs ss) := by
+    loadRaw (delimit [] ++ (delimit T ++ (delimit Q ++ S))) =
+      encodeNat (load (decodeNat T) qs ss) := by
   obtain ⟨bq, rfl, rfl⟩ := frames_of_decode hQ
   obtain ⟨bs, rfl, rfl⟩ := frames_of_decode hS
   simp only [List.length_map] at hl
@@ -411,7 +405,7 @@ private theorem loadRaw_eq {T Q S : List Bool} {qs ss : List ℕ}
 
 private theorem totalRaw_eq {S : List Bool} {ss : List ℕ}
     (hS : bitDecode (α := List ℕ) S = some ss) :
-    totalRaw S = encodeNat ((ss.map (· + 1)).sum) := by
+    totalRaw (delimit [] ++ S) = encodeNat ((ss.map (· + 1)).sum) := by
   obtain ⟨bs, rfl, rfl⟩ := frames_of_decode hS
   have h0 : (delimit [] : List Bool) = delimit (encodeNat 0) := rfl
   simp only [totalRaw]
@@ -511,7 +505,8 @@ private def sizeOkRaw (M q : List Bool) : Bool :=
 -- The load at the time `t` is at most `m`, read on `delimit (delimit m ++ delimit Q ++ S) ++ t`,
 -- where `Q` lists the sizes and `S` the start times.
 private def loadOkRaw (c t : List Bool) : Bool :=
-  !decide (decodeNat (firstFrame c) < decodeNat (loadRaw (delimit t ++ afterFrame c)))
+  !decide (decodeNat (firstFrame c) <
+    decodeNat (loadRaw (delimit [] ++ (delimit t ++ afterFrame c))))
 
 -- The check on a raw instance `x = delimit m ++ delimit Q ++ K` and a raw certificate `w`.
 private def checkRaw (x w : List Bool) : Bool :=
@@ -519,7 +514,7 @@ private def checkRaw (x w : List Bool) : Bool :=
     !(afterFrame (afterFrame x)).isEmpty &&
     all2 (fun _ _ _ => true) [] (firstFrame (afterFrame x)) w &&
     allF loadOkRaw (delimit (firstFrame x) ++ (delimit (firstFrame (afterFrame x)) ++ w)) w &&
-    !decide (decodeNat (afterFrame (afterFrame x)) < decodeNat (totalRaw w))
+    !decide (decodeNat (afterFrame (afterFrame x)) < decodeNat (totalRaw (delimit [] ++ w)))
 
 /-- **The verifier.** The instance and the certificate decode, and the check passes. -/
 private def verify (q : List Bool × List Bool) : Bool :=
@@ -563,7 +558,8 @@ private theorem checkRaw_eq {x w : List Bool} {i : UnitParallelTaskInstance} {s 
       decide (qs.length = s.length) := by
     rw [all2_decode (Q := fun _ _ => true) hQ hw (fun _ _ _ _ _ _ => rfl)]
     simp
-  have htot : (!decide (K < decodeNat (totalRaw w))) = decide ((s.map (· + 1)).sum ≤ K) := by
+  have htot : (!decide (K < decodeNat (totalRaw (delimit [] ++ w)))) =
+      decide ((s.map (· + 1)).sum ≤ K) := by
     rw [totalRaw_eq hw, decode_encodeNat, not_decide_lt]
   simp only [checkRaw, check]
   rw [not_isEmpty_eq, em, hsize, not_isEmpty_eq (afterFrame (afterFrame x)), eK, hlen, htot]
@@ -597,7 +593,8 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have hSize : IsPolyTime fun s => sizeOkRaw (firstFrame s) (afterFrame s) :=
     combine Bool.and (polyNotB (hA.comp polyIsEmpty)) (polyNotB (polyNatLt hF hA))
   have hLoad : IsPolyTime fun s => loadOkRaw (firstFrame s) (afterFrame s) :=
-    polyNotB (polyNatLt (hF.comp hF) ((polyPack hA (hF.comp hA)).comp polyLoadRaw))
+    polyNotB (polyNatLt (hF.comp hF)
+      ((polyPack (polyConst []) (polyPack hA (hF.comp hA))).comp polyLoadRaw))
   have hTrue : IsPolyTime fun _ : List Bool => true := by
     simpa using polyHead (polyConst [true])
   have hM := hX.comp hF
@@ -608,7 +605,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
   have h₃ := polyNotB (hK.comp polyIsEmpty)
   have h₄ := polyAll2 (P := fun _ _ _ => true) hTrue (polyConst []) hQ hW
   have h₅ := polyAllF hLoad (polyPack hM (polyPack hQ hW)) hW
-  have h₆ := polyNotB (polyNatLt hK (hW.comp polyTotalRaw))
+  have h₆ := polyNotB (polyNatLt hK ((polyPack (polyConst []) hW).comp polyTotalRaw))
   exact combine Bool.and (combine Bool.and (combine Bool.and (combine Bool.and
     (combine Bool.and h₁ h₂) h₃) h₄) h₅) h₆
 
@@ -629,20 +626,6 @@ private theorem polyVerify : IsPolyTime verify := by
     Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, verify]
 
 /-! ### The certificate is short -/
-
-private theorem length_encode_list_le (l : List ℕ) (b : ℕ) (h : ∀ a ∈ l, a.size ≤ b) :
-    (bitEncode l).length ≤ l.length * (2 * b + 1) := by
-  induction l with
-  | nil => change (0 : ℕ) ≤ _; exact Nat.zero_le _
-  | cons a l ih =>
-    have ha := h a (by simp)
-    have hl := ih fun c hc => h c (by simp [hc])
-    change (delimit (bitEncode a) ++ bitEncode l).length ≤ _
-    simp only [List.length_append, length_delimit, BinaryNatEncoding.length_bitEncode,
-      List.length_cons]
-    have hmul : (l.length + 1) * (2 * b + 1) = l.length * (2 * b + 1) + (2 * b + 1) :=
-      Nat.succ_mul _ _
-    omega
 
 private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat, ← normalizeNat_eq_encode_decode]
@@ -672,7 +655,7 @@ private theorem length_certificate_le {x : List Bool} {i : UnitParallelTaskInsta
       le_trans (Finset.single_le_sum (f := fun j => f j + 1) (fun _ _ => Nat.zero_le _)
         (Finset.mem_univ j)) htot
     exact Nat.size_le_size (by omega)
-  have hl := length_encode_list_le _ _ hsize
+  have hl := Cslib.Complexity.PolynomialEncoding.list_nat_encode_length_le _ _ hsize
   rw [List.length_ofFn] at hl
   calc (bitEncode (List.ofFn f)).length ≤ qs.length * (2 * K.size + 1) := hl
     _ ≤ x.length * (2 * (x.length + 1) + 1) := Nat.mul_le_mul hn (by omega)
