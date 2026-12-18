@@ -10,6 +10,7 @@ module
 public import Batteries.Util.ProofWanted
 public import CSLibExt.Computability.Automata.Transducers.InfinitaryRational
 public import CSLibExt.Computability.Decidability.Basic
+public import CSLibExt.TheoryOfComputation.InfinitaryRationalTm2DecidableFunctional
 
 /-!
 # Effective questions about infinitary rational relations
@@ -40,14 +41,6 @@ public theorem_wanted computable_projections :
     ∃ project : BuchiTransducer ℕ ℕ → BuchiTable ℕ × BuchiTable ℕ, Computable project ∧
       ∀ t, (∀ x, ωAcceptor.Accepts (project t).1.toBuchi x ↔ x ∈ t.domain) ∧
         (∀ y, ωAcceptor.Accepts (project t).2.toBuchi y ↔ y ∈ t.image)
-
-/-- Gire's functionality theorem: a machine decides from a finite table whether the transducer
-is functional, that is, whether no input has two distinct outputs.
-
-Source: F. Gire, "Two decidability problems for infinite words", *Information Processing
-Letters* 22(3) (1986), 135–140; restated as Theorem 4.3 in Finkel (2012). -/
-public theorem_wanted tm2Decidable_functional :
-    Decidability.TM2Decidable (fun t : BuchiTransducer ℕ ℕ => t.Functional)
 
 /-- Prieur's global continuity theorem: a machine decides from a finite table whether the
 transducer is functional and its function is continuous on its domain.
