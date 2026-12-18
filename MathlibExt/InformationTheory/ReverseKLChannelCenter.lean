@@ -22,10 +22,11 @@ $-\log Z$, attained only at $q_y=s_y/Z$. At any other law the excess is exactly 
 divergence to this optimizer. Logs are natural; competing laws may have zero entries.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part I, Exercise I.45(c), (I.14), p. 184. The exercise asks for the
-reverse-divergence infimum in terms of averaged log densities. The normalized geometric
-optimizer, exact excess identity in nats and uniqueness for finite positive reference rows are
-proved here. <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+of August 16, 2024, Part I, Exercise I.45(c), (I.14), p. 184. The exercise states the infimum
+(I.14) and that it is attained at the normalized geometric pool $\exp(\mathbb{E}\log p)$. The
+specialization to finitely many strictly positive rows, the exact excess identity in nats, the
+bound $0<Z\le1$ and uniqueness of the minimizer are derived here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem reverse_kl_channel_center {I Y : Type*} [Fintype I] [Fintype Y] [Nonempty Y]
     (w : I → ℝ) (p : I → Y → ℝ) (w0 : ∀ i, 0 ≤ w i) (wn : ∑ i, w i = 1)
     (pp : ∀ i y, 0 < p i y) (pn : ∀ i, ∑ y, p i y = 1) :
