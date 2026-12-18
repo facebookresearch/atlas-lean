@@ -24,3 +24,5 @@ Contour estimates near saddle points, admissibility and Gaussian mass profiles, 
 - [Gaussian central window for large-power coefficients](large-power-central-window.md)
 - [Large-power saddle radius and height near the mean](central-saddle-radius-and-height.md)
 - [One outgoing ray at a double saddle](cubic-saddle-on-ray.md)
+- [Gamma evaluation of the cubic half-line integral](cubic-half-line-gamma-integral.md)
+- [Exact cubic integral on an outgoing ray](oriented-cubic-model-ray.md)
