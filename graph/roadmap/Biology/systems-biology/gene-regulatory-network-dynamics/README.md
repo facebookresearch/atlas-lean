@@ -24,3 +24,7 @@
 - [Trap spaces and motif-avoidant attractors](trap-spaces-and-motif-avoidant-attractors/README.md)
 - [Three stage model of protein production](three-stage-model-of-protein-production/README.md)
 - [Time-series model rejection for regulatory networks](time-series-model-rejection-for-regulatory-networks/README.md)
+- [Signed hooping of a matrix](signed-matrix-hooping.md)
+- [Hooping sign of a nonzero determinant term](hooping-sign-of-determinant-term.md)
+- [Hooping expansion of a principal minor](principal-minor-hooping-expansion.md)
+- [No positive circuit implies nonnegative minors of the negated matrix](no-positive-circuit-nonnegative-minors.md)
