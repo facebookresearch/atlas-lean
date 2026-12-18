@@ -12,6 +12,7 @@ Here $\|u\|_\infty=\sup_{x\in\mathbb R}|u(x)|$. The nonnegative Lebesgue integra
 
 - [Characteristic function of a random variable](../../../../../Probability/characteristic-functions/characteristic-functions-of-finite-measures/characteristic-function/characteristic-function-random-variable.md)
 - [Properties of the distribution function of a random variable](../../../../../Probability/distributions/distribution-functions/properties-of-distribution-functions/distribution-function-properties.md)
+- [Inversion of a distribution function difference with an integrable quotient](inversion-of-a-cdf-difference-with-integrable-quotient.md): apply to the smoothed laws when the displayed integral is finite.
 
 ## Proof depends on
 
@@ -19,7 +20,6 @@ Here $\|u\|_\infty=\sup_{x\in\mathbb R}|u(x)|$. The nonnegative Lebesgue integra
 - [Convolution of probability measures](../../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/conv.md)
 - [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): identify each smoothed distribution function by integrating the indicator of a half-line under the product law.
 - [Characteristic function of a sum of independent random vectors](../../../../../Probability/characteristic-functions/independence-and-characteristic-functions/char-fun-map-add-eq-mul.md): multiply each characteristic function by the triangular cutoff.
-- [Inversion of a distribution function difference with an integrable quotient](inversion-of-a-cdf-difference-with-integrable-quotient.md): apply to the smoothed laws when the displayed integral is finite.
 - [Norm of an integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
 - [Smoothing by Pólya's distribution and the distance between distribution functions](smoothing-by-polya-distribution.md)
 
