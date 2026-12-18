@@ -183186,6 +183186,7 @@
 "PeriodPair.weierstrass_even_laurent_coefficient_recurrence": "951fb7b0e90dd517",
 "PeriodPair.ω₁_ne_zero": "2b38c4874f16ff58",
 "PeriodPair.ω₂_ne_zero": "f0f2d8e298a65aa0",
+"PeriodQuota.repair": "fb0fc112e7c8a4d9",
 "PeriodicEntire.eq_const_of_periodic_one_of_norm_le_exp_abs_im": "71ef643b15c6ce0e",
 "PermutationStability.FlexiblePermutationStable": "1915c40a422a482b",
 "PermutationStability.IsAlmostHomomorphism": "55606e41f39851c7",
