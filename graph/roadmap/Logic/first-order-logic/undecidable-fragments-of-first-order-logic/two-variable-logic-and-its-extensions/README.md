@@ -3,7 +3,10 @@
 Two-variable first-order logic and its counting extension, and undecidable extensions by orders, preorders, transitive closure, generalized quantifiers and dependence atoms.
 
 - [Two-variable logic and its counting extension](two-variable-logic-and-its-counting-extension.md)
-- [Finite satisfiability of C² with two linear orders is undecidable](finite-satisfiability-of-c2-with-two-orders.md)
+- [C² defines the successor relation of a finite linear order](c2-defines-the-successor-of-a-linear-order.md)
+- [Finite satisfiability of FO² with two linear orders and their successors is undecidable](finite-satisfiability-of-fo2-with-two-orders-and-successors.md)
+- [Finite satisfiability of C² with two linear orders and their successors reduces to C² with two linear orders](c2-with-two-successors-reduces-to-two-orders.md)
+- [Finite satisfiability of C² with two linear orders is undecidable](finite-satisfiability-of-c2-with-two-linear-orders.md)
 - [Finite satisfiability of FO² with two total preorders is undecidable](finite-satisfiability-of-fo2-with-two-total.md)
 - [Two-variable logic on words with the majority quantifier is undecidable](two-variable-logic-on-words-with-the-majority.md)
 - [Two-variable logic and the guarded fragment with percentage quantifiers are undecidable](two-variable-logic-with-percentage-quantifiers.md)
