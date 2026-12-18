@@ -27,6 +27,7 @@ public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiNoBlockOneZe
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiRecursiveStructureLucasIntervals
 public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiPropagationPrinciple
 public import MathlibExt.NumberTheory.Digits.BeattySetComplement
+public import MathlibExt.NumberTheory.Digits.BasePhiStructureBasePhiDigitsDotOne
 
 /-!
 # The structure of base phi expansions
@@ -104,20 +105,6 @@ public theorem_wanted generalizedBeatty_comp_wythoff (p q r : ℤ) (n : ℕ) (hn
     generalizedBeatty p q r ⌊(n : ℝ) * φ⌋₊ = generalizedBeatty (p + q) p (r - p) n ∧
       generalizedBeatty p q r (⌊(n : ℝ) * φ⌋₊ + n) =
         generalizedBeatty (2 * p + q) (p + q) r n
-
-
-/-- **The digit blocks $10 \cdot 1$ and $00 \cdot 1$ around the radix point.** Let $\varphi$ be the
-golden ratio, let $N \ge 1$ and let $S$ be a base phi expansion of $N$, with digits $d_i$
-($d_i = 1$ if $i \in S$, else $d_i = 0$). Then $d_1 d_0 \cdot d_{-1} \ne 10 \cdot 1$, and
-$d_1 d_0 \cdot d_{-1} = 00 \cdot 1$ if and only if $N = 3 \lfloor n \varphi \rfloor + n + 1$ for
-some integer $n \ge 1$.
-
-Source: F. Michel Dekking, *The Structure of Base Phi Expansions*, INTEGERS 24
-(2024), Article A24, Proposition 1 (`integers-2024-A24-prop-1`). -/
-public theorem_wanted basePhi_digits_dot_one (N : ℕ) (hN : 1 ≤ N) (S : Finset ℤ)
-    (hS : IsBasePhiExpansion N S) :
-    ¬ HasDigitBlock S 1 [1, 0, 1] ∧
-      (HasDigitBlock S 1 [0, 0, 1] ↔ (N : ℤ) ∈ beattySet 3 1 1)
 
 /-- **End blocks ending in $0$ are Lucas–Wythoff sequences.** Let $\varphi$ be the golden ratio
 and $L_n$ the Lucas numbers. For integers $p, q, r$ let $V(p, q, r)$ be the set of the integers
