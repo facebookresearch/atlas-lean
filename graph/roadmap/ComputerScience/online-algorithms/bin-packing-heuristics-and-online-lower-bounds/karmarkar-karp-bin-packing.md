@@ -8,7 +8,7 @@ $$
 \mathrm{OPT}(I) + O\!\left(\log^2 \mathrm{OPT}(I)\right)
 $$
 
-bins (and in fact at most $\mathrm{LP}(I) + O(\log^2 \mathrm{OPT}(I))$ bins).
+bins (Theorem 4; the same Algorithm 2 analysis in Section 5 bounds the output by $\mathrm{LP}(I) + O(\log^2 \mathrm{OPT}(I))$ bins).
 
 In particular, Bin Packing admits an asymptotic FPTAS achieving $(1 + \varepsilon)\mathrm{OPT} + O(1/\varepsilon^2)$ in time polynomial in $n$ and $1/\varepsilon$.
 
@@ -24,8 +24,8 @@ In particular, Bin Packing admits an asymptotic FPTAS achieving $(1 + \varepsilo
 
 ## Expansion
 
-Formalize the Gilmore–Gomory configuration linear program for Bin Packing (one variable $x_p \ge 0$ per valid bin pattern $p$, minimizing $\sum_p x_p$ subject to $\sum_p p_i x_p \ge b_i$ for each item size $i$). Build the Karmarkar–Karp iterative rounding algorithm: (1) set aside small items of size $\le g / 2$ (packed greedily at the end); (2) apply geometric linear grouping of large items into groups of size $g$ to reduce the number of distinct item sizes to $k$; (3) solve the configuration LP to additive accuracy $O(1)$ in polynomial time via the ellipsoid method using the knapsack FPTAS as an approximate separation oracle for the dual LP, obtaining a basic feasible solution with at most $k$ fractional variables; and (4) pack $\lfloor x_p \rfloor$ copies of each pattern, iterate on the fractional residual items while halving $g$ across $O(\log \mathrm{OPT})$ stages, and bound total additive waste across all stages by $O(\log^2 \mathrm{OPT})$.
+Formalize the Gilmore–Gomory configuration linear program for Bin Packing (one variable $x_p \ge 0$ per valid bin pattern $p$, minimizing $\sum_p x_p$ subject to $\sum_p p_i x_p \ge b_i$ for each item size $i$). Build Karmarkar and Karp's Algorithm 2 (FOCS 1982, Sections 4–6, Lemma 5, Theorem 2, and Theorem 4) with fixed parameters $k$ (integer) and threshold $g$: (1) eliminate small items of size at most $g$ (inserted greedily at the end via Lemma 3); (2) while the residual total item size exceeds $1 + \frac{1}{1 - 1/k} \ln(1/g)$, apply *geometric grouping* with fixed parameter $k$ (Section 4, Lemma 5: partition items into dyadic size classes $I_r$ of items in $(2^{-(r+1)}, 2^{-r}]$ and apply linear grouping with parameter $k \cdot 2^r$ to each class $I_r$), producing a rounded instance $J$ with $m(J) \le \mathrm{SIZE}(I)/k + O(\log(1/g))$ distinct sizes and a discarded instance $J'$ packed directly in $O(k \log(1/g))$ bins; (3) invoke the Fractional Bin-Packing ellipsoid/knapsack-FPTAS subroutine (Section 6) on $J$ with additive tolerance $h = 1$ to obtain a basic feasible solution $x$ with at most $m(J)$ nonzero variables, pack $\lfloor x_p \rfloor$ copies of each pattern, and replace the residual instance by the fractional remainder (whose total size decreases by a constant factor per iteration, yielding $t = O(\log \mathrm{SIZE}(I))$ iterations); and (4) pack the remaining small-total-size instance directly and insert the eliminated small items, choosing $k = 2$ and $g = \Theta(1/\mathrm{SIZE}(I))$ to obtain $\mathrm{OPT}(I) + O(\log^2 \mathrm{OPT}(I))$ bins (Theorem 4).
 
 ## Sources
 
-- N. Karmarkar and R. M. Karp, "An efficient approximation scheme for the one-dimensional bin-packing problem", *Proceedings of the 23rd Annual IEEE Symposium on Foundations of Computer Science (FOCS 1982)*, 312–320.
+- N. Karmarkar and R. M. Karp, "An efficient approximation scheme for the one-dimensional bin-packing problem", *Proceedings of the 23rd Annual IEEE Symposium on Foundations of Computer Science (FOCS 1982)*, 312–320, Sections 4–6 (Lemma 5, Algorithm 2, and Theorem 4).

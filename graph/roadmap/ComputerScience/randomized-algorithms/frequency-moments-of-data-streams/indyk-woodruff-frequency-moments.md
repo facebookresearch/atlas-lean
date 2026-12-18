@@ -23,14 +23,17 @@ bits.
 
 ## Proof depends on
 
-- [Universal hash family](../../data-structures/hashing/universal-hashing/is-universal.md)
 - [Multiplicative Chernoff bounds for independent [0,1]-valued scores](../../../Probability/concentration-inequalities/chernoff-and-bernoulli-comparison-bounds/multiplicative-chernoff-bounds.md)
 
 ## Expansion
 
-Add a planned prerequisite page for the Count-Sketch / $\ell_2$ heavy-hitters streaming structure (finding all items $i$ with $f_i^2 \ge \phi F_2$ in $O(\phi^{-1} \log n)$ space using pairwise-independent hashing). Formalize the Indyk–Woodruff recursive subsampling reduction from $F_k$-estimation to $\ell_2$ heavy hitters: (1) bucket frequencies geometrically into $O(\log n)$ weight classes $W_j = \{i : \gamma^j \le f_i < \gamma^{j+1}\}$ so $F_k \approx \sum_j |W_j| \gamma^{j k}$; (2) maintain $O(\log n)$ independent nested subsampled streams $S_0 \supseteq S_1 \supseteq \cdots$ where each item is retained in $S_r$ with probability $2^{-r}$; (3) observe that any class $W_j$ contributing at least an $\varepsilon / \log n$ fraction of $F_k$ becomes an $\ell_2$ heavy hitter (with threshold $\phi = \Omega(n^{-(1 - 2/k)} / \mathrm{polylog}(n))$) at the unique level $r$ where $2^{-r} |W_j| \approx \Theta(1)$, enabling estimation of $|W_j|$ via Count-Sketch in total space $\tilde{O}(n^{1 - 2/k} \mathrm{poly}(\varepsilon^{-1}))$.
+Add a planned prerequisite page for the Count-Sketch / $\ell_2$ heavy-hitters streaming structure (finding all items $i$ with $f_i^2 \ge \phi F_2$ in $O(\phi^{-1} \log n)$ space using pairwise-independent hashing). Formalize the Indyk–Woodruff recursive subsampling reduction from $F_k$-estimation to $\ell_2$ heavy hitters: (1) bucket frequencies geometrically into $O(\log n)$ weight classes $W_j = \{i : \gamma^j \le f_i < \gamma^{j+1}\}$ so $F_k \approx \sum_j |W_j| \gamma^{j k}$; (2) across $O(\log n)$ subsampling levels $r = 0, 1, \dots, \lceil \log_2 n \rceil$ and independent repetitions per level, sample *separate* limited-independence hash functions per level and repetition (retaining each item at level $r$ with probability $2^{-r}$, rather than reusing a single nested stream across independent repetitions; Indyk and Woodruff, STOC 2005, Fk-Approximator steps 1–2 and §3.4); and (3) for each contributing class $W_j$, observe that at the level $r$ where $2^{-r} |W_j| = \Theta(1)$ its surviving elements become $\ell_2$ heavy hitters (threshold $\phi = \Omega(n^{-(1 - 2/k)} / \mathrm{polylog}(n))$), so running one-pass Count-Sketch / heavy-hitter frequency estimators on each subsampled stream identifies the surviving heavy items and estimates their frequencies in one pass to estimate $|W_j|$ in total space $\tilde{O}(n^{1 - 2/k} \mathrm{poly}(\varepsilon^{-1}))$.
+
+## Background
+
+- [Universal hash family](../../data-structures/hashing/universal-hashing/is-universal.md): gives a pairwise collision bound; Indyk–Woodruff's Count-Sketch and level subsampling require pairwise/limited-independence hash families.
 
 ## Sources
 
-- P. Indyk and D. Woodruff, "Optimal approximations of the frequency moments of data streams", *Proceedings of the 37th Annual ACM Symposium on Theory of Computing (STOC 2005)*, 202–208.
-- A. Chakrabarti, S. Khot, and X. Sun, "Near-optimal lower bounds on the multi-party communication complexity of set disjointness", *Proceedings of the 18th IEEE Annual Conference on Computational Complexity (CCC 2003)*, 107–117, Theorem 2.6 and Section 4.
+- P. Indyk and D. Woodruff, "Optimal approximations of the frequency moments of data streams", *Proceedings of the 37th Annual ACM Symposium on Theory of Computing (STOC 2005)*, 202–208, Section 3 (§3.4).
+- A. Chakrabarti, S. Khot, and X. Sun, "Near-optimal lower bounds on the multi-party communication complexity of set disjointness", *Proceedings of the 18th IEEE Annual Conference on Computational Complexity (CCC 2003)*, 107–117, Theorem 2.7 (via Theorem 2.6 and Section 4).

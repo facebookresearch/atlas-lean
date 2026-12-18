@@ -1,11 +1,11 @@
 # Beame–Fich theorem: tight cell-probe bounds for static predecessor search
 
-Beame and Fich give a static predecessor data structure with worst-case query time $O(\min(\log w / \log \log w, \sqrt{\log n / \log \log n}))$ in polynomial space, improving on van Emde Boas trees ($O(\log w)$) for every $w$ and, near the balance point, on fusion trees ($O(\log n / \log w)$); the existential lower bounds in item 1 show this worst-case tradeoff is optimal.
+Beame and Fich give a static predecessor data structure with worst-case query time $O(\min(\log w / \log \log w, \sqrt{\log n / \log \log n}))$ in polynomial space, improving on van Emde Boas trees ($O(\log w)$) for every $w$ and matching the optimal worst-case tradeoff proved by the existential lower bounds in item 1.
 
-**Theorem (Beame and Fich, 1999/2002).** Consider the static predecessor problem over a universe of size $U = 2^w$ (word length $w = \log_2 U$ bits): store a set $S \subseteq \{0, 1, \dots, U - 1\}$ of $n$ keys so that for any query $x \in \{0, 1, \dots, U - 1\}$ one returns $\max\{y \in S : y \le x\}$.
+**Theorem (Beame and Fich, 1999/2002, STOC 1999 Theorems 3, 6, and 7).** Consider the static predecessor problem over a universe of size $U = 2^w$ (word length $w = \log_2 U$ bits): store a set $S \subseteq \{0, 1, \dots, U - 1\}$ of $n$ keys so that for any query $x \in \{0, 1, \dots, U - 1\}$ one returns the inclusive predecessor $\max\{y \in S : y \le x\}$, or reports that every key in $S$ exceeds $x$ (equivalently, Beame and Fich's strict-predecessor convention $\max\{y \in S : y < x\}$ with a default value converts to inclusive predecessor by encoding keys in a $(w+1)$-bit universe or shifting query $x$ to $x + 1$, handling $x = U - 1$ via a stored maximum key).
 
 1. (**Cell-probe lower bound**) For any deterministic static data structure using $n^{O(1)}$ cells of $w^{O(1)}$-bit words: (a) for every word length $w$, there exists a set size $n$ for which worst-case predecessor queries require time $\Omega\!\left(\frac{\log w}{\log \log w}\right)$; and (b) for every set size $n$, there exists a word length $w$ for which worst-case predecessor queries require time $\Omega\!\left(\sqrt{\frac{\log n}{\log \log n}}\right)$.
-2. (**Matching upper bound**) For every $n$, $w$, and constant $\varepsilon > 0$, there exists a static data structure using $O(n^{1+\varepsilon})$ words of space (constructed via randomized hashing, and a deterministic static variant using $O(n^2)$ words) that answers every predecessor query in worst-case time $O\!\left(\min\!\left(\frac{\log w}{\log \log w}, \sqrt{\frac{\log n}{\log \log n}}\right)\right)$.
+2. (**Matching polynomial-space upper bound**) For every $n$ and $w$, there exists a static data structure using polynomial space ($O(n^4)$ words and $O(n^4)$ preprocessing time in STOC 1999, Theorem 3; sharpened to $O(n^{1+\varepsilon})$ words for any fixed $\varepsilon > 0$ using randomized hashing in the journal version) that answers every predecessor query in worst-case time $O\!\left(\min\!\left(\frac{\log w}{\log \log w}, \sqrt{\frac{\log n}{\log \log n}}\right)\right)$.
 
 In particular, at the threshold word length $w = 2^{\Theta(\sqrt{\log n \cdot \log \log n})}$, both branches meet at $\Theta(\sqrt{\log n / \log \log n})$.
 
@@ -26,4 +26,4 @@ Using [the cell-probe-to-asymmetric-communication reduction](../../../TheoryOfCo
 
 ## Sources
 
-- P. Beame and F. E. Fich, "Optimal bounds for the predecessor problem and related problems", *Journal of Computer and System Sciences* 65(1) (2002), 38–72 (conference version: *STOC 1999*, 295–304).
+- P. Beame and F. E. Fich, "Optimal bounds for the predecessor problem and related problems", *Journal of Computer and System Sciences* 65(1) (2002), 38–72 (conference version: *STOC 1999*, 295–304, Section 1 and Theorems 3, 6, and 7).
