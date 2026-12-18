@@ -1,6 +1,6 @@
 # Generalized Gronwall inequality
 
-Let $T \ge 0$ and $\psi, \alpha, \beta : [0, T] \to \mathbb{R}$, with $\beta \ge 0$, and suppose the integrals below exist as finite integrals. Assume that
+Let $T \ge 0$ and $\psi, \alpha, \beta : [0, T] \to \mathbb{R}$, with $\beta \ge 0$ on $[0, T]$. Integrals are Lebesgue integrals over intervals. Assume that $\beta$ and $\beta\psi$ are integrable on $[0, T]$, that for every $t \in [0, T]$ the function $s \mapsto \alpha(s) \beta(s) \exp\big( \int_s^t \beta(r) \, dr \big)$ is integrable on $[0, t]$, and that
 
 $$\psi(t) \le \alpha(t) + \int_0^t \beta(s) \psi(s) \, ds \qquad \text{for all } t \in [0, T].$$
 
@@ -8,22 +8,13 @@ Then
 
 $$\psi(t) \le \alpha(t) + \int_0^t \alpha(s) \beta(s) \exp\Big( \int_s^t \beta(r) \, dr \Big) ds \qquad \text{for all } t \in [0, T].$$
 
-If moreover $\alpha$ is nondecreasing ($\alpha(s) \le \alpha(t)$ for $s \le t$), then
+If moreover $\alpha$ is nondecreasing on $[0, T]$, then
 
 $$\psi(t) \le \alpha(t) \exp\Big( \int_0^t \beta(s) \, ds \Big) \qquad \text{for all } t \in [0, T].$$
 
-## Depends on
-
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md)
-
-## Proof depends on
-
-- [Fundamental theorem of calculus for absolutely continuous functions](../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
-- [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
-
 ## Related topics
 
-- [Gronwall inequality in integral form](../gronwall-inequality/gronwall-inequality-integral-form.md): the case of constant $\alpha$ and $\beta$, for integrable $\psi \ge 0$.
+- [Gronwall inequality in integral form](../gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Sources
 
