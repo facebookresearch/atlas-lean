@@ -42,6 +42,17 @@ maps the head of `Q'` onto the head of `Q` and every body atom of `Q'` to a body
   it to `check`.
 * `unionOfConjunctiveQueriesContainment_mem_NP`: UNION OF CONJUNCTIVE QUERIES CONTAINMENT belongs
   to NP.
+
+## Implementation notes
+
+The development follows the private one of
+`CSLibExt.Complexity.NPComplete.ConjunctiveBooleanQueryMemNP`. `pairEqRaw`, `consistentRaw`,
+`decodeNat_eq_of_decode` and `size_decodeNat_le` are copied from the private declarations of the
+same names there. `verify` and its decoding lemmas, `polyVerify`, `mem_zip_map_self`,
+`length_bitEncode_list_le` (from `length_encode_pairs_le`), `consistent` and its raw reading (from
+`certificateOk`), `listedRaw` (from the variable case of `termTakesRaw`) and the proof of
+`unionOfConjunctiveQueriesContainment_mem_NP` (from that of `conjunctiveBooleanQuery_mem_NP`) are
+adapted from the declarations of the same role there.
 -/
 
 @[expose] public section
@@ -81,6 +92,7 @@ private abbrev Certificate := List (ℕ × List (ℕ × ℕ))
 private def listed (H : List (ℕ × ℕ)) (v u : ℕ) : Bool :=
   H.any fun p => decide (p.1 = v) && decide (p.2 = u)
 
+-- Adapted from the private `certificateOk` of `ConjunctiveBooleanQueryMemNP.lean`.
 /-- `H` gives each variable at most one image. -/
 private def consistent (H : List (ℕ × ℕ)) : Bool :=
   H.all fun p => H.all fun q => !decide (p.1 = q.1) || decide (p.2 = q.2)
@@ -248,6 +260,7 @@ private theorem certCheck_sound {i : UnionOfConjunctiveQueriesContainmentInstanc
     simpa [List.getElem_zip] using this
   exact itemOk_sound (h.2 _ hmem)
 
+-- Adapted from the private `mem_zip_map_self` of `ConjunctiveBooleanQueryMemNP.lean`.
 /-- An entry `p` of `l.zip (l.map f)` is `(a, f a)` for an entry `a` of `l`. -/
 private theorem mem_zip_map_self {α β : Type} {f : α → β} {l : List α} {p : α × β}
     (hp : p ∈ l.zip (l.map f)) : p.1 ∈ l ∧ p.2 = f p.1 := by
@@ -408,21 +421,27 @@ private def rangeVarRaw (B v : List Bool) : Bool :=
 private def rangeRaw (_ q : List Bool) : Bool :=
   allF rangeVarRaw (afterFrame q) (firstFrame q)
 
+-- Copied from the private `pairEqRaw` of `ConjunctiveBooleanQueryMemNP.lean`.
 /-- A certificate pair `p` equal to the pair `k`, read on `delimit k ++ p`. -/
 private def pairEqRaw (k p : List Bool) : Bool :=
   decide (decodeNat (firstFrame p) = decodeNat (firstFrame k)) &&
     decide (decodeNat (afterFrame p) = decodeNat (afterFrame k))
 
+-- Adapted from the variable case of the private `termTakesRaw` of
+-- `ConjunctiveBooleanQueryMemNP.lean`.
 /-- The pair `(v, u)` is listed in `H`, read on `delimit H ++ delimit v ++ u`. -/
 private def listedRaw (H v u : List Bool) : Bool :=
   anyF pairEqRaw (delimit v ++ u) H
 
+-- Copied from the private `consistentRaw` of `ConjunctiveBooleanQueryMemNP.lean`.
 /-- Two certificate pairs `p` and `q` that agree when their variables agree, read on
 `delimit p ++ q`. -/
 private def consistentRaw (p q : List Bool) : Bool :=
   !decide (decodeNat (firstFrame p) = decodeNat (firstFrame q)) ||
     decide (decodeNat (afterFrame p) = decodeNat (afterFrame q))
 
+-- Adapted from the consistency loop of the private `checkRaw` of
+-- `ConjunctiveBooleanQueryMemNP.lean`.
 /-- The pair `p` against every pair of `H`, read on `delimit H ++ p`. -/
 private def consistentRowRaw (H p : List Bool) : Bool :=
   allF consistentRaw p H
@@ -451,6 +470,7 @@ private def checkRaw (x w : List Bool) : Bool :=
     allF rangeRaw [] (firstFrame x) && allF rangeRaw [] (afterFrame x) &&
     all2 itemRaw (afterFrame x) (firstFrame x) w
 
+-- Adapted from the private `verify` of `ConjunctiveBooleanQueryMemNP.lean`.
 /-- **The verifier.** The instance and the certificate decode, and the check passes. -/
 private def verify (q : List Bool × List Bool) : Bool :=
   (bitDecode (α := UnionOfConjunctiveQueriesContainmentInstance) q.1).isSome &&
@@ -458,6 +478,7 @@ private def verify (q : List Bool × List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded instance -/
 
+-- Copied from the private `decodeNat_eq_of_decode` of `ConjunctiveBooleanQueryMemNP.lean`.
 private theorem decodeNat_eq_of_decode {p : List Bool} {n : ℕ}
     (h : bitDecode (α := ℕ) p = some n) : decodeNat p = n :=
   Option.some.inj h
@@ -609,6 +630,8 @@ private theorem checkRaw_eq {x w : List Bool} {i : UnionOfConjunctiveQueriesCont
     allF_decode h₂ fun _ _ hq => rangeRaw_eq [] hq,
     all2_decode h₁ hw fun _ _ _ _ hq ht => itemRaw_eq h₂ hq ht]
 
+-- Adapted, with the two lemmas below, from the private lemmas of the same names in
+-- `ConjunctiveBooleanQueryMemNP.lean`.
 private theorem verify_of_decode {x w : List Bool}
     {i : UnionOfConjunctiveQueriesContainmentInstance} {T : Certificate}
     (hx : bitDecode x = some i) (hw : bitDecode w = some T) : verify (x, w) = check i T := by
@@ -690,6 +713,7 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
     (polyAllF hArityOf hX hU₁)) (polyAllF hArityOf hX hU₂)) (polyAllF hRange hNil hU₁))
     (polyAllF hRange hNil hU₂)) (polyAll2 hItem hU₂ hU₁ hW)
 
+-- Adapted from the private `polyVerify` of `ConjunctiveBooleanQueryMemNP.lean`.
 /-- **The verifier is polynomial-time.** -/
 private theorem polyVerify : IsPolyTime verify := by
   have hu : IsPolyTime Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits :=
@@ -714,6 +738,7 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
+-- Copied from the private `size_decodeNat_le` of `ConjunctiveBooleanQueryMemNP.lean`.
 private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
@@ -803,6 +828,7 @@ private theorem mem_occ_of_hom {q' q : Disjunct} {g : ℕ → ℕ} (hg : Hom (to
   · obtain ⟨b, hb, hvb⟩ := List.mem_flatMap.1 hv
     exact List.mem_append_right _ (List.mem_flatMap.2 ⟨_, hbody b hb, List.mem_map_of_mem hvb⟩)
 
+-- Adapted from the private `length_encode_pairs_le` of `ConjunctiveBooleanQueryMemNP.lean`.
 /-- A list whose entries have encodings of at most `B` bits has an encoding of at most
 `|T| (2 B + 1)` bits. -/
 private theorem length_bitEncode_list_le {α : Type} [BitstringEncoding α] (T : List α) (B : ℕ)
@@ -869,6 +895,8 @@ private theorem length_certificateOf_le {x : List Bool}
     nlinarith [Nat.zero_le (x.length * x.length)]
   exact hT.trans (hTn.trans hp)
 
+-- The proof is adapted from that of `conjunctiveBooleanQuery_mem_NP` in
+-- `ConjunctiveBooleanQueryMemNP.lean`.
 /-- **UNION OF CONJUNCTIVE QUERIES CONTAINMENT belongs to NP.** A yes-instance has a polynomially
 bounded certificate checkable in polynomial time. -/
 public theorem unionOfConjunctiveQueriesContainment_mem_NP :

@@ -63,6 +63,8 @@ private theorem yes_accepted : unionOfConjunctiveQueriesContainmentDec (bitEncod
   · exact matched_of_hom he (fun _ => 0) (by unfold Hom toCQ; decide) D σ hs
   · exact matched_of_hom he id (by unfold Hom toCQ; decide) D σ hs
 
+-- Adapted from the private `edge_loop_infeasible` of the tests
+-- `UnionOfConjunctiveQueriesContainmentDefs.lean`.
 /-- On the database `R = {(0, 1)}`, `R(x, y)` has the answer `0` and `R(x, x)` has none. -/
 private theorem no_rejected : unionOfConjunctiveQueriesContainmentDec (bitEncode no) = false := by
   classical
@@ -85,6 +87,7 @@ example : unionOfConjunctiveQueriesContainmentDec
   rintro ⟨hw, -⟩
   exact absurd hw (by unfold WellFormed union₁ union₂ toCQ; decide)
 
+-- The last two examples are adapted from the tests `ConjunctiveBooleanQueryMemNP.lean`.
 example : unionOfConjunctiveQueriesContainmentDec [true] = false := by
   have hd : bitDecode (α := UnionOfConjunctiveQueriesContainmentInstance) [true] = none := rfl
   simp [unionOfConjunctiveQueriesContainmentDec, hd]
