@@ -338,9 +338,6 @@ theorem filteringAF_succ {n : ℕ} (hn : 0 < n) (k : ℕ) :
 theorem filteringAF_zero_right (n : ℕ) : filteringAF n 0 = 0 := by
   simp [filteringAF]
 
-theorem filteringAF_nonneg (n k : ℕ) : 0 ≤ filteringAF n k :=
-  Real.sSup_nonneg fun _ hf => hf.1
-
 theorem le_filteringAF_iff {n : ℕ} (hn : 0 < n) (k : ℕ) {q : ℝ} (hq : 0 < q) :
     q ≤ filteringAF n k ↔ maxToleratedCount n q < k := by
   cases k with
@@ -391,9 +388,10 @@ theorem poissonMeasure_Ioi_maxToleratedCount_pos {n : ℕ} {q : ℝ≥0} (hn : 0
 theorem poissonMeasure_Ici_filteringAF {n : ℕ} (hn : 0 < n) (k : ℕ) :
     (poissonMeasure (n * (filteringAF n (k + 1)).toNNReal)).real (Set.Ici (k + 1)) = 1 / 20 := by
   have hnR : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
+  have hfaf : 0 ≤ filteringAF n (k + 1) := Real.sSup_nonneg fun _ hf => hf.1
   have hmean : (((n : ℝ≥0) * (filteringAF n (k + 1)).toNNReal : ℝ≥0) : ℝ) =
       garwoodUpper (19 / 20) k := by
-    rw [NNReal.coe_mul, NNReal.coe_natCast, Real.coe_toNNReal _ (filteringAF_nonneg n _),
+    rw [NNReal.coe_mul, NNReal.coe_natCast, Real.coe_toNNReal _ hfaf,
       filteringAF_succ hn, mul_div_cancel₀ _ hnR]
   rw [poissonMeasure_real_Ici_succ, hmean, poissonCDF_garwoodUpper (by norm_num) (by norm_num)]
   norm_num

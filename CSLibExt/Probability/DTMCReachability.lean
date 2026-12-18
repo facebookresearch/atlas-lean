@@ -67,15 +67,6 @@ second: its matrix. -/
 abbrev DTMC.P : S → S → ℚ :=
   D.1
 
-/-- Transition probabilities are nonnegative. -/
-theorem DTMC.nonneg (s t : S) : 0 ≤ D.P s t :=
-  Matrix.nonneg_of_mem_rowStochastic D.2
-
-/-- The transition probabilities out of each state sum to `1`. -/
-theorem DTMC.row_sum (s : S) : ∑ t, D.P s t = 1 :=
-  Matrix.sum_row_of_mem_rowStochastic D.2 s
-
-
 /-- First visit to `B` along a finite path, with all earlier positions
 in `A` and outside `B`. -/
 def FirstHit {n : ℕ} (A B : Finset S) (p : Fin (n + 1) → S) : Prop :=
@@ -122,7 +113,7 @@ theorem pathWeight_nonneg {S : Type*} [Fintype S] [DecidableEq S] (D : DTMC S)
   unfold DTMC.pathWeight
   apply Finset.prod_nonneg
   intro i _
-  exact D.nonneg _ _
+  exact Matrix.nonneg_of_mem_rowStochastic D.2
 
 private theorem hitProb_nonneg_aux {S : Type*} [Fintype S] [DecidableEq S] (D : DTMC S)
     (A B : Finset S) (n : ℕ) (s : S) : 0 ≤ D.hitProb A B n s := by
@@ -322,7 +313,7 @@ theorem sum_pathWeight_eq_one {S : Type*} [Fintype S] [DecidableEq S] (D : DTMC 
         if tail 0 = t then D.pathWeight tail else 0) = 1 :=
       fun t => IH t
     rw [Finset.sum_congr rfl (fun t _ => by rw [hIH t, mul_one])]
-    exact D.row_sum s
+    exact Matrix.sum_row_of_mem_rowStochastic D.2 s
 
 private theorem sum_hit_fiber {S : Type*} [Fintype S] [DecidableEq S] (D : DTMC S)
     (A B : Finset S) (n : ℕ) (f : S → ℚ) :
@@ -404,7 +395,7 @@ theorem hitProb_succ (n : ℕ) (s : S) :
         if tail 0 = t then D.pathWeight tail else 0) = 1 :=
       fun t => sum_pathWeight_eq_one D n t
     rw [Finset.sum_congr rfl (fun t _ => by rw [hW t, mul_one])]
-    exact D.row_sum s
+    exact Matrix.sum_row_of_mem_rowStochastic D.2 s
   · by_cases hsA : s ∈ A
     · simp [hsB, hsA]
       rw [hitProb_succ_unfold D A B n s]
@@ -472,7 +463,7 @@ theorem hitProb_mono (s : S) : Monotone (D.hitProb A B · s) := by
         · simp [hsB, hsA]
           apply Finset.sum_le_sum
           intro t _
-          exact mul_le_mul_of_nonneg_left (IH t) (D.nonneg s t)
+          exact mul_le_mul_of_nonneg_left (IH t) (Matrix.nonneg_of_mem_rowStochastic D.2)
         · simp [hsB, hsA]
   exact monotone_nat_of_le_succ (fun n => hstep n s)
 
@@ -494,9 +485,9 @@ theorem hitProb_le_one (n : ℕ) (s : S) : D.hitProb A B n s ≤ 1 := by
             ≤ ∑ t, D.P s t * 1 := by
               apply Finset.sum_le_sum
               intro t _
-              exact mul_le_mul_of_nonneg_left (IH t) (D.nonneg s t)
+              exact mul_le_mul_of_nonneg_left (IH t) (Matrix.nonneg_of_mem_rowStochastic D.2)
           _ = ∑ t, D.P s t := by simp [mul_one]
-          _ = 1 := D.row_sum s
+          _ = 1 := Matrix.sum_row_of_mem_rowStochastic D.2 s
       · simp [hsB, hsA]
 
 
@@ -690,7 +681,7 @@ theorem reachProb_least (x : S → ℝ)
                 apply Finset.sum_le_sum
                 intro t _
                 have hPt : (0 : ℝ) ≤ (D.P st t : ℝ) := by
-                  exact_mod_cast D.nonneg st t
+                  exact_mod_cast (Matrix.nonneg_of_mem_rowStochastic D.2 : 0 ≤ D.P st t)
                 exact mul_le_mul_of_nonneg_left (IH t) hPt
             _ ≤ x st := hbx
         · rw [hs, ite_eq_right hsB, ite_eq_left hsA]

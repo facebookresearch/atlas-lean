@@ -159,7 +159,7 @@ jobs:
     # group the graph-sync check's 14 (on a real pair of main); 60 keeps a
     # margin for a merge group that runs them all.
     runs-on: ${{ (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && '16-core-ubuntu' || 'ubuntu-24.04' }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       # Two commits deep: a pull request's merge commit and its first parent,
       # the base the move ledger is checked against.

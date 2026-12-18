@@ -73,6 +73,20 @@ private lemma neighbor_of_mem_image_supp
   have hmem := (SimpleGraph.ConnectedComponent.mem_supp_congr_adj c.val hcoe).mp hz
   exact ⟨⟨y, hyverts⟩, hmem, rfl⟩
 
+/-- Let `G` be a simple graph on a finite vertex type with decidable adjacency, `T` a finset
+of vertices, and `A` a finite set of vertices with decidable membership. Summing over
+`x ∈ T` the number of neighbours of `x` lying in `A` counts the ordered pairs
+`(x, y) ∈ T × A` with `G.Adj x y`. -/
+private lemma sum_card_neighborFinset_filter_mem
+    {V : Type*} [Fintype V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (T : Finset V) (A : Set V) [Fintype A] [DecidablePred (· ∈ A)] :
+    ∑ x ∈ T, ((G.neighborFinset x).filter (· ∈ A)).card =
+      ((T ×ˢ A.toFinset).filter (fun p => G.Adj p.1 p.2)).card := by
+  have h := Finset.sum_finset_product ((T ×ˢ A.toFinset).filter (fun p => G.Adj p.1 p.2)) T
+    (fun x => (G.neighborFinset x).filter (· ∈ A)) (f := fun _ => (1 : ℕ))
+    (fun ⟨x, y⟩ => by simp [G.mem_neighborFinset, and_assoc, and_comm])
+  simpa [← Finset.card_eq_sum_ones] using h.symm
+
 private lemma boundary_odd
     {V : Type*} [Fintype V]
     (G : SimpleGraph V) [DecidableRel G.Adj]
@@ -121,29 +135,10 @@ private lemma boundary_odd
   set DB : Finset (V × V) := (T ×ˢ u.toFinset).filter (fun p => G.Adj p.1 p.2) with hDBdef
   set II : Finset (Sym2 V) :=
     G.edgeFinset.filter (fun e => ∃ x ∈ S, ∃ y ∈ S, e = s(x, y)) with hIIdef
-  have hfibI : ∀ x ∈ T, (T.filter (fun y => G.Adj x y)).card
-      = ((G.neighborFinset x).filter (· ∈ S)).card := by
-    intro x _
-    congr 1
-    ext y
-    simp only [Finset.mem_filter, hTS y, G.mem_neighborFinset x y, and_comm]
-  have hsumI : (∑ x ∈ T, ((G.neighborFinset x).filter (· ∈ S)).card) = DI.card := by
-    rw [hDIdef, Finset.card_filter, Finset.sum_product]
-    exact Finset.sum_congr rfl (fun x hx => by
-      rw [← Finset.card_filter]
-      exact (hfibI x hx).symm)
-  have hfibB : ∀ x ∈ T, (u.toFinset.filter (fun y => G.Adj x y)).card
-      = ((G.neighborFinset x).filter (· ∈ u)).card := by
-    intro x _
-    congr 1
-    ext y
-    simp only [Finset.mem_filter, Set.mem_toFinset, G.mem_neighborFinset x y,
-      and_comm]
-  have hsumB : (∑ x ∈ T, ((G.neighborFinset x).filter (· ∈ u)).card) = DB.card := by
-    rw [hDBdef, Finset.card_filter, Finset.sum_product]
-    exact Finset.sum_congr rfl (fun x hx => by
-      rw [← Finset.card_filter]
-      exact (hfibB x hx).symm)
+  have hsumI : (∑ x ∈ T, ((G.neighborFinset x).filter (· ∈ S)).card) = DI.card :=
+    sum_card_neighborFinset_filter_mem G T S
+  have hsumB : (∑ x ∈ T, ((G.neighborFinset x).filter (· ∈ u)).card) = DB.card :=
+    sum_card_neighborFinset_filter_mem G T u
   have hmaps : Set.MapsTo (fun p : V × V => s(p.1, p.2)) (↑DI : Set (V × V)) ↑II := by
     intro p hp
     simp only [hDIdef, Finset.mem_coe, Finset.mem_filter, Finset.mem_product,
