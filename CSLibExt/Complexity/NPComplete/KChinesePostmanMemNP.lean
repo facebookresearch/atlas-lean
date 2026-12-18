@@ -295,7 +295,7 @@ private theorem exists_short {i : KChinesePostmanInstance} :
 -- sum of the lengths.
 private abbrev Walk := List Step × List ℕ × ℕ
 
--- A certificate: the nonempty walks, and the edge indices `0, …, m - 1` as pairs `(false, j)`.
+-- A certificate: at most `k` walks, and the edge indices `0, …, m - 1` as pairs `(false, j)`.
 private abbrev Certificate := List Walk × List (Bool × ℕ)
 
 -- Edge `j`, and `(0, 0, 0)` past the end of the list.
