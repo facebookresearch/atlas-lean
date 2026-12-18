@@ -15,6 +15,7 @@ public import Mathlib.Algebra.CharP.Basic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsSchonhage1981Upper
 public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsCoppersmithWinograd1990Upper
+public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsBiniCapovaniRomaniLotti1979Upper
 public import CSLibExt.Complexity.Algebraic.SquareMatrixMultiplicationBoundsPan1978Upper
 
 /-!
@@ -61,16 +62,6 @@ Since $\omega(F) \ge 2$ always holds, this says the trivial lower bound is sharp
 conjecture, recorded as a proposition and not asserted. -/
 def omegaEqualsTwoConjecture : Prop :=
   ∀ (F : Type u) [Field F], squareMatrixMultiplicationCircuitExponent F = 2
-
-/-- **Bini–Capovani–Romani–Lotti bound on the square exponent.** For every field $F$, the square
-matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
-$\omega(F) \le 3 \log_{12} 10$.
-
-Source: C15a [BCRL1979, B1980], the `3 log₁₂ 10` approximate-algorithm bound. -/
-theorem_wanted biniCapovaniRomaniLotti1979Upper :
-    ∀ (F : Type u) [Field F],
-      squareMatrixMultiplicationCircuitExponent F ≤
-        ENNReal.ofReal (3 * (Real.log 10 / Real.log 12))
 
 /-- **Pan's 1979 bound on the matrix multiplication exponent.** For every field $F$, the square
 matrix multiplication exponent $\omega(F)$ of the arithmetic-circuit model satisfies
