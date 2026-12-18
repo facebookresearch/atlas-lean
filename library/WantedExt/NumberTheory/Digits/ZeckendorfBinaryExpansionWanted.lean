@@ -160,19 +160,6 @@ public theorem_wanted exists_rpow_bounds_subcollectionCount (L L' : List ℕ) (h
       a < (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ ∧
         (subcollectionCount (periodicZeckendorfCollection L) H' x : ℝ) / x ^ γ < b
 
-/-- **Liminf of the count of binary expansions without adjacent ones.** For real $x$ let $z(x)$
-be the number of natural numbers $n < x$ (including $0$) whose binary expansion has no two
-adjacent $1$s, let $\varphi$ be the golden ratio and let $\gamma = \log_2 \varphi$. Then
-$\liminf_{x \to \infty} z(x) / x^{\gamma} = (3\varphi + 1) / 5$.
-
-Source: Sungkon Chang, *Distribution of Zeckendorf Expressions*, INTEGERS 25 (2025), Article A25,
-Theorem 1, Equation (1) (`integers-2025-A25-thm-1`; arXiv:2308.12872v1, Section 1). -/
-public theorem_wanted liminf_zeckendorfBinaryCount_div_rpow :
-    Filter.liminf (fun x : ℝ =>
-      ({n : ℕ | (n : ℝ) < x ∧ n &&& (n >>> 1) = 0}.ncard : ℝ) /
-        x ^ Real.logb 2 Real.goldenRatio) Filter.atTop =
-      (3 * Real.goldenRatio + 1) / 5
-
 /-- **Asymptotic form of the subcollection count.** Let $L$ and $\tilde L$ be lists of natural
 numbers of length at least $2$ with nonzero first entries, and let $E$ and $\tilde E$ be the
 periodic Zeckendorf collections they determine, with $E$ a proper subset of $\tilde E$. Let
@@ -271,9 +258,6 @@ public theorem_wanted existsUnique_lStar_fundamentalSequence (L : List ℕ) (hL 
         -1 + ∑ k ∈ Finset.Ico 1 L.length, (L.getD (k - 1) 0 : ℝ) * ω ^ k +
           (1 + (L.getD (L.length - 1) 0 : ℝ)) * ω ^ L.length = 0 →
         ∀ m, Q m = ω ^ (m + 1)
-
-
-
 
 /-! ### Sections 3.3-4: the function `δ*` on `(0, 1)`
 
