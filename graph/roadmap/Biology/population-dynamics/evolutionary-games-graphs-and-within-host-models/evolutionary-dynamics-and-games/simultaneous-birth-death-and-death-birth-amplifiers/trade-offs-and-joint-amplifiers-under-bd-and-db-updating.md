@@ -6,15 +6,19 @@ $$\rho_r^{Bd}(K_N)=\frac{1-1/r}{1-1/r^N},\qquad \rho_r^{dB}(K_N)=\frac{N-1}{N}\c
 
 and $G_N$ is a **Bd$_r$-amplifier** (resp. **dB$_r$-amplifier**) if $\rho_r^{Bd}(G_N)>\rho_r^{Bd}(K_N)$ (resp. $\rho_r^{dB}(G_N)>\rho_r^{dB}(K_N)$).
 
-**Theorem 1 (neutral trade-off).** For every graph $G_N$ and node $v$, either $\rho_1^{Bd}(G_N,v)<\rho_1^{Bd}(K_N)$, or $\rho_1^{dB}(G_N,v)<\rho_1^{dB}(K_N)$, or both equal their complete-graph values. The statement fails for initial mutant sets of size $k\ge 2$.
+**Theorem 1 (neutral trade-off).** For every graph $G_N$ and node $v$, either $\rho_1^{Bd}(G_N,v)<\rho_1^{Bd}(K_N)$, or $\rho_1^{dB}(G_N,v)<\rho_1^{dB}(K_N)$, or both equal their complete-graph values.
 
 **Theorem 2 (first-step trade-off).** Let $\gamma_r^{Bd}(G_N,u)$ be the probability that the first event changing the number of mutants is a reproduction of the initial mutant at $u$ rather than its replacement, and $\gamma_r^{dB}$ analogously. For every $G_N$, $u$ and $r\ge 1$, either $\gamma_r^{Bd}(G_N,u)<\gamma_r^{Bd}(K_N)$, or $\gamma_r^{dB}(G_N,u)<\gamma_r^{dB}(K_N)$, or both equalities hold.
 
-**Theorem 3 (joint amplifier).** For every large enough $N$ there is a weighted graph $A_N$ with $\rho_r^{Bd}(A_N)>\rho_r^{Bd}(K_N)$ and $\rho_r^{dB}(A_N)>\rho_r^{dB}(K_N)$ for all $r\in(1,1.2)$.
+**Theorem 3 (joint amplifier).** A single family $(A_N)$ of weighted graphs has the following property: for each fixed $1<r<1.2$, both $\rho_r^{Bd}(A_N)>\rho_r^{Bd}(K_N)$ and $\rho_r^{dB}(A_N)>\rho_r^{dB}(K_N)$ hold once $N$ is sufficiently large for that $r$.
 
 ## Proof depends on
 
-- [Jensen's inequality](../../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/jensen-inequality.md)
+- [Finite Jensen inequality for concave functions](../../../../../MeasureTheory/integration/jensen-s-inequality-for-integrals/jensen-s-inequality/finite-jensen-inequality-for-concave-functions.md)
+
+## Remarks
+
+The source's claims beyond the statement above. In the dart graph $D_5$ (a 4-cycle with one chord, and a fifth vertex of degree $1$ joined to one end of the chord), start with two neutral mutants, at the vertex of degree $1$ and at its neighbour, which is adjacent to all four other vertices. The fixation probabilities are $15/31$ for Bd and $5/12$ for dB. Both exceed the two-mutant complete-graph probability $2/5$ (S1 Appendix, Section 2, Figure 1). For Theorem 3, the printed statement takes $N$ large before choosing $r$; the proof's lower bound on $N$ depends on $r$ (S1 Appendix, Section 4).
 
 ## Expansion
 
@@ -22,4 +26,4 @@ For $r=1$ on an undirected graph with weighted degrees $d_u$, the known neutral 
 
 ## Sources
 
-- J. Svoboda, S. Joshi, J. Tkadlec, K. Chatterjee, "Amplifiers of selection for the Moran process with both Birth-death and death-Birth updating", PLOS Computational Biology 20(3) (2024) e1012008, <https://doi.org/10.1371/journal.pcbi.1012008>, PMCID PMC11006194. Eq. (1), Theorems 1–3 and Fig. 3.
+- J. Svoboda, S. Joshi, J. Tkadlec, K. Chatterjee, "Amplifiers of selection for the Moran process with both Birth-death and death-Birth updating", PLOS Computational Biology 20(3) (2024) e1012008, <https://doi.org/10.1371/journal.pcbi.1012008>, PMCID PMC11006194. Eq. (1), Theorems 1–3 and Fig. 3; Supplementary Information (S1 Appendix), Sections 2–4 and Figure 1.
