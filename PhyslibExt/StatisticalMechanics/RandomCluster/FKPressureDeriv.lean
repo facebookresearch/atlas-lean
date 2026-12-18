@@ -119,7 +119,7 @@ noncomputable def fpd_avgDensity (t : ℝ) : ℝ :=
 
 /-! ## C. Interchanging limit and derivative -/
 
-lemma fpd_deriv_interchange_of_differentiable {κ : Type*} {l : Filter κ} [l.NeBot]
+lemma fpd_deriv_interchange_of_differentiable {κ : Type*} {l : Filter κ}
     (gn : κ → ℝ → ℝ) (g : ℝ → ℝ) (dn : κ → ℝ → ℝ)
     (hconv : ∀ i, ConvexOn ℝ univ (gn i))
     (hderiv : ∀ i t, HasDerivAt (gn i) (dn i t) t)
