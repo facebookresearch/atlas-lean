@@ -5,21 +5,16 @@ soundness.
 
 ## Expansion
 
-A sound expansion has separate pages for:
-
-1. **Directed rounding.** In a bounded binary format with subnormals, extended by $\pm\infty$, $\mathrm{RD}(x)$ is the largest
-   member at most $x$ and $\mathrm{RU}(x)$ the smallest at least $x$; so for $x$ above the largest finite number $\Omega$,
-   $\mathrm{RU}(x) = +\infty$ while $\mathrm{RD}(x) = \Omega$, and symmetrically below $-\Omega$.
-2. **Endpoint operations.** $[a,b] + [c,d] = [\mathrm{RD}(a+c), \mathrm{RU}(b+d)]$, subtraction likewise, multiplication by
-   $[\min_{u \in P} \mathrm{RD}(u), \max_{u \in P} \mathrm{RU}(u)]$ over the set $P$ of the four endpoint products, and division only by intervals not containing $0$; the
-   conventions for infinite endpoints are stated, and NaN never arises in valid operations.
-3. **Soundness.** Each operation returns an interval containing the exact result set of the real operation on the
-   argument intervals; by induction, evaluating an expression encloses its range, as in the exact-arithmetic enclosure
-   theorem.
+1. **Directed rounding.** The interval family supplies the ordered endpoint set. For a bounded binary format with subnormals and both infinities, define $\mathrm{RD}(x)$ as the greatest endpoint at most $x$ and $\mathrm{RU}(x)$ as the least endpoint at least $x$. If $\Omega$ is the largest finite value, establish $\mathrm{RD}(x)=\Omega$ and $\mathrm{RU}(x)=+\infty$ for real $x>\Omega$, and $\mathrm{RD}(x)=-\infty$ and $\mathrm{RU}(x)=-\Omega$ for real $x<-\Omega$.
+2. **Endpoint operations.** For finite endpoints, specify addition as $[\mathrm{RD}(a+c),\mathrm{RU}(b+d)]$, subtraction as $[\mathrm{RD}(a-d),\mathrm{RU}(b-c)]$, and multiplication as $[\min_{u\in P}\mathrm{RD}(u),\max_{u\in P}\mathrm{RU}(u)]$ with $P=\{ac,ad,bc,bd\}$. Specify division only for divisor intervals that exclude zero. State the conventions for infinite endpoints and show that valid operations never produce NaN.
+3. **Soundness.** The interval-extension definition states the enclosure property but does not prove it for the rounded operations. Prove that each operation encloses its exact real result set, including the permitted unbounded cases. Then prove by structural induction that interval evaluation encloses the range of an expression on each input box where the operations are valid, distinguishing this rounded result from the exact-arithmetic enclosure theorem.
 
 ## Depends on
 
+
 - [Floating-point numbers of a bounded format](../../ComputerScience/algebraic-and-numerical-algorithms/floating-point-rounding/is-float-in.md)
+- [Floating-point intervals](floating-point-intervals.md)
+- [Floating-point interval extension](floating-point-interval-extension.md)
 
 ## Proof depends on
 
