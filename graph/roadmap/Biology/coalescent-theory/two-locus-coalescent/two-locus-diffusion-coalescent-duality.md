@@ -4,18 +4,28 @@ For two loci with alleles $a/A$ and $b/B$ and scaled recombination rate $\rho$ (
 
 ## Depends on
 
+
 - [Generator of the two-locus Wright–Fisher diffusion](two-locus-generator.md)
 - [Rate matrix of the two-locus coalescent](two-locus-rate.md)
+- [Two-locus ancestral process for n sequences](two-locus-ancestral-process-for-n-sequences.md)
+- [Linkage disequilibrium polynomial](diseq-poly.md)
 
 ## Proof depends on
 
+
 - [Moment duality between the two-locus Wright–Fisher diffusion and the ancestral process with recombination](moment-duality-of-the-two-locus-wright-fisher-diffusion/two-locus-wright-fisher-moment-duality.md)
+- [Common recurrence for diffusion moments and ancestral lineage counts](moment-duality-of-the-two-locus-wright-fisher-diffusion/two-locus-monomial-moment-recurrence.md)
+- [Rank-four haplotype moment equations for squared disequilibrium](moment-duality-of-the-two-locus-wright-fisher-diffusion/rank-four-disequilibrium-moment-system.md)
+- [Hill–Robertson and Ohta–Kimura equations, first row](two-locus-generator-diseq-sq.md)
+- [Hill–Robertson and Ohta–Kimura equations, second row](two-locus-generator-diseq-z.md)
+- [Hill–Robertson and Ohta–Kimura equations, third row](two-locus-generator-het-prod.md)
+- [Covariance of coalescence times at two linked loci](two-locus-cov.md)
 
 ## Expansion
 
-1. The two-locus Wright–Fisher model with recombination and its diffusion limit, with the generator in the coordinates $(p_a, p_b, D)$.
-2. The joint genealogy at the two loci and its limit, the two-locus coalescent with merging at rate $1$ and splitting at rate $\rho/2$.
-3. The covariance of coalescence times and the moment equations for $D^2$ as the two sides of the duality.
+1. Specify the finite neutral two-locus Wright–Fisher model with recombination and prove convergence of the frequency and linkage-disequilibrium process on the $2N$-generation time scale when $2Nr_N\to\rho/2$. The linked generator specifies the limit in $(p_a,p_b,D)$ coordinates, not the convergence.
+2. Prove convergence of the joint finite-population sample genealogy at the two loci to the linked ancestral process, with rate $1$ for each pairwise merger and rate $\rho/2$ for each split of a line carrying both loci. The linked ancestral-process definition and pair-sample rate matrix describe the limit, not the convergence.
+3. Derive from moment duality the identification of the two-locus coalescence-time covariance with the solution of the forward equations for squared linkage disequilibrium. The common backward recurrence, the rank-four moment system, the three linked generator rows, and the coalescence-time covariance formula supply ingredients, but not the identification.
 
 ## Sources
 
