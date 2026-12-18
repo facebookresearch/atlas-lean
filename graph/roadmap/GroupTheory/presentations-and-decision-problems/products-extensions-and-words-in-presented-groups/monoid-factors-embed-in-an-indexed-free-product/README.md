@@ -4,7 +4,9 @@ Let $(M_i)_{i\in I}$ be any indexed family of monoids and choose $j\in I$. In th
 
 ## Idea
 
-The canonical map remembers which factor a letter came from; the result concerns injectivity within that factor.
+To recover an element from the chosen factor, keep its letters and send every letter from another factor to the identity of the chosen one. This gives a left inverse to the factor map.
+
+Source: Mathlib, [Monoid.CoprodI.of_leftInverse](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/GroupTheory/CoprodI.lean#L173 "Monoid.CoprodI.of_leftInverse").
 
 ## Statements
 
