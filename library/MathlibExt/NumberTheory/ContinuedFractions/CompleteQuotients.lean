@@ -33,16 +33,10 @@ open Filter Topology
 noncomputable def cq (ξ : ℝ) : ℕ → ℝ :=
   fun k => (fun x : ℝ => (Int.fract x)⁻¹)^[k] ξ
 
-/-- The fractional part of an irrational number is irrational. -/
-theorem irrational_fract (y : ℝ) (hy : Irrational y) : Irrational (Int.fract y) := by
-  unfold Irrational
-  intro hmem
-  obtain ⟨q, hq⟩ := hmem
-  apply hy
-  exact ⟨(⌊y⌋ : ℚ) + q, by
-    push_cast
-    rw [hq]
-    exact Int.floor_add_fract y⟩
+/-- The fractional part of an irrational number is irrational. This is the case `m = ⌊y⌋` of
+Mathlib's `Irrational.sub_intCast`, since `Int.fract y = y - ⌊y⌋`. -/
+theorem irrational_fract (y : ℝ) (hy : Irrational y) : Irrational (Int.fract y) :=
+  hy.sub_intCast ⌊y⌋
 
 /-- The complete quotients of an irrational number are irrational. -/
 theorem irrational_cq {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) : Irrational (cq ξ k) := by
@@ -116,7 +110,8 @@ theorem rev_nonneg {ξ : ℝ} (hξ : Irrational ξ) (k : ℕ) :
     exact one_div_nonneg.mpr (by linarith)
 
 /-- `⌊cq ξ k⌋ + revFn (fun i => ⌊cq ξ i⌋) k + Int.fract (cq ξ k)` equals
-`cq ξ k + revFn (fun i => ⌊cq ξ i⌋) k`. -/
+`cq ξ k + revFn (fun i => ⌊cq ξ i⌋) k`. This is Mathlib's `Int.floor_add_fract` for `cq ξ k`,
+with `revFn (fun i => ⌊cq ξ i⌋) k` added to both sides. -/
 theorem floor_cq_add_revFn_add_fract {ξ : ℝ} (k : ℕ) :
     (⌊cq ξ k⌋ : ℝ) + revFn (fun i => ⌊cq ξ i⌋) k + Int.fract (cq ξ k) =
       cq ξ k + revFn (fun i => ⌊cq ξ i⌋) k := by
