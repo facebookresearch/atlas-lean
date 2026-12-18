@@ -11,3 +11,4 @@
 - [Supersingular curves have only the automorphisms plus or minus one when p is 1 mod 12](supersingular-automorphisms-when-p-is-one-mod-twelve.md)
 - [The Eichler–Deuring mass formula for supersingular elliptic curves](eichler-deuring-mass-formula.md)
 - [The one-third elliptic family and supersingularity](one-third-family-and-supersingularity/README.md)
+- [Cyclotomic divisibility of normalized supersingular Frobenius polynomials](supersingular-frobenius-cyclotomic-factors.md)
