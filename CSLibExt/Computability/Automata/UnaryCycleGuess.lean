@@ -102,17 +102,18 @@ theorem accepts_iff (m n : ℕ) (w : List Unit) : w ∈ (machine m n).accepts �
   simp [ZMod.natCast_eq_zero_iff, eq_comm]
 
 /-- **The two-or-three length test requires six deterministic states.**
-Any deterministic finite automaton on the one-letter alphabet accepting the same words as the
-specific two-cycle and three-cycle machine must have at least six states. This includes
-machines with unreachable states. The six initial prefixes have lengths zero through five and
-can be distinguished by unary continuations of length at most five.
+Any deterministic automaton on the one-letter alphabet with a finite set of states that
+accepts the same words as the specific two-cycle and three-cycle machine has at least six
+states. This includes machines with unreachable states. The six initial prefixes have
+lengths zero through five and can be distinguished by unary continuations of length at most
+five.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
 29 August 2024, §2.4.3, pp. 38–39, gives the nondeterministic machine and its divisibility
 language. The deterministic state lower bound for this particular union is proved here. -/
-theorem six_le_states {σ : Type*} [Fintype σ] (D : DFA Unit σ)
-    (hD : D.accepts = (machine 1 2).accepts) : 6 ≤ Fintype.card σ := by
+theorem six_le_states {σ : Type*} [Finite σ] (D : DFA Unit σ)
+    (hD : D.accepts = (machine 1 2).accepts) : 6 ≤ Nat.card σ := by
   let u (k : ℕ) := List.replicate k ()
   have sep : ∀ i j : Fin 6, i ≠ j → ∃ k : Fin 6,
       ¬ ((2 ∣ i.val+k.val ∨ 3 ∣ i.val+k.val) ↔ (2 ∣ j.val+k.val ∨ 3 ∣ j.val+k.val)) := by decide
@@ -129,6 +130,6 @@ theorem six_le_states {σ : Type*} [Fintype σ] (D : DFA Unit σ)
       simp only [DFA.mem_accepts, eq]
     rw [hD, accepts_iff, accepts_iff] at iff'
     simpa [u] using iff'
-  simpa using Fintype.card_le_of_injective _ inj
+  simpa using Nat.card_le_card_of_injective _ inj
 
 end UnaryCycleGuess
