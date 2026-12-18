@@ -420,131 +420,6 @@ theorem eraseOccurrenceFailFromCollapse
         eraseOccurrenceListSortImplResult := by
   simp [failFromCollapse?]
 
-private def listSortScanAfterExtension? {kappa : Type u} (fuel : Nat)
-    (state : MergeState kappa nu) (lo remaining : Nat)
-    (reverse : Bool) (inputSize runLength : Nat) (extensionFuel : Bool) :
-    Option (ListSortImplResult kappa nu) :=
-  let runLength := runLength
-  let extensionFuel := extensionFuel
-  if extensionFuel then
-    finishListSort? state reverse inputSize (-1) true
-  else if runLength = 0 ∨ remaining < runLength then
-    none
-  else
-    match foundNewRun? state runLength with
-    | none => none
-    | some found =>
-        if found.returnCode = 0 ∧ !found.fuelExhausted then
-          let newRun : PendingRun :=
-            { base := lo
-              len := BitVec.ofNat 64 runLength
-              power := none }
-          let state := pushPendingRun found.state newRun
-          listSortScan? fuel state (lo + runLength) (remaining - runLength)
-            reverse inputSize
-        else
-          failFromFoundNewRun? found reverse inputSize
-
-private def listSortScanAfterCount? {kappa : Type u} (fuel : Nat)
-    (state : MergeState kappa nu) (lo remaining : Nat)
-    (reverse : Bool) (inputSize : Nat)
-    (counted : CountRunResult kappa nu) :
-    Option (ListSortImplResult kappa nu) :=
-  let state := { state with data := counted.slice }
-  if counted.fuelExhausted then
-    finishListSort? state reverse inputSize (-1) true
-  else if counted.length = 0 ∨ remaining < counted.length then
-    none
-  else do
-    let nextMinrun := minrunNext state.minrunState
-    let state := installMinrunState state nextMinrun.state
-    let runLength := counted.length
-    let target := nextMinrun.result.toNat
-    let force := if remaining ≤ target then remaining else target
-    let extended ←
-      if (BitVec.ofNat 64 runLength : PySSize).slt nextMinrun.result then
-        match binarysort? state state.data (Int.ofNat lo) force runLength with
-        | none => none
-        | some sorted => some (sorted.slice, force, sorted.fuelExhausted)
-      else
-        some (state.data, runLength, false)
-    let state := { state with data := extended.1 }
-    listSortScanAfterExtension? fuel state lo remaining reverse inputSize
-      extended.2.1 extended.2.2
-
-private theorem listSortScan_succ_of_remaining_ne_zero {kappa : Type u}
-    (fuel : Nat) (state : MergeState kappa nu)
-    (lo remaining : Nat) (reverse : Bool) (inputSize : Nat)
-    (hremaining : remaining ≠ 0) :
-    listSortScan? (fuel + 1) state lo remaining reverse inputSize = (do
-      let counted ← countRun? state state.data (Int.ofNat lo) remaining
-      listSortScanAfterCount? fuel state lo remaining reverse inputSize
-        counted) := by
-  unfold listSortScan?
-  rw [if_neg hremaining]
-  unfold listSortScanAfterCount? listSortScanAfterExtension?
-  apply Option.bind_congr
-  intro counted _
-  by_cases hcountFuel : counted.fuelExhausted
-  · simp [hcountFuel]
-  · simp only [hcountFuel]
-    by_cases hcountBad : counted.length = 0 ∨ remaining < counted.length
-    · simp [hcountBad]
-    · simp only [hcountBad, if_false]
-      let countedState : MergeState kappa nu :=
-        { state with data := counted.slice }
-      let nextMinrun := minrunNext countedState.minrunState
-      let nextState := installMinrunState countedState nextMinrun.state
-      let runLength := counted.length
-      let target := nextMinrun.result.toNat
-      by_cases hextend :
-          (BitVec.ofNat 64 runLength : PySSize).slt nextMinrun.result
-      · have hextendBase :
-            (BitVec.ofNat 64 counted.length : PySSize).slt
-              (minrunNext
-                ({ state with data := counted.slice } :
-                  MergeState kappa nu).minrunState).result := by
-            simpa only [runLength, nextMinrun, countedState] using hextend
-        simp only [hextendBase, if_true]
-        by_cases hforce : remaining ≤ target
-        · have hforceBase :
-              remaining ≤
-                (minrunNext
-                  ({ state with data := counted.slice } :
-                    MergeState kappa nu).minrunState).result.toNat := by
-              simpa only [target, nextMinrun, countedState] using hforce
-          simp only [hforceBase, if_true]
-          cases hsorted : binarysort? nextState nextState.data (Int.ofNat lo)
-              remaining runLength with
-          | none => simp
-          | some sorted =>
-              simp [hremaining]
-              split <;> simp_all
-              split <;> simp_all
-        · have hforceBase :
-              ¬ remaining ≤
-                (minrunNext
-                  ({ state with data := counted.slice } :
-                    MergeState kappa nu).minrunState).result.toNat := by
-              simpa only [target, nextMinrun, countedState] using hforce
-          simp only [hforceBase, if_false]
-          cases hsorted : binarysort? nextState nextState.data (Int.ofNat lo)
-              target runLength with
-          | none => simp
-          | some sorted =>
-              simp
-              split <;> simp_all
-              split <;> simp_all
-              split <;> simp_all
-      · have hextendBase :
-            ¬ (BitVec.ofNat 64 counted.length : PySSize).slt
-              (minrunNext
-                ({ state with data := counted.slice } :
-                  MergeState kappa nu).minrunState).result := by
-            simpa only [runLength, nextMinrun, countedState] using hextend
-        simp [hextendBase, hcountBad]
-        split <;> simp_all
-
 private theorem eraseOccurrenceFoundNewRunLoop_of_mergeAt
     (lt : BoolComparator alpha) (fuel : Nat)
     (state : MergeState (Occurrence alpha) nu) (power : Nat)
@@ -808,89 +683,71 @@ private theorem eraseOccurrenceListSortScanAfterCount_of_mergeAt
       have hnextCompare :
           nextState.key_compare = occurrenceComparator lt := hcountedCompare
       let runLength := counted.length
-      let target := nextMinrun.result.toNat
-      let force := if remaining ≤ target then remaining else target
+      -- `rw` also rewrites inside decidability instances, so both sides end up
+      -- with the same `force` term.
+      rw [eraseOccurrenceMergeState_minrunState]
+      simp only [eraseOccurrenceInstallMinrunState,
+        eraseOccurrenceMergeState_data]
       by_cases hextend :
           (BitVec.ofNat 64 runLength : PySSize).slt nextMinrun.result
-      · have hextendBase :
-            (BitVec.ofNat 64 counted.length : PySSize).slt
-              (minrunNext countedState.minrunState).result := by
-            simpa only [runLength, nextMinrun] using hextend
-        have hextendErased :
-            (BitVec.ofNat 64 counted.length : PySSize).slt
-              (minrunNext
-                (eraseOccurrenceMergeState countedState).minrunState).result := by
-            simpa only [eraseOccurrenceMergeState_minrunState] using hextendBase
-        rw [if_pos hextendErased, if_pos hextendBase]
-        by_cases hforce : remaining ≤ target
-        · have hforceBase :
-              remaining ≤
-                (minrunNext countedState.minrunState).result.toNat := by
-              simpa only [target, nextMinrun] using hforce
-          have hforceErased :
-              remaining ≤ (minrunNext
-                (eraseOccurrenceMergeState countedState).minrunState).result.toNat := by
-              simpa only [eraseOccurrenceMergeState_minrunState] using hforceBase
-          simp only [if_pos hforceErased, if_pos hforceBase]
-          simp only [eraseOccurrenceMergeState_minrunState,
-            eraseOccurrenceInstallMinrunState,
-            eraseOccurrenceMergeState_data]
-          rw [eraseOccurrenceBinarysort lt nextState nextState.data
-            (Int.ofNat lo) remaining runLength hnextCompare]
-          cases hsorted : binarysort? nextState nextState.data (Int.ofNat lo)
-              remaining runLength with
-          | none => simp
-          | some sorted =>
-              simp only [Option.map_some, bind, Option.bind,
-                eraseOccurrenceBinarysortResult_slice,
-                eraseOccurrenceBinarysortResult_fuel,
-                eraseOccurrenceMergeState_setData]
-              exact eraseOccurrenceListSortScanAfterExtension_of_mergeAt lt
-                fuel { nextState with data := sorted.slice } lo remaining
-                reverse inputSize remaining sorted.fuelExhausted hnextCompare
-                hmergeAt hscan
-        · have hforceBase :
-              ¬ remaining ≤
-                (minrunNext countedState.minrunState).result.toNat := by
-              simpa only [target, nextMinrun] using hforce
-          have hforceErased :
-              ¬ remaining ≤ (minrunNext
-                (eraseOccurrenceMergeState countedState).minrunState).result.toNat := by
-              simpa only [eraseOccurrenceMergeState_minrunState] using hforceBase
-          simp only [if_neg hforceErased, if_neg hforceBase]
-          simp only [eraseOccurrenceMergeState_minrunState,
-            eraseOccurrenceInstallMinrunState,
-            eraseOccurrenceMergeState_data]
-          rw [eraseOccurrenceBinarysort lt nextState nextState.data
-            (Int.ofNat lo) target runLength hnextCompare]
-          cases hsorted : binarysort? nextState nextState.data (Int.ofNat lo)
-              target runLength with
-          | none => simp
-          | some sorted =>
-              simp only [Option.map_some, bind, Option.bind,
-                eraseOccurrenceBinarysortResult_slice,
-                eraseOccurrenceBinarysortResult_fuel,
-                eraseOccurrenceMergeState_setData]
-              exact eraseOccurrenceListSortScanAfterExtension_of_mergeAt lt
-                fuel { nextState with data := sorted.slice } lo remaining
-                reverse inputSize target sorted.fuelExhausted hnextCompare
-                hmergeAt hscan
-      · have hextendBase :
-            ¬ (BitVec.ofNat 64 counted.length : PySSize).slt
-              (minrunNext countedState.minrunState).result := by
-            simpa only [runLength, nextMinrun] using hextend
-        have hextendErased :
-            ¬ (BitVec.ofNat 64 counted.length : PySSize).slt
-              (minrunNext
-                (eraseOccurrenceMergeState countedState).minrunState).result := by
-            simpa only [eraseOccurrenceMergeState_minrunState] using hextendBase
-        rw [if_neg hextendErased, if_neg hextendBase]
-        simp only [eraseOccurrenceMergeState_minrunState,
-          eraseOccurrenceInstallMinrunState, eraseOccurrenceMergeState_data,
-          bind, Option.bind, eraseOccurrenceMergeState_setData]
+      · rw [if_pos hextend, if_pos hextend]
+        generalize (if remaining ≤ nextMinrun.result.toNat then remaining
+          else nextMinrun.result.toNat) = force
+        rw [eraseOccurrenceBinarysort lt nextState nextState.data
+          (Int.ofNat lo) force runLength hnextCompare]
+        cases hsorted : binarysort? nextState nextState.data (Int.ofNat lo)
+            force runLength with
+        | none => simp
+        | some sorted =>
+            simp only [Option.map_some, bind, Option.bind,
+              eraseOccurrenceBinarysortResult_slice,
+              eraseOccurrenceBinarysortResult_fuel,
+              eraseOccurrenceMergeState_setData]
+            exact eraseOccurrenceListSortScanAfterExtension_of_mergeAt lt
+              fuel { nextState with data := sorted.slice } lo remaining
+              reverse inputSize force sorted.fuelExhausted hnextCompare
+              hmergeAt hscan
+      · rw [if_neg hextend, if_neg hextend]
+        simp only [bind, Option.bind, eraseOccurrenceMergeState_setData]
         exact eraseOccurrenceListSortScanAfterExtension_of_mergeAt lt fuel
           { nextState with data := nextState.data } lo remaining reverse
           inputSize runLength false hnextCompare hmergeAt hscan
+
+/-- If `state` uses `occurrenceComparator lt` and `mergeAt?` commutes with
+occurrence erasure at every index on states with that comparator, then
+`listSortScan?` commutes with occurrence erasure when `remaining = 0`, for any
+scan fuel. -/
+private theorem eraseOccurrenceListSortScanNoRemaining_of_mergeAt
+    (lt : BoolComparator alpha) (fuel : Nat)
+    (state : MergeState (Occurrence alpha) nu) (lo : Nat)
+    (reverse : Bool) (inputSize : Nat)
+    (hcompare : state.key_compare = occurrenceComparator lt)
+    (hmergeAt : ∀ (next : MergeState (Occurrence alpha) nu) (i : Nat),
+      next.key_compare = occurrenceComparator lt →
+        mergeAt? (eraseOccurrenceMergeState next) i =
+          (mergeAt? next i).map eraseOccurrenceMergeAtResult) :
+    listSortScan? fuel (eraseOccurrenceMergeState state) lo 0 reverse
+        inputSize =
+      (listSortScan? fuel state lo 0 reverse inputSize).map
+        eraseOccurrenceListSortImplResult := by
+  cases fuel <;> simp only [listSortScan?, ↓reduceIte]
+  all_goals
+    rw [eraseOccurrenceMergeForceCollapse_of_mergeAt lt state hcompare hmergeAt]
+    cases hcollapse : mergeForceCollapse? state with
+    | none => simp
+    | some collapsed =>
+        simp only [Option.map_some,
+          eraseOccurrenceMergeForceCollapseResult_returnCode,
+          eraseOccurrenceMergeForceCollapseResult_fuelExhausted]
+        simp only [eraseOccurrenceMergeForceCollapseResult]
+        split
+        · rename_i hok
+          simp only [hok]
+          exact eraseOccurrenceFinishListSort collapsed.state reverse
+            inputSize 0 false
+        · rename_i hok
+          simp only [hok, if_false]
+          exact eraseOccurrenceFailFromCollapse collapsed reverse inputSize
 
 private theorem eraseOccurrenceListSortScan_of_mergeAt
     (lt : BoolComparator alpha) (fuel : Nat)
@@ -907,53 +764,18 @@ private theorem eraseOccurrenceListSortScan_of_mergeAt
         eraseOccurrenceListSortImplResult := by
   induction fuel generalizing state lo remaining with
   | zero =>
-      simp only [listSortScan?]
       by_cases hremaining : remaining = 0
-      · rw [if_pos hremaining, if_pos hremaining]
-        have heraseCollapse :=
-          eraseOccurrenceMergeForceCollapse_of_mergeAt lt state hcompare
-            hmergeAt
-        rw [heraseCollapse]
-        cases hcollapse : mergeForceCollapse? state with
-        | none => simp
-        | some collapsed =>
-            simp only [Option.map_some,
-              eraseOccurrenceMergeForceCollapseResult_returnCode,
-              eraseOccurrenceMergeForceCollapseResult_fuelExhausted]
-            simp only [eraseOccurrenceMergeForceCollapseResult]
-            split
-            · rename_i hok
-              simp only [hok]
-              exact eraseOccurrenceFinishListSort collapsed.state reverse
-                inputSize 0 false
-            · rename_i hok
-              simp only [hok, if_false]
-              exact eraseOccurrenceFailFromCollapse collapsed reverse inputSize
-      · rw [if_neg hremaining, if_neg hremaining]
+      · subst hremaining
+        exact eraseOccurrenceListSortScanNoRemaining_of_mergeAt lt 0 state lo
+          reverse inputSize hcompare hmergeAt
+      · simp only [listSortScan?]
+        rw [if_neg hremaining, if_neg hremaining]
         exact eraseOccurrenceFinishListSort state reverse inputSize (-1) true
   | succ fuel ih =>
       by_cases hremaining : remaining = 0
-      · simp only [listSortScan?]
-        rw [if_pos hremaining, if_pos hremaining]
-        have heraseCollapse :=
-          eraseOccurrenceMergeForceCollapse_of_mergeAt lt state hcompare
-            hmergeAt
-        rw [heraseCollapse]
-        cases hcollapse : mergeForceCollapse? state with
-        | none => simp
-        | some collapsed =>
-            simp only [Option.map_some,
-              eraseOccurrenceMergeForceCollapseResult_returnCode,
-              eraseOccurrenceMergeForceCollapseResult_fuelExhausted]
-            simp only [eraseOccurrenceMergeForceCollapseResult]
-            split
-            · rename_i hok
-              simp only [hok]
-              exact eraseOccurrenceFinishListSort collapsed.state reverse
-                inputSize 0 false
-            · rename_i hok
-              simp only [hok, if_false]
-              exact eraseOccurrenceFailFromCollapse collapsed reverse inputSize
+      · subst hremaining
+        exact eraseOccurrenceListSortScanNoRemaining_of_mergeAt lt (fuel + 1)
+          state lo reverse inputSize hcompare hmergeAt
       · have herasedStep :=
           listSortScan_succ_of_remaining_ne_zero fuel
             (eraseOccurrenceMergeState state) lo remaining reverse inputSize

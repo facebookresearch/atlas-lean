@@ -21,6 +21,8 @@ Let `M` be a sheaf of `R`-modules on a site and consider `M`-torsors
   torsors are locally nonempty; so it is an isomorphism of sheaves, whose inverse is equivariant.
 * `CategoryTheory.SheafTorsor.nonempty_iso_trivial_iff`: an `M`-torsor is isomorphic to the trivial
   torsor `M` exactly when it has a global section.
+* `CategoryTheory.SheafTorsor.isIso_and_nonempty_iso_trivial_iff`: the two statements above
+  together.
 
 ## References
 
@@ -110,6 +112,26 @@ theorem nonempty_iso_trivial_iff [J.HasSheafCompose (forget (ModuleCat.{w} R))]
       (congrArg (fun x : M.obj.obj V ↦ e.inv.hom.hom.app V x) (map_zero (M.obj.map g).hom))
   · rintro ⟨s⟩
     exact ⟨(asIso (ofSection T s)).symm⟩
+
+/-- **Morphisms of torsors and trivial torsors.** Let $(\mathcal{C}, J)$ be a site, $R$ a ring and
+$M$ a sheaf of $R$-modules on $\mathcal{C}$.
+
+1. Every morphism of $M$-torsors is an isomorphism.
+2. Suppose that the sheaves of sets underlying sheaves of $R$-modules on $(\mathcal{C}, J)$ are
+   sheaves, so that $M$, acting on itself, is an $M$-torsor: the trivial torsor. Then an $M$-torsor
+   $P$ is isomorphic to the trivial torsor exactly when $P$ has a global section, a family of
+   sections $s_U \in P(U)$ over all objects $U$ of $\mathcal{C}$, compatible with the restriction
+   maps.
+
+Source: the Stacks Project, Section 21.4 (Tag 03AG): the remark after Definition 21.4.1
+(Tag 03AH), that a morphism of torsors is an isomorphism, for item 1, and Lemma 21.4.2 (Tag 03AI),
+that a torsor is trivial exactly when it has a global section, for item 2. The source states these
+for sheaves of groups; the assumption of item 2 is not the source's. -/
+theorem isIso_and_nonempty_iso_trivial_iff :
+    (∀ {T T' : SheafTorsor M} (f : T ⟶ T'), IsIso f) ∧
+      ∀ [J.HasSheafCompose (forget (ModuleCat.{w} R))] (T : SheafTorsor M),
+        Nonempty (T ≅ trivial M) ↔ Nonempty T.P.obj.sections :=
+  ⟨fun f ↦ isIso_of_hom f, fun T ↦ nonempty_iso_trivial_iff T⟩
 
 end SheafTorsor
 

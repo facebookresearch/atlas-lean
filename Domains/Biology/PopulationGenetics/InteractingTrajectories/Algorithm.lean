@@ -317,8 +317,10 @@ private theorem topIndex_succ (ℓ : ℕ → Line) (k : ℕ) (s : ℝ) :
     obtain ⟨hle, hsl⟩ := hc
     rcases hle.lt_or_eq with hlt | heq
     · -- the new line is below the envelope
+      have hsl_eq : envSlope ℓ (k + 1) s = envSlope ℓ k s :=
+        Finset.sup'_congr _ (tops_succ_of_lt ℓ hlt) fun _ _ => rfl
       unfold topIndex
-      simp only [tops_succ_of_lt ℓ hlt, envSlope_succ_of_lt ℓ hlt]
+      simp only [tops_succ_of_lt ℓ hlt, hsl_eq]
     · -- the new line touches the envelope, no steeper than it
       have hsl' := hsl heq.symm
       have hE' : env ℓ (k + 1) s = E := by rw [hE, heq, max_self]

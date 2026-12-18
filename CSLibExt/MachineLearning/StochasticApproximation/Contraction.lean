@@ -64,6 +64,18 @@ variable {Ω ι : Type*}
 
 section Map
 
+/-- For finitely many coordinates and positive weights `v`, the weighted max norm is definite:
+if `‖a - b‖_v = 0` then `a = b`. -/
+private theorem eq_of_weightedMaxNorm_sub_eq_zero [Finite ι] {v : ι → ℝ} (hv : ∀ i, 0 < v i)
+    {a b : ι → ℝ} (h : weightedMaxNorm v (a - b) = 0) : a = b := by
+  funext i
+  have hci := abs_le_mul_weightedMaxNorm hv (a - b) i
+  rw [h, mul_zero] at hci
+  simp only [Pi.sub_apply] at hci
+  have h2 : |a i - b i| = 0 := le_antisymm hci (abs_nonneg _)
+  have h3 : a i - b i = 0 := abs_eq_zero.mp h2
+  exact sub_eq_zero.mp h3
+
 /-- **The center of Assumption 5 is a fixed point.** For finitely many coordinates and positive
 weights `v`, if `‖F y - xstar‖_v ≤ β ‖y - xstar‖_v` for every `y` (Tsitsiklis 1994,
 Assumption 5, eq. (8)), then `F xstar = xstar`, for any real `β`. -/
@@ -81,13 +93,7 @@ theorem apply_eq_of_contraction [Finite ι] {v : ι → ℝ} (hv : ∀ i, 0 < v 
   rw [sub_self, h0, mul_zero] at h
   have hnorm : weightedMaxNorm v (F xstar - xstar) = 0 :=
     le_antisymm h (weightedMaxNorm_nonneg hv _)
-  funext i
-  have hci := abs_le_mul_weightedMaxNorm hv (F xstar - xstar) i
-  rw [hnorm, mul_zero] at hci
-  simp only [Pi.sub_apply] at hci
-  have h2 : |F xstar i - xstar i| = 0 := le_antisymm hci (abs_nonneg _)
-  have h3 : F xstar i - xstar i = 0 := abs_eq_zero.mp h2
-  exact sub_eq_zero.mp h3
+  exact eq_of_weightedMaxNorm_sub_eq_zero hv hnorm
 
 /-- **The fixed point is unique.** For finitely many coordinates, positive weights `v` and
 `β < 1`, if `‖F y - xstar‖_v ≤ β ‖y - xstar‖_v` for every `y` (Tsitsiklis 1994, Assumption 5),
@@ -104,13 +110,7 @@ theorem eq_of_apply_eq_of_contraction [Finite ι] {v : ι → ℝ} (hv : ∀ i, 
     have hpos : 0 < weightedMaxNorm v (y - xstar) := lt_of_le_of_ne hnn (Ne.symm hne)
     have hmul := mul_pos hpos (sub_pos.mpr hβ1)
     nlinarith [h, hmul]
-  funext i
-  have hci := abs_le_mul_weightedMaxNorm hv (y - xstar) i
-  rw [hnorm, mul_zero] at hci
-  simp only [Pi.sub_apply] at hci
-  have h2 : |y i - xstar i| = 0 := le_antisymm hci (abs_nonneg _)
-  have h3 : y i - xstar i = 0 := abs_eq_zero.mp h2
-  exact sub_eq_zero.mp h3
+  exact eq_of_weightedMaxNorm_sub_eq_zero hv hnorm
 
 /-- **Assumption 5 gives the growth bound (9)** (Tsitsiklis 1994, proof of Theorem 3, p. 195,
 where Theorem 1 is applied). For finitely many coordinates, positive weights `v` and `β ≥ 0`, if
@@ -493,187 +493,134 @@ theorem box_shrink [Finite ι] {F : (ι → ℝ) → ι → ℝ} {α w : ι → 
           x (τ i j (t₀ + n) ω) ω j - xstar j := rfl
       rw [heq]
       exact hle
-    by_cases hβ1 : β < 1
-    · have h1β : 0 < (1 : ℝ) - β := by linarith
-      have hthresh : 0 < ε * β := mul_pos hε hβ
-      have hprod_ev : ∀ᶠ n in Filter.atTop, ∀ i,
-          ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) ≤
-            ε * β := by
-        have hall : ∀ i, ∀ᶠ n in Filter.atTop,
+    have hthresh_ex : ∃ N, ∀ n ≥ N, ∀ i, (1 - β) * D *
+        ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) ≤ ε * β * D := by
+      by_cases hβ1 : β < 1
+      · have h1β : 0 < (1 : ℝ) - β := by linarith
+        have hthresh : 0 < ε * β := mul_pos hε hβ
+        have hprod_ev : ∀ᶠ n in Filter.atTop, ∀ i,
             ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) ≤
               ε * β := by
-          intro i
-          have hPtend :=
-            tendsto_prod_one_sub_of_tendsto_sum (hα i)
-              (hα_div i) t₀
-          have hmem : Set.Iio (ε * β) ∈ 𝓝 (0 : ℝ) :=
-            Iio_mem_nhds hthresh
-          have hevIio : ∀ᶠ y in 𝓝 (0 : ℝ),
-              y ∈ Set.Iio (ε * β) :=
-            Filter.eventually_mem_set.mpr hmem
-          have hev := hPtend.eventually hevIio
-          exact hev.mono fun n hn =>
-            le_of_lt (Set.mem_Iio.mp hn)
-        exact Filter.eventually_all.mpr hall
-      obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hprod_ev
-      refine ⟨t₀ + N, fun t ht => ?_⟩
-      have ht₀t : t₀ ≤ t := by omega
-      have hn_eq : t₀ + (t - t₀) = t := by omega
-      have hn_ge : N ≤ t - t₀ := by omega
-      apply weightedMaxNorm_le hv htarget_nonneg
-      intro i
-      have hLem : |x (t₀ + (t - t₀)) ω i - xstar i -
-          restart (α i) (w i) t₀ (t - t₀) ω| ≤
-          v i * (β * D + (1 - β) * D *
-            ∏ s ∈ Finset.range (t - t₀),
-              (1 - α i (t₀ + s) ω)) :=
-        abs_sub_sub_restart_le hx hv hβ0 hF hα h0 hdel i
-          (t - t₀)
-      rw [hn_eq] at hLem
-      have hRle : |restart (α i) (w i) t₀ (t - t₀) ω| ≤
-          v i * (ε * β * D) :=
-        hTnoise t₀ ht_noise i (t - t₀)
-      have hPle : ∏ s ∈ Finset.range (t - t₀),
-          (1 - α i (t₀ + s) ω) ≤ ε * β :=
-        hN (t - t₀) hn_ge i
-      have h1βD_nonneg : 0 ≤ (1 - β) * D :=
-        le_of_lt (mul_pos h1β hD)
-      have hmul : (1 - β) * D *
-          ∏ s ∈ Finset.range (t - t₀),
-            (1 - α i (t₀ + s) ω) ≤
-          (1 - β) * D * (ε * β) :=
-        mul_le_mul_of_nonneg_left hPle h1βD_nonneg
-      have hDεβ_nonneg : 0 ≤ D * (ε * β) :=
-        le_of_lt (mul_pos hD (mul_pos hε hβ))
-      have h1β_le1 : (1 : ℝ) - β ≤ 1 := by linarith
-      have hbase : (1 - β) * (D * (ε * β)) ≤
-          1 * (D * (ε * β)) :=
-        mul_le_mul_of_nonneg_right h1β_le1 hDεβ_nonneg
-      have hLHS : (1 - β) * D * (ε * β) =
-          (1 - β) * (D * (ε * β)) := by ring
-      have hRHS : ε * β * D = 1 * (D * (ε * β)) := by
-        ring
-      have hle2 : (1 - β) * D * (ε * β) ≤ ε * β * D := by
-        rw [hLHS, hRHS]
-        exact hbase
-      have hYle : β * D + (1 - β) * D *
-          ∏ s ∈ Finset.range (t - t₀),
-            (1 - α i (t₀ + s) ω) ≤
-          β * D + ε * β * D :=
-        add_le_add_right (le_trans hmul hle2) _
-      have hvi : 0 ≤ v i := le_of_lt (hv i)
-      have hsplit : |x t ω i - xstar i| ≤
-          |x t ω i - xstar i -
-            restart (α i) (w i) t₀ (t - t₀) ω| +
-            |restart (α i) (w i) t₀ (t - t₀) ω| := by
-        calc |x t ω i - xstar i|
-            = |(x t ω i - xstar i -
-                restart (α i) (w i) t₀ (t - t₀) ω) +
-                restart (α i) (w i) t₀ (t - t₀) ω| := by
-              congr 1
-              ring
-          _ ≤ |x t ω i - xstar i -
-                restart (α i) (w i) t₀ (t - t₀) ω| +
-                |restart (α i) (w i) t₀ (t - t₀) ω| :=
-              abs_add_le _ _
-      have hsum : |x t ω i - xstar i -
-          restart (α i) (w i) t₀ (t - t₀) ω| +
-          |restart (α i) (w i) t₀ (t - t₀) ω| ≤
-          v i * (β * D + ε * β * D) +
-            v i * (ε * β * D) := by
-        apply add_le_add
-        · exact le_trans hLem
-            (mul_le_mul_of_nonneg_left hYle hvi)
-        · exact hRle
-      have hfinal : v i * (β * D + ε * β * D) +
-          v i * (ε * β * D) =
-          v i * (β * (1 + 2 * ε) * D) := by ring
-      have hgoal : |x t ω i - xstar i| ≤
-          v i * (β * (1 + 2 * ε) * D) := by
-        calc |x t ω i - xstar i|
-            ≤ |x t ω i - xstar i -
-                restart (α i) (w i) t₀ (t - t₀) ω| +
-                |restart (α i) (w i) t₀ (t - t₀) ω| :=
-              hsplit
-          _ ≤ v i * (β * D + ε * β * D) +
-              v i * (ε * β * D) := hsum
-          _ = v i * (β * (1 + 2 * ε) * D) := hfinal
-      simpa using hgoal
-    · have hβ1 : 1 ≤ β := le_of_not_gt hβ1
-      refine ⟨t₀, fun t ht => ?_⟩
-      have ht₀t : t₀ ≤ t := by omega
-      have hn_eq : t₀ + (t - t₀) = t := by omega
-      apply weightedMaxNorm_le hv htarget_nonneg
-      intro i
-      have hLem : |x (t₀ + (t - t₀)) ω i - xstar i -
-          restart (α i) (w i) t₀ (t - t₀) ω| ≤
-          v i * (β * D + (1 - β) * D *
-            ∏ s ∈ Finset.range (t - t₀),
-              (1 - α i (t₀ + s) ω)) :=
-        abs_sub_sub_restart_le hx hv hβ0 hF hα h0 hdel i
-          (t - t₀)
-      rw [hn_eq] at hLem
-      have hRle : |restart (α i) (w i) t₀ (t - t₀) ω| ≤
-          v i * (ε * β * D) :=
-        hTnoise t₀ ht_noise i (t - t₀)
-      have hPnonneg : 0 ≤ ∏ s ∈ Finset.range (t - t₀),
-          (1 - α i (t₀ + s) ω) := by
-        apply Finset.prod_nonneg
-        intro s hs
-        have hle := (hα i (t₀ + s)).2
-        linarith
-      have h1β_le : (1 : ℝ) - β ≤ 0 := by linarith
-      have h1βD_le : (1 - β) * D ≤ 0 :=
-        mul_nonpos_of_nonpos_of_nonneg h1β_le (le_of_lt hD)
-      have hYP_le : (1 - β) * D *
-          ∏ s ∈ Finset.range (t - t₀),
-            (1 - α i (t₀ + s) ω) ≤ 0 := by
-        have h := mul_le_mul_of_nonneg_right h1βD_le hPnonneg
-        simpa using h
-      have hYle : β * D + (1 - β) * D *
-          ∏ s ∈ Finset.range (t - t₀),
-            (1 - α i (t₀ + s) ω) ≤
-          β * D + ε * β * D := by
-        apply add_le_add_right
+          have hall : ∀ i, ∀ᶠ n in Filter.atTop,
+              ∏ s ∈ Finset.range n, (1 - α i (t₀ + s) ω) ≤
+                ε * β := by
+            intro i
+            have hPtend :=
+              tendsto_prod_one_sub_of_tendsto_sum (hα i)
+                (hα_div i) t₀
+            have hmem : Set.Iio (ε * β) ∈ 𝓝 (0 : ℝ) :=
+              Iio_mem_nhds hthresh
+            have hevIio : ∀ᶠ y in 𝓝 (0 : ℝ),
+                y ∈ Set.Iio (ε * β) :=
+              Filter.eventually_mem_set.mpr hmem
+            have hev := hPtend.eventually hevIio
+            exact hev.mono fun n hn =>
+              le_of_lt (Set.mem_Iio.mp hn)
+          exact Filter.eventually_all.mpr hall
+        obtain ⟨N, hN⟩ := Filter.eventually_atTop.mp hprod_ev
+        refine ⟨N, fun n hn i => ?_⟩
+        have hPle : ∏ s ∈ Finset.range n,
+            (1 - α i (t₀ + s) ω) ≤ ε * β :=
+          hN n hn i
+        have h1βD_nonneg : 0 ≤ (1 - β) * D :=
+          le_of_lt (mul_pos h1β hD)
+        have hmul : (1 - β) * D *
+            ∏ s ∈ Finset.range n,
+              (1 - α i (t₀ + s) ω) ≤
+            (1 - β) * D * (ε * β) :=
+          mul_le_mul_of_nonneg_left hPle h1βD_nonneg
+        have hDεβ_nonneg : 0 ≤ D * (ε * β) :=
+          le_of_lt (mul_pos hD (mul_pos hε hβ))
+        have h1β_le1 : (1 : ℝ) - β ≤ 1 := by linarith
+        have hbase : (1 - β) * (D * (ε * β)) ≤
+            1 * (D * (ε * β)) :=
+          mul_le_mul_of_nonneg_right h1β_le1 hDεβ_nonneg
+        have hLHS : (1 - β) * D * (ε * β) =
+            (1 - β) * (D * (ε * β)) := by ring
+        have hRHS : ε * β * D = 1 * (D * (ε * β)) := by
+          ring
+        have hle2 : (1 - β) * D * (ε * β) ≤ ε * β * D := by
+          rw [hLHS, hRHS]
+          exact hbase
+        exact le_trans hmul hle2
+      · have hβ1 : 1 ≤ β := le_of_not_gt hβ1
+        refine ⟨0, fun n _ i => ?_⟩
+        have hPnonneg : 0 ≤ ∏ s ∈ Finset.range n,
+            (1 - α i (t₀ + s) ω) := by
+          apply Finset.prod_nonneg
+          intro s hs
+          have hle := (hα i (t₀ + s)).2
+          linarith
+        have h1β_le : (1 : ℝ) - β ≤ 0 := by linarith
+        have h1βD_le : (1 - β) * D ≤ 0 :=
+          mul_nonpos_of_nonpos_of_nonneg h1β_le (le_of_lt hD)
+        have hYP_le : (1 - β) * D *
+            ∏ s ∈ Finset.range n,
+              (1 - α i (t₀ + s) ω) ≤ 0 := by
+          have h := mul_le_mul_of_nonneg_right h1βD_le hPnonneg
+          simpa using h
         exact le_trans hYP_le (le_of_lt hεβD)
-      have hvi : 0 ≤ v i := le_of_lt (hv i)
-      have hsplit : |x t ω i - xstar i| ≤
-          |x t ω i - xstar i -
-            restart (α i) (w i) t₀ (t - t₀) ω| +
-            |restart (α i) (w i) t₀ (t - t₀) ω| := by
-        calc |x t ω i - xstar i|
-            = |(x t ω i - xstar i -
-                restart (α i) (w i) t₀ (t - t₀) ω) +
-                restart (α i) (w i) t₀ (t - t₀) ω| := by
-              congr 1
-              ring
-          _ ≤ |x t ω i - xstar i -
-                restart (α i) (w i) t₀ (t - t₀) ω| +
-                |restart (α i) (w i) t₀ (t - t₀) ω| :=
-              abs_add_le _ _
-      have hsum : |x t ω i - xstar i -
+    obtain ⟨N, hN⟩ := hthresh_ex
+    refine ⟨t₀ + N, fun t ht => ?_⟩
+    have ht₀t : t₀ ≤ t := by omega
+    have hn_eq : t₀ + (t - t₀) = t := by omega
+    have hn_ge : N ≤ t - t₀ := by omega
+    apply weightedMaxNorm_le hv htarget_nonneg
+    intro i
+    have hLem : |x (t₀ + (t - t₀)) ω i - xstar i -
+        restart (α i) (w i) t₀ (t - t₀) ω| ≤
+        v i * (β * D + (1 - β) * D *
+          ∏ s ∈ Finset.range (t - t₀),
+            (1 - α i (t₀ + s) ω)) :=
+      abs_sub_sub_restart_le hx hv hβ0 hF hα h0 hdel i
+        (t - t₀)
+    rw [hn_eq] at hLem
+    have hRle : |restart (α i) (w i) t₀ (t - t₀) ω| ≤
+        v i * (ε * β * D) :=
+      hTnoise t₀ ht_noise i (t - t₀)
+    have hYle : β * D + (1 - β) * D *
+        ∏ s ∈ Finset.range (t - t₀),
+          (1 - α i (t₀ + s) ω) ≤
+        β * D + ε * β * D :=
+      add_le_add_right (hN (t - t₀) hn_ge i) _
+    have hvi : 0 ≤ v i := le_of_lt (hv i)
+    have hsplit : |x t ω i - xstar i| ≤
+        |x t ω i - xstar i -
           restart (α i) (w i) t₀ (t - t₀) ω| +
-          |restart (α i) (w i) t₀ (t - t₀) ω| ≤
-          v i * (β * D + ε * β * D) +
-            v i * (ε * β * D) := by
-        apply add_le_add
-        · exact le_trans hLem
-            (mul_le_mul_of_nonneg_left hYle hvi)
-        · exact hRle
-      have hfinal : v i * (β * D + ε * β * D) +
-          v i * (ε * β * D) =
-          v i * (β * (1 + 2 * ε) * D) := by ring
-      have hgoal : |x t ω i - xstar i| ≤
-          v i * (β * (1 + 2 * ε) * D) := by
-        calc |x t ω i - xstar i|
-            ≤ |x t ω i - xstar i -
-                restart (α i) (w i) t₀ (t - t₀) ω| +
-                |restart (α i) (w i) t₀ (t - t₀) ω| :=
-              hsplit
-          _ ≤ v i * (β * D + ε * β * D) +
-              v i * (ε * β * D) := hsum
-          _ = v i * (β * (1 + 2 * ε) * D) := hfinal
-      simpa using hgoal
+          |restart (α i) (w i) t₀ (t - t₀) ω| := by
+      calc |x t ω i - xstar i|
+          = |(x t ω i - xstar i -
+              restart (α i) (w i) t₀ (t - t₀) ω) +
+              restart (α i) (w i) t₀ (t - t₀) ω| := by
+            congr 1
+            ring
+        _ ≤ |x t ω i - xstar i -
+              restart (α i) (w i) t₀ (t - t₀) ω| +
+              |restart (α i) (w i) t₀ (t - t₀) ω| :=
+            abs_add_le _ _
+    have hsum : |x t ω i - xstar i -
+        restart (α i) (w i) t₀ (t - t₀) ω| +
+        |restart (α i) (w i) t₀ (t - t₀) ω| ≤
+        v i * (β * D + ε * β * D) +
+          v i * (ε * β * D) := by
+      apply add_le_add
+      · exact le_trans hLem
+          (mul_le_mul_of_nonneg_left hYle hvi)
+      · exact hRle
+    have hfinal : v i * (β * D + ε * β * D) +
+        v i * (ε * β * D) =
+        v i * (β * (1 + 2 * ε) * D) := by ring
+    have hgoal : |x t ω i - xstar i| ≤
+        v i * (β * (1 + 2 * ε) * D) := by
+      calc |x t ω i - xstar i|
+          ≤ |x t ω i - xstar i -
+              restart (α i) (w i) t₀ (t - t₀) ω| +
+              |restart (α i) (w i) t₀ (t - t₀) ω| :=
+            hsplit
+        _ ≤ v i * (β * D + ε * β * D) +
+            v i * (ε * β * D) := hsum
+        _ = v i * (β * (1 + 2 * ε) * D) := hfinal
+    simpa using hgoal
 
 /-- **Theorem 3 along one path** (Tsitsiklis 1994, proof of Theorem 3, pp. 195-196). For finitely
 many coordinates, let `x` follow the asynchronous update, with positive weights `v`, `β < 1` and

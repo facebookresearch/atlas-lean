@@ -81,7 +81,7 @@ variable {A B : Type*} [CommRing A] [IsDomain A] [IsDiscreteValuationRing A]
   [CommRing B] [IsDomain B] [IsDiscreteValuationRing B]
   [Algebra A B] [Module.Finite A B] [IsLocalHom (algebraMap A B)]
 
-set_option linter.unusedSectionVars false in
+omit [IsLocalHom (algebraMap A B)] in
 /-- The extended maximal ideal is nonzero: otherwise `B` would be integral over the
 residue field `ResidueField A`, hence itself a field. -/
 private theorem map_maximalIdeal_ne_bot' :
@@ -111,7 +111,7 @@ private theorem map_maximalIdeal_ne_bot' :
     isField_of_isIntegral_of_isField' (Field.toIsField (ResidueField A))
   exact not_isField B hfield
 
-set_option linter.unusedSectionVars false in
+omit [Module.Finite A B] [IsLocalHom (algebraMap A B)] in
 /-- The structure map is injective: a nonzero kernel element would force a uniformizer
 of `A` to map to zero, killing the extended maximal ideal. -/
 private theorem algebraMap_injective_of_map_ne_bot'
@@ -139,7 +139,7 @@ private theorem algebraMap_injective_of_map_ne_bot'
     exact one_ne_zero hmap
   · exact hϖA_ne ((pow_eq_zero_iff (Nat.succ_ne_zero n)).mp hmap)
 
-set_option linter.unusedSectionVars false in
+omit [Module.Finite A B] [IsLocalHom (algebraMap A B)] in
 /-- Faithfulness of the action, from injectivity of the structure map. -/
 private theorem faithfulSMul_of_map_ne_bot'
     (hJ : (maximalIdeal A).map (algebraMap A B) ≠ ⊥) : FaithfulSMul A B := by

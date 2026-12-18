@@ -35,7 +35,7 @@ private theorem minpoly_add_inv_dvd_of_minpoly_eq (n : ℕ) (u v t t' : ℂ) (hn
     (hu : IsPrimitiveRoot u n) (hv : IsPrimitiveRoot v n)
     (hμ : minpoly ℤ u = minpoly ℤ v)
     (ht : t = u + u⁻¹) (ht' : t' = v + v⁻¹)
-    (_hint : IsIntegral ℤ t) (hint' : IsIntegral ℤ t') :
+    (hint' : IsIntegral ℤ t') :
     minpoly ℤ t' ∣ minpoly ℤ t := by
   have huv : u ≠ 0 := hu.ne_zero (by omega)
   have hvv : v ≠ 0 := hv.ne_zero (by omega)
@@ -126,12 +126,12 @@ theorem realCyclotomicPolynomial_eq_minpoly_two_cos
       ∣ minpoly ℤ (ζ + ζ⁻¹) :=
     minpoly_add_inv_dvd_of_minpoly_eq n ζ (ζ ^ k) (ζ + ζ⁻¹)
       (((2 * Real.cos (2 * (k : ℝ) * Real.pi / (n : ℝ)) : ℝ)) : ℂ)
-      hn0 hζ hζk hμ rfl hcos ht1 ht2
+      hn0 hζ hζk hμ rfl hcos ht2
   have h2 : minpoly ℤ (ζ + ζ⁻¹)
       ∣ minpoly ℤ (((2 * Real.cos (2 * (k : ℝ) * Real.pi / (n : ℝ)) : ℝ)) : ℂ) :=
     minpoly_add_inv_dvd_of_minpoly_eq n (ζ ^ k) ζ
       (((2 * Real.cos (2 * (k : ℝ) * Real.pi / (n : ℝ)) : ℝ)) : ℂ) (ζ + ζ⁻¹)
-      hn0 hζk hζ hμ.symm hcos rfl ht2 ht1
+      hn0 hζk hζ hμ.symm hcos rfl ht1
   have hmonic1 : (minpoly ℤ (ζ + ζ⁻¹)).Monic := minpoly.monic ht1
   have hmonic2 : (minpoly ℤ
       (((2 * Real.cos (2 * (k : ℝ) * Real.pi / (n : ℝ)) : ℝ)) : ℂ)).Monic :=

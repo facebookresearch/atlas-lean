@@ -274,18 +274,7 @@ theorem muDecodeFuel_muCode : ∀ (φ : MuFormula ℕ) (fuel : ℕ),
   | var n => intro fuel _; simp [muDecodeFuel, muCode, Nat.unpair_pair]
   | bot => intro fuel _; simp [muDecodeFuel, muCode, Nat.unpair_pair]
   | top => intro fuel _; simp [muDecodeFuel, muCode, Nat.unpair_pair]
-  | and φ ψ ihφ ihψ =>
-      intro fuel hfuel
-      cases fuel with
-      | zero => simp only [MuFormula.depth] at hfuel; omega
-      | succ fuel' =>
-        have hφ : MuFormula.depth φ ≤ fuel' := by
-          simp only [MuFormula.depth] at hfuel; omega
-        have hψ : MuFormula.depth ψ ≤ fuel' := by
-          simp only [MuFormula.depth] at hfuel; omega
-        unfold muDecodeFuel
-        simp only [muCode, Nat.unpair_pair]
-        rw [ihφ fuel' hφ, ihψ fuel' hψ]
+  | and φ ψ ihφ ihψ
   | or φ ψ ihφ ihψ =>
       intro fuel hfuel
       cases fuel with
@@ -298,39 +287,9 @@ theorem muDecodeFuel_muCode : ∀ (φ : MuFormula ℕ) (fuel : ℕ),
         unfold muDecodeFuel
         simp only [muCode, Nat.unpair_pair]
         rw [ihφ fuel' hφ, ihψ fuel' hψ]
-  | box φ ih =>
-      intro fuel hfuel
-      cases fuel with
-      | zero => simp only [MuFormula.depth] at hfuel; omega
-      | succ fuel' =>
-        have hφ : MuFormula.depth φ ≤ fuel' := by
-          simp only [MuFormula.depth] at hfuel; omega
-        unfold muDecodeFuel
-        simp only [muCode, Nat.unpair_pair]
-        rw [ih fuel' hφ]
-        rfl
-  | dia φ ih =>
-      intro fuel hfuel
-      cases fuel with
-      | zero => simp only [MuFormula.depth] at hfuel; omega
-      | succ fuel' =>
-        have hφ : MuFormula.depth φ ≤ fuel' := by
-          simp only [MuFormula.depth] at hfuel; omega
-        unfold muDecodeFuel
-        simp only [muCode, Nat.unpair_pair]
-        rw [ih fuel' hφ]
-        rfl
-  | mu φ ih =>
-      intro fuel hfuel
-      cases fuel with
-      | zero => simp only [MuFormula.depth] at hfuel; omega
-      | succ fuel' =>
-        have hφ : MuFormula.depth φ ≤ fuel' := by
-          simp only [MuFormula.depth] at hfuel; omega
-        unfold muDecodeFuel
-        simp only [muCode, Nat.unpair_pair]
-        rw [ih fuel' hφ]
-        rfl
+  | box φ ih
+  | dia φ ih
+  | mu φ ih
   | nu φ ih =>
       intro fuel hfuel
       cases fuel with
@@ -434,22 +393,7 @@ theorem muParseFuel_muTokens : ∀ (φ : MuFormula ℕ) (rest : List ℕ) (fuel 
   | var n => intro rest fuel _; simp [muParseFuel, muTokens, Nat.unpair_pair]
   | bot => intro rest fuel _; simp [muParseFuel, muTokens, Nat.unpair_pair]
   | top => intro rest fuel _; simp [muParseFuel, muTokens, Nat.unpair_pair]
-  | and φ ψ ihφ ihψ =>
-    intro rest fuel hfuel
-    cases fuel with
-    | zero =>
-      simp only [muTokens, List.length_cons, List.length_nil,
-        List.length_append] at hfuel; omega
-    | succ fuel' =>
-      have hφ : (muTokens φ).length ≤ fuel' := by
-        simp only [muTokens, List.length_cons, List.length_nil,
-          List.length_append] at hfuel; omega
-      have hψ : (muTokens ψ).length ≤ fuel' := by
-        simp only [muTokens, List.length_cons, List.length_nil,
-          List.length_append] at hfuel; omega
-      unfold muParseFuel
-      simp only [muTokens, Nat.unpair_pair, List.cons_append, List.append_assoc,
-        List.nil_append, ihφ, ihψ, hφ, hψ]
+  | and φ ψ ihφ ihψ
   | or φ ψ ihφ ihψ =>
     intro rest fuel hfuel
     cases fuel with
@@ -466,45 +410,9 @@ theorem muParseFuel_muTokens : ∀ (φ : MuFormula ℕ) (rest : List ℕ) (fuel 
       unfold muParseFuel
       simp only [muTokens, Nat.unpair_pair, List.cons_append, List.append_assoc,
         List.nil_append, ihφ, ihψ, hφ, hψ]
-  | box φ ih =>
-    intro rest fuel hfuel
-    cases fuel with
-    | zero =>
-      simp only [muTokens, List.length_cons, List.length_nil,
-        List.length_append] at hfuel; omega
-    | succ fuel' =>
-      have hφ : (muTokens φ).length ≤ fuel' := by
-        simp only [muTokens, List.length_cons, List.length_nil,
-          List.length_append] at hfuel; omega
-      unfold muParseFuel
-      simp only [muTokens, Nat.unpair_pair, List.cons_append, List.append_assoc,
-        List.nil_append, ih, hφ]
-  | dia φ ih =>
-    intro rest fuel hfuel
-    cases fuel with
-    | zero =>
-      simp only [muTokens, List.length_cons, List.length_nil,
-        List.length_append] at hfuel; omega
-    | succ fuel' =>
-      have hφ : (muTokens φ).length ≤ fuel' := by
-        simp only [muTokens, List.length_cons, List.length_nil,
-          List.length_append] at hfuel; omega
-      unfold muParseFuel
-      simp only [muTokens, Nat.unpair_pair, List.cons_append, List.append_assoc,
-        List.nil_append, ih, hφ]
-  | mu φ ih =>
-    intro rest fuel hfuel
-    cases fuel with
-    | zero =>
-      simp only [muTokens, List.length_cons, List.length_nil,
-        List.length_append] at hfuel; omega
-    | succ fuel' =>
-      have hφ : (muTokens φ).length ≤ fuel' := by
-        simp only [muTokens, List.length_cons, List.length_nil,
-          List.length_append] at hfuel; omega
-      unfold muParseFuel
-      simp only [muTokens, Nat.unpair_pair, List.cons_append, List.append_assoc,
-        List.nil_append, ih, hφ]
+  | box φ ih
+  | dia φ ih
+  | mu φ ih
   | nu φ ih =>
     intro rest fuel hfuel
     cases fuel with
