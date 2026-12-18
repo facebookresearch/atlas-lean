@@ -15,15 +15,16 @@ Let $A$ be a densely defined operator on a separable complex Hilbert space $\mat
 ## Proof depends on
 
 - [Inner product on a finite ℓ² product of inner product spaces](../../hilbert-spaces/hilbert-direct-sum-finite.md)
+- [Orthogonal complement in a Hilbert space](../../hilbert-spaces/hilbert-projection-theorem/orthogonal-complement.md)
 
 ## Expansion
 
 Attach the adjoint-graph identity and the closedness, double-complement and unitary-transport facts about orthogonal complements used in Teschl, §2.2, proof of Lemma 2.4(i)–(ii).
 
-- Prove that for every subset $M$ of a separable Hilbert space $\mathcal H$ the orthogonal complement $M^\perp = \{\psi \in \mathcal H : \langle \varphi, \psi \rangle = 0 \text{ for all } \varphi \in M\}$ is a closed linear subspace (Teschl, 2014, §1.3, p. 49).
+- Prove that for every subset $M$ of a separable Hilbert space $\mathcal H$ the [orthogonal complement](../../hilbert-spaces/hilbert-projection-theorem/orthogonal-complement.md) $M^\perp = \{\psi \in \mathcal H : \langle \varphi, \psi \rangle = 0 \text{ for all } \varphi \in M\}$ is a closed linear subspace (Teschl, 2014, §1.3, p. 49).
 - Prove that every closed linear subspace $M$ of a separable Hilbert space satisfies $M^{\perp\perp} = M$ (Teschl, 2014, §1.3, after (1.29), p. 50).
 - Prove that every subset $M$ of a separable Hilbert space satisfies $M^{\perp\perp} = \overline{\operatorname{span}(M)}$ (stated without proof in Teschl, 2014, §1.3, equation (1.30), p. 50).
-- Prove that for a densely defined operator $A$ on a separable Hilbert space $\mathcal H$, with the unitary operator $U(\varphi, \psi) = (\psi, -\varphi)$ on $\mathcal H \oplus \mathcal H$, the graph of the adjoint satisfies $\Gamma(A^*) = (U\Gamma(A))^\perp$ (Teschl, 2014, §2.2, proof of Lemma 2.4(i), equation (2.44), p. 74).
+- Prove that for a densely defined operator $A$ on a separable Hilbert space $\mathcal H$, with the unitary operator $U(\varphi, \psi) = (\psi, -\varphi)$ on $\mathcal H \oplus \mathcal H$, the graph of the [adjoint](../spectral-theory/densely-defined-hilbert-operators-and-adjoints.md) satisfies $\Gamma(A^*) = (U\Gamma(A))^\perp$ (Teschl, 2014, §2.2, proof of Lemma 2.4(i), equation (2.44), p. 74).
 - Prove that for a densely defined operator $A$ on $\mathcal H$, with $U$ as in the previous step, $\overline{\Gamma(A)} = (U^{-1}\Gamma(A^*))^\perp = \{(\psi, \tilde\psi) : \langle \psi, A^*\varphi \rangle - \langle \tilde\psi, \varphi \rangle = 0 \text{ for all } \varphi \in D(A^*)\}$ (Teschl, 2014, §2.2, proof of Lemma 2.4(ii), equation (2.45), p. 74).
 ## Sources
 
