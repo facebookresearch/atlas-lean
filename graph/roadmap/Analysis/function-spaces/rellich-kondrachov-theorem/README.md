@@ -14,3 +14,4 @@
 - [Rellich–Kondrachov, compactness form](is-compact-rellich-ball.md)
 - [Rellich–Kondrachov, sequential form](exists-subseq-tendsto-of-mem-rellich-bal.md)
 - [Compact traces on a smooth boundary](compact-traces-on-a-smooth-boundary/README.md)
+- [Dirichlet compactness on a domain of finite volume](dirichlet-compactness-on-a-domain-of-finite-volume.md)

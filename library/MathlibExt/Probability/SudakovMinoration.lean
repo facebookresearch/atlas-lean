@@ -406,13 +406,13 @@ for the canonical distance (`d(s, t) ≥ a` whenever `s ≠ t`), `E sup_{t ∈ T
 (a / L₁) √(log card T)`. -/
 theorem sudakov_minoration :
     ∃ L₁ : ℝ, 0 < L₁ ∧ ∀ (Ω : Type*) [MeasurableSpace Ω] (P : Measure Ω)
-      [IsProbabilityMeasure P] (T : Type*) [Fintype T] [Nonempty T] (X : T → Ω → ℝ) (a : ℝ),
+      (T : Type*) [Fintype T] [Nonempty T] (X : T → Ω → ℝ) (a : ℝ),
       (∀ t, Measurable (X t)) → IsGaussian (P.map fun ω t => X t ω) →
       (∀ t, ∫ ω, X t ω ∂P = 0) → 0 ≤ a →
       (∀ s t, s ≠ t → ENNReal.ofReal a ≤ canonicalDist P X s t) →
         a / L₁ * Real.sqrt (Real.log (Fintype.card T)) ≤ ∫ ω, ⨆ t, X t ω ∂P := by
   refine ⟨10, by norm_num, ?_⟩
-  intro Ω _ P _ T _ _ X a hX hG hcen ha hsep
+  intro Ω _ P T _ _ X a hX hG hcen ha hsep
   let Y : Ω → T → ℝ := fun ω t => X t ω
   have hY : Measurable Y := Measurable.of_eval hX
   let μ := P.map Y
