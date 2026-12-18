@@ -1,10 +1,5 @@
-# Higher coupled values earn at least as much
+# Monotonicity of the Bochner integral under almost-everywhere inequality
 
-Let `X` and `Y` be value profiles on a
-common measure space `(Ω, μ)` with `X ω ≤ Y ω` coordinatewise for `μ`-almost every `ω`, and let
-`0 ≤ p` be a common price. If both receipts `ω ↦ anonymousReceipt p (X ω)` and
-`ω ↦ anonymousReceipt p (Y ω)` are integrable, the integral of the first is at most the
-integral of the second. Neither profile needs independent coordinates. The integrability
-hypotheses are stated because `μ` is an arbitrary measure; on a finite measure they hold if the
-two sale events are measurable (in particular, for finitely many bidders with measurable bids),
-since the receipts are bounded.
+Let $(\alpha, \mu)$ be a measure space and let $f, g \colon \alpha \to E$ be integrable
+functions into an ordered real Banach space with closed positive cone. If $f(x) \le g(x)$
+for $\mu$-almost every $x$, then $\int f \, d\mu \le \int g \, d\mu$.

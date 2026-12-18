@@ -104,11 +104,6 @@ def feasiblePayoffs (G : StrategicGame ι A) : Set (ι → ℝ) :=
   convexHull ℝ (Set.range G.payoffVector)
 
 omit [Fintype ι] [DecidableEq ι] [∀ i, Fintype (A i)] in
-/-- The feasible set is convex. -/
-theorem convex_feasiblePayoffs (G : StrategicGame ι A) : Convex ℝ G.feasiblePayoffs :=
-  convex_convexHull ℝ _
-
-omit [Fintype ι] [DecidableEq ι] [∀ i, Fintype (A i)] in
 /-- The payoff vector of a pure profile is feasible. -/
 theorem payoffVector_mem_feasiblePayoffs (G : StrategicGame ι A) (a : ∀ i, A i) :
     G.payoffVector a ∈ G.feasiblePayoffs :=

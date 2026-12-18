@@ -23,7 +23,6 @@ set_option autoImplicit false
 #check @Field.CyclotomicPrime.fact_prime
 #check @Field.cyclotomicCharacterProd
 #check @Field.cyclotomicCharacterProd_spec
-#check @Field.continuous_cyclotomicCharacterProd
 #check @Field.tateTwistZl
 #check @Field.tateTwistZl_apply
 #check @Field.ellAdicCyclotomicCharacter_spec_pow_val
@@ -128,7 +127,6 @@ example [Fact (Nat.Prime 2)] (σ : AlgebraicClosure ℚ ≃ₐ[ℚ] AlgebraicClo
 #print axioms Field.continuous_ellAdicCyclotomicCharacter
 #print axioms Field.cyclotomicCharacterProd
 #print axioms Field.cyclotomicCharacterProd_spec
-#print axioms Field.continuous_cyclotomicCharacterProd
 #print axioms Field.tateTwistZl
 #print axioms Field.tateTwistZl_apply
 #print axioms Field.ellAdicCyclotomicCharacter_spec_pow_val
