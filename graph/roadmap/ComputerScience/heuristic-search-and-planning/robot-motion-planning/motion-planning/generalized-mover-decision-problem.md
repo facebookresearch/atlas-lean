@@ -7,9 +7,11 @@ connected assembly: any two bodies are linked by a sequence of joints. A single
 body needs no joint. The two input placements have rational matrix and translation
 entries in the convention below.
 
-The answer is yes exactly when there is a continuous path of legal configurations
-$q:[0,1]\to C_{\mathrm{free}}$ with $q(0)=q_I$ and $q(1)=q_G$, where $C_{\mathrm{free}}$
-is the set of legal configurations. The bodies may move simultaneously. The endpoints
+Let $C_{\mathrm{legal}}$ be the legal configuration space of the assembly.
+The answer is yes exactly when there is a continuous path
+$q:[0,1]\to C_{\mathrm{legal}}$ with $q(0)=q_I$ and $q(1)=q_G$. At every point of
+the path the robot must avoid the obstacles, maintain all joint equalities and
+satisfy the contact rule between bodies. The bodies may move simultaneously. The endpoints
 need not differ, and the path is not restricted to rational configurations.
 
 **Input convention.** Use the rational semi-algebraic descriptions of the bodies and

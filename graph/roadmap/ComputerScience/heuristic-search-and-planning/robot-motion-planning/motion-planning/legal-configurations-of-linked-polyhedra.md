@@ -8,16 +8,20 @@ belongs to the piece. The obstacle list may be empty. An empty union denotes the
 empty set and a system with no rows describes all of $\mathbb R^3$.
 
 A spherical joint identifies a marked vertex, a vertex of one of the body's convex
-pieces, on each of the bodies incident to it.
-A configuration $q$ assigns to each body a placement $T_i(x)=R_i x+t_i$ with
-$R_i \in \mathrm{SO}(3)$ a rotation and $t_i \in \mathbb R^3$ a translation vector.
-At each joint the marked vertices must have the same image. The joint imposes no
-further restriction on relative rotation. The topology used here is the subspace
-topology from the product of the real matrix and vector coordinate spaces.
+pieces, on each of the bodies incident to it. A placement tuple $q$ assigns to each
+body a map $T_i(x)=R_i x+t_i$ with $R_i \in \mathrm{SO}(3)$ a rotation and
+$t_i \in \mathbb R^3$ a translation vector. Use the subspace topology from the
+product of the real matrix and vector coordinate spaces.
 
-The configuration is **legal** when both conditions hold:
+For the obstacle test alone, take the occupied set to be
+$A(q)=\bigcup_{i=1}^m T_i(P_i)$. The obstacle-free space is the set of tuples
+with $A(q)\cap O=\varnothing$. This test imposes no joint or body–body constraints.
 
-- For every $i$, the placed body $T_i(P_i)$ is disjoint from $O$.
+The **legal configuration space** $C_{\mathrm{legal}}$ consists of the obstacle-free
+tuples that also satisfy both of the following conditions:
+
+- At each joint the marked vertices have the same image. The joint imposes no
+  further restriction on relative rotation.
 - For $i\ne j$, every point of $T_i(P_i)\cap T_j(P_j)$ is the image of a joint shared
   by those two bodies. In particular, even touching is forbidden away from such joints.
 
