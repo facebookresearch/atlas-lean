@@ -142,8 +142,9 @@ public theorem interp_apply (x : ι → F) (hx : Function.Injective x) (m : ι �
 
 /-- **Canonical remainder for prescribed jets.** For a finite family of distinct sites in a
 field $F$, write $G$ for the product of the linear factors with their multiplicities. A
-polynomial has a given table $t$ if and only if its monic remainder modulo $G$ is the unique
-interpolant of $t$ of degree below $M=\sum_i m_i$. For $M=0$ the remainder is zero.
+polynomial has a given table $t$ if and only if its remainder on division by the monic
+polynomial $G$ is the unique interpolant of $t$ of degree below $M=\sum_i m_i$. For $M=0$ the
+remainder is zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.5, Proposition 3.33, p. 72, uses a unique ordinary-value interpolant. Here the
