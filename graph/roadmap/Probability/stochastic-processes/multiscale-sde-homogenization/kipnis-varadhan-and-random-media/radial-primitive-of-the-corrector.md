@@ -8,7 +8,7 @@ $$
 c_i(x,\omega)=\int_0^1 x\cdot U^i(\tau_{tx}\omega)\,dt.
 $$
 
-For each fixed $x$ the integral exists almost surely and has mean zero. For almost every $\omega$, $c_i(\cdot,\omega)$ is locally integrable and its weak gradient is $U^i(\tau_x\omega)$ almost everywhere in $x$. The corresponding harmonic coordinate uses the sign $x_i-c_i(x,\omega)$.
+For each fixed $x$ the integral exists almost surely and has mean zero. For almost every $\omega$, $c_i(\cdot,\omega)$ is locally integrable and its weak gradient is $U^i(\tau_x\omega)$ almost everywhere in $x$. The corresponding harmonic coordinate uses the sign $x_i-c_i(x,\omega)$. The almost sure assertion for a fixed $x$ does not specify a common version at all points of a sample path.
 
 ## Depends on
 

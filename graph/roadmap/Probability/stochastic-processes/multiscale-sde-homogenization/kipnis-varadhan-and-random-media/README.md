@@ -17,7 +17,7 @@ $$
 \chi(\omega,x+z)-\chi(\omega,x)=\chi(\tau_x\omega,z).
 $$
 
-The radial primitive pages use the opposite sign, $c_i(x,\omega)=-\chi_i(\omega,x)$, so their harmonic coordinates are $x-c(x,\omega)$. The zero-average normalization fixes the additive constant instead by integration on the unit ball.
+The diffusion arguments use one continuous harmonic representative anchored at zero. With only the moment bounds the estimate on balls concerns the essential supremum. The radial primitive pages use the opposite sign, $c_i(x,\omega)=-\chi_i(\omega,x)$, so their harmonic coordinates are $x-c(x,\omega)$. The zero-average normalization fixes the additive constant instead by integration on the unit ball.
 
 - [Stationary symmetric conductivity with moment bounds](conductivity-with-moment-bounds.md)
 - [Potential projection in the conductivity inner product](potential-projection-for-conductivities.md)
@@ -43,8 +43,8 @@ For every $T>0$ the laws of $(\varepsilon X_{t/\varepsilon^2})_{0\le t\le T}$ in
 - [Averaged decay of the rescaled correctors](averaged-decay-of-rescaled-correctors.md)
 - [Moser estimate for the inhomogeneous conductivity equation](moser-estimate-for-the-corrector-equation.md)
 - [Uniform sublinearity on expanding balls](uniform-sublinearity-of-radial-correctors.md)
-- [Conservativeness of the conductivity diffusion](conservativeness-of-the-conductivity-diffusion.md)
 - [Translation of the conductivity heat kernels](translation-of-conductivity-kernels.md)
+- [Conservativeness of the conductivity diffusion](conservativeness-of-the-conductivity-diffusion.md)
 - [Ergodicity of the medium along the conductivity diffusion](ergodicity-for-the-conductivity-diffusion.md)
 - [Harmonic coordinate martingale and its bracket](harmonic-coordinate-martingale.md)
 - [Quenched limit of the rescaled coordinate brackets](quenched-limit-of-the-coordinate-brackets.md)
@@ -52,6 +52,7 @@ For every $T>0$ the laws of $(\varepsilon X_{t/\varepsilon^2})_{0\le t\le T}$ in
 - [Quenched functional limit for harmonic coordinates](quenched-functional-limit-for-harmonic-coordinates.md)
 - [Exit control by the stopped harmonic coordinates](exit-control-by-harmonic-coordinates.md)
 - [Uniform negligibility of the corrector along the diffusion](negligibility-of-the-diffusion-corrector.md)
+- [Quenched second moments of stationary conductivity diffusions](quenched-second-moments-of-conductivity-diffusions.md)
 - [Quenched Brownian limit of stationary conductivity diffusions](quenched-brownian-limit-of-conductivity-diffusions.md)
 
 ### Sources for the corrector conventions and path limit

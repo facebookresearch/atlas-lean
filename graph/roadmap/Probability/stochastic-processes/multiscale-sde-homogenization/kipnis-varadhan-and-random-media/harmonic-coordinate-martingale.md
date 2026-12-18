@@ -1,6 +1,6 @@
 # Harmonic coordinate martingale and its bracket
 
-Let $a^\omega(x)=a(\tau_x\omega)$ be a stationary ergodic symmetric conductivity on $\mathbb R^d$ with the moment bounds $\Lambda\in L^p$, $\lambda^{-1}\in L^q$, $1/p+1/q<2/d$, where $p,q\in[1,\infty]$. Assume also that $\Lambda(\tau_x\omega)$ and $\lambda(\tau_x\omega)^{-1}$ are locally essentially bounded in $x$ almost surely. Let $P_x^\omega$ be the law started at $x$ of the minimal diffusion $X$ for the form $\mathcal E_{a^\omega}$ on $L^2(\mathbb R^d,dx)$, with no factor $1/2$. Set $y(x,\omega)=x-c(x,\omega)$, where $c$ is the vector of radial primitives of the potential projections $U^i$ of the coordinate vectors $e_i$.
+Let $a^\omega(x)=a(\tau_x\omega)$ be a stationary ergodic symmetric conductivity on $\mathbb R^d$ with the moment bounds $\Lambda\in L^p$, $\lambda^{-1}\in L^q$, $1/p+1/q<2/d$, where $p,q\in[1,\infty]$. Assume also that $\Lambda(\tau_x\omega)$ and $\lambda(\tau_x\omega)^{-1}$ are locally essentially bounded in $x$ almost surely. Let $P_x^\omega$ be the law started at $x$ of the minimal diffusion $X$ for the form $\mathcal E_{a^\omega}$ on $L^2(\mathbb R^d,dx)$, with no factor $1/2$. Write $c_i^{\mathrm{rad}}$ for the radial primitive of the potential projection $U^i$ of the coordinate vector $e_i$. Use the continuous representative $y_i$ of the weakly harmonic class $x_i-c_i^{\mathrm{rad}}(x,\omega)$, anchored by $y_i(0,\omega)=0$. Set $y=(y_i)_{i=1}^d$ and $c(x,\omega)=x-y(x,\omega)$ everywhere.
 
 For almost every $\omega$, $M_t=y(X_t,\omega)$ is a continuous square-integrable martingale under $P_0^\omega$ for the diffusion filtration. For $1\le i,j\le d$, put $H_i=e_i-U^i$ and $b_{ij}=H_i^\top a H_j$ on the environment space. Its quadratic covariation is
 
@@ -19,13 +19,14 @@ $$
 
 ## Proof depends on
 
+- [De Giorgi–Nash–Moser interior Hölder regularity](../../../../Analysis/partial-differential-equations/weak-solutions-of-elliptic-equations/elliptic-fredholm-regularity-and-maximum-principles/de-giorgi-nash-moser-holder-regularity.md)
 - [Weak harmonicity of corrected coordinates](weak-harmonic-coordinates.md)
 - [Conservativeness of the conductivity diffusion](conservativeness-of-the-conductivity-diffusion.md)
 - [Ergodicity of the medium along the conductivity diffusion](ergodicity-for-the-conductivity-diffusion.md)
 
 ## Expansion
 
-Verify the transition kernel condition at the origin in Theorem 4.1 and continuity of harmonic representatives. Compute the energy density of a linear combination of coordinates and use stationarity to bound its mean integral. Separate polarization from the scalar martingale assertion.
+Pass from local energy to $H^1$ on balls using local ellipticity. Identify the continuous harmonic representatives there and check agreement on overlaps. Use shrinking ball averages of the radial primitive to verify the anchor at zero, not just a separately assigned value. Check the starting-point condition of Theorem 4.1 for this version, compute the scalar energy density, then use stationarity and polarization.
 
 ## Sources
 

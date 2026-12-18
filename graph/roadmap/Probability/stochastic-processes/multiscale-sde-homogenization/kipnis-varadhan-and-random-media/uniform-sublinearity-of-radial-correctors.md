@@ -5,10 +5,10 @@ Let $a^\omega(x)=a(\tau_x\omega)$ be a stationary ergodic symmetric conductivity
 For each $R>0$, for almost every $\omega$,
 
 $$
-\lim_{\varepsilon\downarrow0}\sup_{|x|\le R}|c^\varepsilon(x)|=0.
+\lim_{\varepsilon\downarrow0}\operatorname*{ess\,sup}_{|x|\le R}|c^\varepsilon(x)|=0.
 $$
 
-Here $|\cdot|$ is the Euclidean norm, and the corrector is taken in the representative of the uniform estimate.
+Here $|\cdot|$ is the Euclidean norm and the essential supremum is with respect to Lebesgue measure. No pointwise version of the radial integral is selected by this estimate.
 
 ## Depends on
 

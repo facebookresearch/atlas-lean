@@ -12,11 +12,13 @@ For almost every $\omega$ the process has infinite lifetime under $P_x^\omega$ f
 
 ## Proof depends on
 
+- [Translation of the conductivity heat kernels](translation-of-conductivity-kernels.md)
+- [Birkhoff pointwise ergodic theorem (ergodic case)](../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/birkhoff-pointwise-ergodic.md)
 - [Probability measure](../../../../Probability/foundations/probability-measures/is-probability-measure.md)
 
 ## Expansion
 
-Construct the minimal diffusion and the process with reference measure $\Lambda(\tau_x\omega)\,dx$. Separate conservativeness for this second process, the change of clock, and the passage from almost every starting point to every starting point.
+First work with the same energy on the reference measure $\Lambda(\tau_x\omega)\,dx$. Prove infinite lifetime there by cutoff estimates and volume growth, then stationarity and ergodicity of its environment process using its own kernels and the law $\Lambda\,d\mathbb P/\mathbb E\Lambda$. Establish divergence of the clock integrating $1/\Lambda$ before transferring infinite lifetime to the $dx$ process. Extend the result to every starting point using transition densities. Do not use ergodicity of the $dx$ process for these steps.
 
 ## Sources
 
