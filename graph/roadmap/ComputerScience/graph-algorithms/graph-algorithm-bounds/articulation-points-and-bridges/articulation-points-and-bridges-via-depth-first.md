@@ -4,8 +4,14 @@ Let $G$ be an undirected graph and run depth-first search, assigning discovery t
 
 ## Depends on
 
-- [Depth-first search of a connected undirected graph](depth-first-search-of-undirected-graph.md),
-  for the search, its discovery order $\mathrm{NUMBER}$ and its tree arcs and fronds
+- [Result of the depth-first search from a start vertex](depth-first-search-of-undirected-graph.md),
+  for the search
+- [The procedure DFS and left-first depth-first search](dfs-procedure-and-left-first-search.md),
+  for its discovery order $\mathrm{NUMBER}$
+- [Directed graph of a state of the search](directed-graph-of-a-search-state.md), for its tree arcs
+  and fronds
+- [Adjacency structure of a simple graph](adjacency-structure-of-a-simple-graph.md), for the
+  adjacency structure of $G$ that the search runs through
 - [LOWPT of a vertex in a depth-first search](lowpt.md), for the low values
 - [Articulation point](articulation-point.md)
 - [An edge is a cut edge iff deleting it separates its ends](../../../../GraphTheory/paths-cycles-connectivity/bridges-and-bridgeless-graphs/is-bridge-iff-not-reachable.md),

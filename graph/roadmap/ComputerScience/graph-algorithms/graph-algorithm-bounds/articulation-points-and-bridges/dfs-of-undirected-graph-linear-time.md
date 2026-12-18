@@ -9,10 +9,15 @@ $k_0 + k_1 |V| + k_2 |E|$ steps.
 
 ## Depends on
 
-- [Depth-first search of a connected undirected graph](depth-first-search-of-undirected-graph.md)
+- [Result of the depth-first search from a start vertex](depth-first-search-of-undirected-graph.md)
+- [Adjacency structure of a simple graph](adjacency-structure-of-a-simple-graph.md), for the
+  adjacency structure of $G$ that the search runs through
 
 ## Proof depends on
 
+- [The procedure DFS and left-first depth-first search](dfs-procedure-and-left-first-search.md),
+  for the search having a result, numbering the vertices in the order in which the left-first
+  search discovers them and building its tree arcs as that search records parents
 - [Depth-first search discovers each vertex at most once](../../traversal-and-connectivity/depth-first-search/preorder-nodup.md),
   for "each vertex can only be numbered once"
 - [Depth-first search discovers every reachable vertex](../../traversal-and-connectivity/depth-first-search/preorder-complete.md),

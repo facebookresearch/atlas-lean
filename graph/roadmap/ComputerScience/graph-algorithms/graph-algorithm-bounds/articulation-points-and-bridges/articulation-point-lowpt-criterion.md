@@ -17,7 +17,11 @@ let $T$ be the tree they form, refer to each vertex by its number, and let
 
 ## Depends on
 
-- [Depth-first search of a connected undirected graph](depth-first-search-of-undirected-graph.md)
+- [Result of the depth-first search from a start vertex](depth-first-search-of-undirected-graph.md)
+- [Directed graph of a state of the search](directed-graph-of-a-search-state.md), for $P$, its tree
+  arcs and its fronds
+- [Adjacency structure of a simple graph](adjacency-structure-of-a-simple-graph.md), for the
+  adjacency structure of $G$ that the search runs through
 - [LOWPT of a vertex in a depth-first search](lowpt.md)
 - [Articulation point](articulation-point.md)
 - [Ancestor in a depth-first spanning forest](../../traversal-and-connectivity/strongly-connected-components/tree-ancestor.md),
