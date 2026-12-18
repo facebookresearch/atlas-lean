@@ -21,6 +21,7 @@ $\varepsilon 2^{-k}$, gives the result.
 ## Statements
 
 - [Egorov's theorem on the real line under integrable domination](exists-measure-lt-tendsto-uniformly-on-c.md)
+- [Egorov's theorem on a finite-measure set](tendsto-uniformly-on-of-ae-tendsto.md): the standard finite-measure form used after localization
 - [Egorov convergence on a finite measure space](finite-measure-almost-uniform.md): gives almost uniform convergence when the whole space has finite measure.
 - [Egorov convergence on a finite-measure region](finite-region-measurable-errors.md): localizes the theorem to a finite-measure set without requiring finite total measure.
 - [Large-error tail at a fixed tolerance](large-error-tail.md): records where at least one later error exceeds a specified tolerance.
