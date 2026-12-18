@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import Cslib.Probability.PMF
 public import MathlibExt.Probability.MarkovChainConstruction
 public import Mathlib.Probability.ProbabilityMassFunction.Constructions
 public import Mathlib.MeasureTheory.Measure.Sum
@@ -126,9 +127,8 @@ noncomputable def wordLaw [MeasurableSpace (List α)] : Measure (List α) :=
 /-- Uniform letter-or-stop draws, with a single live state. -/
 noncomputable def uniform (α : Type*) [Fintype α] : StoppingSource α Unit where
   initial := some ()
-  row _ := PMF.ofFintype (fun _ => (Fintype.card (Option (α × Unit)) : ℝ≥0∞)⁻¹) (by
-    simp [nsmul_eq_mul, ENNReal.mul_inv_cancel])
-  reachesStop s := ⟨s, .refl, by simp [PMF.ofFintype_apply]⟩
+  row _ := Cslib.Probability.PMF.uniformOfFintype (Option (α × Unit))
+  reachesStop s := ⟨s, .refl, by simp⟩
 
 /-- Under uniform letter-or-stop draws a word `w` has first-hit mass $(|\alpha| + 1)^{-(|w| + 1)}$;
 the extra inverse factor pays for the stop, even when `w` has no letters. -/
@@ -136,9 +136,9 @@ theorem uniform_wordMass (w : List α) :
     (uniform α).wordMass w = ((Fintype.card α : ℝ≥0∞) + 1)⁻¹ ^ (w.length + 1) := by
   change pathMass _ _ w () = _
   induction w with
-  | nil => simp [pathMass, uniform, PMF.ofFintype_apply]
+  | nil => simp [pathMass, uniform]
   | cons a w ih =>
-    simpa [pathMass, uniform, PMF.ofFintype_apply, pow_succ, mul_comm, mul_assoc] using
+    simpa [pathMass, uniform, pow_succ, mul_comm, mul_assoc] using
       congrArg (fun x : ℝ≥0∞ => ((Fintype.card α : ℝ≥0∞) + 1)⁻¹ * x) ih
 
 /-- The uniform finite-word measure is normalized: summing over all words of length `n`
