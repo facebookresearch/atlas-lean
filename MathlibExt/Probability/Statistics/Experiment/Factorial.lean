@@ -484,15 +484,10 @@ theorem ipwCellMean_eq_sum {ι : Type*} [Fintype ι] [DecidableEq ι]
 /-- Each single-unit contribution is integrable over the product law. -/
 private theorem integrable_ipwCellMean_term {ι : Type*} [Fintype ι]
     (Y : ι → ℝ) (π : ι → Fin 4 → ℝ)
-    (hpos : ∀ i c, 0 < π i c) (hnorm : ∀ i, ∑ c, π i c = 1)
     (i : ι) (c : Fin 4) :
     Integrable (fun f : ι → Fin 4 => if f i = c then Y i / ((Fintype.card ι : ℝ) * π i c) else 0)
-      (Measure.pi fun i => bernoulliCell π i) := by
-  have _hprob : ∀ j, IsProbabilityMeasure (bernoulliCell π j) :=
-    fun j => isProbabilityMeasure_bernoulliCell π j (fun i c => le_of_lt (hpos i c)) hnorm
-  exact integrable_comp_eval (μ := fun j => bernoulliCell π j) (i := i)
-    (f := fun a => if a = c then Y i / ((Fintype.card ι : ℝ) * π i c) else 0)
-    (Integrable.of_finite)
+      (Measure.pi fun i => bernoulliCell π i) :=
+  Integrable.of_finite
 
 /-- Each single-unit contribution integrates to the outcome share `Y i / N`. -/
 private theorem integral_ipwCellMean_term {ι : Type*} [Fintype ι]
@@ -511,13 +506,12 @@ private theorem integral_ipwCellMean_term {ι : Type*} [Fintype ι]
 /-- IPW cell means are integrable over the product law. -/
 private theorem integrable_ipwCellMean {ι : Type*} [Fintype ι] [DecidableEq ι]
     (Y : ι → ℝ) (π : ι → Fin 4 → ℝ)
-    (hpos : ∀ i c, 0 < π i c) (hnorm : ∀ i, ∑ c, π i c = 1)
     (c : Fin 4) :
     Integrable (fun f => ipwCellMean Y π c f)
       (Measure.pi fun i => bernoulliCell π i) := by
   simp only [ipwCellMean_eq_sum]
   exact integrable_finsetSum Finset.univ
-    (fun i _ => integrable_ipwCellMean_term Y π hpos hnorm i c)
+    (fun i _ => integrable_ipwCellMean_term Y π i c)
 
 /-- Halving commutes with integration. -/
 private theorem integral_div_two {ι : Type*} {g : (ι → Fin 4) → ℝ}
@@ -545,7 +539,7 @@ theorem integral_ipwCellMean {ι : Type*} [Fintype ι] [DecidableEq ι]
       popMean Y := by
   simp only [ipwCellMean_eq_sum]
   rw [integral_finsetSum Finset.univ
-    (fun i _ => integrable_ipwCellMean_term Y π hpos hnorm i c)]
+    (fun i _ => integrable_ipwCellMean_term Y π i c)]
   simp only [integral_ipwCellMean_term Y π hpos hnorm hN]
   unfold popMean
   rw [Finset.sum_div]
@@ -564,8 +558,8 @@ theorem integral_ipwMainEffectA {ι : Type*} [Fintype ι] [DecidableEq ι]
         (popMean y₁₁) := by
   rw [integral_factorialContrast mainEffectA (-1) (-1) 1 1
     (fun _ _ _ _ => by unfold mainEffectA; ring)
-    (integrable_ipwCellMean y₀₀ π hpos hnorm 0) (integrable_ipwCellMean y₀₁ π hpos hnorm 1)
-    (integrable_ipwCellMean y₁₀ π hpos hnorm 2) (integrable_ipwCellMean y₁₁ π hpos hnorm 3)]
+    (integrable_ipwCellMean y₀₀ π 0) (integrable_ipwCellMean y₀₁ π 1)
+    (integrable_ipwCellMean y₁₀ π 2) (integrable_ipwCellMean y₁₁ π 3)]
   simp only [integral_ipwCellMean _ π hpos hnorm hN]
 
 /-- **The IPW main effect of `B` is unbiased**: for a nonempty finite set of units, under
@@ -582,8 +576,8 @@ theorem integral_ipwMainEffectB {ι : Type*} [Fintype ι] [DecidableEq ι]
         (popMean y₁₁) := by
   rw [integral_factorialContrast mainEffectB (-1) 1 (-1) 1
     (fun _ _ _ _ => by unfold mainEffectB; ring)
-    (integrable_ipwCellMean y₀₀ π hpos hnorm 0) (integrable_ipwCellMean y₀₁ π hpos hnorm 1)
-    (integrable_ipwCellMean y₁₀ π hpos hnorm 2) (integrable_ipwCellMean y₁₁ π hpos hnorm 3)]
+    (integrable_ipwCellMean y₀₀ π 0) (integrable_ipwCellMean y₀₁ π 1)
+    (integrable_ipwCellMean y₁₀ π 2) (integrable_ipwCellMean y₁₁ π 3)]
   simp only [integral_ipwCellMean _ π hpos hnorm hN]
 
 /-- **The IPW interaction is unbiased**: under independent assignment with known positive,
@@ -600,8 +594,8 @@ theorem integral_ipwInteractionAB {ι : Type*} [Fintype ι] [DecidableEq ι]
         (popMean y₁₁) := by
   rw [integral_factorialContrast interactionAB 1 (-1) (-1) 1
     (fun _ _ _ _ => by unfold interactionAB; ring)
-    (integrable_ipwCellMean y₀₀ π hpos hnorm 0) (integrable_ipwCellMean y₀₁ π hpos hnorm 1)
-    (integrable_ipwCellMean y₁₀ π hpos hnorm 2) (integrable_ipwCellMean y₁₁ π hpos hnorm 3)]
+    (integrable_ipwCellMean y₀₀ π 0) (integrable_ipwCellMean y₀₁ π 1)
+    (integrable_ipwCellMean y₁₀ π 2) (integrable_ipwCellMean y₁₁ π 3)]
   simp only [integral_ipwCellMean _ π hpos hnorm hN]
 
 end MathlibExt.Probability.Statistics.Experiment

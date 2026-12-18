@@ -256,6 +256,20 @@ abbrev evaluatedCocone (d : D) : Cocone (componentDiagram theta L chi d) where
 abbrev evaluatedDesc (d : D) : Under.mk (f.app d) ⟶ Under.mk (c.pt.hom.app d) :=
   componentDesc theta L chi hArrow good hUncountable d (evaluatedCocone theta L chi c d)
 
+/-- Let `F ⟶ G` be a natural transformation between functors from a category `D` to a locally
+`w`-small category `C` with binary coproducts. Given a pointwise cell-tree presentation `theta`
+indexed by the partially ordered types `P d` and lower-set colimit data `L`, assume that `chi` is
+regular and uncountable, `HasCardinalLT (Arrow D) chi` holds, and every component tree is
+`IsGood chi`. For a cocone `c` on the under-diagram of slices, a slice `A`, and `d : D`, the
+supported leg of `A` at `d` followed by the right map of the evaluated descender equals
+`(c.ι.app A).right.app d`. -/
+private theorem leg_evaluatedDesc (d : D) (A : Slice theta L chi) :
+    leg theta L d (A.supports d).1 ≫
+        (evaluatedDesc theta L chi hArrow good hUncountable c d).right =
+      (c.ι.app A).right.app d :=
+  congrArg Under.Hom.right
+    (componentDesc_fac theta L chi hArrow good hUncountable d (evaluatedCocone theta L chi c d) A)
+
 /-- Both descender functions commute with every original D action. -/
 theorem desc_naturality {d e : D} (g : d ⟶ e) :
     G.map g ≫ (evaluatedDesc theta L chi hArrow good hUncountable c e).right =
@@ -288,20 +302,9 @@ theorem desc_naturality {d e : D} (g : d ⟶ e) :
           (G.map g ≫ (evaluatedDesc theta L chi hArrow good hUncountable c e).right) =
         leg theta L d (A.supports d).1 ≫
           ((evaluatedDesc theta L chi hArrow good hUncountable c d).right ≫ c.pt.right.map g)
-      rw [← Category.assoc, ← A.map_endpoint g, Category.assoc]
-      have he := congrArg Under.Hom.right
-        (componentDesc_fac theta L chi hArrow good hUncountable e
-          (evaluatedCocone theta L chi c e) A)
-      have hd := congrArg Under.Hom.right
-        (componentDesc_fac theta L chi hArrow good hUncountable d
-          (evaluatedCocone theta L chi c d) A)
-      change leg theta L e (A.supports e).1 ≫
-        (evaluatedDesc theta L chi hArrow good hUncountable c e).right =
-          (c.ι.app A).right.app e at he
-      change leg theta L d (A.supports d).1 ≫
-        (evaluatedDesc theta L chi hArrow good hUncountable c d).right =
-          (c.ι.app A).right.app d at hd
-      rw [he, ← Category.assoc, hd]
+      rw [← Category.assoc, ← A.map_endpoint g, Category.assoc,
+        leg_evaluatedDesc theta L chi hArrow good hUncountable c e A, ← Category.assoc,
+        leg_evaluatedDesc theta L chi hArrow good hUncountable c d A]
       exact (c.ι.app A).right.naturality g)
   exact congrArg Under.Hom.right hpq
 
@@ -327,16 +330,7 @@ theorem underDesc_fac (A : Slice theta L chi) :
   apply Under.UnderMorphism.ext
   apply NatTrans.ext
   funext d
-  change leg theta L d (A.supports d).1 ≫
-      (evaluatedDesc theta L chi hArrow good hUncountable c d).right =
-    (c.ι.app A).right.app d
-  have h := congrArg Under.Hom.right
-    (componentDesc_fac theta L chi hArrow good hUncountable d
-      (evaluatedCocone theta L chi c d) A)
-  change leg theta L d (A.supports d).1 ≫
-      (evaluatedDesc theta L chi hArrow good hUncountable c d).right =
-    (c.ι.app A).right.app d at h
-  exact h
+  exact leg_evaluatedDesc theta L chi hArrow good hUncountable c d A
 
 theorem underDesc_uniq (m : Under.mk f ⟶ c.pt)
     (hm : ∀ A : Slice theta L chi,

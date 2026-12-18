@@ -172,6 +172,8 @@ def github_6650(head: str | None = None) -> tuple[dict, dict]:
         # The repository permission of its approver, as /collaborators/{login}/permission gives it: made up.
         f"/repos/{REPO}/collaborators/reviewer/permission": {"permission": "write", "role_name": "write"},
         f"/repos/{REPO}/commits/{head}/check-runs": swap(fixture["check_runs"]),
+        # Its commit statuses, as /commits/{head}/status gives them: none (made up).
+        f"/repos/{REPO}/commits/{head}/status": {"state": "pending", "statuses": [], "total_count": 0},
         f"/repos/{REPO}/rules/branches/main": fixture["rules"],
         f"/repos/{REPO}/actions/runs/{fixture['run_id']}": swap(fixture["run"]),
     }
@@ -1313,6 +1315,28 @@ class GitHubReadTests(unittest.TestCase):
         required = required[:-1]
         with self.assertRaises(preflight.Failure):  # rules that cannot be read stop the run
             preflight.get_required(FakeGitHub({}), "main")
+        for bad in ({"context": ""}, {"context": 5}, {"integration_id": 15368}, {"context": "x", "integration_id": "1"},
+                    {"context": "x", "integration_id": True}, {"context": "x", "integration_id": 0}, "x"):
+            rules = [{"type": "required_status_checks", "parameters": {"required_status_checks": [bad]}}]
+            with self.subTest(bad=bad), self.assertRaises(preflight.Failure):  # nor do rules read wrong pass
+                preflight.get_required(FakeGitHub({f"/repos/{REPO}/rules/branches/main": rules}), "main")
+        guard = {"type": "required_status_checks", "parameters": {"required_status_checks": [
+            {"context": "guard", "integration_id": 15368}]}}
+        for bad in ({"type": "required_status_checks"}, {"type": "required_status_checks", "parameters": []},
+                    {"type": "required_status_checks", "parameters": {"required_status_checks": None}},
+                    {"type": "required_status_checks", "parameters": {"required_status_checks": {}}}, "a rule",
+                    *[dict({"parameters": {"required_status_checks": [{"context": "build", "integration_id": 15368}]}},
+                           **kind) for kind in ({}, {"type": None}, {"type": ""}, {"type": "  "}, {"type": 7})]):
+            with self.subTest(bad=bad), self.assertRaises(preflight.Failure):  # a sound rule beside it masks nothing
+                preflight.get_required(FakeGitHub({f"/repos/{REPO}/rules/branches/main": [guard, bad]}), "main")
+        cache = preflight.Cache()  # and nothing partial is kept for the next run
+        with self.assertRaises(preflight.Failure):
+            preflight.get_required(FakeGitHub({f"/repos/{REPO}/rules/branches/main": [guard, {"type": None}]}), "main",
+                                   cache)
+        self.assertIsNone(cache.get(f"rules:{REPO}:main"))
+        other = {"type": "pull_request", "parameters": {"required_approving_review_count": 1}}  # another kind: skipped
+        self.assertEqual(preflight.get_required(FakeGitHub({f"/repos/{REPO}/rules/branches/main": [other, guard]}),
+                                                "main"), [{"context": "guard", "integration_id": 15368}])
         summary = preflight.summarize_checks(self.runs, required)
         self.assertEqual({c["conclusion"] for c in summary["required"]}, {"success"})
         self.assertEqual(summary["advisory_failed"], [])
@@ -1330,7 +1354,7 @@ class GitHubReadTests(unittest.TestCase):
             run.update(status="completed", conclusion=conclusion)
         summary = preflight.summarize_checks(runs, required)
         self.assertEqual(summary["advisory_failed"], ["codex", "codex-verdict"])
-        self.assertEqual([c["name"] for c in summary["required"]], ["guard"])  # the others are the merge group's
+        self.assertEqual([c["name"] for c in summary["required"]], list(REQUIRED))  # every check the rules require
         summary = preflight.summarize_checks(runs, required + [{"context": "codex", "integration_id": 15368}])
         self.assertEqual(summary["required"][-1]["conclusion"], "failure")
 
@@ -1378,35 +1402,45 @@ class GitHubReadTests(unittest.TestCase):
         self.assertEqual(preflight.summarize_checks([genuine, added], required, [], undefined)["required"][0]["provenance"],
                          "unknown")  # no workflow on main defines it
 
-    def test_at_a_pull_requests_head_guard_alone_counts(self):
-        """A pull request's checks as GitHub shows them: the four that CI skips on pull requests are skipped (or show
-        an old run), and guard ran. Only guard decides; the merge group runs the four."""
+    def test_every_required_check_counts_by_its_latest_run(self):
+        """A pull request's checks as GitHub shows them, after the in-progress list's blocked rows: every check main's
+        rules require counts by its latest run at the head. A skipped run passes, as the four that CI skips on pull
+        requests show; a failed, timed-out, cancelled or stale one does not, nor does none at all."""
         actions = {"id": preflight.ACTIONS_APP_ID}
         required = [{"context": name, "integration_id": preflight.ACTIONS_APP_ID}
                     for name in ("repository integrity", "build", "check the graph", "source-diagnostics", "guard")]
 
-        def runs(*guard: str) -> list[dict]:
-            skipped = [{"id": n, "name": c["context"], "app": actions, "status": "completed", "conclusion": "skipped"}
-                       for n, c in enumerate(required[:3], 1)]
-            stale = [{"id": 4, "name": "source-diagnostics", "app": actions, "status": "completed",
-                      "conclusion": "failure"}]  # a run from before CI skipped it on pull requests
-            return skipped + stale + [{"id": 10 + n, "name": "guard", "app": actions, "status": "completed",
-                                       "conclusion": c, "details_url": f"https://github.com/{REPO}/actions/runs/"
-                                                                       f"{10 + n}/job/{20 + n}"}
-                                      for n, c in enumerate(guard)]
-        for guard, verdict, said in ((["success"], "READY", "guard passed"),
-                                     (["failure"], "NOT READY", "failed on 1111111111: guard (failure)"),
-                                     ([], "NOT READY", "not finished on 1111111111: guard (not reported)")):
-            with self.subTest(guard=guard):
-                checks = preflight.summarize_checks(runs(*guard), required)
-                self.assertEqual([c["name"] for c in checks["required"]], ["guard"])
-                self.assertEqual(checks["advisory_failed"], [])  # nor is the old failure a warning
+        def runs(conclusions: dict | None = None) -> list[dict]:
+            """The runs at the head: the four skipped and guard passed, but for each check `conclusions` names, whose
+            runs end as it gives, oldest first."""
+            listed = {c["context"]: ("skipped",) for c in required[:4]} | {"guard": ("success",)} | (conclusions or {})
+            return [{"id": 10 * n + i, "name": name, "app": actions, "status": "completed", "conclusion": conclusion,
+                     "details_url": f"https://github.com/{REPO}/actions/runs/{10 * n + i}/job/{10 * n + i}"}
+                    for n, (name, ends) in enumerate(listed.items(), 1) for i, conclusion in enumerate(ends)]
+        for conclusions, verdict, said in (
+                ({}, "READY", "guard passed; repository integrity, build, check the graph, source-diagnostics skipped"),
+                ({"build": ("cancelled",)}, "NOT READY", "failed on 1111111111: build (cancelled)"),
+                ({"build": ("timed_out",)}, "NOT READY", "failed on 1111111111: build (timed_out)"),
+                ({"check the graph": ("failure",)}, "NOT READY", "failed on 1111111111: check the graph (failure)"),
+                ({"source-diagnostics": ("stale",)}, "NOT READY", "failed on 1111111111: source-diagnostics (stale)"),
+                ({"repository integrity": ("startup_failure",)}, "NOT READY", "repository integrity (startup_failure)"),
+                ({"guard": ("cancelled",)}, "NOT READY", "failed on 1111111111: guard (cancelled)"),
+                ({"build": ("neutral",)}, "READY", "build, guard passed"),  # as GitHub counts it
+                ({"build": ("failure", "skipped")}, "READY", "build, check the graph"),  # a newer skip passes over
+                ({"build": ("skipped", "failure")}, "NOT READY", "build (failure)"),  # a newer failure blocks
+                ({"guard": ("failure", "success")}, "READY", "guard passed"),
+                ({"check the graph": ()}, "NOT READY", "not finished on 1111111111: check the graph (not reported)"),
+                ({"guard": ()}, "NOT READY", "not finished on 1111111111: guard (not reported)")):
+            with self.subTest(conclusions=conclusions):
+                checks = preflight.summarize_checks(runs(conclusions), required)
+                self.assertEqual([c["name"] for c in checks["required"]], [c["context"] for c in required])
+                self.assertEqual(checks["advisory_failed"], [])
                 result = preflight.evaluate(ready_facts(checks=checks), NOW)
                 self.assertEqual(result["verdict"], verdict)
                 self.assertIn(said, next(c for c in result["checks"] if c["name"] == "required checks")["detail"])
         # A rule that pins guard to another app conflicts: refused, whatever that app reports.
-        pinned = preflight.summarize_checks(runs("success") + [{"id": 31, "name": "guard", "app": {"id": 99},
-                                                                "status": "completed", "conclusion": "success"}],
+        pinned = preflight.summarize_checks(runs() + [{"id": 31, "name": "guard", "app": {"id": 99},
+                                                       "status": "completed", "conclusion": "success"}],
                                             [{"context": "guard", "integration_id": 99}])
         failed = self.failed_checks(ready_facts(checks=pinned))
         self.assertEqual(list(failed), ["required checks"])
@@ -1421,10 +1455,10 @@ class GitHubReadTests(unittest.TestCase):
         self.assertIn("guard (not reported)", failed["required checks"]["detail"])
         # A missing rule is no missing run: rules without guard vouch for nothing. And a success must come from a
         # workflow run of this pull request, not a commit status.
-        unruled = preflight.summarize_checks(runs("success"), required[:4])
-        status = preflight.summarize_checks(runs()[:4], [{"context": "guard", "integration_id": None}],
+        unruled = preflight.summarize_checks(runs(), required[:4])
+        status = preflight.summarize_checks(runs({"guard": ()}), [{"context": "guard", "integration_id": None}],
                                             [{"context": "guard", "state": "success"}])  # a commit status: no run
-        unnamed = preflight.summarize_checks([dict(runs("success")[-1], details_url="")], required[4:])
+        unnamed = preflight.summarize_checks([dict(runs()[-1], details_url="")], required[4:])
         for checks, said in ((unruled, "main's rules require no `guard` check"), (status, "guard (not reported)"),
                              (unnamed, "guard's success on 1111111111 names no workflow run of this pull request")):
             with self.subTest(said=said):
@@ -1455,7 +1489,9 @@ class GitHubReadTests(unittest.TestCase):
         unlisted = dict(own, id=40, conclusion="success", details_url=f"https://github.com/{REPO}/actions/runs/4/job/40")
         self.assertEqual(preflight.summarize_checks([own, unlisted], required, [], provenance)["required"][0]
                          ["provenance"], "unknown")
-        # A fork's run names no pull request, and one fork branch can back pull requests to two bases.
+        # A fork's run names no pull request, and one fork branch can back pull requests to two bases: without the
+        # pull request's head and fork, which tie a fork's runs to it (test_a_forks_runs_are_its_own_by_head_and_fork),
+        # it is unknown.
         gh.responses[f"/repos/{REPO}/actions/runs/4"].update(head_repository={"full_name": "someone/fork"},
                                                              head_branch="topic")
         for number, base in ((6650, "main"), (7001, "release")):
@@ -1474,7 +1510,7 @@ class GitHubReadTests(unittest.TestCase):
         self.assertIn("its required checks, on its page", failed["next"])
         pending = {"name": "guard", "status": "in_progress", "conclusion": None, "url": None}
         mixed = ready_facts(fork=True, checks={"required": [unknown, pending], "advisory_failed": []},
-                            duplicates={"names": 2, "found": [], "incomplete": None, "unpredictable": ["@[simps] on F.e"]})
+                            duplicates={"names": 2, "found": [], "unpredictable": ["@[simps] on F.e"]})
         result = preflight.evaluate(mixed, NOW)
         self.assertIn("not finished on 1111111111: guard", result["checks"][2]["detail"])
         self.assertTrue(result["next"].startswith("wait for the required checks"))  # not the merge box yet
@@ -1495,11 +1531,43 @@ class GitHubReadTests(unittest.TestCase):
                     {"context": "legacy", "integration_id": None}, {"context": "build", "integration_id": 15368}]
         statuses = [{"context": "guard", "state": "success"}, {"context": "legacy", "state": "success"}]
         summary = {c["name"]: c for c in preflight.summarize_checks(runs, required, statuses)["required"]}
-        self.assertNotIn("build", summary)  # the merge group's alone
+        self.assertEqual(summary["build"]["conclusion"], "success")  # every check that main's rules require counts
         self.assertEqual(summary["lint"]["status"], "queued")  # the newer attempt, not the older success
         self.assertIsNone(summary["guard"]["status"])  # a status cannot stand in for a GitHub Actions check
         self.assertEqual(summary["legacy"]["conclusion"], "success")
         self.assertIn("graph sync", preflight.summarize_checks(runs, required, statuses)["advisory_failed"])
+
+    def test_a_commit_status_holds_a_check_back_but_never_passes_a_pinned_one(self):
+        """A commit status names no app: one of a required check's name can fail it or keep it unfinished, whatever
+        app the rule names, but it passes, or stands in for a missing run, only a check whose rule names none; and only
+        its success passes (made-up runs and statuses)."""
+        actions = {"id": preflight.ACTIONS_APP_ID}
+        required = [{"context": name, "integration_id": preflight.ACTIONS_APP_ID} for name in ("build", "guard")]
+        runs = [{"id": n, "name": name, "app": actions, "status": "completed", "conclusion": conclusion,
+                 "details_url": f"https://github.com/{REPO}/actions/runs/{n}/job/{n}"}
+                for n, (name, conclusion) in enumerate((("build", "skipped"), ("guard", "success")), 1)]
+        for state, verdict, said in (("failure", "NOT READY", "failed on 1111111111: build (failure)"),
+                                     ("error", "NOT READY", "failed on 1111111111: build (error)"),
+                                     ("pending", "NOT READY", "not finished on 1111111111: build"),
+                                     ("success", "READY", "guard passed; build skipped")):
+            with self.subTest(state=state):
+                checks = preflight.summarize_checks(runs, required, [{"context": "build", "state": state}])
+                result = preflight.evaluate(ready_facts(checks=checks), NOW)
+                self.assertEqual(result["verdict"], verdict)
+                self.assertIn(said, next(c for c in result["checks"] if c["name"] == "required checks")["detail"])
+        # With no run of the pinned app, a failing status fails the check, and a pending one leaves it unreported.
+        for state, outcome in (("failure", ("completed", "failure")), ("pending", (None, None))):
+            with self.subTest(state=state):
+                build = preflight.summarize_checks(runs[1:], required, [{"context": "build", "state": state}])
+                self.assertEqual((build["required"][0]["status"], build["required"][0]["conclusion"]), outcome)
+        unpinned = [{"context": "legacy", "integration_id": None}]
+        for state, conclusion in (("success", "success"), ("skipped", "unknown"), ("neutral", "unknown")):
+            with self.subTest(state=state):  # a status is never skipped or neutral
+                self.assertEqual(preflight.summarize_checks([], unpinned, [{"context": "legacy", "state": state}])
+                                 ["required"][0]["conclusion"], conclusion)
+        other = [dict(runs[0], app={"id": 99}, conclusion="success")]  # app id 0 pins too: another app's run is none
+        self.assertIsNone(preflight.summarize_checks(other, [{"context": "build", "integration_id": 0}])
+                          ["required"][0]["status"])
 
     def test_a_check_run_is_its_jobs_own(self):
         gh = FakeGitHub({f"/repos/{REPO}/actions/runs/100": {"event": "pull_request", "path": ".github/workflows/ci.yml",
@@ -1591,10 +1659,11 @@ class GitHubReadTests(unittest.TestCase):
                 "isCrossRepository": False, "headRepository": {"nameWithOwner": REPO}}
         facts = preflight.pull_facts(7000, REPO, pull)
         self.assertEqual((facts["head"], facts["state"], facts["fork"], facts["mergeable"], facts["mergeable_state"],
-                          facts["changed_files"], facts["node_id"]),
-                         ("1" * 40, "open", False, True, "blocked", 3, "PR_x"))
+                          facts["changed_files"], facts["node_id"], facts["head_repo"]),
+                         ("1" * 40, "open", False, True, "blocked", 3, "PR_x", REPO))
         self.assertTrue(preflight.pull_facts(7000, REPO, dict(pull, isCrossRepository=True))["fork"])
-        self.assertTrue(preflight.pull_facts(7000, REPO, dict(pull, headRepository=None))["fork"])  # a fork gone
+        self.assertEqual([preflight.pull_facts(7000, REPO, dict(pull, headRepository=None))[key]
+                          for key in ("fork", "head_repo")], [True, None])  # a fork gone
         self.assertEqual(preflight.pull_facts(7000, REPO, dict(pull, state="MERGED"))["state"], "merged")
         self.assertIsNone(preflight.pull_facts(7000, REPO, dict(pull, mergeable="UNKNOWN"))["mergeable"])
         with self.assertRaises(preflight.Failure):
@@ -1719,6 +1788,44 @@ class GitHubReadTests(unittest.TestCase):
                 self.assertEqual(preflight.read_token(), "env")
 
 
+class ForkRunTests(unittest.TestCase):
+    """The runs of fork pull requests, which GitHub lists with no pull request: made up, shaped like those of the fork
+    pull requests #42017 and #55665 (not read), pull_request runs whose pull request list is empty."""
+
+    def test_a_forks_runs_are_its_own_by_head_and_fork(self):
+        """Such a run is a fork's pull request's own when it ran on that pull request's head from its fork, and unknown
+        otherwise."""
+        head, fork = "4" * 40, "contributor/atlas-lean"
+        check = {"id": 10, "name": "guard", "app": {"id": preflight.ACTIONS_APP_ID}, "check_suite": {"id": 7},
+                 "details_url": f"https://github.com/{REPO}/actions/runs/1/job/10"}
+        ran = {"event": "pull_request", "pull_requests": [], "path": ".github/workflows/bump-guard.yml",
+               "check_suite_id": 7, "head_sha": head, "head_branch": "patch-1", "head_repository": {"full_name": fork}}
+
+        def whose(run: dict, number: int = 42017, **pull) -> str:
+            gh = FakeGitHub({f"/repos/{REPO}/actions/runs/1": run})
+            return preflight.Provenance(gh, number, "main", **({"head": head, "head_repo": fork} | pull)).whose(check)
+        self.assertEqual(whose(ran), "ours")
+        for changed in ({"head_sha": "5" * 40},  # another head: #55665's runs on its former head, say
+                        {"head_repository": {"full_name": "someone/atlas-lean"}},  # the same head from another fork
+                        {"head_repository": {"full_name": REPO}}, {"head_repository": None}, {"head_sha": None},
+                        {"pull_requests": None}):  # GitHub gives a fork's run an empty list, not a null one
+            with self.subTest(changed=changed):
+                self.assertEqual(whose(dict(ran, **changed)), "unknown")
+        for missing in ("head_repository", "pull_requests"):  # not said
+            with self.subTest(missing=missing):
+                self.assertEqual(whose({k: v for k, v in ran.items() if k != missing}), "unknown")
+        for pull in ({"head_repo": None}, {"head": None}, {"head_repo": REPO}):  # its fork gone, or not a fork's
+            with self.subTest(pull=pull):
+                self.assertEqual(whose(ran, **pull), "unknown")
+        # A run that lists pull requests is judged by them, for a fork's pull request too; and for a pull request from
+        # this repository, a run that lists none stays unknown, as before.
+        self.assertEqual(whose(dict(ran, pull_requests=[{"number": 7001, "base": {"ref": "main"}}])), "foreign")
+        same = dict(ran, head_repository={"full_name": REPO})
+        self.assertEqual(whose(same, 7000, head_repo=REPO), "unknown")
+        self.assertEqual(whose(dict(same, pull_requests=[{"number": 7000, "base": {"ref": "main"}}]), 7000,
+                               head_repo=REPO), "ours")
+
+
 # --------------------------------------------------------------------------------------------------
 
 
@@ -1784,7 +1891,8 @@ class Remote:
         self.write({"lean-toolchain": "leanprover/lean4:v4.35.0\n", "lakefile.toml": "name = \"atlas\"\n",
                     "lake-manifest.json": "{}\n", "MathlibExt/A.lean": "namespace Foo\ndef a := 1\nend Foo\n",
                     "MathlibExt/S.lean": f"namespace Foo\n{FILLER}end Foo\n",
-                    "MathlibExtTest/T.lean": "def testName := 1\n", **WORKFLOWS})
+                    "MathlibExtTest/T.lean": "def testName := 1\n", **WORKFLOWS,
+                    preflight.import_policy.POLICY_PATH: (HERE.parents[1] / preflight.import_policy.POLICY_PATH).read_text()})
         with mock.patch.dict(os.environ, {"GIT_COMMITTER_DATE": "2026-11-01T00:00:00Z"}):
             self.main = self.commit("base")  # before the fixture's runs, so its workflows are not newer than them
 
@@ -1822,6 +1930,7 @@ class GitTests(unittest.TestCase):
                                 "MathlibExt/C.lean": "namespace Foo\ndef dup : Nat := 0\nend Foo\n",
                                 "MathlibExtTest/V.lean": "def testName := 3\n"})
         self.git = preflight.Git(root / "cache" / "repo.git", f"file://{r.path}")
+        self.git.names_key = preflight.names_store_key("t")  # as main() derives it from the token
         self.git.ensure()
         self.fetch(1, 2, 3, 10)
         self.entries = [{"number": 1, "position": 1, "head": self.dup},
@@ -1841,9 +1950,8 @@ class GitTests(unittest.TestCase):
 
     def duplicates(self, main: str, entries: list[dict], head: str, since: str | None = None) -> dict:
         simulation, changes = self.simulate(main, entries, head)
-        since = since or main
-        return preflight.find_duplicates(self.git, main, since, preflight.merges_to_read(simulation, main),
-                                         entries, changes, preflight.tested_names(self.git, since, head))
+        return preflight.find_duplicates(self.git, main, since or main, preflight.merges_to_read(simulation, main),
+                                         entries, changes)
 
     def test_git_runs_no_driver_that_a_pull_request_selects(self):
         r = self.remote
@@ -2078,10 +2186,9 @@ class GitTests(unittest.TestCase):
             preflight.compute(self.git, facts, number, heads[number], base)
             self.assertEqual(facts["changed_dependencies"], changed, number)
 
-    def test_duplicates_compare_main_since_the_merge_base(self):
-        """With no CI run at a pull request's head, the names it adds are compared with main since its merge base:
-        a copy main added since then is found; one in a file main has not changed since is the merge group's build's
-        to find."""
+    def test_duplicates_compare_all_of_main(self):
+        """The names a pull request adds are compared with all of main, through its declaration-name index: a copy that
+        main added since the pull request's merge base is found, and so is one in a file main has not changed since."""
         r = self.remote
         r.write({"MathlibExt/Existing.lean": "namespace N\ndef old := 1\nend N\n"})
         point = r.commit("Merge pull request #305 from x")
@@ -2094,7 +2201,8 @@ class GitTests(unittest.TestCase):
         self.git.fetch(["+refs/heads/main:refs/preflight/main", "+refs/pull/306/head:refs/preflight/pr/306"])
         facts = {"base": "main", "queue": {"entries": []}}
         preflight.compute(self.git, facts, 306, head, main, frozenset({"duplicates"}))
-        self.assertEqual([d["name"] for d in facts["duplicates"]["found"]], ["N.reviewClash"])  # not N.old
+        self.assertEqual(sorted((d["name"], d["source"], d["main_pr"]) for d in facts["duplicates"]["found"]),
+                         [("N.old", "main", None), ("N.reviewClash", "main", 307)])
 
     def test_a_merge_cached_under_another_configuration_is_redone(self):
         r = self.remote
@@ -2168,6 +2276,194 @@ class GitTests(unittest.TestCase):
         failed = {c["name"]: c for c in preflight.evaluate(landed, NOW)["checks"] if not c["ok"]}
         self.assertEqual(failed["merge task"]["items"], ["docs/Moved.lean (docs)"])
 
+    def test_a_queued_head_without_a_pull_ref_is_fetched_by_its_commit(self):
+        """GitHub can lack a queued pull request's refs/pull/N/head (#55784): its head is fetched by its commit."""
+        r = self.remote
+        ahead = r.pull(390, {"notes.txt": "ahead\n"})
+        git(r.path, "branch", "ahead-branch", ahead)
+        git(r.path, "update-ref", "-d", "refs/pull/390/head")
+        head = r.pull(391, {"MathlibExt/A.lean": "namespace Foo\ndef a := 391\nend Foo\n"})
+        self.git.fetch(["+refs/heads/main:refs/preflight/main"])
+        main = self.git.rev_parse("refs/preflight/main")
+        facts = {"base": "main", "queue": {"entries": [{"number": 390, "position": 1, "head": ahead}]}}
+        with mock.patch("sys.stderr", new_callable=io.StringIO) as err:
+            preflight.compute(self.git, facts, 391, head, main, frozenset({"conflicts"}))
+        self.assertEqual(self.git.rev_parse(ahead), ahead)
+        self.assertIn("GitHub has no refs/pull/390/head", err.getvalue())
+
+    def merge_ref(self, number: int, head: str) -> str:
+        """refs/pull/N/merge as GitHub writes it: a merge of main and `head`, its second parent."""
+        r = self.remote
+        merge = git(r.path, "commit-tree", f"{head}^{{tree}}", "-p", r.main, "-p", head, "-m", f"Merge {head}")
+        git(r.path, "update-ref", f"refs/pull/{number}/merge", merge)
+        return merge
+
+    def heads(self, number: int, head: str, entries: list[dict], only: frozenset) -> tuple[dict, list[str]]:
+        """compute's facts, and every refspec or commit it fetched."""
+        self.git.fetch(["+refs/heads/main:refs/preflight/main"])
+        facts = {"base": "main", "queue": {"entries": entries}}
+        fetch = preflight.Git.fetch
+        with mock.patch.object(preflight.Git, "fetch", autospec=True, side_effect=fetch) as spy, \
+                mock.patch("sys.stderr", new_callable=io.StringIO):
+            preflight.compute(self.git, facts, number, head, self.git.rev_parse("refs/preflight/main"), only)
+        return facts, [spec for call in spy.call_args_list for spec in call.args[1]]
+
+    def test_a_head_without_its_pull_ref_that_its_merge_ref_confirms(self):
+        """A queued pull request without refs/pull/N/head: ls-remote finds it missing, so no fetch asks for it (and no
+        error text is read), and its head, fetched by its commit, is refs/pull/N/merge's second parent."""
+        r = self.remote
+        ahead = r.pull(392, {"notes.txt": "ahead\n"})
+        git(r.path, "update-ref", "-d", "refs/pull/392/head")
+        self.merge_ref(392, ahead)
+        head = r.pull(393, {"MathlibExt/A.lean": "namespace Foo\ndef a := 393\nend Foo\n"})
+        facts, asked = self.heads(393, head, [{"number": 392, "position": 1, "head": ahead}], frozenset({"conflicts"}))
+        self.assertNotIn("+refs/pull/392/head:refs/preflight/pr/392", asked)
+        self.assertIn("+refs/pull/393/head:refs/preflight/pr/393", asked)
+        self.assertIn(ahead, asked)
+        self.assertNotIn("unread_heads", facts)
+        self.assertEqual([e["number"] for e in facts["simulation"]["entries"]], [392])
+
+    def test_a_head_that_its_merge_ref_contradicts(self):
+        """refs/pull/N/merge merging another commit than the head GitHub reports: the run fails on it, closed, for a
+        queued pull request and for this one, with --only imports too."""
+        r = self.remote
+        ahead = r.pull(394, {"notes.txt": "ahead\n"})
+        other = r.pull(395, {"notes.txt": "other\n"})
+        git(r.path, "update-ref", "-d", "refs/pull/394/head")
+        merge = self.merge_ref(394, other)
+        head = r.pull(396, {"MathlibExt/A.lean": "namespace Foo\ndef a := 396\nend Foo\n"})
+        facts, _ = self.heads(396, head, [{"number": 394, "position": 1, "head": ahead}], frozenset({"conflicts"}))
+        self.assertEqual(facts["unread_heads"], [f"#394: its head {ahead[:10]}, fetched by its commit, is not the "
+                                                 f"second parent of refs/pull/394/merge ({other[:10]})"])
+        self.assertNotIn("simulation", facts)
+        result = preflight.evaluate(ready_facts(unread_heads=facts["unread_heads"]), NOW)
+        failed = [c["name"] for c in result["checks"] if not c["ok"]]
+        self.assertEqual((result["verdict"], failed), ("NOT READY", ["heads"]))
+        git(r.path, "update-ref", "-d", "refs/pull/396/head")
+        git(r.path, "update-ref", "refs/pull/396/merge", merge)  # merges #395's head, not #396's
+        facts, _ = self.heads(396, head, [], frozenset({"imports"}))
+        self.assertIn("is not the second parent of refs/pull/396/merge", facts["unread_heads"][0])
+        self.assertNotIn("imports", facts)
+
+    def test_a_head_that_cannot_be_fetched(self):
+        """A head GitHub reports that the remote does not have, by any ref or commit, or that is no commit: the run
+        fails on it, closed, and does not stop (exit status 2)."""
+        r = self.remote
+        head = r.pull(398, {"MathlibExt/A.lean": "namespace Foo\ndef a := 398\nend Foo\n"})
+        facts, _ = self.heads(398, head, [{"number": 399, "position": 1, "head": "e" * 40}], frozenset({"conflicts"}))
+        self.assertEqual(len(facts["unread_heads"]), 1)
+        self.assertTrue(facts["unread_heads"][0].startswith("#399: its head eeeeeeeeee could not be fetched by its "
+                                                            "commit ("))
+        self.assertNotIn("simulation", facts)
+        tree = git(r.path, "rev-parse", f"{head}^{{tree}}")  # in the clone, with the head fetched above
+        facts, _ = self.heads(398, head, [{"number": 400, "position": 1, "head": tree}], frozenset({"conflicts"}))
+        self.assertEqual(facts["unread_heads"], [f"#400: its head {tree[:10]} is not a commit"])
+
+    def cli(self, number: int, head: str, entries: list[dict], *args: str) -> tuple[int, str]:
+        """preflight's exit status and output for this pull request, its other facts ready, compute run here."""
+        self.git.fetch(["+refs/heads/main:refs/preflight/main"])
+        main = self.git.rev_parse("refs/preflight/main")
+
+        def gather(gh, git_, pr, now, only, task):
+            facts = {key: value for key, value in ready_facts(pr=number, head=head).items()
+                     if key not in ("simulation", "files", "duplicates", "imports", "copy_differs", "main")}
+            facts.update(queue={"entries": entries, "own": None}, only=None if only is None else sorted(only))
+            preflight.compute(self.git, facts, number, head, main, only)
+            return facts
+
+        out = io.StringIO()
+        with mock.patch.object(preflight, "read_token", return_value="t"), \
+                mock.patch.object(preflight, "GitHub", return_value=FakeGitHub({})), \
+                mock.patch.object(preflight, "gather", side_effect=gather), \
+                contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            status = preflight.main([str(number), "--git-dir", str(Path(self.tmp.name, "cli", "repo.git")), *args],
+                                    now=NOW)
+        return status, out.getvalue()
+
+    def test_a_pull_ref_that_vanishes_after_the_listing(self):
+        """refs/pull/N/head listed, then gone before the fetch: preflight lists the refs again and fetches that head by
+        its commit, checked as any other, so the run ends with a verdict (exit status 0 or 1), never 2, for a queued
+        pull request and for this one, with --only imports too."""
+        r = self.remote
+        ahead = r.pull(406, {"notes.txt": "ahead\n"})
+        head = r.pull(407, {"MathlibExt/A.lean": "namespace Foo\ndef a := 407\nend Foo\n"})
+        r.pull(408, {"notes.txt": "408\n"})
+        listing = preflight.Git.pull_refs
+
+        def run(vanished: int, *call) -> tuple[int, str]:
+            first = []
+
+            def listed_then_gone(git_, numbers):
+                refs = listing(git_, numbers)
+                if not first:
+                    first.append(True)
+                    git(r.path, "update-ref", "-d", f"refs/pull/{vanished}/head")
+                return refs
+
+            with mock.patch.object(preflight.Git, "pull_refs", autospec=True, side_effect=listed_then_gone):
+                return self.cli(*call)
+
+        status, out = run(406, 407, head, [{"number": 406, "position": 1, "head": ahead}])
+        self.assertIn(status, (0, 1))
+        self.assertNotIn("FAIL  heads", out)
+        status, out = run(408, 408, "e" * 40, [], "--only", "imports")  # gone, and its head cannot be fetched
+        self.assertEqual(status, 1)
+        self.assertIn("FAIL  heads", out)
+        self.assertIn("#408: its head eeeeeeeeee could not be fetched by its commit", out)
+
+    def test_a_merge_ref_that_appears_before_the_last_failed_fetch(self):
+        """A first fetch that fails, then, between the second listing and the second fetch, refs/pull/N/head gone and
+        a refs/pull/N/merge that contradicts the head: a fresh listing's merge ref still decides (exit status 1, NOT
+        READY), with --only imports and in a full run."""
+        r = self.remote
+        other = r.pull(410, {"notes.txt": "other\n"})
+        listing, fetch = preflight.Git.pull_refs, preflight.Git.fetch
+
+        def run(number: int, *args: str) -> tuple[int, str]:
+            head = r.pull(number, {"MathlibExt/A.lean": f"namespace Foo\ndef a := {number}\nend Foo\n"})
+            listings, ref_fetches = [], []
+
+            def listed(git_, numbers):
+                refs = listing(git_, numbers)
+                listings.append(numbers)
+                if len(listings) == 2:  # its head ref gone, and a merge ref that merges another head
+                    git(r.path, "update-ref", "-d", f"refs/pull/{number}/head")
+                    self.merge_ref(number, other)
+                return refs
+
+            def fetched(git_, refspecs):
+                if refspecs[0].startswith("+refs/pull/"):
+                    ref_fetches.append(refspecs)
+                    if len(ref_fetches) == 1:
+                        raise preflight.Failure("git fetch: a failure that passes")
+                return fetch(git_, refspecs)
+
+            with mock.patch.object(preflight.Git, "pull_refs", autospec=True, side_effect=listed), \
+                    mock.patch.object(preflight.Git, "fetch", autospec=True, side_effect=fetched):
+                status, out = self.cli(number, head, [], *args)
+            self.assertEqual((len(listings), len(ref_fetches)), (3, 2))  # no third fetch by a pull ref
+            return status, out
+
+        for number, args in ((411, ["--only", "imports"]), (412, [])):
+            status, out = run(number, *args)
+            self.assertEqual(status, 1, out)
+            self.assertIn("FAIL  heads", out)
+            self.assertIn(f"is not the second parent of refs/pull/{number}/merge", out)
+
+    def test_its_own_head_without_its_pull_ref(self):
+        """This pull request without refs/pull/N/head: its head is fetched by its commit, checked against
+        refs/pull/N/merge, or alone when GitHub has no such ref (it drops it while a pull request conflicts)."""
+        r = self.remote
+        head = r.pull(404, {"MathlibExt/A.lean": "namespace Foo\ndef a := 404\nend Foo\n"})
+        git(r.path, "update-ref", "-d", "refs/pull/404/head")
+        self.merge_ref(404, head)
+        facts, asked = self.heads(404, head, [], frozenset({"conflicts"}))
+        self.assertEqual((asked[-2:], "unread_heads" in facts, facts["simulation"]["main"]["clean"]),
+                         ([head, git(r.path, "rev-parse", "refs/pull/404/merge")], False, True))
+        git(r.path, "update-ref", "-d", "refs/pull/404/merge")
+        facts, _ = self.heads(404, head, [], frozenset({"imports"}))
+        self.assertEqual((facts.get("unread_heads"), facts["imports"]["found"]), (None, []))
+
     def test_its_own_change_to_code_that_main_changed_too(self):
         r = self.remote
         r.write({"scripts/x.py": "lo = 0\nmid = 1\nhi = 12\n"})
@@ -2221,17 +2517,24 @@ class GitTests(unittest.TestCase):
             preflight.compute(self.git, facts, number, head, main)
             self.assertEqual(facts[changed], [ci] if number == 341 else ["tools/lint"], number)
 
-    def test_generated_names_alone_need_a_passing_build(self):
+    def test_generated_names_alone_are_looked_up_in_main(self):
         r = self.remote
         head = r.pull(355, {"MathlibExt/R.lean": "namespace Outer.Inner\nattribute [reassoc] foo\nend Outer.Inner\n"})
         self.fetch(355)
-        main = self.git.rev_parse("refs/preflight/main")
-        alone = self.git.commit_tree(self.git.merge_tree(main, head)["tree"], [main], "candidate")
-        changes = preflight.head_changes(self.git, main, [head])
-        result = preflight.find_duplicates(self.git, main, main, [{"before": main, "after": alone, "entries": []}], [],
-                                           changes, None)
-        self.assertEqual((result["names"], result["places"]), (0, True))  # names Lean generates, none written out
-        verdict = preflight.evaluate(dict(ready_facts(only=["duplicates"]), duplicates=dict(result, ci_unknown="x")), NOW)
+
+        def result() -> dict:
+            main = self.git.rev_parse("refs/preflight/main")
+            alone = self.git.commit_tree(self.git.merge_tree(main, head)["tree"], [main], "candidate")
+            return preflight.find_duplicates(self.git, main, main, [{"before": main, "after": alone, "entries": []}],
+                                             [], preflight.head_changes(self.git, main, [head]))
+        first = result()
+        self.assertEqual((first["names"], first["places"], first["unpredictable"]), (0, True, []))  # none exists yet
+        r.write({"MathlibExt/Assoc.lean": "namespace Outer\ndef foo_assoc := 1\nend Outer\n"})
+        r.commit("Merge pull request #356 from x")  # main declares one of the names it may generate
+        self.fetch()
+        self.assertEqual(result()["unpredictable"], ["Outer.foo_assoc, which an attribute command may generate, if its "
+                                                     "target resolves there"])
+        verdict = preflight.evaluate(dict(ready_facts(only=["duplicates"]), duplicates=result()), NOW)
         self.assertFalse(verdict["ready"])
 
     def test_names_that_any_merge_places(self):
@@ -2249,7 +2552,7 @@ class GitTests(unittest.TestCase):
         changes = preflight.head_changes(self.git, main, [head, ahead])
         merges = [{"before": tip, "after": both, "entries": ["#354"]},  # it places nothing there...
                   {"before": main, "after": alone, "entries": []}]  # ...but Foo.a where #354 leaves first
-        result = preflight.find_duplicates(self.git, main, main, merges, entries, changes, None)
+        result = preflight.find_duplicates(self.git, main, main, merges, entries, changes)
         self.assertEqual(result["names"], 1)
         verdict = preflight.evaluate(dict(ready_facts(only=["duplicates"]), duplicates=dict(result, ci_unknown="x")), NOW)
         self.assertFalse(verdict["ready"])
@@ -2423,7 +2726,7 @@ class GitTests(unittest.TestCase):
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((shared, 177), parser), ((parser, 178), shared)):  # both orders: a hand check
             result = self.duplicates(main, [{"number": number, "position": 1, "head": q}], h)
-            self.assertTrue(result["unpredictable"] or result["incomplete"], (number, result))
+            self.assertTrue(result["unpredictable"], (number, result))
         for (q, number), h in (((rec, 179), explicit), ((explicit, 180), rec)):
             found = self.duplicates(main, [{"number": number, "position": 1, "head": q}], h)["found"]
             self.assertEqual([(d["name"], d["source"]) for d in found], [("N.f.«two words»", f"#{number}")])
@@ -2450,7 +2753,7 @@ class GitTests(unittest.TestCase):
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((macro, 181), plain), ((plain, 182), macro), ((hashed, 200), plain), ((plain, 182), hashed)):
             result = self.duplicates(main, [{"number": number, "position": 1, "head": q}], h)
-            self.assertTrue(result["unpredictable"] or result["incomplete"], (number, result))
+            self.assertTrue(result["unpredictable"], (number, result))
 
     def test_an_end_on_a_shared_line_and_quoted_helpers(self):
         r = self.remote
@@ -2462,7 +2765,7 @@ class GitTests(unittest.TestCase):
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((ended, 170), root), ((root, 171), ended)):  # both orders: a hand check
             result = self.duplicates(main, [{"number": number, "position": 1, "head": q}], h)
-            self.assertTrue(result["unpredictable"] or result["incomplete"] or result["found"], (number, result))
+            self.assertTrue(result["unpredictable"] or result["found"], (number, result))
         for (q, number), h in (((quoted, 172), explicit), ((explicit, 173), quoted)):
             found = self.duplicates(main, [{"number": number, "position": 1, "head": q}], h)["found"]
             self.assertEqual([(d["name"], d["source"]) for d in found], [("N.f.«two words»", f"#{number}")])
@@ -2557,7 +2860,7 @@ class GitTests(unittest.TestCase):
         main = self.git.rev_parse("refs/preflight/main")
         for (q, number), h in (((macro, 203), attr), ((attr, 204), macro)):  # both orders: a hand check
             result = self.duplicates(main, [{"number": number, "position": 1, "head": q}], h)
-            self.assertTrue(result["unpredictable"] or result["incomplete"], (number, result))
+            self.assertTrue(result["unpredictable"], (number, result))
 
     def test_a_field_label_whatever_its_visibility(self):
         r = self.remote
@@ -2688,9 +2991,9 @@ class GitTests(unittest.TestCase):
         head = r.pull(192, {"notes.txt": "n\n"})
         self.fetch(192)
         main = self.git.rev_parse("refs/preflight/main")
-        with mock.patch.object(preflight, "MAX_MAIN_CHANGES", 0):
+        with mock.patch.object(preflight, "main_names", side_effect=AssertionError("main's index was read")):
             result = self.duplicates(main, [], head)
-        self.assertEqual((result["names"], result["found"], result["incomplete"]), (0, [], None))
+        self.assertEqual((result["names"], result["found"]), (0, []))
 
     def test_nested_modules_collide(self):
         r = self.remote
@@ -3214,19 +3517,6 @@ class GitTests(unittest.TestCase):
             [(91, fixer), (93, blocker), (90, late)])]
         self.assertNotEqual(preflight._admit(self.git, main, entries, entries[2]), "removed")
 
-    def test_a_merge_into_since_that_cannot_be_reproduced(self):
-        r = self.remote
-        lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
-        head = r.pull(47, {"MathlibExt/S.lean": "".join(lines[:4] + ["def filler3 := 47\n"] + lines[5:])})
-        side = r.pull(48, {"MathlibExt/S.lean": "".join(lines[:4] + ["def filler3 := 48\n"] + lines[5:])})
-        self.fetch(47, 48)
-        self.assertIsNone(preflight.tested_names(self.git, side, head))
-        main = self.git.rev_parse("refs/preflight/main")
-        simulation, changes = self.simulate(main, [], head)
-        result = preflight.find_duplicates(self.git, main, main, preflight.merges_to_read(simulation, main), [],
-                                           changes, None)
-        self.assertIn(f"the merge of the head into {main[:10]} does not merge cleanly here", result["incomplete"])
-
     def test_derived_instances_are_not_compared(self):
         """A known limitation: the instances that `deriving` generates are not read, so neither a derived
         instance on each side nor an explicit declaration of a derived instance's name counts. An explicit
@@ -3261,11 +3551,12 @@ class GitTests(unittest.TestCase):
         self.assertEqual([(d["name"], d["source"]) for d in found], [("N.S", "#61")])
 
     def test_this_copy_against_mains(self):
-        """This file and the merge_areas.py it loads, both against main's copies."""
+        """This file and the scripts it loads, merge_areas.py and import_policy.py, against main's copies."""
         r = self.remote
         main = self.git.rev_parse("refs/preflight/main")
         self.assertIsNone(preflight.copy_differs(self.git, main))  # main has no copy yet
-        r.write({preflight.SELF: Path(preflight.__file__).read_text()})
+        r.write({preflight.SELF: Path(preflight.__file__).read_text(),
+                 preflight.POLICY_SCRIPT: Path(preflight.import_policy.__file__).read_text()})
         alone = r.commit("Merge pull request #74 from x")  # no merge_areas.py on main: it cannot be checked
         r.write({preflight.AREAS_SCRIPT: Path(preflight.merge_areas.__file__).read_text()})
         same = r.commit("Merge pull request #75 from x")
@@ -3273,11 +3564,56 @@ class GitTests(unittest.TestCase):
         other = r.commit("Merge pull request #76 from x")
         r.write({preflight.SELF: Path(preflight.__file__).read_text(), preflight.AREAS_SCRIPT: "# another version\n"})
         areas = r.commit("Merge pull request #77 from x")
+        r.write({preflight.AREAS_SCRIPT: Path(preflight.merge_areas.__file__).read_text(),
+                 preflight.POLICY_SCRIPT: "# another version\n"})
+        policy = r.commit("Merge pull request #78 from x")
         self.git.fetch(["+refs/heads/main:refs/preflight/main"])
         self.assertIsNone(preflight.copy_differs(self.git, alone))
         self.assertIs(preflight.copy_differs(self.git, same), False)
         self.assertIs(preflight.copy_differs(self.git, other), True)
         self.assertIs(preflight.copy_differs(self.git, areas), True)
+        self.assertIs(preflight.copy_differs(self.git, policy), True)
+
+    def test_imports_that_mains_policy_refuses(self):
+        """The Lean files of the audited libraries, test libraries too, that the head adds or changes, read at the head
+        and checked against main's mayImport table, with neither the queue nor a merge for `--only imports`; one that is
+        not UTF-8 fails too, as does anything there that is not a regular file; a main without the table as a regular
+        file leaves the check undone, never passed."""
+        r = self.remote
+        git(r.path, "checkout", "-q", "--detach", r.main)
+        r.write({"MathlibExt/Bad.lean": "/- c -/\npublic import CSLibExt.Code\n",
+                 "MathlibExtTest/T.lean": "import MathlibExt.A\nimport CSLibExt.Code\n",
+                 "CSLibExt/Code.lean": "import MathlibExt.A\n", "docs/Probe.lean": "import CSLibExt.Code\n"})
+        (r.path / "MathlibExt/Latin.lean").write_bytes(b"import Caf\xe9\n")
+        (r.path / "MathlibExt/Link.lean").symlink_to("Bad.lean")
+        (r.path / "MathlibExt/Folder").symlink_to("../CSLibExt", target_is_directory=True)
+        git(r.path, "add", "-A")
+        head = r.commit("pull 400")
+        git(r.path, "update-ref", "refs/pull/400/head", head)
+        git(r.path, "checkout", "-q", "main")
+        self.fetch(400)
+        queued = {"number": 402, "head": "e" * 40, "position": 1}  # a queued pull request the remote does not have
+        facts = {"base": "main", "queue": {"entries": [queued]}}
+        preflight.compute(self.git, facts, 400, head, self.git.rev_parse("refs/preflight/main"), frozenset({"imports"}))
+        self.assertEqual((facts["imports"]["files"], [item.split(" (")[0] for item in facts["imports"]["found"]]),
+                         (6, ["MathlibExt/Bad.lean:2: MathlibExt.Bad must not import CSLibExt.Code",
+                              "MathlibExt/Folder: not a regular file", "MathlibExt/Latin.lean: the file is not UTF-8",
+                              "MathlibExt/Link.lean: not a regular file",
+                              "MathlibExtTest/T.lean:2: MathlibExtTest.T must not import CSLibExt.Code"]))
+        self.assertEqual((self.git.merges, "simulation" in facts), (0, False))
+        unavailable = {"files": 0, "found": [],
+                       "unavailable": f"main has no {preflight.import_policy.POLICY_PATH} that is a regular file"}
+        git(r.path, "rm", "-q", preflight.import_policy.POLICY_PATH)
+        main = r.commit("Merge pull request #401 from x")
+        self.git.fetch(["+refs/heads/main:refs/preflight/main"])
+        preflight.compute(self.git, facts, 400, head, main, frozenset({"imports"}))
+        self.assertEqual(facts["imports"], unavailable)
+        r.write({preflight.import_policy.POLICY_PATH + "/archived.lean": "an old table\n"})  # a folder in its place
+        git(r.path, "add", "-A")
+        main = r.commit("Merge pull request #403 from x")
+        self.git.fetch(["+refs/heads/main:refs/preflight/main"])
+        preflight.compute(self.git, facts, 400, head, main, frozenset({"imports"}))
+        self.assertEqual(facts["imports"], unavailable)
 
     def test_no_merged_tree_is_no_pass(self):
         """A pull request that conflicts with main has no merged tree to read: the duplicate check is then
@@ -3354,7 +3690,7 @@ class GitTests(unittest.TestCase):
             found = self.duplicates(main, [], head, since=ci_base)["found"]
         self.assertEqual(sorted((d["name"], d["source"]) for d in found), [(f"Foo.dup{i}", "main") for i in range(4)])
         lookups = [c for c in run.call_args_list if c.args[:1] == ("rev-parse",) and ":MathlibExt/S.lean" in c.args[-1]]
-        self.assertEqual(len(lookups), 2)  # main's and the CI base's copies, once each
+        self.assertEqual(lookups, [])  # main's copies come from its index: no file is looked up again
 
     def test_generated_ctor_idx_impl_collides(self):
         r = self.remote
@@ -3453,9 +3789,10 @@ class GitTests(unittest.TestCase):
         renamespaced = r.pull(23, {"MathlibExt/S.lean": bar}, base=base)
         self.fetch(22, 23)
         result = self.duplicates(base, [{"number": 23, "position": 1, "head": renamespaced}], head)
-        self.assertIn("names that the head does not add (Bar.shared)", result["incomplete"])
+        self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in result["found"]],
+                         [("Bar.shared", "main", "MathlibExt/Old.lean")])  # looked up in all of main
 
-    def test_tested_names_come_from_the_merge_into_since(self):
+    def test_a_name_the_queue_gives_it_is_looked_up_in_main(self):
         r = self.remote
         lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
         head = r.pull(30, {"MathlibExt/S.lean": "".join(lines[:5] + ["def shared := 2\n"] + lines[5:])})
@@ -3465,9 +3802,10 @@ class GitTests(unittest.TestCase):
         back = r.pull(32, {"MathlibExt/S.lean": "".join(lines)}, base=since)  # Bar back to Foo
         self.fetch(30, 32)
         alone = self.duplicates(since, [], head, since=since)
-        self.assertEqual((alone["found"], alone["incomplete"]), ([], None))  # its merge into `since` is fine
+        self.assertEqual(alone["found"], [])  # its merge into this main is fine
         queued = self.duplicates(since, [{"number": 32, "position": 1, "head": back}], head, since=since)
-        self.assertIn("names that the head does not add (Foo.shared)", queued["incomplete"])
+        self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in queued["found"]],
+                         [("Foo.shared", "main", "MathlibExt/Old.lean")])
 
     def test_left_out_entries_meet_main_since_the_merge_base(self):
         r = self.remote
@@ -3549,9 +3887,248 @@ class GitTests(unittest.TestCase):
         self.fetch()
         result = self.duplicates(main, [], self.head, since=r.main)
         self.assertEqual([(d["source"], d["main_pr"]) for d in result["found"]], [("main", 1)])
-        self.assertEqual(self.duplicates(main, [], self.head, since=main)["found"], [])
-        with mock.patch.object(preflight, "MAX_MAIN_CHANGES", 0):
-            self.assertIn("main changed 1 library", self.duplicates(main, [], self.head, since=r.main)["incomplete"])
+        # Main's index holds every copy, whatever the merge base: no pull request changed it on main since this one.
+        again = self.duplicates(main, [], self.head, since=main)["found"]
+        self.assertEqual([(d["source"], d["main_pr"]) for d in again], [("main", None)])
+
+    def test_an_old_merge_base_needs_no_merge_of_main(self):
+        """A pull request whose merge base is far behind main: main has since added thousands of library files. Its
+        names are looked up in main's index of all of them, with no limit on how many main changed: a new name passes,
+        and one that main declares in a file added since the merge base is found (made-up files)."""
+        r = self.remote
+        base = r.main
+        r.write({f"MathlibExt/Gen/F{i}.lean": f"namespace Gen{i}\ndef f := {i}\nend Gen{i}\n" for i in range(3001)})
+        main = r.commit("Merge pull request #400 from x")
+        fresh = r.pull(401, {"MathlibExt/Fresh.lean": "namespace Fresh\ndef only := 1\nend Fresh\n"}, base=base)
+        clash = r.pull(402, {"MathlibExt/Clash.lean": "namespace Gen7\ndef f := 2\nend Gen7\n"}, base=base)
+        self.fetch(401, 402)
+        with contextlib.redirect_stderr(io.StringIO()) as note:
+            passing = self.duplicates(main, [], fresh, since=base)
+        self.assertEqual((passing["names"], passing["found"], passing["unpredictable"]), (1, [], []))
+        self.assertNotIn("unavailable", passing)
+        self.assertIn("of main's files", note.getvalue())  # read once; the store serves the next runs
+        self.assertEqual(preflight.evaluate(ready_facts(duplicates=passing), NOW)["verdict"], "READY")
+        with contextlib.redirect_stderr(io.StringIO()) as note:
+            found = self.duplicates(main, [], clash, since=base)["found"]
+        self.assertEqual(note.getvalue(), "")
+        self.assertEqual([(d["name"], d["source"], d["other_path"], d["main_pr"]) for d in found],
+                         [("Gen7.f", "main", "MathlibExt/Gen/F7.lean", 400)])
+
+    def test_a_renamed_declaration_meets_main(self):
+        """A name the pull request renames a declaration to counts as added: one that main declares is found, even in
+        the file it changes. A declaration moved to another file under its own name is no duplicate."""
+        r = self.remote
+        lines = f"namespace Foo\n{FILLER}end Foo\n".splitlines(keepends=True)
+        renamed = r.pull(410, {"MathlibExt/S.lean": "".join(lines[:4] + ["def filler4 := 3\n"] + lines[5:])})
+        moved = r.pull(411, {"MathlibExt/A.lean": "", "MathlibExt/Moved.lean": "namespace Foo\ndef a := 1\nend Foo\n"})
+        self.fetch(410, 411)
+        main = self.git.rev_parse("refs/preflight/main")
+        found = self.duplicates(main, [], renamed)["found"]
+        self.assertEqual([(d["name"], d["source"], d["other_path"]) for d in found],
+                         [("Foo.filler4", "main", "MathlibExt/S.lean")])
+        self.assertEqual(self.duplicates(main, [], moved)["found"], [])
+
+    def test_main_names_are_kept_between_runs(self):
+        r = self.remote
+        main = self.git.rev_parse("refs/preflight/main")
+        real = preflight.declarations
+
+        def at(commit: str) -> dict:
+            return preflight.main_names(self.git, commit, commit)[0]
+        with mock.patch.object(preflight, "declarations", side_effect=real) as parse:
+            first = at(main)
+            self.assertIn(("Foo.filler3", 5), first["MathlibExt/S.lean"])
+            self.assertEqual(parse.call_count, 2)  # main's two library files, MathlibExtTest's aside
+            self.assertEqual(at(main), first)
+            self.assertEqual(parse.call_count, 2)  # from the store
+            r.write({"MathlibExt/A.lean": "namespace Foo\ndef a := 1\ndef b := 2\nend Foo\n"})
+            moved = r.commit("Merge pull request #420 from x")
+            self.fetch()
+            self.assertIn(("Foo.b", 3), at(moved)["MathlibExt/A.lean"])
+            self.assertEqual(parse.call_count, 3)  # the one file that changed
+            store = Path(f"{self.git.dir}.names.json")
+            saved = json.loads(store.read_text())
+            emptied = {oid: [[], tag] for oid, (_, tag) in saved["blobs"].items()}  # well formed, its tags kept
+            forged = {oid: [[], preflight.hmac.new(b"another key", json.dumps(  # tagged without the token's key
+                [saved["reader"], oid, []], ensure_ascii=False, separators=(",", ":")).encode(), "sha256").hexdigest()]
+                for oid in saved["blobs"]}
+            odd_tag = {oid: [found, "é" * 64] for oid, (found, _) in saved["blobs"].items()}  # not a hex digest
+            unencodable = {oid: [[["Foo.\ud800", 1]], tag] for oid, (_, tag) in saved["blobs"].items()}
+            for broken in ("{", dict(saved, reader="another reader"), dict(saved, blobs=emptied),
+                           dict(saved, blobs=forged), dict(saved, blobs=odd_tag), dict(saved, blobs=unencodable)):
+                with self.subTest(broken=str(broken)[:60]):
+                    store.write_text(broken if isinstance(broken, str) else json.dumps(broken))
+                    calls = parse.call_count
+                    self.assertIn(("Foo.b", 3), at(moved)["MathlibExt/A.lean"])  # read again from the blobs
+                    self.assertEqual(parse.call_count, calls + 2)
+            store.write_text(json.dumps(dict(saved, blobs=emptied)))  # what an unverified entry would hide
+            head = r.pull(421, {"MathlibExt/H.lean": "namespace Foo\ndef b := 3\nend Foo\n"}, base=moved)
+            self.fetch(421)
+            self.assertEqual([(d["name"], d["source"]) for d in self.duplicates(moved, [], head)["found"]],
+                             [("Foo.b", "main")])
+            self.git.names_key = None  # no key, no store: each run reads every file
+            store.unlink()
+            calls = parse.call_count
+            at(moved)
+            at(moved)
+            self.assertEqual((parse.call_count, store.exists()), (calls + 4, False))
+
+    def test_main_s_files_are_read_a_bounded_batch_at_a_time(self):
+        main = self.git.rev_parse("refs/preflight/main")
+        self.git.names_key = None
+        whole = preflight.main_names(self.git, main, main)[0]
+        with mock.patch.object(preflight, "NAME_BATCH_BYTES", 1), \
+                mock.patch.object(self.git, "blobs", wraps=self.git.blobs) as blobs:
+            self.assertEqual(preflight.main_names(self.git, main, main)[0], whole)
+        self.assertEqual(sorted(len(c.args[0]) for c in blobs.call_args_list), [1, 1])  # one file a read
+
+    def test_a_library_entry_it_cannot_read_leaves_no_index(self):
+        r = self.remote
+        for kind, add in (("symbolic link", lambda: (r.path / "MathlibExt" / "L.lean").symlink_to("A.lean")),
+                          ("submodule", lambda: None)):
+            with self.subTest(kind=kind):
+                git(r.path, "checkout", "-q", "main")
+                add()
+                git(r.path, "add", "-A")
+                if kind == "submodule":  # a gitlink, which no working tree holds
+                    git(r.path, "update-index", "--add", "--cacheinfo", f"160000,{r.main},MathlibExt/Sub")
+                main = r.commit(f"Merge pull request #42{len(kind)} from x")
+                head = r.pull(430 + len(kind), {"MathlibExt/H.lean": "namespace Foo\ndef h := 1\nend Foo\n"}, base=main)
+                self.fetch(430 + len(kind))
+                result = self.duplicates(main, [], head)
+                self.assertIn(f"a {kind}, whose declarations preflight does not read", result["unavailable"])
+                git(r.path, "rm", "-q", "--cached", {"symbolic link": "MathlibExt/L.lean"}.get(kind, "MathlibExt/Sub"))
+                if kind == "symbolic link":
+                    (r.path / "MathlibExt" / "L.lean").unlink()
+                r.commit(f"Merge pull request #44{len(kind)} from x")
+
+    def test_private_names_in_a_file_the_merge_changes(self):
+        """Main and the pull request each add the same private name to one file, which merges cleanly: a clash in
+        that module, which main's copy of the file shows; the same private name in another file is none."""
+        r = self.remote
+        lines = f"namespace K\n{FILLER}end K\n".splitlines(keepends=True)
+        r.write({"MathlibExt/S.lean": "".join(lines)})
+        base = r.commit("Merge pull request #439 from x")
+        r.write({"MathlibExt/S.lean": "".join(lines[:2] + ["private def dup := 0\n"] + lines[2:])})
+        main = r.commit("Merge pull request #440 from x")
+        head = r.pull(441, {"MathlibExt/S.lean": "".join(lines[:-1] + ["private def dup := 1\n"] + lines[-1:])},
+                      base=base)
+        apart = r.pull(442, {"MathlibExt/P.lean": "namespace K\nprivate def dup := 2\nend K\n"}, base=base)
+        self.fetch(441, 442)
+        self.assertEqual([(d["name"], d["source"]) for d in self.duplicates(main, [], head, since=base)["found"]],
+                         [("K.dup", "main")])
+        self.assertEqual(self.duplicates(main, [], apart, since=base)["found"], [])
+
+    def test_markers_main_added_since_the_merge_base(self):
+        """The names that main's attributes and syntax commands may generate, added since the pull request's merge
+        base, however far back, are compared with the names it adds: hand checks, as for the queue's markers."""
+        r = self.remote
+        base = r.main
+        r.write({"MathlibExt/G1.lean": "namespace Foo\n@[simps] def simpleBox : Nat ≃ Nat := Equiv.refl _\nend Foo\n",
+                 "MathlibExt/P1.lean": 'namespace N\nsyntax "quuxprobe" : term\nend N\n'})
+        main = r.commit("Merge pull request #460 from x")
+        simps = r.pull(461, {"MathlibExt/G2.lean":
+                             "namespace Foo\ntheorem simpleBox_apply : True := trivial\nend Foo\n"}, base=base)
+        parser = r.pull(462, {"MathlibExt/P2.lean": "namespace N\ndef termQuuxprobe := 2\nend N\n"}, base=base)
+        self.fetch(461, 462)
+        self.assertEqual(self.duplicates(main, [], simps, since=base)["unpredictable"],
+                         ["@[simps] on Foo.simpleBox (main), next to Foo.simpleBox_apply"])
+        self.assertEqual(self.duplicates(main, [], parser, since=base)["unpredictable"],
+                         ["the parser that a syntax command on main adds, named N.termQuuxprobe or N.termQuuxprobe_n, "
+                          "next to N.termQuuxprobe"])
+
+    def test_the_store_is_written_through_a_file_of_its_own(self):
+        """A link where a temporary file of the store might be is never followed: the store is written through a
+        file created under a fresh name, which is gone afterwards."""
+        main = self.git.rev_parse("refs/preflight/main")
+        store = Path(f"{self.git.dir}.names.json")
+        target = store.parent / "elsewhere.txt"
+        target.write_text("untouched")
+        store.with_name(store.name + ".tmp").symlink_to(target)
+        self.assertIn(("Foo.a", 2), preflight.main_names(self.git, main, main)[0]["MathlibExt/A.lean"])
+        self.assertEqual(target.read_text(), "untouched")
+        self.assertIn("blobs", json.loads(store.read_text()))
+        self.assertEqual(sorted(p.name for p in store.parent.glob(f"{store.name}.*")), [f"{store.name}.tmp"])
+
+    def test_a_file_main_deleted_is_not_read(self):
+        """Main's additions since the merge base come from the files it changed; one it deleted adds nothing, so its
+        old copy is not read, whatever it holds."""
+        r = self.remote
+        r.write({"MathlibExt/Big.lean": "namespace Foo\n" + "-- filler\n" * 400 + "end Foo\n"})
+        base = r.commit("Merge pull request #470 from x")
+        git(r.path, "rm", "-q", "MathlibExt/Big.lean")
+        main = r.commit("Merge pull request #471 from x")
+        head = r.pull(472, {"MathlibExt/H.lean": "namespace Foo\ndef fresh := 1\nend Foo\n"}, base=base)
+        self.fetch(472)
+        with mock.patch.object(preflight, "MAX_BLOB_BYTES", 2000):  # the deleted file is bigger than that
+            result = self.duplicates(main, [], head, since=base)
+        self.assertEqual((result.get("unavailable"), result["found"], result["unpredictable"]), (None, [], []))
+
+    def test_a_marker_both_sides_add_to_one_file(self):
+        """Main and the pull request each add the same syntax to one file, which merges cleanly: main's copy still
+        counts, beside the pull request's; a merge that removes main's copy leaves none."""
+        r = self.remote
+        lines = f"namespace N\n{FILLER}end N\n".splitlines(keepends=True)
+        r.write({"MathlibExt/P.lean": "".join(lines)})
+        base = r.commit("Merge pull request #480 from x")
+        r.write({"MathlibExt/P.lean": "".join(lines[:2] + ['syntax "quuxprobe" : term\n'] + lines[2:])})
+        main = r.commit("Merge pull request #481 from x")
+        both = r.pull(482, {"MathlibExt/P.lean": "".join(lines[:-1] + ['syntax "quuxprobe" : term\n'] + lines[-1:])},
+                      base=base)
+        removes = r.pull(483, {"MathlibExt/P.lean": "".join(lines[:-1] + ["def termQuuxprobe := 2\n"] + lines[-1:])},
+                         base=main)  # main's syntax gone, its name declared
+        self.fetch(482, 483)
+        self.assertEqual(self.duplicates(main, [], both, since=base)["unpredictable"],
+                         ["the parser that a syntax command adds, named N.termQuuxprobe or N.termQuuxprobe_n, next to "
+                          "another parser named after its syntax (N.termQuuxprobe)"])
+        self.assertEqual(self.duplicates(main, [], removes, since=base)["unpredictable"], [])
+
+    def test_equation_names_of_a_definition_on_main(self):
+        """Lean reserves `f.eq_1` and the like for a definition f: declaring one where main defines f, or the
+        reverse, is a hand check, wherever main has it, unless the merge removes main's definition."""
+        r = self.remote
+        r.write({"MathlibExt/F.lean": "namespace N\ndef f : Nat → Nat\n  | 0 => 0\n  | n + 1 => n\nend N\n",
+                 "MathlibExt/E.lean": "namespace N\ntheorem g.eq_1 : True := trivial\nend N\n"})
+        main = r.commit("Merge pull request #450 from x")
+        explicit = r.pull(451, {"MathlibExt/H.lean": "namespace N\ntheorem f.eq_1 : True := trivial\nend N\n"},
+                          base=main)
+        defines = r.pull(452, {"MathlibExt/G.lean": "namespace N\ndef g : Nat := 0\nend N\n"}, base=main)
+        removes = r.pull(453, {"MathlibExt/F.lean": "namespace N\ntheorem f.eq_1 : True := trivial\nend N\n"},
+                         base=main)
+        self.fetch(451, 452, 453)
+        for head, said in ((explicit, "N.f.eq_1, a name Lean reserves for the definition N.f"),
+                           (defines, "N.g.eq_1, a name Lean reserves for the definition N.g")):
+            with self.subTest(said=said):
+                self.assertIn(said, self.duplicates(main, [], head)["unpredictable"])
+        self.assertEqual(self.duplicates(main, [], removes)["unpredictable"], [])  # its own file, main's f gone
+
+    @NEEDS_GIT_245
+    def test_main_s_files_are_read_without_the_run_s_budget(self):
+        """Main's own files, which no pull request chooses, are neither sized through GitHub first nor counted against
+        what one run may download and read; the files a pull request chooses still are."""
+        main = self.git.rev_parse("refs/preflight/main")
+        theirs = self.git.root_oids(self.head, ("MathlibExt/C.lean",))["MathlibExt/C.lean"]
+        self.git.prefetch({theirs})  # a pull request's file, downloaded already
+        self.git.size_oracle = mock.Mock(side_effect=AssertionError("asked GitHub for sizes"))
+        with mock.patch.object(preflight, "MAX_BLOBS_BYTES", 1):
+            self.assertIn(("Foo.a", 2), preflight.main_names(self.git, main, main)[0]["MathlibExt/A.lean"])
+            self.assertEqual(self.git.read, {})
+            with self.assertRaises(preflight.Failure):  # read: counted
+                self.git.blobs({theirs})
+
+    def test_an_index_of_main_that_cannot_be_read_fails_closed(self):
+        r = self.remote
+        r.write({"MathlibExt/Bad.lean": 'namespace Foo\ndef s := "never closed\nend Foo\n'})
+        main = r.commit("Merge pull request #430 from x")
+        head = r.pull(431, {"MathlibExt/H.lean": "namespace Foo\ndef h := 1\nend Foo\n"}, base=main)
+        self.fetch(431)
+        result = self.duplicates(main, [], head)
+        self.assertEqual((result["names"], result["found"]), (None, []))
+        self.assertTrue(result["unavailable"].startswith("main's declaration-name index could not be read (an "
+                                                         "unterminated"), result)
+        verdict = preflight.evaluate(ready_facts(duplicates=result), NOW)
+        failed = next(c for c in verdict["checks"] if c["name"] == "duplicates")
+        self.assertEqual((verdict["verdict"], failed["next"]), ("NOT READY", "run preflight again"))  # no merge of main
 
     @NEEDS_GIT_245
     def test_only_conflicts_and_duplicates_read_little(self):
@@ -3643,6 +4220,53 @@ class GitTests(unittest.TestCase):
         self.assertIn("Foo.dup", failed["duplicates"]["items"][0])
         self.assertEqual(json.loads(json.dumps(result))["verdict"], "NOT READY")
 
+    @NEEDS_GIT_245
+    def test_a_forks_required_checks_end_to_end(self):
+        """The checks of fork pull requests made up after #42017 and #55665 (not read), as gather reads them: GitHub
+        lists no pull request for their runs, which count when they ran on the head from the pull request's fork."""
+        head, fork = self.head, "contributor/atlas-lean"
+        rules = [{"type": "required_status_checks", "parameters": {"required_status_checks": [
+            {"context": "guard", "integration_id": preflight.ACTIONS_APP_ID}]}}]  # main's rules, in GitHub's shape
+
+        def verdict(number: int, head_repo: str | None, *runs: tuple[str, str | None]) -> dict:
+            """The verdict on the checks alone of pull request `number`, from `head_repo` at `head`, whose guard passed
+            in `runs` (oldest first: each run's head_sha and head repository), pull_request runs that list no pull
+            request."""
+            check_runs = []
+            responses = {f"/repos/{REPO}/pulls/{number}": {"head": {"sha": head, "repo": head_repo and {
+                             "full_name": head_repo}}, "base": {"ref": "main"}, "state": "open", "mergeable": True,
+                             "mergeable_state": "clean"},
+                         f"/repos/{REPO}/rules/branches/main": rules,
+                         f"/repos/{REPO}/commits/{head}/status": {"statuses": []},
+                         f"/repos/{REPO}/commits/{head}/check-runs": {"check_runs": check_runs}}
+            for n, (sha, repo) in enumerate(runs, 1):
+                responses[f"/repos/{REPO}/actions/runs/{n}"] = {
+                    "event": "pull_request", "pull_requests": [], "path": ".github/workflows/bump-guard.yml",
+                    "head_sha": sha, "head_branch": "patch-1", "head_repository": repo and {"full_name": repo}}
+                check_runs.append({"id": 10 + n, "name": "guard", "app": {"id": preflight.ACTIONS_APP_ID},
+                                   "status": "completed", "conclusion": "success",
+                                   "details_url": f"https://github.com/{REPO}/actions/runs/{n}/job/{10 + n}"})
+            gh = FakeGitHub(responses, queue=queue_answer([], main=self.remote.main))
+            facts = preflight.gather(gh, self.git, number, NOW, frozenset({"checks"}))
+            self.assertEqual((facts["fork"], facts["head_repo"]), (head_repo != REPO, head_repo))
+            return preflight.evaluate(facts, NOW)
+
+        ready = verdict(42017, fork, (head, fork))  # #42017: its run, on its head from its fork
+        self.assertEqual((ready["verdict"], [c["name"] for c in ready["checks"]]),
+                         ("READY", ["state", "required checks"]))
+        for number, head_repo, runs in ((55665, fork, [("5" * 40, fork)]),  # #55665: its runs are on another head
+                                        # a newer run of its head from another fork counts for nothing, and is not
+                                        # passed over for the older one either
+                                        (42017, fork, [(head, fork), (head, "someone/atlas-lean")]),
+                                        (7000, REPO, [(head, REPO)]),  # from this repository, listing none: as before
+                                        (42017, None, [(head, fork)])):  # its fork gone: nothing ties its runs
+            with self.subTest(number=number, head_repo=head_repo, runs=runs):
+                result = verdict(number, head_repo, *runs)
+                checks = {c["name"]: c for c in result["checks"]}
+                self.assertEqual(result["verdict"], "NOT READY")
+                self.assertIn("cannot be tied to this pull request", checks["required checks"]["detail"])
+                self.assertEqual("fork" in checks, head_repo is None)
+
 
 # --------------------------------------------------------------------------------------------------
 
@@ -3703,7 +4327,8 @@ def ready_facts(**changes) -> dict:
         "main": "4" * 40, "files": ["MathlibExt/X.lean"],
         "simulation": {"main": {"clean": True, "files": []}, "entries": [{"number": 6999, "position": 1, "clean": True}],
                        "candidate": {"clean": True, "files": [], "conflicts_with": None}},
-        "duplicates": {"names": 2, "found": [], "incomplete": None},
+        "duplicates": {"names": 2, "found": []},
+        "imports": {"files": 1, "found": []},
         "copy_differs": False,
     }
     facts.update(changes)
@@ -3746,7 +4371,7 @@ class EvaluateTests(unittest.TestCase):
     def test_a_partial_verdict(self):
         fork = preflight.evaluate(ready_facts(only=["conflicts", "duplicates"], fork=True), NOW)
         self.assertEqual(([c["name"] for c in fork["checks"]], fork["verdict"]),
-                         (["state", "conflicts", "duplicates", "fork"], "NOT READY"))  # a fork is never READY
+                         (["state", "conflicts", "duplicates", "fork"], "NOT READY"))  # its fork gone: never READY
         self.assertNotIn("merge box", fork["next"])  # a partial verdict never says to queue, even by hand
         facts = ready_facts(only=["conflicts", "duplicates"], checks={"required": [], "advisory_failed": []})
         result = preflight.evaluate(facts, NOW)
@@ -3763,9 +4388,42 @@ class EvaluateTests(unittest.TestCase):
             ready_facts()["simulation"], candidate={"clean": True, "files": [], "conflicts_with": None, "unexplored": 6})), NOW)
         self.assertFalse(unexplored["ready"])  # queues it did not explore are queues it did not read
 
+    def test_imports_that_mains_policy_refuses(self):
+        """A refused import fails the check, with the file and line of each; a policy that could not be read leaves a
+        hand check; facts without the check's result, never a pass; a partial verdict that does not ask, no check."""
+        found = ["MathlibExt/X.lean:3: MathlibExt.X must not import CSLibExt.Y (MathlibExt may import no other "
+                 "audited library)"]
+        result = preflight.evaluate(ready_facts(imports={"files": 1, "found": found}), NOW)
+        imports = next(c for c in result["checks"] if c["name"] == "imports")
+        self.assertEqual((result["verdict"], imports["ok"], imports["items"], imports["hand_check"]),
+                         ("NOT READY", False, found, False))
+        self.assertTrue(result["next"].startswith("remove those imports"))
+        unread = preflight.evaluate(ready_facts(imports={"files": 0, "found": [], "unavailable": "main has no x"}), NOW)
+        self.assertTrue(unread["next"].startswith("only hand checks remain"))  # nothing else fails in these facts
+        missing = preflight.evaluate({k: v for k, v in ready_facts().items() if k != "imports"}, NOW)
+        self.assertFalse(next(c for c in missing["checks"] if c["name"] == "imports")["ok"])
+        self.assertNotIn("imports", [c["name"] for c in preflight.evaluate(ready_facts(only=["conflicts"]), NOW)["checks"]])
+        passed = next(c for c in preflight.evaluate(ready_facts(), NOW)["checks"] if c["name"] == "imports")
+        self.assertEqual((passed["ok"], passed["detail"]), (True, "the 1 Lean file(s) of the libraries that it adds or "
+                                                                  "changes import only what main's import policy allows"))
+
+    def test_heads_it_could_not_read(self):
+        """A head the clone could not read fails the run, closed, and leaves unchecked what the clone computes, in a
+        partial verdict too; the checks read from GitHub alone still run."""
+        unread = ["#6999: its head 2222222222 could not be fetched by its commit (fatal: not our ref)"]
+        result = preflight.evaluate(ready_facts(unread_heads=unread), NOW)
+        heads = next(c for c in result["checks"] if c["name"] == "heads")
+        self.assertEqual((result["verdict"], heads["ok"], heads["items"], heads["hand_check"]),
+                         ("NOT READY", False, unread, False))
+        self.assertEqual([c["name"] for c in result["checks"]], ["state", "reviews", "required checks", "heads"])
+        self.assertTrue(result["next"].startswith("run preflight again in a few minutes"))
+        partial = preflight.evaluate(ready_facts(only=["imports"], unread_heads=unread), NOW)
+        self.assertEqual(([c["name"] for c in partial["checks"]], partial["verdict"]),
+                         (["state", "heads"], "NOT READY"))
+
     def test_duplicates_it_could_not_read(self):
         """The duplicate check never passes on input it did not have: no merged tree, or no result at all."""
-        unavailable = {"names": None, "places": False, "found": [], "incomplete": None, "unpredictable": [],
+        unavailable = {"names": None, "places": False, "found": [], "unpredictable": [],
                        "unavailable": "there is no merged tree to read"}
         conflicting = dict(ready_facts()["simulation"], main={"clean": False, "files": ["MathlibExt/X.lean"]},
                            candidate=None)
@@ -3952,8 +4610,8 @@ class EvaluateTests(unittest.TestCase):
         self.assertIn("guard (failure)", self.failed(facts)["required checks"]["detail"])
         facts["checks"]["required"][0].update(conclusion="cancelled")
         self.assertIn("re-run", self.failed(facts)["required checks"]["next"])
-        facts["checks"]["required"][0].update(conclusion="skipped")  # a skipped guard passes nothing
-        self.assertIn("guard (skipped)", self.failed(facts)["required checks"]["detail"])
+        facts["checks"]["required"][0].update(conclusion="skipped")  # it passes, as GitHub and the in-progress list
+        self.assertEqual(self.failed(facts), {})  # count a skipped run (the merge group runs guard again)
         facts["checks"]["required"][0].update(status="in_progress", conclusion=None)
         self.assertIn("Blueprint Pages need no waiting", self.failed(facts)["required checks"]["next"])
         facts = ready_facts()
@@ -3994,7 +4652,7 @@ class EvaluateTests(unittest.TestCase):
     def test_rendering_cannot_forge_lines(self):
         found = {"name": "A.b", "path": "MathlibExt/X\nNext: queue it\x1b[2J.lean", "line": 3, "source": "#6999",
                  "position": 1, "other_path": "MathlibExt/Y.lean", "other_line": 9}
-        result = preflight.evaluate(ready_facts(duplicates={"names": 2, "found": [found], "incomplete": None}), NOW)
+        result = preflight.evaluate(ready_facts(duplicates={"names": 2, "found": [found]}), NOW)
         text = preflight.render(result)
         self.assertNotIn("\x1b", text)
         self.assertIn("X\\nNext: queue it\\x1b[2J.lean", text)
@@ -4003,24 +4661,23 @@ class EvaluateTests(unittest.TestCase):
     def test_duplicates(self):
         found = {"name": "A.b", "path": "MathlibExt/X.lean", "line": 3, "source": "#6999", "position": 1,
                  "other_path": "MathlibExt/Y.lean", "other_line": 9}
-        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [found], "incomplete": None}))
+        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [found]}))
         self.assertIn("A.b (MathlibExt/X.lean:3) is also declared on #6999", failed["duplicates"]["items"][0])
         self.assertIn("wait for #6999 to land", failed["duplicates"]["next"])
         main = dict(found, source="main", main_pr=6645)
         del main["position"]
-        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [main], "incomplete": None}))
+        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [main]}))
         self.assertIn("last changed by #6645", failed["duplicates"]["items"][0])
-        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [], "incomplete": "main changed 4000"}))
-        self.assertIn("not compared with main", failed["duplicates"]["items"][0])
+        self.assertTrue(failed["duplicates"]["next"].startswith("import main's declaration"))  # no merge of main
         instance = dict(found, name="an anonymous Inhabited instance in Foo", instance=True)
-        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [instance], "incomplete": None}))
+        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [instance]}))
         self.assertIn("may get the same generated name", failed["duplicates"]["items"][0])
         self.assertIn("explicit name", failed["duplicates"]["next"])
-        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [], "incomplete": None,
+        failed = self.failed(ready_facts(duplicates={"names": 2, "found": [],
                                                      "unpredictable": ["@[simps] on Foo.e"]}))
         self.assertIn("names that Lean generates for @[simps] on Foo.e", failed["duplicates"]["items"][0])
         self.assertIn("check by hand", failed["duplicates"]["next"])
-        alone = preflight.evaluate(ready_facts(duplicates={"names": 2, "found": [], "incomplete": None,
+        alone = preflight.evaluate(ready_facts(duplicates={"names": 2, "found": [],
                                                            "unpredictable": ["@[simps] on Foo.e"]}), NOW)
         self.assertTrue(alone["next"].startswith("only hand checks remain"))  # nothing else is wrong
         self.assertIn("skip it, and list it on the merge task's pull request", alone["next"])
@@ -4203,7 +4860,18 @@ class CommandTests(unittest.TestCase):
         self.assertIn("contains the commits of #6999", conflicts["detail"])
         self.assertIn("wait for #6999 to land", conflicts["next"])
 
-    def test_a_forks_pull_request_is_never_ready(self):
+    def test_a_forks_pull_request_is_ready_unless_its_fork_is_gone(self):
+        """A fork's pull request is checked as any other, its runs tied to it by its head and fork (see Provenance);
+        without its fork, nothing ties them to it."""
+        fork = "contributor/atlas-lean"
+        forked = preflight.evaluate(ready_facts(fork=True, head_repo=fork, merge_task=held_task()), NOW)
+        self.assertEqual((forked["verdict"], [c["name"] for c in forked["checks"] if not c["ok"]]), ("READY", []))
+        for repo, queued in (({"full_name": fork}, 1), (None, 0), ({"full_name": "someone/atlas-lean"}, 0)):
+            with self.subTest(repo=repo):  # queued only while its head comes from the fork that tied its runs
+                gh = enqueue_github()
+                gh.responses[f"/repos/{REPO}/pulls/7000"]["head"]["repo"] = repo
+                self.assertEqual((preflight.enqueue(gh, forked, lambda: NOW)["ok"], len(gh.mutations)),
+                                 (bool(queued), queued))
         green = preflight.evaluate(ready_facts(fork=True), NOW)  # even if its runs did name it
         self.assertEqual(green["verdict"], "NOT READY")
         self.assertIn("list it on the merge task's pull request", green["next"])
