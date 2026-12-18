@@ -77,14 +77,11 @@ lemma sq_tail_le (j : ℕ) : ev (j + k) ^ 2 ≤ ev k * ev (j + k) := by
   rw [sq]
   exact mul_le_mul_of_nonneg_right (hanti (Nat.le_add_left k j)) (h0 _)
 
-lemma summable_sq_tail : Summable fun j => ev (j + k) ^ 2 :=
-  Summable.of_nonneg_of_le (fun _ => sq_nonneg _) (sq_tail_le h0 hanti)
-    ((summable_tail hs).mul_left (ev k))
-
 /-- The tail sum of squares is at most `λ_{k+1}` times the tail sum. -/
 lemma tsum_sq_tail_le : ∑' j, ev (j + k) ^ 2 ≤ ev k * ∑' j, ev (j + k) := by
   rw [← tsum_mul_left]
-  exact (summable_sq_tail h0 hanti hs).tsum_le_tsum (sq_tail_le h0 hanti)
+  exact (Summable.of_nonneg_of_le (fun _ => sq_nonneg _) (sq_tail_le h0 hanti)
+    ((summable_tail hs).mul_left (ev k))).tsum_le_tsum (sq_tail_le h0 hanti)
     ((summable_tail hs).mul_left _)
 
 omit hanti in
@@ -95,7 +92,8 @@ lemma le_tsum_tail : ev k ≤ ∑' j, ev (j + k) := by
 
 /-- The tail sum of squares is at least `λ_{k+1}²`. -/
 lemma sq_le_tsum_sq_tail : ev k ^ 2 ≤ ∑' j, ev (j + k) ^ 2 := by
-  have := (summable_sq_tail h0 hanti hs (k := k)).le_tsum 0 (fun j _ => sq_nonneg _)
+  have := (Summable.of_nonneg_of_le (fun _ => sq_nonneg _) (sq_tail_le h0 hanti (k := k))
+    ((summable_tail hs (k := k)).mul_left (ev k))).le_tsum 0 (fun j _ => sq_nonneg _)
   simpa using this
 
 end Tail

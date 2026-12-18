@@ -296,7 +296,7 @@ private theorem measurable_resampleSet_map (R : Finset (Fin N)) :
 
 -- For an s-finite `ν` and a probability measure `μ`, the resampled law of a cylinder set.
 private theorem resampleSet_apply_pi (μ : Measure S) [IsProbabilityMeasure μ]
-    (ν : Measure (Fin N → S)) [SFinite ν] (R B : Finset (Fin N))
+    (ν : Measure (Fin N → S)) (R B : Finset (Fin N))
     {A : Fin N → Set S} (hA : ∀ k, MeasurableSet (A k)) :
     resampleSet μ R ν ((B : Set (Fin N)).pi A) =
       ν (((B \ R : Finset (Fin N)) : Set (Fin N)).pi A) * ∏ k ∈ B ∩ R, μ (A k) := by

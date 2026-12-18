@@ -41,6 +41,31 @@ open scoped nonZeroDivisors
 
 variable {A : Type*} [CommRing A] [IsDomain A]
 
+/-- Let `A` be an integral domain. If `J * K = (x)` for ideals `J`, `K` of `A` and a nonzero
+`x : A`, then `J` is a unit as a fractional ideal of `A` in `FractionRing A`. -/
+private lemma isUnit_coeIdeal_of_mul_eq_span_singleton {J K : Ideal A} {x : A} (hx : x ≠ 0)
+    (h : J * K = Ideal.span {x}) : IsUnit (J : FractionalIdeal A⁰ (FractionRing A)) := by
+  apply isUnit_of_mul_isUnit_left (y := (K : FractionalIdeal A⁰ (FractionRing A)))
+  rw [← FractionalIdeal.coeIdeal_mul, h]
+  exact (FractionalIdeal.mul_inv_cancel_iff_isUnit (FractionRing A)).mp
+    (FractionalIdeal.coeIdeal_span_singleton_mul_inv (FractionRing A) hx)
+
+/-- Let `A` be an integral domain. If a fractional ideal `I` of `A` in `FractionRing A` equals
+`spanSingleton (algebraMap A (FractionRing A) a)⁻¹ * J` for a nonzero `a : A` and an ideal `J`
+of `A` that is a unit as a fractional ideal, then `I` is a unit. -/
+private lemma isUnit_of_eq_spanSingleton_mul {I : FractionalIdeal A⁰ (FractionRing A)} {a : A}
+    {J : Ideal A} (ha : a ≠ 0)
+    (hI : I = FractionalIdeal.spanSingleton A⁰ (algebraMap A (FractionRing A) a)⁻¹ * ↑J)
+    (hJ : IsUnit (J : FractionalIdeal A⁰ (FractionRing A))) : IsUnit I := by
+  have ha_inv_ne : (algebraMap A (FractionRing A) a)⁻¹ ≠ 0 := by
+    simp [ha]
+  have hspan_unit : IsUnit (FractionalIdeal.spanSingleton A⁰
+      (algebraMap A (FractionRing A) a)⁻¹) :=
+    (FractionalIdeal.mul_inv_cancel_iff_isUnit (FractionRing A)).mp
+      (FractionalIdeal.spanSingleton_mul_inv (FractionRing A) ha_inv_ne)
+  rw [hI]
+  exact IsUnit.mul hspan_unit hJ
+
 /-- **Dedekind domains as the Noetherian domains where to contain is to divide.** An integral
 domain $A$ is a Dedekind domain if and only if $A$ is Noetherian and, for all ideals $I$ and
 $J$ of $A$, $I$ divides $J$ if and only if $J \subseteq I$.
@@ -60,12 +85,6 @@ theorem isDedekindDomain_iff_contain_isDivide :
     rw [FractionalIdeal.mul_inv_cancel_iff_isUnit (FractionRing A)]
     obtain ⟨a, J, ha, hI_eq⟩ :=
       FractionalIdeal.exists_eq_spanSingleton_mul I
-    have ha_map : (algebraMap A (FractionRing A) a)⁻¹ ≠ 0 := by
-      simp [ha]
-    have hspan_unit : IsUnit (FractionalIdeal.spanSingleton A⁰
-        (algebraMap A (FractionRing A) a)⁻¹) :=
-      (FractionalIdeal.mul_inv_cancel_iff_isUnit (FractionRing A)).mp
-        (FractionalIdeal.spanSingleton_mul_inv (FractionRing A) ha_map)
     have hJ_ne : J ≠ ⊥ := by
       intro heq
       apply hI
@@ -76,20 +95,8 @@ theorem isDedekindDomain_iff_contain_isDivide :
     have hle : Ideal.span {x} ≤ J :=
       Ideal.span_le.mpr (Set.singleton_subset_iff.mpr hxJ)
     obtain ⟨K, hK⟩ := (hdvd J (Ideal.span {x})).mpr hle
-    have hfrac : (↑J : FractionalIdeal A⁰ (FractionRing A)) * ↑K =
-        ↑(Ideal.span {x}) := by
-      rw [← FractionalIdeal.coeIdeal_mul, hK]
-    have hinv : (↑(Ideal.span {x}) :
-        FractionalIdeal A⁰ (FractionRing A)) *
-        (↑(Ideal.span {x}))⁻¹ = 1 :=
-      FractionalIdeal.coe_ideal_span_singleton_mul_inv (FractionRing A) hx0
-    have hJ_unit : IsUnit (↑J : FractionalIdeal A⁰ (FractionRing A)) :=
-      (FractionalIdeal.mul_inv_cancel_iff_isUnit (FractionRing A)).mp
-        ((FractionalIdeal.mul_inv_cancel_iff (FractionRing A)).mpr
-          ⟨↑K * (↑(Ideal.span {x}))⁻¹, by
-            rw [← mul_assoc, hfrac, hinv]⟩)
-    rw [hI_eq]
-    exact IsUnit.mul hspan_unit hJ_unit
+    exact isUnit_of_eq_spanSingleton_mul ha hI_eq
+      (isUnit_coeIdeal_of_mul_eq_span_singleton hx0 hK.symm)
 
 /-- **Dedekind domains via principal products.** An integral domain $A$ is a Dedekind domain if
 and only if for every nonzero ideal $I$ of $A$ there is an ideal $J$ of $A$ such that $IJ$ is a
@@ -131,29 +138,8 @@ theorem isDedekindDomain_iff_principalProduct :
       apply hIJ_ne
       rw [hc, h]
       simp
-    have h_inv := FractionalIdeal.coe_ideal_span_singleton_mul_inv
-      (FractionRing A) hc0
-    have hcoe : (↑(aI * J) :
-        FractionalIdeal A⁰ (FractionRing A)) = ↑(Ideal.span {c}) := by
-      exact_mod_cast congrArg _ hc
-    rw [FractionalIdeal.coeIdeal_mul] at hcoe
-    rw [← hcoe] at h_inv
-    have haIJ_unit : IsUnit (↑aI * ↑J :
-        FractionalIdeal A⁰ (FractionRing A)) :=
-      (FractionalIdeal.mul_inv_cancel_iff_isUnit (FractionRing A)).mp h_inv
-    have haI_unit : IsUnit (↑aI :
-        FractionalIdeal A⁰ (FractionRing A)) := by
-      obtain ⟨y, hy⟩ := isUnit_iff_exists_inv.mp haIJ_unit
-      refine isUnit_iff_exists_inv.mpr ⟨↑J * y, ?_⟩
-      rw [← mul_assoc, hy]
-    have ha_inv_ne : (algebraMap A (FractionRing A) a)⁻¹ ≠ 0 := by
-      simp [ha]
-    have hspan_unit : IsUnit (FractionalIdeal.spanSingleton A⁰
-        (algebraMap A (FractionRing A) a)⁻¹) :=
-      (FractionalIdeal.mul_inv_cancel_iff_isUnit (FractionRing A)).mp
-        (FractionalIdeal.spanSingleton_mul_inv (FractionRing A) ha_inv_ne)
-    rw [hI_eq]
-    exact IsUnit.mul hspan_unit haI_unit
+    exact isUnit_of_eq_spanSingleton_mul ha hI_eq
+      (isUnit_coeIdeal_of_mul_eq_span_singleton hc0 hc)
 
 /-- **Equivalent characterizations of Dedekind domains.** For an integral domain $A$, the
 following are equivalent: (1) $A$ is a Dedekind domain; (2) $A$ is Noetherian and, for all

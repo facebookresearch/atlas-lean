@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.MeasureTheory.Group.Convolution
+public import Mathlib.MeasureTheory.Measure.CharacteristicFunction.Basic
 public import Mathlib.Probability.Distributions.Poisson.Basic
 
 import Mathlib.Logic.Function.Iterate
@@ -125,6 +126,21 @@ theorem isProbabilityMeasure_convPow {ν : Measure M} [IsProbabilityMeasure ν] 
   | zero => rw [convPow_zero]; infer_instance
   | succ n ih => rw [convPow_succ]; have h := ih; infer_instance
 
+/-- **Characteristic function of a convolution power.** For every finite measure `ρ` on `ℝ`,
+order `n : ℕ`, and frequency `t : ℝ`, the characteristic function of `ρ.convPow n` at `t`
+is the `n`-th power of the characteristic function of `ρ` at `t`. -/
+public theorem charFun_convPow (ρ : Measure ℝ) [IsFiniteMeasure ρ] (n : ℕ) (t : ℝ) :
+    charFun (convPow ρ n) t = charFun ρ t ^ n := by
+  have hfin (k : ℕ) : IsFiniteMeasure (convPow ρ k) := by
+    induction k with
+    | zero => rw [convPow_zero]; infer_instance
+    | succ k ih => rw [convPow_succ]; infer_instance
+  induction n with
+  | zero => simp [convPow_zero, charFun_dirac]
+  | succ n ih =>
+    have := hfin n
+    rw [convPow_succ, charFun_conv, ih, pow_succ]
+
 /-- **Convolution powers as iterated left convolution.** Let $M$ be an additive commutative
 monoid with a σ-algebra for which addition $M \times M \to M$ is measurable, and let $\nu$ be an
 s-finite measure on $M$. For every natural number $n$, the $(n+1)$-st convolution power of
@@ -156,7 +172,7 @@ theorem convPow_add [MeasurableAdd₂ M] {ν : Measure M} [SFinite ν] (m n : �
     rw [add_zero, convPow_zero, conv_dirac_zero]
   | succ n ih =>
     have hS := sfinite_convPow (ν := ν) n
-    show convPow ν (m + n + 1) = convPow ν m ∗ convPow ν (n + 1)
+    change convPow ν (m + n + 1) = convPow ν m ∗ convPow ν (n + 1)
     rw [convPow_succ, ih, convPow_succ]
     exact conv_assoc (convPow ν m) (convPow ν n) ν
 

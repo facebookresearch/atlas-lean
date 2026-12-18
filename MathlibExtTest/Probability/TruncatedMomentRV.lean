@@ -253,11 +253,12 @@ private theorem intervalIntegrable_id_mul_tailGe {μ : Measure ℝ} [IsProbabili
   apply Measure.integrableOn_of_bounded measure_Icc_lt_top.ne
   · exact (measurable_id.mul (antitone_tailGe μ).measurable).aestronglyMeasurable
   · filter_upwards [ae_restrict_mem measurableSet_Icc] with t ht
-    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg (tailGe_nonneg μ t)]
+    have hnn : 0 ≤ tailGe μ t := ENNReal.toReal_nonneg
+    rw [Real.norm_eq_abs, abs_mul, abs_of_nonneg hnn]
     have ht1 : t ≤ b := (Set.mem_Icc.mp ht).2
     have ht0 : (0:ℝ) ≤ t := le_trans ha (Set.mem_Icc.mp ht).1
     calc |t| * tailGe μ t = t * tailGe μ t := by rw [abs_of_nonneg ht0]
-      _ ≤ b * 1 := mul_le_mul ht1 (tailGe_le_one μ t) (tailGe_nonneg μ t) (by linarith)
+      _ ≤ b * 1 := mul_le_mul ht1 (tailGe_le_one μ t) hnn (by linarith)
       _ = b := mul_one b
       _ ≤ 1 + b := by linarith
 
