@@ -9,6 +9,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import MathlibExt.AlgebraicGeometry.AdelicCompletionOperations
+public import MathlibExt.AlgebraicGeometry.AdelicCompletedFibreIsomorphism
 public import MathlibExt.AlgebraicGeometry.CompletedAdelicPointHeights
 public import MathlibExt.AlgebraicGeometry.AdelicCompletionOperationsAdmissible
 public import MathlibExt.AlgebraicGeometry.AdelicCompletionOperationsHeightLimit
@@ -47,9 +48,6 @@ public def_wanted completedMetric (m : BoundaryMetricCompletion (L := L) B) :
 /-- Native tensor fibres retain every original algebraic local-section germ. -/
 public def_wanted allPlaceTensor (hL : IsLineBundle L) (hM : IsLineBundle M) :
     AllPlaceTensor (A := A) (X := X) (L := L) (M := M)
-
-/-- Every algebraic line isomorphism has its source-normalized completed-fibre map. -/
-public def_wanted allPlaceIso (e : L ≅ M) : AllPlaceIso (A := A) (X := X) e
 
 /-- Tensor model refinements produce a class in the same boundary completion. -/
 public def_wanted tensor (F : AllPlaceTensor (A := A) (X := X) (L := L) (M := M))
