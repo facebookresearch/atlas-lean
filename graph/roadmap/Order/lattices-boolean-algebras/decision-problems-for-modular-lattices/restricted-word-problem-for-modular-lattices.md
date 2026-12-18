@@ -20,13 +20,19 @@ Equivalently, for $\mathcal{C}$ the class of all modular lattices, there is a fi
 
 ## Proof depends on
 
+
 - [Novikov–Boone theorem (unsolvability of the word problem)](../../../GroupTheory/presentations-and-decision-problems/word-problem-for-groups/novikov-unsolvable.md)
+- [Frames in modular lattices](modular-lattice-frame.md)
+- [The canonical frame of a free module](canonical-frame-free-module.md)
+- [Faithful representations of infinite groups with no common nonzero fixed vector](infinite-group-no-common-fixed-vector.md)
+- [The meet equation collapses an identity assignment](frame-collapse-meet-test.md)
+- [Triviality of finitely presented groups is undecidable](../../../GroupTheory/presentations-and-decision-problems/isomorphism-recognition-and-search-problems/markov-properties-of-finite-presentations/triviality-of-finite-presentations-undecidable.md)
 
 ## Expansion
 
-The reduction uses von Neumann's coordinate rings of frames. To a finite group presentation $(\Pi, \bar g)$ one adds to a $4$-frame $\Phi$ one generator for each $g_i$, the relations that make it a unit of the coordinate ring $R(\Phi)$, and the relations $w_i(\bar g) = c_{13}$ for the group relations $w_i = e$, with $c_{13}$ the unit of $R(\Phi)$. If $w = e$ follows from $\Pi$ in all groups, then $w(\bar g) = c_{13}$ follows in all modular lattices, since the units of $R(\Phi, L)$ form a group. Conversely, a group $G$ with $w(\bar h) \ne e$ gives a model inside the subspace lattice of a vector space of dimension $4|G|$ over a field, through the lattice of submodules of $F[G]^4$; for infinite $G$ this vector space is infinite-dimensional. A finitely presented group with unsolvable word problem then gives a lattice presentation with unsolvable restricted word problem, and frames have equivalent presentations with $4$ generators, which brings the count down to $5$.
+The frame equations and the canonical free-module model provide the starting point for coordinatization. The restricted word problem reduction still requires the construction of von Neumann's coordinate ring $R(\Phi,L)$ for a $4$-frame $\Phi$, with multiplicative unit $c_{13}$, and the lattice terms and equations that place each adjoined group generator in its group of units and express the relators $w_i=c_{13}$. The forward implication evaluates a group consequence in that unit group. The converse requires showing that a group assignment with $w\ne e$ gives a lattice assignment with $w\ne c_{13}$ via the canonical frame in the lattice of submodules of $F[G]^4$, where $F[G]$ is the group algebra over the coefficient field $F$. This module has underlying vector-space dimension $4|G|$, which is infinite for infinite $G$; the countermodel must be realized in the infinite-dimensional subspace lattice stipulated by the theorem. Combining the resulting transfer with the linked Novikov–Boone theorem yields a single lattice presentation with undecidable consequences. The five-generator bound additionally requires the equivalent presentation of an $n$-frame on four generators and the packing and term recovery of the encoded group generators using one additional lattice generator.
 
-A good expansion adds and links pages for von Neumann's coordinatization of frames in modular lattices, the reduction of $n$-frames to equivalent presentations with $4$ generators, and the reduction behind the triviality problem; the finitely presented group with unsolvable word problem is the linked Novikov–Boone theorem.
+For the triviality clause, the linked representation lemma supplies a faithful action with no common nonzero fixed vector for an infinite group in a sufficiently large space, and the linked meet test forces collapse once all encoded group generators equal the group identity. The remaining reduction is the effective translation of group equations into lattice equations, including the coordinate-group operations and the correspondence between linear maps and lattice coordinates. It must show both that the meet condition forces a trivial lattice assignment when the group assignment is trivial and that a nontrivial group assignment yields a nontrivial lattice assignment in the stipulated subspace lattice. The group undecidability input is the linked triviality theorem for finitely presented groups.
 
 ## Sources
 
