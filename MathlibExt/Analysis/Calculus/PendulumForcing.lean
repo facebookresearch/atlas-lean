@@ -33,7 +33,7 @@ continuous functions, and `PeriodicC2.jetLinear`, into the `ℓ¹` product of th
 ## References
 
 * [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-  pp. 397–398)][hunter2001appliedch13]
+  pp. 397–398)][hunter2001applied]
 * [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 5, §5.1, Examples 5.3–5.4,
   p. 92)][hunter2001applied]
 -/
@@ -52,7 +52,7 @@ $\|u\|_{C^2} = \|u\|_\infty + \|u'\|_\infty + \|u''\|_\infty$, with suprema over
 (`PeriodicC2.norm_eq_supNormOn`).
 
 Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-p. 397)][hunter2001appliedch13], the space $X$. The norm is the $C^k$-norm of
+p. 397)][hunter2001applied], the space $X$. The norm is the $C^k$-norm of
 [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 5, §5.1, Example 5.4,
 p. 92)][hunter2001applied] for $k = 2$, defined there on a compact interval and taken here over
 one period. -/
@@ -69,7 +69,7 @@ $\mathbb{R}$ with $u(t + T) = u(t)$ for every $t$. For $T > 0$ they carry the su
 which is the supremum over one period (`PeriodicContinuous.norm_eq_supNormOn`).
 
 Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-p. 397)][hunter2001appliedch13], the space $Y$. The norm is the supremum norm of
+p. 397)][hunter2001applied], the space $Y$. The norm is the supremum norm of
 [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 5, §5.1, Example 5.3,
 p. 92)][hunter2001applied], defined there on a compact interval and taken here over one
 period. -/
@@ -392,7 +392,7 @@ For $T > 0$ the two spaces carry the norm $\|u\|_{C^2} = \|u\|_\infty + \|u'\|_\
 (`PeriodicC2.norm_eq_supNormOn` and `PeriodicContinuous.norm_eq_supNormOn`).
 
 Source: [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 13, §13.4, Example 13.21,
-pp. 397–398, (13.31))][hunter2001appliedch13], where $f(u) = \ddot u + \sin u$ maps $X$ to $Y$.
+pp. 397–398, (13.31))][hunter2001applied], where $f(u) = \ddot u + \sin u$ maps $X$ to $Y$.
 The source leaves the norms of $X$ and $Y$ unstated there; the ones here are its supremum norm and
 $C^2$-norm of [J. K. Hunter and B. Nachtergaele, *Applied Analysis* (Chapter 5, §5.1,
 Examples 5.3–5.4, p. 92)][hunter2001applied], taken over one period. -/
