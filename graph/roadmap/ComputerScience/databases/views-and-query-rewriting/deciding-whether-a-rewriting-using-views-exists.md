@@ -20,4 +20,4 @@ Let $Q$ be a safe conjunctive query and $\mathcal V$ a finite set of safe conjun
 
 ## Sources
 
-- A. Y. Levy, A. O. Mendelzon, Y. Sagiv and D. Srivastava, "Answering queries using views", *Proceedings of the 14th ACM Symposium on Principles of Database Systems (PODS)*, 1995, pp. 95-104, <https://doi.org/10.1145/212433.220198>, Section 2 (p. 96), Section 2.2 (p. 97) and Section 3, Propositions 3.1 and 3.2 (p. 97).
+- A. Y. Levy, A. O. Mendelzon, Y. Sagiv and D. Srivastava, "Answering queries using views", *Proceedings of the 14th ACM Symposium on Principles of Database Systems (PODS)*, 1995, pp. 95-104, <https://doi.org/10.1145/212433.220198> (authors' copy at <https://ftp.cs.toronto.edu/db/papers/pods95LMSS.ps.Z>), Section 2 (p. 96), Section 2.2 (p. 97) and Section 3, Propositions 3.1 and 3.2 (p. 97).

@@ -10,6 +10,10 @@ Equivalently, $Q_1 \subseteq Q_2$ holds if and only if for every $\preceq \in \m
 
 - [Conjunctive queries with arithmetic comparisons](conjunctive-queries-with-arithmetic-comparisons.md)
 
+## Proof depends on
+
+- [Answers of a conjunctive query](answers-of-a-conjunctive-query.md)
+
 ## Sources
 
 - F. Afrati, C. Li and P. Mitra, "Rewriting queries using views in the presence of arithmetic comparisons", *Theoretical Computer Science* 368(1-2), 2006, pp. 88-123, <https://doi.org/10.1016/j.tcs.2006.08.020> (author PDF at <https://ics.uci.edu/~chenli/pub/2006-alm.pdf>), Section 2.2 (author PDF p. 7).
