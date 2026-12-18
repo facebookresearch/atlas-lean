@@ -14,6 +14,8 @@ public import Mathlib.Basic.Real.Basic
 import CSLibExt.Computability.Complexity.Consequences
 import CSLibExt.Computability.Complexity.Host
 import CSLibExt.Computability.Complexity.Karp.PartitionComplete
+import CSLibExt.Computability.Complexity.Karp.SubsetSumVerify
+import CSLibExt.Computability.Complexity.Karp.ThreeSatEmit
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Copy
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Frame
 import CSLibExt.Computability.Complexity.PolynomialEncoding.PairSplit
@@ -41,7 +43,7 @@ times the optimal number of bins, then $\mathrm{P} = \mathrm{NP}$.
      linear-time `TM2` component machine that drops zero blocks, computes $S + 1$ and $2S + 1$
      in LSB-first binary, and sends malformed inputs to `([1, 1, 1], 1)`),
    - `pack : List ℕ × ℕ → List (List ℕ)` (given),
-   - `checkLen : List (List ℕ) → Bool` (`bins.length ≤ 2`, computed by a 7-label linear-time
+   - `checkLen : List (List ℕ) → Bool` (`bins.length ≤ 2`, computed by an 8-label linear-time
      `TM2` component machine counting self-delimiting blocks).
    Since $\rho < 3/2$ gives $\rho \cdot 2 < 3$, `checkLen (pack (prep x)) = partitionDec x` for
    every bitstring $x$, so `partitionDec ∈ P` and hence $\mathrm{P} = \mathrm{NP}$ by
@@ -56,19 +58,9 @@ namespace Cslib.BinPackingApproximationWanted
 
 open MetaMathlibExt MetaMathlibExt.BitstringEncoding MetaMathlibExt.ComplexityTheory
 open MetaMathlibExt.Complexity.NPComplete MetaMathlibExt.Complexity.NPComplete.BinPacking
+open Cslib.Complexity.Karp
 
 /-! ### Section 1: Combinatorial reduction from `PARTITION` to positive-item 2-bin `BIN PACKING` -/
-
-private lemma sublist_complement {α : Type} {s a : List α} (hs : s.Sublist a) :
-    ∃ r, (s ++ r).Perm a := by
-  induction hs with
-  | slnil => exact ⟨[], .rfl⟩
-  | @cons s a x _ ih =>
-    obtain ⟨r, hr⟩ := ih
-    exact ⟨x :: r, List.perm_middle.trans (hr.cons x)⟩
-  | cons_cons x _ ih =>
-    obtain ⟨r, hr⟩ := ih
-    exact ⟨r, hr.cons x⟩
 
 private lemma sum_filter_ne_zero (as : List ℕ) :
     (as.filter (fun n => decide (n ≠ 0))).sum = as.sum := by
@@ -211,7 +203,8 @@ private lemma padded_two_bins_iff (as : List ℕ) :
       List.exists_perm_sublist (List.sublist_append_left b₁' b₂') hperm_rest
     exact ⟨s, hss, by rw [hsp.sum_eq, hsum₁']⟩
   · rintro ⟨s, hs, hsum_s⟩
-    obtain ⟨r, hr⟩ := sublist_complement hs
+    obtain ⟨r, hr⟩ := hs.exists_perm_append
+    replace hr := hr.symm
     have hsum_r : r.sum = as.sum := by
       have ht := hr.sum_eq
       rw [List.sum_append, hmap_sum] at ht
@@ -228,38 +221,10 @@ private lemma padded_two_bins_iff (as : List ℕ) :
 
 /-! ### Section 2: LSB-first binary arithmetic helpers for `Computability.encodeNat` -/
 
-private def incBits : List Bool → List Bool
-  | [] => [true]
-  | false :: rest => true :: rest
-  | true :: rest => false :: incBits rest
-
-private lemma incBits_encodePosNum (p : PosNum) :
-    incBits (Computability.encodePosNum p) = Computability.encodePosNum p.succ := by
-  induction p with
-  | one => rfl
-  | bit0 p _ => rfl
-  | bit1 p ih => simp [Computability.encodePosNum, PosNum.succ, incBits, ih]
-
-private lemma incBits_encodeNat (n : ℕ) :
-    incBits (Computability.encodeNat n) = Computability.encodeNat (n + 1) := by
-  have hcast : ((n + 1 : ℕ) : Num) = (n : Num).succ := by
-    rw [Nat.cast_succ]
-    cases (n : Num) with
-    | zero => rfl
-    | pos p => cases p <;> rfl
-  rw [Computability.encodeNat, Computability.encodeNat, hcast]
-  cases h : (n : Num) with
-  | zero => rfl
-  | pos p => exact incBits_encodePosNum p
-
-private lemma encodeNat_two_mul_add_one (n : ℕ) :
-    Computability.encodeNat (2 * n + 1) = true :: Computability.encodeNat n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    have h1 : 2 * (n + 1) + 1 = (2 * n + 1) + 1 + 1 := by omega
-    rw [h1, ← incBits_encodeNat, ← incBits_encodeNat, ih]
-    simp [incBits, incBits_encodeNat]
+private lemma incB_false (u : List Bool) : SSVerify.incB false u = u := by
+  induction u with
+  | nil => rfl
+  | cons a u ih => simp [SSVerify.incB, ih]
 
 private def filterNonemptyBlocks : List Bool → List Bool
   | [] => []
@@ -289,15 +254,6 @@ private lemma filterNonemptyBlocks_delimit_append (l rest : List Bool) :
     simp only [delimit, List.cons_append, List.isEmpty_cons, Bool.false_eq_true, ↓reduceIte,
       filterNonemptyBlocks, filterNonemptyCont_delimit]
 
-private lemma encodeNat_eq_nil_iff (n : ℕ) :
-    Computability.encodeNat n = [] ↔ n = 0 := by
-  constructor
-  · intro h
-    have hlen : (Computability.encodeNat n).length = 0 := by rw [h]; rfl
-    rw [BinaryNatEncoding.length_encodeNat] at hlen
-    exact Nat.size_eq_zero.mp hlen
-  · rintro rfl; rfl
-
 private lemma filterNonemptyBlocks_bitEncode_nat (as : List ℕ) :
     filterNonemptyBlocks (bitEncode (as.map (· * 2))) =
       bitEncode ((as.filter (fun n => decide (n ≠ 0))).map (· * 2)) := by
@@ -314,7 +270,7 @@ private lemma filterNonemptyBlocks_bitEncode_nat (as : List ℕ) :
         rw [List.isEmpty_eq_false_iff_exists_mem]
         have h0 : Computability.encodeNat (a * 2) ≠ [] := by
           intro h
-          have := (encodeNat_eq_nil_iff (a * 2)).mp h
+          have := Emit3.encodeNat_eq_nil.mp h
           omega
         exact List.exists_mem_of_ne_nil _ h0
       have hfilt : (a :: as).filter (fun n => decide (n ≠ 0)) =
@@ -590,8 +546,8 @@ private def prepRaw (x : List Bool) : List Bool :=
   | some (p, r) =>
     if r.isEmpty && !p.isEmpty then badBits
     else
-      delimit (delimit (incBits p) ++ delimit (incBits p) ++ filterNonemptyBlocks r) ++
-        (true :: p)
+      delimit (delimit (SSVerify.incB true p) ++ delimit (SSVerify.incB true p) ++
+        filterNonemptyBlocks r) ++ (true :: p)
   | none => badBits
 
 private noncomputable def prep (x : List Bool) : List ℕ × ℕ :=
@@ -627,14 +583,14 @@ private lemma prepRaw_reduceToSubsetSum (x : List Bool) :
         rw [h]; rfl
     dsimp only
     rw [prepRaw, hr, undelimit_delimit]
-    simp only [hn', Bool.false_eq_true, ↓reduceIte, incBits_encodeNat,
-      filterNonemptyBlocks_bitEncode_nat]
+    simp only [hn', Bool.false_eq_true, ↓reduceIte, SSVerify.incB_encodeNat,
+      Bool.toNat_true, filterNonemptyBlocks_bitEncode_nat]
     change delimit (delimit (bitEncode (as.sum + 1)) ++ delimit (bitEncode (as.sum + 1)) ++
         bitEncode ((as.filter (fun n => decide (n ≠ 0))).map (· * 2))) ++
       (true :: Computability.encodeNat as.sum) =
       delimit (bitEncode (paddedItems as)) ++ bitEncode (2 * as.sum + 1)
     have hcap : true :: Computability.encodeNat as.sum = bitEncode (2 * as.sum + 1) := by
-      rw [← encodeNat_two_mul_add_one]; rfl
+      rw [← Emit3.encodeNat_bit1]; rfl
     have hitems : delimit (bitEncode (as.sum + 1)) ++ delimit (bitEncode (as.sum + 1)) ++
         bitEncode ((as.filter (fun n => decide (n ≠ 0))).map (· * 2)) =
         bitEncode (paddedItems as) := by
@@ -682,7 +638,7 @@ private def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
       (.goto fun _ => .inr 7)
       (.pop (.inl .left) (fun _ o => o.getD false) <|
         .push (.inr 1) id (.goto fun _ => .inr 6))
-  -- 7: split `s1` (`(incBits p).reverse`) into `s2` and `s3` (both `incBits p`)
+  -- 7: split `s1` (`(SSVerify.incB true p).reverse`) into `s2` and `s3`
   | .inr 7 => splitB (.inr 1) (.inr 2) (.inr 3) some id id (.inr 7) (.inr 8)
   -- 8..11: filter `input` (`r`) onto `s1` (`(filterNonemptyBlocks r).reverse`)
   | .inr 8 => .peek (.inl .input) (fun _ o => o.isNone) <| .branch id
@@ -704,10 +660,10 @@ private def prog : Lab → TM2.Stmt (fun _ : K => Bool) Lab Bool
         .push (.inr 1) (fun _ => true) <| .push (.inr 1) id (.goto fun _ => .inr 10))
   -- 12: move `s1` (`(filterNonemptyBlocks r).reverse`) to `left`
   | .inr 12 => moveB (.inr 1) (.inl .left) some id (.inr 12) (.inr 13)
-  -- 13..14: frame `s2` (`incBits p`) via `s1` onto `left`
+  -- 13..14: frame `s2` (`SSVerify.incB true p`) via `s1` onto `left`
   | .inr 13 => emitFrame (.inr 2) (.inr 1) some id (.inr 13) (.inr 14)
   | .inr 14 => moveB (.inr 1) (.inl .left) some id (.inr 14) (.inr 15)
-  -- 15..16: frame `s3` (`incBits p`) via `s1` onto `left`
+  -- 15..16: frame `s3` (`SSVerify.incB true p`) via `s1` onto `left`
   | .inr 15 => emitFrame (.inr 3) (.inr 1) some id (.inr 15) (.inr 16)
   | .inr 16 => moveB (.inr 1) (.inl .left) some id (.inr 16) (.inr 17)
   -- 17..18: frame `left` (`inner`) via `s1` onto `s0` (`true :: p`)
@@ -752,13 +708,13 @@ private lemma run_incCopy (q : List Bool) : ∀ (v : Bool) (S : K → List Bool)
 private lemma run_incCarry (q : List Bool) : ∀ (v : Bool) (S : K → List Bool),
     S (.inl .left) = q →
     ∃ w S', Run prog (q.length + 1) ⟨some (.inr 5), v, S⟩ ⟨some (.inr 7), w, S'⟩ ∧
-      S' (.inl .left) = [] ∧ S' (.inr 1) = (incBits q).reverse ++ S (.inr 1) ∧
+      S' (.inl .left) = [] ∧ S' (.inr 1) = (SSVerify.incB true q).reverse ++ S (.inr 1) ∧
       ∀ k, k ≠ .inl .left → k ≠ .inr 1 → S' k = S k := by
   induction q with
   | nil =>
     intro v S hq
     let T := update S (.inr 1) (true :: S (.inr 1))
-    refine ⟨true, T, Run.single ?_, by simp [T, hq], by simp [T, incBits], ?_⟩
+    refine ⟨true, T, Run.single ?_, by simp [T, hq], by simp [T, SSVerify.incB], ?_⟩
     · simp [prog, TM2.stepAux, hq, T]
     · intro k _ hk1; simp [T, hk1]
   | cons b q ih =>
@@ -771,7 +727,7 @@ private lemma run_incCarry (q : List Bool) : ∀ (v : Bool) (S : K → List Bool
         simp [prog, TM2.stepAux, hq, T]
       obtain ⟨w, S', r2, hl, h1, hrest⟩ := run_incCopy q false T (by simp [T])
       refine ⟨w, S', (r1.trans r2).of_eq (by simp; omega), hl, ?_, ?_⟩
-      · simpa [T, incBits, List.reverse_cons, List.append_assoc] using h1
+      · simpa [T, SSVerify.incB, incB_false, List.reverse_cons, List.append_assoc] using h1
       · intro k hkl hk1
         rw [hrest k hkl hk1]
         simp [T, hkl, hk1]
@@ -782,7 +738,7 @@ private lemma run_incCarry (q : List Bool) : ∀ (v : Bool) (S : K → List Bool
         simp [prog, TM2.stepAux, hq, T]
       obtain ⟨w, S', r2, hl, h1, hrest⟩ := ih true T (by simp [T])
       refine ⟨w, S', (r1.trans r2).of_eq (by simp; omega), hl, ?_, ?_⟩
-      · simpa [T, incBits, List.reverse_cons, List.append_assoc] using h1
+      · simpa [T, SSVerify.incB, List.reverse_cons, List.append_assoc] using h1
       · intro k hkl hk1
         rw [hrest k hkl hk1]
         simp [T, hkl, hk1]
@@ -899,13 +855,14 @@ private lemma run_filter_aux : ∀ (n : ℕ) (r : List Bool), r.length = n →
               List.append_assoc] using h1
           · intro k hki hk1; rw [hrest k hki hk1]; simp [T1, T2, hki, hk1]
 
-private lemma length_incBits (p : List Bool) : (incBits p).length ≤ p.length + 1 := by
+private lemma length_incB_true (p : List Bool) :
+    (SSVerify.incB true p).length ≤ p.length + 1 := by
   induction p with
-  | nil => simp [incBits]
+  | nil => simp [SSVerify.incB]
   | cons b p ih =>
     cases b with
-    | false => simp [incBits]
-    | true => simp [incBits]; omega
+    | false => simp [SSVerify.incB, incB_false]
+    | true => simp [SSVerify.incB]; omega
 
 private lemma length_filterNonemptyBlocks (r : List Bool) :
     (filterNonemptyBlocks r).length ≤ r.length ∧
@@ -943,7 +900,8 @@ private theorem run_valid (S : K → List Bool) (p r : List Bool) (v : Bool)
     ∃ w T, RunLe prog (40 * (p.length + r.length) + 80) ⟨some (.inr 1), v, S⟩
       ⟨some (.inr 21), w, T⟩ ∧
       T (.inr 0) =
-        delimit (delimit (incBits p) ++ delimit (incBits p) ++ filterNonemptyBlocks r) ++
+        delimit (delimit (SSVerify.incB true p) ++ delimit (SSVerify.incB true p) ++
+          filterNonemptyBlocks r) ++
           (true :: p) := by
   -- 1: split `left` (`p`) into `s1` and `s2`
   obtain ⟨S1, r1, hl1, hs1_1, hs2_1, hf1⟩ := splitB_run
@@ -986,21 +944,22 @@ private theorem run_valid (S : K → List Bool) (p r : List Bool) (v : Bool)
   have h4_s1 : S4 (.inr 1) = [] := by rw [hf4 _ (by decide) (by decide), h3_s1]
   have h4_s3 : S4 (.inr 3) = [] := by rw [hf4 _ (by decide) (by decide), h3_s3]
   have h4_in : S4 (.inl .input) = r := by rw [hf4 _ (by decide) (by decide), h3_in]
-  -- 5..6: `incCarry` + `incCopy`: `left` (`p`) → `s1` (`(incBits p).reverse`)
+  -- 5..6: `incCarry` + `incCopy`: `left` (`p`) → `s1` (`(SSVerify.incB true p).reverse`)
   obtain ⟨v5, S5, r5, hl_5, hs1_5, hf5⟩ := run_incCarry p v4 S4 h4_l
-  have h5_s1 : S5 (.inr 1) = (incBits p).reverse := by simpa [h4_s1] using hs1_5
+  have h5_s1 : S5 (.inr 1) = (SSVerify.incB true p).reverse := by simpa [h4_s1] using hs1_5
   have h5_s0 : S5 (.inr 0) = true :: p := by rw [hf5 _ (by decide) (by decide), h4_s0]
   have h5_s2 : S5 (.inr 2) = [] := by rw [hf5 _ (by decide) (by decide), hs2_4]
   have h5_s3 : S5 (.inr 3) = [] := by rw [hf5 _ (by decide) (by decide), h4_s3]
   have h5_in : S5 (.inl .input) = r := by rw [hf5 _ (by decide) (by decide), h4_in]
-  -- 7: split `s1` (`(incBits p).reverse`) into `s2` and `s3` (both `incBits p`)
+  -- 7: split `s1` (`(SSVerify.incB true p).reverse`) into `s2` and `s3`
   obtain ⟨S7, r7, hs1_7, hs2_7, hs3_7, hf7⟩ := splitB_run
     (M := prog) (self := .inr 7) (next := .inr 8)
     (a := .inr 1) (b := .inr 2) (c := .inr 3) (d := some) (gb := id) (gc := id)
-    rfl (by decide) (by decide) (by decide) id (fun _ => rfl) (incBits p).reverse [] v5 S5 rfl
+    rfl (by decide) (by decide) (by decide) id (fun _ => rfl)
+      (SSVerify.incB true p).reverse [] v5 S5 rfl
     (by simpa using h5_s1)
-  have h7_s2 : S7 (.inr 2) = incBits p := by simpa [h5_s2] using hs2_7
-  have h7_s3 : S7 (.inr 3) = incBits p := by simpa [h5_s3] using hs3_7
+  have h7_s2 : S7 (.inr 2) = SSVerify.incB true p := by simpa [h5_s2] using hs2_7
+  have h7_s3 : S7 (.inr 3) = SSVerify.incB true p := by simpa [h5_s3] using hs3_7
   have h7_s0 : S7 (.inr 0) = true :: p := by rw [hf7 _ (by decide) (by decide) (by decide), h5_s0]
   have h7_l : S7 (.inl .left) = [] := by rw [hf7 _ (by decide) (by decide) (by decide), hl_5]
   have h7_in : S7 (.inl .input) = r := by rw [hf7 _ (by decide) (by decide) (by decide), h5_in]
@@ -1008,8 +967,8 @@ private theorem run_valid (S : K → List Bool) (p r : List Bool) (v : Bool)
   obtain ⟨v8, S8, r8, _, hs1_8, hf8⟩ := (run_filter_aux r.length r rfl false S7 h7_in).1
   have h8_s1 : S8 (.inr 1) = (filterNonemptyBlocks r).reverse := by simpa [hs1_7] using hs1_8
   have h8_s0 : S8 (.inr 0) = true :: p := by rw [hf8 _ (by decide) (by decide), h7_s0]
-  have h8_s2 : S8 (.inr 2) = incBits p := by rw [hf8 _ (by decide) (by decide), h7_s2]
-  have h8_s3 : S8 (.inr 3) = incBits p := by rw [hf8 _ (by decide) (by decide), h7_s3]
+  have h8_s2 : S8 (.inr 2) = SSVerify.incB true p := by rw [hf8 _ (by decide) (by decide), h7_s2]
+  have h8_s3 : S8 (.inr 3) = SSVerify.incB true p := by rw [hf8 _ (by decide) (by decide), h7_s3]
   have h8_l : S8 (.inl .left) = [] := by rw [hf8 _ (by decide) (by decide), h7_l]
   -- 12: move `s1` to `left` (`filterNonemptyBlocks r`)
   obtain ⟨v12, S12, r12, hs1_12, hl_12, hf12⟩ := moveB_run
@@ -1019,42 +978,49 @@ private theorem run_valid (S : K → List Bool) (p r : List Bool) (v : Bool)
     (by simpa using h8_s1) (by simp [IsBitBlock]) rfl
   have h12_l : S12 (.inl .left) = filterNonemptyBlocks r := by simpa [h8_l] using hl_12
   have h12_s0 : S12 (.inr 0) = true :: p := by rw [hf12 _ (by decide) (by decide), h8_s0]
-  have h12_s2 : S12 (.inr 2) = incBits p := by rw [hf12 _ (by decide) (by decide), h8_s2]
-  have h12_s3 : S12 (.inr 3) = incBits p := by rw [hf12 _ (by decide) (by decide), h8_s3]
-  -- 13..14: frame `s2` (`incBits p`) via `s1` onto `left`
+  have h12_s2 : S12 (.inr 2) = SSVerify.incB true p := by rw [hf12 _ (by decide) (by decide), h8_s2]
+  have h12_s3 : S12 (.inr 3) = SSVerify.incB true p := by rw [hf12 _ (by decide) (by decide), h8_s3]
+  -- 13..14: frame `s2` (`SSVerify.incB true p`) via `s1` onto `left`
   obtain ⟨S13, r13, _, hs1_13, hf13⟩ := emitFrame_run
     (M := prog) (self := .inr 13) (next := .inr 14)
     (a := .inr 2) (b := .inr 1) (d := some) (g := id)
-    rfl (by decide) id (fun _ => rfl) (incBits p) [] v12 S12 rfl (by simpa using h12_s2)
-  have h13_s1 : S13 (.inr 1) = (delimit (incBits p)).reverse := by simpa [hs1_12] using hs1_13
+    rfl (by decide) id (fun _ => rfl) (SSVerify.incB true p) [] v12 S12 rfl (by simpa using h12_s2)
+  have h13_s1 : S13 (.inr 1) = (delimit (SSVerify.incB true p)).reverse := by
+    simpa [hs1_12] using hs1_13
   have h13_l : S13 (.inl .left) = filterNonemptyBlocks r := by
     rw [hf13 _ (by decide) (by decide), h12_l]
   have h13_s0 : S13 (.inr 0) = true :: p := by rw [hf13 _ (by decide) (by decide), h12_s0]
-  have h13_s3 : S13 (.inr 3) = incBits p := by rw [hf13 _ (by decide) (by decide), h12_s3]
+  have h13_s3 : S13 (.inr 3) = SSVerify.incB true p := by
+    rw [hf13 _ (by decide) (by decide), h12_s3]
   obtain ⟨v14, S14, r14, hs1_14, hl_14, hf14⟩ := moveB_run
     (M := prog) (self := .inr 14) (next := .inr 15)
     (a := .inr 1) (b := .inl .left) (d := some) (g := id)
-    rfl (by decide) (delimit (incBits p)).reverse (delimit (incBits p)).reverse [] false S13
+    rfl (by decide) (delimit (SSVerify.incB true p)).reverse
+      (delimit (SSVerify.incB true p)).reverse [] false S13
     (by simpa using h13_s1) (by simp [IsBitBlock]) rfl
-  have h14_l : S14 (.inl .left) = delimit (incBits p) ++ filterNonemptyBlocks r := by
+  have h14_l : S14 (.inl .left) = delimit (SSVerify.incB true p) ++ filterNonemptyBlocks r := by
     simpa [h13_l] using hl_14
   have h14_s0 : S14 (.inr 0) = true :: p := by rw [hf14 _ (by decide) (by decide), h13_s0]
-  have h14_s3 : S14 (.inr 3) = incBits p := by rw [hf14 _ (by decide) (by decide), h13_s3]
-  -- 15..16: frame `s3` (`incBits p`) via `s1` onto `left`
+  have h14_s3 : S14 (.inr 3) = SSVerify.incB true p := by
+    rw [hf14 _ (by decide) (by decide), h13_s3]
+  -- 15..16: frame `s3` (`SSVerify.incB true p`) via `s1` onto `left`
   obtain ⟨S15, r15, _, hs1_15, hf15⟩ := emitFrame_run
     (M := prog) (self := .inr 15) (next := .inr 16)
     (a := .inr 3) (b := .inr 1) (d := some) (g := id)
-    rfl (by decide) id (fun _ => rfl) (incBits p) [] v14 S14 rfl (by simpa using h14_s3)
-  have h15_s1 : S15 (.inr 1) = (delimit (incBits p)).reverse := by simpa [hs1_14] using hs1_15
-  have h15_l : S15 (.inl .left) = delimit (incBits p) ++ filterNonemptyBlocks r := by
+    rfl (by decide) id (fun _ => rfl) (SSVerify.incB true p) [] v14 S14 rfl (by simpa using h14_s3)
+  have h15_s1 : S15 (.inr 1) = (delimit (SSVerify.incB true p)).reverse := by
+    simpa [hs1_14] using hs1_15
+  have h15_l : S15 (.inl .left) = delimit (SSVerify.incB true p) ++ filterNonemptyBlocks r := by
     rw [hf15 _ (by decide) (by decide), h14_l]
   have h15_s0 : S15 (.inr 0) = true :: p := by rw [hf15 _ (by decide) (by decide), h14_s0]
   obtain ⟨v16, S16, r16, hs1_16, hl_16, hf16⟩ := moveB_run
     (M := prog) (self := .inr 16) (next := .inr 17)
     (a := .inr 1) (b := .inl .left) (d := some) (g := id)
-    rfl (by decide) (delimit (incBits p)).reverse (delimit (incBits p)).reverse [] false S15
+    rfl (by decide) (delimit (SSVerify.incB true p)).reverse
+      (delimit (SSVerify.incB true p)).reverse [] false S15
     (by simpa using h15_s1) (by simp [IsBitBlock]) rfl
-  let inner := delimit (incBits p) ++ delimit (incBits p) ++ filterNonemptyBlocks r
+  let inner := delimit (SSVerify.incB true p) ++ delimit (SSVerify.incB true p) ++
+    filterNonemptyBlocks r
   have h16_l : S16 (.inl .left) = inner := by
     simpa [inner, h15_l, List.append_assoc] using hl_16
   have h16_s0 : S16 (.inr 0) = true :: p := by rw [hf16 _ (by decide) (by decide), h15_s0]
@@ -1073,7 +1039,7 @@ private theorem run_valid (S : K → List Bool) (p r : List Bool) (v : Bool)
   have hall := ((((((((((((r1.trans r2).trans r3).trans r4).trans r5).trans r7).trans r8).trans
     r12).trans r13).trans r14).trans r15).trans r16).trans r17).trans r18
   refine ⟨v18, S18, hall.le ?_, ?_⟩
-  · have hinc : (incBits p).length ≤ p.length + 1 := length_incBits p
+  · have hinc : (SSVerify.incB true p).length ≤ p.length + 1 := length_incB_true p
     have hfilt : (filterNonemptyBlocks r).length ≤ r.length := (length_filterNonemptyBlocks r).1
     simp only [inner, List.length_reverse, List.length_append, length_delimit]
     omega
