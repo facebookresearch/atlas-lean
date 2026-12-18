@@ -37,6 +37,8 @@ $$
 
 - [The Galois field with pⁿ elements](../../finite-field-existence.md) supplies the two finite fields; in the cubic extension the three conjugates used for trace and norm are indexed by the identity and the first two powers of the $q$-power Frobenius.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) gives the coefficient representation used to prescribe the terms in $T^2$ and $T^0$ separately.
+- [Monic irreducible polynomials](../../../../NumberTheory/function-fields/prime-factors-of-given-multiplicity-in-h-free-po/monic-irreducible.md) defines the class of cubics that $P_3(a,b)$ counts.
+- [Projective space](../../../../AlgebraicGeometry/varieties-and-projective-geometry/b-zout-s-theorem/proj-space.md) gives the projective plane $\mathbb P^2_{\mathbb F_q}$ whose rational points on $C_c$ are counted.
 - [Is Homogeneous polynomial](../../../../AlgebraicGeometry/elliptic-curves/elliptic-curves-in-projective-coordinates/is-homogeneous-polynomial.md) gives degree-three homogeneity of the projective Weierstrass equation; here $C_c(\mathbb F_q)$ consists of its nonzero solution triples over $\mathbb F_q$ modulo simultaneous nonzero scalar multiplication.
 
 ## Proof depends on
