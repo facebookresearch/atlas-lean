@@ -81,6 +81,8 @@ theorem LocalRegularGoodFiltration.gradedAnnihilator_isRadical
 def IsRegularHolonomic (N : NativeDModule n X) : Prop :=
   ∀ x : X, ∃ U : Opens X, x ∈ U ∧ Nonempty (LocalRegularGoodFiltration n X N U)
 
+omit [HasSheafify (Opens.grothendieckTopology X) AddCommGrpCat.{0}]
+  [(Opens.grothendieckTopology X).WEqualsLocallyBijective AddCommGrpCat.{0}] in
 theorem isRegularHolonomic_isHolonomic {N : NativeDModule n X}
     (h : IsRegularHolonomic n X N) : IsHolonomic n X N := by
   intro x

@@ -73,29 +73,33 @@ def HexagonalStraightEdgeIntersectionProperty : Prop :=
       ∃ v, (v = x ∨ v = y) ∧ (v = z ∨ v = w) ∧
         hexagonalPlaneVertex v = p
 
+/-- For a simple graph with a vertex map into `ℂ` and a set of complex points for each edge,
+assume every point common to the arcs of two different unordered edges is the image of a shared
+vertex. Then the arcs of two edges with no shared vertex are disjoint. -/
+private lemma edgeArc_disjoint_of_intersection {V : Type*} {G : SimpleGraph V}
+    {vertex : V → ℂ} {arc : ∀ {x y : V}, G.Adj x y → Set ℂ}
+    (hinter : ∀ {x y z w : V} (hxy : G.Adj x y) (hzw : G.Adj z w) (p : ℂ),
+      s(x, y) ≠ s(z, w) → p ∈ arc hxy → p ∈ arc hzw →
+        ∃ v, (v = x ∨ v = y) ∧ (v = z ∨ v = w) ∧ vertex v = p)
+    {x y z w : V} (hxy : G.Adj x y) (hzw : G.Adj z w)
+    (hxz : x ≠ z) (hxw : x ≠ w) (hyz : y ≠ z) (hyw : y ≠ w) :
+    Disjoint (arc hxy) (arc hzw) := by
+  rw [Set.disjoint_left]
+  intro p hp hp'
+  have hedge : Ne s(x, y) s(z, w) := by simp [hxz, hxw]
+  obtain ⟨v, hvxy, hvzw, _hv⟩ := hinter hxy hzw p hedge hp hp'
+  rcases hvxy with rfl | rfl
+  · exact hvzw.elim hxz hxw
+  · exact hvzw.elim hyz hyw
+
 lemma triangularStraightEdgeArc_disjoint_of_intersection
     (hinter : TriangularStraightEdgeIntersectionProperty)
     {x y z w : Site 2}
     (hxy : triangularGraph.Adj x y) (hzw : triangularGraph.Adj z w)
     (hxz : Ne x z) (hxw : Ne x w) (hyz : Ne y z) (hyw : Ne y w) :
     Disjoint (Set.range (triangularStraightEdgeArc hxy))
-      (Set.range (triangularStraightEdgeArc hzw)) := by
-  rw [Set.disjoint_left]
-  intro p hp hp'
-  have hedge : Ne s(x, y) s(z, w) := by
-    intro he
-    rw [Sym2.eq_iff] at he
-    rcases he with h | h
-    · exact hxz h.1
-    · exact hxw h.1
-  obtain ⟨v, hvxy, hvzw, _hv⟩ := hinter hxy hzw p hedge hp hp'
-  rcases hvxy with rfl | rfl
-  · rcases hvzw with rfl | rfl
-    · exact hxz rfl
-    · exact hxw rfl
-  · rcases hvzw with rfl | rfl
-    · exact hyz rfl
-    · exact hyw rfl
+      (Set.range (triangularStraightEdgeArc hzw)) :=
+  edgeArc_disjoint_of_intersection hinter hxy hzw hxz hxw hyz hyw
 
 lemma hexagonalStraightEdgeArc_disjoint_of_intersection
     (hinter : HexagonalStraightEdgeIntersectionProperty)
@@ -103,23 +107,8 @@ lemma hexagonalStraightEdgeArc_disjoint_of_intersection
     (hxy : hexagonalGraph.Adj x y) (hzw : hexagonalGraph.Adj z w)
     (hxz : Ne x z) (hxw : Ne x w) (hyz : Ne y z) (hyw : Ne y w) :
     Disjoint (Set.range (hexagonalStraightEdgeArc hxy))
-      (Set.range (hexagonalStraightEdgeArc hzw)) := by
-  rw [Set.disjoint_left]
-  intro p hp hp'
-  have hedge : Ne s(x, y) s(z, w) := by
-    intro he
-    rw [Sym2.eq_iff] at he
-    rcases he with h | h
-    · exact hxz h.1
-    · exact hxw h.1
-  obtain ⟨v, hvxy, hvzw, _hv⟩ := hinter hxy hzw p hedge hp hp'
-  rcases hvxy with rfl | rfl
-  · rcases hvzw with rfl | rfl
-    · exact hxz rfl
-    · exact hxw rfl
-  · rcases hvzw with rfl | rfl
-    · exact hyz rfl
-    · exact hyw rfl
+      (Set.range (hexagonalStraightEdgeArc hzw)) :=
+  edgeArc_disjoint_of_intersection hinter hxy hzw hxz hxw hyz hyw
 
 /-! ## B. The periodic plane embeddings -/
 

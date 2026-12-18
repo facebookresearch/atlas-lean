@@ -51,6 +51,19 @@ theorem pcy_toSubgraph_neighbor_of_fourThin {a : Site 2} (Vc : (hypercubicLattic
   rw [Subgraph.mem_neighborSet, SimpleGraph.Walk.adj_toSubgraph_iff_mem_edges]
   exact hthin u v hu hv hadj
 
+/-- In a four-thin cycle, any set of lattice neighbors on the walk of a walk site `u` has at most
+two elements. -/
+private theorem pcy_ncard_le_two_of_subset_support_neighbors {a : Site 2}
+    (Vc : (hypercubicLattice 2).Walk a a) (hcyc : Vc.IsCycle) (hthin : mci_FourThin Vc)
+    {u : Site 2} (hu : u ∈ Vc.support) (S : Set (Site 2))
+    (hS : ∀ v ∈ S, (hypercubicLattice 2).Adj u v ∧ v ∈ Vc.support) :
+    S.ncard ≤ 2 := by
+  have hsub : S ⊆ Vc.toSubgraph.neighborSet u := fun v hv =>
+    pcy_toSubgraph_neighbor_of_fourThin Vc hthin hu (hS v hv).2 (hS v hv).1
+  have hfin : (Vc.toSubgraph.neighborSet u).Finite := Vc.finite_neighborSet_toSubgraph
+  have hle := Set.ncard_le_ncard hsub hfin
+  rwa [hcyc.ncard_neighborSet_toSubgraph_eq_two hu] at hle
+
 /-- A cycle with a site that has three distinct lattice neighbors on the walk has a thick point. -/
 theorem pcy_thickPoint_of_three_support_neighbors {a : Site 2}
     (Vc : (hypercubicLattice 2).Walk a a) (hcyc : Vc.IsCycle)
@@ -62,34 +75,17 @@ theorem pcy_thickPoint_of_three_support_neighbors {a : Site 2}
     kns_ThickPoint Vc := by
   rw [kns_thickPoint_iff_not_fourThin]
   intro hthin
-  have m1 : v₁ ∈ Vc.toSubgraph.neighborSet u :=
-    pcy_toSubgraph_neighbor_of_fourThin Vc hthin hu hv1 h1
-  have m2 : v₂ ∈ Vc.toSubgraph.neighborSet u :=
-    pcy_toSubgraph_neighbor_of_fourThin Vc hthin hu hv2 h2
-  have m3 : v₃ ∈ Vc.toSubgraph.neighborSet u :=
-    pcy_toSubgraph_neighbor_of_fourThin Vc hthin hu hv3 h3
-  have hcard := hcyc.ncard_neighborSet_toSubgraph_eq_two hu
-  have hfin : (Vc.toSubgraph.neighborSet u).Finite := Vc.finite_neighborSet_toSubgraph
-  have hsub : ({v₁, v₂, v₃} : Set (Site 2)) ⊆ Vc.toSubgraph.neighborSet u := by
-    intro x hx; simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-    rcases hx with rfl | rfl | rfl <;> assumption
+  have hle := pcy_ncard_le_two_of_subset_support_neighbors Vc hcyc hthin hu
+    ({v₁, v₂, v₃} : Set (Site 2)) (by rintro x (rfl | rfl | rfl) <;> constructor <;> assumption)
   have h3card : ({v₁, v₂, v₃} : Set (Site 2)).ncard = 3 := by
     rw [Set.ncard_eq_three]; exact ⟨v₁, v₂, v₃, hne12, hne13, hne23, rfl⟩
-  have hle := Set.ncard_le_ncard hsub hfin
-  rw [h3card, hcard] at hle
   omega
 
 /-- In a four-thin cycle, every walk site has at most two lattice neighbors on the walk. -/
 theorem pcy_le_two_support_neighbors {a : Site 2} (Vc : (hypercubicLattice 2).Walk a a)
     (hcyc : Vc.IsCycle) (hthin : mci_FourThin Vc) {u : Site 2} (hu : u ∈ Vc.support) :
-    {v : Site 2 | (hypercubicLattice 2).Adj u v ∧ v ∈ Vc.support}.ncard ≤ 2 := by
-  have hsub : {v : Site 2 | (hypercubicLattice 2).Adj u v ∧ v ∈ Vc.support}
-      ⊆ Vc.toSubgraph.neighborSet u := by
-    rintro v ⟨hadj, hv⟩
-    exact pcy_toSubgraph_neighbor_of_fourThin Vc hthin hu hv hadj
-  have hfin : (Vc.toSubgraph.neighborSet u).Finite := Vc.finite_neighborSet_toSubgraph
-  have hle := Set.ncard_le_ncard hsub hfin
-  rwa [hcyc.ncard_neighborSet_toSubgraph_eq_two hu] at hle
+    {v : Site 2 | (hypercubicLattice 2).Adj u v ∧ v ∈ Vc.support}.ncard ≤ 2 :=
+  pcy_ncard_le_two_of_subset_support_neighbors Vc hcyc hthin hu _ fun _ hv => hv
 
 /-- A cycle through `(x, y)` that also visits its west, east and south neighbors has a thick point.
 -/
@@ -160,19 +156,20 @@ theorem pcy_fig8_not_cycle : ¬ wpc_fig8.IsCycle := by
     SimpleGraph.Walk.end_mem_tail_support pcy_fig8_B_not_nil
   exact hdisj _ hA _ hB rfl
 
-theorem pcy_fjord_on_32 : (![3, 2] : Site 2) ∈ sdc_fjord.support := by
+/-- The fjord visits every site `(3, y)` with `0 ≤ y ≤ 3`. -/
+private theorem pcy_fjord_on_3 (y : ℤ) (h0 : 0 ≤ y) (h3 : y ≤ 3) :
+    (![3, y] : Site 2) ∈ sdc_fjord.support := by
   unfold sdc_fjord
   simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
     SimpleGraph.Walk.support_reverse, List.mem_reverse]
   right; left
-  exact sdc_vsegUp_mem' 3 0 3 2 (by norm_num) (by norm_num)
+  exact sdc_vsegUp_mem' 3 0 3 y h0 h3
 
-theorem pcy_fjord_on_30 : (![3, 0] : Site 2) ∈ sdc_fjord.support := by
-  unfold sdc_fjord
-  simp only [SimpleGraph.Walk.mem_support_append_iff, SimpleGraph.Walk.support_copy,
-    SimpleGraph.Walk.support_reverse, List.mem_reverse]
-  right; left
-  exact sdc_vsegUp_mem' 3 0 3 0 (by norm_num) (by norm_num)
+theorem pcy_fjord_on_32 : (![3, 2] : Site 2) ∈ sdc_fjord.support :=
+  pcy_fjord_on_3 2 (by norm_num) (by norm_num)
+
+theorem pcy_fjord_on_30 : (![3, 0] : Site 2) ∈ sdc_fjord.support :=
+  pcy_fjord_on_3 0 (by norm_num) (by norm_num)
 
 /-- The throat site `(3, 1)` of the fjord has three distinct lattice neighbors `(3, 0)`, `(3, 2)`,
 `(4, 1)` on the walk. -/
@@ -196,18 +193,10 @@ theorem pcy_fjord_throat_three_neighbors :
 
 /-- If the fjord were a cycle, it would have a thick point at its throat. -/
 theorem pcy_fjord_three_support_neighbors (hcyc : sdc_fjord.IsCycle) :
-    kns_ThickPoint sdc_fjord :=
-  pcy_thickPoint_of_three_support_neighbors sdc_fjord hcyc
-    (u := (![3, 1] : Site 2)) (v₁ := (![3, 0] : Site 2)) (v₂ := (![3, 2] : Site 2))
-    (v₃ := (![4, 1] : Site 2))
-    mci_fjord_on_31
-    (by rw [hypercubicLattice_adj, Fin.sum_univ_two]; decide)
-    (by rw [hypercubicLattice_adj, Fin.sum_univ_two]; decide)
-    (by rw [hypercubicLattice_adj, Fin.sum_univ_two]; decide)
-    pcy_fjord_on_30 pcy_fjord_on_32 sdc_fjord_on_41
-    (by intro h; have := congrFun h 1; simp at this)
-    (by intro h; have := congrFun h 0; simp only [Matrix.cons_val_zero] at this; omega)
-    (by intro h; have := congrFun h 0; simp only [Matrix.cons_val_zero] at this; omega)
+    kns_ThickPoint sdc_fjord := by
+  obtain ⟨hu, h1, h2, h3, hv1, hv2, hv3, hne12, hne13, hne23⟩ := pcy_fjord_throat_three_neighbors
+  exact pcy_thickPoint_of_three_support_neighbors sdc_fjord hcyc hu h1 h2 h3 hv1 hv2 hv3
+    hne12 hne13 hne23
 
 end Lattice
 

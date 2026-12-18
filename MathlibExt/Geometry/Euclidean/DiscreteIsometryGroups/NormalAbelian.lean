@@ -425,10 +425,6 @@ def closureLinearPartLT (r : ℝ) : Subgroup (E ≃ᵃⁱ[ℝ] E) :=
   Subgroup.closure {φ | φ ∈ Γ ∧ ‖(φ.linearIsometryEquiv : E →L[ℝ] E) - 1‖ < r}
 
 omit [FiniteDimensional ℝ E] in
-theorem closureLinearPartLT_le (r : ℝ) : closureLinearPartLT Γ r ≤ Γ :=
-  (Subgroup.closure_le _).2 fun _ h ↦ h.1
-
-omit [FiniteDimensional ℝ E] in
 /-- `closureLinearPartLT Γ r` is normal in `Γ`. -/
 theorem normal_closureLinearPartLT (r : ℝ) : ((closureLinearPartLT Γ r).subgroupOf Γ).Normal := by
   refine ⟨fun n hn g ↦ ?_⟩
@@ -533,7 +529,8 @@ theorem exists_abelian_normal_finiteIndex :
   obtain ⟨t, -, htfin, ht⟩ := finite_cover_balls_of_compact (isCompact_setOf_norm_map E)
     (show (0 : ℝ) < (1 / 2) / 2 by norm_num)
   have : Finite t := htfin
-  refine ⟨Nat.card t, fun Γ _ ↦ ⟨closureLinearPartLT Γ (1 / 2), closureLinearPartLT_le Γ _,
+  refine ⟨Nat.card t, fun Γ _ ↦ ⟨closureLinearPartLT Γ (1 / 2),
+    (Subgroup.closure_le _).2 fun _ h ↦ h.1,
     normal_closureLinearPartLT Γ _, ?_, fun v hv ↦ constVAdd_mem_closureLinearPartLT Γ
     (by norm_num) hv, (index_closureLinearPartLT_le Γ ht).1,
     (index_closureLinearPartLT_le Γ ht).2⟩⟩

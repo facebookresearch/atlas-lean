@@ -262,21 +262,10 @@ public theorem cylinder_r2f_odd {T : Type*} [Fintype T] [DecidableEq T]
       ∑ d ∈ n.divisors,
         Nat.totient d * Fintype.card T ^ ((n * m - n) / Nat.lcm d 2) *
           tileFixedCount σ d ^ (n / d) := by
-  classical
-  let paired (d : ℕ) := Fintype.card T ^ ((n * m - n) / Nat.lcm d 2)
-  let middle (d : ℕ) := tileFixedCount σ d ^ (n / d)
   have inv (t : T) : σ (σ t) = t := by simpa [sq] using DFunLike.congr_fun hσ t
   rw [cylinderShiftSum]
   simp_rw [cylinder_r2f_odd.shiftCount n m _ σ inv hm]
-  calc
-    _ = ∑ d ∈ n.divisors, ∑ a : ZMod n with addOrderOf a = d, paired d * middle d := by
-      rw [Finset.sum_fiberwise_eq_sum_filter']
-      have mem (a : ZMod n) : addOrderOf a ∈ n.divisors :=
-        Nat.mem_divisors.mpr ⟨by simpa using addOrderOf_dvd_card (x := a), NeZero.ne n⟩
-      simp [mem, paired, middle]
-    _ = _ := Finset.sum_congr rfl fun d hd => by
-      have dvd : d ∣ Fintype.card (ZMod n) := by simpa using (Nat.mem_divisors.mp hd).1
-      simp only [Finset.sum_const, smul_eq_mul, IsAddCyclic.card_addOrderOf_eq_totient dvd,
-        paired, middle, Nat.mul_assoc]
+  simpa only [Nat.mul_assoc] using sum_zmod_addOrderOf n fun d =>
+    Fintype.card T ^ ((n * m - n) / Nat.lcm d 2) * tileFixedCount σ d ^ (n / d)
 
 end MetaMathlibExt

@@ -410,7 +410,7 @@ private def mobile (A B : Finset ℕ) (T : Set X) (x : X) : Prop :=
 private def facet (A B : Finset ℕ) (T : Set X) : Set X :=
   {x | mobile A B T x ∧ ∀ C, C ⊂ B → ¬ mobile A C T x}
 
-private lemma facet_comparable {A B : Finset ℕ} {T : Set X} {x y : X} (_hB : B ⊆ A)
+private lemma facet_comparable {A B : Finset ℕ} {T : Set X} {x y : X}
     (hx : x ∈ facet A B T) (hy : y ∈ facet A B T) (hxy : leA A x y) : eqA B x y := by
   classical
   obtain ⟨z, hz, hzxB, hzxA⟩ := hx.1.2
@@ -455,7 +455,7 @@ private lemma facet_cover (A : Finset ℕ) (T : Set X) {x : X} (hx : x ∈ edge 
     exact hx.2 (upper_lt_crown hy.1 hlt')
   exact ⟨B, hBA, hBne, hBx, hmin⟩
 
-private lemma facet_union_cd (A B : Finset ℕ) (hB : B ⊆ A) (T : Set X)
+private lemma facet_union_cd (A B : Finset ℕ) (T : Set X)
     (D : (B → ℝ) → Set X) (hD : ∀ w, CD (D w))
     (hsub : ∀ w, D w ⊆ closure (T ∩ facet A B T ∩ {x | ∀ i : B, x i = w i})) :
     CD (⋃ w, D w) := by
@@ -465,7 +465,7 @@ private lemma facet_union_cd (A B : Finset ℕ) (hB : B ⊆ A) (T : Set X)
   obtain ⟨g, q, hg, hq, hqt⟩ := approximate_closures hf (fun k => hsub (w k) (hw k))
   obtain ⟨k, hk, hkA⟩ := descending_subseq A hqt
   have heq (j : ℕ) : w (g (k j)) = w (g (k 0)) := by
-    have hc := facet_comparable hB (hq (k j)).1.2 (hq (k 0)).1.2
+    have hc := facet_comparable (hq (k j)).1.2 (hq (k 0)).1.2
       (fun i hi => hkA i hi (Nat.zero_le j))
     funext i
     exact ((hq (k j)).2 i).symm.trans ((hc i i.2).trans ((hq (k 0)).2 i))
@@ -976,7 +976,7 @@ private lemma cell_union_cd (A : Finset ℕ) (m : ℕ) (D : (A → ℤ) → Set 
   exact heq ▸ hw
 
 private lemma rank_covers (U : X → Set X) (r : X → ℕ)
-    (hUr : ∀ x, box x (r x) ⊆ U x) (m : ℕ) (A : Finset ℕ) (_hAm : A ⊆ Finset.range m)
+    (hUr : ∀ x, box x (r x) ⊆ U x) (m : ℕ) (A : Finset ℕ)
     (R : Set X) (hR : broom (Finset.range m \ A) R) (w : A → ℤ)
     {q x : X} (hq : q ∈ R) (hx : x ∈ R) (hqm : r q = m)
     (hqcell : q ∈ cell A m w) (hxcell : x ∈ cell A m w) (hqx : leA A q x) : x ∈ U q := by
@@ -1023,7 +1023,7 @@ private lemma facet_kernel (U : X → Set X) (r : X → ℕ) (P : Set X) (hP : I
   refine ⟨F, ?_, ?_, ?_⟩
   · apply cd_iUnion_finite
     intro B
-    exact facet_union_cd A B.val B.property S (D B) (hDc B) (hDs B)
+    exact facet_union_cd A B.val S (D B) (hDc B) (hDs B)
   · intro x hx
     obtain ⟨B, hx⟩ := mem_iUnion.mp hx
     obtain ⟨w, hx⟩ := mem_iUnion.mp hx
@@ -1073,7 +1073,7 @@ private lemma bottom_kernel (U : X → Set X) (P : Set X) (hP : IsClosed P)
 private lemma local_rank_kernel (U : X → Set X) (hU : ∀ x, IsOpen (U x))
     (r : X → ℕ) (hUr : ∀ x, box x (r x) ⊆ U x)
     (P : Set X) (hP : IsClosed P) (m : ℕ) (A : Finset ℕ) (hA : A.Nonempty)
-    (hAm : A ⊆ Finset.range m) (R : Set X) (hRc : IsClosed R) (hRP : R ⊆ P)
+    (R : Set X) (hRc : IsClosed R) (hRP : R ⊆ P)
     (hRb : broom (Finset.range m \ A) R) (w : A → ℤ)
     (T : Set X) (hTR : T ⊆ R) (hTc : T ⊆ cell A m w) (hTr : ∀ x ∈ T, r x = m)
     (hIH : ∀ B ⊆ A, B.Nonempty → ∀ S, IsClosed S → S ⊆ P →
@@ -1098,7 +1098,7 @@ private lemma local_rank_kernel (U : X → Set X) (hU : ∀ x, IsOpen (U x))
     by_cases hxQ : x ∈ Q
     · obtain ⟨e, he, hex⟩ := hEcov hxQ
       have heT := hQT (hEQ he)
-      exact ⟨e, Or.inr he, rank_covers U r hUr m A hAm R hRb w
+      exact ⟨e, Or.inr he, rank_covers U r hUr m A R hRb w
         (hTR heT) (hTR hx) (hTr e heT) (hTc heT) (hTc hx) (ltA_leA hex)⟩
     · exact covers_mono subset_union_left (hDcov ⟨hx, hxQ⟩)
 
@@ -1143,7 +1143,7 @@ private lemma rank_kernel (U : X → Set X) (hU : ∀ x, IsOpen (U x))
         exact ih (A \ B) hproper (Finset.sdiff_subset.trans hAm)
           (hAn.mono_left Finset.sdiff_subset) S hSc hSP hSb
       have hw (w : A → ℤ) : kernel U (R ∩ cell A m w) {x ∈ R ∩ cell A m w | r x = m} := by
-        apply local_rank_kernel U hU r hUr P hP m A hA hAm R hRc hRP hRb w
+        apply local_rank_kernel U hU r hUr P hP m A hA R hRc hRP hRb w
           {x ∈ R ∩ cell A m w | r x = m}
         · exact fun x hx => hx.1.1
         · exact fun x hx => hx.1.2
