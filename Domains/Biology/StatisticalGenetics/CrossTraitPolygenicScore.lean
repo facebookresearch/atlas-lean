@@ -20,21 +20,22 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 Effects of `m` markers on a first trait are estimated in a training sample, and the estimates are
 summed into a polygenic score `Ŝ = ∑ k, β̂ k x k` over the genotypes `x k` of individuals of an
 independent target sample, where the score predicts a second trait
-`Y₂ = ∑ k, β₂ k x k + e` (Dudbridge 2013).
+`Y₂ = ∑ k, β₂ k x k + E₂` (Dudbridge 2013).
 
 ## The model
 
-* **Effects and estimates** (`CrossTraitPRSModel`), on a probability space `(Ω, μ)`: the
-  effect-estimate model `PRSModel` of the first trait (effects `β k`, estimation errors `e k`,
-  estimates `β̂ k = β k + e k`, raw second moments `∫ β k β l = (h² / m) [k = l]`,
-  `∫ e k e l = s² [k = l]`, `∫ β k e l = 0`), and effects `β₂ k` on the second trait with
-  `∫ β k β₂ k = σ₁₂` and `∫ e k β₂ k = 0`. For mean-zero effects and errors these are the
-  variances `σ₁² = h² / m` and `s²`, the covariance `σ₁₂` and the independence conditions of
-  the cited model.
+* **Effects and estimates** (`CrossTraitPRSModel`), on a measure space `(Ω, μ)` (a probability
+  space in the main results): the effect-estimate model `PRSModel` of the first trait (effects
+  `β k`, estimation errors `e k`, estimates `β̂ k = β k + e k`, raw second moments
+  `∫ β k β l = (h² / m) [k = l]`, `∫ e k e l = s² [k = l]`, `∫ β k e l = 0`), and effects `β₂ k`
+  on the second trait with `∫ β k β₂ k = σ₁₂` and `∫ e k β₂ k = 0`. For a probability measure and
+  mean-zero effects and errors these are the variances `σ₁² = h² / m` and `s²`, the covariance
+  `σ₁₂` and the zero-covariance conditions that the cited model's independence assumptions give.
 * **Target sample**, on a probability space `(Ξ, ν)`: genotypes `x k` with raw second moments
   `∫ x j x k = [j = k]` (standardized, uncorrelated markers when they have mean zero) and an
-  error `e`. The joint law is the product `μ ⊗ ν`, so the target sample is independent of the
-  effects and of the estimates. The error need not be uncorrelated with the genotypes.
+  error `E₂`. The joint law is the product `μ ⊗ ν`, so the target sample is independent of the
+  effects and of the estimates. The error need not be uncorrelated with the genotypes; the cited
+  model takes it independent of them.
 * `polygenicScore w x (ω, ξ) = ∑ k, w k ω * x k ξ`; variances and covariances are Mathlib's
   `Var[·; μ.prod ν]` and `cov[·, ·; μ.prod ν]`, and `R²` is the squared correlation
   `LDScoreLiability.corrSq` under `μ ⊗ ν`.
@@ -49,7 +50,7 @@ independent target sample, where the score predicts a second trait
   (`PRSModel.accuracySq_eq_of_s2`); `R²`, and with it the power of the association test
   (`associationPower`), is unchanged when every estimate is multiplied by one nonzero factor `A`;
   and the mean squared error `M(A) = ∫ (A β̂ k - β k)²` satisfies
-  `M(A) - M(1) = (A - 1) ((A + 1) (σ₁² + 1 / n₁) - 2 σ₁²)`, decreases exactly for
+  `M(A) - M(1) = (A - 1) ((A + 1) (σ₁² + 1 / n₁) - 2 σ₁²)`, is below `M(1)` exactly for
   `(σ₁² - 1 / n₁) / (σ₁² + 1 / n₁) < A < 1`, is smallest at `A = σ₁² / (σ₁² + 1 / n₁)` with
   value `σ₁² (1 / n₁) / (σ₁² + 1 / n₁)`, and `M(2) - M(1) = σ₁² + 3 / n₁`.
 
@@ -62,9 +63,11 @@ dot product of the weights, so `Var(Ŝ)` is `𝔼[β̂ᵀ β̂]`, given by `PRSM
 The cross term of the error vanishes because `𝔼[β̂ k] = 0`. Under the product law the moment
 formulas hold exactly; the cited paper states them as approximations for finitely many markers
 that become equalities as the number of markers grows. The power of the association test
-(`associationPower`) depends on the score only through `R²`. The factor `σ₁² / (σ₁² + 1 / n₁)`
-minimizes the mean squared error; that it is the posterior-mean factor under a normal prior, as
-in the cited paper, is not treated here.
+(`associationPower`) depends on the score only through `R²`. The cited paper states the unchanged
+power and correlation for its posterior-mean factor; for every nonzero factor `R²` and the power
+are unchanged, while the correlation changes sign when the factor is negative. The factor
+`σ₁² / (σ₁² + 1 / n₁)` minimizes the mean squared error; that it is the posterior-mean factor under
+a normal prior, as in the cited paper, is not treated here.
 
 ## References
 
@@ -110,7 +113,7 @@ structure CrossTraitPRSModel (μ : Measure Ω) (m : ℕ) extends PRSModel μ m w
   memLp_beta2 : ∀ k, MemLp (beta2 k) 2 μ
   /-- `∫ β k β₂ k = σ₁₂`. -/
   integral_beta_mul_beta2 : ∀ k, ∫ ω, beta k ω * beta2 k ω ∂μ = sigma12
-  /-- The estimation errors are orthogonal to the effects on the second trait:
+  /-- Each marker's estimation error is orthogonal to its effect on the second trait:
   `∫ e k β₂ k = 0`. -/
   integral_err_mul_beta2 : ∀ k, ∫ ω, err k ω * beta2 k ω ∂μ = 0
 
@@ -333,12 +336,12 @@ $\int \beta_k e_l \, d\mu = 0$, $\int \beta_k \beta_{2,k} \, d\mu = \sigma_{12}$
 $\int e_k \beta_{2,k} \, d\mu = 0$, with estimates $\hat\beta_k = \beta_k + e_k$; write
 $\sigma_1^2 = h^2/m$. Let $n_1 \ge 1$ be a natural
 number with $s^2 = 1/n_1$, and suppose $\int \hat\beta_k \, d\mu = 0$ for every $k$. Let
-$x_1, \dots, x_m$ and $e$ be square-integrable real functions on $\Xi$ with
+$x_1, \dots, x_m$ and $E_2$ be square-integrable real functions on $\Xi$ with
 $\int x_j x_k \, d\nu = 1$ if $j = k$ and $0$ otherwise. On $\Omega \times \Xi$, under the product
 measure $\mu \otimes \nu$, let $\hat S(\omega, \xi) = \sum_k \hat\beta_k(\omega) x_k(\xi)$ and
-$Y_2(\omega, \xi) = \sum_k \beta_{2,k}(\omega) x_k(\xi) + e(\xi)$, and for functions $S$, $Y$ let
-$R^2(S, Y) = \operatorname{cov}(S, Y)^2 / (\operatorname{Var}(S) \operatorname{Var}(Y))$, read as
-$0$ when the denominator is $0$. Then:
+$Y_2(\omega, \xi) = \sum_k \beta_{2,k}(\omega) x_k(\xi) + E_2(\xi)$, and for functions $S$, $Y$
+let $R^2(S, Y) = \operatorname{cov}(S, Y)^2 / (\operatorname{Var}(S) \operatorname{Var}(Y))$. Here
+and below, a quotient is read as $0$ when its denominator is $0$. Then:
 
 1. $\operatorname{Var}(\hat S) = m(\sigma_1^2 + 1/n_1)$,
    $\operatorname{cov}(\hat S, Y_2) = m\sigma_{12}$ and
@@ -353,8 +356,8 @@ $0$ when the denominator is $0$. Then:
    $1 - \Phi(c_+ - \sqrt{\lambda}) + \Phi(c_- - \sqrt{\lambda})$ of the association test for every
    target sample size $n_2$ and level $\alpha$, where $c_+ = \Phi^{-1}(1 - \alpha/2)$,
    $c_- = \Phi^{-1}(\alpha/2)$ and $\lambda = n_2 R^2/(1 - R^2)$ ($\Phi$ the standard normal
-   distribution function, $\Phi^{-1}(u)$ its quantile for $0 < u < 1$ and $0$ otherwise, $x/0$ and
-   the square root of a negative number read as $0$);
+   distribution function, $\Phi^{-1}(u)$ its quantile for $0 < u < 1$ and $0$ otherwise, and the
+   square root of a negative number read as $0$);
 4. for every $k$, writing $M(A) = \int (A\hat\beta_k - \beta_k)^2 \, d\mu$ for real $A$ and
    $A^* = \sigma_1^2/(\sigma_1^2 + 1/n_1)$:
    $M(A) - M(1) = (A - 1)((A + 1)(\sigma_1^2 + 1/n_1) - 2\sigma_1^2)$ for every $A$;
@@ -364,11 +367,13 @@ $0$ when the denominator is $0$. Then:
 
 Source: [F. Dudbridge, *Power and Predictive Accuracy of Polygenic Risk Scores* (Results, (2),
 (4) and (5); Methods, Quantitative model, (7), Linear regression and Shrinkage
-estimation)][dudbridge2013power], where the markers are independent and standardised, the effects
-are random over markers with mean zero, the estimation errors have variance approximately
-$1/n_1$, and the moment formulas of (7) are stated as approximations for finitely many markers
-that become equalities as the number of markers grows; the per-marker mean squared errors of
-claim 4 are derived here. -/
+estimation)][dudbridge2013power], where the markers are independent and standardised, the errors
+of the traits are independent of the markers, the effects are random over markers with mean zero,
+the estimation errors have variance approximately $1/n_1$, the moment formulas of (7) are stated
+as approximations for finitely many markers that become equalities as the number of markers
+grows, and the unchanged power and correlation of claim 3 are stated for the posterior-mean factor
+$\sigma_1^2/(\sigma_1^2 + 1/n_1)$ of a normal prior; claim 3 for every other factor and the
+per-marker mean squared errors of claim 4 are derived here. -/
 theorem corrSq_polygenicScore_of_s2 [IsProbabilityMeasure μ] [IsProbabilityMeasure ν]
     (hm : m ≠ 0) {n₁ : ℕ} (hn₁ : n₁ ≠ 0) (hs : D.s2 = 1 / n₁)
     (hmean : ∀ k, ∫ ω, D.betaHat k ω ∂μ = 0) {x : Fin m → Ξ → ℝ} (hx : ∀ k, MemLp (x k) 2 ν)

@@ -20,7 +20,8 @@ effect-estimate model `P1` of the genomic-prediction tests (effect `had 1`, erro
 `h² = s² = 1/4`) and the same effect `had 1` on the second trait (`σ₁₂ = 1/4`). The target sample
 is a second copy of `μ4` with genotype `2 · had 1` (second moment `1`). The moment formulas give
 `Var(Ŝ) = 1/2`, `cov(Ŝ, Y₂) = 1/4` and, with no target error, `R² = 1/2`; the power of the
-association test at zero `R²` is the level of the test.
+association test at zero `R²` is the level of the test. Two examples use the theorem beyond the
+cited setting: a negative factor `A = -1`, and a target error equal to the genotype itself.
 -/
 
 @[expose] public section
@@ -121,6 +122,30 @@ example (k : Fin 1) :
     norm_num
   · rw [h2]
     norm_num
+
+/-- A negative common factor, `A = -1`, leaves `R²` unchanged. -/
+example :
+    corrSq (μ4.prod μ4)
+        (polygenicScore (fun k ω => -1 * crossWitness.betaHat k ω) targetGenotype)
+        (fun z => polygenicScore crossWitness.beta2 targetGenotype z + (0 : Fin 4 → ℝ) z.2) =
+      corrSq (μ4.prod μ4) (polygenicScore crossWitness.betaHat targetGenotype)
+        (fun z => polygenicScore crossWitness.beta2 targetGenotype z + (0 : Fin 4 → ℝ) z.2) := by
+  obtain ⟨-, -, -, -, h3, -⟩ := crossWitness.corrSq_polygenicScore_of_s2 one_ne_zero
+    four_ne_zero s2_crossWitness integral_betaHat_crossWitness memLp_targetGenotype
+    integral_targetGenotype_mul (e := 0) MemLp.of_discrete
+  exact (h3 (-1) (by norm_num)).1
+
+/-- A target error equal to the genotype itself, so correlated with it, still gives
+`cov(Ŝ, Y₂) = 1 · 1/4`. -/
+example :
+    cov[polygenicScore crossWitness.betaHat targetGenotype,
+      fun z => polygenicScore crossWitness.beta2 targetGenotype z + targetGenotype 0 z.2;
+      μ4.prod μ4] = 1 / 4 := by
+  obtain ⟨-, hC, -⟩ := crossWitness.corrSq_polygenicScore_of_s2 one_ne_zero four_ne_zero
+    s2_crossWitness integral_betaHat_crossWitness memLp_targetGenotype
+    integral_targetGenotype_mul (memLp_targetGenotype 0)
+  rw [hC]
+  norm_num [crossWitness]
 
 /-- At `R² = 0` the power of the association test is its level `α`, for `0 < α < 1`. -/
 example (n₂ : ℕ) {α : ℝ} (h0 : 0 < α) (h1 : α < 1) : associationPower n₂ α 0 = α := by
