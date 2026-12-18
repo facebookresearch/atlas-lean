@@ -4,7 +4,7 @@ Algebraic independence, transcendence bases and transcendence degree, separably 
 
 - [Transcendence bases and transcendence degree](transcendence-bases-and-transcendence-degree/README.md)
 - [Rational functions over a commutative ring](rational-functions-over-a-commutative-ring/README.md)
-- [Reduced fractions of polynomials](reduced-fractions-of-polynomials/README.md)
+- [Reconstruction from a reduced polynomial fraction](reconstruction-from-a-reduced-polynomial-fractio/README.md)
 - [Degree of a rational function](degree-of-a-rational-function/README.md)
 - [Translation of rational functions](translation-of-rational-functions/README.md)
 - [Vector space dimension of a rational function field](vector-space-dimension-of-a-rational-function-fi/README.md)
