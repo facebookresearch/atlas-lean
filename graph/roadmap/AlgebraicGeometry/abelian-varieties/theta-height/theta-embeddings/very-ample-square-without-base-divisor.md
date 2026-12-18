@@ -9,6 +9,7 @@ $$
 ## Depends on
 
 - [Abelian varieties over a field](../../abelian-schemes/abelian-scheme.md)
+- [Is Ample Line](../../../schemes-and-morphisms/projective-varieties-and-ample-line-systems/is-ample-line.md)
 - [The complete linear system map](complete-linear-system-map.md)
 
 ## Expansion
