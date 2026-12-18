@@ -8,7 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-import CSLibExt.Languages.IMP.ProbabilisticProgramRunTime
+import CSLibExt.Languages.IMP.ProbabilisticProgramRunTimeSpace
 
 /-!
 # Consumer tests for run-times
@@ -21,7 +21,7 @@ products with a function bounded by one are evaluated state by state.
 
 open OmegaCompletePartialOrder Cslib.IMP.ProbabilisticProgram
 
-namespace CSLibExtTest.Languages.IMP.ProbabilisticProgramRunTimeTests
+namespace CSLibExtTest.Languages.IMP.ProbabilisticProgramRunTimeSpaceTests
 
 variable {Var Val : Type*}
 
@@ -52,4 +52,4 @@ stays below the run-time. -/
 example (p f : RunTime Var Val) (hp : ∀ σ, p σ ≤ 1) : (∀ σ, (p * f) σ = p σ * f σ) ∧ p * f ≤ f :=
   ⟨fun _ => rfl, fun σ => mul_le_of_le_one_left zero_le (hp σ)⟩
 
-end CSLibExtTest.Languages.IMP.ProbabilisticProgramRunTimeTests
+end CSLibExtTest.Languages.IMP.ProbabilisticProgramRunTimeSpaceTests
