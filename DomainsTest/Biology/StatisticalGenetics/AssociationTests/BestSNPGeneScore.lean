@@ -20,6 +20,8 @@ public import Mathlib.MeasureTheory.Constructions.Pi
   `1 - 0.99² = 0.0199`, between the two.
 * With no gene property the corrected z-score is the best-SNP z-score, and the corrected gene
   p-value is the best-SNP p-value.
+* With one constant gene property the corrected z-score of each of two genes is its best-SNP
+  z-score minus the mean of the two, and the corrected z-scores sum to zero.
 * A non-vacuity witness for the null-law theorems: the coordinates of the product of three
   uniform laws on `[0, 1]`. -/
 
@@ -112,6 +114,33 @@ example (V : Matrix (Fin 2) (Fin 0) ℝ) (g : Fin 2) :
   have hbest : bestSNPPValue I2 p3 g (I2_nonempty g) = 1 / 100 := bestSNPPValue_p3
   rw [correctedPValue, correctedZScore_noProperty, one_sub_cdf_bestSNPZScore _ _ _ _
     (by rw [hbest]; norm_num), hbest]
+
+/-! ### The regression on one constant property -/
+
+/-- One gene property, equal to `1` for both genes. -/
+def constantProperty : Matrix (Fin 2) (Fin 1) ℝ := fun _ _ => 1
+
+/-- With one constant property the regression fits the mean of the best-SNP z-scores, so the
+corrected z-score of a gene is its best-SNP z-score minus the mean of the two. -/
+example (I : Fin 2 → Finset (Fin 3)) (hI : ∀ g, (I g).Nonempty) (g : Fin 2) :
+    correctedZScore I hI p3 constantProperty g = bestSNPZScore I p3 g (hI g) -
+      (bestSNPZScore I p3 0 (hI 0) + bestSNPZScore I p3 1 (hI 1)) / 2 := by
+  have hβ : (fun _ : Fin 1 => (bestSNPZScore I p3 0 (hI 0) + bestSNPZScore I p3 1 (hI 1)) / 2) ∈
+      rssMinimizers constantProperty (fun g => bestSNPZScore I p3 g (hI g)) :=
+    (rss_le_iff_normal _ _ _).2 (by
+      ext r
+      simp only [constantProperty, mulVec, dotProduct, transpose_apply, Fin.sum_univ_two,
+        Finset.univ_unique, Finset.sum_singleton, one_mul]
+      ring)
+  rw [correctedZScore_eq_of_mem_rssMinimizers I hI p3 constantProperty hβ g]
+  simp [constantProperty, mulVec, dotProduct]
+
+/-- With one constant property the corrected z-scores are orthogonal to it: they sum to zero. -/
+example (I : Fin 2 → Finset (Fin 3)) (hI : ∀ g, (I g).Nonempty) :
+    correctedZScore I hI p3 constantProperty 0 + correctedZScore I hI p3 constantProperty 1 =
+      0 := by
+  simpa [constantProperty, Fin.sum_univ_two] using
+    sum_mul_correctedZScore_eq_zero I hI p3 constantProperty 0
 
 /-! ### A non-vacuity witness for the null laws -/
 

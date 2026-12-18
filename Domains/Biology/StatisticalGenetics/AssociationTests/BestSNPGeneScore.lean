@@ -60,8 +60,11 @@ every gene property) and `sidakPValue_mem_Icc` (the Šidák gene p-value lies in
   give larger z-scores, and the corrected p-value is the upper tail `1 - Φ(ε_g)`; with no gene
   property the corrected p-value is `p_g^min` again for `p_g^min ∈ (0, 1)`
   (`one_sub_cdf_bestSNPZScore`). The source computes the z-score from the standard normal law
-  without naming the tail; its Table 1 reports positive correlations between the z-scores and
-  gene size, while larger genes receive more significant scores, which is the upper-tail reading.
+  with mean `0` and standard deviation `1` without naming the tail. In its Results (p. 4), larger
+  genes receive more significant scores (Figure S2) and Table 1 reports positive correlations
+  between the z-scores and gene size, which rules out the lower tail `Φ⁻¹(p)`; of the remaining
+  readings, the one-sided upper tail is the one under which the corrected p-value is `p_g^min`
+  again when no property is corrected for.
 * The step-wise selection of the gene properties is not modeled. The columns of the matrix `V`
   are the properties of the final model, and the corrected z-scores are the least-squares
   residuals of that model. The source's final model keeps five of its six candidate properties
@@ -75,9 +78,10 @@ every gene property) and `sidakPValue_mem_Icc` (the Šidák gene p-value lies in
 
 * [A. V. Segrè, DIAGRAM Consortium, MAGIC investigators, L. Groop, V. K. Mootha, M. J. Daly and
   D. Altshuler, *Common Inherited Variation in Mitochondrial Genes Is Not Enriched for
-  Associations with Type 2 Diabetes or Related Glycemic Traits* (Results, Table 1; Materials and
-  Methods, Steps 1–3 and the comparison to analytical gene score correction methods,
-  Eqs. (1)–(5))][segre2010mitochondrial].
+  Associations with Type 2 Diabetes or Related Glycemic Traits* (Results, p. 4, Table 1 and
+  Figure S2; Materials and Methods, Steps 1–3, the comparison to analytical gene score correction
+  methods, Eqs. (1)–(5), and the subsection on identifying confounders on gene association
+  scores)][segre2010mitochondrial].
 -/
 
 @[expose] public section
@@ -159,11 +163,12 @@ $$\beta \mapsto \sum_{g = 0}^{m - 1} \Bigl(z_g - \sum_{r \in R} \beta_r v_{gr}\B
 
 Source: introduced here, for the corrected gene z-score of [A. V. Segrè et al., *Common Inherited
 Variation in Mitochondrial Genes Is Not Enriched for Associations with Type 2 Diabetes or Related
-Glycemic Traits* (Materials and Methods, Step 3, Eqs. (2) and (3), p. 11)][segre2010mitochondrial],
-which is defined there by a regression fitted over all genes by step-wise multiple linear
-regression, a property entering at $p < 0.05$ and leaving at $p > 0.1$, on five gene properties:
-gene size and the numbers of SNPs, of independent SNPs, of recombination hotspots and of linkage
-disequilibrium units per kilobase. -/
+Glycemic Traits* (Materials and Methods, Step 3, Eqs. (2) and (3), p. 11, and the subsection on
+identifying confounders on gene association scores, p. 12)][segre2010mitochondrial], which is
+defined there by a regression fitted over all genes by step-wise multiple linear regression, a
+property entering at $p < 0.05$ and leaving at $p > 0.1$, on five gene properties: gene size and
+the numbers of SNPs, of independent SNPs, of recombination hotspots and of linkage disequilibrium
+units per kilobase. -/
 noncomputable def correctedZScore (I : Fin m → Finset S) (hI : ∀ g, (I g).Nonempty) (p : S → ℝ)
     (V : Matrix (Fin m) R ℝ) (g : Fin m) : ℝ :=
   let z : Fin m → ℝ := fun g => bestSNPZScore I p g (hI g)
@@ -214,7 +219,7 @@ and $|b|^y \cos(\pi y)$ for $b < 0$, that is, for $p_g^{\min} > 1$.
 Source: [A. V. Segrè et al., *Common Inherited Variation in Mitochondrial Genes Is Not Enriched
 for Associations with Type 2 Diabetes or Related Glycemic Traits* (Materials and Methods,
 comparison to analytical gene score correction methods, Eq. (5),
-pp. 11–12)][segre2010mitochondrial], which uses this exponent to adjust Šidák's correction for
+p. 12)][segre2010mitochondrial], which uses this exponent to adjust Šidák's correction for
 linkage disequilibrium, taking about half of the SNPs of a region to be in tight linkage
 disequilibrium. -/
 noncomputable def modifiedSidakPValue (I : G → Finset S) (p : S → ℝ) (g : G)
