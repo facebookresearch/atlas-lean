@@ -63,20 +63,72 @@ example : maxMatchingEntropy left right (labelledEdgeIndicator {0}) = 0 := by
 
 -- A boundary point with one zero coordinate need not have zero entropy: the two remaining
 -- parallel labels each have marginal 1/2 and the maximum is log 2, in nats.
-example : let x : Fin 3 → ℝ := fun e => if e = 2 then 0 else 1 / 2
-    maxMatchingEntropy left right x = Real.log 2 := by
-  intro x
+private noncomputable def boundary (e : Fin 3) : ℝ := if e = 2 then 0 else 1 / 2
+
+private lemma convex_feasible : Convex ℝ (labelledPerfectMatchingPolytope left right) := by
+  rw [labelledPerfectMatchingPolytope_eq_convexHull]; exact convex_convexHull ..
+
+private lemma boundary_mem : boundary ∈ labelledPerfectMatchingPolytope left right := by
   have hm (i : Fin 3) := labelledEdgeIndicator_mem_labelledPerfectMatchingPolytope
     (oneEdge i).property
-  have hK : Convex ℝ (labelledPerfectMatchingPolytope left right) := by
-    rw [labelledPerfectMatchingPolytope_eq_convexHull]; exact convex_convexHull ..
-  have mix := hK (hm 0) (hm 1) (a := (1/2 : ℝ)) (b := 1/2) (by norm_num) (by norm_num)
-    (by norm_num)
+  have mix := convex_feasible (hm 0) (hm 1) (a := (1/2 : ℝ)) (b := 1/2) (by norm_num)
+    (by norm_num) (by norm_num)
   have he : (1/2 : ℝ) • labelledEdgeIndicator (oneEdge 0).val +
-      (1/2 : ℝ) • labelledEdgeIndicator (oneEdge 1).val = x := by
+      (1/2 : ℝ) • labelledEdgeIndicator (oneEdge 1).val = boundary := by
     ext e
-    fin_cases e <;> norm_num [x, oneEdge, indicator]
-  rw [he] at mix
-  rw [entropy_at mix]
-  norm_num [x, Fin.sum_univ_succ, Real.negMulLog, Real.log_div]
+    fin_cases e <;> norm_num [boundary, oneEdge, indicator]
+  exact he ▸ mix
+
+private lemma boundary_entropy : maxMatchingEntropy left right boundary = Real.log 2 := by
+  rw [entropy_at boundary_mem]
+  norm_num [boundary, Fin.sum_univ_succ, Real.negMulLog, Real.log_div]
   ring
+
+open Set Filter Topology
+
+-- Giving the third label weight s while rescaling the other two to (1-s)/2 approaches
+-- the face from within the polytope. The limit is the positive face entropy, not zero.
+example : let path (s : Set.Icc (0 : ℝ) 1) :=
+      (1 - s.val) • boundary + s.val • labelledEdgeIndicator (oneEdge 2).val
+    Tendsto (fun s => maxMatchingEntropy left right (path s))
+      (𝓝 (⟨0, by simp⟩ : Set.Icc (0 : ℝ) 1)) (𝓝 (Real.log 2)) := by
+  intro path
+  have hc : Continuous (maxMatchingEntropy left right ∘ path) :=
+    (continuousOn_maxMatchingEntropy left right).comp_continuous (by dsimp [path]; fun_prop)
+      (fun s => convex_feasible boundary_mem
+        (labelledEdgeIndicator_mem_labelledPerfectMatchingPolytope (oneEdge 2).property)
+        (sub_nonneg.mpr s.property.2) s.property.1 (by ring))
+  let z : Set.Icc (0 : ℝ) 1 := ⟨0, by simp⟩
+  have hz : (maxMatchingEntropy left right ∘ path) z = Real.log 2 := by
+    simpa [z, path, Function.comp_def] using boundary_entropy
+  change Tendsto (maxMatchingEntropy left right ∘ path) (𝓝 z) (𝓝 (Real.log 2))
+  rw [← hz]
+  exact hc.continuousAt.tendsto
+
+-- Relative neighborhoods are essential. Negative weight on the third edge is infeasible,
+-- yet such vectors approach the same face point. The off-polytope value defaults to zero.
+example : LowerSemicontinuousWithinAt (maxMatchingEntropy left right)
+      (labelledPerfectMatchingPolytope left right) boundary ∧
+    ¬LowerSemicontinuousAt (maxMatchingEntropy left right) boundary := by
+  constructor
+  · exact lowerSemicontinuousOn_maxMatchingEntropy left right (fun _ => Bool.false_ne_true)
+      (by decide) boundary boundary_mem
+  · intro hl
+    let bad (s : ℝ) (i : Fin 3) : ℝ := if i = 2 then -s else 1/2
+    have cont : Continuous bad := by
+      apply continuous_pi; intro i; by_cases hi : i = 2 <;> simp [bad, hi] <;> fun_prop
+    have atZero : bad 0 = boundary := by ext i; simp [bad, boundary]
+    have tend : Tendsto bad (𝓝[>] (0 : ℝ)) (𝓝 boundary) := atZero ▸ cont.continuousWithinAt
+    have pos : 0 < maxMatchingEntropy left right boundary := by
+      rw [boundary_entropy]; exact Real.log_pos (by norm_num)
+    obtain ⟨s, hs, hpos⟩ := (eventually_mem_nhdsWithin.and (tend.eventually (hl 0 pos))).exists
+    have empty : {p : PMF Outcome | matchingEdgeMarginals left right p = bad s} = ∅ := by
+      apply Set.eq_empty_iff_forall_notMem.mpr
+      intro p hp
+      have h := congrFun (show matchingEdgeMarginals left right p = bad s from hp) 2
+      simp only [marginal_eq_prob, bad, ite_true] at h
+      have := ENNReal.toReal_nonneg (a := p (oneEdge 2))
+      change 0 < s at hs
+      linarith
+    change 0 < maxMatchingEntropy left right (bad s) at hpos
+    simp [maxMatchingEntropy, empty] at hpos
