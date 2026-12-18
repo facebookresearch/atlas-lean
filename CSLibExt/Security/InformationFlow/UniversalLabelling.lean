@@ -21,8 +21,8 @@ Variables and addresses are natural numbers; constants are parametrized by `C`.
 Partial maps retain domains, and closures retain their captured environments.
 The error outcome records a failed no-sensitive-upgrade check; ill-formed operations
 without an applicable rule are stuck. No termination or noninterference claim is made.
-The recursive value relation below is the page's H-equivalence, distinct from the
-fixed-policy relation `Cslib.Security.InformationFlow.LowEquiv`.
+The recursive value relation `ValueEquiv` is H-equivalence of values, distinct from the
+fixed-policy low equivalence of stores, `Cslib.Security.InformationFlow.LowEquiv`.
 
 ## Implementation notes
 
