@@ -7,6 +7,7 @@ The coefficients throughout are in $D=\mathbb Z[\mathbb P]$ for a torsion-free a
 - [An alternating product identity on a cycle](cyclic-product-cancellation.md)
 - [The exchange product around a cycle reduces to proper subsets](cycle-product-relation.md)
 - [The cycle relation straightens without the full cycle product](straightened-cycle-relation.md)
+- [Coprimality of a seed's exchange polynomials](coprime-seed.md)
 
 ## One seed and its exchange pairs
 
