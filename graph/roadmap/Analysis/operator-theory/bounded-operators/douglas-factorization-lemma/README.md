@@ -17,3 +17,4 @@
 - [Douglas' lemma: majorization gives a norm-bounded factor](exists-factorization-of-majorization.md)
 - [Douglas' lemma: majorization iff factorization](majorization-iff-exists-factorization.md)
 - [Douglas' lemma: range inclusion iff majorization](range-le-iff-majorization.md)
+- [Realizing one compressed resolvent in a spectral interval](realizing-one-compressed-resolvent-in-a-spectral-interval.md)
