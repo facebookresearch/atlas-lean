@@ -17,12 +17,13 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.ForecastHorizonUnlock
 
-/-- **Return at a review, including the value of the realized forecast state.** A
-forecaster and an opposing label chooser act simultaneously. Correct A forecasts
-pay $a$, correct B forecasts pay $b$, and errors pay nothing. The forecaster who
-plays A with probability $z$ pays $c$ if the realized forecast changes. A true flag
-stands for A in both the public previous forecast and the opposing label. The
-respective next values $U,V$ are discounted by $d$; the opponent minimizes return.
+/-- **Return at a review, including the value of the realized forecast state.** For reals
+$a,b,c,d,U,V,z$ and flags for the previous forecast and the label (true stands for A), the
+value is $r-s+d(zU+(1-z)V)$, where $r=az$ for label A and $r=b(1-z)$ for label B, and
+$s=c(1-z)$ after a previous A and $s=cz$ after a previous B. When $0\le z\le1$, this is the
+forecaster's expected return against that label when it forecasts A with probability $z$:
+correct A and B forecasts pay $a$ and $b$, errors pay nothing, changing the forecast costs $c$,
+and the next values $U$ (after A) and $V$ (after B) are discounted by $d$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, evaluates continuation play
@@ -78,15 +79,18 @@ private theorem geometric (k eta D : ℝ) (kp : 0 < k) (ep : 0 < eta) (eu : eta 
     rw [min_eq_left (le_of_not_ge low), min_eq_left sat, min_eq_left (by linarith only [sat, cmp])]
 
 /-- **An irreversible last-review forecast can become mixed with enough reviews left.**
-Suppose $0<a<c<b$ and $0<d<1$. Put $p=b/(a+b)$, $k=(1-p)(b-c)$, $h=dp$
+Suppose $0<a<c<b$ and $0<d<1$, with $a,b$ the rewards, $c$ the switching fee and $d$ the
+discount of `payout`. Put $p=b/(a+b)$, $k=(1-p)(b-c)$, $h=dp$
 and $D=(2p-1)c$. With $n$ reviews left, the difference of security values from
 previous A rather than B is $G_n=\min(D,k(1-h^n)/(1-h))$. At a review with $n$
 further reviews, the only optimal A probability from previous A is $p$. From
 previous B it is zero below the threshold $dG_n=c-a$, any number in $[0,p]$
 at equality, and $p$ above. Some finite horizon makes holding B strictly suboptimal
 exactly when $c-a<dD$. At the critical fee the threshold is never reached at a
-finite horizon. The zero terminal values and the security comparisons against
-both actual labels characterize the entire two-state value sequence uniquely.
+finite horizon. Here the two-state value sequence is the unique one with zero terminal
+values in which each value from previous A or B is the greatest, over $z\in[0,1]$, of the
+smaller of the two `payout` values for labels A and B (the opponent minimizes the return), with
+the next values as continuation.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, explains backward evaluation.
