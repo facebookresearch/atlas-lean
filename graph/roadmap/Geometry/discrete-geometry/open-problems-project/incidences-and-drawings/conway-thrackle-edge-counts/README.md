@@ -5,7 +5,10 @@ The [extremal question](conways-question-on-thrackle-edge-counts.md) allows curv
 - [The question as posed](conways-question-on-thrackle-edge-counts.md)
 - [The straight-line edge bound](straight-line-thrackle-edge-bound.md)
 - [The reduction for drawings by arcs](thrackle-reduction-to-even-cycle-pairs.md)
-- [The three shapes of a leafless bicyclic graph](leafless-bicyclic-graph-shapes.md)
+- [Branch degrees in a leafless bicyclic graph](branch-degrees-in-a-leafless-bicyclic-graph.md)
+- [Maximal bare paths and returning cycles](maximal-bare-paths-and-returning-cycles.md)
+- [Decomposition into maximal bare paths](decomposition-into-maximal-bare-paths.md)
+- [Cycle and path forms of a leafless bicyclic graph](cycle-and-path-forms-of-a-leafless-bicyclic-graph.md)
 - [Conway's odd-cycle doubling gives a bipartite graph](conway-odd-cycle-doubling.md)
 
 ## Drawing conventions
