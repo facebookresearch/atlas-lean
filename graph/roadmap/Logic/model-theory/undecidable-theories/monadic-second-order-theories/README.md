@@ -5,7 +5,6 @@ Monadic second-order theories of orders, trees and the natural numbers, alone or
 - [Monadic second-order logic with one binary relation](monadic-second-order-logic-one-binary-relation.md)
 - [Universal closure over a finite block of variables](universal-closure-of-first-order-formula.md)
 - [Truth of a formula after universally quantifying a finite block of variables](universal-closure-preserves-truth-in-a-structure.md)
-- [Validity and entailment of first-order sentences](validity-and-entailment-of-first-order-sentences.md)
 - [Monadic second-order consequence with one binary relation is undecidable](undecidability-of-mso-consequence-binary.md)
 - [Cardinality relations on finite sets of naturals](cardinality-relations-on-finite-sets.md)
 - [Chain logic of the binary tree with MSO on tree levels is undecidable](chain-logic-of-the-binary-tree-with-mso-on.md)
