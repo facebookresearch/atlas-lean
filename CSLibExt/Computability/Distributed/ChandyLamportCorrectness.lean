@@ -14,28 +14,30 @@ public import CSLibExt.Computability.Distributed.ChandyLamportReordering
 # Correctness of the Chandy–Lamport snapshot algorithm
 
 The Chandy–Lamport algorithm, superimposed on a FIFO system of `ChandyLamportSystem.lean`, and
-its correctness. A process records its state spontaneously or when it receives its first marker,
-and then sends a marker along each of its outgoing channels; the state it records for an incoming
-channel is the sequence of messages it receives along that channel after recording its state and
-before receiving the marker along it.
+its correctness. A process records its state spontaneously or when it receives its first marker.
+After recording, it sends one marker along each channel leading from it, before any further
+message along that channel. The state it records for a channel leading to it is the sequence of
+messages it receives along that channel after recording its state and before receiving the marker
+along it.
 
-* `SnapshotState`, `SnapshotStep`, `System.snapshotLTS`: the states and steps of a FIFO system
-  running the algorithm, with markers in transit along the channels, and its transition system.
+* `SnapshotState`, `System.snapshotLTS`: the states of a FIFO system running the algorithm, with
+  markers in transit along the channels, and its transition system.
 * `SnapshotState.Terminated`, `SnapshotState.recordedState`: termination, and the recorded
   global state.
 * `snapshot_correct`: Theorem 1 of Chandy and Lamport. In a run that ends with the algorithm
   terminated, the events of the system form a computation, and a computation that permutes the
   events between the initiation and the termination of the algorithm passes through the recorded
-  global state; so the recorded state is reachable from the global state at initiation, the
-  global state at termination is reachable from it, and stable properties transfer accordingly.
+  global state. So the recorded state is reachable from the global state at initiation, and the
+  global state at termination is reachable from it: a stable property that holds at initiation
+  holds in the recorded state, and one that holds in the recorded state holds at termination.
 
 ## Implementation notes
 
-A process sends its markers in the step in which it records its state, which the marker-sending
-rule allows. The algorithm is initiated by one or more processes that record their states
-spontaneously. Termination is assumed rather than derived: in the source (§3.3), a strongly
-connected network, along which every marker is received in finite time, ensures that every
-process records its state once some process has recorded its own.
+The steps of the algorithm (`SnapshotStep`) are a helper type without a page of its own: events
+of the system, spontaneous recordings, the sending of the marker along a channel, and the receipt
+of the marker at the head of a channel. Termination is assumed rather than derived: in the source
+(§3.3), a strongly connected network, along which every marker is received in finite time,
+ensures that every process records its state once some process has recorded its own.
 
 ## References
 
@@ -47,266 +49,266 @@ process records its state once some process has recorded its own.
 
 namespace Cslib.Distributed.ChandyLamport
 
-variable {P Q M : Type*}
+variable {P C Q M : Type*}
 
 /-! ### The Chandy–Lamport snapshot algorithm -/
 
 /-- **States of a FIFO system running the Chandy–Lamport algorithm.** Such a state gives the
-state of every process; for every ordered pair of processes $i, j$, the items in transit along the
-channel from $i$ to $j$, oldest first, each a message or a marker; the state that each process has
-recorded, if it has recorded one; for every ordered pair of processes $i, j$, the messages that
-$j$ has recorded for the channel from $i$ to $j$; and whether $j$ has received the marker sent
-along that channel.
+state of every process; for every channel $c$, the items in transit along $c$, oldest first, each
+a message or a marker; the state that each process has recorded, if it has recorded one; for every
+channel $c$, the messages recorded for $c$; and whether the marker along $c$ has been sent and
+whether it has been received.
 
 Source: introduced here, for the marker algorithm of [K. M. Chandy and L. Lamport, *Distributed
 snapshots: determining global states of distributed systems* (§3.2)][chandy1985snapshots]. -/
 @[ext]
-structure SnapshotState (P Q M : Type*) where
+structure SnapshotState (P C Q M : Type*) where
   /-- The state of each process. -/
   state : P → Q
-  /-- `chan i j` lists the items in transit from `i` to `j`, oldest first: `some m` is the
-  message `m` and `none` is a marker. -/
-  chan : P → P → List (Option M)
+  /-- `chan c` lists the items in transit along `c`, oldest first: `some m` is the message `m`
+  and `none` is a marker. -/
+  chan : C → List (Option M)
   /-- The state recorded by each process, if it has recorded one. -/
   recorded : P → Option Q
-  /-- `chanRecord i j` lists the messages that `j` has recorded for the channel from `i`. -/
-  chanRecord : P → P → List M
-  /-- `markerReceived i j` says whether `j` has received the marker from `i`. -/
-  markerReceived : P → P → Bool
+  /-- `chanRecord c` lists the messages recorded for the channel `c`. -/
+  chanRecord : C → List M
+  /-- `markerSent c` says whether the marker along `c` has been sent. -/
+  markerSent : C → Bool
+  /-- `markerReceived c` says whether the marker along `c` has been received. -/
+  markerReceived : C → Bool
 
-/-- **Steps of the Chandy–Lamport algorithm.** A step of a FIFO system running the
-Chandy–Lamport algorithm is an event of the system, the spontaneous recording of its state by a
-process, or the receipt by a process $j$ of the marker at the head of the channel from a process
-$i$.
-
-Source: introduced here, for the marker algorithm of [K. M. Chandy and L. Lamport, *Distributed
-snapshots: determining global states of distributed systems* (§3.2)][chandy1985snapshots]. -/
-inductive SnapshotStep (P Q M : Type*) where
-  /-- An event of the system. -/
-  | event (e : Event P Q M) : SnapshotStep P Q M
-  /-- Process `p` records its state spontaneously. -/
-  | record (p : P) : SnapshotStep P Q M
-  /-- Process `j` receives the marker at the head of the channel from `i`. -/
-  | marker (i j : P) : SnapshotStep P Q M
+-- The steps of the algorithm: an event of the system, the spontaneous recording of its state by
+-- the process `p`, the sending of the marker along the channel `c`, and the receipt of the marker
+-- at the head of the channel `c`.
+@[nolint docBlame]
+inductive SnapshotStep (P C Q M : Type*) where
+  /-- An event. -/
+  | event (e : Event P C Q M) : SnapshotStep P C Q M
+  /-- The process `p` records its state spontaneously. -/
+  | record (p : P) : SnapshotStep P C Q M
+  /-- The marker is sent along the channel `c`. -/
+  | sendMarker (c : C) : SnapshotStep P C Q M
+  /-- The marker at the head of the channel `c` is received. -/
+  | receiveMarker (c : C) : SnapshotStep P C Q M
 
 -- The event of the system that a step of the algorithm is, if it is one.
 @[nolint docBlame]
-def SnapshotStep.event? : SnapshotStep P Q M → Option (Event P Q M)
+def SnapshotStep.event? : SnapshotStep P C Q M → Option (Event P C Q M)
   | .event e => some e
   | _ => none
 
-private theorem filterMap_event?_cons (μ : SnapshotStep P Q M)
-    (σ : List (SnapshotStep P Q M)) :
+private theorem filterMap_event?_cons (μ : SnapshotStep P C Q M)
+    (σ : List (SnapshotStep P C Q M)) :
     (μ :: σ).filterMap SnapshotStep.event? =
       μ.event?.toList ++ σ.filterMap SnapshotStep.event? := by
   cases μ <;> rfl
 
 /-- **Termination of the Chandy–Lamport algorithm.** The algorithm has terminated in a state $A$
-on a network $G$ when every process has recorded its state and, for every edge $i \to j$ of $G$,
-process $j$ has received the marker from $i$.
+when every process has recorded its state and the marker along every channel has been received.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
 distributed systems* (§3.3)][chandy1985snapshots]. -/
-def SnapshotState.Terminated (A : SnapshotState P Q M) (net : Digraph P) : Prop :=
-  (∀ p, (A.recorded p).isSome) ∧ ∀ i j, net.Adj i j → A.markerReceived i j = true
+def SnapshotState.Terminated (A : SnapshotState P C Q M) : Prop :=
+  (∀ p, (A.recorded p).isSome) ∧ ∀ c, A.markerReceived c = true
 
 /-- **The recorded global state of the Chandy–Lamport algorithm.** The global state recorded in a
 state $A$ of the algorithm gives each process the state it has recorded (its current state if it
-has recorded none), and the channel from each process $i$ to each process $j$ the messages that
-$j$ has recorded for it.
+has recorded none), and each channel the messages recorded for it.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
 distributed systems* (§3.2, §4)][chandy1985snapshots]. -/
-def SnapshotState.recordedState (A : SnapshotState P Q M) : GlobalState P Q M :=
+def SnapshotState.recordedState (A : SnapshotState P C Q M) : GlobalState P C Q M :=
   ⟨fun p => (A.recorded p).getD (A.state p), A.chanRecord⟩
 
 /-- **The initial state of the Chandy–Lamport algorithm.** Every process is in its initial state,
-every channel is empty, and no process has recorded its state, recorded a message or received a
-marker.
+every channel is empty, no process has recorded its state, no message has been recorded, and no
+marker has been sent or received.
 
 Source: introduced here, for the marker algorithm of [K. M. Chandy and L. Lamport, *Distributed
 snapshots: determining global states of distributed systems* (§3.2)][chandy1985snapshots]. -/
-def System.snapshotInitial (sys : System P Q M) : SnapshotState P Q M :=
-  ⟨sys.init, fun _ _ => [], fun _ => none, fun _ _ => [], fun _ _ => false⟩
+def System.snapshotInitial (sys : System P C Q M) : SnapshotState P C Q M :=
+  ⟨sys.init, fun _ => [], fun _ => none, fun _ => [], fun _ => false, fun _ => false⟩
 
-variable [DecidableEq P]
+variable [DecidableEq P] [DecidableEq C]
 
--- Process `p` records its current state and adds a marker at the tail of its channel to every
--- process `j` with an edge `p → j` of the network.
+-- The process `p` records its current state.
 @[nolint docBlame]
-def SnapshotState.recordAt (A : SnapshotState P Q M) (net : Digraph P) [DecidableRel net.Adj]
-    (p : P) : SnapshotState P Q M :=
+def SnapshotState.recordAt (A : SnapshotState P C Q M) (p : P) : SnapshotState P C Q M :=
+  { A with recorded := Function.update A.recorded p (some (A.state p)) }
+
+-- The marker is added at the tail of the channel `c`.
+@[nolint docBlame]
+def SnapshotState.addMarker (A : SnapshotState P C Q M) (c : C) : SnapshotState P C Q M :=
   { A with
-    recorded := Function.update A.recorded p (some (A.state p))
-    chan := fun i j => if i = p ∧ net.Adj p j then A.chan i j ++ [none] else A.chan i j }
+    chan := Function.update A.chan c (A.chan c ++ [none])
+    markerSent := Function.update A.markerSent c true }
 
 -- The state after an event `e` of the system: the state of its process and the channel it uses
--- change as in the system, and its process records a message it receives from `i` after
--- recording its state and before receiving the marker from `i`.
+-- change as in the system, and a message it receives along a channel `c` after its process has
+-- recorded its state and before the marker along `c` has been received is recorded for `c`.
 @[nolint docBlame]
-def SnapshotState.applyEvent (A : SnapshotState P Q M) (e : Event P Q M) : SnapshotState P Q M :=
+def SnapshotState.applyEvent (A : SnapshotState P C Q M) (e : Event P C Q M) :
+    SnapshotState P C Q M :=
   { A with
     state := Function.update A.state e.proc e.post
-    chan := fun i j =>
+    chan := fun c =>
       match e.act with
-      | .internal => A.chan i j
-      | .send k m => if i = e.proc ∧ j = k then A.chan i j ++ [some m] else A.chan i j
-      | .recv k _ => if i = k ∧ j = e.proc then (A.chan i j).tail else A.chan i j
-    chanRecord := fun i j =>
+      | .internal => A.chan c
+      | .send d m => if c = d then A.chan c ++ [some m] else A.chan c
+      | .recv d _ => if c = d then (A.chan c).tail else A.chan c
+    chanRecord := fun c =>
       match e.act with
-      | .recv k m =>
-        if i = k ∧ j = e.proc ∧ (A.recorded j).isSome ∧ A.markerReceived i j = false then
-          A.chanRecord i j ++ [m]
-        else A.chanRecord i j
-      | _ => A.chanRecord i j }
+      | .recv d m =>
+        if c = d ∧ (A.recorded e.proc).isSome ∧ A.markerReceived c = false then
+          A.chanRecord c ++ [m]
+        else A.chanRecord c
+      | _ => A.chanRecord c }
 
--- The marker at the head of the channel from `i` to `j` is removed, and `j` notes that it has
--- received the marker from `i`.
+-- The marker at the head of the channel `c` is removed and noted as received.
 @[nolint docBlame]
-def SnapshotState.removeMarker (B : SnapshotState P Q M) (i j : P) : SnapshotState P Q M :=
+def SnapshotState.removeMarker (B : SnapshotState P C Q M) (c : C) : SnapshotState P C Q M :=
   { B with
-    chan := fun a b => if a = i ∧ b = j then (B.chan a b).tail else B.chan a b
-    markerReceived := fun a b => if a = i ∧ b = j then true else B.markerReceived a b }
+    chan := Function.update B.chan c (B.chan c).tail
+    markerReceived := Function.update B.markerReceived c true }
 
 /-- **The Chandy–Lamport snapshot algorithm.** The transition system of a FIFO system with the
-Chandy–Lamport algorithm superimposed on it has three kinds of steps.
+Chandy–Lamport algorithm superimposed on it has four kinds of steps.
 
-* An event $e$ of a process $p$ of the system can occur when the state of $p$ is the state of $p$
-  before $e$ and, if $e$ receives a message $m$ along the channel from a process $i$, that channel
-  has $m$ (not a marker) at its head. It changes the state of $p$ and the channel it uses as an
-  event of the system does. If $e$ receives $m$ from $i$ after $p$ has recorded its state and
-  before $p$ has received the marker from $i$, then $p$ also records $m$ for the channel from $i$,
-  after the messages it has recorded for it so far.
-* A process $p$ that has not recorded its state can record it spontaneously: it records its
-  current state and adds a marker at the tail of its channel to every process $j$ with an edge
-  $p \to j$ of the network.
-* A process $j$ can receive a marker at the head of the channel from a process $i$: if $j$ has not
-  recorded its state, it first records it, as above; then the marker is removed from the channel
-  and $j$ notes that it has received the marker from $i$.
+* An event $e$ of a process $p$ of the system can occur when the state of $p$ is its state when
+  $e$ starts; if $e$ receives a message $m$ along a channel $c$, then $c$ has $m$ (not a marker)
+  at its head; and if $e$ sends a message along a channel $c$ after $p$ has recorded its state,
+  then the marker along $c$ has been sent. It changes the state of $p$ and the channel it uses as
+  an event of the system does. If $e$ receives $m$ along $c$ after $p$ has recorded its state and
+  before the marker along $c$ has been received, then $m$ is also recorded for $c$, after the
+  messages recorded for $c$ so far.
+* A process that has not recorded its state can record its current state spontaneously.
+* The marker along a channel $c$ can be sent once the process from which $c$ leads has recorded
+  its state, if it has not been sent yet: it is added at the tail of $c$.
+* The marker at the head of a channel $c$ can be received: if the process to which $c$ leads has
+  not recorded its state, it first records its current state; then the marker is removed from $c$
+  and noted as received.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
 distributed systems* (§3.2, marker-sending and marker-receiving rules)][chandy1985snapshots]. -/
-def System.snapshotLTS (sys : System P Q M) [DecidableRel sys.net.Adj] :
-    LTS (SnapshotState P Q M) (SnapshotStep P Q M) where
+def System.snapshotLTS (sys : System P C Q M) :
+    LTS (SnapshotState P C Q M) (SnapshotStep P C Q M) where
   Tr A s A' :=
     match s with
     | .event e =>
       e ∈ sys.events ∧ A.state e.proc = e.pre ∧
-        (∀ i m, e.act = .recv i m → (A.chan i e.proc).head? = some (some m)) ∧
+        (∀ c m, e.act = .recv c m → (A.chan c).head? = some (some m)) ∧
+        (∀ c m, e.act = .send c m → (A.recorded e.proc).isSome → A.markerSent c = true) ∧
         A' = A.applyEvent e
-    | .record p => A.recorded p = none ∧ A' = A.recordAt sys.net p
-    | .marker i j =>
-      (A.chan i j).head? = some none ∧
-        A' = (if (A.recorded j).isSome then A else A.recordAt sys.net j).removeMarker i j
+    | .record p => A.recorded p = none ∧ A' = A.recordAt p
+    | .sendMarker c =>
+      (A.recorded (sys.src c)).isSome ∧ A.markerSent c = false ∧ A' = A.addMarker c
+    | .receiveMarker c =>
+      (A.chan c).head? = some none ∧
+        A' = (if (A.recorded (sys.tgt c)).isSome then A else A.recordAt (sys.tgt c)).removeMarker c
 
 /-! ### Runs of the algorithm -/
 
 section SnapshotRuns
 
-variable {sys : System P Q M}
+variable {sys : System P C Q M}
 
-private theorem applyEvent_chan (A : SnapshotState P Q M) (e : Event P Q M) (i j : P) :
-    (A.applyEvent e).chan i j =
-      if (e.recvOn i j).isSome then (A.chan i j).tail
-      else A.chan i j ++ ((e.sentOn i j).map some).toList := by
-  rcases e with ⟨p, s, s', a⟩
-  cases a with
-  | internal => simp [SnapshotState.applyEvent, Event.recvOn, Event.sentOn]
-  | send k m =>
-    simp only [SnapshotState.applyEvent, Event.recvOn, Event.sentOn]
+private theorem applyEvent_chan (A : SnapshotState P C Q M) (e : Event P C Q M) (c : C) :
+    (A.applyEvent e).chan c =
+      if (e.recvOn c).isSome then (A.chan c).tail
+      else A.chan c ++ ((e.sentOn c).map some).toList := by
+  rcases e with ⟨p, s, s', _ | ⟨d, m⟩ | ⟨d, m⟩⟩
+  · simp [SnapshotState.applyEvent, Event.recvOn, Event.sentOn]
+  · simp only [SnapshotState.applyEvent, Event.recvOn, Event.sentOn]
     split_ifs <;> simp_all
-  | recv k m =>
-    simp only [SnapshotState.applyEvent, Event.recvOn, Event.sentOn]
+  · simp only [SnapshotState.applyEvent, Event.recvOn, Event.sentOn]
     split_ifs <;> simp_all
 
-private theorem applyEvent_chanRecord (A : SnapshotState P Q M) (e : Event P Q M) (i j : P) :
-    (A.applyEvent e).chanRecord i j =
-      if (A.recorded j).isSome ∧ A.markerReceived i j = false then
-        A.chanRecord i j ++ (e.recvOn i j).toList
-      else A.chanRecord i j := by
-  rcases e with ⟨p, s, s', a⟩
-  cases a with
-  | recv k m =>
-    simp only [SnapshotState.applyEvent, Event.recvOn]
+private theorem applyEvent_chanRecord (A : SnapshotState P C Q M) (e : Event P C Q M) (c : C) :
+    (A.applyEvent e).chanRecord c =
+      if (A.recorded e.proc).isSome ∧ A.markerReceived c = false then
+        A.chanRecord c ++ (e.recvOn c).toList
+      else A.chanRecord c := by
+  rcases e with ⟨p, s, s', _ | ⟨d, m⟩ | ⟨d, m⟩⟩
+  · simp [SnapshotState.applyEvent, Event.recvOn]
+  · simp [SnapshotState.applyEvent, Event.recvOn]
+  · simp only [SnapshotState.applyEvent, Event.recvOn]
     split_ifs <;> simp_all
-  | _ => simp [SnapshotState.applyEvent, Event.recvOn]
-
-private theorem sentOn_eq_none_of_recvOn {e : Event P Q M} {i j : P} {m : M}
-    (h : e.recvOn i j = some m) : e.sentOn i j = none := by
-  rcases e with ⟨p, s, s', _ | ⟨k, m'⟩ | ⟨k, m'⟩⟩ <;> simp_all [Event.recvOn, Event.sentOn]
-
-private theorem act_of_recvOn {e : Event P Q M} {i j : P} {m : M} (h : e.recvOn i j = some m) :
-    e.act = .recv i m ∧ e.proc = j := by
-  rcases e with ⟨p, s, s', _ | ⟨k, m'⟩ | ⟨k, m'⟩⟩ <;> simp only [Event.recvOn, reduceCtorEq] at h
-  · split_ifs at h with hk
-    obtain ⟨rfl, rfl⟩ := hk
-    cases h
-    exact ⟨rfl, rfl⟩
 
 -- Bookkeeping for a run of the algorithm whose events so far are `u`: `rec p` is the number of
--- these events before `p` recorded its state, if it has; a channel carries a marker exactly when
--- its sender has recorded and the marker has not been received; and the recorded channel states
--- are the messages received after the receiver recorded and before the marker.
-private structure Inv (sys : System P Q M) (ι φ : ℕ) (A : SnapshotState P Q M)
-    (u : List (Event P Q M)) (rec : P → Option ℕ) : Prop where
-  valid : Valid sys sys.initial u
+-- these events before `p` recorded its state, if it has; a channel carries the marker exactly
+-- when the marker has been sent and not received, and no message is sent along it between the
+-- recording of its source and the sending of the marker; and the recorded channel states are the
+-- messages received after the receiver recorded and before the marker.
+private structure Inv (sys : System P C Q M) (ι φ : ℕ) (A : SnapshotState P C Q M)
+    (u : List (Event P C Q M)) (rec : P → Option ℕ) : Prop where
+  valid : sys.lts.MTr sys.initial u (run sys.initial u)
   state : A.state = (run sys.initial u).state
   rec_none : ∀ p, rec p = none → A.recorded p = none
   rec_some : ∀ p a, rec p = some a → a ≤ u.length ∧ ι ≤ a ∧ a ≤ φ ∧
     A.recorded p = some ((run sys.initial (u.take a)).state p)
-  plain : ∀ i j, (¬ sys.net.Adj i j ∨ rec i = none ∨ A.markerReceived i j = true) →
-    A.chan i j = ((sent i j u).drop (received i j u).length).map some
-  marked : ∀ i j a, sys.net.Adj i j → rec i = some a → A.markerReceived i j = false →
-    ∃ L₁ L₂, A.chan i j = L₁.map some ++ none :: L₂.map some ∧
-      L₁ ++ L₂ = (sent i j u).drop (received i j u).length ∧
-      (received i j u).length + L₁.length = (sent i j (u.take a)).length
-  done : ∀ i j, A.markerReceived i j = true → sys.net.Adj i j ∧ ∃ k a a', k ≤ u.length ∧
-    rec i = some a ∧ rec j = some a' ∧ a' ≤ k ∧
-    (received i j (u.take k)).length = (sent i j (u.take a)).length ∧
-    A.chanRecord i j = (received i j (u.take k)).drop (received i j (u.take a')).length
-  collecting : ∀ i j, A.markerReceived i j = false →
-    A.chanRecord i j = match rec j with
+  plain : ∀ c, (A.markerSent c = false ∨ A.markerReceived c = true) →
+    A.chan c = ((sent c u).drop (received c u).length).map some
+  unsent : ∀ c a, rec (sys.src c) = some a → A.markerSent c = false →
+    (sent c u).length = (sent c (u.take a)).length
+  marked : ∀ c, A.markerSent c = true → A.markerReceived c = false →
+    ∃ a L₁ L₂, rec (sys.src c) = some a ∧ A.chan c = L₁.map some ++ none :: L₂.map some ∧
+      L₁ ++ L₂ = (sent c u).drop (received c u).length ∧
+      (received c u).length + L₁.length = (sent c (u.take a)).length
+  done : ∀ c, A.markerReceived c = true → A.markerSent c = true ∧ ∃ k a a', k ≤ u.length ∧
+    rec (sys.src c) = some a ∧ rec (sys.tgt c) = some a' ∧ a' ≤ k ∧
+    (received c (u.take k)).length = (sent c (u.take a)).length ∧
+    A.chanRecord c = (received c (u.take k)).drop (received c (u.take a')).length
+  collecting : ∀ c, A.markerReceived c = false →
+    A.chanRecord c = match rec (sys.tgt c) with
       | none => []
-      | some a' => (received i j u).drop (received i j (u.take a')).length
+      | some a' => (received c u).drop (received c (u.take a')).length
 
 variable {ι φ : ℕ}
 
-private theorem received_prefix_sent {u : List (Event P Q M)} (h : Valid sys sys.initial u)
-    (i j : P) : received i j u <+: sent i j u := by
-  simpa [System.initial] using (run_chan h i j).1
+private theorem received_prefix_sent {u : List (Event P C Q M)}
+    (h : sys.lts.MTr sys.initial u (run sys.initial u)) (c : C) : received c u <+: sent c u := by
+  simpa [System.initial] using (run_chan h c).1
 
-private theorem run_initial_chan {u : List (Event P Q M)} (h : Valid sys sys.initial u)
-    (i j : P) : (run sys.initial u).chan i j = (sent i j u).drop (received i j u).length := by
-  simpa [System.initial] using (run_chan h i j).2
+private theorem run_initial_chan {u : List (Event P C Q M)}
+    (h : sys.lts.MTr sys.initial u (run sys.initial u)) (c : C) :
+    (run sys.initial u).chan c = (sent c u).drop (received c u).length := by
+  simpa [System.initial] using (run_chan h c).2
+
+private theorem rec_eq_some {A : SnapshotState P C Q M} {u : List (Event P C Q M)}
+    {rec : P → Option ℕ} (h : Inv sys ι φ A u rec) {p : P} (hp : (A.recorded p).isSome) :
+    ∃ a, rec p = some a := by
+  rcases hrp : rec p with _ | a
+  · rw [h.rec_none p hrp] at hp
+    simp at hp
+  · exact ⟨a, rfl⟩
 
 private theorem inv_initial : Inv sys ι φ sys.snapshotInitial [] (fun _ => none) where
-  valid := trivial
+  valid := LTS.MTr.refl
   state := rfl
   rec_none := fun _ _ => rfl
   rec_some := fun _ _ h => by simp at h
-  plain := fun _ _ _ => rfl
-  marked := fun _ _ _ _ h => by simp at h
-  done := fun _ _ h => by simp [System.snapshotInitial] at h
-  collecting := fun _ _ _ => rfl
+  plain := fun _ _ => rfl
+  unsent := fun _ _ h => by simp at h
+  marked := fun _ h => by simp [System.snapshotInitial] at h
+  done := fun _ h => by simp [System.snapshotInitial] at h
+  collecting := fun _ _ => rfl
 
-private theorem inv_event {A : SnapshotState P Q M} {u : List (Event P Q M)} {rec : P → Option ℕ}
-    (h : Inv sys ι φ A u rec) {e : Event P Q M} (he : e ∈ sys.events)
+private theorem inv_event {A : SnapshotState P C Q M} {u : List (Event P C Q M)}
+    {rec : P → Option ℕ} (h : Inv sys ι φ A u rec) {e : Event P C Q M} (he : e ∈ sys.events)
     (hpre : A.state e.proc = e.pre)
-    (hhead : ∀ i m, e.act = .recv i m → (A.chan i e.proc).head? = some (some m)) :
+    (hhead : ∀ c m, e.act = .recv c m → (A.chan c).head? = some (some m))
+    (hsend : ∀ c m, e.act = .send c m → (A.recorded e.proc).isSome → A.markerSent c = true) :
     Inv sys ι φ (A.applyEvent e) (u ++ [e]) rec := by
-  have hpref := received_prefix_sent h.valid
-  have hle : ∀ i j, (received i j u).length ≤ (sent i j u).length := fun i j =>
-    (hpref i j).length_le
+  have hle : ∀ c, (received c u).length ≤ (sent c u).length := fun c =>
+    (received_prefix_sent h.valid c).length_le
   have htake : ∀ a, a ≤ u.length → (u ++ [e]).take a = u.take a := fun a ha =>
     List.take_append_of_le_length ha
-  -- the channel contents after the event
-  have hchan : ∀ i j L, A.chan i j = L.map some ∨ (∃ L₁ L₂, A.chan i j =
+  -- the message an event receives is at the head of the messages in transit
+  have hchan : ∀ (c : C) (L : List M), A.chan c = L.map some ∨ (∃ L₁ L₂ : List M, A.chan c =
       L₁.map some ++ none :: L₂.map some ∧ L₁ ++ L₂ = L) →
-      L = (sent i j u).drop (received i j u).length →
-      ∀ m, e.recvOn i j = some m → L.head? = some m := by
-    rintro i j L hL rfl m hm
-    obtain ⟨hact, rfl⟩ := act_of_recvOn hm
-    have hh := hhead i m hact
+      ∀ m, e.recvOn c = some m → L.head? = some m := by
+    rintro c L hL m hm
+    have hh := hhead c m (recvOn_eq_some_iff.mp hm)
     rcases hL with hL | ⟨L₁, L₂, hL, hL'⟩
     · rw [hL, List.head?_map] at hh
       simpa using hh
@@ -316,45 +318,61 @@ private theorem inv_event {A : SnapshotState P Q M} {u : List (Event P Q M)} {re
       | cons x L₁ =>
         simp only [List.map_cons, List.cons_append, List.head?_cons, Option.some.injEq] at hh
         rw [← hL', List.cons_append, List.head?_cons, hh]
-  refine ⟨?_, ?_, h.rec_none, ?_, ?_, ?_, ?_, ?_⟩
-  · refine valid_concat.mpr ⟨h.valid, he, ?_, fun i m hact => ?_⟩
+  have hchan' : ∀ c m, e.recvOn c = some m →
+      ((sent c u).drop (received c u).length).head? = some m := by
+    intro c m hm
+    by_cases hc : A.markerSent c = false ∨ A.markerReceived c = true
+    · exact hchan c _ (Or.inl (h.plain c hc)) m hm
+    · simp only [not_or, Bool.not_eq_false, Bool.not_eq_true] at hc
+      obtain ⟨a, L₁, L₂, -, hL, hL', -⟩ := h.marked c hc.1 hc.2
+      exact hchan c _ (Or.inr ⟨L₁, L₂, hL, hL'⟩) m hm
+  refine ⟨?_, ?_, h.rec_none, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · refine mtr_concat_iff.mpr ⟨h.valid, he, ?_, fun c m hact => ?_⟩
     · rw [← h.state]
       exact hpre
-    · have hm : e.recvOn i e.proc = some m := (recvOn_of_act hact).1
-      rw [run_initial_chan h.valid]
-      by_cases hc : ¬ sys.net.Adj i e.proc ∨ rec i = none ∨ A.markerReceived i e.proc = true
-      · exact hchan i e.proc _ (Or.inl (h.plain i e.proc hc)) rfl m hm
-      · push Not at hc
-        obtain ⟨hadj, hrec, hmr⟩ := hc
-        obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.mp hrec
-        obtain ⟨L₁, L₂, hL, hL', -⟩ := h.marked i e.proc a hadj ha (by simpa using hmr)
-        exact hchan i e.proc _ (Or.inr ⟨L₁, L₂, hL, hL'⟩) rfl m hm
+    · rw [run_initial_chan h.valid]
+      exact hchan' c m (recvOn_eq_some_iff.mpr hact)
   · funext p
     rw [run_concat, next_state, ← h.state]
     simp only [SnapshotState.applyEvent, Function.update_apply, eq_comm (a := p)]
   · intro p a ha
     obtain ⟨h₁, h₂, h₃, h₄⟩ := h.rec_some p a ha
     exact ⟨by simp; omega, h₂, h₃, by rw [htake a h₁]; exact h₄⟩
-  · intro i j hc
-    rw [applyEvent_chan, h.plain i j hc, sent_concat, received_concat]
-    rcases hr : e.recvOn i j with _ | m
+  · intro c hc
+    rw [applyEvent_chan, h.plain c hc, sent_concat, received_concat]
+    rcases hr : e.recvOn c with _ | m
     · simp only [Option.isSome_none, Bool.false_eq_true, ↓reduceIte, Option.toList_none,
         List.append_nil]
-      rw [List.drop_append_of_le_length (hle i j)]
-      cases e.sentOn i j <;> simp
+      rw [List.drop_append_of_le_length (hle c)]
+      cases e.sentOn c <;> simp
     · simp [sentOn_eq_none_of_recvOn hr, List.tail_drop]
-  · intro i j a hadj ha hmr
-    obtain ⟨L₁, L₂, hL, hL', hcnt⟩ := h.marked i j a hadj ha hmr
-    have ha' := (h.rec_some i a ha).1
+  · intro c a ha hms
+    change A.markerSent c = false at hms
+    have hs : e.sentOn c = none := by
+      rcases hs : e.sentOn c with _ | m
+      · rfl
+      · have hact := sentOn_eq_some_iff.mp hs
+        have hrecd : (A.recorded e.proc).isSome := by
+          rw [← sys.src_eq_of_send e he c m hact, (h.rec_some _ a ha).2.2.2]
+          rfl
+        rw [hsend c m hact hrecd] at hms
+        exact absurd hms (by decide)
+    rw [sent_concat, hs, Option.toList_none, List.append_nil, htake a (h.rec_some _ a ha).1]
+    exact h.unsent c a ha hms
+  · intro c hms hmr
+    change A.markerSent c = true at hms
+    change A.markerReceived c = false at hmr
+    obtain ⟨a, L₁, L₂, ha, hL, hL', hcnt⟩ := h.marked c hms hmr
+    have ha' := (h.rec_some _ a ha).1
+    refine ⟨a, ?_⟩
     rw [applyEvent_chan, sent_concat, received_concat, htake a ha']
-    rcases hr : e.recvOn i j with _ | m
-    · refine ⟨L₁, L₂ ++ (e.sentOn i j).toList, ?_, ?_, by simpa using hcnt⟩
-      · cases e.sentOn i j <;> simp [hL]
-      · rw [Option.toList_none, List.append_nil, List.drop_append_of_le_length (hle i j),
+    rcases hr : e.recvOn c with _ | m
+    · refine ⟨L₁, L₂ ++ (e.sentOn c).toList, ha, ?_, ?_, by simpa using hcnt⟩
+      · cases e.sentOn c <;> simp [hL]
+      · rw [Option.toList_none, List.append_nil, List.drop_append_of_le_length (hle c),
           ← List.append_assoc, hL']
     · have hh : L₁.head? = some m := by
-        obtain ⟨hact, rfl⟩ := act_of_recvOn hr
-        have := hhead i m hact
+        have := hhead c m (recvOn_eq_some_iff.mp hr)
         rw [hL] at this
         cases L₁ with
         | nil => simp at this
@@ -365,53 +383,55 @@ private theorem inv_event {A : SnapshotState P Q M} {u : List (Event P Q M)} {re
         | cons x L₁ =>
           simp only [List.head?_cons, Option.some.injEq] at hh
           exact ⟨L₁, by rw [hh]⟩
-      refine ⟨L₁', L₂, by simp [hL], ?_, ?_⟩
+      refine ⟨L₁', L₂, ha, by simp [hL], ?_, ?_⟩
       · rw [sentOn_eq_none_of_recvOn hr, Option.toList_none, List.append_nil, Option.toList_some,
           List.length_append, List.length_singleton, ← List.tail_drop, ← hL']
         rfl
       · simp only [Option.toList_some, List.length_append, List.length_singleton] at hcnt ⊢
         simp only [List.length_cons] at hcnt
         omega
-  · intro i j hmr
-    change A.markerReceived i j = true at hmr
-    obtain ⟨hadj, k, a, a', hk, ha, ha', hak, hcnt, hrec⟩ := h.done i j hmr
-    refine ⟨hadj, k, a, a', by simp; omega, ha, ha', hak, ?_, ?_⟩
-    · rw [htake k hk, htake a (h.rec_some i a ha).1]
+  · intro c hmr
+    change A.markerReceived c = true at hmr
+    obtain ⟨hms, k, a, a', hk, ha, ha', hak, hcnt, hrec⟩ := h.done c hmr
+    refine ⟨hms, k, a, a', by simp; omega, ha, ha', hak, ?_, ?_⟩
+    · rw [htake k hk, htake a (h.rec_some _ a ha).1]
       exact hcnt
-    · have hcr : (A.applyEvent e).chanRecord i j = A.chanRecord i j := by
+    · have hcr : (A.applyEvent e).chanRecord c = A.chanRecord c := by
         rw [applyEvent_chanRecord]
         simp [hmr]
-      rw [hcr, hrec, htake k hk, htake a' (h.rec_some j a' ha').1]
-  · intro i j hmr
-    change A.markerReceived i j = false at hmr
-    have hc := h.collecting i j hmr
-    rw [applyEvent_chanRecord]
-    rcases hrj : rec j with _ | a'
-    · rw [hrj] at hc
-      simp [h.rec_none j hrj, hc]
+      rw [hcr, hrec, htake k hk, htake a' (h.rec_some _ a' ha').1]
+  · intro c hmr
+    change A.markerReceived c = false at hmr
+    have hc := h.collecting c hmr
+    rw [applyEvent_chanRecord, received_concat]
+    rcases hrj : rec (sys.tgt c) with _ | a'
     · rw [hrj] at hc
       dsimp only at hc ⊢
-      obtain ⟨ha', -, -, hrecj⟩ := h.rec_some j a' hrj
-      have hlen : (received i j (u.take a')).length ≤ (received i j u).length :=
+      rcases hr : e.recvOn c with _ | m
+      · simp [hc]
+      · have htgt := sys.tgt_eq_of_recv e he c m (recvOn_eq_some_iff.mp hr)
+        rw [ite_eq_right (by rw [← htgt, h.rec_none _ hrj]; simp), hc]
+    · rw [hrj] at hc
+      dsimp only at hc ⊢
+      obtain ⟨ha', -, -, hrecj⟩ := h.rec_some _ a' hrj
+      have hlen : (received c (u.take a')).length ≤ (received c u).length :=
         ((List.take_prefix a' u).filterMap _).length_le
-      rw [ite_eq_left (show (A.recorded j).isSome = true ∧ A.markerReceived i j = false from
-        ⟨by simp [hrecj], hmr⟩), hc, received_concat, htake a' ha',
-        List.drop_append_of_le_length hlen]
+      rw [htake a' ha', List.drop_append_of_le_length hlen, ← hc]
+      rcases hr : e.recvOn c with _ | m
+      · simp
+      · have htgt := sys.tgt_eq_of_recv e he c m (recvOn_eq_some_iff.mp hr)
+        rw [ite_eq_left ⟨by rw [← htgt, hrecj]; rfl, hmr⟩]
 
-variable [DecidableRel sys.net.Adj]
-
-private theorem inv_recordAt {A : SnapshotState P Q M} {u : List (Event P Q M)}
+private theorem inv_recordAt {A : SnapshotState P C Q M} {u : List (Event P C Q M)}
     {rec : P → Option ℕ} (h : Inv sys ι φ A u rec) {p : P} (hp : A.recorded p = none)
     (hι : ι ≤ u.length) (hφ : u.length ≤ φ) :
-    Inv sys ι φ (A.recordAt sys.net p) u (Function.update rec p (some u.length)) := by
+    Inv sys ι φ (A.recordAt p) u (Function.update rec p (some u.length)) := by
   have hrp : rec p = none := by
     by_contra hne
     obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.mp hne
     rw [(h.rec_some p a ha).2.2.2] at hp
     exact Option.some_ne_none _ hp
-  have hle : ∀ i j, (received i j u).length ≤ (sent i j u).length := fun i j =>
-    (received_prefix_sent h.valid i j).length_le
-  refine ⟨h.valid, h.state, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨h.valid, h.state, ?_, ?_, h.plain, ?_, ?_, ?_, ?_⟩
   · intro q hq
     by_cases hqp : q = p
     · subst hqp
@@ -428,115 +448,131 @@ private theorem inv_recordAt {A : SnapshotState P Q M} {u : List (Event P Q M)}
     · rw [Function.update_of_ne hqp] at hq
       obtain ⟨h₁, h₂, h₃, h₄⟩ := h.rec_some q a hq
       exact ⟨h₁, h₂, h₃, by simpa [SnapshotState.recordAt, Function.update_of_ne hqp] using h₄⟩
-  · intro i j hc
-    simp only [SnapshotState.recordAt]
-    split_ifs with hij
-    · obtain ⟨rfl, hadj⟩ := hij
-      exfalso
-      rcases hc with hc | hc | hc
-      · exact hc hadj
-      · simp at hc
-      · obtain ⟨-, k, a, -, -, ha, -⟩ := h.done i j hc
-        rw [hrp] at ha
-        simp at ha
-    · refine h.plain i j ?_
-      by_cases hip : i = p
-      · subst hip
-        exact Or.inl (fun hadj => hij ⟨rfl, hadj⟩)
-      · simpa [Function.update_of_ne hip, SnapshotState.recordAt] using hc
-  · intro i j a hadj ha hmr
-    simp only [SnapshotState.recordAt]
-    by_cases hip : i = p
-    · subst hip
-      simp only [Function.update_self, Option.some.injEq] at ha
+  · intro c a ha hms
+    by_cases hcp : sys.src c = p
+    · rw [hcp, Function.update_self, Option.some.injEq] at ha
       subst ha
-      refine ⟨(sent i j u).drop (received i j u).length, [], ?_, by simp, ?_⟩
-      · rw [ite_eq_left ⟨rfl, hadj⟩, h.plain i j (Or.inr (Or.inl hrp))]
-        simp
-      · rw [List.take_length, List.length_drop]
-        have := hle i j
-        omega
-    · rw [Function.update_of_ne hip] at ha
-      rw [ite_eq_right (fun hc => hip hc.1)]
-      exact h.marked i j a hadj ha hmr
-  · intro i j hmr
-    obtain ⟨hadj, k, a, a', hk, ha, ha', hak, hcnt, hrec⟩ := h.done i j hmr
-    have hip : i ≠ p := fun hip => by rw [hip, hrp] at ha; simp at ha
-    have hjp : j ≠ p := fun hjp => by rw [hjp, hrp] at ha'; simp at ha'
-    exact ⟨hadj, k, a, a', hk, by rw [Function.update_of_ne hip]; exact ha,
+      rw [List.take_length]
+    · rw [Function.update_of_ne hcp] at ha
+      exact h.unsent c a ha hms
+  · intro c hms hmr
+    obtain ⟨a, L₁, L₂, ha, hL⟩ := h.marked c hms hmr
+    have hcp : sys.src c ≠ p := fun hcp => by rw [hcp, hrp] at ha; simp at ha
+    exact ⟨a, L₁, L₂, by rw [Function.update_of_ne hcp]; exact ha, hL⟩
+  · intro c hmr
+    obtain ⟨hms, k, a, a', hk, ha, ha', hak, hcnt, hrec⟩ := h.done c hmr
+    have hip : sys.src c ≠ p := fun hip => by rw [hip, hrp] at ha; simp at ha
+    have hjp : sys.tgt c ≠ p := fun hjp => by rw [hjp, hrp] at ha'; simp at ha'
+    exact ⟨hms, k, a, a', hk, by rw [Function.update_of_ne hip]; exact ha,
       by rw [Function.update_of_ne hjp]; exact ha', hak, hcnt, hrec⟩
-  · intro i j hmr
-    have := h.collecting i j hmr
-    by_cases hjp : j = p
-    · subst hjp
-      simp only [hrp] at this
+  · intro c hmr
+    have := h.collecting c hmr
+    by_cases hjp : sys.tgt c = p
+    · rw [hjp, hrp] at this
+      rw [hjp, Function.update_self]
       simp [SnapshotState.recordAt, this]
-    · simpa [SnapshotState.recordAt, Function.update_of_ne hjp] using this
+    · rw [Function.update_of_ne hjp]
+      exact this
 
-omit [DecidableRel sys.net.Adj] in
-private theorem inv_removeMarker {A : SnapshotState P Q M} {u : List (Event P Q M)}
-    {rec : P → Option ℕ} (h : Inv sys ι φ A u rec) {i j : P}
-    (hhead : (A.chan i j).head? = some none) (hj : (A.recorded j).isSome) :
-    Inv sys ι φ (A.removeMarker i j) u rec := by
-  -- the channel from `i` to `j` carries a marker at its head
-  have hm : ¬ (¬ sys.net.Adj i j ∨ rec i = none ∨ A.markerReceived i j = true) := by
+private theorem inv_addMarker {A : SnapshotState P C Q M} {u : List (Event P C Q M)}
+    {rec : P → Option ℕ} (h : Inv sys ι φ A u rec) {c : C}
+    (hsrc : (A.recorded (sys.src c)).isSome) (hms : A.markerSent c = false) :
+    Inv sys ι φ (A.addMarker c) u rec := by
+  obtain ⟨a, ha⟩ := rec_eq_some h hsrc
+  have hmr : A.markerReceived c = false := by
+    by_contra hne
+    have := (h.done c (by simpa using hne)).1
+    rw [hms] at this
+    exact Bool.false_ne_true this
+  refine ⟨h.valid, h.state, h.rec_none, h.rec_some, ?_, ?_, ?_, ?_, h.collecting⟩
+  · intro d hd
+    by_cases hdc : d = c
+    · rw [hdc] at hd
+      simp [SnapshotState.addMarker, hmr] at hd
+    · simp only [SnapshotState.addMarker, Function.update_of_ne hdc] at hd ⊢
+      exact h.plain d hd
+  · intro d b hb hd
+    by_cases hdc : d = c
+    · rw [hdc] at hd
+      simp [SnapshotState.addMarker] at hd
+    · simp only [SnapshotState.addMarker, Function.update_of_ne hdc] at hd
+      exact h.unsent d b hb hd
+  · intro d hd hdr
+    by_cases hdc : d = c
+    · rw [hdc]
+      refine ⟨a, (sent c u).drop (received c u).length, [], ha, ?_, by simp, ?_⟩
+      · simp only [SnapshotState.addMarker, Function.update_self]
+        rw [h.plain c (Or.inl hms)]
+        simp
+      · rw [List.length_drop, ← h.unsent c a ha hms]
+        have := (received_prefix_sent h.valid c).length_le
+        omega
+    · simp only [SnapshotState.addMarker, Function.update_of_ne hdc] at hd hdr ⊢
+      exact h.marked d hd hdr
+  · intro d hd
+    by_cases hdc : d = c
+    · rw [hdc] at hd
+      simp [SnapshotState.addMarker, hmr] at hd
+    · simp only [SnapshotState.addMarker, Function.update_of_ne hdc] at hd ⊢
+      exact h.done d hd
+
+private theorem inv_removeMarker {A : SnapshotState P C Q M} {u : List (Event P C Q M)}
+    {rec : P → Option ℕ} (h : Inv sys ι φ A u rec) {c : C}
+    (hhead : (A.chan c).head? = some none) (hj : (A.recorded (sys.tgt c)).isSome) :
+    Inv sys ι φ (A.removeMarker c) u rec := by
+  -- the channel carries the marker at its head
+  have hm : ¬ (A.markerSent c = false ∨ A.markerReceived c = true) := by
     intro hc
-    rw [h.plain i j hc, List.head?_map] at hhead
+    rw [h.plain c hc, List.head?_map] at hhead
     simp at hhead
-  push Not at hm
-  obtain ⟨hadj, hri, hmr⟩ := hm
-  obtain ⟨a, ha⟩ := Option.ne_none_iff_exists'.mp hri
-  obtain ⟨L₁, L₂, hL, hL', hcnt⟩ := h.marked i j a hadj ha (by simpa using hmr)
+  simp only [not_or, Bool.not_eq_false, Bool.not_eq_true] at hm
+  obtain ⟨hms, hmr⟩ := hm
+  obtain ⟨a, L₁, L₂, ha, hL, hL', hcnt⟩ := h.marked c hms hmr
   obtain rfl : L₁ = [] := by
     cases L₁ with
     | nil => rfl
     | cons x L₁ => rw [hL] at hhead; simp at hhead
-  obtain ⟨a', ha'⟩ : ∃ a', rec j = some a' := by
-    rcases hrj : rec j with _ | a'
-    · rw [h.rec_none j hrj] at hj
-      simp at hj
-    · exact ⟨a', rfl⟩
-  refine ⟨h.valid, h.state, h.rec_none, h.rec_some, ?_, ?_, ?_, ?_⟩
-  · intro x y hc
-    simp only [SnapshotState.removeMarker]
-    split_ifs with hxy
-    · obtain ⟨rfl, rfl⟩ := hxy
+  obtain ⟨a', ha'⟩ := rec_eq_some h hj
+  refine ⟨h.valid, h.state, h.rec_none, h.rec_some, ?_, h.unsent, ?_, ?_, ?_⟩
+  · intro d hd
+    by_cases hdc : d = c
+    · rw [hdc]
+      simp only [SnapshotState.removeMarker, Function.update_self]
       rw [hL, ← hL']
       simp
-    · refine h.plain x y ?_
-      simpa [SnapshotState.removeMarker, hxy] using hc
-  · intro x y b hadj' hb hmr'
-    have hxy : ¬ (x = i ∧ y = j) := fun hxy => by simp [SnapshotState.removeMarker, hxy] at hmr'
-    have hmr'' : A.markerReceived x y = false := by
-      simp only [SnapshotState.removeMarker] at hmr'
-      rwa [ite_eq_right hxy] at hmr'
-    simp only [SnapshotState.removeMarker, ite_eq_right hxy]
-    exact h.marked x y b hadj' hb hmr''
-  · intro x y hmr'
-    by_cases hxy : x = i ∧ y = j
-    · obtain ⟨rfl, rfl⟩ := hxy
-      refine ⟨hadj, u.length, a, a', le_rfl, ha, ha', (h.rec_some y a' ha').1, ?_, ?_⟩
+    · simp only [SnapshotState.removeMarker, Function.update_of_ne hdc] at hd ⊢
+      exact h.plain d hd
+  · intro d hd hdr
+    have hdc : d ≠ c := fun hdc => by
+      rw [hdc] at hdr
+      simp [SnapshotState.removeMarker] at hdr
+    simp only [SnapshotState.removeMarker, Function.update_of_ne hdc] at hdr ⊢
+    exact h.marked d hd hdr
+  · intro d hd
+    by_cases hdc : d = c
+    · rw [hdc]
+      refine ⟨hms, u.length, a, a', le_rfl, ha, ha', (h.rec_some _ a' ha').1, ?_, ?_⟩
       · rw [List.take_length]
         simpa using hcnt
-      · have := h.collecting x y (by simpa using hmr)
-        simp only [ha'] at this
-        simp [SnapshotState.removeMarker, this]
-    · have hmr'' : A.markerReceived x y = true := by
-        simp only [SnapshotState.removeMarker] at hmr'
-        rwa [ite_eq_right hxy] at hmr'
-      simpa [SnapshotState.removeMarker, hxy] using h.done x y hmr''
-  · intro x y hmr'
-    have hxy : ¬ (x = i ∧ y = j) := fun hxy => by simp [SnapshotState.removeMarker, hxy] at hmr'
-    have hmr'' : A.markerReceived x y = false := by
-      simp only [SnapshotState.removeMarker] at hmr'
-      rwa [ite_eq_right hxy] at hmr'
-    simpa [SnapshotState.removeMarker] using h.collecting x y hmr''
+      · have := h.collecting c hmr
+        rw [ha'] at this
+        dsimp only at this
+        simp only [SnapshotState.removeMarker, List.take_length]
+        exact this
+    · simp only [SnapshotState.removeMarker, Function.update_of_ne hdc] at hd ⊢
+      exact h.done d hd
+  · intro d hd
+    have hdc : d ≠ c := fun hdc => by
+      rw [hdc] at hd
+      simp [SnapshotState.removeMarker] at hd
+    simp only [SnapshotState.removeMarker, Function.update_of_ne hdc] at hd
+    exact h.collecting d hd
 
--- Every finite run of the algorithm keeps the bookkeeping, as long as each recording step and
--- each receipt of a marker comes after between `ι` and `φ` events of the system.
-private theorem inv_run {σ : List (SnapshotStep P Q M)} {A₀ A : SnapshotState P Q M}
-    {As : List (SnapshotState P Q M)} (hrun : sys.snapshotLTS.Execution A₀ σ A As)
-    {u : List (Event P Q M)} {rec : P → Option ℕ} (h : Inv sys ι φ A₀ u rec)
+-- Every finite run of the algorithm keeps the bookkeeping, as long as each step of the
+-- algorithm itself comes after between `ι` and `φ` events of the system.
+private theorem inv_run {σ : List (SnapshotStep P C Q M)} {A₀ A : SnapshotState P C Q M}
+    {As : List (SnapshotState P C Q M)} (hrun : sys.snapshotLTS.Execution A₀ σ A As)
+    {u : List (Event P C Q M)} {rec : P → Option ℕ} (h : Inv sys ι φ A₀ u rec)
     (hsteps : ∀ σ₁ s σ₂, σ = σ₁ ++ s :: σ₂ → s.event? = none →
       ι ≤ u.length + (σ₁.filterMap SnapshotStep.event?).length ∧
         u.length + (σ₁.filterMap SnapshotStep.event?).length ≤ φ) :
@@ -544,7 +580,7 @@ private theorem inv_run {σ : List (SnapshotStep P Q M)} {A₀ A : SnapshotState
   induction hrun generalizing u rec with
   | refl => exact ⟨rec, by simpa using h⟩
   | @stepL A₀ A₁ A μ μs As htr hex ih =>
-    have hshift : ∀ (σ₁ : List (SnapshotStep P Q M)) s σ₂, μs = σ₁ ++ s :: σ₂ →
+    have hshift : ∀ (σ₁ : List (SnapshotStep P C Q M)) s σ₂, μs = σ₁ ++ s :: σ₂ →
         s.event? = none → ι ≤ (u ++ μ.event?.toList).length +
           (σ₁.filterMap SnapshotStep.event?).length ∧
           (u ++ μ.event?.toList).length + (σ₁.filterMap SnapshotStep.event?).length ≤ φ := by
@@ -558,51 +594,47 @@ private theorem inv_run {σ : List (SnapshotStep P Q M)} {A₀ A : SnapshotState
     rw [filterMap_event?_cons, ← List.append_assoc]
     cases μ with
     | event e =>
-      obtain ⟨he, hpre, hhead, rfl⟩ := htr
-      exact ih (inv_event h he hpre hhead) hshift
+      obtain ⟨he, hpre, hhead, hsend, rfl⟩ := htr
+      exact ih (inv_event h he hpre hhead hsend) hshift
     | record p =>
       obtain ⟨hp, rfl⟩ := htr
       obtain ⟨hι, hφ⟩ := h0 rfl
       exact ih (by simpa [SnapshotStep.event?] using inv_recordAt h hp hι hφ) hshift
-    | marker i j =>
+    | sendMarker c =>
+      obtain ⟨hsrc, hms, rfl⟩ := htr
+      exact ih (by simpa [SnapshotStep.event?] using inv_addMarker h hsrc hms) hshift
+    | receiveMarker c =>
       obtain ⟨hhead, rfl⟩ := htr
       obtain ⟨hι, hφ⟩ := h0 rfl
-      have hstep : ∃ rec₁, Inv sys ι φ ((if (A₀.recorded j).isSome then A₀ else
-          A₀.recordAt sys.net j).removeMarker i j) u rec₁ := by
-        by_cases hj : (A₀.recorded j).isSome
-        · exact ⟨rec, by simpa [hj] using inv_removeMarker h hhead hj⟩
-        · have hjn : A₀.recorded j = none := by simpa using hj
-          refine ⟨Function.update rec j (some u.length), ?_⟩
+      have hstep : ∃ rec₁, Inv sys ι φ ((if (A₀.recorded (sys.tgt c)).isSome then A₀ else
+          A₀.recordAt (sys.tgt c)).removeMarker c) u rec₁ := by
+        by_cases hj : (A₀.recorded (sys.tgt c)).isSome
+        · rw [ite_eq_left hj]
+          exact ⟨rec, inv_removeMarker h hhead hj⟩
+        · have hjn : A₀.recorded (sys.tgt c) = none := by simpa using hj
           rw [ite_eq_right hj]
-          refine inv_removeMarker (inv_recordAt h hjn hι hφ) ?_ (by simp [SnapshotState.recordAt])
-          simp only [SnapshotState.recordAt]
-          split_ifs
-          · obtain ⟨x, t, hx⟩ : ∃ x t, A₀.chan i j = x :: t := by
-              cases hc : A₀.chan i j with
-              | nil => rw [hc] at hhead; simp at hhead
-              | cons x t => exact ⟨x, t, rfl⟩
-            rw [hx] at hhead ⊢
-            simpa using hhead
-          · exact hhead
+          exact ⟨Function.update rec (sys.tgt c) (some u.length),
+            inv_removeMarker (inv_recordAt h hjn hι hφ) hhead (by simp [SnapshotState.recordAt])⟩
       obtain ⟨rec₁, h₁⟩ := hstep
-      have h₂ : Inv sys ι φ ((if (A₀.recorded j).isSome then A₀ else
-          A₀.recordAt sys.net j).removeMarker i j)
-          (u ++ (SnapshotStep.marker (Q := Q) (M := M) i j).event?.toList) rec₁ := by
+      have h₂ : Inv sys ι φ ((if (A₀.recorded (sys.tgt c)).isSome then A₀ else
+          A₀.recordAt (sys.tgt c)).removeMarker c)
+          (u ++ (SnapshotStep.receiveMarker (P := P) (Q := Q) (M := M) c).event?.toList) rec₁ := by
         simpa [SnapshotStep.event?] using h₁
       exact ih h₂ hshift
 
 end SnapshotRuns
 
-
-/-- **Correctness of the Chandy–Lamport snapshot algorithm.** Consider a FIFO system whose
-processes are connected by the channels $i \to j$ of a network $G$, and a run of the system with
-the Chandy–Lamport algorithm superimposed on it, from its initial state through a finite sequence
-of steps to a state $A$ in which the algorithm has terminated: every process has recorded its
-state and, for every channel $i \to j$ of $G$, process $j$ has received the marker from $i$. Let
+/-- **Correctness of the Chandy–Lamport snapshot algorithm.** Consider a FIFO system, with any
+processes and any channels, each leading from one process to another, and a run of the system
+with the Chandy–Lamport algorithm superimposed on it, from its initial state through finitely many
+steps to a state $A$ in which the algorithm has terminated: every process has recorded its state
+and the marker along every channel has been received. Let
 $\mathit{seq} = (e_0, \dots, e_{n-1})$ be the events of the system among these steps, in order,
-and let $\iota \le \varphi \le n$ be such that each recording step and each receipt of a marker
-comes after at least $\iota$ and at most $\varphi$ of these events. Then $\mathit{seq}$ is a
-computation of the system, with global states $S_0, \dots, S_n$, and there is a computation
+and let $\iota \le \varphi \le n$ be such that each step of the algorithm itself (a recording, or
+the sending or receipt of a marker) comes after at least $\iota$ and at most $\varphi$ of these
+events; for instance, $\iota$ and $\varphi$ can be the numbers of events before the algorithm is
+initiated and before it terminates. Then $\mathit{seq}$ is a computation of the system, with
+global states $S_0, \dots, S_n$, and there is a computation
 $\mathit{seq}' = (e'_0, \dots, e'_{n-1})$, with global states $S'_0, \dots, S'_n$ and
 $S'_n = S_n$, such that
 
@@ -610,19 +642,22 @@ $S'_n = S_n$, such that
   permutation of $e_\iota, \dots, e_{\varphi - 1}$;
 * $S'_i = S_i$ for $i \le \iota$ and for $i \ge \varphi$;
 * $S'_k = S^*$ for some $k$ with $\iota \le k \le \varphi$, where $S^*$ is the recorded global
-  state: each process is in the state it recorded and, for all processes $i$ and $j$, the channel
-  from $i$ to $j$ holds the messages that $j$ received from $i$ after recording its state and
-  before receiving the marker from $i$.
+  state: each process is in the state it recorded and each channel $c$ holds the messages that
+  the process to which $c$ leads received along $c$ after recording its state and before receiving
+  the marker along $c$.
 
 Moreover, $S^*$ is reachable from $S_\iota$, and $S_\varphi$ from $S^*$, by events of the system;
 and every predicate on global states that is preserved by each event of the system, if it holds in
 $S^*$, holds in $S_\varphi$, and if it holds in $S_\iota$, holds in $S^*$.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
-distributed systems* (§3.2, §4 Theorem 1, §5)][chandy1985snapshots]. -/
-theorem snapshot_correct (sys : System P Q M) [DecidableRel sys.net.Adj]
-    {σ : List (SnapshotStep P Q M)} {A : SnapshotState P Q M} {As : List (SnapshotState P Q M)}
-    (hrun : sys.snapshotLTS.Execution sys.snapshotInitial σ A As) (hterm : A.Terminated sys.net)
+distributed systems* (§3.2, §4 Theorem 1, §5)][chandy1985snapshots], which is stated there for
+finitely many processes and channels, with $\iota$ and $\varphi$ the numbers of events before the
+algorithm is initiated and before it terminates. -/
+theorem snapshot_correct (sys : System P C Q M)
+    {σ : List (SnapshotStep P C Q M)} {A : SnapshotState P C Q M}
+    {As : List (SnapshotState P C Q M)}
+    (hrun : sys.snapshotLTS.Execution sys.snapshotInitial σ A As) (hterm : A.Terminated)
     {ι φ : ℕ} (hιφ : ι ≤ φ) (hφ : φ ≤ (σ.filterMap SnapshotStep.event?).length)
     (hsteps : ∀ σ₁ s σ₂, σ = σ₁ ++ s :: σ₂ → s.event? = none →
       ι ≤ (σ₁.filterMap SnapshotStep.event?).length ∧
@@ -636,7 +671,7 @@ theorem snapshot_correct (sys : System P Q M) [DecidableRel sys.net.Adj]
         (∃ k, ι ≤ k ∧ k ≤ φ ∧ Ss'[k]? = some A.recordedState) ∧
         (∀ T, Ss[ι]? = some T → sys.lts.CanReach T A.recordedState) ∧
         (∀ T, Ss[φ]? = some T → sys.lts.CanReach A.recordedState T) ∧
-        ∀ y : GlobalState P Q M → Prop, sys.lts.TrInv y →
+        ∀ y : GlobalState P C Q M → Prop, sys.lts.TrInv y →
           (y A.recordedState → ∀ T, Ss[φ]? = some T → y T) ∧
           (∀ T, Ss[ι]? = some T → y T → y A.recordedState) := by
   set seq := σ.filterMap SnapshotStep.event? with hseq
@@ -645,36 +680,18 @@ theorem snapshot_correct (sys : System P Q M) [DecidableRel sys.net.Adj]
   rw [List.nil_append, ← hseq] at h
   have hrec : ∀ p, rec p = some ((rec p).getD 0) := by
     intro p
-    rcases hrp : rec p with _ | a
-    · have := hterm.1 p
-      rw [h.rec_none p hrp] at this
-      simp at this
-    · rfl
+    obtain ⟨a, ha⟩ := rec_eq_some h (hterm.1 p)
+    rw [ha]
+    rfl
   have hrs := fun p => h.rec_some p _ (hrec p)
   -- the marker receipt points, with the recorded channel states
-  have hmk : ∀ i j, ∃ k, (rec j).getD 0 ≤ k ∧
-      (received i j (seq.take k)).length = (sent i j (seq.take ((rec i).getD 0))).length ∧
-      A.chanRecord i j = (received i j (seq.take k)).drop
-        (received i j (seq.take ((rec j).getD 0))).length := by
-    intro i j
-    by_cases hadj : sys.net.Adj i j
-    · obtain ⟨-, k, a, a', -, ha, ha', hak, hcnt, hcr⟩ := h.done i j (hterm.2 i j hadj)
-      refine ⟨k, by simpa [ha'] using hak, by simpa [ha] using hcnt, by simpa [ha'] using hcr⟩
-    · have hsp : sent i j seq <+: [] := by rw [sent_eq_nil_of_not_adj h.valid hadj]
-      have hr : ∀ x, received i j (seq.take x) = [] := fun x =>
-        List.prefix_nil.mp (((((List.take_prefix x seq).filterMap _)).trans
-          (received_prefix_sent h.valid i j)).trans hsp)
-      have hs' : ∀ x, sent i j (seq.take x) = [] := fun x =>
-        List.prefix_nil.mp (((List.take_prefix x seq).filterMap _).trans hsp)
-      have hr' : received i j seq = [] := by simpa using hr seq.length
-      have hmr : A.markerReceived i j = false := by
-        by_contra hne
-        exact hadj (h.done i j (by simpa using hne)).1
-      have hc := h.collecting i j hmr
-      rw [hrec j] at hc
-      dsimp only at hc
-      refine ⟨(rec j).getD 0, le_rfl, by rw [hr, hs'], ?_⟩
-      rw [hc, hr', hr]
+  have hmk : ∀ c, ∃ k, (rec (sys.tgt c)).getD 0 ≤ k ∧
+      (received c (seq.take k)).length = (sent c (seq.take ((rec (sys.src c)).getD 0))).length ∧
+      A.chanRecord c = (received c (seq.take k)).drop
+        (received c (seq.take ((rec (sys.tgt c)).getD 0))).length := by
+    intro c
+    obtain ⟨-, k, a, a', -, ha, ha', hak, hcnt, hcr⟩ := h.done c (hterm.2 c)
+    exact ⟨k, by simpa [ha'] using hak, by simpa [ha] using hcnt, by simpa [ha'] using hcr⟩
   choose mk hmk_le hfifo hcr using hmk
   obtain ⟨seq', hv', hlen', htakeι, hdropφ, hperm, hstates, k, hk₁, hk₂, hk⟩ :=
     exists_reordering h.valid (fun p => (rec p).getD 0) mk hιφ hφ (fun p => (hrs p).2.1)
@@ -684,7 +701,7 @@ theorem snapshot_correct (sys : System P Q M) [DecidableRel sys.net.Adj]
     refine GlobalState.ext ?_ ?_
     · funext p
       simp [SnapshotState.recordedState, (hrs p).2.2.2]
-    · funext i j
+    · funext c
       simp [SnapshotState.recordedState, hcr]
   have hfinal : run sys.initial seq' = run sys.initial seq := by
     have := hstates seq.length (Or.inr hφ)
@@ -700,11 +717,11 @@ theorem snapshot_correct (sys : System P Q M) [DecidableRel sys.net.Adj]
   have hreach₁ : sys.lts.MTr (run sys.initial (seq.take ι)) ((seq'.drop ι).take (k - ι))
       A.recordedState := by
     rw [← hstates ι (Or.inl le_rfl), ← hS]
-    exact mtr_take hv' hk₁
+    exact mtr_take_drop hv' hk₁
   have hreach₂ : sys.lts.MTr A.recordedState ((seq'.drop k).take (φ - k))
       (run sys.initial (seq.take φ)) := by
     rw [← hstates φ (Or.inr le_rfl), ← hS]
-    exact mtr_take hv' hk₂
+    exact mtr_take_drop hv' hk₂
   refine ⟨run sys.initial seq, _, execution_iff.mpr ⟨h.valid, rfl, rfl⟩, seq', _,
     execution_iff.mpr ⟨hv', hfinal.symm, rfl⟩, htakeι, hdropφ, hperm, ?_, ⟨k, hk₁, hk₂, ?_⟩,
     ?_, ?_, fun y hy => ⟨?_, ?_⟩⟩

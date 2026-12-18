@@ -9,18 +9,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Cslib.Foundations.Semantics.LTS.Execution
-public import Mathlib.Combinatorics.Digraph.Basic
 
 /-!
 # Distributed systems with FIFO channels
 
 The model of distributed systems of Chandy and Lamport. Processes `P`, with states in `Q`,
-exchange messages in `M` along reliable FIFO channels, the edges of a directed network on the
-processes.
+exchange messages in `M` along reliable FIFO channels `C`, each leading from its source process to
+its target process; several channels may lead from one process to another.
 
 * `Event`: an event of a process changes the state of the process and at most one channel: it
-  sends a message along a channel from the process, or receives one along a channel to it
-  (`Action`).
+  sends a message along a channel, or receives one along a channel.
 * `GlobalState`: the state of every process and the messages in transit along every channel.
 * `GlobalState.CanOccur`, `GlobalState.next`: when an event can occur in a global state, and the
   global state after it.
@@ -29,10 +27,10 @@ processes.
 
 ## Implementation notes
 
-The channels are the edges of a `Digraph` on the processes, so there is at most one channel from
-one process to another, and a channel from a process to itself is allowed. A global state gives a
-message sequence for every ordered pair of processes; in a computation, the pairs that are not
-edges carry no message, since every message is sent along an edge.
+The type `Action` of what an event does to the channels is a helper without a page of its own.
+A system's events send messages only along channels from their process and receive them only
+along channels to it. The global state after an event is defined for every event and global
+state, also when the event cannot occur.
 
 ## References
 
@@ -44,101 +42,104 @@ edges carry no message, since every message is sent along an edge.
 
 namespace Cslib.Distributed.ChandyLamport
 
-variable {P Q M : Type*}
+variable {P C Q M : Type*}
 
-/-- **Actions of events of a FIFO system.** An event of a process $p$ either changes no channel,
-or sends a message $m$ along the channel from $p$ to a process $j$, or receives a message $m$
-along the channel from a process $i$ to $p$.
-
-Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
-distributed systems* (§2)][chandy1985snapshots]. -/
-inductive Action (P M : Type*) where
+-- What an event does to the channels: nothing, sending the message `m` along the channel `c`, or
+-- receiving the message `m` along the channel `c`.
+@[nolint docBlame]
+inductive Action (C M : Type*) where
   /-- The event changes no channel. -/
-  | internal : Action P M
-  /-- The event sends the message `m` along the channel to `j`. -/
-  | send (j : P) (m : M) : Action P M
-  /-- The event receives the message `m` along the channel from `i`. -/
-  | recv (i : P) (m : M) : Action P M
+  | internal : Action C M
+  /-- The event sends the message `m` along the channel `c`. -/
+  | send (c : C) (m : M) : Action C M
+  /-- The event receives the message `m` along the channel `c`. -/
+  | recv (c : C) (m : M) : Action C M
 
-/-- **Events of a FIFO system.** An event is given by the process $p$ in which it occurs, the
-state $s$ of $p$ immediately before it, the state $s'$ of $p$ immediately after it, and its
-action: it changes no channel, or sends a message along a channel from $p$, or receives a message
-along a channel to $p$.
+/-- **Events of a FIFO system.** An event consists of a process $p$, the state of $p$ when the
+event starts and its state when it ends, and its effect on the channels: none, the sending of a
+message $m$ along a channel $c$, or the receipt of a message $m$ along a channel $c$.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
 distributed systems* (§2)][chandy1985snapshots]. -/
-structure Event (P Q M : Type*) where
+structure Event (P C Q M : Type*) where
   /-- The process in which the event occurs. -/
   proc : P
-  /-- The state of the process immediately before the event. -/
+  /-- The state of the process when the event starts. -/
   pre : Q
-  /-- The state of the process immediately after the event. -/
+  /-- The state of the process when the event ends. -/
   post : Q
   /-- What the event does to the channels. -/
-  act : Action P M
+  act : Action C M
 
-/-- **Global states of a FIFO system.** A global state gives the state of every process $p$ and,
-for all processes $i$ and $j$, the state of the channel from $i$ to $j$: the sequence of
-messages sent along it and not yet received, oldest first.
+/-- **Global states of a FIFO system.** A global state gives the state of every process and, for
+every channel $c$, the state of $c$: the sequence of messages sent along $c$ and not yet received,
+oldest first.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
 distributed systems* (§2)][chandy1985snapshots]. -/
 @[ext]
-structure GlobalState (P Q M : Type*) where
+structure GlobalState (P C Q M : Type*) where
   /-- The state of each process. -/
   state : P → Q
-  /-- `chan i j` lists the messages in transit from `i` to `j`, oldest first. -/
-  chan : P → P → List M
+  /-- `chan c` lists the messages in transit along the channel `c`, oldest first. -/
+  chan : C → List M
 
 namespace GlobalState
 
 /-- **Events that can occur in a global state of a FIFO system.** An event $e$ of a process $p$,
-from the state $s$ of $p$, can occur in a global state $S$ if the state of $p$ in $S$ is $s$ and,
-when $e$ receives a message $m$ along the channel from a process $i$ to $p$, that channel has $m$
-at its head in $S$.
+starting from the state $s$ of $p$, can occur in a global state $S$ if the state of $p$ in $S$ is
+$s$ and, when $e$ receives a message $m$ along a channel $c$, the channel $c$ has $m$ at its head
+in $S$.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
 distributed systems* (§2)][chandy1985snapshots]. -/
-def CanOccur (S : GlobalState P Q M) (e : Event P Q M) : Prop :=
-  S.state e.proc = e.pre ∧ ∀ i m, e.act = .recv i m → (S.chan i e.proc).head? = some m
+def CanOccur (S : GlobalState P C Q M) (e : Event P C Q M) : Prop :=
+  S.state e.proc = e.pre ∧ ∀ c m, e.act = .recv c m → (S.chan c).head? = some m
 
-variable [DecidableEq P]
+variable [DecidableEq P] [DecidableEq C]
 
 /-- **The global state after an event of a FIFO system.** The global state
 $\mathrm{next}(S, e)$ after an event $e$ of a process $p$ in a global state $S$ agrees with $S$,
-except that the state of $p$ is the state of $p$ after $e$; that, when $e$ sends a message $m$
-along the channel from $p$ to a process $j$, the message $m$ is added at the tail of that channel;
-and that, when $e$ receives a message along the channel from a process $i$ to $p$, the message at
-the head of that channel is deleted.
+except that the state of $p$ is its state when $e$ ends; that, when $e$ sends a message $m$ along
+a channel $c$, the message $m$ is added at the tail of $c$; and that, when $e$ receives a message
+along a channel $c$, the message at the head of $c$ is deleted. It is defined for every $S$ and
+$e$; a receipt along an empty channel leaves it empty.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
-distributed systems* (§2)][chandy1985snapshots]. -/
-def next (S : GlobalState P Q M) (e : Event P Q M) : GlobalState P Q M where
+distributed systems* (§2)][chandy1985snapshots], where $\mathrm{next}(S, e)$ is defined only when
+$e$ can occur in $S$. -/
+def next (S : GlobalState P C Q M) (e : Event P C Q M) : GlobalState P C Q M where
   state := Function.update S.state e.proc e.post
-  chan i j :=
+  chan c :=
     match e.act with
-    | .internal => S.chan i j
-    | .send k m => if i = e.proc ∧ j = k then S.chan i j ++ [m] else S.chan i j
-    | .recv k _ => if i = k ∧ j = e.proc then (S.chan i j).tail else S.chan i j
+    | .internal => S.chan c
+    | .send d m => if c = d then S.chan c ++ [m] else S.chan c
+    | .recv d _ => if c = d then (S.chan c).tail else S.chan c
 
 end GlobalState
 
-/-- **FIFO systems.** A distributed system with reliable FIFO channels is given by a directed
-network $G$ on its processes, whose edges $i \to j$ are the channels, an initial state for each
-process, and a set of events, in which every message is sent along a channel of $G$.
+/-- **FIFO systems.** A distributed system with reliable FIFO channels is given by its processes,
+its channels, each leading from a source process to a target process (several channels may lead
+from one process to another), an initial state for each process, and a set of events, in which
+every event that sends a message along a channel occurs in the channel's source, and every event
+that receives a message along a channel occurs in the channel's target.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
 distributed systems* (§2)][chandy1985snapshots], which is stated there for finitely many
 processes and channels. -/
-structure System (P Q M : Type*) where
-  /-- The network: there is a channel from `i` to `j` when `net.Adj i j`. -/
-  net : Digraph P
+structure System (P C Q M : Type*) where
+  /-- The process from which each channel leads. -/
+  src : C → P
+  /-- The process to which each channel leads. -/
+  tgt : C → P
   /-- The initial state of each process. -/
   init : P → Q
   /-- The events of the processes. -/
-  events : Set (Event P Q M)
-  /-- Every message is sent along a channel of the network. -/
-  adj_of_send : ∀ e ∈ events, ∀ j m, e.act = .send j m → net.Adj e.proc j
+  events : Set (Event P C Q M)
+  /-- An event sends messages only along channels from its process. -/
+  src_eq_of_send : ∀ e ∈ events, ∀ c m, e.act = .send c m → src c = e.proc
+  /-- An event receives messages only along channels to its process. -/
+  tgt_eq_of_recv : ∀ e ∈ events, ∀ c m, e.act = .recv c m → tgt c = e.proc
 
 namespace System
 
@@ -147,29 +148,34 @@ every channel is empty.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
 distributed systems* (§2)][chandy1985snapshots]. -/
-def initial (sys : System P Q M) : GlobalState P Q M :=
-  ⟨sys.init, fun _ _ => []⟩
+def initial (sys : System P C Q M) : GlobalState P C Q M :=
+  ⟨sys.init, fun _ => []⟩
 
-variable [DecidableEq P]
+variable [DecidableEq P] [DecidableEq C]
 
 /-- **The transition system of a FIFO system.** An event $e$ takes a global state $S$ to a global
-state $S'$ when $e$ is an event of the system that can occur in $S$ and
-$S' = \mathrm{next}(S, e)$.
+state $S'$ when $e$ is an event of the system that can occur in $S$ and $S' = \mathrm{next}(S, e)$
+is the global state after $e$ in $S$: the state of the process of $e$ becomes its state when $e$
+ends, a message that $e$ sends along a channel is added at the tail of the channel, and a message
+that $e$ receives along a channel is deleted from its head.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
 distributed systems* (§2)][chandy1985snapshots]. -/
-def lts (sys : System P Q M) : LTS (GlobalState P Q M) (Event P Q M) where
+def lts (sys : System P C Q M) : LTS (GlobalState P C Q M) (Event P C Q M) where
   Tr S e S' := e ∈ sys.events ∧ S.CanOccur e ∧ S' = S.next e
 
 /-- **Computations of a FIFO system.** The events $\mathit{seq} = (e_0, \dots, e_{n-1})$ form a
 computation with global states $S_0, \dots, S_n$, ending in $S_n = S$, when $S_0$ is the initial
 global state and each $e_k$ is an event of the system that can occur in $S_k$, with
-$S_{k+1} = \mathrm{next}(S_k, e_k)$.
+$S_{k+1} = \mathrm{next}(S_k, e_k)$ the global state after $e_k$ in $S_k$: the state of the process
+of $e_k$ becomes its state when $e_k$ ends, a message that $e_k$ sends along a channel is added at
+the tail of the channel, and a message that $e_k$ receives along a channel is deleted from its
+head.
 
 Source: [K. M. Chandy and L. Lamport, *Distributed snapshots: determining global states of
 distributed systems* (§2)][chandy1985snapshots]. -/
-def IsComputation (sys : System P Q M) (seq : List (Event P Q M)) (S : GlobalState P Q M)
-    (Ss : List (GlobalState P Q M)) : Prop :=
+def IsComputation (sys : System P C Q M) (seq : List (Event P C Q M)) (S : GlobalState P C Q M)
+    (Ss : List (GlobalState P C Q M)) : Prop :=
   sys.lts.Execution sys.initial seq S Ss
 
 end System
