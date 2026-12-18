@@ -237,7 +237,7 @@ theorem isSubgamePerfect_cutoff (hc : Cutoffs δ a b) :
     IsSubgamePerfect id 0 surplusJ δ (firmCutoff a b) (workerCutoff a b) := by
   have hδ1 := hc.δ_le_one
   have hab := hc.a_le_b
-  refine ⟨fun h f => ?_, fun h g => ?_, fun h w f => ?_, fun h w g => ?_⟩
+  refine isSubgamePerfect_iff.2 ⟨fun h f => ?_, fun h g => ?_, fun h w f => ?_, fun h w g => ?_⟩
   · rw [payoffs_cutoff]
     exact firm_payoff_le hc f h
   · rw [payoffs_cutoff]

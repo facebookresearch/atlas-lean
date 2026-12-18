@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Domains.Economics.Labor.OnTheJobSearch
+public import MathlibExt.GameTheory.StrategicGame
 
 /-!
 # Market equilibrium with alternating-offer wage bargaining
@@ -34,8 +35,12 @@ firm gives its offer at each of its histories and its response to every demand a
 worker's, and a strategy of the worker the converse; strategies are pure. The expected payoffs of a
 pair of strategies after a history follow the first accepted proposal: if it is the `K`-th, the
 negotiations break down before it with probability `1 - (1 - δ)^K`; if none is accepted, the
-payoffs are those of breakdown, which then happens with probability one when `δ > 0`. Subgame
-perfection is checked after every history: at each proposal and at the response to every offer.
+payoffs are those of breakdown, which then happens with probability one when `δ > 0`. A profile is
+subgame perfect when, after every history, before the proposal and before the response to every
+offer, it is a Nash equilibrium (main's `MathlibExt.GameTheory.StrategicGame.IsNash`) of the
+strategic form of the game from there, as for main's finite extensive-form games
+(`ExtensiveFormGame.IsSubgamePerfect`); main's game trees are finite and so cannot carry this game,
+which has an infinite horizon and a continuum of offers.
 
 The values `E`, `U` and `J` are those that
 `Domains.Economics.Labor.OnTheJobSearch.onTheJobSearchValues` constructs for the wage law of the
@@ -123,18 +128,77 @@ noncomputable def responsePayoffs (E : ℝ → ℝ) (U : ℝ) (J : ℝ → ℝ) 
   else (δ * U + (1 - δ) * (payoffs E U J δ f g (h ++ [w])).1,
     (1 - δ) * (payoffs E U J δ f g (h ++ [w])).2)
 
--- After every history, before a proposal and before each response, neither player gains by
--- changing strategy.
+-- The two players.
+inductive Player
+  | firm
+  | worker
+  deriving DecidableEq
+
+-- The strategies of each player.
+def Strategy : Player → Type
+  | .firm => FirmStrategy
+  | .worker => WorkerStrategy
+
+-- The profile of the firm's strategy `f` and the worker's strategy `g`.
+def profile (f : FirmStrategy) (g : WorkerStrategy) : ∀ i, Strategy i
+  | .firm => f
+  | .worker => g
+
+-- Each player has a strategy.
+theorem nonempty_strategy (i : Player) : Nonempty (Strategy i) := by
+  cases i
+  · exact ⟨(⟨fun _ => 0, fun _ _ => false⟩ : FirmStrategy)⟩
+  · exact ⟨(⟨fun _ _ => false, fun _ => 0⟩ : WorkerStrategy)⟩
+
+-- A player's entry in a pair of payoffs to the worker and the firm.
+def payoffOf : Player → ℝ × ℝ → ℝ
+  | .firm, x => x.2
+  | .worker, x => x.1
+
+-- The strategic form of the game after the history `h`, before its proposal.
+noncomputable def continuationGame (E : ℝ → ℝ) (U : ℝ) (J : ℝ → ℝ) (δ : ℝ) (h : List ℝ) :
+    MathlibExt.GameTheory.StrategicGame Player Strategy where
+  payoff i σ := payoffOf i (payoffs E U J δ (σ .firm) (σ .worker) h)
+  strategy_nonempty := nonempty_strategy
+
+-- The strategic form of the game after the history `h` and the proposal `w`, before the response.
+noncomputable def responseGame (E : ℝ → ℝ) (U : ℝ) (J : ℝ → ℝ) (δ : ℝ) (h : List ℝ) (w : ℝ) :
+    MathlibExt.GameTheory.StrategicGame Player Strategy where
+  payoff i σ := payoffOf i (responsePayoffs E U J δ (σ .firm) (σ .worker) h w)
+  strategy_nonempty := nonempty_strategy
+
+-- After every history, before a proposal and before each response, the profile is a Nash
+-- equilibrium of the game's strategic form there.
 def IsSubgamePerfect (E : ℝ → ℝ) (U : ℝ) (J : ℝ → ℝ) (δ : ℝ) (f : FirmStrategy)
     (g : WorkerStrategy) : Prop :=
-  (∀ (h : List ℝ) (f' : FirmStrategy),
-      (payoffs E U J δ f' g h).2 ≤ (payoffs E U J δ f g h).2) ∧
-    (∀ (h : List ℝ) (g' : WorkerStrategy),
-      (payoffs E U J δ f g' h).1 ≤ (payoffs E U J δ f g h).1) ∧
-    (∀ (h : List ℝ) (w : ℝ) (f' : FirmStrategy),
-      (responsePayoffs E U J δ f' g h w).2 ≤ (responsePayoffs E U J δ f g h w).2) ∧
-    (∀ (h : List ℝ) (w : ℝ) (g' : WorkerStrategy),
-      (responsePayoffs E U J δ f g' h w).1 ≤ (responsePayoffs E U J δ f g h w).1)
+  (∀ h : List ℝ, (continuationGame E U J δ h).IsNash (profile f g)) ∧
+    ∀ (h : List ℝ) (w : ℝ), (responseGame E U J δ h w).IsNash (profile f g)
+
+-- Subgame perfection, deviation by deviation.
+theorem isSubgamePerfect_iff {E : ℝ → ℝ} {U : ℝ} {J : ℝ → ℝ} {δ : ℝ} {f : FirmStrategy}
+    {g : WorkerStrategy} :
+    IsSubgamePerfect E U J δ f g ↔
+      (∀ (h : List ℝ) (f' : FirmStrategy),
+          (payoffs E U J δ f' g h).2 ≤ (payoffs E U J δ f g h).2) ∧
+        (∀ (h : List ℝ) (g' : WorkerStrategy),
+          (payoffs E U J δ f g' h).1 ≤ (payoffs E U J δ f g h).1) ∧
+        (∀ (h : List ℝ) (w : ℝ) (f' : FirmStrategy),
+          (responsePayoffs E U J δ f' g h w).2 ≤ (responsePayoffs E U J δ f g h w).2) ∧
+        ∀ (h : List ℝ) (w : ℝ) (g' : WorkerStrategy),
+          (responsePayoffs E U J δ f g' h w).1 ≤ (responsePayoffs E U J δ f g h w).1 := by
+  simp only [IsSubgamePerfect, MathlibExt.GameTheory.StrategicGame.isNash_iff_update_le]
+  constructor
+  · rintro ⟨h1, h2⟩
+    exact ⟨fun h f' => h1 h .firm f', fun h g' => h1 h .worker g', fun h w f' => h2 h w .firm f',
+      fun h w g' => h2 h w .worker g'⟩
+  · rintro ⟨h1, h2, h3, h4⟩
+    refine ⟨fun h i t => ?_, fun h w i t => ?_⟩
+    · cases i
+      · exact h1 h t
+      · exact h2 h t
+    · cases i
+      · exact h3 h w t
+      · exact h4 h w t
 
 -- From the start of the game, a proposal is accepted and the first accepted one is `w`.
 def AgreesOn (f : FirmStrategy) (g : WorkerStrategy) (w : ℝ) : Prop :=
@@ -154,7 +218,8 @@ noncomputable def wageLaw (v : ℝ) (W : ℝ → ℝ) : Measure ℝ :=
 -- The docstring of `IsMarketEquilibrium` describes these declarations.
 attribute [nolint docBlame] FirmStrategy FirmStrategy.offer FirmStrategy.accept WorkerStrategy
   WorkerStrategy.accept WorkerStrategy.demand proposal accepts play AcceptedAt payoffs
-  responsePayoffs IsSubgamePerfect AgreesOn IsMarketEquilibriumGiven wageLaw
+  responsePayoffs Player Strategy profile payoffOf continuationGame responseGame IsSubgamePerfect
+  AgreesOn IsMarketEquilibriumGiven wageLaw
 
 /-- **Market equilibrium with alternating-offer wage bargaining.** In the on-the-job search economy
 with discount rate $r > 0$, separation rate $s \ge 0$, contact rate $\lambda \ge 0$, output $x$,
