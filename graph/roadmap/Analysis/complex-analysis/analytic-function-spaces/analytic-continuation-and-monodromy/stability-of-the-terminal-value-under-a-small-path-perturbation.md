@@ -1,17 +1,18 @@
 # Stability of the terminal value under a small path perturbation
 
-Let $\gamma:[0,1]\to\mathbb C$ be a continuous path from $p$ to $q$. Let $f$ be holomorphic on a connected open neighborhood of $p$ and suppose it admits analytic continuation along $\gamma$, with terminal value $v$ at $q$. Then there exists $\varepsilon>0$ such that every continuous path $\sigma:[0,1]\to\mathbb C$ with the same two endpoints and
+Let $\gamma:[0,1]\to\mathbb C$ be a continuous path from $p$ to $q$. Let $f$ be holomorphic on a connected open neighborhood $U$ of $p$, and suppose that $f$ continues along $\gamma$ with terminal value $v$ at $q$, in the sense of the next paragraph. Then there exists $\varepsilon>0$ such that for every continuous path $\sigma:[0,1]\to\mathbb C$ with the same two endpoints and
 
 $$|\sigma(t)-\gamma(t)|<\varepsilon\qquad\text{for every }t\in[0,1]$$
 
-also admits continuation of $f$, and its terminal value at $q$ is $v$. No continuation hypothesis is imposed on paths other than $\gamma$.
+there is a continuation of $f$ along $\sigma$ whose terminal value at $q$ is $v$. No continuation hypothesis is imposed on paths other than $\gamma$.
 
-Continuation is understood through a finite chain of holomorphic function elements along the path: the first agrees with $f$ on a disc about $p$, and the last gives the value at $q$.
+Here, $f$ continues along a path $\tau$ from $p$ to $q$ with terminal value $v$ when there are an open disc $\Delta_1$ with $p\in\Delta_1\subseteq U$ and a continuation $(\varphi_n,\Delta_n)$ of the function element $(f|_{\Delta_1},\Delta_1)$ along $\tau$, with ambient open set $\mathbb C$, such that $\varphi_n(q)=v$. Lebl's Proposition 10.2.3 (p. 224) shows that this agrees with his Definition 10.2.1 of continuation along a path.
 
 ## Depends on
 
 - [Path in a topological space](../../../../Topology/algebraic-topology/homotopy-theory/paths-and-path-homotopies/path-topological-space.md): the paths have the same parameter interval and endpoints and are compared at the same parameter values.
 - [Holomorphic function element](holomorphic-function-element.md): each element is a holomorphic function on its disc; the initial one is a restriction of $f$.
+- [Analytic continuation along a curve](analytic-continuation-along-a-curve.md): the continuation of $(f|_{\Delta_1},\Delta_1)$ along $\gamma$ in the hypothesis, and along $\sigma$ in the conclusion.
 
 ## Proof depends on
 
