@@ -66,6 +66,14 @@ lemma transpose_longDesignMatrix_mulVec {ι : Type*} [Fintype ι] (x z v : ι �
   ext j
   fin_cases j <;> simp [longDesignMatrix, mulVec, dotProduct]
 
+/-- Let `X` be a real matrix with finite row and column index types. If `b` solves the
+normal equations `(Xᵀ * X) *ᵥ b = Xᵀ *ᵥ y`, the residual `y - X *ᵥ b` is orthogonal
+to the columns of `X`: `Xᵀ *ᵥ (y - X *ᵥ b) = 0`. -/
+private lemma transpose_mulVec_sub_mulVec_eq_zero {ι n : Type*} [Fintype ι] [Fintype n]
+    {X : Matrix ι n ℝ} {b : n → ℝ} {y : ι → ℝ} (h : (Xᵀ * X) *ᵥ b = Xᵀ *ᵥ y) :
+    Xᵀ *ᵥ (y - X *ᵥ b) = 0 := by
+  rw [Matrix.mulVec_sub, Matrix.mulVec_mulVec, h, sub_self]
+
 /-- Sample omitted-variable formula, slope form: if `θ` solves the normal equations of
 the long regression of `y` on `(1, x, z)` and `S_xx ≠ 0`, the short least-squares
 slope of `y` on `x` is the long coefficient `θ 1` plus the omitted coefficient `θ 2`
@@ -76,35 +84,17 @@ theorem olsSlope_eq_long_add_omitted {ι : Type*} [Fintype ι] {x z y : ι → �
       (longDesignMatrix x z)ᵀ *ᵥ y)
     (hx : sxy x x ≠ 0) :
     olsSlope x y = θ 1 + θ 2 * olsSlope x z := by
-  rw [← Matrix.mulVec_mulVec] at hθ
-  have hsub : (longDesignMatrix x z)ᵀ *ᵥ (longDesignMatrix x z *ᵥ θ - y) = 0 := by
-    rw [Matrix.mulVec_sub, hθ, sub_self]
-  have e0 : ∑ i, ((θ 0 + θ 1 * x i + θ 2 * z i) - y i) = 0 := by
-    have h := congrFun hsub 0
+  have hres := transpose_mulVec_sub_mulVec_eq_zero hθ
+  have s0 : ∑ i, (y i - (θ 0 + θ 1 * x i + θ 2 * z i)) = 0 := by
+    have h := congrFun hres 0
     simp only [transpose_longDesignMatrix_mulVec, longDesignMatrix_mulVec, Pi.sub_apply,
       Matrix.cons_val_zero, Pi.zero_apply] at h
     exact h
-  have e1 : ∑ i, x i * ((θ 0 + θ 1 * x i + θ 2 * z i) - y i) = 0 := by
-    have h := congrFun hsub 1
+  have s1 : ∑ i, x i * (y i - (θ 0 + θ 1 * x i + θ 2 * z i)) = 0 := by
+    have h := congrFun hres 1
     simp only [transpose_longDesignMatrix_mulVec, longDesignMatrix_mulVec, Pi.sub_apply,
       Matrix.cons_val_one, Matrix.cons_val_zero, Pi.zero_apply] at h
     exact h
-  have s0 : ∑ i, (y i - (θ 0 + θ 1 * x i + θ 2 * z i)) = 0 := by
-    have hneg : (∑ i, (y i - (θ 0 + θ 1 * x i + θ 2 * z i)))
-        = -∑ i, ((θ 0 + θ 1 * x i + θ 2 * z i) - y i) := by
-      rw [← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
-      intro i _
-      ring
-    rw [hneg, e0, neg_zero]
-  have s1 : ∑ i, x i * (y i - (θ 0 + θ 1 * x i + θ 2 * z i)) = 0 := by
-    have hneg : (∑ i, x i * (y i - (θ 0 + θ 1 * x i + θ 2 * z i)))
-        = -∑ i, x i * ((θ 0 + θ 1 * x i + θ 2 * z i) - y i) := by
-      rw [← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
-      intro i _
-      ring
-    rw [hneg, e1, neg_zero]
   have h0' : (∑ i, y i) - (Fintype.card ι : ℝ) * θ 0 - θ 1 * (∑ i, x i)
       - θ 2 * (∑ i, z i) = 0 := by
     have per : ∀ i, y i - (θ 0 + θ 1 * x i + θ 2 * z i)
@@ -166,35 +156,17 @@ theorem short_eq_long_add_omitted {ι : Type*} [Fintype ι] {x z y : ι → ℝ}
       (longDesignMatrix x z)ᵀ *ᵥ y)
     (hx : sxy x x ≠ 0) :
     φ 1 = θ 1 + θ 2 * olsSlope x z := by
-  rw [← Matrix.mulVec_mulVec] at hφ
-  have hsub : (designMatrix x)ᵀ *ᵥ (designMatrix x *ᵥ φ - y) = 0 := by
-    rw [Matrix.mulVec_sub, hφ, sub_self]
-  have e0 : ∑ i, ((φ 0 + φ 1 * x i) - y i) = 0 := by
-    have h := congrFun hsub 0
+  have hres := transpose_mulVec_sub_mulVec_eq_zero hφ
+  have s0 : ∑ i, (y i - (φ 0 + φ 1 * x i)) = 0 := by
+    have h := congrFun hres 0
     simp only [transpose_designMatrix_mulVec, designMatrix_mulVec, Pi.sub_apply,
       Matrix.cons_val_zero, Pi.zero_apply] at h
     exact h
-  have e1 : ∑ i, x i * ((φ 0 + φ 1 * x i) - y i) = 0 := by
-    have h := congrFun hsub 1
+  have s1 : ∑ i, x i * (y i - (φ 0 + φ 1 * x i)) = 0 := by
+    have h := congrFun hres 1
     simp only [transpose_designMatrix_mulVec, designMatrix_mulVec, Pi.sub_apply,
       Matrix.cons_val_one, Matrix.cons_val_zero, Pi.zero_apply] at h
     exact h
-  have s0 : ∑ i, (y i - (φ 0 + φ 1 * x i)) = 0 := by
-    have hneg : (∑ i, (y i - (φ 0 + φ 1 * x i)))
-        = -∑ i, ((φ 0 + φ 1 * x i) - y i) := by
-      rw [← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
-      intro i _
-      ring
-    rw [hneg, e0, neg_zero]
-  have s1 : ∑ i, x i * (y i - (φ 0 + φ 1 * x i)) = 0 := by
-    have hneg : (∑ i, x i * (y i - (φ 0 + φ 1 * x i)))
-        = -∑ i, x i * ((φ 0 + φ 1 * x i) - y i) := by
-      rw [← Finset.sum_neg_distrib]
-      apply Finset.sum_congr rfl
-      intro i _
-      ring
-    rw [hneg, e1, neg_zero]
   obtain ⟨-, hφ1⟩ := (normalEquations_iff hx y (φ 0) (φ 1)).mp ⟨s0, s1⟩
   rw [hφ1]
   exact olsSlope_eq_long_add_omitted hθ hx

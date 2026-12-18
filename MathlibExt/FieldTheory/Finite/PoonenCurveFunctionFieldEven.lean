@@ -66,6 +66,22 @@ private theorem false_of_sq_add_mul (h2 : (2 : K) = 0) {p b d : K[X]} {r : K}
   rw [← h]
   simp [hp, hb]
 
+/-- Let `K` be a field, let `g, e ∈ K[X]` with `g ≠ 0`, and suppose `w ∈ K(y)` satisfies
+`w ^ 2 + w = e / g ^ 2` in `K(y)`. Then there exists a polynomial `p ∈ K[X]` with
+`p ^ 2 + g * p = e`. -/
+private theorem exists_sq_add_mul_eq_of_sq_add_self {g e : K[X]} (hg : g ≠ 0) {w : RatFunc K}
+    (hw : w ^ 2 + w = algebraMap K[X] (RatFunc K) e / (algebraMap K[X] (RatFunc K) g) ^ 2) :
+    ∃ p : K[X], p ^ 2 + g * p = e := by
+  set φ := algebraMap K[X] (RatFunc K)
+  have hφ : Function.Injective φ := IsFractionRing.injective K[X] (RatFunc K)
+  have hg' : φ g ≠ 0 := (map_ne_zero_iff φ hφ).2 hg
+  have key : (φ g * w) ^ 2 + φ g * (φ g * w) = φ e := by
+    rw [show (φ g * w) ^ 2 + φ g * (φ g * w) = φ g ^ 2 * (w ^ 2 + w) by ring, hw]
+    field_simp
+  obtain ⟨p, hp⟩ := exists_eq_of_sq_add_mul key
+  refine ⟨p, hφ ?_⟩
+  rw [map_add, map_mul, map_pow, hp, key]
+
 /-- **The Artin–Schreier data of the function field of $X$ are nontrivial, for $q$ even.** Let $K$
 be a field of characteristic $2$ and let $c, a \in K$ with $a \ne 0$. In the rational function
 field $K(y)$, none of
@@ -101,57 +117,38 @@ theorem not_exists_sq_add_self_ratFunc_even (hK : ringChar K = 2) (c : K) {a : K
   have h2' : (2 : RatFunc K) = 0 := by
     rw [← map_ofNat RatFunc.C 2, h2, map_zero]
   have hX0 : (RatFunc.X : RatFunc K) ≠ 0 := RatFunc.X_ne_zero
+  have haX' : (C a + X : K[X]) ≠ 0 := by
+    rw [add_comm]
+    exact X_add_C_ne_zero a
   have haX : (RatFunc.C a + RatFunc.X : RatFunc K) ≠ 0 := by
-    rw [← hC, ← hX, ← map_add, add_comm]
-    exact (map_ne_zero_iff φ hφ).2 (X_add_C_ne_zero a)
+    rw [← hC, ← hX, ← map_add]
+    exact (map_ne_zero_iff φ hφ).2 haX'
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨w, hw⟩
-    obtain ⟨p, hp⟩ := exists_eq_of_sq_add_mul (r := RatFunc.X * w) (b := X)
-      (d := C c * X ^ 2 + 1) (by
-        simp only [map_add, map_mul, map_pow, map_one, RatFunc.algebraMap_X, RatFunc.algebraMap_C]
-        rw [show (RatFunc.X * w) ^ 2 + RatFunc.X * (RatFunc.X * w) =
-          RatFunc.X ^ 2 * (w ^ 2 + w) by ring, hw]
+    obtain ⟨p, hp⟩ := exists_sq_add_mul_eq_of_sq_add_self (g := X) (e := C c * X ^ 2 + 1)
+      X_ne_zero (by
+        rw [hw]
+        simp only [map_add, map_mul, map_pow, map_one, RatFunc.algebraMap_X,
+          RatFunc.algebraMap_C]
         field_simp)
-    refine false_of_sq_add_mul h2 (p := p) (b := X) (d := C c * X ^ 2 + 1) (r := 0) (hφ ?_)
+    exact false_of_sq_add_mul h2 hp (r := 0) (by simp) (by simp) (by simp) (by simp)
+  · rintro ⟨w, hw⟩
+    obtain ⟨p, hp⟩ := exists_sq_add_mul_eq_of_sq_add_self (g := C a + X)
+      (e := C c * (C a + X) ^ 2 + 1) haX' (by
+        rw [hw]
+        simp only [map_add, map_mul, map_pow, map_one, RatFunc.algebraMap_X,
+          RatFunc.algebraMap_C]
+        field_simp)
+    exact false_of_sq_add_mul h2 hp (r := -a) (by simp) (by simp) (by simp [derivative_sq, h2])
       (by simp)
-      (by simp) (by simp) (by simp)
-    simp only [map_add, map_mul, map_pow, map_one, hX, hC]
-    rw [show φ p = RatFunc.X * w from hp, show (RatFunc.X * w) ^ 2 + RatFunc.X * (RatFunc.X * w) =
-      RatFunc.X ^ 2 * (w ^ 2 + w) by ring, hw]
-    field_simp
   · rintro ⟨w, hw⟩
-    obtain ⟨p, hp⟩ := exists_eq_of_sq_add_mul (r := (RatFunc.C a + RatFunc.X) * w)
-      (b := C a + X) (d := C c * (C a + X) ^ 2 + 1) (by
-        simp only [map_add, map_mul, map_pow, map_one, RatFunc.algebraMap_X, RatFunc.algebraMap_C]
-        rw [show ((RatFunc.C a + RatFunc.X) * w) ^ 2 +
-            (RatFunc.C a + RatFunc.X) * ((RatFunc.C a + RatFunc.X) * w) =
-          (RatFunc.C a + RatFunc.X) ^ 2 * (w ^ 2 + w) by ring, hw]
-        field_simp)
-    refine false_of_sq_add_mul h2 (p := p) (b := C a + X) (d := C c * (C a + X) ^ 2 + 1) (r := -a)
-      (hφ ?_) (by simp) (by simp) (by simp [derivative_sq, h2]) (by simp)
-    simp only [map_add, map_mul, map_pow, map_one, hX, hC]
-    rw [show φ p = (RatFunc.C a + RatFunc.X) * w from hp, show ((RatFunc.C a + RatFunc.X) * w) ^ 2 +
-        (RatFunc.C a + RatFunc.X) * ((RatFunc.C a + RatFunc.X) * w) =
-      (RatFunc.C a + RatFunc.X) ^ 2 * (w ^ 2 + w) by ring, hw]
-    field_simp
-  · rintro ⟨w, hw⟩
-    have key : (RatFunc.X * (RatFunc.C a + RatFunc.X) * w) ^ 2 +
-        RatFunc.X * (RatFunc.C a + RatFunc.X) * (RatFunc.X * (RatFunc.C a + RatFunc.X) * w) =
-        (RatFunc.C a + RatFunc.X) ^ 2 + RatFunc.X ^ 2 := by
-      rw [show (RatFunc.X * (RatFunc.C a + RatFunc.X) * w) ^ 2 +
-          RatFunc.X * (RatFunc.C a + RatFunc.X) * (RatFunc.X * (RatFunc.C a + RatFunc.X) * w) =
-        (RatFunc.X * (RatFunc.C a + RatFunc.X)) ^ 2 * (w ^ 2 + w) by ring, hw]
-      field_simp
-      linear_combination (RatFunc.C c * RatFunc.X ^ 2 * (RatFunc.C a + RatFunc.X) ^ 2) * h2'
-    obtain ⟨p, hp⟩ := exists_eq_of_sq_add_mul (r := RatFunc.X * (RatFunc.C a + RatFunc.X) * w)
-      (b := X * (C a + X)) (d := (C a + X) ^ 2 + X ^ 2) (by
+    obtain ⟨p, hp⟩ := exists_sq_add_mul_eq_of_sq_add_self (g := X * (C a + X))
+      (e := (C a + X) ^ 2 + X ^ 2) (mul_ne_zero X_ne_zero haX') (by
+        rw [hw]
         simp only [map_add, map_mul, map_pow, RatFunc.algebraMap_X, RatFunc.algebraMap_C]
-        exact key)
-    refine false_of_sq_add_mul h2 (p := p) (b := X * (C a + X)) (d := (C a + X) ^ 2 + X ^ 2)
-      (r := 0)
-      (hφ ?_) (by simp) (by simpa using ha) (by simp [derivative_sq, h2]) (by simpa using ha)
-    simp only [map_add, map_mul, map_pow, hX, hC]
-    rw [show φ p = RatFunc.X * (RatFunc.C a + RatFunc.X) * w from hp]
-    exact key
+        field_simp
+        linear_combination (RatFunc.C c * RatFunc.X ^ 2 * (RatFunc.C a + RatFunc.X) ^ 2) * h2')
+    exact false_of_sq_add_mul h2 hp (r := 0) (by simp) (by simpa using ha)
+      (by simp [derivative_sq, h2]) (by simpa using ha)
 
 end PoonenCurve

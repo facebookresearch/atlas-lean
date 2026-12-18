@@ -64,31 +64,30 @@ theorem timeMulInt_apply (x : ℤ → ℝ) (n : ℤ) :
     timeMulInt x n = (n : ℝ) * x n := by
   rfl
 
+/-- Squaring is not additive on real signals over any nonempty time type `T`:
+the system `x ↦ (t ↦ (x t)^2)` does not preserve addition (witness `x = y = 1`
+at any time `t₀`: `4 ≠ 2`). -/
+private theorem sq_not_additive {T : Type*} [Nonempty T] :
+    ¬ ∀ x y : T → ℝ, (fun t => ((x + y) t) ^ 2)
+      = (fun t => (x t) ^ 2) + (fun t => (y t) ^ 2) := by
+  intro h
+  obtain ⟨t₀⟩ := ‹Nonempty T›
+  have h0 := congrFun (h 1 1) t₀
+  norm_num at h0
+
 /-- Squaring is not additive on integer-time real signals: the system
 `x ↦ (t ↦ (x t)^2)` does not preserve addition (witness `x = y = 1`
 at `t = 0`: `4 ≠ 2`). -/
 theorem sq_not_additive_int :
     ¬ ∀ x y : ℤ → ℝ, (fun t => ((x + y) t) ^ 2)
-      = (fun t => (x t) ^ 2) + (fun t => (y t) ^ 2) := by
-  intro h
-  have h0 := congrFun (h 1 1) 0
-  simp only [Pi.add_apply, Pi.one_apply] at h0
-  simp only [one_add_one_eq_two, pow_two, two_mul, one_mul] at h0
-  have h3 : (2 : ℝ) + 2 = (2 : ℝ) + 0 := by rw [add_zero]; exact h0
-  exact two_ne_zero (add_left_cancel h3)
+      = (fun t => (x t) ^ 2) + (fun t => (y t) ^ 2) := sq_not_additive
 
 /-- Squaring is not additive on real-time real signals: the system
 `x ↦ (t ↦ (x t)^2)` does not preserve addition (witness `x = y = 1`
 at `t = 0`: `4 ≠ 2`). -/
 theorem sq_not_additive_real :
     ¬ ∀ x y : ℝ → ℝ, (fun t => ((x + y) t) ^ 2)
-      = (fun t => (x t) ^ 2) + (fun t => (y t) ^ 2) := by
-  intro h
-  have h0 := congrFun (h 1 1) 0
-  simp only [Pi.add_apply, Pi.one_apply] at h0
-  simp only [one_add_one_eq_two, pow_two, two_mul, one_mul] at h0
-  have h3 : (2 : ℝ) + 2 = (2 : ℝ) + 0 := by rw [add_zero]; exact h0
-  exact two_ne_zero (add_left_cancel h3)
+      = (fun t => (x t) ^ 2) + (fun t => (y t) ^ 2) := sq_not_additive
 
 /-- Multiplication by time is not time invariant on real-time signals:
 shifting by `1` and then multiplying by `t` differs from multiplying by
@@ -113,35 +112,31 @@ theorem not_isTimeInvariant_timeMulInt : ¬ IsTimeInvariant timeMulInt := by
   simp only [LinearMap.comp_apply, shiftₗ_apply, timeMulInt_apply, Pi.one_apply] at h3
   norm_num at h3
 
+/-- The one-step advance `shiftₗ ℝ ℝ (-1)` is not causal on real signals
+over a strict ordered ring time type `T`: an impulse at time `1` is already
+visible at time `0`, while the zero signal agrees with it at all times
+`≤ 0`. -/
+private theorem not_isCausal_shift_neg_one {T : Type*} [Ring T] [PartialOrder T]
+    [IsStrictOrderedRing T] : ¬ IsCausal (shiftₗ ℝ ℝ (-1 : T)) := by
+  classical
+  intro h
+  have hpre : ∀ s ≤ (0 : T), (fun t => if t = 1 then (1 : ℝ) else 0) s
+      = (0 : T → ℝ) s := by
+    intro s hs
+    have hne : s ≠ 1 := (lt_of_le_of_lt hs zero_lt_one).ne
+    simp [hne]
+  have h0 := h (0 : T) (fun t => if t = 1 then (1 : ℝ) else 0) 0 hpre
+  simp at h0
+
 /-- The one-step advance `shiftₗ ℝ ℝ (-1)` is not causal on
 integer-time signals: an impulse at time `1` is already visible at
 time `0`, while the zero signal agrees with it at all times `≤ 0`. -/
 theorem not_isCausal_shift_neg_one_int :
-    ¬ IsCausal (shiftₗ ℝ ℝ (-1 : ℤ)) := by
-  intro h
-  have hpre : ∀ s ≤ (0 : ℤ), (fun n => if n = 1 then (1 : ℝ) else 0) s
-      = (0 : ℤ → ℝ) s := by
-    intro s hs
-    have hne : s ≠ 1 := by omega
-    simp [hne]
-  have h0 := h (0 : ℤ) (fun n => if n = 1 then (1 : ℝ) else 0) 0 hpre
-  have e : (0 : ℤ) - -1 = 1 := by norm_num
-  simp only [shiftₗ_apply, Pi.zero_apply, e] at h0
-  simp at h0
+    ¬ IsCausal (shiftₗ ℝ ℝ (-1 : ℤ)) := not_isCausal_shift_neg_one
 
 /-- The one-step advance `shiftₗ ℝ ℝ (-1)` is not causal on real-time
 signals (same witnesses as the integer-time case). -/
 theorem not_isCausal_shift_neg_one_real :
-    ¬ IsCausal (shiftₗ ℝ ℝ (-1 : ℝ)) := by
-  intro h
-  have hpre : ∀ s ≤ (0 : ℝ), (fun t => if t = 1 then (1 : ℝ) else 0) s
-      = (0 : ℝ → ℝ) s := by
-    intro s hs
-    have hne : s ≠ 1 := ne_of_lt (lt_of_le_of_lt hs zero_lt_one)
-    simp [hne]
-  have h0 := h (0 : ℝ) (fun t => if t = 1 then (1 : ℝ) else 0) 0 hpre
-  have e : (0 : ℝ) - -1 = 1 := by norm_num
-  simp only [shiftₗ_apply, Pi.zero_apply, e] at h0
-  simp at h0
+    ¬ IsCausal (shiftₗ ℝ ℝ (-1 : ℝ)) := not_isCausal_shift_neg_one
 
 end ControlTheory

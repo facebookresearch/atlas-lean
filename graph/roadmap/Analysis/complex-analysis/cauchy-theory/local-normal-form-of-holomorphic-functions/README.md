@@ -13,3 +13,5 @@
 - [Maximum-modulus theorem at a local maximum](maximum-modulus-at-a-local-maximum.md)
 - [Boundary maximum of the modulus on a bounded region](boundary-maximum-of-the-modulus.md)
 - [Minimum-modulus theorem at a local minimum](minimum-modulus-at-a-local-minimum.md)
+- [Order of vanishing as a local factorisation](analytic-order-eq-nat-cast.md)
+- [Order of a meromorphic function as a local factorisation](meromorphic-order-eq-int-iff.md)

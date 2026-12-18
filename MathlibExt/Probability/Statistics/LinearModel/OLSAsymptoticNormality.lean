@@ -431,6 +431,16 @@ private lemma aemeasurable_sampleGram_inv {k : Type*} [Fintype k] [DecidableEq k
   exact aemeasurable_pi_iff.mpr fun a =>
     aemeasurable_pi_iff.mpr fun b => hInvEntry a b
 
+/-- If the rows `(X i, U i)` are mutually independent and identically distributed, then the
+regressors `X i` are pairwise independent and each `X i` has the same distribution as `X 0`. -/
+private lemma pairwise_indep_identDistrib_regressors {k : Type*} {Ω : Type*} [MeasurableSpace Ω]
+    {μ : Measure Ω} {X : ℕ → Ω → (k → ℝ)} {U : ℕ → Ω → ℝ}
+    (hindep : iIndepFun (fun (i : ℕ) (ω : Ω) => (X i ω, U i ω)) μ)
+    (hident : ∀ i, IdentDistrib (fun ω => (X i ω, U i ω)) (fun ω => (X 0 ω, U 0 ω)) μ μ) :
+    Pairwise ((· ⟂ᵢ[μ] ·) on X) ∧ ∀ i, IdentDistrib (X i) (X 0) μ μ :=
+  ⟨fun _ _ hij => (hindep.comp (fun _ => Prod.fst) (fun _ => measurable_fst)).indepFun hij,
+    fun i => (hident i).comp measurable_fst⟩
+
 private lemma tendstoInMeasure_sampleGram_inv {k : Type*} [Fintype k] [DecidableEq k]
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {X : ℕ → Ω → (k → ℝ)} {U : ℕ → Ω → ℝ}
@@ -441,25 +451,12 @@ private lemma tendstoInMeasure_sampleGram_inv {k : Type*} [Fintype k] [Decidable
     TendstoInMeasure μ (fun (n : ℕ) ω => fun a b =>
         ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b)
       atTop (fun _ => fun a b => (popGram (X 0) μ)⁻¹ a b) := by
-  have hindepX : iIndepFun X μ :=
-    hindep.comp (fun _ => Prod.fst) (fun _ => measurable_fst)
-  have hidentX : ∀ i, IdentDistrib (X i) (X 0) μ μ :=
-    fun i => (hident i).comp measurable_fst
-  have hPair : Pairwise ((· ⟂ᵢ[μ] ·) on X) :=
-    fun i j hij => hindepX.indepFun hij
-  have hAe := tendsto_sampleGram_ae hPair hidentX hintGram
-  have hDetNe : (popGram (X 0) μ).det ≠ 0 :=
-    isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det _).mp hQ)
-  have hRing : ContinuousAt Ring.inverse (popGram (X 0) μ).det := by
-    rw [Ring.inverse_eq_inv']
-    exact continuousAt_inv₀ hDetNe
-  have hCont : ContinuousAt Inv.inv (popGram (X 0) μ) :=
-    continuousAt_matrix_inv _ hRing
+  obtain ⟨hPair, hidentX⟩ := pairwise_indep_identDistrib_regressors hindep hident
   have hAeInv : ∀ᵐ ω ∂μ, Tendsto
       (fun n : ℕ => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
         Matrix.vecMulVec (X i ω) (X i ω))⁻¹)
-      atTop (𝓝 (popGram (X 0) μ)⁻¹) :=
-    hAe.mono fun ω hω => hCont.tendsto.comp hω
+      atTop (𝓝 (popGram (X 0) μ)⁻¹) := by
+    simpa only [olsSampleGram] using tendsto_olsSampleGram_inv_ae hPair hidentX hintGram hQ
   have hMeas : ∀ n : ℕ, AEStronglyMeasurable
       (fun ω => fun a b => ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n,
         Matrix.vecMulVec (X i ω) (X i ω))⁻¹ a b) μ :=
@@ -482,12 +479,7 @@ private lemma tendsto_measure_not_isUnit_sampleGram {k : Type*} [Fintype k] [Dec
     (hQ : IsUnit (popGram (X 0) μ)) :
     Tendsto (fun n : ℕ => μ {ω | ¬IsUnit
       ((n : ℝ)⁻¹ • ∑ i ∈ Finset.range n, Matrix.vecMulVec (X i ω) (X i ω))}) atTop (𝓝 0) := by
-  have hindepX : iIndepFun X μ :=
-    hindep.comp (fun _ => Prod.fst) (fun _ => measurable_fst)
-  have hidentX : ∀ i, IdentDistrib (X i) (X 0) μ μ :=
-    fun i => (hident i).comp measurable_fst
-  have hPair : Pairwise ((· ⟂ᵢ[μ] ·) on X) :=
-    fun i j hij => hindepX.indepFun hij
+  obtain ⟨hPair, hidentX⟩ := pairwise_indep_identDistrib_regressors hindep hident
   have hAe := tendsto_sampleGram_ae hPair hidentX hintGram
   have hDetNe : (popGram (X 0) μ).det ≠ 0 :=
     isUnit_iff_ne_zero.mp ((Matrix.isUnit_iff_isUnit_det _).mp hQ)
@@ -829,6 +821,15 @@ private lemma map_mulVec_inv_multivariateGaussian {k : Type*} [Fintype k] [Decid
   rw [hZero, hT] at hMap
   exact hMap
 
+/-- The population Gram matrix `popGram X0 μ` is symmetric. -/
+private lemma popGram_transpose {k : Type*} [Fintype k] {Ω : Type*} [MeasurableSpace Ω]
+    (X0 : Ω → (k → ℝ)) (μ : Measure Ω) : (popGram X0 μ)ᵀ = popGram X0 μ := by
+  ext a b
+  simp only [popGram, Matrix.transpose_apply, Matrix.of_apply]
+  congr 1
+  funext ω
+  ring
+
 /-- **Asymptotic normality of OLS**: under the ST05.T01 hypotheses plus
 square-integrability of the score, the OLS sequence computed from the
 observed responses `yᵢ = xᵢ ⬝ᵥ β + uᵢ` satisfies: `√n (β̂ₙ - β)` converges in
@@ -865,14 +866,8 @@ theorem tendstoInDistribution_sqrt_mul_olsSeqEstimator_sub
   have hApprox :=
     MeasureTheory.TendstoInDistribution.continuous_comp_prodMk_of_tendstoInMeasure_const
       hg hXZ hYtend hYmeas
-  have hQSymm : (popGram (X 0) μ)ᵀ = popGram (X 0) μ := by
-    ext a b
-    simp only [Matrix.transpose_apply, popGram, Matrix.of_apply]
-    apply integral_congr_ae
-    filter_upwards with ω
-    exact mul_comm _ _
   have hM := popScoreCov_posSemidef hscore2
-  have hMapEq := map_mulVec_inv_multivariateGaussian hQSymm hM
+  have hMapEq := map_mulVec_inv_multivariateGaussian (popGram_transpose (X 0) μ) hM
   have hLaw1 : HasLaw
       (fun ω : EuclideanSpace ℝ k =>
         WithLp.toLp 2 ((popGram (X 0) μ)⁻¹ *ᵥ WithLp.ofLp ω))
@@ -913,14 +908,6 @@ theorem popScoreCov_eq_hc0PopMeat {k : Type*} [Fintype k] {Ω : Type*} [Measurab
 theorem popScoreCov_sandwich_eq_hc0PopSandwich {k : Type*} [Fintype k] [DecidableEq k]
     {Ω : Type*} [MeasurableSpace Ω] (X0 : Ω → (k → ℝ)) (U0 : Ω → ℝ) (μ : Measure Ω) :
     (popGram X0 μ)⁻¹ * popScoreCov X0 U0 μ * (popGram X0 μ)⁻¹ = hc0PopSandwich X0 U0 μ := by
-  have hsym : (popGram X0 μ)ᵀ = popGram X0 μ := by
-    ext a b
-    simp only [popGram, Matrix.transpose_apply, Matrix.of_apply]
-    congr 1
-    funext ω
-    ring
-  have hinv : ((popGram X0 μ)⁻¹)ᵀ = (popGram X0 μ)⁻¹ := by
-    rw [Matrix.transpose_nonsing_inv, hsym]
-  rw [hc0PopSandwich, popScoreCov_eq_hc0PopMeat, hinv]
+  rw [hc0PopSandwich, popScoreCov_eq_hc0PopMeat, Matrix.transpose_nonsing_inv, popGram_transpose]
 
 end MathlibExt.Probability.Statistics.LinearModel

@@ -226,6 +226,12 @@ private theorem brunRho_odd_prime (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) : bru
 private theorem brunRho_zero : brunRho 0 = 0 := by
   unfold brunRho
   simp
+/-- If `k ≡ b [MOD d]`, then `d ∣ k * (k + 2)` if and only if `d ∣ b * (b + 2)`. -/
+private theorem brun_dvd_mul_add_two_iff_of_modEq {k b d : ℕ} (h : k ≡ b [MOD d]) :
+    d ∣ k * (k + 2) ↔ d ∣ b * (b + 2) := by
+  have h2 : k + 2 ≡ b + 2 [MOD d] := Nat.ModEq.add_right 2 h
+  have hmul : k * (k + 2) ≡ b * (b + 2) [MOD d] := Nat.ModEq.mul h h2
+  exact Nat.ModEq.dvd_iff hmul (dvd_refl d)
 private theorem brunRho_mul_of_coprime (m n : ℕ) (h : m.Coprime n) :
     brunRho (m * n) = brunRho m * brunRho n := by
   by_cases hm0 : m = 0
@@ -240,24 +246,6 @@ private theorem brunRho_mul_of_coprime (m n : ℕ) (h : m.Coprime n) :
     simp [brunRho_zero, brunRho_one]
   have hmpos : 0 < m := Nat.pos_of_ne_zero hm0
   have hnpos : 0 < n := Nat.pos_of_ne_zero hn0
-  -- Transfer of the divisibility predicate to residues.
-  have htrans : ∀ (a d : ℕ), d ∣ a * (a + 2) ↔ d ∣ (a % d) * ((a % d) + 2) := by
-    intro a d
-    by_cases hd0 : d = 0
-    · subst hd0
-      simp [Nat.mod_zero]
-    have h1 : a ≡ a % d [MOD d] := (Nat.mod_modEq a d).symm
-    have h2 : a + 2 ≡ (a % d) + 2 [MOD d] := Nat.ModEq.add_right 2 h1
-    have hmul : a * (a + 2) ≡ (a % d) * ((a % d) + 2) [MOD d] :=
-      Nat.ModEq.mul h1 h2
-    exact Nat.ModEq.dvd_iff hmul (dvd_refl d)
-  have htrans' : ∀ (k b d : ℕ), k ≡ b [MOD d] →
-      (d ∣ k * (k + 2) ↔ d ∣ b * (b + 2)) := by
-    intro k b d hmod
-    have h2 : k + 2 ≡ b + 2 [MOD d] := Nat.ModEq.add_right 2 hmod
-    have hmul : k * (k + 2) ≡ b * (b + 2) [MOD d] :=
-      Nat.ModEq.mul hmod h2
-    exact Nat.ModEq.dvd_iff hmul (dvd_refl d)
   have hmul_dvd : ∀ x : ℕ, m * n ∣ x ↔ m ∣ x ∧ n ∣ x := by
     intro x
     constructor
@@ -286,9 +274,11 @@ private theorem brunRho_mul_of_coprime (m n : ℕ) (h : m.Coprime n) :
       simp only [hT, Finset.mem_coe, Finset.mem_filter,
         Finset.mem_product, Finset.mem_range]
       refine ⟨⟨Nat.mod_lt a hmpos, Nat.mod_lt a hnpos⟩, ?_, ?_⟩
-      · have hiff := (htrans a m).mp hm_dvd
+      · have hiff :=
+          (brun_dvd_mul_add_two_iff_of_modEq (Nat.mod_modEq a m).symm).mp hm_dvd
         simpa using hiff
-      · have hiff := (htrans a n).mp hn_dvd
+      · have hiff :=
+          (brun_dvd_mul_add_two_iff_of_modEq (Nat.mod_modEq a n).symm).mp hn_dvd
         simpa using hiff
     · intro bc hbc
       simp only [hT, Finset.mem_coe, Finset.mem_filter,
@@ -302,14 +292,10 @@ private theorem brunRho_mul_of_coprime (m n : ℕ) (h : m.Coprime n) :
       -- h_n : k ≡ bc.2 [MOD n], h_m : k ≡ bc.1 [MOD m]
       have hk_m : m ∣ (↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ) *
           (((↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ)) + 2) := by
-        have hiff := htrans'
-          (↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ) bc.1 m h_m
-        exact hiff.mpr hb_dvd
+        exact (brun_dvd_mul_add_two_iff_of_modEq h_m).mpr hb_dvd
       have hk_n : n ∣ (↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ) *
           (((↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ)) + 2) := by
-        have hiff := htrans'
-          (↑(Nat.chineseRemainder h.symm bc.2 bc.1) : ℕ) bc.2 n h_n
-        exact hiff.mpr hc_dvd
+        exact (brun_dvd_mul_add_two_iff_of_modEq h_n).mpr hc_dvd
       simp only [hS, Finset.mem_coe, Finset.mem_filter, Finset.mem_range]
       exact ⟨hlt, (hmul_dvd _).mpr ⟨hk_m, hk_n⟩⟩
     · intro a ha
@@ -515,13 +501,8 @@ private theorem brunSieve_abs_rem_le (Y N d : ℕ) (hd : 1 ≤ d) :
   have hd0 : d ≠ 0 := by omega
   have hdpos : 0 < d := Nat.pos_of_ne_zero hd0
   have htrans : ∀ a : ℕ,
-      d ∣ a * (a + 2) ↔ d ∣ (a % d) * ((a % d) + 2) := by
-    intro a
-    have h1 : a ≡ a % d [MOD d] := (Nat.mod_modEq a d).symm
-    have h2 : a + 2 ≡ (a % d) + 2 [MOD d] := Nat.ModEq.add_right 2 h1
-    have hmul : a * (a + 2) ≡ (a % d) * ((a % d) + 2) [MOD d] :=
-      Nat.ModEq.mul h1 h2
-    exact Nat.ModEq.dvd_iff hmul (dvd_refl d)
+      d ∣ a * (a + 2) ↔ d ∣ (a % d) * ((a % d) + 2) := fun a =>
+    brun_dvd_mul_add_two_iff_of_modEq (Nat.mod_modEq a d).symm
   set S : Finset ℕ :=
     (Finset.range N).filter (fun n => d ∣ n * (n + 2)) with hS
   set R : Finset ℕ :=
@@ -1234,9 +1215,9 @@ private theorem brun_log_mul_le (j : ℕ) :
   push_cast at hlog ⊢
   exact hlog
 
--- N15 helper: 2^(24j)/2^(32j) ≤ (1/2)^j
-private theorem brun_pow24_div_le (j : ℕ) :
-    (2 : ℝ) ^ (24 * j) / (2 : ℝ) ^ (32 * j) ≤ (1 / 2 : ℝ) ^ j := by
+/-- For `a < 32` and every `j`, `2^(a*j) / 2^(32*j) ≤ (1/2)^j` in `ℝ`. -/
+private theorem brun_pow_div_le (a j : ℕ) (ha : a < 32) :
+    (2 : ℝ) ^ (a * j) / (2 : ℝ) ^ (32 * j) ≤ (1 / 2 : ℝ) ^ j := by
   have hRHS : (1 / 2 : ℝ) ^ j = 1 / (2 : ℝ) ^ j := by
     rw [div_pow, one_pow]
   rw [hRHS]
@@ -1244,25 +1225,22 @@ private theorem brun_pow24_div_le (j : ℕ) :
   have hposj : (0 : ℝ) < (2 : ℝ) ^ j := by positivity
   rw [div_le_div_iff₀ hpos32 hposj]
   rw [one_mul, ← pow_add]
-  have hexp : 24 * j + j ≤ 32 * j := by omega
+  have hexp : a * j + j ≤ 32 * j := by nlinarith
   exact pow_le_pow_right₀ (by norm_num) hexp
+
+-- N15 helper: 2^(24j)/2^(32j) ≤ (1/2)^j
+private theorem brun_pow24_div_le (j : ℕ) :
+    (2 : ℝ) ^ (24 * j) / (2 : ℝ) ^ (32 * j) ≤ (1 / 2 : ℝ) ^ j :=
+  brun_pow_div_le 24 j (by norm_num)
 
 -- N15 helper: (2^(2j)+1)/2^(32j) ≤ 2*(1/2)^j
 private theorem brun_pow2_add_one_div_le (j : ℕ) :
     ((2 : ℝ) ^ (2 * j) + 1) / (2 : ℝ) ^ (32 * j) ≤ 2 * ((1 / 2 : ℝ) ^ j) := by
-  have hRHS : (1 / 2 : ℝ) ^ j = 1 / (2 : ℝ) ^ j := by
-    rw [div_pow, one_pow]
-  have hpos32 : (0 : ℝ) < (2 : ℝ) ^ (32 * j) := by positivity
-  have hposj : (0 : ℝ) < (2 : ℝ) ^ j := by positivity
-  have h1 : (2 : ℝ) ^ (2 * j) / (2 : ℝ) ^ (32 * j) ≤ (1 / 2 : ℝ) ^ j := by
-    rw [hRHS, div_le_div_iff₀ hpos32 hposj, one_mul, ← pow_add]
-    have hexp : 2 * j + j ≤ 32 * j := by omega
-    exact pow_le_pow_right₀ (by norm_num) hexp
+  have h1 : (2 : ℝ) ^ (2 * j) / (2 : ℝ) ^ (32 * j) ≤ (1 / 2 : ℝ) ^ j :=
+    brun_pow_div_le 2 j (by norm_num)
   have h2 : (1 : ℝ) / (2 : ℝ) ^ (32 * j) ≤ (1 / 2 : ℝ) ^ j := by
-    rw [hRHS]
-    have hle : (2 : ℝ) ^ j ≤ (2 : ℝ) ^ (32 * j) :=
-      pow_le_pow_right₀ (by norm_num) (by omega)
-    exact one_div_le_one_div_of_le hposj hle
+    have h0 := brun_pow_div_le 0 j (by norm_num)
+    rwa [zero_mul, pow_zero] at h0
   have hadd : ((2 : ℝ) ^ (2 * j) + 1) / (2 : ℝ) ^ (32 * j) =
       (2 : ℝ) ^ (2 * j) / (2 : ℝ) ^ (32 * j) + 1 / (2 : ℝ) ^ (32 * j) := by
     rw [add_div]
