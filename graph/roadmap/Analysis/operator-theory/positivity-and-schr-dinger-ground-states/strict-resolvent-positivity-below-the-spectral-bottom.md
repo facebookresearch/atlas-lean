@@ -11,14 +11,17 @@ On $L^2(\mathbb R^n)$ let $H=-\Delta+V$ with real multiplication potential $V$. 
 
 ## Proof depends on
 
+
 - [Bochner integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md): the Laplace formula integrates the heat operators.
 - [Testing positivity by pairings](testing-positivity-by-pairings.md)
 - [Strict positivity for the free heat and resolvent operators](strict-positivity-for-the-free-heat-and-resolvent-operators.md): the free heat operator improves positivity in the invariant cone step.
 - [Spectral integration against a projection-valued measure](../spectral-theory/spectral-integration-against-a-pvm.md)
+- [Strong resolvent convergence from convergence on a core](core-to-strong-resolvent.md)
+- [Heat semigroup convergence under a common lower bound](heat-limits-with-common-lower-bound.md)
 
 ## Expansion
 
-Attach the positivity-preserving semigroup approximation, invariant cone argument and Laplace-resolvent passage in the proof of Theorem 10.13, p. 273, including the lower bounds needed for the semigroup limits; see §6.6, Corollary 6.33, p. 180.
+For the positivity-preserving semigroup approximation in the proof of Theorem 10.13, p. 273, identify the concrete approximants, establish their positivity preservation, verify the domain and core convergence hypotheses and the required lower bounds for each semigroup limit, and pass positivity preservation to the limiting heat operators. Attach the invariant-cone argument using the strict positivity of the free heat operator. Attach the Laplace-resolvent passage for real $\lambda<\inf\sigma(H)$, including convergence of the integral and strict positivity of its pairing against any two nonzero nonnegative $L^2$ functions.
 
 ## Sources
 
