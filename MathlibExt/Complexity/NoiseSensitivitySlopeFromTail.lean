@@ -34,11 +34,11 @@ private lemma roots (L : ℕ) : (∑ j ∈ range L,1/sqrt (j+1:ℝ)) ≤ 2*sqrt 
     linarith
 
 /-- **An inverse-square-root Fourier tail controls the slope of noise sensitivity.**
-Suppose the squared Walsh weight at degrees at least $k$ is at most $C/\sqrt k$ for
-every positive integer $k$. With independent bit flips of rate $0<d\le1/2$, the
-derivative of noise sensitivity is nonnegative and at most $2C/\sqrt d$. Here noise
-sensitivity is half of one minus stability at correlation $1-2d$. The spectral-tail
-hypothesis is explicit, so the comparison applies beyond threshold scores.
+Let $f:\{-1,1\}^n\to\mathbb R$ satisfy $|f(x)|=1$ for all $x$, let $C\ge0$, and suppose
+the squared Walsh weight of $f$ at degrees at least $k$ is at most $C/\sqrt k$ for every
+positive integer $k$. Write $N(t)=(1-\mathrm{Stab}_{1-2t}[f])/2$ for the noise sensitivity
+of $f$ at bit-flip rate $t$. Then $N(0)=0$, and for $0<d\le1/2$ the derivative $N'(d)$ is
+nonnegative and at most $2C/\sqrt d$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.39, p. 139, which asks for the noise-sensitivity slope bound
