@@ -1,8 +1,9 @@
 # Finite and unrestricted implication of typed template dependencies differ
 
-There is a typed universe $U$ with the following property. Code pairs $(\Sigma, \sigma)$ of a finite set $\Sigma$ of
-typed [template dependencies](template-dependency.md) over $U$ and one typed template dependency $\sigma$ over $U$ by
-natural numbers, through a coding of the values of the domains. Then:
+There is a typed universe $U$ with the following property. Let each attribute $A \in U$ take as value set the tagged copy
+$\mathbb{N} \times \{A\}$, and code pairs $(\Sigma, \sigma)$ of a finite set $\Sigma$ of typed
+[template dependencies](template-dependency.md) over $U$ and one typed template dependency $\sigma$ over $U$ by natural
+numbers. Then:
 
 - the predicate "$\Sigma \models_f \sigma$" on such pairs is not
   [recognizable](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md);
@@ -25,4 +26,4 @@ natural numbers, through a coding of the values of the domains. Then:
 ## Sources
 
 - M. Y. Vardi, *The implication and finite implication problems for typed template dependencies*, J. Comput. System Sci. 28 (1984) 3–28; author's copy <https://www.cs.rice.edu/~vardi/papers/pods82rj.pdf>, p. 16 (after Theorem 2: the finite implication problem for typed template dependencies is not even partially solvable), pp. 6–7 (if finite implication always gave implication, both problems would be solvable), and p. 4, which credits a proof that the two implications differ for typed template dependencies to R. Fagin, D. Maier, J. D. Ullman and M. Yannakakis, *Tools for template dependencies*, SIAM J. Comput. 12 (1983) 36–58 (not read; unverified).
-- S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995; authors' web edition <http://webdam.inria.fr/Alice/pdfs/all.pdf>, Theorem 10.1.2(2) (p. 220), for typed dependencies.
+- S. Abiteboul, R. Hull and V. Vianu, *Foundations of Databases*, Addison-Wesley, 1995; authors' web edition <https://webdam.di.ens.fr/Alice/pdfs/all.pdf>, Theorem 10.1.2(2) (p. 220), for typed dependencies.
