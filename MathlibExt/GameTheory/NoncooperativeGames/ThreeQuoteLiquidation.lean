@@ -16,11 +16,11 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.ThreeQuoteLiquidation
 
-/-- **Loss against selling at the best of three quotes.** A seller starts with one
-unit, sells $a$ at the initial quote $x$, sells $b$ additional units at the next
-quote $y$, and sells the entire remaining stock at the last quote $z$. Only past
-and current quotes are known at each decision. No purchases are allowed. Compare
-receipts with committing the whole unit to the best date after seeing all three.
+/-- **Loss against selling at the best of three quotes.** For real quotes $x, y, z$
+and real amounts $a, b$, the regret is $\max(x, y, z) - (xa + yb + z(1 - a - b))$:
+the best of the three quotes minus the receipts from selling $a$ at $x$, $b$ at
+$y$ and the remaining $1 - a - b$ at $z$. No sign or budget condition is imposed;
+with purchases or $a + b > 1$ the value can be negative.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, evaluates actions using
@@ -39,12 +39,15 @@ private theorem threeFactors (a b y : ℝ) (ap : 0 < a) (bp : 0 < b) (yp : 0 < y
   nlinarith only [w, prod, m]
 
 /-- **The smallest uniform regret is eight twenty-sevenths.** For three arbitrary
-quotes in $[0,1]$, an optimal seller starts its record at $R=8/27$. At the first
-two dates, when a quote raises this record from $u$ to $v$, sell the fraction
-$1-u/v$ of the *original* inventory; otherwise sell nothing. This is feasible
-on every path. No other nonanticipating liquidation policy can reduce the worst
-loss. On the path starting at $4/9$ and then $2/3$, every policy guaranteeing $R$
-must release one third at each of those two quotes, leaving one third for the last.
+quotes in $[0,1]$, a policy sells $a$ at the first quote $x$, chosen from $x$
+alone, and $b$ at the second quote $y$, chosen from $x$ and $y$, with $a, b \ge 0$
+and $a + b \le 1$; the rest is sold at the last quote. One optimal policy starts
+its record at $R=8/27$. At the first two dates, when a quote raises this record
+from $u$ to $v$, sell the fraction $1-u/v$ of the *original* inventory; otherwise
+sell nothing. This is feasible on every path and keeps the regret at most $R$.
+No other such policy can reduce the worst loss. On the path starting at $4/9$
+and then $2/3$, every policy guaranteeing $R$ must release one third at each of
+those two quotes, leaving one third for the last.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, compares continuation
