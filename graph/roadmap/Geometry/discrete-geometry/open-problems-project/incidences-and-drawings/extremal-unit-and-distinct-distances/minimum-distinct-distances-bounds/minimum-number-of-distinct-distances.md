@@ -21,7 +21,7 @@ The question does not assume any particular bound.
 
 TOPP permits $u=v$; for nonempty $P$ the distance set therefore includes zero. The [bounds and their proof outlines](README.md) distinguish this convention from counting positive distances only.
 
-The source's claims beyond the statement above. Guth and Katz (2015, Abstract): “a set of $N$ points in ${\bf R}^2$ has at least $c{N \over \log N}$ distinct distances”.
+The source's claims beyond the statement above. Guth and Katz (2015, Abstract): any $N$ points of ${\bf R}^2$ determine $c{N \over \log N}$ or more distinct distances.
 
 ## Sources
 

@@ -44,6 +44,10 @@ stationary state with `x > 0` on that simplex.
   * the first-order thresholds `L* = log r / μ` and `L*_S = log (r + μ S (r - 1)) / μ` satisfy
     `L* ≤ L*_S` for `S ≥ 0`, with equality iff `S = 0`; `L*_S` is strictly increasing in `S ≥ 0`
     and in `r > 1`, and `L*_S ≤ log (r + S (r - 1)) / μ` for `S ≥ 0`.
+* `errorThreshold_stalling_exp`, for `r > 1`, `μ > 0` and the exponential per-copy fidelity
+  `q = exp (-μ L)`: the classical model keeps a positive master equilibrium iff `L < log r / μ`,
+  and, with `a = 1 / (μ S)`, `S > 0`, a stationary state with `x > 0` exists iff
+  `L < log (r + μ S (r - 1)) / μ`.
 
 ## Implementation notes
 
@@ -254,5 +258,53 @@ theorem errorThreshold_stalling {r μ : ℝ} (hr : 1 < r) (hμ0 : 0 < μ) (hμ1 
     have hk : 0 ≤ μ * S := mul_nonneg hμ0.le hS
     have h1 : r₁ + μ * S * (r₁ - 1) < r₂ + μ * S * (r₂ - 1) := by nlinarith
     exact div_lt_div_of_pos_right (log_lt_log (by nlinarith) h1) hμ0
+
+-- For `σ > 0` and `μ > 0`, `σ exp (-μ L) > 1` iff `L < log σ / μ`.
+private lemma one_lt_mul_exp_iff {σ μ : ℝ} (hσ : 0 < σ) (hμ : 0 < μ) (L : ℝ) :
+    1 < σ * exp (-(μ * L)) ↔ L < log σ / μ := by
+  rw [← exp_log hσ, ← exp_add, one_lt_exp_iff, log_exp, lt_div_iff₀ hμ]
+  constructor <;> intro h <;> linarith
+
+/-- **Exact error thresholds for an exponential per-copy fidelity.** Let `r > 1` be the relative
+replication rate of the master sequence and `μ > 0` the per-site error rate, and let a copy of
+`L` informative sites be error-free with probability `q = exp (-μ L)`.
+* In Eigen's model the interior master equilibrium `masterEquilibrium r q` is positive iff
+  `L < log r / μ`.
+* For a stalling factor `S > 0` and the completion rate `a = 1 / (μ S)`, the stalling equations
+  have a stationary state with `x > 0` (`HasPositiveMasterState r q a`) iff
+  `L < log (r + μ S (r - 1)) / μ`.
+
+The theorem takes `S > 0`, so that the completion rate `a = 1 / (μ S)` is finite; the
+finite-completion model has no case `S = 0`. At `S = 0` the formula `log (r + μ S (r - 1)) / μ`
+reduces to the threshold `log r / μ` of the first item, as a limiting value. If `S` is read as
+the ratio of matched to mismatched extension rates, equal positive rates, with no relative
+stalling, give `S = 1`.
+
+The two bounds are the first-order thresholds `L* = log r / μ` and
+`L*_S = log (r + μ S (r - 1)) / μ` of `errorThreshold_stalling`, which are exact for the fidelity
+`e^{-μ L}`. `errorThreshold_stalling` states the exact conditions for the fidelity `(1 - μ) ^ L`.
+
+Source: derived here from the exact critical fidelity of `HasPositiveMasterState`, the second
+clause of `errorThreshold_stalling`, and from `Quasispecies.masterEquilibrium_pos_iff`. The model
+and the thresholds are those of S. Rajamani et al., J. Am. Chem. Soc. 132 (2010), 5880–5885,
+as credited at `errorThreshold_stalling`. -/
+theorem errorThreshold_stalling_exp {r μ : ℝ} (hr : 1 < r) (hμ : 0 < μ) (L : ℕ) :
+    (0 < masterEquilibrium r (exp (-(μ * L))) ↔ (L : ℝ) < log r / μ) ∧
+      ∀ S : ℝ, 0 < S → (HasPositiveMasterState r (exp (-(μ * L))) (μ * S)⁻¹ ↔
+        (L : ℝ) < log (r + μ * S * (r - 1)) / μ) := by
+  have hr0 : 0 < r := by linarith
+  have hq1 : exp (-(μ * L)) ≤ 1 :=
+    exp_le_one_iff.2 (neg_nonpos.2 (mul_nonneg hμ.le (Nat.cast_nonneg L)))
+  refine ⟨?_, fun S hS => ?_⟩
+  · rw [masterEquilibrium_pos_iff hr]
+    exact one_lt_mul_exp_iff hr0 hμ L
+  · have hs : 0 < μ * S := mul_pos hμ hS
+    have hσ : 0 < r + μ * S * (r - 1) := by nlinarith
+    rw [hasPositiveMasterState_iff hr (inv_pos.2 hs) (exp_pos _) hq1,
+      show r * ((μ * S)⁻¹ + 1) - 1 = (r + μ * S * (r - 1)) / (μ * S) by
+        field_simp
+        ring,
+      div_div_eq_mul_div, inv_mul_cancel₀ hs.ne', one_div, inv_lt_iff_one_lt_mul₀' hσ]
+    exact one_lt_mul_exp_iff hσ hμ L
 
 end Domains.Biology.Dynamics.QuasispeciesStalling

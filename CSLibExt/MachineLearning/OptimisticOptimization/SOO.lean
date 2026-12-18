@@ -176,10 +176,6 @@ theorem le_budget (hs : P.SOOSweep f n e htop i h v j) : j ≤ n := by
   | skip _ _ _ _ ih => exact ih
   | expand _ _ _ _ _ _ _ ih => exact ih
 
-/- Once the `n`-th expansion has taken place, a sweep only stops. -/
-theorem eq_of_budget (hs : P.SOOSweep f n e htop n h v j) : j = n :=
-  le_antisymm hs.le_budget hs.le
-
 /- Each node that a sweep expands is a leaf of the tree at the time of its expansion. -/
 theorem isLeaf (hs : P.SOOSweep f n e htop i h v j) {s : ℕ} (his : i ≤ s) (hsj : s < j) :
     IsLeaf (expansionTrees e s) (e s) := by

@@ -154,7 +154,7 @@ theorem reverseRange_empty {α} (xs : Array α) (start : Nat)
 
 /-- Reversing a range preserves the multiset of whole array entries. -/
 theorem reverseRange_perm {α} (xs : Array α) (start stop : Nat)
-    (hstart : start ≤ stop) (_hstop : stop ≤ xs.size) :
+    (hstart : start ≤ stop) :
     (reverseRangeEntries xs start stop).toList.Perm xs.toList := by
   rw [toList_reverseRange]
   have hsplit :
@@ -494,7 +494,7 @@ theorem sortsliceReverseTraced_correct
     simp
   · rw [hentries]
     exact ReverseRangeSpec.reverseRange_perm slice.entries base.toNat
-      (base.toNat + n) (by omega) hbaseStop
+      (base.toNat + n) (by omega)
   · intro k hk
     rw [hentries]
     exact ReverseRangeSpec.getElem?_reverseRange_before slice.entries

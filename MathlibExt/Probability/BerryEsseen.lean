@@ -1390,7 +1390,7 @@ private lemma integral_sq_finsetSum_of_iIndepFun {Ω : Type*}
 
 /-- N8: Stein expansion by independence. -/
 private lemma integral_sum_mul_eq_sum_leaveOneOut {Ω : Type*}
-    [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    [MeasurableSpace Ω] {P : Measure Ω}
     {ξ : ℕ → Ω → ℝ} (hmeas : ∀ j, Measurable (ξ j))
     (hindep : iIndepFun ξ P) {s : Finset ℕ}
     (hint : ∀ i ∈ s, Integrable (ξ i) P)

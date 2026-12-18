@@ -80,7 +80,8 @@ theorem payoffX_swap (σ τ : Strategy) :
     Equiv.swap_apply_left, Equiv.swap_apply_right]
   ring
 
-private theorem dist_facts (σ τ : Strategy) (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) :
+-- The mean distribution is a probability vector.
+theorem dist_facts (σ τ : Strategy) (hδ₀ : 0 ≤ δ) (hδ₁ : δ < 1) :
     (∀ o, 0 ≤ discountedDist σ τ δ o) ∧
       discountedDist σ τ δ 0 + discountedDist σ τ δ 1 + discountedDist σ τ δ 2 +
         discountedDist σ τ δ 3 = 1 := by
@@ -206,8 +207,8 @@ private theorem nice_identity (hnice : IsNice (memoryOne p p₀ hp hp₀)) (τ :
   simp only [dotProduct, Fin.sum_univ_four, e0, e1, e2, e3, hCC, h₀] at hid
   linear_combination (-1 : ℝ) * hid + (δ - 1) * hs
 
-/- A co-player who never cooperates leaves only the outcomes `CD` and `DD`. -/
-private theorem allD_dist (σ : Strategy) :
+-- A co-player who never cooperates leaves only the outcomes `CD` and `DD`.
+theorem allD_dist (σ : Strategy) :
     discountedDist σ (memoryOne ![0, 0, 0, 0] 0) δ 0 = 0 ∧
       discountedDist σ (memoryOne ![0, 0, 0, 0] 0) δ 2 = 0 := by
   have hcoop : ∀ t (h : Fin t → Fin 4), (memoryOne ![0, 0, 0, 0] 0).coop t h = 0 := by

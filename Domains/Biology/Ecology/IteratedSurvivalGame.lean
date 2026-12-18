@@ -215,10 +215,6 @@ private lemma ber_real_true (q : I) : Ber(true, false, q).real {true} = q :=
 private lemma ber_real_false (q : I) : Ber(true, false, q).real {false} = 1 - q :=
   bernoulliMeasure_real_apply_of_notMem_of_mem q (measurableSet_singleton _) (by simp) rfl
 
--- The game starts with both players alive.
-lemma stateLaw_zero_both : (stateLaw a b c d a₀ f p 0).real {(true, true)} = 1 :=
-  Measure.dirac_real_apply_of_mem rfl
-
 lemma stateLaw_zero_alone : (stateLaw a b c d a₀ f p 0).real {(true, false)} = 0 := by
   simp [stateLaw, Measure.dirac_real_apply]
 
@@ -326,7 +322,9 @@ private lemma stateLaw_three_phases {f p : ℕ → Action} {x y : Action} {m₁ 
     (t := m₁ + m₂) (x := .D) (y := .D) m₃ (fun k hk hk' => (h₃ k hk hk').1)
     (fun k hk hk' => (h₃ k hk hk').2)
   rw [Nat.zero_add] at hA₁ hB₁
-  rw [hA₃, hB₃, hA₂, hB₂, hA₁, hB₁, stateLaw_zero_both, stateLaw_zero_alone]
+  have hzb : (stateLaw a b c d a₀ f p 0).real {(true, true)} = 1 :=
+    Measure.dirac_real_apply_of_mem rfl
+  rw [hA₃, hB₃, hA₂, hB₂, hA₁, hB₁, hzb, stateLaw_zero_alone]
   simp only [survival_C_C, survival_D_D, ← sq]
   ring
 

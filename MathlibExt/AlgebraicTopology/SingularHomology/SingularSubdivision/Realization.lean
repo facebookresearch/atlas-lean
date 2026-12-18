@@ -50,23 +50,10 @@ theorem sigma_ι_genericSingSubdivIterULift
     TopCat.toSSetTopHom X (Opposite.op (SimplexCategory.mk n)) σ
   let chainF : sChain stdTop R ⟶ sChain X R :=
     ((singularChainComplexFunctor C).obj R).map f
-  have hNatChain :
-      chainF ≫ genericSingSubdivIterHomULift R X k =
-        genericSingSubdivIterHomULift R stdTop k ≫ chainF := by
-    have h := ((genericSingSubdivIterNatTransULift C k).app R).naturality f
-    simp only [genericSingSubdivIterNatTransULift_app_app] at h
-    exact h
   have hNat :
       chainF.f n ≫ (genericSingSubdivIterHomULift R X k).f n =
-        (genericSingSubdivIterHomULift R stdTop k).f n ≫ chainF.f n := by
-    calc
-      chainF.f n ≫ (genericSingSubdivIterHomULift R X k).f n =
-          (chainF ≫ genericSingSubdivIterHomULift R X k).f n := by
-        rw [HomologicalComplex.comp_f]
-      _ = (genericSingSubdivIterHomULift R stdTop k ≫ chainF).f n := by
-        rw [hNatChain]
-      _ = (genericSingSubdivIterHomULift R stdTop k).f n ≫ chainF.f n := by
-        rw [HomologicalComplex.comp_f]
+        (genericSingSubdivIterHomULift R stdTop k).f n ≫ chainF.f n :=
+    HomologicalComplex.congr_hom (genericSingSubdivIterHomULift_naturality R f k) n
   calc
     Sigma.ι
           (fun _ : (TopCat.toSSet.obj X).obj (Opposite.op (SimplexCategory.mk n)) => R) σ ≫
@@ -362,16 +349,10 @@ theorem univIterChainULift_eq
   let f : liftedTop ⟶ stdTop := liftedStdSimplexTopHom.{w} n
   let chainMap : sChain liftedTop R ⟶ sChain stdTop R :=
     ((SSet.chainComplexFunctor C).obj R).map (TopCat.toSSet.map f)
-  have hNatChain :
-      chainMap ≫ genericSingSubdivIterHomULift R stdTop k =
-        genericSingSubdivIterHomULift R liftedTop k ≫ chainMap := by
-    have h := ((genericSingSubdivIterNatTransULift C k).app R).naturality f
-    simp only [genericSingSubdivIterNatTransULift_app_app] at h
-    exact h
   have hNat :
       chainMap.f n ≫ (genericSingSubdivIterHomULift R stdTop k).f n =
-        (genericSingSubdivIterHomULift R liftedTop k).f n ≫ chainMap.f n := by
-    exact congrArg (fun g => g.f n) hNatChain
+        (genericSingSubdivIterHomULift R liftedTop k).f n ≫ chainMap.f n :=
+    HomologicalComplex.congr_hom (genericSingSubdivIterHomULift_naturality R f k) n
   have hY : ∀ τ ∈ ({liftedStdAffine.{w} n} :
       Set (Fin (n + 1) → ULift.{w} (Fin (n + 1) → ℝ))),
       ∀ i, τ i ∈ liftedStdSimplex.{w} n := by

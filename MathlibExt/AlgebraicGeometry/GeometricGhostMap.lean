@@ -59,8 +59,8 @@ private def sheafSharp : characteristic _ Y.log ⟶ (pushMon f).obj (characteris
   let t := terminalIsTerminal.isTerminalObj (pushMon f) _
   pushout.desc (monoidSharp f ≫ (pushMon f).map (characteristicMap _ X.log))
     (t.from _ ≫ (pushMon f).map (pushout.inr (unitMap _ X.log) (terminal.from _))) (by
-      rw [← Category.assoc, onUnits, Category.assoc, ← Functor.map_comp, characteristic_unit,
-        Functor.map_comp, ← Category.assoc, ← Category.assoc]
+      rw [← Category.assoc, onUnits, Category.assoc, ← Functor.map_comp, characteristicMap,
+        pushout.condition, Functor.map_comp, ← Category.assoc, ← Category.assoc]
       exact congrArg (· ≫ _) (t.hom_ext _ _))
 
 private theorem sheafSharp_generator : characteristicMap _ Y.log ≫ sheafSharp f =

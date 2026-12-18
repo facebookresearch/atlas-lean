@@ -18,7 +18,7 @@ rate below the mutual information.
 - [Law of large numbers for information density](law-of-large-numbers-for-information-density.md)
 - [Single-letter capacity region of the two-user multiple-access channel](remaining-clauses-of-two-user-discrete-memoryless-mac-and-ac.md)
 - [Time-sharing convexity of the MAC achievable region](time-sharing-convexity-of-the-mac-achievable-region.md)
-- [One-shot achievability (Shannon/Feinstein/DT bounds)](one-shot-achievability.md)
+- [One-shot achievability bounds](one-shot-achievability-bounds/README.md)
 - [Polar transform: channel combining/splitting conservation](polar-transform-channel-combining-splitting-conservation.md)
 - [Scalar Gaussian channel](scalar-gaussian-channel/README.md)
 

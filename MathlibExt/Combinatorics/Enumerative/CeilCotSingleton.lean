@@ -104,6 +104,11 @@ private theorem ceil_cot_step_bounds (n : ℕ) (hn : 1 ≤ n) :
     rw [Nat.cast_add, Nat.cast_one, ← Int.ceil_add_one]
     exact ⟨Int.ceil_mono (sub_nonneg.mp hlo), Int.ceil_mono (sub_le_iff_le_add'.mp hhi)⟩
 
+/-- The ceiling of $\cot(\pi/(2m))$ is monotone on the integers $m \ge 1$. -/
+private theorem ceil_cot_monotoneOn :
+    MonotoneOn (fun m : ℕ => ⌈Real.cot (Real.pi / (2 * m))⌉) (Set.Ici 1) :=
+  monotoneOn_nat_Ici_of_le_succ fun n hn => (ceil_cot_step_bounds n hn).1
+
 set_option linter.unusedVariables false in
 /-- **Values taken once by the ceiling of $\cot(\pi/(2m))$.** For $m \ge 1$ let
 $g(m) = \lceil \cot(\pi/(2m)) \rceil$. Let $r \ge 1$ and $m \ge 2$ be integers. Then $m$ is the
@@ -119,7 +124,7 @@ public theorem ceil_cot_singleton_iff (r m : ℕ) (hr : 1 ≤ r) (hm : 2 ≤ m) 
   intro g
   have step (n : ℕ) (hn : 1 ≤ n) : g n ≤ g (n + 1) ∧ g (n + 1) ≤ g n + 1 :=
     ceil_cot_step_bounds n hn
-  have mono : MonotoneOn g (Set.Ici 1) := monotoneOn_nat_Ici_of_le_succ fun n hn => (step n hn).1
+  have mono : MonotoneOn g (Set.Ici 1) := ceil_cot_monotoneOn
   have hprev : 1 ≤ m - 1 := by omega
   rw [Set.eq_singleton_iff_unique_mem]
   constructor
@@ -191,6 +196,19 @@ private theorem cot_two_step_lt {x : ℝ} (hx : 1 ≤ x) :
   change cot (π / (2 * x)) + 1 < F (x + 2)
   linarith only [h]
 
+/-- For an integer $m \ge 1$, the ceiling of $\cot(\pi/(2m))$ is positive if and only if
+$m \ge 2$. -/
+private theorem ceil_cot_pos_iff {m : ℕ} (hm : 1 ≤ m) :
+    0 < ⌈Real.cot (Real.pi / (2 * m))⌉ ↔ 2 ≤ m := by
+  constructor
+  · intro h
+    by_contra! hm₂
+    obtain rfl : m = 1 := by omega
+    norm_num [cot_eq_cos_div_sin, cos_pi_div_two] at h
+  · intro hm₂
+    refine lt_of_lt_of_le ?_ (ceil_cot_monotoneOn (show 1 ≤ 2 by omega) hm hm₂)
+    norm_num [cot_eq_cos_div_sin, cos_pi_div_four, sin_pi_div_four]
+
 /-- **The ceiling of $\cot(\pi/(2m))$ rises in steps of $0$ or $1$.** For $m \ge 1$ let
 $g(m) = \lceil \cot(\pi/(2m)) \rceil$. Then for every $m \ge 1$, $g(m) \le g(m+1)$ and
 $g(m+1) - g(m) \in \{0, 1\}$; and for every integer $n \ge 1$, the number of $m \ge 1$ with
@@ -205,8 +223,7 @@ public theorem ceil_cot_pi_div_two_mul_steps :
   intro g
   have hstep (m : ℕ) (hm : 1 ≤ m) : g m ≤ g (m + 1) ∧ g (m + 1) ≤ g m + 1 :=
     ceil_cot_step_bounds m hm
-  have hmono : MonotoneOn g (Set.Ici 1) :=
-    monotoneOn_nat_Ici_of_le_succ fun m hm => (hstep m hm).1
+  have hmono : MonotoneOn g (Set.Ici 1) := ceil_cot_monotoneOn
   refine ⟨fun m hm => (hstep m hm).1, ?_, ?_⟩
   · intro m hm
     have := hstep m hm
@@ -217,24 +234,20 @@ public theorem ceil_cot_pi_div_two_mul_steps :
     apply Int.lt_ceil.mpr
     simpa only [Nat.cast_add, Nat.cast_ofNat] using
       (Int.ceil_lt_add_one (cot (π / (2 * (m : ℝ))))).trans h
-  have hg₁ : g 1 = 0 := by
-    norm_num [g, cot_eq_cos_div_sin, cos_pi_div_two]
-  have hlarge (k : ℕ) : (k : ℤ) ≤ g (2 * k + 1) := by
-    induction k with
-    | zero => simpa using hg₁.ge
-    | succ k ih =>
-      have h := hgap (2 * k + 1) (by omega)
-      rw [show 2 * k + 1 + 2 = 2 * (k + 1) + 1 by omega] at h
+  have hlarge (k : ℕ) (hk : 1 ≤ k) : (k : ℤ) ≤ g (2 * k) := by
+    induction k, hk using Nat.le_induction with
+    | base =>
+      have h : 0 < g (2 * 1) := (ceil_cot_pos_iff (by norm_num)).2 (by norm_num)
+      omega
+    | succ k hk ih =>
+      have h := hgap (2 * k) (by omega)
+      rw [show 2 * k + 2 = 2 * (k + 1) by omega] at h
       omega
   intro n hn
-  have hex : ∃ m, 1 ≤ m ∧ (n : ℤ) ≤ g m := ⟨2 * n + 1, by omega, hlarge n⟩
+  have hex : ∃ m, 1 ≤ m ∧ (n : ℤ) ≤ g m := ⟨2 * n, by omega, hlarge n hn⟩
   let k := Nat.find hex
   have hk : 1 ≤ k ∧ (n : ℤ) ≤ g k := Nat.find_spec hex
-  have hk₁ : 1 < k := by
-    by_contra! h
-    have heq : k = 1 := le_antisymm h hk.1
-    rw [heq, hg₁] at hk
-    omega
+  have hk₁ : 1 < k := (ceil_cot_pos_iff hk.1).1 (show 0 < g k by omega)
   have hkprev : g (k - 1) < n := by
     by_contra! h
     exact (Nat.find_min hex (show k - 1 < k by omega)) ⟨by omega, h⟩
@@ -279,11 +292,6 @@ public theorem ncard_ceil_cot_le_eq_two_mul_sub_singletons (r : ℕ) (hr : 1 ≤
   intro g mult
   let fiber (j : ℕ) : Set ℕ := {m | 1 ≤ m ∧ g m = j}
   let I := Finset.Icc 1 r
-  have h₁ : g 1 = 0 := by norm_num [g, cot_eq_cos_div_sin, cos_pi_div_two]
-  have h₂ : g 2 = 1 := by
-    norm_num [g, cot_eq_cos_div_sin, cos_pi_div_four, sin_pi_div_four]
-  have hmono : MonotoneOn g (Set.Ici 1) :=
-    monotoneOn_nat_Ici_of_le_succ ceil_cot_pi_div_two_mul_steps.1
   have hmult (j : ℕ) (hj : j ∈ I) : mult j = 1 ∨ mult j = 2 := by
     have hj' := Finset.mem_Icc.mp hj
     simpa only [Set.mem_insert_iff, Set.mem_singleton_iff] using
@@ -301,17 +309,13 @@ public theorem ncard_ceil_cot_le_eq_two_mul_sub_singletons (r : ℕ) (hr : 1 ≤
     constructor
     · rintro ⟨hm, hmr⟩
       have hm₁ : m ∈ Set.Ici (1 : ℕ) := (le_trans (by decide : 1 ≤ 2) hm : 1 ≤ m)
-      have hpos : 1 ≤ g m := h₂ ▸ hmono (by decide : 2 ∈ Set.Ici (1 : ℕ)) hm₁ hm
+      have hpos : 0 < g m := (ceil_cot_pos_iff hm₁).2 hm
       refine ⟨(g m).toNat, Finset.mem_Icc.mpr ⟨by omega, by omega⟩, ?_⟩
       exact ⟨hm₁, by omega⟩
     · rintro ⟨j, hj, hjm⟩
       obtain ⟨hj₁, hjr⟩ := Finset.mem_Icc.mp (Finset.mem_coe.mp hj)
       rcases hjm with ⟨hm, hgm⟩
-      refine ⟨?_, by omega⟩
-      by_contra! h
-      have hmeq : m = 1 := by omega
-      rw [hmeq, h₁] at hgm
-      omega
+      exact ⟨(ceil_cot_pos_iff hm).1 (show 0 < g m by omega), by omega⟩
   have hsum : (⋃ j ∈ (I : Set ℕ), fiber j).ncard = ∑ j ∈ I, mult j := by
     rw [I.finite_toSet.ncard_biUnion hfinite hdisj,
       finsum_mem_eq_finite_toFinset_sum _ I.finite_toSet, Finset.finite_toSet_toFinset]
@@ -382,9 +386,7 @@ public theorem jeffery_floor_cot_singletons (n : ℕ) (hn : 1 ≤ n) :
     dsimp only [f, g]
     simp only [Int.cast_neg, Int.cast_natCast, mul_neg, div_neg, ← tan_inv_eq_cot, tan_neg,
       inv_neg, Int.floor_neg]
-  have hg₁ : g 1 = 0 := by norm_num [g, cot_eq_cos_div_sin, cos_pi_div_two]
-  have hmono : MonotoneOn g (Set.Ici 1) :=
-    monotoneOn_nat_Ici_of_le_succ ceil_cot_pi_div_two_mul_steps.1
+  have hmono : MonotoneOn g (Set.Ici 1) := ceil_cot_monotoneOn
   have hA (r : ℕ) : A r ↔ 1 ≤ r ∧ ∃ m, fiber r = {m} := by
     dsimp only [A]
     simp only [hf, neg_inj, eq_comm (a := (r : ℤ))]
@@ -392,11 +394,8 @@ public theorem jeffery_floor_cot_singletons (n : ℕ) (hn : 1 ≤ n) :
     intro hr
     have he (m : ℕ) : (2 ≤ m ∧ g m = r) ↔ m ∈ fiber r := by
       change (2 ≤ m ∧ g m = r) ↔ 1 ≤ m ∧ g m = r
-      refine ⟨fun h => ⟨by omega, h.2⟩, fun h => ⟨?_, h.2⟩⟩
-      by_contra! hm
-      have e : m = 1 := by omega
-      rw [e, hg₁] at h
-      omega
+      exact ⟨fun h => ⟨by omega, h.2⟩,
+        fun h => ⟨(ceil_cot_pos_iff h.1).1 (show 0 < g m by omega), h.2⟩⟩
     simp only [he, Set.eq_singleton_iff_unique_mem, ExistsUnique]
   have hB (m : ℕ) : B m ↔ 2 ≤ m ∧ g (m - 1) < g m ∧ g m < g (m + 1) := by
     dsimp only [B]
@@ -408,13 +407,7 @@ public theorem jeffery_floor_cot_singletons (n : ℕ) (hn : 1 ≤ n) :
     simp only [neg_lt_neg_iff, and_comm]
   have hloc {r m : ℕ} (hr : 1 ≤ r) (h : fiber r = {m}) : B m ∧ g m = r := by
     have hm : m ∈ fiber r := by rw [h]; exact Set.mem_singleton _
-    have hm₁ : 1 ≤ m := hm.1
-    have hm₂ : 2 ≤ m := by
-      by_contra! hm₂
-      obtain rfl : m = 1 := by omega
-      have he : g 1 = (r : ℤ) := hm.2
-      rw [hg₁] at he
-      omega
+    have hm₂ : 2 ≤ m := (ceil_cot_pos_iff hm.1).1 (show 0 < g m by have := hm.2; omega)
     obtain ⟨hp, hgm, hs⟩ := (ceil_cot_singleton_iff r m hr hm₂).mp h
     change g (m - 1) = (r : ℤ) - 1 at hp
     change g m = (r : ℤ) at hgm
@@ -423,8 +416,7 @@ public theorem jeffery_floor_cot_singletons (n : ℕ) (hn : 1 ≤ n) :
   let value (m : ℕ) : ℕ := (g m).toNat
   have hvalue {m : ℕ} (hm : B m) : A (value m) ∧ fiber (value m) = {m} := by
     obtain ⟨hm₂, hp, hs⟩ := (hB m).mp hm
-    have hgprev : 0 ≤ g (m - 1) := hg₁ ▸ hmono (by decide : 1 ∈ Set.Ici (1 : ℕ))
-      (show 1 ≤ m - 1 by omega) (show 1 ≤ m - 1 by omega)
+    have hpos : 0 < g m := (ceil_cot_pos_iff (by omega)).2 hm₂
     have hr : 1 ≤ value m := by dsimp [value]; omega
     have hcast : (value m : ℤ) = g m := by dsimp [value]; omega
     have hstep (j : ℕ) (hj : 1 ≤ j) : g (j + 1) ≤ g j + 1 := (ceil_cot_step_bounds j hj).2

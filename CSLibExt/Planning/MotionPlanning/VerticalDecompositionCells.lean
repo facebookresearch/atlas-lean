@@ -1046,6 +1046,39 @@ theorem slabTrap_carrier_subset_of_slab {W : Workspace} {a b : ℝ}
     W.isOpen_freeSpace isClosed_closure.isOpen_compl hcover hnu hnv
   exact ht2 (subset_closure ht1)
 
+/-- No crossing edge at `p 0` lies strictly between the closest crossing edges below and
+above a free point `p`. -/
+private theorem not_between_of_closest_crossings {W : Workspace} {p : plane}
+    (hp : p ∈ W.freeSpace) {e₁ e₂ : plane × plane}
+    (hmax : ∀ e ∈ crossingEdges W (p 0), edgeY e (p 0) < p 1 → edgeY e (p 0) ≤ edgeY e₁ (p 0))
+    (hmin : ∀ e ∈ crossingEdges W (p 0), p 1 < edgeY e (p 0) → edgeY e₂ (p 0) ≤ edgeY e (p 0)) :
+    ∀ e ∈ crossingEdges W (p 0),
+      ¬ (edgeY e₁ (p 0) < edgeY e (p 0) ∧ edgeY e (p 0) < edgeY e₂ (p 0)) := by
+  intro e he hbet
+  obtain ⟨hlow, hup⟩ := hbet
+  rcases lt_trichotomy (edgeY e (p 0)) (p 1) with hcmp | hcmp | hcmp
+  · have hle := hmax e he hcmp
+    exact not_le_of_gt hlow hle
+  · have he_mem := mem_crossingEdges.mp he
+    have hnv : e.1 0 ≠ e.2 0 := by
+      rcases he_mem.2 with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩
+      · exact ne_of_lt (lt_trans hr1 hr2)
+      · exact ne_of_gt (lt_trans hr1 hr2)
+    have hclosed : e.1 0 ≤ p 0 ∧ p 0 ≤ e.2 0 ∨
+        e.2 0 ≤ p 0 ∧ p 0 ≤ e.1 0 := by
+      rcases he_mem.2 with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩
+      · exact Or.inl ⟨le_of_lt hr1, le_of_lt hr2⟩
+      · exact Or.inr ⟨le_of_lt hr1, le_of_lt hr2⟩
+    have hseg : p ∈ segment ℝ e.1 e.2 := by
+      rw [mem_segment_iff_edgeY hnv]
+      exact ⟨hcmp.symm, hclosed⟩
+    have hbound : p ∈ boundary W :=
+      mem_boundary_iff_exists_edge.mpr ⟨e, he_mem.1, hseg⟩
+    exact Set.disjoint_left.mp (disjoint_boundary_freeSpace W)
+      hbound hp
+  · have hle := hmin e he hcmp
+    exact not_le_of_gt hup hle
+
 /-- Every free-space point strictly inside a slab lies in a slab strip
 between consecutive crossing edges that is contained in free space, when
 `a < b`, no vertex abscissa lies strictly inside, and the point's abscissa
@@ -1076,33 +1109,7 @@ theorem exists_slabTrap_mem_of_slab {W : Workspace} {a b : ℝ} (hab : a < b)
     edgeY_le_edgeY_right_of_slab ha hb hslab he₁ he₂ h₁₂ hlt
   have hnd : edgeY e₁ a < edgeY e₂ a ∨ edgeY e₁ b < edgeY e₂ b :=
     edgeY_nondegenerate_of_slab ha hb hslab he₁ he₂ h₁₂ hlt
-  have hconsec : ∀ e ∈ crossingEdges W (p 0),
-      ¬ (edgeY e₁ (p 0) < edgeY e (p 0) ∧
-        edgeY e (p 0) < edgeY e₂ (p 0)) := by
-    intro e he hbet
-    obtain ⟨hlow, hup⟩ := hbet
-    rcases lt_trichotomy (edgeY e (p 0)) (p 1) with hcmp | hcmp | hcmp
-    · have hle := hmax e he hcmp
-      exact not_le_of_gt hlow hle
-    · have he_mem := mem_crossingEdges.mp he
-      have hnv : e.1 0 ≠ e.2 0 := by
-        rcases he_mem.2 with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩
-        · exact ne_of_lt (lt_trans hr1 hr2)
-        · exact ne_of_gt (lt_trans hr1 hr2)
-      have hclosed : e.1 0 ≤ p 0 ∧ p 0 ≤ e.2 0 ∨
-          e.2 0 ≤ p 0 ∧ p 0 ≤ e.1 0 := by
-        rcases he_mem.2 with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩
-        · exact Or.inl ⟨le_of_lt hr1, le_of_lt hr2⟩
-        · exact Or.inr ⟨le_of_lt hr1, le_of_lt hr2⟩
-      have hseg : p ∈ segment ℝ e.1 e.2 := by
-        rw [mem_segment_iff_edgeY hnv]
-        exact ⟨hcmp.symm, hclosed⟩
-      have hbound : p ∈ boundary W :=
-        mem_boundary_iff_exists_edge.mpr ⟨e, he_mem.1, hseg⟩
-      exact Set.disjoint_left.mp (disjoint_boundary_freeSpace W)
-        hbound hp
-    · have hle := hmin e he hcmp
-      exact not_le_of_gt hup hle
+  have hconsec := not_between_of_closest_crossings hp hmax hmin
   have hmem_car : p ∈ (slabTrap a b e₁ e₂ hab h1 h2 hnd).carrier := by
     rw [mem_slabTrap_carrier]
     exact ⟨ha, hb, hlt₁, hlt₂⟩
@@ -2735,33 +2742,7 @@ theorem consecFreeAt_of_mem_freeSpace {W : Workspace} {p : plane}
   have hlt : edgeY e₁ (p 0) < edgeY e₂ (p 0) := lt_trans hlt₁ hlt₂
   have h₁₂ : e₁ ≠ e₂ := fun h =>
     ne_of_lt hlt (congrArg (fun e => edgeY e (p 0)) h)
-  have hconsec : ∀ e ∈ crossingEdges W (p 0),
-      ¬ (edgeY e₁ (p 0) < edgeY e (p 0) ∧
-        edgeY e (p 0) < edgeY e₂ (p 0)) := by
-    intro e he hbet
-    obtain ⟨hlow, hup⟩ := hbet
-    rcases lt_trichotomy (edgeY e (p 0)) (p 1) with hcmp | hcmp | hcmp
-    · have hle := hmax e he hcmp
-      exact not_le_of_gt hlow hle
-    · have he_mem := mem_crossingEdges.mp he
-      have hnv : e.1 0 ≠ e.2 0 := by
-        rcases he_mem.2 with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩
-        · exact ne_of_lt (lt_trans hr1 hr2)
-        · exact ne_of_gt (lt_trans hr1 hr2)
-      have hclosed : e.1 0 ≤ p 0 ∧ p 0 ≤ e.2 0 ∨
-          e.2 0 ≤ p 0 ∧ p 0 ≤ e.1 0 := by
-        rcases he_mem.2 with ⟨hr1, hr2⟩ | ⟨hr1, hr2⟩
-        · exact Or.inl ⟨le_of_lt hr1, le_of_lt hr2⟩
-        · exact Or.inr ⟨le_of_lt hr1, le_of_lt hr2⟩
-      have hseg : p ∈ segment ℝ e.1 e.2 := by
-        rw [mem_segment_iff_edgeY hnv]
-        exact ⟨hcmp.symm, hclosed⟩
-      have hbound : p ∈ boundary W :=
-        mem_boundary_iff_exists_edge.mpr ⟨e, he_mem.1, hseg⟩
-      exact Set.disjoint_left.mp (disjoint_boundary_freeSpace W)
-        hbound hp
-    · have hle := hmin e he hcmp
-      exact not_le_of_gt hup hle
+  have hconsec := not_between_of_closest_crossings hp hmax hmin
   exact ⟨e₁, e₂, ⟨he₁, he₂, h₁₂, hlt, hconsec,
     p 1, hmem_slice, hlt₁, hlt₂⟩, hlt₁, hlt₂⟩
 
@@ -2950,13 +2931,10 @@ theorem exists_straddle_of_mem_frontier {W : Workspace}
   refine ⟨e, he, hz_eq.symm, ?_⟩
   exact straddle_of_closed_range hbounds hleft hright
 
-/-- A free-space point has a nearby free sample to the right preserving
-all strict edge-height comparisons. -/
-theorem exists_sample_right {W : Workspace} {p : plane}
-    (hp : p ∈ W.freeSpace) {eR : ℝ} (hR : p 0 < eR) :
-    ∃ x₁ : ℝ, p 0 < x₁ ∧ x₁ < eR ∧ (!₂[x₁, p 1] : plane) ∈ W.freeSpace ∧
-      (∀ e ∈ edges W, edgeY e (p 0) < p 1 → edgeY e x₁ < p 1) ∧
-      ∀ e ∈ edges W, p 1 < edgeY e (p 0) → p 1 < edgeY e x₁ := by
+/-- Near `p 0`, every strict comparison between the height of an edge and `p 1` persists. -/
+private theorem eventually_edgeY_comparisons (W : Workspace) (p : plane) :
+    ∀ᶠ x in nhds (p 0), ∀ e ∈ edges W,
+      (edgeY e (p 0) < p 1 → edgeY e x < p 1) ∧ (p 1 < edgeY e (p 0) → p 1 < edgeY e x) := by
   classical
   have hcont : ∀ e : plane × plane,
       ContinuousAt (fun x : ℝ => edgeY e x) (p 0) := by
@@ -2976,10 +2954,18 @@ theorem exists_sample_right {W : Workspace} {p : plane}
         exact ⟨fun hcon => absurd hcon hlo, fun _ => hx⟩
       · exact Filter.Eventually.of_forall fun x =>
           ⟨fun hcon => absurd hcon hlo, fun hcon => absurd hcon hhi⟩
-  have hall : ∀ᶠ x in nhds (p 0), ∀ e ∈ (edges W).toFinset,
-      (edgeY e (p 0) < p 1 → edgeY e x < p 1) ∧
-        (p 1 < edgeY e (p 0) → p 1 < edgeY e x) :=
-    (Finset.eventually_all _).mpr hev
+  filter_upwards [(Finset.eventually_all _).mpr hev] with x hx e he
+  exact hx e (List.mem_toFinset.mpr he)
+
+/-- A free-space point has a nearby free sample to the right preserving
+all strict edge-height comparisons. -/
+theorem exists_sample_right {W : Workspace} {p : plane}
+    (hp : p ∈ W.freeSpace) {eR : ℝ} (hR : p 0 < eR) :
+    ∃ x₁ : ℝ, p 0 < x₁ ∧ x₁ < eR ∧ (!₂[x₁, p 1] : plane) ∈ W.freeSpace ∧
+      (∀ e ∈ edges W, edgeY e (p 0) < p 1 → edgeY e x₁ < p 1) ∧
+      ∀ e ∈ edges W, p 1 < edgeY e (p 0) → p 1 < edgeY e x₁ := by
+  classical
+  have hall := eventually_edgeY_comparisons W p
   rw [Metric.eventually_nhds_iff_ball] at hall
   obtain ⟨δe, hδe_pos, hball_e⟩ := hall
   obtain ⟨δo, hδo_pos, hball_o⟩ :=
@@ -3007,13 +2993,13 @@ theorem exists_sample_right {W : Workspace} {p : plane}
     have hmem : p 0 + δ / 2 ∈ Metric.ball (p 0) δe := by
       rw [Metric.mem_ball, Real.dist_eq, habs (δ / 2), abs_of_pos hpos2]
       linarith
-    have hP := hball_e _ hmem e (List.mem_toFinset.mpr he)
+    have hP := hball_e _ hmem e he
     exact hP.1 hlt
   · intro e he hlt
     have hmem : p 0 + δ / 2 ∈ Metric.ball (p 0) δe := by
       rw [Metric.mem_ball, Real.dist_eq, habs (δ / 2), abs_of_pos hpos2]
       linarith
-    have hP := hball_e _ hmem e (List.mem_toFinset.mpr he)
+    have hP := hball_e _ hmem e he
     exact hP.2 hlt
 
 /-- A free-space point has a nearby free sample to the left preserving
@@ -3024,28 +3010,7 @@ theorem exists_sample_left {W : Workspace} {p : plane}
       (∀ e ∈ edges W, edgeY e (p 0) < p 1 → edgeY e x₀ < p 1) ∧
       ∀ e ∈ edges W, p 1 < edgeY e (p 0) → p 1 < edgeY e x₀ := by
   classical
-  have hcont : ∀ e : plane × plane,
-      ContinuousAt (fun x : ℝ => edgeY e x) (p 0) := by
-    intro e
-    exact (continuous_edgeY e).continuousAt
-  have hev : ∀ e ∈ (edges W).toFinset, ∀ᶠ x in nhds (p 0),
-      (edgeY e (p 0) < p 1 → edgeY e x < p 1) ∧
-        (p 1 < edgeY e (p 0) → p 1 < edgeY e x) := by
-    intro e _
-    by_cases hlo : edgeY e (p 0) < p 1
-    · filter_upwards
-        [Filter.Tendsto.eventually_lt_const hlo (hcont e)] with x hx
-      exact ⟨fun _ => hx, fun hcon => absurd hcon (not_lt_of_gt hlo)⟩
-    · by_cases hhi : p 1 < edgeY e (p 0)
-      · filter_upwards
-          [Filter.Tendsto.eventually_const_lt hhi (hcont e)] with x hx
-        exact ⟨fun hcon => absurd hcon hlo, fun _ => hx⟩
-      · exact Filter.Eventually.of_forall fun x =>
-          ⟨fun hcon => absurd hcon hlo, fun hcon => absurd hcon hhi⟩
-  have hall : ∀ᶠ x in nhds (p 0), ∀ e ∈ (edges W).toFinset,
-      (edgeY e (p 0) < p 1 → edgeY e x < p 1) ∧
-        (p 1 < edgeY e (p 0) → p 1 < edgeY e x) :=
-    (Finset.eventually_all _).mpr hev
+  have hall := eventually_edgeY_comparisons W p
   rw [Metric.eventually_nhds_iff_ball] at hall
   obtain ⟨δe, hδe_pos, hball_e⟩ := hall
   obtain ⟨δo, hδo_pos, hball_o⟩ :=
@@ -3073,13 +3038,13 @@ theorem exists_sample_left {W : Workspace} {p : plane}
     have hmem : p 0 - δ / 2 ∈ Metric.ball (p 0) δe := by
       rw [Metric.mem_ball, Real.dist_eq, habs (δ / 2), abs_of_pos hpos2]
       linarith
-    have hP := hball_e _ hmem e (List.mem_toFinset.mpr he)
+    have hP := hball_e _ hmem e he
     exact hP.1 hlt
   · intro e he hlt
     have hmem : p 0 - δ / 2 ∈ Metric.ball (p 0) δe := by
       rw [Metric.mem_ball, Real.dist_eq, habs (δ / 2), abs_of_pos hpos2]
       linarith
-    have hP := hball_e _ hmem e (List.mem_toFinset.mpr he)
+    have hP := hball_e _ hmem e he
     exact hP.2 hlt
 
 /-- A straddling edge at a slab's left end crosses at every interior

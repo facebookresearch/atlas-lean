@@ -269,6 +269,14 @@ theorem malcev_residuallyFinite
           rw [Matrix.det_nonsing_inv, Ring.inverse_eq_inv]
         rw [hEinv, h1, inv_inv]
         exact det_mem _ hex
+  -- The entries of every `E g` lie in `R`, so `E` lifts to a monoid hom into matrices over `R`.
+  have hval_inj : Function.Injective
+      (R.val.toRingHom.mapMatrix : Matrix (Fin n) (Fin n) ↥R →+* Matrix (Fin n) (Fin n) K) :=
+    Matrix.map_injective Subtype.val_injective
+  let liftToMatricesOverR : ↥G →* Matrix (Fin n) (Fin n) ↥R :=
+    { toFun := fun h => Matrix.of fun i j => ⟨E h i j, (key h).1 i j⟩
+      map_one' := hval_inj (by rw [map_one]; exact hEone)
+      map_mul' := fun a b => hval_inj (by rw [map_mul]; exact hEmul a b) }
   have := isJacobsonRing_int
   have hFT : Algebra.FiniteType ℤ ↥(Algebra.adjoin ℤ (↑T : Set K)) :=
       Algebra.FiniteType.adjoin_of_finite (R := ℤ) T.finite_toSet
@@ -335,115 +343,23 @@ theorem malcev_residuallyFinite
       (Ideal.Quotient.algebra ℤ) hFTQ
   have := hFin
   have : Finite (Matrix (Fin n) (Fin n) (↥R ⧸ m)) := Pi.finite
-  have hunit : ∀ h : ↥G, IsUnit ((Ideal.Quotient.mk m).mapMatrix
-      (fun i j => (⟨E h i j, (key h).1 i j⟩ : ↥R))) := by
-    intro h
-    set M : Matrix (Fin n) (Fin n) ↥R :=
-      fun i j => (⟨E h i j, (key h).1 i j⟩ : ↥R) with hM
-    change IsUnit ((Ideal.Quotient.mk m).mapMatrix M)
-    rw [Matrix.isUnit_iff_isUnit_det, ← RingHom.map_det]
-    have hdet0 : (E h).det ≠ 0 := ((h : Matrix.GeneralLinearGroup (Fin n) K).det).ne_zero
-    have hbridge : ((M.det : ↥R).val = (E h).det) := by
-      have hmap : (R.val.toRingHom).mapMatrix M = E h :=
-        Matrix.ext fun i j => rfl
-      have hmd := RingHom.map_det R.val.toRingHom M
-      rw [hmap] at hmd
-      exact hmd
-    have hU : IsUnit (M.det) := by
-      rw [isUnit_iff_exists]
-      refine ⟨⟨(E h).det⁻¹, (key h).2⟩, ?_, ?_⟩
-      · apply Subtype.ext
-        rw [Subalgebra.coe_mul, hbridge]
-        exact mul_inv_cancel₀ hdet0
-      · apply Subtype.ext
-        rw [Subalgebra.coe_mul, hbridge]
-        exact inv_mul_cancel₀ hdet0
-    obtain ⟨u, hu1, hu2⟩ := isUnit_iff_exists.mp hU
-    refine isUnit_iff_exists.mpr ⟨(Ideal.Quotient.mk m) u, ?_, ?_⟩
-    · rw [← map_mul, hu1, map_one]
-    · rw [← map_mul, hu2, map_one]
   refine ⟨Matrix.GeneralLinearGroup (Fin n) (↥R ⧸ m), inferInstance, inferInstance,
-    { toFun := fun h => IsUnit.unit (hunit h), map_one' := ?_, map_mul' := ?_ }, ?_⟩
-  · apply Units.ext
-    rw [IsUnit.unit_spec]
-    set M1 : Matrix (Fin n) (Fin n) ↥R :=
-      fun i j => (⟨E (1:↥G) i j, (key 1).1 i j⟩ : ↥R) with hM1
-    change ((Ideal.Quotient.mk m).mapMatrix M1) = _
-    have hmat1 : M1 = 1 := by
-      ext i j
-      change E (1:↥G) i j = ((1 : Matrix (Fin n) (Fin n) ↥R) i j).val
-      rw [hEone, Matrix.one_apply, Matrix.one_apply]
-      split_ifs with hij <;> rfl
-    rw [RingHom.mapMatrix_apply, hmat1, Matrix.GeneralLinearGroup.coe_one,
-      Matrix.map_one _ (map_zero _) (map_one _)]
-  · intro a b
-    apply Units.ext
-    rw [IsUnit.unit_spec, Matrix.GeneralLinearGroup.coe_mul, IsUnit.unit_spec, IsUnit.unit_spec]
-    set Ma : Matrix (Fin n) (Fin n) ↥R :=
-      fun i j => (⟨E a i j, (key a).1 i j⟩ : ↥R) with hMa
-    set Mb : Matrix (Fin n) (Fin n) ↥R :=
-      fun i j => (⟨E b i j, (key b).1 i j⟩ : ↥R) with hMb
-    set Mab : Matrix (Fin n) (Fin n) ↥R :=
-      fun i j => (⟨E (a*b) i j, (key (a*b)).1 i j⟩ : ↥R) with hMab
-    change ((Ideal.Quotient.mk m).mapMatrix Mab) =
-      ((Ideal.Quotient.mk m).mapMatrix Ma) * ((Ideal.Quotient.mk m).mapMatrix Mb)
-    rw [RingHom.mapMatrix_apply, RingHom.mapMatrix_apply, RingHom.mapMatrix_apply,
-      ← Matrix.map_mul]
-    have hmat : Mab = Ma * Mb := by
-      ext i j
-      change E (a*b) i j = ((Ma * Mb) i j).val
-      rw [hEmul, Matrix.mul_apply, Matrix.mul_apply]
-      have hsum := AddSubmonoid.coe_finsetSum R.toAddSubmonoid
-        (fun k => Ma i k * Mb k j) Finset.univ
-      rw [hsum]
-      apply Finset.sum_congr rfl
-      intro k _
-      have e1 : ((Ma i k : ↥R).val = E a i k) := rfl
-      have e2 : ((Mb k j : ↥R).val = E b k j) := rfl
-      rw [Subalgebra.coe_mul R, e1, e2]
-    rw [hmat]
-  · intro hcon
-    set Mg : Matrix (Fin n) (Fin n) ↥R :=
-      fun a b => (⟨E g a b, (key g).1 a b⟩ : ↥R) with hMg
-    have hentry : ∀ a b, ((Ideal.Quotient.mk m).mapMatrix Mg) a b =
-        (((1 : Matrix.GeneralLinearGroup (Fin n) (↥R ⧸ m))) : Matrix _ _ _) a b := by
-      intro a b
-      have hcc0 : IsUnit.unit (hunit g) = 1 := by exact hcon
-      have hcc := congrArg (fun u : Matrix.GeneralLinearGroup (Fin n) (↥R ⧸ m) =>
-        (Units.val u) a b) hcc0
-      simp only [IsUnit.unit_spec] at hcc
-      exact hcc
-    have h2 := hentry i j
-    rw [RingHom.mapMatrix_apply, Matrix.map_apply] at h2
-    have hEeq : E g i j = (E g i j - (1 : Matrix (Fin n) (Fin n) K) i j) +
-        (1 : Matrix (Fin n) (Fin n) K) i j :=
-      (sub_add_cancel _ _).symm
-    have hReq : Mg i j =
-        (⟨E g i j - (1 : Matrix (Fin n) (Fin n) K) i j, hrR⟩ : ↥R) +
-            (⟨(1 : Matrix (Fin n) (Fin n) K) i j, h1R⟩ : ↥R) := by
-      apply Subtype.ext
-      change E g i j = _
-      exact hEeq
-    rw [hReq, map_add] at h2
-    have h4 : (Ideal.Quotient.mk m) (⟨(1 : Matrix (Fin n) (Fin n) K) i j, h1R⟩ : ↥R) =
-        (((1 : Matrix.GeneralLinearGroup (Fin n) (↥R ⧸ m))) : Matrix _ _ _) i j := by
-      rw [Matrix.GeneralLinearGroup.coe_one]
-      simp only [Matrix.one_apply]
-      split_ifs with hij2
-      · change (Ideal.Quotient.mk m) 1 = (1 : (↥R ⧸ m))
-        exact map_one _
-      · change (Ideal.Quotient.mk m) 0 = (0 : (↥R ⧸ m))
-        exact map_zero _
-    rw [h4] at h2
-    have h5 : (Ideal.Quotient.mk m) (⟨E g i j - (1 : Matrix (Fin n) (Fin n) K) i j, hrR⟩ : ↥R) =
-        0 := by
-      have h6 : (Ideal.Quotient.mk m) (⟨E g i j - (1 : Matrix (Fin n) (Fin n) K) i j, hrR⟩ : ↥R) +
-          (((1 : Matrix.GeneralLinearGroup (Fin n) (↥R ⧸ m))) : Matrix _ _ _) i j = 0 +
-          (((1 : Matrix.GeneralLinearGroup (Fin n) (↥R ⧸ m))) : Matrix _ _ _) i j := by
-        rw [zero_add]
-        exact h2
-      exact add_right_cancel_iff.mp h6
-    exact hrm (Ideal.Quotient.eq_zero_iff_mem.mp h5)
+    ((Ideal.Quotient.mk m).mapMatrix.toMonoidHom.comp liftToMatricesOverR).toHomUnits, ?_⟩
+  intro hcon
+  have h2 : (Ideal.Quotient.mk m).mapMatrix (liftToMatricesOverR g) =
+      (Ideal.Quotient.mk m).mapMatrix 1 := by
+    rw [map_one]
+    exact congrArg Units.val hcon
+  have hsub : (⟨E g i j - (1 : Matrix (Fin n) (Fin n) K) i j, hrR⟩ : ↥R) =
+      liftToMatricesOverR g i j - (1 : Matrix (Fin n) (Fin n) ↥R) i j := by
+    apply Subtype.ext
+    rw [Subalgebra.coe_sub]
+    exact congrArg (E g i j - ·) (congr_fun₂ (map_one R.val.toRingHom.mapMatrix) i j).symm
+  have h5 : (Ideal.Quotient.mk m) (⟨E g i j - (1 : Matrix (Fin n) (Fin n) K) i j, hrR⟩ : ↥R) =
+      0 := by
+    rw [hsub, map_sub]
+    exact sub_eq_zero.mpr (congr_fun₂ h2 i j)
+  exact hrm (Ideal.Quotient.eq_zero_iff_mem.mp h5)
 
 end MathlibExt.GroupTheory.LinearGroupFinitenessWanted
 end

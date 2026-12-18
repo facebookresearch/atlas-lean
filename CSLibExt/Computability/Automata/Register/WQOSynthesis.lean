@@ -104,6 +104,16 @@ theorem reachable_append_singleton (A : RegisterAutomaton M S Q r) (w : List (S 
   · rintro ⟨c, ⟨q₀, hq₀, h₁⟩, hs⟩
     exact ⟨q₀, hq₀, h₁.append (.cons hs (.nil _))⟩
 
+/-- A word `w ++ z` is accepted iff `z` is accepted from some configuration reachable along `w`. -/
+private theorem append_mem_language_iff (A : RegisterAutomaton M S Q r) (w z : List (S × Atom)) :
+    w ++ z ∈ A.language ↔ ∃ c ∈ A.reachable w, z ∈ A.configLang c := by
+  have hq := congrArg (z ∈ ·) (A.leftQuotient_language w)
+  change (w ++ z ∈ A.language) =
+    (z ∈ ⋃ c ∈ A.reachable w, (A.configLang c : Set (List (S × Atom)))) at hq
+  rw [hq]
+  exact ⟨fun h => let ⟨c, hc, hz⟩ := Set.mem_iUnion₂.mp h; ⟨c, hc, hz⟩,
+    fun ⟨c, hc, hz⟩ => Set.mem_iUnion₂.mpr ⟨c, hc, hz⟩⟩
+
 end RegisterAutomaton
 
 /-! ### Positive snapshot domination -/
@@ -122,36 +132,18 @@ theorem nerodeRel_of_reachable_subset {L : Language (S × Atom)}
     (hA : A.language = L) (hB : B.language = Lᶜ) {u v : List (S × Atom)}
     (hAuv : A.reachable u ⊆ A.reachable v) (hBuv : B.reachable u ⊆ B.reachable v) :
     nerodeRel L u v := by
-  have hmemA : ∀ (w z : List (S × Atom)), w ++ z ∈ A.language ↔
-      ∃ c ∈ A.reachable w, z ∈ A.configLang c := by
-    intro w z
-    have hq := congrArg (z ∈ ·) (A.leftQuotient_language w)
-    change (w ++ z ∈ A.language) =
-      (z ∈ ⋃ c ∈ A.reachable w, (A.configLang c : Set (List (S × Atom)))) at hq
-    rw [hq]
-    exact ⟨fun h => let ⟨c, hc, hz⟩ := Set.mem_iUnion₂.mp h; ⟨c, hc, hz⟩,
-      fun ⟨c, hc, hz⟩ => Set.mem_iUnion₂.mpr ⟨c, hc, hz⟩⟩
-  have hmemB : ∀ (w z : List (S × Atom)), w ++ z ∈ B.language ↔
-      ∃ c ∈ B.reachable w, z ∈ B.configLang c := by
-    intro w z
-    have hq := congrArg (z ∈ ·) (B.leftQuotient_language w)
-    change (w ++ z ∈ B.language) =
-      (z ∈ ⋃ c ∈ B.reachable w, (B.configLang c : Set (List (S × Atom)))) at hq
-    rw [hq]
-    exact ⟨fun h => let ⟨c, hc, hz⟩ := Set.mem_iUnion₂.mp h; ⟨c, hc, hz⟩,
-      fun ⟨c, hc, hz⟩ => Set.mem_iUnion₂.mpr ⟨c, hc, hz⟩⟩
   rw [nerodeRel_iff]
   intro z
   constructor
   · intro hzu
     rw [← hA] at hzu ⊢
-    obtain ⟨c, hc, hz⟩ := (hmemA u z).mp hzu
-    exact (hmemA v z).mpr ⟨c, hAuv hc, hz⟩
+    obtain ⟨c, hc, hz⟩ := (A.append_mem_language_iff u z).mp hzu
+    exact (A.append_mem_language_iff v z).mpr ⟨c, hAuv hc, hz⟩
   · intro hzv
     by_contra hnot
     have hzu : u ++ z ∈ B.language := hB.symm ▸ hnot
-    obtain ⟨c, hc, hz⟩ := (hmemB u z).mp hzu
-    have hzvB : v ++ z ∈ B.language := (hmemB v z).mpr ⟨c, hBuv hc, hz⟩
+    obtain ⟨c, hc, hz⟩ := (B.append_mem_language_iff u z).mp hzu
+    have hzvB : v ++ z ∈ B.language := (B.append_mem_language_iff v z).mpr ⟨c, hBuv hc, hz⟩
     rw [hB] at hzvB
     exact hzvB hzv
 
@@ -286,6 +278,22 @@ theorem reachSize_actWord (A : RegisterAutomaton M S Q₁ 1) (B : RegisterAutoma
     Set.ncard_image_of_injective _ (MulAction.injective π),
     Set.ncard_image_of_injective _ (MulAction.injective π)]
 
+/-- Let `X` be a one-register automaton whose register is defined in every configuration reachable
+along `u`. If, for every state `q` and atom `a`, reachability of `⟨q, a⟩` along `u` implies
+reachability of `⟨q, π • a⟩` along `v`, then the configurations reachable along `π • u` are among
+those reachable along `v`. -/
+private theorem reachable_actWord_subset {Q : Type} (X : RegisterAutomaton M S Q 1)
+    (π : RelAut M) {u v : List (S × Atom)} (hdef : ∀ c ∈ X.reachable u, (c.regs 0).isSome)
+    (htransfer : ∀ (q : Q) (a : Atom), (⟨q, fun _ => some a⟩ : Config Q Atom 1) ∈ X.reachable u →
+      (⟨q, fun _ => some (π • a)⟩ : Config Q Atom 1) ∈ X.reachable v) :
+    X.reachable (actWord π u) ⊆ X.reachable v := by
+  rw [X.reachable_actWord π u, Set.smul_set_subset_iff]
+  intro c hc
+  obtain ⟨a, ha⟩ := Option.isSome_iff_exists.mp (hdef c hc)
+  have hEq : c = ⟨c.state, fun _ => some a⟩ := Config.ext rfl (fin1_funext' ha)
+  have hπ : π • c = ⟨c.state, fun _ => some (π • a)⟩ := congrArg (π • ·) hEq
+  exact hπ ▸ htransfer c.state a (hEq ▸ hc)
+
 /-- An embedding of snapshots `snapshot u ≼ snapshot v` (for nonempty `u`, with the register of
 every configuration reachable along a nonempty word defined) yields an automorphism `π` with the
 reachable configurations along `π • u` among those along `v`. -/
@@ -299,55 +307,18 @@ theorem reachable_subset_of_embeds (A : RegisterAutomaton M S Q₁ 1)
       B.reachable (actWord π u) ⊆ B.reachable v := by
   classical
   obtain ⟨π, hmap, hlab⟩ := hemb
-  refine ⟨π, ?_, ?_⟩
-  · intro c hc
-    have hcin : π⁻¹ • c ∈ A.reachable u := by
-      rw [A.reachable_actWord π u, Set.mem_smul_set_iff_inv_smul_mem] at hc
-      exact hc
-    obtain ⟨a, ha⟩ := Option.isSome_iff_exists.mp (hAdef u hu (π⁻¹ • c) hcin)
-    have ha_mem : a ∈ (snapshot A B u).carrier := by
-      refine Finset.mem_union_left _ (Finset.mem_biUnion.mpr ⟨π⁻¹ • c,
-        (A.reachable_finite u).mem_toFinset.mpr hcin, by simp [ha]⟩)
-    have hq_in : (Sum.inl c.state : Q₁ ⊕ Q₂) ∈ (snapshot A B u).label ⟨a, ha_mem⟩ := by
-      have hEq : π⁻¹ • c = ⟨c.state, fun _ => some a⟩ := Config.ext rfl (fin1_funext' ha)
-      change (⟨c.state, fun _ => some a⟩ : Config Q₁ Atom 1) ∈ A.reachable u
-      exact hEq ▸ hcin
-    rw [hlab a ha_mem] at hq_in
-    have hv_mem : (⟨c.state, fun _ => some (π • a)⟩ : Config Q₁ Atom 1) ∈ A.reachable v :=
-      hq_in
-    have hc_eq : c = ⟨c.state, fun _ => some (π • a)⟩ := by
-      refine Config.ext rfl (fin1_funext' ?_)
-      have h0 : Option.map (π⁻¹ • ·) (c.regs 0) = some a := ha
-      cases hc0 : c.regs 0 with
-      | none => simp [hc0] at h0
-      | some b =>
-        simp only [hc0, Option.map_some, Option.some.injEq] at h0
-        rw [← h0, smul_inv_smul]
-    exact hc_eq.symm ▸ hv_mem
-  · intro c hc
-    have hcin : π⁻¹ • c ∈ B.reachable u := by
-      rw [B.reachable_actWord π u, Set.mem_smul_set_iff_inv_smul_mem] at hc
-      exact hc
-    obtain ⟨a, ha⟩ := Option.isSome_iff_exists.mp (hBdef u hu (π⁻¹ • c) hcin)
-    have ha_mem : a ∈ (snapshot A B u).carrier := by
-      refine Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨π⁻¹ • c,
-        (B.reachable_finite u).mem_toFinset.mpr hcin, by simp [ha]⟩)
-    have hq_in : (Sum.inr c.state : Q₁ ⊕ Q₂) ∈ (snapshot A B u).label ⟨a, ha_mem⟩ := by
-      have hEq : π⁻¹ • c = ⟨c.state, fun _ => some a⟩ := Config.ext rfl (fin1_funext' ha)
-      change (⟨c.state, fun _ => some a⟩ : Config Q₂ Atom 1) ∈ B.reachable u
-      exact hEq ▸ hcin
-    rw [hlab a ha_mem] at hq_in
-    have hv_mem : (⟨c.state, fun _ => some (π • a)⟩ : Config Q₂ Atom 1) ∈ B.reachable v :=
-      hq_in
-    have hc_eq : c = ⟨c.state, fun _ => some (π • a)⟩ := by
-      refine Config.ext rfl (fin1_funext' ?_)
-      have h0 : Option.map (π⁻¹ • ·) (c.regs 0) = some a := ha
-      cases hc0 : c.regs 0 with
-      | none => simp [hc0] at h0
-      | some b =>
-        simp only [hc0, Option.map_some, Option.some.injEq] at h0
-        rw [← h0, smul_inv_smul]
-    exact hc_eq.symm ▸ hv_mem
+  refine ⟨π, reachable_actWord_subset A π (hAdef u hu) fun q a h => ?_,
+    reachable_actWord_subset B π (hBdef u hu) fun q a h => ?_⟩
+  · have ha_mem : a ∈ (snapshot A B u).carrier :=
+      Finset.mem_union_left _ (Finset.mem_biUnion.mpr
+        ⟨(⟨q, fun _ => some a⟩ : Config Q₁ Atom 1), (A.reachable_finite u).mem_toFinset.mpr h,
+          by simp⟩)
+    exact (Set.ext_iff.mp (hlab a ha_mem) (.inl q)).mp h
+  · have ha_mem : a ∈ (snapshot A B u).carrier :=
+      Finset.mem_union_right _ (Finset.mem_biUnion.mpr
+        ⟨(⟨q, fun _ => some a⟩ : Config Q₂ Atom 1), (B.reachable_finite u).mem_toFinset.mpr h,
+          by simp⟩)
+    exact (Set.ext_iff.mp (hlab a ha_mem) (.inr q)).mp h
 
 /-- **Bounded dominated snapshots** (WQO): for one-register automata `A`, `B` whose registers are
 defined along nonempty words, over a structure admitting WQO, there is `K` such that the reachable

@@ -43,9 +43,8 @@ example (a b c d a₀ : I) :
     survivalProb a b c d a₀ 1 0 0 = a ∧ survivalProb a b c d a₀ 1 1 0 = c ∧
       survivalProb a b c d a₀ 1 0 1 = b ∧ survivalProb a b c d a₀ 1 1 1 = d := by
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
-  · rw [survivalProb_eq_add, stateLaw_succ_both 0, stateLaw_succ_alone 0, stateLaw_zero_both,
-      stateLaw_zero_alone]
-    simp [switchStrategy]
+  · rw [survivalProb_eq_add, stateLaw_succ_both 0, stateLaw_succ_alone 0, stateLaw_zero_alone]
+    simp [stateLaw, MeasureTheory.Measure.dirac_real_apply_of_mem, switchStrategy]
     ring
 
 -- Rational survival probabilities: `a = 1/2`, `b = 2/5`, `c = 3/4`, `d = 1/4`, `a₀ = 1/5`, and a
@@ -70,8 +69,8 @@ survives with probability `c = 3/4` with its partner and `a₀ = 1/5` alone, so
 `A(S_1; S_0) = 1/4 · 3/4 + 1/4 · 1/5 = 19/80`. -/
 example : survivalProb qa qb qc qd qa₀ 2 1 0 = 19 / 80 := by
   rw [survivalProb_eq_add, stateLaw_succ_both 1, stateLaw_succ_alone 1, stateLaw_succ_both 0,
-    stateLaw_succ_alone 0, stateLaw_zero_both, stateLaw_zero_alone]
-  simp [switchStrategy]
+    stateLaw_succ_alone 0, stateLaw_zero_alone]
+  simp [stateLaw, MeasureTheory.Measure.dirac_real_apply_of_mem, switchStrategy]
   norm_num
 
 /- Three steps, computed from the recursion: `A(S_2; S_0) = 71/800` (steps `CC`, `DC`, `DC`),
@@ -81,9 +80,8 @@ example : survivalProb qa qb qc qd qa₀ 3 2 0 = 71 / 800 ∧
     survivalProb qa qb qc qd qa₀ 3 1 2 = 27 / 800 := by
   refine ⟨?_, ?_, ?_⟩ <;>
   · rw [survivalProb_eq_add, stateLaw_succ_both 2, stateLaw_succ_alone 2, stateLaw_succ_both 1,
-      stateLaw_succ_alone 1, stateLaw_succ_both 0, stateLaw_succ_alone 0, stateLaw_zero_both,
-      stateLaw_zero_alone]
-    simp [switchStrategy]
+      stateLaw_succ_alone 1, stateLaw_succ_both 0, stateLaw_succ_alone 0, stateLaw_zero_alone]
+    simp [stateLaw, MeasureTheory.Measure.dirac_real_apply_of_mem, switchStrategy]
     norm_num
 
 /- The closed form for `j ≥ i` at `n = 3`, `j = 2`, `i = 1` gives the same `41/800`. -/
@@ -123,8 +121,8 @@ example : survivalProb qa qb qc qd qa₀' 2 0 0 = 3 / 16 ∧
       ((qa₀' : ℝ) - (qa : ℝ) ^ 2)) = 1 / 16 := by
   refine ⟨?_, ?_, ?_⟩
   · rw [survivalProb_eq_add, stateLaw_succ_both 1, stateLaw_succ_alone 1,
-      stateLaw_succ_both 0, stateLaw_succ_alone 0, stateLaw_zero_both, stateLaw_zero_alone]
-    simp [switchStrategy]
+      stateLaw_succ_both 0, stateLaw_succ_alone 0, stateLaw_zero_alone]
+    simp [stateLaw, MeasureTheory.Measure.dirac_real_apply_of_mem, switchStrategy]
     norm_num
   · simp [Finset.sum_range_succ]
     norm_num
@@ -138,9 +136,8 @@ example : survivalProb qa qb qc qd' qa₀ 3 2 0 = survivalProb qa qb qc qd qa₀
 /- Against `S_1` it is not: `A(S_2; S_1) = 41/800` for `d = 1/4` but `31/400` for `d = 3/5`. -/
 example : survivalProb qa qb qc qd' qa₀ 3 2 1 = 31 / 400 := by
   rw [survivalProb_eq_add, stateLaw_succ_both 2, stateLaw_succ_alone 2, stateLaw_succ_both 1,
-    stateLaw_succ_alone 1, stateLaw_succ_both 0, stateLaw_succ_alone 0, stateLaw_zero_both,
-    stateLaw_zero_alone]
-  simp [switchStrategy]
+    stateLaw_succ_alone 1, stateLaw_succ_both 0, stateLaw_succ_alone 0, stateLaw_zero_alone]
+  simp [stateLaw, MeasureTheory.Measure.dirac_real_apply_of_mem, switchStrategy]
   norm_num
 
 end DomainsTest.Biology.Ecology.IteratedSurvivalGame

@@ -102,6 +102,7 @@ def curve (x : FibrePoint M t) : Spec (.of x.field) ⟶ M.family.curve.X :=
 
 def underlying (x : FibrePoint M t) : fibre M t := x.map (fieldOrigin x.field)
 
+omit [IsAlgClosed K] in
 theorem base (x : FibrePoint M t) :
     x.curve ≫ M.family.curve.π = Spec.map (CommRingCat.ofHom x.scalar) ≫ t := by
   rw [curve, Category.assoc, pullback.condition, ← Category.assoc, x.square]

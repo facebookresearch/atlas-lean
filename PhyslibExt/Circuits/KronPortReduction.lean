@@ -211,7 +211,7 @@ the Schur complement is positive definite and every full solution is
 exactly a reduced solution with reconstruction and corrected
 dissipation. -/
 theorem kron_reduction_correct {m p : Type*} [Fintype m] [Fintype p]
-    [DecidableEq m] [DecidableEq p] (A : Matrix m m ℝ) (B : Matrix m p ℝ)
+    [DecidableEq p] (A : Matrix m m ℝ) (B : Matrix m p ℝ)
     (D : Matrix p p ℝ) (hG : (fromBlocks A B Bᵀ D).PosDef)
     (φP : m → ℝ) (φI : p → ℝ) (jP : m → ℝ) (jI : p → ℝ)
     (hP : A *ᵥ φP + B *ᵥ φI = jP) (hI : Bᵀ *ᵥ φP + D *ᵥ φI = jI) :

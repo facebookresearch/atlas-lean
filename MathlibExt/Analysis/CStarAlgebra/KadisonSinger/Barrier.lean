@@ -1898,28 +1898,6 @@ private lemma ksAboveRoots_mixedDetPolynomial_scalarPoint
           exact_mod_cast hy))
   exact (RCLike.pos_iff.mp (hscalar.add_posSemidef hsumPSD).det_pos).1
 
-private lemma ksEval_mixedCharacteristicPolynomial
-    {m : ℕ} {d : Type*} [Fintype d] [DecidableEq d]
-    (A : Fin m → Matrix d d ℂ) (x : ℂ) :
-    Polynomial.eval x (mixedCharacteristicPolynomial A) =
-      eval (Sum.elim (fun _ ↦ x) (fun _ ↦ 0))
-        (mixedDifferential ((List.finRange m).map Sum.inr)
-          (mixedDetPolynomial A)) := by
-  let q := mixedDifferential ((List.finRange m).map Sum.inr) (mixedDetPolynomial A)
-  change (Polynomial.evalRingHom x)
-    ((eval₂Hom Polynomial.C (Sum.elim (fun _ ↦ Polynomial.X) (fun _ ↦ 0))) q) = _
-  change ((Polynomial.evalRingHom x).comp
-    (eval₂Hom Polynomial.C (Sum.elim (fun _ ↦ Polynomial.X) (fun _ ↦ 0)))) q = _
-  congr 1
-  apply MvPolynomial.ringHom_ext
-  · intro a
-    simp
-  · intro j
-    rcases j with u | i
-    · cases u
-      simp
-    · simp
-
 /-- **Marcus--Spielman--Srivastava barrier bound.** Let $d$ be a nonempty finite index set, let
 $A_1, \dots, A_m$ be positive semidefinite complex $d \times d$ matrices with $\sum_i A_i = I$,
 and let $\eta \ge 0$ be a real number such that $\operatorname{Re} \operatorname{tr} A_i \le \eta$

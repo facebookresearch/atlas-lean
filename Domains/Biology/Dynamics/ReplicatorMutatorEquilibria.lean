@@ -103,7 +103,8 @@ $$\sum_{k=0}^{d-1} a_k \binom{d-1}{k} x^k (1 - x)^{d-1-k}.$$
 Source: introduced here, for the average payoff of M. H. Duong and T. A. Han, *On equilibrium
 properties of the replicator–mutator equation in deterministic and random games*, Dynamic Games
 and Applications 10 (2020) 641–663, Section 2.3, Equation (12) in the numbering of
-arXiv:1904.09805v2, which is stated there for a frequency $0 \le x \le 1$, a group size
+arXiv:1904.09805v2 (not read; unverified),
+which is stated there for a frequency $0 \le x \le 1$, a group size
 $d \ge 2$ and the payoff $a_k$ of a focal player facing $k$ co-players of its own strategy,
 $0 \le k \le d - 1$. -/
 noncomputable def payoffAvg (d : ℕ) (a : ℕ → ℝ) (x : ℝ) : ℝ :=
@@ -118,7 +119,8 @@ $$q \big((1 - x) f_2(x) - x f_1(x)\big) + x (1 - x) \big(f_1(x) - f_2(x)\big).$$
 Source: introduced here, for the right-hand side of the replicator–mutator equation of
 M. H. Duong and T. A. Han, *On equilibrium properties of the replicator–mutator equation in
 deterministic and random games*, Dynamic Games and Applications 10 (2020) 641–663, Section 2.3,
-Equation (13) in the numbering of arXiv:1904.09805v2, which is stated there for a frequency
+Equation (13) in the numbering of arXiv:1904.09805v2 (not read; unverified),
+which is stated there for a frequency
 $0 \le x \le 1$, a group size $d \ge 2$ and a mutation probability $0 \le q \le 1/2$. -/
 noncomputable def replicatorMutatorField (d : ℕ) (q : ℝ) (a b : ℕ → ℝ) (x : ℝ) : ℝ :=
   q * ((1 - x) * payoffAvg d b x - x * payoffAvg d a x) +
@@ -140,7 +142,8 @@ $B = \sum_{k=0}^{d-1} b_k \binom{d-1}{k} X^k$.
 Source: introduced here, for the polynomial of M. H. Duong and T. A. Han, *On equilibrium
 properties of the replicator–mutator equation in deterministic and random games*, Dynamic Games
 and Applications 10 (2020) 641–663, Section 2.3, Equations (17) and (18) in the numbering of
-arXiv:1904.09805v2, which is stated there through its coefficients $c_0, \dots, c_{d+1}$, for a
+arXiv:1904.09805v2 (not read; unverified),
+which is stated there through its coefficients $c_0, \dots, c_{d+1}$, for a
 group size $d \ge 2$ and a mutation probability $0 \le q \le 1/2$. -/
 noncomputable def equilibriumPoly (d : ℕ) (q : ℝ) (a b : ℕ → ℝ) : Polynomial ℝ :=
   C q * (1 + X) * (X * payoffPoly d a - payoffPoly d b) -
@@ -150,6 +153,11 @@ private theorem eval_payoffPoly (d : ℕ) (a : ℕ → ℝ) (t : ℝ) :
     (payoffPoly d a).eval t = ∑ k ∈ range d, a k * ((d - 1).choose k : ℝ) * t ^ k := by
   rw [payoffPoly, eval_finsetSum]
   exact sum_congr rfl fun k _ => by rw [eval_mul, eval_C, eval_pow, eval_X]
+
+/-- For a real `t` with `1 + t ≠ 0`, `1 - t / (1 + t) = 1 / (1 + t)`. -/
+private theorem one_sub_div_one_add {t : ℝ} (h : 1 + t ≠ 0) :
+    1 - t / (1 + t) = 1 / (1 + t) := by
+  rw [one_sub_div h, add_sub_cancel_right]
 
 -- With `x = t / (1 + t)`, the average payoff is the payoff polynomial over `(1 + t)^{d-1}`.
 private theorem payoffAvg_div (d : ℕ) (hd : 1 ≤ d) (a : ℕ → ℝ) {t : ℝ} (ht : 0 < t) :
@@ -161,12 +169,9 @@ private theorem payoffAvg_div (d : ℕ) (hd : 1 ≤ d) (a : ℕ → ℝ) {t : �
   have hk' : k ≤ d - 1 := by
     have := mem_range.1 hk
     omega
-  have hx : (1 : ℝ) - t / (1 + t) = 1 / (1 + t) := by
-    rw [eq_div_iff (ne_of_gt h1), sub_mul, div_mul_cancel₀ _ (ne_of_gt h1)]
-    ring
   have hsplit : (1 + t) ^ (d - 1) = (1 + t) ^ k * (1 + t) ^ (d - 1 - k) := by
     rw [← pow_add, Nat.add_sub_cancel' hk']
-  rw [hx, div_pow, div_pow, one_pow, hsplit]
+  rw [one_sub_div_one_add h1.ne', div_pow, div_pow, one_pow, hsplit]
   field_simp
 
 -- The coefficients of the payoff polynomial.
@@ -285,10 +290,7 @@ theorem replicatorMutatorField_eq_zero_iff (d : ℕ) (hd : 1 ≤ d) (q : ℝ) (a
       rw [← pow_add]
       congr 1
       omega
-    have h1 : (1 : ℝ) - t / (1 + t) = 1 / (1 + t) := by
-      rw [eq_div_iff (ne_of_gt h1t), sub_mul, div_mul_cancel₀ _ (ne_of_gt h1t)]
-      ring
-    rw [h1, hsucc]
+    rw [one_sub_div_one_add h1t.ne', hsucc]
     field_simp
     ring
   rw [hkey, div_eq_zero_iff]
@@ -342,10 +344,7 @@ theorem encard_equilibria (d : ℕ) (hd : 1 ≤ d) (q : ℝ) (a b : ℕ → ℝ)
       have hx0 : (0 : ℝ) < t / (1 + t) := by positivity
       have hx1 : t / (1 + t) < 1 := by rw [div_lt_one h1t]; linarith
       have hsub : t / (1 + t) / (1 - t / (1 + t)) = t := by
-        rw [show (1 : ℝ) - t / (1 + t) = 1 / (1 + t) by
-          rw [eq_div_iff (ne_of_gt h1t), sub_mul, div_mul_cancel₀ _ (ne_of_gt h1t)]
-          ring]
-        rw [div_div_eq_mul_div, div_one, div_mul_cancel₀ _ (ne_of_gt h1t)]
+        rw [one_sub_div_one_add h1t.ne', div_div_div_cancel_right₀ h1t.ne', div_one]
       refine ⟨t / (1 + t), ⟨⟨hx0, hx1⟩, ?_⟩, hsub⟩
       refine (replicatorMutatorField_eq_zero_iff d hd q a b hx0 hx1).2 ?_
       rw [hsub]

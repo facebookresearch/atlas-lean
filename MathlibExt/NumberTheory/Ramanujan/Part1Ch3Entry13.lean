@@ -622,7 +622,7 @@ private theorem abel_tsum_mul (t s : ℝ) (a : ℝ) (ha : |a| ≥ Real.exp 1) :
     rw [hfactor, hconv]
   exact hsum
 
-private theorem abel_tsum_zero (a : ℝ) (_ha : |a| ≥ Real.exp 1) :
+private theorem abel_tsum_zero (a : ℝ) :
     (∑' k : ℕ, abelTerm k 0 * (1 / a) ^ k / (Nat.factorial k : ℝ)) = 1 := by
   have hsum : HasSum (fun k : ℕ => abelTerm k 0 * (1 / a) ^ k / (Nat.factorial k : ℝ)) 1 := by
     have hfun : (fun k : ℕ => abelTerm k 0 * (1 / a) ^ k / (Nat.factorial k : ℝ))
@@ -644,7 +644,7 @@ private theorem abel_tsum_nat_pow (m : ℕ) (a : ℝ) (ha : |a| ≥ Real.exp 1) 
   induction m with
   | zero =>
       simp only [Nat.cast_zero, pow_zero]
-      exact abel_tsum_zero a ha
+      exact abel_tsum_zero a
   | succ n ih =>
       have hstep := abel_tsum_mul (n : ℝ) 1 a ha
       have hcast : ((n + 1 : ℕ) : ℝ) = (n : ℝ) + 1 := by push_cast; ring
@@ -988,7 +988,7 @@ theorem ramanujan_part1_ch3_entry13 (a : ℝ) (ha : |a| ≥ Real.exp 1) :
   set x : ℝ := F 1 with hxdef
   set c : ℝ := (1 / a) * x with hcdef
   have hFadd : ∀ t s : ℝ, F t * F s = F (t + s) := fun t s => abel_tsum_mul t s a ha
-  have hF0 : F 0 = 1 := abel_tsum_zero a ha
+  have hF0 : F 0 = 1 := abel_tsum_zero a
   have hFderiv : ∀ t : ℝ, HasDerivAt F (c * F t) t := by
     intro t
     have h := abel_hasDerivAt_tsum a ha t

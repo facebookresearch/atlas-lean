@@ -17,7 +17,6 @@ arXiv:cs/0205075, Definitions 1-3 and 5, Theorem 1.
 module
 
 public import Batteries.Util.ProofWanted
-public import CSLibExt.Computability.CookLevin
 public import CSLibExt.Computability.Complexity.Defs
 public import CSLibExt.Complexity.NPComplete.DeterministicMechanismDesignDominantStrategiesDefs
 
@@ -41,7 +40,7 @@ function in dominant strategies, i.e. `uᵢ(θᵢ, o(θᵢ, θ₋ᵢ)) ≥ uᵢ(
 
 This is DETERMINISTIC-MECHANISM-DESIGN (Conitzer and Sandholm, Definition 5) with the dominant
 strategy solution concept (Definition 3) and `N = 2` agents. Theorem 1 proves it NP-complete
-"even with 2 agents and the social welfare function as the objective function"; its membership
+already when there are only two agents and the objective is the social welfare; its membership
 argument is the two-agent one (a mechanism is a table of `|Θ₁| × |Θ₂|` outcomes). Definition 5
 has no individual-rationality constraint, so none is stated here. For an unbounded number of
 agents the source notes that an outcome function needs exponential space; that version is not
@@ -58,22 +57,15 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+The module states the remaining half of NP-completeness described in `WantedExt/README.md`:
+membership in `Cslib.Complexity.NP`. The polynomial-time many-one reduction
+`Cslib.Complexity.PolyManyOneRed` from SAT (`Cslib.CookLevin.satDec`) is proved in
+`CSLibExt.Complexity.NPComplete.DeterministicMechanismDesignDominantStrategiesHardness`.
 -/
 
 /-- **DETERMINISTIC MECHANISM DESIGN WITH DOMINANT STRATEGIES (two agents) belongs to NP.** A
 yes-instance has a polynomially bounded certificate checkable in polynomial time. -/
 public theorem_wanted deterministicMechanismDesignDominantStrategies_mem_NP :
     deterministicMechanismDesignDominantStrategiesDec ∈ Cslib.Complexity.NP
-
-/-- **SAT reduces to DETERMINISTIC MECHANISM DESIGN WITH DOMINANT STRATEGIES (two agents).** The
-reduction is polynomial-time and preserves the decision on every bit string.
-
-For the underlying NP-hardness result: Conitzer and Sandholm (2002), Theorem 1. -/
-public theorem_wanted satDec_polyManyOneRed_deterministicMechanismDesignDominantStrategies :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec deterministicMechanismDesignDominantStrategiesDec
 
 end MetaMathlibExt.Complexity.NPComplete.DeterministicMechanismDesignDominantStrategies

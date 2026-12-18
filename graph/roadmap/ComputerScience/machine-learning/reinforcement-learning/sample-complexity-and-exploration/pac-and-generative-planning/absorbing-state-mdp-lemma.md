@@ -13,7 +13,7 @@ $$\|Q^\star_{s,u} - Q^\star_{s,u'}\|_\infty \le |u - u'| \quad\text{and}\quad \|
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Agarwal, Kakade and Yang, §2, footnote 2: "We consider the setting where the rewards are in $[0,1]$"; §2: "$\gamma \in (0,1)$ is a discount factor"; Lemma 8: "for all policies $\pi$".
+**The source's claims beyond the statement above.** Agarwal, Kakade and Yang take rewards in $[0,1]$ (§2, footnote 2) and a discount factor $\gamma \in (0,1)$ (§2), and their Lemma 8 holds for every policy $\pi$.
 
 ## Sources
 

@@ -14,13 +14,13 @@ $$
 \int_0^{2\pi}\bigl(f(\theta)-\bar f\bigr)^2\,d\theta\le\int_0^{2\pi}f'(\theta)^2\,d\theta,
 $$
 
-where $f'$ is the derivative of $f$, defined except at finitely many points. Equality holds if and only if there are real constants $\alpha$ and $\beta$ such that $f(\theta)=\bar f+\alpha\cos\theta+\beta\sin\theta$ for every $\theta\in\mathbb R$.
+where $f'$ is the derivative of $f$, defined except at finitely many points in each period. Equality holds if and only if there are real constants $\alpha$ and $\beta$ such that $f(\theta)=\bar f+\alpha\cos\theta+\beta\sin\theta$ for every $\theta\in\mathbb R$.
 
 The page assumes $f$ is continuous.
 
 The form for functions vanishing at both ends of $[0,\pi]$ is [Wirtinger's inequality](../../../../../Analysis/inequalities/wirtinger-inequality.md).
 
-Source: A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, §6, Theorem (Wirtinger's inequality), pp. 11–12.
+Source: A. Treibergs, *Inequalities that Imply the Isoperimetric Inequality*, lecture notes, University of Utah, version of March 4, 2002, §6, Theorem (Wirtinger's inequality), pp. 11–12 (not read; unverified).
 
 Source: As stated in Tatiana Toro, [*The isoperimetric problem*, Part III, “Wirtinger inequality”, unnumbered theorem and proof, PDF pp. 6–7](https://sites.math.washington.edu/~toro/Courses/20-21/MSF/5-5-2021.pdf#page=6), Mathematics Sin Fronteras, University of Washington, 5 May 2021: the mean-subtracted inequality for $2\pi$-periodic piecewise $C^1$ functions and its equality case.
 

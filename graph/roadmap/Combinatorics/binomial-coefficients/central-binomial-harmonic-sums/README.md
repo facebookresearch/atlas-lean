@@ -8,4 +8,5 @@ Finite sums and power series involving central binomial coefficients or their re
 - [Kollár's incomplete binomial sums](koll-r-s-incomplete-binomial-sums/README.md)
 - [Series of reciprocal central binomial coefficients](series-of-reciprocal-central-binomial-coefficien/README.md)
 - [Aerated central binomial numbers](aerated-central-binomial-number.md)
+- [Self-convolution of the central binomial coefficients](central-binom-self-convolution.md)
 - [Central binomial power sums via Stirling numbers](central-binom-power-sum-stirling.md)

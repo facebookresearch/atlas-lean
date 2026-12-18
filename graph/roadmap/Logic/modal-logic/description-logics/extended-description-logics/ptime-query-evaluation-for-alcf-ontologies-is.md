@@ -8,7 +8,7 @@ Unless PTime = NP, no algorithm decides whether a given ontology in the descript
 2. CQ-evaluation with respect to $\mathcal T$ is coNP-hard;
 3. $\mathcal T$ is rewritable into monadic Datalog with inequalities;
 4. $\mathcal T$ is rewritable into Datalog with inequalities;
-5. $\mathcal T$ is materializable, that is, query evaluation over every ABox with respect to $\mathcal T$ reduces to evaluation in a single model of $\mathcal T$ and the ABox (in the sense of Section 3 of the source).
+5. $\mathcal T$ is materializable, that is, query evaluation over every ABox with respect to $\mathcal T$ reduces to evaluation in a single model of $\mathcal T$ and the ABox (in the sense of Section 3 of the source); the source states this point too, but its Lemma 7.2, on which it rests, gives no argument for materializability and applies its Lemma 6.7, stated for ALCI, to an ALCF-TBox.
 
 The source also shows that there is no PTime/coNP dichotomy for query evaluation with respect to ALCF-TBoxes unless PTime = NP: for every language $L$ in coNP there are an ALCF-TBox $\mathcal T$ and a concept name $M_0$ such that $L$ reduces in polynomial time to the evaluation of $(\mathcal T, \exists x\, M_0(x))$ and the evaluation of $(\mathcal T, q)$ reduces in polynomial time to $L$ for every positive existential query $q$ (Theorem 7.4). By contrast, there is a PTime/coNP dichotomy for query evaluation with respect to ALCFI-TBoxes of depth one and with respect to ALCI-TBoxes (Points 1 and 2 of the source's introduction), the latter through a link to the dichotomy for finite-template constraint satisfaction problems.
 

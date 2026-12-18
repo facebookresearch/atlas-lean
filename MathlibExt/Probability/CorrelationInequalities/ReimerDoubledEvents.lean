@@ -146,79 +146,39 @@ lemma pweight_doubleWeight (w : α → Bool → ℝ) (ω : ConfigSpace (α ⊕ �
   simp only [pweight, doubleWeight, leftCfg, rightCfg]
   rw [Fintype.prod_sum_type]; rfl
 
+/-- For a finite type `α` with decidable equality, a real coordinate weight `w`, and a
+real-valued function `f` of two configurations, the sum over configurations on `α ⊕ α` of `f`
+applied to the two restrictions times the doubled weight equals the double sum of
+`f a b * (pweight w a * pweight w b)` over pairs of configurations on `α`. -/
+private lemma sum_mul_pweight_doubleWeight (w : α → Bool → ℝ)
+    (f : ConfigSpace α → ConfigSpace α → ℝ) :
+    ∑ ω, f (leftCfg ω) (rightCfg ω) * pweight (doubleWeight w) ω
+      = ∑ a, ∑ b, f a b * (pweight w a * pweight w b) := by
+  rw [← (Equiv.sumArrowEquivProdArrow α α Bool).symm.sum_comp, Fintype.sum_prod_type]
+  simp only [pweight_doubleWeight]
+  rfl
+
 theorem wprob_leftEvent (w : α → Bool → ℝ) (hw1 : ∀ x, w x false + w x true = 1)
     (A : Set (ConfigSpace α)) :
     wprob (doubleWeight w) (leftEvent A) = wprob w A := by
-  classical
-  set e := Equiv.sumArrowEquivProdArrow α α Bool with he
-  simp only [wprob]
-  rw [← e.symm.sum_comp
-    (fun ω => (leftEvent A).indicator (fun _ => (1 : ℝ)) ω * pweight (doubleWeight w) ω)]
-  rw [Fintype.sum_prod_type]
-  have hcalc : ∀ (a b : ConfigSpace α),
-      (leftEvent A).indicator (fun _ => (1 : ℝ)) (e.symm (a, b)) *
-          pweight (doubleWeight w) (e.symm (a, b))
-        = A.indicator (fun _ => (1 : ℝ)) a * pweight w a * pweight w b := by
-    intro a b
-    have hl : leftCfg (e.symm (a, b)) = a := rfl
-    have hr : rightCfg (e.symm (a, b)) = b := rfl
-    rw [pweight_doubleWeight, hl, hr]
-    have hmemiff : e.symm (a, b) ∈ leftEvent A ↔ a ∈ A := by rw [mem_leftEvent, hl]
-    have hind : (leftEvent A).indicator (fun _ => (1 : ℝ)) (e.symm (a, b))
-        = A.indicator (fun _ => (1 : ℝ)) a := by
-      by_cases hA : a ∈ A
-      · rw [Set.indicator_of_mem (hmemiff.mpr hA), Set.indicator_of_mem hA]
-      · rw [Set.indicator_of_notMem (fun hc => hA (hmemiff.mp hc)), Set.indicator_of_notMem hA]
-    rw [hind]; ring
-  calc (∑ a : ConfigSpace α, ∑ b : ConfigSpace α,
-          (leftEvent A).indicator (fun _ => (1 : ℝ)) (e.symm (a, b)) *
-            pweight (doubleWeight w) (e.symm (a, b)))
-      = ∑ a : ConfigSpace α, ∑ b : ConfigSpace α,
-          A.indicator (fun _ => (1 : ℝ)) a * pweight w a * pweight w b := by
-        apply Finset.sum_congr rfl; intro a _; apply Finset.sum_congr rfl; intro b _
-        exact hcalc a b
-    _ = ∑ a : ConfigSpace α, A.indicator (fun _ => (1 : ℝ)) a * pweight w a := by
-        apply Finset.sum_congr rfl; intro a _
-        rw [← Finset.mul_sum]
-        rw [show (∑ b : ConfigSpace α, pweight w b) = 1 from sum_pweight_eq_one hw1, mul_one]
-    _ = wprob w A := rfl
+  calc wprob (doubleWeight w) (leftEvent A)
+      = ∑ a, ∑ b, A.indicator (fun _ => (1 : ℝ)) a * (pweight w a * pweight w b) :=
+        sum_mul_pweight_doubleWeight w fun a _ => A.indicator (fun _ => 1) a
+    _ = wprob w A * ∑ b, pweight w b := by
+        rw [wprob, Finset.sum_mul_sum]
+        exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+    _ = wprob w A := by rw [sum_pweight_eq_one hw1, mul_one]
 
 theorem wprob_rightEvent (w : α → Bool → ℝ) (hw1 : ∀ x, w x false + w x true = 1)
     (B : Set (ConfigSpace α)) :
     wprob (doubleWeight w) (rightEvent B) = wprob w B := by
-  classical
-  set e := Equiv.sumArrowEquivProdArrow α α Bool with he
-  simp only [wprob]
-  rw [← e.symm.sum_comp
-    (fun ω => (rightEvent B).indicator (fun _ => (1 : ℝ)) ω * pweight (doubleWeight w) ω)]
-  rw [Fintype.sum_prod_type, Finset.sum_comm]
-  have hcalc : ∀ (a b : ConfigSpace α),
-      (rightEvent B).indicator (fun _ => (1 : ℝ)) (e.symm (a, b)) *
-          pweight (doubleWeight w) (e.symm (a, b))
-        = B.indicator (fun _ => (1 : ℝ)) b * pweight w b * pweight w a := by
-    intro a b
-    have hl : leftCfg (e.symm (a, b)) = a := rfl
-    have hr : rightCfg (e.symm (a, b)) = b := rfl
-    rw [pweight_doubleWeight, hl, hr]
-    have hmemiff : e.symm (a, b) ∈ rightEvent B ↔ b ∈ B := by rw [mem_rightEvent, hr]
-    have hind : (rightEvent B).indicator (fun _ => (1 : ℝ)) (e.symm (a, b))
-        = B.indicator (fun _ => (1 : ℝ)) b := by
-      by_cases hB : b ∈ B
-      · rw [Set.indicator_of_mem (hmemiff.mpr hB), Set.indicator_of_mem hB]
-      · rw [Set.indicator_of_notMem (fun hc => hB (hmemiff.mp hc)), Set.indicator_of_notMem hB]
-    rw [hind]; ring
-  calc (∑ b : ConfigSpace α, ∑ a : ConfigSpace α,
-          (rightEvent B).indicator (fun _ => (1 : ℝ)) (e.symm (a, b)) *
-            pweight (doubleWeight w) (e.symm (a, b)))
-      = ∑ b : ConfigSpace α, ∑ a : ConfigSpace α,
-          B.indicator (fun _ => (1 : ℝ)) b * pweight w b * pweight w a := by
-        apply Finset.sum_congr rfl; intro b _; apply Finset.sum_congr rfl; intro a _
-        exact hcalc a b
-    _ = ∑ b : ConfigSpace α, B.indicator (fun _ => (1 : ℝ)) b * pweight w b := by
-        apply Finset.sum_congr rfl; intro b _
-        rw [← Finset.mul_sum]
-        rw [show (∑ a : ConfigSpace α, pweight w a) = 1 from sum_pweight_eq_one hw1, mul_one]
-    _ = wprob w B := rfl
+  calc wprob (doubleWeight w) (rightEvent B)
+      = ∑ a, ∑ b, B.indicator (fun _ => (1 : ℝ)) b * (pweight w a * pweight w b) :=
+        sum_mul_pweight_doubleWeight w fun _ b => B.indicator (fun _ => 1) b
+    _ = (∑ a, pweight w a) * wprob w B := by
+        rw [wprob, Finset.sum_mul_sum]
+        exact Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => by ring
+    _ = wprob w B := by rw [sum_pweight_eq_one hw1, one_mul]
 
 theorem supportCfg_dbl_mem_leftEvent (𝒜 : Finset (Finset α)) (S T : Finset α) :
     supportCfg (dbl S T) ∈ leftEvent (familyEvent 𝒜) ↔ S ∈ 𝒜 := by

@@ -39,7 +39,7 @@ example : (osf_spanForest (⊤ : SimpleGraph (Fin 3))).IsAcyclic ∧
 open _root_.StatMech.Percolation.OsfDoubleStar in
 -- The double star of the two-trifurcation example is acyclic with two hubs of degree three.
 example : dsG.IsAcyclic ∧ dsG.degree 0 = 3 ∧ dsG.degree 4 = 3 :=
-  ⟨dsG_acyclic, dsG_hub0_deg, dsG_hub4_deg⟩
+  ⟨SimpleGraph.IsAcyclic.anti dsG_le_jdsG jdsG_isTree.isAcyclic, dsG_hub0_deg, dsG_hub4_deg⟩
 
 -- A peeled box forest gives the trifurcation count.
 example (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ) (h : osf_PeeledBoxForest ω n) :

@@ -22,9 +22,9 @@ $$R_0 = \frac{b_1 f_y(x^*, 0)}{r\,p'(0) + d_1}.$$
 
 ## Remarks
 
-**The source's version.** Theorem 3.4 prints that for $R_0<1$ the system "will be locally stable provided the condition $\dfrac{r}{\alpha}e^{-\lambda \delta}\dfrac{dp(0)}{d y_\delta}< 1$ holds true". As printed, it fails: see the Expansion.
+**The source's version.** Theorem 3.4 prints that for $R_0<1$ the system is locally stable under the condition $\dfrac{r}{\alpha}e^{-\lambda \delta}\dfrac{dp(0)}{d y_\delta}< 1$. As printed, it fails: see the Expansion.
 
-**The source's version.** Theorem 4.1 (preprint numbering; Theorem 5 of the published article) states that the endemic equilibrium "is globally asymptotically stable (in the absence of time lags), provided the functions $f$, $v$, and $p$ satisfy the Lipschitz conditions and the parameters of the system satisfy the conditions $b K_1 -b_1 K_3 +d+c M_ 1>0$ and $b K_2-b_1 K_4+ r L_1+r L_2+d_1 >0$", where $K_1, K_2$ are lower Lipschitz constants of $f$. As printed, it fails: see the Expansion.
+**The source's version.** Theorem 4.1 (preprint numbering; Theorem 5 of the published article) states that, with no time lags, the endemic equilibrium is globally asymptotically stable when $f$, $v$ and $p$ are Lipschitz in the required sense and $b K_1 -b_1 K_3 +d+c M_ 1>0$ and $b K_2-b_1 K_4+ r L_1+r L_2+d_1 >0$ hold, where $K_1, K_2$ are lower Lipschitz constants of $f$. As printed, it fails: see the Expansion.
 
 ## Expansion
 
