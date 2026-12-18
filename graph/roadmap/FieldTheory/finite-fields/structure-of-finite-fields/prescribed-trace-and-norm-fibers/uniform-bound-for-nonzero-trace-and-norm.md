@@ -22,12 +22,17 @@ $$
 
 ## Proof depends on
 
+
 - For $u=b/a^{n+1}$, Lemma 2.1 compares Gauss sums by the Davenport–Hasse identity and expresses the deviation of $N_{n+1}(a,b)$ from $(q^n-1)/(q-1)$ as $(-1)^n$ times the deviation of a toric point count from $((q-1)^n-(-1)^n)/q$.
 - Theorem 2.2 bounds that toric deviation by applying the trace formula to the cohomology calculated by Rojas-León and Wan: the remaining Frobenius trace comes from a space of rank at most $n$ and weights at most $n-1$.
+- [The toric count of tuples with sum one and prescribed product](toric-sum-product-count.md)
+- [Rescaling the toric hypersurface over an algebraic closure](toric-hypersurface-rescaling.md)
 
 ## Expansion
 
-Introduce the toric count by imposing sum $1$ and product $u$ on $n+1$ nonzero coordinates in $K$, so the two deviations in Lemma 2.1 can be compared directly.
+The [toric count](toric-sum-product-count.md) imposes sum $1$ and product $u$ on $n+1$ nonzero coordinates. The comparison needed at $u=b/a^{n+1}$ is Lemma 2.1 (pp. 2–3): the deviation of $N_{n+1}(a,b)$ from $(q^n-1)/(q-1)$ equals $(-1)^n$ times the deviation of $N(u)$ from $((q-1)^n-(-1)^n)/q$. Its proof uses character orthogonality to express both counts in terms of Gauss sums, then uses the Davenport–Hasse lifting identity in degree $n+1$ to compare the sums.
+
+Theorem 2.2 (pp. 3–4) supplies the other step: bounding the absolute toric deviation by $nq^{(n-1)/2}$. After the [scheme rescaling](toric-hypersurface-rescaling.md), the proof needs the Rojas-León–Wan calculation of compactly supported $\ell$-adic cohomology for $\ell\ne\operatorname{char}K$, including the vanishing ranges, the Tate contributions, and the middle-degree Frobenius quotient of rank at most $n$ and weights at most $n-1$. The Grothendieck–Lefschetz trace formula gives the stated center from the Tate contributions and expresses the remaining deviation as a signed Frobenius trace on that quotient. The rank and weight bounds control this trace without assuming the fiber is smooth.
 
 ## Related results
 
