@@ -6,7 +6,7 @@ Let $E_1/F$ and $E_2/F$ be regular field extensions. Suppose that for every smoo
 
 - [Field](../../../../Algebra/rings-and-fields/field.md)
 - [Complete theory of a first-order structure](../../../first-order-logic/theory-of-structure.md)
-- [Separable extension](../../../../FieldTheory/extensions-and-closure/separable-extension.md)
+- [Separable extension](../../../../FieldTheory/extensions-and-closure/separable-and-purely-inseparable-extensions/separable-extension.md)
 
 ## Proof depends on
 

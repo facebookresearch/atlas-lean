@@ -17,7 +17,7 @@ Let $K$ be a $p$-adic field in the sense of Brinon and Conrad, a field of charac
 ## Proof depends on
 
 - [Linear disjointness from a Galois extension](../../../../../../../../FieldTheory/extensions-and-closure/linearly-disjoint-field-extensions/of-inf-eq-bot-of-is-galois.md), for clause 1, applied over $F$ to $A = K_\infty$ and to $A = K_n$ ($n \ge n_L$), Galois over $F$ as $K_\infty$ and $K_n$ are Galois over $K$, and to $B = L$, with $A \cap B = F$
-- [Restriction to a finite Galois factor of a compositum, as an isomorphism](../../../../../../../../FieldTheory/galois-theory/galois-correspondence-and-fixed-fields/restrict-restrict-alg-equiv-map-mul-equi.md), for $\operatorname{Gal}(L_n/L) \cong \operatorname{Gal}(K_n/F)$ in clause 2, applied over $F$ to $K_n$ and $L$ inside $L_n$, and, through the layers $K_n$, for $\operatorname{Gal}(L_\infty/L) \cong \operatorname{Gal}(K_\infty/F)$
+- [Restriction to a finite Galois factor of a compositum, as an isomorphism](../../../../../../../../FieldTheory/galois-theory/finite-galois-extensions/galois-correspondence-and-fixed-fields/restrict-restrict-alg-equiv-map-mul-equi.md), for $\operatorname{Gal}(L_n/L) \cong \operatorname{Gal}(K_n/F)$ in clause 2, applied over $F$ to $K_n$ and $L$ inside $L_n$, and, through the layers $K_n$, for $\operatorname{Gal}(L_\infty/L) \cong \operatorname{Gal}(K_\infty/F)$
 
 ## Sources
 

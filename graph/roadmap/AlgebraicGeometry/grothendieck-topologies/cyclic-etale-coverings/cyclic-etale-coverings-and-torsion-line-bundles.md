@@ -46,7 +46,7 @@ covering is the normalization of $V$ in a field
 ([Finite étale coverings of a normal scheme and its function field](etale-coverings-of-a-normal-scheme.md),
 item 2). Since $\zeta$ identifies $\mathbb{Z}/n\mathbb{Z}$ with the group $\mu_n$ of $n$-th roots of
 1 in $K$, Kummer theory
-([Kummer theory for abelian extensions of exponent dividing n](../../../FieldTheory/galois-theory/kummer-theory.md))
+([Kummer theory for abelian extensions of exponent dividing n](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/kummer-theory.md))
 identifies these $K$-algebras, which correspond to the continuous homomorphisms
 $\operatorname{Gal}(K^{\mathrm{sep}}/K) \to \mu_n$, with the classes of $g \in K^\times$ modulo
 $K^{\times n}$, the class of $g$ giving $K[T]/(T^n - g)$, on which $1 \in \mathbb{Z}/n\mathbb{Z}$ acts
@@ -95,7 +95,7 @@ class has exact order $n$.
   for $H^0(V, \mathcal{O}_V^\times) = k^\times$ and its $n$-divisibility, in 1 and 2
 - [Finite étale coverings of a normal scheme and its function field](etale-coverings-of-a-normal-scheme.md),
   for the coverings of $V$ as normalizations in $K$-algebras, a connected one in a field (its item 2)
-- [Kummer theory for abelian extensions of exponent dividing n](../../../FieldTheory/galois-theory/kummer-theory.md),
+- [Kummer theory for abelian extensions of exponent dividing n](../../../FieldTheory/galois-theory/kummer-theory-and-cyclotomic-extensions/kummer-theory.md),
   for the Galois $K$-algebras with group $\mathbb{Z}/n\mathbb{Z}$ and the degree of $K(g^{1/n})$
 - [Purity for Kummer coverings of a nonsingular variety](purity-for-kummer-coverings.md),
   for the criterion of étaleness
