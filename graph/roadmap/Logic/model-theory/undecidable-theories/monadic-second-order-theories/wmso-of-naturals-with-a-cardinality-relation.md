@@ -19,6 +19,10 @@ Here $\mathcal{F}$ is the set of finite subsets of $\mathbb{N}$, and set quantif
 - [A non-definable unary cardinality relation defines equicardinality](non-definable-unary-cardinality-relations-define-equicardinality.md)
 - [Equicardinality defines addition and multiplication in WMSO of the naturals](equicardinality-defines-addition-and-multiplication-in-wmso-of-the-naturals.md)
 
+## Remarks
+
+Earlier, Klaedtke and Ruess had proved undecidability for their linear-inequality predicates.
+
 ## Sources
 
 - Alexis Bès, "Expansions of MSO by cardinality relations", *Logical Methods in Computer Science* 9(4):18, 2013, doi:10.2168/LMCS-9(4:18)2013; read as arXiv:1310.8182v2, <https://arxiv.org/abs/1310.8182v2>: Theorem 3.6, Propositions 3.1 and 3.2 and Theorem 3.4 of arXiv:1310.8182v2.
