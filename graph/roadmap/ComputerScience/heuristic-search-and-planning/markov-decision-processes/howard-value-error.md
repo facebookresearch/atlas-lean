@@ -3,7 +3,10 @@
 Consider a finite discounted Markov decision process with at least one state, nonempty
 state-dependent action sets, stochastic transitions, real transition rewards and $0<\gamma<1$.
 Let $\pi_k$ and $\pi_{k+1}$ be consecutive policies in Howard's policy iteration from any
-initial deterministic stationary policy. Write $V^*$ for the optimal value and $V^\pi$ for
+initial deterministic stationary policy. For the exact value $V^{\pi_k}$, switch simultaneously
+in every state where the incumbent does not maximize the action value over the admissible
+actions. Choose any maximizer there and retain every other incumbent, even on ties. Stop
+without an update if there is no switch. Write $V^*$ for the optimal value and $V^\pi$ for
 the value of a policy $\pi$. With $\|u\|_\infty=\max_i |u(i)|$ over the states $i$,
 
 $$
@@ -15,7 +18,7 @@ $$
 - [Switching rules for discounted policy iteration](discounted-policy-switches.md)
 - [Markov decision process](../value-iteration/mdp.md)
 - [Stochastic Markov decision process](../value-iteration/stochastic.md)
-- [Policy iteration](../policy-iteration/policy-iteration.md)
+- [Q-value of an action](../value-iteration/q-value.md)
 - [Value of a policy](../value-iteration/policy-value.md)
 - [Optimal value of a discounted Markov decision process](../value-iteration/optimal-value.md)
 

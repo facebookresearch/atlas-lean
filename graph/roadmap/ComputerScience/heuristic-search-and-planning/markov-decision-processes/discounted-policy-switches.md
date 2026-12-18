@@ -32,8 +32,11 @@ policy before the next selection. The two choices of states are:
 - [Optimal value of a discounted Markov decision process](../value-iteration/optimal-value.md)
 - [Q-value of an action](../value-iteration/q-value.md)
 - [Greedy policy](../value-iteration/greedy.md)
-- [Policy improvement step](../policy-iteration/improve.md)
-- [Policy iteration](../policy-iteration/policy-iteration.md)
+
+## Related topics
+
+- [Policy improvement step](../policy-iteration/improve.md): a greedy choice with arbitrary tie breaking.
+- [Policy iteration](../policy-iteration/policy-iteration.md): a prescribed number of improvement steps.
 
 ## Sources
 
