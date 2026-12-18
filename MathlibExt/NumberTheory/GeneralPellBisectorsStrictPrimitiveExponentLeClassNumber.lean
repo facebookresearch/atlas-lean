@@ -21,6 +21,7 @@ exponents. For a squarefree integer $d > 1$ congruent to $2$ or $3$ modulo $4$, 
 primitive exponent is bounded by the class number of a quadratic number field containing a
 square root of $d$. For odd primes, coprimality with the conjugate gives an ideal power, and the
 order of its ideal class supplies a bounded principal power. The prime $2$ is treated modulo $4$.
+It also records the basic properties of the exponent and the example $d = 2$, $p = 7$.
 
 Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
 Rational Slopes*, INTEGERS 24 (2024), Article A111, Corollary 1.
@@ -250,6 +251,82 @@ public theorem strictPrimitiveExponent_le_classNumber (d : ℤ) (hd : 1 < d)
   obtain ⟨n, hn, hnle, hxy⟩ := hbound
   simp only [strictPrimitiveExponent, hp, dite_true]
   exact (Nat.find_min' hp.2 ⟨hn, hxy⟩).trans hnle
+
+open Classical in
+/-- **Vanishing of the strictly primitive exponent.** Let $d$ be an integer and let $S(d)$ be the
+set of primes $p$ for which $|x^2 - d y^2| = p^l$ has a strictly primitive integral solution
+($x$ and $d y$ coprime) for some integer $l > 0$. Let $l_p$ be the least such $l$ when
+$p \in S(d)$, and $l_p = 0$ otherwise. Then $l_p = 0$ for every natural number $p \notin S(d)$,
+in particular for every $p$ that is not prime.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Notation 2
+(`integers-2024-A111-cor-1`). -/
+theorem strictPrimitiveExponent_of_not_mem {d : ℤ} {p : ℕ} (hp : p ∉ strictPrimitivePrimes d) :
+    strictPrimitiveExponent d p = 0 := by
+  simp [strictPrimitiveExponent, hp]
+
+open Classical in
+/-- **The strictly primitive exponent is attained.** Let $d$ be an integer and let $S(d)$ be the
+set of primes $p$ for which $|x^2 - d y^2| = p^l$ has a strictly primitive integral solution
+($x$ and $d y$ coprime) for some integer $l > 0$; for $p \in S(d)$ let $l_p$ be the least such
+$l$. Then for every $p \in S(d)$, $l_p > 0$ and $|x^2 - d y^2| = p^{l_p}$ has a strictly
+primitive integral solution.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Notation 2
+(`integers-2024-A111-cor-1`). -/
+theorem strictPrimitiveExponent_spec {d : ℤ} {p : ℕ} (hp : p ∈ strictPrimitivePrimes d) :
+    0 < strictPrimitiveExponent d p ∧ ∃ x y : ℤ, IsCoprime x (d * y) ∧
+      |x ^ 2 - d * y ^ 2| = (p : ℤ) ^ strictPrimitiveExponent d p := by
+  have hl : strictPrimitiveExponent d p = Nat.find hp.2 := by simp [strictPrimitiveExponent, hp]
+  rw [hl]
+  exact Nat.find_spec hp.2
+
+open Classical in
+/-- **Minimality of the strictly primitive exponent.** Let $d$ be an integer and let $S(d)$ be the
+set of primes $p$ for which $|x^2 - d y^2| = p^l$ has a strictly primitive integral solution
+($x$ and $d y$ coprime) for some integer $l > 0$; for $p \in S(d)$ let $l_p$ be the least such
+$l$. If $p \in S(d)$ and $l > 0$ is an integer for which $|x^2 - d y^2| = p^l$ has a strictly
+primitive integral solution, then $l_p \le l$.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Notation 2
+(`integers-2024-A111-cor-1`). -/
+theorem strictPrimitiveExponent_le {d : ℤ} {p l : ℕ} (hp : p ∈ strictPrimitivePrimes d)
+    (hl : 0 < l) (h : ∃ x y : ℤ, IsCoprime x (d * y) ∧ |x ^ 2 - d * y ^ 2| = (p : ℤ) ^ l) :
+    strictPrimitiveExponent d p ≤ l := by
+  have he : strictPrimitiveExponent d p = Nat.find hp.2 := by simp [strictPrimitiveExponent, hp]
+  rw [he]
+  exact Nat.find_min' hp.2 ⟨hl, h⟩
+
+/-- **$7$ is a strictly primitive prime for $d = 2$.** The prime $7$ belongs to $S(2)$, the set of
+primes $p$ for which $|x^2 - 2 y^2| = p^l$ has a strictly primitive integral solution ($x$ and
+$2 y$ coprime) for some integer $l > 0$. A witness is $3^2 - 2 \cdot 1^2 = 7$.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Notation 2
+(`integers-2024-A111-thm-8`). -/
+theorem seven_mem_strictPrimitivePrimes_two : 7 ∈ strictPrimitivePrimes 2 :=
+  ⟨by decide, 1, by norm_num, 3, 1, ⟨1, -1, by norm_num⟩, by norm_num⟩
+
+open Classical in
+/-- **The strictly primitive exponent of 7 for d = 2.** For $d = 2$ and $p = 7$, the strictly
+primitive exponent $l_7$ equals $1$: the least integer $l > 0$ such that $|x^2 - 2 y^2| = 7^l$ has
+an integral solution with $x$ and $2 y$ coprime exists and equals $1$.
+
+Source: Takashi Hirotsu, *General Pell's Equations and Angle Bisectors between Planar Lines with
+Rational Slopes*, INTEGERS 24 (2024), Article A111, Notation 2
+(`integers-2024-A111-cor-1`). -/
+theorem strictPrimitiveExponent_two_seven : strictPrimitiveExponent 2 7 = 1 := by
+  have hp := seven_mem_strictPrimitivePrimes_two
+  have hl : strictPrimitiveExponent 2 7 = Nat.find hp.2 := by
+    simp only [strictPrimitiveExponent, hp, dite_true]
+  rw [hl]
+  have h1 := (Nat.find_spec hp.2).1
+  have h2 : Nat.find hp.2 ≤ 1 :=
+    Nat.find_min' hp.2 ⟨Nat.one_pos, 3, 1, ⟨1, -1, by norm_num⟩, by norm_num⟩
+  exact Nat.le_antisymm h2 (Nat.succ_le_of_lt h1)
 
 end
 
