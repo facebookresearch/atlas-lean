@@ -42,7 +42,7 @@ private to their modules.
 
 * [T. Stadler and J. H. Degnan, *A polynomial time algorithm for calculating the probability of a
   ranked gene tree given a species tree* (Theorems 1–3, p. 4; "An algorithm",
-  p. 7)][stadler2012polynomial]
+  p. 7) (not read; unverified)][stadler2012polynomial]
 -/
 
 @[expose] public section
