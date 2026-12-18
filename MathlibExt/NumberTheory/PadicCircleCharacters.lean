@@ -24,7 +24,7 @@ an integral frequency; compactness selects one frequency simultaneously for all 
 
 ## References
 
-* Keith Conrad, *The character group of Q*, §2 and Appendix A, pp. 9–10,
+* Keith Conrad, *The character group of Q*, §2, pp. 4–5, and Appendix A, pp. 9–10,
   <https://kconrad.math.uconn.edu/blurbs/gradnumthy/characterQ.pdf>.
 -/
 
@@ -188,9 +188,9 @@ $\exp(2\pi i r/p^n)$, where $r$ is the least residue of $u$ modulo $p^n$. Equiva
 is $\exp(2\pi i\{u/p^n\}_p)$. Every continuous additive character of $\mathbb Q_p$ into
 the circle has the form $x\mapsto\psi(yx)$ for a unique $y\in\mathbb Q_p$.
 
-Source: Keith Conrad, *The character group of Q*, §2 and Appendix A, pp. 9–10,
-<https://kconrad.math.uconn.edu/blurbs/gradnumthy/characterQ.pdf>. The simultaneous choice
-of a frequency by compactness is derived here. This is the local assertion of Appendix A. -/
+Source: Keith Conrad, *The character group of Q*, §2, pp. 4–5, and Appendix A, pp. 9–10,
+<https://kconrad.math.uconn.edu/blurbs/gradnumthy/characterQ.pdf>. This is the p-adic
+assertion of Appendix A. -/
 public theorem padic_circle_characters (p : ℕ) [hp : Fact p.Prime] :
     ∃ ψ : AddChar ℚ_[p] Circle, Continuous ψ ∧
       (∀ (n : ℕ) (u : ℤ_[p]), ψ ((u : ℚ_[p]) / (p : ℚ_[p]) ^ n) =
