@@ -229,11 +229,9 @@ example : (Formula.boolOr (.exists (.next (.atom ()))) (.negAtom ())).InFragment
 
 /-! ### Finite rooted serial Kripke structure model checking -/
 
--- A 3-state rooted serial Kripke structure with root `0` stepping to `1` or `2`, both of which
--- self-loop, where states `0`, `1`, and `2` are labelled by `{()}`, `{()}`, and `{()}` at step 1
--- and then `1` and `2` transition to state `3` (`∅`, self-looping). Using 4 states in `Fin 4`:
--- 0 (p) -> 1 (p) | 2 (p); 1 (p) -> 3 (∅); 2 (p) -> 3 (∅); 3 (∅) -> 3 (∅).
--- This produces two distinct initialized paths carrying the SAME trace `{p}{p}∅^ω`, testing that
+-- A 4-state rooted serial Kripke structure on `Fin 4` with root `0`, transitions `0 → 1 | 2`,
+-- `1, 2 → 3`, `3 → 3`, and atom `()` true on states `0`, `1`, `2` and false on `3`.
+-- This produces two distinct initialized paths carrying the same trace `{p}{p}∅^ω`, testing that
 -- `traceTeam` keeps one occurrence per path rather than deduplicating identical traces.
 private def branchingKripke : RootedKripkeStructure (Fin 4) Unit where
   lts := ⟨fun s _ t =>
