@@ -24,3 +24,5 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [Exponential separation between model-based and model-free exploration](model-based-versus-model-free-separation.md)
 - [Low-rank MDP](low-rank-mdp.md)
 - [FLAMBE learns low-rank MDP models](flambe-learns-low-rank-mdp-models.md)
+- [Finite-horizon policy Bellman equation](finite-horizon-policy-bellman-equation.md)
+- [Bounded linear transition backup](bounded-linear-transition-backup.md)
