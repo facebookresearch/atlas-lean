@@ -22,9 +22,8 @@ that section preserves the base coordinate and fixes the section throughout.
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), Proposition
-  4G.2 and proof, p. 459. Page numbers here are those of that edition.
+* A. Hatcher, *Algebraic Topology*, author's online edition (PDF dated 26 October 2022),
+  Proposition 4G.2 and proof, p. 459. Page numbers here are those of that edition.
 -/
 
 public noncomputable section
@@ -39,8 +38,8 @@ nonnegative, finitely supported weights summing to one on indices whose sets
 contain $x$. The topology is final for the maps from each finite intersection times its
 closed simplex: a zero weight allows the corresponding index to be omitted.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, proof of Proposition 4G.2, p. 459, for an open cover of a
+Source: A. Hatcher, *Algebraic Topology*, author's online
+edition (PDF dated 26 October 2022), proof of Proposition 4G.2, p. 459, for an open cover of a
 paracompact space.
 The same construction is used here for any indexed family of subsets. -/
 @[ext] structure CoverRealization {ι : Type u} {X : Type v} (U : ι → Set X) where
@@ -55,8 +54,8 @@ variable {ι : Type u} {X : Type v} (U : ι → Set X)
 the product of the intersection of the sets indexed by $k$ and the ordinary closed
 simplex with vertex set $k$. If the sets have no common point, the chart is empty.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, proof of Proposition 4G.2, p. 459, for an open cover of a
+Source: A. Hatcher, *Algebraic Topology*, author's online
+edition (PDF dated 26 October 2022), proof of Proposition 4G.2, p. 459, for an open cover of a
 paracompact space.
 The same charts are used here for any indexed family of subsets. -/
 abbrev Piece (k : Finset ι) := {x : X // ∀ i ∈ k, x ∈ U i} × StdSimplex ℝ k
@@ -66,8 +65,8 @@ finite set $k$ times the simplex on $k$, keep the base point and extend its weig
 zero outside $k$. Different charts represent the same point precisely when the base
 points and the extended weights agree.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, proof of Proposition 4G.2, p. 459, for an open cover of a
+Source: A. Hatcher, *Algebraic Topology*, author's online
+edition (PDF dated 26 October 2022), proof of Proposition 4G.2, p. 459, for an open cover of a
 paracompact space.
 The same chart maps are used here for any indexed family of subsets. -/
 def piece (k : Finset ι) (z : Piece U k) : CoverRealization U where
@@ -79,10 +78,10 @@ def piece (k : Finset ι) (z : Piece U k) : CoverRealization U where
 
 /-- **The quotient map attaching all finite-intersection simplices.** Take the disjoint
 union of the finite intersections, each crossed with the simplex on its index set.
-The map attaching all charts is a surjective quotient onto the realization.
+The map sends a point of the chart indexed by $k$ to its image under that chart map.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, proof of Proposition 4G.2, p. 459, for an open cover of a
+Source: A. Hatcher, *Algebraic Topology*, author's online
+edition (PDF dated 26 October 2022), proof of Proposition 4G.2, p. 459, for an open cover of a
 paracompact space.
 The attaching map here is defined for any indexed family of subsets. -/
 def attach (z : Σ k, Piece U k) := piece U z.1 z.2
@@ -96,11 +95,10 @@ instance instTopologicalSpace : TopologicalSpace (CoverRealization U) :=
   TopologicalSpace.coinduced (attach U) inferInstance
 
 /-- **Pasting finite cover charts gives the quotient topology.** The attaching map
-from the disjoint union of the charts is quotient. It identifies exactly the chart
-points with the same base point and the same weights after extension by zero.
+from the disjoint union of the charts is surjective and a quotient map.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, proof of Proposition 4G.2, p. 459, for an open cover of a
+Source: A. Hatcher, *Algebraic Topology*, author's online
+edition (PDF dated 26 October 2022), proof of Proposition 4G.2, p. 459, for an open cover of a
 paracompact space.
 The quotient description here holds for any indexed family of subsets. -/
 theorem isQuotientMap_attach : IsQuotientMap (attach U) := by
@@ -117,8 +115,8 @@ theorem isQuotientMap_attach : IsQuotientMap (attach U) := by
 is continuous if and only if it is continuous on every finite intersection times its
 closed simplex. There is no local finiteness hypothesis on the family of sets.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, proof of Proposition 4G.2, p. 459, for an open cover of a
+Source: A. Hatcher, *Algebraic Topology*, author's online
+edition (PDF dated 26 October 2022), proof of Proposition 4G.2, p. 459, for an open cover of a
 paracompact space.
 The continuity criterion here holds for any indexed family of subsets. -/
 theorem continuous_iff {Y : Type*} [TopologicalSpace Y] (f : CoverRealization U → Y) :
@@ -126,17 +124,23 @@ theorem continuous_iff {Y : Type*} [TopologicalSpace Y] (f : CoverRealization U 
   rw [(isQuotientMap_attach U).continuous_iff]; exact continuous_sigma_iff
 
 /-- **Projection of the cover realization onto the covered space.** The projection forgets
-the barycentric weights and retains the common point in the intersection. Its image is
-the union of the family, even when that union is not assumed to cover the whole space.
+the barycentric weights and retains the common point in the intersection. It is continuous.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, Proposition 4G.2, p. 459, for an open cover. The range formula for
-a general family is derived here. -/
+Source: A. Hatcher, *Algebraic Topology*, author's online
+edition (PDF dated 26 October 2022), Proposition 4G.2, p. 459, for an
+open cover. The projection here is defined for any indexed family of subsets. -/
 @[expose] def proj : C(CoverRealization U, X) :=
   ⟨base, by
     apply (continuous_iff U _).mpr; intro k
     exact continuous_subtype_val.comp (continuous_fst (X := {x : X // ∀ i ∈ k, x ∈ U i}))⟩
 
+/-- **The projection of a cover realization has the union as its range.** For any indexed
+family of subsets of a topological space, the range of the projection from the realization
+to the space is the union of the family, even when that union is not the whole space.
+
+Source: A. Hatcher, *Algebraic Topology*, author's online
+edition (PDF dated 26 October 2022), Proposition 4G.2, p. 459, for an
+open cover. The range formula for a general family is derived here. -/
 theorem range_proj : range (proj U) = ⋃ i, U i := by
   ext x; constructor
   · rintro ⟨z, rfl⟩; obtain ⟨i, hi⟩ := z.coords.support_weights_nonempty
@@ -151,8 +155,8 @@ of the cover realization to its weights gives a continuous map into the full sta
 simplex on the covering indices, with the final topology of its finite faces.
 
 Source: This projection is derived here from the simplex charts in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, proof of Proposition 4G.2, p. 459. -/
+*Algebraic Topology*, author's online edition (PDF dated 26 October 2022),
+proof of Proposition 4G.2, p. 459. -/
 theorem continuous_coords : Continuous (coords : CoverRealization U → StdSimplex ℝ ι) :=
   (continuous_iff U _).mpr fun _ ↦ (StdSimplex.continuous_map ℝ Subtype.val).comp continuous_snd
 
@@ -213,8 +217,8 @@ open sets and a subordinate partition of unity on the whole space, send a point 
 same point weighted by its partition coordinates. This is a continuous section into the
 quotient topology, with no finiteness assumption on the index set.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, proof of Proposition 4G.2, p. 459, constructs this section
+Source: A. Hatcher, *Algebraic Topology*, author's online
+edition (PDF dated 26 October 2022), proof of Proposition 4G.2, p. 459, constructs this section
 for an open cover of a paracompact space. Here an open family and a specified subordinate
 partition of unity on the whole space suffice. -/
 def sectionMap (ho : ∀ i, IsOpen (U i)) : C(X, CoverRealization U) :=
@@ -289,8 +293,8 @@ is homotopic to the section composed with the projection. The homotopy fixes the
 pointwise and preserves the base point of every input at every time. Each weight is the
 linear interpolation of its initial value and the partition value at the base point.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, proof of Proposition 4G.2, p. 459, constructs this deformation
+Source: A. Hatcher, *Algebraic Topology*, author's online
+edition (PDF dated 26 October 2022), proof of Proposition 4G.2, p. 459, constructs this deformation
 for an open cover of a paracompact space. Here an open family and a specified subordinate
 partition of unity on the whole space suffice. -/
 def deformation (ho : ∀ i, IsOpen (U i)) :
@@ -327,10 +331,12 @@ from its realization to the space is a homotopy equivalence. This applies in par
 to paracompact Hausdorff spaces. No contractibility of the covering sets or their
 intersections is required.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, Proposition 4G.2, p. 459, for an open cover of a paracompact space.
-Here paracompactness and normality suffice without a Hausdorff axiom; in particular the
-result applies to paracompact Hausdorff spaces. -/
+Source: A. Hatcher, *Algebraic Topology*, author's online
+edition (PDF dated 26 October 2022), Proposition 4G.2, p. 459, for an
+open cover of a paracompact space, whose proof uses a partition of unity subordinate to the
+cover. Mathlib's `ParacompactSpace` includes no separation axiom, so normality is assumed
+here: together with paracompactness it gives that subordinate partition of unity. In
+particular the result applies to paracompact Hausdorff spaces. -/
 def projectionEquiv [ParacompactSpace X] [NormalSpace X] (ho : ∀ i, IsOpen (U i))
     (hU : univ ⊆ ⋃ i, U i) : CoverRealization U ≃ₕ X := by
   let h := PartitionOfUnity.exists_isSubordinate isClosed_univ U ho hU
@@ -371,8 +377,8 @@ in charts indexed by $k$ and $l$ are equal in the realization if and only if the
 points agree and their two local simplex coordinates come by face inclusion from one
 simplex on $k\cap l$. The intersection may be smaller than either original index set.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-author's online edition, proof of Proposition 4G.2, p. 459, for an open cover of a
+Source: A. Hatcher, *Algebraic Topology*, author's online
+edition (PDF dated 26 October 2022), proof of Proposition 4G.2, p. 459, for an open cover of a
 paracompact space.
 The common-face criterion for any indexed family of subsets is derived here. -/
 theorem piece_eq_iff_commonFace [DecidableEq ι] {k l : Finset ι} (a : Piece U k) (b : Piece U l) :
@@ -422,8 +428,8 @@ many labels this simplex has the weak topology from its finite faces. For no lab
 both spaces are empty. No openness or partition of unity is needed.
 
 Source: The barycentric description of a fiber is in A. Hatcher,
-[*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), author's online
-edition, proof of Proposition 4G.2, p. 459. The homeomorphism with the weak simplex for
+*Algebraic Topology*, author's online edition (PDF dated 26 October 2022),
+proof of Proposition 4G.2, p. 459. The homeomorphism with the weak simplex for
 an arbitrary family is derived here. -/
 def fiberHomeo (x : X) : StdSimplex ℝ {i : ι // x ∈ U i} ≃ₜ (proj U ⁻¹' {x}) := by
   classical
