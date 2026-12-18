@@ -10,6 +10,7 @@ module
 
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.CancerGenomics.DrugWindowTumorControl
+public import Domains.Biology.CancerGenomics.DrugWindowTumorControlExistsTendstoIsOptimal
 
 /-!
 # Existence and penalty approximation of drug-window-constrained tumor control
@@ -95,37 +96,6 @@ https://doi.org/10.48550/arXiv.2407.08345. -/
 public theorem_wanted exists_isPenaltyOptimal {n : ℕ} (P : Problem n) (hP : P.Hypotheses)
     {ε : ℝ} (hε : 0 < ε) :
     ∃ y g u, P.IsPenaltyOptimal ε y g u
-
-/-- **Penalty approximation of the drug-window-constrained optimal control.** Let the problem `P`
-satisfy (i)–(ii) with `λ > 0`, `s₋ > 0` and `t₀ > 0` (`Problem.Hypotheses`) and the window
-compatibility condition (6) (`Problem.WindowCompatible`). Let `(Y ε, G ε, U ε)` solve the penalized
-Problem (P_ε) for every `ε > 0` (`Problem.IsPenaltyOptimal`). Then there are a sequence
-`εₘ > 0` with `εₘ → 0` and a solution `(ŷ, ĝ, û)` of Problem (P) (`Problem.IsOptimal`) such that
-`U εₘ → û` weakly in `L²(0, T)` (`∫_{(0, T)} U εₘ v → ∫_{(0, T)} û v` for every `v ∈ L²(0, T)`),
-`Y εₘ → ŷ` strongly in `L²(Q) = L²(0, T; L²(Ω))`, and the concentrations `s_{εₘ} → ŝ` strongly in
-`L²(0, T)`, where `s_ε = drugConcentration M₀ (U ε)` and `ŝ = drugConcentration M₀ û`.
-
-Condition (6) is assumed: the argument compares `(Y ε, U ε)` with a solution of (P), which
-Theorem 1 provides under (6). Without (6) the window can be empty: for `s₋ = 2`, `s₊ = 1` and
-`t₀ = T / 2` no profile lies in it (`DrugWindowConcentration.not_inWindow_of_lt`), so (P) has no
-admissible triple, while (P_ε) still has solutions.
-
-Source: A. Kovtanyuk, C. Kuttler, K. Koshel and A. Chebotarev, *Inverse extremal problem for an
-anti-tumor therapy model*, arXiv:2407.08345 (2024), Theorem 3 and its proof, with condition (6) of
-Theorem 1, https://doi.org/10.48550/arXiv.2407.08345. -/
-public theorem_wanted exists_tendsto_isOptimal {n : ℕ} (P : Problem n) (hP : P.Hypotheses)
-    (h6 : P.WindowCompatible) (Y : ℝ → ℝ → EuclideanSpace ℝ (Fin n) → ℝ)
-    (G : ℝ → ℝ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n)) (U : ℝ → ℝ → ℝ)
-    (hYGU : ∀ ε, 0 < ε → P.IsPenaltyOptimal ε (Y ε) (G ε) (U ε)) :
-    ∃ ε : ℕ → ℝ, (∀ m, 0 < ε m) ∧ Tendsto ε atTop (𝓝 0) ∧
-      ∃ y g u, P.IsOptimal y g u ∧
-        (∀ v : ℝ → ℝ, MemLp v 2 (volume.restrict (Ioo 0 P.T)) →
-          Tendsto (fun m => ∫ t in Ioo 0 P.T, U (ε m) t * v t) atTop
-            (𝓝 (∫ t in Ioo 0 P.T, u t * v t))) ∧
-        Tendsto (fun m => ∫ p in cylinder P.Ω P.T, (Y (ε m) p.1 p.2 - y p.1 p.2) ^ 2) atTop
-          (𝓝 0) ∧
-        Tendsto (fun m => ∫ t in Ioo 0 P.T,
-          (drugConcentration P.M₀ (U (ε m)) t - drugConcentration P.M₀ u t) ^ 2) atTop (𝓝 0)
 
 /-- **Optimality system of the penalized tumor-control problem.** Let the problem `P` satisfy
 (i)–(ii) with `λ > 0`, `s₋ > 0` and `t₀ > 0` (`Problem.Hypotheses`), and let the growth rate `d` be
