@@ -15,15 +15,10 @@ public import MathlibExt.Probability.MarkovChain.AbsoluteSpectralGap
 /-!
 # Spectral characterizations of finite reversible chains
 
-These wanted statements concern row-stochastic matrices on finite state spaces with at least two
+This wanted statement concerns row-stochastic matrices on finite state spaces with at least two
 states and a strictly positive probability law whose weights sum to one and satisfy detailed
-balance with the matrix.
-
-* Under irreducibility, `1` is a simple root of the characteristic polynomial, and the
-  eigenvalues on mean-zero functions are exactly the eigenvalues other than `1`.
-* The ordinary Dirichlet gap is one minus the signed Rayleigh supremum on nonzero mean-zero
-  functions. For the lazy matrix `(I + P)/2`, the absolute and ordinary gaps agree and both
-  equal half the original ordinary gap.
+balance with the matrix: under irreducibility, `1` is a simple root of the characteristic
+polynomial, and the eigenvalues on mean-zero functions are exactly the eigenvalues other than `1`.
 
 ## References
 
@@ -50,18 +45,5 @@ theorem_wanted meanZero_eigenvalues_iff_of_irreducible [Nontrivial S]
     Polynomial.rootMultiplicity 1 P.charpoly = 1 ∧ ∀ r : ℝ,
       (∃ f : MeanZeroVector π, P *ᵥ f.val = r • f.val) ↔
         r ≠ 1 ∧ ∃ f : S → ℝ, f ≠ 0 ∧ P *ᵥ f = r • f
-
-/-- For a stochastic matrix on at least two states and a strictly positive probability law
-satisfying detailed balance with it, the ordinary Dirichlet gap is one minus the signed Rayleigh
-supremum on nonzero mean-zero functions. On the lazy matrix `(I + P)/2`, the absolute and
-ordinary gaps agree and equal half the original ordinary gap. -/
-theorem_wanted spectralGap_eq_and_lazy [Nontrivial S] (π : S → ℝ) (P : Matrix S S ℝ)
-    (hπ : ∀ x, 0 < π x) (hπ₁ : ∑ x, π x = 1)
-    (hP : P ∈ rowStochastic ℝ S) (hrev : IsDetailedBalance π P) :
-    let γ := DirichletForm.spectralGap π (fun x => (hπ x).le) hπ₁ P
-    let lazyP : Matrix S S ℝ := (1 / 2 : ℝ) • (1 + P)
-    γ = 1 - signedRayleighSup π P ∧
-      absoluteGap π lazyP = DirichletForm.spectralGap π (fun x => (hπ x).le) hπ₁ lazyP ∧
-      absoluteGap π lazyP = γ / 2
 
 end MathlibExt.Probability.AbsoluteSpectralGap

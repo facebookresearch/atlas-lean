@@ -139,7 +139,7 @@ example : absoluteGap uniformWeight (lazyTransition alternatingKernel) = 1 := by
   rw [absoluteGap_eq_one_sub, hcontract, sub_zero]
 
 /-- The alternating chain has signed supremum minus one. -/
-example : signedRayleighSup uniformWeight alternatingKernel = -1 := by
+private theorem alternating_signed : signedRayleighSup uniformWeight alternatingKernel = -1 := by
   rw [signedRayleighSup_eq_sSup, range_eq_singleton_of_centered _ (-1), csSup_singleton]
   intro f
   rw [centered_signed, neg_div, div_self (centered_self_pos f).ne']
@@ -210,3 +210,67 @@ example : l2ContractionFactor nonuniformWeight resamplingKernel = 0 ∧
   have hr₀ : r = 0 := (smul_eq_zero.mp (hf.symm.trans hPf)).resolve_right f.property.1
   simp only [hr₀, abs_zero] at hr
   exact ⟨heq.symm.trans hr, by rw [absoluteGap_eq_one_sub, hr, sub_zero]⟩
+
+private theorem uniformWeight_pos (i : Fin 2) : 0 < uniformWeight i := by
+  fin_cases i <;> norm_num [uniformWeight]
+
+private theorem uniformWeight_sum : ∑ i, uniformWeight i = 1 := by
+  norm_num [uniformWeight, Fin.sum_univ_two]
+
+/-- The alternating chain has Dirichlet gap two, one minus its signed supremum `-1`, and its lazy
+version has absolute and ordinary gaps one. -/
+example :
+    MathlibExt.Probability.DirichletForm.spectralGap uniformWeight
+        (fun i => (uniformWeight_pos i).le) uniformWeight_sum alternatingKernel = 2 ∧
+      absoluteGap uniformWeight ((1 / 2 : ℝ) • (1 + alternatingKernel)) = 1 ∧
+      MathlibExt.Probability.DirichletForm.spectralGap uniformWeight
+        (fun i => (uniformWeight_pos i).le) uniformWeight_sum
+        ((1 / 2 : ℝ) • (1 + alternatingKernel)) = 1 := by
+  obtain ⟨hgap, hlazy, hhalf⟩ := spectralGap_eq_and_lazy uniformWeight alternatingKernel
+    uniformWeight_pos uniformWeight_sum alternating_stochastic alternating_reversible
+  rw [alternating_signed] at hgap
+  norm_num at hgap
+  refine ⟨hgap, ?_, ?_⟩
+  · rw [hhalf, hgap]
+    norm_num
+  · rw [← hlazy, hhalf, hgap]
+    norm_num
+
+/-- Resampling from nonuniform stationary weights kills every centered vector, so its signed
+supremum is zero and its Dirichlet gap one; its lazy version has absolute gap one half. -/
+example :
+    MathlibExt.Probability.DirichletForm.spectralGap nonuniformWeight
+        (fun i => by fin_cases i <;> norm_num [nonuniformWeight])
+        (by norm_num [nonuniformWeight, Fin.sum_univ_two]) resamplingKernel = 1 ∧
+      absoluteGap nonuniformWeight ((1 / 2 : ℝ) • (1 + resamplingKernel)) = 1 / 2 := by
+  have hpos (i : Fin 2) : 0 < nonuniformWeight i := by
+    fin_cases i <;> norm_num [nonuniformWeight]
+  have hsum : ∑ i, nonuniformWeight i = 1 := by norm_num [nonuniformWeight, Fin.sum_univ_two]
+  have hP : resamplingKernel ∈ rowStochastic ℝ (Fin 2) :=
+    mem_rowStochastic_iff_sum.mpr ⟨fun _ j => (hpos j).le, fun _ => hsum⟩
+  have hrev : IsDetailedBalance nonuniformWeight resamplingKernel := fun i j => mul_comm _ _
+  have hkill (f : MeanZeroVector nonuniformWeight) : resamplingKernel *ᵥ f.val = 0 := by
+    funext i
+    exact f.property.2
+  let f₀ : MeanZeroVector nonuniformWeight := ⟨![2, -1], by
+      intro h
+      have h0 := congrFun h 0
+      norm_num at h0,
+    by norm_num [nonuniformWeight, Fin.sum_univ_two]⟩
+  have hsigned : signedRayleighSup nonuniformWeight resamplingKernel = 0 := by
+    rw [signedRayleighSup_eq_sSup]
+    have hrange : (Set.range fun f : MeanZeroVector nonuniformWeight =>
+        weightedPairing nonuniformWeight f.val (resamplingKernel *ᵥ f.val) /
+          weightedPairing nonuniformWeight f.val f.val) = {0} := by
+      ext x
+      constructor
+      · rintro ⟨f, rfl⟩
+        simp [hkill f, weightedPairing_eq_sum]
+      · intro hx
+        rw [Set.mem_singleton_iff] at hx
+        exact ⟨f₀, by simp [hkill f₀, weightedPairing_eq_sum, hx]⟩
+    rw [hrange, csSup_singleton]
+  obtain ⟨hgap, -, hhalf⟩ :=
+    spectralGap_eq_and_lazy nonuniformWeight resamplingKernel hpos hsum hP hrev
+  rw [hsigned, sub_zero] at hgap
+  exact ⟨hgap, by rw [hhalf, hgap]⟩
