@@ -14,6 +14,8 @@ import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.NormNum
 
+/-! # Tests for the Eddington luminosity criterion -/
+
 open Real WantedExt.Physics
 
 /-! ### A radiative star model at one radius -/

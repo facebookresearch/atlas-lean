@@ -33,8 +33,9 @@ $\kappa$ positive; the signs of $G$ and $m$ play no role.
 * `eddington_luminosity_at_radius`: the three-way comparison at one radius, for any real $G$
   and $m$.
 * `eddington_luminosity`: the comparison at every radius of a set of radii where the density,
-  the enclosed mass and the opacity are positive, and its consequence that a gas pressure
-  decreasing throughout the set forces a luminosity below the Eddington value there.
+  the enclosed mass and the opacity are positive, and its consequence that a negative
+  gas-pressure gradient at every radius of the set forces a luminosity below the Eddington
+  value there.
 
 ## References
 
@@ -92,7 +93,7 @@ theorem eddington_luminosity_at_radius {G c r ρ m κ l : ℝ} {Pgas Prad : ℝ 
   · rw [mul_pos_iff_of_pos_left hk, sub_pos]
 
 -- `eddington_luminosity` applies `eddington_luminosity_at_radius` at each radius of `S`; it uses
--- neither `hG` nor the positivity of `m r`, which the statement keeps from the page.
+-- neither `hG` nor the positivity of `m r`, which the statement keeps from the page's setting.
 set_option linter.unusedVariables false in
 /-- Let a spherical star be in hydrostatic equilibrium, with total pressure `P = Pgas + Prad`
 (physically `Prad = a T ^ 4 / 3`; this relation is background, not a hypothesis, and the
