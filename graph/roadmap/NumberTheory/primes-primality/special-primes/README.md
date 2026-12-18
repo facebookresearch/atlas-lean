@@ -13,3 +13,4 @@ Fermat, Mersenne, Sophie Germain, Wieferich, Cullen and other named prime famili
 - [Fortunate numbers](is-fortunate-number.md)
 - [Gandhi's formula for the $n$th prime](gandhi-nth-prime-formula.md)
 - [Generalized Fermat number](generalized-fermat-number.md)
+- [Primes of the form 2^(2^n) + 2^n − 1](primes-of-the-form-2-2-n-2-n-1/README.md)

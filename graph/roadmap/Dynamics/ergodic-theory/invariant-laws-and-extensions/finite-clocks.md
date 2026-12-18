@@ -18,7 +18,7 @@ A finite observation of a probability-preserving map $T$ is a factor if the next
 
 - [Invariant functions are constant in an ergodic system](../../not-yet-classified/ergodic-structure/pre-ergodic-iff-forall-invariant-ae-cons.md)
 - [Invariant probabilities of rotations](common-laws-and-uniform-averages.md)
-- [Equidistribution of circle phases tested by characters](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-criterion.md)
+- [Equidistribution of circle phases tested by characters](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-s-equidistribution-criterion/weyl-criterion.md)
 
 ## Sources
 

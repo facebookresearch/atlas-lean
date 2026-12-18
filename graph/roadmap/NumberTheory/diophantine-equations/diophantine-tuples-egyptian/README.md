@@ -23,3 +23,4 @@ Diophantine m-tuples, Erdős–Straus problem, Egyptian fraction representations
 - [Sylvester's sequence](sylvester-s-sequence/README.md)
 - [Unit fractions from dense sequences](unit-fractions-from-dense-sequences/README.md)
 - [Unit fractions in dense sets](unit-fractions-in-dense-sets/README.md)
+- [Products of sums of prime reciprocals](products-of-sums-of-prime-reciprocals/README.md)

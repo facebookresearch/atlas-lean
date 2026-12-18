@@ -27,3 +27,5 @@
 - [Recurrence for triangular representation numbers](sum-of-triangular-rep-count-succ.md)
 - [Integer zeros of the sums-of-squares counting polynomial](sum-of-squares-rep-count-integer-root.md)
 - [Integer roots of triangular representation numbers](sum-of-triangular-rep-count-integer-root.md)
+- [Oeis A264010](oeis-a264010/README.md)
+- [Oeis A264025](oeis-a264025/README.md)

@@ -15,7 +15,7 @@ A good expansion breaks this rule into the steps of the source's proof (Appendix
 - [Counting sequence of a combinatorial class](counting-sequence.md)
 - [Admissible construction on combinatorial classes](admissible-construction.md)
 - [Cycle construction for unlabelled classes](cycle-construction.md)
-- [Euler’s totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
+- [Euler’s totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-s-totient-function/euler-totient.md)
 
 ## Proof depends on
 

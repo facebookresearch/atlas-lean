@@ -17,3 +17,6 @@ Collatz problem, EKG, Stern diatomic, Hofstadter, Golomb, Ulam, Ducci, Josephus 
 - [Closed form for Golomb-like sequences](golomb-like-closed-form.md)
 - [Hinman–Kuca–Schlesinger–Sheydvasser weak rigidity theorem for Ulam sequences](hinman-kuca-schlesinger-sheydvasser-weak.md)
 - [The EKG sequence](is-ekgsequence.md)
+- [Iterated maps defined by prime divisors](iterated-maps-defined-by-prime-divisors/README.md)
+- [Fibonacci recurrence reduced modulo the index](fibonacci-recurrence-reduced-modulo-the-index/README.md)
+- [Nonlinear second-order recurrences](nonlinear-second-order-recurrences/README.md)

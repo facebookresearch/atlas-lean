@@ -17,7 +17,7 @@ Let $f$ be an orientation-preserving homeomorphism of the unit circle $\mathbb T
 
 ## Proof depends on
 
-- [Weyl's criterion](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-criterion.md): for an irrational representative $t$ of $a$ and nonzero integer $m$, the character averages of $nt$ tend to zero by the geometric sum formula. Thus every open rotation arc is hit at arbitrarily large times.
+- [Weyl's criterion](../../../NumberTheory/diophantine-approximation/uniform-distribution-metric/weyl-s-equidistribution-criterion/weyl-criterion.md): for an irrational representative $t$ of $a$ and nonzero integer $m$, the character averages of $nt$ tend to zero by the geometric sum formula. Thus every open rotation arc is hit at arbitrarily large times.
 
 ## Sources
 

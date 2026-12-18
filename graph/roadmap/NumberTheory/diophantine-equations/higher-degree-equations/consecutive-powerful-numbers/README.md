@@ -19,3 +19,5 @@
 - [No cube whose neighbours are prime cubes times squares](not-exists-prime-cube-square-neighbors-o.md)
 - [No integer solutions of $64x^6 - 1 = p^3 q^3 y^2$ with $p$, $q$ prime](not-exists-sixty-four-mul-pow-six-sub-on.md)
 - [Walker's theorem on consecutive powerful numbers](infinite-consecutive-powerful-pairs-neit.md)
+- [Erdos Problem364 Strong](erdos-problem364-strong/README.md)
+- [Erdos Problem366](erdos-problem366/README.md)

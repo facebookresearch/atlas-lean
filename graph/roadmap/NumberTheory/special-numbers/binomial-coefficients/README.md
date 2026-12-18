@@ -23,3 +23,5 @@ Divisibility and valuations of binomial coefficients, Lucas-type theorems, facto
 - [Products of factorials and binomial coefficients](products-of-factorials-and-binomial-coefficients/README.md)
 - [Small prime factors of binomial coefficients](small-prime-factors-of-binomial-coefficients/README.md)
 - [Squarefree binomial coefficients](squarefree-binomial-coefficients/README.md)
+- [Apéry numbers](ap-ry-numbers/README.md)
+- [Irreducibility of binomial sum polynomials](irreducibility-of-binomial-sum-polynomials/README.md)

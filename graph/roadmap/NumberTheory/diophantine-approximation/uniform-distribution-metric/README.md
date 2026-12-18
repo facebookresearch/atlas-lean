@@ -21,5 +21,5 @@ Weyl equidistribution, three-gap theorem, Duffin–Schaeffer, normal numbers, Be
 - [Smallest denominators in intervals](smallest-denominators-in-intervals/README.md)
 - [Square roots of cubic polynomials modulo one](square-roots-of-cubic-polynomials-modulo-one/README.md)
 - [Three-gap theorem](three-gap-theorem/README.md)
-- [Weyl's equidistribution criterion](weyl-criterion.md)
 - [Minkowski's convex body theorem](minkowski-convex-body-theorem.md)
+- [Weyl's equidistribution criterion](weyl-s-equidistribution-criterion/README.md)

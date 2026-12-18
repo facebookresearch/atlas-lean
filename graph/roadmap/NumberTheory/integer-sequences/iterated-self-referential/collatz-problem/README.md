@@ -26,3 +26,4 @@
 - [Parity vectors induce bijections modulo $q^n$](q-collatz-parity-vector-quotient-bijecti.md)
 - [Fixed points and the $2$-cycle of the $q$-Collatz map](q-collatz-fixed-points-and-two-cycle.md)
 - [No Collatz $m$-cycles with $m \le 91$ (Hercher)](no-collatz-m-cycle-le-ninety-one.md)
+- [Oeis A153330](oeis-a153330/README.md)

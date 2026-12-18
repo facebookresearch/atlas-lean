@@ -17,3 +17,6 @@ Perfect, multiperfect, odd perfect, abundant, practical, Zumkeller, Giuga, amica
 - [Practical number](is-practical-number.md)
 - [Is Practical Number iff](is-practical-number-iff.md)
 - [Thābit ibn Qurra's theorem](thabit-ibn-qurra.md)
+- [Infinitude of perfect numbers](infinitude-of-perfect-numbers/README.md)
+- [Weird numbers](weird-numbers/README.md)
+- [(m, k)-perfect numbers](m-k-perfect-numbers/README.md)
