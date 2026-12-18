@@ -17,4 +17,4 @@ $$I_0'(x) = I_1(x) \qquad\text{and}\qquad \frac{d}{dx}\big(x\,I_1(x)\big) = x\,I
 
 ## Sources
 
-- F. W. J. Olver et al. (eds.), *NIST Digital Library of Mathematical Functions*, Release 1.2.8 of 2026-09-15, §10.29, Eq. 10.29.3 (the first identity) and Eq. 10.29.4 with $k = 1$ and $\nu = 1$, $\big(z^{-1}\,d/dz\big)\big(zI_1(z)\big) = I_0(z)$ (the second, for $x \neq 0$), with the power series 10.25.2, which defines $I_0$ and $I_1$ as entire functions, so that both identities extend to $x = 0$ by continuity; [§10.29](https://dlmf.nist.gov/10.29), [§10.25](https://dlmf.nist.gov/10.25).
+- F. W. J. Olver et al. (eds.), *NIST Digital Library of Mathematical Functions*, Release 1.2.9 of 2026-12-15, §10.29, Eq. 10.29.3 (the first identity) and Eq. 10.29.4 with $k = 1$ and $\nu = 1$, $\big(z^{-1}\,d/dz\big)\big(zI_1(z)\big) = I_0(z)$ (the second, for $x \neq 0$), with the power series 10.25.2, which defines $I_0$ and $I_1$ as entire functions, so that both identities extend to $x = 0$ by continuity; [§10.29](https://dlmf.nist.gov/10.29), [§10.25](https://dlmf.nist.gov/10.25).

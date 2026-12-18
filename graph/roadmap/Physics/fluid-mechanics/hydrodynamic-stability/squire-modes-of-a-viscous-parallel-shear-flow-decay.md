@@ -19,6 +19,7 @@ so the vorticity disturbance $\zeta(z)\,e^{i(k_xx + k_yy - \omega t)}$ decays ex
 ## Proof depends on
 
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
+- [Modulus of the complex exponential](../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md): $|e^{-i\omega t}| = e^{\operatorname{Im}\omega\, t}$, so $\operatorname{Im}\omega < 0$ gives exponential decay.
 
 ## Remarks
 
