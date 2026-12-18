@@ -2,7 +2,7 @@
 
 No algorithm decides whether two given residual nominal automata accept the same language.
 
-**Proposition.** Equivalence of [residual nominal automata](nominal-automata-and-residual-nominal-automata.md) is undecidable:
+**Proposition.** Equivalence of [residual nominal automata](is-residual.md) is undecidable:
 given residual nominal automata $\mathcal{A}_1, \mathcal{A}_2$, it is undecidable whether $\mathcal{L}(\mathcal{A}_1) = \mathcal{L}(\mathcal{A}_2)$.
 The result also holds within the class of non-guessing automata. The proof (Proposition 5.3 of the source) reduces universality of nondeterministic nominal automata, not of residual ones, which is decidable: from $\mathcal{A}$ it builds two residual automata that are equivalent exactly when $\mathcal{L}(\mathcal{A}) = \Sigma^*$.
 
@@ -11,12 +11,16 @@ automata is undecidable as well, and the result shows that residuality does not 
 
 ## Depends on
 
-- [Nominal automata and residual nominal automata](nominal-automata-and-residual-nominal-automata.md)
+- [Nondeterministic nominal automaton](nominal-automata-and-residual-nominal-automata.md)
+- [Language of a nominal automaton](language.md)
+- [Residual nominal automaton](is-residual.md)
+- [Non-guessing nominal automaton](is-non-guessing.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
+- [Universality of nominal automata is undecidable](not-tm2-decidable-universal.md)
+- [Universality is undecidable even for non-guessing nominal automata](not-tm2-decidable-universal-of-is-non-gu.md)
 
 ## Expansion
 

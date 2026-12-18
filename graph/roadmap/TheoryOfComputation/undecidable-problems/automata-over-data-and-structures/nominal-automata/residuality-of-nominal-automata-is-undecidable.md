@@ -12,12 +12,15 @@ produce automata which are residual by construction. For ordinary nondeterminist
 
 ## Depends on
 
-- [Nominal automata and residual nominal automata](nominal-automata-and-residual-nominal-automata.md)
+- [Nondeterministic nominal automaton](nominal-automata-and-residual-nominal-automata.md)
+- [Residual nominal automaton](is-residual.md)
+- [Non-guessing nominal automaton](is-non-guessing.md)
 - [Decidability by multi-stack machines](../../../computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 
 ## Proof depends on
 
-None.
+- [Universality of nominal automata is undecidable](not-tm2-decidable-universal.md)
+- [Universality is undecidable even for non-guessing nominal automata](not-tm2-decidable-universal-of-is-non-gu.md)
 
 ## Expansion
 
