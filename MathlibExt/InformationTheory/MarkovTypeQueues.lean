@@ -25,9 +25,12 @@ the product over symbols of the numbers of distinct row permutations. Repeated d
 are counted only once per distinct ordering.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part I, Exercise I.3(b–c), p. 175. The exercise asks for a count of words of
-a cyclic Markov type using their transitions. The explicit injectivity of the first letter and
-ordered successor lists and the finite product-of-row-permutations bound are proved here.
+of August 16, 2024, Part I, Exercise I.3(b–c), p. 175. Part (c) asks to show that a cycle
+of the Markov type class is determined by its starting node together with, at every vertex, the
+sequence in which it leaves that vertex; the first conjunct states this for words and their cyclic
+successor lists. The bound by the alphabet size times the product of the numbers of distinct row
+orderings, the counting step that the exercise then combines with Stirling's approximation, is
+derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem markov_type_queues {X : Type*} [Fintype X] [DecidableEq X] :
     let out := fun (a : X) (l : List X) (i : X) =>
