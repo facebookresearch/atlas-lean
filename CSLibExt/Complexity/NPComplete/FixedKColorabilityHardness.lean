@@ -902,6 +902,88 @@ private theorem loopT_run (m : ℕ) (r : List Bool) (hr : r.getLast? = some true
 termination_by r.length
 decreasing_by omega
 
+-- The vertex counter and the gadget bits that phase 1 leaves on an input `x`.
+private def res (x : List Bool) : ℕ × List Bool :=
+  match (x ++ [true]).dropWhile id with
+  | [] => (ones (x ++ [true]), [])
+  | _ :: r => loopT (ones (x ++ [true])) r
+
+private theorem bnd_mono {c c' L L' A : ℕ} (hc : c ≤ c') (hL : L ≤ L') :
+    bnd c L A ≤ bnd c' L' A := by
+  unfold bnd
+  gcongr
+
+private theorem phase1_run (m : ℕ) (x : List Bool) (w : Bool) :
+    ∃ w' u v g, RunLe (aprog m) (x.length + 3 + bnd (x.length + 1) (x.length + 1) 0)
+      ⟨some (.old .rdN), w, cfg (x ++ [true]) 0 0 0 [] [] [] []⟩
+      ⟨some (.old .done), w', cfg [] (res x).1 u v [] (res x).2.reverse [] g⟩ ∧
+      u + v ≤ x.length + 1 := by
+  have hyl : (x ++ [true]).length = x.length + 1 := by simp
+  obtain ⟨w₁, r₁⟩ := rdN_run (ones (x ++ [true])) ((x ++ [true]).dropWhile id)
+    (ends_dropWhile _) w
+  rw [← ones_split (x ++ [true])] at r₁
+  have hlen := length_split (x ++ [true])
+  have hsplit := ones_split (x ++ [true])
+  unfold res
+  cases h : (x ++ [true]).dropWhile id with
+  | nil =>
+    rw [h] at r₁
+    have r₂ := pop_fail .popN .top rfl (ones (x ++ [true])) 0 0 [] [] [] [] w₁
+    refine ⟨false, 0, 0, [], ((lift m (r₁.le le_rfl)).trans (lift m (r₂.le le_rfl))).mono ?_,
+      by omega⟩
+    rw [h, List.length_nil] at hlen
+    have := bnd_mono (A := 0) (Nat.zero_le (x.length + 1)) (Nat.zero_le (x.length + 1))
+    simp only [bnd] at this ⊢
+    omega
+  | cons b r =>
+    rw [h] at r₁
+    have r₂ := pop_step .popN .top rfl (b :: r) (ones (x ++ [true])) 0 0 [] [] [] [] w₁ b r rfl
+    have hb := head_false h
+    subst hb
+    rw [h] at hsplit
+    have hr : r.getLast? = some true := by
+      have e : x ++ [true] = (List.replicate (ones (x ++ [true])) true ++ [false]) ++ r := by
+        conv_lhs => rw [hsplit]
+        simp
+      have hl : (x ++ [true]).getLast? = some true := List.getLast?_concat
+      rw [e, List.getLast?_append, List.getLast?_concat] at hl
+      cases h' : r.getLast? with
+      | none => rw [h'] at hl; simp at hl
+      | some b => rw [h'] at hl; simpa using hl
+    obtain ⟨w₃, u, v, g, r₃, huv⟩ := loopT_run m r hr (ones (x ++ [true])) [] [] true
+    rw [List.append_nil] at r₃
+    rw [h, List.length_cons] at hlen
+    refine ⟨w₃, u, v, g, (((lift m (r₁.le le_rfl)).trans (lift m (r₂.le le_rfl))).trans r₃).mono ?_,
+      by omega⟩
+    have := bnd_mono (A := 0) (show ones (x ++ [true]) ≤ x.length + 1 by omega)
+      (show r.length ≤ x.length + 1 by omega)
+    simp only [List.length_nil] at this ⊢
+    omega
+
+-- The output of the transducer on an input `x`.
+private def outK (m : ℕ) (x : List Bool) : List Bool :=
+  delimit (Computability.encodeNat ((res x).1 + m)) ++
+    delimit ((res x).2 ++ bitEncode (apexEdges (res x).1 m)) ++ Computability.encodeNat (m + 3)
+
+-- The step bound of the transducer on an input `x`.
+private def tb (m : ℕ) (x : List Bool) : ℕ :=
+  2 * x.length + 3 + (x.length + 3 + bnd (x.length + 1) (x.length + 1) 0) +
+    (x.length + 1 + 4 + ob (res x).1 m +
+      (4 * ((res x).2.length + (bitEncode (apexEdges (res x).1 m)).length) +
+        720 * ((res x).1 + m) + 410))
+
+private theorem start_run (m : ℕ) (x : List Bool) :
+    ∃ w T, RunLe (aprog m) (tb m x) ⟨some .a1, false, cfg x 0 0 0 [] [] [] []⟩
+      ⟨some .halt, w, T⟩ ∧ T (.ss .O) = outK m x := by
+  obtain ⟨w₀, r₀⟩ := phase0_run m x
+  obtain ⟨w₁, u, v, g, r₁, huv⟩ := phase1_run m x w₀
+  obtain ⟨w₂, T, r₂, hT⟩ := phase2_run m (res x).1 u v (res x).2.reverse g w₁
+  refine ⟨w₂, T, ((r₀.trans r₁).trans r₂).mono ?_, ?_⟩
+  · simp only [tb, List.length_reverse]
+    omega
+  · rw [hT, List.reverse_reverse]
+    rfl
+
 end Transducer
 
 end MetaMathlibExt.Complexity.NPComplete.FixedKColorability
