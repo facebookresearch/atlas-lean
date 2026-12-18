@@ -11,6 +11,7 @@ module
 public import Batteries.Util.ProofWanted
 public import Domains.Biology.Epidemiology.MemoryDrivenSVQI
 public import Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsCharFunEqDetLinearization
+public import Domains.Biology.Epidemiology.MemoryDrivenSVQIExistsIsLocallyAsymptoticallyStableEndemic
 
 /-!
 # Well-posedness, endemic stability and crossing direction for the memory-driven SVQI model
@@ -58,18 +59,6 @@ theorem_wanted existsUnique_isSolution {P : Params} (hP : P.Admissible) {f : ℝ
     (hφ0 : ∀ s ∈ Icc (-τ) 0, ∀ i, 0 ≤ φ s i) :
     ∃ u, IsSolution P f τ u ∧ EqOn u φ (Icc (-τ) 0) ∧
       ∀ v, IsSolution P f τ v → EqOn v φ (Icc (-τ) 0) → EqOn v u (Ici (-τ))
-
-/-- **Stability of the endemic equilibrium for small behavioral sensitivities.** For admissible
-parameters with `R₀ > 1` and a memory kernel `f` with window `τ`, there is `η > 0` such that for
-all `q₁, q₂ ∈ (0, η)` the model with these sensitivities has exactly one endemic equilibrium,
-and it is locally asymptotically stable for the solutions of that model.
-
-Source: Bouziane et al., arXiv:2603.24107v1 (2026), Section 5, Proposition 5. -/
-theorem_wanted exists_isLocallyAsymptoticallyStable_endemic {P : Params} (hP : P.Admissible)
-    (hR : 1 < reproductionNumber P) {f : ℝ → ℝ} {τ : ℝ} (hf : IsMemoryKernel f τ) :
-    ∃ η > 0, ∀ q₁ q₂ : ℝ, 0 < q₁ → q₁ < η → 0 < q₂ → q₂ < η →
-      ∃ x, {y | IsEndemicEquilibrium { P with q₁ := q₁, q₂ := q₂ } y} = {x} ∧
-        IsLocallyAsymptoticallyStable (IsSolution { P with q₁ := q₁, q₂ := q₂ } f τ) x
 
 /-- **Stability of the endemic equilibrium for fast return from isolation.** For admissible
 parameters with `R₀ > 1` and a memory kernel `f` with window `τ`, there are `δ₀ > 0` and `η > 0`
