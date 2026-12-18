@@ -1,16 +1,6 @@
 # Fibrewise criterion with both ring maps essentially of finite presentation
 
-Let $R \to S \to S'$ be [local homomorphisms](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) of [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md), let $\mathfrak m$ be the [maximal ideal](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
-of $R$, and let $M$ be an $S'$-[module](../../../Algebra/modules/module.md). Assume that both $R \to S$ and $R \to S'$ are essentially
-of finite presentation, that $M$ is a nonzero $S'$-module of [finite presentation](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md), that
-$M/\mathfrak mM$ is flat over $S/\mathfrak mS$, and that $M$ is flat over $R$. Then $S$ is flat
-over $R$ and $M$ is flat over $S$.
-
-## Expansion
-
-- Define a ring map $R\to S$ to be essentially of finite type when $S$ is a localization of a finitely generated $R$-algebra (The Stacks Project, Tag 00QM).
-- Define a ring map $R\to S$ to be essentially of finite presentation when $S$ is a localization of a finitely presented $R$-algebra (The Stacks Project, Tag 00QM).
-- Define an $R$-module $M$ to be flat when for every exact sequence $N_1\to N_2\to N_3$ of $R$-modules the sequence $N_1\otimes_RM\to N_2\otimes_RM\to N_3\otimes_RM$ is exact (The Stacks Project, Tag 00HB).
+Take [local homomorphisms](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring-homomorphism.md) $R\to S\to S'$ of [local rings](../../../RingTheory/local-rings/local-rings-and-residue-fields/local-ring.md), with $\mathfrak m$ the [maximal ideal](../../../RingTheory/commutative-rings/prime-ideals-and-radicals/maximal-ideal.md) of $R$, and a nonzero $S'$-[module](../../../Algebra/modules/module.md) $M$ of [finite presentation](../../../RingTheory/modules/nakayama-and-finite-modules/finite-presentation.md). Suppose $S$ and $S'$ are both essentially of finite presentation over $R$, $M$ is flat over $R$, and $M/\mathfrak mM$ is flat over $S/\mathfrak mS$. Then $S$ is flat over $R$, and $M$ is flat over $S$.
 
 ## Depends on
 
