@@ -12,6 +12,7 @@ public import MathlibExt.Probability.Distributions.GaussianConditioning
 public import Mathlib.Data.Tree.Basic
 public import Mathlib.LinearAlgebra.Matrix.Kronecker
 public import Mathlib.Analysis.Calculus.Gradient.Basic
+public import Domains.Biology.Phylogenetics.ProbitTraversals
 
 /-! # Conditional-precision gradients by two phylogenetic tree traversals -/
 
@@ -21,24 +22,6 @@ namespace WantedExt.Biology.PhylogeneticProbitGradientWanted
 
 open MeasureTheory ProbabilityTheory Matrix WithLp
 open scoped BigOperators RealInnerProductSpace
-
-/-- A tip label, or an internal node with the lengths to its left and right children.
-Biological tips are nodes with two empty children. -/
-abbrev NodeData (N : ℕ) := Option (Fin N) × (ℝ × ℝ)
-
-def tipLabels {N : ℕ} : BinaryTree (NodeData N) → List (Fin N)
-  | .nil => []
-  | .node (some i, _) _ _ => [i]
-  | .node (none, _) l r => tipLabels l ++ tipLabels r
-
-def Admissible {N : ℕ} : BinaryTree (NodeData N) → Prop
-  | .nil => False
-  | .node (some _, _) l r => l = .nil ∧ r = .nil
-  | .node (none, (t, s)) l r => Admissible l ∧ Admissible r ∧ 0 < t ∧ 0 < s
-
-/-- Every taxon labels exactly one tip, and every branch has positive length. -/
-def WellFormed {N : ℕ} (G : BinaryTree (NodeData N)) : Prop :=
-  Admissible G ∧ (tipLabels G).Perm (List.finRange N)
 
 /-- Shared root-to-tip path length; there is no branch above the root. -/
 noncomputable def sharedPath {N : ℕ} : BinaryTree (NodeData N) → Fin N → Fin N → ℝ
@@ -50,94 +33,6 @@ noncomputable def sharedPath {N : ℕ} : BinaryTree (NodeData N) → Fin N → F
 
 noncomputable def treeCovariance {N : ℕ} (G : BinaryTree (NodeData N)) (κ : ℝ) :
     Matrix (Fin N) (Fin N) ℝ := fun i j => sharedPath G i j + κ⁻¹
-
-/-- The mean and scalar variance multiplying the common trait covariance. -/
-structure Message (P : ℕ) where
-  variance : ℝ
-  mean : Fin P → ℝ
-
-/-- Real arithmetic operations and biological node visits, alongside the result.
-Each scalar addition, subtraction, multiplication, division or reciprocal costs one.
-Assignments, indexing and list bookkeeping are excluded from this arithmetic model. -/
-structure Pass (α : Type*) where
-  value : α
-  operations : ℕ
-  visits : ℕ
-
-def rootMessage {N P : ℕ} : BinaryTree (NodeData N × Message P) → Message P
-  | .nil => ⟨0, 0⟩
-  | .node a _ _ => a.2
-
-/-- The post-order combination of the messages `l`, `r` of two children on branches of lengths `t`,
-`s`: variance v = ((l.variance + t)⁻¹ + (r.variance + s)⁻¹)⁻¹, mean v · ((l.variance + t)⁻¹ l.mean +
-(r.variance + s)⁻¹ r.mean) (Zhang et al., eq. (3.18)). -/
-noncomputable def combine {P : ℕ} (t s : ℝ) (l r : Message P) : Message P :=
-  let a := (l.variance + t)⁻¹
-  let b := (r.variance + s)⁻¹
-  let v := (a + b)⁻¹
-  ⟨v, fun j => v * (a * l.mean j + b * r.mean j)⟩
-
-/-- Stores at tip i the message with variance 0 and mean X i, and at an unlabelled node with branch
-lengths (t, s) the message `combine t s` of its children's messages; it counts 6 + 4P operations and
-one visit per unlabelled node, and one visit per tip. -/
-noncomputable def postorder {N P : ℕ} (X : Fin N → Fin P → ℝ) :
-    BinaryTree (NodeData N) → Pass (BinaryTree (NodeData N × Message P))
-  | .nil => ⟨.nil, 0, 0⟩
-  | .node (some i, ts) _ _ =>
-      ⟨.node ((some i, ts), ⟨0, X i⟩) .nil .nil, 0, 1⟩
-  | .node (none, (t, s)) l r =>
-      let L := postorder X l
-      let R := postorder X r
-      let m := combine t s (rootMessage L.value) (rootMessage R.value)
-      ⟨.node ((none, (t, s)), m) L.value R.value,
-        L.operations + R.operations + 6 + 4 * P, L.visits + R.visits + 1⟩
-
-/-- Equation (3.20): combine the parent outside message with the sibling message,
-then add the branch variance to the child. -/
-noncomputable def descend {P : ℕ} (outside sibling : Message P) (s t : ℝ) : Message P :=
-  let a := (sibling.variance + s)⁻¹
-  let b := outside.variance⁻¹
-  let v := (a + b)⁻¹
-  ⟨v + t, fun j => v * (a * sibling.mean j + b * outside.mean j)⟩
-
-/-- From the message `outside` at the root, an unlabelled node with branch lengths (t, s) passes
-`descend outside m_r s t` to its left child and `descend outside m_l t s` to its right child (m_l,
-m_r its children's post-order messages); it lists each tip with the message reaching it and counts
-2(6 + 4P) operations and one visit per unlabelled node, one visit per tip. -/
-noncomputable def preorder {N P : ℕ} : BinaryTree (NodeData N × Message P) →
-    Message P → Pass (List (Fin N × Message P))
-  | .nil, _ => ⟨[], 0, 0⟩
-  | .node ((some i, _), _) _ _, outside => ⟨[(i, outside)], 0, 1⟩
-  | .node ((none, (t, s)), _) l r, outside =>
-      let L := preorder l (descend outside (rootMessage r) s t)
-      let R := preorder r (descend outside (rootMessage l) t s)
-      ⟨L.value ++ R.value, L.operations + R.operations + 2 * (6 + 4 * P),
-        L.visits + R.visits + 1⟩
-
-noncomputable def twoPass {N P : ℕ} (G : BinaryTree (NodeData N))
-    (X : Fin N → Fin P → ℝ) (μ₀ : Fin P → ℝ) (κ : ℝ) :
-    Pass (List (Fin N × Message P)) :=
-  let B := postorder X G
-  let A := preorder B.value ⟨κ⁻¹, μ₀⟩
-  ⟨A.value, 1 + B.operations + A.operations, B.visits + A.visits⟩
-
-structure TipResult (N P : ℕ) where
-  tip : Fin N
-  mean : Fin P → ℝ
-  precision : Matrix (Fin P) (Fin P) ℝ
-  action : Fin P → ℝ
-
-/-- For each tip i of the two-pass list, returns its mean μ_i, Q_i = w_i⁻¹ • H and Q_i (X i − μ_i),
-where (μ_i, w_i) is the message reaching i; adds 1 + P² + P + P(2P − 1) operations per tip; H is not
-counted. -/
-noncomputable def evaluate {N P : ℕ} (G : BinaryTree (NodeData N))
-    (X : Fin N → Fin P → ℝ) (μ₀ : Fin P → ℝ) (κ : ℝ)
-    (H : Matrix (Fin P) (Fin P) ℝ) : Pass (List (TipResult N P)) :=
-  let A := twoPass G X μ₀ κ
-  ⟨A.value.map (fun a =>
-      let Pi := a.2.variance⁻¹ • H
-      ⟨a.1, a.2.mean, Pi, Pi *ᵥ (X a.1 - a.2.mean)⟩),
-    A.operations + A.value.length * (1 + P ^ 2 + P + P * (P + (P - 1))), A.visits⟩
 
 abbrev Rest (N : ℕ) (i : Fin N) := {k : Fin N // k ≠ i}
 
