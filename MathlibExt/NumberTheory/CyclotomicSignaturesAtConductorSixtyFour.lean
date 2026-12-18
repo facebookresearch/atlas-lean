@@ -145,10 +145,15 @@ end StanfordSigns
 open StanfordSigns
 
 /-- **Isolating real signs with circular units of conductor 64.**
-At conductor $64$ the fifteen circular units with odd indices $3$ through $31$, together with
-$-1$, realize every real signature exactly once among squarefree products. Isolating one
-negative sign takes seven to nine factors. Only the first embedding requires nine:
-its product is $-c_3c_7c_{17}c_{23}c_{25}c_{27}c_{29}c_{31}$.
+Let $\zeta = e^{2\pi i/64}$ and, for odd $a$, $c_a = \zeta^{(1-a)/2}(1-\zeta^a)/(1-\zeta)$. For
+$b = 0, \dots, 15$ let $\sigma_b$ be the embedding of $\mathbb{Q}(\zeta)$ into $\mathbb{C}$ with
+$\sigma_b(\zeta) = \zeta^{2b+1}$, and let $\theta_b = (2b+1)\pi/64$. Then
+$\sigma_b(c_a) = \sin(a\theta_b)/\sin\theta_b$ for $a = 3, 5, \dots, 31$. Each of the $2^{16}$
+sign patterns $(\operatorname{sign}\sigma_b(u))_{0 \le b \le 15}$ is the sign pattern of the
+product $u$ of exactly one subset of $\{-1, c_3, c_5, \dots, c_{31}\}$. The product that is
+negative under $\sigma_b$ alone has $9, 7, 8, 7, 8, 8, 8, 8, 7, 8, 8, 7, 7, 7, 7, 7$ factors for
+$b = 0, 1, \dots, 15$, counting $-1$; for $b = 0$ it is
+$-c_3c_7c_{17}c_{23}c_{25}c_{27}c_{29}c_{31}$.
 
 Source: Brian Conrad, Stanford Math 154, *Integer ring of prime-power cyclotomic field*,
 [Lemma 0.4, p. 2](https://math.stanford.edu/~conrad/154Page/handouts/cycint.pdf#page=2).
