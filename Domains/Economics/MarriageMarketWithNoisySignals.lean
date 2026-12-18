@@ -20,8 +20,8 @@ The model of H. Chade, "Matching with noise and the acceptance curse", Journal o
 the types of the partners they meet, stationary acceptance strategies, the probability of being
 accepted and the expected payoff of marriage given acceptance, policies on private histories, the
 expected discounted utility of a policy, reservation-signal profiles and the optimal-value
-equations. The matching-equilibrium specification is stated as wanted in
-`WantedExt.Economics.MarriageMarketWithNoisySignalsWanted`.
+equations. `Domains.Economics.MarriageMarketEquilibrium` realizes the matching-equilibrium
+specification.
 -/
 
 @[expose] public section
