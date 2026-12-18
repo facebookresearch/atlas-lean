@@ -25,9 +25,9 @@ $$
 
 ## Depends on
 
-- [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md) supplies the vertex and edge sets, [Complete graph as a finite graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/clique-fin-graph.md) specifies the excluded case in which both factors are complete, and [Ideal of 2-minors of a matrix](../two-minors-ideal.md) gives the minors selected by the edges of $H$.
+- [Field](../../../../Algebra/rings-and-fields/field.md) supplies the coefficient field $K$, [Finite simple graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md) supplies the vertex and edge sets, [Complete graph as a finite graph](../../../../GraphTheory/planar-graphs-and-minors/graph-minors/clique-fin-graph.md) specifies the excluded case in which both factors are complete, and [Ideal of 2-minors of a matrix](../two-minors-ideal.md) gives the minors selected by the edges of $H$.
 - [Monomial order](../../gr-bner-bases/monomial-order.md) and [Initial ideal for a monomial order](../initial-ideal.md), for the order on the combined ring and its restrictions to the factor rings.
-- [Graded Betti numbers do not depend on the minimal resolution](../../../syzygies-and-resolutions/betti-eq.md), for the graded shifts used to define ideal regularity. The zero-ideal convention is the one specified by Saeedi Madani and Kiani (v1, p. 8).
+- [Minimal Resolution](../../../not-yet-classified/minimal-graded-resolution/minimal-resolution.md) and [Betti](../../../not-yet-classified/minimal-graded-resolution/betti.md) give the minimal graded free resolution and its graded shifts used to define ideal regularity, and [Graded Betti numbers do not depend on the minimal resolution](../../../syzygies-and-resolutions/betti-eq.md) makes these shifts independent of the chosen resolution. The zero-ideal convention is the one specified by Saeedi Madani and Kiani (v1, p. 8).
 
 ## Proof depends on
 
