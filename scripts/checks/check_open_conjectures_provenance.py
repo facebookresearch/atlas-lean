@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Check OpenConjectures/provenance.json against the OpenConjectures sources (fails closed).
+"""Check library/OpenConjectures/provenance.json against the OpenConjectures sources (fails closed).
 
     scripts/checks/check_open_conjectures_provenance.py               check (check.sh preflight); exit 1 on failure
     scripts/checks/check_open_conjectures_provenance.py --root DIR    check another checkout (used by the tests)
     scripts/checks/check_open_conjectures_provenance.py --compiled    also check the compiled inventory (check.sh build)
     scripts/checks/check_open_conjectures_provenance.py --emit-lean F write that Lean inventory check to F without running it
 
-Every Lean file under OpenConjectures/ must have exactly one record, and every record must name an
+Every Lean file under library/OpenConjectures/ must have exactly one record, and every record must name an
 existing file. A record pins the imported bytes, the immutable public upstream code they were copied
 from (repository, commit, path, file hash, license file and the notice kept in the imported file),
 and a fresh source review of the conjectures the file states. Historical status or adequacy labels
@@ -36,12 +36,13 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_public_references  # noqa: E402
-from audit_compiled_modules import OPEN_CONJECTURES_INVENTORY_DONE, open_conjectures_inventory  # noqa: E402
+from audit_compiled_modules import OPEN_CONJECTURES_INVENTORY_DONE, module_of, open_conjectures_inventory, source_dir  # noqa: E402
 import source_diagnostics  # noqa: E402
 
-MANIFEST = "OpenConjectures/provenance.json"
 LIBRARY = "OpenConjectures"
-LICENSE_DIR = "OpenConjectures/LICENSES/"
+SOURCE_DIR = source_dir(LIBRARY)
+MANIFEST = f"{SOURCE_DIR}/provenance.json"
+LICENSE_DIR = f"{SOURCE_DIR}/LICENSES/"
 SCHEMA = "open-conjectures-provenance/v1"
 ALLOWED_LICENSES = {"Apache-2.0", "MIT"}
 ALLOWED_IMPORT_ROOTS = ("Mathlib", "Batteries", "MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "OpenConjectures")
@@ -147,10 +148,10 @@ def closed_propositions(path, code):
 
 
 def library_sources(root):
-    base = root / LIBRARY
+    base = root / SOURCE_DIR
     found = []
     if base.is_symlink():
-        raise Failure(f"{LIBRARY}/ is a symlink")
+        raise Failure(f"{SOURCE_DIR}/ is a symlink")
     if not base.is_dir():
         return found
     for path in sorted(base.rglob("*")):
@@ -213,8 +214,8 @@ def check_entry(root, entry):
         raise Failure("every entry needs a string path")
     rel = entry["path"]
     keys(entry, ENTRY_KEYS, rel, required=ENTRY_KEYS - {"source_review", "historical_labels"})
-    if not normalized(rel, LIBRARY + "/") or not rel.endswith(".lean"):
-        raise Failure(f"{rel}: path must be a normalized OpenConjectures/... .lean path")
+    if not normalized(rel, SOURCE_DIR + "/") or not rel.endswith(".lean"):
+        raise Failure(f"{rel}: path must be a normalized library/OpenConjectures/... .lean path")
     if not all(IDENTIFIER.fullmatch(part) for part in rel[: -len(".lean")].split("/")):
         raise Failure(f"{rel}: every path component must be a plain Lean identifier")
     path = root / rel
@@ -285,6 +286,8 @@ def load(root):
 
 def check(root):
     root = Path(root)
+    if (root / "library").is_symlink():
+        raise Failure("library/ is a symlink")
     entries = load(root)
     paths = [e.get("path") if isinstance(e, dict) else None for e in entries]
     if len(set(map(str, paths))) != len(paths) or len({str(p).casefold() for p in paths}) != len(paths):
@@ -301,7 +304,7 @@ def check(root):
 
 def compiled(root, emit=None):
     entries = load(Path(root))
-    modules = [e["path"][: -len(".lean")].replace("/", ".") for e in entries]
+    modules = [module_of(e["path"]) for e in entries]
     source = open_conjectures_inventory(list(zip(modules, (e["statements"] for e in entries))))
     if emit:
         Path(emit).write_text(source)

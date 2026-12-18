@@ -31,7 +31,7 @@ REV = "0123456789abcdef0123456789abcdef01234567"
 SHA = lambda s: hashlib.sha256(s.encode()).hexdigest()
 
 
-def record(path="OpenConjectures/Fixture/Example/Statement.lean", source=SOURCE):
+def record(path="library/OpenConjectures/Fixture/Example/Statement.lean", source=SOURCE):
     return {
         "path": path,
         "imported_sha256": SHA(source),
@@ -40,7 +40,7 @@ def record(path="OpenConjectures/Fixture/Example/Statement.lean", source=SOURCE)
             "repo": "fixture-owner/fixture-repo", "revision": REV, "path": "Fixture/Example.lean",
             "url": f"https://github.com/fixture-owner/fixture-repo/blob/{REV}/Fixture/Example.lean",
             "sha256": SHA("upstream fixture bytes"), "license": "Apache-2.0",
-            "license_file": "OpenConjectures/LICENSES/fixture.txt", "license_file_sha256": SHA(LICENSE),
+            "license_file": "library/OpenConjectures/LICENSES/fixture.txt", "license_file_sha256": SHA(LICENSE),
             "notice": NOTICE}],
         "source_review": {
             "status": "faithful", "statements": ["OpenConjectures.Fixture.Example.fixtureClaim"],
@@ -54,14 +54,14 @@ def record(path="OpenConjectures/Fixture/Example/Statement.lean", source=SOURCE)
 class ProvenanceTests(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp())
-        (self.tmp / "OpenConjectures/LICENSES").mkdir(parents=True)
-        (self.tmp / "OpenConjectures/LICENSES/fixture.txt").write_text(LICENSE)
-        (self.tmp / "OpenConjectures/README.md").write_text("fixture\n")
+        (self.tmp / "library/OpenConjectures/LICENSES").mkdir(parents=True)
+        (self.tmp / "library/OpenConjectures/LICENSES/fixture.txt").write_text(LICENSE)
+        (self.tmp / "library/OpenConjectures/README.md").write_text("fixture\n")
 
     def tearDown(self):
         shutil.rmtree(self.tmp)
 
-    def write(self, entries, source=SOURCE, path="OpenConjectures/Fixture/Example/Statement.lean", **top):
+    def write(self, entries, source=SOURCE, path="library/OpenConjectures/Fixture/Example/Statement.lean", **top):
         if source is not None:
             p = self.tmp / path
             p.parent.mkdir(parents=True, exist_ok=True)
@@ -109,7 +109,7 @@ class ProvenanceTests(unittest.TestCase):
 
     def test_nested_source_without_record_fails(self):
         self.write([record()])
-        extra = self.tmp / "OpenConjectures/Fixture/Other/Helper.lean"
+        extra = self.tmp / "library/OpenConjectures/Fixture/Other/Helper.lean"
         extra.parent.mkdir(parents=True)
         extra.write_text(SOURCE)
         self.fails("without a provenance record")
@@ -121,32 +121,33 @@ class ProvenanceTests(unittest.TestCase):
     def test_duplicate_and_case_duplicate_paths_fail(self):
         self.write([record(), record()])
         self.fails("duplicate entry paths")
-        upper = record("OpenConjectures/Fixture/Example/statement.lean")
+        upper = record("library/OpenConjectures/Fixture/Example/statement.lean")
         self.write([upper, record()])
         self.fails("duplicate entry paths")
 
     def test_unsorted_entries_fail(self):
-        z = record("OpenConjectures/Fixture/Z/Statement.lean")
-        self.write([z], path="OpenConjectures/Fixture/Z/Statement.lean")
+        z = record("library/OpenConjectures/Fixture/Z/Statement.lean")
+        self.write([z], path="library/OpenConjectures/Fixture/Z/Statement.lean")
         self.write([z, record()])
         self.fails("sorted by path")
 
     def test_non_normalized_paths_fail(self):
-        for bad in ("OpenConjectures/Fixture/../Fixture/Example/Statement.lean", "./OpenConjectures/X.lean",
-                    "OpenConjectures//X.lean", "OpenConjectures\\X.lean", "MathlibExt/X.lean",
-                    "OpenConjectures/X.txt", "OpenConjectures/.hidden/X.lean"):
+        for bad in ("library/OpenConjectures/Fixture/../Fixture/Example/Statement.lean", "./library/OpenConjectures/X.lean",
+                    "OpenConjectures/X.lean",
+                    "library/OpenConjectures//X.lean", "OpenConjectures\\X.lean", "MathlibExt/X.lean",
+                    "library/OpenConjectures/X.txt", "library/OpenConjectures/.hidden/X.lean"):
             with self.subTest(path=bad):
                 self.write([record(bad)])
                 self.fails("normalized")
 
     def test_symlinked_source_fails(self):
         self.write([record()])
-        link = self.tmp / "OpenConjectures/Fixture/Link.lean"
-        link.symlink_to(self.tmp / "OpenConjectures/Fixture/Example/Statement.lean")
+        link = self.tmp / "library/OpenConjectures/Fixture/Link.lean"
+        link.symlink_to(self.tmp / "library/OpenConjectures/Fixture/Example/Statement.lean")
         self.fails("symlink")
 
     def test_test_library_file_in_manifest_fails(self):
-        self.write([record("OpenConjecturesTest/Fixture.lean")], path="OpenConjecturesTest/Fixture.lean")
+        self.write([record("library/tests/OpenConjecturesTest/Fixture.lean")], path="library/tests/OpenConjecturesTest/Fixture.lean")
         self.fails("normalized")
 
     # --- bytes, upstream, license, notice
@@ -275,11 +276,11 @@ class ProvenanceTests(unittest.TestCase):
         self.assertEqual(checker.check(self.tmp), 1)
 
     def test_compiled_inventory_source(self):
-        b = record("OpenConjectures/Fixture/Other/Statement.lean",
+        b = record("library/OpenConjectures/Fixture/Other/Statement.lean",
                    SOURCE.replace("Fixture.Example", "Fixture.Other"))
         b["statements"] = b["source_review"]["statements"] = ["OpenConjectures.Fixture.Other.fixtureClaim"]
         self.write([b], source=SOURCE.replace("Fixture.Example", "Fixture.Other"),
-                   path="OpenConjectures/Fixture/Other/Statement.lean")
+                   path="library/OpenConjectures/Fixture/Other/Statement.lean")
         self.write([record(), b])
         out = self.tmp / "inventory.lean"
         self.assertEqual(checker.main(["--root", str(self.tmp), "--emit-lean", str(out)]), 0)
@@ -310,8 +311,8 @@ class ProvenanceTests(unittest.TestCase):
     def test_names_and_paths_are_plain_identifiers(self):
         r = record(); r["statements"] = r["source_review"]["statements"] = ["OpenConjectures.Fixture.«Example».fixtureClaim"]
         self.write([r]); self.fails("plain identifiers")
-        self.write([record("OpenConjectures/Fixture/Ex-ample/Statement.lean")],
-                   path="OpenConjectures/Fixture/Ex-ample/Statement.lean")
+        self.write([record("library/OpenConjectures/Fixture/Ex-ample/Statement.lean")],
+                   path="library/OpenConjectures/Fixture/Ex-ample/Statement.lean")
         self.fails("plain Lean identifier")
 
     def fake_lake(self, output):
@@ -411,8 +412,8 @@ class SourceDiagnosticsWiringTests(unittest.TestCase):
 
     def test_scanner_roots_follow_the_library(self):
         workflow = (ROOT / ".github/workflows/source-diagnostics.yml").read_text()
-        has_sources = any((ROOT / "OpenConjectures").rglob("*.lean"))
-        for library in ("OpenConjectures", "OpenConjecturesTest"):
+        has_sources = any((ROOT / checker.SOURCE_DIR).rglob("*.lean"))
+        for library in ("library/OpenConjectures", "library/tests/OpenConjecturesTest"):
             with self.subTest(library=library):
                 if has_sources:
                     self.assertIn(library, workflow, "add both libraries to the source-diagnostic scanner roots "

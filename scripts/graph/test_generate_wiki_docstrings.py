@@ -591,12 +591,6 @@ class BulletedSources(unittest.TestCase):
             "Formal Conjectures, `FormalConjectures/ErdosProblems/1028.lean`."])
         self.assertEqual(parts.statement, "**Upper Bound holds.** For $n \\ge 1$, $H(n) = O(n^{3/2})$.")
 
-    def test_the_joined_form_is_kept_for_the_digest(self) -> None:
-        # Earlier runs joined the whole list into one citation; the docstring digest still reads that form.
-        joined = wiki.docstring_parts(BULLETED).joined_citations
-        self.assertEqual(len(joined), 1)
-        self.assertTrue(joined[0].startswith('- P. Erdős, "On combinatorial') and " - T. F. Bloom, " in joined[0])
-
     def test_the_page_lists_one_source_per_item(self) -> None:
         parts = wiki.docstring_parts(BULLETED)
         target = wiki.Target(
@@ -609,12 +603,10 @@ class BulletedSources(unittest.TestCase):
         self.assertNotIn("- - ", sources)
 
     def test_a_sources_paragraph_that_is_no_list_stays_one_citation(self) -> None:
-        for doc in ("A group.\n\nSources: Book A, p. 1;\nBook B, p. 2.",
-                    "A group.\n\nSources: see\n- Book A\n- Book B"):
+        for doc, citation in (("A group.\n\nSources: Book A, p. 1;\nBook B, p. 2.", "Book A, p. 1; Book B, p. 2."),
+                              ("A group.\n\nSources: see\n- Book A\n- Book B", "see - Book A - Book B")):
             with self.subTest(doc=doc):
-                parts = wiki.docstring_parts(doc)
-                self.assertEqual(len(parts.citations), 1)
-                self.assertEqual(parts.citations, parts.joined_citations)
+                self.assertEqual(wiki.docstring_parts(doc).citations, [citation])
 
 
 class SourceClaims(unittest.TestCase):
@@ -686,8 +678,9 @@ class ConjectureIndexExclusion(unittest.TestCase):
         self.kept = ("MathlibExt", "CSLibExt", "PhyslibExt", "Domains", "WantedExt")
         self.excluded = ("v1", "autoform", "OpenConjectures", "OpenConjecturesTest")
         for library in (*self.kept, *self.excluded):
-            source = self.root / library / "Fixture.lean"
-            source.parent.mkdir()
+            folder = library if library in ("v1", "autoform") else wiki.source_folder(library)
+            source = self.root / folder / "Fixture.lean"
+            source.parent.mkdir(parents=True)
             source.write_text(f"namespace {library}\n/-- A scanner fixture. -/\n"
                               f"def sourceControl : Nat := 1\nend {library}\n")
         self.expected = {f"{library}.sourceControl" for library in self.kept}
@@ -717,8 +710,11 @@ class ConjectureIndexExclusion(unittest.TestCase):
     def test_sync_and_graph_batch_sources_exclude_conjectures(self) -> None:
         for library in self.excluded:
             self.assertFalse(sync.lean_source(f"{library}/Fixture.lean"), library)
+            if library.startswith("OpenConjectures"):
+                self.assertFalse(sync.lean_source(f"{wiki.source_folder(library)}/Fixture.lean"), library)
         for library in self.kept:
-            self.assertTrue(sync.lean_source(f"{library}/Fixture.lean"), library)
+            self.assertTrue(sync.lean_source(f"{wiki.source_folder(library)}/Fixture.lean"), library)
+        self.assertTrue(sync.lean_source("library/OpenConjecturesElse/Fixture.lean"))
         self.assertEqual(set(index_project(self.root, exclude_roots=sync.EXCLUDED).declarations), self.expected)
 
     def test_dependency_extraction_excludes_conjectures(self) -> None:

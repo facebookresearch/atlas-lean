@@ -10,4 +10,4 @@ so that $\beta_{0j}$ is the log expression per plasmid of the reference allele a
 
 ## Sources
 
-- T. Morova, Y. Ding, C.-F. Huang, F. Sar, T. Schwarz, C. Giambartolomei et al., "Optimized high-throughput screening of non-coding variants identified from genome-wide association studies", Nucleic Acids Research 51 (2023), e18, Materials and Methods ("Testing bi-allelic activity", "Empirical type-I error for NBR"), <https://doi.org/10.1093/nar/gkac1198>, PMCID PMC9943666.
+- T. Morova, Y. Ding, C.-C. F. Huang, F. Sar, T. Schwarz, C. Giambartolomei et al., "Optimized high-throughput screening of non-coding variants identified from genome-wide association studies", Nucleic Acids Research 51 (2023), e18, Materials and Methods ("Testing bi-allelic activity", "Empirical type-I error for NBR"), <https://doi.org/10.1093/nar/gkac1198>, PMCID PMC9943666.

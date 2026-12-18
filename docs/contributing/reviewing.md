@@ -43,12 +43,12 @@ imports `WantedExt`, and only `OpenConjecturesTest` imports `OpenConjectures`.
 | `OpenConjectures` | Source-reviewed open conjectures, stated but neither assumed nor proved | `MathlibExt`, `CSLibExt`, `PhyslibExt`, `Domains` |
 | `MathlibExtTest`, `CSLibExtTest`, `PhyslibExtTest`, `DomainsTest`, `OpenConjecturesTest` | Tests and diagnostics (and, in `MathlibExtTest`, benchmarks) for the public API of the library each mirrors | That library and what it may import |
 
-`WantedExt` follows [WantedExt/README.md](../../WantedExt/README.md), and
+`WantedExt` follows [library/WantedExt/README.md](../../library/WantedExt/README.md), and
 `PhyslibExt` Physlib's conventions ([Coding style](code-style.md#coding-style)).
 A pull request leaves nothing it proves in `WantedExt`, under any name.
 
 `OpenConjectures` states each conjecture as a closed `def` of type `Prop`, not a theorem or an assumption.
-Review its statement against the sources in `OpenConjectures/provenance.json`; a copied status or adequacy
+Review its statement against the sources in `library/OpenConjectures/provenance.json`; a copied status or adequacy
 label is not a source review. The graph does not credit these definitions as proofs.
 
 ## Mathematical faithfulness
@@ -134,8 +134,8 @@ Hold a graph PR, as [Graph PRs](working.md#graph-prs) defines it, against the
 | **Held pages** | Is the hold still justified? | Don't ask to relink a page whose annotation records a `held` declaration; check that the reason holds and, unless the declaration is private by design, that its issue is linked. |
 
 A Lean pull request leaves its new declarations' pages, rows, folder-list
-items, placements and digests to the next graph-sync batch: don't ask it for
-them. Check that it follows [Say how a pull request touches the
+items and placements to the next graph-sync batch: don't ask it for them.
+Check that it follows [Say how a pull request touches the
 graph](working.md#say-how-a-pull-request-touches-the-graph) and
 [Changed declarations](graph-in-pull-requests.md#changed-declarations). Its
 docstrings matter most: no later review compares the batch's pages with the
