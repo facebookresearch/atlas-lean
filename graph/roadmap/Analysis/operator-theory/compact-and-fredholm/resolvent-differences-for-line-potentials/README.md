@@ -10,3 +10,6 @@ These pages compare whole-line Schrödinger resolvents for integrable potentials
 - [Absolute cell masses bound the tail form operator](line-potential-tail-form-bound.md)
 - [A relatively form-compact perturbation has form bound zero](form-compactness-gives-zero-form-bound.md)
 - [Compact inverse difference for form representatives](compact-form-perturbation-of-form-sum.md)
+- [Supremum estimate on a translated unit interval](unit-cell-sobolev-supremum-bound.md)
+- [Whole-line multiplier estimate from unit-interval masses](whole-line-cell-mass-multiplier-bound.md)
+- [KLMN closure of a relatively bounded form sum](klmn-closed-form-sum.md)
