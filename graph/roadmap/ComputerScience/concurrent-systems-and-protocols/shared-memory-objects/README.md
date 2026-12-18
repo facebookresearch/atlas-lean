@@ -1,6 +1,5 @@
 # Shared-memory objects
 
-- [Correctness of the Treiber stack](correctness-of-the-treiber-stack.md)
 - [Concurrent histories](concurrent-histories.md)
 - [Concurrent-history operations](concurrent-history-operations/README.md)
 - [Prefix-closed and total sequential specifications](sequential-specifications-of-objects.md)
@@ -9,6 +8,14 @@
 - [Atomic snapshot objects](atomic-snapshot-objects.md)
 - [The asynchronous shared-memory model](the-asynchronous-shared-memory-model.md)
 - [Progress conditions for concurrent implementations](progress-conditions-for-concurrent.md)
+- [Atomic words with compare-and-swap](atomic-words-with-compare-and-swap.md)
+- [Sequential specification of a stack with an empty result](stack-with-an-empty-result.md)
+- [The Treiber stack without node reuse](treiber-stack-without-node-reuse.md)
+- [Representation invariant of the Treiber stack](treiber-stack-representation-invariant.md)
+- [Linearizability of the Treiber stack](linearizability-of-the-treiber-stack.md)
+- [A finite-client criterion for lock-freedom](finite-client-criterion-for-lock-freedom.md)
+- [Loop bound for finite Treiber stack clients](treiber-stack-loop-bound.md)
+- [Lock-freedom of the Treiber stack](lock-freedom-of-the-treiber-stack.md)
 - [A lock-free universal construction from consensus](a-lock-free-universal-construction-from.md)
 - [A wait-free atomic snapshot](a-wait-free-atomic-snapshot.md)
 - [Compare-and-swap has infinite consensus number](compare-and-swap-has-infinite-consensus-number.md)
