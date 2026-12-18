@@ -20,3 +20,7 @@ Convex and non-convex recovery algorithms for finite-dimensional phase retrieval
 - [Intensity-weighted moment of a complex Gaussian vector](complex-gaussian-weighted-moment.md)
 - [Leading eigenvector overlap from a diagonal comparison](spectral-overlap-from-diagonal-error.md)
 - [One derivative probe for polynomial modulus partners](one-derivative-probe-for-polynomial-modulus-partners.md)
+- [Trace comparison for positive semidefinite Gaussian measurements](phaselift-gaussian-trace-comparison.md)
+- [Real Gaussian PhaseLift certificate for a fixed signal](phaselift-fixed-signal-gaussian-certificate.md)
+- [Real Gaussian PhaseLift certificates simultaneously for all directions](phaselift-uniform-gaussian-certificates.md)
+- [A deterministic PhaseLift matrix error bound from a dual certificate](phaselift-certificate-matrix-error-bound.md)
