@@ -7,7 +7,7 @@ Let $\mathcal A=\langle (S,E),(S_1,S_2,S_N,B),\pi\rangle$ be a [stochastic tree 
 - A *parity assignment* is a map $\Omega\colon S\to\mathbb N$ with finite image. Its *parity set* $W_\Omega\subseteq\mathcal P$ contains a finite completed path when the priority of its last state is odd, and an infinite path $s_0s_1\cdots$ when the sequence $\Omega(s_0),\Omega(s_1),\dots$ satisfies the [even max-parity condition](../../../../TheoryOfComputation/omega-automata-and-games/parity-condition-on-infinite-sequences/parity-even.md), that is, the largest priority met infinitely often is even.
 - A *player assignment* is a map $\mathrm{Pl}\colon B\to\{1,2\}$.
 
-For a branching play $T$, the *inner game* $G_T$ is played on the tree $T$ by Player 1 and Player 2. A play starts at the root; at a node $\vec s$ with $\mathrm{last}(\vec s)\in B$ the player $\mathrm{Pl}(\mathrm{last}(\vec s))$ picks a child of $\vec s$, at any other node with a child the play moves on to its unique child, and at a leaf the play stops. The outcome is a branch of $T$, that is, a completed path in $\mathcal A$; Player 1 wins it when it lies in $W_\Omega$, and Player 2 wins it otherwise. A strategy of a player in $G_T$ chooses a child at each node where that player moves, and it is winning when every play that follows it is won by that player.
+For a branching play $T$, the *inner game* $G_T$ is played on the tree $T$ by Player 1 and Player 2. A play starts at the root; at a node $\vec s$ with $\mathrm{last}(\vec s)\in B$ the player $\mathrm{Pl}(\mathrm{last}(\vec s))$ picks a child of $\vec s$, at any other node with a child the play moves on to its unique child, and at a leaf the play stops. The outcome is a branch of $T$, that is, a completed path in $\mathcal A$; Player 1 wins it when it lies in $W_\Omega$, and Player 2 wins it otherwise.
 
 The *winning set* of $(\mathcal A,\Omega,\mathrm{Pl})$ is
 
@@ -15,7 +15,7 @@ $$
 \Phi_{\Omega,\mathrm{Pl}}=\{\,T\in\mathcal{BP} : \text{Player 1 has a winning strategy in } G_T\,\}.
 $$
 
-Mio's two-player stochastic meta-parity game of $(\mathcal A,\Omega,\mathrm{Pl})$ has arena $\mathcal A$ and objective $\Phi_{\Omega,\mathrm{Pl}}$ for Player 1.
+Mio's two-player stochastic meta-parity game of $(\mathcal A,\Omega,\mathrm{Pl})$ has arena $\mathcal A$ and objective $\Phi_{\Omega,\mathrm{Pl}}$ for Player 1. Mio adds (p. 14) that this pair is a stochastic tree game in the sense of his Definition 4.8 only when $\Phi_{\Omega,\mathrm{Pl}}$ is universally measurable.
 
 ## Depends on
 
