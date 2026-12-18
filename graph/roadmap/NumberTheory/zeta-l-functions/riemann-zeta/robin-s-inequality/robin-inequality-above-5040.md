@@ -14,9 +14,9 @@ hypothesis holds if and only if the inequality holds for every $n > 5040$.
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Nazardonyavi and Yakubovich (*J. Integer Seq.* 17 (2014), Article 14.2.8, abstract) write: "Robin's theorem states that the Riemann hypothesis is equivalent to the inequality $\sigma(n) < e^\gamma n \log\log n$ for all $n > 5040$, where $\sigma(n)$ is the sum of divisors of $n$ and $\gamma$ is Euler's constant." In their §1 they credit it to G. Robin (*J. Math. Pures Appl.* 63 (1984), 187–213, Theorem 1), their reference [24].
+**The source's claims beyond the statement above.** Nazardonyavi and Yakubovich (*J. Integer Seq.* 17 (2014), Article 14.2.8, abstract): by Robin's theorem the Riemann hypothesis holds exactly when $\sigma(n) < e^\gamma n \log\log n$ for every $n > 5040$, with $\sigma(n)$ the divisor sum of $n$ and $\gamma$ Euler's constant. In their §1 they credit it to G. Robin (*J. Math. Pures Appl.* 63 (1984), 187–213, Theorem 1), their reference [24].
 
-Bombieri (2006, p. 108) writes: "In the opinion of many mathematicians, the Riemann hypothesis, and its extension to general classes of L-functions, is probably the most important open problem in pure mathematics today." In a joint statement of 21 November 2026, the Lean FRO and the Mathlib Initiative write: "We hereby certify that both the statement and the proof of the Riemann Hypothesis are correct." They write that "the theorem proved in Alpöge’s library is exactly Mathlib’s statement of the Riemann Hypothesis."
+Bombieri (2006, p. 108): many mathematicians regard the Riemann hypothesis, together with its generalisation to broad families of L-functions, as probably the central unsolved question of pure mathematics now. In a joint statement of 21 November 2026, the Lean FRO and the Mathlib Initiative certify as correct the Riemann Hypothesis's statement and its proof, and say that Alpöge’s library establishes precisely Mathlib’s formulation of the Riemann Hypothesis.
 
 ## Proof depends on
 
