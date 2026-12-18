@@ -281,20 +281,20 @@ theorem emit_spec [Finite V] {S : Type*} (all : ∀ z, z ∈ pool) (k : ℕ) (x 
 
 /-- **Unbounded finite-graph reachability at a dyadic cutoff.** In a graph on $N$ vertices, any
 reachable pair has a walk of at most $N-1$ edges, counting the empty walk from a vertex to itself.
-At depth $\lceil\log_2(N-1)\rceil$ the evaluator decides unrestricted directed reachability.
-Three vertex slots per measured frame suffice for its saved endpoints and pivot. Multiplication
-by $\lceil\log_2 N\rceil$ bounds this vertex payload in bits, excluding graph, control and output.
-This is not a Lean runtime heap bound or a Turing-machine space simulation.
+For a list containing every vertex and depth $k=\lceil\log_2(N-1)\rceil$ (natural subtraction),
+the indexed evaluator at index $0$ returns a vertex exactly when $y$ is reachable from $x$ by a
+directed walk, the empty walk included. At every index its measured peak frame count is at most
+$\lceil\log_2 N\rceil+1$. This is not a Lean runtime heap bound or a Turing-machine space
+simulation.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.1, Theorem 2.41, pp. 32–33, states a machine-space bound; the dyadic cutoff and the bound on
-this evaluator's vertex payload are the finite results here. -/
+this evaluator's frame count are the finite results here. -/
 theorem finite_cutoff (all : ∀ z, z ∈ pool) (x y : V) :
     let N := Fintype.card V
     let k := Nat.clog 2 (N-1)
     ((lookup R pool k x y 0).1.isSome = true ↔ ReflTransGen R x y) ∧
-      ∀ i, 3 * (lookup R pool k x y i).2 * Nat.clog 2 N ≤
-        3 * (Nat.clog 2 N + 1) * Nat.clog 2 N := by
+      ∀ i, (lookup R pool k x y i).2 ≤ Nat.clog 2 N + 1 := by
   intro N k; obtain ⟨cost,spec,_⟩ := lookup_spec R pool all k x y
   constructor
   · rw [spec]; constructor
@@ -304,6 +304,6 @@ theorem finite_cutoff (all : ∀ z, z ∈ pool) (x y : V) :
       have hu' : (Set.univ : Set V).encard = (N : ENat) := by simp [N]
       have hc : n < N := by exact_mod_cast hlt.trans_le (hu.trans_eq hu')
       exact ⟨n,(show n ≤ N-1 by omega).trans (Nat.le_pow_clog (by decide) _),hn⟩
-  · intro i; gcongr; exact (cost i).trans (Nat.succ_le_succ (Nat.clog_mono_right _ (Nat.sub_le ..)))
+  · intro i; exact (cost i).trans (Nat.succ_le_succ (Nat.clog_mono_right _ (Nat.sub_le ..)))
 
 end Cslib.Complexity.MidpointPathSearch
