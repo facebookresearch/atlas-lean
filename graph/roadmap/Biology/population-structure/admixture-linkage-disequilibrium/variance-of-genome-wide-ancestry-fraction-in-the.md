@@ -24,6 +24,10 @@ idealization, not total variance across pedigrees or genomes.
 
 ## Expansion
 
+Taylor expansion at zero gives the first
+limit; division by $TL$ gives the large-exposure behavior. In particular
+the normalized factor is in $(0,1]$, also seen by averaging a covariance
+kernel bounded above by its value at zero.
 Gravel distinguishes genealogical variance, assortment variance and
 drift effects. Those additional sources of variation and correlations
 between chromosomes are not represented by this fixed-$\alpha$ process.
