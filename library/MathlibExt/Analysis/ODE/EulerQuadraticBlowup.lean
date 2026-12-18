@@ -109,19 +109,6 @@ theorem tendsto_quadratic_blowup_solution :
   exact ((tendsto_inv_nhdsGT_zero.comp h1).const_mul_atTop (by norm_num : (0 : ℝ) < 3)).congr
     fun x => by simp [div_eq_mul_inv]
 
--- On an interval where `y` has the derivative `y' = y^2 / 3`, the mean value theorem gives
--- `y b - y a = (b - a) * y c ^ 2 / 3` for some `c` between `a` and `b`.
-private theorem mvt_quadratic {y : ℝ → ℝ} {a b : ℝ} (hab : a < b) {s : Set ℝ} (hs : Icc a b ⊆ s)
-    (hy : ∀ x ∈ s, HasDerivAt y (y x ^ 2 / 3) x) :
-    ∃ c ∈ Ioo a b, y b - y a = (b - a) * (y c ^ 2 / 3) := by
-  obtain ⟨c, hc, hd⟩ := exists_deriv_eq_slope y hab
-    (fun x hx => (hy x (hs hx)).continuousAt.continuousWithinAt)
-    (fun x hx => (hy x (hs (Ioo_subset_Icc_self hx))).differentiableAt.differentiableWithinAt)
-  refine ⟨c, hc, ?_⟩
-  rw [(hy c (hs (Ioo_subset_Icc_self hc))).deriv] at hd
-  rw [hd]
-  field_simp [(sub_pos.mpr hab).ne']
-
 /-- **Uniqueness of the solution of $y' = y^2/3$, $y(0) = 1$.** Let $a \le 3$ and let $y$ have
 the derivative $y(x)^2/3$ at every $x \in [0, a)$, with $y(0) = 1$. Then $y(x) = \frac{3}{3 - x}$
 for every $x \in [0, a)$.
@@ -138,9 +125,12 @@ theorem eq_quadratic_blowup_solution {a : ℝ} (ha : a ≤ 3) {y : ℝ → ℝ} 
     intro x hx
     rcases eq_or_lt_of_le hx.1 with h | h
     · rw [← h, h0]
-    · obtain ⟨c, -, hc⟩ := mvt_quadratic h (hsub hx) hy
-      rw [h0] at hc
-      nlinarith [sq_nonneg (y c)]
+    · obtain ⟨c, hc, hd⟩ := exists_deriv_eq_slope y h
+        (fun t ht => (hy t (hsub hx ht)).continuousAt.continuousWithinAt)
+        (fun t ht =>
+          (hy t (hsub hx (Ioo_subset_Icc_self ht))).differentiableAt.differentiableWithinAt)
+      rw [(hy c (hsub hx (Ioo_subset_Icc_self hc))).deriv, h0, sub_zero, eq_div_iff h.ne'] at hd
+      nlinarith [mul_nonneg (sq_nonneg (y c)) h.le]
   -- `1 / y + x / 3` has derivative zero, so it keeps its value `1` at `0`.
   set g : ℝ → ℝ := fun t => (y t)⁻¹ + t / 3 with hg
   have hgd : ∀ t ∈ Ico 0 a, HasDerivAt g 0 t := by
