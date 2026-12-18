@@ -13,7 +13,6 @@ There are distinct red circles $r_1$ and $r_2$ with $x_1,x_3\in r_1$ and $x_2,x_
 ## Proof depends on
 
 - [Intersections on blue circles are vertices of the blue arrangement](blue-circles-cross-only-at-blue-vertices.md)
-- [The opposite triangular neighbours of a blue quadrangle have antipodal tips](blue-quadrangle-antipodal-triangle-tips.md)
 
 ## Sources
 
