@@ -38,9 +38,10 @@ accepts $(|a_1|, \dots, |a_n|)$ (`cosineProductIntegrationNonzeroFeasible_iff`).
 So membership follows from `Partition.partitionDec_mem_NP` along a polynomial-time map on bit
 strings (`mem_NP_of_polyManyOneRed`). An instance is a sequence of frames, one per integer, whose
 payload is the frame of the bits `A` of the positive part followed by the bits `B` of the negative
-part. On a well-formed instance one of `A` and `B` is empty, so `A ++ B` is the bits of the
-absolute value, and the map replaces each payload `delimit A ++ B` by `A ++ B`: the result encodes
-the PARTITION instance of the absolute values. When the input is not a well-formed instance (it is
+part. On a well-formed instance one of `A` and `B` is empty, so `A ++ B` decodes under `decodeNat`
+to the absolute value (it need not be the canonical encoding of that value), and the map replaces
+each payload `delimit A ++ B` by `A ++ B`: the result decodes to the PARTITION instance of the
+absolute values. When the input is not a well-formed instance (it is
 not a sequence of frames, a payload does not begin with a complete frame, or both parts of an
 integer are nonzero), the map appends `true`, and an output that ends in `true` does not decode.
 The map is built from finite-state scans run inside the frames (`FrameMap.frameMap`) and the
