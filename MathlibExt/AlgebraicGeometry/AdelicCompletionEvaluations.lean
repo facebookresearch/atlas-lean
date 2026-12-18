@@ -213,11 +213,7 @@ theorem logNorm_constant (N : MetrizedLine A X L) (v : A.places)
 
 theorem fibreNorm_constant (N : MetrizedLine A X L) (v : A.places)
     (p : Point (A := A) (X := X) v) (z : Vector (L := L) v p) :
-    fibreNorm B (constantClass B N) v p z = norm N v p z := by
-  by_cases hz : z = 0
-  · simpa only [fibreNorm, ite_eq_left hz] using ((norm_zero_iff N v p z).mpr hz).symm
-  · rw [fibreNorm, ite_eq_right hz, logNorm_constant]
-    exact Real.exp_log (lt_of_le_of_ne (((N.metric v).fibreNorm p).nonnegative z)
-      (fun h ↦ hz ((norm_zero_iff N v p z).mp h.symm)))
+    fibreNorm B (constantClass B N) v p z = norm N v p z :=
+  tendsto_nhds_unique (fibreNorm_tendsto B (constantSequence B N) v p z) tendsto_const_nhds
 
 end MathlibExt.AlgebraicGeometry.AdelicCompletionEvaluations

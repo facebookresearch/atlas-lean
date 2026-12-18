@@ -55,11 +55,6 @@ def IsNearestCorrelation {p : ℕ} (R C : Matrix (Fin p) (Fin p) ℝ) : Prop :=
 /-- The paper's numerical stabilization of a projected matrix uses `s = 0.01`. -/
 def shrink {p : ℕ} (s : ℝ) (C : Matrix (Fin p) (Fin p) ℝ) := (1 - s) • C + s • (1 : Matrix _ _ ℝ)
 
-/-- Positive shrinkage of a PSD matrix toward the identity gives a positive definite matrix. -/
-theorem shrink_posDef {p : ℕ} {C : Matrix (Fin p) (Fin p) ℝ} (hC : C.PosSemidef)
-    {s : ℝ} (hs : 0 < s) (hs' : s ≤ 1) : (shrink s C).PosDef :=
-  Matrix.PosDef.posSemidef_add (hC.smul (sub_nonneg.mpr hs')) (Matrix.PosDef.one.smul hs)
-
 /-- The two downstream options in §2.2: one neighborhood regression per column (with the
 self-coefficient constrained to zero), or a graphical-lasso precision fit penalizing the
 off-diagonal entries. In the first case row `j` contains the coefficients for response `j`. -/

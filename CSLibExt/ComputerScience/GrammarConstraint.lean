@@ -222,6 +222,18 @@ private theorem transitionGrammar_productionCount_le {α : Type*} {σ : Type}
   · apply le_trans Finset.card_image_le
     exact Finset.card_filter_le _ _
 
+/-- If every `t ∈ s` gives a rule `f t` with `1 + (f t).output.length ≤ c`, then the
+rules in `s.image f` have total size `∑ (1 + output length)` at most `c * s.card`. -/
+private theorem sum_image_ruleSize_le {α : Type*} {σ : Type} {ι : Type*}
+    [DecidableEq (ContextFreeRule α σ)] (s : Finset ι) (f : ι → ContextFreeRule α σ) (c : ℕ)
+    (h : ∀ t ∈ s, 1 + (f t).output.length ≤ c) :
+    (s.image f).sum (fun r => 1 + r.output.length) ≤ c * s.card :=
+  calc (s.image f).sum (fun r => 1 + r.output.length)
+      ≤ s.sum (fun t => 1 + (f t).output.length) :=
+        Finset.sum_image_le_of_nonneg fun _ _ => Nat.zero_le _
+    _ ≤ s.card • c := Finset.sum_le_card_nsmul s _ c h
+    _ = c * s.card := by rw [Nat.nsmul_eq_mul, Nat.mul_comm]
+
 open scoped Classical in
 /-- Symbol size bound. -/
 private theorem transitionGrammar_symbolSize_le {α : Type*} {σ : Type}
@@ -246,38 +258,12 @@ private theorem transitionGrammar_symbolSize_le {α : Type*} {σ : Type}
     have hlen := congrArg List.length hout
     simp at hlen
   rw [Finset.sum_union hdisj]
-  have hA : ((transitions.image fun t =>
-      (⟨t.1, [Symbol.terminal t.2.1, Symbol.nonterminal t.2.2]⟩ : ContextFreeRule α σ)).sum
-      (fun r => 1 + r.output.length)) ≤ 3 * transitions.card := by
-    have hle : ∀ r ∈ (transitions.image fun t =>
-        (⟨t.1, [Symbol.terminal t.2.1, Symbol.nonterminal t.2.2]⟩ : ContextFreeRule α σ)),
-        (fun r : ContextFreeRule α σ => 1 + r.output.length) r ≤ 3 := by
-      intro r hr
-      obtain ⟨t, _, rfl⟩ := Finset.mem_image.mp hr
-      simp
-    have hsum := Finset.sum_le_card_nsmul _ _ 3 hle
-    simp only [Nat.nsmul_eq_mul] at hsum
-    have hcard := Finset.card_image_le (s := transitions) (f := fun t : σ × α × σ =>
-      (⟨t.1, [Symbol.terminal t.2.1, Symbol.nonterminal t.2.2]⟩ : ContextFreeRule α σ))
-    omega
-  have hB : (((transitions.filter fun t => t.2.2 ∈ M.accept).image fun t =>
-      (⟨t.1, [Symbol.terminal t.2.1]⟩ : ContextFreeRule α σ)).sum
-      (fun r => 1 + r.output.length)) ≤ 2 * transitions.card := by
-    have hle : ∀ r ∈ ((transitions.filter fun t => t.2.2 ∈ M.accept).image fun t =>
-        (⟨t.1, [Symbol.terminal t.2.1]⟩ : ContextFreeRule α σ)),
-        (fun r : ContextFreeRule α σ => 1 + r.output.length) r ≤ 2 := by
-      intro r hr
-      obtain ⟨t, _, rfl⟩ := Finset.mem_image.mp hr
-      simp
-    have hsum := Finset.sum_le_card_nsmul _ _ 2 hle
-    simp only [Nat.nsmul_eq_mul] at hsum
-    have hcard1 := Finset.card_image_le
-      (s := transitions.filter fun t : σ × α × σ => t.2.2 ∈ M.accept)
-      (f := fun t : σ × α × σ =>
-        (⟨t.1, [Symbol.terminal t.2.1]⟩ : ContextFreeRule α σ))
-    have hcard2 := Finset.card_filter_le transitions
-      (fun t : σ × α × σ => t.2.2 ∈ M.accept)
-    omega
+  have hA := sum_image_ruleSize_le transitions
+    (fun t => (⟨t.1, [Symbol.terminal t.2.1, Symbol.nonterminal t.2.2]⟩ : ContextFreeRule α σ))
+    3 (fun t _ => by simp)
+  have hB := sum_image_ruleSize_le (transitions.filter fun t => t.2.2 ∈ M.accept)
+    (fun t => (⟨t.1, [Symbol.terminal t.2.1]⟩ : ContextFreeRule α σ)) 2 (fun t _ => by simp)
+  have hcard := Finset.card_filter_le transitions (fun t => t.2.2 ∈ M.accept)
   omega
 
 /-- Words accepted from a state. -/

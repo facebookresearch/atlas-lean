@@ -43,17 +43,6 @@ theorem trivialCharacter_apply (m : Modulus K) (x : RayClassGroup m) :
     trivialCharacter m x = 1 :=
   rfl
 
-@[simp]
-theorem RayClassCharacter_apply_one (chi : RayClassCharacter m) :
-    chi 1 = 1 :=
-  map_one chi
-
-@[simp]
-theorem RayClassCharacter_apply_mul (chi : RayClassCharacter m)
-    (a b : RayClassGroup m) :
-    chi (a * b) = chi a * chi b :=
-  map_mul chi a b
-
 /-- **Pullback of a ray class character to ideals.** For a ray class character $\chi$ of a
 modulus $m$ of a number field $K$, its pullback is the group homomorphism from the group of
 nonzero fractional ideals of $K$ coprime to the finite part of $m$ to the unit circle sending

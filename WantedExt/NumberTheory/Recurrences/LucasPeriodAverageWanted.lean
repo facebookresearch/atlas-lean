@@ -625,10 +625,11 @@ then every $n > 0$ divides some element of $S(U)$. If $(P, Q)$ is $(1, -1)$, $(-
 $(3, 1)$, then for every $n > 0$ the least element of $S(U)$ divisible by $n$, if it exists, has
 integral averages.
 
-In the paper's notation $a = P$ and $b = -Q$, so $P - Q - 1 = a + b - 1$. The claims for
-$b = \pm 1$ are stated without the hypothesis that the least prime factor of $b$ is at least $5$,
-which they would contradict under the paper's convention that the least prime factor of $\pm 1$
-is $1$.
+In the paper's notation $a = P$ and $b = -Q$, so $P - Q - 1 = a + b - 1$. Křížek and Somer take
+the least prime factor of $\pm 1$ to be $\infty$ (Remark 2.7), so their hypothesis that the least
+prime factor of $b$ is at least $5$ holds for $b = \pm 1$ too. For $Q = \pm 1$ this statement keeps
+only the claims that every $n > 0$ divides some element of $S(U)$ and, for the three pairs listed,
+that these least multiples have integral averages.
 
 Source: Michal Křížek and Lawrence Somer, *Period Lengths Modulo n and Average of Terms of
 Second Order Linear Recurrences*, INTEGERS 24 (2024), Article A36, Theorem 2.11

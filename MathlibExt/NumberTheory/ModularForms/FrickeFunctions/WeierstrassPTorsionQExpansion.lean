@@ -129,19 +129,21 @@ private def wpTail (N a₁ a₂ : ℕ) (p : ℕ+ × ℕ+) (τ : ℂ) : ℂ :=
       (zetaN N)⁻¹ ^ (a₂ * (p.2 : ℕ)) * qN N τ ^ (((p.1 : ℕ) * N - a₁) * (p.2 : ℕ)) -
         2 * qN N τ ^ ((p.1 : ℕ) * N * (p.2 : ℕ)))
 
+private lemma le_mul_sub_of_lt {N a₁ : ℕ} (ha₁ : a₁ < N) (c : ℕ+) : (c : ℕ) ≤ (c : ℕ) * N - a₁ := by
+  have h1 : (c : ℕ) * (a₁ + 1) ≤ (c : ℕ) * N := Nat.mul_le_mul_left _ ha₁
+  have h2 : a₁ ≤ (c : ℕ) * a₁ := Nat.le_mul_of_pos_left _ c.pos
+  rw [mul_add, mul_one] at h1
+  omega
+
 private lemma norm_wpTail_le {N a₁ : ℕ} (ha₁ : a₁ < N) (a₂ : ℕ) (p : ℕ+ × ℕ+) {τ : ℂ} (hτ : 0
     ≤ τ.im) :
     ‖wpTail N a₁ a₂ p τ‖ ≤ 4 * ((p.2 : ℕ) * ‖qN N τ‖ ^ ((p.1 : ℕ) * (p.2 : ℕ))) := by
   obtain ⟨c, m⟩ := p
   have hq1 := norm_qN_le_one N hτ
-  have hcN : (c : ℕ) ≤ (c : ℕ) * N - a₁ := by
-    have h1 : (c : ℕ) * (a₁ + 1) ≤ (c : ℕ) * N := Nat.mul_le_mul_left _ ha₁
-    have h2 : a₁ ≤ (c : ℕ) * a₁ := Nat.le_mul_of_pos_left _ c.pos
-    rw [mul_add, mul_one] at h1
-    omega
   have e1 : (c : ℕ) * (m : ℕ) ≤ ((c : ℕ) * N + a₁) * (m : ℕ) :=
     Nat.mul_le_mul_right _ (by nlinarith)
-  have e2 : (c : ℕ) * (m : ℕ) ≤ ((c : ℕ) * N - a₁) * (m : ℕ) := Nat.mul_le_mul_right _ hcN
+  have e2 : (c : ℕ) * (m : ℕ) ≤ ((c : ℕ) * N - a₁) * (m : ℕ) :=
+    Nat.mul_le_mul_right _ (le_mul_sub_of_lt ha₁ c)
   have e3 : (c : ℕ) * (m : ℕ) ≤ (c : ℕ) * N * (m : ℕ) := Nat.mul_le_mul_right _ (by nlinarith)
   have b1 : ‖qN N τ‖ ^ (((c : ℕ) * N + a₁) * (m : ℕ)) ≤ ‖qN N τ‖ ^ ((c : ℕ) * (m : ℕ)) :=
     pow_le_pow_of_le_one (norm_nonneg _) hq1 e1
@@ -461,12 +463,6 @@ private lemma wpMonCoeff_mem_kN (N a₁ a₂ : ℕ) (i : WpIdx) : wpMonCoeff N a
     · exact mul_mem (natCast_mem_kN N _) (zetaN_inv_pow_mem_kN N _)
     · simp only [Fin.reduceFinMk, Matrix.cons_val]
       exact mul_mem (neg_mem (by exact_mod_cast natCast_mem_kN N 2)) (natCast_mem_kN N _)
-
-private lemma le_mul_sub_of_lt {N a₁ : ℕ} (ha₁ : a₁ < N) (c : ℕ+) : (c : ℕ) ≤ (c : ℕ) * N - a₁ := by
-  have h1 : (c : ℕ) * (a₁ + 1) ≤ (c : ℕ) * N := Nat.mul_le_mul_left _ ha₁
-  have h2 : a₁ ≤ (c : ℕ) * a₁ := Nat.le_mul_of_pos_left _ c.pos
-  rw [mul_add, mul_one] at h1
-  omega
 
 private lemma le_wpMonExp_tail {N a₁ : ℕ} (ha₁ : a₁ < N) (p : ℕ+ × ℕ+) (i : Fin 3) :
     (p.1 : ℕ) ≤ wpMonExp N a₁ (Sum.inr (Sum.inr (p, i))) ∧
@@ -1144,13 +1140,8 @@ private lemma mem_kN_of_rat {N : ℕ} {x : ℂ} (h : ∃ q : ℚ, x = (q : ℂ))
 private lemma qExpansion_E4E6_coeff_mem_kN {N : ℕ} (hN : N ≠ 0) (n : ℕ) :
     (qExpansion N (⇑E₄ * ⇑E₆ : ℍ → ℂ)).coeff n ∈ kN N := by
   have hper : Function.Periodic ((⇑E₄ * ⇑E₆ : ℍ → ℂ) ∘ ofComplex) 1 := by
-    have h4 := periodic_comp_ofComplex E₄ one_mem_strictPeriods_SL
-    have h6 := periodic_comp_ofComplex E₆ one_mem_strictPeriods_SL
-    intro τ
-    have e4 := h4 τ
-    have e6 := h6 τ
-    simp only [Function.comp_apply, Pi.mul_apply, Complex.ofReal_one] at e4 e6 ⊢
-    rw [e4, e6]
+    simpa only [coe_mul, Complex.ofReal_one] using
+      periodic_comp_ofComplex (E₄.mul E₆) one_mem_strictPeriods_SL
   have hhol : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (⇑E₄ * ⇑E₆ : ℍ → ℂ) := E₄.holo'.mul E₆.holo'
   have hbd : IsBoundedAtImInfty (⇑E₄ * ⇑E₆ : ℍ → ℂ) :=
     (ModularFormClass.bdd_at_infty E₄).mul (ModularFormClass.bdd_at_infty E₆)
@@ -1167,13 +1158,10 @@ private def frickeH (N a₁ a₂ : ℕ) : ℍ → ℂ := (⇑E₄ * ⇑E₆ : �
 private theorem periodic_frickeH {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N) (h0 : a₁ ≠ 0 ∨
     a₂ ≠ 0) :
     Function.Periodic (frickeH N a₁ a₂ ∘ ofComplex) N := by
-  have h4 := (periodic_comp_ofComplex E₄ one_mem_strictPeriods_SL).nat_mul N
-  have h6 := (periodic_comp_ofComplex E₆ one_mem_strictPeriods_SL).nat_mul N
-  have hw := periodic_wpNorm ha₁ ha₂ h0
-  intro τ
-  have e4 := h4 τ; have e6 := h6 τ; have ew := hw τ
-  simp only [Complex.ofReal_one, mul_one, Function.comp_apply] at e4 e6 ew
-  simp only [Function.comp_apply, frickeH, Pi.mul_apply, e4, e6, ew]
+  have hNmem : (N : ℝ) ∈ (𝒮ℒ).strictPeriods := by
+    simpa only [nsmul_eq_mul, mul_one] using
+      (𝒮ℒ).strictPeriods.nsmul_mem one_mem_strictPeriods_SL N
+  exact (periodic_comp_ofComplex (E₄.mul E₆) hNmem).mul (periodic_wpNorm ha₁ ha₂ h0)
 
 private theorem mdifferentiable_frickeH {N a₁ a₂ : ℕ} (ha₁ : a₁ < N) (ha₂ : a₂ < N)
     (h0 : a₁ ≠ 0 ∨ a₂ ≠ 0) : MDifferentiable 𝓘(ℂ) 𝓘(ℂ) (frickeH N a₁ a₂) :=
@@ -1189,16 +1177,10 @@ private theorem qExpansion_frickeH_coeff_mem_kN {N a₁ a₂ : ℕ} (ha₁ : a�
     (qExpansion N (frickeH N a₁ a₂)).coeff n ∈ kN N := by
   have hN : N ≠ 0 := by omega
   have hN' : (0 : ℝ) < N := by exact_mod_cast Nat.pos_of_ne_zero hN
-  have hperE : Function.Periodic ((⇑E₄ * ⇑E₆ : ℍ → ℂ) ∘ ofComplex) N := by
-    have h4 := (periodic_comp_ofComplex E₄ one_mem_strictPeriods_SL).nat_mul N
-    have h6 := (periodic_comp_ofComplex E₆ one_mem_strictPeriods_SL).nat_mul N
-    intro τ
-    have e4 := h4 τ; have e6 := h6 τ
-    simp only [Complex.ofReal_one, mul_one, Function.comp_apply] at e4 e6
-    simp only [Function.comp_apply, Pi.mul_apply, e4, e6]
   have hE : AnalyticAt ℂ (cuspFunction N (⇑E₄ * ⇑E₆ : ℍ → ℂ)) 0 :=
-    analyticAt_cuspFunction_zero hN' hperE (E₄.holo'.mul E₆.holo')
-      ((ModularFormClass.bdd_at_infty E₄).mul (ModularFormClass.bdd_at_infty E₆))
+    ModularFormClass.analyticAt_cuspFunction_zero (E₄.mul E₆) hN' (by
+      simpa only [nsmul_eq_mul, mul_one] using
+        (𝒮ℒ).strictPeriods.nsmul_mem one_mem_strictPeriods_SL N)
   have hW : AnalyticAt ℂ (cuspFunction N (wpNorm N a₁ a₂)) 0 :=
     analyticAt_cuspFunction_zero hN' (periodic_wpNorm ha₁ ha₂ h0)
       (mdifferentiable_wpNorm ha₁ ha₂ h0) (isBoundedAtImInfty_wpNorm ha₁ ha₂ h0)

@@ -10,6 +10,8 @@ module
 
 import MathlibExt.NumberTheory.PolynomialFixedDivisorCover
 
+/-! Regression tests for finite covers by divisors of integer polynomial values. -/
+
 open Polynomial
 
 example (f : ℤ[X]) (h : ∀ x : ℤ, 2 ∣ f.eval x ∨ 3 ∣ f.eval x) :
@@ -25,3 +27,31 @@ example (f : ℤ[X]) (h : ∀ x : ℤ, 2 ∣ f.eval x ∨ 3 ∣ f.eval x) :
   cases i
   · exact Or.inr hi
   · exact Or.inl hi
+
+-- Both non-coprimality and a zero modulus are present in this family.
+example (f : ℤ[X]) (h : ∀ x : ℤ, f.eval x = 0 ∨ 4 ∣ f.eval x ∨ 6 ∣ f.eval x) :
+    (∀ x : ℤ, 4 ∣ f.eval x) ∨ (∀ x : ℤ, 6 ∣ f.eval x) := by
+  let d : Option Bool → ℕ
+    | none => 0
+    | some true => 4
+    | some false => 6
+  obtain ⟨i, hi⟩ := exists_fixed_divisor_of_finite_cover d f (by
+    intro x
+    rcases h x with hx | h₄ | h₆
+    · exact ⟨none, hx ▸ dvd_zero _⟩
+    · exact ⟨some true, h₄⟩
+    · exact ⟨some false, h₆⟩)
+  cases i with
+  | none =>
+    left
+    intro x
+    have hx : f.eval x = 0 := by simpa [d] using hi x
+    simp [hx]
+  | some b =>
+    cases b
+    · exact Or.inr hi
+    · exact Or.inl hi
+
+-- If zero is the only modulus, it is a fixed divisor of the zero polynomial.
+example : ∃ _i : Unit, ∀ x : ℤ, (0 : ℤ) ∣ (0 : ℤ[X]).eval x :=
+  exists_fixed_divisor_of_finite_cover (fun _ : Unit => 0) 0 (fun _ => ⟨(), by simp⟩)
