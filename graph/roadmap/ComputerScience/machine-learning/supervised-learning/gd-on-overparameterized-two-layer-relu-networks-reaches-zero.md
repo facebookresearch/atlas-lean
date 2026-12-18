@@ -9,13 +9,15 @@ probability at least $1 - \delta$ the training loss decreases as $(1 - \eta\lamb
 et al., Theorem 4.1). This is a theorem about this model, not a general
 convergence result for deep learning.
 
-## Expansion
+## Depends on
 
-This node states a precise result.
+- [Two-layer ReLU network](two-layer-neural-networks-and-barron-space/two-layer-re-lu.md)
+- [Gaussian population tangent Gram matrix for two-layer ReLU](gaussian-relu-tangent-gram.md)
 
-A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
+## Proof depends on
 
-- Proof prerequisite: Neural tangent kernel and the kernel-gradient training identity.
+- [Empirical tangent Gram matrix for a two-layer ReLU network](empirical-relu-tangent-gram.md)
+- [Tangent Gram decomposition of a two-layer ReLU gradient step](relu-kernel-prediction-step.md)
 
 ## Sources
 
