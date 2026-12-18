@@ -11,6 +11,8 @@ For a bounded linear map $B$ on the Hilbert space, $\|B\|=\sup_{\|u\|\le1}\|Bu\|
 ## Depends on
 
 - [Densely defined Hilbert operators and their adjoints](../densely-defined-hilbert-operators-and-adjoints.md): the operators may have different dense domains.
+- [Strong resolvent convergence on subspaces](../spectrum-of-self-adjoint-operators/spectral-projections-at-continuity-points/strong-resolvent-convergence-on-subspaces.md): the case $H_n=H$ at $z=i$ is the first hypothesis.
+- [Spectrum and eigenvalues of a closed operator](../../eigenvalue-inequalities/trial-space-estimates-for-self-adjoint-operators/spectrum-and-eigenvalues-of-a-closed-operator.md): the spectra of the possibly unbounded $A_n$ and $A$.
 
 ## Proof depends on
 
