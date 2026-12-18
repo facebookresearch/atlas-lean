@@ -10,6 +10,7 @@ Metric, pseudometric and extended metric spaces: balls, boundedness and diameter
 - [A thickening of a compact set stays inside an open set containing it](compact-set-thickening-in-an-open-set.md)
 - [Dilations and similarities](dilations-and-similarities/README.md)
 - [Distances between orbits](distances-between-orbits/README.md)
+- [Hausdorff distance between sets](hausdorff-distance-between-sets/README.md)
 - [Lipschitz maps](lipschitz-maps/README.md)
 - [Metric on the orbit space of an isometric action](metric-on-the-orbit-space-of-an-isometric-action/README.md)
 - [Minkowski dimension](minkowski-dimension/README.md)
