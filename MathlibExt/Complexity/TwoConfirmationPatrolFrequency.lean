@@ -12,6 +12,20 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-!
+# A weighted rational bound behind a patrol-rhythm question
+
+Motivation (not formalized here). Visits are separated by gaps whose lengths vary
+stationarily with a uniformly random phase; a single harmonic with angle $\theta$ gives lag-$j$
+gap covariance equal to its variance times $\cos(j\theta)$, and $(x,y)=(\cos\theta,\sin\theta)$.
+Each visit independently misses with probability $r$, and one waits for two confirmations
+after a uniformly timed arrival. The intended reading is that, relative to constant spacing,
+the extra mean wait in units of gap variance over mean gap is $1/2+c$: the half from arriving
+in a length-biased gap, and $c$ the in-phase part of the remaining wait, given by the
+recursions of the main theorem. A mixture of harmonics weights each term by its variance share.
+No declaration here proves this reading; the main theorem states only the algebraic bound.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Set Filter Topology
@@ -34,31 +48,26 @@ private theorem pricing {r x y a b c d : ℝ} (pr : 0 < r) (ur : r < 1) (circle 
   apply (eq_div_iff (mul_pos (by norm_num) (sq_pos_of_pos pD)).ne').mpr
   linear_combination 2*D*c0+2*(x-r)*(1-r)*a0-2*(1-r)*y*b0 -2*(1-r)*r*circle
 
-/-- **Fallible confirmations change the preferred period of a patrol.**
-A stationary variation in the lengths between visits has a random uniform phase. A
-single harmonic with angle $\theta$ has lag-$j$ gap covariance equal to its variance
-times $\cos(j\theta)$. Independent visits miss with probability $r$; wait for *two*
-confirmations after a uniformly timed arrival. Relative to the constant-spacing bill,
-the additional mean wait, in units of gap variance divided by mean gap, is $1/2+c$.
-The half comes from arriving inside a length-biased gap. The other coefficient is the
-in-phase part of the remaining wait: the displayed one- and two-confirmation recursions
-rotate a future gap by $(x,y)=(\cos\theta,\sin\theta)$ at each visit. A first remaining
-confirmation repeats after a miss; two remaining confirmations always use another gap.
-For any finite mixture of harmonics, weight each coefficient by its variance share.
-At miss rates up to one half, strict alternation uniquely minimizes the bill. Above
-one half the best cosine moves into the interior; every positive variance component
-must have that same cosine to attain the bound. Close to total failure the best gain
-is of first order in the success probability, whereas alternation gives a gain only
-of second order. No uniform phase or time origin must be inferred from observations.
+/-- **A weighted rational bound over unit vectors whose minimizer moves off $-1$ above one half.**
+For $0<r<1$ put $X(r)=-1$ and $H(r)=-(1-r)^2/(2(1+r)^2)$ if $r\le1/2$, and
+$X(r)=-(1+2r-3r^2-2r^3)/(2r)$ and $H(r)=-(1-r)/(8r(1+r)^2)$ if $r>1/2$. Then
+$-1\le X(r)<1$, and $-1<X(r)$ when $r>1/2$. Let $I$ be a finite index set with positive
+weights $w_i$ summing to one, and for each $i$ let $x_i,y_i,a_i,b_i,c_i,d_i$ be real numbers
+with $x_i^2+y_i^2=1$ such that
+$a_i=r(x_i(1+a_i)-y_ib_i)$, $b_i=r(y_i(1+a_i)+x_ib_i)$,
+$c_i=x_i(1+rc_i+(1-r)a_i)-y_i(rd_i+(1-r)b_i)$ and
+$d_i=y_i(1+rc_i+(1-r)a_i)+x_i(rd_i+(1-r)b_i)$; in complex form, with $z_i=x_i+\mathrm{i}y_i$,
+$\alpha_i=a_i+\mathrm{i}b_i$ and $\gamma_i=c_i+\mathrm{i}d_i$, these say
+$\alpha_i=rz_i(1+\alpha_i)$ and $\gamma_i=z_i(1+r\gamma_i+(1-r)\alpha_i)$. Then
+$B=\sum_i w_i(1/2+c_i)$ satisfies $H(r)\le B$, with equality if and only if $x_i=X(r)$ for
+every $i$. Finally $H(r)/(1-r)$ tends to $-1/32$ as $r$ tends to $1$ from below.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies the independent confirmation trials.
-The frequency change in the stationary two-confirmation cost and its near-total-failure limit
-are proved here. -/
+Source: Proved here. -/
 theorem two_confirmation_patrol_frequency :
     let X := fun r : ℝ => if r≤1/2 then -1 else -(1+2*r-3*r^2-2*r^3)/(2*r)
     let H := fun r : ℝ => if r≤1/2 then -(1-r)^2/(2*(1+r)^2) else -(1-r)/(8*r*(1+r)^2)
-    (∀ r∈Ioo (0:ℝ) 1,X r∈Ico (-1:ℝ) 1 ∧ ∀ {I : Type} [Fintype I] (w x y a b c d : I → ℝ),
+    (∀ r∈Ioo (0:ℝ) 1,X r∈Ico (-1:ℝ) 1 ∧ (1/2<r → X r∈Ioo (-1:ℝ) 1) ∧
+      ∀ {I : Type} [Fintype I] (w x y a b c d : I → ℝ),
       (∀ i,0<w i) → (∑ i,w i)=1 → (∀ i,x i^2+y i^2=1) →
       (∀ i,a i=r*(x i*(1+a i)-y i*b i) ∧ b i=r*(y i*(1+a i)+x i*b i)) →
       (∀ i,c i=x i*(1+r*c i+(1-r)*a i)-y i*(r*d i+(1-r)*b i) ∧
@@ -75,10 +84,11 @@ theorem two_confirmation_patrol_frequency :
         nlinarith only [mul_pos (show 0<2*r-1 by linarith) (sq_pos_of_pos (show 0<1+r by linarith))]
       · apply (div_lt_iff₀ den).mpr
         nlinarith only [mul_pos (sub_pos.mpr u) (show 0<1+5*r+2*r^2 by positivity)]
-    refine ⟨?_,?_⟩
+    refine ⟨?_,fun gt => ?_,?_⟩
     · dsimp only [X]; split_ifs with h
       · constructor <;> norm_num
       · exact ⟨(mid (lt_of_not_ge h)).1.le,(mid (lt_of_not_ge h)).2⟩
+    · dsimp only [X]; rw [ite_eq_right (not_le.mpr gt)]; exact mid gt
     · intro I _ w x y a b c d pos unit circle one two B
       have row i : H r≤1/2+c i ∧ (1/2+c i=H r ↔ x i=X r) := by
         let t := x i; let D := 1-2*r*t+r^2
