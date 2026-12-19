@@ -30,7 +30,10 @@ Let $H$ be an $N \times N$ real symmetric ($\beta = 1$) or complex Hermitian ($\
 
 - [Isotropic local semicircle law](../local-laws-and-rigidity/isotropic-local-semicircle-law.md)
 - [Isotropic eigenvector delocalization for generalized Wigner matrices](isotropic-eigenvector-delocalization.md)
-- [Maximum principle and finite-speed relaxation of the eigenvector moment flow](emf-maximum-principle-and-finite-speed-propagation.md)
+- [Global relaxation of the eigenvector moment flow by the maximum principle](emf-relaxation/global-relaxation-maximum-principle.md)
+- [Bulk relaxation of the eigenvector moment flow at the optimal time](emf-relaxation/bulk-relaxation-at-optimal-time.md)
+- [The resolvent control events are overwhelmingly likely](emf-relaxation/resolvent-control-events-are-likely.md)
+- [Finite speed of propagation holds uniformly with overwhelming probability](emf-relaxation/uniform-finite-speed-of-propagation.md)
 - [Asymptotic Gaussianity of eigenvector entries of generalized Wigner matrices](asymptotic-gaussianity-of-wigner-eigenvectors.md)
 
 ## Expansion
