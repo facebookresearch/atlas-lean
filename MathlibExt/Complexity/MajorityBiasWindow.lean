@@ -27,7 +27,7 @@ at most $e$. If $p\ge1/2+C/\sqrt n$, it is true with probability at least $1-e$.
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Example 8.49, p. 225, and Exercise 8.23, p. 237. The example states the
 existence of a window constant and the exercise asks for its proof. The explicit constant, the
-admissible probability range and the tie convention are proved here. -/
+admissible probability range and the tie convention are derived here. -/
 theorem majority_bias_window (e : ℝ) (he : 0 < e) (n : ℕ) (hn : 0 < n)
     (p : Set.Icc (0 : ℝ) 1) :
     let μ := Measure.pi (fun _ : Fin n => bernoulliMeasure true false p)
