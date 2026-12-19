@@ -10,7 +10,7 @@ For $A u=u''$ on the unit interval take $u,v\in C^2([0,1];\mathbb C)$. The adjoi
 
 - [Formal adjoint of a second-order expression on an interval](formal-adjoint-of-a-second-order-interval-expression.md)
 - [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
