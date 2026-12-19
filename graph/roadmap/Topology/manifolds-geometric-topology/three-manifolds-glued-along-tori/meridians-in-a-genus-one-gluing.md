@@ -28,6 +28,8 @@ In turns of the $z,w$ phases the quotient seam has lattice $\Lambda=\mathbb Z^2+
 - Identify meridian and longitude bases for each half of the weighted cyclic sphere quotient and recover its gluing matrix.
 - Identify the identity double and factor swap as spaces and distinguish what their homology and the finite lens examples detect.
 
+For linear gluings, positive winding gives an [explicit universal cover](universal-cover-of-a-linear-genus-one-gluing.md), and nonzero winding determines the [number of connected covers](counting-connected-covers-of-a-linear-genus-one-gluing.md). Separate supporting pages are still needed for the seam-to-core maps, the integral Mayer–Vietoris calculation, the van Kampen presentation, and the weighted-quotient comparison.
+
 ## Depends on
 
 - [Closed topological 3-manifold](../linearity-of-3-manifold-groups/closed3-manifold.md)
