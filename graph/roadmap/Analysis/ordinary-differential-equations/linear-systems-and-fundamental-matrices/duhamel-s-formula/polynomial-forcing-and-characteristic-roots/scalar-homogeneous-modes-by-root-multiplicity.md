@@ -16,10 +16,9 @@ are a basis over $\mathbb C$ of the complex-valued solutions of $P(D)x=0$ on $\m
 - [Jordan normal form](../../../../../LinearAlgebra/eigenvalues-and-canonical-forms/jordan-normal-form/exists-jordan-normal-form-of-splits.md)
 - [Exponential of a nilpotent matrix](../../../../../LinearAlgebra/determinants-and-matrix-identities/matrix-exponential/matrix-exp-eq-sum-of-is-nilpotent.md)
 - [Global existence and uniqueness for homogeneous linear ODEs](../../exists-unique-has-deriv-at-eq-continuous.md): the companion state is the initial jet; complex coordinates may be regarded as pairs of real ones.
-
-## Expansion
-
-Attach the first-coordinate projection of the Jordan-block solutions (3.42) for the companion system (3.51) and the dimension argument from the $n$ independent initial data in the proof of Theorem 3.7, pp. 70, 74–75.
+- [Characteristic polynomial of a scalar companion matrix](characteristic-polynomial-of-a-scalar-companion-matrix.md): after dividing $P$ by its leading coefficient, the Jordan block sizes at each root sum to that root's multiplicity. If $P$ is a nonzero constant, its kernel is zero and the list is empty.
+- [First-coordinate degree bound for a companion Jordan block](first-coordinate-degree-bound-for-a-companion-jordan-block.md): summing the projected block contributions puts every scalar solution in the span of the listed modes.
+- [Initial jets for scalar constant-coefficient equations](initial-jets-for-scalar-constant-coefficient-equations.md): each scalar solution is the first coordinate of a companion solution, and the scalar solution space has dimension $n$. Its containment in the span of the $n$ listed modes forces equality and linear independence.
 
 ## Sources
 

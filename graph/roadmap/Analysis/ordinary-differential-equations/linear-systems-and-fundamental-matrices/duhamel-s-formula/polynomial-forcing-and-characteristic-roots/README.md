@@ -8,3 +8,6 @@ These pages cover the scalar kernel for a constant-coefficient equation and part
 - [Exact degree of a polynomial–exponential response](exact-degree-of-a-polynomial-exponential-response.md)
 - [Removing the low powers at resonance](removing-the-low-powers-at-resonance.md)
 - [Real sinusoidal forcing from one complex response](real-sinusoidal-forcing-from-one-complex-response.md)
+- [First-coordinate degree bound for a companion Jordan block](first-coordinate-degree-bound-for-a-companion-jordan-block.md)
+- [Initial jets for scalar constant-coefficient equations](initial-jets-for-scalar-constant-coefficient-equations.md)
+- [Characteristic polynomial of a scalar companion matrix](characteristic-polynomial-of-a-scalar-companion-matrix.md)
