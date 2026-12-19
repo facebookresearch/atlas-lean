@@ -39,10 +39,10 @@ the length of the codeword of $S$, is at most the entropy $\sum_S -p(S)\log_2 p(
 $b+1$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part II, Exercise II.14(a,b), pp. 268–269, asks to verify that a
-weight-then-index code is a prefix code and to bound its redundancy for unknown iid binary
-biases. The existence of a prefix code with these lengths and the bound for every finite law
-constant on weight classes are derived here.
+of August 16, 2024, Part II, Exercise II.14(a,b), pp. 268–269. Part (a) asks to verify that
+the weight-then-index code, whose codewords have exactly these lengths, is a prefix code;
+part (b) asks for a mean-length bound when the bits are i.i.d. Bernoulli. The bound for every
+finite law constant on weight classes is derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem enumerative_prefix_redundancy (n : ℕ) :
     ∃ code : Finset (Fin n) → List Bool, IsPrefixFree code ∧
