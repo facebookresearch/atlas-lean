@@ -40,19 +40,20 @@ private lemma recover_moment {K I : Type*} [Field K] [CharP K 2] (x : I → K) (
 /-- **Odd moments suffice for a short-sum binary generator.**
 For integers $\ell>0$ and $k\ge0$, there is a binary matrix with $2^\ell$
 columns and $1+\ell\lfloor k/2\rfloor$ rows in which no nonempty choice of at most $k$
-columns sums to zero. The columns use a constant row and the binary coordinates of just
-the odd powers below $k$ in the field with $2^\ell$ elements. Even powers require no extra
-rows. This is the column-independence criterion for a bounded-independence generator.
+columns sums to zero.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 edition, Theorem 6.32 and Corollary 6.33, pp. 154–155, treat $1\le k\le 2^\ell$;
-Exercise 6.27, p. 167, asks whether the positive even power rows can be deleted and for the
-resulting improvement. The stated binary row count for all natural $k$, including zero, is
-proved here. -/
+May 2021 edition; Theorem 6.32, p. 154, treats $1\le k\le 2^\ell$ with $(k-1)\ell+1$ rows;
+Exercise 6.27, p. 167, asks to show that deleting the rows of the nonzero even powers keeps
+every nonempty sum of at most $k$ columns nonzero, and to deduce the smaller subspace in
+Corollary 6.33 (pp. 154–155). The row count for every natural $k$, including $k=0$ and
+$k>2^\ell$, is derived here. -/
 theorem odd_moment_column_compression (l k : ℕ) (hl : 0 < l) :
     ∃ H : Matrix (Fin (1+l*(k/2))) (Fin (2^l)) (ZMod 2),
       ∀ S : Finset (Fin (2^l)), S.Nonempty → S.card ≤ k → (∑ j ∈ S, H.col j) ≠ 0 := by
   classical
+  -- Witness: a constant row plus the binary coordinates of the odd powers below `k` in the
+  -- field with `2^l` elements; even powers need no rows.
   let K := GaloisField 2 l; let _ := Fintype.ofFinite K
   let E := (Fintype.equivFinOfCardEq (show Fintype.card K = 2^l by
     rw [← Nat.card_eq_fintype_card]; exact GaloisField.card 2 l hl.ne')).symm
