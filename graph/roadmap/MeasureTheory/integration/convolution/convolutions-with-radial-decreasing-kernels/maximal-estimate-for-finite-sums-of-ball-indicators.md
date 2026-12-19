@@ -33,7 +33,6 @@ Here $\mathbf 1$ denotes an indicator, $\|S\|_1=\int S$, and the empty sum is ze
 - [Integral of a constant on a set](../../nonnegative-lebesgue-integral/lebesgue-integral/lintegral-indicator-const.md): each ball indicator contributes its volume to the mass of a radial step kernel.
 - [Haar measure of a dilate](../../../haar-measure/haar-measure-of-a-dilate.md): the dilation factor $t^{-n}$ cancels the volume factor $t^n$.
 - [Lebesgue measure under an invertible affine map](../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): use the reflection and translation $y\mapsto x-y$.
-- [Convolution with a normalized ball indicator](convolution-with-a-normalized-ball-indicator.md): for each summand, first restrict the input to the ball $B(x,tr_i)$ so that it is globally integrable.
 
 ## Sources
 
