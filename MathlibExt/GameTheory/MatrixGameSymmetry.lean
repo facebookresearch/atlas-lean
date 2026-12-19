@@ -153,7 +153,8 @@ In a real zero-sum matrix game with nonempty finite row and column action sets, 
 row permutation $\pi$ and one column permutation $\sigma$ satisfy $A_{\pi(i),\sigma(j)}=A_{ij}$
 everywhere. The row maximizes and the column minimizes the expected payoff under independent
 mixing. There is a maximin row $x$ and a minimax column $y$ satisfying $x_{\pi(i)}=x_i$ and
-$y_{\sigma(j)}=y_j$ at every action. Other optimal laws need not have these symmetries.
+$y_{\sigma(j)}=y_j$ at every action. The theorem does not claim that every optimal pair has these
+symmetries.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
@@ -187,7 +188,7 @@ private theorem map_sum {K L : Type*} [Fintype K] [Fintype L] (f : K → L)
 /-- **Payoffs between action orbits.**
 Let $A$ be a real payoff matrix on two action sets. Choose representative rows $r_a$ and
 columns $s_b$. For a finite group with column permutations $C_g$, entry $(a,b)$ is the
-uniform group average of $A(r_a,C_g s_b)$, not necessarily the entry $A(r_a,s_b)$.
+uniform group average of $A(r_a,C_g s_b)$, not the entry $A(r_a,s_b)$ itself.
 The definition requires no invariance; interpreting it as a reduced game further requires
 paired payoff-preserving actions and representative lists meeting all orbits.
 
