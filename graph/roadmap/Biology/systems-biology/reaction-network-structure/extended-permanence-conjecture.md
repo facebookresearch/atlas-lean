@@ -14,6 +14,15 @@ Craciun, Nazarov and Pantea state the Extended Permanence Conjecture (§4) and p
 
 This page records the cited research question and asserts no theorem or present-status certification.
 
+## Depends on
+
+- [Is Endotactic](../chemical-reaction-network-theory/persistence-of-mass-action-systems/strongly-endotactic-permanence/is-endotactic.md)
+- [Permanent $\kappa$-variable mass-action system](../chemical-reaction-network-theory/persistence-of-mass-action-systems/permanent-kappa-variable-mass-action-system.md)
+
+## Expansion
+
+[Two-species endotactic permanence](two-species-endotactic-permanence.md) settles the two-species case with time-varying rates (§6.2, Theorem 6.4, p. 17). The planar proof uses [directional dominance of a source monomial](directional-dominance-of-a-source-monomial.md) to control the contributions from reactions whose sources lie off the essential support (§6.1, equations (6.4)–(6.5), p. 15). The remaining step is to prove global existence and eventual confinement in a compact subset of each positive stoichiometric class for a fixed endotactic system with arbitrarily many species.
+
 ## Sources
 
 - Gheorghe Craciun, Fedor Nazarov and Casian Pantea, *Persistence and permanence of mass-action and power-law dynamical systems*, arXiv:1010.3050v2 (2011), Definitions 2.6, 2.9 and 2.10, and §4. <https://arxiv.org/abs/1010.3050v2>
