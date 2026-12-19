@@ -10,9 +10,13 @@ and hence $y_1=y_2=F(x_0,w)$ $\hat P$-almost surely, and $X^i=F(X^i_0,B^i)$ $P_i
 
 - [Gluing two weak solutions over a common initial value and Brownian motion](gluing-two-weak-solutions-over-a-common-initial.md)
 
+## Proof depends on
+
+- [Diagonal concentration of a path-law product forces a common Dirac mass](diagonal-concentration-of-path-law-product.md)
+
 ## Expansion
 
-The proof rests on a generic measure lemma: if $\mu_1,\mu_2$ are probability measures on a standard Borel space with $(\mu_1\otimes\mu_2)(\{(y,y)\})=1$, then $\mu_1=\mu_2$ is a Dirac mass. Applied for $\nu$-almost every $(x_0,w)$ to $Q_1\otimes Q_2$, it gives the Dirac masses; the atom depends measurably on $(x_0,w)$ on a measurable set of full measure, and $F$ is extended by a constant elsewhere. The transfer to the original spaces uses that the law of $(X^i,X^i_0,B^i)$ is $Q_i\,\nu$.
+The [diagonal concentration lemma](diagonal-concentration-of-path-law-product.md) identifies the two conditional laws as the same Dirac mass at any input $(x_0,w)$ where their product gives the path diagonal mass one. It remains to obtain this condition for $\nu$-almost every input by disintegrating the glued equality event, recover the common atom as a jointly measurable function on a measurable set of full $\nu$-measure and extend it by a constant, and transfer the resulting path identity using the original joint laws $Q_i\,\nu$.
 
 ## Sources
 
