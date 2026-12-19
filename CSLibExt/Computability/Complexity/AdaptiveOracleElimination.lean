@@ -21,7 +21,9 @@ copying the argument and disposing of the callee's stacks are explicitly charged
 requests by such calls produces syntax containing no oracle instructions. There is no free
 external computation in that syntax. Persistence of previous answers is included in the size
 of the caller. The result concerns the two-stack instruction language below, not an asserted
-identification with a separate Turing-machine class under specific encodings.
+identification with a separate Turing-machine class under specific encodings. Claim 3.8(2)
+itself, for the repository's classes `P` and `PWithOracle`, is not proved here: it is recorded
+as the wanted statement `Cslib.PolyTimeOracleCollapseWanted.pWithOracle_eq_P` in `WantedExt`.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Claim 3.8(2), p. 70, proof p. 71,
@@ -133,10 +135,8 @@ For a fixed Boolean oracle, finite program and initial frame, any two terminatin
 have the same final stack contents, step count and request count. This also applies to nested
 local subprograms and loops: neither their answers nor their costs can be chosen by a witness.
 
-Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
-8 January 2007 web draft, Claim 3.8(2), pp. 70–71,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The claim concerns deterministic polynomial
-time; this is a determinacy property of the costed semantics used here. -/
+Source: proved here for the costed semantics of this file; this determinacy property is not
+stated in the cited Claim 3.8(2) of Arora and Barak. -/
 theorem Runs.deterministic {O C s t a m u b n} (r : Runs O C s t a m) (h : Runs O C s u b n) :
     t = u ∧ a = b ∧ m = n := by
   induction r generalizing u b n <;> cases h <;> grind
@@ -153,8 +153,7 @@ private theorem popped (s : Frame) (i) : bits (update s i (s i).tail) ≤ bits s
 
 /-- **Bit and query growth in a terminating run.**
 With any membership oracle, a two-stack run of $t$ charged steps asks at most $t$ queries.
-Its final frame has at most its initial bit count plus $t$ bits. This bound also applies to
-every executed prefix, so adaptive history is not an uncharged extra input to future queries.
+Its final frame has at most its initial bit count plus $t$ bits.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Claim 3.8(2), pp. 70–71,
@@ -295,14 +294,14 @@ This is the class in the two-stack instruction model, not a definition of canoni
 Let $O$ and $L$ be arbitrary Boolean decisions on finite bitstrings. Suppose a fixed ordinary
 program decides $O$ within a polynomial in the query length. Then a polynomial-time two-stack
 program with unit-cost adaptive queries to $O$ decides $L$ if and only if an ordinary program
-in the same model decides $L$ within polynomial time. With caller clock $p(n)$ and oracle clock
-$q(l)$ one can use $p(n)+p(n)(2q(n+p(n))+4(n+p(n)))$ as the ordinary clock.
+in the same model decides $L$ within polynomial time.
 
 Source: Sanjeev Arora and Boaz Barak, *Computational Complexity: A Modern Approach*,
 8 January 2007 web draft, Claim 3.8(2), p. 70, proof p. 71,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft states the equality for oracle
-Turing machines, with no numerical slowdown constant. Here both inclusions and the displayed
-clock are proved for the stated two-stack model; no machine-model equivalence is assumed. -/
+Turing machines, with no numerical slowdown constant. Here both inclusions are proved for the
+stated two-stack model; no machine-model equivalence is assumed. The claim for the repository's
+classes `P` and `PWithOracle` is not proved here; it is a wanted statement in `WantedExt`. -/
 theorem withOracle_iff {O L : List Bool → Bool} {D : Code} {q : Polynomial ℕ}
     (hd : Decider D O q) : WithOracle O L ↔ ∃ (C : Code) (p : Polynomial ℕ), Decider C L p := by
   constructor
