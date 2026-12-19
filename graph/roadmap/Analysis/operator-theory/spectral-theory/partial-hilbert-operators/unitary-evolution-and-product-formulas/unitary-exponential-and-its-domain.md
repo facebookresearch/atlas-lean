@@ -20,12 +20,11 @@ $$
 - [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [The complex exponential is holomorphic and equal to its own derivative](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Self-adjoint operators have no proper symmetric extensions](../../../symmetric-and-closed-unbounded-operators/self-adjoint-operators-are-maximal.md)
+- [Inner-product symmetry of a unitary group generator](symmetry-identity-for-a-unitary-group-generator.md)
 
 ## Expansion
 
-Attach the maximality of a self-adjoint operator among its symmetric extensions (Teschl, §2.2, Corollary 2.2, p. 69), used for the converse domain inclusion.
-
-- Prove that a self-adjoint operator has no proper symmetric extension: if $A$ is self-adjoint and $B$ is symmetric with $A \subseteq B$, then $B = A$ ([Self-adjoint operators have no proper symmetric extensions](../../../symmetric-and-closed-unbounded-operators/self-adjoint-operators-are-maximal.md)).
+The generator symmetry identity supplies the symmetry step in the converse domain inclusion: once the difference-quotient operator is shown to extend $A$, [maximality of self-adjoint operators](../../../symmetric-and-closed-unbounded-operators/self-adjoint-operators-are-maximal.md) identifies the two operators. It remains to attach the scalar bound $|e^{-ih\lambda}-1|\le |h\lambda|$ for real $h,\lambda$, used to dominate the forward difference quotients, and to record how the group law transports the derivative at zero to give domain invariance and commutation (Teschl, §5.1, proof of Theorem 5.1(ii)–(iii), p. 146).
 
 ## Related topics
 
