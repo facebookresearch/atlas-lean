@@ -57,9 +57,8 @@ Encoding: the instance is decoded from a bitstring with the repository's
 canonical `MetaMathlibExt.BitstringEncoding`. Undecodable bitstrings, and
 bitstrings decoding to malformed instances, are no-instances.
 
-The module states the two halves of NP-completeness described in `WantedExt/README.md`: membership
-in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Complexity.PolyManyOneRed`
-from SAT (`Cslib.CookLevin.satDec`).
+This module states the remaining target, a polynomial-time many-one reduction from SAT to
+BATTLESHIPS. Membership in NP is proved in `CSLibExt.Complexity.NPComplete.BattleshipsMemNP`.
 -/
 
 /-- **SAT reduces to BATTLESHIPS.** The reduction is polynomial-time and preserves the decision on
