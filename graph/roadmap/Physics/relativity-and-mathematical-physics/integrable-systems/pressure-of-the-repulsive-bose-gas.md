@@ -17,7 +17,7 @@ $$
 - [Self-adjoint Hamiltonian of the periodic contact form](lieb-liniger-waves/self-adjoint-ring-hamiltonian.md)
 - [Real dressed energy of the repulsive gas](yang-yang-iteration/real-dressed-energy.md)
 - [Grand potential functional of the Bethe densities](yang-yang-free-energy/free-energy-functional.md)
-- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 

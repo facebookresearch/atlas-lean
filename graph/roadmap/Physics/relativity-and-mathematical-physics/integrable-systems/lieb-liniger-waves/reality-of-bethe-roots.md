@@ -8,7 +8,7 @@ Let $N\ge1$ be an integer, $L,c>0$, and $k\in\mathbb C^N$ a solution of the expo
 
 ## Proof depends on
 
-- [Modulus of the complex exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
+- [Modulus of the complex exponential](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/modulus-of-the-complex-exponential.md)
 
 ## Sources
 

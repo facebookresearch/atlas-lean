@@ -9,7 +9,7 @@ $$
 ## Depends on
 
 - [Particle and hole density constraint](particle-and-hole-densities.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Sources
 

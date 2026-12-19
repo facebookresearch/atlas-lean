@@ -12,7 +12,7 @@ The Yang–Yang iteration for the correction starts at $v_1(k)=-\mu$ and sets $v
 ## Depends on
 
 - [Lieb integral operator on a finite interval](../lieb-integral-equation/lieb-operator.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Sources
 

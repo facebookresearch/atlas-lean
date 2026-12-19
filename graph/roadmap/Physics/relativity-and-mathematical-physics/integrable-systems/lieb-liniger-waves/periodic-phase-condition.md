@@ -9,7 +9,7 @@ Let $N\ge1$ be an integer, $L,c>0$ and $k_1<\cdots<k_N$ real. These rapidities s
 
 ## Proof depends on
 
-- [Equality of unit-circle exponentials](../../../../Analysis/special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/equality-of-unit-circle-exponentials.md)
+- [Equality of unit-circle exponentials](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/equality-of-unit-circle-exponentials.md)
 - [Strict increase of the real arctangent](../yang-yang-action/strict-increase-of-arctangent.md)
 
 ## Sources

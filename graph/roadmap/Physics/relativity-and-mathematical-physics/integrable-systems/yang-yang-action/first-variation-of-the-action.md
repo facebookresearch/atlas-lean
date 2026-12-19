@@ -13,7 +13,7 @@ Thus its critical point equations are exactly the logarithmic Bethe equations.
 
 - [Yang–Yang action on rapidities](action-on-rapidities.md)
 - [Logarithmic Bethe equations and admissible labels](logarithmic-bethe-equations.md)
-- [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
+- [Partial derivative along a coordinate axis](../../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
 
 ## Proof depends on
 

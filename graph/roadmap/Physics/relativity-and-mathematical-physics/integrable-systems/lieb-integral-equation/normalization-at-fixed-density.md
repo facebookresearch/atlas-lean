@@ -16,7 +16,7 @@ $$
 - [Neumann inversion of the Lieb equation](fredholm-inversion.md)
 - [Bounds for the Lieb density at a fixed cutoff](bounds-for-the-rapidity-density.md)
 - [Derivative of particle density with respect to the cutoff](density-derivative.md)
-- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/intermediate-value-theorem.md)
+- [Intermediate value theorem](../../../../Analysis/real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md)
 
 ## Sources
 

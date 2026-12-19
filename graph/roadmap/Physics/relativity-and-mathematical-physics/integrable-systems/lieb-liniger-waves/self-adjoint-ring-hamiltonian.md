@@ -9,7 +9,7 @@ For each integer $N\ge2$ and $L,c>0$, the periodic bosonic contact form $Q$ with
 ## Proof depends on
 
 - [Completeness of Sobolev spaces on open domains](../../../../Analysis/function-spaces/sobolev-spaces-and-variational-foundations/completeness-of-sobolev-spaces-on-domains.md)
-- [Sobolev trace inequality on bounded Lipschitz domains and simplex faces](../../../../Analysis/numerical-analysis/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-trace-inequality-on-lipschitz-domains.md)
+- [Sobolev trace inequality on bounded Lipschitz domains and simplex faces](../../../../Analysis/numerical-analysis/discretization-of-differential-equations/higher-dimensional-finite-element-methods/lagrange-elements-and-bramble-hilbert/sobolev-trace-inequality-on-lipschitz-domains.md)
 
 ## Expansion
 

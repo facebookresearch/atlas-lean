@@ -12,7 +12,7 @@ It is given by $\varepsilon(k)=k^2+\lim_{n\to\infty}v_n(k)$ for the Yang–Yang 
 ## Depends on
 
 - [Integral map for the bounded energy correction](bounded-correction-map.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 
