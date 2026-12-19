@@ -9,6 +9,7 @@ A mechanism gives each agent a set of actions and maps action profiles to outcom
 - [Interim expected utility](interim-utility.md)
 - [Bayesian Nash equilibrium](is-bayes-nash.md)
 - [Bayesian incentive compatibility](is-bayes-incentive-compatible.md)
+- [Bayesian incentive compatibility as a truthful equilibrium](is-bayes-nash-id-iff.md)
 - [Revelation principle (Bayesian, pure strategies)](revelation-principle-bayes-nash.md)
 - [Dominant strategies are Bayesian Nash](is-bayes-nash-of-is-dominant-strategy-pr.md)
 - [Strategy-proof mechanisms are Bayesian incentive compatible](is-bayes-incentive-compatible-of-is-domi.md)

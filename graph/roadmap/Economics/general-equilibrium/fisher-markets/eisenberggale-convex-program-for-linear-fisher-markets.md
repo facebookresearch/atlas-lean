@@ -29,8 +29,8 @@ For part 3, $\log$ is strictly concave, so all optimal solutions have the same u
 
 ## Proof depends on
 
-- [Slater's theorem, multiplier form](../../../Analysis/convex-analysis-and-variations/lagrange-duality/exists-multiplier-of-slater.md)
-- [Sufficiency of the KKT conditions for convex problems](../../../Analysis/convex-analysis-and-variations/lagrange-duality/kkt-sufficient.md)
+- [Slater's theorem, multiplier form](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/exists-multiplier-of-slater.md)
+- [Sufficiency of the KKT conditions for convex problems](../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/lagrange-duality/kkt-sufficient.md)
 
 ## Sources
 
