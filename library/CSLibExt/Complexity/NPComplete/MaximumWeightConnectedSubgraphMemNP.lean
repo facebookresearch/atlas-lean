@@ -19,7 +19,7 @@ import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.Karp.SubsetSumComplete
 import CSLibExt.Computability.Complexity.MapFirst
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
-import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
+public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Computability.Complexity.PolynomialEncoding.ListNat
 import CSLibExt.Computability.Complexity.PolynomialEncoding.StreamScan
 import MathlibExt.Combinatorics.SimpleGraph.ConnectedParent
@@ -59,7 +59,7 @@ bits.
 Source: derived here.
 -/
 
-@[expose] public section
+public section
 
 namespace MetaMathlibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraph
 
@@ -69,11 +69,12 @@ open MetaMathlibExt.ComplexityTheory.IsPolyTime (combine)
 
 /-! ### The check on decoded instances -/
 
--- An entry `(v, p, d, A, B)` of a certificate: a vertex `v` of the vertex set, its parent `p`
--- (ignored for the root), its depth `d`, and the running sums `A` and `B`.
-private abbrev Entry := ℕ × ℕ × ℕ × ℕ × ℕ
+/-- An entry `(v, p, d, A, B)` stores a vertex, its parent (ignored for the root), its depth,
+and the two running sums. -/
+abbrev Entry := ℕ × ℕ × ℕ × ℕ × ℕ
 
-private abbrev Certificate := List Entry
+/-- The list of vertex entries in a MAXIMUM WEIGHT CONNECTED SUBGRAPH certificate. -/
+abbrev Certificate := List Entry
 
 -- The positive and the negative part of the weight of the vertex `v`.
 private def pos (W : List (ℕ × ℕ)) (v : ℕ) : ℕ := (W.getD v (0, 0)).1
@@ -154,7 +155,10 @@ private theorem adj_iff {i : MaximumWeightConnectedSubgraphInstance} {u v : Fin 
 /-- **Soundness.** On a well-formed instance, a passing list of entries gives a vertex set that
 induces a connected subgraph of weight at least the bound: the vertices of the entries. -/
 private theorem check_sound {i : MaximumWeightConnectedSubgraphInstance} (hw : WellFormed i)
-    {C : Certificate} (h : check i C = true) : MaximumWeightConnectedSubgraphFeasible i := by
+    {C : Certificate} (h : check i C = true) :
+    ∃ S : Finset (Fin i.1), ((Graph i).induce (S : Set (Fin i.1))).Connected ∧
+      C.length = S.card ∧ S.map Fin.valEmbedding = (C.map Prod.fst).toFinset ∧
+      bound i ≤ ∑ v ∈ S, weight i v := by
   classical
   obtain ⟨n, E, W, b₁, b₂⟩ := i
   cases C with
@@ -227,6 +231,8 @@ private theorem check_sound {i : MaximumWeightConnectedSubgraphInstance} (hw : W
         exact ⟨e, he, hev⟩
       · rintro ⟨e, he, rfl⟩
         exact ⟨⟨e.1, hlt e he⟩, ⟨e, he, rfl⟩, rfl⟩
+    refine ⟨?_, hS, ?_⟩
+    · simpa [List.toFinset_card_of_nodup hnd] using (congrArg Finset.card hS).symm
     have hsum : ∑ v ∈ S, weight (n, E, W, b₁, b₂) v =
         ((C.map Prod.fst).map fun a => (pos W a : ℤ) - neg W a).sum := by
       rw [← List.sum_toFinset _ hnd, ← hS, Finset.sum_map]
@@ -329,14 +335,15 @@ private theorem sum_sub' {n : ℕ} {S : Finset (Fin n)} (W : List (ℕ × ℕ)) 
 gives a passing list of entries, one for each vertex of the set, with fields small enough for a
 short certificate. -/
 private theorem check_complete {i : MaximumWeightConnectedSubgraphInstance}
-    (hf : MaximumWeightConnectedSubgraphFeasible i) :
-    ∃ C : Certificate, check i C = true ∧ C.length ≤ i.1 ∧
+    {S : Finset (Fin i.1)} (hconn : ((Graph i).induce (S : Set (Fin i.1))).Connected)
+    (hsum : bound i ≤ ∑ v ∈ S, weight i v) :
+    ∃ C : Certificate, check i C = true ∧ C.length = S.card ∧
+      S.map Fin.valEmbedding = (C.map Prod.fst).toFinset ∧
       (∀ e ∈ C, e.1 < i.1 ∧ e.2.1 < i.1 ∧ e.2.2.1 < i.1) ∧
       ∀ e ∈ C, e.2.2.2.1 ≤ i.2.2.2.2 + ((C.map Prod.fst).map (pos i.2.2.1)).sum ∧
         e.2.2.2.2 ≤ i.2.2.2.1 + ((C.map Prod.fst).map (neg i.2.2.1)).sum := by
   classical
   obtain ⟨n, E, W, b₁, b₂⟩ := i
-  obtain ⟨S, hconn, hsum⟩ := hf
   change Finset (Fin n) at S
   let G := (Graph (n, E, W, b₁, b₂)).induce (S : Set (Fin n))
   let ws : List S := (Finset.univ : Finset S).sort (· ≤ ·)
@@ -382,7 +389,7 @@ private theorem check_complete {i : MaximumWeightConnectedSubgraphInstance}
     rw [hS, sum_sub'] at hsum
     simp only [bound] at hsum
     omega
-  refine ⟨certOf W par dep b₂ b₁ ws, ?_, ?_, ?_, ?_⟩
+  refine ⟨certOf W par dep b₂ b₁ ws, ?_, ?_, ?_, ?_, ?_⟩
   · -- the check passes
     obtain ⟨w, ws', hws'⟩ : ∃ w ws', ws = w :: ws' := List.exists_cons_of_ne_nil hne
     have hrw : r = w := by simp only [r, hws', List.head_cons]
@@ -418,7 +425,15 @@ private theorem check_complete {i : MaximumWeightConnectedSubgraphInstance}
     have : (certOf W par dep b₂ b₁ ws).length = ws.length := by
       rw [← List.length_map Prod.fst, map_fst_certOf, List.length_map]
     rw [this, Finset.length_sort]
-    simpa using Finset.card_le_univ S
+    simp
+  · rw [map_fst_certOf]
+    ext a
+    simp only [Finset.mem_map, Fin.valEmbedding_apply, List.mem_toFinset, List.mem_map]
+    constructor
+    · rintro ⟨v, hv, rfl⟩
+      exact ⟨⟨v, hv⟩, hmem _, rfl⟩
+    · rintro ⟨w, -, rfl⟩
+      exact ⟨w.val, w.property, rfl⟩
   · intro e he
     obtain ⟨u, -, h₁, h₂, h₃⟩ := mem_certOf he
     exact ⟨h₁ ▸ u.val.isLt, h₂ ▸ (par u).val.isLt, h₃ ▸ hdep u⟩
@@ -487,7 +502,9 @@ private def checkRaw (x w : List Bool) : Bool :=
 
 /-! ### The raw check reads the decoded check -/
 
-private theorem frames_of_decode {α : Type} [BitstringEncoding α] {w : List Bool} {C : List α}
+/-- A bit string decoding to a list is a concatenation of delimited frames whose payloads
+decode to the corresponding list elements, in order. -/
+theorem frames_of_decode {α : Type} [BitstringEncoding α] {w : List Bool} {C : List α}
     (h : bitDecode (α := List α) w = some C) :
     ∃ bs : List (List Bool), w = (bs.map delimit).flatten ∧
       List.Forall₂ (fun b a => bitDecode (α := α) b = some a) bs C := by
@@ -801,9 +818,9 @@ private theorem polyEntriesVerify : IsPolyTime entriesVerify := by
   simp only [he, Function.comp_apply, firstFrame_delimit, afterFrame_delimit,
     Cslib.Complexity.PolynomialEncoding.StreamScan.unframeBits_encode, entriesVerify]
 
--- The verifier: the first frame of the certificate is a certificate of GRAPH COLORING for
--- `(n, E, n)`, and the rest is the list of entries.
-private def verify (q : List Bool × List Bool) : Bool :=
+/-- The verifier for MAXIMUM WEIGHT CONNECTED SUBGRAPH. The first frame of the witness
+certifies the edge list via GRAPH COLORING; the remaining frames are the vertex entries. -/
+def verify (q : List Bool × List Bool) : Bool :=
   GraphColoring.Verification.gcCheck (reduce q.1) (firstFrame q.2) &&
     entriesVerify (q.1, afterFrame q.2)
 
@@ -812,7 +829,8 @@ private theorem polySnd {g : List Bool → List Bool} (hg : IsPolyTime g) :
     IsPolyTime fun q : List Bool × List Bool => (q.1, g q.2) :=
   (isPolyTime_swap.comp hg.map_fst).comp isPolyTime_swap
 
-private theorem polyVerify : IsPolyTime verify :=
+/-- The verifier for MAXIMUM WEIGHT CONNECTED SUBGRAPH runs in polynomial time. -/
+theorem polyVerify : IsPolyTime verify :=
   Cslib.Complexity.PolynomialEncoding.StreamScan.polyCombinePair
     ((polyReduce.map_fst.comp (polySnd polyFirstFrame)).comp
       GraphColoring.Verification.isPolyTime_gcCheck)
@@ -924,46 +942,72 @@ private theorem length_certificate_le {x : List Bool} {i : MaximumWeightConnecte
   have h := length_encode_list_le _ C hentry
   exact h.trans (Nat.mul_le_mul (hlen.trans hnL) (by omega))
 
+/-- For each connected vertex set meeting the weight bound on a well-formed decoded instance,
+there is a passing witness of length at most `300 (|x| + 1)²` whose entries list exactly that
+set, once per vertex. -/
+theorem verify_complete {x : List Bool} {i : MaximumWeightConnectedSubgraphInstance}
+    (hx : bitDecode x = some i) (hw : WellFormed i) {S : Finset (Fin i.1)}
+    (hconn : ((Graph i).induce (S : Set (Fin i.1))).Connected)
+    (hsum : bound i ≤ ∑ v ∈ S, weight i v) :
+    ∃ (w : List Bool) (C : Certificate), w.length ≤ 300 * (x.length + 1) ^ 2 ∧
+      verify (x, w) = true ∧ bitDecode (afterFrame w) = some C ∧ C.length = S.card ∧
+      S.map Fin.valEmbedding = (C.map Prod.fst).toFinset := by
+  obtain ⟨n, E, W, b₁, b₂⟩ := i
+  obtain ⟨hn, -, hW, -, -⟩ := fields_of_decode hx
+  obtain ⟨w₁, hw₁, hg⟩ :=
+    (GraphColoring.Verification.graphColoringDec_iff (reduce x)).1 (gc_complete hx hw)
+  obtain ⟨C, hC, hlen, hS, hb, hs⟩ := check_complete hconn hsum
+  refine ⟨delimit w₁ ++ bitEncode C, C, ?_, ?_, by simp, hlen, hS⟩
+  · have hle : C.length ≤ n := by rw [hlen]; simpa using Finset.card_le_univ S
+    have hc := length_certificate_le hx hw hle hb hs
+    have hr := length_reduce_le x
+    rw [GraphColoring.Verification.eval_witnessBound] at hw₁
+    have hw₁' : w₁.length ≤ 15 * (2 * x.length + 3) ^ 2 :=
+      hw₁.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 2))
+    simp only [List.length_append, length_delimit]
+    nlinarith
+  · have hcount : frameCountEq (fld₀ x) (fld₂ x) = true := by
+      rw [frameCountEq_decode hW, Option.some.inj hn]
+      simpa using hw.2
+    simp [verify, entriesVerify, hg, hx, checkRaw_eq hx (bitDecode_bitEncode C), hC, hcount]
+
+/-- A passing witness decodes after its first frame to entries listing a connected vertex set
+once per vertex. The instance decodes, is well formed and the set meets the weight bound. -/
+theorem verify_sound {x w : List Bool} (hv : verify (x, w) = true) :
+    ∃ (i : MaximumWeightConnectedSubgraphInstance) (S : Finset (Fin i.1)) (C : Certificate),
+      bitDecode x = some i ∧ WellFormed i ∧ ((Graph i).induce (S : Set (Fin i.1))).Connected ∧
+      bound i ≤ ∑ v ∈ S, weight i v ∧ bitDecode (afterFrame w) = some C ∧ C.length = S.card ∧
+      S.map Fin.valEmbedding = (C.map Prod.fst).toFinset := by
+  simp only [verify, entriesVerify, Bool.and_eq_true] at hv
+  obtain ⟨hg, ⟨⟨hxd, hwd⟩, hcount⟩, hc⟩ := hv
+  obtain ⟨⟨n, E, W, b₁, b₂⟩, hx⟩ := Option.isSome_iff_exists.1 hxd
+  obtain ⟨hn, -, hW, -, -⟩ := fields_of_decode hx
+  have hwf : WellFormed (n, E, W, b₁, b₂) := by
+    refine ⟨gc_sound hx hg, ?_⟩
+    rw [frameCountEq_decode hW, Option.some.inj hn] at hcount
+    simpa using hcount
+  obtain ⟨C, hC⟩ := Option.isSome_iff_exists.1 hwd
+  rw [checkRaw_eq hx hC] at hc
+  obtain ⟨S, hconn, hlen, hS, hsum⟩ := check_sound hwf hc
+  exact ⟨_, S, C, hx, hwf, hconn, hsum, hC, hlen, hS⟩
+
 /-- **MAXIMUM WEIGHT CONNECTED SUBGRAPH belongs to NP.** A yes-instance has a polynomially bounded
 certificate checkable in polynomial time. -/
 public theorem maximumWeightConnectedSubgraph_mem_NP :
     maximumWeightConnectedSubgraphDec ∈ Cslib.Complexity.NP := by
   classical
   refine ⟨Polynomial.C 300 * (Polynomial.X + 1) ^ 2, verify, polyVerify, fun x => ?_⟩
-  cases hx : bitDecode (α := MaximumWeightConnectedSubgraphInstance) x with
-  | none =>
-    simp [maximumWeightConnectedSubgraphDec, hx, verify, entriesVerify]
-  | some i =>
-    obtain ⟨n, E, W, b₁, b₂⟩ := i
-    obtain ⟨hn, -, hW, -, -⟩ := fields_of_decode hx
+  constructor
+  · cases hx : bitDecode (α := MaximumWeightConnectedSubgraphInstance) x with
+    | none => simp [maximumWeightConnectedSubgraphDec, hx]
+    | some i =>
+      simp only [maximumWeightConnectedSubgraphDec, hx, decide_eq_true_eq]
+      rintro ⟨hw, S, hconn, hsum⟩
+      obtain ⟨w, _, hlen, hv, -⟩ := verify_complete hx hw hconn hsum
+      exact ⟨w, by simpa using hlen, hv⟩
+  · rintro ⟨w, -, hv⟩
+    obtain ⟨i, S, _, hx, hw, hconn, hsum, -⟩ := verify_sound hv
     simp only [maximumWeightConnectedSubgraphDec, hx, decide_eq_true_eq]
-    constructor
-    · rintro ⟨hw, hf⟩
-      obtain ⟨w₁, hw₁, hg⟩ :=
-        (GraphColoring.Verification.graphColoringDec_iff (reduce x)).1 (gc_complete hx hw)
-      obtain ⟨C, hC, hlen, hb, hs⟩ := check_complete hf
-      refine ⟨delimit w₁ ++ bitEncode C, ?_, ?_⟩
-      · have hc := length_certificate_le hx hw hlen hb hs
-        have hr := length_reduce_le x
-        rw [GraphColoring.Verification.eval_witnessBound] at hw₁
-        have hw₁' : w₁.length ≤ 15 * (2 * x.length + 3) ^ 2 :=
-          hw₁.trans (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) 2))
-        simp only [List.length_append, length_delimit, Polynomial.eval_mul, Polynomial.eval_C,
-          Polynomial.eval_pow, Polynomial.eval_add, Polynomial.eval_X, Polynomial.eval_one]
-        nlinarith
-      · have hcount : frameCountEq (fld₀ x) (fld₂ x) = true := by
-          rw [frameCountEq_decode hW, Option.some.inj hn]
-          simpa using hw.2
-        simp [verify, entriesVerify, hg, hx, checkRaw_eq hx (bitDecode_bitEncode C), hC, hcount]
-    · rintro ⟨w, -, hv⟩
-      simp only [verify, entriesVerify, Bool.and_eq_true] at hv
-      obtain ⟨hg, ⟨⟨-, hwd⟩, hcount⟩, hc⟩ := hv
-      have hwf : WellFormed (n, E, W, b₁, b₂) := by
-        refine ⟨gc_sound hx hg, ?_⟩
-        rw [frameCountEq_decode hW, Option.some.inj hn] at hcount
-        simpa using hcount
-      obtain ⟨C, hC⟩ := Option.isSome_iff_exists.1 hwd
-      rw [checkRaw_eq hx hC] at hc
-      exact ⟨hwf, check_sound hwf hc⟩
+    exact ⟨hw, S, hconn, hsum⟩
 
 end MetaMathlibExt.Complexity.NPComplete.MaximumWeightConnectedSubgraph
