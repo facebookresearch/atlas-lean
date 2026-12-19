@@ -22,6 +22,11 @@ authors' version of 13 December 2016, Exercise 4.6, p. 95, asks for a unique mix
 and a comparison of the followers' returns. Appendix D, p. 351, solves the simultaneous game
 and considers strict perturbations of the commitments. The two exact tie conventions, optima
 and nonattainment statements are proved here.
+
+At the optimistic commitments the follower's returns, $10/21$ and $2$, are its simultaneous Nash
+payoffs (`nash`, `best_response_bounds`); along the strict perturbations the follower does
+strictly better than these (`perturbations`); and the favorable-tie maxima $86/21$ and $10/3$
+(`optimistic`) are the suprema of the pessimistic guarantee sets (`pessimistic`).
 -/
 
 @[expose] public section
@@ -120,9 +125,9 @@ requires and suffices that $p=1/21$ and $q=1/3$. At those probabilities the retu
 $2$ to row and $10/21$ to column; no pure profile is Nash.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, Exercise 4.6, p. 95, asks for the independent equilibrium. The solution in
-Appendix D, p. 351, explicitly gives both probabilities and both returns, and rules out pure
-equilibria. The equivalence against arbitrary mixed deviations is proved here. -/
+13 December 2016, Exercise 4.6, p. 95, asks to show that the game has a unique mixed Nash
+equilibrium and no pure one; the solution in Appendix D, p. 351, gives both probabilities and
+both payoffs. -/
 theorem nash (x y : StdSimplex ℝ (Fin 2)) :
     (IsBimatrixNash (matrix true) (matrix false) x y ↔ x.weights 0 = 1 / 21 ∧ y.weights 0 = 1 / 3) ∧
     (IsBimatrixNash (matrix true) (matrix false) x y →
@@ -156,12 +161,13 @@ In the exercise game let $p,q$ be the independent probabilities of $A,C$. If row
 commits and column maximizes its own return over all mixed replies, row receives at most
 $86/21$, with equality exactly at $(p,q)=(1/21,1)$. If column commits and row best responds,
 column receives at most $10/3$, with equality exactly at $(p,q)=(1,1/3)$. At each maximizing
-pair the follower gets its simultaneous Nash payoff, respectively $10/21$ and $2$.
+pair the follower gets $10/21$ and $2$ respectively.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-13 December 2016, Exercise 4.6, p. 95, asks about the follower's Nash return. Appendix D,
-p. 351, gives the Nash payoffs and perturbs the leader's probabilities to force pure replies.
-The exact bounds, equality cases and follower returns with favorable ties are proved here. -/
+13 December 2016, Exercise 4.6, p. 95, asks to show that in both commitment pairs the player
+who did not commit still gets its Nash payoff. Appendix D, p. 351, gives the Nash payoffs and
+perturbs the leader's probabilities to force pure replies. The exact bounds $86/21$ and $10/3$
+and their equality cases are derived here. -/
 theorem best_response_bounds (x y : StdSimplex ℝ (Fin 2)) :
     ((∀ z, bilinPayoff (matrix false) x z ≤ bilinPayoff (matrix false) x y) →
       bilinPayoff (matrix true) x y ≤ 86 / 21 ∧
@@ -246,8 +252,8 @@ Write $p,q$ for the probabilities of $A,C$ in the row and column lotteries. If r
 to $p=1/21-e$ with $e>0$ and column best responds, then $q=1$ and the row and column returns
 are $86/21-2e$ and $10/21+11e$. If column commits to $q=1/3+e$ with $e>0$ and row best responds,
 then $p=1$ and the returns in row-column order are $2+6e$ and $10/3-20e$. Each assertion is
-conditional on the committed probability belonging to a lottery. The follower in either case
-strictly improves on its own simultaneous Nash return.
+conditional on the committed probability belonging to a lottery. Since $e>0$, the follower's
+return exceeds $10/21$, respectively $2$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, Exercise 4.6, p. 95, and Appendix D, p. 351. The sketch gives these directions
@@ -276,9 +282,8 @@ theorem perturbations (x y : StdSimplex ℝ (Fin 2)) (e : ℝ) (he : 0 < e) :
 /-- **Both pessimistic commitment suprema are unattained.**
 For the exercise game, the set of real returns that row can guarantee against every mixed
 best reply to its commitment is the open ray below $86/21$. With column committing, it is the
-open ray below $10/3$. Thus each favorable-tie maximum remains the least upper bound, but no
-lottery secures it against unfavorable ties. All smaller bounds, including negative ones,
-are guaranteed by some lottery.
+open ray below $10/3$. So $86/21$ and $10/3$ are the least upper bounds of these sets and are
+not attained. All smaller bounds, including negative ones, are guaranteed by some lottery.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016, Exercise 4.6, p. 95, asks about follower returns, and Appendix D, p. 351,
