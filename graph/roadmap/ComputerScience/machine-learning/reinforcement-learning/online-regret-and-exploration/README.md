@@ -10,7 +10,7 @@ Learning to act in an unknown finite MDP from the learner's own trajectories: re
 - [Maurer and Pontil's one-sided empirical Bernstein inequality](maurer-pontil-empirical-bernstein.md)
 - [Surrogate regret of UCBVI](ucbvi-surrogate-regret.md)
 - [Optimism and the surrogate regret bound for UCBVI-BF](ucbvi-bf-optimism-and-surrogate-bound.md)
-- [Regret bound for UCBVI with Bernstein bonuses](ucbvi-bernstein-regret-bound.md)
+- [Regret bound for UCBVI with Bernstein bonuses](ucbvi-bf-finite-time-regret.md)
 - [Q-learning with upper-confidence exploration bonuses](optimistic-q-learning-with-ucb-bonuses.md)
 - [Weights defined by the learning rate of optimistic Q-learning](learning-rate-weight.md)
 - [Learning-rate weights of optimistic Q-learning](learning-rate-weights-of-optimistic-q-learning.md)
