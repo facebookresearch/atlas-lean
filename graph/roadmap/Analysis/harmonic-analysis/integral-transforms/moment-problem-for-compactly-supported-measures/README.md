@@ -10,6 +10,8 @@ theory is the motivating example.
 - [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md)
 - [Late samples of a planar wave determine both circular means about the receiver](circular-means-from-late-planar-wave-samples.md)
 
+- [Half-line Jacobi coefficients from the boundary resolvent at infinity](jacobi-coefficients-from-the-boundary-resolvent-jet.md)
+
 ## Related topics
 
 - [Hausdorff moment problem](../hausdorff-moment-problem/README.md)
