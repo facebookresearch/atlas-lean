@@ -30,7 +30,7 @@ converge to $Q^\pi$ at the rate $O(\eta^k)$.
 * [A. Harutyunyan, M. G. Bellemare, T. Stepleton and R. Munos, *Q(λ) with Off-Policy Corrections*
   (§5, equation (9), p. 7; §5.1, Lemma 1 and its proof, pp. 7–8)][harutyunyan2016qlambda]
 * [R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
-  Reinforcement Learning* (§2, p. 3)][retrace2016munos]
+  Reinforcement Learning* (§2, p. 3)][retrace2016munos] (not read; unverified)
 -/
 
 @[expose] public section
@@ -69,7 +69,7 @@ Sources:
   singular matrix is $0$.
 - [R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
   Reinforcement Learning* (§2, the paragraph on off-policy Q(λ) for evaluation and control,
-  p. 3)][retrace2016munos].
+  p. 3)][retrace2016munos] (not read; unverified).
 
 Source claims: Harutyunyan, Bellemare, Stepleton and Munos define $\mathcal{R}^{\pi,\mu}_\lambda$ as
 the $\lambda$-weighted average of the $n$-step off-policy corrected operators (Section 3,
@@ -78,10 +78,7 @@ $\mathcal{R}^{\pi,\mu}_\lambda Q(x, a) = Q(x, a) + \mathbb{E}_\mu\bigl[\sum_{t \
 (\lambda\gamma)^t \delta^\pi_t\bigr]$, where
 $\delta^\pi_t = r_t + \gamma\mathbb{E}_\pi Q(x_{t+1}, \cdot) - Q(x_t, a_t)$ is the expected
 temporal-difference error along a trajectory of $\mu$ (Section 4, p. 5). The source states this
-without proof. Munos, Stepleton, Harutyunyan and Bellemare identify the policy-evaluation
-operator $Q^\pi(\lambda)$ and the control operator $Q^*(\lambda)$ with the return-based operator
-whose trace is the constant $c_s = \lambda$ (Section 2, p. 3). The source states this without
-proof. -/
+without proof. -/
 noncomputable def offPolicyQLambda (M : MDP S A ℝ) (γ lam : ℝ) (π μ : StochasticPolicy S A)
     (Q : S × A → ℝ) : S × A → ℝ :=
   Q + (1 - (lam * γ) • stateActionKernel M μ)⁻¹ *ᵥ (stochQBellman M γ π Q - Q)
@@ -232,14 +229,7 @@ Sources:
   $\varepsilon < \frac{1-\gamma}{\lambda\gamma}$, which needs $\lambda\gamma > 0$.
 - [R. Munos, T. Stepleton, A. Harutyunyan and M. G. Bellemare, *Safe and Efficient Off-Policy
   Reinforcement Learning* (§2, the paragraph on off-policy Q(λ) for evaluation and control,
-  p. 3)][retrace2016munos].
-
-Source claims: Munos, Stepleton, Harutyunyan and Bellemare measure how far the behaviour is from
-the target by $\varepsilon = \max_x \|\pi(\cdot \mid x) - \mu(\cdot \mid x)\|_1$ and credit
-Harutyunyan et al. with two results for the return-based operator with the trace $c_s = \lambda$:
-for $\lambda < \frac{1-\gamma}{\gamma\varepsilon}$ it is a contraction mapping centred at $Q^\pi$,
-and for $\lambda < \frac{1-\gamma}{2\gamma}$ one centred at $Q^*$, whatever the behaviour
-(Section 2, p. 3). -/
+  p. 3)][retrace2016munos] (not read; unverified). -/
 theorem offPolicyQLambda_contraction {M : MDP S A ℝ} (hM : M.Stochastic) {γ lam ε : ℝ}
     (hγ0 : 0 < γ) (hγ1 : γ < 1) (hlam0 : 0 < lam) (hlam1 : lam ≤ 1) (hε0 : 0 ≤ ε)
     (π μ : StochasticPolicy S A) (hπμ : ∀ x, ∑ a, |π.prob x a - μ.prob x a| ≤ ε)
