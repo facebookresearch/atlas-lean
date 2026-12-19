@@ -23,11 +23,17 @@ Finitely recursive programs extend finitary programs, which additionally have on
 
 ## Proof depends on
 
-None.
+- [A disjunctive finitely recursive program has no stable model exactly when it has a finite unstable kernel](finitely-recursive-programs-are-inconsistent-exactly-when-a-finite-kernel-is.md)
+- [Skeptical consequences of a disjunctive finitely recursive program are witnessed by a finite module](skeptical-consequences-of-finitely-recursive-programs-are-witnessed-by-a-finite-module.md)
+- [Skeptical inference of existential formulas over finitary programs reduces to inconsistency of finitely recursive programs](existential-skeptical-inference-over-finitary-programs-reduces-to-inconsistency.md)
 
 ## Expansion
 
-The upper bounds use a compactness property: a finitely recursive program has a sequence of finite modules $P_1 \subseteq P_2 \subseteq \cdots$ of its ground instantiation such that $P$ is inconsistent, or skeptically entails a ground formula, exactly when some finite $P_k$ does, which a procedure can detect by enumerating the modules. For the lower bound, skeptical entailment of an existentially quantified formula $\exists F$ from a normal finitary program, which is r.e.-complete by Bonatti's earlier work, reduces to inconsistency: add, for each clause of the conjunctive normal form of $\neg F$, a constraint-like rule $p_i(\vec{x}_i) \leftarrow \mathit{not}\, l_{i1}, \mathit{not}\, l_{i2}, \dots, \mathit{not}\, p_i(\vec{x}_i)$, which removes exactly the stable models satisfying an instance of $F$. Inconsistency in turn reduces to skeptical entailment of a fresh atom, and credulous entailment of $F$ is the complement of skeptical entailment of $\neg F$.
+- Prove that skeptical inference of closed existentially quantified formulas from finitary normal programs is r.e.-complete (used without proof in Baselice, Bonatti and Criscuolo, proof of Theorem 5.4, citing Bonatti).
+- Prove that the modules of a module sequence of a finitely recursive program can be computed one after another from an enumeration of its ground head atoms (stated without proof in Baselice, Bonatti and Criscuolo, Section 5).
+- Prove that the stable models of a finite ground program are computable (stated without proof in Baselice, Bonatti and Criscuolo, Section 5).
+- Prove that a normal finitely recursive program $P$ is inconsistent if and only if it skeptically entails a fresh ground atom $q$ that occurs in no rule of $P$ (Baselice, Bonatti and Criscuolo, proof of Theorem 5.5).
+- Prove that a ground formula $F$ is a credulous consequence of a program exactly when $\neg F$ is not a skeptical consequence of it (stated without proof in Baselice, Bonatti and Criscuolo, proof of Corollary 5.6).
 
 ## Sources
 
