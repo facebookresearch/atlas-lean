@@ -1,4 +1,5 @@
 # Divisibility and greatest common divisors
+- [Extracting the gcd of a finite family](extracting-the-gcd-of-a-finite-family/README.md)
 
 ## Sequences
 
