@@ -928,7 +928,6 @@ private theorem exactCover_of_colProper {n : ℕ} {es : List (ℕ × ℕ)} (hm :
         tripleU n R (((x - 6 * n * R) / 3) / R) (((x - 6 * n * R) / 3) % R) ((x - 6 * n * R) % 3)
       else if ((x - 6 * n * R) / 3) % R = 0 then
         tripleW n R (((x - 6 * n * R) / 3) / R) 0 (c (((x - 6 * n * R) / 3) / R)).val
-      else if ((x - 6 * n * R) / 3) % R = 0 then (0, 0, 0)
       else if (((x - 6 * n * R) / 3) / R) =
           (es.getD ((((x - 6 * n * R) / 3) % R) - 1) (0, 0)).1 then
         tripleEu n R ((((x - 6 * n * R) / 3) % R) - 1)
@@ -1015,7 +1014,6 @@ private theorem exactCover_of_colProper {n : ℕ} {es : List (ℕ × ℕ)} (hm :
     simp only [show ¬ idxP n R w r k < 3 * n * R by omega,
       show ¬ idxP n R w r k < 6 * n * R by omega, hb'.2.2.2.2.1, ite_false, ite_true]
     simp only [hsub, h1, h2, h3, h4]
-    by_cases hkc : k = (c w).val <;> by_cases hr0 : r = 0 <;> simp [hkc, hr0]
   have hown_D : ∀ {w r k : ℕ}, w < n → r < R → k < 3 →
       owner (idxD n R w r k) =
         if k ≠ (c w).val then tripleV n R w r k
