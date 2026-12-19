@@ -12,3 +12,5 @@ These pages compare the growth of solutions near a limit-point endpoint with bou
 - [Integrated Lagrange identity for two spectral parameters](integrated-lagrange-identity.md)
 - [The boundary Wronskian vanishes at a limit-point endpoint](limit-point-wronskian-vanishing.md)
 - [Positivity of the normalized Weyl coefficient](weyl-coefficient-positivity.md)
+- [Boundary-angle representatives of real solution lines](boundary-angle-representatives-of-real-solution-lines.md)
+- [Weyl coefficients under a change of boundary angle](weyl-coefficients-under-a-change-of-boundary-angle.md)
