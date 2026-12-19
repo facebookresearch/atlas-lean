@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
+public import MathlibExt.Probability.Hypercontractivity.TwoPointLSI
 import Mathlib.Tactic
 
 @[expose] public section
@@ -17,16 +18,9 @@ import Mathlib.Tactic
 namespace MathlibExt.Complexity
 open Real Set
 
-/-- **The one-bit logarithmic Sobolev inequality has a uniform quartic remainder.**
-For a fair sign $X$, set $Z=(1+bX)^2$ and use $\operatorname{Ent}(Z)=E[Z\log Z]-E[Z]\log E[Z]$.
-For every $|b|\le1$, the gap $b^2-\operatorname{Ent}(Z)/2$ is at least $b^4/4$, and hence
-is zero exactly at $b=0$. The natural logarithm is used, with $0\log0=0$.
-
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Exercise 10.26(a–b), pp. 320–321, which asks to establish the one-bit
-log-Sobolev bound through the second derivative of its gap. A global quartic lower bound for the
-gap, including the endpoints, is proved here. No product-space induction is claimed. -/
-theorem quartic_two_point_entropy_slack (b : ℝ) (hb : |b| ≤ 1) :
+-- The statement with the entropy expanded; `quartic_two_point_entropy_slack` restates it with
+-- `StatMech.Probability.tpl_ent`.
+private theorem slack_expanded (b : ℝ) (hb : |b| ≤ 1) :
     let L := fun t : ℝ => t * log t
     let ent := (L ((1+b)^2)+L ((1-b)^2))/2-L (1+b^2)
     b^4/4 ≤ b^2-ent/2 ∧ (b^2=ent/2 ↔ b=0) := by
@@ -87,5 +81,24 @@ theorem quartic_two_point_entropy_slack (b : ℝ) (hb : |b| ≤ 1) :
   refine ⟨low,⟨fun e => ?_,?_⟩⟩
   · exact (pow_eq_zero_iff (by decide : 4≠0)).mp (le_antisymm (by linarith) (by positivity))
   · rintro rfl; simp [ent,L]
+
+/-- **The one-bit logarithmic Sobolev inequality has a uniform quartic remainder.**
+For a fair sign $X$, set $Z=(1+bX)^2$ and let $\operatorname{Ent}(Z)=E[Z\log Z]-E[Z]\log E[Z]$,
+that is `StatMech.Probability.tpl_ent` with weight $1/2$ and values $(1+b)^2$ and $(1-b)^2$.
+For every $|b|\le1$, the gap $b^2-\operatorname{Ent}(Z)/2$ is at least $b^4/4$, and it is zero
+exactly when $b=0$. The natural logarithm is used, with $0\log0=0$.
+
+Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
+May 2021 arXiv edition, Exercise 10.26(a–b), pp. 320–321, which asks to establish the one-bit
+log-Sobolev bound through the second derivative of its gap. A global quartic lower bound for the
+gap, including the endpoints, is proved here. No product-space induction is claimed. -/
+theorem quartic_two_point_entropy_slack (b : ℝ) (hb : |b| ≤ 1) :
+    let ent := StatMech.Probability.tpl_ent (1 / 2) ((1 + b) ^ 2) ((1 - b) ^ 2)
+    b ^ 4 / 4 ≤ b ^ 2 - ent / 2 ∧ (b ^ 2 = ent / 2 ↔ b = 0) := by
+  intro ent
+  have e : ent = ((1+b)^2*log ((1+b)^2)+(1-b)^2*log ((1-b)^2))/2-(1+b^2)*log (1+b^2) := by
+    dsimp only [ent]; unfold StatMech.Probability.tpl_ent
+    rw [show (1-1/2:ℝ)*(1+b)^2+1/2*(1-b)^2=1+b^2 by ring]; ring
+  rw [e]; exact slack_expanded b hb
 
 end MathlibExt.Complexity
