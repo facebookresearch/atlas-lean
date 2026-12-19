@@ -13,8 +13,17 @@ open SimpleGraph
 
 private abbrev edge := (⊤ : SimpleGraph (Fin 2))
 
-private instance (s : edge.EdgeLabeling Bool) : DecidableRel s.twoLift.Adj :=
-  fun x y => decidable_of_iff' _ (s.twoLift_adj x y)
+-- Local finiteness of the base alone makes the lift locally finite, and the theorem needs nothing
+-- more about the lift.
+example {V : Type*} {G : SimpleGraph V} [G.LocallyFinite] (s : G.EdgeLabeling Bool) :
+    s.twoLift.LocallyFinite :=
+  inferInstance
+
+example {V : Type*} {G : SimpleGraph V} [G.LocallyFinite] (s : G.EdgeLabeling Bool) {d : ℕ}
+    (hreg : G.IsRegularOfDegree d) (hbip : G.IsBipartite) :
+    s.twoLift.IsRegularOfDegree d ∧ s.twoLift.IsBipartite ∧
+      Nat.card (V × Bool) = 2 * Nat.card V :=
+  s.twoLift_isRegularOfDegree_isBipartite hreg hbip
 
 -- A single edge is `1`-regular and bipartite, so each of its two-lifts is too, on four vertices.
 example (s : edge.EdgeLabeling Bool) :
@@ -24,7 +33,7 @@ example (s : edge.EdgeLabeling Bool) :
     (edge.colorable_of_fintype.mono (by simp))
 
 -- The empty vertex type is the degenerate case: every degree claim is vacuous.
-example (s : (⊥ : SimpleGraph (Fin 0)).EdgeLabeling Bool) [DecidableRel s.twoLift.Adj] :
+example (s : (⊥ : SimpleGraph (Fin 0)).EdgeLabeling Bool) :
     s.twoLift.IsRegularOfDegree 0 ∧ s.twoLift.IsBipartite ∧
       Nat.card (Fin 0 × Bool) = 2 * Nat.card (Fin 0) :=
   s.twoLift_isRegularOfDegree_isBipartite (fun v => v.elim0)

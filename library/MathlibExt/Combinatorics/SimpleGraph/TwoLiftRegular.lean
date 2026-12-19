@@ -20,6 +20,8 @@ bipartiteness, and they double the number of vertices.
 
 ## Main declarations
 
+* `SimpleGraph.EdgeLabeling.twoLift_locallyFinite`: the two-lift of a locally finite graph is
+  locally finite.
 * `SimpleGraph.EdgeLabeling.twoLift_isRegularOfDegree_isBipartite`: every two-lift of a
   `d`-regular bipartite graph is `d`-regular bipartite with twice as many vertices.
 -/
@@ -45,10 +47,17 @@ private def neighborSetEquiv (s : G.EdgeLabeling Bool) (x : V × Bool) :
     simp
   right_inv _ := rfl
 
+-- The lift of a locally finite graph is locally finite: each vertex `(v, i)` has as many
+-- neighbors as `v`.
+@[no_expose] public instance twoLift_locallyFinite [G.LocallyFinite] (s : G.EdgeLabeling Bool) :
+    s.twoLift.LocallyFinite :=
+  fun x => Fintype.ofEquiv _ (neighborSetEquiv s x).symm
+
 /-- **Two-lifts of regular bipartite graphs.** Let $G$ be a locally finite simple graph on a
 vertex type $V$ that is $d$-regular and bipartite (two-colorable), and let $s$ be any signing of
-$G$ whose $2$-lift $\hat G_s$ (`SimpleGraph.EdgeLabeling.twoLift`) is given its locally finite
-structure. Then $\hat G_s$ is $d$-regular and bipartite, and its vertex type
+$G$, with $2$-lift $\hat G_s$ (`SimpleGraph.EdgeLabeling.twoLift`). The local finiteness of
+$\hat G_s$ is derived from that of $G$: each vertex $(v, i)$ has as many neighbors as $v$. Then
+$\hat G_s$ is $d$-regular and bipartite, and its vertex type
 $V \times \{\mathrm{false}, \mathrm{true}\}$ has twice as many elements as $V$, counted with
 `Nat.card` (so both counts are $0$ when $V$ is infinite). The empty graph and $d = 0$ are
 included.
@@ -69,7 +78,7 @@ unverified). The proof is derived here: the projection $(v, i) \mapsto v$ is a h
 $G$, so a two-coloring of $G$ pulls back, and it maps the neighbors of each $(v, i)$ bijectively
 onto the neighbors of $v$. -/
 public theorem twoLift_isRegularOfDegree_isBipartite [G.LocallyFinite]
-    (s : G.EdgeLabeling Bool) [s.twoLift.LocallyFinite] {d : ℕ}
+    (s : G.EdgeLabeling Bool) {d : ℕ}
     (hreg : G.IsRegularOfDegree d) (hbip : G.IsBipartite) :
     s.twoLift.IsRegularOfDegree d ∧ s.twoLift.IsBipartite ∧
       Nat.card (V × Bool) = 2 * Nat.card V := by

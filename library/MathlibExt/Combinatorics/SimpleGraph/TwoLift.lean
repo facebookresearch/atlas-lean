@@ -27,9 +27,10 @@ variable {V : Type*} {G : SimpleGraph V}
 
 /-- **Two-lift of a graph by a signing.** A signing of a simple graph $G = (V, E)$ is an edge
 labeling $s : E \to \{\mathrm{false}, \mathrm{true}\}$, where `true` stands for the sign $-1$
-and `false` for the sign $+1$. The signed adjacency matrix $A_s$ of the same signing, with
-entry $s(\{u, v\})$ at an edge $\{u, v\}$ and $0$ elsewhere, is
-`SimpleGraph.EdgeLabeling.signAdjMatrix`. The $2$-lift $\hat G_s$ has vertex set
+and `false` for the sign $+1$. The signed adjacency matrix $A_s$ of the same signing,
+`SimpleGraph.EdgeLabeling.signAdjMatrix`, has entry $+1$ at an edge $\{u, v\}$ labelled
+`false`, entry $-1$ at an edge labelled `true`, and $0$ at every nonedge, the diagonal included.
+The $2$-lift $\hat G_s$ has vertex set
 $V \times \{\mathrm{false}, \mathrm{true}\}$, whose two layers stand for $0$ and $1$, and
 $(u, i)$ is adjacent to $(v, j)$ exactly when $\{u, v\}$ is an edge and $i \oplus j$ (exclusive
 or) is the label $s(\{u, v\})$. So each edge $\{u, v\}$ gives the two edges
