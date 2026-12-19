@@ -14,6 +14,10 @@ Antolín and Foniqi (2022) write that "it is conjectured that the same result ho
 
 - [Intersection of two Artin parabolics, as a statement](two-parabolic-subgroups-intersect-parabolically.md)
 
+## Expansion
+
+For even Artin groups, [the unique standard generating set up to conjugacy](even-artin-parabolic-unique-support.md) makes its size well defined, and [strict parabolic containment](even-artin-parabolic-strict-containment.md) forces that size to drop. [The finite even FC-type intersection theorem](even-fc-artin-parabolic-intersection.md) supplies pairwise parabolicity in that class. The unrestricted proof still needs strict rank drop and pairwise parabolicity for arbitrary labels, followed by a descent argument that selects at most $|S|$ members of the family.
+
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.HarmonicArtin.ParabolicIntersections.unconditional_arbitrary_intersections` in the challenge file [lean/ComparatorChallenges/ArtinParabolicIntersections.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ArtinParabolicIntersections.lean#L106-L111), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ArtinParabolicIntersections.json), which permits only the axioms propext, Quot.sound and Classical.choice.
