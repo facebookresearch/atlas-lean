@@ -1,23 +1,21 @@
 # Averaged extragradient iterates converge at rate O(1/T)
 
-Let $F$ be monotone and $L$-Lipschitz (with respect to the Euclidean norm) on a compact convex set $\mathcal{Z}$ of Euclidean diameter $D$. For the extragradient (mirror-prox) method with Euclidean projections and step size $\eta = 1/(\sqrt2\,L)$, started at $z_1 \in \mathcal{Z}$, with $z_{t+1/2} = \Pi_{\mathcal{Z}}(z_t - \eta F(z_t))$ and $z_{t+1} = \Pi_{\mathcal{Z}}(z_t - \eta F(z_{t+1/2}))$, the averaged midpoint $\bar z_T = \frac1T \sum_{t=1}^T z_{t + 1/2}$ satisfies the weak gap bound
+Let $E$ be a real normed space, $Z \subseteq E$, and $\omega$ a distance-generating function with derivative selection $\omega'$ and [Bregman divergence](../../../../Analysis/convex-analysis-and-variations/mirror-descent/bregman.md) $V_x(u) = \omega(u) - \omega(x) - \omega'(x)(u - x)$, strongly convex on $Z$ in the form $V_x(u) \ge \tfrac{\alpha}{2}\lVert u - x\rVert^2$ for some $\alpha > 0$. Let $F$ map $E$ to its dual, monotone on $Z$, $(F(a) - F(b))(a - b) \ge 0$, and $L$-Lipschitz there, $\lVert F(a) - F(b)\rVert_* \le L\lVert a - b\rVert$, with $L > 0$. For the mirror-prox (extragradient) method with step $\gamma = \alpha/(\sqrt2\,L)$, let $z_t, w_t \in Z$ satisfy, for every $t$, the first-order conditions of the prox steps $w_t = \operatorname{argmin}_{u \in Z}\{\gamma F(z_t)(u) + V_{z_t}(u)\}$ and $z_{t+1} = \operatorname{argmin}_{u \in Z}\{\gamma F(w_t)(u) + V_{z_t}(u)\}$: for all $u \in Z$,
 
 $$
-\max_{z \in \mathcal{Z}} \langle F(z), \bar z_T - z \rangle \le \frac{\sqrt2\, L D^2}{2T}.
+(\gamma F(z_t) - \omega'(z_t) + \omega'(w_t))(u - w_t) \ge 0, \qquad (\gamma F(w_t) - \omega'(z_t) + \omega'(z_{t+1}))(u - z_{t+1}) \ge 0.
 $$
 
-For a convex-concave saddle point problem $\min_{x \in X} \max_{y \in Y} f(x, y)$ with $\mathcal{Z} = X \times Y$ and $F(x, y) = (\nabla_x f(x, y), -\nabla_y f(x, y))$, the same bound holds for the duality gap $\max_{y \in Y} f(\bar x_T, y) - \min_{x \in X} f(x, \bar y_T)$ of $\bar z_T = (\bar x_T, \bar y_T)$.
+If $V_{z_0}(u) \le \Theta$ for all $u \in Z$, then for $N \ge 1$ the average $\bar w_N = \frac1N \sum_{t<N} w_t$ satisfies, for every $u \in Z$,
 
-## Proof sketch
+$$
+F(u)(\bar w_N - u) \le \frac{\sqrt2\, \Theta L}{\alpha N}.
+$$
 
-The three-point inequality for the two projections gives, for every $z$, $\eta \langle F(z_{t+1/2}), z_{t+1/2} - z\rangle \le \tfrac12 \lVert z_t - z\rVert^2 - \tfrac12 \lVert z_{t+1} - z\rVert^2$, since $\eta L < 1$. Summing over $t$ telescopes to at most $\tfrac12\lVert z_1 - z\rVert^2 \le D^2/2$, and monotonicity replaces $F(z_{t+1/2})$ by $F(z)$; linearity in $z_{t+1/2}$ then passes to the average, and dividing by $\eta T$ gives $D^2/(2\eta T) = \sqrt2\, L D^2/(2T)$. For saddle point problems, convexity of $f(\cdot, y)$ and concavity of $f(x, \cdot)$ bound the duality gap of the average by the same averaged sum.
+## Related topics
 
-## Depends on
-
-- [Extragradient and optimistic gradient descent-ascent](extragradient-and-optimistic-gradient.md)
-- [Gap function and tangent residual for monotone variational inequalities](gap-function-and-tangent-residual.md)
-- [Smooth monotone game and monotone variational inequality](smooth-monotone-game-variational-inequality.md)
+- [The $O(1/N)$ saddle-point accuracy of mirror-prox with the step $\alpha / (\sqrt{2} L)$](../../../../Analysis/convex-analysis-and-variations/mirror-prox-method/mirror-prox-saddle-le-sqrt-two.md): for a convex-concave function $f$ and $F = (\partial_x f, -\partial_y f)$, the same bound controls the saddle-point gap of the averaged leading points.
 
 ## Sources
 
-- A. Nemirovski, "Prox-Method with Rate of Convergence O(1/t) for Variational Inequalities with Lipschitz Continuous Monotone Operators and Smooth Convex-Concave Saddle Point Problems", SIAM Journal on Optimization 15(1) (2004), Theorem 3.2, bounds (3.9) and (3.10), and the Euclidean setup (5.1)–(5.2) in Section 5.
+- A. Nemirovski, "Prox-Method with Rate of Convergence O(1/t) for Variational Inequalities with Lipschitz Continuous Monotone Operators and Smooth Convex-Concave Saddle Point Problems", SIAM Journal on Optimization 15(1) (2004); author PDF at <https://www2.isye.gatech.edu/~nemirovs/SIOPT_042562-1.pdf>, Section 3, Theorem 3.2, efficiency estimate (3.9), with the step (3.2) and $\Theta = \Theta(z_0)$ of (2.13); the saddle-point form is (3.10).
