@@ -13,7 +13,8 @@ Let $\varphi \colon R \to R'$ be a homomorphism of commutative rings with identi
 
 ## Expansion
 
-The construction uses unital ring homomorphisms (Altman and Kleiman, (1.1)).
+
+The construction uses unital ring homomorphisms (Altman and Kleiman, (1.1)). The [quotient embedding induced by ideal contraction](quotient-embedding-induced-by-ideal-contraction.md) describes what contraction does on passing to quotients (Milne, Section 2, item 2.12, p. 7). At the level of the definition, the point to verify is that the inverse image satisfies the ideal axioms of Altman and Kleiman, (1.4), pp. 2–3. For the inclusions and identities obtained by iterating the two operations, see [Basic identities for the extension and contraction of ideals](extension-and-contraction-identities.md).
 
 ## Remarks
 
