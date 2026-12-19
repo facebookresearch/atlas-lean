@@ -406,8 +406,8 @@ public theorem card_sdiff_le_two (hA : (A : Set E).Pairwise fun x y => dist x y 
         rw [← sum_div, ← mul_div_assoc, div_le_one (mul_pos (pos x hx') (pos y hy'))]
         exact hle
 
-/- Two ways to replace *different* vertices must lie on the same side of
-the original simplex. In particular the replacements cannot be a unit apart. -/
+/- If all distances are at most one, replacements for different vertices lie on
+the same side of the original simplex and cannot be a unit apart. -/
 private lemma same_side {x y i j : E} (hd : (0 : ℝ) < d) (hi : i ∈ A) (hj : j ∈ A)
     (hij : i ≠ j) (hx : x ∉ A) (hy : y ∉ A)
     (hx' : ∀ k ∈ A, k ≠ i → dist x k = 1) (hy' : ∀ k ∈ A, k ≠ j → dist y k = 1)
@@ -441,8 +441,10 @@ private lemma same_side {x y i j : E} (hd : (0 : ℝ) < d) (hi : i ∈ A) (hj : 
   rw [slack_zero h1, mul_zero] at e
   exact ht.ne (sub_eq_zero.mp e.symm).symm
 
-/-- If two points replace distinct vertices of a unit simplex on `d` vertices in `ℝ^d`,
-with all distances at most one, the two replacement points are not a unit apart. -/
+/-- Let `i` and `j` be distinct vertices of a unit simplex `A` on `d` vertices in `ℝ^d`.
+Suppose `x` and `y` are not vertices of `A` and are at unit distance from every vertex except
+possibly `i` and `j`, respectively. If `dist x i ≤ 1` and `dist y j ≤ 1`, then `dist x y ≠ 1`.
+No upper bound on `dist x y` is assumed. -/
 public theorem dist_ne_one_of_replacements {x y i j : E} (hc : A.card = d)
     (hA : (A : Set E).Pairwise fun u v => dist u v = 1) (hi : i ∈ A) (hj : j ∈ A)
     (hij : i ≠ j) (hx : x ∉ A) (hy : y ∉ A)
@@ -508,8 +510,8 @@ public theorem no_replacement_of_longest {x y z i j : E} (hc : A.card = d)
     rw [slack, slack, dist_comm y x] at hlt
     nlinarith [dist_nonneg (x := y) (y := i)]
 
-/-- At most one point of a set of diameter at most one can complete a given unit
-simplex on `d` vertices to a unit simplex on `d + 1` vertices in `ℝ^d`. -/
+/-- For `0 < d`, at most one point of a set of diameter at most one can complete a given
+unit simplex on `d` vertices to a unit simplex on `d + 1` vertices in `ℝ^d`. -/
 public theorem completion_unique {x y : E} (hd : 0 < d) (hc : A.card = d)
     (hA : (A : Set E).Pairwise fun u v => dist u v = 1)
     (hx : ∀ i ∈ A, dist x i = 1) (hy : ∀ i ∈ A, dist y i = 1) (hxy : dist x y ≤ 1) : x = y := by
