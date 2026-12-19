@@ -5458,6 +5458,7 @@
   "CSLibExt/Crypto/SymmetricKey/PuncturablePRF": {"to": "ComputerScience/cryptography/public-key", "title": "Obfuscation and witness encryption"},
   "CSLibExt/Crypto/SymmetricKey/RandomIVStream": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Block Cipher Modes of Operation"},
   "CSLibExt/Crypto/SymmetricKey/RepeatedCiphertexts": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Symmetric Encryption Security Notions"},
+  "CSLibExt/Crypto/SymmetricKey/WeakPRF": {"to": "ComputerScience/cryptography/symmetric-key", "title": "Pseudorandom Function Constructions"},
   "CSLibExt/Databases/AMSJoinSize": {"to": "ComputerScience/randomized-algorithms", "title": "Frequency moments of data streams"},
   "CSLibExt/Databases/ActiveDomain": {"to": "ComputerScience/databases", "title": "Relational algebra"},
   "CSLibExt/Databases/ConjunctiveQueries": {"to": "ComputerScience/databases", "title": "Conjunctive queries"},
