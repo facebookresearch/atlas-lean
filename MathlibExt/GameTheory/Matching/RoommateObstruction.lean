@@ -23,10 +23,14 @@ successor first and its predecessor second, ahead of all other possible partners
 every complete roommate pairing has a blocking pair on the cycle. Four people already
 suffice for nonexistence; in contrast, on zero or two people a stable pairing always exists.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+Sources: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.7, p. 189, defines the even-pool problem
-and asks for nonexistence in some market. The odd-cycle argument, examples and minimality
-are proved here. Individual rankings need not arise from a shared score.
+and asks for nonexistence in some market. D. Gale and L. S. Shapley,
+*College Admissions and the Stability of Marriage*, Amer. Math. Monthly 69 (1962), 9–15,
+Example 3, p. 12 (not read; unverified), for the four-person
+instance and its blocking-pair argument. The general odd-cycle argument, the extension to every
+even size from six onward and minimality are proved here. Individual rankings need not arise
+from a shared score.
 -/
 
 @[expose] public section
@@ -153,9 +157,12 @@ successor in the cycle $0,1,2,0$ first and their predecessor second. Remaining e
 partners are ordered by increasing label; people outside the triangle use increasing labels
 throughout. The self entry is ignored. These lists are used for pools of size at least four.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+Sources: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.7, p. 189, poses the existence question.
-This particular family of strict profiles and its rankings of outsiders are defined here. -/
+D. Gale and L. S. Shapley,
+*College Admissions and the Stability of Marriage*, Amer. Math. Monthly 69 (1962), 9–15,
+Example 3, p. 12 (not read; unverified), for the four-person profile. Its extension to larger
+pools and the rankings of outsiders are defined here. -/
 def triangleProfile {n : ℕ} (x : Fin n) : StrictTotalOrder (Fin n) where
   lt a b := (rank x a) < (rank x b)
   irrefl _ := Nat.lt_irrefl _
@@ -173,12 +180,14 @@ private theorem triangle_top (n : ℕ) (hn : 3 ≤ n) (t : ℕ) (ht : t < 3) :
 /-- **A strict market without stable roommates at every even size at least four.**
 For each natural $n\ge2$, use the indicated strict profile on $2n$ people. Every complete
 roommate pairing admits a blocking pair, and the two members of some blocking pair lie in
-the triangle on the first three labels. Thus adding further participants cannot restore
-stability when the triangle keeps its internal first and second choices.
+the triangle on the first three labels.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
-authors' draft of 13 December 2016, Exercise 10.7, p. 189, asks for a counterexample. The
-explicit construction at all even sizes from four onward is proved here. -/
+Sources: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' draft of 13 December 2016, Exercise 10.7, p. 189, asks for a counterexample.
+D. Gale and L. S. Shapley,
+*College Admissions and the Stability of Marriage*, Amer. Math. Monthly 69 (1962), 9–15,
+Example 3, p. 12 (not read; unverified), for the case of four people. The construction at every
+even size from six onward is proved here. -/
 theorem triangle_obstruction (n : ℕ) (hn : 2 ≤ n) (M : Pairing (Fin (2 * n))) :
     ∃ a b, a.val < 3 ∧ b.val < 3 ∧ Blocks triangleProfile M a b := by
   let v := around (2 * n) (by omega)
@@ -192,9 +201,12 @@ two and zero block. If three gets one, then zero and one block; if three gets tw
 one and two block. These exhaust the perfect pairings. Each displayed vector lists the
 partners of zero, one, two and three in order.
 
-Source: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+Sources: A. R. Karlin and Y. Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' draft of 13 December 2016, Exercise 10.7, p. 189, asks for nonexistence in some
-instance. The four-person profile and this complete table of witnesses are derived here. -/
+instance. D. Gale and L. S. Shapley,
+*College Admissions and the Stability of Marriage*, Amer. Math. Monthly 69 (1962), 9–15,
+Example 3, p. 12 (not read; unverified), for this four-person profile and the
+argument that whoever is paired with person three leaves a blocking pair in the triangle. -/
 theorem four_blockers (M : Pairing (Fin 4)) :
     (M.mate = ![3, 2, 1, 0] ∧ Blocks triangleProfile M 2 0) ∨
     (M.mate = ![2, 3, 0, 1] ∧ Blocks triangleProfile M 0 1) ∨
