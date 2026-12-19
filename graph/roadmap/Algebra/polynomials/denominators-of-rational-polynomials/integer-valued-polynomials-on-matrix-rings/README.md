@@ -17,9 +17,26 @@ A scalar polynomial over the fraction field of a domain may take matrices over t
 - [Newton coefficients on an ordered list with repetitions](newton-coefficients.md)
 - [Testing one matrix class on the root multiset](fixed-root-test.md)
 
+## Covering the matrix ring by characteristic classes
+
+- [Monicity of the characteristic polynomial of a matrix](monicity-of-the-matrix-characteristic-polynomial.md)
+- [Degree of the characteristic polynomial of a matrix](degree-of-the-matrix-characteristic-polynomial.md)
+- [A preimage as a union of fibers](union-of-selected-fibers.md)
+- [Testing a predicate on a union](testing-on-a-union.md)
+- [A denominator for a polynomial over a localization](a-denominator-for-a-polynomial-over-a-localization.md)
+
+## Reading the root test in a fixed algebraic closure
+
+- [Counting roots after extending coefficients to an algebraically closed field](root-count-over-an-algebraically-closed-algebra.md)
+- [A splitting field inside a given extension](splitting-subfield-generated-by-the-roots.md)
+- [Transport of the roots of a split polynomial](transport-of-a-split-root-multiset.md)
+- [Submultisets under an injection](submultisets-under-an-injection.md)
+- [Multivariate evaluation through an algebra map](multivariate-evaluation-through-an-algebra-map.md)
+- [Integrality under an injective algebra homomorphism](integrality-reflected-by-an-algebra-embedding.md)
+
 ## The test for all matrices
 
-- [Divided differences that test all matrices of a given size](all-matrices.md)
+- [Divided differences that test all matrices of a given size](divided-difference-test-on-the-full-matrix-ring.md)
 
 ## Related results
 
@@ -29,4 +46,5 @@ A scalar polynomial over the fraction field of a domain may take matrices over t
 
 ## Sources
 
-- G. Peruginelli, [*Integer-valued polynomials over matrices and divided differences*](https://doi.org/10.1007/s00605-013-0519-9), Monatsh. Math. 173 (2014), 559–571, §§1–2, Definition 2.1, Lemmas 2.1–2.2 and Proposition 2.1, pp. 559–563; §3, Lemma 3.1, pp. 563–564; §4, (6), Proposition 4.1, the first assertion of Theorem 4.1, Remark 4.1 and the same-polynomial restriction in Remark 4.2, pp. 564–567.
+- Giulio Peruginelli, [*Integer-valued polynomials over matrices and divided differences*](https://arxiv.org/pdf/1301.6332v3), arXiv:1301.6332v3 (9 June 2013), §§1–2, pp. 1–4, Definition 2.1, Lemmas 2.1–2.2, Proposition 2.1 and (3); §3, Lemma 3.1, p. 5; §4, (6), Proposition 4.1, Remark 4.1, Theorem 4.1 (first assertion) and Remark 4.2, pp. 6–8.
+- G. Peruginelli, [*Integer-valued polynomials over matrices and divided differences*](https://doi.org/10.1007/s00605-013-0519-9), Monatsh. Math. 173 (2014), 559–571, §§1–2, Definition 2.1, Lemmas 2.1–2.2 and Proposition 2.1, pp. 559–563 (not read; unverified); §3, Lemma 3.1, pp. 563–564 (not read; unverified); §4, (6), Proposition 4.1, Remark 4.1, Theorem 4.1 (first assertion) and Remark 4.2, pp. 564–567 (not read; unverified).
