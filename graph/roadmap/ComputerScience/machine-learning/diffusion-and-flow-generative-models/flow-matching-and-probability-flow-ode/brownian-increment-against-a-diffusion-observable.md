@@ -27,7 +27,7 @@ The divergence is the sum of the distributional spatial derivatives $\partial_{x
 - [Weighted square integral of a diffusion transition expectation](weighted-transition-estimate-for-time-reversal.md)
 - [Multidimensional Itô formula and covariation](../../../../Probability/stochastic-calculus/it-s-formula/multidimensional-ito-formula-and-covariation.md)
 - [Itô isometry for progressive integrands](../../../../Probability/stochastic-calculus/it-integral/lintegral-ito-integral-sq-of-is-progress.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Bounded sequences in a uniformly convex Banach space have weakly convergent subsequences](../../../../Analysis/banach-spaces/geometry-of-banach-spaces/exists-subseq-tendsto-real-dual-of-norm.md)
 
 ## Expansion
