@@ -34,9 +34,12 @@ private lemma factors {p n : ℕ} (hp : p.Prime) (hd : p ∣ n) (hn : n ∣ 3942
   · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by decide)).mp last))
 
 /-- **Three primary components give a primitive root modulo 3943.**
-The residues $-1,2387,1406$ have exact orders $2,27,73$ respectively. Their product
-is $3314$, of full order $3942$. The smaller residue $3$ also has full order, whereas
-$2$ has order only $219$.
+The number $3943$ is prime, and modulo $3943$ we have $3^{1971} = -1$,
+$3^{1314} = 1135$, $3^{146} = 2387$ and $2^{54} = 1406$. The residues $-1$, $2387$ and
+$1406$ have exact orders $2$, $27$ and $73$ respectively. Their product $3314$ is the
+generator reconstructed from these three components: it has full order $3942$. The
+residue $3$ is a separate generator, also of order $3942$, and the residue $2$ has
+order $219$.
 
 Source: Keith Conrad, *Cyclicity of (ℤ/(p))×*, Example 7.8, pp. 8–9,
 <https://kconrad.math.uconn.edu/blurbs/grouptheory/cyclicmodp.pdf>. -/
