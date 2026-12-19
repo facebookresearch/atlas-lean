@@ -35,7 +35,7 @@ $$
 
 - [Plaintext Ring](../../../privacy-preserving-machine-learning/encrypted-inference/plaintext-ring.md)
 - [Plaintext Slots](../../../privacy-preserving-machine-learning/encrypted-inference/plaintext-slots.md)
-- [Multiplicative order modulo $n$](../../../../../NumberTheory/congruences/congruences-modular-arithmetic/primitive-roots-modulo-prime-powers/mul-ord-mod.md)
+- [Multiplicative order modulo $n$](../../../../../NumberTheory/congruences/congruences-modular-arithmetic/primitive-roots-and-orders/primitive-roots-modulo-prime-powers/mul-ord-mod.md)
 - [Cyclotomic Substitution](../../../privacy-preserving-machine-learning/encrypted-inference/cyclotomic-substitution.md)
 
 ## Proof depends on

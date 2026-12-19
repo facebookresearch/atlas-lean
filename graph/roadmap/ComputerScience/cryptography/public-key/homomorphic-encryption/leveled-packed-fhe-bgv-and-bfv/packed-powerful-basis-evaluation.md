@@ -41,7 +41,7 @@ $t,\ldots,1$ recovers $\beta$ from $\alpha$ over the same $A$.
 ## Depends on
 
 - [The powerful basis isomorphism for a cyclotomic plaintext ring](powerful-basis-isomorphism.md)
-- [Multiplicative order modulo $n$](../../../../../NumberTheory/congruences/congruences-modular-arithmetic/primitive-roots-modulo-prime-powers/mul-ord-mod.md)
+- [Multiplicative order modulo $n$](../../../../../NumberTheory/congruences/congruences-modular-arithmetic/primitive-roots-and-orders/primitive-roots-modulo-prime-powers/mul-ord-mod.md)
 - [Euler's totient function](../../../../../NumberTheory/arithmetic-functions/divisor-totient-functions/euler-totient.md)
 - [Plaintext Slots](../../../privacy-preserving-machine-learning/encrypted-inference/plaintext-slots.md)
 
