@@ -24,10 +24,9 @@ $$\Lambda^\circ(\omega) = \{y \in \mathbb R^d : y \cdot X(\omega, \cdot) \ge 0\ 
 - [Borel images and preimages of analytic sets](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/borel-images-and-preimages-of-analytic-sets.md)
 - [Analytic sets are universally measurable](../../../../../MeasureTheory/measures/analytic-and-universal-measurability/analytic-sets-are-universally-measurable.md)
 - [Quasi-sure support of a family of laws](quasi-sure-support.md)
-
-## Expansion
-
-A proof needs two facts from Rockafellar, "Integral functionals, normal integrands and measurable selections" (1976): for set-valued maps into $\mathbb R^d$, measurability against open sets is equivalent to measurability against closed sets (Proposition 1A), and the polar cone of a measurable closed-valued map is measurable. Each needs its own page, linked here. Until these are in place, this page is not ready.
+- [Open hit sets of a quasi-sure support are analytic](analytic-open-hits-of-quasi-sure-support.md)
+- [Open and closed hit tests for closed-valued Euclidean maps](open-and-closed-hit-tests.md)
+- [Universal measurability of the positive polar cone](universal-measurability-of-the-positive-polar-cone.md)
 
 ## Sources
 
