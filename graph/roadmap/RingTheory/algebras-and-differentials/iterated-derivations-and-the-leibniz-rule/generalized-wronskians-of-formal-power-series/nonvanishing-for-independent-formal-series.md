@@ -15,7 +15,7 @@ The nonvanishing is an assertion about the formal series itself. The choice of r
 
 - [Separating the leading exponents by an invertible column change](separating-the-leading-exponents.md)
 - [Choosing falling-factorial rows with nonzero determinant](nonzero-determinant-for-admissible-falling-factorial-rows.md)
-- [Formal partial derivative](../../../formal-power-series/partial-derivatives-of-multivariate-power-series/formal-partial-derivative/README.md), for linearity over the coefficient field.
+- [Formal differentiation in one chosen variable](../../../formal-power-series/partial-derivatives-of-multivariate-power-series/formal-partial-derivative/first-partial-as-a-derivation.md), for linearity over the coefficient field.
 - [Iterated partial derivative of a multivariate power series](../../../formal-power-series/partial-derivatives-of-multivariate-power-series/iterated-pderiv.md)
 - [Determinant of a linear map](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-linear-maps/determinant-of-a-linear-map/det.md), for multiplicativity under a constant invertible change of columns.
 - [Leibniz formula for the determinant](../../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md)
