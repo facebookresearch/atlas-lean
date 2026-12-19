@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Probability.Distributions.Gaussian.Real
+import MathlibExt.InformationTheory.RenyiDivergence
 import Mathlib.Algebra.BigOperators.Field
 
 namespace InformationTheory
@@ -20,13 +21,15 @@ Let $P,Q$ have normal densities with means $a,b$ and the same positive variance 
 real $t$, the geometric density $P^{1-t}Q^t$ is a normal density of variance $v$ and mean
 $(1-t)a+tb$, multiplied by $\exp[-t(1-t)(a-b)^2/(2v)]$. Maximizing the negative logarithm
 of its integral over $0\le t\le1$ gives $(a-b)^2/(8v)$ nats. The midpoint attains it and
-is the unique maximizing parameter unless the means agree.
+is the unique maximizing parameter unless the means agree. The first conjunct restates
+`MathlibExt.InformationTheory.RenyiDivergence.gaussianPDFReal_rpow_mul_rpow` with the
+exponents in this order.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, (16.2), p. 315, and Exercise III.19(c), p. 334. The exercise asks for the
 Chernoff exponent of the unit-variance shift from zero, with a log-base conversion factor.
-The density identity for real tilts, arbitrary common variance, and all optimizers of the
-Chernoff-information formula in nats are proved here, not an operational error limit.
+Arbitrary common variance and all optimizers of the Chernoff-information formula in nats
+are proved here, not an operational error limit.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem gaussian_shift_chernoff (a b : ℝ) (v : ℝ≥0) (hv : 0 < v) :
     let F := fun t x => gaussianPDFReal a v x ^ (1 - t) * gaussianPDFReal b v x ^ t
@@ -37,16 +40,13 @@ public theorem gaussian_shift_chernoff (a b : ℝ) (v : ℝ≥0) (hv : 0 < v) :
       ∀ t, C t = (a - b) ^ 2 / (8 * v) ↔ a = b ∨ t = 1 / 2 := by
   intro F C
   have v0 : 0 < (v:ℝ) := hv
-  let k := (√(2*π*(v:ℝ)))⁻¹
-  have kp : 0<k := by dsimp [k]; positivity
   have row t x : F t x = exp (-(t*(1-t)*(a-b)^2)/(2*v))*
       gaussianPDFReal ((1-t)*a+t*b) v x := by
-    dsimp only [F,gaussianPDFReal_def]; change (k*_)^(_ : ℝ)*(k*_)^(_ : ℝ)=_* (k*_)
-    rw [mul_rpow kp.le (exp_pos _).le,mul_rpow kp.le (exp_pos _).le,← exp_mul,← exp_mul]
-    have e : (-(x-a)^2/(2*v))*(1-t)+(-(x-b)^2/(2*v))*t =
-        -(t*(1-t)*(a-b)^2)/(2*v)+(-(x-((1-t)*a+t*b))^2/(2*v)) := by ring
-    calc _ = (k^(1-t)*k^t)*exp ((-(x-a)^2/(2*v))*(1-t)+(-(x-b)^2/(2*v))*t) := by rw [exp_add]; ring
-         _ = _ := by rw [← rpow_add kp,sub_add_cancel,rpow_one,e,exp_add]; ring
+    have h := MathlibExt.InformationTheory.RenyiDivergence.gaussianPDFReal_rpow_mul_rpow
+      b a hv.ne' t x
+    dsimp only [F]
+    rw [mul_comm, h, show t * b + (1 - t) * a = (1 - t) * a + t * b by ring,
+      show t * (t - 1) * (b - a) ^ 2 = -(t * (1 - t) * (a - b) ^ 2) by ring]
   have val t : C t = (a-b)^2/(2*v)*(t*(1-t)) := by
     dsimp only [C]; simp_rw [row]; rw [integral_const_mul,integral_gaussianPDFReal_eq_one _ hv.ne',
       mul_one,log_exp]; ring
