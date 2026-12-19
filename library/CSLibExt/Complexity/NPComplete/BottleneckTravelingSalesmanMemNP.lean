@@ -44,17 +44,16 @@ then well formed.
 * `verify`: the check on bit strings, read on the raw input with the polynomial-time loops over
   frames of `Cslib.Complexity.PolynomialEncoding.FrameLoop`; distinctness is the
   frame-multiplicity check `Cslib.Complexity.PolynomialEncoding.FrameCount.countCheck` on the
-  certificate's entries written in canonical binary form. `checkRaw_eq` relates it to `check`.
+  certificate's entries written in canonical binary form by the frame scan
+  `Cslib.Complexity.PolynomialEncoding.StreamScan.blocks` (`canonFrames`). `checkRaw_eq` relates
+  it to `check`.
 * `bottleneckTravelingSalesman_mem_NP`: BOTTLENECK TRAVELING SALESMAN belongs to NP.
 
-The verifier on bit strings (`verify`, `checkRaw`), `checkRaw_eq`, `verify_of_decode`,
-`polyCheckRaw`, `polyVerify` and the proof of `bottleneckTravelingSalesman_mem_NP` follow
-`ConjunctiveBooleanQueryMemNP`; `verify_of_decode` is a copy of its private lemma of that name,
-for this module's types. `natStep`, `natFinish`, `scan_nat_aux` and `scan_nat` are copies of the
-private declarations of the same names in `KAnonymityMemNP`, `canonRaw` is the one-level form of
-its private `canonRows`, and `countCheck_canonRaw` is adapted from its private `canon_iff`.
-`decode_frameAt` extends `Cslib.Complexity.PolynomialEncoding.FrameLoop.frameAt_decode` past the
-end of the list.
+The verifier on bit strings (`verify`, `checkRaw`), `checkRaw_eq`, `polyCheckRaw`, `polyVerify`
+and the proof of `bottleneckTravelingSalesman_mem_NP` follow `ConjunctiveBooleanQueryMemNP`; the
+counting argument of `countCheck_canonFrames` is adapted from the private `canon_iff` of
+`KAnonymityMemNP`. `decode_frameAt` extends
+`Cslib.Complexity.PolynomialEncoding.FrameLoop.frameAt_decode` past the end of the list.
 -/
 
 @[expose] public section
@@ -148,11 +147,6 @@ private def pairOkRaw (c b : List Bool) : Bool :=
     (decide (decodeNat (afterFrame c) = decodeNat b) ==
       decide (decodeNat (distRaw (firstFrame c) (afterFrame c) b) = decodeNat []))
 
-/-- `pairOk` for the city `a` and each city of a certificate `w`, read on `delimit D ++ w` and
-`a`. -/
-private def rowOkRaw (c a : List Bool) : Bool :=
-  allF pairOkRaw (delimit (firstFrame c) ++ a) (afterFrame c)
-
 /-- Whether the edge from the city `a` to the city `b` is no longer than the bound, read on
 `delimit D ++ B`, `a` and `b`. -/
 private def stepOkRaw (c a b : List Bool) : Bool :=
@@ -162,17 +156,10 @@ private def stepOkRaw (c a b : List Bool) : Bool :=
 private def rotateRaw (w : List Bool) : List Bool :=
   if w.isEmpty then [] else afterFrame w ++ delimit (firstFrame w)
 
-/-- One step of the scan that writes a binary payload in canonical form: copy the bit and
-remember it. -/
-private def natStep (_ : Option Bool) (b : Bool) : Option Bool × List Bool := (some b, [b])
-
-/-- The end of that scan: append `true` when the last bit is `false`. -/
-private def natFinish (q : Option Bool) : List Bool := if q = some false then [true] else []
-
--- The one-level form of the private `canonRows` of `KAnonymityMemNP.lean`.
-/-- On a sequence of frames `w`, the same frames with each payload written in canonical binary
-form. -/
-private def canonRaw (w : List Bool) : List Bool := frameMap natStep natFinish none w
+/-- On a sequence of frames, the same frames with each payload written in canonical binary form:
+a payload whose last bit is `false` gets one more bit `true`. -/
+private def canonFrames : List Bool → List Bool :=
+  blocks [] (fun b => [true, b]) fun l => delimit (if l = some false then [true] else [])
 
 /-- The check on a raw instance `x` and a raw certificate `w`. -/
 private def checkRaw (x w : List Bool) : Bool :=
@@ -182,8 +169,9 @@ private def checkRaw (x w : List Bool) : Bool :=
     decide (decodeNat [] < decodeNat (afterFrame (afterFrame x))) &&
     frameCountEq (firstFrame x) w &&
     allF (fun N a => decide (decodeNat a < decodeNat N)) (firstFrame x) w &&
-    countCheck false (canonRaw w) [true, true] &&
-    allF rowOkRaw (delimit (firstFrame (afterFrame x)) ++ w) w &&
+    countCheck false (canonFrames w) [true, true] &&
+    allF (fun c a => allF pairOkRaw (delimit (firstFrame c) ++ a) (afterFrame c))
+      (delimit (firstFrame (afterFrame x)) ++ w) w &&
     all2 stepOkRaw (delimit (firstFrame (afterFrame x)) ++ afterFrame (afterFrame x)) w
       (rotateRaw w)
 
@@ -216,24 +204,6 @@ private theorem distRaw_eq {D : List Bool} {d : List (List ℕ)} (hD : bitDecode
     (a b : List Bool) : decodeNat (distRaw D a b) = dist d (decodeNat a) (decodeNat b) :=
   Option.some.inj (decode_frameAt (decode_frameAt hD a rfl) b rfl)
 
-private theorem pairOkRaw_eq {D : List Bool} {d : List (List ℕ)} (hD : bitDecode D = some d)
-    (a b : List Bool) : pairOkRaw (delimit D ++ a) b = pairOk d (decodeNat a) (decodeNat b) := by
-  simp only [pairOkRaw, pairOk, firstFrame_delimit, afterFrame_delimit, distRaw_eq hD]
-  rfl
-
-private theorem rowOkRaw_eq {D w : List Bool} {d : List (List ℕ)} {T : List ℕ}
-    (hD : bitDecode D = some d) (hw : bitDecode w = some T) (a : List Bool) :
-    rowOkRaw (delimit D ++ w) a = T.all (pairOk d (decodeNat a)) := by
-  simp only [rowOkRaw, firstFrame_delimit, afterFrame_delimit]
-  rw [allF_decode hw]
-  intro b v hb
-  rw [pairOkRaw_eq hD, Option.some.inj hb]
-
-private theorem stepOkRaw_eq {D Bp : List Bool} {d : List (List ℕ)} (hD : bitDecode D = some d)
-    (a b : List Bool) : stepOkRaw (delimit D ++ Bp) a b =
-      !decide (decodeNat Bp < dist d (decodeNat a) (decodeNat b)) := by
-  simp only [stepOkRaw, firstFrame_delimit, afterFrame_delimit, distRaw_eq hD]
-
 /-- A decoded list of naturals is the concatenation of the frames of its raw payloads. The private
 `eq_frames_of_bitDecode` of `MultiprocessorScheduling` states the same. -/
 private theorem frames_of_decode {w : List Bool} {T : List ℕ} (hw : bitDecode w = some T) :
@@ -259,28 +229,27 @@ private theorem decode_rotateRaw {w : List Bool} {T : List ℕ} (hw : bitDecode 
       undelimitBlocks_flatten_delimit]
     simp
 
-private theorem scan_nat_aux (p : List Bool) (q : Option Bool) :
-    scan natStep natFinish q p = p ++ natFinish (p.getLast?.or q) := by
-  induction p generalizing q with
-  | nil => rfl
-  | cons b p ih =>
-    simp only [scan, natStep, ih, List.cons_append]
-    cases p <;> simp [List.getLast?_cons]
+private theorem canonFrames_frames (ps : List (List Bool)) :
+    canonFrames (ps.map delimit).flatten = (ps.map fun p => delimit (normalizeNat p)).flatten := by
+  induction ps with
+  | nil => exact blocks_nil _ _ _
+  | cons p ps ih =>
+    have hp : delimit (normalizeNat p) = p.flatMap (fun b => [true, b]) ++
+        delimit (if p.getLast? = some false then [true] else []) := by
+      rw [← delimit_append, normalizeNat]
+      split_ifs <;> simp
+    simp only [List.map_cons, List.flatten_cons]
+    unfold canonFrames at ih ⊢
+    rw [blocks_frame, ih, hp]
+    simp only [List.nil_append, List.append_assoc]
 
-private theorem scan_nat (p : List Bool) : scan natStep natFinish none p = normalizeNat p := by
-  rw [scan_nat_aux, normalizeNat]
-  cases h : p.getLast? with
-  | none => simp [natFinish]
-  | some b => cases b <;> simp [natFinish]
-
-private theorem countCheck_canonRaw {w : List Bool} {T : List ℕ} (hw : bitDecode w = some T) :
-    countCheck false (canonRaw w) [true, true] = decide T.Nodup := by
+private theorem countCheck_canonFrames {w : List Bool} {T : List ℕ}
+    (hw : bitDecode w = some T) :
+    countCheck false (canonFrames w) [true, true] = decide T.Nodup := by
   obtain ⟨bs, rfl, rfl⟩ := frames_of_decode hw
-  have he : canonRaw (bs.map delimit).flatten =
+  have he : canonFrames (bs.map delimit).flatten =
       (((bs.map decodeNat).map encodeNat).map delimit).flatten := by
-    rw [canonRaw, frameMap_frames]
-    simp only [scan_nat]
-    rw [← encode_decoded_nat_blocks]
+    rw [canonFrames_frames, ← encode_decoded_nat_blocks]
     rfl
   rw [he]
   generalize bs.map decodeNat = T
@@ -311,23 +280,20 @@ private theorem checkRaw_eq {x w : List Bool} {i : BottleneckTravelingSalesmanIn
   have eB : decodeNat (afterFrame (afterFrame x)) = B := Option.some.inj hB
   have e0 : decodeNat [] = 0 := rfl
   simp only [checkRaw, check]
-  rw [e0, frameCountEq_decode hD, frameCountEq_decode hw, countCheck_canonRaw hw, em, eB,
+  rw [e0, frameCountEq_decode hD, frameCountEq_decode hw, countCheck_canonFrames hw, em, eB,
     allF_decode hD (Q := fun row => decide (row.length = m)) fun r row hr => by
       rw [frameCountEq_decode hr, em],
     allF_decode hw (Q := fun a => decide (a < m)) fun a v ha => by
       rw [← Option.some.inj ha, em],
     allF_decode hw (Q := fun a => T.all (pairOk d a)) fun a v ha => by
-      rw [rowOkRaw_eq hD hw, Option.some.inj ha],
+      simp only [firstFrame_delimit, afterFrame_delimit]
+      refine allF_decode hw fun b u hb => ?_
+      simp only [pairOkRaw, pairOk, firstFrame_delimit, afterFrame_delimit, distRaw_eq hD, e0,
+        ← Option.some.inj ha, ← Option.some.inj hb],
     all2_decode hw (decode_rotateRaw hw) (Q := fun a b => !decide (B < dist d a b))
       fun a b u v ha hb => by
-        rw [stepOkRaw_eq hD, eB, Option.some.inj ha, Option.some.inj hb]]
-
--- Copy of the private lemma `verify_of_decode` of `ConjunctiveBooleanQueryMemNP.lean`, for this
--- module's types.
-private theorem verify_of_decode {x w : List Bool} {i : BottleneckTravelingSalesmanInstance}
-    {T : List ℕ} (hx : bitDecode x = some i) (hw : bitDecode w = some T) :
-    verify (x, w) = check i T := by
-  simp [verify, hx, hw, checkRaw_eq hx hw]
+        simp only [stepOkRaw, firstFrame_delimit, afterFrame_delimit, distRaw_eq hD, eB,
+          ← Option.some.inj ha, ← Option.some.inj hb]]
 
 /-! ### The verifier is polynomial-time -/
 
@@ -344,17 +310,19 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
       (polyNatEq (hDist (hF.comp hF) (hF.comp hA) hA) (hDist (hF.comp hF) hA (hF.comp hA)))
       (combine (· == ·) (polyNatEq (hF.comp hA) hA)
         (polyNatEq (hDist (hF.comp hF) (hF.comp hA) hA) h0))
-  have hRow : IsPolyTime fun s => rowOkRaw (firstFrame s) (afterFrame s) :=
+  have hRow : IsPolyTime fun s =>
+      allF pairOkRaw (delimit (firstFrame (firstFrame s)) ++ afterFrame s)
+        (afterFrame (firstFrame s)) :=
     polyAllF hPair (polyPack (hF.comp hF) hA) (hF.comp hA)
   have hStep : IsPolyTime fun s =>
       stepOkRaw (firstFrame s) (firstFrame (afterFrame s)) (afterFrame (afterFrame s)) :=
     polyNotB (polyNatLt (hF.comp hA) (hDist (hF.comp hF) (hA.comp hF) (hA.comp hA)))
   have hRot : IsPolyTime rotateRaw := polyIte polyIsEmpty h0 (polyAppend hA (hF.comp polyDelimit))
-  have hCanon : IsPolyTime canonRaw := polyFrameMap _ _ _
+  have hCanon : IsPolyTime canonFrames := polyBlocks _ _ _
   have hN := hX.comp hF
   have hD := (hX.comp hA).comp hF
   have hB := (hX.comp hA).comp hA
-  have hCount : IsPolyTime fun s => countCheck false (canonRaw (W s)) [true, true] :=
+  have hCount : IsPolyTime fun s => countCheck false (canonFrames (W s)) [true, true] :=
     (polyPair (hW.comp hCanon)
       (MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst [true, true])).comp
       (isPolyTime_countCheck false)
@@ -364,7 +332,8 @@ private theorem polyCheckRaw {X W : List Bool → List Bool} (hX : IsPolyTime X)
       (polyAllF (polyFrameCountEq hF hA) hN hD)) (polyNatLt h0 hB))
       (polyFrameCountEq hN hW))
       (polyAllF (P := fun N a => decide (decodeNat a < decodeNat N)) (polyNatLt hA hF) hN hW))
-      hCount) (polyAllF hRow (polyPack hD hW) hW))
+      hCount) (polyAllF (P := fun c a => allF pairOkRaw (delimit (firstFrame c) ++ a)
+        (afterFrame c)) hRow (polyPack hD hW) hW))
     (polyAll2 hStep (polyPack hD hB) hW (hW.comp hRot))
 
 private theorem polyVerify : IsPolyTime verify := by
@@ -413,13 +382,12 @@ public theorem bottleneckTravelingSalesman_mem_NP :
     · rintro ⟨hw, T, hp, hT⟩
       refine ⟨bitEncode T, ?_, ?_⟩
       · simpa using length_bitEncode_tour_le hx hw hp
-      · rw [verify_of_decode hx (bitDecode_bitEncode _)]
-        exact check_complete hw hp hT
+      · simpa [verify, hx, checkRaw_eq hx (bitDecode_bitEncode T)] using check_complete hw hp hT
     · rintro ⟨w, -, hv⟩
       cases hw : bitDecode (α := List ℕ) w with
       | none => simp [verify, hw] at hv
       | some T =>
-        rw [verify_of_decode hx hw] at hv
+        simp only [verify, hx, hw, checkRaw_eq hx hw, Option.isSome_some, Bool.true_and] at hv
         exact check_sound hv
 
 end MetaMathlibExt.Complexity.NPComplete.BottleneckTravelingSalesman
