@@ -17,10 +17,16 @@ See also: [Newton Number eq add of exact](../newton-number-eq-add-of-exact.md).
 
 - [Splitting off the least slope of a φ-module over K_0](splitting-off-the-least-slope.md), applied repeatedly
 - [The subspaces D^μ of a φ-module over K_0](slope-filtration-of-phi-modules.md), for the description of $D^\mu$ by bounded orbits
+- [Compatible stable lattice at a slope cutoff](compatible-stable-lattice-at-a-slope-cutoff.md), for the lattice used at the cutoff $\mu_0$ in item 1
+- [Bounded Frobenius iterates above a quotient lattice](bounded-frobenius-iterates-above-a-quotient-lattice.md), for the uniform bound on lifted iterates in item 1
+- [Shrinking of finite Frobenius orbit windows](shrinking-of-finite-frobenius-orbit-windows.md), for the lattice estimate in item 2
+- [Rank bound for Frobenius nilpotence modulo p](rank-bound-for-frobenius-nilpotence-modulo-p.md), for the exponent $l$ in item 3
 
 ## Expansion
 
 Compare the statement with Katz's paper on slope filtrations of F-crystals in Astérisque 63 (1979) and find the locator there. The proof reads all four assertions off the decomposition of $D$ into pure $\varphi$-modules.
+
+An alternative proof uses lattice estimates. Fontaine–Ouyang, §8.2.2, supplies a compatible stable lattice and a uniform bound on lifted iterates for item 1, a shrinking estimate for finite orbit windows for item 2, and a rank bound for nilpotence modulo $p$ for item 3. It remains to spell out how these estimates give exactness and the two filtration identities, and how Dirichlet approximation gives rationality of the endpoint and left continuity gives attainment.
 
 ## Sources
 
