@@ -3,7 +3,13 @@
 On a rectangular grid over a commutative ring, suppose differences of distinct elements in each coordinate set are non-zero-divisors. A nonzero polynomial with separate bounds on its degrees cannot vanish at arbitrarily many grid points. Its total degree and the separate bounds give a sharp count, attained by a product of factors in single coordinates.
 
 - [A sharp lower bound for nonzero evaluations on a finite grid](lower-bound.md)
-- [Products of coordinate factors attain the grid bound](attaining-the-bound.md)
+
+## Attainment by coordinate factors
+
+- [Condition (D) on a finite grid](condition-d.md)
+- [Degrees of the coordinate-factor product](degrees-of-coordinate-factors.md)
+- [Nonzero evaluations of the coordinate-factor product](count-outside-selected-slices.md)
+- [Products of coordinate factors attain the grid bound](sharpness-by-coordinate-factors.md)
 
 ## Related results
 
@@ -15,4 +21,5 @@ On a rectangular grid over a commutative ring, suppose differences of distinct e
 
 ## Sources
 
-- Anurag Bishnoi, Pete L. Clark, Aditya Potukuchi and John R. Schmitt, [*On Zeros of a Polynomial in a Finite Grid*](https://doi.org/10.1017/S0963548317000566), *Combinatorics, Probability and Computing* 27 (2018), 310–333. Locators refer to [arXiv:1508.06020v2](https://arxiv.org/abs/1508.06020v2), the version read: §1.1, p. 2; Theorem 1.2, p. 4; §2.1, pp. 5–6; §§3.1–3.3, pp. 7–9.
+- Anurag Bishnoi, Pete L. Clark, Aditya Potukuchi and John R. Schmitt, [*On zeros of a polynomial in a finite grid*](https://arxiv.org/pdf/1508.06020v2), arXiv:1508.06020v2, §1.1, p. 2; Theorem 1.2, p. 4; §2.1, pp. 5–6; §§3.1–3.3, pp. 7–9. The [v2 listing](https://arxiv.org/abs/1508.06020v2) dated 12 June 2017 reports acceptance for *Combinatorics, Probability and Computing* (listing read 19 December 2026).
+- Anurag Bishnoi, Pete L. Clark, Aditya Potukuchi and John R. Schmitt, [*On Zeros of a Polynomial in a Finite Grid*](https://doi.org/10.1017/S0963548317000566), *Combinatorics, Probability and Computing* **27** (2018), 310–333 (not read; unverified).
