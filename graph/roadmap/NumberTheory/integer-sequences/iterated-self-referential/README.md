@@ -25,3 +25,5 @@ Collatz problem, EKG, Stern diatomic, Hofstadter, Golomb, Ulam, Ducci, Josephus 
 - [Differences of Collatz stopping times (conjecture)](oeis-a153330/README.md)
 - [Zeros and signs of an XOR recurrence (conjecture)](oeis-a182510/README.md)
 - [Lambek–Moser classification of relatively prime orbits](pairwise-coprime-iterates-iff.md)
+
+- [The hyperoperation hierarchy](the-hyperoperation-hierarchy/README.md)
