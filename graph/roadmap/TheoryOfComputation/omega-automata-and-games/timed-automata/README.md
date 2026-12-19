@@ -5,7 +5,7 @@ and constrain their transitions by comparing real-valued clocks with rational co
 automata accept the same timed languages, which are closed under union and intersection but not under
 complementation, and whose universality problem is undecidable; deterministic timed Muller automata are closed under
 all Boolean operations. Emptiness is decided by the region construction, in
-[timed and infinite-state verification](../../../Logic/temporal-logic/timed-and-infinite-state-verification/README.md).
+[timed and infinite-state verification](../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/README.md).
 
 - [Timed words and timed languages](timed-words-and-timed-languages.md)
 - [Timed Büchi automata and timed regular languages](timed-buchi-automata.md)

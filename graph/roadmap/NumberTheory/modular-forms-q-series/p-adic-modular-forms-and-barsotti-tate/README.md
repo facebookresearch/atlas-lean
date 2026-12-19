@@ -14,4 +14,4 @@ A graduate-to-frontier roadmap for $p$-adic modular forms, Barsotti–Tate group
 - [Hecke operators](../hecke-operators/README.md)
 - [Deformations and p-divisible groups](../../../AlgebraicGeometry/abelian-varieties/deformations-and-p-divisible-groups/README.md)
 - [Hasse invariant and the Legendre curve](../../../AlgebraicGeometry/elliptic-curves/hasse-invariant-and-the-legendre-curve/README.md)
-- [p-adic Hodge theory](../../algebraic-number-theory/galois-representations/p-adic-hodge-theory/README.md)
+- [p-adic Hodge theory](../../algebraic-number-theory/galois-representations/fontaine-period-rings/p-adic-hodge-theory/README.md)

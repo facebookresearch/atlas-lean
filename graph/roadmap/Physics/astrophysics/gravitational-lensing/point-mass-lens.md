@@ -22,7 +22,11 @@ None.
 
 ## Proof depends on
 
-- [Magnification of a thin gravitational lens from its convergence and shear](magnification-from-convergence-and-shear.md)
+None.
+
+## Background
+
+- [Magnification of a thin gravitational lens from its convergence and shear](magnification-from-convergence-and-shear.md): an alternative way to compute the magnifications, used in the Expansion.
 
 ## Expansion
 

@@ -30,7 +30,7 @@ The second denominator is exactly twice the first: $10000=100^2$, hence $\ln 100
 ## Depends on
 
 - [One-loop beta coefficient for three colors](one-loop-beta-coefficient.md)
-- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
+- [Real logarithm](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
 
 ## Proof depends on
 

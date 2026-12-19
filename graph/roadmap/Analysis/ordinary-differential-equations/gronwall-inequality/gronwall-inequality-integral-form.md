@@ -13,7 +13,7 @@ No continuity or boundedness of $u$ is assumed.
 ## Informally uses
 
 - [Monotonicity of the integral of integrable functions](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral-mono.md)
-- [Power series of the real exponential function](../../special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the real exponential function](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Sources
 

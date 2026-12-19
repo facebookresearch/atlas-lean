@@ -16,7 +16,7 @@ from pathlib import Path
 
 SCRIPT = Path(__file__).resolve().with_name("check_quoted_passages.py")
 PAGE = "graph/roadmap/Algebra/groups/a-page.md"
-LEAN = "MathlibExt/Algebra/Example.lean"
+LEAN = "library/MathlibExt/Algebra/Example.lean"
 QUOTE = "every finite group of odd order is solvable"  # 43 bytes, 8 words
 OTHER = "a second passage of the same work quoted here"
 BASE_PAGE = "# A page\n\nThe statement.\n\nA remark.\n"
@@ -183,7 +183,7 @@ class QuotedPassagesTest(unittest.TestCase):
         self.assertEqual(self.change("graph/roadmap/Algebra/new-page.md", f'# New\n\nHe wrote "{QUOTE}".\n'),
                          [f"REPORT [quotes]: graph/roadmap/Algebra/new-page.md:3: a new quoted passage of 43 bytes,"
                           " 8 words"])
-        self.assertEqual(len(self.change("MathlibExt/New.lean", f'/-- He wrote "{QUOTE}". -/\ndef z : Nat := 3\n')), 1)
+        self.assertEqual(len(self.change("library/MathlibExt/New.lean", f'/-- He wrote "{QUOTE}". -/\ndef z : Nat := 3\n')), 1)
 
     def test_report_mode_never_fails_and_enforce_does(self) -> None:
         self.repo.write(PAGE, BASE_PAGE + f'\nHe wrote "{QUOTE}".\n')
