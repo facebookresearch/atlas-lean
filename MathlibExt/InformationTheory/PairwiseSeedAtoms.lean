@@ -17,8 +17,11 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.5, p. 75. The exercise asks for cardinal lower bounds on uniform families and
-their random-bit consequence. The weighted atom bound, its equality conditions and the
-finite-field attaining family are established here.
+their random-bit consequence. The weighted atom bound and its equality conditions are
+established here. The attaining family is the classical orthogonal array OA$(q^2,q+1,q,2)$
+over a finite field, written as lines with a slope coordinate; see
+A. B. Owen, *Orthogonal Arrays for: Computer Experiments, Visualization, and Integration in
+high dimensions* (StatLib notes), section "GF Arrays" (not read; unverified).
 -/
 
 open Finset
@@ -258,8 +261,11 @@ is $c$. The $q+1$ columns are pairwise uniform and the $q^2$ positive seeds meet
 $1+N(M-1)$ bound exactly. The construction works in every characteristic.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Construction 3.23 and Proposition 3.24, p. 65, give the affine family on field inputs.
-The extra slope column and the equality in Problem 3.5(3), p. 75, are verified here. -/
+§3.5.2, Construction 3.23 and Proposition 3.24, p. 65, give the related affine family on field
+inputs. With the extra slope column, the family is the classical orthogonal array
+OA$(q^2,q+1,q,2)$ over a finite field:
+A. B. Owen, *Orthogonal Arrays for: Computer Experiments, Visualization, and Integration in
+high dimensions* (StatLib notes), section "GF Arrays" (not read; unverified). -/
 public theorem affine_saturation (F : Type*) [Field F] [Fintype F] [DecidableEq F] :
     let H (s : F × F) : Option F → F := fun i ↦ i.elim s.1 (fun x ↦ s.1 * x + s.2)
     let q := Fintype.card F
