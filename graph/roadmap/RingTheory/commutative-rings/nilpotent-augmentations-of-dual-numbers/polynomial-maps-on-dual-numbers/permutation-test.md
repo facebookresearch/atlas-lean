@@ -19,10 +19,13 @@ There is no restriction on $f_1$. Let $B$ count the pairs of functions $(U,V)$ o
 - Theorem 4.1 (v4, p. 8) uses the evaluation rule on each fiber of $D\to R$. A nonunit of the finite ring is a zero divisor: a nonzero annihilator of $f_0^{\prime}(a)$ would give distinct inputs with the same image. Conversely, bijectivity on $R$ fixes the ordinary coordinate of a preimage, and a unit derivative makes multiplication on its infinitesimal coordinate bijective.
 - [An injective map from a finite set to itself is surjective](../../../../SetTheory/finite-sets/injective-self-map-finite-set-surjective.md), for passing from injectivity of a self-map of a finite set to bijectivity.
 - For Corollary 4.4 (v4, p. 9), the three value tables determine the induced map; the third can be any polynomial function independently of the realizable first two.
+- [A polynomial permutation of the dual numbers induces a permutation of the base ring](polynomial-permutation-descends-to-base-ring.md)
+- [A nonunit derivative causes a collision in a dual-number fiber](nonunit-derivative-causes-fiber-collision.md)
 
 ## Expansion
 
-Formalize the finite-ring permutation test and the resulting count in Al-Ezeh–Al-Maktry–Frisch, Theorem 4.1 and Corollary 4.4 (v4, pp. 8–9).
+
+The scalar-coordinate and nonunit-collision lemmas give the forward implication of Theorem 4.1 (v4, p. 8). The converse uses cancellation by a unit derivative within each fiber and the finiteness of the dual-number ring. The count in Corollary 4.4 (v4, p. 9) requires the three-table classification restricted to permutations, with an independent choice of the infinitesimal value table for each realizable pair of scalar values and unit derivative values.
 
 ## Related results
 
