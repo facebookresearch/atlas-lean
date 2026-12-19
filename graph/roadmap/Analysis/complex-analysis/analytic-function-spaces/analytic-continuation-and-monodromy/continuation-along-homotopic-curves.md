@@ -26,6 +26,9 @@ Let $U$ be a plane region. Let $\gamma_0$ and $\gamma_1$ be curves in $U$ from $
 
 Attach uniform continuity on the compact homotopy rectangle and the propagation of agreement through a finite chain of parameter neighborhoods in Theorem 4.9.10 (p. 43).
 
+- Prove that if $H:[0,1]\times[0,1]\to U$ is a homotopy of $\gamma_0$ and $\gamma_1$ in $U$ fixing $a$ and $b$, $\gamma_s=H(\cdot,s)$, and $(h_1,E_1),\dots,(h_n,E_n)$ is a continuation of $A$ along $\gamma_s$ with a partition $0=t_0<\dots<t_n=1$ and $\gamma_s([t_{i-1},t_i])\subseteq E_i$, then there is $\delta>0$ such that the same chain is a continuation of $A$ along $\gamma_{s_1}$ whenever $|s-s_1|<\delta$ (Ash and Novinger, 2004, §4.9, proof of Theorem 4.9.10, p. 43).
+- Prove that if, for each $s\in[0,1]$, the terminal elements $(g_s,D_s)$, whose discs all contain the common endpoint $b$ of the curves, satisfy $g_s=g_{s_1}$ on $D_s\cap D_{s_1}$ for all $s_1$ in an open interval about $s$, then $g_0=g_1$ on $D_0\cap D_1$ (stated without proof in Ash and Novinger, 2004, §4.9, proof of Theorem 4.9.10, p. 43).
+
 ## Sources
 
 - Robert B. Ash and W. P. Novinger, *Complex Variables*, second edition (authors’ 2004 electronic text), chapter 4, §4.9, Theorem 4.9.10, pp. 42–43; endpoint convention in Definition 4.9.9, p. 42. [Original chapter on Robert Ash’s faculty site](https://faculty.math.illinois.edu/~r-ash/CV/CV4.pdf); [copy read: Internet Archive capture of 3 October 2022](https://web.archive.org/web/20221003075635id_/https://faculty.math.illinois.edu/~r-ash/CV/CV4.pdf).
