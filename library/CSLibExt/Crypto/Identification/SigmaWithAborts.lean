@@ -17,7 +17,10 @@ A **Sigma protocol with aborts** for a relation `Rel : X → W → Prop` is a th
 the shape of `SigmaProtocol` in which the prover may refuse to answer: holding `(x, w)` and coins
 `k : K`, the prover sends the commitment `commit x w k : Cm`, receives a challenge `e : Ch`, and
 replies with `respond x w k e : Option Z`, where `some z` is the response `z` and `none` is the
-abort symbol `⊥`. The verifier checks a response with `verify x a e z`, and never sees `⊥`.
+abort symbol `⊥`. An abort is the protocol's third message: the verifier, as a participant,
+receives it, and `transcript` records it as `none`. The verification predicate `verify x a e z` is
+applied only to an ordinary response `z`; it takes no `⊥`, and whether an aborted run counts as
+accepted or rejected is left open.
 
 * `SigmaProtocolWithAborts.CompleteUpToAborts`: every non-aborting answer of the honest prover on a
   statement–witness pair in the relation is accepted.
@@ -25,9 +28,11 @@ abort symbol `⊥`. The verifier checks a response with `verify x a e z`, and ne
   challenge; the response of an aborted run is `none`.
 * `SigmaProtocolWithAborts.acceptedView`: for a fixed challenge `e`, the honest prover's output
   with the commitment of an aborted run erased: `some (a, z)` when the prover answers `z`, and
-  `none` when it aborts.
+  `none` when it aborts. The abort probability is kept, as the mass of `none`; this is not the
+  transcript law conditioned on not aborting.
 * `SigmaProtocolWithAborts.NonAbortSpecialHVZK`: a simulator that receives the statement and the
-  challenge outputs exactly the accepted view, for every challenge.
+  challenge outputs exactly the accepted view, for every challenge. The simulator is any function
+  to distributions, with no efficiency condition.
 
 Every Sigma protocol is a Sigma protocol with aborts that never aborts
 (`SigmaProtocol.toWithAborts`). For it, completeness up to aborts is completeness
@@ -59,8 +64,10 @@ namespace Cslib.Crypto.Identification
 /-- **A Sigma protocol with aborts** for the relation `Rel`: statements in `X`, witnesses in `W`,
 prover coins in `K`, commitments in `Cm`, challenges in `Ch` and responses in `Z`. The prover sends
 the commitment `commit x w k`, receives a challenge `e`, and replies with `respond x w k e`, which
-is `some z` for the response `z` or `none` for the abort symbol `⊥`. The verifier checks a response
-`z` to the challenge `e` on the commitment `a` with `verify x a e z`. As in `SigmaProtocol`, all of
+is `some z` for the response `z` or `none` for the abort symbol `⊥`. An abort is sent to the
+verifier as the third message. The verification predicate `verify x a e z` checks an ordinary
+response `z` to the challenge `e` on the commitment `a`; it takes no `⊥`, and the structure does
+not say whether an aborted run is accepted or rejected. As in `SigmaProtocol`, all of
 the prover's randomness is the coins `k`, drawn before the commitment, and the challenge is drawn
 uniformly when transcripts are sampled (`SigmaProtocolWithAborts.transcript`).
 
@@ -117,7 +124,8 @@ noncomputable def transcript [Fintype Ch] [Nonempty Ch] (x : X) (w : W) :
 /-- **The accepted view** for the statement `x`, the witness `w` and a **fixed** challenge `e`:
 the honest prover's output with uniform coins `k`, with the commitment of an aborted run erased.
 It is `some (commit x w k, z)` when `respond x w k e = some z`, and `none` when the prover
-aborts. -/
+aborts. The probability of aborting is kept, as the probability of `none`: the accepted view is
+not the law of the transcript conditioned on not aborting. -/
 noncomputable def acceptedView (x : X) (w : W) (e : Ch) : PMF (Option (Cm × Z)) :=
   (Cslib.Probability.PMF.uniformOfFintype K).map fun k =>
     (P.respond x w k e).map fun z => (P.commit x w k, z)
@@ -131,11 +139,12 @@ equals `sim x e`. The equality is exact (perfect zero knowledge).
 Source: [M. Barbosa et al., *Fixing and Mechanizing the Security Proof of Fiat-Shamir with Aborts
 and Dilithium* (§2, Definition 1, p. 7)][barbosa2023fixing] (Cryptology ePrint Archive
 2023/246; refereed version [CRYPTO 2023][barbosa2023fixingcrypto] (not read; unverified))
-defines accepting honest-verifier zero knowledge (acHVZK), in which a simulator given only the
-public key outputs whole transcripts that are statistically close to honest transcripts
-conditioned on not aborting. The form here, perfect and per challenge, with an aborted run
-recorded as `none` and its commitment erased, is this definition's convention; the per-challenge
-simulator is the one of `SigmaProtocol.SpecialHVZK`. -/
+defines accepting honest-verifier zero knowledge (acHVZK), in which a polynomial-time simulator
+given only the public key outputs whole transcripts that are statistically close to honest
+transcripts conditioned on not aborting. The form here, perfect and per challenge, with an aborted
+run recorded as `none` and its commitment erased, is this definition's convention; the
+per-challenge simulator is the one of `SigmaProtocol.SpecialHVZK`. Here `sim` is any function to
+distributions: no efficiency condition is placed on it. -/
 def NonAbortSpecialHVZK (sim : X → Ch → PMF (Option (Cm × Z))) : Prop :=
   ∀ x w, P.Rel x w → ∀ e, P.acceptedView x w e = sim x e
 
