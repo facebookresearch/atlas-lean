@@ -11,3 +11,5 @@ Symplectic lift of Anosov flows to the punctured cotangent bundle, Faure–Sjös
 - [Global microlocal propagation estimate along Anosov bicharacteristics](propagation-along-anosov-bicharacteristics.md)
 - [Fredholm property of the Anosov generator on anisotropic Sobolev spaces](fredholm-property-of-anosov-generator.md)
 - [Independence of Pollicott–Ruelle resonances from the escape function](independence-of-resonances-from-escape-function.md)
+- [Invertibility of the semiclassically absorbed Anosov generator](invertibility-of-semiclassically-absorbed-anosov-generator.md)
+- [High-half-plane injectivity of the Anosov generator](high-half-plane-injectivity-of-anosov-generator.md)
