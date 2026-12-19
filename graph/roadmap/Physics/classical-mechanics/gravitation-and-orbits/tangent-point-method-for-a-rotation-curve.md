@@ -2,7 +2,7 @@
 
 For a disk in circular rotation with angular speed decreasing outward, the largest line-of-sight velocity seen along an inner sight line comes from its tangent point at radius $R_0\sin l$, where the rotation speed is that maximum plus $V_0\sin l$.
 
-Let a flat disk rotate about its centre with angular speed $\Omega(R)$ at radius $R$, where $\Omega : (0, \infty) \to \mathbb R$ is strictly decreasing, and let all matter move on circular orbits in the disk plane. An observer at radius $R_0 > 0$ moves with the local circular velocity $V_0 = \Omega(R_0)R_0$. A sight line in the plane at longitude $l \in (0, \pi/2)$, measured from the direction to the centre, reaches the point at distance $s \ge 0$, at radius $R(s) = \sqrt{R_0^2 + s^2 - 2R_0s\cos l}$. The line-of-sight velocity of that point relative to the observer is
+Let a flat disk rotate about its centre with angular speed $\Omega(R)$ at radius $R$, where $\Omega : \mathbb R \to \mathbb R$ is strictly decreasing on $(0, \infty)$, and let all matter move on circular orbits in the disk plane. An observer at radius $R_0 > 0$ moves with the local circular velocity $V_0 = \Omega(R_0)R_0$. A sight line in the plane at longitude $l \in (0, \pi/2)$, measured from the direction to the centre, reaches the point at distance $s \ge 0$, at radius $R(s) = \sqrt{R_0^2 + s^2 - 2R_0s\cos l}$. The line-of-sight velocity of that point relative to the observer is
 
 $$
 v(s) = \big(\Omega(R(s)) - \Omega(R_0)\big)R_0\sin l.
@@ -18,19 +18,12 @@ $$
 V(R_0\sin l) = v_t + V_0\sin l.
 $$
 
-Sweeping $l$ over $(0, \pi/2)$ recovers $V$ on $(0, R_0)$ from the terminal velocities. The fourth quadrant, $l \in (-\pi/2, 0)$, is the mirror case with the most negative velocity and $|\sin l|$.
+## Remarks
 
-## Depends on
+The source's claims beyond the statement above.
 
-None.
-
-## Proof depends on
-
-None.
-
-## Expansion
-
-$R(s)^2 = (s - R_0\cos l)^2 + R_0^2\sin^2 l$ gives part 1. Since $\sin l > 0$ and $\Omega$ is strictly decreasing, $v(s)$ is a strictly decreasing function of $R(s)$, hence maximal exactly where $R(s)$ is minimal; positivity of $v_t$ is $\Omega(R_0\sin l) > \Omega(R_0)$. Part 3 multiplies out $\Omega(R_0\sin l)R_0\sin l$. The velocity formula itself is the projection of the relative circular velocity onto the sight line, which the source derives.
+- "In the first Galactic quadrant the terminal velocity is the most positive velocity in H i spectra, whereas in the fourth Galactic quadrant it is the most negative velocity. By measuring the terminal velocity along all lines of sight between Galactic longitudes $-90^\circ$ and $+90^\circ$ it is possible to derive a measurement of the rotation curve of the inner Galaxy along the 'locus of subcentral points'" (McClure-Griffiths and Dickey, §1).
+- "Using terminal velocities measured from the SGPS data and the circular velocity relation that $\Theta(R) = |v_{\mathrm{LSR}}| + \Theta_0 |\sin l|$ we have calculated the rotation curve for $3 \le R \le 8$ kpc" (§4.3).
 
 ## Sources
 
