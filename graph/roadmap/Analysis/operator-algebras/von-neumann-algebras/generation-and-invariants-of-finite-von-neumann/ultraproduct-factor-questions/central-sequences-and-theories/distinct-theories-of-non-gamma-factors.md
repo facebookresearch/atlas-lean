@@ -22,10 +22,12 @@ No separability or finiteness hypotheses beyond those in the question are assume
 ## Proof depends on
 
 No solution is assumed by this question node. A selected resolution must supply its own proof prerequisites.
+- [Countably many theories of Connes-embeddable full factors](countably-many-theories-of-connes-embeddable-full-factors.md)
+- [Continuum many theories of full factors](continuum-many-theories-of-full-factors.md)
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+Using the central-sequence conventions above, the [countable family of Connes-embeddable full factors](countably-many-theories-of-connes-embeddable-full-factors.md) answers the pair question affirmatively. The [continuum family of full factors](continuum-many-theories-of-full-factors.md) answers the second question as written, without asserting Connes embeddability for that family. The [separation of free group and projective special linear group factors](free-group-and-projective-special-linear-factor-theories.md) gives a concrete instance of elementary inequivalence. A proof-level expansion still needs the ultraproduct Bass–Serre rigidity argument (Peterson, Theorem 7.12) and the use of the Boutonnet–Chifan–Ioana theorem in the continuum construction (Peterson, §1, pp. 4–5).
 
 ## Sources
 
