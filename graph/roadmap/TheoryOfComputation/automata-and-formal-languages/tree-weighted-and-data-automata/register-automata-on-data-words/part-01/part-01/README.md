@@ -1,6 +1,7 @@
 # Register automata on data words (part-01) (part 1 of 15)
 
 - [Register automata on data words](register-automata-on-data-words.md)
+- [A lossy counter machine has finitely many reachable configurations exactly when its bad run encodings form a DRA language](lcm-finiteness-is-dra-membership-of-the-bad-encodings.md)
 - [Deterministic membership of one-register automata is undecidable](deterministic-membership-for-one-register-automata.md)
 - [Alternating register automata on data trees become undecidable with upward moves or two registers](alternating-register-automata-on-data-trees.md)
 - [Visibly pushdown register automata](visibly-pushdown-register-automata.md)
