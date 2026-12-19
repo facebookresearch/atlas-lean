@@ -13,3 +13,6 @@ Reductive groups over archimedean and non-archimedean local fields and their rep
 - [Reductive group structure, Bernstein decomposition, and explicit Satake theory](reductive-structure-and-satake-theory/README.md)
 - [Arch Datum RLinear Combination](exists-lincomb.md)
 - [Arch Datum RDerivative](exists-w-eq-fderiv-within-mul.md)
+- [Local Arthur parameters for quasi-split unitary groups](local-arthur-parameters-for-quasi-split-unitary-groups.md)
+- [Induction of local Arthur packets for unitary groups](induction-of-local-arthur-packets-for-unitary-groups.md)
+- [Pairing for induced local Arthur packets of unitary groups](pairing-for-induced-local-arthur-packets-of-unitary-groups.md)
