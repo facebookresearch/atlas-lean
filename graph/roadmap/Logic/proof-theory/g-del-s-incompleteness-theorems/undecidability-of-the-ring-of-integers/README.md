@@ -10,9 +10,8 @@ The first-order theories of the natural numbers and of the ring of integers in t
 - [Extension by definition of a relation symbol preserves provability and definability](extension-by-defined-relation-symbol.md)
 - [Extension by definition of a function symbol preserves provability and definability](extension-by-defined-function-symbol.md)
 - [Relations definable in the standard model of arithmetic are definable in the language of rings](definability-transfers-to-ring-language.md)
-- [Relations definable in the standard model of arithmetic are represented in true arithmetic](definability-gives-representability-in-th-n.md)
+- [Every decidable relation is represented in the complete ring theory of the natural numbers](definability-gives-representability-in-th-n.md)
 - [Effective Gödel numbering of the language of rings and its numerals](effective-godel-numbering-of-ring-language.md)
-- [Decidability of a decision problem does not depend on the encoding](coding-invariance-of-sentence-decidability.md)
 
 ## Sources
 
@@ -20,5 +19,5 @@ The first-order theories of the natural numbers and of the ring of integers in t
 - The Open Logic Project, *The Open Logic Text*, complete build, release 17052d6 (2026-11-30), <https://builds.openlogicproject.org/open-logic-complete.pdf>, CC BY 4.0: Sections 25.1, 25.5, 33.2, 33.4, 34.2–34.5, 36.10 and 37.9.
 - Lorenz Halbeisen and Regula Krapf, *Gödel's Theorems and Zermelo's Axioms: A Firm Foundation of Mathematics*, Birkhäuser, Basel, 2020 (not read; unverified); read in Lorenz Halbeisen's ETH Zürich lecture notes, Chapter 6 (file dated 2019-10-29), <https://people.math.ethz.ch/~halorenz/4students/LogikGT/Ch06.pdf>: Theorems 6.1 and 6.2, pp. 69–73.
 - Lou van den Dries, *Mathematical Logic (Math 570) Lecture Notes*, Fall Semester 2007, <https://users.math.cas.cz/~jerabek/teaching/mathlog/vddries.pdf>: Sections 4.5, 5.5 and 5.6.
+- Erich Grädel, *Mathematische Logik II* (RWTH Aachen, WS 2012/13), Chapter 2 ("Gödel's Incompleteness Theorems", file dated 2014-11-29), <https://www.logic.rwth-aachen.de/files/MaLo2-WS12/goedel.pdf>: Section 2.2, pp. 3–4 and pp. 6–7.
 - E. Jeřábek, "Recursive functions and existentially closed structures", *Journal of Mathematical Logic* 20(1):2050002, 2020, doi:10.1142/S0219061320500026 (not read; unverified); read as arXiv:1710.09864v2, <https://arxiv.org/abs/1710.09864v2>: Section 2.2, pp. 6–7.
-- Bjorn Poonen, "Undecidable problems: a sampler", in J. Kennedy (ed.), *Interpreting Gödel: Critical Essays*, Cambridge University Press, 2014, pp. 211–241, <https://doi.org/10.1017/CBO9780511756306.015> (not read; unverified); read as arXiv:1204.0299v2, <https://arxiv.org/abs/1204.0299v2>: Section 2, Remark 2.2, p. 2.
