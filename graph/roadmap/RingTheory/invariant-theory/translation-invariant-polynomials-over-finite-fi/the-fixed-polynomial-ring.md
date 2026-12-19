@@ -20,10 +20,12 @@ The translation equalities are in the polynomial ring, not just equalities of fu
 
 - [Polynomial shift](../../../Analysis/special-functions/bernoulli-polylog-clausen/inverting-shift-and-difference-operators/chapter5-polynomial-shift.md), for the action on the factors in the product.
 - [A polynomial over an integral domain has at most as many roots as its degree](../../../Algebra/zeros-of-polynomials/card-roots-le-degree.md), to see that the remainder of $g-g(0)$ on division by $P_S$ vanishes when it vanishes on all of $S$.
+- [The translation-invariant quotient after subtracting the constant term](translation-invariant-quotient.md), for the induction step that lowers the degree while preserving translation invariance.
 
 ## Expansion
 
-Formalize the characterization by composition with the subspace root product in Reis, §2, Theorem 1 (p. 3).
+
+Use the translation-invariant quotient after subtracting the constant term for the degree-reducing step in Reis, §2, Theorem 1 (p. 3). Complete the induction that expresses each fixed polynomial as a composition with $P_S$, the converse using the translation invariance of $P_S$, and the degree divisibility conclusion.
 
 ## Related results
 
