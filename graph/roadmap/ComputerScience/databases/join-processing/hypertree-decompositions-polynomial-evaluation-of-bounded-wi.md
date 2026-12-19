@@ -41,8 +41,7 @@ A good expansion adds a page for each pending prerequisite below and links it un
 
 ## Proof depends on
 
-- [Output-polynomial evaluation of projected acyclic CQs](output-polynomial-evaluation-of-projected-acyclic-cqs.md)
-- [Yannakakis' algorithm for acyclic join queries](yannakakis-algorithm-for-acyclic-join-queries.md)
+- [Yannakakis' algorithm for acyclic join queries](yannakakis-algorithm-for-acyclic-join-queries.md) (output-polynomial evaluation of the projected acyclic query)
 
 ## Sources
 

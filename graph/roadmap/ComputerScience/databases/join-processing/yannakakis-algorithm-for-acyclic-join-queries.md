@@ -10,12 +10,17 @@ whether $q$ holds on a database $D$ in time $O(\|D\| \log \|D\| \cdot \|q\|)$.
 ## Depends on
 
 - [Answers of a conjunctive query](../conjunctive-queries/answers-of-a-conjunctive-query.md)
+- [Join tree](has-join-tree.md)
+- [Full semijoin reducer](has-full-reducer.md)
+- [Full natural join](full-join.md)
+- [Projection of a relation](../relational-algebra/project.md)
 - [One semijoin command](semijoin-step.md)
 - [Running a semijoin program](run-semijoins.md)
 - [Characterizations of acyclic database schemas](characterizations-of-acyclic-database-schemas.md)
 
 ## Proof depends on
 
+- [Subtree projection before leaf removal](projected-acyclic-evaluation/subtree-projection.md)
 - [Characterizations of acyclic database schemas](characterizations-of-acyclic-database-schemas.md)
 - [Join trees of acyclic conjunctive queries can be computed in linear time](../tractable-conjunctive-queries/join-processing-proof-ingredients/join-trees-of-acyclic-cqs-in-linear-time.md)
 - [Semijoin recurrence along a join tree for Boolean acyclic queries](../tractable-conjunctive-queries/join-processing-proof-ingredients/semijoin-recurrence-along-a-join-tree.md)
