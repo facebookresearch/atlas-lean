@@ -13,9 +13,9 @@ $$
 $$
 
 where $\ln$ is the
-[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md) and
+[real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md) and
 $\sqrt{\cdot}$ the
-[real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md).
+[real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md).
 The source states the result without restricting $N$; for $N = 1$ the prescribed rate is $0$, outside the range
 $\eta > 0$ of the
 [loss bound in terms of the best expert's loss](loss-bound-of-the-exponentially-weighted-forecaster-in-terms-of-the-best-loss.md)
@@ -24,15 +24,15 @@ on which its proof rests, so the statement takes $N \ge 2$.
 ## Depends on
 
 - [Exponentially weighted average forecaster with time-varying learning rates](exponentially-weighted-average-forecaster.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 
 - [Loss bound of the exponentially weighted average forecaster in terms of the best expert's loss](loss-bound-of-the-exponentially-weighted-forecaster-in-terms-of-the-best-loss.md)
-- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
-- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Power series of the exponential function](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
+- [Real logarithm](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Sources
 

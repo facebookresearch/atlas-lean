@@ -13,7 +13,7 @@ by $P(z,w)=w^2+z^3$, using $w$ as the polynomial variable. The Weierstrass quoti
 
 ## Proof depends on
 
-- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md): the displayed quotient and the coefficients of the remainder are holomorphic.
+- [The complex exponential is holomorphic and equal to its own derivative](../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): the displayed quotient and the coefficients of the remainder are holomorphic.
 - [Weierstrass division theorem, uniqueness](weierstrass-division-unique.md): multiplying $ze^w$ by $w^2+z^3$ recovers exactly the two terms containing $e^w$. The remaining two terms form a polynomial in $w$ of degree less than two, so uniqueness identifies this quotient and remainder.
 
 ## Sources
