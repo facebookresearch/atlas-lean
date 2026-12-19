@@ -46,8 +46,7 @@ def decodes {A E : Type*} [DecidableEq A] (l r : E → A) (script : List E) (b :
 
 /-- **A command has a private cut when no other allowed swap crosses it.**
 For each named edge, its two endpoints lie on opposite sides of a Boolean cut of the cells.
-All other allowed edges have both endpoints on the same side. This is the cut description
-of a forest of distinct edges: it also admits isolated tape cells and disconnected trees.
+All other allowed edges have both endpoints on the same side.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, integer tape cells and head motion, p. 3,
@@ -134,7 +133,7 @@ private theorem foldComm {A E : Type*} [DecidableEq A] (l r : E → A) (e : E) (
     · simpa only [fire,ite_eq_right same,↓reduceIte] using ih.mul_left ((disjointMoves same).symm)
 
 /-- **Boundedly many omissions expose every ambiguous script on a cut-separated tape.**
-Take finitely many allowable named swaps with private cuts, as on any finite forest. Each
+Take finitely many allowable named swaps with private cuts. Each
 edge has at most the supplied number of other edges touching either endpoint. For any fixed
 script, decoding at one more than this bound, decoding at all skip budgets, and using no
 edge twice are equivalent. The final tape is a permutation of distinct initial names; the
@@ -143,7 +142,7 @@ missing commands themselves, not only their number, must be determined.
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, integer tape cells and head motion, p. 3,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. The lecture
-supplies addressed swaps. The bounded diagnosis criterion is local. Proved here. -/
+supplies addressed tape cells. The bounded diagnosis criterion is local. Proved here. -/
 theorem criterion {A E : Type*} [DecidableEq A] [Fintype E] [DecidableEq E]
     (l r : E → A) (cuts : privateCuts l r) (s : List E) (m : ℕ)
     (cap : ∀ e, (univ.filter (fun f => f ≠ e ∧
@@ -237,13 +236,14 @@ private theorem four {A : Type*} (p g : Equiv.Perm A) (ne : p ≠ 1) (invol : p 
     intro h; apply r; apply mul_left_cancel (a:=p); simpa only [←mul_assoc] using h
   cases a <;> cases b <;> cases c <;> cases d <;> simp_all [eq_comm]
 
-/-- **A double star first loses history decoding at its full local skip budget.**
+/-- **A double star first loses history decoding one omission past its number of spokes.**
 Use two center cells and one new leaf for every name in a finite list of distinct spokes.
 Each spoke may be attached to either center; the order of the spokes is arbitrary. The
 script exchanges the centers, offers each spoke once, and then exchanges the centers again.
 All histories with at most the number of spokes omitted are distinguished by their final
 tapes. Omitting every spoke and either one of the center commands gives a collision at the
-next budget. In particular the four-cell line needs three omissions in its first collision.
+next budget. In particular, on the four-cell line this script first collides at three
+omissions.
 
 Source: J. Erickson, Models of Computation, Fall 2016 lecture, compilation updated 28 December
 2018, Lecture 6, §6.2, integer tape cells and head motion, p. 3,
