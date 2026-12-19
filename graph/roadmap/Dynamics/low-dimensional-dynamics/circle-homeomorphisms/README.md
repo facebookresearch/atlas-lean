@@ -12,3 +12,5 @@ A homeomorphism of the circle preserves or reverses cyclic order. For one that p
 - [Rokhlin’s inequality for partition entropy rates](rokhlin-partition-rate-inequality.md)
 - [Fourier coefficients determine a circle probability](circle-probabilities-by-fourier.md)
 - [Haar probability is the unique invariant law of an irrational rotation](irrational-rotation-haar-uniqueness.md)
+- [Cyclic order of a rational periodic orbit](cyclic-order-of-a-rational-periodic-orbit.md)
+- [Lift criterion for conjugacy to a rational rotation](lift-criterion-for-conjugacy-to-a-rational-rotation.md)
