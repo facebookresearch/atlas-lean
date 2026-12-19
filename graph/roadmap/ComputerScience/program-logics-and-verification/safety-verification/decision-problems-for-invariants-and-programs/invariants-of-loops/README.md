@@ -24,5 +24,5 @@ Strongest polynomial invariants, moment invariants of probabilistic loops and se
 - [Has Closed Separating Invariant](has-closed-separating-invariant.md)
 - [Semilinear invariant problem](semilinear-invariant-problem.md)
 - [Semilinear separating invariants for two rational matrices are undecidable](semilinear-invariants-for-two-matrices.md)
-- [Closed semilinear separating invariants for nine 3×3 matrices are undecidable](closed-semilinear-invariants-nine-3x3-matrices.md)
+- [Closed separation and infinite correspondence](closed-separation/README.md)
 - [Inductive predicate synthesis modulo programs is undecidable](inductive-predicate-synthesis-modulo-programs-undecidable.md)
