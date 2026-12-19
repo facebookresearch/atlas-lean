@@ -12,6 +12,12 @@ In particular, taking $c = 0_C$, $\dim \operatorname{Ker}(f) = \dim A - \dim f(A
 
 ## Expansion
 
+- Prove that $f(A)$ is a closed subvariety of $C$ (used without proof in Milne, 2008, Chapter I, Section 7, proof of Proposition 7.1, citing J. S. Milne, *Algebraic Geometry*, v5.10 (2008), 7.3c).
+- Prove that for every point $c$ of $f(A)$ a translation defines an isomorphism from $\operatorname{Ker}(f)$, after extension of scalars to the residue field $k(c)$ of $c$, onto $f^{-1}(c)$ (stated without proof in Milne, 2008, Chapter I, Section 7, proof of Proposition 7.1).
+- Prove that all fibres $f^{-1}(c)$ of $f$ over points $c$ of $f(A)$ have the same dimension (Milne, 2008, Chapter I, Section 7, proof of Proposition 7.1).
+- Prove that $\dim f^{-1}(c) \ge \dim A - \dim f(A)$ for every point $c$ of $f(A)$ (used without proof in Milne, 2008, Chapter I, Section 7, proof of Proposition 7.1, citing J. S. Milne, *Algebraic Geometry*, v5.10 (2008), 10.9).
+- Prove that $\dim f^{-1}(c) = \dim A - \dim f(A)$ for every point $c$ of some nonempty open subset of $f(A)$ (used without proof in Milne, 2008, Chapter I, Section 7, proof of Proposition 7.1, citing J. S. Milne, *Algebraic Geometry*, v5.10 (2008), 10.9).
+
 This node is still to be broken down. A good expansion states and links:
 
 - the irreducibility of an abelian variety, which is smooth and connected over $k$;
@@ -20,10 +26,6 @@ This node is still to be broken down. A good expansion states and links:
   $\dim X - \dim Y$ (Milne cites Theorem 10.9 of his notes on algebraic geometry for this step);
 - its complement for a dominant morphism of irreducible varieties: equality holds for the fibres over
   the points of a nonempty open subset of $Y$ (Milne takes this from the same result);
-- for the homomorphism $f \colon A \to C$ of the statement: $f(A)$ is closed in $C$ because $A$ is
-  complete, and, for every point $c$ of $f(A)$, a translation identifies $\operatorname{Ker}(f)$, after
-  extension of scalars to the residue field of $c$, with $f^{-1}(c)$, so that all fibres of $f$ over
-  points of $f(A)$ have the same dimension;
 - the inequality $\dim \operatorname{Ker}(f)^0 \ge \dim A - \dim C$, where $\operatorname{Ker}(f)^0$ is the
   connected component of $\operatorname{Ker}(f)$ that contains $0$, derived from the statement (no cited source
   states it for an arbitrary homomorphism): $\dim f(A) \le \dim C$, and the irreducible components of the
