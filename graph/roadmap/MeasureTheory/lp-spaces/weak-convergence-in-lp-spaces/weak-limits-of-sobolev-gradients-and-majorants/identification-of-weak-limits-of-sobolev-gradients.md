@@ -24,10 +24,13 @@ For $m$ real components the $L^p$ product norm is $(\sum_{j=1}^m\|F_j\|_{L^p(\Om
 
 - [Mazur's lemma, explicit finite convex combinations](../../../../Analysis/banach-spaces/duality-and-weak-topologies/mazur-s-lemma/exists-finite-convex-combination-norm-su.md): convex combinations of tails converge in norm to the extracted weak limit. In the almost-everywhere case their first components also have the prescribed pointwise limit almost everywhere.
 - [Convergence under every functional gives weak convergence](../../../../Analysis/banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/tendsto-weak-space-of-forall-tendsto.md): apply the subsequence criterion to each scalar test pairing to pass back to the whole sequence.
+- [Weak subsequence extraction in $W^{1,p}$](weak-subsequence-extraction-in-w1p.md)
+- [Identification of a norm limit of Sobolev tail averages](identification-of-a-norm-limit-of-sobolev-tail-averages.md)
 
 ## Expansion
 
-Supply the weak sequential compactness of bounded sequences in $W^{1,p}(\Omega)$, $1<p<\infty$ (Theorem 2.20, pp. 42–43), the identification of the extracted function and its gradient, including almost-everywhere extraction from the norm-convergent convex combinations, and preservation of the zero-boundary subspace, as in Theorem 2.24 (pp. 45–46).
+
+Weak subsequence extraction identifies the gradient of the extracted limit and preserves membership in $W^{1,p}_0(\Omega)$. In the almost-everywhere case, apply Mazur’s lemma to the extracted pairs and use the tail-average lemma to identify their first component with $u$. Complete the argument by using uniqueness of the weak $L^p$ limit in the other case and applying the scalar subsequence criterion to each test pairing once every subsequence has a further subsequence with paired limit $(u,\nabla u)$.
 
 ## Sources
 
