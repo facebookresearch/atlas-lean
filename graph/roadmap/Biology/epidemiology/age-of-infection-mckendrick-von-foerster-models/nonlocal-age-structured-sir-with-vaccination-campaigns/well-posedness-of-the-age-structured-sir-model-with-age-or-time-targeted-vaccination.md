@@ -26,7 +26,7 @@ For the time-targeted policy, the source's Theorem 2.2 states a solution "as in 
 
 The Lipschitz constant of the source's stability estimate (Theorem 3.1, (3.14)) depends on the $L^1$ norm and the total variation of the initial datum and on the parameters of the problem, among them the bounds that the control's total variation gives on the boundary or initial data, which is why the dependence is stated on bounded sets.
 
-The Lipschitz dependence on the vaccination controls is what makes cost functionals of the form "infections plus vaccination cost" continuous on the control set, the basis for optimizing vaccination ages or campaign times.
+The Lipschitz dependence on the vaccination controls is what makes cost functionals that add a vaccination cost to the infections continuous on the control set, the basis for optimizing vaccination ages or campaign times.
 
 ## Expansion
 
