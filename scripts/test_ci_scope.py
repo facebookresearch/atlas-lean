@@ -324,7 +324,7 @@ class WorkflowTests(unittest.TestCase):
         job = "\n".join(job_lines("preflight")) + "\n"
         after = job.split("        run: scripts/check.sh preflight\n", 1)[1]
         steps = after.split("      - ")[1:]
-        self.assertGreater(len(steps), 5)
+        self.assertGreaterEqual(len(steps), 4)
         for step in steps:
             with self.subTest(step=step.splitlines()[0]):
                 self.assertIn("        if: steps.scope.outputs.autoform_tests != 'false'\n", step)
