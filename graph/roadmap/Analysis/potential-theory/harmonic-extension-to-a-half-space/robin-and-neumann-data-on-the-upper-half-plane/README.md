@@ -14,3 +14,4 @@ These pages cover the tangential Fourier modes of the upper half-plane Robin pro
 - [Fourier transform of a first tangential derivative](tangential-fourier-first-derivative.md)
 - [Fourier transform of a second tangential derivative](tangential-fourier-second-derivative.md)
 - [Exponential basis for the height equation at nonzero frequency](height-equation-exponential-basis.md)
+- [Pointwise far-field comparison of logarithmic kernels](pointwise-far-field-comparison-of-logarithmic-kernels.md)
