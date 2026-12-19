@@ -10,6 +10,8 @@ module
 
 public import MathlibExt.NumberTheory.NumberField.FiniteAdeleDensity
 public import MathlibExt.NumberTheory.NumberField.AdeleLocallyCompact
+public import MathlibExt.NumberTheory.NumberField.AdelicBox
+public import Mathlib.Algebra.Module.Lattice.Full
 import Mathlib.Topology.Algebra.OpenSubgroup
 import Mathlib.Tactic
 
@@ -33,9 +35,11 @@ open IsDedekindDomain NumberField Set Function Topology
 open scoped RestrictedProduct Topology
 
 private abbrev A := FiniteAdeleRing (𝓞 ℚ) ℚ
-/-- **The integral finite adeles of the rationals.** -/
+/-- **The integral finite adeles of the rationals.** The subring of the finite adele ring of
+$\mathbb Q$ whose carrier is `NumberField.AdelicBox.integralFiniteAdeles (𝓞 ℚ) ℚ`, the finite
+adeles $x$ with $x_v$ in the $v$-adic integers for every finite place $v$. -/
 public def integralFiniteAdeles : Subring (FiniteAdeleRing (𝓞 ℚ) ℚ) where
-  carrier := {x | ∀ v, x v ∈ v.adicCompletionIntegers ℚ}
+  carrier := NumberField.AdelicBox.integralFiniteAdeles (𝓞 ℚ) ℚ
   zero_mem' := fun _ ↦ zero_mem _
   one_mem' := fun _ ↦ one_mem _
   add_mem' hx hy := fun v ↦ add_mem (hx v) (hy v)
@@ -48,16 +52,9 @@ private noncomputable def diag (n : ℕ) : Q n →+ V n :=
   AddMonoidHom.pi (fun i ↦ (algebraMap ℚ A).toAddMonoidHom.comp (Pi.evalAddMonoidHom _ i))
 private noncomputable def std {n : ℕ} : AddSubgroup (V n) :=
   AddSubgroup.pi Set.univ (fun _ ↦ O.toAddSubgroup)
-private lemma oopen : IsOpen (O : Set A) := RestrictedProduct.isOpen_forall_mem
-  (fun v : HeightOneSpectrum (𝓞 ℚ) ↦ Valued.isOpen_valuationSubring (v.adicCompletion ℚ))
-private lemma ocomp : IsCompact (O : Set A) := by
-  let R (v : HeightOneSpectrum (𝓞 ℚ)) := v.adicCompletion ℚ
-  let B (v : HeightOneSpectrum (𝓞 ℚ)) := (v.adicCompletionIntegers ℚ : Set (R v))
-  let (v : HeightOneSpectrum (𝓞 ℚ)) : CompactSpace (B v) :=
-    isCompact_iff_compactSpace.mp (HeightOneSpectrum.isCompact_adicCompletionIntegers ℚ v)
-  have c := isCompact_range (RestrictedProduct.isEmbedding_structureMap (R := R) (A := B)
-    (𝓕 := Filter.cofinite)).continuous
-  rw [RestrictedProduct.range_structureMap] at c; exact c
+private lemma oopen : IsOpen (O : Set A) := NumberField.AdelicBox.isOpen_integralFiniteAdeles ℚ
+private lemma ocomp : IsCompact (O : Set A) :=
+  NumberField.AdelicBox.isCompact_integralFiniteAdeles ℚ
 private lemma stdOpen (n : ℕ) : IsOpen (std (n := n) : Set (V n)) :=
   isOpen_set_pi Set.finite_univ (fun _ _ ↦ oopen)
 private lemma stdComp (n : ℕ) : IsCompact (std (n := n) : Set (V n)) :=
@@ -97,8 +94,9 @@ private lemma indexBound {X : Type*} [AddCommGroup X] [TopologicalSpace X] [IsTo
   let : D.FiniteIndex := D.finiteIndex_of_finite_quotient
   exact ⟨D.index,D.index_pos,fun x hx ↦ D.nsmul_index_mem (⟨x,hx⟩ : U)⟩
 
-/-- **A full rational lattice in coordinates.** It contains a positive integral multiple
-of the standard lattice and lies in a fractional multiple of it. -/
+/-- **A full rational lattice in coordinates.** An additive subgroup $L$ of $\mathbb Q^n$ is a
+full rational lattice when $d\mathbb Z^n\subseteq L$ for some integer $d>0$ and
+$eL\subseteq\mathbb Z^n$ for some integer $e>0$. -/
 public def IsFullRationalLattice {n : ℕ} (L : AddSubgroup (Fin n → ℚ)) : Prop :=
   (∃ d : ℕ, 0 < d ∧ ∀ x : Fin n → ℚ, (∀ i, ∃ a : ℤ, (a : ℚ) = x i) → d • x ∈ L) ∧
   (∃ e : ℕ, 0 < e ∧ ∀ x ∈ L, ∀ i, ∃ a : ℤ, (a : ℚ) = (e • x) i)
@@ -195,13 +193,19 @@ private lemma extendedSpan {n} (L : AddSubgroup (Q n)) (h : IsFullRationalLattic
       rintro _ ⟨i,rfl⟩; simpa [Int.cast_smul_eq_zsmul] using (extendL L).zsmul_mem hv i
 
 /-- **Full rational lattices and compact open finite-adelic lattices correspond in order.**
-In rational coordinates, extending scalars to the integral finite adeles and intersecting
-with the diagonal rational space are mutually inverse. The correspondence is an order
-isomorphism, so in particular preserves intersections in both directions.
+Fix $n$, let $\mathbb A_f$ be the finite adele ring of $\mathbb Q$, and let
+$f:\mathbb Q^n\to\mathbb A_f^n$ be the diagonal embedding, coordinate by coordinate. There is
+an order isomorphism $e$ from the additive subgroups $L\subseteq\mathbb Q^n$ satisfying
+`IsFullRationalLattice` (equivalently, full lattices; see `isFullRationalLattice_iff`) onto the
+compact open additive subgroups of $\mathbb A_f^n$, such that $e(L)$ is the span of $f(L)$ over
+the integral finite adeles, $e^{-1}(H)=f^{-1}(H)$, and for all $L,M$ the intersection
+$L\cap M$ is again such a lattice, with $e(L\cap M)=e(L)\cap e(M)$. This is the coordinate,
+image-level form of the correspondence: $e(L)$ is a span inside $\mathbb A_f^n$.
 
 Source: Brian Conrad, Math 248B, *K-structures*, Example 2.4, pp. 3–4, using the compact
 open characterization from Lemma 2.2, pp. 2–3,
-<https://math.stanford.edu/~conrad/248BPage/handouts/Kstructure.pdf>. -/
+<https://math.stanford.edu/~conrad/248BPage/handouts/Kstructure.pdf>. The injectivity of the
+canonical tensor map asserted in Example 2.4 is not stated here. -/
 public theorem adelic_lattice_descent (n : ℕ) :
     let f : (Fin n → ℚ) →+ (Fin n → FiniteAdeleRing (𝓞 ℚ) ℚ) :=
       AddMonoidHom.pi (fun i ↦ (algebraMap ℚ _).toAddMonoidHom.comp (Pi.evalAddMonoidHom _ i))
@@ -233,5 +237,110 @@ public theorem adelic_lattice_descent (n : ℕ) :
   refine ⟨e.symm U,?_,congrArg Subtype.val (e.apply_symm_apply U)⟩
   change (extendL L.val).comap (diag n) ⊓ (extendL M.val).comap (diag n)=_
   rw [(descend L.val L.prop).2,(descend M.val M.prop).2]
+
+private lemma den_clear (q : ℚ) (N : ℕ) (h : q.den ∣ N) : ∃ a : ℤ, (a : ℚ) = N * q := by
+  obtain ⟨k, rfl⟩ := h
+  exact ⟨k * q.num, by push_cast; rw [← Rat.mul_den_eq_num]; ring⟩
+
+/-- **Full rational lattices are Mathlib's full lattices.** An additive subgroup $L$ of
+$\mathbb Q^n$ satisfies `IsFullRationalLattice` (it contains $d\mathbb Z^n$ for some integer
+$d>0$, and $eL\subseteq\mathbb Z^n$ for some integer $e>0$) if and only if, as a
+$\mathbb Z$-submodule, it is a full lattice in the sense of `Submodule.IsFullLattice ℚ`: it is
+finitely generated and spans $\mathbb Q^n$ over $\mathbb Q$. -/
+public theorem isFullRationalLattice_iff {n : ℕ} (L : AddSubgroup (Fin n → ℚ)) :
+    IsFullRationalLattice L ↔ Submodule.IsFullLattice ℚ L.toIntSubmodule := by
+  classical
+  constructor
+  · rintro ⟨⟨d, hd, lo⟩, ⟨e, he, hi⟩⟩
+    have hfg : L.toIntSubmodule.FG := by
+      let v : Fin n → (Fin n → ℚ) := fun i => ((e : ℚ)⁻¹) • Pi.single i 1
+      refine Submodule.FG.of_le (Submodule.fg_span (Set.finite_range v)) ?_
+      intro x hx
+      have hx' : x ∈ L := hx
+      choose a ha using hi x hx'
+      have eq : x = ∑ i, a i • v i := by
+        ext j
+        have h := ha j
+        rw [Pi.smul_apply, nsmul_eq_mul] at h
+        simp [v, Finset.sum_apply, Pi.single_apply, h]
+        field_simp
+      rw [eq]
+      exact Submodule.sum_mem _ fun i _ =>
+        Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
+    have : Submodule.IsLattice ℚ L.toIntSubmodule := (Submodule.IsLattice.iff_fg ℚ).mpr hfg
+    refine ⟨?_⟩
+    rw [eq_top_iff]
+    intro v _
+    have single (i : Fin n) : (Pi.single i 1 : Fin n → ℚ) ∈
+        Submodule.span ℚ (L.toIntSubmodule : Set (Fin n → ℚ)) := by
+      have h := lo (Pi.single i 1)
+        (fun j => ⟨(Pi.single i 1 : Fin n → ℤ) j, by by_cases hj : j = i <;> simp [hj]⟩)
+      have eq : (Pi.single i 1 : Fin n → ℚ) = ((d : ℚ)⁻¹) • (d • Pi.single i 1) := by
+        rw [← Nat.cast_smul_eq_nsmul ℚ, smul_smul, inv_mul_cancel₀ (by positivity), one_smul]
+      rw [eq]
+      exact Submodule.smul_mem _ _ (Submodule.subset_span h)
+    have eq : v = ∑ i, v i • (Pi.single i 1 : Fin n → ℚ) := by
+      ext j; simp [Finset.sum_apply, Pi.single_apply]
+    rw [eq]
+    exact Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (single i)
+  · intro hL
+    obtain ⟨S, hS⟩ := hL.fg
+    have memS : ∀ s ∈ S, s ∈ L := fun s hs => by
+      have : s ∈ L.toIntSubmodule := hS ▸ Submodule.subset_span hs
+      exact this
+    refine ⟨?_, ?_⟩
+    · -- clear the denominators of the vectors appearing in the span
+      have span : ∀ i, (Pi.single i 1 : Fin n → ℚ) ∈ Submodule.span ℚ (S : Set (Fin n → ℚ)) := by
+        intro i
+        have h : (Pi.single i 1 : Fin n → ℚ) ∈
+            Submodule.span ℚ (L.toIntSubmodule : Set (Fin n → ℚ)) := by
+          rw [hL.span_eq_top]; trivial
+        rwa [← hS, Submodule.span_span_of_tower] at h
+      choose c hc using fun i => (Submodule.mem_span_finset).mp (span i)
+      let d : ℕ := ∏ i, ∏ s ∈ S, (c i s).den
+      have dpos : 0 < d := Finset.prod_pos fun i _ => Finset.prod_pos fun s _ => (c i s).den_pos
+      have dsingle (i : Fin n) : d • (Pi.single i 1 : Fin n → ℚ) ∈ L := by
+        have hdvd (s) (hs : s ∈ S) : (c i s).den ∣ d :=
+          (Finset.dvd_prod_of_mem (fun s => (c i s).den) hs).trans
+            (Finset.dvd_prod_of_mem (fun i => ∏ s ∈ S, (c i s).den) (Finset.mem_univ i))
+        choose! a ha using fun s hs => den_clear (c i s) d (hdvd s hs)
+        have eq : d • (Pi.single i 1 : Fin n → ℚ) = ∑ s ∈ S, a s • s := by
+          rw [← (hc i).2, Finset.smul_sum]
+          refine Finset.sum_congr rfl fun s hs => ?_
+          rw [← Int.cast_smul_eq_zsmul ℚ, ha s hs, ← smul_smul, Nat.cast_smul_eq_nsmul]
+        rw [eq]
+        exact L.sum_mem fun s hs => L.zsmul_mem (memS s hs) _
+      refine ⟨d, dpos, fun x hx => ?_⟩
+      choose a ha using hx
+      have eq : d • x = ∑ i, a i • (d • (Pi.single i 1 : Fin n → ℚ)) := by
+        ext j; simp [Finset.sum_apply, Pi.single_apply, ha j, mul_comm]
+      rw [eq]
+      exact L.sum_mem fun i _ => L.zsmul_mem (dsingle i) _
+    · let e : ℕ := ∏ s ∈ S, ∏ i, (s i).den
+      have epos : 0 < e := Finset.prod_pos fun s _ => Finset.prod_pos fun i _ => (s i).den_pos
+      have key : ∀ x ∈ Submodule.span ℤ (S : Set (Fin n → ℚ)),
+          ∀ i, ∃ a : ℤ, (a : ℚ) = (e • x) i := by
+        intro x hx
+        induction hx using Submodule.span_induction with
+        | mem s hs =>
+          intro i
+          obtain ⟨a, ha⟩ := den_clear (s i) e
+            ((Finset.dvd_prod_of_mem (fun i => (s i).den) (Finset.mem_univ i)).trans
+              (Finset.dvd_prod_of_mem (fun s : Fin n → ℚ => ∏ i, (s i).den) hs))
+          exact ⟨a, by simp [ha, nsmul_eq_mul]⟩
+        | zero => intro i; exact ⟨0, by simp⟩
+        | add x y _ _ hx hy =>
+          intro i
+          obtain ⟨a, ha⟩ := hx i
+          obtain ⟨b, hb⟩ := hy i
+          exact ⟨a + b, by simp only [Int.cast_add, ha, hb, smul_add, Pi.add_apply]⟩
+        | smul k x _ hx =>
+          intro i
+          obtain ⟨a, ha⟩ := hx i
+          refine ⟨k * a, ?_⟩
+          rw [Int.cast_mul, ha]
+          simp only [Pi.smul_apply, zsmul_eq_mul, nsmul_eq_mul, Pi.mul_apply, Pi.intCast_apply]
+          ring
+      exact ⟨e, epos, fun x hx => key x (hS ▸ hx)⟩
 
 end MathlibExt.NumberTheory
