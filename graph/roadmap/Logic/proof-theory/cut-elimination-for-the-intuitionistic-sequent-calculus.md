@@ -10,14 +10,17 @@ is derivable in LJ has a derivation of the same sequent in LJ that uses no insta
 Every connective and both quantifiers are in scope, with the eigenvariable (freshness) conditions of
 the quantifier rules; no bound on the size of the cut-free derivation is part of the statement.
 
+## Depends on
+
+- [Cut-free proofs in the intuitionistic first-order sequent calculus](../first-order-logic/intuitionistic-first-order-logic/cut-free-proofs-in-the-intuitionistic-sequent-calculus.md)
+
+## Proof depends on
+
+- [Deleting an LJ cut against an initial sequent](lj-cut-against-an-initial-sequent.md)
+
 ## Expansion
 
-A sound expansion fixes one presentation of LJ (contexts as lists or as multisets, with the
-structural rules that presentation needs, and its freshness conditions) and has separate pages for:
-the calculus; cut-free derivations as a predicate on derivations; admissibility of cut; cut
-elimination, including sequents with empty succedent; and the subformula property of cut-free
-derivations as a corollary. Cut elimination for classical LK does not by itself give this result,
-since LK derivations of single-succedent sequents may use multiple succedents.
+The cut-free proofs page covers cut-free derivations, and the initial-sequent lemma handles the case where a premise of the displayed cut rule is an initial sequent. A complete expansion still needs one fixed presentation of first-order LJ, including its structural rules and quantifier freshness conditions; general cut admissibility; cut elimination for both empty and singleton succedents; and the subformula property as a corollary.
 
 ## Sources
 
