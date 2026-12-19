@@ -30,14 +30,14 @@ Let $(M, \omega)$ be a closed $2n$-dimensional symplectic manifold ($n \ge 1$). 
 
 ## Depends on
 
-- [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/gromov-compactness-theorem.md)
+- [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/compactness-of-stable-holomorphic-maps.md)
 - [Novikov rings and Novikov fields in symplectic topology](novikov-rings-and-novikov-fields.md)
 - [Symplectic action functional and Floer's equation](symplectic-action-functional-and-floer-equation.md)
 - [Conley–Zehnder index and Fredholm index of Floer cylinders](conley-zehnder-index-and-floer-fredholm-theory.md)
 
 ## Proof depends on
 
-- [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/gromov-compactness-theorem.md)
+- [Gromov compactness theorem](../pseudoholomorphic-curves-and-gromov-witten-theory/compactness-of-stable-holomorphic-maps.md)
 - [Novikov rings and Novikov fields in symplectic topology](novikov-rings-and-novikov-fields.md)
 - [Symplectic action functional and Floer's equation](symplectic-action-functional-and-floer-equation.md)
 - [Conley–Zehnder index and Fredholm index of Floer cylinders](conley-zehnder-index-and-floer-fredholm-theory.md)
