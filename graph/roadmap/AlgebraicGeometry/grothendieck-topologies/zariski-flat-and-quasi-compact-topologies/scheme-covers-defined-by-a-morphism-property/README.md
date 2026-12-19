@@ -12,6 +12,6 @@ Two tests have different roles: the individual maps must have the specified prop
 
 ## In Mathlib
 
-- [Density of affine objects in the corresponding over category](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Sites/Affine.lean#L52 "AlgebraicGeometry.Scheme.isCoverDense_toOver_Spec")
+- [Cover-density of affine $P$-schemes among $P$-schemes over $S$](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Sites/Affine.lean#L52 "AlgebraicGeometry.Scheme.isCoverDense_toOver_Spec") — Here $P$ contains identities, is stable under composition and base change, and is Zariski-local on the source. It also satisfies cancellation: if $g$ and $g∘f$ have $P$, so does $f$.
 - [The pretopology for a property containing identities and stable under composition and base change](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Sites/Pretopology.lean#L39 "AlgebraicGeometry.Scheme.pretopology")
-- [The topology restricted to schemes over the base whose structure maps have the specified property](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Sites/Small.lean#L135 "AlgebraicGeometry.Scheme.smallGrothendieckTopology")
+- [Restricting the topology defined by $P$ to schemes over $S$ whose structure maps have property $Q$](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/AlgebraicGeometry/Sites/Small.lean#L135 "AlgebraicGeometry.Scheme.smallGrothendieckTopology")
