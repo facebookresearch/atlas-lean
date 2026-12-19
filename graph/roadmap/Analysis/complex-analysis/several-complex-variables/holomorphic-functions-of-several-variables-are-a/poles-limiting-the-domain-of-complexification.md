@@ -15,10 +15,7 @@ Two rational examples distinguish a holomorphic extension near the original data
 
 - [Tail of a geometric series](../../../sequences-and-series/convergence/limits-of-specific-sequences-and-partial-sums/has-sum-geometric-tail-of-norm-lt-one.md): at any point where one of the displayed polynomial denominators has value $a\ne0$, write the denominator as $a+h$. The reciprocal has the convergent expansion $a^{-1}\sum_{k\ge0}(-h/a)^k$ nearby. In real coordinates the second denominator is $1+x^2+y^2$; in the two independent complex variables it is $1+z\zeta$.
 - [Identity theorem for holomorphic maps between one-dimensional complex manifolds](../../../../Geometry/differential-geometry/differentiable-manifolds/complex-geometry/identity-and-open-mapping-theorems-for-holomorph/eq-of-frequently-eq.md): for the first example, multiply a proposed extension by $\varepsilon^2+w^2$. On any disc about zero in its domain this product must equal $1$, since it equals $1$ for real $w$ there. This is impossible if the disc contains $i\varepsilon$ or $-i\varepsilon$.
-
-## Expansion
-
-Attach the uniqueness principle for holomorphic functions agreeing on the conjugate diagonal (Lebl, Lemma 3.1.4, pp. 106–107), used to rule out a different entire extension in Remark 3.1.6.
+- [Holomorphic uniqueness on the conjugate diagonal](holomorphic-uniqueness-on-the-conjugate-diagonal.md)
 
 ## Sources
 
