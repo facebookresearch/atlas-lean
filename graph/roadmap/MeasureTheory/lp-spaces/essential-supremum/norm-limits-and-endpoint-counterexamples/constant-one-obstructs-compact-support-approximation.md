@@ -1,20 +1,6 @@
 # Constant one obstructs compact-support approximation in the essential-supremum norm
 
-For Lebesgue measure on $\mathbb R^n$, $n\ge1$, the constant function $1$ cannot be approximated in the $L^\infty$ norm by functions of compact support. In particular the continuous functions of compact support are not dense in $L^\infty(\mathbb R^n)$. Here compact support means that the closure of the set where the function is nonzero is compact.
-
-## Depends on
-
-- [Essential supremum of a function](../ess-sup.md)
-- [The space $L^p$ of a measure](../../normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Closure of a subset](../../../../Topology/topological-spaces/open-and-closed-sets/closure-of-subset.md)
-- [Euclidean Volume](../../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-
-## Proof depends on
-
-- [Heine–Borel theorem: in a proper metric space, compact means closed and bounded](../../../../Topology/metric-spaces/heine-borel.md): the support fits inside a finite ball. Since $n\ge1$, a translated unit ball can be chosen entirely outside it.
-- [The Euclidean unit ball has positive volume](../../../../Analysis/convex-analysis-and-variations/ellipsoid-method/volume-unit-ellipsoid-pos.md) and [Lebesgue measure under an invertible affine map](../../../../Probability/distributions/continuous/multivariate-normal-distribution/gaussian-density/map-affine-equiv-volume.md): translation preserves this positive volume. On that ball the compactly supported function is zero, so its essential-supremum distance from one is at least one.
+For Lebesgue measure on $\mathbb R^n$ with $n\ge1$, every $f\in L^\infty(\mathbb R^n)$ of compact support satisfies $\|1-f\|_{L^\infty}\ge1$, so the constant function $1$ cannot be approximated in the $L^\infty$ norm by functions of compact support. In particular, the continuous functions of compact support are not dense in $L^\infty(\mathbb R^n)$. Here compact support means that the closure of the set where the function is nonzero is compact.
 
 ## Sources
 
