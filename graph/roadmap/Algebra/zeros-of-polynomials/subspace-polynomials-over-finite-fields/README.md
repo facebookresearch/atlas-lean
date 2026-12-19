@@ -24,6 +24,8 @@ Fix a prime power $q$ and $2<k<n$. For a $k$-dimensional subspace of $\mathbb F_
 ## Related results
 
 For coefficients in the prime field and prime-power exponents with base $p$, see [Additive polynomials over $\mathbb{F}_p$](../../../Logic/model-theory/part-01/diophantine-definability-with-additive-polynomia/additive-polynomials.md). The wider coefficient field and the choice of $q$ are part of the setting here. Compare [A reduced polynomial vanishing on the whole field grid is zero](https://github.com/facebookresearch/atlas-lean/blob/6d0e3ebb925930101b05a8e2d927c6bbf73aa67d/graph/roadmap/FieldTheory/finite-fields/permutation-polynomials/polynomial-functions-over-finite-fields/vanishing-test.md), [The cardinal-power endomorphism of a finite-field algebra](https://github.com/facebookresearch/atlas-lean/blob/e28ce4761f48ad0e462db9f5215d4e7e8ab34cce/graph/roadmap/FieldTheory/finite-fields/berlekamp-algebra-and-factorization/frobenius-over-the-base-field.md), and [Frobenius on polynomial coefficients and exponents](https://github.com/facebookresearch/atlas-lean/blob/a3528b67432abc566e98f4edc85fb6cafedb788c/graph/roadmap/Algebra/rings-and-fields/frobenius-endomorphism-basics/polynomial-coefficients.md).
+- [Subfield linearity forces a coefficient gap of at least the subfield degree](subfield-linearity-gap.md)
+- [Coefficient gaps bound intersections of subspaces of unequal dimensions](unequal-dimension-gap-bound.md)
 
 ## Sources
 
