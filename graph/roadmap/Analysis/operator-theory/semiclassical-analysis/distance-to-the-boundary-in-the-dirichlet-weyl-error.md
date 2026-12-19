@@ -12,7 +12,7 @@ Only the first term integrates over the interior away from the boundary. The sec
 
 - [Eigenvalue counting function](../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/counting-function.md): the count uses a strict spectral threshold.
 - [Dirichlet spectrum of an open set](../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/is-dirichlet-spectrum.md): this is the variational Dirichlet realization.
-- [Sobolev space $H^1_0(U)$](../../partial-differential-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md): on this possibly irregular domain the form domain is the closure of compactly supported smooth functions in $H^1(\Omega)$; no boundary trace operator is assumed.
+- [Sobolev space $H^1_0(U)$](../../partial-differential-equations/elliptic-equations/weak-solutions-of-elliptic-equations/mem-h10-on.md): on this possibly irregular domain the form domain is the closure of compactly supported smooth functions in $H^1(\Omega)$; no boundary trace operator is assumed.
 - [Semiclassical counting coefficient](../../partial-differential-equations/p-lya-s-conjecture-on-laplacian-eigenvalues/semiclassical-counting-coefficient.md): the leading coefficient includes the volume of the domain.
 - [Boundary of a subset](../../../Topology/topological-spaces/open-and-closed-sets/boundary-of-subset.md): $\Sigma=\partial\Omega$; its layer is taken in the ambient Euclidean space.
 
