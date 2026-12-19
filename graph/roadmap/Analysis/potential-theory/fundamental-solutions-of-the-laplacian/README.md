@@ -4,6 +4,7 @@
 - [Radial profiles of harmonic functions away from the origin](harmonic-radial-profiles-away-from-the-origin.md)
 - [The Newtonian kernel is harmonic away from the origin](harmonic-on-nhd-one-div-norm-pow-sub-two.md)
 - [The function 1/|x| is harmonic on ℝ³ away from the origin](laplacian-inv-norm-eq-zero.md)
+- [When a compact source has zero exterior Newton potential](silent-newton-potentials-and-harmonic-moments.md)
 - [Laplacian comp linear Isometry Equiv](laplacian-comp-linear-isometry-equiv.md)
 - [Euclidean Laplacian in curvilinear coordinates](euclidean-laplacian-in-curvilinear-coordinates/README.md)
 - [Harmonic At comp linear Isometry Equiv iff](harmonic-at-comp-linear-isometry-equiv-i.md)
