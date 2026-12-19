@@ -35,6 +35,7 @@ Discrete-time collective belief formation, bounded-confidence clustering, coordi
 - [Susceptibility matrix](susceptibility-matrix.md)
 
 ## Sources
+- [Single-cluster limit for rotationally symmetric Eulerian opinions](rotational-symmetry-in-eulerian-bounded-confidence.md)
 
 - R. Hegselmann and U. Krause, ["Opinion dynamics and bounded confidence: models, analysis and simulation"](https://www.jasss.org/5/3/2.html), *Journal of Artificial Societies and Social Simulation* 5 (2002), no. 3, paper 2.
 - V. D. Blondel, J. M. Hendrickx, and J. N. Tsitsiklis, ["On Krause's multi-agent consensus model with state-dependent connectivity"](https://doi.org/10.1109/TAC.2009.2024564), *IEEE Transactions on Automatic Control* 54 (2009), no. 11, 2586–2597, Section II.
