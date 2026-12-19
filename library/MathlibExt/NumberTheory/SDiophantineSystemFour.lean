@@ -17,7 +17,7 @@ import MathlibExt.NumberTheory.PQDiophantineTuples
 /-!
 # The Szalay–Ziegler system (4)
 
-The six prescribed factorizations in distinct odd primes have no solution with
+The six prescribed factorizations in distinct primes have no solution with
 `0 < a < b < c < d`.
 -/
 
@@ -47,8 +47,7 @@ end not_exists_sDiophantine_system_four
 
 open not_exists_sDiophantine_system_four
 
-set_option linter.unusedVariables false in
-/-- **The Szalay–Ziegler system (4) has no solutions.** Let $p \ne q$ be odd primes and let
+/-- **The Szalay–Ziegler system (4) has no solutions.** Let $p \ne q$ be primes and let
 $a, b, c, d$ be integers with $0 < a < b < c < d$. Then there are no natural numbers
 $\beta_1, \alpha_4, \beta_4, \alpha_2, \alpha_5, \alpha_3, \beta_3, \beta_6$ with
 $ab + 1 = q^{\beta_1}$, $bc + 1 = p^{\alpha_4} q^{\beta_4}$, $ac + 1 = p^{\alpha_2}$,
@@ -60,7 +59,7 @@ Source: Volker Ziegler, *On the Existence of `{p, q}`-Diophantine Quadruples and
 INTEGERS 25 (2025), Article A92, Lemma 4, System (4), quoting Szalay and Ziegler, INTEGERS 13
 (2013), Section 4 (`integers-2025-A92-lem-4`). -/
 public theorem not_exists_sDiophantine_system_four {p q a b c d : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hp2 : p ≠ 2) (hq2 : q ≠ 2) (hpq : p ≠ q) (ha : 0 < a) (hab : a < b)
+    (hq : q.Prime) (hpq : p ≠ q) (ha : 0 < a) (hab : a < b)
     (hbc : b < c) (hcd : c < d) :
     ¬∃ β₁ α₄ β₄ α₂ α₅ α₃ β₃ β₆ : ℕ, a * b + 1 = q ^ β₁ ∧ b * c + 1 = p ^ α₄ * q ^ β₄ ∧
       a * c + 1 = p ^ α₂ ∧ b * d + 1 = p ^ α₅ ∧ a * d + 1 = p ^ α₃ * q ^ β₃ ∧
