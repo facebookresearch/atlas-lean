@@ -21,24 +21,24 @@ the relative marginal fitnesses of the selected haplotypes:
 ## Remarks
 
 This is Result 2 of Altenberg and Feldman (p. 564), for which their Appendix computes $\Omega_a$, their (32),
-and the bound of item 3, their (33). Its part (a) reads: "A population at equilibrium with a nonzero selection
-potential can always be invaded by a new modifier allele that eliminates imperfect transmission at the selected
-loci, for any amount of linkage of the modifier to these loci." (p. 564). Their proof of it begins "We must show
-that the spectral radius $\rho(\Omega_a\hat D) = \rho\{[(1 - r)I + rQ]\hat D\} > 1$, for all $0 \le r \le \frac12$"
-(p. 571), which is item 1. Items 2 and 3 are their parts (b) and (c). Parts (d) and (e), items 4 and 5, read: "For
-a given set of equilibrium fitnesses and haplotype frequencies, the selective advantage of a new modifier allele
-that eliminates imperfect transmission decreases with looser linkage to the selected haplotypes" and "The
-selection potential is always greater than the population variance in the marginal fitnesses", which, they note,
-holds also for populations that are not at equilibrium (Remark (i), p. 564). The page states items 4 and 5 in weak
+and the bound of item 3, their (33). Its part (a): a newly introduced modifier allele that makes the selected loci's
+transmission perfect can always invade when the population sits at an equilibrium of nonzero selection potential,
+however the modifier is linked to those loci (p. 564). Their proof sets out to establish
+$\rho(\Omega_a\hat D) = \rho\{[(1 - r)I + rQ]\hat D\} > 1$ for every $0 \le r \le \frac12$, $\rho$ the spectral
+radius (p. 571), which is item 1. Items 2 and 3 are their parts (b) and (c). Parts (d) and (e), items 4 and 5:
+with haplotype frequencies and equilibrium fitnesses held fixed, a new modifier allele gains less from making
+transmission perfect the more loosely it is linked to the selected haplotypes; and the variance, across the population,
+of the marginal fitnesses always falls short of the selection potential, which, they note, holds out of
+equilibrium too (Remark (i), p. 564). The page states items 4 and 5 in weak
 forms, "nonincreasing" and $\ge$, where parts (d) and (e) say "decreases" and "greater than". Result 2 holds whatever the linkage
 arrangements of the modifier alleles segregating at the equilibrium, which may control their own linkage to the
 selected loci; the new allele must lie outside the selected haplotype, with a single recombination fraction $r$ to
 the nearest selected locus (Remark (ii), p. 564).
 
 The page adds to Result 2 the assumption $\hat v_i > 0$ for all $i$. Altenberg and Feldman's generic assumptions
-are "(1) There is polymorphism in the selected haplotypes, and (2) new modifier alleles do not cause the selected
-haplotypes present at equilibrium to be transformed into haplotypes not present" (p. 564), and in Case 2 they
-write "In this case $\hat z_{1k} = \hat v_k > 0$ for all $k$" (p. 565).
+are (1) that the selected haplotypes are polymorphic and (2) that new modifier alleles never transform a selected
+haplotype found at equilibrium into one not found there (p. 564), and in Case 2 they have $\hat z_{1k} = \hat v_k > 0$
+for all $k$ (p. 565).
 
 ## Proof sketch
 

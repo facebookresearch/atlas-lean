@@ -18,9 +18,9 @@ $$
 
 ## Proof depends on
 
-- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md): integration of each term after the substitution $y=2x-k$ gives one half of the integral of the scaling function.
+- [Change of variables on an injective differentiable image](../../../../real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md): integration of each term after the substitution $y=2x-k$ gives one half of the integral of the scaling function.
 - [Scaling function of a multiresolution approximation](../exists-scaling-function.md): dyadic dilation of the given translate basis gives the normalized fine-scale basis. For nonzero $j$, applying orthogonality to the refinement expansions of $\varphi$ and $\varphi(\cdot-j)$ gives (7.61).
-- [Orthogonal vectors summing to a unit vector](../../../../hilbert-spaces/pythagoras-for-finitely-many-pairwise-orthogonal/sum-norm-sq-eq-one-of-norm-sum-eq-one.md): apply finite Parseval to the orthogonal summands $c_k\varphi(2\cdot-k)$ of the unit vector $\varphi$ in (7.57); their squared norms are $c_k^2/2$, giving (7.60).
+- [Orthogonal vectors summing to a unit vector](../../../../hilbert-spaces/vector-identities-and-inequalities/pythagoras-for-finitely-many-pairwise-orthogonal/sum-norm-sq-eq-one-of-norm-sum-eq-one.md): apply finite Parseval to the orthogonal summands $c_k\varphi(2\cdot-k)$ of the unit vector $\varphi$ in (7.57); their squared norms are $c_k^2/2$, giving (7.60).
 
 ## Sources
 

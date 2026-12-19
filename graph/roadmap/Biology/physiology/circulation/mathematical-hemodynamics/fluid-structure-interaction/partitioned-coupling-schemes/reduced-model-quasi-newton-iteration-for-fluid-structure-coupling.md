@@ -56,7 +56,7 @@ not a different time discretization.
 
 ## Depends on
 
-- [GMRES iterate](../../../../../../LinearAlgebra/matrix-decompositions/gmres/is-gmresiterate.md), for the GMRES solve of the
+- [GMRES iterate](../../../../../../LinearAlgebra/matrix-decompositions/iterative-methods-for-linear-systems/gmres/is-gmresiterate.md), for the GMRES solve of the
   approximate tangent problem in step 3, stopped at the first iterate whose linear residual meets the tolerance
 
 ## Proof depends on

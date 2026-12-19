@@ -1,4 +1,4 @@
-# Strictly upper triangular matrix $Q^{(N)}(n)$
+# Strictly upper triangular matrix $Q^{[N]}(n)$
 
 For natural numbers $N$ and $n$,
 $Q^{[N]}(n)$ is the $n \times n$ matrix with rational entries
