@@ -12,6 +12,7 @@ The page states Theorem 5 of the source (p. 12), which the source derives from T
 
 - [General region structures](general-region-structures.md)
 - [Modal logics of topological relations](../modal-logics-of-topological-relations.md)
+- [Euclidean closed hyper-rectangles](../euclidean-hyper-rectangles.md)
 - [Decidability by multi-stack machines](../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable.md)
 - [Regular closed sets and frames](../topological-logics-with-connectedness-over-eucli/regular-closed-sets-and-frames.md)
 

@@ -9,6 +9,10 @@ By contrast, the logics of substructures of these concrete region structures are
 ## Depends on
 
 - [Modal logics of topological relations](modal-logics-of-topological-relations.md)
+- [Full regular closed region structures](full-topological-region-structures.md)
+- [RCC8 modal validity over all topological spaces](rcc8-validity-over-top.md)
+- [Euclidean convex regular closed regions](euclidean-convex-regions.md)
+- [RCC8 modal validity over full Euclidean region families](rcc8-validity-over-euclidean-regions.md)
 - [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 
 ## Proof depends on
