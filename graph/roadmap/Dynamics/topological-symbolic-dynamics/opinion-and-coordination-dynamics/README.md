@@ -37,3 +37,4 @@ Discrete-time collective belief formation, bounded-confidence clustering, coordi
 - [Confidence Weights](confidence-weights.md)
 
 - [Synchronous Hegselmann–Krause bounded-confidence opinion dynamics](hegselmann-krause-opinion.md)
+- [Single-cluster limit for rotationally symmetric Eulerian opinions](rotational-symmetry-in-eulerian-bounded-confidence.md)

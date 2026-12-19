@@ -30,6 +30,7 @@ This frontier umbrella result splits into the following modular measure-theoreti
 - **Large-time clustering of measure-valued solutions:** lift finite-agent convex-hull contraction and truncated quadratic energy dissipation to probability measures on $\mathbb{R}^d$, proving weak convergence to finite atomic combinations separated by $\ge \varepsilon$.
 - **Fokker–Planck bifurcation and noise-induced transitions:** analyze the Fourier spectrum of the linearized nonlocal Fokker–Planck operator around the uniform state on $\mathbb{T}^1$ to characterize the critical diffusion threshold $\sigma_c(\varepsilon)$ separating disordered uniform equilibria from polarized/clustered steady states.
 - **Co-evolving adaptive networks:** separate the fixed-radius metric kernel from topological adaptive-rewiring opinion models where network disconnection and opinion polarization co-evolve.
+- [Single-cluster limit for rotationally symmetric Eulerian opinions](rotational-symmetry-in-eulerian-bounded-confidence.md): with a Euclidean cutoff, a time step $0<\tau<1$, and rotationally invariant planar initial data of finite second moment, the discrete-time Eulerian model converges to one cluster at the center of symmetry. This does not determine the cluster count for initial data without that symmetry.
 
 ## Depends on
 
@@ -40,6 +41,7 @@ This frontier umbrella result splits into the following modular measure-theoreti
 
 - [Finite-time convergence and clustering in Hegselmann–Krause dynamics](hegselmann-krause-finite-time-convergence-and-clustering.md)
 - [Quadratic energy dissipation in Hegselmann–Krause dynamics](hegselmann-krause-energy-lyapunov-monotonicity.md)
+- [Single-cluster limit for rotationally symmetric Eulerian opinions](rotational-symmetry-in-eulerian-bounded-confidence.md)
 
 ## Sources
 
