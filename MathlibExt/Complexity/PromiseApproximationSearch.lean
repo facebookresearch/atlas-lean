@@ -117,9 +117,10 @@ private theorem invariant (Q : ℕ → Bool) (a b v : ℕ)
         simp only [show Q ((l + u) / 2) = true from e, ite_true]
         exact ⟨h.1,h.2.1,Nat.succ_le_succ h.2.2⟩
 
-/-- **Deterministic recovery with no loss in the approximation factor.** For a target $v$
-in $[0,U]$, suppose a natural-valued estimator on finite nonempty uniform coins gives values
-in $[bv/a,v]$ with probability at least $2/3$, for integer ratio $a/b\ge1$ with $b>0$.
+/-- **Deterministic recovery with no loss in the approximation factor.** Let $b\le a$ be
+natural numbers (so, when $b>0$, the approximation factor is the rational $a/b\ge1$), and let
+$v$ be a target in $[0,U]$. Suppose a natural-valued estimator $A$ on a finite type of equally
+likely coins satisfies $A\le v$ and $bv\le aA$ with probability at least $2/3$.
 Bisection with any deterministic solver of the threshold promises returns $z$ satisfying
 $z\le v$ and $bv\le az$, using at most $\lceil\log_2(U+1)\rceil$ oracle calls. In particular,
 zero targets and thresholds not covered by the promise require no special reliability assumption.
@@ -189,15 +190,13 @@ private lemma output_spec (t : Comparisons) : (outputs t).card ≤ 2 ^ (depth t)
       exact (card_union_le ..).trans (by simp only [depth,pow_succ]; omega)
     · by_cases h : k ≤ v <;> simp [read,outputs,h,hl.2,hr.2]
 
-/-- **Sharp comparison depth in the exact case.** An adaptive tree that outputs $v$ for
+/-- **Comparison depth lower bound in the exact case.** An adaptive tree that outputs $v$ for
 every integer $0\le v\le U$ using exact threshold answers has worst-case depth at least
-$\lceil\log_2(U+1)\rceil$. A factor-one threshold solver satisfying the finite contract
-allows the preceding bisection to match this bound, so its comparison budget cannot be
-improved uniformly over all factors.
+$\lceil\log_2(U+1)\rceil$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.11(1), p. 45, asks for the deterministic simulation; the matching lower bound for
-exact finite comparison trees is proved here. -/
+§2.5, Problem 2.11(1), p. 45, asks for the deterministic simulation; the lower bound for exact
+finite comparison trees is proved here. -/
 theorem exact_depth (U : ℕ) (t : Comparisons) (correct : ∀ v ≤ U, read v t = v) :
     Nat.clog 2 (U + 1) ≤ depth t := by
   apply (Nat.clog_le_iff_le_pow (by decide : 1 < 2)).mpr
