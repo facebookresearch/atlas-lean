@@ -223,18 +223,87 @@ private theorem exists_preserved_without_reverse :
     have bad := h false 0 false
     norm_num [pass, Fintype.sum_bool, Fin.sum_univ_three, exampleLaw, mergeColumns] at bad
 
-/-- **TV-information survives processing exactly when the contributing signs do not cancel.**
-For a finite joint probability table, TV-information is its total variation from the product
-of its marginals; it vanishes exactly for independence. After a stochastic channel processes
-the second variable, this information stays unchanged exactly when, for each first input and
-processed output, all contributing joint-minus-product differences are nonnegative or all are
-nonpositive. A strictly positive two-by-three law retains TV-information $3/10$ without
-reverse conditional independence. The sign identity also holds algebraically for real tables.
+/-- **TV-information vanishes exactly at factorization.**
+For a finite real table $P$ on $X\times Y$, its TV-information is half the $\ell^1$ distance
+between $P$ and the product of its row sums and column sums. It is zero exactly when every
+entry $P(x,y)$ equals the product of the $x$-th row sum and the $y$-th column sum; for a joint
+probability table this is independence.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part I, Exercise I.40(c), p. 182, asks for a divergence detecting
-independence for which equality in processing need not imply a reverse Markov chain. The
-finite total-variation sign criterion, the positive table and its value are proved here.
+independence for which equality in processing need not imply a reverse Markov chain.
+This vanishing criterion for the total-variation choice is proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+public theorem variation_information_eq_zero_iff (P : X → Y → ℝ) :
+    (∑ x, ∑ y, |P x y - (∑ j, P x j) * ∑ i, P i y|) / 2 = 0 ↔
+      ∀ x y, P x y = (∑ j, P x j) * ∑ i, P i y := by
+  have a := info_eq_zero_iff P
+  rw [info_formula] at a
+  exact a
+
+/-- **TV-information survives processing exactly when the contributing signs do not cancel.**
+Let $P$ be a finite real table on $X\times Y$ and $K$ a channel from $Y$ to $Z$ with
+nonnegative entries and row sums one, deterministic or not; $Q(x,z)=\sum_y P(x,y)K(y,z)$ is the
+processed table. Write $d(x,y)$ for $P(x,y)$ minus the product of its row and column sums. The
+TV-information of $Q$ equals that of $P$ exactly when, separately for each pair $(x,z)$, the
+differences $d(x,y)$ over the inputs $y$ with $K(y,z)>0$ are all nonnegative or all
+nonpositive; inputs with $K(y,z)=0$ impose nothing.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Part I, Exercise I.40(c), p. 182, asks for a divergence detecting
+independence for which equality in processing need not imply a reverse Markov chain.
+The finite total-variation sign criterion is proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+public theorem variation_information_preserved_iff (P : X → Y → ℝ) (K : Y → Z → ℝ)
+    (hk : ∀ y z, 0 ≤ K y z) (hr : ∀ y, ∑ z, K y z = 1) :
+    let d := fun x y => P x y - (∑ j, P x j) * ∑ i, P i y
+    let Q := fun x z => ∑ y, P x y * K y z
+    (∑ x, ∑ z, |Q x z - (∑ j, Q x j) * ∑ i, Q i z|) / 2 = (∑ x, ∑ y, |d x y|) / 2 ↔
+      ∀ x z, (∀ y, 0 < K y z → 0 ≤ d x y) ∨ (∀ y, 0 < K y z → d x y ≤ 0) := by
+  intro d Q
+  have b := info_pass_eq_iff P K hk hr
+  rw [info_formula, info_formula] at b
+  exact b
+
+/-- **A positive table keeps TV-information $3/10$ without a reverse Markov chain.**
+There are a strictly positive two-by-three probability table $p$ (entries summing to one) and a
+channel $k$ from the three values of the second variable to two values, with nonnegative
+entries and row sums one, such that $p$ and the processed table $q(x,z)=\sum_y p(x,y)k(y,z)$
+both have TV-information $3/10$, while the reverse Markov identity
+$p(x,y)\,k(y,z)\sum_i q(i,z)=q(x,z)\,(\sum_i p(i,y))\,k(y,z)$ fails for some $x,y,z$.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Part I, Exercise I.40(c), p. 182, asks for a divergence detecting
+independence for which equality in processing need not imply a reverse Markov chain.
+The positive table, its value and the failure of the identity are proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+public theorem exists_variation_information_preserved_without_reverse_markov :
+    ∃ (p : Bool → Fin 3 → ℝ) (k : Fin 3 → Bool → ℝ),
+      (∀ x y, 0 < p x y) ∧ (∑ x, ∑ y, p x y) = 1 ∧
+      (∀ y z, 0 ≤ k y z) ∧ (∀ y, ∑ z, k y z = 1) ∧
+      let q := fun x z => ∑ y, p x y * k y z
+      (∑ x, ∑ y, |p x y - (∑ j, p x j) * ∑ i, p i y|) / 2 = 3/10 ∧
+        (∑ x, ∑ z, |q x z - (∑ j, q x j) * ∑ i, q i z|) / 2 = 3/10 ∧
+        ¬ ∀ x y z, p x y * k y z * (∑ i, q i z) = q x z * ((∑ i, p i y) * k y z) := by
+  obtain ⟨p,k,pp,pn,kp,kn,v,w,ne⟩ := exists_preserved_without_reverse
+  have u := w.trans v
+  rw [info_formula] at v u
+  exact ⟨p,k,pp,pn,kp,kn,v,u,ne⟩
+
+/-- **TV-information survives processing exactly when the contributing signs do not cancel.**
+For a finite real table $P$ on $X\times Y$, TV-information is half the $\ell^1$ distance between
+$P$ and the product of its row and column sums; it is zero exactly when $P$ equals that product
+(independence, for a probability table). Let a channel $K$ with nonnegative entries and row
+sums one, deterministic or not, process the second variable. The TV-information stays unchanged
+exactly when, separately for each first input $x$ and processed output $z$, the
+joint-minus-product differences at the inputs $y$ with $K(y,z)>0$ are all nonnegative or all
+nonpositive. Some strictly positive two-by-three probability table and some such channel keep
+TV-information $3/10$ while the reverse Markov identity fails.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Part I, Exercise I.40(c), p. 182, asks for a divergence detecting
+independence for which equality in processing need not imply a reverse Markov chain.
+The finite total-variation sign criterion, the positive table and its value are proved here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem variation_information_equality (P : X → Y → ℝ) (K : Y → Z → ℝ)
     (hk : ∀ y z, 0 ≤ K y z) (hr : ∀ y, ∑ z, K y z = 1) :
@@ -250,15 +319,8 @@ public theorem variation_information_equality (P : X → Y → ℝ) (K : Y → Z
         let q := fun x z => ∑ y, p x y * k y z
         (∑ x, ∑ y, |p x y - (∑ j, p x j) * ∑ i, p i y|) / 2 = 3/10 ∧
           (∑ x, ∑ z, |q x z - (∑ j, q x j) * ∑ i, q i z|) / 2 = 3/10 ∧
-          ¬ ∀ x y z, p x y * k y z * (∑ i, q i z) = q x z * ((∑ i, p i y) * k y z) := by
-  intro d Q T U
-  have a := info_eq_zero_iff P
-  have b := info_pass_eq_iff P K hk hr
-  rw [info_formula] at a
-  rw [info_formula,info_formula] at b
-  obtain ⟨p,k,pp,pn,kp,kn,v,w,ne⟩ := exists_preserved_without_reverse
-  have u := w.trans v
-  rw [info_formula] at v u
-  exact ⟨a,b,p,k,pp,pn,kp,kn,v,u,ne⟩
+          ¬ ∀ x y z, p x y * k y z * (∑ i, q i z) = q x z * ((∑ i, p i y) * k y z) :=
+  ⟨variation_information_eq_zero_iff P, variation_information_preserved_iff P K hk hr,
+    exists_variation_information_preserved_without_reverse_markov⟩
 
 end InformationTheory.VariationInformation
