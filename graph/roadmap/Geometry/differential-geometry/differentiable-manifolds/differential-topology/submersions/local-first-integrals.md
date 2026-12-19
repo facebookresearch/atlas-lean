@@ -13,6 +13,8 @@ To construct $q$, label points on a small disk transverse to $D$ and let each la
 
 There is an indexing point in the higher-codimension form test. For $c>0$ it is the product of **all** the annihilators, $\Omega=\alpha^1\wedge\cdots\wedge\alpha^c$, that encodes the plane as its contraction kernel. In a Frobenius box the change of basis from the transverse differentials to the annihilators has nonzero determinant $h$, so $\Omega=h\,dq^1\wedge\cdots\wedge dq^c$. Conversely, if $\omega=g\Omega$ is closed for a nowhere-zero local $g$, then $\iota_X\omega=0$ for each tangent $X$, hence $\mathcal L_X\omega=0$ by Cartan's formula. For tangent $X,Y$ this gives $\iota_{[X,Y]}\omega=\mathcal L_X\iota_Y\omega-\iota_Y\mathcal L_X\omega=0$, as required. Testing just one of several annihilators can give the wrong answer: adjoining $dy$ to the contact form above cuts its kernel down to the common level directions of $y$ and $z-xy$.
 
+[Leaves of a smooth foliation are injectively immersed](../immersions/foliation-leaf-injective-immersion.md) explains what happens when plaques are joined across boxes: the resulting leaf has a countable smooth atlas, but its intrinsic topology need not be the topology inherited from the ambient manifold. The remaining ingredients to unpack in the transport proof are smooth dependence on the starting point and the variational equation for the flow differential.
+
 ## Depends on
 
 - [Smooth vector fields](../../symplectic-and-contact-geometry/weinstein-conjecture/smooth-vector-field.md) and [smooth one-forms](../../symplectic-and-contact-geometry/weinstein-conjecture/one-form.md) give the sections and covectors in the two tests.

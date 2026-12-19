@@ -14,3 +14,4 @@
 - [Smooth isometric immersion of a closed surface into Euclidean four-space](closed-surface-isometric-immersion-in-four-space.md)
 
 - [A smooth metric on a square with no local isometric immersion in three-space](smooth-local-metric-no-immersion-in-three-space.md)
+- [Leaves of a smooth foliation are injectively immersed](foliation-leaf-injective-immersion.md)
