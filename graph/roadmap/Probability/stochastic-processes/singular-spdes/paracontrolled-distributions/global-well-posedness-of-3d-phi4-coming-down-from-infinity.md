@@ -17,13 +17,16 @@ In particular, the transition semigroup on $\mathcal{C}^{-1/2 - \kappa}(\mathbb{
 
 ## Depends on
 
-- [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](paracontrolled-local-well-posedness-of-3d-phi4.md)
+- [Local paracontrolled fixed point for the 3D cubic equation](phi4-3-local-solution/local-fixed-point.md) (the local controlled solution construction)
 
 ## Proof depends on
 
-- [Paracontrolled local well-posedness of the 3D $\Phi^4_3$ equation](paracontrolled-local-well-posedness-of-3d-phi4.md)
+- [Bony paraproduct decomposition and resonant product estimates](bony-paraproduct-and-resonant-product-estimates.md) (Mourrat–Weber, Appendix A, Proposition A.7)
+- [Parabolic Schauder estimates in Besov–Hölder spaces](parabolic-schauder-estimates-in-besov-spaces.md) (Mourrat–Weber, Appendix A, Proposition A.13)
 
 ## Expansion
+
+Record the local construction needed at a restart for Mourrat–Weber's equation (1.1), including the full periodic white noise, the mass parameter $m$, and the diagrams built using $\partial_t-\Delta+1$ to obtain (1.25)–(1.26). Use Theorem 1.1 and the restart discussion on pp. 682–683 for the $(v,w)$ system with the new initial data; the massless nonzero-mode approximation theorem does not supply this input.
 
 Decompose Mourrat–Weber's global 3D $\Phi^4_3$ a priori estimate into four concrete steps:
 1. **High-frequency / low-frequency localized paracontrolled decomposition:** introduce a frequency cutoff $L$ adapted to the solution size so that $u = u_< + u_\ge$ separates small-norm high-frequency paracontrolled modes from large-amplitude low-frequency modes (Mourrat–Weber 2017, Section 3).
@@ -33,4 +36,4 @@ Decompose Mourrat–Weber's global 3D $\Phi^4_3$ a priori estimate into four con
 
 ## Sources
 
-- J.-C. Mourrat and H. Weber, *The dynamic $\Phi^4_3$ model comes down from infinity*, Comm. Math. Phys. 356 (2017), 673–753, Theorem 1.1 and Section 7, [Springer](https://doi.org/10.1007/s00220-017-2997-4).
+- J.-C. Mourrat and H. Weber, *The dynamic $\Phi^4_3$ model comes down from infinity*, Comm. Math. Phys. 356 (2017), 673–753, equation (1.1), p. 673, Theorem 1.1 and the modified linear equation and restart discussion, pp. 682–683, §7, and Appendix A, [Springer](https://doi.org/10.1007/s00220-017-2997-4).
