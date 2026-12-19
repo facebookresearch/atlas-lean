@@ -1,6 +1,6 @@
 # Birkhoff–von Neumann theorem
 
-Over a linearly ordered field, for a finite decidable index type, the set of doubly stochastic matrices is the convex hull of the permutation matrices.
+Over a linearly ordered field, for a finite decidable index type, the set of doubly stochastic matrices is the convex hull of the permutation matrices: every such matrix is a finite convex combination of matrices with a single one in each row and column and zeros elsewhere.
 
 ## Idea
 
