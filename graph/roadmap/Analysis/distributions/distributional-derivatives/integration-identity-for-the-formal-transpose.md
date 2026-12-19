@@ -16,7 +16,7 @@ $$
 
 ## Expansion
 
-Attach the transpose identity for a single coordinate derivative (Dyatlov, Proposition 7.14, pp. 84–85), the input cited for the coordinate formula (9.3).
+- Prove that for an open $U\subseteq\mathbb R^n$ and $\varphi,\psi\in C_c^\infty(U)$, $\int_U(\partial_{x_j}\varphi)\,\psi\,dx=-\int_U\varphi\,\partial_{x_j}\psi\,dx$ (Dyatlov, 2026, Section 7.3, Proposition 7.14, pp. 84–85).
 
 ## Sources
 
