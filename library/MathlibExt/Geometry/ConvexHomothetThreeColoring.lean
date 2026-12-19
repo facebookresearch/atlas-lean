@@ -269,6 +269,258 @@ lemma force_of_fans (step : ∀ s : Position r, Nonempty (Fan s m L b ι))
       ⟨s.p, hn, fun q hq ↦ ⟨hq, hp hq⟩⟩, b, fun q hq _ ↦ hc q hq⟩
   | succ n ih => exact (step s).some.force fun s' hs' ↦ ih s' (by omega)
 
+lemma force_from_empty (step : ∀ s : Position r, Nonempty (Fan s m L b ι))
+    (f : Quad) (hf : r.valid f 0 ∅) :
+    ∃ S : Finset Site, InjOn Prod.fst (S : Set Site) ∧
+      ∀ c : Site → Color, (∀ q ∈ S, c q ∈ L) → Wins r.range m S c ∅ := by
+  let start : Position r := ⟨∅, f, 0, ∅, univ, hf, isCompact_empty, by simp,
+    isOpen_univ, mem_univ _, by simp⟩
+  obtain ⟨S, _, hi, hw⟩ := force_of_fans step m start (by simp [start])
+  exact ⟨S, hi, by simpa [start] using hw⟩
+
+-- Strict inequalities persist for small scale, uniformly on a compact set.
+lemma small_on {K : Set Site} (hk : IsCompact K) (F G : ℝ → Site → ℝ)
+    (hf : Continuous fun z : ℝ × Site ↦ F z.1 z.2)
+    (hg : Continuous fun z : ℝ × Site ↦ G z.1 z.2)
+    (h : ∀ q ∈ K, F 0 q < G 0 q) : ∀ᶠ d in 𝓝 (0 : ℝ), ∀ q ∈ K, F d q < G d q := by
+  obtain ⟨U, V, ho, _, hu, hv, hsub⟩ := generalized_tube_lemma
+    (isCompact_singleton (x := (0 : ℝ))) hk (isOpen_lt hf hg)
+      (by rintro ⟨d, q⟩ ⟨hd, hq⟩; change d = 0 at hd; subst d; exact h q hq)
+  filter_upwards [ho.mem_nhds (hu (mem_singleton 0))] with d hd q hq
+  exact hsub (a := (d, q)) ⟨hd, hv hq⟩
+
+lemma small_lt (F G : ℝ → ℝ) (hf : Continuous F) (hg : Continuous G) (h : F 0 < G 0) :
+    ∀ᶠ d in 𝓝 (0 : ℝ), F d < G d := hf.continuousAt.eventually_lt hg.continuousAt h
+
+lemma small_mem {U : Set Site} (hu : IsOpen U) (F : ℝ → Site) (hf : Continuous F)
+    (h : F 0 ∈ U) : ∀ᶠ d in 𝓝 (0 : ℝ), F d ∈ U := hf.continuousAt (hu.mem_nhds h)
+
+lemma small_pos {P : ℝ → Prop} (h : ∀ᶠ d in 𝓝 (0 : ℝ), P d) : ∃ d, 0 < d ∧ P d :=
+  ((show ∀ᶠ d in 𝓝[>] (0 : ℝ), 0 < d from self_mem_nhdsWithin).and
+    (h.filter_mono nhdsWithin_le_nhds)).exists
+
+-- First game. For the child with parameter x, add the tangent to the square function
+-- at x², evaluated on the squared horizontal displacement. It wins at both x and -x.
+def caps : Rules where
+  range E := ∃ f : Quad, E = {q | q.2 < f.eval q.1}
+  valid f _ p := ∀ q ∈ p, q.2 < f.eval q.1
+  finish := fun {f _ _} hp ↦ ⟨_, ⟨f, rfl⟩, fun q hq ↦ hp q hq, fun _ h ↦ h.le⟩
+
+def reflected (f : Quad) (t d x : ℝ) : Quad :=
+  ⟨f.a + 2 * d * x ^ 2, f.b - 4 * d * x ^ 2 * t,
+    f.c + 2 * d * x ^ 2 * t ^ 2 - d ^ 3 * x ^ 4⟩
+
+lemma reflected_eval (f : Quad) (t d x y : ℝ) :
+    (reflected f t d x).eval (t + d * y) =
+      f.eval (t + d * y) + d ^ 3 * (y ^ 4 - (x ^ 2 - y ^ 2) ^ 2) := by
+  unfold reflected Quad.eval
+  ring
+
+-- A steep parabola contains all the new vertices, but not the reflected pivots.
+lemma steep_cap (s : Position caps) (d A : ℝ) (hd : 0 < d) :
+    caps.range {q | (q.1 - s.t) ^ 2 < d * (A * (q.1 - s.t) + s.f.eval q.1 - q.2)} := by
+  refine ⟨⟨s.f.a - 1 / d, s.f.b + A + 2 * s.t / d, s.f.c - A * s.t - s.t ^ 2 / d⟩, ?_⟩
+  ext q
+  simp only [mem_ofPred_eq, Quad.eval]
+  field_simp
+  constructor <;> intro h <;> linarith only [h]
+
+lemma cap_fan (m : ℕ) (s : Position caps) :
+    Nonempty (Fan s m {k | k ≠ 0} 1 (Fin m)) := by
+  let x (i : Fin m) : ℝ := i.val + 1
+  let A : ℝ := m + 1
+  have xpos (i) : 0 < x i := by unfold x; positivity
+  have xlt (i) : x i < A := by unfold x A; exact_mod_cast Nat.add_lt_add_right i.isLt 1
+  have xi : Function.Injective x := by
+    intro i j e
+    exact Fin.ext (by exact_mod_cast add_right_cancel e : i.val = j.val)
+  have gap (i j) (hij : i ≠ j) : 0 < (x i ^ 2 - x j ^ 2) ^ 2 := by
+    apply sq_pos_of_ne_zero
+    have h := mt (@xi i j) hij
+    exact sub_ne_zero.mpr (fun he ↦ h (by nlinarith [xpos i, xpos j]))
+  let g (d : ℝ) (i) := reflected s.f s.t d (x i)
+  let u (d : ℝ) (i) := s.t + d * (-x i)
+  let v (d : ℝ) (i) : Site := (s.t + d * x i,
+    s.f.eval (s.t + d * x i) + d ^ 3 * (x i ^ 4 - d))
+  let B (d : ℝ) (q : Site) := d * (A * (q.1 - s.t) + s.f.eval q.1 - q.2)
+  let H (q : Site) := (q.1 - s.t) ^ 2
+  have avoid : ∀ᶠ d in 𝓝 (0 : ℝ), ∀ q ∈ s.K ∪ (s.p : Set Site), B d q < H q := by
+    refine small_on (s.compact.union s.p.finite_toSet.isCompact) B (fun _ ↦ H)
+      (by unfold B Quad.eval; fun_prop) (by unfold H; fun_prop) ?_
+    intro q hq
+    simpa [B, H, Quad.graph] using sq_pos_of_ne_zero (sub_ne_zero.mpr (s.fresh _ s.pivot q hq).symm)
+  have good : ∀ᶠ d in 𝓝 (0 : ℝ), ∀ i, v d i ∈ s.U ∧ (g d i).graph (u d i) ∈ s.U ∧
+      (∀ q ∈ s.K, (g d i).eval q.1 < q.2) ∧ (∀ q ∈ s.p, q.2 < (g d i).eval q.1) ∧
+      d ^ 2 * (x i ^ 4 - d) < A * x i - x i ^ 2 ∧
+      ∀ j, i ≠ j → d < (x i ^ 2 - x j ^ 2) ^ 2 := by
+    refine eventually_all.mpr fun i ↦ ?_
+    refine (small_mem s.room (fun d ↦ v d i) (by unfold v Quad.eval; fun_prop)
+      (by simpa [v, Quad.graph] using s.pivot)).and ?_
+    refine (small_mem s.room (fun d ↦ (g d i).graph (u d i))
+      (by unfold g reflected u Quad.graph Quad.eval; fun_prop)
+      (by simpa [g, reflected, u, Quad.graph, Quad.eval] using s.pivot)).and ?_
+    refine (small_on s.compact (fun d q ↦ (g d i).eval q.1) (fun _ q ↦ q.2)
+      (by unfold g reflected Quad.eval; fun_prop) (by fun_prop)
+      (by simpa [g, reflected, Quad.eval] using s.outside)).and ?_
+    refine (small_on s.p.finite_toSet.isCompact (fun _ q ↦ q.2) (fun d q ↦ (g d i).eval q.1)
+      (by fun_prop) (by unfold g reflected Quad.eval; fun_prop)
+      (by simpa [g, reflected, Quad.eval] using
+        (show ∀ q ∈ s.p, q.2 < s.f.eval q.1 from s.valid))).and ?_
+    refine (small_lt (fun d ↦ d ^ 2 * (x i ^ 4 - d)) (fun _ ↦ A * x i - x i ^ 2)
+      (by fun_prop) continuous_const (by nlinarith [xpos i, xlt i])).and ?_
+    exact eventually_all.mpr fun j ↦ eventually_all.mpr fun h ↦
+      small_lt id _ continuous_id continuous_const (gap i j h)
+  obtain ⟨d, hd, hdK, hg⟩ := small_pos (avoid.and good)
+  have hu (i j) : (g d j).eval (u d i) = s.f.eval (u d i) +
+      d ^ 3 * (x i ^ 4 - (x j ^ 2 - x i ^ 2) ^ 2) := by
+    simpa only [even_two.neg_pow, (show Even 4 by decide).neg_pow] using
+      reflected_eval s.f s.t d (x j) (-x i)
+  have hv : Function.Injective fun i ↦ (v d i).1 := fun _ _ h ↦
+    xi (mul_left_cancel₀ hd.ne' (add_left_cancel h))
+  refine ⟨⟨v d, g d, u d, {q | B d q < H q}, isOpen_lt (by unfold B Quad.eval; fun_prop)
+    (by unfold H; fun_prop), fun i ↦ (hg i).1, hv, ?_, fun i ↦ (hg i).2.2.1,
+    ?_, ?_, ?_, ?_, ?_⟩⟩
+  · intro i q hq
+    rcases Finset.mem_insert.mp hq with rfl | hq
+    · simp only [v, g, reflected_eval, sub_self, add_lt_add_iff_left]
+      exact mul_lt_mul_of_pos_left (by linarith only [hd]) (by positivity)
+    · exact (hg i).2.2.2.1 q hq
+  · intro i j hij
+    simp only [v, g, reflected_eval, add_lt_add_iff_left]
+    exact mul_lt_mul_of_pos_left (sub_lt_sub_left ((hg i).2.2.2.2.2 j hij) _) (by positivity)
+  · intro i
+    refine ⟨(hg i).2.1, ?_⟩
+    change d * (A * (u d i - s.t) + s.f.eval (u d i) - (g d i).eval (u d i)) <
+      (u d i - s.t) ^ 2
+    rw [hu]
+    have hpos : 0 < d ^ 2 * (A * x i + x i ^ 2) := by
+      have := xpos i
+      unfold A
+      positivity
+    unfold u
+    linarith only [hpos, show 0 ≤ d ^ 4 * x i ^ 4 by positivity]
+  · intro i j e
+    have he := mul_left_cancel₀ hd.ne' (add_left_cancel e : d * (-x i) = d * x j)
+    linarith [xpos i, xpos j]
+  · intro i j hij
+    rw [hu, hu]
+    linarith only [mul_pos (pow_pos hd 3) (gap j i hij.symm)]
+  · intro c hc hb
+    refine ⟨_, steep_cap s d A hd, disjoint_left.mpr ?_,
+      ⟨Finset.univ.image (v d), ?_, fun q hq ↦ ⟨hq, ?_⟩⟩, 2, ?_⟩
+    · rintro q hq (hk | hk)
+      · exact (hdK q hk).not_ge hq.le
+      · exact lt_asymm (show H q < B d q from hq) hk
+    · rw [Finset.card_image_of_injective _ (fun i j h ↦ hv (congrArg Prod.fst h)),
+        Finset.card_univ, Fintype.card_fin]
+    · obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hq
+      simp only [mem_ofPred_eq, v]
+      linarith only [mul_lt_mul_of_pos_left (hg i).2.2.2.2.1 (pow_pos hd 2)]
+    · intro q hq _
+      obtain ⟨i, _, rfl⟩ := Finset.mem_image.mp hq
+      exact (show ∀ k : Fin 3, k ≠ 0 → k ≠ 1 → k = 2 by decide) _ (hc i) (hb i)
+
+-- Only finitely many quadratic tests are needed: choose one for each coloring.
+lemma cap_configuration (m : ℕ) :
+    ∃ S : Finset Site, InjOn Prod.fst (S : Set Site) ∧ ∃ J : Finset Quad,
+      ∀ c : Site → Color, (∀ q ∈ S, c q ≠ 0) →
+        Wins (fun E ↦ ∃ F ∈ J, E = {q | q.2 < F.eval q.1}) m S c ∅ := by
+  classical
+  obtain ⟨S, hinj, hw⟩ := force_from_empty (cap_fan m) ⟨0, 0, 0⟩ (by intro q hq; simp at hq)
+  let C := {c : S → Color // ∀ i, c i ≠ 0}
+  let extend (c : C) (q : Site) : Color := if h : q ∈ S then c.val ⟨q, h⟩ else 1
+  have test (c : C) : ∃ F : Quad,
+      Wins (fun E ↦ E = {q | q.2 < F.eval q.1}) m S (extend c) ∅ := by
+    have hc (q) (hq : q ∈ S) : extend c q ≠ 0 := by
+      simpa [extend, hq] using c.property ⟨q, hq⟩
+    obtain ⟨E, ⟨F, he⟩, h⟩ := hw (extend c) hc
+    exact ⟨F, E, he, h⟩
+  choose F hf using test
+  refine ⟨S, hinj, Finset.univ.image F, fun c hc ↦ ?_⟩
+  let k : C := ⟨fun i ↦ c i, fun i ↦ hc _ i.property⟩
+  obtain ⟨E, he, hd, hcard, j, hj⟩ := hf k
+  exact ⟨E, ⟨F k, Finset.mem_image_of_mem _ (Finset.mem_univ k), he⟩, hd, hcard, j,
+    fun q hq h ↦ by simpa [extend, hq, k] using hj q hq h⟩
+
+-- Parametrize a copy of the lens x² < 1 ± y by normalized coordinates
+-- X = kx + l, Y = dky + v. Multiplying both inequalities by d² avoids divisions.
+def lensRange (E : Set Site) : Prop :=
+  ∃ d k l v : ℝ, 0 < d ∧ 0 < k ∧
+    E = {q | (k * q.1 + l) ^ 2 < d ^ 2 + (d * k * q.2 + v) ∧
+      (k * q.1 + l) ^ 2 < d ^ 2 - (d * k * q.2 + v)}
+
+def width (f : Quad) (x : ℝ) := 2 * (1 - (x - f.b / 2) ^ 2)
+
+def lenses : Rules where
+  range := lensRange
+  valid f t p := f.a = -1 ∧ 0 < width f t ∧
+    ∀ q ∈ p, q.2 < f.eval q.1 ∧ f.eval q.1 < q.2 + width f q.1
+  finish := by
+    rintro f _ p ⟨ha, _, hp⟩
+    refine ⟨_, ⟨1, 1, -(f.b / 2), 1 - (f.b / 2) ^ 2 - f.c, one_pos, one_pos, rfl⟩, ?_, ?_⟩
+    · intro q hq
+      obtain ⟨h₁, h₂⟩ := hp q hq
+      simp only [Quad.eval, ha, width] at h₁ h₂
+      constructor <;> linarith only [h₁, h₂]
+    · rintro q ⟨_, h⟩
+      simp only [Quad.eval, ha]
+      linarith only [h]
+
+-- A sibling (x,y) is moved horizontally by d²x, and vertically from the old top
+-- by d³x² - d⁴y. The new top uses the tangent to x² at x, with a small extra lift.
+def place (f : Quad) (t d : ℝ) (p : Site) : Site :=
+  (t + d ^ 2 * p.1, f.eval (t + d ^ 2 * p.1) + d ^ 3 * p.1 ^ 2 - d ^ 4 * p.2)
+
+def tilt (f : Quad) (t d : ℝ) (p : Site) : Quad :=
+  ⟨f.a, f.b + 2 * d * p.1, f.c - 2 * d * p.1 * t - d ^ 3 * p.1 ^ 2 + d ^ 4 * (1 - p.2)⟩
+
+lemma tilt_eval (f : Quad) (t d : ℝ) (p : Site) (x : ℝ) :
+    (tilt f t d p).eval (t + d ^ 2 * x) = f.eval (t + d ^ 2 * x) +
+      d ^ 3 * (x ^ 2 - (x - p.1) ^ 2 + d * (1 - p.2)) := by
+  unfold tilt Quad.eval
+  ring
+
+-- Reproduce a quadratic test F at the *bottom* of a small lens. R is the
+-- horizontal scale factor, B fixes the slope, and Y measures height above the bottom.
+def scale (f F : Quad) (d : ℝ) := 1 + d * (f.a - F.a)
+
+def slope (f F : Quad) (t d : ℝ) := f.a * t + f.b / 2 - d ^ 2 * F.b / 2
+
+def X (f F : Quad) (t d : ℝ) (q : Site) :=
+  scale f F d * (q.1 - t) + d * slope f F t d
+
+def Y (f F : Quad) (t d : ℝ) (q : Site) :=
+  d * scale f F d * (q.2 - f.eval t + d ^ 4 * F.c) + (d * slope f F t d) ^ 2 -
+    X f F t d q ^ 2
+
+def bottom (f F : Quad) (t d : ℝ) : Set Site :=
+  {q | 0 < Y f F t d q ∧ Y f F t d q < 2 * (d ^ 2 - X f F t d q ^ 2)}
+
+lemma bottom_range (f F : Quad) (t d : ℝ) (hd : 0 < d) (hr : 0 < scale f F d) :
+    lensRange (bottom f F t d) := by
+  refine ⟨d, scale f F d, d * slope f F t d - scale f F d * t,
+    d * scale f F d * (d ^ 4 * F.c - f.eval t) + (d * slope f F t d) ^ 2 - d ^ 2,
+    hd, hr, ?_⟩
+  ext q
+  simp only [bottom, mem_ofPred_eq, Y, X]
+  constructor <;> rintro ⟨h₁, h₂⟩ <;> constructor <;> linarith only [h₁, h₂]
+
+lemma height_eq (f F : Quad) (t d x z : ℝ) :
+    Y f F t d (t + d ^ 2 * x, f.eval (t + d ^ 2 * x) + d ^ 3 * (x ^ 2 + z)) =
+      scale f F d * d ^ 4 * (z + d * F.eval x) := by
+  unfold Y X scale slope Quad.eval
+  ring
+
+lemma height_place (f F : Quad) (t d : ℝ) (p : Site) :
+    Y f F t d (place f t d p) = scale f F d * d ^ 5 * (F.eval p.1 - p.2) := by
+  have h : place f t d p = (t + d ^ 2 * p.1,
+      f.eval (t + d ^ 2 * p.1) + d ^ 3 * (p.1 ^ 2 + -(d * p.2))) := by
+    unfold place
+    congr 1
+    ring
+  rw [h, height_eq]
+  ring
+
 /-
 Resolved false: Damasdi and Palvolgyi (Combinatorica 42 (2022), arXiv:2011.12187) proved that
 for every m there is a finite planar point set such that every 3-coloring leaves a disk
