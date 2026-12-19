@@ -14,4 +14,5 @@ If $x = 0$ then the payoff to every row strategy of the first block would be pos
 ## Sources
 
 - Christos H. Papadimitriou, "The Complexity of Finding Nash Equilibria", Algorithmic Game Theory, Cambridge University Press, 2007.
+- Rahul Savani and Bernhard von Stengel, "Unit vector games", International Journal of Economic Theory 12 (2016), 7–27 (arXiv:1501.02243v3), Proposition 2 (p. 7), stated for $A$ and $B^\top$ nonnegative without zero columns.
 - Bernhard von Stengel, "Equilibrium Computation for Two-Player Games in Strategic and Extensive Form", Algorithmic Game Theory, Cambridge University Press, 2007.
