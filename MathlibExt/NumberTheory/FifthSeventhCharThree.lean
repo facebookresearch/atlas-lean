@@ -27,7 +27,7 @@ open scoped IntermediateField
 namespace IntermediateField
 
 private lemma degC {E : Type*} [Field E] [Algebra (ZMod 3) E] {x : E} {n : ℕ}
-    (hn : Nat.Coprime 3 n) (h : IsPrimitiveRoot x n) (pos : 0 < n) [NeZero (n : E)] :
+    (hn : Nat.Coprime 3 n) (h : IsPrimitiveRoot x n) (pos : 0 < n) :
     Module.finrank (ZMod 3) (ZMod 3)⟮x⟯=orderOf (ZMod.unitOfCoprime 3 hn) := by
   let : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have H : aeval x (cyclotomic n (ZMod 3))=0 := by
@@ -82,9 +82,6 @@ public theorem char_three_fifth_seventh_cyclotomic_intersection
   classical
   intro A B
   let F := ZMod 3; let E := AlgebraicClosure F
-  let ne (n : ℕ) (h : ¬3 ∣ n) : NeZero (n : E) := ⟨fun e => h ((CharP.cast_eq_zero_iff E 3 n).mp e)⟩
-  let : NeZero (5:E) := ne 5 (by decide); let : NeZero (7:E) := ne 7 (by decide)
-  let : NeZero (35:E) := ne 35 (by decide)
   have da : Module.finrank F A=4 :=
     (degC (by decide) hx (by decide)).trans
       (exact_order _ _ (by decide) (by decide +kernel) (by decide +kernel))
