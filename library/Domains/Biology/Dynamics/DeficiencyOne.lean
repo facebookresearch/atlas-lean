@@ -69,14 +69,16 @@ These are defined in `MathlibExt.Dynamics.PolynomialNetworks.LinkageClass`:
 * `massActionField_eq_zero_iff_of_sum_linkageClassDeficiency_eq`: if `∑_θ δ_θ = δ`, then for
   all real `k` and `x`, `x` is an equilibrium iff every linkage-class field vanishes at `x`.
 
-## Not covered
+## Related results
 
-Terminal strong linkage classes (hypothesis 3) are not defined here, and neither conclusion of
-the deficiency-one theorem is proved here. Uniqueness of positive equilibria in a
-stoichiometric compatibility class is proved in `Domains.Biology.Biophysics.DeficiencyOneTheorem`,
-which also defines terminal complexes. Existence in the weakly reversible case is not proved; the
-weakly reversible case has a positive kernel vector, as shown in
-`Domains.Biology.Dynamics.DeficiencyZero.Existence`.
+`Domains.Biology.Biophysics.DeficiencyOneTheorem` defines terminal complexes and the condition
+on terminal strong linkage classes (hypothesis 3). For finite networks satisfying hypotheses
+1–3, it proves uniqueness of positive equilibria within each stoichiometric compatibility
+class for positive rates.
+`Domains.Biology.Biophysics.DeficiencyOneExistence` proves
+`existsUnique_pos_steadyState_of_isWeaklyReversible`: for finite networks satisfying hypotheses
+1–3 and weak reversibility, every choice of positive rates gives exactly one positive equilibrium
+in each positive stoichiometric compatibility class.
 
 ## References
 

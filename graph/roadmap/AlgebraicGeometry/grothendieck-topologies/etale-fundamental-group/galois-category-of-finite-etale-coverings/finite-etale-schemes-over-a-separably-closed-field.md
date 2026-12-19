@@ -8,7 +8,7 @@ $\mathrm{F\acute{E}t}_{\operatorname{Spec} k}$ to the category of finite sets.
 
 Statement prerequisites:
 
-- [Finite Étale Over](../../../not-yet-classified/etale-fibre-frobenius/finite-etale-over.md), for
+- [Finite Étale Over](../../etale-fibre-frobenius/finite-etale-over.md), for
   the category $\mathrm{F\acute{E}t}_{\operatorname{Spec} k}$
 - [A finite étale scheme over a separably closed field is constant](../../../group-schemes/constant-group-schemes/finite-etale-iso-constant.md),
   for the decomposition of a finite étale scheme over $\operatorname{Spec} k$
