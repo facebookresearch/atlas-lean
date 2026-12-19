@@ -10,6 +10,7 @@ The order $Q$ on $L$ is part of the data. It is the ordered extension of the **m
 ## Depends on
 
 - [Field](../../field.md)
+- [Real closure of a field with a specified order](definition.md), which carries the real-closed field notion and its square-cone order used for the target $R$.
 - [Subfield](../../subfield.md), for the inclusion $K\subseteq L$.
 - [Maximal proper preorderings of a field](../maximal-preorderings.md), for the orders on the fields.
 - [Extending a prescribed order to a field extension](../order-extension-to-a-field.md), for the hypothesis that the order on $L$ restricts to the one on $K$.
