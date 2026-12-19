@@ -39,7 +39,17 @@ $$
 
 ## Proof depends on
 
-- [Subtyping in D<: is undecidable](subtyping-in-d-sub-is-undecidable.md) for the intermediate results in its reduction: invertibility of translated contexts, inversion for declarations and reflection of translated subtyping.
+None.
+
+## Expansion
+
+The proof of Theorem 15 uses three results that no page states yet, all in the source's §4.4 and §4.6 and all among the steps the [companion subtyping node](subtyping-in-d-sub-is-undecidable.md) lists in its own Expansion:
+
+- invertibility of translated contexts (Lemma 6, p. 9:8);
+- inversion for declaration types in an invertible context (Lemma 9(1), p. 9:8);
+- reflection of translated subtyping, $C(\Gamma)\vdash_{D_{<:}}E(S)<:E(U)$ implying $\Gamma\vdash_{F_{<:}^{-}}S<:U$ (Theorem 12, pp. 9:12–9:13).
+
+It also uses that only the tag introduction rule and subsumption can type $\{A=E(S)\}$ (proof of Theorem 15, p. 9:13). A good expansion links each of these from the pages that the companion node's expansion adds, without restating them here.
 
 ## Sources
 

@@ -35,10 +35,18 @@ unused constructor indices and trailing bits.
 ## Proof depends on
 
 - [Subtyping in full F-sub is undecidable](../subtyping-in-full-f-sub-is-undecidable.md) for the arrow-free fragment, whose rules there are declarative, with reflexivity and transitivity. Use the same coding for $(\Gamma,S,U)$, with type constructors $\top$, $X$, $\forall X <: S.\,U$ in that order and upper bounds in place of context types.
-- [Subtyping in D<: is undecidable](subtyping-in-d-sub-is-undecidable.md) for preservation of subtyping by the arrow-free translation, not for undecidability of the target subtyping relation.
 - [Tag typing in D<: reflects arrow-free F-sub subtyping](tag-typing-reflects-subtyping.md) for the reverse implication. The reduction sends each valid triple to the code of the displayed tag judgement there, keeping the variable numbers, and every malformed source code to zero.
 - [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+
+## Expansion
+
+Two prerequisites of the reduction have no page yet:
+
+- preservation of subtyping by the arrow-free translation (§4.2, Theorem 3, used as in the proof of Theorem 13, p. 9:13), one of the steps the [companion subtyping node](subtyping-in-d-sub-is-undecidable.md) lists in its own Expansion;
+- the passage from the normal-form judgement concluded by Theorem 15 to the declarative judgement of the linked $F_{<:}$ page, for arrow-free types. The source states that $F_{<:}$ subtyping is equivalent to $F_{<:}$ normal form (Theorem 1, p. 9:4, credited to Curien and Ghelli) and that the normal form defines the same calculus (§4.6, p. 9:9).
+
+A good expansion links the first from the page the companion node's expansion adds, and the second from a page resting on a read source.
 
 ## Sources
 
