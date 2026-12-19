@@ -15,6 +15,7 @@
 - [Fejér's theorem](fejer.md)
 - [Carleson's theorem](carleson-ae-tendsto.md)
 - [Fourier series of a square-integrable function converge in L²](fourier-series-converges-in-l2.md)
+- [Uniform convergence from summable Fourier coefficients](uniform-sum-from-summable-fourier-coefficients.md)
 - [Parseval's identity on the circle](parseval-identity-on-the-circle.md)
 
 - [Almost-everywhere convergence of symmetric Fourier sums in L log L, as a statement](symmetric-fourier-convergence-l-log-l.md)

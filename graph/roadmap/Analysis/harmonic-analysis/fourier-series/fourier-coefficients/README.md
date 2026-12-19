@@ -10,5 +10,6 @@ Fourier coefficients on the circle and torus: uniqueness, the Riemann–Lebesgue
 - [Uniqueness of Fourier coefficients](uniqueness-of-fourier-coefficients/README.md)
 - [Periodic convolution](periodic-convolution.md)
 - [Fourier coefficients of circle convolutions](convolution-coefficients/README.md)
+- [A weighted Fourier bound for a smoothed arc](weighted-series-of-a-smoothed-arc.md)
 - [Integrable functions determined by their Fourier coefficients](integrable-uniqueness/README.md)
 - [No universal decay rate for Fourier coefficients](slow-coefficient-decay/README.md)
