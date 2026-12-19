@@ -54,13 +54,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted biconnectivityAugmentation_mem_NP :
     biconnectivityAugmentationDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to BICONNECTIVITY AUGMENTATION.** The reduction is polynomial-time and preserves
-the decision on every bit string.
-
-For the underlying NP-hardness result: Garey and Johnson (1979), [ND18]; Eswaran and Tarjan
-(1976). -/
-public theorem_wanted satDec_polyManyOneRed_biconnectivityAugmentation :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec biconnectivityAugmentationDec
-
 end MetaMathlibExt.Complexity.NPComplete.BiconnectivityAugmentation
