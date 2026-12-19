@@ -74,7 +74,7 @@ private meta def agrees (n K : ℕ) (a b : ℕ) (c : Bool) : Bool :=
 example (x y : BitVec 64) (c : Bool) :
     (carryLookaheadAdder 64 (claLevels 64)).eval arithInterpretation (rcaInput x y c)
         ⟨64, by omega⟩ = (BitVec.adc x y c).1 :=
-  carryLookaheadAdder_carry x y c (le_two_pow_claLevels 64)
+  carryLookaheadAdder_carry x y c (Nat.le_of_lt Nat.lt_log2_self)
 
 example : (carryLookaheadAdder 64 (claLevels 64)).depth = 2 * Nat.log2 64 + 5 :=
   carryLookaheadAdder_depth_claLevels (by decide)
