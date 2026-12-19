@@ -47,18 +47,20 @@ private lemma two_cells (l r z : ℝ) :
   · rw [L,intervalIntegral.integral_const];simp;ring
   · rw [R,intervalIntegral.integral_const];simp;ring
 
-/-- **An interval mixture with a singular atom has a hexagonal binary testing region.**
+-- The proof realizes the region by tests constant on each half-interval, with a separately
+-- chosen value at the atom; changing a test at the single point `1` does not change `P`.
+/-- **Uniform law against a half-interval and point-mass mixture: a hexagonal testing region.**
 Take a uniform null law on $[0,1]$. The alternative puts half of its mass at $1$ and spreads
 the remainder uniformly over the left half of the interval. The attainable pairs of
 acceptance probabilities
 $(a,b)$ for measurable randomized tests are precisely the points in the unit square with
-$|a-b|\le1/2$. At required null acceptance $a$, the least alternative acceptance is
-$\max(0,a-1/2)$, including the endpoints. Adjusting the test at the atom costs no null mass.
+$|a-b|\le1/2$. At required null acceptance $a$, the least alternative acceptance over tests
+accepting with null probability at least $a$ is attained and equals $\max(0,a-1/2)$, for every
+$a\in[0,1]$, endpoints included.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part III, Exercise III.4(a,b), p. 330, asks for the testing region and
-optimal boundary tests of this mixed experiment. The region is realized here by tests
-constant on each half-interval apart from a separately chosen value at the atom.
+of August 16, 2024, Part III, Exercise III.4(a), p. 330, asks for the testing region of this
+mixed experiment.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem atom_mixture_testing_region :
     let ok := fun f : ℝ → ℝ => Measurable f ∧ ∀ x, f x ∈ Icc (0 : ℝ) 1
