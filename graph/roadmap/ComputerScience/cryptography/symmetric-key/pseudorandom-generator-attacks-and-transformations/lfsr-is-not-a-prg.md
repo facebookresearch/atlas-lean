@@ -8,7 +8,10 @@ The state after $n$ steps consists of the last $n$ outputs, so the next output i
 
 ## Depends on
 
-- [Linear feedback shift register](linear-feedback-shift-register.md)
+- [Step](step.md)
+- [Output](output.md)
+- [Generator of a linear feedback shift register](generator.md)
+- [Linear feedback shift register recurrence](output-recurrence.md)
 - [Asymptotic PRG security relative to a class of distinguishers](../pseudorandom-generators/prgsecure.md)
 - [Efficient adversaries](../../security-games/asymptotic-security/efficient-adversaries.md)
 
