@@ -37,26 +37,30 @@ private theorem shareRise {c x : ℝ} (hc : 0 < c) (hx : x ∈ Ioo c 1) :
   have pos := mul_pos (sub_pos.mpr hx.2) (sub_pos.mpr ((div_lt_one (hc.trans hx.1)).mpr hx.1))
   dsimp only [mark]; nlinarith only [mul_pos (sub_pos.mpr lt) pos]
 
-/-- **One source cutoff resolves an anonymous bottom tie; one interior bin need not.**
-Two independent sources post discrete scores. Record the winning score and source,
-except at the lowest score where the winner label is lost. A tie goes to source one
-with unknown probability $t$. At each positive grade divide its predecessor's maximum
-CDF by its own maximum CDF to obtain $c_i$. Let $s_i$ be that grade's source-one wins
-divided by the same current CDF. If the corresponding successive ratios of the two
-source CDFs are $x_i,y_i$, then $x_i y_i=c_i$ and $s_i=(1-x_i)[t+(1-t)y_i]$.
-For strictly interior data, every tie policy admits a unique fit. Increasing $t$
-increases *every* $x_i$ strictly, so their product on any nonempty suffix (a single
-nonterminal source cutoff) distinguishes all policies. Its two endpoint values are
-products of $c_i/(c_i+s_i)$ and $1-s_i$. A source's mass *at* one interior grade need
-not distinguish even opposite tie policies: in a homogeneous chain with $m+1$ ratios
-above that grade, the two exhibited catalogues have identical marked winner data and
-identical grade mass, but the source cutoff values differ. The construction works at
-arbitrary depth. Zero bidder or outcome counts are not used to obtain the ambiguity.
+-- Motivating model (not formalized here): two independent sources post discrete scores; the
+-- winning score and source are recorded, except at the lowest score where the winner label is
+-- lost, and a tie goes to source one with unknown probability `t`. With `c i` the ratio of
+-- successive CDFs of the maximum and `s i` the source-one wins at grade `i` divided by the
+-- current CDF, the successive ratios `x i`, `y i` of the two source CDFs satisfy
+-- `x i * y i = c i` and `s i = (1 - x i) * (t + (1 - t) * y i)`. A product of the `x i` over a
+-- suffix is then one source cutoff, and the last conjunct describes two homogeneous catalogues
+-- with the same marked winner data and grade mass but different cutoffs.
+
+/-- **Fits of the tie-policy equation are unique and strictly ordered in the policy.**
+Let $I$ be any type and $c,s:I\to\mathbb R$ with $0<c_i$, $0<s_i$ and $s_i<1-c_i$ for every
+$i$. For $t\in[0,1]$, call $x:I\to\mathbb R$ a fit for $t$ if $c_i<x_i<1$ and
+$(1-x_i)\bigl(t+(1-t)c_i/x_i\bigr)=s_i$ for every $i$. Then:
+- every $t\in[0,1]$ has exactly one fit;
+- $x_i=c_i/(c_i+s_i)$ is the fit for $0$, and $x_i=1-s_i$ is the fit for $1$;
+- if $0\le t<u\le1$ and $x,y$ fit $t,u$, then $\prod_{i\in S}x_i<\prod_{i\in S}y_i$ for every
+  nonempty finite $S\subseteq I$;
+- for every $m\in\mathbb N$, with $K=m+1$, $d=2^K$, $x=(d-1)/(2d-1)$, $y=2x$,
+  $b=x(1-y)/(1-x)$ and $a=1-y$, we have $0<b<x<y<1$, $0<a<1-b$, $(1-x)(b/x)=a$, $1-y=a$,
+  $x^K(1-x)=y^K(1-y)$ and $x^K<y^K$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies the independent score draws. The
-ordered fit family and the failure of a single grade-mass audit at arbitrary depth are proved
-here. -/
+May 2021 arXiv edition, Definition 8.1, p. 207, supplies product distributions of independent
+draws, which motivate the fit equation. The statement above is proved here. -/
 theorem censored_tie_cutoff_calibration {I : Type*} (c s : I → ℝ)
     (pc : ∀ i, 0 < c i) (ps : ∀ i, 0 < s i) (room : ∀ i, s i < 1 - c i) :
     let fit := fun (t : ℝ) (x : I → ℝ) => ∀ i,x i∈Ioo (c i) 1 ∧
