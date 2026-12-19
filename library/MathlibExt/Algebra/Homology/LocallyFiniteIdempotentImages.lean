@@ -16,24 +16,24 @@ public import MathlibExt.Algebra.Homology.LocallyFiniteSplitHomology
 /-!
 # Locally finite decompositions by chain-idempotent images
 
-Let C be an abelian category, K a complex of arbitrary shape c on ι,
-and e_j : K → K, j ∈ ℕ, an orthogonal family of idempotents:
-e_k ∘ e_j = e_j for j = k and zero for j ≠ k.
-Write I_j = Im(e_j), with image inclusion i_j and factor p_j.
-Then p_j ∘ i_j = id_(I_j), while p_k ∘ i_j = 0 for j ≠ k.
+Let $C$ be an abelian category, $\iota$ an index type, $c$ a complex shape on $\iota$,
+and $K$ a complex of shape $c$. Let $e_j:K\to K$, indexed by $j\in\mathbb N$, be
+orthogonal idempotents: $e_k\circ e_j=e_j$ for $j=k$ and $e_k\circ e_j=0$ for $j\ne k$.
+Write $I_j=\operatorname{Im}(e_j)$, with inclusion $i_j:I_j\to K$ and factor
+$p_j:K\to I_j$. Then $p_j\circ i_j=\operatorname{id}_{I_j}$ and $p_k\circ i_j=0$ for
+$j\ne k$.
 
-Let $N:\iota\to\mathbb N$ be a cutoff function. Suppose
-∑_(j=0)^(N(n)) (e_j)_n = id_(K_n) in every degree $n\in\iota$.
-Orthogonality and this completeness equation force (e_j)_n = 0 for j > N(n).
-If C has countable coproducts, the image inclusions give
-∐_j I_j ≅ K as complexes.
+Let $N:\iota\to\mathbb N$ satisfy
+$\sum_{j=0}^{N(n)}(e_j)_n=\operatorname{id}_{K_n}$ in every degree $n\in\iota$.
+Orthogonality and completeness imply $(e_j)_n=0$ for $j>N(n)$. If $C$ has coproducts
+indexed by $\mathbb N$, the image inclusions give $\coprod_jI_j\cong K$ as complexes.
 
-Write κ_j : H_n(I_j) → ∐_ℓ H_n(I_ℓ) for the homology coproduct inclusions.
-The induced homology maps similarly give
-∐_j H_n(I_j) ≅ H_n(K), with inverse
-∑_(j=0)^(N(n)) κ_j ∘ H_n(p_j).
-Finite completeness and orthogonality derive the degreewise support bounds.
-The object, morphism and index universes of C and ι are independent.
+For each degree $n\in\iota$, let $\kappa_j:H_n(I_j)\to\coprod_\ell H_n(I_\ell)$ be the
+homology-coproduct inclusions. The homology maps give $\coprod_jH_n(I_j)\cong H_n(K)$,
+with forward components $H_n(i_j)$ and inverse
+$\sum_{j=0}^{N(n)}\kappa_j\circ H_n(p_j)$, as in
+`locallyFiniteIdempotentImageHomologyIso`. Finite completeness and orthogonality derive
+the degreewise support bounds; the category and complex-index universes are independent.
 -/
 
 @[expose] public section
@@ -59,7 +59,8 @@ include he hsum in
 omit [HasColimitsOfShape (Discrete ℕ) C] in
 /-- Let $C$ be an abelian category, $\iota$ an index type, $c$ a complex shape on $\iota$, and $K$ a
 complex of shape $c$. Let $e_j:K\to K$, indexed by $j\in\mathbb N$, be chain endomorphisms with
-$e_k\circ e_j=e_j$ for $j=k$ and $e_k\circ e_j=0$ for $j\ne k$, and let $N:\iota\to\mathbb N$ satisfy
+$e_k\circ e_j=e_j$ for $j=k$ and $e_k\circ e_j=0$ for $j\ne k$, and let $N:\iota\to\mathbb N$
+satisfy
 $\sum_{j=0}^{N(n)}(e_j)_n=\operatorname{id}_{K_n}$ in every degree. Then $(e_j)_n=0$ whenever
 $n\in\iota$ and $j>N(n)$. -/
 theorem idempotentImage_support_of_sum (n : ι) (j : ℕ) (hj : N n < j) :
@@ -127,7 +128,8 @@ complex of shape $c$. Let $e_j:K\to K$, indexed by $j\in\mathbb N$, be chain end
 $N:\iota\to\mathbb N$ a cutoff. Write $I_j=\operatorname{Im}(e_j)$, $i_j:I_j\to K$ for the image
 inclusion, and $p_j:K\to I_j$ for the image factor. Assume $e_k\circ e_j=e_j$ for $j=k$ and
 $e_k\circ e_j=0$ for $j\ne k$, and $\sum_{j=0}^{N(n)}(e_j)_n=\operatorname{id}_{K_n}$ in every
-degree. Suppose $C$ has countable coproducts. The image inclusions give an isomorphism of complexes
+degree. Suppose $C$ has coproducts indexed by $\mathbb N$. The image inclusions give an
+isomorphism of complexes
 $\coprod_{j\in\mathbb N}I_j\cong K$. -/
 def locallyFiniteIdempotentImageComplexIso : (∐ (fun j : ℕ => image (e j))) ≅ K :=
   locallyFiniteSplitComplexCoproductIso K (fun j : ℕ => image (e j))
@@ -141,9 +143,11 @@ complex of shape $c$. Let $e_j:K\to K$, indexed by $j\in\mathbb N$, be chain end
 $N:\iota\to\mathbb N$ a cutoff. Write $I_j=\operatorname{Im}(e_j)$, $i_j:I_j\to K$ for the image
 inclusion, and $p_j:K\to I_j$ for the image factor. Assume $e_k\circ e_j=e_j$ for $j=k$ and
 $e_k\circ e_j=0$ for $j\ne k$, and $\sum_{j=0}^{N(n)}(e_j)_n=\operatorname{id}_{K_n}$ in every
-degree. Suppose $C$ has countable coproducts, and fix $n\in\iota$. The homology inclusions give
+degree. Suppose $C$ has coproducts indexed by $\mathbb N$, and fix $n\in\iota$. The homology
+inclusions give
 $\coprod_jH_n(I_j)\cong H_n(K)$, with forward components $H_n(i_j)$ and inverse
-$\sum_{j=0}^{N(n)}\kappa_j\circ H_n(p_j)$, where $\kappa_j$ are the homology-coproduct inclusions. -/
+$\sum_{j=0}^{N(n)}\kappa_j\circ H_n(p_j)$, where $\kappa_j$ are the homology-coproduct
+inclusions. -/
 def locallyFiniteIdempotentImageHomologyIso (n : ι) :
     (∐ (fun j : ℕ => (image (e j)).homology n)) ≅ K.homology n :=
   finiteSplitHomologyCoproductIso K (fun j : ℕ => image (e j))

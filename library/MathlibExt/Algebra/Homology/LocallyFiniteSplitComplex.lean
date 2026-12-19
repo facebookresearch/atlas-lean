@@ -16,23 +16,24 @@ public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 /-!
 # Degreewise finite splittings of complex coproducts
 
-Let C be a preadditive category with countable coproducts, and let K and
-F_j, j ∈ ℕ, be complexes of any common shape on ι. Suppose chain maps
-i_j : F_j → K and p_j : K → F_j satisfy
-p_j ∘ i_j = id_(F_j) and p_k ∘ i_j = 0 for j ≠ k.
-Let $N:\iota\to\mathbb N$ be a cutoff function. Assume
-∑_(j=0)^(N(n)) (i_j)_n ∘ (p_j)_n = id_(K_n) in every degree $n\in\iota$.
-The cross and completeness equations force (p_j)_n = 0 for j > N(n).
+Let $C$ be a preadditive category with coproducts indexed by $\mathbb N$, let
+$\iota$ be an index type, and let $K,F_j$ be complexes of a common shape on
+$\iota$, indexed by $j\in\mathbb N$. Suppose chain maps $i_j:F_j\to K$ and
+$p_j:K\to F_j$ satisfy $p_j\circ i_j=\operatorname{id}_{F_j}$ and
+$p_k\circ i_j=0$ for $j\ne k$. Let $N:\iota\to\mathbb N$ satisfy
+$\sum_{j=0}^{N(n)}(i_j)_n\circ(p_j)_n=\operatorname{id}_{K_n}$ in every degree.
+The cross and completeness equations imply $(p_j)_n=0$ for $j>N(n)$.
 
-The coproduct map D : ∐_j F_j → K has restriction i_j.
-Write κ_(j,n) : (F_j)_n → (∐_ℓ F_ℓ)_n for the degree-n components of the
-complex coproduct inclusions, namely `(Sigma.ι F j).f n`.
-Its inverse in degree n is
-V_n = ∑_(j=0)^(N(n)) κ_(j,n) ∘ (p_j)_n.
-The completeness identity gives D_n V_n = id_(K_n), and the split,
-cross and support identities give V_n D_n = id.
-Thus D is a complex isomorphism. The support bound may vary with n,
-and the object, morphism and complex-index worlds are independent.
+Let $D:\coprod_jF_j\to K$ be the coproduct descent of the $i_j$. Write
+$\kappa_j:F_j\to\coprod_\ell F_\ell$ for the coproduct inclusions, with
+degree components $\kappa_{j,n}:(F_j)_n\to(\coprod_\ell F_\ell)_n$ given by
+`(Sigma.ι F j).f n`. The finite projection sum is
+$V_n=\sum_{j=0}^{N(n)}\kappa_{j,n}\circ(p_j)_n$.
+The identities $D_n\circ V_n=\operatorname{id}_{K_n}$ and
+$V_n\circ D_n=\operatorname{id}_{(\coprod_jF_j)_n}$ follow from
+`splitComplexCoproductInverseAt_map` and `splitComplexCoproductMap_inverseAt`.
+Thus $D$ is an isomorphism of complexes. The support bound may vary with $n$,
+and the category-object, category-morphism and complex-index universes are independent.
 -/
 
 @[expose] public section
@@ -74,17 +75,19 @@ theorem splitComplex_support_of_sum (n : ι) (j : ℕ) (hj : N n < j) :
   rw [Category.assoc, ← HomologicalComplex.comp_f, hcross k.val j hkj,
     HomologicalComplex.zero_f, comp_zero]
 
-/-- Let $C$ be a preadditive category with countable coproducts, $\iota$ an index type,
-$c$ a complex shape on $\iota$, and $K,F_j$ complexes of shape $c$ for $j\in\mathbb N$.
-For chain maps $p_j:K\to F_j$ and a cutoff $N:\iota\to\mathbb N$, let
-$\kappa_j:F_j\to\coprod_jF_j$ be the coproduct inclusions. In degree $n\in\iota$,
-the finite-sum map $V_n:K_n\to(\coprod_jF_j)_n$ is
+/-- Let $C$ be a preadditive category with coproducts indexed by $\mathbb N$, $\iota$ an index
+type, $c$ a complex shape on $\iota$, and $K,F_j$ complexes of shape $c$ for
+$j\in\mathbb N$. For chain maps $p_j:K\to F_j$ and a cutoff $N:\iota\to\mathbb N$,
+write $\kappa_j:F_j\to\coprod_\ell F_\ell$ for the coproduct inclusions, with degree
+components $\kappa_{j,n}:(F_j)_n\to(\coprod_\ell F_\ell)_n$ for $n\in\iota$.
+The finite-sum map $V_n:K_n\to(\coprod_\ell F_\ell)_n$ is
 $V_n=\sum_{j=0}^{N(n)}\kappa_{j,n}\circ(p_j)_n$. -/
 def splitComplexCoproductInverseAt (n : ι) : K.X n ⟶ (∐ F).X n :=
   ∑ j : Fin (N n + 1), (p j.val).f n ≫ (Sigma.ι F j.val).f n
 
 /-- For chain maps i_j : F_j → K between complexes of a common shape on an index type ι
-in a preadditive category with countable coproducts, let D : ∐_j F_j → K be their descent.
+in a preadditive category with coproducts indexed by $\mathbb N$, let D : ∐_j F_j → K be their
+descent.
 For j ∈ ℕ and n ∈ ι, let κ_(j,n) : (F_j)_n → (∐_ℓ F_ℓ)_n denote
 `(Sigma.ι F j).f n`, the degree-n component of the jth coproduct inclusion.
 Then D_n ∘ κ_(j,n) = (i_j)_n. -/
@@ -94,14 +97,15 @@ theorem splitComplexCoproduct_leg (j : ℕ) (n : ι) :
   exact congrArg (fun f => f.f n) (Sigma.ι_comp_desc i j)
 
 include hsum in
-/-- Let $C$ be a preadditive category with countable coproducts, $\iota$ an index type, $c$ a complex
-shape on $\iota$, and $K,F_j$ complexes of shape $c$, indexed by $j\in\mathbb N$. Let $i_j:F_j\to
-K$ and $p_j:K\to F_j$ be chain maps and $N:\iota\to\mathbb N$ a cutoff function. Write
-$D:\coprod_jF_j\to K$ for the descent of the $i_j$ and
-$V_n=\sum_{j=0}^{N(n)}\kappa_{j,n}\circ(p_j)_n$, where $\kappa_j:F_j\to\coprod_jF_j$ are the
-coproduct inclusions. Assume $\sum_{j=0}^{N(n)}(i_j)_n\circ(p_j)_n=\operatorname{id}_{K_n}$ in
-every degree $n\in\iota$. For each $n\in\iota$, the finite projection sum is a right inverse of the
-descent component: $D_n\circ V_n=\operatorname{id}_{K_n}$. -/
+/-- Let $C$ be a preadditive category with coproducts indexed by $\mathbb N$, $\iota$ an index
+type, $c$ a complex shape on $\iota$, and $K,F_j$ complexes of shape $c$, indexed by
+$j\in\mathbb N$. Let $i_j:F_j\to K$ and $p_j:K\to F_j$ be chain maps and
+$N:\iota\to\mathbb N$ a cutoff. Let $D:\coprod_jF_j\to K$ be the descent of the $i_j$,
+and write $\kappa_j:F_j\to\coprod_\ell F_\ell$ for the inclusions, with degree components
+$\kappa_{j,n}:(F_j)_n\to(\coprod_\ell F_\ell)_n$. Set
+$V_n=\sum_{j=0}^{N(n)}\kappa_{j,n}\circ(p_j)_n$. If
+$\sum_{j=0}^{N(n)}(i_j)_n\circ(p_j)_n=\operatorname{id}_{K_n}$ in every degree,
+then $D_n\circ V_n=\operatorname{id}_{K_n}$ for each $n\in\iota$. -/
 @[reassoc]
 theorem splitComplexCoproductInverseAt_map (n : ι) :
     splitComplexCoproductInverseAt K F p N n ≫
@@ -111,14 +115,16 @@ theorem splitComplexCoproductInverseAt_map (n : ι) :
   exact hsum n
 
 include hsplit hcross hsupport in
-/-- Let $C$ be a preadditive category with countable coproducts, $\iota$ an index type, $c$ a complex
-shape on $\iota$, and $K,F_j$ complexes of shape $c$, indexed by $j\in\mathbb N$. Let $i_j:F_j\to
-K$ and $p_j:K\to F_j$ be chain maps and $N:\iota\to\mathbb N$ a cutoff function. Write
-$D:\coprod_jF_j\to K$ for the descent of the $i_j$ and
-$V_n=\sum_{j=0}^{N(n)}\kappa_{j,n}\circ(p_j)_n$, where $\kappa_j:F_j\to\coprod_jF_j$ are the
-coproduct inclusions. Assume $p_j\circ i_j=\operatorname{id}_{F_j}$ and $p_k\circ i_j=0$ for $j\ne
-k$. Assume $(p_j)_n=0$ for every $n\in\iota$ and $j>N(n)$. In each degree, $V_n\circ
-D_n=\operatorname{id}_{(\coprod_jF_j)_n}$. -/
+/-- Let $C$ be a preadditive category with coproducts indexed by $\mathbb N$, $\iota$ an index
+type, $c$ a complex shape on $\iota$, and $K,F_j$ complexes of shape $c$, indexed by
+$j\in\mathbb N$. Let $i_j:F_j\to K$ and $p_j:K\to F_j$ be chain maps and
+$N:\iota\to\mathbb N$ a cutoff. Let $D:\coprod_jF_j\to K$ be the descent of the $i_j$,
+and write $\kappa_j:F_j\to\coprod_\ell F_\ell$ for the inclusions, with degree components
+$\kappa_{j,n}:(F_j)_n\to(\coprod_\ell F_\ell)_n$. Set
+$V_n=\sum_{j=0}^{N(n)}\kappa_{j,n}\circ(p_j)_n$. Assume
+$p_j\circ i_j=\operatorname{id}_{F_j}$, $p_k\circ i_j=0$ for $j\ne k$, and
+$(p_j)_n=0$ for $j>N(n)$. Then $V_n\circ D_n=\operatorname{id}_{(\coprod_jF_j)_n}$
+for each $n\in\iota$. -/
 @[reassoc]
 theorem splitComplexCoproductMap_inverseAt (n : ι) :
     (Sigma.desc i).f n ≫ splitComplexCoproductInverseAt K F p N n =
@@ -159,7 +165,8 @@ theorem splitComplexCoproductMap_inverseAt (n : ι) :
     rw [← Category.assoc, ← HomologicalComplex.comp_f, h, HomologicalComplex.zero_f, zero_comp]
 
 include hsplit hcross hsum in
-/-- Let $C$ be a preadditive category with countable coproducts, $\iota$ an index type, $c$ a complex
+/-- Let $C$ be a preadditive category with coproducts indexed by $\mathbb N$, $\iota$ an index
+type, $c$ a complex
 shape on $\iota$, and $K,F_j$ complexes of shape $c$, indexed by $j\in\mathbb N$. Let $i_j:F_j\to
 K$ and $p_j:K\to F_j$ be chain maps and $N:\iota\to\mathbb N$ a cutoff function. Write
 $D:\coprod_jF_j\to K$ for the descent of the $i_j$. Assume $p_j\circ i_j=\operatorname{id}_{F_j}$
@@ -177,7 +184,8 @@ theorem isIso_splitComplexCoproductMap_f (n : ι) :
   exact e.isIso_hom
 
 include hsplit hcross hsum in
-/-- Let $C$ be a preadditive category with countable coproducts, $\iota$ an index type, $c$ a complex
+/-- Let $C$ be a preadditive category with coproducts indexed by $\mathbb N$, $\iota$ an index
+type, $c$ a complex
 shape on $\iota$, and $K,F_j$ complexes of shape $c$, indexed by $j\in\mathbb N$. Let $i_j:F_j\to
 K$ and $p_j:K\to F_j$ be chain maps and $N:\iota\to\mathbb N$ a cutoff function. Write
 $D:\coprod_jF_j\to K$ for the descent of the $i_j$. Assume $p_j\circ i_j=\operatorname{id}_{F_j}$
