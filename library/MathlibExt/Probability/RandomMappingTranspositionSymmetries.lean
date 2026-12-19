@@ -12,6 +12,7 @@ public import Mathlib.Data.Fintype.Perm
 public import Mathlib.Data.Finset.Powerset
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Probability.Distributions.Poisson.Basic
+import MathlibExt.Probability.InfiniteMixtureLimit
 import MathlibExt.Probability.OccupancyAsymptotics
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.Normed.Group.Tannery
@@ -62,7 +63,8 @@ open Finset Function Equiv Filter Topology ProbabilityTheory
 open scoped NNReal
 open MathlibExt.Probability.OccupancyAsymptotics (binomInvCoeff abs_binomInvCoeff_le
   sum_choose_mul_binomInvCoeff_of_le expTerm poissonWeight hasSum_expTerm_mul_binomInvCoeff
-  tendsto_descFactorial_div_pow poissonWeight_eq_poissonMeasure_real_singleton)
+  poissonWeight_eq_poissonMeasure_real_singleton)
+open MathlibExt.Probability.InfiniteMixtureLimit (tendsto_descFactorial_div_pow)
 namespace MathlibExt.Probability.RandomMappingTranspositionSymmetries
 
 private abbrev pairs (V : Type*) [Fintype V] := (univ : Finset V).powersetCard 2

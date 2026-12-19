@@ -18,6 +18,7 @@ import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Probability.InfiniteMixtureLimit
 
 /-!
 # Binomial inversion and Poisson limits for occupancy problems
@@ -27,11 +28,12 @@ Helpers shared by the coupon, random-to-top, random-mapping and extreme-displace
 probabilities, and against the exponential series it produces the Poisson weights $e^{-u} u^a / a!$.
 In the cover window $t/n - \log n \to c$ the binomial moments $\binom{n}{j} ((n - j)/n)^t$ of the
 number of labels missed by $t$ uniform draws from $n$ labels tend to $(e^{-c})^j / j!$. The module
-also records the limit of $n (n - 1) \cdots (n - j + 1) / n^j$, the passage from the birthday scale
-$\sqrt{n}$ to $n$, and the Weierstrass product inequality.
+also records the passage from the birthday scale $\sqrt{n}$ to $n$ and the Weierstrass product
+inequality.
 -/
 
 open Finset Filter Topology
+open MathlibExt.Probability.InfiniteMixtureLimit (tendsto_descFactorial_div_pow)
 
 @[expose] public section
 
@@ -255,25 +257,6 @@ lemma tendsto_pow_mul_sub_div_pow {t : ℕ → ℕ} {c : ℝ}
   unfold L
   rw [Real.exp_add, Real.exp_nat_mul, Real.exp_nat_mul, Real.exp_log p, Real.exp_log pos,
     Nat.cast_sub hn.le, sub_div, div_self p.ne']
-
-/-- For every natural number $j$, $n (n - 1) \cdots (n - j + 1) / n^j \to 1$ as $n \to \infty$,
-where the numerator is the descending factorial `Nat.descFactorial n j`.
-
-Source: derived here. -/
-lemma tendsto_descFactorial_div_pow (j : ℕ) :
-    Tendsto (fun n : ℕ ↦ (n.descFactorial j : ℝ) / (n : ℝ) ^ j) atTop (𝓝 1) := by
-  induction j with
-  | zero =>
-    simp
-  | succ j ih =>
-    have v := (tendsto_const_nhds (x := (1 : ℝ))).sub (tendsto_const_nhds.div_atTop (a :=
-        (j : ℝ)) tendsto_natCast_atTop_atTop)
-    have b := ih.mul v
-    rw [sub_zero, mul_one] at b
-    apply b.congr'
-    filter_upwards [eventually_ge_atTop j, eventually_gt_atTop 0] with n hn np
-    rw [Nat.descFactorial_succ, Nat.cast_mul, Nat.cast_sub hn, pow_succ]
-    field_simp
 
 /-- Let $c$ be a real number and $t : \mathbb{N} \to \mathbb{N}$ with $t(n)/n - \log n \to c$ as
 $n \to \infty$. Then for every natural number $j$,
