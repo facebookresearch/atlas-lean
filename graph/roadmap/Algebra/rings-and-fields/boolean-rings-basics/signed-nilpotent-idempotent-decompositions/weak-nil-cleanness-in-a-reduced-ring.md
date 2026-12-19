@@ -17,12 +17,12 @@ A Boolean ring has $b^2=b$ for every element $b$ and need not be finite. The fie
 - [The signed-idempotent condition](signed-idempotent-condition.md)
 - [Boolean ring](../boolean-ring.md)
 - [Field](../../field.md)
-- [Eliminating the nilpotent summand in a reduced ring](eliminating-the-nilpotent-summand.md)
-- [Ring types for the signed-idempotent condition](ring-types-for-signed-idempotents.md)
 
 ## Proof depends on
 
-- The two equivalences listed above, together with the identity $(-x)^2=x^2$ in a ring.
+- [Eliminating the nilpotent summand in a reduced ring](eliminating-the-nilpotent-summand.md)
+- [Ring types for the signed-idempotent condition](ring-types-for-signed-idempotents.md)
+- The identity $(-x)^2=x^2$ in a ring.
 
 ## Related results
 
