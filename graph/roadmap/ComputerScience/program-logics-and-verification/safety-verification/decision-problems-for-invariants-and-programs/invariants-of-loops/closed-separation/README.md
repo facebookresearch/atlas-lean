@@ -3,6 +3,7 @@
 The reduction uses nine matrices in dimension three. The related two-matrix construction trades the nine choices for nine blocks of three coordinates, giving undecidability for closed semilinear separation in dimension 27.
 
 - [Quaternary matrices for infinite correspondence](quaternary-matrices.md)
+- [Infinite correspondence for nine pairs of nonempty binary words is undecidable](nonempty-binary-infinite-correspondence.md)
 - [Failure of infinite correspondence reduces to closed separation](reduction.md)
 - [Closed semilinear separating invariants for nine 3×3 matrices are undecidable](undecidability.md)
 

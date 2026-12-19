@@ -25,9 +25,10 @@ In the general problem each entry has a primitive irreducible integer polynomial
 
 ## Proof depends on
 
-- [The infinite Post correspondence problem is undecidable for instances of size 9](../../../../../../TheoryOfComputation/undecidable-problems/post-correspondence-problem/the-infinite-post-correspondence-problem-is-unde.md)
+- [Infinite correspondence for nine pairs of nonempty binary words is undecidable](nonempty-binary-infinite-correspondence.md)
 - [Failure of infinite correspondence reduces to closed separation](reduction.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
+- [Decidability transfers along mapping reductions](../../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Mapping reductions are computed by multi-stack machines](../../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 
 ## Sources
