@@ -11,6 +11,7 @@ module
 public import Mathlib.Data.Fintype.Powerset
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import MathlibExt.Probability.Causality.CausalIdentification
 import Mathlib.Tactic
 
 /-!
@@ -60,12 +61,26 @@ individual inclusion in an arbitrary fixed-size subset law. -/
   (∀ S ∈ level n, 0 ≤ w S) ∧ (∑ S ∈ level n, w S) = 1 ∧ ∀ i : I, inc n w {i} = n / (N : ℝ)
 
 /-- **Simple random sampling.** Each size-$n$ sample from $N$ individuals has weight
-$1/\binom Nn$. Only feasible sizes $n≤N$ are used when asserting a probability law.
+$1/\binom Nn$. The function gives this same value to every subset of $I$, whatever its
+size, so for $n≤N$ it is positive off the size-$n$ layer too and is not a probability mass
+function on all subsets of $I$; only its values on $n$-element subsets form a law (for $n>N$
+it is identically $0$). Averages against it agree with `Causality.randExp`
+(`avg_simple_eq_randExp`).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3, Algorithm 2.24, p. 24, estimates an average. The comparator here is uniform sampling
 *without replacement*, not the independent draws in the algorithm. -/
 @[expose] public noncomputable def simple (n : ℕ) (_ : Finset I) : ℝ := 1 / (N).choose n
+
+omit [DecidableEq I] in
+/-- **Uniform averages agree with complete randomization.** For every size $n$ and every
+statistic $f$ of a subset, the average of $f$ against the simple-random-sampling weights on
+$n$-element subsets equals `Causality.randExp n f`, the sum of $f$ over the $n$-element subsets
+of $I$ divided by $\binom Nn$ (both sides are $0$ when $n>N$). -/
+public theorem avg_simple_eq_randExp (n : ℕ) (f : Finset I → ℝ) :
+    avg n (simple n) f = MathlibExt.Probability.Causality.randExp n f := by
+  simp only [avg, simple, MathlibExt.Probability.Causality.randExp, ← mul_sum]
+  rw [div_eq_inv_mul, div_eq_inv_mul, mul_one]
 
 private theorem simple_inc {n : ℕ} (hn : n ≤ N) (U : Finset I) :
     inc n (simple n) U = (n.choose U.card : ℝ) / (N).choose U.card := by
@@ -224,6 +239,15 @@ public theorem average {n q : ℕ} {w : Finset I → ℝ} (hN : 2 ≤ N) (hn : 0
                    calc _ = ∑ S ∈ level n, w S * V :=
                               Finset.sum_congr rfl fun S hs ↦ by rw [localRisk S hs]
                         _ = _ := by rw [← sum_mul, h.2.1, one_mul]
+
+/-- **Average risk under complete randomization of the marked set.** For $N≥2$, $0<n≤N$ and
+$0≤q≤N$, and every fair size-$n$ design, `Causality.randExp q` of the risk (its average over
+the $q$-element marked sets $T$, uniformly) equals $q(N-q)(N-n)/(nN^2(N-1))$. -/
+public theorem randExp_risk {n q : ℕ} {w : Finset I → ℝ} (hN : 2 ≤ N) (hn : 0 < n) (hq : q ≤ N)
+    (h : Fair n w) :
+    MathlibExt.Probability.Causality.randExp q (risk n w) =
+      (q : ℝ) * (N - q) * (N - n) / (n * N ^ 2 * (N - 1)) := by
+  rw [← avg_simple_eq_randExp, average hN hn hq h]
 
 /-- **Minimax and equalizer criterion at each weight.** Among $N≥2$ individuals sample
 $n>0$ with equal first inclusions. For $0≤q≤N$, the simple design's constant risk is a
