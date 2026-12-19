@@ -1,15 +1,12 @@
 # Second welfare theorem for combinatorial auctions
 
-If an allocation $S$ (viewed as an integral vector) is an optimal solution of the LP relaxation, then there are item prices $p$ such that $(S, p)$ is a Walrasian equilibrium; the prices are given by an optimal dual solution. This holds for arbitrary real valuations, and for $0$-$1$ optimal LP vectors under $v_i(\emptyset) \ge 0$.
+For arbitrary real valuations, if the [indicator of an allocation](allocation-indicator.md) $S$ is an optimal solution of the [LP relaxation](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md), then there are item prices $p$ such that $(S, p)$ is a Walrasian equilibrium.
 
-## Proof sketch
+## Related topics
 
-Strong LP duality gives an optimal dual $(u, p)$ with equal objective; complementary slackness says each allocated bundle attains $u_i$, so it is demanded at prices $p$, and items not allocated have zero price.
-
-## Depends on
-
-- [Combinatorial auction LP relaxation and Walrasian equilibrium](combinatorial-auction-lp-relaxation-and-walrasian-equilibrium.md)
+- [Optimal dual prices support an LP-optimal allocation](is-walrasian.md): the price part of every optimal dual solution makes such an allocation Walrasian.
+- [The allocation of an integral optimum is LP optimal](allocation-indicator-allocation-of.md): if every empty-bundle value is nonnegative, a $0$-$1$ optimal LP vector gives an allocation whose indicator is also optimal.
 
 ## Sources
 
-- Liad Blumrosen and Noam Nisan, "Combinatorial Auctions", Algorithmic Game Theory, Cambridge University Press, 2007.
+- Liad Blumrosen and Noam Nisan, "Combinatorial Auctions", Algorithmic Game Theory, Cambridge University Press, 2007, §11.3.2, Theorem 11.15.
