@@ -24,13 +24,13 @@ $$
 
 ## Depends on
 
-- [Conditional Mutual Information](../../../../../InformationTheory/entropy-and-mutual-information/measure-theoretic-conditional-mutual-information/conditional-mutual-information.md)
+- [Conditional information from marginal kernels](../../../../../Probability/high-dimensional-probability/noiseless-gaussian-regression/conditional-information-from-marginal-kernels.md)
 - [Conditional mutual information (CMI) of a learning algorithm](conditional-mutual-information-of-algorithm.md)
 - [Steinke–Zakynthinou CMI generalization bound](cmi-generalization-bound.md)
 
 ## Proof depends on
 
-- [Conditional Mutual Information](../../../../../InformationTheory/entropy-and-mutual-information/measure-theoretic-conditional-mutual-information/conditional-mutual-information.md)
+- [Conditional information from marginal kernels](../../../../../Probability/high-dimensional-probability/noiseless-gaussian-regression/conditional-information-from-marginal-kernels.md)
 - [Conditional mutual information (CMI) of a learning algorithm](conditional-mutual-information-of-algorithm.md)
 - [Steinke–Zakynthinou CMI generalization bound](cmi-generalization-bound.md)
 - [Information-theoretic decoupling lemma via Donsker–Varadhan](decoupling-lemma-via-donsker-varadhan.md)
