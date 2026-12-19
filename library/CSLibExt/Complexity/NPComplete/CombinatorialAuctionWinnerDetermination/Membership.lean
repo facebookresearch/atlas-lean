@@ -198,11 +198,13 @@ private def colorEdges : List Bool → List Bool :=
 
 /-- The GRAPH COLORING check of the instance `(2 m + 1, E, 2 m + 1)` with certificate `E`, where
 `E` lists `(2 p + 1, 0)` for the framed raw numbers `p` of `I`. -/
-private def gcOK (mR I : List Bool) : Bool :=
+public def gcOK (mR I : List Bool) : Bool :=
   GraphColoring.Verification.gcCheck
     (delimit (true :: mR) ++ (delimit (colorEdges I) ++ (true :: mR))) (colorEdges I)
 
-private theorem polyGcOK {m i : List Bool → List Bool} (hm : IsPolyTime m) (hi : IsPolyTime i) :
+/-- The distinctness and range check `gcOK` runs in polynomial time on polynomial-time
+computable bit strings for the bound and the list. -/
+public theorem polyGcOK {m i : List Bool → List Bool} (hm : IsPolyTime m) (hi : IsPolyTime i) :
     IsPolyTime (fun s => gcOK (m s) (i s)) := by
   have he : IsPolyTime (fun s => colorEdges (i s)) := hi.comp (polyBlocks _ _ _)
   have hx : IsPolyTime (fun s =>
@@ -553,7 +555,7 @@ private theorem ok_odd (m : ℕ) (as : List ℕ) :
 
 /-- The GRAPH COLORING check on the frames `ps` holds exactly when their numbers are distinct and
 below the number of `mR`. -/
-private theorem gcOK_frames (mR : List Bool) (ps : List (List Bool)) :
+public theorem gcOK_frames (mR : List Bool) (ps : List (List Bool)) :
     gcOK mR (ps.map delimit).flatten = true ↔
       (∀ p ∈ ps, decodeNat p < decodeNat mR) ∧ (ps.map decodeNat).Nodup := by
   have hE : bitDecode (α := List (ℕ × ℕ)) (colorEdges (ps.map delimit).flatten) =

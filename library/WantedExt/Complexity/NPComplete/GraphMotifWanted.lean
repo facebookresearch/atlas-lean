@@ -54,11 +54,6 @@ polynomial-time many-one reduction (`Cslib.Complexity.PolyManyOneRed`) to `graph
 NP-hardness, and `Cslib.Complexity.NPComplete.mk` combines it with membership into NP-completeness.
 -/
 
-/-- **GRAPH MOTIF belongs to NP.** A yes-instance has a polynomially bounded certificate checkable
-in polynomial time. -/
-public theorem_wanted graphMotif_mem_NP :
-    graphMotifDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to GRAPH MOTIF.** The reduction is polynomial-time and preserves the decision on
 every bit string.
 
