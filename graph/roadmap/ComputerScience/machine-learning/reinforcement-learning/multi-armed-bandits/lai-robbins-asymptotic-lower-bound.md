@@ -14,20 +14,19 @@ $\sum_{i : \Delta_i > 0} 2/\Delta_i$.
 
 ## Remarks
 
-*The source.* Lattimore and Szepesvári define consistency by "A policy $\pi$ is called consistent over a class of
-bandits $\mathcal E$ if for all $\nu \in \mathcal E$ and $p > 0$, it holds that
-$\lim_{n \to \infty} R_n(\pi, \nu)/n^p = 0$" (Definition 16.1, p. 207). For "a set of distributions with finite means"
-$\mathcal M$, with $\mu(P)$ the mean of $P$, they "Let $\mu^* \in \mathbb R$ and $P \in \mathcal M$ have
-$\mu(P) < \mu^*$ and define $d_{\inf}(P, \mu^*, \mathcal M) = \inf_{P' \in \mathcal M} \{\mathrm D(P, P') :
-\mu(P') > \mu^*\}$" (p. 207). Their Theorem 16.2 reads: "Let $\mathcal E = \mathcal M_1 \times \dots \times
-\mathcal M_k$ and $\pi \in \Pi_{\mathrm{cons}}(\mathcal E)$ be a consistent policy over $\mathcal E$. Then, for all
-$\nu = (P_i)_{i=1}^k \in \mathcal E$, it holds that $\liminf_{n \to \infty} R_n/\log(n) \ge c^*(\nu, \mathcal E) =
-\sum_{i : \Delta_i > 0} \Delta_i / d_{\inf}(P_i, \mu^*, \mathcal M_i)$, where $\Delta_i$ is the suboptimality gap of
-the $i$th arm in $\nu$ and $\mu^*$ is the mean of the optimal arm" (Eq. (16.2), p. 207). Its proof shows "that for any
-suboptimal arm $i$ it holds that $\liminf_{n \to \infty} \mathbb E_{\nu\pi}[T_i(n)]/\log(n) \ge 1/d_i$", where
-$d_i = d_{\inf}(P_i, \mu^*, \mathcal M_i)$ (pp. 207–208). Their Table 16.1 gives, "when the mean of $P$ is less
-than $\mu^*$", $d_{\inf}(P, \mu^*, \mathcal M) = (\mu - \mu^*)^2/(2\sigma^2)$ for
-$\mathcal M = \{\mathcal N(\mu, \sigma^2) : \mu \in \mathbb R\}$ and $P = \mathcal N(\mu, \sigma^2)$ (p. 209).
+*The source.* In Lattimore and Szepesvári's Definition 16.1 (p. 207), a policy $\pi$ is consistent over a class of
+bandits $\mathcal E$ when $\lim_{n \to \infty} R_n(\pi, \nu)/n^p = 0$ for every $\nu \in \mathcal E$ and every
+$p > 0$. On the same page they take a family $\mathcal M$ of distributions with finite means, write $\mu(P)$ for the
+mean of $P$, and, given $\mu^* \in \mathbb R$ and $P \in \mathcal M$ with $\mu(P) < \mu^*$, set
+$d_{\inf}(P, \mu^*, \mathcal M) = \inf_{P' \in \mathcal M} \{\mathrm D(P, P') : \mu(P') > \mu^*\}$ (p. 207). Their
+Theorem 16.2 (Eq. (16.2), p. 207) concerns $\mathcal E = \mathcal M_1 \times \dots \times \mathcal M_k$ and a policy
+$\pi \in \Pi_{\mathrm{cons}}(\mathcal E)$ consistent over it: every $\nu = (P_i)_{i=1}^k \in \mathcal E$ satisfies
+$\liminf_{n \to \infty} R_n/\log(n) \ge c^*(\nu, \mathcal E) = \sum_{i : \Delta_i > 0} \Delta_i / d_{\inf}(P_i, \mu^*,
+\mathcal M_i)$, with $\Delta_i$ the suboptimality gap of arm $i$ in $\nu$ and $\mu^*$ the optimal arm's mean. The proof
+establishes, for each suboptimal arm $i$, the bound $\liminf_{n \to \infty} \mathbb E_{\nu\pi}[T_i(n)]/\log(n) \ge
+1/d_i$ with $d_i = d_{\inf}(P_i, \mu^*, \mathcal M_i)$ (pp. 207–208). For the Gaussian family
+$\mathcal M = \{\mathcal N(\mu, \sigma^2) : \mu \in \mathbb R\}$ and $P = \mathcal N(\mu, \sigma^2)$ with mean below
+$\mu^*$, their Table 16.1 lists $d_{\inf}(P, \mu^*, \mathcal M) = (\mu - \mu^*)^2/(2\sigma^2)$ (p. 209).
 
 *The statement and the source.* The statement defines $d_{\inf}(P, \mu^*, \mathcal M_i)$ for every
 $P \in \mathcal M_i$ and every $\mu^*$ (the source takes $\mu(P) < \mu^*$), with $\inf \emptyset = \infty$, and

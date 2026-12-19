@@ -23,7 +23,7 @@ which in the source's decentralization is the Pigouvian tax. Abatement is $A = \
 
 4. Under the hypotheses of part 3, suppose also $S(0) < c/b_0$ and $E(0) < \phi/\varphi$. Then for every $t \ge 0$, $A(t) > 0$ and $\dot p(t)/p(t) > \tilde g + n$. As $t \to \infty$, $\dot p/p \to \tilde g + n$ and $p/Q \to \phi$.
 
-**Proof.** *Part 1.* Under (BG), $\hat q(t) = \hat q(0)e^{(\tilde g - g)t}$, because $\log\hat q$ has constant derivative $\tilde g - g$ (by the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md), applied to $\log\hat q(t) - (\tilde g - g)t$ on each $[s, t] \subset [0, \infty)$, where its derivative vanishes). Multiplying by $\hat L = e^{(n+g)t}$ gives $Q$. Since $\hat L$ does not depend on $E$,
+**Proof.** *Part 1.* Under (BG), $\hat q(t) = \hat q(0)e^{(\tilde g - g)t}$, because $\log\hat q$ has constant derivative $\tilde g - g$ (by the [mean value theorem](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md), applied to $\log\hat q(t) - (\tilde g - g)t$ on each $[s, t] \subset [0, \infty)$, where its derivative vanishes). Multiplying by $\hat L = e^{(n+g)t}$ gives $Q$. Since $\hat L$ does not depend on $E$,
 
 $$
 \partial Q/\partial E = \hat L\,\partial\hat q/\partial E = Q(\phi - \varphi E).
@@ -50,7 +50,7 @@ Part 1 is the source's Proposition 2 (which also gives the emissions path), and 
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 - [Integral of a derivative on an ordered interval](../../../Analysis/real-functions/integration/integral-of-a-derivative-on-an-ordered-interval.md)
 
 ## Sources

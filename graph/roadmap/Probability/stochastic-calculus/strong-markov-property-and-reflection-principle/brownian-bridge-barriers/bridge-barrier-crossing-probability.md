@@ -10,7 +10,7 @@ $$
 x<b, \qquad y<b.
 $$
 
-Let $W$ be a standard real Brownian motion whose paths are all continuous, and let $X_t = x + \tfrac{t}{T}(y-x) + W_t - \tfrac{t}{T}W_T$ for $0\le t\le T$, the Brownian bridge from $x$ to $y$ on $[0,T]$ with unit variance rate built from $W$. Then
+Let $W$ be a standard real Brownian motion whose paths are all continuous, and let $X_t = x + \tfrac{t}{T}(y-x) + W_t - \tfrac{t}{T}W_T$ for $0\le t\le T$, the explicit process $B^y$ of the page [Brownian bridge from x to y](brownian-bridge.md): the Brownian bridge from $x$ to $y$ on $[0,T]$ with unit variance rate built from $W$. Then
 
 $$
 P\Big(\max_{0\le t\le T} X_t \ge b\Big) = \exp\!\Big(-\frac{2(b-x)(b-y)}{T}\Big).
@@ -30,8 +30,7 @@ The same value holds for the strict event $\{\max_{0\le t\le T} X_t > b\}$, and 
 
 ## Proof depends on
 
-- [Brownian bridge from x to y](brownian-bridge.md)
-- [Brownian density killed at a barrier](brownian-density-killed-at-a-barrier.md)
+- [Reflection principle](../reflection-principle.md)
 
 ## Sources
 
