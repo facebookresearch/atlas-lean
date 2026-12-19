@@ -10,6 +10,7 @@ are $L_{S'}$ and $L^*$ has probability at least $(1 - \alpha)(q_2 - \varepsilon)
 
 ## Depends on
 
+- [Rooted binary species tree with branch lengths](species-tree.md)
 - [The multispecies coalescent](gene-tree-prob.md)
 
 ## Expansion
