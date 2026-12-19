@@ -9,3 +9,7 @@ These articles examine amenability through fixed points, Reiter’s condition, s
 - [Amenability and unitarizability of arbitrary discrete groups, as a statement](amenable-iff-all-bounded-representations-unitarizable.md)
 - [A separable 101-bounded representation of a countable nonamenable group, as a statement](countable-nonamenable-separable-representation.md)
 - [Near-isometric nonunitarizable representations of nonamenable groups, as a statement](near-isometric-nonamenable-witness.md)
+- [Uniform boundedness of a triangular representation from a derivation](triangular-representation-uniform-boundedness.md)
+- [A triangular representation is unitarizable exactly when its derivation is inner](triangular-representation-unitarizability.md)
+- [A bounded cohomology obstruction to unitarizability](bounded-cohomology-obstruction-to-unitarizability.md)
+- [Amenability via wreath products with abelian lamps](amenability-via-wreath-product-unitarizability.md)
