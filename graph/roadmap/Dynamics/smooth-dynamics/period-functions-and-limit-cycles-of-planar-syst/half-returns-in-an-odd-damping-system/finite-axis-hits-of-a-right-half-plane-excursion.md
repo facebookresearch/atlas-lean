@@ -17,10 +17,11 @@ The two forward assertions use only the sign and regularity conditions, not oddn
 
 - [Crossing the nullcline in the right half-plane](crossing-the-nullcline-in-the-right-half-plane.md)
 - [Solutions of locally Lipschitz ODEs that leave every compact set](../../../../Analysis/ordinary-differential-equations/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): a trajectory confined to a compact region cannot end there at a finite maximal time.
+- [Shifted-circle confinement of right-half-plane arcs](shifted-circle-confinement-of-right-half-plane-arcs.md)
 
 ## Expansion
 
-Attach the shifted-circle confinement and monotone-coordinate alternative for the forward hits (§7.2, Lemma 7.7, p. 217; §7.1, Lemma 7.2, p. 211), and a justification of the backward hit for the reference point $(\beta,0)$ used on p. 218.
+The shifted-circle estimate bounds the forward arcs and gives a backward bound while the reference arc stays in a bounded right-hand strip. Use the monotone-coordinate alternative to identify the finite forward exits (§7.1, Lemma 7.2, p. 211; §7.2, Lemma 7.7, p. 217). For the backward arc through $(\beta,0)$, justify that the strip bound applies until a finite exit through $L_+$ (Lemma 7.7, p. 217, and the reference orbit after (7.28), p. 218).
 
 ## Sources
 

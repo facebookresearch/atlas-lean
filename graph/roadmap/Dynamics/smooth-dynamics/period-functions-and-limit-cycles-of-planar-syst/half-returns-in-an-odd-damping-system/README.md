@@ -8,3 +8,4 @@ These pages cover excursions between the vertical half-axes of a planar oscillat
 - [Energy change in a half-return](energy-change-in-a-half-return.md)
 - [Existence of an encircling periodic orbit](existence-of-an-encircling-periodic-orbit.md)
 - [Uniqueness and attraction from nonzero states](uniqueness-and-attraction-from-nonzero-states.md)
+- [Shifted-circle confinement of right-half-plane arcs](shifted-circle-confinement-of-right-half-plane-arcs.md)
