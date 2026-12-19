@@ -728,7 +728,7 @@ private theorem ssCheck_sumInstance (a b c : List Bool) :
 /-- **Testing a sum of binary naturals is polynomial-time**, with the SUBSET-SUM verifier and the
 full mask. For polynomial-time maps `a`, `b` and `c` on bit strings, so is the test whether
 `decodeNat (a s) + decodeNat (b s) = decodeNat (c s)`. -/
-private theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
+public theorem polyAddEq {a b c : List Bool → List Bool} (ha : IsPolyTime a) (hb : IsPolyTime b)
     (hc : IsPolyTime c) :
     IsPolyTime fun s => decide (decodeNat (a s) + decodeNat (b s) = decodeNat (c s)) := by
   have hn := Cslib.Complexity.FramedCNF.NormalizeMachine.isPolyTime_normalizeNat
