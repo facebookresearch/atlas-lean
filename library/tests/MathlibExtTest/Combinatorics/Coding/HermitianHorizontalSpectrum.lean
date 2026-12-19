@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Combinatorics.Coding.HermitianHorizontalSpectrum
+import MathlibExt.Combinatorics.Coding.HermitianEvaluationPoints
 import Mathlib.Tactic.NormNum
 
 /-!
@@ -44,8 +45,17 @@ theorem two_secants (K : Type*) [Field K] [Fintype K] [DecidableEq K] [Algebra (
     have H := (algebraMap (ZMod 3) K).injective.ne (by decide : (2 : ZMod 3) ≠ 0)
     simpa only [map_ofNat, map_zero] using H
   have hd : (1 : K) ≠ -1 := by intro he; apply h₂; linear_combination he
-  refine ⟨by simpa using horizontal h 0, by simpa [one_add_one_eq_two, h₂] using horizontal h 1,
-    ?_⟩
+  have hcount (y : K) : #{x : K | y^3+y = x^4} =
+      if Algebra.trace (ZMod 3) K y = 0 then 1 else 4 := by
+    have H : Nat.card {x : K // y^3 + y = x^(3+1)} =
+        if Algebra.trace (ZMod 3) K y = 0 then 1 else 3+1 := by
+      have := FiniteField.hermitian_horizontal_count (ZMod 3) K h y
+      rwa [Nat.card_zmod] at this
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at H
+    exact H
+  have ht1 : Algebra.trace (ZMod 3) K 1 ≠ 0 := by
+    rw [← map_one (algebraMap (ZMod 3) K), Algebra.trace_algebraMap, h]; decide
+  refine ⟨by simpa using hcount 0, by simpa [ht1] using hcount 1, ?_⟩
   have hneg : (-1 : K)^3 + (-1) ≠ 0 := by intro he; apply h₂; linear_combination -he
   let B : Finset K := {1, -1}
   have hb b (hmem : b ∈ B) : b^3+b ≠ 0 := by
@@ -57,7 +67,13 @@ theorem two_secants (K : Type*) [Field K] [Fintype K] [DecidableEq K] [Algebra (
   have hn : #((points 3 K).filter fun z ↦ (z.2 - 1) * (z.2 + 1) = 0) = 8 := by
     simpa [B, hd, sub_neg_eq_add] using he
   have ht := (points 3 K).card_filter_add_card_filter_not (fun z ↦ (z.2 - 1) * (z.2 + 1) = 0)
-  rw [hn, length_points h] at ht
+  have hP : (points 3 K).card = 27 := by
+    have H : Nat.card {z : K × K // z.2^3 + z.2 = z.1^(3+1)} = 3^3 := by
+      have := (FiniteField.hermitian_affine_grid (ZMod 3) K h).2.2
+      rwa [Nat.card_zmod] at this
+    rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at H
+    simpa [points] using H
+  rw [hn, hP] at ht
   exact Nat.add_left_cancel (show 8 + _ = 8 + 19 from ht)
 
 -- The concrete field exists; no additional assumptions about traces or fibers are required.

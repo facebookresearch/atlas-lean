@@ -11,8 +11,7 @@ module
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.FieldTheory.Finite.Trace
 public import Mathlib.InformationTheory.Hamming
-import MathlibExt.FieldTheory.Finite.NormOneCount
-import Mathlib.GroupTheory.Index
+import MathlibExt.Combinatorics.Coding.HermitianEvaluationPoints
 
 /-!
 # Horizontal sections of the Hermitian evaluation code
@@ -54,60 +53,34 @@ private lemma tr_formula (h : Module.finrank (ZMod p) F = 2) (y : F) :
   rw [FiniteField.algebraMap_trace_eq_sum_pow, h, Nat.card_eq_fintype_card, ZMod.card]
   simp [sum_range_succ, add_comm]
 
-private lemma nm_formula (h : Module.finrank (ZMod p) F = 2) (x : F) :
-    algebraMap (ZMod p) F (Algebra.norm (ZMod p) x) = x^(p+1) := by
-  rw [FiniteField.algebraMap_norm_eq_prod_pow, h, Nat.card_eq_fintype_card, ZMod.card]
-  simp [prod_range_succ, pow_succ, mul_comm]
-
 end Formulas
 
 omit [DecidableEq L] in
 private lemma size_field (h : Module.finrank (ZMod p) L = 2) : Fintype.card L = p^2 := by
   rw [Module.card_eq_pow_finrank (K := ZMod p), h, ZMod.card]
 
-omit [DecidableEq L] in
-private lemma trace_card (h : Module.finrank (ZMod p) L = 2) (a : ZMod p) :
-    #{y : L | Algebra.trace (ZMod p) L y = a} = p := by
-  classical
-  let T := (Algebra.trace (ZMod p) L).toAddMonoidHom
-  have hs : Function.Surjective T := Algebra.trace_surjective (ZMod p) L
-  have hk := AddSubgroup.card_ker_mul_card_of_surjective (f := T) hs
-  rw [Nat.card_eq_fintype_card (α := ZMod p), ZMod.card, Nat.card_eq_fintype_card (α := L),
-    size_field h] at hk
-  have he := Nat.card_congr (AddMonoidHom.fiberEquivKerOfSurjective hs a)
-  change Nat.card {y // T y = a} = Nat.card T.ker at he
-  simpa [Nat.card_eq_fintype_card, Fintype.card_subtype, T] using
-    he.trans (Nat.eq_of_mul_eq_mul_right (Fact.out : Nat.Prime p).pos (by simpa [sq] using hk))
+-- The ordinates $y$ with $y^p+y=0$: the vertical fiber over $0$ in
+-- `FiniteField.hermitian_affine_grid`.
+private lemma trace_zero_card (h : Module.finrank (ZMod p) L = 2) :
+    #{y : L | y^p + y = 0} = p := by
+  have H : Nat.card {y : L // y^p + y = 0^(p+1)} = p := by
+    have := (FiniteField.hermitian_affine_grid (ZMod p) L h).1 0
+    rwa [Nat.card_zmod] at this
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at H
+  simpa [zero_pow (Nat.succ_ne_zero p)] using H
 
-/-- **One or $p+1$ points on each horizontal line.**
-In a quadratic extension of the field of prime order $p$, the line $Y=y$ meets the Hermitian
-curve once if $y^p+y=0$ and in $p+1$ distinct points otherwise.
-
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§5.4, Exercise 5.23(1),(3)–(5), p. 111; the exercise asks for the total point count and
-evaluation-code parameters, not individual horizontal slice sizes; here a fixed ordinate over
-F_{p²} yields one point for zero trace and p+1 for nonzero trace. -/
-theorem horizontal (h : Module.finrank (ZMod p) L = 2) (y : L) :
+-- The horizontal fiber count `FiniteField.hermitian_horizontal_count`, with the trace condition
+-- rewritten as $y^p+y=0$ through `tr_formula`.
+private lemma horizontal_card (h : Module.finrank (ZMod p) L = 2) (y : L) :
     #{x : L | y^p + y = x^(p+1)} = if y^p + y = 0 then 1 else p+1 := by
-  classical
-  by_cases hz : y^p + y = 0
-  · rw [ite_eq_left hz]
-    calc
-      _ = ({0} : Finset L).card := by
-        congr 1; ext x; simp [hz, eq_comm (a := (0 : L))]
-      _ = _ := card_singleton _
-  · rw [ite_eq_right hz]
-    obtain ⟨u, hu⟩ := FiniteField.norm_surjective (ZMod p) L (Algebra.trace (ZMod p) L y)
-    have he : u^(p+1) = y^p + y := by rw [← nm_formula h, hu, tr_formula h]
-    have hu0 : u ≠ 0 := by rintro rfl; simp_all
-    calc
-      _ = #{v : L | v^(p+1) = 1} := by
-        apply card_equiv (Equiv.mulRight₀ u hu0).symm
-        intro x
-        simp only [mem_filter, mem_univ, true_and]
-        change _ ↔ (x * u⁻¹) ^ (p+1) = 1
-        rw [← div_eq_mul_inv, div_pow, div_eq_one_iff_eq (pow_ne_zero _ hu0), he, eq_comm]
-      _ = _ := FiniteField.card_pow_add_one_eq_one_of_card_eq_sq (size_field h)
+  have ht : Algebra.trace (ZMod p) L y = 0 ↔ y^p + y = 0 := by
+    rw [← map_eq_zero_iff _ (algebraMap (ZMod p) L).injective, tr_formula h]
+  have H : Nat.card {x : L // y^p + y = x^(p+1)} =
+      if Algebra.trace (ZMod p) L y = 0 then 1 else p+1 := by
+    have := FiniteField.hermitian_horizontal_count (ZMod p) L h y
+    rwa [Nat.card_zmod] at this
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at H
+  simpa only [ht] using H
 
 omit [Fact p.Prime] [Algebra (ZMod p) L] in
 private lemma slice (P : L → Prop) [DecidablePred P] :
@@ -116,22 +89,13 @@ private lemma slice (P : L → Prop) [DecidablePred P] :
   rw [sum_comm, sum_filter]
   apply sum_congr rfl; intro y _; by_cases hy : P y <;> simp [hy]
 
-/-- **Number of affine evaluation positions.**
-For the quadratic extension of the prime field of order $p$, the affine Hermitian curve has
-$p^3$ rational points. Each abscissa contributes a full trace fiber of $p$ ordinates.
-
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§5.4, Exercise 5.23(1), p. 111; the exercise asks for the number of affine points over F_{p²};
-here the count p³ follows by counting the p ordinates over each abscissa. -/
-theorem length_points (h : Module.finrank (ZMod p) L = 2) : (points p L).card = p^3 := by
-  unfold points
-  rw [card_filter, ← univ_product_univ, sum_product]
-  have H x : (∑ y : L, if y^p + y = x^(p+1) then 1 else 0) = p := by
-    rw [← card_filter]
-    convert trace_card h (Algebra.norm (ZMod p) x) using 2
-    ext y; simp only [mem_filter, mem_univ, true_and]
-    rw [← tr_formula h, ← nm_formula h, (algebraMap (ZMod p) L).injective.eq_iff]
-  simp_rw [H]; simp [size_field h, pow_succ]
+-- The point count, the third part of `FiniteField.hermitian_affine_grid`.
+private lemma points_card (h : Module.finrank (ZMod p) L = 2) : (points p L).card = p^3 := by
+  have H : Nat.card {z : L × L // z.2^p + z.2 = z.1^(p+1)} = p^3 := by
+    have := (FiniteField.hermitian_affine_grid (ZMod p) L h).2.2
+    rwa [Nat.card_zmod] at this
+  rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at H
+  simpa [points] using H
 
 /-- **Exact spectrum on prescribed horizontal roots.**
 In the quadratic extension of the prime field of order $p$, let $B$ be any set of distinct
@@ -145,7 +109,7 @@ a+(p+1)c zeros, separating a trace-zero and c nonzero-trace roots. -/
 theorem spectrum (h : Module.finrank (ZMod p) L = 2) (B : Finset L) :
     #((points p L).filter fun z ↦ (∏ b ∈ B, (X - C b : L[X])).eval z.2 = 0) =
       #(B.filter fun b ↦ b^p + b = 0) + #(B.filter fun b ↦ b^p + b ≠ 0) * (p+1) := by
-  rw [slice (fun y ↦ (∏ b ∈ B, (X - C b : L[X])).eval y = 0)]; simp_rw [horizontal h]
+  rw [slice (fun y ↦ (∏ b ∈ B, (X - C b : L[X])).eval y = 0)]; simp_rw [horizontal_card h]
   simp only [eval_prod, eval_sub, eval_X, eval_C, prod_eq_zero_iff, sub_eq_zero]
   rw [sum_ite]; simp
 
@@ -181,7 +145,7 @@ theorem footprint (h : Module.finrank (ZMod p) L = 2) (f : Polynomial (L[X])) (h
     by_cases hz : c y = 0
     · rw [ite_eq_left hz]
       exact (card_le_card (fun _ hx ↦ mem_filter.mpr ⟨mem_univ _, (mem_filter.mp hx).2.1⟩)).trans
-        ((horizontal h y).trans_le (by split <;> omega))
+        ((horizontal_card h y).trans_le (by split <;> omega))
     · rw [ite_eq_right hz]
       have hg : g y ≠ 0 := by
         intro he; apply hz
@@ -212,9 +176,7 @@ theorem extremizer (h : Module.finrank (ZMod p) L = 2) (ℓ : ℕ) (hℓ : ℓ �
       f.Monic ∧ f.natDegree = ℓ ∧
         #((points p L).filter fun z ↦ f.eval z.2 = 0) = ℓ * (p+1) ∧
         #((points p L).filter fun z ↦ f.eval z.2 ≠ 0) = p^3 - ℓ * (p+1) := by
-  have ht : #{b : L | b^p+b = 0} = p := by
-    convert trace_card h 0 using 2
-    ext b; simp only [mem_filter, mem_univ, true_and, ← tr_formula h, map_eq_zero]
+  have ht : #{b : L | b^p+b = 0} = p := trace_zero_card h
   let U := univ.filter (fun b : L ↦ b^p+b ≠ 0)
   have hu : U.card = p^2-p := by simp [U, card_filter_not, ht, size_field h]
   obtain ⟨B, hB, hc⟩ := exists_subset_card_eq (s := U) (hu ▸ hℓ)
@@ -225,7 +187,7 @@ theorem extremizer (h : Module.finrank (ZMod p) L = 2) (ℓ : ℕ) (hℓ : ℓ �
   rw [h₀, h₁, card_empty, zero_add, hc] at hz
   refine ⟨B, hc, hb, monic_prod_of_monic _ _ (fun b _ ↦ monic_X_sub_C b), ?_, hz, ?_⟩
   · rw [natDegree_prod_of_monic _ _ (fun b _ ↦ monic_X_sub_C b)]; simp [hc]
-  · rw [card_filter_not, length_points h, hz]
+  · rw [card_filter_not, points_card h, hz]
 
 /-- **Minimum distance within the horizontal evaluation family.**
 In the quadratic extension of the prime field of order $p$, any two distinct univariate
@@ -246,10 +208,10 @@ theorem horizontal_distance (h : Module.finrank (ZMod p) L = 2) (f g : L[X]) {�
     exact H.trans (by simpa using natDegree_sub_le_of_le hf hg)
   have ha : #((points p L).filter fun z ↦ f.eval z.2 = g.eval z.2) ≤ ℓ * (p+1) := calc
     _ = _ := slice (fun y ↦ f.eval y = g.eval y)
-    _ ≤ ∑ _y ∈ R, (p+1) := sum_le_sum fun y _ ↦ (horizontal h y).trans_le (by split <;> omega)
+    _ ≤ ∑ _y ∈ R, (p+1) := sum_le_sum fun y _ ↦ (horizontal_card h y).trans_le (by split <;> omega)
     _ = R.card * (p+1) := by simp
     _ ≤ _ := Nat.mul_le_mul_right _ hr
-  rw [card_filter_not, length_points h]; omega
+  rw [card_filter_not, points_card h]; omega
 
 omit [Algebra (ZMod p) L] in
 private lemma graph_zeros (g : L[X]) :
