@@ -1,6 +1,6 @@
 # Block polar decomposition identities
 
-Let $X$ and $Y$ be complex Euclidean spaces and let $A,B\in\mathrm{L}(Y,X)$ be [linear operators](../../Algebra/modules/linear-map.md) from $Y$ to $X$. Write $*$ for the [adjoint](../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md). There exist positive semidefinite operators $P,Q$ on $X\oplus Y$ and [unitary operators](../quantum-foundations/unitary-evolution-and-elementary-gates.md) $U,V$ on $X\oplus Y$ such that
+Let $X$ and $Y$ be complex Euclidean spaces and let $A,B\in\mathrm{L}(Y,X)$ be [linear operators](../../Algebra/modules/linear-map.md) from $Y$ to $X$. Write $*$ for the [adjoint](../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md). There exist positive semidefinite operators $P,Q$ on $X\oplus Y$ and [unitary operators](../quantum-foundations/unitary-evolution-and-elementary-gates.md) $U,V$ on $X\oplus Y$ such that
 
 $$
 \begin{pmatrix}0&A\\0&0\end{pmatrix}=PU,
@@ -22,7 +22,7 @@ All blocks are with respect to the direct sum $X\oplus Y$.
 
 ## Depends on
 
-- [Adjoint of a bounded operator between Hilbert spaces](../../Analysis/operator-theory/bounded-operators/hilbert-adjoint-operator.md)
+- [Adjoint of a bounded operator between Hilbert spaces](../../Analysis/operator-theory/bounded-operators/adjoints-projections-and-block-operators/hilbert-adjoint-operator.md)
 - [Unitary evolution and elementary gates](../quantum-foundations/unitary-evolution-and-elementary-gates.md)
 - [Linear map](../../Algebra/modules/linear-map.md)
 
