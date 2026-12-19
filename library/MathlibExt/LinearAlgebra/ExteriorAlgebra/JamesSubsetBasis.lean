@@ -16,9 +16,9 @@ public import Mathlib.LinearAlgebra.ExteriorAlgebra.Basis
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.2,
-  proof of Proposition 3.22, pp. 224–225. Page numbers here are those of that edition.
+* [A. Hatcher, *Algebraic Topology* (§3.2, proof of Proposition 3.22,
+  pp. 224–225)][hatcher2022online]. Page numbers are those of the author's online edition, PDF
+  dated 26 October 2022.
 -/
 
 public noncomputable section
@@ -59,8 +59,8 @@ Let $S$ be a finite subset of the linearly ordered indices of a basis $b$ over a
 ring. In the exterior algebra form $E_k$ from the entries $b_s$ in increasing order on $S$.
 It is the sum of the exterior basis vectors indexed by the $k$-element subsets of $S$.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Proposition 3.22, pp. 224–225, for the increasing-subset
+Source: [A. Hatcher, *Algebraic Topology* (§3.2, proof of Proposition 3.22,
+pp. 224–225)][hatcher2022online], for the increasing-subset
 formula on the integral exterior generators of the product of odd spheres. Its expression
 in the exterior basis over a commutative ring is derived here. -/
 theorem subsetSum_exterior_basis (S : Finset I) (k : ℕ) :
@@ -88,8 +88,8 @@ Let $S$ be a finite subset of a linearly ordered basis over a commutative ring. 
 exterior algebra, the ordered subset sums $E_0,\ldots,E_{|S|}$ on these basis vectors are
 linearly independent over the coefficient ring, including when $S$ is empty.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Proposition 3.22, pp. 224–225, for the integral pullback
+Source: [A. Hatcher, *Algebraic Topology* (§3.2, proof of Proposition 3.22,
+pp. 224–225)][hatcher2022online], for the integral pullback
 expressions in distinct degrees. The basis-coordinate independence statement is derived here. -/
 theorem linearIndependent_exterior (S : Finset I) :
     LinearIndependent R (fun k : Fin (S.card + 1) =>

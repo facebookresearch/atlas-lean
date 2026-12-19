@@ -21,9 +21,9 @@ construct the James-space cup product or the comparison with singular cohomology
 
 ## References
 
-* A. Hatcher, *Algebraic Topology*, the author's online edition
-  (https://pi.math.cornell.edu/~hatcher/AT/AT.pdf, PDF dated 26 October 2022), §3.2,
-  Proposition 3.22 and its proof, pp. 224–225. Page numbers here are those of that edition.
+* [A. Hatcher, *Algebraic Topology* (§3.2, proof of Proposition 3.22,
+  pp. 224–225)][hatcher2022online]. Page numbers are those of the author's online edition, PDF
+  dated 26 October 2022.
 -/
 
 public section
@@ -37,8 +37,8 @@ Let $a_1,\ldots,a_m$ belong to a multiplicative monoid with a commutative additi
 Define $E_k$ by summing the products from all $k$-element subsets of positions, in each
 product taking entries in increasing order. The empty product is one; entries may repeat.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Proposition 3.22, pp. 224–225, for the expressions in the
+Source: [A. Hatcher, *Algebraic Topology* (§3.2, proof of Proposition 3.22,
+pp. 224–225)][hatcher2022online], for the expressions in the
 integral cohomology of a product of spheres. The ordered-list formulation is given here. -/
 @[expose] def subsetSum {A : Type*} [Monoid A] [AddCommMonoid A] (l : List A) (k : ℕ) : A :=
   ((l.sublistsLen k).map List.prod).sum
@@ -61,8 +61,8 @@ private lemma cons_succ {A : Type*} [Semiring A] (x : A) (l : List A) (k : ℕ) 
 If the entries are in a commutative semiring, the ordered sum of all length-$k$ subproducts
 is the elementary symmetric function of the multiset of entries, including multiplicities.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Proposition 3.22, pp. 224–225, for the strictly commutative
+Source: [A. Hatcher, *Algebraic Topology* (§3.2, proof of Proposition 3.22,
+pp. 224–225)][hatcher2022online], for the strictly commutative
 case of the subset sums. Their identification for arbitrary entries is derived here. -/
 theorem subsetSum_eq_esymm {A : Type*} [CommSemiring A] (l : List A) (k : ℕ) :
     subsetSum l k = (l : Multiset A).esymm k := by
@@ -92,8 +92,8 @@ Write $E_k$ for the sum of the ordered length-$k$ subproducts.
 Then $E_i E_j=\binom{i+j}{i}_q E_{i+j}$ for all nonnegative $i,j$, where the scalar is the
 Gaussian binomial coefficient. This includes $i+j$ larger than the list length.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Proposition 3.22, pp. 224–225, for the integral commuting
+Source: [A. Hatcher, *Algebraic Topology* (§3.2, proof of Proposition 3.22,
+pp. 224–225)][hatcher2022online], for the integral commuting
 and exterior calculations there. The Gaussian coefficient law for arbitrary $q,i,j$ is derived
 here. -/
 theorem subsetSum_mul (l : List A) (hs : ∀ x ∈ l, x * x = 0)
@@ -147,8 +147,8 @@ For a finite list of pairwise commuting square-zero elements in a unital semirin
 product of the ordered subset sums of lengths $i$ and $j$ equals $\binom{i+j}{i}$ times
 the ordered subset sum of length $i+j$.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Proposition 3.22, pp. 224–225, for the increasing-subset sums
+Source: [A. Hatcher, *Algebraic Topology* (§3.2, proof of Proposition 3.22,
+pp. 224–225)][hatcher2022online], for the increasing-subset sums
 in $\mathbb Z[\alpha_1,\ldots,\alpha_m]/(\alpha_1^2,\ldots,\alpha_m^2)$. The binomial product
 law for these sums and its finite-list semiring form are derived here. -/
 theorem commuting_mul {A : Type*} [Semiring A] (l : List A) (hs : ∀ x ∈ l, x * x = 0)
@@ -163,8 +163,8 @@ If the entries of a finite list in a unital semiring commute pairwise and square
 the $k$th power of their sum is $k!$ times the sum of the ordered $k$-fold subproducts.
 No division by $k!$ is involved.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Proposition 3.22, p. 225, for
+Source: [A. Hatcher, *Algebraic Topology* (§3.2, proof of Proposition 3.22,
+p. 225)][hatcher2022online], for
 $(\alpha_1+\cdots+\alpha_m)^m=m!\,\alpha_1\cdots\alpha_m$ in
 $\mathbb Z[\alpha_1,\ldots,\alpha_m]/(\alpha_1^2,\ldots,\alpha_m^2)$, the case $k=m$. The
 identity for every $k$ and every finite list of commuting square-zero elements of a unital
@@ -236,8 +236,8 @@ let $E_k$ be the sum of the wedges from all increasing $k$-tuples of positions. 
 $E_i E_j$ is zero if both $i$ and $j$ are odd. Otherwise it is
 $\binom{\lfloor i/2\rfloor+\lfloor j/2\rfloor}{\lfloor i/2\rfloor}E_{i+j}$.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Proposition 3.22, pp. 224–225, for the odd-sphere integral
+Source: [A. Hatcher, *Algebraic Topology* (§3.2, proof of Proposition 3.22,
+pp. 224–225)][hatcher2022online], for the odd-sphere integral
 exterior sums and the products with the first and second classes. The full formula for all
 bidegrees and general vectors and coefficients is derived here. -/
 theorem exterior_mul {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
@@ -260,8 +260,8 @@ Let $E_j$ be the ordered subset sums of the exterior generators of a finite list
 over a commutative ring. For every $m\ge0$, $E_2^m=m!E_{2m}$ and
 $E_1 E_2^m=m!E_{2m+1}$, even when the coefficient $m!$ is not a unit.
 
-Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
-online edition, §3.2, proof of Proposition 3.22, p. 225, for the integral odd-sphere
+Source: [A. Hatcher, *Algebraic Topology* (§3.2, proof of Proposition 3.22,
+p. 225)][hatcher2022online], for the integral odd-sphere
 relations with the first two pullback classes. The power identities for an arbitrary finite
 list over a commutative ring are derived here. -/
 theorem exterior_powers {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
