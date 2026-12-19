@@ -32,7 +32,7 @@ $$
 
 ## Proof depends on
 
-- [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/taylor-theorem-with-lagrange-remainder.md)
+- [Taylor's theorem with the Lagrange remainder](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md)
 
 ## Sources
 
