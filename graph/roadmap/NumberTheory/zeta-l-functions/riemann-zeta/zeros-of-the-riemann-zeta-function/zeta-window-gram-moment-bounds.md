@@ -22,7 +22,7 @@ For the flat envelope, $\kappa(\lambda)=1/\lambda+\lambda/3$. For the Montgomery
 
 ## Proof depends on
 
-- [Weil explicit formula](weil-explicit-formula-for-zeta.md)
+- [Correlation form of the Weil identity for zeta](weil-correlation-form-for-zeta.md)
 - [Dyadic zero count and local estimate](dyadic-riemann-von-mangoldt-and-local-count.md)
 - [Montgomery–Vaughan weighted Hilbert inequality](../../../../Analysis/inequalities/hilbert-s-inequality/montgomery-vaughan-weighted-hilbert-inequality.md)
 

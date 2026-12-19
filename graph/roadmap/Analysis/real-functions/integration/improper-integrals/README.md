@@ -5,3 +5,4 @@
 - [Comparison test for improper integrals](improper-integral-comparison-test.md)
 - [Limit comparison test for improper integrals](improper-integral-limit-comparison-test.md)
 - [Integrability of a decaying exponential on a half-line](integrability-of-a-decaying-exponential-on-a-half-line.md)
+- [Whole-line integration by parts for integrable products](whole-line-integration-by-parts-for-integrable-products.md)
