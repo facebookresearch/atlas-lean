@@ -67,7 +67,7 @@ private lemma local_real [CompleteSpace H] (T : H →L[ℂ] H) (hT : numericalRa
     pow_le_pow_left₀ (norm_nonneg _) ca 2, pow_le_pow_left₀ (norm_nonneg _) cb 2, cross]
 
 /-- **Local numerical-radius bound of Klaja, Mashreghi and Ransford.**
-Let $T$ act on a finite-dimensional complex inner product space with numerical radius
+Let $T$ be a bounded operator on a complex Hilbert space with numerical radius
 $w(T)\le1$.
 For every $x$ with $\|x\|\le1$,
 $\|Tx\|^2\le2+2\sqrt{1-|\langle Tx,x\rangle|^2}$.
@@ -76,12 +76,10 @@ The bound improves on $\|Tx\|^2\le4$ whenever the quadratic form is nonzero.
 Source: H. Klaja, J. Mashreghi and T. Ransford, *On mapping theorems for numerical range*,
 Proceedings of the American Mathematical Society 144(7) (2016), 3009–3018,
 doi:10.1090/proc/12955; read in arXiv:1510.08132v1, §3, Theorem 3.1, (3.1), p. 4
-(https://arxiv.org/pdf/1510.08132v1). We take the finite-dimensional case of their
-complex Hilbert space theorem. -/
-theorem norm_apply_sq_le_of_numericalRadius_le_one [FiniteDimensional ℂ H]
+(https://arxiv.org/pdf/1510.08132v1). -/
+theorem norm_apply_sq_le_of_numericalRadius_le_one [CompleteSpace H]
     (T : H →L[ℂ] H) (hT : numericalRadius T ≤ 1)
     (x : H) (hx : ‖x‖ ≤ 1) : ‖T x‖ ^ 2 ≤ 2 + 2 * Real.sqrt (1 - ‖inner ℂ (T x) x‖ ^ 2) := by
-  let _ : CompleteSpace H := FiniteDimensional.completeSpace ℂ H
   let q := inner ℂ (T x) x
   by_cases hq : q = 0
   · simpa [q, hq] using local_real T hT x hx 0 (by simpa using hq)
