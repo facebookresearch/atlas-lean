@@ -9,8 +9,10 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.FieldTheory.KummerExtension
-public import Mathlib.NumberTheory.Padics.Hensel
 public import Mathlib.NumberTheory.Padics.RingHoms
+import MathlibExt.NumberTheory.CyclotomicThreeRootsFiveSevenAdic
+import MathlibExt.NumberTheory.RealCubeRootTwoEmbeddingsAutomorphisms
+import MathlibExt.NumberTheory.SevenAdicCubicLines
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic
 
@@ -28,34 +30,29 @@ open Polynomial AdjoinRoot
 
 local instance sapcgInst1 : Fact (Nat.Prime 7) := ⟨by decide⟩
 
+-- Two is not a cube in `ℚ_[7]`: its cube class is nontrivial in main's classification.
 private lemma noCube (x : ℚ_[7]) : x^3≠2 := by
   intro h
-  have le : ‖x‖≤1 := by
-    have b := Padic.norm_int_le_one (p := 7) 2
-    norm_num at b; rw [← h,norm_pow] at b
-    by_contra! gt; nlinarith [mul_pos (sub_pos.mpr gt) (show 0<‖x‖^2+‖x‖+1 by positivity)]
-  let y : ℤ_[7] := ⟨x,le⟩
-  have eq : y^3=2 := Subtype.ext h
-  have bad := congrArg PadicInt.toZMod eq
-  rw [map_pow,map_ofNat] at bad
-  exact (by decide : ∀ t : ZMod 7, t^3≠2) _ bad
+  obtain ⟨⟨c, -, ker, -, two, -⟩, -⟩ :=
+    MetaMathlibExt.the_four_cyclic_cubic_extensions_of_the_seven_adic_field
+  have x0 : x≠0 := by rintro rfl; norm_num at h
+  have mem : Units.mk0 (2:ℚ_[7]) (by norm_num) ∈ c.ker :=
+    ker ▸ ⟨Units.mk0 x x0, Units.ext (by simpa using h)⟩
+  rw [MonoidHom.mem_ker, two] at mem
+  exact absurd (congrArg (fun v => v.2.toAdd) mem) (by decide)
+-- The root of the third cyclotomic polynomial lifting `2`, from main's
+-- `cyclotomic_three_roots_five_seven_adic`.
 private lemma third : ∃ z : ℤ_[7], PadicInt.toZMod z=2 ∧ IsPrimitiveRoot (z:ℚ_[7]) 3 := by
-  let f : ℤ[X] := X^2+X+1
-  have df : aeval (2:ℤ_[7]) f.derivative=5 := by
-    norm_num [f,derivative_pow,aeval_def,eval₂_ofNat]
-  have n5 : ‖(5:ℤ_[7])‖=1 := (PadicInt.norm_natCast_eq_one_iff (p := 7) (n := 5)).mpr (by decide)
-  have h : ‖aeval (2:ℤ_[7]) f‖ < ‖aeval (2:ℤ_[7]) f.derivative‖^2 := by
-    rw [df,n5,one_pow,show aeval (2:ℤ_[7]) f=7 by norm_num [f]]
-    exact (PadicInt.norm_natCast_lt_one_iff (p := 7) (n := 7)).mpr (by decide)
-  obtain ⟨z,hz,dist,_,_⟩ := hensels_lemma h
-  have close : ‖z-2‖<1 := by rwa [df,n5] at dist
+  obtain ⟨-, z, _, -, hz, -, -, -, all⟩ :=
+    MetaMathlibExt.cyclotomic_three_roots_five_seven_adic
   have modz : PadicInt.toZMod z=2 := by
-    have dvd := (PadicInt.norm_lt_one_iff_dvd _).mp close
-    obtain ⟨k,e⟩ := dvd; apply sub_eq_zero.mp
-    have he := congrArg PadicInt.toZMod e; rw [map_sub,map_mul,map_ofNat,map_natCast] at he
-    rw [ZMod.natCast_self,zero_mul] at he; exact he
+    have k : z-2 ∈ RingHom.ker (PadicInt.toZModPow (p := 7) 1) := by
+      rw [RingHom.mem_ker, map_sub, hz, map_ofNat, sub_self]
+    rw [PadicInt.ker_toZModPow, pow_one, ← PadicInt.maximalIdeal_eq_span_p,
+      ← PadicInt.ker_toZMod, RingHom.mem_ker, map_sub, sub_eq_zero] at k
+    rwa [map_ofNat] at k
   have zq : (z:ℚ_[7])^2+z+1=0 := by
-    have b : z^2+z+1=0 := by simpa [f] using hz
+    have b : z^2+z+1=0 := (all z).mpr (Or.inl rfl)
     exact congrArg (fun t : ℤ_[7] ↦ (t:ℚ_[7])) b
   refine ⟨z,modz,IsPrimitiveRoot.iff_orderOf.mpr (orderOf_eq_prime
     (by linear_combination ((z:ℚ_[7])-1)*zq) ?_)⟩
@@ -88,25 +85,17 @@ public theorem seven_adic_pure_cubic_galois :
   let sp : (f ℚ_[7]).IsSplittingField ℚ_[7] (AdjoinRoot (f ℚ_[7])) :=
     isSplittingField_AdjoinRoot_X_pow_sub_C roots k
   refine ⟨h,k,?_,isGalois_of_isSplittingField_X_pow_sub_C roots k _,sp,z,modz,hz⟩
+  -- Not Galois: transport main's non-normality of the real cube-root field.
   intro gal
-  let L := AdjoinRoot (f ℚ)
   let u := (2:ℝ)^(1/3:ℝ)
   have hu : u^3=2 := by rw [← Real.rpow_natCast,← Real.rpow_mul (by norm_num)]; norm_num
-  let E : L →+* ℝ := AdjoinRoot.lift (Rat.castHom ℝ) u (by simp [f,hu])
-  have sub : Subsingleton (L ≃ₐ[ℚ] L) := ⟨fun a b ↦ by
-    apply AlgEquiv.coe_toAlgHom_injective; apply AdjoinRoot.algHom_ext; apply E.injective
-    apply (show Odd 3 by decide).pow_injective
-    have rr : (root (f ℚ))^3=(2:L) := by
-      simpa [f] using root_X_pow_sub_C_pow 3 (2:ℚ)
-    change (E (a (root (f ℚ))))^3=(E (b (root (f ℚ))))^3
-    have A : a (2:L)=2 := map_ofNat a _
-    have B : b (2:L)=2 := map_ofNat b _
-    rw [← map_pow,← map_pow,← map_pow,← map_pow,rr,A,B]⟩
-  let : IsGalois ℚ L := gal
-  have ca : Nat.card (L ≃ₐ[ℚ] L)=Module.finrank ℚ L := IsGalois.card_aut_eq_finrank ℚ L
-  rw [Nat.card_eq_one_iff_unique.mpr ⟨sub,inferInstance⟩] at ca
-  have dim := Module.finrank_eq_card_basis (AdjoinRoot.powerBasisAux h.ne_zero)
-  rw [Fintype.card_fin] at dim; change Module.finrank ℚ L=(f ℚ).natDegree at dim
-  rw [dim] at ca; norm_num [f,natDegree_X_pow_sub_C] at ca
+  have hroot : aeval u (f ℚ)=0 := by simp [f,hu]
+  have hmon : (f ℚ).Monic := monic_X_pow_sub_C _ (by decide)
+  have hm : f ℚ=minpoly ℚ u := minpoly.eq_of_irreducible_of_monic h hroot hmon
+  let e : AdjoinRoot (f ℚ) ≃ₐ[ℚ] IntermediateField.adjoin ℚ {u} :=
+    (AdjoinRoot.algEquivOfEq ℚ _ _ hm).trans
+      (IntermediateField.adjoinRootEquivAdjoin ℚ ⟨f ℚ,hmon,hroot⟩)
+  exact (MetaMathlibExt.real_cube_root_two_embeddings_automorphisms u hu).2.2.2
+    (e.transfer_galois.mp gal).to_normal
 
 end MathlibExt.NumberTheory
