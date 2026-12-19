@@ -8,9 +8,7 @@ The field condition is on $R$ itself: every nonzero element of $R$ is a unit.
 
 ## Related results
 
-- [The conormal module as an ideal modulo its square](https://github.com/facebookresearch/atlas-lean/blob/0e99eef1819689076f374bacf3f1c1d5b72aeaf7/graph/roadmap/RingTheory/algebras-and-differentials/conormal-module-of-an-ideal/ideal-modulo-its-square.md)
-- [Conormal modules under a surjective ring map](https://github.com/facebookresearch/atlas-lean/blob/8a6b6c977f55c4e544fbdb843b54c57928947edd/graph/roadmap/RingTheory/algebras-and-differentials/conormal-module-of-an-ideal/conormal-modules-under-a-surjective-ring-map/README.md)
-- [The minimum number of generators over a local ring](../../modules/nakayama-and-finite-modules/generator-number.md)
+- [The minimum number of generators over a local ring](../../../modules/nakayama-and-finite-modules/generator-number.md)
 
 ## Sources
 

@@ -8,10 +8,9 @@ The generator on the right need not be nonzero: the zero maximal ideal of a fiel
 
 ## Related results
 
-- [The minimum number of generators over a local ring](../../modules/nakayama-and-finite-modules/generator-number.md)
-- [Regular local ring](../../local-rings/regular-local-rings/regular-local-ring.md)
-- [Equivalent conditions for a Noetherian local domain to be a DVR](https://github.com/facebookresearch/atlas-lean/blob/6e1014c77afdddf2beee6a453635a497c75b9edf/graph/roadmap/RingTheory/valuation-rings/discrete-valuation-rings/dimension-one-characterizations.md)
-- [Localization at a height-one prime is a DVR](../../valuation-rings/discrete-valuation-rings-at-height-one-primes/is-discrete-valuation-ring-of-height-eq.md)
+- [The minimum number of generators over a local ring](../../../modules/nakayama-and-finite-modules/generator-number.md)
+- [Regular local ring](../../../local-rings/regular-local-rings/regular-local-ring.md)
+- [Localization at a height-one prime is a DVR](../../../valuation-rings/discrete-valuation-rings-at-height-one-primes/is-discrete-valuation-ring-of-height-eq.md)
 
 ## Sources
 
