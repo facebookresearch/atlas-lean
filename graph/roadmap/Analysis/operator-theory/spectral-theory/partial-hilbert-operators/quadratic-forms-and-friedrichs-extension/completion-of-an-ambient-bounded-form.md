@@ -16,13 +16,13 @@ and the ambient norm $\|\cdot\|_H$ are equivalent on $V$. Taking limits in $H$ i
 - [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
 - [Shifted norm of a semibounded Hermitian form](shifted-norm-of-a-semibounded-form.md)
 - [Bounded Hermitian quadratic form and its norm](ambient-norm-bound-for-a-hermitian-form.md)
-- [Equivalent norms](../../../bounded-operators/bounded-extension-and-operator-convergence/equivalent-norms.md)
-- [Bounded linear operator and operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Equivalent norms](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/equivalent-norms.md)
+- [Bounded linear operator and operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Completeness](../../../../../Topology/uniform-spaces/complete-space.md)
 
 ## Proof depends on
 
-- [Unique bounded extension from a dense subspace](../../../bounded-operators/bounded-extension-and-operator-convergence/bounded-extension-from-a-dense-subspace.md)
+- [Unique bounded extension from a dense subspace](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-extension-and-operator-convergence/bounded-extension-from-a-dense-subspace.md)
 
 ## Sources
 

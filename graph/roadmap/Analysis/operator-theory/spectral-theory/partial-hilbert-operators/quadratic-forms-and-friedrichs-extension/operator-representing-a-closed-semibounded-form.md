@@ -25,7 +25,7 @@ and $Av$ is that unique representing vector $w$ for every $v\in D(A)$.
 - [Polarization of a complex sesquilinear form](sesquilinear-diagonal-polarization.md)
 - [Riesz representation for Hilbert spaces](../../../../hilbert-spaces/riesz-representation-hilbert.md)
 - [Self-adjointness of the inverse of an injective self-adjoint operator](../../../symmetric-and-closed-unbounded-operators/inverse-of-an-injective-self-adjoint-operator.md)
-- [Representation of a closed nonnegative form](../../closed-nonnegative-form-representation.md)
+- [Representation of a closed nonnegative form](../../spectral-measures-and-integrals/closed-nonnegative-form-representation.md)
 
 ## Expansion
 

@@ -21,7 +21,7 @@ where $\|A\|$ is the operator norm. The supremum of the empty set of nonnegative
 - [Spectral form domain as a shifted completion](spectral-form-domain-as-a-completion.md)
 - [Operator representing a closed semibounded form](operator-representing-a-closed-semibounded-form.md)
 - [Bounded Hermitian quadratic form and its norm](ambient-norm-bound-for-a-hermitian-form.md)
-- [Bounded linear operator and operator norm](../../../bounded-operators/bounded-linear-operator.md)
+- [Bounded linear operator and operator norm](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md)
 - [Continuity](../../../../../Topology/topological-spaces/continuous-map.md)
 
 ## Proof depends on
@@ -32,7 +32,7 @@ where $\|A\|$ is the operator norm. The supremum of the empty set of nonnegative
 - [Norm bound from the diagonal of a sesquilinear form](norm-bound-from-a-sesquilinear-diagonal.md)
 - [Riesz representation for Hilbert spaces](../../../../hilbert-spaces/riesz-representation-hilbert.md)
 - [Hellinger–Toeplitz continuity theorem](hellinger-toeplitz-continuity.md)
-- [Boundedness and continuity of linear maps](../../../bounded-operators/bounded-iff-continuous.md)
+- [Boundedness and continuity of linear maps](../../../bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-iff-continuous.md)
 - [Cauchy–Schwarz inequality](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
 - [Parallelogram law for an inner-product norm](../../../../hilbert-spaces/inner-product-spaces-and-their-completions/jordan-von-neumann-characterization.md)
 - [Numerical radius of a self-adjoint operator](../../numerical-range-and-numerical-radius/numerical-radius-eq-norm-of-is-self-adjo.md)
