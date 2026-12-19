@@ -12,6 +12,7 @@ Fractional Brownian motion is neither a Markov process nor a semimartingale for 
 - [Markov processes with full support have conditional full support](markov-processes-with-full-support-have-conditional-full-support.md)
 - [Dense range of a weighted Riemann–Liouville operator](dense-range-of-weighted-riemann-liouville-operators.md)
 - [Integrals of processes with conditional full support](integrals-of-processes-with-conditional-full-support.md)
+- [Positive conditional tube probabilities pass through integration](positive-conditional-tube-probabilities-pass-through-integration.md)
 
 ## Sources
 
