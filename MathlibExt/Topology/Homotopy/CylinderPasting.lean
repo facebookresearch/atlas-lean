@@ -242,25 +242,39 @@ theorem isQuotientMap_iff_closure_iInter : IsQuotientMap (paste (0 : I) A) ↔
     · exact mem_iInter.mpr ((bottom_lim_iff A _ x).mp hx)
     · rintro n m h a ⟨t, ht, hb⟩; exact ⟨t, ht.trans (radius_anti h), hb⟩
 
-/-- **Closed subspaces admit cylinder pasting.** If the subspace of $X$ and the chosen
-point of the parameter space are closed, the subspace topology on the union of the base
-slice and the side is the quotient topology from the two pieces.
+/-- **Closed subspaces admit cylinder pasting.** Let $T$ be any parameter space with a
+chosen point $o$. If the subspace $A$ is closed in $X$, the subspace topology on the union of
+the base slice and the side is the quotient topology from the two pieces: the pasting map is
+a quotient map.
 
 Source: A. Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 author's online edition, Chapter 0, p. 14, for pasting the two closed cylinder pieces when
 $A$ is closed, as recalled in the proof of Proposition A.18, p. 533. The extension to an
-arbitrary parameter space with a closed distinguished point is derived here. -/
-theorem isQuotientMap_of_isClosed (ho : IsClosed ({o} : Set T)) (ha : IsClosed A) :
-    IsQuotientMap (paste o A) := by
-  apply (quotient_iff_closed_pasting o A).mpr; intro D B hD hB _
-  apply (bottom_closed o A ho hD).union
+arbitrary pointed parameter space is derived here. -/
+theorem isQuotientMap_of_isClosed (ha : IsClosed A) : IsQuotientMap (paste o A) := by
+  apply (quotient_iff_closed_pasting o A).mpr; intro D B hD hB compat
   have hc : IsClosed ((Prod.map id Subtype.val : T × A → T × X) '' B) :=
     (IsClosedEmbedding.id.prodMap ha.isClosedEmbedding_subtypeVal).isClosedMap _ hB
   have eq : side o A '' B = Subtype.val ⁻¹' ((Prod.map id Subtype.val : T × A → T × X) '' B) := by
     ext z; constructor
     · rintro ⟨p, hp, rfl⟩; exact ⟨p, hp, rfl⟩
     · rintro ⟨p, hp, h⟩; exact ⟨p, hp, Subtype.ext h⟩
-  rw [eq]; exact hc.preimage continuous_subtype_val
+  -- Enlarging the bottom piece to the closure of the base slice adds only points of the
+  -- side: a closed side trace is stable under specialization from the chosen point.
+  have e : bottom o A '' D ∪ side o A '' B =
+      Subtype.val ⁻¹' (closure ({o} : Set T) ×ˢ D) ∪ side o A '' B := by
+    apply Subset.antisymm
+    · apply union_subset_union_left
+      rintro _ ⟨x, hx, rfl⟩; exact ⟨subset_closure rfl, hx⟩
+    · apply union_subset _ subset_union_right
+      rintro ⟨⟨t, x⟩, h | h⟩ ⟨ht, hx⟩
+      · left; exact ⟨x, hx, Subtype.ext (Prod.ext h.symm rfl)⟩
+      · right; refine ⟨(t, ⟨x, h⟩), ?_, rfl⟩
+        have hob : (o, (⟨x, h⟩ : A)) ∈ B := (compat ⟨x, h⟩).mpr hx
+        exact ((specializes_iff_mem_closure.mpr ht).prod specializes_rfl).mem_closed hB hob
+  rw [e, eq]
+  exact ((isClosed_closure.prod hD).preimage continuous_subtype_val).union
+    (hc.preimage continuous_subtype_val)
 
 /-- **Cylinder pasting in a sequential Hausdorff space.** In a Hausdorff
 sequential space $X$, the bottom and the side give the quotient topology on their union
@@ -272,7 +286,7 @@ author's online edition, example after Proposition A.18, p. 534, for failure in 
 half-open interval example. The general sequential criterion and proof are derived here. -/
 theorem isQuotientMap_iff_isClosed [T2Space X] [SequentialSpace X] :
     IsQuotientMap (paste (0 : I) A) ↔ IsClosed A := by
-  refine ⟨fun h ↦ IsSeqClosed.isClosed ?_, isQuotientMap_of_isClosed _ A isClosed_singleton⟩
+  refine ⟨fun h ↦ IsSeqClosed.isClosed ?_, isQuotientMap_of_isClosed _ A⟩
   intro u x hu hux
   by_contra hx
   let F (n : ℕ) : Set A := Subtype.val ⁻¹' insert x (u '' Ici n)

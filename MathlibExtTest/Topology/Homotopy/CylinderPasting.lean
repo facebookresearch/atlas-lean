@@ -70,10 +70,29 @@ example : IsQuotientMap (paste (0 : I) sigmaSide) ∧ ¬ IsClosed sigmaSide :=
 -- An open real half-line fails, whereas its closure admits quotient pasting.
 example : ¬ IsQuotientMap (paste (0 : I) (Ioi (0 : ℝ))) ∧
     IsQuotientMap (paste (0 : I) (Ici (0 : ℝ))) := by
-  refine ⟨fun q ↦ ?_, isQuotientMap_of_isClosed _ _ isClosed_singleton isClosed_Ici⟩
+  refine ⟨fun q ↦ ?_, isQuotientMap_of_isClosed _ _ isClosed_Ici⟩
   have e := ((isQuotientMap_iff_isClosed _).mp q).closure_eq
   rw [closure_Ioi] at e
   have mem : (0 : ℝ) ∈ Ioi 0 := e ▸ (show (0 : ℝ) ∈ Ici 0 from le_rfl)
   exact (lt_irrefl (0 : ℝ)) mem
+
+-- A two-point parameter space with the indiscrete topology: its chosen point is not closed,
+-- yet a nonempty proper closed side still admits quotient pasting.
+private def Indisc := Bool
+private instance : TopologicalSpace Indisc := ⊤
+
+example : ¬ IsClosed ({(true : Indisc)} : Set Indisc) ∧
+    IsQuotientMap (paste (true : Indisc) (Icc (0 : ℝ) 1)) := by
+  refine ⟨fun h ↦ ?_, isQuotientMap_of_isClosed _ _ isClosed_Icc⟩
+  rcases (TopologicalSpace.isOpen_top_iff _).mp (isOpen_compl_iff.mpr h) with e | e
+  · have hf : (false : Indisc) ∈ ({(true : Indisc)}ᶜ : Set Indisc) := fun h' ↦ Bool.noConfusion h'
+    rw [e] at hf; exact hf
+  · have ht : (true : Indisc) ∈ ({(true : Indisc)}ᶜ : Set Indisc) := e ▸ mem_univ _
+    exact ht rfl
+
+example : (Icc (0 : ℝ) 1).Nonempty ∧ Icc (0 : ℝ) 1 ≠ univ :=
+  ⟨⟨0, le_rfl, zero_le_one⟩, fun e ↦ by
+    have h : (2 : ℝ) ∈ Icc (0 : ℝ) 1 := e ▸ mem_univ _
+    exact absurd h.2 (by norm_num)⟩
 
 end CylinderPastingTest
