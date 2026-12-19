@@ -1,0 +1,41 @@
+# First loss of classical regularity for quadratic Hamilton–Jacobi flow
+
+Let $d\ge1$ and let $g\colon\mathbb R^d\to\mathbb R$ be smooth, nonconstant and $\mathbb Z^d$-periodic. Consider
+
+$$
+ u_t+\tfrac12|\nabla_x u|^2=0,\qquad u(x,0)=g(x).
+$$
+
+Set $m=\min_{y\in[0,1]^d}\lambda_{\min}(D^2g(y))$. Then $m<0$, and $T=-1/m$ is the maximal forward classical time in the periodic $C^2$ class: the classical solution, unique in the periodic $C^2$ class, is smooth for $0\le t<T$, but none extends through $T$ as a $C^2$ solution. The Hopf–Lax value
+
+$$
+ U(x,t)=\min_{y\in\mathbb R^d}\left\{g(y)+\frac{|x-y|^2}{2t}\right\}
+$$
+
+is still defined for all $t>0$. Before $T$ the minimizer is the unique $y$ satisfying $x=F_t(y):=y+t\nabla g(y)$, and $u=U$. For $A=D^2g(y)$,
+
+$$
+ D_x^2u(F_t(y),t)=A(I+tA)^{-1}.
+$$
+
+In particular, if $D^2g(y_*)v=mv$ for a unit $v$, the directional second derivative along $x=F_t(y_*)$ is exactly $-1/(T-t)$. For constant $g$, the solution is constant for all times instead.
+
+## Depends on
+
+- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): the smoothness of $g$ and of the solution, and the $C^2$ class.
+- [Fréchet derivative at a point](../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the gradients $\nabla g$, $\nabla_x u$ and the Hessians $D^2g$, $D_x^2u$.
+- [Smallest eigenvalue](../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-spectral-norm-of-hermitian-matri/largest-and-smallest-eigenvalues/lambda-min.md): $\lambda_{\min}$ of the real symmetric matrix $D^2g(y)$.
+
+## Proof depends on
+
+- [Implicit function theorem](../../real-functions/multivariable-calculus/implicit-function-theorem.md)
+- [Picard–Lindelöf theorem with an explicit existence interval](../../ordinary-differential-equations/picard-iteration/picard-lindelof-theorem.md)
+
+## Related topics
+
+- [Viscosity solution of a first-order equation](is-viscosity-solution.md)
+- [The Hopf–Lax formula](hopf-lax-is-viscosity-solution.md)
+
+## Sources
+
+- Victor Ivrii, [*Partial Differential Equations*](https://www.math.toronto.edu/ivrii/PDE-textbook/PDE-textbook.pdf#page=328), University of Toronto APM346, snapshot of 7 June 2021 (PDF © 2026, read 11 December 2026), §10.5.1, (10.5.8), printed p. 318, for the form of the Hamilton–Jacobi equation, and Example 10.5.1, (10.5.12), printed p. 319, for the mechanical Hamiltonian; the equation above is the case of the identity inverse mass matrix and zero potential. The main result is derived here.
