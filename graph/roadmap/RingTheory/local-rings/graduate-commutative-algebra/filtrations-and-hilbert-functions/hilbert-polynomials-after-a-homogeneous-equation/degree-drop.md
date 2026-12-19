@@ -31,12 +31,6 @@ Regularity is required on the ring, not on $M$. The localization hypothesis does
 
 Use the localization criterion in (12.7) to obtain an integer $a\ge1$ with $f^aM=0$. The solution to (20.10) computes the Hilbert polynomial of $R/(f^a)$ by subtracting a translate of $h_R$, using the injectivity of multiplication by $f^a$. Supply the finite-difference degree comparison and the surjection from finitely many shifts of $R/(f^a)$ to $M$ given by homogeneous generators. For the eventual length polynomials over an Artinian $R_0$ not assumed local, use (20.7)–(20.8).
 
-## Related results
-
-- [Finite generation of the homogeneous pieces](https://github.com/facebookresearch/atlas-lean/blob/853c1e9c340402751b42c91c7bb7b15c441e72a1/graph/roadmap/RingTheory/local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/finite-graded-pieces.md)
-- [Hilbert–Serre rationality for a graded module](https://github.com/facebookresearch/atlas-lean/blob/853c1e9c340402751b42c91c7bb7b15c441e72a1/graph/roadmap/RingTheory/local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-serre-rationality.md)
-- [Eventual polynomial for coefficients with denominator a power of one minus the variable](https://github.com/facebookresearch/atlas-lean/blob/853c1e9c340402751b42c91c7bb7b15c441e72a1/graph/roadmap/RingTheory/local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/eventual-coefficients-of-a-hilbert-series.md)
-
 ## Sources
 
 - This degree comparison is posed as an exercise in Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, Exercise (20.10), p. 118, under the hypotheses of (20.8); solution pp. 227–228. The hypothesis there is vanishing after localization at $f$.

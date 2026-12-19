@@ -26,11 +26,6 @@ The variable $T$ records the degree of a graded piece. The coefficients in this 
 
 Supply the monomial count $\dim_k P_n=\binom{n+2}{2}$ for $n\ge0$ from (20.4). Multiplication by the nonzero form gives the injective first map in the sequence $0\to P(-d)\to P\to B\to0$. The solution to (20.9) subtracts the dimension in degree $n-d$ from that in degree $n$ for large $n$.
 
-## Related results
-
-- [Eventual polynomial for coefficients with denominator a power of one minus the variable](https://github.com/facebookresearch/atlas-lean/blob/853c1e9c340402751b42c91c7bb7b15c441e72a1/graph/roadmap/RingTheory/local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/eventual-coefficients-of-a-hilbert-series.md)
-- [Hilbert–Serre rationality for a graded module](https://github.com/facebookresearch/atlas-lean/blob/853c1e9c340402751b42c91c7bb7b15c441e72a1/graph/roadmap/RingTheory/local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-serre-rationality.md)
-
 ## Sources
 
 - Computing these coefficients is posed as an exercise in Allen Altman and Steven Kleiman, [*A Term of Commutative Algebra*](https://web.mit.edu/18.705/www/13Ed.pdf), version of 1 September 2013, Exercise (20.9), p. 118; its solution on p. 227 gives the displayed polynomial. Example (20.4), p. 117, counts the monomials in the polynomial ring.

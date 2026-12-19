@@ -8,8 +8,7 @@ A homogeneous equation gives a degree shift in the multiplication map. In three 
 ## Related results
 
 - [Hilbert polynomial of a finitely generated graded module](../hilbert-polynomial-graded-module.md)
-- [Hilbert–Serre rationality for a graded module](https://github.com/facebookresearch/atlas-lean/blob/853c1e9c340402751b42c91c7bb7b15c441e72a1/graph/roadmap/RingTheory/local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-serre-rationality.md)
-- [Eventual polynomial for coefficients with denominator a power of one minus the variable](https://github.com/facebookresearch/atlas-lean/blob/853c1e9c340402751b42c91c7bb7b15c441e72a1/graph/roadmap/RingTheory/local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/eventual-coefficients-of-a-hilbert-series.md)
+- [Multigraded Hilbert–Serre theorem](../../../../../AlgebraicGeometry/not-yet-classified/hilbert-serre.md), the case of quotients of a graded polynomial ring over a field
 
 ## Sources
 
