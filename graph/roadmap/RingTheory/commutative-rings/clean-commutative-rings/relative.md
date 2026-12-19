@@ -19,7 +19,7 @@ None; this is a definition.
 
 ## Expansion
 
-The remaining prerequisite is the definition of an idempotent element.
+The [weak variant](weakly-ideal-clean.md) allows either sign in the unit condition while keeping the product condition unchanged. For the zero ideal, [both variants are equivalent to von Neumann regularity](zero-clean-von-neumann-regular.md). The remaining prerequisites are a local link to the definition of an idempotent element and the expansion of [Clean commutative ring](clean-decomposition.md).
 
 ## Related results
 

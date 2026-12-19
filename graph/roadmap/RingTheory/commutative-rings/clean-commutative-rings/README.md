@@ -17,6 +17,8 @@ A clean decomposition writes a ring element as the sum of an invertible element 
 - [Clean decompositions relative to an ideal](relative.md)
 - [The nilradical cleanness criterion for every prime ideal to be maximal](nilradical.md)
 - [Clean decompositions relative to the Jacobson radical](jacobson.md)
+- [Weakly clean decompositions relative to an ideal](weakly-ideal-clean.md)
+- [Cleanness relative to the zero ideal characterizes von Neumann regularity](zero-clean-von-neumann-regular.md)
 
 ## Sources
 
