@@ -13,7 +13,7 @@ Here $0!=1$ and $r!=1\cdot2\cdots r$ for $r\geq1$. The $k$ functions are linearl
 - [Homogeneous first-order system with constant matrix coefficients](homogeneous-system-with-a-constant-coefficient-matrix.md)
 - [Chain of generalized eigenvectors at one eigenvalue](chain-of-generalized-eigenvectors.md)
 - [Linearly independent family](../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/bases/linear-independent.md): the family consists of functions of time.
-- [Exp Solution](../stability-of-linear-systems/instability-of-linear-delay-equations/exp-solution.md): the vector exponentials $e^{\lambda t}v_{j-r}$.
+- [Exp Solution](../stability-and-bifurcation/stability-of-linear-systems/instability-of-linear-delay-equations/exp-solution.md): the vector exponentials $e^{\lambda t}v_{j-r}$.
 
 ## Expansion
 
