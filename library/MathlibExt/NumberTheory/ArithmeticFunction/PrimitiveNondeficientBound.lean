@@ -11,6 +11,7 @@ module
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.NumberTheory.Divisors
 public import Mathlib.Data.Nat.Factorization.Basic
+import MathlibExt.Algebra.Order.BigOperators.ProdDivSubOne
 import Mathlib.Algebra.Order.Ring.Pow
 import Mathlib.Algebra.Order.Ring.Star
 import Mathlib.Algebra.Order.Star.Real
@@ -28,72 +29,6 @@ section
 namespace MetaMathlibExt
 /-! # Prime-power bound for primitive non-deficient numbers
 -/
-
--- Counting lemma (Step 5 helper): product of p/(p-1) over distinct naturals ≥ c+1
-private lemma prod_div_sub_one_le (T : Finset ℕ) (c : ℕ) (hc : 1 ≤ c)
-    (hT : ∀ p ∈ T, c + 1 ≤ p) :
-    (∏ p ∈ T, ((p : ℝ) / ((p : ℝ) - 1))) ≤ ((c + T.card : ℕ) : ℝ) / (c : ℝ) := by
-  classical
-  suffices h : ∀ U : Finset ℕ, (∀ p ∈ U, c + 1 ≤ p) →
-      (∏ p ∈ U, ((p : ℝ) / ((p : ℝ) - 1))) ≤ ((c + U.card : ℕ) : ℝ) / (c : ℝ) from h T hT
-  intro U
-  refine Finset.induction_on_max U ?_ ?_
-  · intro _
-    rw [Finset.prod_empty, Finset.card_empty]
-    simp only [add_zero]
-    have hcR0 : (c : ℝ) ≠ 0 := by exact_mod_cast (by omega : c ≠ 0)
-    rw [div_self hcR0]
-  · intro a s hall IH hU
-    have hsT : ∀ p ∈ s, c + 1 ≤ p := fun p hp => hU p (Finset.mem_insert_of_mem hp)
-    have hIH := IH hsT
-    have ha_le : c + 1 ≤ a := hU a (Finset.mem_insert_self a s)
-    have ha_notin : a ∉ s := by
-      intro hm; exact absurd (hall a hm) (lt_irrefl a)
-    have hcard : (insert a s).card = s.card + 1 := Finset.card_insert_of_notMem ha_notin
-    have hsub : s ⊆ Finset.Ico (c + 1) a := by
-      intro x hx
-      simp only [Finset.mem_Ico]
-      exact ⟨hsT x hx, hall x hx⟩
-    have hcle : s.card ≤ a - (c + 1) := by
-      calc s.card ≤ (Finset.Ico (c + 1) a).card := Finset.card_le_card hsub
-        _ = a - (c + 1) := Nat.card_Ico _ _
-    have hmj : c + s.card + 1 ≤ a := by omega
-    have hcardRm : c + (s.card + 1) = c + s.card + 1 := by omega
-    rw [Finset.prod_insert ha_notin, hcard, hcardRm]
-    have hcR : (0 : ℝ) < (c : ℝ) := by exact_mod_cast (by omega : 0 < c)
-    have hjR : (0 : ℝ) ≤ (s.card : ℝ) := Nat.cast_nonneg _
-    have haR2 : (2 : ℝ) ≤ (a : ℝ) := by exact_mod_cast (by omega : 2 ≤ a)
-    have hcc2 : ((c + s.card : ℕ) : ℝ) = (c : ℝ) + (s.card : ℝ) := by push_cast; ring
-    have hBp : ((c + s.card + 1 : ℕ) : ℝ) = ((c + s.card : ℕ) : ℝ) + 1 := by push_cast; ring
-    have hmjR : ((c + s.card + 1 : ℕ) : ℝ) ≤ (a : ℝ) := by exact_mod_cast hmj
-    have hmono : (a : ℝ) / ((a : ℝ) - 1) ≤ ((c + s.card + 1 : ℕ) : ℝ) / ((c + s.card : ℕ) : ℝ) := by
-      have h1 : (0 : ℝ) < (a : ℝ) - 1 := by linarith
-      have h2 : (0 : ℝ) < ((c + s.card : ℕ) : ℝ) := by
-        rw [hcc2]; linarith [hcR, hjR]
-      rw [div_le_iff₀ h1, div_mul_eq_mul_div, le_div_iff₀ h2]
-      nlinarith [hmjR, h1, h2, hBp]
-    have hpos1 : (0 : ℝ) ≤ ∏ p ∈ s, ((p : ℝ) / ((p : ℝ) - 1)) := by
-      apply Finset.prod_nonneg
-      intro p hp
-      apply div_nonneg (Nat.cast_nonneg _)
-      have hple : c + 1 ≤ p := hsT p hp
-      have h1p : (1 : ℝ) ≤ (p : ℝ) := by exact_mod_cast (by omega : 1 ≤ p)
-      linarith
-    have hposB : (0 : ℝ) ≤ ((c + s.card + 1 : ℕ) : ℝ) / ((c + s.card : ℕ) : ℝ) := by
-      apply div_nonneg (Nat.cast_nonneg _)
-      have hlt : (0 : ℝ) ≤ ((c + s.card : ℕ) : ℝ) := by rw [hcc2]; linarith [hcR, hjR]
-      linarith
-    have hnonneg : (0 : ℝ) ≤ ((c + s.card : ℕ) : ℝ) / (c : ℝ) :=
-      div_nonneg (Nat.cast_nonneg _) (le_of_lt hcR)
-    calc ((a : ℝ) / ((a : ℝ) - 1)) * (∏ p ∈ s, ((p : ℝ) / ((p : ℝ) - 1)))
-        ≤ (((c + s.card + 1 : ℕ) : ℝ) / ((c + s.card : ℕ) : ℝ))
-            * (((c + s.card : ℕ) : ℝ) / (c : ℝ)) :=
-          mul_le_mul hmono hIH hpos1 hposB
-      _ = ((c + s.card + 1 : ℕ) : ℝ) / (c : ℝ) := by
-          have h2ne : ((c + s.card : ℕ) : ℝ) ≠ 0 := by
-            have hlt : (0 : ℝ) < ((c + s.card : ℕ) : ℝ) := by rw [hcc2]; linarith [hcR, hjR]
-            linarith
-          field_simp
 
 private lemma n_ge_two (n : ℕ) (hn : n ≠ 0)
     (hnondef : 2 * n ≤ ∑ d ∈ Nat.divisors n, d) : 2 ≤ n := by
@@ -685,7 +620,8 @@ theorem primitive_nondeficient_prime_power_bound
       lt_of_mul_lt_mul_right e6 (le_of_lt hRpos)
     have hltR : (n.primeFactors.card : ℝ) < (p : ℝ) := by linarith
     exact_mod_cast hltR
-  have hcount := prod_div_sub_one_le n.primeFactors n.primeFactors.card hk1
+  have hcount := Finset.prod_natCast_div_natCast_sub_one_le (K := ℝ) n.primeFactors
+    n.primeFactors.card hk1
     (fun p hp => by have h := hplt p hp; omega)
   have h2eq : (((((n.primeFactors.card + n.primeFactors.card : ℕ)))) : ℝ)
       / ((((n.primeFactors.card : ℕ))) : ℝ) = 2 := by

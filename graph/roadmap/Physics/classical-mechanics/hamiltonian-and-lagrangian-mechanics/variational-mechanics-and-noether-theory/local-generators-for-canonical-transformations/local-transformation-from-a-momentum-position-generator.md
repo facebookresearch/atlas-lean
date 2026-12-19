@@ -6,14 +6,14 @@ Let $S_2(P,q)$ be a smooth real function near $(P_0,q_0)\in\mathbb R^n\times\mat
 
 - [Generator of a change of phase coordinates](generator-of-a-change-of-phase-coordinates.md)
 - [Coordinate Derivative](../../coordinate-derivative.md)
-- [Hessian matrix](../../../../../Analysis/real-functions/multivariable-calculus/hessian-matrix/hessian-matrix.md)
+- [Hessian matrix](../../../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/hessian-matrix/hessian-matrix.md)
 - [Continuous differentiability on a set](../../../../../Analysis/calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Standard Symplectic Form](../../../../../LinearAlgebra/bilinear-and-quadratic-forms/symplectic-vector-spaces/standard-symplectic-form.md)
 
 ## Proof depends on
 
 - [Coordinate derivatives for a momentum–position generator](coordinate-derivatives-for-a-momentum-position-generator.md)
-- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/implicit-function-theorem.md): the unknown is the new momentum $P$, with the old $(p,q)$ as parameters.
+- [Implicit function theorem](../../../../../Analysis/real-functions/multivariable-calculus/inverse-and-implicit-functions/implicit-function-theorem.md): the unknown is the new momentum $P$, with the old $(p,q)$ as parameters.
 - [An exact momentum-form difference gives a canonical map](an-exact-momentum-form-difference-gives-a-canonical-map.md)
 
 ## Sources

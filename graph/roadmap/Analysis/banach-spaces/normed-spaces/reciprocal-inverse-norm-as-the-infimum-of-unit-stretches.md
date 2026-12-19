@@ -10,11 +10,11 @@ The infimum is a lower bound valid for every unit vector; the formula does not a
 
 - [Normed vector space](normed-space.md): the norms of the input and output vectors are taken in the same space.
 - [Complete uniform space](../../../Topology/uniform-spaces/complete-space.md): a Banach space is complete for its norm metric.
-- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/bounded-linear-operator.md): the inverse norm is the supremum of the image norms on the closed unit ball.
+- [Bounded linear operator between normed spaces, and its operator norm](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-linear-operator.md): the inverse norm is the supremum of the image norms on the closed unit ball.
 
 ## Proof depends on
 
-- [Bounded inverse theorem](../../operator-theory/bounded-operators/bounded-inverse-theorem.md): the inverse $B=A^{-1}$ is bounded, and $K=\|B\|>0$ because $X$ is nonzero and $B$ is a bijection. Since $\|x\|=\|BAx\|\le K\|Ax\|$, every unit vector satisfies $\|Ax\|\ge K^{-1}$.
+- [Bounded inverse theorem](../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/bounded-inverse-theorem.md): the inverse $B=A^{-1}$ is bounded, and $K=\|B\|>0$ because $X$ is nonzero and $B$ is a bijection. Since $\|x\|=\|BAx\|\le K\|Ax\|$, every unit vector satisfies $\|Ax\|\ge K^{-1}$.
 - [The operator norm is approached on the open unit ball](operator-norm-is-approached-on-the-open-unit-ball.md): for $0<r<K$ choose $y$ with $\|y\|<1$ and $\|By\|>r$. Then $x=By/\|By\|$ is a unit vector and $\|Ax\|=\|y\|/\|By\|<1/r$. Taking $r\uparrow K$ gives the reverse inequality without assuming that $B$ attains its norm.
 
 ## Sources

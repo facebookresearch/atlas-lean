@@ -1,6 +1,6 @@
 # Until probability is the least fixed point
 
-Let $M$ be a countable, finitely branching [discrete-time Markov chain](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md) on $S$. For two [positive-form PCTL state formulas](positive-form-pctl-with-weak-until.md) $\phi_1,\phi_2$, let $A$ and $B$ be their satisfaction sets, respectively. The function
+Let $M$ be a countable, finitely branching [discrete-time Markov chain](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md) on $S$. For two [positive-form PCTL state formulas](positive-form-pctl-with-weak-until.md) $\phi_1,\phi_2$, let $A$ and $B$ be their satisfaction sets, respectively. The function
 
 $$s\longmapsto\Pr_s\{\pi:\pi\models\phi_1\,\mathsf U\,\phi_2\}$$
 
@@ -8,15 +8,15 @@ is the least fixed point of the [until probability operator](until-probability-o
 
 ## Depends on
 
-- [Discrete-time Markov chains](../../../temporal-logic/probabilistic-model-checking/discrete-time-markov-chains.md)
-- [Path measure of a discrete-time Markov chain](../../../temporal-logic/probabilistic-model-checking/path-measure.md)
+- [Discrete-time Markov chains](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/discrete-time-markov-chains.md)
+- [Path measure of a discrete-time Markov chain](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/path-measure.md)
 - [Positive-form PCTL with weak until on Markov chains](positive-form-pctl-with-weak-until.md)
 - [The until probability operator](until-probability-operator.md)
 - [Least fixed point of a monotone map](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
 
 ## Proof depends on
 
-- [Measurability of a cylinder](../../../temporal-logic/probabilistic-model-checking/measurable-set-cylinder.md)
+- [Measurability of a cylinder](../../../temporal-logic/model-checking-and-infinite-state-verification/probabilistic-model-checking/measurable-set-cylinder.md)
 - [Markov property, set-integral form](../../../../Probability/markov-chains/markov-and-strong-markov-properties/markov-set-integral-shift.md)
 - [Continuity of measures from below and from above](../../../../MeasureTheory/measures/measures-and-countable-additivity/continuity-of-measures/measure-continuity.md)
 - [The least fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp.md)
