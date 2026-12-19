@@ -37,7 +37,6 @@ Epidemic models in which infected individuals are structured by the time since t
 - [Solution of the age-structured SIR model with time-targeted vaccination](is-time-targeted-solution.md)
 - [Initial profile bounded by `K`](is-initial-profile-bounded-by.md)
 - [Slab `k`](slab.md)
-- [SIRD model with time-distributed recovery and death rates](is-solution.md)
 - [Positivity in the SIRD model with time-distributed recovery and death rates](positivity.md)
 - [SIRD model with time-distributed recovery and death rates: fixed disease duration](has-deriv-at-of-step-kernel.md)
 - [Transmission rate in the SIRD model with time-distributed recovery and death rates](transmission-rate-eq.md)
