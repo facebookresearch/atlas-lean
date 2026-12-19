@@ -35,7 +35,7 @@ None.
 
 ## See also
 
-- [Second-order cone, rotated Lorentz cone, and self-duality](../../../../Analysis/convex-analysis-and-variations/performance-estimation-and-verifiable-modeling/verifiable-dcp-and-conic-optimization-modeling/second-order-cone-and-self-duality.md)
+- [Second-order cone, rotated Lorentz cone, and self-duality](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/performance-estimation-and-verifiable-modeling/verifiable-dcp-and-conic-optimization-modeling/second-order-cone-and-self-duality.md)
 
 ## Sources
 

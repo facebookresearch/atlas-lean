@@ -23,6 +23,9 @@ where $I_r$ is the identity matrix and $\mathbf 1\in\mathbb R^r$ has every entry
 ## Proof depends on
 
 - [Cauchy–Schwarz inequality in an inner product space](../../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md)
+- [Bipolar theorem for closed convex cones](../../../../Analysis/convex-analysis-and-variations/moreau-decomposition/polar-cone-polar-cone.md)
+- Full dimensionality of $\mathcal C$: it contains a ball around $\mathbf 1$, so $\mathcal C\subseteq K(Q)$ forces the columns of $Q$ to span $\mathbb R^r$ and $Q$ to be invertible, and then $K(Q)^*=K(Q^{-\top})$.
+- Reversal of inclusion under duality, $K_1\subseteq K_2\Rightarrow K_2^*\subseteq K_1^*$, with the bipolar theorem for the closed cones $\mathcal C$ and $K(Q)$: $\mathcal C\subseteq K(Q)$ is equivalent to $K(Q^{-\top})\subseteq\mathcal C^*$.
 
 ## Sources
 

@@ -19,7 +19,7 @@ No scattering condition is imposed on the competing pair.
 
 ## Depends on
 
-- [Rank of a matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-a-matrix/rank.md)
+- [Rank of a matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-a-matrix/rank.md)
 - [Nonnegative rank of a matrix](../non-negative-matrix-factorization/nonneg-rank.md) (factorizations of a given inner dimension)
 - [The sufficiently scattered condition for a nonnegative matrix](sufficiently-scattered-matrix.md)
 
@@ -27,6 +27,7 @@ No scattering condition is imposed on the competing pair.
 
 - [Cone parametrization of exact nonnegative factorizations](cone-parametrization-of-nmf.md)
 - [Orthogonality of unit generators between the scattering cone and its dual](orthogonality-between-scattering-cones.md)
+- Reversal of inclusion under duality, $K_1\subseteq K_2\Rightarrow K_2^*\subseteq K_1^*$: from $\mathcal C\subseteq K(W^\top)$ it gives $K(W^\top)^*\subseteq\mathcal C^*$, so $\mathcal C\subseteq K(H^\top)\subseteq K(Q)\subseteq K(W^\top)^*\subseteq\mathcal C^*$ for the matrix $Q$ of the cone parametrization, and the same chain holds after scaling the columns of $Q$ to unit norm.
 
 ## See also
 

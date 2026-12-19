@@ -17,13 +17,15 @@ The two inclusions mean, respectively, $HQ^{-\top}\ge 0$ and $WQ\ge 0$ entrywise
 
 ## Depends on
 
-- [Rank of a matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-a-matrix/rank.md)
+- [Rank of a matrix](../../../../LinearAlgebra/matrix-algebra/rank-of-matrices-and-low-rank-factorizations/rank-of-a-matrix/rank.md)
 - [Nonnegative rank of a matrix](../non-negative-matrix-factorization/nonneg-rank.md) (factorizations of a given inner dimension)
 - [The sufficiently scattered condition for a nonnegative matrix](sufficiently-scattered-matrix.md) (cone notation only)
 
 ## Proof depends on
 
 - [Rank of a product of matrices](../../../../LinearAlgebra/linear-maps-and-duality/rank-of-a-matrix-product/rank-of-a-product.md)
+- Equality of ranks: the product inequality gives only $\operatorname{rank}X\le r$. Since $W$ has full column rank, $x\mapsto Wx$ is injective, and since $H$ has full column rank, $H^\top$ maps onto $\mathbb R^r$, so the column space of $X$ is that of $W$ and $\operatorname{rank}X=r$.
+- Change of basis: for $X=\widetilde W\widetilde H^\top$ with inner dimension $r$, the same inequality forces $\widetilde W$ and $\widetilde H$ to have rank $r$, so $\widetilde W$ has the column space of $X$, hence $\widetilde W=WQ$ for an invertible $Q$, and injectivity of $x\mapsto Wx$ gives $\widetilde H^\top=Q^{-1}H^\top$.
 
 ## Sources
 

@@ -14,6 +14,7 @@ Both dimensions are part of the input.
 
 - Check which direction of containment a hardness reduction treats and whether it preserves the boundary condition for these row cones.
 - Verify a total polynomial-time many-one reduction on the stated encoding before assigning hardness.
+- Keep this restricted language separate from maximizing a convex function over a general polytope. Hardness of that general problem, which Gillis and Luce cite for the norm test, does not decide this language: a reduction has to produce instances whose polytope comes from the row cone of a nonnegative matrix in the way the norm test uses it.
 - For a completeness result, verify membership for the same language, distinguishing certificates for yes-instances from those for no-instances.
 
 ## Depends on
