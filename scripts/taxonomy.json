@@ -8908,7 +8908,7 @@
   "Mathlib/Algebra/QuadraticAlgebra/IsQuadraticExtension": {"to": "RingTheory/algebras-and-differentials", "title": "Quadratic algebras over commutative rings"},
   "Mathlib/Algebra/QuadraticAlgebra/NormDeterminant": {"to": "RingTheory/algebras-and-differentials", "title": "Norm and trace of algebras"},
   "Mathlib/Algebra/QuadraticDiscriminant": {"to": "Algebra/polynomials", "title": "The discriminant and roots of a quadratic"},
-  "Mathlib/Algebra/Quandle": {"to": "Algebra/nonassociative-algebras", "title": "Racks and quandles"},
+  "Mathlib/Algebra/Quandle": {"to": "Algebra/nonassociative-algebras", "title": "Shelves"},
   "Mathlib/Algebra/Quaternion": {"to": "Algebra/associative-algebras", "title": "Quaternion algebras and their bases"},
   "Mathlib/Algebra/QuaternionBasis": {"to": "Algebra/associative-algebras", "title": "Quaternion algebras and their bases"},
   "Mathlib/Algebra/Regular": {"to": "Algebra/divisibility-and-gcd", "title": "Regular elements and cancellation"},
