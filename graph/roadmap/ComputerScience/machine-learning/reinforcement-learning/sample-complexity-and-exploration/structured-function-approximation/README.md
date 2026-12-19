@@ -21,6 +21,6 @@ Exploration and planning when values or dynamics have low-dimensional structure:
 - [Online lower bound for linearly realizable MDPs with a constant gap](online-lower-bound-with-constant-gap.md)
 - [Witness rank](witness-rank.md)
 - [PAC bound under low witness rank](pac-bound-under-low-witness-rank.md)
-- [Exponential separation between model-based and model-free exploration](model-based-versus-model-free-separation.md)
+- [Exploration with optimal planning profiles](factored-exploration/README.md)
 - [Low-rank MDP](low-rank-mdp.md)
 - [FLAMBE learns low-rank MDP models](flambe-learns-low-rank-mdp-models.md)
