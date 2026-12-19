@@ -437,7 +437,7 @@ private def canonArcs : List Bool → List Bool :=
 
 /-- A bit string that decodes to a list is the concatenation of the frames of raw payloads, one
 per element, each decoding to its element. -/
-private theorem list_frames {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
+theorem list_frames {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
     (h : bitDecode r = some as) :
     ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
       List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
@@ -656,7 +656,7 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : List α) (B : ℕ)
+theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : List α) (B : ℕ)
     (h : ∀ a ∈ as, (bitEncode a).length ≤ B) :
     (bitEncode as).length ≤ as.length * (2 * B + 1) := by
   induction as with
@@ -668,7 +668,7 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : L
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
     omega
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
