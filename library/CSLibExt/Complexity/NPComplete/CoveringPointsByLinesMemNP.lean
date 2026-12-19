@@ -152,60 +152,19 @@ private theorem short_cover {i : CoveringPointsByLinesInstance} (hk : 0 < i.2)
 
 /-! ### Arithmetic on signed coordinates -/
 
--- There is no need to normalize a difference of two naturals. Keep both parts as
--- polynomial-time maps and compare by cross-addition.
-private def Signed (z : Bits → ℤ) : Prop :=
-  ∃ p n : Bits → Bits, IsPolyTime p ∧ IsPolyTime n ∧
-    ∀ s, z s = (decodeNat (p s) : ℤ) - decodeNat (n s)
-
-private theorem Signed.sub {x y : Bits → ℤ} (hx : Signed x) (hy : Signed y) :
-    Signed fun s => x s - y s := by
-  obtain ⟨p, n, hp, hn, ex⟩ := hx
-  obtain ⟨q, m, hq, hm, ey⟩ := hy
-  refine ⟨_, _, polyEncodeAdd hp hm, polyEncodeAdd hn hq, fun s => ?_⟩
-  simp [ex, ey]
-  ring
-
-private theorem Signed.mul {x y : Bits → ℤ} (hx : Signed x) (hy : Signed y) :
-    Signed fun s => x s * y s := by
-  obtain ⟨p, n, hp, hn, ex⟩ := hx
-  obtain ⟨q, m, hq, hm, ey⟩ := hy
-  refine ⟨_, _, polyEncodeAdd (polyEncodeMul hp hq) (polyEncodeMul hn hm),
-    polyEncodeAdd (polyEncodeMul hp hm) (polyEncodeMul hn hq), fun s => ?_⟩
-  simp [ex, ey]
-  ring
-
-private theorem Signed.eq {x y : Bits → ℤ} (hx : Signed x) (hy : Signed y) :
-    IsPolyTime fun s => decide (x s = y s) := by
-  obtain ⟨p, n, hp, hn, e⟩ := hx.sub hy
-  dsimp only at e
-  convert polyNatEq hp hn using 2 with s
-  rw [Bool.eq_iff_iff, decide_eq_true_iff, decide_eq_true_iff, ← sub_eq_zero, e s,
-    sub_eq_zero, Int.ofNat_inj]
-
-private def coord (w : Bits) : ℤ := (decodeNat (firstFrame w) : ℤ) - decodeNat (afterFrame w)
-
-private def rawPt (w : Bits) := (coord (firstFrame w), coord (afterFrame w))
+private def rawPt (w : Bits) := (rawInt (firstFrame w), rawInt (afterFrame w))
 
 private theorem rawPt_decode {w : Bits} {a : Pt} (h : bitDecode w = some a) :
-    rawPt w = point a := by
-  have hc {x : Bits} {p : ℕ × ℕ} (hx : bitDecode x = some p) : coord x = toInt p := by
-    obtain ⟨h₁, h₂⟩ := decode_pair_fields hx
-    change some (decodeNat (firstFrame x)) = some p.1 at h₁
-    change some (decodeNat (afterFrame x)) = some p.2 at h₂
-    rw [coord, Option.some.inj h₁, Option.some.inj h₂]
-    rfl
-  exact Prod.ext (hc (decode_pair_fields h).1) (hc (decode_pair_fields h).2)
-
-private theorem signedCoord {f : Bits → Bits} (hf : IsPolyTime f) :
-    Signed fun s => coord (f s) :=
-  ⟨_, _, hf.comp polyFirstFrame, hf.comp polyAfterFrame, fun _ => rfl⟩
+    rawPt w = point a :=
+  Prod.ext (rawInt_decode (decode_pair_fields h).1) (rawInt_decode (decode_pair_fields h).2)
 
 private theorem polyPointEq {f g : Bits → Bits} (hf : IsPolyTime f) (hg : IsPolyTime g) :
     IsPolyTime fun s => decide (rawPt (f s) = rawPt (g s)) := by
   have h := combine Bool.and
-    ((signedCoord (hf.comp polyFirstFrame)).eq (signedCoord (hg.comp polyFirstFrame)))
-    ((signedCoord (hf.comp polyAfterFrame)).eq (signedCoord (hg.comp polyAfterFrame)))
+    ((PolySigned.ofRawInt (hf.comp polyFirstFrame)).eq
+      (PolySigned.ofRawInt (hg.comp polyFirstFrame)))
+    ((PolySigned.ofRawInt (hf.comp polyAfterFrame)).eq
+      (PolySigned.ofRawInt (hg.comp polyAfterFrame)))
   convert h using 2 with s
   simp [rawPt, Prod.ext_iff]
 
@@ -214,12 +173,12 @@ private def hit (q l : Bits) := incident (rawPt q) (rawPt (firstFrame l)) (rawPt
 private theorem polyHit : IsPolyTime fun s => hit (firstFrame s) (afterFrame s) := by
   have a := polyAfterFrame.comp polyFirstFrame
   have b := polyAfterFrame.comp polyAfterFrame
-  have ax := signedCoord (a.comp polyFirstFrame)
-  have ay := signedCoord (a.comp polyAfterFrame)
-  have qx := signedCoord (polyFirstFrame.comp polyFirstFrame)
-  have qy := signedCoord (polyFirstFrame.comp polyAfterFrame)
-  have bx := signedCoord (b.comp polyFirstFrame)
-  have by' := signedCoord (b.comp polyAfterFrame)
+  have ax := PolySigned.ofRawInt (a.comp polyFirstFrame)
+  have ay := PolySigned.ofRawInt (a.comp polyAfterFrame)
+  have qx := PolySigned.ofRawInt (polyFirstFrame.comp polyFirstFrame)
+  have qy := PolySigned.ofRawInt (polyFirstFrame.comp polyAfterFrame)
+  have bx := PolySigned.ofRawInt (b.comp polyFirstFrame)
+  have by' := PolySigned.ofRawInt (b.comp polyAfterFrame)
   exact combine Bool.or (polyPointEq polyFirstFrame a)
     (combine Bool.and (polyNotB (polyPointEq a b))
       (((qx.sub ax).mul (by'.sub ay)).eq ((qy.sub ay).mul (bx.sub ax))))
