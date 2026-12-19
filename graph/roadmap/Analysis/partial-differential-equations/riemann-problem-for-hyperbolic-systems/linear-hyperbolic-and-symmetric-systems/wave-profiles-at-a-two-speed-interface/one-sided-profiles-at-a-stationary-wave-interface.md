@@ -1,16 +1,17 @@
 # One-sided profiles at a stationary wave interface
 
-Let $c_1,c_2,k>0$. Use $u_{tt}=c_1^2u_{xx}$ for $x>0$ and $u_{tt}=c_2^2u_{xx}$ for $x<0$. Take the profiles $F,G,H:\mathbb R\to\mathbb R$ and the representation for every real time. Join the two half-line solutions at every time by $u(0+,t)=u(0-,t)$ and $u_x(0+,t)=k u_x(0-,t)$. For incidence from the right with no incident wave from the left, write the displacement as
+Let $c_1,c_2,k>0$. A triple of profiles $F,G,H:\mathbb R\to\mathbb R$ is a triple of one-sided profiles at a stationary wave interface precisely when the profiles are $C^2$ and their extensions
+$u_+(x,t)=F(t+x/c_1)+G(t-x/c_1)$ and $u_-(x,t)=H(t+x/c_2)$, defined on all of $\mathbb R^2$, are continuous and satisfy the following conditions for every real time.
+
+Use $u_{tt}=c_1^2u_{xx}$ for $x>0$ and $u_{tt}=c_2^2u_{xx}$ for $x<0$. Join the two half-line solutions at every time by $u(0+,t)=u(0-,t)$ and $u_x(0+,t)=k u_x(0-,t)$. The one-sided traces are the values and spatial derivatives at $x=0$ of the respective profile extensions.
+
+For incidence from the right with no incident wave from the left, write the displacement as
 
 $$u(x,t)=\begin{cases}F(t+x/c_1)+G(t-x/c_1),&x>0,\\ H(t+x/c_2),&x<0.\end{cases}$$
 
-Here $F$ is the incident profile. The reflected profile $G$ travels to the right; the transmitted profile $H$ travels to the left. Both derivative traces in the coupling use the same increasing $x$ direction.
+## Remarks
 
-## Depends on
-
-- [Space-time point](../../scalar-conservation-laws-and-entropy-solutions/spacetime-point.md)
-- [Partial derivative along a coordinate axis](../../../../real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/partial-deriv.md)
-- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
+The source's claims beyond the statement above. The source calls $G(t-x/c_1)$ the reflected wave and $H(t+x/c_2)$ the refracted wave and, when $u(x,0)=0$ for $x<0$, finds $G=-\beta F$ and $H=\alpha F$ with $\alpha=2c_2(kc_1+c_2)^{-1}$ and $\beta=(kc_1-c_2)(kc_1+c_2)^{-1}$ (Ivrii, 2021, §2.6.1, Example 2.6.5, p. 71).
 
 ## Sources
 
