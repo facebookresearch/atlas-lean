@@ -27,7 +27,7 @@ These are the divergence proposition and the main theorem of Section 3, with the
 
 ## Proof depends on
 
-- [Strong law of large numbers from the ergodic theorem](../../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
+- [Strong law of large numbers from the ergodic theorem](../../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
 
 ## Sources
 
