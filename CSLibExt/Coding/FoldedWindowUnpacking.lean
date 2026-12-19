@@ -274,9 +274,10 @@ In a finite field with $q$ elements, let $E=X^{q-1}-γ$ and keep any polynomial 
 In the quotient by $E$, the power $p^{q^j}$ equals $p(γ^j X)$. This calculation uses finite-field
 coefficients but neither irreducibility of $E$ nor primitivity of the nonzero multiplier.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.2, discussion preceding Eq. (5.5), p. 147,
-and Step 0, p. 149; the congruence used to identify the shifted PV symbols is proved here in the
-polynomial quotient. -/
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.2.4, p. 147,
+which states this congruence, $p^{q}\equiv p(γX)$ and $p^{q^j}\equiv p(γ^jX)$ modulo $E$, for a
+generator $γ$; Step 0, p. 149, uses it. This version holds in the quotient by $E$ for every unit
+$γ$, without irreducibility of $E$. -/
 theorem frobenius_shift (γ : Fˣ) (p : F[X]) (j : ℕ) : let q := Fintype.card F
     let E := X ^ (q - 1) - C (γ : F)
     AdjoinRoot.mk E (p ^ (q ^ j)) = AdjoinRoot.mk E (p.comp (C ((γ : F) ^ j) * X)) := by
