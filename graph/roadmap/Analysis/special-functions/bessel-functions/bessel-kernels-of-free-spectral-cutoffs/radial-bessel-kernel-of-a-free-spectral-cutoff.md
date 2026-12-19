@@ -21,10 +21,12 @@ Here $J_\nu$ is the Bessel function of the first kind. Thus $P_\lambda\psi$ has 
 - [Hankel kernel for functions of the free Laplacian](../../../operator-theory/integral-and-multiplication/free-laplacian/hankel-kernel-for-functions-of-the-free-laplacian.md): evaluate the radial kernel for $f=\mathbf 1_{[0,\lambda)}$.
 - [Arbitrary-Hilbert spectral resolution and measurable calculus](../../../operator-theory/spectral-theory/unbounded-self-adjoint-and-trace-class-operators.md): the indicator in the self-adjoint functional calculus gives a bounded orthogonal projection on the full Hilbert space.
 - [Cauchy–Schwarz inequality in an inner product space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/cauchy-schwarz.md): the radial kernel from the weighted-square-integrable transform has square-integrable translates; pair a translate with the input to get the convolution representative.
+- [Order-raising integral for the Bessel function of the first kind](order-raising-integral-for-the-bessel-function-of-the-first-kind.md): substitute $t=rs$, where $s$ is the radial momentum, to evaluate the cutoff integral at Bessel order $\nu=n/2-1$.
 
 ## Expansion
 
-Attach the Bessel integral needed to raise the order by one in Teschl’s calculation of (7.64), p. 204.
+
+The order-raising Bessel integral evaluates the cutoff in the Hankel formula. The general Hankel-kernel representation and the weighted $L^2$ integrability of its kernel remain to be expanded.
 
 ## Sources
 
