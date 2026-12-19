@@ -50,9 +50,8 @@ both one-coordinate components. -/
 @[expose] def Mixed (x : I × J → ℝ) := (∀ i, ∑ j, x (i, j) = 0) ∧ ∀ j, ∑ i, x (i, j) = 0
 
 /-- **Row mean, column mean and residual of a centered array.**
-For real $x$ on two nonempty finite sets, let $r_i$ be the row average and $c_j$ the column
-average. Return $r,c$ and $h_{ij}=x_{ij}-r_i-c_j$. When the whole array has zero mean,
-$h$ has zero row and column sums. No initial product structure of the observable is required.
+For real $x$ on two finite sets, let $r_i$ be the row average and $c_j$ the column average
+(sums divided by the number of columns, resp. rows). Return $r,c$ and $h_{ij}=x_{ij}-r_i-c_j$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33 and proof, pp. 107–109. The symmetric three-part decomposition here
@@ -204,10 +203,9 @@ private lemma powered (P : Matrix I I ℝ) (hP : DS P) {a : ℝ} (ha : Bound P a
 
 /-- **Three separate rates for an arbitrary centered observable.**
 For nonempty finite coordinate sets with decidable equality and doubly stochastic $P,Q$ with
-centered norm bounds $a,b$, let $x$ be globally centered. After $t$ simultaneous steps the
-coordinate means evolve by $P^t$ and $Q^t$; the residual evolves by their tensor walk. Their
-squared energy contributions are bounded separately with coefficients $a^{2t}$, $b^{2t}$ and
-$(ab)^{2t}$, retaining the actual initial sizes of the three sectors.
+centered norm bounds $a,b$, let $x$ be globally centered, with
+parts $(r,c,h)$. The squared norm of $(P\otimes Q)^t x$ is at most
+$|J|a^{2t}\|r\|^2+|I|b^{2t}\|c\|^2+(ab)^{2t}\|h\|^2$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33, pp. 107–109, gives one whole-space contraction bound. The energy estimate
@@ -242,13 +240,12 @@ theorem sector_rates [Nonempty I] [Nonempty J] (P : Matrix I I ℝ) (Q : Matrix 
     (Nat.cast_nonneg (Fintype.card I))
   exact (add_le_add (add_le_add one two) hi).trans_eq (by simp [r, c, h, parts, mul_assoc])
 
-/-- **Optimal centered Euclidean contraction factor.** The infimum ranges over nonnegative
-absolute norm bounds for all real zero-sum inputs, not over absolute eigenvalues. The zero
-dimensional centered space consequently has factor zero.
+/-- **Centered Euclidean contraction factor.** The infimum of the nonnegative absolute norm
+bounds for all real zero-sum inputs (not of absolute eigenvalues).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§4.3.2.2, Lemma 4.33, p. 107, uses the normalized walk. Here the optimal observable bound is
-defined so equality is not claimed for loose input estimates. -/
+§4.3.2.2, Lemma 4.33, p. 107, uses the normalized walk. This infimum of observable bounds is
+defined here. -/
 noncomputable def factor (P : Matrix I I ℝ) : ℝ := sInf {a | Bound P a}
 
 omit [DecidableEq I] in
@@ -277,9 +274,8 @@ private lemma unit_bound (P : Matrix I I ℝ) (hp : DS P) : Bound P 1 := by
        _ = _ := by rw [sum_comm]; simp [energy, ← sum_mul, sum_col_of_mem_doublyStochastic hp]
 
 /-- **Sharp full product factor.** On two nonempty finite sets with decidable equality and
-doubly stochastic real kernels, the least centered Euclidean norm bound for the independent
-product equals the larger of the two least factor bounds. Each lower bound is forced by
-lifting a one-coordinate observable; the product of the factors applies only to pure interactions.
+doubly stochastic real kernels, the factor (infimum of centered Euclidean norm bounds) of the
+independent product equals the larger of the factors of the two kernels.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.3.2.2, Lemma 4.33 and proof, pp. 107–109, give a minimum-gap guarantee. The equality here
@@ -287,6 +283,7 @@ concerns the two optimal parameters, using lifts. -/
 theorem sharp_factor [Nonempty I] [Nonempty J] (P : Matrix I I ℝ) (Q : Matrix J J ℝ)
     (hP : P ∈ doublyStochastic ℝ I) (hQ : Q ∈ doublyStochastic ℝ J) :
     factor (P ⊗ₖ Q) = max (factor P) (factor Q) := by
+  -- Each lower bound comes from lifting a one-coordinate observable.
   let a := factor P; let b := factor Q; let m := max a b
   have hp := least ⟨1, unit_bound P hP⟩; have hq := least ⟨1, unit_bound Q hQ⟩
   have ha : Bound P a := hp.1; have hb : Bound Q b := hq.1
