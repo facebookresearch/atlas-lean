@@ -26,10 +26,12 @@ where $dy$ denotes Lebesgue volume. In particular $g\in C^\infty(\mathbb R^n)$: 
 - [The heat convolution solves the heat equation](../../heat-convolution-satisfies-heat-equation.md)
 - [Uniqueness for the heat equation under a Gaussian growth bound](../../heat-equation-on-euclidean-space/uniqueness-under-gaussian-growth.md)
 - [The heat convolution is smooth at positive time](../../heat-convolution-smooth.md)
+- [Time translation of a backward heat solution to a forward slab](time-translation-of-a-backward-heat-solution-to-a-forward-slab.md)
 
 ## Expansion
 
-Attach the shift to a forward time slab and the continuity argument at its terminal time, as in Kinnunen, Remark 5.20(3), pp. 162–163.
+
+The time-translation lemma supplies a bounded forward solution on $0\le s\le T$ with initial value $u(\cdot,-T)$. It remains to attach the comparison with the heat convolution of this slice on $0<s<T$, using Gaussian-growth uniqueness, and the passage to $s=T$ by continuity of the shifted solution and the convolution. At that endpoint the convolution is evaluated at the positive time $T$, where the existing smoothness result applies.
 
 ## Related topics
 

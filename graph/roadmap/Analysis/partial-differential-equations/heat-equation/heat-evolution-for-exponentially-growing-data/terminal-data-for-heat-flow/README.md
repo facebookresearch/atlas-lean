@@ -4,3 +4,4 @@ A zero-terminal-data example without a growth bound and a necessary smoothness c
 
 - [Nonunique heat flow with zero terminal data](nonunique-heat-flow-with-zero-terminal-data.md)
 - [Smooth terminal trace of a bounded backward heat solution](smooth-terminal-trace-of-a-bounded-backward-heat-solution.md)
+- [Time translation of a backward heat solution to a forward slab](time-translation-of-a-backward-heat-solution-to-a-forward-slab.md)
