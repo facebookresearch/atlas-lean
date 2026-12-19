@@ -116,9 +116,11 @@ The converse direction of the exercise, from a search procedure to a decision pr
 formalized here.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
-§23.7, Exercise 23.2, p. 447, asks for a polynomial-time equivalence of decision and search. The
-exact count of $k$ decisions, the validation of the returned witness and the success criterion
-under a correct oracle are derived here; only decision calls are costed. -/
+§23.7, Exercise 23.2, p. 447, asks for a polynomial-time equivalence of decision and search; the
+success criterion under a correct oracle is the decision-to-search direction of that exercise,
+stated here for exact oracle answers without a running-time bound. The exact count of $k$
+decisions and the validation of the returned witness are derived here; only decision calls are
+costed. -/
 theorem search_spec {n k : ℕ} (ask : (h : ℕ) → Gen(h,n) → Word(n) → ℕ → Bool)
     (G : Gen(k,n)) (v : Word(n)) (t : ℕ) :
     (search ask G v t).2.length = k ∧
