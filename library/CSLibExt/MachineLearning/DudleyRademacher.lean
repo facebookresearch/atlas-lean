@@ -61,6 +61,17 @@ integral corollary follows from the discrete bound on `(0, 1 / 2]` and from the
 trivial normalization bound `rademacherComplexity_le_one_of_mem_cube` above
 `1 / 2`.
 
+## Chaining with explicit nets
+
+`chaining_bound_of_nets` is an unnormalized bound for an arbitrary family of vectors of
+Euclidean norm at most `r` and arbitrary finite sets `T k` that approximate every vector
+of the family within Euclidean distance `r / 2 ^ k`: the average over sign vectors of the
+largest correlation is at most
+`2 r √(2 log |T 0|) + ∑_{k < K} (2 r / 2 ^ k) √(2 log (|T (k + 1)| |T k|)) + (r / 2 ^ K) √n`.
+The proof applies Massart's lemma (`rademacherComplexity_le_of_finite`) to the level-0
+approximations and to the increments between consecutive levels, and the Cauchy–Schwarz
+inequality to the residual at level `K`.
+
 ## Linear-class client
 
 `rademacherComplexity_linear_le` is the volumetric consumer: for a fixed sample
@@ -1648,5 +1659,206 @@ theorem rademacherComplexity_linear_le {d n : ℕ} (hd : 1 ≤ d) (hn : 1 ≤ n)
       have hge : (1 : ℝ) / 2 ≤ s := hcase
       linarith
     exact hint.trans h28
+
+/-! ### Chaining with explicit nets -/
+
+/-- Massart's lemma without the `1 / n` normalization, for a finite nonempty set of
+size at most `N`: the average over sign vectors of the largest correlation is at most
+`R √(2 log N)` when every vector has Euclidean norm at most `R`. With no coordinates
+every correlation is zero, so `n = 0` needs no separate hypothesis. -/
+private lemma avg_supCorr_le_of_finite {n : ℕ} {A : Set (Fin n → ℝ)} (hA : A.Finite)
+    (hne : A.Nonempty) {R : ℝ} (hR : 0 ≤ R) (hnorm : ∀ a ∈ A, ∑ i, a i ^ 2 ≤ R ^ 2)
+    {N : ℕ} (hN : A.ncard ≤ N) :
+    ((2 : ℝ) ^ n)⁻¹ * ∑ ε, supCorr A ε ≤ R * √(2 * Real.log N) := by
+  have hpos : 0 < A.ncard := (Set.ncard_pos hA).2 hne
+  have hlog : R * √(2 * Real.log A.ncard) ≤ R * √(2 * Real.log N) := by
+    apply mul_le_mul_of_nonneg_left _ hR
+    apply Real.sqrt_le_sqrt
+    have : Real.log A.ncard ≤ Real.log N :=
+      Real.log_le_log (by exact_mod_cast hpos) (by exact_mod_cast hN)
+    linarith
+  refine le_trans ?_ hlog
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · have h0 : ∀ ε : Fin 0 → Bool, supCorr A ε = 0 := by
+      intro ε
+      have him : signCorr ε '' A = {0} := by
+        ext x
+        constructor
+        · rintro ⟨b, -, rfl⟩
+          simp [signCorr]
+        · rintro rfl
+          obtain ⟨b, hb⟩ := hne
+          exact ⟨b, hb, by simp [signCorr]⟩
+      simp [supCorr, him]
+    simp only [h0, Finset.sum_const_zero, mul_zero]
+    positivity
+  · have h := rademacherComplexity_le_of_finite hA hne hR hnorm
+    unfold rademacherComplexity at h
+    have hnR : (0 : ℝ) < n := by exact_mod_cast hn
+    have h' : (((2 : ℝ) ^ n)⁻¹ * ∑ ε, supCorr A ε) / n ≤
+        R * √(2 * Real.log A.ncard) / n := by
+      rw [div_eq_inv_mul]
+      exact h
+    exact (div_le_div_iff_of_pos_right hnR).1 h'
+
+/-- **Dudley's chaining bound with explicit nets.** Let `a j ∈ ℝⁿ`, for `j` in an
+arbitrary index type `ι`, have Euclidean norm at most `r`, where `r ≥ 0`, and let
+`T 0, T 1, …` be finite sets of vectors of `ℝⁿ` such that, for every `k`, every `a j` lies
+within Euclidean distance `r / 2 ^ k` of some point of `T k`. Then for every natural
+number `K`, the average over the `2 ^ n` sign vectors `σ ∈ {±1}ⁿ` of
+`sup_j ∑ᵢ σᵢ (a j)ᵢ` is at most
+`2 r √(2 log |T 0|) + ∑_{k < K} (2 r / 2 ^ k) √(2 log (|T (k + 1)| |T k|)) + (r / 2 ^ K) √n`,
+with the natural logarithm.
+
+The supremum is `iSup` in `ℝ`. For nonempty `ι` the correlations are bounded above by
+`r √n`, so `iSup` is their least upper bound, and `r ≥ 0` follows from the norm bound. For
+empty `ι` the `iSup` is `0`, the covering hypothesis holds for any `T`, empty sets
+included, and Lean's convention `Real.log 0 = 0` makes the logarithm of an empty set's
+size `0`; the hypothesis `r ≥ 0`, which the norm bound does not give for empty `ι`, keeps
+the bound true. For nonempty `ι` every `T k` is nonempty.
+The points of `T k` need not be among the `a j`. The sign vector `σ` is encoded by
+`ε : Fin n → Bool` as in `signCorr`, and with `K = 0` the sum is empty.
+
+Source: [S. Shalev-Shwartz and S. Ben-David, *Understanding Machine Learning: From Theory
+to Algorithms* (§27.2, Lemma 27.4 and its proof, pp. 389–390)][shalevshwartz2014understanding]
+prove a covering-number form of this bound, for a set centred at a point, with the level-0
+set `{0}`, minimal covers at the scales `c 2 ^ -k`, and the normalization `1 / n`, by the
+same telescoping over consecutive approximations and Massart's lemma at each scale. The
+net form, the level-0 term `2 r √(2 log |T 0|)`, the counting of increments by
+`|T (k + 1)| |T k|` and the constants here are derived here by that argument.
+[R. Vershynin, *High-Dimensional Probability: An Introduction with Applications in Data
+Science* (§8.1, Theorem 8.1.4 and its proof, pp. 190–193 of the author's posted copy of
+the first edition)][vershynin2018hdp] gives the chaining argument for processes with
+sub-gaussian increments, with an unspecified absolute constant, and counts the increments
+at one scale by the product of the sizes of two consecutive nets.
+Vershynin's notes (§8.8, p. 229 of that copy) trace Dudley's integral inequality to the
+work of R. M. Dudley, whose papers include [R. M. Dudley, *The sizes of compact subsets of
+Hilbert space and continuity of Gaussian processes*, J. Funct. Anal. 1 (1967),
+290–330][dudley1967sizes] (not read; unverified). -/
+theorem chaining_bound_of_nets {n : ℕ} {ι : Type*} (a : ι → Fin n → ℝ) {r : ℝ}
+    (hr : 0 ≤ r) (ha : ∀ j, ‖WithLp.toLp 2 (a j)‖ ≤ r) (T : ℕ → Finset (Fin n → ℝ))
+    (hT : ∀ k j, ∃ t ∈ T k, dist (WithLp.toLp 2 (a j)) (WithLp.toLp 2 t) ≤ r / 2 ^ k)
+    (K : ℕ) :
+    ((2 : ℝ) ^ n)⁻¹ * ∑ ε : Fin n → Bool, ⨆ j, signCorr ε (a j) ≤
+      2 * r * √(2 * Real.log ((T 0).card : ℝ)) +
+        ∑ k ∈ Finset.range K,
+          2 * r / 2 ^ k * √(2 * Real.log (((T (k + 1)).card : ℝ) * (T k).card)) +
+        r / 2 ^ K * √(n : ℝ) := by
+  classical
+  rcases isEmpty_or_nonempty ι with hι | hι
+  · have hL : ∀ ε : Fin n → Bool, (⨆ j, signCorr ε (a j)) = 0 :=
+      fun ε => Real.iSup_of_isEmpty _
+    simp only [hL, Finset.sum_const_zero, mul_zero]
+    positivity
+  choose c hcT hcd using hT
+  obtain ⟨j0⟩ := id hι
+  -- the level-0 approximations and the increments between consecutive levels
+  set B0 : Set (Fin n → ℝ) := Set.range (c 0) with hB0
+  set D : ℕ → Set (Fin n → ℝ) := fun k => Set.range (fun j => c (k + 1) j - c k j)
+    with hD
+  have hB0sub : B0 ⊆ ↑(T 0) := by
+    rintro _ ⟨j, rfl⟩
+    exact hcT 0 j
+  have hDsub : ∀ k, D k ⊆ ↑(Finset.image₂ (· - ·) (T (k + 1)) (T k)) := by
+    rintro k _ ⟨j, rfl⟩
+    rw [Finset.coe_image₂]
+    exact Set.mem_image2_of_mem (hcT (k + 1) j) (hcT k j)
+  have hB0fin : B0.Finite := (T 0).finite_toSet.subset hB0sub
+  have hDfin : ∀ k, (D k).Finite := fun k => (Finset.finite_toSet _).subset (hDsub k)
+  have hB0ne : B0.Nonempty := ⟨_, j0, rfl⟩
+  have hDne : ∀ k, (D k).Nonempty := fun k => ⟨_, j0, rfl⟩
+  have hB0card : B0.ncard ≤ (T 0).card := by
+    calc B0.ncard ≤ (↑(T 0) : Set (Fin n → ℝ)).ncard :=
+          Set.ncard_le_ncard hB0sub (T 0).finite_toSet
+      _ = (T 0).card := Set.ncard_coe_finset _
+  have hDcard : ∀ k, (D k).ncard ≤ (T (k + 1)).card * (T k).card := by
+    intro k
+    calc (D k).ncard
+        ≤ (↑(Finset.image₂ (· - ·) (T (k + 1)) (T k)) : Set (Fin n → ℝ)).ncard :=
+          Set.ncard_le_ncard (hDsub k) (Finset.finite_toSet _)
+      _ = (Finset.image₂ (· - ·) (T (k + 1)) (T k)).card := Set.ncard_coe_finset _
+      _ ≤ (T (k + 1)).card * (T k).card := Finset.card_image₂_le _ _ _
+  -- norm bounds at each level
+  have hdist0 : ∀ j, dist (WithLp.toLp 2 (a j)) (WithLp.toLp 2 (0 : Fin n → ℝ)) ≤ r := by
+    intro j
+    simpa [dist_zero_right] using ha j
+  have hB0norm : ∀ b ∈ B0, ∑ i, b i ^ 2 ≤ (2 * r) ^ 2 := by
+    rintro _ ⟨j, rfl⟩
+    have h := sum_sq_sub_le (x := c 0 j) (y := 0) (z := a j) (r₁ := r) (r₀ := r)
+      (by rw [dist_comm]; simpa using hcd 0 j) (hdist0 j)
+    simpa [two_mul] using h
+  have hDnorm : ∀ k, ∀ b ∈ D k, ∑ i, b i ^ 2 ≤ (2 * r / 2 ^ k) ^ 2 := by
+    rintro k _ ⟨j, rfl⟩
+    have h := sum_sq_sub_le (x := c (k + 1) j) (y := c k j) (z := a j)
+      (r₁ := r / 2 ^ (k + 1)) (r₀ := r / 2 ^ k)
+      (by rw [dist_comm]; exact hcd (k + 1) j) (hcd k j)
+    refine h.trans ?_
+    have hs : 0 ≤ r / 2 ^ k := by positivity
+    have e1 : r / 2 ^ (k + 1) = r / 2 ^ k / 2 := by rw [pow_succ, div_div]
+    have e2 : 2 * r / 2 ^ k = 2 * (r / 2 ^ k) := by ring
+    rw [e1, e2]
+    exact pow_le_pow_left₀ (by positivity) (by linarith) 2
+  -- Massart's lemma at each level
+  have hM0 := avg_supCorr_le_of_finite hB0fin hB0ne (by positivity) hB0norm hB0card
+  have hMk : ∀ k, ((2 : ℝ) ^ n)⁻¹ * ∑ ε, supCorr (D k) ε ≤
+      2 * r / 2 ^ k * √(2 * Real.log (((T (k + 1)).card : ℝ) * (T k).card)) := by
+    intro k
+    have h := avg_supCorr_le_of_finite (hDfin k) (hDne k)
+      (by positivity : (0 : ℝ) ≤ 2 * r / 2 ^ k) (hDnorm k) (hDcard k)
+    push_cast at h
+    exact h
+  -- the pointwise chaining decomposition
+  have hpt : ∀ ε : Fin n → Bool, (⨆ j, signCorr ε (a j)) ≤
+      supCorr B0 ε + ∑ k ∈ Finset.range K, supCorr (D k) ε + r / 2 ^ K * √(n : ℝ) := by
+    intro ε
+    refine ciSup_le fun j => ?_
+    have htel : ∑ k ∈ Finset.range K, (c (k + 1) j - c k j) = c K j - c 0 j :=
+      Finset.sum_range_sub (fun k => c k j) K
+    have hvec : a j = c 0 j + ∑ k ∈ Finset.range K, (c (k + 1) j - c k j) +
+        (a j - c K j) := by
+      rw [htel]
+      abel
+    have hsig : signCorr ε (a j) = signCorr ε (c 0 j) +
+        ∑ k ∈ Finset.range K, signCorr ε (c (k + 1) j - c k j) +
+        signCorr ε (a j - c K j) := by
+      conv_lhs => rw [hvec]
+      rw [signCorr_add, signCorr_add, signCorr_sum_aux]
+    rw [hsig]
+    have h1 : signCorr ε (c 0 j) ≤ supCorr B0 ε :=
+      le_csSup (hB0fin.image _).bddAbove ⟨_, ⟨j, rfl⟩, rfl⟩
+    have h2 : ∑ k ∈ Finset.range K, signCorr ε (c (k + 1) j - c k j) ≤
+        ∑ k ∈ Finset.range K, supCorr (D k) ε :=
+      Finset.sum_le_sum fun k _ =>
+        le_csSup ((hDfin k).image _).bddAbove ⟨_, ⟨j, rfl⟩, rfl⟩
+    have h3 : signCorr ε (a j - c K j) ≤ r / 2 ^ K * √(n : ℝ) := by
+      refine (signCorr_le_sqrt_mul_aux ε _).trans ?_
+      have hd := hcd K j
+      rw [dist_toLp_eq_sqrt_sum] at hd
+      simp only [Pi.sub_apply]
+      rw [mul_comm]
+      exact mul_le_mul_of_nonneg_right hd (Real.sqrt_nonneg _)
+    linarith
+  -- average over the sign vectors
+  have h2n : ((2 : ℝ) ^ n) ≠ 0 := by positivity
+  have hw : (0 : ℝ) ≤ ((2 : ℝ) ^ n)⁻¹ := by positivity
+  have e3 : ∑ _ε : Fin n → Bool, r / 2 ^ K * √(n : ℝ) =
+      (2 : ℝ) ^ n * (r / 2 ^ K * √(n : ℝ)) := by
+    rw [Finset.sum_const, Finset.card_univ,
+      MathlibExt.Analysis.InnerProductSpace.RademacherTypeCotype.card_sign_vectors,
+      nsmul_eq_mul]
+    push_cast
+    ring
+  have e2 : ∑ ε : Fin n → Bool, ∑ k ∈ Finset.range K, supCorr (D k) ε =
+      ∑ k ∈ Finset.range K, ∑ ε : Fin n → Bool, supCorr (D k) ε := Finset.sum_comm
+  calc ((2 : ℝ) ^ n)⁻¹ * ∑ ε : Fin n → Bool, ⨆ j, signCorr ε (a j)
+      ≤ ((2 : ℝ) ^ n)⁻¹ * ∑ ε : Fin n → Bool, (supCorr B0 ε +
+          ∑ k ∈ Finset.range K, supCorr (D k) ε + r / 2 ^ K * √(n : ℝ)) :=
+        mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun ε _ => hpt ε) hw
+    _ = ((2 : ℝ) ^ n)⁻¹ * ∑ ε, supCorr B0 ε +
+          ∑ k ∈ Finset.range K, ((2 : ℝ) ^ n)⁻¹ * ∑ ε, supCorr (D k) ε +
+          r / 2 ^ K * √(n : ℝ) := by
+        rw [Finset.sum_add_distrib, Finset.sum_add_distrib, e2, e3, mul_add, mul_add,
+          inv_mul_cancel_left₀ h2n, Finset.mul_sum (Finset.range K)]
+    _ ≤ _ := add_le_add (add_le_add hM0 (Finset.sum_le_sum fun k _ => hMk k)) le_rfl
 
 end Cslib.MachineLearning.Rademacher

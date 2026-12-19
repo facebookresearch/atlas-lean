@@ -17,8 +17,11 @@ Boundary checks (degenerate singleton, truncation `N = 1`, cutoff `a = 1 / 2`
 and above-endpoint convention), a nonzero-entropy `N = 2` check on the
 one-coordinate set `{-1, 0, 1}` with covering number three at scale `1 / 2`,
 a four-point contrast pinning the normalized value `3 / 8` against the
-unnormalized `3 / 2`, and linear-class clients in both cutoff regimes with
-pinned weights and samples.
+unnormalized `3 / 2`, linear-class clients in both cutoff regimes with
+pinned weights and samples, and the chaining bound with explicit nets on the zero
+vector, on an empty family, and on the pair `{-e₁, e₁}` in `ℝ²` at `K = 2`, which pins the
+unnormalized sign average `1`, the adjacent net-size products `6` and `12` and the level-2
+distance `1 / 4`.
 -/
 
 namespace Cslib.MachineLearning.Rademacher
@@ -472,5 +475,136 @@ example : Real.log ((empiricalCoveringNumber (1 / 2 : ℝ).toNNReal
   have h := linearCoveringNumber_log_le (d := 1) (S := sampleLin1)
     sampleLin1_norm (b := (1 / 2 : ℝ)) (by norm_num)
   simpa using h
+
+/-! Chaining with explicit nets -/
+
+/-- The zero vector, with radius zero and the nets `{0}`: the chaining bound is zero at
+`K = 0` and at `K = 1`. -/
+example {n : ℕ} (K : ℕ) (hK : K ≤ 1) :
+    ((2 : ℝ) ^ n)⁻¹ * ∑ ε : Fin n → Bool, ⨆ _j : Unit, signCorr ε (0 : Fin n → ℝ) ≤ 0 := by
+  have h := chaining_bound_of_nets (fun _ : Unit => (0 : Fin n → ℝ)) le_rfl (by simp)
+    (fun _ => {0}) (fun _ _ => ⟨0, by simp, by simp⟩) K
+  interval_cases K <;> simpa using h
+
+/-- An empty family: the supremum is `0` by convention, and every right-hand side with
+`r ≥ 0` is nonnegative. -/
+example {n : ℕ} (T : ℕ → Finset (Fin n → ℝ)) :
+    ((2 : ℝ) ^ n)⁻¹ * ∑ ε : Fin n → Bool, ⨆ j : Empty, signCorr ε (Empty.elim j) ≤
+      2 * 1 * √(2 * Real.log ((T 0).card : ℝ)) +
+        ∑ k ∈ Finset.range 2,
+          2 * 1 / 2 ^ k * √(2 * Real.log (((T (k + 1)).card : ℝ) * (T k).card)) +
+        1 / 2 ^ 2 * √(n : ℝ) :=
+  chaining_bound_of_nets (fun j : Empty => j.elim) zero_le_one (fun j => j.elim) T
+    (fun _ j => j.elim) 2
+
+/-! The pair `{-e₁, e₁}` in `ℝ²` at `K = 2` -/
+
+/-- The family `{-e₁, e₁}` in `ℝ²`. -/
+private noncomputable def pairFam : Fin 2 → Fin 2 → ℝ := ![![-1, 0], ![1, 0]]
+
+/-- Nets along the first coordinate: `{±2}`, then `{±3/2, 0}`, then `{±3/4, 0, 2}`, then
+the family itself at every later level. -/
+private noncomputable def pairNet : ℕ → Finset (Fin 2 → ℝ)
+  | 0 => {![-2, 0], ![2, 0]}
+  | 1 => {![-3 / 2, 0], ![0, 0], ![3 / 2, 0]}
+  | 2 => {![-3 / 4, 0], ![0, 0], ![3 / 4, 0], ![2, 0]}
+  | _ + 3 => {![-1, 0], ![1, 0]}
+
+/-- Two points of the first axis differ when their first coordinates do. -/
+private lemma onAxis_ne {x y : ℝ} (h : x ≠ y) : (![x, 0] : Fin 2 → ℝ) ≠ ![y, 0] :=
+  fun e => h (by simpa using congrFun e 0)
+
+/-- The first three nets have sizes `2`, `3` and `4`. -/
+private lemma pairNet_card :
+    (pairNet 0).card = 2 ∧ (pairNet 1).card = 3 ∧ (pairNet 2).card = 4 := by
+  simp only [pairNet]
+  refine ⟨?_, ?_, ?_⟩
+  · exact Finset.card_pair (onAxis_ne (by norm_num))
+  · rw [Finset.card_insert_of_notMem, Finset.card_pair (onAxis_ne (by norm_num))]
+    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+    exact ⟨onAxis_ne (by norm_num), onAxis_ne (by norm_num)⟩
+  · rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
+      Finset.card_pair (onAxis_ne (by norm_num))]
+    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨onAxis_ne (by norm_num), onAxis_ne (by norm_num)⟩
+    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
+      exact ⟨onAxis_ne (by norm_num), onAxis_ne (by norm_num), onAxis_ne (by norm_num)⟩
+
+/-- Euclidean distance between two points of the first axis. -/
+private lemma dist_onAxis (x y : ℝ) :
+    dist (WithLp.toLp 2 (![x, 0] : Fin 2 → ℝ)) (WithLp.toLp 2 ![y, 0]) = |x - y| := by
+  rw [EuclideanSpace.dist_eq]
+  simp [Fin.sum_univ_two, Real.dist_eq, Real.sqrt_sq_eq_abs]
+
+/-- The two correlations of a sign vector with the family. -/
+private lemma pairFam_corr (ε : Fin 2 → Bool) (j : Fin 2) :
+    signCorr ε (pairFam j) = (if ε 0 then 1 else -1) * (if j = 0 then -1 else 1) := by
+  fin_cases j <;>
+    simp [signCorr, pairFam, Fin.sum_univ_two,
+      MathlibExt.Analysis.InnerProductSpace.RademacherTypeCotype.rademacherSign]
+  split_ifs <;> norm_num
+
+/-- Every sign vector gives supremum `1`, so the unnormalized average is `1`. -/
+private lemma pairFam_average :
+    ((2 : ℝ) ^ 2)⁻¹ * ∑ ε : Fin 2 → Bool, ⨆ j, signCorr ε (pairFam j) = 1 := by
+  have hsup : ∀ ε : Fin 2 → Bool, (⨆ j, signCorr ε (pairFam j)) = 1 := by
+    intro ε
+    refine le_antisymm (ciSup_le fun j => ?_) ?_
+    · rw [pairFam_corr]
+      cases ε 0 <;> fin_cases j <;> norm_num
+    · refine le_ciSup_of_le (Set.finite_range _).bddAbove (if ε 0 then 1 else 0) ?_
+      rw [pairFam_corr]
+      cases ε 0 <;> norm_num
+  simp only [hsup, Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_one]
+  norm_num
+
+/-- Both vectors have Euclidean norm at most `1`. -/
+private lemma pairFam_norm (j : Fin 2) : ‖WithLp.toLp 2 (pairFam j)‖ ≤ 1 := by
+  rw [EuclideanSpace.norm_eq]
+  fin_cases j <;> simp [pairFam, Fin.sum_univ_two]
+
+/-- Both vectors lie on the first axis. -/
+private lemma pairFam_eq (j : Fin 2) : pairFam j = ![if j = 0 then -1 else 1, 0] := by
+  fin_cases j <;> simp [pairFam]
+
+/-- Level `k` approximates both vectors within `1 / 2 ^ k`. -/
+private lemma pairNet_cover (k : ℕ) (j : Fin 2) :
+    ∃ t ∈ pairNet k, dist (WithLp.toLp 2 (pairFam j)) (WithLp.toLp 2 t) ≤ 1 / 2 ^ k := by
+  rw [pairFam_eq]
+  rcases k with _ | _ | _ | m <;> fin_cases j
+  · exact ⟨![-2, 0], by simp [pairNet], by rw [dist_onAxis]; norm_num⟩
+  · exact ⟨![2, 0], by simp [pairNet], by rw [dist_onAxis]; norm_num⟩
+  · exact ⟨![-3 / 2, 0], by simp [pairNet], by rw [dist_onAxis]; norm_num⟩
+  · exact ⟨![3 / 2, 0], by simp [pairNet], by rw [dist_onAxis]; norm_num⟩
+  · exact ⟨![-3 / 4, 0], by simp [pairNet], by rw [dist_onAxis]; norm_num⟩
+  · exact ⟨![3 / 4, 0], by simp [pairNet], by rw [dist_onAxis]; norm_num⟩
+  · exact ⟨![-1, 0], by simp [pairNet], by rw [dist_onAxis]; norm_num⟩
+  · exact ⟨![1, 0], by simp [pairNet], by rw [dist_onAxis]; norm_num⟩
+
+/-- The nearest level-2 centre of each vector is at distance `1 / 4`. -/
+example (j : Fin 2) :
+    dist (WithLp.toLp 2 (pairFam j)) (WithLp.toLp 2 ![if j = 0 then -3 / 4 else 3 / 4, 0]) =
+      1 / 4 ∧
+    ∀ t ∈ pairNet 2, 1 / 4 ≤ dist (WithLp.toLp 2 (pairFam j)) (WithLp.toLp 2 t) := by
+  rw [pairFam_eq]
+  refine ⟨?_, ?_⟩
+  · rw [dist_onAxis]; fin_cases j <;> norm_num [abs_of_neg, abs_of_pos]
+  · intro t ht
+    simp only [pairNet, Finset.mem_insert, Finset.mem_singleton] at ht
+    rcases ht with rfl | rfl | rfl | rfl <;> rw [dist_onAxis] <;> fin_cases j <;>
+      norm_num [abs_of_neg, abs_of_pos]
+
+/-- The theorem at `K = 2`, `r = 1`, `n = 2`, with the left side pinned to `1`, the net sizes
+`2`, `3` and `4` (adjacent products `6` and `12`) and the radii `1`, `1 / 2`, `1 / 4`: the
+instantiated bound in exact form. -/
+example :
+    (1 : ℝ) ≤ 2 * √(2 * Real.log 2) + (2 * √(2 * Real.log 6) + √(2 * Real.log 12)) +
+      1 / 4 * √2 := by
+  have h := chaining_bound_of_nets pairFam zero_le_one pairFam_norm pairNet pairNet_cover 2
+  rw [pairFam_average] at h
+  obtain ⟨h0, h1, h2⟩ := pairNet_card
+  simp only [Finset.sum_range_succ, Finset.sum_range_zero, h0, h1, h2] at h
+  norm_num at h ⊢
+  exact h
 
 end Cslib.MachineLearning.Rademacher
