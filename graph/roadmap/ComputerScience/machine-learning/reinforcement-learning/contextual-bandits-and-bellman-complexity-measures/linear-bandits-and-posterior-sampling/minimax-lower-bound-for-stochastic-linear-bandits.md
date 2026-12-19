@@ -24,7 +24,8 @@ Hence the $O(d \sqrt{n} \log n)$ regret of confidence-ellipsoid methods such as 
 
 ## Expansion
 
-For the hypercube, the regret decomposes over coordinates, since the optimal action is $\operatorname{sign}(\theta)$; for each coordinate $i$, comparing $\theta$ with the parameter $\theta'$ that differs only in the sign of $\theta_i$, the relative entropy between the two laws of the observations is at most of order $\sum_t \mathbb{E} A_{ti}^2 / n \le 1$, so by the Bretagnolle–Huber inequality the policy plays the wrong sign of coordinate $i$ in a constant fraction of rounds under one of them, each such round costing order $n^{-1/2}$; averaging over $\Theta$ gives the bound. The ball case uses parameters of norm of order $d/\sqrt n$ in the same way. Pages needed: the relative-entropy decomposition for bandits, the Bretagnolle–Huber inequality, the per-coordinate regret decomposition, and the averaging argument.
+
+The [squared-distance regret identity](squared-distance-regret-on-the-unit-sphere.md) gives the geometric comparison for unit-norm actions: one-round regret controls the sum of squared discrepancies along orthogonal directions. The unit-ball proof still needs the comparison for actions of norm less than one, and the hypercube proof still needs its coordinatewise regret decomposition. Both bounds still need the adaptive Gaussian relative-entropy calculation, Bretagnolle–Huber sign testing, and averaging over their respective hard parameter families.
 
 ## Depends on
 
@@ -33,6 +34,7 @@ For the hypercube, the regret decomposes over coordinates, since the optimal act
 ## Proof depends on
 
 - [Regret of LinUCB when the confidence sets contain the parameter](../../multi-armed-bandits/linear-bandits/regret-of-linucb-on-the-confidence-event.md)
+- [Squared-distance regret on the unit sphere](squared-distance-regret-on-the-unit-sphere.md)
 
 ## Sources
 
