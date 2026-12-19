@@ -87,7 +87,7 @@ variable {C : Type u₁} [Category.{v₁} C] [Abelian C]
 variable {D : Type u₂} [Category.{v₂} D] [Abelian D]
 variable (F : C ⥤ D) [F.Additive]
 variable (Q : ChainComplex (ChainComplex C ℤ) ℕ) (k : ℕ)
-variable [(rowLayerBicomplex (coefficientRowObject F Q) k).HasTotal
+variable [(rowLayerBicomplex (mapBicomplex F Q) k).HasTotal
   (ComplexShape.down ℤ)]
 
 /-- Coefficient cycle classes detect equality with only outgoing-kernel preservation.
@@ -96,19 +96,25 @@ The criterion uses the map from \(F(Z_p(Q_k))\) onto the homology of the
 mapped row layer; it makes no comparison with \(F(H_{p+k}(L_k(Q)))\). -/
 theorem rowLayerCoefficientClass_hom_ext (p : ℤ)
     [PreservesLimit (parallelPair ((Q.X k).d p (p - 1)) 0) F] {X : D}
-    (a b : ((rowLayerBicomplex (coefficientRowObject F Q) k).total
+    (a b : ((rowLayerBicomplex (mapBicomplex F Q) k).total
       (ComplexShape.down ℤ)).homology (p + k) ⟶ X)
     (h : rowLayerCoefficientClassMap F Q k p ≫ a =
       rowLayerCoefficientClassMap F Q k p ≫ b) : a = b := by
   haveI := rowLayerCoefficientClassMap_epi F Q k p
   exact (cancel_epi _).mp h
 
-/-- A coefficient-layer homology map is zero exactly when it kills coefficient cycle classes.
+/-- The outgoing row kernel suffices to detect a zero coefficient-layer homology map.
 
-Under the same local kernel condition, \(a=0\Longleftrightarrow e_{F,Q}a=0\). -/
+Let \(C,D\) be abelian, \(F:C\to D\) additive, and
+\(Q\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),\mathbb N)\).
+At row \(k\) and degree \(p\), assume that \(F\) preserves the kernel of
+\(d:Q_{k,p}\to Q_{k,p-1}\). For the actual total of \(L_k(FQ)\),
+put \(e=\kappa_F\gg c_{k,p}\gg\pi\). Then every
+\(a:H_{p+k}(\operatorname{Tot}L_k(FQ))\to X\), \(X\in D\), satisfies
+\(a=0\iff e\gg a=0\). No preservation of homology is required. -/
 theorem rowLayerCoefficientClass_eq_zero_iff (p : ℤ)
     [PreservesLimit (parallelPair ((Q.X k).d p (p - 1)) 0) F] {X : D}
-    (a : ((rowLayerBicomplex (coefficientRowObject F Q) k).total
+    (a : ((rowLayerBicomplex (mapBicomplex F Q) k).total
       (ComplexShape.down ℤ)).homology (p + k) ⟶ X) :
     a = 0 ↔ rowLayerCoefficientClassMap F Q k p ≫ a = 0 := by
   constructor

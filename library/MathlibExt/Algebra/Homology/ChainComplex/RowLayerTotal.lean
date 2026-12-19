@@ -6,11 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import MathlibExt.Algebra.Homology.ChainComplex.FinitePrefixBicomplex
-import MathlibExt.Algebra.Homology.TensorSignsDownInt
-import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
+module
+
+public import MathlibExt.Algebra.Homology.ChainComplex.FinitePrefixBicomplex
+public import MathlibExt.Algebra.Homology.TensorSignsDownInt
+public import Mathlib.Algebra.Homology.ShortComplex.HomologicalComplex
 
 /-! A single row total has the same cycle object as that row in the corresponding degree. -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory Limits HomologicalComplex HomologicalComplex₂
 open scoped ZeroObject
@@ -236,7 +240,15 @@ noncomputable def rowLayerCyclesIso (p : ℤ) :
       rowLayerCycleInv_iCycles, Category.assoc, rowLayerProjection_comp_inclusion,
       Category.comp_id, Category.id_comp]
 
-/-- The canonical map from row cycles onto the homology of its layer total is epi. -/
+/-- Row cycles surject onto the corresponding single-layer homology.
+
+Let \(C\) be abelian and
+\(Q\in\operatorname{ChainComplex}(\operatorname{ChainComplex}(C,\mathbb Z),\mathbb N)\),
+\(k\in\mathbb N\), and \(p\in\mathbb Z\). Form \(L_kQ\) by placing
+\(Q_k\) in row \(k\), extending by zero and flipping, with its actual total.
+The constructed cycle map \(c_{k,p}:Z_p(Q_k)\to Z_{p+k}(\operatorname{Tot}L_kQ)\)
+and homology projection \(\pi\) satisfy \(\operatorname{Epi}(c_{k,p}\gg\pi)\).
+The degree shift is \(p\mapsto p+k\). -/
 theorem rowLayerCycleMap_homologyπ_epi (p : ℤ) :
     Epi (rowLayerCycleMap Q k p ≫
       ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).homologyπ (p + k)) := by

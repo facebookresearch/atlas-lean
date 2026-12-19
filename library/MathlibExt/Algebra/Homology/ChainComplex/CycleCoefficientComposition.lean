@@ -17,6 +17,10 @@ comparison for their composite. The equality uses the native prolongation
 composition isomorphism and remains valid when neither functor preserves kernels
 or homology. A natural coefficient isomorphism transports that equality without
 introducing an extra comparison factory.
+
+The functor composite `F ⋙ G` applies `F` first and `G` second, so it is
+`G ∘ F` in ordinary function notation. Morphisms use diagrammatic
+composition: `f ≫ g` applies `f` before `g`.
 -/
 
 @[expose] public section
@@ -36,7 +40,7 @@ variable (K : HomologicalComplex C c) (i : ι)
 
 /-- The native prolongation composition chart identifies the twice-mapped complex.
 
-It sends \(G(FK)\) to \((F\mathbin{\circ}G)K\) using identity component maps. -/
+It sends \(G(FK)\) to \((G\mathbin{\circ}F)K\) using identity component maps. -/
 noncomputable abbrev coefficientComplexCompositionIso :
     (G.mapHomologicalComplex c).obj ((F.mapHomologicalComplex c).obj K) ≅
       ((F ⋙ G).mapHomologicalComplex c).obj K :=

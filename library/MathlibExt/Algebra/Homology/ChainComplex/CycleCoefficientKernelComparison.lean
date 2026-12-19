@@ -39,7 +39,7 @@ identity square of \(F(d_i)\). -/
 noncomputable def cycleCoefficientComparison :
     F.obj (K.cycles i) ⟶ ((F.mapHomologicalComplex c).obj K).cycles i :=
   ((KernelFork.ofι (K.iCycles i) (K.iCycles_d i (c.next i))).map F).mapOfIsLimit
-    (((F.mapHomologicalComplex c).obj K).cyclesIsKernel rfl)
+    (((F.mapHomologicalComplex c).obj K).cyclesIsKernel i (c.next i) rfl)
     (Arrow.homMk (𝟙 _) (𝟙 _) (by simp))
 
 /-- The cycle comparison has the original coefficient map as its underlying map.
@@ -52,7 +52,7 @@ theorem cycleCoefficientComparison_iCycles :
   simpa only [cycleCoefficientComparison, KernelFork.map_ι, Category.comp_id] using
     KernelFork.mapOfIsLimit_ι
       ((KernelFork.ofι (K.iCycles i) (K.iCycles_d i (c.next i))).map F)
-      (((F.mapHomologicalComplex c).obj K).cyclesIsKernel rfl)
+      (((F.mapHomologicalComplex c).obj K).cyclesIsKernel i (c.next i) rfl)
       (Arrow.homMk (𝟙 _) (𝟙 _) (by simp))
 
 /-- Preserving the outgoing kernel gives the canonical cycle-comparison isomorphism.
@@ -64,8 +64,8 @@ noncomputable def cycleCoefficientIso
     F.obj (K.cycles i) ≅ ((F.mapHomologicalComplex c).obj K).cycles i :=
   KernelFork.mapIsoOfIsLimit
     ((KernelFork.ofι (K.iCycles i) (K.iCycles_d i (c.next i))).mapIsLimit
-      (K.cyclesIsKernel rfl) F)
-    (((F.mapHomologicalComplex c).obj K).cyclesIsKernel rfl)
+      (K.cyclesIsKernel i (c.next i) rfl) F)
+    (((F.mapHomologicalComplex c).obj K).cyclesIsKernel i (c.next i) rfl)
     (Arrow.isoMk (Iso.refl _) (Iso.refl _) (by simp))
 
 /-- The canonical isomorphism uses the same comparison as its forward map.

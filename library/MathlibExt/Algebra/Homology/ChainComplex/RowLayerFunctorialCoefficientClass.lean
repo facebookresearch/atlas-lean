@@ -31,9 +31,9 @@ variable {C : Type u₁} [Category.{v₁} C] [Abelian C]
 variable {D : Type u₂} [Category.{v₂} D] [Abelian D]
 variable (F : C ⥤ D) [F.Additive]
 variable {Q R : ChainComplex (ChainComplex C ℤ) ℕ} (k : ℕ)
-variable [(rowLayerBicomplex (coefficientRowObject F Q) k).HasTotal
+variable [(rowLayerBicomplex (mapBicomplex F Q) k).HasTotal
   (ComplexShape.down ℤ)]
-variable [(rowLayerBicomplex (coefficientRowObject F R) k).HasTotal
+variable [(rowLayerBicomplex (mapBicomplex F R) k).HasTotal
   (ComplexShape.down ℤ)]
 
 /-- The coefficient class map is natural for an actual original row map.
@@ -49,12 +49,12 @@ theorem rowLayerCoefficientClassMap_functorial (f : Q.X k ⟶ R.X k) (p : ℤ) :
   dsimp only [rowLayerCoefficientClassMap]
   rw [← Category.assoc,
     HomologicalComplex.cycleCoefficientComparison_naturality, Category.assoc,
-    ← rowLayerCycleClass_naturality
+    ← rowLayerCycleClass_naturality (k := k)
       ((F.mapHomologicalComplex (ComplexShape.down ℤ)).map f) p]
   simp only [Category.assoc]
 
 variable (G : C ⥤ D) [G.Additive]
-variable [(rowLayerBicomplex (coefficientRowObject G Q) k).HasTotal
+variable [(rowLayerBicomplex (mapBicomplex G Q) k).HasTotal
   (ComplexShape.down ℤ)]
 
 /-- A coefficient natural transformation induces the actual mapped-layer class square.
@@ -69,7 +69,7 @@ theorem rowLayerCoefficientClassMap_coefficient_naturality (α : F ⟶ G) (p : �
         ((NatTrans.mapHomologicalComplex α (ComplexShape.down ℤ)).app (Q.X k)) p := by
   dsimp only [rowLayerCoefficientClassMap]
   rw [← Category.assoc, HomologicalComplex.cycleCoefficientComparison_natTrans,
-    Category.assoc, ← rowLayerCycleClass_naturality
+    Category.assoc, ← rowLayerCycleClass_naturality (k := k)
       ((NatTrans.mapHomologicalComplex α (ComplexShape.down ℤ)).app (Q.X k)) p]
   simp only [Category.assoc]
 

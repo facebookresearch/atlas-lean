@@ -44,7 +44,7 @@ section RowClass
 
 variable (Q : ChainComplex (ChainComplex (ModuleCat.{0} (ZMod 9)) ℤ) ℕ) (k : ℕ)
 variable [(ChainComplex.rowLayerBicomplex
-  (ChainComplex.coefficientRowObject (ModuleCat.restrictScalars.{0} coefficientMap) Q) k).HasTotal
+  (HomologicalComplex₂.mapBicomplex (ModuleCat.restrictScalars.{0} coefficientMap) Q) k).HasTotal
   (ComplexShape.down ℤ)]
 
 /-- The noninjective coefficient ring map still gives an epi onto restricted-layer homology.

@@ -6,14 +6,18 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import MathlibExt.Algebra.Homology.ChainComplex.FinitePrefixLayer
-import MathlibExt.Algebra.Homology.TotalComplex.ComponentSplitting
-import MathlibExt.Algebra.Homology.TotalComplex.HasTotalOfCoproducts
-import MathlibExt.Algebra.Homology.Embedding.DownNatToInt
-import Mathlib.Algebra.Homology.Embedding.Extend
-import Mathlib.Algebra.Homology.HomologicalBicomplex
+module
+
+public import MathlibExt.Algebra.Homology.ChainComplex.FinitePrefixLayer
+public import MathlibExt.Algebra.Homology.TotalComplex.ComponentSplitting
+public import MathlibExt.Algebra.Homology.TotalComplex.HasTotalOfCoproducts
+public import MathlibExt.Algebra.Homology.Embedding.DownNatToInt
+public import Mathlib.Algebra.Homology.Embedding.Extend
+public import Mathlib.Algebra.Homology.HomologicalBicomplex
 
 /-! Finite row-prefix sequences remain short exact after extension, flip, and totalization. -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory Limits HomologicalComplex HomologicalComplex₂
 open scoped ZeroObject
@@ -174,7 +178,17 @@ noncomputable def prefixTotalShortComplex : ShortComplex (HomologicalComplex C c
   exact HomologicalComplex₂.componentwiseTotalShortComplex c₁₂
     (prefixBicomplexStep Q N) (prefixBicomplexProjection Q N) (prefixBicomplexPoint_zero Q N)
 
-/-- Consecutive prefix totals and the last-row total form a short exact sequence. -/
+/-- Successive extended row prefixes have a short exact total sequence.
+
+Let \(C\) be abelian with coproducts and
+\(Q\in\operatorname{ChainComplex}(\operatorname{HomologicalComplex}(C,c),\mathbb N)\).
+Extend the prefixes through \(N\) and \(N+1\) by zero to integer row
+indices and flip the two directions. For the displayed total shape,
+their inclusion and projection onto the layer in row \(N+1\) give
+\(0\to\operatorname{Tot}P_NQ\to\operatorname{Tot}P_{N+1}Q
+\to\operatorname{Tot}L_{N+1}Q\to0\).
+Here the total maps are induced by the original prefix inclusion and
+last-row projection; extension, flip and totalization retain those maps. -/
 theorem prefixTotalShortComplex_shortExact :
     (prefixTotalShortComplex (Q := Q) (N := N) (c₁₂ := c₁₂)).ShortExact := by
   letI : (prefixBicomplex Q N).HasTotal c₁₂ :=

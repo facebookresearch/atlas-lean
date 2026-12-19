@@ -6,12 +6,16 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import MathlibExt.Algebra.Homology.ChainComplex.FinitePrefix
-import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
-import Mathlib.Tactic
+module
+
+public import MathlibExt.Algebra.Homology.ChainComplex.FinitePrefix
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+public import Mathlib.Tactic
 
 /-! The row layer added to a finite prefix and its split degreewise sequence. -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory Limits HomologicalComplex
 open scoped ZeroObject

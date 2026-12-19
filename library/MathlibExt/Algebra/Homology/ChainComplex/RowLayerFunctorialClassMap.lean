@@ -150,7 +150,7 @@ theorem rowLayerCycleClass_naturality (f : Q.X k ⟶ R.X k) (p : ℤ) :
         ((rowLayerBicomplex R k).total (ComplexShape.down ℤ)).homologyπ (p + k) := by
   apply (cancel_mono (rowLayerTotalHomologyChart R k p).hom).1
   simp only [rowLayerHomologyTransport, Category.assoc,
-    Iso.inv_hom_id_assoc, Category.comp_id]
+    Iso.inv_hom_id, Category.comp_id]
   rw [rowLayerCycleClass_homologyChart_assoc, rowLayerCycleClass_homologyChart,
     ShortComplex.homologyπ_naturality,
     rowLayerShortComplexCycleMap_naturality_assoc]

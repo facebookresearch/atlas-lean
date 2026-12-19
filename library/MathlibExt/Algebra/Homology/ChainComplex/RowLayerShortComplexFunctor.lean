@@ -42,7 +42,7 @@ abbrev rowLayerRowShortComplex (p : ℤ) : ShortComplex C :=
 /-- Three consecutive total-layer terms form the short complex around degree \(p+k\).
 
 Its maps have degrees \(p+1+k\), \(p+k\), and \(p-1+k\). -/
-abbrev rowLayerTotalShortComplex (p : ℤ) : ShortComplex C :=
+noncomputable abbrev rowLayerTotalShortComplex (p : ℤ) : ShortComplex C :=
   ((rowLayerBicomplex Q k).total (ComplexShape.down ℤ)).sc'
     (p + 1 + k) (p + k) (p - 1 + k)
 

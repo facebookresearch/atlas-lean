@@ -35,7 +35,7 @@ variable {A : ModuleCat.{v} R} (a : A ⟶ S.cycles)
 
 It is \(a\pi:A\to H(S)\), where \(\pi:Z(S)\to H(S)\) is the native
 homology class map of the short complex. -/
-abbrev cycleClassMap : A ⟶ S.homology := a ≫ S.homologyπ
+noncomputable abbrev cycleClassMap : A ⟶ S.homology := a ≫ S.homologyπ
 
 /-- Surjectivity of the class map means every cycle is represented modulo its class kernel.
 
@@ -63,10 +63,12 @@ theorem cycleClassMap_epi_iff :
     rw [map_sub, sub_eq_zero] at hx
     exact hx.symm.trans hz
 
-/-- The cycle criterion is stable under a commuting original source map.
+/-- A factorization enlarges the available cycle representatives.
 
-If \(b\,a'=a\), then any chosen representative through \(a'\) is also
-a representative through \(a\), with the actual same homology class. -/
+For \(b:A\to B\) and \(a':B\to Z(S)\) with \(b\gg a'=a\),
+epimorphism of \(a\gg\pi\) implies epimorphism of \(a'\gg\pi\).
+A representative through \(a\) is carried by \(b\) to a representative
+through \(a'\) with the same homology class. -/
 theorem cycleClassMap_epi_of_source_factor
     {B : ModuleCat.{v} R} (b : A ⟶ B) (a' : B ⟶ S.cycles)
     (h : b ≫ a' = a) [Epi (cycleClassMap S a)] : Epi (cycleClassMap S a') := by
@@ -74,10 +76,12 @@ theorem cycleClassMap_epi_of_source_factor
   simpa only [cycleClassMap, Category.assoc] using congrArg
     (fun f : A ⟶ S.cycles => f ≫ S.homologyπ) h
 
-/-- If no cycle class is killed, epi of the class map forces epi of the cycle map.
+/-- With no boundaries, the class map is epi exactly when the cycle map is epi.
 
-When \(\pi\) is mono, the condition \(\pi(z-a(x))=0\) forces
-\(z=a(x)\). The additional mono condition states the absence of boundaries. -/
+For \(\pi:Z(S)\to H(S)\) monic and \(a:A\to Z(S)\),
+\(\operatorname{Epi}(a\gg\pi)\iff\operatorname{Epi}(a)\).
+The forward implication uses \(\pi(z-a(x))=0\Rightarrow z=a(x)\);
+the reverse implication composes \(a\) with the epimorphism \(\pi\). -/
 theorem cycleClassMap_epi_iff_cycle_epi [Mono S.homologyπ] :
     Epi (cycleClassMap S a) ↔ Epi a := by
   constructor

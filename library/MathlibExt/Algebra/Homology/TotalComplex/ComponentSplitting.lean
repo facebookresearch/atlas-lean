@@ -6,11 +6,15 @@ This source code is licensed under the license found in the
 LICENSE file in the root directory of this source tree.
 -/
 
-import Mathlib.Algebra.Homology.TotalComplex
-import Mathlib.Algebra.Homology.HomologicalComplexAbelian
-import Mathlib.Algebra.Homology.ShortComplex.ShortExact
+module
+
+public import Mathlib.Algebra.Homology.TotalComplex
+public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
+public import Mathlib.Algebra.Homology.ShortComplex.ShortExact
 
 /-! Componentwise splittings give split terms and short exactness after totalization. -/
+
+@[expose] public noncomputable section
 
 open CategoryTheory Limits HomologicalComplex
 
@@ -26,6 +30,7 @@ variable [K₀.HasTotal c₁₂] [K₁.HasTotal c₁₂] [K₂.HasTotal c₁₂]
 variable (φ : K₀ ⟶ K₁) (ψ : K₁ ⟶ K₂)
 variable (w : ∀ p q, (φ.f p).f q ≫ (ψ.f p).f q = 0)
 
+include w in
 lemma total_comp_f_eq_zero_of_components (n : I₁₂) :
     (total.map φ c₁₂).f n ≫ (total.map ψ c₁₂).f n = 0 := by
   apply HomologicalComplex₂.total.hom_ext (K := K₀) (c₁₂ := c₁₂)
@@ -33,6 +38,7 @@ lemma total_comp_f_eq_zero_of_components (n : I₁₂) :
   rw [← Category.assoc, ιTotal_map, Category.assoc, ιTotal_map,
     ← Category.assoc, w p q, Limits.zero_comp, Limits.comp_zero]
 
+include w in
 lemma total_comp_eq_zero_of_components : total.map φ c₁₂ ≫ total.map ψ c₁₂ = 0 := by
   ext n
   change (total.map φ c₁₂).f n ≫ (total.map ψ c₁₂).f n = 0
