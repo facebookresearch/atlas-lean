@@ -13,3 +13,4 @@
 - [Nonnegative Taylor coefficients place a modulus maximum at one](maximum-at-one-for-nonnegative-taylor-data.md)
 - [When the Poisson and Cauchy integrals of circle data agree](when-poisson-and-cauchy-integrals-reproduce-the-same-circle-data.md)
 - [Holomorphic parameter integrals with a local integrable majorant](holomorphic-integrals-with-local-measure-majorants.md)
+- [The two shrinking-ball errors in the Bochner–Martinelli formula](the-two-shrinking-ball-errors-in-the-bochner-martinelli-formula.md)
