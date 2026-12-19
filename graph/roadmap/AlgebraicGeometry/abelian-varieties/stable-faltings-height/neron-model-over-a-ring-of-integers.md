@@ -54,27 +54,11 @@ up to unique isomorphism.
   for the uniqueness of the Néron model
 - [The group structure of a Néron model](../../arithmetic-geometry/neron-model-group-laws/group-structure.md),
   for the extension of the group law of $A$ to the Néron model over $\mathcal{O}_L$
+- [The top differential line of a smooth group scheme](top-differential-line-of-a-smooth-group-scheme.md)
 
 ## Expansion
 
-This node is still to be broken down. A good expansion states and links:
-
-- spreading out: an abelian scheme over $\mathcal{O}_L[1/f]$, for some nonzero $f$, with generic fibre
-  $A$, obtained by extending a projective embedding of $A$ and its group law and using that smoothness
-  and properness spread out;
-- that an abelian scheme over a discrete valuation ring is the Néron model of its generic fibre
-  (Conrad, Example 5.3, which cites Bosch, Lütkebohmert and Raynaud), and the analogue over
-  $\mathcal{O}_L[1/f]$;
-- the gluing of that abelian scheme with the Néron models over the local rings at the finitely many
-  maximal ideals that contain $f$, and the local criterion: a smooth separated group scheme of finite
-  type over $\mathcal{O}_L$ whose base change to every $\mathcal{O}_{L,\mathfrak{p}}$ is a Néron model
-  is a Néron model over $\mathcal{O}_L$;
-- the existence, over $\mathcal{O}_L$, of the finite-type Néron model; its group structure then comes
-  from the extension of the group law of a Néron model over any base ring with its fraction field,
-  which `MathlibExt.AlgebraicGeometry.NeronModels.NeronModel.groupStructure` states;
-- for item 4, the identification of $\varepsilon^* \Omega^g$ of a smooth group scheme of relative
-  dimension $g$ with the top exterior power of the dual of its Lie algebra, and of the latter, over a
-  field, with the invariant $g$-forms (Deligne, §1.2).
+The [top differential line of a smooth group scheme](top-differential-line-of-a-smooth-group-scheme.md) gives the invertible line in item 4. The comparison with global algebraic top forms on the generic fiber and with holomorphic top forms at a complex embedding remains to be broken down (Deligne, §1.2, p. 26). For items 1–3, the [DVR Néron-model page](../neron-model.md) provides the local setting for Conrad’s Theorem 5.2 and Example 5.3 (§5, p. 13). The remaining steps are to spread out an abelian scheme over a principal open, establish its Néron mapping property there, glue it to the models at the finitely many omitted primes, and verify the mapping property over the full ring of integers.
 
 ## Sources
 

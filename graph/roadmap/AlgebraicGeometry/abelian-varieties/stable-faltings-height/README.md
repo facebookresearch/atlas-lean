@@ -7,3 +7,4 @@
 - [Néron model of an abelian variety over the ring of integers of a number field](neron-model-over-a-ring-of-integers.md)
 - [Raynaud's estimate for the Faltings height under isogeny](raynaud-isogeny-estimate/README.md)
 - [Faltings height of an abelian subvariety](faltings-height-of-abelian-subvariety.md)
+- [The top differential line of a smooth group scheme](top-differential-line-of-a-smooth-group-scheme.md)
