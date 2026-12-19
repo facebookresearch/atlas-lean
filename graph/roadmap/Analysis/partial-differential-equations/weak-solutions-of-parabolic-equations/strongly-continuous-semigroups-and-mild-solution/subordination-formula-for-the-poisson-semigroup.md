@@ -24,7 +24,7 @@ The integral is taken in $H$.
 - [Non-equilibrium steady-state Laplace density of Brownian motion with resetting](../../../../Probability/stochastic-processes/stochastic-resetting-and-active-particles/brownian-resetting-capstone/brownian-resetting-ness-laplace-density.md): the scalar Gaussian identity is proved here by specializing the linked density. Driver, §47.6.2, (47.10), p. 986 (not read; unverified).
 - [Spectral integration against a projection-valued measure](../../../operator-theory/spectral-theory/spectral-integration-against-a-pvm.md)
 - [Scalar coefficient identity of the spectral integral](../../../not-yet-classified/integral/inner-spectral-integral-apply.md)
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 
 ## Expansion
 

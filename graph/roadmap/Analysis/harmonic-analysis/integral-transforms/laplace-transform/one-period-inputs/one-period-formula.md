@@ -11,7 +11,7 @@ The period need not be the smallest positive period. No convergence at $s=0$ is 
 - [Convergence of the Laplace transform](../laplace-convergent.md)
 - [The one-sided Laplace transform](../laplace.md)
 - [Piecewise Continuous On Nonneg](../../../../control-theory/optimal-robust-and-adaptive-control/adaptive-control/piecewise-continuous-on-nonneg.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
