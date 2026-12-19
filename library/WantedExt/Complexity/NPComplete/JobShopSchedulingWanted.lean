@@ -60,11 +60,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **JOB-SHOP SCHEDULING belongs to NP.** A yes-instance has a polynomially bounded certificate
-checkable in polynomial time. -/
-public theorem_wanted jobShopScheduling_mem_NP :
-    jobShopSchedulingDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to JOB-SHOP SCHEDULING.** The reduction is polynomial-time and preserves the
 decision on every bit string.
 
