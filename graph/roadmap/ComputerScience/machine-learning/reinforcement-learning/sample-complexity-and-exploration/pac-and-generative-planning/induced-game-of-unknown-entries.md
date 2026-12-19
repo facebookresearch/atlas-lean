@@ -2,7 +2,7 @@
 
 Let $M$ be a fixed-sum stochastic game with finite nonempty state set $S$, finite nonempty action sets $A$ and $B$, and rewards in $[0,R_{\max}]$, where $R_{\max}>0$. An entry $(s,a,b)$ specifies the state and both players' actions. Let $L\subseteq S\times A\times B$ consist of the entries marked unknown.
 
-**Definition.** The induced game $M_L$ keeps the action sets and adds one state $G_0\notin S$. Its reward pairs, in the order first player then adversary, and its transitions are as follows:
+**Definition.** The induced game $M_L$ is the [General-sum stochastic game](general-sum-stochastic-game.md) that keeps the action sets and adds one state $G_0\notin S$. Its reward pairs, in the order first player then adversary, and its transitions are as follows:
 
 - At an original entry outside $L$, keep both rewards and the distribution on $S$ from $M$, assigning probability zero to $G_0$.
 - At an entry in $L$, pay $(R_{\max},0)$ immediately and move to $G_0$ with probability one.
@@ -12,10 +12,13 @@ For $L=\varnothing$ the first rule applies at every original entry. For $L=S\tim
 
 The second rule uses the optimistic reward even when the actual reward has already been observed but the entry is still marked unknown.
 
+The two rewards of $M_L$ need not have a constant sum at a state, so $M_L$ is in general not a fixed-sum game, even though $M$ is.
+
 ## Depends on
 
 - [Fixed-sum stochastic game](fixed-sum-stochastic-game.md)
 - [Fixed-sum two-player stochastic game](../fixed-sum-stochastic-game.md)
+- [General-sum stochastic game](general-sum-stochastic-game.md)
 
 ## Proof depends on
 

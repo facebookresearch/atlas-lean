@@ -19,7 +19,7 @@ $$K_1 = \max\Big(\Big\lceil \Big(\frac{4 N T R_{\max}}{\varepsilon}\Big)^3 \Big\
 
 Its union bound runs over $N k^2$ events, whereas the model has $N^2 k^2$ transition probabilities ($N$ successor states for each of the $N k^2$ entries), so the guarantee is stated for any polynomially bounded threshold that meets the requirement rather than for this closed form.
 
-**Induced game.** For a set $L$ of entries marked unknown, the induced game $M_L$ equals $M$ with an extra state $G_0$, except that every entry in $L$ and every entry of $G_0$ moves to $G_0$ with probability $1$ and pays $R_{\max}$ to the agent and $0$ to the adversary. The R-max policy for $M_L$ from a state $s$ is an optimal $T$-step policy of $M_L$ from $s$ in the maximin sense above.
+**Induced game.** For a set $L$ of entries marked unknown, $M_L$ is the [Induced game of unknown entries](induced-game-of-unknown-entries.md). The R-max policy for $M_L$ from a state $s$ is an optimal $T$-step policy of $M_L$ from $s$ in the maximin sense above.
 
 ## Depends on
 
@@ -31,7 +31,7 @@ Its union bound runs over $N k^2$ events, whereas the model has $N^2 k^2$ transi
 
 None.
 
-## Expansion
+## Remarks
 
 *How it behaves.* The optimistic payoff of the fictitious state makes unvisited entries attractive, so an optimal policy of the model either earns near-optimal reward on the known part of the game or reaches an unknown entry with noticeable probability; this is the implicit explore or exploit property. The model has $N k^2$ entries, each learned after $K_1$ visits, which bounds the number of exploration phases. An unknown $T$ is handled by running the algorithm with $T = 1, 2, \dots$ in turn; the computation then eventually becomes exponential in the true mixing time, as it does for E3. Analyses of discounted MDPs use the same algorithm with a fixed visit threshold $m$, an admissible optimistic initial value instead of $R_{\max}$, and empirical rewards.
 
