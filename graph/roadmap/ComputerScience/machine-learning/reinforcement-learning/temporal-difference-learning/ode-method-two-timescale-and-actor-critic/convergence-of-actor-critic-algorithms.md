@@ -30,15 +30,18 @@ Since the actor subtracts the step, the update is gradient descent on the averag
 
 ## Expansion
 
-The policy-gradient theorem gives $\nabla \bar\alpha(\theta) = \sum_{x, u} \eta_\theta(x, u) Q_\theta(x, u) \psi_\theta(x, u)$, so only the projection of the differential action-value function onto the span of $\psi_\theta$ matters, which a critic whose features span $\psi_\theta$ estimates without bias for $\lambda = 1$. On the fast timescale the critic tracks the TD fixed point for the current $\theta$, with a bias of order $1 - \lambda$; the conditions on $\Gamma$ enter in three places: boundedness of $r\Gamma(r)$ bounds the actor step, which the critic's tracking argument needs; the Lipschitz bound on $r \mapsto r\Gamma(r)$ makes the error from replacing $r_k$ by the critic limit $\bar r(\theta_k)$ vanish; and the positive lower bound of $\Gamma$ on bounded sets, applied at the critic limits $\bar r(\theta)$, which are bounded because the critic's linear system is uniformly well conditioned, keeps the expected actor step a positive multiple of the gradient in the descent inequality for $\bar\alpha$; and the uniform reachability of $x^*$ gives uniform mixing over $\theta$. On the slow timescale the actor is a perturbed stochastic gradient method on $\bar\alpha$. Pages needed: the average-cost policy-gradient theorem with compatible features, the TD($\lambda$) fixed point for a fixed policy and its bias, the two-timescale tracking argument with Markov noise, and the convergence of perturbed stochastic gradient descent.
+
+Uniform nondegeneracy states the lower bound on the centered critic features, and the compatible projection identity shows that replacing the differential action value by its stationary orthogonal projection onto the critic span leaves the policy-gradient pairing unchanged. The remaining steps are to identify the frozen-policy TD(1) fixed point and bound the TD($\lambda$) bias, show that the fast critic tracks its moving fixed point under Markov noise, and use perturbed gradient descent to obtain the almost-sure bounds on the gradient liminf.
 
 ## Depends on
 
 - [Policy gradient theorem](../../policy-gradient-theorem.md)
+- [Uniform nondegeneracy of centered critic features](uniform-nondegeneracy-of-centered-critic-features.md)
 
 ## Proof depends on
 
 - [Policy gradient theorem](../../policy-gradient-theorem.md)
+- [Score pairing under compatible critic projection](score-pairing-under-compatible-critic-projection.md)
 
 ## Sources
 
