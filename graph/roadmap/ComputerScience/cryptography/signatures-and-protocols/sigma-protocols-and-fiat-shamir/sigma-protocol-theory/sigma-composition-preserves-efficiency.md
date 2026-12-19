@@ -9,7 +9,8 @@ The AND extractor runs both component extractors; the OR extractor finds a compo
 ## Depends on
 
 - [Efficient special soundness, efficient special HVZK and computational special HVZK](efficient-sigma-protocol-notions.md)
-- [AND and OR composition of Sigma protocols](../../zero-knowledge-and-arguments/and-and-or-composition-of-sigma-protocols.md)
+- [AND composition of Sigma protocols](../../zero-knowledge-and-arguments/sigma-protocol-composition/and-composition.md): the construction, stated there with exact simulation only
+- [OR composition of Sigma protocols](../../zero-knowledge-and-arguments/sigma-protocol-composition/or-composition.md): the construction, stated there for challenges in $\{0, 1\}^n$ under exclusive or with exact simulation only
 
 ## Sources
 
