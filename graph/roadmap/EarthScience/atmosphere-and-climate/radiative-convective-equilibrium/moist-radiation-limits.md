@@ -1,6 +1,6 @@
 # Moist radiation limits and the runaway greenhouse threshold
 
-This node separates two questions about outgoing longwave flux. What upper bound does [matching at the tropopause](ingersoll-tropopause-matching.md) impose in the Komabayashi–Ingersoll problem? What flux does a saturated convective troposphere approach in the Simpson–Nakajima problem?
+This node separates two questions about outgoing longwave flux. In the Komabayashi–Ingersoll problem, does [matching at the tropopause](ingersoll-tropopause-matching.md) impose a finite upper bound? In the Simpson–Nakajima problem, does the flux converge along a specified family of saturated convective profiles as the surface warms?
 
 ## Depends on
 
@@ -12,7 +12,9 @@ None.
 
 ## Expansion
 
-For the stratospheric bound, give the saturation law, its temperature domain and the admissible range of tropopause humidity. Check whether a maximum is attained. For the tropospheric limit, specify the pure-steam or mixed-gas column, its thermal opacity and the limiting family of profiles. Distinguish a limit along that family from a uniform upper bound. To identify a runaway threshold, relate absorbed sunlight to the full outgoing-flux curve, including any turning point before the limit. Treat spectral windows separately from grey absorption.
+For the stratosphere, give the saturation law, its temperature domain and the admissible range of tropopause humidity. Check whether the matching relation has a maximum and whether the convecting gas below can supply that flux. For the troposphere, specify a pure-steam or mixed-gas column, its thermal opacity, the family of profiles and the parameter approaching its endpoint. Distinguish convergence along that family from a uniform upper bound. Treat spectral windows separately from grey absorption.
+
+Before identifying a runaway threshold, specify an admissible branch of equilibria balancing absorbed sunlight against outgoing radiation. Give the temperature dynamics and a stability criterion for that branch. Check for loss of stability or a turning point rather than equating the threshold with a possible asymptote.
 
 ## Sources
 

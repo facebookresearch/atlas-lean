@@ -1,10 +1,10 @@
 # Ingersoll’s grey tropopause matching relation
 
-Consider Ingersoll’s plane-parallel column. Sunlight is absorbed only at the ground. One gas supplies the infrared opacity, with constant mass absorption coefficient $K>0$. A hydrostatic stratosphere in radiative equilibrium meets a convective troposphere at a common temperature and vapour concentration. The vapour mass fraction is uniform in the stratosphere.
+**Physical setting.** In Ingersoll’s plane-parallel model, only the ground absorbs sunlight. One gas supplies the infrared opacity, with constant mass absorption coefficient $K>0$. Its mass fraction is uniform in the hydrostatic stratosphere, which is in radiative equilibrium. The model assumes a nearly saturated moist convective troposphere up to the tropopause. Neither temperature nor vapour concentration jumps at that interface.
 
-Write $F>0$ for the constant net upward infrared flux and $g>0$ for gravitational acceleration. Use $\sigma>0$ for Stefan’s radiation constant. The molecular weights are $m>0$ for the mixture (an average) and $m_v>0$ for the vapour. At the tropopause let $T>0$ be the absolute temperature, $P_s(T)>0$ the saturation pressure of the vapour, $P_v>0$ its partial pressure and $\tau>0$ the vertical infrared optical depth measured from space. Take the relative humidity $\mu$ as a fraction, $0<\mu\leq 1$.
+The net upward infrared flux $F>0$ is constant in the radiative stratosphere. Write $g>0$ for gravitational acceleration and $\sigma>0$ for Stefan’s radiation constant. The molecular weights are $m>0$ for the mixture (an average) and $m_v>0$ for the vapour. At the tropopause let $T>0$ be the absolute temperature, $P_s(T)>0$ the saturation pressure of the vapour, $P_v>0$ its partial pressure and $\tau>0$ the vertical infrared optical depth measured from space.
 
-Suppose the Eddington temperature relation, the well-mixed hydrostatic optical depth and the humidity condition hold there:
+**Conditional identity.** For the algebraic relation take any relative humidity fraction $0<\mu\leq 1$. This range is not a claim of near saturation throughout. Suppose the Eddington temperature relation, the well-mixed hydrostatic optical depth and the humidity condition hold at the tropopause:
 
 $$
 \sigma T^4=\frac{F}{2}\left(1+\frac32\tau\right),\qquad
@@ -28,4 +28,4 @@ None.
 
 ## Sources
 
-- A. P. Ingersoll, [*The Runaway Greenhouse: A History of Water on Venus*](https://authors.library.caltech.edu/3987/1/INGjas69c.pdf), J. Atmos. Sci. 26 (1969), §2, pp. 1192–1193, equations (1), (2a), (3), the humidity substitution below (3), and (4). This is the implication at the interface, with the Planck function written out and positive humidity so that $P_0$ is defined. For comparison, the [finite grey column](eddington-grey-planetary-atmosphere.md) also imposes a boundary condition at the ground; only the local atmospheric relation is assumed here.
+- A. P. Ingersoll, [*The Runaway Greenhouse: A History of Water on Venus*](https://authors.library.caltech.edu/3987/1/INGjas69c.pdf), J. Atmos. Sci. 26 (1969), §2, p. 1192, (1), (2a), the matching assumptions between (2c) and (3), (3) and the humidity substitution below it; p. 1193, (4). The near-saturation assumption describes the model. The wider range of $\mu$ here specifies only the domain of the substitution in (4), with the Planck function written out and $\mu=0$ excluded so that $P_0$ is defined. For comparison, the [finite grey column](eddington-grey-planetary-atmosphere.md) also imposes a boundary condition at the ground; only the local atmospheric relation is assumed here.
