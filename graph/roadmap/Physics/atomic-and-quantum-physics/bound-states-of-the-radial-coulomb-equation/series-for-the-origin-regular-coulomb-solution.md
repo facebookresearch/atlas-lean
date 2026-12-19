@@ -13,7 +13,7 @@ The reduced radial function $u(r)=x^{\ell+1}e^{-x/2}v(x)$, $x=2\sqrt{-\lambda}\,
 ## Depends on
 
 - [Reduced radial Coulomb operator](reduced-radial-coulomb-operator.md)
-- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [Kummer's confluent hypergeometric function](../../../Analysis/special-functions/hypergeometric-functions/generalized-hypergeometric-series/confluent-hypergeometric.md)
 - [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
 

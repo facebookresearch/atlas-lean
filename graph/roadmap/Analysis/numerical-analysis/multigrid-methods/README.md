@@ -10,7 +10,7 @@ Multigrid solves the linear systems of discretized elliptic problems in a number
 ## Related topics
 
 - [Stationary iterative methods](../stationary-iterative-methods/README.md): Jacobi, Gauss–Seidel and SOR as smoothers.
-- [Numerical methods for boundary value problems](../numerical-boundary-value-problems/README.md): the discrete Laplacians whose systems multigrid solves.
+- [Numerical methods for boundary value problems](../discretization-of-differential-equations/numerical-boundary-value-problems/README.md): the discrete Laplacians whose systems multigrid solves.
 
 ## Sources
 
