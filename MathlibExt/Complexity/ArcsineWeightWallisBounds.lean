@@ -11,6 +11,7 @@ module
 public import MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries
 public import Mathlib.Analysis.Real.Pi.Wallis
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+import MathlibExt.Data.Nat.Choose.CentralBinomWallisBounds
 import Mathlib.Tactic
 
 @[expose] public section
@@ -20,15 +21,15 @@ open Real Filter MathlibExt.Analysis.SpecialFunctions.ArcsinTaylorSeries
 open scoped Topology
 
 /-- **An explicit Wallis bound controls each odd weight of the normalized arcsine series.**
-At degree $k=2j+1$ the coefficient is $w=(2/\pi)\binom{2j}j/(4^j k)$.
-After multiplication by $k\sqrt k$, it lies between $(2/\pi)^{3/2}$ and that same
-constant times $\sqrt{1+1/k}$. In particular the rescaled odd weights tend to the
-lower constant. The series is the normalized arcsine curve, not a finite majority table.
+For $j \ge 0$ let $k = 2j+1$ and $a_j = (2/\pi)\binom{2j}{j}/(4^j k)$. For every real $t$ with
+$-1 < t < 1$, $\sum_{j \ge 0} a_j t^{2j+1} = (2/\pi)\arcsin t$. For every $j$, the scaled weight
+$k\sqrt{k}\,a_j$ lies between $C = (2/\pi)^{3/2}$ and $C\sqrt{1+1/k}$, and it tends to $C$ as
+$j \to \infty$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 5.27(a), p. 137, with the coefficient formula in (5.9)–(5.10),
 p. 122. The exercise asks for the sharp leading constant and a relative O(1/k) bound. The finite
-upper factor √(1+1/k) at every odd k and the normalized limit are proved here; finite-
+upper factor √(1+1/k) at every odd k and the normalized limit are derived here; finite-
 dimensional majority weights are not identified by this result. -/
 theorem arcsine_weight_wallis_bounds :
     let k := fun j : ℕ => (2*j+1:ℝ)
@@ -39,35 +40,52 @@ theorem arcsine_weight_wallis_bounds :
         Tendsto (fun j => k j*sqrt (k j)*a j) atTop (𝓝 C) := by
   intro k a C
   have kp j : 0<k j := by dsimp [k]; positivity
-  have identity j : (sqrt (k j)*centralBinomialCoeff j)^2*Wallis.W j=1 := by
-    have ch := Nat.choose_mul_factorial_mul_factorial (n := 2*j) (k := j) (by omega)
-    rw [show 2*j-j=j by omega] at ch
-    have c : ((2*j).choose j:ℝ)*j.factorial*j.factorial=(2*j).factorial := by exact_mod_cast ch
-    rw [mul_pow,sq_sqrt (kp j).le,Wallis.W_eq_factorial_ratio]; dsimp [centralBinomialCoeff,k]
-    rw [show 4*j=(2*j)*2 by ring,pow_mul, ← c]
-    have nz : ((2*j).choose j:ℝ) ≠ 0 := by
-      exact_mod_cast (Nat.choose_pos (show j≤2*j by omega)).ne'
-    field_simp [nz]
-    rw [pow_mul,pow_mul]
-  have key j : k j*sqrt (k j)*a j=(2/π)*sqrt ((Wallis.W j)⁻¹) := by
-    have sq : (sqrt (k j)*centralBinomialCoeff j)^2=(Wallis.W j)⁻¹ := by
-      rw [← one_div]; exact (eq_div_iff (Wallis.W_pos j).ne').mpr (identity j)
-    have pos := mul_nonneg (sqrt_nonneg (k j)) (centralBinomialCoeff_nonneg j)
-    rw [← sq,sqrt_sq pos]; dsimp only [a]; field_simp [(kp j).ne']
-  refine ⟨?_,?_,?_⟩
+  -- Wallis bounds on the central binomial coefficient, normalized by `4 ^ j`.
+  have wb j : 2 < k j*centralBinomialCoeff j^2*π ∧
+      k j*centralBinomialCoeff j^2*π*(2*k j-1) < 4*k j := by
+    obtain ⟨lo,hi⟩ := Nat.two_mul_sixteen_pow_lt_centralBinom_sq_mul_pi_and_lt j
+    rw [Nat.centralBinom_eq_two_mul_choose] at lo hi
+    have e : centralBinomialCoeff j=((2*j).choose j:ℝ)/4^j := by
+      rw [centralBinomialCoeff,pow_mul]; norm_num
+    have s16 : (16:ℝ)^j=(4^j)^2 := by rw [← pow_mul,mul_comm,pow_mul]; norm_num
+    have p4 : (0:ℝ)<(4^j)^2 := by positivity
+    rw [e,div_pow]; dsimp only [k]
+    constructor
+    · rw [s16] at lo
+      have := (lt_div_iff₀ p4).mpr (by linarith [lo] : 2*(4^j)^2<((2*j).choose j:ℝ)^2*(2*j+1)*π)
+      calc (2:ℝ)<((2*j).choose j:ℝ)^2*(2*j+1)*π/(4^j)^2 := this
+        _ = _ := by ring
+    · rw [s16] at hi
+      have hk : (0:ℝ)<2*j+1 := by positivity
+      have h' : ((2*j).choose j:ℝ)^2/(4^j)^2*π*(4*j+1)<4 := by
+        rw [div_mul_eq_mul_div,div_mul_eq_mul_div,div_lt_iff₀ p4]; linarith [hi]
+      nlinarith [h']
+  have key j : k j*sqrt (k j)*a j=(2/π)*sqrt (k j*centralBinomialCoeff j^2) := by
+    rw [sqrt_mul (kp j).le,sqrt_sq (centralBinomialCoeff_nonneg j)]; dsimp only [a]
+    field_simp [(kp j).ne']
+  have pp := pi_pos
+  have bnd j : C ≤ k j*sqrt (k j)*a j ∧ k j*sqrt (k j)*a j ≤ C*sqrt (1+1/k j) := by
+    obtain ⟨lo,hi⟩ := wb j; have p := kp j
+    rw [key]; constructor
+    · dsimp only [C]; gcongr; rw [div_le_iff₀ pp]; linarith
+    · have ub : k j*centralBinomialCoeff j^2 ≤ (2/π)*(1+1/k j) := by
+        rw [show (2/π)*(1+1/k j)=2*(k j+1)/(π*k j) by field_simp,le_div_iff₀ (by positivity)]
+        have one : 1 ≤ k j := by dsimp only [k]; linarith [(Nat.cast_nonneg j : (0:ℝ) ≤ j)]
+        have X0 : 0 ≤ k j*centralBinomialCoeff j^2*π := by positivity
+        nlinarith [mul_lt_mul_of_pos_right hi p,X0,(by linarith : 0<2*k j-1)]
+      dsimp only [C]; rw [mul_assoc,← sqrt_mul (by positivity : 0≤2/π)]; gcongr
+  refine ⟨?_,bnd,?_⟩
   · intro t ht; rw [← arcsinSeries_eq_arcsin ht,arcsinSeries,← tsum_mul_left]
     congr 1; funext j; dsimp [a,k]; push_cast; ring
-  · intro j; rw [key]; have pp := pi_pos; have wp := Wallis.W_pos j
-    constructor
-    · dsimp only [C]; gcongr; rw [← one_div]
-      exact (div_le_div_iff₀ pp wp).mpr (by linarith [Wallis.W_le j])
-    · have lower := Wallis.le_W j
-      have ub : (Wallis.W j)⁻¹ ≤ (2/π)*(1+1/k j) := by
-        have l : (k j/(k j+1))*(π/2) ≤ Wallis.W j := by convert lower using 1; dsimp [k]; ring
-        have p := kp j; have p' : 0 < k j+1 := by linarith
-        field_simp [p.ne',p'.ne',pp.ne',wp.ne'] at l ⊢; linarith only [l]
-      dsimp only [C]; rw [mul_assoc,← sqrt_mul (by positivity : 0≤2/π)]; gcongr
-  · have l := Wallis.tendsto_W_nhds_pi_div_two.inv₀ pi_div_two_pos.ne' |>.sqrt
-    simp_rw [key]; simpa [C,inv_div] using l.const_mul (2/π)
+  · have hk : Tendsto k atTop atTop := by
+      dsimp only [k]
+      exact tendsto_atTop_add_const_right _ 1
+        (tendsto_natCast_atTop_atTop.const_mul_atTop two_pos)
+    have t : Tendsto (fun j => 1/k j) atTop (𝓝 0) := by
+      simp only [one_div]; exact hk.inv_tendsto_atTop
+    have up : Tendsto (fun j => C*sqrt (1+1/k j)) atTop (𝓝 C) := by
+      simpa using ((t.const_add 1).sqrt).const_mul C
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds up
+      (fun j => (bnd j).1) (fun j => (bnd j).2)
 
 end MathlibExt.Complexity
