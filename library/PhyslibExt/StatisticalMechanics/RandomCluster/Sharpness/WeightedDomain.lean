@@ -77,24 +77,18 @@ noncomputable def bcProbW (pf : Sym2 V -> Real) (q : Real)
   bcWeightW G C pf q omega / bcZW G C pf q
 
 omit [DecidableEq V] in
-lemma bcWeightW_pos {pf : Sym2 V -> Real}
-    (hpf : forall e, 0 < pf e) (hpf1 : forall e, pf e < 1)
-    {q : Real} (hq : 0 < q) (omega : ConfigSpace (Sym2 V)) :
-    0 < bcWeightW G C pf q omega := by
-  exact mul_pos (edgeProductW_pos G hpf hpf1 omega) (pow_pos hq _)
-
-omit [DecidableEq V] in
 lemma bcWeightW_nonneg {pf : Sym2 V -> Real}
     (hpf : forall e, 0 < pf e) (hpf1 : forall e, pf e < 1)
     {q : Real} (hq : 0 < q) (omega : ConfigSpace (Sym2 V)) :
     0 <= bcWeightW G C pf q omega :=
-  (bcWeightW_pos G C hpf hpf1 hq omega).le
+  (mul_pos (edgeProductW_pos G hpf hpf1 omega) (pow_pos hq _)).le
 
 lemma bcZW_pos {pf : Sym2 V -> Real}
     (hpf : forall e, 0 < pf e) (hpf1 : forall e, pf e < 1)
     {q : Real} (hq : 0 < q) : 0 < bcZW G C pf q := by
   unfold bcZW
-  exact Finset.sum_pos (fun omega _ => bcWeightW_pos G C hpf hpf1 hq omega)
+  exact Finset.sum_pos
+    (fun omega _ => mul_pos (edgeProductW_pos G hpf hpf1 omega) (pow_pos hq _))
     Finset.univ_nonempty
 
 lemma bcProbW_nonneg {pf : Sym2 V -> Real}
@@ -193,7 +187,8 @@ lemma inducedBcZW_pos {pf : Sym2 V -> Real}
     {q : Real} (hq : 0 < q) (F : Finset (Sym2 V))
     (psi : ConfigSpace (Sym2 V)) : 0 < inducedBcZW G C pf q F psi := by
   unfold inducedBcZW
-  exact Finset.sum_pos (fun rho _ => bcWeightW_pos G C hpf hpf1 hq rho)
+  exact Finset.sum_pos
+    (fun rho _ => mul_pos (edgeProductW_pos G hpf hpf1 rho) (pow_pos hq _))
     ⟨psi, self_mem_condFibre F psi⟩
 
 /-- The weighted boundary-conditioned probability conditioned on agreeing with `psi` off `F`. -/
@@ -642,7 +637,7 @@ lemma bcProbW_eq_fibreMass_mul_condBcProbW
   have hI : 0 < ∑ rho ∈ condFibre F omega,
       bcWeightW G C pf q rho := by
     exact Finset.sum_pos
-      (fun rho _ => bcWeightW_pos G C hpf hpf1 hq rho)
+      (fun rho _ => mul_pos (edgeProductW_pos G hpf hpf1 rho) (pow_pos hq _))
       ⟨omega, self_mem_condFibre F omega⟩
   rw [show (∑ rho ∈ condFibre F omega,
       bcWeightW G C pf q rho / ∑ eta, bcWeightW G C pf q eta) =

@@ -150,8 +150,9 @@ theorem pcp_iff_of_subsingleton (P : List (Domino α)) :
         rcases List.mem_append.mp hx with hx | hx <;>
           obtain ⟨-, rfl⟩ := List.mem_replicate.mp hx <;> assumption
       · refine List.ext_getElem ?_ fun _ _ _ ↦ Subsingleton.elim _ _
-        rw [top_append, bottom_append, List.length_append, List.length_append, top_replicate,
-          top_replicate, bottom_replicate, bottom_replicate]
+        rw [top, bottom, List.flatMap_append, List.flatMap_append, List.length_append,
+          List.length_append, ← top, ← top, ← bottom, ← bottom, top_replicate, top_replicate,
+          bottom_replicate, bottom_replicate]
         obtain ⟨a, ha⟩ := Nat.exists_eq_add_of_lt helt
         obtain ⟨b, hb⟩ := Nat.exists_eq_add_of_lt hdlt
         rw [ha, hb, show e.2.length + a + 1 - e.2.length = a + 1 by omega,
