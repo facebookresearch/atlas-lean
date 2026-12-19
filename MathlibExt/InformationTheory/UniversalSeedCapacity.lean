@@ -18,6 +18,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import MathlibExt.Combinatorics.Coding.PlotkinBound
 
 /-!
 # Capacity and equality for a finite universal hash family
@@ -49,14 +50,18 @@ Problem 6.3(3), pp. 203–204, asks how collision relates to relative distance. 
 count includes each seed label with its multiplicity. -/
 def agreements (table : S → X → Y) (x z : X) : ℕ := #{s | table s x = table s z}
 
-/-- **Universal hash condition.** For distinct keys, at most a $1/M$ fraction of the nonempty
-seed space yields a collision, with $M$ the positive output alphabet size. The integer form
-requires neither divisibility nor pairwise independent outputs.
+/-- **Collision count bound.** For finite types of seed labels $S$, keys $X$ and outputs $Y$,
+a table satisfies the bound when every two distinct keys agree on at most $|S|/|Y|$ seed
+labels, in the integer form $|Y|\cdot$`agreements table x z`$\;\le |S|$. This is a raw counting
+condition: an empty seed type satisfies it (every count is zero), and no uniform choice of a
+seed is built in. For a nonempty seed type and a positive output count it is the indexed
+universality `IsUniversalOn` on all seeds, after reindexing the outputs by `Fin |Y|` (see
+`Cslib.Algorithms.Lean.UniversalHashing.isUniversalOn_univ_iff_collisionBound`).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.3, pp. 203–204, defines the collision bound; this is its zero-slack specialization for
 labeled finite families. -/
-def Universal (table : S → X → Y) : Prop :=
+def CollisionBound (table : S → X → Y) : Prop :=
   ∀ x z, x ≠ z → Fintype.card Y * agreements table x z ≤ Fintype.card S
 
 /-- **A bucket at one seed.** Select all keys producing the given symbol at that seed. This is
@@ -109,16 +114,17 @@ private lemma col_defect (B : Finset X) (f : X → Y) (hm : 0 < Fintype.card Y) 
   · intro he; simp_rw [he, sub_self, zero_pow (by decide : 2 ≠ 0), sum_const_zero] at H
     exact (mul_eq_zero.mp H.symm).resolve_left hM.ne'
 
-/-- **Shortening bound and equality inside one bucket.** In a universal family with $M\ge2$
-outputs and $D$ seed labels, a fixed seed and output define a bucket of at most $D$ keys.
-If the bucket has size $D$, each distinct pair in it agrees on exactly $D/M$ seed labels
-(including the fixed one), and every other seed distributes its keys evenly over all $M$ outputs.
+/-- **Shortening bound and equality inside one bucket.** For a table satisfying
+`CollisionBound` with $M\ge2$ outputs and $D$ seed labels, a fixed seed and output define a
+bucket of at most $D$ keys (see also `bucket_card_mul_le`). If the bucket has size $D$, each
+distinct pair in it agrees on exactly $D/M$ seed labels (including the fixed one), and every
+other seed distributes its keys evenly over all $M$ outputs.
 The equalities below are exact integer products, not floors.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 footnote 2 on p. 179 mentions nonpositive inner products; Problem 6.3(3), p. 204, asks about code
 distance. This shortened count and equality case are proved here. -/
-theorem shortening (table : S → X → Y) (hu : Universal table) (hM : 2 ≤ Fintype.card Y)
+theorem shortening (table : S → X → Y) (hu : CollisionBound table) (hM : 2 ≤ Fintype.card Y)
     (s₀ : S) (y₀ : Y) :
     let B := bucket table s₀ y₀
     B.card ≤ Fintype.card S ∧ (B.card = Fintype.card S →
@@ -154,7 +160,7 @@ theorem shortening (table : S → X → Y) (hu : Universal table) (hM : 2 ≤ Fi
   have identity : G + V = (M-1)*b*(D-b) := by
     have H : G = b*((M-1)*D + b*D) - M * (∑ s, ∑ y, (hist B (table s) y : ℝ)^2) := by
       dsimp only [G,gap]; simp only [sum_sub_distrib, ← mul_sum, allPairs]
-      rw [sum_congr rfl (fun x hx ↦ per x hx)]; simp [b]
+      rw [sum_congr rfl (fun x hx ↦ per x hx)]; simp [b]; ring
     have H' : V + dev s₀ = M * (∑ s, ∑ y, (hist B (table s) y : ℝ)^2) - D*b^2 := by
       rw [show V + dev s₀ = ∑ s, dev s from sum_erase_add univ dev (mem_univ s₀)]
       simp [dev, sum_sub_distrib, ← mul_sum, D]
@@ -182,16 +188,17 @@ private lemma bucket_sum (table : S → X → Y) (s : S) :
     ∑ y, (bucket table s y).card = Fintype.card X :=
   (counts univ (table s)).trans card_univ
 
-/-- **Capacity and saturation at every seed.** For a finite universal table with nonempty seed
-space and at least two output symbols, $N\le MD$. Equality is equivalent, for any fixed seed,
-to every one of its $M$ buckets containing exactly $D$ keys. Hence equality at a single seed
-already forces this balance at every seed.
+/-- **Capacity and saturation at every seed.** For a table satisfying `CollisionBound` with
+nonempty seed space and at least two output symbols, $N\le MD$. Equality is equivalent, for
+any fixed seed, to every one of its $M$ buckets containing exactly $D$ keys. Hence equality at a
+single seed already forces this balance at every seed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 p. 179, footnote 2, discusses a lower bound on random bits. The sharp cardinality inequality and
 bucket characterization here come from shortening, not a stated constant in that footnote or the
 correspondence asked for in Problem 6.3(3), p. 204. -/
-theorem capacity [Nonempty S] (table : S → X → Y) (hu : Universal table) (hM : 2 ≤ Fintype.card Y) :
+theorem capacity [Nonempty S] (table : S → X → Y) (hu : CollisionBound table)
+    (hM : 2 ≤ Fintype.card Y) :
     Fintype.card X ≤ Fintype.card Y * Fintype.card S ∧ ∀ s : S,
       (Fintype.card X = Fintype.card Y * Fintype.card S ↔
         ∀ y, (bucket table s y).card = Fintype.card S) := by
@@ -205,16 +212,17 @@ theorem capacity [Nonempty S] (table : S → X → Y) (hu : Universal table) (hM
       simp [bucket_sum, he] at strict
     · intro he; rw [← bucket_sum table s]; simp [he]
 
-/-- **Orthogonal seed partitions at capacity.** In a universal table at $N=MD$, any two
-distinct seed labels partition the keys into $M^2$ cells of equal cardinal $D/M$. If there
-is more than one seed, $M$ divides $D$. Distinct keys that agree at any seed agree at exactly
+/-- **Orthogonal seed partitions at capacity.** For a table satisfying `CollisionBound`, with a
+nonempty seed space, $M\ge2$ outputs and $N=MD$ keys, any two distinct seed labels partition
+the keys into $M^2$ cells of equal cardinal $D/M$. If there is more than one seed, $M$ divides
+$D$. Distinct keys that agree at any seed agree at exactly
 $D/M$ seeds in total; keys never colliding are not required to have positive agreement.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 6.3(3), pp. 203–204, asks for the distance interpretation of collisions. The pair and
 partition equalities at capacity are additional finite consequences. -/
-theorem orthogonal [Nonempty S] (table : S → X → Y) (hu : Universal table) (hM : 2 ≤ Fintype.card Y)
-    (full : Fintype.card X = Fintype.card Y * Fintype.card S) :
+theorem orthogonal [Nonempty S] (table : S → X → Y) (hu : CollisionBound table)
+    (hM : 2 ≤ Fintype.card Y) (full : Fintype.card X = Fintype.card Y * Fintype.card S) :
     (∀ s t : S, s ≠ t → ∀ y z, #{x | table s x = y ∧ table t x = z} =
       Fintype.card S / Fintype.card Y) ∧
     (1 < Fintype.card S → Fintype.card Y ∣ Fintype.card S) ∧
@@ -242,7 +250,7 @@ Problem 6.3(3), pp. 203–204, relates collisions to code distance. This example
 sharpness of the finite shortening bound, not pairwise independence. -/
 theorem affine {F : Type*} [Field F] [Fintype F] [DecidableEq F] :
     let E := fun (s : F) (x : F × F) ↦ x.1 + s*x.2
-    Universal E ∧ Fintype.card (F × F) = Fintype.card F * Fintype.card F ∧
+    CollisionBound E ∧ Fintype.card (F × F) = Fintype.card F * Fintype.card F ∧
       ∀ s, E s (0,0) = 0 := by
   intro E; refine ⟨?_, Fintype.card_prod _ _, by simp [E]⟩
   intro x z hne
@@ -256,22 +264,89 @@ theorem affine {F : Type*} [Field F] [Fintype F] [DecidableEq F] :
     exact hne (Prod.ext (by simpa [hz] using H) hz)
   simpa using Nat.mul_le_mul_left (Fintype.card F) hc
 
+/-- **Plotkin bound for one bucket.** For a table satisfying `CollisionBound` with $M\ge2$
+outputs and $D$ seed labels, a seed $s_0$ and an output $y_0$, put $r = D \bmod M$. Then the
+bucket $B$ of $(s_0, y_0)$ satisfies $|B|\,(M-1+r) \le (M-1)D + r$.
+
+Source: derived here from `MathlibExt.Combinatorics.Coding.PlotkinBound.card_mul_le`, applied
+to the words of the bucket with the coordinate $s_0$ dropped: they have length $D-1$ and pairwise
+Hamming distance at least $D-\lfloor D/M\rfloor$. -/
+theorem bucket_card_mul_le (table : S → X → Y) (hu : CollisionBound table)
+    (hM : 2 ≤ Fintype.card Y) (s₀ : S) (y₀ : Y) :
+    (bucket table s₀ y₀).card * (Fintype.card Y - 1 + Fintype.card S % Fintype.card Y) ≤
+      (Fintype.card Y - 1) * Fintype.card S + Fintype.card S % Fintype.card Y := by
+  classical
+  set M := Fintype.card Y
+  set D := Fintype.card S
+  set B := bucket table s₀ y₀
+  have hD1 : 1 ≤ D := Fintype.card_pos_iff.mpr ⟨s₀⟩
+  have hcard : Fintype.card {s // s ≠ s₀} = D - 1 := by simp [D]
+  let e : {s // s ≠ s₀} ≃ Fin (D - 1) := Fintype.equivFinOfCardEq hcard
+  let word (x : X) : Fin (D - 1) → Y := fun j ↦ table (e.symm j) x
+  have dist x (hx : x ∈ B) z (hz : z ∈ B) :
+      hammingDist (word x) (word z) = D - agreements table x z := by
+    have hx0 : table s₀ x = y₀ := (mem_filter.mp hx).2
+    have hz0 : table s₀ z = y₀ := (mem_filter.mp hz).2
+    have hne : hammingDist (word x) (word z) = #{s | table s x ≠ table s z} := by
+      rw [hammingDist, card_filter, card_filter]
+      rw [e.symm.sum_comp (fun t ↦ if table t x ≠ table t z then 1 else 0)]
+      rw [← Finset.sum_subtype (univ.erase s₀) (by simp)
+        (fun s ↦ if table s x ≠ table s z then 1 else 0)]
+      exact sum_erase _ (by simp [hx0, hz0])
+    have hsplit : #{s | table s x = table s z} + #{s | table s x ≠ table s z} = D :=
+      card_filter_add_card_filter_not (s := univ) (fun s ↦ table s x = table s z)
+    rw [hne, agreements]; omega
+  have hM0 : 0 < M := by omega
+  have far x (hx : x ∈ B) z (hz : z ∈ B) (hxz : x ≠ z) :
+      D - D / M ≤ hammingDist (word x) (word z) := by
+    rw [dist x hx z hz]
+    have : agreements table x z ≤ D / M := by
+      rw [Nat.le_div_iff_mul_le hM0, mul_comm]; exact hu x z hxz
+    omega
+  have hlt : D / M < D := Nat.div_lt_self hD1 (by omega)
+  have inj : Set.InjOn word B := by
+    intro x hx z hz h; by_contra hxz
+    have := far x hx z hz hxz; rw [h, hammingDist_self] at this; omega
+  set k := D / M
+  set r := D % M
+  have hdm : M * k + r = D := Nat.div_add_mod D M
+  have hkD : k ≤ D := hlt.le
+  have e1 : M * (D - k) = (M - 1) * D + r := by
+    zify [hkD, (by omega : 1 ≤ M)]
+    have h : (M : ℤ) * k + r = D := by exact_mod_cast hdm
+    linear_combination (-1 : ℤ) * h
+  have e2 : (M - 1) * (D - 1) + (M - 1) = (M - 1) * D := by
+    zify [hD1, (by omega : 1 ≤ M)]; ring
+  have hd : (M - 1) * (D - 1) < M * (D - k) := by omega
+  have P := MathlibExt.Combinatorics.Coding.PlotkinBound.card_mul_le (B.image word)
+    (d := D - k) (by
+      intro c₁ h₁ c₂ h₂ hc
+      obtain ⟨x, hx, rfl⟩ := mem_image.mp h₁; obtain ⟨z, hz, rfl⟩ := mem_image.mp h₂
+      exact far x hx z hz fun h ↦ hc (h ▸ rfl)) (by simpa using hd)
+  rw [card_image_of_injOn inj] at P
+  change #B * (M * (D - k) - (M - 1) * (D - 1)) ≤ M * (D - k) at P
+  have e3 : M * (D - k) - (M - 1) * (D - 1) = M - 1 + r := by omega
+  rw [e3, e1] at P; exact P
+
 /-- **A divisibility improvement away from saturation.** With at least two seed labels, if
 $M$ does not divide $D$, no single bucket can have size $D$. Therefore all buckets have at
 most $D-1$ keys and $N\le M(D-1)$. The divisibility assumption is on integer cardinalities.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 p. 179, footnote 2, discusses the asymptotic seed requirement. The rounding improvement is
-derived here from an equality case at a single shortened bucket. -/
-theorem nondivisible (table : S → X → Y) (hu : Universal table) (hM : 2 ≤ Fintype.card Y)
+derived here from the Plotkin bound for one bucket (`bucket_card_mul_le`). -/
+theorem nondivisible (table : S → X → Y) (hu : CollisionBound table) (hM : 2 ≤ Fintype.card Y)
     (hD : 1 < Fintype.card S) (hn : ¬Fintype.card Y ∣ Fintype.card S) :
     (∀ s y, (bucket table s y).card < Fintype.card S) ∧
       Fintype.card X ≤ Fintype.card Y * (Fintype.card S - 1) := by
   obtain ⟨s₀,t₀,_⟩ := Fintype.one_lt_card_iff.mp hD
+  have hr : 0 < Fintype.card S % Fintype.card Y :=
+    Nat.pos_of_ne_zero fun h ↦ hn (Nat.dvd_of_mod_eq_zero h)
   have h s y : (bucket table s y).card < Fintype.card S := by
-    obtain ⟨t,ht⟩ := Fintype.exists_ne_of_one_lt_card hD s
-    obtain ⟨hle,he⟩ := shortening table hu hM s y
-    exact hle.lt_of_ne fun eqv ↦ hn ⟨_, ((he eqv).2 t ht y).symm⟩
+    have P := bucket_card_mul_le table hu hM s y
+    by_contra! hb
+    have := Nat.mul_le_mul_right (Fintype.card Y - 1 + Fintype.card S % Fintype.card Y) hb
+    nlinarith
   refine ⟨h, ?_⟩
   have H := sum_le_sum (s := univ) fun y _ ↦ (Nat.le_sub_one_of_lt (h s₀ y))
   simpa [bucket_sum] using H
@@ -284,7 +359,7 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 footnote 2 on p. 179 distinguishes the universal and pairwise independent seed lower bounds. Here
 the dependence on the output length is explicit. -/
 theorem seed_bits (n m d : ℕ) (hm : 0 < m)
-    (table : (Fin d → Bool) → (Fin n → Bool) → (Fin m → Bool)) (hu : Universal table) :
+    (table : (Fin d → Bool) → (Fin n → Bool) → (Fin m → Bool)) (hu : CollisionBound table) :
     n ≤ m + d := by
   have hM : 2 ≤ Fintype.card (Fin m → Bool) := by
     simpa using (Nat.pow_le_pow_right (by decide : 0 < 2) hm)

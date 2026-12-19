@@ -12,6 +12,7 @@ public import MathlibExt.InformationTheory.UniversalSeedCapacity
 public import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Tactic.NormNum
+import Mathlib.Data.Fin.VecNotation
 
 /-!
 # Testing the capacity bound for universal, not pairwise independent, hashing
@@ -39,12 +40,12 @@ published December 2012, Problem 6.3(3), p. 204, asks about pairwise collision c
 distance, not pairwise independence. This concrete attaining table is analyzed here. -/
 theorem ternary :
     let E := fun (s : ZMod 3) (x : ZMod 3 × ZMod 3) ↦ x.1 + s*x.2
-    Universal E ∧ (∀ s y, (bucket E s y).card = 3) ∧
+    CollisionBound E ∧ (∀ s y, (bucket E s y).card = 3) ∧
       (∀ s t : ZMod 3, s ≠ t → ∀ y z, #{x | E s x = y ∧ E t x = z} = 1) ∧
       agreements E (0,0) (1,0) = 0 ∧ agreements E (0,0) (0,1) = 1 ∧
       #{s : ZMod 3 | E s (0,0) = 0 ∧ E s (1,0) = 1} = 3 := by
   intro E
-  have hu : Universal E := (affine (F := ZMod 3)).1
+  have hu : CollisionBound E := (affine (F := ZMod 3)).1
   have hM : 2 ≤ Fintype.card (ZMod 3) := by decide
   have full : Fintype.card (ZMod 3 × ZMod 3) = Fintype.card (ZMod 3) * Fintype.card (ZMod 3) :=
     Fintype.card_prod _ _
@@ -53,9 +54,26 @@ theorem ternary :
   · dsimp only [E]; decide +kernel
 
 -- With just one seed, four singleton buckets attain capacity although four does not divide one.
-example : Universal (fun (_ : Unit) (x : Fin 4) ↦ x) ∧ ¬4 ∣ Fintype.card Unit := by
-  constructor
-  · intro x z hx; simp [agreements, hx]
-  · decide
+example : CollisionBound (fun (_ : Unit) (x : Fin 4) ↦ x) ∧ ¬4 ∣ Fintype.card Unit ∧
+    Fintype.card (Fin 4) = Fintype.card (Fin 4) * Fintype.card Unit ∧
+    ∀ y, (bucket (fun (_ : Unit) (x : Fin 4) ↦ x) () y).card = 1 := by
+  have hu : CollisionBound (fun (_ : Unit) (x : Fin 4) ↦ x) := by
+    intro x z hx; simp [agreements, hx]
+  refine ⟨hu, by decide, rfl, ?_⟩
+  simpa using ((capacity _ hu (by decide)).2 ()).mp rfl
+
+-- With three seeds and two outputs (`D = 3`, `M = 2`, `2 ∤ 3`), the rows `000, 011, 101, 110`
+-- attain the nondivisible bound `N = M (D - 1) = 4`, with every bucket of size `2 < D`.
+private def rows (s : Fin 3) (x : Fin 4) : Bool :=
+  ![![false, false, false], ![false, true, true], ![true, false, true], ![true, true, false]] x s
+
+example : CollisionBound rows ∧ (∀ s y, (bucket rows s y).card < 3) ∧
+    Fintype.card (Fin 4) = Fintype.card Bool * (Fintype.card (Fin 3) - 1) ∧
+    ∀ s y, (bucket rows s y).card = 2 := by
+  have hu : CollisionBound rows := by
+    unfold CollisionBound agreements; decide +kernel
+  obtain ⟨hb, -⟩ := nondivisible rows hu (by decide) (by decide) (by decide)
+  refine ⟨hu, by simpa using hb, by decide, ?_⟩
+  unfold bucket; decide +kernel
 
 end UniversalSeedCapacityTest
