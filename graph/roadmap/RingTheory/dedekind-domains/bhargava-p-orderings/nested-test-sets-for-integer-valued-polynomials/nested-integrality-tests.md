@@ -19,18 +19,21 @@ Thus the same $E_n$ tests all polynomials with that degree bound. This is the $n
 ## Depends on
 
 - [Dedekind domains are the integrally closed Noetherian domains of dimension at most one](../../characterizations-of-dedekind-domains/integrally-closed-dimension-leone-iff-is.md) gives the ambient ring convention; the dimension here is exactly one.
+- [Krull dimension of a commutative semiring](../../../local-rings/krull-dimension/krull-dimension.md) gives the dimension in "Krull dimension one".
+- [Field](../../../../Algebra/rings-and-fields/field.md) gives the excluded case "not a field".
+- [Fraction classes of an integral domain form a field](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/fraction-classes-form-a-field.md) gives the fraction field $K=\operatorname{Frac}(A)$.
 - [Polynomials in one variable over a semiring](../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md) gives the polynomial ring with coefficient field $K$, evaluated at elements of the subring $A$.
 
 ## Proof depends on
 
-- Proposition 2.3 characterizes $n$-universality by the following local condition: for each height-one prime $\mathfrak p$ there is an $(n+1)$-point subset of the test set, allowed to depend on $\mathfrak p$, whose counts in any two residue classes modulo $\mathfrak p^k$ differ by at most one for every $k\ge1$.
-- [DVR localizations in a Noetherian domain](../../characterizations-of-dedekind-domains/is-discrete-valuation-ring-localization.md) supplies the local rings for that criterion, and [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md) gives the residue classes used in the counts.
-- [Finitely many primes contain a nonzero element](../../prime-factorization-of-fractional-ideals/finite-set-of-is-prime-and-mem.md) leaves only finitely many primes dividing differences of distinct points of $E_n$; at the other primes its $n+2$ points already occupy distinct classes.
-- The [Chinese remainder theorem as an algebra isomorphism](../../../ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md) combines the locally chosen congruences modulo powers of the exceptional primes to adjoin one point for $E_{n+1}$.
+- [DVR localizations in a Noetherian domain](../../characterizations-of-dedekind-domains/is-discrete-valuation-ring-localization.md): the local rings at height-one primes.
+- [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md): the residue classes modulo powers of a prime.
+- [Finitely many primes contain a nonzero element](../../prime-factorization-of-fractional-ideals/finite-set-of-is-prime-and-mem.md): finitely many primes divide the differences of distinct points.
+- The [Chinese remainder theorem as an algebra isomorphism](../../../ideals-and-constructions/chinese-remainder-theorem-for-polynomial-quotien/quotient-inf-alg-equiv-pi-quotient.md): congruences modulo powers of finitely many primes.
 
 ## Expansion
 
-Formalize the nested family in Byszewski–Frączyk–Szumowicz, Theorem 4.1, with the integrality test quantified over all polynomials of the indicated degree bound.
+Formalize the nested family in Byszewski–Frączyk–Szumowicz, Theorem 4.1, with the integrality test quantified over all polynomials of the indicated degree bound. A good expansion first writes the pages this needs and that do not exist yet: $n$-universality of a subset (Definition 1.2, p. 2); almost uniform distribution of a finite subset modulo an ideal (Definition 2.1, p. 5); and the local criterion of Proposition 2.3, pp. 6–7, which characterizes $n$-universality prime by prime through an $(n+1)$-point subset that may depend on the prime, together with Propositions 2.1 and 2.2 on which it rests.
 
 ## Sources
 
