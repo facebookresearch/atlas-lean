@@ -11,6 +11,7 @@
 - [Branches of complex powers and exponentials](branches-of-complex-powers-and-exponentials/README.md)
 - [Linear lower bound for the exponential](add-one-le-exp.md)
 - [Convexity of the real exponential](convex-on-exp.md)
+- [Real sine and cosine](real-sine-and-cosine/README.md)
 - [Complex sine](complex-sine.md)
 - [Complex cosine](complex-cosine.md)
 - [Zeros of the complex sine](zeros-of-the-complex-sine.md)
