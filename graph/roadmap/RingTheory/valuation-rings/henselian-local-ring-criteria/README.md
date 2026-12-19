@@ -9,7 +9,17 @@ These pages distinguish existence of a lift, uniqueness once a lift exists, and 
 - [Henselianity from finite algebra decompositions](henselianity-from-finite-algebra-decompositions.md)
 - [The finite algebra criterion for a Henselian local ring](finite-algebra-criterion.md)
 - [Strictly Henselian local ring](strictly-henselian-local-ring.md)
-- [One digit of a simple-root lift over the p-adic integers](one-digit-hensel-lift.md)
+
+## One digit over the p-adic integers
+
+- [Reduction of p-adic integers modulo a prime power](prime-power-reduction.md)
+- [Kernel of reduction of p-adic integers modulo a prime power](kernel-of-prime-power-reduction.md)
+- [Compatibility of reductions of p-adic integers](compatible-prime-power-reductions.md)
+- [Ring homomorphisms into integer residue rings are surjective](surjectivity-onto-integer-residues.md)
+- [Cancelling a common left factor in divisibility](cancel-a-common-left-factor.md)
+- [The linear term at the next p-adic precision](linear-term-at-the-next-precision.md)
+- [The correction equation for a p-adic simple root](correction-in-the-residue-field.md)
+- [One digit of a simple-root lift over the p-adic integers](unique-next-digit.md)
 
 ## Completeness and factorization
 
