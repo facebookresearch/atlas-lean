@@ -13,6 +13,7 @@ public import MathlibExt.Combinatorics.SimpleGraph.SpectralExpander
 public import Mathlib.Combinatorics.SimpleGraph.Clique
 public import Mathlib.Combinatorics.SimpleGraph.Coloring.Vertex
 import Mathlib.Tactic
+import MathlibExt.Combinatorics.SimpleGraph.SpectralExpanderLaplacian
 
 /-!
 # Stability in the independent-set ratio bound
@@ -118,7 +119,6 @@ with decidable equality. Suppose its centered Rayleigh quotients are at least $-
 Let $S$ have no positive internal transition, including loops. Write $s=|S|$, $a=s/N$ and
 $h_i=\sum_{j\in S}P_{ij}$. Then $(1+β)s\le βN$. The squared counting norm of the residual
 $h_i+β1_S(i)-(1+β)a$ is at most $(1+β)s[β-(1+β)a]$. This includes empty $S$ and $β=0$.
-On a positive-degree regular port graph $h_i$ is the fraction of ports from $i$ into $S$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.2(1), p. 122, asks for the independent-set upper bound from absolute contraction.
@@ -178,7 +178,7 @@ theorem ratio_stability (hp : P ∈ doublyStochastic ℝ V) (hs : P.IsSymm) (hb 
 For a finite nonempty symmetric stochastic walk with decidable vertex equality, one-sided
 centered lower bound $-β$, $β\ge0$, let $S$ be independent including on the diagonal. If
 $(1+β)|S|=βN$, then the probability of moving into $S$ is zero on $S$ and exactly $β$ at every
-vertex outside it. Thus the centered indicator lies in the $-β$ eigenspace, allowing zero.
+vertex outside it. See `equality_iff` for the eigenvector form.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.2(1), p. 122, asks only for cardinality. This pointwise equality condition
@@ -199,8 +199,7 @@ theorem exact_neighbors (hp : P ∈ doublyStochastic ℝ V) (hs : P.IsSymm) (hb 
 Let $P$ be a symmetric doubly stochastic matrix on a nonempty finite vertex set with decidable
 equality, and $-β$ a centered Rayleigh lower bound with $β\ge0$. For a nonempty independent
 set $S$ of density $a$, the ratio bound is attained exactly when its centered indicator
-$x=1_S-a$ solves $Px=-βx$. Nonemptiness matters: the empty indicator always solves the
-equation but an empty set need not attain the ratio bound.
+$x=1_S-a$ solves $Px=-βx$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.2(1), p. 122, asks for the size bound. This two-way equality test for the signed
@@ -274,10 +273,12 @@ theorem coloring {C : Type*} [Fintype C] [DecidableEq C] (hp : P ∈ doublyStoch
 
 omit [DecidableEq V] in
 /-- **Independence and chromatic numbers for a finite regular simple graph.**
-Let $G$ have $N>0$ finite vertices, decidable equality and adjacency, positive degree $d$
+Let $G$ have $N>0$ finite vertices, decidable adjacency, positive degree $d$
 and normalized centered Euclidean contraction bound $λ$. Then $(1+λ)α(G)\le λN$ and
 $1+λ\le λχ(G)$. For $λ>0$ these are the usual divided bounds. At zero the formulas remain
-meaningful without totalizing division by zero.
+meaningful without totalizing division by zero. The first bound is
+`MathlibExt.Combinatorics.SpectralExpander.one_add_mul_card_le_of_isIndepSet` applied to a
+maximum independent set.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §4.5, Problem 4.2(1)–(2), p. 122, asks for both bounds. This specialization uses the actual
@@ -305,8 +306,9 @@ theorem graph_numbers (G : SimpleGraph V) [DecidableRel G.Adj] {d : ℕ} {l : �
   obtain ⟨S, hS⟩ := G.exists_isNIndepSet_indepNum
   have no (i j : V) (h : ¬G.Adj i j) : P i j = 0 := by simp [P, SimpleGraph.adjMatrix_apply, h]
   refine ⟨?_, ?_⟩
-  · rw [← hS.card_eq]; apply (ratio_stability hp hs hg.2.1 hl S ?_).1
-    intro i hi j hj; apply no; intro a; exact hS.isIndepSet hi hj a.ne a
+  · rw [← hS.card_eq]
+    exact MathlibExt.Combinatorics.SpectralExpander.one_add_mul_card_le_of_isIndepSet hg hd
+      hS.isIndepSet
   · obtain ⟨col⟩ := SimpleGraph.colorable_chromaticNumber (G.colorable_of_fintype)
     have h := (coloring hp hs hg.2.1 hl col (fun i j e ↦ no i j fun a ↦ col.valid a e)).1
     simpa using h
