@@ -13,7 +13,7 @@ Here a summand is identified with functions on its carrier, extended by zero. In
 - [Borel σ-algebra](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
 - [Measure](../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
 - [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md)
-- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../separable-unbounded-spectral-multiplication.md)
+- [Multiplication representation of a self-adjoint operator on a separable Hilbert space](../spectral-measures-and-integrals/separable-unbounded-spectral-multiplication.md)
 - [Absolutely continuous, singular continuous and pure point spectral subspaces](spectral-subspaces-of-the-three-measure-types.md)
 - [Lebesgue decomposition of a measure](../../../../MeasureTheory/signed-vector-measures/absolute-continuity-and-decomposition-of-vector/radon-nikodym-theorem-for-signed-measures/lebesgue-decomposition-of-a-measure.md)
 - [Lebesgue measure on the real line](../../../../MeasureTheory/lebesgue-measure/lebesgue-measure-on-euclidean-spaces/lebesgue-measure-on-the-real-line/lebesgue-measure.md)

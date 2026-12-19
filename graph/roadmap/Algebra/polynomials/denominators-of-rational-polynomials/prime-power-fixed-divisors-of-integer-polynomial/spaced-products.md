@@ -9,14 +9,14 @@ The two tests use different weights once $p$ divides $k!$.
 ## Depends on
 
 - [Grouping the evaluation ideals according to their radical](grouped-classes.md)
-- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-order-integer-additive.md)
+- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md)
 - [Polynomials in one variable over a semiring](../../univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
 
 ## Proof depends on
 
 - [Contracting a prime-power condition to a single residue class](one-residue-class.md)
-- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-order-integer-additive.md)
+- [The p-adic valuation of a product of nonzero integers is the sum of their p-adic valuations](../../../../NumberTheory/p-adic-numbers/p-adic-valuations-norms-and-completion/p-adic-order-integer-additive.md)
 - [Ideal of a ring](../../../../RingTheory/commutative-rings/ideal.md)
 
 ## Expansion

@@ -17,7 +17,7 @@ Stationarity means that the first variation vanishes for every smooth direction 
 
 - [Interior equation for an acceleration-dependent action](interior-equation-for-an-acceleration-dependent-action.md)
 - [Terminal contribution to the first variation](terminal-contribution-to-the-first-variation.md)
-- [Error of Hermite interpolation](../../../../numerical-analysis/polynomial-and-spline-interpolation/hermite-interpolation-error.md): the two-endpoint interpolation polynomials give independent right-end values and derivatives while the left-end pair is zero; only the interpolation formula is needed.
+- [Error of Hermite interpolation](../../../../numerical-analysis/quadrature-interpolation-and-differentiation/polynomial-and-spline-interpolation/hermite-interpolation-error.md): the two-endpoint interpolation polynomials give independent right-end values and derivatives while the left-end pair is zero; only the interpolation formula is needed.
 
 ## Sources
 
