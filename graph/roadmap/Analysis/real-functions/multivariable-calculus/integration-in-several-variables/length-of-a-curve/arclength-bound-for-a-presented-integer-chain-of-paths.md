@@ -18,7 +18,7 @@ In particular, if $|f|\le M$ on the path images, then $\big|\int_\Gamma f(z)\,dz
 - [Partition of an interval](../../../integration/riemann-integral/partition.md): the pieces are the intervals between consecutive partition points. The one-sided velocities on the two sides of a corner need not agree.
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): on each closed parameter subinterval the derivative is continuous up to the two ends, using one-sided derivatives there.
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md): continuity of the integrand is needed only on the trace, with its subspace topology.
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md): on each smooth piece integrate the product of the integrand and the complex velocity for the signed integral, or the integrand and the speed for the arclength integral.
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): on each smooth piece integrate the product of the integrand and the complex velocity for the signed integral, or the integrand and the speed for the arclength integral.
 
 ## Proof depends on
 
@@ -29,7 +29,7 @@ In particular, if $|f|\le M$ on the path images, then $\big|\int_\Gamma f(z)\,dz
 
 - [Length of a $C^1$ curve](curve-length-eq-integral-norm-deriv.md): identifies the speed integral with arclength.
 - [ML estimate for contour integrals](../../../../complex-analysis/cauchy-theory/contour-integrals-and-antiderivatives/norm-contour-integral-le.md): compares a single smooth unit-interval path with a uniform bound on its speed. Here the right-hand side first integrates the actual speed weighted by the varying modulus of the integrand.
-- [Length bound for a grid-contour integral](../../../../not-yet-classified/riesz-integral/norm-to-cycle-integral-le-of-norm-le.md): the grid result counts surviving boundary edges after cancellation, rather than the absolute multiplicities of a given chain presentation.
+- [Length bound for a grid-contour integral](../../../../operator-algebras/banach-algebras-and-functional-calculus/riesz-integral/norm-to-cycle-integral-le-of-norm-le.md): the grid result counts surviving boundary edges after cancellation, rather than the absolute multiplicities of a given chain presentation.
 
 ## Sources
 

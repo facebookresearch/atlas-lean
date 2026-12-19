@@ -14,7 +14,7 @@ then $f$ is differentiable at $z_0$.
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-theorem.md): applied to the real and imaginary parts of $f$ in the variable $y$.
+- [Mean value theorem for real functions](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): applied to the real and imaginary parts of $f$ in the variable $y$.
 
 ## Related topics
 
