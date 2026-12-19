@@ -1,8 +1,20 @@
 # Tabloid Specht modules and all-copy subgroups on occupied boards
 
-For a Young diagram $\lambda$ on a finite set of labels, the tabloid Hilbert space has orthonormal basis given by labellings modulo row permutations. The symmetric group acts by relabelling. Alternating the base tabloid by its column permutations gives the polytabloid; its orbit spans $V_\lambda$ with the inherited Hilbert norm. Relabel to the chosen occupied cells of a board via a bijection, and let the row and column subgroups preserve each occupied fiber separately.
+Let $\lambda$ be a Young diagram, with its cells as labels and rows numbered from zero. A tabloid of $\lambda$ is a row assignment of the cells of the form $x \mapsto \operatorname{row}(p(x))$ for a permutation $p$ of the cells, so labellings that differ by permuting labels within rows give the same tabloid. The tabloid space is the complex Hilbert space with one orthonormal basis vector $e_t$ for each tabloid $t$, and a permutation $p$ of the cells acts on it by the unitary operator that relabels tabloids, sending $e_t$ to $e_{t \circ p^{-1}}$. The polytabloid is
 
-For a unitary irreducible of either subgroup, an all-copy family in the restriction consists of isometric complex-linear equivariant embeddings with pairwise orthogonal image spaces such that the image of every intertwiner from that irreducible is contained in their sum. The families for the two different subgroups need not be mutually orthogonal. The overlap operators map via one embedding and then the adjoint of the other, and are measured in the induced operator norm.
+$$
+\sum_{q} \operatorname{sign}(q)\, e_{t_0 \circ q^{-1}},
+$$
+
+the sum over the permutations $q$ of the cells that keep every cell in its column, where $t_0$ is the base tabloid, which places each cell in the row it lies in. The Specht space $V_\lambda$ is the complex linear span of the images of the polytabloid under all permutations of the cells, with the inner product inherited from the tabloid space, and the Specht representation is the action of the permutations of the cells on $V_\lambda$.
+
+## Remarks
+
+The source's claims beyond the statement above. Other pages state them as follows.
+
+- The action on the Specht space preserves its inherited inner product ([Specht action is unitary](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/specht-representation-inner.md)).
+- A bijection from a set of labels to the cells transfers the Specht representation to that set ([relabelling](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/relabel.md)). On a set of occupied squares of a rectangular board, the row group consists of the permutations of the occupied squares that preserve each occupied row ([row group](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/row-group.md)), and the column group of those that preserve each occupied column ([column group](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/column-group.md)).
+- A complete family of copies consists of isometric equivariant embeddings with pairwise orthogonal images whose sum contains the image of every intertwiner from the source representation; when the source is irreducible these are all its multiplicity copies ([complete copies](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/complete-copies.md)). The overlap operator of two embeddings includes through the second and takes the adjoint of the first ([overlap operator](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/overlap-operator.md)), and the all-copy overlap of two families sums the squared operator norms of the overlap operators over all pairs ([all-copy overlap](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/all-copy-overlap.md)).
 
 ## Sources
 

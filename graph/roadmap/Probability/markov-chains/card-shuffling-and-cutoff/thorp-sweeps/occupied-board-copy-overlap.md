@@ -12,6 +12,12 @@ $$
 ## Depends on
 
 - [Tabloid Specht modules and all-copy subgroups on occupied boards](occupied-board-specht-model.md)
+- [Relabel](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/relabel.md)
+- [Row Group](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/row-group.md)
+- [Column Group](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/column-group.md)
+- [Complete Copies](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/complete-copies.md)
+- [Overlap Operator](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/overlap-operator.md)
+- [All Copy Overlap](../../../../RepresentationTheory/finite-group-representations/tabloid-specht-modules-on-occupied-boards/all-copy-overlap.md)
 
 ## Proof outline
 
