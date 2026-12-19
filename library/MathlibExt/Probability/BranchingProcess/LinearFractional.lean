@@ -508,13 +508,15 @@ private lemma prod_map_eq_prod_range {M : Type*} [CommMonoid M] (g : ℕ → M) 
 (with every `x_i ∈ [1, T]`) exactly when `H_i = x_i` for `i < n` and `H_n > T`; this event has
 probability `cppTreeProb F T [T, x₁, …, x_{n-1}] = P(H > T) ∏ P(H = x_i)`. -/
 theorem measure_cppTree_eq {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {H : ℕ → Ω → ℕ∞} (hind : ProbabilityTheory.iIndepFun H P)
+    {H : ℕ → Ω → ℕ∞} (hind : ProbabilityTheory.iIndepFun H P)
     (hmeas : ∀ i, Measurable (H i)) {F : ℕ → ℝ} (hF : ∀ n, 0 ≤ F n)
     (htail : ∀ i (n : ℕ), P {ω | (n : ℕ∞) < H i ω} = ENNReal.ofReal (F n)) {T : ℕ}
     {xs : List ℕ}
     (hxs : ∀ x ∈ xs, 1 ≤ x ∧ x ≤ T) :
     P {ω | (∀ i (hi : i < xs.length), H (i + 1) ω = xs[i]) ∧ (T : ℕ∞) < H (xs.length + 1) ω} =
       ENNReal.ofReal (cppTreeProb F T (T :: xs)) := by
+  -- Independence makes `P` a probability measure.
+  have : IsProbabilityMeasure P := hind.isProbabilityMeasure
   -- `P(H_i = x) = F (x - 1) - F x` for `x ≥ 1`
   have hpt : ∀ i (x : ℕ), 1 ≤ x →
       P (H i ⁻¹' {(x : ℕ∞)}) = ENNReal.ofReal (F (x - 1) - F x) := by
@@ -1077,7 +1079,7 @@ sequence, is i.i.d., as the cited results state, is not stated here. -/
 theorem toReal_genealogy_linearFractional_div_eq_measure (hp : 0 < p) (hp1 : p < 1)
     (hr : 0 < r) (hr1 : r ≤ 1) (hpr : p ≠ r) {keep : PMF Bool} (hy : 0 < y)
     (hkeep : keep true = ENNReal.ofReal y) {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
-    [IsProbabilityMeasure P] {H : ℕ → Ω → ℕ∞} (hind : ProbabilityTheory.iIndepFun H P)
+    {H : ℕ → Ω → ℕ∞} (hind : ProbabilityTheory.iIndepFun H P)
     (hmeas : ∀ i, Measurable (H i))
     (htail : ∀ i (n : ℕ), P {ω | (n : ℕ∞) < H i ω} = ENNReal.ofReal (cppTail p r y n))
     (T : ℕ) {xs : List ℕ} (hxs : ∀ x ∈ xs, 1 ≤ x ∧ x ≤ T) :
