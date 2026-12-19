@@ -13,18 +13,11 @@ public import Mathlib.Algebra.Homology.HomologicalComplexAbelian
 /-!
 # Middle homology comparisons for arbitrary complex shapes
 
-For a morphism between two actual short exact sequences of homological
-complexes, the middle homology map is controlled by the original outer maps
-at the same and neighbouring degrees. The connecting maps and their squares
-are those of the native homology sequence. No comparison outcome is data.
-
-The existence of a predecessor or successor is treated separately. When a
-neighbour is absent, the native endpoint inclusion or projection supplies
-the needed Mono or Epi condition. In particular, no unboundedness or
-two-sided-neighbour hypothesis is imposed on the complex shape.
-
-The final quasi-isomorphism theorem completes the middle case of the native
-three-component homology-sequence comparison, for any `ComplexShape`.
+For a morphism between short exact sequences of complexes, conditions on
+the outer homology maps at the same and adjacent degrees imply monicity,
+epicity, or invertibility of the middle homology map. The comparisons
+cover indices with a missing neighbour. If both outer complex maps are
+quasi-isomorphisms, then the middle complex map is a quasi-isomorphism.
 -/
 
 @[expose] public section
@@ -42,19 +35,11 @@ namespace HomologicalComplex.HomologySequence
 
 include hS₁ hS₂
 
-/-- **Outer monicity and incoming surjectivity make the middle homology map monic.**
-
-Let `C` be abelian, `c` any complex shape, and `φ : S₁ ⟶ S₂` a morphism
-between the two actual short exact sequences. At an index `i`, assume
-\[
- H_i(\varphi_1),H_i(\varphi_3)\text{ are monic},\qquad
- H_j(\varphi_3)\text{ is epic whenever }c.Rel\ j\ i.
-\]
-Then `H_i(φ.τ₂)` is monic. With an incoming neighbour the native four-lemma
-uses the actual connecting map into `H_i(S.X₁)`. With none, the native
-endpoint inclusion is monic and the three-object comparison applies.
-
-Source: native homology-sequence slices and the first four-lemma. -/
+/-- Let C be abelian, c a complex shape, and φ : S₁ ⟶ S₂ a morphism
+between short exact sequences of complexes. At i, suppose H_i(φ.τ₁) and
+H_i(φ.τ₃) are monic, and H_j(φ.τ₃) is epic for every j with c.Rel j i.
+Then H_i(φ.τ₂) is monic. The statement includes indices with no incoming neighbour.
+-/
 lemma mono_homologyMap_τ₂ (i : ι)
     (h₁ : Mono (homologyMap φ.τ₁ i))
     (h₃ : Mono (homologyMap φ.τ₃ i))
@@ -77,19 +62,11 @@ lemma mono_homologyMap_τ₂ (i : ι)
     · exact h₁
     · exact h₃
 
-/-- **Outer epimorphy and outgoing injectivity make the middle homology map epic.**
-
-For the same original data and an index `i`, assume
-\[
- H_i(\varphi_1),H_i(\varphi_3)\text{ are epic},\qquad
- H_j(\varphi_1)\text{ is monic whenever }c.Rel\ i\ j.
-\]
-Then `H_i(φ.τ₂)` is epic. The actual outgoing connecting map gives the
-four-term comparison when a successor exists. Otherwise the native
-endpoint projection is epic and the right-exact three-object comparison
-proves the result. No missing-neighbour homology is assumed to vanish.
-
-Source: native homology-sequence slices and the second four-lemma. -/
+/-- Let C be abelian, c a complex shape, and φ : S₁ ⟶ S₂ a morphism
+between short exact sequences of complexes. At i, suppose H_i(φ.τ₁) and
+H_i(φ.τ₃) are epic, and H_j(φ.τ₁) is monic for every j with c.Rel i j.
+Then H_i(φ.τ₂) is epic. The statement includes indices with no outgoing neighbour.
+-/
 lemma epi_homologyMap_τ₂ (i : ι)
     (h₁ : Epi (homologyMap φ.τ₁ i))
     (h₃ : Epi (homologyMap φ.τ₃ i))
@@ -112,16 +89,11 @@ lemma epi_homologyMap_τ₂ (i : ι)
     · exact h₁
     · exact h₃
 
-/-- **The actual outer isomorphisms and neighbouring tests identify middle homology.**
-
-At `i`, suppose the two original outer homology maps are isomorphisms,
-the third-component maps are epic at incoming neighbours, and the
-first-component maps are monic at outgoing neighbours. Then
-\[H_i(\varphi_2)\text{ is an isomorphism}.\]
-The two proved middle comparison laws and native abelian balancedness
-give this conclusion; no middle isomorphism or homology model is supplied.
-
-Source: the two native middle comparison proofs above. -/
+/-- Let C be abelian, c a complex shape, and φ : S₁ ⟶ S₂ a morphism
+between short exact sequences of complexes. At i, suppose H_i(φ.τ₁) and
+H_i(φ.τ₃) are isomorphisms, H_j(φ.τ₃) is epic whenever c.Rel j i,
+and H_j(φ.τ₁) is monic whenever c.Rel i j. Then H_i(φ.τ₂) is an isomorphism.
+-/
 lemma isIso_homologyMap_τ₂ (i : ι)
     (h₁ : IsIso (homologyMap φ.τ₁ i))
     (h₃ : IsIso (homologyMap φ.τ₃ i))
@@ -136,18 +108,10 @@ lemma isIso_homologyMap_τ₂ (i : ι)
     epi_homologyMap_τ₂ φ hS₁ hS₂ i inferInstance inferInstance h₄
   apply isIso_of_mono_of_epi
 
-/-- **Two actual outer quasi-isomorphisms give the middle quasi-isomorphism.**
-
-For any complex shape `c`, if `φ.τ₁` and `φ.τ₃` are quasi-isomorphisms,
-then so is `φ.τ₂`:
-\[QIso(\varphi_1)\land QIso(\varphi_3)\Longrightarrow QIso(\varphi_2).\]
-At each index, their native homology-map isomorphisms satisfy the actual
-same-degree and neighbouring comparison hypotheses. The explicit native
-`QuasiIsoAt` bridge then gives the middle quasi-isomorphism. No boundedness,
-cycle-resolution outcome or expected middle `QuasiIso` is a hypothesis.
-
-Source: native `quasiIso_iff`, `quasiIsoAt_iff_isIso_homologyMap`, and the
-proved middle homology comparison. -/
+/-- Let C be abelian, c any complex shape, and φ : S₁ ⟶ S₂ a morphism
+between short exact sequences of complexes. If φ.τ₁ and φ.τ₃ are
+quasi-isomorphisms, then φ.τ₂ is a quasi-isomorphism.
+-/
 lemma quasiIso_τ₂ (h₁ : QuasiIso φ.τ₁) (h₃ : QuasiIso φ.τ₃) :
     QuasiIso φ.τ₂ := by
   letI : QuasiIso φ.τ₁ := h₁

@@ -29,7 +29,10 @@ variable (S : ShortComplex (ChainComplex C ℕ)) (T : ShortComplex C)
   (φ : S ⟶ T.map (ChainComplex.single₀ C))
   (h₁ : ∀ q : ℕ, Projective (S.X₁.X q))
   (h₃ : ∀ q : ℕ, Projective (S.X₃.X q))
-  (hπ₁ : QuasiIso φ.τ₁) (hπ₃ : QuasiIso φ.τ₃)
+  (hπ₁ : HomologicalComplex.QuasiIso (K := S.X₁)
+    (L := (ChainComplex.single₀ C).obj T.X₁) φ.τ₁)
+  (hπ₃ : HomologicalComplex.QuasiIso (K := S.X₃)
+    (L := (ChainComplex.single₀ C).obj T.X₃) φ.τ₃)
 
 /-- Construct the middle projective resolution in an augmented short-exact
 diagram of nonnegative chain complexes. The outer terms are projective and the
@@ -51,13 +54,15 @@ noncomputable def projectiveResolutionOfAugmentedShortExact :
   quasiIso := HomologicalComplex.HomologySequence.quasiIso_τ₂ φ hS
     (hT.map_of_exact (ChainComplex.single₀ C)) hπ₁ hπ₃
 
-/-- The constructed resolution has the original middle chain complex. -/
+/-- The constructed resolution has the middle chain complex.
+-/
 @[simp]
 lemma projectiveResolutionOfAugmentedShortExact_complex :
     (projectiveResolutionOfAugmentedShortExact S T hS hT φ h₁ h₃ hπ₁ hπ₃).complex =
       S.X₂ := rfl
 
-/-- The constructed resolution uses the actual middle augmentation. -/
+/-- The constructed resolution uses the middle augmentation.
+-/
 @[simp]
 lemma projectiveResolutionOfAugmentedShortExact_π :
     (projectiveResolutionOfAugmentedShortExact S T hS hT φ h₁ h₃ hπ₁ hπ₃).π =

@@ -22,8 +22,9 @@ namespace CategoryTheory.Limits
 variable {C : Type u} [Category.{v} C] [Preadditive C]
 variable {ι : Type w} {c : ComplexShape ι}
 
-/-- The product-difference operator on the actual limiting Fan of a sequential
-family of complexes: identity minus the shifted bonding map. -/
+/-- The product-difference operator on the limiting Fan of a sequential
+family of complexes: identity minus the shifted bonding map.
+-/
 noncomputable def sequentialComplexProductDifference
     (K : ℕ → HomologicalComplex C c)
     (b : ∀ n : ℕ, K (n + 1) ⟶ K n) (p : Fan K) (hp : IsLimit p) :
@@ -31,8 +32,9 @@ noncomputable def sequentialComplexProductDifference
   𝟙 p.pt - hp.lift
     (Fan.mk p.pt (fun n => p.π.app (Discrete.mk (n + 1)) ≫ b n))
 
-/-- Projection to degree `n` reads the actual product difference as the `n`th
-projection minus the next projection followed by its bonding map. -/
+/-- Projection to factor `n` reads the product difference as the `n`th
+projection minus the next projection followed by its bonding map.
+-/
 theorem sequentialComplexProductDifference_projection
     (K : ℕ → HomologicalComplex C c)
     (b : ∀ n : ℕ, K (n + 1) ⟶ K n) (p : Fan K) (hp : IsLimit p) (n : ℕ) :
@@ -44,7 +46,8 @@ theorem sequentialComplexProductDifference_projection
       (Discrete.mk n)]
 
 /-- The recursive product section in one component of a sequential family of
-complexes. Its domain and codomain are the component of the actual Fan point. -/
+complexes. Its domain and codomain are the component of the Fan point.
+-/
 noncomputable def splitSequentialComplexProductTermSection
     (K : ℕ → HomologicalComplex C c)
     (s : ∀ n : ℕ, ∀ i : ι, (K n).X i ⟶ (K (n + 1)).X i)
@@ -56,7 +59,8 @@ noncomputable def splitSequentialComplexProductTermSection
     (Fan.mk (p.pt.X i) (fun n => (p.π.app (Discrete.mk n)).f i)) (hp i)
 
 /-- Degreewise bond sections make the recursive component section a right
-inverse of any actual complex operator with the product-difference projections. -/
+inverse of any complex operator with the product-difference projections.
+-/
 theorem splitSequentialComplexProductTermSection_comp_difference
     (K : ℕ → HomologicalComplex C c)
     (b : ∀ n : ℕ, K (n + 1) ⟶ K n)
@@ -76,8 +80,9 @@ theorem splitSequentialComplexProductTermSection_comp_difference
     (Fan.mk (p.pt.X i) (fun n => (p.π.app (Discrete.mk n)).f i)) (hp i) (δ.f i)
     (fun n => congrArg (fun u : p.pt ⟶ K n => u.f i) (hδ n))
 
-/-- An actual product-difference morphism of complexes is epic when its bonds
-have degreewise sections and the displayed component Fans are product limits. -/
+/-- A product-difference morphism of complexes is epic when its bonds
+have degreewise sections and the displayed component Fans are product limits.
+-/
 theorem splitSequentialComplexProductDifference_epi
     (K : ℕ → HomologicalComplex C c)
     (b : ∀ n : ℕ, K (n + 1) ⟶ K n)
@@ -102,8 +107,9 @@ theorem splitSequentialComplexProductDifference_epi
   exact (cancel_epi (δ.f i)).1
     (congrArg (fun a : p.pt ⟶ Y => a.f i) huv)
 
-/-- The constructed product-difference operator on the actual limit complex
-is epic under degreewise split bonds and actual component product limits. -/
+/-- The constructed product-difference operator on the limit complex
+is epic under degreewise split bonds and component product limits.
+-/
 theorem sequentialComplexProductDifference_epi
     (K : ℕ → HomologicalComplex C c)
     (b : ∀ n : ℕ, K (n + 1) ⟶ K n)
