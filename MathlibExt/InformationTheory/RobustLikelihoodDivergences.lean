@@ -67,7 +67,7 @@ finite alphabet. Write $r=p_1/p_0$. For every nonnegative threshold, the upper t
 under $q_0$ is at most that under $p_0$, and the upper tail under $p_1$ is at most that
 under $q_1$. Then every real convex generator
 $f$ on the positive half-line with $f(1)=0$ satisfies
-$D_f(p_1\Vert p_0)\le D_f(q_1\Vert q_0)$, where $D_f(v\Vert u)=\sum_i u_i f(v_i/u_i)$.
+$0\le D_f(p_1\Vert p_0)\le D_f(q_1\Vert q_0)$, where $D_f(v\Vert u)=\sum_i u_i f(v_i/u_i)$.
 The generator need not be differentiable. The same reference pair therefore works for all
 such generators and every competitor obeying the two order conditions.
 
@@ -75,7 +75,8 @@ Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, 
 of August 16, 2024, Part III, Exercise III.31, (III.14), p. 338, asks for simultaneous
 minimization of f-divergences under tail dominance of the reference likelihood ratio. The
 finite positive-law comparison for all convex generators, using strict upper tails and
-one-sided supporting slopes, is proved here.
+one-sided supporting slopes, is proved here. The nonnegativity
+$0\le D_f(p_1\Vert p_0)$ is Theorem 7.5(a), p. 120, of the same book (not read; unverified).
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem robust_likelihood_divergences {X : Type*} [Fintype X] (p₀ p₁ q₀ q₁ : X → ℝ)
     (pos : ∀ i, 0 < p₀ i ∧ 0 < p₁ i ∧ 0 < q₀ i ∧ 0 < q₁ i)
