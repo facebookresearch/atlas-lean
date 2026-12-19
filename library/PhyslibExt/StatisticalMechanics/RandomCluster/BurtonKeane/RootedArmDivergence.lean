@@ -176,6 +176,103 @@ lemma bc29_rootedDownArmForest_of_noTrif (ω : ConfigSpace (Sym2 (Site d))) (n :
   · intro x hxbox htri; exact absurd htri (hno x hxbox)
   · intro x hxbox htri; exact absurd htri (hno x hxbox)
 
+/-- For pairwise distinct sites `x₀`, `m`, `g`, the chain rank sending `x₀ ↦ (0, 0)`, `m ↦ (1, 0)`
+and every other site to `(2, 0)` never puts `m` below `x₀`, `g` below `x₀`, or `g` below `m`. -/
+private lemma bc29_threeChainRank_not_lt {x₀ m g : Site d}
+    (hx0m : x₀ ≠ m) (hx0g : x₀ ≠ g) (hmg : m ≠ g) :
+    let rank : Site d → ℕ ×ₗ ℕ := fun z => if z = x₀ then toLex (0, 0)
+      else if z = m then toLex (1, 0) else toLex (2, 0)
+    ¬ rank m < rank x₀ ∧ ¬ rank g < rank x₀ ∧ ¬ rank g < rank m := by
+  intro rank
+  simp [rank, hx0m.symm, hx0g.symm, hmg.symm, Prod.Lex.toLex_lt_toLex]
+
+/-- For an injective `y : Fin 3 → Site d` with every `y i ≠ x₀`, the claw rank sending
+`x₀ ↦ (0, 0)`, `y i ↦ (1, i)` and every other site to `(2, 0)` never puts a `y j` below `x₀`, and
+puts `y j` below `y i` only when `j < i`. -/
+private lemma bc29_clawRank_lt (x₀ : Site d) (y : Fin 3 → Site d)
+    (hyinj : Function.Injective y) (hne : ∀ i, x₀ ≠ y i) :
+    let rank : Site d → ℕ ×ₗ ℕ := fun z => if z = x₀ then toLex (0, 0)
+      else if h : ∃ i, z = y i then toLex (1, (h.choose : ℕ)) else toLex (2, 0)
+    (∀ j, ¬ rank (y j) < rank x₀) ∧ ∀ i j, rank (y j) < rank (y i) → (j : ℕ) < i := by
+  intro rank
+  have hry : ∀ i, rank (y i) = toLex (1, (i : ℕ)) := by
+    intro i
+    have hex : ∃ k, y i = y k := ⟨i, rfl⟩
+    simp [rank, (hne i).symm, hex, hyinj hex.choose_spec.symm]
+  refine ⟨fun j => ?_, fun i j => ?_⟩
+  · simp [hry, rank, Prod.Lex.toLex_lt_toLex]
+  · simp [hry, Prod.Lex.toLex_lt_toLex]
+
+/-- **Three-chain ranking.** Let $x_0$, $m$ and $g$ be pairwise distinct sites such that every
+trifurcation of $B_n$ in $\omega$ is one of them, and let $r$ be the rank with $r(x_0) = (0, 0)$,
+$r(m) = (1, 0)$ and $r(z) = (2, 0)$ for every other site $z$, ordered lexicographically. Let $Q$ be
+a property of sites with $Q(x_0)$, $Q(m)$ and $Q(g)$, and let $S$ be a relation between sites with
+$S(x_0, m)$, $S(x_0, g)$ and $S(m, g)$. Then $Q(x)$ holds for every trifurcation $x$ of $B_n$, and
+$S(x, y)$ holds for all trifurcations $x \ne y$ of $B_n$ that are connected in $\omega$ and satisfy
+$r(x) < r(y)$.
+
+Source: derived here. -/
+theorem bc29_trif_and_rankLt_of_threeChain {ω : ConfigSpace (Sym2 (Site d))} {n : ℕ}
+    {Q : Site d → Prop} {S : Site d → Site d → Prop} {x₀ m g : Site d} (rank : Site d → ℕ ×ₗ ℕ)
+    (hrank : rank = fun z => if z = x₀ then toLex (0, 0)
+      else if z = m then toLex (1, 0) else toLex (2, 0))
+    (hx0m : x₀ ≠ m) (hx0g : x₀ ≠ g) (hmg : m ≠ g)
+    (hthree : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ x = m ∨ x = g)
+    (hQx0 : Q x₀) (hQm : Q m) (hQg : Q g) (hSx0m : S x₀ m) (hSx0g : S x₀ g) (hSmg : S m g) :
+    (∀ x, x ∈ box d n → IsTrifurcation d ω x → Q x) ∧
+    (∀ x, x ∈ box d n → IsTrifurcation d ω x → ∀ y, y ∈ box d n → IsTrifurcation d ω y →
+      x ≠ y → Connected d ω x y → rank x < rank y → S x y) := by
+  subst hrank
+  obtain ⟨hmx0, hgx0, hgm⟩ := bc29_threeChainRank_not_lt hx0m hx0g hmg
+  refine ⟨fun x hxbox htri => ?_, fun x hxbox htri y hybox htriy hxy _ hlt => ?_⟩
+  · rcases hthree x hxbox htri with rfl | rfl | rfl <;> assumption
+  · rcases hthree x hxbox htri with rfl | rfl | rfl <;>
+      rcases hthree y hybox htriy with rfl | rfl | rfl
+    · exact absurd rfl hxy
+    · exact hSx0m
+    · exact hSx0g
+    · exact absurd hlt hmx0
+    · exact absurd rfl hxy
+    · exact hSmg
+    · exact absurd hlt hgx0
+    · exact absurd hlt hgm
+    · exact absurd rfl hxy
+
+/-- **Claw ranking.** Let $x_0$ be a site and $y_0$, $y_1$, $y_2$ pairwise distinct sites different
+from $x_0$ such that every trifurcation of $B_n$ in $\omega$ is $x_0$ or some $y_i$, and let $r$ be
+the rank with $r(x_0) = (0, 0)$, $r(y_i) = (1, i)$ and $r(z) = (2, 0)$ for every other site $z$,
+ordered lexicographically. Let $Q$ be a property of sites that holds at $x_0$ and at every $y_i$,
+and let $S$ be a relation between sites with $S(x_0, y_i)$ for every $i$ and $S(y_j, y_i)$ whenever
+$j < i$. Then $Q(x)$ holds for every trifurcation $x$ of $B_n$, and $S(x, z)$ holds for all
+trifurcations $x \ne z$ of $B_n$ that are connected in $\omega$ and satisfy $r(x) < r(z)$.
+
+Source: derived here. -/
+theorem bc29_trif_and_rankLt_of_claw {ω : ConfigSpace (Sym2 (Site d))} {n : ℕ}
+    {Q : Site d → Prop} {S : Site d → Site d → Prop} {x₀ : Site d} {y : Fin 3 → Site d}
+    (rank : Site d → ℕ ×ₗ ℕ)
+    (hrank : rank = fun z => if z = x₀ then toLex (0, 0)
+      else if h : ∃ i, z = y i then toLex (1, (h.choose : ℕ)) else toLex (2, 0))
+    (hyinj : Function.Injective y) (hne : ∀ i, x₀ ≠ y i)
+    (hsingle : ∀ x, x ∈ box d n → IsTrifurcation d ω x → x = x₀ ∨ ∃ i, x = y i)
+    (hQx0 : Q x₀) (hQy : ∀ i, Q (y i)) (hSx0 : ∀ i, S x₀ (y i))
+    (hSy : ∀ i j : Fin 3, (j : ℕ) < i → S (y j) (y i)) :
+    (∀ x, x ∈ box d n → IsTrifurcation d ω x → Q x) ∧
+    (∀ x, x ∈ box d n → IsTrifurcation d ω x → ∀ z, z ∈ box d n → IsTrifurcation d ω z →
+      x ≠ z → Connected d ω x z → rank x < rank z → S x z) := by
+  subst hrank
+  obtain ⟨hyx0, hyy⟩ := bc29_clawRank_lt x₀ y hyinj hne
+  refine ⟨fun x hxbox htri => ?_, fun x hxbox htri z hzbox htriz hxz _ hlt => ?_⟩
+  · rcases hsingle x hxbox htri with rfl | ⟨i, rfl⟩
+    · exact hQx0
+    · exact hQy i
+  · rcases hsingle z hzbox htriz with rfl | ⟨i, rfl⟩
+    · rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
+      · exact absurd rfl hxz
+      · exact absurd hlt (hyx0 j)
+    · rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
+      · exact hSx0 i
+      · exact hSy i j (hyy i j hlt)
+
 lemma bc29_rootedDownArmForest_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     {x₀ m g : Site d} (b : Site d → Site d)
     (hx0box : x₀ ∈ box d n) (hmbox : m ∈ box d n) (hgbox : g ∈ box d n)
@@ -191,38 +288,14 @@ lemma bc29_rootedDownArmForest_of_threeChain (ω : ConfigSpace (Sym2 (Site d))) 
     (hsxg : ¬ Connected d (removeSite g ω) (b g) (b x₀))
     (hsmg : ¬ Connected d (removeSite g ω) (b g) (b m)) :
     bc29_BundledRootedDownArmForest ω n := by
-  classical
-  set dep : Site d → ℕ := fun z => if z = x₀ then 0 else if z = m then 1 else 2 with hdep
-  have hdepx0 : dep x₀ = 0 := by simp [hdep]
-  have hdepm : dep m = 1 := by simp [hdep, hx0m.symm]
-  have hdepg : dep g = 2 := by simp [hdep, hx0g.symm, hmg.symm]
-  refine ⟨(fun z => toLex (dep z, 0)), ?_, b, ?_, ?_⟩
-  · intro x hxbox htri x' hx'box htri' hxx' _
-    apply stt_lex_ne_fst
-    rcases hthree x hxbox htri with rfl | rfl | rfl <;>
-      rcases hthree x' hx'box htri' with rfl | rfl | rfl <;>
-      simp only [hdepx0, hdepm, hdepg] <;>
-      first | exact absurd rfl hxx' | decide
-  · intro x hxbox htri
-    rcases hthree x hxbox htri with rfl | rfl | rfl
-    · exact hbx0
-    · exact hbm
-    · exact hbg
-  · intro x hxbox htri y hybox htriy hxy _ hlt
-    rcases hthree x hxbox htri with rfl | rfl | rfl <;>
-      rcases hthree y hybox htriy with rfl | rfl | rfl
-    · exact absurd rfl hxy
-    · exact hsxm
-    · exact hsxg
-    · simp only [] at hlt; rw [hdepm, hdepx0] at hlt
-      exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-    · exact absurd rfl hxy
-    · exact hsmg
-    · simp only [] at hlt; rw [hdepg, hdepx0] at hlt
-      exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-    · simp only [] at hlt; rw [hdepg, hdepm] at hlt
-      exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-    · exact absurd rfl hxy
+  refine ⟨_, ?_, b, bc29_trif_and_rankLt_of_threeChain _ rfl hx0m hx0g hmg hthree hbx0 hbm hbg
+    hsxm hsxg hsmg⟩
+  intro x hxbox htri x' hx'box htri' hxx' _
+  rcases hthree x hxbox htri with rfl | rfl | rfl <;>
+    rcases hthree x' hx'box htri' with rfl | rfl | rfl <;>
+    first
+    | exact absurd rfl hxx'
+    | simp [hx0m.symm, hx0g.symm, hmg.symm]
 
 lemma bc29_rootedDownArmForest_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : ℕ)
     (x₀ : Site d) (y : Fin 3 → Site d) (b : Site d → Site d)
@@ -249,34 +322,17 @@ lemma bc29_rootedDownArmForest_of_claw (ω : ConfigSpace (Sym2 (Site d))) (n : �
     have hex : ∃ k, y i = y k := ⟨i, rfl⟩
     have hchoose : hex.choose = i := hyinj hex.choose_spec.symm
     simp only [hrank, ite_eq_right hne, dite_eq_left hex, hchoose]
-  refine ⟨rank, ?_, b, ?_, ?_⟩
-  · intro x hxbox htri x' hx'box htri' hxx' _
-    rcases hsingle x hxbox htri with rfl | ⟨i, rfl⟩
-    · rcases hsingle x' hx'box htri' with rfl | ⟨i', rfl⟩
-      · exact absurd rfl hxx'
-      · rw [hrx0, hry i']; exact stt_lex_ne_fst (by norm_num)
-    · rcases hsingle x' hx'box htri' with rfl | ⟨i', rfl⟩
-      · rw [hrx0, hry i]; exact (stt_lex_ne_fst (by norm_num)).symm
-      · rw [hry i, hry i']
-        have hii' : i ≠ i' := fun h => hxx' (by rw [h])
-        exact stt_lex_ne_snd (fun h => hii' (Fin.ext h))
-  · intro x hxbox htri
-    rcases hsingle x hxbox htri with rfl | ⟨i, rfl⟩
-    · exact hbx0
-    · exact hby i
-  · intro x hxbox htri yv hyvbox htriv hxy hconn hlt
-    rcases hsingle yv hyvbox htriv with rfl | ⟨i, rfl⟩
-    · rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
-      · exact absurd rfl hxy
-      · rw [hry j, hrx0] at hlt; exact absurd hlt (stt_lex_not_lt_fst (by norm_num))
-    · rcases hsingle x hxbox htri with rfl | ⟨j, rfl⟩
-      · exact hsx0 i
-      · rw [hry j, hry i] at hlt
-        have hji : (j : ℕ) < i := by
-          rw [Prod.Lex.toLex_lt_toLex] at hlt
-          rcases hlt with h | ⟨_, h⟩
-          · exact absurd h (lt_irrefl 1)
-          · exact h
-        exact hssib i j hji
+  refine ⟨rank, ?_, b, bc29_trif_and_rankLt_of_claw rank hrank hyinj (fun i => (hydata i).2.1)
+    hsingle hbx0 hby hsx0 hssib⟩
+  intro x hxbox htri x' hx'box htri' hxx' _
+  rcases hsingle x hxbox htri with rfl | ⟨i, rfl⟩
+  · rcases hsingle x' hx'box htri' with rfl | ⟨i', rfl⟩
+    · exact absurd rfl hxx'
+    · rw [hrx0, hry i']; exact stt_lex_ne_fst (by norm_num)
+  · rcases hsingle x' hx'box htri' with rfl | ⟨i', rfl⟩
+    · rw [hrx0, hry i]; exact (stt_lex_ne_fst (by norm_num)).symm
+    · rw [hry i, hry i']
+      have hii' : i ≠ i' := fun h => hxx' (by rw [h])
+      exact stt_lex_ne_snd (fun h => hii' (Fin.ext h))
 
 end StatMech.Walls
