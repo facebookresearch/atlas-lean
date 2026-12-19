@@ -1,19 +1,17 @@
 # Two-sided ideals of full matrix rings
 
-An ideal of the coefficient ring determines a matrix ideal by imposing the same entry condition at every position. With an identity and at least one index, this accounts for every two-sided ideal of the full matrix ring. A single fixed position then recovers the coefficient ideal. This explains the role of two-sidedness in the simplicity result and distinguishes the ring radical from a radical relative to a given ideal.
+Let $R$ be a ring whose multiplication need not be associative or have an identity, let $S$ be a finite index set and let $I$ be a two-sided ideal of $R$. The **entrywise matrix ideal** $M_S(I)$ is the two-sided ideal of the full matrix ring $M_S(R)$ made of the matrices all of whose entries lie in $I$.
 
-## From coefficients to matrices
+## Idea
 
-- [Matrices whose entries lie in a two-sided ideal](entrywise-ideal.md)
+An ideal of the coefficient ring determines a matrix ideal by imposing the same entry condition at every position. With an identity and at least one index, this accounts for every two-sided ideal of the full matrix ring, and a single fixed position recovers the coefficient ideal. This explains the role of two-sidedness in the simplicity result and distinguishes the ring radical from a radical relative to a given ideal.
+
+## Statements
+
+- [Matrices whose entries lie in a two-sided ideal](entrywise-ideal.md): the definition.
 - [Strict inclusion is preserved by entrywise matrix ideals](strict-inclusion.md)
-
-## From matrices back to coefficients
-
 - [Any fixed entry recovers the coefficient ideal](recovering-the-coefficient-ideal.md)
 - [The inclusion order on two-sided ideals of a matrix ring](order-correspondence.md)
-
-## Radicals and simplicity
-
 - [The Jacobson radical of an entrywise matrix ideal](relative-jacobson-radical.md)
 - [Full matrix rings over simple rings are simple](matrix-simplicity.md)
 
