@@ -12,7 +12,7 @@ The order-zero member $P_n=P_n^0$ is the ordinary Legendre polynomial. Equivalen
 
 - [Polynomials in one variable over a semiring](../../../../../Algebra/polynomials/univariate-polynomial-arithmetic/polynomial-ring.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Real square root](../../../../special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Sources
 

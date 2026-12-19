@@ -76,11 +76,11 @@ Exercises:
 ## Equivalence of categories
 
 - **Equivalences of categories** (undergraduate). An equivalence is a pair F: C ⇄ D: G with natural isomorphisms 1 ≅ GF and FG ≅ 1; equivalence is an equivalence relation on categories.
-  Atlas: [Equivalence of categories](../equivalence-of-categories.md).
+  Atlas: [Equivalence of categories](../isomorphisms-equivalences-and-transport/equivalence-of-categories.md).
   Mathlib: [`CategoryTheory.Equivalence`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Equivalence.lean#L82 "CategoryTheory.Equivalence"), [`CategoryTheory.Functor.IsEquivalence`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Equivalence.lean#L590 "CategoryTheory.Functor.IsEquivalence").
   Reading: Riehl Def. 1.5.4, Lemma 1.5.5; Leinster Def. 1.3.15.
 - **Characterizing equivalences: full, faithful, essentially surjective** (undergraduate). A functor is part of an equivalence if and only if it is full, faithful and essentially surjective (the axiom of choice is used to pick inverse objects).
-  Atlas: [A fully faithful, essentially surjective functor gives an equivalence](../functor-as-equivalence.md).
+  Atlas: [A fully faithful, essentially surjective functor gives an equivalence](../isomorphisms-equivalences-and-transport/functor-as-equivalence.md).
   Mathlib: [`CategoryTheory.Functor.EssSurj`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/EssentialImage.lean#L106 "CategoryTheory.Functor.EssSurj"), [`CategoryTheory.Functor.essImage`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/EssentialImage.lean#L45 "CategoryTheory.Functor.essImage"), [`CategoryTheory.Functor.asEquivalence`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Equivalence.lean#L627 "CategoryTheory.Functor.asEquivalence").
   Reading: Riehl Thm. 1.5.9; Leinster Def. 1.3.17, Prop. 1.3.18.
 - **Skeletons** (graduate). Every category is equivalent to a skeletal full subcategory containing one object from each isomorphism class.
@@ -90,7 +90,7 @@ Exercises:
   Mathlib: [`CategoryTheory.Groupoid`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Groupoid.lean#L40 "CategoryTheory.Groupoid"), [`CategoryTheory.Core`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Core.lean#L37 "CategoryTheory.Core"), [`CategoryTheory.Groupoid.ofIsIso`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Groupoid.lean#L134 "CategoryTheory.Groupoid.ofIsIso").
   Reading: Riehl Def. 1.1.12, Lemma 1.1.14; Leinster §1.1.
 - **Connected groupoids are equivalent to their automorphism groups** (undergraduate). Any connected groupoid is equivalent, as a category, to the one-object groupoid of the automorphism group G(g,g) of any object g, with composition in the groupoid as the group multiplication (Mathlib: the endomorphism monoid End g, whose product f·g is f∘g).
-  Atlas: [Connected groupoids are equivalent to their automorphism groups](../../examples-of-categories/connected-groupoid-equivalent-to-automorphism-group.md).
+  Atlas: [Connected groupoids are equivalent to their automorphism groups](../../examples-of-categories/groupoids-and-connected-categories/connected-groupoid-equivalent-to-automorphism-group.md).
   Reading: Riehl Prop. 1.5.13.
 
 Exercises:
@@ -105,14 +105,14 @@ Exercises:
   Mathlib: [`CategoryTheory.yoneda`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L41 "CategoryTheory.yoneda"), [`CategoryTheory.coyoneda`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L87 "CategoryTheory.coyoneda"), [`CategoryTheory.Functor.RepresentableBy`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L282 "CategoryTheory.Functor.RepresentableBy"), [`CategoryTheory.Functor.IsRepresentable`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L514 "CategoryTheory.Functor.IsRepresentable"), [`CategoryTheory.Functor.reprX`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L564 "CategoryTheory.Functor.reprX").
   Reading: Riehl Def. 2.1.4; Leinster §4.1.
 - **Yoneda lemma** (graduate). Natural transformations C(c,−) ⇒ F correspond bijectively to elements of Fc, naturally in c and F.
-  Atlas: [Yoneda lemma, covariant form](../yoneda-lemma.md).
+  Atlas: [Yoneda lemma, covariant form](../yoneda-lemma-and-representable-functors/yoneda-lemma.md).
   Mathlib: [`CategoryTheory.coyonedaEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L990 "CategoryTheory.coyonedaEquiv") is the displayed covariant bijection; [`CategoryTheory.yonedaEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L716 "CategoryTheory.yonedaEquiv") is its presheaf counterpart. The corresponding natural isomorphisms are [`CategoryTheory.coyonedaLemma`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L1067 "CategoryTheory.coyonedaLemma") and [`CategoryTheory.yonedaLemma`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L830 "CategoryTheory.yonedaLemma").
   Reading: Riehl Thm. 2.2.4; Leinster Thm. 4.2.1.
 - **Yoneda embedding is fully faithful** (graduate). The functor c ↦ C(−,c) from C to presheaves on C is full and faithful.
   Mathlib: [`CategoryTheory.Yoneda.fullyFaithful`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L132 "CategoryTheory.Yoneda.fullyFaithful"), [`CategoryTheory.Coyoneda.fullyFaithful`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L197 "CategoryTheory.Coyoneda.fullyFaithful").
   Reading: Riehl Cor. 2.2.8; Leinster Cor. 4.3.7.
 - **Representing objects are unique up to unique isomorphism** (graduate). If c and c' represent the same functor then c ≅ c' by a unique isomorphism compatible with the representations.
-  Atlas: [Representing objects are unique up to isomorphism](../uniqueness-of-representing-objects.md).
+  Atlas: [Representing objects are unique up to isomorphism](../yoneda-lemma-and-representable-functors/uniqueness-of-representing-objects.md).
   Mathlib: [`CategoryTheory.Functor.RepresentableBy.uniqueUpToIso`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/CategoryTheory/Yoneda.lean#L341 "CategoryTheory.Functor.RepresentableBy.uniqueUpToIso").
   Reading: Riehl Prop. 2.3.1, Cor. 2.3.2; Leinster §4.3.
 
