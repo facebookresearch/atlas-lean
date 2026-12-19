@@ -79,9 +79,13 @@ orthonormal basis, which Hadamard's inequality bounds by $\prod_i |\omega_i|$.
 
 Source: É. Gaudron and G. Rémond, *Polarisations et isogénies*, Duke Math. J. 163 (2014),
 2057–2108, §3, p. 2069. -/
-theorem covolume_le_prod_norm (L : Submodule ℤ E) [DiscreteTopology L] [IsZLattice ℝ L]
+theorem covolume_le_prod_norm (L : Submodule ℤ E) [DiscreteTopology L]
     (ω : Fin (finrank ℝ E) → E) (hω : LinearIndependent ℝ ω) (hωL : ∀ i, ω i ∈ L) :
     covolume L ≤ ∏ i, ‖ω i‖ := by
+  -- The independent family has `finrank ℝ E` members in `L`, so `L` spans `E`.
+  have : IsZLattice ℝ L := ⟨eq_top_iff.mpr <|
+    (hω.span_eq_top_of_card_eq_finrank' (Fintype.card_fin _)).symm.le.trans
+      (Submodule.span_mono (Set.range_subset_iff.mpr hωL))⟩
   set ob := stdOrthonormalBasis ℝ E
   have hcard : Fintype.card (Free.ChooseBasisIndex ℤ L) = finrank ℝ E := by
     rw [← finrank_eq_card_chooseBasisIndex, ZLattice.rank ℝ L]
