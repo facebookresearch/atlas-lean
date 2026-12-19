@@ -215,7 +215,7 @@ def reconcile (B T : Finset F) (keys : List F) (send : F → F) (size d : ℕ) :
 
 /-- **Exact reconciliation with receiver side information.**
 Over a field $F$, if the supplied cardinality and symbols on `T` come from `A`, `T` has at least
-`d` distinct sites outside `B`, and the two differences have at most `d` keys in total, the
+`d` elements and is disjoint from `B`, and the two differences have at most `d` keys in total, the
 receiver reconstructs exactly `A`. Its finite candidate universe need only contain the
 differences; all common keys remain in its local set.
 
