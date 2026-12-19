@@ -11,19 +11,19 @@ Then there are a strictly increasing map $\varphi:\mathbb N\to\mathbb N$ and a c
 
 ## Depends on
 
-- [Euclidean space](../../../function-spaces/sobolev-embedding-theorem/e.md)
-- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Uniform limits of continuous functions are continuous](../../../../Topology/uniform-spaces/uniform-limit-theorem.md)
+- [Euclidean space](../../../../function-spaces/sobolev-embedding-theorem/e.md)
+- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
+- [Uniform limits of continuous functions are continuous](../../../../../Topology/uniform-spaces/uniform-limit-theorem.md)
 
 ## Proof depends on
 
 - [Countable dense subsets of compact sets](countable-dense-subsets-of-compact-sets.md)
 - [A uniformly Cauchy diagonal subsequence of curves](uniformly-cauchy-diagonal-subsequence.md)
-- [Supremum norm of a continuous map on a compact space](../../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/supremum-norm.md)
-- [Pointwise bounds for the uniform distance](../../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/pointwise-distance-bound.md)
+- [Supremum norm of a continuous map on a compact space](../../../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/supremum-norm.md)
+- [Pointwise bounds for the uniform distance](../../../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/pointwise-distance-bound.md)
 - [Completeness of continuous maps for compact convergence](complete-continuous-maps-for-compact-convergence.md)
-- [Uniform convergence on a compact domain](../../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/uniform-and-function-space-convergence.md)
+- [Uniform convergence on a compact domain](../../../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/uniform-and-function-space-convergence.md)
 
 ## Sources
 
@@ -32,4 +32,4 @@ Then there are a strictly increasing map $\varphi:\mathbb N\to\mathbb N$ and a c
 
 ## Related topics
 
-- [Arzelà–Ascoli in C([0,1])](../../../../Probability/convergence-of-measures/tightness-in-c-0-1-from-a-modulus-of-continuity/is-compact-closure-of-bounded-equicontin.md), the compact-closure form for scalar functions on the unit interval.
+- [Arzelà–Ascoli in C([0,1])](../../../../../Probability/convergence-of-measures/tightness-in-c-0-1-from-a-modulus-of-continuity/is-compact-closure-of-bounded-equicontin.md), the compact-closure form for scalar functions on the unit interval.

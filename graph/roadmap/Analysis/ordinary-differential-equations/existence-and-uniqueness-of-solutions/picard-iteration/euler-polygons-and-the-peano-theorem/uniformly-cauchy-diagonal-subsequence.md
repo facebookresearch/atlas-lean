@@ -19,17 +19,17 @@ There are strictly increasing maps $\sigma_r$ from the positive integers to them
 
 ## Depends on
 
-- [Euclidean space](../../../function-spaces/sobolev-embedding-theorem/e.md)
-- [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
-- [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
-- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
-- [The uniform Cauchy criterion in a pseudometric space](../../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/uniform-cauchy-criterion.md)
+- [Euclidean space](../../../../function-spaces/sobolev-embedding-theorem/e.md)
+- [Compact subset](../../../../../Topology/compactness/compact-subsets/compact-subset.md)
+- [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
+- [Separable space](../../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md)
+- [The uniform Cauchy criterion in a pseudometric space](../../../../banach-spaces/normed-spaces/two-norms-on-continuous-functions/uniform-cauchy-limits-in-the-maximum-norm/uniform-cauchy-criterion.md)
 
 ## Proof depends on
 
-- [Heine–Borel theorem](../../../../Topology/metric-spaces/heine-borel.md)
-- [Sequences in a compact set have convergent subsequences](../../../../Topology/topological-spaces/tendsto-subseq.md)
-- [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md)
+- [Heine–Borel theorem](../../../../../Topology/metric-spaces/heine-borel.md)
+- [Sequences in a compact set have convergent subsequences](../../../../../Topology/topological-spaces/tendsto-subseq.md)
+- [Compactness by finite subcovers](../../../../../Topology/compactness/compact-subsets/finite-subcover.md)
 
 ## Sources
 
