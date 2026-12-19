@@ -388,9 +388,8 @@ with each size occurring once. The statement records this partition by all its p
 for $D=T-(a + b)I$, a block of size $l$ contributes $\min(t,l)$ to $\dim\ker D^t$. If either
 index set is empty, the sum is empty and every nullity is zero.
 
-Source: T. Harima and J. Watanabe, *The Finite Free Extension of Artinian $K$-Algebras with the
-Strong Lefschetz Property*, Rend. Sem. Mat. Univ. Padova 110 (2003), 119–146,
-[Proposition 8(1)–(2), pp. 127–128](https://www.numdam.org/item/RSMUP_2003__110__119_0.pdf#page=9),
+Source: [T. Harima and J. Watanabe, *The Finite Free Extension of Artinian $K$-Algebras with the
+Strong Lefschetz Property* (Proposition 8(1)–(2), pp. 127–128)][harima2003finitefree],
 for the nilpotent Kronecker sum; the field has characteristic zero (p. 122). The scalar shift,
 explicit power-nullity formula and empty sizes are derived here. -/
 public theorem finrank_ker_pow_kroneckerSum_jordanBlock [CharZero K] (r s : ℕ) (a b : K) (t : ℕ) :
