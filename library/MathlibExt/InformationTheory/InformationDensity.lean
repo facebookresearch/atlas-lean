@@ -57,13 +57,18 @@ variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
 
 /-- **Information density.** Let $X$ and $Y$ be measurable spaces, let $P$ and $\mu$ be measures on
 $X \times Y$, let $P_X$ and $P_Y$ be the marginals of $P$ on $X$ and on $Y$, and let $P_X P_Y$ be
-their product measure on $X \times Y$. Let $f$ and $\bar f$ be the Radon–Nikodym derivatives of $P$
-and of $P_X P_Y$ with respect to $\mu$, that is, the densities with respect to $\mu$ of the parts of
-these measures that are absolutely continuous with respect to $\mu$ (taken to be $0$ when no
-Lebesgue decomposition with respect to $\mu$ exists), with a value $+\infty$ read as $0$, so that
-$f$ and $\bar f$ take values in $[0, \infty)$. For a real number $b$, the information density of
-$P$ with respect to $\mu$, in base $b$, is the function $i : X \times Y \to [-\infty, +\infty]$
-given by
+their product measure on $X \times Y$, with Mathlib's convention for products: when $P_Y$ is
+s-finite, $P_X P_Y$ is the measure $E \mapsto \int_X P_Y(\{y : (x, y) \in E\}) \, P_X(dx)$ on
+measurable sets $E$, so that $(P_X P_Y)(A \times B) = P_X(A) \, P_Y(B)$, and when $P_Y$ is not
+s-finite, $P_X P_Y$ is the zero measure. Let $f$ and $\bar f$ be the Radon–Nikodym derivatives of
+$P$ and of $P_X P_Y$ with respect to $\mu$, that is, the densities with respect to $\mu$ of the
+parts of these measures that are absolutely continuous with respect to $\mu$ (taken to be $0$ when
+no Lebesgue decomposition with respect to $\mu$ exists), with a value $+\infty$ read as $0$, so
+that $f$ and $\bar f$ take values in $[0, \infty)$. Here $f$ and $\bar f$ are the particular
+functions that Mathlib's Radon–Nikodym derivative chooses, not arbitrary versions of these
+densities, so the value of the information density at a given point depends on that choice. For
+a real number $b$, the information density of $P$ with respect to $\mu$, in base $b$, is the
+function $i : X \times Y \to [-\infty, +\infty]$ given by
 $$i(x, y) = \begin{cases} \log_b \dfrac{f(x, y)}{\bar f(x, y)}, & f(x, y) > 0 \text{ and }
 \bar f(x, y) > 0, \\ +\infty, & f(x, y) > 0 \text{ and } \bar f(x, y) = 0, \\ -\infty,
 & f(x, y) = 0 \text{ and } \bar f(x, y) > 0, \\ 0, & f(x, y) = \bar f(x, y) = 0, \end{cases}$$

@@ -2,7 +2,7 @@
 
 An expectation under the product $P_X P_Y$ of the marginals, restricted to where the information density exceeds $-\infty$, equals an expectation under the joint law $P_{X,Y}$ weighted by $\exp(-i)$.
 
-Let $\mathcal X$ and $\mathcal Y$ be measurable spaces, let $P_{X,Y}$ be a probability measure on $\mathcal X \times \mathcal Y$ with marginals $P_X$ and $P_Y$, and let $i$ be an [information density](information-density.md) of $P_{X,Y}$, with $\log$ and $\exp$ to its base $b > 1$. Let $(X, Y)$ be a random pair with law $P_{X,Y}$, and let $\bar X$ be a random element of $\mathcal X$ with law $P_X$, independent of $(X, Y)$. Then for every measurable function $g : \mathcal X \times \mathcal Y \to [0, +\infty]$,
+Let $\mathcal X$ and $\mathcal Y$ be measurable spaces, let $P_{X,Y}$ be a probability measure on $\mathcal X \times \mathcal Y$ with marginals $P_X$ and $P_Y$, and let $\mu$ be a σ-finite measure on $\mathcal X \times \mathcal Y$ with $P_{X,Y} \ll \mu$ and $P_X P_Y \ll \mu$, where $P_X P_Y$ is the product of the marginals of $P_{X,Y}$ (every set of $\mu$-measure $0$ has measure $0$ under both), and let $i$ be the [information density](information-density.md) of $P_{X,Y}$ with respect to $\mu$, with $\log$ and $\exp$ to its base $b > 1$. Let $(X, Y)$ be a random pair with law $P_{X,Y}$, and let $\bar X$ be a random element of $\mathcal X$ with law $P_X$, independent of $(X, Y)$. Then for every measurable function $g : \mathcal X \times \mathcal Y \to [0, +\infty]$,
 
 $$\mathbb E\big[g(\bar X, Y) \, 1\{i(\bar X; Y) > -\infty\}\big] = \mathbb E\big[g(X, Y) \exp(-i(X; Y))\big],$$
 
@@ -13,6 +13,8 @@ The page assumes that $g$ is measurable with values in $[0, +\infty]$.
 ## Depends on
 
 - [Information density](information-density.md)
+- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [σ-finite measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md)
 
 ## Proof depends on
 

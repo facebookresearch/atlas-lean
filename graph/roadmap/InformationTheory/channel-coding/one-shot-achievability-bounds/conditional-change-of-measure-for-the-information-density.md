@@ -2,7 +2,7 @@
 
 For almost every input $x$, an integral over the output law $P_Y$, restricted to where $i(x; \cdot)$ exceeds $-\infty$, equals the integral over the channel's output law $P_{Y \mid X = x}$ weighted by $\exp(-i(x; \cdot))$.
 
-Let $\mathcal X$ and $\mathcal Y$ be measurable spaces, let $P_{Y \mid X}$ be a Markov kernel from $\mathcal X$ to $\mathcal Y$ and let $P_X$ be a probability measure on $\mathcal X$. Let $P_{X,Y}$ be the joint law on $\mathcal X \times \mathcal Y$, with $P_{X,Y}(A \times B) = \int_A P_{Y \mid X}(B \mid x) \, P_X(dx)$ for measurable $A \subseteq \mathcal X$ and $B \subseteq \mathcal Y$, let $P_Y$ be its marginal on $\mathcal Y$, and let $i$ be an [information density](information-density.md) of $P_{X,Y}$, with $\exp$ to its base $b > 1$. Let $(X, Y)$ be a random pair with law $P_{X,Y}$ and let $\bar X$ be a random element of $\mathcal X$ with law $P_X$, independent of $(X, Y)$. For a measurable function $h : \mathcal X \times \mathcal Y \to [0, +\infty]$ and $x \in \mathcal X$, write
+Let $\mathcal X$ and $\mathcal Y$ be measurable spaces, let $P_{Y \mid X}$ be a Markov kernel from $\mathcal X$ to $\mathcal Y$ and let $P_X$ be a probability measure on $\mathcal X$. Let $P_{X,Y}$ be the joint law on $\mathcal X \times \mathcal Y$, with $P_{X,Y}(A \times B) = \int_A P_{Y \mid X}(B \mid x) \, P_X(dx)$ for measurable $A \subseteq \mathcal X$ and $B \subseteq \mathcal Y$, let $P_Y$ be its marginal on $\mathcal Y$, and let $\mu$ be a σ-finite measure on $\mathcal X \times \mathcal Y$ with $P_{X,Y} \ll \mu$ and $P_X P_Y \ll \mu$, where $P_X P_Y$ is the product of the marginals of $P_{X,Y}$ (every set of $\mu$-measure $0$ has measure $0$ under both), and let $i$ be the [information density](information-density.md) of $P_{X,Y}$ with respect to $\mu$, with $\exp$ to its base $b > 1$. Let $(X, Y)$ be a random pair with law $P_{X,Y}$ and let $\bar X$ be a random element of $\mathcal X$ with law $P_X$, independent of $(X, Y)$. For a measurable function $h : \mathcal X \times \mathcal Y \to [0, +\infty]$ and $x \in \mathcal X$, write
 
 $$\mathbb E[h(\bar X, Y) \mid \bar X = x] = \int h(x, y) \, P_Y(dy), \qquad \mathbb E[h(X, Y) \mid X = x] = \int h(x, y) \, P_{Y \mid X}(dy \mid x).$$
 
@@ -17,6 +17,8 @@ The page assumes that $g$ is measurable.
 ## Depends on
 
 - [Information density](information-density.md)
+- [Probability measure](../../../Probability/foundations/probability-measures/is-probability-measure.md)
+- [σ-finite measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md)
 
 ## Proof depends on
 

@@ -1,11 +1,14 @@
 # One-shot achievability (Shannon/Feinstein/DT bounds)
 
-This node collects one-shot achievability bounds for a channel $P_{Y \mid X}$ with input law $P_X$ and information density
-$i(x;y) = \log \frac{dP_{X,Y}}{d(P_X \times P_Y)}(x, y)$, with values in $[-\infty, +\infty]$ as in the source's Definition 18.1.
+This node collects one-shot achievability bounds for a channel $P_{Y \mid X}$ with input law $P_X$, joint law $P_{X,Y}$ and
+the [information density](information-density.md) $i$ of $P_{X,Y}$ with respect to a [σ-finite](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md) measure $\mu$ with $P_{X,Y} \ll \mu$ and
+$P_X P_Y \ll \mu$, with values in $[-\infty, +\infty]$ as in the source's Definition 18.1. When moreover $P_{X,Y} \ll P_X P_Y$,
+$i(x;y) = \log \frac{dP_{X,Y}}{d(P_X \times P_Y)}(x, y)$ for $P_{X,Y}$-almost every $(x, y)$.
 
 ## Depends on
 
 - [Information density](information-density.md)
+- [σ-finite measure](../../../MeasureTheory/measures/measures-and-countable-additivity/measures/sigma-finite.md)
 - [Code with $M$ messages and average error probability at most $\varepsilon$](m-epsilon-code.md)
 - [Code with $M$ messages and maximal error probability at most $\varepsilon$](m-epsilon-max-code.md)
 
