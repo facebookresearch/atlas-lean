@@ -92,11 +92,11 @@ private lemma sum_real_masses {ι : Type*} [Fintype ι] (r : PMF ι) :
   rw [he, ENNReal.toReal_one]
 
 /-- **Reciprocal tests for Hellinger affinity.**
-On a finite alphabet, assign
-each symbol a positive real test value. Add its expectation under the first
-law to the expectation of its reciprocal under the second. The greatest
-lower bound of these costs is twice the Bhattacharyya coefficient. An
-admissible test realizes that bound exactly when the laws have equal supports.
+Let `p` and `q` be probability mass functions on a finite alphabet. For a test `h` assigning
+each symbol a strictly positive real value, its cost is the expectation of `h` under `p` plus
+the expectation of `1/h` under `q`. The greatest lower bound of these costs over all such tests
+is twice the Bhattacharyya coefficient of `p` and `q`. This bound is the cost of some such test
+if and only if `p` and `q` have the same support.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
