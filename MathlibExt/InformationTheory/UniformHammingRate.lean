@@ -8,20 +8,23 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.SpecialFunctions.BinaryEntropy
+public import MathlibExt.InformationTheory.FiniteRateDistortion
+public import MathlibExt.Probability.ProbabilityMassFunction.Uniform
 import MathlibExt.InformationTheory.LogSum
+import MathlibExt.Probability.ProbabilityMassFunction.Marginal
 import Mathlib.Algebra.BigOperators.Field
 
 namespace InformationTheory
 
 open Finset Real
+open scoped NNReal ENNReal
 
 /-- **Uniform finite sources have an explicit Hamming rate–distortion curve.**
 For a uniform source on $m\ge2$ symbols and a positive probability-of-error budget $D$,
 put $s=\min(D,1-1/m)$. The least mutual information of a reproduction on the same alphabet
-is $\log m+(1-s)\log(1-s)+s\log(s/(m-1))$ nats. Uniform reconstruction with posterior
-probabilities $1-s$ on the matching symbol and $s/(m-1)$ on each other symbol attains it.
-Above the threshold the information cost is zero. Competitors may use any reproduction
-weights and posterior rows whose mixture is the source, including zero weights or entries.
+is $\log m+(1-s)\log(1-s)+s\log(s/(m-1))$ nats, and this least value is attained. Above the
+threshold, $D \ge 1-1/m$, the value is zero. Competitors may use any reproduction weights and
+posterior rows whose mixture is the source, including zero weights or entries.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part V, Exercise V.6, displayed uniform-source formula, p. 546. The exercise
@@ -40,6 +43,8 @@ public theorem uniform_hamming_rate {X : Type*} [Fintype X]
       err w r ≤ D ∧ a = info w r} v ∧ (1 - 1 / m ≤ D → v = 0) := by
   classical
   intro m s law info err v
+  -- The attaining pair: uniform reconstruction weights, posterior rows `1 - s` on the matching
+  -- symbol and `s / (m - 1)` on each other symbol.
   have m2 : (2:ℝ)≤m := by dsimp only [m]; exact_mod_cast card
   have m0 : 0<m := by linarith
   have t0 : 0<1-1/m := by rw [sub_pos,div_lt_one m0]; linarith
@@ -108,5 +113,136 @@ public theorem uniform_hamming_rate {X : Type*} [Fintype X]
     dsimp [A]
     rw [high h,sub_sub_cancel,one_div,log_inv]
     ring
+
+private lemma joint_apply {X : Type*} (p : PMF X) (W : X → PMF X) (x y : X) :
+    (p.bind fun x ↦ (W x).map (Prod.mk x)) (x, y) = p x * W x y := by
+  classical
+  rw [PMF.bind_apply, tsum_eq_single x]
+  · congr 1
+    rw [PMF.map_apply, tsum_eq_single y]
+    · simp
+    · intro z hz
+      simp [Ne.symm hz]
+  · intro a ha
+    simp [PMF.map_apply, Ne.symm ha]
+
+private lemma joint_fst {X : Type*} (p : PMF X) (W : X → PMF X) :
+    (p.bind fun x ↦ (W x).map (Prod.mk x)).map Prod.fst = p := by
+  rw [PMF.map_bind]
+  calc
+    (p.bind fun x => ((W x).map (Prod.mk x)).map Prod.fst) = p.bind PMF.pure := by
+      congr 1
+      funext x
+      rw [PMF.map_comp]
+      exact PMF.map_const _ _
+    _ = p := PMF.bind_pure _
+
+-- The joint law of a posterior description: information in nats and Hamming error.
+private lemma bridge {X : Type*} [Fintype X] [Nonempty X] [DecidableEq X] (q : PMF (X × X))
+    (w : X → ℝ) (r : X → X → ℝ) (rs : ∀ y, ∑ x, r y x = 1)
+    (hq : ∀ x y, (q (x, y)).toReal = w y * r y x)
+    (hX : ∀ x, ((q.map Prod.fst) x).toReal = 1 / (Fintype.card X : ℝ)) :
+    finiteMutualInformation q * log 2 =
+        log (Fintype.card X : ℝ) - ∑ y, w y * ∑ x, negMulLog (r y x) ∧
+      distortionMean (fun x y : X => if x = y then (0 : ℝ≥0) else 1) q =
+        ∑ y, w y * (1 - r y y) := by
+  have hY (y : X) : ((q.map Prod.snd) y).toReal = w y := by
+    rw [PMF.toReal_map_snd_apply]; simp_rw [hq, ← mul_sum, rs, mul_one]
+  have e (s : PMF X) : shannonEntropy s * log 2 = ∑ a, negMulLog (s a).toReal := by
+    rw [shannonEntropy, div_mul_cancel₀ _ (log_pos one_lt_two).ne']
+  have e2 : shannonEntropy q * log 2 =
+      ∑ y, negMulLog (w y) + ∑ y, w y * ∑ x, negMulLog (r y x) := by
+    rw [shannonEntropy, div_mul_cancel₀ _ (log_pos one_lt_two).ne', Fintype.sum_prod_type,
+      sum_comm]
+    simp_rw [hq, negMulLog_mul, sum_add_distrib, ← sum_mul, rs, one_mul, ← mul_sum]
+  constructor
+  · rw [finiteMutualInformation_eq, add_sub_assoc, add_mul, sub_mul, e, e, e2]
+    simp_rw [hX, hY]
+    simp only [sum_const, card_univ, nsmul_eq_mul, negMulLog, one_div, log_inv]
+    have : (Fintype.card X : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
+    field_simp
+    ring
+  · rw [distortionMean, Fintype.sum_prod_type, sum_comm]
+    refine sum_congr rfl fun y _ ↦ ?_
+    have t (x : X) : (q (x, y)).toReal * ((if x = y then (0 : ℝ≥0) else 1 : ℝ≥0) : ℝ) =
+        w y * r y x - (if x = y then w y * r y x else 0) := by
+      rw [hq]; split_ifs <;> simp
+    simp_rw [t, sum_sub_distrib, sum_ite_eq', mem_univ, ite_true, ← mul_sum, rs]; ring
+
+/-- **The Hamming rate–distortion function of a uniform finite source.**
+Let $X$ be a finite alphabet with $m \ge 2$ symbols, let $p$ be the uniform law on $X$ and let
+$d(x,y)$ be $0$ if $x = y$ and $1$ otherwise. For a budget $D > 0$, put $s=\min(D,1-1/m)$. Then
+`finiteRateDistortion p d D`, the infimum in bits of the mutual information over reconstruction
+channels with expected distortion at most $D$, equals
+$(\log m+(1-s)\log(1-s)+s\log(s/(m-1)))/\log 2$.
+
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
+of August 16, 2024, Part V, Exercise V.6, displayed uniform-source formula, p. 546. The
+evaluation of this finite rate–distortion function for positive budgets is proved here.
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+public theorem uniform_hamming_finiteRateDistortion {X : Type*} [Fintype X] [Nonempty X]
+    [DecidableEq X] (card : 2 ≤ Fintype.card X) (D : ℝ) (dp : 0 < D) :
+    let m : ℝ := Fintype.card X
+    let s := min D (1 - 1 / m)
+    finiteRateDistortion (PMF.uniformFintype X) (fun x y : X => if x = y then (0 : ℝ≥0) else 1)
+        D = ENNReal.ofReal ((log m + (1 - s) * log (1 - s) + s * log (s / (m - 1))) / log 2) := by
+  intro m s
+  obtain ⟨⟨mem, low⟩, -⟩ := uniform_hamming_rate card D dp
+  have m0 : (0 : ℝ) < m := Nat.cast_pos.mpr Fintype.card_pos
+  have l2 : (0 : ℝ) < log 2 := log_pos one_lt_two
+  set p := PMF.uniformFintype X
+  have pm (x : X) : (p x).toReal = 1 / m := by
+    simp [p, PMF.uniformFintype_apply, m]
+  apply le_antisymm
+  · obtain ⟨w, r, wl, rl, col, feas, hv⟩ := mem
+    have Wsum (x : X) : ∑ y, ENNReal.ofReal (m * w y * r y x) = 1 := by
+      rw [← ENNReal.ofReal_sum_of_nonneg fun y _ ↦
+        mul_nonneg (mul_nonneg m0.le (wl.1 y)) ((rl y).1 x)]
+      simp_rw [mul_assoc, ← mul_sum, col x]; rw [mul_one_div_cancel m0.ne', ENNReal.ofReal_one]
+    let W (x : X) : PMF X := PMF.ofFintype (fun y ↦ ENNReal.ofReal (m * w y * r y x)) (Wsum x)
+    let q := p.bind fun x ↦ (W x).map (Prod.mk x)
+    have hq (x y : X) : (q (x, y)).toReal = w y * r y x := by
+      rw [joint_apply, ENNReal.toReal_mul, pm]
+      change 1 / m * (ENNReal.ofReal (m * w y * r y x)).toReal = _
+      rw [ENNReal.toReal_ofReal (mul_nonneg (mul_nonneg m0.le (wl.1 y)) ((rl y).1 x))]
+      field_simp
+    have hX (x : X) : ((q.map Prod.fst) x).toReal = 1 / m := by rw [joint_fst, pm]
+    obtain ⟨hI, hd⟩ := bridge q w r (fun y ↦ (rl y).2) hq hX
+    refine iInf_le_of_le W (iInf_le_of_le (hd.trans_le feas) ?_)
+    apply ENNReal.ofReal_le_ofReal
+    rw [hv]; change finiteMutualInformation q ≤ _
+    rw [le_div_iff₀ l2, hI]
+  · refine le_iInf fun W ↦ le_iInf fun hD ↦ ?_
+    let q := p.bind fun x ↦ (W x).map (Prod.mk x)
+    let w (y : X) : ℝ := ∑ x, (q (x, y)).toReal
+    let r (y x : X) : ℝ := if w y = 0 then 1 / m else (q (x, y)).toReal / w y
+    have qn (x y : X) : 0 ≤ (q (x, y)).toReal := ENNReal.toReal_nonneg
+    have wn (y : X) : 0 ≤ w y := sum_nonneg fun x _ ↦ qn x y
+    have zero (x y : X) (h : w y = 0) : (q (x, y)).toReal = 0 :=
+      (sum_eq_zero_iff_of_nonneg (fun x _ ↦ qn x y)).mp h x (mem_univ x)
+    have hq (x y : X) : (q (x, y)).toReal = w y * r y x := by
+      by_cases h : w y = 0
+      · rw [zero x y h, h, zero_mul]
+      · simp only [r, h, ite_false]; field_simp
+    have rn (y x : X) : 0 ≤ r y x := by
+      by_cases h : w y = 0
+      · simp only [r, h, ite_true]; positivity
+      · simp only [r, h, ite_false]; exact div_nonneg (qn x y) (wn y)
+    have rs (y : X) : ∑ x, r y x = 1 := by
+      by_cases h : w y = 0
+      · simp only [r, h, ite_true, sum_const, card_univ, nsmul_eq_mul]
+        exact mul_one_div_cancel m0.ne'
+      · simp only [r, h, ite_false, ← sum_div]; exact div_self h
+    have hX (x : X) : ((q.map Prod.fst) x).toReal = 1 / m := by rw [joint_fst, pm]
+    obtain ⟨hI, hd⟩ := bridge q w r rs hq hX
+    have col (x : X) : ∑ y, w y * r y x = 1 / m := by
+      simp_rw [← hq]; rw [← PMF.toReal_map_fst_apply, hX]
+    have wsum : ∑ y, w y = 1 := by
+      have := sum_congr rfl fun x (_ : x ∈ univ) ↦ col x
+      rw [sum_comm] at this; simp_rw [← mul_sum, rs, mul_one] at this
+      rw [this, sum_const, card_univ, nsmul_eq_mul]; exact mul_one_div_cancel m0.ne'
+    have bound := low ⟨w, r, ⟨wn, wsum⟩, fun y ↦ ⟨rn y, rs y⟩, col, hd.symm.trans_le hD, rfl⟩
+    apply ENNReal.ofReal_le_ofReal
+    rw [div_le_iff₀ l2, hI]; exact bound
 
 end InformationTheory
