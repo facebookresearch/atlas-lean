@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Coding.PlotkinErrorErasureDecoder
+import MathlibExt.InformationTheory.GeneralizedMinimumDistance
 import Mathlib.Algebra.Field.ZMod
 import Mathlib.Data.Fin.VecNotation
 
@@ -16,7 +17,7 @@ import Mathlib.Data.Fin.VecNotation
 
 namespace Cslib.CodingTheory.PlotkinDecoderTests
 
-open PlotkinDecoder Finset
+open PlotkinDecoder Finset InformationTheory.GMD
 
 private abbrev F := ZMod 2
 private abbrev Word := Fin 8 → F
@@ -24,36 +25,38 @@ private abbrev Obs := Fin 8 → Option F
 private def C : Set Word := {0, 1}
 
 -- Both constituents are binary repetition codes of length eight. Ties go to zero.
-private def U (z : Obs) : Word := if charge z (1 : Word) < 8 then 1 else 0
+private def U (z : Obs) : Word := if weightedCost (1 : Word) z < 8 then 1 else 0
 private def V (y : Word) : Word := U (fun i ↦ some (y i))
 
-private lemma complementary (z : Obs) : charge z (0 : Word) + charge z (1 : Word) = 16 := by
+private lemma complementary (z : Obs) :
+    weightedCost (0 : Word) z + weightedCost (1 : Word) z = 16 := by
   calc _ = ∑ _ : Fin 8, 2 := by
-         simp only [charge, card_filter, mul_sum, ← sum_add_distrib, Pi.zero_apply, Pi.one_apply]
+         simp only [weightedCost, card_filter, mul_sum, ← sum_add_distrib, Pi.zero_apply,
+           Pi.one_apply]
          apply sum_congr rfl
          intro i _
          exact (show ∀ b : Option F,
-           (2 * (if b.isSome ∧ b ≠ some 0 then 1 else 0) + (if b = none then 1 else 0)) +
-           (2 * (if b.isSome ∧ b ≠ some 1 then 1 else 0) + (if b = none then 1 else 0)) = 2
+           (2 * (if b ≠ none ∧ b ≠ some 0 then 1 else 0) + (if b = none then 1 else 0)) +
+           (2 * (if b ≠ none ∧ b ≠ some 1 then 1 else 0) + (if b = none then 1 else 0)) = 2
            by decide) (z i)
        _ = 16 := by simp
 
-private lemma U_correct (u : Word) (hu : u ∈ C) (z : Obs) (h : charge z u < 8) : U z = u := by
+private lemma U_correct (u : Word) (hu : u ∈ C) (z : Obs) (h : weightedCost u z < 8) : U z = u := by
   obtain rfl | rfl : u = 0 ∨ u = 1 := by simpa [C] using hu
   · have := complementary z
-    simp [U, show ¬charge z (1 : Word) < 8 by omega]
+    simp [U, show ¬weightedCost (1 : Word) z < 8 by omega]
   · simp [U, h]
 
 private lemma V_correct (v : Word) (hv : v ∈ C) (y : Word) (h : 2 * hammingDist y v < 8) :
-    V y = v := U_correct v hv _ (by simpa [charge, hammingDist] using h)
+    V y = v := U_correct v hv _ (by simpa [weightedCost, hammingDist] using h)
 
 private def y₁ : Word := ![0, 0, 1, 1, 1, 1, 1, 1]
 private def y₂ : Word := ![1, 0, 0, 0, 0, 0, 0, 0]
 
 -- Transmit (1,1), hence halves (1,0). The two errors in the first column agree after correction
--- but are wrong; the one error in the next column gives an erasure. The charge is exactly three.
+-- but are wrong; the one error in the next column gives an erasure. The weighted cost is three.
 example : let z := agreement y₁ (y₂ - (1 : Word))
-    z 0 = some 0 ∧ z 1 = none ∧ charge z (1 : Word) = 3 ∧ decode U V y₁ y₂ = (1, 1) := by
+    z 0 = some 0 ∧ z 1 = none ∧ weightedCost (1 : Word) z = 3 ∧ decode U V y₁ y₂ = (1, 1) := by
   refine ⟨by decide, by decide, by decide, ?_⟩
   exact decode_correct C C (d₁ := 8) (d₂ := 8) U V U_correct V_correct (by simp [C])
     (by simp [C]) (by decide)

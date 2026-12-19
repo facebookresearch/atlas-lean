@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.InformationTheory.Hamming
+public import MathlibExt.InformationTheory.GeneralizedMinimumDistance
 
 /-!
 # Two-stage error-and-erasure decoding for the Plotkin construction
@@ -24,23 +25,9 @@ verified over additive commutative groups under the stated decoder contracts.
 
 namespace Cslib.CodingTheory.PlotkinDecoder
 
-open Finset
+open Finset InformationTheory.GMD
 
 variable {ι A : Type*} [DecidableEq A]
-
-/-- **Error-and-erasure charge against a transmitted word.**
-On a finite coordinate set, compare an option-valued observation $z$ with a word $u$ over any
-alphabet with decidable equality. Each erased symbol (`none`) costs one, each supplied wrong
-symbol costs two, and a supplied correct symbol costs zero. Thus the total is $2e+s$ for $e$
-errors among unerased positions and $s$ erased positions.
-
-Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
-Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
-version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48. The exercise gives the first decoder
-the budget 2e+s<d₁. Here a charge of two per error and one per absent symbol realizes that
-budget on an arbitrary decidable alphabet. -/
-def charge [Fintype ι] (z : ι → Option A) (u : ι → A) : ℕ :=
-  2 * #{i | (z i).isSome ∧ z i ≠ some (u i)} + #{i | z i = none}
 
 /-- **Keep matching symbols and erase disagreements.**
 Given words $a,b$ on the same coordinate set over an alphabet with decidable equality, return
@@ -75,18 +62,20 @@ def decode (U : (ι → Option A) → (ι → A)) (V : (ι → A) → (ι → A)
 Over an additive commutative group with decidable equality, take any words $u,v,y_1,y_2$ on a
 finite coordinate set. Count $E$ symbol errors between the received halves $(y_1,y_2)$ and the
 transmitted halves $(u,u+v)$. The difference word $y_2-y_1$ has at most $E$ errors relative to
-$v$. Comparing $y_1$ and $y_2-v$ also gives charge at most $E$ relative to $u$: a disagreement
-consumes at least one original error, and an agreed but wrong symbol requires two.
+$v$. Keeping the entries where $y_1$ and $y_2-v$ agree and erasing the others gives a word whose
+weighted cost `weightedCost` relative to $u$ (two per supplied wrong symbol, one per erasure) is
+at most $E$: a disagreement consumes at least one original error, and an agreed but wrong symbol
+requires two.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding
 Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf),
 version of August 26, 2025, §2.7, Exercise 2.19(3), p. 48. The exercise asks to justify
 recovery inside half the Plotkin distance. Here a coordinatewise proof shows that the original
-error count bounds both the error count in the difference and the error-erasure charge after
+error count bounds both the error count in the difference and the weighted cost after
 comparison. -/
 theorem charge_bounds [Fintype ι] (u v y₁ y₂ : ι → A) :
     let E := hammingDist y₁ u + hammingDist y₂ (u + v)
-    hammingDist (y₂ - y₁) v ≤ E ∧ charge (agreement y₁ (y₂ - v)) u ≤ E := by
+    hammingDist (y₂ - y₁) v ≤ E ∧ weightedCost u (agreement y₁ (y₂ - v)) ≤ E := by
   intro E
   have diff (a b s t : A) : (if b - a ≠ t then 1 else 0) ≤
       (if a ≠ s then 1 else 0) + (if b ≠ s + t then 1 else 0) := by
@@ -102,7 +91,7 @@ theorem charge_bounds [Fintype ι] (u v y₁ y₂ : ι → A) :
   constructor
   · simpa only [E, hammingDist, card_filter, Pi.add_apply, Pi.sub_apply, sum_add_distrib] using
       (sum_le_sum (s := univ) fun i _ ↦ diff (y₁ i) (y₂ i) (u i) (v i))
-  · unfold charge
+  · unfold weightedCost
     rw [card_filter, card_filter, mul_sum]
     dsimp only [E]
     rw [hammingDist, hammingDist, card_filter, card_filter, ← sum_add_distrib, ← sum_add_distrib]
@@ -126,7 +115,7 @@ to ⌊(d−1)/2⌋ in its q-ary linear construction. Here the decoder contracts 
 whenever 2E<min(2d₁,d₂), without a linearity or runtime assumption. -/
 theorem decode_correct [Fintype ι] (C₁ C₂ : Set (ι → A)) {d₁ d₂ : ℕ}
     (U : (ι → Option A) → (ι → A)) (V : (ι → A) → (ι → A))
-    (hU : ∀ u ∈ C₁, ∀ z, charge z u < d₁ → U z = u)
+    (hU : ∀ u ∈ C₁, ∀ z, weightedCost u z < d₁ → U z = u)
     (hV : ∀ v ∈ C₂, ∀ z, 2 * hammingDist z v < d₂ → V z = v)
     {u v : ι → A} (hu : u ∈ C₁) (hv : v ∈ C₂) {y₁ y₂ : ι → A}
     (h : 2 * (hammingDist y₁ u + hammingDist y₂ (u + v)) < min (2 * d₁) d₂) :
