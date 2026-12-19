@@ -13,7 +13,7 @@ $$
 
 ## Proof depends on
 
-- [Double commutant characterization of von Neumann algebras](../von-neumann-bicommutant-theorem/von-neumann-double-commutant-tfae.md)
+- [Double commutant characterization of von Neumann algebras](../von-neumann-algebras/von-neumann-bicommutant-theorem/von-neumann-double-commutant-tfae.md)
 
 ## Expansion
 
