@@ -25,7 +25,7 @@ is a dense $G_\delta$ in $X$: it is a countable intersection of open sets and me
 - [Pointwise bound by the uniform norm](pointwise-bound-by-the-uniform-norm.md): applied to differences at the endpoints.
 - [The set where two continuous maps into a Hausdorff space agree is closed](../../../../../Topology/general-topology/hausdorff-separation/hausdorff-agreement-set-closed.md)
 - [Completeness of a closed subset](completeness-of-a-closed-subset.md)
-- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../../operator-theory/bounded-operators/uniform-boundedness-principle/uniform-boundedness-principle.md)
+- [Uniform boundedness principle (Banach–Steinhaus theorem)](../../../../operator-theory/bounded-operators/operator-norms-open-mapping-uniform-boundedness/uniform-boundedness-principle/uniform-boundedness-principle.md)
 - [Baire category theorem for completely pseudometrizable spaces](../../../../../Topology/general-topology/baire-category-theorem.md)
 - [A countable intersection of open sets is a $G_\delta$](countable-open-intersection.md)
 
