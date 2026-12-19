@@ -16,3 +16,6 @@
 - [Monic polynomials close in L1 norm have the same degree](nat-degree-eq-of-monic-of-l1-norm-sub-lt.md)
 - [Cauchy radii and polynomial multipliers](cauchy-radii-and-polynomial-multipliers/README.md)
 - [Root bound by the L1 norm](aeval-lt-l1-norm-of-monic-of-aeval-eq-ze.md)
+- [Forward binomial bound for a polynomial factor coefficient](forward-binomial-bound-for-a-factor-coefficient.md)
+- [Reversal preserves polynomial factorizations](reversal-preserves-polynomial-factorizations.md)
+- [Reversed binomial bound for a polynomial factor coefficient](reversed-binomial-bound-for-a-factor-coefficient.md)
