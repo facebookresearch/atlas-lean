@@ -19,6 +19,7 @@ import CSLibExt.Computability.Complexity.PolynomialEncoding.Frame
 import CSLibExt.Computability.Complexity.PolynomialEncoding.UnaryNat
 import CSLibExt.Computability.Complexity.FramedCNF.Block
 import CSLibExt.Computability.Complexity.Host
+import CSLibExt.Complexity.KeyTheorems.PHCollapse
 import CSLibExt.Complexity.Parameterized.PermutationConsensus.Internal.Stacks.ClosestBinarySucc
 import Mathlib.Tactic.Linarith
 
@@ -144,8 +145,9 @@ private theorem push_step {K Λ : Type} [DecidableEq K]
     Run M 1 ⟨some self, v, S⟩ ⟨some next, v, update S b (c :: S b)⟩ :=
   Run.single (by simp [hM, TM2.stepAux])
 
--- Generic comparison of two unary stacks `a` and `b` using empty scratch `t`,
--- preserving `a`, emptying `b` and `t`, and branching to `onEq`, `onLt`, or `onGt`.
+-- Generic comparison of two unary stacks `a` and `b` with scratch `t` holding `tc` ones; ends with
+-- `a` holding `vc + tc` ones (so `a` is preserved when `t` starts empty), `b` and `t` empty, and
+-- branching to `onEq`, `onLt`, or `onGt`.
 private theorem cmpLoop_run {K Λ : Type} [DecidableEq K]
     {M : Λ → TM2.Stmt (fun _ : K => Bool) Λ Bool}
     {a b t : K} {self dr rsEq rsLt rsGt onEq onLt onGt : Λ}
@@ -778,11 +780,8 @@ theorem polyRepeatBlock {fn fb : List Bool → List Bool}
     have h := hn.comp hsc
     rwa [show scan (fun () _ => ((), tok1)) (fun () => []) () ∘ fn =
       fun x => (List.replicate (fn x).length tok1).flatten from funext fun x => hfeq (fn x)] at h
-  have hnil : IsPolyTime (fun _ : List Bool => ([] : List Bool)) := by
-    have hsc := polyScan (fun () _ => ((), ([] : List Bool))) (fun () => []) ()
-    have heq : scan (fun () _ => ((), ([] : List Bool))) (fun () => []) () = fun _ => [] :=
-      funext fun x => by induction x with | nil => rfl | cons _ _ ih => simpa [scan] using ih
-    rwa [heq] at hsc
+  have hnil : IsPolyTime (fun _ : List Bool => ([] : List Bool)) :=
+    MetaMathlibExt.Complexity.KeyTheorems.PHCollapse.polyConst []
   have h := polySubst4 htmpl hb hnil hnil hnil
   have heq : (fun x => subst4Eval (fb x) [] [] [] (List.replicate (fn x).length tok1).flatten) =
       fun x => (List.replicate (fn x).length (fb x)).flatten := funext fun x => by

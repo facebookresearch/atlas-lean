@@ -11,7 +11,12 @@ module
 import CSLibExt.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.PolyComponents
 
 /-!
-Smoke tests for the polynomial-time bitstring primitives in `Internal.PolyComponents`.
+Smoke tests for the polynomial-time bitstring primitives in `Internal.PolyComponents`:
+- `subst4Eval` on the empty template and all six prefix-free tokens;
+- `descRuns` for sizes `0`, `1`, and `2` in both multiplicity modes;
+- `gridVE` for zero dimensions and a `1 x 2` grid;
+- `portGridFn` on the empty graph and a 3-vertex single-edge graph via `portGridFn_encodeE`;
+- type checks for `isPolyTime_unaryToBin`, `isPolyTime_maskToArcs`, and `isPolyTime_portGridFn`.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.MPMParallelTwoMachinesUnitChainsWeightedCompletion.Internal.PolyComponents
@@ -49,7 +54,8 @@ example : portGridFn (encodeE 3 [(0, 1)]) =
 example : IsPolyTime (fun xs : List Bool => Computability.encodeNat xs.length) :=
   isPolyTime_unaryToBin
 
-example : IsPolyTime (fun bs : List Bool => MetaMathlibExt.BitstringEncoding.bitEncode (arcsFrom 0 bs)) :=
+example : IsPolyTime
+    (fun bs : List Bool => MetaMathlibExt.BitstringEncoding.bitEncode (arcsFrom 0 bs)) :=
   isPolyTime_maskToArcs
 
 example : IsPolyTime portGridFn := isPolyTime_portGridFn
