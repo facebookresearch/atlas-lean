@@ -80,7 +80,6 @@ def subsequenceCountDFA (u : List α) (r : ZMod m) :
 
 /-- **Prefix-count invariant.** After reading $w$, coordinate $i$ is the count of the prefix
 of $u$ of length $i$ in the list of all subsequences of $w$, cast to $\mathbb Z/m\mathbb Z$.
-In particular the empty prefix is counted once, even when the input is empty.
 
 Source: Jeff Erickson, *Models of Computation*, Spring 2018, Lecture 3, “Finite-State Machines”,
 Exercise 1(h), printed p. 21 (PDF p. 56),
