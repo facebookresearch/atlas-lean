@@ -59,13 +59,13 @@ def monoEpiSubobjectQuotientIso {A B Z : C} (i : B ⟶ A) [Mono i] (p : B ⟶ Z)
   exact e ≪≫ w
 
 
+set_option backward.isDefEq.respectTransparency.types false in
 /-- Let i : B ⟶ A be monic and p : B ⟶ Z be epic in an abelian C.
 Let h : Subobject.mk (kernel.ι p ≫ i) ≤ Subobject.mk i and put
 l = Subobject.ofLE (Subobject.mk (kernel.ι p ≫ i)) (Subobject.mk i) h.
 The isomorphism χ : cokernel l ≅ Z satisfies
 cokernel.π l ≫ χ.hom = (Subobject.underlyingIso i).hom ≫ p.
 -/
-set_option backward.isDefEq.respectTransparency.types false in
 theorem monoEpiSubobjectQuotientIso_hom {A B Z : C}
     (i : B ⟶ A) [Mono i] (p : B ⟶ Z) [Epi p]
     (h : Subobject.mk (kernel.ι p ≫ i) ≤ Subobject.mk i) :

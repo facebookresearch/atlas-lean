@@ -29,8 +29,8 @@ noncomputable def sequentialComplexProductDifference
     (K : ℕ → HomologicalComplex C c)
     (b : ∀ n : ℕ, K (n + 1) ⟶ K n) (p : Fan K) (hp : IsLimit p) :
     p.pt ⟶ p.pt :=
-  𝟙 p.pt - hp.lift
-    (Fan.mk p.pt (fun n => p.π.app (Discrete.mk (n + 1)) ≫ b n))
+  𝟙 p.pt - (hp.lift
+    (Fan.mk p.pt (fun n : ℕ => p.proj (n + 1) ≫ b n)) : p.pt ⟶ p.pt)
 
 /-- Projection to factor `n` reads the product difference as the `n`th
 projection minus the next projection followed by its bonding map.
@@ -38,12 +38,14 @@ projection minus the next projection followed by its bonding map.
 theorem sequentialComplexProductDifference_projection
     (K : ℕ → HomologicalComplex C c)
     (b : ∀ n : ℕ, K (n + 1) ⟶ K n) (p : Fan K) (hp : IsLimit p) (n : ℕ) :
-    sequentialComplexProductDifference K b p hp ≫ p.π.app (Discrete.mk n) =
-      p.π.app (Discrete.mk n) - p.π.app (Discrete.mk (n + 1)) ≫ b n := by
+    sequentialComplexProductDifference K b p hp ≫ p.proj n =
+      p.proj n - p.proj (n + 1) ≫ b n := by
   unfold sequentialComplexProductDifference
-  rw [Preadditive.sub_comp, Category.id_comp,
-    hp.fac (Fan.mk p.pt (fun k => p.π.app (Discrete.mk (k + 1)) ≫ b k))
-      (Discrete.mk n)]
+  rw [Preadditive.sub_comp, Category.id_comp]
+  have h := hp.fac (Fan.mk p.pt (fun k : ℕ => p.proj (k + 1) ≫ b k)) (Discrete.mk n)
+  change (hp.lift (Fan.mk p.pt (fun k : ℕ => p.proj (k + 1) ≫ b k)) : p.pt ⟶ p.pt) ≫
+    p.proj n = p.proj (n + 1) ≫ b n at h
+  rw [h]
 
 /-- The recursive product section in one component of a sequential family of
 complexes. Its domain and codomain are the component of the Fan point.
@@ -53,10 +55,10 @@ noncomputable def splitSequentialComplexProductTermSection
     (s : ∀ n : ℕ, ∀ i : ι, (K n).X i ⟶ (K (n + 1)).X i)
     (p : Fan K)
     (hp : ∀ i : ι, IsLimit
-      (Fan.mk (p.pt.X i) (fun n => (p.π.app (Discrete.mk n)).f i)))
+      (Fan.mk (p.pt.X i) (fun n : ℕ => ((p.proj n).f i : p.pt.X i ⟶ (K n).X i))))
     (i : ι) : p.pt.X i ⟶ p.pt.X i :=
   splitSequentialProductSection (fun n => (K n).X i) (fun n => s n i)
-    (Fan.mk (p.pt.X i) (fun n => (p.π.app (Discrete.mk n)).f i)) (hp i)
+    (Fan.mk (p.pt.X i) (fun n : ℕ => ((p.proj n).f i : p.pt.X i ⟶ (K n).X i))) (hp i)
 
 /-- Degreewise bond sections make the recursive component section a right
 inverse of any complex operator with the product-difference projections.
@@ -68,17 +70,20 @@ theorem splitSequentialComplexProductTermSection_comp_difference
     (hs : ∀ n : ℕ, ∀ i : ι, s n i ≫ (b n).f i = 𝟙 ((K n).X i))
     (p : Fan K)
     (hp : ∀ i : ι, IsLimit
-      (Fan.mk (p.pt.X i) (fun n => (p.π.app (Discrete.mk n)).f i)))
+      (Fan.mk (p.pt.X i) (fun n : ℕ => ((p.proj n).f i : p.pt.X i ⟶ (K n).X i))))
     (δ : p.pt ⟶ p.pt)
-    (hδ : ∀ n : ℕ, δ ≫ p.π.app (Discrete.mk n) =
-      p.π.app (Discrete.mk n) - p.π.app (Discrete.mk (n + 1)) ≫ b n)
+    (hδ : ∀ n : ℕ, δ ≫ p.proj n =
+      p.proj n - p.proj (n + 1) ≫ b n)
     (i : ι) :
     splitSequentialComplexProductTermSection K s p hp i ≫ δ.f i = 𝟙 (p.pt.X i) := by
-  exact splitSequentialProductSection_comp_difference
+  apply splitSequentialProductSection_comp_difference
     (fun n => (K n).X i) (fun n => (b n).f i) (fun n => s n i)
     (fun n => hs n i)
-    (Fan.mk (p.pt.X i) (fun n => (p.π.app (Discrete.mk n)).f i)) (hp i) (δ.f i)
-    (fun n => congrArg (fun u : p.pt ⟶ K n => u.f i) (hδ n))
+    (Fan.mk (p.pt.X i) (fun n : ℕ => ((p.proj n).f i : p.pt.X i ⟶ (K n).X i)))
+    (hp i) (δ.f i)
+  intro n
+  have h := congrArg (fun u : p.pt ⟶ K n => u.f i) (hδ n)
+  simpa only [HomologicalComplex.comp_f, HomologicalComplex.sub_f_apply] using h
 
 /-- A product-difference morphism of complexes is epic when its bonds
 have degreewise sections and the displayed component Fans are product limits.
@@ -90,22 +95,21 @@ theorem splitSequentialComplexProductDifference_epi
     (hs : ∀ n : ℕ, ∀ i : ι, s n i ≫ (b n).f i = 𝟙 ((K n).X i))
     (p : Fan K)
     (hp : ∀ i : ι, IsLimit
-      (Fan.mk (p.pt.X i) (fun n => (p.π.app (Discrete.mk n)).f i)))
+      (Fan.mk (p.pt.X i) (fun n : ℕ => ((p.proj n).f i : p.pt.X i ⟶ (K n).X i))))
     (δ : p.pt ⟶ p.pt)
-    (hδ : ∀ n : ℕ, δ ≫ p.π.app (Discrete.mk n) =
-      p.π.app (Discrete.mk n) - p.π.app (Discrete.mk (n + 1)) ≫ b n) :
+    (hδ : ∀ n : ℕ, δ ≫ p.proj n =
+      p.proj n - p.proj (n + 1) ≫ b n) :
     Epi δ := by
-  constructor
-  intro Y u v huv
-  apply HomologicalComplex.hom_ext
+  apply HomologicalComplex.epi_of_epi_f δ
   intro i
-  letI : Epi (δ.f i) := splitSequentialProductDifference_epi
+  apply splitSequentialProductDifference_epi
     (fun n => (K n).X i) (fun n => (b n).f i) (fun n => s n i)
     (fun n => hs n i)
-    (Fan.mk (p.pt.X i) (fun n => (p.π.app (Discrete.mk n)).f i)) (hp i) (δ.f i)
-    (fun n => congrArg (fun a : p.pt ⟶ K n => a.f i) (hδ n))
-  exact (cancel_epi (δ.f i)).1
-    (congrArg (fun a : p.pt ⟶ Y => a.f i) huv)
+    (Fan.mk (p.pt.X i) (fun n : ℕ => ((p.proj n).f i : p.pt.X i ⟶ (K n).X i)))
+    (hp i) (δ.f i)
+  intro n
+  have h := congrArg (fun a : p.pt ⟶ K n => a.f i) (hδ n)
+  simpa only [HomologicalComplex.comp_f, HomologicalComplex.sub_f_apply] using h
 
 /-- The constructed product-difference operator on the limit complex
 is epic under degreewise split bonds and component product limits.
@@ -117,8 +121,8 @@ theorem sequentialComplexProductDifference_epi
     (hs : ∀ n : ℕ, ∀ i : ι, s n i ≫ (b n).f i = 𝟙 ((K n).X i))
     (p : Fan K) (hp : IsLimit p)
     (hpX : ∀ i : ι, IsLimit
-      (Fan.mk (p.pt.X i) (fun n => (p.π.app (Discrete.mk n)).f i))) :
-    Epi (sequentialComplexProductDifference K b p hp) := by
+      (Fan.mk (p.pt.X i) (fun n : ℕ => ((p.proj n).f i : p.pt.X i ⟶ (K n).X i)))) :
+    Epi (sequentialComplexProductDifference K b p hp : p.pt ⟶ p.pt) := by
   exact splitSequentialComplexProductDifference_epi K b s hs p hpX
     (sequentialComplexProductDifference K b p hp)
     (fun n => sequentialComplexProductDifference_projection K b p hp n)
