@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "layer": "Free right-action and tensor prerequisites for ordinary two-sided bars",
+  "provenance_kind": "original-body-adaptation",
+  "attribution": "Original source author lines are preserved. These rows record source bodies and their Atlas adaptations rather than a shared upstream pin.",
+  "body_hash_definition": "SHA-256 of the original or Atlas file beginning at its module declaration.",
+  "canonical_free_module": "MathlibExt.AlgebraicTopology.SpectraSource.CategoryTheory.Monoidal.Mod.Free.Basic",
+  "qualification": {
+    "lean": "4.36.0",
+    "production_modules": 10,
+    "public_clients": 1,
+    "new_source_compilation": "Three affected production owners and the extended public client requalified on SDK36; seven source-identical unaffected producer receipts retained in their authentic import contexts.",
+    "dependency_baseline": "Existing Main dependency source bytes matched a trusted stock SDK36 cache and its healthy native parts.",
+    "declaration_readbacks": 22,
+    "allowed_axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ],
+    "full_build": "Delegated to Atlas CI."
+  },
+  "sources": [
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/RightModuleFree.lean",
+      "provenance_kind": "original-body-adaptation",
+      "original_source_sha256": "098e03ee4741f806bc87fd2ab13f17ec96ace7bee937681e4b94842c9059d151",
+      "original_module_body_sha256": "651bcd16c68addeef1681340584e0b4044e6802b8c6d85291c6adfc8c3aa4c1c",
+      "atlas_source_sha256": "82cfd2f9df3dc3a3ea748f03de29760efd8133cdee90b642eab3c0160ffb0845",
+      "atlas_module_body_sha256": "06af320e97b37e03d2168679d72e01f6ba7a3100e67b75ee7b5584e286c3c8b4",
+      "lean_lines": 350,
+      "authors": [
+        "Author: @toskua, Avocado"
+      ],
+      "adaptation": "Original right-module carrier, equivalence and free/forget adjunction adapted to canonical MathlibExt.SpectraSource.freeMod; original tensor, multiplication, unit and extension maps retained; unused commutative APIs omitted."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/OneSided.lean",
+      "provenance_kind": "original-body-adaptation",
+      "original_source_sha256": "b39cc859f19e900bfdc75f6d1de697da20d98bb2667463e08c0ec4446b90621e",
+      "original_module_body_sha256": "b39cc859f19e900bfdc75f6d1de697da20d98bb2667463e08c0ec4446b90621e",
+      "atlas_source_sha256": "7bae2929ecfc8a4e45d627c8b05dc3b5d86ff91db5a3f9f6f6ea247a9c530b22",
+      "atlas_module_body_sha256": "a34b81f654cd63d65b6973af1ceff5bda577fac4fecbd42d32f4470d28ad0e5e",
+      "lean_lines": 80,
+      "authors": [],
+      "adaptation": "Original one-sided objects and forgetful functors extracted; unused free/limits results omitted."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Mod.lean",
+      "provenance_kind": "original-body-adaptation",
+      "original_source_sha256": "7d40a32d458a72d112ae8bfd45e88dacc6855fb43da2147e7e7075de4dc262dc",
+      "original_module_body_sha256": "baf7f392ff72befa12669a4303252e3a2e6fd17435b378096353411c9a9b3e9f",
+      "atlas_source_sha256": "ef7c9bc3f23849edd70be56ed3eb206cebad9d7daa6b3de720dbcfb148bb3de5",
+      "atlas_module_body_sha256": "53e228c4b3ce59cbb5e1c5ff16acfed0f46dfc2f77b9861cc500c4953d36217b",
+      "lean_lines": 97,
+      "authors": [
+        "Author: @toskua, Avocado"
+      ],
+      "adaptation": "Original general acted-category extensionality and comap identity coherence retained. The unused duplicate composition NatIso and its wrappers are removed; canonical Main Comap is publicly imported with its existing inverse-pair object Iso and original identity maps."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Mod/AmbientTensor.lean",
+      "provenance_kind": "original-body-adaptation",
+      "original_source_sha256": "2dd76414e2983f9667a7d66eabe03dabafaa491ff7d9ee68830ce6f009b8daba",
+      "original_module_body_sha256": "6c7685160f81dcc87ca1bc0d2f1145d736133ca11fe0c544108ce8b25ed4d71d",
+      "atlas_source_sha256": "2e5e9c701f838a5620e0bf78ee30c53ddf246146c7225372fd91f8ddfb57b93b",
+      "atlas_module_body_sha256": "473ec62381c32a565c2e5ebbbd7983577cbdea1538d29de1ddaee3bb04f790dd",
+      "lean_lines": 244,
+      "authors": [
+        "Author: @toskua, Codex"
+      ],
+      "adaptation": "Original complete right tensor/action/coefficient maps extracted; unrelated braided left tensors omitted."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/RightFree.lean",
+      "provenance_kind": "original-body-adaptation",
+      "original_source_sha256": "9bb01c5d88c65539934523dd69f31558659dd05618dfdd41faff124894eb625d",
+      "original_module_body_sha256": "9bb01c5d88c65539934523dd69f31558659dd05618dfdd41faff124894eb625d",
+      "atlas_source_sha256": "04338a6b0136ae5a1538b1a25c55860b886f448c7b1721e5b84e0399ee96c55d",
+      "atlas_module_body_sha256": "d5e9c62aed770e93e91a51313aff503fb34f0c0f39557d9448503a74eb9eadb1",
+      "lean_lines": 220,
+      "authors": [],
+      "adaptation": "Original free-right bimodule adjunction; canonical action readbacks replace old unfolding proofs; necessary tensorAction_commute extracted from Bimod/Free without unrelated free-bimodule infrastructure.",
+      "additional_original_bodies": [
+        {
+          "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/Free.lean",
+          "original_source_sha256": "633e6ef7854e3caba4519058e3de7f9c62f2cb257aaa0bbb6ed1f32cced1d3b7",
+          "declarations": [
+            "Bimod.tensorAction_commute"
+          ]
+        }
+      ]
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/Opposite.lean",
+      "provenance_kind": "original-body-adaptation",
+      "original_source_sha256": "4c1a6602b80d05038b95fdb6a6299e8dc3e0ad65cf8d50d7281036032c9a4ce3",
+      "original_module_body_sha256": "4c1a6602b80d05038b95fdb6a6299e8dc3e0ad65cf8d50d7281036032c9a4ce3",
+      "atlas_source_sha256": "d1e2b7af5c88480c42f3ed851a7c8d4c116d33d2e1081beb5b1d0c5a548a23a8",
+      "atlas_module_body_sha256": "93b0af0f0c6ddecaf4beb4c4d7be63b70f628d98d18f1c443eabe86cd4d3b99c",
+      "lean_lines": 147,
+      "authors": [],
+      "adaptation": "Original mathematical body with required Meta header."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Bimod/TensorFunctor.lean",
+      "provenance_kind": "original-body-adaptation",
+      "original_source_sha256": "72265e8f49df611b54facafd0f02b4f3407680c9f1162d5410a57a08e97f690d",
+      "original_module_body_sha256": "72265e8f49df611b54facafd0f02b4f3407680c9f1162d5410a57a08e97f690d",
+      "atlas_source_sha256": "bf459e994419f1c83171e24a3a9e9fbd13ec2ef7637c4c45f536d3e862b0b7d2",
+      "atlas_module_body_sha256": "72265e8f49df611b54facafd0f02b4f3407680c9f1162d5410a57a08e97f690d",
+      "lean_lines": 96,
+      "authors": [],
+      "adaptation": "Original mathematical body with required Meta header."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Mod/RightLeftTensor.lean",
+      "provenance_kind": "original-body-adaptation",
+      "original_source_sha256": "dc73e22ae828d842395c78cedc8ede66785de3169df87263d2b19623d09ab419",
+      "original_module_body_sha256": "dc73e22ae828d842395c78cedc8ede66785de3169df87263d2b19623d09ab419",
+      "atlas_source_sha256": "400c4fa0cefdb66d9e453df6317ad77541bc8a3012fb082226489c59c02169f5",
+      "atlas_module_body_sha256": "8aa981dec39216b92fcc59040bc15a314150b28deb7796b059a5a38bdf748467",
+      "lean_lines": 100,
+      "authors": [],
+      "adaptation": "Original right-action monadic module and maps extracted; unused scalar quotient reductions omitted."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monad/AdjunctionLeftModule.lean",
+      "provenance_kind": "original-body-adaptation",
+      "original_source_sha256": "2c8d942bc9763bb9d78caf4d58e6f2b464c97e6cd6a51ad8de8bdb592cc9242f",
+      "original_module_body_sha256": "37a1d16f8c6a4f05bb931c3b58dbe215d37397a1bb737365235cddcd8f8d796e",
+      "atlas_source_sha256": "f46538c9783000e04388c4e9e7b14f3f73025bf610d88e751f6f0cd0a81fbcce",
+      "atlas_module_body_sha256": "24516feeaf354c0296098d56c7bea38e852b6dedbf7382e3d170e8377c4d92fc",
+      "lean_lines": 57,
+      "authors": [
+        "Author: @toskua, Avocado"
+      ],
+      "adaptation": "Original adjLeftModule and component equations extracted without unused large adjunction-bar code."
+    },
+    {
+      "path": "MathlibExt/CategoryTheory/Monoidal/Mod/UnderlyingIso.lean",
+      "provenance_kind": "original-body-adaptation",
+      "original_source_sha256": "6e9356e222b8a749fe94f31c491975350a40970fe4e75e56ca7d9ce18543d98d",
+      "original_module_body_sha256": "ca80c75b7b2cda7f6763d0bb3c07c75541e1de9fe307295069bfbcc00f9e3333",
+      "atlas_source_sha256": "5b0f2c90fb7e82863b13008703e27813407bebe09798acebb256a810bf7f8793",
+      "atlas_module_body_sha256": "5cadb9d6e4395d046de01d1a57c3ac37db51c162d198577675c26b4470eaf20e",
+      "lean_lines": 60,
+      "authors": [
+        "Author: @toskua, Avocado"
+      ],
+      "adaptation": "Original underlying module isomorphism construction and two readbacks extracted; unused monoidal-functor transport omitted."
+    },
+    {
+      "path": "MathlibExtTest/CategoryTheory/Monoidal/Bimod/RightFreeBarPrerequisites.lean",
+      "provenance_kind": "new-public-client",
+      "atlas_source_sha256": "566c1398ca43f1ff56a8da3da22c3fd953701aa523f798f95d7ddb4df63bf913",
+      "lean_lines": 92,
+      "purpose": "Original free/bimodule, tensor, opposite and monadic-action contracts, plus canonical Comap inverse-pair identity-map ownership checks."
+    }
+  ]
+}
