@@ -46,12 +46,12 @@ of `star u` is `cmPeriodIndex u` divided by the scalar of `u`; both `z` and its 
 integral; and whenever $dz$ equals an integral `u` with $d>0$, $N(z)=$ `cmPeriodIndex u`$/d^2$.
 The integral degree is a quotient cardinality, not a definition in terms of the norm.
 
-Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2017, Lecture 13,
-Lemmas 13.8 and 13.11, pp. 4–5, <https://math.mit.edu/classes/18.783/2017/LectureNotes13.pdf>;
-the integer-multiple and denominator clauses: p. 3 (the paragraph after Lemma 13.6) and the
-proof of Lemma 13.8. This specializes the rational endomorphism algebra to the complex torus of
-an imaginary quadratic order. In this model the degree is the lattice index `cmPeriodIndex`,
-and its equality with the norm is proved here. -/
+Source: [A. V. Sutherland, *Elliptic Curves, Lecture 13*
+(Lemmas 13.8 and 13.11, pp. 4–5)][sutherland2017ec13]; the integer-multiple and denominator
+clauses: [A. V. Sutherland, *Elliptic Curves, Lecture 13* (p. 3, the paragraph after
+Lemma 13.6, and the proof of Lemma 13.8)][sutherland2017ec13]. This specializes the rational
+endomorphism algebra to the complex torus of an imaginary quadratic order. In this model the
+degree is the lattice index `cmPeriodIndex`, and its equality with the norm is proved here. -/
 public theorem rosati_norm_and_characteristic_roots_for_cm_quasiendomorphisms
     (a b : ℤ) (τ : ℂ) (hn : τ.im ≠ 0) (hτ : τ * τ = (a : ℂ) + b * τ) :
     let O := QuadraticAlgebra ℤ a b
