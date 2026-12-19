@@ -47,9 +47,6 @@ to the well-formed no-instance `(2, [], 1)`.
 The unary-to-binary edge-list transducer adapts the machine structure of
 `CSLibExt.Complexity.NPComplete.GraphColoring.Hardness` and reuses its stack layout,
 configurations, and unary parsing lemmas.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), PATH COVER (not read; unverified).
 -/
 
 namespace MetaMathlibExt.Complexity.NPComplete.DirectedPathCover
