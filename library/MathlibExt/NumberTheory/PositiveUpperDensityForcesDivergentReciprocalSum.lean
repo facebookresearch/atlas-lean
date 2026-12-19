@@ -29,9 +29,8 @@ Let $S\subseteq\mathbb N$. If $\limsup_{N\to\infty}|S\cap[1,N]|/N>0$, then
 $\sum_{n\in S,\ n\ge 1}1/n$ diverges. Membership of zero affects neither expression. No
 natural density is assumed to exist.
 
-Source: Pete L. Clark, *Number Theory: A Contemporary Introduction*, Chapter 10, §4,
-Example 6, p. 142. The proof is left as an exercise and is derived here.
-<https://web.archive.org/web/20210407160157id_/http://alpha.math.uga.edu/~pete/4400FULL2018.pdf>. -/
+Source: Pete L. Clark, *Number Theory: A Contemporary Introduction*, 2018 version, Chapter 10,
+§4, Example 6, p. 142. The proof is left as an exercise and is derived here. -/
 public theorem positive_upper_density_forces_divergent_reciprocal_sum (S : Set ℕ) :
     let d (N : ℕ) := (((S ∩ Set.Icc 1 N).ncard : ℝ) / N)
     0 < limsup d atTop → ¬ Summable (fun n : ℕ ↦ S.indicator (fun k ↦ (k : ℝ)⁻¹) n) := by
