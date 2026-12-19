@@ -7,6 +7,7 @@ The fixed subring records the elements unchanged by every symmetry. Products ove
 - [The coefficients of the polynomial of translates are invariant](fixed-coefficients.md)
 - [A ring is integral over the fixed subring of a finite group](integral-over-invariants.md)
 - [The product of all translates lies in the fixed subring](invariance-of-the-group-norm.md)
+- [Minimum separating sets over finite fields](minimum-separating-sets-over-finite-fields/README.md)
 - [The relative trace has ideal image in the fixed subring](relative-trace.md)
 - [An invariant polynomial lifts a power of a linear factor](lift-a-power-of-a-linear-factor.md)
 - [Orbit polynomial coefficients for an element of an extended ideal](orbit-coefficients-in-an-extended-ideal.md)
