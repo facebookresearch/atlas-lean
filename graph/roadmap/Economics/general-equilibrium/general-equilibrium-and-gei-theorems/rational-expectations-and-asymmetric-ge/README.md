@@ -1,0 +1,26 @@
+# Rational expectations and asymmetric information GE
+
+Flagship mathematical results and companion definitions in rational expectations and asymmetric information ge.
+
+- [Incentive-constrained lottery economy](incentive-constrained-lottery-economy.md)
+- [Noisy rational expectations price function](noisy-ree-price-function.md)
+- [Radner generic existence of revealing REE](radner-generic-revealing-ree.md)
+- [Allen generic existence of completely revealing REE](allen-generic-ree-continuum-signals.md)
+- [Nonexistence of rational expectations equilibrium](kreps-jordan-radner-ree-nonexistence.md)
+- [Ausubel partially revealing REE](ausubel-partially-revealing-ree.md)
+- [Hellwig aggregation of information in competitive markets](hellwig-information-aggregation.md)
+- [Diamond-Verrecchia noisy rational expectations](diamond-verrecchia-noisy-ree.md)
+- [Prescott-Townsend welfare theorems with private information](prescott-townsend-welfare-theorems.md)
+- [Prescott-Townsend existence with private information](prescott-townsend-existence.md)
+- [Bisin-Gottardi efficient competitive equilibria with adverse selection](bisin-gottardi-adverse-selection.md)
+- [Bisin-Gottardi competitive equilibria with asymmetric information](bisin-gottardi-asymmetric-equilibria.md)
+- [Dubey-Geanakoplos competitive pooling](dubey-geanakoplos-competitive-pooling.md)
+- [Gale Walrasian theory of adverse selection markets](gale-walrasian-adverse-selection.md)
+- [Kehoe-Levine-Prescott lotteries, sunspots and incentives](klp-lotteries-sunspots-incentives.md)
+- [Radner equilibrium with differential information](radner-differential-information.md)
+- [Yannelis nonemptiness of the private core](yannelis-private-core.md)
+- [Koutsougeras-Yannelis incentive compatibility of the private core](koutsougeras-yannelis-private-core-ic.md)
+- [Wilson coarse core of an economy](wilson-coarse-core.md)
+- [Dubey-Geanakoplos-Shubik critique of REE](dgs-ree-critique-market-games.md)
+- [Bray least squares learning of REE](bray-least-squares-learning-ree.md)
+- [Einy-Moreno-Shitovitz private core equivalence](ems-private-core-equivalence.md)

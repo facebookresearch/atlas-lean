@@ -20,3 +20,4 @@ Economies with many interacting markets: exchange economies, Walras' law, existe
 - [Structure of equilibrium and comparative statics](structure-of-equilibrium-and-comparative-statics/README.md)
 - [Dynamic stochastic economies](dynamic-stochastic-economies/README.md)
 - [Research papers 2001–2026: a bibliography](bibliography-2001-2026-general-equilibrium.md)
+- [General equilibrium and incomplete markets theorems](general-equilibrium-and-gei-theorems/README.md)

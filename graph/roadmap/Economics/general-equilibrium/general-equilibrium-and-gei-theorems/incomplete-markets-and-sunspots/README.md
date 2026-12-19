@@ -1,0 +1,25 @@
+# Incomplete markets, sunspots and collateral
+
+Flagship mathematical results and companion definitions in incomplete markets, sunspots and collateral.
+
+- [Nominal-asset GEI economy](nominal-asset-gei-economy.md)
+- [Sunspot economy with extrinsic uncertainty](sunspot-economy-extrinsic-uncertainty.md)
+- [GEI economy with default penalties](default-penalty-gei-economy.md)
+- [Cass-Werner existence with nominal assets](cass-werner-nominal-gei-existence.md)
+- [Duffie existence with incomplete financial markets](duffie-financial-assets-existence.md)
+- [Balasko-Cass indeterminacy with nominal assets](balasko-cass-real-indeterminacy.md)
+- [Geanakoplos-Mas-Colell real indeterminacy](geanakoplos-mas-colell-indeterminacy.md)
+- [Magill-Shafer generically complete asset structures](magill-shafer-generic-completeness.md)
+- [Citanna-Kajii-Villanacci constrained suboptimality](ckv-constrained-suboptimality.md)
+- [Hart Pareto-worsening opening of markets](hart-pareto-worsening-new-asset.md)
+- [Elul welfare effects of financial innovation](elul-financial-innovation-welfare.md)
+- [Cass-Shell sunspot ineffectivity and effectivity](cass-shell-sunspots-matter.md)
+- [Azariadis-Guesnerie sunspots and cycles](azariadis-guesnerie-sunspots-cycles.md)
+- [Woodford stationary sunspots from indeterminacy](woodford-indeterminacy-sunspots.md)
+- [Spear sufficient conditions for sunspot equilibria](spear-sunspot-existence.md)
+- [Dubey-Geanakoplos-Shubik default and punishment](dgs-default-and-punishment.md)
+- [Zame efficiency and the role of default](zame-default-efficiency.md)
+- [Magill-Quinzii infinite-horizon incomplete markets](magill-quinzii-infinite-horizon-gei.md)
+- [Levine-Zame debt constraints in infinite horizon](levine-zame-debt-constraints.md)
+- [Kubler-Schmedders stationary equilibria with collateral](kubler-schmedders-stationary-collat.md)
+- [Araujo-Pascoa-Torres-Martinez collateral avoids Ponzi schemes](apt-collateral-avoids-ponzi.md)
