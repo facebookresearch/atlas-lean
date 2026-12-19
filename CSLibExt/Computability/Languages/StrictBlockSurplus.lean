@@ -111,7 +111,7 @@ private theorem accepts_ones (m k : ℕ) :
 The two-phase counter accepts the strict ordered-block language. Every state is reached by a
 finite prefix. Two states have identical acceptance on every continuation exactly when they
 are equal: a string of ones distinguishes unequal credits within one phase, and one zero
-distinguishes phases. Thus no finite-state recognizer can have this language.
+distinguishes phases.
 
 Source: Anil Maheshwari and Michiel Smid,
 [*Introduction to Theory of Computation*](https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf),
