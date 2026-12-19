@@ -12,11 +12,20 @@ In the calculus of constructions $\lambda C$, written as a [pure type system](..
 ## Depends on
 
 - [Pure type systems and the calculus of constructions](../advanced-type-systems/pure-type-systems-and-the-calculus-of.md)
+- [The calculus of constructions](lambda-c.md)
 
 ## Background
 
 - [Consistency of CCω](consistency.md): the corresponding statement for the calculus of constructions with universes
 - [Subject reduction](subject-reduction.md): subject reduction for the calculus of constructions with universes
+
+## Expansion
+
+This page becomes ready once:
+
+- Subject reduction for $\lambda C$ (proof prerequisite; not yet stated as a page): H. Barendregt, "Introduction to generalized type systems", *Journal of Functional Programming* 1(2), 1991, Theorem 2.4 (p. 131), for every system of the $\lambda$-cube
+- Strong normalization for $\lambda C$ (proof prerequisite; not yet stated as a page): the same paper, Theorem 2.5 (p. 131)
+- Uniqueness of types up to $\beta$-conversion for $\lambda C$ (proof prerequisite; not yet stated as a page): the same paper, Theorem 2.6 (p. 131)
 
 ## Sources
 
