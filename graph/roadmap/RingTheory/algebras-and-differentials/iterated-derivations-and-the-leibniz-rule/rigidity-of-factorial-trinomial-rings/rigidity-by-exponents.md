@@ -12,7 +12,7 @@ Assume $\sum_j\ell_{ij}\ge 2$ for each $i$ (no linear term in $f$) and assume th
 
 ## Depends on
 
-- For the coefficient [Field](../../../../Algebra/rings-and-fields/field.md), [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) is zero; algebraic closedness means that every nonconstant univariate polynomial has a root in $K$, as in [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md).
+- For the coefficient [Field](../../../../Algebra/rings-and-fields/field.md), [Characteristic of a field](../../../../FieldTheory/extensions-and-closure/algebraic-extensions-and-degree/characteristic-and-prime-subfield.md) is zero; algebraic closedness means that every nonconstant univariate polynomial has a root in $K$, as in [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-existence.md).
 - The ambient polynomial ring is `MvPolynomial` over $K$, with one indeterminate for each block-index pair $(i,j)$; the [Quotient ring of a commutative ring by an ideal](../../../commutative-rings/quotient-ring.md) gives $A$ by imposing $f=0$.
 - Factoriality is a condition on $A$ itself: it is an integral domain with factorization unique up to units and reordering, equivalently the prime-factor criterion in [Unique factorization tested by products of primes](../../../factorization-domains/criteria-for-unique-factorization/prime-factor-test.md).
 - Iteration is composition of the same derivation, as in [Leibniz rule for iterated derivations](../iterated-leibniz-rule/iterate-mul.md), rather than a sequence of separately chosen operators.
