@@ -1,0 +1,28 @@
+# The norm defect of a weak limit of projections of fixed finite rank
+
+Let $H$ be an infinite-dimensional separable complex Hilbert space and $r\ge1$ a fixed integer. The weak operator limits of sequences of orthogonal projections of rank exactly $r$ are precisely the positive contractions $A$ (that is, $0\le A\le I$) of rank at most $r$. For **every** such sequence $P_n\to A$ weakly, the limiting operator-norm error depends only on $A$ and $r$. Let $a_1,\ldots,a_r$ be the nonzero eigenvalues of $A$ counted with multiplicity, padded with zeros to length $r$. Then
+
+$$
+ \lim_{n\to\infty}\|P_n-A\|=\max_{1\le j\le r}\frac{1-a_j+\sqrt{(1-a_j)(1+3a_j)}}{2}.
+$$
+
+In particular a drop of rank gives limiting norm error one. Strong operator convergence occurs exactly when $A$ is itself a projection; convergence in operator norm occurs exactly when $A$ is a projection of rank $r$. Here weak convergence means convergence of every matrix coefficient, and strong convergence means norm convergence on every fixed input vector.
+
+## Depends on
+
+- [Hilbert space](../../../hilbert-spaces/inner-product-spaces-and-their-completions/hilbert-space.md): $H$ is a complex Hilbert space of infinite dimension.
+- [Separable space](../../../../Topology/topological-spaces/topological-bases-and-countability-axioms/separable-space.md): $H$ is separable.
+- [Eigenvalues and eigenvectors](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/eigenvalues-and-eigenspaces/eigenvalues-and-eigenvectors/README.md): the $a_j$ are the nonzero eigenvalues of $A$, counted with multiplicity.
+- [Orthogonal projection](../../../../QuantumInformation/quantum-foundations/gleason-s-theorem/is-orth-proj.md): $P_n=P_n^*=P_n^2$ and its rank is the dimension of its range.
+- [Positive operator on a real or complex inner product space](../../bounded-operators/positive-operator-hilbert.md): $0\le A\le I$ means that $A$ is self-adjoint with quadratic forms between zero and the squared norm.
+- [Bounded linear operator between normed spaces, and its operator norm](../../bounded-operators/bounded-linear-operator.md): the error on the left is the supremum over the unit ball, not the error for any particular fixed vector.
+
+## Proof depends on
+
+- [Fourier coefficients along an orthonormal sequence tend to $0$](../../../hilbert-spaces/weak-convergence-of-orthonormal-sequences/tendsto-inner-at-top-zero.md)
+- [Spectral theorem for normal matrices](../../../../LinearAlgebra/eigenvalues-and-canonical-forms/spectral-theorem-for-normal-matrices/exists-unitary-diagonal-of-is-star-norma.md)
+- [Weyl's perturbation inequality](../../eigenvalue-inequalities/weyl-s-eigenvalue-inequalities/weyl-eigenvalue-perturbation-le.md)
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*, 2nd ed.](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=69), AMS Graduate Studies in Mathematics 157 (2014), §1.6, for weak and strong convergence of operators (weak operator convergence: (1.51), printed p. 57). The main result is derived here.
