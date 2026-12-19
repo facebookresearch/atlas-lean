@@ -13,10 +13,13 @@ Let $U\subseteq\mathbb C$ be a domain stable under $z\mapsto\bar z$. Let $f$ be 
 
 - [Vanishing of the Wirtinger derivative at points of complex differentiability](../../../several-complex-variables/hartogs-extension-theorem/bar-deriv-eq-zero-of-differentiable-at.md): the holomorphic upper function has vanishing barred derivative.
 - [Cauchy–Riemann criterion for complex differentiability](../../../several-complex-variables/hartogs-extension-theorem/differentiable-at-of-bar-deriv-eq-zero.md): away from the axis the double conjugation preserves the Cauchy–Riemann condition.
+- [The barred Wirtinger derivative of the conjugate reflection](barred-wirtinger-derivative-of-conjugate-reflection.md)
+- [Vanishing boundary integrals for triangles meeting the real axis](vanishing-boundary-integrals-for-triangles-meeting-the-real-axis.md)
 
 ## Expansion
 
-Attach the transformed Wirtinger derivative and the Morera argument on triangles meeting the axis, splitting and translating their pieces as in Figure 10.1 and the proof on pp. 220–221.
+
+Apply Cauchy’s theorem for triangles on each open side to obtain the zero boundary integrals used in the triangle lemma. After the lemma gives vanishing for triangles meeting the axis, apply Morera’s theorem to the continuous reflected function (Lebl, §10.1, proof of Theorem 10.1.1, p. 221).
 
 ## Related topics
 
