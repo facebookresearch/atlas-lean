@@ -30,13 +30,13 @@ namespace MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum
 open AnonymousPricingConstant RevenueCurveLaw
 open OddsCurve (odds)
 
-private theorem updated_curve_data {rr : ℕ → ℝ → ℝ} {vv d : ℕ → ℝ} {ub lam γ : ℝ}
+private theorem updated_curve_data_positive_support {rr : ℕ → ℝ → ℝ} {vv d : ℕ → ℝ} {ub lam γ : ℝ}
     {k : ℕ} (hr : ConcaveOn ℝ (Icc 0 1) (rr k))
     (hc : ContinuousOn (rr k) (Icc 0 1)) (hr0 : rr k 0 = 0)
     (hv1 : 1 < vv k) (hvub : vv k ≤ ub) (hlam : 0 < lam)
-    (hF : ∀ p ∈ Ioo 0 ub, (valueLaw (rr k)).real (Iio p) < 1)
+    (hF : 0 < d k → ∀ p ∈ Ioo 0 ub, (valueLaw (rr k)).real (Iio p) < 1)
     (hlin : ∀ p ∈ Ioc 0 (vv k), odds (rr k) p = p / lam)
-    (hrev : ∀ p ∈ Ioo (vv k) ub, p / (1 + odds (rr k) p) < vv k / (1 + vv k / lam))
+    (hrev : 0 < d k → ∀ p ∈ Ioo (vv k) ub, p / (1 + odds (rr k) p) < vv k / (1 + vv k / lam))
     (hC1 : ∀ u ∈ Ioo 0 (sellQuantile (rr k) (vv k)), 1 ≤ rightSlope (rr k) u)
     (htop : ∀ u ∈ Ioo (0 : ℝ) 1, rightSlope (rr k) u ≤ γ)
     (hcap : 0 < d k → ub ≤ γ)
@@ -47,11 +47,12 @@ private theorem updated_curve_data {rr : ℕ → ℝ → ℝ} {vv d : ℕ → �
   dsimp only
   by_cases hd : 0 < d k
   · rcases lt_or_eq_of_le hvub with hlt | heq
-    · have hltPot := share_lt_pot hr hc hr0 hv1 hlt hlam hF hlin hrev hd (hsel hd)
+    · have hltPot := share_lt_pot hr hc hr0 hv1 hlt hlam (hF hd) hlin (hrev hd) hd (hsel hd)
       obtain ⟨-, hdenom, hpot, -⟩ :=
-        share_consequences hr hc hr0 hv1 hlt hlam hF hlin hrev hd (hsel hd)
+        share_consequences hr hc hr0 hv1 hlt hlam (hF hd) hlin (hrev hd) hd (hsel hd)
       obtain ⟨ha, hb, -, -, -, -, -, -, hγ⟩ :=
-        diminishBuyer_data hr hc hr0 hv1 hlt (hcap hd) hlam hd.le hdenom hF hlin hrev hpot hC1
+        diminishBuyer_data hr hc hr0 hv1 hlt (hcap hd) hlam hd.le hdenom
+          (hF hd) hlin (hrev hd) hpot hC1
       rw [innerCurveEq_of_lt hd hltPot]
       exact ⟨ha, hb, hγ⟩
     · by_cases hfull : buyerPot (rr k) (vv k) ≤ d k
@@ -190,6 +191,83 @@ theorem orderedHybridObjective_le_of_E1 {n : ℕ} {rr : ℕ → ℝ → ℝ} {vv
   exact hfin
 
 
+/- The branch-local ordered inner pass does not decrease the hybrid P1 objective.
+Constraint slack at `ub` and the share balance give the local slope cap needed by the
+objective bridge. The result has no objective inequality among its premises. -/
+theorem orderedHybridObjective_le_positive_support {n : ℕ} {rr : ℕ → ℝ → ℝ}
+    {d vv lam qold qnew qs γ : ℕ → ℝ}
+    {κ γs Ds δs vs ub : ℝ}
+    (hvs : 1 < vs) (hδ0 : 0 < δs) (hδ1 : δs ≤ 1 / 2) (hκ0 : 0 < κ) (hκ1 : κ ≤ 1)
+    (hDs_def : Ds = (vs - 1) / (3 * γs ^ 2) * κ * δs)
+    -- the outer data
+    (hγpos : ∀ k ≤ n, 1 < γ k) (hγ0 : γ 0 ≤ γs)
+    (hRstep : ∀ k < n, R (γ (k + 1)) = R (γ k) + d k)
+    (hd0 : ∀ k < n, 0 ≤ d k) (hdDs : ∀ k < n, d k ≤ Ds)
+    (hsel : ∀ k < n, 0 < d k → ∀ q, q < ub → d k ≤ buyerPotC (rr k) (vv k) q)
+    (hbey : ∀ k < n, 0 < d k → ∀ p, ub < p → buyerPotC (rr k) (vv k) p ≤ d k)
+    (h33 : ∀ p ∈ Ioc 1 ub, R (γ 0) + ∑ i ∈ Finset.range n, buyerPot (rr i) p ≤ R p - δs)
+    -- each buyer at the start of the iteration
+    (hr : ∀ k < n, ConcaveOn ℝ (Icc 0 1) (rr k)) (hc : ∀ k < n, ContinuousOn (rr k) (Icc 0 1))
+    (hr0 : ∀ k < n, rr k 0 = 0)
+    (hmax : ∀ k < n, ∀ x ∈ Icc (0 : ℝ) 1, rr k x ≤ rr k (sellQuantile (rr k) (vv k)))
+    (hC1 : ∀ k < n, ∀ u ∈ Ioo 0 (sellQuantile (rr k) (vv k)), 1 ≤ rightSlope (rr k) u)
+    (htop : ∀ k < n, ∀ u ∈ Ioo (0 : ℝ) 1, rightSlope (rr k) u ≤ γ k)
+    (hv1 : ∀ k < n, 1 < vv k) (hvvs : ∀ k < n, vs ≤ vv k) (hvγs : ∀ k < n, vv k ≤ γs)
+    (hvub : ∀ k < n, vv k ≤ ub) (hlam : ∀ k < n, 0 < lam k)
+    (hF : ∀ k < n, 0 < d k → ∀ p ∈ Ioo 0 ub, (valueLaw (rr k)).real (Iio p) < 1)
+    (hlin : ∀ k < n, ∀ p ∈ Ioc 0 (vv k), odds (rr k) p = p / lam k)
+    (hrev : ∀ k < n, 0 < d k → ∀ p ∈ Ioo (vv k) ub,
+      p / (1 + odds (rr k) p) < vv k / (1 + vv k / lam k))
+    -- the other buyers' quantile data, inequalities (6)–(7)
+    (hold1 : ∀ i < n, virtualCDF (rr i) 1 = 1 - qold i)
+    (hnew1 : ∀ i < n, virtualCDF (innerCurveEq rr vv d ub i) 1 = 1 - qnew i)
+    (hqold : ∀ i < n, qold i ≤ qs i) (hqnew : ∀ i < n, qnew i ≤ qs i)
+    (hqs0 : ∀ i < n, 0 ≤ qs i) (hqs1 : ∀ i < n, qs i ≤ 1)
+    (hκ : κ ≤ ∏ i ∈ Finset.range n, (1 - qs i)) :
+    hybridP1Objective (Finset.range n) rr (γ 0) ≤
+      hybridP1Objective (Finset.range n) (innerCurveEq rr vv d ub) (γ n) := by
+  have hsumR : ∀ k ≤ n, R (γ k) = R (γ 0) + ∑ i ∈ Finset.range k, d i := by
+    intro k
+    induction k with
+    | zero => intro _; simp
+    | succ k ih =>
+      intro hk
+      rw [hRstep k (by omega), ih (by omega), Finset.sum_range_succ]
+      ring
+  have hshare (i : ℕ) (hi : i < n) : d i ≤ buyerPot (rr i) ub := by
+    have hub : 0 < ub := by linarith [hv1 i hi, hvub i hi]
+    by_cases hpos : 0 < d i
+    · rcases lt_or_eq_of_le (hvub i hi) with hlt | heq
+      · have he := buyerPot_share_Ioc (hr i hi) (hc i hi) (hr0 i hi) (hv1 i hi)
+          hlt (hlam i hi) (hF i hi hpos) (hlin i hi) (hrev i hi hpos) hpos (hsel i hi hpos)
+          (show ub ∈ Ioc (0 : ℝ) ub from ⟨hub, le_rfl⟩)
+        linarith [buyerPot_nonneg_all (diminishCurve (rr i) (d i) ub) hub.le]
+      · rw [← heq]
+        exact share_le_pot (hvub i hi) (hsel i hi hpos)
+    · exact (not_lt.mp hpos).trans (buyerPot_nonneg_all (rr i) hub.le)
+  have hcap (k : ℕ) (hk : k < n) : ub ≤ γ k := by
+    have hub : 1 < ub := (hv1 k hk).trans_le (hvub k hk)
+    have hle : ∑ i ∈ Finset.range k, d i ≤ ∑ i ∈ Finset.range n, buyerPot (rr i) ub := by
+      calc
+        _ ≤ ∑ i ∈ Finset.range n, d i :=
+          Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr hk.le)
+            (fun i hi _ => hd0 i (Finset.mem_range.mp hi))
+        _ ≤ _ := Finset.sum_le_sum fun i hi => hshare i (Finset.mem_range.mp hi)
+    have hsl := h33 ub ⟨hub, le_rfl⟩
+    by_contra! h
+    have hRlt := strictAntiOn_R (hγpos k hk.le) hub h
+    rw [hsumR k hk.le] at hRlt
+    linarith
+  apply orderedHybridObjective_le_of_E1 hγpos hRstep hd0
+  · exact fun k hk => ⟨hr k hk, hc k hk, htop k hk⟩
+  · intro k hk
+    exact updated_curve_data_positive_support (hr k hk) (hc k hk) (hr0 k hk) (hv1 k hk) (hvub k hk)
+      (hlam k hk) (hF k hk) (hlin k hk) (hrev k hk) (hC1 k hk) (htop k hk)
+      (fun _ => hcap k hk) (hsel k hk)
+  · exact innerPass_le_positive_support hvs hδ0 hδ1 hκ0 hκ1 hDs_def hγpos hγ0 hRstep hd0 hdDs
+      hsel hbey h33 hr hc hr0 hmax hC1 htop hv1 hvvs hvγs hvub hlam hF hlin hrev
+      hold1 hnew1 hqold hqnew hqs0 hqs1 hκ
+
 /- The general checked inner pass does not decrease the hybrid P1 objective.
 Constraint slack at `ub` and the share balance give the local slope cap needed by the
 objective bridge. The result has no objective inequality among its premises. -/
@@ -225,46 +303,8 @@ theorem orderedHybridObjective_le_after_pass {n : ℕ} {rr : ℕ → ℝ → ℝ
     (hκ : κ ≤ ∏ i ∈ Finset.range n, (1 - qs i)) :
     hybridP1Objective (Finset.range n) rr (γ 0) ≤
       hybridP1Objective (Finset.range n) (innerCurveEq rr vv d ub) (γ n) := by
-  have hsumR : ∀ k ≤ n, R (γ k) = R (γ 0) + ∑ i ∈ Finset.range k, d i := by
-    intro k
-    induction k with
-    | zero => intro _; simp
-    | succ k ih =>
-      intro hk
-      rw [hRstep k (by omega), ih (by omega), Finset.sum_range_succ]
-      ring
-  have hshare (i : ℕ) (hi : i < n) : d i ≤ buyerPot (rr i) ub := by
-    have hub : 0 < ub := by linarith [hv1 i hi, hvub i hi]
-    by_cases hpos : 0 < d i
-    · rcases lt_or_eq_of_le (hvub i hi) with hlt | heq
-      · have he := buyerPot_share_Ioc (hr i hi) (hc i hi) (hr0 i hi) (hv1 i hi)
-          hlt (hlam i hi) (hF i hi) (hlin i hi) (hrev i hi) hpos (hsel i hi hpos)
-          (show ub ∈ Ioc (0 : ℝ) ub from ⟨hub, le_rfl⟩)
-        linarith [buyerPot_nonneg_all (diminishCurve (rr i) (d i) ub) hub.le]
-      · rw [← heq]
-        exact share_le_pot (hvub i hi) (hsel i hi hpos)
-    · exact (not_lt.mp hpos).trans (buyerPot_nonneg_all (rr i) hub.le)
-  have hcap (k : ℕ) (hk : k < n) : ub ≤ γ k := by
-    have hub : 1 < ub := (hv1 k hk).trans_le (hvub k hk)
-    have hle : ∑ i ∈ Finset.range k, d i ≤ ∑ i ∈ Finset.range n, buyerPot (rr i) ub := by
-      calc
-        _ ≤ ∑ i ∈ Finset.range n, d i :=
-          Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_subset_range.mpr hk.le)
-            (fun i hi _ => hd0 i (Finset.mem_range.mp hi))
-        _ ≤ _ := Finset.sum_le_sum fun i hi => hshare i (Finset.mem_range.mp hi)
-    have hsl := h33 ub ⟨hub, le_rfl⟩
-    by_contra! h
-    have hRlt := strictAntiOn_R (hγpos k hk.le) hub h
-    rw [hsumR k hk.le] at hRlt
-    linarith
-  apply orderedHybridObjective_le_of_E1 hγpos hRstep hd0
-  · exact fun k hk => ⟨hr k hk, hc k hk, htop k hk⟩
-  · intro k hk
-    exact updated_curve_data (hr k hk) (hc k hk) (hr0 k hk) (hv1 k hk) (hvub k hk)
-      (hlam k hk) (hF k hk) (hlin k hk) (hrev k hk) (hC1 k hk) (htop k hk)
-      (fun _ => hcap k hk) (hsel k hk)
-  · exact innerPass_le hvs hδ0 hδ1 hκ0 hκ1 hDs_def hγpos hγ0 hRstep hd0 hdDs
-      hsel hbey h33 hr hc hr0 hmax hC1 htop hv1 hvvs hvγs hvub hlam hF hlin hrev
-      hold1 hnew1 hqold hqnew hqs0 hqs1 hκ
+  exact orderedHybridObjective_le_positive_support hvs hδ0 hδ1 hκ0 hκ1 hDs_def hγpos hγ0 hRstep hd0
+    hdDs hsel hbey h33 hr hc hr0 hmax hC1 htop hv1 hvvs hvγs hvub hlam (fun k hk _ => hF k hk) hlin
+    (fun k hk _ => hrev k hk) hold1 hnew1 hqold hqnew hqs0 hqs1 hκ
 
 end MathlibExt.GameTheory.MechanismDesign.JQDiscreteContinuum

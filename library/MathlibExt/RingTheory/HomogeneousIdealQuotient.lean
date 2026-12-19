@@ -46,14 +46,9 @@ def quotientGrading (i : ι) : Submodule R (A ⧸ I) :=
 
 variable {𝒜 I}
 
-/-- The class of an element of `𝒜 i` lies in the image `quotientGrading 𝒜 I i` of `𝒜 i`. -/
-theorem mk_mem_quotientGrading {i : ι} {a : A} (ha : a ∈ 𝒜 i) :
-    Ideal.Quotient.mk I a ∈ quotientGrading 𝒜 I i :=
-  Submodule.mem_map_of_mem ha
-
 /-- The additive map `𝒜 i → (𝒜 i).map π` induced by the quotient map `π : A → A ⧸ I`. -/
 def quotientGradingMk (i : ι) : 𝒜 i →+ quotientGrading 𝒜 I i where
-  toFun x := ⟨Ideal.Quotient.mk I x, mk_mem_quotientGrading x.2⟩
+  toFun x := ⟨Ideal.Quotient.mk I x, Submodule.mem_map_of_mem x.2⟩
   map_zero' := by ext; simp
   map_add' x y := by ext; simp
 
@@ -68,10 +63,12 @@ variable [DecidableEq ι] [AddMonoid ι]
 instance quotientGrading.gradedMonoid [SetLike.GradedMonoid 𝒜] :
     SetLike.GradedMonoid (quotientGrading 𝒜 I) where
   one_mem := by
-    simpa using mk_mem_quotientGrading (I := I) SetLike.GradedOne.one_mem
+    simpa [quotientGrading] using Submodule.mem_map_of_mem
+      (f := (Ideal.Quotient.mkₐ R I).toLinearMap) (SetLike.GradedOne.one_mem (A := 𝒜))
   mul_mem := by
     rintro i j _ _ ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
-    simpa using mk_mem_quotientGrading (I := I) (SetLike.GradedMul.mul_mem ha hb)
+    simpa [quotientGrading] using Submodule.mem_map_of_mem
+      (f := (Ideal.Quotient.mkₐ R I).toLinearMap) (SetLike.GradedMul.mul_mem ha hb)
 
 variable [GradedAlgebra 𝒜]
 
@@ -97,7 +94,7 @@ theorem quotientDecomposeAux_apply (a : A) :
 theorem quotientDecomposeAux_of_mem {i : ι} {a : A} (ha : a ∈ 𝒜 i) :
     quotientDecomposeAux (I := I) a =
       DirectSum.of (fun i => quotientGrading 𝒜 I i) i ⟨Ideal.Quotient.mk I a,
-        mk_mem_quotientGrading ha⟩ := by
+        Submodule.mem_map_of_mem ha⟩ := by
   rw [quotientDecomposeAux_apply, decompose_of_mem 𝒜 ha, DirectSum.toAddMonoid_of]
   rfl
 
