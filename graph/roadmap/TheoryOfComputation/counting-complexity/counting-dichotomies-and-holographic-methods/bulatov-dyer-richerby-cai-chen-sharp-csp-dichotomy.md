@@ -17,20 +17,19 @@ Then:
 
 ## Expansion
 
-Factor the $\#\mathrm{CSP}$ dichotomy into four milestones:
 
-1. *Boolean $\#\mathrm{CSP}$ dichotomy (Creignou–Hermann 1996)*: prove that unweighted Boolean $\#\mathrm{CSP}(\mathcal{F})$ is in $\mathrm{FP}$ if and only if every relation in $\mathcal{F}$ is affine over $\mathbb{F}_2$, and $\#\mathrm{P}$-complete otherwise.
-2. *Mal'tsev polymorphism and congruence permutability*: prove that every tractable unweighted $\#\mathrm{CSP}(\mathcal{F})$ over general finite $D$ is invariant under a Mal'tsev operation.
-3. *Strong balance characterization (Dyer–Richerby 2013)*: show that unweighted $\#\mathrm{CSP}(\mathcal{F})$ is in $\mathrm{FP}$ iff all primitive-positive definable relations (of arity at least $3$, via their partition count matrices) satisfy strong balance (block rank $1$), and prove decidability of strong balance.
-4. *Algebraic-complex generalization (Cai–Chen 2017)*: extend via gadget interpolation, pinning, and Gauss-sum evaluation to algebraic-complex-weighted $\#\mathrm{CSP}(\mathcal{F})$.
+The unweighted proof starts with [the block structure of rectangular relations](rectangular-relations-complete-bipartite-blocks.md) and [the Mal'tsev characterization of strong rectangularity](maltsev-polymorphisms-characterize-strong-rectangularity.md). The [strong balance criterion](strong-balance-of-counting-constraint-languages.md) adds a rank condition on matrices that count completions in primitive-positive relations. The remaining steps are the Boolean affine dichotomy, the congruence-permutability formulation, the hardness and frame-based counting arguments for strong balance, its decidability proof, and the complex-weighted dichotomy proof.
 
 ## Depends on
 
 - [Counting SAT is #P-complete](../counting-satisfiability-sat/count-sat-sharp-p-complete.md)
+- [Strong balance of a counting constraint language](strong-balance-of-counting-constraint-languages.md)
 
 ## Proof depends on
 
 - [Counting SAT is #P-complete](../counting-satisfiability-sat/count-sat-sharp-p-complete.md)
+- [Rectangular relations have complete bipartite blocks](rectangular-relations-complete-bipartite-blocks.md)
+- [Mal'tsev polymorphisms characterize strong rectangularity](maltsev-polymorphisms-characterize-strong-rectangularity.md)
 
 ## Background
 
