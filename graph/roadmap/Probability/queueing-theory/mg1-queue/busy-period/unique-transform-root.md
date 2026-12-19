@@ -1,20 +1,10 @@
 # Uniqueness of the real transform root
 
-Let $B\ge 0$ have finite positive mean $m$, and let $\widetilde B(u)=E[e^{-uB}]$ for $u\ge 0$. Suppose $\lambda>0$ and $\rho=\lambda m<1$. For each real $s>0$, there is exactly one $x\in[0,1]$ satisfying
+Let $B\ge 0$ be a random variable with finite positive mean $m$, and let $\widetilde B(u)=E[e^{-uB}]$, $u\ge 0$, be its [Laplace–Stieltjes transform](../moments-from-generating-functions-and-laplace-stieltjes-transforms.md). Suppose $\lambda>0$ and $\rho=\lambda m<1$. For each real $s>0$, there is exactly one $x\in[0,1]$ satisfying
 
 $$
 x=\widetilde B(s+\lambda-\lambda x).
 $$
-
-## Depends on
-
-- [Moments from generating functions and Laplace–Stieltjes transforms](../moments-from-generating-functions-and-laplace-stieltjes-transforms.md)
-
-## Proof depends on
-
-- [Mean value theorem for real functions](../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
-- [Fixed points on a complete invariant set](../../../../Analysis/fixed-point-theory/banach-contraction-principle/exists-fixed-point-in-complete-invariant-set.md)
-- [Banach's fixed-point theorem: uniqueness](../../../../Analysis/fixed-point-theory/banach-contraction-principle/fixed-point-unique.md)
 
 ## Sources
 
