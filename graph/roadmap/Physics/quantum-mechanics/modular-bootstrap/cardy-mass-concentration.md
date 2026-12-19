@@ -22,9 +22,14 @@ The concentration theorem is by hand. The endpoint $\delta=x_*$ in the deficit i
 - [Cardy weight and absolute mass](cardy-weight.md)
 - [Slit-strip potential and deficit](strip-potential-and-zero-law.md)
 
+## Proof depends on
+
+- [Real-axis slit-strip bound with explicit tip dependence](real-axis-slit-strip-bound.md)
+
 ## Expansion
 
-Continue the radial kernel to the fixed strip in $b=\sqrt{3t/c'}$ with controlled edge growth. Prove the slit-strip harmonic majorant using the Cardy bounds and weighted mass, retain the $\delta^{-5}(c')^3$ bound on the interior, and integrate the weighted prefactor over $0\le t\le c'(x_*-\delta)^2/3$ to account for the fourth power of $c'$. Treat $g=0$ directly rather than dividing by a zero mass.
+
+The [strip-edge bound](cardy-strip-edge-bound.md) controls the continued functional by its absolute Cardy mass, and the [real-axis bound](real-axis-slit-strip-bound.md) makes the loss in the distance to a slit tip explicit. To complete the proof, justify the kernel continuation, derive the slit-strip Poisson–Jensen inequality and the harmonic-measure entropy bound, then integrate the Cardy prefactor as in §6.7, (6.25), to account for the fourth power of $c'$. Treat $g\equiv0$ separately.
 
 ## Sources
 
