@@ -174,29 +174,6 @@ public theorem_wanted centralBinom_oddMultipleHarmonic_div_choose_quarter_sum_me
           (4 ^ n * ((n + m).choose m : ℝ) * ((n : ℝ) + 1 / 4) ^ p) : ℝ) : ℂ) =
           q + (((2 * ∫ t in (0 : ℝ)..1, (Real.sqrt (1 - t ^ 4))⁻¹) : ℝ) : ℂ) * x
 
-/-- **Central binomial odd harmonic sums over $\binom{n+m}{m}$ at the shift $3/4$.** Let $O_n(k)$
-denote the depth-$k$ odd harmonic number, let $\beta(s) = \sum_{n \ge 0} (-1)^n / (2n+1)^s$ be the
-Dirichlet beta function, let
-$B = \mathbb{Q}[\log 2, \pi, \zeta(3), \zeta(5), \ldots, \beta(2), \beta(4), \ldots] \subseteq
-\mathbb{C}$, and let $\varpi = 2 \int_0^1 dt / \sqrt{1 - t^4}$ be the lemniscate constant. For
-integers $k \ge 0$, $p \ge 1$ and $m \ge 1$, the series
-$$\sum_{n \ge 0} \frac{\binom{2n}{n} O_n(k)}{4^n \binom{n+m}{m} (n + 3/4)^p}$$
-converges, and its sum equals $q + (\pi / \varpi) x$ for some rational number $q$ and some
-$x \in B$.
-
-The terms with $n < k$ vanish, since $O_n(k) = 0$ for $n < k$.
-
-Source: Paul Thomas Young, *Parametric Euler Sums of Generalized Hyperharmonic Numbers*,
-INTEGERS 26 (2026), Article A81, Corollary 10, fourth statement (`integers-2026-A81-cor-10`). -/
-public theorem_wanted centralBinom_oddMultipleHarmonic_div_choose_three_quarter_sum_mem
-    (k p m : ℕ) (hp : 0 < p) (hm : 0 < m) :
-    Summable (fun n : ℕ => ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n /
-        (4 ^ n * ((n + m).choose m : ℝ) * ((n : ℝ) + 3 / 4) ^ p)) ∧
-      ∃ q : ℚ, ∃ x ∈ eulerSumBetaPeriodAlgebra,
-        ((∑' n : ℕ, ((2 * n).choose n : ℝ) * oddMultipleHarmonic k n /
-          (4 ^ n * ((n + m).choose m : ℝ) * ((n : ℝ) + 3 / 4) ^ p) : ℝ) : ℂ) =
-          q + ((π / (2 * ∫ t in (0 : ℝ)..1, (Real.sqrt (1 - t ^ 4))⁻¹) : ℝ) : ℂ) * x
-
 end
 
 end MetaMathlibExt
