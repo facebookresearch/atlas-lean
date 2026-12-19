@@ -36,8 +36,11 @@ tests on random inputs. This fixed-marginal constraint varies their dependence. 
 def Coupled (p : X → ℝ) (q : Y → ℝ) (P : X → Y → ℝ) :=
   (∀ x y, 0 ≤ P x y) ∧ (∀ x, ∑ y, P x y = p x) ∧ ∀ y, ∑ x, P x y = q y
 
-/-- **Score against a joint law.** Evaluate a real test by its joint weighted average on
-the finite input pair. Binary tests recover event probabilities.
+/-- **Score against a joint law.** For a real table $P$ and a real test $f$ on a finite input
+pair, the value is the weighted sum $\sum_x\sum_y P(x,y)\,f(x,y)$; the entries of $P$ may be
+arbitrary reals. When $P$ is nonnegative with total mass one, this is the expectation of $f$
+under the joint law $P$, and for $f$ with values in $\{0,1\}$ it is the probability of the
+event $f=1$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Definitions 6.1–6.2, pp. 168–169; §6.1.3, Definition 6.13, p. 176. The source uses events
