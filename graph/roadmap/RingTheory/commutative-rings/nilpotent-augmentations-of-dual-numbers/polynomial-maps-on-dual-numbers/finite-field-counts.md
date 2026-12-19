@@ -31,7 +31,7 @@ Formalize Corollary 3.11 and Proposition 4.10 of Al-Ezeh–Al-Maktry–Frisch us
 ## Related results
 
 - [Polynomial functions over finite fields](https://github.com/facebookresearch/atlas-lean/blob/6d0e3ebb925930101b05a8e2d927c6bbf73aa67d/graph/roadmap/FieldTheory/finite-fields/permutation-polynomials/polynomial-functions-over-finite-fields/README.md)
-- [Permutation polynomial over a finite field](../../../../FieldTheory/finite-fields/permutation-polynomials/is-permutation-polynomial.md)
+- [Permutation polynomial over a finite field](../../../../FieldTheory/finite-fields/polynomials-over-finite-fields/permutation-polynomials/is-permutation-polynomial.md)
 
 ## Sources
 
