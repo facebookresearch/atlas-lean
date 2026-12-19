@@ -1,6 +1,6 @@
 # Local polynomial estimators at a regression-discontinuity cutoff
 
-Let $(Y_i, X_i)$, $i = 1, \dots, n$, be real data, with cutoff $0$. Let $k : [0, \kappa] \to \mathbb R$ be a bounded nonnegative function for some $\kappa > 0$, put $K(u) = k(-u)\, \mathbf 1(u < 0) + k(u)\, \mathbf 1(u \ge 0)$ (with $k = 0$ outside $[0, \kappa]$), and for a bandwidth $h > 0$ put $K_h(u) = K(u / h) / h$. For an integer $p \ge 0$ let $r_p(x) = (1, x, \dots, x^p)'$. For $0\le j<m$, write $e_{j,m}$ for the $(j+1)$-st standard basis vector of $\mathbb R^m$. Thus $e_{j,m}'$ selects the coefficient of $x^j$ from a fit with $m$ coefficients.
+Let $(Y_i, X_i)$, $i = 1, \dots, n$, be real data, with cutoff $0$. Let $k : [0, \kappa] \to \mathbb R$ be a bounded nonnegative function for some $\kappa > 0$, put $K(u) = k(-u)\, \mathbf 1(u < 0) + k(u)\, \mathbf 1(u \ge 0)$ (with $k = 0$ outside $[0, \kappa]$), and for a bandwidth $h > 0$ put $K_h(u) = K(u / h) / h$. For an integer $p \ge 0$ let $r_p(x) = (1, x, \dots, x^p)'$. For integers $0\le j<m$, write $e_{j,m}$ for the $(j+1)$-st standard basis vector of $\mathbb R^m$. Thus $e_{j,m}'$ selects the coefficient of $x^j$ from a fit with $m$ coefficients. We abbreviate $e_{j,m}$ to $e_j$ when the vector or matrix it multiplies determines $m$.
 
 The *$p$-th order local polynomial estimators* from the right and from the left of the cutoff are
 
@@ -12,19 +12,19 @@ $$
 
 defined when the minimizer is unique, and $\hat\mu^{(\nu)}_{\pm,p}(h) = \nu!\, e_{\nu,p+1}' \hat\beta_{\pm,p}(h)$ for integers $0\le\nu\le p$, with $\hat\mu_{\pm,p}(h) = \hat\mu^{(0)}_{\pm,p}(h)$.
 
-Let $\mu(x)=\mathbb E[Y\mid X=x]$ be the regression function. When the one-sided limits exist, write
+To specify the population target, suppose the observations are a random sample from the law of a pair $(Y,X)$ of real random variables with $\mathbb E[|Y|]<\infty$. Fix a version of the regression function $\mu(x)=\mathbb E[Y\mid X=x]$. For $\nu\ge 1$, assume that $\mu$ is $\nu$ times differentiable on each of $(-\delta,0)$ and $(0,\delta)$ for some $\delta>0$. Set $\mu^{(0)}=\mu$. When both one-sided limits are finite, define
 
 $$
 \tau_\nu=\lim_{x\downarrow 0}\mu^{(\nu)}(x)-\lim_{x\uparrow 0}\mu^{(\nu)}(x).
 $$
 
-Here $\mu^{(0)}=\mu$, so $\tau_0$ is the jump in the regression function. For $\nu=1$ the same difference measures the jump in its slope. The local polynomial estimator of $\tau_\nu$ based on degree $p$ is
+Thus $\tau_0$ is the jump in the regression function and $\tau_1$ is the jump in its slope. The local polynomial estimator of $\tau_\nu$ based on degree $p$ is
 
 $$
 \hat\tau_{\nu,p}(h) = \hat\mu^{(\nu)}_{+,p}(h) - \hat\mu^{(\nu)}_{-,p}(h).
 $$
 
-The sharp RD estimator is $\hat\tau_{\mathrm{SRD}}(h) = \hat\tau_{0,1}(h)$, the difference of the intercepts of local-linear fits on the two sides; it estimates the jump $\tau_{\mathrm{SRD}}$ of the regression function at the cutoff, which [equals the average treatment effect at the cutoff](../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/regression-discontinuity-designs/sharp-rd-identification.md) under continuity.
+The sharp RD estimator is $\hat\tau_{\mathrm{SRD}}(h) = \hat\tau_{0,1}(h)$, the difference of the intercepts of local-linear fits on the two sides. It estimates the level jump $\tau_{\mathrm{SRD}}=\tau_0$, which [equals the average treatment effect at the cutoff](../../../../Probability/nonparametric-survival/potential-outcomes-and-causal-identification/regression-discontinuity-designs/sharp-rd-identification.md) under continuity of the two potential-outcome regression functions.
 
 For the bias constants, let $W_\pm(h)$ be the $n \times n$ diagonal matrices with entries $\mathbf 1(X_i \ge 0) K_h(X_i)$ and $\mathbf 1(X_i < 0) K_h(X_i)$, let $X_p(h)$ be the $n \times (p + 1)$ matrix with rows $r_p(X_i / h)'$, and let $S_q(h)$ be the vector with entries $(X_i / h)^q$. Put
 
