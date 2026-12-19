@@ -19,7 +19,7 @@ The symbol uses $(-1)^nT(x^n)/n!$ as the coefficient of $y^n$. There is no bound
 ## Proof depends on
 
 - [The Hermite–Biehler test for proper position](hermite-biehler-for-proper-position.md), to orient the interlacing pair in the first alternative.
-- [Real-linear maps preserving real stability](../../stable-polynomials/algebraic-symbols-for-stability-preservers/real-linear-preservers.md), for the bounded-degree step in one variable.
+- [Real-linear maps preserving real stability](../../stable-polynomials/algebraic-symbols-for-stability-preservers/real-stability-by-algebraic-symbols.md), for the bounded-degree step in one variable.
 - [Cauchy's estimate for derivatives](../../../../Analysis/complex-analysis/cauchy-theory/cauchy-integral-theorem-and-formula/cauchy-estimate-for-derivatives.md), for convergence of the coefficients.
 
 ## Expansion

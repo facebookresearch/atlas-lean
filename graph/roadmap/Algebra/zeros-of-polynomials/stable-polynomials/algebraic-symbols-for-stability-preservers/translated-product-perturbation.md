@@ -6,9 +6,16 @@ $$\prod_{j=1}^n(z_j+W_j)^{\kappa_j}+\epsilon f(z)$$
 
 has no zeros on $H^n$.
 
+Write $A_W(z)=\prod_{j=1}^n(z_j+W_j)^{\kappa_j}$. The number $\epsilon_0$ can be chosen so that also
+
+$$\frac{|f(z)|}{|A_W(z)|}<\frac{1}{\epsilon_0}\qquad\text{whenever }\operatorname{Im}z_j\ge0\text{ for all }j,$$
+
+and then the polynomial has no zero on this closed product of half-planes either.
+
 ## Proof
 
 On the closed upper half-plane in each variable, $|z_j+W_j|\ge\operatorname{Im}W_j>0$. Expand $f$ in monomials in the translated variables $z_j+W_j$. After dividing by the translated product, every exponent is nonpositive, so the quotient is uniformly bounded on that region. Choose $\epsilon_0$ so that the absolute value of $\epsilon$ times the quotient is less than one whenever $0<\epsilon<\epsilon_0$. The perturbed product cannot vanish there.
+Because the quotient is bounded, $\epsilon_0$ may also be taken so small that the absolute value of the quotient is less than $1/\epsilon_0$ on the whole region.
 
 ## Depends on
 
