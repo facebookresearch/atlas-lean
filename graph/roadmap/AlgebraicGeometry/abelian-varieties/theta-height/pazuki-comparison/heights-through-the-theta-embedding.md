@@ -6,7 +6,7 @@ Let $A$, $L$, $r$, the number field $K$, the
 A_{r^2}})$, the good choice $(i_x)$ and $\Gamma$ be as for the
 [isometric extension of the theta structure](theta-structure-extends-isometrically.md), and
 let $\Theta \colon \mathcal{A}_K \to \mathbb{P}_K^{r^{2g} - 1}$ be the
-[theta embedding](../theta-embeddings/theta-embedding.md) they define. Let $\overline{\mathcal{F}} = (\pi_*
+[theta embedding](../theta-embeddings/theta-embedding-of-level-r.md) they define. Let $\overline{\mathcal{F}} = (\pi_*
 \overline{\mathcal{L}})^{\Gamma}$, a sub-$\mathcal{O}_K$-module of $\pi_*
 \mathcal{L}^{\otimes r^2}$ through $\varphi$ with $\mathcal{F}_K = \pi_* \mathcal{L}_K^{\otimes
 r^2}$. Then for every section $P$ of $\pi$
@@ -52,7 +52,7 @@ formula.
 
 - [Isometric extension of the theta structure to a Moret-Bailly model](theta-structure-extends-isometrically.md)
 - [Base-point multiplicities of a hermitian linear system](base-point-multiplicities.md)
-- [Theta embedding of level r](../theta-embeddings/theta-embedding.md)
+- [Theta embedding of level r](../theta-embeddings/theta-embedding-of-level-r.md)
 - [ℓ²-height of a point of projective space](../../../../NumberTheory/heights-mahler-measure/l2-height-of-projective-points.md)
 - [Stable Faltings height](../../stable-faltings-height/faltings-height.md)
 - [Moret-Bailly models and MB number fields](../moret-bailly-models/moret-bailly-model.md)
