@@ -13,6 +13,7 @@ Research-level evidence on nanoparticle transport in tissue, contradicting the e
 The following is a conceptual prerequisite for interpreting diffusivities, not a proof of the experiment:
 
 - [Stokes–Einstein diffusivity of a sphere](stokes-einstein-diffusivity-of-a-sphere.md)
+- [Diffusion slowdown ratio relative to a reference fluid](diffusion-slowdown-ratio-relative-to-a-reference-fluid.md)
 
 ## Proof depends on
 
@@ -21,6 +22,8 @@ None.
 ## Expansion
 
 A mathematical treatment would need a model of hindered diffusion in a porous medium with a pore-size distribution and particle adhesion, the estimator used to infer pore sizes from multiple-particle tracking, and its uncertainty. Statements about other tissues, tumors or humans in vivo require separate evidence.
+
+The diffusion slowdown ratio expresses the reported fold reduction in diffusivity between reference fluid and tissue. The ratio itself is not a pore-size measurement.
 
 ## Sources
 

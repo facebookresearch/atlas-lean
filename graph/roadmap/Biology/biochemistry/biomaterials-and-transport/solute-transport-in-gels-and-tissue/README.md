@@ -8,3 +8,4 @@ Free and hindered diffusion of drugs and nanoparticles: Stokes–Einstein, mesh 
 - [Multiscale model of solute diffusivity in a hydrogel](multiscale-model-of-solute-diffusivity-in-a-hydrogel.md)
 - [Hopping diffusion of nanoparticles through polymer networks](hopping-diffusion-of-nanoparticles-through-polymer-networks.md)
 - [Nanoparticle penetration in brain extracellular space (empirical)](nanoparticle-penetration-in-brain-extracellular-space.md)
+- [Diffusion slowdown ratio relative to a reference fluid](diffusion-slowdown-ratio-relative-to-a-reference-fluid.md)
