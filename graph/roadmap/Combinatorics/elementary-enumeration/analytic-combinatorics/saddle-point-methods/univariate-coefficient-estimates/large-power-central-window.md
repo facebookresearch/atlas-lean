@@ -6,7 +6,7 @@ $$\frac{[z^N](A(z)B(z)^n)}{A(1)B(1)^n}=\frac{e^{-x^2/(2\sigma^2)}}{\sigma\sqrt{2
 
 ## Proof depends on
 
-- [Uniform asymptotic expansion for large-power coefficients](large-power-coefficient-expansion.md)
+- [Uniform asymptotic expansion for large-power coefficients](uniform-expansion-of-large-power-coefficients.md)
 - [Mean and variance of the Boltzmann size](boltzmann-size-moments.md)
 
 ## Sources
