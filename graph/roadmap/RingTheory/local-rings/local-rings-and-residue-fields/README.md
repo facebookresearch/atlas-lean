@@ -21,7 +21,7 @@
 - [Quotient of a local ring by a proper ideal is local](quotient-of-ne-top.md)
 - [Semilocal module criteria](semilocal-module-criteria/README.md)
 - [Residue field of a local ring](residue-field-local-ring.md)
-- [Residue fields and fibers of polynomial quotients](residue-fields-and-fibers-of-polynomial-quotient/README.md)
+- [The polynomial presentation of a fiber](residue-fields-and-fibers-of-polynomial-quotient/README.md)
 - [The pullback subring of two ring homomorphisms](subring-of-compatible-pairs.md)
 - [Local ring](local-ring.md)
 
