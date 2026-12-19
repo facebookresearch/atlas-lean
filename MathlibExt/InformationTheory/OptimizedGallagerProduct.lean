@@ -142,11 +142,19 @@ private theorem product_raw (p : PMF A) (q : PMF B) (W : A → PMF Y) (V : B →
 
 /-- **Optimization of Gallager's function tensorizes.**
 Fix $\rho\ge0$ and two
-finite channels. If $p$ and $q$ maximize the individual Gallager functions
-at $\rho$, the product input attains the sum of those values on the product
-channel. No input law on the pair, including a correlated law, gives a
-larger value. Neither full support nor uniqueness of the optimizers is
-required.
+channels $W$ from a finite set $A$ to a finite set $Y$ and $V$ from a finite
+set $B$ to a finite set $Z$, each row $W(\cdot\mid a)$ and $V(\cdot\mid b)$ a
+probability law. Write $E_0(\rho,p;W)$ for
+[Gallager's function](random-coding-bound-and-gallager-s-exponent/gallager-e0.md),
+the finite sum with the natural logarithm. The product channel $U$ from
+$A\times B$ to $Y\times Z$ has rows
+$U(y,z\mid a,b)=W(y\mid a)\,V(z\mid b)$, so the two outputs are independent
+conditionally on the input pair. If $p$ maximizes $E_0(\rho,\cdot\,;W)$ over
+all laws on $A$ and $q$ maximizes $E_0(\rho,\cdot\,;V)$ over all laws on $B$,
+then every law $s$ on $A\times B$, including a correlated one, satisfies
+$E_0(\rho,s;U)\le E_0(\rho,p;W)+E_0(\rho,q;V)$, and the product law
+$p\otimes q$ attains equality. Neither full support nor uniqueness of the
+optimizers is required.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
