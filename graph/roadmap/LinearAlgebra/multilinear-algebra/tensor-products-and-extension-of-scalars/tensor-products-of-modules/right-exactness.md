@@ -12,5 +12,5 @@ For the assertion about the last arrow of the right-exact sequence, see [Tensor 
 
 ## Sources
 
-- The Stacks Project, revision 58aa526, Algebra, §10.12, <https://stacks.math.columbia.edu/tag/00DF>, exactness at the middle term.
+- The Stacks Project, revision 58aa526, Algebra, Lemma 10.12.10, <https://stacks.math.columbia.edu/tag/00DF>, exactness at the middle term.
 - The mathlib Community, *mathlib4*, revision fc4f59e577feb1a4956671bc04ac18aaaf8cd842: [`rTensor_exact`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/RightExactness.lean#L394 "rTensor_exact").
