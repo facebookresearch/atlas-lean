@@ -8,7 +8,8 @@ LICENSE file in the root directory of this source tree.
 
 module
 
-public import Mathlib.Data.List.Basic
+public import Cslib.Computability.Machines.Turing.SingleTape.Deterministic
+public import MathlibExt.Data.Nat.BitEncodingLaws
 import Mathlib.Tactic
 
 /-! # A single-tape binary successor with its head reset -/
@@ -98,35 +99,162 @@ private theorem propagate (l r : List Bool) : run (l.length+1) ⟨.carry,l,r⟩ 
       simpa [run,tick,increment,List.reverse_cons,List.append_assoc] using unwind l (true::r)
     | true => simpa [run,tick,increment,List.reverse_cons,List.append_assoc] using ih (false::r)
 
-private def leValue : List Bool → Nat
-  | [] => 0
-  | b :: w => b.toNat + 2*leValue w
-
-private theorem inc_val (w : List Bool) : leValue (increment w) = leValue w + 1 := by
-  induction w with
+/-- Incrementing the reversed row adds one to its big-endian value. -/
+private theorem inc_val (l : List Bool) :
+    Nat.ofBitsBE (increment l).reverse = Nat.ofBitsBE l.reverse + 1 := by
+  have h0 : Nat.ofBitsBE [false] = 0 := rfl
+  have h1 : Nat.ofBitsBE [true] = 1 := rfl
+  induction l with
   | nil => rfl
-  | cons b w ih => cases b <;> simp [leValue,increment,ih] <;> omega
+  | cons b l ih =>
+    cases b <;>
+      simp only [increment, List.reverse_cons, Nat.ofBitsBE_append, ih, List.length_singleton,
+        pow_one, h0, h1]
+    omega
 
 /-- **The finished tape holds the big-endian successor with the head reset.**
-For any binary row of length $n$, including padded inputs and the empty zero row, after
-$2n+2$ boundary actions the control is stopped before the entire output. Its unsigned
-big-endian value is one more than the input value. The exact row is obtained by propagating
-the low-order carry; a row of ones therefore acquires a new leading bit. This counts local
-boundary actions, not the states or cycle count of another Turing machine model.
+For any binary row `w` of length $n$, including padded inputs and the empty zero row, after
+$2n+2$ boundary actions from the seeking control with the boundary before `w`, the control is
+stopped with the boundary before the whole output row, and the big-endian value
+(`Nat.ofBitsBE`) of that row is one more than the big-endian value of `w`. The count is of
+local boundary actions; `machine_outputsWithinTime` gives the corresponding single-tape
+machine statement.
 
 Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
 Exercise 4.4, p. 153, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
 The prescribed output and head position are verified here under the stated encoding. -/
 theorem result (w : List Bool) : ∃ out, run (2*w.length+2) ⟨.seek,[],w⟩ = ⟨.done,[],out⟩ ∧
-    out.reverse.foldr (fun b z => b.toNat+2*z) 0 =
-      w.reverse.foldr (fun b z => b.toNat+2*z) 0+1 := by
-  have fold_eq (l : List Bool) : l.foldr (fun b z => b.toNat+2*z) 0 = leValue l := by
-    induction l with
-    | nil => rfl
-    | cons b xs ih => simp [leValue,ih]
+    Nat.ofBitsBE out = Nat.ofBitsBE w + 1 := by
   refine ⟨(increment w.reverse).reverse,?_,?_⟩
   · rw [show 2*w.length+2 = w.length+1+(w.reverse.length+1) by simp; omega,seek_all]
     simpa using propagate w.reverse []
-  · simp [fold_eq,inc_val]
+  · simpa using inc_val w.reverse
+
+open Cslib.Turing Relation
+
+/-- The four phases form a finite type. -/
+instance : Fintype Phase :=
+  ⟨{.seek, .carry, .rewind, .done}, fun x => by cases x <;> decide⟩
+
+/-- **The binary successor as a single-tape Turing machine.**
+A machine over the bits with states `seek`, `carry` and `rewind` (start state `seek`; the
+state `done` halts at once, writing back the symbol read). In `seek`, a bit is kept and the
+head moves right; on a blank the head moves left and the state becomes `carry`. In `carry`,
+a one becomes a zero and the head moves left; a zero becomes a one, the head moves left and
+the state becomes `rewind`; on a blank a one is written and the machine halts without
+moving. In `rewind`, a bit is kept and the head moves left; on a blank the head moves right
+and the machine halts.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+Exercise 4.4, p. 153, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The exercise specifies the task; this transition table is supplied here. -/
+def machine : SingleTapeTM Bool where
+  State := Phase
+  q₀ := Phase.seek
+  tr
+    | .seek, some b => (⟨some b, some .right⟩, some Phase.seek)
+    | .seek, none => (⟨none, some .left⟩, some Phase.carry)
+    | .carry, some true => (⟨some false, some .left⟩, some Phase.carry)
+    | .carry, some false => (⟨some true, some .left⟩, some Phase.rewind)
+    | .carry, none => (⟨some true, none⟩, none)
+    | .rewind, some b => (⟨some b, some .left⟩, some Phase.rewind)
+    | .rewind, none => (⟨none, some .right⟩, none)
+    | .done, a => (⟨a, none⟩, none)
+
+/-- The machine configuration matching a boundary configuration: in `seek` the head reads the
+first cell right of the boundary; in `carry` and `rewind` it reads the first cell left of it;
+`done` is the halted configuration with the head on the first cell of the right row. -/
+private def toCfg : Tape → machine.Cfg
+  | ⟨.seek,l,r⟩ => ⟨some Phase.seek, ⟨r.head?, StackTape.mapSome l, StackTape.mapSome r.tail⟩⟩
+  | ⟨.carry,l,r⟩ => ⟨some Phase.carry, ⟨l.head?, StackTape.mapSome l.tail, StackTape.mapSome r⟩⟩
+  | ⟨.rewind,l,r⟩ =>
+    ⟨some Phase.rewind, ⟨l.head?, StackTape.mapSome l.tail, StackTape.mapSome r⟩⟩
+  | ⟨.done,_,r⟩ => ⟨none, BiTape.mk₁ r⟩
+
+private theorem mapSome_head (l : List Bool) : (StackTape.mapSome l).head = l.head? := by
+  cases l <;> rfl
+
+private theorem mapSome_tail (l : List Bool) :
+    (StackTape.mapSome l).tail = StackTape.mapSome l.tail := by
+  cases l <;> rfl
+
+private theorem cons_mapSome (b : Bool) (l : List Bool) :
+    StackTape.cons (some b) (StackTape.mapSome l) = StackTape.mapSome (b :: l) := rfl
+
+private theorem cons_none_mapSome_nil :
+    StackTape.cons none (StackTape.mapSome ([] : List Bool)) = StackTape.mapSome [] := rfl
+
+/-- Away from `done`, one boundary action is one machine step. -/
+private theorem step_toCfg (t : Tape) (h : t.phase ≠ .done) :
+    machine.step (toCfg t) = some (toCfg (tick t)) := by
+  obtain ⟨ph, l, r⟩ := t
+  cases ph with
+  | done => exact absurd rfl h
+  | seek =>
+    cases r with
+    | nil =>
+      simp only [toCfg, tick, SingleTapeTM.step, machine, List.head?_nil, BiTape.write,
+        BiTape.optionMove, BiTape.move, BiTape.moveLeft, mapSome_head, mapSome_tail,
+        List.tail_nil, cons_none_mapSome_nil]
+    | cons b r =>
+      simp only [toCfg, tick, SingleTapeTM.step, machine, List.head?_cons, List.tail_cons,
+        BiTape.write, BiTape.optionMove, BiTape.move, BiTape.moveRight, mapSome_head,
+        mapSome_tail, cons_mapSome]
+  | carry =>
+    rcases l with _ | ⟨_ | _, l⟩
+    · rfl
+    · simp only [toCfg, tick, SingleTapeTM.step, machine, List.head?_cons, List.tail_cons,
+        BiTape.write, BiTape.optionMove, BiTape.move, BiTape.moveLeft, mapSome_head,
+        mapSome_tail, cons_mapSome]
+    · simp only [toCfg, tick, SingleTapeTM.step, machine, List.head?_cons, List.tail_cons,
+        BiTape.write, BiTape.optionMove, BiTape.move, BiTape.moveLeft, mapSome_head,
+        mapSome_tail, cons_mapSome]
+  | rewind =>
+    rcases l with _ | ⟨b, l⟩
+    · cases r <;> rfl
+    · simp only [toCfg, tick, SingleTapeTM.step, machine, List.head?_cons, List.tail_cons,
+        BiTape.write, BiTape.optionMove, BiTape.move, BiTape.moveLeft, mapSome_head,
+        mapSome_tail, cons_mapSome]
+
+private theorem run_done (n : Nat) (l r : List Bool) : run n ⟨.done,l,r⟩ = ⟨.done,l,r⟩ := by
+  induction n with
+  | zero => rfl
+  | succ n ih => exact ih
+
+/-- Each run of boundary actions is simulated by the machine within as many steps. -/
+private theorem simulate (n : Nat) (t : Tape) :
+    RelatesWithinSteps machine.TransitionRelation (toCfg t) (toCfg (run n t)) n := by
+  induction n generalizing t with
+  | zero => exact RelatesWithinSteps.refl _
+  | succ n ih =>
+    by_cases h : t.phase = .done
+    · obtain ⟨ph, l, r⟩ := t
+      subst h
+      rw [run_done]
+      exact RelatesWithinSteps.mono (Nat.zero_le _) (RelatesWithinSteps.refl _)
+    · rw [show run (n+1) t = run n (tick t) from rfl, Nat.add_comm]
+      exact (RelatesWithinSteps.single (r := machine.TransitionRelation)
+        (step_toCfg t h)).trans (ih (tick t))
+
+/-- **The single-tape machine computes the big-endian successor with its head reset.**
+For every binary row `w` of length $n$, including padded rows and the empty row,
+`machine` started in its start state with the head on the first bit of `w` (Cslib's
+`initCfg`) halts within $2n+2$ steps with the head on the first bit of an output row
+(Cslib's `haltCfg`, `OutputsWithinTime`), and the big-endian value (`Nat.ofBitsBE`) of that
+output row is one more than the big-endian value of `w`.
+
+Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
+Exercise 4.4, p. 153, <https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>.
+The machine, the step bound and the proof are supplied here. -/
+theorem machine_outputsWithinTime (w : List Bool) : ∃ out,
+    machine.OutputsWithinTime w out (2*w.length+2) ∧ Nat.ofBitsBE out = Nat.ofBitsBE w + 1 := by
+  obtain ⟨out, hrun, hval⟩ := result w
+  refine ⟨out, ?_, hval⟩
+  have hsim := simulate (2*w.length+2) ⟨.seek,[],w⟩
+  rw [hrun] at hsim
+  have hinit : toCfg ⟨.seek,[],w⟩ = machine.initCfg w := by
+    cases w <;> rfl
+  rw [hinit] at hsim
+  exact hsim
 
 end HeadSuccessor
