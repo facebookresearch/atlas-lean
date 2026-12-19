@@ -4,8 +4,7 @@ For a finite
 model class on a general measurable context space, the stagewise rank is the least nonnegative
 `β`-bounded-factorization dimension of a matrix between scaled average Bellman errors and witnessed
 model misfits. Dimension zero is allowed, and the rank is infinite exactly when no admissible
-bounded factorization exists. These characterizations hold for an arbitrary test class, assuming a
-horizon $H > 0$, a scale $0 < \kappa \le 1$ and a bound $\beta > 0$; the horizon supremum is
+bounded factorization exists. These characterizations hold for an arbitrary test class, assuming a horizon $H > 0$, a scale $0 < \kappa \le 1$, and any real bound $\beta$; the horizon supremum is
 attained at some stage. Bellman domination is needed only for the conditional claim that the
 real-projected misfit matrix is admissible and that some admissible matrix attains the minimum,
 including an infinite minimum.
@@ -38,3 +37,5 @@ this theorem, not of Definition 5.
 ## Sources
 
 - W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford, *Model-based RL in Contextual Decision Processes: PAC bounds and Exponential Improvements over Model-free Approaches*, COLT 2019, PMLR 99:2898–2933; https://arxiv.org/abs/1811.08540v3, Sections 2.1–2.2, Definition 3, Eqs. (2)–(4), Assumption 2 and Definition 5.
+
+The source assumes the models are contextual decision processes, each selected policy is optimal for its model, and $\beta > 0$; the characterization without those four assumptions is derived here.

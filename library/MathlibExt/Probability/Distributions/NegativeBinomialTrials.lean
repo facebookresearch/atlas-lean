@@ -168,7 +168,7 @@ Source: N. L. Johnson, A. W. Kemp and S. Kotz, *Univariate Discrete Distribution
 Wiley (2005), Chapter 5, "Negative Binomial Distribution", pp. 208–250. -/
 theorem hasSum_negBinomialTrialsPMF {r : ℕ} (hr : 1 ≤ r) {p : ℝ} (hp : 0 < p) (hp1 : p ≤ 1) :
     HasSum (negBinomialTrialsPMF r p) 1 := by
-  have h := hasSum_negBinomialPMF (r := (r : ℝ)) (by exact_mod_cast hr) hp hp1
+  have h := hasSum_negBinomialPMF (r := (r : ℝ)) hp hp1
   rw [← hasSum_nat_add_iff' r]
   have hz : ∑ i ∈ range r, negBinomialTrialsPMF r p i = 0 :=
     sum_eq_zero fun i hi => negBinomialTrialsPMF_of_lt p (mem_range.1 hi)

@@ -106,7 +106,7 @@ model class on a general measurable context space, the stagewise rank is the lea
 `β`-bounded-factorization dimension of a matrix between scaled average Bellman errors and witnessed
 model misfits. Dimension zero is allowed, and the rank is infinite exactly when no admissible
 bounded factorization exists. These characterizations hold for an arbitrary test class, assuming a
-horizon $H > 0$, a scale $0 < \kappa \le 1$ and a bound $\beta > 0$; the horizon supremum is
+horizon $H > 0$, a scale $0 < \kappa \le 1$, and any real bound $\beta$; the horizon supremum is
 attained at some stage. Bellman domination is needed only for the conditional claim that the
 real-projected misfit matrix is admissible and that some admissible matrix attains the minimum,
 including an infinite minimum.
@@ -140,16 +140,16 @@ Source: W. Sun, N. Jiang, A. Krishnamurthy, A. Agarwal and J. Langford,
 *Model-based RL in Contextual Decision Processes: PAC bounds and Exponential Improvements
  over Model-free Approaches*, COLT 2019, PMLR 99:2898–2933;
 https://arxiv.org/abs/1811.08540v3, Sections 2.1–2.2, Definition 3, Eqs. (2)–(4),
-Assumption 2 and Definition 5. -/
+Assumption 2 and Definition 5.
+The source assumes `Mstar` and every `M ∈ 𝓜` are contextual decision processes, `pol M` is
+optimal for `M`, and `0 < β`; the characterization without those four assumptions is derived
+here. -/
 public theorem witnessRank_characterization {X A : Type*} [MeasurableSpace X]
     [MeasurableSpace A] [MeasurableSingletonClass A] [Fintype A] [Nonempty A]
     {H : ℕ} (hH : 0 < H) (level : X → Fin (H + 1))
     (Mstar : Model X A) (pol : Model X A → X → A)
     (𝓜 : Finset (Model X A)) (𝓕 : Set (X × A × ℝ × X → ℝ)) (κ β : ℝ)
-    (hcdpStar : IsContextualDecisionProcess level Mstar)
-    (hcdp : ∀ M ∈ 𝓜, IsContextualDecisionProcess level M)
-    (hpol : ∀ M ∈ 𝓜, IsOptimalPolicy level M (pol M))
-    (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hβ : 0 < β) :
+    (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) :
     (∀ h : Fin H,
       (∀ k : ℕ, witnessRank level Mstar pol 𝓜 𝓕 κ β h ≤ (k : ℕ∞) ↔
         ∃ U V : Matrix 𝓜 (Fin k) ℝ,
@@ -170,10 +170,6 @@ public theorem witnessRank_characterization {X A : Type*} [MeasurableSpace X]
       maxWitnessRank level Mstar pol 𝓜 𝓕 κ β = witnessRank level Mstar pol 𝓜 𝓕 κ β h
     := by
   classical
-  have _ := hcdpStar
-  have _ := hcdp
-  have _ := hpol
-  have _ := hβ
   have hfinite (h : Fin H) (k : ℕ) :=
     factorization_le (witnessMatrices level Mstar pol 𝓜 𝓕 κ h) β k
   refine ⟨fun h => ⟨hfinite h, ?_, ?_⟩, rfl, ?_⟩
