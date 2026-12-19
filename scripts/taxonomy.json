@@ -2952,7 +2952,7 @@
   "WantedExt/Physics/TwoSpinorDiracKleinGordonWanted": {"to": "Physics/relativity-and-mathematical-physics", "title": "Lorentz spinors and the celestial sphere"},
   "WantedExt/Physics/TwoWireFourWireResistanceWanted": {"to": "Physics/electromagnetism-and-circuits/electronics-and-instrumentation", "title": "Resistive sensor readout", "folder": "resistive-readout"},
   "WantedExt/Physics/UniformlyChargedBallWanted": {"to": "Physics/fields-electromagnetism", "title": "Electrostatics"},
-  "WantedExt/Physics/VanDerPauwSheetResistanceWanted": {"to": "Physics/quantities-and-measurement", "title": "Electrical transport measurements"},
+  "MathlibExt/Physics/VanDerPauwSheetResistance": {"to": "Physics/quantities-and-measurement", "title": "Electrical transport measurements"},
   "WantedExt/Physics/VorticityEquationWanted": {"to": "Physics/fluid-mechanics", "title": "Rotational fluid motion"},
   "WantedExt/Physics/WahbaLossWanted": {"to": "Physics/classical-mechanics/flight-and-spaceflight", "title": "Spacecraft attitude and reaction wheels"},
   "WantedExt/Physics/WheatstoneBridgeWanted": {"to": "Physics/electromagnetism-and-circuits/electronics-and-instrumentation", "title": "Resistive sensor readout", "folder": "resistive-readout"},
