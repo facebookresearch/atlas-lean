@@ -14,3 +14,7 @@ Selberg trace formula for compact quotients, orbital integrals and Shalika germs
 - [Potential automorphy theorem for regular algebraic polarized Galois representations](potential-automorphy-theorem.md)
 - [Global Langlands correspondence for GLᵣ over function fields (Drinfeld, L. Lafforgue)](laurent-lafforgue-global-langlands-glr-function-fields.md)
 - [Vincent Lafforgue's automorphic-to-Galois correspondence for reductive groups over function fields](vincent-lafforgue-automorphic-to-galois-function-fields.md)
+- [Two-legged Drinfeld shtukas with level structure](two-legged-drinfeld-shtukas-with-level-structure.md)
+- [Compactification of Harder–Narasimhan-truncated shtukas without level](compactification-of-truncated-shtukas-without-level.md)
+- [Hecke–Frobenius fixed-point count on truncated Drinfeld shtukas](hecke-frobenius-fixed-point-count-on-truncated-shtukas.md)
+- [Converse-theorem reduction for Galois-to-automorphic existence](converse-theorem-reduction-for-galois-to-automorphic-existence.md)

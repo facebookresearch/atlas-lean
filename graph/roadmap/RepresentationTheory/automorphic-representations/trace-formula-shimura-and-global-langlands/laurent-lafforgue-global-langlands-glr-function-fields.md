@@ -16,7 +16,7 @@ Let $X$ be a smooth projective geometrically connected curve over a finite field
 
 ## Expansion
 
-Break into: (1) definition of the moduli stacks $\mathrm{Cht}^r_N$ of rank-$r$ Drinfeld shtukas with level-$N$ structure and two legs (zero and pole); (2) L. Lafforgue's Harder–Narasimhan truncation and smooth compactifications of $\mathrm{Cht}^{r, \le p}_N / a^{\mathbb{Z}}$; (3) comparison of the Grothendieck–Lefschetz–Fujiwara trace formula for Hecke–Frobenius correspondences on $H_c^*(\mathrm{Cht}^r_N, \overline{\mathbb{Q}}_\ell)$ with the Arthur–Selberg trace formula for $\mathrm{GL}_r(\mathbb{A}_F)$; (4) extraction of the automorphic-to-Galois correspondence and proof of purity of weight $0$; and (5) Galois-to-automorphic surjectivity via Grothendieck's functional equation for $\ell$-adic $L$-functions and the function-field converse theorem.
+The proof begins with two-legged shtukas and their level structures. Harder–Narasimhan truncation gives finite-type quotients for the Hecke–Frobenius count and admits a smooth proper compactification without level. In the other direction, the converse theorem reduces Galois-to-automorphic existence to the correspondence in smaller ranks. What remains is to treat the proper normalization with level and Hecke stability on its smooth open, give the cohomological comparison that isolates the rank-$r$ contribution, extract the Galois representations and prove weight-zero purity, and account for ramified local–global compatibility and the factor identities.
 
 ## Depends on
 
@@ -27,6 +27,10 @@ Break into: (1) definition of the moduli stacks $\mathrm{Cht}^r_N$ of rank-$r$ D
 
 - [Arthur–Selberg invariant trace formula](arthur-selberg-invariant-trace-formula.md), for the Arthur–Selberg trace formula over function fields compared against shtuka cohomology
 - [Cartan decomposition and Satake isomorphism for special maximal compact subgroups](../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/cartan-decomposition-and-satake-isomorphism.md), for matching Hecke operators on shtukas with Satake parameters
+- [Two-legged Drinfeld shtukas with level structure](two-legged-drinfeld-shtukas-with-level-structure.md)
+- [Compactification of Harder–Narasimhan-truncated shtukas without level](compactification-of-truncated-shtukas-without-level.md)
+- [Hecke–Frobenius fixed-point count on truncated Drinfeld shtukas](hecke-frobenius-fixed-point-count-on-truncated-shtukas.md)
+- [Converse-theorem reduction for Galois-to-automorphic existence](converse-theorem-reduction-for-galois-to-automorphic-existence.md)
 
 ## Sources
 
