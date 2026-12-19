@@ -21,10 +21,13 @@ a $\mathbb{Q}_p$-subspace of $U^h$ containing $\mathbb{Q}_p(1)^h$. Let $b_1, \do
 - [Frobenius maps the elements with all Frobenius iterates in Fil^0 into B_cris^+](a-cris-and-b-cris/frobenius-of-b-cris-zero.md), for Theorem 7.26 (1): to see $x = \sum_i a_i u_i / t \in B_{\mathrm{cris}}^+$ it suffices that $\theta(\varphi^j(tx)) = 0$ for all $j$
 - [Lubin–Tate elements in B_cris^+](lubin-tate-elements.md), for $P_{h,1}^+$ and its Frobenius structure through which $\alpha \colon Y \to P_{h,1}^+$ is defined
 - the reduction (step 2 of the proof) from arbitrary $\lambda_i$ to $\mathbb{Q}_p$-linearly independent ones through the bijection $Y \cong Y' \oplus \mathbb{Q}_p(1)^{h-h'}$ of (7.71), which is linear algebra
+- [Frobenius eigenspace model for Colmez's constraint space](colmez-constraint-space-frobenius-model.md)
+- [Coordinate splitting for dependent parameters in Colmez's lemma](colmez-dependent-parameter-splitting.md)
 
 ## Expansion
 
-The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by P. Colmez and J.-M. Fontaine, "Construction des représentations p-adiques semi-stables", Invent. Math. 140 (2000), 1–43 (locator to be checked).
+
+The statement rests only on Fontaine–Ouyang's book draft, cited below as context; it would be settled by P. Colmez and J.-M. Fontaine, "Construction des représentations p-adiques semi-stables", Invent. Math. 140 (2000), 1–43 (locator to be checked). For independent parameters, the [Frobenius eigenspace model](colmez-constraint-space-frobenius-model.md) gives the isomorphism (7.69) and its inverse. For dependent parameters, the [coordinate splitting](colmez-dependent-parameter-splitting.md) separates a basis of the parameter span from the redundant coordinates and gives the transformed formula for $\rho$. The remaining expansion is the reduction of $\rho$ in the independent case to the Frobenius functional in Proposition 7.42, together with separate treatments of that proposition's surjectivity and kernel calculation and the period-matrix construction following Corollary 7.49.
 
 ## Sources
 

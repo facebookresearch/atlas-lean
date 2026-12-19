@@ -75,6 +75,8 @@ The folder has pages for:
 - [Exactness of the slope filtration](exactness-of-the-slope-filtration.md)
 - [Dieudonné–Manin classification of φ-modules over K_0](dieudonne-manin-classification.md)
 - [Fontaine–Ouyang's proof that weakly admissible implies admissible](proofs-of-fontaine-and-colmez-fontaine-theorems.md)
+- [Frobenius eigenspace model for Colmez's constraint space](colmez-constraint-space-frobenius-model.md)
+- [Coordinate splitting for dependent parameters in Colmez's lemma](colmez-dependent-parameter-splitting.md)
 
 ## Sources
 
