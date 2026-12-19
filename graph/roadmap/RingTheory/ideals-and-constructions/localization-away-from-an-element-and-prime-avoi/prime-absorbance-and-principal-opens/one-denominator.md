@@ -10,13 +10,14 @@ is an isomorphism. The target inverts all elements outside $\mathfrak p$; the ma
 
 - [Prime absorbance for arbitrary families](absorbing-prime-intersections.md)
 - [Localization of a module at a multiplicatively closed subset](../../../../Algebra/modules/module-localization.md)
-- [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../localization-of-ideals-and-submodules/localization-prime-correspondence.md), for the prime ideals of a localization.
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 
 - [When the primes below each prime form a principal open](principal-open-generizations.md)
 - [Prime ideals of a localization correspond to the prime ideals disjoint from the inverted set](../../localization-of-ideals-and-submodules/localization-prime-correspondence.md)
-- [Undergraduate ring theory: a reading guide](../../../commutative-rings/undergraduate-ring-theory-reading-guide.md), §3, for the fact that every proper ideal lies in a maximal ideal and every maximal ideal is prime.
+- [Every proper ideal of a commutative ring lies in a maximal ideal](../../../commutative-rings/prime-ideals-and-radicals/proper-ideal-in-maximal-ideal.md)
+- [Every maximal ideal of a commutative ring is prime](../../../commutative-rings/prime-ideals-and-radicals/maximal-ideal-is-prime.md)
 - [Avoiding a prime and its contraction](../prime-spectrum-not-mem-comap-as-ideal-if.md)
 
 ## Expansion

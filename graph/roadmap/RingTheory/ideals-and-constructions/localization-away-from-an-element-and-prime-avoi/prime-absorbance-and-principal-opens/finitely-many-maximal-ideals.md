@@ -5,13 +5,13 @@ If a commutative ring $R$ with $1\ne0$ has prime absorbance, then $\operatorname
 ## Depends on
 
 - [Prime absorbance for arbitrary families](absorbing-prime-intersections.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../commutative-rings/maximal-ideal-field.md)
+- [Maximal ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/maximal-ideal.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 
 - [When the primes below each prime form a principal open](principal-open-generizations.md)
-- [An ideal of a commutative ring with identity is maximal iff the quotient is a field](../../../commutative-rings/maximal-ideal-field.md)
 - [Compactness by finite subcovers](../../../../Topology/compactness/compact-subsets/finite-subcover.md)
 
 ## Expansion

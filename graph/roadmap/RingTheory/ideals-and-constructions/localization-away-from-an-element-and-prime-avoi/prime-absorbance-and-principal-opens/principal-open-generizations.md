@@ -10,7 +10,7 @@ The element $f$ may depend on $\mathfrak p$. The primes described are those **co
 
 - [Prime absorbance for arbitrary families](absorbing-prime-intersections.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md), for the prime ideals indexing the two sets.
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 

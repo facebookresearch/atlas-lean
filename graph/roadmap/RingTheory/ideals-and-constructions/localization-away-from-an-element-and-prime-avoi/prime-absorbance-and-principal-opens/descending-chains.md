@@ -8,6 +8,7 @@ In a commutative ring with $1\ne0$ and prime absorbance, each descending chain o
 - [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
 - [Finitely generated module](../../../modules/finitely-generated-module.md)
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 

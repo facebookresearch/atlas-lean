@@ -10,15 +10,11 @@ The individual prime on the right of the initial containment is fixed. The inter
 
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
 - [Ideal of a ring](../../../commutative-rings/ideal.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md), for prime ideals and the intersection of an empty family of ideals.
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 
 None; this is a definition.
-
-## Expansion
-
-Use containment between ideals of the ring. Quantify over the whole family before choosing a member, and treat an empty intersection as the unit ideal.
 
 ## Sources
 

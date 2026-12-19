@@ -6,7 +6,7 @@ Let $R$ be a commutative ring with $1\ne0$. It has prime absorbance if and only 
 
 - [Prime absorbance for arbitrary families](absorbing-prime-intersections.md)
 - [Radical of an ideal](../../../commutative-rings/products-and-powers-of-ideals/radical-of-ideal.md)
-- [The radical of an ideal is the intersection of the prime ideals containing it](../../../commutative-rings/products-and-powers-of-ideals/radical-intersection-primes.md)
+- [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md)
 
 ## Proof depends on
 
