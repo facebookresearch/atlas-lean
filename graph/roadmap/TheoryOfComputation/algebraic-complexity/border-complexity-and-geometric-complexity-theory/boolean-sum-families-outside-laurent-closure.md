@@ -4,7 +4,8 @@ For every field $F$, $\mathrm{VNP}(F)$ is **not contained** in $\overline{\mathr
 
 ## Depends on
 
-- [Gate-list circuits, Laurent approximation and families](../exact-algebraic-complexity/gate-lists-for-polynomial-families.md)
+- [Boolean-sum class VNP of gate-list families](../exact-algebraic-complexity/boolean-sum-class-vnp.md)
+- [Laurent-series closure of gate-list VP](../exact-algebraic-complexity/laurent-closure-of-gate-list-vp.md)
 
 ## Proof depends on
 
