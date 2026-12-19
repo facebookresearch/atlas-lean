@@ -5,6 +5,7 @@ Let $P$ be a set of $n$ points in $\mathbb{R}^d$, for fixed $d$, and let $s \ge 
 ## Depends on
 
 - [Well-separated pair decomposition](well-separated-pair-decomposition.md)
+- [Distinct unordered cross-pairs](distinct-unordered-cross-pairs.md)
 
 ## Proof depends on
 
