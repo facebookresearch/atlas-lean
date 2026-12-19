@@ -17,13 +17,15 @@ eliminates $\zeta(i_1), \dots, \zeta(i_{\delta - 1})$ while satisfying $\lim_{n 
 ## Depends on
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
-- [Fischler–Sprang–Zudilin shifted Hurwitz-zeta linear forms and denominators](fsz-shifted-hurwitz-linear-forms.md)
+- [FSZ shifted Hurwitz-zeta linear forms](fsz-shifted-hurwitz-zeta-linear-forms.md)
+- [FSZ denominators of the linear-form coefficients](fsz-denominators-of-the-linear-form-coefficients.md)
 - [Uniform asymptotics for Fischler–Sprang–Zudilin shifted linear forms](fsz-uniform-asymptotics.md)
 
 ## Proof depends on
 
 - [The zeta series at integers $k \ge 2$](../zeta-series-at-integers.md)
-- [Fischler–Sprang–Zudilin shifted Hurwitz-zeta linear forms and denominators](fsz-shifted-hurwitz-linear-forms.md)
+- [FSZ shifted Hurwitz-zeta linear forms](fsz-shifted-hurwitz-zeta-linear-forms.md)
+- [FSZ denominators of the linear-form coefficients](fsz-denominators-of-the-linear-form-coefficients.md)
 - [Uniform asymptotics for Fischler–Sprang–Zudilin shifted linear forms](fsz-uniform-asymptotics.md)
 - [Prime-number-theorem asymptotic for $\operatorname{lcm}(1, \dots, n)$](../../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/log-lcm-upto-asymptotic.md)
 

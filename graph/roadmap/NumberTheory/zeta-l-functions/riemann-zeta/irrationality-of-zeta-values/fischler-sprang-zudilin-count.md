@@ -21,7 +21,8 @@ The logarithms are natural. This is the 2019 bound on the number of irrational v
 ## Proof depends on
 
 - [The zeta series at integers $k \ge 2$](zeta-series-at-integers.md)
-- [Fischler–Sprang–Zudilin shifted Hurwitz-zeta linear forms and denominators](hypergeometric-linear-forms/fsz-shifted-hurwitz-linear-forms.md)
+- [FSZ shifted Hurwitz-zeta linear forms](hypergeometric-linear-forms/fsz-shifted-hurwitz-zeta-linear-forms.md)
+- [FSZ denominators of the linear-form coefficients](hypergeometric-linear-forms/fsz-denominators-of-the-linear-form-coefficients.md)
 - [Uniform asymptotics for Fischler–Sprang–Zudilin shifted linear forms](hypergeometric-linear-forms/fsz-uniform-asymptotics.md)
 - [Generalized Vandermonde positivity and divisor-sum elimination of odd zeta values](hypergeometric-linear-forms/generalized-vandermonde-positivity-and-elimination.md)
 - [Prime-number-theorem asymptotic for $\operatorname{lcm}(1, \dots, n)$](../../../diophantine-approximation/transcendence-irrationality/irrationality-criteria-and-denominators/log-lcm-upto-asymptotic.md)
