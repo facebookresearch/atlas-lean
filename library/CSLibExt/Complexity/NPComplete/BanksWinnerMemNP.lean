@@ -273,7 +273,7 @@ private theorem length_certificate_le {x : List Bool} {i : BanksWinnerInstance}
 
 -- The bit that ends the canonical code of a binary natural whose last bit read is `l`: the decoder
 -- reads a missing most significant bit as `1`.
-private def closeBit (l : Option Bool) : List Bool := if l = some false then [true] else []
+def closeBit (l : Option Bool) : List Bool := if l = some false then [true] else []
 
 -- The scan that writes binary naturals in canonical form. A state `(true, _, l)` copies bits, `l`
 -- being the last bit read, and at the end writes `closeBit l`. A state `(false, p, l)` reads the
@@ -281,14 +281,14 @@ private def closeBit (l : Option Bool) : List Bool := if l = some false then [tr
 -- bits framed; at the bit `false` that closes that frame, it writes `delimit (closeBit l)`, which
 -- ends the payload written so far and closes its frame. The membership proof of k-ANONYMITY
 -- carries a similar private scan for naturals; one shared scan could serve both.
-private def canonStep :
+def canonStep :
     Bool × Bool × Option Bool → Bool → (Bool × Bool × Option Bool) × List Bool
   | (true, _, _), b => ((true, false, some b), [b])
   | (false, true, _), b => ((false, false, some b), [true, b])
   | (false, false, l), true => ((false, true, l), [])
   | (false, false, l), false => ((true, false, none), delimit (closeBit l))
 
-private def canonFinish : Bool × Bool × Option Bool → List Bool
+def canonFinish : Bool × Bool × Option Bool → List Bool
   | (true, _, l) => closeBit l
   | (false, _, _) => []
 
@@ -315,7 +315,7 @@ private theorem scan_canon_frame (q r : List Bool) (l : Option Bool) :
       List.getLast?_cons, Option.some_or, Option.or_some]
 
 -- Appending the bit that ends a canonical code writes a binary natural in canonical form.
-private theorem append_closeBit (p : List Bool) :
+theorem append_closeBit (p : List Bool) :
     p ++ closeBit p.getLast? = bitEncode (decodeNat p) := by
   rw [BinaryNatEncoding.bitEncode_nat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode, closeBit,
