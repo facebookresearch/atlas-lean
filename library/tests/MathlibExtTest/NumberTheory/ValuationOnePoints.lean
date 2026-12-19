@@ -48,7 +48,7 @@ example :
       2 ∣ z ∧ ¬ 4 ∣ z).card = 2 := by
   let f : MvPolynomial (Fin 2) ℤ := X 0 ^ 2 + X 1 + 1
   have h := card_lift_padicVal_eq_one Nat.prime_two f (r := 1) (s := 0)
-    (by decide) (by decide) (by norm_num [f]) (by norm_num [f, pderiv_X])
+    (by norm_num [f]) (by norm_num [f, pderiv_X])
   simpa [f] using h
 
 example :
@@ -59,8 +59,8 @@ example :
   have grad (i : Fin 2) : (3 : ℤ) ∣ eval ![0, 0] (pderiv i f) := by
     simp only [f, map_add, pderiv_C]
     simp
-  have h := card_lift_padicVal_eq_one_of_singular Nat.prime_three f
-    (r := 0) (s := 0) (by decide) (by decide) (by norm_num [f]) (grad 0) (grad 1)
+  have h := card_lift_padicVal_eq_one_of_singular (p := 3) f
+    (r := 0) (s := 0) (by norm_num [f]) (grad 0) (grad 1)
   simpa [f] using h
 
 example :
@@ -68,8 +68,8 @@ example :
       let z : ℤ := (kl.1 * 3 : ℤ) * (kl.2 * 3 : ℤ)
       3 ∣ z ∧ ¬ 9 ∣ z).card = 0 := by
   let f : MvPolynomial (Fin 2) ℤ := X 0 * X 1
-  have h := card_lift_padicVal_eq_one_of_singular Nat.prime_three f
-    (r := 0) (s := 0) (by decide) (by decide) (by simp [f]) (by simp [f]) (by simp [f])
+  have h := card_lift_padicVal_eq_one_of_singular (p := 3) f
+    (r := 0) (s := 0) (by simp [f]) (by simp [f]) (by simp [f])
   simpa [f] using h
 
 -- For `x + y` modulo three, the residues with `3 ∣ r + s` are `(0, 0)`, `(1, 2)` and
