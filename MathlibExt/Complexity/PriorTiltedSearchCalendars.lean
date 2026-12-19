@@ -12,6 +12,23 @@ public import Mathlib.NumberTheory.DiophantineApproximation.Basic
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-!
+# Threshold orders behind prior-tilted search calendars
+
+Motivation (not formalized here). A hidden target is at one of two sites, and an unsuccessful
+test costs one turn. At the true site successive tests independently fail with probability
+$x$ or $y$, both in $(0,1)$. The reward masses of the next tests after $i$ and $j$ misses are
+proportional to $O(1-x)x^i$ and $(1-y)y^j$, where $O$ is the prior odds, and ordering the two
+decreasing sequences gives a search calendar. Taking logarithms, a log-odds boost $s$ to site
+one turns the comparison into the relation $ia-j\le u+sb$ of
+`prior_tilted_search_calendars`, with $a=\log x/\log y$, $b=-1/\log y$ and
+$u=b\log(O(1-x)/(1-y))$, ties going to site one; conversely $y=e^{-1/b}$, $x=e^{-a/b}$ and
+$O=e^{u/b}(1-y)/(1-x)$. Read this way, the theorem says that two calendars identify $x$, $y$
+and $O$ when $a$ is irrational, while for rational $a$ nearby distinct parameters give the same
+calendars at every boost of a finite menu. Neither this reading nor the optimality of the
+greedy order is proved in this file.
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Filter Set Topology Finset
@@ -62,19 +79,16 @@ private theorem different {a b u v : ℝ} (pa : 0 < a) (ab : a < b) :
   refine ⟨i,j,?_,?_⟩ <;> dsimp only [j,h] <;>
     nlinarith only [large,l,r,neg_abs_le u,le_abs_self v,abs_nonneg u,abs_nonneg v]
 
-/-- **Two prior-tilted search calendars identify incommensurate failure rates.**
-A hidden target is at one of two sites. An unsuccessful test costs one turn. At the true
-site successive tests independently fail with probability $x$ or $y$, both interior.
-The reward masses of the next site tests after $i,j$ misses are proportional to
-$O(1-x)x^i$ and $(1-y)y^j$, where $O$ is the prior odds. Ordering the two decreasing
-lists gives the search calendar: a larger gain first weakly improves every prefix.
-A log-odds boost $s$ to site one shifts the comparison to the cut below, with
-$a=\log(x)/\log(y)$, $b=-1/\log(y)$ and $u=b\log(O(1-x)/(1-y))$. Ties go to site one.
-If $a$ is irrational, the two full orders, unboosted and at one known positive boost,
-determine all three coordinates, hence the physical rates and prior. For a rational
-ratio even *any finite menu* of signed boosts can leave the whole calendar unchanged
-while both scale and normalized offset increase by arbitrarily small positive amounts.
-This failure includes thresholds attained exactly, not just data separated from ties.
+/-- **Two threshold orders with an irrational positive slope fix slope, offset and scale.**
+For real numbers $a,b,u,s$ and natural numbers $i,j$, consider the relation
+$ia-j\le u+sb$. Say that two triples $(a,b,u)$ and $(A,B,U)$ of real numbers agree at $s$
+when, for every pair $(i,j)$ of natural numbers, $ia-j\le u+sb$ holds exactly when
+$iA-j\le U+sB$ holds. Then:
+- if $a>0$, $A>0$, $a$ is irrational, $d>0$, and $(a,b,u)$ and $(A,B,U)$ agree at $0$ and at
+  $d$, then $a=A$, $b=B$ and $u=U$ (with $b,B,u,U$ arbitrary real numbers);
+- if $a=h/k$ with $h,k$ natural numbers and $k\ge1$, then for all real $b,u$, every finite set
+  $S$ of real numbers and every $\varepsilon>0$, there are $B$ with $b<B<b+\varepsilon$ and $U$
+  with $u<U<u+\varepsilon$ such that $(a,b,u)$ and $(a,B,U)$ agree at every $s\in S$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Definition 8.1, p. 207, supplies the independent failures in each site
