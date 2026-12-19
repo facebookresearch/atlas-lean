@@ -169,8 +169,7 @@ theorem locallyCompactSpace_iff : LocallyCompactSpace X ↔
     infer_instance
 
 /-- **A compact neighborhood at a point of a CW graph.** In a Hausdorff CW graph, a point
-has a compact neighborhood if and only if it belongs to finitely many closed edges. A point
-in an open edge belongs to just that closed edge; at a vertex the count is of incident edges.
+has a compact neighborhood if and only if it belongs to finitely many closed edges.
 
 Source: J. P. May, [*A Concise Course in Algebraic
 Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), author's revised
@@ -238,8 +237,8 @@ private theorem finite_of_countable (x : X) [h : (𝓝 x).IsCountablyGenerated] 
 
 /-- **A point of a CW graph has a countable neighborhood basis exactly at finite incidence.**
 A point of a Hausdorff CW graph has a countable neighborhood basis if and only if it belongs
-to finitely many closed edges. In particular, countably infinitely many edges incident to a
-single vertex already prevent a countable neighborhood basis there.
+to finitely many closed edges. In particular, a point lying in infinitely many closed edges
+has no countable neighborhood basis.
 
 Source: J. P. May, [*A Concise Course in Algebraic
 Topology*](https://www.math.uchicago.edu/~may/CONCISE/ConciseRevised.pdf), author's revised
