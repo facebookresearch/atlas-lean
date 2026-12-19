@@ -13,6 +13,7 @@ Courant–Fischer, Weyl, Ky Fan, Cauchy interlacing, Schur–Horn, Eckart–Youn
 - [Ky Fan eigenvalue inequality](ky-fan-eigenvalue-inequality/README.md)
 - [Strict joint concavity of the lowest Robin eigenvalue on an interval](strict-concavity-of-the-first-robin-eigenvalue.md)
 - [Peierls and Klein inequalities](peierls-and-klein-inequalities/README.md)
+- [Optimal radial coatings for angular boundary flux](optimal-radial-coatings-for-angular-boundary-flux.md)
 - [Weyl's eigenvalue inequalities](weyl-s-eigenvalue-inequalities/README.md)
 - [Eckart–Young theorem in operator norm](eckart-young-best-rank-approx-operator-n.md)
 - [Singular values after left or right composition by a bounded operator](singular-values-after-left-or-right-composition.md)
