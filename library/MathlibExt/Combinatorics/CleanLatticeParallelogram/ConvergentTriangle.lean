@@ -213,7 +213,7 @@ other than its vertices lies on the segment $[v_{i-2}, v_i]$.
 Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
 between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
 Lemma 9 (`integers-2026-A10-lem-9`).
-The source assumes $a < n$; the version without it is derived here. -/
+The source assumes $0 < a < n$ and $\gcd(a, n) = 1$; the other cases are derived here. -/
 public theorem convergentVec_triangle_latticePoints {a n m : ℕ} (ha : 1 ≤ a)
     (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m)
     {i : ℕ} (him : i ≤ m) :

@@ -134,8 +134,8 @@ point of $\mathbb{Z}^2$ equals $s v_i + t v_{i+1}$ for some integers $s$ and $t$
 Source: Gabriel Khan, Mizan R. Khan, Riaz R. Khan, and Peng Zhao, *A Geometric Relationship
 between Continued Fractions and Clean Lattice Parallelograms*, INTEGERS 26 (2026), Article A10,
 Theorem 4 (`integers-2026-A10-thm-4`).
-The source assumes $a < n$; the general case for any $a \ge 1$ and $n \in \mathbb{N}$ is derived
-here (`_ha` is retained to guard the rational denominator `a`). -/
+The source assumes $0 < a < n$ and $\gcd(a, n) = 1$; the other cases (for any $a \ge 1$ and
+$n \in \mathbb{N}$) are derived here (`_ha` is retained to guard the rational denominator `a`). -/
 public theorem convergentVec_parallelogram_latticePoints {a n m : ℕ} (_ha : 1 ≤ a)
     (hm : IsLeast {k | (GenContFract.of ((n : ℚ) / a)).TerminatedAt k} m)
     {i : ℤ} (hi : -2 ≤ i) (him : i < m) :
