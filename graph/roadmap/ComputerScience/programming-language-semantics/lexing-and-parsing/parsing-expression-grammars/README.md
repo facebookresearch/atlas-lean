@@ -8,4 +8,7 @@ Recognition-based grammars with prioritized choice, greedy repetition and syntac
 - [Closure properties of parsing expression languages](closure-properties-of-parsing-expression-languages.md)
 - [Undecidable problems for parsing expression grammars](undecidable-problems-for-parsing-expression-gramma.md)
 - [Well-formed parsing expression grammars are complete](well-formed-parsing-expression-grammars-are-comple.md)
-- [Linear-time parsing of parsing expression grammars](linear-time-parsing-of-parsing-expression-grammars.md)
+- [GTDPL grammars](gtdpl-grammars.md)
+- [Every parsing expression grammar reduces to an equivalent GTDPL grammar](every-peg-reduces-to-an-equivalent-gtdpl-grammar.md)
+- [Linear-time tabular parsing of GTDPL grammars](linear-time-tabular-parsing-of-gtdpl-grammars.md)
+- [Linear-time parsing of parsing expression grammars](linear-time-parsers-for-parsing-expression-grammars.md)
