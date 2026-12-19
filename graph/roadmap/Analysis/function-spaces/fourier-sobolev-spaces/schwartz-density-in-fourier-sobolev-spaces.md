@@ -15,10 +15,7 @@ For each real $s\ge 0$, the complex Schwartz functions on $\mathbb R^n$ form a d
 - [Smooth compactly supported functions are dense in $L^p$](../../../MeasureTheory/lp-spaces/density-of-smooth-functions-in-l/dense-has-compact-support-cont-diff.md)
 - [Fourier transform on the Schwartz space](../../harmonic-analysis/fourier-transform/fourier-transform-clm.md)
 - [Fourier inversion formula](../../harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
-
-## Expansion
-
-Attach the dense inclusion of Schwartz functions into $L^2(\mathbb R^n,(1+|\xi|^2)^s\,d\xi)$ used by Teschl, §7.2, p. 195.
+- [Schwartz functions are dense in weighted $L^2(\mathbb R^n)$](schwartz-density-in-weighted-l2.md)
 
 ## Sources
 
