@@ -20,11 +20,12 @@ open Finset
 /-- **Tail bound for a minimum-defeat-radius tournament estimator.**
 Let finitely many candidates have symmetric real dissimilarities and let observations
 follow a law on a finite alphabet. For every pair farther apart than a nonnegative cutoff,
-a comparison marks at least one candidate as defeated. Select a candidate minimizing the largest
-distance to any opponent that defeated it beyond the cutoff (zero if none did). For every
-reference candidate and every radius strictly above the cutoff, the probability that the
-selection is at least that far away is at most the sum, over opponents at least that far
-away, of their probabilities of defeating the reference. The dictionary must be nonempty; the same
+a comparison marks at least one candidate as defeated. Then some selection rule, choosing for
+each observation a candidate that minimizes the largest distance to any opponent that defeated
+it beyond the cutoff (zero if none did), satisfies the following bound. For every reference
+candidate and every radius strictly above the cutoff, the probability that the selection is at
+least that far away is at most the sum, over opponents at least that far away, of their
+probabilities of defeating the reference. The dictionary must be nonempty; the same
 inequality holds for unnormalized nonnegative observation masses.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
