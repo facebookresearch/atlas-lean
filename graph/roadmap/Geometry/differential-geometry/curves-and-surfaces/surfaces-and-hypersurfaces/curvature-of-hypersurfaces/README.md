@@ -7,6 +7,8 @@ The articles treat curvature through local defining functions, the shape operato
 - [Reading principal curvatures from second-order contact](quadratic-contact.md)
 - [Surface bending seen by curves with one tangent](normal-sections.md)
 - [Following the two principal directions](principal-curves.md)
+- [Constancy of the common curvature on an umbilic chart](umbilic-curvature-constancy.md)
+- [Classification of everywhere umbilic surfaces](umbilic-surface-classification.md)
 - [Parallel sheets and the radii at which they lose rank](parallel-sheets.md)
 - [Comparing the bending of sheets in one-sided contact](support-comparison.md)
 - [Recovering surface curvature in a moving coordinate frame](metric-recovery.md)
