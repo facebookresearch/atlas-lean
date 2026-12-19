@@ -37,8 +37,7 @@ noncomputable def score (R : J → A → ℝ) (x : J → A) := ∑ j, R j (x j)
 private noncomputable abbrev avg (g : A → ℝ) := (∑ a, g a) / Fintype.card A
 
 /-- **Uninformative score baseline.**
-Sum the uniform symbol mean in each row. This is the average score of a uniform word and
-is the appropriate threshold offset even when different rows have different sums.
+Sum the uniform symbol mean in each row, even when different rows have different sums.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.2, Proposition 5.10, pp. 137–138; the rowwise baseline is part of the soft-score argument here. -/
 noncomputable def baseline (R : J → A → ℝ) := ∑ j, (∑ a, R j a) / Fintype.card A
@@ -78,9 +77,9 @@ private lemma gram (x y : J → A) : dot (vec x) (vec y) = norm0 J A - hammingDi
 
 /-- **Distance-sensitive centered Cauchy bound.**
 For an arbitrary list of labels $S$, sum their scores above the baseline (as signed
-numbers). Its square is bounded by the reliability energy times the exact squared norm
-of the sum of the centered indicator vectors. That norm retains every ordered pair's
-actual distance, with diagonal terms included; no minimum distance or threshold is needed.
+numbers). With $n$ coordinates and $q$ symbols, its square is at most the reliability energy
+times $\sum_{i\in S}\sum_{k\in S}(n(1-1/q)-d(C_i,C_k))$, where $d$ is Hamming distance. Every
+ordered pair is included, diagonal terms too; no minimum distance or threshold is needed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.2, Proposition 5.10(1)–(2), pp. 137–138;
 this finite Gram-matrix calculation for soft scores is derived here. The book's proof of the first
@@ -140,9 +139,11 @@ theorem johnson (C : I → J → A) (S : Finset I) (R : J → A → ℝ) (d : �
     linarith only [sqlo.trans big]
 
 /-- **Inclusive list counted from the whole code.**
-Return all labels in a given finite code whose soft score reaches $τ$. With a positive
-Johnson denominator the integer list length is at most the floor of the quotient. The
-code may be indexed arbitrarily; separation is imposed on distinct labels in the code.
+Return all labels in a given finite code whose soft score reaches $τ$. Let distinct labels
+in the code be at distance at least $d$, let $E$ be the energy, $B$ the baseline and
+$r=n(1-1/q)$ for $n$ coordinates and $q$ symbols. For a threshold $τ\ge B$ and a positive
+Johnson denominator $D=(τ-B)^2-E(r-d)$, the list length is at most $\lfloor Ed/D\rfloor$.
+The code may be indexed arbitrarily.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.2, Proposition 5.10, pp. 137–138; this is a finite inclusive soft-score list bound rather than the source's open hard-radius convention. -/
 theorem list_size (C : I → J → A) (code : Finset I) (R : J → A → ℝ) (d : ℕ)
@@ -158,8 +159,7 @@ theorem list_size (C : I → J → A) (code : Finset I) (R : J → A → ℝ) (d
 
 /-- **Strict-score boundary.**
 For a nonempty separated list with all scores strictly above $τ\ge B$, the undivided
-Johnson inequality is strict. If its denominator is positive, the strict quotient excludes
-equality at an integral list bound. At denominator zero this argument gives no division rule.
+Johnson inequality is strict.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.2, Proposition 5.10, pp. 137–138; this endpoint distinction is proved for soft score tests here. -/
 theorem strict (C : I → J → A) (S : Finset I) (R : J → A → ℝ) (d : ℕ)
@@ -176,9 +176,9 @@ theorem strict (C : I → J → A) (S : Finset I) (R : J → A → ℝ) (d : ℕ
 
 omit [DecidableEq A] [Nonempty A] in
 /-- **Zero energy means every word ties.**
-If the centered energy is zero, every entry in a row is its uniform mean, so every word
-scores exactly the baseline. At that threshold the inclusive list is the whole code and
-the strict list is empty, rather than either list being controlled by a zero denominator.
+If the centered energy is zero, every word scores exactly the baseline. At that threshold the
+inclusive list is the whole code and the strict list is empty, rather than either list being
+controlled by a zero denominator.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.2, Proposition 5.10, pp. 137–138; this degeneracy has no hard-radius analogue required in the source and is handled here. -/
 theorem zero_energy (R : J → A → ℝ) (C : I → J → A) (S : Finset I) (h : energy R = 0) :
@@ -237,9 +237,8 @@ theorem row_lists (C : I → J → A) (code : Finset I) (d h : ℕ) (T : J → F
 /-- **Hard-center q-ary Johnson cap.**
 Let $n$ be the number of coordinates and $q\ge1$ the alphabet size. For absolute radius $a\le
 r=n(1-1/q)$ the list within distance $a$ of one received word has length at most $\lfloor
-rd/((r-a)^2-r(r-d))\rfloor$ whenever the denominator is positive. This gives the usual curved
-Johnson threshold, with $r=n/2$ in the binary case. The radius used here is inclusive and the
-length and distance are not normalized.
+rd/((r-a)^2-r(r-d))\rfloor$ whenever the denominator is positive. The radius used here is
+inclusive and the length and distance are not normalized.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.2, Proposition 5.10(1)–(2), pp. 137–138;
 this explicit hard-center specialization recovers the finite Johnson form rather than claiming the
@@ -287,8 +286,8 @@ theorem offsets [Nonempty A] (R : J → A → ℝ) (c : J → ℝ) :
 omit [DecidableEq A] in
 /-- **Row means minimize the squared reliability norm.**
 Let $q\ge1$ be the alphabet size. Subtracting arbitrary reference levels $c_j$ gives centered
-energy plus the nonnegative penalty $q\sum_j(\bar R_j-c_j)^2$. Thus the rowwise centering used
-above loses no score information and gives the least energy among all equivalent references.
+energy plus the nonnegative penalty $q\sum_j(\bar R_j-c_j)^2$, where $\bar R_j$ is the mean of
+row $j$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.1.2, Proposition 5.10, pp. 137–138; this exact decomposition is a local property of real reliability tables, not a claim in the source. -/
 theorem least_energy (R : J → A → ℝ) (c : J → ℝ) :
