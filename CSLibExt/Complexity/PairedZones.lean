@@ -160,8 +160,9 @@ private theorem center_prop {α : Type} (v : α) (d : ℕ) (b : Bool) :
 
 /-- **Run a sequence of directed writes on the paired window.**
 Each operation writes one symbol to the current cell and moves one step left or right. Retain
-the new center after the last move and sum the touched zone volumes over all moves. No symbol
-value or restriction on direction changes enters the amortized bound.
+the new center after the last move and sum the touched zone volumes over all moves. The result
+is `none` as soon as one move returns `none`; with no operations it is the given center and banks
+at cost zero.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §1.A, proof of Theorem 1.13, Figure 1.10,
 pp. 37–38, <https://theory.cs.princeton.edu/complexity/book.pdf>.
