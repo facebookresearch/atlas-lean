@@ -188,10 +188,13 @@ private def pack : C(P.Space, P.chambers.Space) := by
 
 /-- **The six-chamber presentation realizes the original affine triangle gluing.**
 
-Cut each triangle into the six chambers indexed by orderings of its vertices. Across
-an internal wall interchange the adjacent ranks; across an external side apply its
-prescribed endpoint matching. The resulting chamber quotient is homeomorphic to
-the original quotient of the whole triangles.
+Cut each triangle $t$ into the six chambers $(t, p)$ indexed by the permutations $p$ of its
+vertices. Across an internal wall interchange the adjacent ranks; across an external side
+apply its prescribed endpoint matching. Then `chamberHomeo` is the homeomorphism from this
+chamber quotient onto the original quotient of the whole triangles that sends the point
+with weights $w$ in the chamber $(t, p)$ to the point of triangle $t$ with weights
+$w_0 + w_1/2 + w_2/3$, $w_1/2 + w_2/3$ and $w_2/3$ at its vertices $p(0)$, $p(1)$, $p(2)$:
+it puts each chamber back in its place in its triangle.
 
 Source: Derived here for the construction posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,

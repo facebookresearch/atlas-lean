@@ -109,9 +109,14 @@ private lemma left_read (i j : Fin q.length) (b c : Bool) :
 
 /-- **Radius and angle determine a point in the marked chamber cap.**
 
-Two sector parameters give the same quotient point exactly when their radii agree and
-either that radius is zero or their angles agree on the circle of the tour. The central
-point therefore carries no angular coordinate.
+Fix a chamber structure, a permutation $p$ of the three colors and a tour $q$ of length $n$
+for the crossings of the sides opposite $p(2)$ and $p(1)$. For an index $k < n$, a row of
+the tour (the first for `b = false`, the second for `b = true`) and $r, t \in [0, 1]$, the
+point `fanPoint p q k b r t` is the quotient point of the $k$-th chamber of that row with
+weights $1 - 3r/4$, $3r(1-t)/4$ and $3rt/4$ at the colors $p(0)$, $p(1)$, $p(2)$
+(`capWeights p r t`). Its angle `Angle.coord k b t` is $k + t/2$ (first row) or
+$k + 1 - t/2$ (second row) in $\mathbb{R}/n\mathbb{Z}$. Two such points are equal exactly
+when their radii $r$ agree and either that radius is zero or their angles agree.
 
 Source: Derived here for the construction posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,

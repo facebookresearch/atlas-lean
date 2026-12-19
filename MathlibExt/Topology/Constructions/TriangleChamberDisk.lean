@@ -201,9 +201,16 @@ lemma link_range : Set.range (C.linkPoint p q) = {x | C.test {p 0} a x = 1 / 4} 
 
 /-- **The link at the marked vertex of a finite chamber surface is a circle.**
 
-Take the chambers reachable across the two sides incident to a chosen vertex color.
-The level where the weight of that color is one quarter in this component, with the
-subspace topology of the chamber quotient, is homeomorphic to the unit circle.
+Fix a finite chamber structure, a permutation $p$ of the three colors, a chamber $a$ and a
+tour $q$ of length $n$ from $a$ (its first row starts at $a$) for the crossings of the sides
+opposite $p(2)$ and $p(1)$. Let $L$ be the set of points $x$ of the chamber quotient, with
+the subspace topology, such that `test {p 0} a x = 1 / 4`: $x$ is represented in a chamber
+reachable from $a$ without crossing a side opposite $p(0)$, with weight $1/4$ at $p(0)$.
+Then `linkCircle` is the homeomorphism from the unit circle onto $L$ that sends
+$\exp(2\pi i\theta/n)$, for $k < n$ and $t \in [0, 1]$, to the point of the $k$-th chamber of
+the first row with weights $1/4$, $3(1-t)/4$, $3t/4$ at $p(0)$, $p(1)$, $p(2)$ when
+$\theta = k + t/2$, and to the point of the $k$-th chamber of the second row with the same
+weights when $\theta = k + 1 - t/2$.
 
 Source: Derived here for the construction posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,

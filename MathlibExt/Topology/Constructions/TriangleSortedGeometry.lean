@@ -154,10 +154,12 @@ lemma fiber {p q : Perm} {w v : Δ} (h : raw p w = raw q v) : w = v ∧
 -- prefix-centroid child, evaluated in any affine realization of its parent triangle.
 /-- **Sorted triangle weights evaluate the prefix-centroid child in its parent.**
 
-For a permutation of the three vertices of an affine real triangle, take the child whose
-vertices are the centroids of successive prefixes. Evaluating a barycentric weight vector
-on the child gives the same vector as evaluating its sorted parent coordinates on the
-original triangle.
+Let $v_0, v_1, v_2$ be the vertices of an affine real triangle and $p$ a permutation of
+$\{0, 1, 2\}$. The child triangle `BarycentricSimplexMesh.child` has vertices
+$c_0 = v_{p(0)}$, $c_1 = (v_{p(0)} + v_{p(1)})/2$ and $c_2 = (v_0 + v_1 + v_2)/3$. For
+nonnegative weights $w_0, w_1, w_2$ with sum $1$, the point $w_0c_0 + w_1c_1 + w_2c_2$ is the
+point with weights $w_0 + w_1/2 + w_2/3$, $w_1/2 + w_2/3$ and $w_2/3$ at $v_{p(0)}$, $v_{p(1)}$
+and $v_{p(2)}$ (the weight vector `raw p w`).
 
 Source: Derived here for the construction posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
