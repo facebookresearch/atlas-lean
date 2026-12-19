@@ -16,7 +16,13 @@ High-dimensional and sparse PCA (inconsistency, SDP analysis, computational lowe
 - [The diagonal of a sampled kernel matrix at the fluctuation scale](kernel-diagonal-at-the-fluctuation-scale.md)
 - [Confidence and limit laws for empirical kernel spectra](kernel-spectrum-limits-and-confidence.md)
 - [Non-identifiability of nonlinear ICA](nonidentifiability-of-nonlinear-ica.md)
-- [Uniqueness of NMF under the sufficiently scattered condition](nmf-uniqueness-under-sufficient-scattering.md)
+- [The sufficiently scattered condition for a nonnegative matrix](sufficiently-scattered-matrix.md)
+- [Cone parametrization of exact nonnegative factorizations](cone-parametrization-of-nmf.md)
+- [Orthogonality of unit generators between the scattering cone and its dual](orthogonality-between-scattering-cones.md)
+- [Essential uniqueness of NMF with two sufficiently scattered factors](uniqueness-of-nmf-with-scattered-factors.md)
+- [Uniqueness of symmetric NMF with a sufficiently scattered factor](uniqueness-of-symmetric-nmf-with-scattered-factor.md)
+- [A bounded norm maximization test for sufficient scattering](norm-test-for-sufficient-scattering.md)
+- [Complexity of testing sufficient scattering](complexity-of-testing-sufficient-scattering.md)
 - [Vu-Lei minimax sparse principal subspace estimation](minimax-sparse-principal-subspace-estimation.md)
 
 ## Related topics
