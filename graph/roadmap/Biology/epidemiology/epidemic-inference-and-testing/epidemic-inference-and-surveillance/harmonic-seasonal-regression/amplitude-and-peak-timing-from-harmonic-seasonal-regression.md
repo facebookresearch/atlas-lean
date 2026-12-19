@@ -8,15 +8,7 @@ Its seasonal component is the function $t \mapsto b\cos(\omega t) + c\sin(\omega
 
 ## Remarks
 
-The seasonal component equals
-
-$$A_1\cos(\omega t - \varphi_1) + A_2\cos(2\omega t - \varphi_2), \qquad A_1 = \sqrt{b^2 + c^2},\quad A_2 = \sqrt{d^2 + e^2},$$
-
-with $\varphi_1 = \operatorname{atan2}(c, b)$ and $\varphi_2 = \operatorname{atan2}(e, d)$. Hence:
-
-1. $A_1$ and $A_2$ are the amplitudes of the annual and semi-annual periodicities, and $A_1/\bar y$, $A_2/\bar y$ their relative amplitudes, comparable across series of different mean $\bar y$.
-2. The annual harmonic peaks at weeks $t \equiv \varphi_1/\omega \pmod{2\pi/\omega}$.
-3. The ratio $A_2/(A_1 + A_2) \in [0,1]$ is near $0$ for a purely annual pattern and near $1$ for a dominant semi-annual pattern (two peaks a year).
+The seasonal component's amplitude–phase form, the amplitudes of its annual and semi-annual harmonics, the timing of its annual peak and its periodicity ratio are stated, with their hypotheses and conventions, on [Amplitudes, annual peak and periodicity ratio of a seasonal component](../seasonal-component-spec.md).
 
 ## Expansion
 
