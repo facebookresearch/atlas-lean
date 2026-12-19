@@ -46,14 +46,17 @@ private lemma doubled {K : Type*} [Field K] [Fintype K] [DecidableEq K]
   rw [show 1-(2*a+ -1)^2=4*(a*(1-a)) by ring,map_mul,map_mul]
 
 /-- **Quadratic-twist duplication for finite-field Gauss sums.**
-Over a finite field of odd characteristic, twisting a nontrivial multiplicative character
-by the quadratic character relates the two Gauss sums to those of its square and the
-quadratic character. The quadratic input itself is included. The proof works for any
-primitive additive character, extending the standard trace-character normalization.
+Let $K$ be a finite field of odd characteristic, let $\psi$ be a primitive additive character
+of $K$ with complex values, and let $\chi$ be a nontrivial complex multiplicative character of
+$K$. Multiplicative characters are extended by zero (they vanish at $0$; this includes the
+trivial character, which arises as $\chi^2$ when $\chi = \eta$). Let $\eta$ be the quadratic
+character of $K$, and write $G_\psi(\rho)=\sum_{x\in K}\rho(x)\psi(x)$. Then
+$$G_\psi(\chi^2)\,G_\psi(\eta)=\chi(4)\,G_\psi(\chi)\,G_\psi(\chi\eta).$$
 
 Source: K. Conrad, [*Gauss and Jacobi sums on finite fields and Z/mZ*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/Gauss-Jacobi-sums.pdf),
 Appendix A, equation (A.5) and footnote 8, p. 19.
-The generality in the additive character is derived here. -/
+The cited text uses the trace character; the version for any primitive additive character
+is derived here. -/
 public theorem quadratic_twist_gauss_duplication {K : Type*} [Field K] [Fintype K] [DecidableEq K]
     (h : ringChar K ≠ 2) (χ : MulChar K ℂ) (C : χ ≠ 1) (ψ : AddChar K ℂ) (hp : ψ.IsPrimitive) :
     let η := (quadraticChar K).ringHomComp (Int.castRingHom ℂ)
