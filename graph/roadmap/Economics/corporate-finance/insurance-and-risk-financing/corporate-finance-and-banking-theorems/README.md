@@ -1,0 +1,25 @@
+# Corporate finance, security design and banking
+
+Flagship mathematical results and companion definitions in corporate finance, security design and banking.
+
+- [Pledgeable income under moral hazard](pledgeable-income.md)
+- [Monotone security](monotone-security.md)
+- [Myers-Majluf equity issuance under asymmetric information](myers-majluf-pecking-order.md)
+- [Jensen-Meckling agency cost of outside equity and asset substitution](jensen-meckling-outside-equity-agency.md)
+- [Myers debt overhang underinvestment](myers-debt-overhang.md)
+- [Leland optimal capital structure with endogenous default](leland-endogenous-default-capital.md)
+- [Merton credit spread comparative statics](merton-risky-debt-spread.md)
+- [Bolton-Scharfstein termination threat and predation](bolton-scharfstein-predation.md)
+- [DeMarzo-Sannikov optimal contract in continuous-time agency](demarzo-sannikov-dynamic-security.md)
+- [DeMarzo-Duffie liquidity-based security design](demarzo-duffie-liquidity-security.md)
+- [Nachman-Noe optimality of debt under adverse selection](nachman-noe-debt-optimality.md)
+- [Diamond delegated monitoring by diversified intermediaries](diamond-delegated-monitoring.md)
+- [Holmstrom-Tirole credit rationing and the equity multiplier](holmstrom-tirole-equity-multiplier.md)
+- [Holmstrom-Tirole private and public supply of liquidity](holmstrom-tirole-liquidity-supply.md)
+- [Allen-Gale financial contagion in interbank networks](allen-gale-financial-contagion.md)
+- [Goldstein-Pauzner unique bank-run threshold](goldstein-pauzner-bank-run-threshold.md)
+- [Shleifer-Vishny performance-based arbitrage](shleifer-vishny-limits-arbitrage.md)
+- [Hart-Moore debt and the inalienability of human capital](hart-moore-inalienable-human-capital.md)
+- [Aghion-Bolton contingent control allocation](aghion-bolton-contingent-control.md)
+- [Leland-Pyle signaling by entrepreneurial retention](leland-pyle-retention-signaling.md)
+- [Grossman-Hart takeover free-rider problem](grossman-hart-takeover-free-rider.md)
