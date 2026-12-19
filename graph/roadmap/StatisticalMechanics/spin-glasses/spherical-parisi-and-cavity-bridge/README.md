@@ -21,3 +21,4 @@ Rigorous replica-to-proof machinery for mean-field spin glasses complementing th
 - [Parisi formula for general mixed p-spin spherical models](spherical-parisi-formula-for-general-mixed-p-spin-models.md)
 - [Talagrand–Chen Parisi formula in Crisanti–Sommers form](talagrand-chen-parisi-formula-in-crisanti-sommers-form.md)
 - [Finite-grid approximation of spherical overlap arrays](spherical-overlap-array-finite-grid-approximation.md)
+- [Free-energy stability under a spherical mixed p-spin perturbation](spherical-mixed-p-spin-perturbation-free-energy-stability.md)
