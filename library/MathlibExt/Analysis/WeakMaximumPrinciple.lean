@@ -20,7 +20,8 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 Let $U$ be a nonempty bounded open subset of $\mathbb{R}^n$, with $n>0$, and let
 $Lu=-\sum_{i,j}a^{ij}\partial_i\partial_j u+\sum_i b^i\partial_i u+cu$ be uniformly elliptic on
-$U$, with continuous, bounded coefficients $a^{ij}$, $b^i$ and $c$ on $U$. If
+$U$, with bounded first-order coefficients $b^i$ on $U$ (no continuity or other
+coefficient bounds are needed). If
 $u\in C^2(U)\cap C(\overline U)$ and $Lu\le 0$ on $U$, then for $c\equiv 0$ on $U$ the maximum
 of $u$ over $\overline U$ is attained on $\partial U$. For $c\ge 0$ on $U$, every value of $u$
 on $\overline U$ is at most the boundary maximum of $u^+=\max(u,0)$.
@@ -216,12 +217,11 @@ private theorem le_of_frontier_le {n : ℕ} (hn : 0 < n) {V : Set (E n)} (hV : I
   have hMy := hM y hyF
   nlinarith [mul_le_mul_of_nonneg_left hvyR hε.le, mul_pos hε hvx]
 
--- Check tactic references as well as the resulting term, so the explicit `clear` is recognized.
-set_option linter.unusedVariables.analyzeTactics true in
 /-- **Weak maximum principle for nondivergence-form uniformly elliptic operators.**
 Let `U ⊆ ℝⁿ` be a nonempty bounded open set, with `n > 0`, and let
-`L u = -∑ᵢⱼ aⁱʲ ∂ᵢ∂ⱼu + ∑ᵢ bⁱ ∂ᵢu + c u` be uniformly elliptic on `U`, with continuous
-bounded coefficients. If `u ∈ C²(U) ∩ C(closure U)` and `L u ≤ 0` on `U`, then:
+`L u = -∑ᵢⱼ aⁱʲ ∂ᵢ∂ⱼu + ∑ᵢ bⁱ ∂ᵢu + c u` be uniformly elliptic on `U`, with bounded
+first-order coefficients `bⁱ` (no continuity or other bounds on the coefficients are
+assumed). If `u ∈ C²(U) ∩ C(closure U)` and `L u ≤ 0` on `U`, then:
 (1) when `c = 0` on `U`, `u` attains its maximum over `closure U` on `frontier U`;
 (2) when `c ≥ 0` on `U`, every value of `u` on `closure U` is at most the attained boundary
 maximum of `u⁺(x) = max (u x) 0`.
@@ -238,11 +238,7 @@ theorem weak_maximum_principle {n : ℕ} (hn : 0 < n) {U : Set (E n)}
     (a : Fin n → Fin n → E n → ℝ) (b : Fin n → E n → ℝ) (c : E n → ℝ)
     (θ : ℝ) (L : (E n → ℝ) → E n → ℝ)
     (hL : IsUniformlyElliptic n U a b c θ L)
-    (ha_cont : ∀ i j, ContinuousOn (a i j) U)
-    (ha_bdd : ∀ i j, ∃ M : ℝ, ∀ x ∈ U, |a i j x| ≤ M)
-    (hb_cont : ∀ i, ContinuousOn (b i) U)
     (hb_bdd : ∀ i, ∃ M : ℝ, ∀ x ∈ U, |b i x| ≤ M)
-    (hc_cont : ContinuousOn c U) (hc_bdd : ∃ M : ℝ, ∀ x ∈ U, |c x| ≤ M)
     (u : E n → ℝ) (hu_C2 : ContDiffOn ℝ 2 u U)
     (hu_cont : ContinuousOn u (closure U)) (hLu : ∀ x ∈ U, L u x ≤ 0) :
     ((∀ x ∈ U, c x = 0) → ∃ y ∈ frontier U, IsMaxOn u (closure U) y) ∧
@@ -250,8 +246,6 @@ theorem weak_maximum_principle {n : ℕ} (hn : 0 < n) {U : Set (E n)}
         ∃ y ∈ frontier U, IsMaxOn (fun x => max (u x) 0) (frontier U) y ∧
           ∀ x ∈ closure U, u x ≤ max (u y) 0) := by
   classical
-  -- Of the coefficient regularity and boundedness assumptions, only the drift bound is needed.
-  clear ha_cont ha_bdd hb_cont hc_cont hc_bdd
   obtain ⟨⟨hU, hsymm, hform⟩, hθ, hell⟩ := hL
   choose Mb hMb using hb_bdd
   have hb : ∀ x ∈ U, ∀ i, |b i x| ≤ ∑ j, |Mb j| := fun x hx i =>

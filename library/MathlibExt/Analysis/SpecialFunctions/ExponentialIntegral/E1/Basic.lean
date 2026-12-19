@@ -64,23 +64,19 @@ theorem integral_exp_neg_mul_pow_Ioi (n : ℕ) :
         (Real.Gamma_eq_integral (s := (n : ℝ) + 1) (by positivity)).symm
     _ = (n.factorial : ℝ) := Real.Gamma_nat_eq_factorial n
 
-/-- **Positivity of $\sin |\arg z|$ in the outer sector.** Let $z \ne 0$ be a complex number with
+/-- **Positivity of $\sin |\arg z|$ in the outer sector.** Let $z$ be a complex number with
 $\pi/2 \le |\arg z| < \pi$, where $\arg z \in (-\pi, \pi]$ is the principal argument. Then
 $\sin |\arg z| > 0$. -/
 lemma outer_sector_sin_abs_arg_pos
-    (z : ℂ) (_hz : z ≠ 0) (hargLower : Real.pi / 2 ≤ |z.arg|)
+    (z : ℂ) (hargLower : Real.pi / 2 ≤ |z.arg|)
     (hargUpper : |z.arg| < Real.pi) :
     0 < Real.sin |z.arg| := by
   exact Real.sin_pos_of_pos_of_lt_pi
     (Real.pi_div_two_pos.trans_le hargLower) hargUpper
 
-/-- **Lower bound for $|t + z|$ in the outer sector.** Let $z \ne 0$ be a complex number with
-$\pi/2 \le |\arg z| < \pi$, where $\arg z \in (-\pi, \pi]$ is the principal argument, and let
-$t \ge 0$ be a real number. Then $|z| \sin |\arg z| \le |t + z|$. -/
-lemma outer_sector_distance
-    (z : ℂ) (t : ℝ) (_hz : z ≠ 0) (_ht : 0 ≤ t)
-    (_hargLower : Real.pi / 2 ≤ |z.arg|)
-    (_hargUpper : |z.arg| < Real.pi) :
+/-- **Lower bound for $|t + z|$ via the imaginary part.** For every complex number $z$ and
+real number $t$, $|z| \sin |\arg z| \le |t + z|$. -/
+lemma outer_sector_distance (z : ℂ) (t : ℝ) :
     ‖z‖ * Real.sin |z.arg| ≤ ‖(t : ℂ) + z‖ := by
   calc
     ‖z‖ * Real.sin |z.arg| = |‖z‖ * Real.sin z.arg| := by
@@ -105,7 +101,7 @@ theorem integral_remainder_bound
           (Real.exp (-t) : ℂ) * (t : ℂ)^2 / ((t : ℂ) + z)‖
       ≤ (Real.sin |z.arg|)⁻¹ * ‖e1AsymptoticTerm 2 z hz‖ := by
   have hs : 0 < Real.sin |z.arg| :=
-    outer_sector_sin_abs_arg_pos z hz hargLower hargUpper
+    outer_sector_sin_abs_arg_pos z hargLower hargUpper
   have hzn : 0 < ‖z‖ := norm_pos_iff.mpr hz
   have hd : 0 < ‖z‖ * Real.sin |z.arg| := mul_pos hzn hs
   have hg : MeasureTheory.IntegrableOn
@@ -122,7 +118,7 @@ theorem integral_remainder_bound
     filter_upwards [MeasureTheory.ae_restrict_mem measurableSet_Ioi] with t ht
     have ht0 : 0 ≤ t := le_of_lt ht
     have hdist : ‖z‖ * Real.sin |z.arg| ≤ ‖(t : ℂ) + z‖ :=
-      outer_sector_distance z t hz ht0 hargLower hargUpper
+      outer_sector_distance z t
     calc
       ‖(Real.exp (-t) : ℂ) * (t : ℂ)^2 / ((t : ℂ) + z)‖ =
           (Real.exp (-t) * t ^ 2) / ‖(t : ℂ) + z‖ := by
