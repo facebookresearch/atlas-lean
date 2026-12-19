@@ -34,3 +34,4 @@
 - [When a subgraph swap preserves f2 in every surrounding graph](boundary-data-for-f2-preserving-swaps.md)
 - [Subgraph swaps that preserve f-statistics](subgraph-swap-non-identifiability-transferred-to.md)
 - [Admixture of a population is not a robust feature of exact three-population fits](topological-features-shared-by-all-near-optimal.md)
+- [Ancestral admixture count of a population](ancestral-admixture-count.md)

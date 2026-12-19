@@ -22,6 +22,7 @@ Indeed $S_1\le0$ with equality at $g=f$, which $\mathcal T_{\mathrm{adm}}$ attai
 - [Edge lengths of the star tree matching an admixture model](star-len.md)
 - [Nonnegativity of the matching star-tree edge lengths](star-len-nonneg.md)
 - [Star tree and admixture model have equal f2](f2-star-eq-f2-admix.md)
+- [Ancestral admixture count of a population](ancestral-admixture-count.md)
 
 ## Proof depends on
 
@@ -32,7 +33,8 @@ Indeed $S_1\le0$ with equality at $g=f$, which $\mathcal T_{\mathrm{adm}}$ attai
 
 ## Expansion
 
-A full page proves the theorem from the f2 equality, the expressions of f3 and f4 in terms of f2, and the sign of $S_1$, and records the toy example. It should also treat estimated statistics with bounded error: for every $f$, $S(\mathcal T_\star)\ge S_1(g_{\mathcal T_{\mathrm{adm}}}(\alpha,a,b,c))$ for all admissible parameters with $c\ge\alpha(1-\alpha)(a+b)$, so whenever such parameters are $\varepsilon$-optimal for the admixture topology, the star is $\varepsilon$-optimal too.
+
+For the two topologies in the theorem, positivity of the [ancestral admixture count](ancestral-admixture-count.md) specifies the feature “$C$ is admixed.” The exact-fit proof must show how the matching $f_2$, $f_3$, and $f_4$ predictions give both topologies score zero, and work through the numerical example. For estimated statistics, show that a matching star inherits the score of an admissible admixture fit with nonnegative predicted $f_3(C;A,B)$ and thus belongs to $O_\varepsilon$ if that fit reaches or exceeds the global cutoff $S^*-\varepsilon$.
 
 ## Sources
 
