@@ -1,15 +1,12 @@
 # Cascade protocols
 
-Each user $A$ has a public encryption operator $E_A$ and a private decryption operator $D_A$ with $E_A D_A = D_A E_A = 1$. A word over these operators *reduces* by deleting
-factors $E_A D_A$ and $D_A E_A$ until none is left, giving its unique reduced form; $\mathrm{It}(\gamma)$ is the set of operators occurring in $\gamma$. A *two-party cascade
-protocol* $T$ is given by words $\bar\alpha_1, \dots, \bar\alpha_t$ and $\bar\beta_1, \dots, \bar\beta_{t'}$ ($t' \in \{t, t - 1\}$) over placeholders for $E_X, E_Y, D_X$ (for the $\bar\alpha_i$) and $E_X, E_Y, D_Y$ (for the
-$\bar\beta_j$); substituting users $A, B$ gives $\alpha_i(A, B)$ and $\beta_j(A, B)$, assumed reduced. To send a plaintext $M$ to $Y$, $X$ sends $N_1(X, Y) M$ with $N_1 = \alpha_1(X, Y)$, and the
-parties alternately apply their words: $N_{2j} = \beta_j(X, Y) N_{2j-1}$ and $N_{2i+1} = \alpha_{i+1}(X, Y) N_{2i}$.
+Each user $A$ has a public encryption operator $E_A$ and a private decryption operator $D_A$ with $E_A D_A = D_A E_A = 1$. A word over these operators *reduces* by deleting factors $E_A D_A$ and $D_A E_A$ until none is left, giving its unique reduced form. A *two-party cascade
+protocol* $T$ is given by words $\bar\alpha_1, \dots, \bar\alpha_t$ ($t \ge 1$) and $\bar\beta_1, \dots, \bar\beta_{t'}$ ($t' \in \{t, t - 1\}$) over placeholders for $E_X, E_Y, D_X$ (for the $\bar\alpha_i$) and $E_X, E_Y, D_Y$ (for the
+$\bar\beta_j$); substituting distinct users $A, B$ gives $\alpha_i(A, B)$ and $\beta_j(A, B)$, assumed reduced.
 
-For a third user $Z$, let $\Sigma_1(Z)$ be all encryption operators together with $D_Z$, $\Sigma_2 = \{\alpha_i(A, B) \mid A \ne B,\ i \ge 2\}$ and $\Sigma_3 = \{\beta_i(A, B) \mid A \ne B,\ i \ge 1\}$: what
-the saboteur $Z$ can apply itself or get honest users to apply. $T$ is *insecure* if some word $\gamma$ over $\Sigma_1(Z) \cup \Sigma_2 \cup \Sigma_3$ has $\gamma N_i(X, Y)$ reducing to the empty word for
-some $i$, so that $Z$ recovers $M$; otherwise $T$ is *secure*. These definitions use only words over unary operators modulo cancellation; the later
-Dolev–Yao deduction systems with pairing and symmetric encryption generalize the setting but are not needed here.
+## Remarks
+
+The source's claims beyond the statement above. On the exchange: "When user $X$ wants to transmit a secret plaintext $M$ to user $Y$, they exchange message according to $T$ in the following way: $X$ sends $Y$ the message $\alpha_1(X, Y)M$; $Y$ applies $\beta_1(X, Y)$ to the received message and sends it to $X$; $X$ applies $\alpha_2(X, Y)$ to the received message and sends it to $Y$; $Y$ applies $\beta_2(X, Y)$ to the received message and sends it to $X$; [...]" (Section II-B, after Definition 1.) On the messages: "Define $N_1(X, Y) = \alpha_1(X, Y)$, $N_{2j}(X, Y) = \beta_j(X, Y)N_{2j-1}(X, Y)$, $1 \le j \le t'$, $N_{2i+1}(X, Y) = \alpha_{i+1}(X, Y)N_{2i}(X, Y)$, $1 \le i \le t - 1$. When $X$ wishes to send a plaintext $M$ to $Y$, the message exchanged are then $N_i(X, Y)M$, where $i = 1, 2, \dots, t + t'$." (Section II-B, Definition 2.) On security: "Let $E$ be the set of all $E_A$ and $D$ the set of all $D_A$. Let $X, Y, Z$ denote distinct user names." "Define $\Sigma_1(Z) = E \cup \{D_Z\}$, $\Sigma_2 = \{\alpha_i(A, B) \mid$ for all $A \ne B$ and $i \ge 2\}$, $\Sigma_3 = \{\beta_i(A, B) \mid$ for all $A \ne B$ and $i \ge 1\}$. We will say that $T$ is *insecure* if some $\gamma \in (\Sigma_1(Z) \cup \Sigma_2 \cup \Sigma_3)^*$ exists such that $\overline{\gamma N_i(X, Y)} = \lambda$ for some $N_i(X, Y)$; $T$ is *secure* otherwise." (Section II-B, Definition 3.) On the symbols of a word: "For any string $\gamma$, let $\mathrm{It}(\gamma)$ be the set of symbols in $\gamma$." (Section II-A.) On reduction: "Denote by $\bar\gamma$ the string obtained from $\gamma$ by complete reduction with respect to all users $X$ in the system, $\bar\gamma$ is the reduced form of $\gamma$." (Section II-A.)
 
 ## Sources
 
