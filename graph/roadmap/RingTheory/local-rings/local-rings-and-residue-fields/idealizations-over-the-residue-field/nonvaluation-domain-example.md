@@ -1,6 +1,6 @@
 # Idealizing the residue field of a local domain that is not a valuation domain
 
-Start with a commutative local domain $(A,\mathfrak m)$ in which divisibility is not total, and set $k=A/\mathfrak m$. In $A\ltimes k$ localization at all regular elements changes nothing, although the Gaussian property fails. A valuation domain is an integral domain in which $a\mid b$ or $b\mid a$ for every pair $a,b$.
+Start with a commutative local domain $(A,\mathfrak m)$ in which divisibility is not total, and set $k=A/\mathfrak m$. In $A\ltimes k$ every nonzerodivisor is a unit, although the Gaussian property fails. A valuation domain is an integral domain in which $a\mid b$ or $b\mid a$ for every pair $a,b$.
 
 ## Depends on
 
@@ -10,6 +10,8 @@ Start with a commutative local domain $(A,\mathfrak m)$ in which divisibility is
 - [Local ring](../local-ring.md)
 - [Residue field of a local ring](../residue-field-local-ring.md)
 - [Total Quotient](../../../../Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md)
+- [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
+- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [Gaussianity is equivalent for the local ring and its residue-field idealization](gaussian-transfer.md)
 
 ## Proof depends on

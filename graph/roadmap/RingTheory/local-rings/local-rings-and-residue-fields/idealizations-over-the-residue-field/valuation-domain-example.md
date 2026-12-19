@@ -1,6 +1,6 @@
 # Idealizing the residue field of a valuation domain that is not a field
 
-Take a valuation domain $V$ with nonzero maximal ideal $\mathfrak m$ and put $k=V/\mathfrak m$. After adjoining $k$ as a square-zero ideal, every regular element of $V\ltimes k$ is invertible. This extension satisfies the Gaussian property but fails the arithmetical one. A valuation domain is an integral domain in which $a\mid b$ or $b\mid a$ for every pair $a,b$.
+Take a valuation domain $V$ with nonzero maximal ideal $\mathfrak m$ and put $k=V/\mathfrak m$. After adjoining $k$ as a square-zero ideal, every nonzerodivisor of $V\ltimes k$ is a unit. This extension satisfies the Gaussian property but fails the arithmetical one. A valuation domain is an integral domain in which $a\mid b$ or $b\mid a$ for every pair $a,b$.
 
 ## Depends on
 
@@ -10,6 +10,8 @@ Take a valuation domain $V$ with nonzero maximal ideal $\mathfrak m$ and put $k=
 - [Local ring](../local-ring.md)
 - [Residue field of a local ring](../residue-field-local-ring.md)
 - [Total Quotient](../../../../Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md)
+- [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
+- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [Gaussianity is equivalent for the local ring and its residue-field idealization](gaussian-transfer.md)
 - [When the residue-field idealization is arithmetical](arithmetical-test.md)
 

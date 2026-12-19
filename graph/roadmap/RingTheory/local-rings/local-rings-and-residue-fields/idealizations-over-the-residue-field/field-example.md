@@ -1,6 +1,6 @@
 # A field idealized by a vector space of dimension at least two
 
-Take the square-zero extension of a field $K$ by a vector space $E$ of dimension at least two over $K$. In $K\ltimes E$ every regular element is a unit. Gaussianity holds, but arithmeticality fails.
+Take the square-zero extension of a field $K$ by a vector space $E$ of dimension at least two over $K$. In $K\ltimes E$ every nonzerodivisor is a unit. Gaussianity holds, but arithmeticality fails.
 
 ## Depends on
 
@@ -9,6 +9,8 @@ Take the square-zero extension of a field $K$ by a vector space $E$ of dimension
 - [Free module](../../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Any two bases are indexed by sets of the same cardinality](../../../../LinearAlgebra/bases-and-dimension/bases-and-coordinates/dimension/mk-eq-mk-of-basis.md)
 - [Total Quotient](../../../../Algebra/not-yet-classified/perfect-torsion-determinants/total-quotient.md)
+- [Non-zero-divisor](../../../../GroupTheory/group-rings/ore-condition-for-group-algebras/is-non-zero-divisor.md)
+- [Unit: an element with a two-sided inverse](../../../../GroupTheory/semigroups-and-monoids/ring-unit.md)
 - [Gaussianity is equivalent for the local ring and its residue-field idealization](gaussian-transfer.md)
 - [When the residue-field idealization is arithmetical](arithmetical-test.md)
 
