@@ -33,9 +33,11 @@ private abbrev Seed (F : Type) := F × F
 
 /-- **Affine sample at one block position.**
 Choose a slope and intercept uniformly from a finite field. At label $u$, return $au+b$.
-Distinct labels give pairwise uniform samples; a zero slope is a legitimate seed.
+A zero slope is a legitimate seed.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.5, Problem 4.5(1), p. 123; its hint uses pairwise-independent blocks. This affine-field implementation and its seed law are used here. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf>,
+§3.5.2, Construction 3.23 and Proposition 3.24, p. 65 (not read; unverified). -/
 @[expose] def sample (s : F × F) (u : F) := s.1 * u + s.2
 
 private lemma rearrange {A : Type} [Fintype A] (g : A → A) (hg : Function.Injective g) (f : A → ℝ) :
@@ -82,7 +84,10 @@ For positive block size over a finite field, averaging over the affine seed give
 variance divided by $k$. This applies to a general real score and needs no independence of
 triples.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.5, Problem 4.5(1), p. 123; its hint proposes pairwise averaging. This finite variance identity is proved here for affine blocks. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf>,
+proof of Proposition 3.28, pp. 68–69 (not read; unverified), for any pairwise independent
+family; here it is applied to the affine family of Construction 3.23. -/
 theorem block_variance [NeZero k] (u : Fin k ↪ F) (f : F → ℝ) :
     univ.expect (fun s ↦ (block u f s - univ.expect f) ^ 2) =
       (univ.expect fun x ↦ (f x - univ.expect f) ^ 2) / k := by
@@ -116,11 +121,15 @@ private lemma mark {A : Type} [Fintype A] (X : A → ℝ) (θ : ℝ) (bad : A �
   · simp [sq_nonneg]
 
 /-- **Single-block averaging and hitting bounds.**
-Over a finite field, a bounded score has probability at most $1/(kε^2)$ of strict error beyond
-$ε>0$. For a set of positive density $p$, a block misses it with probability at most
-$(1-p)/(kp)$. The second estimate uses indicator variance rather than a range-only bound.
+Over a finite field, a score with values in $[0,1]$ has probability at most $1/(kε^2)$ of
+strict error beyond $ε>0$. For a set of positive density $p$, a block misses it with probability
+at most $(1-p)/(kp)$. The second estimate uses indicator variance rather than a range-only bound.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.5, Problem 4.5(1)–(2), pp. 123–124; these explicit one-block failure bounds are proved here before the walk amplification. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf>,
+Proposition 3.28, pp. 68–69 (not read; unverified), for the first bound, whose event here is
+the strict one. The hitting bound $(1-p)/(kp)$ is derived here; Problem 3.9(2)
+(not read; unverified) poses it as an exercise. -/
 theorem block_bounds [NeZero k] (u : Fin k ↪ F) (f : F → ℝ) (hf : ∀ x, f x ∈ Set.Icc 0 1)
     {ε : ℝ} (he : 0 < ε) (T : Finset F) :
     (univ.expect fun s ↦ if ε < |block u f s - univ.expect f| then (1 : ℝ) else 0) ≤
@@ -203,7 +212,8 @@ private lemma half_bad (G : SimpleGraph V) [DecidableRel G.Adj] (hG : IsSpectral
 /-- **Averaging and hitting on the same kind of seed walk.**
 There is an absolute $c>0$. For any finite field and a supplied positive-degree spectral expander
 on its affine seeds with normalized bound at most $1/8$, a walk of $t$ moves has either failure
-probability at most $2e^{-c(t+1)}$: for estimation take $kε^2\ge8$; for hitting a set of density
+probability at most $2e^{-c(t+1)}$: for estimating the mean of a score with values in $[0,1]$
+take $kε^2\ge8$; for hitting a set of density
 at least $ε>0$ take $kε\ge8$. Each visit uses $k$ calls. No independence between blocks is used.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.5, Problem 4.5(1)–(2), pp. 123–124;
@@ -280,7 +290,10 @@ For a positive-degree regular graph with a fixed neighborhood enumeration, a uni
 and independent uniform ports give the weighted walk probability on every trajectory event.
 Thus concentration proved for the matrix walk applies to this actual sampling procedure.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.5, Problem 4.5, pp. 123–124; the walk-law bridge and its finite seed count are verified here for the supplied seed graph. -/
+Source: Salil P. Vadhan, *Pseudorandomness*, published December 2012 version,
+<https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf>,
+§4.5, Problem 4.5, pp. 123–124; the walk-law bridge is verified here for the supplied seed
+graph. -/
 theorem draw_law (G : SimpleGraph V) [DecidableRel G.Adj] (hr : G.IsRegularOfDegree D)
     (hd : 0 < D) (port : ∀ x, Fin D ≃ G.neighborSet x) (t : ℕ) (P : (Fin (t + 1) → V) → Prop)
     [DecidablePred P] : (univ.expect fun a : V × (Fin t → Fin D) ↦
@@ -311,9 +324,8 @@ omit [Field F] [DecidableEq F] in
 /-- **Tuning queries and exact bit widths.**
 For failure target $0<δ\le1$ choose $t=\lceil\ln(2/δ)/c\rceil$ moves when the walk bound is
 $2e^{-c(t+1)}$. Block sizes $\lceil8/ε^2\rceil$ and $\lceil8/ε\rceil$ suffice respectively.
-For field order $2^s$ and degree $2^b$, $2s+bt$ fair bits encode the start and all ports;
-$k(t+1)$ queries are indexed by visits and positions. No rounding of non-dyadic uniforms
-is assumed. Blocks require $k$ distinct labels in the field.
+For field order $2^s$ and degree $2^b$, $2s+bt$ fair bits encode the start and all ports.
+No rounding of non-dyadic uniforms is assumed. Blocks require $k$ distinct labels in the field.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.5, Problem 4.5(1)–(2), p. 123;
 the exercise gives asymptotic budgets. Here the finite schedule and dyadic seed-space equivalence
@@ -321,15 +333,14 @@ are derived explicitly. -/
 theorem budgets (s b : ℕ) (q : Fintype.card F = 2 ^ s) {c ε δ : ℝ} (hc : 0 < c) (he : 0 < ε)
     (hδ : δ ∈ Set.Ioc 0 1) : let t := ⌈Real.log (2 / δ) / c⌉₊
     2 * Real.exp (-(c * (t + 1))) ≤ δ ∧ 8 ≤ (⌈8 / ε ^ 2⌉₊ : ℝ) * ε ^ 2 ∧ 8 ≤ (⌈8 / ε⌉₊ : ℝ) * ε ∧
-    Nonempty ((Fin (2 * s + b * t) → Bool) ≃ ((F × F) × (Fin t → Fin (2 ^ b)))) ∧
-    ∀ k : ℕ, Fintype.card (Fin (t + 1) × Fin k) = k * (t + 1) := by
+    Nonempty ((Fin (2 * s + b * t) → Bool) ≃ ((F × F) × (Fin t → Fin (2 ^ b)))) := by
   intro t
   have ht := (div_le_iff₀ hc).mp (Nat.le_ceil (Real.log (2 / δ) / c))
   have hex : Real.exp (-(c * (t + 1))) ≤ (Real.exp (Real.log (2 / δ)))⁻¹ := by
     rw [← Real.exp_neg]; exact Real.exp_le_exp.mpr (by dsimp [t]; linarith)
   rw [Real.exp_log (div_pos (by norm_num) hδ.1)] at hex
   refine ⟨?_, (div_le_iff₀ (sq_pos_of_pos he)).mp (Nat.le_ceil _),
-    (div_le_iff₀ he).mp (Nat.le_ceil _), ⟨Fintype.equivOfCardEq ?_⟩, fun k ↦ by simp [Nat.mul_comm]⟩
+    (div_le_iff₀ he).mp (Nat.le_ceil _), ⟨Fintype.equivOfCardEq ?_⟩⟩
   · calc _ ≤ 2 * (2 / δ)⁻¹ := by linarith
          _ = _ := by field_simp
   · simp [q, pow_add, pow_mul, two_mul]
