@@ -4,6 +4,7 @@ Integral weak solutions of scalar conservation laws, the Rankine–Hugoniot jump
 
 - [Space-time point](spacetime-point.md)
 - [Space-time test domain](spacetime-test-domain.md)
+- [Shock pairs from Burgers value histograms](shock-pairs-from-burgers-value-histograms.md)
 - [Classical `C¹` solution of a scalar conservation law](is-classical-c1-solution.md)
 - [Classical solutions are integral weak solutions](classical-c1-solution-is-integral-weak-s.md)
 - [Integral weak solution of a scalar conservation law](weak-solution-of-scalar-conservation-law.md)
