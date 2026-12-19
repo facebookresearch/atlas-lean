@@ -4,7 +4,14 @@ A subspace of a finite field acts on polynomials by translating the indeterminat
 
 - [The polynomial ring fixed by a translation subspace](the-fixed-polynomial-ring.md)
 - [Rescaling the translation subspace preserves the irreducible count](rescaling-the-translation-space.md)
-- [Counting irreducible polynomials fixed by translations](count-of-fixed-irreducibles.md)
+
+## Counting fixed irreducibles
+
+- [Composition forced by two independent translations](two-independent-translations.md)
+- [No irreducible polynomial is fixed by a translation space of dimension at least two](no-irreducible-in-two-directions.md)
+- [Irreducibles fixed by the unit shift as Artin–Schreier compositions](unit-shift-irreducibles.md)
+- [Counting irreducibles fixed by the unit shift in degrees above two](count-for-the-unit-shift.md)
+- [Counting irreducible polynomials fixed by translations](translation-fixed-irreducible-counts.md)
 
 ## Related results
 
