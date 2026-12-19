@@ -16,3 +16,4 @@ first and second inequalities of global class field theory, following Milne's Se
 - [Second inequality for Kummer extensions of prime exponent](second-inequality-kummer-case.md)
 - [Second inequality of global class field theory](second-inequality.md)
 - [Tate cohomology of the idèle class group of a cyclic extension](cyclic-extension-tate-cohomology.md)
+- [Semilocal Coinduced](semilocal-coinduced/README.md)
