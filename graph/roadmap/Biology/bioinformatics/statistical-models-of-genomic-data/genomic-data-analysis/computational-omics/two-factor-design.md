@@ -1,23 +1,15 @@
 # Identical condition and batch columns
 
-In an additive model with intercept, condition and batch, suppose the condition and batch columns of the design matrix are identical. The matrix does not have full column rank: the fitted means cannot determine separate condition and batch coefficients. This is the identical-column case in the DESeq2 vignette’s “Linear combinations” example.
+In an additive model with intercept, condition and batch, let $X$ be the real design matrix with rows $(1, c_i, b_i)$ for $n$ samples, with $n$ any nonnegative integer. The linear predictor on the model’s additive scale is $X\beta$ for real coefficients $\beta = (\beta_0, \beta_1, \beta_2)$. Suppose the condition and batch columns of $X$ are identical, $c_i = b_i$ for every $i$. Then $X$ has rank less than $3$: it does not have full column rank. Moreover, for every $\beta$ and every real $t \ne 0$, the coefficients $(\beta_0, \beta_1 + t, \beta_2 - t)$ give the same linear predictor as $\beta$ at every sample, with the same intercept and different condition and batch coefficients, so the linear predictor cannot determine the separate condition and batch coefficients. No independence of the other columns or binary coding of the entries is assumed. This is the identical-column case in the DESeq2 vignette’s “Linear combinations” example.
 
 ## Expansion
 
 **Derived exercise: find the whole ambiguity, then remove it.** Let $X$ have real rows $(1,c_i,b_i)$ for finitely many binary pairs. A difference $h$ between coefficient triples gives the same fitted means precisely when $Xh=0$. Work this out for two designs:
 
 1. If every $c_i=b_i$ and both levels occur, the row $(1,0,0)$ forces $h_0=0$, and $(1,1,1)$ then forces $h_1+h_2=0$. Conversely, every $(0,t,-t)$ annihilates both rows. Thus the kernel is exactly $\{(0,t,-t):t\in\mathbb R\}$ and rank–nullity gives rank two. At intercept $2$, slopes $(3,0)$ and $(1,2)$ both give means $2,5$. If only $(1,1)$ is measured, the single equation leaves a plane, not this line.
-2. If all four binary pairs occur, use the three rows for $(0,0),(1,0),(0,1)$. Subtracting the first row from each of the next two gives a minor of determinant $1$. Hence the kernel is zero and the rank is three. The remaining row checks additivity; it is not needed for rank. Full crossing is sufficient, not necessary.
+2. If all four binary pairs occur, use the three rows for $(0,0),(1,0),(0,1)$. Subtracting the first row from each of the next two gives a minor of determinant $1$. Hence the kernel is zero and the rank is three. The remaining row is not needed for rank. Comparing its observed mean with the one predicted from the other three checks the additive mean model. Full crossing is sufficient, not necessary.
 
 The exact kernels, ranks and minor here are calculations for the exercise. They concern the mean $X(\alpha,\beta,\gamma)^\top$, not causal effects or precision.
-
-## Depends on
-
-None.
-
-## Proof depends on
-
-None (the two identical columns are linearly dependent).
 
 ## Sources
 
