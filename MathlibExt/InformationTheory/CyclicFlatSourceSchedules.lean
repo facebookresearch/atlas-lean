@@ -117,13 +117,11 @@ theorem phase (a : Fin n → ℕ) (h : ∑ i, a i = k * d) (s : Fin d) (i : Fin 
     change (e (pair.1,s)).1 = i; rw [← hs]; exact congrArg Sigma.fst (e.apply_symm_apply _)
 
 /-- **Exact multiplicities in the equal-weight mixture.** For integer counts $a_i\le D$
-summing to $KD$, exactly $a_i$ of the $D$ phases select letter $i$. Choosing a uniform phase
-and then a uniform letter in its $K$-set therefore produces atom mass $a_i/(KD)$ for positive
-$K,D$. There is no numerical approximation and the phase weights are all identical.
+summing to $KD$, exactly $a_i$ of the $D$ phases of the cyclic schedule contain letter $i$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§6.1.2, Lemma 6.10, pp. 173–174, gives a convex decomposition with unspecified mixture weights.
-The exact count at denominator $D$ is proved here for integer data. -/
+§6.1.2, Lemma 6.10, pp. 173–174, gives a convex decomposition; the lemma's statement leaves the
+mixture weights unspecified. The exact count at denominator $D$ is proved here for integer data. -/
 theorem multiplicity (a : Fin n → ℕ) (h : ∑ i, a i = k * d) (cap : ∀ i, a i ≤ d) (i : Fin n) :
     (univ.filter (fun s ↦ i ∈ row a h s)).card = a i := by
   let e := slots a h
@@ -135,11 +133,11 @@ theorem multiplicity (a : Fin n → ℕ) (h : ∑ i, a i = k * d) (cap : ∀ i, 
   rw [A,card_image_of_injective _ (unique a h cap i),card_univ,Fintype.card_fin]
 
 
-/-- **Exact law represented by a schedule.** Fix integer counts $a_i$ on $n$ letters with
-sum $KD$, where each count is at most $D$ and $K,D>0$. A schedule on $T>0$ equiprobable
-phases represents the target if each phase holds $K$ distinct letters and the number of phases
-containing letter $i$, divided by $T$, equals $a_i/D$. A subsequent uniform choice within
-the phase then has the target law. The defining equations use only integer arithmetic.
+/-- **Schedule representing integer counts.** For counts $a_i$ on $n$ letters and natural
+numbers $D$, $K$ and $T$, a family of $T$ phases, each a set of letters, represents the counts
+when every phase has exactly $K$ letters and, for every letter $i$, the number of phases
+containing $i$ times $D$ equals $T a_i$. For $T,D>0$ this says that the fraction of phases
+containing letter $i$ is $a_i/D$. The defining equations use only integer arithmetic.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.2, Lemma 6.10, pp. 173–174, gives a convex mixture and does not prescribe a uniform finite
@@ -156,11 +154,10 @@ private lemma reduced (d a t : ℕ) (hd : 0 < d) : d ∣ t * a ↔ d / d.gcd a �
     (Nat.mul_dvd_mul_iff_left hg).trans (Nat.coprime_div_gcd_div_gcd hg).dvd_mul_left
   rwa [← Nat.mul_assoc, Nat.mul_comm g (a/g),A,Nat.mul_comm a t,Nat.mul_comm g (d/g),D] at zz
 
-/-- **Least possible number of uniform phases.** On a finite ordered alphabet take integer
-counts $a_i\le D$ with $D>0$. The least positive size of an equal-weight flat schedule is
-the least common multiple of $D/\gcd(D,a_i)$ over the letters, provided the counts sum to
-$KD$. This value divides $D$ and equals one for an already-flat source. The empty least common
-multiple is taken as one.
+/-- **Period of the counts.** For counts $a_i$ on $n$ letters and a natural number $D$, the
+period is the least common multiple of $D/\gcd(D,a_i)$ over the letters, with the empty least
+common multiple equal to one. The theorem `feasible` shows that, under its hypotheses, a
+schedule of $T$ phases representing the counts exists exactly when the period divides $T$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.2, Lemma 6.10, pp. 173–174, decomposes capped sources. The common denominator and
