@@ -11,6 +11,16 @@ module
 public import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
 import Mathlib.Tactic
 
+/-!
+# Exact deficit in the Walsh support-product bound
+
+The inequality `0 ≤ gap` is the Boolean-cube counterpart of the finite-group concentration bound
+`sum_norm_sq_dftFun_le_of_eq_zero_of_notMem` in
+`MathlibExt.Analysis.Fourier.FiniteAbelianUncertainty`. The new results here are the exact
+sum-of-squares formula for the gap and the characterisation of a zero gap by alignment of the
+modulated scores on the support.
+-/
+
 @[expose] public section
 
 namespace BooleanCube
@@ -23,12 +33,14 @@ private lemma scatter {I : Type*} (s : Finset I) (h : I → ℝ) :
   simp_rw [← sum_mul,← mul_sum]; ring
 
 /-- **The support-product uncertainty bound has an exact sum-of-squares deficit.**
-Let $f$ vanish outside $A$ in the uniform $n$-cube and choose a frequency set $B$.
-Write $E=E_x[f(x)^2]$. The difference between $|A||B|E/2^n$ and the energy in $B$
-is the sum of squared differences of $f(x)\chi_S(x)$ over $S\in B$ and ordered pairs
-$x,y\in A$, divided by $2\cdot 2^{2n}$. Equality requires each of these modulated
-scores to be constant on $A$. If $B$ captures all the energy and $E>0$, then
-$|A||B|\ge 2^n$.
+Let $f$ be a real function on the uniform $n$-cube that vanishes outside a set $A$, and let $B$
+be a set of frequencies; $A$ or $B$ may be empty and $f$ may be zero. Write $E=E_x[f(x)^2]$ and
+let the band energy be $\sum_{S\in B}\hat f(S)^2$, where $\hat f(S)=E_x[f(x)\chi_S(x)]$ is the
+uniformly normalised Walsh coefficient. The gap, defined as $|A||B|E/2^n$ minus the band
+energy, equals the sum of $(f(x)\chi_S(x)-f(y)\chi_S(y))^2$ over $S\in B$ and ordered pairs
+$(x,y)\in A\times A$, divided by $2\cdot 2^{2n}$. Hence the gap is nonnegative, and it is zero
+if and only if, for each $S\in B$, the modulated score $f\chi_S$ is constant on $A$. If the band
+energy equals $E$ and $E>0$, then $|A||B|\ge 2^n$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
 May 2021 arXiv edition, Exercise 3.15(a–d), pp. 86–87, which asks for an uncertainty bound for
