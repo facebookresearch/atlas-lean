@@ -10,6 +10,7 @@
 - [Arc length under increasing reparametrization](arc-length-under-increasing-reparametrization.md)
 - [Interval substitution with a nonnegative derivative](interval-substitution-with-nonnegative-derivative.md)
 - [Primitive of a function on a plane region](primitive-on-a-plane-region.md)
+- [Prescribing the value of a complex primitive](prescribed-value-of-a-complex-primitive.md)
 - [Fundamental theorem of contour integration](contour-integral-of-has-deriv-at.md)
 - [ML estimate for contour integrals](norm-contour-integral-le.md)
 - [Vanishing of closed-path integrals in the presence of a primitive](closed-path-integrals-of-a-function-with-a-primitive.md)

@@ -18,7 +18,9 @@ The normalization is on $h$, not an initial value for the possibly multivalued p
 ## Proof depends on
 
 - [The divided differences of a holomorphic function are holomorphic](../cauchy-theory/isolated-singularities-laurent-series-and-residues/isolated-singularities/differentiable-on-iterate-dslope.md): let $F$ be the holomorphic extension of $zp(z)$ and $r=F(0)$. The first divided difference of $F$ extends $p(z)-r/z$ to a holomorphic function $q$ at zero.
-- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): integrate the regular part on a small disc, taking $Q'=q$ with $Q(0)=0$. The exponential $h=\exp(-Q)$ is the normalized factor for $\alpha=-r$.
+- `DifferentiableOn.isExactOn_ball`: the regular part $q$ is holomorphic on a small open disc centered at zero, so it has a primitive there. No value at the center is prescribed in this step.
+- [Prescribing the value of a complex primitive](../cauchy-theory/contour-integrals-and-antiderivatives/prescribed-value-of-a-complex-primitive.md): given a primitive of the regular part $q$ on a small disc, choose $Q$ with $Q'=q$ there and $Q(0)=0$.
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md): the exponential $h=\exp(-Q)$ is the normalized factor for $\alpha=-r$.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): differentiating $\exp(\alpha\operatorname{Log}z)$ on the slit gives $(z^\alpha)'/z^\alpha=\alpha/z$.
 - [Logarithmic derivative of a product](../cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/logarithmic-derivative-of-a-product.md): logarithmic differentiation of the nonzero factors gives $p(z)=-\alpha/z-h^{\prime}(z)/h(z)$.
 - [Is Unit iff eval At Zero ne zero](../several-complex-variables/rings-of-convergent-power-series/is-unit-iff-eval-at-zero-ne-zero.md): since $h(0)=1$, its one-variable holomorphic germ has a holomorphic inverse. Thus $h'/h$ is holomorphic on a smaller disc containing zero.
@@ -26,7 +28,7 @@ The normalization is on $h$, not an initial value for the possibly multivalued p
 
 ## Expansion
 
-Attach the existence of a holomorphic primitive on a disc for the regular part $p(z)-r/z$, normalized by $Q(0)=0$, used in Teschl’s proof of Lemma 4.4, p. 117.
+Link the disc existence theorem `DifferentiableOn.isExactOn_ball` for the regular part $q$: holomorphy on the disc gives a primitive there, before prescribing its value at the center. This is the existence step in Teschl's proof of Lemma 4.4, p. 117.
 
 ## Sources
 

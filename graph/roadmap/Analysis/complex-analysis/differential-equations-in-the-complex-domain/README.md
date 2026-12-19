@@ -12,7 +12,7 @@ The pages here define analytic initial-value problems, regular singular points o
 
 ## First-order scalar equations
 
-- [A first-order scalar equation has a normalized power solution exactly when its coefficient has at most a simple pole](normalized-power-factor-for-a-first-order-scalar-equation.md)
+- [A first-order scalar equation has a normalized power solution exactly when its coefficient has at most a simple pole](simple-pole-criterion-for-a-normalized-power-solution.md)
 
 ## Second-order equations at a regular singular point
 

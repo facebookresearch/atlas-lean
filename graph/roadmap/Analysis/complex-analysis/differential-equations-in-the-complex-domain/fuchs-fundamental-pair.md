@@ -19,7 +19,7 @@ In each case $h_1$ and $h_2$ are analytic at $0$ and both take the value $1$ the
 
 ## Proof depends on
 
-- [Normalized power solution and exponent of a first-order scalar equation with at most a simple pole](normalized-power-factor-for-a-first-order-scalar-equation.md)
+- [A first-order scalar equation has a normalized power solution exactly when its coefficient has at most a simple pole](simple-pole-criterion-for-a-normalized-power-solution.md)
 - [Vanishing of the Wronskian under local linear dependence](../../calculus-in-normed-spaces/smooth-maps/iterated-derivatives-in-one-variable/wronskian-eq-zero-of-sum-mul-eventually.md)
 - [Existence and uniqueness for analytic linear systems on a simply connected domain](global-solutions-of-analytic-linear-systems.md)
 - [Cauchy’s bounds on Taylor coefficients](../cauchy-theory/contour-integrals-and-antiderivatives/norm-cauchy-power-series-le.md)
