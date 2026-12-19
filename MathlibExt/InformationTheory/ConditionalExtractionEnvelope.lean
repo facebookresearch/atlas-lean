@@ -142,8 +142,8 @@ open scoped Classical in
 /-- **Maximum over pure entries and budget-crossing chords.** For any finite real cost/reward
 menu and real budget, feasibility is equivalent to affordability of at least one entry. On a
 feasible budget the largest listed candidate is attained with at most two positive weights,
-and dominates all feasible mixtures. This is the nondecreasing upper concave envelope, not
-interpolation between entries merely adjacent in an arbitrary ordering.
+and dominates all feasible mixtures. The value is the largest pure or budget-crossing chord
+reward.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.4, Problems 6.7–6.8, pp. 206–207, motivate expected guessing cost and extraction error. The
@@ -237,10 +237,11 @@ theorem pool {Z : Type*} [Fintype Z] [DecidableEq I] (tag : Z → I) (q : Z → 
 open scoped Classical in
 /-- **Sharp public-seed extraction error at the guessing budget.** Fix a finite menu of
 normalized nonnegative laws on a finite nonempty input alphabet and a fixed extractor with
-finite nonempty seed and output alphabets. When some entry is affordable, the largest pure
-or chord candidate for the posterior peaks and public-seed errors is attained by an actual
-observation-tagged output law using at most two menu entries. Every feasible observation
-mixture has error at most that value. When none is affordable no feasible law exists.
+finite nonempty seed and output alphabets. The candidate list for the posterior peaks and
+public-seed errors is nonempty exactly when a feasible observation mixture exists. When it is
+nonempty, its largest pure or chord candidate is attained by an actual observation-tagged
+output law using at most two menu entries, and every feasible observation mixture has error at
+most that value.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problems 6.7–6.8, pp. 206–207, concern average min-entropy extraction. The fixed-menu maximum and
