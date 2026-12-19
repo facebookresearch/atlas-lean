@@ -557,22 +557,22 @@ theorem tcEval_inputMoveF (G : TCOrderedGraph) (hT : G.2.length = G.1 * G.1) (h5
       constructor
       · rintro ⟨v₁, v₂, hv1, hv2, ⟨h1, h2⟩ | ⟨hlt, _⟩⟩ <;> omega
       · intro heq
-        refine ⟨ofNatTuple (by omega : 0 < G.1) 3 (bitEncode G).length,
-          ofNatTuple (by omega : 0 < G.1) 3 ((bitEncode G).length + 1),
-          tupleVal_ofNatTuple _ 3 _ (by omega), ?_, Or.inl ⟨?_, ?_⟩⟩
-        · rw [tupleVal_ofNatTuple _ 3 _ (by omega), tupleVal_ofNatTuple _ 3 _ (by omega)]
-        · rw [tupleVal_ofNatTuple _ 3 _ (by omega)]
-        · rw [tupleVal_ofNatTuple _ 3 _ (by omega)]; exact heq
+        refine ⟨ofNatTuple (n := G.1) 3 (bitEncode G).length (by omega),
+          ofNatTuple (n := G.1) 3 ((bitEncode G).length + 1) (by omega),
+          tupleVal_ofNatTuple 3 _ _, ?_, Or.inl ⟨?_, ?_⟩⟩
+        · rw [tupleVal_ofNatTuple, tupleVal_ofNatTuple]
+        · rw [tupleVal_ofNatTuple]
+        · rw [tupleVal_ofNatTuple]; exact heq
     · have hlt : (↑(tupleVal (ρ ∘ pos)) + (1 : ℤ)).toNat < (bitEncode G).length + 2 := by omega
       simp only [hlt, ↓reduceDIte]
       constructor
       · rintro ⟨v₁, v₂, hv1, hv2, ⟨h1, _⟩ | ⟨_, hs⟩⟩ <;> omega
       · intro heq
-        refine ⟨ofNatTuple (by omega : 0 < G.1) 3 (bitEncode G).length,
-          ofNatTuple (by omega : 0 < G.1) 3 ((bitEncode G).length + 1),
-          tupleVal_ofNatTuple _ 3 _ (by omega), ?_, Or.inr ⟨?_, ?_⟩⟩
-        · rw [tupleVal_ofNatTuple _ 3 _ (by omega), tupleVal_ofNatTuple _ 3 _ (by omega)]
-        · rw [tupleVal_ofNatTuple _ 3 _ (by omega)]; omega
+        refine ⟨ofNatTuple (n := G.1) 3 (bitEncode G).length (by omega),
+          ofNatTuple (n := G.1) 3 ((bitEncode G).length + 1) (by omega),
+          tupleVal_ofNatTuple 3 _ _, ?_, Or.inr ⟨?_, ?_⟩⟩
+        · rw [tupleVal_ofNatTuple, tupleVal_ofNatTuple]
+        · rw [tupleVal_ofNatTuple]; omega
         · omega
 
 -- Work-head movement inside `[0, 2 * S]`.
@@ -968,7 +968,9 @@ noncomputable def encodeWinCfg {G : TCOrderedGraph} {D E R : ℕ}
     if idx.val = 0 then
       ⟨(ctrlEquiv State (w.state, w.out)).val, lt_trans (ctrlEquiv State _).isLt hCtrl⟩
     else if h1 : idx.val < 4 then
-      ofNatTuple (by omega : 0 < G.1) 3 w.inputPos.val ⟨idx.val - 1, by omega⟩
+      if hIn : w.inputPos.val < G.1 ^ 3 then
+        ofNatTuple 3 w.inputPos.val hIn ⟨idx.val - 1, by omega⟩
+      else ⟨0, by omega⟩
     else if h2' : idx.val < 4 + k then
       ⟨(w.workPos ⟨idx.val - 4, by omega⟩).val, lt_trans (w.workPos _).isLt h2S⟩
     else if h3 : idx.val < 4 + k + k * R then
@@ -1006,11 +1008,12 @@ private theorem encodeWinCfg_idxCtrl {G : TCOrderedGraph} {D E R : ℕ}
 private theorem encodeWinCfg_idxIn {G : TCOrderedGraph} {D E R : ℕ}
     (w : WinCfg k State (bitEncode G).length (D * Nat.log 2 G.1 + E))
     (h2 : 2 ≤ G.1) (hCtrl : Fintype.card (Option State × Option Bool) < G.1)
-    (h2S : 2 * (D * Nat.log 2 G.1 + E) + 1 < G.1) (j : Fin 3) :
+    (h2S : 2 * (D * Nat.log 2 G.1 + E) + 1 < G.1)
+    (hIn : w.inputPos.val < G.1 ^ 3) (j : Fin 3) :
     encodeWinCfg w h2 hCtrl h2S (idxIn k R j) =
-      ofNatTuple (by omega : 0 < G.1) 3 w.inputPos.val j := by
+      ofNatTuple 3 w.inputPos.val hIn j := by
   simp only [encodeWinCfg, idxIn]
-  rw [ite_eq_right (by omega), dite_eq_left (by omega)]
+  rw [ite_eq_right (by omega), dite_eq_left (by omega), dite_eq_left hIn]
   congr 1; apply Fin.ext; simp
 
 private theorem encodeWinCfg_idxHead {G : TCOrderedGraph} {D E R : ℕ}
@@ -1088,10 +1091,11 @@ private theorem encodesCfg_encodeWinCfg {G : TCOrderedGraph} {D E R : ℕ}
   have hcube := length_bitEncode_tcOrderedGraph_lt_cube hT h5
   refine ⟨encodeWinCfg_idxCtrl w (by omega) hCtrl h2S, ?_,
     encodeWinCfg_idxHead w (by omega) hCtrl h2S, fun i u => ?_⟩
-  · have hin : (fun j => encodeWinCfg w (by omega) hCtrl h2S (idxIn k R j)) =
-        ofNatTuple (by omega : 0 < G.1) 3 w.inputPos.val :=
-      funext (encodeWinCfg_idxIn w (by omega) hCtrl h2S)
-    rw [hin, tupleVal_ofNatTuple _ 3 _ (lt_trans w.inputPos.isLt hcube)]
+  · have hIn : w.inputPos.val < G.1 ^ 3 := lt_trans w.inputPos.isLt hcube
+    have hin : (fun j => encodeWinCfg w (by omega) hCtrl h2S (idxIn k R j)) =
+        ofNatTuple 3 w.inputPos.val hIn :=
+      funext (encodeWinCfg_idxIn w (by omega) hCtrl h2S hIn)
+    rw [hin, tupleVal_ofNatTuple]
   · dsimp only
     have hb : 0 < Nat.log 2 G.1 := Nat.log_pos (by omega) (by omega)
     have hq : u.val / Nat.log 2 G.1 < R :=
@@ -1430,31 +1434,26 @@ theorem tcEval_bigGraphSimF (M : MultiTapeNTM k Bool State) (D E R : ℕ)
     · simp only [cfgInitF, tcEval_and, tcEval_isConstF, tcEval_isMinF, tcEval_bigAnd,
         List.mem_ofFn, forall_exists_index, forall_apply_eq_imp_iff,
         tcEval_windowBoundF G D E h2 hD hE (by omega), extendEnv_add_left, extendEnv_lt]
+      have h1cube : (winInit M (bitEncode G).length S).inputPos.val < G.1 ^ 3 :=
+        lt_trans (winInit M (bitEncode G).length S).inputPos.isLt
+          (length_bitEncode_tcOrderedGraph_lt_cube hT h5)
+      have htuple1 :
+          ofNatTuple (n := G.1) 3 (winInit M (bitEncode G).length S).inputPos.val h1cube =
+            (fun j : Fin 3 => if j.val = 2 then ⟨1, by omega⟩ else ⟨0, by omega⟩) := by
+        apply tupleVal_injective
+        rw [tupleVal_ofNatTuple, tupleVal_three]
+        have hpos1 : (winInit M (bitEncode G).length S).inputPos.val = 1 := by
+          simp [winInit]
+        rw [hpos1]; simp
       have h0 : encodeWinCfg (R := R) (winInit M (bitEncode G).length S) h2 hCtrl h2S
           (idxIn k R 0) = ⟨0, by omega⟩ := by
-        rw [encodeWinCfg_idxIn]
-        apply Fin.ext
-        have h1 : 1 < G.1 ^ 2 := by
-          have : 5 * 5 ≤ G.1 * G.1 := Nat.mul_le_mul h5 h5
-          rw [Nat.pow_two]; omega
-        simp [winInit, ofNatTuple, Nat.div_eq_of_lt h1]
+        rw [encodeWinCfg_idxIn _ _ _ _ h1cube, htuple1]; rfl
       have h1 : encodeWinCfg (R := R) (winInit M (bitEncode G).length S) h2 hCtrl h2S
           (idxIn k R 1) = ⟨0, by omega⟩ := by
-        rw [encodeWinCfg_idxIn]
-        apply Fin.ext
-        have h1' : 1 < G.1 ^ 2 := by
-          have : 5 * 5 ≤ G.1 * G.1 := Nat.mul_le_mul h5 h5
-          rw [Nat.pow_two]; omega
-        simp [winInit, ofNatTuple, Nat.mod_eq_of_lt h1', Nat.div_eq_of_lt (by omega : 1 < G.1)]
+        rw [encodeWinCfg_idxIn _ _ _ _ h1cube, htuple1]; rfl
       have h2' : (encodeWinCfg (R := R) (winInit M (bitEncode G).length S) h2 hCtrl h2S
           (idxIn k R 2)).val = 1 := by
-        rw [encodeWinCfg_idxIn]
-        have h1' : 1 < G.1 ^ 2 := by
-          have : 5 * 5 ≤ G.1 * G.1 := Nat.mul_le_mul h5 h5
-          rw [Nat.pow_two]; omega
-        change (ofNatTuple (by omega : 0 < G.1) 3 1 (Fin.succ (Fin.succ 0))).val = 1
-        simp only [ofNatTuple, Fin.cons_succ, Fin.cons_zero, Nat.pow_one, Nat.pow_zero,
-          Nat.div_one, Nat.mod_eq_of_lt h1', Nat.mod_eq_of_lt (by omega : 1 < G.1)]
+        rw [encodeWinCfg_idxIn _ _ _ _ h1cube, htuple1]; rfl
       refine ⟨encodeWinCfg_idxCtrl _ h2 hCtrl h2S, by simp [vInit, h0], by simp [vInit, h1],
         h2', fun i => encodeWinCfg_idxHead _ h2 hCtrl h2S i, fun i q => ⟨?_, ?_⟩⟩
       · rw [encodeWinCfg_idxPres]

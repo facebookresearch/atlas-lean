@@ -245,20 +245,21 @@ private theorem detStep_parseNOk {R : ℕ} {L : Type} {P : RegProg R L} {x : Lis
 
 private theorem graph_size_bound {n : ℕ} {b T : List Bool}
     (hT : T.length = n * n) :
-    let x := delimit b ++ encodeBoolList T
+    let x := delimit b ++ bitEncode T
     n.size ≤ x.length.size ∧ (1 ≤ n → n + 1 < 2 ^ x.length.size) := by
   dsimp only
-  have hxlen : (delimit b ++ encodeBoolList T).length = 2 * b.length + 1 + 3 * (n * n) := by
-    rw [List.length_append, length_delimit, length_encodeBoolList, hT]
+  have hxlen : (delimit b ++ bitEncode T).length = 2 * b.length + 1 + 3 * (n * n) := by
+    rw [List.length_append, length_delimit,
+      Cslib.Complexity.DenseSAT.Converter.length_bitEncode_list, hT]
   constructor
   · by_cases hn : n = 0
     · subst hn; simp
     · have h1 : n ≤ n * n := Nat.le_mul_self n
-      have hlt : n < (delimit b ++ encodeBoolList T).length := by omega
+      have hlt : n < (delimit b ++ bitEncode T).length := by omega
       exact Nat.size_le.mpr (lt_trans hlt (Nat.size_le.mp (le_refl _)))
   · intro hn1
     have h1 : n ≤ n * n := Nat.le_mul_self n
-    have h2 : n + 1 ≤ (delimit b ++ encodeBoolList T).length := by omega
+    have h2 : n + 1 ≤ (delimit b ++ bitEncode T).length := by omega
     exact lt_of_le_of_lt h2 (Nat.size_le.mp (le_refl _))
 
 private theorem parseNOutcome_go_delimit (b rest : List Bool) (m fuel : ℕ) (pre : List Bool)
@@ -471,19 +472,19 @@ private theorem detRun_edgeInst {R : ℕ} {L : Type} (P : RegProg R L)
     (hIJ : rI ≠ rJ) (hIN : rI ≠ rN) (hIU : rI ≠ rU) (hIV : rI ≠ rV)
     (hJN : rJ ≠ rN) (hJU : rJ ≠ rU) (hJV : rJ ≠ rV)
     {n : ℕ} {b T : List Bool} (hT : T.length = n * n) (hn : 1 ≤ n)
-    (pos : Fin ((delimit b ++ encodeBoolList T).length + 2))
-    (regs : Fin R → Fin (2 ^ (delimit b ++ encodeBoolList T).length.size))
+    (pos : Fin ((delimit b ++ bitEncode T).length + 2))
+    (regs : Fin R → Fin (2 ^ (delimit b ++ bitEncode T).length.size))
     (hrN : (regs rN).val = n) (hu : (regs rU).val < n) (hv : (regs rV).val < n) :
-    let x := delimit b ++ encodeBoolList T
+    let x := delimit b ++ bitEncode T
     ∃ pos' regs',
       DetRun P x ⟨emb .rew0, pos, regs⟩
         ⟨if T.getD ((regs rU).val * n + (regs rV).val) false then onTrue else onFalse, pos',
           regs'⟩ ∧
       ∀ r, r ≠ rI → r ≠ rJ → regs' r = regs r := by
   dsimp only
-  let x := delimit b ++ encodeBoolList T
+  let x := delimit b ++ bitEncode T
   have hxlen : x.length = (delimit b).length + 3 * (n * n) := by
-    simp [x, List.length_append, length_encodeBoolList, hT]
+    simp [x, List.length_append, Cslib.Complexity.DenseSAT.Converter.length_bitEncode_list, hT]
   have hxpos : 0 < x.length := by rw [hxlen, length_delimit]; omega
   have hbound : n + 1 < 2 ^ x.length.size := (graph_size_bound (b := b) hT).2 hn
   -- Step 1: rewind input head from any `pos` to `1`.
@@ -751,7 +752,7 @@ private theorem detRun_edgeInst {R : ℕ} {L : Type} (P : RegProg R L)
     have hsub : 1 + (delimit b).length + 3 * ((regs rU).val * n + (regs rV).val) + 1 - 1 =
         (delimit b).length + (3 * ((regs rU).val * n + (regs rV).val) + 1) := by omega
     rw [hsub, List.getElem?_append_right (Nat.le_add_right _ _),
-      Nat.add_sub_cancel_left, encodeBoolList_getElem?]
+      Nat.add_sub_cancel_left, bitEncode_list_bool_getElem?]
     have hlt3 : 3 * ((regs rU).val * n + (regs rV).val) + 1 < 3 * T.length := by omega
     have hm0 : (3 * ((regs rU).val * n + (regs rV).val) + 1) % 3 ≠ 0 := by omega
     have hm1 : (3 * ((regs rU).val * n + (regs rV).val) + 1) % 3 = 1 := by omega
@@ -967,16 +968,16 @@ private theorem detRun_foInst {L : Type} {a d : ℕ} (P : RegProg (5 + 2 * a + d
     (onT onF : L) (emb : FOLabel φ → L)
     (hemb : ∀ l, P.inst (emb l) = foInst a d φ k hk onT onF emb l)
     (ρ : ℕ → Fin n)
-    (pos : Fin ((delimit b ++ encodeBoolList T).length + 2))
-    (regs : Fin (5 + 2 * a + d) → Fin (2 ^ (delimit b ++ encodeBoolList T).length.size))
+    (pos : Fin ((delimit b ++ bitEncode T).length + 2))
+    (regs : Fin (5 + 2 * a + d) → Fin (2 ^ (delimit b ++ bitEncode T).length.size))
     (henv : EnvMatches k (by omega) ρ regs) :
-    let x := delimit b ++ encodeBoolList T
+    let x := delimit b ++ bitEncode T
     ∃ pos' regs',
       DetRun P x ⟨emb .entry, pos, regs⟩
         ⟨if tcEval (n, T) ρ (tcBase (n, T)) φ then onT else onF, pos', regs'⟩ ∧
       RegPreserved k regs regs' := by
   dsimp only
-  let x := delimit b ++ encodeBoolList T
+  let x := delimit b ++ bitEncode T
   have hbound : n + 1 < 2 ^ x.length.size := (graph_size_bound (b := b) hT).2 hn
   induction φ generalizing k onT onF ρ pos regs with
   | eq v₁ v₂ =>
@@ -1357,11 +1358,11 @@ def mainProg (a : ℕ) (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T : Bool) :
 
 -- Section 6: Graph validation, `StdReach` loop equivalence, and `mem_NL_of_tcDefinable`.
 
-private theorem encodeBoolList_of_triples :
+private theorem bitEncode_of_triples :
     ∀ (k : ℕ) (ys : List Bool),
       ys.length = 3 * k →
       (∀ i < k, ys[3 * i]? = some true ∧ ys[3 * i + 2]? = some false) →
-      ∃ T : List Bool, T.length = k ∧ ys = encodeBoolList T := by
+      ∃ T : List Bool, T.length = k ∧ ys = bitEncode T := by
   intro k
   induction k with
   | zero =>
@@ -1395,7 +1396,7 @@ private theorem valTriples_detRun {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T
     (regs : Fin (5 + 2 * a + foDepth ψ) → Fin (2 ^ x.length.size))
     (hrN : (regs (rN a (foDepth ψ))).val = n) (hrZ : (regs (rZero a (foDepth ψ))).val = 0) :
     let P := mainProg a ha ψ b0 b1F b1T
-    (∃ T : List Bool, T.length = n * n ∧ x.drop startOff = encodeBoolList T) →
+    (∃ T : List Bool, T.length = n * n ∧ x.drop startOff = bitEncode T) →
       ∃ pos' regs',
         DetRun P x ⟨.valRowInit, pos₀, regs⟩ ⟨.checkN0, pos', regs'⟩ ∧
         (regs' (rN a (foDepth ψ))).val = n ∧ (regs' (rZero a (foDepth ψ))).val = 0 := by
@@ -1403,7 +1404,8 @@ private theorem valTriples_detRun {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T
   let d := foDepth ψ
   have hxlen : x.length = startOff + 3 * (n * n) := by
     have := congrArg List.length hdrop
-    rw [List.length_drop, length_encodeBoolList, hTlen] at this; omega
+    rw [List.length_drop,
+      Cslib.Complexity.DenseSAT.Converter.length_bitEncode_list, hTlen] at this; omega
   have hget : ∀ idx < n * n,
       x[startOff + 3 * idx]? = some true ∧
       x[startOff + 3 * idx + 1]? = some (T.getD idx false) ∧
@@ -1413,7 +1415,7 @@ private theorem valTriples_detRun {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T
     rw [show startOff + 3 * idx + 1 = startOff + (3 * idx + 1) by omega,
       show startOff + 3 * idx + 2 = startOff + (3 * idx + 2) by omega,
       hdropAt (3 * idx), hdropAt (3 * idx + 1), hdropAt (3 * idx + 2), hdrop,
-      encodeBoolList_getElem?, encodeBoolList_getElem?, encodeBoolList_getElem?]
+      bitEncode_list_bool_getElem?, bitEncode_list_bool_getElem?, bitEncode_list_bool_getElem?]
     have hlt0 : 3 * idx < 3 * T.length := by omega
     have hlt1 : 3 * idx + 1 < 3 * T.length := by omega
     have hlt2 : 3 * idx + 2 < 3 * T.length := by omega
@@ -1575,7 +1577,7 @@ private theorem valTriples_sound {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T 
     (regs : Fin (5 + 2 * a + foDepth ψ) → Fin (2 ^ x.length.size))
     (hrN : (regs (rN a (foDepth ψ))).val = n)
     (hacc : AcceptsFrom (mainProg a ha ψ b0 b1F b1T) x ⟨.valRowInit, pos₀, regs⟩) :
-    ∃ T : List Bool, T.length = n * n ∧ x.drop startOff = encodeBoolList T := by
+    ∃ T : List Bool, T.length = n * n ∧ x.drop startOff = bitEncode T := by
   let P := mainProg a ha ψ b0 b1F b1T
   let d := foDepth ψ
   -- Walk the deterministic validation loop extracting triple invariants at every `(i, j)`.
@@ -1773,7 +1775,7 @@ private theorem valTriples_sound {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T 
   have hxlenEq : x.length = startOff + 3 * (n * n) := by
     rw [inputTapeAt_pos (by omega), List.getElem?_eq_none_iff] at heof
     omega
-  apply encodeBoolList_of_triples (n * n) (x.drop startOff) (by rw [List.length_drop]; omega)
+  apply bitEncode_of_triples (n * n) (x.drop startOff) (by rw [List.length_drop]; omega)
   intro idx hidx
   have := htri idx (by simp) hidx
   simpa [List.getElem?_drop, ← Nat.add_assoc] using this
@@ -1782,12 +1784,12 @@ private theorem valTriples_sound {a : ℕ} (ha : 0 < a) (ψ : TCFO) (b0 b1F b1T 
 private theorem tcLoop_acceptsFrom_iff {a : ℕ} (ha : 0 < a) (ψ : TCFO) (hfo : IsFO ψ)
     (b0 b1F b1T : Bool) {n : ℕ} (h2 : 2 ≤ n) {b T : List Bool} (hT : T.length = n * n)
     (s : Fin a → Fin n)
-    (pos : Fin ((delimit b ++ encodeBoolList T).length + 2))
-    (regs : Fin (5 + 2 * a + foDepth ψ) → Fin (2 ^ (delimit b ++ encodeBoolList T).length.size))
+    (pos : Fin ((delimit b ++ bitEncode T).length + 2))
+    (regs : Fin (5 + 2 * a + foDepth ψ) → Fin (2 ^ (delimit b ++ bitEncode T).length.size))
     (hrN : (regs (rN a (foDepth ψ))).val = n) (hrZ : (regs (rZero a (foDepth ψ))).val = 0)
     (hrU : ∀ c : Fin a, (regs (rU a (foDepth ψ) c)).val = (s c).val) :
     let P := mainProg a ha ψ b0 b1F b1T
-    let x := delimit b ++ encodeBoolList T
+    let x := delimit b ++ bitEncode T
     AcceptsFrom P x ⟨.checkMaxCopy ⟨0, ha⟩, pos, regs⟩ ↔
       Relation.ReflTransGen
         (fun u v : Fin a → Fin n =>
@@ -2293,12 +2295,12 @@ theorem mem_NL_of_tcDefinable {K : Set TCOrderedGraph} (hdef : tcDefinable K) :
   refine mem_NL_of_regProg (by omega : 0 < 5 + 2 * a + d) P (tcEncodings K) fun x => ?_
   rw [tcEncodings_eq_true_iff]
   have hdispatch : ∀ (n : ℕ) (b T : List Bool) (hT : T.length = n * n)
-      (pos : Fin ((delimit b ++ encodeBoolList T).length + 2))
-      (regs : Fin (5 + 2 * a + d) → Fin (2 ^ (delimit b ++ encodeBoolList T).length.size)),
+      (pos : Fin ((delimit b ++ bitEncode T).length + 2))
+      (regs : Fin (5 + 2 * a + d) → Fin (2 ^ (delimit b ++ bitEncode T).length.size)),
       (regs (rN a d)).val = n → (regs (rZero a d)).val = 0 →
-      (AcceptsFrom P (delimit b ++ encodeBoolList T) ⟨.checkN0, pos, regs⟩ ↔ (n, T) ∈ K) := by
+      (AcceptsFrom P (delimit b ++ bitEncode T) ⟨.checkN0, pos, regs⟩ ↔ (n, T) ∈ K) := by
     intro n b T hT pos regs hrN hrZ
-    let x' := delimit b ++ encodeBoolList T
+    let x' := delimit b ++ bitEncode T
     rw [hK (n, T) hT]
     by_cases hn0 : n = 0
     · subst hn0
@@ -2388,22 +2390,22 @@ theorem mem_NL_of_tcDefinable {K : Set TCOrderedGraph} (hdef : tcDefinable K) :
         rfl
   constructor
   · rintro ⟨n, T, hmem, hT, b, rfl, hdec⟩
-    have hxne : delimit b ++ encodeBoolList T ≠ [] := by
+    have hxne : delimit b ++ bitEncode T ≠ [] := by
       intro h; have := congrArg List.length h
       simp only [List.length_append, length_delimit, List.length_nil] at this; omega
     refine ⟨hxne, ?_⟩
-    have hsz : (Computability.decodeNat b).size ≤ (delimit b ++ encodeBoolList T).length.size := by
+    have hsz : (Computability.decodeNat b).size ≤ (delimit b ++ bitEncode T).length.size := by
       rw [hdec]; exact (graph_size_bound (b := b) hT).1
-    obtain ⟨hp, hparse⟩ := parseNOutcome_delimit (rest := encodeBoolList T) hsz
-    have hst0 := detRun_one (detStep_parseNOk (P := P) (x := delimit b ++ encodeBoolList T)
-      (c := regInitCfg P (delimit b ++ encodeBoolList T)) rfl hparse)
-    change AcceptsFrom P (delimit b ++ encodeBoolList T) (regInitCfg P
-      (delimit b ++ encodeBoolList T))
+    obtain ⟨hp, hparse⟩ := parseNOutcome_delimit (rest := bitEncode T) hsz
+    have hst0 := detRun_one (detStep_parseNOk (P := P) (x := delimit b ++ bitEncode T)
+      (c := regInitCfg P (delimit b ++ bitEncode T)) rfl hparse)
+    change AcceptsFrom P (delimit b ++ bitEncode T) (regInitCfg P
+      (delimit b ++ bitEncode T))
     rw [detRun_acceptsFrom_iff hst0]
-    set rg0 := Function.update (regInitCfg P (delimit b ++ encodeBoolList T)).regs (rN a d)
+    set rg0 := Function.update (regInitCfg P (delimit b ++ bitEncode T)).regs (rN a d)
       ⟨Computability.decodeNat b, Nat.size_le.mp hsz⟩
     obtain ⟨pos1, rg1, hval, hrN1, hrZ1⟩ := valTriples_detRun ha ψ b0 b1F b1T
-      (delimit b ++ encodeBoolList T) (delimit b).length n
+      (delimit b ++ bitEncode T) (delimit b).length n
       (by rw [List.length_append]; omega) ⟨(delimit b).length + 1, hp⟩ rfl rg0
       (by change (rg0 (rN a d)).val = n; simp [rg0, hdec])
       (by
@@ -2429,7 +2431,7 @@ theorem mem_NL_of_tcDefinable {K : Set TCOrderedGraph} (hdef : tcDefinable K) :
       simp only [List.drop_left] at hdrop
       subst hdrop
       obtain ⟨pos2, rg2, hvalRun, hrN2, hrZ2⟩ := valTriples_detRun ha ψ b0 b1F b1T
-        (delimit b ++ encodeBoolList T) (delimit b).length v.val
+        (delimit b ++ bitEncode T) (delimit b).length v.val
         (by rw [List.length_append]; omega) pos1 hpos rg0
         (by change (rg0 (rN a d)).val = v.val; simp [rg0])
         (by
