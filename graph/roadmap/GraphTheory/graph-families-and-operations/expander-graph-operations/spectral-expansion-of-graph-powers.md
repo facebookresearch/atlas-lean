@@ -6,13 +6,13 @@ The $t$-th power $G^t$ is the rotation map on $V \times L^t$, where a label is a
 
 $$\mathrm{rot}_{G^t}\bigl(v_0, (k_1, \dots, k_t)\bigr) = \bigl(v_t, (\ell_t, \dots, \ell_1)\bigr), \qquad \text{where } (v_s, \ell_s) = \mathrm{rot}_G(v_{s-1}, k_s) \text{ for } s = 1, \dots, t:$$
 
-the edge with label $(k_1, \dots, k_t)$ at $v_0$ leads to the vertex reached by following those labels in order, and its label at that vertex lists the return labels in reverse order. Distinct tuples are distinct edges, even when they have the same endpoint.
+the label $(k_1, \dots, k_t)$ at $v_0$ leads to the vertex reached by following those labels in order, and its label at that vertex lists the return labels in reverse order. Each tuple is a separate dart at $v_0$ and contributes its own term to the normalized walk below, even when several tuples have the same endpoint, and even when two labels at one vertex are the two ends of one loop.
 
 For a rotation map $H$ on $V \times K$ with $K$ finite, the [normalized walk](walk-operator.md) $W_H$ sends $f : V \to \mathbb{R}$ to
 
 $$(W_H f)(v) = \frac{1}{|K|} \sum_{i \in K} f(w_i), \qquad \text{where } w_i \text{ is the first component of } \mathrm{rot}_H(v, i),$$
 
-with the convention $1/0 = 0$, so that $W_H f = 0$ when $K$ is empty. The [absolute spectral expansion](spectral-expansion.md) $\lambda(H)$ is the infimum of the real numbers $c \ge 0$ such that $\mathbb{E}_v (W_H f)(v)^2 \le c^2\, \mathbb{E}_v f(v)^2$ for every $f : V \to \mathbb{R}$ with $\mathbb{E}_v f(v) = 0$, the expectations taken under the uniform measure on $V$.
+with the convention $1/0 = 0$, so that $W_H f = 0$ when $K$ is empty. The [absolute spectral expansion](spectral-expansion.md) $\lambda(H)$ is the infimum of the real numbers $c \ge 0$ such that $\mathbb{E}_v (W_H f)(v)^2 \le c^2\, \mathbb{E}_v f(v)^2$ for every $f : V \to \mathbb{R}$ with $\mathbb{E}_v f(v) = 0$, where $\mathbb{E}_v g(v) = \frac{1}{|V|} \sum_{v \in V} g(v)$ with the same convention $1/0 = 0$, so that every such average is $0$ when $V$ is empty.
 
 Then:
 
