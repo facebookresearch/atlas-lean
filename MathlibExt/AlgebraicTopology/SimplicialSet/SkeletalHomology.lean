@@ -102,9 +102,7 @@ private lemma fromCoproduct_ι (n : ℕ) (a : X.nonDegenerate n) :
 /-- **Relative chains between successive skeleta have the nondegenerate simplices as summands.**
 For a simplicial set $X$, a coefficient object $R$ in a preadditive category admitting the
 coproducts for chains, and $n\ge0$, the degree-$n$ relative chains of the $n$-skeleton modulo
-the $(n-1)$-skeleton are isomorphic to the normalized degree-$n$ chains of $X$. Under this
-identification the image of each simplex in relative chains is its normalized summand if
-nondegenerate, and zero if degenerate.
+the $(n-1)$-skeleton are isomorphic to the normalized degree-$n$ chains of $X$.
 
 Source: Allen Hatcher, [*Algebraic Topology*](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf),
 online edition, §2.2, Lemma 2.34(a), pp. 137–138, for the integral relative homology basis
@@ -115,6 +113,14 @@ def skeletalTopChainIso (n : ℕ) : ((X.skeletalPair n).chainComplex R).X n ≅
   (X.skeletalPair n).outsideChainIso R n ≪≫ Sigma.reindex (X.cells n) (fun _ => R) ≪≫
     X.fromCoproduct R n
 
+/-- **Simplices under the top relative chain identification.**
+For a simplicial set $X$, a coefficient object $R$ in a preadditive category admitting the
+coproducts for chains, $n\ge0$ and an $n$-simplex $x$ of the $n$-skeleton, take the chain of
+$x$ in the $n$-skeleton, pass to relative chains modulo the $(n-1)$-skeleton and apply
+`skeletalTopChainIso`. The result is `X.ιNormalizedChainComplex x`, the image of $x$ in the
+normalized degree-$n$ chains of $X$.
+
+Source: this compatibility is derived here. -/
 theorem skeletalTopChainIso_ι (n : ℕ) (x : (X.skeleton (n + 1) : SSet) _⦋n⦌) :
     (X.skeleton (n + 1) : SSet).ιChainComplex x ≫ ((X.skeletalPair n).chainComplexπ R).f n ≫
         (X.skeletalTopChainIso R n).hom = X.ιNormalizedChainComplex x.val := by
