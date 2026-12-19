@@ -16,7 +16,7 @@ The proof has two independent parts: [UNSATISFYING LINEAR SUBSYSTEM belongs to N
 - [UNSATISFYING LINEAR SUBSYSTEM belongs to NP](unsatisfying-linear-subsystem-mem-np.md)
 - [SAT reduces to UNSATISFYING LINEAR SUBSYSTEM](sat-dec-poly-many-one-red-unsatisfying-l.md)
 - [Cook–Levin theorem](../../../cook-levin/polynomial-time-verifier-for-sat/part-08/cook-levin-sat-np-complete.md)
-- [NP-hardness transfers along reductions](../../../satisfiability/3-satisfiability/np-hard-of-poly-many-one-red.md)
+- [NP-hardness transfers along reductions](../../../satisfiability/boolean-satisfiability-optimization-and-non-tautology/3-satisfiability/np-hard-of-poly-many-one-red.md)
 
 ## Sources
 

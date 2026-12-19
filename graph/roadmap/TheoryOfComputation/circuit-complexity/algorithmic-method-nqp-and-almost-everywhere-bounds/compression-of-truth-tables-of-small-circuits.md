@@ -20,7 +20,7 @@ Each item extracts structure from the random-restriction proof of the correspond
 
 ## Proof depends on
 
-- [AC0 circuits have DNFs with few terms](../lower-bounds-for-ac0-circuits/ac0-circuits-have-dnfs-with-few-terms.md)
+- [AC0 circuits have DNFs with few terms](../lower-bounds-for-restricted-circuits/lower-bounds-for-ac0-circuits/ac0-circuits-have-dnfs-with-few-terms.md)
 - [High-probability shrinkage of formulas under greedy random restrictions](high-probability-shrinkage-under-greedy-restrictions.md)
 
 ## Sources

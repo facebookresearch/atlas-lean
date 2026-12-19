@@ -15,7 +15,7 @@ So the joint distribution of $(\mathsf{W}, \mathsf{Y})$ is computable while no v
 
 ## Proof depends on
 
-- [Halting is undecidable](../halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

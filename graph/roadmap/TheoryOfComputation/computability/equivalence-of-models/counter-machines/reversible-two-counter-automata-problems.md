@@ -28,9 +28,9 @@ Being real-time is a condition on accepted inputs, so the inputs are promised to
 
 ## Proof depends on
 
-- [Emptiness is not recognizable](../../emptiness-and-equivalence-problems-for-programs/not-tm2-recognizable-empty.md)
-- [Finiteness is not recognizable](../../finiteness-problem-for-programs/not-tm2-recognizable-finite.md)
-- [Finiteness is not co-recognizable](../../finiteness-problem-for-programs/not-tm2-co-recognizable-finite.md)
+- [Emptiness is not recognizable](../../undecidable-properties-of-programs/emptiness-and-equivalence-problems-for-programs/not-tm2-recognizable-empty.md)
+- [Finiteness is not recognizable](../../undecidable-properties-of-programs/finiteness-problem-for-programs/not-tm2-recognizable-finite.md)
+- [Finiteness is not co-recognizable](../../undecidable-properties-of-programs/finiteness-problem-for-programs/not-tm2-co-recognizable-finite.md)
 
 ## Expansion
 

@@ -19,7 +19,7 @@ In particular $\mathbb Z\mathrm{PCP}$ is not co-recursively enumerable, unlike t
 
 ## Proof depends on
 
-- [Halting is undecidable](../../computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
+- [Halting is undecidable](../../computability/undecidable-properties-of-programs/halting-problem-and-rice-s-theorem/not-tm2-decidable-halts.md)
 
 ## Expansion
 

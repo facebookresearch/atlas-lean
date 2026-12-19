@@ -6,11 +6,11 @@ Write $\mathcal{L}_t$ for the set of formulas of the tense language of [Normal e
 
 ## Remarks
 
-The source states: "Corollary 3.13. The following sets are undecidable:" "9. $\{\varphi \in \mathscr{L}_t : \mathsf{K4}_t \oplus \varphi \text{ is consistent}\}$." (p. 199), and: "A tense logic $L$ is consistent if $\bot \notin L$, and so the only inconsistent tense logic is $\mathscr{L}_t$." (p. 191).
+Item 9 of the source's Corollary 3.13, among the sets that it proves undecidable, is $\{\varphi \in \mathscr{L}_t : \mathsf{K4}_t \oplus \varphi \text{ is consistent}\}$ (p. 199). The source calls a tense logic $L$ consistent when $\bot \notin L$, so that $\mathscr{L}_t$ is the one tense logic that is not consistent (p. 191).
 
-The source's proof states: "For (9), it suffices to show the complement, namely, the inconsistency is undecidable. This follows from Theorem 3.5 by taking $\alpha = \bot$." (p. 199).
+Its proof of item 9 (p. 199) passes to the complement: inconsistency is undecidable by Theorem 3.5 with $\alpha = \bot$.
 
-The source states: "A tense logic is a normal bimodal logic containing the axioms $p \to \Box_0\Diamond_1 p$ and $p \to \Box_1\Diamond_0 p$. For tense logics, we write $\mathscr{L}_t$ for the formal language, $\Box$ for $\Box_0$ and $\blacksquare$ for $\Box_1$. Let $\mathsf{K}_t$ denote the minimal tense logic. For each tense logic $L$, let $\mathsf{NExt}L$ denote the lattice of all normal extensions of $L$. For every tense logic $L$ and set of formulas $\Sigma$, let $L \oplus \Sigma$ denote the smallest tense logic containing $L \cup \Sigma$. We write $L \oplus \varphi$ for $L \oplus \{\varphi\}$." (p. 191), and: "Then $\mathsf{K4}_t := \mathsf{K}_t \oplus \Diamond\Diamond p \to \Diamond p$ is the tense logic of transitive frames." (p. 192).
+On p. 191 the source defines a tense logic as a normal bimodal logic containing the axioms $p \to \Box_0\Diamond_1 p$ and $p \to \Box_1\Diamond_0 p$. For tense logics it writes $\mathscr{L}_t$ for the language, $\Box$ for $\Box_0$, $\blacksquare$ for $\Box_1$ and $\mathsf{K}_t$ for the least tense logic; for a tense logic $L$ it writes $\mathsf{NExt}L$ for the lattice of its normal extensions; and for a set of formulas $\Sigma$ it writes $L \oplus \Sigma$ for the least tense logic containing $L \cup \Sigma$, and $L \oplus \varphi$ for $L \oplus \{\varphi\}$. On p. 192 it sets $\mathsf{K4}_t := \mathsf{K}_t \oplus \Diamond\Diamond p \to \Diamond p$ and notes that this is the tense logic of transitive frames.
 
 ## Depends on
 
