@@ -30,7 +30,7 @@ Stanley's algebraic theory of D-finite formal power series and P-recursive seque
 - [Lipshitz's theorem for elementary diagonals](elementary-diagonal-closure.md)
 - [Lipshitz's theorem for the complete diagonal](complete-diagonal-closure.md)
 
-For [Hadamard products](precursive-closure-sum-hadamard-cauchy.md), the series to diagonalize is $f(x)g(y)$ for two univariate D-finite series $f$ and $g$. For an example with a rational input regular at the origin, the [Apéry numbers](../../../NumberTheory/not-yet-classified/sequences/apery-number.md) are the diagonal coefficients of
+For [Hadamard products](precursive-closure-sum-hadamard-cauchy.md), the series to diagonalize is $f(x)g(y)$ for two univariate D-finite series $f$ and $g$. For an example with a rational input regular at the origin, the [Apéry numbers](../../../NumberTheory/diophantine-approximation/transcendence-irrationality/sequences/apery-number.md) are the diagonal coefficients of
 
 $$
 \frac{1}{(1-x_1-x_2)(1-x_3-x_4)-x_1x_2x_3x_4}.
