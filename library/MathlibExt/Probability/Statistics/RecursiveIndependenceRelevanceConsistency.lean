@@ -46,9 +46,13 @@ private theorem ne_decide_iff_not_iff (b : Bool) (p : Prop) [Decidable p] :
     b ≠ decide p ↔ ¬ (b = true ↔ p) := by
   cases b <;> by_cases hp : p <;> simp [hp]
 
-/-- Statistical form of the consistency conclusion. With a fixed set of predictors and a
-PCWT law, the probability of any disagreement between RIT and the set defined by Eq. (2)
-tends to zero when every marginal decision (nulls and alternatives) is consistent. -/
+/-- With a fixed set of predictors and a PCWT law, the probability that the Recursive
+Independence Test (RIT) returns a set different from the relevant set of Eq. (2) tends to zero
+when every pairwise marginal decision is consistent under both nulls and alternatives.
+
+Source: [R. Nilsson, J. M. Peña, J. Björkegren and J. Tegnér, *Detecting multivariate
+differentially expressed genes*, BMC Bioinformatics 8 (2007), 150 (Eq. (2), Fig. 2A and
+the paragraph after Theorem 1)][nilsson2007detecting]. -/
 theorem tendsto_relevance_error {Ω : Type*} [MeasurableSpace Ω]
     (μ : Measure (∀ i, E i)) [IsProbabilityMeasure μ] (ν : ∀ i, Measure (E i))
     [∀ i, SigmaFinite (ν i)] (hp : IsPCWT μ ν) (y : V)
