@@ -22,7 +22,7 @@ where $L(U)=\int_a^b\|U'(t)\|\,dt$ is Euclidean arc length with multiplicity and
 - [Absolute continuity of a Lipschitz map on an interval](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/absolute-continuity-of-a-lipschitz-map-on-an-interval.md)
 - [Almost everywhere differentiability within a set](../../../../../Analysis/real-functions/multivariable-calculus/almost-everywhere-differentiability-within-a-set.md)
 - [Fundamental theorem of calculus for absolutely continuous functions](../../../../../MeasureTheory/real-functions/absolutely-continuous-functions/fundamental-theorem-of-calculus/fundamental-theorem-of-calculus-for-absolutely-continuous-functions.md)
-- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
+- [Gronwall inequality in integral form](../../../../../Analysis/ordinary-differential-equations/existence-and-uniqueness-of-solutions/gronwall-inequality/gronwall-inequality-integral-form.md)
 
 ## Expansion
 
