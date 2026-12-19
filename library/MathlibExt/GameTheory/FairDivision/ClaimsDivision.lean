@@ -10,6 +10,7 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Basic.Real.Basic
+public import MathlibExt.GameTheory.TalmudRule
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Topology.Instances.Real.Lemmas
 import Mathlib.Topology.Order.IntermediateValue
@@ -303,5 +304,110 @@ theorem population_choice_iff (pick : ℕ → Rule) :
     exact fun S T c x E sub _ => h S T c x E sub
   · intro same S T c x E sub hc _ _ hx
     exact consistent_size_choice pick same sub (fun i hi => (hc i hi).le) hx
+
+-- Two allocations by the same rule of the same estate on all creditors coincide.
+private lemma allocation_unique {r : Rule} {n : ℕ} {c x y : Fin n → ℝ} {E : ℝ} (hc : ∀ i, 0 ≤ c i)
+    (hx : Allocates r univ c E x) (hy : Allocates r univ c E y) : x = y := funext fun i => by
+  have g := estate_increment (fun j _ => hc j) hx hy le_rfl (mem_univ i); linarith [g.1, g.2]
+
+/-- **Each of the three rules as a bankruptcy rule.**
+For a bankruptcy problem `Bankruptcy.Problem n` (nonnegative claims $c_i$ and an estate $E$ with
+$0\le E\le\sum_i c_i$), this rule returns an allocation of $E$ on all $n$ creditors by the given
+rule in the sense of `Allocates`, together with its feasibility (`Bankruptcy.Feasible`): every
+award lies between zero and its claim and the awards sum to $E$. By `toBankruptcy_allocates` and
+`estate_increment`, it is the only allocation of $E$ by that rule.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of 13 December 2016, §11.2, pp. 198–199, defines the three rules. Their
+packaging as feasible rules on `Bankruptcy.Problem` is done here. -/
+noncomputable def toBankruptcy (r : Rule) : Bankruptcy.Rule := fun P =>
+  let h := exists_allocation r univ P.claim (fun i _ => P.claim_nonneg i) P.estate_nonneg
+    P.estate_le
+  ⟨h.choose, fun i => h.choose_spec.2 i (mem_univ i), h.choose_spec.1.1⟩
+
+/-- **The bankruptcy rule allocates by its claims rule.**
+For every bankruptcy problem with $n$ creditors, claims $c$ and estate $E$, the awards of
+`toBankruptcy r` realize the rule `r` on all creditors at estate $E$ (`Allocates`).
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of 13 December 2016, §11.2, pp. 198–199, defines the three rules. This
+unfolding of the construction is stated here. -/
+theorem toBankruptcy_allocates (r : Rule) {n : ℕ} (P : Bankruptcy.Problem n) :
+    Allocates r univ P.claim P.estate (toBankruptcy r P).val :=
+  (exists_allocation r univ P.claim (fun i _ => P.claim_nonneg i) P.estate_nonneg
+    P.estate_le).choose_spec.1
+
+/-- **Each of the three rules is consistent.**
+Proportional division, constrained equal awards and constrained equal losses, as bankruptcy
+rules (`toBankruptcy`), are consistent in the sense of `Bankruptcy.Consistent`: for every problem
+with $n$ creditors and every injection $e$ of $m$ creditors into them, the rule applied to the
+restricted problem (`Bankruptcy.Problem.restrict`: the retained claims, and as estate the sum of
+the retained creditors' awards) returns those creditors' original awards.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of 13 December 2016, Definition 11.2.2 and Exercise 11.a, p. 200, ask for
+consistency of each rule. The proof through the common level is ours. -/
+theorem consistent_toBankruptcy (r : Rule) : Bankruptcy.Consistent (toBankruptcy r) := by
+  intro n m P e
+  obtain ⟨_, t, ht⟩ := toBankruptcy_allocates r P
+  exact allocation_unique (P.restrict _ e).claim_nonneg (toBankruptcy_allocates r _)
+    ⟨rfl, t, fun i _ => ht (e i) (mem_univ _)⟩
+
+/-- **A rule chosen by the number of creditors.**
+Given a choice `pick n` of one of the three rules for each number $n$ of creditors, the bankruptcy
+rule applies `toBankruptcy (pick n)` to every problem with $n$ creditors.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of 13 December 2016, Exercise 11.a, p. 200, asks about the three fixed
+rules. Rules chosen by the population size are defined here. -/
+noncomputable def sizeRule (pick : ℕ → Rule) : Bankruptcy.Rule := fun {n} P =>
+  toBankruptcy (pick n) P
+
+/-- **Consistent size-dependent choices, through the bankruptcy API.**
+For a choice `pick` of one of the three rules for each number of creditors, `sizeRule pick` is
+consistent in the sense of `Bankruptcy.Consistent` if and only if `pick n = pick 2` for every
+$n\ge2$. The choices at zero and one creditors are free.
+
+Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
+authors' version of 13 December 2016, Definition 11.2.2 and Exercise 11.a, p. 200, define
+consistency and ask about each fixed rule. This classification of rules chosen by the
+population size is proved here. -/
+theorem consistent_sizeRule_iff (pick : ℕ → Rule) :
+    Bankruptcy.Consistent (sizeRule pick) ↔ ∀ n, 2 ≤ n → pick n = pick 2 := by
+  constructor
+  · intro consist n hn
+    let r := pick n
+    have claims (i : ℕ) : 0 ≤ demo i := by unfold demo; split_ifs <;> norm_num
+    let P : Bankruptcy.Problem n :=
+      { claim := fun i => demo i
+        estate := ∑ i : Fin n, sample r i
+        claim_nonneg := fun i => claims i
+        estate_nonneg := sum_nonneg fun i _ => (bounded r (claims i) (level r)).1
+        estate_le := sum_le_sum fun i _ => (bounded r (claims i) (level r)).2 }
+    have hP : (sizeRule pick P).val = fun i : Fin n => sample r i :=
+      allocation_unique P.claim_nonneg (toBankruptcy_allocates r P) ⟨rfl, level r, fun _ _ => rfl⟩
+    let e : Fin 2 ↪ Fin n := Fin.castLEEmb hn
+    have hQ := consist P e
+    obtain ⟨_, t, ht⟩ := toBankruptcy_allocates (pick 2) (P.restrict (sizeRule pick P) e)
+    change (sizeRule pick (P.restrict (sizeRule pick P) e)).val = _ at hQ
+    have val (i : Fin 2) : (sizeRule pick P).val (e i) = sample r i := by rw [hP]; rfl
+    apply pair_detects r (pick 2)
+    refine ⟨pair_sum r, t, fun i hi => ?_⟩
+    have hi' : i < 2 := mem_range.mp hi
+    have h2 : (sizeRule pick (P.restrict (sizeRule pick P) e)).val ⟨i, hi'⟩ = sample r i := by
+      rw [congrFun hQ ⟨i, hi'⟩]; exact val ⟨i, hi'⟩
+    exact h2.symm.trans (ht ⟨i, hi'⟩ (mem_univ _))
+  · intro same n m P e
+    obtain ⟨_, t, ht⟩ := toBankruptcy_allocates (pick n) P
+    have hA : Allocates (pick n) univ (P.restrict (sizeRule pick P) e).claim
+        (P.restrict (sizeRule pick P) e).estate ((sizeRule pick P).val ∘ e) :=
+      ⟨rfl, t, fun i _ => ht (e i) (mem_univ _)⟩
+    have hA' : Allocates (pick m) univ (P.restrict (sizeRule pick P) e).claim
+        (P.restrict (sizeRule pick P) e).estate ((sizeRule pick P).val ∘ e) := by
+      by_cases small : m ≤ 1
+      · exact small_switch _ (fun i _ => (P.restrict _ e).claim_nonneg i) (by simpa using small) hA
+      · have hmn : m ≤ n := by simpa using Fintype.card_le_of_embedding e
+        rwa [same m (by omega), ← same n (by omega)]
+    exact allocation_unique (P.restrict _ e).claim_nonneg (toBankruptcy_allocates (pick m) _) hA'
 
 end MathlibExt.GameTheory.FairDivision.ClaimsDivision
