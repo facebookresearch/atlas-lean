@@ -1,16 +1,6 @@
 # Affine lift of equal data on the two slit faces
 
-Use $0<r<1$, $-\pi<\theta<\pi$ and $(x,y)=(r\cos\theta,r\sin\theta)$. A harmonic function $u$ is sought with value $1-r$ on each open face of the cut and zero on the open outer circle. Writing $u=1+x+w$ changes this into a harmonic problem for $w$ with zero values on both cut faces and outer-circle data $-1-\cos\theta$. The two faces have separate traces even though both lie on the same Cartesian radius.
-
-## Depends on
-
-- [The Euclidean plane](../../../../Dynamics/low-dimensional-dynamics/poincar-bendixson-theorem/plane.md)
-- [Is Harmonic On](../../../not-yet-classified/amr22-problem3027/is-harmonic-on.md)
-
-## Proof depends on
-
-- [Second derivative along a line](../../maximum-principle-for-harmonic-functions/iterated-fderiv-two-apply-eq-deriv-deriv.md): the restriction of $1+x$ to either Cartesian coordinate line is affine, so both diagonal second derivatives vanish.
-- [Linear combinations of harmonic functions are harmonic](../laplacian-linear-combination-eq-zero.md): the affine lift has zero Hessian; at either cut face $x=-r$, and on the unit circle $x=\cos\theta$. Subtract its two prescribed traces.
+Let $D=\{(x,y):x^2+y^2<1\}\setminus\{(x,0):x\le0\}$ and write $(x,y)=(r\cos\theta,r\sin\theta)$. Let $u,w:\mathbb R^2\to\mathbb R$ satisfy $u=1+x+w$ on $D$. Then $u$ is harmonic on $D$, with $u(r\cos\theta,r\sin\theta)\to1-r$ as $\theta\to\pi^-$ and as $\theta\to-\pi^+$ for every $0<r<1$ and $u(r\cos\theta,r\sin\theta)\to0$ as $r\to1^-$ for every $-\pi<\theta<\pi$, if and only if $w$ is harmonic on $D$ with the same two face limits equal to $0$ and $w(r\cos\theta,r\sin\theta)\to-1-\cos\theta$ as $r\to1^-$.
 
 ## Sources
 
