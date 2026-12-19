@@ -17,3 +17,7 @@
 - [Multiplicative orders in Albert’s Artin–Schreier tower](multiplicative-orders-in-alberts-tower/README.md)
 - [When two Artin–Schreier parameters give the same extension](when-two-artin-schreier-parameters-agree.md)
 - [Artin–Schreier extensions from low-degree rational function parameters](artin-schreier-extensions-of-a-rational-function-field.md)
+
+## Elementary abelian extensions
+
+- [Generators of elementary abelian extensions for a prescribed additive polynomial](prescribed-additive-polynomial-generators.md)
