@@ -525,12 +525,12 @@ private theorem concaveOn_log_likelihood {J R K L : ℕ}
   rw [hneg]
   exact hconc.neg
 
-/-- The multivariate adaptive shrinkage (mash) model has observation law
-`N(b_j, V_j)`, where `V_j = S_j C S_j` and `S_j` contains the positive standard errors.
-For a positive definite correlation matrix `C`, positive semidefinite sharing covariances
-`U_k`, a strictly decreasing positive finite scale grid, and nonnegative mixture weights
-summing to one, its prior is the probability measure
-`sum_(k,l) pi_(k,l) N(0, omega_l U_k)`. Prior components may be singular.
+/-- The multivariate adaptive shrinkage (mash) model has observation law `N(b_j, V_j)`, where
+`V_j = S_j C S_j` is the error covariance, `S_j` is a positive diagonal scaling matrix, and `C`
+is positive definite (in the source specialization, `C` has unit diagonal so the entries of `S_j`
+are standard errors). For positive semidefinite sharing covariances `U_k`, positive scales
+`ω_l > 0` (possibly repeated), and nonnegative mixture weights summing to one, its prior is the
+probability measure `sum_(k,l) pi_(k,l) N(0, omega_l U_k)`. Prior components may be singular.
 
 Independent Gaussian measurement error is represented by convolution with `N(0, V_j)`.
 Integrating the observation density against the prior gives
@@ -541,14 +541,18 @@ single-index likelihood formula. Its logarithm is concave on the weight simplex,
 its negative is convex. The marginal-density product requires no row independence;
 with dependent rows it is interpreted as a composite likelihood.
 
-The numbers of rows, conditions, sharing patterns, and scales are positive and finite,
-as in the source's indexing. Covariance fitting, canonical matrices, covariance
+The numbers of rows `J`, conditions `R`, sharing patterns `K`, and scales `L` are natural
+numbers: `J = 0` gives an empty product equal to `1` and `R = 0` is allowed, while existence of
+the simplex weight `π` requires `K, L ≥ 1`. Covariance fitting, canonical matrices, covariance
 standardization, grid construction, and estimation of `C` are construction context.
 
 Source: S. M. Urbut, G. Wang, P. Carbonetto and M. Stephens, "Flexible statistical methods
 for estimating and testing effects in genomic studies with multiple conditions",
 Nature Genetics 51 (2019), 187–195, Online Methods, "Model and fitting", Equations (2)–(5),
-and "Estimate pi by maximum likelihood", https://doi.org/10.1038/s41588-018-0268-8. -/
+and "Estimate pi by maximum likelihood", https://doi.org/10.1038/s41588-018-0268-8.
+The source assumes a unit-diagonal correlation matrix `C`, strictly decreasing scales `ω`, and
+positive `J, R`; the generalization to any positive definite `C`, arbitrary positive scales `ω`,
+and `J, R ≥ 0` is derived here. -/
 public theorem mash_mixture_prior_and_marginal_likelihood
     (J R K L : ℕ)
     (s : Fin J → Fin R → ℝ) (hs : ∀ j r, 0 < s j r)
