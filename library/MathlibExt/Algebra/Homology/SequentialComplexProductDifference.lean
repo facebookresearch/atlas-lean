@@ -41,13 +41,14 @@ theorem sequentialComplexProductDifference_projection
     (b : ∀ n : ℕ, K (n + 1) ⟶ K n) (p : Fan K) (hp : IsLimit p) (n : ℕ) :
     sequentialComplexProductDifference K b p hp ≫ p.proj n =
       p.proj n - p.proj (n + 1) ≫ b n := by
+  let shift : p.pt ⟶ p.pt := hp.lift
+    (Fan.mk p.pt (fun k : ℕ => p.proj (k + 1) ≫ b k))
   unfold sequentialComplexProductDifference
-  change ((𝟙 p.pt : p.pt ⟶ p.pt) -
-    (hp.lift (Fan.mk p.pt (fun k : ℕ => p.proj (k + 1) ≫ b k)) : p.pt ⟶ p.pt)) ≫
+  change ((𝟙 p.pt : p.pt ⟶ p.pt) - shift) ≫
       p.proj n = p.proj n - p.proj (n + 1) ≫ b n
   rw [Preadditive.sub_comp, Category.id_comp]
   have h := hp.fac (Fan.mk p.pt (fun k : ℕ => p.proj (k + 1) ≫ b k)) (Discrete.mk n)
-  change (hp.lift (Fan.mk p.pt (fun k : ℕ => p.proj (k + 1) ≫ b k)) : p.pt ⟶ p.pt) ≫
+  change shift ≫
     p.proj n = p.proj (n + 1) ≫ b n at h
   rw [h]
 

@@ -144,7 +144,7 @@ instance difference_isIso : IsIso difference :=
 abbrev productObject : ModuleCat (ZMod 9) := ∏ᶜ X
 
 /-- The chosen product has the concrete function-module chart supplied by ModuleCat. -/
-private def productChart : productObject ≅
+def productChart : productObject ≅
     ModuleCat.of (ZMod 9) (ℕ → ZMod 9) :=
   ModuleCat.piIsoPi.{0, 0, 0} (R := ZMod 9) X
 
@@ -173,11 +173,15 @@ private lemma product_element_ext (x y : productObject)
   have hy := congrArg (fun f : productObject ⟶ V => f y)
     (ModuleCat.piIsoPi_hom_ker_subtype (R := ZMod 9) X n)
   have hx' : (productChart.hom x) n = Pi.π X n x := by
-    simpa only [productChart, ModuleCat.comp_apply, ModuleCat.hom_ofHom,
-      LinearMap.proj_apply] using hx
+    change (ModuleCat.piIsoPi X).hom.hom x n = (Pi.π X n).hom x
+    change ((LinearMap.proj n).comp (ModuleCat.piIsoPi X).hom.hom) x =
+      (Pi.π X n).hom x at hx
+    exact hx
   have hy' : (productChart.hom y) n = Pi.π X n y := by
-    simpa only [productChart, ModuleCat.comp_apply, ModuleCat.hom_ofHom,
-      LinearMap.proj_apply] using hy
+    change (ModuleCat.piIsoPi X).hom.hom y n = (Pi.π X n).hom y
+    change ((LinearMap.proj n).comp (ModuleCat.piIsoPi X).hom.hom) y =
+      (Pi.π X n).hom y at hy
+    exact hy
   exact hx'.trans ((h n).trans hy'.symm)
 
 /-- Let r : ZMod 9. On the chart constant-r element of P, the
@@ -187,8 +191,13 @@ the coordinate formula before any concrete residue arithmetic is specialized.
 lemma difference_constant_π (r : ZMod 9) (n : ℕ) :
     Pi.π X n (difference (constant r)) = r - 3 * r := by
   have h := congrArg (fun f : productObject ⟶ V => f (constant r)) (difference_π n)
-  simpa only [ModuleCat.comp_apply, ModuleCat.hom_sub, LinearMap.sub_apply,
-    constant_π, bond_apply] using h
+  change ((Pi.π X n).hom.comp difference.hom) (constant r) =
+    ((Pi.π X n).hom - bond.hom.comp (Pi.π X (n + 1)).hom) (constant r) at h
+  change (Pi.π X n).hom (difference.hom (constant r)) = r - 3 * r
+  have hn : (Pi.π X n).hom (constant r) = r := constant_π r n
+  have hs : (Pi.π X (n + 1)).hom (constant r) = r := constant_π r (n + 1)
+  have hb : bond.hom r = 3 * r := bond_apply r
+  simpa only [LinearMap.comp_apply, LinearMap.sub_apply, hn, hs, hb] using h
 
 /-- For the same r and P, the inverse reads r + 3r at every coordinate.
 The product chart therefore computes the inverse on every
@@ -197,8 +206,13 @@ constant sequence, without any inverse or value conclusion as a hypothesis.
 lemma inverse_constant_π (r : ZMod 9) (n : ℕ) :
     Pi.π X n (differenceIso.inv (constant r)) = r + 3 * r := by
   have h := congrArg (fun f : productObject ⟶ V => f (constant r)) (inverse_π n)
-  simpa only [ModuleCat.comp_apply, ModuleCat.hom_add, LinearMap.add_apply,
-    constant_π, bond_apply] using h
+  change ((Pi.π X n).hom.comp differenceIso.inv.hom) (constant r) =
+    ((Pi.π X n).hom + bond.hom.comp (Pi.π X (n + 1)).hom) (constant r) at h
+  change (Pi.π X n).hom (differenceIso.inv.hom (constant r)) = r + 3 * r
+  have hn : (Pi.π X n).hom (constant r) = r := constant_π r n
+  have hs : (Pi.π X (n + 1)).hom (constant r) = r := constant_π r (n + 1)
+  have hb : bond.hom r = 3 * r := bond_apply r
+  simpa only [LinearMap.comp_apply, LinearMap.add_apply, hn, hs, hb] using h
 
 /-- For r : ZMod 9, the difference maps the encoded constant-r
 element of P to constant(r − 3r). The whole-product equality follows from
