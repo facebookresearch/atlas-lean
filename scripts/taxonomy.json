@@ -10609,7 +10609,7 @@
   "Mathlib/FieldTheory/Galois/GaloisClosure": {"to": "FieldTheory/galois-theory", "title": "Finite Galois subextensions"},
   "Mathlib/FieldTheory/Galois/Infinite": {"to": "FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups", "title": "Infinite Galois theory"},
   "Mathlib/FieldTheory/Galois/IsGaloisGroup": {"to": "FieldTheory/galois-theory/finite-galois-extensions", "title": "Galois correspondence and fixed fields"},
-  "Mathlib/FieldTheory/Galois/NormalBasis": {"to": "FieldTheory/galois-theory/finite-galois-extensions", "title": "Independent automorphic images in a finite field extension"},
+  "Mathlib/FieldTheory/Galois/NormalBasis": {"to": "FieldTheory/galois-theory/finite-galois-extensions", "title": "Independent automorphic images of an element"},
   "Mathlib/FieldTheory/Galois/Profinite": {"to": "FieldTheory/galois-theory/infinite-galois-theory-and-absolute-galois-groups", "title": "Infinite Galois theory"},
   "Mathlib/FieldTheory/IntermediateField/Adjoin": {"to": "FieldTheory/extensions-and-closure", "title": "Adjoining elements to fields"},
   "Mathlib/FieldTheory/IntermediateField/Algebraic": {"to": "FieldTheory/extensions-and-closure", "title": "Degrees of intermediate fields"},
