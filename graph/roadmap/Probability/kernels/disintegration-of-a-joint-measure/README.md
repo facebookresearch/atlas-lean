@@ -12,5 +12,5 @@ For a pair of finite random variables this asks whether multiplying the first ma
 
 ## In Mathlib
 
-- [Constructing conditional kernels with standard Borel outputs (`ProbabilityTheory.Kernel.condKernel`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Kernel/Disintegration/StandardBorel.lean#L406 "ProbabilityTheory.Kernel.condKernel").
-- [Disintegration as an iterated nonnegative integral (`ProbabilityTheory.lintegral_condKernel`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Kernel/Disintegration/Integral.lean#L56 "ProbabilityTheory.lintegral_condKernel").
+- [`ProbabilityTheory.Kernel.condKernel`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Kernel/Disintegration/StandardBorel.lean#L406 "ProbabilityTheory.Kernel.condKernel"): constructing conditional kernels with standard Borel outputs.
+- [`ProbabilityTheory.lintegral_condKernel`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Probability/Kernel/Disintegration/Integral.lean#L56 "ProbabilityTheory.lintegral_condKernel"): disintegration as an iterated nonnegative integral.
