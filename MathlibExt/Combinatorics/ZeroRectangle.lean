@@ -12,6 +12,7 @@ public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Data.Fintype.Card
 import Mathlib.Combinatorics.Hall.Basic
 import Mathlib.Data.Finset.Sum
+import MathlibExt.Combinatorics.SimpleGraph.KonigMatchingCover
 import Mathlib.Tactic
 
 /-! # Zero rectangles and the size of a bipartite matching -/
@@ -47,6 +48,25 @@ Exercise 3.3, p. 71, asks for row and column sets with no crossing edge in a squ
 The rectangular Boolean predicate, including empty sides, is defined here. -/
 def IsZero (M : Matrix R C Bool) (I : Finset R) (J : Finset C) : Prop :=
   ∀ i ∈ I, ∀ j ∈ J, M i j = false
+
+-- The bipartite graph on `R ⊕ C` with one edge per `true` entry of `M`.
+private def rcGraph (M : Matrix R C Bool) : SimpleGraph (R ⊕ C) where
+  Adj x y := (∃ i j, x = .inl i ∧ y = .inr j ∧ M i j = true) ∨
+    (∃ i j, x = .inr j ∧ y = .inl i ∧ M i j = true)
+  symm := ⟨fun _ _ h => by
+    rcases h with ⟨i, j, h1, h2, h3⟩ | ⟨i, j, h1, h2, h3⟩
+    exacts [Or.inr ⟨i, j, h2, h1, h3⟩, Or.inl ⟨i, j, h2, h1, h3⟩]⟩
+  loopless := ⟨fun x h => by
+    rcases h with ⟨i, j, rfl, h, _⟩ | ⟨i, j, rfl, h, _⟩ <;> cases h⟩
+
+@[simp] private theorem rcGraph_inl_inr {M : Matrix R C Bool} {i : R} {j : C} :
+    (rcGraph M).Adj (.inl i) (.inr j) ↔ M i j = true := by simp [rcGraph]
+@[simp] private theorem rcGraph_inr_inl {M : Matrix R C Bool} {i : R} {j : C} :
+    (rcGraph M).Adj (.inr j) (.inl i) ↔ M i j = true := by simp [rcGraph]
+@[simp] private theorem rcGraph_inl_inl {M : Matrix R C Bool} {i k : R} :
+    ¬ (rcGraph M).Adj (.inl i) (.inl k) := by simp [rcGraph]
+@[simp] private theorem rcGraph_inr_inr {M : Matrix R C Bool} {j k : C} :
+    ¬ (rcGraph M).Adj (.inr j) (.inr k) := by simp [rcGraph]
 
 variable [Fintype R] [Fintype C]
 
@@ -166,6 +186,69 @@ theorem no_perfect_iff_zero_rectangle {n : ℕ} (M : Matrix (Fin n) (Fin n) Bool
   simp only [Fintype.card_fin, Nat.add_zero] at criterion allRows
   rw [← allRows, criterion]; push Not; rfl
 
+-- Kőnig's theorem on `rcGraph M`: a matching, and the rows and columns off a minimum cover.
+open MathlibExt.Combinatorics.SimpleGraph.KonigMatchingCoverWanted in
+private theorem konig_rect (M : Matrix R C Bool) :
+    ∃ S I : Finset R, ∃ J : Finset C, Matchable M S ∧ IsZero M I J ∧
+      Fintype.card R + Fintype.card C ≤ S.card + I.card + J.card := by
+  classical
+  have bip : (rcGraph M).IsBipartite :=
+    SimpleGraph.IsBipartiteWith.isBipartite (s := Set.range Sum.inl) (t := Set.range Sum.inr)
+      ⟨Set.disjoint_left.mpr (by rintro _ ⟨i, rfl⟩ ⟨j, h⟩; cases h),
+        by rintro (i | j) (k | l) h <;> simp_all⟩
+  obtain ⟨N, K, hN, hK, eq⟩ :=
+    konig_matching_cover_general (rcGraph M) bip
+  let S := univ.filter fun i : R => Sum.inl i ∈ N.verts
+  let I := univ.filter fun i : R => Sum.inl i ∉ K
+  let J := univ.filter fun j : C => Sum.inr j ∉ K
+  have part (i : S) : ∃ j, N.Adj (.inl i) (.inr j) := by
+    obtain ⟨w, hw, _⟩ := hN (mem_filter.mp i.property).2
+    rcases w with k | j
+    · exact absurd (N.adj_sub hw) rcGraph_inl_inl
+    · exact ⟨j, hw⟩
+  let f (i : S) : C := (part i).choose
+  have hf (i : S) : N.Adj (.inl i) (.inr (f i)) := (part i).choose_spec
+  have inj : Function.Injective f := by
+    intro a b e
+    have ha := (hf a).symm; have hb := (hf b).symm; rw [e] at ha
+    obtain ⟨_, _, u⟩ := hN ha.fst_mem
+    exact Subtype.ext (Sum.inl_injective ((u _ ha).trans (u _ hb).symm))
+  have mat : Matchable M S := ⟨⟨f, inj⟩, fun i => rcGraph_inl_inr.mp (N.adj_sub (hf i))⟩
+  have zero : IsZero M I J := by
+    intro i hi j hj
+    cases e : M i j with
+    | false => rfl
+    | true =>
+      rcases hK (rcGraph_inl_inr.mpr e) with h | h
+      · exact absurd h (mem_filter.mp hi).2
+      · exact absurd h (mem_filter.mp hj).2
+  -- The matching has at most `S.card` edges.
+  have edges : N.edgeSet.ncard ≤ S.card := by
+    let g (i : S) : N.edgeSet := hN.toEdge ⟨.inl i, (mem_filter.mp i.property).2⟩
+    have sur : Function.Surjective g := by
+      rintro ⟨e, he⟩
+      induction e using Sym2.ind with
+      | h x y =>
+        have hxy : N.Adj x y := he
+        rcases x with i | j <;> rcases y with k | l
+        · exact absurd (N.adj_sub hxy) rcGraph_inl_inl
+        · exact ⟨⟨i, mem_filter.mpr ⟨mem_univ _, hxy.fst_mem⟩⟩, hN.toEdge_eq_of_adj hxy⟩
+        · refine ⟨⟨k, mem_filter.mpr ⟨mem_univ _, hxy.snd_mem⟩⟩, ?_⟩
+          rw [show g _ = _ from hN.toEdge_eq_of_adj hxy.symm]
+          exact Subtype.ext Sym2.eq_swap
+        · exact absurd (N.adj_sub hxy) rcGraph_inr_inr
+    have := Nat.card_le_card_of_surjective g sur
+    rwa [Nat.card_coe_set_eq, Nat.card_eq_fintype_card, Fintype.card_coe] at this
+  have cover : K.ncard + I.card + J.card = Fintype.card R + Fintype.card C := by
+    have split : (K.toFinset)ᶜ = I.disjSum J := by
+      ext x; rcases x with i | j <;> simp [I, J]
+    have := congrArg Finset.card split
+    rw [card_compl, card_disjSum, Fintype.card_sum, ← Set.ncard_eq_toFinset_card'] at this
+    have := Set.ncard_le_ncard (Set.subset_univ K)
+    rw [Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_sum] at this
+    omega
+  exact ⟨S, I, J, mat, zero, by omega⟩
+
 /-- **A maximum matching and a sharp zero-rectangle witness.**
 Let $M$ be a finite Boolean bipartite adjacency matrix with $r$ rows and $c$ columns. There
 are a matchable row set $S$ of largest size and an all-zero rectangle $I\times J$ of largest
@@ -176,9 +259,9 @@ assumption is necessary, and empty sides of a zero rectangle are allowed.
 
 Source: Karlin and Peres, *Game Theory, Alive*,
 [author draft](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), 13 December 2016,
-Exercise 3.3, p. 71, asks for a strict obstruction to perfect matching in a square matrix.
-The simultaneous maximum-matching certificate and exact rectangular deficiency formula
-are proved here. -/
+§3.2.1, Lemma 3.2.5, p. 62 (not read; unverified), for the duality between maximum
+matchings and minimum covers. The matrix form of the certificate, with its canonical column
+set, is derived here from Kőnig's theorem `konig_matching_cover_general`. -/
 theorem maximum_matching_witness (M : Matrix R C Bool) :
     ∃ S I : Finset R, ∃ J : Finset C,
       Matchable M S ∧ IsZero M I J ∧ (∀ T, Matchable M T → T.card ≤ S.card) ∧
@@ -186,26 +269,15 @@ theorem maximum_matching_witness (M : Matrix R C Bool) :
       (∀ j, j ∈ J ↔ ∀ i ∈ I, M i j = false) ∧
       S.card + I.card + J.card = Fintype.card R + Fintype.card C := by
   classical
-  let N (A : Finset R) := Finset.univ.filter (fun j : C => ∃ i ∈ A, M i j = true)
-  let score (A : Finset R) := A.card + ((N A)ᶜ).card
-  obtain ⟨I, _, best⟩ := Finset.exists_max_image Finset.univ score univ_nonempty
-  let J := (N I)ᶜ
-  have outside (A : Finset R) (j : C) : j ∈ (N A)ᶜ ↔ ∀ i ∈ A, M i j = false := by simp [N]
-  have maximal (A : Finset R) (B : Finset C) (z : IsZero M A B) : A.card + B.card ≤ score I := by
-    have sub : B ⊆ (N A)ᶜ := fun j hj => (outside A j).2 (fun i hi => z i hi j hj)
-    exact (Nat.add_le_add_left (card_le_card sub) _).trans (best A (mem_univ _))
-  have z : IsZero M I J := fun i hi j hj => (outside I j).1 hj i hi
-  have c : Fintype.card C ≤ score I := by simpa using maximal ∅ univ (by simp [IsZero])
-  let d := score I - Fintype.card C
-  obtain ⟨S, mat, size⟩ := (matchable_with_deficit_iff M d).2 (fun A B h =>
-    (maximal A B h).trans (by dsimp [d]; omega))
+  obtain ⟨S, I, J₀, mat, z₀, big⟩ := konig_rect M
+  let J := univ.filter fun j : C => ∀ i ∈ I, M i j = false
+  have z : IsZero M I J := fun i hi j hj => (mem_filter.mp hj).2 i hi
+  have sub : J₀ ⊆ J := fun j hj => mem_filter.mpr ⟨mem_univ _, fun i hi => z₀ i hi j hj⟩
   have cap := rectangle_bound mat z
   have eq : S.card + I.card + J.card = Fintype.card R + Fintype.card C := by
-    change Fintype.card R ≤ S.card + (I.card + J.card - Fintype.card C) at size
-    change Fintype.card C ≤ I.card + J.card at c
-    omega
-  refine ⟨S, I, J, mat, z, ?_, maximal, outside I, eq⟩
-  intro T hT
-  have := rectangle_bound hT z; omega
+    have := card_le_card sub; omega
+  refine ⟨S, I, J, mat, z, fun T hT => ?_, fun A B hAB => ?_, fun j => by simp [J], eq⟩
+  · have := rectangle_bound hT z; omega
+  · have := rectangle_bound mat hAB; omega
 
 end MathlibExt.Combinatorics.ZeroRectangle
