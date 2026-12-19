@@ -15,7 +15,6 @@ where $E(h,r)$ is the probability of accepting and predicting incorrectly and $R
 - [Error, rejection and risk in selective classification](selective-classification-risk.md)
 - [Chow's posterior threshold rule](chow-posterior-threshold.md)
 - [Regular conditional distribution (kernel form)](../../../../Probability/foundations/regular-conditional-distributions/is-regular-conditional-distribution.md)
-- [Posterior argmax classifier](../../supervised-learning/bayes-classifier/is-posterior-argmax.md)
 
 ## Proof depends on
 
