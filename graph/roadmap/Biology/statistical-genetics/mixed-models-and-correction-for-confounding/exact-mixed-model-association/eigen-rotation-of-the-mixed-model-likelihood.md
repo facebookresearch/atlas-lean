@@ -10,18 +10,26 @@ with $u$ and $\varepsilon$ independent, residual precision $\tau > 0$ and varian
 
 $$\ell(\lambda, \alpha, \beta, \tau) = \frac n2 \log\frac{\tau}{2\pi} - \frac12 \sum_{i=1}^{n} \log(\lambda d_i + 1) - \frac\tau2 \sum_{i=1}^{n} \frac{(\tilde y_i - \tilde W_{i\cdot}\alpha - \tilde x_i\beta)^2}{\lambda d_i + 1}.$$
 
-Assume $[W\ x]$ has full column rank and $y \notin \operatorname{col}[W\ x]$. For fixed $\lambda$, the maximizers $(\hat\alpha, \hat\beta)$ are the weighted least-squares estimates with weights $(\lambda d_i + 1)^{-1}$, and $\hat\tau^{-1} = \mathrm{RSS}_w(\lambda)/n$ is the weighted mean squared residual. The nondegeneracy condition is needed: since all weights are positive, $\mathrm{RSS}_w(\lambda) = 0$ for some (equivalently every) $\lambda$ exactly when $y \in \operatorname{col}[W\ x]$, and then $\ell \to \infty$ as $\tau \to \infty$, so no maximizer $\hat\tau$ exists. Under it, the profile log-likelihood (and the REML criterion) in $\lambda$, together with its first and second derivatives, costs $O(n c^2)$ per evaluation. Consequently, after one $O(n^3)$ eigendecomposition of $K$ shared by all SNPs, each SNP needs one $O(n^2)$ product $U^{\top}x$ plus $O(n)$-per-iteration optimization of $\lambda$, and yields what the source calls "(effectively) exact" Wald or likelihood-ratio statistics for $H_0 : \beta = 0$, with $\lambda$ re-estimated for that SNP. The qualifier is needed because the profile (or REML) criterion in $\lambda$ need not be concave, so its global maximum is found numerically: the GEMMA implementation searches $\lambda \in [10^{-5}, 10^{5}]$ on 10 equally spaced log-scale regions and runs a local optimizer (Brent's method, then Newton–Raphson) in each region where the first derivative changes sign. The statistics are exact given the maximizing $\lambda$; the remaining error is only that of this one-dimensional search. Total cost for $p$ SNPs is $O(n^3 + p n^2 + p t c^2 n)$ for $t$ iterations, versus an extra eigendecomposition per SNP in earlier exact methods.
+Assume $[W\ x]$ has full column rank and $y \notin \operatorname{col}[W\ x]$. For fixed $\lambda$, the maximizers $(\hat\alpha, \hat\beta)$ are the weighted least-squares estimates with weights $(\lambda d_i + 1)^{-1}$, and $\hat\tau^{-1} = \mathrm{RSS}_w(\lambda)/n$ is the weighted mean squared residual. The nondegeneracy condition is needed: since all weights are positive, $\mathrm{RSS}_w(\lambda) = 0$ for some (equivalently every) $\lambda$ exactly when $y \in \operatorname{col}[W\ x]$, and then $\ell \to \infty$ as $\tau \to \infty$, so no maximizer $\hat\tau$ exists.
 
 ## Depends on
 
 - [Orthonormal error contrasts rotate to diagonalize a symmetric matrix](../../greml-and-haseman-elston-estimation-of-snp-herit/exists-is-spectral-contrast.md)
 - [Generalized least-squares estimator](../bolt-lmm-mixed-model-association/gls.md)
+- [Variance components of the linear mixed model](../bolt-lmm-mixed-model-association/model.md)
 
 ## Expansion
 
 The marginal covariance of $y$ is $\tau^{-1}(\lambda K + I_n) = \tau^{-1} U(\lambda D + I_n)U^{\top}$, and an orthogonal change of coordinates preserves Gaussianity and the determinant up to the factor $\prod_i (\lambda d_i + 1)$, giving the displayed likelihood. Because the rotation $U$ depends only on $K$, not on the tested SNP or on $\lambda$, it is computed once; the per-SNP work reduces to rotating the new column $x$ and solving a diagonal-weighted least-squares problem for each trial $\lambda$. This is what makes exact per-SNP variance-component re-estimation, rather than fixing $\lambda$ at its null value as in approximate methods, affordable genome-wide.
 
+## Remarks
+
+The source's claims beyond the statement above. Zhou and Stephens (2012), Results: "involves only one eigen-decomposition of the relatedness matrix at the beginning (computational complexity $O(n^3)$). For each SNP tested, it effectively replaces the expensive additional eigen-decomposition step in EMMA with one matrix and vector multiplication (computational complexity $O(n^2)$). After this, like EMMA, each iteration of the following optimization step requires cheap operations (complexity $O(n)$) to evaluate both first and second derivatives of the target functions."
+
+Zhou and Stephens (2012), Table 1 gives the time complexity of GEMMA as $O(mn^2 + cn^2 + pn^2 + pt_2c^2n)$, with footnote a: "Complexities are given assuming the usual genome-wide relatedness matrix, which has rank $n$. In the current implementation of various methods except EMMA, the first terms are actually $n^3$, but it would be straightforward to make them $mn^2$ in principle."
+
+Zhou and Stephens (2012), Introduction: "Here, we present a new, more efficient, method for exact calculations that provides numerically identical results to EMMA (i.e. exact Wald or likelihood ratio test statistics)". The Introduction's "(effectively) exact" qualifies the statistics of the algorithm implemented in EMMA: "the most efficient algorithm for computing (effectively) exact association test statistics (either the Wald test or the likelihood ratio test), implemented in the Efficient Mixed Model Association (EMMA) software".
+
 ## Sources
 
-- X. Zhou and M. Stephens, "Genome-wide efficient mixed-model analysis for association studies", Nature Genetics 44 (2012), 821–824, Results and Table 1, <https://doi.org/10.1038/ng.2310> (PMC3386377).
-- GEMMA user manual (genetics-statistics/GEMMA, `doc/manual.pdf`), Section 4.6.2 "Detailed Information" (evaluation interval and region search for $\lambda$), <https://github.com/genetics-statistics/GEMMA>.
+- X. Zhou and M. Stephens, "Genome-wide efficient mixed-model analysis for association studies", Nature Genetics 44 (2012), 821–824, Introduction, Results and Table 1, <https://doi.org/10.1038/ng.2310> (PMC3386377).
