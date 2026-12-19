@@ -92,8 +92,8 @@ def zItems (q cut : ℕ) : List ℕ :=
 def tItems (q : ℕ) (ts : List (ℕ × ℕ × ℕ)) : List ℕ :=
   ts.map fun t => binVal q 64 t.2.2 t.2.1 t.1 1
 
--- All items of the exact 4-bin packing instance (length `4 * ts.length` under the
--- occurrence-pattern hypotheses of `fourBinItems_length_and_pos`).
+-- All items of the exact 4-bin packing instance (length `4 * ts.length` when `cut ≤ q` and
+-- `ts.length = 3 * q - cut`, see `fourBinItems_length_and_pos`).
 def fourBinItems (q cut : ℕ) (ts : List (ℕ × ℕ × ℕ)) : List ℕ :=
   xItems q cut ++ yItems q cut ++ zItems q cut ++ tItems q ts
 
