@@ -10,9 +10,13 @@ This is the statement that every bounded $k$-linear $f$ satisfying $df=0$ pointw
 
 Christensen, Pop, Sinclair and Smith (2003) recall that, after the Kadison–Sakai theorem gave $H^1(\mathcal M,\mathcal M)=0$, "It was natural to conjecture that the higher cohomology groups $H^n(\mathcal M,\mathcal M)$ also vanish", and that after the work of Johnson, Kadison and Ringrose and later reductions "the conjecture remains open only for type $II_1$ von Neumann algebras". A proof has been claimed in an OpenAI preprint, "Vanishing of higher bounded Hochschild cohomology" (23 September 2026).
 
+## Depends on
+
+- [Bounded Hochschild cohomology with self coefficients](../von-neumann-algebras/bounded-hochschild-cohomology-with-self-coefficients.md)
+
 ## Expansion
 
-- Add pages, each with its source (the challenge file and the OpenAI preprint cited below), for the definitions this statement uses and for the intermediate results of the preprint's proof.
+The [bounded cohomology definition](../von-neumann-algebras/bounded-hochschild-cohomology-with-self-coefficients.md) identifies the quotient expressed by the pointwise statement. The published [vanishing theorem for property Γ factors](../von-neumann-algebras/property-gamma-bounded-hochschild-vanishing.md) covers a special case; its proof uses [joint tracial continuity of scalar matrix coefficients](../von-neumann-algebras/joint-tracial-continuity-of-multilinear-matrix-coefficients.md). Add source-backed pages for the remaining definitions and intermediate results in the cited preprint's argument for general von Neumann algebras.
 
 ## Sources
 
