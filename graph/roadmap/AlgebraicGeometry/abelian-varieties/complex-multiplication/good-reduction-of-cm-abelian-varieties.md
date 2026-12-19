@@ -51,6 +51,11 @@ trivial on the $\ell^m$-torsion is trivial when $\ell^m \ge 3$).
 
 - [Néron model of an abelian variety](../neron-model.md), for the Néron–Ogg–Shafarevich criterion and the
   action of inertia on Tate modules
+- [Potential good reduction from a commutative ℓ-adic Galois image](potential-good-reduction-from-commutative-galois-image.md)
+
+## Expansion
+
+The local step is the [criterion for a commutative ℓ-adic Galois image](potential-good-reduction-from-commutative-galois-image.md): local class field theory gives finite inertia image, so the variety acquires good reduction over a finite extension of the local field. The remaining steps are to descend the complex abelian variety and its endomorphisms to a number field, show that the CM action forces the ℓ-adic Galois image to be commutative, and pass from potential good reduction at individual primes to good reduction at every finite prime over one number field.
 
 ## Sources
 
