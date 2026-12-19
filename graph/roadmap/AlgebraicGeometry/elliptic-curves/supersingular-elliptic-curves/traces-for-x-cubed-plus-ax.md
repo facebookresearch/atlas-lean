@@ -13,8 +13,8 @@ $$
 ## Proof depends on
 
 - [Elliptic curves with complex multiplication](../endomorphism-rings-and-complex-multiplication/elliptic-curve-with-complex-multiplication.md)
-- [Gaussian prime factors of a prime congruent to one modulo four](../../../NumberTheory/algebraic-number-theory/quadratic-fields/gaussian-primes/gaussian-int-split-prime-sq-add-sq.md)
-- [Units of the Gaussian integers](../../../NumberTheory/algebraic-number-theory/quadratic-fields/gaussian-primes/gaussian-int-is-unit-iff.md)
+- [Gaussian prime factors of a prime congruent to one modulo four](../../../NumberTheory/algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/gaussian-primes/gaussian-int-split-prime-sq-add-sq.md)
+- [Units of the Gaussian integers](../../../NumberTheory/algebraic-number-theory/quadratic-fields/ideals-and-orders-in-quadratic-fields/gaussian-primes/gaussian-int-is-unit-iff.md)
 
 ## Expansion
 
