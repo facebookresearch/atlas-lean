@@ -7,6 +7,7 @@ construction and the local existence theorem. The global reciprocity law uses bo
 with norms and the explicit action on roots of unity over $\mathbb{Q}_p$.
 
 - [Local class field theory: the local Artin map](local-class-field-theory.md)
+- [Local reciprocity over a quasi-finite residue field](local-reciprocity-over-a-quasi-finite-residue-field.md)
 - [Local class field theory: cohomology and the existence theorem](local-class-field-theory-cohomology.md)
 - [Restriction of the local fundamental class](restriction-of-local-fundamental-class.md)
 - [Norm compatibility of the local Artin map](local-artin-norm-compatibility.md)
