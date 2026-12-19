@@ -20,7 +20,7 @@ So the first pro-étale cohomology with coefficients $\hat{\mathbb{Z}}_\ell$ is 
 cohomology $\varprojlim_n H^1(X_{\mathrm{et}}, \mathbb{Z}/\ell^n\mathbb{Z})$ of the classical theory.
 For proper smooth schemes over an algebraically closed field of characteristic other than $\ell$,
 the comparison in every degree is
-[Integral ℓ-adic cohomology is the limit of its finite levels](../../not-yet-classified/comparison-bijective.md).
+[Integral ℓ-adic cohomology is the limit of its finite levels](../l-adic-cohomology/comparison-bijective.md).
 
 For 1, the first identity is
 [The ℓ-adic pro-étale sheaf as a limit of constant sheaves](l-adic-sheaf-as-a-limit.md).
@@ -47,10 +47,10 @@ identification of 1 and the vanishing of that $R^1\varprojlim$, it gives 2.
 
 ## Depends on
 
-- [Continuous Module Sheaf](../../not-yet-classified/continuous-adic-coefficients/continuous-module-sheaf.md),
+- [Continuous Module Sheaf](../l-adic-cohomology/continuous-adic-coefficients/continuous-module-sheaf.md),
   for the sheaf $\hat{\mathbb{Z}}_\ell$, the sheaf $U \mapsto C(U, M)$ on the small pro-étale site for
   $M = \mathbb{Z}_\ell$
-- [Cohomology](../../not-yet-classified/pro-etale-cohomology-functoriality/cohomology.md), for the
+- [Cohomology](../l-adic-cohomology/pro-etale-cohomology-functoriality/cohomology.md), for the
   cohomology $H^1(X_{\text{proét}}, -)$ of a sheaf of modules on the small pro-étale site
 - [Continuous étale cohomology is pro-étale cohomology](continuous-etale-cohomology-as-pro-etale-cohomology.md),
   for Jannsen's continuous étale cohomology

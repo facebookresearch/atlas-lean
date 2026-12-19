@@ -20,3 +20,6 @@ Properties of morphisms of schemes and how they behave under composition, base c
 - [Separatedness from an open cover](of-is-closed-immersion-map-desc-open-cov.md)
 - [Stalks over an affine open with regular sections are regular](is-regular-local-ring-stalk-of-is-regula.md)
 - [Étale lifting across a nilpotent closed immersion](exists-unique-comp-eq-of-is-nilpotent-ke.md)
+- [Surjective morphisms with injective stalk maps are epimorphisms](invariant-scheme-descent/README.md)
+- [Local finite presentation descends along flat surjective covers](of-comp-of-flat-of-surjective.md)
+- [Proper strictly semistable models over a discrete valuation ring and their strata](semistable-models/README.md)
