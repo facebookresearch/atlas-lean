@@ -1,0 +1,25 @@
+# Largest possible endpoint atom from finitely many interval moments
+
+Let $\mu$ be a finite positive Borel measure with infinite support contained in $[a,b]$, $a<b$, and let $m_j=\int t^j\,d\mu(t)$. For $n\ge1$, consider all positive measures $\nu$ on $[a,b]$ with these same moments for $0\le j\le 2n$. With $H=(m_{i+j})_{0\le i,j\le n}$ and $v(t)=(1,t,\ldots,t^n)^{\mathsf T}$, the greatest possible mass at the left endpoint is
+
+$$
+ M_n=\max_\nu\nu(\{a\})=\frac{1}{v(a)^{\mathsf T}H^{-1}v(a)}.
+$$
+
+There is exactly one maximizing measure. Define $p(t)=M_n v(t)^{\mathsf T}H^{-1}v(a)$. Its $n$ zeros are distinct and interior. With $t_0=a$ and $t_1,\ldots,t_n$ these zeros, write $l_i$ for the cardinal polynomial of degree at most $n$ satisfying $l_i(t_j)=\delta_{ij}$. The maximizer puts mass $\int l_i^2\,d\mu>0$ at $t_i$, and no mass elsewhere. In particular all its nodes and weights are determined by the given moments. As further moments of the same $\mu$ are included, $M_n$ decreases non-strictly to $\mu(\{a\})$.
+
+## Depends on
+
+- [Evaluated Lagrange basis polynomial](../../../approximation-theory/lagrange-interpolation/eval-basis.md): the cardinal polynomials $l_i$, for the $n+1$ distinct nodes $t_0=a,t_1,\ldots,t_n$.
+
+## Proof depends on
+
+- [Orthogonal polynomial for a weight](../../../numerical-analysis/numerical-quadrature/orthogonal-polynomial-for-a-weight.md): orthogonality is taken with integration against the finite positive measure $(t-a)\,d\mu(t)$ in place of a weight density.
+
+## Related topics
+
+- [Compactly supported measures are determined by their moments](ext-of-forall-integral-pow-eq-of-compl-i.md): gives uniqueness from the entire moment sequence; the finite-data problem here instead identifies the largest admissible endpoint mass.
+
+## Sources
+
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=276), 2nd ed., AMS Graduate Studies in Mathematics 157 (2014), §10.3, setup and final parenthetical note of Problem 10.4, printed p. 264, for orthogonal polynomials with a measure in place of a weight density. The main result is derived here.
