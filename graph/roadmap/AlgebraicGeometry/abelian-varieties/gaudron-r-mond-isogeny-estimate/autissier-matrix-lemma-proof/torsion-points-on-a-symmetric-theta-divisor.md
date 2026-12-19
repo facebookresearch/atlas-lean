@@ -20,16 +20,9 @@ minimaux d'isogénies*), where the points of $A[N]$ on $E$ are those at which
 
 ## Expansion
 
-This node is still to be broken down. Gaudron and Rémond derive the bound from Raynaud's theorem
-(the former Manin–Mumford conjecture), which they cite: the torsion points of $E$ lie in finitely
-many translates of abelian subvarieties of $A$ other than $A$, and each such translate contains at
-most $N^{2g - 2}$ points of $A[N]$. A good expansion states and links:
+This node is still to be broken down. A good expansion states and links:
 
 - Raynaud's theorem, for the divisor $E$, from a source that settles it;
-- the count of the points of order dividing $N$ on an abelian variety $B$ of dimension $d$ over an
-  algebraically closed field of characteristic $0$, $\# B[N] = N^{2d}$, and the resulting bound
-  $N^{2 \dim B} \le N^{2g - 2}$ for the points of $A[N]$ on a translate of a strict abelian
-  subvariety $B$.
 
 ## Depends on
 
@@ -38,6 +31,18 @@ most $N^{2g - 2}$ points of $A[N]$. A good expansion states and links:
   symmetric representative of $L$
 - [Abelian scheme](../../../abelian-varieties/abelian-schemes/abelian-schemes-and-relative-poincare-families/abelian-scheme.md), for abelian
   varieties over $k$
+
+## Proof depends on
+
+- [Points of order dividing N on a translate of a strict abelian subvariety](torsion-points-on-a-theta-divisor-proof/torsion-points-on-a-translate-of-a-strict-abelian-subvariety.md),
+  for the bound on each translate
+
+## Remarks
+
+Gaudron and Rémond derive the bound from Raynaud's theorem
+(the former Manin–Mumford conjecture), which they cite: the torsion points of $E$ lie in finitely
+many translates of abelian subvarieties of $A$ other than $A$, and each such translate contains at
+most $N^{2g - 2}$ points of $A[N]$.
 
 ## Sources
 

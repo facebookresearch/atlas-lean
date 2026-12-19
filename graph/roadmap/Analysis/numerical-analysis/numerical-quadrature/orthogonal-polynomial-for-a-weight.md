@@ -1,6 +1,6 @@
 # Orthogonal polynomial for a weight
 
-Let $w$ be a [weight function](quadrature-rule.md) on $[a, b]$ and $n \ge 0$. A polynomial $q$ is *$w$-orthogonal to the polynomials of degree at most $n$* if
+Let $w$ be a [weight function](weight-functions-and-exactness/weight-function.md) on $[a, b]$ and $n \ge 0$. A polynomial $q$ is *$w$-orthogonal to the polynomials of degree at most $n$* if
 
 $$\int_a^b p(x)\, q(x)\, w(x)\, dx = 0 \qquad \text{for every real polynomial } p \text{ of degree at most } n.$$
 
@@ -8,7 +8,11 @@ For every $n$ there is a nonzero such polynomial $q$ of degree exactly $n + 1$: 
 
 ## Depends on
 
-- [Quadrature rule](quadrature-rule.md)
+- [Weight function](weight-functions-and-exactness/weight-function.md)
+
+## Proof depends on
+
+- [Spanning all polynomials up to and including a given degree](../../../Algebra/orthogonal-polynomials/polynomial-sequences-as-bases/span-through-a-cutoff.md): after orthogonalizing the monomials through degree $n$, their span is the whole space of polynomials of degree at most $n$.
 
 ## Sources
 
