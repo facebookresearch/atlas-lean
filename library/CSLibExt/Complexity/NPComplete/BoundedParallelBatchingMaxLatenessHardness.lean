@@ -1732,15 +1732,12 @@ private theorem sumBits_bitEncode (ns : List ℕ) :
     sumBits (bitEncode ns) = encodeNat ns.sum := by
   simp [sumBits, Partition.reduceToSubsetSum, bitDecode_bitEncode, encodeSS, field_delimit]
 
-private def zeroOut : List Bool → List Bool :=
-  scan (fun (_ : Unit) _ => ((), [false])) (fun _ => []) ()
+private def zeroOut (l : List Bool) : List Bool :=
+  List.replicate l.length false
 
-private theorem isPolyTime_zeroOut : IsPolyTime zeroOut := polyScan _ _ _
-
-private theorem zeroOut_eq (l : List Bool) : zeroOut l = List.replicate l.length false := by
-  induction l with
-  | nil => rfl
-  | cons _ l ih => simpa [zeroOut, scan, List.replicate_succ] using ih
+private theorem isPolyTime_zeroOut : IsPolyTime zeroOut := by
+  change IsPolyTime (fun l : List Bool => List.replicate l.length false)
+  simpa only [Polynomial.eval_X] using KeyTheorems.PHCollapse.polySize Polynomial.X
 
 private def alternStep : Bool × Bool → Bool → (Bool × Bool) × List Bool
   | (seen, true), _ => ((seen, false), [])
@@ -1958,7 +1955,7 @@ private theorem mainMap_eq {x : List Bool} {as : List ℕ}
     congr 1
     simp; omega
   have hpad : pad0Bits x = List.replicate L false := by
-    rw [pad0Bits, hs5, zeroOut_eq, BinaryNatEncoding.length_encodeNat]
+    rw [pad0Bits, hs5, zeroOut, BinaryNatEncoding.length_encodeNat]
   have halt : alternScan (xsBits x) = altern as.length := by
     rw [hxs]
     change alternScan (((as.map (· * 2)).map encodeNat).map delimit).flatten = _
@@ -1975,13 +1972,13 @@ private theorem mainMap_eq {x : List Bool} {as : List ℕ}
     rw [BinaryNatEncoding.length_encodeNat]
     omega
   have hd1 : d1Bits x = encodeNat (dEarly as) := by
-    rw [d1Bits, hs3, hmsum, zeroOut_eq,
+    rw [d1Bits, hs3, hmsum, zeroOut,
       zipWith_xor_overlay _ (List.replicate L false) (altern as.length)
         (by simpa using hlen3) (fun _ hb => List.eq_of_mem_replicate hb)]
     simpa [dEarly, List.length_replicate] using
       (encodeNat_mSum_add L as.length (3 * as.sum) hpos hlen3).symm
   have hd2 : d2Bits x = encodeNat (dLate as) := by
-    rw [d2Bits, hs5, hmsum, zeroOut_eq]
+    rw [d2Bits, hs5, hmsum, zeroOut]
     have hrep : false :: (List.replicate L false ++ altern as.length) =
         List.replicate (L + 1) false ++ altern as.length := by
       rw [List.replicate_succ, List.cons_append]
