@@ -4,12 +4,14 @@ Fix $1\le j\le d$ and $f\in L^2(\mathbb R^d;\mathbb C)$. Write $\widehat f$ for 
 
 $$D_j^h f(x)=\frac{f(x+h e_j)-f(x)}{h}.$$
 
-As $h\to0$ through either sign, these quotients converge in $L^2$ if and only if $\xi_j\widehat f(\xi)\in L^2$. The limit $g$ has transform $\widehat g(\xi)=2\pi i\xi_j\widehat f(\xi)$. In particular, for $f\in H^1(\mathbb R^d)$ this limit is the weak partial derivative $\partial_j f$.
+As $h\to0$ through either sign, these quotients converge in $L^2$ if and only if $\xi_j\widehat f(\xi)\in L^2$. For $f\in H^1(\mathbb R^d)$ the limit is the weak partial derivative $\partial_j f$, whose transform is $2\pi i\xi_j\widehat f$.
 
 ## Depends on
 
 - [Weak derivative of order `m` on a set](../../function-spaces/sobolev-classes-on-space-time-cylinders/is-weak-deriv-on.md): for the first derivative, the test identity has a minus sign; for complex functions it can equivalently be checked on the real and imaginary parts.
 - [Translation, modulation, and time-frequency shift operators](../../harmonic-analysis/time-frequency-representations/time-frequency-shift-operators.md): the shift $f(x+h e_j)$ is $T_{-h e_j}f$, so the numerator is well-defined as a difference of square-integrable classes.
+- [The Fourier Sobolev space $H^s(\mathbb R^n)$](../../function-spaces/fourier-sobolev-spaces/sobolev-space-of-real-order.md): take $s=1$; switching between angular frequency and cycles rescales $\xi$ and gives the same space.
+- [Plancherel inner-product identity on $L^2$](../../harmonic-analysis/time-frequency-representations/plancherel-inner-product-identity.md): it defines the unitary $L^2$ transform $\widehat f$ in cycles used in the statement.
 
 ## Proof depends on
 
