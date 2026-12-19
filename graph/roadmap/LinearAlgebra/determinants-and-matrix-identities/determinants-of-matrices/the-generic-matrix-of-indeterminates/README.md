@@ -12,4 +12,6 @@ Evaluating each variable at the corresponding entry of a concrete matrix special
 
 ## In Mathlib
 
-- [`Polynomial.natDegree_det_X_add_C_le`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/Polynomial.lean#L39 "Polynomial.natDegree_det_X_add_C_le"): Bounding the degree of a determinant with affine polynomial entries.
+- [`Matrix.mvPolynomialX_map_eval₂`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/MvPolynomial.lean#L49 "Matrix.mvPolynomialX_map_eval₂"): given a homomorphism of commutative semirings, substituting the entries of any matrix over the target semiring for the variables gives back that matrix.
+- [`Matrix.det_mvPolynomialX_ne_zero`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/MvPolynomial.lean#L70 "Matrix.det_mvPolynomialX_ne_zero"): the determinant of a finite square generic matrix over a nontrivial commutative ring is a nonzero polynomial.
+- [`Matrix.eval_det_mvPolynomialX`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Matrix/MvPolynomial.lean#L79 "Matrix.eval_det_mvPolynomialX"): for a finite square matrix over a commutative ring, evaluating the generic determinant at its entries gives its determinant.

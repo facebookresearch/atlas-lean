@@ -4,7 +4,7 @@ For a square matrix $A$ over a commutative ring on a finite decidable index type
 
 ## Idea
 
-No division occurs in this formula, so it still gives a value when the original determinant is not a unit.
+The replacement-column determinants give a vector whose product with $A$ satisfies $A\operatorname{cramer}(A,b)=\det(A)\,b$. Thus the determinant scales the right-hand side without any need to divide by it.
 
 ## Statements
 
