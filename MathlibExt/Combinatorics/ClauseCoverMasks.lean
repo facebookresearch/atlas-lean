@@ -44,10 +44,13 @@ private def marked (i j : Fin 4) :=
 private def takeArc (m : Mask) : Fin 4 → Bool := ![m.1, m.2.1, m.2.2, false]
 
 /-- **Completions of a prescribed mask of three external arcs.**
-Fix a Boolean triple in the order top-to-left, left-to-right, right-to-top. A completion is a
-permutation of the four successors using each chosen marked arc and only unmarked arcs at
-other vertices. A marked and an unmarked parallel arc remain different choices even when
-they induce the same permutation.
+Vertices are 0 (top), 1 (lower left), 2 (lower right) and 3 (center). The unmarked arcs are
+`i → 3` and `3 → i` for `i = 0, 1, 2`, together with `1 → 2` and `2 → 1`. The marked arcs are
+`0 → 1`, `1 → 2` and `2 → 0`. Fix a Boolean triple `m` in the order of these marked arcs.
+A completion of `m` is a permutation `p` of the four vertices such that, at each outer vertex
+`i` whose marked arc is chosen by `m`, `i → p i` is that marked arc, and at every other vertex
+(the center included) `i → p i` is an unmarked arc. A marked and an unmarked parallel arc
+remain different choices even when they induce the same permutation.
 
 Source: Arora and Barak, 8 January 2007 draft, clause component, pp. 176–177, Figure 9.3,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The vertex and mask order specify an
@@ -69,9 +72,11 @@ theorem mask_count (m : Bool × Bool × Bool) :
   revert m; decide
 
 /-- **Adjacency matrix with three independently weighted marked arcs.**
-Give the directed marked arcs weights $a,b,c$ and leave the unmarked arcs at weight one.
-Rows are sources, columns are targets. Consequently the entry from 1 to 2 is $1+b$;
-replacing it by $b$ would delete the parallel ordinary arc.
+With the vertices and arcs of `completions`, give the marked arcs `0 → 1`, `1 → 2`,
+`2 → 0` the weights $a,b,c$ and every unmarked arc weight one. The entry in row `i` and
+column `j` is the total weight of the arcs from `i` to `j`. So the entries `(0,1)`, `(1,2)`
+and `(2,0)` are $a$, $1+b$ and $c$; the entries `(2,1)`, `(i,3)` and `(3,i)` for
+`i = 0, 1, 2` are one; all other entries are zero.
 
 Source: Arora and Barak, 8 January 2007 draft, Figure 9.3, p. 177,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The figure supplies the directed arcs;
@@ -117,11 +122,14 @@ theorem weighted_permanent {R : Type*} [CommSemiring R] (a b c : R) :
   simp_rw [Fintype.sum_ite_mem, sum_const, mask_count]
   simp [Fintype.sum_prod_type, monomial]; ring
 
-/-- **An allowed boundary assignment extends uniquely across disjoint clause components.**
-For a finite family of copies, allow any finite set of joint three-bit boundary assignments,
-including assignments coupled across copies. The number of completions with an allowed boundary
-is exactly the number of allowed assignments that use a proper mask at every copy. The boundary
-is part of the counted object: a successor permutation alone cannot identify parallel arcs.
+/-- **Completions across disjoint clause components count the allowed proper assignments.**
+For a finite family of copies indexed by `J`, allow any finite set of joint assignments of a
+three-bit mask to each copy, including assignments coupled across copies. The sum, over the
+allowed assignments, of the number of families choosing one completion of its mask at each
+copy counts pairs of an allowed assignment and a compatible family of completions. It equals
+the number of allowed assignments whose mask is proper (not all true) at every copy. So an
+allowed assignment extends, and then uniquely, exactly when every mask is proper; an assignment
+with an all-true mask at some copy has no extension.
 
 Source: Arora and Barak, 8 January 2007 draft, pp. 176–177, Figure 9.3,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source states uniqueness for each

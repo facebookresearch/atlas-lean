@@ -16,9 +16,14 @@ open Combinatorics.ClauseCovers Finset
 #guard ∀ p ∈ completions (false, false, false), List.ofFn p = [3, 2, 1, 0]
 #guard ∀ p ∈ completions (true, false, true), List.ofFn p = [1, 3, 0, 2]
 #guard (completions (true, true, true)).card = 0
+-- Singleton masks on the first and third marked arcs, checked separately.
+#guard ∀ p ∈ completions (true, false, false), List.ofFn p = [1, 2, 3, 0]
+#guard ∀ p ∈ completions (false, false, true), List.ofFn p = [3, 2, 0, 1]
 #guard (∑ m : Bool × Bool × Bool, (completions m).card) = 7
 #guard adjacency (2 : ℕ) 3 5 1 2 = 4
 #guard adjacency (2 : ℕ) 3 5 2 1 = 1
+#guard adjacency (2 : ℕ) 3 5 0 1 = 2
+#guard adjacency (2 : ℕ) 3 5 2 0 = 5
 #guard (adjacency (2 : ℕ) 3 5).permanent = 42
 #guard (adjacency (0 : ℕ) 0 0).permanent = 1
 
