@@ -1,6 +1,7 @@
 # Pushouts of algebras
 
 - [Pushouts of algebras](exists-alg-equiv-slice-eq-of-flat.md)
+- [Base change of finite products of algebras](base-change-of-finite-products-of-algebras/README.md)
 - [Mul Coeff](mul-coeff.md)
 - [Base Change equiv Fun tmul](base-change-equiv-fun-tmul.md)
 - [Base Change equiv Fun map](base-change-equiv-fun-map.md)
