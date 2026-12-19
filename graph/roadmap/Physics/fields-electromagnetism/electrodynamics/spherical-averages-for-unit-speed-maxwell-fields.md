@@ -28,7 +28,7 @@ Here $D F(y)[y-x]$ is the spatial derivative of the initial vector field $F$ at 
 - [Divergence from coordinate derivatives](../electromagnetic-fields-and-waves/separable-vacuum-maxwell-fields/space-divergence.md)
 - [Euclidean three-space](../../../Analysis/potential-theory/harmonic-extension-to-a-half-space/r3.md)
 - [Fréchet derivative at a point](../../../Analysis/calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
-- [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
+- [Surface measure on the boundary](../../../Biology/biophysics/active-matter-and-continuum-mechanics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
 
 ## Proof depends on
 

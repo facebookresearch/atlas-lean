@@ -11,7 +11,7 @@ Only the gradient coefficient is prescribed to be small. The coefficient on the 
 - [Has Smooth Boundary](../../../../Geometry/differential-geometry/differentiable-manifolds/differential-topology/sets-with-smooth-boundary-in-boundaryless-manifo/has-smooth-boundary.md)
 - [Sobolev class `W^{k,p}(U)`](../../sobolev-classes-on-space-time-cylinders/mem-sobolev-on.md)
 - [Sobolev trace theorem on bounded C¹ domains](../../sobolev-spaces-and-variational-foundations/sobolev-trace-theorem.md)
-- [Surface measure on the boundary](../../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
+- [Surface measure on the boundary](../../../../Biology/biophysics/active-matter-and-continuum-mechanics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md)
 
 ## Proof depends on
 

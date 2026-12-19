@@ -23,7 +23,7 @@ The signed integral is absolutely convergent; in the range $n\ge2$ of the potent
 - [Gradient of a function on Euclidean coordinate space](../../../Probability/stochastic-calculus/fokker-planck-equation/grad.md): the gradient is the vector of first partial derivatives.
 - [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): take order one on the whole of Euclidean space.
 - [Compact subset](../../../Topology/compactness/compact-subsets/compact-subset.md): $u$ is zero outside such a set.
-- [Surface measure on the boundary](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): use ordinary surface area on the boundary of the unit ball, not a measure of total mass one.
+- [Surface measure on the boundary](../../../Biology/biophysics/active-matter-and-continuum-mechanics/weak-cahn-hilliard-darcy-tumour-models/surface-measure.md): use ordinary surface area on the boundary of the unit ball, not a measure of total mass one.
 - [Euclidean Volume](../../../Geometry/convex-geometry/convex-bodies/symmetric-mahler-volume-bound/euclidean-volume.md)
 - [Lebesgue integral](../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lebesgue-integral.md)
 

@@ -14,7 +14,7 @@ Here smoothness is asserted on $\Omega$ itself; no differential equation or boun
 
 ## Proof depends on
 
-- [Partial derivatives preserve test functions](../../../Biology/biophysics/weak-cahn-hilliard-darcy-tumour-models/is-test-function-on-partial-deriv.md): a differentiated smooth compactly supported test is still a test on the same open set.
+- [Partial derivatives preserve test functions](../../../Biology/biophysics/active-matter-and-continuum-mechanics/weak-cahn-hilliard-darcy-tumour-models/is-test-function-on-partial-deriv.md): a differentiated smooth compactly supported test is still a test on the same open set.
 - [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): reorder derivatives of the smooth test in the weak integral identity. Thus the coordinate weak derivatives of $D^\alpha u$ are the classes $D^{\alpha+e_j}u$; the higher orders needed to repeat the first-order embedding are available.
 - [Sobolev–Gagliardo–Nirenberg embedding on bounded C¹ domains](../sobolev-spaces-and-variational-foundations/gagliardo-nirenberg-sobolev-embedding-on-domains.md): use the subcritical first-order gain on interior balls.
 - [Comparison of $L^p$ seminorms for $p \le q$](../../../MeasureTheory/lp-spaces/inclusions-between-lp-spaces/finite-measure-spaces/e-lp-norm-le-e-lp-norm-mul-rpow-measure-univ.md): on bounded interior sets this comparison only lowers an exponent; any gain comes from a Sobolev embedding.
