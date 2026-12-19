@@ -27,7 +27,7 @@ View the predictors trained on growing prefixes as an online learner: on an i.i.
 
 ## Proof depends on
 
-- [Online-to-batch conversion](../../../../online-learning-and-boosting/online-to-batch-conversion.md)
+- [Conditional mean of the online loss](../../../../online-learning-and-boosting/conditional-mean-of-online-loss.md)
 - [Haussler-Littlestone-Warmuth expected error bound for the one-inclusion predictor](../../../sample-complexity-and-combinatorial-dimensions/packing-and-one-inclusion-graphs/one-inclusion-predictor-error-bound.md)
 
 ## Sources
