@@ -12,6 +12,21 @@ public import Mathlib.LinearAlgebra.Vandermonde
 public import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
 
+/-!
+# Anonymous service clocks and a hidden graph
+
+Intended reading of `serial_pair_clock_forest` (not proved in Lean): a uniform ticket selects
+an undirected edge, then a fair coin orders its two different jobs, and the known distinct
+$r_i$ are the jobs' geometric failure probabilities. One records the tail of the first job and
+the probability of finishing both on tick $k+2$. On the scale of the edge census these are
+$U_k$ (twice the edge count times the tail) and $V_k$ (edge count times the finishing
+probability); summing the geometric convolution
+$(1-r_i)(1-r_j)(r_i^{k+1}-r_j^{k+1})/(r_i-r_j)$ along the edges of a loopless graph gives
+the sum $V_k$ of the theorem. The model uses a product law built from one full-support law
+on a finite set, as in R. O'Donnell, *Analysis of Boolean Functions*, May 2021 arXiv edition,
+Definition 8.1, p. 207 (not read; unverified).
+-/
+
 @[expose] public section
 namespace MathlibExt.Probability
 open Finset Matrix Set
@@ -68,25 +83,21 @@ private theorem peel {n : ℕ} (r : Fin n → ℝ) (sep : Function.Injective r)
     · have e := Finset.ext_iff.mp earlier j; simpa [mem_filter,lt] using e
     · have e := Finset.ext_iff.mp same j; simpa [A,B,mem_filter,le_of_not_gt lt] using e
 
-/-- **Anonymous service clocks identify a forest, but can hide disconnected cycles.**
-A uniform ticket selects an undirected edge, then a fair coin orders its two different
-jobs. Known distinct $r_i$ are their geometric failure probabilities. Record the tail of
-the first job and the probability of finishing both on tick $k+2$. On the scale of the
-edge census these are $U_k$ (twice the edge count times the tail) and $V_k$ (edge count
-times the finishing probability). Summing the geometric convolution along an edge gives
-$(1-r_i)(1-r_j)(r_i^{k+1}-r_j^{k+1})/(r_i-r_j)$, which yields the row expression below.
-With calibrated counts, the first $n$ bins of both surveys recover the whole named graph
-if one proposed graph admits a leaf-removal numbering: at most one neighbor remains at
-each step. The rival is not assumed to be a forest. This need not extend to cycles: on
-six labels the cycle of step one and the two triangles of step two agree at *every* bin,
-even with distinct failure probabilities arbitrarily close to one half. The graph
-implication also holds for the displayed algebraic readings without interior lower
-bounds on the rates, except that the second survey needs nonzero rates to invert it.
+/-- **Two power-sum surveys identify a forest numbered leaf by leaf, but not the 6-cycle.**
+For reals $r_0,\ldots,r_{n-1}$ and neighbour sets $E_i\subseteq\{0,\ldots,n-1\}$, put
+$U_k=\sum_i r_i^k\,|E_i|$ and
+$V_k=\sum_i r_i^{k+1}(1-r_i)\bigl(|E_i|+(1-r_i)\sum_{j\in E_i}(r_i-r_j)^{-1}\bigr)$, with the
+convention $0^{-1}=0$. Neighbour sets are symmetric ($j\in E_i$ iff $i\in E_j$) and may
+contain loops; a loop adds $1$ to $|E_i|$ and $0$ to the reciprocal sum.
+(1) Let the $r_i$ be distinct reals other than $0$ and $1$, and let $E$ and $G$ be symmetric
+neighbour sets such that the labels remove $E$ leaf by leaf: each label $i$ has at most one
+neighbour in $E_i$ among the labels $j\ge i$, itself included. If $U_k$ and $V_k$ agree for
+$E$ and $G$ at every $k<n$, then $E=G$. No condition is put on $G$.
+(2) For every $e>0$ there are distinct reals $r_0,\ldots,r_5$ with
+$1/2<r_i<\min(1,1/2+e)$ such that the 6-cycle $E_i=\{i+1,i-1\}$ and the two triangles
+$G_i=\{i+2,i-2\}$ (indices mod $6$) give equal $U_k$ and equal $V_k$ for every $k$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent per-tick service trials
-conditional on the selected job pair. Forest recovery and the all-bin cycle-versus-triangles
-alias are proved here. -/
+Source: proved here. -/
 theorem serial_pair_clock_forest :
     let U := fun {n : ℕ} (r : Fin n → ℝ) (E : Fin n → Finset (Fin n)) (k : ℕ) =>
       ∑ i,r i^k*((E i).card:ℝ)
