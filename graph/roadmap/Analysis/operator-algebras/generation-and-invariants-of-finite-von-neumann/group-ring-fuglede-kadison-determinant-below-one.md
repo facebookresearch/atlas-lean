@@ -8,13 +8,18 @@ The logarithm uses continuous functional calculus; the trace is not divided by $
 
 Elek and Szabó (2005) proved that "the Determinant Conjecture holds for sofic groups"; as recorded in the OpenAI preprint "A Counterexample to the Group-Ring Determinant Conjecture" (23 September 2026), the conjecture is Conjecture 13.2 of Lück's monograph on $L^2$-invariants. A counterexample has been claimed in an OpenAI preprint, "A Counterexample to the Group-Ring Determinant Conjecture" (23 September 2026).
 
+## Depends on
+
+- [Fuglede–Kadison determinant of a positive operator](fuglede-kadison-determinant-of-a-positive-operator.md)
+
 ## Proof depends on
 
 - [A characteristic-two group algebra that is not directly finite](../../../GroupTheory/group-rings/characteristic-two-direct-finiteness-counterexample.md)
 
 ## Expansion
 
-- Add pages, each with its source (the OpenAI preprint cited below), for: an $n\times n$ matrix over $\mathbb Z[G]$ whose scalar extension to $\mathbb Q[G]$ is a unit; the bound $0<\exp(\tfrac12\operatorname{Re}\sum_i\langle e_i,\log(T^*T)e_i\rangle)<1$ for its left-regular operator.
+
+The spectral definition of the Fuglede–Kadison determinant supplies the determinant convention for the positive operator $T^*T$, using the matrix trace without division by $n$. What remains is to construct the integral group-ring matrix, show that its scalar extension to $\mathbb Q[G]$ is a unit, and prove the displayed strict bound for its left-regular operator.
 
 ## Sources
 

@@ -7,3 +7,4 @@
 - [Single generation of finite diffuse factors with separable predual](single-generation-of-finite-diffuse-factors.md)
 - [Tracial group factor rigidity](tracial-group-factor-rigidity/README.md)
 - [Ultraproduct factor questions](ultraproduct-factor-questions/README.md)
+- [Fuglede–Kadison determinant of a positive operator](fuglede-kadison-determinant-of-a-positive-operator.md)
