@@ -19,6 +19,15 @@ None.
 
 Definition 5.1 should be separated into the finite subgroups $\mathcal H_n,\mathcal V_n,\mathcal S_n$, their binary-coordinate maps, and compatible Wang towers. The proof then needs the almost-odometric substitution, Proposition 4.4's sofic realization on $\mathcal L$, the two synchronized copies that carry east and north neighbors, and the finite matching constraints of Section 5.1. Remark 5.2 supplies the reduction from arbitrarily large square tilings.
 
+- Prove that for every substitution $\tau : A \to \mathcal P(A^2)$ the induction to $\mathcal L$ of the $\mathcal S$-subshift $Y_\tau$, in which every $\mathcal H$-coset carries a point of $X_\tau$ and all these points share one branching direction, is sofic (stated without proof in Bartholdi and Salo, 2024, arXiv:2402.14508v1, Proposition 4.4, p. 10, and its proof, p. 12).
+- Prove that for an almost odometric substitution $\tau_0$ on $A_0$ and the substitution $\tau(a, (b, b')) = \{((\tau_0(a)_1, (b, b'')), (\tau_0(a)_2, (b'', b'))) : b'' \in B\}$ on $A = A_0 \times B^2$, there is a sofic shift $Z_1 \subseteq A^{\mathcal L}$ whose restriction to $\mathcal S$ is $Y_\tau$ (Bartholdi and Salo, 2024, arXiv:2402.14508v1, §5.1, p. 17).
+- Prove that, with the roles of $\mathcal H$ and $\mathcal V$ exchanged, there is a sofic shift $Z_2$ whose restriction to $\mathcal S$ has a point of $X_\tau$ on every $\mathcal V$-coset, with synchronized branching directions (stated without proof in Bartholdi and Salo, 2024, arXiv:2402.14508v1, §5.1, p. 17).
+- Prove that the substitution $\tau$ on $A = A_0 \times B^2$ is uniquely decodable (stated without proof in Bartholdi and Salo, 2024, arXiv:2402.14508v1, §5.1, p. 17).
+- Prove that after normalization the $B^2$-component of a configuration of $Z_1$ on each $\mathcal H_n$ uses the standard branching direction (Bartholdi and Salo, 2024, arXiv:2402.14508v1, §5.1, p. 17).
+- Prove that with the added constraints identifying the node symbols from $Z_1$ and $Z_2$ and matching each tile's east and north colours with its neighbours, the configurations on each coset of $\mathcal S$ are exactly the Wang towers for $B$ (stated without proof in Bartholdi and Salo, 2024, arXiv:2402.14508v1, §5.1, p. 17).
+- Prove that it is undecidable, given a Wang tileset, whether it tiles arbitrarily large squares (stated without proof in Bartholdi and Salo, 2024, arXiv:2402.14508v1, Remark 5.2, p. 18).
+
 ## Sources
 
 - Laurent Bartholdi and Ville Salo, "Shifts on the lamplighter group", *Transactions of the American Mathematical Society* (2026), doi:[10.1090/tran/9765](https://doi.org/10.1090/tran/9765); numbering as in arXiv:2402.14508v1, Definition 5.1, Section 5.1, and Remark 5.2.
+- arXiv:2402.14508v1 (2024), read; published as L. Bartholdi and V. Salo, *Transactions of the American Mathematical Society* (2026). The step locators follow this version.
