@@ -354,12 +354,12 @@ private def walkOkRaw (F a W : List Bool) : Bool :=
 
 /-- The bits that end the first frame of a canonical arc code: a further payload bit `true` when
 the last payload bit was `false`, then the closing bit `false`. -/
-private def closeBits : Option Bool → List Bool
+def closeBits : Option Bool → List Bool
   | some false => [true, true, false]
   | _ => [false]
 
 /-- The bits that end a canonical arc code: `true` when the last bit was `false`. -/
-private def endBits : Option Bool → List Bool
+def endBits : Option Bool → List Bool
   | some false => [true]
   | _ => []
 
@@ -367,7 +367,7 @@ private def endBits : Option Bool → List Bool
 from the state `(false, false, none)`, the state records whether the first frame has ended,
 whether a payload bit of the first frame is due, and the last payload bit read since the current
 part (`p` or `q`) began, if any; every bit of `q` is a payload bit. -/
-private def arcStep :
+def arcStep :
     Bool × Bool × Option Bool → Bool → (Bool × Bool × Option Bool) × List Bool
   | (true, _, _), b => ((true, false, some b), [b])
   | (false, true, _), b => ((false, false, some b), [true, b])
@@ -375,7 +375,7 @@ private def arcStep :
   | (false, false, l), false => ((true, false, none), closeBits l)
 
 /-- The bits that the scan of an arc code writes at the end of its input. -/
-private def arcFinish : Bool × Bool × Option Bool → List Bool
+def arcFinish : Bool × Bool × Option Bool → List Bool
   | (true, _, l) => endBits l
   | _ => []
 
@@ -437,7 +437,7 @@ private def canonArcs : List Bool → List Bool :=
 
 /-- A bit string that decodes to a list is the concatenation of the frames of raw payloads, one
 per element, each decoding to its element. -/
-private theorem list_frames {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
+theorem list_frames {α : Type} [BitstringEncoding α] {r : List Bool} {as : List α}
     (h : bitDecode r = some as) :
     ∃ ps : List (List Bool), r = (ps.map delimit).flatten ∧
       List.Forall₂ (fun p a => bitDecode p = some a) ps as := by
@@ -656,7 +656,7 @@ private theorem polyVerify : IsPolyTime verify := by
 
 /-! ### The certificate is short -/
 
-private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : List α) (B : ℕ)
+theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : List α) (B : ℕ)
     (h : ∀ a ∈ as, (bitEncode a).length ≤ B) :
     (bitEncode as).length ≤ as.length * (2 * B + 1) := by
   induction as with
@@ -668,7 +668,7 @@ private theorem length_encode_list_le {α : Type} [BitstringEncoding α] (as : L
     simp only [List.length_append, length_delimit, List.length_cons, Nat.add_mul]
     omega
 
-private theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
+theorem size_decodeNat_le (p : List Bool) : (decodeNat p).size ≤ p.length + 1 := by
   rw [← BinaryNatEncoding.length_encodeNat,
     ← Cslib.Complexity.FramedCNF.normalizeNat_eq_encode_decode]
   exact Cslib.Complexity.FramedCNF.length_normalizeNat_le p
