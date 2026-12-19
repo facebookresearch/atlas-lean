@@ -1,6 +1,6 @@
 # Restriction of scalars for root pairings
 
-Let $L$ be a field over a field $K$, and let a crystallographic root pairing over $L$ that is balanced (the spans of the roots and coroots are perfectly complementary under the pairing) have compatible $K$-module structures on its two spaces. Its restriction to $K$ is the root pairing on the $K$-spans of the original roots and coroots, with the same indices and families and with the pairing taken in $K$.
+Let $L$ be a field over a field $K$. Consider a crystallographic root pairing over $L$ whose weight and coweight spaces have compatible $K$-module structures. Assume the pairing is balanced: the weight space is the direct sum of the root span and the vectors pairing to zero with every coroot, and the coweight space is the direct sum of the coroot span and the vectors pairing to zero with every root. Its restriction to $K$ is the root pairing on the $K$-spans of the original roots and coroots, with the same indices and families and with the pairing taken in $K$.
 
 ## Idea
 
