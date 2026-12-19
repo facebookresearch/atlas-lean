@@ -14,10 +14,12 @@ where $a_{2j}=(-1)^j n!/[4^j j!(n+j)!]$ belongs to $u_1$. Changing $b_{2n}$ adds
 
 - [Recurrence for the logarithmic companion](recurrence-for-the-logarithmic-companion.md)
 - [Resonance determines the logarithm coefficient](resonance-determines-the-logarithm-coefficient.md)
+- [First difference of the Bessel tail quotient](first-difference-of-the-bessel-tail-quotient.md)
 
 ## Expansion
 
-Attach a derivation of the stated Bessel tail (4.72) from (4.71) by dividing by the homogeneous solution and summing; Teschl identifies that solution on p. 124 and refers to Problem 4.9 for the general recurrence method.
+
+Sum the first differences of the quotient $q_j=b_{2n+2j}/a_{2j}$ from $1$ to $j$. Since $q_0=b_{2n}$, multiplying by $a_{2j}$ gives (4.72), including $j=0$ by the empty sum. With the logarithmic multiplier fixed, a shift $\delta$ in $b_{2n}$ changes the coefficient at index $2n+2j$ by $\delta a_{2j}$; in the companion ansatz (4.67), these changes contribute exactly $\delta u_1$ and leave the lower coefficients unchanged. The remaining proof dependency is the coefficient comparison that gives the companion recurrence (4.68).
 
 ## Sources
 
