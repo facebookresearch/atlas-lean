@@ -15,6 +15,8 @@ Let $P$ be a [deterministic two-register Minsky program](../../../TheoryOfComput
 - [The markers and selectors in Chagrov's frame](chagrov-frame-markers-and-selectors.md)
 - [Truth of the relational box](satisfies-box.md)
 - [Truth of universal possibility](satisfies-some.md)
+- [The second-register increment clause is valid in Chagrov's frame](../unification/chagrov-second-register-increment-clause-valid.md)
+- [The zero-branch clauses are valid in Chagrov's frame](../unification/chagrov-zero-branch-clauses-valid.md)
 
 ## Proof sketch
 
@@ -22,7 +24,8 @@ The source gives the case of a first-register increment $s\to\langle t,1,0\rangl
 
 ## Expansion
 
-A good expansion records the selector and configuration-world implications for the other increment, both positive decrement cases and both zero branches.
+
+The proof sketch covers the first-register increment. The linked lemmas cover the second-register increment and both zero branches. For each positive-decrement branch, it remains to show how the successor selector at a positive register index supplies the base selector at the preceding index, and then to use the reachable successor configuration as the witness for the consequent.
 
 ## Sources
 
