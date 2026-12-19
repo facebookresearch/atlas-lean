@@ -10,7 +10,6 @@
 - [Run of the threshold algorithm](threshold-run.md)
 - [Stopping rule of the threshold algorithm](stopping-rule-holds.md)
 - [Correctness of the threshold algorithm for top-k aggregation](correctness-of-the-threshold-algorithm-for-top-k-aggregation.md)
-- [Index construction and postings compression](index-construction-and-postings-compression.md)
 - [Positional index](positional-index.md)
 - [Document matching a phrase query](phrase-query-match.md)
 - [Document matching a proximity query](proximity-query-match.md)
@@ -23,9 +22,10 @@
 
 ## Subtopics
 
-The topic below treats Boolean queries over a corpus and the inverted index that answers them through its postings lists.
+The subtopics below treat Boolean queries over a corpus and the inverted index that answers them through its postings lists, and the construction of that index.
 
 - [Boolean retrieval and inverted indexes](boolean-retrieval-and-inverted-indexes/README.md)
+- [Index construction and postings compression](index-construction-and-postings-compression/README.md)
 
 ## Sorted postings intersection
 

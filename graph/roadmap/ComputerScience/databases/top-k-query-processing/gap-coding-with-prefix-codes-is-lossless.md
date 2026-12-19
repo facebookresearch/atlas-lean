@@ -15,7 +15,7 @@ gaps return $d_1, \dots, d_m$.
 A good expansion adds a page for each pending prerequisite below and links it under the dependency sections.
 
 - Statement prerequisite: the variable-byte, Elias gamma and Golomb codes with parameter $b \ge 1$ on the positive integers, and their decoders, with the conventions of the cited source.
-- Proof prerequisite: these codes are prefix-free on the positive integers (item 3 of [Index construction and postings compression](index-construction-and-postings-compression.md)).
+- Proof prerequisite: these codes are prefix-free on the positive integers.
 - Proof prerequisite: a prefix-free set of nonempty codewords is uniquely decodable.
 
 ## Proof depends on
