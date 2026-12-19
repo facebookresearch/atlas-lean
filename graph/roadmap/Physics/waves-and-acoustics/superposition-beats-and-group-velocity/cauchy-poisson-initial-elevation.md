@@ -33,6 +33,7 @@ The initial values are $\eta(x,0)=f(x)$ and $\phi(x,y,0)=0$ for $y\le 0$. Deriva
 ## Proof depends on
 
 - [Fourier transform on the Schwartz space](../../../Analysis/harmonic-analysis/fourier-transform/fourier-transform-clm.md)
+- [Integrability from polynomial decay](../../../Analysis/partial-differential-equations/elliptic-equations/ornstein-uhlenbeck-uniqueness/integrable-of-poly-decay.md)
 - [Fourier inversion formula](../../../Analysis/harmonic-analysis/fourier-transform/fourier-inv-fourier-eq.md)
 - [Parameter derivative of an integral under a dominated derivative](../../../MeasureTheory/integration/differentiation-under-the-integral-sign/parameter-derivative-of-an-integral-under-a-dominated-derivative.md)
 - [Dominated convergence theorem along a countably generated filter](../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
