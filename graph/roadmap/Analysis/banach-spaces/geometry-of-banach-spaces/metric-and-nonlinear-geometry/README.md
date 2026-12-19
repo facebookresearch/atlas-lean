@@ -7,3 +7,7 @@
 - [Reflexivity of Banach spaces finitely representable in a space of nontrivial Markov type, as a statement](reflexivity-of-spaces-finitely-represented-in-markov-type.md)
 - [Tingley extension of a surjective sphere isometry](tingley-sphere-isometry-extension.md)
 - [Volumetric covering bound for Euclidean balls](euclidean-ball-net.md)
+- [Markov type of a metric space](markov-type-of-a-metric-space.md)
+- [Modulus of uniform smoothness of power type](power-type-uniform-smoothness.md)
+- [Pisier’s power-type smooth renorming theorem](pisier-power-type-smooth-renorming.md)
+- [An equivalent power-type smooth norm implies Markov type](power-type-smooth-renorming-implies-markov-type.md)
