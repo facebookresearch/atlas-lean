@@ -14,7 +14,7 @@ Here the supremum ranges over all tracial von Neumann algebras $(\mathcal{N}, \t
 
 ## Remarks
 
-The source's claims beyond the statement above. In Section 1 (p. 2) of arXiv:2508.21709v2, Arulseelan and Manzoor state this theorem conditionally on $\mathrm{MIP}^{\mathrm{co}} = \mathrm{coRE}$, and in Section 3 (Fact 3.2 and Theorem 3.5, pp. 4-6) they derive it from Lin's synchronous commuting-operator value gap theorem (published in STOC 2026; arXiv:2510.07162v1), Lemma 3.4, and Goldbring and Hart's uniform approximation by restricted universal sentences (Proposition 2.2 of arXiv:2006.05629v3).
+The source's claims beyond the statement above. In Section 1 (p. 2) of arXiv:2508.21709v2, Arulseelan and Manzoor state this theorem conditionally on $\mathrm{MIP}^{\mathrm{co}} = \mathrm{coRE}$, and in Section 3 (Fact 3.2 and Theorem 3.5, pp. 4-6) they derive it from Lin's synchronous commuting-operator value gap theorem (STOC 2026 (not read; unverified); read as arXiv:2510.07162v1), Lemma 3.4, and Goldbring and Hart's uniform approximation by restricted universal sentences (Proposition 2.2 of arXiv:2006.05629v3).
 
 ## Depends on
 
