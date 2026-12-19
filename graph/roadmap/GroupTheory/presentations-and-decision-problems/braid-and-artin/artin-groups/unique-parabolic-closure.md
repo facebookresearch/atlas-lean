@@ -14,6 +14,10 @@ Antolín and Foniqi (2022) write that "it is conjectured that the same result ho
 
 - [Arbitrary Artin parabolic intersections reduce to at most the rank, as a statement](arbitrary-parabolic-intersection-rank-bound.md)
 
+## Expansion
+
+[Comparable conjugates of a standard Artin parabolic are equal](comparable-conjugates-of-standard-parabolics.md) rules out strict descent between parabolics represented by the same standard subgroup. For even Artin groups, [the canonical retraction](canonical-even-artin-parabolic-retraction.md) gives the stronger conclusion that [a proper inclusion forces a proper inclusion of the indexing generator sets](proper-inclusion-of-even-artin-parabolics.md). The general closure argument still needs the unrestricted [two-parabolic intersection step](two-parabolic-subgroups-intersect-parabolically.md) and the passage to [rank-bounded arbitrary intersections](arbitrary-parabolic-intersection-rank-bound.md), applied to the family of parabolics containing the given subset.
+
 ## Sources
 
 - Formal development in the openai/math repository at commit 3344da59: the statement `OAI.HarmonicArtin.ParabolicIntersections.unconditional_parabolic_closure` in the challenge file [lean/ComparatorChallenges/ArtinParabolicIntersections.lean](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ArtinParabolicIntersections.lean#L114-L117), with the [Comparator configuration](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/ArtinParabolicIntersections.json), which permits only the axioms propext, Quot.sound and Classical.choice.
