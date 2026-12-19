@@ -9,21 +9,21 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import Mathlib.Analysis.Convex.DoublyStochasticMatrix
-import Mathlib.Combinatorics.Hall.Basic
+import MathlibExt.LinearAlgebra.Matrix.DoublyStochasticPermSupport
 import Mathlib.Tactic
 
 /-! # Support-sensitive greedy Birkhoff decompositions -/
 
 @[expose] public section
 
-open Finset Matrix
+open Finset Matrix MathlibExt.GameTheory.FairDivision
 
 namespace MathlibExt.Combinatorics.GreedyBirkhoff
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- **Complete minimum-entry permutation subtraction trace.**
-For a finite square real matrix $M$, a trace is a list of positive coefficients and
+For a square real matrix $M$, a trace is a list of positive coefficients and
 permutations. A step chooses a permutation $\sigma$ with positive entries $M_{i,\sigma(i)}$,
 records their attained minimum $c$, and continues at $M-cP_\sigma$. Here $P_\sigma$ has a
 one in column $\sigma(i)$ of row $i$ and zeros elsewhere. Only the zero matrix may stop.
@@ -52,23 +52,11 @@ omit [DecidableEq ι] in
 private theorem hall_matching {M : Matrix ι ι ℝ} {s : ℝ} (hm : Bal M s) (hs : 0 < s) :
     ∃ σ : Equiv.Perm ι, ∀ i, 0 < M i (σ i) := by
   classical
-  let N (i : ι) := univ.filter fun j => 0 < M i j
-  have hall (A : Finset ι) : A.card ≤ (A.biUnion N).card := by
-    let B := A.biUnion N
-    have row (i) (hi : i ∈ A) : ∑ j ∈ B, M i j = s := by
-      rw [← hm.2.1 i]; apply sum_subset (subset_univ _); intro j _ hj
-      apply le_antisymm _ (hm.1 i j); apply le_of_not_gt; intro h
-      exact hj (mem_biUnion.mpr ⟨i, hi, mem_filter.mpr ⟨mem_univ _, h⟩⟩)
-    have estimate : (A.card : ℝ) * s ≤ (B.card : ℝ) * s := calc
-      _ = ∑ i ∈ A, ∑ j ∈ B, M i j := by simp [sum_congr rfl row]
-      _ = ∑ j ∈ B, ∑ i ∈ A, M i j := sum_comm
-      _ ≤ ∑ j ∈ B, s := sum_le_sum fun j _ => (sum_le_sum_of_subset_of_nonneg (subset_univ A)
-        (fun i _ _ => hm.1 i j)).trans_eq (hm.2.2 j)
-      _ = _ := by simp
-    exact_mod_cast (le_of_mul_le_mul_right estimate hs)
-  obtain ⟨f, hf, mem⟩ := (all_card_le_biUnion_card_iff_exists_injective N).mp hall
-  exact ⟨Equiv.ofBijective f (Finite.injective_iff_bijective.mp hf),
-    fun i => (mem_filter.mp (mem i)).2⟩
+  obtain ⟨N, hN, rfl⟩ := (exists_mem_doublyStochastic_eq_smul_iff hs.le).mpr hm
+  obtain ⟨σ, hσ⟩ := RentalHarmony.exists_perm_pos_of_doublyStochastic N
+    (fun _ _ => nonneg_of_mem_doublyStochastic hN) (sum_row_of_mem_doublyStochastic hN)
+    (sum_col_of_mem_doublyStochastic hN)
+  exact ⟨σ, fun i => by simpa using mul_pos hs (hσ i)⟩
 
 private theorem residual {M : Matrix ι ι ℝ} {s c : ℝ} {σ : Equiv.Perm ι}
     (hm : Bal M s) (hc : 0 < c) (low : IsLeast (Set.range (fun i => M i (σ i))) c) :

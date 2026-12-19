@@ -73,4 +73,16 @@ example {l} (tr : Trace (id₃.permMatrix ℝ) l) : l.length = 1 := by
   | nil => simp at mass
   | cons _ t => simp only [List.length_cons] at bound ⊢; omega
 
+-- Continuation at common mass two, choosing the identity, whose three entries tie at the
+-- minimum one, and the last of the tied rows.
+private noncomputable def A₂ : Matrix I I ℝ := fun i j => if i = j then 1 else 1/2
+
+example : ∃ l, Trace A₂ ((1, id₃) :: l) := by
+  have row (i : I) : ∑ j, A₂ i j = 2 := by fin_cases i <;> norm_num [A₂, Fin.sum_univ_three]
+  have col (j : I) : ∑ i, A₂ i j = 2 := by fin_cases j <;> norm_num [A₂, Fin.sum_univ_three]
+  have h := (greedy_continuation A₂ (by norm_num : (0 : ℝ) < 2)
+    (fun i j => by unfold A₂; split <;> norm_num) row col).2 id₃
+    (fun i => by norm_num [A₂, id₃]) 2 (fun i => by norm_num [A₂, id₃])
+  simpa [A₂, id₃] using h
+
 end MathlibExtTest.GreedyBirkhoff
