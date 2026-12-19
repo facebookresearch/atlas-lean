@@ -20,10 +20,12 @@ for every sequence of subsets of $\mathbb R^n$. Neither disjointness nor measura
 - [Completeness of Sobolev spaces on open domains](../completeness-of-sobolev-spaces-on-domains.md): for $1<p<\infty$, the bounded running maxima have a subsequence converging weakly in $W^{1,p}$. This gives weak convergence of the functions and their gradients along that subsequence, but does not by itself identify the limit with the pointwise supremum.
 - [Monotone convergence theorem](../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md) and [Dominated convergence theorem for nonnegative functions](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/tendsto-lintegral-of-dominated-convergence.md): Alternative identification of the limit: write $0\le v_k\uparrow v$ for the running maxima. The uniform energy bound gives $\int v^p=\lim_k\int v_k^p<\infty$, and $|v-v_k|^p\le v^p$ gives convergence to $v$ in $L^p$. Thus the function component of the weak limit is $v$ almost everywhere. The same monotone convergence theorem integrates the increasing partial sums of the individual energy densities.
 - [Weak lower semicontinuity of the norm](../../../banach-spaces/duality-and-weak-topologies/weak-topology-and-weak-convergence/norm-le-liminf-norm-of-forall-tendsto.md): apply lower semicontinuity separately to the $L^p$ norms of the functions and their Euclidean-vector weak gradients; this passes the full energy bound to the limit without changing the constant.
+- [Weak gradient bound for finite Sobolev maxima](weak-gradient-bound-for-finite-sobolev-maxima.md): the weak gradient of each running maximum is bounded almost everywhere by the largest gradient magnitude among its inputs, so its gradient energy is bounded by the sum of theirs.
 
 ## Expansion
 
-Attach the almost-everywhere gradient rule for finite maxima from §2.2, Remarks 2.4(3), used to bound their energies in the proof of Theorem 4.4, pp. 94–95.
+
+The [weak gradient bound for finite Sobolev maxima](weak-gradient-bound-for-finite-sobolev-maxima.md) supplies the estimate for the running maxima. Attach the pointwise-limit criterion used directly in Kinnunen’s proof (§2.3, Theorem 2.24, pp. 45–46): when a bounded sequence in $W^{1,p}(\mathbb R^n)$, with $1<p<\infty$, converges almost everywhere to $v$, the limit belongs to $W^{1,p}(\mathbb R^n)$, and the functions and their weak gradients converge weakly to $v$ and $Dv$ in their respective $L^p$ spaces. This identifies the supremum as the Sobolev limit without the alternative strong-$L^p$ argument.
 
 ## Sources
 
