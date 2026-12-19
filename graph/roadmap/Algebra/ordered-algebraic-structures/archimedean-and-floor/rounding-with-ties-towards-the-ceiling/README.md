@@ -1,6 +1,6 @@
 # Rounding with ties towards the ceiling
 
-In a ring equipped with a linear order and an integer floor and ceiling structure, round(x) is the floor of x when twice the fractional part of x is less than one, and its ceiling otherwise.
+Let $R$ be a ring equipped with a linear order and integer floor and ceiling. For $x\in R$, write $r=x-\lfloor x\rfloor$ for its fractional part, casting the floor to $R$. The rounded integer is $\lfloor x\rfloor$ if $2r<1$ and $\lceil x\rceil$ otherwise.
 
 ## Idea
 
