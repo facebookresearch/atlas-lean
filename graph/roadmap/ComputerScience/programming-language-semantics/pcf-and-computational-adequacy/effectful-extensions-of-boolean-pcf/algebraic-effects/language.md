@@ -2,7 +2,7 @@
 
 Fix a finite list of distinct operation names $\sigma_1,\ldots,\sigma_r$ and a global assignment $A(\sigma_i)=b_i\to b'_i$, where $b_i,b'_i\in\{\mathbf{unit},\mathbf{bool}\}$. Choose shallow or deep handling throughout. Keep the simple types, value forms and typing rules of call-by-value Boolean PCF, with extended expressions in all expression positions. Add two expression forms:
 
-- $\sigma_i(V;W)$ invokes operation $i$ with operand $V$ and explicit continuation $W$. It has type $\tau$ in context $\Gamma$ if $\Gamma\vdash V:b_i$ and $\Gamma\vdash W:b'_i\to\tau$. Both slots take values. In open terms a variable bound to a value can stand for it in either slot, as in $\lambda x.\sigma_i(x;W)$.
+- $\sigma_i(V;W)$ invokes operation $i$ with operand $V$ and explicit continuation $W$. It has type $\tau$ in context $\Gamma$ if $\Gamma\vdash V:b_i$ and $\Gamma\vdash W:b'_i\to\tau$. Both slots take values. In open terms a variable can stand for a value in either slot, as in $\lambda x.\sigma_i(x;W)$, when every step that removes its binder substitutes a value for it: a variable bound by $\lambda$ (including a let-bound name and the argument $x$ of $\mathbf{fix}(f,x,M)$) or by a handler clause. The name $f$ of $\mathbf{fix}(f,x,M)$ is not such a variable, because unfolding substitutes the expression $\mathbf{fix}(f,x,M)$ itself, which is not a value; $f$ may occur in application positions but in neither slot.
 - $\mathbf{with}\ H\ \mathbf{handle}\ M$ has type $\rho$ if $\Gamma\vdash M:\tau$ and $\Gamma\vdash H:\tau\Rightarrow\rho$.
 
 A handler $H$ has one return clause $\mathbf{return}(x)\mapsto M_0$ and one clause $\sigma_i(x;c)\mapsto M_i$ for each operation. Each clause binds its displayed variables only in its own body. The judgement $\Gamma\vdash H:\tau\Rightarrow\rho$ requires
@@ -31,4 +31,4 @@ None.
 
 ## Sources
 
-- Naoki Kobayashi, *On Decidable and Undecidable Extensions of Simply Typed Lambda Calculus*, [arXiv:2411.06086v2](https://arxiv.org/pdf/2411.06086v2), 2025, §2.1, pp. 2–3 (base language), §3.2, p. 6, Figure 3 and the shallow variant immediately below the syntax (typing), §§3.2.1–3.2.2, pp. 7–8 (value variables in operation arguments). The [version record](https://arxiv.org/abs/2411.06086v2) lists [*Proceedings of the ACM on Programming Languages* 9 (POPL), 2025, pp. 1136–1166](https://doi.org/10.1145/3704875) (not read; unverified).
+- Naoki Kobayashi, *On Decidable and Undecidable Extensions of Simply Typed Lambda Calculus*, [arXiv:2411.06086v2](https://arxiv.org/pdf/2411.06086v2), 2025, §2.1, pp. 2–3, Figure 2 (base language and the unfolding step), §3.2, p. 6, Figure 3 and the shallow variant immediately below the syntax (typing), §§3.2.1–3.2.2, pp. 7–8 (value variables in operation arguments). The [version record](https://arxiv.org/abs/2411.06086v2) lists [*Proceedings of the ACM on Programming Languages* 9 (POPL), 2025, pp. 1136–1166](https://doi.org/10.1145/3704875) (not read; unverified).
