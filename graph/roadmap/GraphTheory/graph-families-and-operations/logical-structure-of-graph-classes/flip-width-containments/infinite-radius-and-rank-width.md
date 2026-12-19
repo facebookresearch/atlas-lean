@@ -13,12 +13,16 @@ A cut of rank at most $w$ has at most $2^w$ different rows in its adjacency matr
 
 ## Proof depends on
 
+
 - [Cut-rank](../../../planar-graphs-and-minors/rank-width-and-vertex-minors/cut-rank.md)
 - [Rank-decomposition](../../../planar-graphs-and-minors/rank-width-and-vertex-minors/rank-decomposition.md)
+- [A bounded-part flip separates the sides at a rank-decomposition node](rank-decomposition-branch-flip.md)
+- [Large well-linked sets give infinite-radius hideouts](well-linked-set-gives-hideout.md)
+- [A hideout gives a lower bound on flip-width](hideout-lower-bounds-flip-width.md)
 
 ## Expansion
 
-State the bounded-part flip for the three sides at a branch point (Appendix D). For the converse, link the well-linked-set obstruction to rank-width (Fact 5.18) and the two steps turning it into an infinite-radius runner strategy (Lemmas 5.19 and 5.16).
+Link the Oum–Seymour rank-width obstruction cited as Fact 5.18 in §5.3: for each positive integer $m$, a finite simple graph of rank-width greater than $m$ contains a well-linked set of size $m$. The converse uses this obstruction with $m=3k+1$ before applying Lemmas 5.19 and 5.16 at radius $\infty$.
 
 ## Sources
 
