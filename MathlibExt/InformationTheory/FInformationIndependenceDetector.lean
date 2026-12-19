@@ -63,20 +63,9 @@ private lemma zero_between {f : ℝ → ℝ} (hf : ConvexOn ℝ (Ioi 0) f)
     (hn : ∀ x, 0 < x → 0 ≤ f x) {l r x : ℝ}
     (hl : 0 < l) (hlr : l < r) (hxl : l ≤ x) (hxr : x ≤ r)
     (hfl : f l = 0) (hfr : f r = 0) : f x = 0 := by
-  let a := (r-x)/(r-l)
-  let b := (x-l)/(r-l)
-  have hd := sub_pos.mpr hlr
-  have ha : 0 ≤ a := div_nonneg (sub_nonneg.mpr hxr) hd.le
-  have hb : 0 ≤ b := div_nonneg (sub_nonneg.mpr hxl) hd.le
-  have hab : a+b = 1 := by
-    dsimp only [a, b]
-    field_simp [hd.ne']; ring
-  have hm : a*l + b*r = x := by
-    dsimp only [a, b]
-    field_simp [hd.ne']; ring
-  have hc := hf.2 (mem_Ioi.mpr hl) (mem_Ioi.mpr (hl.trans hlr))
-    ha hb hab
-  simp only [smul_eq_mul, hm, hfl, hfr, mul_zero, add_zero] at hc
+  have hc := hf.le_on_segment (mem_Ioi.mpr hl) (mem_Ioi.mpr (hl.trans hlr))
+    (Icc_subset_segment ⟨hxl, hxr⟩)
+  rw [hfl, hfr, max_self] at hc
   exact le_antisymm hc (hn _ (hl.trans_le hxl))
 
 private lemma detect_laws {S : Type*} [Fintype S] {f : ℝ → ℝ}
@@ -131,9 +120,9 @@ private lemma checker_ref (t : ℝ) (z : Fin 2 × Fin 2) :
 Consider finite joint
 probability tables with strictly positive cells. Take a convex generator
 on positive likelihood ratios, normalized to be nonnegative and zero at
-one. Its divergence from the product of the marginals vanishes exactly at
-independence for every such table if and only if, for each $0<t<1$, the
-values at $1-t$ and $1+t$ are not both zero.
+one. The `f`-divergence of the joint law from the product of its marginals
+vanishes exactly at independence for every such table if and only if, for
+each $0<t<1$, the values at $1-t$ and $1+t$ are not both zero.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
@@ -141,7 +130,9 @@ Part I, Exercise I.40(i), (a)–(c), p. 182, asks for examples distinguishing
 independence detection from equality in data processing. The criterion for
 all full-support finite tables and the reduction to fair binary marginals
 are derived here; no data-processing equality criterion is asserted.
-<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
+<https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf>
+The same book defines `f`-information as this divergence in equation (7.46)
+(not read; unverified). -/
 public theorem f_information_independence_detector (f : ℝ → ℝ)
     (hf : ConvexOn ℝ (Ioi 0) f) (hn : ∀ x, 0 < x → 0 ≤ f x) (h1 : f 1 = 0) :
     (∀ (m n : ℕ) (P : Fin m × Fin n → ℝ),
