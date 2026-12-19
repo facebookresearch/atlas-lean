@@ -30,10 +30,13 @@ $$
 - [Jensen's formula](../../../../Analysis/complex-analysis/entire-functions/jensen-formula.md) on the unit disk relates the mean logarithmic modulus to the roots inside it, with roots on the unit circle contributing zero to the root sum.
 - The proof of (7) bounds $|P|$ on the unit circle by the sum of the coefficient moduli, and the [Linear upper bound for $\log(1 - x)$](../../../../Analysis/inequalities/elementary-bounds-for-exponentials-and-logarithm/log-one-sub-le-neg.md), applied at $x=\rho$, gives $-\log(1-\rho)\ge\rho$ for the count of roots with $|z|<1-\rho$.
 - For (8) the reversed polynomial $z^N P(1/z)$ exchanges the endpoint coefficients and replaces each nonzero root by its reciprocal with the same multiplicity; (9) combines the two strict outside counts.
+- [Coefficient bound for roots inside the inner circle](inner-disk-root-count-bound.md)
+- [Coefficient bound for roots outside the outer circle](outer-disk-root-count-bound.md)
 
 ## Expansion
 
-Formalize the closed-annulus inequality of Hughes–Nikeghbali's Theorem 3, using the proof of (9) in Theorem 4.
+
+Equations (7) and (8) of Theorem 4 give the two strict root-count bounds. The remaining proof steps are to make explicit why coefficient reversal preserves the corresponding counts with multiplicity, and to combine the bounds using the partition of the $N$ roots into the two strict exterior regions and the closed annulus, which includes both boundary circles (proof of (8)–(9), arXiv v3, pp. 5–6).
 
 ## Sources
 
