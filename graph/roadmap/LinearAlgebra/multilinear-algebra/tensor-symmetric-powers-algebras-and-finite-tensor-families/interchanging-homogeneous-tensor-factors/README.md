@@ -1,6 +1,6 @@
 # Interchanging homogeneous tensor factors
 
-Let $R$ be a commutative ring and use a commutative semiring of degrees with decidable equality acting on the additive version of the integer units, as in Mathlib's graded sign convention. Swapping homogeneous tensor factors of degrees $i$ and $j$ interchanges the factors and multiplies by the sign $(-1)^{ji}$.
+Let $R$ be a commutative ring and let $I$ be a commutative semiring of degrees with decidable equality. Its action on integer units written additively defines exponentiation of signs by degrees. Swapping factors lying in the components indexed by $i,j\in I$ interchanges the factors and multiplies by the integer unit $(-1)^{ji}$, acting as the identity or negation.
 
 ## Idea
 

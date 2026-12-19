@@ -12,6 +12,6 @@ A map out can be specified first on pure tensors. The relations say exactly why 
 
 ## In Mathlib
 
-- [The correspondence between semibilinear maps and semilinear maps from the tensor product (`TensorProduct.lift.equiv`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Basic.lean#L187 "TensorProduct.lift.equiv").
-- [Applying one map to each factor (`TensorProduct.map`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Map.lean#L56 "TensorProduct.map").
-- [Changing the parentheses of a threefold tensor product (`TensorProduct.assoc`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Associator.lean#L144 "TensorProduct.assoc").
+- [`TensorProduct.lift.equiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Basic.lean#L187 "TensorProduct.lift.equiv"): the correspondence between semibilinear maps and semilinear maps from the tensor product.
+- [`TensorProduct.map`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Map.lean#L56 "TensorProduct.map"): applying one map to each factor.
+- [`TensorProduct.assoc`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/TensorProduct/Associator.lean#L144 "TensorProduct.assoc"): changing the parentheses of a threefold tensor product.

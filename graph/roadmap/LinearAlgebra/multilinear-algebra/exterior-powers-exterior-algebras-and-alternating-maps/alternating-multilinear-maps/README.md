@@ -12,5 +12,5 @@ This definition does not rely on division by two. Swapping arguments and changin
 
 ## In Mathlib
 
-- [Holding the first argument apart from the remaining alternating arguments (`AlternatingMap.curryLeft`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Alternating/Curry.lean#L34 "AlternatingMap.curryLeft").
-- [Antisymmetrizing an uncurried map with finite arity (`AlternatingMap.alternatizeUncurryFin`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Alternating/Uncurry/Fin.lean#L101 "AlternatingMap.alternatizeUncurryFin").
+- [`AlternatingMap.curryLeft`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Alternating/Curry.lean#L34 "AlternatingMap.curryLeft"): holding the first argument apart from the remaining alternating arguments.
+- [`AlternatingMap.alternatizeUncurryFin`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Alternating/Uncurry/Fin.lean#L101 "AlternatingMap.alternatizeUncurryFin"): antisymmetrizing an uncurried map with finite arity.

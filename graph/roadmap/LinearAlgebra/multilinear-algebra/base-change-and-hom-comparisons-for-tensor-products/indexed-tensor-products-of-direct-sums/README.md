@@ -12,5 +12,5 @@ This is the module version of expanding a product of sums: a term remembers one 
 
 ## In Mathlib
 
-- [The expansion for dependent finitely supported functions (`PiTensorProduct.ofDFinsuppEquiv`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/PiTensorProduct/DFinsupp.lean#L36 "PiTensorProduct.ofDFinsuppEquiv").
-- [The expansion for finitely supported functions (`PiTensorProduct.ofFinsuppEquiv`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/PiTensorProduct/Finsupp.lean#L34 "PiTensorProduct.ofFinsuppEquiv").
+- [`PiTensorProduct.ofDFinsuppEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/PiTensorProduct/DFinsupp.lean#L36 "PiTensorProduct.ofDFinsuppEquiv"): the expansion for dependent finitely supported functions.
+- [`PiTensorProduct.ofFinsuppEquiv`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/PiTensorProduct/Finsupp.lean#L34 "PiTensorProduct.ofFinsuppEquiv"): the expansion for finitely supported functions.
