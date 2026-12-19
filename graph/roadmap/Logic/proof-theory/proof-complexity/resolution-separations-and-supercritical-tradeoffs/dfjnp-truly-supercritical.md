@@ -19,6 +19,11 @@ The base result is a supercritical width-depth trade-off for resolution: Tseitin
 - [Formula Size](formula-size.md)
 - [Is Truly Supercritical Size Depth Tradeoff](is-truly-supercritical-size-depth-tradeo.md)
 
+## Proof depends on
+
+- [Width of a derivation](../../../propositional-logic/resolution-size-and-width/derivation-width.md)
+- [Composed functions, gadgets and lifting theorems](../../../../TheoryOfComputation/communication-complexity/randomized-and-dag-like-lifting/composed-function-lifting.md)
+
 ## Sources
 
 - S. F. de Rezende, N. Fleming, D. Janett, J. Nordström, S. Pang, "Truly supercritical trade-offs for resolution, cutting planes, monotone circuits, and Weisfeiler-Leman", STOC (2025), arXiv:2411.14267 (Theorems 1.2, 2.5, 2.13 and 2.15).
