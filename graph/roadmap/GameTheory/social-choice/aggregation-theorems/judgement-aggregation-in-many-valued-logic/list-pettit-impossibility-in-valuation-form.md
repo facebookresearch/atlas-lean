@@ -6,17 +6,13 @@ In the valuation model with two truth values ($t = 2$, so $\neg$ and $\wedge$ ar
 
 This is Pauly and van Hees's restatement of the List–Pettit theorem in their valuation framework, where collective judgements are valuations and hence automatically complete and consistent. Their printed statement does not repeat the hypothesis $n \ge 2$ of List and Pettit, and it is needed: with one individual, the rule $A(v) = v$ is anonymous and systematic.
 
-## Proof sketch
-
-Systematicity gives one decision method $D : \{0,1\}^N \to \{0,1\}$ for all of $Y$, and since the values of the atom $p$ can be chosen freely, anonymity makes $D(x)$ depend only on the number of $i$ with $x_i = 1$. Take the profile in which individual $1$ accepts $p$ and $q$, individual $2$ only $p$, individual $3$ (if $n \ge 3$) only $q$, further even-numbered individuals both and further odd-numbered individuals neither. If $n$ is even, $p \wedge q$ and $\neg(p \wedge q)$ each have $n/2$ supporters, so they get the same collective value, which no valuation allows. If $n$ is odd, $p$, $q$ and $\neg(p \wedge q)$ each have $(n+1)/2$ supporters and get a common value $d$, but a valuation gives $p \wedge q$ the value $\min(d, d) = d$ and $\neg(p \wedge q)$ the value $1 - d$.
-
 ## Depends on
 
 - [Valuation aggregation in Post's many-valued logic](valuation-aggregation-model.md)
 
 ## Proof depends on
 
-None beyond the statement prerequisites; the sketch above is the List–Pettit appendix argument transcribed into valuations. In the profile used, for even $n \ge 2$ the propositions $p \wedge q$ and $\neg(p \wedge q)$ each have exactly $n/2$ supporters, and for odd $n \ge 3$ the propositions $p$, $q$ and $\neg(p \wedge q)$ each have exactly $(n+1)/2$ supporters.
+None beyond the statement prerequisites.
 
 ## Sources
 

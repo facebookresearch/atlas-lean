@@ -1,11 +1,11 @@
 # Hasselmann–Zakharov four-wave kinetic equation
 
-For a non-decay Hamiltonian wave system such as deep-water gravity waves or cubic nonlinear Schrödinger waves, the Hasselmann–Zakharov four-wave kinetic equation governs the evolution of the wave-action spectrum $n(k, t) \ge 0$ via $2 \leftrightarrow 2$ resonant quartets.
+For a Hamiltonian wave system whose leading resonant interactions are four-wave quartets (either because the dispersion is of non-decay type, as in deep-water gravity waves, or because the cubic interaction kernel vanishes by symmetry, as in the cubic nonlinear Schrödinger equation), the Hasselmann–Zakharov four-wave kinetic equation governs the evolution of $n(k, t) \ge 0$ via $2 \leftrightarrow 2$ quartets.
 
-Let $d \ge 1$, let $\omega : \mathbb{R}^d \setminus \{0\} \to [0, \infty)$ be a dispersion relation, and let $T^{k k_1}_{k_2 k_3}$ be a measurable four-wave interaction kernel satisfying $T^{k k_1}_{k_2 k_3} = T^{k_1 k}_{k_2 k_3} = T^{k k_1}_{k_3 k_2} = (T^{k_2 k_3}_{k k_1})^*$. For a nonnegative wave-action spectral density $n : \mathbb{R}^d \times [0, T) \to [0, \infty)$, the **four-wave kinetic equation** (Hasselmann–Zakharov equation) is
+Let $d \ge 1$, let $\Omega \subseteq \mathbb{R}^d \setminus \{0\}$ be an open wavevector domain, let $\omega : \Omega \to [0, \infty)$ be a smooth dispersion relation, and let $T^{k k_1}_{k_2 k_3}$ be a measurable four-wave interaction kernel satisfying $T^{k k_1}_{k_2 k_3} = T^{k_1 k}_{k_2 k_3} = T^{k k_1}_{k_3 k_2} = (T^{k_2 k_3}_{k k_1})^*$. For a nonnegative wave-action spectral density $n : \Omega \times [0, T) \to [0, \infty)$, the **four-wave kinetic equation** (Hasselmann–Zakharov equation) is given formally by
 
 $$
-\frac{\partial n_k}{\partial t} = \mathrm{St}_4[n]\,(k) := 4\pi \int_{(\mathbb{R}^d)^3} |T^{k k_1}_{k_2 k_3}|^2 \, \delta(k + k_1 - k_2 - k_3) \, \delta(\omega_k + \omega_1 - \omega_2 - \omega_3) \, \mathcal{N}_4(n_k, n_1, n_2, n_3) \, dk_1 \, dk_2 \, dk_3,
+\frac{\partial n_k}{\partial t} = \mathrm{St}_4[n]\,(k) := 4\pi \int_{\Omega^3} |T^{k k_1}_{k_2 k_3}|^2 \, \delta(k + k_1 - k_2 - k_3) \, \delta(\omega_k + \omega_1 - \omega_2 - \omega_3) \, \mathcal{N}_4(n_k, n_1, n_2, n_3) \, dk_1 \, dk_2 \, dk_3,
 $$
 
 where the polynomial collision factor (well-defined for all $n_j \ge 0$, including zeros) is
@@ -14,7 +14,7 @@ $$
 \mathcal{N}_4(n_k, n_1, n_2, n_3) := n_1 n_2 n_3 + n_k n_2 n_3 - n_k n_1 n_3 - n_k n_1 n_2.
 $$
 
-On the strictly positive region $n > 0$, this factor equals $n_k n_1 n_2 n_3 (n_k^{-1} + n_1^{-1} - n_2^{-1} - n_3^{-1})$ (in conventions where $H_4$ carries prefactor $1/2$; conventions with prefactor $1/4$ rescale the numerical constant in front of the integral accordingly).
+Eliminating $k_3 = k + k_1 - k_2$ interprets $\delta(\omega_k + \omega_1 - \omega_2 - \omega_{k + k_1 - k_2})\,dk_1\,dk_2$ as a regular surface measure on the four-wave resonant hypersurface wherever $\nabla_{(k_1, k_2)}(\omega_1 - \omega_2 - \omega_{k + k_1 - k_2}) \ne 0$ a.e. (ruling out degenerate cases such as constant dispersion). On the strictly positive region $n > 0$, $\mathcal{N}_4 = n_k n_1 n_2 n_3 (n_k^{-1} + n_1^{-1} - n_2^{-1} - n_3^{-1})$ (in conventions where $H_4$ carries prefactor $1/2$; conventions with prefactor $1/4$ rescale the numerical constant in front of the integral accordingly).
 
 ## Depends on
 

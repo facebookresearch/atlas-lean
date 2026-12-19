@@ -33,4 +33,4 @@ None.
 ## Sources
 
 - V. E. Zakharov, V. S. L'vov, and G. Falkovich, *Kolmogorov Spectra of Turbulence I: Wave Turbulence*, Springer Series in Nonlinear Dynamics, Springer-Verlag (1992), Chapter 1, Sections 1.1–1.2, pp. 13–31, [DOI:10.1007/978-3-642-50052-7](https://doi.org/10.1007/978-3-642-50052-7).
-- S. Nazarenko, *Wave Turbulence*, Lecture Notes in Physics 825, Springer-Verlag (2011), Chapter 6, Sections 6.1–6.2, pp. 81–94, [DOI:10.1007/978-3-642-15942-8](https://doi.org/10.1007/978-3-642-15942-8).
+- S. Nazarenko, *Wave Turbulence*, Lecture Notes in Physics 825, Springer-Verlag (2011), Chapter 6 (Wave Turbulence Formalism), pp. 67–105, [DOI:10.1007/978-3-642-15942-8](https://doi.org/10.1007/978-3-642-15942-8).

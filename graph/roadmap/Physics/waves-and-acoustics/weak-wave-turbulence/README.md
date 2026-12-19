@@ -7,7 +7,7 @@ Weakly nonlinear dispersive wave systems in canonical variables: resonant manifo
 - [Deep-water gravity-wave dispersion limit](deep-water-gravity-wave-dispersion-limit.md)
 - [Strict subadditivity forbids three-wave resonance in deep-water gravity waves](subadditive-dispersion-forbids-three-wave-resonance.md)
 - [Phillips figure-eight four-wave resonance for deep-water gravity waves](phillips-four-wave-gravity-resonance-figure-eight.md)
-- [Superadditive capillary-wave dispersion admits exact resonant triads](capillary-wave-dispersion-and-resonant-triads.md)
+- [Radially superadditive capillary-wave dispersion admits exact resonant triads](capillary-wave-dispersion-and-resonant-triads.md)
 - [Three-wave kinetic equation](three-wave-kinetic-equation.md)
 - [Hasselmann–Zakharov four-wave kinetic equation](four-wave-kinetic-equation-hasselmann-zakharov.md)
 - [Conservation laws and H-theorem for kinetic wave equations](wave-kinetic-conservation-and-entropy-production.md)

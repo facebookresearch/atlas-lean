@@ -23,4 +23,4 @@ is a nonempty symmetric figure-eight curve passing through $(k_0, k_0)$ and cont
 ## Sources
 
 - O. M. Phillips, *On the dynamics of unsteady gravity waves of finite amplitude. Part 1. The elementary interactions*, J. Fluid Mech. 9(2) (1960), 193–217, Section 3, Figure 2, pp. 201–205, [DOI:10.1017/s0022112060001043](https://doi.org/10.1017/s0022112060001043).
-- S. Nazarenko, *Wave Turbulence*, Lecture Notes in Physics 825, Springer-Verlag (2011), Chapter 6, Section 6.3, pp. 96–98, [DOI:10.1007/978-3-642-15942-8](https://doi.org/10.1007/978-3-642-15942-8).
+- S. Nazarenko, *Wave Turbulence*, Lecture Notes in Physics 825, Springer-Verlag (2011), Chapter 6 (Wave Turbulence Formalism), pp. 67–105, [DOI:10.1007/978-3-642-15942-8](https://doi.org/10.1007/978-3-642-15942-8).

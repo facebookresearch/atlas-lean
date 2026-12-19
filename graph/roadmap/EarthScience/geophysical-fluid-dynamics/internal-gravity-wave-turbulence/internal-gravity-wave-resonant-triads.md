@@ -1,8 +1,8 @@
 # Existence of exact resonant triads for internal gravity waves
 
-Because the non-rotating internal gravity-wave dispersion $\omega(k) = N|k_h|/|k|$ is homogeneous of degree zero rather than strictly subadditive, its three-wave resonant manifold is nonempty and admits continuous high-wavenumber resonant families.
+Because the non-rotating internal gravity-wave dispersion $\omega(k) = N|k_h|/|k|$ varies from $0$ to $N$ solely through the propagation angle to the vertical, its three-wave resonant manifold on $\{k : k_h \ne 0\}$ is nonempty and admits continuous high-wavenumber resonant families.
 
-**Theorem.** Let $N > 0$ and $\omega(k) = N|k_h|/|k|$ for $k = (k_h, k_z) \in \mathbb{R}^2 \times \mathbb{R}$ with $k_h \ne 0$. Then the three-wave resonant manifold $\mathcal{R}_3(\omega)$ is nonempty: for any mother wavevector $k_3 = (k_{3,h}, k_{3,z})$ with $k_{3,h} \ne 0$ and frequency $\omega_3 = N|k_{3,h}|/|k_3| \in (0, N)$, the equations $k_1 + k_2 = k_3$ and $\omega(k_1) = \omega(k_2) = \omega_3 / 2$ admit an unbounded family of daughter wavevectors $(k_1, k_2)$ with arbitrarily large wavenumbers $|k_1|, |k_2| \gg |k_3|$ aligned near the cone $|k_h|/|k| = \omega_3 / (2N)$.
+**Theorem.** Let $N > 0$ and $\omega(k) = N|k_h|/|k|$ on the domain $\Omega = \{k = (k_h, k_z) \in \mathbb{R}^2 \times \mathbb{R} : k_h \ne 0\}$. Then the three-wave resonant manifold $\mathcal{R}_3(\omega)$ is nonempty: for any mother wavevector $k_3 = (k_{3,h}, k_{3,z}) \in \Omega$ with frequency $\omega_3 = N|k_{3,h}|/|k_3| \in (0, N)$, the equations $k_1 + k_2 = k_3$ and $\omega(k_1) = \omega(k_2) = \omega_3 / 2$ admit an unbounded family of daughter wavevectors $(k_1, k_2) \in \Omega^2$ with arbitrarily large wavenumbers $|k_1|, |k_2| \gg |k_3|$ aligned near the cone $|k_h|/|k| = \omega_3 / (2N)$.
 
 ## Depends on
 

@@ -12,9 +12,9 @@ Then:
 
 1. **Local helicity balance:** The helicity density $h = \mathbf{u} \cdot \boldsymbol{\omega}$ satisfies the conservation-form identity
 
-$$
-\frac{\partial}{\partial t}(\mathbf{u} \cdot \boldsymbol{\omega}) + \nabla \cdot \left[ \mathbf{u}(\mathbf{u} \cdot \boldsymbol{\omega}) + \boldsymbol{\omega}\left(p + \phi - \frac{1}{2}|\mathbf{u}|^2\right) \right] = 0.
-$$
+    $$
+    \frac{\partial}{\partial t}(\mathbf{u} \cdot \boldsymbol{\omega}) + \nabla \cdot \left[ \mathbf{u}(\mathbf{u} \cdot \boldsymbol{\omega}) + \boldsymbol{\omega}\left(p + \phi - \frac{1}{2}|\mathbf{u}|^2\right) \right] = 0.
+    $$
 
 2. **Global invariance and sign-indefiniteness:** Integrating over $M$ yields $\frac{d\mathcal{H}}{dt} = 0$ for all $t \in I$. Unlike the energy, $\mathcal{H}$ is not sign-definite (Alexakis and Biferale 2018, §1).
 
@@ -29,4 +29,4 @@ $$
 ## Sources
 
 - H. K. Moffatt, *The degree of knottedness of tangled vortex lines*, J. Fluid Mech. 35(1) (1969), 117–129, Section 2, [DOI:10.1017/s0022112069000991](https://doi.org/10.1017/s0022112069000991).
-- A. Alexakis and L. Biferale, *Cascades and transitions in turbulent flows*, Phys. Rep. 767–769 (2018), 1–101, Section 1 and Section 2.2, [DOI:10.1016/j.physrep.2018.08.001](https://doi.org/10.1016/j.physrep.2018.08.001).
+- A. Alexakis and L. Biferale, *Cascades and transitions in turbulent flows*, Phys. Rep. 767–769 (2018), 1–101, Section 1 and Section 2.2, [DOI:10.1016/j.physrep.2018.08.001](https://doi.org/10.1016/j.physrep.2018.08.001) (author copy: [arXiv:1808.06186](https://arxiv.org/abs/1808.06186)).

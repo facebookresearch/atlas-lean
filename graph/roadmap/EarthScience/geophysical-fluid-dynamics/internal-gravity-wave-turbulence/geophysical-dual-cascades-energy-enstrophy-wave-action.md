@@ -1,19 +1,28 @@
 # Dual energy, enstrophy, helicity, and wave-action cascades in geophysical turbulence
 
-Whenever a conservative nonlinear fluid or wave system possesses two positive-definite spectral invariants whose weight ratio increases strictly with wavenumber, steady forced-dissipative balance forces the low-wavenumber-weighted invariant to cascade inversely and the high-wavenumber-weighted invariant to cascade directly in wide inertial ranges.
+When two inviscid turbulent invariants obey a power-law spectral inequality $|E_A(k)| \le c k^{-n} E_B(k)$ or $|E_B(k)| \le c k^n E_A(k)$ with the dominating spectrum strictly positive, steady viscous and drag flux bounds forbid a constant forward cascade of $A$ or a constant inverse cascade of $B$.
 
-**Theorem.** Let $w_1, w_2 : (0, \infty) \to (0, \infty)$ be continuous spectral weights such that the ratio $r(k) := w_2(k) / w_1(k)$ is strictly increasing on $(0, \infty)$ with $\lim_{k \to 0^+} r(k) = 0$ and $\lim_{k \to +\infty} r(k) = +\infty$. Suppose a conservative nonlinear triad or quartet interaction preserves both $I_1 = \int_0^\infty w_1(k) E(k) \, dk$ and $I_2 = \int_0^\infty w_2(k) E(k) \, dk$, and consider a steady forced-dissipative balance with injection at shell $k_f > 0$ at rates $\varepsilon_1 > 0$ and $\varepsilon_2 = r(k_f) \varepsilon_1$, infrared sinks in $k \le k_- < k_f$ with rates $\varepsilon_{1,-} \ge 0$ and $0 \le \varepsilon_{2,-} \le r(k_-) \varepsilon_{1,-}$, and ultraviolet sinks in $k \ge k_+ > k_f$ with rates $\varepsilon_{1,+} \ge 0$ and $\varepsilon_{2,+} \ge r(k_+) \varepsilon_{1,+}$, satisfying $\varepsilon_{1,-} + \varepsilon_{1,+} = \varepsilon_1$ and $\varepsilon_{2,-} + \varepsilon_{2,+} = \varepsilon_2$. Then
+**Cascade-direction bounds for multiple invariants (Alexakis and Biferale 2018, §3.5, Eqs. (80)–(83)).** Consider a forced-dissipative turbulent flow forced around wavenumber $k_{\mathrm{in}} > 0$ with two inviscid quadratic invariants $A$ and $B$ having shell spectra $E_A(k)$ and $E_B(k)$, viscous dissipation spectra $\nu k^2 E_A(k)$ and $\nu k^2 E_B(k)$ (total viscous dissipation rate $\varepsilon_{\nu, B} = \nu \sum_{k'} (k')^2 E_B(k')$ for $B$), and large-scale drag spectra $\alpha E_A(k)$ and $\alpha E_B(k)$ (total drag dissipation rate $\varepsilon_{\alpha, A} = \alpha \sum_{k'} E_A(k')$ for $A$).
 
-$$
-\frac{\varepsilon_{1,+}}{\varepsilon_1} \le \frac{r(k_f)}{r(k_+)}, \qquad \frac{\varepsilon_{2,-}}{\varepsilon_2} \le \frac{r(k_-)}{r(k_f)}.
-$$
+1. **Obstruction to a forward cascade of $A$ (Eqs. (80)–(81)):** Assume $E_B(k) > 0$ and there exist constants $c > 0$ and $n > 0$ such that $|E_A(k)| \le c k^{-n} E_B(k)$ for all wavenumbers $k$. In a forward-cascade regime where viscous dissipation is dominated by large wavenumbers, for any $k$ in the inertial range $k_{\mathrm{in}} < k \ll k_\nu$ the flux $\Pi_A(k)$ of $A$ obeys
 
-Consequently, in the wide inertial-range limit $r(k_-)/r(k_f) \to 0$ and $r(k_f)/r(k_+) \to 0$, $I_1$ is dissipated entirely in the infrared ($\varepsilon_{1,-}/\varepsilon_1 \to 1$) while $I_2$ is dissipated entirely in the ultraviolet ($\varepsilon_{2,+}/\varepsilon_2 \to 1$).
+    $$
+    |\Pi_A(k)| \le \nu \sum_{k' = k}^\infty (k')^2 |E_A(k')| \le c \nu k^{-n} \sum_{k' = k}^\infty (k')^2 E_B(k') \le c \varepsilon_{\nu, B} k^{-n},
+    $$
+
+    so unless $\varepsilon_{\nu, B}$ diverges, $\Pi_A(k)$ cannot remain nonzero and constant and decays at least as $k^{-n}$, ruling out a forward cascade of $A$.
+
+2. **Obstruction to an inverse cascade of $B$ (Eqs. (82)–(83)):** Assume $E_A(k) > 0$ and there exist constants $c > 0$ and $n > 0$ such that $|E_B(k)| \le c k^n E_A(k)$ for all wavenumbers $k$. In an inverse-cascade regime where drag dissipation is dominated by small wavenumbers, for any $k$ in the inertial range $k_\alpha \ll k < k_{\mathrm{in}}$ the flux $\Pi_B(k)$ of $B$ obeys
+
+    $$
+    |\Pi_B(k)| \le \alpha \sum_{k' = 0}^k |E_B(k')| \le c \alpha k^n \sum_{k' = 0}^k E_A(k') \le c \varepsilon_{\alpha, A} k^n,
+    $$
+
+    so $\Pi_B(k)$ decays at least as $k^n$ as $k \to 0$, ruling out an inverse cascade of $B$.
 
 ## Depends on
 
-- [Energy and enstrophy conservation in a quasigeostrophic channel](../quasigeostrophic-energy-and-enstrophy/energy-and-enstrophy-conservation-in-a-quasigeostrophic-channel.md)
-- [Conservation laws and H-theorem for kinetic wave equations](../../../Physics/waves-and-acoustics/weak-wave-turbulence/wave-kinetic-conservation-and-entropy-production.md)
+None.
 
 ## Proof depends on
 
@@ -21,5 +30,5 @@ None.
 
 ## Sources
 
-- A. Alexakis and L. Biferale, *Cascades and transitions in turbulent flows*, Phys. Rep. 767–769 (2018), 1–101, Sections 3.2.1 and 3.5, [DOI:10.1016/j.physrep.2018.08.001](https://doi.org/10.1016/j.physrep.2018.08.001).
+- A. Alexakis and L. Biferale, *Cascades and transitions in turbulent flows*, Phys. Rep. 767–769 (2018), 1–101, Section 3.5, Eqs. (80)–(83), [DOI:10.1016/j.physrep.2018.08.001](https://doi.org/10.1016/j.physrep.2018.08.001) (author copy: [arXiv:1808.06186](https://arxiv.org/abs/1808.06186)).
 - G. K. Vallis, *Atmospheric and Oceanic Fluid Dynamics*, 2nd ed., Cambridge University Press (2017), Chapters 11–12, [DOI:10.1017/9781107588417](https://doi.org/10.1017/9781107588417).

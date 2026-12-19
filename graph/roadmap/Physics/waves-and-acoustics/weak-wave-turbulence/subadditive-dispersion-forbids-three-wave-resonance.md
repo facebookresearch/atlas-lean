@@ -1,6 +1,6 @@
 # Strict subadditivity forbids three-wave resonance in deep-water gravity waves
 
-For any power-law dispersion relation $\omega(k) = c|k|^\alpha$ with $c > 0$ and $0 < \alpha < 1$, in particular deep-water gravity waves $\omega(k) = \sqrt{g|k|}$, strict subadditivity implies $\omega(k_1) + \omega(k_2) > \omega(k_1 + k_2)$ for all nonzero $k_1, k_2$, so no nontrivial three-wave resonance exists.
+For any power-law dispersion relation $\omega(k) = c|k|^\alpha$ with $c > 0$ and $0 < \alpha < 1$, in particular deep-water gravity waves $\omega(k) = \sqrt{g|k|}$, strict subadditivity implies $\omega(k_1) + \omega(k_2) > \omega(k_1 + k_2)$ for all nonzero $k_1, k_2$ with $k_1 + k_2 \ne 0$, so no nontrivial three-wave resonance exists.
 
 **Theorem.** Let $d \ge 1$, $c > 0$, and $0 < \alpha < 1$, and set $\omega(k) = c|k|^\alpha$ for $k \in \mathbb{R}^d \setminus \{0\}$ (with Euclidean norm $|\cdot|$). Then for all $k_1, k_2 \in \mathbb{R}^d \setminus \{0\}$ with $k_1 + k_2 \ne 0$,
 

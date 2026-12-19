@@ -6,17 +6,17 @@ In the deep-water limit $H \to +\infty$, the finite-depth surface gravity-wave d
 
 1. For every $H > 0$, $\omega_H(k) < \sqrt{g|k|}$, and $H \mapsto \omega_H(k)$ is strictly increasing on $(0, \infty)$ with limit
 
-$$
-\lim_{H \to +\infty} \omega_H(k) = \omega(k) := \sqrt{g |k|}.
-$$
+    $$
+    \lim_{H \to +\infty} \omega_H(k) = \omega(k) := \sqrt{g |k|}.
+    $$
 
 2. On $\mathbb{R}^d \setminus \{0\}$, the deep-water gravity-wave dispersion relation $\omega(k) = \sqrt{g|k|}$ is smooth and positively homogeneous of degree $1/2$, with phase speed and group velocity
 
-$$
-c_p(k) = \frac{\omega(k)}{|k|} = \sqrt{\frac{g}{|k|}}, \qquad \mathbf{v}_g(k) = \nabla_k \omega(k) = \frac{1}{2}\sqrt{\frac{g}{|k|}}\,\frac{k}{|k|} = \frac{1}{2} c_p(k) \frac{k}{|k|}.
-$$
+    $$
+    c_p(k) = \frac{\omega(k)}{|k|} = \sqrt{\frac{g}{|k|}}, \qquad \mathbf{v}_g(k) = \nabla_k \omega(k) = \frac{1}{2}\sqrt{\frac{g}{|k|}}\,\frac{k}{|k|} = \frac{1}{2} c_p(k) \frac{k}{|k|}.
+    $$
 
-In particular, $|\mathbf{v}_g(k)| = \frac{1}{2} c_p(k)$ for all $k \ne 0$.
+    In particular, $|\mathbf{v}_g(k)| = \frac{1}{2} c_p(k)$ for all $k \ne 0$.
 
 ## Depends on
 
