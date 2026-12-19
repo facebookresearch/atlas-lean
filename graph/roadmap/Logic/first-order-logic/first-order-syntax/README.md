@@ -29,6 +29,3 @@
 - [Free variables of a renamed formula](free-var-finset-rename.md)
 - [Variables have no language symbols](not-mem-term-symbols-var.md)
 - [Symbols in an application](mem-term-symbols-func-iff.md)
-- [Prenex first-order formulas](prenex-first-order-formulas/README.md)
-- [Prefix encodings of first-order terms](prefix-encodings-of-first-order-terms/README.md)
-- [Semantic equivalence over a theory](semantic-equivalence-over-a-theory/README.md)
