@@ -17,7 +17,7 @@ The paper's separate hardness theorem **does** assume heredity: on a hereditary,
 ## Proof depends on
 
 - [Monadic dependence implies flip-breakability](dependence-implies-breakability.md)
-- [Flip-breakability implies monadic dependence](breakability-implies-dependence.md)
+- [Flip-breakability implies monadic dependence](flip-breakable-classes-are-monadically-dependent.md)
 
 ## Sources
 
