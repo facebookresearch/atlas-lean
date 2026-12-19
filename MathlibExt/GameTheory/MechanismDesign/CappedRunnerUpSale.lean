@@ -16,11 +16,11 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.CappedRunnerUpSale
 
-/-- **Cash payoffs with a capped runner-up rebate.** Two bidders value an item at
-$h$ and $l$. Their nonnegative real bids are $x,y$ and ties favor the second bidder.
-The winner pays the losing bid. The runner-up receives fraction $c$ of its own bid
-up to a covered bid amount $t$; higher losing bids do not enlarge its payment.
-The seller keeps the difference between the winner's payment and the rebate.
+/-- **Cash payoffs with a capped runner-up rebate.** Let $c$ and $t$ be real numbers. Two
+bidders value an item at $h$ and $l$. Their real bids are $x,y$ and ties favor the second
+bidder. The winner pays the losing bid. The runner-up receives $c$ times its own bid capped
+at $t$, that is $c\min(\text{bid},t)$. The definition returns the pair of the first and the
+second bidder's payoffs: $(h-y, c\min(y,t))$ if $y<x$, and $(c\min(x,t), l-x)$ otherwise.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 14.2.2, p. 237, describes the
@@ -89,19 +89,22 @@ private theorem saleCases (c h l : ℝ) (cp : 0 < c) (values : 0 < l ∧ l < h)
       · intro z _; dsimp only [cash]; rw [ite_eq_right g.not_gt, min_eq_right v]
         split_ifs <;> dsimp <;> linarith [limited z]
 
-/-- **A covered-bid ceiling selects efficient sales and maximizes guaranteed receipts.**
-Assume $0<c<1$, $0<l<h$ and $t>0$. The weaker bidder can win an equilibrium exactly
-up to the first cutoff $l/(1+c)$, whereas the stronger can win up to $h/(1+c)$.
-To implement an efficient pure sale with net seller receipts at least $z$ at
-every equilibrium one needs and suffices to exceed the first cutoff, not exceed
-the second and have $z≤(1-c)t$. The unique best covered amount is the upper
-cutoff itself; the seller then keeps $(1-c)h/(1+c)$ and every losing bid is exactly
-that cutoff. All unilateral nonnegative real bids are admitted, including bids
-above the covered amount. No equilibrium existence is assumed in the guarantee.
+/-- **The upper cutoff is the only covered-bid ceiling guaranteeing efficient receipts
+$(1-c)h/(1+c)$.**
+Assume $0<c<1$, $0<l<h$ and $t>0$, with the payoffs `cash`, where the first bidder values
+the item at $h$. A pure equilibrium is a pair of nonnegative real bids from which neither
+bidder gains by switching to another nonnegative real bid, including bids above $t$.
+Some pure equilibrium is won by the stronger bidder exactly when $t≤h/(1+c)$, and some is
+won by the weaker bidder exactly when $t≤l/(1+c)$. The net seller receipts are the losing
+bid minus $c$ times the smaller of the losing bid and $t$. A pure equilibrium exists and at
+every pure equilibrium the stronger bidder wins and the seller nets at least $z$ exactly
+when $l/(1+c)<t≤h/(1+c)$ and $z≤(1-c)t$. For $t=h/(1+c)$ this holds with
+$z=(1-c)h/(1+c)$, and no other $t>0$ guarantees that amount; for this $t$, at every pure
+equilibrium the weaker bidder bids $h/(1+c)$ and the net receipts equal $(1-c)h/(1+c)$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Definition 14.2.2, p. 237, supplies the
-auction convention. The cutoffs and uniquely optimal rebate ceiling are derived here. -/
+auction convention. The cutoffs and the unique ceiling are derived here. -/
 theorem design (c h l : ℝ) (ratio : c ∈ Set.Ioo (0 : ℝ) 1) (values : 0 < l ∧ l < h) :
     let E := fun t x y => 0≤x ∧ 0≤y ∧ (∀ a≥0, (cash c t h l a y).1≤(cash c t h l x y).1) ∧
       ∀ b≥0, (cash c t h l x b).2≤(cash c t h l x y).2
