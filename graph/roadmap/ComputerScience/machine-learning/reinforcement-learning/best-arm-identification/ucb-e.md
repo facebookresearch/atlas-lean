@@ -20,7 +20,7 @@ $i \in \{1, \dots, K\}$. An arm not yet pulled has the bound $+\infty$. The sour
 - [History of a bandit interaction](../multi-armed-bandits/canonical-bandit-model/history.md)
 - [Policy for a stochastic bandit](../multi-armed-bandits/canonical-bandit-model/policy.md)
 - [Pull count of an arm](../multi-armed-bandits/canonical-bandit-model/pull-count.md)
-- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 
 ## Proof depends on
 

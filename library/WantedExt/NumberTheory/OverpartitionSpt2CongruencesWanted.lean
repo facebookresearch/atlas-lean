@@ -38,20 +38,6 @@ namespace MetaMathlibExt
 @[expose] public section
 
 /--
-**Three congruences modulo 4 for $\overline{\mathrm{spt2}}$.** Let $\overline{\mathrm{spt2}}(n)$
-be the number of smallest parts in the overpartitions of $n$ whose smallest part is even and not
-overlined. For every natural number $n$, each of $\overline{\mathrm{spt2}}(36n + 30)$,
-$\overline{\mathrm{spt2}}(48n + 34)$ and $\overline{\mathrm{spt2}}(72n + 42)$ is divisible by $4$.
-
-Source: Robson da Silva, *Extending Congruences for the Number of Smallest Parts in
-Overpartitions with Smallest Part Even*, INTEGERS 26 (2026), Article A62, Theorem 1.
--/
-public theorem_wanted overpartitionSpt2_basic_congruences (n : ℕ) :
-    overpartitionSpt2 (36 * n + 30) % 4 = 0 ∧
-      overpartitionSpt2 (48 * n + 34) % 4 = 0 ∧
-      overpartitionSpt2 (72 * n + 42) % 4 = 0
-
-/--
 **Congruences modulo 4 for $\overline{\mathrm{spt2}}$ along powers of 2.** Let
 $\overline{\mathrm{spt2}}(N)$ be the number of smallest parts in the overpartitions of $N$ whose
 smallest part is even and not overlined. For all natural numbers $j$ and $n$,

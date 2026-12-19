@@ -22,4 +22,4 @@ Formal division writes a series as a multiple of the divisor plus a polynomial o
 
 - [Adically complete modules](../../local-rings/adic-completion/adically-complete-module.md)
 - [Weierstrass preparation theorem](../../../Analysis/complex-analysis/several-complex-variables/weierstrass-preparation-theorem/README.md)
-- [Weierstrass division and preparation theorems for Tate algebras](../../../AlgebraicGeometry/nonarchimedean-geometry/berkovich-spaces/weierstrass-division-and-preparation-for-tate-algebras.md)
+- [Weierstrass division and preparation theorems for Tate algebras](../../../AlgebraicGeometry/nonarchimedean-geometry/affinoid-algebras-and-berkovich-spaces/berkovich-spaces/weierstrass-division-and-preparation-for-tate-algebras.md)
