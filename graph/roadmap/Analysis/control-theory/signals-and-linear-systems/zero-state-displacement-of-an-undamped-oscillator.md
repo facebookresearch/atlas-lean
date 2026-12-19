@@ -12,7 +12,7 @@ $$x(t)=\int_0^t f(\tau)\,\frac{\sin\bigl(\omega_0(t-\tau)\bigr)}{\omega_0}\,d\ta
 
 - [Causal impulse response of a scalar differential equation](causal-impulse-response-of-a-scalar-equation.md)
 - [Natural angular frequency of the forced-oscillator convention](../../../Physics/classical-mechanics/particles-and-oscillations/forced-damped-oscillator-and-resonance/atlas-natural-frequency.md)
-- [Oriented interval integral](../../../MeasureTheory/integration/oriented-interval-integral.md): the convolution at $t$ uses input times from $0$ to $t$.
+- [Oriented interval integral](../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the convolution at $t$ uses input times from $0$ to $t$.
 
 ## Proof depends on
 

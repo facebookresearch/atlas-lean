@@ -14,18 +14,18 @@ The power is taken with the logarithm that is zero at $1$. The formula describes
 
 - [A root field on the state disc](a-root-field-on-the-state-disc.md)
 - [Holomorphic Germs](../several-complex-variables/rings-of-convergent-power-series/holomorphic-germs.md)
-- [Principal value of a complex power](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-value-of-a-complex-power.md)
+- [Principal value of a complex power](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/principal-value-of-a-complex-power.md)
 
 ## Proof depends on
 
-- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/principal-logarithm-holomorphic.md)
-- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/real-and-complex-exponential-functions/complex-exponential-derivative.md)
+- [The principal logarithm is holomorphic on the slit plane with derivative 1/z](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/principal-logarithm-holomorphic.md)
+- [The complex exponential is holomorphic and equal to its own derivative](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-and-complex-exponential-functions/complex-exponential-derivative.md)
 - [Fundamental theorem of contour integration](../cauchy-theory/contour-integrals-and-antiderivatives/contour-integral-of-has-deriv-at.md): apply to a primitive of the separated power in a neighborhood of $w=0$.
 - [Chain rule for derivatives of functions of one variable over normed fields](../../calculus-in-normed-spaces/frechet-derivatives/chain-rule-holomorphic.md): compose the primitive with the solution.
-- [Derivative of a fixed complex power of a function](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/derivative-of-a-fixed-complex-power-of-a-function.md): differentiate the power of the affine state variable.
-- [Adding exponents of a principal power](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/adding-exponents-of-a-principal-power.md): combine the powers of the same nonzero base when multiplying by the field.
+- [Derivative of a fixed complex power of a function](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/derivative-of-a-fixed-complex-power-of-a-function.md): differentiate the power of the affine state variable.
+- [Adding exponents of a principal power](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/adding-exponents-of-a-principal-power.md): combine the powers of the same nonzero base when multiplying by the field.
 - [Equal derivatives with a common initial value](../../calculus-in-normed-spaces/frechet-derivatives/equal-derivatives-with-a-common-initial-value.md): compare the primitive along a solution with the identity map at zero.
-- [Iterating principal powers in the logarithm strip](../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/iterating-principal-powers-without-changing-the-logarithm-branch.md): invert the separated power locally, respecting the half-open strip.
+- [Iterating principal powers in the logarithm strip](../../special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/the-principal-logarithm-of-a-product/iterating-principal-powers-without-changing-the-logarithm-branch.md): invert the separated power locally, respecting the half-open strip.
 
 ## Expansion
 
