@@ -464,6 +464,27 @@ private lemma kernel_row (k p : ℕ) (r t : ℂ) (ht : t.re < k + 1) (n : ℕ) :
 
 end hyperharmonicEulerSum_duality
 
+open hyperharmonicEulerSum_duality Filter
+open scoped Topology
+
+/-- For complex order $z$ and natural numbers $n,k$,
+$(n+1)H_{n+1}^{[z]}(k)=(z+n)H_n^{[z]}(k)+H_n^{[z]}(k-1)$,
+where the last summand is taken to be zero at depth $k=0$. -/
+theorem generalizedHyperharmonic_succ (z : ℂ) (n k : ℕ) :
+    ((n : ℂ) + 1) * generalizedHyperharmonic (n + 1) k z =
+      (z + n) * generalizedHyperharmonic n k z +
+        (if k = 0 then 0 else generalizedHyperharmonic n (k - 1) z) := by
+  have h := boundary_step z 0 n k
+  simp only [boundary, Nat.factorial_zero, Nat.cast_one, mul_one, Nat.cast_zero,
+    add_zero, ← harmonic_eq_coeff] at h
+  exact (mul_comm _ _).trans ((eq_div_iff (by norm_cast : (n : ℂ) + 1 ≠ 0)).mp h)
+
+/-- At any fixed depth, generalized hyperharmonic numbers tend to zero for `Re z < 1`. -/
+theorem tendsto_generalizedHyperharmonic (z : ℂ) (k : ℕ) (hz : z.re < 1) :
+    Tendsto (fun n => generalizedHyperharmonic n k z) atTop (𝓝 0) := by
+  simpa only [boundary, Nat.factorial_zero, Nat.cast_one, mul_one, Nat.add_zero,
+    ← harmonic_eq_coeff] using (boundary_convergence z 0 k (by simpa using hz)).1
+
 open hyperharmonicEulerSum_duality in
 /-- **Duality for hyperharmonic Euler sums.** Let $k, p \ge 0$ be integers and let $r, t$ be
 complex numbers with $\operatorname{Re}(r) < p + 1$ and $\operatorname{Re}(t) < k + 1$. Write
