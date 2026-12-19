@@ -6,7 +6,13 @@ Spectral equivalence and preconditioned conjugate gradient bounds, incomplete Ch
 - [Existence and regular splitting of incomplete Cholesky for symmetric M-matrices](incomplete-cholesky-existence-for-m-matrices.md)
 - [Hackbusch smoothing and approximation properties for two-grid multigrid](hackbusch-smoothing-and-approximation-properties.md)
 - [Mesh-independent two-grid multigrid contraction theorem](two-grid-mesh-independent-contraction.md)
-- [Mesh-independent contraction of the variational multigrid V-cycle](multigrid-v-cycle-variational-contraction.md)
+- [Symmetric variational V-cycle](symmetric-variational-v-cycle.md)
+- [Two-grid splitting of the V-cycle error operator](two-grid-splitting-of-the-v-cycle-error.md)
+- [Improved smoothing property of a symmetric smoother](improved-smoothing-property-of-a-symmetric-smoother.md)
+- [Energy estimate of the symmetric two-grid method](energy-estimate-of-the-symmetric-two-grid-method.md)
+- [Level-independent energy contraction of the symmetric V-cycle](symmetric-v-cycle-energy-contraction.md)
+- [Regularity-and-approximation property for finite element hierarchies under full elliptic regularity](approximation-property-under-full-elliptic-regularity.md)
+- [Work of one V-cycle on a geometrically growing hierarchy](work-of-one-v-cycle-on-a-geometric-hierarchy.md)
 - [Abstract additive Schwarz condition-number bound for domain decomposition](additive-schwarz-domain-decomposition-bound.md)
 
 ## Sources
