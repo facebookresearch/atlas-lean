@@ -19,8 +19,8 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.9(1)–(2), p. 274. The problem asks for average-case derandomization against
-uniform tests, including for samplable inputs. The finite probability transfer and charged
-evaluations proved here assume the stated test guarantee. No machine-time inclusion is inferred.
+uniform tests, including for samplable inputs. The finite probability transfer proved here
+assumes the stated test guarantee. No machine-time inclusion is inferred.
 -/
 
 @[expose] public section
@@ -40,11 +40,11 @@ def err (a b : Bool) : ℝ := if a = b then 0 else 1
 
 /-- **Seed-enumeration simulator.** For a generator `G` indexed by `d`-bit seed numbers,
 run `A` on the supplied input `x` and every generated tape. Return strict majority (false on a
-tie) and the actual number of evaluations in the ballot vector.
+tie) and the length `2 ^ d` of the ballot vector.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.8, Problem 7.9(1), p. 274, asks for a deterministic simulation. The concrete tally, tie rule
-and charge are given here. -/
+and ballot length are given here. -/
 def simulate (G : Fin (2 ^ d) → R) (A : X → R → Bool) (x : X) : Bool × ℕ :=
   let votes := Vector.ofFn (fun i => A x (G i))
   (decide (votes.toArray.size < 2 * #{i : Fin (2 ^ d) | votes[i] = true}), votes.toArray.size)
@@ -98,25 +98,6 @@ for the ordinary generator is constructed here. -/
 def compareRuns (sam : U → X) (A : X → R → Bool) (B : X → V → Bool) (z : R) (p : U × V) : Bool :=
   let x := sam p.1
   A x z != B x p.2
-
-/-- **Charged comparison with no enumeration.** Suppose the input sampler, challenge algorithm
-and reference algorithm each return a value and charge, bounded by `s,a,b` respectively. Sampling
-once, running each algorithm once and charging one comparison gives the same label-free test
-and costs at most `s+a+b+1`. Private coins are an input to this accounting; no seed loop occurs.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.9, p. 274, assumes uniform algorithms and a sampler with a time bound. This
-finite charge is conditional on the costs of the supplied routines. -/
-theorem comparison_cost (sam : U → X × ℕ) (A : X → R → Bool × ℕ) (B : X → V → Bool × ℕ)
-    (s a b : ℕ) (hs : ∀ u, (sam u).2 ≤ s) (ha : ∀ x z, (A x z).2 ≤ a) (hb : ∀ x v, (B x v).2 ≤ b)
-    (z : R) (p : U × V) :
-    let x := sam p.1
-    let y := A x.1 z
-    let r := B x.1 p.2
-    (y.1 != r.1) = compareRuns (fun u => (sam u).1) (fun w t => (A w t).1)
-        (fun w t => (B w t).1) z p ∧ x.2 + y.2 + r.2 + 1 ≤ s + a + b + 1 := by
-  refine ⟨rfl, ?_⟩
-  have := hs p.1; have := ha (sam p.1).1 z; have := hb (sam p.1).1 p.2; omega
 
 /-- **Ordinary generator gap.** For uniform seed indices `S`, uniform ideal tapes `R`, and
 independent private coins `V`, subtract a test's ideal acceptance from its generated acceptance.
@@ -204,8 +185,9 @@ base Boolean algorithm `B` on each tape and take strict majority (false on ties)
 base runs, not all generator seeds, are what a challenge run of the amplified algorithm uses.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.9, p. 274, starts with a BPP language. This specific finite repetition procedure
-is supplied here for the simulation. -/
+§7.8, Problem 7.9, p. 274, starts with a BPP language; majority vote over independent repetitions
+is §2.2.3, Proposition 2.22, pp. 22–23 (not read; unverified). The tie convention is fixed
+here. -/
 def amplify (k : ℕ) (B : X → V → Bool) (x : X) (v : Fin k → V) : Bool :=
   decide (k < 2 * #{i | B x (v i) = true})
 
@@ -218,12 +200,13 @@ private theorem coord {V : Type} [Fintype V] [Nonempty V] (F : V → ℝ) (j : F
 
 /-- **Error on genuinely independent amplification tapes.** If the base run on the given input
 misses its label with probability at most one third, strict majority of `k>0` independent
-uniform tapes errs with probability at most $\exp(-k/18)$. Independence is used only for the
-ideal reference distribution, not asserted of the `k` parts of a generator output.
+uniform tapes errs with probability at most $\exp(-k/18)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.8, Problem 7.9, p. 274, asks for inverse-polynomial simulation error. This finite tape-space
-estimate supplies amplification in the proof here. -/
+§7.8, Problem 7.9, p. 274, asks for inverse-polynomial simulation error. The exponentially small
+error of majority vote is §2.2.3, Proposition 2.22, pp. 22–23 (not read; unverified). The explicit
+constant $\exp(-k/18)$ (from the bounded-differences inequality with deviation $k/6$) and the tie
+convention are derived here. -/
 theorem amplified_error [Fintype V] [Nonempty V] (B : X → V → Bool) (x : X) (b : Bool)
     (hk : 0 < k) (h : (𝔼 v, err (B x v) b) ≤ 1 / 3) :
     (𝔼 z : Fin k → V, err (amplify k B x z) b) ≤ Real.exp (-(k : ℝ) / 18) := by
