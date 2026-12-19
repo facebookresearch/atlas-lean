@@ -41,7 +41,9 @@ $$
 
 ## Expansion
 
+
 - Resolve the source's full parameter conventions, including the case $N=0$, permitted zero rates, and the domain on which the denominator $\delta+\mu$ is nonzero. No sign or nonzero convention beyond the source is imposed here.
+- Section 3.1, p. 116, explicitly identifies the [SIR specialization at zero loss of immunity](sirs-sir-specialization-at-zero-loss-of-immunity.md) when $\alpha=0$; the quotient in Eq. (3.5), p. 117, requires $\delta+\mu\ne0$.
 
 ## Sources
 
