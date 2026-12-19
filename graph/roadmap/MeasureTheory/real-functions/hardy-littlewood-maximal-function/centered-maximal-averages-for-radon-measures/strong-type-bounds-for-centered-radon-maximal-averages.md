@@ -16,7 +16,7 @@ where $C(n,p)$ is independent of $f$ and $\mu$.
 
 ## Proof depends on
 
-- [Weak type one for centered Radon maximal averages](weak-type-one-for-centered-radon-maximal-averages.md)
+- [Weak type one for centered Radon maximal averages](weak-estimate-from-original-balls-with-bounded-overlap.md)
 - [Layer-cake formula for powers](../../../integration/layer-cake-formula/lintegral-rpow-eq-lintegral-meas-le-mul.md)
 - [Tonelli's theorem for iterated integrals](../../../integration/iterated-integrals/lintegral-lintegral-swap.md)
 
