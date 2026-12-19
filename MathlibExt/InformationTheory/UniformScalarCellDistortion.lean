@@ -32,12 +32,6 @@ private theorem cell_integral (a b c : ℝ) :
     ((by fun_prop : Continuous fun x : ℝ => (x - c) ^ 2).intervalIntegrable _ _)]
   ring
 
-private theorem sum_widths (t : ℕ → ℝ) (n : ℕ) :
-    (∑ i ∈ Finset.range n, (t (i + 1) - t i)) = t n - t 0 := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [Finset.sum_range_succ, ih]; ring
-
 private theorem cell_defect_zero {w h s : ℝ} (hw : 0 ≤ w) (hh : 0 < h) :
     w * s ^ 2 + (w - h) ^ 2 * (w + 2 * h) / 12 = 0 ↔ w = h ∧ s = 0 := by
   constructor
@@ -61,12 +55,13 @@ private theorem cell_defect_zero {w h s : ℝ} (hw : 0 ≤ w) (hh : 0 < h) :
     simp
 
 /-- **Uniform scalar quantization has a sharp finite-cell distortion bound.**
-Let an interval of positive length `A` be partitioned by `N` consecutive cells. Write `w i`
-and `mid i` for the width and midpoint of cell `i`, `z i` for its reconstruction, and `h = A/N`.
-Under the uniform source law, squared distortion is `h²/12` plus two nonnegative corrections:
-one for displacement from each midpoint and one for unequal cell widths. The lower bound is
-attained exactly when every cell has width `h` and uses its midpoint. Repeated cuts are allowed;
-a zero-width cell cannot occur at equality.
+Let `N ≥ 1` and let cuts `t 0 ≤ t 1 ≤ ... ≤ t N` be nondecreasing (repeated cuts are
+allowed) with positive total span `A = t N - t 0`. Cell `i < N` is `[t i, t (i+1)]`, with
+width `w i = t (i+1) - t i`, midpoint `mid i`, and an arbitrary real reconstruction `z i`
+(possibly outside the cell). Put `h = A/N`. Define the distortion `E` as the sum over the
+cells of `∫ (x - z i)²` over `[t i, t (i+1)]`, divided by `A`. Then `E` equals `h²/12` plus
+the sum over the cells of `w i (z i - mid i)² + (w i - h)² (w i + 2h)/12`, divided by `A`.
+Hence `h²/12 ≤ E`, with equality if and only if every cell has `w i = h` and `z i = mid i`.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §24.1.1, pp. 477–478, (24.1)–(24.3), decomposes the squared error by
@@ -93,7 +88,7 @@ public theorem uniform_scalar_cell_distortion {N : ℕ} (t z : ℕ → ℝ) (hN 
     dsimp only [h]
     field_simp [hn.ne']
   have hw (i : ℕ) (hi : i < N) : 0 ≤ w i := sub_nonneg.mpr (ht i hi)
-  have htotal : ∑ i ∈ Finset.range N, w i = A := sum_widths t N
+  have htotal : ∑ i ∈ Finset.range N, w i = A := Finset.sum_range_sub t N
   have hsum :
       (∑ i ∈ Finset.range N, (∫ x in t i..t (i + 1), (x - z i) ^ 2)) =
         A * (h ^ 2 / 4) - (N : ℝ) * (h ^ 3 / 6) + ∑ i ∈ Finset.range N, G i := by
