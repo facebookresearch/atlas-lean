@@ -9,3 +9,4 @@ Acting on the immune system at one tissue site: regulatory T cell recruitment an
 - [Recruit and expand: a two-signal local strategy for Treg](./recruit-and-expand-local-treg-strategy.md)
 - [Regulatory T cells and the logic of local tolerance](./regulatory-t-cells-and-peripheral-tolerance.md)
 - [Dosing and sampling the same tissue site with one platform](./theranostic-microneedle-sampling.md)
+- [CD8-to-CD4 T-cell ratio in patch-recovered fluid](cd8-to-cd4-ratio-in-patch-recovered-fluid.md)

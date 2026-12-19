@@ -17,6 +17,7 @@ Research level. The same patch format appears in this field for immunostimulatio
 
 - [Recruit and expand: a two-signal local strategy for Treg](./recruit-and-expand-local-treg-strategy.md)
 - [Species, model system and the scope of a preclinical claim](../preclinical-model-systems/species-and-model-system-scope.md)
+- [CD8-to-CD4 T-cell ratio in patch-recovered fluid](./cd8-to-cd4-ratio-in-patch-recovered-fluid.md)
 
 ## Proof depends on
 
@@ -24,7 +25,10 @@ None.
 
 ## Expansion
 
+
 To be quantitative this needs: a capture model relating recovered cells to local tissue composition, with efficiency and its variability; calibration with limits of detection and quantification; the time resolution achievable by repeated application; and, if a readout is to drive dosing, a control formulation with the measurement delay made explicit. The non-significant ratio result shows that the sampling arm's sensitivity is itself a quantity to be characterized.
+
+The adaptive readout is defined as a ratio of T-cell frequencies measured in patch-recovered fluid, not as a ratio measured directly in tissue.
 
 ## Sources
 
