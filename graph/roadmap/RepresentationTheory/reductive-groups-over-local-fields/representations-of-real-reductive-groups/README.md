@@ -21,3 +21,4 @@ Admissible representations of real reductive groups such as U(p, q): Harish-Chan
 - [(g, K)-modules, the centre of the enveloping algebra and Harish-Chandra's homomorphism](g-k-modules-and-harish-chandra-homomorphism.md)
 - [Hermitian symmetric spaces and their compact duals](hermitian-symmetric-spaces.md)
 - [Atiyah's L²-index theorem and cocompact lattices of semisimple groups](atiyah-l2-index-theorem-and-cocompact-lattices.md)
+- [Unital corners of the archimedean Hecke algebra](unital-corners-of-the-archimedean-hecke-algebra.md)
