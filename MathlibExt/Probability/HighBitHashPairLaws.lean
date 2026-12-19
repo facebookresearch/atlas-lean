@@ -19,8 +19,9 @@ import Mathlib.Tactic
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21 and Proposition 3.24, pp. 64–65; §3.6, Problem 3.4, p. 74. Vadhan proves
 pairwise independence for affine maps over a finite field and defines an approximate pointwise
-condition. This high-bit family instead uses odd units modulo a power of two; its pair counts and
-their dependence on the inputs are derived here.
+condition. The multiply-add-shift scheme with odd multipliers modulo a power of two, including
+the orbit of a word difference under odd multipliers, is due to Thorup (not read; unverified).
+The exact pair counts and their dependence on the inputs are new results proved here.
 -/
 
 open Finset Equiv
@@ -41,7 +42,8 @@ $ax+b$ divided by $2^s$. For $s≤w$ this is a high-bit value of width $w-s$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64, prescribes joint output laws. This modular-word hash is not the
-field construction of Proposition 3.24. -/
+field construction of Proposition 3.24; the multiply-add-shift construction with odd multipliers
+is due to Thorup (not read; unverified). -/
 @[expose] public def high {w : ℕ} (s : ℕ) (k : (Word w)ˣ × Word w) (x : Word w) :=
   ((k.1 : Word w) * x + k.2).val / 2 ^ s
 
@@ -113,8 +115,8 @@ natural-valued test over all odd multipliers visits each canonical difference
 $2^v(2j+1)$, $0≤j<2^r$, exactly $2^v$ times. This includes the highest valuation $v=w-1$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.5.2, Proposition 3.24, p. 65, normalizes a nonzero difference in a field. This orbit identity
-handles the noninvertible power-of-two factor in a word. -/
+§3.5.2, Proposition 3.24, p. 65, normalizes a nonzero difference in a field. The orbit of a word
+difference under odd multipliers is due to Thorup (not read; unverified). -/
 public theorem orbit {w v r t : ℕ} (hw : w = v + r + 1) {δ : Word w} (ht : Odd t)
     (hd : δ.val = 2 ^ v * t) (f : Word w → ℕ) :
     (∑ a : (Word w)ˣ, f (a * δ)) =
@@ -201,8 +203,7 @@ private theorem bin_sum {w m s : ℕ} (hw : w = m + s) (a : Fin (2 ^ m)) (k : �
 
 /-- **One-key uniformity from the offset.**
 At any fixed unit multiplier on $w=m+s$ bits, each $m$-bit value occurs for exactly
-$2^s$ offsets at any one input, hence has probability $2^{-m}$. The uniform offset is
-essential for this claim at the input zero. The statement includes $w=0$.
+$2^s$ offsets at any one input, hence has probability $2^{-m}$. The statement includes $w=0$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.5.2, Definition 3.21, p. 64, requires uniform marginals. Here uniformity comes from
