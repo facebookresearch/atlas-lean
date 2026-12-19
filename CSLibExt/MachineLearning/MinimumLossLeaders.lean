@@ -148,8 +148,8 @@ tied at the minimum after the last round. This includes the rule choosing the le
 
 Source: Blum and Mansour, [*Learning, Regret Minimization, and Equilibria*](http://www.cs.cmu.edu/~avrim/ML10/regret-chapter.pdf),
 *Algorithmic Game Theory* (2007), Chapter 4, Theorem 4.2 and its proof, pp. 9–10 of the
-author-hosted chapter, give the bound and leader-count invariant for the least-index tie rule.
-Here the inequality for every selection from the tied set, including $T=0$, is proved. -/
+author-hosted chapter, for the least-index rule. The proof uses only that the chosen action is a
+current leader, so it gives this bound for every selection from the tied set. -/
 theorem greedy_bound (b : ℕ → Fin n → Bool) (pick : ℕ → Fin n)
     (hp : ∀ t, pick t ∈ leaders b t) (T : ℕ) :
     (∑ t ∈ range T, if b t (pick t) then 1 else 0) + (leaders b T).card ≤ n * best b T + n ∧
@@ -179,9 +179,10 @@ total loss on the whole sequence.
 The leaders are recomputed after every round, including rounds on which they all lose.
 
 Source: Blum and Mansour, [*Learning, Regret Minimization, and Equilibria*](http://www.cs.cmu.edu/~avrim/ML10/regret-chapter.pdf),
-*Algorithmic Game Theory* (2007), Chapter 4, Theorem 4.4, pp. 10–11 of the author-hosted chapter,
-states the natural-logarithm inequality for binary losses. The bound with the explicit $H_n$
-coefficient, including the zero-horizon case, is proved here. -/
+*Algorithmic Game Theory* (2007), Chapter 4, Theorem 4.4 and its proof, pp. 10–11 of the
+author-hosted chapter. The theorem states the natural-logarithm bound. Its proof bounds the loss
+between successive increases of the minimum by $1/n + \dots + 1$, which gives this harmonic
+form. -/
 theorem uniform_bound (b : ℕ → Fin n → Bool) (T : ℕ) :
     let R := ∑ t ∈ range T, (((leaders b t).filter (fun i => b t i = true)).card : ℝ) /
       (leaders b t).card
