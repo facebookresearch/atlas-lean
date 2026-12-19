@@ -14,7 +14,8 @@ public import MathlibExt.ModelTheory.SetTheory.Language
 
 The membership language and the six finite Zermelo axioms are reused from
 `Zermelo`. The regularity and choice axioms and the full separation and
-replacement schemas are actual Mathlib first-order sentences. Every finite parameter tuple is universally
+replacement schemas are actual Mathlib first-order sentences. Every finite
+parameter tuple is universally
 closed. Schema formulas may have arbitrary unbounded quantifiers. Choice is
 expressed by a set of Kuratowski pairs choosing exactly one member from each
 nonempty set in a given family, with no extraneous pairs.
