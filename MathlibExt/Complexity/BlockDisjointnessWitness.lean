@@ -33,8 +33,12 @@ $D\le4^{-m}$ and at most $2^c$ accepting leaves force $c\ge m$. The cover need n
 disjoint; the counting argument only uses its predicates, not their internal structure.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
-The statement and proof here are this formalization’s own. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644), Ch. 5,
+the paragraph after Lemma 5.9 (pp. 68–69 of the authors' early draft) (not read; unverified),
+for the counting argument: the disjoint inputs have probability $2^{-m}$, the block sign is
+constant on them, and summing over a cover of the disjoint inputs bounds its size. Derived here:
+the arbitrary uniform seed with a site map, covering predicates that need not be disjoint, and
+the per-leaf bound $D$. -/
 theorem block_disjointness_witness {R L : Type*} [Fintype R] [Nonempty R] [Fintype L]
     (m b : ℕ) (site : R → Fin m → Fin b)
     (leaf : L → R → (Fin m → Fin b → Bool) → Bool) (D : ℝ) (d0 : 0 ≤ D) :
