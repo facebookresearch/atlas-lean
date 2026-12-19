@@ -25,3 +25,4 @@
 - [Finite-set criteria for uniform property Gamma](finite-set-criteria-for-uniform-gamma.md)
 - [Reindexing a scalar trace split](reindexing-a-scalar-trace-split.md)
 - [Single-projection criterion for uniform property Gamma](single-projection-criterion-for-uniform-gamma.md)
+- [Single-contraction criterion for uniform property Gamma](single-contraction-criterion-for-uniform-property-gamma.md)
