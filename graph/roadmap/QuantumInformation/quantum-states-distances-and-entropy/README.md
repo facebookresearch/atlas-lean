@@ -17,3 +17,7 @@
 - [Matrix product states and parent Hamiltonians](matrix-product-states-and-parent-hamiltonians/README.md)
 - [Quantum metrology and Fisher information](quantum-metrology-and-fisher-information/README.md)
 - [Quantum learning, tomography and barren plateaus](quantum-learning-tomography-and-barren-plateaus/README.md)
+- [Separable states are the convex hull of pure product states](separable-states-convex-hull.md)
+- [Compactness of separable states](compactness-of-separable-states.md)
+- [Entanglement of bipartite density operators](entanglement-of-bipartite-density-operators.md)
+- [Pure product states have Schmidt rank one](pure-product-states-schmidt-rank-one.md)

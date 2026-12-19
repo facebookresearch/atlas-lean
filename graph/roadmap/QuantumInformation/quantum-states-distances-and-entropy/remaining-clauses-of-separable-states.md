@@ -4,18 +4,17 @@ Separability of states, entanglement of pure states, and the equivalence of sepa
 pure states are separate definitions and results and are not part of this node. This node collects only the remaining
 clauses.
 
-## Expansion
+## Depends on
 
-A sound expansion has separate pages for:
-
-1. **Convexity and compactness.** The set of separable density operators on $X \otimes Y$ (finite-dimensional) is the convex
-   hull of the pure product states $xx^* \otimes yy^*$ and is convex and compact.
-2. **Entangled mixed states.** A density operator on $X \otimes Y$ is entangled exactly when it is not separable.
-3. **Schmidt rank.** A pure state is a product state if and only if its Schmidt rank is $1$.
+- [Separable states](separable-states.md)
+- [Entanglement of bipartite density operators](entanglement-of-bipartite-density-operators.md)
 
 ## Proof depends on
 
 - [Schmidt decomposition](../quantum-foundations/schmidt-decomposition.md)
+- [Separable states are the convex hull of pure product states](separable-states-convex-hull.md)
+- [Compactness of separable states](compactness-of-separable-states.md)
+- [Pure product states have Schmidt rank one](pure-product-states-schmidt-rank-one.md)
 
 ## Sources
 
