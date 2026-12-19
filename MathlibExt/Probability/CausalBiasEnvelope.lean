@@ -21,15 +21,21 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 §6.1.1, Proposition 6.6, p. 170. Vadhan proves an obstruction for extracting a single unbiased bit
 from unpredictable bits. Here the computations depend on the supplied payoff; the full attainable
 interval and the path relabeling theorem are derived rather than attributed to the proposition.
+
+Remarks not stated by any declaration here: in `endpoint_perm` the multiset of leaf masses is
+that of independent bits of bias $d$, but the law of the output word need not be a product law
+in its original labeling. The joint optimum in `concentration` need not maximize the probability
+of a prescribed event, since the maximizing event can depend on how leaves are labeled.
 -/
 
 @[expose] public section
 namespace ProbabilityTheory.CausalBiasEnvelope
 open Finset
 
-/-- **Conditional probability policy.** A policy supplies the probability of a true next bit
-after each finite Boolean history, written in chronological order. For bias limit $d$, the
-admissible probabilities belong to $[d,1 - d]$ at every history.
+/-- **Conditional probability policy.** A real-valued transition assignment: a real number
+for each finite Boolean history, written in chronological order, read as the weight of a true
+next bit. The type allows any real values; the theorems assume `p h ∈ Icc d (1-d)` at every
+history `h`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.6, p. 170, uses unpredictable-bit sources. This representation assigns
@@ -68,9 +74,11 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 payoff trees is used here. -/
 def blend (r a b : ℝ) := (1-r)*a+r*b
 
-/-- **Expected terminal payoff.** For a finite Boolean word and a real-valued score $f$,
-average its two continuations using the probability selected by the policy at that prefix.
-At length zero, evaluate the score at the empty word.
+/-- **Recursive weighted average of a terminal payoff.** For a real-valued score $f$ on
+length-$n$ Boolean words, at length zero evaluate the score at the empty word; at length $n+1$
+take $(1-r)$ times the value of the false continuation plus $r$ times the value of the true
+continuation, where $r$ is the policy's value at the empty history. This is an expectation
+when every value of the policy lies in $[0,1]$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.6, p. 170, studies the output bit of a fixed extractor. Real scores and
@@ -161,10 +169,10 @@ private lemma varies (n : ℕ) (f : W n → ℝ) (p q : Policy) :
     · apply ih
 
 /-- **All attainable values form the full closed Bellman interval.** Fix $0\le d\le1/2$ and
-a real score on length-$n$ bit words. Its attainable expectation ranges from minus the upper
-envelope for the negated score to the upper envelope for the score. Both endpoints have
-policies using only $d$ and $1 - d$; interior values need not use endpoint transitions. The
-result also covers zero-length words and a degenerate probability interval.
+a real score $f$ on length-$n$ bit words. The set of values `value p n f` over policies $p$ with
+$p(s)\in[d,1-d]$ at every history $s$ is exactly the closed interval from minus the upper
+envelope for the negated score to the upper envelope for $f$. The result also covers
+zero-length words and $d = 1/2$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.6, p. 170, proves an existential bias obstruction for a single output bit.
@@ -192,8 +200,9 @@ theorem interval {d : ℝ} (hd : 0 ≤ d) (hhalf : d ≤ 1 / 2) (n : ℕ) (f : (
 
 
 /-- **Mass of a complete path.** Multiply the successive transition probabilities, using the
-entire prefix as the policy history. The empty path has mass one. For probabilities in the
-unit interval this is the joint law, even when the successive bit values are dependent.
+entire prefix as the policy history: a true bit contributes the policy's value $r$ at its
+prefix and a false bit contributes $1-r$. The empty path has mass one. When every value of the
+policy lies in $[0,1]$, `normalized` proves that these masses are nonnegative and sum to one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.6, p. 170, constrains the next bit after a prefix. This finite path
@@ -202,9 +211,8 @@ noncomputable def mass (p : Policy) : (n : ℕ) → W n → ℝ
   | 0,_ => 1
   | n+1,x => (if x 0 then p [] else 1-p []) * mass (child p (x 0)) n (Fin.tail x)
 
-/-- **Expectation against the joint law.** For an arbitrary policy and a real score on all
-$n$-bit words, backward evaluation equals the sum of payoff times path mass over the leaves.
-The masses sum to one; if every policy probability lies in $[0,1]$, they are nonnegative.
+/-- **Backward evaluation as a sum over leaves.** For an arbitrary policy and a real score on
+all $n$-bit words, backward evaluation equals the sum of payoff times path mass over the leaves.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.6, p. 170, treats the probability of an output event. This identity for the
@@ -251,10 +259,8 @@ private def flip (b : Bool) : Bool ≃ Bool :=
   if b then Equiv.refl Bool else ⟨not,not,Bool.not_not,Bool.not_not⟩
 
 /-- **Endpoint policies permute the iid path masses.** If every conditional probability is
-either $d$ or $1 - d$, there is a bijection on length-$n$ words carrying this policy's mass
-to that of $n$ independent bits of bias $d$. It may swap children differently at different
-prefixes. Consequently the multiset of leaf probabilities is identical, but the law of the
-output word need not be a product law in its original labeling.
+either $d$ or $1 - d$ (for any real $d$), there is a bijection on length-$n$ words carrying
+this policy's mass at each word to the mass of its image under the constant policy $d$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.6, p. 170, concerns unpredictable-bit sources. This path-bijection property
@@ -282,11 +288,11 @@ theorem endpoint_perm (d : ℝ) (n : ℕ) (p : Policy) (hp : ∀ s, p s = d ∨ 
     have ec (b : Bool) : child (fun _ ↦ d) b = fun _ ↦ d := rfl
     simpa [C,v,mass,Fin.consEquiv,ec] using congrArg₂ (·*·) (H b) (eq b y)
 
-/-- **The largest mass carried by a set of a fixed size.** Among every set of $k$ words
-and every causal policy with $d\le p\le1 - d$, where $0\le d\le1/2$ and $k\le2^n$, the largest
-set probability equals the largest mass of a $k$-element set under iid bias $d$. In particular
-a constant policy attains this joint optimum. This need not maximize the probability of a
-*prescribed* event: the maximizing event can depend on how leaves are labeled.
+/-- **The largest mass carried by a set of a fixed size.** Let $0\le d\le1/2$ and $k\le2^n$.
+There is a set $T$ of $k$ length-$n$ words such that $d\in[d,1-d]$ (so the constant policy
+$d$ is admissible), and for every policy $p$ with $p(h)\in[d,1-d]$ at every history $h$ and every
+set $S$ of $k$ words, the sum of the masses of $S$ under $p$ is at most the sum of the masses
+of $T$ under the constant policy $d$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §6.1.1, Proposition 6.6, p. 170, addresses a fixed bit extractor. The extremum over event sizes
