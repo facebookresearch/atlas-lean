@@ -16,7 +16,8 @@ For the hardness side, the absence of a WNU polymorphism of the core yields no T
 - [The Feder–Vardi Dichotomy Conjecture and its algebraic form](feder-vardi-dichotomy-conjecture.md)
 - [Cores of finite relational structures](cores-of-finite-relational-structures.md)
 - [Weak near-unanimity, Taylor, Siggers and cyclic operations on a finite set](wnu-taylor-siggers-cyclic-operations.md)
-- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](polymorphism-clone-of-a-finite-structure.md)
+- [Polymorphism family Pol(A) of a finite relational structure](polymorphism-clone-of-a-finite-structure.md)
+- [Is Polymorphism](is-polymorphism.md)
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
 - [Finite relational templates and the homomorphism problem CSP(A)](finite-templates-and-csp-of-a.md)
 
@@ -27,6 +28,7 @@ For the hardness side, the absence of a WNU polymorphism of the core yields no T
 - [Siggers: a finite algebra is Taylor iff it has a 6-ary Siggers term](siggers-six-ary-taylor-term.md)
 - [Every finite structure has a unique core, and constants can be added to a core without changing CSP complexity](core-uniqueness-and-adding-constants.md)
 - [Barto–Opršal–Pinsker: pp-constructibility is captured by minion homomorphisms of polymorphisms](barto-oprsal-pinsker-pp-constructions-minion-homomorphisms.md)
+- [Is Idempotent](is-idempotent.md)
 
 ## Sources
 

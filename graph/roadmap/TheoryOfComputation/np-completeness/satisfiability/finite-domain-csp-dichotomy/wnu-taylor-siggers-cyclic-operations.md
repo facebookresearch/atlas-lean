@@ -16,7 +16,9 @@ The WNU, Siggers and cyclic conditions are systems of height-1 identities (idemp
 
 ## Depends on
 
-- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](polymorphism-clone-of-a-finite-structure.md)
+- [Polymorphism family Pol(A) of a finite relational structure](polymorphism-clone-of-a-finite-structure.md)
+- [Operation](operation.md)
+- [Is Idempotent](is-idempotent.md)
 - [Minions, minion homomorphisms and pp-constructions](minions-minion-homomorphisms-pp-constructions.md)
 
 ## Sources

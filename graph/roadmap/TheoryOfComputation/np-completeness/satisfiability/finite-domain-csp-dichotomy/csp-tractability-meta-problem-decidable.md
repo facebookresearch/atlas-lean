@@ -8,7 +8,8 @@ $\mathbb{A}$ and its core $\mathbb{C}$ are homomorphically equivalent, so compos
 
 ## Depends on
 
-- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](polymorphism-clone-of-a-finite-structure.md)
+- [Polymorphism family Pol(A) of a finite relational structure](polymorphism-clone-of-a-finite-structure.md)
+- [Is Polymorphism](is-polymorphism.md)
 - [Finite relational templates and the homomorphism problem CSP(A)](finite-templates-and-csp-of-a.md)
 - [The complexity class P](../../../complexity-classes/the-classes-p-np-and-conp/p.md)
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
@@ -19,6 +20,8 @@ $\mathbb{A}$ and its core $\mathbb{C}$ are homomorphically equivalent, so compos
 - [Siggers: a finite algebra is Taylor iff it has a 6-ary Siggers term](siggers-six-ary-taylor-term.md)
 - [Barto–Opršal–Pinsker: pp-constructibility is captured by minion homomorphisms of polymorphisms](barto-oprsal-pinsker-pp-constructions-minion-homomorphisms.md)
 - [Every finite structure has a unique core, and constants can be added to a core without changing CSP complexity](core-uniqueness-and-adding-constants.md)
+- [Is Idempotent](is-idempotent.md)
+- [Polymorphisms clone wanted](polymorphisms-clone-wanted.md)
 
 ## Sources
 

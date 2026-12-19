@@ -5,7 +5,8 @@ For a finite algebra $\mathbf{A}$ let $f_{\mathbf{A}}(n)$ be the least size of a
 ## Depends on
 
 - [Quantified constraint satisfaction QCSP(Γ) over a finite constraint language](quantified-csp-over-finite-language.md)
-- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](../finite-domain-csp-dichotomy/polymorphism-clone-of-a-finite-structure.md)
+- [Polymorphism family Pol(A) of a finite relational structure](../finite-domain-csp-dichotomy/polymorphism-clone-of-a-finite-structure.md)
+- [Is Idempotent](../finite-domain-csp-dichotomy/is-idempotent.md)
 - [The complexity class NP](../../../complexity-classes/the-classes-p-np-and-conp/np.md)
 
 ## Sources

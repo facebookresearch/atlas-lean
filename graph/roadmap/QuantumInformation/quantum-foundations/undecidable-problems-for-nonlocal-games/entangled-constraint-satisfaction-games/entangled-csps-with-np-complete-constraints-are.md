@@ -16,7 +16,8 @@ The source states the theorem with the hypothesis that $\mathrm{CSP}(\Gamma)_{1,
 
 - [Constraint system games and entangled constraint satisfaction problems](constraint-system-games-and-entangled-csps.md)
 - [Finite relational templates and the homomorphism problem CSP(A)](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/finite-templates-and-csp-of-a.md)
-- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/polymorphism-clone-of-a-finite-structure.md)
+- [Polymorphism family Pol(A) of a finite relational structure](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/polymorphism-clone-of-a-finite-structure.md)
+- [Is Polymorphism](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/is-polymorphism.md)
 - [Weak near-unanimity, Taylor, Siggers and cyclic operations on a finite set](../../../../TheoryOfComputation/np-completeness/satisfiability/finite-domain-csp-dichotomy/wnu-taylor-siggers-cyclic-operations.md)
 - [Recognizability by multi-stack machines](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-recognizable.md)
 - [Polynomial-time reduction between promise problems](../../../../TheoryOfComputation/randomized-and-quantum-complexity/local-hamiltonian-problem/promise-reduces.md)

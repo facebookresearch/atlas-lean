@@ -10,7 +10,9 @@ Assuming a Taylor term, the free algebra on two generators has no projection-lik
 
 - [Weak near-unanimity, Taylor, Siggers and cyclic operations on a finite set](wnu-taylor-siggers-cyclic-operations.md)
 - [Cores of finite relational structures](cores-of-finite-relational-structures.md)
-- [Polymorphisms of a finite structure and its polymorphism clone Pol(A)](polymorphism-clone-of-a-finite-structure.md)
+- [Polymorphism family Pol(A) of a finite relational structure](polymorphism-clone-of-a-finite-structure.md)
+- [Is Polymorphism](is-polymorphism.md)
+- [Is Idempotent](is-idempotent.md)
 
 ## Proof depends on
 
