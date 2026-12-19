@@ -1,6 +1,6 @@
 # Pointwise actions on finite subsets
 
-Let $M$ be a monoid acting on a set $X$, with decidable equality on both $M$ and $X$. The finite subsets of $M$ form a monoid under pairwise products, with identity $\{1\}$, and act on finite subsets of $X$. The image of $S$ under a finite scalar set $A$ consists of all $a\cdot x$ with $a\in A$ and $x\in S$, without repetitions. This action includes empty subsets.
+Let $M$ be a monoid acting on a set $X$, with decidable equality on both $M$ and $X$. The finite subsets of $M$ form a monoid under pairwise products, with identity $\{1\}$, and act on finite subsets of $X$. For finite subsets $A\subseteq M$ and $S\subseteq X$, the image of $S$ under $A$ consists of all $a\cdot x$ with $a\in A$ and $x\in S$, without repetitions. This action includes empty subsets.
 
 ## Idea
 

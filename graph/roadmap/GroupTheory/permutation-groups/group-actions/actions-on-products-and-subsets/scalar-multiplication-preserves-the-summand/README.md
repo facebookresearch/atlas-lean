@@ -1,6 +1,6 @@
 # Scalar multiplication preserves the summand
 
-Let $I$ index a family of sets $X_i$, and let a set $M$ of scalars be equipped with an operation $M\times X_i\to X_i$ on each summand. On the disjoint union the scalar operation satisfies $m\cdot(i,x)=(i,m\cdot x)$ for every $i\in I$, $x\in X_i$ and $m\in M$. No multiplication on $M$ is needed.
+Let $I$ be a set indexing a family of sets $X_i$ in a common universe, and let a set $M$ of scalars be equipped with an operation $M\times X_i\to X_i$ on each summand. On the disjoint union the scalar operation satisfies $m\cdot(i,x)=(i,m\cdot x)$ for every $i\in I$, $x\in X_i$ and $m\in M$. No multiplication on $M$ is needed.
 
 ## Idea
 

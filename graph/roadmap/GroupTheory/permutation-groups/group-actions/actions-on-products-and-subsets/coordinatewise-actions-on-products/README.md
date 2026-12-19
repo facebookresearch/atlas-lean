@@ -1,6 +1,6 @@
 # Coordinatewise actions on products
 
-Let $M$ be a monoid and let $(X_i)_{i\in I}$ be any family of sets, each with an action of $M$. On the Cartesian product $\prod_{i\in I} X_i$, the action of $m\in M$ takes a tuple $x$ to the tuple with $i$th coordinate $m\cdot x_i$. The identity and multiplication act according to the corresponding laws in each coordinate. This includes the empty family.
+Let $I$ be a set indexing a family of sets $X_i$ in a common universe, and let a monoid $M$ act on each $X_i$. On the Cartesian product $\prod_{i\in I} X_i$, the action of $m\in M$ takes a tuple $x$ to the tuple with $i$th coordinate $m\cdot x_i$. The identity and multiplication act according to the corresponding laws in each coordinate. This includes the empty family.
 
 ## Idea
 

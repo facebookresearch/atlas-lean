@@ -1,6 +1,6 @@
 # Adjoining a fixed point to a scalar action
 
-Let $X$ be a set equipped with a scalar operation by a set $M$. Adjoin a new point $\bot$ and extend each scalar map by applying it on the copy of $X$ and leaving the new point alone. For every $m\in M$, the extended operation satisfies $m\cdot\bot=\bot$.
+Let $X$ carry a scalar operation $M\times X\to X$, and adjoin a new point $\bot$ to $X$. For every $m\in M$, the induced operation satisfies $m\cdot\bot=\bot$.
 
 ## Idea
 
