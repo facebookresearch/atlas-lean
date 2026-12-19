@@ -6,8 +6,7 @@ Here simplicity means that the zero ideal and the whole ring are distinct and ar
 
 ## Related results
 
-- [Simplicity of a ring and its two-sided ideals](simple-ring.md)
-- [Full matrix rings over simple rings are simple](https://github.com/facebookresearch/atlas-lean/blob/d14f087f884d8807995fc99bcd4a956de35a4dc7/graph/roadmap/Algebra/associative-algebras/simple-and-semisimple-rings/two-sided-ideals-of-full-matrix-rings/matrix-simplicity.md)
+- [Simplicity of a ring and its two-sided ideals](../simple-ring.md)
 
 ## Sources
 

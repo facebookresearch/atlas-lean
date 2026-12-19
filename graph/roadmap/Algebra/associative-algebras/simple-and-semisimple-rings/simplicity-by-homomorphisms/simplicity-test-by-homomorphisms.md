@@ -9,7 +9,7 @@ The targets in the test may have nonassociative multiplication. Nontrivial means
 
 ## Related results
 
-- [Simplicity of a ring and its two-sided ideals](simple-ring.md)
+- [Simplicity of a ring and its two-sided ideals](../simple-ring.md)
 
 ## Sources
 
