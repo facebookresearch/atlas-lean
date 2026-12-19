@@ -30,9 +30,6 @@ $\mathcal{T}$ at every process, for every $n$. *LTL$\setminus$X* is LTL without 
 distinguishes four forms of parameterized specifications with an LTL$\setminus$X body: (a) $\forall i.\ \varphi(i)$,
 (b) $\forall i.\ \varphi(i, i+1)$, (c) $\forall i \neq j.\ \varphi(i, j)$, (d) $\forall i \neq j.\ \varphi(i, i+1, j)$.
 
-By a cutoff theorem of Emerson and Namjoshi, for implementations with fair token passing, parameterized realizability for
-these four forms reduces to isomorphic realizability in rings of size at most $2$, $3$, $4$ and $5$, respectively.
-
 ## Depends on
 
 - [Formulas of linear temporal logic](../../../Logic/temporal-logic/linear-temporal-logic/formula.md)
@@ -43,4 +40,4 @@ None.
 
 ## Sources
 
-- S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version arXiv:1401.3588v2: Section 2.1 (architectures, implementations, composition, asynchronous systems, token rings), Section 3.1 (parameterized token rings and specifications, isomorphic and parameterized synthesis), Theorem 3.2 (Emerson and Namjoshi) and Corollary 3.3.
+- S. Jacobs and R. Bloem, "Parameterized synthesis", *Logical Methods in Computer Science* 10(1), paper 12, 2014, doi:10.2168/LMCS-10(1:12)2014; numbering of the version arXiv:1401.3588v2: Section 2.1 (architectures, implementations, composition, asynchronous systems, token rings), Section 3.1 (parameterized token rings and specifications, isomorphic and parameterized synthesis), and Theorem 3.2 and Corollary 3.3 for the four forms (a)–(d) of specifications.
