@@ -14,16 +14,22 @@ When $A$ is a sufficiently Zariski-dense $K$-approximate subgroup of an almost s
 
 ## Depends on
 
-None.
+- [Normal subgroup](../../group-basics/normal-subgroup.md)
 
 ## Proof depends on
 
 - [Escape from proper algebraic subvarieties in algebraic groups](escape-from-subvarieties-lemma.md)
 - [Tao's non-commutative tripling-to-approximate-subgroup theorem](tao-noncommutative-tripling-approximate-subgroup.md)
+- [Product-conjugation phenomenon for varieties](product-conjugation-phenomenon-for-varieties.md)
+- [Larsen–Pink inductive step for symmetric subsets](larsen-pink-inductive-step.md)
 
 ## Expansion
 
-Decompose Breuillard–Green–Tao (2011, Section 4) into: (1) algebraic-geometry complexity bounds (Bézout's theorem) controlling degrees and component counts of intersections and conjugates $g V g^{-1} \cap W$, (2) the product-conjugation phenomenon for varieties (BGT Lemma 3.12), (3) the inductive step (BGT Lemma 4.2) replacing a pair $(V^-, V^+)$ with simpler subvarieties satisfying $|A \cap V^-|\,|A \cap V^+| \le 4 |A^4 \cap \tilde{V}^-|\,|A^4 \cap \tilde{V}^+|$, and (4) termination of the induction in $O_M(1)$ steps yielding $|A \cap V| \le C |A^C|^{\dim V / \dim \mathbf{G}}$.
+- Define varieties of complexity at most $M$: sets $V\setminus W\subseteq\mathbb P^n(k)$ where $V$ and $W$ are projective varieties of complexity at most $M$, that is, common zero sets in $\mathbb P^n(k)$ of $m$ homogeneous polynomials of degree at most $M$ with $0\le n,m\le M$ (Breuillard, Green and Tao, 2011, Section 3, definition of varieties).
+- Define constructible sets of complexity at most $M$: Boolean combinations of at most $M$ projective varieties of complexity at most $M$ (Breuillard, Green and Tao, 2011, Section 3, definition of varieties).
+- Define regular maps of complexity at most $M$: for varieties $V\subseteq\mathbb P^n(k)$ and $W\subseteq\mathbb P^m(k)$ of complexity at most $M$, maps $f:V\to W$ such that $V$ is covered by at most $M$ varieties $V_j$ of complexity at most $M$, each $f(V_j)$ lies in a standard affine chart of $\mathbb P^m(k)$, and on $V_j$ the map $f$ is $(P_{j,1}/Q_{j,1},\ldots,P_{j,m}/Q_{j,m})$ with homogeneous polynomials $P_{j,l},Q_{j,l}$ of equal degree at most $M$ and $Q_{j,l}$ nonvanishing on $V_j$ (Breuillard, Green and Tao, 2011, Section 3, definition of regular maps).
+- Define algebraic groups of complexity at most $M$: varieties of complexity at most $M$ that are groups whose multiplication and inversion are regular maps of complexity at most $M$ (Breuillard, Green and Tao, 2011, Section 3, definition of algebraic groups).
+- Prove that a $0$-dimensional constructible set of complexity at most $M$ is finite of cardinality $O_M(1)$ (Breuillard, Green and Tao, 2011, Section 3, Lemma [Weak Bezout]).
 
 ## Sources
 
