@@ -11,7 +11,7 @@ The coefficient of $x^n$ in $S^\sharp$ is zero when $s_n=0$. This is inversion o
 ## Depends on
 
 - [The Pólya condition on the coefficients of a rational series](multiplicative-coefficient-group.md)
-- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/regular-languages/automata-and-expressions/weighted-automata-and-rational-series/semirings-and-formal-power-series.md), for the support of the series.
+- [Semirings and formal power series on a free monoid](../../../../TheoryOfComputation/automata-and-formal-languages/tree-weighted-and-data-automata/weighted-automata-and-rational-series/part-01/semirings-and-formal-power-series.md), for the support of the series.
 - [Field](../../../rings-and-fields/field.md)
 
 ## Proof depends on
