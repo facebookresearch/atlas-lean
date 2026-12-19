@@ -17,6 +17,8 @@ $$
 \lambda_*(d,\ell)=d^\ell\min_{0\le k\le\ell}\xi_{d,k}.
 $$
 
+The coefficients $\xi_{d,k}$ are nonnegative because $H_d$ is positive semidefinite. The condition covers only dimensions with a positive tail sum $\sum_{k\ge\ell+1}B(d,k)\,\xi_{d,k}$; a zero tail sum lies outside the displayed quotient and is not covered. Where the tail sum is positive, the condition forces $\xi_{d,k}>0$ for every $k\le\ell$. If some $\xi_{d,k}$ with $k\le\ell$ vanishes, for example $\xi_{d,0}=0$ for a kernel of zero mean, then the ratio and $\lambda_*(d,\ell)$ are zero and the condition fails in that dimension; a condition on the target, such as centering, does not change this. The threshold is not modified in these cases.
+
 ## Depends on
 
 - [Degree projections on the data sphere](data-sphere-degree-projections.md)
@@ -30,4 +32,4 @@ None.
 
 ## Sources
 
-- B. Ghorbani, S. Mei, T. Misiakiewicz and A. Montanari, *Linearized two-layers neural networks in high dimension*, [arXiv:1904.12191v3 (2020), §3.2, pp. 15–16, (18), Assumption 3 and (19)](https://arxiv.org/pdf/1904.12191v3#page=15) for the condition; [Theorem 4, (20)](https://arxiv.org/pdf/1904.12191v3#page=16) for the threshold. Journal edition: [The Annals of Statistics 49(2) (2021), 1029–1054](https://doi.org/10.1214/20-AOS1990) (not read; unverified).
+- B. Ghorbani, S. Mei, T. Misiakiewicz and A. Montanari, *Linearized two-layers neural networks in high dimension*, [arXiv:1904.12191v3 (2020), §3.2, pp. 15–16, (18), Assumption 3 and (19)](https://arxiv.org/pdf/1904.12191v3#page=15) for the condition; [Theorem 4, (20)](https://arxiv.org/pdf/1904.12191v3#page=16) for the threshold; [Remark 3.1, p. 16](https://arxiv.org/pdf/1904.12191v3#page=16) for nonnegativity of the coefficients. Journal edition: [The Annals of Statistics 49(2) (2021), 1029–1054](https://doi.org/10.1214/20-AOS1990) (not read; unverified).

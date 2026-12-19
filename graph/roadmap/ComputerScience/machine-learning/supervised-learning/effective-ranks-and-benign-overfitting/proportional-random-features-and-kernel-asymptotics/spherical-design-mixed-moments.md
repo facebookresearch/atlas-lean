@@ -30,7 +30,11 @@ where $I_b$ denotes the $b\times b$ identity matrix and the indicator equals one
 - [Spherical harmonics on the round sphere](../../../../../Analysis/harmonic-analysis/spherical-harmonics/README.md)
 - [Expectation of a product of independent functions factors](../../../../../Probability/laws-of-large-numbers/kolmogorov-s-three-series-theorem/three-series-theorem/integral-mul-of-indep-comp.md)
 
+## Expansion
+
+- The statement is Lemma 12 of arXiv:1904.12191v3 (§10.2, p. 56), an unrefereed preprint; the journal edition was not read. A settled source for the statement, or a refereed proof of it, is needed.
+
 ## Sources
 
-- B. Ghorbani, S. Mei, T. Misiakiewicz and A. Montanari, *Linearized two-layers neural networks in high dimension*, arXiv:1904.12191v3 (2020), [§10.2, Lemma 12 and (141), p. 56](https://arxiv.org/pdf/1904.12191v3#page=56) for both cases and the use of independence; [§§5.1–5.2, p. 20, orthogonality above (31) and (34)](https://arxiv.org/pdf/1904.12191v3#page=20) for the harmonic identities. Journal edition: [The Annals of Statistics 49(2) (2021), 1029–1054](https://doi.org/10.1214/20-AOS1990) (not read; unverified).
+- B. Ghorbani, S. Mei, T. Misiakiewicz and A. Montanari, *Linearized two-layers neural networks in high dimension*, arXiv:1904.12191v3 (2020), [§10.2, Lemma 12 and (141), p. 56](https://arxiv.org/pdf/1904.12191v3#page=56) for both cases as stated here (the lemma's statement) and for its proof, which splits the sum into the terms $i=j$ (addition formula, then orthonormality) and $i\ne j$ (independence, then orthonormality); [§§5.1–5.2, p. 20, orthogonality above (31) and (34)](https://arxiv.org/pdf/1904.12191v3#page=20) for the harmonic identities. Journal edition: [The Annals of Statistics 49(2) (2021), 1029–1054](https://doi.org/10.1214/20-AOS1990) (not read; unverified).
 - F. Dai and Y. Xu, *Spherical Harmonics*, authors' chapter [arXiv:1304.2585v1 (2013), §1, Definition 1.1 and Theorem 1.2, p. 2](https://arxiv.org/pdf/1304.2585v1#page=2), for orthogonality between degrees on the unit sphere. Printed chapter in [*Approximation Theory and Harmonic Analysis on Spheres and Balls*, Springer (2013), pp. 1–27](https://doi.org/10.1007/978-1-4614-6660-4_1) (not read; unverified).
