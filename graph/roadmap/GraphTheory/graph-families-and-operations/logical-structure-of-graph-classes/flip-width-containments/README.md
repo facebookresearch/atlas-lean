@@ -5,6 +5,11 @@ The radius determines what flip-width measures. At radius one, excluding a fixed
 ## Sparse classes
 
 - [Weak sparsity](weak-sparsity.md)
+- [Near-twins](near-twins.md)
+- [Hideouts](hideouts.md)
+- [Hideouts force a flip-width lower bound](hideouts-force-flip-width.md)
+- [Mutual near-twins from radius-one flip-width](radius-one-mutual-near-twins.md)
+- [Radius-one flip-width bounds degeneracy in biclique-free graphs](radius-one-flip-width-bounds-degeneracy.md)
 - [Radius-one flip-width and degeneracy](radius-one-and-degeneracy.md)
 - [Bounded expansion via shallow topological minors](shallow-topological-density.md)
 - [Bounded expansion implies bounded flip-width](bounded-expansion-implies-bounded-flip-width.md)
