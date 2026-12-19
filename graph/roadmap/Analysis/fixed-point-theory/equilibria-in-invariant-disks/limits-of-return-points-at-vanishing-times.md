@@ -20,10 +20,7 @@ In particular $f(p)=0$.
 - [Composition of flow maps](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/maximal-mflow-add.md)
 - [The flow is continuous](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-and-flows/continuous-on-maximal-mflow.md)
 - [Is MIntegral Curve On maximal MIntegral Curve](../../../Geometry/differential-geometry/differentiable-manifolds/integral-curves/integral-curves-of-vector-fields/is-mintegral-curve-on-maximal-mintegral.md)
-
-## Expansion
-
-Attach the choice of nonnegative integers $n_j$ with $0\le t-n_jT_j<T_j$ and the joint limit of $(\sigma n_jT_j,p_j)$ in the proof of Lemma 6.8, pp. 195–196.
+- [Approximating a prescribed time by integer-multiple returns](approximating-a-prescribed-time-by-integer-multiple-returns.md)
 
 ## Sources
 
