@@ -117,9 +117,10 @@ lemma degree_one_apply (x : Edge →₀ ℤ) : degree_one.hom (edgeClass x) =
 
 /-- **The vertical, horizontal and diagonal Klein loops have marked homology coordinates.**
 
-Under the degree-one isomorphism to $\mathbb Z/2\times\mathbb Z$, the vertical loop
-$a$ represents $(1,0)$, the horizontal loop $b$ represents $(0,1)$ and the diagonal
-$c$ represents $(1,1)$. Thus the marked vertical loop, not the horizontal one, is torsion.
+Under the isomorphism from the integral degree-one homology to $\mathbb Z/2\times\mathbb Z$
+that sends the class of $x_a a+x_b b+x_c c$ to $((x_a+x_c) \bmod 2,\ x_b+x_c)$, the vertical
+loop $a$ represents $(1,0)$, the horizontal loop $b$ represents $(0,1)$ and the diagonal
+$c$ represents $(1,1)$.
 
 Source: Derived here for the construction posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,

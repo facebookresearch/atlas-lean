@@ -115,8 +115,13 @@ private lemma fold_rep {k : ℕ} (x : Cell k) : foldCell (representative x) = x 
 
 Take one copy of each ordered subface of each triangle. Identify the vertical edges,
 the horizontal edges and the two copies of the diagonal in their marked directions,
-including all restrictions of these identifications. The resulting quotient in each
-degree is in bijection with the corresponding simplex labels of the two-triangle model.
+including all restrictions of these identifications. The model has one vertex, the three
+edges $a, b, c$, the two triangles, and no simplices above dimension two. In each degree
+this is the bijection from the quotient to the simplices of the model that sends the class
+of an ordered subface of a triangle to the simplex of the model that this face of the
+triangle is: the single vertex, the edge given by the face lists $(b,c,a)$ (upper
+triangle) and $(a,b,c)$ (lower triangle), where the $j$-th entry is the face opposite
+vertex $j$, or the triangle itself.
 
 Source: Derived here for the construction posed as an exercise in A. Hatcher,
 [Algebraic Topology](https://pi.math.cornell.edu/~hatcher/AT/AT.pdf), online edition,
