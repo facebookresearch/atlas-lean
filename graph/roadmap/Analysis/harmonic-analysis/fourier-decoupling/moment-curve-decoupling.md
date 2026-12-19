@@ -25,7 +25,7 @@ where $\Delta$ ranges over the partition of $[0, 1]$ into intervals of length $\
 - [Orthogonality decoupling for moment-curve intervals](moment-curve-l2-orthogonality.md)
 - [Lower-dimensional decoupling for moment-curve arcs](moment-curve-lower-dimensional-decoupling.md)
 - [Multiscale decoupling quantity for separated moment-curve intervals](moment-curve-multiscale-decoupling-quantity.md)
-- [Averaged decoupling quantity for the moment curve](moment-curve-averaged-decoupling-quantity.md)
+- [Averaged decoupling quantity for the moment curve](moment-curve-ball-average.md)
 - [Multiscale iteration for moment-curve decoupling](moment-curve-multiscale-iteration.md)
 - [The $\ell^2$ decoupling constant for a frequency neighborhood](l2-decoupling-constant.md)
 - [Bourgain–Demeter $\ell^2$ decoupling theorem for the paraboloid](bourgain-demeter-paraboloid-decoupling.md)
