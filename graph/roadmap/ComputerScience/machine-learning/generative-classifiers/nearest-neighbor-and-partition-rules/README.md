@@ -4,7 +4,7 @@ Universal consistency of local averaging classifiers (Stone, k-NN, kernel and hi
 
 - [Chaudhuri-Dasgupta convergence rates for nearest neighbor classification](nearest-neighbor-rates-under-measure-smoothness.md)
 - [Consistency of partitioning (histogram) classification rules](consistency-of-partitioning-classifiers.md)
-- [Cover-Hart asymptotic risk bound for the nearest neighbor rule](cover-hart-nearest-neighbor-risk-bound.md)
+- [Cover-Hart risk bounds for one nearest neighbor](cover-hart-risk/README.md)
 - [No classifier has a universal rate of convergence](no-universal-rate-of-convergence-for-classifiers.md)
 - [Samworth's optimal weighted nearest neighbour classifiers](optimal-weighted-nearest-neighbour-classifiers.md)
 - [Stone's theorem on universal consistency of local averaging rules](stone-universal-consistency-theorem.md)
