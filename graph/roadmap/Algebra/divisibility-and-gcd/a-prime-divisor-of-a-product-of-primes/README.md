@@ -1,6 +1,6 @@
 # A prime divisor of a product of primes
 
-In a commutative monoid with zero and cancellation of nonzero factors, suppose every element of a multiset is prime. Any prime dividing its product is associated to one of its entries.
+Let $M$ be a commutative monoid with zero in which nonzero factors cancel, and let $s$ be a finite multiset of prime elements of $M$. If a prime $p$ divides their product, some entry $q$ of $s$ is associated to $p$: there is a unit $u$ with $pu=q$. Here a unit is an invertible element.
 
 ## Idea
 

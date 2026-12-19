@@ -1,6 +1,6 @@
 # Association by a unit
 
-In a monoid, x and y are associated when x multiplied on the right by some unit is y.
+Let $x,y$ be elements of a monoid. They are associated if $xu=y$ for some unit $u$, that is, an element with a two-sided multiplicative inverse. The unit appears on the right; commutativity is not required.
 
 ## Idea
 

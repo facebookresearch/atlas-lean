@@ -6,7 +6,7 @@
 - [Association by a unit](association-by-a-unit/README.md)
 - [Divisibility in a semigroup](divisibility-in-a-semigroup/README.md)
 - [Divisibility of iterated power differences](divisibility-of-iterated-power-differences/README.md)
-- [Divisibility preorders association classes](divisibility-preorders-association-classes/README.md)
+- [The divisibility preorder on association classes](the-divisibility-preorder-on-association-classes/README.md)
 - [Indecomposable members of a family](indecomposable-members-of-a-family/README.md)
 - [Left cancellation from a trivial zero annihilator](left-cancellation-from-a-trivial-zero-annihilato/README.md)
 - [Normalization detects associates](normalization-detects-associates/README.md)
