@@ -13,7 +13,7 @@ Fix a positive integer $d$. There is an absolutely asymptotically stable finite 
 - [The unit joint-spectral-radius threshold by strict rescaling](unit-threshold-by-strict-rescaling.md)
 - [Semialgebraicity of bounded-complexity Lyapunov certificates](semialgebraicity-of-bounded-lyapunov-certificates.md): the fixed-complexity certificate conditions in real coefficients and matrix entries.
 - [Semialgebraicity of positive definite forms of fixed degree](semialgebraicity-of-positive-definite-forms.md)
-- [The unit joint-spectral-radius threshold is undecidable for two rational matrices](undecidable-unit-threshold-for-two-rational-matrices.md)
+- [Undecidability of the unit joint spectral radius bound in dimension 47](undecidable-joint-radius-bound-in-dimension-47.md)
 - [Quantifier elimination preserves truth over the reals](../../../../Logic/model-theory/quantifier-elimination-for-real-closed-fields/holds-qe.md)
 - [Quantifier elimination produces a quantifier-free formula](../../../../Logic/model-theory/quantifier-elimination-for-real-closed-fields/is-qf-qe.md)
 
