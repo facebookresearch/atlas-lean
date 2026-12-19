@@ -25,7 +25,7 @@ Formalize the linear-middle-term criterion of Koley–Reddy, Theorem 1.2 (p. 116
 
 ## Related results
 
-- [The prime-power exponent bounds the number of irreducible factors](number-of-irreducible-factors.md)
+- [The prime-power exponent bounds the number of irreducible factors](factor-count-for-prime-power-trinomials.md)
 - [Irreducibility of the Selmer family over the rationals](https://github.com/facebookresearch/atlas-lean/blob/af5d156aa1cf126de7ea74a835d8e329040c4051/graph/roadmap/Algebra/polynomials/irreducibility-criteria-for-integer-polynomials/irreducibility-of-unit-trinomials/selmer-over-the-rationals.md)
 
 ## Sources

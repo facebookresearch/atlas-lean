@@ -15,14 +15,9 @@ where the $g_i$ are pairwise distinct and nonreciprocal. In particular no factor
 
 ## Proof depends on
 
-- [Simple roots outside the unit circle for prime-power trinomials](simple-roots-outside-the-unit-circle.md), for simplicity of the roots and the strict lower bound on their moduli.
-- [Prime elements in a commutative monoid with zero](../../../divisibility-and-gcd/prime-elements.md), for prime divisibility in the product of the constant coefficients.
-
-The proof of Theorem 1.3 chooses monic integer factors. The absolute value of each constant coefficient is the product of the moduli of its roots, so it exceeds one. These positive integers multiply to $p^k$, and each therefore uses at least one of the $k$ copies of $p$.
-
-## Expansion
-
-Formalize the factor count and nonreciprocity from Koley–Reddy, Theorem 1.3 (p. 116, proof on p. 118).
+- [Simple roots outside the unit circle for prime-power trinomials](simple-roots-outside-the-unit-circle.md), for separability.
+- [Constant terms in a nontrivial trinomial factorization](constant-terms-of-irreducible-factors.md)
+- Standard facts on polynomials over a field and on finite multisets: a nonzero polynomial is its leading coefficient times the product of its monic irreducible factors, counted with multiplicity; a separable polynomial is squarefree, so no irreducible factor repeats; if each of the $r$ absolute constant coefficients is at least $p$, their product $p^k$ is at least $p^r$; and reversing the coefficients of a monic factor gives constant coefficient one.
 
 ## Related results
 
