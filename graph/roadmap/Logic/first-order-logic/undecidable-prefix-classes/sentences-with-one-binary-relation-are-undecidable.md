@@ -15,7 +15,7 @@ The source's claims beyond the statement above. Börger, Grädel and Gurevich li
 
 ## Proof depends on
 
-- [The prefix class ∀∃∀ with one binary relation is undecidable](the-prefix-class-forall-exists-forall-is.md)
+- [The class of ∀∃∀ sentences over monadic relations and one binary relation is undecidable](kahr-class/kahr-class-is-undecidable.md)
 - [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Expansion

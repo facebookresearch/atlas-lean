@@ -21,7 +21,7 @@ The output pair is $(\alpha^+\wedge C,D)$ in the **same expanded vocabulary**. A
 
 ## Proof depends on
 
-- Undecidability of satisfiability for equality-free relational first-order sentences, already witnessed by [the $\forall\exists\forall$ prefix class with one binary relation and monadic relations](../undecidable-prefix-classes/the-prefix-class-forall-exists-forall-is.md).
+- Undecidability of satisfiability for equality-free relational first-order sentences, already witnessed by [the $\forall\exists\forall$ prefix class with one binary relation and monadic relations](../undecidable-prefix-classes/kahr-class/kahr-class-is-undecidable.md).
 
 ## Related topics
 
