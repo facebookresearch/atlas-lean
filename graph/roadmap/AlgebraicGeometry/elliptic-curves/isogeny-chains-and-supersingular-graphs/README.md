@@ -13,3 +13,4 @@ Cyclic isogenies of prime-power degree and their factorization into chains witho
 - [No loops or double edges in the supersingular 2-isogeny graph when p is 1 mod 840](no-loops-or-double-edges-in-the-supersingular-2-isogeny-graph.md)
 - [A separable isogeny of prime degree is cyclic](prime-degree-separable-isogeny-is-cyclic.md)
 - [Lifting a kernel generator through two non-backtracking steps](two-step-isogeny-kernel-generator-lift.md)
+- [Generators of prime-order subgroups in elliptic curve torsion](generators-of-prime-order-subgroups-in-elliptic-curve-torsion.md)
