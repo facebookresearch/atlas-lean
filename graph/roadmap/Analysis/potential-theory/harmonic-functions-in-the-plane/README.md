@@ -8,6 +8,7 @@
 - [An entire function with a prescribed cubic real part](entire-function-with-a-cubic-real-part.md)
 - [Isolated singularities of planar harmonic functions](isolated-harmonic-singularities/README.md)
 - [Circle averages of harmonic functions on an annulus](exists-circle-average-eq-mul-log-add.md)
+- [The bounded exterior-disc Dirichlet solution tends to the boundary mean](bounded-exterior-disk-solution-and-its-value-at-infinity.md)
 - [Linear combinations of harmonic functions are harmonic](laplacian-linear-combination-eq-zero.md)
 - [Radial Neumann data on a circle](radial-neumann-data-on-a-circle/README.md)
 - [Harmonic Dirichlet modes in a sector](harmonic-dirichlet-modes-in-a-sector/README.md)
