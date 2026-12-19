@@ -10,12 +10,16 @@ Authors: Codex, Boris Alexeev
 /-
 Original license (from the source file): Apache 2.0. Note: This file has been modified.
 Taken from `src/latest/ErdosProblems/Erdos211.lean` (plby/lean-proofs, commit
-f5b3589b536939182bca10e40366452cb6ddc0ec). Changes: the `module` header and `public import`s,
-the namespace `MathlibExt.Geometry.ConnectingLinesLowerBoundErdosProblem211` (upstream has
-none), and the import of `MathlibExt.Geometry.SzemerediTrotter` in place of the upstream
+f5b3589b536939182bca10e40366452cb6ddc0ec). Changes: the `module` header and `public import`s;
+`import Mathlib` replaced by specific imports; the namespace `Erdos211` replaced by
+`MathlibExt.Geometry.ConnectingLinesLowerBoundErdosProblem211Wanted`; the import of
+`MathlibExt.Geometry.SzemerediTrotter` in place of the upstream
 `Util.IncidenceGeometry.SzemerediTrotter` (this file's `SzemerediTrotter` adapter wraps its
-statement). The statements of `connectingLines` and `connectingLinesAtLeastLinearInKN` are
-written for this repository.
+statement); `IsAffineLine`, `LineIncidences` and `IsAffineLine.exists_pair` defined here;
+`erdos_211` renamed `erdos_211_nat`; `connectingLinesAtLeastLinearInKN_holds` added; an unused
+argument of `cross_pairs_le_lines_add_offDiag` removed; the docstring of
+`square_le_eight_mul_lines_of_bounded_richness` rewritten. The statements of `connectingLines`
+and `connectingLinesAtLeastLinearInKN` are written for this repository.
 -/
 
 /-
