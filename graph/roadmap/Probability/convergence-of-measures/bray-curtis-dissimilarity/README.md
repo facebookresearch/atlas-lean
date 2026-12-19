@@ -1,6 +1,5 @@
 # Bray-Curtis dissimilarity
 
-- [Bray–Curtis dissimilarity](bray-curtis.md)
 - [Bray Curtis comm](bray-curtis-comm.md)
 - [Bray Curtis self](bray-curtis-self.md)
 - [Overlap formula for Bray–Curtis](bray-curtis-eq-one-sub-overlap.md)
