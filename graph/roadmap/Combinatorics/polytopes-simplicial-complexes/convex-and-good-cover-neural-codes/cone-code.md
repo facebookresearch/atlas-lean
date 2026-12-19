@@ -13,7 +13,7 @@ Only the singleton is removed, not the other words containing $v$. For any verte
 ## Depends on
 
 - [Finite abstract simplicial complex](../rational-homology-of-simplicial-complexes/is-simplicial-complex.md)
-- [Neural codes and their realizations](neural-codes-and-their-realizations.md)
+- [Neural codes](neural-codes-and-their-realizations.md)
 - [Link](../rational-homology-of-simplicial-complexes/link.md)
 
 ## Proof depends on
