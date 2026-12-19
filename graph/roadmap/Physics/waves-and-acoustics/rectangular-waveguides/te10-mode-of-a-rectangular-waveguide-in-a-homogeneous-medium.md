@@ -18,11 +18,13 @@ So a real propagation constant exists exactly when $\omega \ge \pi / (a\sqrt{\ep
 equations, Faraday's law and the wall conditions hold for every $\beta$; the $y$-component of Ampère's law holds exactly when
 $\beta^2 + (\pi/a)^2 = \omega^2\epsilon\mu$.
 
-## Depends on
+## Expansion
+
+Statement prerequisites:
 
 - [Maxwell's equations in a homogeneous linear medium](maxwell-equations-in-a-homogeneous-linear-medium.md)
 
-## Proof depends on
+Proof prerequisites:
 
 - [Maxwell's equations in a homogeneous linear medium](maxwell-equations-in-a-homogeneous-linear-medium.md)
 
