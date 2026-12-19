@@ -25,7 +25,7 @@ state and bit to outgoing state; normalization requires the reference transition
 This renaming may be different at every clock and does not require transitions to be reversible.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, Chapter 11, Decision Trees, Definitions 11.1–11.2, p. 211 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies Boolean computation.
 The relative-state table is local. Defined here. -/
 abbrev Gate := Bool → Bool → Bool
@@ -36,7 +36,7 @@ normalized state is false; at each next clock the indexed gate consumes the modi
 A true final state differs from the reference verdict for a normalized program.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, Chapter 11, Decision Trees, Definitions 11.1–11.2, p. 211 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies bit inputs. The
 two-state execution is local. Defined here. -/
 def run (g : ℕ → Gate) (S : Finset ℕ) : ℕ → Bool
@@ -49,7 +49,7 @@ reference state to the other state. At each later clock at least one of its two 
 keep the other state off the reference path. Later choices need not use the changed input.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, Chapter 11, Decision Trees, Definitions 11.1–11.2, p. 211 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies Boolean decisions.
 The viable departure test is local. Defined here. -/
 def viable (g : ℕ → Gate) (n j : ℕ) := j < n ∧ g j false true=true ∧
@@ -61,7 +61,7 @@ and every later index before the horizon at which the unchanged bit would reset 
 state to the reference. Viability, checked separately, ensures the changed input works there.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, Chapter 11, Decision Trees, Definitions 11.1–11.2, p. 211 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies bit tests. The
 forced-reset set is local. Defined here. -/
 def mask (g : ℕ → Gate) (n j : ℕ) := insert j ((range n).filter (fun i => j < i ∧ g i true false =
@@ -71,14 +71,12 @@ def mask (g : ℕ → Gate) (n j : ℕ) := insert j ((range n).filter (fun i => 
 Fix a finite horizon and a width-two verifier whose gates send the reference bit and state
 to the reference state at every clock before the horizon. Every viable departure has a
 realizing input differing exactly at its prescribed sites. Every input producing the other
-final state differs at least at every prescribed site for some viable departure. This gives
-the inclusion-minimal alternatives by removing redundant supersets; a departure set need
-not be minimal merely because it is viable.
+final state differs at least at every prescribed site for some viable departure.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
-<https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies Boolean circuits.
-The exact opposite-input cover is local. Proved here. -/
+draft, Chapter 11, Decision Trees, Definitions 11.1–11.2, p. 211 (not read; unverified),
+<https://theory.cs.princeton.edu/complexity/book.pdf>. The exact opposite-input cover is
+local. Proved here. -/
 theorem alternatives (g : ℕ → Gate) (n : ℕ) (zero : ∀ i < n, g i false false = false) :
     (∀ j, viable g n j → run g (mask g n j) n=true) ∧
     ∀ S : Finset ℕ,run g S n=true → ∃ j,viable g n j ∧ mask g n j⊆S := by
@@ -148,11 +146,10 @@ positive denominator scales rational probe multiplicities to nonnegative integer
 opposite input carries at least that denominator times the threshold. There is a bank of that
 many integer audit menus, each meeting the full threshold for every opposite input. Each
 coordinate has exactly the original total stock across the bank, and each menu uses either
-the rounded-down or rounded-up number on that coordinate. Nonnegative linear probe prices
-therefore permit a robust integer menu no dearer than the fractional audit.
+the rounded-down or rounded-up number on that coordinate.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, Chapter 11, Decision Trees, Definitions 11.1–11.2, p. 211 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies bit probes. The
 integral audit decomposition is local. Proved here. -/
 theorem split (g : ℕ → Gate) (n : ℕ) (zero : ∀ i < n, g i false false = false)
@@ -210,11 +207,10 @@ For a finite normalized width-two run fix a nonnegative integer price per inspec
 a positive common denominator and a required separation. Assume every opposite input meets
 the scaled separation with the given bulk probe counts. One integer menu meets it without
 scaling and its total price, multiplied by the denominator, is at most the bulk price.
-Each multiplicity is between its floor and ceiling. In particular a required separation of
-$2e+1$ distinguishes the reference transcript from every opposite one after $e$ answer errors.
+Each multiplicity is between its floor and ceiling.
 
 Source: S. Arora and B. Barak, Computational Complexity: A Modern Approach, 8 January 2007
-draft, Chapter 11, Boolean circuits and functions, pp. 211–212,
+draft, Chapter 11, Decision Trees, Definitions 11.1–11.2, p. 211 (not read; unverified),
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The draft supplies query bits. The
 robust price comparison is local. Proved here. -/
 theorem price (g : ℕ → Gate) (n : ℕ) (zero : ∀ i < n, g i false false = false)
