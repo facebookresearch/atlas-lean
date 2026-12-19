@@ -20,9 +20,10 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4, Construction 7.23 and Theorem 7.24, pp. 234–235. Vadhan gives a circuit-size reconstruction
-theorem for uniformly bounded intersections. Here a one-test predictor and its overlap-dependent
-stored table entries are proved explicitly. This does not equate table bits with circuit gates or
-derive the source’s runtime bound.
+theorem for uniformly bounded intersections. The signed hybrid step and the fixed-coin one-test
+predictor follow §7.3, Proposition 7.16 and its proof, pp. 227–229 (not read; unverified). The
+address enumeration and table layout are chosen here. This does not equate table bits with
+circuit gates or derive the source’s runtime bound.
 -/
 
 @[expose] public section
@@ -119,7 +120,8 @@ theorem lookup_spec (S : Fin m → Finset (Fin d)) (e : ∀ i, Fin l ≃ S i)
 a candidate bit at `i` and fixed padding strictly after `i`. Padding entries before `i` are ignored.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.4, p. 234, uses next-bit prediction; this padding convention is local. -/
+§7.4, p. 234, uses next-bit prediction; the fixed bits after the pivot are as in the proof of
+Proposition 7.16, §7.3, p. 229 (not read; unverified). -/
 def pad (i : Fin m) (u : (j : Fin m) → j < i → Bool) (r : {j // j ≠ i} → Bool)
     (b : Bool) (j : Fin m) := if h : j < i then u j h else if h' : j = i then b else r ⟨j, h'⟩
 
@@ -129,8 +131,9 @@ form a test input from the table reads, pivot bit `b` and suffix bits of `r`. Re
 Boolean test `T` accepts and its complement otherwise. `f` is not an input to this predictor.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.4, Theorem 7.24 and (7.2), pp. 234–235, use a next-bit predictor. Here its single test on a
-fixed padded word is explicit. -/
+§7.4, Theorem 7.24 and (7.2), pp. 234–235, use a next-bit predictor; the predictor that runs the
+test once on a fixed padded word is the one in the proof of Proposition 7.16, §7.3, pp. 228–229
+(not read; unverified). -/
 def predict (S : Fin m → Finset (Fin d)) (e : ∀ i, Fin l ≃ S i) (i : Fin m)
     (v : (j : Fin m) → j < i → Vector Bool (2 ^ (S j ∩ S i).card))
     (T : (Fin m → Bool) → Bool) (r : {j // j ≠ i} → Bool) (b : Bool) (y : Fin l → Bool) : Bool :=
@@ -255,8 +258,9 @@ for this implication; intersections determine the table storage.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4, Construction 7.23 and Theorem 7.24, pp. 234–235. The book concludes generator security
-against nonuniform time $s-ma2^a$. Here the signed hybrid, deterministic hardwiring and lookup
-reconstruction are proved, without a circuit-time bound. -/
+against nonuniform time $s-ma2^a$. The signed hybrid step and the fixed-coin predictor are as in
+§7.3, Proposition 7.16 and its proof, pp. 227–229 (not read; unverified). The table layout is
+chosen here, and no circuit-time bound is derived. -/
 theorem reconstruct (hm : 0 < m) (S : Fin m → Finset (Fin d)) (e : ∀ i, Fin l ≃ S i)
     (f : (Fin l → Bool) → Bool) (T : (Fin m → Bool) → Bool) (ε : ℝ)
     (h : ε < (𝔼 x, if T (generate S e f x) then (1 : ℝ) else 0) -
@@ -284,9 +288,10 @@ at most $1/2+\varepsilon/m$ of uniform inputs. Then the signed acceptance gap of
 generator is at most `ε`. The budget counts table bits, not the test or a circuit implementation.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§7.4, Theorem 7.24, pp. 234–235, derives pseudorandomness from nonuniform average-case hardness.
-Here hardness is for the explicit table-predictor class and only the table-storage cost is
-transferred. -/
+§7.4, Theorem 7.24, pp. 234–235, derives pseudorandomness from nonuniform average-case hardness,
+with the predictor of §7.3, Proposition 7.16 and its proof, pp. 227–229 (not read; unverified).
+Here hardness is for the explicit table-predictor class, and under `hB` every such predictor is
+within the budget. -/
 theorem gap_le_of_lookup_hard (hm : 0 < m) (S : Fin m → Finset (Fin d))
     (e : ∀ i, Fin l ≃ S i) (f : (Fin l → Bool) → Bool) (T : (Fin m → Bool) → Bool) (ε : ℝ)
     (B : ℕ) (hB : ∀ i : Fin m, (∑ j : Fin i.val, 2 ^ (S ⟨j, j.isLt.trans i.isLt⟩ ∩ S i).card)
