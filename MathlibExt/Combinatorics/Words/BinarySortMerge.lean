@@ -83,6 +83,18 @@ private theorem middle (m b n : Nat) : merge (List.replicate m true) (blocks b n
     | zero => simp [merge,blocks]
     | succ m => simpa [blocks,List.replicate_succ,merge] using ih
 
+/-- **The binary merge is a specialisation of `List.merge`.**
+For all binary words `x` and `y`, sorted or not, `merge x y` equals `List.merge x y` with the
+comparison `fun a b => !a || b`, which is false only when `a` is true and `b` is false.
+
+Source: J. Erickson, Models of Computation, Spring 2018, updated 28 December 2018, Lecture 1,
+Exercises 11–12, pp. 10–11,
+<https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This comparison with
+the core list merge is proved here for the merge recursion of Exercise 12. -/
+theorem merge_eq_listMerge (x y : List Bool) :
+    merge x y = List.merge x y (fun a b => !a || b) := by
+  induction x, y using merge.induct <;> simp_all [merge]
+
 /-- **Merging preserves each bit multiplicity without any sortedness hypothesis.**
 For either selected bit, its count in the output equals the sum of its counts in the two
 inputs. This holds even for inputs on which the merge does not produce sorted output.
@@ -92,7 +104,7 @@ Exercises 11–12, pp. 10–11,
 <https://jeffe.cs.illinois.edu/teaching/algorithms/models/all-models.pdf>. This invariant is
 proved here for the merge recursion of Exercise 12. -/
 theorem counts (t : Bool) (x y : List Bool) : (merge x y).count t = x.count t + y.count t := by
-  induction x,y using merge.induct <;> simp_all [merge,List.count_cons] <;> omega
+  rw [merge_eq_listMerge, (List.merge_perm_append _).count_eq t, List.count_append]
 
 /-- **Sorted concatenation factors through the binary merge.**
 For any two binary inputs, merging their separately sorted versions gives exactly the
