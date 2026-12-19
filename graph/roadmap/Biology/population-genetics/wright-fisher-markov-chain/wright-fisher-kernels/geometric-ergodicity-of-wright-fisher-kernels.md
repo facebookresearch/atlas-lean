@@ -27,4 +27,4 @@ Under a diffusive scaling in which $\delta_N \to 0$ and the reproduction bias va
 
 ## Sources
 
-- Fernando Cordero, Christian Jorquera, Héctor Olivero and Leonardo Videla, "Wright–Fisher kernels: From linear to non-linear dynamics, ergodicity and McKean–Vlasov scaling limits", Electron. J. Probab. 31 (2026), 1–49, <https://doi.org/10.1214/26-EJP1511>. Numbering follows the arXiv version, arXiv:2410.13107 (2024): Theorems 2.1, 2.7, 2.9 and 2.10, <https://doi.org/10.48550/arXiv.2410.13107>.
+- Fernando Cordero, Christian Jorquera, Héctor Olivero and Leonardo Videla, "Wright–Fisher kernels: From linear to non-linear dynamics, ergodicity and McKean–Vlasov scaling limits", Electron. J. Probab. 31 (2026), 1–49, <https://doi.org/10.1214/26-EJP1511>. Numbering follows the arXiv version, arXiv:2410.13107v3 (2025): Theorems 2.1, 2.7, 2.9 and 2.10, <https://arxiv.org/abs/2410.13107v3>.

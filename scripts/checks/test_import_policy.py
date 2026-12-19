@@ -134,39 +134,39 @@ class CheckTests(unittest.TestCase):
         return POLICY.violations(path, text)
 
     def test_an_allowed_import(self):
-        self.assertEqual(self.refused("CSLibExt/Code.lean", "module\n\npublic import MathlibExt.Basic\n"), [])
+        self.assertEqual(self.refused("library/CSLibExt/Code.lean", "module\n\npublic import MathlibExt.Basic\n"), [])
 
     def test_an_import_across_layers(self):
-        self.assertEqual(self.refused("MathlibExt/Coding/Code.lean", "/- c -/\n\npublic import CSLibExt.Coding.Linear\n"),
+        self.assertEqual(self.refused("library/MathlibExt/Coding/Code.lean", "/- c -/\n\npublic import CSLibExt.Coding.Linear\n"),
                          [(3, "MathlibExt.Coding.Code must not import CSLibExt.Coding.Linear "
                               "(MathlibExt may import no other audited library)")])
         self.assertEqual([line for line, _ in self.refused("MathlibExt.lean", "import «CSLibExt».Code\n")], [1])
 
     def test_a_test_library(self):
-        self.assertEqual(self.refused("MathlibExtTest/Coding.lean", "import MathlibExt.Basic\nimport CSLibExt.Code\n"),
+        self.assertEqual(self.refused("library/tests/MathlibExtTest/Coding.lean", "import MathlibExt.Basic\nimport CSLibExt.Code\n"),
                          [(2, "MathlibExtTest.Coding must not import CSLibExt.Code "
                               "(of the other audited libraries, MathlibExtTest may import only MathlibExt)")])
 
     def test_imports_that_the_policy_leaves_alone(self):
         text = "import MathlibExt.Other\nimport Mathlib.Data.Nat.Basic\nimport Batteries\nimport Lean\nimport MathlibExtX\n"
-        self.assertEqual(self.refused("MathlibExt/Basic.lean", text), [])  # its own library, and outside every library
-        for path in ("scripts/Probe.lean", "MathlibExtX/Probe.lean", "MathlibExt/README.md"):
+        self.assertEqual(self.refused("library/MathlibExt/Basic.lean", text), [])  # its own library, and outside every library
+        for path in ("scripts/Probe.lean", "MathlibExtX/Probe.lean", "library/MathlibExt/README.md"):
             self.assertEqual(self.refused(path, "import CSLibExt.Code\n"), [], path)
-        self.assertEqual(self.refused("MathlibExt/Basic.lean", "import Mathlib\n/-! MathlibExt does not import "
+        self.assertEqual(self.refused("library/MathlibExt/Basic.lean", "import Mathlib\n/-! MathlibExt does not import "
                                       "PhyslibExt. -/\n"), [])
 
 
 class CommandTests(unittest.TestCase):
     FILES = {
         import_policy.POLICY_PATH: CHECK_AXIOMS,
-        "MathlibExt/Good.lean": "module\n\npublic import Mathlib.Data.Nat.Basic\n",
-        "MathlibExt/Bad.lean": "/- header -/\n\npublic import CSLibExt.Code\n",
-        "CSLibExt/Code.lean": "import MathlibExt.Good\n",
-        "MathlibExtTest/T.lean": "import MathlibExt.Good\nimport CSLibExt.Code\n",
+        "library/MathlibExt/Good.lean": "module\n\npublic import Mathlib.Data.Nat.Basic\n",
+        "library/MathlibExt/Bad.lean": "/- header -/\n\npublic import CSLibExt.Code\n",
+        "library/CSLibExt/Code.lean": "import MathlibExt.Good\n",
+        "library/tests/MathlibExtTest/T.lean": "import MathlibExt.Good\nimport CSLibExt.Code\n",
         "docs/Example.lean": "import CSLibExt.Code\n",
     }
-    BAD = "MathlibExt/Bad.lean:3: MathlibExt.Bad must not import CSLibExt.Code"
-    TEST = "MathlibExtTest/T.lean:2: MathlibExtTest.T must not import CSLibExt.Code"
+    BAD = "library/MathlibExt/Bad.lean:3: MathlibExt.Bad must not import CSLibExt.Code"
+    TEST = "library/tests/MathlibExtTest/T.lean:2: MathlibExtTest.T must not import CSLibExt.Code"
 
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
@@ -196,12 +196,12 @@ class CommandTests(unittest.TestCase):
         self.assertIn("FAIL [imports]: 2 finding(s) in 4 Lean file(s)", err)
 
     def test_listed_files(self):
-        status, lines, _ = self.run_main("--files", "MathlibExt/Good.lean", "./CSLibExt/Code.lean", "docs/Example.lean",
-                                         "MathlibExt/Gone.lean", "README.md")
+        status, lines, _ = self.run_main("--files", "library/MathlibExt/Good.lean", "./library/CSLibExt/Code.lean", "docs/Example.lean",
+                                         "library/MathlibExt/Gone.lean", "README.md")
         self.assertEqual((status, lines), (0, ["ok [imports]: the 2 Lean file(s) checked import only what the import "
                                                "policy allows."]))
         listing = Path(self.tmp.name, "changed.txt")
-        listing.write_text("README.md\n\nMathlibExt/Bad.lean\nMathlibExt/Good.lean\n", encoding="utf-8")
+        listing.write_text("README.md\n\nlibrary/MathlibExt/Bad.lean\nlibrary/MathlibExt/Good.lean\n", encoding="utf-8")
         self.assertEqual(self.run_main("--files-from", str(listing))[:2], (1, [self.BAD]))
         self.assertEqual(self.run_main("--files", "../outside.lean")[0], 2)
 
@@ -226,12 +226,12 @@ class CommandTests(unittest.TestCase):
     def test_a_commit(self):
         git(self.root, "init", "-q")
         first = self.commit()
-        self.write({"MathlibExt/Bad.lean": "import Mathlib\n"})  # fixed in the working tree, not in the commit
+        self.write({"library/MathlibExt/Bad.lean": "import Mathlib\n"})  # fixed in the working tree, not in the commit
         self.assertEqual(self.run_main("--rev", "HEAD")[:2], (1, [self.BAD, self.TEST]))
-        (self.root / "MathlibExt/Bad.lean").unlink()
+        (self.root / "library/MathlibExt/Bad.lean").unlink()
         second = self.commit()
-        self.assertEqual(self.run_main("--rev", first, "--files", "MathlibExt/Bad.lean")[:2], (1, [self.BAD]))
-        self.assertEqual(self.run_main("--rev", second, "--files", "MathlibExt/Bad.lean")[0], 0)  # deleted there
+        self.assertEqual(self.run_main("--rev", first, "--files", "library/MathlibExt/Bad.lean")[:2], (1, [self.BAD]))
+        self.assertEqual(self.run_main("--rev", second, "--files", "library/MathlibExt/Bad.lean")[0], 0)  # deleted there
         self.assertEqual(self.run_main("--rev", "no-such-commit")[0], 2)
 
     def test_the_guard_jobs_command(self):
@@ -240,7 +240,7 @@ class CommandTests(unittest.TestCase):
         git(self.root, "init", "-q")
         self.commit()
         listing = Path(self.tmp.name, "changed.nul")
-        listing.write_bytes(b"MathlibExt/Bad.lean\0MathlibExtTest/T.lean\0CSLibExt/Code.lean\0")
+        listing.write_bytes(b"library/MathlibExt/Bad.lean\0library/tests/MathlibExtTest/T.lean\0library/CSLibExt/Code.lean\0")
         command = ("--rev", "HEAD", "--policy", import_policy.POLICY_PATH, "--files-from", str(listing), "--null")
         policy = self.root / import_policy.POLICY_PATH
         with contextlib.chdir(self.root):
@@ -259,7 +259,7 @@ class CommandTests(unittest.TestCase):
         git(Path(self.tmp.name), "clone", "-q", "--bare", "--filter=blob:none", f"file://{self.root}", str(clone))
         packs = len(list((clone / "objects" / "pack").glob("*.pack")))
         status, lines, _ = self.run_main("--rev", "HEAD", "--policy", str(self.root / import_policy.POLICY_PATH),
-                                         "--files", "MathlibExt/Bad.lean", "MathlibExtTest/T.lean", "CSLibExt/Code.lean",
+                                         "--files", "library/MathlibExt/Bad.lean", "library/tests/MathlibExtTest/T.lean", "library/CSLibExt/Code.lean",
                                          root=clone)
         self.assertEqual((status, lines), (1, [self.BAD, self.TEST]))
         self.assertEqual(len(list((clone / "objects" / "pack").glob("*.pack"))), packs + 1)
@@ -268,27 +268,27 @@ class CommandTests(unittest.TestCase):
         """Names with a quote or a line break, from a NUL-separated list; a symbolic link (to a file, to a folder, or on
         the way to one), a file that is not UTF-8: each a finding, in the working tree and at a commit alike, never
         followed; a folder that cannot be read stops the run."""
-        self.write({'MathlibExt/Case"Study.lean': "import CSLibExt.Code\n",
-                    "MathlibExt/New\nLine.lean": "import CSLibExt.Code\n"})
-        (self.root / "MathlibExt/Latin.lean").write_bytes(b"import Caf\xe9\n")
-        (self.root / "MathlibExt/Link.lean").symlink_to("../docs/Example.lean")
+        self.write({'library/MathlibExt/Case"Study.lean': "import CSLibExt.Code\n",
+                    "library/MathlibExt/New\nLine.lean": "import CSLibExt.Code\n"})
+        (self.root / "library/MathlibExt/Latin.lean").write_bytes(b"import Caf\xe9\n")
+        (self.root / "library/MathlibExt/Link.lean").symlink_to("../../docs/Example.lean")
         (self.root / "docs/empty").mkdir()
-        (self.root / "MathlibExt/DirectoryRef.lean").symlink_to("../docs/empty", target_is_directory=True)
-        (self.root / "MathlibExt/Folder").symlink_to("../CSLibExt", target_is_directory=True)
+        (self.root / "library/MathlibExt/DirectoryRef.lean").symlink_to("../../docs/empty", target_is_directory=True)
+        (self.root / "library/MathlibExt/Folder").symlink_to("../CSLibExt", target_is_directory=True)
         listing = Path(self.tmp.name, "changed.nul")
         listing.write_bytes(b"\0".join(path.encode() for path in (
-            'MathlibExt/Case"Study.lean', "MathlibExt/New\nLine.lean", "MathlibExt/Latin.lean", "MathlibExt/Link.lean",
-            "MathlibExt/DirectoryRef.lean", "MathlibExt/Bad.lean")) + b"\0")
-        quoted, broken = ('MathlibExt/Case"Study.lean:1: MathlibExt.Case"Study must not import CSLibExt.Code',
-                          "MathlibExt/New\\nLine.lean:1: MathlibExt.New\\nLine must not import CSLibExt.Code")
+            'library/MathlibExt/Case"Study.lean', "library/MathlibExt/New\nLine.lean", "library/MathlibExt/Latin.lean", "library/MathlibExt/Link.lean",
+            "library/MathlibExt/DirectoryRef.lean", "library/MathlibExt/Bad.lean")) + b"\0")
+        quoted, broken = ('library/MathlibExt/Case"Study.lean:1: MathlibExt.Case"Study must not import CSLibExt.Code',
+                          "library/MathlibExt/New\\nLine.lean:1: MathlibExt.New\\nLine must not import CSLibExt.Code")
         not_a_file = import_policy.NOT_A_FILE.split(" (")[0]
-        unreadable = ["MathlibExt/Latin.lean: the file is not UTF-8", f"MathlibExt/Link.lean: {not_a_file}",
-                      f"MathlibExt/DirectoryRef.lean: {not_a_file}"]
+        unreadable = ["library/MathlibExt/Latin.lean: the file is not UTF-8", f"library/MathlibExt/Link.lean: {not_a_file}",
+                      f"library/MathlibExt/DirectoryRef.lean: {not_a_file}"]
         listed = sorted([self.BAD, quoted, broken] + unreadable)
-        everything = sorted(listed + [self.TEST, f"MathlibExt/Folder: {not_a_file}"])
+        everything = sorted(listed + [self.TEST, f"library/MathlibExt/Folder: {not_a_file}"])
         self.assertEqual(self.run_main("--files-from", str(listing), "--null")[:2], (1, listed))
-        self.assertEqual(self.run_main("--files", "MathlibExt/Folder/Code.lean")[:2],
-                         (1, [f"MathlibExt/Folder/Code.lean: {not_a_file}"]))
+        self.assertEqual(self.run_main("--files", "library/MathlibExt/Folder/Code.lean")[:2],
+                         (1, [f"library/MathlibExt/Folder/Code.lean: {not_a_file}"]))
         self.assertEqual(self.run_main()[:2], (1, everything))
         git(self.root, "init", "-q")
         self.commit()
@@ -297,14 +297,14 @@ class CommandTests(unittest.TestCase):
         # A submodule, which a checkout leaves empty or fills with its own repository's files: the index and the
         # commit both record it, and it is never entered.
         first = git(self.root, "rev-parse", "HEAD").strip()
-        git(self.root, "update-index", "--add", "--cacheinfo", f"160000,{first},MathlibExt/Dependency")
+        git(self.root, "update-index", "--add", "--cacheinfo", f"160000,{first},library/MathlibExt/Dependency")
         git(self.root, "commit", "-q", "-m", "a submodule")
-        self.write({"MathlibExt/Dependency/Inner.lean": "import CSLibExt.Code\n"})
-        with_submodule = sorted(everything + [f"MathlibExt/Dependency: {not_a_file}"])
+        self.write({"library/MathlibExt/Dependency/Inner.lean": "import CSLibExt.Code\n"})
+        with_submodule = sorted(everything + [f"library/MathlibExt/Dependency: {not_a_file}"])
         self.assertEqual(self.run_main()[:2], (1, with_submodule))
         self.assertEqual(self.run_main("--rev", "HEAD")[:2], (1, with_submodule))
         if os.geteuid():  # a folder that its owner cannot read, unless that owner is root
-            locked = self.root / "MathlibExt/Locked"
+            locked = self.root / "library/MathlibExt/Locked"
             locked.mkdir(mode=0)
             self.addCleanup(locked.chmod, 0o755)
             self.assertEqual(self.run_main()[0], 2)

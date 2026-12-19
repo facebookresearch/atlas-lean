@@ -1,4 +1,4 @@
-# Native manifold finite component partition
+# Manifold Finite Component Partition
 
 Let $n$ be a nonnegative integer and let $M$ be a compact topological space
 charted on the Euclidean space $\mathbb{C}^n$ (topologically $\mathbb{R}^{2n}$).

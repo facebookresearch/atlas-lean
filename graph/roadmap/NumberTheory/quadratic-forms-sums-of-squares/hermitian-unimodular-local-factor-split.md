@@ -14,7 +14,7 @@ and these rings are discrete valuation rings. Here there are two of them, each w
 each completion $E_{\mathfrak{P}}$ has [degree $e f = 1$](../algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/finrank-adic-completion-eq-ramification.md) over $K_{\mathfrak{p}}$ and
 $\widehat{\mathcal{O}}_{\mathfrak{P}} = \mathfrak{o}_{\mathfrak{p}}$; thus $\mathcal{O}_{\mathfrak{p}} = \mathfrak{o}_{\mathfrak{p}} \times \mathfrak{o}_{\mathfrak{p}}$, with the
 involution exchanging the factors. So $L_{\mathfrak{p}} = A \oplus A'$ for finitely generated torsion-free
-$\mathfrak{o}_{\mathfrak{p}}$-modules $A$ and $A'$, which are [free](../../LinearAlgebra/eigenvalues-and-canonical-forms/finite-torsion-free-module-pid-free.md), of rank $m$,
+$\mathfrak{o}_{\mathfrak{p}}$-modules $A$ and $A'$, which are [free](../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/finite-torsion-free-module-pid-free.md), of rank $m$,
 and $\Phi$ is given by a pairing of $A$ with $A'$, perfect because $L_{\mathfrak{p}}$ is unimodular. An isometry of
 $L_{\mathfrak{p}} \otimes R$ is determined by its restriction to $A \otimes R$, which can be any automorphism, so the set
 $H(R)$ of the definition of $\beta(L_{\mathfrak{p}})$ is $\mathrm{GL}_m(R)$. The reduction map
@@ -39,7 +39,7 @@ Lemma 4.2.9 with $m_0 = m$, where $\lambda(L_{\mathfrak{p}}) = \binom{m}{m}_q = 
 
 - [Base change of the ring of integers to a finite completion](../algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/the-finite-place-completion-tensor-product/ring-of-integers-completion-tensor-product.md), for $\mathcal{O}_{\mathfrak{p}} = \prod_{\mathfrak{P} \mid \mathfrak{p}} \widehat{\mathcal{O}}_{\mathfrak{P}}$
 - [The local degree is the product of ramification index and inertia degree](../algebraic-number-theory/discriminants-ramification/completions-of-number-fields-at-finite-places/finrank-adic-completion-eq-ramification.md), for $\widehat{\mathcal{O}}_{\mathfrak{P}} = \mathfrak{o}_{\mathfrak{p}}$
-- [A finitely generated torsion-free module over a principal ideal domain is free](../../LinearAlgebra/eigenvalues-and-canonical-forms/finite-torsion-free-module-pid-free.md), for the freeness of $A$ and $A'$
+- [A finitely generated torsion-free module over a principal ideal domain is free](../../LinearAlgebra/eigenvalues-and-canonical-forms/canonical-and-normal-forms-of-matrices/finite-torsion-free-module-pid-free.md), for the freeness of $A$ and $A'$
 - [Order of the general linear group over a finite field](../../GroupTheory/linear-groups/card-general-linear-group-finite-field.md), for $\# \mathrm{GL}_m(\mathbb{F}_q)$
 
 ## Sources
