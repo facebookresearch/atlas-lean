@@ -16,12 +16,17 @@ are inverse birational equivalences between $E$ and $E_{1,d}$.
 
 ## Proof depends on
 
+- [Normal form for an elliptic curve with a point of order four](points-of-order-four-and-edwards-curves-proof/points-of-order-four-normal-form.md)
+- [Coefficients of the normal form from a point of order four](points-of-order-four-and-edwards-curves-proof/coefficients-from-a-point-of-order-four.md)
+- [Rational maps between the normal form and an Edwards curve](points-of-order-four-and-edwards-curves-proof/maps-between-the-normal-form-and-the-edwards-curve.md)
+- [A point of order four on an Edwards curve](points-of-order-four-and-edwards-curves-proof/order-four-point-on-an-edwards-curve.md)
+- [A birational map of elliptic curves gives a group isomorphism after a translation](points-of-order-four-and-edwards-curves-proof/birational-maps-of-elliptic-curves-and-the-group-law.md)
 - [The Edwards addition law is the group law of an elliptic curve](edwards-addition-agrees-with-the-weierstrass-group-law.md)
 - [Variable changes give additive equivalences of points](../weierstrass-curves/variable-change-add-equiv.md)
 
 ## Expansion
 
-If $E$ is birational to $E_{1,d}$, the group laws correspond, and $(1,0)$ has order $4$ on $E_{1,d}$. Conversely $u_4\ne0$ and $v_4\ne0$ for a point of order $4$; after completing the square and translating $[2]\,(u_4,v_4)$ to $(0,0)$, both origin-preserving variable changes, the curve takes the stated form, $d\notin\{0,1\}$, and the identity $x^2+y^2=1+dx^2y^2$ for the image is checked in the function field of $E$ (the source gives a computer-algebra verification). The exceptional sets $u_4v=0$, $u=-u_4$ and $y=1$, $x=0$ are finite; for the converse the birational map is read on the smooth projective models, composed with a translation if it does not send origin to origin. Twisted Edwards curves cover more: every elliptic curve with three rational points of order $2$ is $2$-isogenous to a twisted Edwards curve (Bernstein et al., Theorem 5.1).
+If $E(k)$ has a point of order $4$, the [normal form](points-of-order-four-and-edwards-curves-proof/points-of-order-four-normal-form.md) and the [coefficients it forces](points-of-order-four-and-edwards-curves-proof/coefficients-from-a-point-of-order-four.md) give the displayed equation and $d\notin\{0,1\}$, and the [explicit maps](points-of-order-four-and-edwards-curves-proof/maps-between-the-normal-form-and-the-edwards-curve.md) are mutually inverse away from finitely many points, so they are inverse birational equivalences. Conversely, if $E$ is birationally equivalent over $k$ to $E_{1,d}$, then $E_{1,d}$ is birationally equivalent to the elliptic curve of [the Edwards group-law theorem](edwards-addition-agrees-with-the-weierstrass-group-law.md) (with $c=1$), whose group law corresponds to the Edwards law, under which [$(1,0)$ has order $4$](points-of-order-four-and-edwards-curves-proof/order-four-point-on-an-edwards-curve.md). A [birational map of elliptic curves composed with a translation is a group isomorphism](points-of-order-four-and-edwards-curves-proof/birational-maps-of-elliptic-curves-and-the-group-law.md), so $E(k)$ has a point of order $4$. Twisted Edwards curves cover more: every elliptic curve with three rational points of order $2$ is $2$-isogenous to a twisted Edwards curve (Bernstein et al., Theorem 5.1).
 
 ## Sources
 
