@@ -1,6 +1,6 @@
 # Accepted LRAT proofs refute CNF formulas
 
-Let $\varphi$ be a [CNF formula](../conjunctive-normal-form/cnf.md), a list of clauses each of which is a list of literals $(x, b)$ with a variable $x \in \mathbb{N}$ and a polarity $b$, and let $\pi$ be an array of integer-coded LRAT proof steps. If the LRAT checker of Lean's standard library returns true on $\pi$ and on the [translation of $\varphi$ into the standard CNF format](to-std.md) over natural-number variables, then $\varphi$ is not satisfiable.
+Let $\varphi$ be a [CNF formula](../normal-forms-and-cnf-transformations/conjunctive-normal-form/cnf.md), a list of clauses each of which is a list of literals $(x, b)$ with a variable $x \in \mathbb{N}$ and a polarity $b$, and let $\pi$ be an array of integer-coded LRAT proof steps. If the LRAT checker of Lean's standard library returns true on $\pi$ and on the [translation of $\varphi$ into the standard CNF format](to-std.md) over natural-number variables, then $\varphi$ is not satisfiable.
 
 ## Remarks
 

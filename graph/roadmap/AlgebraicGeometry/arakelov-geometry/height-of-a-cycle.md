@@ -96,7 +96,9 @@ contribution is $\frac12 \log 2$, not $0$.
   the proof of (3.4) and Example (3.5), p. 6; Example (5.2) (the metric on $\mathcal{O}(1)$), p. 12.
 - The Stacks Project, <https://stacks.math.columbia.edu>: Tag 02SU (projection formula for first
   Chern classes and proper push-forward).
-- Provenance: Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses heights of cycles, with their existence, recursive characterization and projection formula
   for cycles generically finite onto their image, as `GlobalTheory.Published.CycleHeights`.
