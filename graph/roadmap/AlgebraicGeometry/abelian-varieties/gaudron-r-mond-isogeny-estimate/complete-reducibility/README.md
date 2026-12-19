@@ -19,3 +19,4 @@ non-isogenous ones.
 - [An isogeny is the quotient by its kernel](isogeny-is-the-quotient-by-its-kernel.md)
 - [Multiplication by n factors through an isogeny whose kernel it kills](multiplication-by-n-factors-through-an-isogeny.md)
 - [Isogeny is an equivalence relation on abelian varieties](isogeny-is-an-equivalence-relation-on-abelian-varieties.md)
+- [The order of an isogeny kernel equals the degree](isogeny-kernel-order-equals-degree.md)
