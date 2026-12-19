@@ -15,6 +15,7 @@ Let $\Lambda$ be any torsion-free countable group and let $(Y, \nu)$ be any esse
 
 - [Vanishing of continuous bounded cohomology for products of locally compact groups](vanishing-of-continuous-bounded-cohomology-for-products.md)
 - [Isometric realization of second continuous bounded cohomology on a G-boundary](second-continuous-bounded-cohomology-via-boundary-cocycles.md)
+- [Orbit equivalence superrigidity for products up to commensurability](orbit-equivalence-superrigidity-for-products-up-to-commensurability.md)
 
 ## Expansion
 
