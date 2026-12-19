@@ -45,7 +45,10 @@ in each of its own coordinates. At every input the piece for $S$ is the sum of t
 whose nonconstant factors occur at exactly $S$, not at a proper subset of $S$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Proposition 8.36, equation (8.4), p. 219. -/
+May 2021 arXiv edition, Proposition 8.36, equation (8.4), p. 219. The source characterizes
+the pieces by orthogonality to functions of the coordinates in a proper subset of $S$
+(Theorem 8.35, condition (2)); the equivalent pointwise mean-zero condition used here, and
+the uniqueness argument from it, are derived here. -/
 theorem exact_support_components {A B : Type*} [Fintype A] [Nonempty A] [Fintype B] [DecidableEq B]
     (n : ℕ) (p : A → Set.Ioc (0 : ℝ) 1) (o : B) (φ : B → A → ℝ) (unit : ∀ a, φ o a = 1)
     (center : ∀ j, j ≠ o → (∑ a, (p a : ℝ) * φ j a) = 0)
