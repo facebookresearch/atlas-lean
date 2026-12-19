@@ -16,3 +16,4 @@ Information-theoretic and causal measures of neural dynamics, statistical models
 - [Neural coding, decision making and brain networks](part-04/README.md)
 - [Direct-method information estimates for spike trains](direct-method-information-estimates-for-spike-trains/README.md)
 - [Neural dynamics, connectivity inference and network statistics](neural-dynamics-connectivity-inference-and-network-statistics/README.md)
+- [Neural Field Waves and Spiking Mean Fields](neural-field-waves-and-spiking-mean-fields/README.md)
