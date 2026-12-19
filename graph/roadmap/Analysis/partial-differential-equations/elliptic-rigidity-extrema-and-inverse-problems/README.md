@@ -3,6 +3,7 @@
 - [Euclidean-complete affine maximal graphs in dimensions three through nine](affine-bernstein-rigidity-in-dimensions-three-through-nine.md)
 - [All real separated products solving the planar biharmonic equation](separated-products-for-the-planar-biharmonic-equation.md)
 - [A nonflat one-homogeneous Bernoulli minimizer in dimension seven](nonflat-one-phase-bernoulli-minimizer-in-seven.md)
+- [Optimal boundary mass split for an annular Steklov level](optimal-boundary-mass-split-for-an-annular-steklov-level.md)
 - [Nonuniqueness of bounded measurable scalar conductivities in three dimensions, as a statement](scalar-conductivity-nonuniqueness-for-full-boundary-data.md)
 - [Strict interior hot-spots bound on smooth simply connected planar domains](strict-hot-spots-on-simply-connected-planar-domains.md)
 - [The first Dirichlet level of multiplicity three on the square](first-triple-dirichlet-level-on-the-square.md)
