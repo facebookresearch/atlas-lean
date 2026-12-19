@@ -10,10 +10,6 @@ $$b_i^\vee=\frac{c_i}{f'(\alpha)}.$$
 
 Here $c_i$ is the coefficient of $T^i$, not of $T^{n-1-i}$. The denominator is the formal derivative of $f$ evaluated at $\alpha$ and is nonzero by separability. The extension need not be normal.
 
-## Related results
-
-- [The quotient by the chosen linear root factor](https://github.com/facebookresearch/atlas-lean/blob/0fa3fff82796283b1f5b6a18ada172673aa06723/graph/roadmap/FieldTheory/extensions-and-closure/minimal-polynomials-and-integrality/dividing-a-minimal-polynomial-by-a-root-factor/quotient-by-the-root-factor.md)
-
 ## Sources
 
 - Keith Conrad, [*The Different Ideal*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/different.pdf), author PDF of September 28, 2025, Theorem 3.7, pp. 6–7, for the power-basis formula in the simple number field $\mathbb Q(\alpha)$. The pinned formula allows any finite separable field extension with the specified power basis.
