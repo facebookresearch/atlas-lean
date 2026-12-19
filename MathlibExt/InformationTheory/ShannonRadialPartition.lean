@@ -9,6 +9,7 @@ module
 
 public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.MeasureTheory.Integral.Gamma
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -17,18 +18,6 @@ import Mathlib.Tactic.Positivity
 namespace InformationTheory
 
 open MeasureTheory Set Real
-
-private theorem radial_profile_integral {n : ℕ} (hn : 0 < n) {r s : ℝ}
-    (hr : 0 < r) (hs : 0 < s) :
-    (∫ t in Ioi (0 : ℝ), t ^ (n - 1) * Real.exp (-s * t ^ r)) =
-      s ^ (-((n : ℝ) / r)) * (1 / r) * Real.Gamma ((n : ℝ) / r) := by
-  have hcast : ((n - 1 : ℕ) : ℝ) + 1 = (n : ℝ) := by
-    exact_mod_cast (show n - 1 + 1 = n by omega)
-  have h := integral_rpow_mul_exp_neg_mul_rpow (p := r)
-    (q := ((n - 1 : ℕ) : ℝ)) (b := s) hr
-      (by have h := (Nat.cast_nonneg (n-1) : (0:ℝ) ≤ ((n-1:ℕ):ℝ)); linarith) hs
-  simp only [Real.rpow_natCast, hcast, neg_div, neg_mul, one_div] at h ⊢
-  exact h
 
 -- The gap to the optimum is a positive multiple of u - 1 - log u.
 private theorem unique_log_max {a D : ℝ} (ha : 0 < a) (hD : 0 < D)
@@ -66,10 +55,11 @@ private theorem unique_log_max {a D : ℝ} (ha : 0 < a) (hD : 0 < D)
       rw [he, htD]
 
 /-- **The Gibbs partition integral for power distortion and its unique optimal slope.**
-For a norm on a positive-dimensional real space of dimension `d`, write `V` for the Haar
-measure of the closed unit ball and `a = d/r`. For any `r > 0` and `s > 0`, the kernel
-`exp (-s * ‖w‖^r)` is integrable and its integral is `Γ(a+1) V s^(-a)`. At positive
-distortion budget `D`, the maximum of `-log (Z s) - s*D` over positive slopes is
+Let `E` be a nonzero finite-dimensional real normed space of dimension `d`, `μ` any additive
+Haar measure on `E` (no normalisation is fixed), `r > 0` and `a = d/r`. The closed unit ball
+has positive finite `μ`-measure `V`. For every `s > 0` the kernel `exp (-s * ‖w‖^r)` is
+`μ`-integrable and its `μ`-integral `Z(s)` equals `Γ(a+1) V s^(-a)`. For every distortion
+budget `D > 0`, the maximum of `-log Z(s) - s*D` over slopes `s > 0` is
 `a*log(a/D) - a - log(Γ(a+1) V)`, attained only at `s = a/D`. Logarithms are natural.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
@@ -81,19 +71,18 @@ additive Haar measure. The mutual-information inequality in part (c) is not asse
 public theorem shannon_radial_partition {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E] [Nontrivial E]
     [MeasurableSpace E] [BorelSpace E] (μ : Measure E) [μ.IsAddHaarMeasure]
-    {r D : ℝ} (hr : 0 < r) (hD : 0 < D) :
+    {r : ℝ} (hr : 0 < r) :
     let V := μ.real (Metric.closedBall (0 : E) 1)
     let a := (Module.finrank ℝ E : ℝ) / r
     let K := Real.Gamma (a + 1) * V
     let Z := fun s : ℝ => ∫ w : E, Real.exp (-s * ‖w‖ ^ r) ∂μ
-    let Φ := fun s : ℝ => -Real.log (Z s) - s * D
     0 < V ∧ μ (Metric.closedBall (0 : E) 1) < ⊤ ∧
       (∀ s : ℝ, 0 < s →
         Integrable (fun w : E => Real.exp (-s * ‖w‖ ^ r)) μ ∧ Z s = K * s ^ (-a)) ∧
-      ∀ s : ℝ, 0 < s →
-        Φ s ≤ a * Real.log (a / D) - a - Real.log K ∧
-          (Φ s = a * Real.log (a / D) - a - Real.log K ↔ s = a / D) := by
-  intro V a K Z Φ
+      ∀ D : ℝ, 0 < D → ∀ s : ℝ, 0 < s →
+        -Real.log (Z s) - s * D ≤ a * Real.log (a / D) - a - Real.log K ∧
+          (-Real.log (Z s) - s * D = a * Real.log (a / D) - a - Real.log K ↔ s = a / D) := by
+  intro V a K Z
   let n := Module.finrank ℝ E
   have hn : 0 < n := Module.finrank_pos (R := ℝ) (M := E)
   have hn' : 0 < (n : ℝ) := by exact_mod_cast hn
@@ -106,29 +95,39 @@ public theorem shannon_radial_partition {E : Type*}
     rw [← hopen]
     exact ENNReal.toReal_pos (Metric.measure_ball_pos μ 0 one_pos).ne' measure_ball_lt_top.ne
   have hK : 0 < K := mul_pos (Real.Gamma_pos_of_pos (by linarith : 0 < a + 1)) hV
+  -- Slope one: Mathlib's unit-ball formula for an arbitrary norm and additive Haar measure.
+  have hone : (∫ x : E, Real.exp (-‖x‖ ^ r) ∂μ) = K := by
+    have hG : 0 < Real.Gamma (a + 1) := Real.Gamma_pos_of_pos (by linarith)
+    have h := congrArg ENNReal.toReal (measure_unitBall_eq_integral_div_gamma μ hr)
+    rw [← measureReal_def, hopen, ENNReal.toReal_ofReal
+      (div_nonneg (integral_nonneg fun _ => (Real.exp_pos _).le) hG.le)] at h
+    change V = _ / Real.Gamma (a + 1) at h
+    change _ = Real.Gamma (a + 1) * V
+    rw [h]
+    field_simp
+  -- General slope: rescale by `s^(1/r)`.
   have eval (s : ℝ) (hs : 0 < s) : Z s = K * s ^ (-a) := by
-    let f := fun t : ℝ => Real.exp (-s * t ^ r)
-    have hpolar :
-        Z s = (n : ℝ) * (V * ∫ t in Ioi (0 : ℝ), t ^ (n - 1) * f t) := by
-      simpa only [Z, n, f, nsmul_eq_mul, smul_eq_mul, hopen, mul_assoc] using
-        (integral_fun_norm_addHaar μ f)
-    have hprof :
-        (∫ t in Ioi (0 : ℝ), t ^ (n - 1) * f t) =
-          s ^ (-a) * (1 / r) * Real.Gamma a := radial_profile_integral hn hr hs
-    rw [hpolar, hprof]
-    change _ = (Real.Gamma (a + 1) * V) * s ^ (-a)
-    rw [Real.Gamma_add_one ha.ne']
-    change _ = (((n : ℝ) / r) * Real.Gamma a * V) * s ^ (-a)
-    ring
+    have hc : 0 < s ^ (1 / r) := Real.rpow_pos_of_pos hs _
+    have hker (w : E) : Real.exp (-s * ‖w‖ ^ r) = Real.exp (-‖s ^ (1 / r) • w‖ ^ r) := by
+      rw [norm_smul, Real.norm_of_nonneg hc.le, Real.mul_rpow hc.le (norm_nonneg _),
+        ← Real.rpow_mul hs.le, one_div_mul_cancel hr.ne', Real.rpow_one, neg_mul]
+    have hscale : ((s ^ (1 / r)) ^ n)⁻¹ = s ^ (-a) := by
+      rw [← Real.rpow_natCast, ← Real.rpow_mul hs.le, ← Real.rpow_neg hs.le]
+      congr 1
+      change _ = -((n : ℝ) / r)
+      ring
+    change (∫ w : E, Real.exp (-s * ‖w‖ ^ r) ∂μ) = _
+    simp_rw [hker]
+    rw [Measure.integral_comp_smul_of_nonneg μ (fun x : E => Real.exp (-‖x‖ ^ r)) (s ^ (1 / r))
+      (hR := hc.le), hone, smul_eq_mul, hscale, mul_comm]
   refine ⟨hV, ?_, ?_, ?_⟩
   · rw [hballs]
     exact measure_ball_lt_top
   · intro s hs
     have hz : 0 < Z s := (eval s hs).symm ▸ mul_pos hK (Real.rpow_pos_of_pos hs _)
     exact ⟨Integrable.of_integral_ne_zero hz.ne', eval s hs⟩
-  · intro s hs
-    have hscore : Φ s = a * Real.log s - s * D - Real.log K := by
-      dsimp only [Φ]
+  · intro D hD s hs
+    have hscore : -Real.log (Z s) - s * D = a * Real.log s - s * D - Real.log K := by
       rw [eval s hs, Real.log_mul hK.ne' (Real.rpow_pos_of_pos hs _).ne',
         Real.log_rpow hs]
       ring
