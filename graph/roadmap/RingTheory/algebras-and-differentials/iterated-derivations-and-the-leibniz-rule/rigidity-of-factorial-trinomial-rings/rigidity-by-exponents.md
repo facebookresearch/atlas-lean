@@ -23,10 +23,15 @@ Assume $\sum_j\ell_{ij}\ge 2$ for each $i$ (no linear term in $f$) and assume th
 - The complexity-one torus action gives $A$ a lattice grading (see [Graded Algebra](../../../commutative-rings/homogeneous-ideals-and-their-radicals/graded-algebra.md) for the quotient construction); by Liendo's reduction recalled on p. 6, finding any nonzero locally nilpotent derivation on $A$ guarantees the existence of one that is both nonzero and homogeneous for this grading.
 - Lemma 2 rules out vertical type: a derivation of this type kills the invariant rational functions, including the ratios of the $M_i$, and local nilpotence then forces it to vanish on the generators (p. 4).
 - Proposition 1 and Remark 1 describe three polyhedral coefficients on the projective line: when every exponent is at least two, none has a vertex in the grading's dual lattice, whereas the horizontal-type criterion recalled in §4 permits at most two exceptions to an integral choice, excluding the remaining type (pp. 6–7).
+- [Lattice grading of a trinomial ring](lattice-grading-of-a-trinomial-ring.md)
+- [A locally nilpotent derivation at an exponent of one](locally-nilpotent-derivation-at-exponent-one.md)
+- [Vertical locally nilpotent derivations of trinomial rings vanish](vertical-locally-nilpotent-derivations-vanish.md)
+- [Nonintegral vertices of the three trinomial coefficients](nonintegral-vertices-of-trinomial-coefficients.md)
 
 ## Expansion
 
-Formalize the quotient and the elementwise nilpotence predicate, separating the construction at an exponent of one from the exclusion of homogeneous derivations when all exponents are at least two.
+
+Use the explicit exponent-one derivation for nonrigidity, then separate vertical vanishing from the nonintegral-vertex obstruction in the rigidity direction. Develop derivations and elementwise local nilpotence on the quotient, the reduction to a homogeneous derivation, and the horizontal-type criterion that permits at most two nonintegral vertex choices.
 
 ## Related results
 
