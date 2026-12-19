@@ -38,18 +38,19 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 realize earlier bits by lookup tables. This cost counts entries rather than circuit gates. -/
 def entries [DecidableEq U] (blocks : I → Finset U) (i j : I) : ℕ := 2 ^ (blocks i ∩ blocks j).card
 
-/-- **Load seen by the last block.** For a finite family of candidate blocks sum the supplied
-nonnegative integral lookup costs against the other blocks. Costs may be asymmetric. The
-self-cost is never counted.
+/-- **Load seen by the last block.** For natural-number costs $w$, a block $i$ and a finite
+subfamily $S$, the load is $\sum_{j\in S,\,j\ne i} w(i,j)$: block $i$ pays the row $w(i,\cdot)$
+over all other members of $S$. Costs may be asymmetric. The self-cost is never counted.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4.2, Definition 7.21 and proof of Theorem 7.24, pp. 233–235. The proof of Theorem 7.24 budgets
 previous queries. This set-indexed sum is local and allows general costs. -/
 def load (w : I → I → ℕ) (i : I) (S : Finset I) := ∑ j ∈ S.erase i, w i j
 
-/-- **Reverse construction of an order.** Read the list from last block to first. Every head
-must be new, must fit its own budget against the tail, and leave an admissible tail. This
-representation avoids any cost for a block before it has been added to the forward order.
+/-- **Reverse construction of an order.** Read the list from last block to first. The empty
+list fits. A list with head $i$ and tail $L$ fits when $i$ does not occur in $L$, the current
+block $i$ pays $\sum_{j} w(i,j)$ over the distinct earlier blocks $j$ of $L$ and this is at most
+its budget $\mathrm{cap}(i)$, and $L$ itself fits.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4.2, Definition 7.21 and proof of Theorem 7.24, pp. 233–235. The source fixes an output order.
@@ -58,10 +59,12 @@ def Fits (w : I → I → ℕ) (cap : I → ℕ) : List I → Prop
   | [] => True
   | i::L => i ∉ L ∧ (∑ j ∈ L.toFinset, w i j) ≤ cap i ∧ Fits w cap L
 
-/-- **An exact obstruction to a lookup order.** Given any finite indexed family and an
-individual budget for each block, an order respecting every budget exists exactly when each
-nonempty subfamily has a block whose load against all others in that subfamily fits. The
-criterion applies directly to full overlap tables, not just a uniform intersection bound.
+/-- **An exact obstruction to a lookup order.** Let $w$ be arbitrary natural-number costs,
+where block $i$ pays $w(i,j)$ for each earlier block $j$, and let $\mathrm{cap}(i)$ be an
+individual budget for each block. For a finite set $S$ of blocks, some list whose elements are
+exactly $S$ fits (each block's cost against the earlier ones is within its budget) exactly when
+every nonempty subfamily $T\subseteq S$ has a block $i\in T$ with $\sum_{j\in T,\,j\ne i} w(i,j)
+\le \mathrm{cap}(i)$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4.2, Definition 7.21 and proof of Theorem 7.24, pp. 233–235. The source bounds table sizes in
@@ -92,13 +95,15 @@ theorem criterion (w : I → I → ℕ) (cap : I → ℕ) (S : Finset I) :
         · simpa only [eq,load] using h
       · exact ⟨[],by simp [not_nonempty_iff_eq_empty.mp hn],trivial⟩
 
-/-- **Optimal uniform advice budget.** Take the maximum, over all nonempty subfamilies, of
-that subfamily's smallest possible removal load. A uniform budget works for the finite design
-exactly when it reaches this integer. For the empty family the maximum is defined to be zero.
+/-- **Optimal uniform advice budget.** For natural-number costs $w$ (block $i$ pays $w(i,j)$ for
+each earlier block $j$) and a finite set $S$ of blocks, let $\beta$ be the maximum, over all
+nonempty subfamilies $T\subseteq S$, of $\min_{i\in T}\sum_{j\in T,\,j\ne i} w(i,j)$, and zero
+when $S$ is empty. Then some order of $S$ meets the uniform budget $b$ for every block exactly
+when $b\ge\beta$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §7.4.2, Definition 7.21 and proof of Theorem 7.24, pp. 233–235. The source gives a bound from a
-uniform overlap cap. The optimal per-order full-table budget is proved here. -/
+uniform overlap cap. The optimal uniform budget over all orders is proved here. -/
 theorem optimum (w : I → I → ℕ) (S : Finset I) (b : ℕ) :
     let best := S.powerset.sup fun T ↦ if h : T.Nonempty then T.inf' h (fun i ↦ load w i T) else 0
     (∃ L : List I, L.toFinset = S ∧ Fits w (fun _ ↦ b) L) ↔ best ≤ b := by
