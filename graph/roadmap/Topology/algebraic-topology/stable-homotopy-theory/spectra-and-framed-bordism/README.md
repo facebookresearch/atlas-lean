@@ -13,3 +13,4 @@ This chapter complements the foundational spectrum definitions in Stable homotop
 - [Spanier–Whitehead duality for finite spectra](spanier-whitehead-duality.md)
 - [Framed bordism ring](framed-bordism-ring.md)
 - [Pontryagin–Thom isomorphism for framed cobordism](pontryagin-thom-framed-bordism.md)
+- [Adjoint structure maps via free symmetric spectra](adjoint-structure-maps-free-symmetric-spectra.md)

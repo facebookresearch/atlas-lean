@@ -17,7 +17,7 @@ are inverse equivalences of $\infty$-categories.
 
 ## Expansion
 
-Break the proof into: (1) definition of stable $\infty$-categories and equivalence of the pushout=pullback condition with invertibility of $\Sigma \dashv \Omega$ (Groth, *Handbook of Homotopy Theory*, Section 5; Lurie, *Higher Algebra*, Definition 1.1.1.9 and Corollary 1.4.2.27); (2) construction of $\mathrm{Sp}$ as reduced excisive functors $\operatorname{Exc}_*(\mathcal{S}_*^{\mathrm{fin}}, \mathcal{S}_*)$ and comparison with $\Omega$-spectra and localized symmetric spectra; (3) verification of presentability and exactness of filtered colimits; and (4) the universal property $\operatorname{Fun}^L(\mathrm{Sp}, \mathcal{D}) \simeq \mathcal{D}$.
+The free-symmetric-spectrum calculation identifies the adjoints of the structure maps as precomposition in pointed simplicial mapping objects. The comparison of reduced excisive functors, $\Omega$-spectra, and localized symmetric spectra remains to be established. The proof also needs the stability criterion relating pushouts, pullbacks, suspension, and loops; presentability and exactness of filtered colimits; and the universal property given by evaluation at the sphere spectrum.
 
 ## Depends on
 
@@ -30,6 +30,7 @@ Break the proof into: (1) definition of stable $\infty$-categories and equivalen
 - [The category of spectra](../spectra.md)
 - [Suspension spectra](../suspension-spectra.md)
 - [Stable exactness and long exact sequences](../../../homotopical-algebra/model-category-development/stable-exactness.md)
+- [Adjoint structure maps via free symmetric spectra](adjoint-structure-maps-free-symmetric-spectra.md)
 
 ## Sources
 
