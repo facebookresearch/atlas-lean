@@ -51,7 +51,10 @@ K_\varepsilon(\theta,B)=\int_B b(\theta,\vartheta)\,\lambda(d\vartheta)
 +\left(1-\int_\Theta b(\theta,\vartheta)\,\lambda(d\vartheta)\right)\delta_\theta(B),
 $$
 
-where $\delta_\theta$ is unit mass at $\theta$.
+where $\delta_\theta$ is unit mass at $\theta$. This is a setwise formula, for each
+$\theta\in D$ and each measurable $B\subseteq D$; it does not construct a kernel. That
+$K_\varepsilon$ is a Markov kernel, measurable in $\theta$ with total mass one, is part of
+the detailed balance theorem.
 
 ## Depends on
 

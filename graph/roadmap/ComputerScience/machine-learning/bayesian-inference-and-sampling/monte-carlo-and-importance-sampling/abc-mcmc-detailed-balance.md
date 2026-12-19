@@ -45,8 +45,6 @@ Metropolis–Hastings transition for the prior with proposal $q$.
 
 ## Proof depends on
 
-- [Bernoulli distribution $\mathrm{Ber}(x, y, p)$](../../../../Probability/distributions/discrete/bernoulli-and-two-point-distributions/bernoulli-measure.md)
-- [Bayes' rule for discrete observations](../bayes-rule/posterior-eq-bayes-posterior.md)
 - [Measurability of a constant indicator](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/constant-indicator.md)
 - [Pointwise product of measurable maps](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/product.md)
 - [Pointwise quotient of measurable maps](../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/measurable-functions/quotient.md)
@@ -58,6 +56,8 @@ Metropolis–Hastings transition for the prior with proposal $q$.
 
 ## Background
 
+- [Bernoulli distribution $\mathrm{Ber}(x, y, p)$](../../../../Probability/distributions/discrete/bernoulli-and-two-point-distributions/bernoulli-measure.md): the hit indicator as a binary observation.
+- [Bayes' rule for discrete observations](../bayes-rule/posterior-eq-bayes-posterior.md): its likelihood is $a_\varepsilon$.
 - [Rejection ABC returns the tolerance-conditioned posterior](../rejection-sampling/abc-rejection-target-law-and-zero-tolerance-disc.md)
 - [Detailed balance for Metropolis–Hastings](../markov-chain-monte-carlo/mh-detailed-balance.md)
 - [Exact posterior marginal of a pseudo-marginal Metropolis–Hastings chain](pseudo-marginal-mh-exactness-with-unbiased-nonne.md)
