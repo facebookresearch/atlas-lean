@@ -43,7 +43,8 @@ Break this mating-of-trees theorem into intermediate results:
 - [Liouville quantum gravity boundary length measure](lqg-boundary-length-measure.md)
 - [Sheffield's conformal welding theorem and the quantum gravity zipper](sheffield-quantum-zipper-conformal-welding.md)
 - [Duplantier–Sheffield KPZ scaling relation](kpz-scaling-relation.md)
-- [Schramm–Sheffield coupling of $\mathrm{SLE}_4$ as a GFF level line](../../percolation/schramm-loewner-evolution/sle-gff-coupling-level-lines.md)
+- [Conditional GFF law along chordal SLE4](../../percolation/schramm-loewner-evolution/sle4-conditional-gff-coupling.md)
+- [The Gaussian free field determines its SLE4 level line](../../percolation/schramm-loewner-evolution/sle4-level-line-determined-by-gff.md)
 
 ## Sources
 
