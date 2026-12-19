@@ -16,23 +16,28 @@ import Mathlib.Tactic
 namespace MathlibExt.Probability
 open Finset Set Filter Topology
 
-/-- **Four fifths is the limiting best bias for telling which pile a stable split favored.**
-Mark each of $2m$ distinct, ordered cards independently. Move the marked cards, in
-original order, before the others, also kept in order. Only the resulting deck is seen.
-Compare the output laws for mark probabilities $p$ and $1-p$, with $1/2\le p\le1$.
-Their overlap $W$ is the sum of the smaller probabilities of each output. Among sets of
-$k$ cards, only the initial segment produces the original deck. All other sets give
-distinct decks, their single descent locating the cut. The original deck has equal mass
-under both biases. This yields the sum below, with one prefix contribution at each size.
-The exponential factor per two cards is $R=\max(p^2,4p(1-p))$: the displayed finite
-bounds lose at most a linear factor on either side. For every tolerance, eventually
-*every* bias achieving overlap no greater than at $4/5$ lies within that tolerance of
-$4/5$. Thus observing only the deck, not the pile marks, changes the design: biases
-arbitrarily close to one need not make the two directions easier to distinguish.
+/-!
+# An explicit overlap sum minimized near four fifths
+
+Motivation (not formalized here): mark each of $2m$ ordered cards independently with
+probability $p$ and move the marked cards, in order, before the others, also in order. When
+only the resulting deck is seen, the overlap of the output laws for biases $p$ and $1-p$ can be
+computed in closed form; that closed form is the sum $W_m(p)$ of
+`stable_split_direction_design`. The identity between the two is not proved in Lean.
+-/
+
+/-- **Four fifths is the limiting minimizer of an explicit overlap sum.** For $m\in\mathbb N$
+and real $p$, put $q=1-p$, $R(p)=\max(p^2,4pq)$ and
+$$W_m(p)=\sum_{k=0}^{2m}\Bigl(p^{2m-k}q^k+\bigl(\tbinom{2m}{k}-1\bigr)
+  \min\bigl(p^{2m-k}q^k,\,q^{2m-k}p^k\bigr)\Bigr).$$
+For every $m\in\mathbb N$ and every $p\in[1/2,1]$, $R(p)^m\le(2m+1)W_m(p)$ and
+$W_m(p)\le(2m+2)R(p)^m$. Moreover, for every $\varepsilon>0$ there is $N$ such that for all
+$m\ge N$ and all $p\in[1/2,1]$ with $W_m(p)\le W_m(4/5)$, we have $|p-4/5|<\varepsilon$.
 
 Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent card marks. The overlap
-exponent and concentration of all optimal split biases are proved here. -/
+May 2021 arXiv edition, Definition 8.1, p. 207, supplies the independent marks of the
+motivating model. The bounds on $W_m$ and the concentration of its minimizers are proved
+here. -/
 theorem stable_split_direction_design :
     let M := fun (m k : ℕ) (p : ℝ) => p^(2*m-k)*(1-p)^k
     let W := fun (m : ℕ) (p : ℝ) => ∑ k∈range (2*m+1),(M m k p+
