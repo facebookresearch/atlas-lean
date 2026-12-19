@@ -12,13 +12,14 @@ $$\frac{1}{1 - c_x}\,\frac{t_1}{t_r} < 2\alpha(1 - \alpha)$$
 - [$f_3$ in terms of expected coalescence times](f3-eq.md)
 - [$f_4$ in terms of expected coalescence times](f4-eq.md)
 
+## Proof depends on
+
+- [Expected coalescence time between a parent and an admixed population](parent-admixed-coalescence-time.md)
+
 ## Expansion
 
-1. The pulse model with split time $t_r$, admixture time $t_1$ and proportion $\alpha$, and the independent assignment of unmerged lineages at the pulse.
-2. The expected pairwise coalescence times $E T_{1X}$, $E T_{2X}$, $E T_{XX}$ and $E T_{12}$ in the pulse model, with the coalescence probability $c_x$ before the pulse.
-3. The negativity condition (Equation 22) for $F_3$ and its dependence on $\alpha$, $t_1/t_r$ and $c_x$.
-4. The $F_4$ statistic of the admixed population in the pulse model, as computed in the appendix.
-5. Structured models in which $F_3$ is negative without admixture (hierarchical stepping-stone), as counterexamples.
+
+The parent–admixed coalescence-time lemma gives $E T_{1X}$ and $E T_{2X}$. Develop the independent ancestry assignments for two lineages that survive to the pulse, the role of $c_x$ in $E T_{XX}$, and the calculation of $E T_{12}$. Then derive the $F_3$ sign criterion, work through the $F_4$ calculation following Equation (34) in “Population structure models,” and give the hierarchical stepping-stone counterexample.
 
 ## Sources
 
