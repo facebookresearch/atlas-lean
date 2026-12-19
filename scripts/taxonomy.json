@@ -20744,6 +20744,7 @@
   "MathlibExt/InformationTheory/InformationMeasures": {"to": "InformationTheory/entropy-and-mutual-information", "title": "Finite information measures: agreement with Mathlib and extremal values"},
   "MathlibExt/InformationTheory/JensenShannonOneHot": {"to": "InformationTheory/entropy-and-mutual-information", "title": "Jensen–Shannon divergence"},
   "MathlibExt/InformationTheory/KraftMcMillan": {"to": "InformationTheory/source-coding", "title": "Kraft–McMillan inequality"},
+  "MathlibExt/InformationTheory/KrawtchoukChristoffelDarboux": {"to": "InformationTheory/error-correcting-codes", "title": "Delsarte Linear Programming Bounds"},
   "MathlibExt/InformationTheory/LeftoverHash": {"to": "InformationTheory/information-inequalities/hypothesis-testing-hashing-and-typicality", "title": "Leftover hash lemma: collision probability of the source"},
   "MathlibExt/InformationTheory/LinearGaussianAllLawConverse": {"to": "InformationTheory/channel-coding", "title": "Gaussian MIMO channel"},
   "MathlibExt/InformationTheory/LinearGaussianJointLaw": {"to": "InformationTheory/information-inequalities/gaussian-channels-and-kl-divergence", "title": "Linear Gaussian joint law"},

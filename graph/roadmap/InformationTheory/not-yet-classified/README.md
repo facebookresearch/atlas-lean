@@ -176,7 +176,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Symmetric KL information adds across conditionally independent observations](part-02/symmetric-information-additivity.md)
 - [Moment-matched exponential tilt](part-02/tilted-information-projection.md)
 - [Fitingof's type-class prefix code](part-02/type-class-universal-prefix.md)
-- [Christoffel–Darboux formula for binary Krawtchouk polynomials](part-02/binary-krawtchouk-christoffel-darboux.md)
 - [Folded and classical Wronskian criteria](part-02/folded-wronskian-criterion.md)
 - [Sharp low-order degree for prescribed coordinates](part-02/sharp-coordinate-power-lift.md)
 - [Elias feedback sends the residual at constant power](part-02/elias-feedback-mse.md)

@@ -130,11 +130,22 @@ $k=0$ through $t$ equals
 $(t + 1)(K_{t+1}(x)K_t(y)-K_t(x)K_{t+1}(y))/(2\binom{n}{t}(y - x))$.
 The normalization is $K_k(0)=\binom{n}{k}$.
 
-Source: NIST, [*Digital Library of Mathematical Functions*,
-(18.2.12)](https://dlmf.nist.gov/18.2#E12) and [Table
-18.19.1](https://dlmf.nist.gov/18.19#T1), release dated September 15, 2026, for the
-Christoffel–Darboux kernel and Krawtchouk orthogonality data; the displayed binary
-normalization is the specialization here. -/
+Sources:
+- [R. J. McEliece, E. R. Rodemich, H. Rumsey, Jr. and L. R. Welch, *New upper bounds on the rate
+  of a code via the Delsarte–MacWilliams inequalities* (Appendix A, (A.16),
+  p. 164)][mceliece1977upperbounds], for this identity, written there as
+  $K_{j+1}(x)K_j(y)-K_j(x)K_{j+1}(y) = \frac{2(y-x)}{j+1}\binom{n}{j}\sum_{k=0}^{j}
+  K_k(x)K_k(y)/\binom{n}{k}$, for the Krawtchouk polynomials of (A.1) and (A.2), p. 163, with
+  $K_j(0)=\binom{n}{j}$ by (A.8), p. 163; the source obtains it from the general
+  Christoffel–Darboux formula (A.15), p. 164. The proof here is derived from the three-term
+  recurrence $(k+1)K_{k+1}(x) = (n-2x)K_k(x) - (n-k+1)K_{k-1}(x)$, which is (A.13), p. 163.
+- [NIST, *Digital Library of Mathematical Functions* ((18.2.12) in §18.2(v), and
+  Table 18.19.1)][nist2026dlmf], for the general Christoffel–Darboux formula for $x \ne y$ and
+  the orthogonality data of the Krawtchouk polynomials $K_n(x;p,N)$; the binary polynomials here
+  are the case $p = 1/2$, $N = n$, multiplied by $\binom{n}{k}$.
+- [V. I. Levenshtein, *Krawtchouk polynomials and universal bounds for codes and designs in
+  Hamming spaces*][levenshtein1995krawtchouk], for the binary Krawtchouk polynomials and this
+  formula (not read; unverified). -/
 theorem binaryKrawtchouk_christoffelDarboux {n t : ℕ} (ht : t < n) {x y : ℝ} (hxy : x ≠ y) :
     let K' := fun k : ℕ => (binaryKrawtchouk n k).map (algebraMap ℚ ℝ)
     (∑ k ∈ range (t + 1), (K' k).eval x * (K' k).eval y / n.choose k) =

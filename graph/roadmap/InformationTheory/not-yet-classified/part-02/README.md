@@ -168,7 +168,6 @@
 - [Symmetric KL information adds across conditionally independent observations](symmetric-information-additivity.md)
 - [Moment-matched exponential tilt](tilted-information-projection.md)
 - [Fitingof's type-class prefix code](type-class-universal-prefix.md)
-- [Christoffel–Darboux formula for binary Krawtchouk polynomials](binary-krawtchouk-christoffel-darboux.md)
 - [Folded and classical Wronskian criteria](folded-wronskian-criterion.md)
 - [Sharp low-order degree for prescribed coordinates](sharp-coordinate-power-lift.md)
 - [Elias feedback sends the residual at constant power](elias-feedback-mse.md)
