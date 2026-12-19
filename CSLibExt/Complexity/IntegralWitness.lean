@@ -249,9 +249,9 @@ private theorem scale_bound {m n B} (R : System m n) (bounded : Bounded R B) (i 
        _ = _ := by rw [←pow_succ',←pow_mul]
 
 /-- **Polynomial number of bits for one integer coordinate.**
-Use $m(n+m+3+B(n+2))$ magnitude bits and one extra bit for each signed field. Here $m,n$
-are the dense input dimensions and $B$ bounds input numerator/denominator bit magnitudes.
-For zero rows this permits zero magnitude bits: the all-zero assignment suffices.
+The magnitude width $w=m(n+m+3+B(n+2))$ used by `short_certificate` and `binary_certificate`,
+where $m,n$ are the dense input dimensions and $B$ bounds input numerator/denominator bit
+magnitudes. It is $0$ when $m=0$.
 
 Source: Arora and Barak, 8 January 2007 joint draft, §2.1, Example 2.2, p. 40,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
@@ -274,8 +274,9 @@ private theorem room (m n B : ℕ) : (2*((n+m+1)*2^(B*(n+2)))+1)^m ≤ 2^(width 
 Suppose every reduced numerator magnitude and denominator in the rational rows and right-hand
 side is at most $2^B$. The system has an integral solution exactly when the integer checker
 accepts a vector whose coordinates have magnitude strictly below $2^w$, for the stated width
-$w$. There is no vertex or rank requirement. Rational feasibility alone does not suffice, and
-no efficient search for an integer witness is asserted.
+$w$. There is no vertex or rank requirement. The hypothesis is integral feasibility
+(`Feasible`), not rational feasibility, and no efficient search for an integer witness is
+asserted.
 
 Source: Arora–Barak, joint 8 January 2007 draft, §2.1, Example 2.2, integer-programming entry,
 p. 40, <https://theory.cs.princeton.edu/complexity/book.pdf>. The text names the assignment
