@@ -3,7 +3,7 @@
 Let the data, $\Delta$, $c_1$, $c_2$, $c_3$ and $J(U)$ be as in
 [the evaluation of $J(U)$ by the residue theorem](../residue-evaluation-of-j-proof/residue-evaluation-of-j.md), let $-d$ be a fundamental discriminant with
 $d > 4$, $h = h(-d)$, $U$ [Oesterlé's parameter](../split-primes-below-parameter.md), $V = (d/4)^{1/h}$, $P(d)$ the set of primes dividing $d$ other than the
-largest one and $P_U(d) = \{p \in P(d) : p < U\}$, and suppose the hypotheses of [Oesterlé's (3.5.2)](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md),
+largest one and $P_U(d) = \{p \in P(d) : p < U\}$, and suppose the hypotheses of [Oesterlé's lower bound for the partial Euler product at 1](../../../../zeta-l-functions/dirichlet-l-functions/oesterl-s-fundamental-identity/norm-partial-euler-one-ge.md),
 with $P = P_U(d)$, the primes of $P(d)$ below $U$, and those of
 [its logarithmic derivative at $1$](logarithmic-derivative-at-one.md) and [the partial Euler product on $\Delta$](partial-euler-product-on-the-path.md).
 
