@@ -6,3 +6,4 @@ These pages cover path integrals of half a logarithmic derivative and the extens
 - [Path independence of the exponential of a half-integral](path-independence-of-the-half-integral-exponential.md)
 - [The half-integral defines a holomorphic square root away from zeros and poles](holomorphic-square-root-from-the-half-integral.md)
 - [Meromorphic square root for even zero and pole orders](meromorphic-square-root-for-even-zero-and-pole-orders.md)
+- [Finite divisor support for a null-homologous cycle](finite-divisor-support-for-a-null-homologous-cycle.md)
