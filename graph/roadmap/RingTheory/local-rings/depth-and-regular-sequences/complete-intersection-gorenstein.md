@@ -14,10 +14,6 @@ $\widehat A/\mathfrak m \widehat A$ is the residue field, and for a flat local h
 $A \to B$ of Noetherian local rings $B$ is Gorenstein exactly when $A$ and $B/\mathfrak m_A B$
 are; so $A$ is Gorenstein.
 
-## Expansion
-
-A good expansion of this node links, under Proof depends on, the results its proof uses that have no page of their own: for a nonzerodivisor $f$ in the maximal ideal of a Noetherian local ring $A$, $A$ is Gorenstein if and only if $A/(f)$ is (Stacks Lemma 47.21.7); for a flat local homomorphism $A \to B$ of Noetherian local rings, $B$ is Gorenstein if and only if $A$ and $B/\mathfrak m_A B$ are (Stacks Lemma 47.21.9).
-
 ## Depends on
 
 - [Complete intersection local ring](complete-intersection-local-ring.md)
@@ -27,6 +23,8 @@ A good expansion of this node links, under Proof depends on, the results its pro
 
 - [A regular local ring is Gorenstein](../regular-local-rings/regular-local-gorenstein.md)
 - [Completion of a Noetherian local ring is faithfully flat](../adic-completion/kernels-of-evaluation-maps-out-of-adic-completio/faithfully-flat-adic-completion-maximal.md)
+- [Gorensteinness modulo a nonzerodivisor](gorenstein-modulo-nonzerodivisor.md)
+- [Gorensteinness along a flat local homomorphism](gorenstein-flat-local-homomorphism.md)
 
 ## Sources
 

@@ -11,6 +11,8 @@
 - [Gorenstein local ring](gorenstein-local-ring.md)
 - [A Gorenstein local ring is Cohen–Macaulay](gorenstein-cohen-macaulay.md)
 - [Complete intersection local ring](complete-intersection-local-ring.md)
+- [Gorensteinness modulo a nonzerodivisor](gorenstein-modulo-nonzerodivisor.md)
+- [Gorensteinness along a flat local homomorphism](gorenstein-flat-local-homomorphism.md)
 - [A complete intersection local ring is Gorenstein](complete-intersection-gorenstein.md)
 - [In a Noetherian local ring, regular sequences are the Koszul-regular sequences](koszul-regular-iff-regular.md)
 - [One le depth iff](one-le-depth-iff.md)
