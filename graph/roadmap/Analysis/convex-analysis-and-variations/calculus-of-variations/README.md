@@ -10,3 +10,4 @@ The Euler–Lagrange equation, second variation, Ekeland's principle and the mou
 - [Regularity and singularities of elastic energy minimizers](regularity-and-singularities-of-elastic-minimizers.md)
 - [Newton's problem of minimal resistance](newton-minimal-resistance/README.md)
 - [Negative second derivatives along a line exclude minima](nonminimum-witness/README.md)
+- [Elastic energy with prescribed displacement](elastic-energy-with-prescribed-displacement.md)
