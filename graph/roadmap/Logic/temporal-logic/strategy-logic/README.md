@@ -3,7 +3,10 @@
 Strategy logic and its imperfect-information variant over concurrent game structures, and the undecidability of their satisfiability and model-checking problems.
 
 - [Strategy logic](strategy-logic.md)
-- [Satisfiability of strategy logic is highly undecidable](satisfiability-of-strategy-logic-is-highly.md)
+- [The recurrent domino problem is Σ¹₁-complete](recurrent-domino-problem-is-sigma-1-1-complete.md)
+- [Recurrent domino systems reduce to satisfiability of strategy logic](recurrent-domino-reduces-to-strategy-logic-satisfiability.md)
+- [Satisfiability of strategy logic is Σ¹₁-hard](strategy-logic-satisfiability-sigma-1-1-hard.md)
+- [Finite satisfiability of strategy logic is undecidable](finite-satisfiability-of-strategy-logic-is-undecidable.md)
 - [Formula](formula-2.md)
 - [All Strategies](all-strategies.md)
 - [To SL](to-sl.md)
