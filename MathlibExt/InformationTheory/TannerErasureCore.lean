@@ -16,10 +16,14 @@ import Mathlib.Tactic
 /-!
 # Peeling known erasures in a simple Tanner system
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.5(2)–(3), pp. 161–162;
-§4.5, Problem 4.10(1), p. 126. The exercises ask for expansion consequences and a bit-flip decoder
-against errors, not this order-independent peeling result for known erasures in simple
-parity-check neighborhoods. -/
+Sources:
+* C. Di, D. Proietti, I. E. Telatar, T. J. Richardson and R. L. Urbanke, *Finite-length analysis of
+  low-density parity-check codes on the binary erasure channel*, IEEE Trans. Inform. Theory 48(6)
+  (2002), pp. 1570–1579, Definition 1.1, p. 1571 and Lemma 1.1, pp. 1571–1572 (not read;
+  unverified): stopping sets, the unique maximal stopping set and the residual of erasure peeling.
+* Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.5(2)–(3), pp. 161–162;
+  §4.5, Problem 4.10(1), p. 126: unique-neighbor counts. The exercises ask for expansion
+  consequences and a bit-flip decoder against errors. -/
 
 @[expose] public section
 
@@ -32,9 +36,12 @@ variable {V : Type*} [DecidableEq V]
 A mask is stopping when each check meets it in zero or at least two positions. This
 includes the empty mask; no regularity of the check list is required.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.5, Problem 4.10(1), p. 126;
-the source defines a unique edge neighbor. This stopping condition for simple check neighborhoods
-is defined here. -/
+Sources: C. Di, D. Proietti, I. E. Telatar, T. J. Richardson and R. L. Urbanke, *Finite-length
+analysis of low-density parity-check codes on the binary erasure channel*, IEEE Trans. Inform.
+Theory 48(6) (2002), pp. 1570–1579, Definition 1.1, p. 1571 (not read; unverified), for rows without
+repeated incidences.
+Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.5, Problem 4.10(1), p. 126,
+defines a unique edge neighbor. -/
 def Stopping (H : List (Finset V)) (E : Finset V) : Prop := ∀ r ∈ H, (r ∩ E).card ≠ 1
 
 instance (H : List (Finset V)) (E : Finset V) : Decidable (Stopping H E) := by
@@ -55,11 +62,11 @@ private lemma stable (H : List (Finset V)) (E : Finset V) : Stopping H E ↔ rea
   · intro h r hr one; obtain ⟨v, eq⟩ := card_eq_one.mp one; exact h (inside eq).2 ⟨r, hr, eq⟩
 
 /-- **Greatest stopping subset of a given mask.**
-Take the union of the stopping subsets contained in the input mask. This finite-set
-specification need not be evaluated by the decoder: peeling computes it without listing
-all subsets.
+Take the union of the stopping subsets contained in the input mask. See `terminal`.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.5(2)–(3), pp. 161–162; this union and its erasure interpretation are local refinements of the parity-check setting. -/
+Source: C. Di, D. Proietti, I. E. Telatar, T. J. Richardson and R. L. Urbanke, *Finite-length
+analysis of low-density parity-check codes on the binary erasure channel*, IEEE Trans. Inform.
+Theory 48(6) (2002), pp. 1570–1579, Definition 1.1, p. 1571 (not read; unverified). -/
 def core (H : List (Finset V)) (E : Finset V) := (E.powerset.filter (Stopping H)).biUnion id
 
 private lemma contains {H : List (Finset V)} {E S : Finset V} (hs : S ⊆ E) (h : Stopping H S) :
@@ -78,7 +85,10 @@ The core is stopping, lies in the original erasures and contains every stopping 
 there. Deleting *any* subset of the currently solvable positions leaves the core unchanged.
 Thus a later choice of order cannot destroy a surviving stopping set.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.5, Problem 4.10(1), p. 126 and §5.5, Problem 5.5(2)–(3), pp. 161–162; the order-invariance statement is proved here for erasures. -/
+Source: C. Di, D. Proietti, I. E. Telatar, T. J. Richardson and R. L. Urbanke, *Finite-length
+analysis of low-density parity-check codes on the binary erasure channel*, IEEE Trans. Inform.
+Theory 48(6) (2002), pp. 1570–1579, Definition 1.1, p. 1571 (not read; unverified), for the first
+three conjuncts. The one-round invariance is derived here. -/
 theorem greatest (H : List (Finset V)) (E : Finset V) :
     core H E ⊆ E ∧ Stopping H (core H E) ∧ (∀ S ⊆ E, Stopping H S → S ⊆ core H E) ∧
     ∀ B ⊆ ready H E, core H (E \ B) = core H E := by
@@ -115,8 +125,7 @@ def recover (H : List (Finset V)) (E : Finset V) (y : V → ZMod 2) (v : V) : ZM
 
 /-- **A singleton check reconstructs the true erased value.**
 Assume a complete codeword agrees with the partial input everywhere outside $E$. At every
-ready position recovery from the old partial state gives the codeword bit. In particular
-all additional singleton witnesses must prescribe the same value.
+ready position recovery from the old partial state gives the codeword bit.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.5(2)–(3), pp. 161–162; the all-codeword correctness claim for singleton erasures is derived here. -/
 theorem recover_eq {H : List (Finset V)} {E : Finset V} {x y : V → ZMod 2} (hx : Valid H x)
@@ -172,9 +181,11 @@ its greatest stopping subset. Each productive round charges at least one erased 
 so rounds plus residual size never exceed the initial size. For every compatible complete
 codeword, all returned values outside the residual are its actual bits.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.5(2)–(3), pp. 161–162;
-this erasure confluence and all-codeword proof are developed here and make no claim about
-correcting unknown errors. -/
+Source: C. Di, D. Proietti, I. E. Telatar, T. J. Richardson and R. L. Urbanke, *Finite-length
+analysis of low-density parity-check codes on the binary erasure channel*, IEEE Trans. Inform.
+Theory 48(6) (2002), pp. 1570–1579, Lemma 1.1, pp. 1571–1572 (not read; unverified), for the
+residual being the greatest stopping subset. The fuel and round-count bound, the schedule contract
+and the correctness of the filled bits are derived here. -/
 theorem terminal (H : List (Finset V)) (pick : ℕ → Finset V → Finset V) (ok : Legal H pick)
     (k : ℕ) (E : Finset V) (y : V → ZMod 2) (fuel : E.card ≤ k) :
     let ans := peel H pick k E y
@@ -208,12 +219,11 @@ theorem terminal (H : List (Finset V)) (pick : ℕ → Finset V → Finset V) (o
 
 /-- **Exact criterion for complete erasure recovery.**
 An exhausted legal peeling run succeeds iff the initial erasures contain no nonempty
-stopping subset. This depends only on the mask, not on erased placeholders or check order.
-When it succeeds for a compatible codeword, the entire filled word is correct by `terminal`.
+stopping subset. See `terminal` and `confluence`.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.5, pp. 161–162;
-this necessary-and-sufficient erasure criterion is specific to the singleton decoder formalized
-here. -/
+Source: C. Di, D. Proietti, I. E. Telatar, T. J. Richardson and R. L. Urbanke, *Finite-length
+analysis of low-density parity-check codes on the binary erasure channel*, IEEE Trans. Inform.
+Theory 48(6) (2002), pp. 1570–1579, Lemma 1.1, pp. 1571–1572 (not read; unverified). -/
 theorem succeeds (H : List (Finset V)) (pick : ℕ → Finset V → Finset V) (ok : Legal H pick)
     (E : Finset V) (y : V → ZMod 2) : (peel H pick E.card E y).1 = ∅ ↔
       ∀ S ⊆ E, Stopping H S → S = ∅ := by
@@ -240,7 +250,9 @@ Two check lists with the same neighborhoods may be peeled with different legal s
 and unrelated placeholder bits. Their final erasure masks coincide. No compatible codeword
 is required for this purely combinatorial equality.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.5, pp. 161–162; invariance under schedule and row-list order is proved here for the erasure procedure. -/
+Source: C. Di, D. Proietti, I. E. Telatar, T. J. Richardson and R. L. Urbanke, *Finite-length
+analysis of low-density parity-check codes on the binary erasure channel*, IEEE Trans. Inform.
+Theory 48(6) (2002), pp. 1570–1579, Lemma 1.1, pp. 1571–1572 (not read; unverified). -/
 theorem confluence (H G : List (Finset V)) (rows : ∀ r, r ∈ H ↔ r ∈ G)
     (f g : ℕ → Finset V → Finset V) (hf : Legal H f) (hg : Legal G g) (E : Finset V)
     (y z : V → ZMod 2) : (peel H f E.card E y).1 = (peel G g E.card E z).1 := by
@@ -271,7 +283,7 @@ theorem small_masks (H : List (Finset V)) (K : ℕ) (expands : ∀ S : Finset V,
 /-- **Counting certificate for a unique neighboring check.**
 Across all checks let $T$ count those touching $S$, $U$ those touching it once, and $e$
 the total incidences with $S$. Then $2T\le e+U$, so $2T>e$ guarantees a singleton.
-In a left-$D$-regular simple system $e=D|S|$; the displayed test itself needs no regularity.
+No regularity is assumed.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §4.5, Problem 4.10(1), p. 126;
 the source asks for the unique-edge-neighbor lower bound from expansion. This is its elementary
@@ -337,8 +349,7 @@ theorem unique_completion (H : List (Finset V)) (E : Finset V) :
 
 /-- **Peeling preserves the entire space of erasure ambiguities.**
 A homogeneous codeword vanishing outside the original erasures vanishes outside their
-stopping core as well, and conversely. Consequently one only needs the residual kernel
-test, not a rank bound on all columns, to decide whether the full data are uniquely determined.
+stopping core as well, and conversely.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version, §5.5, Problem 5.5(2)–(3), pp. 161–162;
 this compares singleton erasure recovery with identifiability from all parity equations. The
