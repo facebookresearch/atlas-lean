@@ -19,21 +19,21 @@ $$
 
 Here $\mathrm{Id}$ is the identity on symmetric trace-free matrices. The error is $O(\phi^2\lvert\log\phi\rvert)$ as $L\to\infty$. This is a dilution limit of the cell-defined effective tensor, not an estimate for a fixed finite number of spheres.
 
-## Depends on
-
-None.
-
-## Proof depends on
-
-- [Effective viscosity of a dilute suspension of rigid spheres](effective-viscosity-of-a-dilute-suspension-of-spheres.md): the isolated-sphere Stokes solution supplies the first-order coefficient, not the interaction error.
-
-## Expansion
-
-This node is to be broken down. Its prerequisites include the periodic Stokes cell problem with free rigid inclusions, its variational characterization, the isolated-sphere coefficient, and the uniform-separation estimate for interactions between particles.
+## Remarks
 
 Duerinckx and Gloria allow periodic sets by replacing expectation with the average over one period (footnote 2). Equivalently, give the lattice a uniform random translation modulo $L\mathbb Z^3$. All shapes are the same unit ball, so the independent-shapes assumption is satisfied. The regularity and uniform-separation assumptions hold with parameter $1$: the spheres have unit radius and the balls of radius $2$ about distinct centers are disjoint for $L>4$.
 
 The one-point intensity is $\lambda=L^{-3}$. In the supremum norm the minimum center separation is $L$. Each half-open axis-aligned cube of side $L$ contains exactly one center. Thus the distinct-pair count in Eq. (1.14) is at most one, and is one for two cubes translated from one another by a nonzero lattice vector. This gives $\lambda_2=L^{-6}$. Theorem 1 bounds the interaction error by $C\lambda_2\log(2+\lambda/\lambda_2)$; Proposition 2 gives $(3+2)\phi\,\mathrm{Id}/2$ for the single-particle term. Neither step requires identifying the volume of a bounded container with a number of whole lattice cells.
+
+## Depends on
+
+- [Effective viscosity tensor of a suspension of rigid particles](effective-viscosity-tensor-of-a-rigid-suspension.md)
+
+## Proof depends on
+
+- [Einstein's formula with an interaction error under uniform separation](einstein-formula-error-under-uniform-separation.md)
+- [Einstein's first-order coefficient for independent particle shapes](first-order-einstein-coefficient-for-independent-shapes.md)
+- [Effective viscosity of a dilute suspension of rigid spheres](effective-viscosity-of-a-dilute-suspension-of-spheres.md): the isolated-sphere Stokes solution supplies the first-order coefficient, not the interaction error.
 
 ## Sources
 
