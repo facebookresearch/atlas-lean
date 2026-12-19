@@ -7,6 +7,8 @@
 - [Endpoint-aware modulus w'_T of finite-valued cadlag paths](endpoint-aware-modulus-w-t-of-finite-valued-cadl.md)
 - [J1 tightness criterion for finite-state pure-jump processes (jump separation)](j1-tightness-criterion-for-finite-state-pure-jum.md)
 - [Skorokhod space D([0,T],E) for a metric space E: J1 topology and embeddings](skorokhod-space-d-0-t-e-for-a-metric-space-e-j1.md)
+- [Finiteness of the J1 distance](j1-distance-is-finite.md)
+- [The J1 distance separates real càdlàg paths](j1-distance-separates-paths.md)
 - [Skorokhod space D[0,T] with J1 metric](skorokhod-space-d-0-t-with-j1-metric.md)
 - [The J1 distance is a metric on càdlàg paths](j1-distance-is-a-metric.md)
 - [J1 convergence to a continuous path is uniform convergence](j1-convergence-to-a-continuous-path-is-uniform.md)

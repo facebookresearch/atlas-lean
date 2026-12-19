@@ -1,15 +1,43 @@
 # Skorokhod space D[0,T] with J1 metric
 
-Let $T>0$. The Skorokhod space $D[0,T]$ is the set of càdlàg functions $f:[0,T]\to\mathbb R$: right-continuous on $[0,T)$ with left limits on $(0,T]$. Let $\Lambda_T$ be the set of order isomorphisms of $[0,T]$, the increasing homeomorphisms $\varphi$ with $\varphi(0)=0$ and $\varphi(T)=T$. The J1 distance is
+Let $T>0$ be real. Give the [space of real càdlàg paths](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/skorokhod-space.md) $D[0,T]$ the metric whose distance is the [J1 extended distance](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/skorokhod-edist.md) taken as a real number. Each path is right-continuous on $[0,T)$ and has finite left limits on $(0,T]$; its value at $T$ need not equal its left limit.
 
-$$d(f,g)=\inf_{\varphi\in\Lambda_T}\max\Bigl(\sup_{t\in[0,T]}|\varphi(t)-t|,\ \sup_{t\in[0,T]}|f(t)-g(\varphi(t))|\Bigr).$$
+Write $\Lambda_T$ for the order isomorphisms of $[0,T]$ onto itself, that is, the strictly increasing homeomorphisms fixing $0$ and $T$. For $f,g\in D[0,T]$ the metric is
 
-It is a metric on $D[0,T]$, with finite values since càdlàg functions are bounded. The inclusion of $C[0,T]$ with the uniform norm is $1$-Lipschitz, $d(f,g)\le\sup_t|f(t)-g(t)|$, by taking $\varphi=\mathrm{id}$. $D[0,T]$ carries the Borel $\sigma$-algebra of the topology of $d$.
+$$
+d(f,g)=\inf_{\varphi\in\Lambda_T}\max\Bigl(
+  \sup_{0\le t\le T}|\varphi(t)-t|,\;
+  \sup_{0\le t\le T}|f(t)-g(\varphi(t))|
+\Bigr).
+$$
 
-## Expansion
+Use the [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md) of this metric topology. The [inclusion of continuous real paths](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/of-continuous.md) from $C[0,T]$ with the uniform norm is [1-Lipschitz](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/lipschitz-with-of-continuous.md): for $f,g\in C[0,T]$,
 
-A full page must establish the metric axioms (symmetry through $\varphi^{-1}$, the triangle inequality through composition, and $d(f,g)=0\Rightarrow f=g$ from right-continuity), finiteness, and the $1$-Lipschitz inclusion of $C[0,T]$. Separability and completeness under an equivalent metric, and the description of the Borel $\sigma$-algebra by evaluations, are separate pages.
+$$
+d(f,g)\le \sup_{0\le t\le T}|f(t)-g(t)|.
+$$
+
+## Depends on
+
+- [Real càdlàg paths](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/skorokhod-space.md)
+- [J1 extended distance](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/skorokhod-edist.md)
+- [Borel σ-algebra](../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Inclusion of continuous real paths](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/of-continuous.md)
+
+## Proof depends on
+
+- [Extended distance on the path space](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/edist-def.md)
+- [Zero distance to the same path](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/skorokhod-edist-self.md)
+- [Symmetry](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/skorokhod-edist-comm.md)
+- [Triangle inequality](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/skorokhod-edist-triangle.md)
+- [Finiteness of the J1 distance](j1-distance-is-finite.md)
+- [The J1 distance separates real càdlàg paths](j1-distance-separates-paths.md)
+- [The inclusion of continuous paths is 1-Lipschitz](../../central-limit-theorems/martingale-functional-clt-in-the-skorokhod-space/lipschitz-with-of-continuous.md)
 
 ## Sources
 
-- P. Billingsley, *Convergence of Probability Measures*, 2nd ed., Wiley (1999), <https://en.wikipedia.org/wiki/Convergence_of_Probability_Measures> (book description), equation (12.13) (J1 metric).
+- P. Billingsley, *Convergence of Probability Measures*, 2nd ed., Wiley (1999), equation (12.13) (J1 metric).
+- S. Sagitov, [*Weak Convergence of Probability Measures*](https://arxiv.org/abs/2007.10293v1), lecture notes (2020), Definitions 6.1, 6.16 and 6.18 and Lemma 6.22 (pp. 25, 27–28) for $d$ on $[0,1]$; §9.1, opening paragraph and the proof of Lemma 9.2 (p. 42), for $D^T$, $\Lambda_T$ and $d_T$ on finite horizons.
+- A. Søjmark and F. Wunderlich, [*Weak Convergence of Stochastic Integrals on Skorokhod Space in Skorokhod’s J1 and M1 Topologies*](https://arxiv.org/abs/2309.12197v4), preprint (2026), Appendix A, Definition A.1 and the discussion of (A.1), p. 34 (finite-horizon metric, $k=1$, $x=g$, $y=f$).
+- Mathlib, [`OrderIso.toHomeomorph`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/Order/MonotoneContinuity.lean#L278-L295) and [`OrderIso.map_bot'` and its dual](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Order/Hom/Basic.lean#L1373-L1382) for time changes; [`EMetricSpace.toMetricSpace`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Topology/MetricSpace/Basic.lean#L84-L89) for the real metric from a finite extended metric.
+- ATLAS, [*Martingale functional CLT in the Skorokhod space*](https://github.com/facebookresearch/atlas-lean/blob/8d287073cd1eee563289b8e98a4228349aeb9927/library/MathlibExt/Probability/Martingale/FunctionalCLT.lean#L102-L219), `skorokhodEDist`, `SkorokhodSpace`, its extended pseudometric and Borel structure, and `SkorokhodSpace.lipschitzWith_ofContinuous`.
