@@ -15,7 +15,7 @@ If $f$ is jointly $C^\infty$ on $\Omega$, then so is $u$: every mixed derivative
 ## Proof depends on
 
 - [Extension lemma for smooth functions](../../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-bump-functions-and-partitions-of-unity/exists-cont-mdiff-eq-on-tsupport-subset.md): for a local verification, take a smooth cutoff $\chi$ equal to one near the chosen point and supported in a cylinder compactly contained in $\Omega$.
-- [Heat-kernel representation on a bounded cylinder](heat-representation-on-a-bounded-cylinder.md): apply the cylinder formula, rescaled to diffusivity $k$, to $\chi u$. Its bottom and lateral terms vanish. Of the two parts of its source, $\chi f$ is smooth with compact support, and $(\chi_t-k\chi_{xx})u-2k\chi_xu_x$ is supported away from the point.
+- [Heat-kernel representation on a bounded cylinder](final-time-heat-formula-with-outward-boundary-flux.md): apply the cylinder formula, rescaled to diffusivity $k$, to $\chi u$. Its bottom and lateral terms vanish. Of the two parts of its source, $\chi f$ is smooth with compact support, and $(\chi_t-k\chi_{xx})u-2k\chi_xu_x$ is supported away from the point.
 - [Fundamental solution of the heat equation](../heat-kernel.md): use the positive-time Gaussian and extend it by zero for negative time. Away from the space-time origin this extension is smooth: at a nonzero spatial separation the Gaussian exponential dominates every inverse power of the time lag.
 - [Uniform bound on $r^m$ by a multiple of $e^{cr}$ for $r\ge0$, $m\in\mathbb N$ and $c>0$](../../../../inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/exists-nat-pow-le-mul-exp.md)
 - [Positivity of the heat kernel at positive times](../heat-kernel-pos.md)
