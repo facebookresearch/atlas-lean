@@ -6,12 +6,12 @@ if for some surjection $R \to A$ of local rings with $R$ a
 $R$-[regular sequence](../regular-sequence.md). A Noetherian local ring is a *complete
 intersection* if its $\mathfrak m$-adic completion is one.
 
-## Expansion
-
-A good expansion of this node links, under Depends on, each notion its statement is built from that has no page of its own: Noetherian rings; local rings; the $\mathfrak m$-adic completion of a local ring.
-
 ## Depends on
 
+- [Noetherian ring](../../noetherian-and-artinian-rings/noetherian-ring.md)
+- [Local ring](../local-rings-and-residue-fields/local-ring.md)
+- [Adically complete modules](../adic-completion/adically-complete-module.md)
+- [The adic completion of a module as compatible residues](../adic-completion/functoriality-of-adic-completions/completed-module-as-compatible-residues.md)
 - [Regular local ring](../regular-local-rings/regular-local-ring.md)
 - [Regular sequence on a module](../regular-sequence.md)
 
