@@ -23,3 +23,5 @@ non-isogenous ones.
 - [Isogeny is an equivalence relation on abelian varieties](isogeny-is-an-equivalence-relation-on-abelian-varieties.md)
 - [The order of an isogeny kernel equals the degree](isogeny-kernel-order-equals-degree.md)
 - [Pullback formula for $\phi_L$](pullback-formula-for-phi-l.md)
+- [Prime-to-characteristic torsion is Zariski dense in an abelian variety](prime-to-characteristic-torsion-is-zariski-dense.md)
+- [Abelian subvarieties descend to finite separable extensions](abelian-subvarieties-descend-to-finite-separable-extensions.md)
