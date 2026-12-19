@@ -1,23 +1,19 @@
 # LD-residual genetic relationship matrix
 
-Let $X$ be the $N \times M$ matrix of standardized genotypes (columns $x_1, \dots, x_M$ with mean $0$ and variance $1$) of $N$ individuals at $M$ ordered SNPs. For each SNP $j$ let $P(j)$ be the set of preceding SNPs within a fixed physical window (100 kb for genotyped, 500 kb for imputed data), after removing one SNP of each near-perfectly correlated pair so that $X_{P(j)}^\top X_{P(j)}$ is invertible. The LD residual of SNP $j$ is the least-squares residual
+Let $N,M$ be nonnegative integers, $X$ any real $N\times M$ matrix and $P(j)$ any subset of the column indices for each column $j$. Let $B_j$ be the [submatrix of selected columns](predecessor-matrix.md), keeping all rows, and $x_j$ the $j$-th column of $X$. Its [LD residual](ld-residual.md) is
 
-$$\tilde x_j = x_j - X_{P(j)}\bigl(X_{P(j)}^\top X_{P(j)}\bigr)^{-1} X_{P(j)}^\top x_j,$$
+$$r_j=x_j-B_j(B_j^\top B_j)^{-1}B_j^\top x_j.$$
 
-and the LD-residual genetic relationship matrix is
+The inverse is set to the zero matrix when the Gram matrix is singular, in which case $r_j=x_j$. Let $R$ be the [matrix of residual columns](ld-residual-matrix.md), and let $s$ be the [sum of their empirical variances](total-residual-variance.md), each computed by averaging squared deviations from its sample mean with divisor $N$ for $N>0$. The empty average is zero. The LD-residual genetic relationship matrix is the $N\times N$ matrix
 
-$$\tilde A = \frac{\tilde X \tilde X^\top}{\sum_{j=1}^{M} \widehat{\operatorname{var}}(\tilde x_j)}, \qquad \tilde X = (\tilde x_1, \dots, \tilde x_M).$$
+$$\widetilde A=s^{-1}RR^\top.$$
 
-Each $\tilde x_j$ is orthogonal to the span of its preceding markers. Heritability is then estimated by REML in the variance-component model $y = Z\gamma + g + e$ with $\operatorname{Cov}(g) = \sigma_g^2 \tilde A$, $\operatorname{Cov}(e) = \sigma_e^2 I$ and $h^2 = \sigma_g^2/(\sigma_g^2 + \sigma_e^2)$, applied either genome-wide or to the SNPs of one locus.
+This gives the normalized cross-product when $s>0$; when $s=0$ the definition gives the zero matrix.
 
-## Depends on
+## Related topics
 
-- [Genetic relationship matrix entry](grm.md)
-- [GREML covariance matrix $\sigma_g^2 K + \sigma_e^2 I$](../../statistical-genetics/greml-and-haseman-elston-estimation-of-snp-herit/greml-cov.md)
-
-## Expansion
-
-For two markers with correlation $r$, the residual of the second has variance $1 - r^2$, so a marker in perfect linkage disequilibrium with its predecessor contributes nothing and a nearly independent one contributes fully; this equalizes the representation of each independent signal in the relationship matrix. Because residuals no longer have unit variance, the normalization uses the sum of their empirical variances instead of $M$. The adjustment addresses the bias of the standard GRM when causal variants are not a random subset of the typed SNPs (for example when they are of low frequency and tagged by few markers): in simulations the standard estimate fell to about 0.50 to 0.55 of a true value of 0.80 when causal variants were uncommon, while the LD-residual estimate removed most of the bias without significant upward inflation. Applied at known GWAS loci for nine traits, it showed that local SNP-heritability exceeds what the reported lead SNPs explain.
+- In the source's genotype application, $X$ is standardized and $P(j)$ selects earlier markers in a [physical window](window-bp.md): 100 kb for genotyped data or 500 kb for imputed data. The [orthogonality theorem](ld-residual-orthogonal.md) assumes $N>0$, standardization with divisor $N$, nondecreasing positions, selected predecessors within that window, invertible Gram matrices and $s>0$. It shows that each residual is orthogonal to every linear combination of its selected columns. None of these hypotheses is required to define $\widetilde A$.
+- The [LD-residual GREML covariance](ld-residual-cov.md) is $\sigma_g^2\widetilde A+\sigma_e^2 I$ for input variance components. This is a covariance formula, not a result about the performance of a REML estimator.
 
 ## Sources
 
