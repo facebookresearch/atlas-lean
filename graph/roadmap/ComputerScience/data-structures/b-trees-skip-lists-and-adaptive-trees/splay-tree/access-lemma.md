@@ -7,8 +7,7 @@ $$\mathrm{cost}(x, t) + \Phi(S_x(t)) - \Phi(t) \le 3\bigl(\log_2 |t| - \log_2 |f
 
 where $S_x$ is the [splay operation](splay.md), $\Phi$ the [potential](potential.md), the cost is
 the [number of rotations, or one if none](cost.md), $|\cdot|$ counts nodes and
-$f = \mathrm{focus}(x, t)$ is the [subtree at the end of the search path](focus.md). It is the
-[access lemma](access-lemma-weighted.md) with every weight equal to one.
+$f = \mathrm{focus}(x, t)$ is the [subtree at the end of the search path](focus.md).
 
 ## Informally uses
 

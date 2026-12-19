@@ -6,4 +6,4 @@ $\sum_{j=0}^{q-1} p^{nj} = 1 + p^n + p^{2n} + \cdots + p^{(q-1)n} = a^2 + b^2$.
 
 ## Sources
 
-- Lorenz Halbeisen, Norbert Hungerbühler, and Franz Lemmermeyer, "Geometric Sums as Sums of Two Squares", Corollary 11.
+- Lorenz Halbeisen, Norbert Hungerbühler, and Franz Lemmermeyer, "Geometric Sums as Sums of Two Squares", INTEGERS 26 (2026), Article A30. The statement is the base-$p$, prime-power-length variant derived from Theorem 10 (p. 16), not the base-$q$ formula printed in Corollary 11 (p. 17).

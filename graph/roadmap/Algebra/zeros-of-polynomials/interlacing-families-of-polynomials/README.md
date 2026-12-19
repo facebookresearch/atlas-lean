@@ -2,6 +2,7 @@
 
 - [Upper interlacing point](has-upper-interlacing-point.md)
 - [Common upper interlacing point](has-common-upper-interlacing.md)
+- [Testing interlacing by two compatible pairs](testing-interlacing-by-two-compatible-pairs.md)
 - [Nonpositivity between an upper interlacing point and the largest root](eval-re-nonpos-of-upper-interlacing.md)
 - [Common upper interlacing bounds some member's largest root by a weighted sum's](exists-max-real-root-le-weighted-sum-of.md)
 - [Some member's largest root is at most that of a weighted sum, via real-rooted segments](exists-max-real-root-le-weighted-sum-of-2.md)

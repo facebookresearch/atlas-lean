@@ -1,10 +1,14 @@
 # Greedy shapers
 
-A *shaper* with shaping curve $\sigma$ is a bit-processing system that forces its output to have $\sigma$ as an [arrival curve](arrival-curves.md). A *greedy shaper* with shaping curve $\sigma$ is a shaper that delays the input bits in a buffer whenever sending a bit would violate the constraint $\sigma$, and outputs them as soon as possible otherwise. A *policer* with curve $\sigma$ instead counts the bits arriving on an input flow and decides which of them conform with the arrival curve $\sigma$.
+A *shaper* with shaping curve $\sigma$ is a bit-processing system whose output flow always has $\sigma$ as an [arrival curve](arrival-curves.md). A shaper is a *greedy shaper* if it holds data in a buffer exactly as long as releasing it would break the constraint $\sigma$, so that every bit leaves at the earliest time the constraint allows. A *policer* with curve $\sigma$ observes the flow at its input and decides which of its bits conform to the arrival curve $\sigma$.
 
 ## Depends on
 
 - [Arrival curves](arrival-curves.md)
+
+## Proof depends on
+
+None for the definitions.
 
 ## Sources
 
