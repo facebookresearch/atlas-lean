@@ -49,7 +49,7 @@ abbrev splitting : S.Splitting := Splitting.ofHasBinaryBiproduct V V
 Source: derived here. -/
 def scalarFamily (a : R) : 𝟭 C ⟶ 𝟭 C where
   app M := ModuleCat.ofHom (a • LinearMap.id)
-  naturality f := by
+  naturality M N f := by
     apply ModuleCat.hom_ext
     apply LinearMap.ext
     intro x
@@ -70,7 +70,8 @@ Source: derived here. -/
 theorem twoPoint_ne_zero : twoPoint ≠ 0 := by
   intro h
   have hx := congrArg (fun a : V ⟶ V => a.hom (1 : R)) h
-  norm_num [twoPoint] at hx
+  change (2 : R) • (1 : R) = 0 at hx
+  exact (by decide : (2 : R) • (1 : R) ≠ 0) hx
 
 /-- The scalar-four endpoint scalar kills the scalar-two morphism.
 
@@ -82,8 +83,7 @@ theorem twoPoint_comp_four : twoPoint ≫ (scalarFamily 4).app V = 0 := by
   apply LinearMap.ext
   intro x
   change (4 : R) • ((2 : R) • x) = 0
-  rw [smul_smul]
-  norm_num
+  rw [smul_smul, show (4 : R) * (2 : R) = 0 from by decide, zero_smul]
 
 /-- The scalar-four Hom quotient map is not injective.
 
@@ -92,7 +92,7 @@ theorem twoPoint_comp_four : twoPoint ≫ (scalarFamily 4).app V = 0 := by
 Source: derived here. -/
 theorem fourFunctorQuotient_not_injective :
     ¬ Function.Injective
-      (homQuotientNatTrans (scalarFamily 4) V) := by
+      (homQuotientNatTrans (S := S) (scalarFamily 4) V) := by
   apply homQuotientNatTrans_not_injective_of_endpoint splitting
   intro hi
   have hz : twoPoint = 0 := by
@@ -111,8 +111,7 @@ theorem scalarThree_comp_self (M : C) :
   apply LinearMap.ext
   intro x
   change (3 : R) • ((3 : R) • x) = x
-  rw [smul_smul]
-  norm_num
+  rw [smul_smul, show (3 : R) * (3 : R) = 1 from by decide, one_smul]
 
 /-- The scalar-three endpoint scalar is invertible.
 
@@ -131,7 +130,7 @@ theorem scalarThree_isIso (M : C) : IsIso ((scalarFamily 3).app M) := by
 Source: derived here. -/
 theorem threeFunctorQuotient_bijective :
     Function.Bijective
-      (homQuotientNatTrans (scalarFamily 3) V) := by
+      (homQuotientNatTrans (S := S) (scalarFamily 3) V) := by
   letI := scalarThree_isIso V
   exact homQuotientNatTrans_bijective_of_isIso_last splitting (scalarFamily 3) V
 

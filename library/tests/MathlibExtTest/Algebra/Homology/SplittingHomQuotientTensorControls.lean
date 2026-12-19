@@ -103,8 +103,7 @@ theorem tensor_twice_zero : H.map twice = 0 := by
   apply LinearMap.ext
   intro x
   change (λ_ T).hom.hom x + (λ_ T).hom.hom x = 0
-  rw [← two_mul]
-  norm_num
+  rw [← two_mul, show (2 : ZMod 2) = 0 from by decide, zero_mul]
 
 /-- The mapped Hom quotient reader becomes zero under the functor.
 
