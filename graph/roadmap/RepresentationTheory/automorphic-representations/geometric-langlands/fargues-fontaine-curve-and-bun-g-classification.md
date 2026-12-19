@@ -21,15 +21,15 @@ Break into: (1) construction of the Fargues–Fontaine curve $X_{\mathrm{FF}}$ v
 
 ## Depends on
 
-- [Bun G](../../../AlgebraicGeometry/not-yet-classified/global-ffcurve-models/bun-g.md), for the global Fargues–Fontaine bundle prestack model
-- [Is VStack](../../../AlgebraicGeometry/not-yet-classified/global-ffcurve-models/is-vstack.md), for the v-stack property on perfectoid test spaces
+- [Bun G](../../../AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/moduli-of-g-bundles-on-the-fargues-fontaine-curv/bun-g.md), for the global Fargues–Fontaine bundle prestack model
+- [Is VStack](../../../AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/moduli-of-g-bundles-on-the-fargues-fontaine-curv/is-vstack.md), for the v-stack property on perfectoid test spaces
 - [Smooth and admissible representations of p-adic groups](../../reductive-groups-over-local-fields/representations-of-p-adic-reductive-groups/smooth-representations-of-p-adic-groups.md), for smooth representations of $G(E)$ realized as sheaves on $\mathrm{Bun}_G^1 \simeq [\ast / G(E)]$
 - [Moduli stack Bun_G of principal G-bundles and Weil's adelic uniformization](moduli-stack-bun-g-and-adelic-uniformization.md), for the classical curve moduli stack $\mathrm{Bun}_G$ analogy
 
 ## Proof depends on
 
-- [Bun G](../../../AlgebraicGeometry/not-yet-classified/global-ffcurve-models/bun-g.md), for bundle fibers on relative Fargues–Fontaine curves
-- [Is VStack](../../../AlgebraicGeometry/not-yet-classified/global-ffcurve-models/is-vstack.md), for v-descent of $G$-torsors
+- [Bun G](../../../AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/moduli-of-g-bundles-on-the-fargues-fontaine-curv/bun-g.md), for bundle fibers on relative Fargues–Fontaine curves
+- [Is VStack](../../../AlgebraicGeometry/nonarchimedean-geometry/fargues-fontaine-curves/moduli-of-g-bundles-on-the-fargues-fontaine-curv/is-vstack.md), for v-descent of $G$-torsors
 - [Linear algebraic groups over local fields and their groups of rational points](../../reductive-groups-over-local-fields/linear-algebraic-groups-over-local-fields.md), for reductive groups over $E$ and their inner forms $J_b$
 
 ## Sources

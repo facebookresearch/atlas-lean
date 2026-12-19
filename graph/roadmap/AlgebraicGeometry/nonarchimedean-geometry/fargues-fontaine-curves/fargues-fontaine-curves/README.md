@@ -1,4 +1,4 @@
-# Integral Fargues Fontaine Models
+# Fargues–Fontaine curves
 
 - [Base](base.md)
 - [Ring](ring.md)

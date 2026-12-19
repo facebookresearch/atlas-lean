@@ -4,7 +4,6 @@ Topics added since this subject's fields were last revised, listed here until an
 
 - [Adic Associated Graded](adic-associated-graded/README.md)
 - [Adic Completion Maps](adic-completion-maps/README.md)
-- [Adic Rational Ring Models](adic-rational-ring-models/README.md)
 - [Associated Graded](associated-graded/README.md)
 - [Augmentation](augmentation/README.md)
 - [Basic](basic/README.md)
@@ -12,7 +11,6 @@ Topics added since this subject's fields were last revised, listed here until an
 - [Cartier Lift](cartier-lift/README.md)
 - [Closed Subalgebra](closed-subalgebra/README.md)
 - [Coefficient](coefficient/README.md)
-- [Complete Huber Pair Models](complete-huber-pair-models/README.md)
 - [Complex](complex/README.md)
 - [Cone Ring](cone-ring/README.md)
 - [Conj Quot Subfunctor](conj-quot-subfunctor/README.md)

@@ -20,3 +20,6 @@ Admissible formal models, reduction maps to the special fiber, semistable curve 
 - [Berkovich skeleton and strong deformation retraction for strictly semistable models](berkovich-skeleton-and-retraction-in-higher-dimensions.md)
 - [Berkovich analytification as the inverse limit of formal-model skeletons](inverse-limit-of-skeletons-of-formal-models.md)
 - [Kontsevich–Soibelman essential skeleton and weight functions](essential-kontsevich-soibelman-skeleton.md)
+- [Semistable Formal Atlas](semistable-formal-atlas/README.md)
+- [Semistable Skeleton Realization](semistable-skeleton-realization/README.md)
+- [Global Semistable Skeleton](global-stratum.md)
