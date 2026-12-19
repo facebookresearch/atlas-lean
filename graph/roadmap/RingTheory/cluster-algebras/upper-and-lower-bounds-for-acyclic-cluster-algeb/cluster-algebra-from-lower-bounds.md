@@ -14,7 +14,7 @@ None; this page defines the object.
 
 ## Expansion
 
-Use the complete mutation class with coefficients in the group ring, rather than substituting the initial cluster or the integer-coefficient special case for all generators.
+Form the algebra over the full coefficient group ring using the lower bounds of every seed reached by mutation. The construction still depends on total mutability and on how the adjacent clusters generate each one-step lower bound. A totally mutable acyclic seed gives a [standard monomial basis of the resulting cluster algebra](standard-monomial-basis-of-an-acyclic-cluster-algebra.md); in skew-symmetrizable rank three, the [existence of an acyclic seed characterizes finite generation](rank-three-cluster-algebra-finite-generation.md).
 
 ## Related results
 
