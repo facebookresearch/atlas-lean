@@ -186,6 +186,11 @@ class Claims(unittest.TestCase):
         self.assertEqual(sum(map(len, rows(progress)[1]["claims"].values())), work_in_progress.OUTSIDER_CAP)
         self.assertEqual(sum(map(len, rows(progress)[2]["claims"].values())), 5)
 
+    def test_a_nodes_line_names_several_nodes_separated_by_commas(self):
+        other = "Algebra/rings/artinian"
+        self.assertEqual(work_in_progress.claims_of(f"Nodes: {NODE}, `{other}`", set(), {NODE, other}, None),
+                         {"tasks": [], "nodes": [NODE, other]})
+
     def test_codeowners_names_the_onboarded(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "CODEOWNERS"
@@ -1509,6 +1514,127 @@ class Workflow(unittest.TestCase):
             self.assertRegex(line, r"@[0-9a-f]{40}$")
         self.assertNotIn("github.event.comment", self.text)
         self.assertNotIn("head_commit.message", self.text)
+
+
+class ClaimsListedLater(unittest.TestCase):
+    """A claim line naming an id that only a later job list lists can count before the daily read, with no update to
+    the pull request: after the daily reads, each run reads again, CATCH_UP at most, the recent rows that claim
+    nothing and were read at or before the job list was built. A row that claims something is never read for this."""
+    NEW = "Algebra/rings/artinian"  # a node only the later job list lists
+
+    @staticmethod
+    def job_list(*nodes, built=NOW + timedelta(minutes=10)):
+        """The test job list with *nodes* too, of a later commit, built at *built* (a time, or a text as it is; None:
+        it does not say when)."""
+        data = dict(tasks_json(), commit="d" * 40)
+        data["nodes"] = data["nodes"] + [{"id": node, "area": work_tasks.area(node)} for node in nodes]
+        data.pop("built_at")
+        if built is not None:
+            data["built_at"] = built if isinstance(built, str) else work_in_progress.stamp(built)
+        return data
+
+    @staticmethod
+    def build(github, tasks, previous, now, catch_up=None):
+        """A run on *tasks*, with CATCH_UP set to *catch_up* unless it is None."""
+        patch = contextlib.nullcontext() if catch_up is None else mock.patch.object(work_in_progress, "CATCH_UP",
+                                                                                   catch_up)
+        with patch:
+            built = work_in_progress.index(github, tasks, copy.deepcopy(previous), None, None, OWNERS, now,
+                                           entries=ENTRIES, required=REQUIRED)
+        return work_in_progress.check(built, tasks, NAMES)
+
+    def test_a_node_listed_after_the_read_is_claimed_at_the_next_run_in_the_same_format(self):
+        github = FakeGitHub([pr(1), pr(2, body=f"Nodes: {self.NEW}")])
+        first = self.build(github, tasks_json(), None, NOW, catch_up=0)  # as a list from before these reads
+        self.assertEqual(rows(first)[2]["claims"], {"tasks": [], "nodes": []})
+        github.queries.clear()
+        second = self.build(github, self.job_list(self.NEW), first, NOW + timedelta(minutes=15))
+        self.assertEqual(rows(second)[2]["claims"], {"tasks": [], "nodes": [self.NEW]})
+        self.assertEqual(github.details_read(), [1, 2])  # #1, the daily read; #2, as it claimed nothing
+        # The same keys, so that a reader or writer without these reads takes the list as its own and keeps the claim.
+        self.assertEqual((set(second), [set(row) for row in second["rows"]]),
+                         (set(first), [set(row) for row in first["rows"]]))
+        third = self.build(github, self.job_list(self.NEW), second, NOW + timedelta(minutes=30), catch_up=0)
+        self.assertEqual(rows(third)[2]["claims"]["nodes"], [self.NEW])
+
+    def test_the_reads_are_bounded_follow_the_daily_ones_and_skip_rows_read_since_the_build(self):
+        github = FakeGitHub([pr(n, body="No claim.") for n in range(1, 20)] + [pr(20, body=f"Nodes: {self.NEW}")])
+        first = progress = self.build(github, tasks_json(), None, NOW)
+        tasks, read = self.job_list(self.NEW), []
+        for minutes in range(15, 91, 15):  # one daily read a run (20 rows), and five more at most
+            github.queries.clear()
+            progress = self.build(github, tasks, progress, NOW + timedelta(minutes=minutes), catch_up=5)
+            read.append(github.details_read())
+        # Least recently read first, then by number; a row read since the build, for this or daily, is not read again.
+        self.assertEqual(read, [list(range(1, 7)), list(range(7, 13)), list(range(13, 19)), [19, 20], [1], [2]])
+        self.assertEqual(rows(progress)[20]["claims"]["nodes"], [self.NEW])
+        github.queries.clear()
+        with mock.patch.object(work_in_progress, "MAX_REFRESH", 3):  # which bounds the daily and these reads together
+            self.build(github, tasks, first, NOW + timedelta(minutes=15), catch_up=5)
+            self.assertEqual(github.details_read(), list(range(1, 1 + work_in_progress.MAX_REFRESH)))
+
+    def test_without_a_build_time_to_trust_no_row_is_read_for_this(self):
+        github = FakeGitHub([pr(1, body="No claim."), pr(2, body=f"Nodes: {self.NEW}")])
+        first = self.build(github, tasks_json(), None, NOW)
+        later = NOW + timedelta(minutes=15)
+        for built, read in ((None, [1]), ("not a time", [1]), ("2026-12-15T12:10:00", [1]),
+                            (NOW - timedelta(days=1), [1]), (later + timedelta(seconds=1), [1]), (later, [1, 2])):
+            with self.subTest(built=built):  # none, malformed, without its offset, before the commit, after the run
+                github.queries.clear()
+                self.build(github, self.job_list(self.NEW, built=built), first, later)
+                self.assertEqual(github.details_read(), read)
+
+    def test_a_row_read_or_wanted_already_is_read_once_and_the_next_one_takes_its_turn(self):
+        github = FakeGitHub([pr(n, body="No claim.") for n in range(1, 5)])
+        first = self.build(github, tasks_json(), None, NOW)
+        github.prs[2]["updatedAt"] = work_in_progress.stamp(NOW + timedelta(minutes=5))  # read again as updated
+        github.queries.clear()
+        self.build(github, self.job_list(), first, NOW + timedelta(minutes=15), catch_up=1)
+        numbers = [int(n) for query, _ in github.queries for n in re.findall(r"p(\d+): pullRequest", query)]
+        self.assertEqual(sorted(numbers), [1, 2, 3])  # #2 once, as updated; #1, the daily read; #3, the next one
+
+    def test_older_rows_and_rows_that_claim_something_are_left_to_their_daily_read(self):
+        github = FakeGitHub([pr(1, body="No claim."), pr(2, body=f"Nodes: {self.NEW}", created=ago(days=4)),
+                             pr(3, body=f"Tasks: {T1}\nNodes: {self.NEW}")])
+        first = self.build(github, tasks_json(), None, NOW)
+        github.queries.clear()
+        second = self.build(github, self.job_list(self.NEW), first, NOW + timedelta(minutes=15))
+        self.assertEqual(github.details_read(), [1])  # the daily read alone: #2 is four days old, #3 claims T1
+        self.assertEqual([rows(second)[n]["claims"] for n in (2, 3)],
+                         [{"tasks": [], "nodes": []}, {"tasks": [T1], "nodes": []}])
+
+    def test_a_row_that_claims_is_not_read_for_this_and_keeps_its_claim_whatever_its_text_now_says(self):
+        import next_task
+        github = FakeGitHub([pr(1, body=f"Tasks: {T2}"), pr(5, body=f"Tasks: {T1}"),
+                             pr(7, "outsider", body="No claim.")])
+        first = self.build(github, tasks_json(), None, NOW)
+        github.prs[5]["body"], github.prs[7]["body"] = "No claim.", f"Tasks: {T1}"  # neither updated
+        github.queries.clear()
+        second = self.build(github, self.job_list(), first, NOW + timedelta(minutes=15))
+        self.assertEqual(github.details_read(), [1, 7])  # #1, the daily read; never #5, which claims
+        got = rows(second)
+        self.assertEqual({n: (got[n]["claims"]["tasks"], got[n]["takeover"], got[n]["taken_over_by"]) for n in (5, 7)},
+                         {5: ([T1], False, None), 7: ([T1], False, None)})
+        self.assertIn(T1, next_task.claimed(second)[0])  # and the picker does not offer it
+
+    def test_a_stalled_holder_is_taken_over_as_at_the_newcomer_s_daily_read_only_sooner(self):
+        github = FakeGitHub([pr(1, body=f"Tasks: {T2}"), Takeovers.asked(5, body=f"Tasks: {T1}"),
+                             pr(7, "outsider", body="No claim.")])
+        first = self.build(github, tasks_json(), None, NOW)
+        self.assertEqual((rows(first)[5]["takeover"], rows(first)[5]["taken_over_by"]), (True, None))
+        github.prs[7]["body"] = f"Tasks: {T1}"  # not updated
+
+        def outcome(progress):
+            got = rows(progress)
+            return got[5]["takeover"], got[5]["taken_over_by"], got[7]["claims"]["tasks"]
+
+        sooner = self.build(github, self.job_list(), first, NOW + timedelta(minutes=15))
+        daily, progress = [], first
+        for minutes in (15, 30, 45):  # the daily read alone: #1, then #5, then #7
+            progress = self.build(github, self.job_list(), progress, NOW + timedelta(minutes=minutes), catch_up=0)
+            daily.append(outcome(progress))
+        self.assertEqual(daily, [(True, None, []), (True, None, []), (False, 7, [T1])])
+        self.assertEqual(outcome(sooner), daily[-1])
 
 
 if __name__ == "__main__":
