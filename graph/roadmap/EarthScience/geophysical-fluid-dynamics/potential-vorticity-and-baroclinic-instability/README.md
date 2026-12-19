@@ -17,3 +17,7 @@ Ertel potential vorticity conservation, continuous and two-layer quasi-geostroph
 - [Thermal wind balance](../thermal-wind-balance/README.md): vertical geostrophic shear linked to horizontal buoyancy gradients.
 - [Buoyancy frequency of a stratified ocean](../buoyancy-frequency-of-a-stratified-ocean/README.md): Brunt–Vaisala frequency of stratified fluids.
 - [Rotational fluid motion](../../../Physics/fluid-mechanics/rotational-fluid-motion/README.md): Euler vorticity equation, Kelvin circulation, and Rayleigh inflection-point criterion.
+- [Spherical spectral conservation of energy and squared vorticity](spherical-spectral-energy-vorticity-conservation.md)
+- [Fjortoft's three-mode energy redistribution rule](fjortoft-three-mode-energy-redistribution.md)
+- [Fjortoft's obstruction to one-way spectral band transfer](fjortoft-one-way-spectral-band-transfer-obstruction.md)
+- [Fjortoft's high-degree energy fraction bound](fjortoft-high-degree-energy-fraction-bound.md)
