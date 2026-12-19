@@ -18,7 +18,6 @@ Homeomorphism and recognition problems for triangulated manifolds, immersibility
 - [Embeddability of d- and (d−1)-dimensional complexes in d-space is undecidable for d at least five](embeddability-of-complexes-in-r-d-undecidable.md)
 - [Isomorphism problems for simply connected Liouville domains and contact manifolds are algorithmically unsolvable](liouville-and-contact-isomorphism-undecidable.md)
 - [Triangulations of an unrecognizable manifold are not connected within a computable number of moves](no-computably-ergodic-moves-for-triangulations.md)
-- [The number of triangulations of an algorithmically unrecognizable 4-manifold is not computable](number-of-triangulations-is-not-computable.md)
 - [Skeleton of a finite simplicial complex](simplicial-complex-skeleton.md)
 - [Piecewise-linear embedding into Euclidean space](pl-embedding-in-euclidean-space.md)
 - [Paths avoiding a top simplex can be rerouted through the skeleton](skeleton-minus-simplex-boundary-connected.md)
@@ -26,3 +25,14 @@ Homeomorphism and recognition problems for triangulated manifolds, immersibility
 - [Computational ergodicity of triangulation moves](computational-ergodicity-of-moves.md)
 - [Computationally ergodic moves give a bounded triangulation list](bounded-triangulation-listing.md)
 - [Bounded triangulation lists reduce PL recognition to simplicial isomorphism](recognition-from-triangulation-lists.md)
+
+## Counting triangulations
+
+- [Simplicial isomorphism of finite complexes](simplicial-isomorphism.md)
+- [Simplicial isomorphism of finite complexes is decidable](deciding-simplicial-isomorphism.md)
+- [Listing finite simplicial complexes of a given size](listing-complexes-of-given-size.md)
+- [PL homeomorphism of finite simplicial complexes](pl-homeomorphism-of-complexes.md)
+- [Stellar equivalence of finite simplicial complexes](stellar-equivalence.md)
+- [The Alexander–Newman theorem on stellar moves](alexander-newman-stellar-moves.md)
+- [Cumulative triangulation count of a compact PL 4-manifold](pl-triangulation-count.md)
+- [The number of triangulations of an algorithmically unrecognizable 4-manifold is not computable](triangulation-count-is-not-computable.md)
