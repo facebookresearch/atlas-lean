@@ -39,9 +39,12 @@ with the 3-COLOR-to-JIGSAW-PUZZLE bar-gadget construction `Internal.buildJigsaw`
 This module implements the polynomial-time bitstring emitter `emitJigsaw` using the library's
 finite-state stream scans (`StreamScan`), binary successor (`ClosestBinarySucc`), bounded
 iteration (`IsPolyTime.iterate`), and frame indexing (`FrameLoop`, `FrameMap`), proves that
-`emitJigsaw (encodeE n es)` equals `bitEncode (Internal.buildJigsaw n es)`, and combines this
-with `Internal.wellFormed_buildJigsaw`, `Internal.buildJigsaw_feasible_iff`, and
-`Cslib.Complexity.Karp.satDec_eq_col3Dec_reduceCol`.
+`emitJigsaw (encodeE n es)` equals `bitEncode (Internal.buildJigsaw n es)` for loopless edge
+lists with endpoints below `n` (`emitJigsaw_encodeE`), and combines this with
+`Internal.wellFormed_buildJigsaw` (using `0 < n`), `Internal.buildJigsaw_feasible_iff` (for
+loopless edge lists with endpoints below `n`), and
+`Cslib.Complexity.Karp.satDec_eq_col3Dec_reduceCol` (where `reduceCol` supplies these hypotheses
+for every SAT input, including the `K₄` fallback).
 
 ## Sources
 
@@ -221,7 +224,13 @@ private theorem polyUnaryToBin {u : List Bool → List Bool} (hu : IsPolyTime u)
     simp only [List.length_append, length_delimit]; omega
   rw [Nat.min_eq_right hge, Nat.zero_add]
 
-/-- Generic bounded loop concatenating `f (ctx x) (encodeNat i)` for `i = 0, ..., M - 1`. -/
+/-! ### Bounded range loop
+
+Iterates `rStep` over this state to concatenate `f (ctx x) (encodeNat i)` for
+`i = 0, ..., M - 1`; see `rangeLoop_eq` for the bound and fuel conditions. -/
+
+/-- Pack the context, bound, index and fuel bitstrings as four delimited frames, followed by the
+undelimited accumulator. -/
 private def rState (c b idx fuel acc : List Bool) : List Bool :=
   delimit c ++ (delimit b ++ (delimit idx ++ (delimit fuel ++ acc)))
 
