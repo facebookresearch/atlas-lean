@@ -11,6 +11,7 @@
 - [Stationary product form for a closed queueing network](stationary-product-form-for-a-closed-queueing-network.md)
 - [The arrival theorem for closed product-form networks](the-arrival-theorem-for-closed-product-form-networks.md)
 - [Mean-value recursion for closed queueing networks](mean-value-recursion-for-closed-queues.md)
+- [Mean-value identities for closed queueing networks](mean-value-identities/README.md)
 
 ## BCMP networks
 
