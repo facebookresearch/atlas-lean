@@ -151,14 +151,15 @@ noncomputable def prefixComponentIso (p : I) (q : ℕ) :
 /-- The extended and flipped prefix sequence splits at every component. -/
 noncomputable def prefixComponentSplitting (p : I) (q : ℤ) :
     (prefixComponent Q N p q).Splitting := by
-  rcases lt_or_ge q 0 with hq | hq
-  · apply ShortComplex.Splitting.ofIsZero
-    · exact extendedTerm_isZero (rowPrefix Q N) p q hq
-    · exact extendedTerm_isZero (rowPrefix Q (N + 1)) p q hq
-    · exact extendedTerm_isZero (rowLayer Q (N + 1)) p q hq
-  · lift q to ℕ using hq
+  cases q with
+  | ofNat q =>
     exact ((rowPrefixShortComplexSplitting Q N q).map
       (HomologicalComplex.eval C c p)).ofIso (prefixComponentIso Q N p q)
+  | negSucc q =>
+    apply ShortComplex.Splitting.ofIsZero
+    · exact extendedTerm_isZero (rowPrefix Q N) p (Int.negSucc q) (by omega)
+    · exact extendedTerm_isZero (rowPrefix Q (N + 1)) p (Int.negSucc q) (by omega)
+    · exact extendedTerm_isZero (rowLayer Q (N + 1)) p (Int.negSucc q) (by omega)
 
 variable {J : Type} (c₁₂ : ComplexShape J)
 variable [TotalComplexShape c (ComplexShape.down ℤ) c₁₂] [DecidableEq J] [HasCoproducts C]
