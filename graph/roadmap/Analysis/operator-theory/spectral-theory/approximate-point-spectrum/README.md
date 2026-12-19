@@ -8,6 +8,7 @@
 - [Spectral values of a normal operator are approximate eigenvalues](is-approximate-eigenvalue-of-mem-spectru.md)
 - [Approximate eigenvalues lie in the spectrum](mem-spectrum-of-is-approximate-eigenvalu.md)
 - [Spectrum of a normal operator equals its approximate point spectrum](mem-spectrum-iff-is-approximate-eigenval.md)
+- [Spectral limits under strong and norm resolvent convergence](spectral-limits-under-self-adjoint-resolvent-convergence.md)
 - [Weyl's criterion for self-adjoint operators](mem-spectrum-iff-is-approximate-eigenval-2.md)
 - [A non-square-integrable solution with bounded $u$ and $u'$ on one tail detects essential spectrum](a-bounded-solution-on-one-tail-gives-essential-spectrum.md)
 - [Eigenvalues are approximate eigenvalues](is-approximate-eigenvalue-of-has-eigenva.md)
