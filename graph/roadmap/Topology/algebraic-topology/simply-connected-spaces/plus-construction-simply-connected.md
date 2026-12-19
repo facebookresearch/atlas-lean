@@ -1,4 +1,4 @@
-# A connected CW complex X with $H_1(X) = 0$ maps to a simply connected CW complex by a map inducing isomorphisms on all homology groups
+# A connected CW complex $X$ with $H_1(X) = 0$ maps to a simply connected CW complex by a map inducing isomorphisms on all homology groups
 
 Let $X$ be a connected CW complex whose first singular homology group with integer coefficients is $H_1(X) = 0$. Then there are a simply connected CW complex $X^+$ and a continuous map $X \to X^+$ whose induced homomorphisms $H_n(X) \to H_n(X^+)$ on singular homology with integer coefficients are isomorphisms for every $n \ge 0$.
 

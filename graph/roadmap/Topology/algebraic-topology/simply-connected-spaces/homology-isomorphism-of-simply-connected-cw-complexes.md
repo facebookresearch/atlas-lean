@@ -21,6 +21,8 @@ Missing proof prerequisite: Whitehead's theorem, that a map of connected CW comp
 - [Relative Hurewicz theorem: if (X, A) is (n−1)-connected with A simply connected and nonempty and n ≥ 2, then H_i(X, A) = 0 for i < n and the Hurewicz map π_n(X, A) → H_n(X, A) is an isomorphism](../homology-cohomology/hurewicz-theorem/relative-hurewicz-theorem.md)
 - [Long exact sequence of a pair in singular homology](../homology-cohomology/singular-homology/homology-long-exact-sequence-pair.md)
 - [Long exact sequence of homotopy groups of a pair](../homotopy-theory/higher-homotopy-groups/homotopy-les-pair.md)
+- [A homotopy equivalence between topological spaces induces isomorphisms on all singular homology groups](../homology-cohomology/singular-homology/homotopy-equivalence-homology-isomorphism.md)
+- [A homotopy equivalence f: X → Y induces isomorphisms π_n(X, x_0) → π_n(Y, f(x_0)) for every n and every basepoint](../homotopy-theory/higher-homotopy-groups/homotopy-equivalence-homotopy-groups.md)
 
 ## Sources
 
