@@ -16,15 +16,17 @@ namespace InformationTheory
 open Finset Real
 
 /-- **An expected Hamming-weight budget fixes the maximum Boolean-word entropy.**
-Let a word have $n$ Boolean coordinates, and fix $0<a\le 1/2$. Among all word laws with
+Let a word have $n$ Boolean coordinates, and fix $0<a\le 1/2$ (the source's endpoint $a=0$ is
+left out here). Among all word laws with
 mean number of ones at most $na$, the largest entropy is $n[-a\log a-(1-a)\log(1-a)]$
 nats. Independent Bernoulli coordinates of bias $a$ attain it, even though competing laws
 can have arbitrary dependence and can vanish on some words. An empty word is permitted.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part I, Exercise I.7, displayed entropy maximum, pp. 175–176. The exercise
-asks for the maximal entropy under a mean weight constraint on binary words. The positive-budget
-result in nats with an attaining product law and the zero-length case is proved here.
+states, without a proof, that for $0\le\alpha\le 1/2$ and word length $d\ge 1$ the
+maximum is $d\,h(\alpha)$ and that the product law $\mathrm{Ber}(\alpha)^{\otimes d}$ attains it.
+The case $n=0$, the exact mean $na$ of the optimizer and its normalization are derived here.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem hamming_budget_entropy (n : ℕ) (a : ℝ) (ha : 0 < a) (hb : a ≤ 1 / 2) :
     let bit := fun b : Bool => if b then a else 1 - a
