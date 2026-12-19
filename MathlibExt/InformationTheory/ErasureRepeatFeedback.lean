@@ -39,10 +39,14 @@ of length $k$, declaring failure when a bit is missing has exact probability
 $\Pr[\operatorname{Bin}(n,1-d)<k]$ for iid erasures of probability $0\le d\le1$. For every
 $u\ge0$ it is at most $e^{uk}[d+(1-d)e^{-u}]^n$.
 
-Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
-of August 16, 2024, Part IV, Exercise IV.37, p. 471, asks for a feedback code attaining BEC
-capacity and its subcapacity error exponent. The explicit finite retransmission rule, exact
-failure probability and exponential-moment bound are proved here, not exponent optimality.
+Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition of
+August 16, 2024. Section 23.3.1, p. 455 (not read; unverified), describes the scheme that
+retransmits each bit until it is received and gives its error probability as
+$\Pr[\operatorname{Bin}(n,\delta)>n(1-R/\log 2)]$, which for $k=nR/\log 2$ message bits equals
+$\Pr[\operatorname{Bin}(n,1-\delta)<k]$. The bound for $u\ge0$ is the Chernoff bound of Theorem
+15.3(g), eq. (15.2), p. 293 (not read; unverified), applied to the number of unerased uses. Exercise
+IV.37, p. 471, asks for a fixed-blocklength feedback code achieving capacity and for its error
+exponent. This declaration does not state the error exponent.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 public theorem erasure_repeat_feedback (n : ℕ) (msg : List Bool) (d : ℝ) (hd : d ∈ Set.Icc 0 1) :
     let mask := fun s : Finset (Fin n) => List.ofFn (fun i => decide (i ∈ s))
