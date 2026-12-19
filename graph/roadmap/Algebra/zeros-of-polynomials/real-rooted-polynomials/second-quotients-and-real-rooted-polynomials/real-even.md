@@ -15,6 +15,7 @@ then all roots of $P$ are real. There is no common-sign hypothesis on the coeffi
 ## Proof depends on
 
 - [Distinct root moduli in even degree](complex-even.md)
+- [Hurwitz’s theorem on zeros in a disc](../../../../Analysis/complex-analysis/cauchy-theory/normal-families/hurwitz-zero-count.md)
 
 ## Expansion
 

@@ -28,8 +28,7 @@ For a polynomial in one variable with every coefficient nonzero, three consecuti
 ## Related results
 
 - [Real-rooted polynomials](../is-real-rooted.md) defines the property being tested.
-- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md) compares zero counts when one term dominates the remainder on the boundary. See also [The strict coefficient test on a disk](https://github.com/facebookresearch/atlas-lean/blob/1bf6ca6411a927c0658ea026c8f98b8d620b24b5/graph/roadmap/Algebra/zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/pellet-tests-and-graeffe-root-squaring/coefficient-test.md) and [A successful Pellet test counts roots with multiplicity](https://github.com/facebookresearch/atlas-lean/blob/1bf6ca6411a927c0658ea026c8f98b8d620b24b5/graph/roadmap/Algebra/zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/pellet-tests-and-graeffe-root-squaring/pellet-count.md) for the Pellet disk test.
-- [Radius of convergence from consecutive coefficient ratios](https://github.com/facebookresearch/atlas-lean/blob/ae0e5e2c207ccce3867af825281c7986eba8cf31/graph/roadmap/Analysis/sequences-and-series/power-series/radius-of-convergence-from-consecutive-coefficient-ratios.md) concerns the radius of a power series, not the zeros of a finite polynomial.
+- [Rouché's theorem on a disc](../../../../Analysis/complex-analysis/cauchy-theory/rouch-s-theorem/rouche-closed-ball.md) compares zero counts when one term dominates the remainder on the boundary.
 
 ## Sources
 

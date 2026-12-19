@@ -31,11 +31,6 @@ Consequently $Q$ has exactly $k$ zeros in the open disk $|z|<R_k$, counted with 
 
 The two tail estimates have lengths $k$ and $m-k$. In even degree the bound at the central split can be an equality, so the coefficient hypothesis is strict. In odd degree the finite-sum comparison (15) itself is strict. Apply Rouché to the central monomial on each boundary.
 
-## Related results
-
-- [The strict coefficient test on a disk](https://github.com/facebookresearch/atlas-lean/blob/1bf6ca6411a927c0658ea026c8f98b8d620b24b5/graph/roadmap/Algebra/zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/pellet-tests-and-graeffe-root-squaring/coefficient-test.md)
-- [A successful Pellet test counts roots with multiplicity](https://github.com/facebookresearch/atlas-lean/blob/1bf6ca6411a927c0658ea026c8f98b8d620b24b5/graph/roadmap/Algebra/zeros-of-polynomials/l1-norm-and-root-bounds-for-polynomials/pellet-tests-and-graeffe-root-squaring/pellet-count.md)
-
 ## Sources
 
 - K. Bielenova, H. Nazarenko and A. Vishnyakova, [*A sufficient condition for a complex polynomial to have only simple zeros and an analog of Hutchinson’s theorem for real polynomials*](https://arxiv.org/pdf/2207.08108v1), Math. Inequal. Appl. 26 (2023), 69–82; arXiv:2207.08108v1, §2, (6)–(12), pp. 5–7 (even degree), and (13)–(15), pp. 7–8 (odd degree), with the Rouché comparison there.

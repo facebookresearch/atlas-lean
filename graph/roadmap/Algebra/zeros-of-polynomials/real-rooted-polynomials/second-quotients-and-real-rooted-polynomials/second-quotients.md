@@ -18,10 +18,6 @@ None; this is a definition.
 
 Use the consecutive triple of coefficients with middle index $k-1$. The hypothesis applies to every coefficient, including those between the nonzero constant and leading terms.
 
-## Related results
-
-- [Radius of convergence from consecutive coefficient ratios](https://github.com/facebookresearch/atlas-lean/blob/ae0e5e2c207ccce3867af825281c7986eba8cf31/graph/roadmap/Analysis/sequences-and-series/power-series/radius-of-convergence-from-consecutive-coefficient-ratios.md)
-
 ## Sources
 
 - K. Bielenova, H. Nazarenko and A. Vishnyakova, [*A sufficient condition for a complex polynomial to have only simple zeros and an analog of Hutchinson’s theorem for real polynomials*](https://arxiv.org/pdf/2207.08108v1), Math. Inequal. Appl. 26 (2023), 69–82; arXiv:2207.08108v1, §1, (1), p. 1, restricted here to polynomials.

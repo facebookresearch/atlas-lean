@@ -14,6 +14,7 @@ These are separate existence assertions. The first shows that the even-degree re
 
 - [A multiple root at the even-degree threshold](even-equality.md)
 - [Descartes' rule of signs with parity](../../descartes-rule-of-signs/exists-sign-variations-eq-roots-count-p.md)
+- [Multiple roots near the odd-degree lower bound](odd-lower-example.md)
 
 ## Expansion
 

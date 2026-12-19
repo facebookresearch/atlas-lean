@@ -4,7 +4,7 @@ For every integer $n\ge1$ there is a degree-$2n$ complex polynomial, all of whos
 
 $$P_{2n,c}(z)=\sum_{j=0}^{2n}c^{j(2n-j)/2}z^j-2c^{n^2/2}z^n.$$
 
-It has a multiple root at $1$. Thus the strict inequality in the even-degree complex simplicity test cannot be replaced by equality.
+It has a multiple root at $1$. Thus the strict inequality in the even-degree complex simplicity test cannot be replaced by the non-strict inequality $\ge$.
 
 ## Depends on
 
