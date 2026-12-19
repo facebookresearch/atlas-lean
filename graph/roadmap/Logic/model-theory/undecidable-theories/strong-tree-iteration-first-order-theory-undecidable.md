@@ -14,11 +14,9 @@ The source contrasts this with Theorem 12: for an admissible structure $\mathcal
 
 ## Proof depends on
 
+- [Termination of two-counter machines reduces to the first-order theory of the strong tree iteration](two-counter-termination-reduces-to-strong-tree-iteration.md)
 - [Two-counter machines are universal](../../../TheoryOfComputation/equivalence-of-models/counter-machines/two-counter-machines-are-universal.md)
-
-## Expansion
-
-The proof reduces the termination problem of 2-counter machines started in configuration $(1,0,0)$ (Minsky); instructions are increments, decrements (a decrement of $0$ gives $0$) and zero tests, and a terminating computation ends at the stop instruction. A computation $(\ell_0,m_0,n_0), \dots, (\ell_r,m_r,n_r)$ is coded by three finite paths of the same length, carrying the instruction numbers, the values of the first counter and the values of the second counter as their successive letters; each path is determined by its last node $x_0$, $x_1$, $x_2$, and $E(x_0,x_1) \wedge E(x_1,x_2)$ makes them equally long. A first-order sentence with FO on siblings states the initial condition at the children of the root, the update condition at every level (for instance, for "$3$ Inc$(X_2)$": the next instruction node is the number $4$, the next first-counter node is the clone of the current one, and the next second-counter node is the $\mathrm{Suc}$-successor of the clone of the current one), and that $x_0$ is the stop instruction. Then $M$ terminates iff the sentence holds in $\mathcal{S}^*_E$.
+- [Decidability transfers along mapping reductions](../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 
 ## Sources
 
