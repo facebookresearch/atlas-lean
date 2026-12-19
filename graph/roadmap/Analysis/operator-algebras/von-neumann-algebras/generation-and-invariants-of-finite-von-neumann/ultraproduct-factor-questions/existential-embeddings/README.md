@@ -12,3 +12,5 @@ Literature labels are the dated source assessment on each question, not proof cr
 - [Problem 13, second question: Existentiality of the Haar-sampled embedding into a matrix ultraproduct](haar-sampled-embedding.md) (Open (source-reported))
 - [Problem 14, first question: Existential closure of a countable group’s von Neumann algebra](existentially-closed-group-factor.md) (Open (source-reported))
 - [Problem 14, second question: Existentially closed factors not isomorphic to group von Neumann algebras](existentially-closed-factor-not-from-a-group.md) (Open (source-reported))
+- [Free complement of the rank-two commutator](free-complement-of-the-rank-two-commutator.md)
+- [Free group factors of closed orientable surface groups](free-group-factors-of-closed-orientable-surface-groups.md)

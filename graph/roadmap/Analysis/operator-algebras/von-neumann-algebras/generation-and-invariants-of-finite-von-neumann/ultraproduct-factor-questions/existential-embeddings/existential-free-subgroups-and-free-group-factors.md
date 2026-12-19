@@ -18,6 +18,7 @@ Use [Existential embeddings and existential closure](../existential-embedding-co
 
 - [Tracial-ultraproduct conventions](../tracial-ultraproduct-conventions.md)
 - [Existential embeddings and existential closure](../existential-embedding-conventions.md)
+- [Free group factors of closed orientable surface groups](free-group-factors-of-closed-orientable-surface-groups.md)
 
 ## Proof depends on
 
@@ -25,7 +26,8 @@ No solution is assumed by this question node. A selected resolution must supply 
 
 ## Expansion
 
-Resolve the source-specific definitions and any scope caveats above, separate multipart questions where needed, and state the exact chosen conjecture or established resolution.
+
+The [closed orientable surface group factor theorem](free-group-factors-of-closed-orientable-surface-groups.md) gives $L(\pi_1(\Sigma_g))\cong L(\mathbb F_{2g-1})$ for a closed orientable surface $\Sigma_g$ of genus $g\ge 2$. Thus these groups cannot witness non-isomorphism to every nonabelian finite-rank free group factor. The theorem neither establishes an existential group inclusion nor decides whether the resulting factor is isomorphic to a free group factor of another nonabelian rank. To select a formal statement, separate the general existential-inclusion question from the surface-group question and specify the quantifier, the ranks under comparison, and the surface-group class.
 
 ## Sources
 
