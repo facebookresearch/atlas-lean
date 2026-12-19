@@ -13,6 +13,8 @@
 - [SINGER](singer.md)
 - [Statistics derived from ancestral recombination graphs](arg-derived-applications.md)
 - [Gene conversion and bacterial recombination in the ancestral graph](gene-conversion-and-bacterial-import.md)
+- [Mutation-age benchmark on simulated and inferred topologies](mutation-age-benchmark-on-simulated-and-inferred-topologies.md)
+- [Triplet topology error rate](triplet-topology-error-rate.md)
 - [Ancestral segment state in Hudson’s algorithm](ancestral-segment-state.md)
 - [Uniform-link recombination update](hudson-recombination-update.md)
 - [Common-ancestor update of ancestral segments](common-ancestor-segment-update.md)
