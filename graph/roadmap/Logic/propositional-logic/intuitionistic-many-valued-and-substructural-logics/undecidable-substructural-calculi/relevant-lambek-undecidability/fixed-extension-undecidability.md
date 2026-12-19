@@ -11,10 +11,11 @@
 
 - [Buszkowski rule extensions describe recursively enumerable languages](recursively-enumerable-languages.md)
 - [Decidability transfers along mapping reductions](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
+- [Atomic sequents in Buszkowski extensions need no division rules](atomic-sequents-need-no-division.md)
 
 ## Expansion
 
-The source applies the language representation theorem to an undecidable recursively enumerable language and uses no left division in the construction. The mapping-reduction step uses the decidability transfer linked above. The remaining prerequisite is a page stating that an undecidable recursively enumerable language over a finite alphabet exists with the empty word excluded. The existing [recognizability](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md) and [undecidability](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md) results for fixed-input halting are stated for partial recursive codes.
+The language representation theorem fixes the finite rule set and the primitive succedent once the language is chosen. It then reduces word membership to derivability by putting the letters of the input word, in order, in the antecedent (§3, Theorem 3, pp. 6–7, and Theorem 4, p. 10). The [atomic-sequent lemma](atomic-sequents-need-no-division.md) shows that the same test works in the right-division fragment with the same rules (§3, pp. 8, 10). The remaining prerequisite is an undecidable recursively enumerable language over a finite alphabet that omits the empty word: the fixed-input halting results give [recognizability](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-recognizable-halting.md) and [undecidability](../../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/not-tm2-decidable-halting.md) for partial recursive codes, not for words in that form.
 
 ## Sources
 
