@@ -25,6 +25,10 @@ Theorem 4.1 of the same source concerns global stability for separable incidence
 - [SEIR disease-free global stability](../../../sir-seir-and-sis-models/global-stability-with-nonlinear-incidence/seir-disease-free-globally-stable.md)
 - [An interior point attains the SEIRS endemic incidence secant slope](seirs-endemic-incidence-interior-secant-slope.md)
 - [SIR specialization at zero loss of immunity](sirs-sir-specialization-at-zero-loss-of-immunity.md)
+- [SIR endemic global stability with separable concave incidence](sir-endemic-global-stability-with-separable-concave-incidence.md)
+- [SIR disease-free global stability with separable concave incidence](sir-disease-free-global-stability-with-separable-concave-incidence.md)
+- [SEIR endemic global stability with separable concave incidence](seir-endemic-global-stability-with-separable-concave-incidence.md)
+- [SEIR disease-free global stability with separable concave incidence](seir-disease-free-global-stability-with-separable-concave-incidence.md)
 
 ## Sources
 
