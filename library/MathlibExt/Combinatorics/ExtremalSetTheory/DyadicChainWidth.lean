@@ -24,10 +24,9 @@ For a positive integer $x = 2^k m$ with $m$ odd, the bucket is $(m-1)/2$, so the
 $\mathrm{bucket}(0) = 0$ (the definition divides the part of $x$ prime to two, which is $0$ for
 $x = 0$, by two, rounding down).
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Chapter 1, Exercise 1.8, p. 19,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. This is the
-certificate used here for the exercise's pigeonhole argument. -/
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (Ch. 1, Exercise
+1.8, p. 19)][maheshwari2024toc]. This is the certificate used here for the exercise's
+pigeonhole argument. -/
 def bucket (x : Nat) := ordCompl[2] x / 2
 
 private theorem core {x : Nat} (h : 0 < x) : ordCompl[2] x = 2*bucket x+1 := by
@@ -38,10 +37,9 @@ private theorem core {x : Nat} (h : 0 < x) : ordCompl[2] x = 2*bucket x+1 := by
 Let $x, y > 0$ have the same bucket and let $x \le 2n$ (no bound on $y$ is needed). Then the
 bucket of $x$ is strictly below $n$, and $x$ divides $y$ or $y$ divides $x$.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Chapter 1, Exercise 1.8, p. 19,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. These odd-part facts
-give the chain partition used in the proof here. -/
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (Ch. 1, Exercise
+1.8, p. 19)][maheshwari2024toc]. These odd-part facts give the chain partition used in
+the proof here. -/
 theorem chain {x y n : Nat} (hx : 0 < x) (hy : 0 < y) (bound : x ≤ 2 * n)
     (same : bucket x = bucket y) : bucket x < n ∧ (x ∣ y ∨ y ∣ x) := by
   have lx := Nat.ordCompl_le x 2; have cx := core hx; have cy := core hy
@@ -61,11 +59,9 @@ bucket map is injective on $S$; and the bucket image of $S$ is all of $\{0,\ldot
 only if $S$ has exactly $n$ elements. Moreover, among the $n$ integers $n+1,\ldots,2n$ none
 divides another, so the bound is sharp. All of this holds for every $n$, including $n = 0$.
 
-Source: A. Maheshwari and M. Smid, Introduction to Theory of Computation, 29 August 2024,
-Chapter 1, Exercise 1.8, p. 19,
-<https://cglab.ca/~michiel/TheoryOfComputation/TheoryOfComputation.pdf>. The exercise asks for
-two comparable entries above the threshold. The sharpness witness and equality certificate are
-supplied here. -/
+Source: [A. Maheshwari and M. Smid, *Introduction to Theory of Computation* (Ch. 1, Exercise
+1.8, p. 19)][maheshwari2024toc]. The exercise asks for two comparable entries above the
+threshold. The sharpness witness and equality certificate are supplied here. -/
 theorem width (n : Nat) (S : Finset Nat) (inside : ∀ x ∈ S, 0 < x ∧ x ≤ 2 * n)
     (anti : ∀ x ∈ S, ∀ y ∈ S, x ∣ y → x = y) :
     S.card ≤ n ∧ (S.card=n ↔ S.image bucket = Finset.range n) ∧ Set.InjOn bucket (S : Set Nat) ∧
