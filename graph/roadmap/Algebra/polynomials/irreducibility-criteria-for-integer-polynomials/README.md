@@ -13,3 +13,4 @@
 - [Quadratics in integer power series](quadratics-in-integer-power-series/README.md)
 - [Dumas irreducibility criterion](irreducible-of-dumas-padic-criterion.md)
 - [Negative-parameter Laguerre polynomials](negative-parameter-laguerre-polynomials/README.md)
+- [Newton polygon tests at several primes](multi-prime-newton-polygon-tests/README.md)
