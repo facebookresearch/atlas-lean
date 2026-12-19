@@ -10,11 +10,11 @@ The one-sided limits are those of the periodic function, also at the ends of the
 
 - [Piecewise smooth real data on a finite interval](piecewise-smooth-interval-data.md)
 - [Real Fourier coefficients on a symmetric period](real-coefficients-on-a-symmetric-period.md)
-- [Convergence of a series in order](../../../../sequences-and-series/convergence/riemann-rearrangement-theorem/ordered-has-sum.md)
+- [Convergence of a series in order](../../../../sequences-and-series/convergence/convergence-tests/riemann-rearrangement-theorem/ordered-has-sum.md)
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-theorem.md): bound changes inside each smooth piece using the bounded derivative there.
+- [Mean value theorem for real functions](../../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md): bound changes inside each smooth piece using the bounded derivative there.
 - [Function of bounded variation on a set](../../../../../MeasureTheory/real-functions/bounded-variation-and-total-variation/bounded-variation-on.md): count the two one-sided changes at each subdivision point, including any discrepancy with its assigned value.
 - [Dirichlet–Jordan theorem on pointwise convergence of Fourier series](../dirichlet-pointwise-convergence.md): after rescaling to period $2\pi$, pair opposite frequencies in the symmetric partial sums.
 
