@@ -10,12 +10,12 @@ is holomorphic on $U$. No derivative in the integration variable $t$ is assumed.
 
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 - [Continuous map between topological spaces](../../../../../Topology/topological-spaces/continuous-map.md)
-- [Oriented interval integral](../../../../../MeasureTheory/integration/oriented-interval-integral.md)
+- [Oriented interval integral](../../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md)
 
 ## Proof depends on
 
 - [Smoothness of fixed-interval integrals](../../../../../MeasureTheory/integration/differentiation-under-the-integral-sign/smoothness-of-fixed-interval-integrals.md): use only order zero on the real coordinate space of the complex parameter. Joint continuity gives continuity of the integral; no derivative in $t$ is needed.
-- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md): in the Morera proof, parametrize each triangle edge and swap its integral with the integral in $t$.
+- [Fubini's theorem for iterated integrals](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md): in the Morera proof, parametrize each triangle edge and swap its integral with the integral in $t$.
 - [Cauchy–Riemann criterion for complex differentiability](../../../several-complex-variables/hartogs-extension-theorem/differentiable-at-of-bar-deriv-eq-zero.md): in the second proof the integral has zero barred derivative and is real differentiable.
 
 ## Related topics
