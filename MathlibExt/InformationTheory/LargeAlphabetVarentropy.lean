@@ -152,11 +152,14 @@ private lemma half_heavy (k : ℕ) (hk : 0 < k) :
 
 /-- **The largest finite-alphabet varentropy has leading coefficient one quarter.**
 
-On $k+1$ symbols, $k\ge1$, write $M_k$ for the supremum of the variance of
-self-information in nats. The law with one mass $1/2$ and $k$ equal remaining
-masses has varentropy $\log^2(k)/4$. With $L=\log(k+1)$ every law has varentropy
-at most $L^2/4+L+2$, and $M_k/L^2$ tends to $1/4$. Zero-mass symbols contribute
-nothing to the probability-weighted variance.
+On $k+1$ symbols, write $V_k(p)$ for the varentropy of a law $p$: the
+$p$-weighted variance of its self-information in nats, where zero-mass symbols
+contribute nothing. Write $M_k$ for the supremum of $V_k(p)$ over all laws $p$
+on these symbols, and $L_k=\log(k+1)$. For every $k\ge1$, the law $p$ with mass
+$1/2$ on the first symbol and mass $1/(2k)$ on each of the other $k$ symbols has
+entropy $H(p)=\log 2+\log(k)/2$ and varentropy $V_k(p)=\log^2(k)/4$, and
+$$\frac{\log^2 k}{4}\le M_k\le \frac{L_k^2}{4}+L_k+2.$$
+Moreover $M_k/L_k^2$ tends to $1/4$ as $k\to\infty$.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
