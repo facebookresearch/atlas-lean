@@ -19,6 +19,11 @@ where $\operatorname{err}_{m,d}(z) = \sqrt{1/m \vee \varepsilon}\, \bigl(\sqrt{d
 
 - [Gronwall inequality in integral form](../../../../../../Analysis/ordinary-differential-equations/gronwall-inequality/gronwall-inequality-integral-form.md)
 - [Mean-field representation of two-layer neural networks](mean-field-two-layer-network-representation.md)
+- [Empirical law as an average of point masses](../../../../../../Probability/statistical-estimation/bootstrap-and-the-mallows-metric/bootstrap-mean-clt/empirical-law-eq.md)
+- [Mean Field Network empirical Law](mean-field-network-empirical-law.md)
+- [Mean Field Risk](mean-field-risk.md)
+- [Mean Field Potential](mean-field-potential.md)
+- [Mean Field Interaction](mean-field-interaction.md)
 - [Mean-field Wasserstein gradient-flow PDE for two-layer networks](mean-field-wasserstein-gradient-flow-pde.md)
 
 ## Proof depends on
