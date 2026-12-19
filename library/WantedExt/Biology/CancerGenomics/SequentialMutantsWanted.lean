@@ -121,19 +121,6 @@ public theorem_wanted ae_tendsto_seededClones (f : ℝ → ℝ) (hf0 : ∀ t, 0 
         Integrable V (seedInputMeasure b d) ∧
         ∫ ω, V ω ∂seedInputMeasure b d = ∫ s in Set.Ioi 0, exp (-(((b : ℝ) - d) * s)) * f s)
 
-/-- **Almost sure limits in the approximate model.** For rates with `β_1 < α_1`, `n ≥ 1` and
-`ν_i > 0` for `1 ≤ i < n`, almost surely under `approxMeasure p`, `0 < V*_n` and
-`Z*_n(t) / (t^{r_n - 1} e^{δ_n t}) → V*_n` as `t → ∞`, with `Z*_n = approxCount p n` and
-`V*_n = approxAmplitude p n`.
-
-Source: M. D. Nicholson, D. Cheek, T. Antal, "Sequential mutations in exponentially growing
-populations", *PLOS Computational Biology* 19(7) (2023), e1011289, Methods, Proposition 2. -/
-public theorem_wanted ae_tendsto_approxCount (p : Rates) (h1 : p.β 1 < p.α 1) (n : ℕ)
-    (hn : 1 ≤ n) (hν : ∀ i, 1 ≤ i → i < n → 0 < p.ν i) :
-    ∀ᵐ ω ∂approxMeasure p, 0 < approxAmplitude p n ω ∧
-      Tendsto (fun t : ℝ => approxCount p n ω t / (t ^ (maxCount p n - 1) *
-        exp (runMax p n * t))) atTop (𝓝 (approxAmplitude p n ω))
-
 /-- **Laplace recursion of the approximate amplitudes.** For rates with `β_1 < α_1`, `n ≥ 1`,
 `ν_i > 0` for `1 ≤ i ≤ n` and `θ ≥ 0`, `E e^{-θ V*_{n+1}} = E e^{-h_n(θ) V*_n}` under
 `approxMeasure p`, with `h_n = laplaceStep p n`.
