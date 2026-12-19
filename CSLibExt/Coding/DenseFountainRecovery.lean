@@ -16,8 +16,8 @@ public import Mathlib.Algebra.Field.ZMod
 # Unique recovery from independent dense fountain packets
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003).
-The statement and proof here are this formalization's own.
+University Press (2003), §50.5, Exercise 50.11, p. 595 (not read; unverified), for the binary
+dense-fountain model and its approximate $2^{-\Delta}$ failure probability.
 
 Independent support: J. Fulman and L. Goldstein, [*Stein’s method and the rank distribution of random matrices over finite fields*](https://arxiv.org/pdf/1211.0504v4), arXiv:1211.0504v4 (14 May 2015), §1, Eq. (1), and proof of Theorem 1.1, reprint pp. 1 and 11.
 For a uniform rectangular finite-field matrix with at least as many columns as rows and positive
@@ -40,8 +40,8 @@ observations $Ax$ specify a unique source if and only if the $k$ columns of $A$ 
 independent. This criterion is independent of the transmitted symbols.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003).
-The statement and proof here are this formalization's own.
+University Press (2003), §50.5, Exercise 50.11, p. 595 (not read; unverified), for the binary
+dense-fountain model and its approximate $2^{-\Delta}$ failure probability.
 
 Independent support: J. Fulman and L. Goldstein, [*Stein’s method and the rank distribution of random matrices over finite fields*](https://arxiv.org/pdf/1211.0504v4), arXiv:1211.0504v4 (14 May 2015), §1, Eq. (1), and proof of Theorem 1.1, reprint pp. 1 and 11.
 The paper counts matrices by rank. The deterministic equivalence between full column rank and
@@ -64,8 +64,8 @@ Success means that the observations uniquely determine the source; equivalently 
 acts injectively. No further law on erasures or source values is required.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003).
-The statement and proof here are this formalization's own.
+University Press (2003), §50.5, Exercise 50.11, p. 595 (not read; unverified), for the binary
+dense-fountain model and its approximate $2^{-\Delta}$ failure probability.
 
 Independent support: J. Fulman and L. Goldstein, [*Stein’s method and the rank distribution of random matrices over finite fields*](https://arxiv.org/pdf/1211.0504v4), arXiv:1211.0504v4 (14 May 2015), §1, Eq. (1), and proof of Theorem 1.1, reprint pp. 1 and 11.
 The paper treats the uniform rectangular matrix model by its rank distribution. Its
@@ -94,8 +94,8 @@ $1-q^i/q^m$ for $i=0,\ldots,k-1$. The empty product for $k=0$ is one. The atomic
 factors as the product of the uniform row masses.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003).
-The statement and proof here are this formalization's own.
+University Press (2003), §50.5, Exercise 50.11, p. 595 (not read; unverified), for the binary
+dense-fountain model and its approximate $2^{-\Delta}$ failure probability.
 
 Independent support: J. Fulman and L. Goldstein, [*Stein’s method and the rank distribution of random matrices over finite fields*](https://arxiv.org/pdf/1211.0504v4), arXiv:1211.0504v4 (14 May 2015), §1, Eq. (1), and proof of Theorem 1.1, reprint pp. 1 and 11.
 For positive row count and nonnegative excess columns, the finite zero-deficiency mass is a
@@ -161,8 +161,8 @@ failure lies between $2^{-(\Delta+1)}$ and $2^{-\Delta}$, strictly below the lat
 subtractions in these probability estimates are real.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003).
-The statement and proof here are this formalization's own.
+University Press (2003), §50.5, Exercise 50.11, p. 595 (not read; unverified), for the binary
+dense-fountain model and its approximate $2^{-\Delta}$ failure probability.
 
 Independent support: J. Fulman and L. Goldstein, [*Stein’s method and the rank distribution of random matrices over finite fields*](https://arxiv.org/pdf/1211.0504v4), arXiv:1211.0504v4 (14 May 2015), §1, Eq. (1), and proof of Theorem 1.1, reprint pp. 1 and 11.
 The paper records the finite zero-deficiency product for rectangular matrices. The two-sided
@@ -205,8 +205,8 @@ $k$ independent uniform rows and $k$ source symbols. The recurrence
 $p_{k+1}=(1-q^{-(k+1)})p_k$ holds even at $k=0$, and the sequence is strictly decreasing.
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003).
-The statement and proof here are this formalization's own.
+University Press (2003), §50.5, Exercise 50.11, p. 595 (not read; unverified), for the binary
+dense-fountain model and its approximate $2^{-\Delta}$ failure probability.
 
 Independent support: J. Fulman and L. Goldstein, [*Stein’s method and the rank distribution of random matrices over finite fields*](https://arxiv.org/pdf/1211.0504v4), arXiv:1211.0504v4 (14 May 2015), §1, Eq. (1), and proof of Theorem 1.1, reprint pp. 1 and 11.
 The paper’s finite rank law includes square matrices. The comparison of two successive square

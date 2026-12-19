@@ -14,8 +14,8 @@ import Mathlib.LinearAlgebra.Matrix.Notation
 /-! # Square and rectangular random fountain checks
 
 Source: D. J. C. MacKay, *Information Theory, Inference, and Learning Algorithms*, Cambridge
-University Press (2003).
-The statement and proof here are this formalization's own.
+University Press (2003), §50.5, Exercise 50.11, p. 595 (not read; unverified), for the binary
+dense-fountain model and its approximate $2^{-\Delta}$ failure probability.
 
 Independent support: J. Fulman and L. Goldstein, [*Stein’s method and the rank distribution of random matrices over finite fields*](https://arxiv.org/pdf/1211.0504v4), arXiv:1211.0504v4 (14 May 2015), §1, Eq. (1), and proof of Theorem 1.1, reprint pp. 1 and 11.
 These square and rectangular binary examples check the transposed full-rank formula; the test
