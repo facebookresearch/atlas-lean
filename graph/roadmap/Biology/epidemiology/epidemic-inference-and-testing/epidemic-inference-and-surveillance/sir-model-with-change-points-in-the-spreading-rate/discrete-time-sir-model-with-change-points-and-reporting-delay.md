@@ -28,7 +28,7 @@ Properties:
 
 ## Remarks
 
-The source's claims beyond the statement above. Dehning et al. (2020), caption of Fig. 2C: "For all ramps that are centered around the same day, the resulting case numbers are fairly similar". Materials and Methods, "MCMC sampling details": "We chose the Student’s t distribution because it resembles a Gaussian distribution around the mean but features heavy tails, which make the MCMC more robust with respect to outliers".
+The source's claims beyond the statement above. Dehning et al. (2020), caption of Fig. 2C: ramps centred on the same day give roughly the same case numbers. Materials and Methods, "MCMC sampling details": they use the Student's t distribution because it looks like a Gaussian near the mean, and its heavy tails leave the MCMC less sensitive to outliers.
 
 ## Sources
 

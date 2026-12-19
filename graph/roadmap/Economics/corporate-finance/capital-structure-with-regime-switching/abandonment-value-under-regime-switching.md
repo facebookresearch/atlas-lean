@@ -29,7 +29,7 @@ which the source uses to derive them. The formula also follows from the definiti
 
 - [Mean of the log-normal distribution](../../../Probability/distributions/continuous/log-normal-distribution/integral-id-log-normal-measure.md)
 - [Transition function of the two-state chain](../../../Probability/markov-chains/finite-continuous-time-markov-chains/the-sticky-equal-input-kernel-on-a-finite-state/ctmc-transition-two-state-rate.md)
-- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
+- [Tonelli's theorem for iterated integrals](../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Sources
 
