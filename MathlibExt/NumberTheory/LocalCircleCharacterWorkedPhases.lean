@@ -13,7 +13,15 @@ public import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
 import Mathlib.NumberTheory.Padics.Hensel
 import Mathlib.Tactic.Ring
 
-/-! # Worked phases of standard local circle characters -/
+/-! # Worked phases of standard local circle characters
+
+The theorem evaluates finite-residue characters of `ℤ_[p]` at specified integral inputs.
+
+Context, not proved here: on the lattice $p^{-n}\mathbb Z_p$ of $\mathbb Q_p$ a point is
+$u/p^n$ with $u\in\mathbb Z_p$, and the standard character of $\mathbb Q_p$ pulls back along
+$u\mapsto u/p^n$ to $\psi_{p,n}$. For instance at $p=5$ the representative $u$ with $2u=21$
+gives $u/25=21/50$, the rational point of the source's example.
+-/
 
 namespace MetaMathlibExt
 open PadicInt Complex Polynomial
@@ -23,12 +31,16 @@ private lemma ratio (p a b : ℕ) [Fact p.Prime] (h : p.Coprime b) :
   obtain ⟨w,W⟩ := isUnit_iff.mpr (norm_natCast_eq_one_iff.mpr h)
   exact ⟨(w⁻¹:ℤ_[p]ˣ)*a,by rw [← W,← mul_assoc,w.mul_inv,one_mul]⟩
 
-/-- **Local circle-character phases at rational and quadratic inputs.**
-On the lattice $p^{-n}\mathbb Z_p$ write a point as $u/p^n$. Its standard character is
-$e((u\bmod p^n)/p^n)$, where $e(t)=\exp(2\pi i t)$. At $21/50$ the phases at $2,3,5$
-are $-1,1,e(23/25)$. The seven-adic square root $a$ of two reducing to three gives
-$e(108/343)$ at $a/343$. Five-adic multipliers $y\equiv9\pmod{25}$ give $e(7/25)$ at
-$21y/50$.
+/-- **Finite-residue phases of standard circle characters at specified inputs.**
+For a prime $p$ and $n\ge0$ let $\psi_{p,n}:\mathbb Z_p\to S^1$ be reduction
+$\mathbb Z_p\to\mathbb Z/p^n\mathbb Z$ followed by `ZMod.toCircle`, so
+$\psi_{p,n}(u)=e(v/p^n)$, where $v\in\{0,\dots,p^n-1\}$ is the residue of $u$ and
+$e(t)=\exp(2\pi i t)$. Then some $u\in\mathbb Z_2$ with $25u=21$ has $\psi_{2,1}(u)=-1$;
+some $u\in\mathbb Z_3$ with $50u=21$ has $\psi_{3,0}(u)=1$; some $u\in\mathbb Z_5$ with
+$2u=21$ has $\psi_{5,2}(u)=e(23/25)$ and $\psi_{5,2}(uy)=e(7/25)$ for every
+$y\in\mathbb Z_5$ with $y\equiv9\pmod{25}$; some $a\in\mathbb Z_7$ has $a^2=2$ and
+$a\equiv3\pmod 7$; and every such $a$ satisfies $a\equiv108\pmod{343}$ and
+$\psi_{7,3}(a)=e(108/343)$.
 
 Source: K. Conrad, [*The character group of Q*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/characterQ.pdf),
 Examples 2.3, 2.4 and 2.6, pp. 4–5. -/
