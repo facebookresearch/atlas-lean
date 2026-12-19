@@ -12,3 +12,4 @@
 - [Low-degree multicalibration captures the guarantees of multicalibration at lower cost](low-degree-multicalibration-efficiency.md)
 - [Multicalibration is efficiently reducible to weak agnostic learning of the group class](multicalibration-from-weak-agnostic-learning.md)
 - [Multicalibration yields the hard-core lemma with optimal density](multicalibration-hardcore-lemma.md)
+- [Calibration and multivalid prediction](calibration-and-multivalid-prediction/README.md)
