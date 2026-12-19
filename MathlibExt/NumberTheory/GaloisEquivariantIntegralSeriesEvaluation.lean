@@ -10,7 +10,6 @@ module
 
 public import Mathlib.RingTheory.MvPowerSeries.Trunc
 public import Mathlib.Analysis.Normed.Unbundled.SpectralNorm
-public import Mathlib.FieldTheory.Galois.Basic
 public import Mathlib.Analysis.Normed.Algebra.Ultra
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Tactic
@@ -64,18 +63,24 @@ private lemma convergence {K L : Type*} [NontriviallyNormedField K] [CompleteSpa
   simp [MvPowerSeries.truncTotal,MvPowerSeries.truncFinset,term,S,MvPolynomial.eval₂_monomial,
     Finsupp.prod_fintype]
 
-/-- **Evaluating an integral multivariate series commutes with local Galois conjugation.**
-If the coefficients have norm at most one and all the coordinates have norm less than
-one, total-degree truncations converge in the finite extension containing the inputs.
-At every conjugate tuple the truncations converge to the corresponding conjugate value.
+/-- **Evaluating an integral multivariate series commutes with conjugation.**
+Let $K$ be a complete, nontrivially normed field with an ultrametric norm, and let $L$ be a
+finite-dimensional normed field extension of $K$ whose norm restricts to that of $K$ (a normed
+$K$-algebra). Let $f$ be a power series over $K$ in $d$ variables whose coefficients all have
+norm at most one, and let $x\in L^d$ have all coordinates of norm less than one. Then the
+total-degree truncations of $f$, evaluated at $x$, converge to some $v\in L$, and for every field
+automorphism $\sigma$ of $L$ fixing $K$, the truncations evaluated at $\sigma(x)$ converge to
+$\sigma(v)$.
 
 Source: Andrew V. Sutherland, MIT 18.786 *Number Theory II*, Spring 2018, Lecture 33,
-Lemma 33.4, p. 3, <https://math.mit.edu/classes/18.786/2018/LectureNotes33.pdf>. This
-is the finite Galois extension case of the separable-closure statement, with integral
-coefficients expressed by the norm bound. -/
+Lemma 33.4, p. 3, <https://math.mit.edu/classes/18.786/2018/LectureNotes33.pdf>. The source
+treats a nonarchimedean local field and its separable closure, reducing to a finite Galois
+extension; the wider generality here (a complete ultrametric base field that need not be
+locally compact, and any finite extension with its $K$-automorphisms) is derived here, with
+integral coefficients expressed by the norm bound. -/
 public theorem galois_equivariant_integral_series_evaluation (K L : Type*)
     [NontriviallyNormedField K] [CompleteSpace K] [IsUltrametricDist K]
-    [NormedField L] [NormedAlgebra K L] [FiniteDimensional K L] [IsGalois K L]
+    [NormedField L] [NormedAlgebra K L] [FiniteDimensional K L]
     {d : ℕ} (f : MvPowerSeries (Fin d) K) (hf : ∀ m, ‖f.coeff m‖ ≤ 1) (x : Fin d → L)
     (hx : ∀ i, ‖x i‖ < 1) : ∃ v : L,
     Tendsto (fun n : ℕ ↦ MvPolynomial.eval₂ (algebraMap K L) x (f.truncTotal n)) atTop (𝓝 v) ∧
