@@ -18,6 +18,9 @@ Then $F=f/\pi^n$ is **absolutely irreducible in $\operatorname{Int}(R)$ if and o
 
 ## Depends on
 
+- [Discrete valuation rings](../../../../RingTheory/valuation-rings/discrete-valuation-rings/discrete-valuation-ring.md) gives the setting: $R$ is a discrete valuation domain with maximal ideal $\pi R$.
+- [Rank-one discrete valuations and normalization](../../../../RingTheory/valuation-rings/discrete-valuation-rings/discrete-valuations.md) gives the valuation $v$ of $R$; this page uses its normalized additive form, with values in $\mathbb Z\cup\{+\infty\}$, $v(\pi)=1$ and $v(0)=+\infty$. It defines $n$, the witness set $W(f)$ and the rows $(v(g(a)))_{g\in P}$.
+- [Uniformizers for a discrete valuation](../../../../RingTheory/valuation-rings/discrete-valuation-rings/uniformizer.md) gives $\pi$, an element of valuation one, so that $\pi R$ is the maximal ideal.
 - The [Residue field of a local ring](../../../../RingTheory/local-rings/local-rings-and-residue-fields/residue-field-local-ring.md) is $R/\pi R$ here; the rows use the valuation on $K$, not reduction of the values modulo $\pi$.
 - A [Primitive polynomial](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/primitive-polynomial.md) over the DVR has no common nonunit divisor of its coefficients; [The polynomial ring over a unique factorization domain is a unique factorization domain](../../../../RingTheory/factorization-domains/factorization-in-polynomial-rings/polynomial-ring-over-a-ufd-is-a-ufd.md) gives the factor multiplicities defining $P$ and $m$.
 - [Irreducible elements in a monoid](../../../divisibility-and-gcd/irreducible-elements.md) supplies the factorization condition for a nonzero nonunit in $\operatorname{Int}(R)$; associates differ by a unit, here a constant in $R^\times$.
