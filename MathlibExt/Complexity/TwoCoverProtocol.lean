@@ -52,8 +52,11 @@ $r+1\le2^e$ and $s<2^d$, there is a binary two-party protocol computing the func
 pair with worst-case cost at most $2ed$ bits. Empty inputs and empty covers are allowed.
 
 Source: A. Rao and A. Yehudayoff,
-[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644).
-The statement and proof here are this formalization’s own. -/
+[*Communication Complexity and Applications*](https://doi.org/10.1017/9781108671644),
+Theorem 1.36 (not read; unverified). That theorem gives a protocol with $O(c_0c_1)$ bits from a
+0-cover of size $2^{c_0}$ and a 1-cover of size $2^{c_1}$ (not read; unverified); this
+declaration states it with the explicit bound $2ed$. The protocol is the halving argument of the
+proof of Theorem 1.9 there (not read; unverified). -/
 theorem two_cover_protocol {X Y : Type*} (f : X → Y → Bool) {r s e d : ℕ}
     (A : Fin r → Finset X) (B : Fin r → Finset Y) (C : Fin s → Finset X) (D : Fin s → Finset Y)
     (zeros : ∀ x y, f x y = false ↔ ∃ i, x ∈ A i ∧ y ∈ B i)
