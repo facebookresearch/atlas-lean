@@ -29,19 +29,18 @@ private theorem gainUnique (x y z t b c : ℝ) (px : 0 < x) (py : 0 < y) (pz : 0
     (le_of_not_gt (forbid _ _ _ _ py px pz posY lin.symm high.symm))
   exact ⟨eq,by rw [eq] at lin; linarith only [lin]⟩
 
-/-- **One triple-survivor count resolves four clocks that all pair-count audits can confuse.**
-Four independent clocks remain live for $k$ ticks with probabilities $a^k,b^k,c^k,d^k$.
-At each audit count every unordered pair still live, without naming its members. Three
-mean counts at depths one, two and three, and the mean number of live triples at depth
-one, determine the four rates as a multiset, including multiplicities. The algebraic
-implication only needs positive rates. Pair counts alone do not suffice even if every
-depth is used: for $0<s<1$ the exponent rosters $(2,3,4,7)$ and $(6,5,4,1)$ on base $s$
-have the same six pair products. Both are genuine four-distinct-rate populations and
-one contains $s$ while the other does not. The extra triple reading separates them.
+-- Clock reading (not formalized here): for four independent clocks that stay live for `k`
+-- ticks with probabilities `a^k, b^k, c^k, d^k`, the mean number of live pairs at depth `k`
+-- is `P a b c d k` and the mean number of live triples at depth one is `H a b c d`.
+/-- **Three pair power sums and $e_3$ determine four positive reals.** For reals
+$x_1,\dots,x_4$ let $p_k=\sum_{i<j}(x_ix_j)^k$ be the $k$-th power sum of their six pairwise
+products and $e_3=\sum_{i<j<l}x_ix_jx_l$. If two quadruples of positive reals $(a,b,c,d)$ and
+$(A,B,C,D)$ have the same $p_1$, $p_2$, $p_3$ and $e_3$, then $\{a,b,c,d\}=\{A,B,C,D\}$ as
+multisets. The power sums alone do not suffice: for $0<s<1$ the quadruples
+$(s^2,s^3,s^4,s^7)$ and $(s^6,s^5,s^4,s)$ have the same $p_k$ for every $k\in\mathbb{N}$ but
+different $e_3$.
 
-Source: R. O'Donnell, [*Analysis of Boolean Functions*](https://arxiv.org/pdf/2105.10386v1),
-May 2021 arXiv edition, Definition 8.1, p. 207, supplies independent clock outcomes. The short
-pair-and-triple audit and the all-depth pair ambiguity are proved here. -/
+Source: derived here. -/
 theorem four_clock_pair_triple_audit :
     let P := fun (a b c d : ℝ) (k : ℕ) =>
       (a*b)^k+(a*c)^k+(a*d)^k+(b*c)^k+(b*d)^k+(c*d)^k
