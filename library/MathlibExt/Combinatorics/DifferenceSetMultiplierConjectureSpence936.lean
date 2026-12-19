@@ -228,8 +228,8 @@ theorem not_isMultiplier_five : ¬ IsMultiplier 5 D := by
   rw [hsub, ← Bool.not_eq_true, ← mem_D_iff_inMask] at hd'
   exact hd' he
 
-/-- **Headline.** There is a `(936, 375, 150)` difference set in `(ℤ/3)² × ℤ/104` that is not
-invariant under multiplication by `5`. This contradicts `MultiplierConjecture` at `ℓ = 5`, since
+/-- **Headline.** There is a `(936, 375, 150)` difference set `D` in `(ℤ/3)² × ℤ/104` for which
+`5` is not a multiplier: no translate of `D` equals `5 • D`. This contradicts `MultiplierConjecture` at `ℓ = 5`, since
 `5 ∣ 375 - 150 = 225` and `5 ∤ 936`.
 
 Source: T. Feng, L. Kang, L. Kölsch, B. Schmidt and Q. Xiang, *Counterexamples to the multiplier
