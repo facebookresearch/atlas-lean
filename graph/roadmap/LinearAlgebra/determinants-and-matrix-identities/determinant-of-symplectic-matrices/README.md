@@ -9,3 +9,7 @@ The condition $AJA^{\mathsf T} = J$ says that $A$ preserves the standard symplec
 ## Statements
 
 - [Symplectic matrices have determinant one](symplectic-matrix-det.md)
+
+## In Mathlib
+
+- [The matrix identity defining membership in the symplectic group (`SymplecticGroup.mem_iff`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/SymplecticGroup.lean#L118 "SymplecticGroup.mem_iff").
