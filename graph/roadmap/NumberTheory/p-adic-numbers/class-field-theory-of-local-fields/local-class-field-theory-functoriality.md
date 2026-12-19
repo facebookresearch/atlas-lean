@@ -19,9 +19,6 @@ non-archimedean local field of characteristic $0$. It contains the following sta
    modulo $p^r$, and on the roots of unity of order prime to $p$ as the $t$-th power of the Frobenius
    (Milne, Example I.3.13, from Lubin–Tate theory, Sections I.2–I.3).
 
-A good expansion has a page for each numbered item; the second needs pages for the Lubin–Tate formal
-groups and the extensions they generate (Milne, Sections I.2 and I.3).
-
 ## Depends on
 
 - [Local class field theory: the local Artin map](local-class-field-theory.md)
@@ -30,9 +27,25 @@ groups and the extensions they generate (Milne, Sections I.2 and I.3).
 
 - [Local class field theory: cohomology and the existence theorem](local-class-field-theory-cohomology.md), for the cohomological construction of the local Artin maps of finite extensions (its item 3), in item 1
 - [Restriction, corestriction, inflation and Tate's theorem in group cohomology](../../../RepresentationTheory/group-cohomology/restriction-corestriction-inflation-and-tate-s-theorem.md), for cup products and their compatibility with restriction and corestriction, in item 1
+- [Lubin–Tate formal group laws](lubin-tate-formal-group-laws.md), for item 2
+- [Endomorphisms of a Lubin–Tate formal group law](endomorphisms-of-a-lubin-tate-formal-group-law.md), for item 2
+- [Lubin–Tate extensions](lubin-tate-extensions.md), for item 2
+
+## Expansion
+
+Item 1 needs a proof of Milne's Lemma III.3.2, whose proof Milne defers ("To be added"). Item 2 needs the
+local Artin map of Lubin–Tate theory: the homomorphism $\phi_\pi$ defined after Example I.3.8, Milne's
+Theorem I.3.9 that $K_\pi K^{\mathrm{un}}$ and $\phi_\pi$ do not depend on $\pi$, whose proof rests on
+Proposition I.3.10, of which Steps 3 and 4 are left to the reader (p. 42), and the identification of
+$\phi_\pi$ with $\mathrm{rec}_K$.
 
 ## Sources
 
 - J. S. Milne, *Class Field Theory*, version 4.03 (2020),
   <https://www.jmilne.org/math/CourseNotes/CFT.pdf>: Lemma III.3.2; Example I.3.13 with Sections I.2 and
   I.3 (Lubin–Tate theory).
+
+## Remarks
+
+A good expansion has a page for each numbered item; the second needs pages for the Lubin–Tate formal
+groups and the extensions they generate (Milne, Sections I.2 and I.3).
