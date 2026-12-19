@@ -11,7 +11,7 @@ with Alice holding $x$ and Bob holding $y$. A **lifting theorem** for a query me
 ## Depends on
 
 - [Deterministic communication complexity](../deterministic-communication-protocols/comm-complexity.md)
-- [Decision-tree depth and degree of a Boolean function](../query-and-communication-measures/decision-tree-depth-and-degree-of-a-boolean.md)
+- [Decision-tree depth of a Boolean function](../query-and-communication-measures/decision-tree-depth-and-degree-of-a-boolean.md)
 
 ## Sources
 

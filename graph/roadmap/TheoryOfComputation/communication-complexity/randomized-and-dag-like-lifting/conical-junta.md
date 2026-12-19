@@ -4,7 +4,7 @@ A **conjunction** on $\{0,1\}^n$ is the indicator of a subcube $\{z : z_i = a_i 
 
 ## Depends on
 
-- [Decision-tree depth and degree of a Boolean function](../query-and-communication-measures/decision-tree-depth-and-degree-of-a-boolean.md)
+- [Decision-tree depth of a Boolean function](../query-and-communication-measures/decision-tree-depth-and-degree-of-a-boolean.md)
 - [Certificate complexity, degree and decision-tree depth](../query-and-communication-measures/certificate-complexity-degree-and-decision-tree.md)
 
 ## Sources
