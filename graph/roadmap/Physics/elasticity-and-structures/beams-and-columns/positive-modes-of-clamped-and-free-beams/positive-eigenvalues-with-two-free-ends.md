@@ -13,7 +13,7 @@ where $(A,B)\ne(0,0)$ satisfies $X''(L)=X^{(3)}(L)=0$.
 
 ## Proof depends on
 
-- [Positive-parameter profiles at a left beam end](positive-parameter-profiles-at-a-left-beam-end.md)
+- [Positive-parameter profiles with a free left end](left-free-beam-profile.md)
 - [Positive eigenvalues for two clamped ends](positive-eigenvalues-for-two-clamped-ends.md)
 
 ## Expansion
