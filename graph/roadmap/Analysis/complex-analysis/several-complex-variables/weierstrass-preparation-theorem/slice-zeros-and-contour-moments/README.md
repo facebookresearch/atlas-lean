@@ -11,3 +11,5 @@ These pages cover zero counts on vertical slices, contour formulas for their pow
 - [One distinct zero per isolating disc at constant geometric count](one-distinct-zero-per-isolating-disc.md)
 - [A zero-free slice boundary persists for nearby parameters](zero-free-boundary-persists.md)
 - [The slice zero count is constant on a fixed disc with zero-free boundary](constant-count-on-a-fixed-disc.md)
+- [Residue of a holomorphically weighted logarithmic derivative](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/argument-principle/weights-and-signed-winding/residue-of-a-weighted-logarithmic-derivative.md)
+- [Holomorphic differentiation of a fixed-circle logarithmic moment](holomorphic-differentiation-of-a-fixed-circle-logarithmic-moment.md)
