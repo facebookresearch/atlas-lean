@@ -23,7 +23,7 @@ The empty product is one. Distinct words giving the same polynomial contribute j
 - [Substitution of one univariate polynomial into another](../../functional-decomposition-of-polynomials/composition.md)
 - [Irreducible elements in a monoid](../../../../divisibility-and-gcd/irreducible-elements.md)
 - [Joint image set of the critical values](joint-image-set.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [Nonsquare test for a family of irreducible monic quadratics](nonsquare-test-for-monic-families.md), for the positive-length tests used on the full set $J$.
 
 ## Proof depends on

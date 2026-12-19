@@ -17,8 +17,8 @@ The bound is uniform in $r$ and implies the earlier bound $|J|\le4(\log q)^2\sqr
 - [Substitution of one univariate polynomial into another](../../functional-decomposition-of-polynomials/composition.md)
 - [Irreducible elements in a monoid](../../../../divisibility-and-gcd/irreducible-elements.md)
 - [Joint image set of the critical values](joint-image-set.md)
-- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-logarithm/log.md)
-- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-square-root/sqrt.md)
+- [Real logarithm](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-logarithm/log.md)
+- [Real square root](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-square-root/sqrt.md)
 - [Distinct words in two monic quadratics](distinct-words-in-two-monic-quadratics.md), for distinctness of the tests from two generators.
 - [A fixed-length estimate for the joint image set](fixed-length-character-estimate.md), for the count using those tests on the full family.
 
