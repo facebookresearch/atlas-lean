@@ -25,3 +25,4 @@
 - [Differentiable At cauchy Green Transform](differentiable-at-cauchy-green-transform.md)
 - [Differentiable On cauchy Green Transform compl tsupport](differentiable-on-cauchy-green-transform.md)
 - [The `∂̄`-equation on a disc](exists-cont-diff-bar-deriv-eq-on-ball.md)
+- [The Cauchy–Pompeiu identity after disc excision](cauchy-pompeiu-identity-after-disc-excision.md)
