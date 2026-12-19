@@ -11,6 +11,7 @@ module
 public import Mathlib.NumberTheory.NumberField.Discriminant.Different
 public import Mathlib.NumberTheory.NumberField.Norm
 public import Mathlib.Data.ZMod.Basic
+import MathlibExt.RingTheory.DedekindDomain.ElementDifferent
 import Mathlib.Tactic
 
 /-!
@@ -97,13 +98,16 @@ private lemma norm_pair {K : Type*} [Field K] [NumberField K] (b : PowerBasis �
   change Ideal.absNorm I=_; rw [Ideal.absNorm_apply]; change Nat.card ((𝓞 K) ⧸ I)=_
   rw [ker,Nat.card_congr (RingHom.quotientKerEquivOfSurjective sur).toEquiv,Nat.card_zmod]
 
-/-- **The different has a cubic dyadic factor and a simple factor above thirteen.**
-In the integral power basis of the cubic $\alpha^3=\alpha+2$, the different is generated
-by $3\alpha^2-1$. Its prime factors are $(2,\alpha-1)$ with exponent three and
-$(13,\alpha-10)$ with exponent one. The integral trace takes the value one at
-$1-\alpha^2$, despite the wild ramification at two.
+/-- **The different of the cubic $\alpha^3=\alpha+2$ is $P^3Q$.**
+Let $K$ be a number field whose ring of integers $\mathcal{O}_K$ has a power basis over
+$\mathbb{Z}$ whose generator $\alpha$ has minimal polynomial $X^3-X-2$; this integral power basis
+is an input. Let $P=(2,\alpha-1)$ and $Q=(13,\alpha-10)$. Then the different ideal of
+$\mathcal{O}_K$ over $\mathbb{Z}$ is $(3\alpha^2-1)=P^3Q$, the ideals $P$ and $Q$ are prime with
+absolute norms $2$ and $13$, and the trace from $\mathcal{O}_K$ to $\mathbb{Z}$ of $1-\alpha^2$
+is $1$. The exponents $3$ and $1$ are exponents in the different; the declaration does not
+compute ramification indices.
 
-Source: Keith Conrad, [*The different ideal*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/different.pdf), Examples 4.11, 4.14 and 4.25, pp. 11–12, 14, 18. The stated integral power basis is used as data. -/
+Source: Keith Conrad, [*The different ideal*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/different.pdf), Examples 4.11, 4.14 and 4.25, pp. 11–12, 14, 18. The source's factorizations give ramification index $2$ at both primes, so $2$ is wildly and $13$ tamely ramified; this context comes from the source and is not proved here. The stated integral power basis is used as data. -/
 public theorem cubic_minus_104_different_prime_exponents {K : Type*} [Field K] [NumberField K]
     (b : PowerBasis ℤ (𝓞 K)) (h : minpoly ℤ b.gen = X ^ 3 - X - C 2) :
     let x := b.gen; let P : Ideal (𝓞 K) := Ideal.span {2,x-1}
@@ -115,19 +119,9 @@ public theorem cubic_minus_104_different_prime_exponents {K : Type*} [Field K] [
   intro x P Q
   have root := minpoly.aeval ℤ b.gen; rw [h] at root
   have rel : x^3-x-2=0 := by simpa only [map_sub,map_pow,aeval_X,aeval_C,map_ofNat,x] using root
-  have top : Algebra.adjoin ℚ {(x:K)}=⊤ := by
-    let d := b.basis.localizationLocalization ℚ ℤ⁰ K
-    apply Subalgebra.toSubmodule_injective
-    change _=⊤; apply top_unique
-    rw [←d.span_eq]; apply Submodule.span_le.mpr
-    rintro _ ⟨i,rfl⟩
-    change d i ∈ Algebra.adjoin ℚ {(x:K)}
-    rw [show d i = algebraMap (𝓞 K) K (b.basis i) from Basis.localizationLocalization_apply ..]
-    rw [b.basis_eq_pow,map_pow]; exact Subalgebra.pow_mem _ (Algebra.subset_adjoin rfl) _
-  have f := conductor_mul_differentIdeal ℤ ℚ K x top
-  rw [conductor_eq_top_of_powerBasis b,Ideal.top_mul,h] at f
   have diff : differentIdeal ℤ (𝓞 K)=Ideal.span {3*x^2-1} := by
-    simpa [derivative_X_pow,x,map_ofNat] using f
+    rw [differentIdeal_eq_span_derivative_of_adjoin_eq_top ℤ ℚ K x b.adjoin_gen_eq_top, h]
+    simp [x,map_ofNat]
   have rootMod (p : ℕ) (t : ℤ) (H : (t:ZMod p)^3-t-2=0) : aeval (t:ZMod p) (minpoly ℤ b.gen)=0 := by
     rw [h]; simpa only [map_sub,map_pow,aeval_X,aeval_C,map_ofNat] using H
   have np : Ideal.absNorm P=2 := by simpa [P,x] using norm_pair b 2 1 (rootMod 2 1 (by decide))
