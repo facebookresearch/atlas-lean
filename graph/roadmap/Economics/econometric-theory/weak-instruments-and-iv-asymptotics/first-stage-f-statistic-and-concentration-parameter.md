@@ -27,6 +27,7 @@ where $z_v \sim \mathcal{N}(0, I_m)$ and $\|\lambda\|_2^2 = \mu^2$.
 ## Depends on
 
 - [Staiger–Stock weak-instrument local-to-zero asymptotics and 2SLS inconsistency](staiger-stock-weak-instrument-asymptotics.md)
+- [Linear instrumental-variables model and two-stage least squares estimator](linear-iv-model-and-2sls-estimator.md)
 
 ## Proof depends on
 

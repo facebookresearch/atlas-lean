@@ -15,7 +15,7 @@ $\Pi^1_1$-hardness of inclusion.
 
 - [Timed regular languages are closed under union and intersection](timed-regular-languages-are-closed-under-union-and-intersection.md)
 - [Universality of timed automata is undecidable](universality-of-timed-automata-is-undecidable.md)
-- [Region abstraction decides reachability for timed automata](../../../Logic/temporal-logic/timed-and-infinite-state-verification/region-abstraction-decides-reachability-for.md)
+- [Region abstraction decides reachability for timed automata](../../../Logic/temporal-logic/model-checking-and-infinite-state-verification/timed-and-infinite-state-verification/region-abstraction-decides-reachability-for.md)
 
 ## Sources
 

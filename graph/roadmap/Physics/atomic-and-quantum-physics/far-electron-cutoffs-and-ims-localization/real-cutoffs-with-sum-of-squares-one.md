@@ -9,7 +9,7 @@ It is the squares that sum to one; the functions themselves need not form an ord
 ## Depends on
 
 - [Real $n$-space with the Euclidean norm](../../../Analysis/function-spaces/radial-sobolev-embedding/rn.md)
-- [Smooth Functions](../../../Analysis/real-functions/multivariable-calculus/taylor-s-theorem-in-several-variables/smooth-functions.md)
+- [Smooth Functions](../../../Analysis/real-functions/multivariable-calculus/taylor-expansions-and-second-derivatives/taylor-s-theorem-in-several-variables/smooth-functions.md)
 
 ## Sources
 

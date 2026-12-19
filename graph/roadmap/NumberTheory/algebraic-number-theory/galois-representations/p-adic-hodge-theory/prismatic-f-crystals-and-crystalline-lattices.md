@@ -35,8 +35,10 @@ endomorphisms corresponds to an action of $\mathcal{O}_L$ on the prismatic $F$-c
 - B. Bhatt and P. Scholze, "Prismatic F-crystals and crystalline Galois representations", Cambridge J. Math.
   11 (2023), 507–562, arXiv:2106.14735 (version 2): Abstract, Definition 1.1 (= Definition 4.1), Theorem 1.2
   (= Theorem 5.6) and the outline of its proof in §1.1.
-- Provenance: L. Alpöge's Lean library (<https://alpo.ge/remark.pdf>; source mirror
-  <https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>)
+- Provenance: L. Alpöge's Lean code in the repository leanprover-community/riemann-hypothesis, commit
+  79c751e0b0a5ea3bbfc20198c852fa85f28661e6
+  (<https://github.com/leanprover-community/riemann-hypothesis/tree/79c751e0b0a5ea3bbfc20198c852fa85f28661e6>),
+  whose README (read on 11 December 2026, at commit f2af39bd) says that the proof was originally published without a license and that the repository uses the Apache License 2.0,
   uses the essential surjectivity and full faithfulness, for lattices in crystalline representations and for
   their lattices of coefficients, as `GlobalTheory.Published.BhattScholzeIntegral` and
   `GlobalTheory.Published.BhattScholzeCrystallineLattices`.
