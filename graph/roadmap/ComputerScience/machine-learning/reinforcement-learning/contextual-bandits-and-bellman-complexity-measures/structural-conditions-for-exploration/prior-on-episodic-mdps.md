@@ -18,7 +18,7 @@ Fix a measurable tie rule $M\mapsto\mu^M$ selecting a policy attaining the optim
 
 - [The Borel σ-algebra of the space of probability measures](../../../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/borel-sigma-algebra-of-the-space-of-probability-measures.md)
 - [Probability measures on a Polish space form a Polish space](../../../../../MeasureTheory/measures/space-of-probability-measures-on-a-polish-space/probability-measures-on-a-polish-space-form-a-polish-space.md)
-- [Product measure by vertical sections](../../../../../MeasureTheory/integration/iterated-integrals/product-measure-vertical.md)
+- [Product measure by vertical sections](../../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/product-measure-vertical.md)
 - [Measurable choice of a minimiser](../../../../../Probability/statistical-estimation/minimax-lower-bounds/exists-measurable-argmin.md)
 
 - [Episodic Markov decision process with stage-dependent transitions](../../online-regret-and-exploration/episodic-mdp-with-stage-dependent-transitions.md)
