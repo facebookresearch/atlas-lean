@@ -5,3 +5,4 @@
 - [Best square-zero approximation to a self-adjoint operator](best-square-zero-approximation-to-a-self-adjoint-operator.md)
 - [Unique best approximation in finite-dimensional subspaces](exists-unique-best-approximation-of-fini.md)
 - [Distance to a cyclic spectral subspace from scalar measures](distance-to-a-cyclic-subspace-from-spectral-measures.md)
+- [Neural PDE operators](neural-pde-operators/README.md)
