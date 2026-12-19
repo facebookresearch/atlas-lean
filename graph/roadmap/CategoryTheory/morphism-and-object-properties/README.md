@@ -67,3 +67,4 @@ Properties of morphisms and of objects and their stability under composition, ba
 - [Lifting properties in under categories](under/README.md)
 - [Intersection and union squares of subfunctors as pushouts](union-pushout/README.md)
 - [Gluing](waldhausen-gluing-axiom.md)
+- [Limits of coherent retract prefixes](limits-of-coherent-retract-prefixes/README.md)
