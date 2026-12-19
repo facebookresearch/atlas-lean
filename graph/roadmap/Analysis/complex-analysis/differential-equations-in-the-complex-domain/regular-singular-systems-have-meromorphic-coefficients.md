@@ -22,10 +22,8 @@ Then every entry of $A$ has at most a pole at $a$. Equivalently, some nonnegativ
 - [The exponential product law](../../../LinearAlgebra/determinants-and-matrix-identities/commuting-matrix-exponentials/exponential-product-law.md): the scalar matrix $-kI$ commutes with $M$, so on the chosen branch $\exp((M-kI)\log(z-a))=(z-a)^{-k}\exp(M\log(z-a))$. This is the shift in (4.94).
 - [Leibniz formula for the determinant](../../../LinearAlgebra/determinants-and-matrix-identities/determinants-of-matrices/leibniz-formula/det-apply.md): the determinant and cofactors of $U$ are polynomials in its holomorphic entries. If $\det U(a)\ne0$, then $U^{-1}$ is holomorphic near $a$. If $\det U(a)=0$, it is $\det U$ that has a zero of finite order.
 - [Local normal form, nonconstant case](../cauchy-theory/local-normal-form-of-holomorphic-functions/exists-eq-add-pow.md): at that zero, $\det U$ is a finite power of a local coordinate. The adjugate formula then gives at most poles for $U^{-1}$. Differentiating $W$ on the slit gives $A=U'U^{-1}+(z-a)^{-1}UMU^{-1}$. The right-hand side has single-valued meromorphic entries near $a$; equality extends across the slit on a sufficiently small punctured disc by continuity.
-
-## Expansion
-
-Attach the holomorphic matrix-power differentiation and the cofactor formula for the inverse off the center, as used together in the proof of Lemma 4.10, p. 133.
+- [A holomorphic matrix power solves the Euler system](holomorphic-matrix-power-solves-the-euler-system.md)
+- [The determinant bounds the poles of a holomorphic matrix inverse](determinant-bounds-poles-of-holomorphic-matrix-inverse.md)
 
 ## Sources
 
