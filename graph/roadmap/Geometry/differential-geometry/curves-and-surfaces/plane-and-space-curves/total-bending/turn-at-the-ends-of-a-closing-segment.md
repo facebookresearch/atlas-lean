@@ -13,7 +13,9 @@ $$\Phi(\widehat c)=\Phi(c)+(\pi-\angle(v,w))+(\pi-\angle(u,w)).$$
 
 ## Proof depends on
 
-- [Which vectors make a straight angle?](../../../../euclidean-geometry/angles/euclidean-affine-spaces/unoriented-angles/angles-between-vectors/which-vectors-make-a-straight-angle.md)
+- [Angle after negating the second vector](../../../../euclidean-geometry/angles/euclidean-affine-spaces/unoriented-angles/angle-after-negating-the-second-vector.md)
+- [Angle after negating the first vector](../../../../euclidean-geometry/angles/euclidean-affine-spaces/unoriented-angles/angle-after-negating-the-first-vector.md)
+- [Symmetry of the vector angle](../../../../euclidean-geometry/angles/euclidean-affine-spaces/unoriented-angles/angles-between-vectors/symmetry-of-the-vector-angle.md)
 
 ## Sources
 

@@ -10,7 +10,6 @@ Unsigned total bending counts every change of forward direction, including a rev
 - [Forward chord bound for space arcs](forward-chord-bound-for-space-arcs.md)
 - [Least bending with prescribed end directions](least-bending-with-prescribed-end-directions.md)
 - [Radial angle change away from tangencies](radial-angle-away-from-tangencies.md)
-- [Viewing length with endpoint angles](viewing-length-with-endpoint-angles.md)
 - [Strict viewing length bound on an arc](strict-viewing-length-bound.md)
 - [Viewing length of a closed traversal](viewing-length-of-a-closed-traversal.md)
 - [Straightening an arm and comparing its reach](comparing-reach.md)

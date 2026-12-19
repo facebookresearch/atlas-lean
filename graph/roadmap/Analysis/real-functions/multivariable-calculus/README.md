@@ -16,3 +16,4 @@ Functions on R^n: partial derivatives and the symmetry of mixed partials, gradie
 - [Inverse and implicit functions](inverse-and-implicit-functions/README.md)
 - [Taylor expansions and second derivatives](taylor-expansions-and-second-derivatives/README.md)
 - [Integration in several variables](integration-in-several-variables/README.md)
+- [Almost everywhere differentiability within a set](almost-everywhere-differentiability-within-a-set.md)
