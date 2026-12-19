@@ -13,7 +13,7 @@ Let $U\subseteq\mathbb C^n$ be a domain, $n\ge1$, and let $f:U\to\mathbb C$ be h
 ## Proof depends on
 
 - [A holomorphic zero set as a graph in prescribed coordinates](../a-holomorphic-zero-set-as-a-graph-in-prescribed-coordinates.md): the auxiliary equation with nonzero $z_n$-derivative has a local holomorphic graph as its zero set.
-- [Rouché's theorem on a disc](../../../cauchy-theory/rouch-s-theorem/rouche-closed-ball.md): on nearby vertical slices a zero of the original equation persists; it must lie on the local graph of the auxiliary equation.
+- [Rouché's theorem on a disc](../../../cauchy-theory/isolated-singularities-laurent-series-and-residues/rouch-s-theorem/rouche-closed-ball.md): on nearby vertical slices a zero of the original equation persists; it must lie on the local graph of the auxiliary equation.
 
 ## Expansion
 
