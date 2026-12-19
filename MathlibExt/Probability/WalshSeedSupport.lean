@@ -41,13 +41,10 @@ restrictions through a specified order uses weighted probabilities. -/
   ∀ (S : Finset I), S.card ≤ k → ∀ a : S → Bool,
     ∑ s ∈ univ.filter (fun s ↦ (fun i : S ↦ x s i) = a), p s = 1 / 2 ^ S.card
 
-/-- **Walsh sign of a row.** Multiply one sign for each bit selected by the finite set $S$,
-using $-1$ for true and $+1$ for false. The empty product is one.
-
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§3.6, Problem 3.5(2), p. 75, hints at sign vectors. Here the characters include products over
-several coordinates. -/
-@[expose] public noncomputable def walsh (S : Finset I) (r : I → Bool) : ℝ :=
+-- The Walsh sign of a row on `S`: one sign per selected bit, `-1` for true and `+1` for false.
+-- It is the same product as `StatMech.Probability.khc_walshChar` in CSLibExt; it stays private
+-- here so that this file adds no second public Walsh character (and no second page).
+private noncomputable def walsh (S : Finset I) (r : I → Bool) : ℝ :=
   ∏ i ∈ S, if r i then -1 else 1
 
 omit [DecidableEq I] in
@@ -69,17 +66,21 @@ omit [DecidableEq I] in
 private theorem self_mul (S : Finset I) (r : I → Bool) : walsh S r * walsh S r = 1 := by
   rw [walsh, ← prod_mul_distrib]; apply Finset.prod_eq_one; intro i _; cases r i <;> norm_num
 
-/-- **Orthogonality through the union size.** For a $k$-wise binary law, if $S∪T$ has at
-most $k$ inputs, the weighted mean of the product of the two Walsh characters is the Kronecker
-delta. No uniformity of the individual seed weights is needed.
+/-- **Orthogonality through the union size.** Let the seed weights $p$ and rows $x$ satisfy
+`Wise` $k$, and let $S,T$ be finite coordinate sets with $|S∪T|≤k$. Write
+$\chi_S(r)=\prod_{i\in S}\epsilon(r_i)$ for the Walsh character of a row $r$, where
+$\epsilon(\mathrm{true})=-1$ and $\epsilon(\mathrm{false})=1$. Then
+$\sum_s p(s)\,\chi_S(x_s)\chi_T(x_s)$ is $1$ if $S=T$ and $0$ otherwise.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.5(2), p. 75, suggests orthogonality for individual bits. The product-character
 calculation here applies also to higher-order independence. -/
 public theorem orthogonal {k : ℕ} {p : Ω → ℝ} {x : Ω → I → Bool} (h : Wise k p x)
     (S T : Finset I) (hu : (S ∪ T).card ≤ k) :
-    (∑ s, p s * (walsh S (x s) * walsh T (x s))) = if S = T then 1 else 0 := by
+    (∑ s, p s * ((∏ i ∈ S, if x s i then (-1 : ℝ) else 1) *
+      (∏ i ∈ T, if x s i then (-1 : ℝ) else 1))) = if S = T then 1 else 0 := by
   classical
+  change (∑ s, p s * (walsh S (x s) * walsh T (x s))) = _
   let v (U : Finset I) (i : I) (b : Bool) : ℝ := if i ∈ U then (if b then -1 else 1) else 1
   have eqn (s) : (∏ i ∈ S ∪ T, v S i (x s i) * v T i (x s i)) = walsh S (x s) * walsh T (x s) := by
     rw [prod_mul_distrib]; simp only [v, Finset.prod_ite_mem, walsh]; simp
@@ -95,19 +96,28 @@ public theorem orthogonal {k : ℕ} {p : Ω → ℝ} {x : Ω → I → Bool} (h 
     · have ht : i ∈ T := by by_contra hn; exact hi (iff_of_false hs hn)
       exact prod_eq_zero (mem_union_right _ ht) (by simp [v, hs, ht])
 
-/-- **Projection kernel.** For a finite list without duplicates of Walsh characters, sum
-their products on two rows. On the diagonal the sum equals the number of characters.
+/-- **Projection kernel.** For a finite family $C$ of finite coordinate sets and two rows
+$a,b$, the kernel is $\sum_{S\in C}\chi_S(a)\chi_S(b)$, where
+$\chi_S(r)=\prod_{i\in S}\epsilon(r_i)$ with $\epsilon(\mathrm{true})=-1$ and
+$\epsilon(\mathrm{false})=1$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.5(2), p. 75, hints at pairwise sign vectors. Here this sum evaluates the
 orthogonal projection test for a whole family of characters. -/
-@[expose] public noncomputable def kernel (C : Finset (Finset I)) (a b : I → Bool) :=
-  ∑ S ∈ C, walsh S a * walsh S b
+@[expose] public noncomputable def kernel (C : Finset (Finset I)) (a b : I → Bool) : ℝ :=
+  ∑ S ∈ C, (∏ i ∈ S, if a i then (-1 : ℝ) else 1) * (∏ i ∈ S, if b i then (-1 : ℝ) else 1)
 
-/-- **Exact kernel energy, local atom and rigidity.** For a $k$-wise weighted seed law and
-nonempty family $C$ with each pairwise union of size at most $k$, the kernel based at seed
-$a$ has second moment $|C|$. Thus $p(a)|C|≤1$. When the atom attains the bound, the kernel
-vanishes at every other positive-weight seed, including any purported duplicate row.
+omit [DecidableEq I] in
+private theorem kernel_eq (C : Finset (Finset I)) (a b : I → Bool) :
+    kernel C a b = ∑ S ∈ C, walsh S a * walsh S b := rfl
+
+/-- **Exact kernel energy, local atom and rigidity.** Let $p,x$ satisfy `Wise` $k$, let
+$C$ be a nonempty family of finite coordinate sets with $|S∪T|≤k$ for all $S,T\in C$, and let
+$a$ be a seed. Then the weighted second moment $\sum_s p(s)\,K(x_a,x_s)^2$ of the kernel of
+$C$ based at the row of $a$ equals $|C|$; the weight of the single seed $a$ satisfies
+$p(a)|C|≤1$; and if $p(a)|C|=1$, then $K(x_a,x_b)=0$ for every seed $b≠a$ with $p(b)>0$,
+including a seed $b$ whose row equals that of $a$. The bounds concern individual seed weights,
+not the total weight of seeds sharing a row.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.5(2)–(3), p. 75, asks only for pairwise family size bounds. The exact energy,
@@ -124,9 +134,10 @@ public theorem projection {k : ℕ} {p : Ω → ℝ} {x : Ω → I → Bool} (h 
         if S = T then 1 else 0 := by
     calc _ = (walsh S (x a) * walsh T (x a)) * ∑ s, p s * (walsh S (x s) * walsh T (x s)) := by
               rw [mul_sum]; apply Finset.sum_congr rfl; intro _ _; ring
-         _ = _ := by rw [orthogonal h S T (hu S hs T ht)]; split_ifs with he <;> simp_all [self_mul]
+         _ = _ := by rw [show (∑ s, p s * (walsh S (x s) * walsh T (x s))) = _ from
+                orthogonal h S T (hu S hs T ht)]; split_ifs with he <;> simp_all [self_mul]
   have energy : (∑ s, p s * K (x s) ^ 2) = (C.card : ℝ) := by
-    simp only [K, kernel, sq, Finset.sum_mul_sum]; simp only [mul_sum]
+    simp only [K, kernel_eq, sq, Finset.sum_mul_sum]; simp only [mul_sum]
     rw [sum_comm]; simp_rw [sum_comm (s := univ) (t := C)]
     calc _ = ∑ S ∈ C, ∑ T ∈ C, if S = T then (1 : ℝ) else 0 := by
                apply Finset.sum_congr rfl; intro S hs; apply Finset.sum_congr rfl; intro T ht
@@ -134,7 +145,7 @@ public theorem projection {k : ℕ} {p : Ω → ℝ} {x : Ω → I → Bool} (h 
          _ = _ := by simp
   let V (s : Ω) := p s * K (x s) ^ 2
   have vn (s) : 0 ≤ V s := mul_nonneg (h.1 s) (sq_nonneg _)
-  have diag : K (x a) = (C.card : ℝ) := by simp [K, kernel, self_mul]
+  have diag : K (x a) = (C.card : ℝ) := by simp [K, kernel_eq, self_mul]
   have va : V a = p a * C.card ^ 2 := by simp [V, diag]
   have tot : (∑ s, V s) = C.card := energy
   have pos : 0 < (C.card : ℝ) := by exact_mod_cast card_pos.mpr hc
@@ -169,9 +180,10 @@ private theorem support {k : ℕ} {p : Ω → ℝ} {x : Ω → I → Bool} (h : 
   rw [← sum_mul, hn, one_mul] at hh; simpa [P] using hh
 
 omit [DecidableEq I] in
-/-- **Even binary Rao bound.** For any $n$ coordinates, a binary law uniform through
-order $2t$ has $p(a)D≤1$ for each seed and at least $D$ positive-weight seeds, where
-$D=\sum_{j=0}^t\binom nj$. All Walsh characters on at most $t$ coordinates are used.
+/-- **Even binary Rao bound.** Let $U$ be a finite set of $n$ coordinates, $t$ a natural
+number, and let $p,x$ satisfy `Wise` $2t$. With $D=\sum_{j=0}^t\binom nj$, every single seed
+$a$ has weight with $p(a)D≤1$, and the number of seeds of positive weight is at least $D$.
+Seeds are counted individually: two seeds may have the same row.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.5(2), p. 75, asks for $n+1$ at pairwise order. Here the binomial sum and the
@@ -190,10 +202,11 @@ public theorem even_bound {p : Ω → ℝ} {x : Ω → I → Bool} (U : Finset I
   exact ⟨bound, support h D bound⟩
 
 omit [DecidableEq I] in
-/-- **Odd binary Rao bound.** Add one distinguished coordinate $z$ outside a set $U$ of
-$n-1$ coordinates. At order $2t+1$ every seed obeys $p(a)D≤1$ and there are at least $D$
-positive seeds for $D=2\sum_{j=0}^t\binom{n-1}j$. Take each character both with and without
-$z$. This improves the even bound whenever the added binomial term is positive.
+/-- **Odd binary Rao bound.** Let $U$ be a finite set of $m$ coordinates, $z$ a coordinate
+not in $U$, $t$ a natural number, and let $p,x$ satisfy `Wise` $(2t+1)$. With
+$D=2\sum_{j=0}^t\binom mj$, every single seed $a$ has weight with $p(a)D≤1$, and the number
+of seeds of positive weight is at least $D$. Seeds are counted individually: two seeds may have
+the same row.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.5(2)–(3), p. 75, asks only pairwise lower bounds. This distinguished-coordinate
@@ -248,14 +261,13 @@ private theorem distance_kernel (U : Finset I) (t : ℕ) (r s : I → Bool) :
                rw [prod_one_add]; apply Finset.sum_congr rfl; intro S _
                simp only [prod_mul_distrib, Finset.prod_const, ← map_prod, v, walsh]
   rw [gen]; simp only [Polynomial.finsetSum_coeff, Polynomial.coeff_C_mul_X_pow]
-  rw [sum_comm]; simp [kernel, ball, sum_filter]
+  rw [sum_comm]; simp [kernel_eq, ball, sum_filter]
 
 omit [DecidableEq I] in
 /-- **Distance equation at a maximal even-order atom.** On $n=|U|$ binary coordinates
 assume $2t$-wise uniformity and $p(a)\sum_{j≤t}\binom nj=1$. Every other positive seed $b$
 has distance $d$ from $a$ on $U$ satisfying a polynomial equation: the sum of the first
-$t+1$ coefficients of $(1-X)^d(1+X)^{n-d}$ is zero. Thus the restriction is on Hamming
-distance, not on which positions differ.
+$t+1$ coefficients of $(1-X)^d(1+X)^{n-d}$ is zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.5(2), p. 75, asks for a pairwise size bound. This higher-order equality condition
@@ -273,10 +285,10 @@ public theorem rigid {p : Ω → ℝ} {x : Ω → I → Bool} (U : Finset I) (t 
   · simpa only [ball_card] using ha
 
 omit [DecidableEq I] in
-/-- **Saturation forces equal masses on the positive support.** Given a $k$-wise binary
-law and any integer $D$ bounding all atoms by $p(a)D≤1$, exactly $D$ positive seeds forces
-$p(a)D=1$ on every one of them. In particular a tight even-order support satisfies the
-distance equation for every distinct positive pair, not merely for a chosen heaviest seed.
+/-- **Saturation forces equal masses on the positive support.** Let $p,x$ satisfy `Wise` $k$
+and let $D$ be a natural number with $p(s)D≤1$ for every seed $s$. If exactly $D$ seeds have
+positive weight, then $p(a)D=1$ for every seed $a$ with $p(a)>0$. Seeds are counted
+individually, not rows.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §3.6, Problem 3.5(2), p. 75, asks for a family size lower bound. This saturation statement for
