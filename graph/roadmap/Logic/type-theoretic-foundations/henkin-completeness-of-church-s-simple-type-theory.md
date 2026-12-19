@@ -27,18 +27,15 @@ Soundness is the reverse direction, proved in Theorem 7.3 without the sufficient
 
 ## Depends on
 
-- The typed syntax, signatures, sentences and $\beta$-conversion in §§2.1–2.2 and the signature-size convention in Remark 3.16. The language has no primitive equality.
-- The derivability judgment of Definition 7.1 and Figures 6–7, sufficient $\Sigma$-purity (Definition 6.3), and satisfaction in $\Sigma$-Henkin models (Definitions 3.41, 3.49–3.50).
+- [Higher-order signatures and sentences](church-s-simple-type-theory/higher-order-signatures-and-sentences.md)
+- [The extensional natural deduction calculus](church-s-simple-type-theory/the-extensional-natural-deduction-calculus.md)
+- [Henkin models of higher-order logic](church-s-simple-type-theory/henkin-models-of-higher-order-logic.md)
+- [Sufficiently pure sets of sentences](proof-of-henkin-completeness-of-church-s-simple/sufficiently-pure-sets-of-sentences.md)
 
 ## Proof depends on
 
-- The saturated abstract consistency property of calculus-consistent theories (Lemma 7.5) and model existence for sufficiently pure consistent theories (Theorem 7.6, using Theorem 6.34).
-- The transfer from models in $\mathfrak M_{\beta\mathfrak{fb}}$ to isomorphic models over frames (Theorem 3.68 and Lemma 3.67), equivalently the Henkin-model existence formulation in Theorem 6.35.
+- [Henkin's theorem for the extensional calculus](proof-of-henkin-completeness-of-church-s-simple/henkin-s-theorem-for-the-extensional-calculus.md)
 - Adding $\neg A$ preserves sufficient purity because the sentence mentions only finitely many constants. If no Henkin model satisfies $\Phi\cup\{\neg A\}$, the set is inconsistent, and the classical contradiction rule yields $\Phi\Vdash A$ (proof of Corollary 7.7).
-
-## Expansion
-
-The higher-order language, the calculus, and its evaluation in Henkin models are statement prerequisites. The model-existence and isomorphism results are proof prerequisites. The general semantics of an untyped second-order relational language is not a substitute for these interfaces. This page does not assert completeness for full standard models or for a calculus with descriptions or a choice operator.
 
 ## Sources
 
