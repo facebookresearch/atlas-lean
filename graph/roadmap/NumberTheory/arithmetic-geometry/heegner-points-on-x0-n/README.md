@@ -15,3 +15,6 @@
 - [Gross–Zagier theorem for Heegner divisors](gross-zagier-theorem-for-heegner-divisors.md)
 - [Gross–Zagier theorem for eigencomponents](gross-zagier-theorem-for-eigencomponents.md)
 - [Height of the Heegner point under a modular parametrization](heegner-point-height-under-a-modular-parametrization.md)
+- [Local correction sets in the ring class Gross–Zagier formula](ring-class-gross-zagier-local-correction-sets.md)
+- [The torus-fixed CM point on $X_0(N)$](torus-fixed-cm-point-on-x0-n.md)
+- [A cusp-normalized modular parametrization is a Gross–Zagier test vector](modular-parametrization-as-gross-zagier-test-vector.md)
