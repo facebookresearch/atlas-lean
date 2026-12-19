@@ -1,12 +1,8 @@
 # Local randomizers and the shuffle model
 
-A randomized map $R : \mathcal{X} \to \mathcal{Y}$ is an **$\varepsilon_0$-differentially private local randomizer** if $\Pr[R(x) \in E] \le e^{\varepsilon_0}\Pr[R(x') \in E]$ for all inputs $x, x'$ and events $E$. In the **local model**, each of $n$ users holding $x_i$ sends $R(x_i)$ to an untrusted analyzer. In the **shuffle model**, users send (one or several) locally randomized messages through a trusted shuffler that outputs the multiset of all messages in uniformly random order, so the analyzer sees the messages but not who sent them. A shuffle protocol is **$(\varepsilon,\delta)$-differentially private** if the shuffler's output, as a function of the dataset $(x_1, \dots, x_n)$, is $(\varepsilon,\delta)$-DP. The model sits between the local model and the central (trusted curator) model.
-
-## Depends on
-
-- [Differential privacy](../../differential-privacy/differentially-private.md)
+A randomized map $R : \mathcal{X} \to \mathcal{Y}$ is an **$\varepsilon_0$-differentially private [local randomizer](locally-differentially-private.md)** if $\Pr[R(x) \in E] \le e^{\varepsilon_0}\Pr[R(x') \in E]$ for all inputs $x, x'$ and measurable events $E$. In the **shuffle model** with $n$ users, a randomizer $R$ maps each input to a discrete probability law on nonempty finite lists of messages. Each user $i$ holding $x_i$ applies $R$ independently, giving a list of messages in user order (the [local model](local-model.md)); the shuffler pools these lists and [releases](shuffle-messages.md) all messages in a uniformly random order, without sender identities. The protocol is **$(\varepsilon,\delta)$-differentially private** if this output law, as a function of the dataset $(x_1, \dots, x_n)$, is $(\varepsilon,\delta)$-[differentially private](../../differential-privacy/differentially-private.md) for datasets that differ in one entry. The one-message protocol sends the single message $R_0(x_i)$ for a local randomizer $R_0$.
 
 ## Sources
 
-- A. Cheu, A. Smith, J. Ullman, D. Zeber, M. Zhilyaev, "Distributed Differential Privacy via Shuffling", EUROCRYPT (2019), arXiv:1808.01394.
+- A. Cheu, A. Smith, J. Ullman, D. Zeber, M. Zhilyaev, "Distributed Differential Privacy via Shuffling", EUROCRYPT (2019), arXiv:1808.01394, §3.2 (preceding Definition 3.4). The source uses an encoder into $\mathcal Y^m$ for a fixed $m$; the variable nonempty message lists above extend that definition.
 - U. Erlingsson, V. Feldman, I. Mironov, A. Raghunathan, K. Talwar, A. Thakurta, "Amplification by Shuffling: From Local to Central Differential Privacy via Anonymity", SODA (2019), arXiv:1811.12469.
