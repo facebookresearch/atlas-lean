@@ -31,3 +31,5 @@ The coroot pairing defines minuscule weights. The pages below give tests for dom
 - [The root lattice has finite index in the weight lattice](root-lattice-finite-index.md)
 - [Tensor-product multiplicities for highest-weight modules](highest-weight-tensor-multiplicity.md)
 - [Weight-multiplicity identity for a tensor product](tensor-weight-multiplicity-identity.md)
+- [The simple coroots form a basis](simple-coroot-basis.md)
+- [Fundamental weights](fundamental-weights.md)
