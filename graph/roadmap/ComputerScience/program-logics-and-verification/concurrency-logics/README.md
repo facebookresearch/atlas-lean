@@ -1,7 +1,7 @@
 # Concurrency logics
 
 - [Step-indexed safety for concurrent separation logic](step-indexed-safety-for-concurrent-separation.md)
-- [Soundness of concurrent separation logic](soundness-of-concurrent-separation-logic.md)
+- [Trace semantics of concurrent separation logic](csl-traces/README.md)
 - [Resource algebras](resource-algebras.md)
 - [Composition of a constructed resource algebra](mul-mk.md)
 - [Validity descends along extension](valid-of-dvd.md)
