@@ -6,9 +6,13 @@ Identify $X$ with the unit circle by $x\mapsto e^{2\pi i x}$. Transfer $f$ by th
 
 Haagerup and Schultz (2009) proved that "if T has a Brown measure which is not concentrated on a singleton, then there exists a non-trivial, closed, T-hyperinvariant subspace" affiliated with the factor. As recorded in the OpenAI preprint "Invariant-projection counterexamples for every irrational rotation" (27 September 2026), Zhu, Fang and Shi asked whether such a weighted rotation $Uf(V)$ must have a nontrivial affiliated invariant subspace when $f$ is nonzero almost everywhere, $|f|$ is nonconstant and the Fuglede–Kadison determinant of $f(V)$ is zero. A negative answer has been claimed in an OpenAI preprint, "Invariant-projection counterexamples for every irrational rotation" (27 September 2026).
 
+## Proof depends on
+
+- [Projection criterion for affiliated invariant subspaces](projection-criterion-for-affiliated-invariant-subspaces.md)
+
 ## Expansion
 
-Establish the unitary/cyclic moment model, verify the logarithmic divergence without mistaking the null singleton for the integral, and prove the projection obstruction for the constructed weighted rotation.
+The projection criterion identifies $(1-p)Tp=0$ with invariance of the affiliated subspace $pH$. It remains to construct the unitary model and verify the cyclic moment conditions, prove logarithmic divergence without relying on the value at the single zero, and show that the constructed weighted rotation has no invariant projections other than $0$ and $1$.
 
 ## Sources
 
