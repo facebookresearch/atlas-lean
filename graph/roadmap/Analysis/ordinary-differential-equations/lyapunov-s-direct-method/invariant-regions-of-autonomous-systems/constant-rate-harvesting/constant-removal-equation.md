@@ -1,18 +1,12 @@
 # Logistic equation with a constant removal rate
 
-Let $M>0$ be the carrying capacity without removal and let $k>0$. A scalar logistic model with constant harvesting at rate $h\ge0$ is the autonomous differential equation
+Let $M>0$ be the carrying capacity without removal and let $k>0$. A scalar logistic model with constant harvesting at rate $h\ge0$ consists of solution and equilibrium predicates.
+
+A trajectory $x:\mathbb{R}\to\mathbb{R}$ is a solution exactly when it is differentiable at every real time $t$ and satisfies the autonomous differential equation
 
 $$x'(t)=kx(t)\bigl(M-x(t)\bigr)-h.$$
 
-The quantity subtracted per unit time is $h$, independent of the current state. An equilibrium is a constant state $x(t)=s$ for which $ks(M-s)-h=0$.
-
-## Depends on
-
-- [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the derivative is with respect to real time.
-
-## Related topics
-
-- [Harvested logistic trajectory](../../../../../Biology/population-dynamics/logistic-growth-equation/harvest-traj.md): the removal term there is proportional to the state, not constant.
+For a trajectory $x:\mathbb{R}\to\mathbb{R}$ and $s\in\mathbb{R}$, the equilibrium predicate holds exactly when $x(t)=s$ for every real time $t$ and $ks(M-s)-h=0$.
 
 ## Sources
 
