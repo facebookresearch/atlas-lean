@@ -1,6 +1,6 @@
 # Reduction of an edge pair with coprime leading monomials
 
-Let $K$ be a field and let $x_1,\ldots,x_n,y_1,\ldots,y_n$ be indeterminates over $K$. Use lexicographic order with $x_1>\cdots>x_n>y_1>\cdots>y_n$. Write $f_{ab}=x_a y_b-x_b y_a$ for $a<b$ and $S$ for the S-polynomial. Let $G$ be a simple graph on $\{1,\ldots,n\}$ with edges $\{i,j\}$ and $\{k,\ell\}$, where $i<j$, $k<\ell$, $i\ne k$ and $j\ne\ell$. The leading monomials of $f_{ij}$ and $f_{k\ell}$ are relatively prime, and $S(f_{ij},f_{k\ell})$ reduces to zero by the edge minors of $G$. This includes $i=\ell$ or $j=k$.
+Let $K$ be a field and let $x_1,\ldots,x_n,y_1,\ldots,y_n$ be indeterminates over $K$. Use lexicographic order with $x_1>\cdots>x_n>y_1>\cdots>y_n$. Write $f_{ab}=x_a y_b-x_b y_a$ for $a<b$ and $S$ for the S-polynomial. Let $G$ be a simple graph on $\{1,\ldots,n\}$ with edges $\{i,j\}$ and $\{k,\ell\}$, where $i<j$, $k<\ell$, $i\ne k$ and $j\ne\ell$. The leading monomials of $f_{ij}$ and $f_{k\ell}$ are relatively prime, and $S(f_{ij},f_{k\ell})$ admits a reduction to zero using only $f_{ij}$ and $f_{k\ell}$. This includes $i=\ell$ or $j=k$.
 
 ## Depends on
 
@@ -10,7 +10,6 @@ Let $K$ be a field and let $x_1,\ldots,x_n,y_1,\ldots,y_n$ be indeterminates ove
 - [Monomial order](../gr-bner-bases/monomial-order.md)
 - [S-polynomial without division by leading coefficients](s-polynomial.md)
 - [Finite simple graph](../../../GraphTheory/planar-graphs-and-minors/graph-minors/fin-graph.md)
-- [Binomial edge ideal of a labelled graph](binomial-edge-ideal.md)
 - [Division algorithm for multivariate polynomials](../gr-bner-bases/division-algorithm.md)
 
 ## Proof depends on
