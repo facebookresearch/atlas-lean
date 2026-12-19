@@ -6,17 +6,23 @@ Over every field $F$, at every index $n$ the variable type has cardinality $2n$,
 
 Here polynomial bounds mean $A n^d$ beyond a threshold. Exact $\mathsf{VP}_F$ requires polynomial bounds on arity, degree and minimum exact circuit size. Circuit size charges each binary $+,-,\times$ gate on constants, variables or earlier results; inputs/constants and selection of an available output do not add gates. Exact $\mathsf{VNP}_F$ also bounds the target arity and degree, and sums one exact VP verifier over all Boolean assignments to a polynomially bounded finite witness type while leaving the target variables formal.
 
+## Proof
+
+The structural claims (the cardinality $2n$, homogeneity of degree $n$, total degree $n$, degree at most one in each variable) are the [proposition on the paired family](the-paired-family-of-path-counts-has-degree-n.md). Membership in exact $\mathsf{VNP}_F$ is [the page on membership](the-paired-family-is-in-exact-vnp.md), and the projection property of every exact $\mathsf{VNP}_F$ family is [the page on completeness](every-vnp-family-projects-to-the-paired-family.md); together they are the statement of `explicit_complete_family`, whose proof is exactly this assembly.
+
 ## Depends on
 
 - The unsigned coefficient in the [clocked two-tape path counts](clocked-two-tape-path-counts.md), and the formal circuit size, Boolean verifier sums and polynomial projections specified above.
 
 ## Proof depends on
 
-- The clocked interpreter's unique accepting witness encoding and polynomial-size verifier, and the polynomial projection of arbitrary bounded-degree VNP families to the paired coefficient family.
+- [The paired family of unsigned path counts has degree n over every field](the-paired-family-of-path-counts-has-degree-n.md)
+- [The paired family of path counts is in exact VNP over every field](the-paired-family-is-in-exact-vnp.md)
+- [Every exact VNP family is a polynomial projection of the paired family](every-vnp-family-projects-to-the-paired-family.md)
 
 ## Expansion
 
-Define the finite-word decoder and nondeterministic machine before using its path count as a polynomial coefficient. Preserve malformed-input handling and exact witness padding. For positive $n$, the all-false word contributes the coefficient $1$, which survives every field specialization and witnesses total degree $n$. Bound reindexing and literal substitutions separately from the lower bound on this family.
+The page is not ready until the two not-ready pages it depends on for the proof (membership in exact $\mathsf{VNP}$ and completeness) are, which in turn need the decoder and machine of the clocked two-tape path counts and the exact classes as pages; see their `## Expansion` sections.
 
 ## Related topics
 
@@ -25,3 +31,4 @@ Define the finite-word decoder and nondeterministic machine before using its pat
 ## Sources
 
 - OpenAI, [Complete family and all structural claims](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/FamilyResult.lean#L9-L25), [Paired polynomial and specialization](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/PairedFamily.lean#L22-L101), [Clocked decoding and accepting count](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/UniversalMachine.lean#L152-L263), and [Exact classes and projections](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/OAI/Computability/VPVNP/Classes.lean#L18-L65).
+- The repository's comparator configuration ([VPVNP.json](https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/lean/ComparatorChallenges/VPVNP.json)) names only `OAI.Computability.VPVNP.Standalone.vp_ne_vnp`; of the claims of this page its proof uses the membership in exact VNP (`P_isVNP`) only.

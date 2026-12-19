@@ -2,6 +2,7 @@
 
 - [Strict separation of affine branching programs from exact arithmetic circuits](affine-branching-programs-versus-exact-circuits.md)
 - [Clocked two-tape path counts](clocked-two-tape-path-counts.md)
+- [Every exact VNP family is a polynomial projection of the paired family](every-vnp-family-projects-to-the-paired-family.md)
 - [Strict separation of arithmetic formulas from affine branching programs](exact-arithmetic-formulas-versus-branching-programs.md)
 - [Exact VP and VNP differ on families with two-n variables](exact-vp-ne-vnp-on-two-n-variables.md)
 - [Strict inclusion of exact VP in VNP over every field](exact-vp-strictly-contained-in-vnp.md)
@@ -14,3 +15,6 @@
 - [Exact gate bound for the permanent over the reals](permanent-over-the-reals-exact-gate-bound.md)
 - [Proper inclusion for polynomial gate-list families](proper-inclusion-of-polynomial-gate-families-in-boolean-sum-families.md)
 - [Exact determinant bounds from smooth initial forms](smooth-initial-form-exact-determinant-bound.md)
+- [The paired family of path counts is in exact VNP over every field](the-paired-family-is-in-exact-vnp.md)
+- [The paired family of unsigned path counts has degree n over every field](the-paired-family-of-path-counts-has-degree-n.md)
+- [The paired polynomial of a coefficient function](the-paired-polynomial-of-a-coefficient-function.md)
