@@ -30,7 +30,7 @@ Here $\Rightarrow$ denotes convergence in distribution and $\mathcal N(0,0)$ is 
 
 - [Cramér–Wold device](../../../../Probability/convergence-of-measures/cramer-wold-theorem/cramer-wold-device.md)
 - [Lévy's continuity theorem](../../../../Probability/characteristic-functions/levy-continuity-theorem/levy-continuity-of-char-fun.md)
-- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../MeasureTheory/integration/convergence-theorems-and-modes-of-convergence/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
 - [Delta method](../../../../Probability/convergence-of-measures/slutsky-s-theorem-and-the-delta-method/delta-method.md)
 
 ## Sources

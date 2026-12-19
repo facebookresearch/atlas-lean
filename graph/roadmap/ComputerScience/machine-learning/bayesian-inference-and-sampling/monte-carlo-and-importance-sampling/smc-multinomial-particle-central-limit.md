@@ -38,7 +38,7 @@ Each integral of a quotient runs over the positive denominator set. For $n=2$ th
 
 - [Central limit theorem for weighted path averages under multinomial resampling](smc-path-average-central-limit.md)
 - [Weighted transitions recover the backward path integral](smc-backward-integral-identity.md)
-- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/lintegral-lintegral-swap.md)
+- [Tonelli's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/lintegral-lintegral-swap.md)
 
 ## Sources
 
