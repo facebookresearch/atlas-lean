@@ -7,3 +7,6 @@
 - [Symbolic powers of independent projective points](symbolic-powers-of-independent-projective-points/README.md)
 - [General points on the product of two projective lines](general-points-on-the-biprojective-line/README.md)
 - [A universal Gröbner basis for the rational points of projective space](fermat-binomials-for-projective-rational-points.md)
+- [Division by Fermat binomials gives the projective reduction of a monomial](fermat-division-of-monomials.md)
+- [Projective reduction detects membership in the Fermat ideal](projective-reduction-and-fermat-ideal-membership.md)
+- [Fermat binomials generate the vanishing ideal of projective rational points](fermat-generators-of-projective-vanishing-ideal.md)
