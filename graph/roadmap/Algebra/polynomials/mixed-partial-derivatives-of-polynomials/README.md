@@ -10,7 +10,7 @@
 
 ## Multiplicity on a grid
 
-- [Hasse multiplicity of a polynomial at a point](hasse-multiplicity-at-a-point.md)
+- [Multivariate Hasse derivative](hasse-multiplicity-at-a-point.md)
 - [Loss of multiplicity under a Hasse derivative](multiplicity-after-a-hasse-derivative.md)
 - [Multiplicity under restriction to an affine line](multiplicity-on-an-affine-line.md)
 - [Sum of multiplicities on a coordinate line](multiplicity-sum-on-a-coordinate-line.md)

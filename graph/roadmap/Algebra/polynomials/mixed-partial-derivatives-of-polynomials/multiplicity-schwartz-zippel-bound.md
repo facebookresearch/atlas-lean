@@ -16,11 +16,15 @@ The sum counts orders of vanishing, not just distinct zeros. The field may have 
 
 - [Field](../../rings-and-fields/field.md)
 - [Multivariate polynomials over a commutative semiring](../multivariate-polynomials-and-their-coefficients/polynomial-coefficient-tests/polynomials-with-an-arbitrary-variable-set.md)
-- [Hasse multiplicity of a polynomial at a point](hasse-multiplicity-at-a-point.md)
-- [Sum of multiplicities on a coordinate line](multiplicity-sum-on-a-coordinate-line.md), for the induction step in the last variable.
+- [Multivariate Hasse derivative](hasse-multiplicity-at-a-point.md)
+- [Order of vanishing at a point](../../../AlgebraicGeometry/varieties-and-projective-geometry/multiplicity-of-a-hypersurface-at-a-point/order-at.md)
+- [Finite set](../../../SetTheory/finite-sets/finite-set.md)
+- [Cardinality of a finite set](../../../SetTheory/finite-sets/cardinality-of-finite-sets/card.md)
+- [Sum over a finite set](../../big-operators/sums-and-products-over-finite-sets/sum.md)
 
 ## Proof depends on
 
+- [Sum of multiplicities on a coordinate line](multiplicity-sum-on-a-coordinate-line.md), for the induction step in the last variable.
 - [A polynomial over an integral domain has at most as many roots as its degree](../../zeros-of-polynomials/card-roots-le-degree.md), for the one-variable bound with multiplicities.
 - In one variable the absence of terms below degree $r$ after translation by $a$ means divisibility by $(X-a)^r$. In the induction step the leading coefficient in the last variable has total degree at most $d-t$ when that variable has degree $t$.
 
