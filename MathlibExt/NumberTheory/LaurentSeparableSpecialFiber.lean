@@ -116,8 +116,9 @@ private noncomputable def quotientModel {A : Type*} [CommRing A] (f : A[X]) (I :
 
 /-- **A Galois extension of a Laurent series field with purely inseparable special fiber.**
 For $a$ outside the $p$th powers in a field $F$ of characteristic $p$, the polynomial
-$T^p-x^{p-1}T-a$ defines a degree-$p$ Galois extension of $F((x))$. The integral
-monic model modulo $x$ is the purely inseparable degree-$p$ field defined by $T^p-a$.
+$T^p-x^{p-1}T-a$ defines a degree-$p$ Galois extension of $F((x))$. The quotient of the monic
+model $F[[x]][T]/(T^p-x^{p-1}T-a)$ by $x$ is isomorphic, as an $F$-algebra, to $F[T]/(T^p-a)$,
+which is a purely inseparable extension of $F$ of degree $p$.
 
 Source: Keith Conrad, [*A separable extension with inseparable residue field*](https://kconrad.math.uconn.edu/blurbs/gradnumthy/sepfield-and-insep-resfield.pdf), Example 2.3, pp. 1–2. The special fiber is identified here on the monic model; no identification of the integral closure is needed. -/
 public theorem laurent_separable_generic_inseparable_special_fiber {F : Type*} [Field F]
@@ -131,7 +132,8 @@ public theorem laurent_separable_generic_inseparable_special_fiber {F : Type*} [
       Module.finrank K (AdjoinRoot g)=p ∧ IsGalois K (AdjoinRoot g) ∧
       (∃ e : ZMod p ≃ g.rootSet (AdjoinRoot g), ∀ i, (e i).val = root g +
         (i.val : AdjoinRoot g) * algebraMap K _ (algebraMap R K PowerSeries.X)) ∧
-      Nonempty ((AdjoinRoot f ⧸ (Ideal.span {(PowerSeries.X : R)}).map (of f)) ≃+* AdjoinRoot s) ∧
+      Nonempty ((AdjoinRoot f ⧸ (Ideal.span {(PowerSeries.X : R)}).map (of f)) ≃ₐ[F]
+        AdjoinRoot s) ∧
       Module.finrank F (AdjoinRoot s)=p ∧ IsPurelyInseparable F (AdjoinRoot s) := by
   classical
   intro R K f g s
@@ -159,11 +161,22 @@ public theorem laurent_separable_generic_inseparable_special_fiber {F : Type*} [
   let e₂ := mapRingEquiv e q s (by change Associated ((f.map _).map e.toRingHom) s
                                    rw [Polynomial.map_map,ec,red])
   let ef := e₁.trans e₂
+  have hc : ∀ c : F, ef (algebraMap F (AdjoinRoot f ⧸ I.map (of f)) c) =
+      algebraMap F (AdjoinRoot s) c := by
+    intro c
+    change e₂ (quotEquivQuotMap f I (Ideal.Quotient.mk _ (mk f (Polynomial.C
+      (PowerSeries.C c))))) = _
+    rw [quotEquivQuotMap_apply_mk]
+    simp only [Polynomial.map_C]
+    change e₂ (of q (Ideal.Quotient.mk I (PowerSeries.C c))) = _
+    rw [coe_mapRingEquiv, map_of]
+    change of s (cc (PowerSeries.C c)) = _
+    rw [PowerSeries.constantCoeff_C]; rfl
   let u := algebraMap R K (PowerSeries.X : R)
   let : CharP K p := charP_of_injective_ringHom (algebraMap F K).injective p
   have un : u≠0 := (map_eq_zero_iff _ (IsFractionRing.injective R K)).not.mpr PowerSeries.X_ne_zero
   have H := generic p u (algebraMap R K (PowerSeries.C a))
     un g (by simp [g,f,u]) ig
-  exact ⟨H.1,H.2.1,H.2.2,⟨ef⟩,df,pi⟩
+  exact ⟨H.1,H.2.1,H.2.2,⟨AlgEquiv.ofRingEquiv hc⟩,df,pi⟩
 
 end AdjoinRoot
