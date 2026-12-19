@@ -9,7 +9,15 @@ A Lebesgue density argument shows that around a regular point the nearby conditi
 ## Statements
 
 - [A constructive variational lemma for continuous costs](constructive-variational-lemma-for-continuous-costs.md)
+- [Exceptional parameters of the quantile function](exceptional-parameters-of-the-quantile-function.md)
+- [Continuity of the quantile function off its exceptional parameters](quantile-representation-and-exceptional-parameters.md)
 - [Lebesgue points of kernels on the unit interval](lebesgue-points-of-kernels-on-the-unit-interval.md)
+- [Quantile lift of a transport plan](quantile-lift-of-a-transport-plan.md)
+- [Regular set from a quantile lift](regular-set-from-a-quantile-lift.md)
+- [Full measure of the regular set](full-measure-of-the-regular-set.md)
+- [Quantile formula for conditional laws](quantile-formula-for-conditional-laws.md)
+- [Regularity at atoms of the first marginal](regularity-at-atoms-of-the-first-marginal.md)
+- [Regularity at non-atoms of the first marginal](regularity-at-non-atoms-of-the-first-marginal.md)
 - [Regular points of a disintegration](regular-points-of-a-disintegration.md)
 - [Points of a regular fiber are seen by nearby fibers](points-of-a-regular-fiber-are-seen-by-nearby-fibers.md)
 - [Variations of martingale transport plans](variations-of-martingale-transport-plans.md)

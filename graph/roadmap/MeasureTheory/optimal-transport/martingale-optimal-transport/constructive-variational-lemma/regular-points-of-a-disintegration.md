@@ -10,11 +10,19 @@ $$\lim_{n \to \infty} \frac{1}{\mu(N_n)} \int_{N_n} |\pi_t(B) - \pi_x(B)|\,d\mu(
 
 ## Proof depends on
 
+- [Continuity of the quantile function off its exceptional parameters](quantile-representation-and-exceptional-parameters.md)
+- [Quantile lift of a transport plan](quantile-lift-of-a-transport-plan.md)
+- [Regular set from a quantile lift](regular-set-from-a-quantile-lift.md)
+- [Full measure of the regular set](full-measure-of-the-regular-set.md)
+- [Quantile formula for conditional laws](quantile-formula-for-conditional-laws.md)
+- [Regularity at atoms of the first marginal](regularity-at-atoms-of-the-first-marginal.md)
+- [Regularity at non-atoms of the first marginal](regularity-at-non-atoms-of-the-first-marginal.md)
 - [Lebesgue points of kernels on the unit interval](lebesgue-points-of-kernels-on-the-unit-interval.md)
 
 ## Expansion
 
-The proof represents $\mu$ as the image of Lebesgue measure under its quantile function $G_\mu$, lifts $\pi$ to a measure $\tilde\pi$ with first marginal $\lambda|_{[0, 1]}$, chooses the disintegration $\pi_x = \tilde\pi_{F_\mu(x)}$ at non-atoms and the average of $\tilde\pi_s$ over $G_\mu^{-1}(\{x\})$ at atoms, and transfers the regular points of the lemma on the unit interval through $G_\mu$. A proof must also establish: that the conclusion for this particular disintegration carries over to every disintegration (they agree only almost everywhere, and the limit involves the value at the point $x$); and the identification $F_\mu(t) = s$ almost surely used in the change of variables (40). Until these are in place, this page is not ready.
+- Prove that the conclusion for the family given by the [quantile formula for conditional laws](quantile-formula-for-conditional-laws.md) holds for every disintegration of $\pi$ (stated without proof in Beiglböck and Juillet, 2016, Appendix B.1, start of the proof of Lemma B.2).
+- Prove that the family given by the [quantile formula for conditional laws](quantile-formula-for-conditional-laws.md) is a disintegration of $\pi$ (used without proof in Beiglböck and Juillet, 2016, Appendix B.1, proof of Lemma B.2).
 
 ## Sources
 
