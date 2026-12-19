@@ -6,20 +6,11 @@ $$
 \omega^{A/\theta}(a_1/\theta, \dots, a_n/\theta) = \omega^A(a_1, \dots, a_n)/\theta
 $$
 
-for each operation symbol $\omega$ of arity $n$ and all $a_1, \dots, a_n \in A$; the right-hand side does not depend on the choice of the $a_i$ in their classes, because $\theta$ is a congruence. The *natural map* $\nu_\theta \colon A \to A/\theta$ is the map $a \mapsto a/\theta$.
+for each operation symbol $\omega$ of arity $n$ and all $a_1, \dots, a_n \in A$. The *natural map* $\nu_\theta \colon A \to A/\theta$ is the map $a \mapsto a/\theta$.
 
 ## Remarks
 
-Burris and Sankappanavar define the quotient algebra of an algebra by a congruence, with the operations induced on the classes, and note that it has the same type as the algebra (Burris and Sankappanavar, Chapter II, §5, Definition 5.2, p. 36). They define the natural map as the map sending each element to its class (Chapter II, §6, Definition 6.9, p. 45).
-
-## Depends on
-
-- [Algebras of a finite type](algebras-of-a-finite-type.md)
-- [Congruences of an algebra](congruences-of-an-algebra.md)
-
-## Proof depends on
-
-None.
+The source's claims beyond the statement above. Burris and Sankappanavar form quotients of algebras of every algebraic type, not only of finite types (Burris and Sankappanavar, Millennium Edition (2012 update), Chapter II, §5, Definition 5.2, p. 36).
 
 ## Sources
 
