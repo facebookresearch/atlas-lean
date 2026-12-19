@@ -30,7 +30,7 @@ Attach invariance of the two limit sets (§6.3, Lemma 6.5, p. 193).
 
 ## Related topics
 
-- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/lyapunov-s-direct-method/is-periodic-orbit.md)
+- [Is Periodic Orbit](../../../Analysis/ordinary-differential-equations/stability-and-bifurcation/lyapunov-s-direct-method/is-periodic-orbit.md)
 
 ## Sources
 

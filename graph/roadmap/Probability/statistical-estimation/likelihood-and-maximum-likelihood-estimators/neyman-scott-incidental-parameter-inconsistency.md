@@ -8,7 +8,7 @@ so $E\hat\sigma^2 = \sigma^2 (T - 1)/T$, and by the strong law of large numbers,
 
 ## Proof depends on
 
-- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
+- [Strong law of large numbers from the ergodic theorem](../../../Dynamics/ergodic-theory/ergodic-theorems-and-averages/birkhoff-ergodic-theorem/tendsto-average-coordinates-ae.md)
 - [Cochran's theorem, projection form](../../linear-models-multivariate/cochran-s-theorem/std-gaussian-map-norm-sq-star-projection.md)
 
 ## Expansion

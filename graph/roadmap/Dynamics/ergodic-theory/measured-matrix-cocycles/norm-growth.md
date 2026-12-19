@@ -18,15 +18,15 @@ Let $T$ preserve a probability $\mu$, and let $M$ be a measurable family of squa
 - [Extended logarithm of the product norm](../../../Biology/population-dynamics/matrix-population-models/log-norm-product.md)
 - [Almost-sure norm rate for measured real matrices](../../../Biology/population-dynamics/matrix-population-models/furstenberg-kesten.md)
 - [The shift preserves product law](../mixing/measure-preserving-shift.md)
-- [Largest singular value and operator norm](../../../LinearAlgebra/matrix-decompositions/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md)
+- [Largest singular value and operator norm](../../../LinearAlgebra/matrix-decompositions/singular-values-svd-and-polar-decomposition/singular-value-decomposition/singular-value-decomposition-theorem/op-norm-eq-singular-values-zero.md)
 
 ## Proof depends on
 
-- [Signed Kingman convergence with a mean lower bound](../kingman-s-subadditive-ergodic-theorem/kingman-ae-general.md)
-- [Nonnegative Kingman limit and its invariance](../kingman-s-subadditive-ergodic-theorem/exists-invariant-limit-of-nonneg.md)
-- [Upper estimate for the integral of the nonnegative limit](../kingman-s-subadditive-ergodic-theorem/integral-kingman-limit-le-gamma.md)
-- [Matching lower estimate](../kingman-s-subadditive-ergodic-theorem/gamma-le-integral-g-low.md)
-- [Spectral radius from powers](../../../Analysis/operator-algebras/spectral-radius-formula.md)
+- [Signed Kingman convergence with a mean lower bound](../ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/kingman-ae-general.md)
+- [Nonnegative Kingman limit and its invariance](../ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/exists-invariant-limit-of-nonneg.md)
+- [Upper estimate for the integral of the nonnegative limit](../ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/integral-kingman-limit-le-gamma.md)
+- [Matching lower estimate](../ergodic-theorems-and-averages/kingman-s-subadditive-ergodic-theorem/gamma-le-integral-g-low.md)
+- [Spectral radius from powers](../../../Analysis/operator-algebras/banach-algebras-and-functional-calculus/spectral-radius-formula.md)
 
 ## Sources
 
