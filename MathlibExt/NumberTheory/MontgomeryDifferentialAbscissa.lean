@@ -44,7 +44,8 @@ public theorem montgomery_differential_abscissa {a b u v w z : K}
 /-- **Doubling without the ordinate on a Montgomery cubic.**
 Let $K$ be a field and $W$ the model $v^2=u^3+au^2+bu$ for $a,b\in K$. For an affine solution
 $(u,v)$ with $v\ne-v$, the abscissa computed by the tangent formula is
-$(u^2-b)^2/(4u(u^2+au+b))$. The denominator is nonzero since it is $4v^2$.
+$(u^2-b)^2/(4u(u^2+au+b))$. This is Mathlib's `WeierstrassCurve.Affine.addX_self_of_Y_ne`
+specialised to this model.
 
 Source: A. Sutherland, [*18.783 Elliptic Curves*, Lecture 10](https://math.mit.edu/classes/18.783/2025/LectureNotes10.pdf), Fall 2025, §10.9, pp. 12–13, (9)–(10). The monic-coordinate version is derived here from the tangent calculation. -/
 public theorem montgomery_double_abscissa {a b u v : K}
