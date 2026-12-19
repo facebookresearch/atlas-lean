@@ -15,7 +15,7 @@ Longitude here parametrizes the trace, not necessarily by affine time.
 ## Proof depends on
 
 - [The meridian equation at unit speed](unit-speed-meridian-equation.md)
-- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Expansion
 

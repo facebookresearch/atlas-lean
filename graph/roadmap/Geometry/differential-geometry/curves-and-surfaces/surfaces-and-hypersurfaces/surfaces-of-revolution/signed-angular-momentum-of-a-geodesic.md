@@ -12,7 +12,7 @@ is equivalent to constancy of $J=r(u(t))^2\dot\phi(t)$ on the interval. Here dot
 
 ## Proof depends on
 
-- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 

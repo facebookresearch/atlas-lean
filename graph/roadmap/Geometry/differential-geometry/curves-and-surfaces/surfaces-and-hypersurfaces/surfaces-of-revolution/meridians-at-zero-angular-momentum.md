@@ -12,7 +12,7 @@ Rotate a smooth embedded unit-speed meridian $s\mapsto(r(s),h(s))$, with $r(s)>0
 
 - [The meridian equation at unit speed](unit-speed-meridian-equation.md)
 - [Testing acceleration in the tangent plane](../embedded-surface-geodesics/tangent-acceleration.md), for the converse
-- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-theorem.md)
+- [Mean value theorem for real functions](../../../../../Analysis/real-functions/differential-calculus/mean-value-and-taylor-theorems/mean-value-theorem.md)
 
 ## Sources
 
