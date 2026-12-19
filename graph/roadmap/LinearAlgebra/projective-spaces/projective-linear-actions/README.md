@@ -1,6 +1,6 @@
 # Projective linear actions
 
-For a vector space over a division ring, the action of an element of its general linear group on a projective point is the projective map induced by the underlying invertible linear transformation: it sends the class of $v$ to the class of its image.
+For a vector space over a division ring, the action of an element of its general linear group on a projective point is the projective map induced by the underlying invertible linear transformation: it sends the class of a nonzero vector $v$ to the class of its image. A projective class identifies vectors that differ by a nonzero scalar multiple.
 
 ## Idea
 

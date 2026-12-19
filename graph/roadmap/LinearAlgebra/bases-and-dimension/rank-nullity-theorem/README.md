@@ -12,4 +12,4 @@ Passing to the quotient by the kernel removes exactly the vectors invisible to t
 
 ## In Mathlib
 
-- [Rank additivity for a vector subspace and its quotient over a division ring (`rank_quotient_add_rank_of_divisionRing`)](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/DivisionRing.lean#L56 "rank_quotient_add_rank_of_divisionRing").
+- [`rank_quotient_add_rank_of_divisionRing`](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/LinearAlgebra/Dimension/DivisionRing.lean#L56 "rank_quotient_add_rank_of_divisionRing"): rank additivity for a vector subspace and its quotient over a division ring.
