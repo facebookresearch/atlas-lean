@@ -20,9 +20,9 @@ $\mathbb{E}_S[L_\mathcal{D}(A(S))] \le L_\mathcal{D}(w^*) + \rho B\sqrt{8/m}$.
 
 ## Proof depends on
 
-- [Finite sums of convex functions are convex](../../../Analysis/convex-analysis-and-variations/convex-on-finset-sum.md)
-- [Strong Convex On half sq dist](../../../Analysis/convex-analysis-and-variations/uniformly-and-strongly-convex-functions/strong-convex-on-half-sq-dist.md)
-- [Strong Convex On add convex On](../../../Analysis/convex-analysis-and-variations/uniformly-and-strongly-convex-functions/strong-convex-on-add-convex-on.md)
+- [Finite sums of convex functions are convex](../../../Analysis/convex-analysis-and-variations/convex-functions/convex-on-finset-sum.md)
+- [Strong Convex On half sq dist](../../../Analysis/convex-analysis-and-variations/convex-functions/uniformly-and-strongly-convex-functions/strong-convex-on-half-sq-dist.md)
+- [Strong Convex On add convex On](../../../Analysis/convex-analysis-and-variations/convex-functions/uniformly-and-strongly-convex-functions/strong-convex-on-add-convex-on.md)
 - [Expected generalization gap as a replace-one difference](../algorithmic-stability/integral-risk-sub-empirical-risk-eq.md)
 - [The empirical risk is an unbiased estimate of the population risk](pac-bayes-bounds/integral-empirical-risk-pi.md)
 

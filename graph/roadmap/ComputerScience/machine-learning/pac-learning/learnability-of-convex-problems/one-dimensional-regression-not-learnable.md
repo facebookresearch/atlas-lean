@@ -29,7 +29,7 @@ and failure probability $1/2$. The probabilities and risks here are finite sums 
 ## Proof depends on
 
 - [Expectation of a finitely supported distribution](../../../../Probability/distributions/discrete/expectation-under-a-probability-mass-function/expect-eq-sum-of-finite-support.md)
-- [Quadratic lower bound for $\log(1 - x)$](../../../../Analysis/inequalities/elementary-bounds-for-exponentials-and-logarithm/neg-add-sq-le-log-one-sub.md)
+- [Quadratic lower bound for $\log(1 - x)$](../../../../Analysis/inequalities/logarithmic-inequalities/elementary-bounds-for-exponentials-and-logarithm/neg-add-sq-le-log-one-sub.md)
 
 ## Sources
 

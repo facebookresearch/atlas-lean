@@ -25,7 +25,7 @@ A sound expansion has separate pages for:
 
 - [Convex-Lipschitz-bounded learning problems](convex-lipschitz-bounded-learning.md)
 - [Expected risk](../../generalization-bounds-and-concentration/risk.md)
-- [Subdifferential of a convex function](../../../../Analysis/convex-analysis-and-variations/subdifferential-calculus/convex-subdifferential.md)
+- [Subdifferential of a convex function](../../../../Analysis/convex-analysis-and-variations/optimality-conditions-duality-and-subdifferentials/subdifferential-calculus/convex-subdifferential.md)
 - [Defining property of the convex projection](../../../../Analysis/hilbert-spaces/hilbert-projection-theorem/convex-projection-spec.md)
 
 ## Proof depends on

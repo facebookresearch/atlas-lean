@@ -26,7 +26,7 @@ None.
 ## Related topics
 
 - [Lipschitz maps](../../../../Topology/metric-spaces/lipschitz-maps/README.md)
-- [Convex functions with $1$-Lipschitz gradient](../../../../Analysis/convex-analysis-and-variations/gradient-descent/is-unit-smooth-convex.md)
+- [Convex functions with $1$-Lipschitz gradient](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/is-unit-smooth-convex.md)
 
 ## Sources
 

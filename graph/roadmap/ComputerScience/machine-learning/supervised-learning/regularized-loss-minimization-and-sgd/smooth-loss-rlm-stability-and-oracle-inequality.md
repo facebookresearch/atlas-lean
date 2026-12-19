@@ -31,8 +31,8 @@ For nonnegative $\beta$-smooth losses, $\|\nabla \ell(w,z)\|^2 \le 2\beta\,\ell(
 ## Proof depends on
 
 - [Uniform stability of RLM with a strongly convex regularizer](strongly-convex-rlm-uniform-stability.md)
-- [Descent lemma](../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-descent-lemma.md)
-- [Gradient norm bound for smooth lower-bounded functions](../../../../Analysis/convex-analysis-and-variations/gradient-descent/gradient-descent-norm-gradient-sq-le.md)
+- [Descent lemma](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-descent-lemma.md)
+- [Gradient norm bound for smooth lower-bounded functions](../../../../Analysis/convex-analysis-and-variations/optimization-algorithms/gradient-descent/gradient-descent-norm-gradient-sq-le.md)
 - [Expected generalization gap as a replace-one difference](../../algorithmic-stability/integral-risk-sub-empirical-risk-eq.md)
 - [The empirical risk is an unbiased estimate of the population risk](../../generalization-bounds-and-concentration/pac-bayes-bounds/integral-empirical-risk-pi.md)
 
