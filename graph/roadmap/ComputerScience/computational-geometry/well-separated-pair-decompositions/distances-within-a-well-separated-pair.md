@@ -6,7 +6,7 @@ $$\|x - x'\| \le \frac{2}{s} \|x - y\| \qquad\text{and}\qquad \|x' - y'\| \le \B
 
 ## Depends on
 
-- [Well-separated pair decomposition](well-separated-pair-decomposition.md)
+- [Well-separated pair](well-separated-pair.md)
 
 ## Sources
 
