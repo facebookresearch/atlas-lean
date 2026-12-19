@@ -27,10 +27,12 @@ There is also an interior-regularity version: if $\overline U$ is a compact regi
 
 - [Unification of Green's, Stokes', divergence, and Cauchy integral theorems](../../../LinearAlgebra/bilinear-and-quadratic-forms/clifford-algebras-and-spin-geometry/geometric-algebra-and-calculus/unification-of-green-stokes-divergence-and-cauchy-theorems.md) — its Gauss divergence theorem applies to the $C^1$ flux field in the first version in dimensions at least two.
 - [Product rule for partial derivatives](../../../Probability/stochastic-calculus/fokker-planck-equation/pderiv-mul.md)
+- [Divergence theorem in dimension one](divergence-theorem-in-dimension-one.md) — applies to the scalar flux $uv'-vu'$ in the version with $u,v\in C^2(\overline U)$.
 
 ## Expansion
 
-Attach the dimension-one case of Hunter’s divergence theorem (Theorem 1.46, p. 17) and the integrable-divergence form for fields continuous on the closed region and continuously differentiable in the interior used in Driver (43.2), p. 897.
+
+The one-dimensional divergence theorem supplies the boundary flux step for the version with $u,v\in C^2(\overline U)$. The interior-regularity version still needs the divergence theorem for fields continuous on the closed region and continuously differentiable in its interior, with integrable divergence, as used in Driver, Chapter 43, equation (43.2), p. 897.
 
 ## Related topics
 
