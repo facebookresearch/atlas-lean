@@ -26,7 +26,36 @@ public import MathlibExt.Combinatorics.Enumerative.RingChooseSub
 public import MathlibExt.Combinatorics.Enumerative.SuccPowStirlingSecond
 public import MathlibExt.NumberTheory.LucasSequence
 public import MathlibExt.NumberTheory.Recurrences.HyperFibonacciBinomial
-public import WantedExt.NumberTheory.HyperLeonardoWanted
+public import Mathlib.Algebra.BigOperators.Intervals
+public import Mathlib.Basic.Real.Basic
+public import MathlibExt.Combinatorics.Sequences.LogConcaveConvolution
+public import MathlibExt.NumberTheory.HyperLeonardo
+public import MathlibExt.NumberTheory.HyperLeonardoHyperLeonardoConvex
+public import MathlibExt.NumberTheory.HyperLeonardoHyperFibonacci
+public import MathlibExt.NumberTheory.HyperLeonardoLogConcave
+public import MathlibExt.NumberTheory.HyperLeonardoSmallOrderRecurrences
+public import MathlibExt.NumberTheory.LeonardoLogBalanced
+public import MathlibExt.NumberTheory.LeonardoPointwiseLogBehavior
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Tactic.NormNum
+public import Mathlib.Tactic.Ring
+public import MathlibExt.NumberTheory.GenLeonardo
+public import MathlibExt.NumberTheory.LeonardoPAuxiliaryRelation
+public import MathlibExt.NumberTheory.LeonardoPAuxiliaryConvolution
+public import MathlibExt.NumberTheory.LeonardoPAuxiliarySums
+public import MathlibExt.NumberTheory.LeonardoP
+public import MathlibExt.NumberTheory.LeonardoPFibonacciSum
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Data.Matrix.Basic
+public import Mathlib.Order.Interval.Finset.Nat
+public import MathlibExt.NumberTheory.LeonardoPCompanionQPowApply
+public import MathlibExt.NumberTheory.LeonardoPLeonardoPKHonsberger
+public import MathlibExt.NumberTheory.LeonardoPStrideSum
+public import MathlibExt.NumberTheory.GenLeonardoGenLeonardoBinomialAlternating
+public import MathlibExt.NumberTheory.GenLeonardoEqLeonardoPKOne
+public import MathlibExt.NumberTheory.GenLeonardoRecurrence
+public import MathlibExt.NumberTheory.GenLeonardoEvenBinomial
+public import MathlibExt.NumberTheory.GenLeonardoGenLeonardoBinomialSteps
 public import MathlibExt.Combinatorics.Enumerative.HyperFibonacciRecurrence
 
 /-!

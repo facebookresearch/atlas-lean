@@ -729,17 +729,18 @@ private theorem locProp_of_isFrameOn {V : X.Opens} {s : Γ(M, V)} (hs : IsFrameO
 end LocGlue
 
 open LocGlue in
-private theorem isLocalization_basicOpen_of_locallyFramed {X : Scheme.{u}} (M : X.Modules)
-    (hfr : ∀ x : X, ∃ (V : X.Opens) (s : Γ(M, V)), x ∈ V ∧ IsFrameOn s V)
+private theorem locProp_of_locally {X : Scheme.{u}} (M : X.Modules) {P : X.Opens → Prop}
+    (hfr : ∀ x : X, ∃ V : X.Opens, x ∈ V ∧ P V)
+    (hloc : ∀ V, P V → ∀ W, IsAffineOpen W → W ≤ V → ∀ g, LocProp M W g)
     (U : X.affineOpens) (f : Γ(X, U.1)) : LocProp M U.1 f := by
   classical
-  have hbasis : ∀ x : U.1, ∃ (h : Γ(X, U.1)) (V : X.Opens) (s : Γ(M, V)),
-      IsFrameOn s V ∧ (x : X) ∈ X.basicOpen h ∧ X.basicOpen h ≤ V := by
+  have hbasis : ∀ x : U.1, ∃ (h : Γ(X, U.1)) (V : X.Opens),
+      P V ∧ (x : X) ∈ X.basicOpen h ∧ X.basicOpen h ≤ V := by
     intro x
-    obtain ⟨V, s, hxV, hs⟩ := hfr x
+    obtain ⟨V, hxV, hs⟩ := hfr x
     obtain ⟨h, hhV, hxh⟩ := U.2.exists_basicOpen_le ⟨(x : X), hxV⟩ x.2
-    exact ⟨h, V, s, hs, hxh, hhV⟩
-  choose hOf VOf sOf hsOf hxh hhV using hbasis
+    exact ⟨h, V, hs, hxh, hhV⟩
+  choose hOf VOf hsOf hxh hhV using hbasis
   have hcov : (U.1 : Set X) ⊆ ⋃ x : U.1, (X.basicOpen (hOf x) : Set X) := fun p hp =>
     Set.mem_iUnion.mpr ⟨⟨p, hp⟩, hxh ⟨p, hp⟩⟩
   obtain ⟨t, ht⟩ := U.2.isCompact.elim_finite_subcover
@@ -756,14 +757,14 @@ private theorem isLocalization_basicOpen_of_locallyFramed {X : Scheme.{u}} (M : 
   refine isLocalization_basicOpen_of_finite_basicOpen_cover' M U s hs ?_ ?_ f
   · intro h hh g
     obtain ⟨x, -, rfl⟩ := hmem h hh
-    exact locProp_of_isFrameOn M (hsOf x) (U.2.basicOpen _) (hhV x) g
+    exact hloc _ (hsOf x) _ (U.2.basicOpen _) (hhV x) g
   · intro h hh h' hh' g
     obtain ⟨x, -, rfl⟩ := hmem h hh
     have haff : IsAffineOpen (X.basicOpen (hOf x) ⊓ X.basicOpen h') := by
       have := (U.2.basicOpen (hOf x)).basicOpen
         (X.presheaf.map (homOfLE (X.basicOpen_le (hOf x))).op h')
       rwa [Scheme.basicOpen_res] at this
-    exact locProp_of_isFrameOn M (hsOf x) haff (inf_le_left.trans (hhV x)) g
+    exact hloc _ (hsOf x) _ haff (inf_le_left.trans (hhV x)) g
 
 namespace TensorSectionsAux
 
@@ -790,12 +791,10 @@ private def resBO : Γ(N, U) →ₗ[Γ(X, U)] Γ(N, X.basicOpen f) where
 private theorem resBO_apply (x : Γ(N, U)) : resBO N U f x = N.presheaf.map (homOfLE (X.basicOpen_le
   f)).op x := rfl
 
-private theorem isLocalizedModule_resBO
-    (hN : ∀ x : X, ∃ (V : X.Opens) (s : Γ(N, V)), x ∈ V ∧ IsFrameOn s V) (hU : IsAffineOpen U) :
+private theorem localized_of_locProp (hU : IsAffineOpen U) (hp : LocProp N U f) :
     IsLocalizedModule (Submonoid.powers f) (resBO N U f) := by
   have : IsLocalization.Away f Γ(X, X.basicOpen f) := hU.isLocalization_basicOpen f
-  obtain ⟨h1, h2⟩ :=
-    isLocalization_basicOpen_of_locallyFramed N hN ⟨U, hU⟩ f
+  obtain ⟨h1, h2⟩ := hp
   refine ⟨?_, ?_, ?_⟩
   · rintro ⟨s, n, rfl⟩
     rw [Module.End.isUnit_iff]
@@ -813,6 +812,40 @@ private theorem isLocalizedModule_resBO
     refine ⟨⟨f ^ n, n, rfl⟩, ?_⟩
     rw [Submonoid.smul_def, Submonoid.smul_def, ← sub_eq_zero, ← smul_sub]
     exact hn
+
+private theorem isLocalizedModule_resBO
+    (hN : ∀ x : X, ∃ (V : X.Opens) (s : Γ(N, V)), x ∈ V ∧ IsFrameOn s V) (hU : IsAffineOpen U) :
+    IsLocalizedModule (Submonoid.powers f) (resBO N U f) := by
+  apply localized_of_locProp N U f hU
+  refine locProp_of_locally N (P := fun V => ∃ s : Γ(N, V), IsFrameOn s V) ?_ ?_ ⟨U, hU⟩ f
+  · intro x
+    obtain ⟨V, s, hx, hs⟩ := hN x
+    exact ⟨V, hx, s, hs⟩
+  · rintro V ⟨s, hs⟩ W hW hWV g
+    exact LocGlue.locProp_of_isFrameOn N hs hW hWV g
+
+/-- Restriction of module sections from an affine open to a principal open is localization
+if this property holds on affine subopens of a neighborhood of each point.
+
+Sources: Stacks Project, [Modules on affines](https://stacks.math.columbia.edu/tag/01I6);
+the local-to-global implication follows by clearing denominators on a finite principal cover. -/
+theorem _root_.AlgebraicGeometry.Scheme.Modules.isLocalizedModule_basicOpen_of_locally
+    (hloc : ∀ x : X, ∃ V : X.Opens, x ∈ V ∧ ∀ W : X.Opens, IsAffineOpen W → W ≤ V →
+      ∀ g : Γ(X, W), IsLocalizedModule.Away g (N.val.map (homOfLE (X.basicOpen_le g)).op).hom)
+    (hU : IsAffineOpen U) :
+    IsLocalizedModule.Away f (N.val.map (homOfLE (X.basicOpen_le f)).op).hom := by
+  apply localized_of_locProp N U f hU
+  refine locProp_of_locally N hloc ?_ ⟨U, hU⟩ f
+  intro V hV W hW hWV g
+  let ρ := resBO N W g
+  have : IsLocalizedModule.Away g ρ := hV W hW hWV g
+  constructor
+  · intro y
+    obtain ⟨⟨z, ⟨_, n, rfl⟩⟩, hz⟩ := IsLocalizedModule.surj (.powers g) ρ y
+    exact ⟨n, z, hz.symm⟩
+  · intro z hz
+    obtain ⟨⟨_, n, rfl⟩, h⟩ := (IsLocalizedModule.eq_zero_iff (.powers g) ρ).mp hz
+    exact ⟨n, h⟩
 
 end BasicOpen
 

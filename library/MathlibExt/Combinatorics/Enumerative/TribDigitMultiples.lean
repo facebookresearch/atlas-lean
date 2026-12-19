@@ -85,7 +85,9 @@ private theorem ofDigits_alternatingOnes (b k : ℕ) :
       ih, mul_sum, sum_range_succ' (fun i : ℕ => (b ^ 2) ^ i) (k + 1)]
     simp only [pow_zero, pow_succ', add_comm]
 
-private theorem exists_multiple_no_adjacent_ones (b n : ℕ) (hb : 1 < b) (hn : 0 < n) :
+-- Every positive integer has a positive multiple whose base-`b` digits are zeros and separated
+-- ones.
+public theorem exists_multiple_no_adjacent_ones (b n : ℕ) (hb : 1 < b) (hn : 0 < n) :
     ∃ m, 0 < m ∧ n ∣ m ∧ (∀ d ∈ Nat.digits b m, d ≤ 1) ∧ ¬ [1, 1] <:+: Nat.digits b m := by
   have : NeZero n := ⟨hn.ne'⟩
   have hblock := (consecutive_constant_eq_card (ZMod n)).1.2
