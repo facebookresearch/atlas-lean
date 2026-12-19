@@ -21,3 +21,4 @@
 - [Space bound for work-stealing schedules of fully strict computations](space-bound-for-work-stealing.md)
 - [Cache-miss upper bound for work stealing on nested-parallel computations](cache-complexity-of-randomized-work-stealing.md)
 - [Expected cache misses of randomized work stealing](expected-cache-misses-of-randomized-work-stealing.md)
+- [Upfal–Wigderson: simulating shared memory on a bounded-degree network](upfal-wigderson-shared-memory-simulation.md)

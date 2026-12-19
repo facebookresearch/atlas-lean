@@ -9,3 +9,4 @@
 - [Information transfer must carry the entropy of the interleaved updates](transfer-entropy-bound.md)
 - [Pătraşcu–Demaine tradeoff for dynamic partial sums](partial-sums-tradeoff.md)
 - [Logarithmic-base-B lower bound for dynamic problems in external memory](external-memory-dynamic-lower-bound.md)
+- [Alstrup–Husfeldt–Rauhe: the marked ancestor lower bound](alstrup-husfeldt-rauhe-marked-ancestor.md)

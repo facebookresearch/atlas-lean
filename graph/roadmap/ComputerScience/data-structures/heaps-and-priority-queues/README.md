@@ -13,3 +13,6 @@ Binary, d-ary, binomial, Fibonacci, leftist and indexed priority queues.
 - [Pairing heap](pairing-heap/README.md)
 - [Priority queue specification](priority-queue-specification/README.md)
 - [Skew heap](skew-heap/README.md)
+- [Brodal–Lagogiannis–Tarjan: strict Fibonacci heaps](strict-fibonacci-heaps.md)
+- [Fredman: pairing heaps cannot match Fibonacci heaps](fredman-pairing-heap-lower-bound.md)
+- [Thorup: equivalence between priority queues and sorting](thorup-priority-queues-sorting.md)

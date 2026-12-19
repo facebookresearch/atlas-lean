@@ -19,3 +19,7 @@
 - [Is Plurality](is-plurality.md)
 - [Distance](distance.md)
 - [Distance To Hom](distance-to-hom.md)
+- [Goldreich–Ron: property testing in bounded-degree graphs](goldreich-ron-bounded-degree-testing.md)
+- [Benjamini–Schramm–Shapira: minor-closed properties are testable](minor-closed-properties-testable.md)
+- [Newman–Sohler: every property of hyperfinite graphs is testable](newman-sohler-hyperfinite-testing.md)
+- [Alon–Shapira: every monotone graph property is testable](alon-shapira-monotone-properties.md)

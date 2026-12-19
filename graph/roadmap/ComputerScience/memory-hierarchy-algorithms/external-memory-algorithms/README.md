@@ -14,3 +14,6 @@
 - [Execute legal](execute-legal.md)
 - [I/O complexity of sorting indivisible records on one disk](sorting-io-bounds.md)
 - [Blocked external-memory matrix multiplication](external-memory-matrix-multiplication.md)
+- [Arge: the buffer tree](arge-buffer-tree.md)
+- [Iacono–Pătraşcu: optimal update–query tradeoff for external-memory dictionaries](iacono-patrascu-external-hashing.md)
+- [Vitter–Shriver: sorting with parallel disks](vitter-shriver-parallel-disk-sorting.md)
