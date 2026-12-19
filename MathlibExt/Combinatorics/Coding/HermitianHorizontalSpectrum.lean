@@ -197,10 +197,10 @@ theorem footprint (h : Module.finrank (ZMod p) L = 2) (f : Polynomial (L[X])) (h
     _ = _ := by rw [sum_ite]; simp [d, c, size_field h, card_filter_not]
 
 /-- **Exact weight of an extremal horizontal evaluation.**
-For the Hermitian curve over the quadratic extension of the prime field of order $p$, let
-$\ell\le p^2-p$. There are $\ell$ distinct nonzero-trace ordinates whose monic horizontal
-product has degree $\ell$ and Hamming weight $p^3-\ell(p+1)$. This includes all low orders
-$\ell\le p-1$ and gives an upper bound on the full code distance whenever the word is nonzero.
+Let $p$ be prime, let $L$ be a finite field of dimension $2$ over $\mathbb F_p$, and let
+$\ell\le p^2-p$. There is a set $B$ of $\ell$ elements $b\in L$ with $b^p+b\ne0$ such that
+$f=\prod_{b\in B}(Y-b)$ is monic of degree $\ell$, vanishes at exactly $\ell(p+1)$ of the
+points $(x,y)\in L^2$ with $y^p+y=x^{p+1}$, and is nonzero at exactly $p^3-\ell(p+1)$ of them.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §5.4, Exercise 5.23(3)–(5), p. 111; the exercise asks for a total-degree weight bound and
@@ -287,12 +287,9 @@ private lemma graph_zeros (g : L[X]) :
 
 omit [Algebra (ZMod p) L] in
 /-- **Intersection bound for products of polynomial graphs.**
-On the Hermitian curve in a finite field of prime characteristic $p$ (in fact the argument
-works over any finite field for prime exponent $p$), consider any product of factors
-$Y-g_i(X)$. Its zeros on the curve number at most $\sum_i\max(p+1,p\deg g_i)$, including
-repeated factors. Each summand is at most $p+1$ times the plane degree of that factor. Thus
-horizontal extremizers are sharp even among products of affine graph factors; higher-degree
-graphs are allowed.
+Let $p$ be prime and $L$ a finite field. For a finite family of polynomials $g_i\in L[X]$
+(repetitions allowed), the number of points $(x,y)\in L^2$ with $y^p+y=x^{p+1}$ at which
+$\prod_i(y-g_i(x))=0$ is at most $\sum_i\max(p+1,p\deg g_i)$.
 
 Source: V. Guruswami, A. Rudra and M. Sudan, [*Essential Coding Theory*](https://cse.buffalo.edu/faculty/atri/courses/coding-theory/book/web-coding-book.pdf), version of August 26, 2025,
 §5.4, Exercise 5.23(3)–(5), p. 111; the exercise asks for a total-degree weight bound and
