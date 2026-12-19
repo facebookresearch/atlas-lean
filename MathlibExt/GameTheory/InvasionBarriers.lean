@@ -144,11 +144,13 @@ private theorem pure_resists (x : Mix) (hx : q x = 0 ∨ q x = 1) (z : Mix) (hz 
   · nlinarith only [diff, lt_of_le_of_ne (z.weights_nonneg 0) (Ne.symm hne)]
   · nlinarith only [diff, lt_of_le_of_ne (z.weights_apply_le_one 0) hne]
 
-/-- **An interior coordination resident is neutral only at zero mutant frequency.**
+/-- **Against a distinct mutant, the interior coordination resident ties only at zero mutant
+frequency.**
 In the right exercise game let the resident choose each action with probability one half. For
 any mutant with probability $q$ of $A$, the resident advantage at fraction $e$ is
 $-4e(q-1/2)^2$. At $e=0$ the two types tie, but for every $e>0$ and every distinct mixed
-strategy the mutant earns strictly more. The formula holds for real $e$, with $0\le e\le1$
+strategy the mutant earns strictly more. A mutant identical to the resident (here
+$q=1/2$) ties at every frequency. The formula holds for real $e$, with $0\le e\le1$
 for a population share; no evolutionary process or convergence is assumed.
 In this game matches on $A,B$ pay four and five respectively; on a mismatch $A$ earns three
 and $B$ earns two.
