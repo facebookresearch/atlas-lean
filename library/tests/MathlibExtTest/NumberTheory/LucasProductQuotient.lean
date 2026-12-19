@@ -36,3 +36,12 @@ example : ¬ ∃ p : MvPolynomial (Fin 2) ℤ, p * ([4, 3, 2, 1, 2, 1].map lucas
   have hcount := (lucasPoly_prod_quotient_iff [5, 4, 3, 2, 1] [4, 3, 2, 1, 2, 1]
     (by decide) (by decide)).1.mp h 2 (by decide)
   exact (by decide : ¬(3 ≤ 2)) hcount
+
+-- All five factorials are empty at the origin.
+example : ∃ p : MvPolynomial (Fin 2) ℤ, (∀ σ, 0 ≤ p.coeff σ) ∧ p = 1 := by
+  simpa [lucasFactorial] using exists_nonneg_poly_superLucasCatalan 0 0
+
+-- On the diagonal the sum and both doubled indices coincide.
+example (n : ℕ) : ∃ p : MvPolynomial (Fin 2) ℤ, (∀ σ, 0 ≤ p.coeff σ) ∧
+    p * (lucasFactorial n ^ 2 * lucasFactorial (2 * n)) = lucasFactorial (2 * n) ^ 2 := by
+  simpa only [pow_two, two_mul] using exists_nonneg_poly_superLucasCatalan n n
