@@ -11,9 +11,9 @@ module
 public import CSLibExt.Complexity.NPComplete.GraphColoringDefs
 public import CSLibExt.Complexity.NPComplete.MaximumLeafSpanningTreeDefs
 public import CSLibExt.Computability.Complexity.Defs
+public import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 public import CSLibExt.Computability.Complexity.PolynomialEncoding.FrameLoop
 import CSLibExt.Complexity.KeyTheorems.PHCollapse
-import CSLibExt.Complexity.NPComplete.GraphColoring.Membership
 import CSLibExt.Computability.Complexity.BoolClosure
 import CSLibExt.Computability.Complexity.Karp.ManipulationInstanceCheck
 import CSLibExt.Computability.Complexity.PolynomialEncoding.Bounds
@@ -505,7 +505,9 @@ theorem decode_gcInst (N E : List Bool) {es : List (ℕ × ℕ)}
     Cslib.Complexity.Karp.ManipulationInstance.bitDecode_prod_eq, undelimit_delimit,
     Option.bind_some, GraphColoring.Verification.Top.decode_nat, hE, Option.map_some]
 
-private theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × ℕ)}
+/-- The raw GRAPH COLORING check on `gcInst` agrees with the decoded check using as many
+colors as vertices. -/
+theorem gcCheck_eq {N E C : List Bool} {n : ℕ} {es cs : List (ℕ × ℕ)}
     (hN : bitDecode (α := ℕ) N = some n) (hE : bitDecode E = some es)
     (hC : bitDecode C = some cs) :
     GraphColoring.Verification.gcCheck (gcInst N E) C =
