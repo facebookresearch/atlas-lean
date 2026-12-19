@@ -33,7 +33,7 @@ This is an identity of polynomials in $h,k$ and holds for all complex parameter 
 - [Parity of the second-kind Chebyshev polynomials](second-kind-chebyshev-parity.md)
 - [Second-kind Chebyshev values at a reciprocal sum](second-kind-chebyshev-at-a-reciprocal-sum.md)
 - [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), for the complex roots.
-- [Four criteria for an algebraically closed field](../../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/criteria-for-an-algebraically-closed-field.md)
+- [Four criteria for an algebraically closed field](../../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/criteria-for-an-algebraically-closed-field.md)
 - [The factor theorem for a linear polynomial](../../polynomials/univariate-polynomial-arithmetic/factor-theorem.md)
 - [A polynomial over an integral domain has at most as many roots as its degree](../../zeros-of-polynomials/card-roots-le-degree.md), for polynomial identities from agreement away from exceptional parameters.
 

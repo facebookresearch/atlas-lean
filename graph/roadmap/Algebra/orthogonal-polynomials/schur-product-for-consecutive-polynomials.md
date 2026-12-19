@@ -23,7 +23,7 @@ The exponents of $a_j$ are integers and the second product is one for $n=1$.
 ## Proof depends on
 
 - [Field theory reading route](../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), for algebraic closedness of the complex numbers.
-- [Four criteria for an algebraically closed field](../../FieldTheory/extensions-and-closure/algebraic-closure-and-polynomial-roots/criteria-for-an-algebraically-closed-field.md)
+- [Four criteria for an algebraically closed field](../../FieldTheory/extensions-and-closure/algebraic-closures/algebraic-closure-and-polynomial-roots/criteria-for-an-algebraically-closed-field.md)
 - [A resultant by evaluation at the roots of the first polynomial](../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-by-evaluation-at-the-roots.md)
 - [Swapping the arguments and sizes of a resultant](../polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/swapping-the-resultant-arguments.md)
 
