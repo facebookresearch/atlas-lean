@@ -17,7 +17,7 @@ $\Omega$. Then $u$ is real-analytic on $\Omega$.
 
 ## Related topics
 
-- [Analyticity of smooth homogeneous solutions](../../partial-differential-equations/analytic-regularity-for-elliptic-operators/analyticity-of-smooth-homogeneous-solutions.md): analyticity of solutions of elliptic equations with analytic coefficients.
+- [Analyticity of smooth homogeneous solutions](../../partial-differential-equations/elliptic-equations/analytic-regularity-for-elliptic-operators/analyticity-of-smooth-homogeneous-solutions.md): analyticity of solutions of elliptic equations with analytic coefficients.
 
 ## Sources
 

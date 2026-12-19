@@ -8,7 +8,7 @@ is elliptic at every point.
 
 - **Theorem.** If $D$ is elliptic, every distribution $u$ on $X$ with $Du$ real analytic, in particular every
   distributional solution of $Du = 0$, is a real analytic function.
-- **Invariant elliptic operators on Lie groups.** Let $G$ be a real [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md)
+- **Invariant elliptic operators on Lie groups.** Let $G$ be a real [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md)
   and $K$ a compact subgroup. The Laplace operator of a left-invariant Riemannian metric on $G$ that is also invariant
   under right translations by $K$ is elliptic, has real analytic coefficients and is given by an element of
   $U(\mathfrak{g})^K$. For a Cartan decomposition $\mathfrak{g} = \mathfrak{k} \oplus \mathfrak{p}$ of a semisimple Lie
@@ -25,17 +25,17 @@ is elliptic at every point.
 
 - [Ellipticity of a scalar differential operator](ellipticity-of-a-scalar-differential-operator.md)
 - [Analyticity of smooth homogeneous solutions](analyticity-of-smooth-homogeneous-solutions.md): the case of a smooth solution with zero right-hand side.
-- [Action of a differential operator on distributions](../../distributions/distributional-derivatives/action-of-a-differential-operator-on-distributions.md): the local distributional equation in charts.
-- [Lie group](../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md), for the invariant operators on Lie groups
-- [Vector-valued integrals and distributions on Lie groups](../../../RepresentationTheory/lie-and-topological-representations/vector-valued-integrals-and-distributions-on-lie-groups.md), for $U(\mathfrak{g}_{\mathbb{C}})$ as the distributions supported at the identity, acting as left-invariant differential operators
-- [Universal enveloping algebra of a Lie algebra](../../../Algebra/nonassociative-algebras/universal-enveloping-algebra.md)
-- [Killing form of a Lie algebra](../../../Algebra/nonassociative-algebras/killing-form.md)
+- [Action of a differential operator on distributions](../../../distributions/distributional-derivatives/action-of-a-differential-operator-on-distributions.md): the local distributional equation in charts.
+- [Lie group](../../../../Geometry/differential-geometry/differentiable-manifolds/lie-theory/lie-groups/lie-group/lie-group.md), for the invariant operators on Lie groups
+- [Vector-valued integrals and distributions on Lie groups](../../../../RepresentationTheory/lie-and-topological-representations/vector-valued-integrals-and-distributions-on-lie-groups.md), for $U(\mathfrak{g}_{\mathbb{C}})$ as the distributions supported at the identity, acting as left-invariant differential operators
+- [Universal enveloping algebra of a Lie algebra](../../../../Algebra/nonassociative-algebras/universal-enveloping-algebra.md)
+- [Killing form of a Lie algebra](../../../../Algebra/nonassociative-algebras/killing-form.md)
 
 ## Proof depends on
 
 - [Analyticity from elliptic iterates](analyticity-from-elliptic-iterates.md): for positive order, apply the criterion to the smooth local solution after bounding all iterates on a single chart ball. The homogeneous case alone does not cover nonzero analytic data.
-- [Microlocal elliptic regularity](../../operator-theory/elliptic-pseudodifferential-operators/microlocal-elliptic-regularity.md): smoothness for smooth right-hand sides in local coordinates, not analyticity.
-- [The Casimir element of a nondegenerate invariant form](../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/semisimple-lie-algebras/casimir-element.md): centrality for the semisimple summand.
+- [Microlocal elliptic regularity](../../../operator-theory/elliptic-pseudodifferential-operators/microlocal-elliptic-regularity.md): smoothness for smooth right-hand sides in local coordinates, not analyticity.
+- [The Casimir element of a nondegenerate invariant form](../../../../Algebra/nonassociative-algebras/finite-dimensional-lie-algebras/semisimple-lie-algebras/casimir-element.md): centrality for the semisimple summand.
 
 ## Expansion
 
@@ -47,7 +47,7 @@ $$
 
 Here $D$ denotes the coordinate operator and the norms use Lebesgue measure. Separate $j=0$, using boundedness of $g$ on the closure, from the analytic coefficient and derivative estimates for $j\ge1$. For $k\ge1$ use $D^k u=D^{k-1}g$ to obtain the bound $(km)!\,c^{k+1}$. Treat $D^0u=u$ separately by taking $c\ge\max\{C,\|u\|_{L^2(B)}\}$. Apply the iterate criterion on $B$ and cover the chart by such balls. In order zero handle division by the nonvanishing coefficient in positive dimension; in dimension zero analyticity is automatic.
 
-For the alternative plane-wave approach described by Casselman, include the noncharacteristic Cauchy problem of arbitrary order in Proposition 8.3 and its reduction to a first-order system. The [Cauchy–Kovalevskaya theorem](../cauchy-kovalevskaya-theorem/cauchy-kovalevskaya.md) for a scalar first-order equation is not the system theorem.
+For the alternative plane-wave approach described by Casselman, include the noncharacteristic Cauchy problem of arbitrary order in Proposition 8.3 and its reduction to a first-order system. The [Cauchy–Kovalevskaya theorem](../../cauchy-kovalevskaya-theorem/cauchy-kovalevskaya.md) for a scalar first-order equation is not the system theorem.
 
 Separate the invariant metric construction from the semisimple Casimir calculation. Treat the reductive extension by central squares separately, including its subalgebra membership and ellipticity in the central directions. Borel's semisimple calculation does not supply that extension.
 

@@ -13,9 +13,9 @@ The operator is **elliptic at $x$** if $\sigma(D)_x(\xi)\ne 0$ for every nonzero
 
 ## Depends on
 
-- [Manifold of smoothness class n](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structures/smooth-manifold/manifold-of-smoothness-class-n.md): finite-dimensional real smooth charts without boundary.
-- [Tangent space at a point](../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structures/smooth-manifold/tangent-space-at-a-point.md): the cotangent space is its real dual.
-- [Mixed partial derivative](../../function-spaces/sobolev-embedding-theorem/mixed-deriv.md): coordinate derivatives, componentwise for complex values.
+- [Manifold of smoothness class n](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structures/smooth-manifold/manifold-of-smoothness-class-n.md): finite-dimensional real smooth charts without boundary.
+- [Tangent space at a point](../../../../Geometry/differential-geometry/differentiable-manifolds/smooth-structures/smooth-manifold/tangent-space-at-a-point.md): the cotangent space is its real dual.
+- [Mixed partial derivative](../../../function-spaces/sobolev-embedding-theorem/mixed-deriv.md): coordinate derivatives, componentwise for complex values.
 
 ## Proof depends on
 

@@ -11,15 +11,15 @@ Here $A^k$ means iteration, with $A^0u=u$, and the norm is for Lebesgue measure.
 ## Depends on
 
 - [Ellipticity of a scalar differential operator](ellipticity-of-a-scalar-differential-operator.md): in Euclidean coordinates.
-- [Continuous differentiability on a set](../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): smoothness means differentiability of every order on the open set.
-- [Real-analytic functions on open subsets of $\mathbb{R}^n$](../../potential-theory/regularity-of-harmonic-functions/real-analytic-function.md): for complex values use the real and imaginary parts.
-- [The space $L^p$ of a measure](../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): $p=2$ on $\Omega$ for every iterate, including $u$ itself.
+- [Continuous differentiability on a set](../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md): smoothness means differentiability of every order on the open set.
+- [Real-analytic functions on open subsets of $\mathbb{R}^n$](../../../potential-theory/regularity-of-harmonic-functions/real-analytic-function.md): for complex values use the real and imaginary parts.
+- [The space $L^p$ of a measure](../../../../MeasureTheory/lp-spaces/normed-and-ordered-structure-of-lp-spaces/lp-space-of-a-measure/lp.md): $p=2$ on $\Omega$ for every iterate, including $u$ itself.
 
 ## Proof depends on
 
 - Interior elliptic estimates on nested balls, interpolation between derivative orders, and factorial bounds for commutators with analytic coefficients.
 - Local Sobolev estimates converting bounds on square integrals of derivatives into pointwise bounds.
-- [Taylor's theorem with the Lagrange remainder](../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md): the one-variable remainder on a line segment, separately for real and imaginary parts.
+- [Taylor's theorem with the Lagrange remainder](../../../real-functions/differential-calculus/mean-value-and-taylor-theorems/taylor-theorem-with-lagrange-remainder.md): the one-variable remainder on a line segment, separately for real and imaginary parts.
 
 ## Expansion
 
