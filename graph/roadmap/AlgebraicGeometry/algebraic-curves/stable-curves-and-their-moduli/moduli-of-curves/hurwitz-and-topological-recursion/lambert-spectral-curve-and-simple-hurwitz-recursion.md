@@ -26,14 +26,14 @@ Equivalently, applying the discrete Laplace transform to the Goulden–Jackson c
 - [The Ekedahl–Lando–Shapiro–Vainshtein (ELSV) formula](elsv-formula-and-its-proof/elsv-formula-for-simple-hurwitz-numbers.md)
 - [Goulden–Jackson cut-and-join operator and PDE for Hurwitz numbers](goulden-jackson-cut-and-join-equation.md)
 - [Lagrange–Bürmann formula from the fixed-point equation alone](../../../../../RingTheory/formal-power-series/lagrange-inversion-theorem/fps-lagrange-burmann-coeff.md), for the expansion of $z$ in powers of $e^{x} = z e^{-z}$
+- [Polynomiality of the stable ELSV transform on the Lambert curve](stable-elsv-transform-polynomiality.md)
+- [Unstable two-point Hurwitz differential on the Lambert curve](unstable-two-point-hurwitz-differential.md)
+- [Polynomial cut-and-join recursion on the Lambert curve](lambert-polynomial-cut-and-join-recursion.md)
 
 ## Expansion
 
-This node is still to be expanded into modular steps:
 
-- Laplace transform of the Goulden–Jackson cut-and-join equation in the Lambert variable $w = z e^{-z}$ yielding the linear and quadratic loop equations on the Lambert curve (Eynard–Mulase–Safnuk 2011, §3);
-- verification of the pole structure of the Laplace-transformed ELSV polynomials at the unique ramification point $z = 1$ (Borot–Eynard–Mulase–Safnuk 2011, Theorem 3.2);
-- proof that the projection onto principal parts at $z = 1$ matches Eynard–Orantin topological recursion for all $2g - 2 + n > 0$ (Eynard–Mulase–Safnuk 2011, Theorem 1.1).
+The stable ELSV transform gives polynomial primitives and locates the possible poles of the Hurwitz differentials at $z=1$. The unstable two-point formula and the polynomial cut-and-join identity provide the inputs for the local calculation. The remaining step is to take the trace along the local two-sheeted projection, summing over the two points exchanged by the deck involution, then to take principal parts (Eynard–Mulase–Safnuk, §7), and to show that this gives the Eynard–Orantin residue recursion.
 
 ## Sources
 
