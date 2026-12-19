@@ -19,6 +19,15 @@ The semantics of a layer tabulate its cells from the previous immutable bank. On
 processor, concurrent reads, distinct writes. Word operations only address/index the banks or
 compare endpoints/ordinals. Weights are arrays of bits, not unit-cost integers. Each new bank
 records its actual number of cells in a chronological width ledger.
+
+What the theorems certify is the shape of the schedule: the number of layers and the number of
+cells in each. A layer's cell function is an arbitrary Lean function of the previous bank, so
+the theorems do not bound the operations, reads or critical path inside a cell; the claim that
+each cell uses a bounded number of Boolean, index-word and indexed-read operations rests on
+inspection of the cell functions defined in this file, not on a proved certificate. The bounds
+are in the dimensions $n$, $m$ and $2^b$; reading them as bounds in the encoded input length
+requires $n$ to be polynomially bounded by that length and the weight bits to be explicitly
+padded and addressable.
 -/
 @[expose] public section
 namespace Cslib.Algorithms.Lean.ParallelForest
@@ -382,29 +391,25 @@ private theorem pass_cost {n m} (X : Table n m) (b t : ℕ) : (passes X b t).led
   | zero => simp [passes,init_cost]
   | succ t ih => rw [passes,step_cost,ih,List.replicate_succ',List.flatten_append]; simp
 
-/-- **Processor counts of the actual synchronous layers for the edge mask.**
-The list records the number of independent output cells in each layer of the mask computation,
-including the bit comparisons and their tree reductions, all threshold adjacency tests and
-unions, repeated Boolean squares and the final indexed reads. A layer reads immutable earlier
-cells or input fields concurrently; every result cell has one writer. Each cell uses a bounded
-number of index-word arithmetic/comparison, Boolean and read operations. No processor performs
-a full-weight comparison, linear search, or sequential sort.
+/-- **Layer widths of the schedule computing the edge mask.**
+The list records, in order, the number of cells in each layer of the schedule whose last bank
+is `select`: the bit comparisons and their tree reductions, all threshold adjacency tests and
+unions, the repeated Boolean squares and the final indexed reads. These are shape counts only:
+the list does not record or bound the operations performed inside a cell.
 
 Source: Arora and Barak, joint 8 January 2007 draft, §6.5.1, Example 6.20, p. 109,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
-The source asserts fast parallel computation. The model and the layer widths counted here
-describe this particular schedule. -/
+The source asserts fast parallel computation. The layer widths counted here describe this
+particular schedule. -/
 @[no_expose] def widths {n m} (X : Table n m) (b : ℕ) : List ℕ := (finish X b).ledger
 
-/-- **End-to-end polylogarithmic parallel time and polynomially many processors.**
-For every unsorted indexed table of $m$ edges on $n$ vertices with $2^b$ addressable weight
-bits per edge, the mask has exactly $b+\lceil\log_2 m\rceil+4+
-\lceil\log_2 n\rceil(1+\lceil\log_2 n\rceil)$ synchronous layers (use zero logs at zero).
-Every layer has at most $2(n+m+2^b+2)^4$ cells. This includes determining the entire order by
-weight and input position. Hence time is polylogarithmic and processor count polynomial in
-the explicit tabular dimensions; comparisons on indices fit logarithmic-sized index words.
-Wiring is specified for each shape. No logspace-uniform Boolean circuit compiler, serial file
-parser, or bound on the sequential evaluation time of the Lean definitions is asserted.
+/-- **Layer count and layer widths of the parallel mask schedule.**
+For every table `X` of $m$ edges on $n$ vertices and every width parameter $b$, the width list
+`widths X b` of the schedule computing `select X b` has exactly
+$b+\lceil\log_2 m\rceil+4+\lceil\log_2 n\rceil(1+\lceil\log_2 n\rceil)$ entries
+(with $\lceil\log_2 0\rceil = 0$), and every entry is at most $2(n+m+2^b+2)^4$. These are
+proved shape counts of the schedule, in the dimensions $n$, $m$ and $2^b$; the theorem does not
+bound the operations, reads or critical path inside a cell.
 
 Source: Arora–Barak, joint 8 January 2007 draft, §6.5.1, Example 6.20, p. 109,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. The source states the existence of a
