@@ -21,10 +21,10 @@ $$
 
 ## Proof depends on
 
+- A finite filtration by graded submodules with factors $(T/P_i)(-a_i)$ for homogeneous prime ideals $P_i$ and integer shifts $a_i$ (Goto, Nishida and Ozeki, arXiv:0708.3426v1, pp. 7–8).
 - [The Hilbert function and the length of a Sally component](length-of-a-graded-piece.md)
 - [The only possible associated prime of the Sally module](associated-primes.md)
 - [Additivity of length in a short exact sequence](../../../local-rings/length-of-modules/length-in-a-short-exact-sequence.md)
-- [Prime filtration of a finitely generated module over a Noetherian commutative ring](../../../noetherian-and-artinian-rings/associated-primes-of-modules/prime-filtration-existence.md) for the ungraded filtration statement; the proof needs homogeneous factors with shifts.
 - [Hilbert polynomial of a finitely generated graded module](../../../local-rings/graduate-commutative-algebra/filtrations-and-hilbert-functions/hilbert-polynomial-graded-module.md) for the graded factors over $B$, not over $T$ with degree-zero part $A$.
 
 ## Expansion

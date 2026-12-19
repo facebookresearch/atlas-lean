@@ -17,6 +17,7 @@ Let $(A,\mathfrak m)$ be a Cohen–Macaulay local ring of positive dimension $d$
 
 ## Proof depends on
 
+- Narita’s nonnegativity of $e_2(I)$ for dimension at least two, needed to force the shift to vanish in the nonfree case (as used in the proof of Theorem 2.4, arXiv:0708.3426v1, p. 10).
 - [The numerical test for a Sally module of rank one](rank-one-test.md)
 - [The only possible associated prime of the Sally module](associated-primes.md)
 - [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](../../../noetherian-and-artinian-rings/associated-primes-of-modules/zero-divisors-associated-primes.md)

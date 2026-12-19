@@ -14,6 +14,7 @@ Let $(A,\mathfrak m)$ be a Cohen–Macaulay local ring of positive dimension $d$
 
 ## Proof depends on
 
+- The conditional bound $\operatorname{depth}\operatorname{gr}_I(A)\ge d-c$, where $c=\ell_A(I^2/QI)$, under both the numerical equality and $I^3=QI^2$. Apply it to the quotient by a superficial element only after proving the third-power equality there by induction (Goto, Nishida and Ozeki, arXiv:0710.1178v1, Proposition 2.5(2), p. 6, and its application on p. 8).
 - [The numerical test for a Sally module of rank one](rank-one-test.md)
 - [Realizing the Sally module as a proper homogeneous ideal](graded-ideal-realization.md)
 - [Homogeneous components of the Sally module](homogeneous-pieces.md)
@@ -30,4 +31,4 @@ Separate dimension one from induction modulo a superficial element. Justify the 
 ## Sources
 
 - Kazuho Ozeki, [*On the structure of Sally modules of rank one*](https://ring-theory-japan.com/ring/oldmeeting/2009/report2009/10Ozeki58-66.pdf), 2009 survey, setup on pp. 58 and 60; Theorem 7, p. 62, and its proof, pp. 63–64, including Remark 8.
-- Shiro Goto, Koji Nishida and Kazuho Ozeki, [*The structure of Sally modules of rank one*](https://arxiv.org/pdf/0710.1178v1), arXiv:0710.1178v1, Theorem 3.1, pp. 7–10, and Proposition 2.6, p. 6, used at the end of the proof.
+- Shiro Goto, Koji Nishida and Kazuho Ozeki, [*The structure of Sally modules of rank one*](https://arxiv.org/pdf/0710.1178v1), arXiv:0710.1178v1, Theorem 3.1, pp. 7–10, Proposition 2.5(2), p. 6, used on p. 8, and Proposition 2.6, p. 6, used at the end of the proof.

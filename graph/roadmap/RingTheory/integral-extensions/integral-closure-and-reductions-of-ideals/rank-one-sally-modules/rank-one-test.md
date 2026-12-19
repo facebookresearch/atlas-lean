@@ -19,12 +19,20 @@ Let $(A,\mathfrak m)$ be a Cohen–Macaulay local ring of positive dimension $d$
 
 ## Proof depends on
 
+- [Testing locality on one plus a maximal ideal](../../../local-rings/local-rings-and-residue-fields/one-plus-maximal-ideal-criterion.md), for the unit test when showing that the maximal ideal annihilates a simple module over $T_{\mathfrak p}$, where $\mathfrak p=\mathfrak mT$.
+- [The quotient by a prime embeds in its residue field](../../../local-rings/local-rings-and-residue-fields/residue-field-at-a-prime-ideal/quotient-embeds.md), for the injection of $B=T/\mathfrak p$ into $\kappa(\mathfrak p)$.
+- [Factoring a ring map through the residue field at a prime](../../../local-rings/local-rings-and-residue-fields/residue-field-at-a-prime-ideal/factor-through-the-residue-field.md), for the map from $\kappa(\mathfrak p)$ to $\operatorname{Frac}(B)$.
+- [Extending a domain embedding by taking quotients](../../../../Algebra/rings-and-fields/integral-domains-and-fields-of-fractions/extension-to-fractions.md), for the map in the other direction. The identification of these fields is needed before comparing length with rank.
 - [The first Hilbert coefficient from a localized length](localized-length.md)
 - [The only possible associated prime of the Sally module](associated-primes.md)
 - [The zero divisors on a module over a Noetherian ring are the elements of its associated primes](../../../noetherian-and-artinian-rings/associated-primes-of-modules/zero-divisors-associated-primes.md)
 - [Simple modules are exactly the modules of length one](../../../local-rings/length-of-modules/length-one-and-simplicity.md)
 - [A surjective scalar map preserves module length](../../../local-rings/length-of-modules/length-under-surjective-scalars.md)
 - [Length of a vector space over a division ring](../../../local-rings/length-of-modules/length-over-a-division-ring.md)
+
+## Expansion
+
+For $\mathfrak p=\mathfrak mT$, supply the annihilation of the simple localized module by $\mathfrak pT_{\mathfrak p}$ and the descent to annihilation before localization. Show that the two field maps above are inverse, and compare localization of a module killed by $\mathfrak p$ with tensoring over $B$ by its fraction field. Only then compare length and dimension.
 
 ## Sources
 
