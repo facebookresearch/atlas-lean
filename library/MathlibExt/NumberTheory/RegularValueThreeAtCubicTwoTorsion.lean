@@ -42,8 +42,8 @@ field of $R$, $3x/y^2=3/(1+x^2)$. The kernel $I$ of $\mathrm{ev}$ is a prime ide
 of $1+x^2$ in the localization $R_I$ is a unit, and some $r\in R_I$ satisfies $r(1+x^2)=3$
 and $ry^2=3x$ and has residue $3$ in the residue field of $R_I$.
 
-Source: Andrew V. Sutherland, MIT 18.783 *Elliptic Curves*, Spring 2017, Lecture 5,
-Example 5.3, p. 2, <https://math.mit.edu/classes/18.783/2017/LectureNotes5.pdf>. -/
+Source: [A. V. Sutherland, *Elliptic Curves*, MIT 18.783 lecture notes, Spring 2017 (Lecture 5,
+Example 5.3, p. 2)][sutherland2017mit18783lec5]. -/
 public theorem regular_value_three_at_cubic_two_torsion (K : Type*) [Field K] :
     let W : WeierstrassCurve.Affine K := ⟨0,0,0,1,0⟩
     let R := W.CoordinateRing
