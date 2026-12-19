@@ -1,7 +1,7 @@
 # Two normalizations of the Arakelov–Green function
 
 Let $X$ be a compact connected Riemann surface of positive genus with Arakelov $(1,1)$-form
-$\mu$, let $G$ be the function of [Arakelov's theorem](arakelov-s-theorem.md), and let
+$\mu$, let $G$ be the function of [Arakelov's theorem](normalized-arakelov-green-function.md), and let
 $\mathrm{gr}_\mu \colon (X \times X) \setminus \Delta \to \mathbb{R}$ be the Green function for
 $\mu$ in Bruin's sense: smooth, with a logarithmic singularity along the diagonal, and such that
 for fixed $w$, in the sense of distributions, $\frac{1}{2\pi} \, d * d \, \mathrm{gr}_\mu(z, w) =
@@ -10,21 +10,17 @@ $*dx = dy$ and $*dy = -dx$. Then
 
 $$\mathrm{gr}_\mu(P, Q) = \log G(P, Q) \quad \text{for } P \ne Q.$$
 
-In a local coordinate $z = x + iy$, $d * d f = \Delta f \, dx \wedge dy$ and $\partial
-\overline{\partial} f = -\frac{i}{2} \Delta f \, dx \wedge dy$, so condition 3 of Arakelov's theorem,
-$\partial \overline{\partial} \log G(P, \cdot) = \pi i \mu$, reads $\frac{1}{2\pi} \, d * d \log
-G(P, \cdot) = -\mu$ away from $P$, while $\frac{1}{2\pi} \, d * d \log \lvert z \rvert = \delta_0$
-accounts for the singularity 2; condition 4 is the normalization. So $\log G$ has the properties
-that characterize $\mathrm{gr}_\mu$, and the uniqueness in Arakelov's theorem, applied to
-$\exp(\mathrm{gr}_\mu)$, gives the equality.
-
 ## Depends on
 
-- [Arakelov's theorem on the Green function](arakelov-s-theorem.md)
+- [Arakelov's theorem on the Green function](normalized-arakelov-green-function.md)
+- [The conformal Laplacian on functions and currents](conformal-laplacian-on-currents.md)
 
 ## Proof depends on
 
-- [Arakelov's theorem on the Green function](arakelov-s-theorem.md), for the uniqueness
+- [Arakelov's theorem on the Green function](normalized-arakelov-green-function.md), for uniqueness
+  applied to the transposed kernel $(P,Q)\mapsto\exp(\mathrm{gr}_\mu(Q,P))$, extended by zero on the diagonal
+- [Symmetry of the Arakelov–Green function](symmetry-of-the-arakelov-green-function.md), to exchange
+  the arguments of $G$ after applying uniqueness
 
 ## Sources
 

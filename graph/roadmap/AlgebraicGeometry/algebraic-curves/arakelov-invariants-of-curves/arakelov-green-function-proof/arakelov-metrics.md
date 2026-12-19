@@ -1,7 +1,7 @@
 # Arakelov metrics
 
 Let $X$ be a compact connected Riemann surface of positive genus, with Arakelov–Green function $G$
-([Arakelov's theorem](arakelov-s-theorem.md)) and Arakelov form $\mu$.
+([Arakelov's theorem](normalized-arakelov-green-function.md)) and Arakelov form $\mu$.
 
 - For a point $P$ of $X$, the metric on $\mathcal{O}_X(P)$ with $\lVert s \rVert(Q) = G(P, Q)$ for
   the canonical section $s$ is smooth, with curvature form $\mu$.
@@ -16,7 +16,7 @@ Let $X$ be a compact connected Riemann surface of positive genus, with Arakelov�
 
 ## Depends on
 
-- [Arakelov's theorem on the Green function](arakelov-s-theorem.md)
+- [Arakelov's theorem on the Green function](normalized-arakelov-green-function.md)
 - [Two normalizations of the Arakelov–Green function](green-function-normalizations.md), for
   $\mathrm{gr}_X$
 
