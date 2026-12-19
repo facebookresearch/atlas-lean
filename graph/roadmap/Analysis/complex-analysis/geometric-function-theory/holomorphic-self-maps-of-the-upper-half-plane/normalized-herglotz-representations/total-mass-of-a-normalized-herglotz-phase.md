@@ -13,18 +13,36 @@ $$
 
 ## Depends on
 
-- [Principal argument](../../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-argument.md): taking the argument before the boundary limit gives a density between zero and one. This is a density for the logarithm, not for $F$ itself.
-- [Principal logarithm](../../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-logarithm.md): the branch $H=\operatorname{Log}F$ has imaginary part between zero and $\pi$. In the exponential representation the integral $C_{\xi\,dt}$ is this branch: its imaginary part is the integral of $y/((t-x)^2+y^2)$ against $\xi(t)\,dt$, hence lies in $[0,\pi]$. The strict half-plane hypothesis excludes the endpoints, since their exponentials are real.
+- [Herglotz–Nevanlinna functions on the upper half-plane](../imaginary-axis-growth-and-representing-measures/herglotz-nevanlinna-functions.md)
+- [Measure](../../../../../MeasureTheory/measures/measures-and-countable-additivity/measures/measure.md)
+- [Borel σ-algebra](../../../../../MeasureTheory/measurable-spaces/measurable-spaces-and-measurable-functions/sigma-algebras/borel.md)
+- [Lower Lebesgue integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/lintegral.md)
+- [Bochner integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/integral.md)
+- [Principal argument](../../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-argument.md)
 
 ## Proof depends on
 
-- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md): for finite $\nu$, $yC_\nu(iy)\to i\nu(\mathbb R)$, since $y/(t-iy)\to i$ and its modulus is at most one. If $F=1+C_\mu$, it follows from $\operatorname{Log}(1+w)=w+O(|w|^2)$ near zero that $H(iy)\to0$ and $yH(iy)\to i\mu(\mathbb R)$. Conversely, starting from $H=C_{\xi\,dt}$ gives $F(iy)\to1$ and $y(F(iy)-1)\to i\int\xi$ by the expansion of $\exp w$ at zero.
-- [Monotone convergence theorem](../../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md): for a Herglotz function $G$ with slope $b\ge0$ and representing measure $\nu$, the additive representation gives $y\operatorname{Im}G(iy)=by^2+\int y^2/(t^2+y^2)\,d\nu(t)$. As $y\uparrow\infty$ the integrand increases to one. A finite limit therefore forces $b=0$ and equals $\nu(\mathbb R)$. With finite mass the regularizing subtraction is just a real constant, so $G=G(i\infty)+C_\nu$, where $G(i\infty)=\lim_{y\to\infty}G(iy)$. Forward, apply this to $G=H$, whose measure is $\xi(t)\,dt$ by the boundary-phase representation: the constant is zero and the phase mass is $\mu(\mathbb R)$. In reverse apply it to $G=F$: the constant is one and the mass of its measure is $\int\xi$. The phase identification in this direction also follows by uniqueness of the representing measure of $H$ in the boundary-phase representation.
+- [Principal logarithm](../../../../special-functions/elementary-transcendental-functions/the-principal-logarithm-of-a-product/principal-logarithm.md)
+- [Real-line representing data of a Herglotz–Nevanlinna function](../imaginary-axis-growth-and-representing-measures/representing-data-on-the-real-line.md)
+- [Imaginary-axis mass identity](../imaginary-axis-growth-and-representing-measures/imaginary-axis-mass-identity.md)
+- [Removing the compensator for a finite representing measure](../imaginary-axis-growth-and-representing-measures/finite-measure-form-and-real-constant.md)
+- [Recovering the total mass on the imaginary axis](../imaginary-axis-growth-and-representing-measures/recovering-total-mass-on-the-imaginary-axis.md)
+- [Dominated convergence theorem along a countably generated filter](../../../../../MeasureTheory/integration/dominated-convergence-theorem/dominated-convergence-theorem-along-a-countably-generated-filter.md)
+- [Monotone convergence theorem](../../../../../MeasureTheory/integration/monotone-convergence-theorem/monotone-convergence-integrals.md)
 
 ## Expansion
 
-Attach the additive Herglotz representation (Teschl, §3.4, Theorem 3.20, pp. 121–122) and the exponential representation by the boundary phase (Problem 3.33, p. 129), which identify the measures for $F$ and its principal logarithm.
+A good expansion links:
+
+- The exponential representation of a Herglotz function by its boundary phase (Teschl, Problem 3.33, printed p. 129).
+- The Stieltjes inversion formula for a Herglotz function on a bounded open interval, with half the atoms at the endpoints.
+- The almost-everywhere boundary limit of the Poisson integral of an integrable function on the real line, at its Lebesgue points.
+- [Lebesgue differentiation theorem for doubling measures](../../../../../MeasureTheory/differentiation-of-measures/differentiation-of-measures/lebesgue-differentiation-theorem/ae-tendsto-average.md)
+- [Outer regularity of Lebesgue measure](../../../../../MeasureTheory/measures/regular-measures/outer-regularity-of-lebesgue-measure/README.md)
+- The Radon–Nikodym theorem for a σ-finite positive measure absolutely continuous with respect to Lebesgue measure.
 
 ## Sources
 
-- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=141), 2nd ed., AMS Graduate Studies in Mathematics 157, §3.4, Problem 3.34, printed p. 129. The equivalence and the equality of total masses are posed as an exercise in Problem 3.34, printed p. 129. Problem 3.33 on the same page gives the regularized exponential representation and defines its boundary phase; Theorem 3.20, (3.94)–(3.96), printed pp. 121–122, gives the additive representation.
+- Gerald Teschl, [*Mathematical Methods in Quantum Mechanics*](https://www.mat.univie.ac.at/~gerald/ftp/book-schroe/schroe2.pdf#page=141), 2nd ed., AMS Graduate Studies in Mathematics 157, §3.4: Theorem 3.20, (3.94)–(3.96), printed pp. 121–122, for the representing measure of a Herglotz function and the kernel $(t-z)^{-1}$; Problem 3.33, printed p. 129, for the boundary phase $\operatorname{Arg}F/\pi$.
+
+The main result is derived here.
