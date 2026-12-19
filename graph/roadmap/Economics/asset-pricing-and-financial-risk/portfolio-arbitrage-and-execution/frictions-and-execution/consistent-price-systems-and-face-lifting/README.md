@@ -23,6 +23,8 @@ Under proportional transaction costs, the role of an equivalent martingale measu
 - [Conditional full support gives consistent price systems for several risky assets](conditional-full-support-gives-consistent-prices-for-several-assets.md)
 - [Conditional full support on all paths gives uniformly close martingales](conditional-full-support-on-all-paths-gives-close-martingales.md)
 - [A continuous process with no uniformly close martingale](continuous-process-with-no-close-martingale.md)
+- [Rational-time localization of a stopping-time path tube](rational-time-localization-of-a-stopping-time-path-tube.md)
+- [Recentering a stopping-time path tube at a deterministic time](recentering-a-stopping-time-path-tube-at-a-deterministic-time.md)
 
 ## Sources
 
