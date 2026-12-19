@@ -19,12 +19,16 @@ First-order grounding semantics and Gibbs factorization of the resulting distrib
 
 A finite family of first-order formulas with real log-weights over a finite relational
 vocabulary defines a strictly positive normalized log-linear distribution over Boolean worlds.
-This module defines the relational vocabulary (`relationalLanguage`), ground atoms (`Atom`),
+This module bundles the formulas and their log-weights in `MarkovLogicNetwork`. For a network
+`L`, `L.trueGroundings` counts satisfying assignments, `L.worldWeight` gives the unnormalized
+weight of a world, `L.partitionFunction` sums those weights and `L.probability` normalizes them.
+
+The construction uses the relational vocabulary (`relationalLanguage`), ground atoms (`Atom`),
 the world and named structures (`worldStructure`, `namedStructure`), term evaluation
 (`termValue`), syntactic atom supports (`atomSupport`), truth indicators (`indicator`) and the
-co-occurrence graph (`groundGraph`), and proves that the resulting distribution is strictly
-positive and normalized, that its graph is exactly syntactic co-occurrence, and that its
-grounding potentials give a Gibbs factorization (`gibbsFactorization_probability`).
+co-occurrence graph (`groundGraph`). The theorem `gibbsFactorization_probability` proves that
+the distribution is strictly positive and normalized, that `L.graph` records exactly syntactic
+co-occurrence, and that the grounding potentials give a Gibbs factorization.
 
 ## References
 
@@ -37,7 +41,9 @@ grounding potentials give a Gibbs factorization (`gibbsFactorization_probability
 
 @[expose] public section
 
-namespace Cslib.MachineLearning.GraphicalModels.MarkovLogicNetwork
+namespace Cslib.MachineLearning.GraphicalModels
+
+namespace MarkovLogicNetwork
 
 /-- A relational vocabulary with one symbol for each predicate and its specified arity. -/
 def relationalLanguage {R : Type*} (arity : R → ℕ) : FirstOrder.Language where
@@ -98,6 +104,67 @@ def groundGraph {A J : Type*} (S : J → Finset A) : SimpleGraph A where
   loopless := ⟨by
     intro a h
     exact h.1 rfl⟩
+
+end MarkovLogicNetwork
+
+/-- **Markov logic network.** Over a finite set of predicates with given arities and a finite
+nonempty domain `C` of distinct named constants, a network assigns a real log-weight to each
+formula in a finite family indexed by `I`. The language has no other function symbols.
+The free variables of each formula are numbered consecutively, with no unused positions. -/
+structure MarkovLogicNetwork (C I : Type*) {R : Type*} (arity : R → ℕ)
+    [Finite C] [Nonempty C] [Finite R] [Finite I] where
+  /-- Number of distinct free variables of each formula. -/
+  numVars : I → ℕ
+  /-- Formulas over the relational vocabulary with constants naming the domain. -/
+  formula : (i : I) →
+    ((MarkovLogicNetwork.relationalLanguage arity).withConstants C).Formula (Fin (numVars i))
+  /-- Every position in the grounding tuple corresponds to an occurring free variable. -/
+  freeVars : ∀ i, (formula i).freeVarFinset = Finset.univ
+  /-- The real log-weight shared by all groundings of each formula. -/
+  weight : I → ℝ
+
+namespace MarkovLogicNetwork
+
+section Grounding
+
+variable {C I R : Type*} {arity : R → ℕ} [Fintype C] [Nonempty C]
+
+/-- **True groundings of a Markov logic formula.** For formula `i` of a Markov logic network
+and a Boolean world `x`, count the assignments of its free variables that make it true in `x`.
+All tuples of constants count, including those with repeated values and the single empty tuple
+for a closed formula. Quantifiers range over the same domain. -/
+noncomputable def trueGroundings [Finite R] [Finite I] (L : MarkovLogicNetwork C I arity)
+    (i : I) (x : Atom C R arity → Bool) : ℕ :=
+  ∑ v : Fin (L.numVars i) → C, indicator arity (L.formula i) v x
+
+/-- **Ground graph of a Markov logic network.** The vertices are ground atoms. Distinct atoms
+are adjacent exactly when they occur together in a grounding of some formula, with bound
+variables instantiated over the whole domain. -/
+def graph [Finite R] [Finite I] [DecidableEq C] [DecidableEq R]
+    (L : MarkovLogicNetwork C I arity) : SimpleGraph (Atom C R arity) :=
+  groundGraph fun j : Σ i : I, Fin (L.numVars i) → C =>
+    atomSupport arity (L.formula j.1) j.2 Fin.elim0
+
+/-- **World weight of a Markov logic network.** A world `x` has unnormalized weight
+$\exp(\sum_i w_i n_i(x))$, where $w_i$ is the log-weight of formula $i$ and $n_i(x)$ counts
+its true groundings in `x`. -/
+noncomputable def worldWeight [Finite R] [Fintype I] (L : MarkovLogicNetwork C I arity)
+    (x : Atom C R arity → Bool) : ℝ :=
+  Real.exp (∑ i, L.weight i * L.trueGroundings i x)
+
+variable [Fintype R] [Fintype I] [DecidableEq C] [DecidableEq R]
+
+/-- **Partition function of a Markov logic network.** Sum the unnormalized weights over all
+Boolean assignments to the ground atoms. -/
+noncomputable def partitionFunction (L : MarkovLogicNetwork C I arity) : ℝ :=
+  ∑ x, L.worldWeight x
+
+/-- **World probability in a Markov logic network.** Divide the world's exponential weight
+by the sum of those weights over all worlds. -/
+noncomputable def probability (L : MarkovLogicNetwork C I arity) (x : Atom C R arity → Bool) : ℝ :=
+  L.worldWeight x / L.partitionFunction
+
+end Grounding
 
 open FirstOrder.Language in
 /-- Terms evaluate identically in every world: variables use the assignment and function
@@ -253,16 +320,17 @@ public theorem gibbsFactorization_probability
     (arity : R → ℕ) (k : I → ℕ)
     (F : (i : I) → ((relationalLanguage arity).withConstants C).Formula (Fin (k i)))
     (hfree : ∀ i, (F i).freeVarFinset = Finset.univ) (w : I → ℝ) :
+    let L : MarkovLogicNetwork C I arity := ⟨k, F, hfree, w⟩
     let J := Σ i : I, Fin (k i) → C
     let S : J → Finset (Atom C R arity) := fun j =>
       atomSupport arity (F j.1) j.2 Fin.elim0
     let f : J → (Atom C R arity → Bool) → ℕ := fun j => indicator arity (F j.1) j.2
-    let n : I → (Atom C R arity → Bool) → ℕ := fun i x => ∑ v : Fin (k i) → C, f ⟨i, v⟩ x
+    let n := L.trueGroundings
     let ψ : J → (Atom C R arity → Bool) → ℝ := fun j x => Real.exp (w j.1 * f j x)
-    let q : (Atom C R arity → Bool) → ℝ := fun x => Real.exp (∑ i, w i * n i x)
-    let Z : ℝ := ∑ x : Atom C R arity → Bool, q x
-    let p : (Atom C R arity → Bool) → ℝ := fun x => q x / Z
-    let G := groundGraph S
+    let q := L.worldWeight
+    let Z := L.partitionFunction
+    let p := L.probability
+    let G := L.graph
     (Fintype.card (Atom C R arity) = ∑ r, Fintype.card C ^ arity r) ∧
     (Fintype.card (Atom C R arity → Bool) = 2 ^ Fintype.card (Atom C R arity)) ∧
     (∀ i, Fintype.card (Fin (k i) → C) = Fintype.card C ^ k i) ∧
@@ -441,4 +509,6 @@ public theorem gibbsFactorization_probability
     exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, hZ, hppos, hsum, h10, h11, h12, h13, h14,
       h15⟩
 
-end Cslib.MachineLearning.GraphicalModels.MarkovLogicNetwork
+end MarkovLogicNetwork
+
+end Cslib.MachineLearning.GraphicalModels
