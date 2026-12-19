@@ -9,5 +9,7 @@ Undecidable questions about the timed languages that timed automata accept: univ
 - [Full and weak timed opacity of timed automata are undecidable](full-and-weak-timed-opacity-are-undecidable.md)
 - [Timed automata over finite timed words](timed-automata-over-finite-timed-words.md)
 - [Timed monitorability of timed Büchi automata properties is undecidable](timed-monitorability-is-undecidable.md)
-- [Timed regularity of the shuffle of two timed regular languages is undecidable](timed-regularity-of-the-shuffle-of-two-timed-reg.md)
+- [The shuffle of timed languages](shuffle-of-timed-languages.md)
+- [Timed regular languages are not closed under shuffle](timed-regular-languages-are-not-closed-under-shuffle.md)
+- [Timed regularity of the shuffle of two timed regular languages is undecidable](timed-regularity-of-a-shuffle-is-undecidable.md)
 - [Universality of one-clock timed automata with silent transitions or Büchi acceptance is undecidable](universality-of-one-clock-timed-automata-with-si.md)
