@@ -9,6 +9,7 @@ Michaliszyn and Otop give an explicit universal first-order sentence $\Gamma$ ab
 - [The domino formula of a domino system](domino-formula-of-a-domino-system.md)
 - [A domino system tiles ℕ × ℕ exactly when τ and its domino formula are globally satisfiable over Γ](quadrant-tilings-and-global-models-over-gamma.md)
 - [A domino system tiles some square torus exactly when τ and its domino formula are finitely globally satisfiable over Γ](torus-tilings-and-finite-global-models-over-gamma.md)
+- [Horizontal and vertical successors share a diagonal successor over Γ](grid-successors-share-a-diagonal-over-gamma.md)
 
 ## Sources
 
