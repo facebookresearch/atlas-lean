@@ -17,10 +17,11 @@ import Mathlib.Tactic
 namespace MathlibExt.GameTheory.OffsetOwnerRebate
 
 /-- **Stability against independent imbalance settlement.** There are $n$ consumers
-with unit demand and one producer with offset $B$. Each consumer pays the same
-nonnegative fee $a$ and the producer receives a nonnegative rebate $r$. A breakaway
-containing $j$ consumers owes $j$ outside, or $|j-B|$ if it takes the producer too.
-The proposed net charge for either group may not exceed its independent bill.
+with unit demand and one producer with offset $B$. Each consumer pays the same fee $a$
+and the producer receives a rebate $r$. The tariff is stable when $a≥0$, $r≥0$, and
+$ja≤j$ and $ja-r≤|j-B|$ for every $j$ with $0≤j≤n$, the whole pool included: neither
+$j$ consumers alone nor the same consumers with the producer are charged more than
+they would owe outside ($j$, respectively $|j-B|$).
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 12.2, p. 205, compares group receipts
@@ -29,12 +30,12 @@ def stable (n : ℕ) (B a r : ℝ) := 0≤a ∧ 0≤r ∧ ∀ j≤n,
   (j : ℝ) * a≤j ∧ (j : ℝ) * a - r≤|(j : ℝ) - B|
 
 /-- **Larger rebates move the binding exit from the lower to the upper neighboring size.**
-Suppose $B=k+1/4$, where $k$ is a positive integer and $n>k+1$. With rebate cap
-$0≤g≤B$, all stable tariffs are described by unit cost and the two groups with
-$k$ or $k+1$ consumers plus the producer. Net collection is uniquely greatest
-at the full rebate. As the cap rises through $k/2-1/4$, the limiting per-consumer
-charge switches from $(1/4+g)/k$ to $(3/4+g)/(k+1)$. Full cost recovery is
-possible exactly when the rebate cap reaches the producer's entire physical offset.
+Suppose $B=k+1/4$, where $k$ is a positive integer and $n>k+1$, and write
+$\ell(g)=(1/4+g)/k$ and $h(g)=(3/4+g)/(k+1)$. A tariff $(a,r)$ is stable exactly when
+$0≤a≤1$, $0≤r$, $a≤\ell(r)$ and $a≤h(r)$. Fix a rebate cap $0≤g≤B$ and let
+$z=\min(\ell(g),h(g))$. Then $\ell(g)≤h(g)$ exactly when $g≤k/2-1/4$, the tariff $(z,g)$
+is stable, and every stable tariff with $r≤g$ has net collection $na-r≤nz-g$, with
+equality exactly when $(a,r)=(z,g)$. Finally, $nz-g=n-B$ exactly when $g=B$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 12.2, p. 205, supplies the stability
