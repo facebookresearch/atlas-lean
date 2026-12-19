@@ -4,7 +4,7 @@ A class $\mathfrak{F}$ of finite groups is a local formation when it is a format
 
 ## Remarks
 
-The source's claims beyond the statement above. Shemetkov, Section 3: "The following remarkable result is known as the Gaschütz-Lubeseder-Schmid theorem, see [4], Theorem IV.4.6." and "Theorem 3.2. A non-empty formation has a local satellite if and only if it is saturated."
+The source's claims beyond the statement above. Shemetkov, Section 3, calls the next, notable result, his Theorem 3.2, the Gaschütz-Lubeseder-Schmid theorem (see [4], Theorem IV.4.6): a non-empty formation admits a local satellite exactly when it is saturated.
 
 ## Sources
 

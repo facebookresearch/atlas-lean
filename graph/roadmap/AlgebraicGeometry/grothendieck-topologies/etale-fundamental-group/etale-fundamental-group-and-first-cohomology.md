@@ -4,7 +4,7 @@ Let $X$ be a connected scheme and $\bar x$ a geometric point of $X$, with values
 closed field. For a finite étale covering $Y \to X$ write $F(Y) = Y_{\bar x}$ for its geometric fibre
 over $\bar x$, the set of lifts of $\bar x$ to $Y$; this is the fibre functor $F$ on finite étale
 coverings of $X$. The étale fundamental group $\pi_1(X, \bar x)$ is the group of automorphisms of $F$,
-the [arithmetic fundamental group](../../not-yet-classified/etale-fibre-frobenius/arithmetic-fundamental-group.md),
+the [arithmetic fundamental group](../etale-fibre-frobenius/arithmetic-fundamental-group.md),
 with the profinite topology given by its action on the finite sets $F(Y)$; it acts continuously on the
 left on each $F(Y)$.
 
@@ -59,9 +59,9 @@ naturality in $M$.
 
 - [Étale morphisms of schemes](../../schemes-and-morphisms/etale-morphism-of-schemes.md), for finite
   étale coverings
-- [Arithmetic Fundamental Group](../../not-yet-classified/etale-fibre-frobenius/arithmetic-fundamental-group.md),
+- [Arithmetic Fundamental Group](../etale-fibre-frobenius/arithmetic-fundamental-group.md),
   for $\pi_1(X, \bar x)$ as the automorphism group of the fibre functor
-- [Fibre Automorphism Topology](../../not-yet-classified/etale-fibre-frobenius/fibre-automorphism-topology.md),
+- [Fibre Automorphism Topology](../etale-fibre-frobenius/fibre-automorphism-topology.md),
   for the profinite topology on $\pi_1(X, \bar x)$
 - [Torsors under a sheaf of modules](torsors-and-first-etale-cohomology/torsors-under-a-sheaf-of-modules.md),
   for $M$-torsors

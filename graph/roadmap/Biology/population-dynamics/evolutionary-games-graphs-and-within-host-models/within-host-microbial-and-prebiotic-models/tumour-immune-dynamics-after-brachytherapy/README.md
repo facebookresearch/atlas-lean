@@ -7,4 +7,5 @@ Ordinary differential equation models of a tumour treated with a permanently imp
 - [Burden](burden.md)
 - [T Star](t-star.md)
 - [Tumour burden under exponentially decaying radiation kill](tumour-burden-under-exponentially-decaying-radiation-kill.md)
+- [Marker Input](marker-input.md)
 - [No marker bounce without immune killing under decaying radiation](no-marker-bounce-without-immune-killing.md)
