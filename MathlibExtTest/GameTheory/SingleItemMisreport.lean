@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 import MathlibExt.GameTheory.SingleItemMisreport
+import MathlibExt.GameTheory.MechanismDesign.VickreyWinner
 import Mathlib.Tactic
 
 /-! # Price ranks and endpoint ties
@@ -54,8 +55,8 @@ example : let a : Fin 3 → ℝ≥0 := ![2, 4, 1]
   have lost : choose a ≠ 0 := by
     intro h; have m := legal a 1; rw [h] at m; norm_num [a] at m
   have win : choose dev = 0 := by
-    apply le_antisymm _ (Fin.zero_le _); apply Finset.min'_le
-    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
-    intro j; fin_cases j <;> norm_num [dev, a]
+    refine (MathlibExt.GameTheory.MechanismDesign.vickreyWinner_eq_iff _ 0).mpr
+      ⟨fun j => ?_, fun j hj => absurd hj (Fin.not_lt_zero _)⟩
+    fin_cases j <;> norm_num [dev, a]
   change thirdUtility choose 0 2 dev - thirdUtility choose 0 2 a = 1
   norm_num [thirdUtility, lost, win, dev, a]

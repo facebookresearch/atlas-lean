@@ -11,6 +11,7 @@ module
 public import MathlibExt.GameTheory.Mechanisms.Vickrey
 public import Mathlib.Basic.NNReal.Basic
 public import Mathlib.Data.Fin.VecNotation
+import MathlibExt.GameTheory.MechanismDesign.UniformTwoReserve
 import Mathlib.Tactic
 
 /-!
@@ -143,11 +144,12 @@ private lemma endpoint (tie : ℝ≥0 → Bool) {v b : ℝ≥0} (diff : v ≠ b)
     · rintro ⟨rfl, hh⟩; exfalso; apply h; simpa using hh
 
 /-- **Sharp second-price loss bound and attainment at the report.**
-For every fixed nonnegative real value $v$ and wrong nonnegative report $b$, under any
-deterministic tie rule the supremum of truthful-minus-reported utility over all nonnegative
-rival bids is $|v-b|$. A rival bid attains it precisely at $q=b$ when the false report loses
-the tie for an underbid or wins it for an overbid. Truth is the only report as good as truthful
-bidding against every rival bid, but truth need not be strictly better at every rival bid.
+For every fixed nonnegative real value $v$, every nonnegative report $b$ and every
+deterministic tie rule, the supremum of truthful-minus-reported utility over all nonnegative
+rival bids is $|v-b|$; for $b=v$ the loss is identically zero. If $b\ne v$, a rival bid $q$
+attains $|v-b|$ exactly when $q=b$ and the report loses the tie at $b$ for an underbid
+($b<v$) or wins it for an overbid ($v<b$). Finally, a report does at least as well as truthful
+bidding against every rival bid exactly when it is truthful, $b=v$.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Theorem 14.2.3, p. 237 (weak dominance), and Exercise 14.2, p. 264 (strict witness question). The least upper bound, endpoint attainment criterion and resulting uniqueness characterization are proved here. -/
 theorem sharp_loss (tie : ℝ≥0 → Bool) (v b : ℝ≥0) :
@@ -183,21 +185,13 @@ least-index single-item Vickrey rule equals its two-bidder threshold utility wit
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Definition 14.2.2, p. 237, specifies second-price allocation and payment. The agreement with the least-index implementation for bidder zero is proved here. -/
 theorem vickrey_two (v b q : ℝ≥0) :
     vickreyUtility v ![(b : ℝ), (q : ℝ)] 0 = secondUtility (fun _ => true) v b q := by
-  let a : Fin 2 → ℝ := ![(b : ℝ), (q : ℝ)]
+  change (if vickreyWinner ![(b : ℝ), (q : ℝ)] = 0 then
+    (v : ℝ) - vickreyPrice ![(b : ℝ), (q : ℝ)] else 0) = _
+  rw [MechanismDesign.SingleItemPricing.vickreyWinner_finTwo,
+    MechanismDesign.SingleItemPricing.vickreyPrice_finTwo]
   by_cases h : q ≤ b
-  · have eligible : 0 ∈ (univ.filter fun i => ∀ j, a j ≤ a i) := by
-      apply mem_filter.mpr; refine ⟨mem_univ _, ?_⟩; intro j; fin_cases j <;> simp [a, h]
-    have win : vickreyWinner a = 0 := by
-      apply le_antisymm _ (Fin.zero_le _); exact min'_le _ _ eligible
-    have er : (univ : Finset (Fin 2)).erase 0 = {1} := by decide
-    have pay : vickreyPrice a = q := by simp [vickreyPrice, win, er, a]
-    change (if vickreyWinner a = 0 then (v : ℝ) - vickreyPrice a else 0) = _
-    rw [ite_eq_left win, pay]
-    simp [secondUtility, show q < b ∨ b = q from h.lt_or_eq.imp_right Eq.symm]
-  · have lose : vickreyWinner a ≠ 0 := by
-      intro e; have hh := vickreyWinner_max a 1; rw [e] at hh; exact h hh
-    change (if vickreyWinner a = 0 then (v : ℝ) - vickreyPrice a else 0) = _
-    rw [ite_eq_right lose]; simp [secondUtility, not_lt.mpr (le_of_not_ge h), (lt_of_not_ge h).ne]
+  · simp [secondUtility, h, show q < b ∨ b = q from h.lt_or_eq.imp_right Eq.symm]
+  · simp [secondUtility, h, not_lt.mpr (le_of_not_ge h), (lt_of_not_ge h).ne]
 
 private lemma winner_strict {W : (Fin 3 → ℝ≥0) → Fin 3}
     (legal : ∀ (a : Fin 3 → ℝ≥0) (j : Fin 3), a j ≤ a (W a)) (b h l : ℝ≥0)
@@ -211,10 +205,11 @@ private lemma winner_strict {W : (Fin 3 → ℝ≥0) → Fin 3}
   · exact False.elim ((lo.trans_lt strict).not_ge m)
 
 /-- **Third-price utility in the three-bidder game.**
-For one item and three finite nonnegative bids, a supplied rule selects a highest bidder.
-The winning bidder pays the third highest of the three bids, counting ties with multiplicity;
-this is their minimum. At a fixed nonnegative value $v$ the winner's utility is value minus
-this payment, and the other two bidders receive zero.
+For a rule $W$ assigning a bidder to each profile of three nonnegative bids, a bidder $i$
+and a value $v\ge0$, the utility at profile $a$ is $v-\min(a_0,a_1,a_2)$ if $W(a)=i$ and zero
+otherwise. When $W$ selects a bidder with a maximal bid, as the theorems below assume, this is
+bidder $i$'s utility in the one-item third-price auction: the winner pays the third highest of
+the three bids, counting ties with multiplicity, which is their minimum.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf), authors' version of December 13, 2016, Exercise 14.1, p. 264 (three-bidder third-price rule); §14.1.1, p. 234 (bid and utility conventions). The deterministic tie-rule formulation and the deviation tests below are proved here. -/
 noncomputable def thirdUtility (W : (Fin 3 → ℝ≥0) → Fin 3) (i : Fin 3) (v : ℝ≥0)
