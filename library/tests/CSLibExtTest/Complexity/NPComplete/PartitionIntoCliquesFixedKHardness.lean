@@ -7,7 +7,7 @@ LICENSE file in the root directory of this source tree.
 -/
 module
 
-import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesFixedKHardness
+public import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesFixedKHardness
 
 /-!
 # Tests for the SAT reduction to PARTITION INTO CLIQUES for every fixed K ≥ 3
@@ -40,18 +40,18 @@ example : Cslib.Complexity.PolyManyOneRed satDec (partitionIntoCliquesFixedKDec 
   satDec_polyManyOneRed_partitionIntoCliquesFixedK 5 (by decide)
 
 -- Concrete SAT inputs: satisfiable, unsatisfiable, and undecodable.
-private def satFormula : CNF := [[(0, true), (1, false)], [(0, false), (1, true)]]
+@[expose] public def satFormula : CNF := [[(0, true), (1, false)], [(0, false), (1, true)]]
 
-private def unsatFormula : CNF := [[(0, true)], [(0, false)]]
+@[expose] public def unsatFormula : CNF := [[(0, true)], [(0, false)]]
 
-private theorem satFormula_satisfiable : CNFSat satFormula := by
+public theorem satFormula_satisfiable : CNFSat satFormula := by
   refine ⟨fun _ => true, fun c hc => ?_⟩
   simp only [satFormula, List.mem_cons, List.not_mem_nil, or_false] at hc
   rcases hc with rfl | rfl
   · exact ⟨0, true, by simp, rfl⟩
   · exact ⟨1, true, by simp, rfl⟩
 
-private theorem unsatFormula_unsatisfiable : ¬ CNFSat unsatFormula := by
+public theorem unsatFormula_unsatisfiable : ¬ CNFSat unsatFormula := by
   rintro ⟨v, hv⟩
   have ht := hv [(0, true)] (by simp [unsatFormula])
   have hf := hv [(0, false)] (by simp [unsatFormula])
@@ -60,19 +60,19 @@ private theorem unsatFormula_unsatisfiable : ¬ CNFSat unsatFormula := by
   obtain ⟨_, _, ⟨rfl, rfl⟩, hf⟩ := hf
   simp_all
 
-private theorem sat_encoded_accepted : satDec (encodeCNF satFormula) = true := by
+public theorem sat_encoded_accepted : satDec (encodeCNF satFormula) = true := by
   classical
   have hx : encodeCNF satFormula ∈ SATLang := ⟨satFormula, rfl, satFormula_satisfiable⟩
   simp only [satDec, ite_eq_left hx]
 
-private theorem unsat_encoded_rejected : satDec (encodeCNF unsatFormula) = false := by
+public theorem unsat_encoded_rejected : satDec (encodeCNF unsatFormula) = false := by
   classical
   have hnot : ¬ IsSATEncoded (encodeCNF unsatFormula) := by
     rintro ⟨φ, he, hφ⟩
     exact unsatFormula_unsatisfiable (encodeCNF_injective he ▸ hφ)
   simp [satDec, SATLang, hnot]
 
-private theorem sat_undecodable_rejected : satDec [] = false := by
+public theorem sat_undecodable_rejected : satDec [] = false := by
   classical
   have hnot : ¬ IsSATEncoded [] := by
     rintro ⟨φ, he, _⟩

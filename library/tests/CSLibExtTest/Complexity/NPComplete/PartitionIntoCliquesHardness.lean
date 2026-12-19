@@ -8,13 +8,16 @@ LICENSE file in the root directory of this source tree.
 module
 
 import CSLibExt.Complexity.NPComplete.PartitionIntoCliquesHardness
+import CSLibExtTest.Complexity.NPComplete.PartitionIntoCliquesFixedKHardness
 
 /-!
 # Tests for the SAT reduction to PARTITION INTO CLIQUES
 
 Checks the proved reduction signature, verifies that the reduction separates satisfiable,
-unsatisfiable, and undecodable SAT inputs, and exercises boundary and degenerate instances of
-`partitionIntoCliquesDec`.
+unsatisfiable, and undecodable SAT inputs (reusing the shared SAT fixtures from
+`CSLibExtTest.Complexity.NPComplete.PartitionIntoCliquesFixedKHardness`), and exercises boundary
+edgeless instances, degenerate bounds (`K = 0` and `n < K`), malformed edge lists (duplicate edges
+and self-loops), and undecodable bit strings for `partitionIntoCliquesDec`.
 -/
 
 namespace CSLibExtTest.Complexity.NPComplete.PartitionIntoCliquesHardness
@@ -22,54 +25,12 @@ namespace CSLibExtTest.Complexity.NPComplete.PartitionIntoCliquesHardness
 open MetaMathlibExt.Complexity.NPComplete.PartitionIntoCliques
 open MetaMathlibExt.BitstringEncoding (bitDecode bitDecode_bitEncode bitEncode)
 open Cslib.CookLevin
+open CSLibExtTest.Complexity.NPComplete.PartitionIntoCliquesFixedKHardness
+  (satFormula unsatFormula sat_encoded_accepted unsat_encoded_rejected sat_undecodable_rejected)
 
--- The proved theorem, in the exact form of the retired wanted statement.
+-- The proved theorem.
 example : Cslib.Complexity.PolyManyOneRed satDec partitionIntoCliquesDec :=
   satDec_polyManyOneRed_partitionIntoCliques
-
--- Concrete SAT inputs: satisfiable, unsatisfiable, and undecodable.
-private def satFormula : CNF := [[(0, true), (1, false)], [(0, false), (1, true)]]
-
-private def unsatFormula : CNF := [[(0, true)], [(0, false)]]
-
-private theorem satFormula_satisfiable : CNFSat satFormula := by
-  refine ⟨fun _ => true, fun c hc => ?_⟩
-  simp only [satFormula, List.mem_cons, List.not_mem_nil, or_false] at hc
-  rcases hc with rfl | rfl
-  · exact ⟨0, true, by simp, rfl⟩
-  · exact ⟨1, true, by simp, rfl⟩
-
-private theorem unsatFormula_unsatisfiable : ¬ CNFSat unsatFormula := by
-  rintro ⟨v, hv⟩
-  have ht := hv [(0, true)] (by simp [unsatFormula])
-  have hf := hv [(0, false)] (by simp [unsatFormula])
-  simp only [List.mem_singleton, Prod.mk.injEq] at ht hf
-  obtain ⟨_, _, ⟨rfl, rfl⟩, ht⟩ := ht
-  obtain ⟨_, _, ⟨rfl, rfl⟩, hf⟩ := hf
-  simp_all
-
-private theorem sat_encoded_accepted : satDec (encodeCNF satFormula) = true := by
-  classical
-  have hx : encodeCNF satFormula ∈ SATLang := ⟨satFormula, rfl, satFormula_satisfiable⟩
-  simp only [satDec, ite_eq_left hx]
-
-private theorem unsat_encoded_rejected : satDec (encodeCNF unsatFormula) = false := by
-  classical
-  have hnot : ¬ IsSATEncoded (encodeCNF unsatFormula) := by
-    rintro ⟨φ, he, hφ⟩
-    exact unsatFormula_unsatisfiable (encodeCNF_injective he ▸ hφ)
-  simp [satDec, SATLang, hnot]
-
-private theorem sat_undecodable_rejected : satDec [] = false := by
-  classical
-  have hnot : ¬ IsSATEncoded [] := by
-    rintro ⟨φ, he, _⟩
-    have hd := decodeCNF_encodeCNF φ
-    rw [he] at hd
-    have hnil : decodeCNF [] = none := rfl
-    rw [hnil] at hd
-    cases hd
-  simp [satDec, SATLang, hnot]
 
 -- The reduction separates yes, no, and undecodable inputs.
 example :
