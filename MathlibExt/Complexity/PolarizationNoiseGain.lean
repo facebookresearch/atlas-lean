@@ -9,6 +9,7 @@ LICENSE file in the root directory of this source tree.
 module
 
 public import MathlibExt.Analysis.Fourier.BooleanCubeInfluence
+public import MathlibExt.Analysis.Fourier.BooleanCubeNoiseStability
 public import Mathlib.Algebra.Order.BigOperators.Expect
 import Mathlib.Tactic
 
@@ -33,10 +34,61 @@ private lemma sort_diff (r a b c d : ℝ) :
   · rw [min_eq_right h,max_eq_left h,min_eq_right k,max_eq_left k,
       abs_of_nonpos (sub_nonpos.mpr h),abs_of_nonpos (sub_nonpos.mpr k)]; unfold pairScore; ring
 
+/-- **Noise kernel on the cube.** For a real `r` and `x y : BoolCube n`,
+`splitNoiseKernel r x y = ∏ i, (1 + r * cubeVal (x i) * cubeVal (y i)) / 2`: each factor is
+$(1+r)/2$ when `x i = y i` and $(1-r)/2$ otherwise. -/
+noncomputable def splitNoiseKernel {n : ℕ} (r : ℝ) (x y : BoolCube n) : ℝ :=
+  ∏ i, (1 + r * cubeVal (x i) * cubeVal (y i)) / 2
+
+/-- **Noise stability with one distinguished bit.** For a real `r` and
+`g : Bool → BoolCube n → ℝ`, `splitNoiseStab r g` is the average over `x` of the sum over `y`
+of `splitNoiseKernel r x y` times
+`((1 + r) * (g false x * g false y + g true x * g true y) +
+(1 - r) * (g false x * g true y + g true x * g false y)) / 4`.
+It equals `boolNoiseStab r` of the function `z ↦ g (z 0) (Fin.tail z)` on `n + 1` bits
+(`splitNoiseStab_eq_boolNoiseStab`). -/
+noncomputable def splitNoiseStab {n : ℕ} (r : ℝ) (g : Bool → BoolCube n → ℝ) : ℝ :=
+  𝔼 x, ∑ y, splitNoiseKernel r x y *
+    (((1 + r) * (g false x * g false y + g true x * g true y) +
+      (1 - r) * (g false x * g true y + g true x * g false y)) / 4)
+
+/-- **Sorting one bit.** For `f : Bool → BoolCube n → ℝ`, `polarize f true x` is the larger and
+`polarize f false x` the smaller of `f false x` and `f true x`. -/
+noncomputable def polarize {n : ℕ} (f : Bool → BoolCube n → ℝ) : Bool → BoolCube n → ℝ :=
+  fun b x => if b then max (f false x) (f true x) else min (f false x) (f true x)
+
+private lemma sum_cube_succ {n : ℕ} (G : BoolCube (n + 1) → ℝ) :
+    ∑ z, G z = ∑ x : BoolCube n, (G (Fin.cons true x) + G (Fin.cons false x)) := by
+  rw [← (Fin.consEquiv fun _ => Bool).sum_comp, Fintype.sum_prod_type, Fintype.sum_bool,
+    ← sum_add_distrib]
+  rfl
+
+/-- **The split form is the library's noise stability.** For a real `r` and
+`f : Bool → BoolCube n → ℝ`, `splitNoiseStab r f = boolNoiseStab r F`, where
+`F : BoolCube (n + 1) → ℝ` is `F z = f (z 0) (Fin.tail z)`. -/
+theorem splitNoiseStab_eq_boolNoiseStab {n : ℕ} (r : ℝ) (f : Bool → BoolCube n → ℝ) :
+    splitNoiseStab r f = boolNoiseStab r (fun z : BoolCube (n + 1) => f (z 0) (Fin.tail z)) := by
+  classical
+  simp only [splitNoiseStab, boolNoiseStab, boolNoiseOp, Fintype.expect_eq_sum_div_card]
+  rw [sum_cube_succ]
+  simp only [sum_cube_succ (n := n) (fun y => _ * f (y 0) (Fin.tail y)), Fin.prod_univ_succ,
+    Fin.cons_zero, Fin.cons_succ, Fin.tail_cons, cubeVal_true, cubeVal_false,
+    splitNoiseKernel.eq_1]
+  simp only [Fintype.card_fun, Fintype.card_bool, Fintype.card_fin, Nat.cast_pow,
+    Nat.cast_ofNat]
+  rw [pow_succ', ← div_div]
+  congr 1
+  rw [sum_div]
+  refine sum_congr rfl fun x _ => ?_
+  rw [mul_sum, mul_sum, ← sum_add_distrib, sum_div]
+  refine sum_congr rfl fun y _ => ?_
+  ring
+
 /-- **Exact gain from sorting one bit in a two-query noise test.**
 Let a real response depend on a distinguished bit and $n$ other fair bits. Form a second
-input by independently retaining each bit with probability $(1+r)/2$, with $0<r<1$.
-Noise stability is the expected product of the two responses. Sort the two values over
+input by independently keeping each bit with probability $(1+r)/2$ and flipping it otherwise,
+with $0<r<1$. Noise stability (`splitNoiseStab`, equal to the library's `boolNoiseStab` of the
+response on $n+1$ bits) is the expected product of the two responses. Sort the two values over
 the distinguished bit on each fiber, putting the larger at true. If $d(x)$ is the true
 minus false response on fiber $x$, sorting gains exactly $r/4$ times the noisy-pair
 mean of $|d(x)d(y)|-d(x)d(y)$. Stability is unchanged precisely when all differences
@@ -48,22 +100,25 @@ exercise asks for monotonicity of stability under coordinate sorting. The exact 
 and its equality criterion for real responses are proved here. -/
 theorem polarization_noise_gain {n : ℕ} (r : ℝ) (hr : r ∈ Set.Ioo 0 1)
     (f : Bool → BoolCube n → ℝ) :
-    let w := fun (x y : BoolCube n) => ∏ i, (1+r*cubeVal (x i)*cubeVal (y i))/2
-    let stab := fun (g : Bool → BoolCube n → ℝ) => 𝔼 x, ∑ y, w x y *
-      (((1+r)*(g false x*g false y+g true x*g true y)+
-        (1-r)*(g false x*g true y+g true x*g false y))/4)
-    let g := fun b x => if b then max (f false x) (f true x) else min (f false x) (f true x)
     let d := fun x => f true x - f false x
-    stab g-stab f = r/4 * (𝔼 x, ∑ y,w x y*(|d x*d y|-d x*d y)) ∧
-      stab f ≤ stab g ∧ (stab g=stab f ↔ (∀ x,0≤d x) ∨ (∀ x,d x≤0)) := by
+    splitNoiseStab r (polarize f) - splitNoiseStab r f =
+        r/4 * (𝔼 x, ∑ y, splitNoiseKernel r x y*(|d x*d y|-d x*d y)) ∧
+      splitNoiseStab r f ≤ splitNoiseStab r (polarize f) ∧
+      (splitNoiseStab r (polarize f) = splitNoiseStab r f ↔ (∀ x,0≤d x) ∨ (∀ x,d x≤0)) := by
   classical
-  intro w stab g d
+  intro d
+  let w := splitNoiseKernel (n := n) r
+  let stab := splitNoiseStab (n := n) r
+  let g := polarize f
+  change stab g-stab f = r/4 * (𝔼 x, ∑ y,w x y*(|d x*d y|-d x*d y)) ∧
+      stab f ≤ stab g ∧ (stab g=stab f ↔ (∀ x,0≤d x) ∨ (∀ x,d x≤0))
   have wp x y : 0<w x y := prod_pos fun i _ => by
     cases u : x i <;> cases v : y i <;> simp [cubeVal] <;> linarith [hr.1,hr.2]
   let h x y := w x y*(|d x*d y|-d x*d y)
   have nn x y : 0≤h x y := mul_nonneg (wp x y).le (sub_nonneg.mpr (le_abs_self _))
   have eq : stab g-stab f = r/4 * (𝔼 x,∑ y,h x y) := by
-    dsimp only [stab]; rw [← expect_sub_distrib,mul_expect]; apply expect_congr rfl; intro x _
+    dsimp only [stab, splitNoiseStab]; rw [← expect_sub_distrib,mul_expect]
+    apply expect_congr rfl; intro x _
     rw [← sum_sub_distrib,mul_sum]; apply sum_congr rfl; intro y _
     have H := sort_diff r (f false x) (f true x) (f false y) (f true y)
     change w x y * pairScore r (min _ _) (max _ _) (min _ _) (max _ _) -
