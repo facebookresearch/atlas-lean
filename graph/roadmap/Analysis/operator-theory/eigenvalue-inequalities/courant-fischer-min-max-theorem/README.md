@@ -1,6 +1,7 @@
 # Courant–Fischer min–max theorem
 
 - [Rayleigh form of an operator](rayleigh-form.md)
+- [Continuous spectrum below a variational counting threshold](continuous-spectrum-below-a-variational-count-cutoff.md)
 - [Rayleigh form scales quadratically](rayleigh-form-smul.md)
 - [Eigenbasis expansion of the quadratic form of a self-adjoint operator](inner-self-apply-eq-expansion.md)
 - [Eigenbasis expansion of the Rayleigh form](rayleigh-form-eq-expansion.md)
