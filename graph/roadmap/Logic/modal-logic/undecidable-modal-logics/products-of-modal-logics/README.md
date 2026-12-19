@@ -17,6 +17,8 @@ Marx’s reduction uses a formula imposed as a global axiom: it constrains every
 - [Global satisfiability over bimodal product frames](global-satisfiability-over-product-frames.md)
 - [Global satisfiability is non-entailment of falsity](global-satisfiability-iff-not-entails-falsity.md)
 - [Global Kripke completeness of K × K over products](global-kripke-completeness-of-k-times-k.md)
+- [K × K is globally Kripke complete with respect to its frames](k-times-k-is-globally-kripke-complete.md)
+- [Countable rooted frames for \[K, K\] are p-morphic images of product frames](rooted-commutator-frames-are-p-morphic-images.md)
 - [Alt² product models](alt-squared-product-models.md)
 - [Marx’s quadrant-tiling formula](marx-quadrant-tiling-formula.md)
 - [Marx’s tiling formula characterizes quadrant tilings in Alt²](marx-quadrant-tiling-in-alt-squared.md)
