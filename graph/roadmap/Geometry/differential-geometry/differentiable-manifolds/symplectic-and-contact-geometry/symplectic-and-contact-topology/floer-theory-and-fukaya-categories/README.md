@@ -16,3 +16,5 @@ Connects with [A three-fixed-point Hamiltonian counterexample on a projective qu
 - [Twisted complexes and the split-closed derived category of an $A_\infty$-category](twisted-complexes-and-split-closed-derived-category.md)
 - [The Fukaya $A_\infty$-category of a symplectic manifold](fukaya-category-of-a-symplectic-manifold.md)
 - [Homological mirror symmetry for Calabi–Yau manifolds](homological-mirror-symmetry-bridge.md)
+- [Degree-zero morphisms for elliptic line-bundle mirrors](degree-zero-morphisms-for-elliptic-line-bundle-mirrors.md)
+- [The elliptic Fukaya product for slopes 0, 1, and 2](elliptic-fukaya-product-for-slopes-zero-one-and-two.md)
