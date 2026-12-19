@@ -11,7 +11,7 @@ Equivalently, the equation has no solution in nonzero natural numbers, since a n
 ## Proof depends on
 
 - [Fermat’s equation at primes at least five](fermat-prime-exponents/fermat-equation-at-primes-at-least-five.md)
-- [Vanishing of weight-two cusp forms at level two](../../modular-forms-q-series/modular-forms/weight-two-cusp-forms-on-2/s2-gamma0-2-eq-zero.md)
+- [Vanishing of weight-two cusp forms at level two](../../modular-forms-q-series/modular-forms/hecke-theory-eisenstein-series-newforms-congruences/weight-two-cusp-forms-on-2/s2-gamma0-2-eq-zero.md)
 
 ## Proof outline
 
