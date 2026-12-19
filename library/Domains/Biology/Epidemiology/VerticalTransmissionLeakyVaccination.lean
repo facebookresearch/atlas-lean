@@ -47,8 +47,8 @@ All results hold for admissible parameters (`Params.IsAdmissible`).
   next-generation splitting; `ngm_eq`: `F V⁻¹` has rank at most one, with `(E, E)` entry `R₀`;
   `R0_eq_ngm`: `ρ(F V⁻¹) = R_E + R_I + R_L` (Eq. (4)).
 * `RE_lt_one`: `R_E < 1`, so vertical transmission alone cannot sustain the infection;
-  `susceptiblePool_strictAntiOn`, `R0_strictAntiOn`: for `κ < 1`, the pool `S₀ + κ V₀` and
-  `R₀` strictly decrease in `ε`.
+  `susceptiblePool_strictAntiOn`, `R0_strictAntiOn`: for `κ < 1`, the pool `S₀ + κ V₀` strictly
+  decreases in `ε`, and when `β > 0` as well, `R₀` strictly decreases in `ε`.
 * Theorem 1: `isHurwitz_dfeJacobian_iff` (the linearized threshold), `dfe_decay_of_R0_lt_one`
   (local exponential stability for `R₀ < 1`), `dfe_unstable_of_one_lt_R0` and `dfe_unstable`
   (instability for `R₀ > 1`).
@@ -56,9 +56,9 @@ All results hold for admissible parameters (`Params.IsAdmissible`).
   equilibrium in `Ω`) and `existsUnique_endemic` (for `R₀ > 1`, exactly one equilibrium in `Ω`
   has `E > 0`).
 
-Theorems 2 and 3 of the source, the global stability of `P₀` for `R₀ ≤ 1` and of the endemic
-equilibrium for `ρ = ε₁ = 0`, are stated in
-`WantedExt.Biology.Epidemiology.VerticalTransmissionLeakyVaccinationWanted`.
+Theorems 2 and 3 of the source are proved in
+`Domains.Biology.Epidemiology.VerticalTransmissionLeakyVaccinationStability`
+(`dfe_globallyStable` and `endemic_globallyStable`).
 
 ## Proofs
 
