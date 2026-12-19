@@ -76,13 +76,23 @@ private theorem bit_regret (p : ℝ) (a b : Bool) :
     rw [ite_eq_right h,min_eq_left hm,abs_of_nonneg ha]
     cases a <;> cases b <;> norm_num <;> ring
 
-/-- **Exact distortion of an uncoded uniform word under additive binary noise.**
-A uniform `n`-bit word is transmitted unchanged, independently of a noise word with law `ν`.
-The receiver sees their coordinatewise XOR. To minimize expected total Hamming distance, flip
-received bit `i` if its noise probability `p i` exceeds one half, and keep it otherwise.
-For any block decoder, departing from this rule costs `|1 - 2 * p i|` at that coordinate,
-averaged over received words. Every minimizer agrees with the rule at every nontied coordinate;
-at a tie it may use the entire received word. The noise coordinates need not be independent.
+/-- **Exact total Hamming risk of an uncoded uniform word under additive binary noise.**
+A uniform `n`-bit word `x` is transmitted unchanged, independently of a noise word `z` with law
+`ν`; the noise coordinates may depend on each other. The receiver sees `y`, the coordinatewise XOR
+of `x` and `z`. Let `p i` be the probability that `z i` is `true`. The risk `R f` of a decoder `f`,
+which maps the whole received word to an estimate, is the expected total Hamming distance between
+`f y` and `x` (the number of wrong coordinates, not divided by `n`). Let `best` be the rule that
+flips received bit `i` when `p i > 1/2` and keeps it otherwise. Then:
+* for every decoder `f`, `R f` equals `∑ i, min (p i) (1 - p i)` plus the average, over the `2 ^ n`
+  received words `y`, of the sum of `|1 - 2 * p i|` over the coordinates `i` with
+  `f y i ≠ best y i`;
+* `R best = ∑ i, min (p i) (1 - p i)`, and `R best ≤ R f` for every decoder `f`;
+* `R f = R best` if and only if `f y i = best y i` for every received word `y` and every coordinate
+  `i` with `p i ≠ 1/2`; at a coordinate with `p i = 1/2`, `f` may use the whole received word.
+
+In particular, if every `p i` equals some `δ ≤ 1/2` (as for a binary symmetric channel with
+crossover probability `δ`), the minimum is `n * δ`, that is `δ` per bit when `n > 0`; when `n = 0`
+every risk is `0`.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, §26.4, pp. 520–521, Figure 26.2, discusses direct transmission of fair
