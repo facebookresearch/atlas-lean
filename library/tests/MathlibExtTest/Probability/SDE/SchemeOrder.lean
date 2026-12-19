@@ -63,10 +63,13 @@ example (ν : Measure ℝ) {β : ℝ} (hβ : 0 < β) :
     HasWeakOrder (fun _ ↦ ν) ν {g | Integrable g ν} β :=
   ⟨hβ, fun _ hg ↦ ⟨hg, 0, 0, fun N _ _ ↦ ⟨hg, by simp⟩⟩⟩
 
--- Laws of approximations on one probability space, as `HasWeakOrder` takes them.
-example (P : Measure Ω) (X : Ω → ℝ) {β : ℝ} (hβ : 0 < β) :
-    HasWeakOrder (fun _ ↦ P.map X) (P.map X) {g | Integrable g (P.map X)} β :=
-  ⟨hβ, fun _ hg ↦ ⟨hg, 0, 0, fun N _ _ ↦ ⟨hg, by simp⟩⟩⟩
+-- A nonzero error: point masses at `1 / N` approach the point mass at `0` with weak order `1`
+-- for the test function `id`, since `|1 / N - 0| = N^(-1)`.
+example : HasWeakOrder (fun N : ℕ ↦ Measure.dirac ((N : ℝ)⁻¹)) (Measure.dirac 0) {id} 1 := by
+  refine ⟨one_pos, ?_⟩
+  rintro g rfl
+  refine ⟨integrable_dirac (by simp), 1, 0, fun N _ _ ↦ ⟨integrable_dirac (by simp), ?_⟩⟩
+  simp [integral_dirac, Real.rpow_neg_one]
 
 -- A nonintegrable test function rules out every order.
 example {β : ℝ} :

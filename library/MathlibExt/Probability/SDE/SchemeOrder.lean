@@ -40,7 +40,7 @@ depending on `g`; only the laws enter.
 * [D. J. Higham, *An algorithmic introduction to numerical simulation of stochastic differential
   equations* (§5)][higham2001algorithmic]
 * [S. Larsson, *Numerical Methods for Stochastic ODEs* (§§1.2, 2.2)][larsson2009numerical]
-* [M. B. Giles, *Multilevel Monte Carlo methods* (§5.1)][giles2015multilevel]
+* [M. B. Giles, *Multilevel Monte Carlo methods* (§5.1, p. 29)][giles2015multilevel]
 -/
 
 @[expose] public section
@@ -75,15 +75,18 @@ Theorem 5, bound (26), p. 5, and the sentence introducing (27), p. 6)][larsson20
 $\mathbb E\,|Y_n - X(t_n)|$ by $C h^{1/2}$ for Euler's method and calls this strong (pathwise)
 convergence of order $h^{1/2}$. The conditions $\gamma > 0$, $N \ge 1$ and $N \ge N_0$, and the
 steps $\Delta = T / N$, are this definition's conventions.
-[M. B. Giles, *Multilevel Monte Carlo methods* (§5.1)][giles2015multilevel] uses the strong error
-of the Euler–Maruyama discretisation in its mean-square form.
+[M. B. Giles, *Multilevel Monte Carlo methods* (§5.1, p. 29)][giles2015multilevel] uses the strong
+error of the Euler–Maruyama discretisation in its mean-square form.
 
 Source claims: Higham states that the Euler–Maruyama method has strong order $1/2$ under
 suitable conditions on the coefficients, and order $1$ when there is no noise and the initial
-value is constant (§5, p. 534). Larsson proves the order $1/2$ for Euler's method under global
-Lipschitz conditions on the coefficients, a Lipschitz condition in time, a second-moment bound on
-the initial value and a bound on the initial error, and the order $1$ when $\sigma = 0$ (§1.2,
-Theorem 5, the sentence introducing (27) and the remark after it, pp. 5–7). -/
+value is constant (§5, p. 534). Larsson proves the order $1/2$ for Euler's method under the
+standing assumptions of §1.1 (continuous coefficients with the global Lipschitz condition (4) and
+the linear growth bound (5), p. 1), for the strong solution of the existence theorem, which
+assumes the initial value independent of the Brownian motion (Theorem 1, p. 2), and under a
+Lipschitz condition in time (22), a second-moment bound on the initial value and a bound on the
+initial error, and the order $1$ when $\sigma = 0$ (§1.2, Theorem 5, the sentence introducing
+(27) and the remark after it, pp. 5–7). -/
 def HasStrongOrder (P : Measure Ω) (X : Ω → ℝ) (Xh : ℕ → Ω → ℝ) (γ : ℝ) : Prop :=
   0 < γ ∧ ∃ C : ℝ, ∃ N₀ : ℕ, ∀ N : ℕ, 1 ≤ N → N₀ ≤ N →
     ∫⁻ ω, ‖Xh N ω - X ω‖ₑ ∂P ≤ ENNReal.ofReal (C * (N : ℝ) ^ (-γ))
@@ -242,14 +245,14 @@ coarse approximation on the same probability space, a mean-square bound for each
 bounds the second moment of the difference of their payoffs; for `g = id` and `K = 1`, it
 bounds $\mathbb E\,|Y - Z|^2$.
 
-Source: [M. B. Giles, *Multilevel Monte Carlo methods* (§5.1)][giles2015multilevel] bounds the
-variance of $P - P_\ell$ by $K^2\, \mathbb E\, \|S - \widehat S_\ell\|^2$ for a $K$-Lipschitz
+Source: [M. B. Giles, *Multilevel Monte Carlo methods* (§5.1, p. 29)][giles2015multilevel] bounds
+the variance of $P - P_\ell$ by $K^2\, \mathbb E\, \|S - \widehat S_\ell\|^2$ for a $K$-Lipschitz
 payoff, and the variance of $P_\ell - P_{\ell - 1}$ by twice the sum of the variances of $P -
 P_\ell$ and $P - P_{\ell - 1}$; this second-moment form is derived here.
 
 Source claims: Giles states that under the usual conditions on the equation the Euler–Maruyama
 approximation with step $h$ satisfies $\mathbb E\,\|S - \widehat S\|^2 = O(h)$, so that for a
-Lipschitz payoff the variance of $P_\ell - P_{\ell - 1}$ is $O(h_\ell)$ (§5.1). -/
+Lipschitz payoff the variance of $P_\ell - P_{\ell - 1}$ is $O(h_\ell)$ (§5.1, p. 29). -/
 theorem lintegral_eNorm_lipschitz_sub_sq_le {P : Measure Ω} {X Y Z : Ω → ℝ}
     (hX : AEMeasurable X P) (hY : AEMeasurable Y P) {g : ℝ → ℝ} {K : ℝ≥0}
     (hg : LipschitzWith K g) :
