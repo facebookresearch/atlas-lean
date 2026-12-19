@@ -8,7 +8,7 @@ Then $L$ is constant along each solution of $x'=f(x)$: for any two times $s,t$ i
 
 ## Depends on
 
-- [Classical solution of a first-order initial value problem](../../../maximal-solutions-and-global-existence/solution-of-a-first-order-initial-value-problem.md): the right-hand side here is autonomous.
+- [Classical solution of a first-order initial value problem](../../../existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/solution-of-a-first-order-initial-value-problem.md): the right-hand side here is autonomous.
 - [Continuous differentiability on a set](../../../../calculus-in-normed-spaces/smooth-maps/continuous-differentiability-on-a-set.md)
 - [Fréchet derivative at a point](../../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md)
 

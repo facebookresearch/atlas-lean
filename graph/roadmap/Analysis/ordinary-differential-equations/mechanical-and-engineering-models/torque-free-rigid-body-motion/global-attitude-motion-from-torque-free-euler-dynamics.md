@@ -10,7 +10,7 @@ $\tfrac12\omega\cdot I\omega$ and $|I\omega|$ are constant, the inertial angular
 
 ## Depends on
 
-- [Classical solution of a first-order initial value problem](../../maximal-solutions-and-global-existence/solution-of-a-first-order-initial-value-problem.md)
+- [Classical solution of a first-order initial value problem](../../existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/solution-of-a-first-order-initial-value-problem.md)
 - [Positive definite matrix](../../../../LinearAlgebra/positive-definite-matrices/positive-definite-and-semidefinite-matrices/pos-def.md)
 - [Cross](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/cross.md): $[\omega]_\times$ acts by $v\mapsto\omega\times v$.
 - [First integrals from a vanishing Lie derivative](../../stability-and-bifurcation/lyapunov-s-direct-method/invariant-regions/first-integrals-from-a-vanishing-lie-derivative.md): for the energy, squared momentum, and the entries of $RR^{\mathsf T}$ and $R I\omega$.
@@ -19,14 +19,14 @@ $\tfrac12\omega\cdot I\omega$ and $|I\omega|$ are constant, the inertial angular
 
 - [A positive definite inertia determines the angular acceleration](../../../../Physics/classical-mechanics/rigid-bodies-and-mechanisms/rigid-body-motion-angular-momentum-and-euler-s-e/euler-solve-iff.md): take zero torque.
 - [Locally Lipschitz On of is Open](../../dependence-on-initial-data/locally-lipschitz-on-of-is-open.md): the coupled vector field in the ambient coordinates is polynomial.
-- [Picard–Lindelöf theorem with an explicit existence interval](../../picard-iteration/picard-lindelof-theorem.md): local existence and uniqueness.
+- [Picard–Lindelöf theorem with an explicit existence interval](../../existence-and-uniqueness-of-solutions/picard-iteration/picard-lindelof-theorem.md): local existence and uniqueness.
 - [Inner self cross](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/inner-self-cross.md): for kinetic energy.
 - [Inner cross self](../../../../LinearAlgebra/multilinear-algebra/cross-products-and-scalar-triple-products/inner-cross-self.md): for squared momentum.
 - [Intermediate value theorem](../../../real-functions/continuity-and-functional-equations/continuity-on-intervals/intermediate-value-theorem.md): the determinant of an orthogonal path cannot change sign.
 - [A continuous function attains its minimum on a nonempty compact set](../../../../Topology/compactness/extreme-value-theorem/exists-is-min-on.md): use the minimum of the energy on the unit sphere.
 - [The special orthogonal group is compact](../../../../GroupTheory/linear-groups/orthogonal-and-unitary-groups/is-compact-special-orthogonal-group.md): for the attitude factor.
 - [Time maps of a compact invariant region](../../../fixed-point-theory/equilibria-in-invariant-disks/time-maps-of-a-compact-invariant-region.md): apply in each time direction to the energy sublevel times the rotation group.
-- [Solutions of locally Lipschitz ODEs that leave every compact set](../../maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): the continuation criterion for the maximal solution.
+- [Solutions of locally Lipschitz ODEs that leave every compact set](../../existence-and-uniqueness-of-solutions/maximal-solutions-and-global-existence/ode-maximal-solution-exit-compact.md): the continuation criterion for the maximal solution.
 
 ## Expansion
 
