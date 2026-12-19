@@ -58,7 +58,7 @@ inverse, which is zero when the derivative has zero constant coefficient.
 ## iii. Table of contents
 
 - A. The normalized cylinder-current kernel.
-- B. Its short-distance coefficients and stress-tensor finite part.
+- B. Its short-distance coefficients and scalar finite part.
 - C. The formal Schwarzian calculation.
 
 ## iv. References
@@ -81,7 +81,7 @@ open PowerSeries
 /-! ## A. The normalized cylinder-current kernel -/
 
 /-- The complex formal series `reducedExp = Σₙ Xⁿ/(n+1)!`, with constant coefficient `1`.
-It is defined by these coefficients; `exp(X)-1 = X * reducedExp` is proved separately. -/
+It is defined by these coefficients and satisfies `exp(X)-1 = X * reducedExp`. -/
 noncomputable def reducedExp : PowerSeries ℂ :=
   mk fun n => algebraMap ℚ ℂ (1 / (n + 1).factorial)
 
@@ -172,7 +172,9 @@ lemma cylinderCurrent_mul_denominator (a : ℂ) :
     _ = scaledExp a := by rw [hu, one_pow, mul_one]
 
 /-- For every `a : ℂ`, multiplying `cylinderCurrent a` by `(exp(aX)-1)²` gives
-`a²X² exp(aX)`. This is the formal double-pole normalization of the analytic current kernel. -/
+`a²X² exp(aX)`. For nonzero `a`, this clears the denominator in the analytic
+current-kernel formula `a²X² exp(aX)/(exp(aX)-1)²`; the displayed formal identity also holds
+at `a = 0`. -/
 lemma cylinderCurrent_mul_scaledExp_sub_one_sq (a : ℂ) :
     cylinderCurrent a * (scaledExp a - 1) ^ 2 = C a ^ 2 * X ^ 2 * scaledExp a := by
   rw [scaledExp_sub_one, ← cylinderCurrent_mul_denominator a]
@@ -199,7 +201,8 @@ lemma cylinderCurrent_coeff_one (a : ℂ) : coeff 1 (cylinderCurrent a) = 0 := b
 
 /-- For every complex scale `a`, the coefficient of `X²` in `cylinderCurrent a` is
 `-a²/12`, where `cylinderCurrent a = exp(aX)Uₐ⁻²` and `Uₐ = Σₙ aⁿXⁿ/(n+1)!`.
-This formal short-distance coefficient is derived here. -/
+
+Source: The formal short-distance coefficient calculation is derived here. -/
 theorem cylinderCurrent_coeff_two (a : ℂ) : coeff 2 (cylinderCurrent a) = -a ^ 2 / 12 := by
   have hdiag : Finset.antidiagonal 2 = {(0, 2), (1, 1), (2, 0)} := rfl
   have hdiagOne : Finset.antidiagonal 1 = {(0, 1), (1, 0)} := rfl
@@ -211,8 +214,8 @@ theorem cylinderCurrent_coeff_two (a : ℂ) : coeff 2 (cylinderCurrent a) = -a ^
 
 /-- For `a : ℂ`, `currentRegularPart a = Σₙ cₙ₊₂Xⁿ`, where `cₙ` are the coefficients of
 `cylinderCurrent a = exp(aX)Uₐ⁻²` and `Uₐ = Σₙ aⁿXⁿ/(n+1)!`.
-This definition shifts the coefficients by two; the reconstruction identity
-`cylinderCurrent a = 1 + X² * currentRegularPart a` is proved separately. -/
+This definition shifts the coefficients by two and satisfies the reconstruction identity
+`cylinderCurrent a = 1 + X² * currentRegularPart a`. -/
 noncomputable def currentRegularPart (a : ℂ) : PowerSeries ℂ :=
   mk fun n => coeff (n + 2) (cylinderCurrent a)
 
@@ -292,10 +295,10 @@ lemma derivative_expMinusOne : derivative expMinusOne = exp ℂ := by
 The operation is `f‴(f′)⁻¹ - (3/2)(f″(f′)⁻¹)²` with formal derivatives and power-series
 inverse. Here `f′ = exp(X)` has constant coefficient `1`, so the inverse is a unit inverse.
 
-Source: [Fedor K. Popov, *LeanVOA: Formal Schwarzian of the exponential coordinate*
-][popov2026schwarzian], declaration `VOA.schwarzian_expMinusOne`. The definition and computation
-are adapted from Fedor K. Popov's code; credit also to the LeanVOA project of Popov and Leonardo
-Rastelli. -/
+Source: [Fedor K. Popov, *LeanVOA: Formal Schwarzian of the
+exponential coordinate*][popov2026schwarzian], declaration `VOA.schwarzian_expMinusOne`.
+The definition and computation are adapted from Fedor K. Popov's code; credit also to the
+LeanVOA project of Popov and Leonardo Rastelli. -/
 theorem schwarzian_expMinusOne : schwarzian expMinusOne =
     (-(1 / 2) : ℂ) • (1 : PowerSeries ℂ) := by
   have hd1 := derivative_expMinusOne
@@ -323,8 +326,8 @@ Source: [David Tong, *String Theory*
 (§4.4, (4.31)–(4.32), p. 84; §4.4.1, (4.33), p. 85)][tong2009stringcft].
 The unit-scale identification of the formal point-splitting constant with the Schwarzian
 is derived here, using the adapted exponential Schwarzian calculation in
-[Fedor K. Popov, *LeanVOA: Formal Schwarzian of the exponential coordinate*
-][popov2026schwarzian], declaration `VOA.schwarzian_expMinusOne`. -/
+[Fedor K. Popov, *LeanVOA: Formal Schwarzian of the
+exponential coordinate*][popov2026schwarzian], declaration `VOA.schwarzian_expMinusOne`. -/
 theorem half_constantCoeff_currentRegularPart_eq_schwarzian :
     (1 / 2 : ℂ) * constantCoeff (currentRegularPart 1) =
       (1 / 12 : ℂ) * constantCoeff (schwarzian expMinusOne) := by
