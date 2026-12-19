@@ -100,7 +100,9 @@ theorem sequentialComplexProductDifference_map_kernelSequence_shortExact
       (sequentialComplexProductDifference K b p hp)) :=
     splitSequentialComplexProductDifference_map_epi F K b s hs p hpX δ hδ
   exact ShortComplex.ShortExact.mk' (ShortComplex.kernelSequence_exact _)
-    (by infer_instance) (by infer_instance)
+    (by infer_instance)
+    (inferInstanceAs (Epi ((F.mapHomologicalComplex c).map
+      (sequentialComplexProductDifference K b p hp))))
 
 end AbelianTarget
 
