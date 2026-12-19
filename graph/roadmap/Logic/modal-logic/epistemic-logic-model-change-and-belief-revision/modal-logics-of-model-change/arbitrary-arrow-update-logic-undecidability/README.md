@@ -18,6 +18,7 @@ For a finite set of at least six agents, satisfiability for [arbitrary arrow upd
 - [The arbitrary arrow update formula with common knowledge of a Turing machine](turing-machine-formula.md)
 - [The formula of a Turing machine is satisfiable](turing-machine-formula-satisfiable.md)
 - [In models of the formula of a Turing machine, common knowledge of not ending holds exactly when the machine does not halt](common-knowledge-of-not-ending.md)
+- [The AAUL tiling formula is computable from the tile set](tiling-formula-computable.md)
 
 ## Sources
 
