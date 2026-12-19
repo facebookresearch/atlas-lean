@@ -234,19 +234,38 @@ function titlesOf(items) { return new Map(items.map(function (item) { return [it
 // The regions, from index.json, at their native size: the opening pose is zoom 1, top-aligned.
 // When the stage is too short for every region at a readable size (a phone with many regions),
 // the world grows downward and the map scrolls. The returned content box is the area the regions
-// are packed in.
-function packLevels(index, stage) {
-  var regions = summaries(index.regions), order = dependencyOrder(regions, index.region_edges || []);
-  var height = stage.h, root, content, packed;
+// are packed in. With `layers`, as packPart takes it, the links partDag keeps between the regions
+// (region_edges) are routed through the gaps, returned as `routes` with the zoom from which the map
+// draws them, and the regions are laid out in layers where packPart would lay out children so and
+// each keeps at least LAYERS_READ of the area strips give the middle region, since a smaller region
+// shrinks every level inside it. The world grows only while neither layout is readable: where the
+// strips fit, layers replace them only if they read fully, so they never push regions below the
+// fold that the strips would have shown.
+function packLevels(index, stage, layers) {
+  var regions = summaries(index.regions), edges = index.region_edges || [];
+  var order = dependencyOrder(regions, edges), weights = weightsOf(regions), titles = titlesOf(regions);
+  var dag = layers && order.length > 1 ? partDag(order, edges) : [], linked = new Set();
+  dag.forEach(function (edge) { linked.add(edge[0]); linked.add(edge[1]); });
+  var height = stage.h, root, content, packed, layered;
   for (var attempt = 0; attempt <= regions.length; attempt++) {
     root = {x: 0, y: 0, w: stage.w, h: height, unit: 1, depth: 0}; content = Object.assign(inset(root, PAD), {margin: PAD});
-    packed = packOrdered(order, weightsOf(regions), titlesOf(regions), content, 1);
-    if (packed.$readable) break;
+    packed = packOrdered(order, weights, titles, content, 1);
+    layered = order.length >= LAYERS_FROM && linked.size * 2 >= order.length ? packLayered(order, dag, titles, content, 1) : null;
+    if (layered && (layered.readable < LAYERS_READ || boxArea(layered.boxes[order[0]]) < LAYERS_READ * middleArea(packed) ||
+        (packed.$readable && layered.readable < 1))) layered = null;
+    if (packed.$readable || (layered && layered.readable >= 1)) break;
     height += MIN_H + GAP;
   }
-  var boxes = {};
-  for (var id in packed) boxes[id] = Object.assign({depth: 1, parent: null}, packed[id]);
-  return {root: root, content: content, boxes: boxes};
+  var source = layered ? layered.boxes : packed, boxes = {};
+  for (var id in source) boxes[id] = Object.assign({depth: 1, parent: null}, source[id]);
+  var area = Object.assign(layered ? layered.area : Object.assign({}, content), {trunks: true});
+  var routes = dag.length ? clearRoutes(boxes, dag, area) : [];
+  return {root: root, content: content, boxes: boxes, routes: routes, routeZoom: routeZoom(routes, 1)};
+}
+function boxArea(box) { return box.w * box.h; }
+function middleArea(boxes) {
+  var areas = Object.keys(boxes).map(function (key) { return boxArea(boxes[key]); }).sort(function (a, b) { return a - b; });
+  return areas[areas.length >> 1];
 }
 
 // The links between a part's children that the map draws at rest, as edges [user, used, statement, proof]. Children
@@ -256,8 +275,8 @@ function packLevels(index, stage) {
 // (reachable through kept links) goes. What is left is a DAG.
 var DAG_IN = 3, DAG_SHARE = 0.25;
 // The fewest children laid out in layers; fewer, or ones the kept links between them mostly leave out, keep their
-// strips, as do layers whose boxes would read worse than LAYERS_READ of the strips' middle box, or whose own-results
-// box would show its cards smaller than LAYERS_READ of their size in strips.
+// strips, as do layers whose boxes would read worse than LAYERS_READ of the readable minimum (MIN_W by MIN_H pixels
+// at the part's fit), or whose own-results box would show its cards smaller than LAYERS_READ of their size in strips.
 var LAYERS_FROM = 4, LAYERS_READ = 0.9;
 function partDag(ids, edges) {
   var alive = new Set(ids), sums = new Map();
@@ -393,10 +412,11 @@ function packLayered(order, dag, titles, content, unit) {
 // between its results and theirs, and comes first where that leaves the order open. The links
 // partDag keeps are routed through the gaps once, on the result's `$routes`. Where the ones
 // between two children reach at least half of four or more children, the children are laid out
-// in layers (packLayered), unless that leaves their boxes, or the part's own result cards, much
-// harder to read than strips; otherwise they are packed as strips by their size, which then also
-// say how big each is. Layers and the at-rest links come only with `layers` (the Graph page's Display › Syllabus); without
-// it the children are strips, as before.
+// in layers (packLayered), unless their boxes would not read well at the part's fit, or the part's
+// own result cards would come out much smaller than in strips (LAYERS_READ); otherwise they are
+// packed as strips by their size, which then also say how big each is. Layers and the at-rest links
+// come only with `layers` (the Graph page's Display › Syllabus); without it the children are strips,
+// as before.
 function packPart(partData, box, stage, layers) {
   var items = summaries(partData.children || []), own = (partData.results || []).length;
   var id = partData.part.id, ownId = id + "#results", content = contentOf(box), boxes = {};
@@ -413,13 +433,8 @@ function packPart(partData, box, stage, layers) {
   dag.forEach(function (edge) { if (edge[0] !== ownId && edge[1] !== ownId) { linked.add(edge[0]); linked.add(edge[1]); } });
   var layered = items.length >= LAYERS_FROM && linked.size * 2 >= items.length ? packLayered(order, dag, titles, content, unit) : null;
   var strips = packOrdered(order, weights, titles, content, unit);
-  if (layered) {
-    var reads = Object.keys(strips).map(function (key) {
-      return Math.min(strips[key].w / (MIN_W * unit), strips[key].h / (MIN_H * unit));
-    }).sort(function (a, b) { return a - b; });
-    if (layered.readable < LAYERS_READ * Math.min(1, reads[reads.length >> 1]) ||
-        (own && cardScale(partData, layered.boxes[ownId]) < LAYERS_READ * cardScale(partData, strips[ownId]))) layered = null;
-  }
+  if (layered && (layered.readable < LAYERS_READ ||
+      (own && cardScale(partData, layered.boxes[ownId]) < LAYERS_READ * cardScale(partData, strips[ownId])))) layered = null;
   var packed = layered ? layered.boxes : strips;
   for (var child in packed) {
     boxes[child] = Object.assign({depth: box.depth + 1, parent: id}, packed[child]);
