@@ -27,3 +27,5 @@ The Cauchy problem for the one-dimensional wave equation $u_{tt} = u_{xx}$ on $\
 ## Interface measurements
 
 - [Admissible echo records of an equal-time layered string](admissible-echo-records-of-an-equal-time-layered-string.md)
+- [Finite-order regularity of the wave on the line](regularity-of-line-waves-from-finite-order-data.md)
+- [Uniform stability in displacement and velocity for the wave on the line](uniform-stability-in-displacement-and-velocity.md)
