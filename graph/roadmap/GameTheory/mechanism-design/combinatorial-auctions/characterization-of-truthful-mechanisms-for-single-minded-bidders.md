@@ -11,7 +11,7 @@ At a finite cutoff the outcome at equality may be either win or loss. The statem
 
 **The source's claims beyond the statement above.**
 
-Blumrosen and Nisan, Lemma 11.9 (Lemma 1.9 in the authors' copy of the chapter, quoted here): "A mechanism for single-minded bidders in which losers pay $0$ is incentive compatible if and only if it satisfies the following two conditions: (i) Monotonicity: A bidder who wins with bid $(S^*_i, v^*_i)$ keeps winning for any $v'_i > v^*_i$ and for any $S'_i \subset S^*_i$ (for any fixed settings of the other bids). (ii) Critical Payment: A bidder who wins pays the minimum value needed for winning: the infimum of all values $v'_i$ such that $(S^*_i, v'_i)$ still wins."
+Blumrosen and Nisan, Lemma 11.9 (Lemma 1.9 in the authors' copy of the chapter, read here): for single-minded bidders, a mechanism under which losing bidders pay $0$ is incentive compatible exactly when it meets two conditions, (i) Monotonicity: a bidder winning with bid $(S^*_i, v^*_i)$ still wins with any $v'_i > v^*_i$ and any $S'_i \subset S^*_i$, the other bids being held fixed; (ii) Critical Payment: a winning bidder pays the least value with which it would still win, the infimum of the $v'_i$ for which $(S^*_i, v'_i)$ wins.
 
 ## Depends on
 
