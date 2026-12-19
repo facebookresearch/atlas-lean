@@ -12,7 +12,7 @@ The supremum is in the extended reals and may equal $-\infty$.
 
 - [Closed analytic discs and the compactness condition for their images](closed-analytic-discs.md)
 - [Plurisubharmonicity on an open set by restriction to complex lines](../../complex-hessian/line-tests-for-plurisubharmonicity/plurisubharmonic-on-an-open-set.md)
-- [Extended-real subharmonic comparison on an open plane set](../../../../potential-theory/upper-circle-means-and-removal-on-the-zero-set/harmonic-majorants-on-closed-discs.md)
+- [Extended-real subharmonic comparison on an open plane set](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/upper-circle-means-and-removal-on-the-zero-set/harmonic-majorants-on-closed-discs.md)
 - [Least upper bound of a subset](../../../../../Order/ordered-sets/supremum.md)
 
 ## Proof depends on
@@ -20,7 +20,7 @@ The supremum is in the extended reals and may equal $-\infty$.
 - [Pointwise smooth majorants for extended-valued plurisubharmonic data](../../complex-hessian/smooth-majorants-of-plurisubharmonic-functions/pointwise-smooth-majorants-for-extended-valued-data.md)
 - [A C² plurisubharmonic function has semipositive complex Hessian](../../complex-hessian/line-tests-for-plurisubharmonicity/plurisubharmonic-implies-semipositive-hessian.md)
 - [A semipositive complex Hessian makes a C² function plurisubharmonic](../../complex-hessian/line-tests-for-plurisubharmonicity/semipositive-hessian-implies-plurisubharmonic.md)
-- [Local circle submeans characterize extended-real subharmonicity](../../../../potential-theory/upper-circle-means-and-removal-on-the-zero-set/local-circle-submean-test.md)
+- [Local circle submeans characterize extended-real subharmonicity](../../../../potential-theory/uniqueness-and-growth-of-harmonic-functions/upper-circle-means-and-removal-on-the-zero-set/local-circle-submean-test.md)
 - [Boundary maximum principle for subharmonic functions](../../../../potential-theory/subharmonic-functions/subharmonic-boundary-maximum-principle.md): the boundary data need only give an upper limit bound.
 
 ## Expansion
