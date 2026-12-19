@@ -1,6 +1,6 @@
 # Shelves
 
-A shelf is a set with a binary operation $x \cdot y$ satisfying $x \cdot (y \cdot z)=(x \cdot y) \cdot (x \cdot z)$ for all triples.
+A shelf consists of a set $A$ and a binary operation $\cdot:A\times A\to A$ such that $x\cdot(y\cdot z)=(x\cdot y)\cdot(x\cdot z)$ for every $x,y,z\in A$.
 
 ## Idea
 
