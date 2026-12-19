@@ -26,3 +26,4 @@ Projective, free and finitely generated modules over commutative rings and modul
 - [Finitely generated torsion-free modules over a Dedekind domain are projective](projective-of-is-dedekind-domain-of-is-t.md)
 - [A surjection compatible with a free module action is bijective](bijective-of-surjective-of-smul-eq.md)
 - [Descent coface maps](descent-coface-maps/README.md)
+- [Injectivity of base change for a linear map whose cokernel is flat over the base](flat-cokernel-base-change/README.md)

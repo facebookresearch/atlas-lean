@@ -8,6 +8,8 @@ A good expansion of this node links each result it uses: Homotopy group π_n(X, 
 
 ## Depends on
 
+- [Homotopy group π_n(X, x_0), n ≥ 1: the homotopy classes of maps (I^n, ∂I^n) → (X, x_0), with the sum given by concatenation in the first coordinate](../../homotopy-theory/higher-homotopy-groups/homotopy-group.md)
+- [For $n \ge 1$, $\pi_n(X, x_0)$ is in bijection with based homotopy classes of maps $(S^n, s_0) \to (X, x_0)$, via $I^n/\partial I^n \cong S^n$](../../homotopy-theory/higher-homotopy-groups/homotopy-group-based-sphere-maps.md)
 - [Homotopic maps induce the same maps on singular homology](../singular-homology/homology-homotopy-invariance.md)
 - [Homology groups of spheres](../singular-homology/homology-of-spheres.md)
 - [Singular chain complex functor](../singular-chain-complex-functor.md)
