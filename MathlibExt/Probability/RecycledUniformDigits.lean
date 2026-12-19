@@ -147,8 +147,9 @@ theorem persists (b m t : ℕ) (x : Fin (b ^ t)) (d : Fin b) (y : Fin m)
 
 /-- **Exact prefix counts, including the conditional residual law.** For a positive target
 size, each label has exactly the integer quotient of $b^t$ by $m$ accepted prefixes, while the
-unresolved count is the remainder. Each residual rank occurs once; given nontermination and a
-positive residual range, the residual index is therefore uniform, not reset to a fresh trial.
+unresolved count is the remainder. By `residual`, each residual rank occurs for exactly one
+prefix; so, conditional on still being unresolved after $t$ digits (when the remainder is
+positive), the residual index is uniform, not reset to a fresh trial.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 Problem 2.2, p. 41, asks for simulation robustness. These exact per-depth multiplicities of a
@@ -219,15 +220,16 @@ theorem optimal {b m t : ℕ} (hb : 1 < b) (hm : 0 < m) (f : Fin (b ^ t) → Opt
   have h := total f; have e := Nat.div_add_mod (b^t) m
   apply div_le_div_of_nonneg_right _ hB.le; exact_mod_cast (counts b m t hm).2.trans_le (by omega)
 
-/-- **Exact tail, eventual uniformity and almost-sure termination.** For iid digits from a
-finite base $b\ge2$ and positive finite target $m$, the depth-$t$ tail is $(b^t\bmod m)/b^t$.
-It tends to zero. By persistence the increasing cylinder event for each published label has
-limiting mass exactly $1/m$. These are stopping-time probabilities, not a fixed-time simulator
-conditioned on succeeding; when $m=1$ there is no pending mass from depth zero onward.
+/-- **Exact tail and limits of the finite-prefix masses.** For a base $b\ge2$ and a positive
+target size $m$, the fraction of the $b^t$ depth-$t$ prefixes that the decoder leaves unresolved
+is exactly $(b^t\bmod m)/b^t$, and it tends to zero as $t\to\infty$. For each label, the
+fraction of depth-$t$ prefixes that publish it tends to $1/m$. These are limits of masses of
+finite prefixes; no infinite digit stream or stopping time is defined here. In particular, when
+$m=1$ the unresolved fraction is zero at every depth.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-Problem 2.2, p. 41, does not assert optimal exact sampling or a tail formula. The cylinder limits
-here are for this specific finite-target digit procedure. -/
+Problem 2.2, p. 41, does not assert optimal exact sampling or a tail formula. The tail formula and
+the limits are derived here for this specific finite-target digit procedure. -/
 theorem eventual (b m : ℕ) (hb : 1 < b) (hm : 0 < m) :
     let tail := fun t ↦ mass (readDigit b m t) none
     (∀ t, tail t = (↑(b^t%m) : ℝ)/(b : ℝ)^t) ∧ Tendsto tail atTop (𝓝 0) ∧
@@ -249,16 +251,20 @@ theorem eventual (b m : ℕ) (hb : 1 < b) (hm : 0 < m) :
     field_simp; linarith
   simp_rw [H]; simpa using (tendsto_const_nhds (x := (1 : ℝ)) |>.sub hlim).div_const (m : ℝ)
 
-/-- **Expected digit count and a base-dependent overhead.** Sum the cylinder tails to get the
-expected stopping time. For finite base $b\ge2$, target $m>0$, and any integer $k$ with
-$m\le b^k$, this series converges and is at most $k+b/(b-1)$. The expected cost is no larger
-than for any extendible competitor with finite mean: each individual label's partial mass is
-bounded by $1/m$, but labels need not be equally likely at any finite cutoff. The truncated
-mean comparison holds even when the competing mean is infinite.
+/-- **Tail sums of the unresolved fraction, with a base-dependent overhead.** For a base
+$b\ge2$, a positive target size $m$ and any natural $k$ with $m\le b^k$, the unresolved
+fractions at all depths $t$ form a summable series whose sum is at most $k+b/(b-1)$. Now take
+any competitor: for each depth $t$, a map sending each depth-$t$ prefix to a label or to
+"unresolved", such that at every depth each label is published on at most a fraction $1/m$ of
+the prefixes. Then for every $K$, the sum of the recycled sampler's unresolved fractions over
+the depths $t<K$ is at most the same sum for the competitor; and if the competitor's unresolved
+fractions are summable, the whole series for the recycled sampler is at most the competitor's.
+These are sums of finite-prefix tail masses; their identification with an expected number of
+digits is not formalized here.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-Problem 2.2, p. 41, asks about computational robustness. The tail-sum optimum and additive
-expected-digit estimate here concern only one exact uniform draw. -/
+Problem 2.2, p. 41, asks about computational robustness. The tail-sum bound and comparison here
+concern only one exact uniform draw and are derived here. -/
 theorem mean (b m k : ℕ) (hb : 1 < b) (hm : 0 < m) (hk : m ≤ b ^ k) :
     let tail := fun t ↦ mass (readDigit b m t) none
     Summable tail ∧ (∑' t, tail t) ≤ k + (b : ℝ)/(b-1) ∧
