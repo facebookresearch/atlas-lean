@@ -27,7 +27,7 @@
 - [Same Heap](same-heap.md)
 - [Natural Semantics](natural-semantics.md)
 - [Launchbury's natural semantics for lazy evaluation](launchbury-s-natural-semantics-for-lazy.md)
-- [Correctness of the Krivine machine](correctness-of-the-krivine-machine.md)
+- [Krivine machine correctness](krivine-machine-correctness/README.md)
 - [The Krivine machine computes weak head reduction](krivine-machine-computes-weak-head-reduction.md)
 - [Call-by-value and call-by-name agree on simply typed terms](call-by-value-and-call-by-name-agree-on-simply.md)
 - [An ML fragment with integer references](an-ml-fragment-with-integer-references.md)

@@ -11,14 +11,35 @@ Krivine's machine evaluates lambda terms by weak head reduction, that is, call-b
 
 Consequently the machine computes weak head reduction correctly. If a closed term $t$ weak-head reduces to $a\,t_1 \cdots t_k$ with $a$ a constant, then running the compiled form of $t$ from the empty environment and the empty stack ends in $a$ applied to the compiled $t_1, \dots, t_k$.
 
+The variable position $k$ in $\langle\nu,k\rangle$ starts at one. It corresponds to slot $k-1$ in the linked definitions.
+
 ## Depends on
 
-None.
+- [Term](term.md)
+- [Closed](closed.md)
+- [Closure](closure.md)
+- [Env](env.md)
+- [State](state.md)
+- [Lookup](lookup.md)
+- [Step](step.md)
+- [Decode](decode.md)
+- [Decode](decode-3.md)
+- [Head Step](head-step.md)
 
 ## Proof depends on
 
-- [Correctness of the Krivine machine](correctness-of-the-krivine-machine.md)
+- [Pushing a Krivine argument preserves the decoded term](krivine-machine-correctness/application.md)
+- [A successful Krivine lookup preserves the decoded term](krivine-machine-correctness/variable.md)
+- [A Krivine abstraction step contracts one head block](krivine-machine-correctness/abstraction.md)
+
+## Expansion
+
+This page becomes ready once the passage from single steps to whole runs is recorded as pages and linked here. The three linked results give a forward simulation of one machine step at a time; they do not by themselves give the conclusion above. A good expansion states:
+
+- that the execution of the compiled term from the empty environment and the empty stack ends, and that its decoded terms along the run form a weak head reduction sequence;
+- how the final state compares with $a$ applied to the compiled $t_1,\dots,t_k$, distinguishing decoding from regrouping: decoding can produce adjacent abstraction blocks that compilation groups into one, so the comparison is between the underlying lambda terms, not a literal equality of raw grouped terms.
 
 ## Sources
 
-- J.-L. Krivine, "A call-by-name lambda-calculus machine", *Higher-Order and Symbolic Computation* 20(3):199–207, 2007, <https://www.irif.fr/~krivine/articles/lazymach.pdf>, Section 2: weak head reduction, closures, environments and stacks, the execution rules, the value of a closure, and Theorem 3 with the correctness remark that follows it.
+- J.-L. Krivine, [*A call-by-name lambda-calculus machine*](https://www.irif.fr/~krivine/articles/lazymach.pdf), author copy dated 4 October 2006, §2, pp. 5–7 for compilation, reduction, states, execution and decoding; p. 8 for Theorem 3 and the correctness remark immediately after it.
+- Published version: *Higher-Order and Symbolic Computation* 20(3) (2007), [199–207](https://doi.org/10.1007/s10990-007-9018-9) (not read; unverified).
