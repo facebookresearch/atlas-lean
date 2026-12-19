@@ -16,6 +16,10 @@ import Mathlib.Tactic
 /-!
 # Common components of stochastic kernels
 
+The shared part formalised here is a subprobability vector lying below every row of a finite
+stochastic table; it is not normalised into a common law with a stochastic residual. The
+composition and iteration results are upper bounds on the unshared mass, not exact decay rates.
+
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37; §4.2, Lemma 4.19, pp. 95–96. Vadhan gives a
 regular-graph spectral contraction and a matrix decomposition whose residual need not be
@@ -36,8 +40,8 @@ transition probabilities. This notation allows different finite input and output
 def Rows {A B : Type*} [Fintype B] (P : A → B → ℝ) := (∀ a b, 0 ≤ P a b) ∧ ∀ a, ∑ b, P a b = 1
 
 /-- **Common mass by destination.** For each destination take the least entry across the
-nonempty finite source space. Summing these numbers gives the amount available for a common
-refresh without making any residual entry negative.
+nonempty finite source space: `floorRow P y` is the minimum of `P x y` over all sources `x`.
+Their sum over destinations is the maximal shared subprobability mass of `maximum`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37; §4.2, Lemma 4.19, pp. 95–96. The spectral
@@ -63,9 +67,8 @@ theorem maximum (P : X → Y → ℝ) (h : Rows P) :
   · exact (sum_le_sum fun y _ ↦ hi (Classical.arbitrary X) y).trans_eq (h.2 _)
   · rintro _ ⟨v,_,hv,rfl⟩; exact sum_le_sum fun y _ ↦ le_inf' _ _ fun x _ ↦ hv x y
 
-/-- **Mass left after removing the common part.** For a stochastic table, subtract the sum
-of its column minima from one. This coefficient can be positive even if every two rows share
-substantial mass: the same common component must work for all rows.
+/-- **Unshared mass.** One minus the sum over destinations of the column minima `floorRow P`,
+that is, one minus the maximal shared subprobability mass of `maximum`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37; §4.2, Lemma 4.19, pp. 95–96. The coefficient here
@@ -80,10 +83,10 @@ Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~s
 row-matrix evolution. This rectangular composition is used in the common-mass argument. -/
 noncomputable def step (P : X → Y → ℝ) (Q : Y → Z → ℝ) (x : X) (z : Z) := ∑ y, P x y * Q y z
 
-/-- **Independent opportunities for a common refresh.** For stochastic tables on nonempty
-finite input and intermediate spaces, the unshared mass of their composition is at most the
-product of their unshared masses. The bound concerns all starting rows simultaneously; no
-reversibility or stationary law is needed.
+/-- **Unshared mass under composition.** For stochastic tables `P` and `Q` on finite spaces
+with nonempty input and intermediate spaces, the composition `step P Q` is a stochastic table,
+and its unshared mass is at most the product of the unshared masses of `P` and `Q`. This is an
+upper bound only.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37; §4.2, Lemma 4.19, pp. 95–96. Lemma 2.51 iterates
@@ -107,10 +110,10 @@ theorem compose (P : X → Y → ℝ) (Q : Y → Z → ℝ) (hp : Rows P) (hq : 
   dsimp [v] at hv; rw [sum_add_distrib,sum_comm,← mul_sum] at hv
   simp_rw [← mul_sum,hq.2,mul_one] at hv; unfold failure at *; linarith
 
-/-- **A homogeneous bound at every positive horizon.** For a finite nonempty state type,
-apply a stochastic kernel once and then $n$ more times. Its common-refresh failure mass is
-at most the one-step failure mass to power $n+1$. The estimate does not imply that a refresh
-must occur when all rows have no global overlap.
+/-- **Unshared mass of an iterated kernel.** For a stochastic table `P` on a finite nonempty
+state type and any `n`, the table obtained by applying `P` once and then `n` more times
+(`n + 1` steps in all) is stochastic, and its unshared mass is at most the unshared mass of `P`
+to the power $n+1$. This is an upper bound only.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.4.2, Definition 2.50 and Lemma 2.51, p. 37; §4.2, Lemma 4.19, pp. 95–96. The source gives

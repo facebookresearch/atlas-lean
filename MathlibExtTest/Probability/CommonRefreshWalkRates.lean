@@ -30,4 +30,44 @@ private lemma floor3 (f : Fin 3 → ℝ) : univ.inf' univ_nonempty f = min (f 0)
 example : failure P = 1 ∧ failure (step P P) = 1/4 := by
   norm_num [MathlibExt.Probability.CommonRefreshWalkRates.failure,floorRow,floor3,step,P,Fin.sum_univ_succ]
 
+-- Full refresh: both rows equal the uniform law, so nothing is left unshared.
+private noncomputable def U (_ _ : Fin 2) : ℝ := 1/2
+
+private lemma rowsU : Rows U := ⟨fun _ _ ↦ by norm_num [U], fun _ ↦ by norm_num [U]⟩
+
+private lemma floor2 (f : Fin 2 → ℝ) : univ.inf' univ_nonempty f = min (f 0) (f 1) := by
+  apply le_antisymm (le_min (inf'_le _ (mem_univ _)) (inf'_le _ (mem_univ _)))
+  apply le_inf'; intro i _; fin_cases i <;> simp
+
+example : failure U = 0 := by
+  norm_num [MathlibExt.Probability.CommonRefreshWalkRates.failure, floorRow, floor2, U]
+
+-- `maximum` at full refresh: the shared mass is the whole unit mass.
+example : IsGreatest {t | ∃ v : Fin 2 → ℝ, (∀ y, 0 ≤ v y) ∧ (∀ x y, v y ≤ U x y) ∧
+    t = ∑ y, v y} 1 := by
+  have h := (maximum U rowsU).2.2
+  have e : ∑ y, floorRow U y = 1 := by norm_num [floorRow, floor2, U, Fin.sum_univ_succ]
+  simpa [e] using h
+
+-- `compose` after a full refresh: the composition with any stochastic table is fully shared.
+example (Q : Fin 2 → Fin 2 → ℝ) (hq : Rows Q) : failure (step U Q) ≤ 0 := by
+  have e : failure U = 0 := by
+    norm_num [MathlibExt.Probability.CommonRefreshWalkRates.failure, floorRow, floor2, U]
+  simpa [e] using (compose U Q rowsU hq).2
+
+-- A table with unshared mass 1/2; after two steps `iterate` gives the sharper bound 1/4.
+private noncomputable def S (i j : Fin 2) : ℝ := if i = 0 then (if j = 0 then 1 else 0) else 1/2
+
+private lemma rowsS : Rows S :=
+  ⟨fun i j ↦ by fin_cases i <;> fin_cases j <;> norm_num [S],
+   fun i ↦ by fin_cases i <;> norm_num [S, Fin.sum_univ_succ]⟩
+
+private lemma failureS : failure S = 1/2 := by
+  norm_num [MathlibExt.Probability.CommonRefreshWalkRates.failure, floorRow, floor2, S,
+    Fin.sum_univ_succ]
+
+example : failure ((fun Q ↦ step Q S)^[1] S) ≤ 1/4 := by
+  have h := (iterate S rowsS 1).2
+  rw [failureS] at h; norm_num at h ⊢; exact h
+
 end CommonRefreshWalkRatesTest
