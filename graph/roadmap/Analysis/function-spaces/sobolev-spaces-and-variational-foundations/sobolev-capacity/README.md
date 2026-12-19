@@ -8,3 +8,4 @@ These pages cover the first-order inhomogeneous Sobolev capacity, its admissible
 - [Outer regularity of Sobolev capacity](outer-regularity-of-sobolev-capacity.md)
 - [Sobolev capacity of increasing unions](capacity-of-increasing-unions.md)
 - [Sobolev capacity of decreasing compact sets](capacity-of-decreasing-compact-sets.md)
+- [Weak gradient of Sobolev clipping to the unit interval](weak-gradient-of-sobolev-clipping-to-the-unit-interval.md)
