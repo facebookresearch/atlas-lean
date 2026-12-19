@@ -16,10 +16,17 @@ For a polynomial $\psi$, which values of $t$ make $\psi(X)-t$ have a repeated ro
 - [Critical values of an iterate as a union of images](iterated-values.md)
 - [The exact discriminant of an iterated polynomial fiber](iterated-discriminant.md)
 
+## Discriminants and resultants
+
+- [The discriminant of a polynomial with any nonzero leading coefficient](discriminant.md)
+- [A discriminant vanishes exactly at a repeated root](discriminant-zero-criterion.md)
+- [The resultant as a product of evaluations at the roots](resultant-product-of-evaluations.md)
+- [The sign when the arguments of a resultant are exchanged](resultant-swap-sign.md)
+- [Coefficient maps preserve the resultant](resultant-specialization.md)
+
 ## Related results
 
 - [Double root criterion](../eval-and-derivative-eval-eq-zero-iff.md) tests a specified input for a repeated root, while the critical-value set records the corresponding outputs.
-- [Evaluation at the roots of a split polynomial computes the resultant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md) and [The sign when the arguments of a resultant are exchanged](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/interchanging-the-two-polynomials.md) give the two resultant identities used in the discriminant calculation.
 
 ## Sources
 

@@ -8,6 +8,7 @@ Here $M_\beta(\varphi^{\circ n})$ uses the multiplicities of roots of the deriva
 
 ## Depends on
 
+- [The discriminant of a polynomial with any nonzero leading coefficient](discriminant.md)
 - [Fibers of a composition iterate](iterate-fibers.md)
 - [Adding derivative-root multiplicities above one critical value](critical-value-weights.md)
 - [Undergraduate ring theory: a reading guide](../../../../RingTheory/commutative-rings/undergraduate-ring-theory-reading-guide.md), §1, for the characteristic of a field as a ring with identity.
@@ -20,10 +21,6 @@ Here $M_\beta(\varphi^{\circ n})$ uses the multiplicities of roots of the deriva
 ## Expansion
 
 Substitute the degree and leading coefficient of the iterate into (3.3) and retain the weights of its derivative, as in Aitken–Hajir–Maire, Proposition 3.2, p. 866.
-
-## Related results
-
-- [Evaluation at the roots of a split polynomial computes the resultant](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-as-a-product-of-evaluations.md)
 
 ## Sources
 

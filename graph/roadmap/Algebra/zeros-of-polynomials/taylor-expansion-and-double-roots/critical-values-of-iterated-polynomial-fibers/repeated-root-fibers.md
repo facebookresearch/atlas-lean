@@ -10,6 +10,7 @@ A repeated root in the second condition is a point $r$ satisfying both $\psi(r)=
 
 ## Depends on
 
+- [The discriminant of a polynomial with any nonzero leading coefficient](discriminant.md)
 - [Critical points and critical values of a polynomial](critical-values.md)
 - [Every field has an algebraic closure](../../../../FieldTheory/extensions-and-closure/algebraic-closure-existence.md)
 - [Double root criterion](../eval-and-derivative-eval-eq-zero-iff.md)
@@ -18,14 +19,12 @@ A repeated root in the second condition is a point $r$ satisfying both $\psi(r)=
 
 - [Double root criterion in divisibility form](../sq-dvd-iff-eval-and-derivative-eval-eq-z.md)
 - [Critical points and critical values of a polynomial](critical-values.md)
+- [A discriminant vanishes exactly at a repeated root](discriminant-zero-criterion.md)
+- [Coefficient maps preserve the resultant](resultant-specialization.md), to evaluate the parameter $t$ at $\beta$.
 
 ## Expansion
 
 Combine the double-root test with the discriminant criterion for a repeated root as in Aitken–Hajir–Maire, §2.1, (2.1), p. 860.
-
-## Related results
-
-- [Coefficient maps preserve the resultant at fixed sizes](https://github.com/facebookresearch/atlas-lean/blob/fb5cd82b1e7562c5fc6af61cfa2b13f9286db6ea/graph/roadmap/Algebra/polynomials/univariate-polynomial-arithmetic/resultants-linear-factors-and-polynomial-ideals/resultant-under-coefficient-maps.md)
 
 ## Sources
 
