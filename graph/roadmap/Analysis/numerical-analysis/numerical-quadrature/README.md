@@ -38,5 +38,5 @@ The composite trapezoidal rule $T_N(f; a, b) = h\bigl(\tfrac12 f(a) + f(a + h) +
 
 - [Polynomial and spline interpolation](../polynomial-and-spline-interpolation/README.md): the interpolation error formulas behind the quadrature errors.
 - [Orthogonal polynomials and polynomial sequences](../../../Algebra/orthogonal-polynomials/README.md)
-- [Euler–Maclaurin formula](../../asymptotic-analysis/euler-maclaurin-formula.md)
+- [Euler–Maclaurin formula](../../asymptotic-analysis/euler-maclaurin-formula-and-bernoulli-kernels/euler-maclaurin-formula.md)
 - [Numerical differentiation](../numerical-differentiation/README.md): Richardson extrapolation, which applied to the trapezoidal rule gives Romberg integration.
