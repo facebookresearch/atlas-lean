@@ -163,7 +163,7 @@ private lemma Family.next (H : Family S F) (hl : Leafless F) (ha : A ∈ F) (hi 
     (ne_of_mem_of_not_mem hi hy))).1, hc⟩
 
 private lemma Family.no_middle (H : Family S F) (hl : Leafless F)
-    (hi : i ∉ A) (hx : x ∉ A) (hy : y ∉ A) (hix : i ≠ x) (hiy : i ≠ y) (hxy : x ≠ y)
+    (hi : i ∉ A) (hx : x ∉ A) (hy : y ∉ A) (hix : i ≠ x) (hiy : i ≠ y)
     (ha : insert i A ∈ F) (hb : insert x A ∈ F) (hc : insert y A ∈ F)
     (hlx : dist x i ≤ dist x y) (hly : dist y i ≤ dist x y) : False := by
   classical
@@ -216,11 +216,11 @@ private lemma Family.two (H : Family S F) (hl : Leafless F) (A : Finset E)
   have hb' := (mem_filter.mp hc').1
   have hc'' := (mem_filter.mp hd).1
   by_cases e : dist x i ≤ dist x y ∧ dist y i ≤ dist x y
-  · exact H.no_middle hl hi hx hy hix hiy hxy ha hb' hc'' e.1 e.2
+  · exact H.no_middle hl hi hx hy hix hiy ha hb' hc'' e.1 e.2
   rcases le_total (dist i x) (dist i y) with hle | hle
-  · exact H.no_middle hl hx hi hy hix.symm hxy hiy hb' ha hc'' hle (by
+  · exact H.no_middle hl hx hi hy hix.symm hxy hb' ha hc'' hle (by
       rw [dist_comm y x]; rw [dist_comm x i, dist_comm y i] at e; grind)
-  · exact H.no_middle hl hy hi hx hiy.symm hxy.symm hix hc'' ha hb' hle (by
+  · exact H.no_middle hl hy hi hx hiy.symm hxy.symm hc'' ha hb' hle (by
       rw [dist_comm x i, dist_comm y i] at e; grind)
 
 private lemma Family.core_bound (H : Family S F) (hl : Leafless F) (U : Finset E)
