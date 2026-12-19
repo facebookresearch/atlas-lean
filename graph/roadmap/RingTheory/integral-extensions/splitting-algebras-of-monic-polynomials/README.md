@@ -23,7 +23,7 @@ A monic polynomial over a commutative ring need not split over that ring. Its sp
 
 ## Related results
 
-For the coefficient identities, see [Elementary symmetric polynomials](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/elementary-polynomials.md), [Viète’s formulas for a product of linear factors](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/vieta.md). A different problem over a field is treated in [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/splitting-field-existence.md).
+For the coefficient identities, see [Elementary symmetric polynomials](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/elementary-polynomials.md), [Viète’s formulas for a product of linear factors](../../../Algebra/polynomials/multivariate-polynomials-and-their-coefficients/symmetric-polynomials/vieta.md). A different problem over a field is treated in [Every polynomial over a field has a splitting field](../../../FieldTheory/extensions-and-closure/normal-extensions-and-splitting-fields/splitting-field-existence.md).
 
 ## Sources
 
