@@ -36,16 +36,22 @@ noncomputable section
 
 variable {ℓ δ ψ v ω : ℝ}
 
-/-- The two fields for speed and steering rate, in coordinates `(heading, x, y, steering)`
-with `(x, y)` the midpoint of the rear axle and `ℓ` the wheelbase.
+/-- Write `q = (φ, x, y, ψ)` for the heading, rear-axle midpoint `(x, y)` and steering
+angle. For wheelbase `ℓ`, the drive field (index `0`) is `(tan ψ / ℓ, cos φ, sin φ, 0)`
+and the steering field (index `1`) is `(0, 0, 0, 1)`. The definition covers all real
+`ℓ` and `ψ`: division by zero gives zero, so `tan ψ = sin ψ / cos ψ` is also zero
+when `cos ψ = 0`.
 
 Source: [K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*
 (§13.3.1.3, (13.16), p. 525) (not read; unverified)][lynch2017modern]. -/
 def fields (ℓ : ℝ) : Fin 2 → (Fin 4 → ℝ) → Fin 4 → ℝ :=
   ![fun q => ![tan (q 3) / ℓ, cos (q 0), sin (q 0), 0], fun _ => ![0, 0, 0, 1]]
 
-/-- The first three components are unicycle motion at signed speed `v` and turn rate
-`v * tan ψ / ℓ`; the last component is the steering rate `w`.
+/-- At `q = (φ, x, y, ψ)`, weighting the drive and steering fields by signed speed `v`
+and steering rate `w` gives `(v * tan ψ / ℓ, v * cos φ, v * sin φ, w)`. The first three
+components describe unicycle motion with heading `φ` and turn rate `v * tan ψ / ℓ`.
+The identity holds for every real wheelbase `ℓ` and steering angle `ψ`: division by zero
+returns zero, including in `tan ψ = sin ψ / cos ψ` when `cos ψ = 0`.
 
 Source: [K. M. Lynch and F. C. Park, *Modern Robotics: Mechanics, Planning, and Control*
 (§13.3.1.3, (13.16)–(13.18), pp. 525–526) (not read; unverified)][lynch2017modern]. -/
@@ -55,8 +61,9 @@ theorem kinematics (ℓ v w : ℝ) (q : Fin 4 → ℝ) :
   funext i
   fin_cases i <;> simp [fields, mul_div_assoc]
 
-/-- For `|ψ| < π / 2`, `ℓ > 0` and `0 < δ < π / 2`, the turn-rate bound is equivalent
-to `|ψ| ≤ δ` when moving. At rest it holds regardless of `ψ`. -/
+/-- For wheelbase `ℓ > 0`, steering limit `0 < δ < π / 2` and angle `|ψ| < π / 2`,
+the turn-rate bound `|v * tan ψ / ℓ| ≤ |v| * tan δ / ℓ` holds if and only if the signed
+speed `v` is zero or `|ψ| ≤ δ`. -/
 theorem turnRate_le_iff (hℓ : 0 < ℓ) (hδ : 0 < δ) (hd : δ < π / 2) (hψ : |ψ| < π / 2) :
     |v * tan ψ / ℓ| ≤ |v| * tan δ / ℓ ↔ v = 0 ∨ |ψ| ≤ δ := by
   by_cases hv : v = 0
@@ -69,8 +76,10 @@ theorem turnRate_le_iff (hℓ : 0 < ℓ) (hδ : 0 < δ) (hd : δ < π / 2) (hψ 
     strictMonoOn_tan.le_iff_le hl hp, strictMonoOn_tan.le_iff_le hp hu, ← abs_le]
   simp [hv]
 
-/-- For `ℓ > 0` and `0 < δ < π / 2`, the unicycle controls attainable by steering in
-`[-δ, δ]` are exactly those satisfying the turn-rate bound, including when `v = 0`. -/
+/-- For wheelbase `ℓ > 0` and steering limit `0 < δ < π / 2`, a signed speed and turn
+rate `(v, ω)` are attainable if and only if `|ω| ≤ |v| * tan δ / ℓ`. Attainment means
+there is an angle `ψ ∈ [-δ, δ]` with `ω = v * tan ψ / ℓ`. At rest (`v = 0`), the only
+attainable turn rate is `ω = 0`. -/
 theorem exists_steering_iff (hℓ : 0 < ℓ) (hδ : 0 < δ) (hd : δ < π / 2) :
     (∃ ψ : ℝ, |ψ| ≤ δ ∧ ω = v * tan ψ / ℓ) ↔ |ω| ≤ |v| * tan δ / ℓ := by
   constructor
@@ -88,9 +97,11 @@ theorem exists_steering_iff (hℓ : 0 < ℓ) (hδ : 0 < δ) (hd : δ < π / 2) :
     (v := v)).mp (he ▸ h : |v * tan (arctan (ω * ℓ / v)) / ℓ| ≤ |v| * tan δ / ℓ)
   exact hb.resolve_left hv
 
-/-- At any moving point (`v ≠ 0`) with `ℓ > 0` and `|ψ| ≤ δ`, `0 < δ < π / 2`, the
-planar speed is `|v|` and the absolute heading change per unit length is at most the
-reciprocal of the minimum turning radius `ℓ / tan δ`. -/
+/-- For any heading `φ`, signed speed `v ≠ 0`, wheelbase `ℓ > 0` and steering angle
+`|ψ| ≤ δ` with `0 < δ < π / 2`, the planar speed is `√((v * cos φ)² + (v * sin φ)²) = |v|`.
+Dividing the absolute heading rate by the planar speed gives the curvature
+`|v * tan ψ / ℓ| / |v| = |tan ψ| / ℓ ≤ 1 / (ℓ / tan δ)`, bounded above by the reciprocal
+of the minimum turning radius `ℓ / tan δ`. -/
 theorem speed_and_curvature (hℓ : 0 < ℓ) (hδ : 0 < δ) (hd : δ < π / 2)
     (hψ : |ψ| ≤ δ) (hv : v ≠ 0) (φ : ℝ) :
     √((v * cos φ) ^ 2 + (v * sin φ) ^ 2) = |v| ∧
