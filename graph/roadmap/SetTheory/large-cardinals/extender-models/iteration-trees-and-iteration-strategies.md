@@ -37,8 +37,7 @@ None.
 
 ## Expansion
 
-- Establish the preservation of soundness, projecta and standard parameters along branches without drops (Lemma 2.23 and Theorem 3.8). With the closeness of $E_\alpha$ to $\mathcal M^*_{\alpha+1}$, on [the extenders of an iteration tree are close to the models they apply to](extenders-of-an-iteration-tree-are-close.md), these results justify the degree and the iteration embeddings $i_{\alpha,\beta}$. Steel refers to Mitchell–Steel (1994), §§4.5–4.7, for the proofs.
-- Missing definitions used by the game and by $n$-embeddings: the $r\Sigma_n$ formulas over $C_0(\mathcal M)$, and the $\Sigma_n$ ultrapower $\operatorname{Ult}_n(C_0(\mathcal M), E)$ formed from $r\Sigma_n$-definable functions when $\operatorname{crit}(E) < \rho_n(\mathcal M)$ and $\mathcal M$ is $n$-sound (source p. 19, which refers to Mitchell–Steel 1994, §4). Their basic property, that the canonical embedding of a $\Sigma_n$ ultrapower is an $n$-embedding (source Lemma 2.21, p. 19), is a missing subresult too.
+The [canonical ultrapower embedding lemma](canonical-embeddings-of-fine-structural-ultrapowers.md) shows that a degree-$n$ ultrapower map is an $n$-embedding. [Preservation under close ultrapowers](preservation-under-close-fine-structural-ultrapowers.md) records when subsets of the critical point, the next projectum, and the next standard parameter are preserved, and identifies the restriction of the ultrapower map to the next core. The [branch degree theorem](degree-along-iteration-tree-branches.md) records clauses 1–2 of Steel’s Theorem 3.8. The further core and parameter conclusions under degree or model drop still need a separate statement. The precise definitions of $r\Sigma_n$ and the $\Sigma_n$ ultrapower, as well as the preservation proofs, remain to be supplied. Steel refers to Mitchell–Steel (1994), §4 for the hierarchy and construction and §§4.5–4.7 for the close-ultrapower and branch arguments.
 
 ## Sources
 
