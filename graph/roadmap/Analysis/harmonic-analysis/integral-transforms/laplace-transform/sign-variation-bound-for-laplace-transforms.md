@@ -6,16 +6,23 @@ This is a variant of the generalized Descartes rule of signs of Bhaskar and Song
 
 ## Depends on
 
+- [The one-sided Laplace transform](laplace.md)
 - [Convergence of the Laplace transform under an exponential bound](laplace-convergent-of-norm-le-exp.md)
+- [Sign change points and their count](bhaskar-song-sign-change-points-and-count.md)
 
 ## Proof depends on
 
+- [Strict positivity of a Laplace transform](strict-positivity-of-a-laplace-transform.md)
 - [Holomorphy of the Laplace transform under an exponential bound](differentiable-on-laplace-of-norm-le-exp.md)
+- [Rolle's theorem](../../../real-functions/differential-calculus/rolle-theorem.md)
 
 ## Expansion
 
-1. The bound, by induction on $k = \sigma(f)$. For $x > c$ the Laplace transform is [holomorphic](differentiable-on-laplace-of-norm-le-exp.md) and $G'(x) = -\int_0^\infty t f(t) e^{-xt}\,dt$, differentiation under the integral sign being justified by dominated convergence: for $x \ge x_0 > c$, $|t f(t) e^{-xt}| \le M t e^{-(x_0 - c)t}$, which is integrable; absolute convergence of the integral alone would not suffice. $G$ is real-analytic and not identically zero on $(c, \infty)$, so its zeros there have finite multiplicities. If $k = 0$, then $sf \ge 0$ for a sign $s$ and, by right-continuity, $sf > 0$ on a nonempty interval, so $sG > 0$ on $(c, \infty)$. If $k \ge 1$, let $s$ be the sign for which $\{sf > 0\}$ has the smaller infimum (the two infima differ, since otherwise $f$ would alternate infinitely often near their common value) and $a = \inf\{t : sf(t) < 0\}$, so $sf \ge 0$ on $[0, a)$, $sf(v) > 0$ for some $v < a$, and $sf$ takes negative values in every interval $(a, a + \delta)$. The function $g(t) = (t - a) f(t)$ is right-continuous, piecewise continuous and not identically zero, and $\sigma(g) \le k - 1$: an alternating sequence for $g$ extends, by a point $v < a$ with $sf(v) > 0$ and, if needed, a point just right of $a$ where $sf < 0$, to one for $f$ with at least one more alternation. Let $Z \subset (c, \infty)$ be any finite set of zeros of $G$, of total multiplicity $m$, and choose $c'$ with $c < c' < \min Z$; then $|g(t)| \le M' e^{c' t}$ for some $M'$, so $g$ has exponential order $c'$. With $h(x) = e^{ax} G(x)$ we have $h'(x) = -e^{ax} \int_0^\infty g(t) e^{-xt}\,dt$, and by the induction hypothesis the Laplace transform of $g$ has at most $k - 1$ zeros in $(c', \infty)$, counted with multiplicity. The zeros of $h$ in $Z$ have the multiplicities of those of $G$, so Rolle's theorem with multiplicities gives at least $m - 1$ zeros of $h'$, counted with multiplicity, in $[\min Z, \max Z] \subset (c', \infty)$. Hence $m - 1 \le k - 1$, so $m \le k$; since $Z$ was arbitrary, $G$ has at most $k$ zeros in $(c, \infty)$.
-2. The example showing why Definition 3 alone does not suffice: $f = 1$ on $[0, 1)$, $f(t) = -A(t - 3)\sin^2(\pi/(t - 3))$ on $(3, 4)$ and $f = 0$ elsewhere, with $A > 0$ chosen so that $G(1) = 0$; Definition 3 finds no sign change point, while the alternation count is $1$.
+- Prove that for every real $t_0$ and every $x > c$, $\frac{d}{dx}\bigl(e^{t_0 x} G(x)\bigr) = \int_0^\infty (t_0 - t) f(t) e^{-(t - t_0) x}\,dt$ (used without proof in Bhaskar and Song, 2014, Section 3, proof of Theorem 4).
+- Prove that for $f = 1$ on $[0, 1)$, $f(t) = -A(t - 3)\sin^2(\pi/(t - 3))$ on $(3, 4)$ and $f = 0$ elsewhere, with $A > 0$ chosen so that $G(1) = 0$, $f$ has no [sign change point](bhaskar-song-sign-change-points-and-count.md), so $\nu(f) = 0$, while $\sigma(f) = 1$ (not covered in Bhaskar and Song, 2014, Section 2, Definition 3).
+- Prove that if $F$ is real analytic and not identically zero on an open interval $I$, then the number of zeros of $F$ in $I$, counted with multiplicity, is at most one more than the number of zeros of $F'$ in $I$, counted with multiplicity (used without proof in Bhaskar and Song, 2014, Section 3, proof of Theorem 4).
+- Prove that $G$ is not identically zero on $(c,\infty)$ (used without proof in Bhaskar and Song, 2014, Section 3, proof of Theorem 4).
+- Prove that if $1\le\sigma(f)=k<\infty$, then there are a sign $s\in\{1,-1\}$ and a point $a\ge0$ such that $sf\ge0$ on $[0,a)$, $sf(v)>0$ for some $v<a$, and $g(t)=(t-a)f(t)$ is right-continuous, piecewise continuous and not identically zero, satisfies $\sigma(g)\le k-1$, and for every $c'>c$ satisfies $|g(t)|\le M'e^{c't}$ for all $t\ge0$ and some $M'$ (not covered in Bhaskar and Song, 2014, Section 3, proof of Theorem 4).
 
 ## Sources
 
