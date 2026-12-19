@@ -14,10 +14,12 @@ Suppose $X$ is an analytic subvariety of pure codimension one in an open subset 
 - [A pure codimension-one analytic germ has one equation generating its vanishing ideal](../local-equations-of-hypersurface-germs/one-equation-generating-the-vanishing-ideal.md): a single local equation generates the ideal of $X$ at each point, and the proof works with its prepared form.
 - [Weierstrass preparation theorem](../../weierstrass-preparation.md): use a local reduced equation and prepare it after a linear change of variables.
 - [Argument principle on a closed disc](../../../cauchy-theory/argument-principle/argument-principle-closed-ball-general.md): the total multiplicity stays fixed under a small tilt, and counting on disjoint small circles preserves one intersection per circle near a slice with simple roots (p. 191).
+- [A holomorphic discriminant detects exactly the drop in the distinct-root count](../../weierstrass-preparation-theorem/geometric-discriminant/holomorphic-geometric-discriminant.md): used for each coordinate and each tilt; the proof collects these discriminants (p. 191).
+- [Generic small tilts separate the zeros of a Weierstrass polynomial](../../weierstrass-preparation-theorem/generic-small-tilts-separate-the-zeros-of-a-weierstrass-polynomial.md): a generic small tilt through a regular point gives only simple intersections (Exercise 6.6.7, p. 192).
 
 ## Expansion
 
-Attach the generic tilt assigned in Exercise 6.6.7 (p. 192) and the dimension exclusion using Exercise 6.6.4 (p. 190) at the end of Theorem 6.6.5.
+Attach the dimension exclusion using Exercise 6.6.4 (p. 190) at the end of Theorem 6.6.5.
 
 ## Sources
 
