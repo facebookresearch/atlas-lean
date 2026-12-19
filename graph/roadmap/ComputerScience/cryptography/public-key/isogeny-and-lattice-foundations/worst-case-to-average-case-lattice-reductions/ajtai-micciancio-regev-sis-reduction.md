@@ -24,7 +24,7 @@ By the smoothing-parameter bound $\eta_\varepsilon(L) \le \lambda_n(L) \cdot \om
 - [The short integer solution problem in the Euclidean norm](../../lattice-and-code-based-cryptography/lattice-problems/sis-euclidean-norm.md)
 - [Approximate lattice problems GapSVP and SIVP](gapsvp-and-sivp.md)
 - [Micciancio–Regev combining step: uniform SIS queries from Gaussian lattice samples](../../lattice-and-code-based-cryptography/lattice-problems/micciancio-regev-combining-step.md)
-- [Shortening a set of independent vectors with an incremental GDD oracle](../../lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/incgdd-basis-shortening-step.md)
+- [Shortening a set of independent vectors with an incremental GDD oracle](../../lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/lattice-search-problems/incgdd-basis-shortening-step.md)
 - [Smoothing parameter bound from the n-th successive minimum](../../lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/smoothing-parameter-successive-minimum-bound.md)
 - [A Gaussian reduced modulo a lattice is close to uniform](../../lattice-and-code-based-cryptography/lattice-gaussians-and-smoothing-parameter/gaussian-modulo-lattice-is-close-to-uniform.md)
 
