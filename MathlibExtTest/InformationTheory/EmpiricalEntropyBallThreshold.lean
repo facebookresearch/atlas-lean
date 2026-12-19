@@ -39,8 +39,7 @@ example :
     let bprob (r : ℝ) (n : ℕ) :=
       (Measure.pi (fun _ : Fin n => two.toMeasure)).real
         {w : Fin n → Option Bool |
-          (∑ a : Option Bool, Real.negMulLog
-            ((((Finset.univ.filter (fun i : Fin n => w i = a)).card : ℝ) / (n : ℝ)))) ≤ r}
+          (∑ a : Option Bool, Real.negMulLog (empFreq w a)) ≤ r}
     Tendsto (bprob (Real.log 2 / 2)) atTop (𝓝 0) ∧
       Tendsto (bprob ((Real.log 2 + Real.log 3) / 2)) atTop (𝓝 1) := by
   have hH : (∑ a : Option Bool, Real.negMulLog (two.toMeasure.real {a})) =

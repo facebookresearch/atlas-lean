@@ -10,11 +10,13 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 public import Mathlib.MeasureTheory.Constructions.Pi
+public import MathlibExt.Probability.LearningTheory.EmpiricalDistribution
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Probability.Independence.InfinitePi
 import Mathlib.Probability.ProductMeasure
 import Mathlib.Probability.StrongLaw
 import Mathlib.Tactic.Linarith
+import Mathlib.MeasureTheory.Integral.Indicator
 
 public section
 
@@ -58,51 +60,40 @@ private theorem entropyBall_frequency {α : Type*} [DecidableEq α]
 
 private theorem entropyBall_prob_limit {Ω : Type*} [MeasurableSpace Ω]
     (P : Measure Ω) [IsProbabilityMeasure P] (s : ℕ → Set Ω)
-    (hs : ∀ n, MeasurableSet (s n)) (v : ℝ)
-    (hv : ∀ᵐ ω ∂P, ∀ᶠ n : ℕ in atTop, (s n).indicator (1 : Ω → ℝ) ω = v) :
-    Tendsto (fun n => P.real (s n)) atTop (𝓝 v) := by
-  classical
-  have hl : ∀ᵐ ω ∂P, Tendsto (fun n => (s n).indicator (1 : Ω → ℝ) ω)
-      atTop (𝓝 v) := by
-    filter_upwards [hv] with ω hω
-    exact tendsto_const_nhds.congr' (hω.mono fun _ h => h.symm)
-  have h := tendsto_integral_of_dominated_convergence (μ := P)
-    (F := fun n => (s n).indicator (1 : Ω → ℝ)) (f := fun _ => v)
-    (fun _ => (1 : ℝ))
-    (fun n => (measurable_const.indicator (hs n)).aestronglyMeasurable)
-    (integrable_const 1)
-    (fun n => ae_of_all _ fun ω => by
-      by_cases hω : ω ∈ s n <;> simp [hω])
-    hl
-  simpa only [integral_indicator_one (hs _), integral_const, probReal_univ, one_smul] using h
+    (hs : ∀ n, MeasurableSet (s n)) (A : Set Ω) (hA : MeasurableSet A)
+    (hv : ∀ᵐ ω ∂P, ∀ᶠ n : ℕ in atTop, ω ∈ s n ↔ ω ∈ A) :
+    Tendsto (fun n => P.real (s n)) atTop (𝓝 (P.real A)) :=
+  (ENNReal.tendsto_toReal (measure_ne_top P A)).comp
+    (tendsto_measure_of_ae_tendsto_indicator_of_isFiniteMeasure atTop hA hs hv)
 
 /-- **Product probability of an empirical-entropy ball.**
 Sample $n$ letters
-independently from a probability law $\nu$ on a finite alphabet. Let $B_n$
-contain the words whose empirical Shannon entropy in nats is at most $r$.
-The product probability of $B_n$ tends to one if $H(\nu)<r$ and to zero
-if $r<H(\nu)$. Zero-probability letters are allowed.
+independently from a probability law $\nu$ on a finite alphabet whose singletons are
+measurable. Let $B_n$ contain the words whose empirical Shannon entropy in nats, computed from
+the empirical letter frequencies `empFreq`, is at most $r$; letters of frequency or mass zero
+contribute zero to an entropy. At $n=0$ every frequency and hence the empirical entropy are
+zero. The product probability of $B_n$ tends to one if $H(\nu)<r$ and to zero if $r<H(\nu)$,
+where $H(\nu)$ is the Shannon entropy of $\nu$ in nats.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*, author edition
 of August 16, 2024, Part IV, Exercise IV.10(c), p. 463, asks for the two probability limits
-of the Fitingof ball about the zero word for product noise on a finite abelian group. Its
-membership condition uses only empirical entropy; no group operation is needed here.
+of the Fitingof ball about the zero word for product noise on a finite abelian group. For
+$n>0$, negation permutes the letters and dividing the zero-centred bound $nr$ by $n$ gives the
+closed entropy sublevel event $B_n$.
 <https://people.lids.mit.edu/yp/homepage/data/itbook-export.pdf> -/
 theorem empirical_entropy_ball_threshold {α : Type*} [Fintype α] [DecidableEq α]
     [MeasurableSpace α] [MeasurableSingletonClass α]
     (ν : Measure α) [IsProbabilityMeasure ν] (r : ℝ) :
     let H := ∑ a : α, Real.negMulLog (ν.real {a})
     let B := fun n : ℕ => {w : Fin n → α |
-      (∑ a : α, Real.negMulLog
-        ((((Finset.univ.filter (fun i : Fin n => w i = a)).card : ℝ) / (n : ℝ)))) ≤ r}
+      (∑ a : α, Real.negMulLog (empFreq w a)) ≤ r}
     (H < r → Tendsto (fun n => (Measure.pi (fun _ : Fin n => ν)).real (B n))
       atTop (𝓝 1)) ∧
     (r < H → Tendsto (fun n => (Measure.pi (fun _ : Fin n => ν)).real (B n))
       atTop (𝓝 0)) := by
   classical
   let H := ∑ a : α, Real.negMulLog (ν.real {a})
-  let h (n : ℕ) (w : Fin n → α) := ∑ a : α, Real.negMulLog
-    ((((Finset.univ.filter (fun i : Fin n => w i = a)).card : ℝ) / (n : ℝ)))
+  let h (n : ℕ) (w : Fin n → α) := ∑ a : α, Real.negMulLog (empFreq w a)
   let B (n : ℕ) : Set (Fin n → α) := {w | h n w ≤ r}
   let P := Measure.infinitePi (fun _ : ℕ => ν)
   let R (n : ℕ) (ω : ℕ → α) (i : Fin n) := ω i
@@ -119,25 +110,24 @@ theorem empirical_entropy_ball_threshold {α : Type*} [Fintype α] [DecidableEq 
     apply tendsto_finsetSum
     intro a _
     exact (Real.continuous_negMulLog.tendsto (ν.real {a})).comp (hω a)
-  have pass (v : ℝ)
-      (hv : ∀ᵐ ω ∂P, ∀ᶠ n : ℕ in atTop,
-        (R n ⁻¹' B n).indicator (1 : (ℕ → α) → ℝ) ω = v) :
+  have pass (A : Set (ℕ → α)) (hA : MeasurableSet A)
+      (hv : ∀ᵐ ω ∂P, ∀ᶠ n : ℕ in atTop, ω ∈ R n ⁻¹' B n ↔ ω ∈ A) :
       Tendsto (fun n => (Measure.pi (fun _ : Fin n => ν)).real (B n))
-        atTop (𝓝 v) := by
+        atTop (𝓝 (P.real A)) := by
     simpa only [hpre] using entropyBall_prob_limit P (fun n => R n ⁻¹' B n)
-      (fun n => (hR n).measurable (hB n)) v hv
+      (fun n => (hR n).measurable (hB n)) A hA hv
   constructor
   · intro hr
-    apply pass 1
-    filter_upwards [hH] with ω hω
-    filter_upwards [hω.eventually (Iio_mem_nhds hr)] with n hn
-    have hm : ω ∈ R n ⁻¹' B n := (show h n (R n ω) < r from hn).le
-    simp [Set.indicator_of_mem hm]
+    simpa only [probReal_univ] using pass univ MeasurableSet.univ (by
+      filter_upwards [hH] with ω hω
+      filter_upwards [hω.eventually (Iio_mem_nhds hr)] with n hn
+      have hm : ω ∈ R n ⁻¹' B n := (show h n (R n ω) < r from hn).le
+      simp [hm])
   · intro hr
-    apply pass 0
-    filter_upwards [hH] with ω hω
-    filter_upwards [hω.eventually (Ioi_mem_nhds hr)] with n hn
-    have hm : ω ∉ R n ⁻¹' B n := not_le.mpr (show r < h n (R n ω) from hn)
-    simp [Set.indicator_of_notMem hm]
+    simpa only [measureReal_empty] using pass ∅ MeasurableSet.empty (by
+      filter_upwards [hH] with ω hω
+      filter_upwards [hω.eventually (Ioi_mem_nhds hr)] with n hn
+      have hm : ω ∉ R n ⁻¹' B n := not_le.mpr (show r < h n (R n ω) from hn)
+      simp [hm])
 
 end InformationTheory
