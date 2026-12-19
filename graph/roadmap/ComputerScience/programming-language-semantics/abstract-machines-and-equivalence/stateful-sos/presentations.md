@@ -2,7 +2,7 @@
 
 A primitive recursive specification presents the rules by a total primitive recursive function. Given an operation symbol and a trigger, it returns the output state and either a stop marker or the target term of the conclusion. It need not enumerate a finite set of rules.
 
-Fix the following coding convention for the finite strings in this decision problem. Codes are natural numbers written in binary, least significant bit first, with no trailing zero bit and the empty string for zero. Write $P(a,b)$ for $b^2+a$ if $a<b$, and $a^2+a+b$ otherwise. A list has code $0$ if empty and $1+P(a,b)$ if its first entry is $a$ and its tail has code $b$. Brackets denote list codes, also for nested lists.
+Fix the following coding convention for the finite strings in this decision problem. Codes are natural numbers written in binary, least significant bit first, with no trailing zero bit and the empty string for zero. Write $P(a,b)$ for $b^2+a$ if $a<b$, and $a^2+a+b$ otherwise. The map $(a,b)\mapsto P(a,b)$ is a bijection from $\mathbb N\times\mathbb N$ to $\mathbb N$, so its two projections and the recursion clause below define total functions. A list has code $0$ if empty and $1+P(a,b)$ if its first entry is $a$ and its tail has code $b$. Brackets denote list codes, also for nested lists.
 
 A primitive recursive definition is a finite tree for a function on natural numbers:
 
@@ -33,4 +33,4 @@ None.
 ## Sources
 
 - S. Goncharov, S. Milius, L. Schröder, S. Tsampas and H. Urbat, [*Stateful Structural Operational Semantics*](https://doi.org/10.4230/LIPIcs.FSCD.2022.30), FSCD 2022, LIPIcs 228, article 30, Definitions 3.1–3.3 and §4.3, p. 30:13, before Theorem 4.12 (rule function on finite strings; the particular coding above is a convention here).
-- Mathlib v4.36.0, [Computability.encodeNat](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/Encoding.lean#L80-L93) (binary digits), [Nat.pair and Nat.unpair](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Pairing.lean#L35-L69) (pairing and projections) and [Nat.Primrec](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/Primrec/Basic.lean#L51-L67) (the seven constructors).
+- Mathlib v4.36.0, [Computability.encodeNat](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/Encoding.lean#L80-L93) (binary digits), [Nat.pair, Nat.unpair and Nat.pairEquiv](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Data/Nat/Pairing.lean#L35-L74) (pairing, projections and the bijection) and [Nat.Primrec](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Computability/Primrec/Basic.lean#L51-L67) (the seven constructors).

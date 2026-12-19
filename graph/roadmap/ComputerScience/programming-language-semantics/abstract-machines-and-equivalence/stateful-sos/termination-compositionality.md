@@ -16,11 +16,14 @@ More precisely, no multi-stack machine computes a total function on binary natur
 
 - [Multi-stack decidable predicates are exactly the computable predicates](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/tm2-decidable-iff-computable-pred.md)
 - [Recursive functions are Turing-computable](../../../../TheoryOfComputation/equivalence-of-models/equivalence-of-turing-machines-and-recursive-fun/tm2-computable-of-computable.md)
-- Undecidability of halting on the empty input for deterministic one-tape Turing machines (Gajser, Lemma 2.5).
 - [Turing machines running within a time bound](../../../../TheoryOfComputation/computability/verifying-running-time-bounds/turing-machines-running-within-a-time-bound.md)
 - [Mapping reductions are computed by multi-stack machines](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/many-one-reducible-iff-exists-tm2.md)
 - [Decidability transfers along mapping reductions](../../../../TheoryOfComputation/computability/halting-problem-and-rice-s-theorem/tm2-decidable-of-many-one-reducible.md)
 - [Decidability by multi-stack machines is closed under complement](../../../../TheoryOfComputation/computability/decidable-and-recognizable-predicates/not.md)
+
+## Expansion
+
+The proof reduces halting on the empty input for deterministic one-tape Turing machines (Gajser, §2, Lemma 2.5, p. 4) to failure of the congruence, so it needs a page stating that undecidability as a proof prerequisite. A good expansion links such a page under `## Proof depends on`.
 
 ## Sources
 
