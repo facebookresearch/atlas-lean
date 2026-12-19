@@ -13,7 +13,7 @@ $$
 
 ## Depends on
 
-- [Interval abstract domain and Galois insertion](../abstract-interpretation/numerical-abstract-domains/interval-abstract-domain-and-galois-connection.md)
+- [Interval abstract domain and Galois insertion](../../abstract-interpretation/numerical-abstract-domains/interval-abstract-domain-and-galois-connection.md)
 
 ## Proof depends on
 

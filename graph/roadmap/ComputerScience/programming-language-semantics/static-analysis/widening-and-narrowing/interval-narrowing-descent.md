@@ -10,7 +10,7 @@ If $(I_n)_{n\ge 0}$ and $(J_n)_{n\ge 0}$ are sequences of integer intervals with
 
 ## Depends on
 
-- [Interval abstract domain and Galois insertion](../abstract-interpretation/numerical-abstract-domains/interval-abstract-domain-and-galois-connection.md)
+- [Interval abstract domain and Galois insertion](../../abstract-interpretation/numerical-abstract-domains/interval-abstract-domain-and-galois-connection.md)
 - [Narrowing on ordered pairs of bounds](narrowing-on-ordered-pairs.md)
 - [Narrowing on nested integer intervals](interval-narrowing.md)
 

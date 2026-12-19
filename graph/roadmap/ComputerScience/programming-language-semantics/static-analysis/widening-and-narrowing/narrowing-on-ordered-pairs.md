@@ -9,7 +9,7 @@ The second condition compares each new input $b_n$ with the current bound $a_n$,
 
 ## Depends on
 
-- [Partially ordered set](../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
 
 ## Proof depends on
 

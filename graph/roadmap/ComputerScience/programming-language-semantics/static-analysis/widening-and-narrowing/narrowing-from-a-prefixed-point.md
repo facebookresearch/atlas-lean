@@ -16,19 +16,19 @@ where $\operatorname{lfp}(F)$ denotes the least fixed point of $F$. Monotonicity
 
 ## Depends on
 
-- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
 - [Narrowing on ordered pairs of bounds](narrowing-on-ordered-pairs.md)
-- [Least fixed point of a monotone map](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
+- [Least fixed point of a monotone map](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
 
 ## Proof depends on
 
-- [The least fixed point is the least pre-fixed point](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp-le.md)
-- [The least fixed point of a monotone map on a complete lattice](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp.md)
+- [The least fixed point is the least pre-fixed point](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp-le.md)
+- [The least fixed point of a monotone map on a complete lattice](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp.md)
 
 ## Related results
 
-- [Widening and narrowing operators on a partial order](widening-and-narrowing/operators.md): for monotone $F$, the narrowing condition on decreasing inputs suffices for this iteration.
-- [Narrowing improves a bound while retaining inductiveness](widening-and-narrowing/downward.md): the version for maps preserving suprema of increasing $\omega$-chains.
+- [Widening and narrowing operators on a partial order](operators.md): for monotone $F$, the narrowing condition on decreasing inputs suffices for this iteration.
+- [Narrowing improves a bound while retaining inductiveness](downward.md): the version for maps preserving suprema of increasing $\omega$-chains.
 
 ## Sources
 

@@ -7,7 +7,7 @@ Let $(D,\le)$ be a partially ordered set. A binary operation $\nabla$ on $D$ is 
 
 ## Depends on
 
-- [Partially ordered set](../../../Order/ordered-sets/partial-order.md)
+- [Partially ordered set](../../../../Order/ordered-sets/partial-order.md)
 
 ## Proof depends on
 

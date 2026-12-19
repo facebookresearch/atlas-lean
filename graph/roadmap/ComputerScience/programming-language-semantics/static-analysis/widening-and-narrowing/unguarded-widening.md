@@ -10,18 +10,18 @@ The sequence is nondecreasing and stabilizes at a pre-fixed point $A$, so $F(A)\
 
 ## Depends on
 
-- [Complete lattice](../../../Order/lattices-boolean-algebras/complete-lattice.md)
+- [Complete lattice](../../../../Order/lattices-boolean-algebras/complete-lattice.md)
 - [Widening for arbitrary input sequences](arbitrary-input-widening.md)
-- [Least fixed point of a monotone map](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
+- [Least fixed point of a monotone map](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/lfp.md)
 
 ## Proof depends on
 
-- [The least fixed point is the least pre-fixed point](../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp-le.md)
+- [The least fixed point is the least pre-fixed point](../../../../Order/fixed-points-domain-theory/knaster-tarski-fixed-point-theorem/is-least-lfp-le.md)
 
 ## Related results
 
-- [Widening and narrowing operators on a partial order](widening-and-narrowing/operators.md): for monotone $F$, the widening condition on increasing inputs suffices for this iteration.
-- [Guarded widening iteration reaches a sound bound](widening-and-narrowing/upward.md): a variant that stops widening when the current value bounds its image.
+- [Widening and narrowing operators on a partial order](operators.md): for monotone $F$, the widening condition on increasing inputs suffices for this iteration.
+- [Guarded widening iteration reaches a sound bound](upward.md): a variant that stops widening when the current value bounds its image.
 
 ## Sources
 
