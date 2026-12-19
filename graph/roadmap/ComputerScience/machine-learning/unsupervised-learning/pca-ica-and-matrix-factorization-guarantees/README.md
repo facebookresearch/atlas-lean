@@ -9,3 +9,5 @@ High-dimensional and sparse PCA (inconsistency, SDP analysis, computational lowe
 - [Non-identifiability of nonlinear ICA](nonidentifiability-of-nonlinear-ica.md)
 - [Uniqueness of NMF under the sufficiently scattered condition](nmf-uniqueness-under-sufficient-scattering.md)
 - [Vu-Lei minimax sparse principal subspace estimation](minimax-sparse-principal-subspace-estimation.md)
+- [Leading eigenspace of the sparse spiked covariance](sparse-spiked-covariance-leading-eigenspace.md)
+- [Chi-square error bounds for sparse PCA diagonal thresholding](sparse-pca-diagonal-threshold-chi-square-bounds.md)
