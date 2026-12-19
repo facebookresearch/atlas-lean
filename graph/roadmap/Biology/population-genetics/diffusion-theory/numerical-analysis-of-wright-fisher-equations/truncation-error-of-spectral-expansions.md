@@ -10,6 +10,10 @@ Prerequisites:
 
 - [Jacobi series of the Wright–Fisher transition density with mutation](../transition-densities-of-wright-fisher-diffusions/jacobi-series-of-the-mutation-transition-density.md)
 
+## Proof depends on
+
+- [Jacobi series of the Wright–Fisher transition density with mutation](../transition-densities-of-wright-fisher-diffusions/jacobi-series-of-the-mutation-transition-density.md)
+
 ## Sources
 
 - Y. S. Song and M. Steinrücken, A simple method for finding explicit analytic transition densities of diffusion processes with general diploid selection, *Genetics* 190 (2012), 1117–1129, <https://doi.org/10.1534/genetics.111.136929>.
