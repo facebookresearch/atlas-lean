@@ -1077,7 +1077,7 @@ private lemma exists_gaussian_linear_law {Ω T : Type*} [MeasurableSpace Ω] [Fi
 /-- Equal finite process laws give equal expected maxima and equal canonical distances. -/
 private lemma eq_integral_sup_and_canonicalDist_of_law {Ω Ω' T : Type*}
     [MeasurableSpace Ω] [MeasurableSpace Ω'] [Finite T] {P : Measure Ω} {Q : Measure Ω'}
-    [IsProbabilityMeasure P] [IsProbabilityMeasure Q] (X : T → Ω → ℝ) (Y : T → Ω' → ℝ)
+    (X : T → Ω → ℝ) (Y : T → Ω' → ℝ)
     (hX : ∀ t, Measurable (X t)) (hY : ∀ t, Measurable (Y t))
     (hG : IsGaussian (P.map fun ω t => X t ω))
     (h : P.map (fun ω t => X t ω) = Q.map (fun ω t => Y t ω)) :

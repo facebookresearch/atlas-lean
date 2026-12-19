@@ -953,6 +953,13 @@ private theorem freiman_format {m : ℕ} (v : Fin m → ℤ) (L : Fin m → ℕ)
           rw [Finset.prod_mul_distrib, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   · intro a ha
     obtain ⟨x, hx, g, hg, rfl⟩ := hcover a ha
+    have sign_shift_bounds (j : Fin m) (hv : v j ≠ 0) :
+        0 ≤ 2 * (L j : ℤ) + g j * Int.sign (v j) ∧
+          2 * (L j : ℤ) + g j * Int.sign (v j) ≤ 4 * (L j : ℤ) := by
+      have hs : |g j * Int.sign (v j)| ≤ 2 * (L j : ℤ) := by
+        simpa only [abs_mul, Int.abs_sign_of_ne_zero hv, mul_one] using hg j
+      obtain ⟨hlo, hhi⟩ := abs_le.mp hs
+      constructor <;> omega
     let i₀ : Fin X.card := e.symm ⟨x, hx⟩
     have hi₀ : (e i₀ : ℤ) = x := by simp [i₀]
     refine ⟨Fin.append (fun i => if (e i : ℤ) = x then 1 else 0)
@@ -964,11 +971,7 @@ private theorem freiman_format {m : ℕ} (v : Fin m → ℤ) (L : Fin m → ℕ)
       · simp only [Fin.append_right]
         split_ifs with hv
         · omega
-        · have hgj := hg j
-          have hs : |g j * Int.sign (v j)| ≤ 2 * (L j : ℤ) := by
-            rw [abs_mul]
-            rcases Int.sign_trichotomy (v j) with h1 | h1 | h1 <;> simp [h1, hgj]
-          have := abs_le.mp hs
+        · have hbounds := sign_shift_bounds j hv
           omega
     · rw [Fin.sum_univ_add]
       simp only [Fin.append_left, Fin.append_right]
@@ -990,13 +993,8 @@ private theorem freiman_format {m : ℕ} (v : Fin m → ℤ) (L : Fin m → ℕ)
         intro j
         by_cases hv : v j = 0
         · simp [hv]
-        · have hnn : 0 ≤ 2 * (L j : ℤ) + g j * Int.sign (v j) := by
-            have hgj := hg j
-            have hs : |g j * Int.sign (v j)| ≤ 2 * (L j : ℤ) := by
-              rw [abs_mul]
-              rcases Int.sign_trichotomy (v j) with h1 | h1 | h1 <;> simp [h1, hgj]
-            have := abs_le.mp hs
-            omega
+        · have hnn : 0 ≤ 2 * (L j : ℤ) + g j * Int.sign (v j) :=
+            (sign_shift_bounds j hv).1
           simp only [hv, ite_false, h, Int.toNat_of_nonneg hnn]
           have := Int.sign_mul_abs (v j)
           linear_combination g j * this

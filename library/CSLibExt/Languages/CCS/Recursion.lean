@@ -370,11 +370,6 @@ omit [DecidableEq Name] in
     query ∈ constants (.relabelling rename process) ↔ query ∈ constants process := by
   simp [constants, constantOccurrences]
 
-omit [DecidableEq Name] in
-theorem constants_nodup [DecidableEq Constant] (process : Process Name Constant) :
-    (constants process).Nodup := by
-  exact List.nodup_dedup (constantOccurrences process)
-
 /-- **Renaming process constants.** Given a map $\rho$ from one set of process constants to
 another, renaming the constants of a recursive CCS process $P$ by $\rho$ replaces each
 occurrence of a constant $A$ by $\rho(A)$ and leaves $P$ otherwise unchanged: the inactive
