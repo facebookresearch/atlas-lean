@@ -257,9 +257,10 @@ private theorem max_integrable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω
 
 /-- **Fixed-expert regret under fresh fair losses.** For a fixed nonempty finite expert set,
 suppose the binary loss array has the fair product law. The random play may use auxiliary
-randomness: each measurable weight is independent of its expert's current bit. Mean external
-regret divided by $\sqrt{T}$ tends to half the mean maximum of independent standard normals,
-one for each expert.
+randomness: for every round and expert, the play weight agrees almost surely with a measurable
+function and is independent of that expert's current loss bit. Mean external regret divided
+by $\sqrt{T}$ tends to half the mean maximum of independent standard normals, one for each
+expert.
 
 Source: Anna R. Karlin and Yuval Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 13 December 2016 text, Proposition 18.3.8, equation (18.10), pp. 320–321. The formulation via
