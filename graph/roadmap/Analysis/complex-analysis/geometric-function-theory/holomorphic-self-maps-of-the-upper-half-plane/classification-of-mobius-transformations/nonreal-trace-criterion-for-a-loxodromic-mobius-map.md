@@ -16,10 +16,11 @@ $$
 - [Strictly hyperbolic Möbius transformations by trace and determinant](../parabolic-strictly-hyperbolic-and-elliptic-mobiu/is-strictly-hyperbolic-iff-trace-sq-div.md): the positive real multiplier case has squared trace divided by determinant greater than four.
 - [Elliptic Möbius transformations by trace](../parabolic-strictly-hyperbolic-and-elliptic-mobiu/is-elliptic-iff-trace-sq-div-det.md): the nonidentity unit-modulus multiplier case has squared trace divided by determinant in the interval $[0,4)$.
 - [Parabolic Möbius transformations have zero discriminant](../parabolic-strictly-hyperbolic-and-elliptic-mobiu/is-parabolic-iff-discr-eq-zero.md): zero discriminant detects the remaining one-fixed-point case for a nonidentity map.
+- [Multiplication normal form for two distinct fixed points](multiplication-normal-form-for-two-distinct-fixed-points.md): a nonidentity Möbius map with two distinct fixed points is conjugate to multiplication by a complex constant.
 
 ## Expansion
 
-Attach the two-fixed-point normal form from item 1 and a proof relating its multiplier to the trace of a determinant-one representative; item 3 states the trace criterion without deriving that relation.
+The [multiplication normal form](multiplication-normal-form-for-two-distinct-fixed-points.md) supplies the conjugate map for the two-fixed-point case. It remains to derive the relation between its multiplier and the trace of a determinant-one representative, and to use that relation to prove the criterion in both directions.
 
 ## Sources
 
