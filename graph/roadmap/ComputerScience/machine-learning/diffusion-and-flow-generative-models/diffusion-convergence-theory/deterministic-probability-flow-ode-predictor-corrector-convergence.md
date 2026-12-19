@@ -24,7 +24,7 @@ The authors leave open whether Assumption 3, on the estimated score, can be remo
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
 - [Probability-flow ODE matches forward diffusion marginals](../flow-matching-and-probability-flow-ode/probability-flow-ode-marginal-equivalence.md)
-- [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
+- [Girsanov KL error bound for continuous reverse-time diffusion](reverse-ou-kl-bound.md)
 
 ## Proof depends on
 
@@ -33,7 +33,7 @@ The authors leave open whether Assumption 3, on the estimated score, can be remo
 - [Score of a density](../sampling-guarantees-for-score-based-diffusion-mo/log-density-score.md)
 - [Forward Ornstein–Uhlenbeck marginal](../sampling-guarantees-for-score-based-diffusion-mo/ou-marginal.md)
 - [Probability-flow ODE matches forward diffusion marginals](../flow-matching-and-probability-flow-ode/probability-flow-ode-marginal-equivalence.md)
-- [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
+- [Girsanov KL error bound for continuous reverse-time diffusion](reverse-ou-kl-bound.md)
 
 ## Expansion
 

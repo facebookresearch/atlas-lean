@@ -3,7 +3,9 @@
 Non-asymptotic sampling guarantees for score-based generative models without log-concavity: exponential Wasserstein contraction of the forward Ornstein–Uhlenbeck process, Talagrand and Pinsker entropy-transport bounds, Girsanov KL error of continuous reverse diffusion, linear-in-dimension DDPM KL convergence, underdamped probability-flow ODE predictor-corrector convergence, and manifold adaptation.
 
 - [Exponential Wasserstein-2 contraction of the Ornstein–Uhlenbeck semigroup](ou-forward-wasserstein-exponential-contraction.md)
-- [Girsanov KL error bound for continuous reverse-time diffusion](girsanov-kl-error-of-continuous-reverse-diffusion.md)
+- [Regularity conditions for the reverse Ornstein–Uhlenbeck KL bound](reverse-ou-kl-regularity.md)
+- [Exact and approximate reverse Ornstein–Uhlenbeck path laws](reverse-ou-path-laws.md)
+- [Girsanov KL error bound for continuous reverse-time diffusion](reverse-ou-kl-bound.md)
 - [Linear-in-dimension KL convergence of discretized DDPM](linear-in-dimension-ddpm-kl-convergence.md)
 - [Convergence of probability-flow ODE samplers with Langevin correctors](deterministic-probability-flow-ode-predictor-corrector-convergence.md)
 - [Wasserstein convergence of diffusion models under the manifold hypothesis](score-based-diffusion-manifold-adaptation.md)
