@@ -18,6 +18,7 @@ The following three theorems use a common contour: a positively oriented, piecew
 - [The weighted argument principle on planar cycles](weights-and-signed-winding/README.md)
 - [Argument principle on a closed disc](argument-principle-closed-ball-general.md)
 - [Argument principle on a closed disc, with an integrability hypothesis](argument-principle-closed-ball.md)
+- [Recovering holomorphic zeros from log-modulus moments on two circles](holomorphic-zeros-from-two-circle-log-modulus-data.md)
 - [Argument principle on a piecewise-smooth Jordan contour](argument-principle-on-a-piecewise-smooth-jordan-contour.md)
 - [Argument principle for a simple closed curve](argument-principle.md)
 - [Square roots of meromorphic functions](square-roots-of-meromorphic-functions/README.md)
