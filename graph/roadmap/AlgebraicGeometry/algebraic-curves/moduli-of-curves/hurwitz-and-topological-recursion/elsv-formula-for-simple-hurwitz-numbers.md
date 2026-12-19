@@ -29,14 +29,14 @@ In particular, for fixed $(g, n)$ with $2g - 2 + n > 0$, the ratio $H_{g;\mu}^{\
 - [Cotangent line $\psi$-classes on $\overline{\mathcal{M}}_{g,n}$](../tautological-ring/psi-classes-on-mbar-gn.md)
 - [Hodge $\lambda$-classes on $\overline{\mathcal{M}}_{g,n}$](../tautological-ring/lambda-classes-on-mbar-gn.md)
 - [Branch Model](../../../not-yet-classified/hurwitz-branch-models/branch-model.md)
+- [Branch-divisor multiplicity for a prescribed Hurwitz profile](branch-divisor-multiplicity-for-a-hurwitz-profile.md)
+- [Single fixed-locus contribution to the ELSV Hurwitz integral](single-fixed-locus-contribution-to-elsv.md)
+- [Inverse virtual normal Euler class of the ELSV fixed locus](inverse-virtual-normal-euler-class-for-elsv.md)
 
 ## Expansion
 
-This landmark theorem is still to be expanded into modular steps:
 
-- construction of the branch morphism $\mathrm{br} \colon \overline{\mathcal{M}}_{g}(\mathbb{P}^1, \mu) \to \mathbb{P}^r$ from the moduli space of relative/rubber stable maps to $\mathbb{P}^1$ with profile $\mu$ over $\infty$ (Graber–Vakil 2003, §2);
-- $\mathbb{C}^*$-equivariant virtual localization on the space of stable maps to $\mathbb{P}^1$ computing the degree of the branch morphism as a sum over bipartite localization graphs (Graber–Vakil 2003, §3–§4);
-- cancellation of non-trivial fixed-locus contributions and identification of the surviving unique graph contribution with the linear Hodge integral $\int_{\overline{\mathcal{M}}_{g,n}} c(\mathbb{E}^\vee) / \prod (1 - \mu_i \psi_i)$ (Graber–Vakil 2003, Theorem 1.1; Ekedahl–Lando–Shapiro–Vainshtein 2001, Theorem 1.1).
+The Graber–Vakil proof uses the branch morphism on the ordinary stable-map stack. The proof dependencies give the multiplicity of the prescribed branch-divisor condition, isolate the fixed locus that computes the Hurwitz integral, and state its inverse virtual normal Euler class. The remaining steps are to construct the branch morphism in families, derive the Euler class from the moving deformation–obstruction terms, and combine it with the equivariant branch-point class and the labeling factor.
 
 ## Sources
 
