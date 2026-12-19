@@ -18,10 +18,12 @@ The bound depends on the label of the root. The first root has no positive expon
 - [The splitting algebra by successive adjunction of roots](successive-adjunction.md)
 - [Free module](../../../LinearAlgebra/bases-and-dimension/free-module.md)
 - [Quotient ring of a commutative ring by an ideal](../../commutative-rings/quotient-ring.md)
+- [A power basis for one root-adjunction stage](root-adjunction-stage-power-basis.md)
 
 ## Expansion
 
-At a stage with residual degree $i$, use the powers below degree $i$ in the monic polynomial quotient; composing these module bases along the tower gives the required exponent bounds.
+
+The [power basis for one root-adjunction stage](root-adjunction-stage-power-basis.md) gives the exponent bound at each stage; at residual degree $1$, the basis consists of $1$ alone. To finish, use descending induction: first expand an element in the power basis over the preceding ring, then expand each coefficient in that ring's basis over $A$. Uniqueness at both levels gives uniqueness of the resulting expansion in bounded monomials.
 
 ## Sources
 
