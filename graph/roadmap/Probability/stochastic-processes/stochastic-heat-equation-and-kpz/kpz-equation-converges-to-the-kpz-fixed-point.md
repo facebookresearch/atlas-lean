@@ -19,7 +19,7 @@ the image of the standardized KPZ equation $\partial_t h = \tfrac{1}{4} (\partia
 
 - [KPZ fixed point](kpz-fixed-point.md)
 - [Cole–Hopf solution of the 1D Kardar–Parisi–Zhang (KPZ) equation](cole-hopf-solution-of-the-kpz-equation.md)
-- [Convergence of TASEP to the KPZ fixed point](tasep-converges-to-the-kpz-fixed-point.md)
+- [Convergence of TASEP to the KPZ fixed point](tasep-kpz-convergence/multi-time-convergence.md)
 
 ## Sources
 
