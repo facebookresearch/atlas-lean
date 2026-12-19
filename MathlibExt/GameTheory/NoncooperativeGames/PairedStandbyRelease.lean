@@ -17,25 +17,29 @@ import Mathlib.Tactic
 @[expose] public noncomputable section
 namespace MathlibExt.GameTheory.PairedStandbyRelease
 
-/-- **Return from a decision to remain on standby.** Two claimants independently
-choose whether to stay. If just one stays it earns two units and the other gets
-nothing; two releases earn one unit each. If both stay each pays $c$ and receives
-the continuation value $u$. The focal claimant stays with probability $a$, the
-other with probability $p$ at this review.
+/-- **Expected return of the focal claimant at a review**,
+$(1-a)(1-p)+a\,(2(1-p)+p(u-c))$. Two claimants independently choose whether to
+stay. If just one stays it earns two units and the other gets nothing; two releases
+earn one unit each. If both stay each pays $c$ and receives the continuation value
+$u$. When the focal claimant stays with probability $a$ and the other independently
+with probability $p$, this is the focal claimant's expected payoff. The same formula
+is used for all real $a$ and $p$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, evaluates payoffs at later
 decisions before earlier ones. The simultaneous review protocol is specified here. -/
 def payoff (c u a p : ℝ) := (1 - a) * (1 - p) + a * (2 * (1 - p) + p * (u - c))
 
-/-- **Terminal credit buys certain waits before mixed decisions start alternating.**
-For a positive waiting cost and nonnegative continuation credit, every review has
-one symmetric equilibrium, including the point where keeping both claims just
-covers the waiting cost. A credit of $kc+u$ with $k$ a nonnegative integer and
-$0≤u<c$ burns off exactly $k$ certain waits when working backward. In the mixed
-phase the value moves across the stationary rent at each step unless already at
-that rent. Two reviews reduce the absolute error by a factor at most
-$1/(1+c)^2$, giving a bound for every even number of further reviews.
+/-- **Symmetric equilibria of a standby review and the iterates of its value map.**
+For $c>0$ put $p(u)=1$ and $f(u)=u-c$ when $u\ge c$, and $p(u)=1/(1+c-u)$ and
+$f(u)=(c-u)/(1+c-u)$ when $u<c$, and let $r=(2+c-\sqrt{4+c^2})/2$ (the stationary
+rent). For every real continuation value $u$, a real $z$ is a symmetric
+equilibrium ($z\in[0,1]$ and no $a\in[0,1]$ has a larger `payoff c u a z` than
+$a=z$) exactly when $z=p(u)$, and `payoff c u (p u) (p u)` equals $f(u)$. For
+every integer $k\ge0$ and $0\le u<c$, $f^{k}(kc+u)=u$, and $p(kc+u)=1$ exactly
+when $k>0$. The rent satisfies $0<r<c$ and $f(r)=r$. For $0\le u<c$, $f(u)<r$
+exactly when $u>r$, and $f(u)>r$ exactly when $u<r$. For all $n$ and $0\le u<c$,
+$|f^{2n}(u)-r|\,(1+c)^{2n}\le|u-r|$.
 
 Source: Karlin and Peres, [*Game Theory, Alive*](https://homes.cs.washington.edu/~karlin/GameTheoryBook.pdf),
 authors' 13 December 2016 edition, Section 6.1, p. 115, motivates evaluation from
@@ -44,8 +48,8 @@ theorem reviews (c : ℝ) (cost : 0 < c) :
     let p := fun u => if c≤u then 1 else 1 / (1 + c - u)
     let f := fun u => if c≤u then u - c else (c - u) / (1 + c - u)
     let rent := (2 + c - Real.sqrt (4 + c ^ 2)) / 2
-    (∀ u≥0,∀ z, (z ∈ Set.Icc (0 : ℝ) 1 ∧ ∀ a ∈ Set.Icc (0 : ℝ) 1,
-      payoff c u a z≤payoff c u z z) ↔ z=p u) ∧ (∀ u≥0, payoff c u (p u) (p u)=f u) ∧
+    (∀ u z, (z ∈ Set.Icc (0 : ℝ) 1 ∧ ∀ a ∈ Set.Icc (0 : ℝ) 1,
+      payoff c u a z≤payoff c u z z) ↔ z=p u) ∧ (∀ u, payoff c u (p u) (p u)=f u) ∧
       (∀ k : ℕ,∀ u ∈ Set.Ico (0 : ℝ) c, f^[k] (k * c + u)=u ∧
         (p (k * c + u)=1 ↔ 0<k)) ∧ rent ∈ Set.Ioo (0 : ℝ) c ∧ f rent=rent ∧
       (∀ u ∈ Set.Ico (0 : ℝ) c, (f u<rent ↔ rent<u) ∧ (rent<f u ↔ u<rent)) ∧
@@ -140,7 +144,7 @@ theorem reviews (c : ℝ) (cost : 0 < c) :
     have nonneg := mul_nonneg (cp.trans (NN u iu.2.le)) (cp.trans (NN rent r.2.le))
     have mag := congrArg abs id; rw [abs_mul, abs_of_nonneg nonneg] at mag
     rw [pow_two]; exact (mul_le_mul_of_nonneg_left bound (abs_nonneg _)).trans_eq mag
-  refine ⟨fun u _ z => solve u z, fun u _ => value u, ?_, r, fixed, ?_, ?_⟩
+  refine ⟨fun u z => solve u z, fun u => value u, ?_, r, fixed, ?_, ?_⟩
   · intro k u iu; refine ⟨forced k _ iu, ?_⟩; cases k with
     | zero => simp [p, iu.2.not_ge]; linarith [iu.2]
     | succ k => simp only [Nat.succ_pos, iff_true]; dsimp [p]; apply ite_eq_left
