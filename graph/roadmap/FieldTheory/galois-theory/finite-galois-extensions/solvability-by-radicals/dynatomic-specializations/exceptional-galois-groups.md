@@ -30,10 +30,12 @@ $$
 - For $n=5$, Krumm computes the genera for all eight maximal-subgroup classes and finds that each is at least two (Theorem 6.6, v2, p. 21).
 - For $n=6$, Krumm computes the genera for eleven classes; the minimum is two (Theorem 6.12, v2, pp. 24–25).
 - For $n=7$ and $n=9$, Krumm uses lower bounds rather than exact genera; the smallest bounds obtained are six and four, respectively (Theorem 7.5, v2, p. 28).
+- [Geometric genus criterion for finite dynatomic exceptional sets](geometric-genus-criterion.md)
 
 ## Expansion
 
-Express $E_n$ using the two splitting fields and reduce its finiteness to the genus checks for the specified four values of $n$.
+
+The arithmetic and geometric genus criteria and the extension-of-constants argument now have separate pages. It remains to explain the maximal-subgroup analysis and derive the exact genera for periods $5$ and $6$ and the lower bounds for periods $7$ and $9$.
 
 ## Sources
 
