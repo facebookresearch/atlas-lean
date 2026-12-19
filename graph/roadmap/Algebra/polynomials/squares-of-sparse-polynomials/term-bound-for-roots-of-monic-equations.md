@@ -13,15 +13,12 @@ Thus $\ell$ counts distinct exponents of $x$: several monomials with the same $x
 - [Polynomials in one variable over a semiring](../univariate-polynomial-arithmetic/polynomial-ring.md), for the coefficients of $g$ and for regarding $f$ as a polynomial in either variable over the other polynomial ring.
 - [Newton support](../newton-polygon/newton-support.md), whose projection onto the $x$-exponents is $S$.
 - [Evaluation of a regular function at a point](../polynomial-maps-between-affine-spaces/aeval.md), with $(x,g(x))$ a point over $\mathbb C[x]$.
+- [A term bound for polynomial roots after monomial specialization](term-bound-after-monomial-specialization.md), for the term bound after encoding the positive exponents by separate variables.
 
 ## Proof depends on
 
-- [Composition of regular functions](../polynomial-maps-between-affine-spaces/comp.md), for specialization by substituting powers of $x$ for auxiliary variables.
-- Fuchs–Mantova–Zannier give the monomial-specialization form of the bound in Theorem 1.2 immediately after Theorem 1.1 (arXiv v3, §1.1, p. 2).
-
-## Expansion
-
-Use the monomial specialization on p. 2 for the positive exponents in $S$, keeping the coefficient of $x^0$ unchanged so the equation remains monic in $y$.
+- [Composition of regular functions](../polynomial-maps-between-affine-spaces/comp.md), for substitution of powers of $x$ for auxiliary variables.
+- Monicity in $y$ puts the term $y^d$ in the coefficient of $x^0$. Every coefficient of a positive power of $x$ has degree less than $d$ in $y$.
 
 ## Related results
 
@@ -29,4 +26,5 @@ Use the monomial specialization on p. 2 for the positive exponents in $S$, keepi
 
 ## Sources
 
-- Clemens Fuchs, Vincenzo Mantova and Umberto Zannier, [*On fewnomials, integral points and a toric version of Bertini's theorem*](https://doi.org/10.1090/jams/878), *Journal of the American Mathematical Society* **31** (2018), 107–134. The locators are for the authors’ [arXiv:1412.4548v3](https://arxiv.org/pdf/1412.4548v3), §1.1, Theorem 1.1 on p. 2, not the journal pagination.
+- Clemens Fuchs, Vincenzo Mantova and Umberto Zannier, [*On fewnomials, integral points and a toric version of Bertini's theorem*](https://arxiv.org/pdf/1412.4548v3), arXiv:1412.4548v3 (10 January 2017), §1.1, Theorem 1.1, the monomial substitution discussion and Theorem 1.2, p. 2. The [arXiv listing](https://arxiv.org/abs/1412.4548v3) gives the journal reference, *J. Amer. Math. Soc.* **31** (2018), 107–134.
+- [Journal edition](https://doi.org/10.1090/jams/878), *Journal of the American Mathematical Society* **31** (2018), 107–134 (not read; unverified).
