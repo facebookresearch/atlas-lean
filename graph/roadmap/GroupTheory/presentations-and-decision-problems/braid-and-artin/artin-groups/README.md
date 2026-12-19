@@ -30,3 +30,7 @@
 
 - [The Artin group of type D4 and its free normal subgroup](artin-group-of-type-d4/README.md)
 - [Lawrence Krammer](lawrence-krammer/README.md)
+- [Parabolic intersections in even FC-type Artin groups](even-fc-artin-parabolic-intersections.md)
+- [A parabolic intersection criterion for even Artin graphs](even-artin-parabolic-intersection-criterion.md)
+- [Rank reduction for parabolic intersections in even FC-type Artin groups](even-fc-artin-parabolic-rank-reduction.md)
+- [Intersections of conjugates of one generator subgroup in even dihedral Artin groups](even-dihedral-artin-generator-intersection.md)
