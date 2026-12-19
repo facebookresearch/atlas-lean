@@ -12,7 +12,7 @@ where $n_i$ and $d_i$ are generic polynomials of finite but arbitrary (and possi
 
 ## Remarks
 
-**The source's claims beyond the statement above.** Proposition 2 of Cowan et al. (2012) allows at each node "an arbitrary, proper, rational transfer function", and the paragraph before Definition 1 states: "Obviously, controllability requires connecting the input(s) at least to this set".
+**The source's claims beyond the statement above.** Proposition 2 of Cowan et al. (2012), and the paragraph before Definition 1.
 
 ## Sources
 
