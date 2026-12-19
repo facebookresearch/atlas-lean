@@ -16,6 +16,8 @@ Decompose the polynomial Excluded Grid Theorem into three components:
 2. *Path-of-sets system*: extract a path-of-sets system of width $w$ and length $\ell$ with large cross-cluster linkage via Chuzhoy's expander-routing / cut-matching game.
 3. *Leaf-to-leaf linkage and wall extraction*: route disjoint paths between successive clusters to assemble a $g \times g$ wall (subdivision of the hexagonal grid), which contains the $g \times g$ grid as a minor (tightened to $O(g^9 \operatorname{polylog} g)$ by Chuzhoy–Tan).
 
+The [path-of-sets definition](strong-path-of-sets-system.md) and [grid-extraction corollary](grid-minor-extraction-from-a-path-of-sets-system.md) specify the structure and dimensions sufficient for Chekuri–Chuzhoy’s grid-minor construction. For the sharper bound, the [hairy-system theorem](hairy-path-of-sets-systems-from-large-treewidth.md) supplies the input structure, and the [crossbar dichotomy](crossbar-or-strong-path-of-sets-minor.md) gives the two alternatives in the cluster analysis. The proofs of the system constructions and routing results remain to be expanded, as does the passage from crossbars to an expander minor and then to a grid minor.
+
 ## Depends on
 
 - [Grid theorem (Robertson–Seymour)](../../../GraphTheory/planar-graphs-and-minors/tree-width/exists-grid-minor-of-not-has-treewidth-a.md)
@@ -26,6 +28,10 @@ Decompose the polynomial Excluded Grid Theorem into three components:
 - [Grid theorem (Robertson–Seymour)](../../../GraphTheory/planar-graphs-and-minors/tree-width/exists-grid-minor-of-not-has-treewidth-a.md)
 - [Tree-width at most $k$](../../../GraphTheory/planar-graphs-and-minors/tree-width/has-treewidth-at-most.md)
 - [Balanced separators of size k+1 in graphs of treewidth at most k](../../complexity-classes/catalytic-space-and-tree-evaluation/treewidth-approximation-and-dynamic-treewidth/balanced-separators-treewidth-k.md)
+- [Strong path-of-sets system](strong-path-of-sets-system.md)
+- [Grid-minor extraction from a path-of-sets system](grid-minor-extraction-from-a-path-of-sets-system.md)
+- [Hairy path-of-sets systems from large treewidth](hairy-path-of-sets-systems-from-large-treewidth.md)
+- [Crossbar or strong path-of-sets minor](crossbar-or-strong-path-of-sets-minor.md)
 
 ## Sources
 
