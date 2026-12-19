@@ -7,3 +7,4 @@ These pages cover reciprocal travel time near a zero of a scalar field and the i
 - [Positive branch of the square-root equation](positive-branch-of-the-square-root-equation.md)
 - [Global solutions with a prescribed waiting interval](global-solutions-with-a-prescribed-waiting-interval.md)
 - [Integral of the reciprocal square root between positive states](reciprocal-square-root-integral.md)
+- [Constant continuation at a finite zero endpoint](constant-continuation-at-a-finite-zero-endpoint.md)
