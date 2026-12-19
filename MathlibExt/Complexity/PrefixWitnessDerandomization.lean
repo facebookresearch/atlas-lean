@@ -124,18 +124,29 @@ theorem preserve {n : ℕ} {f : List Bool → ℝ} {t : ℕ → ℝ} {O : ℕ �
     · exact ih _ (by simp; omega) (hq.1 h)
 
 /-- **A common additive-loss schedule.** For a search using `n` bits and `k` still free, use
-$t_k=1/3+(k+1)/(9(n+1))$. Thus the root floor is $4/9$ and the leaf floor is strictly above
-$1/3$, even when `n=0`. The gap has half-width $1/(9(n+1))$ at every query.
+$t_k=1/3+(k+1)/(9(n+1))$.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.5, Problem 2.11(2)–(3), pp. 45–46. The exercise does not specify these finite thresholds or
 constants; they are chosen here for both verifier models. -/
 noncomputable def floorAt (n k : ℕ) : ℝ := 1 / 3 + (k + 1 : ℝ) / (9 * (n + 1 : ℝ))
 
-private theorem root_floor (n : ℕ) : floorAt n n = 4 / 9 := by
+/-- **Root value of the schedule.** For every `n`, the schedule `floorAt n` at `k = n` free bits
+equals $4/9$.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.5, Problem 2.11(2)–(3), pp. 45–46. The exercise does not specify this schedule; the value
+is computed here. -/
+theorem floorAt_self (n : ℕ) : floorAt n n = 4 / 9 := by
   unfold floorAt; field_simp; ring
 
-private theorem leaf_floor (n : ℕ) : (1 : ℝ) / 3 < floorAt n 0 := by
+/-- **Leaf value of the schedule.** For every `n`, including `n = 0`, the schedule `floorAt n` at
+`k = 0` free bits is strictly greater than $1/3$.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§2.5, Problem 2.11(2)–(3), pp. 45–46. The exercise does not specify this schedule; the bound
+is proved here. -/
+theorem one_third_lt_floorAt_zero (n : ℕ) : (1 : ℝ) / 3 < floorAt n 0 := by
   unfold floorAt; push_cast; linarith [show (0 : ℝ) < 1 / (9 * (n + 1 : ℝ)) by positivity]
 
 /-- **Deterministic verifier search.** At a fixed input let `A` convert search coins to candidate
@@ -151,10 +162,10 @@ theorem deterministic_witness {Y : Type*} (n : ℕ) (A : List Bool → Y) (V : Y
     (ho : Admissible n (fun w => if V (A w) then 1 else 0) (floorAt n) O)
     (h : 2 / 3 ≤ density (fun w => if V (A w) then 1 else 0) n []) :
     V (A (walk O n []).1) = true := by
-  have hs := preserve ho n [] (by simp) (by rw [root_floor]; linarith)
+  have hs := preserve ho n [] (by simp) (by rw [floorAt_self]; linarith)
   by_contra hn
   simp [hn] at hs
-  linarith [leaf_floor n]
+  linarith [one_third_lt_floorAt_zero n]
 
 /-- **Randomized promise verifier search.** At a fixed input `A` produces a candidate using
 `n` search bits. A fresh uniform `R`-coin verifier accepts yes witnesses with probability at
@@ -181,10 +192,10 @@ theorem promise_witness {Y R : Type*} [Fintype R] [Nonempty R] (n : ℕ) (A : Li
   have he' : density (fun w => if A w ∈ yes then 1 else 0) n [] * (2 / 3) ≤
       density (v ∘ A) n [] := by
     simpa only [density, List.nil_append, Function.comp_apply, expect_mul] using he
-  have hf := preserve ho n [] (by simp) (by rw [root_floor]; linarith)
+  have hf := preserve ho n [] (by simp) (by rw [floorAt_self]; linarith)
   change floorAt n 0 ≤ v (A (walk O n []).1) at hf
   intro hmem
-  linarith [hn _ hmem, leaf_floor n]
+  linarith [hn _ hmem, one_third_lt_floorAt_zero n]
 
 /-- **Turning approximate densities into boolean answers.** At total search length `n`, let
 `E k q` estimate the true density at `q` within $1/(9(n+1))$ when `k<n` bits remain. Comparing
@@ -234,9 +245,12 @@ success count differs from `N` times the one-trial mean by at least `Nη` is at 
 $2\exp(-2N\eta^2)$. This is a per-query sampling bound, not a deterministic oracle or a
 simultaneous guarantee across an adaptive run.
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.11(2)–(3), pp. 45–46, asks for deterministic search assuming promise
-derandomization. This explicit finite sampling estimate is justified here. -/
+Source: W. Hoeffding, *Probability inequalities for sums of bounded random variables*, J. Amer.
+Statist. Assoc. 58 (1963), Theorem 2 (not read; unverified), specialised to indicator variables,
+with a union bound for the two-sided form. -/
+-- The bound is used for the sampling step of Vadhan, *Pseudorandomness*, §2.5,
+-- Problem 2.11(2)–(3), pp. 45–46, which does not itself contain it. The proof instantiates the
+-- repository's bounded-differences (McDiarmid) inequality `mcdiarmid_product_two_sided_general`.
 theorem sampling_bound {X : Type*} [Fintype X] [Nonempty X] (a : X → Bool) (N : ℕ)
     (hN : 0 < N) (η : ℝ) (hη : 0 < η) :
     let f (x : X) : ℝ := if a x then 1 else 0
@@ -271,12 +285,14 @@ theorem sampling_bound {X : Type*} [Fintype X] [Nonempty X] (a : X → Bool) (N 
 /-- **A per-question sample budget.** At search length `n`, take $N=243(n+1)^2$ independent
 uniform samples of a Boolean experiment on finite nonempty `X`. Fewer than one third of rosters
 have empirical success frequency differing from the true mean by at least the schedule's
-half-width $1/(9(n+1))$ (stated as a count deviation). Thus far-apart promise answers can be
-separated by sampling; this does not itself settle how to fix an oracle deterministically.
+half-width $1/(9(n+1))$ (stated as a count deviation).
 
-Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.5, Problem 2.11(2)–(3), pp. 45–46, suggests promise decisions. This concrete polynomial sample
-budget is a finite calculation here. -/
+Source: W. Hoeffding, *Probability inequalities for sums of bounded random variables*, J. Amer.
+Statist. Assoc. 58 (1963), Theorem 2 (not read; unverified), specialised to indicator variables,
+with a union bound for the two-sided form, applied through `sampling_bound` with $N=243(n+1)^2$
+and deviation $1/(9(n+1))$. -/
+-- This budget serves the sampling step of Vadhan, *Pseudorandomness*, §2.5,
+-- Problem 2.11(2)–(3), pp. 45–46.
 theorem sampling_budget {X : Type*} [Fintype X] [Nonempty X] (a : X → Bool) (n : ℕ) :
     let N := 243 * (n + 1) ^ 2
     let f (x : X) : ℝ := if a x then 1 else 0
