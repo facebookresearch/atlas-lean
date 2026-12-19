@@ -10,8 +10,10 @@ The Euler-product map on full Witt vectors induces an isomorphism of abelian gro
 
 - [Units of the power series ring](../../../formal-power-series/units-order-and-completion/unit-criterion.md)
 - [Commutative ring with identity: a ring whose multiplication is commutative and has an identity element 1](../../../../Algebra/rings-and-fields/commutative-ring-with-identity.md)
+- [The big Witt ring determined by its ghost polynomials](../binomial-rings-and-integer-valued-polynomials/big-witt-ring-and-ghost-components.md), for the full and truncated rings, including the empty truncation set.
 - [Restriction of big Witt vectors to fewer indices](restriction.md)
 - [Big Witt addition as multiplication of formal power series](euler-product.md)
+- [Euler products in the image of the restriction kernel](euler-image-of-the-restriction-kernel.md)
 - [Abelian group](../../../../GroupTheory/group-basics/abelian-group.md)
 - [Quotient group by a normal subgroup](../../../../GroupTheory/group-basics/quotient-group.md)
 - [Isomorphism of groups](../../../../GroupTheory/group-basics/homomorphisms-and-isomorphism-theorems/group-isomorphism.md)
@@ -21,12 +23,10 @@ The Euler-product map on full Witt vectors induces an isomorphism of abelian gro
 - [Restriction of big Witt vectors to fewer indices](restriction.md)
 - [Big Witt addition as multiplication of formal power series](euler-product.md)
 - [Kernel of a homomorphism from a group](../../../../GroupTheory/group-basics/group-homomorphism-kernel.md)
+- [The image of a group homomorphism is a subgroup](../../../../GroupTheory/group-basics/homomorphism-image-subgroup.md), applied to the Euler-product map restricted to the kernel.
 - [First isomorphism theorem for groups](../../../../GroupTheory/group-basics/first-isomorphism-groups.md)
-
-## Expansion
-
-The missing local prerequisite for the quotient argument is the definition of a big Witt ring on a truncation set.
 
 ## Sources
 
-- Lars Hesselholt, *The big de Rham–Witt complex*, *Acta Mathematica* **214** (2015), no. 1, 135–207, DOI `10.1007/s11511-015-0124-y`. Locators in [arXiv:1006.3125v3](https://arxiv.org/pdf/1006.3125v3): §1, Addendum 1.16 and proof, p. 15.
+- Lars Hesselholt, [*The big de Rham–Witt complex*](https://arxiv.org/pdf/1006.3125v3), arXiv:1006.3125v3 (7 December 2014), §1, pp. 5–7, for the ring on a truncation set and restriction; Proposition 1.14, pp. 14–15, for the full Euler-product map; Addendum 1.16 and proof, p. 15, for the quotient with ordinary series multiplication.
+- The [arXiv record](https://arxiv.org/abs/1006.3125) gives the journal reference and DOI (listing read 19 December 2026). Journal edition: [*Acta Mathematica* **214** (2015), no. 1, 135–207](https://doi.org/10.1007/s11511-015-0124-y) (not read; unverified).
