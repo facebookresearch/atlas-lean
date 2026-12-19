@@ -24,6 +24,8 @@ The product is in $R$: multiple shadows of $x_i$ in $T$ contribute repeated fact
 
 - [Vertex cover of a hypergraph](../../../../Combinatorics/extremal-set-theory/hypergraph-colouring-matching/strong-matchings-and-covers-in-hypergraphs/is-vertex-cover.md) and [Ideal of a ring](../../../commutative-rings/ideal.md), for the cover ideal in the vertex variables.
 - [Colorable hypergraph](../../../../Combinatorics/extremal-set-theory/hypergraph-colouring-matching/hypergraph-chromatic-number/hypergraph-colorable.md) and [Independent set in a hypergraph](../../../../Combinatorics/extremal-set-theory/hypergraph-colouring-matching/independent-sets-in-hypergraphs/is-independent.md), for proper vertex colourings of the induced hypergraph.
+- [Monomial ideals in a polynomial ring](../../../ideals-and-constructions/gr-bner-bases/monomial-ideals/monomial-ideal.md), for $M$ and the powers of $J$.
+- [The unique irredundant monomial generating set](../../../ideals-and-constructions/gr-bner-bases/monomial-ideals/minimal-generators.md), for the uniqueness of the minimal monomial generating set $G(M)$, which makes $M^{[\mathbf s]}$ well defined.
 - Francisco–Hà–Van Tuyl, Definition 2.2 (p. 4) and Definition 4.2 (p. 11), for the generalized dual and the expansion with shadow cliques.
 
 ## Proof depends on
@@ -35,6 +37,12 @@ The product is in $R$: multiple shadows of $x_i$ in $T$ contribute repeated fact
 ## Expansion
 
 Formalize Theorem 4.4 by comparing membership in the generalized dual with colourability after expanding the vertices and then identifying their shadows in the monomial labels.
+
+A good expansion first adds pages for:
+
+- the generalized Alexander dual with respect to a vector (Francisco–Hà–Van Tuyl, Definition 2.2, p. 4);
+- the $s$-fold expansion $H^s$ (Definition 4.2, p. 11);
+- joins and secant ideals of monomial ideals, with the Sturmfels–Sullivant results (Definition 2.5 and Theorem 2.6, p. 5) and their extension to hypergraphs (Theorem 4.1).
 
 ## Sources
 

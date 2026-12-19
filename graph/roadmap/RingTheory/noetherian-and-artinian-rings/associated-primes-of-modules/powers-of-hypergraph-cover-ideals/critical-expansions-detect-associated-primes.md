@@ -15,18 +15,25 @@ for which $H^s[T]$ is critically $(s+1)$-chromatic. Thus $T$ must include the fi
 ## Depends on
 
 - [Vertex cover of a hypergraph](../../../../Combinatorics/extremal-set-theory/hypergraph-colouring-matching/strong-matchings-and-covers-in-hypergraphs/is-vertex-cover.md), for the sets generating $J$, and [Colorable hypergraph](../../../../Combinatorics/extremal-set-theory/hypergraph-colouring-matching/hypergraph-chromatic-number/hypergraph-colorable.md), for the chromatic number before and after a deletion.
-- [Testing an associated prime by embedding a cyclic quotient](../cyclic-submodule-test.md), for recognizing an associated prime of a module over a Noetherian ring.
+- [Monomial ideals in a polynomial ring](../../../ideals-and-constructions/gr-bner-bases/monomial-ideals/monomial-ideal.md), for $J$ and its powers, and [Prime ideal of a commutative ring](../../../commutative-rings/prime-ideals-and-radicals/prime-ideal.md), for the associated primes.
 - Francisco–Hà–Van Tuyl, Definitions 2.8 and 2.10 (p. 6) and Definition 4.2 (p. 11), for vertex criticality, element annihilators and the shadow construction.
 
 ## Proof depends on
 
 - [The Alexander dual of a cover ideal power from shadow colourings](alexander-dual-from-shadow-colourings.md), together with the minimal-generator description preceding Corollary 4.5 (p. 13), connects critical induced subhypergraphs of the expansion to minimal monomial generators of the dual.
 - Theorem 2.4 (p. 5), recalled from Miller–Sturmfels, matches minimal dual generators with components of the irredundant irreducible decomposition of $J^s$; their radicals give the associated primes used in Corollary 4.5 (p. 13).
+- [First uniqueness theorem for primary decomposition](../../primary-decomposition/first-uniqueness.md) and [Finite intersections with a common primary radical](../../primary-decomposition/intersection.md): grouping the irreducible components $\mathfrak m^{\mathbf b}$ by their radical $P_{\operatorname{supp}\mathbf b}$ makes each group primary and gives a minimal primary decomposition of $J^s$, whose radicals are the associated primes.
 - In the proof of Corollary 4.5 (p. 13), permuting shadows above a fixed vertex preserves criticality and lets the chosen set include its first shadow.
 
 ## Expansion
 
 Formalize the two inclusions on $T$ and the equivalence of Corollary 4.5 using the supports of the minimal dual generators.
+
+A good expansion first adds pages for:
+
+- the $s$-fold expansion $H^s$ (Francisco–Hà–Van Tuyl, Definition 4.2, p. 11);
+- critical chromaticity (Definition 2.8, p. 6);
+- the Miller–Sturmfels correspondence between minimal dual generators and irreducible components (Theorem 2.4, p. 5).
 
 ## Sources
 
