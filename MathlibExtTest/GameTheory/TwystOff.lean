@@ -19,7 +19,13 @@ when an internal pair is depleted. For positive natural stack sizes $a,b$, every
 Wythoff move gives a legal contracted successor of the two-stack Twyst-off row.
 
 Source: A. Meadows and B. Putman, [*A New Twist on Wythoff's Game*](https://arxiv.org/pdf/1606.06819v1),
-arXiv:1606.06819v1 (22 June 2016), §§1–2, rules and Theorems 1–3; these checks are derived here.
+arXiv:1606.06819v1 (22 June 2016), §§1–2, rules and Theorems 1–3. The paper states the checks
+at these places (not read; unverified): `TripleP 2 1 0` in §1, p. 2 ($(1,2)$ is P), with
+contraction, p. 4, dropping the zero end; `TripleP 1 3 2` on p. 4, just before Theorem 2
+($(1,3,2)$ is P by exhaustion); the three non-losing positions $(0,1,0)$, $(1,2,1)$, $(2,3,2)$
+on p. 4, just before Theorem 2 (the only N palindromes $(a,a+1,a)$); the two option checks
+are instances of the move and contraction rules, §1, pp. 3–4; and the Wythoff-move example
+follows §1, p. 3 (a two-stack position is the Wythoff position $(a,b)$).
 -/
 
 namespace MathlibExtTest.GameTheory.TwystOff
