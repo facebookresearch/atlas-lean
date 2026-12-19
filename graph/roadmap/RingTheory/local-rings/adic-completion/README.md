@@ -19,4 +19,6 @@
 - [Cauchy representatives for adic completion](cauchy-representatives-for-adic-completion/README.md)
 - [The adic completion of a Noetherian ring is flat over the ring](completion-flat.md)
 - [Cohen ring](cohen-ring.md)
+- [Formal smoothness of field extensions in characteristic zero](formally-smooth-field-extensions-in-characteristic-zero.md)
+- [Formal smoothness of quotients of a Cohen ring](formally-smooth-cohen-ring-quotients.md)
 - [Cohen structure theorem](cohen-structure-theorem.md)
