@@ -2379,10 +2379,6 @@ theorem cnfSat_iff_outProb_pos (φ : CNF) : CNFSat φ ↔ 0 < (cooperNet φ).out
       List.all_eq_true.mp hall C hC
     exact exists_mem_of_clauseVal_true hcl
 
-theorem encodeClause_length_eq (C : CNFClause) :
-    (encodeClause C).length = C.length + 1 + (C.flatMap encodeLit).length := by
-  rw [Cslib.CookLevin.encodeClause_length, List.length_flatMap]
-
 theorem flatMap_encodeLit_length_ge (C : CNFClause) :
     C.length ≤ (C.flatMap encodeLit).length := by
   rw [List.length_flatMap, ← List.length_map (fun l => (encodeLit l).length)]
@@ -2394,12 +2390,9 @@ theorem flatMap_encodeLit_length_ge (C : CNFClause) :
 
 theorem encodeClause_ge (C : CNFClause) : 1 + 2 * C.length ≤ (encodeClause C).length := by
   have h1 := flatMap_encodeLit_length_ge C
-  have h2 := encodeClause_length_eq C
+  have h2 : (encodeClause C).length = C.length + 1 + (C.flatMap encodeLit).length := by
+    rw [Cslib.CookLevin.encodeClause_length, List.length_flatMap]
   omega
-
-theorem encodeCNF_length_eq (φ : CNF) :
-    (encodeCNF φ).length = φ.length + 1 + (φ.flatMap encodeClause).length := by
-  rw [Cslib.CookLevin.encodeCNF_length, List.length_flatMap]
 theorem coopRoot_len_le_succ (x : ℕ) (s : CoopSt) :
     (coopRoot x s).1.nodes.length ≤ s.nodes.length + 1 := by
   unfold coopRoot
@@ -2444,10 +2437,6 @@ theorem coopClause_len_le (C : CNFClause) (s : CoopSt) :
   have hrev : C.reverse.length = C.length := List.length_reverse
   omega
 
-theorem flatMap_reverse_len_eq {α β : Type} (l : List α) (f : α → List β) :
-    (l.reverse.flatMap f).length = (l.flatMap f).length := by
-  rw [List.length_flatMap, List.length_flatMap, List.map_reverse, List.sum_reverse]
-
 theorem fold_coopClause_len_le (l : List CNFClause) (s : CoopSt) :
     (l.foldl (fun s C => coopClause C s) s).nodes.length ≤
       s.nodes.length + (l.flatMap encodeClause).length + l.length := by
@@ -2465,9 +2454,10 @@ theorem fold_coopClause_len_le (l : List CNFClause) (s : CoopSt) :
 bits. -/
 theorem cooperNet_length_le (φ : CNF) : (cooperNet φ).length ≤ (encodeCNF φ).length := by
   have hfold := fold_coopClause_len_le φ.reverse ⟨[constNode true], [], 0⟩
-  have hCNF := encodeCNF_length_eq φ
-  have hflat : (φ.reverse.flatMap encodeClause).length = (φ.flatMap encodeClause).length :=
-    flatMap_reverse_len_eq φ encodeClause
+  have hCNF : (encodeCNF φ).length = φ.length + 1 + (φ.flatMap encodeClause).length := by
+    rw [Cslib.CookLevin.encodeCNF_length, List.length_flatMap]
+  have hflat : (φ.reverse.flatMap encodeClause).length = (φ.flatMap encodeClause).length := by
+    rw [List.length_flatMap, List.length_flatMap, List.map_reverse, List.sum_reverse]
   have hrevlen : φ.reverse.length = φ.length := List.length_reverse
   have hinit : (⟨[constNode true], [], 0⟩ : CoopSt).nodes.length = 1 := rfl
   unfold cooperNet coopSt
@@ -2748,8 +2738,8 @@ theorem encodeBound_coopSt (φ : CNF) : encodeBound (coopSt φ) := by
 theorem encodeRatNet_length_eq (r : RatNet) :
     (encodeRatNet r).length = r.length + 1 + (r.flatMap encodeRatNode).length := by
   have hflat : (r.reverse.flatMap encodeRatNode).length =
-      (r.flatMap encodeRatNode).length :=
-    flatMap_reverse_len_eq r encodeRatNode
+      (r.flatMap encodeRatNode).length := by
+    rw [List.length_flatMap, List.length_flatMap, List.map_reverse, List.sum_reverse]
   have hu := unary_length_eq r.length
   unfold encodeRatNet
   simp only [List.length_append] at hu ⊢
