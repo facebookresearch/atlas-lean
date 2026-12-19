@@ -13,7 +13,7 @@ A ladder vector can be zero. At $m=\ell$ raising annihilates the vector, and at 
 
 ## Proof depends on
 
-- [Finite-degree spaces for orbital angular momentum](finite-degree-spaces-for-orbital-angular-momentum.md): the starting vector and both ladder images can be treated on a common finite-degree space.
+- [Orbital components preserve the degree bound](orbital-components-preserve-the-degree-bound.md): the starting vector and both ladder images can be treated on a common finite-degree space.
 - [Commutation and ladder product identities for orbital angular momentum](orbital-angular-momentum-commutation-and-ladder-identities.md)
 - [Self-pairing as a squared seminorm](../../../Analysis/hilbert-spaces/inner-product-spaces-and-their-completions/self-pairing-as-a-squared-seminorm.md): use the ladder adjointness identity at the pair $(\psi,L_\pm\psi)$, without assuming unit norm.
 
