@@ -1,4 +1,4 @@
-# Insulated heat flow from the cosine series of the data
+# Cosine-series solution of the insulated heat problem
 
 Let a wire of length $L>0$ have constant diffusivity $\kappa>0$. Let $f:[0,L]\to\mathbb R$ have cosine coefficients $a_n$ as in the definition of $U_f$. Assume its cosine series represents $f$ at every interior point, that is, for $0<x<L$ and $q_n=n\pi/L$,
 
@@ -28,14 +28,14 @@ The cosine-series temperature field $U_f$ solves the heat equation $u_t=\kappa u
 - [Differentiating a series on a preconnected open set](differentiate-a-series-on-an-open-connected-set.md): twice on the real line in space and once on $(\delta,\infty)$ in time.
 - [Restricting a derivative to a set](restricting-a-derivative-to-a-set.md): at $0$ and $L$ take derivatives within $[0,L]$.
 
-## Informally uses
+## Expansion
 
-- [Uniform convergence of finite subset sums under a summable bound](uniform-convergence-of-finite-subset-sums.md): the same bounds give uniform convergence on every positive-time strip. The differentiation theorem takes the bounds directly.
+Identify the ordinary partial-sum limit in the definition of $U_f$ with the sum used by the differentiation theorem at positive times. Verify the coefficient bound and the summable majorants for the time derivative and both spatial derivatives on strips bounded away from zero. Then differentiate the named field and restrict its spatial derivatives to the wire at the endpoints. Keep the initial series hypothesis separate. The cited superposition formula does not supply this justification.
 
 ## Sources
 
 - Jiří Lebl, *Notes on Diffy Qs: Differential Equations for Engineers*, ed. 6, version 6.11, §4.4.2, [Theorem 4.4.1](https://github.com/jirilebl/diffyqs/blob/066f96506d0954cc3efb900db0d68d121733b2dc/ch-fourier-and-pde.tex#L2419-L2449) (coefficient convention for piecewise smooth data), and [§4.6.3](https://github.com/jirilebl/diffyqs/blob/066f96506d0954cc3efb900db0d68d121733b2dc/ch-fourier-and-pde.tex#L3828-L3906) (insulated ends and superposition). See also the [version 6.12 PDF, p. 220](https://www.jirka.org/diffyqs/diffyqs.pdf#page=220) and [pp. 238–239](https://www.jirka.org/diffyqs/diffyqs.pdf#page=238), 11 December 2026. The representation at interior points is a hypothesis, not a conclusion about arbitrary data.
-- Mathlib, [summability with a polynomial weight](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Exp.lean#L476-L480) and [termwise differentiation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/SmoothSeries.lean#L89-L96), for the estimates and differentiation needed beyond the superposition formula.
+- Mathlib, [summability with a polynomial weight](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/SpecialFunctions/Exp.lean#L476-L480) and [termwise differentiation](https://github.com/leanprover-community/mathlib4/blob/fc4f59e577feb1a4956671bc04ac18aaaf8cd842/Mathlib/Analysis/Calculus/SmoothSeries.lean#L89-L96), for the separate estimates and differentiation criterion, not an identification of the resulting sum with the temperature field.
 
 ## Related topics
 
