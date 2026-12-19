@@ -27,10 +27,12 @@ When $f$ is completely multiplicative, Granville and Soundararajan (2003, Coroll
 - [1-bounded function](../../arithmetic-functions/multiplicative-functions/multiplicative-functions-in-short-intervals/is-one-bounded.md)
 - [Multiplicative arithmetic functions](../../arithmetic-functions/multiplicative-functions/completely-multiplicative-functions/is-multiplicative.md)
 - [Pretentious distance between $1$-bounded multiplicative functions](pretentious-distance-multiplicative.md)
+- [Granville–Soundararajan mean-value bound from an Euler-product maximum](halasz-euler-product-maximum-bound.md)
 
 ## Expansion
 
-Break the proof into: (1) relating $\sum_{n \le x} f(n) \log n$ via the identity $f(n)\log n = \sum_{d \mid n} f(d) (f \cdot \Lambda)(n/d)$ (for completely multiplicative $f$) to a contour integral of $-F'(s) = \sum_{n \ge 1} f(n)\Lambda(n) n^{-s} \cdot F(s)$ on the line $\sigma = 1 + 1/\log x$, where $F(s) = \prod_{p \le x}(1 + f(p)p^{-s} + \cdots)$; (2) applying Cauchy–Schwarz and Parseval's identity on vertical strips to bound $\int_{-T}^T |F'(1 + 1/\log x + it)|^2 |s|^{-2}\,dt$ and $\int_{-T}^T |F(1 + 1/\log x + it)|^2 |s|^{-2}\,dt$ in terms of $L(x, T) = \frac{1}{\log x}\max_{|t| \le 2T} |F(1 + it)|$ (Granville–Soundararajan Theorem 1; Montgomery–Vaughan Theorem 1); (3) proving the Euler-product upper bound $L(x, T) \ll e^{-M(f; x, T)}$ via Mertens' estimate; and (4) extending from completely multiplicative to general $1$-bounded multiplicative functions by factoring $f = g * h$ with $g$ completely multiplicative and $\sum |h(n)|/n < \infty$.
+
+Start with the [logarithmic averaging bound](halasz-logarithmic-averaging-bound.md) of Lemma 2.1, (2.1), p. 1201. [Proposition 1](halasz-weighted-strip-bound.md), p. 1197, bounds the mean by a weighted integral of Euler-product maxima, and the [Dirichlet-series strip comparison](halasz-dirichlet-series-strip-comparison.md) of Lemma 2.2, (2.5), pp. 1203–1204, relates those maxima to the boundary line $\operatorname{Re}s=1$. The resulting [bound in terms of the boundary maximum](halasz-euler-product-maximum-bound.md) is Theorem 1, p. 1192. To complete the proof, isolate the weighted mean-square estimate used in Proposition 1, the integral estimate leading to Theorem 1, and the Euler-product comparison with $e^{-M}$ used in Corollary 1, p. 1193, including the contribution of higher prime powers for a general multiplicative function.
 
 ## Sources
 
