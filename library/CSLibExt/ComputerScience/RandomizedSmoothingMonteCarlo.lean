@@ -82,11 +82,11 @@ private theorem sample_count_hasLaw {Ω : Type*} [MeasurableSpace Ω]
 
 /-- **Finite-sample Monte Carlo certification for randomized smoothing.** For a measurable
 classifier into a finite nonempty label set, `σ > 0`, `0 < α < 1`, and positive sample sizes
-`n₀` and `n`, choose an empirical top class from the first Gaussian sample batch, breaking
-ties by any selector `select`. Independently count this class in the second batch and let
-`L = clopperPearsonLower n N_A (2 * α)`, the one-sided lower limit with error budget `α`
-(the endpoint's parameter divides the error budget by two). For each fixed first-stage
-batch, the count has law `Binomial(n, smoothedProb f σ x c_A)`. CERTIFY returns
+`n₀` and `n` (arbitrary natural numbers), choose a candidate class `c_A` from the first Gaussian
+sample batch by any fixed selector `select : (Fin n₀ → Y) → Y`. Independently count this class in
+the second batch and let `L = clopperPearsonLower n N_A (2 * α)`, the one-sided lower limit with
+error budget `α` (the endpoint's parameter divides the error budget by two). For each fixed
+first-stage batch, the count has law `Binomial(n, smoothedProb f σ x c_A)`. CERTIFY returns
 `some (c_A, σ * cdfQuantile (gaussianReal 0 1) L)` exactly when `1 / 2 < L`, and otherwise
 returns `none`. Both batches consist of independent standard Gaussian noises, transformed
 to `x + σ • z`. The unconditional probability of returning a certificate for which `c_A`
@@ -95,16 +95,15 @@ than the returned radius is at most `α`; ties count as failures of uniqueness.
 
 Source: J. M. Cohen, E. Rosenfeld, and J. Z. Kolter, *Certified adversarial robustness via
 randomized smoothing*, ICML 2019, PMLR 97, 1310–1320, Proposition 2 and Section 3.2,
-https://proceedings.mlr.press/v97/cohen19c.html. -/
+https://proceedings.mlr.press/v97/cohen19c.html.
+The source takes $n_0, n \ge 1$ and chooses an empirical majority class in stage 1; the soundness
+guarantee for any $n_0, n \in \mathbb{N}$ and any stage-1 selector `select` is derived here. -/
 public theorem certify_failure_probability_le {d n₀ n : ℕ} {Y : Type*}
     [Fintype Y] [DecidableEq Y] [MeasurableSpace Y]
     [MeasurableSingletonClass Y] (f : EuclideanSpace ℝ (Fin d) → Y) (hf : Measurable f)
     (σ : ℝ) (hσ : 0 < σ) (x : EuclideanSpace ℝ (Fin d)) (α : ℝ)
-    (hα0 : 0 < α) (hα1 : α < 1) (hn₀ : 1 ≤ n₀) (hn : 1 ≤ n)
-    (select : (Fin n₀ → Y) → Y)
-    (hselect : ∀ (labels : Fin n₀ → Y) (c : Y),
-      (Finset.univ.filter fun i => labels i = c).card ≤
-        (Finset.univ.filter fun i => labels i = select labels).card) :
+    (hα0 : 0 < α) (hα1 : α < 1)
+    (select : (Fin n₀ → Y) → Y) :
     let P := (Measure.pi fun _ : Fin n₀ => stdGaussian (EuclideanSpace ℝ (Fin d))).prod
       (Measure.pi fun _ : Fin n => stdGaussian (EuclideanSpace ℝ (Fin d)))
     let c_A := fun z₀ : Fin n₀ → EuclideanSpace ℝ (Fin d) =>
@@ -124,9 +123,6 @@ public theorem certify_failure_probability_le {d n₀ n : ℕ} {Y : Type*}
         ∃ c : Y, c ≠ a ∧ smoothedProb f σ (x + δ) a ≤ smoothedProb f σ (x + δ) c} ≤ α
     := by
   classical
-  have _ := hn₀
-  have _ := hn
-  have _ := hselect
   let P₀ := Measure.pi fun _ : Fin n₀ => stdGaussian (EuclideanSpace ℝ (Fin d))
   let P₁ := Measure.pi fun _ : Fin n => stdGaussian (EuclideanSpace ℝ (Fin d))
   let c_A := fun z₀ : Fin n₀ → EuclideanSpace ℝ (Fin d) =>
