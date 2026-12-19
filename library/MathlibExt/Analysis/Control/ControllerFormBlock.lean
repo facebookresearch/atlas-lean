@@ -35,7 +35,11 @@ block. This module proves:
   `MathlibExt.Analysis.Control.discrete_reachability_and_null_controllability`;
 * `realization_of_natDegree_eq_zero`, `degree_sub_C_coeff_mul_lt` and
   `siso_realization_of_natDegree_eq_zero`: the degree-zero cases and the degree of the remainder in
-  the scalar case.
+  the scalar case;
+* `not_observable_not_minimal_of_numerator_zero`: the construction need not be observable or
+  minimal. With one input, one state and numerator `N = 0`, the output matrix is zero, two
+  distinct initial states give the same outputs for every input, and the realization without
+  states has the same transfer matrix.
 
 The characteristic polynomial comes from Mathlib's `charpoly_leftMulMatrix` for the power basis of
 `AdjoinRoot d`, whose multiplication matrix is the transpose of the companion matrix, and
@@ -304,10 +308,67 @@ theorem realization_of_natDegree_eq_zero {K : Type*} [Field K] {p m : ℕ}
       exact j.1.elim0
     simp [hC]
 
-/-- **Degree of the remainder in the scalar controller form.** Let $R$ be a ring, let $n$ be a
-natural number, let $q$ be a monic polynomial over $R$ of degree $n$, let $\pi$ be a polynomial
-over $R$ of degree at most $n$, and let $\delta$ be the coefficient of $s^n$ in $\pi$. Then
-$\pi - \delta q$ has degree less than $n$ (the zero polynomial has degree $-\infty$).
+/-- **Zero numerator: indistinguishable initial states and a realization without states.** Let
+$K$ be a field, let $p$ be a natural number, let $D$ be a $p \times 1$ matrix over $K$, let
+$d_0 \in K$, and let $d(s) = s + d_0$, a monic polynomial of degree $1$. Take the block controller
+form of $G = D + N / d$ with one input, one state and the numerator $N = 0$, the $p \times 1$ zero
+matrix of polynomials: the state matrix is the $1 \times 1$ matrix $A = (-d_0)$, the input matrix
+is the $1 \times 1$ matrix $B = (1)$, and the output matrix $C$ is the $p \times 1$ matrix whose
+entries are the constant coefficients of the entries of $N$. Write $x_t$ for the state at time
+$t \in \mathbb{N}$ of the system $x_{t+1} = A x_t + B u_t$, for inputs $u_0, u_1, \ldots \in K$
+and an initial state $x_0 \in K$, and $y_t = C x_t + D u_t$ for its output. For a realization with
+a $k \times k$ state matrix $A'$, input matrix $B'$, output matrix $C'$ and the matrix $D$, write
+$I$ for the $k \times k$ identity matrix, $\operatorname{adj}$ for the adjugate matrix, and
+$C'(sI - A')^{-1}B' + D$ for its transfer matrix: the $p \times 1$ matrix of rational functions in
+the indeterminate $s$ whose $(i, 1)$ entry is
+$\bigl((C' \operatorname{adj}(sI - A') B')_{i1} + D_{i1} \det(sI - A')\bigr) / \det(sI - A')$.
+
+Then $C = 0$; there are two distinct initial states from which, for every input sequence, the
+outputs $y_t$ agree at every time $t$; and the transfer matrix of this one-state realization and
+that of the realization of $D$ with no state (the $0 \times 0$ state matrix, the $0 \times 1$
+input matrix, the $p \times 0$ output matrix and $D$) are both the constant matrix $D$.
+
+Source: derived here. -/
+theorem not_observable_not_minimal_of_numerator_zero {K : Type*} [Field K] {p : ℕ}
+    (D : Matrix (Fin p) (Fin 1) K) (d₀ : K) :
+    let A : Matrix (Fin 1 × Fin 1) (Fin 1 × Fin 1) K :=
+      MetaMathlibExt.LinearRecurrence.companionMatrix ⟨1, fun _ => -d₀⟩ ⊗ₖ 1
+    let B : Matrix (Fin 1 × Fin 1) (Fin 1) K :=
+      Matrix.of fun i b => if (i.1 : ℕ) + 1 = 1 ∧ i.2 = b then 1 else 0
+    let C : Matrix (Fin p) (Fin 1 × Fin 1) K :=
+      Matrix.of fun c j => ((0 : Matrix (Fin p) (Fin 1) K[X]) c j.2).coeff j.1
+    C = 0 ∧
+      (∃ v w : Fin 1 × Fin 1 → K, v ≠ w ∧ ∀ (u : ℕ → Fin 1 → K) (t : ℕ),
+        C *ᵥ ControlTheory.tvTraj (fun _ => A) (fun _ => B) u v t + D *ᵥ u t =
+          C *ᵥ ControlTheory.tvTraj (fun _ => A) (fun _ => B) u w t + D *ᵥ u t) ∧
+      ControlTheory.RatMatrix.rationalTransferMatrix A B C D = D.map (algebraMap K (RatFunc K)) ∧
+      ControlTheory.RatMatrix.rationalTransferMatrix (0 : Matrix (Fin 0) (Fin 0) K) 0 0 D =
+        D.map (algebraMap K (RatFunc K)) := by
+  intro A B C
+  have hC : C = 0 := by
+    ext c j
+    simp [C]
+  refine ⟨hC, ⟨0, fun _ => 1, fun h => by simpa using congrFun h (0, 0), fun u t => by simp [hC]⟩,
+    ?_, ?_⟩
+  · ext a b
+    have h := ControlTheory.RatMatrix.rationalTransferMatrix_apply_mul_charpoly A B C D a b
+    rw [hC] at h ⊢
+    have hne := RatFunc.algebraMap_ne_zero A.charpoly_monic.ne_zero
+    rw [← mul_left_inj' hne, h]
+    simp
+  · ext a b
+    have h := ControlTheory.RatMatrix.rationalTransferMatrix_apply_mul_charpoly
+      (0 : Matrix (Fin 0) (Fin 0) K) (0 : Matrix (Fin 0) (Fin 1) K) (0 : Matrix (Fin p) (Fin 0) K)
+      D a b
+    simpa [Matrix.charpoly, Matrix.det_isEmpty, Matrix.mul_apply] using h
+
+/-- **Degree of the remainder in the scalar controller form.** Let $R$ be a ring and let $n$ be a
+natural number. Here the natural degree of a polynomial is the largest exponent with a nonzero
+coefficient, and $0$ for the zero polynomial. Let $q$ be a monic polynomial over $R$ of natural
+degree $n$ (over the zero ring the zero polynomial is monic, of natural degree $0$), let $\pi$ be
+a polynomial over $R$ of natural degree at most $n$, and let $\delta$ be the coefficient of $s^n$
+in $\pi$. Then $\pi - \delta q$ has degree strictly less than $n$, where the degree of the zero
+polynomial is $-\infty$, so that the zero polynomial satisfies this bound for every $n$.
 
 Source: derived here. -/
 theorem degree_sub_C_coeff_mul_lt {R : Type*} [Ring R] {n : ℕ} (q : R[X]) (hq : q.Monic)
