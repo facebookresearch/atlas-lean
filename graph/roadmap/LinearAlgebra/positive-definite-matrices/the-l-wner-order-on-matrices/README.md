@@ -4,7 +4,7 @@ For square matrices over real or complex scalars, $A≤B$ in the Löwner order (
 
 ## Idea
 
-This is not a comparison of individual entries. In finite dimensions it asks whether the difference gives a nonnegative quadratic form in every direction.
+This is not a comparison of individual entries. In finite dimensions it asks whether the difference is Hermitian and gives a nonnegative quadratic form in every direction.
 
 ## Statements
 

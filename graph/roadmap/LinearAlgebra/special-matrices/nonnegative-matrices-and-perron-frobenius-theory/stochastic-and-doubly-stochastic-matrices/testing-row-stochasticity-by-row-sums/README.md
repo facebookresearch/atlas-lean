@@ -1,6 +1,6 @@
 # Testing row stochasticity by row sums
 
-For a square matrix on a finite decidable index type over a partially ordered semiring with order-compatible multiplication and addition, membership in the row-stochastic submonoid is equivalent to nonnegativity of every entry and each row having sum one.
+Let $M$ be a square matrix on a finite decidable index type over a partially ordered semiring with order-compatible multiplication and addition. The row-stochastic submonoid consists of the matrices with nonnegative entries that fix the all-ones column $\mathbf 1$, meaning $M\mathbf 1=\mathbf 1$. Membership is equivalent to having nonnegative entries and every row sum equal to one.
 
 ## Idea
 
