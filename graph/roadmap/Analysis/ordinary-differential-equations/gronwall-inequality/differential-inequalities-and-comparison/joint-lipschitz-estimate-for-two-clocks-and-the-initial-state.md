@@ -11,7 +11,7 @@ Here one takes a compact $V\subset U$ containing $I\times\phi(I\times I\times B)
 - [Continuous map between topological spaces](../../../../Topology/topological-spaces/continuous-map.md)
 - [Compact subset](../../../../Topology/compactness/compact-subsets/compact-subset.md)
 - [Fréchet derivative at a point](../../../calculus-in-normed-spaces/frechet-derivatives/derivative-at-a-point.md): the real time derivative of each trajectory is the prescribed field.
-- [Oriented interval integral](../../../../MeasureTheory/integration/oriented-interval-integral.md): the initial and observation times may occur in either order.
+- [Oriented interval integral](../../../../MeasureTheory/integration/interval-circle-and-periodic-integrals/oriented-interval-integral.md): the initial and observation times may occur in either order.
 
 ## Proof depends on
 

@@ -21,7 +21,7 @@ where $\Delta$ acts on each spatial component. This is an implication of the red
 ## Proof depends on
 
 - [Curl from coordinate derivatives](../electromagnetic-fields-and-waves/separable-vacuum-maxwell-fields/space-curl.md): substitute $E=(\mu\sigma)^{-1}\nabla\times B$ into Faraday’s law. The two curls carry an overall minus sign. Expanding their $i$th component and commuting mixed spatial derivatives gives $[\nabla\times(\nabla\times B)]_i=\partial_i\sum_j\partial_j B_j-\sum_j\partial_j^2 B_i$.
-- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../Analysis/real-functions/multivariable-calculus/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): at fixed time the spatial components of $B$ are smooth, so their second derivatives can be reordered in the double-curl expansion.
+- [Symmetry of mixed partial derivatives (Clairaut's theorem)](../../../Analysis/real-functions/multivariable-calculus/partial-and-directional-derivatives/partial-derivatives-and-symmetry-of-mixed-partia/iterated-partial-deriv-commute.md): at fixed time the spatial components of $B$ are smooth, so their second derivatives can be reordered in the double-curl expansion.
 - [Divergence from coordinate derivatives](../electromagnetic-fields-and-waves/separable-vacuum-maxwell-fields/space-divergence.md): the divergence constraint kills the first term, leaving the positive coefficient of the Laplacian in the diffusion equation.
 
 ## Sources
