@@ -99,14 +99,10 @@ private theorem log_expWeight {d : ℕ} {p : Fin d → ℝ} (hp : ∀ a, 0 < p a
   rw [expWeight, log_div (mul_pos (hp a) (exp_pos _)).ne' hZ.ne',
     log_mul (hp a).ne' (exp_pos _).ne', log_exp]
 
-private theorem le_one_of_sum {d : ℕ} {p : Fin d → ℝ} (hp : ∀ a, 0 < p a) (hp1 : ∑ a, p a = 1)
-    (a : Fin d) : p a ≤ 1 :=
-  (single_le_sum (fun b _ => (hp b).le) (mem_univ a)).trans_eq hp1
-
 private theorem cross_nonneg {d : ℕ} {u p : Fin d → ℝ} (hu : ∀ a, 0 ≤ u a)
     (hp : ∀ a, 0 < p a) (hp1 : ∑ a, p a = 1) : 0 ≤ -∑ a, u a * log (p a) :=
   neg_nonneg.2 (sum_nonpos fun a _ => mul_nonpos_of_nonneg_of_nonpos (hu a)
-    (log_nonpos (hp a).le (le_one_of_sum hp hp1 a)))
+    (log_nonpos (hp a).le ((single_le_sum (fun b _ => (hp b).le) (mem_univ a)).trans_eq hp1)))
 
 -- The exact three-point identity behind the potential, for the reweightings of a positive `r`
 -- by `g` and by `h`, against any `u` summing to `1`.
@@ -147,16 +143,9 @@ section Equilibrium
 
 open Finset
 open MathlibExt.GameTheory.LemkeHowsonWanted (bilinPayoff bilinPayoff_eq_left
-  isBimatrixNash_iff_forall_pure_deviation_le)
+  bilinPayoff_eq_sub_of_add_eq isBimatrixNash_iff_forall_pure_deviation_le)
 
 variable {m k : ℕ}
-
--- The expected payoff of the matrix `1 - A` is one minus that of `A`.
-private theorem bilinPayoff_one_sub (A : Fin m → Fin k → ℝ) (x : StdSimplex ℝ (Fin m))
-    (y : StdSimplex ℝ (Fin k)) :
-    bilinPayoff (fun i j => 1 - A i j) x y = 1 - bilinPayoff A x y := by
-  simp only [bilinPayoff, mul_sub, sub_mul, mul_one, sum_sub_distrib, ← mul_sum,
-    StdSimplex.total_of_fintype]
 
 -- The Nash equilibria of the game in which the row player earns `A` and the column player earns
 -- `1 - A` are the pairs at which no pure deviation helps either player.
@@ -171,7 +160,8 @@ private theorem isBimatrixNash_one_sub_iff (A : Fin m → Fin k → ℝ) (x : St
       1 - ∑ a, x.weights a * A a j := fun j => by
     simp [MathlibExt.GameTheory.bilinPayoff_single_right, mul_sub, sum_sub_distrib]
   rw [isBimatrixNash_iff_forall_pure_deviation_le]
-  simp only [h1, h2, bilinPayoff_one_sub, sub_le_sub_iff_left]
+  simp only [h1, h2, bilinPayoff_eq_sub_of_add_eq fun i j => add_sub_cancel (A i j) 1,
+    sub_le_sub_iff_left]
 
 -- Measured from an equilibrium, the monotonicity gap of the costs `1 - A y` and `Aᵀ x` at a pair
 -- of mixed strategies is nonnegative.
@@ -183,7 +173,8 @@ private theorem gap_nonneg {A : Fin m → Fin k → ℝ} {xs : StdSimplex ℝ (F
       ∑ b, (y b - ys.weights b) * ∑ a, x a * A a b := by
   have h1 := hNE.1 (StdSimplex.ofWeights x hx hx1)
   have h2 := hNE.2 (StdSimplex.ofWeights y hy hy1)
-  rw [bilinPayoff_one_sub, bilinPayoff_one_sub, sub_le_sub_iff_left] at h2
+  simp only [bilinPayoff_eq_sub_of_add_eq fun i j => add_sub_cancel (A i j) 1,
+    sub_le_sub_iff_left] at h2
   rw [bilinPayoff_eq_left, bilinPayoff_eq_left] at h1 h2
   simp only [StdSimplex.ofWeights_weights] at h1 h2
   have e1 : ∑ a, (x a - xs.weights a) * ∑ b, y b * (1 - A a b) =
@@ -421,12 +412,6 @@ section Potential
 
 open Finset Real
 
-private theorem tendsto_zero_of_sq {f : ℕ → ℝ} (hf : ∀ t, 0 ≤ f t)
-    (h : Tendsto (fun t => f t ^ 2) atTop (𝓝 0)) : Tendsto f atTop (𝓝 0) := by
-  have := h.sqrt
-  rw [Real.sqrt_zero] at this
-  exact this.congr fun t => Real.sqrt_sq (hf t)
-
 -- The potential is nonincreasing, its steps tend to zero, and it bounds the cross entropies.
 private theorem IsPairRun.potential {m k : ℕ} [NeZero m] [NeZero k] {A : Fin m → Fin k → ℝ}
     (hA : ∀ a b, 0 ≤ A a b ∧ A a b ≤ 1) {η : ℝ} (hη : 0 ≤ η) (hη8 : η ≤ 1 / 8)
@@ -468,9 +453,12 @@ private theorem IsPairRun.potential {m k : ℕ} [NeZero m] [NeZero k] {A : Fin m
   have sq_tendsto : ∀ f : ℕ → ℝ, (∀ t, 0 ≤ f t) → (∀ t, f (t + 1) ^ 2 ≤ 8 * D t) →
       Tendsto f atTop (𝓝 0) := by
     intro f hf hfD
-    refine tendsto_zero_of_sq hf ((tendsto_add_atTop_iff_nat 1).1 ?_)
     have h8 : Tendsto (fun t => 8 * D t) atTop (𝓝 0) := by simpa using hDt.const_mul 8
-    exact squeeze_zero (fun t => sq_nonneg _) hfD h8
+    have hsq : Tendsto (fun t => f t ^ 2) atTop (𝓝 0) :=
+      (tendsto_add_atTop_iff_nat 1).1 (squeeze_zero (fun t => sq_nonneg _) hfD h8)
+    have := hsq.sqrt
+    rw [Real.sqrt_zero] at this
+    exact this.congr fun t => Real.sqrt_sq (hf t)
   have hn : ∀ {d : ℕ} (p q : ℕ → Fin d → ℝ) t, 0 ≤ ∑ a, |p t a - q t a| := fun _ _ _ =>
     sum_nonneg fun _ _ => abs_nonneg _
   refine ⟨sq_tendsto _ (fun t => hn (fun t => zhat η x lx (t + 1)) x t) fun t => ?_,
@@ -520,15 +508,10 @@ end Potential
 section Unique
 
 open Finset
-open MathlibExt.GameTheory.LemkeHowsonWanted (bilinPayoff bilinPayoff_eq_left bilinPayoff_eq_right)
+open MathlibExt.GameTheory.LemkeHowsonWanted (bilinPayoff bilinPayoff_eq_left bilinPayoff_eq_right
+  bilinPayoff_eq_sub_of_add_eq bilinPayoff_swap)
 
 variable {m k : ℕ}
-
--- Transposing the matrix and swapping the two strategies keeps the expected payoff.
-private theorem bilinPayoff_transpose (A : Fin m → Fin k → ℝ) (x : StdSimplex ℝ (Fin m))
-    (y : StdSimplex ℝ (Fin k)) : bilinPayoff (fun b a => A a b) y x = bilinPayoff A x y := by
-  rw [bilinPayoff_eq_left, bilinPayoff_eq_right]
-  exact sum_congr rfl fun b _ => congrArg _ (sum_congr rfl fun a _ => mul_comm _ _)
 
 -- Swapping the players turns the game `(A, 1 - A)` into the game `(1 - Aᵀ, Aᵀ)`, of the same
 -- form.
@@ -536,8 +519,8 @@ private theorem isBimatrixNash_swap_iff {A : Fin m → Fin k → ℝ} {x : StdSi
     {y : StdSimplex ℝ (Fin k)} :
     IsBimatrixNash (fun b a => 1 - A a b) (fun b a => 1 - (1 - A a b)) y x ↔
       IsBimatrixNash A (fun i j => 1 - A i j) x y := by
-  rw [isBimatrixNash_one_sub_iff, isBimatrixNash_one_sub_iff, bilinPayoff_one_sub,
-    bilinPayoff_transpose]
+  rw [isBimatrixNash_one_sub_iff, isBimatrixNash_one_sub_iff,
+    bilinPayoff_eq_sub_of_add_eq fun b a => add_sub_cancel (A a b) 1, bilinPayoff_swap]
   have e1 : ∀ b, ∑ a, (1 - A a b) * x.weights a = 1 - ∑ a, x.weights a * A a b := fun b => by
     simp only [sub_mul, one_mul, sum_sub_distrib, StdSimplex.total_of_fintype]
     exact congrArg _ (sum_congr rfl fun a _ => mul_comm _ _)
@@ -694,7 +677,8 @@ private theorem lt_of_unique {A : Fin m → Fin k → ℝ} {xs : StdSimplex ℝ 
     set Y := StdSimplex.ofWeights y' hy'0 hy'1
     have hval : bilinPayoff A xs Y = v := by
       have h2 := hNE.2 Y
-      rw [bilinPayoff_one_sub, bilinPayoff_one_sub, sub_le_sub_iff_left] at h2
+      simp only [bilinPayoff_eq_sub_of_add_eq fun i j => add_sub_cancel (A i j) 1,
+        sub_le_sub_iff_left] at h2
       refine le_antisymm ?_ h2
       rw [bilinPayoff_eq_left]
       simp only [Y, StdSimplex.ofWeights_weights]
@@ -721,7 +705,8 @@ end Unique
 section Limit
 
 open Finset Real
-open MathlibExt.GameTheory.LemkeHowsonWanted (bilinPayoff bilinPayoff_eq_left bilinPayoff_eq_right)
+open MathlibExt.GameTheory.LemkeHowsonWanted (bilinPayoff bilinPayoff_eq_left bilinPayoff_eq_right
+  bilinPayoff_eq_sub_of_add_eq bilinPayoff_swap)
 
 -- A column strategy whose pure row replies earn the value on the support of the row strategy of
 -- the unique equilibrium is the column strategy of the equilibrium: mixing a little of it into
@@ -846,7 +831,8 @@ private theorem eq_of_limit {m k : ℕ} {A : Fin m → Fin k → ℝ} {xs : StdS
     rw [bilinPayoff_eq_right]
     simpa [X] using avg_d _ (fun b => ys.weights_nonneg b) ys.total_of_fintype hsy
   have h1 := hNE.2 Y
-  rw [bilinPayoff_one_sub, bilinPayoff_one_sub, sub_le_sub_iff_left] at h1
+  simp only [bilinPayoff_eq_sub_of_add_eq fun i j => add_sub_cancel (A i j) 1,
+    sub_le_sub_iff_left] at h1
   have h2 := hNE.1 X
   have hcv : c = bilinPayoff A xs ys := by linarith
   have hdv : d = bilinPayoff A xs ys := by linarith
@@ -854,7 +840,8 @@ private theorem eq_of_limit {m k : ℕ} {A : Fin m → Fin k → ℝ} {xs : StdS
     (fun y x hyx => (huniq x y (isBimatrixNash_swap_iff.1 hyx)).symm) hxb0 hxb1
     (fun b hb => ?_) a,
     eq_of_equalizes hNE huniq hyb0 hyb1 fun a ha => (hc a (hsx a ha)).trans hcv⟩
-  rw [bilinPayoff_one_sub, bilinPayoff_transpose, ← hdv, ← hd b (hsy b hb)]
+  rw [bilinPayoff_eq_sub_of_add_eq fun b a => add_sub_cancel (A a b) 1, bilinPayoff_swap, ← hdv,
+    ← hd b (hsy b hb)]
   simp only [sub_mul, one_mul, sum_sub_distrib, hxb1]
   exact congrArg _ (sum_congr rfl fun a _ => mul_comm _ _)
 
@@ -913,23 +900,27 @@ private theorem IsPairRun.tendsto {m k : ℕ} [NeZero m] [NeZero k] {A : Fin m �
   have hlowx : ∀ a, 0 < xs.weights a → ∀ t, exp (-B / xs.weights a) ≤ zhat η x lx (t + 1) a := by
     intro a ha t
     refine exp_le_of_cross_le (fun a => xs.weights_nonneg a) (h.row.hat_pos _)
-      (le_one_of_sum (h.row.hat_pos _) (h.row.hat_sum _)) ?_ ha
+      (fun c => (single_le_sum (fun b _ => (h.row.hat_pos (t + 1) b).le) (mem_univ c)).trans_eq
+        (h.row.hat_sum (t + 1))) ?_ ha
     linarith [hcross t,
       cross_nonneg (fun b => ys.weights_nonneg b) (h.col.hat_pos (t + 1)) (h.col.hat_sum _)]
   have hlowy : ∀ b, 0 < ys.weights b → ∀ t, exp (-B / ys.weights b) ≤ zhat η y ly (t + 1) b := by
     intro b hb t
     refine exp_le_of_cross_le (fun b => ys.weights_nonneg b) (h.col.hat_pos _)
-      (le_one_of_sum (h.col.hat_pos _) (h.col.hat_sum _)) ?_ hb
+      (fun c => (single_le_sum (fun a _ => (h.col.hat_pos (t + 1) a).le) (mem_univ c)).trans_eq
+        (h.col.hat_sum (t + 1))) ?_ hb
     linarith [hcross t,
       cross_nonneg (fun a => xs.weights_nonneg a) (h.row.hat_pos (t + 1)) (h.row.hat_sum _)]
   refine tendsto_of_subseq_tendsto fun ns hns => ?_
   have hK : IsCompact (Set.Icc (0 : Fin m → ℝ) 1 ×ˢ Set.Icc (0 : Fin k → ℝ) 1) :=
     isCompact_Icc.prod isCompact_Icc
   have hmem : ∀ n, (x (ns n), y (ns n)) ∈ Set.Icc (0 : Fin m → ℝ) 1 ×ˢ Set.Icc (0 : Fin k → ℝ) 1 :=
-    fun n => ⟨⟨fun a => (h.row.pos_all _ a).le,
-      fun a => le_one_of_sum (h.row.pos_all _) (h.row.sum_all _) a⟩,
-      ⟨fun b => (h.col.pos_all _ b).le,
-      fun b => le_one_of_sum (h.col.pos_all _) (h.col.sum_all _) b⟩⟩
+    fun n => ⟨⟨fun a => (h.row.pos_all _ a).le, fun a =>
+      (single_le_sum (fun c _ => (h.row.pos_all (ns n) c).le) (mem_univ a)).trans_eq
+        (h.row.sum_all (ns n))⟩,
+      ⟨fun b => (h.col.pos_all _ b).le, fun b =>
+      (single_le_sum (fun c _ => (h.col.pos_all (ns n) c).le) (mem_univ b)).trans_eq
+        (h.col.sum_all (ns n))⟩⟩
   obtain ⟨⟨xb, yb⟩, -, φ, hφ, hlim⟩ := hK.tendsto_subseq hmem
   refine ⟨φ, ?_⟩
   have hθ : Tendsto (ns ∘ φ) atTop atTop := hns.comp hφ.tendsto_atTop
