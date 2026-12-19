@@ -37,10 +37,9 @@ regularity is a further promise in this formalization. -/
 def Good {X : Type*} [PseudoMetricSpace X] (f : X → ℝ) :=
   (∀ x, f x ∈ Set.Icc (0 : ℝ) 1) ∧ ∀ x y, f x - f y ≤ dist x y
 
-/-- **Lower extension from sampled values.** At each point take the largest of zero and
-the lower Lipschitz cones centered at the sampled sites. Here the population is finite and
-nonempty, and the data are values of a bounded unit Lipschitz oracle. The result also covers
-the empty sample, for which the lower extension is identically zero.
+/-- **Lower extension from sampled values.** On a finite nonempty pseudometric space, for a
+sample set $S$ and any real function $f$, the value at $x$ is the largest of zero and the
+numbers $f(y)-d(x,y)$ over $y\in S$. On an empty sample it is identically zero.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3, Proposition 2.25, pp. 24–25, compares indistinguishable oracles. The metric-constrained
@@ -49,9 +48,11 @@ noncomputable def lower {X : Type*} [PseudoMetricSpace X] [Fintype X] [Nonempty 
     (S : Finset X) (f : X → ℝ) (x : X) :=
   univ.sup' univ_nonempty (fun y ↦ if y ∈ S then max 0 (f y - dist x y) else 0)
 
-/-- **Upper extension from sampled values.** For a finite nonempty metric population, mirror
-the lower extension of the complemented scores around one half. It agrees with the original
-sample and is one on an empty sample. Clipping the cones is needed for the zero-to-one range.
+/-- **Upper extension from sampled values.** On a finite nonempty pseudometric space, for a
+sample set $S$ and any real function $f$, the value at $x$ is one minus the lower extension of
+$1-f$ at $x$: the smallest of one and the numbers $f(y)+d(x,y)$ over $y\in S$. On an empty
+sample it is identically one. For an admissible $f$ (`Good f`) it agrees with $f$ on $S$; this
+is part of `endpoints`.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3, Proposition 2.25, pp. 24–25, varies the data away from the queried sites. The upper
@@ -92,11 +93,12 @@ private lemma local_lower (S : Finset X) {f g : X → ℝ} (eq : ∀ i ∈ S, f 
     lower S f = lower S g := by
   funext x; unfold lower; congr 1; funext y; by_cases hy : y ∈ S <;> simp [hy,eq]
 
-/-- **Exact interval of compatible integrals.** Give nonnegative weights $w_x$ to a finite
-nonempty metric population. Samples on $S$ come from an admissible bounded unit Lipschitz
-oracle $f$. Among all such oracles agreeing there, the weighted integrals have a least and a
-greatest value, achieved by the lower and upper extensions respectively. The midpoint is a
-valid estimate even for an empty sample. No independence or randomness is involved.
+/-- **Attained endpoints of the compatible integrals.** Give nonnegative weights $w_x$ to a
+finite nonempty pseudometric space, and let $f$ be admissible (`Good f`: values in $[0,1]$ and
+unit Lipschitz). Call $g$ compatible if it is admissible and agrees with $f$ on $S$. Then the
+lower and upper extensions of the sample of $f$ on $S$ are compatible, and the weighted integral
+$\sum_x w_x g(x)$ of every compatible $g$ lies between the weighted integrals of the lower and
+the upper extension.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.3, Computational Problem 2.23 and Proposition 2.25, pp. 24–25, study estimation from oracle
