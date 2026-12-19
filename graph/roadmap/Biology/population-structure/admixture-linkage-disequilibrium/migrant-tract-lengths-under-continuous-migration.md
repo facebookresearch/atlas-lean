@@ -31,28 +31,9 @@ Gamma$(2,\text{rate }\lambda(g))$, not exponential.
 
 ## Expansion
 
-Length bias multiplies a count-sampled mark's weight by its mean tract
-length $1/\lambda(g)$. Consequently the position weight is proportional
-to $\widetilde\nu(dg)/\lambda(g)$, which gives the normalized formulas.
-Tonelli gives $\int f=1$, $\int\ell f=1/Z$ and $\int f_{\rm pos}=1$.
-The finite positive normalizer is necessary; a probability law of ages
-alone does not guarantee it. For a single pulse $\nu=\delta_T$, the
-count law is Exp$((1-a)T)$ and the position law is Gamma$(2,(1-a)T)$.
-With $a=1/2,T=10$, their means are $0.2$ and $0.4$ Morgans respectively.
-Candidate breakpoint-segment lengths within a fixed-$g$ relabeling model
-have rate $g$, not the maximal-tract rate $(1-a)g$.
+Length bias multiplies a count-sampled mark's weight by its mean tract length $1/\lambda(g)$. Consequently the position weight is proportional to $\widetilde\nu(dg)/\lambda(g)$, which gives the normalized formulas. Tonelli gives $\int f=1$, $\int\ell f=1/Z$ and $\int f_{\rm pos}=1$. The finite positive normalizer is necessary; a probability law of ages alone does not guarantee it. For a single pulse $\nu=\delta_T$, the count law is Exp$((1-a)T)$ and the position law is Gamma$(2,(1-a)T)$. With $a=1/2,T=10$, their means are $0.2$ and $0.4$ Morgans respectively. Candidate breakpoint-segment lengths within a fixed-$g$ relabeling model have rate $g$, not the maximal-tract rate $(1-a)g$.
 
-This is a conditional exponential-mixture model, **not a derivation of
-general continuous migration from age labels alone**. It assumes each
-tract has a fixed mixture mark. Gravel's general migration model uses
-states $(\text{ancestry},\text{arrival time})$ and may move between
-arrival-time states without ending an ancestry tract. Its ancestry-tract
-law is a grouped-state excursion law and requires the full transition
-matrix; the age-indexed rates $g(1-a)$ above cannot simply be read off
-from the rate to the next recombination. A migration-arrival distribution,
-a candidate-segment count distribution and a migrant-position distribution
-are not interchangeable. That full migration-model derivation remains a
-separate problem.
+This mixture assumes a fixed mark throughout each tract. In Gravel's general migration model, the [destination law after recombination](../diversity-and-ancestry-of-admixed-populations/recombination-destination-ancestry-and-arrival.md) gives the [transition rates between ancestry–arrival states](../diversity-and-ancestry-of-admixed-populations/ancestry-arrival-transition-rates.md). A transition can change arrival time without ending an ancestry tract, so neither the rate to the next recombination nor the migration-arrival distribution determines the tract law by itself. Computing that law requires a separate grouped-state excursion calculation. The mixture argument instead starts from the stationary length-bias identity relating tract-count sampling to position sampling.
 
 ## Sources
 
