@@ -111,3 +111,19 @@ example (a₀ v₀ w₀ : Fin 0 → K) :
   have h := product_parameters a₀ v₀ w₀ (fun i ↦ i.elim0) (fun i ↦ i.elim0)
     (fun i ↦ i.elim0) 2 2
   exact ⟨h.2.1.mpr (Nat.zero_le _), h.1, h.2.2⟩
+
+-- Unit bridge: with the multipliers of `v` and `w` taken as units, `weighted` is the
+-- generalized Reed–Solomon code, `code_parameters` gives its rank and distance, and the
+-- product of the two generalized Reed–Solomon codes is the cutoff-three one with
+-- multipliers `v * w`.
+private def u : Fin 5 → Kˣ := fun i ↦ Units.mk0 (v i) (hv i)
+private def u' : Fin 5 → Kˣ := fun i ↦ Units.mk0 (w i) (hw i)
+example : weighted a v 2 = GeneralizedReedSolomon.code a 2 u := weighted_units a u 2
+example : finrank K (weighted a v 2) = 2 ∧ LinearCode.minDist (weighted a v 2) = 4 := by
+  rw [show weighted a v 2 = GeneralizedReedSolomon.code a 2 u from weighted_units a u 2]
+  exact GeneralizedReedSolomon.code_parameters ha u (by decide) (by decide)
+example : GeneralizedReedSolomon.code a 2 u * GeneralizedReedSolomon.code a 2 u' =
+      weighted a (v * w) 3 ∧
+    finrank K (GeneralizedReedSolomon.code a 2 u * GeneralizedReedSolomon.code a 2 u') = 3 := by
+  rw [generalizedReedSolomon_product, ← weighted_units]
+  exact ⟨rfl, (GeneralizedReedSolomon.code_parameters ha (u * u') (by decide) (by decide)).1⟩

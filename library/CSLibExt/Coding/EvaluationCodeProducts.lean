@@ -8,6 +8,7 @@ LICENSE file in the root directory of this source tree.
 
 module
 
+public import CSLibExt.Coding.GeneralizedReedSolomon
 public import CSLibExt.Coding.ReedSolomon
 public import Mathlib.Algebra.Algebra.Operations
 import Mathlib.Tactic
@@ -32,13 +33,27 @@ local notation "W" => (Fin n → F)
 /-- **Evaluation followed by coordinate scaling.**
 For $n$ sites in a field $F$, multiply each coordinate of the ordinary Reed–Solomon code
 of cutoff $k$ by its given multiplier. Positive length, distinctness and invertibility
-are not needed to define the image. Nonzero multipliers at distinct sites give a GRS code.
+are not needed to define the image. When every multiplier is a unit, this is the generalized
+Reed–Solomon code with those multipliers.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.3, Construction 5.14, p. 139; this extends the source's full-field, unweighted evaluation to
 a scaled list of sites. -/
 noncomputable def weighted (a v : Fin n → F) (k : ℕ) : LinearCode F (Fin n) :=
   (code a k).map (LinearMap.mulLeft F v)
+
+/-- **Unit multipliers give the generalized Reed–Solomon code.**
+For any $n$ sites in a field $F$, any cutoff $k$ and any $n$ field units $u_i$, the weighted
+evaluation code with multipliers $u_i$ equals the generalized Reed–Solomon code with the same
+sites, cutoff and multipliers. Neither distinct sites nor positive length is assumed.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§5.1.3, Construction 5.14, p. 139; the source's evaluation code is unweighted, and this
+identification of the two weighted definitions is proved here. -/
+theorem weighted_units (a : Fin n → F) (u : Fin n → Fˣ) (k : ℕ) :
+    weighted a (fun i ↦ (u i : F)) k = GeneralizedReedSolomon.code a k u := by
+  unfold weighted GeneralizedReedSolomon.code
+  congr 1
 
 /-- **Product cutoff, including the zero message space.**
 For two natural degree cutoffs return zero if either one is zero; otherwise return their
@@ -136,6 +151,23 @@ theorem product (a v w : W) (k l : ℕ) :
       · intro z hz; obtain ⟨x, hx, y, hy, b, hb, c, hc, rfl⟩ := two_products a v w z k l hz
         exact Submodule.add_mem _ (Submodule.mul_mem_mul hx hy) (Submodule.mul_mem_mul hb hc)
 
+/-- **Coordinatewise product span of two generalized Reed–Solomon codes.**
+For any $n$ sites in a field and two lists of $n$ unit multipliers $u,u'$, the span of all
+coordinatewise products of a word of the generalized Reed–Solomon code with cutoff $k$ and
+multipliers $u$ and a word of the one with cutoff $l$ and multipliers $u'$ is the generalized
+Reed–Solomon code with cutoff `cutoff k l` and multipliers $u_iu'_i$: for positive $k,l$ the
+cutoff is $k+l-1$, and if either cutoff is zero the span is the zero subspace. Distinct sites
+are not assumed.
+
+Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
+§5.1.3, Construction 5.14 and Proposition 5.15, pp. 139–140; the source treats an unscaled
+full-field code. This product identity is proved here. -/
+theorem generalizedReedSolomon_product (a : W) (u u' : Fin n → Fˣ) (k l : ℕ) :
+    GeneralizedReedSolomon.code a k u * GeneralizedReedSolomon.code a l u' =
+      GeneralizedReedSolomon.code a (cutoff k l) (u * u') := by
+  rw [← weighted_units a u k, ← weighted_units a u' l, ← weighted_units a (u * u'), product]
+  congr 1
+
 private lemma mono (a : W) {k l : ℕ} (h : k ≤ l) : code a k ≤ code a l :=
   Submodule.map_mono (degreeLT_mono h)
 private lemma clipped (a : W) (ha : Function.Injective a) (k : ℕ) :
@@ -146,24 +178,6 @@ private lemma clipped (a : W) (ha : Function.Injective a) (k : ℕ) :
       ((finrank_code ha le_rfl).trans (finrank_fin_fun F).symm)]
     apply eq_top_iff.mpr; convert mono a (show n ≤ k by omega) using 1
     symm; apply Submodule.eq_top_of_finrank_eq; rw [finrank_code ha le_rfl, finrank_fin_fun]
-private lemma inj_scale (v : W) (hv : ∀ i, v i ≠ 0) :
-    Function.Injective (LinearMap.mulLeft F v) := by
-  intro x y h; funext i; exact mul_left_cancel₀ (hv i) (congrFun h i)
-private lemma scaled_dim (C : LinearCode F (Fin n)) (v : W) (hv : ∀ i, v i ≠ 0) :
-    finrank F (C.map (LinearMap.mulLeft F v)) = finrank F C :=
-  (C.equivMapOfInjective _ (inj_scale v hv)).finrank_eq.symm
-private lemma scaled_dist [DecidableEq F] (C : LinearCode F (Fin n)) (v : W) (hv : ∀ i, v i ≠ 0) :
-    minDist (C.map (LinearMap.mulLeft F v)) = C.minDist := by
-  let B := C.map (LinearMap.mulLeft F v)
-  have norm (x : W) : hammingNorm (v * x) = hammingNorm x := by simp [hammingNorm, Pi.mul_apply, hv]
-  have nz (x : W) (hx : x ≠ 0) : v * x ≠ 0 := fun h ↦
-    hx (inj_scale v hv (h.trans (mul_zero v).symm))
-  rw [minDist_eq_minWeight, minDist_eq_minWeight]; apply le_antisymm
-  · apply le_minWeight_iff.mpr; intro x hx hn; rw [← norm x]
-    exact minWeight_le (C := B) ⟨x, hx, rfl⟩ (nz x hn)
-  · apply le_minWeight_iff.mpr; rintro _ ⟨x, hx, rfl⟩ hn; rw [LinearMap.mulLeft_apply, norm]
-    exact minWeight_le hx (fun eq ↦ hn (by simp [eq]))
-
 /-- **All cutoffs for distinct sites and invertible multipliers.**
 For $n$ distinct elements of any field and $n$ nonzero multipliers, put $m=\min(n,k)$.
 The weighted code has dimension $m$, and is the whole ambient space exactly if $k\ge n$.
@@ -173,25 +187,28 @@ Decidable equality of field elements is needed only for the Hamming-distance API
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §5.1.3, Construction 5.14, p. 139 and Proposition 5.15(2), p. 140; the source gives relative
-distance in the full-field case. The clipped arbitrary-site parameters and invariance under
-nonzero multipliers are derived here using the merged evaluation-code parameters. -/
+distance in the full-field case. The clipped arbitrary-site parameters for nonzero multipliers
+are derived here, using the generalized Reed–Solomon parameters for positive $m$. -/
 theorem parameters [DecidableEq F] (a v : W) (ha : Function.Injective a)
     (hv : ∀ i, v i ≠ 0) (k : ℕ) :
     let m := min n k; let B := weighted a v k
     finrank F B = m ∧ (B = ⊤ ↔ n ≤ k) ∧ B.minDist = if m = 0 then ⊤ else ↑(n - m + 1) := by
   intro m B
-  have d : finrank F B = m :=
-    (scaled_dim _ v hv).trans ((clipped a ha k) ▸ finrank_code ha (min_le_left n k))
-  refine ⟨d, ⟨fun h ↦ ?_, fun h ↦ ?_⟩, ?_⟩
-  · rw [h, finrank_top, finrank_fin_fun] at d; exact min_eq_left_iff.mp d.symm
-  · apply Submodule.eq_top_of_finrank_eq; rw [d, finrank_fin_fun]; exact min_eq_left h
-  · change (weighted a v k).minDist = _; unfold weighted; rw [scaled_dist _ v hv, clipped a ha k]
+  let u (i : Fin n) : Fˣ := Units.mk0 (v i) (hv i)
+  have clip : B = weighted a v m := by
+    change (code a k).map _ = (code a m).map _; rw [clipped a ha k]
+  have key : finrank F B = m ∧ B.minDist = if m = 0 then ⊤ else ↑(n - m + 1) := by
     split_ifs with zero
-    · change (code a m).minDist = ⊤; rw [zero, minDist_eq_minWeight]; apply top_unique
-      apply le_minWeight_iff.mpr; intro x hx ne; obtain ⟨p, hp, rfl⟩ := mem_code.mp hx
-      have eq : p = 0 := by by_contra hn; rw [degree_eq_natDegree hn] at hp; norm_cast at hp
-      exact (ne (by funext i; simp [eq, encode])).elim
-    · exact minDist_code ha (by omega : 1 ≤ m) (min_le_left ..)
+    · rw [clip, zero, zero_cut]
+      refine ⟨finrank_bot F W, ?_⟩
+      rw [minDist_eq_minWeight]; apply top_unique; apply le_minWeight_iff.mpr
+      intro x hx ne; exact (ne ((Submodule.mem_bot F).mp hx)).elim
+    · rw [clip, show weighted a v m = weighted a (fun i ↦ (u i : F)) m from rfl,
+        weighted_units]
+      exact GeneralizedReedSolomon.code_parameters ha u (Nat.pos_of_ne_zero zero) (min_le_left n k)
+  refine ⟨key.1, ⟨fun h ↦ ?_, fun h ↦ ?_⟩, key.2⟩
+  · have d := key.1; rw [h, finrank_top, finrank_fin_fun] at d; exact min_eq_left_iff.mp d.symm
+  · apply Submodule.eq_top_of_finrank_eq; rw [key.1, finrank_fin_fun]; exact min_eq_left h
 
 /-- **Dimension, saturation and distance of the product span.**
 At $n$ common distinct sites over any field, let each multiplier of both lists be nonzero.
