@@ -27,6 +27,12 @@ joint author draft, second separating runtime profile on p. 277, with Example 15
 and Definitions 15.4 and 15.10, pp. 273 and 276,
 <https://theory.cs.princeton.edu/complexity/book.pdf>.
 The source specifies approximate inverse-square masses, not a particular rounding algorithm.
+
+On rounding, with $M=2^n$ and $k\le\lfloor\sqrt M\rfloor$: flooring $M/k^2$ never erases a
+tier, since $M/k^2\ge1$. Flooring the unrounded window difference $M/(k(k+1))$ can: for $M=16$
+and $k=4$ it gives $0$, whereas the actual count $\lfloor M/k\rfloor-\lfloor M/(k+1)\rfloor$ of
+words in the tier is $1$. The clock here uses the difference of floors, so every tier up to
+$\lfloor\sqrt M\rfloor$ is nonempty.
 -/
 
 public section
@@ -96,8 +102,8 @@ theorem tier_count {n k : ℕ} (hn : 0 < n) (hk : 2 ≤ k) (hmax : k ≤ Nat.sqr
 
 /-- **Inverse-square frequency holds uniformly through the last tier.**
 For a positive length $n$ and $2\le k\le\lfloor\sqrt{2^n}\rfloor$, the fraction of $n$-bit
-words with time exactly $nk$ is between $1/(4k^2)$ and $2/k^2$. This includes the endpoint,
-where simply rounding the ideal real-valued multiplicity down could erase a whole tier.
+words with time exactly $nk$ is between $1/(4k^2)$ and $2/k^2$, the endpoint
+$k=\lfloor\sqrt{2^n}\rfloor$ included.
 
 Source: Arora and Barak, 8 January 2007 draft, second separation example, p. 277,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This supplies explicit constants for
@@ -133,14 +139,15 @@ theorem inverse_square_tiers {n k : ℕ} (hn : 0 < n) (hk : 2 ≤ k) (hmax : k �
   · nlinarith [Nat.mul_le_mul_left k (show 1 ≤ w by omega)]
 
 /-- **At least half of the shell has ordinary linear cost.**
-At every length $n$, every word of rank greater than $2^n/2$ has quotient one and costs $n$.
-Reassigning excessively large quotients to this tier can only increase its mass.
+At every length $n$, at least half of the $2^n$ words of length $n$ have time exactly $n$.
 
 Source: Arora and Barak, 8 January 2007 draft, p. 277, second runtime example,
 <https://theory.cs.princeton.edu/complexity/book.pdf>. This handles the $k=1$ tier of the
 source's inverse-square profile under the integer rounding chosen here. -/
 theorem ordinary_count (n : ℕ) :
     2 ^ n ≤ 2 * (univ.filter (fun x : Fin (2 ^ n) ↦ time n x = n)).card := by
+  -- Every word of rank greater than `2^n / 2` has quotient one and costs `n`; reassigning
+  -- excessively large quotients to this tier can only increase its mass.
   let M := 2 ^ n
   have hs : univ \ initial M (M / 2) ⊆
       univ.filter (fun x : Fin M ↦ time n x = n) := by
@@ -187,14 +194,17 @@ private theorem avg_time (n : ℕ) :
 
 /-- **The length-normalized square-root runtime has finite expectation.**
 Give each positive length $n$ mass $1/(n(n+1))$, uniformly divided among its $2^n$ words. Under
-this law the expectation of $\sqrt{t(x)}/n$ is finite. The mean cost per shell is bounded by
-$n(1+n)$ using the harmonic sum; Cauchy–Schwarz then bounds the mean square root by $2n$.
+this law the expectation of $\sqrt{t(x)}/n$ is finite: the series over $n$ of
+$\frac{1}{n(n+1)}\cdot\frac{1}{n}\cdot2^{-n}\sum_{|x|=n}\sqrt{t(x)}$ is summable (its
+$n=0$ term is zero, since division by zero gives zero).
 
 Source: Arora and Barak, 8 January 2007 draft, Example 15.3, pp. 270–271, Definition 15.4,
 p. 273, and second example on p. 277, <https://theory.cs.princeton.edu/complexity/book.pdf>.
 This verifies the average-time criterion with root index two for the explicit profile. -/
 theorem finite_moment : Summable (fun n : ℕ ↦ (1 / ((n : ℝ) * (n + 1))) *
     ((∑ x : Fin (2 ^ n), Real.sqrt (time n x)) / (2 : ℝ) ^ n) / n) := by
+  -- The mean cost per shell is at most `n (1 + n)` by the harmonic sum (`avg_time`);
+  -- Cauchy–Schwarz then bounds the mean square root by `2 n`.
   apply Summable.of_norm_bounded_eventually_nat
     ((Real.summable_one_div_nat_pow.mpr (by decide : 1 < 2)).mul_left 2)
   filter_upwards [eventually_ge_atTop 1] with n hn
