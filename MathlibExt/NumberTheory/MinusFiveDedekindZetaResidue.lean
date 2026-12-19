@@ -19,7 +19,8 @@ import Mathlib.Tactic
 
 ## References
 
-* J. S. Milne, *Class Field Theory*, v4.03, Chapter VI, Example 2.13(b).
+* J. S. Milne, [*Class Field Theory*](https://www.jmilne.org/math/CourseNotes/CFT.pdf), v4.03,
+  Chapter VI, Example 2.13(b), p. 191.
 -/
 
 namespace NumberField
