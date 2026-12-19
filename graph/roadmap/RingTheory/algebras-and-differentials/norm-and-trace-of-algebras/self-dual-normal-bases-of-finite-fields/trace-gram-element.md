@@ -27,7 +27,7 @@ Apply invariance of the trace form under $\phi^{-i}$ to read the $(j-i)$th coeff
 
 ## Related results
 
-- [Separability, a nonzero trace and nondegeneracy of the trace pairing](https://github.com/facebookresearch/atlas-lean/blob/da074641828462a2cf90a1c2109a50bbebe4dfac/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/separability-and-the-trace-pairing.md), for the general separable-extension trace-form result.
+- [Separability, a nonzero trace and nondegeneracy of the trace pairing](../separability-and-the-trace-pairing.md), for the general separable-extension trace-form result.
 
 ## Sources
 

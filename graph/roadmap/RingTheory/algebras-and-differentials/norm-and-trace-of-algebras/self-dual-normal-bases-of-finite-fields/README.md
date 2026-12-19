@@ -18,7 +18,7 @@ The conjugates of a normal generator form a basis. For that same basis to be its
 - [Rotation orbits correspond to conjugate elements](../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/normal-basis-map-rotation-iff-conj.md)
 - [Zero-sum tuples correspond to trace-zero elements](../../../../Combinatorics/elementary-enumeration/necklaces-over-a-group-with-identity-product/normal-basis-map-sum-eq-zero-iff-trace.md)
 - [Recognizing the trace-dual family by its pairings](https://github.com/facebookresearch/atlas-lean/blob/528787afdc975b5efae96bc60efd48c218ad897d/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/trace-dual-bases-in-separable-extensions/recognizing-a-dual-family.md), for the trace-dual recognition test without normality.
-- [Separability, a nonzero trace and nondegeneracy of the trace pairing](https://github.com/facebookresearch/atlas-lean/blob/da074641828462a2cf90a1c2109a50bbebe4dfac/graph/roadmap/RingTheory/algebras-and-differentials/norm-and-trace-of-algebras/separability-and-the-trace-pairing.md), for nondegeneracy of the trace pairing.
+- [Separability, a nonzero trace and nondegeneracy of the trace pairing](../separability-and-the-trace-pairing.md), for nondegeneracy of the trace pairing.
 - [Normal bases and subgroup traces](https://github.com/facebookresearch/atlas-lean/blob/ca430644db95c7ef8e0e66b23f67e5941c5b0ea0/MathlibExt/NumberTheory/NormalBasisSubgroupTrace.lean), for the different operation of tracing a normal generator to a fixed field.
 
 ## Sources
