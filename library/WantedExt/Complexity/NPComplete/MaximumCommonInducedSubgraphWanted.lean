@@ -45,13 +45,4 @@ certificate checkable in polynomial time. -/
 public theorem_wanted maximumCommonInducedSubgraph_mem_NP :
     maximumCommonInducedSubgraphDec ∈ Cslib.Complexity.NP
 
-/-- **SAT reduces to MAXIMUM COMMON INDUCED SUBGRAPH.** The reduction is polynomial-time and
-preserves the decision on every bit string.
-
-For the underlying NP-hardness result: M. R. Garey and D. S. Johnson, *Computers and
-Intractability* (1979), MAXIMUM COMMON INDUCED SUBGRAPH. -/
-public theorem_wanted satDec_polyManyOneRed_maximumCommonInducedSubgraph :
-    Cslib.Complexity.PolyManyOneRed
-      Cslib.CookLevin.satDec maximumCommonInducedSubgraphDec
-
 end MetaMathlibExt.Complexity.NPComplete.MaximumCommonInducedSubgraph
