@@ -2,6 +2,11 @@
 
 Conformal and univalent maps: Riemann mapping, Koebe and Bloch theorems, Schwarz–Pick and half-plane self-maps, starlike and univalent coefficient problems, Loewner equation, holomorphic motions.
 
+- [Hyperbolic area in Euclidean coordinates](hyperbolic-area-in-euclidean-coordinates/README.md)
+- [Hyperbolic distance in the upper half-plane](hyperbolic-distance-in-the-upper-half-plane/README.md)
+- [The real general linear action on the upper half-plane](the-real-general-linear-action-on-the-upper-half/README.md)
+- [The open complex unit disc](the-open-complex-unit-disc/README.md)
+- [The open complex upper half-plane](the-open-complex-upper-half-plane/README.md)
 - [Univalent functions](univalent-functions/README.md)
 - [Collingwood's problem on asymptotic values](collingwood-s-problem-on-asymptotic-values/README.md)
 - [Holomorphic maps from the disc into a strip](holomorphic-maps-from-the-disc-into-a-strip/README.md)

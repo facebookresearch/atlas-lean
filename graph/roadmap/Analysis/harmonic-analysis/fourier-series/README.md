@@ -2,6 +2,7 @@
 
 Fourier series on the circle and torus: Fejér and Dirichlet kernels, pointwise and Cesàro convergence, Riemann–Lebesgue, uniqueness, absolutely convergent series and Wiener's theorems, periodic convolution, Fourier optimization on the torus.
 
+- [Gaussian Poisson summation at reciprocal scales](gaussian-poisson-summation-at-reciprocal-scales/README.md)
 - [Brezis–Gallouët inequality on the two-dimensional torus](brezis-gallou-t-inequality-on-the-two-dimensiona/README.md)
 - [Convergence of Fourier series](convergence-of-fourier-series/README.md)
 - [Fourier coefficients](fourier-coefficients/README.md)
