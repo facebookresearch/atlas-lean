@@ -10,4 +10,4 @@ $r \in \mathbb{N}$ with $b_r \equiv 0 \pmod p$ has natural density $1$.
 
 ## Sources
 
-- Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26 (2026), Article A22, Lemma 2.
+- Nadav Kohen, *Density and Symmetry in the Generalized Motzkin Numbers Modulo p*, INTEGERS 26 (2026), Article A22, Lemma 2 (p. 12), which also assumes $\alpha \neq 0$ and $h < p$; the general statement is derived here.
