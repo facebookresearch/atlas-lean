@@ -5,7 +5,7 @@ Let $f$ be an [algebraic holomorphic germ](algebraic-holomorphic-germ.md) at $0$
 **Lemma.**
 
 1. The [dominant singularities](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/dominant-singularity.md) of $f$ form a finite nonempty set $\{\xi_1,\ldots,\xi_r\}$ of points with $|\xi_j|=\rho$.
-2. There is a [Delta domain](../transfer-theorems/delta-domain.md) $D$ at $1$ such that $f$ continues holomorphically to the indented disc $U=\bigcap_{j=1}^r\xi_jD$.
+2. There is a [Delta domain](../transfer-theorems/transfer-in-delta-domains/delta-domain.md) $D$ at $1$ such that $f$ continues holomorphically to the indented disc $U=\bigcap_{j=1}^r\xi_jD$.
 3. For each $j$ there are integers $m_j\ge1$ and $k_j$, complex numbers $c_{j,k}$ for $k\ge k_j$, and a holomorphic determination $t_j$ of $(z-\xi_j)^{1/m_j}$ on $U\cap\{|z-\xi_j|<\delta_j\}$ for some $\delta_j>0$, such that on that set the continuation of $f$ is the sum of the convergent series
 
     $$
@@ -18,7 +18,7 @@ Let $f$ be an [algebraic holomorphic germ](algebraic-holomorphic-germ.md) at $0$
 
 - [Algebraic holomorphic germs](algebraic-holomorphic-germ.md)
 - [Dominant singularities of a Taylor series](../../rational-and-meromorphic-asymptotics/poles-and-periodicity/dominant-singularity.md)
-- [Delta domains](../transfer-theorems/delta-domain.md)
+- [Delta domains](../transfer-theorems/transfer-in-delta-domains/delta-domain.md)
 
 ## Proof depends on
 
