@@ -18,8 +18,14 @@ import Mathlib.Tactic
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.7, p. 16. Vadhan uses the determinant polynomial to test whether a perfect
-matching exists. Sampling independent signs and treating the determinant square as a counting
-estimator are separate results, with no approximation-scheme runtime claimed.
+matching exists. The fair-sign estimator, whose squared determinant has expectation the number
+of perfect matchings for a zero-one matrix, is credited to C. Godsil and I. Gutman,
+*On the matching polynomial of a graph* (1981) (not read; unverified). The disjoint four-cycle
+family and its moments $2^m$ and $8^m$ are in Chien, Rasmussen and Sinclair,
+*Clifford algebras and approximating the permanent*, J. Comput. System Sci. 67 (2003), §3.2,
+real case (not read; unverified).
+The real-weighted second moment and the even-edge rule for higher moments are derived here. No
+approximation-scheme runtime is claimed.
 -/
 
 open Matrix Equiv Finset
@@ -28,9 +34,8 @@ namespace MathlibExt.Combinatorics.SignedMatchingMoment
 
 variable {I : Type*} [Fintype I] [DecidableEq I]
 
-/-- **Uniform finite expectation.** For a real-valued observable on a nonempty finite
-seed type, divide its sum by the number of seeds. In particular, uniform sampling of an
-entire Boolean table assigns independent fair bits to its entries.
+/-- **Uniform finite expectation.** For a real-valued observable on a finite seed type,
+divide its sum by the number of seeds (the value is $0$ on an empty type).
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.7, p. 16, samples field values for decision. This finite average instead
@@ -43,8 +48,9 @@ multiply each entry by the sign selected by its own bit. Missing edges, encoded 
 remain zero for every seed. The moment identities below use real weights.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.7, p. 16, attaches a variable to each edge. The fair-sign specialization for
-estimating a permanent is introduced here. -/
+§2.1, Algorithm 2.7, p. 16, attaches a variable to each edge. The fair-sign specialization is
+credited to C. Godsil and I. Gutman, *On the matching polynomial of a graph* (1981)
+(not read; unverified). -/
 @[expose] public def signed {R : Type*} [CommRing R] (A : Matrix I I R) (s : I × I → Bool) :=
   Matrix.of fun i j ↦ (if s (i, j) then -1 else 1) * A i j
 
@@ -138,8 +144,9 @@ $\sum_σ\prod_j A_{σ(j),j}^2$, the permanent of the entrywise squares. This inc
 empty matrix; the unique empty permutation contributes one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.7, p. 16, notes that permutation terms encode matchings. Here sign expectation
-eliminates all cross terms and keeps squared weights. -/
+§2.1, Algorithm 2.7, p. 16, notes that permutation terms encode matchings. For zero-one matrices
+this is the unbiasedness credited to C. Godsil and I. Gutman, *On the matching polynomial of a
+graph* (1981) (not read; unverified); the real-weighted form is derived here. -/
 public theorem second (A : Matrix I I ℝ) : mean (fun s ↦ (signed A s).det ^ 2) =
     (Matrix.of fun i j ↦ A i j ^ 2).permanent := by
   rw [moments, sum_filter]; simp only [double, Fin.prod_univ_two]
@@ -158,8 +165,9 @@ zeros elsewhere. The expected squared determinant counts exactly the permutation
 perfect matchings, irrespective of signs or of how many matchings the graph has.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.7, p. 16, uses matching terms for a decision identity. The numerical
-expectation here counts rather than just detecting existence. -/
+§2.1, Algorithm 2.7, p. 16, uses matching terms for a decision identity. The counting identity
+is credited to C. Godsil and I. Gutman, *On the matching polynomial of a graph* (1981)
+(not read; unverified). -/
 public theorem matchings (E : I → I → Prop) [DecidableRel E] :
     mean (fun s ↦ (signed (Matrix.of fun i j ↦ if E i j then (1 : ℝ) else 0) s).det ^ 2) =
       ((univ.filter fun σ : Perm I ↦ ∀ j, E (σ j) j).card : ℝ) := by
@@ -203,8 +211,9 @@ two-by-two bipartite graph on its own rows and columns, with no edges between bl
 This is a single zero-one matrix; signing it independently does not connect its components.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.7, p. 16, encodes bipartite graphs by matrices. This particular graph family is
-chosen here to analyze the sign estimator's dispersion. -/
+§2.1, Algorithm 2.7, p. 16, encodes bipartite graphs by matrices. The same block-diagonal family
+is used by Chien, Rasmussen and Sinclair, *Clifford algebras and approximating the permanent*,
+J. Comput. System Sci. 67 (2003), §3.2, real case (not read; unverified). -/
 @[expose] public def cycles (J : Type*) [DecidableEq J] : Matrix (Fin 2 × J) (Fin 2 × J) ℝ :=
   Matrix.blockDiagonal (fun _ ↦ Matrix.of fun _ _ ↦ 1)
 
@@ -241,14 +250,15 @@ private theorem block_law (J : Type*) [Fintype J] [DecidableEq J] (r : ℕ) :
   rw [h]; change mean (fun s : J → Local ↦ ∏ j, little (s j) ^ r) = _
   rw [product_mean (fun _ s ↦ little s ^ r)]; simp
 
-/-- **Exponential relative variance despite unbiasedness.** With $m$ disjoint four-cycles,
+/-- **Exponential relative variance on disjoint four-cycles.** With $m$ disjoint four-cycles,
 let $Y$ be the squared determinant after signing *all* matrix entries independently. Its
 mean is $2^m$ and its second raw moment is $8^m$. Thus its variance divided by its squared
 mean is $2^m-1$. No runtime or approximate counting algorithm is asserted.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
-§2.1, Algorithm 2.7, p. 16, uses a nonzero evaluation for decision. The exact relative variance
-on this family is established here by a block calculation. -/
+§2.1, Algorithm 2.7, p. 16, uses a nonzero evaluation for decision. The moments $2^m$ and $8^m$
+on this family are in Chien, Rasmussen and Sinclair, *Clifford algebras and approximating the
+permanent*, J. Comput. System Sci. 67 (2003), §3.2, real case (not read; unverified). -/
 public theorem relative_variance (m : ℕ) :
     let Y := fun s ↦ (signed (cycles (Fin m)) s).det ^ 2
     mean Y = 2 ^ m ∧ mean (fun s ↦ (Y s) ^ 2) = 8 ^ m ∧
@@ -271,7 +281,7 @@ public theorem relative_variance (m : ℕ) :
 /-- **The rare nonzero outcome on disjoint four-cycles.** For $m$ components and a full
 independent fair sign table, the squared determinant takes only the values $0$ and $4^m$.
 The probability of the latter is $2^{-m}$, including $m=0$, when the empty determinant is
-one. A single sign sample can therefore return zero even on graphs with many matchings.
+one.
 
 Source: Salil P. Vadhan, [*Pseudorandomness*](https://people.seas.harvard.edu/~salil/pseudorandomness/pseudorandomness-published-Dec12.pdf), published December 2012 version,
 §2.1, Algorithm 2.7, p. 16, uses a different random evaluation. The rare-event law here is
