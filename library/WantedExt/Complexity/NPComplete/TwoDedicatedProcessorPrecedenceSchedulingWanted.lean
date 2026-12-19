@@ -63,11 +63,6 @@ in `Cslib.Complexity.NP`, and a polynomial-time many-one reduction `Cslib.Comple
 from SAT (`Cslib.CookLevin.satDec`).
 -/
 
-/-- **PRECEDENCE CONSTRAINED SCHEDULING belongs to NP on 2 dedicated processors.** A yes-instance
-has a polynomially bounded certificate checkable in polynomial time. -/
-public theorem_wanted twoDedicatedProcessorPrecedenceScheduling_mem_NP :
-    twoDedicatedProcessorPrecedenceSchedulingDec ∈ Cslib.Complexity.NP
-
 /-- **SAT reduces to PRECEDENCE CONSTRAINED SCHEDULING on 2 dedicated processors.** The reduction
 is polynomial-time and preserves the decision on every bit string.
 
