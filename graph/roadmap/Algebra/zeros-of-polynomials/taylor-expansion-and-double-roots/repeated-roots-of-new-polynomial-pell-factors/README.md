@@ -23,6 +23,7 @@ A fundamental solution of a polynomial Pell equation over $\mathbb C$ produces a
 
 - [Double root criterion](../eval-and-derivative-eval-eq-zero-iff.md) tests when a specified point is a repeated root.
 - [Critical points and critical values of a polynomial](https://github.com/facebookresearch/atlas-lean/blob/b8be99fb6537bc582fa7e5df56e944a6ed7d077e/graph/roadmap/Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/critical-values-of-iterated-polynomial-fibers/critical-values.md) and [Which fibers of a polynomial have a repeated root?](https://github.com/facebookresearch/atlas-lean/blob/b8be99fb6537bc582fa7e5df56e944a6ed7d077e/graph/roadmap/Algebra/zeros-of-polynomials/taylor-expansion-and-double-roots/critical-values-of-iterated-polynomial-fibers/repeated-root-fibers.md) explain the relation between a repeated root of a fiber and a critical value. No formula for discriminants of iterates is needed here.
+- [Repeated roots of a Pell term come from new parts at divisor indices](repeated-roots-at-divisor-indices.md)
 
 ## Sources
 

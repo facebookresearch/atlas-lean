@@ -14,10 +14,12 @@ The quantifier here is over the **new parts**. It does not say that only finitel
 - [A degree bound for the distinct repeated Pell roots](bounded-repeated-roots.md)
 - [Different Pell indices select disjoint root sets](distinct-new-fibers.md)
 - [A repeated root at the first Pell index](first-index.md)
+- [Repeated roots of a Pell term come from new parts at divisor indices](repeated-roots-at-divisor-indices.md)
 
 ## Expansion
 
-Use disjointness of the primitive index fibers and the finiteness of the repeated-root set in Kalaydzhieva, Corollary 2.4, p. 9.
+
+The [divisor-index comparison](repeated-roots-at-divisor-indices.md) identifies the union of repeated-root sets of the new parts with the union for the whole Pell terms. To finish the argument of Kalaydzhieva’s Corollary 2.4 (§2.2, p. 9), use the degree bound, including the separate first-index case, to make this common set finite. Disjointness of the new-part root sets then ensures that each root can witness at most one exceptional index.
 
 ## Sources
 
