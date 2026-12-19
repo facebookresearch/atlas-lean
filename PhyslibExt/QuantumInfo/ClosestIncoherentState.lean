@@ -44,9 +44,11 @@ private abbrev m (x : I n → ℝ) (i : I n) := ∑ j ∈ (Finset.Iic i)ᶜ, x j
 private abbrev len (i : I n) : ℝ := (i.val : ℝ) + 1
 /-- Coefficient of the linear term (with negative sign) in the prefix quadratic. -/
 private abbrev p (x : I n → ℝ) (i : I n) := s x i ^ 2 - 1 - len i * m x i
-/-- **Prefix threshold.** For the prefix ending at index $i$ (starting at zero), let
-$\ell=i+1$, $s$ be its amplitude sum and $m$ the sum of squares outside it. With
-$p=s^2-1-\ell m$, take the larger root $(p+\sqrt{p^2+4\ell m s^2})/(2\ell s)$.
+-- For $s>0$ the value is the larger root of $\ell s z^2-pz-sm$ (quadratic (4) of the source).
+/-- **Prefix threshold.** For a real vector $x$ and the prefix ending at index $i$ (starting
+at zero), let $\ell=i+1$, $s=\sum_{j\le i}x_j$ and $m=\sum_{j>i}x_j^2$. With
+$p=s^2-1-\ell m$, this is $(p+\sqrt{p^2+4\ell m s^2})/(2\ell s)$, and $0$ when $s=0$
+(Lean's convention $a/0=0$).
 
 Source: J. Chen, S. Grogan, N. Johnston, C.-K. Li and S. Plosker, *Quantifying the coherence
 of pure quantum states*, Phys. Rev. A 94 (2016), 042313,
@@ -58,7 +60,7 @@ of pure quantum states*, Phys. Rev. A 94 (2016), 042313,
   let l : ℝ := i.val + 1
   let p := s ^ 2 - 1 - l * m
   (p + Real.sqrt (p ^ 2 + 4 * l * m * s ^ 2)) / (2 * l * s)
-/-- Quadratic (4), with the prefix threshold as its larger root. -/
+/-- Quadratic (4); for $s>0$ the prefix threshold is its larger root. -/
 private abbrev poly (x : I n → ℝ) (i : I n) (z : ℝ)
     := len i * s x i * z ^ 2 - p x i * z - s x i * m x i
 private lemma sum_sq (x : I n → ℝ) (norm : ∑ j, x j ^ 2 = 1) (i : I n) :
@@ -563,12 +565,14 @@ private lemma phase_perm (ψ : Ket (I n)) (e : Equiv.Perm (I n)) :
     by_cases h : i = j <;> simp [Matrix.one_apply, h]
   rw [Matrix.traceNorm_isometry_right iso', Matrix.traceNorm_isometry_left iso']
 
-/-- **Unique closest incoherent state to a pure state.** Sort the magnitudes of the ket's
-amplitudes in decreasing order. Take the longest prefix whose last amplitude is strictly
-above its threshold (1). Let $k$ be its length, $s$ its amplitude sum, $m$ the tail sum of
-squares and $q$ its threshold. The unique optimal diagonal probabilities in sorted order
-are $\max(x_j-q,0)/(s-kq)$. The minimum unhalved trace norm is
-$2(qs+m)$. Zero amplitudes, ties and basis kets are allowed.
+/-- **Unique closest incoherent state to a pure state.** Write $x_1\ge\dots\ge x_{n+1}$ for
+the magnitudes of the ket's amplitudes, put in decreasing order by the permutation $e$ (by
+default the sorting permutation; any decreasing order is accepted). Take the longest prefix
+whose last amplitude is strictly above its `threshold`. Let $k$ be its length, $s$ its
+amplitude sum, $m$ the tail sum of squares and $q$ its threshold. Over probability vectors
+$d$, the minimum of $\||\psi\rangle\langle\psi|-\operatorname{diag}(d)\|_1$ (the unhalved
+trace norm) is $2(qs+m)$, attained exactly at the $D$ with $D_{e(j)}=\max(x_j-q,0)/(s-kq)$.
+Zero amplitudes, ties and basis kets are allowed.
 
 Source: J. Chen, S. Grogan, N. Johnston, C.-K. Li and S. Plosker, *Quantifying the coherence
 of pure quantum states*, Phys. Rev. A 94 (2016), 042313,
@@ -578,8 +582,7 @@ of pure quantum states*, Phys. Rev. A 94 (2016), 042313,
 [uniqueness argument, p. 5](https://arxiv.org/pdf/1601.06269v2#page=5). The clipped
 eigenvector and its supporting inequality are from the paper, which proves the theorem for
 positive amplitudes and passes to zero amplitudes by continuity (p. 4). Optimality and
-uniqueness with zero amplitudes, including basis kets, are proved here. The uniqueness proof
-is given here. -/
+uniqueness with zero amplitudes, including basis kets, are proved here. -/
 public theorem closest_diagonal (ψ : Ket (Fin (n + 1)))
     (e : Equiv.Perm (Fin (n + 1)) := Tuple.sortDesc (fun j ↦ ‖ψ.vec j‖))
     (ord : Antitone ((fun j ↦ ‖ψ.vec j‖) ∘ e) := by apply Tuple.antitone_sortDesc) :
