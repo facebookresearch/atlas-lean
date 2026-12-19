@@ -1,4 +1,9 @@
 # Localization away from an element and prime avoidance
+## Denominators
+
+- [Clearing denominators in a finite family](clearing-denominators-in-a-finite-family/README.md)
+
+## Related topics
 
 - [Induced map on localizations away from an element](exists-ring-hom-away-comp-eq.md)
 - [Homogeneous localization](homogeneous-localization/README.md)
