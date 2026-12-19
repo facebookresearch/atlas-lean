@@ -28,7 +28,7 @@ The integrand on the right is the signed weak derivative of the absolute value.
 ## Proof depends on
 
 - [Weak gradients of the positive and negative parts](../../../function-spaces/sobolev-spaces-and-variational-foundations/composition-and-truncation/weak-gradients-of-the-positive-and-negative-parts.md)
-- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/iterated-integrals/integral-integral-swap.md)
+- [Fubini's theorem for iterated integrals](../../../../MeasureTheory/integration/product-measures-and-iterated-integrals/iterated-integrals/integral-integral-swap.md)
 - [Invariance of the Bochner integral under $x \mapsto g - x$](../../../../MeasureTheory/haar-measure/integration-against-invariant-measures/integral-sub-left-eq-self.md)
 - [Norm of an integral](../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/lebesgue-integral/norm-integral-le-integral-norm.md)
 - [Strong $L^p$ bound for centered maximal averages](../level-set-bounds-for-centered-maximal-averages/strong-lp-bound-for-centered-maximal-averages.md)

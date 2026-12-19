@@ -16,7 +16,7 @@ the best score over all correspondences, as a function of the displacement. Equi
 
 ## Proof depends on
 
-- [Armijo sufficient decrease condition](../../../../../Analysis/numerical-analysis/line-search-methods/armijo-condition.md)
+- [Armijo sufficient decrease condition](../../../../../Analysis/numerical-analysis/nonlinear-equations-and-optimisation-methods/line-search-methods/armijo-condition.md)
 
 ## Expansion
 

@@ -78,7 +78,7 @@ example (ρ : Representation ℚ_[p] (Galois p) V₁) (h : ρ.IsHodgeTate K)
       Function.Exact (periodsMap (hodgeTateAction p) K.fixingSubgroup W.subtype)
         (periodsMap (hodgeTateAction p) K.fixingSubgroup W.mkQ) ∧
       Function.Surjective (periodsMap (hodgeTateAction p) K.fixingSubgroup W.mkQ) :=
-  h.shortExact_periodsMap W.subtype_injective W.mkQ_surjective W.exact_subtype_mkQ
+  h.shortExact_periodsMap Subtype.val_injective W.mkQ_surjective W.exact_subtype_mkQ
 
 /-- `D_HT` maps the exact sequence `V₁ → V₁ × V₂ → V₂` to an exact sequence when `V₁` is
 Hodge–Tate. -/

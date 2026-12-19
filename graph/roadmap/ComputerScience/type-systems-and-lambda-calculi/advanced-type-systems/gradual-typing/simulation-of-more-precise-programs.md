@@ -11,6 +11,7 @@ The proof is by induction on the derivation of $f_1 \sqsubseteq f_1'$ followed b
 
 ## Depends on
 
+- [The cast calculus and cast insertion](cast-calculus-and-cast-insertion.md)
 - [Precision of gradual types and terms](precision-of-gradual-types-and-terms.md)
 
 ## Proof depends on

@@ -144,13 +144,6 @@ variable [Finite G]
 private theorem relIndex_pos (H K : Subgroup G) : 0 < H.relIndex K :=
   Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := H.subgroupOf K))
 
-omit [Finite G] in
-/-- For subgroups `H ≤ K` of a group, `(K : H) * |H| = |K|`. -/
-private theorem relIndex_mul_card {H K : Subgroup G} (h : H ≤ K) :
-    H.relIndex K * Nat.card H = Nat.card K := by
-  rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv, mul_comm]
-  exact (H.subgroupOf K).card_mul_index
-
 /-- For a finite group `G` and `t > -1`, `1 / (G_0 : G_t) = g_⌈t⌉ / g_0`, where
 `g_i = |ramificationGroup G P i|`. -/
 theorem herbrandDensity_eq_card_div {t : ℝ} (ht : -1 < t) :
@@ -159,7 +152,9 @@ theorem herbrandDensity_eq_card_div {t : ℝ} (ht : -1 < t) :
   have h0 : (0 : ℤ) ≤ ⌈t⌉ := by
     have : (-1 : ℤ) < ⌈t⌉ := Int.lt_ceil.mpr (by exact_mod_cast ht)
     omega
-  have hmul := relIndex_mul_card G (ramificationGroup_antitone G P h0)
+  have hmul := Subgroup.relIndex_mul_card (H := ramificationGroup G P ⌈t⌉)
+    (K := ramificationGroup G P 0)
+  rw [inf_eq_left.mpr (ramificationGroup_antitone G P h0)] at hmul
   have hne : (Nat.card (ramificationGroup G P ⌈t⌉) : ℝ) ≠ 0 :=
     Nat.cast_ne_zero.mpr Nat.card_pos.ne'
   rw [herbrandDensity, ← hmul, Nat.cast_mul, div_mul_cancel_right₀ hne]

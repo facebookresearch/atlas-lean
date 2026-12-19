@@ -18,7 +18,7 @@ Take a locally finite smooth partition of unity subordinate to connected chart i
 ## Proof depends on
 
 - [Existence of smooth partitions of unity](../../smooth-bump-functions-and-partitions-of-unity/partition-of-unity-existence.md)
-- [Change of variables on an injective differentiable image](../../../../../Analysis/real-functions/multivariable-calculus/change-of-variables-on-an-injective-differentiable-image.md)
+- [Change of variables on an injective differentiable image](../../../../../Analysis/real-functions/multivariable-calculus/integration-in-several-variables/change-of-variables-on-an-injective-differentiable-image.md)
 - [A measurable graph is a Lebesgue null set](../../../../../MeasureTheory/lebesgue-measure/null-sets/graphs-of-measurable-functions/measurable-set-and-volume-eq-zero-graph.md): apply this to the zero function on $\mathbb R^{n-1}$ to discard the coordinate boundary.
 - [Additivity of the integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-add.md): each chart coefficient in the finite sum is continuous and compactly supported, hence integrable.
 - [Homogeneity of the integral](../../../../../MeasureTheory/integration/nonnegative-lebesgue-integral/additivity-of-the-integral/integral-smul.md): real scalars can be taken outside each chart integral.

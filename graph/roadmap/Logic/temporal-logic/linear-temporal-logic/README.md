@@ -53,4 +53,4 @@
 ## Related topics
 
 - [Büchi automata for a fragment of linear temporal logic](../b-chi-automata-for-a-fragment-of-linear-temporal/README.md): direct automata for invariants, recurrence, persistence and a safety fragment.
-- [Model checking for linear temporal logic](../model-checking-for-linear-temporal-logic/README.md): the automata-theoretic treatment of LTL: the Vardi–Wolper translation into Büchi automata, satisfiability as nonemptiness, and model checking as language inclusion.
+- [Model checking for linear temporal logic](../model-checking-and-infinite-state-verification/model-checking-for-linear-temporal-logic/README.md): the automata-theoretic treatment of LTL: the Vardi–Wolper translation into Büchi automata, satisfiability as nonemptiness, and model checking as language inclusion.

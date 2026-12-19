@@ -11,6 +11,8 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Data.Fin.VecNotation
 public import Mathlib.Data.Finset.Lattice.Fold
+import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Tactic.FieldSimp
 
 /-!
 # Optimistic multiplicative weights: equalizing fixed points
@@ -156,6 +158,39 @@ theorem expWeight_const {d : ℕ} {p g : Fin d → ℝ} (hp : ∑ i, p i = 1) {c
   have hs : ∑ l, p l * exp (g l) = exp c := by
     simp only [hg, ← sum_mul, hp, one_mul]
   rw [expWeight, hs, hg i, mul_div_cancel_right₀ _ (exp_pos c).ne']
+
+/-- Reweighting positive weights gives positive weights: if `p(i) > 0` for every `i`, then
+`expWeight p g i > 0` for every `i` and every `g`. -/
+theorem expWeight_pos {d : ℕ} {p : Fin d → ℝ} (hp : ∀ i, 0 < p i) (g : Fin d → ℝ) (i : Fin d) :
+    0 < expWeight p g i := by
+  have : Nonempty (Fin d) := ⟨i⟩
+  exact div_pos (mul_pos (hp i) (exp_pos _))
+    (sum_pos (fun l _ => mul_pos (hp l) (exp_pos _)) univ_nonempty)
+
+/-- Reweighting positive weights on a nonempty index set gives weights that sum to `1`. -/
+theorem sum_expWeight {d : ℕ} [NeZero d] {p : Fin d → ℝ} (hp : ∀ i, 0 < p i) (g : Fin d → ℝ) :
+    ∑ i, expWeight p g i = 1 := by
+  have hZ : 0 < ∑ l, p l * exp (g l) :=
+    sum_pos (fun l _ => mul_pos (hp l) (exp_pos _)) univ_nonempty
+  simp only [expWeight, ← sum_div]
+  exact div_self hZ.ne'
+
+/-- Reweighting positive weights by `g` and then by `h` is reweighting them by `g + h`. -/
+theorem expWeight_expWeight {d : ℕ} {p : Fin d → ℝ} (hp : ∀ i, 0 < p i) (g h : Fin d → ℝ) :
+    expWeight (expWeight p g) h = expWeight p (fun i => g i + h i) := by
+  funext i
+  have : Nonempty (Fin d) := ⟨i⟩
+  have hZ : 0 < ∑ l, p l * exp (g l) :=
+    sum_pos (fun l _ => mul_pos (hp l) (exp_pos _)) univ_nonempty
+  have hZ' : 0 < ∑ l, p l * (exp (g l) * exp (h l)) :=
+    sum_pos (fun l _ => mul_pos (hp l) (mul_pos (exp_pos _) (exp_pos _))) univ_nonempty
+  have hden : ∑ l, p l * exp (g l) / (∑ k, p k * exp (g k)) * exp (h l) =
+      (∑ l, p l * (exp (g l) * exp (h l))) / ∑ k, p k * exp (g k) := by
+    rw [Finset.sum_div]
+    exact sum_congr rfl fun l _ => by ring
+  simp only [expWeight, exp_add]
+  rw [hden]
+  field_simp
 
 /-- A profile `(p, q)` is **equalizing** when `p` and `q` are mixed strategies (nonnegative
 weights summing to `1`) and the row loss vector `A q` and the column payoff vector `Aᵀ p` are

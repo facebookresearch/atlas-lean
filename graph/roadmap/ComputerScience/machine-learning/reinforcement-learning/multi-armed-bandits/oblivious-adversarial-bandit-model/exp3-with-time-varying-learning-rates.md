@@ -13,7 +13,7 @@ P_t(j \mid h) =
 $$
 
 where $\exp$ is the
-[exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md).
+[exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md).
 This defines $P_t$ by recursion on $t$: $P_1$ is uniform, and every probability $P_s(j \mid \cdot)$ is positive, so the
 estimates $\hat Y_s(j)$ are well defined. When the rewards lie in $[0, 1]$, $1 - r_s$ is the loss of the arm played in
 round $s$ and $\hat Y_s(j)$ is its importance-weighted estimate for arm $j$.
@@ -21,7 +21,7 @@ round $s$ and $\hat Y_s(j)$ is its importance-weighted estimate for arm $j$.
 ## Depends on
 
 - [Policy for an oblivious adversarial bandit](policy.md)
-- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/real-exponential-power-series.md)
+- [Power series of the exponential function](../../../../../Analysis/special-functions/elementary-transcendental-functions/exponentials-logarithms-and-powers/real-exponential-power-series.md)
 
 ## Proof depends on
 
