@@ -22,7 +22,7 @@ This computes the $E_1$-term of the chromatic spectral sequence converging to th
 
 ## Expansion
 
-Break the proof into: (1) geometric/stacky interpretation of the flat Hopf algebroid $(BP_*, BP_*BP)$ presenting the moduli stack of $p$-typical formal group laws and its closed substack $\operatorname{Spec}(v_n^{-1} BP_* / I_n)$ of exact height $n$; (2) proof that every height-$n$ formal group law over an algebraically closed field of characteristic $p$ is isomorphic to the Honda formal group law $\Gamma_n$ (Lazard's classification theorem); (3) equivalence of comodule categories over the induced Hopf algebroid $\Sigma(n)$ and discrete $\mathbb{G}_n$-representations after étale descent to $\mathbb{F}_{p^n}$; and (4) derivation of the resulting $\operatorname{Ext}$ isomorphism.
+The graded presentation of $\Sigma(n)$ gives the specialization at $v_n=1$, and conjugation recovers the periodic grading on the specialized algebra. For the ungraded comparison, put $q=p^n$ and $S(n)=\Sigma(n)/(v_n-1)=\mathbb{F}_p[t_1,t_2,\ldots]/(t_k^q-t_k:k>0)$, with $t_0=1$. Let $F_n$ be the $p$-typical Honda formal group law over $\mathbb{F}_q$ with $[p]_{F_n}(x)=x^q$, and give its strict automorphism group $U_n$ the topology of congruence modulo powers of the maximal ideal of $\operatorname{End}_{\mathbb{F}_q}(F_n)$. For an ungraded $S(n)$-comodule $N$, the discrete module $N_q=N\otimes_{\mathbb{F}_p}\mathbb{F}_q$ carries the continuous action obtained by evaluating the scalar-extended coaction at the coordinates $t_k(g)\in\mathbb{F}_q$ of $g(x)=\sum_{k\ge0}^{F_n}t_k(g)x^{p^k}$, with $t_0(g)=1$ and addition taken in $F_n$. Ravenel, Theorem 6.2.3 and Corollary 6.2.4 (pp. 195–196), identifies $\operatorname{Ext}_{S(n)}^s(\mathbb{F}_p,N)\otimes_{\mathbb{F}_p}\mathbb{F}_q$ with $H_c^s(U_n;N_q)$ for $s\ge0$. The remaining steps are to justify change of rings using the exact-height stratum and Honda classification, track the conjugation weights on coefficient cochains, restore the integer grading using $u$, and prove Galois descent to the extended stabilizer.
 
 ## Depends on
 
@@ -37,6 +37,10 @@ Break the proof into: (1) geometric/stacky interpretation of the flat Hopf algeb
 - [The Adams–Novikov spectral sequence](../adams-novikov-spectral-sequence.md)
 - [Height strata in p-typical coordinates](../height-strata.md)
 - [Brown–Peterson cooperations](../../complex-oriented-cohomology/bp-cooperations.md)
+- [Presentation of the graded Morava stabilizer algebra](morava-stabilizer-algebra-presentation.md)
+- [Specializing Morava stabilizer Ext at v_n = 1](morava-stabilizer-ext-specialization.md)
+- [Profinite duality for the strict Morava stabilizer](strict-morava-stabilizer-hopf-duality.md)
+- [The grading of the Morava stabilizer algebra from conjugation](morava-stabilizer-grading-from-conjugation.md)
 
 ## Sources
 
