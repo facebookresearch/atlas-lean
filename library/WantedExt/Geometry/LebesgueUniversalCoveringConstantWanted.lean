@@ -21,6 +21,7 @@ public import MathlibExt.Geometry.LebesgueUniversalCoveringWidth
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantPal1920HexagonUpperBoundHolds
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantPal1920TruncatedHexagonUpperBoundHolds
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantElekes1994MinimalCoverExistsHolds
+public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantElekes1994DiskTriangleLowerBoundHolds
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantBrassSharifi2005LowerBoundHolds
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantGibbs2018UpperBoundHolds
 public import MathlibExt.Geometry.LebesgueUniversalCoveringConstantElekes1994RegularPolygonLowerBoundHolds
@@ -51,6 +52,10 @@ The statement of Elekes's minimal cover existence (`elekes1994MinimalCoverExists
 and its proof (`elekes1994MinimalCoverExists_holds`) is given, in
 `MathlibExt/Geometry/LebesgueUniversalCoveringConstantElekes1994MinimalCoverExistsHolds.lean`,
 which this module imports.
+The statement of Elekes's disk-and-triangle lower bound (`elekes1994DiskTriangleLowerBound`) is
+defined, and its proof (`elekes1994DiskTriangleLowerBound_holds`) is given, in
+`MathlibExt/Geometry/LebesgueUniversalCoveringConstantElekes1994DiskTriangleLowerBoundHolds.lean`,
+which this module imports.
 
 The regular-polygon statement and its proof `elekes1994RegularPolygonLowerBound_holds` are in
 `MathlibExt.Geometry.LebesgueUniversalCoveringConstantElekes1994RegularPolygonLowerBoundHolds`.
@@ -80,26 +85,12 @@ def bbg2015ApproximateUpperBound : Prop :=
       b < 0.844115297128419060 ∧
         lebesgueUniversalCoveringConstant ≤ ENNReal.ofReal b
 
-/-- **Statement of Elekes's disk-and-triangle lower bound.** This is the proposition that the
-Lebesgue universal covering constant (the infimum of the areas of universal convex covers) is at
-least $0.8257$.
-
-The bound comes from simultaneously covering a disk and an equilateral triangle of diameter $1$. -/
-def elekes1994DiskTriangleLowerBound : Prop :=
-  ENNReal.ofReal 0.8257 ≤ lebesgueUniversalCoveringConstant
-
 /-- **Baez–Bagdasaryan–Gibbs upper bound.** There is a real number $b$ with
 $0.844115297128419059 \le b < 0.844115297128419060$ such that the Lebesgue universal covering
 constant (the infimum of the areas of universal convex covers) is at most $b$.
 
 Source: Baez, Bagdasaryan and Gibbs, The Lebesgue universal covering problem (2015). -/
 theorem_wanted bbg2015ApproximateUpperBound_holds : bbg2015ApproximateUpperBound
-
-/-- **Elekes's disk-and-triangle lower bound.** The Lebesgue universal covering constant (the
-infimum of the areas of universal convex covers) is at least $0.8257$.
-
-Source: Elekes (1994), disk and equilateral triangle lower bound. -/
-theorem_wanted elekes1994DiskTriangleLowerBound_holds : elekes1994DiskTriangleLowerBound
 
 end
 
