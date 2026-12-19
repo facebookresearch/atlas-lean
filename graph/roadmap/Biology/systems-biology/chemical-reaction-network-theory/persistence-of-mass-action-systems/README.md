@@ -21,3 +21,5 @@ Criteria under which no species of a mass-action system tends to zero: endotacti
 - [Facet ideal of the conservation cone](conservation-cone-facet-ideal.md)
 - [Vertex-support ideal of compatibility polyhedra](compatibility-vertex-support-ideal.md)
 - [Ideal saturation in the coordinate-boundary ring](siphon-ideal-saturation.md)
+- [Permanence polygon level](permanence-polygon-level.md)
+- [Linear growth of the permanence polygon level](linear-growth-of-the-permanence-polygon-level.md)
