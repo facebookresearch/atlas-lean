@@ -7,6 +7,7 @@ Ideals of commutative rings and the operations on them: generation, sums, produc
 - [Operations on ideals](operations-on-ideals/README.md)
 - [Prime ideals and radicals](prime-ideals-and-radicals/README.md)
 - [Products and powers of ideals](products-and-powers-of-ideals/README.md)
+- [Minimal primes and total rings of fractions](minimal-primes-and-total-fractions/README.md)
 - [Finitely many local witnesses generate the unit ideal](exists-finite-span-range-eq-top-of-foral.md)
 - [Lifting a residual character through a characteristic-zero minimal prime](exists-char-zero-eigenvector-of-residual.md)
 - [Products of congruences modulo powers of an ideal](mul-prod-sub-mem-pow-of-sub-mem-sq-of-na.md)
