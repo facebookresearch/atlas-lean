@@ -29,7 +29,8 @@ the exponents $t$ for which $|x-p/q|<1/q^t$ has infinitely many reduced rational
 approximations is exactly two.
 
 Source: P. L. Clark, [*Supplementary Lecture Notes on Elliptic Curves*](https://web.archive.org/web/20210107203142id_/http://math.uga.edu/~pete/8430Elliptic_Curves.pdf),
-§14.1, Corollary 14.5, p. 81. -/
+§14.1, Corollary 14.5, p. 81. The formal result uses the standard supremum convention for
+the exponent, consistent with Theorems 14.1 and 14.3 of the same notes. -/
 public theorem quadratic_irrational_irrationality_exponent_two (x : ℝ)
     (hx : IsRealQuadraticIrrational x) : Real.irrationalityExponent x = 2 := by
   obtain ⟨hi,hd⟩ := hx
