@@ -6,3 +6,4 @@ Games on finite graphs with more than two players or with players who see only p
 - [Partial-observation games](partial-observation-games/README.md)
 - [Team games with imperfect information](team-games-with-imperfect-information/README.md)
 - [Nash equilibria in symmetric game networks with partial observation are undecidable](nash-equilibria-in-symmetric-game-networks.md)
+- [Two-process consistency forces the machine run](two-process-consistency-forces-the-machine-run.md)
