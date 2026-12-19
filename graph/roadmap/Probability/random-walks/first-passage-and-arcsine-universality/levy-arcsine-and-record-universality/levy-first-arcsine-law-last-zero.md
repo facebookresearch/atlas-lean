@@ -28,6 +28,9 @@ $$
 ## Proof depends on
 
 - [Arcsine distribution on the unit interval](arcsine-distribution.md)
+- [Absolute continuity of the arcsine law](../arcsine-measure-absolutely-continuous.md)
+- [The arcsine distribution gives full measure to the open unit interval](../ae-mem-ioo-arcsine-measure.md)
+- [Cumulative distribution function of the arcsine law](../cdf-arcsine-measure.md)
 - [Strong Markov property of Brownian motion](../../../stochastic-calculus/strong-markov-property-and-reflection-principle/strong-markov.md)
 - [Reflection principle](../../../stochastic-calculus/strong-markov-property-and-reflection-principle/reflection-principle.md)
 - [Law of the hitting time of a level](../../../stochastic-calculus/strong-markov-property-and-reflection-principle/measure-hitting-le.md)
