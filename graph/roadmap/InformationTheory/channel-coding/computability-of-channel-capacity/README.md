@@ -15,3 +15,6 @@ Capacity of finite-state channels with memory, which no algorithm can compute or
 - [Computable switching parameters from halting times](computable-switching-parameters-from-halting-times.md)
 - [Effective uniform convergence to a computable continuous limit](effective-uniform-convergence-of-monotone-computable-functions.md)
 - [Effective convergence of matching monotone computable bounds](effective-convergence-of-matching-monotone-computable-bounds.md)
+- [The finite-state channel constructed from a probabilistic automaton](channel-constructed-from-a-probabilistic-automaton.md)
+- [The capacity of the constructed channel equals the automaton value](channel-capacity-equals-automaton-value.md)
+- [An undecidable value gap for probabilistic automata with 62 states](undecidable-value-gap-for-62-state-probabilistic-automata.md)
