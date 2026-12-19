@@ -46,9 +46,6 @@ noncomputable def advantage (A : X → X → ℝ) (i : X) (q : StdSimplex ℝ X)
   let r : StdSimplex ℝ X := .single i
   (1 - e) * (bilinPayoff A r r - bilinPayoff A q r) + e * (bilinPayoff A r q - bilinPayoff A q q)
 
-private theorem total (q : StdSimplex ℝ X) : ∑ j, q.weights j = 1 := by
-  simp
-
 omit [Fintype X] in
 private theorem away_pos [Finite X] (i : X) (q : StdSimplex ℝ X) (hd : q ≠ .single i) :
     0 < 1 - q.weights i := by
@@ -56,7 +53,7 @@ private theorem away_pos [Finite X] (i : X) (q : StdSimplex ℝ X) (hd : q ≠ .
   let := Fintype.ofFinite X
   by_contra! h; have hi : q.weights i = 1 := by linarith [q.weights_apply_le_one i]
   have hz : ∑ j ∈ univ.erase i, q.weights j = 0 := by
-    rw [sum_erase_eq_sub (mem_univ i), total, hi]; ring
+    rw [sum_erase_eq_sub (mem_univ i), q.total_of_fintype, hi]; ring
   have he := (sum_eq_zero_iff_of_nonneg fun j _ => q.nonneg j).mp hz
   apply hd; apply StdSimplex.ext; apply Finsupp.ext; intro j
   by_cases hj : j = i
@@ -72,10 +69,10 @@ private theorem col_bound (A : X → X → ℝ) (i k : X) (q : StdSimplex ℝ X)
   classical
   have low := sum_le_sum (s := univ.erase i) (fun j hj =>
     mul_le_mul_of_nonneg_left (h j (ne_of_mem_erase hj)) (q.nonneg j))
-  rw [← sum_mul, sum_erase_eq_sub (mem_univ i), total] at low
+  rw [← sum_mul, sum_erase_eq_sub (mem_univ i), q.total_of_fintype] at low
   have ident : ∑ j ∈ univ.erase i, q.weights j * (A i k - A j k) = col A i q k := by
     rw [sum_erase_eq_sub (mem_univ i)]; simp only [sub_self, mul_zero, sub_zero, mul_sub,
-      sum_sub_distrib, ← sum_mul, total, one_mul, col]
+      sum_sub_distrib, ← sum_mul, q.total_of_fintype, one_mul, col]
   rwa [ident] at low
 
 private theorem adv_col (A : X → X → ℝ) (i : X) (q : StdSimplex ℝ X) (e : ℝ) : advantage A i q e =
@@ -84,13 +81,9 @@ private theorem adv_col (A : X → X → ℝ) (i : X) (q : StdSimplex ℝ X) (e 
   have mix : ∀ z : StdSimplex ℝ X, bilinPayoff A (.single i) z - bilinPayoff A q z =
       ∑ k, z.weights k * col A i q k := by
     intro z
-    have pure : bilinPayoff A (.single i) z = ∑ k, A i k * z.weights k := by
-      simp [bilinPayoff, Finsupp.single_apply]
-    rw [pure, bilinPayoff]; simp only [col, mul_sub, sum_sub_distrib]
-    congr 1
-    · apply sum_congr rfl; intro k _; ring
-    · rw [sum_comm]; apply sum_congr rfl; intro k _; rw [mul_sum]
-      apply sum_congr rfl; intro j _; ring
+    rw [bilinPayoff_eq_right, bilinPayoff_eq_right, ← sum_sub_distrib]
+    refine sum_congr rfl fun k _ => ?_
+    simp [col, mul_sub, StdSimplex.weights_single, Finsupp.single_apply]
   rw [advantage, mix, mix]; simp [StdSimplex.weights_single, Finsupp.single_apply]
 
 /-- **Quantitative protection against every mixed invader.**
@@ -120,7 +113,7 @@ theorem advantage_bound (A : X → X → ℝ) (i : X) (g R : ℝ) (hg : 0 < g) (
     col_bound A i k q (-R) fun j hj => by linarith only [loss j k hj hk]
   have h₂ := sum_le_sum (s := univ.erase i) (fun k hk =>
     mul_le_mul_of_nonneg_left (lower k (ne_of_mem_erase hk)) (q.nonneg k))
-  rw [← sum_mul, sum_erase_eq_sub (mem_univ i), total] at h₂
+  rw [← sum_mul, sum_erase_eq_sub (mem_univ i), q.total_of_fintype] at h₂
   have hc := sum_erase_add univ (fun k => q.weights k * col A i q k) (mem_univ i)
   have coef : 0 ≤ 1 - e + e * q.weights i :=
     add_nonneg (sub_nonneg.mpr he.2) (mul_nonneg he.1 (q.nonneg i))
