@@ -175,11 +175,14 @@ private lemma upper_value {b η s h : ℝ} (hb : 0 < b) (hs : 0 < s)
   exact hi.trans (add_le_add_right (div_le_div_of_nonneg_right hbudget hs.le) _)
 
 /-- **Differential entropy under small leakage from an interval.**
-Among densities with finite entropy and integrable distance to $[-b,b]$, bound
-the mean distance by $\eta$. The interval-uniform entropy is attainable
-for every nonnegative budget. Every feasible entropy is at most
-$\log(2b+4s)+\eta/s$ for each $s>0$, so the supremum approaches
-$\log(2b)$ as the budget decreases to zero.
+Fix $b>0$ and write $d(x)=\max(|x|-b,0)$ for the distance from $x$ to $[-b,b]$.
+For $\eta\in\mathbb R$, let $E(\eta)$ be the set of entropies $-\int f\log f$ (natural
+logarithm, so in nats) of the functions $f:\mathbb R\to\mathbb R$ that are nonnegative,
+Lebesgue integrable with $\int f=1$, with $f\log f$ and $f\,d$ Lebesgue integrable, and
+with $\int f\,d\le\eta$. For every $\eta\ge0$, the value $\log(2b)$ lies in $E(\eta)$,
+and every element of $E(\eta)$ is at most $\log(2b+4s)+\eta/s$ for each $s>0$.
+Moreover $\sup E(\eta)$ tends to $\log(2b)$ as $\eta$ decreases to $0$ through positive
+values.
 
 Source: Y. Polyanskiy and Y. Wu, *Information Theory: From Coding to Learning*,
 author edition of August 16, 2024,
