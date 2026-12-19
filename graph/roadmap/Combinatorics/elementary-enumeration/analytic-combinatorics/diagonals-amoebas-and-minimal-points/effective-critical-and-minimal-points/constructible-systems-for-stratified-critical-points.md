@@ -11,7 +11,7 @@ On a component use the equations $f_a(z)=0$ and the $(c+1)$-minors obtained by a
 
 ## Proof depends on
 
-- [Logarithmic minors on a critical stratum](logarithmic-minors-on-a-critical-stratum.md)
+- [Logarithmic minors on a critical stratum](logarithmic-minor-test-on-a-critical-stratum.md)
 
 ## Sources
 
