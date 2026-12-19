@@ -21,10 +21,8 @@ The smaller bound is chosen separately for each coefficient, not once for the wh
 - [Field theory reading route](../../../FieldTheory/extensions-and-closure/field-theory-reading-route.md), under **2. Splitting fields and algebraic closures (core)**, for the fundamental theorem of algebra: the complex factor $g$ splits into linear factors.
 - [Coefficients of a product of affine linear polynomials](../../polynomials/coefficients-of-products-with-linear-factors/prod-c-add-x-mul-c-coeff.md), for the subset expansion of the split factor. Abbott, arXiv v1, §3.1, p. 5, bounds its coefficients by those of $|a_d|(X+\rho)^\delta$.
 - Abbott, arXiv v1, “The Reversal Trick”, p. 5: reversal preserves products and exchanges coefficient $i$ of a degree-$\delta$ factor with coefficient $\delta-i$ of its reversal. The second comparison polynomial in §3.1 is $|a_0|(RX+1)^\delta$.
-
-## Expansion
-
-Formalize the two coefficient comparisons in §3.1 for the same index $i$, using reversal to translate the second comparison back to $g$. Keep the two scaling assumptions separate.
+- [Forward binomial bound for a polynomial factor coefficient](forward-binomial-bound-for-a-factor-coefficient.md)
+- [Reversed binomial bound for a polynomial factor coefficient](reversed-binomial-bound-for-a-factor-coefficient.md)
 
 ## Related results
 
